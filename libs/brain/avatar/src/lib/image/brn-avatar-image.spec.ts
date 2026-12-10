@@ -43,7 +43,7 @@ describe('BrnAvatarImageDirective', () => {
 		expect(component).toBeTruthy();
 	});
 
-	it('should return false when image has no src', () => {
+	it('should return false when image has no src [ngav-15]', () => {
 		fixture.detectChanges();
 		const bad = fixture.nativeElement.querySelector('#bad');
 		expect(bad.querySelector('span').textContent).toEqual('false');

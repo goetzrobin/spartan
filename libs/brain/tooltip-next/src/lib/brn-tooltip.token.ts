@@ -1,11 +1,31 @@
 import { DOCUMENT } from '@angular/common';
-import { Injectable, InjectionToken, NgZone, type OnDestroy, type Provider, inject } from '@angular/core';
+import {
+	Injectable,
+	InjectionToken,
+	NgZone,
+	type OnDestroy,
+	type Provider,
+	computed,
+	inject,
+	signal,
+} from '@angular/core';
+import { brnMs } from '@spartan-ng/brain/core';
+import {
+	type BrnTooltipGroupCommand,
+	type BrnTooltipGroupContext,
+	type BrnTooltipGroupEvent,
+	type BrnTooltipGroupState,
+	brnTooltipGroupCold,
+	brnTooltipGroupWarm,
+	nextBrnTooltipGroupState,
+} from './model/brn-tooltip-group-model';
 
 export interface BrnTooltipConfig {
 	readonly delay: number;
 	readonly closeDelay: number;
 	readonly timeout: number;
 	readonly disableHoverablePopup: boolean;
+	readonly useTextContent: boolean;
 }
 
 export const BRN_TOOLTIP_DEFAULTS: BrnTooltipConfig = {
@@ -13,12 +33,13 @@ export const BRN_TOOLTIP_DEFAULTS: BrnTooltipConfig = {
 	closeDelay: 0,
 	timeout: 0,
 	disableHoverablePopup: false,
+	useTextContent: false,
 };
 
 const BRN_TOOLTIP_GROUP_TIMEOUT = 400;
 const BRN_HAND_BACK_MS = 500;
 const BRN_TAB_MS = 100;
-const BRN_DISMISS_KEYS = new Set(['Escape', 'Enter', ' ']);
+const BRN_DISMISS_KEYS: ReadonlySet<string> = new Set(['Escape', 'Enter', ' ']);
 
 const BRN_TOOLTIP_CONFIG = new InjectionToken<BrnTooltipConfig>('BrnTooltipConfig', {
 	providedIn: 'root',
@@ -26,35 +47,64 @@ const BRN_TOOLTIP_CONFIG = new InjectionToken<BrnTooltipConfig>('BrnTooltipConfi
 });
 
 export interface BrnTooltipGroupMember {
-	isOpen(): boolean;
-	closeForSibling(): void;
+	closeForSibling(reason: 'sibling-opened'): void;
 }
 
-@Injectable()
-export class BrnTooltipGroup {
-	private readonly _tooltips = new Set<BrnTooltipGroupMember>();
-	private _closedAt = Number.NEGATIVE_INFINITY;
+type BrnTooltipGroupTimer = Extract<BrnTooltipGroupCommand<BrnTooltipGroupMember>, { type: 'start-timer' }>['timer'];
 
-	public add(tooltip: BrnTooltipGroupMember): () => void {
-		this._tooltips.add(tooltip);
-		return () => {
-			this._tooltips.delete(tooltip);
-		};
+@Injectable()
+export class BrnTooltipGroup implements OnDestroy {
+	private readonly _state = signal<BrnTooltipGroupState<BrnTooltipGroupMember>>(brnTooltipGroupCold());
+	private readonly _timers = new Map<BrnTooltipGroupTimer, ReturnType<typeof setTimeout>>();
+	private readonly _config = injectBrnTooltipConfig();
+	private readonly _zone = inject(NgZone);
+	public readonly warm = computed(() => brnTooltipGroupWarm(this._state(), this._context()));
+
+	public send(event: BrnTooltipGroupEvent<BrnTooltipGroupMember>): void {
+		const step = nextBrnTooltipGroupState(this._state(), event, this._context());
+		this._state.set(step.state);
+		for (const command of step.commands) this._runOne(command);
 	}
 
-	public opened(tooltip: BrnTooltipGroupMember): void {
-		for (const other of this._tooltips) {
-			if (other !== tooltip) other.closeForSibling();
+	ngOnDestroy(): void {
+		for (const timer of this._timers.keys()) this._cancelTimer(timer);
+	}
+
+	private _context(): BrnTooltipGroupContext {
+		const timeout = this._config.timeout;
+		return { timeout: brnMs(Number.isFinite(timeout) && timeout > 0 ? timeout : 0) };
+	}
+
+	private _runOne(command: BrnTooltipGroupCommand<BrnTooltipGroupMember>): void {
+		switch (command.type) {
+			case 'close-member': {
+				command.member.closeForSibling(command.reason);
+				return;
+			}
+			case 'start-timer': {
+				this._cancelTimer(command.timer);
+				const { timer } = command;
+				const elapsed = () => {
+					this._timers.delete(timer);
+					this._zone.run(() => {
+						this.send({ type: 'warm-window-elapsed' });
+					});
+				};
+				this._zone.runOutsideAngular(() => {
+					this._timers.set(timer, setTimeout(elapsed, command.ms));
+				});
+				return;
+			}
+			case 'cancel-timer': {
+				this._cancelTimer(command.timer);
+				return;
+			}
 		}
 	}
 
-	public closed(): void {
-		this._closedAt = performance.now();
-	}
-
-	public warm(timeout: number): boolean {
-		if (timeout <= 0) return false;
-		return performance.now() - this._closedAt < timeout || [...this._tooltips].some((tooltip) => tooltip.isOpen());
+	private _cancelTimer(timer: BrnTooltipGroupTimer): void {
+		clearTimeout(this._timers.get(timer));
+		this._timers.delete(timer);
 	}
 }
 

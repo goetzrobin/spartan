@@ -2,6 +2,7 @@ import { formatFiles, installPackagesTask, logger, type Tree } from '@nx/devkit'
 import { prompt } from 'enquirer';
 import { getImportAlias } from '../../utils/config';
 import { type Healthcheck, type HealthcheckReport, HealthcheckStatus, isHealthcheckFixable } from './healthchecks';
+import { accordion2Healthcheck } from './healthchecks/accordion-2';
 import { brainImportsHealthcheck } from './healthchecks/brain-imports';
 import { brainAccordionTriggerHealthcheck } from './healthchecks/brn-accordion-trigger';
 import { brnCheckboxChangedEventRename } from './healthchecks/brn-checkbox-changed-event-rename';
@@ -16,6 +17,8 @@ import { brainToggleGroupHealthcheck } from './healthchecks/brn-toggle-group';
 import { brainToggleGroup2Healthcheck } from './healthchecks/brn-toggle-group-2';
 import { cnHealthcheck } from './healthchecks/cn';
 import { coreImportsHealthcheck } from './healthchecks/core-imports';
+import { field2Healthcheck } from './healthchecks/field-2';
+import { helmCopiesHealthcheck } from './healthchecks/helm-copies';
 import { helmImportsHealthcheck } from './healthchecks/helm-imports';
 import { hlmImportHealthcheck } from './healthchecks/hlm';
 import { datePickerHealthcheck } from './healthchecks/hlm-date-picker';
@@ -33,8 +36,11 @@ import { selectHealthcheck } from './healthchecks/hlm-select';
 import { moduleImportsHealthcheck } from './healthchecks/module-imports';
 import { namingConventionHealthcheck } from './healthchecks/naming-conventions';
 import { popover2Healthcheck } from './healthchecks/popover-2';
+import { resizable2Healthcheck } from './healthchecks/resizable-2';
 import { scaffoldIntegrityHealthcheck } from './healthchecks/scaffold-integrity';
+import { sheet2Healthcheck } from './healthchecks/sheet-2';
 import { sonnerHealthcheck } from './healthchecks/sonner';
+import { tabs2Healthcheck } from './healthchecks/tabs-2';
 import { versionHealthcheck } from './healthchecks/version';
 import type { HealthcheckGeneratorSchema } from './schema';
 import { jsonReport, printReport } from './utils/reporter';
@@ -77,6 +83,12 @@ export async function healthcheckGenerator(tree: Tree, options: HealthcheckGener
 		inputOtpHealthcheck,
 		cnHealthcheck,
 		popover2Healthcheck,
+		resizable2Healthcheck,
+		tabs2Healthcheck,
+		field2Healthcheck,
+		sheet2Healthcheck,
+		accordion2Healthcheck,
+		helmCopiesHealthcheck,
 		scaffoldIntegrityHealthcheck,
 	];
 

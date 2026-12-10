@@ -1,6 +1,7 @@
 import { readJson, type Tree, visitNotIgnoredFiles } from '@nx/devkit';
 import { basename } from 'node:path';
 import * as semver from 'semver';
+import { ownedHelmCopies } from '../../../utils/helm-files';
 import { type Healthcheck, HealthcheckSeverity } from '../healthchecks';
 import map from '../migrations/popover-1x.json';
 import { lineOf, scanTemplateTags, type TemplateAttribute, type TemplateTag } from '../utils/template-tags';
@@ -69,6 +70,32 @@ const SYMBOL_REPORTS: Record<string, string> = {
 	BRN_POPOVER_DIALOG_DEFAULT_OPTIONS: 'sym-dialog-defaults',
 };
 
+/** Inputs and outputs of the root, in 1.x and 2.0: they bind to the directive, so they need no box. */
+const ROOT_MEMBERS = new Set([
+	...Object.keys(ROOT_REPORTS),
+	...['open', 'defaultOpen', 'side', 'align', 'sideOffset', 'alignOffset', 'collisionPadding', 'modal'],
+	...['keepMounted', 'scrollBehavior', 'handle', 'triggerId', 'defaultTriggerId', 'anchor', 'triggerRenamed'],
+	...['finalFocus', 'openChange', 'openChangeDetails', 'openChangeComplete'],
+	...['offsetX', 'state', 'restoreFocus', 'stateChanged'],
+]);
+const PORTALS = /\*(brnPopoverContent|brnPopoverPortal|hlmPopoverPortal)\b|<ng-template\b[^>]*\bbrnPopoverContent\b/;
+const PORTAL_NAMES = ['brnPopoverContent', 'brnPopoverPortal', 'hlmPopoverPortal'];
+const VOID = new Set([
+	'area',
+	'base',
+	'br',
+	'col',
+	'embed',
+	'hr',
+	'img',
+	'input',
+	'link',
+	'meta',
+	'source',
+	'track',
+	'wbr',
+]);
+
 /** The ids of the map rows this health check looks for. */
 export const POPOVER_ROWS_COVERED: string[] = [
 	...Object.values(ROOT_REPORTS),
@@ -88,6 +115,8 @@ export const POPOVER_ROWS_COVERED: string[] = [
 	'ctx-close',
 	'attr-data-state',
 	'sym-provide-config',
+	'root-element',
+	'form-isolation',
 ];
 
 const has = (tag: TemplateTag, ...names: string[]) =>
@@ -107,6 +136,7 @@ export function findPopoverMigrations(text: string): PopoverFinding[] {
 	const contexts = new Set<string>();
 
 	for (const tag of scanTemplateTags(text)) {
+		if (tag.name === 'hlm-popover') rootElement(text, tag, add);
 		const helmRoot = tag.name === 'hlm-popover' || has(tag, 'hlmPopover');
 		const root = helmRoot || tag.name === 'brn-popover' || has(tag, 'brnPopover');
 		const trigger = has(tag, 'brnPopoverTrigger', 'hlmPopoverTrigger', ...Object.keys(TRIGGER_FOR));
@@ -119,6 +149,10 @@ export function findPopoverMigrations(text: string): PopoverFinding[] {
 			if (kind === 'star' && ['brnPopoverContent', 'brnPopoverPortal', 'hlmPopoverPortal'].includes(name)) {
 				const context = /\blet\s+([A-Za-z_$][\w$]*)/.exec(value ?? '');
 				if (context) contexts.add(context[1]);
+			}
+			const portal = kind === 'star' || tag.name === 'ng-template';
+			if (portal && PORTAL_NAMES.includes(name) && insideForm(text, attribute.start)) {
+				add('form-isolation', attribute.start, `${raw} inside a <form>`);
 			}
 			if (kind === 'star' && name === 'brnPopoverContent') {
 				const edits = helmContent
@@ -183,6 +217,72 @@ export function findPopoverMigrations(text: string): PopoverFinding[] {
 	return findings.sort((a, b) => a.line - b.line);
 }
 
+/**
+ * <hlm-popover> matches nothing in 2.0. The root goes on an ng-container, or on a span when the
+ * element did something: a span lays out like the old inline custom element.
+ */
+function rootElement(
+	text: string,
+	tag: TemplateTag,
+	add: (row: string, offset: number, found: string, edits?: Edit[]) => void,
+): void {
+	const nameEnd = tag.start + '<hlm-popover'.length;
+	const openEnd = text.indexOf('>', tag.attributes.at(-1)?.end ?? nameEnd);
+	if (openEnd < 0) return;
+	const selfClosing = text[openEnd - 1] === '/';
+	const close = selfClosing ? null : closingTag(text, openEnd + 1);
+	if (!selfClosing && !close) return add('root-element', tag.start, '<hlm-popover> without its closing tag');
+
+	const reasons = tag.attributes
+		.filter((attribute) => attribute.kind !== 'ref' && attribute.kind !== 'star' && !ROOT_MEMBERS.has(attribute.name))
+		.map((attribute) => attribute.raw);
+	if (close && renderedChildren(text.slice(openEnd + 1, close.start)) > 1) reasons.push('several children');
+	const target = reasons.length ? 'span' : 'ng-container';
+
+	const edits: Edit[] = [{ start: tag.start, end: nameEnd, text: `<${target} hlmPopover` }];
+	for (const ref of tag.attributes.filter((attribute) => attribute.kind === 'ref' && attribute.value === null)) {
+		edits.push({ start: ref.end, end: ref.end, text: '="hlmPopover"' });
+	}
+	if (close) edits.push({ start: close.start, end: close.end, text: `</${target}>` });
+	const kept = reasons.length ? ` (a span keeps the box for ${reasons.join(', ')})` : '';
+	add('root-element', tag.start, `<hlm-popover> becomes <${target} hlmPopover>${kept}`, edits);
+}
+
+function closingTag(text: string, from: number): { start: number; end: number } | null {
+	let depth = 1;
+	for (const match of text.slice(from).matchAll(/<(\/?)hlm-popover(?![\w-])[^>]*?(\/?)>/g)) {
+		if (match[2]) continue;
+		depth += match[1] ? -1 : 1;
+		if (depth === 0) return { start: from + match.index, end: from + match.index + match[0].length };
+	}
+	return null;
+}
+
+/** Children laid out where the root is. Popover content renders elsewhere; a control-flow block counts as several. */
+function renderedChildren(content: string): number {
+	let count = 0;
+	let depth = 0;
+	const tokens = content
+		.replace(/<!--[\s\S]*?-->/g, '')
+		.matchAll(
+			/<(\/?)([a-zA-Z][\w-]*)([^>]*?)(\/?)>|@(if|for|switch|defer)\b|((?:[^<@]|@(?!(?:if|for|switch|defer)\b))+)/g,
+		);
+	for (const [token, closing, name, , selfClose, block, words] of tokens) {
+		if (words !== undefined) {
+			if (depth === 0 && words.trim()) count++;
+		} else if (block) {
+			if (depth === 0) count += 2;
+		} else if (closing) {
+			depth--;
+		} else {
+			const counted = depth === 0 && !PORTALS.test(token) && name !== 'ng-template';
+			if (counted) count += name === 'ng-container' ? 2 : 1;
+			if (!selfClose && !VOID.has(name.toLowerCase())) depth++;
+		}
+	}
+	return count;
+}
+
 /** The handler can be rewritten only when every `$event` in it is compared with 'open' or 'closed'. */
 function stateChanged(attribute: TemplateAttribute): Edit[] | undefined {
 	const value = attribute.value ?? '';
@@ -239,6 +339,12 @@ function symbols(text: string, add: (row: string, offset: number, found: string,
 	}
 }
 
+/** A <form> opened before the offset and not closed yet, in the same file. */
+function insideForm(text: string, offset: number): boolean {
+	const before = text.slice(0, offset);
+	return (before.match(/<form\b/g)?.length ?? 0) > (before.match(/<\/form\s*>/g)?.length ?? 0);
+}
+
 function escape(text: string): string {
 	return text.replace(/[$]/g, '\\$&');
 }
@@ -256,9 +362,14 @@ function applyEdits(text: string, findings: PopoverFinding[]): string {
 	return edits.reduce((result, edit) => result.slice(0, edit.start) + edit.text + result.slice(edit.end), text);
 }
 
-/** Files named `hlm-*` are the helm components the CLI generated. The CLI replaces them; nobody migrates them by hand. */
-function isMigratable(file: string): boolean {
-	return (file.endsWith('.ts') || file.endsWith('.html')) && !basename(file).startsWith('hlm-');
+/**
+ * Files named `hlm-*` are the helm components the CLI generated. The CLI replaces them; nobody migrates
+ * them by hand. A helm copy the `Helm copies` check owns is left alone whatever its name.
+ */
+function migratable(tree: Tree): (file: string) => boolean {
+	const owned = ownedHelmCopies(tree);
+	return (file) =>
+		(file.endsWith('.ts') || file.endsWith('.html')) && !basename(file).startsWith('hlm-') && !owned(file);
 }
 
 /** The new popover ships with 2.0, so there is nothing to migrate to before that. */
@@ -277,6 +388,7 @@ export const popover2Healthcheck: Healthcheck = {
 		const reason = skipReason(tree);
 		if (reason) return skip(reason);
 
+		const isMigratable = migratable(tree);
 		visitNotIgnoredFiles(tree, '/', (file) => {
 			const contents = isMigratable(file) ? tree.read(file, 'utf-8') : null;
 			if (!contents || !contents.toLowerCase().includes('popover')) return;
@@ -288,6 +400,7 @@ export const popover2Healthcheck: Healthcheck = {
 	fix(tree) {
 		if (skipReason(tree)) return false;
 
+		const isMigratable = migratable(tree);
 		visitNotIgnoredFiles(tree, '/', (file) => {
 			const contents = isMigratable(file) ? tree.read(file, 'utf-8') : null;
 			if (!contents || !contents.toLowerCase().includes('popover')) return;

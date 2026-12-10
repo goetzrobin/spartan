@@ -59,12 +59,12 @@ class LeadingTextNodeSpec {
 }
 
 describe('BrnAccordionContent dimensions', () => {
-	it('measures the natural content height of an open item', async () => {
+	it('measures the natural content height of an open item [ngacc-41]', async () => {
 		await render(DynamicContentSpec);
 		await waitFor(() => expect(contentHeight()).toBeGreaterThanOrEqual(200));
 	});
 
-	it('re-measures when content is added while open', async () => {
+	it('re-measures when content is added while open [ng-acc-10]', async () => {
 		const { fixture } = await render(DynamicContentSpec);
 		await waitFor(() => expect(contentHeight()).toBeGreaterThanOrEqual(200));
 
@@ -76,7 +76,7 @@ describe('BrnAccordionContent dimensions', () => {
 
 	// scrollHeight covers the whole host, so a leading text node before the first element is included
 	// in the measured height (and a leading text node never crashes measurement).
-	it('includes a leading text node in the measured height', async () => {
+	it('includes a leading text node in the measured height [ng-acc-10]', async () => {
 		await render(LeadingTextNodeSpec);
 		const region = screen.getByRole('region');
 		await waitFor(() => expect(contentHeight()).toBe(region.scrollHeight));

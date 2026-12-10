@@ -1,6 +1,7 @@
 import { type Tree, writeJson } from '@nx/devkit';
 import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
 import { HealthcheckSeverity } from '../healthchecks';
+import { fixable } from './fixable.test';
 import { versionHealthcheck } from './version';
 
 describe('versionHealthcheck', () => {
@@ -44,7 +45,7 @@ describe('versionHealthcheck', () => {
 		});
 		vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, json: async () => ({ version: '2.0.0' }) }));
 
-		await expect(versionHealthcheck.fix?.(tree, { importAlias: '@spartan-ng/helm' })).resolves.toBe(true);
+		await expect(fixable(versionHealthcheck).fix(tree, { importAlias: '@spartan-ng/helm' })).resolves.toBe(true);
 
 		const packageJson = JSON.parse(tree.read('package.json', 'utf-8') ?? '{}');
 		expect(packageJson.devDependencies['@spartan-ng/brain']).toBe('^2.0.0');

@@ -113,15 +113,15 @@ describe.each(brnChangeDetectionModes)('BrnPopover placement of different conten
 		await settle(fixture);
 		await press(fixture);
 		expect(placedBelowTrigger()).toBe(true);
-		expect(content()?.style.getPropertyValue('--anchor-width')).toBe('200px');
+		expect(content()?.parentElement?.style.getPropertyValue('--anchor-width')).toBe('200px');
 	});
 
 	it('the positioning CSS variables update when it repositions [ngp-36]', async () => {
 		const fixture = await open();
-		expect(content()?.style.getPropertyValue('--anchor-width')).toBe('80px');
+		expect(content()?.parentElement?.style.getPropertyValue('--anchor-width')).toBe('80px');
 		fixture.componentInstance.width.set(160);
 		await settle(fixture);
-		expect(content()?.style.getPropertyValue('--anchor-width')).toBe('160px');
+		expect(content()?.parentElement?.style.getPropertyValue('--anchor-width')).toBe('160px');
 	});
 
 	it('keeps the popup where it was and flags it when its open trigger is removed', async () => {
@@ -131,7 +131,7 @@ describe.each(brnChangeDetectionModes)('BrnPopover placement of different conten
 		await settle(fixture);
 		window.dispatchEvent(new Event('resize'));
 		await settle(fixture);
-		expect(content()?.hasAttribute('data-anchor-hidden')).toBe(true);
+		expect(content()?.parentElement?.hasAttribute('data-anchor-hidden')).toBe(true);
 		expect(content()?.getBoundingClientRect().top).toBe(top);
 	});
 
@@ -142,20 +142,20 @@ describe.each(brnChangeDetectionModes)('BrnPopover placement of different conten
 		fixture.componentInstance.width.set(160);
 		fixture.componentInstance.showTrigger.set(true);
 		await settle(fixture);
-		expect(content()?.hasAttribute('data-anchor-hidden')).toBe(false);
+		expect(content()?.parentElement?.hasAttribute('data-anchor-hidden')).toBe(false);
 		expect(placedBelowTrigger()).toBe(true);
-		expect(content()?.style.getPropertyValue('--anchor-width')).toBe('160px');
+		expect(content()?.parentElement?.style.getPropertyValue('--anchor-width')).toBe('160px');
 	});
 
 	it('flags the popover while its trigger is scrolled out of view [ngp-62]', async () => {
 		const fixture = await open();
-		expect(content()?.hasAttribute('data-anchor-hidden')).toBe(false);
+		expect(content()?.parentElement?.hasAttribute('data-anchor-hidden')).toBe(false);
 		const spacer = document.createElement('div');
 		spacer.style.height = '3000px';
 		document.body.append(spacer);
 		window.scrollTo(0, 2000);
 		await settle(fixture);
-		expect(content()?.hasAttribute('data-anchor-hidden')).toBe(true);
+		expect(content()?.parentElement?.hasAttribute('data-anchor-hidden')).toBe(true);
 		window.scrollTo(0, 0);
 		spacer.remove();
 	});

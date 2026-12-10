@@ -20,7 +20,8 @@ export interface HlmDialogOptions<Context = unknown> extends BrnDialogServiceOpt
 	imports: [HlmDialog, HlmDialogPortal, HlmDialogContent, BrnDialogOutlet],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<hlm-dialog
+		<ng-container
+			hlmDialog
 			[open]="_data.ref.open()"
 			[modal]="_data.modal"
 			[finalFocus]="_data.finalFocus"
@@ -32,14 +33,14 @@ export interface HlmDialogOptions<Context = unknown> extends BrnDialogServiceOpt
 			(openChangeComplete)="$event || _data.ref.finish()"
 		>
 			<hlm-dialog-content
-				*hlmDialogPortal
+				*hlmDialogPortal="let ctx; container: _data.container"
 				[class]="_options.contentClass"
 				[showCloseButton]="_options.showCloseButton ?? true"
 				[closeLabel]="_options.closeLabel ?? 'Close'"
 			>
 				<ng-container brnDialogOutlet />
 			</hlm-dialog-content>
-		</hlm-dialog>
+		</ng-container>
 	`,
 })
 export class HlmDialogHost {

@@ -6,7 +6,7 @@ test.describe('progress', () => {
 			await gotoStory(page, 'progress--loading-not-started');
 		});
 
-		test('should give the correct roles and data values to indicators with values and indeterminate if null', async ({
+		test('should give the correct roles and data values to indicators with values and indeterminate if null [ng-prg-3]', async ({
 			page,
 		}) => {
 			await checkA11y(page, STORY_ROOT, {
@@ -49,7 +49,7 @@ test.describe('progress', () => {
 			await gotoStory(page, 'progress--loading-started');
 		});
 
-		test('should give the correct roles and data values to indicators with values and indeterminate if null', async ({
+		test('should give the correct roles and data values to indicators with values and indeterminate if null [ng-prg-3]', async ({
 			page,
 		}) => {
 			await checkA11y(page, STORY_ROOT, {
@@ -92,7 +92,7 @@ test.describe('progress', () => {
 			await gotoStory(page, 'progress--indeterminate');
 		});
 
-		test('should give the correct roles and data values to indicators with values and indeterminate if null', async ({
+		test('should give the correct roles and data values to indicators with values and indeterminate if null [ngprg-38, ng-prg-3]', async ({
 			page,
 		}) => {
 			await checkA11y(page, STORY_ROOT, {
@@ -135,7 +135,7 @@ test.describe('progress', () => {
 			await gotoStory(page, 'progress--complete');
 		});
 
-		test('should give the correct roles and data values to indicators with values and indeterminate if null', async ({
+		test('should give the correct roles and data values to indicators with values and indeterminate if null [ng-prg-3]', async ({
 			page,
 		}) => {
 			await checkA11y(page, STORY_ROOT, {

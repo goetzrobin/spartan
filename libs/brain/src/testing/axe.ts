@@ -10,7 +10,7 @@ export function axe(context?: ElementContext, options?: RunOptions): Promise<Axe
 }
 
 declare module 'vitest' {
-	interface Assertion<T = unknown> {
+	interface Assertion<T> {
 		toHaveNoViolations(): T;
 	}
 	interface AsymmetricMatchersContaining {

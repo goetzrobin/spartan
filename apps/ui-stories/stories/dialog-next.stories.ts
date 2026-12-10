@@ -16,10 +16,15 @@ export default defineStories<BrnDialog>({
 
 /** A modal dialog with a title, a description, a field and a footer. */
 export const Default: Story<BrnDialog> = {
+	notes: {
+		try: 'Press Edit profile, Tab around, then close it with Escape, the backdrop, Cancel or Save.',
+		expect:
+			'It opens centered over a backdrop, labelled by its title, with focus on the Name field. Tab stays inside. Every way out closes it and focus returns to Edit profile.',
+	},
 	render: () => ({
 		template: `
     <div class='flex justify-center py-40'>
-      <hlm-dialog>
+      <ng-container hlmDialog>
         <button id='edit-profile' variant='outline' hlmDialogTrigger hlmBtn>Edit profile</button>
         <hlm-dialog-content id='profile-dialog' class='sm:max-w-sm' *hlmDialogPortal>
           <hlm-dialog-header>
@@ -35,7 +40,7 @@ export const Default: Story<BrnDialog> = {
             <button id='save' hlmDialogClose hlmBtn>Save changes</button>
           </hlm-dialog-footer>
         </hlm-dialog-content>
-      </hlm-dialog>
+      </ng-container>
     </div>
     `,
 	}),
@@ -43,10 +48,15 @@ export const Default: Story<BrnDialog> = {
 
 /** A dialog opened from inside another dialog. Escape and the backdrop close the inner one first. */
 export const NestedDialog: Story<BrnDialog> = {
+	notes: {
+		try: 'Press Open dialog, then Open nested dialog, then press Escape or the backdrop.',
+		expect:
+			'The nested dialog opens on top and the first goes out of reach. Escape and the backdrop close one dialog at a time, the top one first.',
+	},
 	render: () => ({
 		template: `
     <div class='flex justify-center py-40'>
-      <hlm-dialog>
+      <ng-container hlmDialog>
         <button id='open-first' variant='outline' hlmDialogTrigger hlmBtn>Open dialog</button>
         <hlm-dialog-content id='first-dialog' class='sm:max-w-md' *hlmDialogPortal>
           <hlm-dialog-header>
@@ -54,7 +64,7 @@ export const NestedDialog: Story<BrnDialog> = {
             <p hlmDialogDescription>This dialog opens another one.</p>
           </hlm-dialog-header>
           <hlm-dialog-footer>
-            <hlm-dialog>
+            <ng-container hlmDialog>
               <button id='open-nested' hlmDialogTrigger hlmBtn>Open nested dialog</button>
               <hlm-dialog-content id='nested-dialog' class='sm:max-w-xs' *hlmDialogPortal>
                 <hlm-dialog-header>
@@ -65,10 +75,10 @@ export const NestedDialog: Story<BrnDialog> = {
                   <button id='close-nested' hlmDialogClose hlmBtn>Close nested dialog</button>
                 </hlm-dialog-footer>
               </hlm-dialog-content>
-            </hlm-dialog>
+            </ng-container>
           </hlm-dialog-footer>
         </hlm-dialog-content>
-      </hlm-dialog>
+      </ng-container>
     </div>
     `,
 	}),
@@ -95,7 +105,7 @@ export const NestedDialog: Story<BrnDialog> = {
 			</hlm-dropdown-menu>
 		</ng-template>
 
-		<hlm-dialog [handle]="print">
+		<ng-container hlmDialog [handle]="print">
 			<hlm-dialog-content id="print-dialog" class="sm:max-w-[425px]" *hlmDialogPortal>
 				<hlm-dialog-header>
 					<h3 hlmDialogTitle>Print this page</h3>
@@ -106,7 +116,7 @@ export const NestedDialog: Story<BrnDialog> = {
 					<button hlmBtn>Print</button>
 				</hlm-dialog-footer>
 			</hlm-dialog-content>
-		</hlm-dialog>
+		</ng-container>
 	`,
 })
 class DialogNextContextMenuStory {
@@ -115,6 +125,10 @@ class DialogNextContextMenuStory {
 
 /** A menu item opens the dialog. The item is gone once the menu closes, and the dialog stays open. */
 export const ContextMenu: Story<BrnDialog> = {
+	notes: {
+		try: 'Right click the dashed area and choose Print.',
+		expect: 'The menu closes and its item is gone, but the Print dialog it opened stays open. Cancel closes it.',
+	},
 	imports: [DialogNextContextMenuStory],
 	render: () => ({
 		template: `<div class='flex justify-center py-40'><dialog-next-context-menu-story /></div>`,
@@ -195,6 +209,11 @@ class DialogNextServiceStory {
 
 /** A component opened in a dialog from code. The dialog hands back the user that was picked. */
 export const DynamicComponent: Story<BrnDialog> = {
+	notes: {
+		try: 'Press Select user and pick a user. Then try Select team, and Confirm the first user inside the dialog.',
+		expect:
+			'The dialog is opened from code and closes with the picked user, shown under Selected. Select team has no close button. A dialog opened from inside it closes first.',
+	},
 	imports: [DialogNextServiceStory],
 	render: () => ({
 		template: `<div class='flex justify-center py-40'><dialog-next-service-story /></div>`,

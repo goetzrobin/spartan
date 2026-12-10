@@ -71,7 +71,7 @@ test.describe('checkbox', () => {
 			await gotoStory(page, 'checkbox--default');
 		});
 
-		test('click interactions should render as unchecked, become checked on label click, become unchecked on checkbox click', async ({
+		test('click interactions should render as unchecked, become checked on label click, become unchecked on checkbox click [cb-92]', async ({
 			page,
 		}) => {
 			await verifyCheckboxSetup(page, 'testCheckbox');
@@ -150,7 +150,7 @@ test.describe('checkbox', () => {
 			await gotoStory(page, 'checkbox--indeterminate');
 		});
 
-		test('click interactions should render as indeterminate, become checked on label click, become unchecked on checkbox click', async ({
+		test('click interactions should render as indeterminate, become checked on label click, become unchecked on checkbox click [cb-25, cb-31, ngcb-31]', async ({
 			page,
 		}) => {
 			await verifyCheckboxSetup(page, 'testCheckboxIndeterminate');
@@ -163,7 +163,7 @@ test.describe('checkbox', () => {
 			await verifyCheckboxOff(page);
 		});
 
-		test('[Tab][Enter] interactions should render as indeterminate, become checked when pressing enter, become unchecked when pressing enter again', async ({
+		test('[Tab][Enter] interactions should render as indeterminate, become checked when pressing enter, become unchecked when pressing enter again [ngcb-22]', async ({
 			page,
 		}) => {
 			await verifyCheckboxSetup(page, 'testCheckboxIndeterminate');
@@ -177,7 +177,7 @@ test.describe('checkbox', () => {
 			await verifyCheckboxOff(page);
 		});
 
-		test('[Tab][Space] interactions should render as indeterminate, become checked when pressing space, become unchecked when pressing enter space', async ({
+		test('[Tab][Space] interactions should render as indeterminate, become checked when pressing space, become unchecked when pressing enter space [ngcb-20]', async ({
 			page,
 		}) => {
 			await verifyCheckboxSetup(page, 'testCheckboxIndeterminate');

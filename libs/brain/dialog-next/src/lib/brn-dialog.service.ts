@@ -14,15 +14,30 @@ import {
 	type Type,
 	ViewContainerRef,
 	afterNextRender,
+	computed,
 	createComponent,
 	inject,
-	signal,
 } from '@angular/core';
-import type { BrnFinalFocus, BrnInitialFocus } from '@spartan-ng/brain/popover-next';
+import { brnProgram } from '@spartan-ng/brain/core';
+import {
+	type BrnFinalFocus,
+	type BrnInitialFocus,
+	BrnOverlayTree,
+	type BrnPopoverContainer,
+} from '@spartan-ng/brain/popover-next';
 import { type Observable, Subject } from 'rxjs';
 import { BrnDialog, BrnDialogContent, BrnDialogPortal } from './brn-dialog';
 import { type BrnDialogRole, brnDialogConfigOf } from './brn-dialog-config';
 import { BRN_DIALOG_CONTEXT, type BrnDialogContext, BrnDialogRef } from './brn-dialog-ref';
+import { brnDialogTemplateInjector } from './brn-dialog-template-injector';
+import {
+	type BrnDialogStackCommand,
+	type BrnDialogStackEvent,
+	type BrnDialogStackState,
+	brnDialogStackEmpty,
+	brnDialogStackOpen,
+	nextBrnDialogStackState,
+} from './model/brn-dialog-stack-model';
 
 export interface BrnDialogServiceOptions<Context = unknown> {
 	context?: Context;
@@ -34,6 +49,7 @@ export interface BrnDialogServiceOptions<Context = unknown> {
 	closeOnNavigation?: boolean;
 	role?: BrnDialogRole;
 	contentClass?: string;
+	container?: BrnPopoverContainer;
 	providers?: Provider[];
 	injector?: Injector;
 }
@@ -47,7 +63,13 @@ export interface BrnDialogHostData {
 	closeOnEscape: boolean;
 	disablePointerDismissal: boolean;
 	role: BrnDialogRole;
+	container: BrnPopoverContainer;
 	options: BrnDialogServiceOptions;
+}
+
+interface BrnOpenDialog {
+	readonly ref: BrnDialogRef;
+	readonly dispose: () => void;
 }
 
 export const BRN_DIALOG_HOST_DATA = new InjectionToken<BrnDialogHostData>('BrnDialogHostData');
@@ -66,7 +88,11 @@ export class BrnDialogOutlet {
 			parent: inject(Injector),
 		});
 		if (data.content instanceof TemplateRef) {
-			container.createEmbeddedView(data.content, { $implicit: data.context }, { injector });
+			container.createEmbeddedView(
+				data.content,
+				{ $implicit: data.context },
+				{ injector: brnDialogTemplateInjector(injector) },
+			);
 		} else {
 			container.createComponent(data.content, { injector });
 		}
@@ -90,7 +116,7 @@ export class BrnDialogOutlet {
 			(openChange)="$event || _data.ref.close()"
 			(openChangeComplete)="$event || _data.ref.finish()"
 		>
-			<div brnDialogContent *brnDialogPortal [class]="_data.options.contentClass">
+			<div brnDialogContent *brnDialogPortal="let ctx; container: _data.container" [class]="_data.options.contentClass">
 				<ng-container brnDialogOutlet />
 			</div>
 		</div>
@@ -117,21 +143,34 @@ export class BrnDialogService {
 	private readonly _environment = inject(EnvironmentInjector);
 	private readonly _injector = inject(Injector);
 	private readonly _location = inject(Location);
-	private readonly _openDialogs = signal<readonly BrnDialogRef[]>([]);
+	private readonly _tree = inject(BrnOverlayTree);
 	private readonly _afterAllClosed = new Subject<void>();
+	private readonly _program = brnProgram<
+		BrnDialogStackState<BrnOpenDialog>,
+		BrnDialogStackEvent<BrnOpenDialog>,
+		BrnDialogStackCommand<BrnOpenDialog>,
+		null
+	>({
+		initial: brnDialogStackEmpty(),
+		update: (state, event) => nextBrnDialogStackState(state, event),
+		run: (command) => {
+			this._run(command);
+		},
+	});
 
-	public readonly openDialogs = this._openDialogs.asReadonly();
+	public readonly openDialogs = computed((): readonly BrnDialogRef[] =>
+		brnDialogStackOpen(this._program.state()).map((dialog) => dialog.ref),
+	);
 	public readonly afterAllClosed: Observable<void> = this._afterAllClosed.asObservable();
 
 	constructor() {
 		inject(DestroyRef).onDestroy(() => {
-			for (const ref of this._openDialogs()) ref.finish();
-			this._afterAllClosed.complete();
+			this._program.send({ type: 'service-destroyed' });
 		});
 	}
 
 	public closeAll(): void {
-		for (const ref of [...this._openDialogs()].reverse()) ref.close();
+		this._program.send({ type: 'program-close-all' });
 	}
 
 	public open<Result = unknown, Context = unknown>(
@@ -153,10 +192,11 @@ export class BrnDialogService {
 				},
 			},
 			modal: options.modal ?? config.modal,
-			finalFocus: options.finalFocus ?? (focused instanceof HTMLElement ? focused : true),
+			finalFocus: options.finalFocus ?? this._returnFrom(focused),
 			closeOnEscape: options.closeOnEscape ?? config.closeOnEscape,
 			disablePointerDismissal: options.disablePointerDismissal ?? config.disablePointerDismissal,
 			role: options.role ?? config.role,
+			container: options.container === undefined ? config.container : options.container,
 			options,
 		};
 		const element = this._document.createElement('div');
@@ -171,21 +211,56 @@ export class BrnDialogService {
 		});
 		this._application.attachView(view.hostView);
 		this._document.body.appendChild(element);
-		this._openDialogs.update((open) => [...open, ref as BrnDialogRef]);
 		const stopFollowingUrl =
 			(options.closeOnNavigation ?? config.closeOnNavigation)
 				? this._location.onUrlChange(() => {
 						ref.close();
 					})
 				: () => undefined;
+		const dialog: BrnOpenDialog = {
+			ref: ref as BrnDialogRef,
+			dispose: () => {
+				stopFollowingUrl();
+				this._application.detachView(view.hostView);
+				view.destroy();
+				element.remove();
+			},
+		};
+		this._program.send({ type: 'dialog-opened', dialog });
 		ref.closed$.subscribe(() => {
-			stopFollowingUrl();
-			this._application.detachView(view.hostView);
-			view.destroy();
-			element.remove();
-			this._openDialogs.update((open) => open.filter((other) => other !== ref));
-			if (this._openDialogs().length === 0) this._afterAllClosed.next();
+			this._program.send({ type: 'dialog-closed', dialog });
 		});
 		return ref;
+	}
+
+	private _run(command: BrnDialogStackCommand<BrnOpenDialog>): void {
+		switch (command.type) {
+			case 'close': {
+				command.dialog.ref.close();
+				return;
+			}
+			case 'finish': {
+				command.dialog.ref.finish();
+				return;
+			}
+			case 'dispose': {
+				command.dialog.dispose();
+				return;
+			}
+			case 'announce-all-closed': {
+				this._afterAllClosed.next();
+				return;
+			}
+			case 'complete-all-closed': {
+				this._afterAllClosed.complete();
+				return;
+			}
+		}
+	}
+
+	private _returnFrom(focused: Element | null): BrnFinalFocus {
+		if (!(focused instanceof HTMLElement)) return true;
+		const origin = this._tree.originOf(focused);
+		return () => this._tree.returnTarget(origin);
 	}
 }

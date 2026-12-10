@@ -9,7 +9,7 @@ import { backdrops, find, get, settle } from './brn-dialog-testing';
 	imports: [BrnDialogImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<button data-testid="outside" style="position: fixed; right: 0; bottom: 0">Outside</button>
+		<p data-testid="outside" style="position: fixed; right: 0; bottom: 0">Outside</p>
 		<div
 			brnDialog
 			#dialog="brnDialog"

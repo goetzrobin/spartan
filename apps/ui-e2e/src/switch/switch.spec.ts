@@ -107,7 +107,7 @@ test.describe('brn-switch accessibility and functionality tests', () => {
 			await gotoStory(page, 'switch--default');
 		});
 
-		test('should toggle switch state on thumb click', async ({ page }) => {
+		test('should toggle switch state on thumb click [sw-69, ngsw-2]', async ({ page }) => {
 			await executeClickOnThumb(page, labelText);
 		});
 
@@ -115,7 +115,7 @@ test.describe('brn-switch accessibility and functionality tests', () => {
 			await executeTabEnterTests(page, labelText);
 		});
 
-		test('should toggle switch state using [Tab][Space] keys', async ({ page }) => {
+		test('should toggle switch state using [Tab][Space] keys [ngsw-1]', async ({ page }) => {
 			await executeTabSpaceTests(page, labelText);
 		});
 	});
@@ -175,7 +175,7 @@ test.describe('brn-switch accessibility and functionality tests', () => {
 			await gotoStory(page, 'switch--form');
 		});
 
-		test('should reflect changes in form values and touched state', async ({ page }) => {
+		test('should reflect changes in form values and touched state [sw-13, ngsw-11, ngsw-20]', async ({ page }) => {
 			await verifySwitchSetup(page, labelText);
 			await verifySwitchOff(page, labelText);
 

@@ -39,11 +39,11 @@ export const rule = ESLintUtils.RuleCreator(() => __filename)({
 		schema: [],
 		messages: {
 			mutableField:
-				'"{{name}}" is a mutable field. State that affects behaviour belongs in the model or in a signal derived from it; make the field readonly.',
+				'"{{name}}" is a mutable field. State that affects behaviour belongs in the model or in a signal derived from it. Fix: make the field `readonly`.',
 			mutableContainer:
-				'"{{name}}" holds a mutable {{container}}. Keep the data in the model state, or type the field ReadonlyMap / ReadonlySet / readonly T[].',
+				'"{{name}}" holds a mutable {{container}}. Its contents are state outside the model. Fix: keep the data in the model state, or type the field `ReadonlyMap` / `ReadonlySet` / `readonly T[]`.',
 			mutatedLiteral:
-				'"{{name}}" is readonly but its contents are changed in this class. Keep the data in the model state.',
+				'"{{name}}" is readonly but this class changes its contents. Its contents are state outside the model. Fix: move the data of `{{name}}` into the model state.',
 		},
 	},
 	defaultOptions: [],

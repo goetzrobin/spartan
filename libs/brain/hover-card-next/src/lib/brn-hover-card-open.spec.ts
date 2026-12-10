@@ -131,7 +131,7 @@ class RefusingHost {}
 	template: `
 		<div brnHoverCard defaultOpen [open]="open">
 			<a brnHoverCardTrigger href="#a">Link</a>
-			<div brnHoverCardContent *brnHoverCardPortal>Content</div>
+			<div brnHoverCardContent *brnHoverCardPortal data-testid="content">Content</div>
 		</div>
 	`,
 })
@@ -194,15 +194,15 @@ describe('BrnHoverCard opened without a hover', () => {
 			]);
 		});
 
-		it('throws when [open] is set as well, false or true [pc-65, pc-66]', async () => {
-			for (const open of [false, true]) {
-				const created = TestBed.createComponent(BothHost);
-				fixture = created;
-				created.componentInstance.open = open;
-				expect(() => {
-					created.detectChanges();
-				}).toThrow('use either [open] (controlled) or defaultOpen (uncontrolled), not both');
-			}
+		it.each([false, true])('ignores defaultOpen when [open]=%s is set [pc-65, pc-66]', async (open) => {
+			const created = TestBed.createComponent(BothHost);
+			fixture = created;
+			created.componentInstance.open = open;
+			await settle(created);
+			expect(find('content') !== null).toBe(open);
+			await userEvent.keyboard('{Escape}');
+			await settle(created);
+			expect(find('content') !== null).toBe(open);
 		});
 	});
 

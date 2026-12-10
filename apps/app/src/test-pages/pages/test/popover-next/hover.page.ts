@@ -2,12 +2,14 @@
 // Do not edit. Change the story and re-run the tool.
 import type { RouteMeta } from '@analogjs/router';
 import { Component } from '@angular/core';
+import { BrnPopover } from '@spartan-ng/brain/popover-next';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmInput } from '@spartan-ng/helm/input';
 import { HlmLabel } from '@spartan-ng/helm/label';
 import { HlmPopoverImports } from '@spartan-ng/helm/popover-next';
 import { HlmTooltip } from '@spartan-ng/helm/tooltip';
-import { applyTestArgs } from '../../../../app/shared/test/test-args';
+import type { StoryArgs } from '../../../../app/shared/test/story-args';
+import { applyTestArgs, textArg } from '../../../../app/shared/test/test-args';
 import { SpartanTestShell } from '../../../../app/shared/test/test-shell';
 
 export const routeMeta: RouteMeta = {
@@ -21,7 +23,7 @@ export const routeMeta: RouteMeta = {
 	template: `
 		<spartan-test-shell>
 			<div class="flex justify-center gap-24 py-40">
-				<hlm-popover [side]="side" [align]="align">
+				<ng-container hlmPopover [side]="side" [align]="align">
 					<button id="hover-trigger" variant="outline" hlmPopoverTrigger openOnHover hlmBtn>Hover me</button>
 					<hlm-popover-content class="w-64" *hlmPopoverPortal="let ctx">
 						<p class="text-sm">
@@ -29,8 +31,8 @@ export const routeMeta: RouteMeta = {
 							<a id="hover-link" href="#hover" class="underline">A link</a>
 						</p>
 					</hlm-popover-content>
-				</hlm-popover>
-				<hlm-popover [side]="side" [align]="align">
+				</ng-container>
+				<ng-container hlmPopover [side]="side" [align]="align">
 					<button
 						id="slow-trigger"
 						variant="outline"
@@ -45,16 +47,19 @@ export const routeMeta: RouteMeta = {
 					<hlm-popover-content class="w-64" *hlmPopoverPortal="let ctx">
 						<p id="slow-content" class="text-sm">Opens after a second, closes half a second after you leave.</p>
 					</hlm-popover-content>
-				</hlm-popover>
+				</ng-container>
 			</div>
 		</spartan-test-shell>
 	`,
 })
 export default class PopoverNextHoverTestPage {
-	protected side: any = 'bottom';
-	protected align: any = 'center';
+	public side: StoryArgs<BrnPopover>['side'] = 'bottom';
+	public align: StoryArgs<BrnPopover>['align'] = 'center';
 
 	constructor() {
-		applyTestArgs(this, ['side', 'align']);
+		applyTestArgs<PopoverNextHoverTestPage>(this, {
+			side: textArg,
+			align: textArg,
+		});
 	}
 }

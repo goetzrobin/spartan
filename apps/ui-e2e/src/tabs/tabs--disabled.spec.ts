@@ -41,7 +41,7 @@ test.describe('tabs--disabled', () => {
 			await expect(page.getByRole('tab', { name: /password/i })).toHaveAttribute('aria-selected', 'false');
 		});
 
-		test('should default to disabled with aria tags', async ({ page }) => {
+		test('should default to disabled with aria tags [ngtab-50]', async ({ page }) => {
 			await verifyTabsSetup(page);
 			await expect(page.getByRole('tab', { name: /account/i })).toBeDisabled();
 			await expect(page.getByRole('tab', { name: /account/i })).toHaveAttribute('aria-disabled', 'true');
@@ -49,7 +49,7 @@ test.describe('tabs--disabled', () => {
 			await expect(page.getByRole('tab', { name: /password/i })).toHaveAttribute('aria-disabled', 'true');
 		});
 
-		test('should toggle to active with no disabled attributes or classes', async ({ page }) => {
+		test('should toggle to active with no disabled attributes or classes [ng-tab-8]', async ({ page }) => {
 			await verifyTabsSetup(page);
 
 			await page.getByRole('switch').click();

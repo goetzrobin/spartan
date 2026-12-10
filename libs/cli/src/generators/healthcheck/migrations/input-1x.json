@@ -1,0 +1,111 @@
+{
+	"component": "input",
+	"from": {
+		"version": "1.x",
+		"brain": "@spartan-ng/brain/input",
+		"helm": "@spartan-ng/helm/input"
+	},
+	"to": {
+		"version": "2.0",
+		"brain": "@spartan-ng/brain/input-next",
+		"helm": "@spartan-ng/helm/input-next"
+	},
+	"by": {
+		"nothing": "Works unchanged.",
+		"script": "A mechanical rewrite; a codemod can do it.",
+		"agent": "Needs a decision or a rewrite; follow the step.",
+		"notice": "Compiles unchanged, but the behaviour changes on purpose to match Base UI. Read the note."
+	},
+	"rows": [
+		{
+			"id": "entry-points",
+			"kind": "export",
+			"lib": "both",
+			"from": "BrnInput from @spartan-ng/brain/input; HlmInput from @spartan-ng/helm/input",
+			"to": "BrnInput from @spartan-ng/brain/input-next; HlmInput from @spartan-ng/helm/input-next",
+			"by": "script",
+			"note": "BrnInput is BrnFieldControl of field-next as a host directive, as Base UI's Input is Field.Control. The selectors [brnInput] and [hlmInput] are unchanged."
+		},
+		{
+			"id": "generated-id",
+			"kind": "attribute",
+			"lib": "both",
+			"from": "the generated id is brn-input-<n>",
+			"to": "the generated id is brn-field-control-<n>; an id input still wins",
+			"by": "notice",
+			"note": "Only code or tests that hard-code the generated id see a difference. Set an id on the input to keep a fixed one."
+		},
+		{
+			"id": "data-invalid-shown",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "data-invalid is the raw invalid state of the form control; aria-invalid and data-matches-spartan-invalid follow the error state matcher",
+			"to": "data-invalid, aria-invalid and data-matches-spartan-invalid all follow the shown state",
+			"by": "notice",
+			"note": "See field-1x:data-invalid-shown."
+		},
+		{
+			"id": "data-attribute-presence",
+			"kind": "attribute",
+			"lib": "both",
+			"from": "data-invalid=\"true\", data-touched=\"true\", data-dirty=\"true\"",
+			"to": "the attributes are present (empty) while the state holds; new: data-valid, data-disabled, data-filled, data-focused",
+			"by": "notice",
+			"note": "Selectors such as [data-invalid=\"true\"] stop matching; use [data-invalid] instead."
+		},
+		{
+			"id": "force-invalid",
+			"kind": "input",
+			"lib": "both",
+			"from": "forceInvalid and the aria-invalid override",
+			"to": "unchanged",
+			"by": "nothing",
+			"note": "No change needed."
+		},
+		{
+			"id": "aria-labelledby",
+			"kind": "attribute",
+			"lib": "both",
+			"from": "no aria-labelledby",
+			"to": "inside a field with a label the input gets aria-labelledby with the label id, next to the native for",
+			"by": "notice",
+			"note": "Screen readers name the input from the field label as before; the extra attribute only makes the link explicit."
+		},
+		{
+			"id": "described-by",
+			"kind": "export",
+			"lib": "helm",
+			"from": "HlmInput hosts BrnFieldControlDescribedBy for aria-describedby",
+			"to": "the input merges the consumer's aria-describedby with the field's ids itself",
+			"by": "nothing",
+			"note": "No change needed: a consumer's aria-describedby is kept and the field's ids are added to it."
+		},
+		{
+			"id": "error-state-matcher",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "an ErrorStateMatcher provider decides when the input is marked invalid",
+			"to": "inside a field the field's validationMode or showErrors decides; an ErrorStateMatcher provider still applies under reactive and template-driven forms",
+			"by": "nothing",
+			"note": "See field-1x:error-timing and field-1x:custom-matcher-to-show-errors."
+		},
+		{
+			"id": "new-inputs",
+			"kind": "input",
+			"lib": "both",
+			"from": "id, forceInvalid, aria-invalid",
+			"to": "new: name (the field's name wins), disabled (the field's disabled also disables it), and the outputs valueChange and valueChangeDetails",
+			"by": "nothing",
+			"note": "New inputs and outputs, nothing to migrate."
+		},
+		{
+			"id": "native-validation",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "without a forms directive the input has no validity state",
+			"to": "inside a field without a forms library the input validates natively (required, type, pattern, ...) by the field's validationMode, with validate for custom rules",
+			"by": "nothing",
+			"note": "New behaviour, nothing to migrate. Inputs bound to Angular forms validate through the forms library as before."
+		}
+	]
+}

@@ -9,11 +9,10 @@ import { BrnPopoverPortal } from '@spartan-ng/brain/popover-next';
 import { classes } from '@spartan-ng/helm/utils';
 
 @Directive({
-	selector: '[hlmAlertDialog],hlm-alert-dialog',
+	selector: '[hlmAlertDialog]',
 	exportAs: 'hlmAlertDialog',
 	providers: [provideBrnAlertDialogBackdrop('spartan-alert-dialog-overlay fixed inset-0 isolate z-50')],
 	hostDirectives: [{ directive: BrnAlertDialog, inputs: ['initialFocus'] }],
-	host: { 'data-slot': 'alert-dialog' },
 })
 export class HlmAlertDialog {}
 
@@ -34,6 +33,7 @@ export class HlmAlertDialogTrigger {}
 			inputs: [
 				'brnPopoverPortalContext: hlmAlertDialogPortalContext',
 				'brnPopoverPortalHandle: hlmAlertDialogPortalHandle',
+				'brnPopoverPortalContainer: hlmAlertDialogPortalContainer',
 			],
 		},
 	],

@@ -1,7 +1,9 @@
+import type { BrnOrientation } from '@spartan-ng/brain/core';
+
 export type BrnNavigationMenuMove = 'next' | 'previous' | 'first' | 'last';
 
 export interface BrnNavigationMenuKeyContext {
-	readonly orientation: 'horizontal' | 'vertical';
+	readonly orientation: BrnOrientation;
 	readonly rtl: boolean;
 }
 
@@ -22,6 +24,12 @@ export function brnNavigationMenuListKey(
 	const inline = inlineKeys(context.rtl);
 	if (key === inline.forward) return 'next';
 	return key === inline.backward ? 'previous' : null;
+}
+
+export function brnNavigationMenuContentKey(key: string, rtl: boolean): BrnNavigationMenuMove | null {
+	if (key === 'ArrowDown') return 'next';
+	if (key === 'ArrowUp') return 'previous';
+	return brnNavigationMenuListKey(key, { orientation: 'horizontal', rtl });
 }
 
 export function brnNavigationMenuOpenKey(key: string, context: BrnNavigationMenuKeyContext): boolean {
@@ -46,4 +54,34 @@ export function brnNavigationMenuTarget(
 		if (disabled[index] === false) return index;
 	}
 	return current;
+}
+
+export interface BrnNavigationMenuTabEntry {
+	readonly place: 'list' | 'panel';
+	readonly disabled: boolean;
+}
+
+export interface BrnNavigationMenuTabQuery {
+	readonly entries: readonly BrnNavigationMenuTabEntry[];
+	readonly current: number;
+	readonly owner: number | null;
+	readonly shift: boolean;
+}
+
+function enabledIn(entries: readonly BrnNavigationMenuTabEntry[], place: 'list' | 'panel'): number[] {
+	return entries.flatMap((entry, index) => (entry.place === place && !entry.disabled ? [index] : []));
+}
+
+export function brnNavigationMenuTabTarget(query: BrnNavigationMenuTabQuery): number | null {
+	const { entries, current, owner, shift } = query;
+	const entry = entries[current];
+	if (entry === undefined || owner === null) return null;
+	const list = enabledIn(entries, 'list');
+	const panel = enabledIn(entries, 'panel');
+	if (entry.place === 'list') {
+		if (!shift) return current === owner ? (panel[0] ?? null) : null;
+		return list[list.indexOf(current) - 1] === owner ? (panel.at(-1) ?? null) : null;
+	}
+	if (!shift) return current === panel.at(-1) ? (list[list.indexOf(owner) + 1] ?? null) : null;
+	return current === panel[0] ? owner : null;
 }

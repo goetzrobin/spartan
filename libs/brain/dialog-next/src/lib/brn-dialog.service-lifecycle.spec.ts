@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { itemAt } from '@spartan-ng/brain/testing';
 import { userEvent } from 'vitest/browser';
 import { BrnDialogClose, BrnDialogService, BrnDialogTitle } from '../index';
 import { settle } from './brn-dialog-testing';
@@ -112,7 +113,7 @@ describe('BrnDialogService bookkeeping', () => {
 	it('passes the dismissal options to the dialog [ngdlg-49, ngdlg-52]', async () => {
 		const ref = service.open(Notice, { modal: false, disablePointerDismissal: true, closeOnEscape: false });
 		await settle();
-		expect(dialogs()[0].hasAttribute('aria-modal')).toBe(false);
+		expect(itemAt(dialogs(), 0, 'dialogs()').hasAttribute('aria-modal')).toBe(false);
 
 		await userEvent.keyboard('{Escape}');
 		await userEvent.click(document.body, { position: { x: 5, y: 400 } });
@@ -134,7 +135,7 @@ describe('BrnDialogService bookkeeping', () => {
 	it('focuses what initialFocus names', async () => {
 		const ref = service.open(Notice, { initialFocus: false, modal: false });
 		await settle();
-		expect(dialogs()[0].contains(document.activeElement)).toBe(false);
+		expect(itemAt(dialogs(), 0, 'dialogs()').contains(document.activeElement)).toBe(false);
 		ref.close();
 		await settle();
 	});

@@ -1,7 +1,8 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { userEvent } from 'vitest/browser';
-import { type BrnTooltipChangeDetails, BrnTooltipImports, createBrnTooltipHandle } from '../index';
+import { type BrnTooltipChangeDetails, BrnTooltip, BrnTooltipImports, createBrnTooltipHandle } from '../index';
 
 @Component({
 	imports: [BrnTooltipImports],
@@ -41,6 +42,7 @@ class Host {
 	public readonly triggerDisabled = signal(false);
 	public readonly shown = signal(true);
 	public readonly keep = signal(false);
+	public readonly propagate = signal(false);
 	public readonly closeDelay = signal(0);
 	public readonly delay = signal(0);
 	public readonly details: string[] = [];
@@ -50,6 +52,7 @@ class Host {
 	public record(details: BrnTooltipChangeDetails): void {
 		this.details.push(`${details.open ? 'open' : 'close'} ${details.reason} ${details.trigger}`);
 		if (this.keep()) details.cancel();
+		if (this.propagate() && details.reason === 'escape-key') details.allowPropagation();
 	}
 }
 
@@ -171,6 +174,44 @@ describe('BrnTooltip that code opened', () => {
 		await settle(fixture, 20);
 		expect(find('content')).toBeNull();
 		expect(host.details).toEqual(['close escape-key save']);
+	});
+
+	async function escapeSeenByWindow(): Promise<{ readonly seen: readonly string[]; readonly stops: number }> {
+		const stopPropagation = vi.spyOn(Event.prototype, 'stopPropagation');
+		const seen: string[] = [];
+		const listener = (event: KeyboardEvent) => seen.push(event.key);
+		window.addEventListener('keydown', listener);
+		try {
+			await userEvent.keyboard('{Escape}');
+			await settle(fixture, 20);
+			return { seen, stops: stopPropagation.mock.calls.length };
+		} finally {
+			window.removeEventListener('keydown', listener);
+			stopPropagation.mockRestore();
+		}
+	}
+
+	it('stops the Escape that closes it from reaching listeners further up the page', async () => {
+		await settle(fixture);
+		const escape = await escapeSeenByWindow();
+		expect(find('content')).toBeNull();
+		expect(escape).toEqual({ seen: [], stops: 1 });
+	});
+
+	it('stops the Escape whose close was cancelled', async () => {
+		host.keep.set(true);
+		await settle(fixture);
+		const escape = await escapeSeenByWindow();
+		expect(find('content')).not.toBeNull();
+		expect(escape).toEqual({ seen: [], stops: 1 });
+	});
+
+	it('allowPropagation() prevents stopPropagation on Escape while still closing [tt-33]', async () => {
+		host.propagate.set(true);
+		await settle(fixture);
+		const escape = await escapeSeenByWindow();
+		expect(find('content')).toBeNull();
+		expect(escape).toEqual({ seen: ['Escape'], stops: 0 });
 	});
 
 	it('closes with the reason trigger-press when the trigger is pressed', async () => {
@@ -304,6 +345,43 @@ describe('BrnTooltip opened by hover', () => {
 		pointer('pointerenter', get('trigger'));
 		await settle(fixture, 20);
 		expect(get('content').hasAttribute('data-open')).toBe(true);
+	});
+
+	it('records a press as a dismissal, not as the end of the hover', async () => {
+		pointer('pointerenter', get('trigger'));
+		await settle(fixture, 20);
+		const tooltip = fixture.debugElement.query(By.directive(BrnTooltip)).injector.get(BrnTooltip);
+		pointer('pointerdown', get('trigger'));
+		expect(tooltip.api.state()).toMatchObject({ kind: 'closing', reason: 'trigger-press', cause: 'dismissed' });
+		await settle(fixture, 20);
+		expect(host.details).toEqual(['open trigger-hover save', 'close trigger-press save']);
+	});
+
+	it('waits for its delay when the trigger is hovered again during the exit after a press, without a group', async () => {
+		const style = document.createElement('style');
+		style.textContent = `
+			[data-testid='content'] { transition: opacity 2000ms !important; }
+			[data-testid='content'][data-ending-style] { opacity: 0; }
+		`;
+		document.head.append(style);
+		host.delay.set(150);
+		await settle(fixture);
+		pointer('pointerenter', get('trigger'));
+		await settle(fixture, 200);
+		expect(get('content').hasAttribute('data-open')).toBe(true);
+
+		pointer('pointerdown', get('trigger'));
+		await settle(fixture, 20);
+		expect(get('content').hasAttribute('data-ending-style')).toBe(true);
+		leave('trigger');
+		pointer('pointerenter', get('trigger'));
+		await settle(fixture, 60);
+		expect(get('content').hasAttribute('data-open')).toBe(false);
+
+		await settle(fixture, 150);
+		expect(get('content').hasAttribute('data-open')).toBe(true);
+		expect(host.details).toEqual(['open trigger-hover save', 'close trigger-press save', 'open trigger-hover save']);
+		style.remove();
 	});
 
 	it('closes at once on a press during the close delay', async () => {

@@ -1,0 +1,598 @@
+import { describe, expect, it, test } from 'vitest';
+import { commands } from 'vitest/browser';
+import type {
+	BrnCheckboxGroupContext,
+	BrnCheckboxGroupEvent,
+	BrnCheckboxGroupMemberFacts,
+	BrnCheckboxGroupState,
+} from './brn-checkbox-group-model';
+import { brnInitialCheckboxGroupState } from './brn-checkbox-group-model';
+import { nextBrnCheckboxGroupState } from './brn-checkbox-group-steps';
+import {
+	brnCheckboxGroupControls,
+	brnCheckboxGroupDisabledValues,
+	brnCheckboxGroupMarks,
+	brnCheckboxGroupMembers,
+	brnCheckboxGroupParent,
+} from './brn-checkbox-group-views';
+
+type Member = 'A' | 'B' | 'C' | 'P';
+type State = BrnCheckboxGroupState<Member, string>;
+type Event = BrnCheckboxGroupEvent<Member, string>;
+
+const facts: Record<Member, BrnCheckboxGroupMemberFacts> = {
+	A: { value: 'a', child: true, disabled: false, id: 'id-a' },
+	B: { value: 'b', child: true, disabled: false, id: 'id-b' },
+	C: { value: 'c', child: true, disabled: true, id: 'id-c' },
+	P: { value: null, child: false, disabled: false, id: 'id-p' },
+};
+
+function contextOf(value: readonly string[], disabled = false): BrnCheckboxGroupContext<Member> {
+	return { value, disabled, allValues: ['a', 'b', 'c'], facts: (member) => facts[member] };
+}
+
+const members: readonly Member[] = ['P', 'A', 'B', 'C'];
+const live = {
+	kind: 'live',
+	cycle: 'mixed',
+	snapshot: { kind: 'unset' },
+	pending: { kind: 'none' },
+	proposals: 0,
+	members,
+	focused: null,
+} as const satisfies State;
+
+function asked(): void {
+	return undefined;
+}
+
+const PENDING_ID = 1;
+const STALE_ID = 7;
+
+const asking = { kind: 'asked', id: PENDING_ID, cycle: 'on', snapshot: ['a'], waiting: [] } as const;
+
+const starts = {
+	live,
+	'live/snapshot': { ...live, snapshot: { kind: 'set', value: ['a'] } },
+	'live/on': { ...live, cycle: 'on', snapshot: { kind: 'set', value: ['a'] } },
+	'live/off': { ...live, cycle: 'off', snapshot: { kind: 'set', value: ['a'] } },
+	'live/pending': { ...live, proposals: PENDING_ID, pending: asking },
+	'live/pending/waiting': {
+		...live,
+		proposals: PENDING_ID,
+		pending: {
+			...asking,
+			waiting: [
+				{ type: 'child-toggled', value: 'a', checked: true, cause: 'key', settle: asked },
+				{ type: 'parent-toggled', cause: 'key', settle: asked },
+				{ type: 'child-toggled', value: 'b', checked: true, cause: 'key', settle: asked },
+			],
+		},
+	},
+	'live/bare': { ...live, members: [] },
+	'live/focused': { ...live, focused: 'A' },
+	destroyed: { kind: 'destroyed' },
+} satisfies Record<string, State>;
+
+interface Column {
+	readonly event: Event;
+	readonly value: readonly string[];
+	readonly disabled: boolean;
+}
+
+const columns = {
+	'member-added': { event: { type: 'member-added', member: 'A' }, value: [], disabled: false },
+	'member-added/group-disabled': { event: { type: 'member-added', member: 'A' }, value: [], disabled: true },
+	'member-removed': { event: { type: 'member-removed', member: 'A' }, value: [], disabled: false },
+	'child-toggled': {
+		event: { type: 'child-toggled', value: 'b', checked: true, cause: 'click', settle: asked },
+		value: ['a'],
+		disabled: false,
+	},
+	'child-toggled/off': {
+		event: { type: 'child-toggled', value: 'a', checked: false, cause: 'click', settle: asked },
+		value: ['a'],
+		disabled: false,
+	},
+	'child-toggled/already': {
+		event: { type: 'child-toggled', value: 'a', checked: true, cause: 'click', settle: asked },
+		value: ['a'],
+		disabled: false,
+	},
+	'parent-toggled': { event: { type: 'parent-toggled', cause: 'click', settle: asked }, value: ['a'], disabled: false },
+	'parent-toggled/none': { event: { type: 'parent-toggled', cause: null, settle: asked }, value: [], disabled: false },
+	'change-settled': {
+		event: { type: 'change-settled', id: PENDING_ID, taken: true },
+		value: ['a', 'b'],
+		disabled: false,
+	},
+	'change-settled/refused': {
+		event: { type: 'change-settled', id: PENDING_ID, taken: false },
+		value: ['a'],
+		disabled: false,
+	},
+	'change-settled/stale': {
+		event: { type: 'change-settled', id: STALE_ID, taken: true },
+		value: ['c'],
+		disabled: false,
+	},
+	'display-changed': { event: { type: 'display-changed' }, value: ['a'], disabled: false },
+	'disabled-changed': { event: { type: 'disabled-changed', disabled: true }, value: ['a'], disabled: false },
+	'member-focused': { event: { type: 'member-focused', member: 'A' }, value: ['a'], disabled: false },
+	'member-blurred': { event: { type: 'member-blurred', member: 'A' }, value: ['a'], disabled: false },
+	'member-blurred/other': { event: { type: 'member-blurred', member: 'B' }, value: ['a'], disabled: false },
+	'member-disabled-changed': {
+		event: { type: 'member-disabled-changed', member: 'A', disabled: true },
+		value: ['a'],
+		disabled: false,
+	},
+	'member-disabled-changed/enabled': {
+		event: { type: 'member-disabled-changed', member: 'A', disabled: false },
+		value: ['a'],
+		disabled: false,
+	},
+	'member-disabled-changed/other': {
+		event: { type: 'member-disabled-changed', member: 'B', disabled: true },
+		value: ['a'],
+		disabled: false,
+	},
+	destroyed: { event: { type: 'destroyed' }, value: ['a'], disabled: false },
+} satisfies Record<string, Column>;
+
+type Row = keyof typeof starts;
+type ColumnName = keyof typeof columns;
+
+const table: Record<Row, Record<ColumnName, string>> = {
+	live: {
+		'member-added': 'same | []',
+		'member-added/group-disabled': 'same | []',
+		'member-removed': 'live | {"members":["P","B","C"]} | []',
+		'child-toggled':
+			'live/pending | {"pending":{"kind":"asked","id":1,"cycle":"mixed","snapshot":["a","b"],"waiting":[]},"proposals":1} | [{"type":"propose-change","id":1,"value":["a","b"],"cause":"click"}]',
+		'child-toggled/off':
+			'live/pending | {"pending":{"kind":"asked","id":1,"cycle":"mixed","snapshot":[],"waiting":[]},"proposals":1} | [{"type":"propose-change","id":1,"value":[],"cause":"click"}]',
+		'child-toggled/already': 'same | [{"type":"refuse-member"}]',
+		'parent-toggled':
+			'live/pending | {"pending":{"kind":"asked","id":1,"cycle":"on","snapshot":["a"],"waiting":[]},"proposals":1} | [{"type":"propose-change","id":1,"value":["a","b"],"cause":"click"}]',
+		'parent-toggled/none':
+			'live/pending | {"pending":{"kind":"asked","id":1,"cycle":"mixed","snapshot":[],"waiting":[]},"proposals":1} | [{"type":"propose-change","id":1,"value":["a","b"],"cause":null}]',
+		'change-settled': 'same | []',
+		'change-settled/refused': 'same | []',
+		'change-settled/stale': 'same | []',
+		'display-changed': 'same | [{"type":"notify-members","members":["P","A","B","C"]}]',
+		'disabled-changed': 'same | [{"type":"notify-members-disabled","members":["P","A","B","C"],"disabled":true}]',
+		'member-focused': 'live/focused | {"focused":"A"} | []',
+		'member-blurred': 'same | []',
+		'member-blurred/other': 'same | []',
+		'member-disabled-changed': 'same | []',
+		'member-disabled-changed/enabled': 'same | []',
+		'member-disabled-changed/other': 'same | []',
+		destroyed: 'destroyed | {"kind":"destroyed"} | []',
+	},
+	'live/snapshot': {
+		'member-added': 'same | []',
+		'member-added/group-disabled': 'same | []',
+		'member-removed': 'live/snapshot | {"members":["P","B","C"]} | []',
+		'child-toggled':
+			'live/pending | {"pending":{"kind":"asked","id":1,"cycle":"mixed","snapshot":["a","b"],"waiting":[]},"proposals":1} | [{"type":"propose-change","id":1,"value":["a","b"],"cause":"click"}]',
+		'child-toggled/off':
+			'live/pending | {"pending":{"kind":"asked","id":1,"cycle":"mixed","snapshot":[],"waiting":[]},"proposals":1} | [{"type":"propose-change","id":1,"value":[],"cause":"click"}]',
+		'child-toggled/already': 'same | [{"type":"refuse-member"}]',
+		'parent-toggled':
+			'live/pending | {"pending":{"kind":"asked","id":1,"cycle":"on","snapshot":["a"],"waiting":[]},"proposals":1} | [{"type":"propose-change","id":1,"value":["a","b"],"cause":"click"}]',
+		'parent-toggled/none':
+			'live/pending | {"pending":{"kind":"asked","id":1,"cycle":"on","snapshot":["a"],"waiting":[]},"proposals":1} | [{"type":"propose-change","id":1,"value":["a","b"],"cause":null}]',
+		'change-settled': 'same | []',
+		'change-settled/refused': 'same | []',
+		'change-settled/stale': 'same | []',
+		'display-changed': 'same | [{"type":"notify-members","members":["P","A","B","C"]}]',
+		'disabled-changed': 'same | [{"type":"notify-members-disabled","members":["P","A","B","C"],"disabled":true}]',
+		'member-focused': 'live/focused | {"focused":"A"} | []',
+		'member-blurred': 'same | []',
+		'member-blurred/other': 'same | []',
+		'member-disabled-changed': 'same | []',
+		'member-disabled-changed/enabled': 'same | []',
+		'member-disabled-changed/other': 'same | []',
+		destroyed: 'destroyed | {"kind":"destroyed"} | []',
+	},
+	'live/on': {
+		'member-added': 'same | []',
+		'member-added/group-disabled': 'same | []',
+		'member-removed': 'live/on | {"members":["P","B","C"]} | []',
+		'child-toggled':
+			'live/pending | {"pending":{"kind":"asked","id":1,"cycle":"mixed","snapshot":["a","b"],"waiting":[]},"proposals":1} | [{"type":"propose-change","id":1,"value":["a","b"],"cause":"click"}]',
+		'child-toggled/off':
+			'live/pending | {"pending":{"kind":"asked","id":1,"cycle":"mixed","snapshot":[],"waiting":[]},"proposals":1} | [{"type":"propose-change","id":1,"value":[],"cause":"click"}]',
+		'child-toggled/already': 'same | [{"type":"refuse-member"}]',
+		'parent-toggled':
+			'live/pending | {"pending":{"kind":"asked","id":1,"cycle":"off","snapshot":["a"],"waiting":[]},"proposals":1} | [{"type":"propose-change","id":1,"value":[],"cause":"click"}]',
+		'parent-toggled/none':
+			'live/pending | {"pending":{"kind":"asked","id":1,"cycle":"off","snapshot":["a"],"waiting":[]},"proposals":1} | [{"type":"propose-change","id":1,"value":[],"cause":null}]',
+		'change-settled': 'same | []',
+		'change-settled/refused': 'same | []',
+		'change-settled/stale': 'same | []',
+		'display-changed': 'same | [{"type":"notify-members","members":["P","A","B","C"]}]',
+		'disabled-changed': 'same | [{"type":"notify-members-disabled","members":["P","A","B","C"],"disabled":true}]',
+		'member-focused': 'live/focused | {"focused":"A"} | []',
+		'member-blurred': 'same | []',
+		'member-blurred/other': 'same | []',
+		'member-disabled-changed': 'same | []',
+		'member-disabled-changed/enabled': 'same | []',
+		'member-disabled-changed/other': 'same | []',
+		destroyed: 'destroyed | {"kind":"destroyed"} | []',
+	},
+	'live/off': {
+		'member-added': 'same | []',
+		'member-added/group-disabled': 'same | []',
+		'member-removed': 'live/off | {"members":["P","B","C"]} | []',
+		'child-toggled':
+			'live/pending | {"pending":{"kind":"asked","id":1,"cycle":"mixed","snapshot":["a","b"],"waiting":[]},"proposals":1} | [{"type":"propose-change","id":1,"value":["a","b"],"cause":"click"}]',
+		'child-toggled/off':
+			'live/pending | {"pending":{"kind":"asked","id":1,"cycle":"mixed","snapshot":[],"waiting":[]},"proposals":1} | [{"type":"propose-change","id":1,"value":[],"cause":"click"}]',
+		'child-toggled/already': 'same | [{"type":"refuse-member"}]',
+		'parent-toggled':
+			'live/pending | {"pending":{"kind":"asked","id":1,"cycle":"mixed","snapshot":["a"],"waiting":[]},"proposals":1} | [{"type":"propose-change","id":1,"value":["a"],"cause":"click"}]',
+		'parent-toggled/none':
+			'live/pending | {"pending":{"kind":"asked","id":1,"cycle":"mixed","snapshot":["a"],"waiting":[]},"proposals":1} | [{"type":"propose-change","id":1,"value":["a"],"cause":null}]',
+		'change-settled': 'same | []',
+		'change-settled/refused': 'same | []',
+		'change-settled/stale': 'same | []',
+		'display-changed': 'same | [{"type":"notify-members","members":["P","A","B","C"]}]',
+		'disabled-changed': 'same | [{"type":"notify-members-disabled","members":["P","A","B","C"],"disabled":true}]',
+		'member-focused': 'live/focused | {"focused":"A"} | []',
+		'member-blurred': 'same | []',
+		'member-blurred/other': 'same | []',
+		'member-disabled-changed': 'same | []',
+		'member-disabled-changed/enabled': 'same | []',
+		'member-disabled-changed/other': 'same | []',
+		destroyed: 'destroyed | {"kind":"destroyed"} | []',
+	},
+	'live/pending': {
+		'member-added': 'same | []',
+		'member-added/group-disabled': 'same | []',
+		'member-removed': 'live/pending | {"members":["P","B","C"]} | []',
+		'child-toggled':
+			'live/pending/waiting | {"pending":{"kind":"asked","id":1,"cycle":"on","snapshot":["a"],"waiting":[{"type":"child-toggled","value":"b","checked":true,"cause":"click"}]}} | []',
+		'child-toggled/off':
+			'live/pending/waiting | {"pending":{"kind":"asked","id":1,"cycle":"on","snapshot":["a"],"waiting":[{"type":"child-toggled","value":"a","checked":false,"cause":"click"}]}} | []',
+		'child-toggled/already':
+			'live/pending/waiting | {"pending":{"kind":"asked","id":1,"cycle":"on","snapshot":["a"],"waiting":[{"type":"child-toggled","value":"a","checked":true,"cause":"click"}]}} | []',
+		'parent-toggled':
+			'live/pending/waiting | {"pending":{"kind":"asked","id":1,"cycle":"on","snapshot":["a"],"waiting":[{"type":"parent-toggled","cause":"click"}]}} | []',
+		'parent-toggled/none':
+			'live/pending/waiting | {"pending":{"kind":"asked","id":1,"cycle":"on","snapshot":["a"],"waiting":[{"type":"parent-toggled","cause":null}]}} | []',
+		'change-settled': 'live/on | {"cycle":"on","snapshot":{"kind":"set","value":["a"]},"pending":{"kind":"none"}} | []',
+		'change-settled/refused': 'live | {"pending":{"kind":"none"}} | []',
+		'change-settled/stale': 'same | []',
+		'display-changed': 'same | [{"type":"notify-members","members":["P","A","B","C"]}]',
+		'disabled-changed': 'same | [{"type":"notify-members-disabled","members":["P","A","B","C"],"disabled":true}]',
+		'member-focused': 'live/pending | {"focused":"A"} | []',
+		'member-blurred': 'same | []',
+		'member-blurred/other': 'same | []',
+		'member-disabled-changed': 'same | []',
+		'member-disabled-changed/enabled': 'same | []',
+		'member-disabled-changed/other': 'same | []',
+		destroyed: 'destroyed | {"kind":"destroyed"} | []',
+	},
+	'live/pending/waiting': {
+		'member-added': 'same | []',
+		'member-added/group-disabled': 'same | []',
+		'member-removed': 'live/pending/waiting | {"members":["P","B","C"]} | []',
+		'child-toggled':
+			'live/pending/waiting | {"pending":{"kind":"asked","id":1,"cycle":"on","snapshot":["a"],"waiting":[{"type":"child-toggled","value":"a","checked":true,"cause":"key"},{"type":"parent-toggled","cause":"key"},{"type":"child-toggled","value":"b","checked":true,"cause":"key"},{"type":"child-toggled","value":"b","checked":true,"cause":"click"}]}} | []',
+		'child-toggled/off':
+			'live/pending/waiting | {"pending":{"kind":"asked","id":1,"cycle":"on","snapshot":["a"],"waiting":[{"type":"child-toggled","value":"a","checked":true,"cause":"key"},{"type":"parent-toggled","cause":"key"},{"type":"child-toggled","value":"b","checked":true,"cause":"key"},{"type":"child-toggled","value":"a","checked":false,"cause":"click"}]}} | []',
+		'child-toggled/already':
+			'live/pending/waiting | {"pending":{"kind":"asked","id":1,"cycle":"on","snapshot":["a"],"waiting":[{"type":"child-toggled","value":"a","checked":true,"cause":"key"},{"type":"parent-toggled","cause":"key"},{"type":"child-toggled","value":"b","checked":true,"cause":"key"},{"type":"child-toggled","value":"a","checked":true,"cause":"click"}]}} | []',
+		'parent-toggled':
+			'live/pending/waiting | {"pending":{"kind":"asked","id":1,"cycle":"on","snapshot":["a"],"waiting":[{"type":"child-toggled","value":"a","checked":true,"cause":"key"},{"type":"parent-toggled","cause":"key"},{"type":"child-toggled","value":"b","checked":true,"cause":"key"},{"type":"parent-toggled","cause":"click"}]}} | []',
+		'parent-toggled/none':
+			'live/pending/waiting | {"pending":{"kind":"asked","id":1,"cycle":"on","snapshot":["a"],"waiting":[{"type":"child-toggled","value":"a","checked":true,"cause":"key"},{"type":"parent-toggled","cause":"key"},{"type":"child-toggled","value":"b","checked":true,"cause":"key"},{"type":"parent-toggled","cause":null}]}} | []',
+		'change-settled':
+			'live/pending/waiting | {"cycle":"on","snapshot":{"kind":"set","value":["a"]},"pending":{"kind":"asked","id":2,"cycle":"off","snapshot":["a"],"waiting":[{"type":"child-toggled","value":"b","checked":true,"cause":"key"}]},"proposals":2} | [{"type":"refuse-member"},{"type":"propose-change","id":2,"value":[],"cause":"key"}]',
+		'change-settled/refused':
+			'live/pending/waiting | {"pending":{"kind":"asked","id":2,"cycle":"on","snapshot":["a"],"waiting":[{"type":"child-toggled","value":"b","checked":true,"cause":"key"}]},"proposals":2} | [{"type":"refuse-member"},{"type":"propose-change","id":2,"value":["a","b"],"cause":"key"}]',
+		'change-settled/stale': 'same | []',
+		'display-changed': 'same | [{"type":"notify-members","members":["P","A","B","C"]}]',
+		'disabled-changed': 'same | [{"type":"notify-members-disabled","members":["P","A","B","C"],"disabled":true}]',
+		'member-focused': 'live/pending/waiting | {"focused":"A"} | []',
+		'member-blurred': 'same | []',
+		'member-blurred/other': 'same | []',
+		'member-disabled-changed': 'same | []',
+		'member-disabled-changed/enabled': 'same | []',
+		'member-disabled-changed/other': 'same | []',
+		destroyed:
+			'destroyed | {"kind":"destroyed"} | [{"type":"refuse-member"},{"type":"refuse-member"},{"type":"refuse-member"}]',
+	},
+	'live/bare': {
+		'member-added': 'live | {"members":["A"]} | []',
+		'member-added/group-disabled':
+			'live | {"members":["A"]} | [{"type":"notify-members-disabled","members":["A"],"disabled":true}]',
+		'member-removed': 'same | []',
+		'child-toggled':
+			'live/pending | {"pending":{"kind":"asked","id":1,"cycle":"mixed","snapshot":["a","b"],"waiting":[]},"proposals":1} | [{"type":"propose-change","id":1,"value":["a","b"],"cause":"click"}]',
+		'child-toggled/off':
+			'live/pending | {"pending":{"kind":"asked","id":1,"cycle":"mixed","snapshot":[],"waiting":[]},"proposals":1} | [{"type":"propose-change","id":1,"value":[],"cause":"click"}]',
+		'child-toggled/already': 'same | [{"type":"refuse-member"}]',
+		'parent-toggled':
+			'live/pending | {"pending":{"kind":"asked","id":1,"cycle":"on","snapshot":["a"],"waiting":[]},"proposals":1} | [{"type":"propose-change","id":1,"value":["a","b","c"],"cause":"click"}]',
+		'parent-toggled/none':
+			'live/pending | {"pending":{"kind":"asked","id":1,"cycle":"mixed","snapshot":[],"waiting":[]},"proposals":1} | [{"type":"propose-change","id":1,"value":["a","b","c"],"cause":null}]',
+		'change-settled': 'same | []',
+		'change-settled/refused': 'same | []',
+		'change-settled/stale': 'same | []',
+		'display-changed': 'same | []',
+		'disabled-changed': 'same | []',
+		'member-focused': 'same | []',
+		'member-blurred': 'same | []',
+		'member-blurred/other': 'same | []',
+		'member-disabled-changed': 'same | []',
+		'member-disabled-changed/enabled': 'same | []',
+		'member-disabled-changed/other': 'same | []',
+		destroyed: 'destroyed | {"kind":"destroyed"} | []',
+	},
+	'live/focused': {
+		'member-added': 'same | []',
+		'member-added/group-disabled': 'same | []',
+		'member-removed': 'live | {"members":["P","B","C"],"focused":null} | []',
+		'child-toggled':
+			'live/pending | {"pending":{"kind":"asked","id":1,"cycle":"mixed","snapshot":["a","b"],"waiting":[]},"proposals":1} | [{"type":"propose-change","id":1,"value":["a","b"],"cause":"click"}]',
+		'child-toggled/off':
+			'live/pending | {"pending":{"kind":"asked","id":1,"cycle":"mixed","snapshot":[],"waiting":[]},"proposals":1} | [{"type":"propose-change","id":1,"value":[],"cause":"click"}]',
+		'child-toggled/already': 'same | [{"type":"refuse-member"}]',
+		'parent-toggled':
+			'live/pending | {"pending":{"kind":"asked","id":1,"cycle":"on","snapshot":["a"],"waiting":[]},"proposals":1} | [{"type":"propose-change","id":1,"value":["a","b"],"cause":"click"}]',
+		'parent-toggled/none':
+			'live/pending | {"pending":{"kind":"asked","id":1,"cycle":"mixed","snapshot":[],"waiting":[]},"proposals":1} | [{"type":"propose-change","id":1,"value":["a","b"],"cause":null}]',
+		'change-settled': 'same | []',
+		'change-settled/refused': 'same | []',
+		'change-settled/stale': 'same | []',
+		'display-changed': 'same | [{"type":"notify-members","members":["P","A","B","C"]}]',
+		'disabled-changed': 'same | [{"type":"notify-members-disabled","members":["P","A","B","C"],"disabled":true}]',
+		'member-focused': 'same | []',
+		'member-blurred': 'live | {"focused":null} | []',
+		'member-blurred/other': 'same | []',
+		'member-disabled-changed': 'live | {"focused":null} | [{"type":"report-focus-lost"}]',
+		'member-disabled-changed/enabled': 'same | []',
+		'member-disabled-changed/other': 'same | []',
+		destroyed: 'destroyed | {"kind":"destroyed"} | []',
+	},
+	destroyed: {
+		'member-added': 'same | []',
+		'member-added/group-disabled': 'same | []',
+		'member-removed': 'same | []',
+		'child-toggled': 'same | [{"type":"refuse-member"}]',
+		'child-toggled/off': 'same | [{"type":"refuse-member"}]',
+		'child-toggled/already': 'same | [{"type":"refuse-member"}]',
+		'parent-toggled': 'same | [{"type":"refuse-member"}]',
+		'parent-toggled/none': 'same | [{"type":"refuse-member"}]',
+		'change-settled': 'same | []',
+		'change-settled/refused': 'same | []',
+		'change-settled/stale': 'same | []',
+		'display-changed': 'same | []',
+		'disabled-changed': 'same | []',
+		'member-focused': 'same | []',
+		'member-blurred': 'same | []',
+		'member-blurred/other': 'same | []',
+		'member-disabled-changed': 'same | []',
+		'member-disabled-changed/enabled': 'same | []',
+		'member-disabled-changed/other': 'same | []',
+		destroyed: 'same | []',
+	},
+};
+
+function rowOf(state: State): string {
+	switch (state.kind) {
+		case 'destroyed': {
+			return 'destroyed';
+		}
+		case 'live': {
+			if (state.pending.kind === 'asked') {
+				return state.pending.waiting.length > 0 ? 'live/pending/waiting' : 'live/pending';
+			}
+			if (state.members.length === 0) return 'live/bare';
+			if (state.focused !== null) return 'live/focused';
+			if (state.cycle !== 'mixed') return `live/${state.cycle}`;
+			return state.snapshot.kind === 'set' ? 'live/snapshot' : 'live';
+		}
+	}
+}
+
+function changes(before: State, after: State): Record<string, unknown> {
+	if (before.kind !== after.kind) return { ...after };
+	const was: Record<string, unknown> = { ...before };
+	return Object.fromEntries(
+		Object.entries(after).filter(([key, value]) => JSON.stringify(was[key]) !== JSON.stringify(value)),
+	);
+}
+
+function outcomeOf(row: Row, column: ColumnName): string {
+	const before: State = starts[row];
+	const sent: Column = columns[column];
+	const step = nextBrnCheckboxGroupState(before, sent.event, contextOf(sent.value, sent.disabled));
+	const commandList = JSON.stringify(step.commands);
+	if (JSON.stringify(step.state) === JSON.stringify(before)) return `same | ${commandList}`;
+	return [rowOf(step.state), JSON.stringify(changes(before, step.state)), commandList].join(' | ');
+}
+
+function declared(source: string, union: string, discriminant: string): string[] {
+	const start = source.indexOf(`export type ${union}`);
+	if (start === -1) throw new Error(`${union} is not declared`);
+	const end = source.indexOf('\n\n', start);
+	const block = source.slice(start, end === -1 ? undefined : end);
+	const found = [...block.matchAll(new RegExp(`\\b${discriminant}: '([^']+)'`, 'g'))].map((match) => match[1] ?? '');
+	return [...new Set(found)].sort();
+}
+
+function typeOf(column: string): string {
+	return column.split('/')[0] ?? column;
+}
+
+describe('checkbox group transition table', () => {
+	for (const row of Object.keys(table) as Row[]) {
+		describe(row, () => {
+			for (const column of Object.keys(table[row]) as ColumnName[]) {
+				test(column, () => {
+					expect(outcomeOf(row, column)).toBe(table[row][column]);
+				});
+			}
+		});
+	}
+
+	it('adds a member once and starts empty', () => {
+		const start = brnInitialCheckboxGroupState<Member, string>();
+		const added = nextBrnCheckboxGroupState(start, { type: 'member-added', member: 'A' }, contextOf([]));
+		expect(brnCheckboxGroupMembers(added.state)).toEqual(['A']);
+		expect(brnCheckboxGroupMembers({ kind: 'destroyed' })).toEqual([]);
+	});
+
+	it('a parent press with every enabled value on turns the group off, keeping what is disabled and on', () => {
+		const step = nextBrnCheckboxGroupState(
+			starts.live,
+			{ type: 'parent-toggled', cause: null, settle: asked },
+			contextOf(['a', 'b', 'c']),
+		);
+		expect(step.commands).toEqual([{ type: 'propose-change', id: 1, value: ['c'], cause: null, settle: asked }]);
+	});
+
+	describe('one answer per proposal', () => {
+		function after(state: State, events: readonly Event[], value: readonly string[]): State {
+			return events.reduce<State>(
+				(current, event) => nextBrnCheckboxGroupState(current, event, contextOf(value)).state,
+				state,
+			);
+		}
+
+		it('cancel, then a different press: the refused proposal leaves nothing behind', () => {
+			const refusedParent = after(
+				starts.live,
+				[
+					{ type: 'parent-toggled', cause: 'click', settle: asked },
+					{ type: 'change-settled', id: 1, taken: false },
+				],
+				['a'],
+			);
+			expect(refusedParent).toEqual({ ...starts.live, proposals: 1 });
+
+			const pressed = nextBrnCheckboxGroupState(
+				refusedParent,
+				{ type: 'child-toggled', value: 'b', checked: true, cause: 'click', settle: asked },
+				contextOf(['a']),
+			);
+			expect(pressed.commands).toEqual([
+				{ type: 'propose-change', id: 2, value: ['a', 'b'], cause: 'click', settle: asked },
+			]);
+			const taken = after(pressed.state, [{ type: 'change-settled', id: 2, taken: true }], ['a', 'b']);
+			expect(taken).toEqual({
+				...starts.live,
+				proposals: 2,
+				cycle: 'mixed',
+				snapshot: { kind: 'set', value: ['a', 'b'] },
+			});
+		});
+
+		it('never gives two proposals the same id, also after a refusal', () => {
+			const twice = after(
+				starts.live,
+				[
+					{ type: 'parent-toggled', cause: 'click', settle: asked },
+					{ type: 'change-settled', id: 1, taken: false },
+					{ type: 'parent-toggled', cause: 'click', settle: asked },
+				],
+				['a'],
+			);
+			expect(twice).toMatchObject({ proposals: 2, pending: { id: 2, cycle: 'on', snapshot: ['a'] } });
+		});
+
+		it('a toggle that arrives before the answer waits for it, and is asked with what the answer left', () => {
+			const parent = { type: 'parent-toggled', cause: 'click', settle: asked } as const;
+			const on = after(starts.live, [parent, { type: 'change-settled', id: 1, taken: true }], ['a']);
+			expect(on).toMatchObject({ cycle: 'on', snapshot: { kind: 'set', value: ['a'] } });
+
+			const waiting = after(
+				on,
+				[{ type: 'child-toggled', value: 'b', checked: false, cause: 'click', settle: asked }, parent],
+				['a', 'b'],
+			);
+			expect(waiting).toMatchObject({ pending: { id: 2, cycle: 'mixed', snapshot: ['a'], waiting: [parent] } });
+
+			const answered = nextBrnCheckboxGroupState(
+				waiting,
+				{ type: 'change-settled', id: 2, taken: true },
+				contextOf(['a']),
+			);
+			expect(answered.commands).toEqual([
+				{ type: 'propose-change', id: 3, value: ['a', 'b'], cause: 'click', settle: asked },
+			]);
+			expect(answered.state).toMatchObject({ pending: { id: 3, cycle: 'on', snapshot: ['a'], waiting: [] } });
+		});
+
+		it('an answer to another proposal changes nothing', () => {
+			const one = after(starts.live, [{ type: 'parent-toggled', cause: 'click', settle: asked }], ['a']);
+			expect(after(one, [{ type: 'change-settled', id: STALE_ID, taken: true }], ['a', 'b'])).toEqual(one);
+		});
+	});
+
+	describe('views', () => {
+		it('derives the parent state from the value and all values', () => {
+			expect(brnCheckboxGroupParent([], ['a', 'b'])).toEqual({ checked: false, mixed: false });
+			expect(brnCheckboxGroupParent(['a'], ['a', 'b'])).toEqual({ checked: false, mixed: true });
+			expect(brnCheckboxGroupParent(['a', 'b'], ['a', 'b'])).toEqual({ checked: true, mixed: false });
+		});
+
+		it('lists the disabled values, the last member of a value deciding', () => {
+			const all = Object.values(facts);
+			expect(brnCheckboxGroupDisabledValues(all)).toEqual(['c']);
+			expect(brnCheckboxGroupDisabledValues([...all, { ...facts.C, disabled: false }])).toEqual([]);
+		});
+
+		it('names the children in the order of all values', () => {
+			const all = Object.values(facts);
+			expect(brnCheckboxGroupControls(['c', 'a', 'constructor'], all)).toBe('id-c id-a');
+			expect(brnCheckboxGroupControls([], all)).toBeNull();
+		});
+
+		it('marks what is true', () => {
+			const none = { disabled: false, touched: false, dirty: false, filled: false, focused: false, invalid: false };
+			expect(brnCheckboxGroupMarks(none)).toEqual({
+				disabled: null,
+				touched: null,
+				dirty: null,
+				filled: null,
+				focused: null,
+				invalid: null,
+			});
+			expect(brnCheckboxGroupMarks({ ...none, disabled: true, filled: true })).toMatchObject({
+				disabled: '',
+				filled: '',
+			});
+		});
+	});
+
+	describe('coverage', () => {
+		let stateKinds: string[] = [];
+		let eventTypes: string[] = [];
+
+		it('reads the declared kinds and event types', async () => {
+			const source = await commands.readFile('checkbox-next/src/lib/model/brn-checkbox-group-model.ts');
+			stateKinds = declared(source, 'BrnCheckboxGroupState', 'kind');
+			eventTypes = declared(source, 'BrnCheckboxGroupEvent', 'type');
+			expect(eventTypes.length).toBeGreaterThan(0);
+		});
+
+		it('has a row for every state kind', () => {
+			expect([...new Set(Object.keys(table).map(typeOf))].sort()).toEqual(stateKinds);
+			expect(Object.entries(starts).map(([row, state]) => [row, rowOf(state)])).toEqual(
+				Object.keys(starts).map((row) => [row, row]),
+			);
+		});
+
+		it('has a column for every event type, and every row has every column', () => {
+			expect([...new Set(Object.keys(columns).map(typeOf))].sort()).toEqual(eventTypes);
+			expect(Object.entries(columns).map(([column, sent]) => [column, sent.event.type])).toEqual(
+				Object.keys(columns).map((column) => [column, typeOf(column)]),
+			);
+			for (const row of Object.keys(table) as Row[]) expect(Object.keys(table[row])).toEqual(Object.keys(columns));
+		});
+	});
+});

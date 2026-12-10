@@ -101,7 +101,7 @@ describe.each(brnChangeDetectionModes)('BrnPopover animations (%s)', (_mode, pro
 		watcher.stop();
 	});
 
-	it('keeps the popup with data-ending-style until the exit transition ends, then removes it [root-1, conformance-29]', async () => {
+	it('keeps the popup with data-ending-style until the exit transition ends, then removes it [root-1, conformance-29, old-pop-6]', async () => {
 		const fixture = await create();
 		await pressTrigger(fixture);
 		await wait(150);
@@ -144,7 +144,46 @@ describe.each(brnChangeDetectionModes)('BrnPopover animations (%s)', (_mode, pro
 		expect(fixture.componentInstance.completed).toEqual([true, false]);
 	});
 
-	it('holds the last exit keyframe while closing and restores the fill mode on reopen', async () => {
+	it('waits again for the enter animation that replaces a cancelled one before it completes', async () => {
+		const fixture = await create();
+		await pressTrigger(fixture);
+		await frames(fixture, 2);
+		const element = content();
+		const running = element?.getAnimations() ?? [];
+		expect(running.length).toBeGreaterThan(0);
+		running.forEach((animation) => animation.cancel());
+		element?.animate([{ opacity: 0 }, { opacity: 1 }], 400);
+		await wait(200);
+		await frames(fixture);
+		expect(fixture.componentInstance.completed).toEqual([]);
+		await wait(300);
+		await frames(fixture);
+		expect(fixture.componentInstance.completed).toEqual([true]);
+	});
+
+	it('waits again for the exit animation that replaces a cancelled one before it removes the popup', async () => {
+		const fixture = await create();
+		await pressTrigger(fixture);
+		await wait(150);
+		await frames(fixture);
+		await pressTrigger(fixture);
+		await frames(fixture, 2);
+		const element = content();
+		const running = element?.getAnimations() ?? [];
+		expect(running.length).toBeGreaterThan(0);
+		running.forEach((animation) => animation.cancel());
+		element?.animate([{ opacity: 1 }, { opacity: 0 }], 400);
+		await wait(200);
+		await frames(fixture);
+		expect(content()).toBe(element);
+		expect(fixture.componentInstance.completed).toEqual([true]);
+		await wait(300);
+		await frames(fixture);
+		expect(content()).toBeNull();
+		expect(fixture.componentInstance.completed).toEqual([true, false]);
+	});
+
+	it('holds the last exit keyframe while closing and restores the fill mode on reopen [old-pop-7]', async () => {
 		const fixture = await create();
 		await pressTrigger(fixture);
 		await wait(150);
@@ -158,7 +197,7 @@ describe.each(brnChangeDetectionModes)('BrnPopover animations (%s)', (_mode, pro
 		expect(content()?.style.animationFillMode).toBe('backwards');
 	});
 
-	it('keeps the popup open when it is reopened during the exit transition', async () => {
+	it('keeps the popup open when it is reopened during the exit transition [old-pop-8]', async () => {
 		const fixture = await create();
 		await pressTrigger(fixture);
 		await wait(150);

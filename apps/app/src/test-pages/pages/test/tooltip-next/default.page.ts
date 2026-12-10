@@ -17,34 +17,34 @@ export const routeMeta: RouteMeta = {
 	template: `
 		<spartan-test-shell>
 			<div class="flex justify-center gap-6 py-40">
-				<hlm-tooltip>
+				<ng-container hlmTooltip>
 					<button id="top-trigger" variant="outline" hlmTooltipTrigger delay="0" hlmBtn>Top</button>
 					<hlm-tooltip-content id="top-tooltip" *hlmTooltipPortal>
 						Add to library
 						<hlm-tooltip-arrow />
 					</hlm-tooltip-content>
-				</hlm-tooltip>
-				<hlm-tooltip side="right">
+				</ng-container>
+				<ng-container hlmTooltip side="right">
 					<button id="right-trigger" variant="outline" hlmTooltipTrigger delay="0" hlmBtn>Right</button>
 					<hlm-tooltip-content id="right-tooltip" *hlmTooltipPortal>
 						Add to library
 						<hlm-tooltip-arrow />
 					</hlm-tooltip-content>
-				</hlm-tooltip>
-				<hlm-tooltip side="bottom">
+				</ng-container>
+				<ng-container hlmTooltip side="bottom">
 					<button id="bottom-trigger" variant="outline" hlmTooltipTrigger delay="0" hlmBtn>Bottom</button>
 					<hlm-tooltip-content id="bottom-tooltip" *hlmTooltipPortal>
 						Add to library
 						<hlm-tooltip-arrow />
 					</hlm-tooltip-content>
-				</hlm-tooltip>
-				<hlm-tooltip side="left">
+				</ng-container>
+				<ng-container hlmTooltip side="left">
 					<button id="left-trigger" variant="outline" hlmTooltipTrigger delay="0" hlmBtn>Left</button>
 					<hlm-tooltip-content id="left-tooltip" *hlmTooltipPortal>
 						Add to library
 						<hlm-tooltip-arrow />
 					</hlm-tooltip-content>
-				</hlm-tooltip>
+				</ng-container>
 			</div>
 		</spartan-test-shell>
 	`,

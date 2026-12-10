@@ -7,7 +7,7 @@ import { HlmAlertDialogImports } from '../index';
 	imports: [HlmAlertDialogImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<hlm-alert-dialog (openChange)="opens.push($event)">
+		<ng-container hlmAlertDialog (openChange)="opens.push($event)">
 			<button hlmAlertDialogTrigger data-testid="trigger">Delete account</button>
 			<hlm-alert-dialog-content *hlmAlertDialogPortal data-testid="content" size="sm">
 				<hlm-alert-dialog-header>
@@ -19,7 +19,7 @@ import { HlmAlertDialogImports } from '../index';
 					<button hlmAlertDialogAction data-testid="action">Delete</button>
 				</hlm-alert-dialog-footer>
 			</hlm-alert-dialog-content>
-		</hlm-alert-dialog>
+		</ng-container>
 	`,
 })
 class Host {

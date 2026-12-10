@@ -3,7 +3,7 @@ import ts from 'typescript';
 
 export const STORY_MODULE = '../src/story';
 const META_KEYS = new Set(['title', 'component', 'args', 'imports', 'providers', 'routeProviders', 'render']);
-const STORY_KEYS = new Set(['args', 'imports', 'providers', 'routeProviders', 'render']);
+const STORY_KEYS = new Set(['args', 'imports', 'providers', 'routeProviders', 'render', 'notes']);
 
 export function parseStoryFile(fileName, sourceText, options = {}) {
 	const source = ts.createSourceFile(fileName, sourceText, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
@@ -16,6 +16,7 @@ export function parseStoryFile(fileName, sourceText, options = {}) {
 	const helperNames = new Set();
 	const storyNodes = [];
 	let metaNode;
+	let metaType;
 
 	for (const statement of source.statements) {
 		if (ts.isImportDeclaration(statement)) {
@@ -37,8 +38,10 @@ export function parseStoryFile(fileName, sourceText, options = {}) {
 			const isDefine =
 				ts.isCallExpression(call) && ts.isIdentifier(call.expression) && call.expression.text === 'defineStories';
 			const config = isDefine && call.arguments.length === 1 ? unwrap(call.arguments[0]) : undefined;
-			if (config && ts.isObjectLiteralExpression(config)) metaNode = config;
-			else fileReasons.push('default export is not `defineStories({ ... })`');
+			if (config && ts.isObjectLiteralExpression(config)) {
+				metaNode = config;
+				metaType = call.typeArguments?.length === 1 ? text(call.typeArguments[0]) : undefined;
+			} else fileReasons.push('default export is not `defineStories({ ... })`');
 			continue;
 		}
 
@@ -48,7 +51,12 @@ export function parseStoryFile(fileName, sourceText, options = {}) {
 					fileReasons.push('exported destructuring is not supported');
 					continue;
 				}
-				storyNodes.push({ exportName: declaration.name.text, initializer: declaration.initializer });
+				storyNodes.push({
+					exportName: declaration.name.text,
+					initializer: declaration.initializer,
+					description: describe(declaration),
+					argsType: storyTypeArgument(declaration.type, text),
+				});
 			}
 			continue;
 		}
@@ -72,7 +80,10 @@ export function parseStoryFile(fileName, sourceText, options = {}) {
 		if (!key || !META_KEYS.has(key))
 			metaReasons.push(`stories key \`${key ?? text(member).slice(0, 40)}\` is not supported`);
 	}
-	const metaArgs = readFields(property(metaNode, 'args'), 'stories args', metaReasons, text);
+	const metaArgs = readFields(property(metaNode, 'args'), 'stories args', metaReasons, text).map((field) => ({
+		...field,
+		owner: 'default',
+	}));
 	const metaParts = readParts(metaNode, 'stories', metaReasons, text);
 	const metaRender = property(metaNode, 'render');
 
@@ -80,11 +91,12 @@ export function parseStoryFile(fileName, sourceText, options = {}) {
 	for (const helper of helpers) for (const name of declaredNames(helper)) helpersByName.set(name, helper);
 	pureScope = { helpers: helpersByName, imported: importedNames, resolveConstant: options.resolveConstant };
 
-	const stories = storyNodes.map(({ exportName, initializer }) => {
+	const stories = storyNodes.map(({ exportName, initializer, description, argsType }) => {
 		const reasons = [...metaReasons];
 		const empty = {
 			exportName,
 			args: [],
+			argsTypes: {},
 			props: [],
 			imports: [],
 			providers: [],
@@ -94,6 +106,8 @@ export function parseStoryFile(fileName, sourceText, options = {}) {
 			argsName: undefined,
 			namedArgs: [],
 			inConstructor: false,
+			description,
+			notes: null,
 		};
 		const object = initializer && unwrap(initializer);
 		if (!object || !ts.isObjectLiteralExpression(object)) {
@@ -107,16 +121,23 @@ export function parseStoryFile(fileName, sourceText, options = {}) {
 			}
 		}
 
-		const args = mergeFields(metaArgs, readFields(property(object, 'args'), 'args', reasons, text));
+		const storyArgs = readFields(property(object, 'args'), 'args', reasons, text).map((field) => ({
+			...field,
+			owner: exportName,
+		}));
+		const args = mergeFields(metaArgs, storyArgs);
 		const parts = readParts(object, 'story', reasons, text);
 		const render = readRender(property(object, 'render') ?? metaRender, args, reasons, text);
 		for (const name of [...render.namedArgs, ...render.readArgs]) {
-			if (!args.some((field) => field.key === name)) args.push({ key: name, value: 'undefined', isFunction: false });
+			if (!args.some((field) => field.key === name)) {
+				args.push({ key: name, value: 'undefined', isFunction: false, kind: null, owner: exportName });
+			}
 		}
 
 		return {
 			exportName,
 			args,
+			argsTypes: { default: metaType, [exportName]: argsType },
 			props: render.props,
 			imports: [...metaParts.imports, ...parts.imports],
 			providers: [...metaParts.providers, ...parts.providers],
@@ -126,6 +147,8 @@ export function parseStoryFile(fileName, sourceText, options = {}) {
 			argsName: render.argsName,
 			namedArgs: render.namedArgs,
 			inConstructor: render.inConstructor,
+			description,
+			notes: readNotes(property(object, 'notes'), reasons),
 			reasons,
 		};
 	});
@@ -166,6 +189,31 @@ function declaredNames(statement) {
 		return [statement.name.text];
 	}
 	return [];
+}
+
+/** The story's doc comment, on one line, or null. */
+function describe(declaration) {
+	const docs = ts.getJSDocCommentsAndTags(declaration).filter((doc) => ts.isJSDoc(doc));
+	const text = docs.map((doc) => ts.getTextOfJSDocComment(doc.comment) ?? '');
+	const joined = text.join(' ').replace(/\s+/g, ' ').trim();
+	return joined === '' ? null : joined;
+}
+
+/** `notes: { try: '...', expect: '...' }` with string literals, or null when the story has none. */
+function readNotes(node, reasons) {
+	if (node === undefined) return null;
+	const object = unwrap(node);
+	const literal = ts.isObjectLiteralExpression(object);
+	const text = (name) => {
+		const value = literal ? property(object, name) : undefined;
+		return value !== undefined && ts.isStringLiteralLike(value) ? value.text : undefined;
+	};
+	const notes = { try: text('try'), expect: text('expect') };
+	if (!literal || notes.try === undefined || notes.expect === undefined || object.properties.length !== 2) {
+		reasons.push('notes is not `{ try, expect }` with string literals');
+		return null;
+	}
+	return notes;
 }
 
 function memberKey(member) {
@@ -209,9 +257,27 @@ function readFields(node, label, reasons, text) {
 			key,
 			value: text(member.initializer),
 			isFunction: ts.isArrowFunction(value) || ts.isFunctionExpression(value),
+			kind: literalKind(value),
 		});
 	}
 	return fields;
+}
+
+/** `T` in `Story<T>`, as written, or undefined for a plain `Story` or no annotation. */
+function storyTypeArgument(typeNode, text) {
+	if (!typeNode || !ts.isTypeReferenceNode(typeNode) || typeNode.typeArguments?.length !== 1) return undefined;
+	return text(typeNode.typeArguments[0]);
+}
+
+/** What kind of literal a value is: `'string'`, `'number'`, `'boolean'`, or null for anything else. */
+function literalKind(value) {
+	if (ts.isStringLiteralLike(value)) return 'string';
+	if (ts.isNumericLiteral(value)) return 'number';
+	if (ts.isPrefixUnaryExpression(value) && value.operator === ts.SyntaxKind.MinusToken) {
+		return ts.isNumericLiteral(value.operand) ? 'number' : null;
+	}
+	if (value.kind === ts.SyntaxKind.TrueKeyword || value.kind === ts.SyntaxKind.FalseKeyword) return 'boolean';
+	return null;
 }
 
 function mergeFields(base, override) {

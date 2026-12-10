@@ -1,0 +1,186 @@
+import type { BrnDecision } from '@spartan-ng/brain/core';
+
+export type BrnFormControlDecision = BrnDecision;
+export type BrnFormControlChangeReason = 'none';
+
+export interface BrnFormControlBinding<Change, Touch> {
+	readonly listener: Change;
+	readonly touchListener: Touch | null;
+}
+
+export type BrnFormControlOwner<Change, Touch> =
+	| { readonly kind: 'self' }
+	| { readonly kind: 'input' }
+	| ({ readonly kind: 'form' } & BrnFormControlBinding<Change, Touch>)
+	| ({ readonly kind: 'input-and-form' } & BrnFormControlBinding<Change, Touch>);
+
+export type BrnFormControlFocus =
+	{ readonly kind: 'blurred' } | { readonly kind: 'focused'; readonly visible: boolean };
+
+export type BrnFormControlSettle = (taken: boolean) => void;
+
+export interface BrnFormControlProposal<Value, Cause> {
+	readonly value: Value;
+	readonly cause: Cause | null;
+	readonly settle: BrnFormControlSettle | null;
+}
+
+export type BrnFormControlPending<Value, Cause> =
+	| { readonly kind: 'none' }
+	| {
+			readonly kind: 'announcing';
+			readonly id: number;
+			readonly value: Value;
+			readonly cause: Cause | null;
+			readonly settle: BrnFormControlSettle | null;
+			readonly queued: readonly BrnFormControlProposal<Value, Cause>[];
+	  }
+	| {
+			readonly kind: 'governing';
+			readonly id: number;
+			readonly value: Value;
+			readonly settle: BrnFormControlSettle | null;
+			readonly queued: readonly BrnFormControlProposal<Value, Cause>[];
+	  };
+
+export interface BrnFormControlLabelRef {
+	readonly elementId: string;
+	readonly fallbackId: string;
+}
+
+export type BrnFormControlLabel =
+	{ readonly kind: 'none' } | { readonly kind: 'marked'; readonly id: string; readonly generated: boolean };
+
+export type BrnFormControlFieldReport = { readonly kind: 'none' } | { readonly kind: 'awaiting-render' };
+
+export interface BrnFormControlSettings<Value, Change, Touch> {
+	readonly value: Value;
+	readonly initialValue: Value;
+	readonly owner: BrnFormControlOwner<Change, Touch>;
+	readonly disabledByInput: boolean;
+	readonly disabledByForm: boolean;
+	readonly disabledByGovernor: boolean;
+	readonly disabledByField: boolean;
+	readonly readonly: boolean;
+}
+
+export interface BrnFormControlConfiguring<Value, Change, Touch> extends BrnFormControlSettings<Value, Change, Touch> {
+	readonly kind: 'configuring';
+	readonly fieldReport: BrnFormControlFieldReport;
+}
+
+export interface BrnFormControlReady<Value, Cause, Change, Touch> extends BrnFormControlSettings<Value, Change, Touch> {
+	readonly kind: 'ready';
+	readonly fieldReport: BrnFormControlFieldReport;
+	readonly touched: boolean;
+	readonly focus: BrnFormControlFocus;
+	readonly pending: BrnFormControlPending<Value, Cause>;
+	readonly proposals: number;
+	readonly label: BrnFormControlLabel;
+}
+
+export type BrnFormControlState<Value, Cause, Change, Touch> =
+	| BrnFormControlConfiguring<Value, Change, Touch>
+	| BrnFormControlReady<Value, Cause, Change, Touch>
+	| { readonly kind: 'destroyed' };
+
+export interface BrnFormControlEquality<Value> {
+	equal(a: Value, b: Value): boolean;
+}
+
+export type BrnFormControlGovernance<Value> =
+	{ readonly kind: 'own' } | { readonly kind: 'governed'; readonly value: Value; readonly locked: boolean };
+
+export interface BrnFormControlContext<Value> extends BrnFormControlEquality<Value> {
+	readonly touchesOnChange: boolean;
+	readonly governance: BrnFormControlGovernance<Value>;
+}
+
+export type BrnFormControlEvent<Value, Cause, Change, Touch> =
+	| { readonly type: 'value-input-changed'; readonly value: Value | undefined }
+	| { readonly type: 'default-value-input-changed'; readonly value: Value }
+	| { readonly type: 'disabled-input-changed'; readonly disabled: boolean }
+	| { readonly type: 'governor-disabled-changed'; readonly disabled: boolean }
+	| { readonly type: 'field-disabled-changed'; readonly disabled: boolean }
+	| { readonly type: 'readonly-input-changed'; readonly readonly: boolean }
+	| { readonly type: 'id-input-changed' }
+	| { readonly type: 'initialised' }
+	| { readonly type: 'rendered' }
+	| {
+			readonly type: 'label-resolved';
+			readonly label: BrnFormControlLabelRef | null;
+			readonly fieldLabelId: string | null;
+	  }
+	| { readonly type: 'form-value-written'; readonly value: Value }
+	| { readonly type: 'form-disabled-changed'; readonly disabled: boolean }
+	| { readonly type: 'form-change-registered'; readonly listener: Change }
+	| { readonly type: 'form-touch-registered'; readonly listener: Touch }
+	| {
+			readonly type: 'change-proposed';
+			readonly value: Value;
+			readonly cause: Cause | null;
+			readonly settle: BrnFormControlSettle | null;
+	  }
+	| { readonly type: 'change-canceled'; readonly id: number }
+	| { readonly type: 'change-announced'; readonly id: number }
+	| { readonly type: 'change-governed'; readonly id: number; readonly taken: boolean }
+	| { readonly type: 'program-value-set'; readonly value: Value }
+	| { readonly type: 'focused'; readonly visible: boolean }
+	| { readonly type: 'blurred' }
+	| { readonly type: 'focus-lost' }
+	| { readonly type: 'field-render-passed' }
+	| { readonly type: 'destroyed' };
+
+export type BrnFormControlOutsideEvent<Value, Cause, Change, Touch> = Extract<
+	BrnFormControlEvent<Value, Cause, Change, Touch>,
+	{ readonly type: 'change-proposed' | 'program-value-set' | 'focus-lost' | 'governor-disabled-changed' }
+>;
+
+export type BrnFormControlCommand<Value, Cause, Change, Touch> =
+	| { readonly type: 'announce-change'; readonly id: number; readonly value: Value; readonly cause: Cause | null }
+	| { readonly type: 'emit-change'; readonly value: Value }
+	| { readonly type: 'govern-change'; readonly id: number; readonly value: Value; readonly cause: Cause | null }
+	| { readonly type: 'settle-proposal'; readonly settle: BrnFormControlSettle; readonly taken: boolean }
+	| { readonly type: 'relay-value'; readonly value: Value }
+	| { readonly type: 'relay-disabled'; readonly disabled: boolean }
+	| { readonly type: 'await-field-render' }
+	| { readonly type: 'report-field-value'; readonly value: Value }
+	| { readonly type: 'report-field-disabled'; readonly disabled: boolean }
+	| { readonly type: 'report-field-unfocused' }
+	| { readonly type: 'report-change'; readonly listener: Change; readonly value: Value }
+	| { readonly type: 'emit-touched' }
+	| { readonly type: 'report-touched'; readonly listener: Touch }
+	| { readonly type: 'resolve-label' }
+	| { readonly type: 'await-render' }
+	| { readonly type: 'assign-label-id'; readonly id: string }
+	| { readonly type: 'mark-label'; readonly id: string; readonly disabled: boolean }
+	| { readonly type: 'unmark-label'; readonly id: string; readonly generated: boolean };
+
+export interface BrnFormControlResult {
+	readonly decision: BrnFormControlDecision;
+}
+
+export interface BrnFormControlStep<Value, Cause, Change, Touch> {
+	readonly state: BrnFormControlState<Value, Cause, Change, Touch>;
+	readonly commands: readonly BrnFormControlCommand<Value, Cause, Change, Touch>[];
+	readonly result: BrnFormControlResult;
+}
+
+export const BRN_FORM_CONTROL_OWN: BrnFormControlGovernance<never> = { kind: 'own' };
+
+export function brnInitialFormControlState<Value, Cause, Change, Touch>(
+	value: Value,
+): BrnFormControlState<Value, Cause, Change, Touch> {
+	return {
+		kind: 'configuring',
+		value,
+		initialValue: value,
+		owner: { kind: 'self' },
+		disabledByInput: false,
+		disabledByForm: false,
+		disabledByGovernor: false,
+		disabledByField: false,
+		readonly: false,
+		fieldReport: { kind: 'none' },
+	};
+}

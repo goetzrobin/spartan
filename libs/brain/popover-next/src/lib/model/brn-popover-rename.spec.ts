@@ -27,7 +27,7 @@ describe('BrnPopover model, a trigger whose id changes', () => {
 		const { state, steps } = run([press(), rename(), { type: 'escape-key' }]);
 		expect(steps[1]?.state.kind).toBe('open');
 		expect(brnPopoverActiveTrigger(steps[1]?.state ?? state)).toBe(B);
-		expect(steps[1]?.commands).toEqual([]);
+		expect(steps[1]?.commands).toEqual([{ type: 'owner-changed', change: { kind: 'renamed', from: A, to: B } }]);
 		expect(steps[2]?.request).toEqual({ open: false, reason: 'escape-key', trigger: B });
 	});
 

@@ -133,7 +133,7 @@ describe('HlmSelect keyboard', () => {
 	const listboxOpen = () => trigger().getAttribute('aria-expanded') === 'true';
 	const highlightedValue = () => document.querySelector('[data-highlighted]')?.getAttribute('data-value');
 
-	it('opens on ArrowDown', async () => {
+	it('opens on ArrowDown [sel-445, ngsel-62, ngsel-102, nglb-95]', async () => {
 		const view = await render(SelectKeyboardHost);
 		trigger().focus();
 
@@ -145,7 +145,7 @@ describe('HlmSelect keyboard', () => {
 		expect(document.querySelector('[role="listbox"]')).toBeTruthy();
 	});
 
-	it('links the trigger to the listbox via aria-controls while expanded', async () => {
+	it('links the trigger to the listbox via aria-controls while expanded [sel-446, ngsel-96]', async () => {
 		const view = await render(SelectKeyboardHost);
 		trigger().focus();
 
@@ -158,7 +158,7 @@ describe('HlmSelect keyboard', () => {
 		expect(trigger()).toHaveAttribute('aria-controls', listbox.id);
 	});
 
-	it('omits aria-controls while collapsed', async () => {
+	it('omits aria-controls while collapsed [selng-12]', async () => {
 		await render(SelectKeyboardHost);
 
 		expect(trigger()).not.toHaveAttribute('aria-controls');
@@ -166,7 +166,7 @@ describe('HlmSelect keyboard', () => {
 
 	// Regression: committing a value with Enter must close the panel. Previously the trigger re-read
 	// its expanded state after the (synchronous) close and re-opened the overlay on the same keypress.
-	it('commits the active value and closes on Enter', async () => {
+	it('commits the active value and closes on Enter [sel-95, sel-483, ngsel-71, nglb-40]', async () => {
 		const view = await render(SelectKeyboardHost);
 		trigger().focus();
 
@@ -188,7 +188,7 @@ describe('HlmSelect keyboard', () => {
 	// Regression: Space must behave like Enter (APG select-only combobox), committing the
 	// active option instead of leaking the keystroke to type-ahead and closing via the native
 	// button activation.
-	it('commits the active value and closes on Space', async () => {
+	it('commits the active value and closes on Space [sel-483, nglb-41]', async () => {
 		const view = await render(SelectKeyboardHost);
 		trigger().focus();
 
@@ -208,7 +208,7 @@ describe('HlmSelect keyboard', () => {
 
 	// Regression (#1766): while a type-ahead search is running, Space is another printable
 	// character (APG). It must extend the search so "In P" can reach "In Prüfung", not commit.
-	it('extends type-ahead with Space so "In P" highlights In Prüfung', async () => {
+	it('extends type-ahead with Space so "In P" highlights In Prüfung [sel-305]', async () => {
 		const view = await render(SelectTypeaheadSpaceHost);
 		trigger().focus();
 
@@ -236,7 +236,7 @@ describe('HlmSelect keyboard', () => {
 
 	// Enter still commits while a search is in progress. The first option stays highlighted
 	// until the buffer flushes, so Enter selects that option rather than extending the search.
-	it('commits on Enter while type-ahead is active', async () => {
+	it('commits on Enter while type-ahead is active [selng-14]', async () => {
 		const view = await render(SelectTypeaheadSpaceHost);
 		trigger().focus();
 
@@ -256,7 +256,7 @@ describe('HlmSelect keyboard', () => {
 	});
 
 	// Letters alone still move visual focus and do not commit.
-	it('moves visual focus by letter type-ahead without committing', async () => {
+	it('moves visual focus by letter type-ahead without committing [nglb-33]', async () => {
 		const view = await render(SelectKeyboardHost);
 		trigger().focus();
 
@@ -279,7 +279,7 @@ describe('HlmSelect keyboard', () => {
 	});
 
 	// Same collision on the multi-select: Space must extend the search, not toggle the highlight.
-	it('does not toggle when Space extends type-ahead in a multiple select', async () => {
+	it('does not toggle when Space extends type-ahead in a multiple select [sel-305]', async () => {
 		const view = await render(SelectMultipleTypeaheadSpaceHost);
 		const host = view.fixture.componentInstance;
 		trigger().focus();
@@ -307,7 +307,7 @@ describe('HlmSelect keyboard', () => {
 	});
 
 	// Tab moves focus on to the next control and dismisses the panel without committing.
-	it('closes without committing on Tab', async () => {
+	it('closes without committing on Tab [sel-500]', async () => {
 		const view = await render(SelectKeyboardHost);
 		trigger().focus();
 
@@ -326,7 +326,7 @@ describe('HlmSelect keyboard', () => {
 		expect(trigger().textContent?.toLowerCase()).toContain('select a fruit');
 	});
 
-	it('closes on Escape without committing', async () => {
+	it('closes on Escape without committing [sel-499]', async () => {
 		const view = await render(SelectKeyboardHost);
 		trigger().focus();
 
@@ -344,7 +344,7 @@ describe('HlmSelect keyboard', () => {
 		expect(trigger().textContent?.toLowerCase()).toContain('select a fruit');
 	});
 
-	it('keeps focus on the trigger while navigating (aria-activedescendant model)', async () => {
+	it('keeps focus on the trigger while navigating (aria-activedescendant model) [selng-11]', async () => {
 		const view = await render(SelectKeyboardHost);
 		trigger().focus();
 
@@ -358,7 +358,7 @@ describe('HlmSelect keyboard', () => {
 
 	// In a multiple select, Space toggles the focused option and keeps the listbox open,
 	// matching the APG multi-select listbox behaviour.
-	it('toggles the active value on Space without closing when multiple', async () => {
+	it('toggles the active value on Space without closing when multiple [selng-15]', async () => {
 		const view = await render(SelectMultipleKeyboardHost);
 		const host = view.fixture.componentInstance;
 		trigger().focus();
@@ -378,7 +378,7 @@ describe('HlmSelect keyboard', () => {
 
 	// Regression (#1748): Tab must not toggle the highlighted option in a multiple select; it
 	// leaves the control. The panel must not be left open with nothing focused inside it.
-	it('closes without toggling on Tab when multiple', async () => {
+	it('closes without toggling on Tab when multiple [selng-16]', async () => {
 		const view = await render(SelectMultipleKeyboardHost);
 		const host = view.fixture.componentInstance;
 		trigger().focus();
@@ -400,7 +400,7 @@ describe('HlmSelect keyboard', () => {
 	// Regression (#1747): a disabled option can be the active item because the on-open effect
 	// highlights the option matching the current value, and setActiveItem ignores skipPredicate.
 	// Committing it must be a no-op.
-	it('does not commit a disabled active option on Enter', async () => {
+	it('does not commit a disabled active option on Enter [sel-98]', async () => {
 		const view = await render(SelectDisabledKeyboardHost);
 		const host = view.fixture.componentInstance;
 		trigger().focus();
@@ -419,7 +419,7 @@ describe('HlmSelect keyboard', () => {
 		expect(listboxOpen()).toBe(true);
 	});
 
-	it('does not toggle a disabled active option on Enter when multiple', async () => {
+	it('does not toggle a disabled active option on Enter when multiple [selng-17]', async () => {
 		const view = await render(SelectMultipleDisabledKeyboardHost);
 		const host = view.fixture.componentInstance;
 		trigger().focus();
@@ -439,7 +439,7 @@ describe('HlmSelect keyboard', () => {
 	});
 
 	// Regression (#1749): a press on an option must not move DOM focus off the trigger.
-	it('prevents the default of mousedown on an option', async () => {
+	it('prevents the default of mousedown on an option [selng-13]', async () => {
 		const view = await render(SelectMultipleKeyboardHost);
 		trigger().focus();
 

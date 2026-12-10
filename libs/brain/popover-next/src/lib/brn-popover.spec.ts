@@ -61,8 +61,6 @@ class ControlledHost {
 	public readonly requested: boolean[] = [];
 }
 
-const modes = brnChangeDetectionModes;
-
 function byTestId(id: string): HTMLElement | null {
 	return document.querySelector<HTMLElement>(`[data-testid="${id}"]`);
 }
@@ -93,7 +91,7 @@ async function escape(fixture: ComponentFixture<unknown>): Promise<void> {
 	await settle(fixture);
 }
 
-describe.each(modes)('BrnPopover (%s)', (_mode, providers) => {
+describe.each(brnChangeDetectionModes)('BrnPopover (%s)', (_mode, providers) => {
 	async function create<T>(host: new () => T): Promise<ComponentFixture<T>> {
 		TestBed.configureTestingModule({ providers });
 		const fixture = TestBed.createComponent(host);
@@ -105,11 +103,12 @@ describe.each(modes)('BrnPopover (%s)', (_mode, providers) => {
 		expect(document.querySelectorAll('[role="dialog"]')).toHaveLength(0);
 	});
 
-	it('opens on a trigger press, in the body, and closes on the second press with focus back on the trigger [conformance-20]', async () => {
+	it('opens on a trigger press, in the body, and closes on the second press with focus back on the trigger [conformance-20, old-pop-1, old-pop-19]', async () => {
 		const fixture = await create(BasicHost);
 		await click(fixture, 'trigger');
 		const content = get('content');
-		expect(content.parentElement).toBe(document.body);
+		expect(content.parentElement?.matches('[data-brn-popover-positioner]')).toBe(true);
+		expect(content.parentElement?.parentElement).toBe(document.body);
 		expect(get('trigger').getAttribute('aria-expanded')).toBe('true');
 		expect(content.hasAttribute('data-open')).toBe(true);
 		await click(fixture, 'trigger');
@@ -126,7 +125,7 @@ describe.each(modes)('BrnPopover (%s)', (_mode, providers) => {
 		fixture.destroy();
 	});
 
-	it('closes on a press outside, with the reason', async () => {
+	it('closes on a press outside, with the reason [old-pop-18]', async () => {
 		const fixture = await create(BasicHost);
 		await click(fixture, 'trigger');
 		await click(fixture, 'outside');
@@ -135,7 +134,7 @@ describe.each(modes)('BrnPopover (%s)', (_mode, providers) => {
 		fixture.destroy();
 	});
 
-	it('keeps the parent open when pressing inside a nested popover [ngp-48]', async () => {
+	it('keeps the parent open when pressing inside a nested popover [ngp-48, old-pop-13]', async () => {
 		const fixture = await create(BasicHost);
 		await click(fixture, 'trigger');
 		await click(fixture, 'child-trigger');
@@ -181,6 +180,25 @@ describe.each(modes)('BrnPopover (%s)', (_mode, providers) => {
 		fixture.destroy();
 	});
 
+	it('marks an Escape handled when it closes the popover, and not when the close is cancelled', async () => {
+		const fixture = await create(BasicHost);
+		await click(fixture, 'trigger');
+		const pressEscape = () => {
+			const event = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
+			document.activeElement?.dispatchEvent(event);
+			return event;
+		};
+		fixture.componentInstance.cancelNext = true;
+		const cancelled = pressEscape();
+		await settle(fixture);
+		expect([cancelled.defaultPrevented, byTestId('content') === null]).toEqual([false, false]);
+		fixture.componentInstance.cancelNext = false;
+		const closing = pressEscape();
+		await settle(fixture);
+		expect([closing.defaultPrevented, byTestId('content') === null]).toEqual([true, true]);
+		fixture.destroy();
+	});
+
 	it('labels the popup with its title [title-2]', async () => {
 		const fixture = await create(BasicHost);
 		await click(fixture, 'trigger');
@@ -208,9 +226,9 @@ describe.each(modes)('BrnPopover (%s)', (_mode, providers) => {
 		fixture.componentInstance.keepMounted.set(true);
 		await click(fixture, 'trigger');
 		await click(fixture, 'trigger');
-		expect(get('content').hidden).toBe(true);
+		expect(get('content').parentElement?.hidden).toBe(true);
 		await click(fixture, 'trigger');
-		expect(get('content').hidden).toBe(false);
+		expect(get('content').parentElement?.hidden).toBe(false);
 		fixture.destroy();
 	});
 
@@ -220,8 +238,10 @@ describe.each(modes)('BrnPopover (%s)', (_mode, providers) => {
 		const trigger = get('trigger').getBoundingClientRect();
 		const content = get('content');
 		expect(content.dataset['side']).toBe('bottom');
-		expect(content.style.position).toBe('fixed');
-		expect(Math.round(content.getBoundingClientRect().top)).toBe(Math.round(trigger.bottom));
+		expect(content.dataset['side']).toBe(content.parentElement?.dataset['side']);
+		expect(content.parentElement?.style.position).toBe('fixed');
+		const positioner = content.parentElement?.getBoundingClientRect();
+		expect(Math.round(positioner?.top ?? Number.NaN)).toBe(Math.round(trigger.bottom));
 		fixture.destroy();
 	});
 

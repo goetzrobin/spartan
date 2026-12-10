@@ -17,7 +17,13 @@ interface TouchPoint {
 		<button data-testid="outside" style="position: fixed; top: 40px; left: 40px; width: 120px; height: 120px">
 			Outside
 		</button>
-		<div brnDialog defaultOpen [modal]="false" (openChange)="opens.push($event)">
+		<div
+			brnDialog
+			defaultOpen
+			[modal]="false"
+			(openChange)="opens.push($event)"
+			(openChangeDetails)="reasons.push($event.reason)"
+		>
 			<div brnDialogContent *brnDialogPortal data-testid="dialog" style="position: fixed; top: 300px; left: 300px">
 				Dialog
 			</div>
@@ -26,6 +32,7 @@ interface TouchPoint {
 })
 class Host {
 	public readonly opens: boolean[] = [];
+	public readonly reasons: string[] = [];
 }
 
 describe('BrnDialog and several fingers outside it', () => {
@@ -100,6 +107,15 @@ describe('BrnDialog and several fingers outside it', () => {
 		]);
 		await touch('touchEnd', []);
 		await expectStillOpen();
+	});
+
+	it('closes as soon as one finger drags past the dismissal distance, as an outside press [dlg-47]', async () => {
+		await touch('touchStart', [{ x: 50, y: 50, id: 1 }]);
+		await touch('touchMove', [{ x: 50, y: 70, id: 1 }]);
+		await expect.poll(() => find('dialog')).toBeNull();
+		expect(host.opens).toEqual([false]);
+		expect(host.reasons).toEqual(['outside-press']);
+		await touch('touchEnd', []);
 	});
 
 	it('stays open when two fingers drag past the dismissal distance [dlg-46]', async () => {

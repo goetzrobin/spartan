@@ -55,7 +55,7 @@ class DatePickerInputFieldHost {
 class DatePickerInputForceHost {}
 
 describe('HlmDatePickerInput accessibility', () => {
-	it('forwards ARIA attributes to the inner input instead of the host', async () => {
+	it('forwards ARIA attributes to the inner input instead of the host [ng-dp-19]', async () => {
 		const { container } = await render(DatePickerInputHost);
 		const host = container.querySelector('hlm-date-picker-input')!;
 		const input = host.querySelector('input')!;
@@ -69,7 +69,7 @@ describe('HlmDatePickerInput accessibility', () => {
 		}
 	});
 
-	it('announces invalid only once the error state matcher reports it', async () => {
+	it('announces invalid only once the error state matcher reports it [ng-dp-20]', async () => {
 		const { container, fixture } = await render(DatePickerInputHost);
 		const input = container.querySelector('hlm-date-picker-input input')!;
 
@@ -80,7 +80,7 @@ describe('HlmDatePickerInput accessibility', () => {
 		expect(input).toHaveAttribute('aria-invalid', 'true');
 	});
 
-	it('lets the consumer override aria-invalid', async () => {
+	it('lets the consumer override aria-invalid [ng-dp-20]', async () => {
 		const { container, fixture } = await render(DatePickerInputHost);
 		fixture.componentInstance.control.setValue(new Date(2026, 0, 1));
 		fixture.componentInstance.serverError = true;
@@ -90,7 +90,7 @@ describe('HlmDatePickerInput accessibility', () => {
 		expect(container.querySelector('hlm-date-picker-input input')).toHaveAttribute('aria-invalid', 'true');
 	});
 
-	it('merges the consumer description with the field description', async () => {
+	it('merges the consumer description with the field description [ng-dp-19]', async () => {
 		const { container } = await render(DatePickerInputFieldHost);
 		const input = container.querySelector('hlm-date-picker-input input')!;
 		const description = container.querySelector('[hlmFieldDescription]')!;
@@ -99,7 +99,7 @@ describe('HlmDatePickerInput accessibility', () => {
 		expect(input.getAttribute('aria-describedby')?.split(' ')).toEqual(['departure-hint', description.id]);
 	});
 
-	it('keeps a consumer aria-invalid="false" over the error state matcher', async () => {
+	it('keeps a consumer aria-invalid="false" over the error state matcher [ng-dp-20]', async () => {
 		const { container, fixture } = await render(DatePickerInputFieldHost);
 		const input = container.querySelector('hlm-date-picker-input input')!;
 
@@ -111,7 +111,7 @@ describe('HlmDatePickerInput accessibility', () => {
 		expect(input).not.toHaveAttribute('aria-invalid', 'true');
 	});
 
-	it('is announced as invalid when forced invalid', async () => {
+	it('is announced as invalid when forced invalid [ng-dp-20]', async () => {
 		const { container } = await render(DatePickerInputForceHost);
 		expect(container.querySelector('hlm-date-picker-input input')).toHaveAttribute('aria-invalid', 'true');
 	});

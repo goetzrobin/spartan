@@ -120,7 +120,7 @@ test.describe('brn-switch accessibility and functionality tests', () => {
 			await gotoStory(page, 'switch--disabled');
 		});
 
-		test('should not be interactive when disabled', async ({ page }) => {
+		test('should not be interactive when disabled [sw-56, ngsw-4, ngsw-16, ng-sw-4]', async ({ page }) => {
 			await verifySwitchSetup(page, labelText);
 			await verifySwitchOff(page, labelText);
 

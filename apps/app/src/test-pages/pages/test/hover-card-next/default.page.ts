@@ -16,7 +16,7 @@ export const routeMeta: RouteMeta = {
 	template: `
 		<spartan-test-shell>
 			<div class="flex justify-center py-40">
-				<hlm-hover-card>
+				<ng-container hlmHoverCard>
 					<a
 						id="profile-link"
 						href="#spartan"
@@ -33,7 +33,7 @@ export const routeMeta: RouteMeta = {
 						</p>
 						<p class="text-muted-foreground pt-2 text-xs">Joined December 2022</p>
 					</hlm-hover-card-content>
-				</hlm-hover-card>
+				</ng-container>
 			</div>
 		</spartan-test-shell>
 	`,

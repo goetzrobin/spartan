@@ -4,8 +4,10 @@ import { compare, lower, missing } from '../lib/compare.mjs';
 import {
 	componentOf,
 	countExplicitState,
+	EXPLICIT_STATE_FILES,
 	formatExplicitStateReport,
 	MISSING_MODEL,
+	SHARED_BUCKET,
 	startAtZero,
 } from '../lib/explicit-state.mjs';
 
@@ -24,6 +26,13 @@ describe('componentOf', () => {
 	it('names the -next entry point a file belongs to', () => {
 		assert.equal(componentOf('libs/brain/tooltip-next/src/lib/brn-tooltip.ts'), 'tooltip-next');
 		assert.equal(componentOf('libs\\brain\\menu-next\\src\\lib\\model\\x.ts'), 'menu-next');
+	});
+
+	it('puts the shared time building blocks of core in their own core bucket', () => {
+		assert.equal(componentOf('libs/brain/core/src/time/brn-time-executor.ts'), SHARED_BUCKET);
+		assert.equal(componentOf('libs\\brain\\core\\src\\time\\brn-time.ts'), SHARED_BUCKET);
+		assert.equal(componentOf('libs/brain/core/src/helpers/brn-program.ts'), undefined);
+		assert.ok(EXPLICIT_STATE_FILES.includes('libs/brain/core/src/time/**/*.ts'));
 	});
 
 	it('ignores files outside a -next entry point', () => {
@@ -46,9 +55,34 @@ describe('countExplicitState', () => {
 		assert.deepEqual(counts[timers], { 'popover-next': 1, 'tooltip-next': 1 });
 	});
 
+	it('counts the findings of the core bucket per rule, and never asks core for a model', () => {
+		const core = 'libs/brain/core/src/time/brn-time-executor.ts';
+		const findings = [{ relativePath: core, ruleId: fields, line: 32 }];
+		const counts = countExplicitState(findings, [...files, core], rules);
+		assert.deepEqual(counts[fields], { core: 1, 'popover-next': 0, 'tooltip-next': 0 });
+		assert.deepEqual(counts[timers], { core: 0, 'popover-next': 0, 'tooltip-next': 0 });
+		assert.deepEqual(counts[MISSING_MODEL], { 'popover-next': 0, 'tooltip-next': 1 });
+	});
+
 	it('marks a component that has no file in a model directory', () => {
 		const counts = countExplicitState([], files, rules);
 		assert.deepEqual(counts[MISSING_MODEL], { 'popover-next': 0, 'tooltip-next': 1 });
+	});
+
+	it('skips a component that declares itself stateless and has no finding in any rule', () => {
+		const counts = countExplicitState([], files, rules, ['tooltip-next']);
+		assert.deepEqual(counts[MISSING_MODEL], { 'popover-next': 0, 'tooltip-next': 0 });
+	});
+
+	it('counts a declared stateless component again as soon as it has a finding in any rule', () => {
+		const findings = [{ relativePath: files[3], ruleId: timers, line: 12 }];
+		const counts = countExplicitState(findings, files, rules, ['tooltip-next']);
+		assert.deepEqual(counts[MISSING_MODEL], { 'popover-next': 0, 'tooltip-next': 1 });
+	});
+
+	it('counts a component that declares itself stateless although it has a model', () => {
+		const counts = countExplicitState([], files, rules, ['popover-next']);
+		assert.deepEqual(counts[MISSING_MODEL], { 'popover-next': 1, 'tooltip-next': 1 });
 	});
 });
 

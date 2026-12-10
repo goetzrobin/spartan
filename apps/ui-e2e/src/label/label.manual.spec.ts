@@ -2,7 +2,7 @@ import { expect, gotoStory, test } from '../support';
 
 test.describe('label', () => {
 	test.describe('default', () => {
-		test('should override default id if one is defined', async ({ page }) => {
+		test('should override default id if one is defined [ng-lbl-2]', async ({ page }) => {
 			await gotoStory(page, 'label--custom-id');
 
 			const label = page.locator('[hlmLabel]');

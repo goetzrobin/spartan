@@ -2,7 +2,7 @@ import { Directive, booleanAttribute, computed, inject, input, output, signal } 
 import { BrnMenuGroup } from './brn-menu-group';
 import { BrnMenuItem } from './brn-menu-item';
 
-const ITEM_INPUTS = ['disabled', 'closeOnClick', 'label'];
+const ITEM_INPUTS = ['disabled', 'closeOnClick', 'label', 'aria-describedby', 'aria-keyshortcuts'];
 
 @Directive({
 	selector: '[brnMenuCheckboxItem]',

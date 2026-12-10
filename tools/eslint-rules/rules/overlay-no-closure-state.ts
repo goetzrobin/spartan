@@ -14,7 +14,7 @@ export const rule = ESLintUtils.RuleCreator(() => __filename)({
 		schema: [],
 		messages: {
 			closureState:
-				'"{{name}}" is reassigned from a nested function, so it is state hidden in a closure. Keep it in the model state.',
+				'"{{name}}" is reassigned from a nested function. That is state hidden in a closure, which the model cannot see or replay. Fix: move `{{name}}` into the model state and change it with an event.',
 		},
 	},
 	defaultOptions: [],

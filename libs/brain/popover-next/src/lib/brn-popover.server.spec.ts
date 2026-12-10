@@ -10,7 +10,10 @@ import { BrnPopoverImports } from '../index';
 	template: `
 		<div brnPopover defaultOpen>
 			<button brnPopoverTrigger id="trigger">Open</button>
-			<div brnPopoverContent *brnPopoverPortal id="popup">Rendered on the server</div>
+			<div brnPopoverContent *brnPopoverPortal id="popup">
+				Rendered on the server
+				<div brnPopoverViewport id="viewport"><span *brnPopoverViewportContent>Viewport content</span></div>
+			</div>
 		</div>
 		<div brnPopover>
 			<button brnPopoverTrigger id="closed-trigger">Closed</button>
@@ -33,11 +36,13 @@ function render(): Promise<string> {
 }
 
 describe('BrnPopover on the server', () => {
-	it('renders defaultOpen content at the end of the body, and nothing for a closed popover [ng-21]', async () => {
+	it('renders no popup on the server, as the Base UI portal does, and marks the defaultOpen trigger open [ng-23]', async () => {
 		const html = await render();
-		expect(html).toContain('Rendered on the server');
+		expect(html).toMatch(/<button [^>]*id="trigger"[^>]*aria-expanded="true"/);
+		expect(html).not.toContain('Rendered on the server');
+		expect(html).not.toContain('Viewport content');
 		expect(html).not.toContain('Not rendered');
-		expect(html).toMatch(/<\/brn-test-server-app><div role="dialog"[^>]*id="popup"[^>]*data-open=""/);
+		expect(html).not.toContain('data-brn-popover-positioner');
 	});
 
 	it('renders in Node, where window and document globals do not exist [ng-24]', async () => {

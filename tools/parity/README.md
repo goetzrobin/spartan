@@ -57,7 +57,43 @@ prefixes in list lines that start with the library and contain the word "ids":
 - ng-primitives: ids `ngpc-<n>`.
 ```
 
-A prefix that no line declares is ng-primitives when it starts with `ngp`, and our own otherwise.
+A prefix that no line declares is ng-primitives when it starts with `ngp`, and our own otherwise. A line
+that starts with `1.x` declares the prefixes of our own 1.x tests (see below).
+
+A line that starts with `shadcn third-party lib` declares the prefixes of the third-party library shadcn
+builds the component on (react-resizable-panels for the resizable). Those traces score in the map's
+`shadcn third-party lib` column, after the library name from the roadmap row:
+
+```md
+- shadcn third-party lib react-resizable-panels 4.5.8, commit 119437b. Ids `rrp-<n>`.
+```
+
+## 1.x tests of a rewritten primitive
+
+Every primitive gets rewritten. A rewrite (`popover-next` and the rest) replaces a 1.x primitive, and the
+1.x tests go when the 1.x code goes. So that nothing they proved is lost by accident, the inventory lists
+every 1.x test once, also before the rewrite starts (then every 1.x trace is open), under a `## 1.x` section with one `###` subsection per 1.x spec file, named by its path
+from the repo root. The titles are the 1.x test titles, word for word:
+
+```md
+- 1.x tests of the popover, commit 3cdf121. Ids `old-pop-<n>`.
+
+## 1.x
+
+### libs/helm/popover/src/lib/hlm-popover.spec.ts
+
+1. `old-pop-1` **should close on escape** (browser)
+2. `old-pop-2` **should render the hlm-popover element** (browser; breaking popover-1x:root-element)
+```
+
+A 1.x trace is done when a test of the rewrite carries its id, or when its note says
+`breaking <migration>:<row>`: an intended change from 1.x, with that row in
+`libs/cli/src/generators/healthcheck/migrations/<migration>.json` saying what users do about it. A
+`breaking` note on any other trace, or one naming no row, fails the run.
+
+**Deleting 1.x code.** The run also fails when a 1.x spec file is gone while one of its traces is
+still open. So a 1.x primitive can be deleted only once every one of its tests is covered by the
+rewrite or is a written-down breaking change. A 1.x title its file no longer has prints a warning.
 
 ## The map
 
@@ -65,5 +101,8 @@ A prefix that no line declares is ng-primitives when it starts with `ngp`, and o
 the done/total count per upstream library. The rows come from `tools/parity/roadmap.json`
 (`step`, `primitive`, `state`, optional `inventory`, `thirdParty`, `notes`, `notApplicable`); a row whose
 inventory does not exist yet shows `unknown`, and a library listed in `notApplicable` (one that does not have
-the primitive) shows `not applicable`. `pnpm parity --map --check` exits 1 when `PARITY.md` is stale, and CI runs it,
+the primitive) shows `not applicable`. Two rows may score one inventory, each showing only its own columns: the
+Toast row scores the Base UI and ng-primitives toast tests of the sonner inventory, and lists `1.x` and `own`
+in `notApplicable` (`own` leaves out the own-traces note), while the Sonner row lists `Base UI` and
+`ng-primitives`. `pnpm parity --map --check` exits 1 when `PARITY.md` is stale, and CI runs it,
 so regenerate the map in the same commit as a new test tag, baseline or traces file.

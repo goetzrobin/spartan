@@ -2,7 +2,9 @@ const retired = 'is a 1.x foundation that 2.0 retires. Build on the brain buildi
 
 module.exports = [
 	{
-		files: ['*-next/**/*.ts'],
+		// Recursive so it matches however eslint is invoked: nx lints from the workspace root, where a
+		// relative '*-next/**' glob would only match top-level folders and the rules never applied.
+		files: ['**/*-next/**/*.ts'],
 		rules: {
 			'no-restricted-imports': [
 				'error',

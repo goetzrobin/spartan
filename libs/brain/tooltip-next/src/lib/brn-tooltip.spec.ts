@@ -100,7 +100,7 @@ describe('BrnTooltip', () => {
 		expect(fixture.componentInstance.changes).toEqual(['trigger-hover']);
 	});
 
-	it('closes when the pointer leaves [tt-6, tt-141, ngtt-6, ngtt-15, ngtt-76]', async () => {
+	it('closes when the pointer leaves [tt-6, tt-141, ngtt-6, ngtt-15, ngtt-76, old-tip-9]', async () => {
 		await hover(fixture, 'trigger');
 		await leave(fixture, 'trigger');
 		expect(find('content')).toBeNull();
@@ -197,7 +197,7 @@ describe('BrnTooltip', () => {
 });
 
 describe('BrnTooltip in a group', () => {
-	it('opens the next tooltip at once after one has just closed, and waits again later [tt-97, tt-99]', async () => {
+	it('opens the next tooltip at once after one has just closed, and waits again later [tt-97, tt-99, old-tip-15]', async () => {
 		TestBed.configureTestingModule({ providers: [provideBrnTooltipConfig({ timeout: 300 })] });
 		const fixture = TestBed.createComponent(Host);
 		await settle(fixture);

@@ -1,0 +1,78 @@
+{
+	"component": "navigation-menu",
+	"from": {
+		"version": "1.x",
+		"brain": "@spartan-ng/brain/navigation-menu",
+		"helm": "@spartan-ng/helm/navigation-menu"
+	},
+	"to": {
+		"version": "2.0",
+		"brain": "@spartan-ng/brain/navigation-menu-next",
+		"helm": "@spartan-ng/helm/navigation-menu-next"
+	},
+	"by": {
+		"nothing": "Works unchanged.",
+		"script": "A mechanical rewrite; a codemod can do it.",
+		"agent": "Needs a decision or a rewrite; follow the step.",
+		"notice": "Compiles unchanged, but the behaviour changes on purpose to match Base UI. Read the note."
+	},
+	"rows": [
+		{
+			"id": "root-aria-label",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "the root sets aria-label=\"Main\"",
+			"to": "the root sets no label",
+			"by": "agent",
+			"note": "As in Base UI, where the app names the nav landmark.",
+			"step": "Add aria-label (for example \"Main\") on the navigation menu root when the page has more than one nav landmark."
+		},
+		{
+			"id": "trigger-icon",
+			"kind": "template",
+			"lib": "helm",
+			"from": "the trigger renders its own chevron",
+			"to": "hlmNavigationMenuTriggerIcon",
+			"by": "agent",
+			"note": "As in Base UI's NavigationMenu.Icon part: the app places the icon.",
+			"step": "Add the chevron inside the trigger with hlmNavigationMenuTriggerIcon."
+		},
+		{
+			"id": "arrow-down-hover-open",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "ArrowDown on the trigger of a menu that hover opened moves focus into the panel",
+			"to": "focus stays on the trigger; the arrow keys move between items",
+			"by": "notice",
+			"note": "As in Base UI, where the arrow keys only change which item is open and do not move focus into the content. Tab moves into the panel."
+		},
+		{
+			"id": "tab-out-keeps-open",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "Tab past the last panel item moves to the next trigger and closes the menu",
+			"to": "Tab past the last panel item moves to the next trigger and the menu stays open until focus leaves it",
+			"by": "notice",
+			"note": "As in Base UI, where the menu closes on focus out of the whole menu, not on leaving the panel."
+		},
+		{
+			"id": "form-isolation",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "content written inside a <form> joined that form: a named ngModel registered on it and formControlName resolved against it",
+			"to": "content never sees a form outside it; a <form> or [formGroup] inside the content still works",
+			"by": "agent",
+			"note": "Every overlay portal provides a null ControlContainer, as ng-primitives does, so the content is isolated from the forms around the place it is written. Rejoin explicitly with [formGroup] or *brnJoinForm.",
+			"step": "Only for a portal written inside a <form> in the same template. Reactive fields in the content (formControlName, formGroupName, formArrayName): wrap them in <ng-container [formGroup]=\"...\"> with the form's own [formGroup] expression. A named ngModel or ngModelGroup in the content: add #f=\"ngForm\" to the <form> if it has no reference, import BrnJoinForm from @spartan-ng/brain/popover-next and wrap the fields in <ng-container *brnJoinForm=\"f\">. Leave an unnamed ngModel and an ngModel inside a reactive form (both threw in 1.x), [formControl] and [formField] bindings, and a portal whose form is in a parent component (it never joined that form)."
+		},
+		{
+			"id": "escape-propagation",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "an Escape that closes the overlay goes on to listeners on window",
+			"to": "an Escape that asks an open overlay to close stops at the document, even when the close is cancelled",
+			"by": "notice",
+			"note": "As in Base UI, every -next overlay stops the propagation of the Escape it handles. Call allowPropagation() on the close details (reason 'escape-key') in (openChangeDetails) to let it go on to window listeners; listeners on the document still see it, except for an overlay inside a shadow root: the tree handles that Escape on the ShadowRoot it was registered with and stops it there, so document listeners miss it too."
+		}
+	]
+}

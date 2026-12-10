@@ -45,21 +45,21 @@ describe('BrnAccordionContentLazy', () => {
 		renderResult = await render(BrnAccordionLazySpec, {});
 	});
 
-	it('should render lazy content for an initially opened item', () => {
+	it('should render lazy content for an initially opened item [ng-acc-1]', () => {
 		expect(screen.getByTestId('lazy-inner1')).toBeTruthy();
 	});
 
-	it('should NOT render lazy content for a closed item', () => {
+	it('should NOT render lazy content for a closed item [ng-acc-1]', () => {
 		expect(screen.queryByTestId('lazy-inner2')).toBeNull();
 	});
 
-	it('should render lazy content when an item is opened', async () => {
+	it('should render lazy content when an item is opened [ng-acc-1]', async () => {
 		screen.getByTestId('lazy-trigger2').click();
 		renderResult.fixture.detectChanges();
 		expect(screen.getByTestId('lazy-inner2')).toBeTruthy();
 	});
 
-	it('should preserve previously-rendered lazy content when the item is closed again', async () => {
+	it('should preserve previously-rendered lazy content when the item is closed again [ng-acc-2]', async () => {
 		screen.getByTestId('lazy-trigger2').click();
 		renderResult.fixture.detectChanges();
 		expect(screen.getByTestId('lazy-inner2')).toBeTruthy();
@@ -70,7 +70,7 @@ describe('BrnAccordionContentLazy', () => {
 		expect(screen.getByTestId('lazy-inner2')).toBeTruthy();
 	});
 
-	it('should only instantiate lazy content once across multiple open/close toggles', async () => {
+	it('should only instantiate lazy content once across multiple open/close toggles [ng-acc-2]', async () => {
 		screen.getByTestId('lazy-trigger2').click();
 		renderResult.fixture.detectChanges();
 		const firstRender = screen.getByTestId('lazy-inner2');
@@ -107,12 +107,12 @@ class BrnAccordionLazyNoDefaultSpec {
 }
 
 describe('BrnAccordionContentLazy with no initially opened item', () => {
-	it('should not render any lazy content when no item is opened', async () => {
+	it('should not render any lazy content when no item is opened [ng-acc-1]', async () => {
 		await render(BrnAccordionLazyNoDefaultSpec, {});
 		expect(screen.queryByTestId('no-default-inner1')).toBeNull();
 	});
 
-	it('should render lazy content when the item is opened', async () => {
+	it('should render lazy content when the item is opened [ng-acc-1]', async () => {
 		const renderResult = await render(BrnAccordionLazyNoDefaultSpec, {});
 		screen.getByTestId('no-default-trigger1').click();
 		renderResult.fixture.detectChanges();

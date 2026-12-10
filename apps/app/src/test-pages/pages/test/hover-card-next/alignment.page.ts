@@ -16,7 +16,7 @@ export const routeMeta: RouteMeta = {
 	template: `
 		<spartan-test-shell>
 			<div class="flex justify-center gap-72 py-32">
-				<hlm-hover-card side="bottom" align="start" [alignOffset]="0">
+				<ng-container hlmHoverCard side="bottom" align="start" [alignOffset]="0">
 					<a
 						id="start-link"
 						href="#spartan"
@@ -30,8 +30,8 @@ export const routeMeta: RouteMeta = {
 						<h4 class="text-sm font-semibold">&#64;spartan</h4>
 						<p class="text-muted-foreground text-xs">align is start.</p>
 					</hlm-hover-card-content>
-				</hlm-hover-card>
-				<hlm-hover-card side="bottom" align="center" [alignOffset]="0">
+				</ng-container>
+				<ng-container hlmHoverCard side="bottom" align="center" [alignOffset]="0">
 					<a
 						id="center-link"
 						href="#spartan"
@@ -45,8 +45,8 @@ export const routeMeta: RouteMeta = {
 						<h4 class="text-sm font-semibold">&#64;spartan</h4>
 						<p class="text-muted-foreground text-xs">align is center.</p>
 					</hlm-hover-card-content>
-				</hlm-hover-card>
-				<hlm-hover-card side="bottom" align="end" [alignOffset]="0">
+				</ng-container>
+				<ng-container hlmHoverCard side="bottom" align="end" [alignOffset]="0">
 					<a id="end-link" href="#spartan" class="text-sm font-medium underline underline-offset-4" hlmHoverCardTrigger>
 						align end
 					</a>
@@ -55,7 +55,7 @@ export const routeMeta: RouteMeta = {
 						<h4 class="text-sm font-semibold">&#64;spartan</h4>
 						<p class="text-muted-foreground text-xs">align is end.</p>
 					</hlm-hover-card-content>
-				</hlm-hover-card>
+				</ng-container>
 			</div>
 		</spartan-test-shell>
 	`,

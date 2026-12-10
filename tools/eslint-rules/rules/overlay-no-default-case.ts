@@ -34,7 +34,7 @@ export const rule = ESLintUtils.RuleCreator(() => __filename)({
 		],
 		messages: {
 			defaultCase:
-				'This switch over "{{name}}" has a default clause, so a new {{name}} is handled without anyone deciding how. List every case.',
+				'This switch over "{{name}}" has a default clause. A new {{name}} would be handled without anyone deciding how. Fix: replace `default:` with a `case` for every member.',
 		},
 	},
 	defaultOptions: [{}] as Options,

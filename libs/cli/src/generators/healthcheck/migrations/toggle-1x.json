@@ -1,0 +1,114 @@
+{
+	"component": "toggle",
+	"from": {
+		"version": "1.x",
+		"brain": "@spartan-ng/brain/toggle",
+		"helm": "@spartan-ng/helm/toggle"
+	},
+	"to": {
+		"version": "2.0",
+		"brain": "@spartan-ng/brain/toggle-next",
+		"helm": "@spartan-ng/helm/toggle-next"
+	},
+	"by": {
+		"nothing": "Works unchanged.",
+		"script": "A mechanical rewrite; a codemod can do it.",
+		"agent": "Needs a decision or a rewrite; follow the step.",
+		"notice": "Compiles unchanged, but the behaviour changes on purpose to match Base UI. Read the note."
+	},
+	"rows": [
+		{
+			"id": "state-input",
+			"kind": "input",
+			"lib": "both",
+			"from": "state = model<'on' | 'off'>('off')",
+			"to": "pressed = input<boolean | undefined>() and defaultPressed = input<boolean>(false)",
+			"by": "agent",
+			"note": "As pressed and defaultPressed in Base UI. state=\"on\" as a start value becomes defaultPressed; a bound [state] becomes [pressed] with a boolean.",
+			"step": "Replace state=\"on\" with defaultPressed. Replace [state]=\"x\" with [pressed]=\"x === 'on'\" (or change x to a boolean), and [(state)]=\"x\" with [(pressed)]=\"x\" on a boolean."
+		},
+		{
+			"id": "state-change-output",
+			"kind": "output",
+			"lib": "both",
+			"from": "stateChange emits 'on' or 'off'",
+			"to": "pressedChange emits true or false",
+			"by": "agent",
+			"note": "As onPressedChange in Base UI.",
+			"step": "Rename (stateChange) to (pressedChange) and read a boolean in the handler."
+		},
+		{
+			"id": "one-way-binding-is-controlled",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "a click changes the toggle also when [state] is bound one way and the parent does not follow",
+			"to": "a toggle with [pressed] bound shows the bound value: a click emits pressedChange and the toggle changes when the parent changes the value",
+			"by": "notice",
+			"note": "Controlled, as the pressed prop in Base UI. Use [(pressed)] to follow the toggle, or defaultPressed for a toggle that keeps its own state."
+		},
+		{
+			"id": "change-can-be-cancelled",
+			"kind": "output",
+			"lib": "both",
+			"from": null,
+			"to": "pressedChangeDetails emits { value, event, reason, cancel() } before a change",
+			"by": "nothing",
+			"note": "New. Calling cancel() in the handler stops the change: the state stays and pressedChange does not emit. As eventDetails.cancel() in Base UI. toggle() goes through the same question."
+		},
+		{
+			"id": "data-pressed",
+			"kind": "attribute",
+			"lib": "both",
+			"from": "data-state=\"on\" or \"off\"",
+			"to": "data-state=\"on\" or \"off\", and data-pressed while pressed",
+			"by": "nothing",
+			"note": "data-state stays. data-pressed is added, as in Base UI."
+		},
+		{
+			"id": "disabled-attribute-values",
+			"kind": "attribute",
+			"lib": "both",
+			"from": "disabled=\"true\" and data-disabled=\"true\"",
+			"to": "disabled=\"\" and data-disabled=\"\"",
+			"by": "notice",
+			"note": "Empty attributes, as in Base UI. Selectors on the presence of the attribute are unaffected; a selector on [data-disabled='true'] needs to become [data-disabled]."
+		},
+		{
+			"id": "id-input",
+			"kind": "input",
+			"lib": "both",
+			"from": "id = input<string>(generated)",
+			"to": "id = input<string | null>(null); toggleId() is the id in use",
+			"by": "agent",
+			"note": "The input no longer holds the generated id.",
+			"step": "Code that read toggle.id() for the element id reads toggle.toggleId() instead."
+		},
+		{
+			"id": "generated-ids",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "generated ids brn-toggle-<n>, from a counter of the toggle",
+			"to": "generated ids brn-toggle-<app id>-<n>, from the BrnIds counter shared by every component",
+			"by": "notice",
+			"note": "Code or snapshots that depended on the generated id format should give the toggle an explicit id."
+		},
+		{
+			"id": "value-accessor",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "the toggle is not a form control",
+			"to": "the toggle is a ControlValueAccessor: ngModel, formControl, formControlName and a signal forms [formField] bind its pressed state",
+			"by": "nothing",
+			"note": "New. A form control's value wins over defaultPressed; a bound [pressed] wins over the form control. A cancelled change is not reported to the form."
+		},
+		{
+			"id": "boolean-input-types",
+			"kind": "symbol",
+			"lib": "brain",
+			"from": "disabled takes BooleanInput from @angular/cdk/coercion",
+			"to": "disabled takes unknown and is read with booleanAttribute",
+			"by": "nothing",
+			"note": "The library no longer imports @angular/cdk."
+		}
+	]
+}

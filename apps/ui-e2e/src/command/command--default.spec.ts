@@ -6,7 +6,7 @@ test.describe('command', () => {
 			await gotoStory(page, 'command--default');
 		});
 
-		test('\n\t  first option should be selected by default.\n\t  Typing bil, should show and select only billing\n\t  Typing BIL, should show and select only billing\n\t  Typing ca should show calendar and calculator and select calendar because it comes first\n\t  Typing CA should show calendar and calculator and select calendar because it comes first\n\t  Click on billing should select billing\n\t  ', async ({
+		test('\n\t  first option should be selected by default.\n\t  Typing bil, should show and select only billing\n\t  Typing BIL, should show and select only billing\n\t  Typing ca should show calendar and calculator and select calendar because it comes first\n\t  Typing CA should show calendar and calculator and select calendar because it comes first\n\t  Click on billing should select billing\n\t   [cmd-1, cmd-2, cmd-3, cmd-4]', async ({
 			page,
 		}) => {
 			await checkA11y(page, STORY_ROOT, {
@@ -69,7 +69,7 @@ test.describe('command', () => {
 			await expect(byText(page, /billing/i)).toHaveAttribute('aria-selected', 'true');
 		});
 
-		test('\n\t  first option should be selected by default.\n\t  Typing bil, should show and select only billing\n\t  Typing BIL, should show and select only billing\n\t  Typing ca should show calendar and calculator and select calendar because it comes first\n\t  Typing CA should show calendar and calculator and select calendar because it comes first\n\t  Arrow down on billing should select billing\n\t  Arrow up to calculator should select calculator\n\t  Arrow up should skip disabled search emoji and select calendar\n\t  ', async ({
+		test('\n\t  first option should be selected by default.\n\t  Typing bil, should show and select only billing\n\t  Typing BIL, should show and select only billing\n\t  Typing ca should show calendar and calculator and select calendar because it comes first\n\t  Typing CA should show calendar and calculator and select calendar because it comes first\n\t  Arrow down on billing should select billing\n\t  Arrow up to calculator should select calculator\n\t  Arrow up should skip disabled search emoji and select calendar\n\t   [cmd-1, cmd-2, cmd-3, cmd-5]', async ({
 			page,
 		}) => {
 			await checkA11y(page, STORY_ROOT, {
@@ -141,7 +141,7 @@ test.describe('command', () => {
 			await expect(byText(page, /calendar/i)).toHaveAttribute('aria-selected', 'true');
 		});
 
-		test('\n\tInput, list, and items should be accessible and have no WCAG A/AA violations.\n\t  ', async ({
+		test('\n\tInput, list, and items should be accessible and have no WCAG A/AA violations.\n\t   [cmd-12]', async ({
 			page,
 		}) => {
 			await expect(page.locator('input')).toBeVisible();

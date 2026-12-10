@@ -140,7 +140,7 @@ class TestCvaHostWithoutControlComponent {}
 
 describe('BrnFieldControl', () => {
 	describe('ngDoCheck - tracker lifecycle', () => {
-		it('should create a state tracker when the control becomes available', async () => {
+		it('should create a state tracker when the control becomes available [ngfld-25]', async () => {
 			const { fixture } = await render(TestHostComponent);
 			fixture.detectChanges();
 
@@ -148,7 +148,7 @@ describe('BrnFieldControl', () => {
 			expect(controlState).toBeTruthy();
 		});
 
-		it('should expose dirty state from the underlying form control', async () => {
+		it('should expose dirty state from the underlying form control [fld-172, ngfld-40]', async () => {
 			const { fixture, getByTestId } = await render(TestHostValidationComponent);
 			fixture.detectChanges();
 			await fixture.whenStable();
@@ -164,7 +164,7 @@ describe('BrnFieldControl', () => {
 			expect(input.getAttribute('data-dirty')).toBe('true');
 		});
 
-		it('should expose touched state from the underlying form control', async () => {
+		it('should expose touched state from the underlying form control [fld-175, ngfld-40]', async () => {
 			const { fixture, getByTestId } = await render(TestHostValidationComponent);
 			fixture.detectChanges();
 			await fixture.whenStable();
@@ -180,7 +180,7 @@ describe('BrnFieldControl', () => {
 			expect(input.getAttribute('data-touched')).toBe('true');
 		});
 
-		it('should expose invalid state from the underlying form control', async () => {
+		it('should expose invalid state from the underlying form control [ngfld-35, ngfld-42]', async () => {
 			const { fixture, getByTestId } = await render(TestHostValidationComponent);
 			fixture.detectChanges();
 			await fixture.whenStable();
@@ -195,7 +195,7 @@ describe('BrnFieldControl', () => {
 			expect(input.getAttribute('data-invalid')).toBe('true');
 		});
 
-		it('should update tracker when formControl binding changes to a new instance', async () => {
+		it('should update tracker when formControl binding changes to a new instance [ngfld-41, ngfld-42, ng-fld-3]', async () => {
 			const { fixture, getByTestId } = await render(TestHostSwapComponent);
 			fixture.detectChanges();
 			await fixture.whenStable();
@@ -216,7 +216,7 @@ describe('BrnFieldControl', () => {
 			expect(input.getAttribute('data-invalid')).toBe('true');
 		});
 
-		it('should clear invalid state when swapping to a valid control', async () => {
+		it('should clear invalid state when swapping to a valid control [ng-fld-3]', async () => {
 			const { fixture, getByTestId } = await render(TestHostSwapComponent);
 			fixture.componentInstance.swap(new FormControl('', [Validators.required]));
 			fixture.detectChanges();
@@ -238,7 +238,7 @@ describe('BrnFieldControl', () => {
 			expect(input.getAttribute('data-invalid')).toBeNull();
 		});
 
-		it('should create a state tracker for a field control whose host component is a Control Value Accessor', async () => {
+		it('should create a state tracker for a field control whose host component is a Control Value Accessor [ng-fld-1]', async () => {
 			const { fixture } = await render(TestCvaHostComponent);
 			fixture.detectChanges();
 			await fixture.whenStable();
@@ -249,7 +249,7 @@ describe('BrnFieldControl', () => {
 	});
 
 	describe('BrnLabelable - automatic "for" attribute set', () => {
-		it('should render the correct for attribute when the control is bound on the input', async () => {
+		it('should render the correct for attribute when the control is bound on the input [fld-68, ngfld-37, ngfld-96, ngfld-100]', async () => {
 			const { fixture } = await render(TestLabelForComponent);
 			fixture.detectChanges();
 			await fixture.whenStable();
@@ -260,7 +260,7 @@ describe('BrnFieldControl', () => {
 			expect(label.attributes['for']).toBe(input.attributes['id']);
 		});
 
-		it('should render the correct for attribute when control is not bound on the input', async () => {
+		it('should render the correct for attribute when control is not bound on the input [fld-68, ngfld-45]', async () => {
 			const { fixture } = await render(TestLabelForWithoutControlComponent);
 			fixture.detectChanges();
 			await fixture.whenStable();
@@ -271,7 +271,7 @@ describe('BrnFieldControl', () => {
 			expect(label.attributes['for']).toBe(input.attributes['id']);
 		});
 
-		it('should render the correct for attribute when wrapped in a ControlValueAccessor host', async () => {
+		it('should render the correct for attribute when wrapped in a ControlValueAccessor host [ngfld-46, ngfld-100, ng-fld-2]', async () => {
 			const { fixture } = await render(TestCvaHostComponent);
 			fixture.detectChanges();
 			await fixture.whenStable();
@@ -282,7 +282,7 @@ describe('BrnFieldControl', () => {
 			expect(label.attributes['for']).toBe('cva-input-id');
 		});
 
-		it('should render the correct for attribute when wrapped in a ControlValueAccessor host without an assigned form control', async () => {
+		it('should render the correct for attribute when wrapped in a ControlValueAccessor host without an assigned form control [ng-fld-2]', async () => {
 			const { fixture } = await render(TestCvaHostWithoutControlComponent);
 			fixture.detectChanges();
 			await fixture.whenStable();

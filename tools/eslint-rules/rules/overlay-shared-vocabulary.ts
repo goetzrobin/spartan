@@ -55,7 +55,7 @@ export const rule = ESLintUtils.RuleCreator(() => __filename)<Options, 'spelledO
 		],
 		messages: {
 			spelledOut:
-				'This union spells out {{name}} ({{members}}). Use {{name}} from "{{importFrom}}"; add further members with "{{name}} | ...".',
+				'This union spells out {{name}} ({{members}}). A concept has one definition, and a copy drifts from it. Fix: use `{{name}}` from `{{importFrom}}`, and add further members with `{{name}} | ...`.',
 		},
 	},
 	defaultOptions: [{ vocabularies: [] }],

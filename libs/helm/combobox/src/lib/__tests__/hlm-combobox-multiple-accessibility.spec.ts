@@ -39,7 +39,7 @@ describe('HlmComboboxMultiple accessibility', () => {
 
 	// Regression (#1789): the chip input must expose the highlighted option and link the listbox,
 	// so screen readers announce each option while navigating the multiple combobox.
-	it('links the chip input to the listbox and exposes the active option', async () => {
+	it('links the chip input to the listbox and exposes the active option [cbng-21]', async () => {
 		const fixture = TestBed.createComponent(HlmComboboxMultipleAccessibilityHost);
 		fixture.detectChanges();
 
@@ -58,7 +58,7 @@ describe('HlmComboboxMultiple accessibility', () => {
 		fixture.destroy();
 	});
 
-	it('updates aria-activedescendant as the highlight moves', async () => {
+	it('updates aria-activedescendant as the highlight moves [cbng-21]', async () => {
 		const fixture = TestBed.createComponent(HlmComboboxMultipleAccessibilityHost);
 		fixture.detectChanges();
 

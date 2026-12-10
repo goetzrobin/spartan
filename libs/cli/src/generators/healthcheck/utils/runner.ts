@@ -43,7 +43,11 @@ export async function runHealthcheck(
 		// A single check throwing (a parse error, a network failure, a malformed file) must not abort
 		// the remaining healthchecks - surface it as a failure and keep going.
 		const message = error instanceof Error ? error.message : String(error);
-		failure(`Healthcheck threw an unexpected error: ${message}`, HealthcheckSeverity.Error, false);
+		failure(
+			`The health check threw an unexpected error: ${message}. The other health checks still ran, but this one could not finish. Fix: report it with the output of \`nx g @spartan-ng/cli:healthcheck --verbose\`.`,
+			HealthcheckSeverity.Error,
+			false,
+		);
 	}
 
 	return report;

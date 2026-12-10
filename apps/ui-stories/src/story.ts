@@ -71,8 +71,20 @@ export interface StoryMeta<T> extends StoryParts<T> {
 	component?: Type<unknown>;
 }
 
+/**
+ * What a person looking at the test page in the test explorer (`/test`) should do, and what should
+ * happen. Both are string literals; the generator copies them into the explorer's manifest.
+ */
+export interface StoryNotes {
+	try: string;
+	expect: string;
+}
+
 /** One story. Its id, and so its test page route, is the export name in kebab case. */
-export type Story<T = Record<string, unknown>> = StoryParts<T>;
+export type Story<T = Record<string, unknown>> = StoryParts<T> & {
+	/** Shown in the test explorer. It does not change the test page. */
+	notes?: StoryNotes;
+};
 
 export function defineStories<T = Record<string, unknown>>(meta: StoryMeta<T>): StoryMeta<T> {
 	return meta;

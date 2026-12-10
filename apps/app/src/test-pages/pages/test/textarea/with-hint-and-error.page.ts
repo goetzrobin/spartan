@@ -45,7 +45,7 @@ export const routeMeta: RouteMeta = {
 	`,
 })
 export default class TextareaWithHintAndErrorTestPage {
-	protected form: any = new FormGroup({
+	protected readonly form = new FormGroup({
 		message: new FormControl('', { validators: [Validators.required] }),
 	});
 }

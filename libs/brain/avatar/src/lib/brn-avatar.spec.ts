@@ -92,24 +92,24 @@ describe('BrnAvatarComponent', () => {
 		expect(component).toBeTruthy();
 	});
 
-	it('should render custom content', () => {
+	it('should render custom content [ngav-21, ngav-24]', () => {
 		const empty = fixture.nativeElement.querySelector('#empty p');
 		expect(empty.textContent).toEqual('empty');
 	});
 
-	it('should render the fallback when no image is provided', () => {
+	it('should render the fallback when no image is provided [ngav-1, ngav-2, ngav-5, ngav-8]', () => {
 		const fallback = fixture.nativeElement.querySelector('#fallbackOnly span');
 		expect(fallback.textContent).toEqual('fallback');
 		expect(getComputedStyle(fallback).visibility).not.toEqual('hidden');
 	});
 
-	it('should not set a display style on the host so caller classes can control visibility', () => {
+	it('should not set a display style on the host so caller classes can control visibility [ng-av-3]', () => {
 		const avatar = fixture.nativeElement.querySelector('#fallbackOnly');
 		expect(avatar.style.position).toEqual('relative');
 		expect(avatar.style.display).toEqual('');
 	});
 
-	it('should render the fallback when the image has no src', () => {
+	it('should render the fallback when the image has no src [av-10, av-31]', () => {
 		const avatar = fixture.nativeElement.querySelector('#noSrc');
 		const image = avatar.querySelector('img');
 		const fallback = avatar.querySelector('span');
@@ -119,7 +119,7 @@ describe('BrnAvatarComponent', () => {
 		expect(getComputedStyle(fallback).visibility).not.toEqual('hidden');
 	});
 
-	it('should show the image and hide the fallback once the image loads', async () => {
+	it('should show the image and hide the fallback once the image loads [av-2, av-11, av-20, av-31, ngav-10, ngav-16]', async () => {
 		await vi.waitFor(() => {
 			fixture.detectChanges();
 			const avatar = fixture.nativeElement.querySelector('#good');
@@ -132,7 +132,7 @@ describe('BrnAvatarComponent', () => {
 		});
 	});
 
-	it('should keep the fallback visible when the image fails to load', async () => {
+	it('should keep the fallback visible when the image fails to load [av-3, av-21, ngav-11, ngav-17]', async () => {
 		await vi.waitFor(() => {
 			fixture.detectChanges();
 			const avatar = fixture.nativeElement.querySelector('#error');
@@ -143,7 +143,7 @@ describe('BrnAvatarComponent', () => {
 		});
 	});
 
-	it('should support NgOptimizedImage', async () => {
+	it('should support NgOptimizedImage [ng-av-1]', async () => {
 		const optimizedFixture = TestBed.createComponent(OptimizedMock);
 		optimizedFixture.autoDetectChanges();
 
@@ -157,7 +157,7 @@ describe('BrnAvatarComponent', () => {
 		});
 	});
 
-	it('should reset the status to idle when a loading image is removed', async () => {
+	it('should reset the status to idle when a loading image is removed [ng-av-2]', async () => {
 		const removableFixture = TestBed.createComponent(RemovableMock);
 		removableFixture.autoDetectChanges();
 		const avatar = removableFixture.nativeElement.querySelector('#removable');
@@ -174,7 +174,7 @@ describe('BrnAvatarComponent', () => {
 		});
 	});
 
-	it('should reset the status to idle when an errored image is removed', async () => {
+	it('should reset the status to idle when an errored image is removed [ng-av-2]', async () => {
 		const removableFixture = TestBed.createComponent(RemovableMock);
 		removableFixture.autoDetectChanges();
 		const avatar = removableFixture.nativeElement.querySelector('#removable');
@@ -196,7 +196,7 @@ describe('BrnAvatarComponent', () => {
 		});
 	});
 
-	it('should reset the status to idle when a loaded image is removed', async () => {
+	it('should reset the status to idle when a loaded image is removed [av-4, ngav-25]', async () => {
 		const removableFixture = TestBed.createComponent(RemovableMock);
 		removableFixture.autoDetectChanges();
 		const avatar = removableFixture.nativeElement.querySelector('#removable');

@@ -60,6 +60,11 @@ const viewMenu = `
 
 /** A bar of three menus. Once one is open, the pointer and the arrow keys move between them. */
 export const Default: Story<BrnMenubar> = {
+	notes: {
+		try: 'Press File, then hover Edit and View. Use the arrow keys between menus, open Share with ArrowRight, and toggle a View item.',
+		expect:
+			'Once one menu is open, hovering or ArrowLeft/ArrowRight moves to the neighbouring menu and wraps. Submenus open on hover or ArrowRight. Checkbox and radio items keep the menu open; Escape returns focus to the trigger.',
+	},
 	render: () => ({
 		template: `
     <div class='flex justify-center gap-4 py-40'>
@@ -74,6 +79,10 @@ export const Default: Story<BrnMenubar> = {
 
 /** A disabled trigger is skipped by the arrow keys and by the pointer. */
 export const DisabledTrigger: Story<BrnMenubar> = {
+	notes: {
+		try: 'Tab into the bar, then use ArrowRight and ArrowLeft, and hover the disabled File trigger.',
+		expect: 'The disabled trigger is not a tab stop and is skipped by the arrow keys and by hover.',
+	},
 	render: () => ({
 		template: `
     <div class='flex justify-center py-40'>
@@ -92,6 +101,10 @@ export const DisabledTrigger: Story<BrnMenubar> = {
 
 /** A vertical bar: ArrowDown and ArrowUp move between the triggers and the menus open beside them. */
 export const Vertical: Story<BrnMenubar> = {
+	notes: {
+		try: 'Focus a trigger, move with ArrowDown and ArrowUp, then open a menu with ArrowRight.',
+		expect: 'The bar moves vertically and its menus open to the right.',
+	},
 	render: () => ({
 		template: `
     <div class='flex justify-center py-40'>
@@ -104,6 +117,10 @@ export const Vertical: Story<BrnMenubar> = {
 
 /** In a right-to-left page the bar runs from the right and the arrow keys swap. */
 export const RightToLeft: Story<BrnMenubar> = {
+	notes: {
+		try: 'Focus the bar and press ArrowLeft, then open a submenu.',
+		expect: 'The bar runs from the right: ArrowLeft moves to the next trigger and menu, and submenus open to the left.',
+	},
 	render: () => ({
 		template: `
     <div dir='rtl' class='flex justify-center py-40'>

@@ -1,7 +1,7 @@
-import { Directive, type Provider, booleanAttribute, inject, input } from '@angular/core';
+import { Directive, type Provider, booleanAttribute, computed, inject, input } from '@angular/core';
 import {
+	BRN_POPOVER_CONTAINER,
 	BRN_POPOVER_MODAL,
-	BRN_POPOVER_SURFACE,
 	type BrnInitialFocus,
 	BrnPopover,
 	BrnPopoverClose,
@@ -10,13 +10,30 @@ import {
 	BrnPopoverPortal,
 	BrnPopoverTitle,
 	BrnPopoverTrigger,
+	brnPopoverPresent,
 	provideBrnPopoverFamily,
+	provideBrnPopoverInstantRule,
 } from '@spartan-ng/brain/popover-next';
-import { type BrnDialogRole, injectBrnDialogConfig } from './brn-dialog-config';
-import { BrnDialogNesting, BrnDialogNestingHooks } from './brn-dialog-nesting';
+import {
+	type BrnDialogRole,
+	type BrnDialogTriggerRemoved,
+	brnDialogOwnerRemoved,
+	injectBrnDialogConfig,
+} from './brn-dialog-config';
+import {
+	BRN_DIALOG_BACKDROP_DEFAULTS,
+	type BrnDialogBackdropOptions,
+	BrnDialogNesting,
+	BrnDialogNestingHooks,
+	provideBrnDialogPopover,
+	provideBrnNestedBackdrop,
+} from './brn-dialog-nesting';
 
-export function provideBrnDialogBackdrop(backdropClass: string): Provider {
-	return { provide: BRN_POPOVER_SURFACE, useValue: { backdropClass } };
+export function provideBrnDialogBackdrop(
+	backdropClass: string,
+	options: BrnDialogBackdropOptions = BRN_DIALOG_BACKDROP_DEFAULTS,
+): Provider {
+	return provideBrnNestedBackdrop(backdropClass, options);
 }
 
 const family = provideBrnPopoverFamily('brnDialog');
@@ -25,8 +42,10 @@ const family = provideBrnPopoverFamily('brnDialog');
 	selector: '[brnDialog],brn-dialog',
 	exportAs: 'brnDialog',
 	providers: [
+		provideBrnPopoverInstantRule('press-popup'),
 		provideBrnDialogBackdrop(''),
 		{ provide: BRN_POPOVER_MODAL, useFactory: () => injectBrnDialogConfig().modal },
+		{ provide: BRN_POPOVER_CONTAINER, useFactory: () => injectBrnDialogConfig().container },
 	],
 	hostDirectives: [
 		{
@@ -40,12 +59,14 @@ const family = provideBrnPopoverFamily('brnDialog');
 export class BrnDialog {
 	private readonly _popover = inject(BrnPopover);
 	private readonly _config = injectBrnDialogConfig();
+	private readonly _nesting = inject(BrnDialogNesting);
 	public readonly disablePointerDismissal = input<boolean, unknown>(this._config.disablePointerDismissal, {
 		transform: booleanAttribute,
 	});
 	public readonly closeOnEscape = input<boolean, unknown>(this._config.closeOnEscape, { transform: booleanAttribute });
 	public readonly initialFocus = input<BrnInitialFocus>(true);
 	public readonly dialogRole = input<BrnDialogRole>(this._config.role);
+	public readonly triggerRemoved = input<BrnDialogTriggerRemoved>(this._config.triggerRemoved);
 
 	public readonly api = this._popover.api;
 	public readonly isOpen = this._popover.isOpen;
@@ -53,9 +74,11 @@ export class BrnDialog {
 	constructor() {
 		this._popover.behavior.use({
 			closeOnEscape: () => this.closeOnEscape(),
-			closeOnOutsidePress: () => !this.disablePointerDismissal(),
+			closeOnOutsidePress: () => !this.disablePointerDismissal() && this._nesting.count() === 0,
+			closeOnFocusOut: () => !this.disablePointerDismissal(),
 			initialFocus: () => this.initialFocus(),
 			role: () => this.dialogRole(),
+			ownerRemoved: () => brnDialogOwnerRemoved(this.triggerRemoved()),
 		});
 	}
 }
@@ -74,7 +97,11 @@ export class BrnDialogTrigger {}
 	hostDirectives: [
 		{
 			directive: BrnPopoverPortal,
-			inputs: ['brnPopoverPortalContext: brnDialogPortalContext', 'brnPopoverPortalHandle: brnDialogPortalHandle'],
+			inputs: [
+				'brnPopoverPortalContext: brnDialogPortalContext',
+				'brnPopoverPortalHandle: brnDialogPortalHandle',
+				'brnPopoverPortalContainer: brnDialogPortalContainer',
+			],
 		},
 	],
 })
@@ -84,14 +111,14 @@ export class BrnDialogPortal {}
 	selector: '[brnDialogContent]',
 	exportAs: 'brnDialogContent',
 	providers: [family],
-	hostDirectives: [{ directive: BrnPopoverContent, inputs: ['id'] }, BrnDialogNestingHooks],
+	hostDirectives: [{ directive: BrnPopoverContent, inputs: ['id', 'aria-describedby'] }, BrnDialogNestingHooks],
 })
 export class BrnDialogContent {}
 
 @Directive({
 	selector: '[brnDialogClose]',
 	exportAs: 'brnDialogClose',
-	providers: [family],
+	providers: [family, provideBrnDialogPopover()],
 	hostDirectives: [{ directive: BrnPopoverClose, inputs: ['disabled'] }],
 })
 export class BrnDialogClose {}
@@ -111,3 +138,32 @@ export class BrnDialogTitle {}
 	hostDirectives: [{ directive: BrnPopoverDescription, inputs: ['id'] }],
 })
 export class BrnDialogDescription {}
+
+@Directive({
+	selector: '[brnDialogViewport]',
+	exportAs: 'brnDialogViewport',
+	hostDirectives: [BrnDialogNestingHooks],
+	host: {
+		role: 'presentation',
+		'[attr.hidden]': '_shown() ? null : ""',
+		'[style.pointer-events]': '_popover.isOpen() ? null : "none"',
+		'[attr.data-open]': '_popover.isOpen() ? "" : null',
+		'[attr.data-closed]': '_popover.isOpen() ? null : ""',
+		'[attr.data-starting-style]': '_popover.startingStyle() ? "" : null',
+		'[attr.data-ending-style]': '_popover.endingStyle() ? "" : null',
+	},
+})
+export class BrnDialogViewport {
+	protected readonly _popover = inject(BrnPopover);
+	protected readonly _shown = computed(() => brnPopoverPresent(this._popover.api.state()));
+
+	constructor() {
+		if (inject(BrnPopoverPortal, { optional: true }) === null) {
+			throw new Error(
+				'BrnDialog: brnDialogViewport must be inside the *brnDialogPortal template. ' +
+					'The viewport lays out the content the portal renders. ' +
+					'Fix: move `brnDialogViewport` into the `*brnDialogPortal` template.',
+			);
+		}
+	}
+}

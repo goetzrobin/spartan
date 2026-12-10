@@ -1,0 +1,160 @@
+{
+	"component": "resizable",
+	"from": {
+		"version": "1.x",
+		"brain": "@spartan-ng/brain/resizable",
+		"helm": "@spartan-ng/helm/resizable"
+	},
+	"to": {
+		"version": "2.0",
+		"brain": "@spartan-ng/brain/resizable-next",
+		"helm": "@spartan-ng/helm/resizable-next"
+	},
+	"by": {
+		"nothing": "Works unchanged.",
+		"script": "A mechanical rewrite; a codemod can do it.",
+		"agent": "Needs a decision or a rewrite; follow the step.",
+		"notice": "Compiles unchanged, but the behaviour changes on purpose to match react-resizable-panels. Read the note."
+	},
+	"rows": [
+		{
+			"id": "direction-input",
+			"kind": "input",
+			"lib": "both",
+			"from": "direction",
+			"to": "orientation",
+			"by": "script",
+			"note": "Renamed as in react-resizable-panels 4. The group also writes data-orientation; data-panel-group-direction stays for 1.x selectors."
+		},
+		{
+			"id": "numeric-size-pixels",
+			"kind": "input",
+			"lib": "both",
+			"from": "defaultSize, minSize and maxSize are numbers, read as percentages ([defaultSize]=\"30\" is 30%)",
+			"to": "a number is pixels; a string without a unit (\"30\") or with % (\"30%\") is a percentage; \"200px\", \"1rem\", \"2em\", \"50vh\" and \"50vw\" are those units",
+			"by": "script",
+			"note": "In the new resizable a number is pixels, as in react-resizable-panels 4; 1.x read it as a percentage. The health check rewrites a workspace that comes from 1.x once and records it in components.json (appliedMigrations: resizable-sizes); a workspace that started on 2.0 is not touched.",
+			"step": "If the value is a percentage, pass it as a string with %: defaultSize=\"30%\", or [defaultSize]=\"size() + '%'\". If it is meant as pixels, write \"200px\" so the size states its unit."
+		},
+		{
+			"id": "layout-changed-on-complete",
+			"kind": "behaviour",
+			"lib": "brain",
+			"from": "layoutChanged emits on every layout change, also each pointer move of a drag",
+			"to": "layoutChanged emits once a change is complete; layoutChange (the layout model) emits on every change",
+			"by": "notice",
+			"note": "As onLayoutChanged and onLayoutChange in react-resizable-panels. Bind (layoutChange) to keep the per-move updates. The 1.x helm group never exposed layoutChanged."
+		},
+		{
+			"id": "keyboard-step",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "Arrow keys move a handle by 1%, Shift with an arrow by 10%",
+			"to": "Arrow keys move a handle by keyboardResizeBy (5% by default); Shift has no effect",
+			"by": "notice",
+			"note": "As in react-resizable-panels. Set keyboardResizeBy to 1 to keep the 1.x step."
+		},
+		{
+			"id": "enter-collapses-primary",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "Enter or Space collapses the panel before the handle, or the one after it when only that one is collapsible",
+			"to": "Enter collapses or expands the panel before the handle; Space does nothing",
+			"by": "notice",
+			"note": "As the window splitter pattern and react-resizable-panels: the separator controls its primary panel."
+		},
+		{
+			"id": "collapsible-default",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "collapsible defaults to true",
+			"to": "collapsible defaults to false",
+			"by": "notice",
+			"note": "As in react-resizable-panels. Add collapsible to a panel that should collapse."
+		},
+		{
+			"id": "panel-set-size",
+			"kind": "symbol",
+			"lib": "both",
+			"from": "BrnResizablePanel.setSize / HlmResizablePanel.setSize",
+			"to": "BrnResizablePanel.resize",
+			"by": "agent",
+			"note": "Renamed to the react-resizable-panels name. resize also takes a size with a unit, such as '200px'. HlmResizablePanel has no methods of its own any more: the API is on the brain directive it hosts.",
+			"step": "Take the panel with a template reference to exportAs brnResizablePanel (#panel=\"brnResizablePanel\") or viewChild(BrnResizablePanel), and call resize() on it. 1.x setSize(30) meant 30%: call resize('30%'), as a number is pixels (numeric-size-pixels)."
+		},
+		{
+			"id": "group-internals",
+			"kind": "symbol",
+			"lib": "brain",
+			"from": "BrnResizableGroup.collapsePanel, startResize, updatePanelStyles",
+			"to": null,
+			"by": "agent",
+			"note": "Removed. They were internal to the 1.x drag and keyboard handling.",
+			"step": "Call collapse() or expand() on the panel (exportAs brnResizablePanel), or setLayout() on the group, instead."
+		},
+		{
+			"id": "pointer-events",
+			"kind": "behaviour",
+			"lib": "brain",
+			"from": "A drag listens to mousemove, touchmove, mouseup and touchend on the document and sets the body cursor",
+			"to": "A drag captures the pointer on the group element and sets the cursor on the group element",
+			"by": "notice",
+			"note": "Pointer events with pointer capture on the group, so a drag that leaves the handle or the window keeps working and nothing is left on the document. A pointercancel or lostpointercapture ends the drag where it is and completes it, as a release does upstream."
+		},
+		{
+			"id": "layout-model",
+			"kind": "input",
+			"lib": "both",
+			"from": "layout = model<number[]>() (writable from outside with .set())",
+			"to": "layout = input<readonly number[]>() and setLayout()",
+			"by": "agent",
+			"note": "The group's layout is an input with layoutChange beside it, so [(layout)] still binds both ways. Code that wrote the group's layout signal directly no longer compiles.",
+			"step": "Replace group.layout.set(values) with a bound [layout] or a call to group.setLayout({ [panelId]: size, ... })."
+		},
+		{
+			"id": "panel-el",
+			"kind": "symbol",
+			"lib": "brain",
+			"from": "BrnResizablePanel.el",
+			"to": "BrnResizablePanel.element",
+			"by": "script",
+			"note": "The host element is exposed as element, an HTMLElement rather than an ElementRef."
+		},
+		{
+			"id": "helm-group-slot",
+			"kind": "attribute",
+			"lib": "helm",
+			"from": "data-slot=\"resizable-group\", the group class and data-[panel-group-direction=vertical]:flex-col on the helm group",
+			"to": "data-slot=\"resizable-panel-group\"; the flex direction comes from the brain group's style and data-orientation",
+			"by": "notice",
+			"note": "Selectors and styles that targeted data-slot=resizable-group or the group class need the new slot or data-orientation=vertical. data-panel-group-direction is still written."
+		},
+		{
+			"id": "readonly-layout-outputs",
+			"kind": "output",
+			"lib": "both",
+			"from": "layoutChange and layoutChanged emit number[]",
+			"to": "they emit readonly number[]",
+			"by": "notice",
+			"note": "Handlers that mutate the emitted array need to copy it first."
+		},
+		{
+			"id": "generated-ids",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "generated ids brn-resizable-group-<n> and brn-resizable-panel-<n>, each from its own counter",
+			"to": "generated ids brn-resizable-group-<app id>-<n> and brn-resizable-panel-<app id>-<n>, from the BrnIds counter shared by every component",
+			"by": "notice",
+			"note": "Code or snapshots that depended on the generated id format should give the panel or group an explicit id."
+		},
+		{
+			"id": "layout-numbers-rounded",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "a layout input is adopted as given, fractional digits included",
+			"to": "a layout input is validated and its sizes formatted as react-resizable-panels formats them (two decimals)",
+			"by": "notice",
+			"note": "Re-applying the emitted layout is still idempotent; compare sizes with a tolerance rather than exact fractions."
+		}
+	]
+}

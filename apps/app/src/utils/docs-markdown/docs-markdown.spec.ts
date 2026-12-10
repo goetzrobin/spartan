@@ -2,6 +2,7 @@ import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import * as path from 'node:path';
 import { docsPages, docsRoute, llmsIndex, pageMarkdown } from './docs-markdown';
+import { templateMarkdown } from './template-markdown';
 
 const page = `
 import { Component, computed, inject } from '@angular/core';
@@ -99,6 +100,15 @@ describe('docs markdown', () => {
 		expect(llmsIndex(pages, 'https://www.spartan.ng')).toContain(
 			'- [widget](https://www.spartan.ng/components/widget.md): Shows a widget.',
 		);
+	});
+
+	it('reads the first case of a @switch block', () => {
+		const data = { code: new Map(), snippets: {}, api: null, primitive: null };
+		const markdown = templateMarkdown(
+			`@switch (mode) { @case ('a') { <p>First case</p> } @case ('b') { <p>Second case</p> } }`,
+			data,
+		);
+		expect(markdown).toBe('First case\n');
 	});
 
 	it('converts every docs page of the site', () => {

@@ -3,11 +3,13 @@
 import type { RouteMeta } from '@analogjs/router';
 import { Component } from '@angular/core';
 import { NgIcon } from '@ng-icons/core';
+import { BrnPopover } from '@spartan-ng/brain/popover';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmInput } from '@spartan-ng/helm/input';
 import { HlmLabel } from '@spartan-ng/helm/label';
 import { HlmPopoverImports } from '@spartan-ng/helm/popover';
-import { applyTestArgs } from '../../../../app/shared/test/test-args';
+import type { StoryArgs } from '../../../../app/shared/test/story-args';
+import { applyTestArgs, nullable, numberArg, oneOf, optional } from '../../../../app/shared/test/test-args';
 import { SpartanTestShell } from '../../../../app/shared/test/test-shell';
 
 export const routeMeta: RouteMeta = {
@@ -36,10 +38,13 @@ export const routeMeta: RouteMeta = {
 	`,
 })
 export default class PopoverScrollContainerTestPage {
-	protected align: any = 'center';
-	protected sideOffset: any = 4;
+	public align: StoryArgs<BrnPopover>['align'] = 'center';
+	public sideOffset: StoryArgs<BrnPopover>['sideOffset'] = 4;
 
 	constructor() {
-		applyTestArgs(this, ['align', 'sideOffset']);
+		applyTestArgs<PopoverScrollContainerTestPage>(this, {
+			align: oneOf('start', 'center', 'end'),
+			sideOffset: optional(nullable(numberArg)),
+		});
 	}
 }

@@ -6,7 +6,7 @@ test.describe('command', () => {
 			await gotoStory(page, 'command--reactive-form');
 		});
 
-		test('should show items based on input value without error.', async ({ page }) => {
+		test('should show items based on input value without error. [cmd-14]', async ({ page }) => {
 			await checkA11y(page, STORY_ROOT, {
 				rules: {
 					'page-has-heading-one': { enabled: false },
@@ -26,7 +26,7 @@ test.describe('command', () => {
 			await gotoStory(page, 'command--bound-value');
 		});
 
-		test('should show items based on input value without error.', async ({ page }) => {
+		test('should show items based on input value without error. [cmd-14]', async ({ page }) => {
 			await checkA11y(page, STORY_ROOT, {
 				rules: {
 					'page-has-heading-one': { enabled: false },
