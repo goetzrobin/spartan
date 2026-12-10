@@ -3,7 +3,7 @@ import { fireEvent, render, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { BrnSwitchImports } from '../index';
 
-const imports = [BrnSwitchImports];
+const imports = [...BrnSwitchImports];
 
 type Submitted = FormDataEntryValue | null;
 
@@ -322,7 +322,7 @@ describe('BrnSwitch, Base UI SwitchRoot: Field', () => {
 				<p brnFieldDescription id="field-hint">Field hint</p>
 				<p brnFieldError [match]="shown" id="field-error">Field error</p>
 			</div>`,
-			{ imports: [BrnFieldImports, BrnSwitchImports], componentProperties: { shown: true } },
+			{ imports: [...BrnFieldImports, ...BrnSwitchImports], componentProperties: { shown: true } },
 		);
 
 		const button = screen.getByRole('switch');

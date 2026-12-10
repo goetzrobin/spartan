@@ -118,7 +118,7 @@ describe('HlmSwitch in a field label', () => {
 				<label hlmFieldLabel><hlm-switch aria-label="Bluetooth" />Bluetooth</label>
 			</div>
 			<label><hlm-switch aria-label="Wi-Fi" />Wi-Fi</label>`,
-			{ imports: [HlmFieldImports, HlmSwitchImports], ...zoneless },
+			{ imports: [...HlmFieldImports, ...HlmSwitchImports], ...zoneless },
 		);
 		const [fieldLabelled, nativeLabelled] = screen.getAllByRole('switch');
 		expect(fieldLabelled).not.toHaveAttribute('aria-labelledby');

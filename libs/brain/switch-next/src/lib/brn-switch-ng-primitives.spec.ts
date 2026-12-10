@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { userEvent as browserUserEvent } from 'vitest/browser';
 import { BrnSwitch, BrnSwitchImports, provideBrnSwitchConfig } from '../index';
 
-const imports = [BrnSwitchImports];
+const imports = [...BrnSwitchImports];
 
 function switchOf(view: Awaited<ReturnType<typeof render>>): BrnSwitch {
 	return view.fixture.debugElement.query(By.directive(BrnSwitch)).componentInstance as BrnSwitch;

@@ -31,7 +31,7 @@ class BrnSwitchStaticRequiredSignalFormSpec {
 	public readonly form = form(this._model);
 }
 
-const imports = [BrnSwitchImports];
+const imports = [...BrnSwitchImports];
 
 type Options = Partial<{ focus: boolean; focusVisible: boolean; disabled: boolean }>;
 
