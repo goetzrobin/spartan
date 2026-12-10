@@ -67,6 +67,30 @@ describe("brnAimZone, Base UI's safePolygon shape", () => {
 	});
 });
 
+describe('brnAimZone on the cases of the convex corridor it replaced', () => {
+	const trigger = box(100, 100, 40, 20);
+	const popup = box(20, 140, 200, 80);
+	const leave = point(120, 120);
+
+	it('holds on the way between trigger and popup: the trough below the trigger and the triangle beside it', () => {
+		expect(brnAimZone(trigger, popup, leave, point(120, 130))).toBe('trough');
+		expect(brnAimZone(trigger, popup, leave, point(80, 135))).toBe('triangle');
+	});
+
+	it('does not hold in the empty corners of the box around both, nor outside it', () => {
+		expect(brnAimZone(trigger, popup, leave, point(25, 105))).toBe('outside');
+		expect(brnAimZone(trigger, popup, leave, point(215, 105))).toBe('outside');
+		expect(brnAimZone(trigger, popup, leave, point(120, 90))).toBe('outside');
+		expect(brnAimZone(trigger, popup, leave, point(120, 230))).toBe('outside');
+	});
+
+	it('holds along a popup placed beside the trigger', () => {
+		const beside = box(160, 60, 100, 100);
+		expect(brnAimZone(trigger, beside, point(140, 110), point(150, 110))).toBe('trough');
+		expect(brnAimZone(trigger, beside, point(140, 110), point(150, 65))).toBe('outside');
+	});
+});
+
 const T1 = toBrnTriggerId('t1');
 const context = brnDefaultContext(false);
 
