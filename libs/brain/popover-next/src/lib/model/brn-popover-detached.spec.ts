@@ -1,3 +1,4 @@
+import { itemAt } from '@spartan-ng/brain/testing';
 import { brnDefaultContext } from './brn-popover-context';
 import { brnPopoverActiveTrigger, brnPopoverTriggerStatus } from './brn-popover-derived';
 import type { BrnPopoverContext, BrnPopoverEvent, BrnPopoverState, BrnPopoverStep } from './brn-popover-model';
@@ -40,8 +41,8 @@ describe('BrnPopover model, several triggers', () => {
 		'a %s press opens and a second press closes; other triggers stay inactive [detached-6, detached-7]',
 		(input) => {
 			const { state, steps } = run([press(T1, input), press(T1, input)]);
-			expect(brnPopoverActiveTrigger(steps[0].state)).toBe(T1);
-			expect(brnPopoverTriggerStatus(steps[0].state, T3)).toBe('inactive');
+			expect(brnPopoverActiveTrigger(itemAt(steps, 0, 'steps').state)).toBe(T1);
+			expect(brnPopoverTriggerStatus(itemAt(steps, 0, 'steps').state, T3)).toBe('inactive');
 			expect(state).toMatchObject({ kind: 'closing', reason: 'trigger-press' });
 		},
 	);
@@ -60,7 +61,10 @@ describe('BrnPopover model, several triggers', () => {
 			{ type: 'hover-leave', closeDelay: 0, from: { kind: 'popup' }, via: 'hover' },
 			{ type: 'program-close' },
 		]);
-		expect(steps[1].state).toMatchObject({ kind: 'open', mode: { kind: 'hovering', phase: 'impatient' } });
+		expect(itemAt(steps, 1, 'steps').state).toMatchObject({
+			kind: 'open',
+			mode: { kind: 'hovering', phase: 'impatient' },
+		});
 		expect(state.kind).toBe('closing');
 	});
 
@@ -82,19 +86,19 @@ describe('BrnPopover model, several triggers', () => {
 
 	it('an Escape close reports the trigger it was opened from [detached-conformance-3]', () => {
 		const { steps } = run([press(T2), escape]);
-		expect(steps[1].request).toEqual({ open: false, reason: 'escape-key', trigger: T2 });
+		expect(itemAt(steps, 1, 'steps').request).toEqual({ open: false, reason: 'escape-key', trigger: T2 });
 	});
 
 	it('after the opening trigger is removed it stays open, and a close reports no trigger [detached-conformance-4]', () => {
 		const { steps } = run([press(T2), { type: 'trigger-removed', trigger: T2 }, escape]);
-		expect(steps[1].state.kind).toBe('open');
-		expect(steps[2].request).toEqual({ open: false, reason: 'escape-key', trigger: null });
+		expect(itemAt(steps, 1, 'steps').state.kind).toBe('open');
+		expect(itemAt(steps, 2, 'steps').request).toEqual({ open: false, reason: 'escape-key', trigger: null });
 	});
 
 	it('opening by code with a trigger makes that trigger active [detached-conformance-11]', () => {
 		const { steps } = run([{ type: 'program-open', trigger: T2 }, { type: 'program-close' }]);
-		expect(brnPopoverActiveTrigger(steps[0].state)).toBe(T2);
-		expect(steps[1].state.kind).toBe('closing');
+		expect(brnPopoverActiveTrigger(itemAt(steps, 0, 'steps').state)).toBe(T2);
+		expect(itemAt(steps, 1, 'steps').state.kind).toBe('closing');
 	});
 	it('a controlled triggerId marks that trigger active when the parent opens it [detached-conformance-6]', () => {
 		const context = { ...brnDefaultContext(true), triggerId: T2 };
@@ -112,15 +116,15 @@ describe('BrnPopover model, several triggers', () => {
 
 	it('switching triggers changes the active trigger the payload is read from [detached-conformance-2]', () => {
 		const { steps } = run([press(T1), press(T2)]);
-		expect(brnPopoverActiveTrigger(steps[0].state)).toBe(T1);
-		expect(brnPopoverActiveTrigger(steps[1].state)).toBe(T2);
-		expect(steps[1].state.kind).toBe('open');
+		expect(brnPopoverActiveTrigger(itemAt(steps, 0, 'steps').state)).toBe(T1);
+		expect(brnPopoverActiveTrigger(itemAt(steps, 1, 'steps').state)).toBe(T2);
+		expect(itemAt(steps, 1, 'steps').state.kind).toBe('open');
 	});
 
 	it('after a switch, the focus guards follow the new trigger and the close reports it [detached-23]', () => {
 		const { steps } = run([press(T1), press(T2), { type: 'focus-guard', guard: 'before-trigger' }]);
-		expect(brnPopoverTriggerStatus(steps[1].state, T1)).toBe('inactive');
-		expect(steps[2].request).toMatchObject({ open: false, trigger: T2 });
+		expect(brnPopoverTriggerStatus(itemAt(steps, 1, 'steps').state, T1)).toBe('inactive');
+		expect(itemAt(steps, 2, 'steps').request).toMatchObject({ open: false, trigger: T2 });
 	});
 });
 
