@@ -10,14 +10,12 @@ import { HlmFieldLabel } from '../hlm-field-label';
 	imports: [HlmField, HlmFieldLabel, HlmCheckbox, HlmSwitch],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<div hlmField>
-			<!-- eslint-disable-next-line @angular-eslint/template/label-has-associated-control -->
-			<label hlmFieldLabel>Checkbox</label>
+		<div hlmField #checkboxField="brnField">
+			<label hlmFieldLabel [for]="checkboxField.controlId()">Checkbox</label>
 			<hlm-checkbox />
 		</div>
-		<div hlmField>
-			<!-- eslint-disable-next-line @angular-eslint/template/label-has-associated-control -->
-			<label hlmFieldLabel>Switch</label>
+		<div hlmField #switchField="brnField">
+			<label hlmFieldLabel [for]="switchField.controlId()">Switch</label>
 			<hlm-switch />
 		</div>
 	`,
