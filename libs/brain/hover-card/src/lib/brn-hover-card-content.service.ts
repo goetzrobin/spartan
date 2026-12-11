@@ -186,7 +186,7 @@ export class BrnHoverCardContentService implements OnDestroy {
 	private readonly _state = signal<'open' | 'closed'>('closed');
 
 	private _config: BrnHoverCardOptions = {};
-	private _overlayRef?: OverlayRef;
+	private _overlayRef: OverlayRef | undefined;
 	private _positionStrategy?: FlexibleConnectedPositionStrategy;
 	private _destroyed$ = new Subject<void>();
 
@@ -242,7 +242,6 @@ export class BrnHoverCardContentService implements OnDestroy {
 			};
 			this._positionChangesObservables$.next(this._positionStrategy.positionChanges);
 		}
-		// Reconfiguring invalidates the current overlay; the next `show()` creates a fresh one.
 		this._overlayRef?.dispose();
 		this._overlayRef = undefined;
 	}
@@ -265,9 +264,6 @@ export class BrnHoverCardContentService implements OnDestroy {
 		const content = this._content();
 		if (!content) return;
 
-		// Creating the overlay lazily keeps the shared overlay container free of empty panes for
-		// every hover card that is rendered but never hovered (e.g. long lists and tables).
-		// The direction is resolved here, at creation time, because it may have changed since `setConfig`.
 		this._overlayRef ??= this._overlay.create({
 			...this._config,
 			direction: this._directionality.valueSignal(),
