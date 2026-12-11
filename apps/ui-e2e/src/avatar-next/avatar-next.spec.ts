@@ -144,6 +144,6 @@ test.describe('avatar-next', () => {
 		await expect(group.locator('[data-slot="avatar"]')).toHaveCount(3);
 		await expect(group.locator('[data-slot="avatar-badge"]')).toBeVisible();
 		await expect(group.locator('[data-slot="avatar-group-count"]')).toHaveText('+3');
-		await checkA11y(page, '#group [data-slot="avatar"]');
+		await checkA11y(page, '#group');
 	});
 });

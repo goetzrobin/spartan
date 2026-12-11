@@ -541,7 +541,7 @@
 	}
 
 	.spartan-avatar-fallback {
-		@apply bg-muted text-muted-foreground rounded-full;
+		@apply bg-muted rounded-full text-[color-mix(in_oklab,var(--color-muted-foreground)_80%,var(--color-foreground))];
 	}
 
 	.spartan-avatar-image {
@@ -553,7 +553,7 @@
 	}
 
 	.spartan-avatar-group-count {
-		@apply bg-muted text-muted-foreground size-8 rounded-full text-sm group-has-data-[size=lg]/avatar-group:size-10 group-has-data-[size=sm]/avatar-group:size-6 [&>ng-icon]:text-[length:--spacing(4)] group-has-data-[size=lg]/avatar-group:[&>ng-icon]:text-[length:--spacing(5)] group-has-data-[size=sm]/avatar-group:[&>ng-icon]:text-[length:--spacing(3)];
+		@apply bg-muted size-8 rounded-full text-sm text-[color-mix(in_oklab,var(--color-muted-foreground)_80%,var(--color-foreground))] group-has-data-[size=lg]/avatar-group:size-10 group-has-data-[size=sm]/avatar-group:size-6 [&>ng-icon]:text-[length:--spacing(4)] group-has-data-[size=lg]/avatar-group:[&>ng-icon]:text-[length:--spacing(5)] group-has-data-[size=sm]/avatar-group:[&>ng-icon]:text-[length:--spacing(3)];
 	}
 
 	/* MARK: Badge */
