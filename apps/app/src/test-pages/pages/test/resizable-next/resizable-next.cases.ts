@@ -21,8 +21,8 @@ import { HlmResizableImports } from '@spartan-ng/helm/resizable-next';
 				<hlm-resizable-panel id="stacking-center"><div class="p-1">center</div></hlm-resizable-panel>
 				<hlm-resizable-panel id="stacking-right"><div class="p-1">right</div></hlm-resizable-panel>
 			</hlm-resizable-group>
-			<div class="absolute top-0 left-[30%] bg-red-600 p-2">blocker</div>
-			<div class="absolute top-0 left-[65%] bg-red-600 p-2">blocker</div>
+			<div class="absolute top-0 left-[30%] bg-red-600 p-2 text-white">blocker</div>
+			<div class="absolute top-0 left-[65%] bg-red-600 p-2 text-white">blocker</div>
 		</div>
 		<p id="stacking-counts" class="mt-4 text-sm">layoutChange: {{ changes() }}, layoutChanged: {{ completions() }}</p>
 	`,
