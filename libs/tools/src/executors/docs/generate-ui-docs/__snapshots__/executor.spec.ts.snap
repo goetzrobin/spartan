@@ -317,7 +317,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "type",
             "required": false,
-            "type": "'button' | 'submit' | 'reset'",
+            "type": "BrnNativeButtonType",
           },
           {
             "name": "disabled",
@@ -1149,7 +1149,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "type",
             "required": false,
-            "type": "'button' | 'submit' | 'reset'",
+            "type": "BrnNativeButtonType",
           },
           {
             "name": "variant",
@@ -1172,7 +1172,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "type",
             "required": false,
-            "type": "'button' | 'submit' | 'reset'",
+            "type": "BrnNativeButtonType",
           },
           {
             "name": "variant",
@@ -2363,6 +2363,108 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
         "models": [],
         "outputs": [],
         "selector": "[hlmButtonGroupText],hlm-button-group-text",
+      },
+    },
+  },
+  "button-next": {
+    "brain": {
+      "BrnButton": {
+        "exportAs": "brnButton",
+        "inputs": [
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "focusableWhenDisabled",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "nativeButton",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "pending",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "type",
+            "required": false,
+            "type": "BrnButtonType",
+          },
+          {
+            "name": "tabindex",
+            "required": false,
+            "type": "number | null",
+          },
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | null",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnButton]",
+      },
+    },
+    "helm": {
+      "HlmButton": {
+        "exportAs": "hlmBtn",
+        "inputs": [
+          {
+            "name": "variant",
+            "required": false,
+            "type": "ButtonVariants['variant']",
+          },
+          {
+            "name": "size",
+            "required": false,
+            "type": "ButtonVariants['size']",
+          },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "focusableWhenDisabled",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "nativeButton",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "pending",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "type",
+            "required": false,
+            "type": "BrnButtonType",
+          },
+          {
+            "name": "tabindex",
+            "required": false,
+            "type": "number | null",
+          },
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | null",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmBtn]",
       },
     },
   },
@@ -3968,7 +4070,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "type",
             "required": false,
-            "type": "'button' | 'submit' | 'reset'",
+            "type": "BrnNativeButtonType",
           },
           {
             "name": "disabled",
@@ -4056,7 +4158,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "type",
             "required": false,
-            "type": "'button' | 'submit' | 'reset'",
+            "type": "BrnNativeButtonType",
           },
           {
             "name": "disabled",
@@ -8150,7 +8252,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "type",
             "required": false,
-            "type": "'button' | 'submit' | 'reset'",
+            "type": "BrnNativeButtonType",
           },
         ],
         "models": [],
@@ -8349,6 +8451,483 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
       "HlmFieldSet": {
         "exportAs": "hlmFieldSet",
         "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "fieldset[hlmFieldSet]",
+      },
+      "HlmFieldTitle": {
+        "exportAs": "hlmFieldTitle",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmFieldTitle],hlm-field-title",
+      },
+    },
+  },
+  "field-next": {
+    "brain": {
+      "BrnField": {
+        "exportAs": "brnField",
+        "inputs": [
+          {
+            "name": "name",
+            "required": false,
+            "type": "string | null",
+          },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "invalid",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "forceInvalid",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "data-invalid",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "touched",
+            "required": false,
+            "type": "boolean | null",
+          },
+          {
+            "name": "dirty",
+            "required": false,
+            "type": "boolean | null",
+          },
+          {
+            "name": "validate",
+            "required": false,
+            "type": "BrnFieldValidateFn | null",
+          },
+          {
+            "name": "validationMode",
+            "required": false,
+            "type": "BrnFieldValidationMode | null",
+          },
+          {
+            "name": "validationDebounceTime",
+            "required": false,
+            "type": "number | null",
+          },
+          {
+            "name": "showErrors",
+            "required": false,
+            "type": "BrnFieldShowErrors | null",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnField],brn-field",
+      },
+      "BrnFieldBinding": {
+        "exportAs": "brnFieldBinding",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnFieldBinding]",
+      },
+      "BrnFieldControl": {
+        "exportAs": "brnFieldControl",
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | null",
+          },
+          {
+            "name": "name",
+            "required": false,
+            "type": "string | null",
+          },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "aria-labelledby",
+            "required": false,
+            "type": "string | null",
+          },
+          {
+            "name": "aria-describedby",
+            "required": false,
+            "type": "string | null",
+          },
+          {
+            "name": "forceInvalid",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "aria-invalid",
+            "required": false,
+            "type": "boolean | null",
+          },
+        ],
+        "models": [],
+        "outputs": [
+          {
+            "name": "valueChange",
+            "type": "string",
+          },
+          {
+            "name": "valueChangeDetails",
+            "type": "BrnFieldControlChangeDetails",
+          },
+        ],
+        "selector": "input[brnFieldControl],textarea[brnFieldControl],select[brnFieldControl]",
+      },
+      "BrnFieldDescription": {
+        "exportAs": "brnFieldDescription",
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | null",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnFieldDescription]",
+      },
+      "BrnFieldError": {
+        "exportAs": "brnFieldError",
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | null",
+          },
+          {
+            "name": "match",
+            "required": false,
+            "type": "BrnFieldMatch",
+          },
+          {
+            "name": "validator",
+            "required": false,
+            "type": "BrnFieldMatch",
+          },
+          {
+            "name": "forceShow",
+            "required": false,
+            "type": "BrnFieldMatch",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnFieldError],brn-field-error",
+      },
+      "BrnFieldItem": {
+        "exportAs": "brnFieldItem",
+        "inputs": [
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnFieldItem]",
+      },
+      "BrnFieldLabel": {
+        "exportAs": "brnFieldLabel",
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | null",
+          },
+          {
+            "name": "for",
+            "required": false,
+            "type": "string | null",
+          },
+          {
+            "name": "nativeLabel",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnFieldLabel]",
+      },
+      "BrnFieldValidity": {
+        "exportAs": "brnFieldValidity",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "ng-template[brnFieldValidity]",
+      },
+      "BrnFieldset": {
+        "exportAs": "brnFieldset",
+        "inputs": [
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "aria-labelledby",
+            "required": false,
+            "type": "string | null",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnFieldset]",
+      },
+      "BrnFieldsetLegend": {
+        "exportAs": "brnFieldsetLegend",
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | null",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnFieldsetLegend]",
+      },
+      "BrnForm": {
+        "exportAs": "brnForm",
+        "inputs": [
+          {
+            "name": "errors",
+            "required": false,
+            "type": "BrnFormErrors | null",
+          },
+          {
+            "name": "validationMode",
+            "required": false,
+            "type": "BrnFieldValidationMode | null",
+          },
+          {
+            "name": "preventsDefault",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "showErrors",
+            "required": false,
+            "type": "BrnFieldShowErrors | null",
+          },
+        ],
+        "models": [],
+        "outputs": [
+          {
+            "name": "formSubmit",
+            "type": "BrnFormSubmitDetails",
+          },
+        ],
+        "selector": "form[brnForm]",
+      },
+    },
+    "helm": {
+      "HlmField": {
+        "exportAs": "hlmField",
+        "inputs": [
+          {
+            "name": "orientation",
+            "required": false,
+            "type": "FieldVariants['orientation']",
+          },
+          {
+            "name": "name",
+            "required": false,
+            "type": "string | null",
+          },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "invalid",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "data-invalid",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "touched",
+            "required": false,
+            "type": "boolean | null",
+          },
+          {
+            "name": "dirty",
+            "required": false,
+            "type": "boolean | null",
+          },
+          {
+            "name": "validate",
+            "required": false,
+            "type": "BrnFieldValidateFn | null",
+          },
+          {
+            "name": "validationMode",
+            "required": false,
+            "type": "BrnFieldValidationMode | null",
+          },
+          {
+            "name": "validationDebounceTime",
+            "required": false,
+            "type": "number | null",
+          },
+          {
+            "name": "forceInvalid",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "showErrors",
+            "required": false,
+            "type": "BrnFieldShowErrors | null",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmField],hlm-field",
+      },
+      "HlmFieldContent": {
+        "exportAs": "hlmFieldContent",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmFieldContent],hlm-field-content",
+      },
+      "HlmFieldDescription": {
+        "exportAs": "hlmFieldDescription",
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | null",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmFieldDescription],hlm-field-description",
+      },
+      "HlmFieldError": {
+        "exportAs": "hlmFieldError",
+        "inputs": [
+          {
+            "name": "class",
+            "required": false,
+            "type": "ClassValue",
+          },
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | null",
+          },
+          {
+            "name": "match",
+            "required": false,
+            "type": "unknown",
+          },
+          {
+            "name": "validator",
+            "required": false,
+            "type": "unknown",
+          },
+          {
+            "name": "forceShow",
+            "required": false,
+            "type": "unknown",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "hlm-field-error",
+      },
+      "HlmFieldGroup": {
+        "exportAs": "hlmFieldGroup",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmFieldGroup],hlm-field-group",
+      },
+      "HlmFieldLabel": {
+        "exportAs": "hlmFieldLabel",
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | null",
+          },
+          {
+            "name": "for",
+            "required": false,
+            "type": "string | null",
+          },
+          {
+            "name": "nativeLabel",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmFieldLabel],hlm-field-label",
+      },
+      "HlmFieldLegend": {
+        "exportAs": "hlmFieldLegend",
+        "inputs": [
+          {
+            "name": "variant",
+            "required": false,
+            "type": "'label' | 'legend'",
+          },
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | null",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "legend[hlmFieldLegend]",
+      },
+      "HlmFieldSeparator": {
+        "exportAs": "hlmFieldSeparator",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "hlm-field-separator",
+      },
+      "HlmFieldSet": {
+        "exportAs": "hlmFieldSet",
+        "inputs": [
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "aria-labelledby",
+            "required": false,
+            "type": "string | null",
+          },
+        ],
         "models": [],
         "outputs": [],
         "selector": "fieldset[hlmFieldSet]",
@@ -8964,6 +9543,116 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
       },
     },
   },
+  "input-next": {
+    "brain": {
+      "BrnInput": {
+        "exportAs": "brnInput",
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | null",
+          },
+          {
+            "name": "name",
+            "required": false,
+            "type": "string | null",
+          },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "aria-labelledby",
+            "required": false,
+            "type": "string | null",
+          },
+          {
+            "name": "aria-describedby",
+            "required": false,
+            "type": "string | null",
+          },
+          {
+            "name": "aria-invalid",
+            "required": false,
+            "type": "boolean | null",
+          },
+          {
+            "name": "forceInvalid",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
+        "models": [],
+        "outputs": [
+          {
+            "name": "valueChange",
+            "type": "string",
+          },
+          {
+            "name": "valueChangeDetails",
+            "type": "BrnFieldControlChangeDetails",
+          },
+        ],
+        "selector": "input[brnInput],textarea[brnInput]",
+      },
+    },
+    "helm": {
+      "HlmInput": {
+        "exportAs": "hlmInput",
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | null",
+          },
+          {
+            "name": "name",
+            "required": false,
+            "type": "string | null",
+          },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "aria-labelledby",
+            "required": false,
+            "type": "string | null",
+          },
+          {
+            "name": "aria-describedby",
+            "required": false,
+            "type": "string | null",
+          },
+          {
+            "name": "aria-invalid",
+            "required": false,
+            "type": "boolean | null",
+          },
+          {
+            "name": "forceInvalid",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
+        "models": [],
+        "outputs": [
+          {
+            "name": "valueChange",
+            "type": "string",
+          },
+          {
+            "name": "valueChangeDetails",
+            "type": "BrnFieldControlChangeDetails",
+          },
+        ],
+        "selector": "[hlmInput]",
+      },
+    },
+  },
   "input-otp": {
     "brain": {
       "BrnInputOtp": {
@@ -9391,6 +10080,33 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
       },
     },
   },
+  "label-next": {
+    "helm": {
+      "HlmLabel": {
+        "exportAs": "hlmLabel",
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | null",
+          },
+          {
+            "name": "for",
+            "required": false,
+            "type": "string | null",
+          },
+          {
+            "name": "nativeLabel",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmLabel]",
+      },
+    },
+  },
   "marker": {
     "helm": {
       "HlmMarker": {
@@ -9727,7 +10443,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "orientation",
             "required": false,
-            "type": "'horizontal' | 'vertical'",
+            "type": "BrnOrientation",
           },
         ],
         "models": [],
@@ -9750,7 +10466,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "type",
             "required": false,
-            "type": "'button' | 'submit' | 'reset'",
+            "type": "BrnNativeButtonType",
           },
         ],
         "models": [],
@@ -11803,6 +12519,596 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "name": "queryParamsHandling",
             "required": false,
             "type": "RouterLink['queryParamsHandling']",
+          },
+          {
+            "name": "aria-label",
+            "required": false,
+            "type": "string",
+          },
+          {
+            "name": "text",
+            "required": false,
+            "type": "string",
+          },
+          {
+            "name": "iconOnly",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "hlm-pagination-previous",
+      },
+    },
+  },
+  "pagination-next": {
+    "brain": {
+      "BrnPagination": {
+        "exportAs": "brnPagination",
+        "inputs": [
+          {
+            "name": "pageCount",
+            "required": false,
+            "type": "number",
+          },
+          {
+            "name": "page",
+            "required": false,
+            "type": "Value | undefined",
+          },
+          {
+            "name": "defaultPage",
+            "required": false,
+            "type": "Value",
+          },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
+        "models": [],
+        "outputs": [
+          {
+            "name": "pageChange",
+            "type": "Value",
+          },
+          {
+            "name": "pageChangeDetails",
+            "type": "BrnFormControlChangeDetails<Value>",
+          },
+        ],
+        "selector": "[brnPagination],brn-pagination",
+      },
+      "BrnPaginationButton": {
+        "exportAs": "brnPaginationButton",
+        "inputs": [
+          {
+            "name": "page",
+            "required": true,
+            "type": "number",
+          },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnPaginationButton]",
+      },
+      "BrnPaginationControl": {
+        "exportAs": "brnPaginationControl",
+        "inputs": [
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnPaginationControl]",
+      },
+      "BrnPaginationFirst": {
+        "exportAs": "brnPaginationFirst",
+        "inputs": [
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnPaginationFirst]",
+      },
+      "BrnPaginationLast": {
+        "exportAs": "brnPaginationLast",
+        "inputs": [
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnPaginationLast]",
+      },
+      "BrnPaginationNext": {
+        "exportAs": "brnPaginationNext",
+        "inputs": [
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnPaginationNext]",
+      },
+      "BrnPaginationPrevious": {
+        "exportAs": "brnPaginationPrevious",
+        "inputs": [
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnPaginationPrevious]",
+      },
+    },
+    "helm": {
+      "HlmNumberedPagination": {
+        "exportAs": "hlmNumberedPagination",
+        "inputs": [
+          {
+            "name": "totalItems",
+            "required": true,
+            "type": "number",
+          },
+          {
+            "name": "maxSize",
+            "required": false,
+            "type": "number",
+          },
+          {
+            "name": "showEdges",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "pageSizes",
+            "required": false,
+            "type": "readonly number[]",
+          },
+          {
+            "name": "totalItemsLabel",
+            "required": false,
+            "type": "string",
+          },
+          {
+            "name": "pagesLabel",
+            "required": false,
+            "type": "string",
+          },
+          {
+            "name": "nextLabel",
+            "required": false,
+            "type": "string",
+          },
+          {
+            "name": "nextAriaLabel",
+            "required": false,
+            "type": "string",
+          },
+          {
+            "name": "previousLabel",
+            "required": false,
+            "type": "string",
+          },
+          {
+            "name": "previousAriaLabel",
+            "required": false,
+            "type": "string",
+          },
+          {
+            "name": "pageSizeAriaLabel",
+            "required": false,
+            "type": "string",
+          },
+        ],
+        "models": [
+          {
+            "name": "currentPage",
+            "required": true,
+            "type": "number",
+          },
+          {
+            "name": "itemsPerPage",
+            "required": true,
+            "type": "number",
+          },
+        ],
+        "outputs": [],
+        "selector": "hlm-numbered-pagination",
+      },
+      "HlmNumberedPaginationQueryParams": {
+        "exportAs": "hlmNumberedPaginationQueryParams",
+        "inputs": [
+          {
+            "name": "link",
+            "required": false,
+            "type": "string",
+          },
+          {
+            "name": "totalItems",
+            "required": true,
+            "type": "number",
+          },
+          {
+            "name": "maxSize",
+            "required": false,
+            "type": "number",
+          },
+          {
+            "name": "showEdges",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "pageSizes",
+            "required": false,
+            "type": "readonly number[]",
+          },
+          {
+            "name": "totalItemsLabel",
+            "required": false,
+            "type": "string",
+          },
+          {
+            "name": "pagesLabel",
+            "required": false,
+            "type": "string",
+          },
+          {
+            "name": "nextLabel",
+            "required": false,
+            "type": "string",
+          },
+          {
+            "name": "nextAriaLabel",
+            "required": false,
+            "type": "string",
+          },
+          {
+            "name": "previousLabel",
+            "required": false,
+            "type": "string",
+          },
+          {
+            "name": "previousAriaLabel",
+            "required": false,
+            "type": "string",
+          },
+          {
+            "name": "pageSizeAriaLabel",
+            "required": false,
+            "type": "string",
+          },
+        ],
+        "models": [
+          {
+            "name": "currentPage",
+            "required": true,
+            "type": "number",
+          },
+          {
+            "name": "itemsPerPage",
+            "required": true,
+            "type": "number",
+          },
+        ],
+        "outputs": [],
+        "selector": "hlm-numbered-pagination-query-params",
+      },
+      "HlmPagination": {
+        "exportAs": "hlmPagination",
+        "inputs": [
+          {
+            "name": "aria-label",
+            "required": false,
+            "type": "string",
+          },
+          {
+            "name": "pageCount",
+            "required": false,
+            "type": "number",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmPagination],hlm-pagination",
+      },
+      "HlmPaginationButton": {
+        "exportAs": "hlmPaginationButton",
+        "inputs": [
+          {
+            "name": "size",
+            "required": false,
+            "type": "ButtonVariants['size']",
+          },
+          {
+            "name": "page",
+            "required": true,
+            "type": "number",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmPaginationButton]:not(a)",
+      },
+      "HlmPaginationContent": {
+        "exportAs": "hlmPaginationContent",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "ul[hlmPaginationContent]",
+      },
+      "HlmPaginationEllipsis": {
+        "exportAs": "hlmPaginationEllipsis",
+        "inputs": [
+          {
+            "name": "srOnlyText",
+            "required": false,
+            "type": "string",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "hlm-pagination-ellipsis",
+      },
+      "HlmPaginationFirst": {
+        "exportAs": "hlmPaginationFirst",
+        "inputs": [
+          {
+            "name": "class",
+            "required": false,
+            "type": "ClassValue",
+          },
+          {
+            "name": "link",
+            "required": false,
+            "type": "RouterLink['routerLink']",
+          },
+          {
+            "name": "queryParams",
+            "required": false,
+            "type": "RouterLink['queryParams']",
+          },
+          {
+            "name": "queryParamsHandling",
+            "required": false,
+            "type": "RouterLink['queryParamsHandling']",
+          },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "aria-label",
+            "required": false,
+            "type": "string",
+          },
+          {
+            "name": "text",
+            "required": false,
+            "type": "string",
+          },
+          {
+            "name": "iconOnly",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "hlm-pagination-first",
+      },
+      "HlmPaginationItem": {
+        "exportAs": "hlmPaginationItem",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "li[hlmPaginationItem]",
+      },
+      "HlmPaginationLast": {
+        "exportAs": "hlmPaginationLast",
+        "inputs": [
+          {
+            "name": "class",
+            "required": false,
+            "type": "ClassValue",
+          },
+          {
+            "name": "link",
+            "required": false,
+            "type": "RouterLink['routerLink']",
+          },
+          {
+            "name": "queryParams",
+            "required": false,
+            "type": "RouterLink['queryParams']",
+          },
+          {
+            "name": "queryParamsHandling",
+            "required": false,
+            "type": "RouterLink['queryParamsHandling']",
+          },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "aria-label",
+            "required": false,
+            "type": "string",
+          },
+          {
+            "name": "text",
+            "required": false,
+            "type": "string",
+          },
+          {
+            "name": "iconOnly",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "hlm-pagination-last",
+      },
+      "HlmPaginationLink": {
+        "exportAs": "hlmPaginationLink",
+        "inputs": [
+          {
+            "name": "isActive",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "size",
+            "required": false,
+            "type": "ButtonVariants['size']",
+          },
+          {
+            "name": "link",
+            "required": false,
+            "type": "RouterLink['routerLink']",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmPaginationLink]",
+      },
+      "HlmPaginationLinkButton": {
+        "exportAs": "hlmPaginationButton",
+        "inputs": [
+          {
+            "name": "size",
+            "required": false,
+            "type": "ButtonVariants['size']",
+          },
+          {
+            "name": "link",
+            "required": false,
+            "type": "RouterLink['routerLink']",
+          },
+          {
+            "name": "page",
+            "required": true,
+            "type": "number",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "a[hlmPaginationButton]",
+      },
+      "HlmPaginationNext": {
+        "exportAs": "hlmPaginationNext",
+        "inputs": [
+          {
+            "name": "class",
+            "required": false,
+            "type": "ClassValue",
+          },
+          {
+            "name": "link",
+            "required": false,
+            "type": "RouterLink['routerLink']",
+          },
+          {
+            "name": "queryParams",
+            "required": false,
+            "type": "RouterLink['queryParams']",
+          },
+          {
+            "name": "queryParamsHandling",
+            "required": false,
+            "type": "RouterLink['queryParamsHandling']",
+          },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "aria-label",
+            "required": false,
+            "type": "string",
+          },
+          {
+            "name": "text",
+            "required": false,
+            "type": "string",
+          },
+          {
+            "name": "iconOnly",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "hlm-pagination-next",
+      },
+      "HlmPaginationPrevious": {
+        "exportAs": "hlmPaginationPrevious",
+        "inputs": [
+          {
+            "name": "class",
+            "required": false,
+            "type": "ClassValue",
+          },
+          {
+            "name": "link",
+            "required": false,
+            "type": "RouterLink['routerLink']",
+          },
+          {
+            "name": "queryParams",
+            "required": false,
+            "type": "RouterLink['queryParams']",
+          },
+          {
+            "name": "queryParamsHandling",
+            "required": false,
+            "type": "RouterLink['queryParamsHandling']",
+          },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
           },
           {
             "name": "aria-label",
