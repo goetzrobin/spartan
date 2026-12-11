@@ -25,7 +25,7 @@
 			"helm": 0
 		},
 		"@typescript-eslint/no-unnecessary-condition": {
-			"brain": 76,
+			"brain": 74,
 			"helm": 7
 		},
 		"@typescript-eslint/restrict-template-expressions": {
