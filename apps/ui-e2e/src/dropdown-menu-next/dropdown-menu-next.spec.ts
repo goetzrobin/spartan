@@ -325,7 +325,7 @@ test.describe('dropdown-menu-next submenus', () => {
 		const submenu = page.locator('#rtl-invite-menu');
 		await expect(page.locator('#rtl-email')).toBeFocused();
 		await expect(submenu).not.toHaveAttribute('data-starting-style');
-		await expect(submenu).toHaveAttribute('data-side', 'left');
+		await expect(submenu).toHaveAttribute('data-side', 'inline-end');
 		await checkA11y(page, undefined, a11yRules);
 
 		const item = await page.locator('#rtl-invite').boundingBox();

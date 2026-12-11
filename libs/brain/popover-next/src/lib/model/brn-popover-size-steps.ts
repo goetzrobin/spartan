@@ -200,7 +200,7 @@ function fromPinned(
 		case 'content-swapped':
 		case 'content-mutated':
 		case 'payload-changed': {
-			return remeasure(state, sizing.size, 'fixed');
+			return remeasure(state, sizing.size, 'pinned');
 		}
 		case 'popup-closing': {
 			return closing(state, sizing.size, context);
@@ -235,7 +235,7 @@ function fromHeld(
 			return removed(state);
 		}
 		case 'popup-opened': {
-			return remeasure(state, sizing.size, 'fixed');
+			return remeasure(state, sizing.size, 'pinned');
 		}
 		case 'popup-closed': {
 			return become(state, { kind: 'resting' });

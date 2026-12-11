@@ -82,7 +82,7 @@ export function fromKept(
 		case 'content-mutated':
 		case 'payload-changed':
 		case 'layout-resized': {
-			return remeasure(state, sizing.size, 'fixed');
+			return remeasure(state, sizing.size, 'pinned');
 		}
 		case 'popup-closing': {
 			return closing(state, sizing.size, context);

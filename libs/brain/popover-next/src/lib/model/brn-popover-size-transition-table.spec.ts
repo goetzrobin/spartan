@@ -42,6 +42,7 @@ const rows = {
 	auto: { kind: 'auto', size: OLD },
 	'remeasuring, popup fixed': { kind: 'remeasuring', from: OLD, popup: 'fixed', run: RUN },
 	'remeasuring, popup released': { kind: 'remeasuring', from: OLD, popup: 'released', run: RUN },
+	'remeasuring, popup pinned': { kind: 'remeasuring', from: OLD, popup: 'pinned', run: RUN },
 	morphing: { kind: 'morphing', from: OLD, to: NEW, run: RUN },
 	pinned: { kind: 'pinned', size: NEW, run: RUN },
 	kept: { kind: 'kept', size: OLD },
@@ -71,6 +72,7 @@ const columns = {
 	'content measured': measured(RUN, SHOWN, NEW),
 	'content measured, nothing rendered': measured(RUN, EMPTY, NEW),
 	'content measured empty': measured(RUN, SHOWN, EMPTY),
+	'content measured at the size it heads to': measured(RUN, SHOWN, OLD),
 	'content measured for a stale run': measured(STALE, SHOWN, NEW),
 	'measure skipped': { type: 'measure-skipped', run: RUN },
 	'measure skipped for a stale run': { type: 'measure-skipped', run: STALE },
@@ -166,6 +168,7 @@ const table: Record<Row, Record<ColumnName, Outcome>> = {
 		'content measured': 'unsized | runs 3',
 		'content measured, nothing rendered': 'unsized | runs 3',
 		'content measured empty': 'unsized | runs 3',
+		'content measured at the size it heads to': 'unsized | runs 3',
 		'content measured for a stale run': 'unsized | runs 3',
 		'measure skipped': 'unsized | runs 3',
 		'measure skipped for a stale run': 'unsized | runs 3',
@@ -192,6 +195,7 @@ const table: Record<Row, Record<ColumnName, Outcome>> = {
 		'content measured': 'resting | runs 3',
 		'content measured, nothing rendered': 'resting | runs 3',
 		'content measured empty': 'resting | runs 3',
+		'content measured at the size it heads to': 'resting | runs 3',
 		'content measured for a stale run': 'resting | runs 3',
 		'measure skipped': 'resting | runs 3',
 		'measure skipped for a stale run': 'resting | runs 3',
@@ -221,6 +225,7 @@ const table: Record<Row, Record<ColumnName, Outcome>> = {
 			'auto-resize': 'auto(0x0) | runs 3 | write(popup auto, positioner 0x0)',
 			'fixed-size': 'unmeasured#3(nothing shown) | runs 3',
 		},
+		'content measured at the size it heads to': 'auto(120x40) | runs 3 | write(popup auto, positioner 120x40)',
 		'content measured for a stale run': 'unmeasured#3(nothing shown) | runs 3',
 		'measure skipped': 'resting | runs 3',
 		'measure skipped for a stale run': 'unmeasured#3(nothing shown) | runs 3',
@@ -250,6 +255,7 @@ const table: Record<Row, Record<ColumnName, Outcome>> = {
 			'auto-resize': 'auto(0x0) | runs 3 | write(popup auto, positioner 0x0)',
 			'fixed-size': 'kept(120x40) | runs 3 | write(popup 120x40, positioner 120x40)',
 		},
+		'content measured at the size it heads to': 'auto(120x40) | runs 3 | write(popup auto, positioner 120x40)',
 		'content measured for a stale run': 'unmeasured#3(shown 120x40) | runs 3',
 		'measure skipped': 'auto(120x40) | runs 3 | write(popup auto, positioner 120x40)',
 		'measure skipped for a stale run': 'unmeasured#3(shown 120x40) | runs 3',
@@ -279,6 +285,7 @@ const table: Record<Row, Record<ColumnName, Outcome>> = {
 		'content measured': 'auto(120x40) | runs 3',
 		'content measured, nothing rendered': 'auto(120x40) | runs 3',
 		'content measured empty': 'auto(120x40) | runs 3',
+		'content measured at the size it heads to': 'auto(120x40) | runs 3',
 		'content measured for a stale run': 'auto(120x40) | runs 3',
 		'measure skipped': 'auto(120x40) | runs 3',
 		'measure skipped for a stale run': 'auto(120x40) | runs 3',
@@ -317,6 +324,10 @@ const table: Record<Row, Record<ColumnName, Outcome>> = {
 			'auto-resize': 'morphing#3(120x40 -> 0x0) | runs 3 | write(popup 120x40, positioner 0x0) | await-frame#3',
 			'fixed-size': 'kept(120x40) | runs 3 | write(popup 120x40, positioner 120x40)',
 		},
+		'content measured at the size it heads to': {
+			'auto-resize': 'morphing#3(120x40 -> 120x40) | runs 3 | write(popup 120x40, positioner 120x40) | await-frame#3',
+			'fixed-size': 'morphing#3(150x60 -> 120x40) | runs 3 | write(popup 150x60, positioner 120x40) | await-frame#3',
+		},
 		'content measured for a stale run': 'remeasuring#3(from 120x40, popup fixed) | runs 3',
 		'measure skipped': 'auto(120x40) | runs 3 | write(popup auto, positioner 120x40)',
 		'measure skipped for a stale run': 'remeasuring#3(from 120x40, popup fixed) | runs 3',
@@ -328,6 +339,46 @@ const table: Record<Row, Record<ColumnName, Outcome>> = {
 		'animations finished for a stale run': 'remeasuring#3(from 120x40, popup fixed) | runs 3',
 		'animations interrupted': 'remeasuring#3(from 120x40, popup fixed) | runs 3',
 		'animations interrupted for a stale run': 'remeasuring#3(from 120x40, popup fixed) | runs 3',
+	},
+	'remeasuring, popup pinned': {
+		'viewport registered, open': 'remeasuring#3(from 120x40, popup pinned) | runs 3',
+		'viewport registered, closed': 'remeasuring#3(from 120x40, popup pinned) | runs 3',
+		'viewport removed': 'unsized | runs 3 | write(popup unset, positioner unset)',
+		'popup opened': 'remeasuring#4(from 120x40, popup pinned) | runs 4 | measure#4',
+		'content swapped': 'remeasuring#4(from 120x40, popup pinned) | runs 4 | measure#4',
+		'content mutated': 'remeasuring#4(from 120x40, popup pinned) | runs 4 | measure#4',
+		'payload changed': 'remeasuring#4(from 120x40, popup pinned) | runs 4 | measure#4',
+		'layout resized': 'unmeasured#4(shown 120x40) | runs 4 | measure#4',
+		'popup closing': {
+			'auto-resize': 'remeasuring#3(from 120x40, popup pinned) | runs 3',
+			'fixed-size': 'held(120x40) | runs 3 | write(popup 120x40, positioner 120x40)',
+		},
+		'popup closed': 'resting | runs 3',
+		'content measured': {
+			'auto-resize': 'morphing#3(120x40 -> 200x90) | runs 3 | write(popup 120x40, positioner 200x90) | await-frame#3',
+			'fixed-size': 'morphing#3(150x60 -> 200x90) | runs 3 | write(popup 150x60, positioner 200x90) | await-frame#3',
+		},
+		'content measured, nothing rendered': {
+			'auto-resize': 'morphing#3(120x40 -> 200x90) | runs 3 | write(popup 120x40, positioner 200x90) | await-frame#3',
+			'fixed-size': 'morphing#3(200x90 -> 200x90) | runs 3 | write(popup 200x90, positioner 200x90) | await-frame#3',
+		},
+		'content measured empty': {
+			'auto-resize': 'morphing#3(120x40 -> 0x0) | runs 3 | write(popup 120x40, positioner 0x0) | await-frame#3',
+			'fixed-size': 'kept(120x40) | runs 3 | write(popup 120x40, positioner 120x40)',
+		},
+		'content measured at the size it heads to':
+			'pinned#3(120x40) | runs 3 | write(popup 120x40, positioner 120x40) | await-frame#3',
+		'content measured for a stale run': 'remeasuring#3(from 120x40, popup pinned) | runs 3',
+		'measure skipped': 'auto(120x40) | runs 3 | write(popup auto, positioner 120x40)',
+		'measure skipped for a stale run': 'remeasuring#3(from 120x40, popup pinned) | runs 3',
+		'frame refused': 'remeasuring#3(from 120x40, popup pinned) | runs 3',
+		'frame refused for a stale run': 'remeasuring#3(from 120x40, popup pinned) | runs 3',
+		'frame painted': 'remeasuring#3(from 120x40, popup pinned) | runs 3',
+		'frame painted for a stale run': 'remeasuring#3(from 120x40, popup pinned) | runs 3',
+		'animations finished': 'remeasuring#3(from 120x40, popup pinned) | runs 3',
+		'animations finished for a stale run': 'remeasuring#3(from 120x40, popup pinned) | runs 3',
+		'animations interrupted': 'remeasuring#3(from 120x40, popup pinned) | runs 3',
+		'animations interrupted for a stale run': 'remeasuring#3(from 120x40, popup pinned) | runs 3',
 	},
 	'remeasuring, popup released': {
 		'viewport registered, open': 'remeasuring#3(from 120x40, popup released) | runs 3',
@@ -351,6 +402,8 @@ const table: Record<Row, Record<ColumnName, Outcome>> = {
 			'auto-resize': 'morphing#3(120x40 -> 0x0) | runs 3 | write(popup 120x40, positioner 0x0) | await-frame#3',
 			'fixed-size': 'kept(120x40) | runs 3 | write(popup 120x40, positioner 120x40)',
 		},
+		'content measured at the size it heads to':
+			'morphing#3(120x40 -> 120x40) | runs 3 | write(popup 120x40, positioner 120x40) | await-frame#3',
 		'content measured for a stale run': 'remeasuring#3(from 120x40, popup released) | runs 3',
 		'measure skipped': 'auto(120x40) | runs 3 | write(popup auto, positioner 120x40)',
 		'measure skipped for a stale run': 'remeasuring#3(from 120x40, popup released) | runs 3',
@@ -380,6 +433,7 @@ const table: Record<Row, Record<ColumnName, Outcome>> = {
 		'content measured': 'morphing#3(120x40 -> 200x90) | runs 3',
 		'content measured, nothing rendered': 'morphing#3(120x40 -> 200x90) | runs 3',
 		'content measured empty': 'morphing#3(120x40 -> 200x90) | runs 3',
+		'content measured at the size it heads to': 'morphing#3(120x40 -> 200x90) | runs 3',
 		'content measured for a stale run': 'morphing#3(120x40 -> 200x90) | runs 3',
 		'measure skipped': 'morphing#3(120x40 -> 200x90) | runs 3',
 		'measure skipped for a stale run': 'morphing#3(120x40 -> 200x90) | runs 3',
@@ -396,10 +450,10 @@ const table: Record<Row, Record<ColumnName, Outcome>> = {
 		'viewport registered, open': 'pinned#3(200x90) | runs 3',
 		'viewport registered, closed': 'pinned#3(200x90) | runs 3',
 		'viewport removed': 'unsized | runs 3 | write(popup unset, positioner unset)',
-		'popup opened': 'remeasuring#4(from 200x90, popup fixed) | runs 4 | measure#4',
-		'content swapped': 'remeasuring#4(from 200x90, popup fixed) | runs 4 | measure#4',
-		'content mutated': 'remeasuring#4(from 200x90, popup fixed) | runs 4 | measure#4',
-		'payload changed': 'remeasuring#4(from 200x90, popup fixed) | runs 4 | measure#4',
+		'popup opened': 'remeasuring#4(from 200x90, popup pinned) | runs 4 | measure#4',
+		'content swapped': 'remeasuring#4(from 200x90, popup pinned) | runs 4 | measure#4',
+		'content mutated': 'remeasuring#4(from 200x90, popup pinned) | runs 4 | measure#4',
+		'payload changed': 'remeasuring#4(from 200x90, popup pinned) | runs 4 | measure#4',
 		'layout resized': 'unmeasured#4(shown 200x90) | runs 4 | measure#4',
 		'popup closing': {
 			'auto-resize': 'pinned#3(200x90) | runs 3',
@@ -409,6 +463,7 @@ const table: Record<Row, Record<ColumnName, Outcome>> = {
 		'content measured': 'pinned#3(200x90) | runs 3',
 		'content measured, nothing rendered': 'pinned#3(200x90) | runs 3',
 		'content measured empty': 'pinned#3(200x90) | runs 3',
+		'content measured at the size it heads to': 'pinned#3(200x90) | runs 3',
 		'content measured for a stale run': 'pinned#3(200x90) | runs 3',
 		'measure skipped': 'pinned#3(200x90) | runs 3',
 		'measure skipped for a stale run': 'pinned#3(200x90) | runs 3',
@@ -425,11 +480,11 @@ const table: Record<Row, Record<ColumnName, Outcome>> = {
 		'viewport registered, open': 'kept(120x40) | runs 3',
 		'viewport registered, closed': 'kept(120x40) | runs 3',
 		'viewport removed': 'unsized | runs 3 | write(popup unset, positioner unset)',
-		'popup opened': 'remeasuring#4(from 120x40, popup fixed) | runs 4 | measure#4',
-		'content swapped': 'remeasuring#4(from 120x40, popup fixed) | runs 4 | measure#4',
-		'content mutated': 'remeasuring#4(from 120x40, popup fixed) | runs 4 | measure#4',
-		'payload changed': 'remeasuring#4(from 120x40, popup fixed) | runs 4 | measure#4',
-		'layout resized': 'remeasuring#4(from 120x40, popup fixed) | runs 4 | measure#4',
+		'popup opened': 'remeasuring#4(from 120x40, popup pinned) | runs 4 | measure#4',
+		'content swapped': 'remeasuring#4(from 120x40, popup pinned) | runs 4 | measure#4',
+		'content mutated': 'remeasuring#4(from 120x40, popup pinned) | runs 4 | measure#4',
+		'payload changed': 'remeasuring#4(from 120x40, popup pinned) | runs 4 | measure#4',
+		'layout resized': 'remeasuring#4(from 120x40, popup pinned) | runs 4 | measure#4',
 		'popup closing': {
 			'auto-resize': 'kept(120x40) | runs 3',
 			'fixed-size': 'held(120x40) | runs 3 | write(popup 120x40, positioner 120x40)',
@@ -438,6 +493,7 @@ const table: Record<Row, Record<ColumnName, Outcome>> = {
 		'content measured': 'kept(120x40) | runs 3',
 		'content measured, nothing rendered': 'kept(120x40) | runs 3',
 		'content measured empty': 'kept(120x40) | runs 3',
+		'content measured at the size it heads to': 'kept(120x40) | runs 3',
 		'content measured for a stale run': 'kept(120x40) | runs 3',
 		'measure skipped': 'kept(120x40) | runs 3',
 		'measure skipped for a stale run': 'kept(120x40) | runs 3',
@@ -454,7 +510,7 @@ const table: Record<Row, Record<ColumnName, Outcome>> = {
 		'viewport registered, open': 'held(120x40) | runs 3',
 		'viewport registered, closed': 'held(120x40) | runs 3',
 		'viewport removed': 'unsized | runs 3 | write(popup unset, positioner unset)',
-		'popup opened': 'remeasuring#4(from 120x40, popup fixed) | runs 4 | measure#4',
+		'popup opened': 'remeasuring#4(from 120x40, popup pinned) | runs 4 | measure#4',
 		'content swapped': 'held(120x40) | runs 3',
 		'content mutated': 'held(120x40) | runs 3',
 		'payload changed': 'held(120x40) | runs 3',
@@ -464,6 +520,7 @@ const table: Record<Row, Record<ColumnName, Outcome>> = {
 		'content measured': 'held(120x40) | runs 3',
 		'content measured, nothing rendered': 'held(120x40) | runs 3',
 		'content measured empty': 'held(120x40) | runs 3',
+		'content measured at the size it heads to': 'held(120x40) | runs 3',
 		'content measured for a stale run': 'held(120x40) | runs 3',
 		'measure skipped': 'held(120x40) | runs 3',
 		'measure skipped for a stale run': 'held(120x40) | runs 3',
@@ -533,6 +590,66 @@ describe('brnPopoverSize model', () => {
 			'pinned#2(200x90) | runs 2 | write(popup 200x90, positioner 200x90) | await-frame#2',
 			'pinned#2(200x90) | runs 2 | await-animations#2',
 			'auto(200x90) | runs 2 | write(popup auto, positioner 200x90)',
+		]);
+	});
+
+	it('lets a re-measure late in a switch finish the running transition instead of starting one from the size on screen', () => {
+		const late = box(199.984, 89.99);
+		const events: readonly BrnPopoverSizeEvent[] = [
+			{ type: 'viewport-registered', open: true },
+			measured(1, EMPTY, OLD),
+			{ type: 'content-swapped' },
+			measured(2, OLD, NEW),
+			{ type: 'frame-painted', run: 2 },
+			{ type: 'frame-painted', run: 2 },
+			{ type: 'content-mutated' },
+			measured(3, late, NEW),
+			{ type: 'animations-finished', run: 2 },
+			{ type: 'frame-painted', run: 3 },
+			{ type: 'animations-finished', run: 3 },
+		];
+		const steps: string[] = [];
+		let state = initialBrnPopoverSizeState();
+		for (const event of events) {
+			const step = nextBrnPopoverSizeState(state, event, BRN_POPOVER_FIXED_SIZE);
+			steps.push(describeStep(step));
+			state = step.state;
+		}
+		expect(steps).toEqual([
+			'unmeasured#1(nothing shown) | runs 1 | measure#1',
+			'auto(120x40) | runs 1 | write(popup auto, positioner 120x40)',
+			'remeasuring#2(from 120x40, popup released) | runs 2 | measure#2',
+			'morphing#2(120x40 -> 200x90) | runs 2 | write(popup 120x40, positioner 200x90) | await-frame#2',
+			'pinned#2(200x90) | runs 2 | write(popup 200x90, positioner 200x90) | await-frame#2',
+			'pinned#2(200x90) | runs 2 | await-animations#2',
+			'remeasuring#3(from 200x90, popup pinned) | runs 3 | measure#3',
+			'pinned#3(200x90) | runs 3 | write(popup 200x90, positioner 200x90) | await-frame#3',
+			'pinned#3(200x90) | runs 3',
+			'pinned#3(200x90) | runs 3 | await-animations#3',
+			'auto(200x90) | runs 3 | write(popup auto, positioner 200x90)',
+		]);
+	});
+
+	it('morphs again from the size on screen when a re-measure comes before the new size is written', () => {
+		const events: readonly BrnPopoverSizeEvent[] = [
+			{ type: 'viewport-registered', open: true },
+			measured(1, EMPTY, OLD),
+			{ type: 'content-swapped' },
+			measured(2, OLD, NEW),
+			{ type: 'content-mutated' },
+			measured(3, OLD, NEW),
+		];
+		const steps: string[] = [];
+		let state = initialBrnPopoverSizeState();
+		for (const event of events) {
+			const step = nextBrnPopoverSizeState(state, event, BRN_POPOVER_FIXED_SIZE);
+			steps.push(describeStep(step));
+			state = step.state;
+		}
+		expect(steps.slice(3)).toEqual([
+			'morphing#2(120x40 -> 200x90) | runs 2 | write(popup 120x40, positioner 200x90) | await-frame#2',
+			'remeasuring#3(from 200x90, popup fixed) | runs 3 | measure#3',
+			'morphing#3(120x40 -> 200x90) | runs 3 | write(popup 120x40, positioner 200x90) | await-frame#3',
 		]);
 	});
 

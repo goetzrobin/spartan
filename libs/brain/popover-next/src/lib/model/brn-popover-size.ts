@@ -9,7 +9,7 @@ export interface BrnPopoverSizeBox {
 export type BrnPopoverSizeShown =
 	{ readonly kind: 'none' } | { readonly kind: 'sized'; readonly size: BrnPopoverSizeBox };
 
-export type BrnPopoverSizePopup = 'released' | 'fixed';
+export type BrnPopoverSizePopup = 'released' | 'fixed' | 'pinned';
 
 export type BrnPopoverSizing =
 	| { readonly kind: 'unsized' }
@@ -125,6 +125,10 @@ export function brnPopoverSizeWaitEnded(
 
 export function brnPopoverSizeIsEmpty(size: BrnPopoverSizeBox): boolean {
 	return size.width === 0 || size.height === 0;
+}
+
+export function brnPopoverSizeIsSame(a: BrnPopoverSizeBox, b: BrnPopoverSizeBox): boolean {
+	return a.width === b.width && a.height === b.height;
 }
 
 export function brnPopoverSizeEventOf(change: BrnPopoverOwnerChange): BrnPopoverSizeEvent | null {
