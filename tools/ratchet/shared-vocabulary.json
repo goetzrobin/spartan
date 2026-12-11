@@ -43,5 +43,11 @@
 		"importFrom": "@spartan-ng/brain/core",
 		"home": "/libs/brain/core/src/helpers/native-button-type\\.ts$",
 		"members": ["button", "submit", "reset"]
+	},
+	{
+		"name": "BrnSequenceMove",
+		"importFrom": "@spartan-ng/brain/core",
+		"home": "/libs/brain/core/src/helpers/sequence-move\\.ts$",
+		"members": ["next", "previous", "first", "last"]
 	}
 ]

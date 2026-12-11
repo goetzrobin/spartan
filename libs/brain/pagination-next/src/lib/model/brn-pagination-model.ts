@@ -1,4 +1,4 @@
-import type { BrnDecision } from '@spartan-ng/brain/core';
+import type { BrnDecision, BrnSequenceMove } from '@spartan-ng/brain/core';
 
 export type BrnPaginationFocus<Target> =
 	{ readonly kind: 'outside' } | { readonly kind: 'inside'; readonly target: Target };
@@ -17,7 +17,7 @@ export interface BrnPaginationContext {
 	readonly disabled: boolean;
 }
 
-export type BrnPaginationEdge = 'first' | 'previous' | 'next' | 'last';
+export type BrnPaginationEdge = BrnSequenceMove;
 
 export type BrnPaginationEvent<Cause, Target> =
 	| { readonly type: 'page-count-changed'; readonly pageCount: number }

@@ -1,4 +1,4 @@
-import type { BrnOrientation, BrnTextDirection } from '@spartan-ng/brain/core';
+import type { BrnOrientation, BrnSequenceMove, BrnTextDirection } from '@spartan-ng/brain/core';
 import type {
 	BrnAccordionContext,
 	BrnAccordionEvent,
@@ -22,7 +22,7 @@ export const BRN_ACCORDION_PAGE_STEP = 10;
 
 const FIRST = 0;
 
-export type BrnAccordionMove = 'next' | 'previous' | 'first' | 'last' | 'page-back' | 'page-forward';
+export type BrnAccordionMove = BrnSequenceMove | 'page-back' | 'page-forward';
 
 type KeyPressed<R extends BrnAccordionRefs> = Extract<BrnAccordionEvent<R>, { readonly type: 'trigger-key-pressed' }>;
 

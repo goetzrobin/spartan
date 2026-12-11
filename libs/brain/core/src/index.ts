@@ -20,6 +20,7 @@ export * from './helpers/native-button-type';
 export * from './helpers/orientation';
 export * from './helpers/pointer-type';
 export * from './helpers/resolve-value-label';
+export * from './helpers/sequence-move';
 export * from './helpers/skip-delay';
 export * from './helpers/table-classes-settable';
 export * from './helpers/text-direction';
