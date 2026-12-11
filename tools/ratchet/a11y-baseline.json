@@ -350,6 +350,7 @@
 	"separator-next--semantic": 0,
 	"sheet--default": 0,
 	"sheet-next--default": 0,
+	"sheet-next--infinite-animation": 0,
 	"sheet-next--nested": 0,
 	"sheet-next--no-close-button": 0,
 	"sheet-next--right-to-left": 0,
