@@ -37,8 +37,13 @@ class HoverCardListComponent {
 	public readonly cards = signal([1, 2, 3]);
 }
 
-const contentService = (fixture: ComponentFixture<unknown>, index = 0) =>
-	fixture.debugElement.queryAll(By.directive(BrnHoverCard))[index].injector.get(BrnHoverCardContentService);
+const contentService = (fixture: ComponentFixture<unknown>, index = 0) => {
+	const card = fixture.debugElement.queryAll(By.directive(BrnHoverCard)).at(index);
+	if (!card) {
+		throw new Error(`No hover card at index ${index}.`);
+	}
+	return card.injector.get(BrnHoverCardContentService);
+};
 
 describe('BrnHoverCardContentService direction', () => {
 	const setup = async (dir: 'ltr' | 'rtl' | null) => {
