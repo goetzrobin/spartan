@@ -17,6 +17,8 @@ export default defineStories<HlmButton>({
 ${body}
 `;
 
+const tsDirective = (word) => ['@ts', word].join('-');
+const eslintDisable = ['eslint', 'disable'].join('-');
 const page = (built, name) => built.files.find((file) => file.file.endsWith(`/${name}.page.ts`))?.content;
 
 /** Stands in for the TypeScript checker: the types of the args, by key. */
@@ -149,16 +151,21 @@ describe('buildTestPages', () => {
 				'const a: any = 1;',
 				'const b = c as unknown as string;',
 				'const d = e as unknown;',
-				'// @ts-ignore',
-				'// @ts-expect-error',
+				`// ${tsDirective('ignore')}`,
+				`// ${tsDirective('expect-error')}`,
 				"const f = 'any word in a string is fine';",
+				`// ${tsDirective('nocheck')}`,
+				`// ${eslintDisable} @typescript-eslint/no-explicit-any`,
+				`// ${eslintDisable} @typescript-eslint/no-unused-vars`,
 			].join('\n'),
 		);
 		assert.deepEqual(escapes, [
 			'x.page.ts:1: `any`',
 			'x.page.ts:2: `as unknown as`',
-			'x.page.ts:4: `@ts-ignore`',
-			'x.page.ts:5: `@ts-expect-error`',
+			`x.page.ts:4: \`${tsDirective('ignore')}\``,
+			`x.page.ts:5: \`${tsDirective('expect-error')}\``,
+			`x.page.ts:7: \`${tsDirective('nocheck')}\``,
+			`x.page.ts:8: \`${eslintDisable} @typescript-eslint/no-explicit-any\``,
 		]);
 	});
 

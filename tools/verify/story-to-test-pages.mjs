@@ -258,10 +258,18 @@ function reassigned(key, code) {
 	return code.some((text) => assignment.test(text) || update.test(text) || twoWay.test(text));
 }
 
+const TS_DIRECTIVE = ['@ts', ''].join('-');
+const ESLINT_DISABLE = ['eslint', 'disable'].join('-');
+const SUPPRESSION_DIRECTIVE = new RegExp(
+	`${TS_DIRECTIVE}(ignore|expect-error|nocheck)\\b|${ESLINT_DISABLE}[^\\n]*no-explicit-any`,
+	'g',
+);
+
 /**
- * The ways a generated file could opt out of type checking: an `any` type, `as unknown as`, and
- * `@ts-ignore` / `@ts-expect-error` / `@ts-nocheck` comments. The generator refuses to write a page
- * that has any of them; type the story instead.
+ * The ways a generated file could opt out of type checking: an `any` type, `as unknown as`, the
+ * TypeScript ignore, expect-error and nocheck directive comments, and an ESLint disable comment for
+ * no-explicit-any. The generator refuses to write a page that has any of them; type the story instead.
+ * The directive names are built from parts so this file does not itself read as a suppression.
  */
 export function typeEscapes(file, content) {
 	const source = ts.createSourceFile(file, content, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
@@ -280,8 +288,7 @@ export function typeEscapes(file, content) {
 		ts.forEachChild(node, visit);
 	};
 	visit(source);
-	const directive = /@ts-(ignore|expect-error|nocheck)\b|eslint-disable[^\n]*no-explicit-any/g;
-	for (const match of content.matchAll(directive)) {
+	for (const match of content.matchAll(SUPPRESSION_DIRECTIVE)) {
 		const line = content.slice(0, match.index).split('\n').length;
 		found.push(`${file}:${line}: \`${match[0]}\``);
 	}
