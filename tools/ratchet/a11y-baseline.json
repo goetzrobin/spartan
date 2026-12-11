@@ -39,7 +39,7 @@
 	"bubble--demo": 0,
 	"bubble--variants": 1,
 	"button--default": 0,
-	"button--destructive": 1,
+	"button--destructive": 0,
 	"button--ghost": 0,
 	"button--link": 0,
 	"button--outline": 0,

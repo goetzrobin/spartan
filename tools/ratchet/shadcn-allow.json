@@ -18,6 +18,11 @@
 		],
 		"reason": "shadcn's has-[...] variant compiles to a :has() on the group with a child combinator after it, which makes the browser restyle the whole page on every DOM insert. Helm rounds the same last select trigger with :has() inside the child, which only checks the children. styles-has-performance.spec.ts locks this."
 	},
+	"button-variant-destructive": {
+		"onlyInHelm": ["text-[color-mix(in_oklab,var(--color-destructive)_80%,var(--color-foreground))]"],
+		"onlyInShadcn": ["text-destructive"],
+		"reason": "shadcn's text-destructive on its own bg-destructive/10 tint is 4.0:1 in the light theme, below the 4.5:1 that WCAG AA asks of text. Helm mixes a fifth of the foreground into the text, so it is darker in light and lighter in dark: at rest and on hover, on the background and on a card, it is at least 4.8:1 in light and 4.7:1 in dark. The axe checks of the button-next default story [ngbtn-20] and the alert-dialog-next small story lock this."
+	},
 	"checkbox-aria": {
 		"outOfScope": "React Aria variant of shadcn; helm follows the Base UI variant"
 	},
