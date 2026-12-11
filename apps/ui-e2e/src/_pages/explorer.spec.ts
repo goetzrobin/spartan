@@ -15,7 +15,7 @@ async function componentIds(page: Page, group: string): Promise<(string | null)[
 test.describe('the test explorer at /test', () => {
 	test.use({ viewport: { width: 1280, height: 800 } });
 
-	test('renders the rail, the story list with the -next primitives as the components, and the overview', async ({
+	test('renders the rail, the story list split into rebuilt, upstream 1.x and replaced 1.x, and the overview', async ({
 		page,
 	}) => {
 		await openExplorer(page);
@@ -25,13 +25,19 @@ test.describe('the test explorer at /test', () => {
 		await expect(page.locator('[data-explorer=title]')).toHaveText('Overview');
 
 		await expect(page.locator('li[data-component]').first()).toBeVisible();
-		const current = await componentIds(page, 'components');
+		const next = await componentIds(page, 'next');
+		const upstream = await componentIds(page, 'upstream');
 		const legacy = await componentIds(page, 'legacy');
-		expect(current).toContain('popover-next');
-		expect(current).toContain('select');
-		expect(current).not.toContain('popover');
+		expect(next).toContain('popover-next');
+		expect(next.every((id) => id?.endsWith('-next'))).toBe(true);
+		expect(upstream).toContain('select');
+		expect(upstream).toContain('date-picker');
+		expect(upstream.some((id) => id?.endsWith('-next'))).toBe(false);
 		expect(legacy).toContain('popover');
-		expect(legacy.every((id) => current.includes(`${id}-next`))).toBe(true);
+		expect(legacy.every((id) => next.includes(`${id}-next`))).toBe(true);
+		await expect(
+			page.locator('[data-explorer=upstream]').getByText('1.x from spartan, not rebuilt yet', { exact: true }),
+		).toBeVisible();
 		await expect(page.locator('li[data-component=popover-next] > button')).toHaveText('Popover');
 		await expect(page.locator('li[data-component=popover] > button')).toHaveText('Popover 1.x');
 	});

@@ -39,11 +39,21 @@ import { ExplorerStore } from './explorer-store';
 				/>
 			</hlm-sidebar-header>
 			<hlm-sidebar-content>
-				@if (_store.currentComponents().length > 0) {
-					<hlm-sidebar-group data-explorer="components">
-						<div hlmSidebarGroupLabel>Components</div>
+				@if (_store.nextComponents().length > 0) {
+					<hlm-sidebar-group data-explorer="next">
+						<div hlmSidebarGroupLabel>Rebuilt (-next)</div>
 						<ul hlmSidebarMenu>
-							@for (component of _store.currentComponents(); track component.id) {
+							@for (component of _store.nextComponents(); track component.id) {
+								<ng-container *ngTemplateOutlet="item; context: { $implicit: component }" />
+							}
+						</ul>
+					</hlm-sidebar-group>
+				}
+				@if (_store.upstreamComponents().length > 0) {
+					<hlm-sidebar-group data-explorer="upstream">
+						<div hlmSidebarGroupLabel>1.x from spartan, not rebuilt yet</div>
+						<ul hlmSidebarMenu>
+							@for (component of _store.upstreamComponents(); track component.id) {
 								<ng-container *ngTemplateOutlet="item; context: { $implicit: component }" />
 							}
 						</ul>
@@ -51,7 +61,7 @@ import { ExplorerStore } from './explorer-store';
 				}
 				@if (_store.legacyComponents().length > 0) {
 					<hlm-sidebar-group data-explorer="legacy">
-						<div hlmSidebarGroupLabel>1.x</div>
+						<div hlmSidebarGroupLabel>1.x, replaced by -next</div>
 						<ul hlmSidebarMenu>
 							@for (component of _store.legacyComponents(); track component.id) {
 								<ng-container *ngTemplateOutlet="item; context: { $implicit: component }" />

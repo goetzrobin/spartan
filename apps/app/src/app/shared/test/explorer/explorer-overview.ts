@@ -8,8 +8,8 @@ import { explorerStoryPath } from './explorer-selection';
 import { ExplorerStore } from './explorer-store';
 
 /**
- * The home view: parity done/total for each `-next` component, and a way into every other component
- * and into the 1.x libraries the `-next` ones replace. The parity cards and their data load once the
+ * The home view: parity done/total for each `-next` component, and a way into the 1.x components from
+ * upstream spartan: those not rebuilt yet, and those the `-next` ones replace. The parity cards and their data load once the
  * shell is idle.
  */
 @Component({
@@ -32,6 +32,13 @@ import { ExplorerStore } from './explorer-store';
 						<kbd hlmKbd>K</kbd>
 					</kbd>
 					to search.
+				</p>
+				<p class="text-muted-foreground max-w-prose text-sm" data-explorer="origin">
+					The rebuilt primitives are this fork's
+					<code class="font-mono">-next</code>
+					libraries. Every 1.x component comes from upstream spartan as it is; some have a
+					<code class="font-mono">-next</code>
+					replacement and the rest are not rebuilt yet.
 				</p>
 			</header>
 
@@ -72,8 +79,8 @@ export class ExplorerOverview {
 	protected readonly _store = inject(ExplorerStore);
 	protected readonly _path = explorerStoryPath;
 	protected readonly _sections = [
-		{ title: 'Every other component', components: this._byGroup('other') },
-		{ title: '1.x, replaced by the rebuilt primitives', components: this._byGroup('legacy') },
+		{ title: '1.x from spartan, not rebuilt yet', components: this._byGroup('other') },
+		{ title: '1.x, replaced by a rebuilt primitive', components: this._byGroup('legacy') },
 	];
 
 	private _byGroup(group: ExplorerGroup): readonly ExplorerComponent[] {
