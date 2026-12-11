@@ -403,8 +403,12 @@
 			"v3-0a9e433711876530": ["luma", "lyra", "maia", "mira", "nova", "vega"],
 			"v3-d10eee16ec17e314": ["luma", "lyra", "maia", "mira", "nova", "vega"]
 		},
-		"avatar/lib/hlm-avatar-fallback.ts": { "v3-80e197e23f44f557": ["luma", "lyra", "maia", "mira", "nova", "vega"] },
+		"avatar/lib/hlm-avatar-fallback.ts": {
+			"v3-80e197e23f44f557": ["luma", "lyra", "maia", "mira", "nova", "vega"],
+			"v3-8c39443b65d33294": ["luma", "lyra", "maia", "mira", "nova", "vega"]
+		},
 		"avatar/lib/hlm-avatar-group-count.ts": {
+			"v3-0b92e02ce4879daa": ["luma", "lyra", "maia", "mira", "nova", "vega"],
 			"v3-2ab14d641822f38f": ["luma", "lyra", "maia", "mira", "nova", "vega"],
 			"v3-deadcb22965af9b1": ["luma", "lyra", "maia", "mira", "nova", "vega"]
 		},
@@ -561,8 +565,11 @@
 		"button/index.ts": { "v3-3037a5a75cc9aed7": ["luma", "lyra", "maia", "mira", "nova", "vega"] },
 		"button/lib/hlm-button.token.ts": { "v3-71fe3f5271e26c23": ["luma", "lyra", "maia", "mira", "nova", "vega"] },
 		"button/lib/hlm-button.ts": {
+			"v3-0e283d5049e66d40": ["nova"],
+			"v3-198d0b6040b7c33d": ["lyra"],
 			"v3-2fdef07080a09367": ["nova"],
 			"v3-33c6125e475196ec": ["vega"],
+			"v3-35644d8663d4b258": ["maia"],
 			"v3-3da8cd542b4f207b": ["maia"],
 			"v3-40207e69bf0b17a2": ["vega"],
 			"v3-4a59e20736c52957": ["lyra"],
@@ -571,7 +578,10 @@
 			"v3-639068ccdbd830f5": ["mira"],
 			"v3-6c1b1b0510776fd7": ["nova"],
 			"v3-71125367ab5d5031": ["lyra"],
+			"v3-867e000c47157bbf": ["mira"],
+			"v3-8938172cde9457cc": ["vega"],
 			"v3-951b9e1d0f41070b": ["nova"],
+			"v3-b67e1e74aa28075d": ["luma"],
 			"v3-d118581dc0ad9825": ["luma"],
 			"v3-e2f43b4a750ea98c": ["lyra"],
 			"v3-ebddf346c2b80fc8": ["luma"]
