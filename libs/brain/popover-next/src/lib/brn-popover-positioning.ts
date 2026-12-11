@@ -8,6 +8,7 @@ import {
 	afterRenderEffect,
 	inject,
 	signal,
+	untracked,
 } from '@angular/core';
 import { type AutoUpdateOptions, autoUpdate, computePosition } from '@floating-ui/dom';
 import type { BrnPopoverSettingSignals } from './brn-popover-api';
@@ -61,12 +62,21 @@ interface BrnFloatElements {
 	readonly inline: BrnInlineReference | null;
 }
 
+interface BrnFollowRequest {
+	readonly anchor: BrnAnchor;
+	readonly elements: BrnFloatElements;
+	readonly settings: BrnFloatSettings;
+	readonly trigger: BrnTriggerId | null;
+	readonly follows: AutoUpdateOptions;
+}
+
 export class BrnPopoverPositioning {
 	private readonly _started = signal(false);
 	private _shownFor: BrnTriggerId | null | undefined = undefined;
 	private readonly _placement = signal<BrnPlacement | null>(null);
 	private readonly _browser: boolean;
 	private readonly _zone: NgZone;
+	private readonly _surface: boolean;
 
 	public readonly placement: Signal<BrnPlacement | null> = this._placement.asReadonly();
 
@@ -81,33 +91,12 @@ export class BrnPopoverPositioning {
 	) {
 		this._browser = isPlatformBrowser(injector.get(PLATFORM_ID));
 		this._zone = injector.get(NgZone);
-		const surface = injector.get(BRN_POPOVER_SURFACE, null, { self: true }) !== null;
+		this._surface = injector.get(BRN_POPOVER_SURFACE, null, { self: true }) !== null;
 		afterRenderEffect(
 			{
 				write: (onCleanup) => {
-					const started = this._started();
-					const trigger = brnPopoverAnchorTrigger(this._state());
-					const own = this._customAnchor() ?? this._parts.anchor?.();
-					const anchor = started ? (own ?? this._parts.triggerElement(trigger)) : null;
-					const positioner = this._parts.positioner();
-					const popup = this._parts.content();
-					if (surface) return;
-					if (started && anchor === null) positioner?.toggleAttribute('data-anchor-hidden', true);
-					const options = this._options();
-					const tracking = !this._trackingDisabled();
-					const follows: AutoUpdateOptions = {
-						ancestorScroll: tracking,
-						elementResize: tracking,
-						layoutShift: tracking,
-						animationFrame: this._settings.trackPosition(),
-					};
-					const arrowElement = this._parts.arrow();
-					const method = this._method();
-					const inline = this._parts.inline?.reference() ?? null;
-					if (!this._browser || anchor === null || positioner === null) return;
-					onCleanup(
-						this._follow(anchor, { positioner, popup, arrow: arrowElement, method, inline }, options, trigger, follows),
-					);
+					const follow = this._request();
+					if (follow !== null) onCleanup(this._follow(follow));
 				},
 			},
 			{ injector },
@@ -116,12 +105,38 @@ export class BrnPopoverPositioning {
 
 	start(): void {
 		this._started.set(true);
+		const follow = untracked(() => this._request());
+		if (follow !== null) this._placeOnce(follow);
 	}
 
 	stop(): void {
 		this._started.set(false);
 		this._shownFor = undefined;
 		this._placement.set(null);
+	}
+
+	private _request(): BrnFollowRequest | null {
+		const started = this._started();
+		const trigger = brnPopoverAnchorTrigger(this._state());
+		const own = this._customAnchor() ?? this._parts.anchor?.();
+		const anchor = started ? (own ?? this._parts.triggerElement(trigger)) : null;
+		const positioner = this._parts.positioner();
+		const popup = this._parts.content();
+		if (this._surface) return null;
+		if (started && anchor === null) positioner?.toggleAttribute('data-anchor-hidden', true);
+		const settings = this._options();
+		const tracking = !this._trackingDisabled();
+		const follows: AutoUpdateOptions = {
+			ancestorScroll: tracking,
+			elementResize: tracking,
+			layoutShift: tracking,
+			animationFrame: this._settings.trackPosition(),
+		};
+		const arrow = this._parts.arrow();
+		const method = this._method();
+		const inline = this._parts.inline?.reference() ?? null;
+		if (!this._browser || anchor === null || positioner === null) return null;
+		return { anchor, elements: { positioner, popup, arrow, method, inline }, settings, trigger, follows };
 	}
 
 	private _options(): BrnFloatSettings {
@@ -139,16 +154,28 @@ export class BrnPopoverPositioning {
 		};
 	}
 
-	private _follow(
-		anchor: BrnAnchor,
-		elements: BrnFloatElements,
-		settings: BrnFloatSettings,
-		trigger: BrnTriggerId | null,
-		follows: AutoUpdateOptions,
-	): () => void {
+	private _placeOnce(follow: BrnFollowRequest): void {
+		this._updater(follow, () => this._started())();
+	}
+
+	private _follow(follow: BrnFollowRequest): () => void {
+		const { anchor, elements } = follow;
+		const run = { active: true };
+		const update = this._updater(follow, () => run.active);
+		const stop = this._zone.runOutsideAngular(() => autoUpdate(anchor, elements.positioner, update, follow.follows));
+		const stopDirection = this._zone.runOutsideAngular(() =>
+			brnOnDirectionChange(elements.positioner.ownerDocument, update),
+		);
+		return () => {
+			run.active = false;
+			stop();
+			stopDirection();
+		};
+	}
+
+	private _updater({ anchor, elements, settings, trigger }: BrnFollowRequest, active: () => boolean): () => void {
 		const { positioner, popup, arrow, method, inline } = elements;
-		let active = true;
-		const update = () => {
+		return () => {
 			const reference = brnAnchorElement(anchor, positioner);
 			const rtl = brnFloatIsRtl(positioner, reference);
 			const options = brnFloatOptions(settings, rtl);
@@ -159,7 +186,7 @@ export class BrnPopoverPositioning {
 				middleware: brnFloatMiddleware(options, arrow, method),
 				platform: brnFloatPlatform(reference),
 			}).then((result) => {
-				if (!active) return;
+				if (!active()) return;
 				if (brnAnchorGone(anchor)) {
 					positioner.toggleAttribute('data-anchor-hidden', true);
 					return;
@@ -172,13 +199,6 @@ export class BrnPopoverPositioning {
 				}
 				this._shownFor = trigger;
 			});
-		};
-		const stop = this._zone.runOutsideAngular(() => autoUpdate(anchor, positioner, update, follows));
-		const stopDirection = this._zone.runOutsideAngular(() => brnOnDirectionChange(positioner.ownerDocument, update));
-		return () => {
-			active = false;
-			stop();
-			stopDirection();
 		};
 	}
 
