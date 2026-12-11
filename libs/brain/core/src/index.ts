@@ -26,5 +26,6 @@ export * from './helpers/text-direction';
 export * from './helpers/transition-vocabulary';
 export * from './helpers/wait-for-element-animations';
 export * from './helpers/zone-free';
+export * from './time/brn-finite-animations';
 export * from './time/brn-time';
 export * from './time/brn-time-executor';

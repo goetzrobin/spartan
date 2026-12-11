@@ -345,6 +345,29 @@ test.describe('sheet-next parts and options', () => {
 		await expect(sheet).toHaveCount(0);
 		await expect(page.locator('#open-plain')).toBeFocused();
 	});
+
+	test('closes and unmounts while the sheet and a child run animations that never end', async ({ page }) => {
+		await gotoStory(page, 'sheet-next--infinite-animation');
+		const trigger = page.locator('#open-pulsing');
+		const sheet = page.locator('#pulsing-sheet');
+		const endless = (element: Element) =>
+			element.getAnimations().filter((animation) => animation.effect?.getTiming().iterations === Infinity).length;
+
+		await trigger.click();
+		await expect(sheet).toBeVisible();
+		await expect.poll(() => sheet.evaluate(endless)).toBe(1);
+		await expect.poll(() => page.locator('#pulsing-spinner').evaluate(endless)).toBe(1);
+		await page.locator('#close-pulsing').click();
+		await expect(sheet).toHaveCount(0);
+		await expect(page.locator('[data-brn-popover-backdrop]')).toHaveCount(0);
+		await expect(trigger).toBeFocused();
+
+		await trigger.click();
+		await expect.poll(() => sheet.evaluate(endless)).toBe(1);
+		await page.keyboard.press('Escape');
+		await expect(sheet).toHaveCount(0);
+		await expect(trigger).toBeFocused();
+	});
 });
 
 test.describe('sheet-next nested', () => {

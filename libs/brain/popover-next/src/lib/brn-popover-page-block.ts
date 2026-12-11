@@ -1,5 +1,6 @@
 import { type Injector, NgZone, afterNextRender } from '@angular/core';
 import { autoUpdate } from '@floating-ui/dom';
+import { brnFiniteAnimations } from '@spartan-ng/brain/core';
 import { brnCutoutPath } from './brn-popover-cutout';
 import { brnBlockOutside, brnLockPageScroll, brnUnblockOutside, brnUnlockPageScroll } from './brn-popover-page-state';
 import { BRN_POPOVER_SURFACE } from './brn-popover-positioning';
@@ -91,7 +92,7 @@ export class BrnPageBlock {
 		}
 		backdrop.removeAttribute('data-open');
 		backdrop.setAttribute('data-closed', '');
-		const exits = backdrop.getAnimations().map((animation) => animation.finished);
+		const exits = brnFiniteAnimations(backdrop).map((animation) => animation.finished);
 		void Promise.allSettled(exits).then(() => {
 			backdrop.remove();
 		});

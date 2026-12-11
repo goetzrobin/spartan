@@ -76,6 +76,41 @@ describe('BrnTimeExecutor', () => {
 		element.remove();
 	});
 
+	it('waits for the finite animations only, when the element also runs an infinite one', async () => {
+		const finished: Finished[] = [];
+		const element = document.createElement('div');
+		document.body.append(element);
+		const spin = element.animate([{ rotate: '0deg' }, { rotate: '360deg' }], { duration: DELAY, iterations: Infinity });
+		const fade = element.animate([{ opacity: 0 }, { opacity: 1 }], LONGER);
+		const time = executorIn(child(), finished);
+		time.run({ type: 'after-animations', element, token: done(1) });
+		await wait(DELAY);
+		expect(finished).toEqual([]);
+		await vi.waitFor(() => {
+			expect(finished.map((entry) => [entry.token.id, entry.outcome])).toEqual([[1, 'completed']]);
+		});
+		expect({ fade: fade.playState, spin: spin.playState }).toEqual({ fade: 'finished', spin: 'running' });
+		spin.cancel();
+		element.remove();
+	});
+
+	it('completes at once when the element runs only animations that never end', async () => {
+		const finished: Finished[] = [];
+		const element = document.createElement('div');
+		document.body.append(element);
+		const pulse = element.animate([{ opacity: 1 }, { opacity: 0.5 }], { duration: DELAY, iterations: Infinity });
+		const hold = element.animate([{ scale: 1 }, { scale: 1.1 }], { duration: Infinity });
+		const time = executorIn(child(), finished);
+		time.run({ type: 'after-animations', element, token: done(1) });
+		await vi.waitFor(() => {
+			expect(finished.map((entry) => [entry.token.id, entry.outcome])).toEqual([[1, 'completed']]);
+		});
+		expect({ pulse: pulse.playState, hold: hold.playState }).toEqual({ pulse: 'running', hold: 'running' });
+		pulse.cancel();
+		hold.cancel();
+		element.remove();
+	});
+
 	it('ends a wait whose animation is cancelled as interrupted, and does not wait again by itself', async () => {
 		const finished: Finished[] = [];
 		const element = document.createElement('div');

@@ -1498,6 +1498,16 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 		},
 		args: [],
 	},
+	'sheet-next/infinite-animation': {
+		description:
+			'A sheet that pulses for as long as it is open, with a spinner inside. Animations that never end do not hold it open.',
+		notes: {
+			try: 'Press Open, then press Close.',
+			expect:
+				'The sheet pulses and its spinner turns while it is open. Close slides it away and removes it, even though the pulse and the spinner never end.',
+		},
+		args: [],
+	},
 	'sheet-next/nested': {
 		description: 'Sheets and dialogs opened from inside each other. Escape and the backdrop close the top one first.',
 		notes: {

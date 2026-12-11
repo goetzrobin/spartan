@@ -2459,6 +2459,13 @@
 			"args": []
 		},
 		{
+			"id": "sheet-next--infinite-animation",
+			"route": "/test/sheet-next/infinite-animation",
+			"source": "apps/ui-stories/stories/sheet-next.stories.ts",
+			"story": "InfiniteAnimation",
+			"args": []
+		},
+		{
 			"id": "sheet-next--nested",
 			"route": "/test/sheet-next/nested",
 			"source": "apps/ui-stories/stories/sheet-next.stories.ts",

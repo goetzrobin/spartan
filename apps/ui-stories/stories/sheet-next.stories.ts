@@ -141,6 +141,36 @@ export const NoCloseButton: Story<BrnSheet> = {
 	}),
 };
 
+/** A sheet that pulses for as long as it is open, with a spinner inside. Animations that never end do not hold it open. */
+export const InfiniteAnimation: Story<BrnSheet> = {
+	notes: {
+		try: 'Press Open, then press Close.',
+		expect:
+			'The sheet pulses and its spinner turns while it is open. Close slides it away and removes it, even though the pulse and the spinner never end.',
+	},
+	render: () => ({
+		template: `
+    <div class='flex justify-center py-40'>
+      <ng-container hlmSheet>
+        <button id='open-pulsing' variant='outline' hlmSheetTrigger hlmBtn>Open</button>
+        <hlm-sheet-content id='pulsing-sheet' class='animate-pulse' *hlmSheetPortal>
+          <hlm-sheet-header>
+            <h3 hlmSheetTitle>Loading</h3>
+            <p hlmSheetDescription>This sheet pulses while its content loads.</p>
+          </hlm-sheet-header>
+          <div class='flex justify-center px-4'>
+            <div id='pulsing-spinner' class='size-6 animate-spin rounded-full border-2 border-current border-t-transparent'></div>
+          </div>
+          <hlm-sheet-footer>
+            <button id='close-pulsing' variant='outline' hlmSheetClose hlmBtn>Close</button>
+          </hlm-sheet-footer>
+        </hlm-sheet-content>
+      </ng-container>
+    </div>
+    `,
+	}),
+};
+
 /** Sheets and dialogs opened from inside each other. Escape and the backdrop close the top one first. */
 export const Nested: Story<BrnSheet> = {
 	notes: {

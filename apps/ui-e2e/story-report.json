@@ -778,6 +778,7 @@
 				"sheet-next--side",
 				"sheet-next--trigger-side",
 				"sheet-next--no-close-button",
+				"sheet-next--infinite-animation",
 				"sheet-next--nested",
 				"sheet-next--right-to-left"
 			],
@@ -985,5 +986,5 @@
 			"skipped": []
 		}
 	},
-	"totals": { "files": 95, "pages": 454, "skippedStories": 0, "skippedFiles": 0 }
+	"totals": { "files": 95, "pages": 455, "skippedStories": 0, "skippedFiles": 0 }
 }

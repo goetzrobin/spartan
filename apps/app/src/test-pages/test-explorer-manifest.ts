@@ -825,6 +825,7 @@ export const TEST_EXPLORER_MANIFEST: ExplorerManifest = {
 				{ id: 'side', name: 'Side', args: [] },
 				{ id: 'trigger-side', name: 'Trigger Side', args: [] },
 				{ id: 'no-close-button', name: 'No Close Button', args: [] },
+				{ id: 'infinite-animation', name: 'Infinite Animation', args: [] },
 				{ id: 'nested', name: 'Nested', args: [] },
 				{ id: 'right-to-left', name: 'Right To Left', args: [] },
 			],

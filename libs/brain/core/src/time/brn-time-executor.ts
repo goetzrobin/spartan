@@ -1,5 +1,6 @@
 import type { DestroyRef, NgZone } from '@angular/core';
 import type { BrnMs } from '../helpers/brn-units';
+import { brnFiniteAnimations } from './brn-finite-animations';
 import { type BrnTimeOutcome, type BrnTimeOutcomes, type BrnTimeSurface, brnTimeStart } from './brn-time';
 
 export type BrnTimeCommand<Token> =
@@ -86,7 +87,7 @@ export class BrnTimeExecutor<Command extends BrnTimeCommand<unknown>> {
 				};
 			}
 			case 'after-animations': {
-				return brnAfterAnimations(command.element?.getAnimations() ?? [], finish);
+				return brnAfterAnimations(command.element === null ? [] : brnFiniteAnimations(command.element), finish);
 			}
 		}
 	}

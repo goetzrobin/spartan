@@ -23,6 +23,8 @@ const CORE_OWNED = [
 	'BrnTimeSurface',
 	'BrnTimeWaitKind',
 	'brnTimeStart',
+	'brnIsFiniteAnimation',
+	'brnFiniteAnimations',
 	'BrnOrientation',
 	'BrnTextDirection',
 	'BrnDecision',
