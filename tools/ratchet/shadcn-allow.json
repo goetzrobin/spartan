@@ -128,9 +128,14 @@
 		"outOfScope": "React Aria variant of shadcn; helm follows the Base UI variant"
 	},
 	"hover-card-content": {
-		"onlyInHelm": ["block", "data-anchor-hidden:invisible", "data-anchor-hidden:transition-none"],
+		"onlyInHelm": [
+			"block",
+			"data-[state=closed]:fill-mode-[forwards]!",
+			"data-anchor-hidden:invisible",
+			"data-anchor-hidden:transition-none"
+		],
 		"onlyInShadcn": [],
-		"reason": "The content can be a custom element, which is inline by default. Hides the card at once while its trigger is clipped or removed; shadcn has no such state."
+		"reason": "The content can be a custom element, which is inline by default. Hides the card at once while its trigger is clipped or removed; shadcn has no such state. Upstream 1.11.3 close-flicker fix: tw-animate-css uses animation-fill-mode none, so a finished exit would snap back to visible before the overlay is detached; the closed state keeps the last frame."
 	},
 	"label-aria": {
 		"outOfScope": "React Aria variant of shadcn; helm follows the Base UI variant"
