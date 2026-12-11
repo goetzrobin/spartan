@@ -57,7 +57,7 @@ export const Small: Story<BrnAlertDialog> = {
           </hlm-alert-dialog-header>
           <hlm-alert-dialog-footer>
             <button id='keep' hlmAlertDialogCancel>Keep</button>
-            <button id='discard' hlmAlertDialogAction>Discard</button>
+            <button id='discard' variant='destructive' hlmAlertDialogAction>Discard</button>
           </hlm-alert-dialog-footer>
         </hlm-alert-dialog-content>
       </ng-container>
