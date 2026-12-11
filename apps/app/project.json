@@ -14,7 +14,8 @@
 				"^production",
 				{ "env": "VERIFY_BUILD" },
 				{ "env": "TEST_PAGES" },
-				{ "env": "VERIFY_ZONELESS" }
+				{ "env": "VERIFY_ZONELESS" },
+				"{workspaceRoot}/apps/ui-e2e/src/**/*.hydration.spec.ts"
 			],
 			"outputs": [
 				"{options.outputPath}",
