@@ -9,6 +9,7 @@ import {
 	type BrnPopoverSizeStep,
 	type BrnPopoverSizing,
 	brnPopoverSizeIsEmpty,
+	brnPopoverSizeIsSame,
 } from './brn-popover-size';
 
 export type BrnPopoverSizingOf<Kind extends BrnPopoverSizing['kind']> = Extract<
@@ -144,8 +145,21 @@ export function morphStart(
 		case 'released': {
 			return sizing.from;
 		}
-		case 'fixed': {
+		case 'fixed':
+		case 'pinned': {
 			return fixedStart(sizing.from, rendered, target, context);
+		}
+	}
+}
+
+function headsTo(sizing: BrnPopoverSizingOf<'remeasuring'>, natural: BrnPopoverSizeBox): boolean {
+	switch (sizing.popup) {
+		case 'released':
+		case 'fixed': {
+			return false;
+		}
+		case 'pinned': {
+			return brnPopoverSizeIsSame(sizing.from, natural);
 		}
 	}
 }
@@ -170,6 +184,12 @@ export function remeasured(
 	if (event.run !== sizing.run) return stay(state);
 	if (keepsPrevious(event.natural, context)) {
 		return become(state, { kind: 'kept', size: sizing.from }, [fixed(sizing.from, sizing.from)]);
+	}
+	if (headsTo(sizing, event.natural)) {
+		return become(state, { kind: 'pinned', size: sizing.from, run: sizing.run }, [
+			fixed(sizing.from, sizing.from),
+			{ type: 'await-frame', run: sizing.run },
+		]);
 	}
 	const from = morphStart(sizing, event.rendered, event.natural, context);
 	return become(state, { kind: 'morphing', from, to: event.natural, run: sizing.run }, [
