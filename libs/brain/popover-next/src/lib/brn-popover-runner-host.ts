@@ -28,6 +28,7 @@ export interface BrnPopoverRunnerHost {
 	startPositioning(): void;
 	stopPositioning(): void;
 	closesOnScroll(): boolean;
+	closesOnOutsidePress(): boolean;
 	emit(event: BrnPopoverEvent): BrnPopoverDecision;
 	completeChange(open: boolean): void;
 	announce(announcement: BrnPopoverAnnouncement): void;
