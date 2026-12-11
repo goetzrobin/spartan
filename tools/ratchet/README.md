@@ -118,6 +118,17 @@ that covers the fixed pages (numbers only go down; new pages are added):
 node tools/verify/decision.mjs --results <file> --a11y-baseline tools/ratchet/a11y-baseline.json --a11y-update tools/ratchet/a11y-baseline.json
 ```
 
+### Known shadcn contrast failures
+
+Helm uses shadcn's classes exactly, so it inherits shadcn's colour-contrast failures. These pages count one
+`color-contrast` violation each for that reason, in the light theme:
+
+- `button--destructive` and `button-next--default`: the destructive button, `text-destructive` on its own
+  `bg-destructive/10` tint, `#e7000b` on `#fde6e7`, 4.1:1.
+- `avatar-next--group`: the group count, `text-muted-foreground` on `bg-muted`, `#737373` on `#f5f5f5`, 4.34:1.
+- `message--conversation`: the avatar fallbacks, `text-muted-foreground` on `bg-muted`, `#737373` on `#f5f5f5`,
+  4.34:1.
+
 ## Refreshing the shadcn snapshot
 
 The shadcn side is read from `shadcn-classes.json`, so CI does not need a shadcn checkout. To refresh it:
