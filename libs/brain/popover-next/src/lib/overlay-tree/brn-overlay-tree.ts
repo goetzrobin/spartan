@@ -72,7 +72,9 @@ export class BrnOverlayTree {
 		const hit = event.composedPath()[0] ?? null;
 		this._press = { ...this._press, pointer: null };
 		const sawPress = (overlay: BrnOverlayRegistration) => !fromPointer || this._pressSeen.has(overlay);
-		const outside = brnClickedOutside(this._overlays(), { press, hit, path, start }, sawPress);
+		const outside = brnClickedOutside(this._overlays(), { press, hit, path, start }, sawPress).filter((overlay) =>
+			overlay.takesOutsidePress(),
+		);
 		for (const overlay of outside.reverse()) {
 			overlay.onOutsidePress(press);
 		}
@@ -94,7 +96,7 @@ export class BrnOverlayTree {
 		if (!brnTouchDragged(start, touch)) return;
 		this._press = { ...this._press, touch: null };
 		const press: BrnOutsidePress = { target: start.path[0] ?? null, control: null };
-		const outside = brnDraggedOutside(this._overlays(), start);
+		const outside = brnDraggedOutside(this._overlays(), start).filter((overlay) => overlay.takesOutsidePress());
 		for (const overlay of outside.reverse()) overlay.onOutsidePress(press);
 	};
 

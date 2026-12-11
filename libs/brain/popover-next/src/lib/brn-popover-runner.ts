@@ -47,6 +47,7 @@ export class BrnPopoverRunner {
 		holdsFocus: () => this._host.holdsFocus(),
 		kind: () => this._host.kind(),
 		roots: () => brnShadowRoots(this._host.content()),
+		takesOutsidePress: () => this._host.closesOnOutsidePress(),
 		onOutsidePress: (press) => {
 			this._host.emit({ type: 'outside-press', pressed: brnOutsidePressed(press) });
 		},
