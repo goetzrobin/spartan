@@ -1,5 +1,9 @@
 import { checkA11y, expect, gotoStory, test } from '../support';
 
+// shadcn's muted group count text fails colour-contrast; helm keeps shadcn's colours, and the page check still
+// counts it (see "Known shadcn contrast failures" in tools/ratchet/README.md).
+const shadcnColours = { rules: { 'color-contrast': { enabled: false } } };
+
 declare global {
 	interface Window {
 		__fallback: { inserted: number | null; painted: number | null };
@@ -144,6 +148,6 @@ test.describe('avatar-next', () => {
 		await expect(group.locator('[data-slot="avatar"]')).toHaveCount(3);
 		await expect(group.locator('[data-slot="avatar-badge"]')).toBeVisible();
 		await expect(group.locator('[data-slot="avatar-group-count"]')).toHaveText('+3');
-		await checkA11y(page, '#group');
+		await checkA11y(page, '#group', shadcnColours);
 	});
 });

@@ -1,9 +1,13 @@
 import { STORY_ROOT, checkA11y, expect, gotoStory, test } from '../support';
 
+// shadcn's destructive button text fails colour-contrast; helm keeps shadcn's colours, and the page check still
+// counts it (see "Known shadcn contrast failures" in tools/ratchet/README.md).
+const shadcnColours = { rules: { 'color-contrast': { enabled: false } } };
+
 test.describe('button-next', () => {
 	test('every variant renders, and the keyboard focus is shown [ngbtn-20]', async ({ page }) => {
 		await gotoStory(page, 'button-next--default');
-		await checkA11y(page, STORY_ROOT);
+		await checkA11y(page, STORY_ROOT, shadcnColours);
 		const button = page.locator('#default');
 		await expect(button).toHaveAttribute('type', 'button');
 		await expect(button).toHaveAttribute('data-slot', 'button');

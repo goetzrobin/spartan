@@ -129,6 +129,9 @@ Helm uses shadcn's classes exactly, so it inherits shadcn's colour-contrast fail
 - `message--conversation`: the avatar fallbacks, `text-muted-foreground` on `bg-muted`, `#737373` on `#f5f5f5`,
   4.34:1.
 
+The component tests that assert zero violations on these colours turn off only `color-contrast`, and say so
+where they do it: the alert-dialog-next small dialog, the button-next variants and the avatar-next group.
+
 ## Refreshing the shadcn snapshot
 
 The shadcn side is read from `shadcn-classes.json`, so CI does not need a shadcn checkout. To refresh it:
