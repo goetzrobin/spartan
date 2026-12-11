@@ -9,9 +9,8 @@ import { fenceProblems } from '../fence-message.mjs';
 const require = createRequire(import.meta.url);
 const CONFIGS = ['../../eslint/next-generation.cjs'];
 
-// Messages that still miss the grammar. Their text is part of the rule options, so tools/tamper reports any
-// change to them as lint-weakened, and only the repo owner can sign that off. Each one must still fail the
-// grammar: once it is rewritten and signed off, remove it here.
+// Messages that still miss the grammar. Their text is part of the rule options, so rewording one is the
+// repo owner's decision. Each one must still fail the grammar: once it is rewritten, remove it here.
 const PENDING = new Set([
 	'The Angular CDK is a 1.x foundation that 2.0 retires. Build on the brain building blocks instead.',
 	'BrnOverlay is a 1.x foundation that 2.0 retires. Build on the brain building blocks instead.',

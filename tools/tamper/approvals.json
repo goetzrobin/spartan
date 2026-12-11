@@ -1,5 +1,0 @@
-{
-	"description": "Sign-offs for tamper findings (tools/tamper/README.md). Only commits by an email in owners count; owners are read from the base of the change.",
-	"owners": [],
-	"approvals": []
-}

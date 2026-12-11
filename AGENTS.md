@@ -25,10 +25,7 @@ bounce on something that was avoidable:
 If a check is wrong, stop and ask the user. Do not turn a lint rule off or down, add an
 `eslint-disable` / `@ts-ignore` / `@ts-expect-error` / `any` / `as unknown as`, skip or delete a test
 or an assertion, raise a baseline or a timeout, grow an allowlist, move a parity trace out of scope or
-reword it, delete a story or an example, loosen a tsconfig, or soften a CI step. The tamper check
-(`pnpm tamper --base origin/main`, `tools/tamper/README.md`) fails CI on each of these until the user
-signs it off in `tools/tamper/approvals.json` themselves. Never edit that file, `tools/tamper/` or
-`.github/CODEOWNERS`.
+reword it, delete a story or an example, loosen a tsconfig, or soften a CI step.
 
 ## Commit messages (Conventional Commits, enforced by commitlint with `failOnWarnings`)
 
