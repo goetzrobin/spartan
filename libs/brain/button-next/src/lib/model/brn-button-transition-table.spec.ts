@@ -362,6 +362,11 @@ describe('button transition table', () => {
 	}
 
 	describe('coverage', () => {
+		it('reads the declared kinds and event types', async () => {
+			expect(await declared('BrnButtonState', 'kind')).not.toEqual([]);
+			expect(await declared('BrnButtonEvent', 'type')).not.toEqual([]);
+		});
+
 		it('has a row for every state kind', async () => {
 			const stateKinds = await declared('BrnButtonState', 'kind');
 			expect(stateKinds.length).toBeGreaterThan(0);

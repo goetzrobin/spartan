@@ -204,7 +204,7 @@ describe('BrnButton pending', () => {
 		expect(button).toHaveAttribute('data-focus-visible', '');
 	});
 
-	it('can be set programmatically through the pending input of a host directive [ngbtn-58]', async () => {
+	it('can be set through the directive [ngbtn-58]', async () => {
 		@Component({
 			selector: 'brn-test-programmatic-button',
 			changeDetection: ChangeDetectionStrategy.OnPush,

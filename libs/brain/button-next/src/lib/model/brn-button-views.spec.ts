@@ -19,6 +19,14 @@ function marks(state: BrnButtonState, context: BrnButtonContext, host: BrnButton
 }
 
 describe('the button views', () => {
+	it('keeps native semantics for a button and a link, and makes any other host a custom button', () => {
+		expect(brnButtonHost('button', true, true)).toBe('button');
+		expect(brnButtonHost('A', true, true)).toBe('link');
+		expect(brnButtonHost('SPAN', true, true)).toBe('custom');
+		expect(brnButtonHost('BUTTON', false, false)).toBe('custom');
+		expect(['BUTTON', 'A', 'SPAN'].map(brnButtonNativeByDefault)).toEqual([true, true, false]);
+	});
+
 	it('keeps native semantics for a button and a link with an href, and makes any other host a custom button', () => {
 		expect(brnButtonHost('BUTTON', true, false)).toBe('button');
 		expect(brnButtonHost('a', true, true)).toBe('link');
