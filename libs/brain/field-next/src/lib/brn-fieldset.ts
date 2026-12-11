@@ -30,7 +30,7 @@ const LEGEND_ID_PREFIX = 'brn-fieldset-legend';
 	providers: [{ provide: BRN_FIELDSET, useExisting: forwardRef(() => BrnFieldset) }],
 	host: {
 		'[attr.aria-labelledby]': 'ariaLabelledby() ?? legendId()',
-		'[disabled]': 'disabledInput()',
+		'[attr.disabled]': 'disabledInput() ? "" : null',
 		'[attr.data-disabled]': 'disabled() ? "" : null',
 	},
 })
