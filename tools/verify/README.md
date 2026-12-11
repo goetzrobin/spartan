@@ -49,11 +49,16 @@ When you check a change that moves or animates, read the sheets, do not judge it
 screenshot.
 
 `pnpm verify --all --build` tests the production build instead. It builds the browser bundle once
-(`VERIFY_BUILD=1 nx build app`, which leaves out the server bundle, the prerendered docs pages and
-the Nitro server) and serves it as plain files with `tools/verify/serve.mjs`. Nothing is compiled
-while the tests run, so a selection of any size runs in one go, and the tests see the code users
-get. Use the dev server while working on a component and the build in CI.
-`pnpm verify --all --prebuilt` does the same with a build already in `dist/apps/app/client`.
+(`VERIFY_BUILD=1 nx build app`, which leaves out the prerendered docs pages) and serves it as plain
+files with `tools/verify/serve.mjs`. Nothing is compiled while the tests run, so a selection of any
+size runs in one go, and the tests see the code users get. Use the dev server while working on a
+component and the build in CI.
+`pnpm verify --all --prebuilt` does the same with a build already in `dist/apps/app/analog/public`.
+
+The test pages a hydration spec (`*.hydration.spec.ts`) visits are prerendered by the server
+bundle in that build, so the browser hydrates real server HTML there, as on the public site. The
+build finds them as `'/test/<component>/<story>'` string literals in those specs; every other test
+page is rendered in the browser.
 
 Add `--zoneless` to build and test the pages without zone.js. The build then leaves out the
 `zone.js` import and starts the app with `provideZonelessChangeDetection()`, and the tests run as
