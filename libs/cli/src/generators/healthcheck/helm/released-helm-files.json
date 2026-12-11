@@ -37,7 +37,8 @@
 		"@spartan-ng/cli@1.11.1",
 		"@spartan-ng/cli@1.11.2",
 		"@spartan-ng/cli@1.11.3",
-		"templates of @spartan-ng/cli@1.11.2 in the repository"
+		"templates of @spartan-ng/cli@1.11.2 in the repository",
+		"templates of @spartan-ng/cli@1.11.3 in the repository"
 	],
 	"files": {
 		"accordion/index.ts": {

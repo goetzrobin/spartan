@@ -176,7 +176,7 @@ function sideOf(pair: ConnectedOverlayPositionChange['connectionPair']): 'top' |
 }
 
 @Injectable()
-export class BrnHoverCardContentService {
+export class BrnHoverCardContentService implements OnDestroy {
 	private readonly _overlay = inject(Overlay);
 	private readonly _zone = inject(NgZone);
 	private readonly _psBuilder = inject(OverlayPositionBuilder);
@@ -186,7 +186,7 @@ export class BrnHoverCardContentService {
 	private readonly _state = signal<'open' | 'closed'>('closed');
 
 	private _config: BrnHoverCardOptions = {};
-	private _overlayRef?: OverlayRef;
+	private _overlayRef: OverlayRef | undefined;
 	private _positionStrategy?: FlexibleConnectedPositionStrategy;
 	private _destroyed$ = new Subject<void>();
 
@@ -242,31 +242,37 @@ export class BrnHoverCardContentService {
 			};
 			this._positionChangesObservables$.next(this._positionStrategy.positionChanges);
 		}
-		this._config = { ...this._config, direction: this._directionality.valueSignal() };
-		this._overlayRef = this._overlay.create(this._config);
+		this._overlayRef?.dispose();
+		this._overlayRef = undefined;
 	}
 
 	public setContent(value: TemplateRef<unknown> | BrnHoverCardContent, vcr: ViewContainerRef) {
 		this._content.set(new TemplatePortal<unknown>(value instanceof TemplateRef ? value : value.template, vcr));
-
-		if (!this._overlayRef) {
-			this._overlayRef = this._overlay.create(this._config);
-		}
 	}
 
 	public setState(newState: 'open' | 'closed') {
 		this._state.set(newState);
 	}
 
+	private _resetHoverTracking() {
+		this._destroyed$.next();
+		this._destroyed$.complete();
+		this._destroyed$ = new Subject<void>();
+	}
+
 	public show() {
 		const content = this._content();
-		if (!content || !this._overlayRef) return;
+		if (!content) return;
 
-		this._overlayRef?.detach();
-		this._overlayRef?.attach(content);
+		this._overlayRef ??= this._overlay.create({
+			...this._config,
+			direction: this._directionality.valueSignal(),
+		});
 
-		this._destroyed$ = new Subject<void>();
+		this._overlayRef.detach();
+		this._overlayRef.attach(content);
 
+		this._resetHoverTracking();
 		this._overlayHoveredObservables$.next(
 			createHoverObservable(this._overlayRef.hostElement, this._zone, this._destroyed$).pipe(map((e) => e.hover)),
 		);
@@ -274,9 +280,13 @@ export class BrnHoverCardContentService {
 
 	public hide() {
 		this._overlayRef?.detach();
-		this._destroyed$.next();
-		this._destroyed$.complete();
-		this._destroyed$ = new Subject<void>();
+		this._resetHoverTracking();
+	}
+
+	public ngOnDestroy() {
+		this._resetHoverTracking();
+		this._overlayRef?.dispose();
+		this._overlayRef = undefined;
 	}
 }
 
