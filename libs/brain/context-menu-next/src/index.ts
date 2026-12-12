@@ -18,7 +18,7 @@ import {
 import { BrnContextMenu } from './lib/brn-context-menu';
 import { BrnContextMenuTrigger } from './lib/brn-context-menu-trigger';
 
-export { BrnContextMenu } from './lib/brn-context-menu';
+export { BrnContextMenu, type BrnContextMenuPointerFocus } from './lib/brn-context-menu';
 export { BrnContextMenuTrigger } from './lib/brn-context-menu-trigger';
 
 export const BrnContextMenuImports = [

@@ -7,6 +7,17 @@ import {
 	provideBrnPopoverInstantRule,
 } from '@spartan-ng/brain/popover-next';
 
+export type BrnContextMenuPointerFocus = 'menu' | 'first-item';
+
+function pointerFocusInput(value: unknown): BrnContextMenuPointerFocus {
+	if (value === 'menu' || value === 'first-item') return value;
+	throw new Error(
+		`BrnContextMenu: pointerInitialFocus must be one of menu, first-item, got "${String(value)}". ` +
+			'A right click or a long press focuses the menu itself or its first item. ' +
+			'Fix: set `pointerInitialFocus` to `menu` or `first-item`.',
+	);
+}
+
 @Directive({
 	selector: '[brnContextMenu],brn-context-menu',
 	exportAs: 'brnContextMenu',
@@ -36,6 +47,9 @@ import {
 export class BrnContextMenu {
 	public readonly loopFocus = input<boolean, unknown>(true, { transform: booleanAttribute });
 	public readonly highlightItemOnHover = input<boolean, unknown>(true, { transform: booleanAttribute });
+	public readonly pointerInitialFocus = input<BrnContextMenuPointerFocus, unknown>('menu', {
+		transform: pointerFocusInput,
+	});
 
 	private readonly _popover = inject(BrnPopover);
 	private readonly _state = inject(BrnMenuState, { self: true });

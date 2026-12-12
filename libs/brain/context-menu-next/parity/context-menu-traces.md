@@ -222,8 +222,8 @@ A family (`describe.for`, `it.each`) is one line.
 
 ### NgpContextMenuTrigger › Keyboard navigation
 
-19. `ngctx-41` **should focus first menu item when context menu opens** (browser; gap)
-    Decision needed: a right click focuses the menu itself with nothing highlighted, as Base UI does (ngctx-3, ngctx-32); ngp focuses the first item.
+19. `ngctx-41` **should focus first menu item when context menu opens** (browser; covered)
+    focus: "focuses and highlights the first item on a right click when pointerInitialFocus is first-item". The test sets `pointerInitialFocus="first-item"`, the ng-primitives and 1.x behaviour, by the person's decision of 2026-12-12; the default `menu` keeps Base UI's: the menu takes focus with no item highlighted (ngctx-12).
 20. `ngctx-42` **should move focus down with ArrowDown** (browser; covered)
     brain: "moves through the items with the arrow keys, Home and End, and wraps".
 21. `ngctx-43` **should move focus up with ArrowUp** (browser; covered)

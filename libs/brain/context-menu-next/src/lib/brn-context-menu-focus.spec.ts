@@ -48,7 +48,7 @@ function contextMenuAt(target: Element, x: number, y: number): MouseEvent {
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
 		<button data-testid="elsewhere">Elsewhere</button>
-		<div brnContextMenu [finalFocus]="finalFocus()" [modal]="modal()">
+		<div brnContextMenu [finalFocus]="finalFocus()" [modal]="modal()" [pointerInitialFocus]="pointerFocus()">
 			<div brnContextMenuTrigger tabindex="0" data-testid="area" style="height: 60px">Right-click me</div>
 			<div brnContextMenuTrigger tabindex="0" data-testid="other-area" style="height: 60px">Other area</div>
 			<div brnContextMenuTrigger data-testid="plain-area" style="height: 60px">Not focusable</div>
@@ -65,6 +65,7 @@ function contextMenuAt(target: Element, x: number, y: number): MouseEvent {
 class Host {
 	public readonly finalFocus = signal<boolean>(true);
 	public readonly modal = signal(true);
+	public readonly pointerFocus = signal<'menu' | 'first-item'>('menu');
 }
 
 describe('BrnContextMenu focus', () => {
@@ -102,6 +103,15 @@ describe('BrnContextMenu focus', () => {
 		await openWithMouse('area');
 		expect(get('menu').contains(document.activeElement)).toBe(true);
 		expect(document.querySelector('[data-highlighted]')).toBeNull();
+	});
+
+	it('focuses and highlights the first item on a right click when pointerInitialFocus is first-item [ngctx-41]', async () => {
+		fixture.componentInstance.pointerFocus.set('first-item');
+		await settle(fixture);
+		await openWithMouse('area');
+		expect(document.activeElement).toBe(get('cut'));
+		expect(get('cut').hasAttribute('data-highlighted')).toBe(true);
+		expect(get('copy').hasAttribute('data-highlighted')).toBe(false);
 	});
 
 	it('gives focus back to the focusable area it was right-clicked on [ngctx-15]', async () => {
