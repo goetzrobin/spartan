@@ -2863,7 +2863,8 @@
 		"spinner/lib/hlm-spinner.ts": {
 			"v3-785063a40d0473aa": ["luma", "lyra", "maia", "mira", "nova", "vega"],
 			"v3-eab5f2c37ce4180f": ["luma", "lyra", "maia", "mira", "nova", "vega"],
-			"v3-f47d0f1464bc8f00": ["luma", "lyra", "maia", "mira", "nova", "vega"]
+			"v3-f47d0f1464bc8f00": ["luma", "lyra", "maia", "mira", "nova", "vega"],
+			"v3-f746cf7f1b009b47": ["luma", "lyra", "maia", "mira", "nova", "vega"]
 		},
 		"switch/index.ts": { "v3-85739542acf8f268": ["luma", "lyra", "maia", "mira", "nova", "vega"] },
 		"switch/lib/hlm-switch-thumb.ts": {
