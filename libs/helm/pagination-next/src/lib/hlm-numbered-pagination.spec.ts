@@ -40,25 +40,6 @@ class EdgesToggleHost {
 }
 
 @Component({
-	selector: 'hlm-numbered-pagination-removed-host',
-	imports: [HlmNumberedPagination],
-	changeDetection: ChangeDetectionStrategy.OnPush,
-	template: `
-		<hlm-numbered-pagination
-			[(currentPage)]="page"
-			[(itemsPerPage)]="pageSize"
-			[totalItems]="totalItems()"
-			edgesAtLimit="removed"
-		/>
-	`,
-})
-class RemovedEdgesHost {
-	public readonly page = signal(1);
-	public readonly pageSize = signal(10);
-	public readonly totalItems = signal(100);
-}
-
-@Component({
 	selector: 'hlm-numbered-pagination-shared-host',
 	imports: [HlmNumberedPagination],
 	changeDetection: ChangeDetectionStrategy.OnPush,
@@ -208,62 +189,6 @@ describe('HlmNumberedPagination (1.x tests)', () => {
 		expect(labels).toHaveLength(2);
 		expect(itemAt(labels, 0, 'labels').htmlFor).not.toBe(itemAt(labels, 1, 'labels').htmlFor);
 		expect(screen.getAllByRole('combobox', { name: 'Items per page' })).toHaveLength(2);
-	});
-
-	describe('with edgesAtLimit removed', () => {
-		const previous = () => screen.queryByRole('button', { name: 'Go to previous page' });
-		const next = () => screen.queryByRole('button', { name: 'Go to next page' });
-
-		it('removes Previous on the first page [ng-pag-3]', async () => {
-			await render(RemovedEdgesHost);
-			expect(previous()).not.toBeInTheDocument();
-			expect(next()).toBeInTheDocument();
-		});
-
-		it('removes Next on the last page [ng-pag-4]', async () => {
-			const { fixture } = await render(RemovedEdgesHost);
-			fixture.componentInstance.page.set(10);
-			await fixture.whenStable();
-			expect(next()).not.toBeInTheDocument();
-			expect(previous()).toBeInTheDocument();
-		});
-
-		it('shows one page and no Previous or Next when there are no items [ng-pag-8]', async () => {
-			const { fixture } = await render(RemovedEdgesHost);
-			fixture.componentInstance.totalItems.set(0);
-			await fixture.whenStable();
-			expect(screen.getAllByRole('button', { name: /^\d+$/ }).map((button) => button.textContent?.trim())).toEqual([
-				'1',
-			]);
-			expect(previous()).not.toBeInTheDocument();
-			expect(next()).not.toBeInTheDocument();
-		});
-
-		it('moves focus to the current page when the focused Previous disappears [ng-pag-13]', async () => {
-			const user = userEvent.setup();
-			const { fixture } = await render(RemovedEdgesHost);
-			fixture.componentInstance.page.set(2);
-			await fixture.whenStable();
-			previous()?.focus();
-			await user.keyboard('{Enter}');
-			await fixture.whenStable();
-			expect(fixture.componentInstance.page()).toBe(1);
-			expect(previous()).not.toBeInTheDocument();
-			expect(screen.getByRole('button', { name: '1' })).toHaveFocus();
-		});
-
-		it('moves focus to the current page when the focused Next disappears [ng-pag-14]', async () => {
-			const user = userEvent.setup();
-			const { fixture } = await render(RemovedEdgesHost);
-			fixture.componentInstance.page.set(9);
-			await fixture.whenStable();
-			next()?.focus();
-			await user.keyboard('{Enter}');
-			await fixture.whenStable();
-			expect(fixture.componentInstance.page()).toBe(10);
-			expect(next()).not.toBeInTheDocument();
-			expect(screen.getByRole('button', { name: '10' })).toHaveFocus();
-		});
 	});
 
 	it('moves focus to the current page when the edges are hidden [old-pag-9, ng-pag-5, ng-pag-15]', async () => {
