@@ -27,7 +27,7 @@ export function brnPlacePortalOwner(
 		case 'group': {
 			const parent = anchor.parentNode;
 			if (parent === null || anchor.ownerDocument === null) return null;
-			if (portal.id === '') portal.id = portalId();
+			portal.id = portalId();
 			const owner = anchor.ownerDocument.createElement('span');
 			owner.setAttribute('role', role);
 			owner.setAttribute('aria-owns', portal.id);

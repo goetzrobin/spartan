@@ -148,7 +148,7 @@ Where we differ from Base UI on purpose:
 ### portal ownership and instant type
 
 40. `mb-40` **renders contained top-level portal ownership as an allowed menubar child** (browser; covered)
-    brn-menubar-portal.spec.ts: "renders contained top-level portal ownership as an allowed menubar child". `brnMenubarMenu` provides `provideBrnPopoverPortalOwner('group')`, so the portal puts a hidden `span role="group"` next to its anchor in the bar, with `aria-owns` set to the id of the positioner, the element the portal appends to the body. Base UI's portal element is a wrapper around its positioner; ours is the positioner itself.
+    brn-menubar-portal.spec.ts: "renders contained top-level portal ownership as an allowed menubar child". `brnMenubarMenu` provides `provideBrnPopoverPortalOwner('group')`, so the portal puts a hidden `span role="group"` next to its anchor in the bar, with `aria-owns` set to the id of the positioner, the element the portal appends to the body. Base UI's portal element is a wrapper around its positioner; ours is the positioner itself. The span sits inside the `brnMenubarMenu` element, where the portal anchor is, so it is a direct child of the bar only when that element is; Base UI's `Menu.Root` renders no element, so there it always is.
 41. `mb-41` **renders detached top-level portal ownership without an accessibility role** (browser; missing feature)
     No detached triggers, and no `aria-owns` element.
 42. `mb-42` **keeps the group instant type when a contained menu is opened with an arrow key** (browser; missing feature)
