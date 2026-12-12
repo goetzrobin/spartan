@@ -11,8 +11,9 @@ import { explorerExpanded } from './explorer-state';
 import { ExplorerStore } from './explorer-store';
 
 /**
- * The story list: a filter, every component (a `-next` primitive under its plain name), then the 1.x
- * libraries the `-next` primitives replace, each a collapsible list.
+ * The story list: a filter, then three groups of components (the rebuilt `-next` primitives, the 1.x
+ * libraries not rebuilt yet, and the 1.x libraries the `-next` primitives replace), each component a
+ * collapsible list of its stories.
  */
 @Component({
 	selector: 'spartan-explorer-navigation',
@@ -129,7 +130,7 @@ export class ExplorerNavigation {
 	protected readonly _path = explorerStoryPath;
 
 	protected _expanded(component: ExplorerComponent): boolean {
-		return explorerExpanded(this._store.state(), component.id, this._store.component()?.id === component.id);
+		return explorerExpanded(this._store.state(), component.id);
 	}
 
 	protected _toggle(component: ExplorerComponent): void {

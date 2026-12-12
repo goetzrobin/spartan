@@ -1,10 +1,9 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucidePanelLeft, lucidePanelRight, lucideSearch } from '@ng-icons/lucide';
+import { lucidePanelLeft, lucidePanelRight } from '@ng-icons/lucide';
 import { HlmButton } from '@spartan-ng/helm/button';
-import { HlmKbdImports } from '@spartan-ng/helm/kbd';
 import { HlmTabsImports } from '@spartan-ng/helm/tabs';
-import { ExplorerNotes } from './explorer-notes';
+import { ExplorerDocs } from './explorer-docs';
 import { ExplorerOverview } from './explorer-overview';
 import { ExplorerPreview } from './explorer-preview';
 import { isExplorerTab } from './explorer-state';
@@ -14,35 +13,26 @@ import { ExplorerTraces } from './explorer-traces';
 /** The middle column: a header with the story and the tabs, and the selected tab below it. */
 @Component({
 	selector: 'spartan-explorer-main',
-	imports: [
-		NgIcon,
-		HlmButton,
-		HlmKbdImports,
-		HlmTabsImports,
-		ExplorerNotes,
-		ExplorerOverview,
-		ExplorerPreview,
-		ExplorerTraces,
-	],
-	providers: [provideIcons({ lucidePanelLeft, lucidePanelRight, lucideSearch })],
+	imports: [NgIcon, HlmButton, HlmTabsImports, ExplorerDocs, ExplorerOverview, ExplorerPreview, ExplorerTraces],
+	providers: [provideIcons({ lucidePanelLeft, lucidePanelRight })],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	host: { class: 'flex min-h-0 min-w-0 flex-1 flex-col' },
 	template: `
 		@let selection = _store.selection();
 		<hlm-tabs class="flex min-h-0 flex-1 flex-col gap-0" [tab]="_store.state().tab" (tabActivated)="_tab($event)">
 			<header class="flex h-12 shrink-0 items-center gap-2 border-b px-2 sm:px-3">
-				@if (_store.narrow()) {
-					<button
-						hlmBtn
-						variant="ghost"
-						size="icon-sm"
-						aria-label="Show the story list"
-						data-explorer="open-navigation"
-						(click)="_store.dispatch({ type: 'sheet-open-changed', panel: 'navigation', open: true })"
-					>
-						<ng-icon name="lucidePanelLeft" />
-					</button>
-				}
+				<!-- CSS picks the buttons for the width, as it picks the columns (see test-explorer.ts). -->
+				<button
+					hlmBtn
+					variant="ghost"
+					size="icon-sm"
+					class="lg:hidden"
+					aria-label="Show the story list"
+					data-explorer="open-navigation"
+					(click)="_store.dispatch({ type: 'sheet-open-changed', panel: 'navigation', open: true })"
+				>
+					<ng-icon name="lucidePanelLeft" />
+				</button>
 				<div class="flex min-w-0 flex-1 items-center gap-2">
 					@switch (selection.kind) {
 						@case ('story') {
@@ -63,33 +53,33 @@ import { ExplorerTraces } from './explorer-traces';
 				@if (selection.kind === 'story') {
 					<hlm-tabs-list aria-label="Story views" class="shrink-0">
 						<button hlmTabsTrigger="preview">Preview</button>
-						<button hlmTabsTrigger="notes">Notes</button>
+						<button hlmTabsTrigger="docs" data-explorer="docs-tab" [disabled]="selection.component.docs === null">
+							Docs
+						</button>
 						<button hlmTabsTrigger="traces" [disabled]="selection.component.parity === null">Traces</button>
 					</hlm-tabs-list>
 				}
-				<button
-					hlmBtn
-					variant="outline"
-					size="sm"
-					class="text-muted-foreground hidden w-40 justify-start gap-2 lg:inline-flex xl:w-56"
-					data-explorer="open-palette"
-					(click)="_store.dispatch({ type: 'palette-open-changed', open: true })"
-				>
-					<ng-icon name="lucideSearch" />
-					<span class="flex-1 text-start">Search stories…</span>
-					<kbd hlmKbdGroup>
-						<kbd hlmKbd>⌘</kbd>
-						<kbd hlmKbd>K</kbd>
-					</kbd>
-				</button>
-				@if (_store.narrow() && selection.kind === 'story') {
+				@if (selection.kind === 'story') {
 					<button
 						hlmBtn
 						variant="ghost"
 						size="icon-sm"
+						class="lg:hidden"
 						aria-label="Show the controls"
 						data-explorer="open-inspector"
 						(click)="_store.dispatch({ type: 'sheet-open-changed', panel: 'inspector', open: true })"
+					>
+						<ng-icon name="lucidePanelRight" />
+					</button>
+					<button
+						hlmBtn
+						variant="ghost"
+						size="icon-sm"
+						class="hidden lg:inline-flex"
+						aria-label="Controls panel"
+						data-explorer="toggle-inspector"
+						[attr.aria-expanded]="_store.state().inspector"
+						(click)="_store.dispatch({ type: 'inspector-toggled' })"
 					>
 						<ng-icon name="lucidePanelRight" />
 					</button>
@@ -106,11 +96,13 @@ import { ExplorerTraces } from './explorer-traces';
 							<div class="bg-muted/40 h-full" data-explorer="preview-placeholder"></div>
 						}
 					</div>
-					<div hlmTabsContent="notes" class="min-h-0 flex-1 overflow-auto">
-						@if (_store.state().tab === 'notes') {
-							@defer (on immediate) {
-								<spartan-explorer-notes [component]="selection.component" [story]="selection.story" />
-							}
+					<div hlmTabsContent="docs" class="min-h-0 flex-1">
+						@if (_store.state().tab === 'docs' && selection.component.docs; as docs) {
+							<spartan-explorer-docs class="h-full" [src]="docs" [title]="selection.component.title + ' docs'" />
+						} @else if (_store.state().tab === 'docs') {
+							<div class="text-muted-foreground flex h-full items-center justify-center p-8 text-sm">
+								{{ selection.component.title }} has no docs page.
+							</div>
 						}
 					</div>
 					<div hlmTabsContent="traces" class="min-h-0 flex-1 overflow-hidden">

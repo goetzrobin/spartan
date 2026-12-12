@@ -105,19 +105,63 @@ describe('nextExplorerState', () => {
 });
 
 describe('explorerExpanded', () => {
-	it('opens the selected component, flips on toggle, and opens all while filtering', () => {
+	it('opens a revealed component, flips on toggle, and opens all while filtering', () => {
 		const state = initialExplorerState();
-		expect(explorerExpanded(state, 'popover-next', false)).toBe(false);
-		expect(explorerExpanded(state, 'popover-next', true)).toBe(true);
+		expect(explorerExpanded(state, 'popover-next')).toBe(false);
 
-		const toggled = nextExplorerState(state, { type: 'component-toggled', component: 'popover-next' });
-		expect(explorerExpanded(toggled, 'popover-next', false)).toBe(true);
-		expect(explorerExpanded(toggled, 'popover-next', true)).toBe(false);
-		const back = nextExplorerState(toggled, { type: 'component-toggled', component: 'popover-next' });
-		expect(back.toggled).toEqual([]);
+		const revealed = nextExplorerState(state, { type: 'component-revealed', component: 'popover-next' });
+		expect(explorerExpanded(revealed, 'popover-next')).toBe(true);
+		expect(nextExplorerState(revealed, { type: 'component-revealed', component: 'popover-next' })).toBe(revealed);
+
+		const closed = nextExplorerState(revealed, { type: 'component-toggled', component: 'popover-next' });
+		expect(explorerExpanded(closed, 'popover-next')).toBe(false);
+		expect(closed.expanded).toEqual([]);
 
 		const filtering = nextExplorerState(state, { type: 'filter-changed', filter: 'pop' });
-		expect(explorerExpanded(filtering, 'accordion', false)).toBe(true);
+		expect(explorerExpanded(filtering, 'accordion')).toBe(true);
+	});
+
+	it('keeps every other group as the user left it when the selection moves to another component', () => {
+		let state = nextExplorerState(initialExplorerState(), {
+			type: 'component-revealed',
+			component: 'alert-dialog-next',
+		});
+		state = nextExplorerState(state, { type: 'component-toggled', component: 'alert-dialog-next' });
+		state = nextExplorerState(state, { type: 'component-toggled', component: 'accordion-next' });
+		state = nextExplorerState(state, { type: 'component-revealed', component: 'accordion-next' });
+
+		expect(explorerExpanded(state, 'accordion-next')).toBe(true);
+		expect(explorerExpanded(state, 'alert-dialog-next')).toBe(false);
+	});
+});
+
+describe('explorerExpanded while filtering', () => {
+	const browsing = nextExplorerState(initialExplorerState(), { type: 'component-toggled', component: 'dialog-next' });
+	const filtering = nextExplorerState(browsing, { type: 'filter-changed', filter: 'acc' });
+
+	it('opens every match, and a toggle closes and reopens one', () => {
+		expect(explorerExpanded(filtering, 'accordion-next')).toBe(true);
+		const closed = nextExplorerState(filtering, { type: 'component-toggled', component: 'accordion-next' });
+		expect(explorerExpanded(closed, 'accordion-next')).toBe(false);
+		const reopened = nextExplorerState(closed, { type: 'component-toggled', component: 'accordion-next' });
+		expect(explorerExpanded(reopened, 'accordion-next')).toBe(true);
+	});
+
+	it('keeps a toggle while the filter text changes', () => {
+		let state = nextExplorerState(filtering, { type: 'component-toggled', component: 'accordion-next' });
+		state = nextExplorerState(state, { type: 'filter-changed', filter: 'ac' });
+		expect(explorerExpanded(state, 'accordion-next')).toBe(false);
+	});
+
+	it('leaves the groups opened before the filter as they were, and forgets its toggles once cleared', () => {
+		let state = nextExplorerState(filtering, { type: 'component-toggled', component: 'dialog-next' });
+		state = nextExplorerState(state, { type: 'component-toggled', component: 'accordion-next' });
+		state = nextExplorerState(state, { type: 'filter-changed', filter: '  ' });
+		expect(explorerExpanded(state, 'dialog-next')).toBe(true);
+		expect(explorerExpanded(state, 'accordion-next')).toBe(false);
+
+		state = nextExplorerState(state, { type: 'filter-changed', filter: 'acc' });
+		expect(explorerExpanded(state, 'accordion-next')).toBe(true);
 	});
 });
 
