@@ -14,6 +14,7 @@ import {
 import { type BrnDecision, type BrnTimeCommand, BrnTimeExecutor, brnMs, brnProgram } from '@spartan-ng/brain/core';
 import { BrnMenuState } from '@spartan-ng/brain/menu-next';
 import { brnPointAnchor } from '@spartan-ng/brain/popover-next';
+import { BrnContextMenu } from './brn-context-menu';
 import {
 	BRN_RELEASE_OUTSIDE,
 	type BrnReleaseCause,
@@ -68,6 +69,7 @@ export class BrnContextMenuTrigger implements OnDestroy {
 	public readonly disabled = input<boolean, unknown>(false, { transform: booleanAttribute });
 
 	protected readonly _menu = inject(BrnMenuState);
+	private readonly _contextMenu = inject(BrnContextMenu);
 	private readonly _element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 	private readonly _document = inject(DOCUMENT);
 	private readonly _injector = inject(Injector);
@@ -103,19 +105,13 @@ export class BrnContextMenuTrigger implements OnDestroy {
 
 	constructor() {
 		this._menu.directionSource = () => this._element;
-		const onContextMenu = (event: MouseEvent) => {
-			this._onDocumentContextMenu(event);
-		};
-		const onMouseUp = (event: MouseEvent) => {
-			this._onDocumentMouseUp(event);
-		};
 		this._zone.runOutsideAngular(() => {
-			this._document.addEventListener('contextmenu', onContextMenu);
-			this._document.addEventListener('mouseup', onMouseUp);
+			this._document.addEventListener('contextmenu', this._onDocumentContextMenu);
+			this._document.addEventListener('mouseup', this._onDocumentMouseUp);
 		});
 		this._stopListening = () => {
-			this._document.removeEventListener('contextmenu', onContextMenu);
-			this._document.removeEventListener('mouseup', onMouseUp);
+			this._document.removeEventListener('contextmenu', this._onDocumentContextMenu);
+			this._document.removeEventListener('mouseup', this._onDocumentMouseUp);
 		};
 	}
 
@@ -175,7 +171,7 @@ export class BrnContextMenuTrigger implements OnDestroy {
 		this._send({ type: 'touch-end' }, null);
 	}
 
-	private _onDocumentContextMenu(event: MouseEvent): void {
+	private readonly _onDocumentContextMenu = (event: MouseEvent): void => {
 		const target = event.target;
 		if (this.disabled() || !this._menu.popover.isOpen() || !(target instanceof Element)) return;
 		if (!target.hasAttribute('data-brn-popover-backdrop')) return;
@@ -185,9 +181,9 @@ export class BrnContextMenuTrigger implements OnDestroy {
 		this._zone.run(() => {
 			this._send({ type: 'context-menu', point, at: event.timeStamp, source: 'pointer' }, target);
 		});
-	}
+	};
 
-	private _onDocumentMouseUp(event: MouseEvent): void {
+	private readonly _onDocumentMouseUp = (event: MouseEvent): void => {
 		if (!this._awaitingRelease()) return;
 		const target = event.target;
 		const release =
@@ -205,7 +201,7 @@ export class BrnContextMenuTrigger implements OnDestroy {
 				{ item: release.item, cause: event },
 			);
 		});
-	}
+	};
 
 	private _send(
 		event: BrnContextMenuGestureEvent,
@@ -283,7 +279,7 @@ export class BrnContextMenuTrigger implements OnDestroy {
 
 	private _openAt(point: BrnTouchPoint, size: number): void {
 		this._menu.popover.parts.anchor.set(brnPointAnchor(point.x, point.y, size, this._element));
-		this._open(null);
+		this._open(this._contextMenu.pointerInitialFocus() === 'first-item' ? 'first' : null);
 	}
 
 	private _open(highlight: 'first' | null): void {

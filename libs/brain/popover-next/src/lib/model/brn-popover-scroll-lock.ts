@@ -26,3 +26,9 @@ export function brnLockCommands(scroll: BrnScrollLock, source: BrnInputSource | 
 		}
 	}
 }
+
+export const BRN_COVERING_GUTTER_PX = 20;
+
+export function brnCoversViewport(popupWidth: number, viewportWidth: number): boolean {
+	return viewportWidth > 0 && popupWidth > 0 && popupWidth >= viewportWidth - BRN_COVERING_GUTTER_PX;
+}

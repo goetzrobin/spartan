@@ -32,12 +32,12 @@ Where we differ from Base UI on purpose:
 
 1. `mb-1` **throws when the menubar context is missing** (browser; covered)
    brain: "throws when a menu is placed outside a menubar".
-2. `mb-2` **ignores a delayed touch click immediately after focus opens another menu** (browser; missing feature)
-   A menu does not open because its trigger received focus, so there is no cooldown for the click that follows.
-3. `mb-3` **keeps a controlled menu open on a delayed touch click it ignores, until the cooldown ends** (browser; missing feature)
-   A menu does not open because its trigger received focus, so there is no cooldown for the click that follows.
-4. `mb-4` **closes on a touch item click immediately after focus opens another menu** (browser; missing feature)
-   A menu does not open because its trigger received focus, so there is no cooldown for the click that follows.
+2. `mb-2` **ignores a delayed touch click immediately after focus opens another menu** (browser; not applicable)
+   The person decided on 2026-12-12 that focus alone opens no menu, so no guard against a late touch click is necessary.
+3. `mb-3` **keeps a controlled menu open on a delayed touch click it ignores, until the cooldown ends** (browser; not applicable)
+   The person decided on 2026-12-12 that focus alone opens no menu, so no guard against a late touch click is necessary.
+4. `mb-4` **closes on a touch item click immediately after focus opens another menu** (browser; not applicable)
+   The person decided on 2026-12-12 that focus alone opens no menu, so no guard against a late touch click is necessary.
 5. `mb-5` **keeps focus on an outside target when a triggerless menubar menu closes** (browser; covered)
    brn-menubar-touch.spec.ts: "closes on a press outside and leaves focus on what was pressed". The menu is not modal there: Base UI's user-event press reaches the outside button under the backdrop, a real browser press does not. The modal case, where the backdrop takes the press, is not tested.
 
@@ -104,8 +104,8 @@ Where we differ from Base UI on purpose:
 
 ### when using $name › scroll locking
 
-26. `mb-26` **applies scroll lock when a touch-opened submenu $name covers the viewport width** (browser; gap)
-    Waits for scroll lock as a popover-model decision. Base UI's test opens a top-level menu 10px narrower than the page and counts it as covering it, as it does any menu up to 20px narrower; spartan locks only from the full width. brn-menubar-touch.spec.ts: "locks page scroll when a touch-opened menu $name covers the viewport width" uses a full-width menu, so it is not tagged. Neither test opens a submenu.
+26. `mb-26` **applies scroll lock when a touch-opened submenu $name covers the viewport width** (browser; covered)
+    brn-menubar-touch.spec.ts: "locks page scroll when a touch-opened menu $name is at most 20px narrower than the viewport". The popover engine uses Base UI's rule (`useAnchoredPopupScrollLock`, c89b313): a touch-opened modal popup locks when it is at most `BRN_COVERING_GUTTER_PX` (20px) narrower than the page. As in Base UI's test, a top-level menu 10px narrower than the page is opened; no submenu is.
 27. `mb-27` **does not apply scroll lock when a touch-opened submenu is narrower than the viewport** (browser; covered)
     brn-menubar-touch.spec.ts: "does not lock page scroll when a touch-opened menu is narrower than the viewport". It opens a top-level menu, as Base UI's test does; no submenu is tested.
 28. `mb-28` **updates scroll lock when handing off between top-level touch-opened menus** (browser; covered)

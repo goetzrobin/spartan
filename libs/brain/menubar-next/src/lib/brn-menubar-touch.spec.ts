@@ -84,17 +84,30 @@ describe('BrnMenubar with touch', () => {
 	it.each([
 		{ name: 'unmounted while closed', keepMounted: false },
 		{ name: 'kept mounted while closed', keepMounted: true },
-	])('locks page scroll when a touch-opened menu $name covers the viewport width', async ({ keepMounted }) => {
-		host.keepMounted.set(keepMounted);
+	])(
+		'locks page scroll when a touch-opened menu $name is at most 20px narrower than the viewport [mb-26]',
+		async ({ keepMounted }) => {
+			host.keepMounted.set(keepMounted);
+			host.fileWidth.set('calc(100vw - 10px)');
+			await settle(fixture);
+
+			await touchPress(fixture, 'file');
+			expect(get('file-menu').hasAttribute('data-open')).toBe(true);
+			expect(locked()).toBe(true);
+		},
+	);
+
+	it('does not lock page scroll when a touch-opened menu is narrower than the viewport [mb-27]', async () => {
+		host.fileWidth.set('240px');
 		await settle(fixture);
 
 		await touchPress(fixture, 'file');
 		expect(get('file-menu').hasAttribute('data-open')).toBe(true);
-		expect(locked()).toBe(true);
+		expect(locked()).toBe(false);
 	});
 
-	it('does not lock page scroll when a touch-opened menu is narrower than the viewport [mb-27]', async () => {
-		host.fileWidth.set('240px');
+	it('does not lock page scroll when a touch-opened menu is more than 20px narrower than the viewport', async () => {
+		host.fileWidth.set('calc(100vw - 21px)');
 		await settle(fixture);
 
 		await touchPress(fixture, 'file');

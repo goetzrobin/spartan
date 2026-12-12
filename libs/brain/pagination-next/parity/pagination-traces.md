@@ -242,18 +242,18 @@ so on) and their assertions unchanged, except where a note says otherwise.
    numbered: "renders page numbers as focusable buttons and marks the current page"; parts: "outlines the current page button and marks it active".
 2. `ng-pag-2` **shows an ellipsis when there are more pages than maxSize** (browser; covered)
    parts: "shows an ellipsis when there are more pages than maxSize"; e2e.
-3. `ng-pag-3` **removes Previous on the first page** (browser; open)
-   A recorded difference for the user to decide. pagination-next disables Previous on the first page instead of removing it, as ng-primitives does (migration row `pagination-1x:edges-disabled`), so no pagination-next test claims this trace. The untouched 1.x test "moves focus to the current page when Previous disappears on the first page" in `libs/helm/pagination` (listed in `specs.json`) still carries this id, so the score counts the trace as done.
-4. `ng-pag-4` **removes Next on the last page** (browser; open)
-   A recorded difference for the user to decide. pagination-next disables Next on the last page instead of removing it, as ng-primitives does (migration row `pagination-1x:edges-disabled`), so no pagination-next test claims this trace. The untouched 1.x test "restores focus when the pagination is rendered inside a shadow root" in `libs/helm/pagination` (listed in `specs.json`) still carries this id, so the score counts the trace as done.
+3. `ng-pag-3` **removes Previous on the first page** (browser; covered)
+   numbered: "removes Previous on the first page", with `edgesAtLimit="removed"`, the 1.x behaviour, which the person chose on 2026-12-12 as an option. The default `disabled` keeps Previous and Next and disables them, as ng-primitives does (migration row `pagination-1x:edges-disabled`).
+4. `ng-pag-4` **removes Next on the last page** (browser; covered)
+   numbered: "removes Next on the last page", with `edgesAtLimit="removed"`, the 1.x behaviour, which the person chose on 2026-12-12 as an option. The default `disabled` keeps Previous and Next and disables them, as ng-primitives does (migration row `pagination-1x:edges-disabled`).
 5. `ng-pag-5` **removes the edge controls when showEdges is false** (browser; covered)
    numbered: "moves focus to the current page when the edges are hidden".
 6. `ng-pag-6` **corrects a current page above the last page to the last page** (browser; covered)
    parts: "corrects a current page above the last page to the last page".
 7. `ng-pag-7` **corrects a current page below 1 to 1** (browser; covered)
    parts: "corrects a current page below 1 to 1".
-8. `ng-pag-8` **shows one page and no Previous or Next when there are no items** (browser; open)
-   A recorded difference for the user to decide, counted open: pagination-next disables Previous and Next when there are no items instead of removing them, as ng-primitives does (migration row `pagination-1x:edges-disabled`). No test claims this trace; parts: "shows one page and disables Previous and Next when there are no items" proves the disabled behaviour.
+8. `ng-pag-8` **shows one page and no Previous or Next when there are no items** (browser; covered)
+   numbered: "shows one page and no Previous or Next when there are no items", with `edgesAtLimit="removed"`, the 1.x behaviour, which the person chose on 2026-12-12 as an option. The default `disabled` keeps Previous and Next and disables them, as ng-primitives does (migration row `pagination-1x:edges-disabled`).
 9. `ng-pag-9` **names the navigation landmark pagination** (browser; covered)
    parts: "names the navigation landmark pagination, which the aria-label input changes".
 10. `ng-pag-10` **renders Previous and Next as a button without link and as a link with it** (browser; covered)
@@ -265,10 +265,10 @@ so on) and their assertions unchanged, except where a note says otherwise.
    numbered: "changes page with the keyboard"; e2e with real keys.
 2. `ng-pag-12` **reaches every control with Tab** (browser; covered)
    numbered: "reaches every control with Tab".
-3. `ng-pag-13` **moves focus to the current page when the focused Previous disappears** (browser; open)
-   A recorded difference for the user to decide. pagination-next disables Previous on the first page instead of removing it, as ng-primitives does (migration row `pagination-1x:edges-disabled`), so no pagination-next test claims this trace. The untouched 1.x test "moves focus to the current page when Previous disappears on the first page" in `libs/helm/pagination` (listed in `specs.json`) still carries this id, so the score counts the trace as done.
-4. `ng-pag-14` **moves focus to the current page when the focused Next disappears** (browser; open)
-   A recorded difference for the user to decide. pagination-next disables Next on the last page instead of removing it, as ng-primitives does (migration row `pagination-1x:edges-disabled`), so no pagination-next test claims this trace. The untouched 1.x test "moves focus to the current page when Next disappears on the last page" in `libs/helm/pagination` (listed in `specs.json`) still carries this id, so the score counts the trace as done.
+3. `ng-pag-13` **moves focus to the current page when the focused Previous disappears** (browser; covered)
+   numbered: "moves focus to the current page when the focused Previous disappears", with `edgesAtLimit="removed"`, the 1.x behaviour, which the person chose on 2026-12-12 as an option. The default `disabled` keeps Previous and Next and disables them, as ng-primitives does (migration row `pagination-1x:edges-disabled`).
+4. `ng-pag-14` **moves focus to the current page when the focused Next disappears** (browser; covered)
+   numbered: "moves focus to the current page when the focused Next disappears", with `edgesAtLimit="removed"`, the 1.x behaviour, which the person chose on 2026-12-12 as an option. The default `disabled` keeps Previous and Next and disables them, as ng-primitives does (migration row `pagination-1x:edges-disabled`).
 5. `ng-pag-15` **moves focus to the current page when the focused edge control is hidden** (browser; covered)
    numbered: "moves focus to the current page when the edges are hidden".
 6. `ng-pag-16` **restores focus in the pagination that last had it when two share the page** (browser; covered)
