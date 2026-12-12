@@ -1,4 +1,4 @@
-import type { Locator, Page } from '@playwright/test';
+import type { JSHandle, Locator, Page } from '@playwright/test';
 import { checkA11y, expect, gotoStory, test } from '../support';
 
 const a11yRules = {
@@ -66,11 +66,59 @@ async function recordFrames(page: Page, id: string): Promise<void> {
 	}, id);
 }
 
+interface ExitTransition {
+	readonly property: string;
+	readonly playState: AnimationPlayState;
+	readonly from: string;
+	readonly to: string;
+}
+
+interface ExitRecord {
+	readonly transitions: ExitTransition[];
+	readonly events: string[];
+}
+
+/** Records the sheet's exit transitions as it starts closing, and when each settles relative to its removal. */
+function recordExit(page: Page, id: string): Promise<JSHandle<ExitRecord>> {
+	return page.evaluateHandle((sheetId) => {
+		const sheet = document.getElementById(sheetId);
+		if (sheet === null) throw new Error(`#${sheetId} is not in the page`);
+		const record: ExitRecord = { transitions: [], events: [] };
+		new MutationObserver(() => {
+			if (!sheet.hasAttribute('data-ending-style') || record.transitions.length > 0) return;
+			for (const animation of sheet.getAnimations()) {
+				if (!(animation instanceof CSSTransition) || !(animation.effect instanceof KeyframeEffect)) continue;
+				const property = animation.transitionProperty;
+				const [from, to] = animation.effect.getKeyframes();
+				record.transitions.push({
+					property,
+					playState: animation.playState,
+					from: String(from[property]),
+					to: String(to[property]),
+				});
+				animation.finished.then(
+					() => record.events.push(`finished ${property}`),
+					() => record.events.push(`cancelled ${property}`),
+				);
+			}
+		}).observe(sheet, { attributes: true, attributeFilter: ['data-ending-style'] });
+		new MutationObserver(() => {
+			if (!sheet.isConnected && !record.events.includes('removed')) record.events.push('removed');
+		}).observe(document.body, { childList: true, subtree: true });
+		return record;
+	}, id);
+}
+
+function translation(value: string): Pick<Frame, 'x' | 'y'> {
+	const [x = 0, y = 0] = value === 'none' ? [] : value.split(' ').map(parseFloat);
+	return { x, y };
+}
+
 function frames(page: Page): Promise<Frame[]> {
 	return page.evaluate(() => (window as unknown as { sheetFrames: Frame[] }).sheetFrames.splice(0));
 }
 
-function offset(frame: Frame, side: Side): number {
+function offset(frame: Pick<Frame, 'x' | 'y'>, side: Side): number {
 	switch (side) {
 		case 'top': {
 			return 0 - frame.y;
@@ -290,15 +338,29 @@ test.describe('sheet-next sides', () => {
 				true,
 			);
 
+			const exit = await recordExit(page, `sheet-${side}`);
 			await page.keyboard.press('Escape');
 			await expect(sheet).toHaveCount(0);
 			const leaving = (await frames(page)).filter((frame) => frame.ending);
-			expect(leaving.length).toBeGreaterThan(1);
 			expect(leaving.every((frame) => !frame.open && frame.side === side)).toBe(true);
 			const leavingOffsets = leaving.map((frame) => offset(frame, side));
 			expect(leavingOffsets).toEqual([...leavingOffsets].sort((a, b) => a - b));
-			expect(leavingOffsets[leavingOffsets.length - 1]).toBeGreaterThan(SLIDE_PX / 2);
-			expect(leaving[leaving.length - 1].opacity).toBeLessThan(0.5);
+
+			const { transitions, events } = await exit.jsonValue();
+			const exits = new Map(transitions.map((transition) => [transition.property, transition]));
+			expect([...exits.keys()]).toEqual(expect.arrayContaining(['opacity', 'translate']));
+			expect(transitions.every((transition) => transition.playState === 'running')).toBe(true);
+			const slide = exits.get('translate');
+			const fade = exits.get('opacity');
+			if (slide === undefined || fade === undefined) throw new Error('the sheet has no exit slide or fade');
+			expect([offset(translation(slide.from), side), offset(translation(slide.to), side)]).toEqual([0, SLIDE_PX]);
+			expect(translation(slide.to)[side === 'left' || side === 'right' ? 'y' : 'x']).toBe(0);
+			expect([Number(fade.from), Number(fade.to)]).toEqual([1, 0]);
+			const removal = events.indexOf('removed');
+			expect(removal).toBeGreaterThan(-1);
+			expect(events.slice(0, removal).sort()).toEqual(
+				transitions.map((transition) => `finished ${transition.property}`).sort(),
+			);
 			await expect(page.locator(`#open-${side}`)).toBeFocused();
 		});
 	}
