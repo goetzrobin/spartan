@@ -23,8 +23,10 @@ export function brnIsTypeaheadKey(event: {
 	readonly ctrlKey: boolean;
 	readonly metaKey: boolean;
 	readonly altKey: boolean;
+	readonly altGraph: boolean;
 }): boolean {
-	return event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey;
+	if (event.key.length !== 1) return false;
+	return event.altGraph || (!event.ctrlKey && !event.metaKey && !event.altKey);
 }
 
 function find(labels: readonly (string | null)[], text: string, start: number): number {

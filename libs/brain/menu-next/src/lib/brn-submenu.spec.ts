@@ -212,6 +212,20 @@ describe('BrnSubmenu', () => {
 			expect(get('menu').hasAttribute('data-open')).toBe(true);
 		});
 
+		it('should toggle submenu on click [ngmenu-214]', async () => {
+			host.recentOnHover.set(false);
+			await openRoot();
+			await userEvent.click(get('recent'));
+			await settle(fixture);
+			expect(get('recent-menu').hasAttribute('data-open')).toBe(true);
+			expect(get('recent').getAttribute('aria-expanded')).toBe('true');
+			await userEvent.click(get('recent'));
+			await settle(fixture);
+			expect(find('recent-menu')).toBeNull();
+			expect(get('recent').getAttribute('aria-expanded')).toBe('false');
+			expect(get('menu').hasAttribute('data-open')).toBe(true);
+		});
+
 		it('does not open from a disabled trigger [menu-536, ngmenu-213]', async () => {
 			host.shareDisabled.set(true);
 			await openRoot();

@@ -43,7 +43,7 @@ export class HlmDropdownMenuItem {
 		{
 			directive: BrnMenuCheckboxItem,
 			inputs: ['checked', 'defaultChecked'],
-			outputs: ['checkedChange'],
+			outputs: ['checkedChangeDetails', 'checkedChange'],
 		},
 	],
 	host: {
@@ -86,7 +86,11 @@ export class HlmDropdownMenuCheckboxItemIndicator {
 	selector: '[hlmDropdownMenuRadioGroup],hlm-dropdown-menu-radio-group',
 	exportAs: 'hlmDropdownMenuRadioGroup',
 	hostDirectives: [
-		{ directive: BrnMenuRadioGroup, inputs: ['value', 'defaultValue', 'disabled'], outputs: ['valueChange'] },
+		{
+			directive: BrnMenuRadioGroup,
+			inputs: ['value', 'defaultValue', 'disabled'],
+			outputs: ['valueChangeDetails', 'valueChange'],
+		},
 	],
 	host: { 'data-slot': 'dropdown-menu-radio-group' },
 })

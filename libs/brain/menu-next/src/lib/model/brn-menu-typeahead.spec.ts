@@ -87,11 +87,18 @@ describe('typing state', () => {
 	});
 
 	it('takes single characters only, and none with a modifier [ngmenu-264]', () => {
-		const key = { key: 'a', ctrlKey: false, metaKey: false, altKey: false };
+		const key = { key: 'a', ctrlKey: false, metaKey: false, altKey: false, altGraph: false };
 		expect(brnIsTypeaheadKey(key)).toBe(true);
 		expect(brnIsTypeaheadKey({ ...key, key: 'Enter' })).toBe(false);
 		expect(brnIsTypeaheadKey({ ...key, ctrlKey: true })).toBe(false);
 		expect(brnIsTypeaheadKey({ ...key, metaKey: true })).toBe(false);
 		expect(brnIsTypeaheadKey({ ...key, altKey: true })).toBe(false);
+	});
+
+	it('takes a character typed with AltGr, which some systems report as Ctrl and Alt', () => {
+		const key = { key: '@', ctrlKey: true, metaKey: false, altKey: true, altGraph: true };
+		expect(brnIsTypeaheadKey(key)).toBe(true);
+		expect(brnIsTypeaheadKey({ ...key, altGraph: false })).toBe(false);
+		expect(brnIsTypeaheadKey({ ...key, key: 'Enter' })).toBe(false);
 	});
 });

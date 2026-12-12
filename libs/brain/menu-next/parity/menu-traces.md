@@ -402,8 +402,8 @@ A family (`describe.for`, `it.each`) is one line.
 
 ## MenuCheckboxItem.test.tsx
 
-1. `menu-133` **perf: does not rerender menu items unnecessarily** (browser; gap)
-   Not ported: Angular can count how often an item's bindings are re-evaluated when another item is highlighted; there is no such test yet.
+1. `menu-133` **perf: does not rerender menu items unnecessarily** (browser; covered)
+   brn-menu-item-events.spec.ts: "perf: does not rerender menu items unnecessarily".
 
 ### state management
 
@@ -421,8 +421,8 @@ A family (`describe.for`, `it.each`) is one line.
    brain: "toggles the highlighted checkbox item with the %s key".
 8. `menu-140` **calls `onCheckedChange` when the item is clicked** (browser; covered)
    brain: "toggles a checkbox item on a click and keeps the menu open".
-9. `menu-141` **does not toggle when `onCheckedChange` cancels the event** (browser; gap)
-   Missing: no menu test for this yet.
+9. `menu-141` **does not toggle when `onCheckedChange` cancels the event** (browser; covered)
+   brn-menu-item-events.spec.ts: "does not toggle when `onCheckedChange` cancels the event".
 10. `menu-142` **keeps the state when closed and reopened** (browser; covered)
     brain: "starts from the default, toggles on each click and keeps the state across close and reopen".
 
@@ -1083,8 +1083,8 @@ A family (`describe.for`, `it.each`) is one line.
 
 ## MenuGroupLabel.test.tsx
 
-1. `menu-385` **throws when rendered outside Menu.Group or Menu.RadioGroup** (browser; gap)
-   Missing: no menu test for this yet.
+1. `menu-385` **throws when rendered outside Menu.Group or Menu.RadioGroup** (browser; covered)
+   brn-menu-errors.spec.ts: "throws when rendered outside Menu.Group or Menu.RadioGroup".
 
 ### a11y attributes
 
@@ -1123,16 +1123,16 @@ A family (`describe.for`, `it.each`) is one line.
    errors: "throws for an item outside a menu".
 2. `menu-398` **calls the onClick handler when clicked** (browser; covered)
    brain: "runs the click handler, closes and returns focus to the trigger on a click".
-3. `menu-399` **native press focuses a $name item before mouseup and click without hover focus** (browser; gap)
-   Missing: no menu test for this yet.
-4. `menu-400` **preserves focus moved by onClick after $press activation** (browser; gap)
-   Missing: no menu test for this yet.
+3. `menu-399` **native press focuses a $name item before mouseup and click without hover focus** (browser; covered)
+   brn-menu-item-events.spec.ts: "native press focuses a %s before mouseup and click without hover focus".
+4. `menu-400` **preserves focus moved by onClick after $press activation** (browser; covered)
+   brn-menu-item-events.spec.ts: "preserves focus moved by onClick after %s activation".
 5. `menu-401` **does not close the menu when onClick prevents Base UI handler** (browser; gap)
    Missing: no menu test for this yet.
 6. `menu-402` **allows onMouseDown to call preventBaseUIHandler** (browser; gap)
    Missing: no menu test for this yet.
-7. `menu-403` **perf: does not rerender menu items unnecessarily** (browser; gap)
-   Not ported: Angular can count how often an item's bindings are re-evaluated when another item is highlighted; there is no such test yet.
+7. `menu-403` **perf: does not rerender menu items unnecessarily** (browser; covered)
+   brn-menu-item-events.spec.ts: "perf: does not rerender menu items unnecessarily".
 
 ### prop: closeOnClick
 
@@ -1152,10 +1152,10 @@ A family (`describe.for`, `it.each`) is one line.
 
 ### rendering links
 
-1. `menu-408` **react-router <Link> activates with Enter and Space** (browser; gap)
-   Missing: no menu test for this yet.
-2. `menu-409` **does not navigate when Space is pressed during an active typeahead session** (browser; gap)
-   Missing: no menu test for this yet.
+1. `menu-408` **react-router <Link> activates with Enter and Space** (browser; covered)
+   brn-menu-link.spec.ts: "react-router <Link> activates with Enter and Space".
+2. `menu-409` **does not navigate when Space is pressed during an active typeahead session** (browser; covered)
+   brn-menu-link.spec.ts: "does not navigate when Space is pressed during an active typeahead session".
 
 ## MenuList.test.tsx
 
@@ -1390,8 +1390,8 @@ A family (`describe.for`, `it.each`) is one line.
 
 1. `menu-491` **throws when rendered outside Menu.RadioGroup** (browser; covered)
    errors: "throws for a radio item outside a radio group".
-2. `menu-492` **perf: does not rerender menu items unnecessarily** (browser; gap)
-   Not ported: Angular can count how often an item's bindings are re-evaluated when another item is highlighted; there is no such test yet.
+2. `menu-492` **perf: does not rerender menu items unnecessarily** (browser; covered)
+   brn-menu-item-events.spec.ts: "perf: does not rerender menu items unnecessarily".
 
 ### state management
 
@@ -1403,8 +1403,8 @@ A family (`describe.for`, `it.each`) is one line.
    composition: "does not select a radio item or toggle a checkbox item with Space while typing".
 6. `menu-496` **calls `onValueChange` when the item is clicked** (browser; covered)
    brain: "selects a radio item on a click and keeps the menu open".
-7. `menu-497` **does not select when `onValueChange` cancels the event** (browser; gap)
-   Missing: no menu test for this yet.
+7. `menu-497` **does not select when `onValueChange` cancels the event** (browser; covered)
+   brn-menu-item-events.spec.ts: "does not select when `onValueChange` cancels the event".
 8. `menu-498` **keeps the state when closed and reopened** (browser; covered)
    brain: "starts from the default, toggles on each click and keeps the state across close and reopen".
 
@@ -2136,16 +2136,16 @@ Called from MenuFilterRoot.test.tsx.
    brain: "runs the click handler, closes and returns focus to the trigger on a click".
 2. `ngmenu-64` **returns focus to the trigger on Escape after a mouse open** (browser; covered)
    brain: "returns focus to the trigger on Escape after the pointer opened it".
-3. `ngmenu-65` **returns focus to the trigger on an outside click on empty space** (browser; gap)
-   Missing: no menu test for this yet.
-4. `ngmenu-66` **returns focus to a clicked trigger the browser did not focus, as Safari does** (browser; gap)
-   Missing: no menu test for this yet.
-5. `ngmenu-67` **returns focus to a trigger clicked while another menu was open** (browser; gap)
-   Missing: no menu test for this yet.
+3. `ngmenu-65` **returns focus to the trigger on an outside click on empty space** (browser; covered)
+   brn-menu-modal.spec.ts: "returns focus to the trigger on an outside click on empty space".
+4. `ngmenu-66` **returns focus to a clicked trigger the browser did not focus, as Safari does** (browser; covered)
+   brn-menu-modal.spec.ts: "returns focus to a clicked trigger the browser did not focus, as Safari does".
+5. `ngmenu-67` **returns focus to a trigger clicked while another menu was open** (browser; covered)
+   brn-menu-modal.spec.ts: "returns focus to a trigger clicked while another menu was open".
 6. `ngmenu-68` **keeps a trigger press that joins an open already scheduled by a hover** (browser; gap)
    Missing: no menu test for this yet.
-7. `ngmenu-69` **leaves focus on a control the outside click landed on** (browser; gap)
-   Missing: no menu test for this yet.
+7. `ngmenu-69` **leaves focus on a control the outside click landed on** (browser; covered)
+   brn-menu-modal.spec.ts: "leaves focus on a control the outside click landed on".
 
 ## menu-hover-bridge-nested-independence.test.ts
 
@@ -2246,8 +2246,8 @@ Called from MenuFilterRoot.test.tsx.
     composition: "toggles a checkbox item in a submenu with Enter and keeps both menus open".
 13. `ngmenu-109` **should close all menus when regular item in submenu is activated via Enter key** (browser; covered)
     composition: "closes every menu when an ordinary item in a submenu is activated with Enter".
-14. `ngmenu-110` **should close all menus when Escape is pressed on checkbox in submenu** (browser; gap)
-    Missing: no menu test for this yet.
+14. `ngmenu-110` **should close all menus when Escape is pressed on checkbox in submenu** (browser; covered)
+    brn-menu-nested.spec.ts: "should close all menus when Escape is pressed on checkbox in submenu". Base UI closes only the submenu on Escape (`menu-50`), so the chain closes with `closeParentOnEsc` on each submenu, as for `ngmenu-196`.
 15. `ngmenu-111` **should close only the submenu on Left Arrow from checkbox item** (browser; covered)
     composition: "closes only the submenu on ArrowLeft from a checkbox item".
 16. `ngmenu-112` **should emit checkedChange on click but not update the DOM when controlled without round-trip** (browser; covered)
@@ -2385,20 +2385,20 @@ Called from MenuFilterRoot.test.tsx.
 
 ## menu-modal.test.ts
 
-1. `ngmenu-167` **makes the rest of the page inert, but not the trigger** (browser; gap)
-   Missing: no menu test for this yet.
-2. `ngmenu-168` **closes on a click outside without letting the click through** (browser; gap)
-   Missing: no menu test for this yet.
-3. `ngmenu-169` **returns focus to the trigger after a click outside** (browser; gap)
-   Missing: no menu test for this yet.
-4. `ngmenu-170` **lets the click through when it is not modal** (browser; gap)
-   Missing: no menu test for this yet.
-5. `ngmenu-171` **keeps a submenu usable** (browser; gap)
-   Missing: no menu test for this yet.
+1. `ngmenu-167` **makes the rest of the page inert, but not the trigger** (browser; covered)
+   brn-menu-modal.spec.ts: "makes the rest of the page inert, but not the trigger". The menu blocks the page with a backdrop that leaves the trigger uncovered, as Base UI does, not with `inert`: the test checks what the pointer reaches.
+2. `ngmenu-168` **closes on a click outside without letting the click through** (browser; covered)
+   brn-menu-modal.spec.ts: "closes on a click outside without letting the click through".
+3. `ngmenu-169` **returns focus to the trigger after a click outside** (browser; covered)
+   brn-menu-modal.spec.ts: "returns focus to the trigger after a click outside".
+4. `ngmenu-170` **lets the click through when it is not modal** (browser; covered)
+   brn-menu-modal.spec.ts: "lets the click through when it is not modal".
+5. `ngmenu-171` **keeps a submenu usable** (browser; covered)
+   brn-menu-modal.spec.ts: "keeps a submenu usable". The menu blocks the page with a backdrop that leaves the trigger uncovered, as Base UI does, not with `inert`: the test checks what the pointer reaches.
 6. `ngmenu-172` **closes the menu and its submenu together on a click outside both** (browser; covered)
    submenu: "closes every level on a press outside the deepest submenu".
-7. `ngmenu-173` **closes only the submenu on a click in the root menu** (browser; gap)
-   Missing: no menu test for this yet.
+7. `ngmenu-173` **closes only the submenu on a click in the root menu** (browser; covered)
+   brn-menu-modal.spec.ts: "closes only the submenu on a click in the root menu". The menu blocks the page with a backdrop that leaves the trigger uncovered, as Base UI does, not with `inert`: the test checks what the pointer reaches.
 8. `ngmenu-174` **is never modal when it opens on hover** (browser; gap)
    Missing: no menu test for this yet.
 9. `ngmenu-175` **is modal when a menu that also opens on hover is opened by a click** (browser; gap)
@@ -2408,8 +2408,8 @@ Called from MenuFilterRoot.test.tsx.
 
 ### during its exit animation
 
-11. `ngmenu-177` **makes the page inert again when it reopens** (browser; gap)
-    Missing: no menu test for this yet.
+11. `ngmenu-177` **makes the page inert again when it reopens** (browser; covered)
+    brn-menu-modal.spec.ts: "makes the page inert again when it reopens". The menu blocks the page with a backdrop that leaves the trigger uncovered, as Base UI does, not with `inert`: the test checks what the pointer reaches.
 12. `ngmenu-178` **is not modal when the pointer brings it back on hover** (browser; gap)
     Missing: no menu test for this yet.
 
@@ -2479,8 +2479,8 @@ Called from MenuFilterRoot.test.tsx.
     brain: "marks the trigger as a menu button and points it at the open menu".
 16. `ngmenu-201` **should have aria-expanded="true" when menu is open** (browser; covered)
     brain: "marks the trigger as a menu button and points it at the open menu".
-17. `ngmenu-202` **should set aria-expanded="false" as soon as closing starts, before the exit animation ends** (browser; gap)
-    Missing: no menu test for this yet.
+17. `ngmenu-202` **should set aria-expanded="false" as soon as closing starts, before the exit animation ends** (browser; covered)
+    brn-menu-nested.spec.ts: "should set aria-expanded="false" as soon as closing starts, before the exit animation ends".
 
 ### NgpMenuTrigger › toggle behavior
 
@@ -2527,8 +2527,8 @@ Called from MenuFilterRoot.test.tsx.
 
 ### NgpSubmenuTrigger › click behavior
 
-29. `ngmenu-214` **should toggle submenu on click** (browser; gap)
-    Missing: no menu test for this yet.
+29. `ngmenu-214` **should toggle submenu on click** (browser; covered)
+    brn-submenu.spec.ts: "should toggle submenu on click".
 
 ### NgpMenuItem › closeAllMenus on selection
 
@@ -2557,8 +2557,8 @@ Called from MenuFilterRoot.test.tsx.
     composition: "keeps the menus open when an item with closeOnClick off is activated with Enter".
 37. `ngmenu-222` **should close all menus when clicking regular item in same submenu** (browser; covered)
     submenu: "closes every level once when an item in the deepest submenu is clicked, and focuses the root trigger".
-38. `ngmenu-223` **should still close all menus on Escape even with closeOnSelect=false items** (browser; gap)
-    Missing: no menu test for this yet.
+38. `ngmenu-223` **should still close all menus on Escape even with closeOnSelect=false items** (browser; covered)
+    brn-menu-nested.spec.ts: "should still close all menus on Escape even with closeOnSelect=false items". Base UI closes only the submenu on Escape (`menu-50`), so the chain closes with `closeParentOnEsc` on each submenu, as for `ngmenu-196`.
 
 ## menu-reference-hidden.test.ts
 
@@ -2658,16 +2658,16 @@ Called from MenuFilterRoot.test.tsx.
    brain: "does not find an item hidden with CSS by typing, and stays put when nothing matches".
 9. `ngmenu-258` **cancels the default action of a character it handles** (browser; covered)
    brain: "cancels the default action of the navigation keys and of a typed letter, but not of a letter with Ctrl".
-10. `ngmenu-259` **lets Space activate the focused item once a search is over** (browser; gap)
-    Missing: no menu test for this yet.
+10. `ngmenu-259` **lets Space activate the focused item once a search is over** (browser; covered)
+    brn-menu-typeahead.spec.ts: "lets Space activate the focused item once a search is over".
 11. `ngmenu-260` **leaves a character typed with %s alone** (browser; covered)
     brain: "cancels the default action of the navigation keys and of a typed letter, but not of a letter with Ctrl".
 12. `ngmenu-261` **continues a search with Space** (browser; covered)
     brain: "takes a space as text while typing, without activating the item".
-13. `ngmenu-262` **leaves typing in a field inside an item alone** (browser; gap)
-    Missing: no menu test for this yet.
-14. `ngmenu-263` **types a character entered with AltGr** (browser; gap)
-    Missing: no menu test for this yet.
+13. `ngmenu-262` **leaves typing in a field inside an item alone** (browser; covered)
+    brn-menu-typeahead.spec.ts: "leaves typing in a field inside an item alone".
+14. `ngmenu-263` **types a character entered with AltGr** (browser; covered)
+    brn-menu-typeahead.spec.ts: "types a character entered with AltGr".
 15. `ngmenu-264` **leaves keys that type no character alone** (unit; covered)
     typeahead: "takes single characters only, and none with a modifier".
 16. `ngmenu-265` **focuses a submenu trigger without opening its submenu** (browser; covered)
@@ -2677,16 +2677,16 @@ Called from MenuFilterRoot.test.tsx.
 
 ## nested-submenu.test.ts
 
-1. `ngmenu-267` **keeps a nested submenu open once the pointer reaches its panel** (browser; gap)
-   Missing: no menu test for this yet.
-2. `ngmenu-268` **keeps the level-1 submenu open while the pointer moves within its panel** (browser; gap)
-   Missing: no menu test for this yet.
+1. `ngmenu-267` **keeps a nested submenu open once the pointer reaches its panel** (browser; covered)
+   brn-menu-nested.spec.ts: "keeps a nested submenu open once the pointer reaches its panel".
+2. `ngmenu-268` **keeps the level-1 submenu open while the pointer moves within its panel** (browser; covered)
+   brn-menu-nested.spec.ts: "keeps the level-1 submenu open while the pointer moves within its panel".
 3. `ngmenu-269` **closes the whole chain when the root menu closes** (browser; covered)
    composition: "closes the whole chain when the root trigger is clicked again".
 4. `ngmenu-270` **closes the whole chain when an item in the nested submenu is selected** (browser; covered)
    submenu: "closes every level once when an item in the deepest submenu is clicked, and focuses the root trigger".
-5. `ngmenu-271` **closes the whole chain when Escape is pressed inside the nested submenu** (browser; gap)
-   Missing: no menu test for this yet.
+5. `ngmenu-271` **closes the whole chain when Escape is pressed inside the nested submenu** (browser; covered)
+   brn-menu-nested.spec.ts: "closes the whole chain when Escape is pressed inside the nested submenu". Base UI closes only the submenu on Escape (`menu-50`), so the chain closes with `closeParentOnEsc` on each submenu, as for `ngmenu-196`.
 6. `ngmenu-272` **closes the nested submenu when a sibling item in the level-1 panel is hovered** (browser; covered)
    submenu: "closes a third level on a sibling hover and keeps the second level open".
 

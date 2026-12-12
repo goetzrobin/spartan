@@ -6,7 +6,9 @@ import {
 	injectBrnPopoverPositionerClass,
 	provideBrnPopoverFamily,
 } from '@spartan-ng/brain/popover-next';
+import { brnMenuControlIn } from './brn-menu-item';
 import { BrnMenuState } from './brn-menu-state';
+import { brnMenuTextEntryFocused } from './model/brn-menu-hover';
 import { brnMenuKeyAction } from './model/brn-menu-navigation';
 import { brnIsTypeaheadKey } from './model/brn-menu-typeahead';
 
@@ -86,7 +88,15 @@ export class BrnMenuContent implements OnDestroy {
 	}
 
 	private _type(event: KeyboardEvent): boolean {
-		if (!brnIsTypeaheadKey(event) || (event.key === ' ' && !this._menu.isTyping())) return false;
+		if (brnMenuTextEntryFocused(brnMenuControlIn(this._element, event.target))) return false;
+		const key = {
+			key: event.key,
+			ctrlKey: event.ctrlKey,
+			metaKey: event.metaKey,
+			altKey: event.altKey,
+			altGraph: event.getModifierState('AltGraph'),
+		};
+		if (!brnIsTypeaheadKey(key) || (event.key === ' ' && !this._menu.isTyping())) return false;
 		event.preventDefault();
 		this._menu.type(event.key);
 		return true;
