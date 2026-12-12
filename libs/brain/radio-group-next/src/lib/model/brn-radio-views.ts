@@ -1,6 +1,7 @@
+import type { BrnCheckedState } from '@spartan-ng/brain/core';
 import type { BrnRadioState } from './brn-radio-model';
 
-export type BrnRadioDataState = 'checked' | 'unchecked';
+export type BrnRadioDataState = BrnCheckedState;
 export type BrnRadioMark = '' | null;
 
 export interface BrnRadioControlFacts {

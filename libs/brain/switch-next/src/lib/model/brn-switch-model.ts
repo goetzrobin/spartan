@@ -1,7 +1,7 @@
-import type { BrnDecision } from '@spartan-ng/brain/core';
+import type { BrnCheckedState, BrnDecision } from '@spartan-ng/brain/core';
 
 export type BrnSwitchSize = 'default' | 'sm';
-export type BrnSwitchDataState = 'checked' | 'unchecked';
+export type BrnSwitchDataState = BrnCheckedState;
 
 export type BrnSwitchState =
 	{ readonly kind: 'live'; readonly toggleOnEnter: boolean } | { readonly kind: 'destroyed' };

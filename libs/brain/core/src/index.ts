@@ -3,6 +3,7 @@ export * from './helpers/brn-classes';
 export * from './helpers/brn-ids';
 export * from './helpers/brn-program';
 export * from './helpers/brn-units';
+export * from './helpers/checked-state';
 export * from './helpers/computed-previous';
 export * from './helpers/create-hover-observable';
 export * from './helpers/create-injection-token';

@@ -1,6 +1,6 @@
-import type { BrnDecision } from '@spartan-ng/brain/core';
+import type { BrnCheckedState, BrnDecision } from '@spartan-ng/brain/core';
 
-export type BrnCheckboxDataState = 'checked' | 'unchecked' | 'indeterminate';
+export type BrnCheckboxDataState = BrnCheckedState | 'indeterminate';
 export type BrnCheckboxAriaChecked = 'true' | 'false' | 'mixed';
 export type BrnCheckboxEnterKey = 'idle' | 'armed';
 
