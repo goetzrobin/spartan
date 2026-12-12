@@ -29,8 +29,6 @@ export class HlmSpinner {
 	public readonly ariaLabel = input<string>('Loading', { alias: 'aria-label' });
 
 	constructor() {
-		// The box is 1em, so a text size sets it; a size class sets it too. The icon fills the box, so
-		// it turns around its own center at any size.
 		classes(() => 'inline-flex size-[1em] shrink-0 text-[length:--spacing(4)] motion-safe:animate-spin');
 	}
 }
