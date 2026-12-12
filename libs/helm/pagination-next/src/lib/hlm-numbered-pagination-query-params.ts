@@ -22,6 +22,9 @@ import { HlmPaginationItem } from './hlm-pagination-item';
 import { HlmPaginationNext } from './hlm-pagination-next';
 import {
 	hlmPaginationCorrectPage,
+	type HlmPaginationEdgesAtLimit,
+	hlmPaginationEdgesAtLimit,
+	hlmPaginationEdgeShown,
 	hlmPaginationPageCount,
 	hlmPaginationPages,
 	hlmPaginationPageSizes,
@@ -57,7 +60,7 @@ const DEFAULT_PAGE_SIZES: readonly number[] = [10, 20, 50, 100];
 
 		<nav hlmPagination [page]="_page()" [pageCount]="_pageCount()" [disabled]="disabled()">
 			<ul hlmPaginationContent>
-				@if (showEdges()) {
+				@if (_showPrevious()) {
 					<li hlmPaginationItem>
 						<hlm-pagination-previous
 							[link]="link()"
@@ -87,7 +90,7 @@ const DEFAULT_PAGE_SIZES: readonly number[] = [10, 20, 50, 100];
 					</li>
 				}
 
-				@if (showEdges()) {
+				@if (_showNext()) {
 					<li hlmPaginationItem>
 						<hlm-pagination-next
 							[link]="link()"
@@ -131,6 +134,10 @@ export class HlmNumberedPaginationQueryParams implements OnChanges {
 	public readonly maxSize = input<number, unknown>(DEFAULT_MAX_SIZE, { transform: (raw) => numberAttribute(raw) });
 	/** Whether to show Previous and Next. */
 	public readonly showEdges = input<boolean, unknown>(true, { transform: booleanAttribute });
+	/** Whether Previous and Next with no page to go to, on the first and the last page, are disabled or removed. */
+	public readonly edgesAtLimit = input<HlmPaginationEdgesAtLimit, unknown>('disabled', {
+		transform: hlmPaginationEdgesAtLimit,
+	});
 	/** Disables every control. */
 	public readonly disabled = input<boolean, unknown>(false, { transform: booleanAttribute });
 	/** The page sizes to offer. */
@@ -155,6 +162,12 @@ export class HlmNumberedPaginationQueryParams implements OnChanges {
 	protected readonly _pageCount = computed(() => hlmPaginationPageCount(this.totalItems(), this.itemsPerPage()));
 	protected readonly _page = computed(() =>
 		hlmPaginationCorrectPage(this.totalItems(), this.itemsPerPage(), this.currentPage()),
+	);
+	protected readonly _showPrevious = computed(
+		() => this.showEdges() && hlmPaginationEdgeShown('previous', this._page(), this._pageCount(), this.edgesAtLimit()),
+	);
+	protected readonly _showNext = computed(
+		() => this.showEdges() && hlmPaginationEdgeShown('next', this._page(), this._pageCount(), this.edgesAtLimit()),
 	);
 	protected readonly _pages = computed(() =>
 		hlmPaginationPages(this._page(), this.itemsPerPage(), this.totalItems(), this.maxSize()),

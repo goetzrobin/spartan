@@ -68,3 +68,24 @@ function pageNumber(i: number, currentPage: number, range: number, totalPages: n
 	}
 	return i;
 }
+
+export type HlmPaginationEdgesAtLimit = 'disabled' | 'removed';
+
+export function hlmPaginationEdgesAtLimit(value: unknown): HlmPaginationEdgesAtLimit {
+	if (value === 'disabled' || value === 'removed') return value;
+	throw new Error(
+		`HlmPagination: edgesAtLimit must be one of disabled, removed, got "${String(value)}". ` +
+			'Previous and Next with no page to go to are kept and disabled, or removed. ' +
+			'Fix: set `edgesAtLimit` to `disabled` or `removed`.',
+	);
+}
+
+export function hlmPaginationEdgeShown(
+	edge: 'previous' | 'next',
+	page: number,
+	pageCount: number,
+	edgesAtLimit: HlmPaginationEdgesAtLimit,
+): boolean {
+	if (edgesAtLimit === 'disabled') return true;
+	return edge === 'previous' ? page > 1 : page < pageCount;
+}
