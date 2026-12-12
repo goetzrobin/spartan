@@ -8,7 +8,7 @@ Sources, each test listed once:
 
 The menu (`libs/brain/menu-next`) sits on the popover engine (`libs/brain/popover-next`). The dropdown menu is this menu with a button trigger; the context menu has its own file, `libs/brain/context-menu-next/parity/context-menu-traces.md`.
 
-Spec files: `nav`, `typeahead`, `polygon` are the pure specs in `libs/brain/menu-next/src/lib/model`; `brain` is `libs/brain/menu-next/src/lib/brn-menu.spec.ts`, `submenu` is `brn-submenu.spec.ts` next to it, `list`, `arrow`, `composition`, `errors`, `hover`, `shortcut` and `parts` are `brn-menu-list.spec.ts`, `brn-menu-arrow-open.spec.ts`, `brn-menu-composition.spec.ts`, `brn-menu-errors.spec.ts`, `brn-menu-hover.spec.ts`, `brn-menu-shortcut.spec.ts` and `brn-menu-parts.spec.ts`; `popup`, `popup conformance`, `positioner`, `anchor` and `portal` are `brn-menu-popup.spec.ts`, `brn-menu-popup-conformance.spec.ts`, `brn-menu-positioner-conformance.spec.ts`, `brn-menu-anchor.spec.ts` and `brn-menu-portal-container.spec.ts`; `helm` is `libs/helm/dropdown-menu-next/src/lib/hlm-dropdown-menu.spec.ts` and `helm shortcut` is `hlm-dropdown-menu-shortcut.spec.ts` next to it; `e2e` is `apps/ui-e2e/src/dropdown-menu-next/dropdown-menu-next.spec.ts`.
+Spec files: `nav`, `typeahead`, `polygon` are the pure specs in `libs/brain/menu-next/src/lib/model`; `brain` is `libs/brain/menu-next/src/lib/brn-menu.spec.ts`, `submenu` is `brn-submenu.spec.ts` next to it, `list`, `arrow`, `composition`, `errors`, `hover`, `shortcut` and `parts` are `brn-menu-list.spec.ts`, `brn-menu-arrow-open.spec.ts`, `brn-menu-composition.spec.ts`, `brn-menu-errors.spec.ts`, `brn-menu-hover.spec.ts`, `brn-menu-shortcut.spec.ts` and `brn-menu-parts.spec.ts`; `popup`, `popup conformance`, `positioner`, `anchor` and `portal` are `brn-menu-popup.spec.ts`, `brn-menu-popup-conformance.spec.ts`, `brn-menu-positioner-conformance.spec.ts`, `brn-menu-anchor.spec.ts` and `brn-menu-portal-container.spec.ts`; `submenu collision` is `brn-menu-submenu-collision.spec.ts`; `helm` is `libs/helm/dropdown-menu-next/src/lib/hlm-dropdown-menu.spec.ts` and `helm shortcut` is `hlm-dropdown-menu-shortcut.spec.ts` next to it; `e2e` is `apps/ui-e2e/src/dropdown-menu-next/dropdown-menu-next.spec.ts`.
 
 Each note holds the layer and one status:
 
@@ -1220,10 +1220,12 @@ A family (`describe.for`, `it.each`) is one line.
    Missing: no menu test for this yet.
 2. `menu-431` **uses an aria-label instead of the trigger label** (browser; covered)
    popup: "uses an aria-label instead of the trigger label".
-   A static `aria-label` on `brnMenuContent` drops the trigger label.
+   A static `aria-label` on `brnMenuContent` drops the trigger label. Not covered: a bound `[attr.aria-label]`;
+   the content reads static attributes only.
 3. `menu-432` **uses aria-labelledby from a render element** (browser; covered)
    popup: "uses aria-labelledby from a render element".
-   A static `aria-labelledby` on `brnMenuContent` wins over the trigger label.
+   A static `aria-labelledby` on `brnMenuContent` wins over the trigger label. Not covered: a bound
+   `[attr.aria-labelledby]`; the content reads static attributes only.
 4. `menu-433` **stops toolbar navigation keys without blocking ordinary key events** (browser; gap)
    Missing: no menu test for this yet.
 5. `menu-434` **enters the items at the list boundary when an arrow key leaves custom popup content** (browser; covered)
@@ -1313,11 +1315,11 @@ A family (`describe.for`, `it.each`) is one line.
 4. `menu-464` **uses the dropdown default for a menubar menu** (browser; gap)
    Missing: no menu test for this yet.
 5. `menu-465` **uses the popup default for a submenu** (browser; covered)
-   positioner: "uses the popup default for a submenu".
+   submenu collision: "uses the popup default for a submenu".
    Base UI spies on its positioning hook; the menu test checks the effect: a submenu too wide for both
    inline sides falls back to `bottom`. `brnSubmenu` defaults `fallbackAxisSide` to `end`.
 6. `menu-466` **uses the collisionAvoidance prop over the default** (browser; covered)
-   positioner: "uses the collisionAvoidance prop over the default".
+   submenu collision: "uses the collisionAvoidance prop over the default".
    `sideCollision`, `alignCollision` and `fallbackAxisSide` are inputs of `brnMenu` and `brnSubmenu`:
    Base UI's `collisionAvoidance` object, split as in the popover.
 

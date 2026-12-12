@@ -12,6 +12,24 @@ export function get(id: string): HTMLElement {
 
 export const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
+const UNTIL_TIMEOUT_MS = 3000;
+const UNTIL_INTERVAL_MS = 10;
+
+export async function until(fixture: ComponentFixture<unknown>, check: () => void): Promise<void> {
+	const deadline = Date.now() + UNTIL_TIMEOUT_MS;
+	for (;;) {
+		fixture.detectChanges();
+		await fixture.whenStable();
+		try {
+			check();
+			return;
+		} catch (error) {
+			if (Date.now() >= deadline) throw error;
+		}
+		await wait(UNTIL_INTERVAL_MS);
+	}
+}
+
 export async function settle(fixture: ComponentFixture<unknown>, ms = 0): Promise<void> {
 	if (ms > 0) await wait(ms);
 	for (let pass = 0; pass < 3; pass++) {

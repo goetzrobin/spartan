@@ -41,6 +41,43 @@ export function brnRegisterMenuTrigger(
 	return brnMenuTriggerEntry(trigger, registration);
 }
 
+export type BrnMenuTriggerRegistration =
+	{ readonly kind: 'unregistered' } | { readonly kind: 'registered'; readonly entry: BrnMenuTriggerEntry };
+
+export function brnMenuTriggerRegisteredId(registration: BrnMenuTriggerRegistration): BrnTriggerId | null {
+	switch (registration.kind) {
+		case 'unregistered': {
+			return null;
+		}
+		case 'registered': {
+			return registration.entry.id;
+		}
+	}
+}
+
+export function brnRenameMenuTrigger(registration: BrnMenuTriggerRegistration, to: string): BrnMenuTriggerRegistration {
+	switch (registration.kind) {
+		case 'unregistered': {
+			return registration;
+		}
+		case 'registered': {
+			return { kind: 'registered', entry: registration.entry.rename(to) };
+		}
+	}
+}
+
+export function brnUnregisterMenuTrigger(registration: BrnMenuTriggerRegistration): void {
+	switch (registration.kind) {
+		case 'unregistered': {
+			return;
+		}
+		case 'registered': {
+			registration.entry.unregister();
+			return;
+		}
+	}
+}
+
 export function brnPointerInput(event: PointerEvent): BrnPointerType {
 	if (event.pointerType === 'touch') return 'touch';
 	return event.pointerType === 'pen' ? 'pen' : 'mouse';

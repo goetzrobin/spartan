@@ -10,7 +10,7 @@ import {
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { userEvent } from 'vitest/browser';
 import { BrnMenuImports } from '../index';
-import { find, focused, get, settle } from './brn-menu-testing';
+import { find, focused, get, settle, until } from './brn-menu-testing';
 
 @Component({
 	imports: [BrnMenuImports],
@@ -112,17 +112,6 @@ class RenameHost {
 	`,
 })
 class NestedHost {}
-
-async function until(fixture: ComponentFixture<unknown>, check: () => void): Promise<void> {
-	await vi.waitFor(
-		async () => {
-			fixture.detectChanges();
-			await fixture.whenStable();
-			check();
-		},
-		{ timeout: 3000, interval: 10 },
-	);
-}
 
 describe('BrnMenu popup', () => {
 	it('uses an aria-label instead of the trigger label [menu-431]', async () => {

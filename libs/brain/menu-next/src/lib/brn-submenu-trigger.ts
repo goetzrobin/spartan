@@ -2,8 +2,10 @@ import {
 	Directive,
 	ElementRef,
 	Injector,
+	type OnChanges,
 	type OnDestroy,
 	type OnInit,
+	type SimpleChanges,
 	booleanAttribute,
 	computed,
 	inject,
@@ -13,7 +15,14 @@ import {
 import type { BrnPointerType } from '@spartan-ng/brain/core';
 import { BrnPopoverIds, type BrnTriggerId, brnMilliseconds } from '@spartan-ng/brain/popover-next';
 import { BRN_MENU_ITEM_LIST, BrnMenuItem } from './brn-menu-item';
-import { type BrnMenuTriggerEntry, brnPointerInput, brnRegisterMenuTrigger } from './brn-menu-registration';
+import {
+	type BrnMenuTriggerRegistration,
+	brnMenuTriggerRegisteredId,
+	brnPointerInput,
+	brnRegisterMenuTrigger,
+	brnRenameMenuTrigger,
+	brnUnregisterMenuTrigger,
+} from './brn-menu-registration';
 import { BrnMenuState } from './brn-menu-state';
 
 function parentMenu(): BrnMenuState {
@@ -45,7 +54,7 @@ function parentMenu(): BrnMenuState {
 		'(click)': 'onClick($event)',
 	},
 })
-export class BrnSubmenuTrigger implements OnInit, OnDestroy {
+export class BrnSubmenuTrigger implements OnChanges, OnInit, OnDestroy {
 	public readonly id = input<string | undefined>(undefined);
 	public readonly openOnHover = input<boolean, unknown>(true, { transform: booleanAttribute });
 	public readonly delay = input<number, unknown>(100, { transform: brnMilliseconds('delay', 100) });
@@ -56,8 +65,8 @@ export class BrnSubmenuTrigger implements OnInit, OnDestroy {
 	private readonly _element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 	private readonly _injector = inject(Injector);
 	private readonly _generatedId = inject(BrnPopoverIds).next('submenu-trigger');
-	private readonly _registered = signal<BrnTriggerId | null>(null);
-	private _entry: BrnMenuTriggerEntry | null = null;
+	private readonly _registration = signal<BrnMenuTriggerRegistration>({ kind: 'unregistered' });
+	private readonly _registered = computed<BrnTriggerId | null>(() => brnMenuTriggerRegisteredId(this._registration()));
 	private _lastPointer: BrnPointerType = 'mouse';
 
 	public readonly triggerId = computed(() => this._registered() ?? this.id() ?? this._generatedId);
@@ -78,15 +87,22 @@ export class BrnSubmenuTrigger implements OnInit, OnDestroy {
 		this._submenu.directionSource = () => this._element;
 	}
 
+	ngOnChanges(changes: SimpleChanges<BrnSubmenuTrigger>): void {
+		if (changes.id === undefined || changes.id.firstChange) return;
+		this._registration.set(brnRenameMenuTrigger(this._registration(), this.id() ?? this._generatedId));
+	}
+
 	ngOnInit(): void {
-		this._entry = brnRegisterMenuTrigger(this._submenu.popover, this._element, this.triggerId(), () =>
-			this._item.isDisabled(),
-		);
-		this._registered.set(this._entry.id);
+		this._registration.set({
+			kind: 'registered',
+			entry: brnRegisterMenuTrigger(this._submenu.popover, this._element, this.triggerId(), () =>
+				this._item.isDisabled(),
+			),
+		});
 	}
 
 	ngOnDestroy(): void {
-		this._entry?.unregister();
+		brnUnregisterMenuTrigger(this._registration());
 	}
 
 	protected onPointerDown(event: PointerEvent): void {

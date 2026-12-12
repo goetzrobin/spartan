@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { BrnMenuImports } from '../index';
-import { find, get, settle } from './brn-menu-testing';
+import { find, get, settle, until } from './brn-menu-testing';
 
 const SCROLLED_AWAY = 600;
 
@@ -42,17 +42,6 @@ class ContainerHost {
 	`,
 })
 class ScrollerHost {}
-
-async function until(fixture: ComponentFixture<unknown>, check: () => void): Promise<void> {
-	await vi.waitFor(
-		async () => {
-			fixture.detectChanges();
-			await fixture.whenStable();
-			check();
-		},
-		{ timeout: 3000, interval: 10 },
-	);
-}
 
 describe('BrnMenu portal container', () => {
 	let fixture: ComponentFixture<ContainerHost>;

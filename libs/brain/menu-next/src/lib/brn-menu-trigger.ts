@@ -14,7 +14,14 @@ import {
 } from '@angular/core';
 import type { BrnNativeButtonType, BrnPointerType } from '@spartan-ng/brain/core';
 import { BrnPopoverIds, type BrnTriggerId, brnPhysicalSide } from '@spartan-ng/brain/popover-next';
-import { type BrnMenuTriggerEntry, brnPointerInput, brnRegisterMenuTrigger } from './brn-menu-registration';
+import {
+	type BrnMenuTriggerRegistration,
+	brnMenuTriggerRegisteredId,
+	brnPointerInput,
+	brnRegisterMenuTrigger,
+	brnRenameMenuTrigger,
+	brnUnregisterMenuTrigger,
+} from './brn-menu-registration';
 import { BrnMenuState } from './brn-menu-state';
 import { type BrnMenuEdge, brnMenuTriggerOpenEdge } from './model/brn-menu-navigation';
 
@@ -47,8 +54,8 @@ export class BrnMenuTrigger implements OnChanges, OnInit, OnDestroy {
 	private readonly _element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 	private readonly _injector = inject(Injector);
 	private readonly _generatedId = inject(BrnPopoverIds).next('menu-trigger');
-	private readonly _entry = signal<BrnMenuTriggerEntry | null>(null);
-	private readonly _registered = computed<BrnTriggerId | null>(() => this._entry()?.id ?? null);
+	private readonly _registration = signal<BrnMenuTriggerRegistration>({ kind: 'unregistered' });
+	private readonly _registered = computed<BrnTriggerId | null>(() => brnMenuTriggerRegisteredId(this._registration()));
 	private _lastPointer: BrnPointerType = 'mouse';
 
 	protected readonly _native = this._element instanceof HTMLButtonElement;
@@ -60,19 +67,19 @@ export class BrnMenuTrigger implements OnChanges, OnInit, OnDestroy {
 	});
 
 	ngOnChanges(changes: SimpleChanges<BrnMenuTrigger>): void {
-		const entry = this._entry();
-		if (entry === null || changes.id === undefined || changes.id.firstChange) return;
-		this._entry.set(entry.rename(this.id() ?? this._generatedId));
+		if (changes.id === undefined || changes.id.firstChange) return;
+		this._registration.set(brnRenameMenuTrigger(this._registration(), this.id() ?? this._generatedId));
 	}
 
 	ngOnInit(): void {
-		this._entry.set(
-			brnRegisterMenuTrigger(this._menu.popover, this._element, this.triggerId(), () => this._disabled()),
-		);
+		this._registration.set({
+			kind: 'registered',
+			entry: brnRegisterMenuTrigger(this._menu.popover, this._element, this.triggerId(), () => this._disabled()),
+		});
 	}
 
 	ngOnDestroy(): void {
-		this._entry()?.unregister();
+		brnUnregisterMenuTrigger(this._registration());
 	}
 
 	protected onPointerDown(event: PointerEvent): void {
