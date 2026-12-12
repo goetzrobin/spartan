@@ -40,6 +40,7 @@ import { BrnMenubar } from './brn-menubar';
 export class BrnMenubarMenu {
 	public readonly loopFocus = input<boolean, unknown>(true, { transform: booleanAttribute });
 	public readonly highlightItemOnHover = input<boolean, unknown>(true, { transform: booleanAttribute });
+	public readonly skipDisabled = input<boolean, unknown>(false, { transform: booleanAttribute });
 
 	private readonly _popover = inject(BrnPopover);
 	private readonly _state = inject(BrnMenuState, { self: true });
@@ -61,6 +62,7 @@ export class BrnMenubarMenu {
 			orientation: () => 'vertical',
 			disabled: () => menubar.disabled(),
 		});
+		this._state.skipDisabledFrom(this.skipDisabled);
 		this._popover.parts.cutout.set(menubar.element);
 		injectBrnPopover(
 			{

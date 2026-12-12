@@ -19,7 +19,7 @@ export class HlmMenubar {
 @Directive({
 	selector: '[hlmMenubarMenu]',
 	exportAs: 'hlmMenubarMenu',
-	hostDirectives: [{ directive: BrnMenubarMenu, inputs: ['loopFocus', 'highlightItemOnHover'] }],
+	hostDirectives: [{ directive: BrnMenubarMenu, inputs: ['loopFocus', 'highlightItemOnHover', 'skipDisabled'] }],
 })
 export class HlmMenubarMenu {
 	public readonly menu = injectBrnPopover({ sideOffset: () => 8, alignOffset: () => -4 }, { name: 'HlmMenubarMenu' });

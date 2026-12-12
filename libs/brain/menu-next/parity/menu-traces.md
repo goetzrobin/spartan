@@ -403,7 +403,7 @@ A family (`describe.for`, `it.each`) is one line.
 ## MenuCheckboxItem.test.tsx
 
 1. `menu-133` **perf: does not rerender menu items unnecessarily** (browser; covered)
-   brn-menu-item-events.spec.ts: "perf: does not rerender menu items unnecessarily".
+   brn-menu-item-render.spec.ts: "perf: does not rerender menu items unnecessarily".
 
 ### state management
 
@@ -1128,11 +1128,11 @@ A family (`describe.for`, `it.each`) is one line.
 4. `menu-400` **preserves focus moved by onClick after $press activation** (browser; covered)
    brn-menu-item-events.spec.ts: "preserves focus moved by onClick after %s activation".
 5. `menu-401` **does not close the menu when onClick prevents Base UI handler** (browser; covered)
-   brn-menu-item-events.spec.ts: "does not close the menu when onClick prevents Base UI handler". The Angular form of `preventBaseUIHandler` is the item's `activateDetails` output: `cancel()` keeps the menu open.
+   brn-menu-item-activate.spec.ts: "does not close the menu when onClick prevents Base UI handler". The Angular form of `preventBaseUIHandler` is the item's `activateDetails` output: `cancel()` keeps the menu open.
 6. `menu-402` **allows onMouseDown to call preventBaseUIHandler** (browser; gap)
    Missing: the item has no pointer-down handler, and `activateDetails` fires on click only, so it does not stand for a mousedown variant.
 7. `menu-403` **perf: does not rerender menu items unnecessarily** (browser; covered)
-   brn-menu-item-events.spec.ts: "perf: does not rerender menu items unnecessarily".
+   brn-menu-item-render.spec.ts: "perf: does not rerender menu items unnecessarily".
 
 ### prop: closeOnClick
 
@@ -1398,7 +1398,7 @@ A family (`describe.for`, `it.each`) is one line.
 1. `menu-491` **throws when rendered outside Menu.RadioGroup** (browser; covered)
    errors: "throws for a radio item outside a radio group".
 2. `menu-492` **perf: does not rerender menu items unnecessarily** (browser; covered)
-   brn-menu-item-events.spec.ts: "perf: does not rerender menu items unnecessarily".
+   brn-menu-item-render.spec.ts: "perf: does not rerender menu items unnecessarily".
 
 ### state management
 
@@ -2446,9 +2446,9 @@ Called from MenuFilterRoot.test.tsx.
 ### NgpMenu › Focus Trap (WAI-ARIA compliance)
 
 1. `ngmenu-186` **should have data-focus-trap attribute when opened via mouse click** (browser; not applicable)
-   Not applicable: on 2026-12-12 the person decided that menu-next does not copy ng-primitives' `data-focus-trap` and `data-overlay` marker attributes; the menu has no focus trap.
+   Not applicable: on 2026-12-12 the person decided that menu-next does not build ng-primitives' `data-focus-trap` marker attribute. The menu has no focus trap: brn-menu.spec.ts: "closes on Tab and moves focus to the element after the trigger".
 2. `ngmenu-187` **should have data-focus-trap attribute when opened via keyboard** (browser; not applicable)
-   Not applicable: on 2026-12-12 the person decided that menu-next does not copy ng-primitives' `data-focus-trap` and `data-overlay` marker attributes; the menu has no focus trap.
+   Not applicable: on 2026-12-12 the person decided that menu-next does not build ng-primitives' `data-focus-trap` marker attribute. The menu has no focus trap: brn-menu.spec.ts: "closes on Tab and moves focus to the element after the trigger".
 3. `ngmenu-188` **should have tabindex="-1" on menu for focus management** (browser; covered)
    brain: "gives the menu its role and the name of its trigger".
 
@@ -2457,7 +2457,7 @@ Called from MenuFilterRoot.test.tsx.
 4. `ngmenu-189` **should render menu with role="menu"** (browser; covered)
    brain: "gives the menu its role and the name of its trigger".
 5. `ngmenu-190` **should have data-overlay attribute on menu** (browser; not applicable)
-   Not applicable: on 2026-12-12 the person decided that menu-next does not copy ng-primitives' `data-focus-trap` and `data-overlay` marker attributes; the menu has no focus trap.
+   Not applicable: on 2026-12-12 the person decided that menu-next does not build ng-primitives' `data-overlay` marker attribute.
 
 ### NgpMenu › keyboard navigation
 

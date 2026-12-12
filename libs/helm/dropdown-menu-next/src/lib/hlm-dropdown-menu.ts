@@ -5,7 +5,9 @@ import { injectBrnPopover } from '@spartan-ng/brain/popover-next';
 @Directive({
 	selector: '[hlmDropdownMenu]',
 	exportAs: 'hlmDropdownMenu',
-	hostDirectives: [{ directive: BrnMenu, inputs: ['loopFocus', 'orientation', 'highlightItemOnHover'] }],
+	hostDirectives: [
+		{ directive: BrnMenu, inputs: ['loopFocus', 'orientation', 'highlightItemOnHover', 'skipDisabled'] },
+	],
 })
 export class HlmDropdownMenu {
 	public readonly menu = injectBrnPopover({ align: () => 'start', sideOffset: () => 4 }, { name: 'HlmDropdownMenu' });

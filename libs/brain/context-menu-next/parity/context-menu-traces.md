@@ -231,7 +231,7 @@ A family (`describe.for`, `it.each`) is one line.
 22. `ngctx-44` **should wrap focus at the end** (browser; covered)
     brain: "moves through the items with the arrow keys, Home and End, and wraps".
 23. `ngctx-45` **should skip disabled items during keyboard navigation** (browser; covered)
-    brn-context-menu-skip-disabled.spec.ts: "should skip disabled items during keyboard navigation". The test sets the `brnMenuSkipDisabled` option; by default disabled items stay focusable in arrow navigation, as Base UI does.
+    brn-context-menu-skip-disabled.spec.ts: "should skip disabled items during keyboard navigation". The test sets the `skipDisabled` input; by default disabled items stay focusable in arrow navigation, as Base UI does.
 24. `ngctx-46` **should activate item and close menu on Enter key** (browser; covered)
     brain: "activates the highlighted item with Enter, closes and returns focus to the area".
 25. `ngctx-47` **should move focus to first item on Home key** (browser; covered)

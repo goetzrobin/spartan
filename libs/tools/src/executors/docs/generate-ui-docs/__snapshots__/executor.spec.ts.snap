@@ -5497,6 +5497,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "type": "boolean",
           },
           {
+            "name": "skipDisabled",
+            "required": false,
+            "type": "boolean",
+          },
+          {
             "name": "open",
             "required": false,
             "type": "boolean | undefined",
@@ -5584,6 +5589,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           },
           {
             "name": "highlightItemOnHover",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "skipDisabled",
             "required": false,
             "type": "boolean",
           },
@@ -5692,7 +5702,12 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           },
         ],
         "models": [],
-        "outputs": [],
+        "outputs": [
+          {
+            "name": "activateDetails",
+            "type": "BrnMenuItemActivateDetails",
+          },
+        ],
         "selector": "[hlmContextMenuItem],hlm-context-menu-item",
       },
       "HlmContextMenuLabel": {
@@ -7930,6 +7945,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           },
           {
             "name": "highlightItemOnHover",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "skipDisabled",
             "required": false,
             "type": "boolean",
           },
@@ -10177,6 +10197,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "type": "boolean",
           },
           {
+            "name": "skipDisabled",
+            "required": false,
+            "type": "boolean",
+          },
+          {
             "name": "open",
             "required": false,
             "type": "boolean | undefined",
@@ -10491,19 +10516,6 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
         "outputs": [],
         "selector": "[brnMenuSeparator]",
       },
-      "BrnMenuSkipDisabled": {
-        "exportAs": "brnMenuSkipDisabled",
-        "inputs": [
-          {
-            "name": "brnMenuSkipDisabled",
-            "required": false,
-            "type": "boolean",
-          },
-        ],
-        "models": [],
-        "outputs": [],
-        "selector": "[brnMenuSkipDisabled]",
-      },
       "BrnMenuTrigger": {
         "exportAs": "brnMenuTrigger",
         "inputs": [
@@ -10746,6 +10758,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "type": "boolean",
           },
           {
+            "name": "skipDisabled",
+            "required": false,
+            "type": "boolean",
+          },
+          {
             "name": "open",
             "required": false,
             "type": "boolean | undefined",
@@ -10956,7 +10973,12 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           },
         ],
         "models": [],
-        "outputs": [],
+        "outputs": [
+          {
+            "name": "activateDetails",
+            "type": "BrnMenuItemActivateDetails",
+          },
+        ],
         "selector": "[hlmMenubarItem],hlm-menubar-item",
       },
       "HlmMenubarLabel": {
@@ -10987,6 +11009,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           },
           {
             "name": "highlightItemOnHover",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "skipDisabled",
             "required": false,
             "type": "boolean",
           },

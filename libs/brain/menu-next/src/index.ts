@@ -10,7 +10,6 @@ import { BrnMenuArrow, BrnMenuContent, BrnMenuPortal } from './lib/brn-menu-cont
 import { BrnMenuGroup, BrnMenuGroupLabel, BrnMenuSeparator } from './lib/brn-menu-group';
 import { BrnMenuItem } from './lib/brn-menu-item';
 import { BrnMenuItemShortcut } from './lib/brn-menu-item-shortcut';
-import { BrnMenuSkipDisabled } from './lib/brn-menu-skip-disabled';
 import { BrnMenuTrigger } from './lib/brn-menu-trigger';
 import { BrnSubmenuTrigger } from './lib/brn-submenu-trigger';
 
@@ -30,7 +29,6 @@ export { BrnMenuGroup, BrnMenuGroupLabel, BrnMenuSeparator } from './lib/brn-men
 export { BrnMenuItem, type BrnMenuItemActivateDetails, type BrnMenuItemRole } from './lib/brn-menu-item';
 export { BrnMenuItemShortcut } from './lib/brn-menu-item-shortcut';
 export { brnPointerInput, brnRegisterMenuTrigger, type BrnMenuTriggerEntry } from './lib/brn-menu-registration';
-export { BrnMenuSkipDisabled } from './lib/brn-menu-skip-disabled';
 export { BrnMenuState, type BrnMenuItemRef } from './lib/brn-menu-state';
 export { BrnMenuTrigger } from './lib/brn-menu-trigger';
 export { BrnSubmenuTrigger } from './lib/brn-submenu-trigger';
@@ -54,5 +52,4 @@ export const BrnMenuImports = [
 	BrnMenuGroup,
 	BrnMenuGroupLabel,
 	BrnMenuSeparator,
-	BrnMenuSkipDisabled,
 ] as const;

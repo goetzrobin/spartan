@@ -36,6 +36,7 @@ import {
 export class BrnContextMenu {
 	public readonly loopFocus = input<boolean, unknown>(true, { transform: booleanAttribute });
 	public readonly highlightItemOnHover = input<boolean, unknown>(true, { transform: booleanAttribute });
+	public readonly skipDisabled = input<boolean, unknown>(false, { transform: booleanAttribute });
 
 	private readonly _popover = inject(BrnPopover);
 	private readonly _state = inject(BrnMenuState, { self: true });
@@ -49,6 +50,7 @@ export class BrnContextMenu {
 			orientation: () => 'vertical',
 			disabled: () => false,
 		});
+		this._state.skipDisabledFrom(this.skipDisabled);
 		injectBrnPopover(
 			{ side: () => 'bottom', align: () => 'start', sideOffset: () => -5, alignOffset: () => 2 },
 			{ name: 'brnContextMenu' },

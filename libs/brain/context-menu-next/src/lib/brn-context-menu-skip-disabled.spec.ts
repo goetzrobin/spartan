@@ -1,6 +1,5 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
-import { BrnMenuSkipDisabled } from '@spartan-ng/brain/menu-next';
 import { userEvent } from 'vitest/browser';
 import { BrnContextMenuImports } from '../index';
 
@@ -23,10 +22,10 @@ async function settle(fixture: ComponentFixture<unknown>): Promise<void> {
 }
 
 @Component({
-	imports: [BrnContextMenuImports, BrnMenuSkipDisabled],
+	imports: [BrnContextMenuImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<div brnContextMenu brnMenuSkipDisabled>
+		<div brnContextMenu skipDisabled>
 			<div brnContextMenuTrigger data-testid="area" style="height: 200px">Right-click me</div>
 			<div brnMenuContent *brnMenuPortal data-testid="menu">
 				<div brnMenuItem data-testid="first">First</div>
@@ -38,7 +37,7 @@ async function settle(fixture: ComponentFixture<unknown>): Promise<void> {
 })
 class SkipDisabledHost {}
 
-describe('BrnContextMenu with brnMenuSkipDisabled', () => {
+describe('BrnContextMenu with skipDisabled', () => {
 	it('should skip disabled items during keyboard navigation [ngctx-45]', async () => {
 		const fixture = TestBed.createComponent(SkipDisabledHost);
 		await settle(fixture);

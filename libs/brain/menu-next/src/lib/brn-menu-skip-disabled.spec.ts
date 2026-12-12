@@ -8,7 +8,7 @@ import { focused, get, settle } from './brn-menu-testing';
 	imports: [BrnMenuImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<div brnMenu [modal]="false" [brnMenuSkipDisabled]="skip()">
+		<div brnMenu [modal]="false" [skipDisabled]="skip()">
 			<button brnMenuTrigger data-testid="trigger">Open</button>
 			<div brnMenuContent *brnMenuPortal>
 				<div brnMenuItem data-testid="first">First</div>
@@ -29,7 +29,7 @@ class SkipHost {
 	public readonly skip = signal(true);
 }
 
-describe('BrnMenuSkipDisabled', () => {
+describe('BrnMenu skipDisabled', () => {
 	let fixture: ComponentFixture<SkipHost>;
 
 	beforeEach(async () => {

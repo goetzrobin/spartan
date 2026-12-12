@@ -53,6 +53,7 @@ export class BrnMenu {
 	public readonly orientation = input<BrnMenuOrientation, unknown>('vertical', { transform: orientationInput });
 	public readonly highlightItemOnHover = input<boolean, unknown>(true, { transform: booleanAttribute });
 	public readonly disabled = input<boolean, unknown>(false, { transform: booleanAttribute });
+	public readonly skipDisabled = input<boolean, unknown>(false, { transform: booleanAttribute });
 
 	private readonly _popover = inject(BrnPopover);
 	private readonly _state = inject(BrnMenuState, { self: true });
@@ -66,6 +67,7 @@ export class BrnMenu {
 			highlightItemOnHover: this.highlightItemOnHover,
 			disabled: this.disabled,
 		});
+		this._state.skipDisabledFrom(this.skipDisabled);
 	}
 }
 
