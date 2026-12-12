@@ -70,11 +70,12 @@ export class BrnMenuState {
 	private _typeahead: BrnTypeaheadState = BRN_TYPEAHEAD_IDLE;
 	private _pendingHighlight: 'first' | 'last' | 'none' | null = null;
 	private _grace: BrnMenuGrace | null = null;
-	private _options: BrnMenuOptions = {
+	private _options: BrnMenuOptions & { skipDisabled(): boolean } = {
 		loopFocus: () => true,
 		orientation: () => 'vertical',
 		highlightItemOnHover: () => true,
 		disabled: () => false,
+		skipDisabled: () => false,
 	};
 
 	public closeDelay: () => number = () => 0;
@@ -82,7 +83,15 @@ export class BrnMenuState {
 	public keyFallback: (event: KeyboardEvent) => void = () => undefined;
 
 	public configure(options: BrnMenuOptions): void {
-		this._options = options;
+		this._options = { ...options, skipDisabled: this._options.skipDisabled };
+	}
+
+	public skipDisabledFrom(source: () => boolean): void {
+		this._options = { ...this._options, skipDisabled: source };
+	}
+
+	public skipsDisabled(): boolean {
+		return this.parent?.skipsDisabled() ?? this._options.skipDisabled();
 	}
 
 	public orientation(): BrnMenuOrientation {
@@ -146,7 +155,9 @@ export class BrnMenuState {
 		const items = this.items();
 		const current = this.highlighted();
 		const index = brnMenuNextFocusable(
-			items.map((item) => brnMenuReachable(item.focusability(), 'arrow')),
+			items.map((item) =>
+				brnMenuReachable(item.focusability(), this.skipsDisabled() ? 'arrow-skipping-disabled' : 'arrow'),
+			),
 			current === null ? -1 : items.indexOf(current),
 			move,
 			this.loopFocus(),

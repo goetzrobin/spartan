@@ -8042,7 +8042,12 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           },
         ],
         "models": [],
-        "outputs": [],
+        "outputs": [
+          {
+            "name": "activateDetails",
+            "type": "BrnMenuItemActivateDetails",
+          },
+        ],
         "selector": "[hlmDropdownMenuItem],hlm-dropdown-menu-item",
       },
       "HlmDropdownMenuLabel": {
@@ -10363,7 +10368,12 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           },
         ],
         "models": [],
-        "outputs": [],
+        "outputs": [
+          {
+            "name": "activateDetails",
+            "type": "BrnMenuItemActivateDetails",
+          },
+        ],
         "selector": "[brnMenuItem]",
       },
       "BrnMenuItemShortcut": {
@@ -10465,6 +10475,19 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
         "models": [],
         "outputs": [],
         "selector": "[brnMenuSeparator]",
+      },
+      "BrnMenuSkipDisabled": {
+        "exportAs": "brnMenuSkipDisabled",
+        "inputs": [
+          {
+            "name": "brnMenuSkipDisabled",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnMenuSkipDisabled]",
       },
       "BrnMenuTrigger": {
         "exportAs": "brnMenuTrigger",

@@ -212,3 +212,54 @@ describe('BrnMenu parts', () => {
 		expect(trigger.getAttribute('aria-disabled')).toBe('true');
 	});
 });
+
+@Component({
+	imports: [BrnMenuImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div brnMenu [modal]="false" [open]="true">
+			<button brnMenuTrigger>Open</button>
+			<div brnMenuContent *brnMenuPortal>
+				<div brnMenuGroup data-testid="empty-id-group">
+					<div brnMenuGroupLabel [id]="emptyId()">Empty id</div>
+				</div>
+				<div brnMenuGroup data-testid="unset-id-group">
+					<div brnMenuGroupLabel [id]="undefined">Unset id</div>
+				</div>
+				<div brnMenuGroup data-testid="removed-label-group">
+					@if (showLabel()) {
+						<div brnMenuGroupLabel id="removable">Removable</div>
+					}
+				</div>
+			</div>
+		</div>
+	`,
+})
+class LabelIdHost {
+	public readonly emptyId = signal('');
+	public readonly showLabel = signal(true);
+}
+
+function namesOnlyPresentIds(group: HTMLElement): boolean {
+	const names = (group.getAttribute('aria-labelledby') ?? '').split(' ').filter(Boolean);
+	return names.every((name) => document.getElementById(name) !== null);
+}
+
+describe('BrnMenuGroup label references', () => {
+	it('does not reference a missing id when the render element removes it [menu-395]', async () => {
+		const fixture = TestBed.createComponent(LabelIdHost);
+		await settle(fixture);
+		for (const id of ['empty-id-group', 'unset-id-group', 'removed-label-group']) {
+			expect(namesOnlyPresentIds(get(id))).toBe(true);
+		}
+		for (const id of ['empty-id-group', 'unset-id-group']) {
+			const label = get(id).querySelector('[brnMenuGroupLabel]');
+			expect(label?.id).not.toBe('');
+			expect(get(id).getAttribute('aria-labelledby')).toBe(label?.id);
+		}
+		fixture.componentInstance.showLabel.set(false);
+		await settle(fixture);
+		expect(get('removed-label-group').hasAttribute('aria-labelledby')).toBe(false);
+		fixture.destroy();
+	});
+});

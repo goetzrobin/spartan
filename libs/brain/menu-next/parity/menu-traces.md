@@ -1109,8 +1109,8 @@ A family (`describe.for`, `it.each`) is one line.
 
 10. `menu-394` **labels the group with the id of the render element** (browser; covered)
     parts: "labels the group with the id bound on the label host and follows it".
-11. `menu-395` **does not reference a missing id when the render element removes it** (browser; gap)
-    Missing: no test yet that a group's `aria-labelledby` never names an id that is not in the document.
+11. `menu-395` **does not reference a missing id when the render element removes it** (browser; covered)
+    brn-menu-parts.spec.ts: "does not reference a missing id when the render element removes it". A label with an empty or unset id falls back to its generated id, and a removed label removes the group's `aria-labelledby`.
 
 ## MenuGroup.test.tsx
 
@@ -1127,10 +1127,10 @@ A family (`describe.for`, `it.each`) is one line.
    brn-menu-item-events.spec.ts: "native press focuses a %s before mouseup and click without hover focus".
 4. `menu-400` **preserves focus moved by onClick after $press activation** (browser; covered)
    brn-menu-item-events.spec.ts: "preserves focus moved by onClick after %s activation".
-5. `menu-401` **does not close the menu when onClick prevents Base UI handler** (browser; gap)
-   Missing: no menu test for this yet.
+5. `menu-401` **does not close the menu when onClick prevents Base UI handler** (browser; covered)
+   brn-menu-item-events.spec.ts: "does not close the menu when onClick prevents Base UI handler". The Angular form of `preventBaseUIHandler` is the item's `activateDetails` output: `cancel()` keeps the menu open.
 6. `menu-402` **allows onMouseDown to call preventBaseUIHandler** (browser; gap)
-   Missing: no menu test for this yet.
+   Missing: the item has no pointer-down handler, and `activateDetails` fires on click only, so it does not stand for a mousedown variant.
 7. `menu-403` **perf: does not rerender menu items unnecessarily** (browser; covered)
    brn-menu-item-events.spec.ts: "perf: does not rerender menu items unnecessarily".
 
@@ -2370,16 +2370,16 @@ Called from MenuFilterRoot.test.tsx.
    brain: "moves the highlight with the arrow keys, disabled items included".
 5. `ngmenu-160` **selects the focused radio with %s and keeps the menu open** (browser; covered)
    composition: "selects the highlighted radio item with %s and keeps the menu open".
-6. `ngmenu-161` **marks only the radio row that is also a submenu trigger as having a popup** (browser; gap)
-   Missing: no menu test for this yet.
-7. `ngmenu-162` **opens the submenu of a radio row on hover without selecting it** (browser; gap)
-   Missing: no menu test for this yet.
-8. `ngmenu-163` **opens the submenu of a radio row with ArrowRight without selecting it** (browser; gap)
-   Missing: no menu test for this yet.
-9. `ngmenu-164` **selects a radio row that is also a submenu trigger on click, opening its submenu and keeping the menu open** (browser; gap)
-   Missing: no menu test for this yet.
-10. `ngmenu-165` **checks a radio row that is also a submenu trigger once it is selected** (browser; gap)
-    Missing: no menu test for this yet.
+6. `ngmenu-161` **marks only the radio row that is also a submenu trigger as having a popup** (browser; not applicable)
+   Not applicable: on 2026-12-12 the person decided that a menu-next radio item is not also a submenu trigger.
+7. `ngmenu-162` **opens the submenu of a radio row on hover without selecting it** (browser; not applicable)
+   Not applicable: on 2026-12-12 the person decided that a menu-next radio item is not also a submenu trigger.
+8. `ngmenu-163` **opens the submenu of a radio row with ArrowRight without selecting it** (browser; not applicable)
+   Not applicable: on 2026-12-12 the person decided that a menu-next radio item is not also a submenu trigger.
+9. `ngmenu-164` **selects a radio row that is also a submenu trigger on click, opening its submenu and keeping the menu open** (browser; not applicable)
+   Not applicable: on 2026-12-12 the person decided that a menu-next radio item is not also a submenu trigger.
+10. `ngmenu-165` **checks a radio row that is also a submenu trigger once it is selected** (browser; not applicable)
+    Not applicable: on 2026-12-12 the person decided that a menu-next radio item is not also a submenu trigger.
 11. `ngmenu-166` **selects a radio inside a submenu while both panels stay open** (browser; covered)
     composition: "selects the highlighted radio item with %s and keeps the menu open".
 
@@ -2435,10 +2435,10 @@ Called from MenuFilterRoot.test.tsx.
 
 ### NgpMenu › Focus Trap (WAI-ARIA compliance)
 
-1. `ngmenu-186` **should have data-focus-trap attribute when opened via mouse click** (browser; gap)
-   Missing: no menu test for this yet.
-2. `ngmenu-187` **should have data-focus-trap attribute when opened via keyboard** (browser; gap)
-   Missing: no menu test for this yet.
+1. `ngmenu-186` **should have data-focus-trap attribute when opened via mouse click** (browser; not applicable)
+   Not applicable: on 2026-12-12 the person decided that menu-next does not copy ng-primitives' `data-focus-trap` and `data-overlay` marker attributes; the menu has no focus trap.
+2. `ngmenu-187` **should have data-focus-trap attribute when opened via keyboard** (browser; not applicable)
+   Not applicable: on 2026-12-12 the person decided that menu-next does not copy ng-primitives' `data-focus-trap` and `data-overlay` marker attributes; the menu has no focus trap.
 3. `ngmenu-188` **should have tabindex="-1" on menu for focus management** (browser; covered)
    brain: "gives the menu its role and the name of its trigger".
 
@@ -2446,8 +2446,8 @@ Called from MenuFilterRoot.test.tsx.
 
 4. `ngmenu-189` **should render menu with role="menu"** (browser; covered)
    brain: "gives the menu its role and the name of its trigger".
-5. `ngmenu-190` **should have data-overlay attribute on menu** (browser; gap)
-   Missing: no menu test for this yet.
+5. `ngmenu-190` **should have data-overlay attribute on menu** (browser; not applicable)
+   Not applicable: on 2026-12-12 the person decided that menu-next does not copy ng-primitives' `data-focus-trap` and `data-overlay` marker attributes; the menu has no focus trap.
 
 ### NgpMenu › keyboard navigation
 
