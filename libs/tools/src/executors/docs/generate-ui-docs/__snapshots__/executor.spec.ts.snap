@@ -7960,6 +7960,10 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
         "models": [],
         "outputs": [
           {
+            "name": "checkedChangeDetails",
+            "type": "BrnMenuCheckedChangeDetails",
+          },
+          {
             "name": "checkedChange",
             "type": "boolean",
           },
@@ -8093,6 +8097,10 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
         ],
         "models": [],
         "outputs": [
+          {
+            "name": "valueChangeDetails",
+            "type": "BrnMenuRadioValueChangeDetails<Value>",
+          },
           {
             "name": "valueChange",
             "type": "Value",
@@ -10260,6 +10268,10 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
         "models": [],
         "outputs": [
           {
+            "name": "checkedChangeDetails",
+            "type": "BrnMenuCheckedChangeDetails",
+          },
+          {
             "name": "checkedChange",
             "type": "boolean",
           },
@@ -10410,6 +10422,10 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
         ],
         "models": [],
         "outputs": [
+          {
+            "name": "valueChangeDetails",
+            "type": "BrnMenuRadioValueChangeDetails<Value>",
+          },
           {
             "name": "valueChange",
             "type": "Value",
