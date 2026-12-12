@@ -86,6 +86,12 @@ describe('BrnSubmenu', () => {
 		await press('{Enter}');
 	}
 
+	async function tap(target: HTMLElement, pointerType: 'touch' | 'pen'): Promise<void> {
+		target.dispatchEvent(new PointerEvent('pointerdown', { pointerType, bubbles: true }));
+		target.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }));
+		await settle(fixture);
+	}
+
 	async function hoverOpen(id: string, from: string | null = null): Promise<void> {
 		hover(get(id), from === null ? null : get(from));
 		await settle(fixture, 70);
@@ -224,6 +230,23 @@ describe('BrnSubmenu', () => {
 			expect(find('recent-menu')).toBeNull();
 			expect(get('recent').getAttribute('aria-expanded')).toBe('false');
 			expect(get('menu').hasAttribute('data-open')).toBe(true);
+		});
+
+		it('closes a submenu that a tap opened on a second tap, also when it opens on hover', async () => {
+			await openRoot();
+			await tap(get('recent'), 'touch');
+			expect(get('recent-menu').hasAttribute('data-open')).toBe(true);
+			await tap(get('recent'), 'touch');
+			expect(find('recent-menu')).toBeNull();
+			expect(get('menu').hasAttribute('data-open')).toBe(true);
+		});
+
+		it('keeps a submenu that opens on hover open on a second pen press, as for a mouse', async () => {
+			await openRoot();
+			await tap(get('recent'), 'pen');
+			expect(get('recent-menu').hasAttribute('data-open')).toBe(true);
+			await tap(get('recent'), 'pen');
+			expect(get('recent-menu').hasAttribute('data-open')).toBe(true);
 		});
 
 		it('does not open from a disabled trigger [menu-536, ngmenu-213]', async () => {

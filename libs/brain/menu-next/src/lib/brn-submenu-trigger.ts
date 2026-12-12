@@ -122,7 +122,7 @@ export class BrnSubmenuTrigger implements OnInit, OnDestroy {
 			this._openWithKeyboard('first');
 			return;
 		}
-		const hovers = this._lastPointer === 'mouse' && this.openOnHover();
+		const hovers = this._lastPointer !== 'touch' && this.openOnHover();
 		if (this._open() && hovers) return;
 		if (hovers) {
 			this._submenu.popover.send({ type: 'hover-enter', trigger, delay: 0, via: 'hover', warm: false });

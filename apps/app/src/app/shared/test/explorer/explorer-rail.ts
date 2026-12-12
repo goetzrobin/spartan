@@ -174,22 +174,24 @@ const REPOSITORY = 'https://github.com/spartan-ng/spartan';
 				</hlm-avatar>
 			</button>
 			<hlm-dropdown-menu-content class="w-60" *hlmDropdownMenuPortal>
-				<hlm-dropdown-menu-label>spartan/ui</hlm-dropdown-menu-label>
-				<a hlmDropdownMenuItem [href]="_repository" target="_blank" rel="noopener">
-					<ng-icon name="lucideGithub" />
-					Repository
-					<ng-icon name="lucideExternalLink" class="ms-auto opacity-60" />
-				</a>
-				<a hlmDropdownMenuItem [href]="_stories" target="_blank" rel="noopener">
-					<ng-icon name="lucideLayers" />
-					Stories (apps/ui-stories)
-					<ng-icon name="lucideExternalLink" class="ms-auto opacity-60" />
-				</a>
-				<a hlmDropdownMenuItem [href]="_parity" target="_blank" rel="noopener">
-					<ng-icon name="lucideFlaskConical" />
-					Parity map
-					<ng-icon name="lucideExternalLink" class="ms-auto opacity-60" />
-				</a>
+				<hlm-dropdown-menu-group>
+					<hlm-dropdown-menu-label>spartan/ui</hlm-dropdown-menu-label>
+					<a hlmDropdownMenuItem [href]="_repository" target="_blank" rel="noopener">
+						<ng-icon name="lucideGithub" />
+						Repository
+						<ng-icon name="lucideExternalLink" class="ms-auto opacity-60" />
+					</a>
+					<a hlmDropdownMenuItem [href]="_stories" target="_blank" rel="noopener">
+						<ng-icon name="lucideLayers" />
+						Stories (apps/ui-stories)
+						<ng-icon name="lucideExternalLink" class="ms-auto opacity-60" />
+					</a>
+					<a hlmDropdownMenuItem [href]="_parity" target="_blank" rel="noopener">
+						<ng-icon name="lucideFlaskConical" />
+						Parity map
+						<ng-icon name="lucideExternalLink" class="ms-auto opacity-60" />
+					</a>
+				</hlm-dropdown-menu-group>
 				<hlm-dropdown-menu-separator />
 				<a hlmDropdownMenuItem href="/">
 					<ng-icon name="lucideBookOpen" />

@@ -32,7 +32,7 @@ function isInert(element: Element): boolean {
 				<ng-container brnSubmenu>
 					<button brnSubmenuTrigger [delay]="0" data-testid="submenu-trigger">More</button>
 					<div brnMenuContent *brnMenuPortal data-testid="submenu">
-						<button brnMenuItem data-testid="submenu-item">Sub item</button>
+						<button brnMenuItem data-testid="submenu-item" (click)="subClicks.set(subClicks() + 1)">Sub item</button>
 					</div>
 				</ng-container>
 			</div>
@@ -43,6 +43,7 @@ class ModalHost {
 	public readonly modal = signal(true);
 	public readonly open = signal(false);
 	public readonly pageClicks = signal(0);
+	public readonly subClicks = signal(0);
 }
 
 describe('BrnMenu modal', () => {
@@ -114,6 +115,13 @@ describe('BrnMenu modal', () => {
 		const submenu = await openSubmenu();
 		expect(isInert(get('page-button'))).toBe(true);
 		expect(isInert(submenu)).toBe(false);
+		await userEvent.click(get('submenu-item'));
+		await settle(fixture);
+		expect(host.subClicks()).toBe(1);
+		expect(find('submenu')).toBeNull();
+		expect(find('menu')).toBeNull();
+		expect(host.pageClicks()).toBe(0);
+		expect(focused()).toBe('trigger');
 	});
 
 	it('closes only the submenu on a click in the root menu [ngmenu-173]', async () => {
