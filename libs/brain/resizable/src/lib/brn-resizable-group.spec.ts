@@ -312,4 +312,26 @@ describe('BrnResizableGroup', () => {
 			),
 		).toEqual([35, 65]);
 	});
+	const press = (handle: HTMLElement, key: string, shiftKey = false) =>
+		handle.dispatchEvent(new KeyboardEvent('keydown', { key, shiftKey, bubbles: true, cancelable: true }));
+
+	it('resizes by 1 with an arrow key and by 10 with Shift and an arrow key [rsz-11]', async () => {
+		const { handle, detectChanges, fixture } = await setup();
+
+		press(handle, 'ArrowRight');
+		detectChanges();
+		expectLayout(fixture.componentInstance.layout(), [51, 49]);
+
+		press(handle, 'ArrowRight', true);
+		detectChanges();
+		expectLayout(fixture.componentInstance.layout(), [61, 39]);
+	});
+
+	it.each(['Enter', ' '])('collapses the collapsible panel before the handle with %j [rsz-13]', async (key) => {
+		const { handle, detectChanges, fixture } = await setup();
+
+		press(handle, key);
+		detectChanges();
+		expectLayout(fixture.componentInstance.layout(), [0, 100]);
+	});
 });

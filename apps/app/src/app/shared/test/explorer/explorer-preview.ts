@@ -37,13 +37,12 @@ import { ExplorerStore } from './explorer-store';
 			</div>
 			@if (_store.state().preview.kind !== 'ready') {
 				<div
-					class="text-muted-foreground pointer-events-none absolute inset-x-0 top-3 flex justify-center"
+					class="bg-background/40 text-muted-foreground absolute inset-0 flex items-center justify-center backdrop-blur-sm"
+					role="status"
 					data-explorer="preview-loading"
 				>
-					<span class="bg-background/90 flex items-center gap-2 rounded-full border px-3 py-1 text-xs shadow-sm">
-						<hlm-spinner class="size-3" />
-						Loading the story…
-					</span>
+					<hlm-spinner class="text-[length:--spacing(8)]" />
+					<span class="sr-only">Loading the story…</span>
 				</div>
 			}
 		}

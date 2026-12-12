@@ -1,3 +1,4 @@
+import { itemAt } from '@spartan-ng/brain/testing';
 import { brnDefaultContext } from './brn-popover-context';
 import { brnPopoverActiveTrigger, brnPopoverTriggerStatus } from './brn-popover-derived';
 import type { BrnPopoverContext, BrnPopoverEvent, BrnPopoverState, BrnPopoverStep } from './brn-popover-model';
@@ -40,8 +41,8 @@ describe('BrnPopover model, several triggers', () => {
 		'a %s press opens and a second press closes; other triggers stay inactive [detached-6, detached-7]',
 		(input) => {
 			const { state, steps } = run([press(T1, input), press(T1, input)]);
-			expect(brnPopoverActiveTrigger(steps[0].state)).toBe(T1);
-			expect(brnPopoverTriggerStatus(steps[0].state, T3)).toBe('inactive');
+			expect(brnPopoverActiveTrigger(itemAt(steps, 0, 'steps').state)).toBe(T1);
+			expect(brnPopoverTriggerStatus(itemAt(steps, 0, 'steps').state, T3)).toBe('inactive');
 			expect(state).toMatchObject({ kind: 'closing', reason: 'trigger-press' });
 		},
 	);
@@ -60,7 +61,10 @@ describe('BrnPopover model, several triggers', () => {
 			{ type: 'hover-leave', closeDelay: 0, from: { kind: 'popup' }, via: 'hover' },
 			{ type: 'program-close' },
 		]);
-		expect(steps[1].state).toMatchObject({ kind: 'open', mode: { kind: 'hovering', phase: 'impatient' } });
+		expect(itemAt(steps, 1, 'steps').state).toMatchObject({
+			kind: 'open',
+			mode: { kind: 'hovering', phase: 'impatient' },
+		});
 		expect(state.kind).toBe('closing');
 	});
 
@@ -82,19 +86,19 @@ describe('BrnPopover model, several triggers', () => {
 
 	it('an Escape close reports the trigger it was opened from [detached-conformance-3]', () => {
 		const { steps } = run([press(T2), escape]);
-		expect(steps[1].request).toEqual({ open: false, reason: 'escape-key', trigger: T2 });
+		expect(itemAt(steps, 1, 'steps').request).toEqual({ open: false, reason: 'escape-key', trigger: T2 });
 	});
 
 	it('after the opening trigger is removed it stays open, and a close reports no trigger [detached-conformance-4]', () => {
 		const { steps } = run([press(T2), { type: 'trigger-removed', trigger: T2 }, escape]);
-		expect(steps[1].state.kind).toBe('open');
-		expect(steps[2].request).toEqual({ open: false, reason: 'escape-key', trigger: null });
+		expect(itemAt(steps, 1, 'steps').state.kind).toBe('open');
+		expect(itemAt(steps, 2, 'steps').request).toEqual({ open: false, reason: 'escape-key', trigger: null });
 	});
 
 	it('opening by code with a trigger makes that trigger active [detached-conformance-11]', () => {
 		const { steps } = run([{ type: 'program-open', trigger: T2 }, { type: 'program-close' }]);
-		expect(brnPopoverActiveTrigger(steps[0].state)).toBe(T2);
-		expect(steps[1].state.kind).toBe('closing');
+		expect(brnPopoverActiveTrigger(itemAt(steps, 0, 'steps').state)).toBe(T2);
+		expect(itemAt(steps, 1, 'steps').state.kind).toBe('closing');
 	});
 	it('a controlled triggerId marks that trigger active when the parent opens it [detached-conformance-6]', () => {
 		const context = { ...brnDefaultContext(true), triggerId: T2 };
@@ -112,15 +116,15 @@ describe('BrnPopover model, several triggers', () => {
 
 	it('switching triggers changes the active trigger the payload is read from [detached-conformance-2]', () => {
 		const { steps } = run([press(T1), press(T2)]);
-		expect(brnPopoverActiveTrigger(steps[0].state)).toBe(T1);
-		expect(brnPopoverActiveTrigger(steps[1].state)).toBe(T2);
-		expect(steps[1].state.kind).toBe('open');
+		expect(brnPopoverActiveTrigger(itemAt(steps, 0, 'steps').state)).toBe(T1);
+		expect(brnPopoverActiveTrigger(itemAt(steps, 1, 'steps').state)).toBe(T2);
+		expect(itemAt(steps, 1, 'steps').state.kind).toBe('open');
 	});
 
 	it('after a switch, the focus guards follow the new trigger and the close reports it [detached-23]', () => {
 		const { steps } = run([press(T1), press(T2), { type: 'focus-guard', guard: 'before-trigger' }]);
-		expect(brnPopoverTriggerStatus(steps[1].state, T1)).toBe('inactive');
-		expect(steps[2].request).toMatchObject({ open: false, trigger: T2 });
+		expect(brnPopoverTriggerStatus(itemAt(steps, 1, 'steps').state, T1)).toBe('inactive');
+		expect(itemAt(steps, 2, 'steps').request).toMatchObject({ open: false, trigger: T2 });
 	});
 });
 
@@ -166,7 +170,7 @@ describe('BrnPopover model, a removed owner closes when the context says so', ()
 		expect(state).toMatchObject({ kind: 'open', owner: { trigger: T1 } });
 	});
 
-	it('detaches the removed owner when the close is refused, and forgets a pending switch to it', () => {
+	it('detaches the removed owner, uses up its close number and forgets a pending switch when refused', () => {
 		const opened = run([press(), enter(T2)], closing).state;
 		const step = nextBrnPopoverState(opened, { type: 'trigger-removed', trigger: T1 }, closing);
 		expect(step.request).toEqual({ open: false, reason: 'none', trigger: T1 });
@@ -174,9 +178,33 @@ describe('BrnPopover model, a removed owner closes when the context says so', ()
 		expect(removedPending.request).toBeNull();
 		expect(step.request === null ? null : step.refused).toEqual({
 			kind: 'step',
-			state: { ...opened, owner: { kind: 'program', trigger: null, fallback: null, removed: T1 } },
-			commands: [],
+			state: { ...opened, owner: { kind: 'program', trigger: null, fallback: null, removed: T1 }, closes: 1 },
+			commands: [{ type: 'owner-changed', change: { kind: 'unowned-open' } }],
 		});
+	});
+
+	it('stays open when the old owner is removed while the trigger id waits for its trigger, and closes when that trigger goes', () => {
+		const pendingT2: BrnPopoverEvent = { type: 'trigger-id-input', target: { kind: 'unmounted', trigger: T2 } };
+		const { steps, state } = run(
+			[
+				press(),
+				pendingT2,
+				{ type: 'trigger-removed', trigger: T1 },
+				{ type: 'trigger-mounted', trigger: T2 },
+				{ type: 'trigger-removed', trigger: T2 },
+			],
+			closing,
+		);
+		expect(steps[1]?.state).toMatchObject({ kind: 'open', owner: { trigger: T1 }, pendingTrigger: T2 });
+		expect(steps[2]?.request).toBeNull();
+		expect(steps[2]?.state).toMatchObject({
+			kind: 'open',
+			owner: { kind: 'program', trigger: null, fallback: null, removed: T1 },
+			pendingTrigger: T2,
+		});
+		expect(steps[3]?.state).toMatchObject({ kind: 'open', owner: { trigger: T2 }, pendingTrigger: null });
+		expect(steps[4]?.request).toEqual({ open: false, reason: 'none', trigger: T2 });
+		expect(state).toMatchObject({ kind: 'closing', reason: 'none', cause: 'dismissed' });
 	});
 
 	it('leaves the popover as it was when any other request is refused', () => {
@@ -280,5 +308,37 @@ describe('BrnPopover model, a hover leave while closed or closing', () => {
 			kind: 'closing',
 			pendingOpen: null,
 		});
+	});
+});
+
+describe('BrnPopover model, a reopen by the open input after a close by it', () => {
+	const controlled = brnDefaultContext(true);
+	const opened: BrnPopoverEvent = { type: 'open-input', open: true };
+	const closed: BrnPopoverEvent = { type: 'open-input', open: false };
+	const exited: BrnPopoverEvent = { type: 'exit-finished' };
+	const hoverThenPropClose = [enter(), openTimer, opened, patient, closed];
+
+	it('keeps the popup open when the last hovered trigger is pressed [detached-12]', () => {
+		const { state, steps } = run([...hoverThenPropClose, exited, opened, press(T1)], controlled);
+		expect(steps[6]?.state).toMatchObject({ kind: 'open', mode: { kind: 'hovering', phase: 'held' } });
+		expect(steps[6]?.commands).not.toContainEqual(expect.objectContaining({ timer: 'patient-click' }));
+		expect(steps[7]?.request).toBeNull();
+		expect(state).toMatchObject({ kind: 'open', mode: { kind: 'pinned', since: 'early-click' } });
+	});
+
+	it('keeps it the same way when the reopen comes before the exit ends [detached-12]', () => {
+		const { state, steps } = run([...hoverThenPropClose, opened, press(T1)], controlled);
+		expect(steps[6]?.request).toBeNull();
+		expect(state).toMatchObject({ kind: 'open', mode: { kind: 'pinned', since: 'early-click' } });
+	});
+
+	it('closes on the press when the earlier close was asked for, not made by the input', () => {
+		const { steps } = run([enter(), openTimer, opened, patient, escape, closed, exited, opened, press(T1)], controlled);
+		expect(steps[8]?.request).toMatchObject({ open: false, reason: 'trigger-press' });
+	});
+
+	it('closes on the press when the popup closed by the input had been opened by a press', () => {
+		const { steps } = run([press(T1), opened, closed, exited, opened, press(T1)], controlled);
+		expect(steps[5]?.request).toMatchObject({ open: false, reason: 'trigger-press' });
 	});
 });

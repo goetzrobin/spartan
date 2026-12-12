@@ -84,21 +84,34 @@ export const rule = ESLintUtils.RuleCreator(() => __filename)<[], Messages>({
 		},
 		schema: [],
 		messages: {
-			defaultExport: 'A story file has exactly one `export default defineStories({ ... })` with an object literal.',
-			noStories: 'A story file exports at least one story.',
+			defaultExport:
+				'The story file has no single default export of an object literal. The test page generator reads only that shape. Fix: write one `export default defineStories({ ... })` with an object literal.',
+			noStories:
+				'The story file exports no story. A story file without stories generates no test page. Fix: add a story such as `export const Default: Story<T> = { ... }`.',
 			onlyStoryExports:
-				'A story file exports only its stories. Keep helpers in the file without `export`, or move them to a library.',
-			storyShape: 'Write a story as `export const Name: Story<T> = { ... }`, one per statement.',
-			storyName: 'Story `{{name}}` must be PascalCase: its id `{{id}}` comes from the name.',
-			duplicateId: 'Story `{{name}}` has the same id `{{id}}` as `{{other}}`.',
-			unknownKey: '`{{key}}` is not part of the story format ({{hint}}). Allowed: {{allowed}}.',
-			titleLiteral: 'The title is a string literal.',
-			titleMatchesFile: 'The title `{{title}}` has the id `{{id}}`, so the file is `{{id}}.stories.ts`.',
-			renderShape: '`render` is an inline function that returns `{ props?, template }` as an object literal.',
-			renderKey: '`render` returns only `props` and `template`, not `{{key}}`.',
-			templateString: 'The template is a string or a template literal.',
-			storybookImport: 'Import the story types from `../src/story`, not from Storybook.',
-			notesShape: '`notes` is `{ try: string, expect: string }` with string literals, which the generator copies.',
+				'The story file exports something that is not a story. The test page generator reads every export as a story. Fix: drop `export` from the helper, or move it to a library.',
+			storyShape:
+				'This story is not one `export const` statement with a type. The test page generator reads only that shape. Fix: write `export const Name: Story<T> = { ... }`, one per statement.',
+			storyName:
+				'Story `{{name}}` is not PascalCase. Its id `{{id}}` comes from the name. Fix: rename it in PascalCase, such as `MyStory`.',
+			duplicateId:
+				'Story `{{name}}` has the same id `{{id}}` as `{{other}}`. Two stories with one id generate one test page. Fix: rename `{{name}}`.',
+			unknownKey:
+				'`{{key}}` is not part of the story format ({{hint}}). The test page generator would drop it. Fix: use only the allowed keys `{{allowed}}`.',
+			titleLiteral:
+				"The title is not a string literal. The test page generator reads the title without running the file. Fix: write the title as a string literal, such as `title: 'Popover'`.",
+			titleMatchesFile:
+				'The title `{{title}}` does not match the file name. Its id `{{id}}` names the file. Fix: rename the file to `{{id}}.stories.ts`.',
+			renderShape:
+				'`render` is not an inline function that returns an object literal. The test page generator reads `props` and `template` without running it. Fix: write `render: (args) => ({ props, template })`.',
+			renderKey:
+				'`render` returns `{{key}}`. The test page generator copies only `props` and `template`. Fix: remove `{{key}}` from the returned object.',
+			templateString:
+				'The template is not a string or a template literal. The test page generator copies the template as text. Fix: write `template` as a string literal or a template literal.',
+			storybookImport:
+				"The story types are imported from Storybook. The test page generator reads the repo's own story types. Fix: import them from `../src/story`.",
+			notesShape:
+				"`notes` is not an object of string literals. The test page generator copies the notes as text. Fix: write `notes: { try: '...', expect: '...' }` with string literals.",
 		},
 	},
 	defaultOptions: [],

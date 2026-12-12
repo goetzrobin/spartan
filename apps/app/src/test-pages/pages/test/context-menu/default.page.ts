@@ -5,8 +5,9 @@ import { Component } from '@angular/core';
 import { NgIcon } from '@ng-icons/core';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmContextMenuImports } from '@spartan-ng/helm/context-menu';
-import { HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu';
-import { applyTestArgs } from '../../../../app/shared/test/test-args';
+import { HlmDropdownMenu, HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu';
+import type { StoryArgs } from '../../../../app/shared/test/story-args';
+import { applyTestArgs, nullable, optional, textArg } from '../../../../app/shared/test/test-args';
 import { SpartanTestShell } from '../../../../app/shared/test/test-shell';
 
 export const routeMeta: RouteMeta = {
@@ -96,9 +97,11 @@ export const routeMeta: RouteMeta = {
 	`,
 })
 export default class ContextMenuDefaultTestPage {
-	protected sideOffset: any = '1';
+	public sideOffset: StoryArgs<HlmDropdownMenu>['sideOffset'] = '1';
 
 	constructor() {
-		applyTestArgs(this, ['sideOffset']);
+		applyTestArgs<ContextMenuDefaultTestPage>(this, {
+			sideOffset: optional(nullable(textArg)),
+		});
 	}
 }

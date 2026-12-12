@@ -14,7 +14,7 @@ import {
 	input,
 	signal,
 } from '@angular/core';
-import { BrnPopoverIds, type BrnTriggerId } from '@spartan-ng/brain/popover-next';
+import { BrnPopoverIds, type BrnTriggerId, provideBrnFormIsolation } from '@spartan-ng/brain/popover-next';
 import { BrnNavigationMenu, type BrnNavigationMenuItemRef, brnNavigationMenuParent } from './brn-navigation-menu';
 import { BrnNavigationMenuKeptPanel } from './brn-navigation-menu-panel-view';
 
@@ -41,7 +41,7 @@ export class BrnNavigationMenuItem implements OnDestroy {
 		keepMounted: () => this.content()?.keepMounted() ?? false,
 	};
 	public readonly isActive = computed(() => this._menu.active() === this.ref);
-	private readonly _unregister = this._menu.register(this.ref);
+	private readonly _unregister = this._menu.registry.registerItem(this.ref);
 
 	ngOnDestroy(): void {
 		this._unregister();
@@ -58,7 +58,10 @@ export function injectBrnNavigationMenuPanel(): BrnNavigationMenuItemRef | null 
 	return inject(BRN_NAVIGATION_MENU_PANEL, { optional: true });
 }
 
-@Directive({ selector: 'ng-template[brnNavigationMenuContent]', providers: [provideBrnNavigationMenuPanel()] })
+@Directive({
+	selector: 'ng-template[brnNavigationMenuContent]',
+	providers: [provideBrnNavigationMenuPanel(), provideBrnFormIsolation()],
+})
 export class BrnNavigationMenuContent implements OnChanges, OnDestroy {
 	public readonly keepMounted = input<boolean, unknown>(false, { transform: booleanAttribute });
 
@@ -70,7 +73,7 @@ export class BrnNavigationMenuContent implements OnChanges, OnDestroy {
 	private readonly _menu = inject(BrnNavigationMenu);
 	public readonly template = inject<TemplateRef<unknown>>(TemplateRef);
 	private readonly _container = inject(ViewContainerRef);
-	private readonly _inline = computed(() => this._menu.keptHost() === null);
+	private readonly _inline = computed(() => this._menu.registry.keptHost() === null);
 
 	constructor() {
 		this._item.content.set(this);

@@ -56,6 +56,13 @@
 			"options": {
 				"configFile": "libs/tools/vite.config.mts"
 			}
+		},
+		"typecheck": {
+			"executor": "nx:run-commands",
+			"options": {
+				"commands": ["tsc -p libs/tools/tsconfig.lib.json --noEmit", "tsc -p libs/tools/tsconfig.spec.json --noEmit"],
+				"parallel": false
+			}
 		}
 	}
 }

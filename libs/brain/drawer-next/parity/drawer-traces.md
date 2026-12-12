@@ -5,6 +5,7 @@ Sources, each test listed once:
 - Base UI `packages/react/src/drawer`, commit c89b313. Ids `drw-<n>`. The drawer tests call no shared suite; `describeConformance` is one line per file, under Not applicable.
 - ng-primitives, commit 9c4c57d, has no drawer and nothing drawer-like. Its only swipe is the toast's swipe to dismiss, which is a toast trace. No ids.
 - shadcn's drawer is built on vaul. Vaul is not checked out, so its tests are not listed here.
+- 1.x tests of the drawer, commit 1018df53. Ids `old-drw-<n>`, in the last part.
 
 There is no `-next` drawer yet. It will live in `libs/brain/drawer-next`, with its styled form in `libs/helm/drawer-next` and its browser tests in `apps/ui-e2e/src/drawer-next`. The legacy drawer (`libs/brain/drawer`, `libs/helm/drawer`) will be replaced, so its tests carry no tags. The legacy drawer has a `direction` input and a handle that closes on a drag; it has no snap points, swipe area, provider, indent or virtual keyboard provider.
 
@@ -407,3 +408,18 @@ The virtual keyboard provider keeps a focused field in a drawer visible above th
 13. `drw-279` **clears kept-mounted swipe state before descendant layout effects on reopen** (react-only: DrawerViewport.test.tsx, the order of React layout and passive effects)
 14. `drw-280` **clears nested progress before descendant layout effects when the child closes** (react-only: DrawerViewport.test.tsx, the order of React layout and passive effects)
 15. `drw-281` **clears provider and backdrop swipe state during layout teardown** (react-only: DrawerViewport.test.tsx, the order of React layout and passive effects on unmount)
+
+## 1.x
+
+Every 1.x test of the drawer, once, under its spec file, with its title word for word. The drawer is still on its 1.x code and its rewrite has not started, so every trace here is open: it is done when a test of the rewrite carries its id, or when its note says `breaking <migration>:<row>` and that row is in the 1.x migration.
+
+<!-- prettier-ignore -->
+### libs/helm/drawer/src/lib/__tests__/hlm-drawer.spec.ts
+
+1. `old-drw-1` **opens with content and a (modal) backdrop, and closes via the close button** (browser)
+2. `old-drw-2` **closes on Escape** (browser)
+3. `old-drw-3` **anchors to the bottom edge by default** (browser)
+4. `old-drw-4` **anchors to the right edge when direction="right"** (browser)
+5. `old-drw-5` **anchors to the left edge when direction="left"** (browser)
+6. `old-drw-6` **anchors to the top edge when direction="top"** (browser)
+7. `old-drw-7` **uses the nested drawer direction instead of the parent drawer direction** (browser)

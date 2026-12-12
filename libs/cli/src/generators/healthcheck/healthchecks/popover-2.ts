@@ -1,6 +1,7 @@
 import { readJson, type Tree, visitNotIgnoredFiles } from '@nx/devkit';
 import { basename } from 'node:path';
 import * as semver from 'semver';
+import { ownedHelmCopies } from '../../../utils/helm-files';
 import { type Healthcheck, HealthcheckSeverity } from '../healthchecks';
 import map from '../migrations/popover-1x.json';
 import { lineOf, scanTemplateTags, type TemplateAttribute, type TemplateTag } from '../utils/template-tags';
@@ -78,6 +79,7 @@ const ROOT_MEMBERS = new Set([
 	...['offsetX', 'state', 'restoreFocus', 'stateChanged'],
 ]);
 const PORTALS = /\*(brnPopoverContent|brnPopoverPortal|hlmPopoverPortal)\b|<ng-template\b[^>]*\bbrnPopoverContent\b/;
+const PORTAL_NAMES = ['brnPopoverContent', 'brnPopoverPortal', 'hlmPopoverPortal'];
 const VOID = new Set([
 	'area',
 	'base',
@@ -114,6 +116,7 @@ export const POPOVER_ROWS_COVERED: string[] = [
 	'attr-data-state',
 	'sym-provide-config',
 	'root-element',
+	'form-isolation',
 ];
 
 const has = (tag: TemplateTag, ...names: string[]) =>
@@ -146,6 +149,10 @@ export function findPopoverMigrations(text: string): PopoverFinding[] {
 			if (kind === 'star' && ['brnPopoverContent', 'brnPopoverPortal', 'hlmPopoverPortal'].includes(name)) {
 				const context = /\blet\s+([A-Za-z_$][\w$]*)/.exec(value ?? '');
 				if (context) contexts.add(context[1]);
+			}
+			const portal = kind === 'star' || tag.name === 'ng-template';
+			if (portal && PORTAL_NAMES.includes(name) && insideForm(text, attribute.start)) {
+				add('form-isolation', attribute.start, `${raw} inside a <form>`);
 			}
 			if (kind === 'star' && name === 'brnPopoverContent') {
 				const edits = helmContent
@@ -332,6 +339,12 @@ function symbols(text: string, add: (row: string, offset: number, found: string,
 	}
 }
 
+/** A <form> opened before the offset and not closed yet, in the same file. */
+function insideForm(text: string, offset: number): boolean {
+	const before = text.slice(0, offset);
+	return (before.match(/<form\b/g)?.length ?? 0) > (before.match(/<\/form\s*>/g)?.length ?? 0);
+}
+
 function escape(text: string): string {
 	return text.replace(/[$]/g, '\\$&');
 }
@@ -349,9 +362,14 @@ function applyEdits(text: string, findings: PopoverFinding[]): string {
 	return edits.reduce((result, edit) => result.slice(0, edit.start) + edit.text + result.slice(edit.end), text);
 }
 
-/** Files named `hlm-*` are the helm components the CLI generated. The CLI replaces them; nobody migrates them by hand. */
-function isMigratable(file: string): boolean {
-	return (file.endsWith('.ts') || file.endsWith('.html')) && !basename(file).startsWith('hlm-');
+/**
+ * Files named `hlm-*` are the helm components the CLI generated. The CLI replaces them; nobody migrates
+ * them by hand. A helm copy the `Helm copies` check owns is left alone whatever its name.
+ */
+function migratable(tree: Tree): (file: string) => boolean {
+	const owned = ownedHelmCopies(tree);
+	return (file) =>
+		(file.endsWith('.ts') || file.endsWith('.html')) && !basename(file).startsWith('hlm-') && !owned(file);
 }
 
 /** The new popover ships with 2.0, so there is nothing to migrate to before that. */
@@ -370,6 +388,7 @@ export const popover2Healthcheck: Healthcheck = {
 		const reason = skipReason(tree);
 		if (reason) return skip(reason);
 
+		const isMigratable = migratable(tree);
 		visitNotIgnoredFiles(tree, '/', (file) => {
 			const contents = isMigratable(file) ? tree.read(file, 'utf-8') : null;
 			if (!contents || !contents.toLowerCase().includes('popover')) return;
@@ -381,6 +400,7 @@ export const popover2Healthcheck: Healthcheck = {
 	fix(tree) {
 		if (skipReason(tree)) return false;
 
+		const isMigratable = migratable(tree);
 		visitNotIgnoredFiles(tree, '/', (file) => {
 			const contents = isMigratable(file) ? tree.read(file, 'utf-8') : null;
 			if (!contents || !contents.toLowerCase().includes('popover')) return;

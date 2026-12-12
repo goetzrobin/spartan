@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
@@ -37,6 +38,19 @@ describe('affected components (against this repo)', () => {
 		const result = affectedComponents(root, ['apps/ui-e2e/src/support/index.ts']);
 		assert.equal(result.all, true);
 		assert.deepEqual(result.components, listComponents(root));
+	});
+
+	it('selects everything when the app bootstrap, which sets up hydration, changes', () => {
+		for (const file of [
+			'apps/app/src/app.config.ts',
+			'apps/app/src/app.config.server.ts',
+			'apps/app/src/main.ts',
+			'apps/app/src/main.server.ts',
+			'apps/app/src/utils/hydration-test-routes.ts',
+		]) {
+			assert.ok(existsSync(path.join(root, file)), `${file} exists`);
+			assert.equal(affectedComponents(root, [file]).all, true, file);
+		}
 	});
 
 	it('selects a component when its own page or test changes', () => {

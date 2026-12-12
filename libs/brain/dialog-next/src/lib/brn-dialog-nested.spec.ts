@@ -104,6 +104,21 @@ describe('BrnDialog nested in a dialog', () => {
 		expect(get('parent').hasAttribute('data-nested-dialog-open')).toBe(false);
 	});
 
+	it('a press outside both dialogs closes only the nested one, as the parent is not topmost when it lands [dlg-28]', async () => {
+		await press('open-parent');
+		await press('open-child');
+		expect(count('parent')).toBe('1');
+
+		document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, composed: true, button: 0 }));
+		document.body.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, composed: true, button: 0 }));
+		document.body.dispatchEvent(new MouseEvent('click', { bubbles: true, composed: true, detail: 1 }));
+		await settle(fixture);
+
+		expect(find('child')).toBeNull();
+		expect(find('parent')).not.toBeNull();
+		expect(count('parent')).toBe('0');
+	});
+
 	it('keeps the count when a closed nested dialog is removed [dlg-98]', async () => {
 		fixture.componentInstance.keepChild.set(true);
 		await press('open-parent');

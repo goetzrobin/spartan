@@ -1,0 +1,85 @@
+import type {
+	BrnCloseRequest,
+	BrnPopoverContext,
+	BrnPopoverOwner,
+	BrnPopoverState,
+	BrnPopoverStep,
+} from './brn-popover-model';
+import { brnLastTrigger } from './brn-popover-owner';
+
+type OpenState = Extract<BrnPopoverState, { kind: 'open' }>;
+type ClosingState = Extract<BrnPopoverState, { kind: 'closing' }>;
+
+const BRN_UNASKED_CLOSE: Readonly<Omit<BrnCloseRequest, 'by'>> = {
+	reason: 'none',
+	focus: 'final',
+	cause: 'dismissed',
+	exit: 'unmount',
+	allowed: [],
+};
+
+export function brnUnaskedClose(owner: BrnPopoverOwner): BrnCloseRequest {
+	return { ...BRN_UNASKED_CLOSE, by: { kind: 'prop', keeps: owner } };
+}
+
+export function brnCloseNumber(state: BrnPopoverState): number | null {
+	switch (state.kind) {
+		case 'open':
+		case 'closing': {
+			return state.closes;
+		}
+		case 'closed':
+		case 'destroyed': {
+			return null;
+		}
+	}
+}
+
+export function brnHeldRequest(state: OpenState, close: number): OpenState {
+	const requested = state.closeRequested;
+	if (!requested?.allowed.includes(close)) return state;
+	return { ...state, closeRequested: { ...requested, exit: 'hold' } };
+}
+
+export function brnHeldClosing(state: ClosingState, close: number): ClosingState {
+	return state.allowed.includes(close) ? { ...state, exit: 'hold' } : state;
+}
+
+export function brnHeldClose(state: BrnPopoverState, close: number): BrnPopoverState {
+	switch (state.kind) {
+		case 'open': {
+			return brnHeldRequest(state, close);
+		}
+		case 'closing': {
+			return brnHeldClosing(state, close);
+		}
+		case 'closed':
+		case 'destroyed': {
+			return state;
+		}
+	}
+}
+
+export function finishClose(state: ClosingState, context: BrnPopoverContext, force: boolean): BrnPopoverStep {
+	if (state.exit === 'hold' && !force) {
+		return { state, commands: [], request: null };
+	}
+	const keep = context.keepMounted && !force;
+	return {
+		state: {
+			kind: 'closed',
+			openRequested: state.openRequested,
+			lastClose: { reason: state.reason, by: state.by },
+			lastTrigger: brnLastTrigger(state.owner),
+			kept: keep,
+			pendingOpen: state.pendingOpen,
+			closes: state.closes,
+		},
+		commands: [
+			{ type: 'stop-positioning' },
+			{ type: keep ? 'hide-view' : 'unmount-view' },
+			{ type: 'emit-change-complete', open: false },
+		],
+		request: null,
+	};
+}

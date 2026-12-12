@@ -1,4 +1,4 @@
-import { HlmAvatarImports } from '@spartan-ng/helm/avatar';
+import { HlmAvatarImports } from '@spartan-ng/helm/avatar-next';
 import { HlmBubbleImports } from '@spartan-ng/helm/bubble';
 import { HlmMessageImports } from '@spartan-ng/helm/message';
 import { HlmMessageScrollerImports } from '@spartan-ng/helm/message-scroller';

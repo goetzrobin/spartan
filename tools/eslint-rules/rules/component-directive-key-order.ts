@@ -11,6 +11,9 @@
 import type { TSESTree } from '@typescript-eslint/utils';
 import { ESLintUtils } from '@typescript-eslint/utils';
 
+/** A `key: value` member of an object literal (not a spread) whose key is a plain name. */
+type NamedProperty = Exclude<TSESTree.ObjectLiteralElement, TSESTree.SpreadElement> & { key: TSESTree.Identifier };
+
 export const RULE_NAME = 'component-directive-key-order';
 
 // Custom enforced order (applies to both @Component and @Directive)
@@ -41,9 +44,10 @@ export const rule = ESLintUtils.RuleCreator(() => __filename)({
 		fixable: 'code',
 		schema: [],
 		messages: {
-			templateLast: '`template` or `templateUrl` should be the last property in @Component/@Directive metadata.',
+			templateLast:
+				'`template` or `templateUrl` is not the last metadata property. The repo keeps one metadata order so every component and directive reads the same. Fix: move `template` / `templateUrl` to the end, or run `nx lint --fix`.',
 			incorrectOrder:
-				'Property "{{name}}" is not in the correct order. Expected order: selector, exportAs, imports, providers, viewProviders, changeDetection, hostDirectives, host, styleUrl|styles, template|templateUrl.',
+				'Metadata property "{{name}}" is out of order. The repo keeps one metadata order so every component and directive reads the same. Fix: order the properties `selector, exportAs, imports, providers, viewProviders, changeDetection, hostDirectives, host, styleUrl|styles, template|templateUrl`, or run `nx lint --fix`.',
 		},
 	},
 	defaultOptions: [],
@@ -52,7 +56,7 @@ export const rule = ESLintUtils.RuleCreator(() => __filename)({
 			// Match calls to @Component({...}) or @Directive({...})
 			'CallExpression[callee.name=/^(Component|Directive)$/] > ObjectExpression'(node: TSESTree.ObjectExpression) {
 				const properties = node.properties.filter(
-					(p): p is TSESTree.Property => p.type === 'Property' && p.key.type === 'Identifier',
+					(p): p is NamedProperty => p.type === 'Property' && p.key.type === 'Identifier',
 				);
 
 				if (properties.length <= 1) return;

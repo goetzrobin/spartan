@@ -33,6 +33,7 @@ export class HlmAlertDialogTrigger {}
 			inputs: [
 				'brnPopoverPortalContext: hlmAlertDialogPortalContext',
 				'brnPopoverPortalHandle: hlmAlertDialogPortalHandle',
+				'brnPopoverPortalContainer: hlmAlertDialogPortalContainer',
 			],
 		},
 	],

@@ -1,16 +1,23 @@
 import type { OutputEmitterRef, SimpleChange } from '@angular/core';
 import type { BrnInitialFocus, BrnPopoverChangeDetails } from './brn-popover-api';
-import { type BrnPopoverDecision, brnPopoverDecision } from './model/brn-popover-decision';
+import { brnCloseNumber } from './model/brn-popover-close-exit';
+import { BRN_FINAL_FOCUS_TRIGGER } from './model/brn-popover-context';
+import { type BrnPopoverDecision, type BrnRequestAnswer, brnPopoverDecision } from './model/brn-popover-decision';
+import type { BrnPopoverPositionerInstant } from './model/brn-popover-derived';
 import type {
 	BrnFocusLeaveElsewhere,
+	BrnHoverExitCommand,
 	BrnOwnerRemoved,
 	BrnPopoverChange,
 	BrnPopoverCommand,
 	BrnPopoverContext,
 	BrnPopoverStep,
+	BrnPopupPress,
 	BrnProgramPinRelease,
 	BrnTriggerPress,
 } from './model/brn-popover-model';
+import type { BrnPopoverOwnerChange } from './model/brn-popover-owner-change';
+import type { BrnPopoverFinalFocus } from './model/brn-popover-step-model';
 
 export type BrnPopoverAnnouncement = Extract<
 	BrnPopoverCommand,
@@ -22,6 +29,7 @@ export interface BrnPopoverBehavior {
 	closeOnOutsidePress(): boolean;
 	closeOnFocusOut(): boolean;
 	programPinReleasedBy(): BrnProgramPinRelease;
+	popupPress(): BrnPopupPress;
 	opensByDefault(): boolean;
 	ownerRemoved(): BrnOwnerRemoved;
 	unlistedTriggerPress(): BrnTriggerPress;
@@ -29,8 +37,14 @@ export interface BrnPopoverBehavior {
 	announces(): boolean;
 	announced(announcement: BrnPopoverAnnouncement): void;
 	initialFocus(): BrnInitialFocus;
+	finalFocus(): BrnPopoverFinalFocus;
 	role(): 'dialog' | 'alertdialog';
+	ownerChanged(change: BrnPopoverOwnerChange): void;
+	hoverExit(command: BrnHoverExitCommand): void;
+	positionerInstant(): BrnPopoverPositionerInstant;
 }
+
+export type { BrnPopoverOwnerChange } from './model/brn-popover-owner-change';
 
 export class BrnPopoverBehaviors implements BrnPopoverBehavior {
 	private _source: Partial<BrnPopoverBehavior> = {};
@@ -53,6 +67,10 @@ export class BrnPopoverBehaviors implements BrnPopoverBehavior {
 
 	public programPinReleasedBy(): BrnProgramPinRelease {
 		return this._source.programPinReleasedBy?.() ?? 'owner-leave';
+	}
+
+	public popupPress(): BrnPopupPress {
+		return this._source.popupPress?.() ?? 'pins';
 	}
 
 	public opensByDefault(): boolean {
@@ -83,8 +101,24 @@ export class BrnPopoverBehaviors implements BrnPopoverBehavior {
 		return this._source.initialFocus?.() ?? true;
 	}
 
+	public finalFocus(): BrnPopoverFinalFocus {
+		return this._source.finalFocus?.() ?? BRN_FINAL_FOCUS_TRIGGER;
+	}
+
 	public role(): 'dialog' | 'alertdialog' {
 		return this._source.role?.() ?? 'dialog';
+	}
+
+	public positionerInstant(): BrnPopoverPositionerInstant {
+		return this._source.positionerInstant?.() ?? { kind: 'engine' };
+	}
+
+	public ownerChanged(change: BrnPopoverOwnerChange): void {
+		this._source.ownerChanged?.(change);
+	}
+
+	public hoverExit(command: BrnHoverExitCommand): void {
+		this._source.hoverExit?.(command);
 	}
 
 	public dismissal(): Pick<
@@ -93,6 +127,7 @@ export class BrnPopoverBehaviors implements BrnPopoverBehavior {
 		| 'closeOnOutsidePress'
 		| 'closeOnFocusOut'
 		| 'programPinReleasedBy'
+		| 'popupPress'
 		| 'ownerRemoved'
 		| 'unlistedTriggerPress'
 		| 'focusLeaveElsewhere'
@@ -107,37 +142,70 @@ export class BrnPopoverBehaviors implements BrnPopoverBehavior {
 			closeOnOutsidePress: this.closeOnOutsidePress(),
 			closeOnFocusOut: this.closeOnFocusOut(),
 			programPinReleasedBy: this.programPinReleasedBy(),
+			popupPress: this.popupPress(),
 		};
 	}
 }
 
-export function brnCheckPopoverInputs(
-	handle: SimpleChange | undefined,
-	open: boolean | undefined,
-	defaultOpen: boolean,
-): void {
+export function brnCheckPopoverInputs(handle: SimpleChange | undefined): void {
 	if (handle !== undefined && !handle.firstChange) {
-		throw new Error("BrnPopover: a popover's handle cannot change once it is set.");
-	}
-	if (open !== undefined && defaultOpen) {
-		throw new Error('BrnPopover: use either [open] (controlled) or defaultOpen (uncontrolled), not both.');
+		throw new Error(
+			"BrnPopover: a popover's handle cannot change once it is set. " +
+				'The handle stays bound to the popover it was first given to. ' +
+				'Fix: set `handle` once, and render a new popover for another handle.',
+		);
 	}
 }
 
-function brnRequestAllowed(details: OutputEmitterRef<BrnPopoverChangeDetails>, request: BrnPopoverChange): boolean {
-	let cancelled = false;
+interface BrnRequestAsking {
+	readonly phase: 'asking' | 'answered';
+	readonly answer: BrnRequestAnswer;
+}
+
+const BRN_ALLOWED: BrnRequestAnswer = { kind: 'allowed', exit: 'unmount', propagation: 'stopped' };
+
+function brnHoldAnswer(answer: BrnRequestAnswer): BrnRequestAnswer {
+	switch (answer.kind) {
+		case 'allowed': {
+			return { ...answer, exit: 'hold' };
+		}
+		case 'refused': {
+			return answer;
+		}
+	}
+}
+
+function brnRequestAnswered(
+	details: OutputEmitterRef<BrnPopoverChangeDetails>,
+	request: BrnPopoverChange,
+	close: number | null,
+	holdLater: (close: number) => void,
+): BrnRequestAnswer {
+	let asking: BrnRequestAsking = { phase: 'asking', answer: BRN_ALLOWED };
 	details.emit({
 		...request,
 		cancel: () => {
-			cancelled = true;
+			if (asking.phase === 'asking') {
+				asking = { phase: 'asking', answer: { kind: 'refused', propagation: asking.answer.propagation } };
+			}
+		},
+		allowPropagation: () => {
+			if (asking.phase === 'asking') asking = { phase: 'asking', answer: { ...asking.answer, propagation: 'allowed' } };
+		},
+		preventUnmountOnClose: () => {
+			if (asking.phase === 'asking') asking = { phase: 'asking', answer: brnHoldAnswer(asking.answer) };
+			else if (close !== null) holdLater(close);
 		},
 	});
-	return !cancelled;
+	asking = { phase: 'answered', answer: asking.answer };
+	return asking.answer;
 }
 
 export function brnStepDecided(
 	details: OutputEmitterRef<BrnPopoverChangeDetails>,
 	step: BrnPopoverStep,
+	holdLater: (close: number) => void,
 ): BrnPopoverDecision {
-	return brnPopoverDecision(step, (request) => brnRequestAllowed(details, request));
+	const close = step.request?.open === false ? brnCloseNumber(step.state) : null;
+	return brnPopoverDecision(step, (request) => brnRequestAnswered(details, request, close, holdLater));
 }

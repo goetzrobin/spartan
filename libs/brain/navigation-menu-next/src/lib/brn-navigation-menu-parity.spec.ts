@@ -62,6 +62,7 @@ import { find, focused, get, settle } from './brn-navigation-menu-testing';
 			</nav>
 		</div>
 		<button data-testid="after" style="position: fixed; right: 0; bottom: 0">After</button>
+		<p data-testid="blank" style="position: fixed; left: 0; bottom: 0; margin: 0; padding: 8px">Blank</p>
 	`,
 })
 class Host {
@@ -189,6 +190,18 @@ describe('BrnNavigationMenu parity', () => {
 			expect(find('products-content')).not.toBeNull();
 		});
 
+		it('closes when the pointer leaves after a press on a link in a hover-opened popup [nav-35]', async () => {
+			await hover('products');
+			expect(find('products-content')).not.toBeNull();
+			await hover('one', 20);
+			pointer('one', 'pointerdown', 'mouse');
+			await settle(fixture);
+			expect(find('popup')).not.toBeNull();
+			await leave();
+			expect(find('popup')).toBeNull();
+			expect(get('products').getAttribute('aria-expanded')).toBe('false');
+		});
+
 		it('opens at once when the delay is 0 [ngnav-15]', async () => {
 			host.delay.set(0);
 			await settle(fixture);
@@ -214,6 +227,22 @@ describe('BrnNavigationMenu parity', () => {
 			await click('after');
 			expect(find('popup')).toBeNull();
 			expect(focused()).toBe('after');
+		});
+
+		it('a press outside on an element that takes no focus closes it and does not return focus to the trigger', async () => {
+			await click('products');
+			expect(focused()).toBe('one');
+			await click('blank');
+			expect(find('popup')).toBeNull();
+			expect(document.activeElement).toBe(document.body);
+		});
+
+		it('a press on the open trigger closes it and returns focus from the popup to the trigger', async () => {
+			await click('products');
+			expect(focused()).toBe('one');
+			await click('products');
+			expect(find('popup')).toBeNull();
+			expect(focused()).toBe('products');
 		});
 
 		it('stays open when a link loses focus without a related target [nav-13]', async () => {
@@ -390,6 +419,46 @@ describe('BrnNavigationMenu tabbing', () => {
 });
 
 @Component({
+	imports: [BrnNavigationMenuImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<nav brnNavigationMenu>
+			<ul brnNavigationMenuList>
+				<li brnNavigationMenuItem>
+					<button brnNavigationMenuTrigger data-testid="trigger">Trigger</button>
+					<ng-template brnNavigationMenuContent>
+						<p>Content</p>
+					</ng-template>
+				</li>
+			</ul>
+			<div *brnNavigationMenuPortal brnNavigationMenuPopup data-testid="popup">Popup</div>
+		</nav>
+		<button data-testid="after">After menu</button>
+	`,
+})
+class NoViewportHost {}
+
+describe('BrnNavigationMenu without a viewport', () => {
+	it('moves focus to the popup itself and keeps the menu open when Tab finds nothing to focus in it [nav-72]', async () => {
+		const fixture = TestBed.createComponent(NoViewportHost);
+		await settle(fixture);
+		get('trigger').focus();
+		await userEvent.click(get('trigger'));
+		await settle(fixture);
+		get('trigger').focus();
+		await userEvent.keyboard('{Tab}');
+		await settle(fixture);
+		expect(focused()).toBe('popup');
+		expect(get('trigger').getAttribute('aria-expanded')).toBe('true');
+		await userEvent.keyboard('{Tab}');
+		await settle(fixture);
+		expect(focused()).toBe('after');
+		expect(get('trigger').getAttribute('aria-expanded')).toBe('false');
+		fixture.destroy();
+	});
+});
+
+@Component({
 	imports: [BrnNavigationMenuImports, BrnPopoverImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
@@ -545,13 +614,13 @@ describe('BrnNavigationMenu in a scroll container', () => {
 		await settle(fixture);
 		await userEvent.click(get('trigger'));
 		await settle(fixture);
-		expect(get('popup').hasAttribute('data-anchor-hidden')).toBe(false);
+		expect(get('popup').parentElement?.hasAttribute('data-anchor-hidden')).toBe(false);
 		get('scroller').scrollTop = 600;
 		await settle(fixture, 50);
-		expect(get('popup').hasAttribute('data-anchor-hidden')).toBe(true);
+		expect(get('popup').parentElement?.hasAttribute('data-anchor-hidden')).toBe(true);
 		get('scroller').scrollTop = 0;
 		await settle(fixture, 50);
-		expect(get('popup').hasAttribute('data-anchor-hidden')).toBe(false);
+		expect(get('popup').parentElement?.hasAttribute('data-anchor-hidden')).toBe(false);
 		fixture.destroy();
 	});
 });

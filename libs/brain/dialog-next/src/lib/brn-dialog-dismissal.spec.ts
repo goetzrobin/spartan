@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { BrnPopoverImports } from '@spartan-ng/brain/popover-next';
 import { userEvent } from 'vitest/browser';
 import { BrnDialogImports } from '../index';
 import { find, get, settle } from './brn-dialog-testing';
@@ -21,20 +22,19 @@ class GuardedDrawerHost {
 }
 
 @Component({
-	imports: [BrnDialogImports],
+	imports: [BrnDialogImports, BrnPopoverImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
 		<div brnDialog (openChange)="changes.push('dialog:' + $event)">
 			<button brnDialogTrigger data-testid="open-dialog">Open</button>
 			<div brnDialogContent *brnDialogPortal data-testid="dialog" style="position: fixed; top: 200px; left: 200px">
 				<div
-					brnDialog
-					[modal]="false"
-					[disablePointerDismissal]="true"
+					brnPopover
 					(openChange)="changes.push('overlay:' + $event)"
+					(openChangeDetails)="!$event.open && $event.reason === 'outside-press' && $event.cancel()"
 				>
-					<button brnDialogTrigger data-testid="open-overlay">Details</button>
-					<div brnDialogContent *brnDialogPortal data-testid="overlay" style="position: fixed; top: 300px; left: 300px">
+					<button brnPopoverTrigger data-testid="open-overlay">Details</button>
+					<div brnPopoverContent *brnPopoverPortal data-testid="overlay">
 						<button data-testid="overlay-button">Action</button>
 					</div>
 				</div>

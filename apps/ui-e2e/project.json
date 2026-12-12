@@ -13,6 +13,13 @@
 		"lint": {
 			"executor": "@nx/eslint:lint",
 			"outputs": ["{options.outputFile}"]
+		},
+		"typecheck": {
+			"executor": "nx:run-commands",
+			"options": {
+				"commands": ["tsc -p apps/ui-e2e/tsconfig.json --noEmit"],
+				"parallel": false
+			}
 		}
 	}
 }

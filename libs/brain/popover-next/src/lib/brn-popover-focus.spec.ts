@@ -150,6 +150,30 @@ describe.each(brnChangeDetectionModes)('BrnPopover focus (%s)', (_mode, provider
 		expect(fixture.componentInstance.reasons.at(-1)).toBe('close:focus-out');
 	});
 
+	it('closes as soon as focus leaves the popup on a pointer down outside [root-41]', async () => {
+		const fixture = await open();
+		get('first').focus();
+		get('after').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'mouse' }));
+		get('after').focus();
+		await settle(fixture);
+		expect(isOpen()).toBe(false);
+		expect(fixture.componentInstance.reasons.at(-1)).toBe('close:focus-out');
+		expect(focused()).toBe('after');
+	});
+
+	it('stays open when a pointer down moves focus to its own trigger or into a nested popup [root-41]', async () => {
+		const fixture = await open();
+		await press(fixture, 'child-trigger');
+		get('child-button').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'mouse' }));
+		get('child-button').focus();
+		await settle(fixture);
+		expect(isOpen()).toBe(true);
+		get('trigger').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'mouse' }));
+		get('trigger').focus();
+		await settle(fixture);
+		expect(isOpen()).toBe(true);
+	});
+
 	it('does not scroll a long page when it moves focus into the popup', async () => {
 		await open((host) => host.spacer.set(3000));
 		expect(focused()).toBe('first');

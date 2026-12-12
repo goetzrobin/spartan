@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, type OnInit, signal, viewChild } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { type BrnFinalFocus, type BrnInitialFocus, BrnPopoverImports } from '@spartan-ng/brain/popover-next';
+import { itemAt } from '@spartan-ng/brain/testing';
 import { userEvent } from 'vitest/browser';
 import { BrnDialog, BrnDialogImports, createBrnDialogHandle } from '../index';
 import { backdrops, find, get, settle, wait } from './brn-dialog-testing';
@@ -76,10 +77,28 @@ describe('BrnDialog options', () => {
 			host.modal.set(modal);
 			host.disablePointerDismissal.set(disabled);
 			await open();
-			await userEvent.click(modal ? backdrops()[0] : document.body, { position: { x: 5, y: 400 } });
+			await userEvent.click(modal ? itemAt(backdrops(), 0, 'backdrops()') : document.body, {
+				position: { x: 5, y: 400 },
+			});
 			await settle(fixture);
 			expect(isOpen()).toBe(stays);
 			expect(host.reasons).toEqual(stays ? ['trigger-press'] : ['trigger-press', 'outside-press']);
+		},
+	);
+
+	it.each([
+		{ disabled: true, stays: true },
+		{ disabled: false, stays: false },
+	])(
+		'a non-modal dialog with disablePointerDismissal $disabled left open by a press on a focusable control outside: $stays',
+		async ({ disabled, stays }) => {
+			host.modal.set(false);
+			host.disablePointerDismissal.set(disabled);
+			await open();
+			await userEvent.click(get('elsewhere'));
+			await settle(fixture);
+			expect(isOpen()).toBe(stays);
+			expect(document.activeElement).toBe(get('elsewhere'));
 		},
 	);
 
@@ -88,7 +107,7 @@ describe('BrnDialog options', () => {
 		await open();
 		expect(get('content').getAttribute('role')).toBe('alertdialog');
 		expect(get('content').getAttribute('aria-modal')).toBe('true');
-		await userEvent.click(backdrops()[0]);
+		await userEvent.click(itemAt(backdrops(), 0, 'backdrops()'));
 		await settle(fixture);
 		expect(find('content')).toBeNull();
 	});
@@ -126,7 +145,7 @@ describe('BrnDialog options', () => {
 		host.disablePointerDismissal.set(true);
 		await open();
 		get('second').focus();
-		await userEvent.click(backdrops()[0]);
+		await userEvent.click(itemAt(backdrops(), 0, 'backdrops()'));
 		await wait(50);
 		expect(isOpen()).toBe(true);
 		expect(document.activeElement).toBe(get('second'));
@@ -140,7 +159,7 @@ describe('BrnDialog options', () => {
 		expect(isOpen()).toBe(true);
 		expect(host.reasons).toEqual(['trigger-press']);
 
-		await userEvent.click(backdrops()[0]);
+		await userEvent.click(itemAt(backdrops(), 0, 'backdrops()'));
 		await settle(fixture);
 		expect(find('content')).toBeNull();
 	});

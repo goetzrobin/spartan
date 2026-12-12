@@ -35,6 +35,54 @@
 			"by": "agent",
 			"note": "As in Base UI, where a nested popup blocks Escape through the floating tree, not through defaultPrevented.",
 			"step": "A control inside the dialog that closes something of its own on Escape must be a -next overlay (it joins the tree) or claim Escape on the overlay tree. A 1.x control that only calls preventDefault no longer keeps the dialog open."
+		},
+		{
+			"id": "describedby-on-content",
+			"kind": "attribute",
+			"lib": "both",
+			"from": "aria-describedby on brnDialog / hlmDialog (the root)",
+			"to": "aria-describedby on brnDialogContent / hlm-dialog-content",
+			"by": "agent",
+			"note": "As in Base UI, where aria props go on the popup and the root renders no element. On the root the attribute now does nothing.",
+			"step": "Move the attribute or binding from the dialog root to its content element (brnDialogContent, hlm-dialog-content, brnAlertDialogContent, hlm-alert-dialog-content). A static aria-describedby=\"id\" or a bound [aria-describedby]=\"value\" there wins over the description's id, and null falls back to it. Do not use [attr.aria-describedby]: it writes the attribute past the input, and the content's own binding overwrites it whenever the description changes."
+		},
+		{
+			"id": "form-isolation",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "content written inside a <form> joined that form: a named ngModel registered on it and formControlName resolved against it",
+			"to": "content never sees a form outside it; a <form> or [formGroup] inside the content still works",
+			"by": "agent",
+			"note": "Every overlay portal provides a null ControlContainer, as ng-primitives does, so the content is isolated from the forms around the place it is written. Rejoin explicitly with [formGroup] or *brnJoinForm.",
+			"step": "Only for a portal written inside a <form> in the same template. Reactive fields in the content (formControlName, formGroupName, formArrayName): wrap them in <ng-container [formGroup]=\"...\"> with the form's own [formGroup] expression. A named ngModel or ngModelGroup in the content: add #f=\"ngForm\" to the <form> if it has no reference, import BrnJoinForm from @spartan-ng/brain/popover-next and wrap the fields in <ng-container *brnJoinForm=\"f\">. Leave an unnamed ngModel and an ngModel inside a reactive form (both threw in 1.x), [formControl] and [formField] bindings, and a portal whose form is in a parent component (it never joined that form)."
+		},
+		{
+			"id": "service-template-form-isolation",
+			"kind": "behaviour",
+			"lib": "brain",
+			"from": "a TemplateRef declared inside a <form> and opened with BrnDialogService joined that form: a named ngModel in it registered on the form",
+			"to": "unchanged: such content still sees the form around its declaration, unless its root is <ng-container brnIsolateForm>",
+			"by": "agent",
+			"note": "Angular resolves a template's content through the place the TemplateRef is declared, and no injector the service can pass closes that path without breaking forms inside the content. The isolation is explicit, as ng-primitives does it: brnIsolateForm provides a null ControlContainer at the root of the content. A <form> or [formGroup] inside it still works.",
+			"step": "Only for a TemplateRef passed to BrnDialogService.open (or HlmDialogService.open) that is declared inside a <form>. If its fields should not join that form, import BrnIsolateForm from @spartan-ng/brain/popover-next and wrap the template content in <ng-container brnIsolateForm>, or pass a component instead of a template. If they should join it, leave it as it is."
+		},
+		{
+			"id": "nested-backdrop",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "every open modal dialog dims the page with its own backdrop, so nested dialogs dim it twice",
+			"to": "only the outermost dialog's backdrop is styled; a nested dialog keeps an unstyled backdrop that catches presses",
+			"by": "notice",
+			"note": "As in Base UI, where Dialog.Backdrop renders only for the root dialog unless forceRender is set. Pass { forceRender: true } to provideBrnDialogBackdrop (or provideBrnAlertDialogBackdrop) to style every level."
+		},
+		{
+			"id": "escape-propagation",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "an Escape that closes the overlay goes on to listeners on window",
+			"to": "an Escape that asks an open overlay to close stops at the document, even when the close is cancelled",
+			"by": "notice",
+			"note": "As in Base UI, every -next overlay stops the propagation of the Escape it handles. Call allowPropagation() on the close details (reason 'escape-key') in (openChangeDetails) to let it go on to window listeners; listeners on the document still see it, except for an overlay inside a shadow root: the tree handles that Escape on the ShadowRoot it was registered with and stops it there, so document listeners miss it too."
 		}
 	]
 }

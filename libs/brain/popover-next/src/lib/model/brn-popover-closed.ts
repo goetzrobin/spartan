@@ -1,5 +1,6 @@
 import { brnLeavesPending } from './brn-popover-leave';
 import type {
+	BrnPatienceAtOpen,
 	BrnPendingOpen,
 	BrnPopoverChange,
 	BrnPopoverCommand,
@@ -10,7 +11,7 @@ import type {
 	BrnPopoverState,
 	BrnPopoverStep,
 } from './brn-popover-model';
-import { brnSettledOwner, brnWithoutRequest, brnWithoutRequestFrom } from './brn-popover-owner';
+import { brnPropReopen, brnSettledOwner, brnWithoutRequest, brnWithoutRequestFrom } from './brn-popover-owner';
 import {
 	brnAreaOwner,
 	brnAsked,
@@ -35,11 +36,12 @@ function openFromClosed(
 	owner: BrnPopoverOwner,
 	context: BrnPopoverContext,
 	request: BrnPopoverChange | null,
+	patience: BrnPatienceAtOpen,
 ): BrnPopoverStep {
-	const opened = openState(owner, true, context);
+	const opened = openState(owner, true, context, patience, state.closes);
 	return {
 		state: opened,
-		commands: openingCommands(opened, state.kept ? 'show-view' : 'mount-view'),
+		commands: openingCommands(opened, state.kept ? 'show-view' : 'mount-view', context),
 		...brnAsked(request),
 	};
 }
@@ -54,7 +56,7 @@ function requestOpen(
 	if (context.controlled) {
 		return { state: { ...state, openRequested: owner }, commands: [], ...brnAsked(request) };
 	}
-	return openFromClosed(state, owner, context, request);
+	return openFromClosed(state, owner, context, request, 'impatient');
 }
 
 function withoutPendingHover(state: ClosedState, step: BrnPopoverStep): BrnPopoverStep {
@@ -130,6 +132,44 @@ function pressWhileClosed(
 	}
 }
 
+function keptClosedGets(state: ClosedState, keep: boolean): BrnPopoverStep {
+	switch (keep) {
+		case true: {
+			return unchanged(state);
+		}
+		case false: {
+			return { state: { ...state, kept: false }, commands: [{ type: 'unmount-view' }], request: null };
+		}
+	}
+}
+
+function unmountedClosedGets(state: ClosedState, keep: boolean): BrnPopoverStep {
+	switch (keep) {
+		case true: {
+			if (state.openRequested !== null) return unchanged(state);
+			return {
+				state: { ...state, kept: true },
+				commands: [{ type: 'mount-view' }, { type: 'hide-view' }],
+				request: null,
+			};
+		}
+		case false: {
+			return unchanged(state);
+		}
+	}
+}
+
+function keepMountedWhileClosed(state: ClosedState, keep: boolean): BrnPopoverStep {
+	switch (state.kept) {
+		case true: {
+			return keptClosedGets(state, keep);
+		}
+		case false: {
+			return unmountedClosedGets(state, keep);
+		}
+	}
+}
+
 export function fromClosed(state: ClosedState, event: BrnStateEvent, context: BrnPopoverContext): BrnPopoverStep {
 	switch (event.type) {
 		case 'trigger-press': {
@@ -144,6 +184,10 @@ export function fromClosed(state: ClosedState, event: BrnStateEvent, context: Br
 		case 'dismiss': {
 			return withoutPendingHover(state, unchanged(state));
 		}
+		case 'hover-cross':
+		case 'hover-aim': {
+			return unchanged(state);
+		}
 		case 'parent-released': {
 			return forgetHover(state);
 		}
@@ -153,21 +197,27 @@ export function fromClosed(state: ClosedState, event: BrnStateEvent, context: Br
 			return state.pendingOpen?.trigger === event.trigger ? forgetHover(forgotten) : unchanged(forgotten);
 		}
 		case 'program-open': {
-			return requestOpen(state, programOwner(event.trigger, state.lastTrigger), 'imperative-action', context);
+			const owner = programOwner(event.trigger, state.lastTrigger);
+			return withoutPendingHover(state, requestOpen(state, owner, 'imperative-action', context));
 		}
 		case 'open-input': {
 			if (!event.open) {
 				return unchanged(brnWithoutRequest(state));
 			}
-			const owner = state.openRequested ?? programOwner(context.triggerId, state.lastTrigger);
-			return openFromClosed(state, owner, context, null);
+			if (state.openRequested !== null) return openFromClosed(state, state.openRequested, context, null, 'impatient');
+			const kept = state.lastClose === null ? null : brnPropReopen(state.lastClose.by);
+			if (kept !== null) return openFromClosed(state, kept, context, null, 'held');
+			return openFromClosed(state, programOwner(context.triggerId, state.lastTrigger), context, null, 'impatient');
 		}
 		case 'created-open': {
 			return context.controlled ? unchanged(state) : unchanged({ ...state, openRequested: programOwner(null, null) });
 		}
+		case 'keep-mounted-input': {
+			return keepMountedWhileClosed(state, event.keep);
+		}
 		case 'parts-settled': {
 			if (context.controlled || state.openRequested === null) return unchanged(state);
-			return openFromClosed(state, brnSettledOwner(state.openRequested, event.trigger), context, null);
+			return openFromClosed(state, brnSettledOwner(state.openRequested, event.trigger), context, null, 'impatient');
 		}
 		case 'content-removed':
 		case 'content-replaced': {
@@ -190,6 +240,9 @@ export function fromClosed(state: ClosedState, event: BrnStateEvent, context: Br
 		case 'focus-guard':
 		case 'scroll':
 		case 'owner-gone':
+		case 'origin-removed':
+		case 'portal-registered':
+		case 'trigger-mounted':
 		case 'trigger-id-input':
 		case 'hold':
 		case 'enter-started':
@@ -199,7 +252,7 @@ export function fromClosed(state: ClosedState, event: BrnStateEvent, context: Br
 		case 'popup-press':
 		case 'item-press':
 		case 'press-released-outside':
-		case 'unmount': {
+		case 'program-unmount': {
 			return unchanged(state);
 		}
 	}

@@ -1,0 +1,935 @@
+import { type Tree, visitNotIgnoredFiles } from '@nx/devkit';
+import ts from 'typescript';
+import { getComponentsPath } from '../../../utils/config';
+import { type Healthcheck, HealthcheckSeverity } from '../healthchecks';
+import fieldMap from '../migrations/field-1x.json';
+import formsMap from '../migrations/forms-1x.json';
+import inputMap from '../migrations/input-1x.json';
+import labelMap from '../migrations/label-1x.json';
+import {
+	isRewriteReleased,
+	type Rewrite,
+	REWRITE_APPLIED_REASON,
+	type RewriteVisit,
+	settleRewrite,
+	visitRewriteFiles,
+} from '../utils/rewrite-files';
+import { lineOf, scanTemplateTags } from '../utils/template-tags';
+
+interface MigrationRow {
+	id: string;
+	from: string;
+	to: string | null;
+	by: string;
+	note?: string;
+	step?: string;
+}
+
+/** A row of one of the four maps, written `<map>:<row id>`, for example `field-1x:entry-points`. */
+export type FieldRowRef = `${'field-1x' | 'forms-1x' | 'label-1x' | 'input-1x'}:${string}`;
+
+const MAPS: Record<string, MigrationRow[]> = {
+	'field-1x': fieldMap.rows,
+	'forms-1x': formsMap.rows,
+	'label-1x': labelMap.rows,
+	'input-1x': inputMap.rows,
+};
+
+export function fieldRow(ref: FieldRowRef): MigrationRow | undefined {
+	const [name, id] = ref.split(':');
+	return MAPS[name]?.find((row) => row.id === id);
+}
+
+/** The `script` rows of the four maps; the spec checks that each has a detection here. */
+export const FIELD_SCRIPT_ROWS: readonly FieldRowRef[] = [
+	'field-1x:entry-points',
+	'field-1x:error-timing',
+	'field-1x:show-on-dirty',
+	'field-1x:brn-field-control-described-by',
+	'forms-1x:entry-point',
+	'forms-1x:show-on-dirty',
+	'forms-1x:value-accessor-types',
+	'label-1x:entry-points',
+	'label-1x:selector',
+	'input-1x:entry-points',
+];
+
+export interface FieldFinding {
+	rows: FieldRowRef[];
+	line: number;
+	/** What the health check found, as written in the file. */
+	found: string;
+	/** What the health check writes, or what to do by hand when it cannot. */
+	text: string;
+	fixable: boolean;
+	/**
+	 * Reported, but it does not keep the rewrite from being recorded: the code keeps working on 2.0
+	 * (a custom ErrorStateMatcher), or there is nothing the health check could find to change.
+	 */
+	advisory: boolean;
+}
+
+export interface FieldFileResult {
+	findings: FieldFinding[];
+	/** The file with every change the health check can make. */
+	fixed: string;
+	/** The file imports BrnLabel in a way the health check leaves, so its templates keep brnLabel. */
+	labelBlocked: boolean;
+}
+
+interface Edit {
+	start: number;
+	end: number;
+	text: string;
+}
+
+const BRAIN = '@spartan-ng/brain';
+const FIELD_NEXT = `${BRAIN}/field-next`;
+const FORM_CONTROL_NEXT = `${BRAIN}/form-control-next`;
+export const FIELD_ON_CHANGE = `provideBrnFieldConfig({ validationMode: 'onChange' })`;
+export const FIELD_ON_BLUR = `provideBrnFieldConfig({ validationMode: 'onBlur' })`;
+const PROVIDE_CONFIG = 'provideBrnFieldConfig';
+const SHOW_ON_DIRTY_ROWS: FieldRowRef[] = ['field-1x:show-on-dirty', 'forms-1x:show-on-dirty'];
+const DESCRIBED_BY_ROW: FieldRowRef = 'field-1x:brn-field-control-described-by';
+const CUSTOM_MATCHER_ROW: FieldRowRef = 'field-1x:custom-matcher-to-show-errors';
+const ERROR_TIMING_ROW: FieldRowRef = 'field-1x:error-timing';
+const LABEL_SELECTOR_ROW: FieldRowRef = 'label-1x:selector';
+
+type NameRule =
+	/** The name is exported by `target`, as `as` when it was renamed. */
+	| { kind: 'move'; target: string; as?: string; row?: FieldRowRef }
+	/** The name goes away (BrnFieldControlDescribedBy). */
+	| { kind: 'drop'; row: FieldRowRef }
+	/** The name has no counterpart the health check can write: an agent row, or a name 2.0 keeps. */
+	| { kind: 'keep'; row: FieldRowRef; advisory?: boolean }
+	/** provideErrorStateMatcher and ShowOnDirtyErrorStateMatcher: gone once their call is rewritten. */
+	| { kind: 'show-on-dirty' };
+
+interface EntryPoint {
+	/** The entry-point row of the map. */
+	row: FieldRowRef;
+	/** The entry point the names move to, named in the reports. */
+	target: string;
+	names: Record<string, NameRule>;
+	/**
+	 * Whether the import may keep some of its names while the others move. Only the forms import:
+	 * its names go to different places. Every other import moves whole or not at all.
+	 */
+	splits: boolean;
+}
+
+const moveAll = (names: string[], target: string): Record<string, NameRule> =>
+	Object.fromEntries(names.map((name) => [name, { kind: 'move', target }]));
+
+const HELM_FIELD_NAMES = [
+	'FieldVariants',
+	'HlmField',
+	'HlmFieldContent',
+	'HlmFieldDescription',
+	'HlmFieldError',
+	'HlmFieldGroup',
+	'HlmFieldImports',
+	'HlmFieldLabel',
+	'HlmFieldLegend',
+	'HlmFieldSeparator',
+	'HlmFieldSet',
+	'HlmFieldTitle',
+];
+
+/** The 1.x entry points and what becomes of each name they export. */
+function entryPoints(importAlias: string): Map<string, EntryPoint> {
+	const keep = (row: FieldRowRef, advisory = false): NameRule => ({ kind: 'keep', row, advisory });
+	const helm = (name: string) => `${importAlias}/${name}`;
+	return new Map<string, EntryPoint>([
+		[
+			`${BRAIN}/field`,
+			{
+				row: 'field-1x:entry-points',
+				target: FIELD_NEXT,
+				splits: false,
+				names: {
+					...moveAll(['BrnField', 'BrnFieldImports'], FIELD_NEXT),
+					BrnFieldControlDescribedBy: { kind: 'drop', row: DESCRIBED_BY_ROW },
+					BrnFieldControl: keep('field-1x:brn-field-control'),
+					BrnFieldA11yService: keep('field-1x:brn-field-a11y-service'),
+					BrnLabelable: keep('field-1x:brn-labelable'),
+					provideBrnLabelable: keep('field-1x:brn-labelable'),
+					injectBrnLabelable: keep('field-1x:brn-labelable'),
+				},
+			},
+		],
+		[
+			helm('field'),
+			{
+				row: 'field-1x:entry-points',
+				target: helm('field-next'),
+				splits: false,
+				names: moveAll(HELM_FIELD_NAMES, helm('field-next')),
+			},
+		],
+		[
+			`${BRAIN}/forms`,
+			{
+				row: 'forms-1x:entry-point',
+				target: FIELD_NEXT,
+				splits: true,
+				names: {
+					ChangeFn: {
+						kind: 'move',
+						target: FORM_CONTROL_NEXT,
+						as: 'BrnFormControlChangeFn',
+						row: 'forms-1x:value-accessor-types',
+					},
+					TouchFn: {
+						kind: 'move',
+						target: FORM_CONTROL_NEXT,
+						as: 'BrnFormControlTouchFn',
+						row: 'forms-1x:value-accessor-types',
+					},
+					provideErrorStateMatcher: { kind: 'show-on-dirty' },
+					ShowOnDirtyErrorStateMatcher: { kind: 'show-on-dirty' },
+					ErrorStateMatcher: keep(CUSTOM_MATCHER_ROW, true),
+					createStateTracker: keep('forms-1x:state-trackers'),
+					ReactiveStateTracker: keep('forms-1x:state-trackers'),
+					SignalStateTracker: keep('forms-1x:state-trackers'),
+					StateTracker: keep('forms-1x:state-trackers'),
+					controlStateEqual: keep('forms-1x:state-trackers'),
+					ControlState: keep('forms-1x:control-state'),
+				},
+			},
+		],
+		[
+			`${BRAIN}/label`,
+			{
+				row: 'label-1x:entry-points',
+				target: FIELD_NEXT,
+				splits: false,
+				names: {
+					BrnLabel: { kind: 'move', target: FIELD_NEXT, as: 'BrnFieldLabel' },
+					BrnLabelImports: { kind: 'move', target: FIELD_NEXT, as: 'BrnFieldLabel' },
+				},
+			},
+		],
+		[
+			helm('label'),
+			{
+				row: 'label-1x:entry-points',
+				target: helm('label-next'),
+				splits: false,
+				names: moveAll(['HlmLabel', 'HlmLabelImports'], helm('label-next')),
+			},
+		],
+		[
+			`${BRAIN}/input`,
+			{
+				row: 'input-1x:entry-points',
+				target: `${BRAIN}/input-next`,
+				splits: false,
+				names: moveAll(['BrnInput', 'BrnInputImports'], `${BRAIN}/input-next`),
+			},
+		],
+		[
+			helm('input'),
+			{
+				row: 'input-1x:entry-points',
+				target: helm('input-next'),
+				splits: false,
+				names: moveAll(['HlmInput', 'HlmInputImports'], helm('input-next')),
+			},
+		],
+	]);
+}
+
+const escapeRegExp = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/** An import of the 1.x field or forms: what makes the application keep the 1.x error timing. */
+function oneXFieldImport(importAlias: string): RegExp {
+	return new RegExp(`from\\s+['"](?:${escapeRegExp(BRAIN)}/(?:field|forms)|${escapeRegExp(importAlias)}/field)['"]`);
+}
+
+function applyEdits(text: string, edits: Edit[]): string {
+	return [...edits]
+		.sort((a, b) => b.start - a.start)
+		.reduce((result, edit) => result.slice(0, edit.start) + edit.text + result.slice(edit.end), text);
+}
+
+/** The identifiers in the file that refer to a binding by name, outside the import declarations. */
+function referencesByName(source: ts.SourceFile): Map<string, ts.Identifier[]> {
+	const references = new Map<string, ts.Identifier[]>();
+	const isReference = (node: ts.Identifier) => {
+		const parent = node.parent;
+		if (ts.isPropertyAccessExpression(parent) && parent.name === node) return false;
+		if (
+			(ts.isPropertyAssignment(parent) ||
+				ts.isPropertyDeclaration(parent) ||
+				ts.isMethodDeclaration(parent) ||
+				ts.isPropertySignature(parent)) &&
+			parent.name === node
+		)
+			return false;
+		return true;
+	};
+	const walk = (node: ts.Node) => {
+		if (ts.isImportDeclaration(node)) return;
+		if (ts.isIdentifier(node) && isReference(node))
+			references.set(node.text, [...(references.get(node.text) ?? []), node]);
+		ts.forEachChild(node, walk);
+	};
+	walk(source);
+	return references;
+}
+
+/** The edit that removes an element of an array literal, with its comma. */
+function removeElement(array: ts.ArrayLiteralExpression, element: ts.Expression): Edit {
+	const elements = array.elements;
+	const index = elements.indexOf(element);
+	if (index < elements.length - 1) return { start: element.getStart(), end: elements[index + 1].getStart(), text: '' };
+	if (index > 0) return { start: elements[index - 1].end, end: element.end, text: '' };
+	return { start: element.getStart(), end: elements.hasTrailingComma ? elements.end : element.end, text: '' };
+}
+
+/** Where BrnFieldControlDescribedBy can be removed: an element of hostDirectives or imports. */
+function describedByRemoval(reference: ts.Identifier): Edit | null {
+	const listed = (array: ts.Node, names: string[]) =>
+		ts.isArrayLiteralExpression(array) &&
+		ts.isPropertyAssignment(array.parent) &&
+		ts.isIdentifier(array.parent.name) &&
+		names.includes(array.parent.name.text);
+	const parent = reference.parent;
+	if (ts.isArrayLiteralExpression(parent) && listed(parent, ['hostDirectives', 'imports']))
+		return removeElement(parent, reference);
+	// hostDirectives: [{ directive: BrnFieldControlDescribedBy, inputs: [...] }]
+	if (
+		ts.isPropertyAssignment(parent) &&
+		ts.isIdentifier(parent.name) &&
+		parent.name.text === 'directive' &&
+		ts.isObjectLiteralExpression(parent.parent) &&
+		listed(parent.parent.parent, ['hostDirectives'])
+	)
+		return removeElement(parent.parent.parent as ts.ArrayLiteralExpression, parent.parent);
+	return null;
+}
+
+interface Specifier {
+	imported: string;
+	local: string;
+	typeOnly: boolean;
+	node: ts.ImportSpecifier;
+}
+
+interface MovedName {
+	target: string;
+	/** The specifier as written in the new import, for example `type BrnFormControlTouchFn`. */
+	text: string;
+}
+
+/**
+ * Finds the 1.x field, forms, label and input code in one file and rewrites what it can: the imports
+ * of the 1.x entry points, provideErrorStateMatcher(ShowOnDirtyErrorStateMatcher), the
+ * BrnFieldControlDescribedBy host directive and the brnLabel attribute. A `.html` file only has its
+ * brnLabel attributes; `labelBlocked` says whether its component keeps the 1.x label.
+ */
+export function analyzeFieldFile(
+	file: string,
+	text: string,
+	importAlias = '@spartan-ng/helm',
+	labelBlocked = false,
+): FieldFileResult {
+	const findings: FieldFinding[] = [];
+	const edits: Edit[] = [];
+	const result = (blocked: boolean): FieldFileResult => {
+		templateLabels(text, blocked, findings, edits);
+		return {
+			findings: findings.sort((a, b) => a.line - b.line),
+			fixed: applyEdits(text, edits),
+			labelBlocked: blocked,
+		};
+	};
+	if (!file.endsWith('.ts')) return result(labelBlocked);
+
+	const table = entryPoints(importAlias);
+	const source = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true);
+	const declarations = source.statements.filter(ts.isImportDeclaration);
+	const oneX = declarations.flatMap((declaration) => {
+		const specifier = declaration.moduleSpecifier;
+		const entry = ts.isStringLiteral(specifier) ? table.get(specifier.text) : undefined;
+		return entry ? [{ declaration, entry, module: (specifier as ts.StringLiteral).text }] : [];
+	});
+	if (oneX.length === 0) return result(false);
+
+	const references = referencesByName(source);
+	const refs = (name: string) => references.get(name) ?? [];
+	const line = (node: ts.Node) => lineOf(text, node.getStart());
+	const add = (finding: Omit<FieldFinding, 'advisory'> & { advisory?: boolean }) =>
+		findings.push({ advisory: false, ...finding });
+	const step = (row: FieldRowRef) => fieldRow(row)?.step ?? fieldRow(row)?.note ?? '';
+	const added: MovedName[] = [];
+	let blockedLabel = false;
+
+	// provideErrorStateMatcher(ShowOnDirtyErrorStateMatcher) becomes the field's onChange validation mode.
+	const specifiers = (declaration: ts.ImportDeclaration): Specifier[] | null => {
+		const bindings = declaration.importClause?.namedBindings;
+		if (!bindings || !ts.isNamedImports(bindings) || declaration.importClause?.name) return null;
+		return bindings.elements.map((node) => ({
+			imported: (node.propertyName ?? node.name).text,
+			local: node.name.text,
+			typeOnly: Boolean(declaration.importClause?.isTypeOnly || node.isTypeOnly),
+			node,
+		}));
+	};
+	const formsSpecifiers = oneX
+		.filter(({ module }) => module === `${BRAIN}/forms`)
+		.flatMap(({ declaration }) => specifiers(declaration) ?? []);
+	const localOf = (name: string) => formsSpecifiers.find((specifier) => specifier.imported === name)?.local;
+	const provideLocal = localOf('provideErrorStateMatcher');
+	const dirtyLocal = localOf('ShowOnDirtyErrorStateMatcher');
+	const rewrittenCalls = new Set<ts.Node>();
+	if (provideLocal && dirtyLocal) {
+		for (const reference of refs(provideLocal)) {
+			const call = reference.parent;
+			if (!ts.isCallExpression(call) || call.expression !== reference || call.arguments.length !== 1) continue;
+			const [argument] = call.arguments;
+			if (!ts.isIdentifier(argument) || argument.text !== dirtyLocal) continue;
+			rewrittenCalls.add(reference).add(argument);
+			edits.push({ start: call.getStart(), end: call.end, text: FIELD_ON_CHANGE });
+			added.push({ target: FIELD_NEXT, text: PROVIDE_CONFIG });
+			add({
+				rows: SHOW_ON_DIRTY_ROWS,
+				line: line(call),
+				found: call.getText(),
+				text: `Becomes ${FIELD_ON_CHANGE} from ${FIELD_NEXT}.`,
+				fixable: true,
+			});
+		}
+	}
+	const leftOver = (local: string) => refs(local).filter((reference) => !rewrittenCalls.has(reference));
+
+	const plans: ImportPlan[] = [];
+	for (const { declaration, entry, module } of oneX) {
+		const found = `import from '${module}'`;
+		const names = specifiers(declaration);
+		if (!names) {
+			add({
+				rows: [entry.row],
+				line: line(declaration),
+				found,
+				text: `Not a named import: import what this file uses from ${entry.target} by hand.`,
+				fixable: false,
+			});
+			continue;
+		}
+
+		const kept: { specifier: Specifier; row: FieldRowRef; advisory: boolean; text: string }[] = [];
+		const going: MovedName[] = [];
+		const renames: Edit[] = [];
+		const removals: Edit[] = [];
+		const extra: FieldFinding[] = [];
+		const drops: Specifier[] = [];
+		for (const specifier of names) {
+			const rule: NameRule = entry.names[specifier.imported] ?? { kind: 'keep', row: entry.row };
+			const keepIt = (row: FieldRowRef, text: string, advisory = false) =>
+				kept.push({ specifier, row, advisory, text });
+			switch (rule.kind) {
+				case 'keep':
+					keepIt(
+						rule.row,
+						rule.row === entry.row
+							? `${specifier.imported} is not exported by ${entry.target}: rewrite it by hand.`
+							: step(rule.row),
+						rule.advisory,
+					);
+					break;
+				case 'show-on-dirty': {
+					const rest = leftOver(specifier.local);
+					if (rest.length === 0) drops.push(specifier);
+					else if (specifier.imported === 'provideErrorStateMatcher')
+						keepIt(
+							CUSTOM_MATCHER_ROW,
+							`A custom matcher keeps working (deprecated). ${step(CUSTOM_MATCHER_ROW)}`,
+							true,
+						);
+					else
+						keepIt(
+							'forms-1x:show-on-dirty',
+							`ShowOnDirtyErrorStateMatcher is used other than in provideErrorStateMatcher(ShowOnDirtyErrorStateMatcher): write ${FIELD_ON_CHANGE} there by hand.`,
+						);
+					break;
+				}
+				case 'drop': {
+					const all = refs(specifier.local).map(describedByRemoval);
+					if (all.some((edit) => edit === null)) {
+						keepIt(
+							rule.row,
+							`${specifier.imported} is used other than in hostDirectives or imports: remove it by hand. ${fieldRow(rule.row)?.note}`,
+						);
+						break;
+					}
+					drops.push(specifier);
+					removals.push(...(all as Edit[]));
+					extra.push({
+						rows: [rule.row],
+						line: line(specifier.node),
+						found: specifier.imported,
+						text: `${fieldRow(rule.row)?.note} The health check removes it from hostDirectives and imports.`,
+						fixable: true,
+						advisory: false,
+					});
+					break;
+				}
+				case 'move': {
+					const as = rule.as ?? specifier.imported;
+					const spread = refs(specifier.local).some((reference) => ts.isSpreadElement(reference.parent));
+					if (as !== specifier.imported && spread && specifier.imported.endsWith('Imports')) {
+						keepIt(entry.row, `...${specifier.local} is spread: write ${as} in its place by hand.`);
+						break;
+					}
+					const aliased = specifier.node.propertyName !== undefined;
+					const local = aliased ? specifier.local : as;
+					if (!aliased && as !== specifier.imported)
+						renames.push(
+							...refs(specifier.local).map((reference) => ({
+								start: reference.getStart(),
+								end: reference.end,
+								text: as,
+							})),
+						);
+					going.push({
+						target: rule.target,
+						text: `${specifier.typeOnly ? 'type ' : ''}${as}${local !== as ? ` as ${local}` : ''}`,
+					});
+					if (rule.row)
+						extra.push({
+							rows: [rule.row],
+							line: line(specifier.node),
+							found: specifier.imported,
+							text: `Becomes ${as} from ${rule.target}.`,
+							fixable: true,
+							advisory: false,
+						});
+					break;
+				}
+			}
+		}
+
+		const keptNames = kept.map(({ specifier }) => specifier.imported).join(', ');
+		const reportKept = () => {
+			for (const { specifier, row, advisory, text: why } of kept)
+				add({
+					rows: [row],
+					line: line(specifier.node),
+					found: specifier.imported,
+					text: why,
+					fixable: false,
+					advisory,
+				});
+		};
+
+		if (kept.length > 0 && !entry.splits) {
+			add({
+				rows: [entry.row],
+				line: line(declaration),
+				found,
+				text: `Left as it is while it imports ${keptNames}, which ${entry.target} has no counterpart for: rewrite those first.`,
+				fixable: false,
+			});
+			reportKept();
+			for (const specifier of drops.filter(({ imported }) => imported === 'BrnFieldControlDescribedBy'))
+				add({
+					rows: [DESCRIBED_BY_ROW],
+					line: line(specifier.node),
+					found: specifier.imported,
+					text: `Left while this file uses the 1.x field parts. ${fieldRow(DESCRIBED_BY_ROW)?.note}`,
+					fixable: false,
+				});
+			if (module === `${BRAIN}/label`) blockedLabel = true;
+			continue;
+		}
+
+		const targets = [...new Set(going.map((name) => name.target))];
+		add({
+			rows: [entry.row],
+			line: line(declaration),
+			found,
+			text:
+				kept.length > 0
+					? `Keeps ${keptNames}; the health check moves the rest.`
+					: targets.length > 0
+						? `Becomes an import from ${targets.join(' and ')}.`
+						: 'Goes away: nothing it imported is left.',
+			fixable: kept.length === 0,
+			advisory: kept.length > 0 && kept.every((name) => name.advisory),
+		});
+		reportKept();
+		findings.push(...extra);
+		edits.push(...renames, ...removals);
+		plans.push({ declaration, kept: kept.map(({ specifier }) => specifier), names: going });
+	}
+
+	writeImports(text, declarations, plans, added, edits);
+	return result(blockedLabel);
+}
+
+interface ImportPlan {
+	declaration: ts.ImportDeclaration;
+	/** The specifiers that stay in the 1.x import (forms only). */
+	kept: Specifier[];
+	/** The names that move, as written in their new import. */
+	names: MovedName[];
+}
+
+/**
+ * Writes the imports of the rewritten names. An import that moves whole, unchanged, to an entry
+ * point nothing else in the file imports from only has its path changed. Otherwise the names join
+ * the file's import of their entry point, or a new import in the place of the first 1.x import that
+ * goes away.
+ */
+function writeImports(
+	text: string,
+	declarations: ts.ImportDeclaration[],
+	plans: ImportPlan[],
+	added: MovedName[],
+	edits: Edit[],
+): void {
+	if (plans.length === 0 && added.length === 0) return;
+	const planned = new Set(plans.map((plan) => plan.declaration));
+	const existing = (target: string) =>
+		declarations.find(
+			(declaration) =>
+				!planned.has(declaration) &&
+				ts.isStringLiteral(declaration.moduleSpecifier) &&
+				declaration.moduleSpecifier.text === target &&
+				!declaration.importClause?.isTypeOnly &&
+				declaration.importClause?.namedBindings !== undefined &&
+				ts.isNamedImports(declaration.importClause.namedBindings),
+		);
+	const users = new Map<string, number>();
+	for (const { target } of [...plans.flatMap((plan) => plan.names), ...added])
+		users.set(target, (users.get(target) ?? 0) + 1);
+	const pathOnly = (plan: ImportPlan) => {
+		const target = plan.names[0]?.target;
+		return (
+			target !== undefined &&
+			plan.kept.length === 0 &&
+			users.get(target) === plan.names.length &&
+			!existing(target) &&
+			plan.names.length === specifierCount(plan.declaration) &&
+			plan.names.every((name, index) => name.target === target && name.text === specifierText(plan.declaration, index))
+		);
+	};
+	const quote = text[plans[0]?.declaration.moduleSpecifier.getStart() ?? -1] === '"' ? '"' : "'";
+
+	const pool = new Map<string, string[]>();
+	for (const { target, text: name } of [
+		...plans.filter((plan) => !pathOnly(plan)).flatMap((plan) => plan.names),
+		...added,
+	])
+		pool.set(target, [...new Set([...(pool.get(target) ?? []), name])]);
+
+	const removed: ts.ImportDeclaration[] = [];
+	for (const plan of plans) {
+		const specifier = plan.declaration.moduleSpecifier;
+		if (plan.kept.length > 0) {
+			const bindings = plan.declaration.importClause?.namedBindings as ts.NamedImports;
+			edits.push({
+				start: bindings.getStart(),
+				end: bindings.end,
+				text: `{ ${plan.kept.map(({ node }) => node.getText()).join(', ')} }`,
+			});
+		} else if (pathOnly(plan)) {
+			edits.push({ start: specifier.getStart() + 1, end: specifier.end - 1, text: plan.names[0].target });
+		} else removed.push(plan.declaration);
+	}
+
+	const created: string[] = [];
+	for (const [target, names] of pool) {
+		const bindings = existing(target)?.importClause?.namedBindings as ts.NamedImports | undefined;
+		if (!bindings) {
+			created.push(`import { ${names.join(', ')} } from ${quote}${target}${quote};`);
+			continue;
+		}
+		const have = new Set(bindings.elements.map((element) => element.name.text));
+		const missing = names.filter((name) => !have.has(name.replace(/^type /, '').replace(/^.* as /, '')));
+		const last = bindings.elements.at(-1);
+		if (missing.length === 0) continue;
+		edits.push(
+			last
+				? { start: last.end, end: last.end, text: `, ${missing.join(', ')}` }
+				: { start: bindings.getStart(), end: bindings.end, text: `{ ${missing.join(', ')} }` },
+		);
+	}
+
+	removed.forEach((declaration, index) => {
+		if (index === 0 && created.length > 0) {
+			edits.push({ start: declaration.getStart(), end: declaration.end, text: created.join('\n') });
+			return;
+		}
+		const end = text[declaration.end] === '\n' ? declaration.end + 1 : declaration.end;
+		edits.push({ start: declaration.getStart(), end, text: '' });
+	});
+	if (removed.length === 0 && created.length > 0) {
+		const last = declarations.at(-1);
+		const at = last ? last.end : 0;
+		edits.push({ start: at, end: at, text: last ? `\n${created.join('\n')}` : `${created.join('\n')}\n` });
+	}
+}
+
+function specifierCount(declaration: ts.ImportDeclaration): number {
+	const bindings = declaration.importClause?.namedBindings;
+	return bindings && ts.isNamedImports(bindings) ? bindings.elements.length : 0;
+}
+
+function specifierText(declaration: ts.ImportDeclaration, index: number): string {
+	const element = (declaration.importClause?.namedBindings as ts.NamedImports).elements[index];
+	const name = element.propertyName ? `${element.propertyName.text} as ${element.name.text}` : element.name.text;
+	return `${element.isTypeOnly || declaration.importClause?.isTypeOnly ? 'type ' : ''}${name}`;
+}
+
+/** brnLabel becomes brnFieldLabel, unless the component keeps the 1.x label. */
+function templateLabels(text: string, blocked: boolean, findings: FieldFinding[], edits: Edit[]): void {
+	if (!text.includes('brnLabel')) return;
+	for (const tag of scanTemplateTags(text)) {
+		for (const attribute of tag.attributes) {
+			if (attribute.raw !== 'brnLabel') continue;
+			findings.push({
+				rows: [LABEL_SELECTOR_ROW],
+				line: lineOf(text, attribute.start),
+				found: `<${tag.name} brnLabel`,
+				text: blocked
+					? 'Left while the component imports the 1.x BrnLabel in a way the health check leaves.'
+					: 'Becomes brnFieldLabel.',
+				fixable: !blocked,
+				advisory: false,
+			});
+			if (!blocked) edits.push({ start: attribute.start, end: attribute.nameEnd, text: 'brnFieldLabel' });
+		}
+	}
+}
+
+/**
+ * Adds provideBrnFieldConfig({ validationMode: 'onBlur' }) to the providers of an application config
+ * (an `ApplicationConfig` object, or the providers given to bootstrapApplication), so the fields keep
+ * the 1.x error timing. Leaves a config that provides a field config, or ShowOnDirtyErrorStateMatcher
+ * (it becomes the onChange config), and reports providers it cannot add to.
+ */
+export function analyzeApplicationConfig(
+	file: string,
+	text: string,
+): { configs: number; findings: FieldFinding[]; fixed: string } {
+	const findings: FieldFinding[] = [];
+	const edits: Edit[] = [];
+	const source = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true);
+	const configs: ts.ObjectLiteralExpression[] = [];
+	const walk = (node: ts.Node) => {
+		if (
+			ts.isVariableDeclaration(node) &&
+			node.type &&
+			ts.isTypeReferenceNode(node.type) &&
+			node.type.typeName.getText() === 'ApplicationConfig' &&
+			node.initializer &&
+			ts.isObjectLiteralExpression(node.initializer)
+		)
+			configs.push(node.initializer);
+		if (
+			ts.isCallExpression(node) &&
+			ts.isIdentifier(node.expression) &&
+			node.expression.text === 'bootstrapApplication' &&
+			node.arguments[1] &&
+			ts.isObjectLiteralExpression(node.arguments[1])
+		)
+			configs.push(node.arguments[1]);
+		ts.forEachChild(node, walk);
+	};
+	walk(source);
+
+	for (const config of configs) {
+		const providers = config.properties.find(
+			(property): property is ts.PropertyAssignment =>
+				ts.isPropertyAssignment(property) && ts.isIdentifier(property.name) && property.name.text === 'providers',
+		);
+		const array = providers?.initializer;
+		const at = lineOf(text, (providers ?? config).getStart());
+		if (!array || !ts.isArrayLiteralExpression(array)) {
+			findings.push({
+				rows: [ERROR_TIMING_ROW],
+				line: at,
+				found: providers ? `providers: ${providers.initializer.getText()}` : 'an application config without providers',
+				text: `Add ${FIELD_ON_BLUR} from ${FIELD_NEXT} to its providers by hand to keep the 1.x error timing.`,
+				fixable: false,
+				advisory: false,
+			});
+			continue;
+		}
+		if (/\bprovideBrnFieldConfig\s*\(|\bShowOnDirtyErrorStateMatcher\b/.test(array.getText())) continue;
+		findings.push({
+			rows: [ERROR_TIMING_ROW],
+			line: at,
+			found: 'providers',
+			text: `${fieldRow(ERROR_TIMING_ROW)?.note} The health check can make this change.`,
+			fixable: true,
+			advisory: false,
+		});
+		edits.push(appendElement(text, array, FIELD_ON_BLUR));
+	}
+
+	if (edits.length > 0) edits.push(importEdit(text, source, FIELD_NEXT, PROVIDE_CONFIG));
+	return { configs: configs.length, findings, fixed: applyEdits(text, edits) };
+}
+
+function appendElement(text: string, array: ts.ArrayLiteralExpression, element: string): Edit {
+	const last = array.elements.at(-1);
+	if (!last) return { start: array.getStart() + 1, end: array.end - 1, text: element };
+	if (!array.getText().includes('\n')) return { start: last.end, end: last.end, text: `, ${element}` };
+	const lineStart = text.lastIndexOf('\n', last.getStart()) + 1;
+	const indent = /^[ \t]*/.exec(text.slice(lineStart))?.[0] ?? '';
+	return { start: last.end, end: last.end, text: `,\n${indent}${element}` };
+}
+
+/** Imports `name` from `target`: into the file's import of it, or as a new import after the last one. */
+function importEdit(text: string, source: ts.SourceFile, target: string, name: string): Edit {
+	const declarations = source.statements.filter(ts.isImportDeclaration);
+	const into = declarations.find(
+		(declaration) =>
+			ts.isStringLiteral(declaration.moduleSpecifier) &&
+			declaration.moduleSpecifier.text === target &&
+			!declaration.importClause?.isTypeOnly &&
+			declaration.importClause?.namedBindings !== undefined &&
+			ts.isNamedImports(declaration.importClause.namedBindings),
+	);
+	const bindings = into?.importClause?.namedBindings as ts.NamedImports | undefined;
+	if (bindings) {
+		if (bindings.elements.some((element) => element.name.text === name)) return { start: 0, end: 0, text: '' };
+		const last = bindings.elements.at(-1);
+		return last
+			? { start: last.end, end: last.end, text: `, ${name}` }
+			: { start: bindings.getStart(), end: bindings.end, text: `{ ${name} }` };
+	}
+	const quote = declarations[0]?.moduleSpecifier.getText().startsWith('"') ? '"' : "'";
+	const statement = `import { ${name} } from ${quote}${target}${quote};`;
+	const last = declarations.at(-1);
+	return last
+		? { start: last.end, end: last.end, text: `\n${statement}` }
+		: { start: 0, end: 0, text: `${statement}\n` };
+}
+
+export function describeFieldFinding(file: string, finding: FieldFinding): string {
+	const fix =
+		finding.fixable && !finding.text.includes('The health check') ? ' The health check can make this change.' : '';
+	const where = file ? `${file}:${finding.line} ${finding.found}: ` : '';
+	return `${where}${finding.text}${fix} ${finding.rows.map((row) => `[${row}]`).join('')}`;
+}
+
+const REWRITE: Rewrite = {
+	primitives: ['field', 'forms', 'label', 'input', 'form-control'],
+	migration: 'field-forms',
+};
+const SKIP_REASON =
+	'Runs once @spartan-ng/brain is 2.0 or later, or on files that import field-next, input-next, label-next ' +
+	'or form-control-next: until then the 1.x field, forms, label and input stay as they are.';
+const NO_CONFIG = `No application config was found (an ApplicationConfig, or the providers of bootstrapApplication): add ${FIELD_ON_BLUR} from ${FIELD_NEXT} to the providers of each application that uses the 1.x field, to keep its error timing.`;
+
+export interface LocatedFieldFinding {
+	/** Empty for a finding about the workspace rather than a file. */
+	file: string;
+	finding: FieldFinding;
+}
+
+export interface FieldMigration {
+	visit: RewriteVisit;
+	findings: LocatedFieldFinding[];
+	/** The files the run changed; empty unless it was asked to write. */
+	changed: string[];
+}
+
+/**
+ * Finds, and with `write` rewrites, the 1.x field, forms, label and input code: in every file once
+ * the workspace is on 2.0 (unless components.json records the rewrite), before that in the files
+ * that import a -next entry point. Leaves the helm libraries in the components path: they are
+ * generated code of their own version. Once on 2.0, a workspace that imports the 1.x field or forms
+ * gets the 1.x error timing in its application config. `always` is for a run by hand.
+ */
+export function runFieldMigration(tree: Tree, importAlias: string, write: boolean, always = false): FieldMigration {
+	const components = `${getComponentsPath(tree)
+		.replace(/^\.?\/+/, '')
+		.replace(/\/+$/, '')}/`;
+	const isHelm = (file: string) => file.replace(/^\/+/, '').startsWith(components);
+	const oneX = oneXFieldImport(importAlias);
+	const findings: LocatedFieldFinding[] = [];
+	const changed: string[] = [];
+	const save = (file: string, before: string, after: string) => {
+		if (!write || after === before) return;
+		tree.write(file, after);
+		changed.push(file);
+	};
+	let usesOneX = false;
+
+	const visit = visitRewriteFiles(
+		tree,
+		REWRITE,
+		(file, contents) => {
+			if (isHelm(file)) return;
+			if (file.endsWith('.ts') && oneX.test(contents)) usesOneX = true;
+			const component = file.endsWith('.html') ? file.replace(/\.html$/, '.ts') : null;
+			const labelBlocked =
+				component !== null && tree.exists(component)
+					? analyzeFieldFile(component, tree.read(component, 'utf-8') ?? '', importAlias).labelBlocked
+					: false;
+			const result = analyzeFieldFile(file, contents, importAlias, labelBlocked);
+			findings.push(...result.findings.map((finding) => ({ file, finding })));
+			save(file, contents, result.fixed);
+		},
+		always,
+	);
+
+	if (visit === 'visited' && usesOneX && isRewriteReleased(tree)) {
+		let configs = 0;
+		visitNotIgnoredFiles(tree, '/', (file) => {
+			if (!file.endsWith('.ts') || file.endsWith('.spec.ts') || file.endsWith('.server.ts') || isHelm(file)) return;
+			const contents = tree.read(file, 'utf-8');
+			if (!contents || !/\bApplicationConfig\b|\bbootstrapApplication\b/.test(contents)) return;
+			const result = analyzeApplicationConfig(file, contents);
+			configs += result.configs;
+			findings.push(...result.findings.map((finding) => ({ file, finding })));
+			save(file, contents, result.fixed);
+		});
+		if (configs === 0)
+			findings.push({
+				file: '',
+				finding: { rows: [ERROR_TIMING_ROW], line: 0, found: '', text: NO_CONFIG, fixable: false, advisory: true },
+			});
+	}
+	return { visit, findings, changed };
+}
+
+/** Rewrites what it can and returns the reports of what it cannot. Records the rewrite once nothing is left. */
+export function migrateFieldForms(
+	tree: Tree,
+	importAlias = '@spartan-ng/helm',
+	always = false,
+): { changed: string[]; reports: string[] } {
+	const { visit, findings, changed } = runFieldMigration(tree, importAlias, true, always);
+	const left = findings.filter(({ finding }) => !finding.fixable);
+	if (visit === 'visited') settleRewrite(tree, REWRITE, left.filter(({ finding }) => !finding.advisory).length);
+	return { changed, reports: left.map(({ file, finding }) => describeFieldFinding(file, finding)) };
+}
+
+export const field2Healthcheck: Healthcheck = {
+	name: 'Field, forms, label and input',
+	detect(tree, failure, skip, { importAlias }) {
+		const { visit, findings } = runFieldMigration(tree, importAlias, false);
+		for (const { file, finding } of findings)
+			failure(
+				describeFieldFinding(file, finding),
+				finding.advisory ? HealthcheckSeverity.Warning : HealthcheckSeverity.Error,
+				finding.fixable,
+			);
+		if (visit === 'unused') skip(SKIP_REASON);
+		else if (visit === 'applied') skip(REWRITE_APPLIED_REASON);
+		else settleRewrite(tree, REWRITE, findings.filter(({ finding }) => !finding.advisory).length);
+	},
+	fix(tree, { importAlias }) {
+		migrateFieldForms(tree, importAlias);
+		return true;
+	},
+	prompt:
+		'Would you like to move the 1.x field, forms, label and input imports to field-next, input-next and label-next, and keep the 1.x error timing in the application config?',
+};

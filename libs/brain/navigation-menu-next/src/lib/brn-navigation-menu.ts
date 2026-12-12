@@ -2,6 +2,7 @@ import {
 	type AfterContentInit,
 	Directive,
 	ElementRef,
+	Injector,
 	type OnChanges,
 	type SimpleChanges,
 	type TemplateRef,
@@ -11,27 +12,49 @@ import {
 	output,
 	signal,
 } from '@angular/core';
+import type { BrnActivationDirection } from '@spartan-ng/brain/core';
 import {
+	BRN_POPOVER_ADAPTIVE_ORIGIN,
 	BRN_POPOVER_MODAL,
 	BrnPopover,
 	type BrnTriggerId,
 	brnMilliseconds,
 	injectBrnPopover,
+	provideBrnPopoverInstantRule,
 } from '@spartan-ng/brain/popover-next';
-import { type BrnNavigationMenuOrientation, injectBrnNavigationMenuConfig } from './brn-navigation-menu-config';
-import { brnNavigationMenuMeasured, brnNavigationMenuNoParts } from './brn-navigation-menu-parts';
-import { brnNavigationMenuTabTarget } from './model/brn-navigation-menu-keys';
-import type { BrnNavigationMenuSizeEvent } from './model/brn-navigation-menu-size';
 import {
-	type BrnNavigationMenuValueCommand,
-	type BrnNavigationMenuValueEvent,
-	initialBrnNavigationMenuValue,
-	nextBrnNavigationMenuValue,
-} from './model/brn-navigation-menu-value';
+	type BrnNavigationMenuOrientation,
+	injectBrnNavigationMenuConfig,
+	brnNavigationMenuOrientation as orientationInput,
+} from './brn-navigation-menu-config';
+import { BrnNavigationMenuMotion } from './brn-navigation-menu-motion';
+import {
+	type BrnNavigationMenuLandmark,
+	type BrnNavigationMenuLevel,
+	brnNavigationMenuLandmark,
+	brnNavigationMenuFollows as follows,
+} from './brn-navigation-menu-placement';
+import { BrnNavigationMenuPointerLock } from './brn-navigation-menu-pointer-lock';
+import { BrnNavigationMenuRegistry } from './brn-navigation-menu-registry';
+import { BRN_NAVIGATION_MENU_FINAL_FOCUS } from './model/brn-navigation-menu-final-focus';
+import { brnNavigationMenuIsInstant } from './model/brn-navigation-menu-instant';
+import { brnNavigationMenuTabTarget } from './model/brn-navigation-menu-keys';
+import { brnNavigationMenuShownTrigger } from './model/brn-navigation-menu-owner';
+import { brnNavigationMenuLeavingPanels } from './model/brn-navigation-menu-panels';
+import {
+	type BrnNavigationMenuCommand,
+	type BrnNavigationMenuEvent,
+	type BrnNavigationMenuPanelView,
+	brnNavigationMenuPanelView,
+	nextBrnNavigationMenu,
+	startBrnNavigationMenu,
+} from './model/brn-navigation-menu-state';
 
 export type { BrnNavigationMenuOrientation } from './brn-navigation-menu-config';
+export { brnNavigationMenuParent } from './brn-navigation-menu-messages';
+export type { BrnNavigationMenuLandmark, BrnNavigationMenuLevel } from './brn-navigation-menu-placement';
 
-export type BrnNavigationMenuDirection = 'left' | 'right' | 'up' | 'down';
+export type BrnNavigationMenuDirection = BrnActivationDirection;
 
 export interface BrnNavigationMenuStop {
 	readonly element: HTMLElement;
@@ -44,10 +67,6 @@ export interface BrnNavigationMenuStop {
 
 export type BrnNavigationMenuStopPlace = 'list' | 'panel';
 
-export type BrnNavigationMenuLevel = 'root' | 'nested';
-
-export type BrnNavigationMenuLandmark = 'own' | 'host-nav' | 'none';
-
 export interface BrnNavigationMenuItemRef {
 	readonly element: HTMLElement;
 	value(): unknown;
@@ -58,29 +77,14 @@ export interface BrnNavigationMenuItemRef {
 
 export type BrnNavigationMenuViewportRef = object;
 
-function orientationInput(value: unknown): BrnNavigationMenuOrientation {
-	if (value === 'vertical' || value === 'horizontal') return value;
-	throw new Error(`BrnNavigationMenu: orientation must be one of vertical, horizontal, got "${String(value)}".`);
-}
-
-function follows(a: Element, b: Element): boolean {
-	return (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
-}
-
-function brnNavigationMenuLandmark(level: BrnNavigationMenuLevel, element: HTMLElement): BrnNavigationMenuLandmark {
-	if (level === 'nested') return 'none';
-	return element.localName === 'nav' ? 'host-nav' : 'own';
-}
-
-export function brnNavigationMenuParent<T>(parent: T | null, part: string, needs: string): T {
-	if (parent !== null) return parent;
-	throw new Error(`BrnNavigationMenu: ${part} must be placed inside an element with ${needs}.`);
-}
-
 @Directive({
 	selector: '[brnNavigationMenu],brn-navigation-menu',
 	exportAs: 'brnNavigationMenu',
-	providers: [{ provide: BRN_POPOVER_MODAL, useValue: false }],
+	providers: [
+		provideBrnPopoverInstantRule('none'),
+		{ provide: BRN_POPOVER_MODAL, useValue: false },
+		{ provide: BRN_POPOVER_ADAPTIVE_ORIGIN, useValue: true },
+	],
 	hostDirectives: [
 		{
 			directive: BrnPopover,
@@ -115,12 +119,19 @@ export class BrnNavigationMenu implements OnChanges, AfterContentInit {
 	public readonly api = this.popover.api;
 	public readonly isOpen = this.popover.isOpen;
 	public readonly landmark: BrnNavigationMenuLandmark = brnNavigationMenuLandmark(this.level, this.element);
-	private readonly _parts = signal(brnNavigationMenuNoParts());
-	public readonly items = computed(() => this._parts().items);
-	public readonly keptHost = computed(() => this._parts().viewports[0] ?? null);
-	private readonly _value = signal(initialBrnNavigationMenuValue());
-	public readonly stops = computed(() => this._parts().stops);
-	public readonly size = computed(() => this._parts().size);
+	public readonly registry = new BrnNavigationMenuRegistry();
+	public readonly pointerLock = new BrnNavigationMenuPointerLock(this.popover);
+	private readonly _start = startBrnNavigationMenu<BrnNavigationMenuItemRef>();
+	private readonly _state = signal(this._start.state);
+	public readonly leaving = computed(() => brnNavigationMenuLeavingPanels(this._state().panels));
+	public readonly instant = computed(() => brnNavigationMenuIsInstant(this._state().instant));
+	private readonly _motion = new BrnNavigationMenuMotion<BrnNavigationMenuItemRef>(inject(Injector), {
+		send: (event) => {
+			this.send(event);
+		},
+		size: this.popover.parts.size,
+		contentElement: (panel) => this.registry.contentElement(panel),
+	});
 
 	public readonly active = computed(() => {
 		const state = this.popover.api.state();
@@ -143,49 +154,43 @@ export class BrnNavigationMenu implements OnChanges, AfterContentInit {
 			{ side: () => (this.orientation() === 'vertical' ? 'right' : 'bottom'), align: () => 'center' },
 			{ name: 'brnNavigationMenu' },
 		);
-		this.popover.behavior.use({ initialFocus: () => (input) => input !== null });
-		this.popover.openChange.subscribe(() => {
-			this._dispatch({ type: 'shown', value: this._activeValue() });
+		this.popover.behavior.use({
+			initialFocus: () => (input) => input !== null && input !== 'keyboard',
+			popupPress: () => 'keeps-hover',
+			finalFocus: () => BRN_NAVIGATION_MENU_FINAL_FOCUS,
+			positionerInstant: () => ({ kind: 'override', instant: this.instant() ? '' : null }),
+			hoverExit: (command) => {
+				this.pointerLock.hoverExit(command);
+			},
+			ownerChanged: (change) => {
+				this.pointerLock.ownerChanged(change);
+				this.send({ type: 'shown-changed', to: this._itemOf(brnNavigationMenuShownTrigger(change)) });
+			},
 		});
+		this.popover.openChange.subscribe(() => {
+			this.send({ type: 'shown', value: this._activeValue() });
+		});
+		for (const command of this._start.commands) this._run(command);
 	}
 
 	ngOnChanges(changes: SimpleChanges<BrnNavigationMenu>): void {
 		if (changes.value !== undefined && !changes.value.firstChange && this.value() !== undefined) {
-			this._dispatch({ type: 'value-input', value: this.value() });
+			this.send({ type: 'value-input', value: this.value() });
 		}
 	}
 
 	ngAfterContentInit(): void {
-		this._dispatch({ type: 'items-ready', value: this.value() ?? null, defaultValue: this.defaultValue() });
+		this.send({ type: 'items-ready', value: this.value() ?? null, defaultValue: this.defaultValue() });
 	}
 
-	public register(item: BrnNavigationMenuItemRef): () => void {
-		this._parts.update((parts) => ({ ...parts, items: [...parts.items, item] }));
-		return () => {
-			this._parts.update((parts) => ({ ...parts, items: parts.items.filter((other) => other !== item) }));
-		};
+	public send(event: BrnNavigationMenuEvent<BrnNavigationMenuItemRef>): void {
+		const step = nextBrnNavigationMenu(this._state(), event, { controlled: this.value() !== undefined });
+		this._state.set(step.state);
+		for (const command of step.commands) this._run(command);
 	}
 
-	public registerViewport(viewport: BrnNavigationMenuViewportRef): () => void {
-		this._parts.update((parts) => ({ ...parts, viewports: [...parts.viewports, viewport] }));
-		return () => {
-			this._parts.update((parts) => ({ ...parts, viewports: parts.viewports.filter((other) => other !== viewport) }));
-		};
-	}
-
-	public registerStop(stop: BrnNavigationMenuStop): () => void {
-		this._parts.update((parts) => ({ ...parts, stops: [...parts.stops, stop] }));
-		return () => {
-			this._parts.update((parts) => ({ ...parts, stops: parts.stops.filter((other) => other !== stop) }));
-		};
-	}
-
-	public viewportMeasured(width: number, height: number): void {
-		this._measure({ type: 'viewport-measured', width, height });
-	}
-
-	public viewportDetached(): void {
-		this._measure({ type: 'viewport-detached' });
+	public panelView(panel: BrnNavigationMenuItemRef): BrnNavigationMenuPanelView {
+		return brnNavigationMenuPanelView(this._state(), panel, this.active());
 	}
 
 	public listStops(): BrnNavigationMenuStop[] {
@@ -227,17 +232,7 @@ export class BrnNavigationMenu implements OnChanges, AfterContentInit {
 		this.api.close();
 	}
 
-	private _measure(event: BrnNavigationMenuSizeEvent): void {
-		this._parts.update((parts) => brnNavigationMenuMeasured(parts, event));
-	}
-
-	private _dispatch(event: BrnNavigationMenuValueEvent): void {
-		const step = nextBrnNavigationMenuValue(this._value(), event, { controlled: this.value() !== undefined });
-		this._value.set(step.state);
-		for (const command of step.commands) this._run(command);
-	}
-
-	private _run(command: BrnNavigationMenuValueCommand): void {
+	private _run(command: BrnNavigationMenuCommand<BrnNavigationMenuItemRef>): void {
 		switch (command.type) {
 			case 'show': {
 				this._show(command.value);
@@ -247,22 +242,34 @@ export class BrnNavigationMenu implements OnChanges, AfterContentInit {
 				this.valueChange.emit(command.value);
 				return;
 			}
+			case 'await-render':
+			case 'await-first-frame':
+			case 'await-leave':
+			case 'await-leave-animations':
+			case 'listen-resize':
+			case 'unlisten-resize':
+			case 'await-mount-settled':
+			case 'await-resize-settled': {
+				this._motion.run(command);
+				return;
+			}
 		}
 	}
 
 	private _show(value: unknown): void {
 		const owner = this.popover.owner();
 		const trigger =
-			this._parts()
-				.items.find((item) => Object.is(item.value(), value))
+			this.registry
+				.items()
+				.find((item) => Object.is(item.value(), value))
 				?.trigger() ?? null;
 		if (value !== null && trigger === null) {
-			this._dispatch({ type: 'show-unmatched', value, shown: this._activeValue() });
+			this.send({ type: 'show-unmatched', value, shown: this._activeValue() });
 			return;
 		}
 		if (trigger === null) owner.close();
 		else owner.open(trigger);
-		this._dispatch({ type: 'show-settled', value, shown: this._activeValue() });
+		this.send({ type: 'show-settled', value, shown: this._activeValue() });
 	}
 
 	private _activeValue(): unknown {
@@ -271,14 +278,14 @@ export class BrnNavigationMenu implements OnChanges, AfterContentInit {
 
 	private _ordered(keep: (stop: BrnNavigationMenuStop) => boolean): BrnNavigationMenuStop[] {
 		return this.root()
-			.stops()
+			.registry.stops()
 			.filter(keep)
 			.sort((a, b) => (follows(a.element, b.element) ? -1 : 1));
 	}
 
 	private _itemOf(trigger: BrnTriggerId | null): BrnNavigationMenuItemRef | null {
 		if (trigger === null) return null;
-		return this._parts().items.find((item) => item.trigger() === trigger) ?? null;
+		return this.registry.items().find((item) => item.trigger() === trigger) ?? null;
 	}
 
 	private _towards(forward: boolean): BrnNavigationMenuDirection {

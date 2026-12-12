@@ -9,7 +9,7 @@ import { HlmHoverCardImports } from '../index';
 		<div style="margin: 200px">
 			<ng-container hlmHoverCard [side]="'top'" (openChange)="opens.push($event)">
 				<a hlmHoverCardTrigger href="#profile" [delay]="0" [closeDelay]="0" data-testid="trigger">&#64;spartan</a>
-				<hlm-hover-card-content *hlmHoverCardPortal data-testid="content">
+				<hlm-hover-card-content *hlmHoverCardPortal data-testid="content" style="display: block">
 					The Angular UI library
 				</hlm-hover-card-content>
 			</ng-container>
@@ -59,6 +59,7 @@ describe('HlmHoverCard', () => {
 		expect(get('trigger').getAttribute('data-slot')).toBe('hover-card-trigger');
 		expect(content.getAttribute('data-side')).toBe('top');
 		expect(content.className).toContain('spartan-hover-card-content');
+		expect(content.className).toContain('spartan-hover-card-content-logical');
 		expect(fixture.componentInstance.opens).toEqual([true]);
 		const gap = get('trigger').getBoundingClientRect().top - content.getBoundingClientRect().bottom;
 		expect(Math.round(gap)).toBe(4);

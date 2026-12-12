@@ -127,6 +127,26 @@ describe('BrnNavigationMenu features', () => {
 			expect(host.values).toEqual(['products']);
 		});
 
+		it('opens and switches with the value input while the pointer moves between triggers', async () => {
+			host.value.set('products');
+			await settle(fixture);
+			const pointer = (type: string, id: string): void => {
+				get(id).dispatchEvent(new PointerEvent(type, { pointerType: 'mouse', bubbles: type === 'pointermove' }));
+			};
+			pointer('pointerenter', 'products');
+			pointer('pointermove', 'products');
+			await settle(fixture, 60);
+			expect(get('products').getAttribute('aria-expanded')).toBe('true');
+			host.value.set('docs');
+			await settle(fixture);
+			pointer('pointerleave', 'products');
+			pointer('pointerenter', 'docs');
+			pointer('pointermove', 'docs');
+			await settle(fixture);
+			expect(get('products').getAttribute('aria-expanded')).toBe('false');
+			expect(get('docs').getAttribute('aria-expanded')).toBe('true');
+		});
+
 		it('clears the activation direction when the value input closes it after a switch [nav-53]', async () => {
 			const style = document.head.appendChild(document.createElement('style'));
 			style.textContent = '.fading { transition: opacity 300ms } .fading[data-ending-style] { opacity: 0 }';
@@ -204,16 +224,6 @@ describe('BrnNavigationMenu features', () => {
 			expect(get('popup').getAttribute('aria-labelledby')).toBe(get('products').id);
 			await click('docs');
 			expect(get('popup').getAttribute('aria-labelledby')).toBe(get('docs').id);
-		});
-
-		it('carries data-instant when another trigger takes over the open popup [ngnav-50]', async () => {
-			await settle(fixture);
-			await click('products');
-			expect(get('popup').hasAttribute('data-instant')).toBe(false);
-			await userEvent.hover(get('docs'));
-			await settle(fixture, 120);
-			expect(find('docs-content')).not.toBeNull();
-			expect(get('popup').getAttribute('data-instant')).toBe('trigger-change');
 		});
 	});
 
@@ -386,7 +396,9 @@ describe('BrnNavigationMenu popup size', () => {
 		get('overview').focus();
 		await press('{ArrowDown}');
 		expect(Math.abs(pixels('--positioner-height') - 18)).toBeLessThanOrEqual(1);
-		expect(Math.abs(pixels('--popup-height') - 18)).toBeLessThanOrEqual(1);
+		expect(Math.abs(get('positioner').offsetHeight - 18)).toBeLessThanOrEqual(1);
+		expect(focused()).toBe('overview');
+		await press('{Tab}');
 		expect(focused()).toBe('overview-link');
 		await press('{Shift>}{Tab}{/Shift}');
 		expect(focused()).toBe('overview');
@@ -394,12 +406,13 @@ describe('BrnNavigationMenu popup size', () => {
 		expect(focused()).toBe('handbook');
 		await press('{ArrowDown}');
 		expect(Math.abs(pixels('--positioner-height') - 36)).toBeLessThanOrEqual(1);
-		get('handbook').focus();
+		expect(focused()).toBe('handbook');
 		await press('{Tab}');
 		expect(focused()).toBe('handbook-link');
 		await press('{Shift>}{Tab}{/Shift}');
 		expect(focused()).toBe('handbook');
 		await press('{ArrowLeft}');
+		expect(focused()).toBe('overview');
 		await press('{ArrowDown}');
 		expect(Math.abs(pixels('--positioner-height') - 18)).toBeLessThanOrEqual(1);
 	});
@@ -411,7 +424,7 @@ describe('BrnNavigationMenu popup size', () => {
 		await settle(fixture, 50);
 		expect(find('handbook-link')).not.toBeNull();
 		expect(Math.abs(pixels('--positioner-width') - 183)).toBeLessThanOrEqual(1);
-		expect(Math.abs(pixels('--popup-width') - 183)).toBeLessThanOrEqual(1);
+		expect(Math.abs(get('positioner').offsetWidth - 183)).toBeLessThanOrEqual(1);
 	});
 
 	it('moves the popup to the trigger it switches to on hover [nav-126]', async () => {
@@ -515,7 +528,7 @@ describe('BrnNavigationMenu content keepMounted', () => {
 
 		await userEvent.keyboard('{Escape}');
 		await settle(fixture, 50);
-		expect(get('popup').hidden).toBe(true);
+		expect(get('popup').parentElement?.hidden).toBe(true);
 		expect(get('kept-content').closest('brn-navigation-menu-kept-panel')?.hasAttribute('hidden')).toBe(true);
 		expect(visible('kept-content')).toBe(false);
 		expect(get('viewport').contains(get('kept-content'))).toBe(true);

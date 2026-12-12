@@ -17,6 +17,23 @@
 			],
 			"skipped": []
 		},
+		"accordion-next": {
+			"source": "apps/ui-stories/stories/accordion-next.stories.ts",
+			"title": "accordion-next",
+			"pages": [
+				"accordion-next--default",
+				"accordion-next--multiple",
+				"accordion-next--with-form-inputs",
+				"accordion-next--with-tapable",
+				"accordion-next--button-state-sync",
+				"accordion-next--controlled",
+				"accordion-next--unmounted",
+				"accordion-next--hidden-until-found",
+				"accordion-next--disabled",
+				"accordion-next--arrow-key-navigation"
+			],
+			"skipped": []
+		},
 		"alert": {
 			"source": "apps/ui-stories/stories/alert.stories.ts",
 			"title": "alert",
@@ -69,6 +86,18 @@
 			"pages": ["avatar--default"],
 			"skipped": []
 		},
+		"avatar-next": {
+			"source": "apps/ui-stories/stories/avatar-next.stories.ts",
+			"title": "avatar-next",
+			"pages": [
+				"avatar-next--default",
+				"avatar-next--broken-image",
+				"avatar-next--delayed-fallback",
+				"avatar-next--source-change",
+				"avatar-next--group"
+			],
+			"skipped": []
+		},
 		"badge": {
 			"source": "apps/ui-stories/stories/badge.stories.ts",
 			"title": "badge",
@@ -104,6 +133,12 @@
 			"source": "apps/ui-stories/stories/button-group.stories.ts",
 			"title": "button-group",
 			"pages": ["button-group--default", "button-group--split", "button-group--nested", "button-group--with-text"],
+			"skipped": []
+		},
+		"button-next": {
+			"source": "apps/ui-stories/stories/button-next.stories.ts",
+			"title": "button-next",
+			"pages": ["button-next--default", "button-next--disabled", "button-next--non-native", "button-next--pending"],
 			"skipped": []
 		},
 		"calendar": {
@@ -144,6 +179,24 @@
 			],
 			"skipped": []
 		},
+		"checkbox-next": {
+			"source": "apps/ui-stories/stories/checkbox-next.stories.ts",
+			"title": "checkbox-next",
+			"pages": [
+				"checkbox-next--default",
+				"checkbox-next--inside-label",
+				"checkbox-next--labeled-with-aria-labeled-by",
+				"checkbox-next--disabled",
+				"checkbox-next--disabled-with-forms",
+				"checkbox-next--indeterminate",
+				"checkbox-next--read-only",
+				"checkbox-next--with-hint-and-error",
+				"checkbox-next--native-form",
+				"checkbox-next--group",
+				"checkbox-next--controlled"
+			],
+			"skipped": []
+		},
 		"code-block": {
 			"source": "apps/ui-stories/stories/code-block.stories.ts",
 			"title": "code-block",
@@ -164,6 +217,18 @@
 			"source": "apps/ui-stories/stories/collapsible.stories.ts",
 			"title": "collapsible",
 			"pages": ["collapsible--default"],
+			"skipped": []
+		},
+		"collapsible-next": {
+			"source": "apps/ui-stories/stories/collapsible-next.stories.ts",
+			"title": "collapsible-next",
+			"pages": [
+				"collapsible-next--default",
+				"collapsible-next--animated",
+				"collapsible-next--unmounted",
+				"collapsible-next--hidden-until-found",
+				"collapsible-next--disabled"
+			],
 			"skipped": []
 		},
 		"combobox": {
@@ -188,6 +253,17 @@
 				"command--dynamic-options",
 				"command--reactive-form",
 				"command--bound-value"
+			],
+			"skipped": []
+		},
+		"composite-next": {
+			"source": "apps/ui-stories/stories/composite-next.stories.ts",
+			"title": "composite-next",
+			"pages": [
+				"composite-next--default",
+				"composite-next--vertical",
+				"composite-next--right-to-left",
+				"composite-next--grid"
 			],
 			"skipped": []
 		},
@@ -317,6 +393,30 @@
 			],
 			"skipped": []
 		},
+		"field-next": {
+			"source": "apps/ui-stories/stories/field-next.stories.ts",
+			"title": "field-next",
+			"pages": [
+				"field-next--default",
+				"field-next--with-input",
+				"field-next--with-checkbox",
+				"field-next--with-switch",
+				"field-next--with-radio",
+				"field-next--with-textarea",
+				"field-next--with-error",
+				"field-next--field-group",
+				"field-next--complex-form",
+				"field-next--horizontal-orientation",
+				"field-next--with-field-content",
+				"field-next--with-field-title",
+				"field-next--native-validation",
+				"field-next--reactive-form",
+				"field-next--template-driven-form",
+				"field-next--signal-form",
+				"field-next--disabled-fieldset"
+			],
+			"skipped": []
+		},
 		"hover-card": {
 			"source": "apps/ui-stories/stories/hover-card.stories.ts",
 			"title": "hover-card",
@@ -358,6 +458,20 @@
 			"pages": ["input-group--default"],
 			"skipped": []
 		},
+		"input-next": {
+			"source": "apps/ui-stories/stories/input-next.stories.ts",
+			"title": "input-next",
+			"pages": [
+				"input-next--default",
+				"input-next--file",
+				"input-next--disabled",
+				"input-next--required",
+				"input-next--error",
+				"input-next--with-button",
+				"input-next--with-hint-and-error"
+			],
+			"skipped": []
+		},
 		"input-otp": {
 			"source": "apps/ui-stories/stories/input-otp.stories.ts",
 			"title": "input-otp",
@@ -391,6 +505,17 @@
 			"source": "apps/ui-stories/stories/label.stories.ts",
 			"title": "label",
 			"pages": ["label--default", "label--input-required", "label--custom-id"],
+			"skipped": []
+		},
+		"label-next": {
+			"source": "apps/ui-stories/stories/label-next.stories.ts",
+			"title": "label-next",
+			"pages": [
+				"label-next--default",
+				"label-next--input-required",
+				"label-next--custom-id",
+				"label-next--for-attribute"
+			],
 			"skipped": []
 		},
 		"marker": {
@@ -468,6 +593,19 @@
 			"pages": ["pagination--default"],
 			"skipped": []
 		},
+		"pagination-next": {
+			"source": "apps/ui-stories/stories/pagination-next.stories.ts",
+			"title": "pagination-next",
+			"pages": [
+				"pagination-next--default",
+				"pagination-next--first-and-last",
+				"pagination-next--disabled",
+				"pagination-next--numbered",
+				"pagination-next--query-params",
+				"pagination-next--form"
+			],
+			"skipped": []
+		},
 		"popover": {
 			"source": "apps/ui-stories/stories/popover.stories.ts",
 			"title": "popover",
@@ -486,6 +624,7 @@
 			"title": "popover-next",
 			"pages": [
 				"popover-next--default",
+				"popover-next--default-open",
 				"popover-next--escape-with-tooltip",
 				"popover-next--wide-centered-near-edge",
 				"popover-next--non-button-trigger",
@@ -518,6 +657,20 @@
 			],
 			"skipped": []
 		},
+		"progress-next": {
+			"source": "apps/ui-stories/stories/progress-next.stories.ts",
+			"title": "progress-next",
+			"pages": [
+				"progress-next--loading-not-started",
+				"progress-next--loading-started",
+				"progress-next--indeterminate",
+				"progress-next--complete",
+				"progress-next--with-label-and-value",
+				"progress-next--custom-range",
+				"progress-next--meter"
+			],
+			"skipped": []
+		},
 		"questionnaire": {
 			"source": "apps/ui-stories/stories/questionnaire.stories.ts",
 			"title": "questionnaire",
@@ -535,10 +688,37 @@
 			],
 			"skipped": []
 		},
+		"radio-group-next": {
+			"source": "apps/ui-stories/stories/radio-group-next.stories.ts",
+			"title": "radio-group-next",
+			"pages": [
+				"radio-group-next--default",
+				"radio-group-next--label-for",
+				"radio-group-next--horizontal",
+				"radio-group-next--disabled",
+				"radio-group-next--read-only",
+				"radio-group-next--with-hint-and-error",
+				"radio-group-next--native-form",
+				"radio-group-next--controlled"
+			],
+			"skipped": []
+		},
 		"resizable": {
 			"source": "apps/ui-stories/stories/resizable.stories.ts",
 			"title": "resizable",
 			"pages": ["resizable--default", "resizable--dynamic-panels"],
+			"skipped": []
+		},
+		"resizable-next": {
+			"source": "apps/ui-stories/stories/resizable-next.stories.ts",
+			"title": "resizable-next",
+			"pages": [
+				"resizable-next--default",
+				"resizable-next--with-handle",
+				"resizable-next--overlap",
+				"resizable-next--intersecting",
+				"resizable-next--stacking"
+			],
 			"skipped": []
 		},
 		"scroll-area": {
@@ -578,10 +758,30 @@
 			"pages": ["separator--default"],
 			"skipped": []
 		},
+		"separator-next": {
+			"source": "apps/ui-stories/stories/separator-next.stories.ts",
+			"title": "separator-next",
+			"pages": ["separator-next--default", "separator-next--semantic"],
+			"skipped": []
+		},
 		"sheet": {
 			"source": "apps/ui-stories/stories/sheet.stories.ts",
 			"title": "sheet",
 			"pages": ["sheet--default"],
+			"skipped": []
+		},
+		"sheet-next": {
+			"source": "apps/ui-stories/stories/sheet-next.stories.ts",
+			"title": "sheet-next",
+			"pages": [
+				"sheet-next--default",
+				"sheet-next--side",
+				"sheet-next--trigger-side",
+				"sheet-next--no-close-button",
+				"sheet-next--infinite-animation",
+				"sheet-next--nested",
+				"sheet-next--right-to-left"
+			],
 			"skipped": []
 		},
 		"sidebar": {
@@ -647,6 +847,24 @@
 			],
 			"skipped": []
 		},
+		"switch-next": {
+			"source": "apps/ui-stories/stories/switch-next.stories.ts",
+			"title": "switch-next",
+			"pages": [
+				"switch-next--default",
+				"switch-next--inside-label",
+				"switch-next--labeled-with-aria-labeled-by",
+				"switch-next--disabled",
+				"switch-next--read-only",
+				"switch-next--small",
+				"switch-next--form",
+				"switch-next--form-true",
+				"switch-next--with-hint-and-error",
+				"switch-next--native-form",
+				"switch-next--controlled"
+			],
+			"skipped": []
+		},
 		"table": {
 			"source": "apps/ui-stories/stories/table.stories.ts",
 			"title": "table",
@@ -663,6 +881,22 @@
 				"tabs--lazy-loading",
 				"tabs--brn-only",
 				"tabs--disabled"
+			],
+			"skipped": []
+		},
+		"tabs-next": {
+			"source": "apps/ui-stories/stories/tabs-next.stories.ts",
+			"title": "tabs-next",
+			"pages": [
+				"tabs-next--default",
+				"tabs-next--automatic",
+				"tabs-next--vertical",
+				"tabs-next--paginated",
+				"tabs-next--lazy-loading",
+				"tabs-next--brn-only",
+				"tabs-next--disabled",
+				"tabs-next--indicator",
+				"tabs-next--unmounted"
 			],
 			"skipped": []
 		},
@@ -703,6 +937,30 @@
 			],
 			"skipped": []
 		},
+		"toggle-group-next": {
+			"source": "apps/ui-stories/stories/toggle-group-next.stories.ts",
+			"title": "toggle-group-next",
+			"pages": [
+				"toggle-group-next--default",
+				"toggle-group-next--outline",
+				"toggle-group-next--vertical",
+				"toggle-group-next--disabled",
+				"toggle-group-next--cancelled",
+				"toggle-group-next--toggle-group-single-nullable",
+				"toggle-group-next--toggle-group-multiple-nullable",
+				"toggle-group-next--toggle-group-single",
+				"toggle-group-next--toggle-group-disabled",
+				"toggle-group-next--toggle-group-multiple",
+				"toggle-group-next--toggle-group-form"
+			],
+			"skipped": []
+		},
+		"toggle-next": {
+			"source": "apps/ui-stories/stories/toggle-next.stories.ts",
+			"title": "toggle-next",
+			"pages": ["toggle-next--default", "toggle-next--with-text", "toggle-next--pressed-and-cancelled"],
+			"skipped": []
+		},
 		"tooltip": {
 			"source": "apps/ui-stories/stories/tooltip.stories.ts",
 			"title": "tooltip",
@@ -712,7 +970,7 @@
 		"tooltip-next": {
 			"source": "apps/ui-stories/stories/tooltip-next.stories.ts",
 			"title": "tooltip-next",
-			"pages": ["tooltip-next--default"],
+			"pages": ["tooltip-next--default", "tooltip-next--logical-sides", "tooltip-next--detached-triggers-near-edge"],
 			"skipped": []
 		},
 		"trace": {
@@ -728,5 +986,5 @@
 			"skipped": []
 		}
 	},
-	"totals": { "files": 76, "pages": 316, "skippedStories": 0, "skippedFiles": 0 }
+	"totals": { "files": 95, "pages": 455, "skippedStories": 0, "skippedFiles": 0 }
 }

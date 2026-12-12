@@ -14,7 +14,8 @@
 				"^production",
 				{ "env": "VERIFY_BUILD" },
 				{ "env": "TEST_PAGES" },
-				{ "env": "VERIFY_ZONELESS" }
+				{ "env": "VERIFY_ZONELESS" },
+				"{workspaceRoot}/apps/ui-e2e/src/**/*.hydration.spec.ts"
 			],
 			"outputs": [
 				"{options.outputPath}",
@@ -101,6 +102,13 @@
 			"cache": false,
 			"options": {
 				"commands": ["npx nx generate @spartan-ng/tools:generate-hlm-component-preview"],
+				"parallel": false
+			}
+		},
+		"typecheck": {
+			"executor": "nx:run-commands",
+			"options": {
+				"commands": ["tsc -p apps/app/tsconfig.spec.json --noEmit"],
 				"parallel": false
 			}
 		}

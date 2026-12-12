@@ -1,7 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
-	lucideBell,
 	lucideBookOpen,
 	lucideExternalLink,
 	lucideFlaskConical,
@@ -13,34 +12,20 @@ import {
 } from '@ng-icons/lucide';
 import { createBrnTooltipHandle } from '@spartan-ng/brain/tooltip-next';
 import { HlmAvatarImports } from '@spartan-ng/helm/avatar';
-import { HlmBadge } from '@spartan-ng/helm/badge';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu-next';
-import { HlmPopoverImports } from '@spartan-ng/helm/popover-next';
 import { HlmSeparator } from '@spartan-ng/helm/separator';
 import { HlmTooltipImports } from '@spartan-ng/helm/tooltip-next';
-import { ExplorerEventLog } from './explorer-event-log';
 import { ExplorerStore } from './explorer-store';
 
 const REPOSITORY = 'https://github.com/spartan-ng/spartan';
 
-/** The icon rail on the left: overview, search, events, docs, settings and the account menu. */
+/** The icon rail on the left: overview, search, docs, settings and the account menu. */
 @Component({
 	selector: 'spartan-explorer-rail',
-	imports: [
-		NgIcon,
-		HlmButton,
-		HlmBadge,
-		HlmSeparator,
-		HlmAvatarImports,
-		HlmTooltipImports,
-		HlmPopoverImports,
-		HlmDropdownMenuImports,
-		ExplorerEventLog,
-	],
+	imports: [NgIcon, HlmButton, HlmSeparator, HlmAvatarImports, HlmTooltipImports, HlmDropdownMenuImports],
 	providers: [
 		provideIcons({
-			lucideBell,
 			lucideBookOpen,
 			lucideExternalLink,
 			lucideFlaskConical,
@@ -88,64 +73,21 @@ const REPOSITORY = 'https://github.com/spartan-ng/spartan';
 				<ng-icon name="lucideSearch" />
 			</button>
 
-			<ng-container hlmPopover side="right" align="start" [sideOffset]="8">
-				<!-- A tooltip trigger and a popover trigger on one element would be one BrnPopoverTrigger. -->
-				<span class="inline-flex" hlmTooltipTrigger [handle]="_tips" payload="Events">
-					<button
-						hlmBtn
-						variant="ghost"
-						size="icon"
-						class="relative"
-						aria-label="Events"
-						data-rail="events"
-						hlmPopoverTrigger
-					>
-						<ng-icon name="lucideBell" />
-						@if (_store.changes().length > 0) {
-							<span
-								hlmBadge
-								class="absolute -end-1 -top-1 h-4 min-w-4 px-1 font-mono text-[10px] tabular-nums"
-								aria-hidden="true"
-							>
-								{{ _store.changes().length }}
-							</span>
-						}
-					</button>
-				</span>
-				<hlm-popover-content class="w-80 gap-2 p-2" *hlmPopoverPortal="let ctx">
-					<div class="flex items-center justify-between gap-2 px-1">
-						<h3 hlmPopoverTitle class="text-sm">Latest overlay events</h3>
-						<button
-							hlmBtn
-							variant="ghost"
-							size="sm"
-							class="h-6 px-2 text-xs"
-							[disabled]="_store.state().log.length === 0"
-							(click)="_store.dispatch({ type: 'log-cleared' })"
-						>
-							Clear
-						</button>
-					</div>
-					<spartan-explorer-event-log [entries]="_store.changes()" [limit]="8" />
-				</hlm-popover-content>
-			</ng-container>
-
-			@if (_docs(); as docs) {
-				<a
+			@if (_docs()) {
+				<button
 					hlmBtn
 					variant="ghost"
 					size="icon"
 					aria-label="Docs"
 					data-rail="docs"
-					target="_blank"
-					rel="noopener"
-					[href]="docs"
+					[class.bg-sidebar-accent]="_store.state().tab === 'docs'"
 					hlmTooltipTrigger
 					[handle]="_tips"
-					[payload]="'Docs: ' + docs"
+					payload="Docs"
+					(click)="_store.dispatch({ type: 'tab-selected', tab: 'docs' })"
 				>
 					<ng-icon name="lucideBookOpen" />
-				</a>
+				</button>
 			} @else {
 				<button
 					hlmBtn

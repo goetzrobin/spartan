@@ -1,7 +1,20 @@
 import { InjectionToken, type Injector, type Provider, inject } from '@angular/core';
-import type { BrnPopoverBehavior } from '@spartan-ng/brain/popover-next';
+import type { BrnOwnerRemoved, BrnPopoverBehavior, BrnPopoverContainer } from '@spartan-ng/brain/popover-next';
 
 export type BrnDialogRole = ReturnType<BrnPopoverBehavior['role']>;
+
+export type BrnDialogTriggerRemoved = Exclude<BrnOwnerRemoved, 'follow-origin'>;
+
+export function brnDialogOwnerRemoved(removed: BrnDialogTriggerRemoved): BrnOwnerRemoved {
+	switch (removed) {
+		case 'keep': {
+			return 'keep';
+		}
+		case 'close': {
+			return 'follow-origin';
+		}
+	}
+}
 
 export interface BrnDialogConfig {
 	readonly modal: boolean | 'trap-focus';
@@ -9,6 +22,8 @@ export interface BrnDialogConfig {
 	readonly disablePointerDismissal: boolean;
 	readonly role: BrnDialogRole;
 	readonly closeOnNavigation: boolean;
+	readonly container: BrnPopoverContainer;
+	readonly triggerRemoved: BrnDialogTriggerRemoved;
 }
 
 export const BRN_DIALOG_DEFAULTS: BrnDialogConfig = {
@@ -17,6 +32,8 @@ export const BRN_DIALOG_DEFAULTS: BrnDialogConfig = {
 	disablePointerDismissal: false,
 	role: 'dialog',
 	closeOnNavigation: true,
+	container: null,
+	triggerRemoved: 'keep',
 };
 
 const BRN_DIALOG_CONFIG = new InjectionToken<BrnDialogConfig>('BrnDialogConfig', {

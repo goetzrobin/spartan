@@ -1,14 +1,21 @@
 import type {
+	BrnCloseBy,
+	BrnHoverVia,
+	BrnInstantRule,
 	BrnPinnedSince,
-	BrnPopoverInput,
+	BrnPopoverOwner,
 	BrnPopoverReason,
 	BrnPopoverState,
+	BrnPressInput,
 	BrnScrollBehavior,
+	BrnTriggerGesture,
 	BrnTriggerId,
 } from './brn-popover-model';
-import { anchorTrigger, ownerInput, ownerTrigger } from './brn-popover-steps';
+import { anchorTrigger, ownerTrigger } from './brn-popover-steps';
 
 export type BrnPopoverInstant = 'click' | 'dismiss' | 'focus' | 'trigger-change';
+
+type BrnShownInstantRule = Exclude<BrnInstantRule, 'none'>;
 
 export type BrnTriggerStatus = 'inactive' | 'hovered' | 'pressed' | 'open';
 
@@ -69,7 +76,7 @@ export function brnPopoverMounted(state: BrnPopoverState): boolean {
 	}
 }
 
-function closeInstant(reason: BrnPopoverReason | null): BrnPopoverInstant | null {
+function hoverPopupCloseInstant(reason: BrnPopoverReason | null): BrnPopoverInstant | null {
 	switch (reason) {
 		case 'escape-key':
 		case 'imperative-action':
@@ -95,20 +102,106 @@ function closeInstant(reason: BrnPopoverReason | null): BrnPopoverInstant | null
 	}
 }
 
-function openInstant(input: BrnPopoverInput | null): BrnPopoverInstant | null {
+function keyboardClick(input: BrnPressInput | null): BrnPopoverInstant | null {
 	switch (input) {
-		case 'focus': {
-			return 'focus';
-		}
 		case 'keyboard': {
 			return 'click';
 		}
 		case 'mouse':
 		case 'touch':
 		case 'pen':
-		case 'hover':
 		case null: {
 			return null;
+		}
+	}
+}
+
+function focusOpen(via: BrnHoverVia): BrnPopoverInstant | null {
+	switch (via) {
+		case 'focus': {
+			return 'focus';
+		}
+		case 'hover': {
+			return null;
+		}
+	}
+}
+
+function gestureInstant(gesture: BrnTriggerGesture, rule: BrnShownInstantRule): BrnPopoverInstant | null {
+	switch (gesture.kind) {
+		case 'press': {
+			return keyboardClick(gesture.input);
+		}
+		case 'hover': {
+			switch (rule) {
+				case 'press-popup': {
+					return null;
+				}
+				case 'hover-popup': {
+					return focusOpen(gesture.via);
+				}
+			}
+		}
+	}
+}
+
+function openInstant(owner: BrnPopoverOwner, rule: BrnShownInstantRule): BrnPopoverInstant | null {
+	switch (owner.kind) {
+		case 'trigger': {
+			return gestureInstant(owner.gesture, rule);
+		}
+		case 'program':
+		case 'area': {
+			return null;
+		}
+	}
+}
+
+function pressPopupRequestInstant(reason: BrnPopoverReason, press: BrnPressInput | null): BrnPopoverInstant | null {
+	switch (reason) {
+		case 'focus-out': {
+			return 'focus';
+		}
+		case 'escape-key': {
+			return 'dismiss';
+		}
+		case 'trigger-press': {
+			return keyboardClick(press);
+		}
+		case 'trigger-hover':
+		case 'trigger-focus':
+		case 'outside-press':
+		case 'close-press':
+		case 'imperative-action':
+		case 'disabled':
+		case 'sibling-opened':
+		case 'none':
+		case 'scroll':
+		case 'cancel-open':
+		case 'item-press': {
+			return null;
+		}
+	}
+}
+
+function pressPopupCloseInstant(reason: BrnPopoverReason, by: BrnCloseBy): BrnPopoverInstant | null {
+	switch (by.kind) {
+		case 'request': {
+			return pressPopupRequestInstant(reason, by.press);
+		}
+		case 'prop': {
+			return null;
+		}
+	}
+}
+
+function closeInstant(reason: BrnPopoverReason, by: BrnCloseBy, rule: BrnShownInstantRule): BrnPopoverInstant | null {
+	switch (rule) {
+		case 'press-popup': {
+			return pressPopupCloseInstant(reason, by);
+		}
+		case 'hover-popup': {
+			return hoverPopupCloseInstant(reason);
 		}
 	}
 }
@@ -126,19 +219,20 @@ export function brnPopoverPresent(state: BrnPopoverState): boolean {
 	}
 }
 
-export function brnPopoverInstant(state: BrnPopoverState): BrnPopoverInstant | null {
+function ruleInstant(state: BrnPopoverState, rule: BrnShownInstantRule): BrnPopoverInstant | null {
 	switch (state.kind) {
 		case 'open': {
 			if (state.switchedFrom !== null) {
 				return 'trigger-change';
 			}
-			return openInstant(ownerInput(state.owner));
+			return openInstant(state.owner, rule);
 		}
 		case 'closing': {
-			return closeInstant(state.reason);
+			return closeInstant(state.reason, state.by, rule);
 		}
 		case 'closed': {
-			return closeInstant(state.lastReason);
+			if (state.lastClose === null) return null;
+			return closeInstant(state.lastClose.reason, state.lastClose.by, rule);
 		}
 		case 'destroyed': {
 			return null;
@@ -152,7 +246,7 @@ export function brnPopoverLabelledBy(state: BrnPopoverState, titleId: string | n
 
 export function brnPopoverReason(state: BrnPopoverState): BrnPopoverReason | null {
 	if (state.kind === 'closing') return state.reason;
-	if (state.kind === 'closed') return state.lastReason;
+	if (state.kind === 'closed') return state.lastClose?.reason ?? null;
 	return null;
 }
 
@@ -164,6 +258,35 @@ export function brnClosesOnScroll(scrollBehavior: BrnScrollBehavior): boolean {
 		case 'block':
 		case 'reposition': {
 			return false;
+		}
+	}
+}
+
+export function brnPopoverInstant(state: BrnPopoverState, rule: BrnInstantRule): BrnPopoverInstant | null {
+	switch (rule) {
+		case 'press-popup': {
+			return ruleInstant(state, rule);
+		}
+		case 'hover-popup': {
+			const instant = ruleInstant(state, rule);
+			return instant === 'dismiss' || instant === 'focus' ? instant : null;
+		}
+		case 'none': {
+			return null;
+		}
+	}
+}
+
+export type BrnPopoverPositionerInstant =
+	{ readonly kind: 'engine' } | { readonly kind: 'override'; readonly instant: string | null };
+
+export function brnPopoverPositionerInstant(choice: BrnPopoverPositionerInstant, engine: string | null): string | null {
+	switch (choice.kind) {
+		case 'engine': {
+			return engine;
+		}
+		case 'override': {
+			return choice.instant;
 		}
 	}
 }

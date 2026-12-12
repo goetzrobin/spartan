@@ -1,0 +1,167 @@
+import { brnMs } from '@spartan-ng/brain/core';
+import type {
+	BrnHoverSource,
+	BrnPopoverContext,
+	BrnPopoverEvent,
+	BrnPopoverState,
+	BrnPopoverStep,
+} from './brn-popover-model';
+import { toBrnTriggerId } from './brn-popover-model';
+import { initialBrnPopoverState, nextBrnPopoverState } from './brn-popover-transition';
+
+const T1 = toBrnTriggerId('t1');
+
+const context: BrnPopoverContext = {
+	controlled: false,
+	triggerId: null,
+	modal: false,
+	closePart: false,
+	keepMounted: false,
+	scrollBehavior: 'reposition',
+	disabledTriggers: new Set(),
+	triggerPress: new Map(),
+	unlistedTriggerPress: 'toggles',
+	focusLeaveElsewhere: 'ends-hover',
+	ownerRemoved: 'keep',
+	announces: false,
+	finalFocus: { kind: 'trigger', when: 'always', blockedBy: [] },
+	closeOnEscape: true,
+	closeOnOutsidePress: true,
+	closeOnFocusOut: true,
+	programPinReleasedBy: 'owner-leave',
+	popupPress: 'pins',
+	triggerRenamed: 'follow',
+};
+
+const enter = (trigger = T1, delay = 300): BrnPopoverEvent => ({
+	type: 'hover-enter',
+	trigger,
+	delay,
+	via: 'hover',
+	warm: false,
+});
+const openTimer = (trigger = T1): BrnPopoverEvent => ({ type: 'timer-elapsed', timer: 'hover-open', trigger });
+const press = (trigger = T1, input: 'mouse' | 'touch' = 'mouse'): BrnPopoverEvent => ({
+	type: 'trigger-press',
+	trigger,
+	input,
+});
+const leave: BrnPopoverEvent = { type: 'hover-leave', closeDelay: 0, from: { kind: 'popup' }, via: 'hover' };
+const closeTimer: BrnPopoverEvent = { type: 'timer-elapsed', timer: 'hover-close', trigger: null };
+const patient: BrnPopoverEvent = { type: 'timer-elapsed', timer: 'patient-click', trigger: null };
+
+function run(events: BrnPopoverEvent[]): { state: BrnPopoverState; steps: BrnPopoverStep[] } {
+	let state = initialBrnPopoverState(false, context);
+	const steps: BrnPopoverStep[] = [];
+	for (const event of events) {
+		const step = nextBrnPopoverState(state, event, context);
+		steps.push(step);
+		state = step.state;
+	}
+	return { state, steps };
+}
+const cross = (from: BrnHoverSource = { kind: 'trigger', trigger: T1 }): BrnPopoverEvent => ({
+	type: 'hover-cross',
+	closeDelay: brnMs(0),
+	from,
+	exit: { x: 0, y: 0 },
+});
+const track = {
+	type: 'track-hover-exit',
+	from: { kind: 'trigger', trigger: T1 },
+	closeDelay: brnMs(0),
+	exit: { x: 0, y: 0 },
+};
+const stopTracking = { type: 'stop-hover-exit-tracking' };
+
+describe('BrnPopover model, the pointer crossing from the trigger to the popup', () => {
+	it('starts tracking the pointer when it leaves a hover-opened trigger toward the popup [root-13]', () => {
+		const { state, steps } = run([enter(), openTimer(), cross()]);
+		expect(steps[2]?.commands).toContainEqual(track);
+		expect(state).toMatchObject({ kind: 'open', mode: { kind: 'hovering', phase: 'crossing' } });
+	});
+
+	it('stops tracking when a press makes the popup click-sticky [root-13]', () => {
+		const { state, steps } = run([enter(), openTimer(), cross(), press(), leave, closeTimer]);
+		expect(steps[3]?.commands).toContainEqual(stopTracking);
+		expect(state).toMatchObject({ kind: 'open', mode: { kind: 'pinned', since: 'early-click' } });
+	});
+
+	it('a patient press while crossing closes and stops tracking', () => {
+		const { steps } = run([enter(), openTimer(), cross(), patient, press()]);
+		expect(steps[3]?.state).toMatchObject({ mode: { kind: 'hovering', phase: 'crossing', patience: 'patient' } });
+		expect(steps[4]?.state).toMatchObject({ kind: 'closing', reason: 'trigger-press' });
+		expect(steps[4]?.commands).toContainEqual(stopTracking);
+	});
+
+	it('reaching the popup ends the crossing', () => {
+		const { state, steps } = run([enter(), openTimer(), cross(), enter(T1, 0)]);
+		expect(steps[3]?.commands).toContainEqual(stopTracking);
+		expect(state).toMatchObject({ kind: 'open', mode: { kind: 'hovering', phase: 'impatient' } });
+	});
+
+	it('leaving the corridor starts the close delay', () => {
+		const { state, steps } = run([enter(), openTimer(), cross(), leave]);
+		expect(steps[3]?.state).toMatchObject({ mode: { kind: 'hovering', phase: 'leaving' } });
+		expect(steps[3]?.commands).toContainEqual(stopTracking);
+		expect(run([enter(), openTimer(), cross(), leave, closeTimer]).state.kind).toBe('closing');
+		expect(state.kind).toBe('open');
+	});
+
+	it('records the tracking on a pinned popup, so a program pin is released only outside the corridor', () => {
+		const { state, steps } = run([{ type: 'program-open', trigger: T1 }, cross()]);
+		expect(steps[1]?.commands).toEqual([track]);
+		expect(state).toMatchObject({ kind: 'open', mode: { kind: 'pinned', since: 'program', exit: 'tracked' } });
+	});
+
+	it('stops the tracking a pinned popup started when it closes [root-13]', () => {
+		const { steps } = run([press(), cross(), { type: 'escape-key' }]);
+		expect(steps[1]?.state).toMatchObject({ mode: { kind: 'pinned', exit: 'tracked' } });
+		expect(steps[2]?.state.kind).toBe('closing');
+		expect(steps[2]?.commands).toContainEqual(stopTracking);
+	});
+
+	it('stops the tracking a pinned popup started when the pointer reaches the popup or leaves [root-13]', () => {
+		const reached = run([press(), cross(), enter(T1, 0)]);
+		expect(reached.state).toMatchObject({ mode: { kind: 'pinned', exit: 'untracked' } });
+		expect(reached.steps[2]?.commands).toContainEqual(stopTracking);
+		const left = run([press(), cross(), leave]);
+		expect(left.state).toMatchObject({ kind: 'open', mode: { kind: 'pinned', exit: 'untracked' } });
+		expect(left.steps[2]?.commands).toContainEqual(stopTracking);
+	});
+
+	it('keeps tracking the pointer on a pinned popup when focus leaves the trigger, as only the pointer ends it', () => {
+		const blur: BrnPopoverEvent = {
+			type: 'hover-leave',
+			closeDelay: 0,
+			from: { kind: 'trigger', trigger: T1 },
+			via: 'focus',
+			to: { kind: 'elsewhere' },
+		};
+		const { state, steps } = run([press(), cross(), blur]);
+		expect(state).toMatchObject({ kind: 'open', mode: { kind: 'pinned', since: 'trigger-press', exit: 'tracked' } });
+		expect(steps[2]?.commands).not.toContainEqual(stopTracking);
+		const left = run([press(), cross(), blur, leave]);
+		expect(left.state).toMatchObject({ kind: 'open', mode: { kind: 'pinned', exit: 'untracked' } });
+		expect(left.steps[3]?.commands).toContainEqual(stopTracking);
+	});
+
+	it('a crossing that the pointer abandons over another trigger ends the tracking', () => {
+		const { steps } = run([enter(), openTimer(), cross(), enter(toBrnTriggerId('t2'))]);
+		expect(steps[3]?.commands).toContainEqual(stopTracking);
+		expect(steps[3]?.state).toMatchObject({ mode: { kind: 'hovering', phase: 'impatient' } });
+	});
+
+	it('does not track while closed or while the hover close delay runs', () => {
+		expect(run([cross()]).steps[0]?.commands).toEqual([]);
+		const { steps } = run([enter(), openTimer(), leave, cross()]);
+		expect(steps[3]?.commands).not.toContainEqual(track);
+		expect(steps[3]?.state).toMatchObject({ mode: { kind: 'hovering', phase: 'leaving' } });
+	});
+
+	it('stops tracking when the popup closes from elsewhere', () => {
+		const { steps } = run([enter(), openTimer(), cross(), { type: 'escape-key' }]);
+		expect(steps[3]?.state.kind).toBe('closing');
+		expect(steps[3]?.commands).toContainEqual(stopTracking);
+	});
+});

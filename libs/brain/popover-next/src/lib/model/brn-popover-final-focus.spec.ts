@@ -19,12 +19,14 @@ function run(events: BrnPopoverEvent[], context: BrnPopoverContext = brnDefaultC
 const focusOf = (step: BrnPopoverStep | undefined): BrnPopoverCommand[] =>
 	step?.commands.filter((command) => command.type === 'focus' || command.type === 'focus-final') ?? [];
 
-const custom = { ...brnDefaultContext(false), finalFocus: 'custom' as const };
+const custom = { ...brnDefaultContext(false), finalFocus: { kind: 'custom' as const } };
 
 describe('BrnPopover model, focus after close', () => {
 	it('focuses what had focus before opening when the trigger is gone [ngp-9]', () => {
 		const steps = run([press, { type: 'trigger-removed', trigger: T1 }, escape]);
-		expect(focusOf(steps[2])).toEqual([{ type: 'focus', target: 'before-open', trigger: null, input: null }]);
+		expect(focusOf(steps[2])).toEqual([
+			{ type: 'focus', target: 'before-open', when: 'always', trigger: null, source: null },
+		]);
 	});
 
 	it('hands a custom finalFocus the close reason, also after the trigger is removed [ngp-10, ngp-11, ngp-12]', () => {
@@ -37,7 +39,7 @@ describe('BrnPopover model, focus after close', () => {
 	});
 
 	it('moves no focus at all with finalFocus false [ngp-14]', () => {
-		const none = { ...brnDefaultContext(false), finalFocus: 'none' as const };
+		const none = { ...brnDefaultContext(false), finalFocus: { kind: 'none' as const } };
 		for (const close of [escape, { type: 'close-press' } as const, { type: 'program-close' } as const]) {
 			expect(focusOf(run([press, close], none)[1])).toEqual([]);
 		}
@@ -46,7 +48,15 @@ describe('BrnPopover model, focus after close', () => {
 	it('returns focus to the trigger after a click that came before the hover delay [popup-7]', () => {
 		const enter: BrnPopoverEvent = { type: 'hover-enter', trigger: T1, delay: 300, via: 'hover', warm: false };
 		const steps = run([enter, press, { type: 'close-press' }]);
-		expect(focusOf(steps[2])).toEqual([{ type: 'focus', target: 'trigger', trigger: T1, input: 'mouse' }]);
+		expect(focusOf(steps[2])).toEqual([
+			{
+				type: 'focus',
+				target: 'trigger',
+				when: 'always',
+				trigger: T1,
+				source: { kind: 'trigger', gesture: { kind: 'press', input: 'mouse' } },
+			},
+		]);
 	});
 
 	it('moves no focus on a hover open, nor when that hover open closes [root-25, root-26]', () => {
@@ -61,12 +71,53 @@ describe('BrnPopover model, focus after close', () => {
 	});
 
 	it('returns focus to the trigger on a press on the page root [ngp-17]', () => {
-		const steps = run([press, { type: 'outside-press', onFocusable: false }]);
-		expect(focusOf(steps[1])).toEqual([{ type: 'focus', target: 'trigger', trigger: T1, input: 'mouse' }]);
+		const steps = run([press, { type: 'outside-press', pressed: { kind: 'none' } }]);
+		expect(focusOf(steps[1])).toEqual([
+			{
+				type: 'focus',
+				target: 'trigger',
+				when: 'always',
+				trigger: T1,
+				source: { kind: 'trigger', gesture: { kind: 'press', input: 'mouse' } },
+			},
+		]);
 	});
+
+	it('moves no focus for a close reason the trigger rule blocks, and still does for other reasons', () => {
+		const rule = { kind: 'trigger' as const, when: 'always' as const, blockedBy: ['outside-press' as const] };
+		const blocked = { ...brnDefaultContext(false), finalFocus: rule };
+		expect(focusOf(run([press, { type: 'outside-press', pressed: { kind: 'none' } }], blocked)[1])).toEqual([]);
+		expect(focusOf(run([press, escape], blocked)[1])).toEqual([
+			{
+				type: 'focus',
+				target: 'trigger',
+				when: 'always',
+				trigger: T1,
+				source: { kind: 'trigger', gesture: { kind: 'press', input: 'mouse' } },
+			},
+		]);
+	});
+
+	it('with when lost, returns focus only if it is lost: to the trigger, or to what had it before opening', () => {
+		const rule = { kind: 'trigger' as const, when: 'lost' as const, blockedBy: [] };
+		const lost = { ...brnDefaultContext(false), finalFocus: rule };
+		expect(focusOf(run([press, escape], lost)[1])).toEqual([
+			{
+				type: 'focus',
+				target: 'trigger',
+				when: 'lost',
+				trigger: T1,
+				source: { kind: 'trigger', gesture: { kind: 'press', input: 'mouse' } },
+			},
+		]);
+		expect(focusOf(run([press, { type: 'trigger-removed', trigger: T1 }, escape], lost)[2])).toEqual([
+			{ type: 'focus', target: 'before-open', when: 'lost', trigger: null, source: null },
+		]);
+	});
+
 	it('keeps a trap-focus popup open on a press inside, and an outside press still closes it [root-46]', () => {
 		const trap = { ...brnDefaultContext(false), modal: 'trap-focus' as const };
-		const steps = run([press, { type: 'popup-press' }, { type: 'outside-press', onFocusable: false }], trap);
+		const steps = run([press, { type: 'popup-press' }, { type: 'outside-press', pressed: { kind: 'none' } }], trap);
 		expect(steps[1]?.state.kind).toBe('open');
 		expect(steps[1]?.request).toBeNull();
 		expect(steps[2]?.request).toEqual({ open: false, reason: 'outside-press', trigger: T1 });

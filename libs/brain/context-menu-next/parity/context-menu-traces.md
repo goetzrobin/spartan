@@ -8,7 +8,7 @@ Sources, each test listed once:
 
 The context menu (`libs/brain/context-menu-next`) is the menu of `libs/brain/menu-next` opened from an area at the pointer. Everything inside the menu is listed in `libs/brain/menu-next/parity/menu-traces.md`; a `shared menu-<n>` or `shared ngmenu-<n>` status points there.
 
-Spec files: `brain` is `libs/brain/context-menu-next/src/lib/brn-context-menu.spec.ts`; `helm` is `libs/helm/context-menu-next/src/lib/hlm-context-menu.spec.ts`; `e2e` is `apps/ui-e2e/src/context-menu-next/context-menu-next.spec.ts`.
+Spec files: `brain` is `libs/brain/context-menu-next/src/lib/brn-context-menu.spec.ts`; `release` is `libs/brain/context-menu-next/src/lib/brn-context-menu-release.spec.ts`; `helm` is `libs/helm/context-menu-next/src/lib/hlm-context-menu.spec.ts`; `e2e` is `apps/ui-e2e/src/context-menu-next/context-menu-next.spec.ts`.
 
 Each note holds the layer and one status:
 
@@ -27,16 +27,16 @@ A family (`describe.for`, `it.each`) is one line.
 
 ### interactions
 
-1. `ctx-1` **closes nested submenus when releasing the context menu pointer over an item** (browser; missing feature)
-   Items act on click only; there is no press, drag, release selection that a mouseup could trigger.
-2. `ctx-2` **does not activate a submenu trigger when releasing the context menu pointer over it** (browser; missing feature)
-   Items act on click only; there is no press, drag, release selection that a mouseup could trigger.
-3. `ctx-3` **ignores mouseup directly under the cursor when the context menu spawns there** (browser; missing feature)
-   Items act on click only; there is no press, drag, release selection that a mouseup could trigger.
-4. `ctx-4` **ignores mouseup directly under the cursor when alignOffset is negative** (browser; missing feature)
-   Items act on click only; there is no press, drag, release selection that a mouseup could trigger.
-5. `ctx-5` **allows mouseup after leaving the initial cursor point** (browser; missing feature)
-   Items act on click only; there is no press, drag, release selection that a mouseup could trigger.
+1. `ctx-1` **closes nested submenus when releasing the context menu pointer over an item** (browser; gap)
+   Missing: Base UI reports both closes with the item-press reason; the root reports close-press and the submenu focus-out, and the engine has no item-press reason. The untagged release test "selects the item it is released over and closes the open submenus with the menu" proves the release selects the item and closes every level. It opens the submenu with the keyboard, because a hover-opened submenu does not emit openChange(false) when the tree closes (`ng-1` in `libs/brain/menu-next/parity/menu-traces.md`).
+2. `ctx-2` **does not activate a submenu trigger when releasing the context menu pointer over it** (browser; covered)
+   release: "does not open a submenu trigger it is released over".
+3. `ctx-3` **ignores mouseup directly under the cursor when the context menu spawns there** (browser; covered)
+   release: "ignores the release at the point it opened at when the menu spawns under the cursor".
+4. `ctx-4` **ignores mouseup directly under the cursor when alignOffset is negative** (browser; covered)
+   release: "ignores the release at the point it opened at under a negative alignOffset".
+5. `ctx-5` **allows mouseup after leaving the initial cursor point** (browser; covered)
+   release: "selects the item once the release has left the point it opened at".
 6. `ctx-6` **does not open when disabled** (browser; covered)
    brain: "does not open when disabled, and leaves the native menu alone".
 
@@ -61,8 +61,8 @@ A family (`describe.for`, `it.each`) is one line.
 
 ### interactions
 
-1. `ctx-12` **ignores context menu mouseup on non-Mac platforms** (browser; missing feature)
-   Items act on click only; there is no press, drag, release selection that a mouseup could trigger.
+1. `ctx-12` **ignores context menu mouseup on non-Mac platforms** (browser; covered)
+   release: "ignores the release on platforms other than macOS, where it ends the right click".
 
 ## ContextMenuTrigger.test.tsx
 
@@ -74,16 +74,16 @@ A family (`describe.for`, `it.each`) is one line.
    brain: "marks the area while the menu is open" (opened with a right click; there is no defaultOpen).
 4. `ctx-16` **should call onOpenChange when menu is opened via right click** (browser; covered)
    brain: "closes on Escape and returns focus to the area it was opened from".
-5. `ctx-17` **does not cancel opening menu on mouseup after mousedown outside before 500ms** (browser; missing feature)
-   Items act on click only; there is no press, drag, release selection that a mouseup could trigger.
-6. `ctx-18` **cancels opening menu on mouseup after mousedown outside after 500ms** (browser; missing feature)
-   Items act on click only; there is no press, drag, release selection that a mouseup could trigger.
-7. `ctx-19` **keeps the menu open when the context-menu gesture ends inside its positioner** (browser; missing feature)
-   Items act on click only; there is no press, drag, release selection that a mouseup could trigger.
-8. `ctx-20` **keeps the root menu open when the context-menu gesture ends in a portaled submenu** (browser; missing feature)
-   Items act on click only; there is no press, drag, release selection that a mouseup could trigger.
-9. `ctx-21` **aborts the pending document mouseup listener when the trigger unmounts** (browser; missing feature)
-   Items act on click only; there is no press, drag, release selection that a mouseup could trigger.
+5. `ctx-17` **does not cancel opening menu on mouseup after mousedown outside before 500ms** (browser; covered)
+   release: "stays open when the right click is released outside before 500ms".
+6. `ctx-18` **cancels opening menu on mouseup after mousedown outside after 500ms** (browser; covered)
+   release: "closes when the right click is held for 500ms and released outside". Differs from Base UI: the reason is imperative-action until the engine has a cancel-open reason.
+7. `ctx-19` **keeps the menu open when the context-menu gesture ends inside its positioner** (browser; covered)
+   release: "stays open when the held right click is released inside the menu".
+8. `ctx-20` **keeps the root menu open when the context-menu gesture ends in a portaled submenu** (browser; covered)
+   release: "keeps the menu open when the held right click is released in an open submenu".
+9. `ctx-21` **aborts the pending document mouseup listener when the trigger unmounts** (browser; covered)
+   release: "stops waiting for the release when the area is removed".
 
 ### prop: disabled
 

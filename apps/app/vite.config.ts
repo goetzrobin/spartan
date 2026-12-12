@@ -4,23 +4,30 @@ import analog from '@analogjs/platform';
 import angular from '@analogjs/vite-plugin-angular';
 import { nxViteTsPaths } from '@nx/vite/plugins/nx-tsconfig-paths.plugin';
 import { nitro } from 'nitro/vite';
+import { writeFileSync } from 'node:fs';
 import * as path from 'node:path';
 import { visualizer } from 'rollup-plugin-visualizer';
 import { type Plugin, defineConfig } from 'vite';
 import tsconfigPaths from 'vite-tsconfig-paths';
 import { docsMarkdown } from './src/utils/docs-markdown/docs-markdown-plugin';
+import { getHydrationTestRoutes } from './src/utils/hydration-test-routes';
 import { parityTraces } from './src/utils/parity-traces/parity-traces-plugin';
 import { getPrerenderedRoutes } from './src/utils/prerender-routes';
 
 // https://vitejs.dev/config/
 export default defineConfig(({ mode }) => {
-	// `VERIFY_BUILD=1` builds only what the browser tests need: the production browser bundle,
-	// served as plain files. The server bundle, the prerendered docs pages and the Nitro server
-	// are for the public site; building them takes several times as long and about 6 GB of memory.
+	// `VERIFY_BUILD=1` builds only what the browser tests need: the production browser bundle, served
+	// as plain files, with the test pages the hydration specs visit prerendered by the server bundle.
+	// The prerendered docs pages are for the public site; building them takes several times as long
+	// and about 6 GB of memory.
 	const isVerifyBuild = !!process.env['VERIFY_BUILD'];
 	const withTestPages = isVerifyBuild || !!process.env['TEST_PAGES'];
 	// `VERIFY_ZONELESS=1` builds the browser app without zone.js, so the test pages run zoneless.
 	const zoneless = !!process.env['VERIFY_ZONELESS'];
+	const workspaceRoot = path.resolve(__dirname, '../..');
+	// Nitro deletes the browser document once it prerenders; the verify build serves it for every
+	// page that is not prerendered, so it is written back when prerendering is done.
+	let browserDocument = '';
 
 	return {
 		root: __dirname,
@@ -61,6 +68,7 @@ export default defineConfig(({ mode }) => {
 				'@stackblitz/sdk',
 				'@tanstack/angular-charts',
 				'@tanstack/angular-table',
+				'@tanstack/angular-virtual',
 				'@tanstack/charts',
 				'@tanstack/charts/scales/band',
 				'@tanstack/charts/scales/linear',
@@ -78,6 +86,11 @@ export default defineConfig(({ mode }) => {
 			reportCompressedSize: false,
 			commonjsOptions: { transformMixedEsModules: true },
 			target: ['es2020'],
+			// The CSS target defaults to `target`. For es2020 browsers Lightning CSS rewrites logical
+			// properties (`inset-inline-end`, `margin-inline-start`, ...) as left/right rules chosen by
+			// `:lang()`, so an element under `dir="rtl"` in an English page keeps its left-to-right sides.
+			// These are the browsers Tailwind CSS 4 supports, which all have logical properties.
+			cssTarget: ['chrome111', 'edge111', 'firefox128', 'safari16.4'],
 		},
 		resolve: {
 			alias: [
@@ -149,7 +162,7 @@ export default defineConfig(({ mode }) => {
 				},
 			},
 			analog({
-				ssr: !isVerifyBuild,
+				ssr: true,
 				static: isVerifyBuild,
 				additionalPagesDirs: withTestPages ? ['/apps/app/src/test-pages/pages'] : [],
 				content: {
@@ -157,7 +170,7 @@ export default defineConfig(({ mode }) => {
 				},
 				prerender: {
 					routes: async () => {
-						if (isVerifyBuild) return [];
+						if (isVerifyBuild) return await getHydrationTestRoutes(workspaceRoot);
 						const staticRoutes = [
 							'/',
 							'/colors',
@@ -177,6 +190,7 @@ export default defineConfig(({ mode }) => {
 							'/documentation/version-support',
 							'/documentation/health-checks',
 							'/documentation/update-guide',
+							'/documentation/migrating-to-2',
 							'/documentation/mcp',
 							'/documentation/skills',
 							'/documentation/rtl',
@@ -210,19 +224,45 @@ export default defineConfig(({ mode }) => {
 			}),
 			angular(),
 			// Analog's own Nitro integration (inside analog()) adds src/server, the public dir, the page
-			// data endpoints and the prerender setup to this Nitro instance. The verify build is the plain
-			// browser bundle in build.outDir, so it leaves Nitro out (Nitro would take over index.html).
-			...(isVerifyBuild
-				? []
-				: [
-						nitro({
-							logLevel: 4,
-							plugins: [path.resolve(__dirname, 'src/server/plugins/dev-public-assets.ts')],
-							prerender: {
-								concurrency: 1,
+			// data endpoints and the prerender setup to this Nitro instance.
+			nitro({
+				logLevel: 4,
+				plugins: [path.resolve(__dirname, 'src/server/plugins/dev-public-assets.ts')],
+				prerender: {
+					concurrency: 1,
+				},
+				hooks: isVerifyBuild
+					? {
+							'prerender:done': ({ failedRoutes }) => {
+								if (failedRoutes.length > 0) {
+									const routes = failedRoutes.map((route) => route.route).join(', ');
+									throw new Error(
+										`The verify build could not prerender ${routes}. The hydration specs need its server HTML. ` +
+											'Fix: `VERIFY_BUILD=1 pnpm nx build app` and read the render error above.',
+									);
+								}
+								if (browserDocument === '') {
+									throw new Error(
+										'The verify build has no browser index.html to write back. Every page that is not ' +
+											'prerendered needs it. Fix: `VERIFY_BUILD=1 pnpm nx build app` and check the client build.',
+									);
+								}
+								writeFileSync(path.join(workspaceRoot, 'dist/apps/app/analog/public/index.html'), browserDocument);
 							},
-						}),
-					]),
+						}
+					: {},
+			}),
+			{
+				name: 'spartan-verify-browser-document',
+				apply: () => isVerifyBuild,
+				writeBundle(_options, bundle) {
+					const document = bundle['index.html'];
+					if (this.environment.name === 'client' && document?.type === 'asset') {
+						const { source } = document;
+						browserDocument = typeof source === 'string' ? source : new TextDecoder().decode(source);
+					}
+				},
+			},
 			nxViteTsPaths(),
 			// Bundle analysis is opt-in (ANALYZE=1) so it does not traverse the whole bundle on
 			// every production build.

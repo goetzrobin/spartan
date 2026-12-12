@@ -54,16 +54,17 @@ describe('a hover out of the popup', () => {
 
 describe('holding removal', () => {
 	it('unmounts on a later normal close after a held close and a reopen by the trigger [root-22]', () => {
-		const held = run(plain, [press, press, { type: 'hold' }]);
-		expect(held.state).toMatchObject({ kind: 'closing', reason: 'trigger-press', held: true });
+		const held = run(plain, [press, press, { type: 'hold', close: 1 }]);
+		expect(held.state).toMatchObject({ kind: 'closing', reason: 'trigger-press', exit: 'hold' });
 		const { state, steps } = run(plain, [press, press, { type: 'exit-finished' }], held.state);
 		expect(steps[0]?.state).toMatchObject({ kind: 'open', owner: { kind: 'trigger', trigger: T1 } });
-		expect(steps[1]?.state).toMatchObject({ kind: 'closing', held: false });
+		expect(steps[1]?.state).toMatchObject({ kind: 'closing', exit: 'unmount' });
 		expect(state).toMatchObject({ kind: 'closed' });
 		expect(steps[2]?.commands.map((command) => command.type)).toEqual([
 			'stop-positioning',
 			'unmount-view',
 			'emit-change-complete',
+			'owner-changed',
 		]);
 	});
 
@@ -71,16 +72,17 @@ describe('holding removal', () => {
 		const { state, steps } = run(plain, [
 			{ type: 'program-open', trigger: null },
 			{ type: 'program-close' },
-			{ type: 'hold' },
-			{ type: 'unmount' },
+			{ type: 'hold', close: 1 },
+			{ type: 'program-unmount' },
 			{ type: 'exit-finished' },
 		]);
 		expect(steps[1]?.request).toEqual({ open: false, reason: 'imperative-action', trigger: null });
-		expect(steps[2]?.state).toMatchObject({ kind: 'closing', held: true });
+		expect(steps[2]?.state).toMatchObject({ kind: 'closing', exit: 'hold' });
 		expect(steps[3]?.commands.map((command) => command.type)).toEqual([
 			'stop-positioning',
 			'unmount-view',
 			'emit-change-complete',
+			'owner-changed',
 		]);
 		expect(state).toMatchObject({ kind: 'closed', kept: false });
 		expect(completions(steps)).toEqual([{ type: 'emit-change-complete', open: false }]);
@@ -91,11 +93,16 @@ describe('holding removal', () => {
 		const refused = nextBrnPopoverState(opened, { type: 'program-close' }, plain);
 		expect(refused.request).not.toBeNull();
 		if (refused.request === null) return;
-		expect(refused.refused).toEqual({ kind: 'unchanged' });
-		const events: BrnPopoverEvent[] = [{ type: 'hold' }, { type: 'program-close' }, { type: 'exit-finished' }];
-		const { state, steps } = run(plain, events, opened);
-		expect(steps[0]?.state).toBe(opened);
-		expect(steps[1]?.state).toMatchObject({ kind: 'closing', held: false });
+		const usedUp = { ...opened, closes: 1 };
+		expect(refused.refused).toEqual({ kind: 'step', state: usedUp, commands: [] });
+		const events: BrnPopoverEvent[] = [
+			{ type: 'program-close' },
+			{ type: 'hold', close: 1 },
+			{ type: 'exit-finished' },
+		];
+		const { state, steps } = run(plain, events, usedUp);
+		expect(steps[0]?.state).toMatchObject({ kind: 'closing', closes: 2, allowed: [2], exit: 'unmount' });
+		expect(steps[1]?.state).toBe(steps[0]?.state);
 		expect(state).toMatchObject({ kind: 'closed' });
 		expect(steps[2]?.commands).toContainEqual({ type: 'unmount-view' });
 	});
@@ -139,7 +146,7 @@ describe('content-removed', () => {
 		expect(steps[0]).toMatchObject({ commands: [{ type: 'unmount-view' }], request: null });
 		expect(steps[0]?.state).toMatchObject({ kind: 'closed', kept: false });
 		expect(state).toMatchObject({ kind: 'open' });
-		expect(steps[1]?.commands[0]).toEqual({ type: 'mount-view' });
+		expect(steps[1]?.commands.slice(0, 2)).toEqual([{ type: 'remember-focus' }, { type: 'mount-view' }]);
 	});
 
 	it('finishes a close at once when the content goes during the exit animation', () => {
@@ -149,6 +156,7 @@ describe('content-removed', () => {
 			{ type: 'stop-positioning' },
 			{ type: 'unmount-view' },
 			{ type: 'emit-change-complete', open: false },
+			{ type: 'owner-changed', change: { kind: 'closed' } },
 		]);
 	});
 });
@@ -160,8 +168,22 @@ describe('reopening a kept-mounted popover', () => {
 		expect(steps[2]?.commands).toContainEqual({ type: 'hide-view' });
 		expect(state).toMatchObject({ kind: 'open', modality: { focus: 'trapped' } });
 		const types = steps[3]?.commands.map((command) => command.type) ?? [];
-		expect(types).toEqual(['show-view', 'start-positioning', 'enter-tree', 'make-outside-inert', 'focus']);
-		expect(steps[3]?.commands.at(-1)).toEqual({ type: 'focus', target: 'popup-initial', trigger: T1, input: 'mouse' });
+		expect(types).toEqual([
+			'remember-focus',
+			'show-view',
+			'start-positioning',
+			'enter-tree',
+			'make-outside-inert',
+			'focus',
+			'owner-changed',
+		]);
+		expect(steps[3]?.commands.at(-2)).toEqual({
+			type: 'focus',
+			target: 'popup-initial',
+			when: 'always',
+			trigger: T1,
+			source: { kind: 'trigger', gesture: { kind: 'press', input: 'mouse' } },
+		});
 	});
 });
 
@@ -186,7 +208,13 @@ describe('content-replaced', () => {
 		expect(steps[1]?.commands).toEqual([
 			{ type: 'remount-view' },
 			{ type: 'start-positioning', anchor: T1 },
-			{ type: 'focus', target: 'popup-initial', trigger: T1, input: 'mouse' },
+			{
+				type: 'focus',
+				target: 'popup-initial',
+				when: 'always',
+				trigger: T1,
+				source: { kind: 'trigger', gesture: { kind: 'press', input: 'mouse' } },
+			},
 		]);
 	});
 

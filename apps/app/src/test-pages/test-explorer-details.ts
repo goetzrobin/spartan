@@ -4,6 +4,90 @@
 import type { ExplorerDetails } from '../app/shared/test/explorer/explorer-manifest';
 
 export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
+	'accordion-next/arrow-key-navigation': {
+		description: 'The 1.x keyboard: the arrow keys, Home and End move focus between the headers. Not in Base UI.',
+		notes: {
+			try: 'Focus a header and press ArrowDown, ArrowUp, Home and End. Then Tab through the headers.',
+			expect:
+				'The arrow keys move focus between the enabled headers and wrap; the disabled one is skipped. Tab still stops on every enabled header. In the second accordion ArrowRight and ArrowLeft move.',
+		},
+		args: [],
+	},
+	'accordion-next/button-state-sync': {
+		description: 'The 1.x way to open an item from outside: its isOpened input, kept in step through openedChange.',
+		notes: {
+			try: 'Press the headers, then the button below them.',
+			expect: 'The first item starts open. The button opens and closes the third item, whatever opened it last.',
+		},
+		args: [],
+	},
+	'accordion-next/controlled': {
+		description: "The Base UI way: the accordion's value is the list of open item values, bound two ways.",
+		notes: {
+			try: 'Press the headers and the two buttons.',
+			expect: 'The line under the accordion always names the open items, and the buttons open or close both.',
+		},
+		args: [],
+	},
+	'accordion-next/default': {
+		description: 'The shadcn example: one item open at a time, every panel in the DOM and hidden while closed.',
+		notes: {
+			try: 'Press a header, then another one, then the open one again. Tab through the headers.',
+			expect:
+				'One panel is open at a time and slides. Tab stops on every header; the arrow keys do not move between headers.',
+		},
+		args: [],
+	},
+	'accordion-next/disabled': {
+		description: 'One disabled item, one disabled trigger, and an accordion that always keeps one item open.',
+		notes: {
+			try: 'Press every header of both accordions.',
+			expect:
+				'The dimmed headers do nothing. In the second accordion the open item cannot be closed, only replaced by another one.',
+		},
+		args: [],
+	},
+	'accordion-next/hidden-until-found': {
+		description: "Closed panels can be found with the browser's find-in-page, which opens the item.",
+		notes: {
+			try: 'Use find-in-page (Ctrl or Cmd + F) and search for "marmalade", or add #found-match to the address.',
+			expect: 'The second item opens at once, without its animation, and the match is shown.',
+		},
+		args: [],
+	},
+	'accordion-next/multiple': {
+		description: 'Several items can be open at once.',
+		notes: {
+			try: 'Press each header in turn.',
+			expect: 'Every panel you opened stays open until you press its header again.',
+		},
+		args: [],
+	},
+	'accordion-next/unmounted': {
+		description: 'The panel is removed from the DOM while it is closed, and lazy content renders once and stays.',
+		notes: {
+			try: 'Open and close both items and look at the DOM.',
+			expect:
+				'The first panel element exists only while its item is open. The text of the second panel appears the first time it opens and then stays in the DOM.',
+		},
+		args: [],
+	},
+	'accordion-next/with-form-inputs': {
+		description: 'Keys typed into fields inside a panel stay in the field.',
+		notes: {
+			try: 'Open the first item and type into every field, including Enter, Space and the arrow keys.',
+			expect: 'The item stays open and every key does what it does in that field.',
+		},
+		args: [],
+	},
+	'accordion-next/with-tapable': {
+		description: null,
+		notes: {
+			try: 'Tab through the page with both panels closed, then open one and Tab again.',
+			expect: 'A button inside a closed panel is skipped. Inside an open panel it takes focus after its header.',
+		},
+		args: [],
+	},
 	'alert-dialog-next/default': {
 		description: 'A confirmation the user has to answer. A press outside does not close it; Escape and Cancel do.',
 		notes: {
@@ -24,10 +108,84 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 	'alert/default': { description: null, notes: null, args: [{ key: 'variant', value: "'default'" }] },
 	'alert/destructive': { description: null, notes: null, args: [{ key: 'variant', value: "'destructive'" }] },
 	'aspect-ratio/default': { description: null, notes: null, args: [{ key: 'ratio', value: "'16/9'" }] },
+	'avatar-next/broken-image': {
+		description: 'An avatar whose picture cannot be loaded.',
+		notes: {
+			try: 'Load the page.',
+			expect: 'The initials show. The broken picture is hidden, also from a screen reader.',
+		},
+		args: [{ key: 'size', value: "'default'" }],
+	},
+	'avatar-next/default': {
+		description: 'An avatar whose picture loads.',
+		notes: {
+			try: 'Load the page.',
+			expect: 'The picture shows and the initials are hidden. Nothing flashes in between.',
+		},
+		args: [{ key: 'size', value: "'default'" }],
+	},
+	'avatar-next/delayed-fallback': {
+		description: 'A fallback that waits before it shows, so a fast picture never flashes the initials.',
+		notes: {
+			try: 'Load the page and watch the avatar for a second.',
+			expect: 'The avatar is empty at first. The initials appear after 600 milliseconds.',
+		},
+		args: [{ key: 'size', value: "'default'" }],
+	},
+	'avatar-next/group': {
+		description: 'Avatars in a group, with a badge and a count.',
+		notes: {
+			try: 'Load the page.',
+			expect: 'Three overlapping avatars with a ring, one with a badge, followed by a count.',
+		},
+		args: [{ key: 'size', value: "'default'" }],
+	},
+	'avatar-next/source-change': {
+		description: 'A picture whose source changes, fails and is removed.',
+		notes: {
+			try: 'Press Other picture, then Missing picture, then Remove picture.',
+			expect:
+				'The initials show while the other picture loads, then the picture. The missing picture leaves the initials. The list after the buttons names each status as it is reported.',
+		},
+		args: [{ key: 'size', value: "'default'" }],
+	},
 	'badge/default': { description: null, notes: null, args: [{ key: 'variant', value: "'default'" }] },
 	'badge/destructive': { description: null, notes: null, args: [{ key: 'variant', value: "'destructive'" }] },
 	'badge/outline': { description: null, notes: null, args: [{ key: 'variant', value: "'outline'" }] },
 	'badge/secondary': { description: null, notes: null, args: [{ key: 'variant', value: "'secondary'" }] },
+	'button-next/default': {
+		description: 'Every variant and size.',
+		notes: {
+			try: 'Hover, press and Tab through the buttons.',
+			expect: 'Each button shows its variant and size, and a focus ring when reached with the keyboard.',
+		},
+		args: [],
+	},
+	'button-next/disabled': {
+		description: 'A disabled button, one that is focusable when disabled, and a disabled link.',
+		notes: {
+			try: 'Tab through the row and click each button.',
+			expect:
+				'"Disabled" is skipped by Tab. "Focusable" takes focus but a click does nothing. The disabled link cannot be followed.',
+		},
+		args: [],
+	},
+	'button-next/non-native': {
+		description: 'Elements that are not buttons, made into buttons.',
+		notes: {
+			try: 'Tab to "Span button" and press Enter, then Space. Tab to "Link button" and press Space.',
+			expect: 'Each key press counts one click. The link button follows its link on Space.',
+		},
+		args: [],
+	},
+	'button-next/pending': {
+		description: 'A button that is pending while its request runs.',
+		notes: {
+			try: 'Click "Save", then click it again while it is pending.',
+			expect: 'The first click makes it pending; it keeps focus and ignores clicks until "Done" ends it.',
+		},
+		args: [],
+	},
 	'button/default': {
 		description: null,
 		notes: null,
@@ -76,21 +234,167 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 			{ key: 'size', value: "'default'" },
 		],
 	},
-	'calendar/default': {
+	'checkbox-next/controlled': {
 		description: null,
-		notes: null,
-		args: [
-			{ key: 'date', value: 'new Date(2024, 5, 1)' },
-			{ key: 'min', value: 'new Date(2024, 4, 1)' },
-			{ key: 'max', value: 'new Date(2024, 6, 1)' },
-		],
+		notes: {
+			try: 'Click "Keep me signed in", tick "Allow signing out", then click the first one again.',
+			expect: 'The first click is canceled and the tick stays; once allowed, it unticks.',
+		},
+		args: [],
 	},
-	'carousel/plugins': {
+	'checkbox-next/default': {
 		description: null,
-		notes: null,
-		args: [{ key: 'plugins', value: '[Autoplay({ delay: 3000 })]' }],
+		notes: {
+			try: 'Click the checkbox, then Tab to it and press Space and Enter.',
+			expect: 'A click and Space toggle it and show the tick. Enter does nothing here: a checkbox is not a button.',
+		},
+		args: [],
+	},
+	'checkbox-next/disabled': {
+		description: null,
+		notes: {
+			try: 'Click the first two checkboxes and their labels, then the third.',
+			expect: 'The disabled ones stay as they are and are skipped by Tab; the third toggles.',
+		},
+		args: [],
+	},
+	'checkbox-next/disabled-with-forms': {
+		description: null,
+		notes: {
+			try: 'Toggle the checkbox, press the button, try to toggle again, press the button once more.',
+			expect: 'While the form is disabled the checkbox does not change; the value below follows every change.',
+		},
+		args: [],
+	},
+	'checkbox-next/group': {
+		description: null,
+		notes: {
+			try: 'Click "All fruits" three times, then tick Apple and press Submit.',
+			expect:
+				'The parent shows the mixed mark while only some are ticked. Its clicks go: every enabled fruit, none, back to what you had. The disabled Cherry never changes. Submit sends the ticked fruits and never the parent.',
+		},
+		args: [],
+	},
+	'checkbox-next/indeterminate': {
+		description: null,
+		notes: {
+			try: 'Click the checkbox twice.',
+			expect:
+				'It keeps showing the mixed mark: indeterminate is an input the application sets, not a value a click changes.',
+		},
+		args: [],
+	},
+	'checkbox-next/inside-label': {
+		description: null,
+		notes: { try: 'Click the label text.', expect: 'The checkbox toggles and takes its name from the label.' },
+		args: [],
+	},
+	'checkbox-next/labeled-with-aria-labeled-by': {
+		description: null,
+		notes: {
+			try: 'Click the label, then the checkbox.',
+			expect: 'Both toggle it. Its name comes from aria-labelledby.',
+		},
+		args: [],
+	},
+	'checkbox-next/native-form': {
+		description: null,
+		notes: {
+			try: 'Press Submit, tick both checkboxes, press Submit again. Then focus a checkbox and press Enter.',
+			expect:
+				'The first submit is blocked by the required checkbox. With both ticked it submits marketing=yes terms=on. Enter on a checkbox submits the form without changing the checkbox.',
+		},
+		args: [],
+	},
+	'checkbox-next/read-only': {
+		description: null,
+		notes: {
+			try: 'Tab to the checkbox, press Space, then click it.',
+			expect: 'It takes focus and stays checked: a read-only checkbox cannot be changed by the user.',
+		},
+		args: [],
+	},
+	'checkbox-next/with-hint-and-error': {
+		description: null,
+		notes: {
+			try: 'Press Validate, tick the checkbox, then press Reset.',
+			expect: 'Validate shows the error and the invalid ring; ticking clears them; Reset unticks it.',
+		},
+		args: [],
+	},
+	'collapsible-next/animated': {
+		description: 'A height transition between 0 and the measured height, with the Base UI style hooks.',
+		notes: {
+			try: 'Press the toggle, and press it again while the panel is still moving.',
+			expect:
+				'The panel slides open and closed. A press in the middle of a move turns it around from where it is, without a jump.',
+		},
+		args: [],
+	},
+	'collapsible-next/default': {
+		description: 'The shadcn example: the panel stays in the DOM and is hidden while closed.',
+		notes: {
+			try: 'Press the toggle, then Tab to it and press Enter and Space.',
+			expect: 'The two extra repositories show and hide. The button says whether it is expanded.',
+		},
+		args: [],
+	},
+	'collapsible-next/disabled': {
+		description: 'A disabled collapsible ignores its trigger.',
+		notes: { try: 'Press the toggle.', expect: 'Nothing happens. The button is disabled.' },
+		args: [],
+	},
+	'collapsible-next/hidden-until-found': {
+		description: "The closed panel can be found with the browser's find-in-page, which opens it.",
+		notes: {
+			try: 'Use find-in-page (Ctrl or Cmd + F) and search for "marmalade", or add #found-match to the address.',
+			expect: 'The collapsible opens at once, without its transition, and the match is shown.',
+		},
+		args: [],
+	},
+	'collapsible-next/unmounted': {
+		description: 'The panel is removed from the DOM while it is closed.',
+		notes: {
+			try: 'Press the toggle twice and look at the DOM.',
+			expect: 'The panel element exists only while the collapsible is open.',
+		},
+		args: [],
 	},
 	'collapsible/default': { description: null, notes: null, args: [{ key: 'disabled', value: 'false' }] },
+	'composite-next/default': {
+		description: 'A toolbar: one tab stop, the arrow keys move between the items.',
+		notes: {
+			try: 'Tab into the toolbar, press ArrowRight a few times, Home and End, then Tab out and Shift+Tab back.',
+			expect:
+				'Only one item is a tab stop. The arrows move focus and wrap, skipping Paste (disabled) but stopping on Redo (disabled, focusable). Coming back lands on the item that was left.',
+		},
+		args: [],
+	},
+	'composite-next/grid': {
+		description: 'A grid of three columns with one disabled cell.',
+		notes: {
+			try: 'Focus 1 and press ArrowDown, ArrowRight, ArrowDown, then ArrowLeft twice.',
+			expect:
+				'Focus moves by row and column. Cell 5 is disabled and is skipped. At the end of a row the arrows wrap inside the row.',
+		},
+		args: [],
+	},
+	'composite-next/right-to-left': {
+		description: 'A horizontal list in a right-to-left page.',
+		notes: {
+			try: 'Focus the first item and press ArrowLeft, then ArrowRight.',
+			expect: 'ArrowLeft moves to the next item and ArrowRight to the previous one.',
+		},
+		args: [],
+	},
+	'composite-next/vertical': {
+		description: 'A vertical list that does not wrap.',
+		notes: {
+			try: 'Focus the first item and press ArrowDown until the end, then ArrowRight.',
+			expect: 'ArrowDown and ArrowUp move focus and stop at the ends. ArrowLeft and ArrowRight do nothing.',
+		},
+		args: [],
+	},
 	'context-menu-next/checkbox-and-radio': {
 		description: 'Checkbox items keep the menu open and toggle. Radio items pick one value of their group.',
 		notes: {
@@ -149,105 +453,38 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 		notes: null,
 		args: [{ key: 'captionLayout', value: "'dropdown'" }],
 	},
-	'date-picker-multi/default': {
-		description: null,
-		notes: null,
-		args: [
-			{ key: 'captionLayout', value: "'label'" },
-			{ key: 'minDate', value: 'new Date(2020, 4, 1)' },
-			{ key: 'maxDate', value: 'new Date(2030, 6, 1)' },
-		],
-	},
-	'date-picker-multi/input': {
-		description: null,
-		notes: null,
-		args: [
-			{ key: 'captionLayout', value: "'label'" },
-			{ key: 'minDate', value: 'new Date(2020, 4, 1)' },
-			{ key: 'maxDate', value: 'new Date(2030, 6, 1)' },
-		],
-	},
+	'date-picker-multi/default': { description: null, notes: null, args: [{ key: 'captionLayout', value: "'label'" }] },
+	'date-picker-multi/input': { description: null, notes: null, args: [{ key: 'captionLayout', value: "'label'" }] },
 	'date-picker-multi/with-hint-and-error': {
 		description: null,
 		notes: null,
-		args: [
-			{ key: 'captionLayout', value: "'label'" },
-			{ key: 'minDate', value: 'new Date(2020, 4, 1)' },
-			{ key: 'maxDate', value: 'new Date(2030, 6, 1)' },
-		],
+		args: [{ key: 'captionLayout', value: "'label'" }],
 	},
-	'date-picker/default': {
-		description: null,
-		notes: null,
-		args: [
-			{ key: 'captionLayout', value: "'label'" },
-			{ key: 'minDate', value: 'new Date(2020, 4, 1)' },
-			{ key: 'maxDate', value: 'new Date(2030, 6, 1)' },
-		],
-	},
-	'date-picker/input': {
-		description: null,
-		notes: null,
-		args: [
-			{ key: 'captionLayout', value: "'label'" },
-			{ key: 'minDate', value: 'new Date(2020, 4, 1)' },
-			{ key: 'maxDate', value: 'new Date(2030, 6, 1)' },
-		],
-	},
+	'date-picker/default': { description: null, notes: null, args: [{ key: 'captionLayout', value: "'label'" }] },
+	'date-picker/input': { description: null, notes: null, args: [{ key: 'captionLayout', value: "'label'" }] },
 	'date-picker/preselected-end-of-month': {
 		description:
 			'Preseeds the picker with a month-end date (the 31st of August) and dropdown captions. Navigating to a shorter month (e.g. November) from this date used to roll the focused month forward to December because the 31st does not exist in the target month. See https://github.com/spartan-ng/spartan/issues/1720',
 		notes: null,
-		args: [
-			{ key: 'captionLayout', value: "'dropdown'" },
-			{ key: 'minDate', value: 'new Date(2020, 4, 1)' },
-			{ key: 'maxDate', value: 'new Date(2030, 6, 1)' },
-		],
+		args: [{ key: 'captionLayout', value: "'dropdown'" }],
 	},
 	'date-picker/preselected-with-min-date': {
 		description:
 			'Preseeds the picker with the 19th of October and a min date on the 22nd of August. Picking August in the month dropdown aimed at the 19th of August, which is before min: setFocusedDate rejected it, the dropdown showed August and the grid stayed on October.',
 		notes: null,
-		args: [
-			{ key: 'captionLayout', value: "'dropdown'" },
-			{ key: 'maxDate', value: 'new Date(2030, 6, 1)' },
-		],
+		args: [{ key: 'captionLayout', value: "'dropdown'" }],
 	},
 	'date-picker/with-hint-and-error': {
 		description: null,
 		notes: null,
-		args: [
-			{ key: 'captionLayout', value: "'label'" },
-			{ key: 'minDate', value: 'new Date(2020, 4, 1)' },
-			{ key: 'maxDate', value: 'new Date(2030, 6, 1)' },
-		],
+		args: [{ key: 'captionLayout', value: "'label'" }],
 	},
-	'date-range-picker/default': {
-		description: null,
-		notes: null,
-		args: [
-			{ key: 'captionLayout', value: "'label'" },
-			{ key: 'minDate', value: 'new Date(2020, 4, 1)' },
-			{ key: 'maxDate', value: 'new Date(2030, 6, 1)' },
-		],
-	},
-	'date-range-picker/input': {
-		description: null,
-		notes: null,
-		args: [
-			{ key: 'captionLayout', value: "'label'" },
-			{ key: 'minDate', value: 'new Date(2020, 4, 1)' },
-			{ key: 'maxDate', value: 'new Date(2030, 6, 1)' },
-		],
-	},
+	'date-range-picker/default': { description: null, notes: null, args: [{ key: 'captionLayout', value: "'label'" }] },
+	'date-range-picker/input': { description: null, notes: null, args: [{ key: 'captionLayout', value: "'label'" }] },
 	'date-range-picker/with-hint-and-error': {
 		description: null,
 		notes: null,
-		args: [
-			{ key: 'captionLayout', value: "'label'" },
-			{ key: 'minDate', value: 'new Date(2020, 4, 1)' },
-			{ key: 'maxDate', value: 'new Date(2030, 6, 1)' },
-		],
+		args: [{ key: 'captionLayout', value: "'label'" }],
 	},
 	'dialog-next/context-menu': {
 		description: 'A menu item opens the dialog. The item is gone once the menu closes, and the dialog stays open.',
@@ -338,6 +575,47 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 	'dropdown-menu/default': { description: null, notes: null, args: [{ key: 'sideOffset', value: "'1'" }] },
 	'dropdown-menu/stateful': { description: null, notes: null, args: [{ key: 'sideOffset', value: "'1'" }] },
 	'dropdown-menu/submenu': { description: null, notes: null, args: [{ key: 'sideOffset', value: "'1'" }] },
+	'field-next/disabled-fieldset': {
+		description: null,
+		notes: {
+			try: 'Try the controls, then press the button below the fieldset.',
+			expect: 'Every control is disabled and every field is marked disabled until the fieldset is enabled.',
+		},
+		args: [],
+	},
+	'field-next/native-validation': {
+		description: null,
+		notes: {
+			try: 'Press Submit with both fields empty, then type a short username and Tab away.',
+			expect:
+				'Submit is blocked, the first invalid field takes focus and both errors show. With validationMode onBlur the error follows each blur.',
+		},
+		args: [{ key: 'validationMode', value: "'onSubmit'" }],
+	},
+	'field-next/reactive-form': {
+		description: null,
+		notes: {
+			try: 'Focus the email field, Tab away, then press Submit.',
+			expect: 'Leaving the field shows nothing; after Submit both errors show and the fields are marked invalid.',
+		},
+		args: [],
+	},
+	'field-next/signal-form': {
+		description: null,
+		notes: {
+			try: 'Press Submit, then fill both fields and press Submit again.',
+			expect: 'The first Submit shows the messages from the signal form schema; the second submits the model.',
+		},
+		args: [],
+	},
+	'field-next/template-driven-form': {
+		description: null,
+		notes: {
+			try: 'Press Submit, then type three letters.',
+			expect: 'Submit shows the required error; typing three letters clears it.',
+		},
+		args: [],
+	},
 	'hover-card-next/alignment': {
 		description: 'The card lines up with the start, the center or the end of its link.',
 		notes: {
@@ -406,6 +684,23 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 		},
 		args: [],
 	},
+	'input-next/with-hint-and-error': {
+		description: null,
+		notes: {
+			try: 'Focus the email field, Tab away, then press Validate.',
+			expect: 'The error shows once the field was left, and Reset hides it again.',
+		},
+		args: [],
+	},
+	'label-next/custom-id': { description: null, notes: null, args: [{ key: 'id', value: "'my-id'" }] },
+	'label-next/for-attribute': {
+		description: null,
+		notes: {
+			try: 'Click the label text.',
+			expect: 'The input beside it takes focus, and the input is named by the label.',
+		},
+		args: [],
+	},
 	'label/custom-id': { description: null, notes: null, args: [{ key: 'id', value: "'my-id'" }] },
 	'menubar-next/default': {
 		description: 'A bar of three menus. Once one is open, the pointer and the arrow keys move between them.',
@@ -441,22 +736,6 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 		},
 		args: [],
 	},
-	'month-year-picker/default': {
-		description: null,
-		notes: null,
-		args: [
-			{ key: 'minDate', value: 'new Date(2020, 4, 1)' },
-			{ key: 'maxDate', value: 'new Date(2030, 6, 1)' },
-		],
-	},
-	'month-year-picker/input': {
-		description: null,
-		notes: null,
-		args: [
-			{ key: 'minDate', value: 'new Date(2020, 4, 1)' },
-			{ key: 'maxDate', value: 'new Date(2030, 6, 1)' },
-		],
-	},
 	'navigation-menu-next/default': {
 		description:
 			'Two items with content and a plain link. The content opens on hover and on press, in one shared popup. The links cancel their navigation so the story stays on its page.',
@@ -488,6 +767,54 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 		notes: {
 			try: 'Focus a trigger, move with ArrowDown and ArrowUp, then press ArrowRight.',
 			expect: 'The list moves vertically and its content opens to the right.',
+		},
+		args: [],
+	},
+	'pagination-next/default': {
+		description: "shadcn's pagination: Previous, three pages, an ellipsis and Next, on page 2 of 10.",
+		notes: {
+			try: 'Click 3, then Previous twice. Tab through the controls and press Enter on Next.',
+			expect:
+				'The clicked page is outlined and marked as the current page. On page 1 Previous is disabled and skipped by Tab; Next moves one page on.',
+		},
+		args: [],
+	},
+	'pagination-next/disabled': {
+		description: 'A disabled pagination.',
+		notes: { try: 'Click a page and press Tab.', expect: 'Nothing can be clicked or focused, and the page stays 2.' },
+		args: [],
+	},
+	'pagination-next/first-and-last': {
+		description: 'First, Previous, Next and Last as icons; each is disabled at its end.',
+		notes: {
+			try: 'Click Last, then First. Press Tab from the start of the page.',
+			expect:
+				'Last jumps to page 5 and disables Next and Last; First goes back to page 1 and disables First and Previous. The line below names the page.',
+		},
+		args: [],
+	},
+	'pagination-next/form': {
+		description: "The pagination as a form control: the page is the control's value.",
+		notes: {
+			try: 'Click 3, then Disable, then click 1.',
+			expect: 'The form value follows the page. While disabled, no control reacts.',
+		},
+		args: [],
+	},
+	'pagination-next/numbered': {
+		description: 'The numbered pagination: a window of pages with ellipses, and a page size select.',
+		notes: {
+			try: 'Click 4, then 5, then Next until the end. Choose 50 per page.',
+			expect:
+				'The window of pages follows the current page with ellipses on the hidden side. On page 10 Next is disabled and focus stays on the page. With 50 per page there are 2 pages and the page is corrected.',
+		},
+		args: [],
+	},
+	'pagination-next/query-params': {
+		description: 'The numbered pagination with links: the page lives in the page query parameter.',
+		notes: {
+			try: 'Click 3, then Next. Look at the address bar.',
+			expect: 'Each click navigates to ?page=N and the current page follows the URL. On page 5 Next has no link.',
 		},
 		args: [],
 	},
@@ -557,6 +884,19 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 			try: 'Press Open Popover, then Outside Action. Open it again with Enter and close it with Escape or Close.',
 			expect:
 				'It opens labelled by its title with focus moving inside. A press outside closes it and still reaches Outside Action (the count goes up). It fades out without flashing back, and focus returns to the trigger.',
+		},
+		args: [
+			{ key: 'side', value: "'bottom'" },
+			{ key: 'align', value: "'center'" },
+		],
+	},
+	'popover-next/default-open': {
+		description:
+			'Open from the start: as with Base UI, the server leaves the content out and the browser shows it once the page has hydrated.',
+		notes: {
+			try: 'Reload the page and watch the open popover, then press Close.',
+			expect:
+				'The page hydrates without errors and the popover then appears next to its trigger, which points at it with aria-controls. Close closes it.',
 		},
 		args: [
 			{ key: 'side', value: "'bottom'" },
@@ -769,10 +1109,177 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 			{ key: 'sideOffset', value: '4' },
 		],
 	},
+	'progress-next/complete': {
+		description: null,
+		notes: {
+			try: 'Nothing to operate. Read the bar with a screen reader.',
+			expect: 'The indicator fills the whole track.',
+		},
+		args: [],
+	},
+	'progress-next/custom-range': {
+		description: 'A custom range, a number format and a value above the range.',
+		notes: {
+			try: 'Nothing to operate. Read the bar with a screen reader.',
+			expect:
+				'The first bar is half full and reads "$30.00". The second has a value above its range: it is full, complete, and reads "$40.00".',
+		},
+		args: [],
+	},
+	'progress-next/indeterminate': {
+		description: 'No value: the indicator spans the track and animates.',
+		notes: {
+			try: 'Nothing to operate. Read the bar with a screen reader.',
+			expect: 'The indicator spans the whole track and slides. No value is reported.',
+		},
+		args: [],
+	},
+	'progress-next/loading-not-started': {
+		description: 'A value at the start of the range: progressing, with an empty indicator.',
+		notes: {
+			try: 'Nothing to operate. Read the bar with a screen reader.',
+			expect: 'An empty track. The progress bar is named by the heading and reports 0 of 100.',
+		},
+		args: [],
+	},
+	'progress-next/loading-started': {
+		description: null,
+		notes: {
+			try: 'Nothing to operate. Read the bar with a screen reader.',
+			expect: 'The indicator fills 30% of the track.',
+		},
+		args: [],
+	},
+	'progress-next/meter': {
+		description: 'A meter: a value within a known range, such as storage used.',
+		notes: {
+			try: 'Nothing to operate. Read the bar with a screen reader.',
+			expect: 'A labelled meter that reads "24%" with the track filled to 24%.',
+		},
+		args: [],
+	},
+	'progress-next/with-label-and-value': {
+		description: 'The label part names the progress bar; the value part shows the formatted value.',
+		notes: {
+			try: 'Nothing to operate. Read the bar with a screen reader.',
+			expect: 'A label on the left, "56%" on the right, and the track below them filled to 56%.',
+		},
+		args: [],
+	},
 	'progress/complete': { description: null, notes: null, args: [{ key: 'value', value: '100' }] },
 	'progress/indeterminate': { description: null, notes: null, args: [{ key: 'value', value: 'null' }] },
 	'progress/loading-not-started': { description: null, notes: null, args: [{ key: 'value', value: '0' }] },
 	'progress/loading-started': { description: null, notes: null, args: [{ key: 'value', value: '30' }] },
+	'radio-group-next/controlled': {
+		description: null,
+		notes: {
+			try: 'Click pro, then enterprise, also with the arrow keys.',
+			expect: 'pro is checked; enterprise is refused and the checked radio stays, while the counter goes up.',
+		},
+		args: [],
+	},
+	'radio-group-next/default': {
+		description: null,
+		notes: {
+			try: 'Click the radios and their labels, use the two buttons, then Tab into the group and press the arrow keys.',
+			expect:
+				'One radio is checked at a time and the text below follows. Arrow keys move the focus and the selection, skip the disabled radio and wrap around. Tab enters the group at the checked radio.',
+		},
+		args: [],
+	},
+	'radio-group-next/disabled': {
+		description: null,
+		notes: {
+			try: 'Click the radios and their labels, then press Tab.',
+			expect: 'Nothing changes, every radio is dimmed and Tab skips the group.',
+		},
+		args: [],
+	},
+	'radio-group-next/horizontal': {
+		description: null,
+		notes: {
+			try: 'Tab into the group and press the left, right, up and down arrow keys.',
+			expect: 'Left and right move the selection and wrap around; up and down do nothing.',
+		},
+		args: [],
+	},
+	'radio-group-next/label-for': {
+		description: null,
+		notes: {
+			try: 'Click each label next to its radio, also the disabled one.',
+			expect: 'The radio of the label is checked. The disabled radio stays unchecked and dimmed.',
+		},
+		args: [],
+	},
+	'radio-group-next/native-form': {
+		description: null,
+		notes: {
+			try: 'Press Submit with nothing chosen, choose a size, press Submit again.',
+			expect:
+				'The first submit is blocked by the browser and the focus goes to the first radio. The second shows the chosen size.',
+		},
+		args: [],
+	},
+	'radio-group-next/read-only': {
+		description: null,
+		notes: {
+			try: 'Tab into the group, press the arrow keys and click the other radio.',
+			expect: 'The focus moves, the checked radio stays the same.',
+		},
+		args: [],
+	},
+	'radio-group-next/with-hint-and-error': {
+		description: null,
+		notes: {
+			try: 'Press Validate, pick a plan, then press Reset.',
+			expect:
+				'Validate shows the error and marks the group and its radios invalid; picking a plan clears it; Reset unchecks every radio.',
+		},
+		args: [],
+	},
+	'resizable-next/default': {
+		description: 'A horizontal group with a nested vertical group, as in the shadcn example.',
+		notes: {
+			try: 'Drag each handle, then Tab to a handle and use the arrow keys, Home and End.',
+			expect:
+				'Panels resize with the pointer and with the keyboard (5% per arrow press). The cursor shows the resize direction and the panel stops at its minimum size.',
+		},
+		args: [],
+	},
+	'resizable-next/intersecting': {
+		description: 'A separator of a vertical group crossed by the separator of a horizontal group nested in it.',
+		notes: {
+			try: 'Press where the two handles cross and drag in every direction.',
+			expect:
+				'Both groups resize together. The cursor is move while both can move, and shows the direction that is left once a group reaches its limit.',
+		},
+		args: [],
+	},
+	'resizable-next/overlap': {
+		description: 'A panel under an element with a higher stacking order.',
+		notes: {
+			try: 'Press on the part of the handle under the red box and drag; then start a drag below the box and move up under it.',
+			expect:
+				'A press on the box does not resize. A drag that starts on the handle keeps resizing while the pointer is over the box.',
+		},
+		args: [],
+	},
+	'resizable-next/stacking': {
+		description: 'Elements with a higher stacking order next to a separator and a panel boundary.',
+		notes: {
+			try: 'Press on the lower end of the separator, below the red box, and drag; then do the same at the boundary between center and right.',
+			expect: 'Each press next to (not under) a red box resizes; the layout counts go up by one per drag.',
+		},
+		args: [],
+	},
+	'resizable-next/with-handle': {
+		description: 'A handle with a grip, and a panel that collapses.',
+		notes: {
+			try: 'Drag the grip to the left edge, then focus the handle and press Enter twice.',
+			expect: 'The sidebar collapses once it is dragged below half its minimum size; Enter collapses and expands it.',
+		},
+		args: [],
+	},
 	'scroll-area/default': {
 		description: null,
 		notes: null,
@@ -886,12 +1393,6 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 			{ key: 'disabled', value: 'false' },
 			{ key: 'value', value: "''" },
 			{ key: 'placeholder', value: "'Select an option'" },
-			{ key: 'initialFormValue', value: 'appleAndBlueberry' },
-			{
-				key: 'options',
-				value:
-					"[\n\t\t\t{ value: 'apple', label: 'Apple' },\n\t\t\t{ value: 'banana', label: 'Banana' },\n\t\t\t{ value: 'blueberry', label: 'Blueberry' },\n\t\t\t{ value: 'grapes', label: 'Grapes' },\n\t\t\t{ value: 'pineapple', label: 'Pineapple' },\n\t\t]",
-			},
 		],
 	},
 	'select/reactive-form-control-with-validation': {
@@ -957,6 +1458,29 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 			{ key: 'placeholder', value: "'Select an option'" },
 		],
 	},
+	'separator-next/default': {
+		description: 'A horizontal separator between two blocks, and decorative vertical ones between links.',
+		notes: {
+			try: 'Read the page with a screen reader.',
+			expect:
+				'The horizontal line is announced as a separator. The two vertical lines between the links are decorative and are not announced.',
+		},
+		args: [
+			{ key: 'orientation', value: "'horizontal'" },
+			{ key: 'decorative', value: 'false' },
+		],
+	},
+	'separator-next/semantic': {
+		description: 'Separators that are not decorative, in both orientations.',
+		notes: {
+			try: 'Inspect the separators.',
+			expect: 'Each has the separator role and an aria-orientation that matches its direction.',
+		},
+		args: [
+			{ key: 'orientation', value: "'horizontal'" },
+			{ key: 'decorative', value: 'false' },
+		],
+	},
 	'separator/default': {
 		description: null,
 		notes: null,
@@ -965,12 +1489,74 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 			{ key: 'decorative', value: 'false' },
 		],
 	},
+	'sheet-next/default': {
+		description: 'A sheet that slides in from the right, with a title, a description, a field and a footer.',
+		notes: {
+			try: 'Press Edit profile, Tab around, then close it with Escape, the backdrop, the X or Close.',
+			expect:
+				'It slides in against the right edge, as tall as the page, over a backdrop, with focus on the Name field. Tab stays inside and the page does not scroll. Every way out slides it away and focus returns to Edit profile.',
+		},
+		args: [],
+	},
+	'sheet-next/infinite-animation': {
+		description:
+			'A sheet that pulses for as long as it is open, with a spinner inside. Animations that never end do not hold it open.',
+		notes: {
+			try: 'Press Open, then press Close.',
+			expect:
+				'The sheet pulses and its spinner turns while it is open. Close slides it away and removes it, even though the pulse and the spinner never end.',
+		},
+		args: [],
+	},
+	'sheet-next/nested': {
+		description: 'Sheets and dialogs opened from inside each other. Escape and the backdrop close the top one first.',
+		notes: {
+			try: 'Press Open sheet, then Open bottom sheet or Open dialog inside it; press Escape twice. Then press Open dialog and Open sheet inside it.',
+			expect:
+				'The inner sheet uses its own side. Escape and the backdrop close one layer at a time, the top one first, and focus goes back to the button that opened it.',
+		},
+		args: [],
+	},
+	'sheet-next/no-close-button': {
+		description: 'A sheet without the X in its corner.',
+		notes: {
+			try: 'Press Open, then press Escape.',
+			expect: 'The sheet has no X in its corner. Escape and the backdrop still close it.',
+		},
+		args: [],
+	},
+	'sheet-next/right-to-left': {
+		description: 'In a right-to-left sheet the side stays a physical edge; only the X moves to the other corner.',
+		notes: {
+			try: 'Press each button.',
+			expect:
+				'The left sheet is against the left edge and the right sheet against the right edge, as in a left-to-right page. The X is in the top left corner.',
+		},
+		args: [],
+	},
+	'sheet-next/side': {
+		description: 'One sheet per side of the page.',
+		notes: {
+			try: 'Press top, right, bottom and left in turn; close each with Escape.',
+			expect:
+				'Each sheet slides in from the edge its button names. Top and bottom are as wide as the page, left and right as tall as the page.',
+		},
+		args: [],
+	},
+	'sheet-next/trigger-side': {
+		description:
+			'Two triggers of one sheet; each names the side in its payload. This replaces the 1.x `side` of a trigger.',
+		notes: {
+			try: 'Press From the left, close the sheet, then press From the bottom.',
+			expect: 'The same sheet opens against the left edge, then against the bottom edge.',
+		},
+		args: [],
+	},
 	'sheet/default': { description: null, notes: null, args: [{ key: 'side', value: "'left'" }] },
 	'slider/default': {
 		description: null,
 		notes: null,
 		args: [
-			{ key: 'value', value: '[0]' },
 			{ key: 'disabled', value: 'false' },
 			{ key: 'min', value: '0' },
 			{ key: 'max', value: '100' },
@@ -989,7 +1575,6 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 		description: null,
 		notes: null,
 		args: [
-			{ key: 'value', value: '[50]' },
 			{ key: 'disabled', value: 'true' },
 			{ key: 'min', value: '0' },
 			{ key: 'max', value: '100' },
@@ -1008,7 +1593,6 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 		description: null,
 		notes: null,
 		args: [
-			{ key: 'value', value: '[25, 50]' },
 			{ key: 'disabled', value: 'false' },
 			{ key: 'min', value: '0' },
 			{ key: 'max', value: '100' },
@@ -1027,7 +1611,6 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 		description: null,
 		notes: null,
 		args: [
-			{ key: 'value', value: '[25, 50, 75]' },
 			{ key: 'disabled', value: 'false' },
 			{ key: 'min', value: '0' },
 			{ key: 'max', value: '100' },
@@ -1046,7 +1629,6 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 		description: null,
 		notes: null,
 		args: [
-			{ key: 'value', value: '[0]' },
 			{ key: 'disabled', value: 'false' },
 			{ key: 'min', value: '0' },
 			{ key: 'max', value: '100' },
@@ -1065,7 +1647,6 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 		description: null,
 		notes: null,
 		args: [
-			{ key: 'value', value: '[0]' },
 			{ key: 'disabled', value: 'false' },
 			{ key: 'min', value: '0' },
 			{ key: 'max', value: '75' },
@@ -1084,7 +1665,6 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 		description: null,
 		notes: null,
 		args: [
-			{ key: 'value', value: '[0]' },
 			{ key: 'disabled', value: 'false' },
 			{ key: 'min', value: '10' },
 			{ key: 'max', value: '100' },
@@ -1103,7 +1683,6 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 		description: null,
 		notes: null,
 		args: [
-			{ key: 'value', value: '[0]' },
 			{ key: 'disabled', value: 'false' },
 			{ key: 'min', value: '10' },
 			{ key: 'max', value: '90' },
@@ -1122,7 +1701,6 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 		description: null,
 		notes: null,
 		args: [
-			{ key: 'value', value: '[30, 70]' },
 			{ key: 'disabled', value: 'false' },
 			{ key: 'min', value: '0' },
 			{ key: 'max', value: '100' },
@@ -1141,7 +1719,6 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 		description: null,
 		notes: null,
 		args: [
-			{ key: 'value', value: '[20, 50]' },
 			{ key: 'disabled', value: 'false' },
 			{ key: 'min', value: '0' },
 			{ key: 'max', value: '100' },
@@ -1160,7 +1737,6 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 		description: null,
 		notes: null,
 		args: [
-			{ key: 'value', value: '[0]' },
 			{ key: 'disabled', value: 'false' },
 			{ key: 'min', value: '0' },
 			{ key: 'max', value: '100' },
@@ -1179,7 +1755,6 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 		description: null,
 		notes: null,
 		args: [
-			{ key: 'value', value: '[0]' },
 			{ key: 'disabled', value: 'false' },
 			{ key: 'min', value: '0' },
 			{ key: 'max', value: '100' },
@@ -1198,7 +1773,6 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 		description: null,
 		notes: null,
 		args: [
-			{ key: 'value', value: '[0]' },
 			{ key: 'disabled', value: 'false' },
 			{ key: 'min', value: '0' },
 			{ key: 'max', value: '100' },
@@ -1217,7 +1791,6 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 		description: null,
 		notes: null,
 		args: [
-			{ key: 'value', value: '[0]' },
 			{ key: 'disabled', value: 'false' },
 			{ key: 'min', value: '0' },
 			{ key: 'max', value: '100' },
@@ -1236,7 +1809,6 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 		description: null,
 		notes: null,
 		args: [
-			{ key: 'value', value: '[0]' },
 			{ key: 'disabled', value: 'false' },
 			{ key: 'min', value: '0' },
 			{ key: 'max', value: '100' },
@@ -1255,7 +1827,6 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 		description: null,
 		notes: null,
 		args: [
-			{ key: 'value', value: '[0]' },
 			{ key: 'disabled', value: 'false' },
 			{ key: 'min', value: '0' },
 			{ key: 'max', value: '100' },
@@ -1274,7 +1845,6 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 		description: null,
 		notes: null,
 		args: [
-			{ key: 'value', value: '[0]' },
 			{ key: 'disabled', value: 'false' },
 			{ key: 'min', value: '0' },
 			{ key: 'max', value: '100' },
@@ -1293,7 +1863,6 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 		description: null,
 		notes: null,
 		args: [
-			{ key: 'value', value: '[0]' },
 			{ key: 'disabled', value: 'false' },
 			{ key: 'min', value: '0' },
 			{ key: 'max', value: '100' },
@@ -1308,7 +1877,116 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 			{ key: 'draggableRangeOnly', value: 'false' },
 		],
 	},
+	'switch-next/controlled': {
+		description: null,
+		notes: {
+			try: 'Click the lock, turn on "Allow unlocking", then click the lock again.',
+			expect: 'The first click is canceled and the lock stays on; once allowed, the lock turns off.',
+		},
+		args: [],
+	},
+	'switch-next/default': {
+		description: null,
+		notes: {
+			try: 'Click the switch, then Tab to it and press Space and Enter.',
+			expect: 'Every click and key press toggles it. The focus ring shows only for the keyboard.',
+		},
+		args: [],
+	},
+	'switch-next/disabled': {
+		description: null,
+		notes: {
+			try: 'Click the switch and its label, then press Tab.',
+			expect: 'Nothing toggles, the switch is dimmed and Tab skips it.',
+		},
+		args: [],
+	},
+	'switch-next/form': {
+		description: null,
+		notes: {
+			try: 'Toggle the switch, then Tab away from it.',
+			expect: 'Both values below follow the switch, and the form control is touched after focus leaves.',
+		},
+		args: [],
+	},
+	'switch-next/form-true': {
+		description: null,
+		notes: {
+			try: 'Look at the switch, then toggle it.',
+			expect: 'It starts on because the model is true, and the model follows every toggle.',
+		},
+		args: [{ key: 'switchValue', value: 'true' }],
+	},
+	'switch-next/inside-label': {
+		description: null,
+		notes: { try: 'Click the label text.', expect: 'The switch toggles and takes its name from the label.' },
+		args: [],
+	},
+	'switch-next/labeled-with-aria-labeled-by': {
+		description: null,
+		notes: {
+			try: 'Click the label next to the switch.',
+			expect: 'The switch toggles; the label is linked with for and aria-labelledby.',
+		},
+		args: [],
+	},
+	'switch-next/native-form': {
+		description: null,
+		notes: {
+			try: 'Press Submit, turn both switches on, press Submit again, then press Reset.',
+			expect:
+				'The first submit is blocked by the required switch. With both on it submits marketing=yes terms=on. Reset leaves the switches as they are, as in Base UI.',
+		},
+		args: [],
+	},
+	'switch-next/read-only': {
+		description: null,
+		notes: {
+			try: 'Tab to the switch, press Space, then click it.',
+			expect: 'It takes focus and stays on: a read-only switch cannot be changed by the user.',
+		},
+		args: [],
+	},
+	'switch-next/small': {
+		description: null,
+		notes: {
+			try: 'Compare the two switches and toggle both.',
+			expect: 'The first is the small size, the second the default size; both toggle.',
+		},
+		args: [],
+	},
+	'switch-next/with-hint-and-error': {
+		description: null,
+		notes: {
+			try: 'Press Validate, turn the switch on, then press Reset.',
+			expect: 'Validate shows the error and the invalid ring; turning it on clears them; Reset turns it off.',
+		},
+		args: [],
+	},
 	'switch/form-true': { description: null, notes: null, args: [{ key: 'switchValue', value: 'true' }] },
+	'tabs-next/automatic': { description: null, notes: null, args: [{ key: 'activationMode', value: "'manual'" }] },
+	'tabs-next/brn-only': { description: null, notes: null, args: [{ key: 'activationMode', value: "'manual'" }] },
+	'tabs-next/default': {
+		description: null,
+		notes: null,
+		args: [
+			{ key: 'activationMode', value: "'manual'" },
+			{ key: 'disabled', value: 'undefined' },
+		],
+	},
+	'tabs-next/disabled': {
+		description: null,
+		notes: null,
+		args: [
+			{ key: 'activationMode', value: "'manual'" },
+			{ key: 'disabled', value: 'true' },
+		],
+	},
+	'tabs-next/indicator': { description: null, notes: null, args: [{ key: 'activationMode', value: "'manual'" }] },
+	'tabs-next/lazy-loading': { description: null, notes: null, args: [{ key: 'activationMode', value: "'manual'" }] },
+	'tabs-next/paginated': { description: null, notes: null, args: [{ key: 'activationMode', value: "'manual'" }] },
+	'tabs-next/unmounted': { description: null, notes: null, args: [{ key: 'activationMode', value: "'manual'" }] },
+	'tabs-next/vertical': { description: null, notes: null, args: [{ key: 'activationMode', value: "'manual'" }] },
 	'tabs/default': {
 		description: null,
 		notes: null,
@@ -1328,15 +2006,113 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 	'tabs/lazy-loading': { description: null, notes: null, args: [{ key: 'activationMode', value: "'automatic'" }] },
 	'tabs/paginated': { description: null, notes: null, args: [{ key: 'activationMode', value: "'automatic'" }] },
 	'tabs/vertical': { description: null, notes: null, args: [{ key: 'activationMode', value: "'automatic'" }] },
-	'toggle-group/toggle-group-multiple': {
-		description: null,
-		notes: null,
-		args: [{ key: 'defaultValue', value: '[CITIES[0]]' }],
+	'toggle-group-next/cancelled': {
+		description: 'A group that refuses every change, and a group with one item that refuses its own.',
+		notes: {
+			try: 'Click Bold in the first group. In the second group click Bold, then Italic.',
+			expect: 'The first group never changes. In the second group Bold never changes, and Italic is pressed as usual.',
+		},
+		args: [],
 	},
-	'toggle-group/toggle-group-single': {
+	'toggle-group-next/default': {
+		description: 'One item at a time, and the pressed one can be released.',
+		notes: {
+			try: 'Click Bold, then Italic, then Italic again. Tab into the group and move with the arrow keys.',
+			expect:
+				'One item is pressed at a time and a second click releases it. The group is one tab stop; Left and Right move between the items and wrap, Home and End jump to the ends.',
+		},
+		args: [],
+	},
+	'toggle-group-next/disabled': {
+		description: 'A disabled group, and a group with one disabled item.',
+		notes: {
+			try: 'Click an item of the first group. Tab into the second group and press Right.',
+			expect:
+				'Nothing in the first group can be pressed or focused. In the second group the arrow keys skip the disabled Italic.',
+		},
+		args: [],
+	},
+	'toggle-group-next/outline': {
+		description: 'Several items at once, outlined and small.',
+		notes: { try: 'Click Bold and Italic.', expect: 'Both stay pressed: the group is multiple.' },
+		args: [],
+	},
+	'toggle-group-next/toggle-group-disabled': {
 		description: null,
-		notes: null,
-		args: [{ key: 'defaultValue', value: 'CITIES[0]' }],
+		notes: { try: 'Click a city.', expect: 'Nothing changes: the group is disabled.' },
+		args: [],
+	},
+	'toggle-group-next/toggle-group-form': {
+		description: null,
+		notes: { try: 'Click Syracuse.', expect: 'The form control holds the pressed city, and the line below prints it.' },
+		args: [],
+	},
+	'toggle-group-next/toggle-group-multiple': {
+		description: null,
+		notes: {
+			try: 'Click Sparta, then Syracuse, then Sparta.',
+			expect: 'The last pressed city cannot be released; with two pressed, either can.',
+		},
+		args: [],
+	},
+	'toggle-group-next/toggle-group-multiple-nullable': {
+		description: null,
+		notes: {
+			try: 'Click Sparta, Syracuse and Athens, then Syracuse again.',
+			expect: 'Each click presses or releases one city; the others keep their state.',
+		},
+		args: [],
+	},
+	'toggle-group-next/toggle-group-single': {
+		description: null,
+		notes: {
+			try: 'Click Sparta, then Syracuse, then "Add Piraeus" and click Piraeus.',
+			expect:
+				'Sparta starts pressed. The pressed city cannot be released, only replaced. The added city joins the group.',
+		},
+		args: [],
+	},
+	'toggle-group-next/toggle-group-single-nullable': {
+		description: null,
+		notes: {
+			try: 'Click Sparta, then Syracuse, then "Set to Syracuse".',
+			expect: 'One city is pressed at a time and the line below names it.',
+		},
+		args: [],
+	},
+	'toggle-group-next/vertical': {
+		description: 'Stacked items; Up and Down move between them.',
+		notes: {
+			try: 'Tab into the group and press Down, Down, Down, then Right.',
+			expect: 'Down and Up move and wrap. Left and Right do nothing in a vertical group.',
+		},
+		args: [],
+	},
+	'toggle-next/default': {
+		description: 'Every size and variant, and a disabled toggle.',
+		notes: {
+			try: 'Click each toggle, then Tab to one and press Space or Enter.',
+			expect:
+				'A toggle switches between pressed and not pressed and shows it. The last one is disabled and never changes.',
+		},
+		args: [],
+	},
+	'toggle-next/pressed-and-cancelled': {
+		description: 'A toggle that starts pressed, and one whose changes are cancelled.',
+		notes: {
+			try: 'Click "Starts on", then click "Locked".',
+			expect:
+				'"Starts on" is pressed at first and switches off. "Locked" asks for each change and the answer is no, so it never changes.',
+		},
+		args: [],
+	},
+	'toggle-next/with-text': {
+		description: null,
+		notes: {
+			try: 'Click a toggle with a label.',
+			expect: 'It switches between pressed and not pressed, as an icon-only toggle does.',
+		},
+		args: [],
 	},
 	'tooltip-next/default': {
 		description: 'One tooltip on each side, each with an arrow.',
@@ -1344,6 +2120,25 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 			try: 'Hover each button, then Tab to one and press it.',
 			expect:
 				'Each tooltip opens on its side with its arrow pointing at the trigger and closes when the pointer leaves. Keyboard focus opens it; pressing the trigger closes it.',
+		},
+		args: [],
+	},
+	'tooltip-next/detached-triggers-near-edge': {
+		description:
+			"Two rows of three adjacent detached triggers share one tooltip each: one row in the middle of the page, one against its right edge. Each trigger's payload is a text of a different length.",
+		notes: {
+			try: 'Hover Save in the row at the right edge, then move straight to Bravo.',
+			expect:
+				'The tooltip shows the long text at its final size in the first frame, centred under the shift of the edge, with the same gap to the trigger and the arrow on Bravo in every frame.',
+		},
+		args: [],
+	},
+	'tooltip-next/logical-sides': {
+		description: 'A tooltip on each logical side. The text direction decides which physical side that is.',
+		notes: {
+			try: 'Hover each button, then switch the page to right-to-left and hover them again.',
+			expect:
+				'Inline start opens before the trigger in the reading direction and inline end after it. Each reports its logical side in data-side, slides in from the trigger and points its arrow at it.',
 		},
 		args: [],
 	},

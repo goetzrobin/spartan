@@ -19,7 +19,11 @@ export const datePickerHealthcheck: Healthcheck = {
 
 			// check if the legacy openedChange event is being used
 			if (/<(hlm-date-picker)[^>]*\(\s*changed\s*\)=/g.test(contents)) {
-				failure('DatePicker is using the renamed changed event.', HealthcheckSeverity.Error, true);
+				failure(
+					`${file}: the date picker binds a renamed event. The events of the date picker were renamed. Fix: accept the fix that \`nx g @spartan-ng/cli:healthcheck\` offers.`,
+					HealthcheckSeverity.Error,
+					true,
+				);
 			}
 		});
 	},

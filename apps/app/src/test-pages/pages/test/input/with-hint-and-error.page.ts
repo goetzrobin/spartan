@@ -45,7 +45,7 @@ export const routeMeta: RouteMeta = {
 	`,
 })
 export default class InputWithHintAndErrorTestPage {
-	protected form: any = new FormGroup({
+	protected readonly form = new FormGroup({
 		email: new FormControl('', { validators: [Validators.required, Validators.email] }),
 	});
 }

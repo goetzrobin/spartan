@@ -43,7 +43,7 @@ export const routeMeta: RouteMeta = {
 	`,
 })
 export default class NativeSelectWithHintAndErrorTestPage {
-	protected form: any = new FormGroup({
+	protected readonly form = new FormGroup({
 		fruit: new FormControl('', { validators: [Validators.required] }),
 	});
 }

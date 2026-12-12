@@ -1,17 +1,30 @@
 import { DestroyRef, Directive, booleanAttribute, inject, input } from '@angular/core';
-import { BRN_POPOVER_MODAL, BrnPopover, injectBrnPopover } from '@spartan-ng/brain/popover-next';
+import {
+	BRN_POPOVER_MODAL,
+	BrnPopover,
+	injectBrnPopover,
+	provideBrnPopoverInstantRule,
+} from '@spartan-ng/brain/popover-next';
 import { BrnMenuState } from './brn-menu-state';
 import type { BrnMenuOrientation } from './model/brn-menu-navigation';
 
 function orientationInput(value: unknown): BrnMenuOrientation {
 	if (value === 'vertical' || value === 'horizontal') return value;
-	throw new Error(`BrnMenu: orientation must be one of vertical, horizontal, got "${String(value)}".`);
+	throw new Error(
+		`BrnMenu: orientation must be one of vertical, horizontal, got "${String(value)}". ` +
+			'The menu moves focus along one of these axes. ' +
+			'Fix: set `orientation` to `vertical` or `horizontal`.',
+	);
 }
 
 @Directive({
 	selector: '[brnMenu],brn-menu',
 	exportAs: 'brnMenu',
-	providers: [BrnMenuState, { provide: BRN_POPOVER_MODAL, useValue: true }],
+	providers: [
+		provideBrnPopoverInstantRule('press-popup'),
+		BrnMenuState,
+		{ provide: BRN_POPOVER_MODAL, useValue: true },
+	],
 	hostDirectives: [
 		{
 			directive: BrnPopover,
@@ -56,7 +69,11 @@ export class BrnMenu {
 @Directive({
 	selector: '[brnSubmenu],brn-submenu',
 	exportAs: 'brnSubmenu',
-	providers: [BrnMenuState, { provide: BRN_POPOVER_MODAL, useValue: false }],
+	providers: [
+		provideBrnPopoverInstantRule('press-popup'),
+		BrnMenuState,
+		{ provide: BRN_POPOVER_MODAL, useValue: false },
+	],
 	hostDirectives: [
 		{
 			directive: BrnPopover,
@@ -78,7 +95,13 @@ export class BrnSubmenu {
 
 	constructor() {
 		const parent = inject(BrnMenuState, { skipSelf: true, optional: true });
-		if (parent === null) throw new Error('BrnMenu: brnSubmenu must be placed inside the content of a menu.');
+		if (parent === null) {
+			throw new Error(
+				'BrnMenu: brnSubmenu must be placed inside the content of a menu. ' +
+					'A submenu opens from an item of its parent menu. ' +
+					'Fix: move `brnSubmenu` into the content of a `brnMenu`.',
+			);
+		}
 		this._state.configure({
 			loopFocus: this.loopFocus,
 			orientation: this.orientation,
@@ -86,10 +109,7 @@ export class BrnSubmenu {
 			disabled: () => parent.disabled(),
 		});
 		inject(DestroyRef).onDestroy(this._state.attach(parent));
-		injectBrnPopover(
-			{ side: () => (parent.direction() === 'rtl' ? 'left' : 'right'), align: () => 'start' },
-			{ name: 'brnSubmenu' },
-		);
+		injectBrnPopover({ side: () => 'inline-end', align: () => 'start' }, { name: 'brnSubmenu' });
 		this._popover.openChangeDetails.subscribe((change) => {
 			if (change.open || change.reason !== 'escape-key' || !this.closeParentOnEsc()) return;
 			queueMicrotask(() => {

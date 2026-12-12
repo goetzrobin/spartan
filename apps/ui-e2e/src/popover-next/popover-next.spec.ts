@@ -117,6 +117,64 @@ test.describe('popover-next--default', () => {
 		expect(fading.at(-1)).toBeLessThan(0.1);
 	});
 
+	test('a non-modal popup takes focus with tabindex -1 and no aria-modal; Close, then a press outside, close it [old-pop-26]', async ({
+		page,
+	}) => {
+		const trigger = page.locator('#edit-profile');
+		await trigger.click();
+		const dialog = page.getByRole('dialog', { name: 'Dimensions' });
+		await expect(dialog).toHaveAttribute('tabindex', '-1');
+		await expect(dialog).not.toHaveAttribute('aria-modal');
+		await page.locator('#popover-close').click();
+		await expect(page.getByRole('dialog')).toHaveCount(0);
+		await expect(trigger).toBeFocused();
+		await trigger.click();
+		await expect(dialog).toBeVisible();
+		await page.mouse.click(5, 5);
+		await expect(page.getByRole('dialog')).toHaveCount(0);
+		await expect(trigger).toBeFocused();
+	});
+
+	test('Tab to the trigger and Enter opens it non-modal; Escape closes it back to the trigger [old-pop-28]', async ({
+		page,
+	}) => {
+		const trigger = page.locator('#edit-profile');
+		await page.keyboard.press('Tab');
+		await expect(trigger).toBeFocused();
+		await page.keyboard.press('Enter');
+		const dialog = page.getByRole('dialog', { name: 'Dimensions' });
+		await expect(dialog).toHaveAttribute('tabindex', '-1');
+		await expect(dialog).not.toHaveAttribute('aria-modal');
+		await page.keyboard.press('Escape');
+		await expect(page.getByRole('dialog')).toHaveCount(0);
+		await expect(trigger).toBeFocused();
+	});
+
+	test('Space opens it, Tab moves through the content, Escape closes it, and Space opens it again [old-pop-29]', async ({
+		page,
+	}) => {
+		const trigger = page.locator('#edit-profile');
+		await page.keyboard.press('Tab');
+		await expect(trigger).toBeFocused();
+		await page.keyboard.press('Space');
+		const dialog = page.getByRole('dialog', { name: 'Dimensions' });
+		await expect(dialog).toHaveAttribute('tabindex', '-1');
+		await expect(dialog).not.toHaveAttribute('aria-modal');
+		await expect(page.locator('#width')).toBeFocused();
+		await page.keyboard.press('Tab');
+		await expect(page.locator('#popover-close')).toBeFocused();
+		await page.keyboard.press('Shift+Tab');
+		await expect(page.locator('#width')).toBeFocused();
+		await page.keyboard.press('Escape');
+		await expect(page.getByRole('dialog')).toHaveCount(0);
+		await expect(trigger).toBeFocused();
+		await page.keyboard.press('Space');
+		await expect(dialog).toBeVisible();
+		await page.keyboard.press('Escape');
+		await expect(page.getByRole('dialog')).toHaveCount(0);
+		await expect(trigger).toBeFocused();
+	});
+
 	test('Enter opens it, focus moves inside, Escape closes it [ng-6, old-pop-10, old-pop-11]', async ({ page }) => {
 		await page.locator('#edit-profile').focus();
 		await page.keyboard.press('Enter');
@@ -152,6 +210,20 @@ test.describe('popover-next--nested-popover', () => {
 		await expect(page.getByRole('dialog')).toHaveCount(1);
 		await page.keyboard.press('Escape');
 		await expect(page.getByRole('dialog')).toHaveCount(0);
+	});
+
+	test("two popovers open at once have different ids, each named by its trigger's aria-controls [old-pop-20]", async ({
+		page,
+	}) => {
+		await gotoStory(page, 'popover-next--nested-popover');
+		await page.locator('#outer-trigger').click();
+		await page.locator('#inner-trigger').click();
+		const ids = await page.getByRole('dialog').evaluateAll((dialogs) => dialogs.map((dialog) => dialog.id));
+		expect(ids).toHaveLength(2);
+		expect(ids[0]).not.toBe('');
+		expect(new Set(ids).size).toBe(2);
+		await expect(page.locator('#outer-trigger')).toHaveAttribute('aria-controls', ids[0]);
+		await expect(page.locator('#inner-trigger')).toHaveAttribute('aria-controls', ids[1]);
 	});
 });
 

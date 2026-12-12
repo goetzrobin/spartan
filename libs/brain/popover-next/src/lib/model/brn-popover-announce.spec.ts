@@ -62,7 +62,10 @@ describe('popover announcements', () => {
 	it('announces how it opened, that it closed, and that it is hidden, after the step commands', () => {
 		expect(announced([enter(), openTimer, escape, exit])).toEqual([[], ['opened hover'], ['closed'], ['hidden']]);
 		const step = nextBrnPopoverState(initialBrnPopoverState(false, announcing), press, announcing);
-		expect(step.commands.at(-1)).toEqual({ type: 'announce-opened', by: 'press' });
+		expect(step.commands.slice(-2)).toEqual([
+			{ type: 'announce-opened', by: 'press' },
+			{ type: 'owner-changed', change: { kind: 'moved', from: null, to: T1 } },
+		]);
 	});
 
 	it('announces an open by code as opened by program', () => {

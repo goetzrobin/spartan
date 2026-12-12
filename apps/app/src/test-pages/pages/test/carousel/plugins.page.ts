@@ -3,9 +3,9 @@
 import type { RouteMeta } from '@analogjs/router';
 import { Component } from '@angular/core';
 import { HlmCard, HlmCardContent } from '@spartan-ng/helm/card';
-import { HlmCarouselImports } from '@spartan-ng/helm/carousel';
+import { HlmCarousel, HlmCarouselImports } from '@spartan-ng/helm/carousel';
 import Autoplay from 'embla-carousel-autoplay';
-import { applyTestArgs } from '../../../../app/shared/test/test-args';
+import type { StoryArgs } from '../../../../app/shared/test/story-args';
 import { SpartanTestShell } from '../../../../app/shared/test/test-shell';
 
 export const routeMeta: RouteMeta = {
@@ -79,9 +79,5 @@ export const routeMeta: RouteMeta = {
 	`,
 })
 export default class CarouselPluginsTestPage {
-	protected plugins: any = [Autoplay({ delay: 3000 })];
-
-	constructor() {
-		applyTestArgs(this, ['plugins']);
-	}
+	public plugins: StoryArgs<HlmCarousel>['plugins'] = [Autoplay({ delay: 3000 })];
 }

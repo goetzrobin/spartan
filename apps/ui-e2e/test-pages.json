@@ -65,6 +65,76 @@
 			"args": []
 		},
 		{
+			"id": "accordion-next--arrow-key-navigation",
+			"route": "/test/accordion-next/arrow-key-navigation",
+			"source": "apps/ui-stories/stories/accordion-next.stories.ts",
+			"story": "ArrowKeyNavigation",
+			"args": []
+		},
+		{
+			"id": "accordion-next--button-state-sync",
+			"route": "/test/accordion-next/button-state-sync",
+			"source": "apps/ui-stories/stories/accordion-next.stories.ts",
+			"story": "ButtonStateSync",
+			"args": []
+		},
+		{
+			"id": "accordion-next--controlled",
+			"route": "/test/accordion-next/controlled",
+			"source": "apps/ui-stories/stories/accordion-next.stories.ts",
+			"story": "Controlled",
+			"args": []
+		},
+		{
+			"id": "accordion-next--default",
+			"route": "/test/accordion-next/default",
+			"source": "apps/ui-stories/stories/accordion-next.stories.ts",
+			"story": "Default",
+			"args": []
+		},
+		{
+			"id": "accordion-next--disabled",
+			"route": "/test/accordion-next/disabled",
+			"source": "apps/ui-stories/stories/accordion-next.stories.ts",
+			"story": "Disabled",
+			"args": []
+		},
+		{
+			"id": "accordion-next--hidden-until-found",
+			"route": "/test/accordion-next/hidden-until-found",
+			"source": "apps/ui-stories/stories/accordion-next.stories.ts",
+			"story": "HiddenUntilFound",
+			"args": []
+		},
+		{
+			"id": "accordion-next--multiple",
+			"route": "/test/accordion-next/multiple",
+			"source": "apps/ui-stories/stories/accordion-next.stories.ts",
+			"story": "Multiple",
+			"args": []
+		},
+		{
+			"id": "accordion-next--unmounted",
+			"route": "/test/accordion-next/unmounted",
+			"source": "apps/ui-stories/stories/accordion-next.stories.ts",
+			"story": "Unmounted",
+			"args": []
+		},
+		{
+			"id": "accordion-next--with-form-inputs",
+			"route": "/test/accordion-next/with-form-inputs",
+			"source": "apps/ui-stories/stories/accordion-next.stories.ts",
+			"story": "WithFormInputs",
+			"args": []
+		},
+		{
+			"id": "accordion-next--with-tapable",
+			"route": "/test/accordion-next/with-tapable",
+			"source": "apps/ui-stories/stories/accordion-next.stories.ts",
+			"story": "WithTapable",
+			"args": []
+		},
+		{
 			"id": "alert--default",
 			"route": "/test/alert/default",
 			"source": "apps/ui-stories/stories/alert.stories.ts",
@@ -182,6 +252,41 @@
 			"source": "apps/ui-stories/stories/avatar.stories.ts",
 			"story": "Default",
 			"args": []
+		},
+		{
+			"id": "avatar-next--broken-image",
+			"route": "/test/avatar-next/broken-image",
+			"source": "apps/ui-stories/stories/avatar-next.stories.ts",
+			"story": "BrokenImage",
+			"args": ["size"]
+		},
+		{
+			"id": "avatar-next--default",
+			"route": "/test/avatar-next/default",
+			"source": "apps/ui-stories/stories/avatar-next.stories.ts",
+			"story": "Default",
+			"args": ["size"]
+		},
+		{
+			"id": "avatar-next--delayed-fallback",
+			"route": "/test/avatar-next/delayed-fallback",
+			"source": "apps/ui-stories/stories/avatar-next.stories.ts",
+			"story": "DelayedFallback",
+			"args": ["size"]
+		},
+		{
+			"id": "avatar-next--group",
+			"route": "/test/avatar-next/group",
+			"source": "apps/ui-stories/stories/avatar-next.stories.ts",
+			"story": "Group",
+			"args": ["size"]
+		},
+		{
+			"id": "avatar-next--source-change",
+			"route": "/test/avatar-next/source-change",
+			"source": "apps/ui-stories/stories/avatar-next.stories.ts",
+			"story": "SourceChange",
+			"args": ["size"]
 		},
 		{
 			"id": "badge--default",
@@ -310,11 +415,39 @@
 			"args": []
 		},
 		{
+			"id": "button-next--default",
+			"route": "/test/button-next/default",
+			"source": "apps/ui-stories/stories/button-next.stories.ts",
+			"story": "Default",
+			"args": []
+		},
+		{
+			"id": "button-next--disabled",
+			"route": "/test/button-next/disabled",
+			"source": "apps/ui-stories/stories/button-next.stories.ts",
+			"story": "Disabled",
+			"args": []
+		},
+		{
+			"id": "button-next--non-native",
+			"route": "/test/button-next/non-native",
+			"source": "apps/ui-stories/stories/button-next.stories.ts",
+			"story": "NonNative",
+			"args": []
+		},
+		{
+			"id": "button-next--pending",
+			"route": "/test/button-next/pending",
+			"source": "apps/ui-stories/stories/button-next.stories.ts",
+			"story": "Pending",
+			"args": []
+		},
+		{
 			"id": "calendar--default",
 			"route": "/test/calendar/default",
 			"source": "apps/ui-stories/stories/calendar.stories.ts",
 			"story": "Default",
-			"args": ["date", "min", "max"]
+			"args": []
 		},
 		{
 			"id": "calendar--range-multiple-months",
@@ -356,7 +489,7 @@
 			"route": "/test/carousel/plugins",
 			"source": "apps/ui-stories/stories/carousel.stories.ts",
 			"story": "Plugins",
-			"args": ["plugins"]
+			"args": []
 		},
 		{
 			"id": "carousel--sizes",
@@ -418,6 +551,83 @@
 			"id": "checkbox--with-hint-and-error",
 			"route": "/test/checkbox/with-hint-and-error",
 			"source": "apps/ui-stories/stories/checkbox.stories.ts",
+			"story": "WithHintAndError",
+			"args": []
+		},
+		{
+			"id": "checkbox-next--controlled",
+			"route": "/test/checkbox-next/controlled",
+			"source": "apps/ui-stories/stories/checkbox-next.stories.ts",
+			"story": "Controlled",
+			"args": []
+		},
+		{
+			"id": "checkbox-next--default",
+			"route": "/test/checkbox-next/default",
+			"source": "apps/ui-stories/stories/checkbox-next.stories.ts",
+			"story": "Default",
+			"args": []
+		},
+		{
+			"id": "checkbox-next--disabled",
+			"route": "/test/checkbox-next/disabled",
+			"source": "apps/ui-stories/stories/checkbox-next.stories.ts",
+			"story": "Disabled",
+			"args": []
+		},
+		{
+			"id": "checkbox-next--disabled-with-forms",
+			"route": "/test/checkbox-next/disabled-with-forms",
+			"source": "apps/ui-stories/stories/checkbox-next.stories.ts",
+			"story": "DisabledWithForms",
+			"args": []
+		},
+		{
+			"id": "checkbox-next--group",
+			"route": "/test/checkbox-next/group",
+			"source": "apps/ui-stories/stories/checkbox-next.stories.ts",
+			"story": "Group",
+			"args": []
+		},
+		{
+			"id": "checkbox-next--indeterminate",
+			"route": "/test/checkbox-next/indeterminate",
+			"source": "apps/ui-stories/stories/checkbox-next.stories.ts",
+			"story": "Indeterminate",
+			"args": []
+		},
+		{
+			"id": "checkbox-next--inside-label",
+			"route": "/test/checkbox-next/inside-label",
+			"source": "apps/ui-stories/stories/checkbox-next.stories.ts",
+			"story": "InsideLabel",
+			"args": []
+		},
+		{
+			"id": "checkbox-next--labeled-with-aria-labeled-by",
+			"route": "/test/checkbox-next/labeled-with-aria-labeled-by",
+			"source": "apps/ui-stories/stories/checkbox-next.stories.ts",
+			"story": "LabeledWithAriaLabeledBy",
+			"args": []
+		},
+		{
+			"id": "checkbox-next--native-form",
+			"route": "/test/checkbox-next/native-form",
+			"source": "apps/ui-stories/stories/checkbox-next.stories.ts",
+			"story": "NativeForm",
+			"args": []
+		},
+		{
+			"id": "checkbox-next--read-only",
+			"route": "/test/checkbox-next/read-only",
+			"source": "apps/ui-stories/stories/checkbox-next.stories.ts",
+			"story": "ReadOnly",
+			"args": []
+		},
+		{
+			"id": "checkbox-next--with-hint-and-error",
+			"route": "/test/checkbox-next/with-hint-and-error",
+			"source": "apps/ui-stories/stories/checkbox-next.stories.ts",
 			"story": "WithHintAndError",
 			"args": []
 		},
@@ -490,6 +700,41 @@
 			"source": "apps/ui-stories/stories/collapsible.stories.ts",
 			"story": "Default",
 			"args": ["disabled"]
+		},
+		{
+			"id": "collapsible-next--animated",
+			"route": "/test/collapsible-next/animated",
+			"source": "apps/ui-stories/stories/collapsible-next.stories.ts",
+			"story": "Animated",
+			"args": []
+		},
+		{
+			"id": "collapsible-next--default",
+			"route": "/test/collapsible-next/default",
+			"source": "apps/ui-stories/stories/collapsible-next.stories.ts",
+			"story": "Default",
+			"args": []
+		},
+		{
+			"id": "collapsible-next--disabled",
+			"route": "/test/collapsible-next/disabled",
+			"source": "apps/ui-stories/stories/collapsible-next.stories.ts",
+			"story": "Disabled",
+			"args": []
+		},
+		{
+			"id": "collapsible-next--hidden-until-found",
+			"route": "/test/collapsible-next/hidden-until-found",
+			"source": "apps/ui-stories/stories/collapsible-next.stories.ts",
+			"story": "HiddenUntilFound",
+			"args": []
+		},
+		{
+			"id": "collapsible-next--unmounted",
+			"route": "/test/collapsible-next/unmounted",
+			"source": "apps/ui-stories/stories/collapsible-next.stories.ts",
+			"story": "Unmounted",
+			"args": []
 		},
 		{
 			"id": "combobox--default",
@@ -569,6 +814,34 @@
 			"args": []
 		},
 		{
+			"id": "composite-next--default",
+			"route": "/test/composite-next/default",
+			"source": "apps/ui-stories/stories/composite-next.stories.ts",
+			"story": "Default",
+			"args": []
+		},
+		{
+			"id": "composite-next--grid",
+			"route": "/test/composite-next/grid",
+			"source": "apps/ui-stories/stories/composite-next.stories.ts",
+			"story": "Grid",
+			"args": []
+		},
+		{
+			"id": "composite-next--right-to-left",
+			"route": "/test/composite-next/right-to-left",
+			"source": "apps/ui-stories/stories/composite-next.stories.ts",
+			"story": "RightToLeft",
+			"args": []
+		},
+		{
+			"id": "composite-next--vertical",
+			"route": "/test/composite-next/vertical",
+			"source": "apps/ui-stories/stories/composite-next.stories.ts",
+			"story": "Vertical",
+			"args": []
+		},
+		{
 			"id": "context-menu--default",
 			"route": "/test/context-menu/default",
 			"source": "apps/ui-stories/stories/context-menu.stories.ts",
@@ -622,35 +895,35 @@
 			"route": "/test/date-picker/default",
 			"source": "apps/ui-stories/stories/date-picker.stories.ts",
 			"story": "Default",
-			"args": ["captionLayout", "minDate", "maxDate"]
+			"args": ["captionLayout"]
 		},
 		{
 			"id": "date-picker--input",
 			"route": "/test/date-picker/input",
 			"source": "apps/ui-stories/stories/date-picker.stories.ts",
 			"story": "Input",
-			"args": ["captionLayout", "minDate", "maxDate"]
+			"args": ["captionLayout"]
 		},
 		{
 			"id": "date-picker--preselected-end-of-month",
 			"route": "/test/date-picker/preselected-end-of-month",
 			"source": "apps/ui-stories/stories/date-picker.stories.ts",
 			"story": "PreselectedEndOfMonth",
-			"args": ["captionLayout", "minDate", "maxDate"]
+			"args": ["captionLayout"]
 		},
 		{
 			"id": "date-picker--preselected-with-min-date",
 			"route": "/test/date-picker/preselected-with-min-date",
 			"source": "apps/ui-stories/stories/date-picker.stories.ts",
 			"story": "PreselectedWithMinDate",
-			"args": ["captionLayout", "maxDate"]
+			"args": ["captionLayout"]
 		},
 		{
 			"id": "date-picker--with-hint-and-error",
 			"route": "/test/date-picker/with-hint-and-error",
 			"source": "apps/ui-stories/stories/date-picker.stories.ts",
 			"story": "WithHintAndError",
-			"args": ["captionLayout", "minDate", "maxDate"]
+			"args": ["captionLayout"]
 		},
 		{
 			"id": "date-picker-jalali-persian--default",
@@ -664,42 +937,42 @@
 			"route": "/test/date-picker-multi/default",
 			"source": "apps/ui-stories/stories/date-picker-multi.stories.ts",
 			"story": "Default",
-			"args": ["captionLayout", "minDate", "maxDate"]
+			"args": ["captionLayout"]
 		},
 		{
 			"id": "date-picker-multi--input",
 			"route": "/test/date-picker-multi/input",
 			"source": "apps/ui-stories/stories/date-picker-multi.stories.ts",
 			"story": "Input",
-			"args": ["captionLayout", "minDate", "maxDate"]
+			"args": ["captionLayout"]
 		},
 		{
 			"id": "date-picker-multi--with-hint-and-error",
 			"route": "/test/date-picker-multi/with-hint-and-error",
 			"source": "apps/ui-stories/stories/date-picker-multi.stories.ts",
 			"story": "WithHintAndError",
-			"args": ["captionLayout", "minDate", "maxDate"]
+			"args": ["captionLayout"]
 		},
 		{
 			"id": "date-range-picker--default",
 			"route": "/test/date-range-picker/default",
 			"source": "apps/ui-stories/stories/date-range-picker.stories.ts",
 			"story": "Default",
-			"args": ["captionLayout", "minDate", "maxDate"]
+			"args": ["captionLayout"]
 		},
 		{
 			"id": "date-range-picker--input",
 			"route": "/test/date-range-picker/input",
 			"source": "apps/ui-stories/stories/date-range-picker.stories.ts",
 			"story": "Input",
-			"args": ["captionLayout", "minDate", "maxDate"]
+			"args": ["captionLayout"]
 		},
 		{
 			"id": "date-range-picker--with-hint-and-error",
 			"route": "/test/date-range-picker/with-hint-and-error",
 			"source": "apps/ui-stories/stories/date-range-picker.stories.ts",
 			"story": "WithHintAndError",
-			"args": ["captionLayout", "minDate", "maxDate"]
+			"args": ["captionLayout"]
 		},
 		{
 			"id": "dialog--context-menu",
@@ -975,6 +1248,125 @@
 			"args": []
 		},
 		{
+			"id": "field-next--complex-form",
+			"route": "/test/field-next/complex-form",
+			"source": "apps/ui-stories/stories/field-next.stories.ts",
+			"story": "ComplexForm",
+			"args": []
+		},
+		{
+			"id": "field-next--default",
+			"route": "/test/field-next/default",
+			"source": "apps/ui-stories/stories/field-next.stories.ts",
+			"story": "Default",
+			"args": []
+		},
+		{
+			"id": "field-next--disabled-fieldset",
+			"route": "/test/field-next/disabled-fieldset",
+			"source": "apps/ui-stories/stories/field-next.stories.ts",
+			"story": "DisabledFieldset",
+			"args": []
+		},
+		{
+			"id": "field-next--field-group",
+			"route": "/test/field-next/field-group",
+			"source": "apps/ui-stories/stories/field-next.stories.ts",
+			"story": "FieldGroup",
+			"args": []
+		},
+		{
+			"id": "field-next--horizontal-orientation",
+			"route": "/test/field-next/horizontal-orientation",
+			"source": "apps/ui-stories/stories/field-next.stories.ts",
+			"story": "HorizontalOrientation",
+			"args": []
+		},
+		{
+			"id": "field-next--native-validation",
+			"route": "/test/field-next/native-validation",
+			"source": "apps/ui-stories/stories/field-next.stories.ts",
+			"story": "NativeValidation",
+			"args": ["validationMode"]
+		},
+		{
+			"id": "field-next--reactive-form",
+			"route": "/test/field-next/reactive-form",
+			"source": "apps/ui-stories/stories/field-next.stories.ts",
+			"story": "ReactiveForm",
+			"args": []
+		},
+		{
+			"id": "field-next--signal-form",
+			"route": "/test/field-next/signal-form",
+			"source": "apps/ui-stories/stories/field-next.stories.ts",
+			"story": "SignalForm",
+			"args": []
+		},
+		{
+			"id": "field-next--template-driven-form",
+			"route": "/test/field-next/template-driven-form",
+			"source": "apps/ui-stories/stories/field-next.stories.ts",
+			"story": "TemplateDrivenForm",
+			"args": []
+		},
+		{
+			"id": "field-next--with-checkbox",
+			"route": "/test/field-next/with-checkbox",
+			"source": "apps/ui-stories/stories/field-next.stories.ts",
+			"story": "WithCheckbox",
+			"args": []
+		},
+		{
+			"id": "field-next--with-error",
+			"route": "/test/field-next/with-error",
+			"source": "apps/ui-stories/stories/field-next.stories.ts",
+			"story": "WithError",
+			"args": []
+		},
+		{
+			"id": "field-next--with-field-content",
+			"route": "/test/field-next/with-field-content",
+			"source": "apps/ui-stories/stories/field-next.stories.ts",
+			"story": "WithFieldContent",
+			"args": []
+		},
+		{
+			"id": "field-next--with-field-title",
+			"route": "/test/field-next/with-field-title",
+			"source": "apps/ui-stories/stories/field-next.stories.ts",
+			"story": "WithFieldTitle",
+			"args": []
+		},
+		{
+			"id": "field-next--with-input",
+			"route": "/test/field-next/with-input",
+			"source": "apps/ui-stories/stories/field-next.stories.ts",
+			"story": "WithInput",
+			"args": []
+		},
+		{
+			"id": "field-next--with-radio",
+			"route": "/test/field-next/with-radio",
+			"source": "apps/ui-stories/stories/field-next.stories.ts",
+			"story": "WithRadio",
+			"args": []
+		},
+		{
+			"id": "field-next--with-switch",
+			"route": "/test/field-next/with-switch",
+			"source": "apps/ui-stories/stories/field-next.stories.ts",
+			"story": "WithSwitch",
+			"args": []
+		},
+		{
+			"id": "field-next--with-textarea",
+			"route": "/test/field-next/with-textarea",
+			"source": "apps/ui-stories/stories/field-next.stories.ts",
+			"story": "WithTextarea",
+			"args": []
+		},
+		{
 			"id": "hover-card--default",
 			"route": "/test/hover-card/default",
 			"source": "apps/ui-stories/stories/hover-card.stories.ts",
@@ -1094,6 +1486,55 @@
 			"args": []
 		},
 		{
+			"id": "input-next--default",
+			"route": "/test/input-next/default",
+			"source": "apps/ui-stories/stories/input-next.stories.ts",
+			"story": "Default",
+			"args": []
+		},
+		{
+			"id": "input-next--disabled",
+			"route": "/test/input-next/disabled",
+			"source": "apps/ui-stories/stories/input-next.stories.ts",
+			"story": "Disabled",
+			"args": []
+		},
+		{
+			"id": "input-next--error",
+			"route": "/test/input-next/error",
+			"source": "apps/ui-stories/stories/input-next.stories.ts",
+			"story": "Error",
+			"args": []
+		},
+		{
+			"id": "input-next--file",
+			"route": "/test/input-next/file",
+			"source": "apps/ui-stories/stories/input-next.stories.ts",
+			"story": "File",
+			"args": []
+		},
+		{
+			"id": "input-next--required",
+			"route": "/test/input-next/required",
+			"source": "apps/ui-stories/stories/input-next.stories.ts",
+			"story": "Required",
+			"args": []
+		},
+		{
+			"id": "input-next--with-button",
+			"route": "/test/input-next/with-button",
+			"source": "apps/ui-stories/stories/input-next.stories.ts",
+			"story": "WithButton",
+			"args": []
+		},
+		{
+			"id": "input-next--with-hint-and-error",
+			"route": "/test/input-next/with-hint-and-error",
+			"source": "apps/ui-stories/stories/input-next.stories.ts",
+			"story": "WithHintAndError",
+			"args": []
+		},
+		{
 			"id": "input-otp--default",
 			"route": "/test/input-otp/default",
 			"source": "apps/ui-stories/stories/input-otp.stories.ts",
@@ -1206,6 +1647,34 @@
 			"args": []
 		},
 		{
+			"id": "label-next--custom-id",
+			"route": "/test/label-next/custom-id",
+			"source": "apps/ui-stories/stories/label-next.stories.ts",
+			"story": "CustomId",
+			"args": ["id"]
+		},
+		{
+			"id": "label-next--default",
+			"route": "/test/label-next/default",
+			"source": "apps/ui-stories/stories/label-next.stories.ts",
+			"story": "Default",
+			"args": []
+		},
+		{
+			"id": "label-next--for-attribute",
+			"route": "/test/label-next/for-attribute",
+			"source": "apps/ui-stories/stories/label-next.stories.ts",
+			"story": "ForAttribute",
+			"args": []
+		},
+		{
+			"id": "label-next--input-required",
+			"route": "/test/label-next/input-required",
+			"source": "apps/ui-stories/stories/label-next.stories.ts",
+			"story": "InputRequired",
+			"args": []
+		},
+		{
 			"id": "marker--default",
 			"route": "/test/marker/default",
 			"source": "apps/ui-stories/stories/marker.stories.ts",
@@ -1287,14 +1756,14 @@
 			"route": "/test/month-year-picker/default",
 			"source": "apps/ui-stories/stories/month-year-picker.stories.ts",
 			"story": "Default",
-			"args": ["minDate", "maxDate"]
+			"args": []
 		},
 		{
 			"id": "month-year-picker--input",
 			"route": "/test/month-year-picker/input",
 			"source": "apps/ui-stories/stories/month-year-picker.stories.ts",
 			"story": "Input",
-			"args": ["minDate", "maxDate"]
+			"args": []
 		},
 		{
 			"id": "native-select--default",
@@ -1357,6 +1826,48 @@
 			"route": "/test/pagination/default",
 			"source": "apps/ui-stories/stories/pagination.stories.ts",
 			"story": "Default",
+			"args": []
+		},
+		{
+			"id": "pagination-next--default",
+			"route": "/test/pagination-next/default",
+			"source": "apps/ui-stories/stories/pagination-next.stories.ts",
+			"story": "Default",
+			"args": []
+		},
+		{
+			"id": "pagination-next--disabled",
+			"route": "/test/pagination-next/disabled",
+			"source": "apps/ui-stories/stories/pagination-next.stories.ts",
+			"story": "Disabled",
+			"args": []
+		},
+		{
+			"id": "pagination-next--first-and-last",
+			"route": "/test/pagination-next/first-and-last",
+			"source": "apps/ui-stories/stories/pagination-next.stories.ts",
+			"story": "FirstAndLast",
+			"args": []
+		},
+		{
+			"id": "pagination-next--form",
+			"route": "/test/pagination-next/form",
+			"source": "apps/ui-stories/stories/pagination-next.stories.ts",
+			"story": "Form",
+			"args": []
+		},
+		{
+			"id": "pagination-next--numbered",
+			"route": "/test/pagination-next/numbered",
+			"source": "apps/ui-stories/stories/pagination-next.stories.ts",
+			"story": "Numbered",
+			"args": []
+		},
+		{
+			"id": "pagination-next--query-params",
+			"route": "/test/pagination-next/query-params",
+			"source": "apps/ui-stories/stories/pagination-next.stories.ts",
+			"story": "QueryParams",
 			"args": []
 		},
 		{
@@ -1441,6 +1952,13 @@
 			"route": "/test/popover-next/default",
 			"source": "apps/ui-stories/stories/popover-next.stories.ts",
 			"story": "Default",
+			"args": ["side", "align"]
+		},
+		{
+			"id": "popover-next--default-open",
+			"route": "/test/popover-next/default-open",
+			"source": "apps/ui-stories/stories/popover-next.stories.ts",
+			"story": "DefaultOpen",
 			"args": ["side", "align"]
 		},
 		{
@@ -1563,6 +2081,55 @@
 			"args": ["value"]
 		},
 		{
+			"id": "progress-next--complete",
+			"route": "/test/progress-next/complete",
+			"source": "apps/ui-stories/stories/progress-next.stories.ts",
+			"story": "Complete",
+			"args": []
+		},
+		{
+			"id": "progress-next--custom-range",
+			"route": "/test/progress-next/custom-range",
+			"source": "apps/ui-stories/stories/progress-next.stories.ts",
+			"story": "CustomRange",
+			"args": []
+		},
+		{
+			"id": "progress-next--indeterminate",
+			"route": "/test/progress-next/indeterminate",
+			"source": "apps/ui-stories/stories/progress-next.stories.ts",
+			"story": "Indeterminate",
+			"args": []
+		},
+		{
+			"id": "progress-next--loading-not-started",
+			"route": "/test/progress-next/loading-not-started",
+			"source": "apps/ui-stories/stories/progress-next.stories.ts",
+			"story": "LoadingNotStarted",
+			"args": []
+		},
+		{
+			"id": "progress-next--loading-started",
+			"route": "/test/progress-next/loading-started",
+			"source": "apps/ui-stories/stories/progress-next.stories.ts",
+			"story": "LoadingStarted",
+			"args": []
+		},
+		{
+			"id": "progress-next--meter",
+			"route": "/test/progress-next/meter",
+			"source": "apps/ui-stories/stories/progress-next.stories.ts",
+			"story": "Meter",
+			"args": []
+		},
+		{
+			"id": "progress-next--with-label-and-value",
+			"route": "/test/progress-next/with-label-and-value",
+			"source": "apps/ui-stories/stories/progress-next.stories.ts",
+			"story": "WithLabelAndValue",
+			"args": []
+		},
+		{
 			"id": "questionnaire--default",
 			"route": "/test/questionnaire/default",
 			"source": "apps/ui-stories/stories/questionnaire.stories.ts",
@@ -1612,6 +2179,62 @@
 			"args": []
 		},
 		{
+			"id": "radio-group-next--controlled",
+			"route": "/test/radio-group-next/controlled",
+			"source": "apps/ui-stories/stories/radio-group-next.stories.ts",
+			"story": "Controlled",
+			"args": []
+		},
+		{
+			"id": "radio-group-next--default",
+			"route": "/test/radio-group-next/default",
+			"source": "apps/ui-stories/stories/radio-group-next.stories.ts",
+			"story": "Default",
+			"args": []
+		},
+		{
+			"id": "radio-group-next--disabled",
+			"route": "/test/radio-group-next/disabled",
+			"source": "apps/ui-stories/stories/radio-group-next.stories.ts",
+			"story": "Disabled",
+			"args": []
+		},
+		{
+			"id": "radio-group-next--horizontal",
+			"route": "/test/radio-group-next/horizontal",
+			"source": "apps/ui-stories/stories/radio-group-next.stories.ts",
+			"story": "Horizontal",
+			"args": []
+		},
+		{
+			"id": "radio-group-next--label-for",
+			"route": "/test/radio-group-next/label-for",
+			"source": "apps/ui-stories/stories/radio-group-next.stories.ts",
+			"story": "LabelFor",
+			"args": []
+		},
+		{
+			"id": "radio-group-next--native-form",
+			"route": "/test/radio-group-next/native-form",
+			"source": "apps/ui-stories/stories/radio-group-next.stories.ts",
+			"story": "NativeForm",
+			"args": []
+		},
+		{
+			"id": "radio-group-next--read-only",
+			"route": "/test/radio-group-next/read-only",
+			"source": "apps/ui-stories/stories/radio-group-next.stories.ts",
+			"story": "ReadOnly",
+			"args": []
+		},
+		{
+			"id": "radio-group-next--with-hint-and-error",
+			"route": "/test/radio-group-next/with-hint-and-error",
+			"source": "apps/ui-stories/stories/radio-group-next.stories.ts",
+			"story": "WithHintAndError",
+			"args": []
+		},
+		{
 			"id": "resizable--default",
 			"route": "/test/resizable/default",
 			"source": "apps/ui-stories/stories/resizable.stories.ts",
@@ -1623,6 +2246,41 @@
 			"route": "/test/resizable/dynamic-panels",
 			"source": "apps/ui-stories/stories/resizable.stories.ts",
 			"story": "DynamicPanels",
+			"args": []
+		},
+		{
+			"id": "resizable-next--default",
+			"route": "/test/resizable-next/default",
+			"source": "apps/ui-stories/stories/resizable-next.stories.ts",
+			"story": "Default",
+			"args": []
+		},
+		{
+			"id": "resizable-next--intersecting",
+			"route": "/test/resizable-next/intersecting",
+			"source": "apps/ui-stories/stories/resizable-next.stories.ts",
+			"story": "Intersecting",
+			"args": []
+		},
+		{
+			"id": "resizable-next--overlap",
+			"route": "/test/resizable-next/overlap",
+			"source": "apps/ui-stories/stories/resizable-next.stories.ts",
+			"story": "Overlap",
+			"args": []
+		},
+		{
+			"id": "resizable-next--stacking",
+			"route": "/test/resizable-next/stacking",
+			"source": "apps/ui-stories/stories/resizable-next.stories.ts",
+			"story": "Stacking",
+			"args": []
+		},
+		{
+			"id": "resizable-next--with-handle",
+			"route": "/test/resizable-next/with-handle",
+			"source": "apps/ui-stories/stories/resizable-next.stories.ts",
+			"story": "WithHandle",
 			"args": []
 		},
 		{
@@ -1714,7 +2372,7 @@
 			"route": "/test/select/reactive-form-control-with-for-and-initial-value-and-multiple",
 			"source": "apps/ui-stories/stories/select.stories.ts",
 			"story": "ReactiveFormControlWithForAndInitialValueAndMultiple",
-			"args": ["disabled", "value", "placeholder", "initialFormValue", "options"]
+			"args": ["disabled", "value", "placeholder"]
 		},
 		{
 			"id": "select--reactive-form-control-with-validation",
@@ -1773,11 +2431,74 @@
 			"args": ["orientation", "decorative"]
 		},
 		{
+			"id": "separator-next--default",
+			"route": "/test/separator-next/default",
+			"source": "apps/ui-stories/stories/separator-next.stories.ts",
+			"story": "Default",
+			"args": ["orientation", "decorative"]
+		},
+		{
+			"id": "separator-next--semantic",
+			"route": "/test/separator-next/semantic",
+			"source": "apps/ui-stories/stories/separator-next.stories.ts",
+			"story": "Semantic",
+			"args": ["orientation", "decorative"]
+		},
+		{
 			"id": "sheet--default",
 			"route": "/test/sheet/default",
 			"source": "apps/ui-stories/stories/sheet.stories.ts",
 			"story": "Default",
 			"args": ["side"]
+		},
+		{
+			"id": "sheet-next--default",
+			"route": "/test/sheet-next/default",
+			"source": "apps/ui-stories/stories/sheet-next.stories.ts",
+			"story": "Default",
+			"args": []
+		},
+		{
+			"id": "sheet-next--infinite-animation",
+			"route": "/test/sheet-next/infinite-animation",
+			"source": "apps/ui-stories/stories/sheet-next.stories.ts",
+			"story": "InfiniteAnimation",
+			"args": []
+		},
+		{
+			"id": "sheet-next--nested",
+			"route": "/test/sheet-next/nested",
+			"source": "apps/ui-stories/stories/sheet-next.stories.ts",
+			"story": "Nested",
+			"args": []
+		},
+		{
+			"id": "sheet-next--no-close-button",
+			"route": "/test/sheet-next/no-close-button",
+			"source": "apps/ui-stories/stories/sheet-next.stories.ts",
+			"story": "NoCloseButton",
+			"args": []
+		},
+		{
+			"id": "sheet-next--right-to-left",
+			"route": "/test/sheet-next/right-to-left",
+			"source": "apps/ui-stories/stories/sheet-next.stories.ts",
+			"story": "RightToLeft",
+			"args": []
+		},
+		{
+			"id": "sheet-next--side",
+			"route": "/test/sheet-next/side",
+			"source": "apps/ui-stories/stories/sheet-next.stories.ts",
+			"story": "Side",
+			"args": []
+		},
+		{
+			"id": "sheet-next--trigger-side",
+			"route": "/test/sheet-next/trigger-side",
+			"source": "apps/ui-stories/stories/sheet-next.stories.ts",
+			"story": "TriggerSide",
+			"args": []
 		},
 		{
 			"id": "sidebar--default",
@@ -1806,7 +2527,6 @@
 			"source": "apps/ui-stories/stories/slider.stories.ts",
 			"story": "Default",
 			"args": [
-				"value",
 				"disabled",
 				"min",
 				"max",
@@ -1827,7 +2547,6 @@
 			"source": "apps/ui-stories/stories/slider.stories.ts",
 			"story": "Disabled",
 			"args": [
-				"value",
 				"disabled",
 				"min",
 				"max",
@@ -1848,7 +2567,6 @@
 			"source": "apps/ui-stories/stories/slider.stories.ts",
 			"story": "DraggableRange",
 			"args": [
-				"value",
 				"disabled",
 				"min",
 				"max",
@@ -1869,7 +2587,6 @@
 			"source": "apps/ui-stories/stories/slider.stories.ts",
 			"story": "DraggableRangeOnly",
 			"args": [
-				"value",
 				"disabled",
 				"min",
 				"max",
@@ -1890,7 +2607,6 @@
 			"source": "apps/ui-stories/stories/slider.stories.ts",
 			"story": "Inverted",
 			"args": [
-				"value",
 				"disabled",
 				"min",
 				"max",
@@ -1911,7 +2627,6 @@
 			"source": "apps/ui-stories/stories/slider.stories.ts",
 			"story": "Max",
 			"args": [
-				"value",
 				"disabled",
 				"min",
 				"max",
@@ -1932,7 +2647,6 @@
 			"source": "apps/ui-stories/stories/slider.stories.ts",
 			"story": "Min",
 			"args": [
-				"value",
 				"disabled",
 				"min",
 				"max",
@@ -1953,7 +2667,6 @@
 			"source": "apps/ui-stories/stories/slider.stories.ts",
 			"story": "MinMax",
 			"args": [
-				"value",
 				"disabled",
 				"min",
 				"max",
@@ -1974,7 +2687,6 @@
 			"source": "apps/ui-stories/stories/slider.stories.ts",
 			"story": "MinStepsBetweenThumbs",
 			"args": [
-				"value",
 				"disabled",
 				"min",
 				"max",
@@ -1995,7 +2707,6 @@
 			"source": "apps/ui-stories/stories/slider.stories.ts",
 			"story": "Range",
 			"args": [
-				"value",
 				"disabled",
 				"min",
 				"max",
@@ -2016,7 +2727,6 @@
 			"source": "apps/ui-stories/stories/slider.stories.ts",
 			"story": "ReactiveFormControl",
 			"args": [
-				"value",
 				"disabled",
 				"min",
 				"max",
@@ -2037,7 +2747,6 @@
 			"source": "apps/ui-stories/stories/slider.stories.ts",
 			"story": "ReactiveFormControlWithInitialValue",
 			"args": [
-				"value",
 				"disabled",
 				"min",
 				"max",
@@ -2058,7 +2767,6 @@
 			"source": "apps/ui-stories/stories/slider.stories.ts",
 			"story": "Step",
 			"args": [
-				"value",
 				"disabled",
 				"min",
 				"max",
@@ -2079,7 +2787,6 @@
 			"source": "apps/ui-stories/stories/slider.stories.ts",
 			"story": "TemplateDrivenForm",
 			"args": [
-				"value",
 				"disabled",
 				"min",
 				"max",
@@ -2100,7 +2807,6 @@
 			"source": "apps/ui-stories/stories/slider.stories.ts",
 			"story": "TickLabelInterval",
 			"args": [
-				"value",
 				"disabled",
 				"min",
 				"max",
@@ -2121,7 +2827,6 @@
 			"source": "apps/ui-stories/stories/slider.stories.ts",
 			"story": "Ticks",
 			"args": [
-				"value",
 				"disabled",
 				"min",
 				"max",
@@ -2142,7 +2847,6 @@
 			"source": "apps/ui-stories/stories/slider.stories.ts",
 			"story": "Validation",
 			"args": [
-				"value",
 				"disabled",
 				"min",
 				"max",
@@ -2163,7 +2867,6 @@
 			"source": "apps/ui-stories/stories/slider.stories.ts",
 			"story": "Vertical",
 			"args": [
-				"value",
 				"disabled",
 				"min",
 				"max",
@@ -2242,6 +2945,83 @@
 			"args": []
 		},
 		{
+			"id": "switch-next--controlled",
+			"route": "/test/switch-next/controlled",
+			"source": "apps/ui-stories/stories/switch-next.stories.ts",
+			"story": "Controlled",
+			"args": []
+		},
+		{
+			"id": "switch-next--default",
+			"route": "/test/switch-next/default",
+			"source": "apps/ui-stories/stories/switch-next.stories.ts",
+			"story": "Default",
+			"args": []
+		},
+		{
+			"id": "switch-next--disabled",
+			"route": "/test/switch-next/disabled",
+			"source": "apps/ui-stories/stories/switch-next.stories.ts",
+			"story": "Disabled",
+			"args": []
+		},
+		{
+			"id": "switch-next--form",
+			"route": "/test/switch-next/form",
+			"source": "apps/ui-stories/stories/switch-next.stories.ts",
+			"story": "Form",
+			"args": []
+		},
+		{
+			"id": "switch-next--form-true",
+			"route": "/test/switch-next/form-true",
+			"source": "apps/ui-stories/stories/switch-next.stories.ts",
+			"story": "FormTrue",
+			"args": ["switchValue"]
+		},
+		{
+			"id": "switch-next--inside-label",
+			"route": "/test/switch-next/inside-label",
+			"source": "apps/ui-stories/stories/switch-next.stories.ts",
+			"story": "InsideLabel",
+			"args": []
+		},
+		{
+			"id": "switch-next--labeled-with-aria-labeled-by",
+			"route": "/test/switch-next/labeled-with-aria-labeled-by",
+			"source": "apps/ui-stories/stories/switch-next.stories.ts",
+			"story": "LabeledWithAriaLabeledBy",
+			"args": []
+		},
+		{
+			"id": "switch-next--native-form",
+			"route": "/test/switch-next/native-form",
+			"source": "apps/ui-stories/stories/switch-next.stories.ts",
+			"story": "NativeForm",
+			"args": []
+		},
+		{
+			"id": "switch-next--read-only",
+			"route": "/test/switch-next/read-only",
+			"source": "apps/ui-stories/stories/switch-next.stories.ts",
+			"story": "ReadOnly",
+			"args": []
+		},
+		{
+			"id": "switch-next--small",
+			"route": "/test/switch-next/small",
+			"source": "apps/ui-stories/stories/switch-next.stories.ts",
+			"story": "Small",
+			"args": []
+		},
+		{
+			"id": "switch-next--with-hint-and-error",
+			"route": "/test/switch-next/with-hint-and-error",
+			"source": "apps/ui-stories/stories/switch-next.stories.ts",
+			"story": "WithHintAndError",
+			"args": []
+		},
+		{
 			"id": "table--default",
 			"route": "/test/table/default",
 			"source": "apps/ui-stories/stories/table.stories.ts",
@@ -2287,6 +3067,69 @@
 			"id": "tabs--vertical",
 			"route": "/test/tabs/vertical",
 			"source": "apps/ui-stories/stories/tabs.stories.ts",
+			"story": "Vertical",
+			"args": ["activationMode"]
+		},
+		{
+			"id": "tabs-next--automatic",
+			"route": "/test/tabs-next/automatic",
+			"source": "apps/ui-stories/stories/tabs-next.stories.ts",
+			"story": "Automatic",
+			"args": ["activationMode"]
+		},
+		{
+			"id": "tabs-next--brn-only",
+			"route": "/test/tabs-next/brn-only",
+			"source": "apps/ui-stories/stories/tabs-next.stories.ts",
+			"story": "BrnOnly",
+			"args": ["activationMode"]
+		},
+		{
+			"id": "tabs-next--default",
+			"route": "/test/tabs-next/default",
+			"source": "apps/ui-stories/stories/tabs-next.stories.ts",
+			"story": "Default",
+			"args": ["activationMode", "disabled"]
+		},
+		{
+			"id": "tabs-next--disabled",
+			"route": "/test/tabs-next/disabled",
+			"source": "apps/ui-stories/stories/tabs-next.stories.ts",
+			"story": "Disabled",
+			"args": ["activationMode", "disabled"]
+		},
+		{
+			"id": "tabs-next--indicator",
+			"route": "/test/tabs-next/indicator",
+			"source": "apps/ui-stories/stories/tabs-next.stories.ts",
+			"story": "Indicator",
+			"args": ["activationMode"]
+		},
+		{
+			"id": "tabs-next--lazy-loading",
+			"route": "/test/tabs-next/lazy-loading",
+			"source": "apps/ui-stories/stories/tabs-next.stories.ts",
+			"story": "LazyLoading",
+			"args": ["activationMode"]
+		},
+		{
+			"id": "tabs-next--paginated",
+			"route": "/test/tabs-next/paginated",
+			"source": "apps/ui-stories/stories/tabs-next.stories.ts",
+			"story": "Paginated",
+			"args": ["activationMode"]
+		},
+		{
+			"id": "tabs-next--unmounted",
+			"route": "/test/tabs-next/unmounted",
+			"source": "apps/ui-stories/stories/tabs-next.stories.ts",
+			"story": "Unmounted",
+			"args": ["activationMode"]
+		},
+		{
+			"id": "tabs-next--vertical",
+			"route": "/test/tabs-next/vertical",
+			"source": "apps/ui-stories/stories/tabs-next.stories.ts",
 			"story": "Vertical",
 			"args": ["activationMode"]
 		},
@@ -2400,7 +3243,7 @@
 			"route": "/test/toggle-group/toggle-group-multiple",
 			"source": "apps/ui-stories/stories/toggle-group.stories.ts",
 			"story": "ToggleGroupMultiple",
-			"args": ["defaultValue"]
+			"args": []
 		},
 		{
 			"id": "toggle-group--toggle-group-multiple-nullable",
@@ -2414,13 +3257,111 @@
 			"route": "/test/toggle-group/toggle-group-single",
 			"source": "apps/ui-stories/stories/toggle-group.stories.ts",
 			"story": "ToggleGroupSingle",
-			"args": ["defaultValue"]
+			"args": []
 		},
 		{
 			"id": "toggle-group--toggle-group-single-nullable",
 			"route": "/test/toggle-group/toggle-group-single-nullable",
 			"source": "apps/ui-stories/stories/toggle-group.stories.ts",
 			"story": "ToggleGroupSingleNullable",
+			"args": []
+		},
+		{
+			"id": "toggle-group-next--cancelled",
+			"route": "/test/toggle-group-next/cancelled",
+			"source": "apps/ui-stories/stories/toggle-group-next.stories.ts",
+			"story": "Cancelled",
+			"args": []
+		},
+		{
+			"id": "toggle-group-next--default",
+			"route": "/test/toggle-group-next/default",
+			"source": "apps/ui-stories/stories/toggle-group-next.stories.ts",
+			"story": "Default",
+			"args": []
+		},
+		{
+			"id": "toggle-group-next--disabled",
+			"route": "/test/toggle-group-next/disabled",
+			"source": "apps/ui-stories/stories/toggle-group-next.stories.ts",
+			"story": "Disabled",
+			"args": []
+		},
+		{
+			"id": "toggle-group-next--outline",
+			"route": "/test/toggle-group-next/outline",
+			"source": "apps/ui-stories/stories/toggle-group-next.stories.ts",
+			"story": "Outline",
+			"args": []
+		},
+		{
+			"id": "toggle-group-next--toggle-group-disabled",
+			"route": "/test/toggle-group-next/toggle-group-disabled",
+			"source": "apps/ui-stories/stories/toggle-group-next.stories.ts",
+			"story": "ToggleGroupDisabled",
+			"args": []
+		},
+		{
+			"id": "toggle-group-next--toggle-group-form",
+			"route": "/test/toggle-group-next/toggle-group-form",
+			"source": "apps/ui-stories/stories/toggle-group-next.stories.ts",
+			"story": "ToggleGroupForm",
+			"args": []
+		},
+		{
+			"id": "toggle-group-next--toggle-group-multiple",
+			"route": "/test/toggle-group-next/toggle-group-multiple",
+			"source": "apps/ui-stories/stories/toggle-group-next.stories.ts",
+			"story": "ToggleGroupMultiple",
+			"args": []
+		},
+		{
+			"id": "toggle-group-next--toggle-group-multiple-nullable",
+			"route": "/test/toggle-group-next/toggle-group-multiple-nullable",
+			"source": "apps/ui-stories/stories/toggle-group-next.stories.ts",
+			"story": "ToggleGroupMultipleNullable",
+			"args": []
+		},
+		{
+			"id": "toggle-group-next--toggle-group-single",
+			"route": "/test/toggle-group-next/toggle-group-single",
+			"source": "apps/ui-stories/stories/toggle-group-next.stories.ts",
+			"story": "ToggleGroupSingle",
+			"args": []
+		},
+		{
+			"id": "toggle-group-next--toggle-group-single-nullable",
+			"route": "/test/toggle-group-next/toggle-group-single-nullable",
+			"source": "apps/ui-stories/stories/toggle-group-next.stories.ts",
+			"story": "ToggleGroupSingleNullable",
+			"args": []
+		},
+		{
+			"id": "toggle-group-next--vertical",
+			"route": "/test/toggle-group-next/vertical",
+			"source": "apps/ui-stories/stories/toggle-group-next.stories.ts",
+			"story": "Vertical",
+			"args": []
+		},
+		{
+			"id": "toggle-next--default",
+			"route": "/test/toggle-next/default",
+			"source": "apps/ui-stories/stories/toggle-next.stories.ts",
+			"story": "Default",
+			"args": []
+		},
+		{
+			"id": "toggle-next--pressed-and-cancelled",
+			"route": "/test/toggle-next/pressed-and-cancelled",
+			"source": "apps/ui-stories/stories/toggle-next.stories.ts",
+			"story": "PressedAndCancelled",
+			"args": []
+		},
+		{
+			"id": "toggle-next--with-text",
+			"route": "/test/toggle-next/with-text",
+			"source": "apps/ui-stories/stories/toggle-next.stories.ts",
+			"story": "WithText",
 			"args": []
 		},
 		{
@@ -2449,6 +3390,20 @@
 			"route": "/test/tooltip-next/default",
 			"source": "apps/ui-stories/stories/tooltip-next.stories.ts",
 			"story": "Default",
+			"args": []
+		},
+		{
+			"id": "tooltip-next--detached-triggers-near-edge",
+			"route": "/test/tooltip-next/detached-triggers-near-edge",
+			"source": "apps/ui-stories/stories/tooltip-next.stories.ts",
+			"story": "DetachedTriggersNearEdge",
+			"args": []
+		},
+		{
+			"id": "tooltip-next--logical-sides",
+			"route": "/test/tooltip-next/logical-sides",
+			"source": "apps/ui-stories/stories/tooltip-next.stories.ts",
+			"story": "LogicalSides",
 			"args": []
 		},
 		{

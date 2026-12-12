@@ -9,5 +9,45 @@
 		"importFrom": "@spartan-ng/brain/popover-next",
 		"home": "/libs/brain/popover-next/src/lib/model/brn-popover-model\\.ts$",
 		"members": ["hover", "press", "program"]
+	},
+	{
+		"name": "BrnTransitionPhase",
+		"importFrom": "@spartan-ng/brain/core",
+		"members": ["starting", "ending"]
+	},
+	{
+		"name": "BrnActivationDirection",
+		"importFrom": "@spartan-ng/brain/core",
+		"members": ["left", "right", "up", "down"]
+	},
+	{
+		"name": "BrnOrientation",
+		"importFrom": "@spartan-ng/brain/core",
+		"home": "/libs/brain/core/src/helpers/orientation\\.ts$",
+		"members": ["horizontal", "vertical"]
+	},
+	{
+		"name": "BrnTextDirection",
+		"importFrom": "@spartan-ng/brain/core",
+		"home": "/libs/brain/core/src/helpers/text-direction\\.ts$",
+		"members": ["ltr", "rtl"]
+	},
+	{
+		"name": "BrnDecision",
+		"importFrom": "@spartan-ng/brain/core",
+		"home": "/libs/brain/core/src/helpers/decision\\.ts$",
+		"members": ["accepted", "ignored"]
+	},
+	{
+		"name": "BrnNativeButtonType",
+		"importFrom": "@spartan-ng/brain/core",
+		"home": "/libs/brain/core/src/helpers/native-button-type\\.ts$",
+		"members": ["button", "submit", "reset"]
+	},
+	{
+		"name": "BrnSequenceMove",
+		"importFrom": "@spartan-ng/brain/core",
+		"home": "/libs/brain/core/src/helpers/sequence-move\\.ts$",
+		"members": ["next", "previous", "first", "last"]
 	}
 ]

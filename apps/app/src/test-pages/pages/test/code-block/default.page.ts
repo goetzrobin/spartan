@@ -35,5 +35,5 @@ export const routeMeta: RouteMeta = {
 	`,
 })
 export default class CodeBlockDefaultTestPage {
-	protected code: any = routeCode;
+	protected readonly code = routeCode;
 }

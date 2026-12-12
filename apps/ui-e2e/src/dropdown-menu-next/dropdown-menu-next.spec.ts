@@ -188,7 +188,7 @@ test.describe('dropdown-menu-next submenus', () => {
 		await expect(submenu).toBeVisible();
 		await expect(submenu).not.toHaveAttribute('data-starting-style');
 		await expect(invite).toHaveAttribute('aria-expanded', 'true');
-		await expect(submenu).toHaveAttribute('data-side', 'right');
+		await expect(submenu).toHaveAttribute('data-side', 'inline-end');
 		await checkA11y(page, undefined, a11yRules);
 
 		const item = await invite.boundingBox();
@@ -218,7 +218,7 @@ test.describe('dropdown-menu-next submenus', () => {
 		const byKey = await submenuFrames(page);
 		expect(byKey.length).toBeGreaterThan(0);
 		for (const frame of byKey) {
-			expect(frame).toEqual({ side: 'right', left: frame.triggerRight, triggerRight: frame.triggerRight });
+			expect(frame).toEqual({ side: 'inline-end', left: frame.triggerRight, triggerRight: frame.triggerRight });
 		}
 
 		await page.keyboard.press('Escape');
@@ -231,7 +231,7 @@ test.describe('dropdown-menu-next submenus', () => {
 		const byHover = await submenuFrames(page);
 		expect(byHover.length).toBeGreaterThan(0);
 		for (const frame of byHover) {
-			expect(frame).toEqual({ side: 'right', left: frame.triggerRight, triggerRight: frame.triggerRight });
+			expect(frame).toEqual({ side: 'inline-end', left: frame.triggerRight, triggerRight: frame.triggerRight });
 		}
 	});
 
@@ -325,7 +325,7 @@ test.describe('dropdown-menu-next submenus', () => {
 		const submenu = page.locator('#rtl-invite-menu');
 		await expect(page.locator('#rtl-email')).toBeFocused();
 		await expect(submenu).not.toHaveAttribute('data-starting-style');
-		await expect(submenu).toHaveAttribute('data-side', 'left');
+		await expect(submenu).toHaveAttribute('data-side', 'inline-end');
 		await checkA11y(page, undefined, a11yRules);
 
 		const item = await page.locator('#rtl-invite').boundingBox();

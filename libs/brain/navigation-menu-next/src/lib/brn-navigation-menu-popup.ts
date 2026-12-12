@@ -10,29 +10,19 @@ import {
 	inject,
 	input,
 } from '@angular/core';
-import { injectElementSize } from '@spartan-ng/brain/core';
 import {
+	BRN_POPOVER_FIXED_SIZE,
 	BrnPopoverArrow,
 	BrnPopoverContent,
 	BrnPopoverPortal,
-	brnPopoverInstant,
+	brnTabbables,
+	provideBrnPopoverFamily,
 } from '@spartan-ng/brain/popover-next';
 import { BrnNavigationMenu, brnNavigationMenuParent } from './brn-navigation-menu';
+import { brnNavigationMenuContentChanges } from './brn-navigation-menu-content-changes';
 import { injectBrnNavigationMenuPanel } from './brn-navigation-menu-item';
 import { BrnNavigationMenuKeptPanel } from './brn-navigation-menu-panel-view';
 import { brnNavigationMenuContentKey, brnNavigationMenuTarget } from './model/brn-navigation-menu-keys';
-import type { BrnNavigationMenuSizeState } from './model/brn-navigation-menu-size';
-
-function brnNavigationMenuPixels(state: BrnNavigationMenuSizeState, side: 'width' | 'height'): string | null {
-	switch (state.kind) {
-		case 'unmeasured': {
-			return null;
-		}
-		case 'measured': {
-			return `${state[side]}px`;
-		}
-	}
-}
 
 @Directive({
 	selector: '[brnNavigationMenuPortal]',
@@ -45,16 +35,16 @@ export class BrnNavigationMenuPortal {}
 @Directive({
 	selector: '[brnNavigationMenuPopup]',
 	exportAs: 'brnNavigationMenuPopup',
-	hostDirectives: [{ directive: BrnPopoverContent, inputs: ['id'] }],
+	providers: [provideBrnPopoverFamily('brnNavigationMenu', 'brnNavigationMenuPopup')],
+	hostDirectives: [{ directive: BrnPopoverContent, inputs: ['id', 'positionerClass'] }],
 	host: {
 		'[attr.role]': '"group"',
 		'[attr.data-orientation]': '_menu.orientation()',
 		'[attr.data-activation-direction]': '_menu.activationDirection()',
-		'[attr.data-instant]': '_instant()',
-		'[style.--popup-width]': '_width()',
-		'[style.--popup-height]': '_height()',
-		'[style.--positioner-width]': '_width()',
-		'[style.--positioner-height]': '_height()',
+		'[attr.data-instant]': '_menu.instant() ? "" : null',
+		'[style.transition]': '_menu.popover.startingStyle() ? "none" : null',
+		'[style.pointer-events]': '_menu.pointerLock.locked() ? "auto" : null',
+		'(pointerenter)': 'onPointerEnter($event)',
 	},
 })
 export class BrnNavigationMenuPopup {
@@ -64,9 +54,14 @@ export class BrnNavigationMenuPopup {
 		'brnNavigationMenuPopup',
 		'*brnNavigationMenuPortal',
 	);
-	protected readonly _instant = computed(() => brnPopoverInstant(this._menu.popover.api.state()));
-	protected readonly _width = computed(() => brnNavigationMenuPixels(this._menu.size(), 'width'));
-	protected readonly _height = computed(() => brnNavigationMenuPixels(this._menu.size(), 'height'));
+
+	constructor() {
+		this._menu.send({ type: 'popup-mounted', open: this._menu.popover.api.state().kind === 'open' });
+	}
+
+	protected onPointerEnter(event: PointerEvent): void {
+		if (event.pointerType === 'mouse') this._menu.pointerLock.popupEntered();
+	}
 }
 
 @Component({
@@ -75,48 +70,65 @@ export class BrnNavigationMenuPopup {
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	host: {
 		'[style.display]': '"block"',
+		'[style.pointer-events]': '_inline && _menu.pointerLock.locked() ? "auto" : null',
 		'(keydown)': 'onKeyDown($event)',
 		'(pointerenter)': 'onPointerEnter($event)',
 		'(pointerleave)': 'onPointerLeave($event)',
 	},
 	template: `
 		@for (panel of _kept(); track panel) {
-			<brn-navigation-menu-kept-panel [template]="panel.template" [hidden]="panel !== _shown()" />
+			<brn-navigation-menu-kept-panel [template]="panel.template" [hidden]="!_rendered().includes(panel)" />
 		}
-		<ng-container [ngTemplateOutlet]="_passing()?.template() ?? null" />
+		@for (panel of _passing(); track panel) {
+			<ng-container [ngTemplateOutlet]="panel.template()" />
+		}
 	`,
 })
 export class BrnNavigationMenuViewport {
 	public readonly loopFocus = input<boolean, unknown>(true, { transform: booleanAttribute });
 
-	private readonly _menu = brnNavigationMenuParent(
+	protected readonly _menu = brnNavigationMenuParent(
 		inject(BrnNavigationMenu, { optional: true }),
 		'brn-navigation-menu-viewport',
 		'brnNavigationMenu',
 	);
 	private readonly _element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 	private readonly _popup = inject(BrnNavigationMenuPopup, { optional: true });
-	private readonly _inline = this._popup === null;
-	protected readonly _shown = computed(() => this._menu.shown());
+	protected readonly _inline = this._popup === null;
+	private readonly _size = this._menu.popover.parts.size;
 	protected readonly _kept = computed(() =>
-		this._menu.keptHost() === this ? this._menu.items().filter((item) => item.keepMounted()) : [],
+		this._menu.registry.keptHost() === this ? this._menu.registry.items().filter((item) => item.keepMounted()) : [],
 	);
-	protected readonly _passing = computed(() => {
-		const shown = this._shown();
-		return shown === null || this._kept().includes(shown) ? null : shown;
+	protected readonly _rendered = computed(() => {
+		const active = this._menu.active();
+		const leaving = this._menu.leaving();
+		return this._menu.registry.items().filter((item) => item === active || leaving.includes(item));
 	});
+	protected readonly _passing = computed(() => this._rendered().filter((panel) => !this._kept().includes(panel)));
 
 	constructor() {
-		inject(DestroyRef).onDestroy(this._menu.registerViewport(this));
-		if (this._popup === null) return;
+		inject(DestroyRef).onDestroy(this._menu.registry.registerViewport(this));
+		if (this._popup === null) {
+			inject(DestroyRef).onDestroy(this._menu.popover.parts.registerHoverArea(this._element));
+			return;
+		}
 		const menu = this._menu;
-		injectElementSize({
-			onResize: (size) => {
-				menu.viewportMeasured(size.width, size.height);
-			},
-		});
-		inject(DestroyRef).onDestroy(() => {
-			menu.viewportDetached();
+		const destroyRef = inject(DestroyRef);
+		destroyRef.onDestroy(
+			menu.popover.parts.registerViewport({
+				sizing: BRN_POPOVER_FIXED_SIZE,
+				measuring: () => () => undefined,
+				ownerChanged: () => undefined,
+				payloadChanged: () => undefined,
+			}),
+		);
+		destroyRef.onDestroy(
+			brnNavigationMenuContentChanges(this._element, () => {
+				this._size.send({ type: 'content-mutated' });
+			}),
+		);
+		destroyRef.onDestroy(() => {
+			menu.send({ type: 'viewport-detached' });
 		});
 	}
 
@@ -142,16 +154,26 @@ export class BrnNavigationMenuViewport {
 	}
 
 	private _tab(event: KeyboardEvent): void {
-		if (!this._inline) return;
-		const target = this._menu.tabTarget(event.target, event.shiftKey);
+		const target = this._menu.tabTarget(this._tabFrom(event), event.shiftKey);
 		if (target === null) return;
 		event.preventDefault();
 		event.stopPropagation();
 		target.focus();
 	}
 
+	private _tabFrom(event: KeyboardEvent): EventTarget | null {
+		const last = this._menu.panelStops(this._menu.shown()).at(-1)?.element;
+		if (event.shiftKey || last === undefined || !(event.target instanceof Element)) return event.target;
+		const after = brnTabbables(this._element).filter(
+			(element) => last.compareDocumentPosition(element) & Node.DOCUMENT_POSITION_FOLLOWING,
+		);
+		return after.at(-1) === event.target ? last : event.target;
+	}
+
 	protected onPointerEnter(event: PointerEvent): void {
-		if (this._inline && event.pointerType === 'mouse') this._menu.popover.hover.popupEntered();
+		if (!this._inline || event.pointerType !== 'mouse') return;
+		this._menu.popover.hover.popupEntered();
+		this._menu.pointerLock.popupEntered();
 	}
 
 	protected onPointerLeave(event: PointerEvent): void {
@@ -165,8 +187,12 @@ export class BrnNavigationMenuViewport {
 	selector: '[brnNavigationMenuArrow]',
 	exportAs: 'brnNavigationMenuArrow',
 	hostDirectives: [BrnPopoverArrow],
+	host: {
+		'[style.transition]': '_menu.popover.startingStyle() ? "none" : null',
+	},
 })
 export class BrnNavigationMenuArrow {
+	protected readonly _menu = inject(BrnNavigationMenu);
 	protected readonly _popup = brnNavigationMenuParent(
 		inject(BrnNavigationMenuPopup, { optional: true }),
 		'brnNavigationMenuArrow',
@@ -200,7 +226,7 @@ export class BrnNavigationMenuLink {
 		const element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 		const panel = injectBrnNavigationMenuPanel();
 		inject(DestroyRef).onDestroy(
-			this._menu.root().registerStop({
+			this._menu.root().registry.registerStop({
 				element,
 				menu: this._menu,
 				item: null,

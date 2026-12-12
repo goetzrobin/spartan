@@ -16,6 +16,9 @@
 
 import { ESLintUtils, type TSESTree } from '@typescript-eslint/utils';
 
+/** A `key: value` member of an object literal (not a spread) whose key is a plain name. */
+type NamedProperty = Exclude<TSESTree.ObjectLiteralElement, TSESTree.SpreadElement> & { key: TSESTree.Identifier };
+
 // NOTE: The rule will be available in ESLint configs as "@nx/workspace-avoid-component-styles"
 export const RULE_NAME = 'avoid-component-styles';
 
@@ -32,7 +35,7 @@ export const rule = ESLintUtils.RuleCreator(() => __filename)({
 		schema: [],
 		messages: {
 			avoidComponentStyles:
-				'The "{{property}}" property should not be used in @Component decorators. Component styles should be avoided.',
+				'This @Component sets `{{property}}`. Component styles cannot be overridden by the classes a user passes to a helm component. Fix: delete `{{property}}` (`nx lint --fix` does it) and move the styles to Tailwind classes on the host.',
 		},
 	},
 	defaultOptions: [],
@@ -56,13 +59,13 @@ export const rule = ESLintUtils.RuleCreator(() => __filename)({
 
 				// Find forbidden properties
 				const forbiddenProps = configArg.properties.filter(
-					(prop): prop is TSESTree.Property =>
+					(prop): prop is NamedProperty =>
 						prop.type === 'Property' && prop.key.type === 'Identifier' && FORBIDDEN_PROPERTIES.includes(prop.key.name),
 				);
 
 				// Report each forbidden property
 				forbiddenProps.forEach((prop) => {
-					const propertyName = (prop.key as TSESTree.Identifier).name;
+					const propertyName = prop.key.name;
 
 					context.report({
 						node: prop,

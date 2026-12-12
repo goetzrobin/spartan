@@ -23,7 +23,7 @@ export const progressHealthcheck: Healthcheck = {
 
 			if (matches) {
 				failure(
-					`The <brn-progress hlm> component is deprecated. Please use the <hlm-progress> instead.`,
+					`${file}: the <brn-progress hlm> component is deprecated. It was replaced by <hlm-progress>. Fix: accept the fix that \`nx g @spartan-ng/cli:healthcheck\` offers.`,
 					HealthcheckSeverity.Error,
 					true,
 				);

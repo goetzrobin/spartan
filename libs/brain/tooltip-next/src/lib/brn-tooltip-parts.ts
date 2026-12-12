@@ -1,25 +1,37 @@
-import { Directive, ElementRef, type OnDestroy, inject, input } from '@angular/core';
-import { BrnPopover, BrnPopoverArrow, BrnPopoverPortal } from '@spartan-ng/brain/popover-next';
+import { Directive, ElementRef, type OnDestroy, computed, inject, input } from '@angular/core';
+import {
+	BrnPopover,
+	BrnPopoverArrow,
+	BrnPopoverPopup,
+	BrnPopoverPortal,
+	BrnPopoverViewport,
+	BrnPopoverViewportContent,
+	injectBrnPopoverPositionerClass,
+	provideBrnPopoverFamily,
+} from '@spartan-ng/brain/popover-next';
 import { brnTooltipOf } from './brn-tooltip';
 
 function injectTooltip(part: string): BrnPopover {
 	const popover = inject(BrnPopover, { optional: true });
-	if (popover === null) throw new Error(`BrnTooltip: ${part} must be placed inside an element with brnTooltip.`);
+	if (popover === null) {
+		throw new Error(
+			`BrnTooltip: ${part} must be placed inside an element with brnTooltip. ` +
+				'It reads its state from that element. ' +
+				`Fix: wrap ${part} in an element with \`brnTooltip\`.`,
+		);
+	}
 	return popover;
 }
 
 @Directive({
 	selector: '[brnTooltipContent]',
 	exportAs: 'brnTooltipContent',
+	providers: [provideBrnPopoverFamily('brnTooltip')],
+	hostDirectives: [BrnPopoverPopup],
 	host: {
 		role: 'tooltip',
 		'[id]': '_popover.contentId()',
-		'[attr.data-open]': '_popover.isOpen() ? "" : null',
-		'[attr.data-closed]': '_popover.isOpen() ? null : ""',
-		'[attr.data-starting-style]': '_popover.startingStyle() ? "" : null',
-		'[attr.data-ending-style]': '_popover.endingStyle() ? "" : null',
-		'[style.position]': '"fixed"',
-		'[attr.data-instant]': '_tooltip?.instant() ?? null',
+		'[attr.data-instant]': '_tooltip?.dataInstant() ?? null',
 		'[style.pointer-events]': '_tooltip?.inert() ? "none" : null',
 		'(pointerenter)': 'onPointerEnter()',
 		'(pointerleave)': 'onPointerLeave($event)',
@@ -29,9 +41,14 @@ export class BrnTooltipContent implements OnDestroy {
 	protected readonly _popover = injectTooltip('brnTooltipContent');
 	protected readonly _tooltip = brnTooltipOf(this._popover);
 	public readonly id = input<string | undefined>(undefined);
+	public readonly positionerClass = input<string>(injectBrnPopoverPositionerClass());
 	private readonly _unregister = this._popover.parts.registerContent(
 		inject<ElementRef<HTMLElement>>(ElementRef).nativeElement,
-		this.id,
+		{
+			id: this.id,
+			instant: computed(() => this._tooltip?.dataInstant() ?? null),
+			positionerClass: this.positionerClass,
+		},
 	);
 
 	ngOnDestroy(): void {
@@ -52,7 +69,11 @@ export class BrnTooltipContent implements OnDestroy {
 	hostDirectives: [
 		{
 			directive: BrnPopoverPortal,
-			inputs: ['brnPopoverPortalContext: brnTooltipPortalContext', 'brnPopoverPortalHandle: brnTooltipPortalHandle'],
+			inputs: [
+				'brnPopoverPortalContext: brnTooltipPortalContext',
+				'brnPopoverPortalHandle: brnTooltipPortalHandle',
+				'brnPopoverPortalContainer: brnTooltipPortalContainer',
+			],
 		},
 	],
 })
@@ -64,3 +85,16 @@ export class BrnTooltipPortal {}
 	hostDirectives: [BrnPopoverArrow],
 })
 export class BrnTooltipArrow {}
+
+@Directive({
+	selector: '[brnTooltipViewport]',
+	exportAs: 'brnTooltipViewport',
+	hostDirectives: [BrnPopoverViewport],
+	host: { '[attr.data-instant]': '_tooltip?.dataInstant() ?? null' },
+})
+export class BrnTooltipViewport {
+	protected readonly _tooltip = brnTooltipOf(injectTooltip('brnTooltipViewport'));
+}
+
+@Directive({ selector: '[brnTooltipViewportContent]', hostDirectives: [BrnPopoverViewportContent] })
+export class BrnTooltipViewportContent {}

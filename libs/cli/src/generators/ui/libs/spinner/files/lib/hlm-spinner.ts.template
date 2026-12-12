@@ -15,7 +15,7 @@ import { classes } from '<%- importAlias %>/utils';
 		'[attr.aria-label]': 'ariaLabel()',
 	},
 	template: `
-		<ng-icon [name]="icon()" />
+		<ng-icon [name]="icon()" size="100%" />
 	`,
 })
 export class HlmSpinner {
@@ -29,6 +29,6 @@ export class HlmSpinner {
 	public readonly ariaLabel = input<string>('Loading', { alias: 'aria-label' });
 
 	constructor() {
-		classes(() => 'inline-flex text-[length:--spacing(4)] motion-safe:animate-spin');
+		classes(() => 'inline-flex size-[1em] shrink-0 text-[length:--spacing(4)] motion-safe:animate-spin');
 	}
 }

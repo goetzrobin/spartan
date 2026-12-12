@@ -29,9 +29,15 @@ describe('item-press', () => {
 		const { state, steps } = run(plain, [press, itemPress]);
 		expect(state).toMatchObject({ kind: 'closing', reason: 'item-press', cause: 'dismissed' });
 		expect(steps[1]?.request).toEqual({ open: false, reason: 'item-press', trigger: T1 });
-		expect(steps[1]?.commands).toContainEqual({ type: 'focus', target: 'trigger', trigger: T1, input: 'mouse' });
+		expect(steps[1]?.commands).toContainEqual({
+			type: 'focus',
+			target: 'trigger',
+			when: 'always',
+			trigger: T1,
+			source: { kind: 'trigger', gesture: { kind: 'press', input: 'mouse' } },
+		});
 		expect(brnPopoverReason(state)).toBe('item-press');
-		expect(brnPopoverInstant(state)).toBeNull();
+		expect(brnPopoverInstant(state, 'press-popup')).toBeNull();
 	});
 
 	it('only asks to close while controlled, and closes with that reason once the parent agrees', () => {
@@ -50,13 +56,31 @@ describe('item-press', () => {
 	});
 });
 
+describe('program-close', () => {
+	it('names the trigger the popup is open from, as Base UI fills in the active trigger', () => {
+		const { steps } = run(plain, [press, { type: 'program-close' }]);
+		expect(steps[1]?.request).toEqual({ open: false, reason: 'imperative-action', trigger: T1 });
+	});
+
+	it('names no trigger once the trigger it was open from has gone', () => {
+		const { steps } = run(plain, [press, { type: 'trigger-removed', trigger: T1 }, { type: 'program-close' }]);
+		expect(steps[2]?.request).toEqual({ open: false, reason: 'imperative-action', trigger: null });
+	});
+});
+
 describe('press-released-outside', () => {
 	it('closes with the reason cancel-open and gives focus back to the trigger', () => {
 		const { state, steps } = run(plain, [press, releasedOutside]);
 		expect(state).toMatchObject({ kind: 'closing', reason: 'cancel-open', cause: 'dismissed' });
 		expect(steps[1]?.request).toEqual({ open: false, reason: 'cancel-open', trigger: T1 });
-		expect(steps[1]?.commands).toContainEqual({ type: 'focus', target: 'trigger', trigger: T1, input: 'mouse' });
-		expect(brnPopoverInstant(state)).toBeNull();
+		expect(steps[1]?.commands).toContainEqual({
+			type: 'focus',
+			target: 'trigger',
+			when: 'always',
+			trigger: T1,
+			source: { kind: 'trigger', gesture: { kind: 'press', input: 'mouse' } },
+		});
+		expect(brnPopoverInstant(state, 'press-popup')).toBeNull();
 	});
 
 	it('closes a popover a hover opened, and stops its hover timers', () => {
@@ -83,8 +107,9 @@ describe('area-press', () => {
 		expect(steps[0]?.commands).toContainEqual({
 			type: 'focus',
 			target: 'popup-initial',
+			when: 'always',
 			trigger: null,
-			input: 'mouse',
+			source: { kind: 'area', input: 'mouse' },
 		});
 		expect(brnPopoverActiveTrigger(state)).toBeNull();
 	});
@@ -94,8 +119,9 @@ describe('area-press', () => {
 		expect(steps[0]?.commands).toContainEqual({
 			type: 'focus',
 			target: 'popup-initial',
+			when: 'always',
 			trigger: null,
-			input: 'touch',
+			source: { kind: 'area', input: 'touch' },
 		});
 	});
 
@@ -105,8 +131,9 @@ describe('area-press', () => {
 		expect(steps[1]?.commands).toContainEqual({
 			type: 'focus',
 			target: 'before-open',
+			when: 'always',
 			trigger: null,
-			input: 'keyboard',
+			source: { kind: 'area', input: 'keyboard' },
 		});
 	});
 
@@ -132,7 +159,7 @@ describe('area-press', () => {
 
 	it('leaves no last trigger behind once closed', () => {
 		const { state } = run(plain, [areaPress('mouse'), { type: 'escape-key' }, { type: 'exit-finished' }]);
-		expect(state).toMatchObject({ kind: 'closed', lastTrigger: null, lastReason: 'escape-key' });
+		expect(state).toMatchObject({ kind: 'closed', lastTrigger: null, lastClose: { reason: 'escape-key' } });
 	});
 });
 
@@ -140,10 +167,20 @@ describe('trigger removal, by the triggerRemoved option', () => {
 	it('keeps the popover open when the owning trigger goes, and gives focus back on close [ng-11]', () => {
 		const keep: BrnPopoverContext = { ...plain, ownerRemoved: 'keep' };
 		const { state, steps } = run(keep, [press, { type: 'trigger-removed', trigger: T1 }, { type: 'close-press' }]);
-		expect(steps[1]).toMatchObject({ state: { kind: 'open' }, commands: [], request: null });
+		expect(steps[1]).toMatchObject({
+			state: { kind: 'open' },
+			commands: [{ type: 'owner-changed', change: { kind: 'unowned-open' } }],
+			request: null,
+		});
 		expect(steps[1]?.state).toMatchObject({ owner: { kind: 'program', trigger: null, removed: T1 } });
 		expect(state).toMatchObject({ kind: 'closing', reason: 'close-press' });
-		expect(steps[2]?.commands).toContainEqual({ type: 'focus', target: 'before-open', trigger: null, input: null });
+		expect(steps[2]?.commands).toContainEqual({
+			type: 'focus',
+			target: 'before-open',
+			when: 'always',
+			trigger: null,
+			source: null,
+		});
 	});
 
 	it('closes with the reason none when the owning trigger goes and the option is close', () => {
@@ -175,7 +212,13 @@ describe('a controlled reopen asked for while closing', () => {
 		expect(asked.state).toMatchObject({ kind: 'closing', openRequested: { kind: 'area', input: 'touch' } });
 		const opened = nextBrnPopoverState(asked.state, { type: 'open-input', open: true }, controlled);
 		expect(opened.state).toMatchObject({ kind: 'open', owner: { kind: 'area', input: 'touch' } });
-		expect(opened.commands).toContainEqual({ type: 'focus', target: 'popup-initial', trigger: null, input: 'touch' });
+		expect(opened.commands).toContainEqual({
+			type: 'focus',
+			target: 'popup-initial',
+			when: 'always',
+			trigger: null,
+			source: { kind: 'area', input: 'touch' },
+		});
 	});
 
 	it('remembers the trigger and the input that pressed it', () => {
@@ -184,7 +227,13 @@ describe('a controlled reopen asked for while closing', () => {
 		expect(asked.state).toMatchObject({ kind: 'closing', openRequested: { kind: 'trigger', trigger: T1 } });
 		const opened = nextBrnPopoverState(asked.state, { type: 'open-input', open: true }, controlled);
 		expect(opened.state).toMatchObject({ kind: 'open', owner: { kind: 'trigger', trigger: T1 } });
-		expect(opened.commands).toContainEqual({ type: 'focus', target: 'popup-initial', trigger: T1, input: 'keyboard' });
+		expect(opened.commands).toContainEqual({
+			type: 'focus',
+			target: 'popup-initial',
+			when: 'always',
+			trigger: T1,
+			source: { kind: 'trigger', gesture: { kind: 'press', input: 'keyboard' } },
+		});
 	});
 
 	it('keeps the request when the exit ends before the parent answers', () => {
@@ -256,7 +305,7 @@ describe('a popover created open', () => {
 		const step = nextBrnPopoverState(created, { type: 'parts-settled', trigger: T1 }, plain);
 		expect(step.state).toMatchObject({ kind: 'open', owner: { kind: 'program', trigger: T1 } });
 		expect(step.request).toBeNull();
-		expect(step.commands[0]).toEqual({ type: 'mount-view' });
+		expect(step.commands.slice(0, 2)).toEqual([{ type: 'remember-focus' }, { type: 'mount-view' }]);
 	});
 
 	it('stays closed when the parent sets open to false, or close() runs, before the parts settle [root-2]', () => {

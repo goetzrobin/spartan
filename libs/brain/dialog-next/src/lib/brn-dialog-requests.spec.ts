@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, Directive, type OnInit, input, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { itemAt } from '@spartan-ng/brain/testing';
 import { userEvent } from 'vitest/browser';
 import { BrnDialogImports } from '../index';
 import { backdrops, find, get, settle, wait } from './brn-dialog-testing';
@@ -115,17 +116,23 @@ describe('BrnDialog open and close requests', () => {
 
 	const isOpen = () => find('content')?.hasAttribute('data-open') === true;
 
-	it('has no content in the page before its first open, with or without keepMounted [dlg-88, dlg-89]', async () => {
-		expect(find('content')).toBeNull();
+	it('mounts a kept dialog hidden before its first open [dlg-88]', async () => {
+		fixture.destroy();
+		fixture = TestBed.createComponent(Host);
+		host = fixture.componentInstance;
 		host.keepMounted.set(true);
 		await settle(fixture);
+		expect(get('content').hidden).toBe(true);
+		expect(get('content').hasAttribute('data-closed')).toBe(true);
+	});
+
+	it('has no content in the page before its first open without keepMounted [dlg-89]', async () => {
 		expect(find('content')).toBeNull();
 
 		await open();
 		await userEvent.keyboard('{Escape}');
 		await settle(fixture);
-		expect(get('content').hidden).toBe(true);
-		expect(get('content').hasAttribute('data-closed')).toBe(true);
+		expect(find('content')).toBeNull();
 	});
 
 	it('reports nothing when the Close part of a closed, kept dialog is clicked [dlg-110]', async () => {
@@ -153,7 +160,7 @@ describe('BrnDialog open and close requests', () => {
 	it('stays open when a close request from a press outside is cancelled [ngdlg-28]', async () => {
 		host.refuse.set(['outside-press']);
 		await open();
-		await userEvent.click(backdrops()[0]);
+		await userEvent.click(itemAt(backdrops(), 0, 'backdrops()'));
 		await settle(fixture);
 		expect(isOpen()).toBe(true);
 		expect(host.requests).toEqual(['true:trigger-press', 'false:outside-press']);
@@ -161,7 +168,7 @@ describe('BrnDialog open and close requests', () => {
 
 	it('does not close on a press of the right mouse button on the backdrop [dlg-10]', async () => {
 		await open();
-		await userEvent.click(backdrops()[0], { button: 'right' });
+		await userEvent.click(itemAt(backdrops(), 0, 'backdrops()'), { button: 'right' });
 		await settle(fixture);
 		expect(isOpen()).toBe(true);
 		expect(host.requests).toEqual(['true:trigger-press']);
@@ -197,7 +204,7 @@ describe('BrnDialog open and close requests', () => {
 		fixture.detectChanges();
 		await wait(50);
 		expect(host.completed).toEqual([]);
-		backdrops()[0].click();
+		itemAt(backdrops(), 0, 'backdrops()').click();
 		await wait(400);
 		await settle(fixture);
 		expect(find('content')).toBeNull();
@@ -220,7 +227,7 @@ describe('BrnDialog open and close requests', () => {
 
 	it('has a backdrop with the role presentation [dlg-102]', async () => {
 		await open();
-		expect(backdrops()[0].getAttribute('role')).toBe('presentation');
+		expect(itemAt(backdrops(), 0, 'backdrops()').getAttribute('role')).toBe('presentation');
 	});
 
 	it('gives the content tabindex -1 [ngdlg-5, old-dlg-21, old-dlg-26]', async () => {
@@ -269,7 +276,7 @@ describe('BrnDialog open and close requests', () => {
 		field.focus();
 		expect(root.activeElement).toBe(field);
 
-		await userEvent.click(backdrops()[0]);
+		await userEvent.click(itemAt(backdrops(), 0, 'backdrops()'));
 		await wait(50);
 		expect(isOpen()).toBe(true);
 		expect(root.activeElement).toBe(field);
@@ -296,7 +303,7 @@ describe('BrnDialog open and close requests', () => {
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
 		<div brnDialog [open]="open" defaultOpen>
-			<div brnDialogContent *brnDialogPortal></div>
+			<div brnDialogContent *brnDialogPortal data-testid="both-content"></div>
 		</div>
 	`,
 })
@@ -305,11 +312,17 @@ class BothHost {
 }
 
 describe('BrnDialog with open and defaultOpen', () => {
-	it.each([false, true])('throws when defaultOpen is used together with [open]=%s [dlg-125, dlg-126]', (open) => {
+	it.each([false, true])('ignores defaultOpen when [open]=%s is set [dlg-125, dlg-126]', async (open) => {
 		const fixture = TestBed.createComponent(BothHost);
 		fixture.componentInstance.open = open;
-		expect(() => {
-			fixture.detectChanges();
-		}).toThrowError('BrnPopover: use either [open] (controlled) or defaultOpen (uncontrolled), not both.');
+		fixture.detectChanges();
+		await fixture.whenStable();
+		fixture.detectChanges();
+		expect(document.querySelector('[data-testid="both-content"]') !== null).toBe(open);
+		await userEvent.keyboard('{Escape}');
+		fixture.detectChanges();
+		await fixture.whenStable();
+		expect(document.querySelector('[data-testid="both-content"]') !== null).toBe(open);
+		fixture.destroy();
 	});
 });

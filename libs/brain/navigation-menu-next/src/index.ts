@@ -1,4 +1,5 @@
 import { BrnNavigationMenu } from './lib/brn-navigation-menu';
+import { BrnNavigationMenuContentElement } from './lib/brn-navigation-menu-content-element';
 import { BrnNavigationMenuContent, BrnNavigationMenuIcon, BrnNavigationMenuItem } from './lib/brn-navigation-menu-item';
 import { BrnNavigationMenuList } from './lib/brn-navigation-menu-list';
 import {
@@ -25,6 +26,7 @@ export {
 	provideBrnNavigationMenuConfig,
 	type BrnNavigationMenuConfig,
 } from './lib/brn-navigation-menu-config';
+export { BrnNavigationMenuContentElement } from './lib/brn-navigation-menu-content-element';
 export {
 	BRN_NAVIGATION_MENU_PANEL,
 	BrnNavigationMenuContent,
@@ -50,6 +52,7 @@ export const BrnNavigationMenuImports = [
 	BrnNavigationMenuTrigger,
 	BrnNavigationMenuIcon,
 	BrnNavigationMenuContent,
+	BrnNavigationMenuContentElement,
 	BrnNavigationMenuPortal,
 	BrnNavigationMenuPopup,
 	BrnNavigationMenuViewport,

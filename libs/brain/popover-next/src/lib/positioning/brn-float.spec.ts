@@ -1,4 +1,6 @@
 import { computePosition } from '@floating-ui/dom';
+import { brnPx } from '@spartan-ng/brain/core';
+import { itemAt } from '@spartan-ng/brain/testing';
 import { afterEach, describe, expect, it } from 'vitest';
 import {
 	type BrnFloatOptions,
@@ -13,9 +15,12 @@ const defaults: BrnFloatOptions = {
 	align: 'center',
 	sideOffset: 0,
 	alignOffset: 0,
-	collisionPadding: 5,
+	collisionPadding: brnPx(5),
 	sideCollision: 'flip',
 	alignCollision: 'flip',
+	fallbackAxisSide: 'none',
+	arrowPadding: brnPx(5),
+	naming: { requested: 'bottom', rtl: false },
 };
 
 interface Box {
@@ -49,7 +54,27 @@ async function place(anchorBox: Box, changes: Partial<BrnFloatOptions> = {}, dir
 		middleware: brnFloatMiddleware(options),
 		platform: brnFloatPlatform(anchor),
 	});
-	brnApplyFloat(floating, result);
+	brnApplyFloat(floating, result, options.naming);
+	return floating;
+}
+
+function placedAt(floating: HTMLElement): readonly [string, string] {
+	const match = /^translate\((.+), (.+)\)$/.exec(floating.style.transform);
+	return match === null ? ['', ''] : [itemAt(match, 1, 'match'), itemAt(match, 2, 'match')];
+}
+
+async function placeByOrigin(anchorBox: Box, side: BrnFloatOptions['side'], transition: string): Promise<HTMLElement> {
+	const options = { ...defaults, side };
+	const anchor = box(anchorBox);
+	const floating = box({ x: 0, y: 0, width: 100, height: 50 });
+	floating.style.setProperty('transition', transition, 'important');
+	const result = await computePosition(anchor, floating, {
+		strategy: 'fixed',
+		placement: brnFloatPlacement(options),
+		middleware: brnFloatMiddleware(options, null, 'adaptive-origin'),
+		platform: brnFloatPlatform(anchor),
+	});
+	brnApplyFloat(floating, result, options.naming, null, null, 'adaptive-origin');
 	return floating;
 }
 
@@ -69,26 +94,103 @@ async function placeWithArrow(anchorBox: Box): Promise<{ floating: HTMLElement; 
 		middleware: brnFloatMiddleware(defaults, arrowElement),
 		platform: brnFloatPlatform(anchor),
 	});
-	brnApplyFloat(floating, result, arrowElement);
+	brnApplyFloat(floating, result, defaults.naming, arrowElement);
 	return { floating, arrowElement };
 }
 
 describe('brn float', () => {
 	afterEach(() => document.body.replaceChildren());
 
+	it('places with a transform from left 0, top 0, so the size never depends on the position', async () => {
+		const floating = await place(middle);
+		const { position, left, top, right, bottom, transform } = floating.style;
+		expect({ position, left, top, right, bottom, transform }).toEqual({
+			position: 'fixed',
+			left: '0px',
+			top: '0px',
+			right: '',
+			bottom: '',
+			transform: 'translate(200px, 120px)',
+		});
+	});
+
+	it('places by left and top with the adaptive origin while nothing transitions', async () => {
+		const floating = await placeByOrigin(middle, 'top', '');
+		const { left, top, right, bottom, transform } = floating.style;
+		expect({ left, top, right, bottom, transform }).toEqual({
+			left: '200px',
+			top: '50px',
+			right: '',
+			bottom: '',
+			transform: '',
+		});
+	});
+
+	it('anchors a transitioning top popup from its bottom edge, and a left popup from its right edge', async () => {
+		const top = await placeByOrigin(middle, 'top', 'top 1s');
+		expect([top.style.left, top.style.top, top.style.bottom]).toEqual(['200px', '', `${height() - 100}px`]);
+		const left = await placeByOrigin({ x: 300, y: 100, width: 20, height: 20 }, 'left', 'left 1s');
+		expect([left.style.left, left.style.right, left.style.top]).toEqual(['', `${width() - 300}px`, '85px']);
+	});
+
+	it('writes data-side and data-align on the popup too', async () => {
+		const anchor = box(middle);
+		const floating = box({ x: 0, y: 0, width: 100, height: 50 });
+		const popup = document.createElement('div');
+		floating.append(popup);
+		const result = await computePosition(anchor, floating, {
+			strategy: 'fixed',
+			placement: brnFloatPlacement(defaults),
+			middleware: brnFloatMiddleware(defaults),
+			platform: brnFloatPlatform(anchor),
+		});
+		brnApplyFloat(floating, result, defaults.naming, null, popup);
+		expect([popup.dataset['side'], popup.dataset['align']]).toEqual(['bottom', 'center']);
+	});
+
 	it('centers below the anchor by default', async () => {
 		const floating = await place(middle);
-		expect([floating.style.left, floating.style.top, floating.dataset['side']]).toEqual(['200px', '120px', 'bottom']);
+		expect([placedAt(floating)[0], placedAt(floating)[1], floating.dataset['side']]).toEqual([
+			'200px',
+			'120px',
+			'bottom',
+		]);
+	});
+
+	it('throws when an offset function returns something that is not a number of pixels [ng-19]', async () => {
+		await expect(place(middle, { sideOffset: () => Number.NaN })).rejects.toThrow(
+			'BrnPopover: the sideOffset function must return a number of pixels, got NaN.',
+		);
+		await expect(place(middle, { alignOffset: () => Number.POSITIVE_INFINITY })).rejects.toThrow(
+			'BrnPopover: the alignOffset function must return a number of pixels, got Infinity.',
+		);
 	});
 
 	it('moves away by sideOffset and along by alignOffset', async () => {
 		const floating = await place(middle, { align: 'start', sideOffset: 8, alignOffset: 10 });
-		expect([floating.style.left, floating.style.top]).toEqual(['210px', '128px']);
+		expect([placedAt(floating)[0], placedAt(floating)[1]]).toEqual(['210px', '128px']);
+	});
+
+	it('moves a centred popup along by alignOffset, as Base UI does', async () => {
+		const floating = await place(middle, { alignOffset: 10 });
+		expect([placedAt(floating)[0], floating.dataset['align']]).toEqual(['210px', 'center']);
+	});
+
+	it('keeps alignOffset on a centred popup that flipped to the other side', async () => {
+		const low = { x: 200, y: height() - 30, width: 100, height: 20 };
+		const floating = await place(low, { alignOffset: 10 });
+		expect([placedAt(floating)[0], floating.dataset['side']]).toEqual(['210px', 'top']);
+	});
+
+	it('shifts a centred popup back inside the collision padding when alignOffset pushes it out', async () => {
+		const nearEdge = { x: 60, y: 100, width: 20, height: 20 };
+		expect(placedAt(await place(nearEdge))[0]).toBe('20px');
+		expect(placedAt(await place(nearEdge, { alignOffset: -30 }))[0]).toBe('5px');
 	});
 
 	it('lines up the end edges for end, and mirrors start when the trigger is in right-to-left text [old-pop-3, old-pop-4]', async () => {
-		expect((await place(middle, { align: 'end' })).style.left).toBe('200px');
-		expect((await place({ ...middle, width: 160 }, { align: 'start' }, 'rtl')).style.left).toBe('260px');
+		expect(placedAt(await place(middle, { align: 'end' }))[0]).toBe('200px');
+		expect(placedAt(await place({ ...middle, width: 160 }, { align: 'start' }, 'rtl'))[0]).toBe('260px');
 	});
 
 	it('flips to the top when there is no room below, unless flipping is off', async () => {
@@ -104,8 +206,8 @@ describe('brn float', () => {
 
 	it('shifts inside the collision padding, unless alignment collisions are off', async () => {
 		const edge = { x: 0, y: 100, width: 20, height: 20 };
-		expect((await place(edge)).style.left).toBe('5px');
-		expect((await place(edge, { alignCollision: 'none' })).style.left).toBe('-40px');
+		expect(placedAt(await place(edge))[0]).toBe('5px');
+		expect(placedAt(await place(edge, { alignCollision: 'none' }))[0]).toBe('-40px');
 	});
 
 	it('writes the anchor size and grows the animation from the anchor', async () => {

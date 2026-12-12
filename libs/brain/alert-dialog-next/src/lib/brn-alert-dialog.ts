@@ -1,12 +1,14 @@
 import { Directive, type Provider, inject, input } from '@angular/core';
 import {
+	BRN_DIALOG_BACKDROP_DEFAULTS,
+	type BrnDialogBackdropOptions,
 	BrnDialogNesting,
 	BrnDialogNestingHooks,
 	BrnDialogViewport,
 	provideBrnDialogPopover,
+	provideBrnNestedBackdrop,
 } from '@spartan-ng/brain/dialog-next';
 import {
-	BRN_POPOVER_SURFACE,
 	type BrnInitialFocus,
 	BrnPopover,
 	BrnPopoverClose,
@@ -16,10 +18,14 @@ import {
 	BrnPopoverTitle,
 	BrnPopoverTrigger,
 	provideBrnPopoverFamily,
+	provideBrnPopoverInstantRule,
 } from '@spartan-ng/brain/popover-next';
 
-export function provideBrnAlertDialogBackdrop(backdropClass: string): Provider {
-	return { provide: BRN_POPOVER_SURFACE, useValue: { backdropClass } };
+export function provideBrnAlertDialogBackdrop(
+	backdropClass: string,
+	options: BrnDialogBackdropOptions = BRN_DIALOG_BACKDROP_DEFAULTS,
+): Provider {
+	return provideBrnNestedBackdrop(backdropClass, options);
 }
 
 const family = provideBrnPopoverFamily('brnAlertDialog');
@@ -27,7 +33,7 @@ const family = provideBrnPopoverFamily('brnAlertDialog');
 @Directive({
 	selector: '[brnAlertDialog],brn-alert-dialog',
 	exportAs: 'brnAlertDialog',
-	providers: [provideBrnAlertDialogBackdrop('')],
+	providers: [provideBrnPopoverInstantRule('press-popup'), provideBrnAlertDialogBackdrop('')],
 	hostDirectives: [
 		{
 			directive: BrnPopover,
@@ -47,6 +53,7 @@ export class BrnAlertDialog {
 	constructor() {
 		this._popover.behavior.use({
 			closeOnOutsidePress: () => false,
+			closeOnFocusOut: () => false,
 			initialFocus: () => this.initialFocus(),
 			role: () => 'alertdialog',
 		});
@@ -70,6 +77,7 @@ export class BrnAlertDialogTrigger {}
 			inputs: [
 				'brnPopoverPortalContext: brnAlertDialogPortalContext',
 				'brnPopoverPortalHandle: brnAlertDialogPortalHandle',
+				'brnPopoverPortalContainer: brnAlertDialogPortalContainer',
 			],
 		},
 	],
@@ -80,7 +88,7 @@ export class BrnAlertDialogPortal {}
 	selector: '[brnAlertDialogContent]',
 	exportAs: 'brnAlertDialogContent',
 	providers: [family],
-	hostDirectives: [{ directive: BrnPopoverContent, inputs: ['id'] }, BrnDialogNestingHooks],
+	hostDirectives: [{ directive: BrnPopoverContent, inputs: ['id', 'aria-describedby'] }, BrnDialogNestingHooks],
 })
 export class BrnAlertDialogContent {}
 

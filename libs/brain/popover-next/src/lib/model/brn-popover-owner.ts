@@ -1,9 +1,10 @@
 import type {
+	BrnCloseBy,
 	BrnHoverEndReason,
 	BrnHoverReason,
 	BrnHoverVia,
+	BrnInputSource,
 	BrnPendingOpen,
-	BrnPopoverInput,
 	BrnPopoverOwner,
 	BrnPressInput,
 	BrnTriggerGesture,
@@ -28,27 +29,65 @@ export function brnWithoutRequestFrom<State extends { readonly openRequested: Br
 	return brnWithoutRequest(state);
 }
 
-function gestureInput(gesture: BrnTriggerGesture): BrnPopoverInput {
-	switch (gesture.kind) {
-		case 'press': {
-			return gesture.input;
+export function brnPressGesture(input: BrnPressInput): BrnTriggerGesture {
+	return { kind: 'press', input };
+}
+
+export const BRN_BY_REQUEST: BrnCloseBy = { kind: 'request', press: null };
+
+export function brnPressSource(input: BrnPressInput): BrnInputSource {
+	return { kind: 'trigger', gesture: brnPressGesture(input) };
+}
+
+function pressByTouch(input: BrnPressInput): boolean {
+	switch (input) {
+		case 'touch': {
+			return true;
 		}
-		case 'hover': {
-			return gesture.via;
+		case 'mouse':
+		case 'pen':
+		case 'keyboard': {
+			return false;
 		}
 	}
 }
 
-export function ownerInput(owner: BrnPopoverOwner): BrnPopoverInput | null {
+function gestureByTouch(gesture: BrnTriggerGesture): boolean {
+	switch (gesture.kind) {
+		case 'press': {
+			return pressByTouch(gesture.input);
+		}
+		case 'hover': {
+			return false;
+		}
+	}
+}
+
+export function brnByTouch(source: BrnInputSource | null): boolean {
+	if (source === null) return false;
+	switch (source.kind) {
+		case 'trigger': {
+			return gestureByTouch(source.gesture);
+		}
+		case 'area': {
+			return pressByTouch(source.input);
+		}
+		case 'tab': {
+			return false;
+		}
+	}
+}
+
+export function ownerSource(owner: BrnPopoverOwner): BrnInputSource | null {
 	switch (owner.kind) {
 		case 'trigger': {
-			return gestureInput(owner.gesture);
+			return { kind: 'trigger', gesture: owner.gesture };
 		}
 		case 'program': {
 			return null;
 		}
 		case 'area': {
-			return owner.input;
+			return { kind: 'area', input: owner.input };
 		}
 	}
 }
@@ -58,7 +97,7 @@ export function brnAreaOwner(input: BrnPressInput): BrnPopoverOwner {
 }
 
 export function brnPressOwner(trigger: BrnTriggerId, input: BrnPressInput): BrnPopoverOwner {
-	return { kind: 'trigger', trigger, gesture: { kind: 'press', input } };
+	return { kind: 'trigger', trigger, gesture: brnPressGesture(input) };
 }
 
 export function brnHoverOwner(pending: BrnPendingOpen): BrnPopoverOwner {
@@ -181,6 +220,40 @@ export function brnLastTrigger(owner: BrnPopoverOwner): BrnTriggerId | null {
 		}
 		case 'area': {
 			return null;
+		}
+	}
+}
+
+function keptGesture(owner: BrnPopoverOwner, gesture: BrnTriggerGesture): BrnPopoverOwner | null {
+	switch (gesture.kind) {
+		case 'hover': {
+			return owner;
+		}
+		case 'press': {
+			return null;
+		}
+	}
+}
+
+function keptHover(owner: BrnPopoverOwner): BrnPopoverOwner | null {
+	switch (owner.kind) {
+		case 'trigger': {
+			return keptGesture(owner, owner.gesture);
+		}
+		case 'program':
+		case 'area': {
+			return null;
+		}
+	}
+}
+
+export function brnPropReopen(by: BrnCloseBy): BrnPopoverOwner | null {
+	switch (by.kind) {
+		case 'request': {
+			return null;
+		}
+		case 'prop': {
+			return keptHover(by.keeps);
 		}
 	}
 }

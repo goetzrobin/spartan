@@ -161,6 +161,337 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
       },
     },
   },
+  "accordion-next": {
+    "brain": {
+      "BrnAccordion": {
+        "exportAs": "brnAccordion",
+        "inputs": [
+          {
+            "name": "type",
+            "required": false,
+            "type": "BrnAccordionType",
+          },
+          {
+            "name": "orientation",
+            "required": false,
+            "type": "BrnOrientation",
+          },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "collapsible",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "arrowKeyNavigation",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "value",
+            "required": false,
+            "type": "BrnAccordionValue | undefined",
+          },
+          {
+            "name": "defaultValue",
+            "required": false,
+            "type": "BrnAccordionValue",
+          },
+          {
+            "name": "hiddenUntilFound",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "keepMounted",
+            "required": false,
+            "type": "boolean | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [
+          {
+            "name": "valueChange",
+            "type": "BrnAccordionValue",
+          },
+          {
+            "name": "valueChangeDetails",
+            "type": "BrnAccordionValueChangeDetails",
+          },
+        ],
+        "selector": "[brnAccordion],brn-accordion",
+      },
+      "BrnAccordionContent": {
+        "exportAs": "brnAccordionContent",
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | null",
+          },
+          {
+            "name": "hiddenUntilFound",
+            "required": false,
+            "type": "boolean | null",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnAccordionContent],brn-accordion-content",
+      },
+      "BrnAccordionContentLazy": {
+        "exportAs": "brnAccordionContentLazy",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "ng-template[brnAccordionContentLazy]",
+      },
+      "BrnAccordionHeader": {
+        "exportAs": "brnAccordionHeader",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnAccordionHeader]",
+      },
+      "BrnAccordionItem": {
+        "exportAs": "brnAccordionItem",
+        "inputs": [
+          {
+            "name": "value",
+            "required": false,
+            "type": "unknown",
+          },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "isOpened",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
+        "models": [],
+        "outputs": [
+          {
+            "name": "openedChange",
+            "type": "boolean",
+          },
+          {
+            "name": "stateChange",
+            "type": "BrnAccordionDataState",
+          },
+          {
+            "name": "openedChangeDetails",
+            "type": "BrnAccordionItemChangeDetails",
+          },
+        ],
+        "selector": "[brnAccordionItem],brn-accordion-item",
+      },
+      "BrnAccordionPresence": {
+        "exportAs": "brnAccordionPresence",
+        "inputs": [
+          {
+            "name": "brnAccordionPresenceKeepMounted",
+            "required": false,
+            "type": "boolean | null",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "ng-template[brnAccordionPresence]",
+      },
+      "BrnAccordionTrigger": {
+        "exportAs": "brnAccordionTrigger",
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | null",
+          },
+          {
+            "name": "type",
+            "required": false,
+            "type": "BrnNativeButtonType",
+          },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "button[brnAccordionTrigger]",
+      },
+    },
+    "helm": {
+      "HlmAccordion": {
+        "exportAs": "hlmAccordion",
+        "inputs": [
+          {
+            "name": "type",
+            "required": false,
+            "type": "BrnAccordionType",
+          },
+          {
+            "name": "orientation",
+            "required": false,
+            "type": "BrnOrientation",
+          },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "collapsible",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "arrowKeyNavigation",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "value",
+            "required": false,
+            "type": "BrnAccordionValue | undefined",
+          },
+          {
+            "name": "defaultValue",
+            "required": false,
+            "type": "BrnAccordionValue",
+          },
+          {
+            "name": "hiddenUntilFound",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "keepMounted",
+            "required": false,
+            "type": "boolean | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [
+          {
+            "name": "valueChange",
+            "type": "BrnAccordionValue",
+          },
+          {
+            "name": "valueChangeDetails",
+            "type": "BrnAccordionValueChangeDetails",
+          },
+        ],
+        "selector": "[hlmAccordion],hlm-accordion",
+      },
+      "HlmAccordionContent": {
+        "exportAs": "hlmAccordionContent",
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | null",
+          },
+          {
+            "name": "hiddenUntilFound",
+            "required": false,
+            "type": "boolean | null",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "hlm-accordion-content",
+      },
+      "HlmAccordionContentLazy": {
+        "exportAs": "hlmAccordionContentLazy",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "ng-template[hlmAccordionContentLazy]",
+      },
+      "HlmAccordionItem": {
+        "exportAs": "hlmAccordionItem",
+        "inputs": [
+          {
+            "name": "value",
+            "required": false,
+            "type": "unknown",
+          },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "isOpened",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
+        "models": [],
+        "outputs": [
+          {
+            "name": "openedChange",
+            "type": "boolean",
+          },
+          {
+            "name": "stateChange",
+            "type": "BrnAccordionDataState",
+          },
+          {
+            "name": "openedChangeDetails",
+            "type": "BrnAccordionItemChangeDetails",
+          },
+        ],
+        "selector": "[hlmAccordionItem],hlm-accordion-item",
+      },
+      "HlmAccordionPresence": {
+        "exportAs": "hlmAccordionPresence",
+        "inputs": [
+          {
+            "name": "hlmAccordionPresenceKeepMounted",
+            "required": false,
+            "type": "boolean | null",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "ng-template[hlmAccordionPresence]",
+      },
+      "HlmAccordionTrigger": {
+        "exportAs": "hlmAccordionTrigger",
+        "inputs": [
+          {
+            "name": "triggerClass",
+            "required": false,
+            "type": "ClassValue",
+          },
+          {
+            "name": "triggerId",
+            "required": false,
+            "type": "string | null",
+          },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "hlm-accordion-trigger",
+      },
+    },
+  },
   "alert": {
     "helm": {
       "HlmAlert": {
@@ -704,6 +1035,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "required": false,
             "type": "string | undefined",
           },
+          {
+            "name": "aria-describedby",
+            "required": false,
+            "type": "string | null",
+          },
         ],
         "models": [],
         "outputs": [],
@@ -733,6 +1069,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "name": "brnAlertDialogPortalHandle",
             "required": false,
             "type": "BrnPopoverHandle<TPayload> | undefined",
+          },
+          {
+            "name": "brnAlertDialogPortalContainer",
+            "required": false,
+            "type": "BrnPopoverContainer",
           },
         ],
         "models": [],
@@ -808,7 +1149,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "type",
             "required": false,
-            "type": "'button' | 'submit' | 'reset'",
+            "type": "BrnNativeButtonType",
           },
           {
             "name": "variant",
@@ -831,7 +1172,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "type",
             "required": false,
-            "type": "'button' | 'submit' | 'reset'",
+            "type": "BrnNativeButtonType",
           },
           {
             "name": "variant",
@@ -901,6 +1242,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "name": "hlmAlertDialogPortalHandle",
             "required": false,
             "type": "BrnPopoverHandle<TPayload> | undefined",
+          },
+          {
+            "name": "hlmAlertDialogPortalContainer",
+            "required": false,
+            "type": "BrnPopoverContainer",
           },
         ],
         "models": [],
@@ -1685,6 +2031,115 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
       },
     },
   },
+  "avatar-next": {
+    "brain": {
+      "BrnAvatar": {
+        "exportAs": "brnAvatar",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnAvatar],brn-avatar",
+      },
+      "BrnAvatarFallback": {
+        "exportAs": "brnAvatarFallback",
+        "inputs": [
+          {
+            "name": "delay",
+            "required": false,
+            "type": "BrnMs",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnAvatarFallback]",
+      },
+      "BrnAvatarImage": {
+        "exportAs": "brnAvatarImage",
+        "inputs": [
+          {
+            "name": "hostStyles",
+            "required": false,
+            "type": "string",
+          },
+        ],
+        "models": [],
+        "outputs": [
+          {
+            "name": "loadingStatusChange",
+            "type": "BrnAvatarReportedStatus",
+          },
+        ],
+        "selector": "img[brnAvatarImage]",
+      },
+    },
+    "helm": {
+      "HlmAvatar": {
+        "exportAs": "hlmAvatar",
+        "inputs": [
+          {
+            "name": "size",
+            "required": false,
+            "type": "'default' | 'sm' | 'lg'",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmAvatar],hlm-avatar",
+      },
+      "HlmAvatarBadge": {
+        "exportAs": "hlmAvatarBadge",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmAvatarBadge],hlm-avatar-badge",
+      },
+      "HlmAvatarFallback": {
+        "exportAs": "hlmAvatarFallback",
+        "inputs": [
+          {
+            "name": "delay",
+            "required": false,
+            "type": "BrnMs",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmAvatarFallback]",
+      },
+      "HlmAvatarGroup": {
+        "exportAs": "hlmAvatarGroup",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmAvatarGroup],hlm-avatar-group",
+      },
+      "HlmAvatarGroupCount": {
+        "exportAs": "hlmAvatarGroupCount",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmAvatarGroupCount],hlm-avatar-group-count",
+      },
+      "HlmAvatarImage": {
+        "exportAs": "hlmAvatarImage",
+        "inputs": [
+          {
+            "name": "hostStyles",
+            "required": false,
+            "type": "string",
+          },
+        ],
+        "models": [],
+        "outputs": [
+          {
+            "name": "loadingStatusChange",
+            "type": "BrnAvatarReportedStatus",
+          },
+        ],
+        "selector": "img[hlmAvatarImage]",
+      },
+    },
+  },
   "badge": {
     "helm": {
       "HlmBadge": {
@@ -1908,6 +2363,108 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
         "models": [],
         "outputs": [],
         "selector": "[hlmButtonGroupText],hlm-button-group-text",
+      },
+    },
+  },
+  "button-next": {
+    "brain": {
+      "BrnButton": {
+        "exportAs": "brnButton",
+        "inputs": [
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "focusableWhenDisabled",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "nativeButton",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "pending",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "type",
+            "required": false,
+            "type": "BrnButtonType",
+          },
+          {
+            "name": "tabindex",
+            "required": false,
+            "type": "number | null",
+          },
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | null",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnButton]",
+      },
+    },
+    "helm": {
+      "HlmButton": {
+        "exportAs": "hlmBtn",
+        "inputs": [
+          {
+            "name": "variant",
+            "required": false,
+            "type": "ButtonVariants['variant']",
+          },
+          {
+            "name": "size",
+            "required": false,
+            "type": "ButtonVariants['size']",
+          },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "focusableWhenDisabled",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "nativeButton",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "pending",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "type",
+            "required": false,
+            "type": "BrnButtonType",
+          },
+          {
+            "name": "tabindex",
+            "required": false,
+            "type": "number | null",
+          },
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | null",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmBtn]",
       },
     },
   },
@@ -2857,6 +3414,362 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
       },
     },
   },
+  "checkbox-next": {
+    "brain": {
+      "BrnCheckbox": {
+        "exportAs": "brnCheckbox",
+        "inputs": [
+          {
+            "name": "class",
+            "required": false,
+            "type": "string | null",
+          },
+          {
+            "name": "hostStyles",
+            "required": false,
+            "type": "string",
+          },
+          {
+            "name": "indeterminate",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "parent",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "value",
+            "required": false,
+            "type": "string | null",
+          },
+          {
+            "name": "uncheckedValue",
+            "required": false,
+            "type": "string | null",
+          },
+          {
+            "name": "forceInvalid",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "tabIndex",
+            "required": false,
+            "type": "number",
+          },
+          {
+            "name": "aria-label",
+            "required": false,
+            "type": "string | null",
+          },
+          {
+            "name": "aria-labelledby",
+            "required": false,
+            "type": "string | null",
+          },
+          {
+            "name": "aria-describedby",
+            "required": false,
+            "type": "string | null",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "brn-checkbox",
+      },
+      "BrnCheckboxButton": {
+        "exportAs": "brnCheckboxButton",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "button[brnCheckboxButton]",
+      },
+      "BrnCheckboxGroup": {
+        "exportAs": "brnCheckboxGroup",
+        "inputs": [
+          {
+            "name": "allValues",
+            "required": false,
+            "type": "readonly string[] | null",
+          },
+          {
+            "name": "aria-labelledby",
+            "required": false,
+            "type": "string | null",
+          },
+          {
+            "name": "aria-describedby",
+            "required": false,
+            "type": "string | null",
+          },
+          {
+            "name": "value",
+            "required": false,
+            "type": "Value | undefined",
+          },
+          {
+            "name": "defaultValue",
+            "required": false,
+            "type": "Value",
+          },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | null",
+          },
+        ],
+        "models": [],
+        "outputs": [
+          {
+            "name": "valueChange",
+            "type": "Value",
+          },
+          {
+            "name": "valueChangeDetails",
+            "type": "BrnFormControlChangeDetails<Value>",
+          },
+          {
+            "name": "touched",
+            "type": "void",
+          },
+        ],
+        "selector": "[brnCheckboxGroup],brn-checkbox-group",
+      },
+      "BrnCheckboxIndicator": {
+        "exportAs": "brnCheckboxIndicator",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnCheckboxIndicator],brn-checkbox-indicator",
+      },
+      "BrnCheckboxIndicatorPresence": {
+        "exportAs": "brnCheckboxIndicatorPresence",
+        "inputs": [
+          {
+            "name": "keepMounted",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "ng-template[brnCheckboxIndicatorPresence]",
+      },
+      "BrnCheckboxInputs": {
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "brn-checkbox-inputs",
+      },
+      "BrnCheckboxPart": {
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnCheckboxPart]",
+      },
+      "BrnCheckboxRoot": {
+        "exportAs": "brnCheckboxRoot",
+        "inputs": [
+          {
+            "name": "indeterminate",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "parent",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "value",
+            "required": false,
+            "type": "string | null",
+          },
+          {
+            "name": "uncheckedValue",
+            "required": false,
+            "type": "string | null",
+          },
+          {
+            "name": "forceInvalid",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "tabIndex",
+            "required": false,
+            "type": "number",
+          },
+          {
+            "name": "aria-label",
+            "required": false,
+            "type": "string | null",
+          },
+          {
+            "name": "aria-labelledby",
+            "required": false,
+            "type": "string | null",
+          },
+          {
+            "name": "aria-describedby",
+            "required": false,
+            "type": "string | null",
+          },
+          {
+            "name": "checked",
+            "required": false,
+            "type": "Value | undefined",
+          },
+          {
+            "name": "defaultChecked",
+            "required": false,
+            "type": "Value",
+          },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "readonly",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "required",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | null",
+          },
+          {
+            "name": "name",
+            "required": false,
+            "type": "string | null",
+          },
+          {
+            "name": "form",
+            "required": false,
+            "type": "string | null",
+          },
+        ],
+        "models": [],
+        "outputs": [
+          {
+            "name": "checkedChange",
+            "type": "Value",
+          },
+          {
+            "name": "checkedChangeDetails",
+            "type": "BrnFormControlChangeDetails<Value>",
+          },
+          {
+            "name": "touched",
+            "type": "void",
+          },
+        ],
+        "selector": "[brnCheckboxRoot]",
+      },
+    },
+    "helm": {
+      "HlmCheckbox": {
+        "exportAs": "hlmCheckbox",
+        "inputs": [
+          {
+            "name": "class",
+            "required": false,
+            "type": "ClassValue",
+          },
+          {
+            "name": "indeterminate",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "parent",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "value",
+            "required": false,
+            "type": "string | null",
+          },
+          {
+            "name": "uncheckedValue",
+            "required": false,
+            "type": "string | null",
+          },
+          {
+            "name": "forceInvalid",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "tabIndex",
+            "required": false,
+            "type": "number",
+          },
+          {
+            "name": "aria-label",
+            "required": false,
+            "type": "string | null",
+          },
+          {
+            "name": "aria-labelledby",
+            "required": false,
+            "type": "string | null",
+          },
+          {
+            "name": "aria-describedby",
+            "required": false,
+            "type": "string | null",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "hlm-checkbox",
+      },
+      "HlmCheckboxGroup": {
+        "exportAs": "hlmCheckboxGroup",
+        "inputs": [
+          {
+            "name": "class",
+            "required": false,
+            "type": "ClassValue",
+          },
+          {
+            "name": "allValues",
+            "required": false,
+            "type": "readonly string[] | null",
+          },
+          {
+            "name": "aria-labelledby",
+            "required": false,
+            "type": "string | null",
+          },
+          {
+            "name": "aria-describedby",
+            "required": false,
+            "type": "string | null",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmCheckboxGroup],hlm-checkbox-group",
+      },
+    },
+  },
   "code-block": {
     "helm": {
       "HlmCodeBlock": {
@@ -3073,6 +3986,184 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "name": "type",
             "required": false,
             "type": "'button' | 'submit' | 'reset'",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "button[hlmCollapsibleTrigger]",
+      },
+    },
+  },
+  "collapsible-next": {
+    "brain": {
+      "BrnCollapsible": {
+        "exportAs": "brnCollapsible",
+        "inputs": [
+          {
+            "name": "expanded",
+            "required": false,
+            "type": "boolean | undefined",
+          },
+          {
+            "name": "defaultExpanded",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "orientation",
+            "required": false,
+            "type": "BrnOrientation",
+          },
+        ],
+        "models": [],
+        "outputs": [
+          {
+            "name": "expandedChange",
+            "type": "boolean",
+          },
+          {
+            "name": "expandedChangeDetails",
+            "type": "BrnCollapsibleChangeDetails",
+          },
+        ],
+        "selector": "[brnCollapsible],brn-collapsible",
+      },
+      "BrnCollapsibleContent": {
+        "exportAs": "brnCollapsibleContent",
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | null",
+          },
+          {
+            "name": "hiddenUntilFound",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnCollapsibleContent],brn-collapsible-content",
+      },
+      "BrnCollapsiblePresence": {
+        "exportAs": "brnCollapsiblePresence",
+        "inputs": [
+          {
+            "name": "brnCollapsiblePresenceKeepMounted",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "ng-template[brnCollapsiblePresence]",
+      },
+      "BrnCollapsibleTrigger": {
+        "exportAs": "brnCollapsibleTrigger",
+        "inputs": [
+          {
+            "name": "type",
+            "required": false,
+            "type": "BrnNativeButtonType",
+          },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "button[brnCollapsibleTrigger]",
+      },
+    },
+    "helm": {
+      "HlmCollapsible": {
+        "exportAs": "hlmCollapsible",
+        "inputs": [
+          {
+            "name": "expanded",
+            "required": false,
+            "type": "boolean | undefined",
+          },
+          {
+            "name": "defaultExpanded",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "orientation",
+            "required": false,
+            "type": "BrnOrientation",
+          },
+        ],
+        "models": [],
+        "outputs": [
+          {
+            "name": "expandedChange",
+            "type": "boolean",
+          },
+          {
+            "name": "expandedChangeDetails",
+            "type": "BrnCollapsibleChangeDetails",
+          },
+        ],
+        "selector": "[hlmCollapsible],hlm-collapsible",
+      },
+      "HlmCollapsibleContent": {
+        "exportAs": "hlmCollapsibleContent",
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | null",
+          },
+          {
+            "name": "hiddenUntilFound",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmCollapsibleContent],hlm-collapsible-content",
+      },
+      "HlmCollapsiblePresence": {
+        "exportAs": "hlmCollapsiblePresence",
+        "inputs": [
+          {
+            "name": "hlmCollapsiblePresenceKeepMounted",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "ng-template[hlmCollapsiblePresence]",
+      },
+      "HlmCollapsibleTrigger": {
+        "exportAs": "hlmCollapsibleTrigger",
+        "inputs": [
+          {
+            "name": "type",
+            "required": false,
+            "type": "BrnNativeButtonType",
+          },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
           },
         ],
         "models": [],
@@ -4233,6 +5324,136 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
       },
     },
   },
+  "composite-next": {
+    "brain": {
+      "BrnCompositeItem": {
+        "exportAs": "brnCompositeItem",
+        "inputs": [
+          {
+            "name": "index",
+            "required": false,
+            "type": "number | null",
+          },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "focusableWhenDisabled",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "active",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "label",
+            "required": false,
+            "type": "string | null | undefined",
+          },
+          {
+            "name": "labelElement",
+            "required": false,
+            "type": "HTMLElement | null",
+          },
+          {
+            "name": "metadata",
+            "required": false,
+            "type": "Metadata | null",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnCompositeItem]",
+      },
+      "BrnCompositeRoot": {
+        "exportAs": "brnCompositeRoot",
+        "inputs": [
+          {
+            "name": "orientation",
+            "required": false,
+            "type": "BrnCompositeOrientation",
+          },
+          {
+            "name": "dir",
+            "required": false,
+            "type": "BrnTextDirection | null",
+          },
+          {
+            "name": "loopFocus",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "enableHomeAndEndKeys",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "stopEventPropagation",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "modifierKeys",
+            "required": false,
+            "type": "readonly BrnCompositeModifierKey[]",
+          },
+          {
+            "name": "highlightItemOnHover",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "disabledIndices",
+            "required": false,
+            "type": "readonly number[] | null",
+          },
+          {
+            "name": "cols",
+            "required": false,
+            "type": "number",
+          },
+          {
+            "name": "dense",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "itemSizes",
+            "required": false,
+            "type": "readonly BrnCompositeGridItemSize[] | null",
+          },
+          {
+            "name": "loopTarget",
+            "required": false,
+            "type": "BrnCompositeLoopTarget | null",
+          },
+          {
+            "name": "highlightedIndex",
+            "required": false,
+            "type": "number | null",
+          },
+        ],
+        "models": [],
+        "outputs": [
+          {
+            "name": "highlightedIndexChange",
+            "type": "number",
+          },
+        ],
+        "selector": "[brnCompositeRoot]",
+      },
+    },
+  },
   "context-menu": {
     "helm": {
       "HlmContextMenuTrigger": {
@@ -4283,27 +5504,27 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "side",
             "required": false,
-            "type": "BrnSide | undefined",
+            "type": "Setting<'side'>",
           },
           {
             "name": "align",
             "required": false,
-            "type": "BrnAlign | undefined",
+            "type": "Setting<'align'>",
           },
           {
             "name": "sideOffset",
             "required": false,
-            "type": "number | undefined",
+            "type": "Setting<'sideOffset'>",
           },
           {
             "name": "alignOffset",
             "required": false,
-            "type": "number | undefined",
+            "type": "Setting<'alignOffset'>",
           },
           {
             "name": "collisionPadding",
             "required": false,
-            "type": "number | undefined",
+            "type": "Setting<'collisionPadding'>",
           },
           {
             "name": "modal",
@@ -4413,6 +5634,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "name": "id",
             "required": false,
             "type": "string | undefined",
+          },
+          {
+            "name": "positionerClass",
+            "required": false,
+            "type": "string",
           },
         ],
         "models": [],
@@ -4613,6 +5839,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "name": "id",
             "required": false,
             "type": "string | undefined",
+          },
+          {
+            "name": "positionerClass",
+            "required": false,
+            "type": "string",
           },
         ],
         "models": [],
@@ -5766,6 +6997,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "type": "BrnDialogRole",
           },
           {
+            "name": "triggerRemoved",
+            "required": false,
+            "type": "BrnDialogTriggerRemoved",
+          },
+          {
             "name": "open",
             "required": false,
             "type": "boolean | undefined",
@@ -5844,6 +7080,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "required": false,
             "type": "string | undefined",
           },
+          {
+            "name": "aria-describedby",
+            "required": false,
+            "type": "string | null",
+          },
         ],
         "models": [],
         "outputs": [],
@@ -5885,6 +7126,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "name": "brnDialogPortalHandle",
             "required": false,
             "type": "BrnPopoverHandle<TPayload> | undefined",
+          },
+          {
+            "name": "brnDialogPortalContainer",
+            "required": false,
+            "type": "BrnPopoverContainer",
           },
         ],
         "models": [],
@@ -6033,6 +7279,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "name": "hlmDialogPortalHandle",
             "required": false,
             "type": "BrnPopoverHandle<TPayload> | undefined",
+          },
+          {
+            "name": "hlmDialogPortalContainer",
+            "required": false,
+            "type": "BrnPopoverContainer",
           },
         ],
         "models": [],
@@ -6730,6 +7981,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "required": false,
             "type": "string | undefined",
           },
+          {
+            "name": "positionerClass",
+            "required": false,
+            "type": "string",
+          },
         ],
         "models": [],
         "outputs": [],
@@ -6930,6 +8186,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "required": false,
             "type": "string | undefined",
           },
+          {
+            "name": "positionerClass",
+            "required": false,
+            "type": "string",
+          },
         ],
         "models": [],
         "outputs": [],
@@ -6991,7 +8252,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "type",
             "required": false,
-            "type": "'button' | 'submit' | 'reset'",
+            "type": "BrnNativeButtonType",
           },
         ],
         "models": [],
@@ -7203,6 +8464,561 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
       },
     },
   },
+  "field-next": {
+    "brain": {
+      "BrnField": {
+        "exportAs": "brnField",
+        "inputs": [
+          {
+            "name": "name",
+            "required": false,
+            "type": "string | null",
+          },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "invalid",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "forceInvalid",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "data-invalid",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "touched",
+            "required": false,
+            "type": "boolean | null",
+          },
+          {
+            "name": "dirty",
+            "required": false,
+            "type": "boolean | null",
+          },
+          {
+            "name": "validate",
+            "required": false,
+            "type": "BrnFieldValidateFn | null",
+          },
+          {
+            "name": "validationMode",
+            "required": false,
+            "type": "BrnFieldValidationMode | null",
+          },
+          {
+            "name": "validationDebounceTime",
+            "required": false,
+            "type": "number | null",
+          },
+          {
+            "name": "showErrors",
+            "required": false,
+            "type": "BrnFieldShowErrors | null",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnField],brn-field",
+      },
+      "BrnFieldBinding": {
+        "exportAs": "brnFieldBinding",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnFieldBinding]",
+      },
+      "BrnFieldControl": {
+        "exportAs": "brnFieldControl",
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | null",
+          },
+          {
+            "name": "name",
+            "required": false,
+            "type": "string | null",
+          },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "aria-labelledby",
+            "required": false,
+            "type": "string | null",
+          },
+          {
+            "name": "aria-describedby",
+            "required": false,
+            "type": "string | null",
+          },
+          {
+            "name": "forceInvalid",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "aria-invalid",
+            "required": false,
+            "type": "boolean | null",
+          },
+        ],
+        "models": [],
+        "outputs": [
+          {
+            "name": "valueChange",
+            "type": "string",
+          },
+          {
+            "name": "valueChangeDetails",
+            "type": "BrnFieldControlChangeDetails",
+          },
+        ],
+        "selector": "input[brnFieldControl],textarea[brnFieldControl],select[brnFieldControl]",
+      },
+      "BrnFieldDescription": {
+        "exportAs": "brnFieldDescription",
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | null",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnFieldDescription]",
+      },
+      "BrnFieldError": {
+        "exportAs": "brnFieldError",
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | null",
+          },
+          {
+            "name": "match",
+            "required": false,
+            "type": "BrnFieldMatch",
+          },
+          {
+            "name": "validator",
+            "required": false,
+            "type": "BrnFieldMatch",
+          },
+          {
+            "name": "forceShow",
+            "required": false,
+            "type": "BrnFieldMatch",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnFieldError],brn-field-error",
+      },
+      "BrnFieldItem": {
+        "exportAs": "brnFieldItem",
+        "inputs": [
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnFieldItem]",
+      },
+      "BrnFieldLabel": {
+        "exportAs": "brnFieldLabel",
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | null",
+          },
+          {
+            "name": "for",
+            "required": false,
+            "type": "string | null",
+          },
+          {
+            "name": "nativeLabel",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnFieldLabel]",
+      },
+      "BrnFieldValidity": {
+        "exportAs": "brnFieldValidity",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "ng-template[brnFieldValidity]",
+      },
+      "BrnFieldset": {
+        "exportAs": "brnFieldset",
+        "inputs": [
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "aria-labelledby",
+            "required": false,
+            "type": "string | null",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnFieldset]",
+      },
+      "BrnFieldsetLegend": {
+        "exportAs": "brnFieldsetLegend",
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | null",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnFieldsetLegend]",
+      },
+      "BrnForm": {
+        "exportAs": "brnForm",
+        "inputs": [
+          {
+            "name": "errors",
+            "required": false,
+            "type": "BrnFormErrors | null",
+          },
+          {
+            "name": "validationMode",
+            "required": false,
+            "type": "BrnFieldValidationMode | null",
+          },
+          {
+            "name": "preventsDefault",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "showErrors",
+            "required": false,
+            "type": "BrnFieldShowErrors | null",
+          },
+        ],
+        "models": [],
+        "outputs": [
+          {
+            "name": "formSubmit",
+            "type": "BrnFormSubmitDetails",
+          },
+        ],
+        "selector": "form[brnForm]",
+      },
+    },
+    "helm": {
+      "HlmField": {
+        "exportAs": "hlmField",
+        "inputs": [
+          {
+            "name": "orientation",
+            "required": false,
+            "type": "FieldVariants['orientation']",
+          },
+          {
+            "name": "name",
+            "required": false,
+            "type": "string | null",
+          },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "invalid",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "data-invalid",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "touched",
+            "required": false,
+            "type": "boolean | null",
+          },
+          {
+            "name": "dirty",
+            "required": false,
+            "type": "boolean | null",
+          },
+          {
+            "name": "validate",
+            "required": false,
+            "type": "BrnFieldValidateFn | null",
+          },
+          {
+            "name": "validationMode",
+            "required": false,
+            "type": "BrnFieldValidationMode | null",
+          },
+          {
+            "name": "validationDebounceTime",
+            "required": false,
+            "type": "number | null",
+          },
+          {
+            "name": "forceInvalid",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "showErrors",
+            "required": false,
+            "type": "BrnFieldShowErrors | null",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmField],hlm-field",
+      },
+      "HlmFieldContent": {
+        "exportAs": "hlmFieldContent",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmFieldContent],hlm-field-content",
+      },
+      "HlmFieldDescription": {
+        "exportAs": "hlmFieldDescription",
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | null",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmFieldDescription],hlm-field-description",
+      },
+      "HlmFieldError": {
+        "exportAs": "hlmFieldError",
+        "inputs": [
+          {
+            "name": "class",
+            "required": false,
+            "type": "ClassValue",
+          },
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | null",
+          },
+          {
+            "name": "match",
+            "required": false,
+            "type": "unknown",
+          },
+          {
+            "name": "validator",
+            "required": false,
+            "type": "unknown",
+          },
+          {
+            "name": "forceShow",
+            "required": false,
+            "type": "unknown",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "hlm-field-error",
+      },
+      "HlmFieldGroup": {
+        "exportAs": "hlmFieldGroup",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmFieldGroup],hlm-field-group",
+      },
+      "HlmFieldLabel": {
+        "exportAs": "hlmFieldLabel",
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | null",
+          },
+          {
+            "name": "for",
+            "required": false,
+            "type": "string | null",
+          },
+          {
+            "name": "nativeLabel",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmFieldLabel],hlm-field-label",
+      },
+      "HlmFieldLegend": {
+        "exportAs": "hlmFieldLegend",
+        "inputs": [
+          {
+            "name": "variant",
+            "required": false,
+            "type": "'label' | 'legend'",
+          },
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | null",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "legend[hlmFieldLegend]",
+      },
+      "HlmFieldSeparator": {
+        "exportAs": "hlmFieldSeparator",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "hlm-field-separator",
+      },
+      "HlmFieldSet": {
+        "exportAs": "hlmFieldSet",
+        "inputs": [
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "aria-labelledby",
+            "required": false,
+            "type": "string | null",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "fieldset[hlmFieldSet]",
+      },
+      "HlmFieldTitle": {
+        "exportAs": "hlmFieldTitle",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmFieldTitle],hlm-field-title",
+      },
+    },
+  },
+  "form-control-next": {
+    "brain": {
+      "BrnFormControl": {
+        "exportAs": "brnFormControl",
+        "inputs": [
+          {
+            "name": "value",
+            "required": false,
+            "type": "Value | undefined",
+          },
+          {
+            "name": "defaultValue",
+            "required": false,
+            "type": "Value",
+          },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "readonly",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "required",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | null",
+          },
+          {
+            "name": "name",
+            "required": false,
+            "type": "string | null",
+          },
+          {
+            "name": "form",
+            "required": false,
+            "type": "string | null",
+          },
+        ],
+        "models": [],
+        "outputs": [
+          {
+            "name": "valueChange",
+            "type": "Value",
+          },
+          {
+            "name": "valueChangeDetails",
+            "type": "BrnFormControlChangeDetails<Value>",
+          },
+          {
+            "name": "touched",
+            "type": "void",
+          },
+        ],
+        "selector": "[brnFormControl]",
+      },
+      "BrnFormControlInput": {
+        "exportAs": "brnFormControlInput",
+        "inputs": [
+          {
+            "name": "brnFormControlInputNamed",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "input[brnFormControlInput]",
+      },
+    },
+  },
   "hover-card": {
     "brain": {
       "BrnHoverCard": {
@@ -7348,37 +9164,37 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "side",
             "required": false,
-            "type": "BrnSide | undefined",
+            "type": "Setting<'side'>",
           },
           {
             "name": "align",
             "required": false,
-            "type": "BrnAlign | undefined",
+            "type": "Setting<'align'>",
           },
           {
             "name": "sideOffset",
             "required": false,
-            "type": "number | undefined",
+            "type": "Setting<'sideOffset'>",
           },
           {
             "name": "alignOffset",
             "required": false,
-            "type": "number | undefined",
+            "type": "Setting<'alignOffset'>",
           },
           {
             "name": "collisionPadding",
             "required": false,
-            "type": "number | undefined",
+            "type": "Setting<'collisionPadding'>",
           },
           {
             "name": "sideCollision",
             "required": false,
-            "type": "BrnSideCollision | undefined",
+            "type": "Setting<'sideCollision'>",
           },
           {
             "name": "alignCollision",
             "required": false,
-            "type": "BrnAlignCollision | undefined",
+            "type": "Setting<'alignCollision'>",
           },
           {
             "name": "keepMounted",
@@ -7435,6 +9251,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "required": false,
             "type": "string | undefined",
           },
+          {
+            "name": "positionerClass",
+            "required": false,
+            "type": "string",
+          },
         ],
         "models": [],
         "outputs": [],
@@ -7451,6 +9272,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "name": "brnHoverCardPortalHandle",
             "required": false,
             "type": "BrnPopoverHandle<TPayload> | undefined",
+          },
+          {
+            "name": "brnHoverCardPortalContainer",
+            "required": false,
+            "type": "BrnPopoverContainer",
           },
         ],
         "models": [],
@@ -7495,6 +9321,18 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
         "outputs": [],
         "selector": "[brnHoverCardTrigger]",
       },
+      "BrnHoverCardViewport": {
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnHoverCardViewport]",
+      },
+      "BrnHoverCardViewportContent": {
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnHoverCardViewportContent]",
+      },
     },
     "helm": {
       "HlmHoverCard": {
@@ -7511,6 +9349,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "name": "id",
             "required": false,
             "type": "string | undefined",
+          },
+          {
+            "name": "positionerClass",
+            "required": false,
+            "type": "string",
           },
         ],
         "models": [],
@@ -7697,6 +9540,116 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
         "models": [],
         "outputs": [],
         "selector": "textarea[hlmInputGroupTextarea]",
+      },
+    },
+  },
+  "input-next": {
+    "brain": {
+      "BrnInput": {
+        "exportAs": "brnInput",
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | null",
+          },
+          {
+            "name": "name",
+            "required": false,
+            "type": "string | null",
+          },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "aria-labelledby",
+            "required": false,
+            "type": "string | null",
+          },
+          {
+            "name": "aria-describedby",
+            "required": false,
+            "type": "string | null",
+          },
+          {
+            "name": "aria-invalid",
+            "required": false,
+            "type": "boolean | null",
+          },
+          {
+            "name": "forceInvalid",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
+        "models": [],
+        "outputs": [
+          {
+            "name": "valueChange",
+            "type": "string",
+          },
+          {
+            "name": "valueChangeDetails",
+            "type": "BrnFieldControlChangeDetails",
+          },
+        ],
+        "selector": "input[brnInput],textarea[brnInput]",
+      },
+    },
+    "helm": {
+      "HlmInput": {
+        "exportAs": "hlmInput",
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | null",
+          },
+          {
+            "name": "name",
+            "required": false,
+            "type": "string | null",
+          },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "aria-labelledby",
+            "required": false,
+            "type": "string | null",
+          },
+          {
+            "name": "aria-describedby",
+            "required": false,
+            "type": "string | null",
+          },
+          {
+            "name": "aria-invalid",
+            "required": false,
+            "type": "boolean | null",
+          },
+          {
+            "name": "forceInvalid",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
+        "models": [],
+        "outputs": [
+          {
+            "name": "valueChange",
+            "type": "string",
+          },
+          {
+            "name": "valueChangeDetails",
+            "type": "BrnFieldControlChangeDetails",
+          },
+        ],
+        "selector": "[hlmInput]",
       },
     },
   },
@@ -8127,6 +10080,33 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
       },
     },
   },
+  "label-next": {
+    "helm": {
+      "HlmLabel": {
+        "exportAs": "hlmLabel",
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | null",
+          },
+          {
+            "name": "for",
+            "required": false,
+            "type": "string | null",
+          },
+          {
+            "name": "nativeLabel",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmLabel]",
+      },
+    },
+  },
   "marker": {
     "helm": {
       "HlmMarker": {
@@ -8196,27 +10176,27 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "side",
             "required": false,
-            "type": "BrnSide | undefined",
+            "type": "Setting<'side'>",
           },
           {
             "name": "align",
             "required": false,
-            "type": "BrnAlign | undefined",
+            "type": "Setting<'align'>",
           },
           {
             "name": "sideOffset",
             "required": false,
-            "type": "number | undefined",
+            "type": "Setting<'sideOffset'>",
           },
           {
             "name": "alignOffset",
             "required": false,
-            "type": "number | undefined",
+            "type": "Setting<'alignOffset'>",
           },
           {
             "name": "collisionPadding",
             "required": false,
-            "type": "number | undefined",
+            "type": "Setting<'collisionPadding'>",
           },
           {
             "name": "modal",
@@ -8300,6 +10280,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "name": "id",
             "required": false,
             "type": "string | undefined",
+          },
+          {
+            "name": "positionerClass",
+            "required": false,
+            "type": "string",
           },
         ],
         "models": [],
@@ -8394,6 +10379,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "required": false,
             "type": "TContext | undefined",
           },
+          {
+            "name": "brnMenuPortalContainer",
+            "required": false,
+            "type": "BrnPopoverContainer",
+          },
         ],
         "models": [],
         "outputs": [],
@@ -8453,7 +10443,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "orientation",
             "required": false,
-            "type": "'horizontal' | 'vertical'",
+            "type": "BrnOrientation",
           },
         ],
         "models": [],
@@ -8476,7 +10466,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "type",
             "required": false,
-            "type": "'button' | 'submit' | 'reset'",
+            "type": "BrnNativeButtonType",
           },
         ],
         "models": [],
@@ -8519,27 +10509,27 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "side",
             "required": false,
-            "type": "BrnSide | undefined",
+            "type": "Setting<'side'>",
           },
           {
             "name": "align",
             "required": false,
-            "type": "BrnAlign | undefined",
+            "type": "Setting<'align'>",
           },
           {
             "name": "sideOffset",
             "required": false,
-            "type": "number | undefined",
+            "type": "Setting<'sideOffset'>",
           },
           {
             "name": "alignOffset",
             "required": false,
-            "type": "number | undefined",
+            "type": "Setting<'alignOffset'>",
           },
           {
             "name": "collisionPadding",
             "required": false,
-            "type": "number | undefined",
+            "type": "Setting<'collisionPadding'>",
           },
           {
             "name": "keepMounted",
@@ -8699,27 +10689,27 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "side",
             "required": false,
-            "type": "BrnSide | undefined",
+            "type": "Setting<'side'>",
           },
           {
             "name": "align",
             "required": false,
-            "type": "BrnAlign | undefined",
+            "type": "Setting<'align'>",
           },
           {
             "name": "sideOffset",
             "required": false,
-            "type": "number | undefined",
+            "type": "Setting<'sideOffset'>",
           },
           {
             "name": "alignOffset",
             "required": false,
-            "type": "number | undefined",
+            "type": "Setting<'alignOffset'>",
           },
           {
             "name": "collisionPadding",
             "required": false,
-            "type": "number | undefined",
+            "type": "Setting<'collisionPadding'>",
           },
           {
             "name": "modal",
@@ -8839,6 +10829,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "name": "id",
             "required": false,
             "type": "string | undefined",
+          },
+          {
+            "name": "positionerClass",
+            "required": false,
+            "type": "string",
           },
         ],
         "models": [],
@@ -9057,6 +11052,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "name": "id",
             "required": false,
             "type": "string | undefined",
+          },
+          {
+            "name": "positionerClass",
+            "required": false,
+            "type": "string",
           },
         ],
         "models": [],
@@ -9746,27 +11746,27 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "side",
             "required": false,
-            "type": "BrnSide | undefined",
+            "type": "Setting<'side'>",
           },
           {
             "name": "align",
             "required": false,
-            "type": "BrnAlign | undefined",
+            "type": "Setting<'align'>",
           },
           {
             "name": "sideOffset",
             "required": false,
-            "type": "number | undefined",
+            "type": "Setting<'sideOffset'>",
           },
           {
             "name": "alignOffset",
             "required": false,
-            "type": "number | undefined",
+            "type": "Setting<'alignOffset'>",
           },
           {
             "name": "collisionPadding",
             "required": false,
-            "type": "number | undefined",
+            "type": "Setting<'collisionPadding'>",
           },
           {
             "name": "keepMounted",
@@ -9813,6 +11813,13 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
         "models": [],
         "outputs": [],
         "selector": "ng-template[brnNavigationMenuContent]",
+      },
+      "BrnNavigationMenuContentElement": {
+        "exportAs": "brnNavigationMenuContentElement",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnNavigationMenuContentElement]",
       },
       "BrnNavigationMenuIcon": {
         "exportAs": "brnNavigationMenuIcon",
@@ -9894,6 +11901,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "name": "id",
             "required": false,
             "type": "string | undefined",
+          },
+          {
+            "name": "positionerClass",
+            "required": false,
+            "type": "string",
           },
         ],
         "models": [],
@@ -10530,6 +12542,596 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
       },
     },
   },
+  "pagination-next": {
+    "brain": {
+      "BrnPagination": {
+        "exportAs": "brnPagination",
+        "inputs": [
+          {
+            "name": "pageCount",
+            "required": false,
+            "type": "number",
+          },
+          {
+            "name": "page",
+            "required": false,
+            "type": "Value | undefined",
+          },
+          {
+            "name": "defaultPage",
+            "required": false,
+            "type": "Value",
+          },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
+        "models": [],
+        "outputs": [
+          {
+            "name": "pageChange",
+            "type": "Value",
+          },
+          {
+            "name": "pageChangeDetails",
+            "type": "BrnFormControlChangeDetails<Value>",
+          },
+        ],
+        "selector": "[brnPagination],brn-pagination",
+      },
+      "BrnPaginationButton": {
+        "exportAs": "brnPaginationButton",
+        "inputs": [
+          {
+            "name": "page",
+            "required": true,
+            "type": "number",
+          },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnPaginationButton]",
+      },
+      "BrnPaginationControl": {
+        "exportAs": "brnPaginationControl",
+        "inputs": [
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnPaginationControl]",
+      },
+      "BrnPaginationFirst": {
+        "exportAs": "brnPaginationFirst",
+        "inputs": [
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnPaginationFirst]",
+      },
+      "BrnPaginationLast": {
+        "exportAs": "brnPaginationLast",
+        "inputs": [
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnPaginationLast]",
+      },
+      "BrnPaginationNext": {
+        "exportAs": "brnPaginationNext",
+        "inputs": [
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnPaginationNext]",
+      },
+      "BrnPaginationPrevious": {
+        "exportAs": "brnPaginationPrevious",
+        "inputs": [
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnPaginationPrevious]",
+      },
+    },
+    "helm": {
+      "HlmNumberedPagination": {
+        "exportAs": "hlmNumberedPagination",
+        "inputs": [
+          {
+            "name": "totalItems",
+            "required": true,
+            "type": "number",
+          },
+          {
+            "name": "maxSize",
+            "required": false,
+            "type": "number",
+          },
+          {
+            "name": "showEdges",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "pageSizes",
+            "required": false,
+            "type": "readonly number[]",
+          },
+          {
+            "name": "totalItemsLabel",
+            "required": false,
+            "type": "string",
+          },
+          {
+            "name": "pagesLabel",
+            "required": false,
+            "type": "string",
+          },
+          {
+            "name": "nextLabel",
+            "required": false,
+            "type": "string",
+          },
+          {
+            "name": "nextAriaLabel",
+            "required": false,
+            "type": "string",
+          },
+          {
+            "name": "previousLabel",
+            "required": false,
+            "type": "string",
+          },
+          {
+            "name": "previousAriaLabel",
+            "required": false,
+            "type": "string",
+          },
+          {
+            "name": "pageSizeAriaLabel",
+            "required": false,
+            "type": "string",
+          },
+        ],
+        "models": [
+          {
+            "name": "currentPage",
+            "required": true,
+            "type": "number",
+          },
+          {
+            "name": "itemsPerPage",
+            "required": true,
+            "type": "number",
+          },
+        ],
+        "outputs": [],
+        "selector": "hlm-numbered-pagination",
+      },
+      "HlmNumberedPaginationQueryParams": {
+        "exportAs": "hlmNumberedPaginationQueryParams",
+        "inputs": [
+          {
+            "name": "link",
+            "required": false,
+            "type": "string",
+          },
+          {
+            "name": "totalItems",
+            "required": true,
+            "type": "number",
+          },
+          {
+            "name": "maxSize",
+            "required": false,
+            "type": "number",
+          },
+          {
+            "name": "showEdges",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "pageSizes",
+            "required": false,
+            "type": "readonly number[]",
+          },
+          {
+            "name": "totalItemsLabel",
+            "required": false,
+            "type": "string",
+          },
+          {
+            "name": "pagesLabel",
+            "required": false,
+            "type": "string",
+          },
+          {
+            "name": "nextLabel",
+            "required": false,
+            "type": "string",
+          },
+          {
+            "name": "nextAriaLabel",
+            "required": false,
+            "type": "string",
+          },
+          {
+            "name": "previousLabel",
+            "required": false,
+            "type": "string",
+          },
+          {
+            "name": "previousAriaLabel",
+            "required": false,
+            "type": "string",
+          },
+          {
+            "name": "pageSizeAriaLabel",
+            "required": false,
+            "type": "string",
+          },
+        ],
+        "models": [
+          {
+            "name": "currentPage",
+            "required": true,
+            "type": "number",
+          },
+          {
+            "name": "itemsPerPage",
+            "required": true,
+            "type": "number",
+          },
+        ],
+        "outputs": [],
+        "selector": "hlm-numbered-pagination-query-params",
+      },
+      "HlmPagination": {
+        "exportAs": "hlmPagination",
+        "inputs": [
+          {
+            "name": "aria-label",
+            "required": false,
+            "type": "string",
+          },
+          {
+            "name": "pageCount",
+            "required": false,
+            "type": "number",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmPagination],hlm-pagination",
+      },
+      "HlmPaginationButton": {
+        "exportAs": "hlmPaginationButton",
+        "inputs": [
+          {
+            "name": "size",
+            "required": false,
+            "type": "ButtonVariants['size']",
+          },
+          {
+            "name": "page",
+            "required": true,
+            "type": "number",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmPaginationButton]:not(a)",
+      },
+      "HlmPaginationContent": {
+        "exportAs": "hlmPaginationContent",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "ul[hlmPaginationContent]",
+      },
+      "HlmPaginationEllipsis": {
+        "exportAs": "hlmPaginationEllipsis",
+        "inputs": [
+          {
+            "name": "srOnlyText",
+            "required": false,
+            "type": "string",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "hlm-pagination-ellipsis",
+      },
+      "HlmPaginationFirst": {
+        "exportAs": "hlmPaginationFirst",
+        "inputs": [
+          {
+            "name": "class",
+            "required": false,
+            "type": "ClassValue",
+          },
+          {
+            "name": "link",
+            "required": false,
+            "type": "RouterLink['routerLink']",
+          },
+          {
+            "name": "queryParams",
+            "required": false,
+            "type": "RouterLink['queryParams']",
+          },
+          {
+            "name": "queryParamsHandling",
+            "required": false,
+            "type": "RouterLink['queryParamsHandling']",
+          },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "aria-label",
+            "required": false,
+            "type": "string",
+          },
+          {
+            "name": "text",
+            "required": false,
+            "type": "string",
+          },
+          {
+            "name": "iconOnly",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "hlm-pagination-first",
+      },
+      "HlmPaginationItem": {
+        "exportAs": "hlmPaginationItem",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "li[hlmPaginationItem]",
+      },
+      "HlmPaginationLast": {
+        "exportAs": "hlmPaginationLast",
+        "inputs": [
+          {
+            "name": "class",
+            "required": false,
+            "type": "ClassValue",
+          },
+          {
+            "name": "link",
+            "required": false,
+            "type": "RouterLink['routerLink']",
+          },
+          {
+            "name": "queryParams",
+            "required": false,
+            "type": "RouterLink['queryParams']",
+          },
+          {
+            "name": "queryParamsHandling",
+            "required": false,
+            "type": "RouterLink['queryParamsHandling']",
+          },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "aria-label",
+            "required": false,
+            "type": "string",
+          },
+          {
+            "name": "text",
+            "required": false,
+            "type": "string",
+          },
+          {
+            "name": "iconOnly",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "hlm-pagination-last",
+      },
+      "HlmPaginationLink": {
+        "exportAs": "hlmPaginationLink",
+        "inputs": [
+          {
+            "name": "isActive",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "size",
+            "required": false,
+            "type": "ButtonVariants['size']",
+          },
+          {
+            "name": "link",
+            "required": false,
+            "type": "RouterLink['routerLink']",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmPaginationLink]",
+      },
+      "HlmPaginationLinkButton": {
+        "exportAs": "hlmPaginationButton",
+        "inputs": [
+          {
+            "name": "size",
+            "required": false,
+            "type": "ButtonVariants['size']",
+          },
+          {
+            "name": "link",
+            "required": false,
+            "type": "RouterLink['routerLink']",
+          },
+          {
+            "name": "page",
+            "required": true,
+            "type": "number",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "a[hlmPaginationButton]",
+      },
+      "HlmPaginationNext": {
+        "exportAs": "hlmPaginationNext",
+        "inputs": [
+          {
+            "name": "class",
+            "required": false,
+            "type": "ClassValue",
+          },
+          {
+            "name": "link",
+            "required": false,
+            "type": "RouterLink['routerLink']",
+          },
+          {
+            "name": "queryParams",
+            "required": false,
+            "type": "RouterLink['queryParams']",
+          },
+          {
+            "name": "queryParamsHandling",
+            "required": false,
+            "type": "RouterLink['queryParamsHandling']",
+          },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "aria-label",
+            "required": false,
+            "type": "string",
+          },
+          {
+            "name": "text",
+            "required": false,
+            "type": "string",
+          },
+          {
+            "name": "iconOnly",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "hlm-pagination-next",
+      },
+      "HlmPaginationPrevious": {
+        "exportAs": "hlmPaginationPrevious",
+        "inputs": [
+          {
+            "name": "class",
+            "required": false,
+            "type": "ClassValue",
+          },
+          {
+            "name": "link",
+            "required": false,
+            "type": "RouterLink['routerLink']",
+          },
+          {
+            "name": "queryParams",
+            "required": false,
+            "type": "RouterLink['queryParams']",
+          },
+          {
+            "name": "queryParamsHandling",
+            "required": false,
+            "type": "RouterLink['queryParamsHandling']",
+          },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "aria-label",
+            "required": false,
+            "type": "string",
+          },
+          {
+            "name": "text",
+            "required": false,
+            "type": "string",
+          },
+          {
+            "name": "iconOnly",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "hlm-pagination-previous",
+      },
+    },
+  },
   "popover": {
     "brain": {
       "BrnPopover": {
@@ -10817,6 +13419,24 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
   },
   "popover-next": {
     "brain": {
+      "BrnIsolateForm": {
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnIsolateForm]",
+      },
+      "BrnJoinForm": {
+        "inputs": [
+          {
+            "name": "brnJoinForm",
+            "required": true,
+            "type": "NgForm",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnJoinForm]",
+      },
       "BrnPopover": {
         "exportAs": "brnPopover",
         "inputs": [
@@ -10843,37 +13463,52 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "side",
             "required": false,
-            "type": "BrnSide | undefined",
+            "type": "Setting<'side'>",
           },
           {
             "name": "align",
             "required": false,
-            "type": "BrnAlign | undefined",
+            "type": "Setting<'align'>",
           },
           {
             "name": "sideOffset",
             "required": false,
-            "type": "number | undefined",
+            "type": "Setting<'sideOffset'>",
           },
           {
             "name": "alignOffset",
             "required": false,
-            "type": "number | undefined",
+            "type": "Setting<'alignOffset'>",
           },
           {
             "name": "collisionPadding",
             "required": false,
-            "type": "number | undefined",
+            "type": "Setting<'collisionPadding'>",
           },
           {
             "name": "sideCollision",
             "required": false,
-            "type": "BrnSideCollision | undefined",
+            "type": "Setting<'sideCollision'>",
           },
           {
             "name": "alignCollision",
             "required": false,
-            "type": "BrnAlignCollision | undefined",
+            "type": "Setting<'alignCollision'>",
+          },
+          {
+            "name": "fallbackAxisSide",
+            "required": false,
+            "type": "Setting<'fallbackAxisSide'>",
+          },
+          {
+            "name": "arrowPadding",
+            "required": false,
+            "type": "Setting<'arrowPadding'>",
+          },
+          {
+            "name": "trackPosition",
+            "required": false,
+            "type": "boolean | undefined",
           },
           {
             "name": "modal",
@@ -10904,6 +13539,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "name": "anchor",
             "required": false,
             "type": "BrnAnchor | null | undefined",
+          },
+          {
+            "name": "disableAnchorTracking",
+            "required": false,
+            "type": "boolean",
           },
           {
             "name": "triggerRenamed",
@@ -10961,6 +13601,16 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "required": false,
             "type": "string | undefined",
           },
+          {
+            "name": "positionerClass",
+            "required": false,
+            "type": "string",
+          },
+          {
+            "name": "aria-describedby",
+            "required": false,
+            "type": "string | null",
+          },
         ],
         "models": [],
         "outputs": [],
@@ -10978,6 +13628,12 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
         "models": [],
         "outputs": [],
         "selector": "[brnPopoverDescription]",
+      },
+      "BrnPopoverPopup": {
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnPopoverPopup]",
       },
       "BrnPopoverPortal": {
         "inputs": [
@@ -11000,6 +13656,18 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
         "models": [],
         "outputs": [],
         "selector": "[brnPopoverPortal]",
+      },
+      "BrnPopoverPositioner": {
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "brn-popover-positioner",
+      },
+      "BrnPopoverRoot": {
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnPopover],brn-popover",
       },
       "BrnPopoverTitle": {
         "exportAs": "brnPopoverTitle",
@@ -11057,6 +13725,58 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
         "outputs": [],
         "selector": "[brnPopoverTrigger]",
       },
+      "BrnPopoverViewport": {
+        "exportAs": "brnPopoverViewport",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnPopoverViewport]",
+      },
+      "BrnPopoverViewportContent": {
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnPopoverViewportContent]",
+      },
+      "BrnPopoverViewportFrames": {
+        "inputs": [
+          {
+            "name": "template",
+            "required": true,
+            "type": "TemplateRef<unknown>",
+          },
+          {
+            "name": "previous",
+            "required": true,
+            "type": "BrnPopoverViewportPrevious<BrnPopoverViewportNodes> | null",
+          },
+          {
+            "name": "phase",
+            "required": true,
+            "type": "BrnTransitionPhase | null",
+          },
+          {
+            "name": "key",
+            "required": true,
+            "type": "number",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "brn-popover-viewport-frames",
+      },
+      "BrnPopoverViewportSnapshot": {
+        "inputs": [
+          {
+            "name": "brnPopoverViewportSnapshot",
+            "required": true,
+            "type": "BrnPopoverViewportNodes",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnPopoverViewportSnapshot]",
+      },
     },
     "helm": {
       "HlmPopover": {
@@ -11075,27 +13795,27 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "side",
             "required": false,
-            "type": "BrnSide | undefined",
+            "type": "Setting<'side'>",
           },
           {
             "name": "align",
             "required": false,
-            "type": "BrnAlign | undefined",
+            "type": "Setting<'align'>",
           },
           {
             "name": "sideOffset",
             "required": false,
-            "type": "number | undefined",
+            "type": "Setting<'sideOffset'>",
           },
           {
             "name": "alignOffset",
             "required": false,
-            "type": "number | undefined",
+            "type": "Setting<'alignOffset'>",
           },
           {
             "name": "collisionPadding",
             "required": false,
-            "type": "number | undefined",
+            "type": "Setting<'collisionPadding'>",
           },
           {
             "name": "modal",
@@ -11131,6 +13851,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "name": "anchor",
             "required": false,
             "type": "BrnAnchor | null | undefined",
+          },
+          {
+            "name": "disableAnchorTracking",
+            "required": false,
+            "type": "boolean",
           },
           {
             "name": "triggerRenamed",
@@ -11169,7 +13894,13 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
       },
       "HlmPopoverContent": {
         "exportAs": "hlmPopoverContent",
-        "inputs": [],
+        "inputs": [
+          {
+            "name": "positionerClass",
+            "required": false,
+            "type": "string",
+          },
+        ],
         "models": [],
         "outputs": [],
         "selector": "[hlmPopoverContent],hlm-popover-content",
@@ -11333,6 +14064,392 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
         "models": [],
         "outputs": [],
         "selector": "[hlmProgressIndicator],hlm-progress-indicator",
+      },
+    },
+  },
+  "progress-next": {
+    "brain": {
+      "BrnMeter": {
+        "exportAs": "brnMeter",
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | null",
+          },
+          {
+            "name": "value",
+            "required": false,
+            "type": "number",
+          },
+          {
+            "name": "min",
+            "required": false,
+            "type": "number",
+          },
+          {
+            "name": "max",
+            "required": false,
+            "type": "number",
+          },
+          {
+            "name": "format",
+            "required": false,
+            "type": "BrnRangeNumberFormat | null",
+          },
+          {
+            "name": "locale",
+            "required": false,
+            "type": "BrnLocale | null",
+          },
+          {
+            "name": "getAriaValueText",
+            "required": false,
+            "type": "BrnMeterAriaValueTextFn | null",
+          },
+          {
+            "name": "getValueLabel",
+            "required": false,
+            "type": "BrnValueLabelFn | null",
+          },
+          {
+            "name": "aria-labelledby",
+            "required": false,
+            "type": "string | null",
+          },
+          {
+            "name": "aria-valuetext",
+            "required": false,
+            "type": "string | null",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "brn-meter, [brnMeter]",
+      },
+      "BrnMeterIndicator": {
+        "exportAs": "brnMeterIndicator",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "brn-meter-indicator, [brnMeterIndicator]",
+      },
+      "BrnMeterLabel": {
+        "exportAs": "brnMeterLabel",
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | null",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "brn-meter-label, [brnMeterLabel]",
+      },
+      "BrnMeterTrack": {
+        "exportAs": "brnMeterTrack",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "brn-meter-track, [brnMeterTrack]",
+      },
+      "BrnMeterValue": {
+        "exportAs": "brnMeterValue",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "brn-meter-value, [brnMeterValue]",
+      },
+      "BrnMeterValueHost": {
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnMeterValueHost]",
+      },
+      "BrnProgress": {
+        "exportAs": "brnProgress",
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | null",
+          },
+          {
+            "name": "value",
+            "required": false,
+            "type": "number | null",
+          },
+          {
+            "name": "min",
+            "required": false,
+            "type": "number",
+          },
+          {
+            "name": "max",
+            "required": false,
+            "type": "number",
+          },
+          {
+            "name": "format",
+            "required": false,
+            "type": "BrnRangeNumberFormat | null",
+          },
+          {
+            "name": "locale",
+            "required": false,
+            "type": "BrnLocale | null",
+          },
+          {
+            "name": "getAriaValueText",
+            "required": false,
+            "type": "BrnProgressAriaValueTextFn | null",
+          },
+          {
+            "name": "getValueLabel",
+            "required": false,
+            "type": "BrnProgressLabelFn | null",
+          },
+          {
+            "name": "aria-labelledby",
+            "required": false,
+            "type": "string | null",
+          },
+          {
+            "name": "aria-valuetext",
+            "required": false,
+            "type": "string | null",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "brn-progress, [brnProgress]",
+      },
+      "BrnProgressIndicator": {
+        "exportAs": "brnProgressIndicator",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "brn-progress-indicator, [brnProgressIndicator]",
+      },
+      "BrnProgressLabel": {
+        "exportAs": "brnProgressLabel",
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | null",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "brn-progress-label, [brnProgressLabel]",
+      },
+      "BrnProgressTrack": {
+        "exportAs": "brnProgressTrack",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "brn-progress-track, [brnProgressTrack]",
+      },
+      "BrnProgressValue": {
+        "exportAs": "brnProgressValue",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "brn-progress-value, [brnProgressValue]",
+      },
+      "BrnProgressValueHost": {
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnProgressValueHost]",
+      },
+    },
+    "helm": {
+      "HlmMeter": {
+        "exportAs": "hlmMeter",
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | null",
+          },
+          {
+            "name": "value",
+            "required": false,
+            "type": "number",
+          },
+          {
+            "name": "min",
+            "required": false,
+            "type": "number",
+          },
+          {
+            "name": "max",
+            "required": false,
+            "type": "number",
+          },
+          {
+            "name": "format",
+            "required": false,
+            "type": "BrnRangeNumberFormat | null",
+          },
+          {
+            "name": "locale",
+            "required": false,
+            "type": "BrnLocale | null",
+          },
+          {
+            "name": "getAriaValueText",
+            "required": false,
+            "type": "BrnMeterAriaValueTextFn | null",
+          },
+          {
+            "name": "getValueLabel",
+            "required": false,
+            "type": "BrnValueLabelFn | null",
+          },
+          {
+            "name": "aria-labelledby",
+            "required": false,
+            "type": "string | null",
+          },
+          {
+            "name": "aria-valuetext",
+            "required": false,
+            "type": "string | null",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "hlm-meter,[hlmMeter]",
+      },
+      "HlmMeterIndicator": {
+        "exportAs": "hlmMeterIndicator",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmMeterIndicator],hlm-meter-indicator",
+      },
+      "HlmMeterLabel": {
+        "exportAs": "hlmMeterLabel",
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | null",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "hlm-meter-label,[hlmMeterLabel]",
+      },
+      "HlmMeterTrack": {
+        "exportAs": "hlmMeterTrack",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "hlm-meter-track,[hlmMeterTrack]",
+      },
+      "HlmMeterValue": {
+        "exportAs": "hlmMeterValue",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "hlm-meter-value,[hlmMeterValue]",
+      },
+      "HlmProgress": {
+        "exportAs": "hlmProgress",
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | null",
+          },
+          {
+            "name": "value",
+            "required": false,
+            "type": "number | null",
+          },
+          {
+            "name": "min",
+            "required": false,
+            "type": "number",
+          },
+          {
+            "name": "max",
+            "required": false,
+            "type": "number",
+          },
+          {
+            "name": "format",
+            "required": false,
+            "type": "BrnRangeNumberFormat | null",
+          },
+          {
+            "name": "locale",
+            "required": false,
+            "type": "BrnLocale | null",
+          },
+          {
+            "name": "getAriaValueText",
+            "required": false,
+            "type": "BrnProgressAriaValueTextFn | null",
+          },
+          {
+            "name": "getValueLabel",
+            "required": false,
+            "type": "BrnProgressLabelFn | null",
+          },
+          {
+            "name": "aria-labelledby",
+            "required": false,
+            "type": "string | null",
+          },
+          {
+            "name": "aria-valuetext",
+            "required": false,
+            "type": "string | null",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "hlm-progress,[hlmProgress]",
+      },
+      "HlmProgressIndicator": {
+        "exportAs": "hlmProgressIndicator",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmProgressIndicator],hlm-progress-indicator",
+      },
+      "HlmProgressLabel": {
+        "exportAs": "hlmProgressLabel",
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | null",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "hlm-progress-label,[hlmProgressLabel]",
+      },
+      "HlmProgressTrack": {
+        "exportAs": "hlmProgressTrack",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "hlm-progress-track,[hlmProgressTrack]",
+      },
+      "HlmProgressValue": {
+        "exportAs": "hlmProgressValue",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "hlm-progress-value,[hlmProgressValue]",
       },
     },
   },
@@ -12161,6 +15278,353 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
       },
     },
   },
+  "radio-group-next": {
+    "brain": {
+      "BrnRadio": {
+        "exportAs": "brnRadio",
+        "inputs": [
+          {
+            "name": "class",
+            "required": false,
+            "type": "string | null",
+          },
+          {
+            "name": "hostStyles",
+            "required": false,
+            "type": "string",
+          },
+          {
+            "name": "value",
+            "required": true,
+            "type": "T",
+          },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "readonly",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "required",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | null",
+          },
+          {
+            "name": "tabIndex",
+            "required": false,
+            "type": "number | null",
+          },
+          {
+            "name": "aria-label",
+            "required": false,
+            "type": "string | null",
+          },
+          {
+            "name": "aria-labelledby",
+            "required": false,
+            "type": "string | null",
+          },
+          {
+            "name": "aria-describedby",
+            "required": false,
+            "type": "string | null",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "brn-radio",
+      },
+      "BrnRadioButton": {
+        "exportAs": "brnRadioButton",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "button[brnRadioButton]",
+      },
+      "BrnRadioGroup": {
+        "exportAs": "brnRadioGroup",
+        "inputs": [
+          {
+            "name": "orientation",
+            "required": false,
+            "type": "BrnOrientation | null",
+          },
+          {
+            "name": "compareWith",
+            "required": false,
+            "type": "BrnRadioCompareWith<T>",
+          },
+          {
+            "name": "aria-invalid",
+            "required": false,
+            "type": "boolean | undefined",
+          },
+          {
+            "name": "aria-label",
+            "required": false,
+            "type": "string | null",
+          },
+          {
+            "name": "aria-labelledby",
+            "required": false,
+            "type": "string | null",
+          },
+          {
+            "name": "aria-describedby",
+            "required": false,
+            "type": "string | null",
+          },
+          {
+            "name": "value",
+            "required": false,
+            "type": "Value | undefined",
+          },
+          {
+            "name": "defaultValue",
+            "required": false,
+            "type": "Value",
+          },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "readonly",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "required",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | null",
+          },
+          {
+            "name": "name",
+            "required": false,
+            "type": "string | null",
+          },
+          {
+            "name": "form",
+            "required": false,
+            "type": "string | null",
+          },
+          {
+            "name": "dir",
+            "required": false,
+            "type": "BrnTextDirection | null",
+          },
+        ],
+        "models": [],
+        "outputs": [
+          {
+            "name": "valueChange",
+            "type": "Value",
+          },
+          {
+            "name": "valueChangeDetails",
+            "type": "BrnFormControlChangeDetails<Value>",
+          },
+          {
+            "name": "touched",
+            "type": "void",
+          },
+        ],
+        "selector": "[brnRadioGroup]",
+      },
+      "BrnRadioIndicator": {
+        "exportAs": "brnRadioIndicator",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnRadioIndicator],brn-radio-indicator",
+      },
+      "BrnRadioIndicatorPresence": {
+        "exportAs": "brnRadioIndicatorPresence",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "ng-template[brnRadioIndicatorPresence]",
+      },
+      "BrnRadioInput": {
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "brn-radio-input",
+      },
+      "BrnRadioPart": {
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnRadioPart]",
+      },
+      "BrnRadioRoot": {
+        "exportAs": "brnRadioRoot",
+        "inputs": [
+          {
+            "name": "value",
+            "required": true,
+            "type": "T",
+          },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "readonly",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "required",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | null",
+          },
+          {
+            "name": "tabIndex",
+            "required": false,
+            "type": "number | null",
+          },
+          {
+            "name": "aria-label",
+            "required": false,
+            "type": "string | null",
+          },
+          {
+            "name": "aria-labelledby",
+            "required": false,
+            "type": "string | null",
+          },
+          {
+            "name": "aria-describedby",
+            "required": false,
+            "type": "string | null",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnRadioRoot]",
+      },
+    },
+    "helm": {
+      "HlmRadio": {
+        "exportAs": "hlmRadio",
+        "inputs": [
+          {
+            "name": "class",
+            "required": false,
+            "type": "ClassValue",
+          },
+          {
+            "name": "value",
+            "required": true,
+            "type": "T",
+          },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "readonly",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "required",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | null",
+          },
+          {
+            "name": "tabIndex",
+            "required": false,
+            "type": "number | null",
+          },
+          {
+            "name": "aria-label",
+            "required": false,
+            "type": "string | null",
+          },
+          {
+            "name": "aria-labelledby",
+            "required": false,
+            "type": "string | null",
+          },
+          {
+            "name": "aria-describedby",
+            "required": false,
+            "type": "string | null",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "hlm-radio",
+      },
+      "HlmRadioGroup": {
+        "exportAs": "hlmRadioGroup",
+        "inputs": [
+          {
+            "name": "orientation",
+            "required": false,
+            "type": "BrnOrientation | null",
+          },
+          {
+            "name": "compareWith",
+            "required": false,
+            "type": "BrnRadioCompareWith<T>",
+          },
+          {
+            "name": "aria-invalid",
+            "required": false,
+            "type": "boolean | undefined",
+          },
+          {
+            "name": "aria-label",
+            "required": false,
+            "type": "string | null",
+          },
+          {
+            "name": "aria-labelledby",
+            "required": false,
+            "type": "string | null",
+          },
+          {
+            "name": "aria-describedby",
+            "required": false,
+            "type": "string | null",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmRadioGroup],hlm-radio-group",
+      },
+    },
+  },
   "resizable": {
     "brain": {
       "BrnResizableGroup": {
@@ -12333,6 +15797,294 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
         ],
         "models": [],
         "outputs": [],
+        "selector": "[hlmResizablePanel],hlm-resizable-panel",
+      },
+    },
+  },
+  "resizable-next": {
+    "brain": {
+      "BrnResizableGroup": {
+        "exportAs": "brnResizableGroup",
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | null",
+          },
+          {
+            "name": "orientation",
+            "required": false,
+            "type": "BrnOrientation",
+          },
+          {
+            "name": "layout",
+            "required": false,
+            "type": "readonly number[]",
+          },
+          {
+            "name": "defaultLayout",
+            "required": false,
+            "type": "BrnLayout | null",
+          },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "disableCursor",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "keyboardResizeBy",
+            "required": false,
+            "type": "number",
+          },
+          {
+            "name": "resizeTargetMinimumSize",
+            "required": false,
+            "type": "BrnResizeTargetMinimumSize",
+          },
+          {
+            "name": "autoSaveId",
+            "required": false,
+            "type": "string | null",
+          },
+          {
+            "name": "storage",
+            "required": false,
+            "type": "BrnLayoutStorage | null",
+          },
+        ],
+        "models": [],
+        "outputs": [
+          {
+            "name": "layoutChange",
+            "type": "readonly number[]",
+          },
+          {
+            "name": "layoutChanged",
+            "type": "readonly number[]",
+          },
+          {
+            "name": "dragStart",
+            "type": "void",
+          },
+          {
+            "name": "dragEnd",
+            "type": "void",
+          },
+        ],
+        "selector": "brn-resizable-group, [brnResizableGroup]",
+      },
+      "BrnResizableHandle": {
+        "exportAs": "brnResizableHandle",
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | null",
+          },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "withHandle",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "brn-resizable-handle, [brnResizableHandle], [brnResizeHandle]",
+      },
+      "BrnResizablePanel": {
+        "exportAs": "brnResizablePanel",
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | null",
+          },
+          {
+            "name": "defaultSize",
+            "required": false,
+            "type": "BrnPanelSize | null",
+          },
+          {
+            "name": "minSize",
+            "required": false,
+            "type": "BrnPanelSize",
+          },
+          {
+            "name": "maxSize",
+            "required": false,
+            "type": "BrnPanelSize",
+          },
+          {
+            "name": "collapsedSize",
+            "required": false,
+            "type": "BrnPanelSize",
+          },
+          {
+            "name": "collapsible",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
+        "models": [],
+        "outputs": [
+          {
+            "name": "resized",
+            "type": "BrnPanelResize",
+          },
+        ],
+        "selector": "brn-resizable-panel, [brnResizablePanel]",
+      },
+    },
+    "helm": {
+      "HlmResizableGroup": {
+        "exportAs": "hlmResizableGroup",
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | null",
+          },
+          {
+            "name": "orientation",
+            "required": false,
+            "type": "BrnOrientation",
+          },
+          {
+            "name": "layout",
+            "required": false,
+            "type": "readonly number[]",
+          },
+          {
+            "name": "defaultLayout",
+            "required": false,
+            "type": "BrnLayout | null",
+          },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "disableCursor",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "keyboardResizeBy",
+            "required": false,
+            "type": "number",
+          },
+          {
+            "name": "autoSaveId",
+            "required": false,
+            "type": "string | null",
+          },
+          {
+            "name": "storage",
+            "required": false,
+            "type": "BrnLayoutStorage | null",
+          },
+          {
+            "name": "resizeTargetMinimumSize",
+            "required": false,
+            "type": "BrnResizeTargetMinimumSize",
+          },
+        ],
+        "models": [],
+        "outputs": [
+          {
+            "name": "layoutChange",
+            "type": "readonly number[]",
+          },
+          {
+            "name": "layoutChanged",
+            "type": "readonly number[]",
+          },
+          {
+            "name": "dragStart",
+            "type": "void",
+          },
+          {
+            "name": "dragEnd",
+            "type": "void",
+          },
+        ],
+        "selector": "[hlmResizableGroup],hlm-resizable-group",
+      },
+      "HlmResizableHandle": {
+        "exportAs": "hlmResizableHandle",
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | null",
+          },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "withHandle",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "hlm-resizable-handle, [hlmResizableHandle]",
+      },
+      "HlmResizablePanel": {
+        "exportAs": "hlmResizablePanel",
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | null",
+          },
+          {
+            "name": "defaultSize",
+            "required": false,
+            "type": "BrnPanelSize | null",
+          },
+          {
+            "name": "minSize",
+            "required": false,
+            "type": "BrnPanelSize",
+          },
+          {
+            "name": "maxSize",
+            "required": false,
+            "type": "BrnPanelSize",
+          },
+          {
+            "name": "collapsedSize",
+            "required": false,
+            "type": "BrnPanelSize",
+          },
+          {
+            "name": "collapsible",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
+        "models": [],
+        "outputs": [
+          {
+            "name": "resized",
+            "type": "BrnPanelResize",
+          },
+        ],
         "selector": "[hlmResizablePanel],hlm-resizable-panel",
       },
     },
@@ -12923,6 +16675,48 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
       },
     },
   },
+  "separator-next": {
+    "brain": {
+      "BrnSeparator": {
+        "exportAs": "brnSeparator",
+        "inputs": [
+          {
+            "name": "orientation",
+            "required": false,
+            "type": "BrnSeparatorOrientation",
+          },
+          {
+            "name": "decorative",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnSeparator],brn-separator",
+      },
+    },
+    "helm": {
+      "HlmSeparator": {
+        "exportAs": "hlmSeparator",
+        "inputs": [
+          {
+            "name": "orientation",
+            "required": false,
+            "type": "BrnSeparatorOrientation",
+          },
+          {
+            "name": "decorative",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmSeparator],hlm-separator",
+      },
+    },
+  },
   "sheet": {
     "brain": {
       "BrnSheet": {
@@ -13317,6 +17111,203 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
         "models": [],
         "outputs": [],
         "selector": "button[hlmSheetTrigger]",
+      },
+    },
+  },
+  "sheet-next": {
+    "brain": {
+      "BrnSheet": {
+        "exportAs": "brnSheet",
+        "inputs": [
+          {
+            "name": "disablePointerDismissal",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "closeOnEscape",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "initialFocus",
+            "required": false,
+            "type": "BrnInitialFocus",
+          },
+          {
+            "name": "dialogRole",
+            "required": false,
+            "type": "BrnDialogRole",
+          },
+          {
+            "name": "triggerRemoved",
+            "required": false,
+            "type": "BrnDialogTriggerRemoved",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnSheet],brn-sheet",
+      },
+      "BrnSheetClose": {
+        "exportAs": "brnSheetClose",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnSheetClose]",
+      },
+      "BrnSheetContent": {
+        "exportAs": "brnSheetContent",
+        "inputs": [
+          {
+            "name": "side",
+            "required": false,
+            "type": "BrnSide",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnSheetContent]",
+      },
+      "BrnSheetDescription": {
+        "exportAs": "brnSheetDescription",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnSheetDescription]",
+      },
+      "BrnSheetPortal": {
+        "inputs": [
+          {
+            "name": "brnSheetPortalContext",
+            "required": false,
+            "type": "TContext | undefined",
+          },
+          {
+            "name": "brnSheetPortalHandle",
+            "required": false,
+            "type": "BrnPopoverHandle<TPayload> | undefined",
+          },
+          {
+            "name": "brnSheetPortalContainer",
+            "required": false,
+            "type": "BrnPopoverContainer",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnSheetPortal]",
+      },
+      "BrnSheetTitle": {
+        "exportAs": "brnSheetTitle",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnSheetTitle]",
+      },
+      "BrnSheetTrigger": {
+        "exportAs": "brnSheetTrigger",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnSheetTrigger]",
+      },
+    },
+    "helm": {
+      "HlmSheet": {
+        "exportAs": "hlmSheet",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmSheet],hlm-sheet",
+      },
+      "HlmSheetClose": {
+        "exportAs": "hlmSheetClose",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmSheetClose]",
+      },
+      "HlmSheetContent": {
+        "exportAs": "hlmSheetContent",
+        "inputs": [
+          {
+            "name": "showCloseButton",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "closeLabel",
+            "required": false,
+            "type": "unknown",
+          },
+          {
+            "name": "side",
+            "required": false,
+            "type": "BrnSide",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "hlm-sheet-content",
+      },
+      "HlmSheetDescription": {
+        "exportAs": "hlmSheetDescription",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmSheetDescription]",
+      },
+      "HlmSheetFooter": {
+        "exportAs": "hlmSheetFooter",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmSheetFooter],hlm-sheet-footer",
+      },
+      "HlmSheetHeader": {
+        "exportAs": "hlmSheetHeader",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmSheetHeader],hlm-sheet-header",
+      },
+      "HlmSheetPortal": {
+        "exportAs": "hlmSheetPortal",
+        "inputs": [
+          {
+            "name": "hlmSheetPortalContext",
+            "required": false,
+            "type": "TContext | undefined",
+          },
+          {
+            "name": "hlmSheetPortalHandle",
+            "required": false,
+            "type": "BrnPopoverHandle<TPayload> | undefined",
+          },
+          {
+            "name": "hlmSheetPortalContainer",
+            "required": false,
+            "type": "BrnPopoverContainer",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmSheetPortal]",
+      },
+      "HlmSheetTitle": {
+        "exportAs": "hlmSheetTitle",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmSheetTitle]",
+      },
+      "HlmSheetTrigger": {
+        "exportAs": "hlmSheetTrigger",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmSheetTrigger]",
       },
     },
   },
@@ -14346,6 +18337,272 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
       },
     },
   },
+  "switch-next": {
+    "brain": {
+      "BrnSwitch": {
+        "exportAs": "brnSwitch",
+        "inputs": [
+          {
+            "name": "class",
+            "required": false,
+            "type": "string | null",
+          },
+          {
+            "name": "hostStyles",
+            "required": false,
+            "type": "string",
+          },
+          {
+            "name": "size",
+            "required": false,
+            "type": "BrnSwitchSize",
+          },
+          {
+            "name": "value",
+            "required": false,
+            "type": "string | null",
+          },
+          {
+            "name": "uncheckedValue",
+            "required": false,
+            "type": "string | null",
+          },
+          {
+            "name": "forceInvalid",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "toggleOnEnter",
+            "required": false,
+            "type": "boolean | undefined",
+          },
+          {
+            "name": "tabIndex",
+            "required": false,
+            "type": "number",
+          },
+          {
+            "name": "aria-label",
+            "required": false,
+            "type": "string | null",
+          },
+          {
+            "name": "aria-labelledby",
+            "required": false,
+            "type": "string | null",
+          },
+          {
+            "name": "aria-describedby",
+            "required": false,
+            "type": "string | null",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "brn-switch",
+      },
+      "BrnSwitchButton": {
+        "exportAs": "brnSwitchButton",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "button[brnSwitchButton]",
+      },
+      "BrnSwitchInputs": {
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "brn-switch-inputs",
+      },
+      "BrnSwitchPart": {
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnSwitchPart]",
+      },
+      "BrnSwitchRoot": {
+        "exportAs": "brnSwitchRoot",
+        "inputs": [
+          {
+            "name": "size",
+            "required": false,
+            "type": "BrnSwitchSize",
+          },
+          {
+            "name": "value",
+            "required": false,
+            "type": "string | null",
+          },
+          {
+            "name": "uncheckedValue",
+            "required": false,
+            "type": "string | null",
+          },
+          {
+            "name": "forceInvalid",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "toggleOnEnter",
+            "required": false,
+            "type": "boolean | undefined",
+          },
+          {
+            "name": "tabIndex",
+            "required": false,
+            "type": "number",
+          },
+          {
+            "name": "aria-label",
+            "required": false,
+            "type": "string | null",
+          },
+          {
+            "name": "aria-labelledby",
+            "required": false,
+            "type": "string | null",
+          },
+          {
+            "name": "aria-describedby",
+            "required": false,
+            "type": "string | null",
+          },
+          {
+            "name": "checked",
+            "required": false,
+            "type": "Value | undefined",
+          },
+          {
+            "name": "defaultChecked",
+            "required": false,
+            "type": "Value",
+          },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "readonly",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "required",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | null",
+          },
+          {
+            "name": "name",
+            "required": false,
+            "type": "string | null",
+          },
+          {
+            "name": "form",
+            "required": false,
+            "type": "string | null",
+          },
+        ],
+        "models": [],
+        "outputs": [
+          {
+            "name": "checkedChange",
+            "type": "Value",
+          },
+          {
+            "name": "checkedChangeDetails",
+            "type": "BrnFormControlChangeDetails<Value>",
+          },
+          {
+            "name": "touched",
+            "type": "void",
+          },
+        ],
+        "selector": "[brnSwitchRoot]",
+      },
+      "BrnSwitchThumb": {
+        "exportAs": "brnSwitchThumb",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnSwitchThumb],brn-switch-thumb",
+      },
+    },
+    "helm": {
+      "HlmSwitch": {
+        "exportAs": "hlmSwitch",
+        "inputs": [
+          {
+            "name": "class",
+            "required": false,
+            "type": "ClassValue",
+          },
+          {
+            "name": "size",
+            "required": false,
+            "type": "BrnSwitchSize",
+          },
+          {
+            "name": "value",
+            "required": false,
+            "type": "string | null",
+          },
+          {
+            "name": "uncheckedValue",
+            "required": false,
+            "type": "string | null",
+          },
+          {
+            "name": "forceInvalid",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "toggleOnEnter",
+            "required": false,
+            "type": "boolean | undefined",
+          },
+          {
+            "name": "tabIndex",
+            "required": false,
+            "type": "number",
+          },
+          {
+            "name": "aria-label",
+            "required": false,
+            "type": "string | null",
+          },
+          {
+            "name": "aria-labelledby",
+            "required": false,
+            "type": "string | null",
+          },
+          {
+            "name": "aria-describedby",
+            "required": false,
+            "type": "string | null",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "hlm-switch",
+      },
+      "HlmSwitchThumb": {
+        "exportAs": "hlmSwitchThumb",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmSwitchThumb],hlm-switch-thumb",
+      },
+    },
+  },
   "table": {
     "helm": {
       "HlmCaption": {
@@ -14618,6 +18875,388 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "name": "disabled",
             "required": false,
             "type": "boolean",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmTabsTrigger]",
+      },
+    },
+  },
+  "tabs-next": {
+    "brain": {
+      "BrnTabs": {
+        "exportAs": "brnTabs",
+        "inputs": [
+          {
+            "name": "brnTabs",
+            "required": false,
+            "type": "T | null | undefined",
+          },
+          {
+            "name": "defaultValue",
+            "required": false,
+            "type": "T | null | undefined",
+          },
+          {
+            "name": "orientation",
+            "required": false,
+            "type": "BrnTabsOrientation",
+          },
+          {
+            "name": "activationMode",
+            "required": false,
+            "type": "BrnTabsActivationMode",
+          },
+        ],
+        "models": [],
+        "outputs": [
+          {
+            "name": "brnTabsChange",
+            "type": "T | null",
+          },
+          {
+            "name": "valueChangeDetails",
+            "type": "BrnTabsChangeDetails<T>",
+          },
+          {
+            "name": "tabActivated",
+            "type": "T",
+          },
+        ],
+        "selector": "[brnTabs]",
+      },
+      "BrnTabsContent": {
+        "exportAs": "brnTabsContent",
+        "inputs": [
+          {
+            "name": "brnTabsContent",
+            "required": false,
+            "type": "T | undefined",
+          },
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | null",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnTabsContent]",
+      },
+      "BrnTabsContentLazy": {
+        "exportAs": "brnTabsContentLazy",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "ng-template[brnTabsContentLazy]",
+      },
+      "BrnTabsIndicator": {
+        "exportAs": "brnTabsIndicator",
+        "inputs": [
+          {
+            "name": "renderBeforeHydration",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnTabsIndicator]",
+      },
+      "BrnTabsList": {
+        "exportAs": "brnTabsList",
+        "inputs": [
+          {
+            "name": "activateOnFocus",
+            "required": false,
+            "type": "boolean | null",
+          },
+          {
+            "name": "loopFocus",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnTabsList]",
+      },
+      "BrnTabsPaginatedContent": {
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnTabsPaginatedContent]",
+      },
+      "BrnTabsPaginatedList": {
+        "exportAs": "brnTabsPaginatedList",
+        "inputs": [
+          {
+            "name": "disablePagination",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "activateOnFocus",
+            "required": false,
+            "type": "boolean | null",
+          },
+        ],
+        "models": [],
+        "outputs": [
+          {
+            "name": "selectFocusedIndex",
+            "type": "number",
+          },
+          {
+            "name": "indexFocused",
+            "type": "number",
+          },
+        ],
+        "selector": "[brnTabsPaginatedList]",
+      },
+      "BrnTabsPaginatedTrack": {
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnTabsPaginatedTrack]",
+      },
+      "BrnTabsPaginatedViewport": {
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnTabsPaginatedViewport]",
+      },
+      "BrnTabsPaginator": {
+        "exportAs": "brnTabsPaginator",
+        "inputs": [
+          {
+            "name": "brnTabsPaginator",
+            "required": true,
+            "type": "BrnTabsScrollDirection",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "button[brnTabsPaginator]",
+      },
+      "BrnTabsPresence": {
+        "exportAs": "brnTabsPresence",
+        "inputs": [
+          {
+            "name": "brnTabsPresence",
+            "required": true,
+            "type": "T",
+          },
+          {
+            "name": "brnTabsPresenceKeepMounted",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "ng-template[brnTabsPresence]",
+      },
+      "BrnTabsTrigger": {
+        "exportAs": "brnTabsTrigger",
+        "inputs": [
+          {
+            "name": "brnTabsTrigger",
+            "required": true,
+            "type": "T",
+          },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | null",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnTabsTrigger]",
+      },
+    },
+    "helm": {
+      "HlmTabs": {
+        "exportAs": "hlmTabs",
+        "inputs": [
+          {
+            "name": "tab",
+            "required": false,
+            "type": "T | null | undefined",
+          },
+          {
+            "name": "defaultValue",
+            "required": false,
+            "type": "T | null | undefined",
+          },
+          {
+            "name": "orientation",
+            "required": false,
+            "type": "BrnTabsOrientation",
+          },
+          {
+            "name": "activationMode",
+            "required": false,
+            "type": "BrnTabsActivationMode",
+          },
+        ],
+        "models": [],
+        "outputs": [
+          {
+            "name": "tabChange",
+            "type": "T | null",
+          },
+          {
+            "name": "valueChangeDetails",
+            "type": "BrnTabsChangeDetails<T>",
+          },
+          {
+            "name": "tabActivated",
+            "type": "T",
+          },
+        ],
+        "selector": "[hlmTabs],hlm-tabs",
+      },
+      "HlmTabsContent": {
+        "exportAs": "hlmTabsContent",
+        "inputs": [
+          {
+            "name": "hlmTabsContent",
+            "required": false,
+            "type": "T | undefined",
+          },
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | null",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmTabsContent]",
+      },
+      "HlmTabsContentLazy": {
+        "exportAs": "hlmTabsContentLazy",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "ng-template[hlmTabsContentLazy]",
+      },
+      "HlmTabsIndicator": {
+        "exportAs": "hlmTabsIndicator",
+        "inputs": [
+          {
+            "name": "renderBeforeHydration",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmTabsIndicator],hlm-tabs-indicator",
+      },
+      "HlmTabsList": {
+        "exportAs": "hlmTabsList",
+        "inputs": [
+          {
+            "name": "variant",
+            "required": false,
+            "type": "ListVariants['variant']",
+          },
+          {
+            "name": "activateOnFocus",
+            "required": false,
+            "type": "boolean | null",
+          },
+          {
+            "name": "loopFocus",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmTabsList],hlm-tabs-list",
+      },
+      "HlmTabsPaginatedList": {
+        "exportAs": "hlmTabsPaginatedList",
+        "inputs": [
+          {
+            "name": "tabListClass",
+            "required": false,
+            "type": "ClassValue",
+          },
+          {
+            "name": "paginationButtonClass",
+            "required": false,
+            "type": "ClassValue",
+          },
+          {
+            "name": "disablePagination",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "activateOnFocus",
+            "required": false,
+            "type": "boolean | null",
+          },
+        ],
+        "models": [],
+        "outputs": [
+          {
+            "name": "selectFocusedIndex",
+            "type": "number",
+          },
+          {
+            "name": "indexFocused",
+            "type": "number",
+          },
+        ],
+        "selector": "hlm-paginated-tabs-list",
+      },
+      "HlmTabsPresence": {
+        "exportAs": "hlmTabsPresence",
+        "inputs": [
+          {
+            "name": "hlmTabsPresence",
+            "required": true,
+            "type": "T",
+          },
+          {
+            "name": "hlmTabsPresenceKeepMounted",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "ng-template[hlmTabsPresence]",
+      },
+      "HlmTabsTrigger": {
+        "exportAs": "hlmTabsTrigger",
+        "inputs": [
+          {
+            "name": "hlmTabsTrigger",
+            "required": true,
+            "type": "T",
+          },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | null",
           },
         ],
         "models": [],
@@ -14969,6 +19608,241 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
       },
     },
   },
+  "toggle-group-next": {
+    "brain": {
+      "BrnToggleGroup": {
+        "exportAs": "brnToggleGroup",
+        "inputs": [
+          {
+            "name": "multiple",
+            "required": false,
+            "type": "boolean | undefined",
+          },
+          {
+            "name": "nullable",
+            "required": false,
+            "type": "boolean | undefined",
+          },
+          {
+            "name": "orientation",
+            "required": false,
+            "type": "BrnOrientation | undefined",
+          },
+          {
+            "name": "loopFocus",
+            "required": false,
+            "type": "boolean | undefined",
+          },
+          {
+            "name": "compareWith",
+            "required": false,
+            "type": "BrnToggleGroupCompare<T>",
+          },
+          {
+            "name": "value",
+            "required": false,
+            "type": "Value | undefined",
+          },
+          {
+            "name": "defaultValue",
+            "required": false,
+            "type": "Value",
+          },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
+        "models": [],
+        "outputs": [
+          {
+            "name": "valueChange",
+            "type": "Value",
+          },
+          {
+            "name": "valueChangeDetails",
+            "type": "BrnFormControlChangeDetails<Value>",
+          },
+        ],
+        "selector": "[brnToggleGroup],brn-toggle-group",
+      },
+    },
+    "helm": {
+      "HlmToggleGroup": {
+        "exportAs": "hlmToggleGroup",
+        "inputs": [
+          {
+            "name": "variant",
+            "required": false,
+            "type": "ToggleVariants['variant']",
+          },
+          {
+            "name": "size",
+            "required": false,
+            "type": "ToggleVariants['size']",
+          },
+          {
+            "name": "spacing",
+            "required": false,
+            "type": "number",
+          },
+          {
+            "name": "multiple",
+            "required": false,
+            "type": "boolean | undefined",
+          },
+          {
+            "name": "nullable",
+            "required": false,
+            "type": "boolean | undefined",
+          },
+          {
+            "name": "orientation",
+            "required": false,
+            "type": "BrnOrientation | undefined",
+          },
+          {
+            "name": "loopFocus",
+            "required": false,
+            "type": "boolean | undefined",
+          },
+          {
+            "name": "compareWith",
+            "required": false,
+            "type": "BrnToggleGroupCompare<T>",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmToggleGroup],hlm-toggle-group",
+      },
+      "HlmToggleGroupItem": {
+        "exportAs": "hlmToggleGroupItem",
+        "inputs": [
+          {
+            "name": "variant",
+            "required": false,
+            "type": "ToggleVariants['variant']",
+          },
+          {
+            "name": "size",
+            "required": false,
+            "type": "ToggleVariants['size']",
+          },
+          {
+            "name": "value",
+            "required": false,
+            "type": "T | undefined",
+          },
+          {
+            "name": "aria-label",
+            "required": false,
+            "type": "string | null",
+          },
+          {
+            "name": "type",
+            "required": false,
+            "type": "BrnToggleType",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "button[hlmToggleGroupItem]",
+      },
+    },
+  },
+  "toggle-next": {
+    "brain": {
+      "BrnToggle": {
+        "exportAs": "brnToggle",
+        "inputs": [
+          {
+            "name": "value",
+            "required": false,
+            "type": "T | undefined",
+          },
+          {
+            "name": "type",
+            "required": false,
+            "type": "BrnToggleType",
+          },
+          {
+            "name": "aria-label",
+            "required": false,
+            "type": "string | null",
+          },
+          {
+            "name": "pressed",
+            "required": false,
+            "type": "Value | undefined",
+          },
+          {
+            "name": "defaultPressed",
+            "required": false,
+            "type": "Value",
+          },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | null",
+          },
+        ],
+        "models": [],
+        "outputs": [
+          {
+            "name": "pressedChange",
+            "type": "Value",
+          },
+          {
+            "name": "pressedChangeDetails",
+            "type": "BrnFormControlChangeDetails<Value>",
+          },
+        ],
+        "selector": "button[brnToggle]",
+      },
+    },
+    "helm": {
+      "HlmToggle": {
+        "exportAs": "hlmToggle",
+        "inputs": [
+          {
+            "name": "variant",
+            "required": false,
+            "type": "ToggleVariants['variant']",
+          },
+          {
+            "name": "size",
+            "required": false,
+            "type": "ToggleVariants['size']",
+          },
+          {
+            "name": "value",
+            "required": false,
+            "type": "T | undefined",
+          },
+          {
+            "name": "aria-label",
+            "required": false,
+            "type": "string | null",
+          },
+          {
+            "name": "type",
+            "required": false,
+            "type": "BrnToggleType",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "button[hlmToggle]",
+      },
+    },
+  },
   "tooltip": {
     "brain": {
       "BrnTooltip": {
@@ -15105,6 +19979,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "type": "boolean | undefined",
           },
           {
+            "name": "trackCursorAxis",
+            "required": false,
+            "type": "BrnTooltipCursorAxis",
+          },
+          {
             "name": "open",
             "required": false,
             "type": "boolean | undefined",
@@ -15127,27 +20006,52 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "side",
             "required": false,
-            "type": "BrnSide | undefined",
+            "type": "Setting<'side'>",
           },
           {
             "name": "align",
             "required": false,
-            "type": "BrnAlign | undefined",
+            "type": "Setting<'align'>",
           },
           {
             "name": "sideOffset",
             "required": false,
-            "type": "number | undefined",
+            "type": "Setting<'sideOffset'>",
           },
           {
             "name": "alignOffset",
             "required": false,
-            "type": "number | undefined",
+            "type": "Setting<'alignOffset'>",
           },
           {
             "name": "collisionPadding",
             "required": false,
-            "type": "number | undefined",
+            "type": "Setting<'collisionPadding'>",
+          },
+          {
+            "name": "sideCollision",
+            "required": false,
+            "type": "Setting<'sideCollision'>",
+          },
+          {
+            "name": "alignCollision",
+            "required": false,
+            "type": "Setting<'alignCollision'>",
+          },
+          {
+            "name": "fallbackAxisSide",
+            "required": false,
+            "type": "Setting<'fallbackAxisSide'>",
+          },
+          {
+            "name": "arrowPadding",
+            "required": false,
+            "type": "Setting<'arrowPadding'>",
+          },
+          {
+            "name": "trackPosition",
+            "required": false,
+            "type": "boolean | undefined",
           },
           {
             "name": "keepMounted",
@@ -15178,7 +20082,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           },
           {
             "name": "openChangeDetails",
-            "type": "BrnTooltipChangeDetails",
+            "type": "BrnPopoverChangeDetails",
           },
           {
             "name": "openChangeComplete",
@@ -15202,6 +20106,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "required": false,
             "type": "string | undefined",
           },
+          {
+            "name": "positionerClass",
+            "required": false,
+            "type": "string",
+          },
         ],
         "models": [],
         "outputs": [],
@@ -15218,6 +20127,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "name": "brnTooltipPortalHandle",
             "required": false,
             "type": "BrnPopoverHandle<TPayload> | undefined",
+          },
+          {
+            "name": "brnTooltipPortalContainer",
+            "required": false,
+            "type": "BrnPopoverContainer",
           },
         ],
         "models": [],
@@ -15253,6 +20167,16 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "type": "boolean",
           },
           {
+            "name": "showOnOverflow",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "useTextContent",
+            "required": false,
+            "type": "boolean | undefined",
+          },
+          {
             "name": "handle",
             "required": false,
             "type": "BrnPopoverHandle<Payload> | undefined",
@@ -15266,6 +20190,19 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
         "models": [],
         "outputs": [],
         "selector": "[brnTooltipTrigger]",
+      },
+      "BrnTooltipViewport": {
+        "exportAs": "brnTooltipViewport",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnTooltipViewport]",
+      },
+      "BrnTooltipViewportContent": {
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnTooltipViewportContent]",
       },
     },
     "helm": {
@@ -15282,22 +20219,14 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "required": false,
             "type": "boolean | undefined",
           },
+          {
+            "name": "trackCursorAxis",
+            "required": false,
+            "type": "BrnTooltipCursorAxis",
+          },
         ],
         "models": [],
-        "outputs": [
-          {
-            "name": "openChange",
-            "type": "boolean",
-          },
-          {
-            "name": "openChangeDetails",
-            "type": "BrnTooltipChangeDetails",
-          },
-          {
-            "name": "openChangeComplete",
-            "type": "boolean",
-          },
-        ],
+        "outputs": [],
         "selector": "[hlmTooltip]",
       },
       "HlmTooltipArrow": {
@@ -15314,6 +20243,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "name": "id",
             "required": false,
             "type": "string | undefined",
+          },
+          {
+            "name": "positionerClass",
+            "required": false,
+            "type": "string",
           },
         ],
         "models": [],
@@ -15332,6 +20266,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "name": "hlmTooltipPortalHandle",
             "required": false,
             "type": "BrnPopoverHandle<TPayload> | undefined",
+          },
+          {
+            "name": "hlmTooltipPortalContainer",
+            "required": false,
+            "type": "BrnPopoverContainer",
           },
         ],
         "models": [],
@@ -15365,6 +20304,16 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "name": "closeOnClick",
             "required": false,
             "type": "boolean",
+          },
+          {
+            "name": "showOnOverflow",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "useTextContent",
+            "required": false,
+            "type": "boolean | undefined",
           },
           {
             "name": "handle",

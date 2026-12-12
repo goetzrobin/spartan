@@ -1,8 +1,9 @@
+import type { BrnOrientation, BrnSequenceMove } from '@spartan-ng/brain/core';
 import type { BrnSide } from '@spartan-ng/brain/popover-next';
 
-export type BrnMenuOrientation = 'vertical' | 'horizontal';
+export type BrnMenuOrientation = BrnOrientation;
 
-export type BrnMenuMove = 'next' | 'previous' | 'first' | 'last';
+export type BrnMenuMove = BrnSequenceMove;
 
 export type BrnMenuKeyAction = BrnMenuMove | 'open-submenu' | 'close-submenu';
 

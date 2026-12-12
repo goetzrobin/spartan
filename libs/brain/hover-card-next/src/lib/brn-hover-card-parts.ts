@@ -2,28 +2,35 @@ import { Directive, ElementRef, type OnDestroy, computed, inject, input } from '
 import {
 	BrnPopover,
 	BrnPopoverArrow,
+	BrnPopoverPopup,
 	BrnPopoverPortal,
 	brnPopoverInstant,
 	brnPopoverPresent,
+	injectBrnPopoverInstantRule,
+	injectBrnPopoverPositionerClass,
+	provideBrnPopoverFamily,
 } from '@spartan-ng/brain/popover-next';
 
 function injectHoverCard(part: string): BrnPopover {
 	const popover = inject(BrnPopover, { optional: true });
-	if (popover === null) throw new Error(`BrnHoverCard: ${part} must be placed inside an element with brnHoverCard.`);
+	if (popover === null) {
+		throw new Error(
+			`BrnHoverCard: ${part} must be placed inside an element with brnHoverCard. ` +
+				'It reads its state from that element. ' +
+				`Fix: wrap ${part} in an element with \`brnHoverCard\`.`,
+		);
+	}
 	return popover;
 }
 
 @Directive({
 	selector: '[brnHoverCardContent]',
 	exportAs: 'brnHoverCardContent',
+	providers: [provideBrnPopoverFamily('brnHoverCard')],
+	hostDirectives: [BrnPopoverPopup],
 	host: {
 		tabindex: '-1',
 		'[id]': '_popover.contentId()',
-		'[attr.data-open]': '_popover.isOpen() ? "" : null',
-		'[attr.data-closed]': '_popover.isOpen() ? null : ""',
-		'[attr.data-starting-style]': '_popover.startingStyle() ? "" : null',
-		'[attr.data-ending-style]': '_popover.endingStyle() ? "" : null',
-		'[style.position]': '"fixed"',
 		'[attr.data-instant]': '_instant()',
 		'(pointerenter)': 'onPointerEnter($event)',
 		'(pointerleave)': 'onPointerLeave($event)',
@@ -33,10 +40,12 @@ function injectHoverCard(part: string): BrnPopover {
 export class BrnHoverCardContent implements OnDestroy {
 	protected readonly _popover = injectHoverCard('brnHoverCardContent');
 	public readonly id = input<string | undefined>(undefined);
-	protected readonly _instant = computed(() => brnPopoverInstant(this._popover.api.state()));
+	public readonly positionerClass = input<string>(injectBrnPopoverPositionerClass());
+	private readonly _rule = injectBrnPopoverInstantRule();
+	protected readonly _instant = computed(() => brnPopoverInstant(this._popover.api.state(), this._rule));
 	private readonly _unregister = this._popover.parts.registerContent(
 		inject<ElementRef<HTMLElement>>(ElementRef).nativeElement,
-		this.id,
+		{ id: this.id, instant: this._instant, positionerClass: this.positionerClass },
 	);
 
 	private _hovered = false;
@@ -74,6 +83,7 @@ export class BrnHoverCardContent implements OnDestroy {
 			inputs: [
 				'brnPopoverPortalContext: brnHoverCardPortalContext',
 				'brnPopoverPortalHandle: brnHoverCardPortalHandle',
+				'brnPopoverPortalContainer: brnHoverCardPortalContainer',
 			],
 		},
 	],

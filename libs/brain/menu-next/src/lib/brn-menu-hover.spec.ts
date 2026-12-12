@@ -121,7 +121,7 @@ describe('BrnMenu items under the pointer', () => {
 		await settle(fixture, 30);
 		expect(find('submenu')).not.toBeNull();
 		get('email').focus();
-		expect(get('submenu').getAttribute('data-side')).toBe('right');
+		expect(get('submenu').getAttribute('data-side')).toBe('inline-end');
 		const share = get('share').getBoundingClientRect();
 		const exit = { x: share.right - 30, y: share.bottom - 1 };
 		pointer('pointerleave', get('share'), exit, get('rename'));

@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { itemAt } from '@spartan-ng/brain/testing';
 import { userEvent } from 'vitest/browser';
 import { BrnNavigationMenuImports } from '../index';
 import { find, focused, get, settle } from './brn-navigation-menu-testing';
@@ -128,11 +129,11 @@ describe('BrnNavigationMenu', () => {
 	async function escapeHandled(): Promise<boolean> {
 		const seen: KeyboardEvent[] = [];
 		const record = (event: KeyboardEvent) => seen.push(event);
-		window.addEventListener('keydown', record);
+		document.addEventListener('keydown', record);
 		await press('{Escape}');
-		window.removeEventListener('keydown', record);
+		document.removeEventListener('keydown', record);
 		expect(seen.length).toBe(1);
-		return seen[0].defaultPrevented;
+		return itemAt(seen, 0, 'seen').defaultPrevented;
 	}
 
 	describe('semantics', () => {
@@ -377,12 +378,29 @@ describe('BrnNavigationMenu', () => {
 			expect(focused()).toBe('about');
 		});
 
-		it('Enter, Space and ArrowDown open the content and move focus into it [ngnav-16, ngnav-17, ngnav-18, ngnav-19, old-nav-10, old-nav-12]', async () => {
+		it('Enter, Space and ArrowDown open the content and keep focus on the trigger [ngnav-16, ngnav-17, ngnav-18, ngnav-19, old-nav-10, old-nav-12, nav-123]', async () => {
 			for (const key of ['{Enter}', ' ', '{ArrowDown}']) {
 				await focus('products');
 				await press(key);
+				await new Promise<void>((resolve) => {
+					requestAnimationFrame(() => {
+						resolve();
+					});
+				});
 				expect(find('products-content'), key).not.toBeNull();
-				expect(get('popup').contains(document.activeElement), key).toBe(true);
+				expect(focused(), key).toBe('products');
+				await press('{Escape}');
+				expect(find('popup'), key).toBeNull();
+			}
+		});
+
+		it('ArrowDown or Tab on the open trigger then moves focus to the first link [old-nav-10, old-nav-12]', async () => {
+			for (const key of ['{ArrowDown}', '{Tab}']) {
+				await focus('products');
+				await press('{Enter}');
+				expect(focused(), key).toBe('products');
+				await press(key);
+				expect(focused(), key).toBe('one');
 				await press('{Escape}');
 				expect(find('popup'), key).toBeNull();
 			}
@@ -435,6 +453,11 @@ describe('BrnNavigationMenu', () => {
 			await press('{ArrowRight}');
 			expect(focused()).toBe('one');
 			await press('{Escape}');
+			expect(focused()).toBe('products');
+			await press('{ArrowRight}');
+			await new Promise((resolve) => requestAnimationFrame(resolve));
+			expect(find('products-content')).not.toBeNull();
+			expect(focused()).toBe('products');
 			await press('{ArrowRight}');
 			expect(focused()).toBe('one');
 		});
@@ -473,7 +496,7 @@ describe('BrnNavigationMenu', () => {
 			expect(focused()).toBe('products');
 		});
 
-		it('Tab from the open trigger goes into the content, and Tab past its end closes the menu and moves on [nav-69, nav-70, old-nav-9, old-nav-14, old-nav-17]', async () => {
+		it('Tab from the open trigger goes into the content, past its end moves to the next trigger with the menu open, and closes it once focus leaves the menu [nav-69, nav-70, nav-73, old-nav-9, old-nav-14, old-nav-17]', async () => {
 			await click('products');
 			await focus('products');
 			await press('{Tab}');
@@ -481,8 +504,15 @@ describe('BrnNavigationMenu', () => {
 			await press('{Tab}');
 			expect(focused()).toBe('two');
 			await press('{Tab}');
-			expect(find('popup')).toBeNull();
 			expect(focused()).toBe('docs');
+			expect(find('products-content')).not.toBeNull();
+			await press('{Shift>}{Tab}{/Shift}');
+			expect(focused()).toBe('two');
+			await press('{Tab}');
+			expect(focused()).toBe('docs');
+			await press('{Tab}');
+			expect(focused()).toBe('about');
+			expect(find('popup')).toBeNull();
 		});
 
 		it('Tab past the end of the content skips a disabled next trigger [old-nav-18]', async () => {
@@ -514,7 +544,7 @@ describe('BrnNavigationMenu', () => {
 			await click('products');
 			await click('products');
 			expect(find('popup')).not.toBeNull();
-			expect(get('popup').hidden).toBe(true);
+			expect(get('popup').parentElement?.hidden).toBe(true);
 		});
 	});
 });

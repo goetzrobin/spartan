@@ -1357,8 +1357,8 @@ A family (`describe.for`, `it.each`) is one line.
 
 21. `menu-481` **uses bottom as the default side when the menubar is horizontal** (browser; gap)
     Missing: no menu test for this yet.
-22. `menu-482` **uses inline-end as the default side when the menubar is vertical** (browser; gap)
-    Missing: no menu test for this yet.
+22. `menu-482` **uses inline-end as the default side when the menubar is vertical** (browser; shared menubar:mb-38)
+    The menu of a vertical menubar asks the engine for `inline-end`, as Base UI's `MenuPositioner` does, and reports `data-side="inline-end"`; submenus default to it too. menubar: "opens a menu of a vertical $dir bar with $openKey, beside its trigger, and closes it with the opposite key" checks the side and that the menu is on the right in LTR and on the left in RTL.
 
 ### nodeOpenChange across popup families
 
@@ -1787,7 +1787,7 @@ Called from MenuRoot.test.tsx: the list behaviour the menu shares with the selec
 43. `menu-637` **closes on Shift+Tab without committing, and moves focus to the element before the popup** (browser; covered)
     list: "closes on Shift+Tab without committing, and moves focus to the trigger".
 44. `menu-638` **closes on an outside press without committing** (browser; covered)
-    brain: "closes on a press outside".
+    brain: "closes on a press outside". The press lands on a non-focusable element, as Base UI's lands on the body; a press on a focusable one closes with `focus-out` (popover root-41).
 45. `menu-639` **closes on a real outside click ${modal ? 'that the page underneath does not receive' : 'that reaches the page underneath'}** (browser; covered)
     list: "closes on a real outside click that the page underneath does not receive".
 46. `menu-640` **closes when the trigger is clicked again** (browser; covered)
@@ -2903,3 +2903,10 @@ Base UI, React itself:
    e2e: "a sibling item closes the submenu when the pointer moves onto it".
 4. `old-menu-9` **opening a submenu with the keyboard then moving the mouse keeps the dropdown open** (browser; covered)
    e2e: "a submenu opened with ArrowRight closes, and the menu stays open, when the pointer moves onto a sibling item" (issue #1333).
+
+# Angular cases
+
+## Submenu outputs
+
+1. `ng-1` **a hover-opened submenu emits openChange(false) when an item closes the whole tree** (browser; gap)
+   Missing: open a submenu by hovering its trigger, then click an item inside it. Both menus close, but the submenu emits only openChange(true), never openChange(false). A submenu opened with the keyboard emits both (see the context menu release spec).
