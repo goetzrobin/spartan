@@ -126,6 +126,7 @@ export class BrnContextMenuTrigger implements OnDestroy {
 	protected onContextMenu(event: MouseEvent): void {
 		if (this.disabled()) return;
 		event.preventDefault();
+		if (this._inMenu(event.target)) return;
 		event.stopPropagation();
 		const keyboard = event.button !== 2 && event.buttons === 0 && event.detail === 0 && this._fromKeyboard(event);
 		this._send(
@@ -263,6 +264,10 @@ export class BrnContextMenuTrigger implements OnDestroy {
 				view: cause.view,
 			}),
 		);
+	}
+
+	private _inMenu(target: EventTarget | null): boolean {
+		return target instanceof Node && brnReleaseIn(this._menu, target) !== null;
 	}
 
 	private _fromKeyboard(event: MouseEvent): boolean {

@@ -94,8 +94,8 @@ A family (`describe.for`, `it.each`) is one line.
 
 12. `ctx-24` **blocks native context menus on both internal and external backdrops** (browser; covered)
     brain: "blocks the native menu on the backdrop outside the area and stays where it is".
-13. `ctx-25` **blocks native context menus in a portal mounted inside the trigger DOM subtree** (browser; missing feature)
-    Needs the portal container option: the menu always renders into the body, so it cannot sit inside the area (popover-next).
+13. `ctx-25` **blocks native context menus in a portal mounted inside the trigger DOM subtree** (browser; covered)
+    container (`brn-context-menu-container.spec.ts`): "blocks native context menus in a menu mounted inside the area, and leaves the menu where it is". `container` on `*brnMenuPortal` puts the menu inside the area; a right click in the menu is prevented and does not move the menu.
 14. `ctx-26` **blocks the native context menu when onContextMenu skips the Base UI handler** (react-only: preventBaseUIHandler skips the library handler from a React prop; an Angular host listener cannot be skipped by the consumer, and the trigger always prevents the native menu)
 
 ### long press
@@ -281,13 +281,13 @@ A family (`describe.for`, `it.each`) is one line.
 
 40. `ngctx-62` **should expose container on the injected state so it can be set programmatically** (browser; missing feature)
     The portal always renders into the body.
-41. `ngctx-63` **should render context menu into updated container when [ngpContextMenuTriggerContainer] changes between opens** (browser; missing feature)
-    The portal always renders into the body.
+41. `ngctx-63` **should render context menu into updated container when [ngpContextMenuTriggerContainer] changes between opens** (browser; covered)
+    container: "renders the menu into the updated container when the container changes between opens". The container is the `container` of `*brnMenuPortal`.
 
 ### NgpContextMenuTrigger dynamic content
 
-42. `ngctx-64` **should swap the open menu when the reference changes** (browser; gap)
-    Missing: a portal registered while the popover is open is not mounted; swapping content needs popover-next to mount a late portal.
+42. `ngctx-64` **should swap the open menu when the reference changes** (browser; covered)
+    container: "swaps the open menu when its content template changes". The reference is the `*brnMenuPortal` template, swapped with `@if`.
 
 ## Not applicable
 
