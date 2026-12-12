@@ -32,12 +32,12 @@ Where we differ from Base UI on purpose:
 
 1. `mb-1` **throws when the menubar context is missing** (browser; covered)
    brain: "throws when a menu is placed outside a menubar".
-2. `mb-2` **ignores a delayed touch click immediately after focus opens another menu** (browser; missing feature)
-   A menu does not open because its trigger received focus, so there is no cooldown for the click that follows.
-3. `mb-3` **keeps a controlled menu open on a delayed touch click it ignores, until the cooldown ends** (browser; missing feature)
-   A menu does not open because its trigger received focus, so there is no cooldown for the click that follows.
-4. `mb-4` **closes on a touch item click immediately after focus opens another menu** (browser; missing feature)
-   A menu does not open because its trigger received focus, so there is no cooldown for the click that follows.
+2. `mb-2` **ignores a delayed touch click immediately after focus opens another menu** (browser; not applicable)
+   The person decided on 2026-12-12 that focus alone opens no menu, so no guard against a late touch click is necessary.
+3. `mb-3` **keeps a controlled menu open on a delayed touch click it ignores, until the cooldown ends** (browser; not applicable)
+   The person decided on 2026-12-12 that focus alone opens no menu, so no guard against a late touch click is necessary.
+4. `mb-4` **closes on a touch item click immediately after focus opens another menu** (browser; not applicable)
+   The person decided on 2026-12-12 that focus alone opens no menu, so no guard against a late touch click is necessary.
 5. `mb-5` **keeps focus on an outside target when a triggerless menubar menu closes** (browser; covered)
    brn-menubar-touch.spec.ts: "closes on a press outside and leaves focus on what was pressed". The menu is not modal there: Base UI's user-event press reaches the outside button under the backdrop, a real browser press does not. The modal case, where the backdrop takes the press, is not tested.
 

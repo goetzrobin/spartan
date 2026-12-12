@@ -140,8 +140,8 @@ A family (`describe.for`, `it.each`) is one line.
    brain: "gives its items the menu roles and states".
 3. `ngctx-6` **prevents the native context menu** (browser; covered)
    brain: "opens at the pointer on a right click and blocks the native menu".
-4. `ngctx-7` **traps focus in the menu and marks the trigger open** (browser; gap)
-   Decision needed: Tab closes the menu and moves on, as in Base UI, instead of trapping focus; the area is marked with data-popup-open.
+4. `ngctx-7` **traps focus in the menu and marks the trigger open** (browser; not applicable)
+   The person decided on 2026-12-12 that the menu traps no focus: Tab closes it and moves on, as in Base UI and 1.x.
 5. `ngctx-8` **closes when an item is selected** (browser; covered)
    e2e: "an item click and a press outside close the menu".
 6. `ngctx-9` **closes on Escape** (browser; covered)
@@ -211,8 +211,8 @@ A family (`describe.for`, `it.each`) is one line.
     brain: "gives radio items their role and checked state inside a group".
 14. `ngctx-36` **should render radio group with role="group"** (browser; covered)
     brain: "gives radio items their role and checked state inside a group".
-15. `ngctx-37` **should have data-focus-trap on context menu** (browser; gap)
-    Decision needed: no data-focus-trap attribute, because the menu does not trap focus (Tab closes it, as in Base UI).
+15. `ngctx-37` **should have data-focus-trap on context menu** (browser; not applicable)
+    The person decided on 2026-12-12 that the menu traps no focus, so it has no data-focus-trap: Tab closes it, as in Base UI and 1.x.
 16. `ngctx-38` **should set data-open on trigger when menu is open** (browser; covered)
     brain: "marks the area while the menu is open". The attribute is data-popup-open, the Base UI name, not ngp data-open.
 17. `ngctx-39` **should set aria-haspopup on submenu trigger** (browser; covered)
@@ -279,8 +279,8 @@ A family (`describe.for`, `it.each`) is one line.
 
 ### NgpContextMenuTrigger › container
 
-40. `ngctx-62` **should expose container on the injected state so it can be set programmatically** (browser; missing feature)
-    The portal always renders into the body.
+40. `ngctx-62` **should expose container on the injected state so it can be set programmatically** (browser; not applicable)
+    The person decided on 2026-12-12 that the container is set by the `BRN_POPOVER_CONTAINER` token or the portal's `container` input, not on the injected state.
 41. `ngctx-63` **should render context menu into updated container when [ngpContextMenuTriggerContainer] changes between opens** (browser; covered)
     container: "renders the menu into the updated container when the container changes between opens". The container is the `container` of `*brnMenuPortal`.
 
