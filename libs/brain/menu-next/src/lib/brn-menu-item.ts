@@ -9,6 +9,7 @@ import {
 	contentChildren,
 	inject,
 	input,
+	output,
 	signal,
 } from '@angular/core';
 import { BrnMenuItemShortcut } from './brn-menu-item-shortcut';
@@ -25,6 +26,12 @@ import { brnMenuMergeTokens } from './model/brn-menu-tokens';
 export const BRN_MENU_ITEM_LIST = new InjectionToken<BrnMenuState>('BrnMenuItemList');
 
 export type BrnMenuItemRole = 'menuitem' | 'menuitemcheckbox' | 'menuitemradio';
+
+export interface BrnMenuItemActivateDetails {
+	readonly reason: 'item-press';
+	readonly event: Event;
+	cancel(): void;
+}
 
 function spokenText(node: Node): string {
 	if (node instanceof Element && node.getAttribute('aria-hidden') === 'true') return '';
@@ -61,7 +68,7 @@ function optionalBoolean(value: unknown): boolean | undefined {
 		'[attr.aria-keyshortcuts]': '_keyShortcuts()',
 		'(focus)': 'onFocus()',
 		'(blur)': 'onBlur()',
-		'(click)': 'onClick()',
+		'(click)': 'onClick($event)',
 		'(keydown)': 'onKeyDown($event)',
 		'(keyup)': 'onKeyUp($event)',
 		'(pointermove)': 'onPointerMove($event)',
@@ -79,6 +86,8 @@ export class BrnMenuItem implements OnDestroy {
 	public readonly ariaKeyShortcuts = input<string | null>(staticAttribute('aria-keyshortcuts'), {
 		alias: 'aria-keyshortcuts',
 	});
+
+	public readonly activateDetails = output<BrnMenuItemActivateDetails>();
 
 	public readonly element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 	protected readonly _native = this.element instanceof HTMLButtonElement;
@@ -137,8 +146,18 @@ export class BrnMenuItem implements OnDestroy {
 		this.menu.clearHighlighted(this.ref);
 	}
 
-	protected onClick(): void {
-		if (this._focusability() === 'enabled' && (this.closeOnClick() ?? this.closesByDefault)) this.menu.closeTree();
+	protected onClick(event: MouseEvent): void {
+		if (this._focusability() !== 'enabled') return;
+		const decision = new AbortController();
+		this.activateDetails.emit({
+			reason: 'item-press',
+			event,
+			cancel: () => {
+				decision.abort();
+			},
+		});
+		if (decision.signal.aborted) return;
+		if (this.closeOnClick() ?? this.closesByDefault) this.menu.closeTree();
 	}
 
 	protected onKeyDown(event: KeyboardEvent): void {

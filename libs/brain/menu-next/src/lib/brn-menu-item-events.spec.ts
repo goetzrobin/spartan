@@ -1,8 +1,13 @@
-import { ChangeDetectionStrategy, Component, input, signal } from '@angular/core';
-import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { ChangeDetectionStrategy, Component, input, signal, viewChild } from '@angular/core';
+import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { userEvent } from 'vitest/browser';
 import { BrnMenuImports } from '../index';
-import type { BrnMenuCheckedChangeDetails, BrnMenuRadioValueChangeDetails } from './brn-menu-checks';
+import {
+	BrnMenuRadioGroup,
+	type BrnMenuCheckedChangeDetails,
+	type BrnMenuRadioValueChangeDetails,
+} from './brn-menu-checks';
+import type { BrnMenuItemActivateDetails } from './brn-menu-item';
 import { find, focused, get, settle } from './brn-menu-testing';
 
 @Component({
@@ -34,6 +39,7 @@ import { find, focused, get, settle } from './brn-menu-testing';
 	`,
 })
 class CancelHost {
+	public readonly group = viewChild.required<BrnMenuRadioGroup<number>>(BrnMenuRadioGroup);
 	public readonly cancels = signal(true);
 	public readonly checks: boolean[] = [];
 	public readonly values: number[] = [];
@@ -93,6 +99,14 @@ describe('BrnMenu change details', () => {
 		expect(get('zero').getAttribute('aria-checked')).toBe('true');
 		expect(host.details).toEqual(['value:1:item-press:click']);
 		expect(host.values).toEqual([]);
+	});
+
+	it('selects from code without change details', async () => {
+		host.group().select(1);
+		await settle(fixture);
+		expect(get('one').getAttribute('aria-checked')).toBe('true');
+		expect(host.details).toEqual([]);
+		expect(host.values).toEqual([1]);
 	});
 
 	it('selects and reports the change when the details are not cancelled', async () => {
@@ -287,5 +301,62 @@ describe('BrnMenu item rendering', () => {
 		expect(first).toBeGreaterThan(0);
 		expect(second).toBeGreaterThan(0);
 		expect([third, fourth]).toEqual([0, 0]);
+	});
+});
+
+@Component({
+	imports: [BrnMenuImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div brnMenu [modal]="false">
+			<button brnMenuTrigger data-testid="trigger">Open</button>
+			<div brnMenuContent *brnMenuPortal data-testid="menu">
+				<input aria-label="Name" data-testid="name" [value]="name()" (input)="name.set(field.value)" #field />
+				<div brnMenuItem data-testid="save" (activateDetails)="save($event)" (click)="clicks.push('save')">Save</div>
+			</div>
+		</div>
+	`,
+})
+class ActivateHost {
+	public readonly name = signal('');
+	public readonly clicks: string[] = [];
+	public readonly reasons: string[] = [];
+
+	public save(details: BrnMenuItemActivateDetails): void {
+		this.reasons.push(`${details.reason}:${details.event.type}`);
+		if (this.name().trim() === '') details.cancel();
+	}
+}
+
+describe('BrnMenu item activation details', () => {
+	let fixture: ComponentFixture<ActivateHost>;
+
+	beforeEach(async () => {
+		fixture = TestBed.createComponent(ActivateHost);
+		await settle(fixture);
+		await userEvent.click(get('trigger'));
+		await settle(fixture);
+	});
+
+	afterEach(() => {
+		fixture.destroy();
+	});
+
+	it('does not close the menu when onClick prevents Base UI handler [menu-401]', async () => {
+		await userEvent.click(get('save'));
+		await settle(fixture);
+		expect(fixture.componentInstance.clicks).toEqual(['save']);
+		expect(fixture.componentInstance.reasons).toEqual(['item-press:click']);
+		expect(find('menu')).not.toBeNull();
+	});
+
+	it('closes the menu when the activation is not cancelled', async () => {
+		await userEvent.fill(get('name'), 'Notes');
+		await settle(fixture);
+		get('save').focus();
+		await userEvent.keyboard('{Enter}');
+		await settle(fixture);
+		expect(fixture.componentInstance.reasons).toEqual(['item-press:click']);
+		expect(find('menu')).toBeNull();
 	});
 });

@@ -109,7 +109,13 @@ export class BrnMenuRadioGroup<Value = unknown> {
 		return own === null ? this.defaultValue() : own.value;
 	});
 
-	public select(value: Value, event: Event): void {
+	public select(value: Value): void {
+		if (this.disabled() || Object.is(this.value(), value)) return;
+		this._own.set({ value });
+		this.valueChange.emit(value);
+	}
+
+	public selectFrom(value: Value, event: Event): void {
 		if (this.disabled() || Object.is(this.value(), value)) return;
 		const decision = new AbortController();
 		this.valueChangeDetails.emit({
@@ -121,8 +127,7 @@ export class BrnMenuRadioGroup<Value = unknown> {
 			},
 		});
 		if (decision.signal.aborted) return;
-		this._own.set({ value });
-		this.valueChange.emit(value);
+		this.select(value);
 	}
 }
 
@@ -153,7 +158,7 @@ export class BrnMenuRadioItem<Value = unknown> {
 	}
 
 	protected onClick(event: MouseEvent): void {
-		if (!this._item.isDisabled()) this._group.select(this.value(), event);
+		if (!this._item.isDisabled()) this._group.selectFrom(this.value(), event);
 	}
 }
 
