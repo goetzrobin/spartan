@@ -1,8 +1,19 @@
-import { Directive, ElementRef, Injector, type OnDestroy, computed, inject, input } from '@angular/core';
+import {
+	Directive,
+	ElementRef,
+	HostAttributeToken,
+	Injector,
+	type OnDestroy,
+	computed,
+	inject,
+	input,
+} from '@angular/core';
 import {
 	BrnPopoverArrow,
 	BrnPopoverPopup,
 	BrnPopoverPortal,
+	brnPopoverInstant,
+	injectBrnPopoverInstantRule,
 	injectBrnPopoverPositionerClass,
 	provideBrnPopoverFamily,
 } from '@spartan-ng/brain/popover-next';
@@ -26,6 +37,7 @@ import { brnIsTypeaheadKey } from './model/brn-menu-typeahead';
 		'[attr.aria-orientation]': '_menu.orientation() === "horizontal" ? "horizontal" : null',
 		'[attr.data-orientation]': '_menu.orientation()',
 		'[attr.data-nested]': '_menu.parent === null ? null : ""',
+		'[attr.data-instant]': '_instant()',
 		'(keydown)': 'onKeyDown($event)',
 		'(pointerleave)': 'onPointerLeave()',
 	},
@@ -37,13 +49,20 @@ export class BrnMenuContent implements OnDestroy {
 	protected readonly _menu = inject(BrnMenuState);
 	private readonly _element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 	private readonly _injector = inject(Injector);
+	private readonly _rule = injectBrnPopoverInstantRule();
+	protected readonly _instant = computed(() => brnPopoverInstant(this._menu.popover.api.state(), this._rule));
 	private readonly _unregister = this._menu.popover.parts.registerContent(this._element, {
 		id: this.id,
-		instant: computed(() => null),
+		instant: this._instant,
 		positionerClass: this.positionerClass,
 	});
 
+	private readonly _ownLabel = inject(new HostAttributeToken('aria-label'), { optional: true });
+	private readonly _ownLabelledBy = inject(new HostAttributeToken('aria-labelledby'), { optional: true });
+
 	protected readonly _labelledBy = computed(() => {
+		if (this._ownLabelledBy !== null) return this._ownLabelledBy;
+		if (this._ownLabel !== null) return null;
 		const state = this._menu.popover.api.state();
 		return state.kind === 'open' ? state.owner.trigger : null;
 	});

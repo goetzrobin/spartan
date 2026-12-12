@@ -2,8 +2,10 @@ import {
 	Directive,
 	ElementRef,
 	Injector,
+	type OnChanges,
 	type OnDestroy,
 	type OnInit,
+	type SimpleChanges,
 	booleanAttribute,
 	computed,
 	inject,
@@ -36,7 +38,7 @@ import { type BrnMenuEdge, brnMenuTriggerOpenEdge } from './model/brn-menu-navig
 		'(keydown)': 'onKeyDown($event)',
 	},
 })
-export class BrnMenuTrigger implements OnInit, OnDestroy {
+export class BrnMenuTrigger implements OnChanges, OnInit, OnDestroy {
 	public readonly id = input<string | undefined>(undefined);
 	public readonly disabled = input<boolean, unknown>(false, { transform: booleanAttribute });
 	public readonly type = input<BrnNativeButtonType>('button');
@@ -45,8 +47,8 @@ export class BrnMenuTrigger implements OnInit, OnDestroy {
 	private readonly _element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 	private readonly _injector = inject(Injector);
 	private readonly _generatedId = inject(BrnPopoverIds).next('menu-trigger');
-	private readonly _registered = signal<BrnTriggerId | null>(null);
-	private _entry: BrnMenuTriggerEntry | null = null;
+	private readonly _entry = signal<BrnMenuTriggerEntry | null>(null);
+	private readonly _registered = computed<BrnTriggerId | null>(() => this._entry()?.id ?? null);
 	private _lastPointer: BrnPointerType = 'mouse';
 
 	protected readonly _native = this._element instanceof HTMLButtonElement;
@@ -57,13 +59,20 @@ export class BrnMenuTrigger implements OnInit, OnDestroy {
 		return state.kind === 'open' && state.owner.trigger === this._registered();
 	});
 
+	ngOnChanges(changes: SimpleChanges<BrnMenuTrigger>): void {
+		const entry = this._entry();
+		if (entry === null || changes.id === undefined || changes.id.firstChange) return;
+		this._entry.set(entry.rename(this.id() ?? this._generatedId));
+	}
+
 	ngOnInit(): void {
-		this._entry = brnRegisterMenuTrigger(this._menu.popover, this._element, this.triggerId(), () => this._disabled());
-		this._registered.set(this._entry.id);
+		this._entry.set(
+			brnRegisterMenuTrigger(this._menu.popover, this._element, this.triggerId(), () => this._disabled()),
+		);
 	}
 
 	ngOnDestroy(): void {
-		this._entry?.unregister();
+		this._entry()?.unregister();
 	}
 
 	protected onPointerDown(event: PointerEvent): void {

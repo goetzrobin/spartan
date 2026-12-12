@@ -36,6 +36,9 @@ function orientationInput(value: unknown): BrnMenuOrientation {
 				'sideOffset',
 				'alignOffset',
 				'collisionPadding',
+				'sideCollision',
+				'alignCollision',
+				'fallbackAxisSide',
 				'modal',
 				'keepMounted',
 				'finalFocus',
@@ -77,7 +80,19 @@ export class BrnMenu {
 	hostDirectives: [
 		{
 			directive: BrnPopover,
-			inputs: ['open', 'defaultOpen', 'side', 'align', 'sideOffset', 'alignOffset', 'collisionPadding', 'keepMounted'],
+			inputs: [
+				'open',
+				'defaultOpen',
+				'side',
+				'align',
+				'sideOffset',
+				'alignOffset',
+				'collisionPadding',
+				'sideCollision',
+				'alignCollision',
+				'fallbackAxisSide',
+				'keepMounted',
+			],
 			outputs: ['openChange', 'openChangeDetails', 'openChangeComplete'],
 		},
 	],
@@ -109,7 +124,10 @@ export class BrnSubmenu {
 			disabled: () => parent.disabled(),
 		});
 		inject(DestroyRef).onDestroy(this._state.attach(parent));
-		injectBrnPopover({ side: () => 'inline-end', align: () => 'start' }, { name: 'brnSubmenu' });
+		injectBrnPopover(
+			{ side: () => 'inline-end', align: () => 'start', fallbackAxisSide: () => 'end' },
+			{ name: 'brnSubmenu' },
+		);
 		this._popover.openChangeDetails.subscribe((change) => {
 			if (change.open || change.reason !== 'escape-key' || !this.closeParentOnEsc()) return;
 			queueMicrotask(() => {

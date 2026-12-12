@@ -8,7 +8,7 @@ Sources, each test listed once:
 
 The menu (`libs/brain/menu-next`) sits on the popover engine (`libs/brain/popover-next`). The dropdown menu is this menu with a button trigger; the context menu has its own file, `libs/brain/context-menu-next/parity/context-menu-traces.md`.
 
-Spec files: `nav`, `typeahead`, `polygon` are the pure specs in `libs/brain/menu-next/src/lib/model`; `brain` is `libs/brain/menu-next/src/lib/brn-menu.spec.ts`, `submenu` is `brn-submenu.spec.ts` next to it, `list`, `arrow`, `composition`, `errors`, `hover`, `shortcut` and `parts` are `brn-menu-list.spec.ts`, `brn-menu-arrow-open.spec.ts`, `brn-menu-composition.spec.ts`, `brn-menu-errors.spec.ts`, `brn-menu-hover.spec.ts`, `brn-menu-shortcut.spec.ts` and `brn-menu-parts.spec.ts`; `helm` is `libs/helm/dropdown-menu-next/src/lib/hlm-dropdown-menu.spec.ts` and `helm shortcut` is `hlm-dropdown-menu-shortcut.spec.ts` next to it; `e2e` is `apps/ui-e2e/src/dropdown-menu-next/dropdown-menu-next.spec.ts`.
+Spec files: `nav`, `typeahead`, `polygon` are the pure specs in `libs/brain/menu-next/src/lib/model`; `brain` is `libs/brain/menu-next/src/lib/brn-menu.spec.ts`, `submenu` is `brn-submenu.spec.ts` next to it, `list`, `arrow`, `composition`, `errors`, `hover`, `shortcut` and `parts` are `brn-menu-list.spec.ts`, `brn-menu-arrow-open.spec.ts`, `brn-menu-composition.spec.ts`, `brn-menu-errors.spec.ts`, `brn-menu-hover.spec.ts`, `brn-menu-shortcut.spec.ts` and `brn-menu-parts.spec.ts`; `popup`, `popup conformance`, `positioner`, `anchor` and `portal` are `brn-menu-popup.spec.ts`, `brn-menu-popup-conformance.spec.ts`, `brn-menu-positioner-conformance.spec.ts`, `brn-menu-anchor.spec.ts` and `brn-menu-portal-container.spec.ts`; `helm` is `libs/helm/dropdown-menu-next/src/lib/hlm-dropdown-menu.spec.ts` and `helm shortcut` is `hlm-dropdown-menu-shortcut.spec.ts` next to it; `e2e` is `apps/ui-e2e/src/dropdown-menu-next/dropdown-menu-next.spec.ts`.
 
 Each note holds the layer and one status:
 
@@ -1218,22 +1218,24 @@ A family (`describe.for`, `it.each`) is one line.
 
 1. `menu-430` **throws when rendered outside Menu.Positioner** (browser; gap)
    Missing: no menu test for this yet.
-2. `menu-431` **uses an aria-label instead of the trigger label** (browser; gap)
-   Missing: no menu test for this yet.
-3. `menu-432` **uses aria-labelledby from a render element** (browser; gap)
-   Missing: no menu test for this yet.
+2. `menu-431` **uses an aria-label instead of the trigger label** (browser; covered)
+   popup: "uses an aria-label instead of the trigger label".
+   A static `aria-label` on `brnMenuContent` drops the trigger label.
+3. `menu-432` **uses aria-labelledby from a render element** (browser; covered)
+   popup: "uses aria-labelledby from a render element".
+   A static `aria-labelledby` on `brnMenuContent` wins over the trigger label.
 4. `menu-433` **stops toolbar navigation keys without blocking ordinary key events** (browser; gap)
    Missing: no menu test for this yet.
-5. `menu-434` **enters the items at the list boundary when an arrow key leaves custom popup content** (browser; gap)
-   Missing: no menu test for this yet.
-6. `menu-435` **moves focus into the items when the boundary item is already highlighted** (browser; gap)
-   Missing: no menu test for this yet.
-7. `menu-436` **moves focus into the items when the last item is already highlighted** (browser; gap)
-   Missing: no menu test for this yet.
+5. `menu-434` **enters the items at the list boundary when an arrow key leaves custom popup content** (browser; covered)
+   popup: "enters the items at the list boundary when an arrow key leaves custom popup content".
+6. `menu-435` **moves focus into the items when the boundary item is already highlighted** (browser; covered)
+   popup: "moves focus into the items when the boundary item is already highlighted".
+7. `menu-436` **moves focus into the items when the last item is already highlighted** (browser; covered)
+   popup: "moves focus into the items when the last item is already highlighted".
 8. `menu-437` **does not move focus behind a modal dialog to $name when an item hides the menu trigger** (browser; gap)
    Missing: no menu test for this yet.
-9. `menu-438` **keeps focus on an input that autofocuses when the trigger is hidden as the menu closes** (browser; gap)
-   Missing: no menu test for this yet.
+9. `menu-438` **keeps focus on an input that autofocuses when the trigger is hidden as the menu closes** (browser; covered)
+   popup: "keeps focus on an input that autofocuses when the trigger is hidden as the menu closes".
 
 ### prop: finalFocus
 
@@ -1244,14 +1246,15 @@ A family (`describe.for`, `it.each`) is one line.
 
 ### data-instant
 
-12. `menu-441` **is absent when the menu is opened with a mouse click** (browser; missing feature)
-    No `data-instant` on the menu content.
-13. `menu-442` **is "click" when the menu is opened with an arrow key** (browser; missing feature)
-    No `data-instant` on the menu content.
-14. `menu-443` **is "click" when a submenu is opened with an arrow key** (browser; missing feature)
-    No `data-instant` on the menu content.
+12. `menu-441` **is absent when the menu is opened with a mouse click** (browser; covered)
+    popup: "is absent when the menu is opened with a mouse click".
+13. `menu-442` **is "click" when the menu is opened with an arrow key** (browser; covered)
+    popup: 'is "click" when the menu is opened with an arrow key'.
+14. `menu-443` **is "click" when a submenu is opened with an arrow key** (browser; covered)
+    popup: 'is "click" when a submenu is opened with an arrow key'.
 15. `menu-444` **is "dismiss" when a submenu is closed with an arrow key** (browser; missing feature)
-    No `data-instant` on the menu content.
+    The menu content has `data-instant` now, but ArrowLeft closes a submenu with `close-press`, which the
+    engine's press-popup rule maps to no instant. Needs an engine reason for an arrow-key close.
 
 ## MenuPopupEnterTransition.test.tsx
 
@@ -1291,10 +1294,10 @@ A family (`describe.for`, `it.each`) is one line.
 
 ### prop: container
 
-1. `menu-459` **mounts and focuses an initially open menu inside an ancestor ref (controlled=$controlled, keepMounted=$keepMounted)** (browser; gap)
-   Missing: no menu test for this yet.
-2. `menu-460` **keeps a closed menu inside an ancestor ref when opening** (browser; gap)
-   Missing: no menu test for this yet.
+1. `menu-459` **mounts and focuses an initially open menu inside an ancestor ref (controlled=$controlled, keepMounted=$keepMounted)** (browser; covered)
+   portal: "mounts and focuses an initially open menu inside an ancestor ref (controlled=$controlled, keepMounted=$keepMounted)".
+2. `menu-460` **keeps a closed menu inside an ancestor ref when opening** (browser; covered)
+   portal: "keeps a closed menu inside an ancestor ref when opening".
 
 ## MenuPositioner.test.tsx
 
@@ -1309,10 +1312,14 @@ A family (`describe.for`, `it.each`) is one line.
    Missing: no menu test for this yet.
 4. `menu-464` **uses the dropdown default for a menubar menu** (browser; gap)
    Missing: no menu test for this yet.
-5. `menu-465` **uses the popup default for a submenu** (browser; gap)
-   Missing: no menu test for this yet.
-6. `menu-466` **uses the collisionAvoidance prop over the default** (browser; gap)
-   Missing: no menu test for this yet.
+5. `menu-465` **uses the popup default for a submenu** (browser; covered)
+   positioner: "uses the popup default for a submenu".
+   Base UI spies on its positioning hook; the menu test checks the effect: a submenu too wide for both
+   inline sides falls back to `bottom`. `brnSubmenu` defaults `fallbackAxisSide` to `end`.
+6. `menu-466` **uses the collisionAvoidance prop over the default** (browser; covered)
+   positioner: "uses the collisionAvoidance prop over the default".
+   `sideCollision`, `alignCollision` and `fallbackAxisSide` are inputs of `brnMenu` and `brnSubmenu`:
+   Base UI's `collisionAvoidance` object, split as in the popover.
 
 7. `menu-467` **leaves lazy flipping off for a plain menu** (browser; gap)
    Missing: no menu test for this yet.
@@ -1333,18 +1340,18 @@ A family (`describe.for`, `it.each`) is one line.
 
 ### prop: anchor
 
-13. `menu-473` **should be placed near the specified element when a ref is passed** (browser; gap)
-    Missing: no menu test for this yet.
-14. `menu-474` **should be placed near the specified element when an element is passed** (browser; gap)
-    Missing: no menu test for this yet.
+13. `menu-473` **should be placed near the specified element when a ref is passed** (browser; covered)
+    anchor: "should be placed near the specified element when a ref is passed".
+14. `menu-474` **should be placed near the specified element when an element is passed** (browser; covered)
+    anchor: "should be placed near the specified element when an element is passed".
 15. `menu-475` **should be placed near the specified element when a function returning an element is passed** (browser; gap)
     Missing: no menu test for this yet.
-16. `menu-476` **should be placed at the specified position** (browser; gap)
-    Missing: no menu test for this yet.
+16. `menu-476` **should be placed at the specified position** (browser; covered)
+    anchor: "should be placed at the specified position".
 17. `menu-477` **should accept a non-memoized function as an anchor** (browser; gap)
     Missing: no menu test for this yet.
-18. `menu-478` **should react to the anchor changing from a ref to undefined and back** (browser; gap)
-    Missing: no menu test for this yet.
+18. `menu-478` **should react to the anchor changing from a ref to undefined and back** (browser; covered)
+    anchor: "should react to the anchor changing from a ref to undefined and back".
 
 ### prop: keepMounted
 
@@ -1613,17 +1620,17 @@ Called from MenuRoot.test.tsx with click triggers and `role="menu"`.
 ### prop: defaultOpen
 
 5. `menu-565` **opens initially and remains uncontrolled** (model; shared conformance-6)
-6. `menu-566` **is ignored when `open={false}` is passed** (browser; gap)
-   Missing: no menu test for this yet.
-7. `menu-567` **is ignored when `open={true}` is passed, so Escape cannot close** (browser; gap)
-   Missing: no menu test for this yet.
+6. `menu-566` **is ignored when `open={false}` is passed** (browser; covered)
+   popup conformance: "is ignored when `open={false}` is passed".
+7. `menu-567` **is ignored when `open={true}` is passed, so Escape cannot close** (browser; covered)
+   popup conformance: "is ignored when `open={true}` is passed, so Escape cannot close".
 
 ### prop: onOpenChange
 
 8. `menu-568` **is called with the new open state and the change details** (browser; shared popover:conformance-9)
    `openChange` and `openChangeDetails` are the outputs of the popover the menu hosts.
-9. `menu-569` **keeps the popup closed when the open change is canceled** (browser; gap)
-   Missing: no menu test for this yet.
+9. `menu-569` **keeps the popup closed when the open change is canceled** (browser; covered)
+   popup conformance: "keeps the popup closed when the open change is canceled".
 10. `menu-570` **is not called when the `close` action is called while closed** (model; shared conformance-11)
 11. `menu-571` **is not called when the `close` action is called after the `open` prop opened and closed the popup** (model; shared conformance-12)
 12. `menu-572` **is called when the `close` action is called while open** (model; shared conformance-13)
@@ -1636,17 +1643,18 @@ Called from MenuRoot.test.tsx with click triggers and `role="menu"`.
     No `openOnHover` on the root menu trigger yet.
 17. `menu-577` **opens once the hover delay ends without a `close` action** (browser; missing feature)
     No `openOnHover` on the root menu trigger yet.
-18. `menu-578` **closes normally after a canceled close that asked to keep the popup mounted** (browser; missing feature)
-    As for the hover card: the engine has no such option.
-19. `menu-579` **keeps a controlled popup from finishing its close when it prevents unmounting after an await, with $name** (browser; missing feature)
-    Needs `preventUnmountOnClose()`.
+18. `menu-578` **closes normally after a canceled close that asked to keep the popup mounted** (browser; covered)
+    popup conformance: "closes normally after a canceled close that asked to keep the popup mounted".
+19. `menu-579` **keeps a controlled popup from finishing its close when it prevents unmounting after an await, with $name** (browser; covered)
+    popup conformance: "keeps a controlled popup from finishing its close when it prevents unmounting after an await, with $name".
 
 ### trigger DOM node
 
 20. `menu-580` **keeps the same node from the first commit through open and close** (browser; covered)
     list: "keeps the same trigger node from the first render through open and close".
-21. `menu-581` **keeps the same node when the `id` prop changes** (browser; gap)
-    Missing: `brnMenuTrigger` has an `id` input; no test yet that `aria-controls` and the content's `aria-labelledby` follow an id change.
+21. `menu-581` **keeps the same node when the `id` prop changes** (browser; covered)
+    popup conformance: "keeps the same node when the `id` prop changes".
+    `brnMenuTrigger` renames its registration when `id` changes, as the popover trigger does.
 
 ### trigger DOM node › ARIA attributes
 
@@ -1658,19 +1666,19 @@ Called from MenuRoot.test.tsx with click triggers and `role="menu"`.
     brain: "marks the trigger as a menu button and points it at the open menu".
 25. `menu-585` **has the `aria-haspopup` attribute on the trigger** (browser; covered)
     brain: "marks the trigger as a menu button and points it at the open menu".
-26. `menu-586` **allows a custom `id` prop** (browser; gap)
-    Missing: no menu test for this yet.
+26. `menu-586` **allows a custom `id` prop** (browser; covered)
+    popup conformance: "allows a custom `id` prop".
 
 ### prop: onOpenChangeComplete
 
 27. `menu-587` **is not called on mount when closed** (browser; shared popover:conformance-24)
     `openChangeComplete` is the output of the popover the menu hosts; the menu content registers through the same parts.
-28. `menu-588` **is called on open when there is no enter animation** (browser; gap)
-    Missing: no menu test for this yet.
-29. `menu-589` **is called on close when there is no exit animation** (browser; gap)
-    Missing: no menu test for this yet.
-30. `menu-590` **is not called on close when onOpenChange prevents unmounting after an await** (browser; missing feature)
-    Needs `preventUnmountOnClose()`.
+28. `menu-588` **is called on open when there is no enter animation** (browser; covered)
+    popup conformance: "is called on open when there is no enter animation".
+29. `menu-589` **is called on close when there is no exit animation** (browser; covered)
+    popup conformance: "is called on close when there is no exit animation".
+30. `menu-590` **is not called on close when onOpenChange prevents unmounting after an await** (browser; covered)
+    popup conformance: "is not called on close when onOpenChange prevents unmounting after an await".
 31. `menu-591` **is called on open once the enter animation finishes** (browser; shared popover:conformance-28)
     `openChangeComplete` is the output of the popover the menu hosts; the menu content registers through the same parts.
 32. `menu-592` **is called on close once the exit animation finishes** (browser; shared popover:conformance-29)
@@ -1678,8 +1686,8 @@ Called from MenuRoot.test.tsx with click triggers and `role="menu"`.
 
 ### animations
 
-33. `menu-593` **removes the popup when there is no exit animation defined** (browser; gap)
-    Missing: no menu test for this yet.
+33. `menu-593` **removes the popup when there is no exit animation defined** (browser; covered)
+    popup conformance: "removes the popup when there is no exit animation defined".
 34. `menu-594` **hides the kept-mounted popup once the exit animation finishes** (browser; shared conformance-31)
 
 ## Shared suite: popupListConformanceTests
@@ -1881,27 +1889,27 @@ Called from MenuPositioner.test.tsx.
 
 ### prop: $prop
 
-1. `menu-670` **offsets the positioner when a number is specified** (browser; gap)
-   Missing: no menu test for this yet.
-2. `menu-671` **offsets the positioner when a function is specified** (browser; missing feature)
-   As for the hover card: the engine has no such option.
-3. `menu-672` **reads $description inside the function** (browser; gap)
-   Missing: no menu test for this yet.
+1. `menu-670` **offsets the positioner when a number is specified** (browser; covered)
+   positioner: "$prop offsets the positioner when a number is specified".
+2. `menu-671` **offsets the positioner when a function is specified** (browser; covered)
+   positioner: "$prop offsets the positioner when a function is specified".
+3. `menu-672` **reads $description inside the function** (browser; covered)
+   positioner: "$prop reads $description inside the function".
 
-4. `menu-673` **rests exactly at collisionPadding from the colliding edge** (browser; gap)
-   Missing: no menu test for this yet.
-5. `menu-674` **places the popup on the default side when it fits** (browser; gap)
-   Missing: no menu test for this yet.
+4. `menu-673` **rests exactly at collisionPadding from the colliding edge** (browser; covered)
+   positioner: "rests exactly at collisionPadding from the colliding edge".
+5. `menu-674` **places the popup on the default side when it fits** (browser; covered)
+   positioner: "places the popup on the default side when it fits".
 
 ### prop: collisionAvoidance
 
-6. `menu-675` **uses the ${defaultCollisionAvoidance} default when the prop is not set** (browser; gap)
-   Missing: no menu test for this yet.
-7. `menu-676` **uses the prop over the default** (browser; gap)
-   Missing: no menu test for this yet.
+6. `menu-675` **uses the ${defaultCollisionAvoidance} default when the prop is not set** (browser; covered)
+   positioner: "uses the dropdown default when the prop is not set".
+7. `menu-676` **uses the prop over the default** (browser; covered)
+   positioner: "uses the prop over the default".
 
-8. `menu-677` **uses transform positioning without Viewport** (browser; gap)
-   Missing: no menu test for this yet.
+8. `menu-677` **uses transform positioning without Viewport** (browser; covered)
+   positioner: "uses transform positioning without Viewport".
 9. `menu-678` **uses top/left positioning with Viewport** (browser; missing feature)
    As for the hover card: the engine has no such option.
 10. `menu-679` **updates positioning when Viewport mounts and unmounts** (browser; missing feature)
@@ -2033,25 +2041,27 @@ Called from MenuFilterRoot.test.tsx.
 
 ### Menu anchor claimed during a press
 
-1. `ngmenu-24` **should keep the menu open when the anchor is claimed on %s** (browser; gap)
-   Missing: no menu test for this yet.
-2. `ngmenu-25` **should dismiss the menu when a template-bound anchor is claimed within a single frame** (browser; gap)
-   Missing: no menu test for this yet.
+1. `ngmenu-24` **should keep the menu open when the anchor is claimed on %s** (browser; covered)
+   anchor: "should keep the menu open when the anchor is claimed on %s".
+   The anchor tests set `[modal]="false"`: the ng-primitives menu is not modal, and a modal menu covers the
+   page with a backdrop. They press with real clicks where ng-primitives sends a lone `mouseup`.
+2. `ngmenu-25` **should dismiss the menu when a template-bound anchor is claimed within a single frame** (browser; covered)
+   anchor: "should dismiss the menu when a template-bound anchor is claimed within a single frame".
 3. `ngmenu-26` **should keep the menu open when setAnchor claims the anchor within a single frame** (browser; gap)
    Missing: no menu test for this yet.
-4. `ngmenu-27` **should dismiss the menu when the anchor is only claimed on click** (browser; gap)
-   Missing: no menu test for this yet.
+4. `ngmenu-27` **should dismiss the menu when the anchor is only claimed on click** (browser; covered)
+   anchor: "should dismiss the menu when the anchor is only claimed on click".
 
 ### Menu moving anchor
 
 5. `ngmenu-28` **should move an open menu to the new anchor** (browser; shared popover:ngp-39)
    `anchor` is an input of the popover the menu hosts; the engine moves an open popup to a newly bound anchor.
-6. `ngmenu-29` **should treat the new anchor as inside once it is bound** (browser; gap)
-   Missing: no menu test for this yet.
-7. `ngmenu-30` **should treat the previous anchor as outside once the anchor moves** (browser; gap)
-   Missing: no menu test for this yet.
-8. `ngmenu-31` **should fall back to the trigger when the anchor is unset while open** (browser; gap)
-   Missing: no menu test for this yet.
+6. `ngmenu-29` **should treat the new anchor as inside once it is bound** (browser; covered)
+   anchor: "should treat the new anchor as inside once it is bound".
+7. `ngmenu-30` **should treat the previous anchor as outside once the anchor moves** (browser; covered)
+   anchor: "should treat the previous anchor as outside once the anchor moves".
+8. `ngmenu-31` **should fall back to the trigger when the anchor is unset while open** (browser; covered)
+   anchor: "should fall back to the trigger when the anchor is unset while open".
 
 ### Menu anchor element
 
@@ -2059,10 +2069,10 @@ Called from MenuFilterRoot.test.tsx.
    `anchor` is an input of the popover the menu hosts; positioning is the engine's.
 10. `ngmenu-33` **should fall back to the trigger element when the anchor is null** (browser; shared popover:ngp-38)
     `anchor` is an input of the popover the menu hosts; positioning is the engine's.
-11. `ngmenu-34` **should not dismiss the menu when the anchor element is clicked** (browser; gap)
-    Missing: no menu test for this yet.
-12. `ngmenu-35` **should still dismiss the menu when an unrelated element is clicked** (browser; gap)
-    Missing: no menu test for this yet.
+11. `ngmenu-34` **should not dismiss the menu when the anchor element is clicked** (browser; covered)
+    anchor: "should not dismiss the menu when the anchor element is clicked".
+12. `ngmenu-35` **should still dismiss the menu when an unrelated element is clicked** (browser; covered)
+    anchor: "should still dismiss the menu when an unrelated element is clicked".
 
 ## menu-arrow-open.test.ts
 
@@ -2562,8 +2572,8 @@ Called from MenuFilterRoot.test.tsx.
 
 ## menu-reference-hidden.test.ts
 
-1. `ngmenu-224` **flags the menu while its trigger is scrolled out of view** (browser; gap)
-   Missing: no menu test for this yet.
+1. `ngmenu-224` **flags the menu while its trigger is scrolled out of view** (browser; covered)
+   portal: "flags the menu while its trigger is scrolled out of view".
 
 ## menu-trigger-options.test.ts
 
