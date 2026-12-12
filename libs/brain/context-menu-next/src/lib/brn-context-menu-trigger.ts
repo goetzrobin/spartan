@@ -105,19 +105,13 @@ export class BrnContextMenuTrigger implements OnDestroy {
 
 	constructor() {
 		this._menu.directionSource = () => this._element;
-		const onContextMenu = (event: MouseEvent) => {
-			this._onDocumentContextMenu(event);
-		};
-		const onMouseUp = (event: MouseEvent) => {
-			this._onDocumentMouseUp(event);
-		};
 		this._zone.runOutsideAngular(() => {
-			this._document.addEventListener('contextmenu', onContextMenu);
-			this._document.addEventListener('mouseup', onMouseUp);
+			this._document.addEventListener('contextmenu', this._onDocumentContextMenu);
+			this._document.addEventListener('mouseup', this._onDocumentMouseUp);
 		});
 		this._stopListening = () => {
-			this._document.removeEventListener('contextmenu', onContextMenu);
-			this._document.removeEventListener('mouseup', onMouseUp);
+			this._document.removeEventListener('contextmenu', this._onDocumentContextMenu);
+			this._document.removeEventListener('mouseup', this._onDocumentMouseUp);
 		};
 	}
 
@@ -177,7 +171,7 @@ export class BrnContextMenuTrigger implements OnDestroy {
 		this._send({ type: 'touch-end' }, null);
 	}
 
-	private _onDocumentContextMenu(event: MouseEvent): void {
+	private readonly _onDocumentContextMenu = (event: MouseEvent): void => {
 		const target = event.target;
 		if (this.disabled() || !this._menu.popover.isOpen() || !(target instanceof Element)) return;
 		if (!target.hasAttribute('data-brn-popover-backdrop')) return;
@@ -187,9 +181,9 @@ export class BrnContextMenuTrigger implements OnDestroy {
 		this._zone.run(() => {
 			this._send({ type: 'context-menu', point, at: event.timeStamp, source: 'pointer' }, target);
 		});
-	}
+	};
 
-	private _onDocumentMouseUp(event: MouseEvent): void {
+	private readonly _onDocumentMouseUp = (event: MouseEvent): void => {
 		if (!this._awaitingRelease()) return;
 		const target = event.target;
 		const release =
@@ -207,7 +201,7 @@ export class BrnContextMenuTrigger implements OnDestroy {
 				{ item: release.item, cause: event },
 			);
 		});
-	}
+	};
 
 	private _send(
 		event: BrnContextMenuGestureEvent,
