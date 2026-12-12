@@ -5,6 +5,7 @@ import { brnCutoutPath } from './brn-popover-cutout';
 import { brnBlockOutside, brnLockPageScroll, brnUnblockOutside, brnUnlockPageScroll } from './brn-popover-page-state';
 import { BRN_POPOVER_SURFACE } from './brn-popover-positioning';
 import type { BrnScrollLockTiming } from './model/brn-popover-model';
+import { brnCoversViewport } from './model/brn-popover-scroll-lock';
 
 function topLevel(element: Element, body: HTMLElement): Element {
 	let own = element;
@@ -125,7 +126,9 @@ export class BrnPageBlock {
 	private _lockWhenCovering(): void {
 		const content = this._content();
 		if (!this._lockWanted || content === null) return;
-		if (content.getBoundingClientRect().width >= this._document.documentElement.clientWidth) this._lock();
+		if (brnCoversViewport(content.getBoundingClientRect().width, this._document.documentElement.clientWidth)) {
+			this._lock();
+		}
 	}
 
 	private _placeBackdrop(backdrop: HTMLElement, cutout: HTMLElement | null): void {
