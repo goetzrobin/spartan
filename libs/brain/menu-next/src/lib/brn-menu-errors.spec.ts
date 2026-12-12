@@ -71,6 +71,18 @@ class SubmenuHost {}
 })
 class TriggerHost {}
 
+@Component({
+	imports: [BrnMenuImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div brnMenu>
+			<button brnMenuTrigger data-testid="open">Open</button>
+			<div brnMenuContent *brnMenuPortal><div brnMenuGroupLabel>Label</div></div>
+		</div>
+	`,
+})
+class GroupLabelHost {}
+
 function render(host: Type<unknown>): void {
 	const fixture = TestBed.createComponent(host);
 	fixture.detectChanges();
@@ -102,6 +114,14 @@ describe('BrnMenu parts out of place', () => {
 
 	it('throws for an item outside a menu [menu-397]', () => {
 		expect(() => render(ItemHost)).toThrow(/BrnMenuState/);
+	});
+
+	it('throws when rendered outside Menu.Group or Menu.RadioGroup [menu-385]', async () => {
+		expect(await renderOpen(GroupLabelHost)).toEqual([
+			'BrnMenu: brnMenuGroupLabel must be placed inside an element with brnMenuGroup or brnMenuRadioGroup. ' +
+				'The label names the group it is placed in. ' +
+				'Fix: wrap it and its items in an element with `brnMenuGroup`.',
+		]);
 	});
 
 	it('throws for a radio item indicator outside a radio item [menu-487]', () => {

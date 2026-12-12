@@ -4,6 +4,22 @@ import { BrnMenuItem } from './brn-menu-item';
 
 const ITEM_INPUTS = ['disabled', 'closeOnClick', 'label', 'aria-describedby', 'aria-keyshortcuts'];
 
+export type BrnMenuChangeReason = 'item-press';
+
+export interface BrnMenuCheckedChangeDetails {
+	readonly checked: boolean;
+	readonly reason: BrnMenuChangeReason;
+	readonly event: Event;
+	cancel(): void;
+}
+
+export interface BrnMenuRadioValueChangeDetails<Value> {
+	readonly value: Value;
+	readonly reason: BrnMenuChangeReason;
+	readonly event: Event;
+	cancel(): void;
+}
+
 @Directive({
 	selector: '[brnMenuCheckboxItem]',
 	exportAs: 'brnMenuCheckboxItem',
@@ -12,7 +28,7 @@ const ITEM_INPUTS = ['disabled', 'closeOnClick', 'label', 'aria-describedby', 'a
 		'[attr.aria-checked]': 'checked()',
 		'[attr.data-checked]': 'checked() ? "" : null',
 		'[attr.data-unchecked]': 'checked() ? null : ""',
-		'(click)': 'onClick()',
+		'(click)': 'onClick($event)',
 	},
 })
 export class BrnMenuCheckboxItem {
@@ -21,6 +37,7 @@ export class BrnMenuCheckboxItem {
 		transform: (value: unknown) => (value === undefined ? undefined : booleanAttribute(value)),
 	});
 	public readonly defaultChecked = input<boolean, unknown>(false, { transform: booleanAttribute });
+	public readonly checkedChangeDetails = output<BrnMenuCheckedChangeDetails>();
 	public readonly checkedChange = output<boolean>();
 
 	private readonly _item = inject(BrnMenuItem);
@@ -34,11 +51,21 @@ export class BrnMenuCheckboxItem {
 		this._item.closesByDefault = false;
 	}
 
-	protected onClick(): void {
+	protected onClick(event: MouseEvent): void {
 		if (this._item.isDisabled()) return;
-		const next = !this.checked();
-		this._own.set(next);
-		this.checkedChange.emit(next);
+		const checked = !this.checked();
+		const decision = new AbortController();
+		this.checkedChangeDetails.emit({
+			checked,
+			reason: 'item-press',
+			event,
+			cancel: () => {
+				decision.abort();
+			},
+		});
+		if (decision.signal.aborted) return;
+		this._own.set(checked);
+		this.checkedChange.emit(checked);
 	}
 }
 
@@ -71,6 +98,7 @@ export class BrnMenuRadioGroup<Value = unknown> {
 	public readonly valueInput = input<Value | undefined>(undefined, { alias: 'value' });
 	public readonly defaultValue = input<Value | undefined>(undefined);
 	public readonly disabled = input<boolean, unknown>(false, { transform: booleanAttribute });
+	public readonly valueChangeDetails = output<BrnMenuRadioValueChangeDetails<Value>>();
 	public readonly valueChange = output<Value>();
 
 	private readonly _own = signal<{ readonly value: Value } | null>(null);
@@ -81,8 +109,18 @@ export class BrnMenuRadioGroup<Value = unknown> {
 		return own === null ? this.defaultValue() : own.value;
 	});
 
-	public select(value: Value): void {
+	public select(value: Value, event: Event): void {
 		if (this.disabled() || Object.is(this.value(), value)) return;
+		const decision = new AbortController();
+		this.valueChangeDetails.emit({
+			value,
+			reason: 'item-press',
+			event,
+			cancel: () => {
+				decision.abort();
+			},
+		});
+		if (decision.signal.aborted) return;
 		this._own.set({ value });
 		this.valueChange.emit(value);
 	}
@@ -96,7 +134,7 @@ export class BrnMenuRadioGroup<Value = unknown> {
 		'[attr.aria-checked]': 'checked()',
 		'[attr.data-checked]': 'checked() ? "" : null',
 		'[attr.data-unchecked]': 'checked() ? null : ""',
-		'(click)': 'onClick()',
+		'(click)': 'onClick($event)',
 	},
 })
 export class BrnMenuRadioItem<Value = unknown> {
@@ -114,8 +152,8 @@ export class BrnMenuRadioItem<Value = unknown> {
 		this._item.groupDisabled.set(() => this._group.disabled());
 	}
 
-	protected onClick(): void {
-		if (!this._item.isDisabled()) this._group.select(this.value());
+	protected onClick(event: MouseEvent): void {
+		if (!this._item.isDisabled()) this._group.select(this.value(), event);
 	}
 }
 

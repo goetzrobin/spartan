@@ -20,6 +20,9 @@ export {
 	BrnMenuRadioGroup,
 	BrnMenuRadioItem,
 	BrnMenuRadioItemIndicator,
+	type BrnMenuChangeReason,
+	type BrnMenuCheckedChangeDetails,
+	type BrnMenuRadioValueChangeDetails,
 } from './lib/brn-menu-checks';
 export { BrnMenuArrow, BrnMenuContent, BrnMenuPortal } from './lib/brn-menu-content';
 export { BrnMenuGroup, BrnMenuGroupLabel, BrnMenuSeparator } from './lib/brn-menu-group';

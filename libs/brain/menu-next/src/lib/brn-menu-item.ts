@@ -32,6 +32,13 @@ function spokenText(node: Node): string {
 	return Array.from(node.childNodes, spokenText).join('');
 }
 
+export function brnMenuControlIn(content: HTMLElement | null, node: EventTarget | null): BrnMenuFocusedControl {
+	if (!(node instanceof Node) || content?.contains(node) !== true) return { kind: 'outside-menu' };
+	if (node instanceof HTMLTextAreaElement) return { kind: 'textarea' };
+	if (node instanceof HTMLInputElement) return { kind: 'input', type: node.type };
+	return node instanceof HTMLElement && node.isContentEditable ? { kind: 'editable' } : { kind: 'other' };
+}
+
 function staticAttribute(name: string): string | null {
 	return inject(new HostAttributeToken(name), { optional: true });
 }
@@ -158,11 +165,7 @@ export class BrnMenuItem implements OnDestroy {
 	}
 
 	private _focusedControl(): BrnMenuFocusedControl {
-		const active = this.element.ownerDocument.activeElement;
-		if (this.menu.content()?.contains(active) !== true) return { kind: 'outside-menu' };
-		if (active instanceof HTMLTextAreaElement) return { kind: 'textarea' };
-		if (active instanceof HTMLInputElement) return { kind: 'input', type: active.type };
-		return active instanceof HTMLElement && active.isContentEditable ? { kind: 'editable' } : { kind: 'other' };
+		return brnMenuControlIn(this.menu.content(), this.element.ownerDocument.activeElement);
 	}
 
 	private _blockWhenDisabled(event: MouseEvent): void {
