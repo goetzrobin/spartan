@@ -17,7 +17,9 @@ import {
 import type { BrnPopoverContainer, BrnPopoverPortalContext } from './brn-popover-api';
 import { provideBrnFormIsolation } from './brn-popover-forms';
 import type { BrnPopoverHandle } from './brn-popover-handle';
+import { BrnPopoverIds } from './brn-popover-ids';
 import { injectBrnPopoverParent } from './brn-popover-parent';
+import { BRN_POPOVER_PORTAL_OWNER, brnPlacePortalOwner } from './brn-popover-portal-owner';
 import { BrnPopoverPositioner } from './brn-popover-positioner';
 import type { BrnPopoverPortalRef } from './brn-popover-registry';
 
@@ -53,6 +55,7 @@ type BrnPortalMount<TContext> =
 			readonly container: HTMLElement | ShadowRoot;
 			readonly view: EmbeddedViewRef<TContext>;
 			readonly positioner: ComponentRef<BrnPopoverPositioner>;
+			readonly owner: HTMLElement | null;
 	  };
 
 function brnMountContainer<TContext>(mount: BrnPortalMount<TContext>): HTMLElement | ShadowRoot | null {
@@ -81,6 +84,7 @@ function brnDestroyMount<TContext>(mount: BrnPortalMount<TContext>): void {
 			return;
 		}
 		case 'positioned': {
+			mount.owner?.remove();
 			mount.view.destroy();
 			mount.positioner.destroy();
 			return;
@@ -104,6 +108,8 @@ export class BrnPopoverPortal<TContext extends object = object, TPayload = unkno
 	private readonly _viewContainer = inject(ViewContainerRef);
 	private readonly _document = inject(DOCUMENT);
 	private readonly _popover = injectBrnPopoverParent('*brnPopoverPortal');
+	private readonly _ownerRole = inject(BRN_POPOVER_PORTAL_OWNER);
+	private readonly _ids = inject(BrnPopoverIds);
 	private readonly _idle: BrnPortalMount<BrnPopoverPortalContext<TContext, TPayload>> = isPlatformServer(
 		inject(PLATFORM_ID),
 	)
@@ -149,7 +155,13 @@ export class BrnPopoverPortal<TContext extends object = object, TPayload = unkno
 		const host = (positioner.location as ElementRef<HTMLElement>).nativeElement;
 		container.appendChild(host);
 		const view = this._embed(Object.assign(payload, this.context(), { close }), positioner);
-		this._mount = { kind: 'positioned', container, view, positioner };
+		const owner = brnPlacePortalOwner(
+			this._ownerRole,
+			(this._viewContainer.element as ElementRef<Node>).nativeElement,
+			host,
+			() => this._ids.next('portal'),
+		);
+		this._mount = { kind: 'positioned', container, view, positioner, owner };
 		this._place(view, host);
 		positioner.changeDetectorRef.detectChanges();
 	}

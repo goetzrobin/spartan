@@ -5,6 +5,7 @@ import {
 	BrnPopover,
 	injectBrnPopover,
 	provideBrnPopoverInstantRule,
+	provideBrnPopoverPortalOwner,
 } from '@spartan-ng/brain/popover-next';
 import { BrnMenubar } from './brn-menubar';
 
@@ -13,6 +14,7 @@ import { BrnMenubar } from './brn-menubar';
 	exportAs: 'brnMenubarMenu',
 	providers: [
 		provideBrnPopoverInstantRule('press-popup'),
+		provideBrnPopoverPortalOwner('group'),
 		BrnMenuState,
 		{ provide: BRN_POPOVER_MODAL, useValue: true },
 	],

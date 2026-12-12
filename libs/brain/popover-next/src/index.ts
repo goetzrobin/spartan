@@ -103,6 +103,11 @@ export {
 } from './lib/brn-popover-observer';
 export { provideBrnPopoverFamily } from './lib/brn-popover-parent';
 export {
+	BRN_POPOVER_PORTAL_OWNER,
+	provideBrnPopoverPortalOwner,
+	type BrnPortalOwnerRole,
+} from './lib/brn-popover-portal-owner';
+export {
 	BRN_POPOVER_ADAPTIVE_ORIGIN,
 	BRN_POPOVER_MODAL,
 	BRN_POPOVER_SURFACE,

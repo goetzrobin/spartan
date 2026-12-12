@@ -149,6 +149,13 @@ describe('context menu gesture', () => {
 		expect(step(STATES['key-opened'], late).state.kind).toBe('right-pressed');
 	});
 
+	it('changes nothing for a right click that comes from inside its own menu, in every state', () => {
+		const inMenu: BrnContextMenuGestureEvent = { type: 'context-menu', point: POINT, at: 1200, source: 'menu' };
+		for (const state of Object.values(STATES)) {
+			expect(step(state, inMenu)).toEqual({ state, commands: [] });
+		}
+	});
+
 	it('drops a pending long press on a second finger or a large move, and ignores a stale timer', () => {
 		const pending = STATES['touch-pending'];
 		expect(step(pending, { type: 'touch-move', point: POINT, touches: 2 }).state.kind).toBe('idle');

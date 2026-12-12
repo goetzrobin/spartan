@@ -25,6 +25,7 @@ import {
 	type BrnContextMenuGesture,
 	type BrnContextMenuGestureCommand,
 	type BrnContextMenuGestureEvent,
+	type BrnContextMenuSource,
 	brnIsMacPlatform,
 	nextBrnContextMenuGesture,
 } from './model/brn-context-menu-gesture';
@@ -133,7 +134,7 @@ export class BrnContextMenuTrigger implements OnDestroy {
 				type: 'context-menu',
 				point: { x: event.clientX, y: event.clientY },
 				at: event.timeStamp,
-				source: keyboard ? 'keyboard' : 'pointer',
+				source: this._sourceOf(event.target, keyboard),
 			},
 			event.target,
 		);
@@ -263,6 +264,11 @@ export class BrnContextMenuTrigger implements OnDestroy {
 				view: cause.view,
 			}),
 		);
+	}
+
+	private _sourceOf(target: EventTarget | null, keyboard: boolean): BrnContextMenuSource {
+		if (target instanceof Node && brnReleaseIn(this._menu, target) !== null) return 'menu';
+		return keyboard ? 'keyboard' : 'pointer';
 	}
 
 	private _fromKeyboard(event: MouseEvent): boolean {
