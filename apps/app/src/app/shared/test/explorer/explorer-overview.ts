@@ -9,8 +9,8 @@ import { ExplorerStore } from './explorer-store';
 
 /**
  * The home view: parity done/total for each `-next` component, and a way into the 1.x components from
- * upstream spartan: those not rebuilt yet, and those the `-next` ones replace. The parity cards and their data load once the
- * shell is idle.
+ * upstream spartan: those not rebuilt yet, and those the `-next` ones replace. The cards render at once from the manifest; only
+ * their trace counts load later.
  */
 @Component({
 	selector: 'spartan-explorer-overview',
@@ -42,14 +42,7 @@ import { ExplorerStore } from './explorer-store';
 				</p>
 			</header>
 
-			@defer (on idle) {
-				<spartan-explorer-overview-parity />
-			} @placeholder {
-				<section class="flex flex-col gap-3" aria-busy="true">
-					<h3 class="text-sm font-medium">Rebuilt primitives</h3>
-					<div class="bg-muted/40 h-32 rounded-xl border"></div>
-				</section>
-			}
+			<spartan-explorer-overview-parity />
 
 			@for (section of _sections; track section.title) {
 				<section class="flex flex-col gap-3">

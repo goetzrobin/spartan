@@ -26,7 +26,7 @@ import { ExplorerStore } from './explorer-store';
 						{{ totals.done }} / {{ totals.total }} traces done
 					</span>
 				} @else if (_parity.isLoading()) {
-					<hlm-spinner class="size-3" />
+					<hlm-spinner class="text-[length:--spacing(3)]" />
 				}
 			</div>
 			<ul class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
@@ -43,15 +43,22 @@ import { ExplorerStore } from './explorer-store';
 								<span hlmBadge variant="secondary" class="font-mono tabular-nums">
 									{{ parity.done }}/{{ parity.total }}
 								</span>
+							} @else if (_parity.isLoading()) {
+								<span class="bg-muted h-5 w-16 animate-pulse rounded-md" aria-hidden="true"></span>
 							}
 						</div>
-						<hlm-progress
-							class="h-1.5"
-							[value]="row.parity?.percent ?? 0"
-							[attr.aria-label]="row.component.title + ' traces done'"
-						>
-							<hlm-progress-indicator />
-						</hlm-progress>
+						<!-- The bar mounts with its value, so it does not slide from 0 when the counts arrive. -->
+						@if (row.parity; as parity) {
+							<hlm-progress
+								class="h-1.5"
+								[value]="parity.percent"
+								[attr.aria-label]="row.component.title + ' traces done'"
+							>
+								<hlm-progress-indicator />
+							</hlm-progress>
+						} @else {
+							<div class="spartan-progress relative h-1.5 w-full overflow-hidden" aria-hidden="true"></div>
+						}
 						<div class="flex items-center gap-1">
 							<a
 								hlmBtn
@@ -78,7 +85,15 @@ import { ExplorerStore } from './explorer-store';
 								</a>
 							}
 							@if (row.component.docs; as docs) {
-								<a hlmBtn size="sm" variant="ghost" class="ms-auto h-7 gap-1 px-2 text-xs" [href]="docs">
+								<a
+									hlmBtn
+									size="sm"
+									variant="ghost"
+									class="ms-auto h-7 gap-1 px-2 text-xs"
+									routerLink="/test"
+									[queryParams]="{ story: row.first }"
+									(click)="_store.dispatch({ type: 'tab-selected', tab: 'docs' })"
+								>
 									<ng-icon name="lucideBookOpen" />
 									Docs
 								</a>

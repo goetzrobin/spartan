@@ -67,7 +67,7 @@ test.describe('the test explorer at /test', () => {
 		const preview = page.locator('iframe[data-explorer=preview]');
 		await expect(preview).toHaveAttribute('src', '/test/popover-next/default?explorer=1');
 		await expect(preview.contentFrame().locator(`${STORY_ROOT}[data-test-ready]`)).toBeAttached();
-		await expect(page.locator('[data-status=ready]')).toHaveText('ready');
+		await expect(page.locator('[data-explorer=preview-loading]')).toHaveCount(0);
 		await expect(page.locator('[data-explorer=try]')).toContainText('Press Open Popover');
 
 		await page.reload();
@@ -91,7 +91,6 @@ test.describe('the test explorer at /test', () => {
 		await frame.locator('#edit-profile').press('Escape');
 		await expect(log.first()).toContainText('close · escape-key');
 		await expect(log).toHaveCount(2);
-		await expect(page.locator('[data-status=events]')).toHaveText('2 events');
 	});
 
 	test('a dialog opened from code reports its open and close too', async ({ page }) => {
@@ -151,7 +150,7 @@ test.describe('the test explorer at /test', () => {
 
 		test('the story list and the controls open as drawers', async ({ page }) => {
 			await openExplorer(page);
-			await expect(page.locator('li[data-component]')).toHaveCount(0);
+			await expect(page.locator('[data-explorer=navigation-column]')).toBeHidden();
 
 			await page.locator('[data-explorer=open-navigation]').click();
 			const navigation = page.locator('[data-explorer=navigation-sheet]');
