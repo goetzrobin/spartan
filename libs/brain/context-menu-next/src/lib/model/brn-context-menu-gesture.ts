@@ -6,7 +6,7 @@ export const BRN_RELEASE_CANCEL_MS = 500;
 export const BRN_RELEASE_SLOP_PX = 1;
 export const BRN_TOUCH_ANCHOR_PX = 10;
 
-export type BrnContextMenuSource = 'pointer' | 'keyboard';
+export type BrnContextMenuSource = 'pointer' | 'keyboard' | 'menu';
 
 export type BrnReleaseTarget = 'item' | 'submenu-trigger' | 'menu' | 'outside';
 
@@ -85,6 +85,9 @@ function contextMenu(
 				state: { kind: 'right-pressed', point: event.point, at: event.at },
 				commands: [{ type: 'open-at-point', point: event.point, size: 0 }],
 			};
+		}
+		case 'menu': {
+			return stay(state);
 		}
 	}
 }

@@ -25,6 +25,7 @@ import {
 	type BrnContextMenuGesture,
 	type BrnContextMenuGestureCommand,
 	type BrnContextMenuGestureEvent,
+	type BrnContextMenuSource,
 	brnIsMacPlatform,
 	nextBrnContextMenuGesture,
 } from './model/brn-context-menu-gesture';
@@ -126,7 +127,6 @@ export class BrnContextMenuTrigger implements OnDestroy {
 	protected onContextMenu(event: MouseEvent): void {
 		if (this.disabled()) return;
 		event.preventDefault();
-		if (this._inMenu(event.target)) return;
 		event.stopPropagation();
 		const keyboard = event.button !== 2 && event.buttons === 0 && event.detail === 0 && this._fromKeyboard(event);
 		this._send(
@@ -134,7 +134,7 @@ export class BrnContextMenuTrigger implements OnDestroy {
 				type: 'context-menu',
 				point: { x: event.clientX, y: event.clientY },
 				at: event.timeStamp,
-				source: keyboard ? 'keyboard' : 'pointer',
+				source: this._sourceOf(event.target, keyboard),
 			},
 			event.target,
 		);
@@ -266,8 +266,9 @@ export class BrnContextMenuTrigger implements OnDestroy {
 		);
 	}
 
-	private _inMenu(target: EventTarget | null): boolean {
-		return target instanceof Node && brnReleaseIn(this._menu, target) !== null;
+	private _sourceOf(target: EventTarget | null, keyboard: boolean): BrnContextMenuSource {
+		if (target instanceof Node && brnReleaseIn(this._menu, target) !== null) return 'menu';
+		return keyboard ? 'keyboard' : 'pointer';
 	}
 
 	private _fromKeyboard(event: MouseEvent): boolean {
