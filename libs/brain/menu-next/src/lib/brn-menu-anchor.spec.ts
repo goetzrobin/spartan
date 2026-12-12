@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { userEvent } from 'vitest/browser';
 import { BrnMenuImports } from '../index';
-import { find, get, settle, wait } from './brn-menu-testing';
+import { find, get, settle, until, wait } from './brn-menu-testing';
 
 const DISMISS_SETTLE_MS = 100;
 const ANCHOR_TOLERANCE = 12;
@@ -92,17 +92,6 @@ function expectAnchoredTo(anchor: HTMLElement, other: HTMLElement): void {
 	expect(top - anchor.getBoundingClientRect().bottom).toBeGreaterThanOrEqual(0);
 	expect(top - anchor.getBoundingClientRect().bottom).toBeLessThan(ANCHOR_TOLERANCE);
 	expect(Math.abs(top - other.getBoundingClientRect().bottom)).toBeGreaterThan(ANCHOR_TOLERANCE);
-}
-
-async function until(fixture: ComponentFixture<unknown>, check: () => void): Promise<void> {
-	await vi.waitFor(
-		async () => {
-			fixture.detectChanges();
-			await fixture.whenStable();
-			check();
-		},
-		{ timeout: 3000, interval: 10 },
-	);
 }
 
 describe('BrnMenu anchor', () => {

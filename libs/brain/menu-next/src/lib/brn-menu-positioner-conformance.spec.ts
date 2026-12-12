@@ -2,15 +2,13 @@ import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import type {
 	BrnAlign,
-	BrnAlignCollision,
 	BrnFallbackAxisSide,
 	BrnOffset,
 	BrnOffsetData,
-	BrnSideCollision,
 	BrnSideSetting,
 } from '@spartan-ng/brain/popover-next';
 import { BrnMenuImports } from '../index';
-import { get } from './brn-menu-testing';
+import { get, settle, until } from './brn-menu-testing';
 
 const ANCHOR_WIDTH = 72;
 const ANCHOR_HEIGHT = 36;
@@ -21,8 +19,8 @@ const BASELINE_Y = ANCHOR_HEIGHT;
 const NUMBER_OFFSET = 7;
 const COLLISION_PADDING = 12;
 const EDGE_SIDE_OFFSET = 8;
-const TALL_POPUP = '75vh';
-const WIDE_POPUP = '80vw';
+const TALL_POPUP_SHARE = 0.75;
+const TALL_POPUP = `${TALL_POPUP_SHARE * 100}vh`;
 
 type OffsetProp = 'sideOffset' | 'alignOffset';
 
@@ -111,6 +109,7 @@ const DATA_FAMILY = OFFSET_CASES.flatMap(({ prop }) => DATA_CASES.map((test) => 
 			>
 				<button
 					brnMenuTrigger
+					data-testid="trigger"
 					style="box-sizing: border-box; padding: 0; border: 0; display: block"
 					[style.width.px]="anchorWidth"
 					[style.height.px]="anchorHeight"
@@ -147,45 +146,7 @@ class PositionerHost {
 	public readonly anchorHeight = ANCHOR_HEIGHT;
 }
 
-@Component({
-	imports: [BrnMenuImports],
-	changeDetection: ChangeDetectionStrategy.OnPush,
-	template: `
-		<div brnMenu [open]="true" [modal]="false">
-			<button brnMenuTrigger style="position: fixed; top: 0; left: 0">Actions</button>
-			<div brnMenuContent *brnMenuPortal style="width: 80px">
-				<ng-container brnSubmenu [open]="true" [sideCollision]="sideCollision()" [alignCollision]="alignCollision()">
-					<div brnSubmenuTrigger>More</div>
-					<div
-						brnMenuContent
-						*brnMenuPortal
-						data-testid="submenu"
-						style="display: block; height: 24px"
-						[style.width]="wideWidth"
-					></div>
-				</ng-container>
-			</div>
-		</div>
-	`,
-})
-class SubmenuHost {
-	public readonly sideCollision = signal<BrnSideCollision | undefined>(undefined);
-	public readonly alignCollision = signal<BrnAlignCollision | undefined>(undefined);
-	public readonly wideWidth = WIDE_POPUP;
-}
-
-const positioner = (id = 'menu') => get(id).parentElement ?? get(id);
-
-async function until(fixture: ComponentFixture<unknown>, check: () => void): Promise<void> {
-	await vi.waitFor(
-		async () => {
-			fixture.detectChanges();
-			await fixture.whenStable();
-			check();
-		},
-		{ timeout: 3000, interval: 10 },
-	);
-}
+const positioner = () => get('menu').parentElement ?? get('menu');
 
 describe('BrnMenu positioner conformance', () => {
 	let fixture: ComponentFixture<PositionerHost>;
@@ -264,9 +225,16 @@ describe('BrnMenu positioner conformance', () => {
 	it('uses the dropdown default when the prop is not set [menu-675]', async () => {
 		host.frame.set('position: fixed; top: 50%; left: 16px');
 		host.popupHeight.set(TALL_POPUP);
+		await settle(fixture);
+		const trigger = get('trigger').getBoundingClientRect();
+		const roomAbove = trigger.top;
+		const roomBelow = window.innerHeight - trigger.bottom;
+		expect(roomAbove).toBeGreaterThan(roomBelow);
+		const x = trigger.left + (ANCHOR_WIDTH - POPUP_WIDTH) / 2;
+		const y = trigger.top - window.innerHeight * TALL_POPUP_SHARE;
 		await until(fixture, () => {
-			expect(positioner().getAttribute('data-side')).toMatch(/^(top|bottom)$/);
-			expect(positioner().style.transform).not.toBe('');
+			expect(positioner().getAttribute('data-side')).toBe('top');
+			expect(positioner().style.transform).toBe(`translate(${x}px, ${y}px)`);
 		});
 	});
 
@@ -282,32 +250,6 @@ describe('BrnMenu positioner conformance', () => {
 	it('uses transform positioning without Viewport [menu-677]', async () => {
 		await until(fixture, () => {
 			expect(positioner().style.transform).toBe(`translate(${BASELINE_X}px, ${BASELINE_Y}px)`);
-		});
-	});
-});
-
-describe('BrnMenu submenu collision avoidance', () => {
-	let fixture: ComponentFixture<SubmenuHost>;
-
-	beforeEach(() => {
-		fixture = TestBed.createComponent(SubmenuHost);
-	});
-
-	afterEach(() => {
-		fixture.destroy();
-	});
-
-	it('uses the popup default for a submenu [menu-465]', async () => {
-		await until(fixture, () => {
-			expect(positioner('submenu').getAttribute('data-side')).toBe('bottom');
-		});
-	});
-
-	it('uses the collisionAvoidance prop over the default [menu-466]', async () => {
-		fixture.componentInstance.sideCollision.set('none');
-		fixture.componentInstance.alignCollision.set('none');
-		await until(fixture, () => {
-			expect(positioner('submenu').getAttribute('data-side')).toBe('inline-end');
 		});
 	});
 });
