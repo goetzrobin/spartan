@@ -11,6 +11,7 @@ import {
 	signal,
 	type SimpleChanges,
 } from '@angular/core';
+import { brnFocusStaysInside } from '@spartan-ng/brain/core';
 import {
 	type BrnHoverVia,
 	brnInlinePopup,
@@ -169,7 +170,7 @@ export class BrnHoverCardTrigger<Payload = unknown> implements OnChanges, OnInit
 		this._keptFocus = this._element.contains(this._element.ownerDocument.activeElement);
 		if (popover === null) return;
 		const content = this._element.ownerDocument.getElementById(popover.contentId());
-		if (event.relatedTarget instanceof Node && content?.contains(event.relatedTarget)) return;
+		if (content !== null && brnFocusStaysInside(content, event)) return;
 		const trigger = this._registered();
 		if (trigger !== null) popover.hover.triggerBlurred(trigger, 'close-delay', event.relatedTarget);
 	}

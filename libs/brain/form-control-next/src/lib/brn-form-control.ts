@@ -19,9 +19,9 @@ import {
 	untracked,
 } from '@angular/core';
 import { type ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
-import { BrnIds, brnProgram } from '@spartan-ng/brain/core';
+import { brnFocusStaysInside, BrnIds, brnProgram } from '@spartan-ng/brain/core';
 import { BRN_FORM, BrnFieldBinding, type BrnFieldWatcher } from '@spartan-ng/brain/field-next';
-import { brnFocusIsVisible, brnFocusStaysInside } from './brn-form-control-dom';
+import { brnFocusIsVisible } from './brn-form-control-dom';
 import { BRN_REQUIRED_ATTRIBUTE, brnFormControlFieldState } from './brn-form-control-field';
 import { brnFormControlHandle } from './brn-form-control-handle';
 import { brnRunFormControlCommand } from './brn-form-control-runner';

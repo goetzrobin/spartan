@@ -10,7 +10,7 @@ import {
 	type SimpleChanges,
 } from '@angular/core';
 import { BrnCompositeRoot, provideBrnCompositeConfig } from '@spartan-ng/brain/composite-next';
-import type { BrnOrientation } from '@spartan-ng/brain/core';
+import { brnFocusStaysInside, type BrnOrientation } from '@spartan-ng/brain/core';
 import { BRN_FIELDSET } from '@spartan-ng/brain/field-next';
 import {
 	BRN_FORM_CONTROL_GOVERNOR,
@@ -20,7 +20,6 @@ import {
 	brnLabelledBy,
 	brnMergeDescribedBy,
 } from '@spartan-ng/brain/form-control-next';
-import { brnRadioFocusStaysInside } from './brn-radio-group-dom';
 import { BrnRadioGroupProgram } from './brn-radio-group-program';
 import {
 	BRN_RADIO_DEFAULT_COMPARE,
@@ -148,7 +147,7 @@ export class BrnRadioGroup<T = unknown> implements BrnRadioGroupRef, OnChanges {
 	}
 
 	protected _focusedOut(event: FocusEvent): void {
-		if (brnRadioFocusStaysInside(this._element, event)) return;
+		if (brnFocusStaysInside(this._element, event)) return;
 		this._program.send({ type: 'focus-left' });
 	}
 }

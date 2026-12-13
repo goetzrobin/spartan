@@ -36,6 +36,7 @@ import {
 	RULE_NAME as overlayNoSignalFieldsName,
 } from './rules/overlay-no-signal-fields';
 import { rule as overlayPureModel, RULE_NAME as overlayPureModelName } from './rules/overlay-pure-model';
+import { rule as overlaySharedHelpers, RULE_NAME as overlaySharedHelpersName } from './rules/overlay-shared-helpers';
 import {
 	rule as overlaySharedVocabulary,
 	RULE_NAME as overlaySharedVocabularyName,
@@ -88,5 +89,6 @@ module.exports = {
 		[overlayNoLinkedSignalName]: overlayNoLinkedSignal,
 		[overlayNoSignalFieldsName]: overlayNoSignalFields,
 		[overlayCoreOwnedName]: overlayCoreOwned,
+		[overlaySharedHelpersName]: overlaySharedHelpers,
 	},
 };
