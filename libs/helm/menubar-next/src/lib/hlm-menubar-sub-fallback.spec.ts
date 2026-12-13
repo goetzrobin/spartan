@@ -1,6 +1,5 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
-import { userEvent } from 'vitest/browser';
 import { HlmMenubarImports } from '../index';
 
 const WIDE_SUB_CONTENT = '95vw';
@@ -43,6 +42,10 @@ function get(id: string): HTMLElement {
 	return element;
 }
 
+function press(key: string): void {
+	document.activeElement?.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
+}
+
 async function until(fixture: ComponentFixture<unknown>, check: () => void): Promise<void> {
 	await vi.waitFor(
 		async () => {
@@ -69,11 +72,11 @@ describe('HlmMenubar sub content that fits on neither inline side', () => {
 
 	it('opens below its trigger with the slide-in rule of the bottom side', async () => {
 		get('trigger').focus();
-		await userEvent.keyboard('{ArrowDown}');
+		press('ArrowDown');
 		await until(fixture, () => {
 			expect(document.activeElement).toBe(get('sub-trigger'));
 		});
-		await userEvent.keyboard('{ArrowRight}');
+		press('ArrowRight');
 		await until(fixture, () => {
 			expect(get('sub-content').getAttribute('data-side')).toBe('bottom');
 		});
