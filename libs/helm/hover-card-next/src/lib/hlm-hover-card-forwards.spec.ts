@@ -1,7 +1,6 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import type { BrnHoverCardChangeDetails } from '@spartan-ng/brain/hover-card-next';
-import { userEvent } from 'vitest/browser';
 import { HlmHoverCardImports } from '../index';
 
 @Component({
@@ -10,7 +9,7 @@ import { HlmHoverCardImports } from '../index';
 	template: `
 		<div #target data-testid="target"></div>
 		<ng-container hlmHoverCard [open]="open" (openChangeDetails)="record($event)">
-			<a hlmHoverCardTrigger href="#profile" [delay]="0" [closeDelay]="0">&#64;spartan</a>
+			<a hlmHoverCardTrigger data-testid="trigger" href="#profile" [delay]="0" [closeDelay]="0">&#64;spartan</a>
 			<hlm-hover-card-content *hlmHoverCardPortal="let ctx; container: target" data-testid="content">
 				The Angular UI library
 			</hlm-hover-card-content>
@@ -43,7 +42,9 @@ describe('HlmHoverCard forwards', () => {
 		const fixture = TestBed.createComponent(ForwardsHost);
 		fixture.detectChanges();
 		await fixture.whenStable();
-		await userEvent.keyboard('{Escape}');
+		document
+			.querySelector('[data-testid="trigger"]')
+			?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
 		await fixture.whenStable();
 		expect(fixture.componentInstance.reasons).toEqual(['escape-key']);
 		fixture.destroy();
