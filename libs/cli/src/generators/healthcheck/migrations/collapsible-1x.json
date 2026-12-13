@@ -41,10 +41,10 @@
 			"kind": "property",
 			"lib": "brain",
 			"from": "expanded()",
-			"to": "isExpanded()",
+			"to": "isOpen()",
 			"by": "agent",
-			"note": "open() is now the bound input and is undefined when nothing is bound. isExpanded() is the current state. expanded.set() and expanded.update() are gone.",
-			"step": "Read isExpanded(). To change the state from code, bind open or call toggle()."
+			"note": "open() is now the bound input and is undefined when nothing is bound. isOpen() is the current state. expanded.set() and expanded.update() are gone.",
+			"step": "Read isOpen(). To change the state from code, bind open or call toggle()."
 		},
 		{
 			"id": "content-hidden",

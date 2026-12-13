@@ -50,8 +50,8 @@ function optionalBoolean(value: unknown): boolean | undefined {
 	providers: [provideBrnCollapsible(BrnCollapsible)],
 	host: {
 		'[attr.data-state]': 'state()',
-		'[attr.data-open]': 'isExpanded() ? "" : null',
-		'[attr.data-closed]': 'isExpanded() ? null : ""',
+		'[attr.data-open]': 'isOpen() ? "" : null',
+		'[attr.data-closed]': 'isOpen() ? null : ""',
 		'[attr.data-disabled]': 'disabled() ? "" : null',
 		'[attr.disabled]': 'disabled() ? true : undefined',
 		'[attr.data-orientation]': 'orientation()',
@@ -116,8 +116,8 @@ export class BrnCollapsible implements OnChanges, OnInit {
 		},
 	};
 
-	public readonly isExpanded = computed(() => brnCollapsibleExpanded(this.machine()));
-	public readonly state = computed<BrnCollapsibleDataState>(() => (this.isExpanded() ? 'open' : 'closed'));
+	public readonly isOpen = computed(() => brnCollapsibleExpanded(this.machine()));
+	public readonly state = computed<BrnCollapsibleDataState>(() => (this.isOpen() ? 'open' : 'closed'));
 	public readonly transitionStatus = computed(() => brnCollapsibleStatus(this.machine()));
 	public readonly startingStyle = computed(() => brnCollapsibleStartingStyle(this.machine()));
 	public readonly endingStyle = computed(() => brnCollapsibleEndingStyle(this.machine()));

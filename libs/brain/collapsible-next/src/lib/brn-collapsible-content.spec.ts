@@ -228,7 +228,7 @@ describe('BrnCollapsibleContent', () => {
 			`<brn-collapsible defaultOpen #collapsible="brnCollapsible">
 				<button brnCollapsibleTrigger>Trigger</button>
 				{{ seen(collapsible.transitionStatus()) }}
-				@if (collapsible.isExpanded() || collapsible.transitionStatus() === 'ending') {
+				@if (collapsible.isOpen() || collapsible.transitionStatus() === 'ending') {
 					<div brnCollapsibleContent>${PANEL_CONTENT}</div>
 				}
 			</brn-collapsible>`,
