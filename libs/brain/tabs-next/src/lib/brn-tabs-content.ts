@@ -3,7 +3,6 @@ import { BrnIds } from '@spartan-ng/brain/core';
 import { BrnTabsPresence } from './brn-tabs-presence';
 import { brnTabsParent, type BrnTabsDomParts, type BrnTabsPanelRef, type BrnTabsRootRef } from './brn-tabs-token';
 import {
-	brnTabsPanelEntryOf,
 	brnTabsPanelIndex,
 	brnTabsPanelOpen,
 	brnTabsPanelSlot,
@@ -46,17 +45,9 @@ export class BrnTabsContent<T = unknown> implements BrnTabsPanelRef, OnChanges, 
 	private readonly _generatedId = inject(BrnIds).next('brn-tabs-content-');
 	public readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 
-	public readonly contentFor = input<T | undefined, T | undefined | ''>(undefined, {
-		alias: 'brnTabsContent',
-		transform: optionalValue,
-	});
+	public readonly value = input<T | undefined, T | undefined | ''>(undefined, { transform: optionalValue });
 	public readonly id = input<string | null>(null);
 
-	public readonly value = computed(() => {
-		const entry = brnTabsPanelEntryOf(this._root.machine(), this);
-		if (entry !== null) return entry.value as T;
-		return this._presence === null ? (this.contentFor() as T) : (this._presence.value() as T);
-	});
 	public readonly panelId = computed(() => this.id() ?? this._generatedId);
 	public readonly open = computed(() => brnTabsPanelOpen(this._root.machine(), this));
 	protected readonly _slot = computed(() => brnTabsPanelSlot(this._root.machine(), this));
@@ -93,7 +84,7 @@ export class BrnTabsContent<T = unknown> implements BrnTabsPanelRef, OnChanges, 
 	}
 
 	private _given(): BrnTabsPanelValue<BrnTabsDomParts> {
-		const own = this.contentFor();
+		const own = this.value();
 		return own === undefined && this._presence !== null ? { kind: 'inherited' } : { kind: 'own', value: own };
 	}
 }

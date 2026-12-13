@@ -28,7 +28,7 @@ export const routeMeta: RouteMeta = {
 					<button hlmTabsTrigger value="account">Account</button>
 					<button hlmTabsTrigger value="password">Password</button>
 				</hlm-tabs-list>
-				<div hlmTabsContent="account">
+				<div hlmTabsContent value="account">
 					<ng-template hlmTabsContentLazy>
 						<section hlmCard>
 							<div hlmCardHeader>
@@ -49,7 +49,7 @@ export const routeMeta: RouteMeta = {
 						</section>
 					</ng-template>
 				</div>
-				<div hlmTabsContent="password">
+				<div hlmTabsContent value="password">
 					<ng-template hlmTabsContentLazy>
 						<section hlmCard>
 							<div hlmCardHeader>

@@ -24,8 +24,8 @@ function tabsWithPanelContent(content: string): string {
 				<button brnTabsTrigger value="overview">Overview</button>
 				<button brnTabsTrigger value="features">Features</button>
 			</div>
-			<div brnTabsContent="overview">${content}</div>
-			<div brnTabsContent="features">Features content</div>
+			<div brnTabsContent value="overview">${content}</div>
+			<div brnTabsContent value="features">Features content</div>
 		</div>`;
 }
 
@@ -50,17 +50,17 @@ describe('tabs-next: ng-primitives tabs-primitive.test.ts, nesting', () => {
 						<button brnTabsTrigger value="outer-1">Outer 1</button>
 						<button brnTabsTrigger value="outer-2">Outer 2</button>
 					</div>
-					<div brnTabsContent="outer-1">
+					<div brnTabsContent value="outer-1">
 						<div brnTabs>
 							<div brnTabsList>
 								<button brnTabsTrigger value="inner-1">Inner 1</button>
 								<button brnTabsTrigger value="inner-2">Inner 2</button>
 							</div>
-							<div brnTabsContent="inner-1">Inner 1 content</div>
-							<div brnTabsContent="inner-2">Inner 2 content</div>
+							<div brnTabsContent value="inner-1">Inner 1 content</div>
+							<div brnTabsContent value="inner-2">Inner 2 content</div>
 						</div>
 					</div>
-					<div brnTabsContent="outer-2">Outer 2 content</div>
+					<div brnTabsContent value="outer-2">Outer 2 content</div>
 				</div>`),
 			);
 
@@ -225,8 +225,8 @@ describe('tabs-next: ng-primitives tabs-primitive.test.ts, nesting', () => {
 							<button brnTabsTrigger value="daily">Daily</button>
 							<button brnTabsTrigger value="weekly">Weekly</button>
 						</div>
-						<div brnTabsContent="daily">Daily content</div>
-						<div brnTabsContent="weekly">Weekly content</div>
+						<div brnTabsContent value="daily">Daily content</div>
+						<div brnTabsContent value="weekly">Weekly content</div>
 					</div>`),
 				),
 			);
@@ -267,8 +267,8 @@ describe('tabs-next: ng-primitives tabs-primitive.test.ts, nesting', () => {
 							<brn-test-tab-button value="overview" label="Overview" />
 							<button brnTabsTrigger value="features">Features</button>
 						</div>
-						<div brnTabsContent="overview">Overview content</div>
-						<div brnTabsContent="features">Features content</div>
+						<div brnTabsContent value="overview">Overview content</div>
+						<div brnTabsContent value="features">Features content</div>
 					</div>`,
 					[TestTabButton],
 				),

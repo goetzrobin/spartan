@@ -13,8 +13,8 @@ import { BrnTabsImports } from '../index';
 				<button brnTabsTrigger value="one" data-testid="tab-one">One</button>
 				<button brnTabsTrigger value="two" data-testid="tab-two">Two</button>
 			</div>
-			<div brnTabsContent="one" data-testid="panel-one">Panel one</div>
-			<div brnTabsContent="two" data-testid="panel-two">Panel two</div>
+			<div brnTabsContent value="one" data-testid="panel-one">Panel one</div>
+			<div brnTabsContent value="two" data-testid="panel-two">Panel two</div>
 		</div>
 	`,
 })
@@ -51,7 +51,7 @@ class PresencePanelsApp {}
 				<button brnTabsTrigger value="one" data-testid="tab-one">One</button>
 				<button brnTabsTrigger value="two" data-testid="tab-two">Two</button>
 			</div>
-			<div brnTabsContent="one" data-testid="panel-one">Panel one</div>
+			<div brnTabsContent value="one" data-testid="panel-one">Panel one</div>
 			<ng-template brnTabsPresence="two">
 				<div brnTabsContent data-testid="panel-two">Panel two</div>
 			</ng-template>

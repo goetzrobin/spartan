@@ -31,11 +31,11 @@
 			"id": "trigger-value",
 			"kind": "input",
 			"lib": "both",
-			"from": "the trigger value is the directive input: brnTabsTrigger=\"a\" (helm: hlmTabsTrigger=\"a\")",
-			"to": "the trigger value is the value input: brnTabsTrigger value=\"a\" (helm: hlmTabsTrigger value=\"a\")",
+			"from": "the trigger and content value is the directive input: brnTabsTrigger=\"a\" and brnTabsContent=\"a\" (helm: hlmTabsTrigger=\"a\" and hlmTabsContent=\"a\")",
+			"to": "the trigger and content value is the value input: brnTabsTrigger value=\"a\" and brnTabsContent value=\"a\" (helm: hlmTabsTrigger value=\"a\" and hlmTabsContent value=\"a\")",
 			"by": "agent",
-			"note": "As Base UI's Tabs.Tab value prop. The selectors stay. The content keeps brnTabsContent=\"a\" (helm: hlmTabsContent=\"a\").",
-			"step": "Move the value from brnTabsTrigger=\"x\" or [brnTabsTrigger]=\"x\" (helm: hlmTabsTrigger) to value=\"x\" or [value]=\"x\" on the same element."
+			"note": "As the value prop of Tabs.Tab and Tabs.Panel in Base UI. The selectors stay.",
+			"step": "Move the value from brnTabsTrigger=\"x\" or [brnTabsTrigger]=\"x\", and from brnTabsContent=\"x\" or [brnTabsContent]=\"x\" (helm: hlmTabsTrigger, hlmTabsContent), to value=\"x\" or [value]=\"x\" on the same element."
 		},
 		{
 			"id": "helm-tab-optional",

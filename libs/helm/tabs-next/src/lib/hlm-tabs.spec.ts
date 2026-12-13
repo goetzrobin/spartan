@@ -14,7 +14,7 @@ import { HlmTabsImports } from '../index';
 				}
 			</hlm-paginated-tabs-list>
 			@for (key of keys; track key) {
-				<div [hlmTabsContent]="key" [attr.data-testid]="'content-' + key">Panel {{ key }}</div>
+				<div hlmTabsContent [value]="key" [attr.data-testid]="'content-' + key">Panel {{ key }}</div>
 			}
 		</hlm-tabs>
 	`,
@@ -37,7 +37,7 @@ class Paginated {
 				<button hlmTabsTrigger value="password" data-testid="password" disabled>Password</button>
 				<hlm-tabs-indicator data-testid="indicator" />
 			</hlm-tabs-list>
-			<div hlmTabsContent="account" data-testid="account-panel">Account panel</div>
+			<div hlmTabsContent value="account" data-testid="account-panel">Account panel</div>
 			<ng-template hlmTabsPresence="password">
 				<div hlmTabsContent data-testid="password-panel">Password panel</div>
 			</ng-template>

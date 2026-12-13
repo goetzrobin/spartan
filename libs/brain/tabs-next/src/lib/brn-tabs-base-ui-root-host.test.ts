@@ -56,7 +56,7 @@ export function panel(value: unknown, options: Partial<Omit<RootPanel, 'value'>>
 			}
 			@for (panel of panels(); track panel.key) {
 				@if (panel.keepMounted) {
-					<div [brnTabsContent]="panel.value">{{ panel.label }}</div>
+					<div brnTabsContent [value]="panel.value">{{ panel.label }}</div>
 				} @else {
 					<ng-template [brnTabsPresence]="panel.value">
 						<div brnTabsContent>{{ panel.label }}</div>

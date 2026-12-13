@@ -71,7 +71,7 @@ class TestTab {
 				<ng-container [ngTemplateOutlet]="tab.button()" [ngTemplateOutletInjector]="listInjector.injector" />
 			}
 		</div>
-		<div [brnTabsContent]="selected()">Panel {{ selected() }}</div>
+		<div brnTabsContent [value]="selected()">Panel {{ selected() }}</div>
 	`,
 })
 class TestTabs {

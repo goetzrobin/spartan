@@ -15,7 +15,7 @@ import type { BrnTabsActivationMode } from './model/brn-tabs-model';
 				}
 			</div>
 			@if (showContent()) {
-				<div [brnTabsContent]="'tab1'" data-testid="content">Tab Content</div>
+				<div brnTabsContent [value]="'tab1'" data-testid="content">Tab Content</div>
 			}
 		</div>
 	`,
@@ -37,10 +37,10 @@ class Registry {
 				<button brnTabsTrigger value="tab1" data-testid="lazy-trigger1">Tab 1</button>
 				<button brnTabsTrigger value="tab2" data-testid="lazy-trigger2">Tab 2</button>
 			</div>
-			<div brnTabsContent="tab1" data-testid="lazy-content1">
+			<div brnTabsContent value="tab1" data-testid="lazy-content1">
 				<ng-template brnTabsContentLazy><span data-testid="lazy-inner1">Lazy Content 1</span></ng-template>
 			</div>
-			<div brnTabsContent="tab2" data-testid="lazy-content2">
+			<div brnTabsContent value="tab2" data-testid="lazy-content2">
 				<ng-template brnTabsContentLazy><span data-testid="lazy-inner2">Lazy Content 2</span></ng-template>
 			</div>
 		</div>
@@ -77,7 +77,7 @@ class Lazy {
 				</div>
 			}
 			@for (key of keys(); track key) {
-				<div [brnTabsContent]="key" [attr.data-testid]="'content-' + key">Panel {{ key }}</div>
+				<div brnTabsContent [value]="key" [attr.data-testid]="'content-' + key">Panel {{ key }}</div>
 			}
 		</div>
 	`,

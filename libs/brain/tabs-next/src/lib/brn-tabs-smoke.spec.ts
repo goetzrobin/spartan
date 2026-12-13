@@ -13,8 +13,8 @@ import { click, focus, get, mount, panels, press, selected, tabIndexes } from '.
 				<button brnTabsTrigger value="c" data-testid="tab-c" disabled>C</button>
 				<span brnTabsIndicator data-testid="indicator"></span>
 			</div>
-			<div brnTabsContent="a" data-testid="panel-a">Panel A</div>
-			<div brnTabsContent="b" data-testid="panel-b">Panel B</div>
+			<div brnTabsContent value="a" data-testid="panel-a">Panel A</div>
+			<div brnTabsContent value="b" data-testid="panel-b">Panel B</div>
 			<ng-template brnTabsPresence="c"><div brnTabsContent data-testid="panel-c">Panel C</div></ng-template>
 		</div>
 	`,
@@ -53,5 +53,11 @@ describe('tabs-next smoke', () => {
 		expect(get('tab-c')).toHaveFocus();
 		expect(selected()).toEqual(['true', 'false', 'false']);
 		expect(fixture.componentInstance.changes).toEqual(['a', 'b', 'a']);
+	});
+
+	it('keeps a trigger written with a value attribute a plain button that submits nothing', async () => {
+		await mount(Smoke);
+		expect(get('tab-a')).toHaveAttribute('type', 'button');
+		expect(get('tab-a')).not.toHaveAttribute('name');
 	});
 });

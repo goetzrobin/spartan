@@ -28,7 +28,7 @@ export const routeMeta: RouteMeta = {
 					<button hlmTabsTrigger value="account">Account</button>
 					<button hlmTabsTrigger value="password">Password</button>
 				</hlm-tabs-list>
-				<div hlmTabsContent="account">
+				<div hlmTabsContent value="account">
 					<section hlmCard>
 						<div hlmCardHeader>
 							<h3 hlmCardTitle>Account</h3>
@@ -47,7 +47,7 @@ export const routeMeta: RouteMeta = {
 						<div hlmCardFooter><button hlmBtn>Save Changes</button></div>
 					</section>
 				</div>
-				<div hlmTabsContent="password">
+				<div hlmTabsContent value="password">
 					<section hlmCard>
 						<div hlmCardHeader>
 							<h3 hlmCardTitle>Password</h3>

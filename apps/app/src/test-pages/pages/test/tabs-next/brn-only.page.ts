@@ -28,8 +28,8 @@ export const routeMeta: RouteMeta = {
 					<button brnTabsTrigger value="account">Account</button>
 					<button brnTabsTrigger value="password">Password</button>
 				</div>
-				<div brnTabsContent="account">Account content</div>
-				<div brnTabsContent="password">Password content</div>
+				<div brnTabsContent value="account">Account content</div>
+				<div brnTabsContent value="password">Password content</div>
 			</div>
 		</spartan-test-shell>
 	`,

@@ -46,26 +46,26 @@ export const routeMeta: RouteMeta = {
 					<button hlmTabsTrigger value="19">Tab 19</button>
 					<button hlmTabsTrigger value="20">Tab 20</button>
 				</hlm-paginated-tabs-list>
-				<div hlmTabsContent="1">Tab 1</div>
-				<div hlmTabsContent="2">Tab 2</div>
-				<div hlmTabsContent="3">Tab 3</div>
-				<div hlmTabsContent="4">Tab 4</div>
-				<div hlmTabsContent="5">Tab 5</div>
-				<div hlmTabsContent="6">Tab 6</div>
-				<div hlmTabsContent="7">Tab 7</div>
-				<div hlmTabsContent="8">Tab 8</div>
-				<div hlmTabsContent="9">Tab 9</div>
-				<div hlmTabsContent="10">Tab 10</div>
-				<div hlmTabsContent="11">Tab 11</div>
-				<div hlmTabsContent="12">Tab 12</div>
-				<div hlmTabsContent="13">Tab 13</div>
-				<div hlmTabsContent="14">Tab 14</div>
-				<div hlmTabsContent="15">Tab 15</div>
-				<div hlmTabsContent="16">Tab 16</div>
-				<div hlmTabsContent="17">Tab 17</div>
-				<div hlmTabsContent="18">Tab 18</div>
-				<div hlmTabsContent="19">Tab 19</div>
-				<div hlmTabsContent="20">Tab 20</div>
+				<div hlmTabsContent value="1">Tab 1</div>
+				<div hlmTabsContent value="2">Tab 2</div>
+				<div hlmTabsContent value="3">Tab 3</div>
+				<div hlmTabsContent value="4">Tab 4</div>
+				<div hlmTabsContent value="5">Tab 5</div>
+				<div hlmTabsContent value="6">Tab 6</div>
+				<div hlmTabsContent value="7">Tab 7</div>
+				<div hlmTabsContent value="8">Tab 8</div>
+				<div hlmTabsContent value="9">Tab 9</div>
+				<div hlmTabsContent value="10">Tab 10</div>
+				<div hlmTabsContent value="11">Tab 11</div>
+				<div hlmTabsContent value="12">Tab 12</div>
+				<div hlmTabsContent value="13">Tab 13</div>
+				<div hlmTabsContent value="14">Tab 14</div>
+				<div hlmTabsContent value="15">Tab 15</div>
+				<div hlmTabsContent value="16">Tab 16</div>
+				<div hlmTabsContent value="17">Tab 17</div>
+				<div hlmTabsContent value="18">Tab 18</div>
+				<div hlmTabsContent value="19">Tab 19</div>
+				<div hlmTabsContent value="20">Tab 20</div>
 			</hlm-tabs>
 		</spartan-test-shell>
 	`,

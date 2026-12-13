@@ -25,7 +25,7 @@ export const Default: Story<Args> = {
 					<button hlmTabsTrigger value="account">Account</button>
 					<button hlmTabsTrigger value="password">Password</button>
 				</hlm-tabs-list>
-				<div hlmTabsContent="account">
+				<div hlmTabsContent value="account">
 					<section hlmCard>
 						<div hlmCardHeader>
 							<h3 hlmCardTitle>Account</h3>
@@ -44,7 +44,7 @@ export const Default: Story<Args> = {
 						<div hlmCardFooter><button hlmBtn>Save Changes</button></div>
 					</section>
 				</div>
-				<div hlmTabsContent="password">
+				<div hlmTabsContent value="password">
 					<section hlmCard>
 						<div hlmCardHeader>
 							<h3 hlmCardTitle>Password</h3>
@@ -76,7 +76,7 @@ export const Automatic: Story<Args> = {
 					<button hlmTabsTrigger value="account">Account</button>
 					<button hlmTabsTrigger value="password">Password</button>
 				</hlm-tabs-list>
-				<div hlmTabsContent="account">
+				<div hlmTabsContent value="account">
 					<section hlmCard>
 						<div hlmCardHeader>
 							<h3 hlmCardTitle>Account</h3>
@@ -84,7 +84,7 @@ export const Automatic: Story<Args> = {
 						</div>
 					</section>
 				</div>
-				<div hlmTabsContent="password">
+				<div hlmTabsContent value="password">
 					<section hlmCard>
 						<div hlmCardHeader>
 							<h3 hlmCardTitle>Password</h3>
@@ -106,7 +106,7 @@ export const Vertical: Story<Args> = {
 					<button class="w-full" hlmTabsTrigger value="password">Password</button>
 					<button class="w-full" hlmTabsTrigger value="danger">Danger Zone</button>
 				</hlm-tabs-list>
-				<div hlmTabsContent="account">
+				<div hlmTabsContent value="account">
 					<section hlmCard>
 						<div hlmCardHeader>
 							<h3 hlmCardTitle>Account</h3>
@@ -125,7 +125,7 @@ export const Vertical: Story<Args> = {
 						<div hlmCardFooter><button hlmBtn>Save Changes</button></div>
 					</section>
 				</div>
-				<div hlmTabsContent="password">
+				<div hlmTabsContent value="password">
 					<section hlmCard>
 						<div hlmCardHeader>
 							<h3 hlmCardTitle>Password</h3>
@@ -144,7 +144,7 @@ export const Vertical: Story<Args> = {
 						<div hlmCardFooter><button hlmBtn>Save Password</button></div>
 					</section>
 				</div>
-				<div hlmTabsContent="danger">
+				<div hlmTabsContent value="danger">
 					<section hlmCard>
 						<div hlmCardHeader>
 							<h3 hlmCardTitle>Delete Account</h3>
@@ -184,26 +184,26 @@ export const Paginated: Story<Args> = {
 					<button hlmTabsTrigger value="19">Tab 19</button>
 					<button hlmTabsTrigger value="20">Tab 20</button>
 				</hlm-paginated-tabs-list>
-				<div hlmTabsContent="1">Tab 1</div>
-				<div hlmTabsContent="2">Tab 2</div>
-				<div hlmTabsContent="3">Tab 3</div>
-				<div hlmTabsContent="4">Tab 4</div>
-				<div hlmTabsContent="5">Tab 5</div>
-				<div hlmTabsContent="6">Tab 6</div>
-				<div hlmTabsContent="7">Tab 7</div>
-				<div hlmTabsContent="8">Tab 8</div>
-				<div hlmTabsContent="9">Tab 9</div>
-				<div hlmTabsContent="10">Tab 10</div>
-				<div hlmTabsContent="11">Tab 11</div>
-				<div hlmTabsContent="12">Tab 12</div>
-				<div hlmTabsContent="13">Tab 13</div>
-				<div hlmTabsContent="14">Tab 14</div>
-				<div hlmTabsContent="15">Tab 15</div>
-				<div hlmTabsContent="16">Tab 16</div>
-				<div hlmTabsContent="17">Tab 17</div>
-				<div hlmTabsContent="18">Tab 18</div>
-				<div hlmTabsContent="19">Tab 19</div>
-				<div hlmTabsContent="20">Tab 20</div>
+				<div hlmTabsContent value="1">Tab 1</div>
+				<div hlmTabsContent value="2">Tab 2</div>
+				<div hlmTabsContent value="3">Tab 3</div>
+				<div hlmTabsContent value="4">Tab 4</div>
+				<div hlmTabsContent value="5">Tab 5</div>
+				<div hlmTabsContent value="6">Tab 6</div>
+				<div hlmTabsContent value="7">Tab 7</div>
+				<div hlmTabsContent value="8">Tab 8</div>
+				<div hlmTabsContent value="9">Tab 9</div>
+				<div hlmTabsContent value="10">Tab 10</div>
+				<div hlmTabsContent value="11">Tab 11</div>
+				<div hlmTabsContent value="12">Tab 12</div>
+				<div hlmTabsContent value="13">Tab 13</div>
+				<div hlmTabsContent value="14">Tab 14</div>
+				<div hlmTabsContent value="15">Tab 15</div>
+				<div hlmTabsContent value="16">Tab 16</div>
+				<div hlmTabsContent value="17">Tab 17</div>
+				<div hlmTabsContent value="18">Tab 18</div>
+				<div hlmTabsContent value="19">Tab 19</div>
+				<div hlmTabsContent value="20">Tab 20</div>
 			</hlm-tabs>
 		`,
 	}),
@@ -221,7 +221,7 @@ export const LazyLoading: Story<Args> = {
 					<button hlmTabsTrigger value="account">Account</button>
 					<button hlmTabsTrigger value="password">Password</button>
 				</hlm-tabs-list>
-				<div hlmTabsContent="account">
+				<div hlmTabsContent value="account">
 					<ng-template hlmTabsContentLazy>
 						<section hlmCard>
 							<div hlmCardHeader>
@@ -242,7 +242,7 @@ export const LazyLoading: Story<Args> = {
 						</section>
 					</ng-template>
 				</div>
-				<div hlmTabsContent="password">
+				<div hlmTabsContent value="password">
 					<ng-template hlmTabsContentLazy>
 						<section hlmCard>
 							<div hlmCardHeader>
@@ -279,8 +279,8 @@ export const BrnOnly: Story<Args> = {
 					<button brnTabsTrigger value="account">Account</button>
 					<button brnTabsTrigger value="password">Password</button>
 				</div>
-				<div brnTabsContent="account">Account content</div>
-				<div brnTabsContent="password">Password content</div>
+				<div brnTabsContent value="account">Account content</div>
+				<div brnTabsContent value="password">Password content</div>
 			</div>
 		`,
 	}),
@@ -327,9 +327,9 @@ export const Indicator: Story<Args> = {
 					<button hlmTabsTrigger value="account">Account</button>
 					<hlm-tabs-indicator />
 				</hlm-tabs-list>
-				<div hlmTabsContent="overview">Overview content</div>
-				<div hlmTabsContent="projects">Projects content</div>
-				<div hlmTabsContent="account">Account content</div>
+				<div hlmTabsContent value="overview">Overview content</div>
+				<div hlmTabsContent value="projects">Projects content</div>
+				<div hlmTabsContent value="account">Account content</div>
 			</hlm-tabs>
 		`,
 	}),

@@ -41,7 +41,7 @@ class TabFixture {
 			</div>
 
 			@for (tab of tabs(); track tab.label()) {
-				<div [brnTabsContent]="tab.value()">
+				<div brnTabsContent [value]="tab.value()">
 					<ng-container [ngTemplateOutlet]="tab.content()" />
 				</div>
 			}

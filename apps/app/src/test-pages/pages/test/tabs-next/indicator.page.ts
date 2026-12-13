@@ -30,9 +30,9 @@ export const routeMeta: RouteMeta = {
 					<button hlmTabsTrigger value="account">Account</button>
 					<hlm-tabs-indicator />
 				</hlm-tabs-list>
-				<div hlmTabsContent="overview">Overview content</div>
-				<div hlmTabsContent="projects">Projects content</div>
-				<div hlmTabsContent="account">Account content</div>
+				<div hlmTabsContent value="overview">Overview content</div>
+				<div hlmTabsContent value="projects">Projects content</div>
+				<div hlmTabsContent value="account">Account content</div>
 			</hlm-tabs>
 		</spartan-test-shell>
 	`,

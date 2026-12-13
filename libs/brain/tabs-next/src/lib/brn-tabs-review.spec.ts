@@ -73,7 +73,7 @@ class Inherited {
 				<button brnTabsTrigger value="a" data-testid="tab-a">A</button>
 				<button brnTabsTrigger value="b" data-testid="tab-b">B</button>
 			</div>
-			<div [brnTabsContent]="value()" data-testid="panel">
+			<div brnTabsContent [value]="value()" data-testid="panel">
 				<ng-template brnTabsContentLazy><span data-testid="inner">Inner</span></ng-template>
 			</div>
 		</div>
@@ -95,7 +95,7 @@ class LazyMoved {
 					}
 				</div>
 				@for (value of values; track value) {
-					<div [brnTabsContent]="value" [attr.data-testid]="'panel-' + value">Panel {{ value }}</div>
+					<div brnTabsContent [value]="value" [attr.data-testid]="'panel-' + value">Panel {{ value }}</div>
 				}
 			</div>
 		} @else {
@@ -106,7 +106,7 @@ class LazyMoved {
 					}
 				</div>
 				@for (value of values; track value) {
-					<div [brnTabsContent]="value" [attr.data-testid]="'panel-' + value">Panel {{ value }}</div>
+					<div brnTabsContent [value]="value" [attr.data-testid]="'panel-' + value">Panel {{ value }}</div>
 				}
 			</div>
 		}
@@ -155,8 +155,8 @@ class Stranger {
 							<button brnTabsTrigger value="inner-1" data-testid="inner-tab-1">Inner 1</button>
 							<button brnTabsTrigger value="inner-2" data-testid="inner-tab-2">Inner 2</button>
 						</div>
-						<div brnTabsContent="inner-1" data-testid="inner-panel-1">Inner 1 content</div>
-						<div brnTabsContent="inner-2" data-testid="inner-panel-2">Inner 2 content</div>
+						<div brnTabsContent value="inner-1" data-testid="inner-panel-1">Inner 1 content</div>
+						<div brnTabsContent value="inner-2" data-testid="inner-panel-2">Inner 2 content</div>
 					</div>
 				</div>
 			</ng-template>
@@ -178,9 +178,9 @@ class NestedInPresence {}
 				<button brnTabsTrigger value="b" data-testid="tab-b">B</button>
 				<button brnTabsTrigger value="c" data-testid="tab-c">C</button>
 			</div>
-			<div brnTabsContent="a">A</div>
-			<div brnTabsContent="b">B</div>
-			<div brnTabsContent="c">C</div>
+			<div brnTabsContent value="a">A</div>
+			<div brnTabsContent value="b">B</div>
+			<div brnTabsContent value="c">C</div>
 		</div>
 	`,
 })
@@ -265,9 +265,9 @@ class Links {
 				<button brnTabsTrigger value="b" data-testid="tab-b" disabled>B</button>
 				<button brnTabsTrigger value="c" data-testid="tab-c">C</button>
 			</div>
-			<div brnTabsContent="a">A</div>
-			<div brnTabsContent="b">B</div>
-			<div brnTabsContent="c">C</div>
+			<div brnTabsContent value="a">A</div>
+			<div brnTabsContent value="b">B</div>
+			<div brnTabsContent value="c">C</div>
 		</div>
 	`,
 })
@@ -318,7 +318,7 @@ class Tapped {
 				<span brnTabsIndicator data-testid="moved-indicator"></span>
 			</div>
 			@for (key of keys(); track key) {
-				<div [brnTabsContent]="key" [attr.data-testid]="'moved-panel-' + key">{{ key }}</div>
+				<div brnTabsContent [value]="key" [attr.data-testid]="'moved-panel-' + key">{{ key }}</div>
 			}
 		</div>
 	`,
@@ -396,8 +396,8 @@ class SwappedLists {
 				<button brnTabsTrigger value="a" data-testid="freed-a">A</button>
 				<button brnTabsTrigger value="b" data-testid="freed-b">B</button>
 			</div>
-			<div brnTabsContent="a">A</div>
-			<div brnTabsContent="b" data-testid="freed-panel-b">B</div>
+			<div brnTabsContent value="a">A</div>
+			<div brnTabsContent value="b" data-testid="freed-panel-b">B</div>
 		</div>
 	`,
 })

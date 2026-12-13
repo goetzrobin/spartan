@@ -54,9 +54,9 @@ class Vertical {}
 				<button brnTabsTrigger [value]="1" data-testid="tab-2" [disabled]="disabled()">Tab 2</button>
 				<button brnTabsTrigger [value]="2" data-testid="tab-3">Tab 3</button>
 			</div>
-			<div [brnTabsContent]="0">Panel 1</div>
-			<div [brnTabsContent]="1">Panel 2</div>
-			<div [brnTabsContent]="2">Panel 3</div>
+			<div brnTabsContent [value]="0">Panel 1</div>
+			<div brnTabsContent [value]="1">Panel 2</div>
+			<div brnTabsContent [value]="2">Panel 3</div>
 		</div>
 	`,
 })

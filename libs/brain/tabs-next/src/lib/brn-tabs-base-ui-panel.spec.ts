@@ -14,7 +14,7 @@ function tabNamed(name: string): HTMLElement {
 	imports: [BrnTabsImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<div brnTabsContent="1"></div>
+		<div brnTabsContent value="1"></div>
 	`,
 })
 class Orphan {}
@@ -30,9 +30,9 @@ class Orphan {}
 				<button brnTabsTrigger value="b">B</button>
 			</div>
 			@if (shadowedMounted()) {
-				<div brnTabsContent="b" data-testid="shadowed"></div>
+				<div brnTabsContent value="b" data-testid="shadowed"></div>
 			}
-			<div brnTabsContent="b" data-testid="owner"></div>
+			<div brnTabsContent value="b" data-testid="owner"></div>
 		</div>
 	`,
 })
