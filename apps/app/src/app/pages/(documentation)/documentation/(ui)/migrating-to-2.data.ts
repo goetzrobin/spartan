@@ -611,8 +611,8 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				from: 'expanded is a model: a press changes it, also under a one-way [expanded] binding',
 				to: 'the input is open: a bound open is controlled, a press emits openChange and the collapsible changes only when the bound value does',
 				by: 'notice',
-				note: 'As Base UI\'s open and defaultOpen props. expanded, defaultExpanded, expandedChange and expandedChangeDetails are now open, defaultOpen, openChange and openChangeDetails, and the details field expanded is open. For a collapsible that starts open and then manages itself, use defaultOpen instead of [open]="true". [open]="undefined" is uncontrolled.',
-				step: 'Rename [(expanded)] to [(open)] and (expandedChange) to (openChange). Replace a one-way [expanded] binding that only sets the start value with defaultOpen, or make it a two-way [(open)].',
+				note: 'As Base UI\'s open and defaultOpen props. The inputs and outputs are renamed (see open-inputs). For a collapsible that starts open and then manages itself, use defaultOpen instead of [open]="true". [open]="undefined" is uncontrolled.',
+				step: 'Replace a one-way [expanded] binding that only sets the start value with defaultOpen, or make it a two-way [(open)].',
 			},
 			{
 				id: 'content-hidden',
@@ -631,6 +631,16 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				to: 'they hold the measured size while open and are unset until the collapsible has been open once',
 				by: 'notice',
 				note: 'A hidden panel measures as 0, so it is not measured. To animate, use --collapsible-panel-height and --collapsible-panel-width with [data-starting-style] and [data-ending-style], as in Base UI.',
+			},
+			{
+				id: 'open-inputs',
+				kind: 'input',
+				lib: 'both',
+				from: 'the state is expanded, a model, with its output expandedChange: [(expanded)], [expanded] and (expandedChange) on brnCollapsible and hlm-collapsible',
+				to: 'the state is the input open with the outputs openChange and openChangeDetails, and the start value is defaultOpen: [(open)], [open], defaultOpen and (openChange); the details field is open',
+				by: 'agent',
+				note: "As Base UI's open, defaultOpen and onOpenChange props. The selectors stay. The 2.0 names of the start value and the cancellable change are defaultOpen and openChangeDetails, not defaultExpanded and expandedChangeDetails.",
+				step: 'Rename [(expanded)] to [(open)], [expanded] to [open] and (expandedChange) to (openChange) on the same element. A one-way [expanded] that only sets the start value becomes defaultOpen (see expanded-controlled).',
 			},
 			{
 				id: 'expanded-signal',
@@ -2774,7 +2784,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				to: 'the input is value (brain and helm): a bound value is controlled, as in Base UI, a click emits valueChange and the tab changes when the bound value does. defaultValue="account" is the start value of tabs that keep their own state',
 				by: 'agent',
 				note: 'As value and defaultValue in Base UI. brnTabs and brnTabsChange (helm: tab and tabChange) are now value and valueChange; brnTabs stays the selector.',
-				step: 'Rename [(brnTabs)] and [(tab)] to [(value)], and (brnTabsChange) and (tabChange) to (valueChange). Replace a static brnTabs="x" or tab="x" (and a one-way binding whose parent does not handle the change) with defaultValue="x".',
+				step: 'Keep the bare brnTabs attribute: it stays the selector. Rename [(brnTabs)]="x" to brnTabs [(value)]="x" and [(tab)] to [(value)], and (brnTabsChange) and (tabChange) to (valueChange). A one-way [brnTabs]="x" whose parent handles valueChange becomes brnTabs [value]="x" (helm: [tab]="x" becomes [value]="x"). Replace a static brnTabs="x" or tab="x", and a one-way binding whose parent does not handle the change, with defaultValue="x" (brain: brnTabs defaultValue="x").',
 			},
 			{
 				id: 'automatic-first-tab',

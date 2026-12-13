@@ -33,8 +33,18 @@
 			"from": "expanded is a model: a press changes it, also under a one-way [expanded] binding",
 			"to": "the input is open: a bound open is controlled, a press emits openChange and the collapsible changes only when the bound value does",
 			"by": "notice",
-			"note": "As Base UI's open and defaultOpen props. expanded, defaultExpanded, expandedChange and expandedChangeDetails are now open, defaultOpen, openChange and openChangeDetails, and the details field expanded is open. For a collapsible that starts open and then manages itself, use defaultOpen instead of [open]=\"true\". [open]=\"undefined\" is uncontrolled.",
-			"step": "Rename [(expanded)] to [(open)] and (expandedChange) to (openChange). Replace a one-way [expanded] binding that only sets the start value with defaultOpen, or make it a two-way [(open)]."
+			"note": "As Base UI's open and defaultOpen props. The inputs and outputs are renamed (see open-inputs). For a collapsible that starts open and then manages itself, use defaultOpen instead of [open]=\"true\". [open]=\"undefined\" is uncontrolled.",
+			"step": "Replace a one-way [expanded] binding that only sets the start value with defaultOpen, or make it a two-way [(open)]."
+		},
+		{
+			"id": "open-inputs",
+			"kind": "input",
+			"lib": "both",
+			"from": "the state is expanded, a model, with its output expandedChange: [(expanded)], [expanded] and (expandedChange) on brnCollapsible and hlm-collapsible",
+			"to": "the state is the input open with the outputs openChange and openChangeDetails, and the start value is defaultOpen: [(open)], [open], defaultOpen and (openChange); the details field is open",
+			"by": "agent",
+			"note": "As Base UI's open, defaultOpen and onOpenChange props. The selectors stay. The 2.0 names of the start value and the cancellable change are defaultOpen and openChangeDetails, not defaultExpanded and expandedChangeDetails.",
+			"step": "Rename [(expanded)] to [(open)], [expanded] to [open] and (expandedChange) to (openChange) on the same element. A one-way [expanded] that only sets the start value becomes defaultOpen (see expanded-controlled)."
 		},
 		{
 			"id": "expanded-signal",

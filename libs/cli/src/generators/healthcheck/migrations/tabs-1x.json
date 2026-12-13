@@ -25,7 +25,7 @@
 			"to": "the input is value (brain and helm): a bound value is controlled, as in Base UI, a click emits valueChange and the tab changes when the bound value does. defaultValue=\"account\" is the start value of tabs that keep their own state",
 			"by": "agent",
 			"note": "As value and defaultValue in Base UI. brnTabs and brnTabsChange (helm: tab and tabChange) are now value and valueChange; brnTabs stays the selector.",
-			"step": "Rename [(brnTabs)] and [(tab)] to [(value)], and (brnTabsChange) and (tabChange) to (valueChange). Replace a static brnTabs=\"x\" or tab=\"x\" (and a one-way binding whose parent does not handle the change) with defaultValue=\"x\"."
+			"step": "Keep the bare brnTabs attribute: it stays the selector. Rename [(brnTabs)]=\"x\" to brnTabs [(value)]=\"x\" and [(tab)] to [(value)], and (brnTabsChange) and (tabChange) to (valueChange). A one-way [brnTabs]=\"x\" whose parent handles valueChange becomes brnTabs [value]=\"x\" (helm: [tab]=\"x\" becomes [value]=\"x\"). Replace a static brnTabs=\"x\" or tab=\"x\", and a one-way binding whose parent does not handle the change, with defaultValue=\"x\" (brain: brnTabs defaultValue=\"x\")."
 		},
 		{
 			"id": "trigger-value",
