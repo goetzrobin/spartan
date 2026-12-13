@@ -15,7 +15,7 @@ import {
 	isDevMode,
 } from '@angular/core';
 import type { BrnPopoverContainer, BrnPopoverPortalContext } from './brn-popover-api';
-import { provideBrnFormIsolation } from './brn-popover-forms';
+import { provideBrnPopoverFormIsolation } from './brn-popover-forms';
 import type { BrnPopoverHandle } from './brn-popover-handle';
 import { BrnPopoverIds } from './brn-popover-ids';
 import { injectBrnPopoverParent } from './brn-popover-parent';
@@ -92,7 +92,11 @@ function brnDestroyMount<TContext>(mount: BrnPortalMount<TContext>): void {
 	}
 }
 
-@Directive({ selector: '[brnPopoverPortal]', providers: [provideBrnFormIsolation()] })
+@Directive({
+	selector: '[brnPopoverPortal]',
+	exportAs: 'brnPopoverPortal',
+	providers: [provideBrnPopoverFormIsolation()],
+})
 export class BrnPopoverPortal<TContext extends object = object, TPayload = unknown>
 	implements OnInit, OnDestroy, BrnPopoverPortalRef
 {

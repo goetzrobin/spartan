@@ -14,7 +14,7 @@ import { get, hover, settle } from './brn-menu-testing';
 				<button brnMenuItem data-testid="duplicate">
 					Duplicate
 					@if (showShortcut()) {
-						<span brnMenuItemShortcut [brnMenuItemShortcutKeys]="keys()" data-testid="duplicate-keys">⌘D</span>
+						<span brnMenuItemShortcut [keys]="keys()" data-testid="duplicate-keys">⌘D</span>
 					}
 				</button>
 				<button brnMenuItem aria-describedby="archive-hint" data-testid="archive">
@@ -24,7 +24,7 @@ import { get, hover, settle } from './brn-menu-testing';
 				<span id="archive-hint">Moves it out of the list</span>
 				<button brnMenuItem aria-keyshortcuts="Meta+S" data-testid="save">
 					Save
-					<span brnMenuItemShortcut [brnMenuItemShortcutKeys]="saveKeys()">⌘S</span>
+					<span brnMenuItemShortcut [keys]="saveKeys()">⌘S</span>
 				</button>
 				<button brnMenuItem aria-keyshortcuts="Meta+P" data-testid="print">
 					Print
@@ -43,20 +43,20 @@ import { get, hover, settle } from './brn-menu-testing';
 				<button brnMenuItem data-testid="copy">
 					Copy
 					@if (showFirstCopyShortcut()) {
-						<span brnMenuItemShortcut brnMenuItemShortcutKeys="Meta+C">⌘C</span>
+						<span brnMenuItemShortcut keys="Meta+C">⌘C</span>
 					}
-					<span brnMenuItemShortcut brnMenuItemShortcutKeys="Meta+C">⌘C</span>
+					<span brnMenuItemShortcut keys="Meta+C">⌘C</span>
 				</button>
 				<button brnMenuItem data-testid="find">
 					Find
 					@if (showFirstFindShortcut()) {
-						<span brnMenuItemShortcut brnMenuItemShortcutKeys="Control+F">Ctrl+F</span>
+						<span brnMenuItemShortcut keys="Control+F">Ctrl+F</span>
 					}
-					<span brnMenuItemShortcut brnMenuItemShortcutKeys="F3">F3</span>
+					<span brnMenuItemShortcut keys="F3">F3</span>
 				</button>
 				<button brnMenuCheckboxItem data-testid="wrap">
 					Wrap lines
-					<span brnMenuItemShortcut brnMenuItemShortcutKeys="Alt+Z">⌥Z</span>
+					<span brnMenuItemShortcut keys="Alt+Z">⌥Z</span>
 				</button>
 				<div brnMenuRadioGroup>
 					<button brnMenuRadioItem value="list" data-testid="list">
@@ -69,12 +69,12 @@ import { get, hover, settle } from './brn-menu-testing';
 					<div brnMenuContent *brnMenuPortal data-testid="submenu">
 						<button brnMenuCheckboxItem data-testid="notify">
 							Notify me
-							<span brnMenuItemShortcut [brnMenuItemShortcutKeys]="notifyKeys()">⌘N</span>
+							<span brnMenuItemShortcut [keys]="notifyKeys()">⌘N</span>
 						</button>
 						<button brnMenuCheckboxItem data-testid="mute">Mute</button>
 						<button brnMenuItem data-testid="email">
 							Email
-							<span brnMenuItemShortcut [brnMenuItemShortcutKeys]="emailKeys()">⌘M</span>
+							<span brnMenuItemShortcut [keys]="emailKeys()">⌘M</span>
 						</button>
 						<button brnMenuItem data-testid="link">
 							Copy link

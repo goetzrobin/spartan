@@ -124,6 +124,7 @@ export class BrnMenuContent implements OnDestroy {
 
 @Directive({
 	selector: '[brnMenuPortal]',
+	exportAs: 'brnMenuPortal',
 	hostDirectives: [
 		{
 			directive: BrnPopoverPortal,

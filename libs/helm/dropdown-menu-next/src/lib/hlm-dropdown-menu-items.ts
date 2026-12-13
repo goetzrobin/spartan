@@ -18,7 +18,7 @@ export type HlmDropdownMenuItemVariant = 'default' | 'destructive';
 	hostDirectives: [
 		{
 			directive: BrnMenuItem,
-			inputs: ['disabled', 'closeOnClick', 'label', 'aria-describedby', 'aria-keyshortcuts'],
+			inputs: ['disabled', 'focusableWhenDisabled', 'closeOnClick', 'label', 'aria-describedby', 'aria-keyshortcuts'],
 			outputs: ['activateDetails'],
 		},
 	],

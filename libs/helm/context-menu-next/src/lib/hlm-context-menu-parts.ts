@@ -25,7 +25,15 @@ export class HlmContextMenuTrigger {
 @Directive({
 	selector: '[hlmContextMenuPortal]',
 	exportAs: 'hlmContextMenuPortal',
-	hostDirectives: [{ directive: BrnPopoverPortal, inputs: ['brnPopoverPortalContext: hlmContextMenuPortalContext'] }],
+	hostDirectives: [
+		{
+			directive: BrnPopoverPortal,
+			inputs: [
+				'brnPopoverPortalContext: hlmContextMenuPortalContext',
+				'brnPopoverPortalContainer: hlmContextMenuPortalContainer',
+			],
+		},
+	],
 })
 export class HlmContextMenuPortal {}
 
@@ -84,7 +92,7 @@ export class HlmContextMenuGroup {
 @Directive({
 	selector: '[hlmContextMenuLabel],hlm-context-menu-label',
 	exportAs: 'hlmContextMenuLabel',
-	hostDirectives: [{ directive: BrnMenuGroupLabel, inputs: ['id'] }],
+	hostDirectives: [{ directive: BrnMenuGroupLabel, inputs: ['id', 'aria-hidden'] }],
 	host: {
 		'data-slot': 'context-menu-label',
 		'[attr.data-inset]': 'inset() ? "" : null',
@@ -101,7 +109,7 @@ export class HlmContextMenuLabel {
 @Directive({
 	selector: '[hlmContextMenuSeparator],hlm-context-menu-separator',
 	exportAs: 'hlmContextMenuSeparator',
-	hostDirectives: [BrnMenuSeparator],
+	hostDirectives: [{ directive: BrnMenuSeparator, inputs: ['orientation'] }],
 	host: { 'data-slot': 'context-menu-separator' },
 })
 export class HlmContextMenuSeparator {
@@ -113,7 +121,7 @@ export class HlmContextMenuSeparator {
 @Directive({
 	selector: '[hlmContextMenuShortcut],hlm-context-menu-shortcut',
 	exportAs: 'hlmContextMenuShortcut',
-	hostDirectives: [{ directive: BrnMenuItemShortcut, inputs: ['id', 'brnMenuItemShortcutKeys: keys'] }],
+	hostDirectives: [{ directive: BrnMenuItemShortcut, inputs: ['id', 'keys'] }],
 	host: { 'data-slot': 'context-menu-shortcut' },
 })
 export class HlmContextMenuShortcut {

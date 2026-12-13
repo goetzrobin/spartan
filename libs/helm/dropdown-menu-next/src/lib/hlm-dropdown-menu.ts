@@ -6,7 +6,7 @@ import { injectBrnPopover } from '@spartan-ng/brain/popover-next';
 	selector: '[hlmDropdownMenu]',
 	exportAs: 'hlmDropdownMenu',
 	hostDirectives: [
-		{ directive: BrnMenu, inputs: ['loopFocus', 'orientation', 'highlightItemOnHover', 'skipDisabled'] },
+		{ directive: BrnMenu, inputs: ['loopFocus', 'orientation', 'highlightItemOnHover', 'skipDisabled', 'disabled'] },
 	],
 })
 export class HlmDropdownMenu {

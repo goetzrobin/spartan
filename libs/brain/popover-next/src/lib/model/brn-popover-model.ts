@@ -27,7 +27,7 @@ export type BrnCloseCause = 'hover-ended' | 'dismissed';
 export type BrnCloseBy = { kind: 'request'; press: BrnPressInput | null } | { kind: 'prop'; keeps: BrnPopoverOwner };
 
 export interface BrnLastClose {
-	reason: BrnPopoverReason;
+	reason: BrnPopoverChangeReason;
 	by: BrnCloseBy;
 }
 
@@ -89,7 +89,7 @@ export interface BrnPopoverModality {
 	scrollLock: BrnScrollLock;
 }
 
-export type BrnPopoverReason =
+export type BrnPopoverChangeReason =
 	| 'trigger-press'
 	| 'trigger-hover'
 	| 'trigger-focus'
@@ -105,13 +105,13 @@ export type BrnPopoverReason =
 	| 'cancel-open'
 	| 'item-press';
 
-export type BrnHoverReason = Extract<BrnPopoverReason, 'trigger-hover' | 'trigger-focus'>;
+export type BrnHoverReason = Extract<BrnPopoverChangeReason, 'trigger-hover' | 'trigger-focus'>;
 
-export type BrnHoverEndReason = BrnHoverReason | Extract<BrnPopoverReason, 'none'>;
+export type BrnHoverEndReason = BrnHoverReason | Extract<BrnPopoverChangeReason, 'none'>;
 
-export type BrnDismissReason = Extract<BrnPopoverReason, 'disabled' | 'sibling-opened'>;
+export type BrnDismissReason = Extract<BrnPopoverChangeReason, 'disabled' | 'sibling-opened'>;
 
-export type BrnDismissal = BrnDismissReason | Extract<BrnPopoverReason, 'trigger-focus'>;
+export type BrnDismissal = BrnDismissReason | Extract<BrnPopoverChangeReason, 'trigger-focus'>;
 
 export type BrnFocusDestination = { kind: 'trigger'; trigger: BrnTriggerId } | { kind: 'elsewhere' };
 
@@ -165,7 +165,7 @@ export type BrnPopoverState =
 			kind: 'closing';
 			owner: BrnPopoverOwner;
 			openRequested: BrnPopoverOwner | null;
-			reason: BrnPopoverReason;
+			reason: BrnPopoverChangeReason;
 			cause: BrnCloseCause;
 			by: BrnCloseBy;
 			exit: BrnCloseExit;
@@ -176,7 +176,7 @@ export type BrnPopoverState =
 	| { kind: 'destroyed' };
 
 export interface BrnCloseRequest {
-	reason: BrnPopoverReason;
+	reason: BrnPopoverChangeReason;
 	focus: BrnCloseFocus;
 	cause: BrnCloseCause;
 	by: BrnCloseBy;
@@ -259,7 +259,7 @@ export type BrnPopoverCommand =
 	| { type: 'remount-view' }
 	| ({ type: 'focus' } & BrnTargetFocus)
 	| ({ type: 'focus' } & BrnPressedControlFocus)
-	| { type: 'focus-final'; reason: BrnPopoverReason; trigger: BrnTriggerId | null }
+	| { type: 'focus-final'; reason: BrnPopoverChangeReason; trigger: BrnTriggerId | null }
 	| { type: 'lock-scroll'; when: BrnScrollLockTiming }
 	| { type: 'unlock-scroll' }
 	| { type: 'show-backdrop'; cutout: BrnTriggerId | null }

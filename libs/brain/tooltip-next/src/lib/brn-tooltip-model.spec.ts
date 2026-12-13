@@ -1,9 +1,9 @@
-import type { BrnPopoverReason, BrnPopoverState } from '@spartan-ng/brain/popover-next';
+import type { BrnPopoverChangeReason, BrnPopoverState } from '@spartan-ng/brain/popover-next';
 import { brnTooltipInstant } from './brn-tooltip-model';
 
 type ClosingState = Extract<BrnPopoverState, { kind: 'closing' }>;
 
-const closing = (cause: ClosingState['cause'], reason: BrnPopoverReason): ClosingState => ({
+const closing = (cause: ClosingState['cause'], reason: BrnPopoverChangeReason): ClosingState => ({
 	kind: 'closing',
 	owner: { kind: 'program', trigger: null, fallback: null, removed: null },
 	openRequested: null,

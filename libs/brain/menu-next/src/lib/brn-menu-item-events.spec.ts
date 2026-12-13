@@ -4,8 +4,8 @@ import { userEvent } from 'vitest/browser';
 import { BrnMenuImports } from '../index';
 import {
 	BrnMenuRadioGroup,
-	type BrnMenuCheckedChangeDetails,
-	type BrnMenuRadioValueChangeDetails,
+	type BrnMenuCheckboxItemChangeDetails,
+	type BrnMenuRadioGroupChangeDetails,
 } from './brn-menu-checks';
 import { find, focused, get, settle } from './brn-menu-testing';
 
@@ -44,12 +44,12 @@ class CancelHost {
 	public readonly values: number[] = [];
 	public readonly details: string[] = [];
 
-	public checkedDetails(details: BrnMenuCheckedChangeDetails): void {
+	public checkedDetails(details: BrnMenuCheckboxItemChangeDetails): void {
 		this.details.push(`checked:${details.checked}:${details.reason}:${details.event.type}`);
 		if (this.cancels()) details.cancel();
 	}
 
-	public valueDetails(details: BrnMenuRadioValueChangeDetails<number>): void {
+	public valueDetails(details: BrnMenuRadioGroupChangeDetails<number>): void {
 		this.details.push(`value:${details.value}:${details.reason}:${details.event.type}`);
 		if (this.cancels()) details.cancel();
 	}

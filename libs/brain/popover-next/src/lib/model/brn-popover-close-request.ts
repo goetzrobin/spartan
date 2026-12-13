@@ -4,9 +4,9 @@ import type {
 	BrnDismissal,
 	BrnHoverEndReason,
 	BrnPopoverChange,
+	BrnPopoverChangeReason,
 	BrnPopoverCommand,
 	BrnPopoverContext,
-	BrnPopoverReason,
 	BrnPopoverRefusal,
 	BrnPopoverState,
 	BrnPopoverStep,
@@ -65,7 +65,7 @@ export function staying(state: OpenState): BrnCloseStay {
 
 export function requestClose(
 	state: OpenState,
-	reason: Exclude<BrnPopoverReason, 'trigger-press'>,
+	reason: Exclude<BrnPopoverChangeReason, 'trigger-press'>,
 	focus: BrnCloseFocus,
 	context: BrnPopoverContext,
 ): BrnPopoverStep {

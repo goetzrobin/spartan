@@ -3,11 +3,11 @@ import type {
 	BrnPatienceAtOpen,
 	BrnPendingOpen,
 	BrnPopoverChange,
+	BrnPopoverChangeReason,
 	BrnPopoverCommand,
 	BrnPopoverContext,
 	BrnPopoverEvent,
 	BrnPopoverOwner,
-	BrnPopoverReason,
 	BrnPopoverState,
 	BrnPopoverStep,
 } from './brn-popover-model';
@@ -49,7 +49,7 @@ function openFromClosed(
 function requestOpen(
 	state: ClosedState,
 	owner: BrnPopoverOwner,
-	reason: BrnPopoverReason,
+	reason: BrnPopoverChangeReason,
 	context: BrnPopoverContext,
 ): BrnPopoverStep {
 	const request: BrnPopoverChange = { open: true, reason, trigger: ownerTrigger(owner) };

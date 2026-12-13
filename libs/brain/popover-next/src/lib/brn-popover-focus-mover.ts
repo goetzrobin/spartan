@@ -6,9 +6,9 @@ import type {
 	BrnFocusTarget,
 	BrnFocusWhen,
 	BrnInputSource,
+	BrnPopoverChangeReason,
 	BrnPopoverCommand,
 	BrnPopoverInput,
-	BrnPopoverReason,
 	BrnTriggerGesture,
 	BrnTriggerId,
 } from './model/brn-popover-model';
@@ -116,7 +116,7 @@ export class BrnFocusMover {
 		);
 	}
 
-	moveFinal(reason: BrnPopoverReason, trigger: BrnTriggerId | null): void {
+	moveFinal(reason: BrnPopoverChangeReason, trigger: BrnTriggerId | null): void {
 		const value = this._host.finalFocus();
 		const picked = typeof value === 'function' ? value(reason) : value;
 		const target = typeof value === 'function' && picked === null ? true : picked;

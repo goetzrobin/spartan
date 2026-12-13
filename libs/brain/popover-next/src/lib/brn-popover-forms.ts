@@ -11,13 +11,13 @@ import {
 } from '@angular/core';
 import { ControlContainer, type NgForm } from '@angular/forms';
 
-export function provideBrnFormIsolation(): Provider {
+export function provideBrnPopoverFormIsolation(): Provider {
 	return { provide: ControlContainer, useValue: null };
 }
 
 @Directive({
 	selector: '[brnIsolateForm]',
-	providers: [provideBrnFormIsolation()],
+	providers: [provideBrnPopoverFormIsolation()],
 })
 export class BrnIsolateForm {}
 

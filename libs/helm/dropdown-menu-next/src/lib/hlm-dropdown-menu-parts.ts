@@ -21,7 +21,15 @@ export class HlmDropdownMenuTrigger {}
 @Directive({
 	selector: '[hlmDropdownMenuPortal]',
 	exportAs: 'hlmDropdownMenuPortal',
-	hostDirectives: [{ directive: BrnPopoverPortal, inputs: ['brnPopoverPortalContext: hlmDropdownMenuPortalContext'] }],
+	hostDirectives: [
+		{
+			directive: BrnPopoverPortal,
+			inputs: [
+				'brnPopoverPortalContext: hlmDropdownMenuPortalContext',
+				'brnPopoverPortalContainer: hlmDropdownMenuPortalContainer',
+			],
+		},
+	],
 })
 export class HlmDropdownMenuPortal {}
 
@@ -80,7 +88,7 @@ export class HlmDropdownMenuGroup {
 @Directive({
 	selector: '[hlmDropdownMenuLabel],hlm-dropdown-menu-label',
 	exportAs: 'hlmDropdownMenuLabel',
-	hostDirectives: [{ directive: BrnMenuGroupLabel, inputs: ['id'] }],
+	hostDirectives: [{ directive: BrnMenuGroupLabel, inputs: ['id', 'aria-hidden'] }],
 	host: {
 		'data-slot': 'dropdown-menu-label',
 		'[attr.data-inset]': 'inset() ? "" : null',
@@ -97,7 +105,7 @@ export class HlmDropdownMenuLabel {
 @Directive({
 	selector: '[hlmDropdownMenuSeparator],hlm-dropdown-menu-separator',
 	exportAs: 'hlmDropdownMenuSeparator',
-	hostDirectives: [BrnMenuSeparator],
+	hostDirectives: [{ directive: BrnMenuSeparator, inputs: ['orientation'] }],
 	host: { 'data-slot': 'dropdown-menu-separator' },
 })
 export class HlmDropdownMenuSeparator {
@@ -109,7 +117,7 @@ export class HlmDropdownMenuSeparator {
 @Directive({
 	selector: '[hlmDropdownMenuShortcut],hlm-dropdown-menu-shortcut',
 	exportAs: 'hlmDropdownMenuShortcut',
-	hostDirectives: [{ directive: BrnMenuItemShortcut, inputs: ['id', 'brnMenuItemShortcutKeys: keys'] }],
+	hostDirectives: [{ directive: BrnMenuItemShortcut, inputs: ['id', 'keys'] }],
 	host: { 'data-slot': 'dropdown-menu-shortcut' },
 })
 export class HlmDropdownMenuShortcut {

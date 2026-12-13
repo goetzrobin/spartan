@@ -18,7 +18,7 @@ export type HlmContextMenuItemVariant = 'default' | 'destructive';
 	hostDirectives: [
 		{
 			directive: BrnMenuItem,
-			inputs: ['disabled', 'closeOnClick', 'label', 'aria-describedby', 'aria-keyshortcuts'],
+			inputs: ['disabled', 'focusableWhenDisabled', 'closeOnClick', 'label', 'aria-describedby', 'aria-keyshortcuts'],
 			outputs: ['activateDetails'],
 		},
 	],
@@ -47,7 +47,7 @@ export class HlmContextMenuItem {
 		{
 			directive: BrnMenuCheckboxItem,
 			inputs: ['checked', 'defaultChecked'],
-			outputs: ['checkedChange'],
+			outputs: ['checkedChange', 'checkedChangeDetails'],
 		},
 	],
 	host: {
@@ -90,7 +90,11 @@ export class HlmContextMenuCheckboxItemIndicator {
 	selector: '[hlmContextMenuRadioGroup],hlm-context-menu-radio-group',
 	exportAs: 'hlmContextMenuRadioGroup',
 	hostDirectives: [
-		{ directive: BrnMenuRadioGroup, inputs: ['value', 'defaultValue', 'disabled'], outputs: ['valueChange'] },
+		{
+			directive: BrnMenuRadioGroup,
+			inputs: ['value', 'defaultValue', 'disabled'],
+			outputs: ['valueChange', 'valueChangeDetails'],
+		},
 	],
 	host: { 'data-slot': 'context-menu-radio-group' },
 })

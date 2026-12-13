@@ -3,8 +3,8 @@ import type {
 	BrnHoverVia,
 	BrnInstantRule,
 	BrnPinnedSince,
+	BrnPopoverChangeReason,
 	BrnPopoverOwner,
-	BrnPopoverReason,
 	BrnPopoverState,
 	BrnPressInput,
 	BrnScrollBehavior,
@@ -76,7 +76,7 @@ export function brnPopoverMounted(state: BrnPopoverState): boolean {
 	}
 }
 
-function hoverPopupCloseInstant(reason: BrnPopoverReason | null): BrnPopoverInstant | null {
+function hoverPopupCloseInstant(reason: BrnPopoverChangeReason | null): BrnPopoverInstant | null {
 	switch (reason) {
 		case 'escape-key':
 		case 'imperative-action':
@@ -157,7 +157,10 @@ function openInstant(owner: BrnPopoverOwner, rule: BrnShownInstantRule): BrnPopo
 	}
 }
 
-function pressPopupRequestInstant(reason: BrnPopoverReason, press: BrnPressInput | null): BrnPopoverInstant | null {
+function pressPopupRequestInstant(
+	reason: BrnPopoverChangeReason,
+	press: BrnPressInput | null,
+): BrnPopoverInstant | null {
 	switch (reason) {
 		case 'focus-out': {
 			return 'focus';
@@ -184,7 +187,7 @@ function pressPopupRequestInstant(reason: BrnPopoverReason, press: BrnPressInput
 	}
 }
 
-function pressPopupCloseInstant(reason: BrnPopoverReason, by: BrnCloseBy): BrnPopoverInstant | null {
+function pressPopupCloseInstant(reason: BrnPopoverChangeReason, by: BrnCloseBy): BrnPopoverInstant | null {
 	switch (by.kind) {
 		case 'request': {
 			return pressPopupRequestInstant(reason, by.press);
@@ -195,7 +198,11 @@ function pressPopupCloseInstant(reason: BrnPopoverReason, by: BrnCloseBy): BrnPo
 	}
 }
 
-function closeInstant(reason: BrnPopoverReason, by: BrnCloseBy, rule: BrnShownInstantRule): BrnPopoverInstant | null {
+function closeInstant(
+	reason: BrnPopoverChangeReason,
+	by: BrnCloseBy,
+	rule: BrnShownInstantRule,
+): BrnPopoverInstant | null {
 	switch (rule) {
 		case 'press-popup': {
 			return pressPopupCloseInstant(reason, by);
@@ -244,7 +251,7 @@ export function brnPopoverLabelledBy(state: BrnPopoverState, titleId: string | n
 	return titleId ?? brnPopoverActiveTrigger(state);
 }
 
-export function brnPopoverReason(state: BrnPopoverState): BrnPopoverReason | null {
+export function brnPopoverReason(state: BrnPopoverState): BrnPopoverChangeReason | null {
 	if (state.kind === 'closing') return state.reason;
 	if (state.kind === 'closed') return state.lastClose?.reason ?? null;
 	return null;

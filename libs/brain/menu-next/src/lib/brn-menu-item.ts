@@ -27,8 +27,10 @@ export const BRN_MENU_ITEM_LIST = new InjectionToken<BrnMenuState>('BrnMenuItemL
 
 export type BrnMenuItemRole = 'menuitem' | 'menuitemcheckbox' | 'menuitemradio';
 
+export type BrnMenuChangeReason = 'item-press';
+
 export interface BrnMenuItemActivateDetails {
-	readonly reason: 'item-press';
+	readonly reason: BrnMenuChangeReason;
 	readonly event: Event;
 	cancel(): void;
 }
@@ -80,7 +82,7 @@ export class BrnMenuItem implements OnDestroy {
 	public readonly focusableWhenDisabled = input<boolean, unknown>(true, { transform: booleanAttribute });
 	public readonly closeOnClick = input<boolean | undefined, unknown>(undefined, { transform: optionalBoolean });
 	public readonly label = input<string | undefined>(undefined);
-	public readonly ariaDescribedBy = input<string | null>(staticAttribute('aria-describedby'), {
+	public readonly ariaDescribedby = input<string | null>(staticAttribute('aria-describedby'), {
 		alias: 'aria-describedby',
 	});
 	public readonly ariaKeyShortcuts = input<string | null>(staticAttribute('aria-keyshortcuts'), {
@@ -112,7 +114,7 @@ export class BrnMenuItem implements OnDestroy {
 	private readonly _shortcuts = contentChildren(BrnMenuItemShortcut, { descendants: true });
 	protected readonly _describedBy = computed(() =>
 		brnMenuMergeTokens(
-			this.ariaDescribedBy(),
+			this.ariaDescribedby(),
 			this._shortcuts().map((shortcut) => shortcut.shortcutId()),
 		),
 	);

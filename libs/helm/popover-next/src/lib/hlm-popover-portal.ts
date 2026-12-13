@@ -7,7 +7,11 @@ import { BrnPopoverPortal } from '@spartan-ng/brain/popover-next';
 	hostDirectives: [
 		{
 			directive: BrnPopoverPortal,
-			inputs: ['brnPopoverPortalContext: hlmPopoverPortalContext', 'brnPopoverPortalHandle: hlmPopoverPortalHandle'],
+			inputs: [
+				'brnPopoverPortalContext: hlmPopoverPortalContext',
+				'brnPopoverPortalHandle: hlmPopoverPortalHandle',
+				'brnPopoverPortalContainer: hlmPopoverPortalContainer',
+			],
 		},
 	],
 })

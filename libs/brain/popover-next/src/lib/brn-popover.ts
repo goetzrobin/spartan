@@ -19,9 +19,9 @@ import { brnSourcedAnchor } from './brn-popover-anchor-source';
 import { BrnPopoverAnimations } from './brn-popover-animations';
 import type { BrnFinalFocus, BrnPopoverApi, BrnPopoverChangeDetails } from './brn-popover-api';
 import { BrnPopoverBehaviors, brnCheckPopoverInputs, brnStepDecided } from './brn-popover-behavior';
-import { injectBrnFloatMethod } from './brn-popover-float-method';
+import { injectBrnPopoverFloatMethod } from './brn-popover-float-method';
 import { BrnPopoverHandle } from './brn-popover-handle';
-import { injectBrnHoverGlue } from './brn-popover-hover';
+import { injectBrnPopoverHoverGlue } from './brn-popover-hover';
 import { BrnPopoverIds } from './brn-popover-ids';
 import {
 	brnAlignInput,
@@ -143,7 +143,7 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 		computed(() => brnSourcedAnchor(this._injector, this.anchor())),
 		this._state,
 		this.disableAnchorTracking,
-		injectBrnFloatMethod(() => this.parts.viewport()),
+		injectBrnPopoverFloatMethod(() => this.parts.viewport()),
 	);
 
 	private readonly _runner = new BrnPopoverRunner({
@@ -199,7 +199,7 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 	public readonly startingStyle = computed(() => brnPopoverEntering(this._state()));
 	public readonly endingStyle = computed(() => this._state().kind === 'closing');
 
-	public readonly hover = injectBrnHoverGlue(this.parts, this._state, (event) => {
+	public readonly hover = injectBrnPopoverHoverGlue(this.parts, this._state, (event) => {
 		this.send(event);
 	});
 

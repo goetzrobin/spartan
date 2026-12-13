@@ -10,7 +10,7 @@ import { classes } from '@spartan-ng/helm/utils';
 			'z-50 data-anchor-hidden:invisible data-anchor-hidden:transition-none data-anchor-hidden:**:transition-none',
 		),
 	],
-	hostDirectives: [{ directive: BrnPopoverContent, inputs: ['positionerClass'] }],
+	hostDirectives: [{ directive: BrnPopoverContent, inputs: ['id', 'aria-describedby', 'positionerClass'] }],
 	host: { 'data-slot': 'popover-content' },
 })
 export class HlmPopoverContent {

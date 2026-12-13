@@ -1,7 +1,7 @@
-import type { BrnPopoverChangeDetails, BrnPopoverReason, BrnPopoverState } from '@spartan-ng/brain/popover-next';
+import type { BrnPopoverChangeDetails, BrnPopoverChangeReason, BrnPopoverState } from '@spartan-ng/brain/popover-next';
 import type { BrnTooltipOpenedVia } from './model/brn-tooltip-cursor-model';
 
-export type BrnTooltipReason = BrnPopoverReason;
+export type BrnTooltipReason = BrnPopoverChangeReason;
 export type BrnTooltipInstant = 'delay' | 'focus' | 'dismiss';
 export type BrnTooltipChangeDetails = BrnPopoverChangeDetails;
 

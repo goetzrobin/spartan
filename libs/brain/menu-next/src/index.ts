@@ -20,13 +20,17 @@ export {
 	BrnMenuRadioGroup,
 	BrnMenuRadioItem,
 	BrnMenuRadioItemIndicator,
-	type BrnMenuChangeReason,
-	type BrnMenuCheckedChangeDetails,
-	type BrnMenuRadioValueChangeDetails,
+	type BrnMenuCheckboxItemChangeDetails,
+	type BrnMenuRadioGroupChangeDetails,
 } from './lib/brn-menu-checks';
 export { BrnMenuArrow, BrnMenuContent, BrnMenuPortal } from './lib/brn-menu-content';
 export { BrnMenuGroup, BrnMenuGroupLabel, BrnMenuSeparator } from './lib/brn-menu-group';
-export { BrnMenuItem, type BrnMenuItemActivateDetails, type BrnMenuItemRole } from './lib/brn-menu-item';
+export {
+	BrnMenuItem,
+	type BrnMenuChangeReason,
+	type BrnMenuItemActivateDetails,
+	type BrnMenuItemRole,
+} from './lib/brn-menu-item';
 export { BrnMenuItemShortcut } from './lib/brn-menu-item-shortcut';
 export { brnPointerInput, brnRegisterMenuTrigger, type BrnMenuTriggerEntry } from './lib/brn-menu-registration';
 export { BrnMenuState, type BrnMenuItemRef } from './lib/brn-menu-state';

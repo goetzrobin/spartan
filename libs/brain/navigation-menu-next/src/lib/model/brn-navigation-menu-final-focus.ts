@@ -1,8 +1,8 @@
-import type { BrnPopoverFinalFocus, BrnPopoverReason } from '@spartan-ng/brain/popover-next';
+import type { BrnPopoverChangeReason, BrnPopoverFinalFocus } from '@spartan-ng/brain/popover-next';
 
 type BrnNavigationMenuCloseFocus = 'keeps' | 'returns';
 
-const BRN_NAVIGATION_MENU_CLOSE_FOCUS: Readonly<Record<BrnPopoverReason, BrnNavigationMenuCloseFocus>> = {
+const BRN_NAVIGATION_MENU_CLOSE_FOCUS: Readonly<Record<BrnPopoverChangeReason, BrnNavigationMenuCloseFocus>> = {
 	'trigger-hover': 'keeps',
 	'trigger-focus': 'keeps',
 	'outside-press': 'keeps',
@@ -19,7 +19,7 @@ const BRN_NAVIGATION_MENU_CLOSE_FOCUS: Readonly<Record<BrnPopoverReason, BrnNavi
 	'cancel-open': 'returns',
 };
 
-function isReason(key: string): key is BrnPopoverReason {
+function isReason(key: string): key is BrnPopoverChangeReason {
 	return Object.hasOwn(BRN_NAVIGATION_MENU_CLOSE_FOCUS, key);
 }
 
