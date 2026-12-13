@@ -23,7 +23,7 @@ import { HlmPopoverImports } from '../index';
 			<hlm-popover-content
 				*hlmPopoverPortal="let ctx; container: target"
 				id="custom-content"
-				aria-describedby="note"
+				[aria-describedby]="describedBy"
 				data-testid="content"
 			>
 				<p id="note">Note</p>
@@ -33,6 +33,7 @@ import { HlmPopoverImports } from '../index';
 	`,
 })
 class ForwardsHost {
+	public readonly describedBy = 'note';
 	public readonly root = viewChild.required('root', { read: BrnPopover });
 }
 
@@ -59,7 +60,7 @@ describe('HlmPopover forwards', () => {
 		expect(get('target').contains(content)).toBe(true);
 		expect(content.id).toBe('custom-content');
 		expect(content.getAttribute('aria-describedby')).toBe('note');
-		expect(get('close').hasAttribute('disabled')).toBe(true);
+		expect(get('close').getAttribute('aria-disabled')).toBe('true');
 		fixture.destroy();
 	});
 });

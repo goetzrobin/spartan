@@ -2325,7 +2325,7 @@ Called from MenuFilterRoot.test.tsx.
 ## menu-item-shortcut.test.ts
 
 1. `ngmenu-136` **describes nothing without an id** (browser; covered)
-   shortcut: "describes nothing without an id".
+   brn-menu-shortcut-placement.spec.ts: "describes nothing without an id".
 2. `ngmenu-137` **describes its item and leaves the item named by its label** (browser; covered)
    shortcut: "describes its item and leaves the item named by its label".
 3. `ngmenu-138` **sets the keys on the item as aria-keyshortcuts** (browser; covered)

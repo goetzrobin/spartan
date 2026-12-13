@@ -85,7 +85,7 @@ export class BrnMenuItem implements OnDestroy {
 	public readonly ariaDescribedby = input<string | null>(staticAttribute('aria-describedby'), {
 		alias: 'aria-describedby',
 	});
-	public readonly ariaKeyShortcuts = input<string | null>(staticAttribute('aria-keyshortcuts'), {
+	public readonly ariaKeyshortcuts = input<string | null>(staticAttribute('aria-keyshortcuts'), {
 		alias: 'aria-keyshortcuts',
 	});
 
@@ -120,7 +120,7 @@ export class BrnMenuItem implements OnDestroy {
 	);
 	protected readonly _keyShortcuts = computed(() =>
 		brnMenuMergeTokens(
-			this.ariaKeyShortcuts(),
+			this.ariaKeyshortcuts(),
 			this._shortcuts().flatMap((shortcut) => shortcut.keys() ?? []),
 		),
 	);
