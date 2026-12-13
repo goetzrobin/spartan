@@ -63,14 +63,14 @@ not do what an upstream library or 1.x does, each with the reason.
    explicit `keepMounted: false` the warning and the "stays mounted" start at the first open. `hiddenUntilFound`
    on the accordion is known from the start: it keeps every presence that does not say `keepMounted: false`
    rendered while closed, and the accordion's own warning (`acc-14`) comes at once.
-4. **Names.** `type` (`single` or `multiple`) stays for Base UI's `multiple`; `isOpened`, `openedChange` and
-   `stateChange` stay on the item; `openAll()` and `closeAll()` stay. Base UI's `value`, `defaultValue`,
+4. **Names.** `type` (`single` or `multiple`) stays for Base UI's `multiple`; `isOpened` and `stateChange` stay
+   on the item, and `openedChange` is `openChange`, as on the collapsible; `openAll()` and `closeAll()` stay. Base UI's `value`, `defaultValue`,
    `disabled`, `orientation`, `hiddenUntilFound` and `keepMounted` are inputs of the same name. Its one
    callback is two outputs, the cancellable one first: `valueChangeDetails` then `valueChange` on the
-   accordion, `openedChangeDetails` then `openedChange` on the item (Base UI's `onValueChange` and
+   accordion, `openChangeDetails` then `openChange` on the item (Base UI's `onValueChange` and
    `onOpenChange`). The item's details come before the accordion's, as in Base UI; the plain outputs emit only
    once neither was cancelled.
-5. **Change details.** They hold the value (`value` or `opened`), `reason` (`trigger-press` or `none`),
+5. **Change details.** They hold the value (`value` or `open`), `reason` (`trigger-press` or `none`),
    `event` and `cancel()`. There is no `isCanceled` (the model holds the proposal, `cancel()` is an event to
    it) and no `allowPropagation`. The item and the accordion get separate details objects with the same
    reason and event.
@@ -122,8 +122,8 @@ not do what an upstream library or 1.x does, each with the reason.
     panel, the accordion is the owner whose inputs changed. A presence that did not say `keepMounted` is told
     the truth: kept while its panel is hidden until found. `closeAll()` leaves a locked item (difference 7)
     open, as `close()` on it does. `openAll()` and `closeAll()` are one change of the accordion, so they
-    announce `valueChangeDetails` once and no `openedChangeDetails`; each item that changed emits
-    `openedChange`.
+    announce `valueChangeDetails` once and no `openChangeDetails`; each item that changed emits
+    `openChange`.
 19. **Lazy content stays** (`old-acc-1` to `old-acc-7`). `brnAccordionContentLazy` is 1.x's, with no Base UI
     counterpart: its template renders the first time the item is open and then stays, where a presence renders
     and removes the whole panel.

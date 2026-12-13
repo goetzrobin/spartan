@@ -9,7 +9,7 @@ import { classes } from '@spartan-ng/helm/utils';
 		{
 			directive: BrnAccordionItem,
 			inputs: ['value', 'disabled', 'isOpened'],
-			outputs: ['openedChange', 'stateChange', 'openedChangeDetails'],
+			outputs: ['openChange', 'stateChange', 'openChangeDetails'],
 		},
 	],
 	host: {

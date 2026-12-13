@@ -16,7 +16,7 @@ import { HlmAccordionImports } from '../index';
 			[(value)]="value"
 			(valueChangeDetails)="details.push($event)"
 		>
-			<hlm-accordion-item value="one" (openedChange)="opened.push($event)" (openedChangeDetails)="asked.push($event)">
+			<hlm-accordion-item value="one" (openChange)="opened.push($event)" (openChangeDetails)="asked.push($event)">
 				<hlm-accordion-trigger triggerId="first-trigger" triggerClass="custom-trigger">One</hlm-accordion-trigger>
 				<hlm-accordion-content id="first-panel">First</hlm-accordion-content>
 			</hlm-accordion-item>
@@ -121,7 +121,7 @@ describe('HlmAccordion (next)', () => {
 		await settle(fixture);
 		expect(host.value()).toEqual(['one']);
 		expect(host.opened).toEqual([true]);
-		expect(host.asked.map((details) => details.opened)).toEqual([true]);
+		expect(host.asked.map((details) => details.open)).toEqual([true]);
 		expect(host.details.map((details) => details.value)).toEqual([['one']]);
 		expect(host.details.map((details) => details.reason)).toEqual(['trigger-press']);
 

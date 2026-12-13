@@ -67,7 +67,7 @@ export interface BrnAccordionChangeDetails {
 }
 
 export interface BrnAccordionItemChangeDetails {
-	readonly opened: boolean;
+	readonly open: boolean;
 	readonly reason: BrnAccordionChangeReason;
 	readonly event: Event | null;
 	cancel(): void;

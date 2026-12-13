@@ -221,7 +221,7 @@ export const WithTapable: Story<BrnAccordion> = {
 				</hlm-accordion-content>
 			</hlm-accordion-item>
 
-			<hlm-accordion-item (openedChange)="_thirdOpened.set($event)" [isOpened]="_thirdOpened()">
+			<hlm-accordion-item (openChange)="_thirdOpened.set($event)" [isOpened]="_thirdOpened()">
 				<hlm-accordion-trigger>Is it animated?</hlm-accordion-trigger>
 				<hlm-accordion-content>
 					Yes. It's animated by default, but you can disable it if you prefer.
@@ -238,7 +238,7 @@ class ButtonStateSyncStory {
 	}
 }
 
-/** The 1.x way to open an item from outside: its isOpened input, kept in step through openedChange. */
+/** The 1.x way to open an item from outside: its isOpened input, kept in step through openChange. */
 export const ButtonStateSync: Story<BrnAccordion> = {
 	notes: {
 		try: 'Press the headers, then the button below them.',

@@ -75,9 +75,9 @@ export class BrnAccordionItem implements BrnAccordionItemRef, OnChanges, OnInit 
 	public readonly disabled = input<boolean, unknown>(false, { transform: booleanAttribute });
 	public readonly isOpened = input<boolean, unknown>(false, { transform: booleanAttribute });
 
-	public readonly openedChange = output<boolean>();
+	public readonly openChange = output<boolean>();
 	public readonly stateChange = output<BrnAccordionDataState>();
-	public readonly openedChangeDetails = output<BrnAccordionItemChangeDetails>();
+	public readonly openChangeDetails = output<BrnAccordionItemChangeDetails>();
 
 	public readonly panelTarget: BrnCollapsibleRunTarget = {
 		injector: inject(Injector),
@@ -92,15 +92,15 @@ export class BrnAccordionItem implements BrnAccordionItemRef, OnChanges, OnInit 
 			if (forwarded !== null) this.accordion.send({ type: 'panel-event', item: this, event: forwarded });
 		},
 		announce: (details) => {
-			this.openedChangeDetails.emit({
-				opened: details.open,
+			this.openChangeDetails.emit({
+				open: details.open,
 				reason: details.reason,
 				event: details.event,
 				cancel: details.cancel,
 			});
 		},
 		emit: (expanded) => {
-			this.openedChange.emit(expanded);
+			this.openChange.emit(expanded);
 			this.stateChange.emit(expanded ? 'open' : 'closed');
 		},
 	};

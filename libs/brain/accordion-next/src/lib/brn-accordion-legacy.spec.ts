@@ -255,7 +255,7 @@ describe('BrnAccordion during change detection', () => {
 describe('BrnAccordionItem, the 1.x API', () => {
 	const TEMPLATE = `
 		<div brnAccordion #accordion="brnAccordion" [type]="type" data-testid="root">
-			<div brnAccordionItem #first="brnAccordionItem" [isOpened]="opened" (openedChange)="opened = $event; openedChange($event)" (stateChange)="stateChange($event)" data-testid="first">
+			<div brnAccordionItem #first="brnAccordionItem" [isOpened]="opened" (openChange)="opened = $event; openChange($event)" (stateChange)="stateChange($event)" data-testid="first">
 				<h3><button brnAccordionTrigger>One</button></h3>
 				<div brnAccordionContent>One</div>
 			</div>
@@ -275,11 +275,11 @@ describe('BrnAccordionItem, the 1.x API', () => {
 		<button (click)="accordion.closeAll()">close all</button>`;
 
 	const setup = async (type: 'single' | 'multiple' = 'single') => {
-		const openedChange = vi.fn();
+		const openChange = vi.fn();
 		const stateChange = vi.fn();
 		const view = await render(TEMPLATE, {
 			imports,
-			componentProperties: { type, opened: false, openedChange, stateChange },
+			componentProperties: { type, opened: false, openChange, stateChange },
 		});
 		await settle(view.fixture);
 		const press = async (name: string) => {
@@ -287,25 +287,25 @@ describe('BrnAccordionItem, the 1.x API', () => {
 			await settle(view.fixture);
 		};
 		const states = () => ['first', 'second', 'third'].map((id) => screen.getByTestId(id).getAttribute('data-state'));
-		return { view, press, states, openedChange, stateChange };
+		return { view, press, states, openChange, stateChange };
 	};
 
 	it('opens and closes an item through its isOpened input, without emitting', async () => {
-		const { press, states, openedChange } = await setup();
+		const { press, states, openChange } = await setup();
 		expect(screen.getByTestId('root')).toHaveAttribute('data-state', 'closed');
 		await press('flip');
 		expect(states()).toEqual(['open', 'closed', 'closed']);
 		expect(screen.getByTestId('root')).toHaveAttribute('data-state', 'open');
 		await press('flip');
 		expect(states()).toEqual(['closed', 'closed', 'closed']);
-		expect(openedChange).not.toHaveBeenCalled();
+		expect(openChange).not.toHaveBeenCalled();
 	});
 
-	it('keeps a bound isOpened in step with a press through openedChange', async () => {
-		const { press, states, openedChange, stateChange, view } = await setup();
+	it('keeps a bound isOpened in step with a press through openChange', async () => {
+		const { press, states, openChange, stateChange, view } = await setup();
 		await press('One');
 		expect(states()).toEqual(['open', 'closed', 'closed']);
-		expect(openedChange).toHaveBeenLastCalledWith(true);
+		expect(openChange).toHaveBeenLastCalledWith(true);
 		expect(stateChange).toHaveBeenLastCalledWith('open');
 		expect(view.fixture.componentInstance).toMatchObject({ opened: true });
 		await press('flip');
@@ -314,30 +314,30 @@ describe('BrnAccordionItem, the 1.x API', () => {
 		expect(states()).toEqual(['open', 'closed', 'closed']);
 		await press('One');
 		expect(states()).toEqual(['closed', 'closed', 'closed']);
-		expect(openedChange).toHaveBeenLastCalledWith(false);
+		expect(openChange).toHaveBeenLastCalledWith(false);
 		expect(stateChange).toHaveBeenLastCalledWith('closed');
 	});
 
 	it('opens and closes an item through open() and close(), emitting each change once', async () => {
-		const { press, states, openedChange } = await setup();
+		const { press, states, openChange } = await setup();
 		await press('open');
 		await press('open');
 		expect(states()).toEqual(['open', 'closed', 'closed']);
-		expect(openedChange.mock.calls).toEqual([[true]]);
+		expect(openChange.mock.calls).toEqual([[true]]);
 		await press('close');
 		await press('close');
 		expect(states()).toEqual(['closed', 'closed', 'closed']);
-		expect(openedChange.mock.calls).toEqual([[true], [false]]);
+		expect(openChange.mock.calls).toEqual([[true], [false]]);
 	});
 
 	it('opens every enabled item through openAll() and closes them through closeAll() when multiple', async () => {
-		const { press, states, openedChange } = await setup('multiple');
+		const { press, states, openChange } = await setup('multiple');
 		await press('open all');
 		expect(states()).toEqual(['open', 'closed', 'open']);
-		expect(openedChange.mock.calls).toEqual([[true]]);
+		expect(openChange.mock.calls).toEqual([[true]]);
 		await press('close all');
 		expect(states()).toEqual(['closed', 'closed', 'closed']);
-		expect(openedChange.mock.calls).toEqual([[true], [false]]);
+		expect(openChange.mock.calls).toEqual([[true], [false]]);
 	});
 
 	it('leaves the open item of an accordion that may not collapse open through closeAll() and close()', async () => {

@@ -14,7 +14,7 @@ async function setup(template: string, properties: Record<string, unknown> = {})
 }
 
 const cancelOpening = (details: BrnAccordionItemChangeDetails) => {
-	if (details.opened) details.cancel();
+	if (details.open) details.cancel();
 };
 
 describe('BrnAccordion', () => {
@@ -247,17 +247,17 @@ describe('BrnAccordion', () => {
 
 		const ignores = async (disabledPart: 'root' | 'item') => {
 			const valueChange = vi.fn();
-			const openedChange = vi.fn();
+			const openChange = vi.fn();
 			const { user, view } = await setup(
 				accordionOf(
 					'[disabled]="rootDisabled" (valueChange)="valueChange($event)" (valueChangeDetails)="valueChange($event)"',
 					itemOf(1, {
-						item: '[value]="0" [disabled]="itemDisabled" (openedChange)="openedChange($event)" (openedChangeDetails)="openedChange($event)"',
+						item: '[value]="0" [disabled]="itemDisabled" (openChange)="openChange($event)" (openChangeDetails)="openChange($event)"',
 						trigger: '[disabled]="false"',
 					}),
-					itemOf(2, { item: '[value]="1" (openedChange)="openedChange($event)"', trigger: '[disabled]="false"' }),
+					itemOf(2, { item: '[value]="1" (openChange)="openChange($event)"', trigger: '[disabled]="false"' }),
 				),
-				{ valueChange, openedChange, rootDisabled: disabledPart === 'root', itemDisabled: disabledPart === 'item' },
+				{ valueChange, openChange, rootDisabled: disabledPart === 'root', itemDisabled: disabledPart === 'item' },
 			);
 			const [trigger1] = two(screen.getAllByRole('button'));
 			await user.click(trigger1);
@@ -270,7 +270,7 @@ describe('BrnAccordion', () => {
 			expect(trigger1).toHaveAttribute('aria-expanded', 'false');
 			expect(screen.queryByText(PANEL_CONTENT_1)).toBe(null);
 			expect(valueChange).not.toHaveBeenCalled();
-			expect(openedChange).not.toHaveBeenCalled();
+			expect(openChange).not.toHaveBeenCalled();
 		};
 		it('does not toggle or fire callbacks when the root is disabled [acc-28]', () => ignores('root'));
 		it('does not toggle or fire callbacks when the item is disabled [acc-28]', () => ignores('item'));
@@ -301,11 +301,10 @@ describe('BrnAccordion', () => {
 		it('key: Space toggles the Accordion open state with interactive triggers [acc-30]', () => toggles('Space'));
 
 		it('opens and closes on Space keyup when rendering interactive triggers [acc-31]', async () => {
-			const openedChange = vi.fn();
-			const { user, view } = await setup(
-				accordionOf('', itemOf(1, { item: '(openedChange)="openedChange($event)"' })),
-				{ openedChange },
-			);
+			const openChange = vi.fn();
+			const { user, view } = await setup(accordionOf('', itemOf(1, { item: '(openChange)="openChange($event)"' })), {
+				openChange,
+			});
 			const trigger = screen.getByRole('button');
 			await user.keyboard('[Tab]');
 			expect(trigger).toHaveFocus();
@@ -314,26 +313,26 @@ describe('BrnAccordion', () => {
 			await settle(view.fixture);
 			expect(trigger).toHaveAttribute('aria-expanded', 'false');
 			expect(screen.queryByText(PANEL_CONTENT_1)).not.toBeInTheDocument();
-			expect(openedChange).not.toHaveBeenCalled();
+			expect(openChange).not.toHaveBeenCalled();
 
 			await user.keyboard('[/Space]');
 			await settle(view.fixture);
 			expect(trigger).toHaveAttribute('aria-expanded', 'true');
 			expect(screen.getByText(PANEL_CONTENT_1)).toBeInTheDocument();
-			expect(openedChange).toHaveBeenCalledTimes(1);
-			expect(openedChange).toHaveBeenLastCalledWith(true);
+			expect(openChange).toHaveBeenCalledTimes(1);
+			expect(openChange).toHaveBeenLastCalledWith(true);
 
 			await user.keyboard('[Space>]');
 			await settle(view.fixture);
 			expect(trigger).toHaveAttribute('aria-expanded', 'true');
-			expect(openedChange).toHaveBeenCalledTimes(1);
+			expect(openChange).toHaveBeenCalledTimes(1);
 
 			await user.keyboard('[/Space]');
 			await settle(view.fixture);
 			expect(trigger).toHaveAttribute('aria-expanded', 'false');
 			expect(screen.queryByText(PANEL_CONTENT_1)).not.toBeInTheDocument();
-			expect(openedChange).toHaveBeenCalledTimes(2);
-			expect(openedChange).toHaveBeenLastCalledWith(false);
+			expect(openChange).toHaveBeenCalledTimes(2);
+			expect(openChange).toHaveBeenLastCalledWith(false);
 		});
 	});
 
@@ -345,7 +344,7 @@ describe('BrnAccordion', () => {
 			const { view } = await setup(
 				accordionOf(
 					'(valueChange)="valueChange($event)" (valueChangeDetails)="valueChange($event)"',
-					itemOf(1, { item: '[value]="0" (openedChangeDetails)="cancelOpening($event)"' }),
+					itemOf(1, { item: '[value]="0" (openChangeDetails)="cancelOpening($event)"' }),
 				),
 				{ valueChange, cancelOpening },
 			);
@@ -396,7 +395,7 @@ describe('BrnAccordion', () => {
 			const { view } = await setup(
 				accordionOf(
 					'[value]="[]" (valueChange)="valueChange($event)" (valueChangeDetails)="valueChange($event)"',
-					itemOf(1, { item: '[value]="0" (openedChangeDetails)="cancelOpening($event)"' }),
+					itemOf(1, { item: '[value]="0" (openChangeDetails)="cancelOpening($event)"' }),
 				),
 				{ valueChange, cancelOpening },
 			);

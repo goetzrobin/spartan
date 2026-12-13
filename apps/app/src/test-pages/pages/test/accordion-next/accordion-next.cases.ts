@@ -25,7 +25,7 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 				</hlm-accordion-content>
 			</hlm-accordion-item>
 
-			<hlm-accordion-item (openedChange)="_thirdOpened.set($event)" [isOpened]="_thirdOpened()">
+			<hlm-accordion-item (openChange)="_thirdOpened.set($event)" [isOpened]="_thirdOpened()">
 				<hlm-accordion-trigger>Is it animated?</hlm-accordion-trigger>
 				<hlm-accordion-content>
 					Yes. It's animated by default, but you can disable it if you prefer.
