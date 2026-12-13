@@ -7,6 +7,7 @@ import type {
 	BrnOffsetData,
 	BrnSideSetting,
 } from '@spartan-ng/brain/popover-next';
+import { page } from 'vitest/browser';
 import { BrnMenuImports } from '../index';
 import { get, settle, until } from './brn-menu-testing';
 
@@ -20,6 +21,8 @@ const NUMBER_OFFSET = 7;
 const COLLISION_PADDING = 12;
 const EDGE_SIDE_OFFSET = 8;
 const TALL_POPUP_SHARE = 0.75;
+const VIEWPORT_WIDTH = 414;
+const VIEWPORT_HEIGHT = 896;
 const TALL_POPUP = `${TALL_POPUP_SHARE * 100}vh`;
 
 type OffsetProp = 'sideOffset' | 'alignOffset';
@@ -225,6 +228,7 @@ describe('BrnMenu positioner conformance', () => {
 	it('uses the dropdown default when the prop is not set [menu-675]', async () => {
 		host.frame.set('position: fixed; top: 50%; left: 16px');
 		host.popupHeight.set(TALL_POPUP);
+		await page.viewport(VIEWPORT_WIDTH, VIEWPORT_HEIGHT);
 		await settle(fixture);
 		const trigger = get('trigger').getBoundingClientRect();
 		const roomAbove = trigger.top;
