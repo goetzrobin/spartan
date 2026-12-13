@@ -5502,6 +5502,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "type": "boolean",
           },
           {
+            "name": "pointerInitialFocus",
+            "required": false,
+            "type": "BrnContextMenuPointerFocus",
+          },
+          {
             "name": "open",
             "required": false,
             "type": "boolean | undefined",
@@ -5596,6 +5601,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "name": "skipDisabled",
             "required": false,
             "type": "boolean",
+          },
+          {
+            "name": "pointerInitialFocus",
+            "required": false,
+            "type": "BrnContextMenuPointerFocus",
           },
         ],
         "models": [],
@@ -12781,6 +12791,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "type": "boolean",
           },
           {
+            "name": "edgesAtLimit",
+            "required": false,
+            "type": "HlmPaginationEdgesAtLimit",
+          },
+          {
             "name": "disabled",
             "required": false,
             "type": "boolean",
@@ -12863,6 +12878,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "name": "showEdges",
             "required": false,
             "type": "boolean",
+          },
+          {
+            "name": "edgesAtLimit",
+            "required": false,
+            "type": "HlmPaginationEdgesAtLimit",
           },
           {
             "name": "disabled",
