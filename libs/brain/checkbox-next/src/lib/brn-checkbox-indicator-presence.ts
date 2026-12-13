@@ -33,7 +33,10 @@ export class BrnCheckboxIndicatorPresence implements BrnCheckboxIndicatorPresenc
 		null,
 	);
 
-	public readonly keepMounted = input<boolean, unknown>(false, { transform: booleanAttribute });
+	public readonly keepMounted = input<boolean, unknown>(false, {
+		alias: 'brnCheckboxIndicatorPresenceKeepMounted',
+		transform: booleanAttribute,
+	});
 
 	public readonly state = this._program.state;
 

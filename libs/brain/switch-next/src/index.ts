@@ -1,3 +1,4 @@
+import type { BrnFormControlChangeDetails } from '@spartan-ng/brain/form-control-next';
 export * from './lib/brn-switch';
 export * from './lib/brn-switch-button';
 export * from './lib/brn-switch-inputs';
@@ -16,3 +17,5 @@ import { BrnSwitchRoot } from './lib/brn-switch-root';
 import { BrnSwitchThumb } from './lib/brn-switch-thumb';
 
 export const BrnSwitchImports = [BrnSwitch, BrnSwitchRoot, BrnSwitchButton, BrnSwitchInputs, BrnSwitchThumb] as const;
+
+export type BrnSwitchChangeDetails = BrnFormControlChangeDetails<boolean>;

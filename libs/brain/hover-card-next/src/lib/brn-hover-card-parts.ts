@@ -77,6 +77,7 @@ export class BrnHoverCardContent implements OnDestroy {
 
 @Directive({
 	selector: '[brnHoverCardPortal]',
+	exportAs: 'brnHoverCardPortal',
 	hostDirectives: [
 		{
 			directive: BrnPopoverPortal,

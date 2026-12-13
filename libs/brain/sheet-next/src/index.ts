@@ -32,3 +32,5 @@ export const BrnSheetImports = [
 	BrnSheetTitle,
 	BrnSheetDescription,
 ] as const;
+
+export type { BrnPopoverChangeDetails as BrnSheetChangeDetails } from '@spartan-ng/brain/popover-next';

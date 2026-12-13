@@ -59,7 +59,7 @@ export const BRN_ACCORDION_PANELS: BrnAccordionPanels<BrnAccordionParts> = {
 
 export type BrnAccordionDataState = 'open' | 'closed';
 
-export interface BrnAccordionValueChangeDetails {
+export interface BrnAccordionChangeDetails {
 	readonly value: BrnAccordionValue;
 	readonly reason: BrnAccordionChangeReason;
 	readonly event: Event | null;
@@ -73,15 +73,15 @@ export interface BrnAccordionItemChangeDetails {
 	cancel(): void;
 }
 
-export const BrnAccordionToken = new InjectionToken<BrnAccordion>('BrnAccordionToken');
-export const BrnAccordionItemToken = new InjectionToken<BrnAccordionItem>('BrnAccordionItemToken');
+export const BRN_ACCORDION = new InjectionToken<BrnAccordion>('BRN_ACCORDION');
+export const BRN_ACCORDION_ITEM = new InjectionToken<BrnAccordionItem>('BRN_ACCORDION_ITEM');
 
 export function provideBrnAccordion(accordion: Type<BrnAccordion>): ExistingProvider {
-	return { provide: BrnAccordionToken, useExisting: accordion };
+	return { provide: BRN_ACCORDION, useExisting: accordion };
 }
 
 export function provideBrnAccordionItem(item: Type<BrnAccordionItem>): ExistingProvider {
-	return { provide: BrnAccordionItemToken, useExisting: item };
+	return { provide: BRN_ACCORDION_ITEM, useExisting: item };
 }
 
 export const BRN_ACCORDION_ROOT_MISSING =
@@ -92,13 +92,13 @@ export const BRN_ACCORDION_ITEM_MISSING =
 	'Fix: wrap the part in an element with `brnAccordionItem`.';
 
 export function injectBrnAccordion(): BrnAccordion {
-	const accordion = inject(BrnAccordionToken, { optional: true });
+	const accordion = inject(BRN_ACCORDION, { optional: true });
 	if (accordion === null) throw new Error(BRN_ACCORDION_ROOT_MISSING);
 	return accordion;
 }
 
 export function injectBrnAccordionItem(): BrnAccordionItem {
-	const item = inject(BrnAccordionItemToken, { optional: true });
+	const item = inject(BRN_ACCORDION_ITEM, { optional: true });
 	if (item === null) throw new Error(BRN_ACCORDION_ITEM_MISSING);
 	return item;
 }

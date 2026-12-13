@@ -16,7 +16,7 @@ const EXIT_ANIMATION = `
 	template: `
 		<button type="button" (click)="checked.set(!checked())">Flip</button>
 		<brn-checkbox [checked]="checked()">
-			<ng-template brnCheckboxIndicatorPresence [keepMounted]="keepMounted()">
+			<ng-template brnCheckboxIndicatorPresence [brnCheckboxIndicatorPresenceKeepMounted]="keepMounted()">
 				<span
 					brnCheckboxIndicator
 					class="animation-test-indicator"
@@ -101,7 +101,7 @@ describe('BrnCheckboxIndicator, Base UI CheckboxIndicator', () => {
 	describe('prop: keepMounted', () => {
 		it('should keep indicator mounted when unchecked [cb-101]', async () => {
 			await render(
-				`<brn-checkbox><ng-template brnCheckboxIndicatorPresence keepMounted><span brnCheckboxIndicator data-testid="indicator"></span></ng-template></brn-checkbox>`,
+				`<brn-checkbox><ng-template brnCheckboxIndicatorPresence brnCheckboxIndicatorPresenceKeepMounted><span brnCheckboxIndicator data-testid="indicator"></span></ng-template></brn-checkbox>`,
 				{ imports },
 			);
 			expect(screen.getByTestId('indicator')).toHaveAttribute('data-unchecked', '');
@@ -109,7 +109,7 @@ describe('BrnCheckboxIndicator, Base UI CheckboxIndicator', () => {
 
 		it('should keep indicator mounted when checked [cb-102]', async () => {
 			await render(
-				`<brn-checkbox [checked]="true"><ng-template brnCheckboxIndicatorPresence [keepMounted]="true"><span brnCheckboxIndicator data-testid="indicator"></span></ng-template></brn-checkbox>`,
+				`<brn-checkbox [checked]="true"><ng-template brnCheckboxIndicatorPresence [brnCheckboxIndicatorPresenceKeepMounted]="true"><span brnCheckboxIndicator data-testid="indicator"></span></ng-template></brn-checkbox>`,
 				{ imports },
 			);
 			expect(screen.getByTestId('indicator')).not.toBe(null);
@@ -117,7 +117,7 @@ describe('BrnCheckboxIndicator, Base UI CheckboxIndicator', () => {
 
 		it('should keep indicator mounted when indeterminate [cb-103]', async () => {
 			await render(
-				`<brn-checkbox indeterminate><ng-template brnCheckboxIndicatorPresence keepMounted><span brnCheckboxIndicator data-testid="indicator"></span></ng-template></brn-checkbox>`,
+				`<brn-checkbox indeterminate><ng-template brnCheckboxIndicatorPresence brnCheckboxIndicatorPresenceKeepMounted><span brnCheckboxIndicator data-testid="indicator"></span></ng-template></brn-checkbox>`,
 				{ imports },
 			);
 			expect(screen.getByTestId('indicator')).not.toBe(null);

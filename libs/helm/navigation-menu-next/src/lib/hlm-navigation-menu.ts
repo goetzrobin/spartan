@@ -121,7 +121,13 @@ export class HlmNavigationMenuContent {
 	selector: '[hlmNavigationMenuPortal]',
 	exportAs: 'hlmNavigationMenuPortal',
 	hostDirectives: [
-		{ directive: BrnPopoverPortal, inputs: ['brnPopoverPortalContext: hlmNavigationMenuPortalContext'] },
+		{
+			directive: BrnPopoverPortal,
+			inputs: [
+				'brnPopoverPortalContext: hlmNavigationMenuPortalContext',
+				'brnPopoverPortalContainer: hlmNavigationMenuPortalContainer',
+			],
+		},
 	],
 })
 export class HlmNavigationMenuPortal {}
@@ -157,7 +163,7 @@ export class HlmNavigationMenuPopup {
 @Directive({
 	selector: '[hlmNavigationMenuLink]',
 	exportAs: 'hlmNavigationMenuLink',
-	hostDirectives: [{ directive: BrnNavigationMenuLink, inputs: ['active', 'closeOnClick'] }],
+	hostDirectives: [{ directive: BrnNavigationMenuLink, inputs: ['active', 'closeOnClick', 'disabled'] }],
 	host: { 'data-slot': 'navigation-menu-link' },
 })
 export class HlmNavigationMenuLink {

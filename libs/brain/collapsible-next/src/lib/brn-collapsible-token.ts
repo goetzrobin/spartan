@@ -33,14 +33,14 @@ export interface BrnCollapsibleChangeDetails {
 	cancel(): void;
 }
 
-export const BrnCollapsibleToken = new InjectionToken<BrnCollapsible>('BrnCollapsibleToken');
+export const BRN_COLLAPSIBLE = new InjectionToken<BrnCollapsible>('BRN_COLLAPSIBLE');
 
 export function injectBrnCollapsible(): BrnCollapsible | null {
-	return inject(BrnCollapsibleToken, { optional: true });
+	return inject(BRN_COLLAPSIBLE, { optional: true });
 }
 
 export function provideBrnCollapsible(collapsible: Type<BrnCollapsible>): ExistingProvider {
-	return { provide: BrnCollapsibleToken, useExisting: collapsible };
+	return { provide: BRN_COLLAPSIBLE, useExisting: collapsible };
 }
 
 export function brnCollapsibleParent(part: string): BrnCollapsible {

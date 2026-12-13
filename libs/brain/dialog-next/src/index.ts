@@ -36,8 +36,8 @@ export {
 	BRN_DIALOG_BACKDROP_DEFAULTS,
 	BrnDialogNesting,
 	BrnDialogNestingHooks,
+	provideBrnDialogNestedBackdrop,
 	provideBrnDialogPopover,
-	provideBrnNestedBackdrop,
 	type BrnDialogBackdropOptions,
 } from './lib/brn-dialog-nesting';
 
@@ -68,3 +68,5 @@ export const BrnDialogImports = [
 	BrnDialogDescription,
 	BrnDialogViewport,
 ] as const;
+
+export type { BrnPopoverChangeDetails as BrnDialogChangeDetails } from '@spartan-ng/brain/popover-next';

@@ -35,3 +35,5 @@ export const BrnAlertDialogImports = [
 	BrnAlertDialogDescription,
 	BrnAlertDialogViewport,
 ] as const;
+
+export type { BrnPopoverChangeDetails as BrnAlertDialogChangeDetails } from '@spartan-ng/brain/popover-next';

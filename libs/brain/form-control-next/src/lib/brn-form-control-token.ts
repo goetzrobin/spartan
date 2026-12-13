@@ -32,8 +32,8 @@ export type BrnFormControlProgramCommand<Value> = BrnFormControlCommand<
 
 export interface BrnFormControlChangeDetails<Value> {
 	readonly value: Value;
-	readonly event: Event | null;
 	readonly reason: BrnFormControlChangeReason;
+	readonly event: Event | null;
 	cancel(): void;
 }
 

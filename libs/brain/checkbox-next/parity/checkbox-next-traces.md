@@ -305,15 +305,15 @@ The indicator is `[brnCheckboxIndicator]`, mounted by `*brnCheckboxIndicatorPres
 2. `cb-98` **throws a descriptive error when rendered outside Checkbox.Root** (browser; covered)
    indicator. `brnCheckboxIndicator` and `*brnCheckboxIndicatorPresence` both throw "BrnCheckbox is missing".
 3. `cb-99` **should not render indicator by default** (browser; covered)
-   indicator. The indicator is `[brnCheckboxIndicator]`; `*brnCheckboxIndicatorPresence` mounts it while the checkbox is ticked or mixed, and `keepMounted` on the presence keeps it in the DOM.
+   indicator. The indicator is `[brnCheckboxIndicator]`; `*brnCheckboxIndicatorPresence` mounts it while the checkbox is ticked or mixed, and `brnCheckboxIndicatorPresenceKeepMounted` on the presence keeps it in the DOM.
 4. `cb-100` **should render indicator when checked** (browser; covered)
-   indicator. The indicator is `[brnCheckboxIndicator]`; `*brnCheckboxIndicatorPresence` mounts it while the checkbox is ticked or mixed, and `keepMounted` on the presence keeps it in the DOM.
+   indicator. The indicator is `[brnCheckboxIndicator]`; `*brnCheckboxIndicatorPresence` mounts it while the checkbox is ticked or mixed, and `brnCheckboxIndicatorPresenceKeepMounted` on the presence keeps it in the DOM.
 5. `cb-101` **should keep indicator mounted when unchecked** (browser; covered)
-   indicator. The indicator is `[brnCheckboxIndicator]`; `*brnCheckboxIndicatorPresence` mounts it while the checkbox is ticked or mixed, and `keepMounted` on the presence keeps it in the DOM.
+   indicator. The indicator is `[brnCheckboxIndicator]`; `*brnCheckboxIndicatorPresence` mounts it while the checkbox is ticked or mixed, and `brnCheckboxIndicatorPresenceKeepMounted` on the presence keeps it in the DOM.
 6. `cb-102` **should keep indicator mounted when checked** (browser; covered)
-   indicator. The indicator is `[brnCheckboxIndicator]`; `*brnCheckboxIndicatorPresence` mounts it while the checkbox is ticked or mixed, and `keepMounted` on the presence keeps it in the DOM.
+   indicator. The indicator is `[brnCheckboxIndicator]`; `*brnCheckboxIndicatorPresence` mounts it while the checkbox is ticked or mixed, and `brnCheckboxIndicatorPresenceKeepMounted` on the presence keeps it in the DOM.
 7. `cb-103` **should keep indicator mounted when indeterminate** (browser; covered)
-   indicator. The indicator is `[brnCheckboxIndicator]`; `*brnCheckboxIndicatorPresence` mounts it while the checkbox is ticked or mixed, and `keepMounted` on the presence keeps it in the DOM.
+   indicator. The indicator is `[brnCheckboxIndicator]`; `*brnCheckboxIndicatorPresence` mounts it while the checkbox is ticked or mixed, and `brnCheckboxIndicatorPresenceKeepMounted` on the presence keeps it in the DOM.
 8. `cb-104` **should remove the indicator when there is no exit animation defined** (browser; covered)
    indicator. `data-starting-style` for one frame after it shows, `data-ending-style` until its animations end.
 9. `cb-105` **should remove the indicator when the animation finishes** (browser; covered)

@@ -37,7 +37,7 @@ const UNREGISTERED = -1;
 		{ provide: BRN_TABS_PAGING, useFactory: brnCreateTabsPaging },
 		{ provide: BRN_TABS_PAGING_OUTPUTS, useExisting: forwardRef(() => BrnTabsPaginatedList) },
 	],
-	hostDirectives: [BrnTabsList],
+	hostDirectives: [{ directive: BrnTabsList, inputs: ['loopFocus'] }],
 	host: {
 		'(mouseleave)': '_pointerLeft()',
 		'(focusin)': '_focusedIn($event)',

@@ -1,7 +1,7 @@
 import { computed, Directive, forwardRef, inject, input, numberAttribute } from '@angular/core';
 import { BrnIds, brnProgram } from '@spartan-ng/brain/core';
 import { BRN_METER, type BrnMeterRef } from './brn-meter-token';
-import { brnFormatRangeText, type BrnLocale, injectBrnRenderPlatform } from './brn-progress-format';
+import { brnFormatRangeText, type BrnLocale, injectBrnProgressRenderPlatform } from './brn-progress-format';
 import {
 	BRN_PROGRESS_UNLABELLED,
 	brnLabelledBy,
@@ -39,7 +39,7 @@ export type BrnMeterAriaValueTextFn = BrnAriaValueTextFn<number>;
 	},
 })
 export class BrnMeter implements BrnMeterRef {
-	private readonly _platform = injectBrnRenderPlatform();
+	private readonly _platform = injectBrnProgressRenderPlatform();
 	private readonly _generatedId = inject(BrnIds).next('brn-meter-');
 	private readonly _labels = brnProgram<BrnProgressLabelState, BrnProgressLabelEvent, BrnProgressLabelCommand, null>({
 		initial: BRN_PROGRESS_UNLABELLED,

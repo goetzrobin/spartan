@@ -40,10 +40,12 @@ const INPUT_TAG = 'INPUT';
 const EMPTY = '';
 const ENTRY_KEY = '';
 
+export type BrnFieldControlChangeReason = 'none';
+
 export interface BrnFieldControlChangeDetails {
 	readonly value: string;
+	readonly reason: BrnFieldControlChangeReason;
 	readonly event: Event;
-	readonly reason: 'none';
 	cancel(): void;
 }
 

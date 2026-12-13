@@ -26,6 +26,7 @@ import { brnNavigationMenuContentKey, brnNavigationMenuTarget } from './model/br
 
 @Directive({
 	selector: '[brnNavigationMenuPortal]',
+	exportAs: 'brnNavigationMenuPortal',
 	hostDirectives: [
 		{ directive: BrnPopoverPortal, inputs: ['brnPopoverPortalContext: brnNavigationMenuPortalContext'] },
 	],

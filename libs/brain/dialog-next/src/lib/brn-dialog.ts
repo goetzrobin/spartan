@@ -25,15 +25,15 @@ import {
 	type BrnDialogBackdropOptions,
 	BrnDialogNesting,
 	BrnDialogNestingHooks,
+	provideBrnDialogNestedBackdrop,
 	provideBrnDialogPopover,
-	provideBrnNestedBackdrop,
 } from './brn-dialog-nesting';
 
 export function provideBrnDialogBackdrop(
 	backdropClass: string,
 	options: BrnDialogBackdropOptions = BRN_DIALOG_BACKDROP_DEFAULTS,
 ): Provider {
-	return provideBrnNestedBackdrop(backdropClass, options);
+	return provideBrnDialogNestedBackdrop(backdropClass, options);
 }
 
 const family = provideBrnPopoverFamily('brnDialog');
@@ -93,6 +93,7 @@ export class BrnDialogTrigger {}
 
 @Directive({
 	selector: '[brnDialogPortal]',
+	exportAs: 'brnDialogPortal',
 	providers: [family],
 	hostDirectives: [
 		{

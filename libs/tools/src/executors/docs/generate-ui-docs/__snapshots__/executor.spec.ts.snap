@@ -220,7 +220,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           },
           {
             "name": "valueChangeDetails",
-            "type": "BrnAccordionValueChangeDetails",
+            "type": "BrnAccordionChangeDetails",
           },
         ],
         "selector": "[brnAccordion],brn-accordion",
@@ -388,7 +388,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           },
           {
             "name": "valueChangeDetails",
-            "type": "BrnAccordionValueChangeDetails",
+            "type": "BrnAccordionChangeDetails",
           },
         ],
         "selector": "[hlmAccordion],hlm-accordion",
@@ -479,6 +479,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "name": "triggerId",
             "required": false,
             "type": "string | null",
+          },
+          {
+            "name": "type",
+            "required": false,
+            "type": "BrnNativeButtonType",
           },
           {
             "name": "disabled",
@@ -1059,6 +1064,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
         "selector": "[brnAlertDialogDescription]",
       },
       "BrnAlertDialogPortal": {
+        "exportAs": "brnAlertDialogPortal",
         "inputs": [
           {
             "name": "brnAlertDialogPortalContext",
@@ -3553,7 +3559,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
         "exportAs": "brnCheckboxIndicatorPresence",
         "inputs": [
           {
-            "name": "keepMounted",
+            "name": "brnCheckboxIndicatorPresenceKeepMounted",
             "required": false,
             "type": "boolean",
           },
@@ -7170,6 +7176,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
         "selector": "[brnDialogOutlet]",
       },
       "BrnDialogPortal": {
+        "exportAs": "brnDialogPortal",
         "inputs": [
           {
             "name": "brnDialogPortalContext",
@@ -7263,6 +7270,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "name": "dialogRole",
             "required": false,
             "type": "BrnDialogRole",
+          },
+          {
+            "name": "triggerRemoved",
+            "required": false,
+            "type": "BrnDialogTriggerRemoved",
           },
         ],
         "models": [],
@@ -9360,6 +9372,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
         "selector": "[brnHoverCardContent]",
       },
       "BrnHoverCardPortal": {
+        "exportAs": "brnHoverCardPortal",
         "inputs": [
           {
             "name": "brnHoverCardPortalContext",
@@ -12000,6 +12013,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
         "selector": "[brnNavigationMenuArrow]",
       },
       "BrnNavigationMenuContent": {
+        "exportAs": "brnNavigationMenuContent",
         "inputs": [
           {
             "name": "keepMounted",
@@ -12110,6 +12124,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
         "selector": "[brnNavigationMenuPopup]",
       },
       "BrnNavigationMenuPortal": {
+        "exportAs": "brnNavigationMenuPortal",
         "inputs": [
           {
             "name": "brnNavigationMenuPortalContext",
@@ -12234,6 +12249,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "required": false,
             "type": "boolean",
           },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
         ],
         "models": [],
         "outputs": [],
@@ -12266,6 +12286,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "name": "hlmNavigationMenuPortalContext",
             "required": false,
             "type": "TContext | undefined",
+          },
+          {
+            "name": "hlmNavigationMenuPortalContainer",
+            "required": false,
+            "type": "BrnPopoverContainer",
           },
         ],
         "models": [],
@@ -17436,6 +17461,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
         "selector": "[brnSheetDescription]",
       },
       "BrnSheetPortal": {
+        "exportAs": "brnSheetPortal",
         "inputs": [
           {
             "name": "brnSheetPortalContext",
@@ -19260,6 +19286,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "required": false,
             "type": "boolean | null",
           },
+          {
+            "name": "loopFocus",
+            "required": false,
+            "type": "boolean",
+          },
         ],
         "models": [],
         "outputs": [
@@ -20376,6 +20407,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
         "selector": "[brnTooltipContent]",
       },
       "BrnTooltipPortal": {
+        "exportAs": "brnTooltipPortal",
         "inputs": [
           {
             "name": "brnTooltipPortalContext",

@@ -60,6 +60,7 @@ export function injectBrnNavigationMenuPanel(): BrnNavigationMenuItemRef | null 
 
 @Directive({
 	selector: 'ng-template[brnNavigationMenuContent]',
+	exportAs: 'brnNavigationMenuContent',
 	providers: [provideBrnNavigationMenuPanel(), provideBrnPopoverFormIsolation()],
 })
 export class BrnNavigationMenuContent implements OnChanges, OnDestroy {

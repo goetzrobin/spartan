@@ -59,3 +59,5 @@ export const BrnNavigationMenuImports = [
 	BrnNavigationMenuArrow,
 	BrnNavigationMenuLink,
 ] as const;
+
+export type { BrnPopoverChangeDetails as BrnNavigationMenuChangeDetails } from '@spartan-ng/brain/popover-next';

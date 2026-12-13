@@ -19,12 +19,12 @@ import { type BrnAccordionRunTarget, brnRunAccordionCommand } from './brn-accord
 import {
 	BRN_ACCORDION_PANELS,
 	BRN_ACCORDION_REVEAL_DECISION_DELAY,
+	type BrnAccordionChangeDetails,
 	type BrnAccordionDataState,
 	type BrnAccordionEffect,
 	type BrnAccordionMachine,
 	type BrnAccordionMessage,
 	type BrnAccordionOutcome,
-	type BrnAccordionValueChangeDetails,
 	provideBrnAccordion,
 } from './brn-accordion-token';
 import { brnAccordionAnyOpen, brnAccordionValueOf } from './model/brn-accordion-derived';
@@ -67,7 +67,7 @@ export class BrnAccordion implements OnChanges, OnInit {
 	public readonly keepMounted = input<boolean | undefined, unknown>(undefined, { transform: optionalBoolean });
 
 	public readonly valueChange = output<BrnAccordionValue>();
-	public readonly valueChangeDetails = output<BrnAccordionValueChangeDetails>();
+	public readonly valueChangeDetails = output<BrnAccordionChangeDetails>();
 
 	private readonly _target: BrnAccordionRunTarget = {
 		send: (event) => {

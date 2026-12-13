@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { BrnAccordionImports } from '../index';
 import { BRN_ACCORDION_ROOT_KEPT_MOUNTED } from './brn-accordion-dom';
 import { accordionOf, itemOf, PANEL_CONTENT_1, PANEL_CONTENT_2, settle, two } from './brn-accordion-testing.test';
-import type { BrnAccordionItemChangeDetails, BrnAccordionValueChangeDetails } from './brn-accordion-token';
+import type { BrnAccordionChangeDetails, BrnAccordionItemChangeDetails } from './brn-accordion-token';
 
 const imports = [...BrnAccordionImports];
 
@@ -338,7 +338,7 @@ describe('BrnAccordion', () => {
 	});
 
 	describe('change details', () => {
-		const cancelValue = () => vi.fn((details: BrnAccordionValueChangeDetails) => details.cancel());
+		const cancelValue = () => vi.fn((details: BrnAccordionChangeDetails) => details.cancel());
 
 		it('onOpenChange cancel() prevents opening while uncontrolled [acc-32]', async () => {
 			const valueChange = vi.fn();

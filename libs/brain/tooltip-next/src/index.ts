@@ -14,7 +14,7 @@ export {
 } from '@spartan-ng/brain/popover-next';
 export { BrnTooltip } from './lib/brn-tooltip';
 export type { BrnTooltipCursorAxis } from './lib/brn-tooltip-cursor';
-export type { BrnTooltipChangeDetails, BrnTooltipInstant, BrnTooltipReason } from './lib/brn-tooltip-model';
+export type { BrnTooltipChangeDetails, BrnTooltipChangeReason, BrnTooltipInstant } from './lib/brn-tooltip-model';
 export {
 	BrnTooltipArrow,
 	BrnTooltipContent,

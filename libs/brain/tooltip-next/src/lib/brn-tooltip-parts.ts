@@ -66,6 +66,7 @@ export class BrnTooltipContent implements OnDestroy {
 
 @Directive({
 	selector: '[brnTooltipPortal]',
+	exportAs: 'brnTooltipPortal',
 	hostDirectives: [
 		{
 			directive: BrnPopoverPortal,

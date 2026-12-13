@@ -5,8 +5,8 @@ import {
 	BrnDialogNesting,
 	BrnDialogNestingHooks,
 	BrnDialogViewport,
+	provideBrnDialogNestedBackdrop,
 	provideBrnDialogPopover,
-	provideBrnNestedBackdrop,
 } from '@spartan-ng/brain/dialog-next';
 import {
 	type BrnInitialFocus,
@@ -25,7 +25,7 @@ export function provideBrnAlertDialogBackdrop(
 	backdropClass: string,
 	options: BrnDialogBackdropOptions = BRN_DIALOG_BACKDROP_DEFAULTS,
 ): Provider {
-	return provideBrnNestedBackdrop(backdropClass, options);
+	return provideBrnDialogNestedBackdrop(backdropClass, options);
 }
 
 const family = provideBrnPopoverFamily('brnAlertDialog');
@@ -70,6 +70,7 @@ export class BrnAlertDialogTrigger {}
 
 @Directive({
 	selector: '[brnAlertDialogPortal]',
+	exportAs: 'brnAlertDialogPortal',
 	providers: [family],
 	hostDirectives: [
 		{

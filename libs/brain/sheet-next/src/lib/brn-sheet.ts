@@ -48,6 +48,7 @@ export class BrnSheetTrigger {}
 
 @Directive({
 	selector: '[brnSheetPortal]',
+	exportAs: 'brnSheetPortal',
 	providers: [family],
 	hostDirectives: [
 		{

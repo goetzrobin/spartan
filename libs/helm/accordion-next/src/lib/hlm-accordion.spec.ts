@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
-import type { BrnAccordionItemChangeDetails, BrnAccordionValueChangeDetails } from '@spartan-ng/brain/accordion-next';
+import type { BrnAccordionChangeDetails, BrnAccordionItemChangeDetails } from '@spartan-ng/brain/accordion-next';
 import { HlmAccordionImports } from '../index';
 
 @Component({
@@ -41,7 +41,7 @@ class Host {
 	public readonly itemDisabled = signal(false);
 	public readonly triggerDisabled = signal(false);
 	public readonly value = signal<readonly unknown[]>([]);
-	public readonly details: BrnAccordionValueChangeDetails[] = [];
+	public readonly details: BrnAccordionChangeDetails[] = [];
 	public readonly opened: boolean[] = [];
 	public readonly asked: BrnAccordionItemChangeDetails[] = [];
 }

@@ -1,6 +1,11 @@
 import { computed, Directive, forwardRef, inject, input, numberAttribute } from '@angular/core';
 import { BrnIds, brnProgram } from '@spartan-ng/brain/core';
-import { brnFormatRangeText, type BrnLocale, brnOptionalNumber, injectBrnRenderPlatform } from './brn-progress-format';
+import {
+	brnFormatRangeText,
+	type BrnLocale,
+	brnOptionalNumber,
+	injectBrnProgressRenderPlatform,
+} from './brn-progress-format';
 import { BRN_PROGRESS, type BrnProgressRef } from './brn-progress-token';
 import {
 	BRN_PROGRESS_UNLABELLED,
@@ -51,7 +56,7 @@ export type BrnProgressAriaValueTextFn = BrnAriaValueTextFn<number | null>;
 	},
 })
 export class BrnProgress implements BrnProgressRef {
-	private readonly _platform = injectBrnRenderPlatform();
+	private readonly _platform = injectBrnProgressRenderPlatform();
 	private readonly _generatedId = inject(BrnIds).next('brn-progress-');
 	private readonly _labels = brnProgram<BrnProgressLabelState, BrnProgressLabelEvent, BrnProgressLabelCommand, null>({
 		initial: BRN_PROGRESS_UNLABELLED,
