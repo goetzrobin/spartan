@@ -9420,6 +9420,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
         "selector": "[brnHoverCardTrigger]",
       },
       "BrnHoverCardViewport": {
+        "exportAs": "brnHoverCardViewport",
         "inputs": [],
         "models": [],
         "outputs": [],
@@ -9470,6 +9471,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "name": "hlmHoverCardPortalHandle",
             "required": false,
             "type": "BrnPopoverHandle<TPayload> | undefined",
+          },
+          {
+            "name": "hlmHoverCardPortalContainer",
+            "required": false,
+            "type": "BrnPopoverContainer",
           },
         ],
         "models": [],

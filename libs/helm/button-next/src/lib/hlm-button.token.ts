@@ -1,22 +1,22 @@
 import { InjectionToken, type ValueProvider, inject } from '@angular/core';
 import type { ButtonVariants } from './hlm-button';
 
-export interface BrnButtonConfig {
+export interface HlmButtonConfig {
 	variant: ButtonVariants['variant'];
 	size: ButtonVariants['size'];
 }
 
-const defaultConfig: BrnButtonConfig = {
+const defaultConfig: HlmButtonConfig = {
 	variant: 'default',
 	size: 'default',
 };
 
-const BrnButtonConfigToken = new InjectionToken<BrnButtonConfig>('BrnButtonConfig');
+const HlmButtonConfigToken = new InjectionToken<HlmButtonConfig>('HlmButtonConfig');
 
-export function provideBrnButtonConfig(config: Partial<BrnButtonConfig>): ValueProvider {
-	return { provide: BrnButtonConfigToken, useValue: { ...defaultConfig, ...config } };
+export function provideHlmButtonConfig(config: Partial<HlmButtonConfig>): ValueProvider {
+	return { provide: HlmButtonConfigToken, useValue: { ...defaultConfig, ...config } };
 }
 
-export function injectBrnButtonConfig(): BrnButtonConfig {
-	return inject(BrnButtonConfigToken, { optional: true }) ?? defaultConfig;
+export function injectHlmButtonConfig(): HlmButtonConfig {
+	return inject(HlmButtonConfigToken, { optional: true }) ?? defaultConfig;
 }

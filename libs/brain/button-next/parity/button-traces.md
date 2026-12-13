@@ -324,7 +324,7 @@ The helm button is our reusable component; it applies `BrnButton` as a host dire
 1. `ng-btn-5` **forwards disabled from HlmButton to BrnButton** (browser)
    helm: the same title.
 2. `ng-btn-6` **takes the default variant and size from provideBrnButtonConfig** (browser)
-   helm: the same title.
+   helm: the same title. In 2.x the helm function is `provideHlmButtonConfig` (helm API takes the `Hlm` prefix).
 3. `ng-btn-7` **lets the variant and size inputs override the config** (browser)
    helm: the same title.
 

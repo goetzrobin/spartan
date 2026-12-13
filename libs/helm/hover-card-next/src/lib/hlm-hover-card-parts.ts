@@ -22,6 +22,7 @@ export class HlmHoverCardTrigger {}
 			inputs: [
 				'brnPopoverPortalContext: hlmHoverCardPortalContext',
 				'brnPopoverPortalHandle: hlmHoverCardPortalHandle',
+				'brnPopoverPortalContainer: hlmHoverCardPortalContainer',
 			],
 		},
 	],

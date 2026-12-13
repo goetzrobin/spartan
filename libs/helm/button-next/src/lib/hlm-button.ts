@@ -3,7 +3,7 @@ import { BrnButton } from '@spartan-ng/brain/button-next';
 import { classes } from '@spartan-ng/helm/utils';
 import { cva, type VariantProps } from 'class-variance-authority';
 import type { ClassValue } from 'cn';
-import { injectBrnButtonConfig } from './hlm-button.token';
+import { injectHlmButtonConfig } from './hlm-button.token';
 
 export const buttonVariants = cva(
 	'spartan-button group/button inline-flex shrink-0 items-center justify-center whitespace-nowrap transition-all outline-none select-none disabled:pointer-events-none disabled:opacity-50 data-disabled:opacity-50 [&_ng-icon]:pointer-events-none [&_ng-icon]:shrink-0',
@@ -49,7 +49,7 @@ export type ButtonVariants = VariantProps<typeof buttonVariants>;
 	host: { 'data-slot': 'button' },
 })
 export class HlmButton {
-	private readonly _config = injectBrnButtonConfig();
+	private readonly _config = injectHlmButtonConfig();
 
 	private readonly _additionalClasses = signal<ClassValue>('');
 

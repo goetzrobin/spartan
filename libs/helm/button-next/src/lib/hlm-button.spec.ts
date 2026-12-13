@@ -1,11 +1,11 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { fireEvent, render, screen } from '@testing-library/angular';
 import { HlmButton } from './hlm-button';
-import { provideBrnButtonConfig } from './hlm-button.token';
+import { provideHlmButtonConfig } from './hlm-button.token';
 
 @Component({
 	imports: [HlmButton],
-	providers: [provideBrnButtonConfig({ variant: 'outline', size: 'sm' })],
+	providers: [provideHlmButtonConfig({ variant: 'outline', size: 'sm' })],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
 		<button hlmBtn data-testid="configured">Configured</button>

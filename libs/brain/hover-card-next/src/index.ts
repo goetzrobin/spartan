@@ -11,6 +11,7 @@ import { BrnHoverCardViewport, BrnHoverCardViewportContent } from './lib/brn-hov
 export {
 	BrnPopoverHandle as BrnHoverCardHandle,
 	createBrnPopoverHandle as createBrnHoverCardHandle,
+	type BrnPopoverChangeDetails as BrnHoverCardChangeDetails,
 } from '@spartan-ng/brain/popover-next';
 export { BrnHoverCard } from './lib/brn-hover-card';
 export {
