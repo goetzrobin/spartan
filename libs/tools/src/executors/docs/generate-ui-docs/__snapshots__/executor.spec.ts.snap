@@ -279,7 +279,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
         "models": [],
         "outputs": [
           {
-            "name": "openedChange",
+            "name": "openChange",
             "type": "boolean",
           },
           {
@@ -287,7 +287,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "type": "BrnAccordionDataState",
           },
           {
-            "name": "openedChangeDetails",
+            "name": "openChangeDetails",
             "type": "BrnAccordionItemChangeDetails",
           },
         ],
@@ -440,7 +440,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
         "models": [],
         "outputs": [
           {
-            "name": "openedChange",
+            "name": "openChange",
             "type": "boolean",
           },
           {
@@ -448,7 +448,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "type": "BrnAccordionDataState",
           },
           {
-            "name": "openedChangeDetails",
+            "name": "openChangeDetails",
             "type": "BrnAccordionItemChangeDetails",
           },
         ],
@@ -19215,7 +19215,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
         "exportAs": "brnTabsContent",
         "inputs": [
           {
-            "name": "brnTabsContent",
+            "name": "value",
             "required": false,
             "type": "T | undefined",
           },
@@ -19418,7 +19418,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
         "exportAs": "hlmTabsContent",
         "inputs": [
           {
-            "name": "hlmTabsContent",
+            "name": "value",
             "required": false,
             "type": "T | undefined",
           },
