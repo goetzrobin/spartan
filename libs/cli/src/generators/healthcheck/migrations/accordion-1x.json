@@ -143,7 +143,7 @@
 			"lib": "both",
 			"from": "openedChange on the item (brnAccordionItem, hlm-accordion-item)",
 			"to": "openChange on the item; the new openChangeDetails carries { open, reason, event, cancel() }",
-			"by": "script",
+			"by": "agent",
 			"note": "As onOpenChange of Base UI's Accordion.Item and openChange of the collapsible. isOpened and stateChange keep their names.",
 			"step": "Rename (openedChange) to (openChange) on brnAccordionItem and hlm-accordion-item."
 		},

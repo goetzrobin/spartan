@@ -152,6 +152,16 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				step: 'Give each item a value and bind [(value)] on the accordion, or call open() and close() on the item.',
 			},
 			{
+				id: 'opened-change',
+				kind: 'output',
+				lib: 'both',
+				from: 'openedChange on the item (brnAccordionItem, hlm-accordion-item)',
+				to: 'openChange on the item; the new openChangeDetails carries { open, reason, event, cancel() }',
+				by: 'agent',
+				note: "As onOpenChange of Base UI's Accordion.Item and openChange of the collapsible. isOpened and stateChange keep their names.",
+				step: 'Rename (openedChange) to (openChange) on brnAccordionItem and hlm-accordion-item.',
+			},
+			{
 				id: 'arrow-keys',
 				kind: 'behaviour',
 				lib: 'both',
@@ -160,16 +170,6 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				by: 'script',
 				note: "As Base UI's accordion since its APG alignment (mui/base-ui#4965): the APG accordion pattern no longer has roving focus, and Base UI's loopFocus prop is deprecated and has no effect. ng-primitives has no arrow keys either. A page that scrolls keeps scrolling with these keys while a trigger has focus, where 1.x prevented it. The arrowKeyNavigation input is ours, not Base UI's: it brings the 1.x keys back for one accordion (focus moves and wraps, disabled triggers are skipped, no roving tab index). The health check writes it once on the accordions of a workspace that comes from 1.x and records it in components.json (appliedMigrations: accordion-arrow-keys); a workspace that started on 2.0 is not touched. The input reaches the brain accordion only through the 2.0 hlm-accordion: a 1.x copy of it in the project does not pass it on, so the Helm copies health check replaces a copy you did not change and gives the merge step for one you did.",
 				step: 'Write arrowKeyNavigation on brnAccordion / hlmAccordion / hlm-accordion to keep the 1.x arrow keys, or leave it out to take the new default on purpose.',
-			},
-			{
-				id: 'opened-change',
-				kind: 'output',
-				lib: 'both',
-				from: 'openedChange on the item (brnAccordionItem, hlm-accordion-item)',
-				to: 'openChange on the item; the new openChangeDetails carries { open, reason, event, cancel() }',
-				by: 'script',
-				note: "As onOpenChange of Base UI's Accordion.Item and openChange of the collapsible. isOpened and stateChange keep their names.",
-				step: 'Rename (openedChange) to (openChange) on brnAccordionItem and hlm-accordion-item.',
 			},
 			{
 				id: 'content-unmounted',
