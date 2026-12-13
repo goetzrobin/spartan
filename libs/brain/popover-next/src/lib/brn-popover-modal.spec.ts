@@ -142,7 +142,7 @@ describe.each(brnChangeDetectionModes)('BrnPopover modal (%s)', (_mode, provider
 		{ wide: true, locked: true },
 		{ wide: false, locked: false },
 	])(
-		'a touch open locks scroll only when the popup is as wide as the page: wide $wide [root-65-66, root-67-68]',
+		'a touch open locks scroll only when the popup is at most 20px narrower than the page: wide $wide [root-65-66, root-67-68]',
 		async ({ wide, locked }) => {
 			const fixture = TestBed.createComponent(ModalHost);
 			fixture.componentInstance.closePart.set(false);

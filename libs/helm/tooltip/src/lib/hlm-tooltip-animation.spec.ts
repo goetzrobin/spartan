@@ -1,6 +1,7 @@
 import { Directionality } from '@angular/cdk/bidi';
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { fireEvent, render, screen, waitFor } from '@testing-library/angular';
+import { userEvent } from 'vitest/browser';
 import { HlmTooltip } from './hlm-tooltip';
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -54,6 +55,14 @@ class TooltipShowDelayHost {}
 const triggerEl = () => screen.getByText('trigger');
 const tooltipEl = () => document.querySelector('[role="tooltip"]');
 const tooltipState = () => tooltipEl()?.getAttribute('data-state');
+
+beforeEach(async () => {
+	const corner = document.createElement('div');
+	corner.style.cssText = 'position: fixed; top: 0; left: 0; width: 20px; height: 20px';
+	document.body.appendChild(corner);
+	await userEvent.hover(corner);
+	corner.remove();
+});
 
 describe('HlmTooltip animation-aware teardown', () => {
 	let style: HTMLStyleElement;

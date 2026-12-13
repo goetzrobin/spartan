@@ -43,6 +43,22 @@ function contextMenuAt(target: Element, x: number, y: number): MouseEvent {
 	return event;
 }
 
+function touchStart(target: Element, x: number, y: number): void {
+	const touch = new Touch({ identifier: 0, target, clientX: x, clientY: y });
+	target.dispatchEvent(new TouchEvent('touchstart', { touches: [touch], bubbles: true, cancelable: true }));
+}
+
+@Component({
+	imports: [BrnContextMenuImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div brnContextMenu pointerInitialFocus="sideways">
+			<div brnContextMenuTrigger>Area</div>
+		</div>
+	`,
+})
+class InvalidPointerFocusHost {}
+
 @Component({
 	imports: [BrnContextMenuImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
@@ -112,6 +128,22 @@ describe('BrnContextMenu focus', () => {
 		expect(document.activeElement).toBe(get('cut'));
 		expect(get('cut').hasAttribute('data-highlighted')).toBe(true);
 		expect(get('copy').hasAttribute('data-highlighted')).toBe(false);
+	});
+
+	it('focuses and highlights the first item after a long press when pointerInitialFocus is first-item', async () => {
+		fixture.componentInstance.pointerFocus.set('first-item');
+		await settle(fixture);
+		touchStart(get('area'), 50, 30);
+		await settle(fixture, 600);
+		expect(get('menu').hasAttribute('data-open')).toBe(true);
+		expect(document.activeElement).toBe(get('cut'));
+		expect(get('cut').hasAttribute('data-highlighted')).toBe(true);
+	});
+
+	it('throws a fix-it error for a pointerInitialFocus that is not menu or first-item', () => {
+		expect(() => {
+			TestBed.createComponent(InvalidPointerFocusHost).detectChanges();
+		}).toThrow('BrnContextMenu: pointerInitialFocus must be one of menu, first-item, got "sideways".');
 	});
 
 	it('gives focus back to the focusable area it was right-clicked on [ngctx-15]', async () => {
