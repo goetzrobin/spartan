@@ -27,7 +27,7 @@ export const BRN_COLLAPSIBLE_REVEAL_DECISION_DELAY = brnMs(0);
 export type BrnCollapsibleDataState = 'open' | 'closed';
 
 export interface BrnCollapsibleChangeDetails {
-	readonly expanded: boolean;
+	readonly open: boolean;
 	readonly reason: BrnCollapsibleChangeReason;
 	readonly event: Event | null;
 	cancel(): void;

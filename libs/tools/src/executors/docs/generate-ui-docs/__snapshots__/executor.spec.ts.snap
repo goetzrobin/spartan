@@ -4006,12 +4006,12 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
         "exportAs": "brnCollapsible",
         "inputs": [
           {
-            "name": "expanded",
+            "name": "open",
             "required": false,
             "type": "boolean | undefined",
           },
           {
-            "name": "defaultExpanded",
+            "name": "defaultOpen",
             "required": false,
             "type": "boolean",
           },
@@ -4029,11 +4029,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
         "models": [],
         "outputs": [
           {
-            "name": "expandedChange",
+            "name": "openChange",
             "type": "boolean",
           },
           {
-            "name": "expandedChangeDetails",
+            "name": "openChangeDetails",
             "type": "BrnCollapsibleChangeDetails",
           },
         ],
@@ -4094,12 +4094,12 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
         "exportAs": "hlmCollapsible",
         "inputs": [
           {
-            "name": "expanded",
+            "name": "open",
             "required": false,
             "type": "boolean | undefined",
           },
           {
-            "name": "defaultExpanded",
+            "name": "defaultOpen",
             "required": false,
             "type": "boolean",
           },
@@ -4117,11 +4117,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
         "models": [],
         "outputs": [
           {
-            "name": "expandedChange",
+            "name": "openChange",
             "type": "boolean",
           },
           {
-            "name": "expandedChangeDetails",
+            "name": "openChangeDetails",
             "type": "BrnCollapsibleChangeDetails",
           },
         ],
@@ -19174,7 +19174,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
         "exportAs": "brnTabs",
         "inputs": [
           {
-            "name": "brnTabs",
+            "name": "value",
             "required": false,
             "type": "T | null | undefined",
           },
@@ -19197,7 +19197,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
         "models": [],
         "outputs": [
           {
-            "name": "brnTabsChange",
+            "name": "valueChange",
             "type": "T | null",
           },
           {
@@ -19352,7 +19352,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
         "exportAs": "brnTabsTrigger",
         "inputs": [
           {
-            "name": "brnTabsTrigger",
+            "name": "value",
             "required": true,
             "type": "T",
           },
@@ -19377,7 +19377,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
         "exportAs": "hlmTabs",
         "inputs": [
           {
-            "name": "tab",
+            "name": "value",
             "required": false,
             "type": "T | null | undefined",
           },
@@ -19400,7 +19400,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
         "models": [],
         "outputs": [
           {
-            "name": "tabChange",
+            "name": "valueChange",
             "type": "T | null",
           },
           {
@@ -19534,7 +19534,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
         "exportAs": "hlmTabsTrigger",
         "inputs": [
           {
-            "name": "hlmTabsTrigger",
+            "name": "value",
             "required": true,
             "type": "T",
           },

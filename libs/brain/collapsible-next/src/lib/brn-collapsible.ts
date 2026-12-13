@@ -72,13 +72,13 @@ export class BrnCollapsible implements OnChanges, OnInit {
 	});
 	public readonly generatedContentId = inject(BrnIds).next('brn-collapsible-content-');
 
-	public readonly expanded = input<boolean | undefined, unknown>(undefined, { transform: optionalBoolean });
-	public readonly defaultExpanded = input<boolean, unknown>(false, { transform: booleanAttribute });
+	public readonly open = input<boolean | undefined, unknown>(undefined, { transform: optionalBoolean });
+	public readonly defaultOpen = input<boolean, unknown>(false, { transform: booleanAttribute });
 	public readonly disabled = input<boolean, unknown>(false, { transform: booleanAttribute });
 	public readonly orientation = input<BrnOrientation>('vertical');
 
-	public readonly expandedChange = output<boolean>();
-	public readonly expandedChangeDetails = output<BrnCollapsibleChangeDetails>();
+	public readonly openChange = output<boolean>();
+	public readonly openChangeDetails = output<BrnCollapsibleChangeDetails>();
 
 	private readonly _program = brnProgram<BrnCollapsibleMachine, BrnCollapsibleMessage, BrnCollapsibleEffect, null>({
 		initial: brnInitialCollapsibleState(),
@@ -109,10 +109,10 @@ export class BrnCollapsible implements OnChanges, OnInit {
 			this._program.send(event);
 		},
 		announce: (details) => {
-			this.expandedChangeDetails.emit(details);
+			this.openChangeDetails.emit(details);
 		},
 		emit: (expanded) => {
-			this.expandedChange.emit(expanded);
+			this.openChange.emit(expanded);
 		},
 	};
 
@@ -130,13 +130,13 @@ export class BrnCollapsible implements OnChanges, OnInit {
 	public readonly controls = computed(() => brnCollapsibleControls(this.machine(), this.generatedContentId));
 
 	ngOnChanges(changes: SimpleChanges<BrnCollapsible>): void {
-		if (changes.expanded !== undefined && !changes.expanded.firstChange) {
-			this._program.send({ type: 'expanded-input-changed', expanded: this.expanded() });
+		if (changes.open !== undefined && !changes.open.firstChange) {
+			this._program.send({ type: 'expanded-input-changed', expanded: this.open() });
 		}
 	}
 
 	ngOnInit(): void {
-		this._program.send({ type: 'initialized', expanded: this.expanded() ?? this.defaultExpanded() });
+		this._program.send({ type: 'initialized', expanded: this.open() ?? this.defaultOpen() });
 	}
 
 	public toggle(): void {
@@ -146,7 +146,7 @@ export class BrnCollapsible implements OnChanges, OnInit {
 	private _context(): BrnCollapsibleContext {
 		return {
 			disabled: this.disabled(),
-			controlled: this.expanded() !== undefined,
+			controlled: this.open() !== undefined,
 			revealDecisionDelay: BRN_COLLAPSIBLE_REVEAL_DECISION_DELAY,
 		};
 	}

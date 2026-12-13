@@ -68,7 +68,7 @@ describe('BrnCollapsibleContent CSS transitions', () => {
 
 	it('restores a measured height before applying closing transition styles [col-7]', async () => {
 		const { trigger, restore } = await setup(
-			'defaultExpanded',
+			'defaultOpen',
 			`<div brnCollapsibleContent class="transition-test-panel" data-testid="panel">${PANEL_CONTENT}</div>`,
 			TRANSITION,
 		);
@@ -90,7 +90,7 @@ describe('BrnCollapsibleContent CSS transitions', () => {
 
 	it('should set data-exit when it closes via user interaction [ngcol-37]', async () => {
 		const { trigger, restore } = await setup(
-			'defaultExpanded',
+			'defaultOpen',
 			`<div brnCollapsibleContent class="transition-test-panel" data-testid="panel">${PANEL_CONTENT}</div>`,
 			TRANSITION,
 		);
@@ -107,7 +107,7 @@ describe('BrnCollapsibleContent CSS transitions', () => {
 
 	it('unmounts a zero-size panel without waiting for unrelated transitions [col-8]', async () => {
 		const { trigger, view, restore } = await setup(
-			'defaultExpanded',
+			'defaultOpen',
 			`<div *brnCollapsiblePresence brnCollapsibleContent class="zero-size-panel" data-testid="panel"></div>`,
 			`.zero-size-panel { overflow: hidden; width: 0; height: 0; opacity: 1; transition: opacity 10s linear; }
 			.zero-size-panel[data-ending-style] { opacity: 0; }`,
@@ -198,7 +198,7 @@ describe('BrnCollapsibleContent CSS transitions', () => {
 
 	it('keeps exit transitions working after a close is interrupted by reopening [col-11]', async () => {
 		const { trigger, restore } = await setup(
-			'defaultExpanded',
+			'defaultOpen',
 			`<div brnCollapsibleContent class="interruptible-panel" data-testid="panel">${PANEL_CONTENT}</div>`,
 			`.interruptible-panel {
 				overflow: hidden;
@@ -265,7 +265,7 @@ describe('BrnCollapsibleContent CSS transitions', () => {
 			closing.cancel();
 		});
 		const { trigger, view, restore } = await setup(
-			'defaultExpanded',
+			'defaultOpen',
 			`<div *brnCollapsiblePresence brnCollapsibleContent style="transition: height 10s linear">${PANEL_CONTENT}</div>`,
 			'',
 		);

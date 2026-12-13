@@ -13,8 +13,8 @@ import { BrnTabsList } from './brn-tabs-list';
 				<div brnTabsPaginatedViewport>
 					<div brnTabsPaginatedTrack>
 						<div brnTabsPaginatedContent>
-							<button brnTabsTrigger="a">A</button>
-							<button brnTabsTrigger="b">B</button>
+							<button brnTabsTrigger value="a">A</button>
+							<button brnTabsTrigger value="b">B</button>
 						</div>
 					</div>
 				</div>

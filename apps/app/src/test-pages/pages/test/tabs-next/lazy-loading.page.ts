@@ -25,8 +25,8 @@ export const routeMeta: RouteMeta = {
 		<spartan-test-shell>
 			<hlm-tabs defaultValue="account" class="mx-auto block max-w-3xl">
 				<hlm-tabs-list class="grid w-full grid-cols-2" aria-label="lazy loading tabs example">
-					<button hlmTabsTrigger="account">Account</button>
-					<button hlmTabsTrigger="password">Password</button>
+					<button hlmTabsTrigger value="account">Account</button>
+					<button hlmTabsTrigger value="password">Password</button>
 				</hlm-tabs-list>
 				<div hlmTabsContent="account">
 					<ng-template hlmTabsContentLazy>

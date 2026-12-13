@@ -16,7 +16,7 @@ const STYLES = `
 	imports: [BrnCollapsibleImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<brn-collapsible defaultExpanded>
+		<brn-collapsible defaultOpen>
 			<button brnCollapsibleTrigger>Trigger</button>
 			<div brnCollapsibleContent class="animation-test-panel" data-testid="panel">This is panel content</div>
 		</brn-collapsible>
@@ -29,7 +29,7 @@ class ClassApp {}
 	imports: [BrnCollapsibleImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<brn-collapsible defaultExpanded>
+		<brn-collapsible defaultOpen>
 			<button brnCollapsibleTrigger>Trigger</button>
 			<div
 				brnCollapsibleContent

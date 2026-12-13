@@ -24,7 +24,7 @@ const OPEN_ONLY = `${SLIDE_DOWN}
 async function setup(panel: string, css: string) {
 	const cleanup = [allowMotion(), addStyles(css)];
 	const view = await render(
-		`<brn-collapsible defaultExpanded>
+		`<brn-collapsible defaultOpen>
 			<button brnCollapsibleTrigger>Trigger</button>
 			${panel}
 		</brn-collapsible>`,

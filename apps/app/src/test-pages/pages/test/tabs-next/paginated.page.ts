@@ -25,26 +25,26 @@ export const routeMeta: RouteMeta = {
 		<spartan-test-shell>
 			<hlm-tabs defaultValue="1" class="mx-auto block max-w-3xl">
 				<hlm-paginated-tabs-list>
-					<button hlmTabsTrigger="1">Tab 1</button>
-					<button hlmTabsTrigger="2">Tab 2</button>
-					<button hlmTabsTrigger="3">Tab 3</button>
-					<button hlmTabsTrigger="4">Tab 4</button>
-					<button hlmTabsTrigger="5">Tab 5</button>
-					<button hlmTabsTrigger="6">Tab 6</button>
-					<button hlmTabsTrigger="7">Tab 7</button>
-					<button hlmTabsTrigger="8">Tab 8</button>
-					<button hlmTabsTrigger="9">Tab 9</button>
-					<button hlmTabsTrigger="10">Tab 10</button>
-					<button hlmTabsTrigger="11">Tab 11</button>
-					<button hlmTabsTrigger="12">Tab 12</button>
-					<button hlmTabsTrigger="13">Tab 13</button>
-					<button hlmTabsTrigger="14">Tab 14</button>
-					<button hlmTabsTrigger="15">Tab 15</button>
-					<button hlmTabsTrigger="16">Tab 16</button>
-					<button hlmTabsTrigger="17">Tab 17</button>
-					<button hlmTabsTrigger="18">Tab 18</button>
-					<button hlmTabsTrigger="19">Tab 19</button>
-					<button hlmTabsTrigger="20">Tab 20</button>
+					<button hlmTabsTrigger value="1">Tab 1</button>
+					<button hlmTabsTrigger value="2">Tab 2</button>
+					<button hlmTabsTrigger value="3">Tab 3</button>
+					<button hlmTabsTrigger value="4">Tab 4</button>
+					<button hlmTabsTrigger value="5">Tab 5</button>
+					<button hlmTabsTrigger value="6">Tab 6</button>
+					<button hlmTabsTrigger value="7">Tab 7</button>
+					<button hlmTabsTrigger value="8">Tab 8</button>
+					<button hlmTabsTrigger value="9">Tab 9</button>
+					<button hlmTabsTrigger value="10">Tab 10</button>
+					<button hlmTabsTrigger value="11">Tab 11</button>
+					<button hlmTabsTrigger value="12">Tab 12</button>
+					<button hlmTabsTrigger value="13">Tab 13</button>
+					<button hlmTabsTrigger value="14">Tab 14</button>
+					<button hlmTabsTrigger value="15">Tab 15</button>
+					<button hlmTabsTrigger value="16">Tab 16</button>
+					<button hlmTabsTrigger value="17">Tab 17</button>
+					<button hlmTabsTrigger value="18">Tab 18</button>
+					<button hlmTabsTrigger value="19">Tab 19</button>
+					<button hlmTabsTrigger value="20">Tab 20</button>
 				</hlm-paginated-tabs-list>
 				<div hlmTabsContent="1">Tab 1</div>
 				<div hlmTabsContent="2">Tab 2</div>

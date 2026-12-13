@@ -25,9 +25,9 @@ export const routeMeta: RouteMeta = {
 		<spartan-test-shell>
 			<hlm-tabs defaultValue="overview" class="mx-auto block max-w-3xl">
 				<hlm-tabs-list variant="line" aria-label="tabs with an indicator">
-					<button hlmTabsTrigger="overview">Overview</button>
-					<button hlmTabsTrigger="projects">Projects and teams</button>
-					<button hlmTabsTrigger="account">Account</button>
+					<button hlmTabsTrigger value="overview">Overview</button>
+					<button hlmTabsTrigger value="projects">Projects and teams</button>
+					<button hlmTabsTrigger value="account">Account</button>
 					<hlm-tabs-indicator />
 				</hlm-tabs-list>
 				<div hlmTabsContent="overview">Overview content</div>

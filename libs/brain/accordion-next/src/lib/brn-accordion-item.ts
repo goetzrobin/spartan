@@ -93,7 +93,7 @@ export class BrnAccordionItem implements BrnAccordionItemRef, OnChanges, OnInit 
 		},
 		announce: (details) => {
 			this.openedChangeDetails.emit({
-				opened: details.expanded,
+				opened: details.open,
 				reason: details.reason,
 				event: details.event,
 				cancel: details.cancel,

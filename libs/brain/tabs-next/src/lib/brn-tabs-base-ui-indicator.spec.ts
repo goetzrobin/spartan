@@ -120,9 +120,9 @@ function frames(count: number): Promise<void> {
 	imports: [BrnTabsImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<div brnTabs="missing" #root="brnTabs">
+		<div brnTabs value="missing" #root="brnTabs">
 			<div brnTabsList>
-				<button brnTabsTrigger="one">One</button>
+				<button brnTabsTrigger value="one">One</button>
 				<span brnTabsIndicator data-testid="bubble"></span>
 			</div>
 		</div>
@@ -135,9 +135,9 @@ class Missing {}
 	imports: [BrnTabsImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<div [brnTabs]="null">
+		<div brnTabs [value]="null">
 			<div brnTabsList>
-				<button [brnTabsTrigger]="1">One</button>
+				<button brnTabsTrigger [value]="1">One</button>
 				<span brnTabsIndicator data-testid="bubble"></span>
 			</div>
 		</div>
@@ -149,11 +149,11 @@ class NoneActive {}
 	imports: [BrnTabsImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<div [brnTabs]="value()">
+		<div brnTabs [value]="value()">
 			<div brnTabsList>
-				<button [brnTabsTrigger]="1">One</button>
-				<button [brnTabsTrigger]="2">Two</button>
-				<button [brnTabsTrigger]="3">Three</button>
+				<button brnTabsTrigger [value]="1">One</button>
+				<button brnTabsTrigger [value]="2">Two</button>
+				<button brnTabsTrigger [value]="3">Three</button>
 				<span brnTabsIndicator data-testid="bubble"></span>
 			</div>
 		</div>
@@ -167,10 +167,10 @@ class Plain {
 	imports: [BrnTabsImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<div [brnTabs]="1" [style.width.px]="width()">
+		<div brnTabs [value]="1" [style.width.px]="width()">
 			<div brnTabsList style="display: flex">
-				<button [brnTabsTrigger]="1" style="flex: 1 1 auto">One</button>
-				<button [brnTabsTrigger]="2" style="flex: 1 1 auto">Two</button>
+				<button brnTabsTrigger [value]="1" style="flex: 1 1 auto">One</button>
+				<button brnTabsTrigger [value]="2" style="flex: 1 1 auto">Two</button>
 				<span brnTabsIndicator data-testid="bubble"></span>
 			</div>
 		</div>
@@ -185,17 +185,17 @@ class Resized {
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
 		<div style="transform: scale(1.5)">
-			<div [brnTabs]="3">
+			<div brnTabs [value]="3">
 				<div
 					brnTabsList
 					data-testid="tab-list"
 					style="width: 240px; display: flex; gap: 8px; overflow-x: auto; border: 6px solid black; padding: 4px"
 				>
-					<button [brnTabsTrigger]="1" style="flex: 0 0 120px">One</button>
-					<button [brnTabsTrigger]="2" style="flex: 0 0 120px">Two</button>
-					<button [brnTabsTrigger]="3" style="flex: 0 0 120px">Three</button>
-					<button [brnTabsTrigger]="4" style="flex: 0 0 120px">Four</button>
-					<button [brnTabsTrigger]="5" style="flex: 0 0 120px">Five</button>
+					<button brnTabsTrigger [value]="1" style="flex: 0 0 120px">One</button>
+					<button brnTabsTrigger [value]="2" style="flex: 0 0 120px">Two</button>
+					<button brnTabsTrigger [value]="3" style="flex: 0 0 120px">Three</button>
+					<button brnTabsTrigger [value]="4" style="flex: 0 0 120px">Four</button>
+					<button brnTabsTrigger [value]="5" style="flex: 0 0 120px">Five</button>
 					<span brnTabsIndicator data-testid="bubble"></span>
 				</div>
 			</div>
@@ -208,12 +208,12 @@ class ScaledScrolled {}
 	imports: [BrnTabsImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<div [brnTabs]="3">
+		<div brnTabs [value]="3">
 			<div brnTabsList style="display: flex; position: relative">
 				<div data-testid="scroller" style="display: flex; width: 200px; overflow-x: auto">
-					<button [brnTabsTrigger]="1" style="width: 80px; height: 32px; flex-shrink: 0">One</button>
-					<button [brnTabsTrigger]="2" style="width: 80px; height: 32px; flex-shrink: 0">Two</button>
-					<button [brnTabsTrigger]="3" style="width: 80px; height: 32px; flex-shrink: 0">Three</button>
+					<button brnTabsTrigger [value]="1" style="width: 80px; height: 32px; flex-shrink: 0">One</button>
+					<button brnTabsTrigger [value]="2" style="width: 80px; height: 32px; flex-shrink: 0">Two</button>
+					<button brnTabsTrigger [value]="3" style="width: 80px; height: 32px; flex-shrink: 0">Three</button>
 				</div>
 				<span brnTabsIndicator data-testid="bubble"></span>
 			</div>
@@ -227,11 +227,11 @@ class InnerScroller {}
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
 		<div [style]="wrapperStyle()">
-			<div [brnTabs]="3">
+			<div brnTabs [value]="3">
 				<div brnTabsList [style]="listStyle()">
-					<button [brnTabsTrigger]="1" style="width: 80px; height: 32px">One</button>
-					<button [brnTabsTrigger]="2" style="width: 80px; height: 32px">Two</button>
-					<button [brnTabsTrigger]="3" [style]="'width: 80px; height: 32px;' + activeStyle()">Three</button>
+					<button brnTabsTrigger [value]="1" style="width: 80px; height: 32px">One</button>
+					<button brnTabsTrigger [value]="2" style="width: 80px; height: 32px">Two</button>
+					<button brnTabsTrigger [value]="3" [style]="'width: 80px; height: 32px;' + activeStyle()">Three</button>
 					<span brnTabsIndicator data-testid="bubble"></span>
 				</div>
 			</div>
@@ -263,11 +263,11 @@ function ownTransform(activeStyle: string): Promise<ComponentFixture<Transformed
 	imports: [BrnTabsImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<div [brnTabs]="2">
+		<div brnTabs [value]="2">
 			<div brnTabsList data-testid="tab-list" style="width: 300px; display: flex; overflow: hidden">
-				<button [brnTabsTrigger]="1" data-testid="first-tab" style="width: 100px; flex-shrink: 0">One</button>
-				<button [brnTabsTrigger]="2" style="width: 100px; flex-shrink: 0">Two</button>
-				<button [brnTabsTrigger]="3" style="width: 100px; flex-shrink: 0">Three</button>
+				<button brnTabsTrigger [value]="1" data-testid="first-tab" style="width: 100px; flex-shrink: 0">One</button>
+				<button brnTabsTrigger [value]="2" style="width: 100px; flex-shrink: 0">Two</button>
+				<button brnTabsTrigger [value]="3" style="width: 100px; flex-shrink: 0">Three</button>
 				<span brnTabsIndicator data-testid="bubble-1"></span>
 				@if (second()) {
 					<span brnTabsIndicator data-testid="bubble-2"></span>
@@ -284,14 +284,14 @@ class OtherResizes {
 	imports: [BrnTabsImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<div [brnTabs]="2">
+		<div brnTabs [value]="2">
 			<div brnTabsList data-testid="tab-list" style="width: 300px; display: flex; overflow: hidden">
 				@if (asAnchor()) {
-					<a [brnTabsTrigger]="1" data-testid="first-tab" href="#one" style="width: 100px; flex-shrink: 0">One</a>
+					<a brnTabsTrigger [value]="1" data-testid="first-tab" href="#one" style="width: 100px; flex-shrink: 0">One</a>
 				} @else {
-					<button [brnTabsTrigger]="1" data-testid="first-tab" style="width: 100px; flex-shrink: 0">One</button>
+					<button brnTabsTrigger [value]="1" data-testid="first-tab" style="width: 100px; flex-shrink: 0">One</button>
 				}
-				<button [brnTabsTrigger]="2" style="width: 100px; flex-shrink: 0">Two</button>
+				<button brnTabsTrigger [value]="2" style="width: 100px; flex-shrink: 0">Two</button>
 				<span brnTabsIndicator data-testid="bubble"></span>
 			</div>
 		</div>
@@ -306,14 +306,14 @@ class Swapped {
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
 		<div style="transform: scale(0)">
-			<div [brnTabs]="2">
+			<div brnTabs [value]="2">
 				<div
 					brnTabsList
 					data-testid="tab-list"
 					style="position: relative; width: 300px; display: flex; overflow: hidden"
 				>
-					<button [brnTabsTrigger]="1" style="width: 100px; flex-shrink: 0">One</button>
-					<button [brnTabsTrigger]="2" style="width: 100px; flex-shrink: 0">Two</button>
+					<button brnTabsTrigger [value]="1" style="width: 100px; flex-shrink: 0">One</button>
+					<button brnTabsTrigger [value]="2" style="width: 100px; flex-shrink: 0">Two</button>
 					<span brnTabsIndicator data-testid="bubble"></span>
 				</div>
 			</div>
@@ -326,11 +326,12 @@ class ScaledToZero {}
 	imports: [BrnTabsImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<div [brnTabs]="2">
+		<div brnTabs [value]="2">
 			<div brnTabsList data-testid="tab-list" style="width: 320px; display: flex; overflow: hidden">
 				@if (insertedTabWidth() !== null) {
 					<button
-						[brnTabsTrigger]="0"
+						brnTabsTrigger
+						[value]="0"
 						data-testid="inserted-tab"
 						style="flex-shrink: 0"
 						[style.width.px]="insertedTabWidth()"
@@ -338,9 +339,9 @@ class ScaledToZero {}
 						Inserted
 					</button>
 				}
-				<button [brnTabsTrigger]="1" style="width: 100px; flex-shrink: 0">One</button>
-				<button [brnTabsTrigger]="2" style="width: 100px; flex-shrink: 0">Two</button>
-				<button [brnTabsTrigger]="3" style="width: 100px; flex-shrink: 0">Three</button>
+				<button brnTabsTrigger [value]="1" style="width: 100px; flex-shrink: 0">One</button>
+				<button brnTabsTrigger [value]="2" style="width: 100px; flex-shrink: 0">Two</button>
+				<button brnTabsTrigger [value]="3" style="width: 100px; flex-shrink: 0">Three</button>
 				<span brnTabsIndicator data-testid="bubble"></span>
 			</div>
 		</div>

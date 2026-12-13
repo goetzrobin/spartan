@@ -33,10 +33,10 @@ not do what an upstream library does, each with the reason.
    and keeps the panel mounted from the start. With `*brnCollapsiblePresence` the content, and its
    `hiddenUntilFound` input, does not exist until the template renders, so the warning and the "stays mounted"
    start at the first open. Without the presence directive there is nothing to warn about.
-3. **Names.** The inputs and outputs keep their 1.x names: `expanded`, `defaultExpanded`, `expandedChange`,
-   `expandedChangeDetails` for Base UI's `open`, `defaultOpen` and `onOpenChange`. Base UI's one callback is
-   two outputs: `expandedChangeDetails` first (it can cancel), then `expandedChange`.
-4. **Change details** (`col-42`). They hold `expanded`, `reason` (`trigger-press` or `none`), `event` and
+3. **Names.** The inputs and outputs take Base UI's names: `open` and `defaultOpen`; 1.x called them `expanded`
+   and `defaultExpanded`. Base UI's one `onOpenChange` callback is two outputs: `openChangeDetails` first (it can
+   cancel), then `openChange` (1.x `expandedChange`).
+4. **Change details** (`col-42`). They hold `open`, `reason` (`trigger-press` or `none`), `event` and
    `cancel()`. There is no `isCanceled` (the model holds the proposal, `cancel()` is an event to it) and no
    `allowPropagation` (nothing in a collapsible stops propagation).
 5. **`aria-controls` only while open** (`ngcol-6`, `old-col-5`, `old-col-6`). Base UI sets it only while the
@@ -181,7 +181,7 @@ Spec files, all in `libs/brain/collapsible-next/src/lib`: `root` is `brn-collaps
 ### BaseUIChangeEventDetails
 
 1. `col-42` **calls onOpenChange with eventDetails** (browser)
-   root. The details hold `expanded`, `reason`, `event` and `cancel()`; see "Differences" 4 for `isCanceled` and `allowPropagation`.
+   root. The details hold `open`, `reason`, `event` and `cancel()`; see "Differences" 4 for `isCanceled` and `allowPropagation`.
 2. `col-43` **eventDetails.cancel() prevents opening while uncontrolled** (browser)
    root.
 3. `col-44` **eventDetails.cancel() prevents closing while uncontrolled** (browser)
@@ -190,7 +190,7 @@ Spec files, all in `libs/brain/collapsible-next/src/lib`: `root` is `brn-collaps
 ### open state
 
 1. `col-45` **controlled trigger presses request open and close state changes** (browser)
-   root: `[(expanded)]`.
+   root: `[(open)]`.
 2. `col-46` **does not change controlled open state without an external update** (browser)
    root.
 3. `col-47` **controlled mode** (browser)
@@ -223,7 +223,7 @@ Spec files, all in `libs/brain/collapsible-next/src/lib`: `root` is `brn-collaps
 1. `ngcol-1` **should be closed by default** (browser)
    root.
 2. `ngcol-2` **should be open when defaultOpen is set (uncontrolled)** (browser)
-   root: `defaultExpanded`.
+   root: `defaultOpen`.
 3. `ngcol-3` **should stay uncontrolled when the open binding is explicitly undefined** (browser)
    root.
 

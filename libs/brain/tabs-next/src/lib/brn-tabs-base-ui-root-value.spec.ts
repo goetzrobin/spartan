@@ -8,7 +8,7 @@ import { click, get, mount, settle, tabIndexes, tabs } from './brn-tabs-testing.
 	imports: [BrnTabsImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<div data-testid="container"><div [brnTabs]="1"></div></div>
+		<div data-testid="container"><div brnTabs [value]="1"></div></div>
 	`,
 })
 class Empty {}
@@ -17,7 +17,7 @@ class Empty {}
 	imports: [BrnTabsImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<div [brnTabs]="0">
+		<div brnTabs [value]="0">
 			<div brnTabsList>
 				<div brnTabs></div>
 			</div>

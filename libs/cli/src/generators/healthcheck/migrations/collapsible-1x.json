@@ -31,10 +31,10 @@
 			"kind": "behaviour",
 			"lib": "both",
 			"from": "expanded is a model: a press changes it, also under a one-way [expanded] binding",
-			"to": "a bound expanded is controlled: a press emits expandedChange and the collapsible changes only when the bound value does",
+			"to": "the input is open: a bound open is controlled, a press emits openChange and the collapsible changes only when the bound value does",
 			"by": "notice",
-			"note": "As Base UI's open prop. [(expanded)] works as before. For a collapsible that starts open and then manages itself, use defaultExpanded instead of [expanded]=\"true\". [expanded]=\"undefined\" is uncontrolled.",
-			"step": "Replace a one-way [expanded] binding that only sets the start value with defaultExpanded, or make it two-way."
+			"note": "As Base UI's open and defaultOpen props. expanded, defaultExpanded, expandedChange and expandedChangeDetails are now open, defaultOpen, openChange and openChangeDetails, and the details field expanded is open. For a collapsible that starts open and then manages itself, use defaultOpen instead of [open]=\"true\". [open]=\"undefined\" is uncontrolled.",
+			"step": "Rename [(expanded)] to [(open)] and (expandedChange) to (openChange). Replace a one-way [expanded] binding that only sets the start value with defaultOpen, or make it a two-way [(open)]."
 		},
 		{
 			"id": "expanded-signal",
@@ -43,8 +43,8 @@
 			"from": "expanded()",
 			"to": "isExpanded()",
 			"by": "agent",
-			"note": "expanded() is now the bound input and is undefined when nothing is bound. isExpanded() is the current state. expanded.set() and expanded.update() are gone.",
-			"step": "Read isExpanded(). To change the state from code, bind expanded or call toggle()."
+			"note": "open() is now the bound input and is undefined when nothing is bound. isExpanded() is the current state. expanded.set() and expanded.update() are gone.",
+			"step": "Read isExpanded(). To change the state from code, bind open or call toggle()."
 		},
 		{
 			"id": "content-hidden",

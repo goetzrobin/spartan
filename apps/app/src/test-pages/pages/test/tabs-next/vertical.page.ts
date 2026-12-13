@@ -25,9 +25,9 @@ export const routeMeta: RouteMeta = {
 		<spartan-test-shell>
 			<hlm-tabs defaultValue="account" class="mx-auto flex max-w-3xl flex-row space-x-2" orientation="vertical">
 				<hlm-tabs-list aria-label="tabs example">
-					<button class="w-full" hlmTabsTrigger="account">Account</button>
-					<button class="w-full" hlmTabsTrigger="password">Password</button>
-					<button class="w-full" hlmTabsTrigger="danger">Danger Zone</button>
+					<button class="w-full" hlmTabsTrigger value="account">Account</button>
+					<button class="w-full" hlmTabsTrigger value="password">Password</button>
+					<button class="w-full" hlmTabsTrigger value="danger">Danger Zone</button>
 				</hlm-tabs-list>
 				<div hlmTabsContent="account">
 					<section hlmCard>

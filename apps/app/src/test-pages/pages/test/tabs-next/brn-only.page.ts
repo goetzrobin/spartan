@@ -25,8 +25,8 @@ export const routeMeta: RouteMeta = {
 		<spartan-test-shell>
 			<div brnTabs defaultValue="account" class="mx-auto block max-w-3xl">
 				<div brnTabsList class="grid w-full grid-cols-2" [attr.aria-label]="'tabs example'">
-					<button brnTabsTrigger="account">Account</button>
-					<button brnTabsTrigger="password">Password</button>
+					<button brnTabsTrigger value="account">Account</button>
+					<button brnTabsTrigger value="password">Password</button>
 				</div>
 				<div brnTabsContent="account">Account content</div>
 				<div brnTabsContent="password">Password content</div>

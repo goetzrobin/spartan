@@ -7,10 +7,10 @@ import { HlmTabsImports } from '../index';
 	imports: [HlmTabsImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<hlm-tabs [(tab)]="active" activationMode="manual" (tabActivated)="activations.push($event)">
+		<hlm-tabs [(value)]="active" activationMode="manual" (tabActivated)="activations.push($event)">
 			<hlm-paginated-tabs-list [activateOnFocus]="activateOnFocus()" (selectFocusedIndex)="focusedIndexes.push($event)">
 				@for (key of keys; track key) {
-					<button [hlmTabsTrigger]="key" [attr.data-testid]="'trigger-' + key">Tab {{ key }}</button>
+					<button hlmTabsTrigger [value]="key" [attr.data-testid]="'trigger-' + key">Tab {{ key }}</button>
 				}
 			</hlm-paginated-tabs-list>
 			@for (key of keys; track key) {
@@ -33,8 +33,8 @@ class Paginated {
 	template: `
 		<hlm-tabs defaultValue="account" data-testid="root">
 			<hlm-tabs-list aria-label="tabs example" data-testid="list">
-				<button hlmTabsTrigger="account" data-testid="account">Account</button>
-				<button hlmTabsTrigger="password" data-testid="password" disabled>Password</button>
+				<button hlmTabsTrigger value="account" data-testid="account">Account</button>
+				<button hlmTabsTrigger value="password" data-testid="password" disabled>Password</button>
 				<hlm-tabs-indicator data-testid="indicator" />
 			</hlm-tabs-list>
 			<div hlmTabsContent="account" data-testid="account-panel">Account panel</div>
@@ -52,14 +52,14 @@ class Styled {}
 	template: `
 		<hlm-tabs defaultValue="A">
 			<hlm-tabs-list>
-				<button hlmTabsTrigger="A" data-testid="default-A">A</button>
-				<button hlmTabsTrigger="B" data-testid="default-B">B</button>
+				<button hlmTabsTrigger value="A" data-testid="default-A">A</button>
+				<button hlmTabsTrigger value="B" data-testid="default-B">B</button>
 			</hlm-tabs-list>
 		</hlm-tabs>
 		<hlm-tabs defaultValue="A" activationMode="automatic">
 			<hlm-tabs-list>
-				<button hlmTabsTrigger="A" data-testid="automatic-A">A</button>
-				<button hlmTabsTrigger="B" data-testid="automatic-B">B</button>
+				<button hlmTabsTrigger value="A" data-testid="automatic-A">A</button>
+				<button hlmTabsTrigger value="B" data-testid="automatic-B">B</button>
 			</hlm-tabs-list>
 		</hlm-tabs>
 	`,

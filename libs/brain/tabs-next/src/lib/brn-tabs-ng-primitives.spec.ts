@@ -5,14 +5,14 @@ import { click, focus, get, mount, press, settle, tabs } from './brn-tabs-testin
 
 const TWO_TABS = `
 	<div brnTabsList>
-		<button brnTabsTrigger="overview">Overview</button>
-		<button brnTabsTrigger="features">Features</button>
+		<button brnTabsTrigger value="overview">Overview</button>
+		<button brnTabsTrigger value="features">Features</button>
 	</div>
 	<div brnTabsContent="overview">Overview content</div>
 	<div brnTabsContent="features">Features content</div>
 `;
 
-const CHANGES = '(brnTabsChange)="changes.push($event)"';
+const CHANGES = '(valueChange)="changes.push($event)"';
 
 describe('tabs-next: ng-primitives tabs-primitive.test.ts', () => {
 	describe('roles & attributes', () => {
@@ -50,8 +50,8 @@ describe('tabs-next: ng-primitives tabs-primitive.test.ts', () => {
 			await mount(
 				hostOf(`<div brnTabs id="my-tabs" data-testid="root">
 					<div brnTabsList>
-						<button brnTabsTrigger="overview" id="my-tab">Overview</button>
-						<button brnTabsTrigger="features">Features</button>
+						<button brnTabsTrigger value="overview" id="my-tab">Overview</button>
+						<button brnTabsTrigger value="features">Features</button>
 					</div>
 					<div brnTabsContent="overview" id="my-panel">Overview content</div>
 					<div brnTabsContent="features">Features content</div>
@@ -83,7 +83,7 @@ describe('tabs-next: ng-primitives tabs-primitive.test.ts', () => {
 		});
 
 		it('should select the tab named by the value input [ngtab-21]', async () => {
-			await mount(hostOf(threeTabs('brnTabs="features"')));
+			await mount(hostOf(threeTabs('brnTabs value="features"')));
 			expect(tab('Features')).toHaveAttribute('data-active');
 			expect(tab('Overview')).not.toHaveAttribute('data-active');
 		});
@@ -101,7 +101,7 @@ describe('tabs-next: ng-primitives tabs-primitive.test.ts', () => {
 		});
 
 		it('should not re-emit when the already-selected tab is clicked [ngtab-23]', async () => {
-			const fixture = await mount(hostOf(threeTabs(`brnTabs="overview" ${CHANGES}`)));
+			const fixture = await mount(hostOf(threeTabs(`brnTabs value="overview" ${CHANGES}`)));
 
 			await click(fixture, tab('Overview'));
 			expect(fixture.componentInstance.changes).toEqual([]);
@@ -109,7 +109,7 @@ describe('tabs-next: ng-primitives tabs-primitive.test.ts', () => {
 		});
 
 		it('should reflect a bound value that changes from the host [ngtab-24]', async () => {
-			const fixture = await mount(hostOf(`<div [brnTabs]="value()">${TWO_TABS}</div>`));
+			const fixture = await mount(hostOf(`<div brnTabs [value]="value()">${TWO_TABS}</div>`));
 
 			expect(tab('Overview')).toHaveAttribute('data-active');
 
@@ -122,10 +122,10 @@ describe('tabs-next: ng-primitives tabs-primitive.test.ts', () => {
 
 		it('should select the tab button even when there are no tab panels [ngtab-25]', async () => {
 			const fixture = await mount(
-				hostOf(`<div brnTabs="features">
+				hostOf(`<div brnTabs value="features">
 					<div brnTabsList>
-						<button brnTabsTrigger="overview">Overview</button>
-						<button brnTabsTrigger="features">Features</button>
+						<button brnTabsTrigger value="overview">Overview</button>
+						<button brnTabsTrigger value="features">Features</button>
 					</div>
 				</div>`),
 			);
@@ -242,7 +242,7 @@ describe('tabs-next: ng-primitives tabs-primitive.test.ts', () => {
 		});
 
 		it('should make the selected tab the tab stop (ARIA APG) [ngtab-34]', async () => {
-			await mount(hostOf(threeTabs('brnTabs="features"')));
+			await mount(hostOf(threeTabs('brnTabs value="features"')));
 
 			const overview = tab('Overview');
 			const features = tab('Features');
@@ -254,7 +254,7 @@ describe('tabs-next: ng-primitives tabs-primitive.test.ts', () => {
 		});
 
 		it('should make the first tab the tab stop when none is selected [ngtab-35]', async () => {
-			await mount(hostOf(threeTabs('[brnTabs]="value()"')), (host) => {
+			await mount(hostOf(threeTabs('brnTabs [value]="value()"')), (host) => {
 				host.value.set(null);
 			});
 			expect(tabs().map((element) => element.getAttribute('aria-selected'))).toEqual(['false', 'false', 'false']);
@@ -264,7 +264,7 @@ describe('tabs-next: ng-primitives tabs-primitive.test.ts', () => {
 		});
 
 		it('should move the tab stop when the selection changes programmatically (focus outside) [ngtab-36]', async () => {
-			const fixture = await mount(hostOf(threeTabs('[brnTabs]="value()"')));
+			const fixture = await mount(hostOf(threeTabs('brnTabs [value]="value()"')));
 
 			const overview = tab('Overview');
 			const features = tab('Features');
@@ -488,8 +488,8 @@ describe('tabs-next: ng-primitives tabs-primitive.test.ts', () => {
 			const fixture = await mount(
 				hostOf(`<div brnTabs ${CHANGES}>
 					<div brnTabsList>
-						<button brnTabsTrigger="overview">Overview</button>
-						<button brnTabsTrigger="features" disabled>Features</button>
+						<button brnTabsTrigger value="overview">Overview</button>
+						<button brnTabsTrigger value="features" disabled>Features</button>
 					</div>
 					<div brnTabsContent="overview">Overview content</div>
 					<div brnTabsContent="features">Features content</div>
@@ -511,9 +511,9 @@ describe('tabs-next: ng-primitives tabs-primitive.test.ts', () => {
 			const fixture = await mount(
 				hostOf(`<div brnTabs activationMode="automatic">
 					<div brnTabsList>
-						<button brnTabsTrigger="overview">Overview</button>
-						<button brnTabsTrigger="features" disabled>Features</button>
-						<button brnTabsTrigger="docs">Docs</button>
+						<button brnTabsTrigger value="overview">Overview</button>
+						<button brnTabsTrigger value="features" disabled>Features</button>
+						<button brnTabsTrigger value="docs">Docs</button>
 					</div>
 					<div brnTabsContent="overview">Overview content</div>
 					<div brnTabsContent="features">Features content</div>
@@ -542,8 +542,8 @@ describe('tabs-next: ng-primitives tabs-primitive.test.ts', () => {
 			await mount(
 				hostOf(`<div brnTabs>
 					<div brnTabsList>
-						<button brnTabsTrigger="overview" disabled>Overview</button>
-						<button brnTabsTrigger="features">Features</button>
+						<button brnTabsTrigger value="overview" disabled>Overview</button>
+						<button brnTabsTrigger value="features">Features</button>
 					</div>
 					<div brnTabsContent="overview">Overview content</div>
 					<div brnTabsContent="features">Features content</div>

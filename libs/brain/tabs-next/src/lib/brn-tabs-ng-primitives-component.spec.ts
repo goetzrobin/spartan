@@ -33,10 +33,10 @@ class TabFixture {
 	imports: [BrnTabsImports, NgTemplateOutlet],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<div [brnTabs]="value()" activationMode="automatic" (brnTabsChange)="valueChange.emit($event)">
+		<div brnTabs [value]="value()" activationMode="automatic" (valueChange)="valueChange.emit($event)">
 			<div brnTabsList>
 				@for (tab of tabs(); track tab.label()) {
-					<button [brnTabsTrigger]="tab.value()">{{ tab.label() }}</button>
+					<button brnTabsTrigger [value]="tab.value()">{{ tab.label() }}</button>
 				}
 			</div>
 

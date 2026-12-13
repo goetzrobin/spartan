@@ -27,9 +27,9 @@ export function hostOf(template: string, imports: readonly unknown[] = []): Type
 export function threeTabs(rootAttrs = '', listAttrs = ''): string {
 	return `<div brnTabs data-testid="root" ${rootAttrs}>
 			<div brnTabsList ${listAttrs}>
-				<button brnTabsTrigger="overview">Overview</button>
-				<button brnTabsTrigger="features">Features</button>
-				<button brnTabsTrigger="docs">Docs</button>
+				<button brnTabsTrigger value="overview">Overview</button>
+				<button brnTabsTrigger value="features">Features</button>
+				<button brnTabsTrigger value="docs">Docs</button>
 			</div>
 			<div brnTabsContent="overview">Overview content</div>
 			<div brnTabsContent="features">Features content</div>

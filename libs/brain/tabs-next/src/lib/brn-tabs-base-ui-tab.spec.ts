@@ -16,8 +16,8 @@ function tabAt(index: number): HTMLElement {
 	template: `
 		<div brnTabs defaultValue="overview">
 			<div brnTabsList>
-				<a brnTabsTrigger="overview" href="#overview">Overview</a>
-				<a brnTabsTrigger="details" href="#details">Details</a>
+				<a brnTabsTrigger value="overview" href="#overview">Overview</a>
+				<a brnTabsTrigger value="details" href="#details">Details</a>
 			</div>
 		</div>
 	`,
@@ -29,7 +29,7 @@ class Anchors {}
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
 		<div brnTabs>
-			<button brnTabsTrigger="1">Tab 1</button>
+			<button brnTabsTrigger value="1">Tab 1</button>
 		</div>
 	`,
 })
@@ -39,10 +39,10 @@ class OutsideList {}
 	imports: [BrnTabsImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<div brnTabs [defaultValue]="0" (brnTabsChange)="changes.push($event)">
+		<div brnTabs [defaultValue]="0" (valueChange)="changes.push($event)">
 			<div brnTabsList activateOnFocus>
-				<button [brnTabsTrigger]="0">One</button>
-				<button [brnTabsTrigger]="1" [disabled]="disabledSecond()">Two</button>
+				<button brnTabsTrigger [value]="0">One</button>
+				<button brnTabsTrigger [value]="1" [disabled]="disabledSecond()">Two</button>
 			</div>
 		</div>
 	`,
@@ -58,8 +58,8 @@ class TwoTabs {
 	template: `
 		<div brnTabs [defaultValue]="0">
 			<div brnTabsList [activateOnFocus]="false">
-				<button [brnTabsTrigger]="0">One</button>
-				<button [brnTabsTrigger]="1">Two</button>
+				<button brnTabsTrigger [value]="0">One</button>
+				<button brnTabsTrigger [value]="1">Two</button>
 			</div>
 		</div>
 	`,

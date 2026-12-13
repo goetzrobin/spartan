@@ -63,7 +63,7 @@ export function brnRunCollapsibleCommand(command: BrnCollapsibleEffect, target: 
 	switch (command.type) {
 		case 'announce-change': {
 			target.announce({
-				expanded: command.expanded,
+				open: command.expanded,
 				reason: command.reason,
 				event: command.source,
 				cancel: () => {

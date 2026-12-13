@@ -21,7 +21,12 @@ import { click, find, get, mount, settle } from './brn-tabs-testing.test';
 					<div brnTabsPaginatedTrack style="flex: 1 0 auto">
 						<div brnTabsPaginatedContent style="display: flex">
 							@for (key of keys; track key) {
-								<button [brnTabsTrigger]="key" [attr.data-testid]="key" style="flex: none; width: 100px; height: 30px">
+								<button
+									brnTabsTrigger
+									[value]="key"
+									[attr.data-testid]="key"
+									style="flex: none; width: 100px; height: 30px"
+								>
 									{{ key }}
 								</button>
 							}
@@ -44,8 +49,8 @@ class Paged {
 	template: `
 		<div brnTabs defaultValue="a">
 			<div brnTabsList>
-				<button brnTabsTrigger="a" data-testid="tab-a">A</button>
-				<button brnTabsTrigger="b" data-testid="tab-b">B</button>
+				<button brnTabsTrigger value="a" data-testid="tab-a">A</button>
+				<button brnTabsTrigger value="b" data-testid="tab-b">B</button>
 			</div>
 			<ng-template [brnTabsPresence]="value()" brnTabsPresenceKeepMounted>
 				<div brnTabsContent data-testid="panel">
@@ -65,8 +70,8 @@ class Inherited {
 	template: `
 		<div brnTabs defaultValue="a">
 			<div brnTabsList>
-				<button brnTabsTrigger="a" data-testid="tab-a">A</button>
-				<button brnTabsTrigger="b" data-testid="tab-b">B</button>
+				<button brnTabsTrigger value="a" data-testid="tab-a">A</button>
+				<button brnTabsTrigger value="b" data-testid="tab-b">B</button>
 			</div>
 			<div [brnTabsContent]="value()" data-testid="panel">
 				<ng-template brnTabsContentLazy><span data-testid="inner">Inner</span></ng-template>
@@ -83,10 +88,10 @@ class LazyMoved {
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
 		@if (controlled()) {
-			<div [brnTabs]="2" data-testid="root">
+			<div brnTabs [value]="2" data-testid="root">
 				<div brnTabsList data-testid="list">
 					@for (value of values; track value) {
-						<button [brnTabsTrigger]="value" [attr.data-testid]="'tab-' + value">Tab {{ value }}</button>
+						<button brnTabsTrigger [value]="value" [attr.data-testid]="'tab-' + value">Tab {{ value }}</button>
 					}
 				</div>
 				@for (value of values; track value) {
@@ -97,7 +102,7 @@ class LazyMoved {
 			<div brnTabs [defaultValue]="2" data-testid="root">
 				<div brnTabsList data-testid="list">
 					@for (value of values; track value) {
-						<button [brnTabsTrigger]="value" [attr.data-testid]="'tab-' + value">Tab {{ value }}</button>
+						<button brnTabsTrigger [value]="value" [attr.data-testid]="'tab-' + value">Tab {{ value }}</button>
 					}
 				</div>
 				@for (value of values; track value) {
@@ -121,7 +126,7 @@ class Numbered {
 				<div brnTabsPaginatedViewport>
 					<div brnTabsPaginatedTrack>
 						<div brnTabsPaginatedContent>
-							<button brnTabsTrigger="a" data-testid="tab-a">A</button>
+							<button brnTabsTrigger value="a" data-testid="tab-a">A</button>
 							<span role="tab" tabindex="0" data-testid="stranger">Not a tab of these tabs</span>
 						</div>
 					</div>
@@ -140,15 +145,15 @@ class Stranger {
 	template: `
 		<div brnTabs>
 			<div brnTabsList>
-				<button brnTabsTrigger="outer-1" data-testid="outer-tab-1">Outer 1</button>
-				<button brnTabsTrigger="outer-2" data-testid="outer-tab-2">Outer 2</button>
+				<button brnTabsTrigger value="outer-1" data-testid="outer-tab-1">Outer 1</button>
+				<button brnTabsTrigger value="outer-2" data-testid="outer-tab-2">Outer 2</button>
 			</div>
 			<ng-template brnTabsPresence="outer-1">
 				<div brnTabsContent data-testid="outer-panel-1">
 					<div brnTabs data-testid="inner-root">
 						<div brnTabsList>
-							<button brnTabsTrigger="inner-1" data-testid="inner-tab-1">Inner 1</button>
-							<button brnTabsTrigger="inner-2" data-testid="inner-tab-2">Inner 2</button>
+							<button brnTabsTrigger value="inner-1" data-testid="inner-tab-1">Inner 1</button>
+							<button brnTabsTrigger value="inner-2" data-testid="inner-tab-2">Inner 2</button>
 						</div>
 						<div brnTabsContent="inner-1" data-testid="inner-panel-1">Inner 1 content</div>
 						<div brnTabsContent="inner-2" data-testid="inner-panel-2">Inner 2 content</div>
@@ -169,9 +174,9 @@ class NestedInPresence {}
 	template: `
 		<div brnTabs defaultValue="a" #tabs="brnTabs">
 			<div brnTabsList>
-				<button brnTabsTrigger="a" data-testid="tab-a">A</button>
-				<button brnTabsTrigger="b" data-testid="tab-b">B</button>
-				<button brnTabsTrigger="c" data-testid="tab-c">C</button>
+				<button brnTabsTrigger value="a" data-testid="tab-a">A</button>
+				<button brnTabsTrigger value="b" data-testid="tab-b">B</button>
+				<button brnTabsTrigger value="c" data-testid="tab-c">C</button>
 			</div>
 			<div brnTabsContent="a">A</div>
 			<div brnTabsContent="b">B</div>
@@ -191,7 +196,7 @@ class Throwing {
 			brnTabs
 			defaultValue="A"
 			activationMode="manual"
-			(brnTabsChange)="changes.push($event)"
+			(valueChange)="changes.push($event)"
 			(tabActivated)="activations.push($event)"
 		>
 			<div brnTabsPaginatedList (selectFocusedIndex)="indexes.push($event)">
@@ -200,9 +205,9 @@ class Throwing {
 						<div brnTabsPaginatedContent>
 							@for (key of keys; track key) {
 								@if (buttons()) {
-									<button [brnTabsTrigger]="key" [attr.data-testid]="'key-' + key">Tab {{ key }}</button>
+									<button brnTabsTrigger [value]="key" [attr.data-testid]="'key-' + key">Tab {{ key }}</button>
 								} @else {
-									<div [brnTabsTrigger]="key" [attr.data-testid]="'key-' + key">Tab {{ key }}</div>
+									<div brnTabsTrigger [value]="key" [attr.data-testid]="'key-' + key">Tab {{ key }}</div>
 								}
 							}
 						</div>
@@ -228,13 +233,13 @@ class KeyActivated {
 			brnTabs
 			defaultValue="a"
 			activationMode="manual"
-			(brnTabsChange)="changes.push($event)"
+			(valueChange)="changes.push($event)"
 			(tabActivated)="activations.push($event)"
 		>
 			<div brnTabsList>
-				<a href="#a" brnTabsTrigger="a" data-testid="link-a">A</a>
-				<a href="#b" brnTabsTrigger="b" data-testid="link-b">B</a>
-				<a href="#c" brnTabsTrigger="c" data-testid="link-c">C</a>
+				<a href="#a" brnTabsTrigger value="a" data-testid="link-a">A</a>
+				<a href="#b" brnTabsTrigger value="b" data-testid="link-b">B</a>
+				<a href="#c" brnTabsTrigger value="c" data-testid="link-c">C</a>
 			</div>
 		</div>
 	`,
@@ -252,13 +257,13 @@ class Links {
 			brnTabs
 			defaultValue="c"
 			#tabs="brnTabs"
-			(brnTabsChange)="changes.push($event)"
+			(valueChange)="changes.push($event)"
 			(valueChangeDetails)="details.push($event.value)"
 		>
 			<div brnTabsList>
-				<button brnTabsTrigger="a" data-testid="tab-a">A</button>
-				<button brnTabsTrigger="b" data-testid="tab-b" disabled>B</button>
-				<button brnTabsTrigger="c" data-testid="tab-c">C</button>
+				<button brnTabsTrigger value="a" data-testid="tab-a">A</button>
+				<button brnTabsTrigger value="b" data-testid="tab-b" disabled>B</button>
+				<button brnTabsTrigger value="c" data-testid="tab-c">C</button>
 			</div>
 			<div brnTabsContent="a">A</div>
 			<div brnTabsContent="b">B</div>
@@ -277,17 +282,17 @@ class Selecting {
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
 		@if (controlled()) {
-			<div [brnTabs]="'a'" (brnTabsChange)="changes.push($event)" (tabActivated)="activations.push($event)">
+			<div brnTabs [value]="'a'" (valueChange)="changes.push($event)" (tabActivated)="activations.push($event)">
 				<div brnTabsList>
-					<button brnTabsTrigger="a" data-testid="tap-a">A</button>
-					<button brnTabsTrigger="b" data-testid="tap-b">B</button>
+					<button brnTabsTrigger value="a" data-testid="tap-a">A</button>
+					<button brnTabsTrigger value="b" data-testid="tap-b">B</button>
 				</div>
 			</div>
 		} @else {
-			<div brnTabs defaultValue="a" (brnTabsChange)="changes.push($event)" (tabActivated)="activations.push($event)">
+			<div brnTabs defaultValue="a" (valueChange)="changes.push($event)" (tabActivated)="activations.push($event)">
 				<div brnTabsList>
-					<button brnTabsTrigger="a" data-testid="tap-a">A</button>
-					<button brnTabsTrigger="b" data-testid="tap-b">B</button>
+					<button brnTabsTrigger value="a" data-testid="tap-a">A</button>
+					<button brnTabsTrigger value="b" data-testid="tap-b">B</button>
 				</div>
 			</div>
 		}
@@ -306,7 +311,7 @@ class Tapped {
 		<div brnTabs defaultValue="A">
 			<div brnTabsList style="display: flex; position: relative">
 				@for (key of keys(); track key) {
-					<button [brnTabsTrigger]="key" [attr.data-testid]="'moved-tab-' + key" style="flex: none; width: 100px">
+					<button brnTabsTrigger [value]="key" [attr.data-testid]="'moved-tab-' + key" style="flex: none; width: 100px">
 						{{ key }}
 					</button>
 				}
@@ -332,7 +337,7 @@ class Reordered {
 					<div brnTabsPaginatedTrack>
 						<div brnTabsPaginatedContent>
 							@for (key of keys(); track key) {
-								<button [brnTabsTrigger]="key" [attr.data-testid]="'moved-tab-' + key">{{ key }}</button>
+								<button brnTabsTrigger [value]="key" [attr.data-testid]="'moved-tab-' + key">{{ key }}</button>
 							}
 						</div>
 					</div>
@@ -356,18 +361,18 @@ class ReorderedPaginated {
 					<div brnTabsPaginatedViewport>
 						<div brnTabsPaginatedTrack>
 							<div brnTabsPaginatedContent>
-								<button brnTabsTrigger="a" data-testid="swapped-a">A</button>
-								<button brnTabsTrigger="b" data-testid="swapped-b">B</button>
-								<button brnTabsTrigger="c" data-testid="swapped-c">C</button>
+								<button brnTabsTrigger value="a" data-testid="swapped-a">A</button>
+								<button brnTabsTrigger value="b" data-testid="swapped-b">B</button>
+								<button brnTabsTrigger value="c" data-testid="swapped-c">C</button>
 							</div>
 						</div>
 					</div>
 				</div>
 			} @else {
 				<div brnTabsList data-testid="swapped-list">
-					<button brnTabsTrigger="a" data-testid="swapped-a">A</button>
-					<button brnTabsTrigger="b" data-testid="swapped-b">B</button>
-					<button brnTabsTrigger="c" data-testid="swapped-c">C</button>
+					<button brnTabsTrigger value="a" data-testid="swapped-a">A</button>
+					<button brnTabsTrigger value="b" data-testid="swapped-b">B</button>
+					<button brnTabsTrigger value="c" data-testid="swapped-c">C</button>
 				</div>
 			}
 		</div>
@@ -381,10 +386,15 @@ class SwappedLists {
 	imports: [BrnTabsImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<div [brnTabs]="value()" (brnTabsChange)="changes.push($event)" (valueChangeDetails)="details.push($event.reason)">
+		<div
+			brnTabs
+			[value]="value()"
+			(valueChange)="changes.push($event)"
+			(valueChangeDetails)="details.push($event.reason)"
+		>
 			<div brnTabsList>
-				<button brnTabsTrigger="a" data-testid="freed-a">A</button>
-				<button brnTabsTrigger="b" data-testid="freed-b">B</button>
+				<button brnTabsTrigger value="a" data-testid="freed-a">A</button>
+				<button brnTabsTrigger value="b" data-testid="freed-b">B</button>
 			</div>
 			<div brnTabsContent="a">A</div>
 			<div brnTabsContent="b" data-testid="freed-panel-b">B</div>
@@ -507,7 +517,7 @@ describe('a panel whose value comes from elsewhere', () => {
 
 describe('the first value of numeric tabs', () => {
 	it.each([
-		['[brnTabs]="2"', true],
+		['brnTabs [value]="2"', true],
 		['[defaultValue]="2"', false],
 	])('given by %s is not an activation away from the implicit 0', async (_name, controlled) => {
 		await mount(Numbered, (host) => host.controlled.set(controlled));

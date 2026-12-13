@@ -6,11 +6,11 @@ import { click, focus, get, mount, panels, press, selected, tabIndexes } from '.
 	imports: [BrnTabsImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<div brnTabs data-testid="root" (brnTabsChange)="changes.push($event)" [orientation]="orientation()">
+		<div brnTabs data-testid="root" (valueChange)="changes.push($event)" [orientation]="orientation()">
 			<div brnTabsList data-testid="list">
-				<button brnTabsTrigger="a" data-testid="tab-a">A</button>
-				<button brnTabsTrigger="b" data-testid="tab-b">B</button>
-				<button brnTabsTrigger="c" data-testid="tab-c" disabled>C</button>
+				<button brnTabsTrigger value="a" data-testid="tab-a">A</button>
+				<button brnTabsTrigger value="b" data-testid="tab-b">B</button>
+				<button brnTabsTrigger value="c" data-testid="tab-c" disabled>C</button>
 				<span brnTabsIndicator data-testid="indicator"></span>
 			</div>
 			<div brnTabsContent="a" data-testid="panel-a">Panel A</div>

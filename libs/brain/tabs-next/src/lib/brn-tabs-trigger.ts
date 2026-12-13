@@ -51,7 +51,7 @@ export class BrnTabsTrigger<T = unknown> implements BrnTabsTabRef, OnChanges, On
 	public readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 	protected readonly _native = brnTabsNativeButton(this.element);
 
-	public readonly value = input.required<T>({ alias: 'brnTabsTrigger' });
+	public readonly value = input.required<T>();
 	public readonly disabled = input<boolean, unknown>(false, { transform: booleanAttribute });
 	public readonly id = input<string | null>(null);
 

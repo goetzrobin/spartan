@@ -13,11 +13,11 @@ type Orientation = 'horizontal' | 'vertical';
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
 		<div [attr.dir]="dir()">
-			<div [brnTabs]="value()" [orientation]="orientation()" (brnTabsChange)="changes.push($event)">
+			<div brnTabs [value]="value()" [orientation]="orientation()" (valueChange)="changes.push($event)">
 				<div brnTabsList data-testid="list" [activateOnFocus]="activateOnFocus()" (keydown)="keys.push($event)">
-					<button [brnTabsTrigger]="0" [disabled]="disabled() === 0">Tab 1</button>
-					<button [brnTabsTrigger]="1" [disabled]="disabled() === 1">Tab 2</button>
-					<button [brnTabsTrigger]="2" [disabled]="disabled() === 2">Tab 3</button>
+					<button brnTabsTrigger [value]="0" [disabled]="disabled() === 0">Tab 1</button>
+					<button brnTabsTrigger [value]="1" [disabled]="disabled() === 1">Tab 2</button>
+					<button brnTabsTrigger [value]="2" [disabled]="disabled() === 2">Tab 3</button>
 				</div>
 			</div>
 		</div>
@@ -37,7 +37,7 @@ class Controlled {
 	imports: [BrnTabsImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<div [brnTabs]="0" orientation="vertical">
+		<div brnTabs [value]="0" orientation="vertical">
 			<div brnTabsList data-testid="list"></div>
 		</div>
 	`,
@@ -50,9 +50,9 @@ class Vertical {}
 	template: `
 		<div brnTabs [defaultValue]="0">
 			<div brnTabsList>
-				<button [brnTabsTrigger]="0" data-testid="tab-1">Tab 1</button>
-				<button [brnTabsTrigger]="1" data-testid="tab-2" [disabled]="disabled()">Tab 2</button>
-				<button [brnTabsTrigger]="2" data-testid="tab-3">Tab 3</button>
+				<button brnTabsTrigger [value]="0" data-testid="tab-1">Tab 1</button>
+				<button brnTabsTrigger [value]="1" data-testid="tab-2" [disabled]="disabled()">Tab 2</button>
+				<button brnTabsTrigger [value]="2" data-testid="tab-3">Tab 3</button>
 			</div>
 			<div [brnTabsContent]="0">Panel 1</div>
 			<div [brnTabsContent]="1">Panel 2</div>
@@ -70,8 +70,8 @@ class Pointer {
 	template: `
 		<div brnTabs [defaultValue]="0">
 			<div brnTabsList>
-				<button [brnTabsTrigger]="0">Tab 1</button>
-				<button [brnTabsTrigger]="1">Tab 2</button>
+				<button brnTabsTrigger [value]="0">Tab 1</button>
+				<button brnTabsTrigger [value]="1">Tab 2</button>
 			</div>
 		</div>
 	`,

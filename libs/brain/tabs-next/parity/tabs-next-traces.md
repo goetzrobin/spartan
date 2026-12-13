@@ -14,7 +14,7 @@ of the 1.x tabs and an inventory is found by its file name.
 ## The parts
 
 `BrnTabs` (`[brnTabs]`) owns one model (`src/lib/model`): the selected value (controlled by the bound
-`brnTabs`, or its own with `defaultValue`), the cancellable change, the automatic fallback, the
+`value`, or its own with `defaultValue`), the cancellable change, the automatic fallback, the
 orientation, the activation mode, the activation direction, the registry of tabs, panels and presences,
 the mounted / starting / ending state of every panel, and the measured box of the indicator.
 `BrnTabsList` (`[brnTabsList]`) is the `tablist` and composes `BrnCompositeRoot` of composite-next for the
@@ -35,8 +35,8 @@ Each is deliberate, and named again at the traces it touches.
    Who: users who rely on inactive content not being instantiated use the presence or the lazy template.
 2. **The indicator stays in the DOM without a selection.** Base UI renders none; ours is `hidden`, for
    the same reason. Who: CSS or tests that count indicator elements.
-3. **Names.** The value is the input `brnTabs` (helm `tab`), the change output `brnTabsChange` (helm
-   `tabChange`), with `valueChangeDetails` for Base UI's `eventDetails`; `tabActivated` and
+3. **Names.** The value is the input `value` (1.x `brnTabs`, helm `tab`), the change output `valueChange` (1.x
+   `brnTabsChange`, helm `tabChange`), with `valueChangeDetails` for Base UI's `eventDetails`; `tabActivated` and
    `activationMode` are kept from 1.x. Base UI: `value`, `onValueChange`, `activateOnFocus`. The root's
    `activationMode` (`manual` by default, or `automatic`) is a second way to say what the list's
    `activateOnFocus` says (unset by default, which is Base UI's `false`); the list wins when it is set.
@@ -188,7 +188,7 @@ pre-hydration script (**server**).
 ### prop: onValueChange
 
 1. `tab-70` **when `activateOnFocus = true` should call onValueChange on pointerdown** (browser)
-   `valueChangeDetails` and `brnTabsChange` stand for `onValueChange`.
+   `valueChangeDetails` and `valueChange` stand for `onValueChange`.
 2. `tab-71` **should call onValueChange when clicking** (browser)
 3. `tab-72` **should not call onValueChange on non-main button clicks** (browser)
 4. `tab-73` **should not call onValueChange when already active** (browser)

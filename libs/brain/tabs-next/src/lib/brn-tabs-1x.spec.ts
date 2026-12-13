@@ -8,10 +8,10 @@ import type { BrnTabsActivationMode } from './model/brn-tabs-model';
 	imports: [BrnTabsImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<div brnTabs="tab1" #tabs="brnTabs" (brnTabsChange)="changes.push($event)">
+		<div brnTabs value="tab1" #tabs="brnTabs" (valueChange)="changes.push($event)">
 			<div brnTabsList>
 				@if (showTrigger()) {
-					<button [brnTabsTrigger]="'tab1'" data-testid="trigger" [disabled]="disabled()">Tab Trigger</button>
+					<button brnTabsTrigger [value]="'tab1'" data-testid="trigger" [disabled]="disabled()">Tab Trigger</button>
 				}
 			</div>
 			@if (showContent()) {
@@ -34,8 +34,8 @@ class Registry {
 	template: `
 		<div brnTabs [defaultValue]="initialTab()">
 			<div brnTabsList>
-				<button brnTabsTrigger="tab1" data-testid="lazy-trigger1">Tab 1</button>
-				<button brnTabsTrigger="tab2" data-testid="lazy-trigger2">Tab 2</button>
+				<button brnTabsTrigger value="tab1" data-testid="lazy-trigger1">Tab 1</button>
+				<button brnTabsTrigger value="tab2" data-testid="lazy-trigger2">Tab 2</button>
 			</div>
 			<div brnTabsContent="tab1" data-testid="lazy-content1">
 				<ng-template brnTabsContentLazy><span data-testid="lazy-inner1">Lazy Content 1</span></ng-template>
@@ -54,7 +54,7 @@ class Lazy {
 	imports: [BrnTabsImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<div [(brnTabs)]="active" (tabActivated)="activations.push($event)" [activationMode]="activationMode()">
+		<div brnTabs [(value)]="active" (tabActivated)="activations.push($event)" [activationMode]="activationMode()">
 			@if (paginated()) {
 				<div brnTabsPaginatedList>
 					<button brnTabsPaginator="before">Previous</button>
@@ -62,7 +62,7 @@ class Lazy {
 						<div brnTabsPaginatedTrack>
 							<div brnTabsPaginatedContent>
 								@for (key of keys(); track key) {
-									<button [brnTabsTrigger]="key" [attr.data-testid]="'tab-' + key">Tab {{ key }}</button>
+									<button brnTabsTrigger [value]="key" [attr.data-testid]="'tab-' + key">Tab {{ key }}</button>
 								}
 							</div>
 						</div>
@@ -72,7 +72,7 @@ class Lazy {
 			} @else {
 				<div brnTabsList>
 					@for (key of keys(); track key) {
-						<button [brnTabsTrigger]="key" [attr.data-testid]="'tab-' + key">Tab {{ key }}</button>
+						<button brnTabsTrigger [value]="key" [attr.data-testid]="'tab-' + key">Tab {{ key }}</button>
 					}
 				</div>
 			}

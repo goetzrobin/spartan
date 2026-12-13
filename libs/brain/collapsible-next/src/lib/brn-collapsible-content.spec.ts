@@ -19,7 +19,7 @@ function contentHeight(): number {
 	imports,
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<brn-collapsible defaultExpanded>
+		<brn-collapsible defaultOpen>
 			<button brnCollapsibleTrigger>Toggle</button>
 			<brn-collapsible-content style="display: block; overflow: hidden" data-testid="content">
 				<div>
@@ -40,7 +40,7 @@ class DynamicContentSpec {
 	imports,
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<brn-collapsible defaultExpanded>
+		<brn-collapsible defaultOpen>
 			<button brnCollapsibleTrigger>Toggle</button>
 			<brn-collapsible-content style="display: block; overflow: hidden" data-testid="content">
 				{{ leading }}
@@ -57,7 +57,7 @@ class LeadingTextNodeSpec {
 	imports,
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<brn-collapsible defaultExpanded>
+		<brn-collapsible defaultOpen>
 			<button brnCollapsibleTrigger>Toggle</button>
 			<brn-collapsible-content
 				style="display: block; overflow: hidden; height: var(--brn-collapsible-content-height, auto)"
@@ -108,7 +108,7 @@ describe('BrnCollapsibleContent', () => {
 		const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
 		try {
 			const view = await render(
-				`<brn-collapsible defaultExpanded>
+				`<brn-collapsible defaultOpen>
 					<button brnCollapsibleTrigger>Trigger</button>
 					@if (first) { <div brnCollapsibleContent id="first">first</div> }
 					@if (second) { <div brnCollapsibleContent id="second">second</div> }
@@ -138,7 +138,7 @@ describe('BrnCollapsibleContent', () => {
 	describe('keepMounted', () => {
 		it('does not unmount the panel when true [col-3]', async () => {
 			const view = await render(
-				`<brn-collapsible [(expanded)]="expanded">
+				`<brn-collapsible [(open)]="expanded">
 					<button brnCollapsibleTrigger></button>
 					<div brnCollapsibleContent>${PANEL_CONTENT}</div>
 				</brn-collapsible>`,
@@ -190,7 +190,7 @@ describe('BrnCollapsibleContent', () => {
 
 		it('hides the panel after external controlled close when true and no animations are applied [col-4]', async () => {
 			const view = await render(
-				`<brn-collapsible [expanded]="expanded" (expandedChange)="expanded = $event">
+				`<brn-collapsible [open]="expanded" (openChange)="expanded = $event">
 					<button brnCollapsibleTrigger>Trigger</button>
 					<div brnCollapsibleContent>${PANEL_CONTENT}</div>
 				</brn-collapsible>
@@ -225,7 +225,7 @@ describe('BrnCollapsibleContent', () => {
 	it('unmounts a panel that mounts after the close has already entered the ending phase [col-5]', async () => {
 		const statuses: string[] = [];
 		const view = await render(
-			`<brn-collapsible defaultExpanded #collapsible="brnCollapsible">
+			`<brn-collapsible defaultOpen #collapsible="brnCollapsible">
 				<button brnCollapsibleTrigger>Trigger</button>
 				{{ seen(collapsible.transitionStatus()) }}
 				@if (collapsible.isExpanded() || collapsible.transitionStatus() === 'ending') {
@@ -289,7 +289,7 @@ describe('BrnCollapsibleContent', () => {
 
 		it('should shrink the height variable when the content gets smaller [ngcol-33]', async () => {
 			await render(
-				`<div brnCollapsible defaultExpanded>
+				`<div brnCollapsible defaultOpen>
 					<div data-testid="content" brnCollapsibleContent
 						style="overflow: hidden; height: var(--brn-collapsible-content-height, 0px)">
 						<div style="height: 60px"></div>
@@ -307,7 +307,7 @@ describe('BrnCollapsibleContent', () => {
 		it('does not publish a size while the open panel is not rendered, and measures it once it is [ng-col-4]', async () => {
 			const view = await render(
 				`<div data-testid="container" style="display: none">
-					<div brnCollapsible defaultExpanded>
+					<div brnCollapsible defaultOpen>
 						<div data-testid="content" brnCollapsibleContent><div style="height: 60px"></div></div>
 					</div>
 				</div>`,
@@ -343,7 +343,7 @@ describe('BrnCollapsibleContent', () => {
 		};
 
 		it('should not set data-enter or data-exit on initial render [ngcol-35]', async () => {
-			const { content } = await toggled('defaultExpanded');
+			const { content } = await toggled('defaultOpen');
 			expect(content).not.toHaveAttribute('data-enter');
 			expect(content).not.toHaveAttribute('data-exit');
 		});

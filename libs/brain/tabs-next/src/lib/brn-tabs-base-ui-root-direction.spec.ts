@@ -46,8 +46,8 @@ function firstRenderOf(value: unknown): PanelRender | undefined {
 	template: `
 		<div brnTabs data-testid="root" [orientation]="orientation()">
 			<div brnTabsList>
-				<button [brnTabsTrigger]="0" [style.display]="display()">Tab 1</button>
-				<button [brnTabsTrigger]="1" [style.display]="display()">Tab 2</button>
+				<button brnTabsTrigger [value]="0" [style.display]="display()">Tab 1</button>
+				<button brnTabsTrigger [value]="1" [style.display]="display()">Tab 2</button>
 			</div>
 			<div *brnTabsPresence="0" brnTabsContent [brnTestPanelRender]="0"></div>
 			<div *brnTabsPresence="1" brnTabsContent [brnTestPanelRender]="1"></div>
@@ -64,14 +64,15 @@ class Uncontrolled {
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
 		<div
-			[brnTabs]="value()"
+			brnTabs
+			[value]="value()"
 			data-testid="root"
 			[orientation]="orientation()"
 			(valueChangeDetails)="cancels() && $event.cancel(); details.push($event)"
 		>
 			<div brnTabsList>
-				<button [brnTabsTrigger]="0" [style.display]="display()">Tab 1</button>
-				<button [brnTabsTrigger]="1" [style.display]="display()">Tab 2</button>
+				<button brnTabsTrigger [value]="0" [style.display]="display()">Tab 1</button>
+				<button brnTabsTrigger [value]="1" [style.display]="display()">Tab 2</button>
 			</div>
 			<div *brnTabsPresence="0" brnTabsContent [brnTestPanelRender]="0"></div>
 			<div *brnTabsPresence="1" brnTabsContent [brnTestPanelRender]="1"></div>
@@ -92,8 +93,8 @@ class Controlled {
 	template: `
 		<div brnTabs data-testid="root" [defaultValue]="0">
 			<div brnTabsList>
-				<button [brnTabsTrigger]="0" [disabled]="disableFirst()">Tab 0</button>
-				<button [brnTabsTrigger]="1">Tab 1</button>
+				<button brnTabsTrigger [value]="0" [disabled]="disableFirst()">Tab 0</button>
+				<button brnTabsTrigger [value]="1">Tab 1</button>
 			</div>
 			<div *brnTabsPresence="0" brnTabsContent>Panel 0</div>
 			<div *brnTabsPresence="1" brnTabsContent>Panel 1</div>
@@ -108,10 +109,10 @@ class DisabledFallback {
 	imports: [BrnTabsImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<div [brnTabs]="value()" data-testid="root">
+		<div brnTabs [value]="value()" data-testid="root">
 			<div brnTabsList>
-				<button [brnTabsTrigger]="0">Tab 1</button>
-				<button [brnTabsTrigger]="1">Tab 2</button>
+				<button brnTabsTrigger [value]="0">Tab 1</button>
+				<button brnTabsTrigger [value]="1">Tab 2</button>
 				<span brnTabsIndicator data-testid="indicator"></span>
 			</div>
 		</div>
@@ -127,10 +128,10 @@ class Cleared {
 	template: `
 		<div>
 			<button type="button" data-testid="add" (click)="addAndSelect()">Add and Select</button>
-			<div [brnTabs]="value()" data-testid="root">
+			<div brnTabs [value]="value()" data-testid="root">
 				<div brnTabsList>
 					@for (tab of tabs(); track tab) {
-						<button [brnTabsTrigger]="tab">{{ tab }}</button>
+						<button brnTabsTrigger [value]="tab">{{ tab }}</button>
 					}
 				</div>
 				@for (tab of tabs(); track tab) {
