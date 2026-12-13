@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import type { BrnHoverCardChangeDetails } from '@spartan-ng/brain/hover-card-next';
+import { userEvent } from 'vitest/browser';
 import { HlmHoverCardImports } from '../index';
 
 @Component({
@@ -35,6 +36,16 @@ describe('HlmHoverCard forwards', () => {
 		const content = document.querySelector('[data-testid="content"]');
 		expect(content).not.toBeNull();
 		expect(target?.contains(content)).toBe(true);
+		fixture.destroy();
+	});
+
+	it('forwards openChangeDetails from the brain hover card', async () => {
+		const fixture = TestBed.createComponent(ForwardsHost);
+		fixture.detectChanges();
+		await fixture.whenStable();
+		await userEvent.keyboard('{Escape}');
+		await fixture.whenStable();
+		expect(fixture.componentInstance.reasons).toEqual(['escape-key']);
 		fixture.destroy();
 	});
 });
