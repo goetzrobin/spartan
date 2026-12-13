@@ -88,7 +88,7 @@ describe('BrnMenubar with touch', () => {
 		'locks page scroll when a touch-opened menu $name is at most 20px narrower than the viewport [mb-26]',
 		async ({ keepMounted }) => {
 			host.keepMounted.set(keepMounted);
-			host.fileWidth.set('calc(100vw - 10px)');
+			host.fileWidth.set('calc(100vw - 20px)');
 			await settle(fixture);
 
 			await touchPress(fixture, 'file');
