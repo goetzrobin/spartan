@@ -1,6 +1,6 @@
 import { Injectable, type Injector, afterNextRender, inject, signal } from '@angular/core';
 import { type BrnTextDirection, brnMs } from '@spartan-ng/brain/core';
-import { BrnPopover, type BrnReleaseTiming } from '@spartan-ng/brain/popover-next';
+import { BrnPopover, type BrnReleaseTiming, type BrnSide } from '@spartan-ng/brain/popover-next';
 import { brnRevealInList } from './brn-menu-reveal';
 import {
 	type BrnMenuEdge,
@@ -11,13 +11,7 @@ import {
 	brnMenuNextFocusable,
 	brnMenuReachable,
 } from './model/brn-menu-navigation';
-import {
-	type BrnPoint,
-	type BrnPolygonSide,
-	brnPointInPolygon,
-	brnSafePolygon,
-	brnSideOf,
-} from './model/brn-menu-safe-polygon';
+import { type BrnPoint, brnPointInPolygon, brnSafePolygon, brnSideOf } from './model/brn-menu-safe-polygon';
 import { BRN_TYPEAHEAD_IDLE, type BrnTypeaheadState, brnIsTyping, brnTypeahead } from './model/brn-menu-typeahead';
 
 export const BRN_SAFE_POLYGON_REST_MS = 100;
@@ -46,7 +40,7 @@ export interface BrnMenuOptions {
 
 interface BrnMenuGrace {
 	readonly polygon: readonly BrnPoint[];
-	readonly side: BrnPolygonSide;
+	readonly side: BrnSide;
 	timer: ReturnType<typeof setTimeout> | null;
 }
 

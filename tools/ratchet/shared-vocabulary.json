@@ -5,6 +5,12 @@
 		"members": ["mouse", "touch", "pen"]
 	},
 	{
+		"name": "BrnSide",
+		"importFrom": "@spartan-ng/brain/popover-next",
+		"home": "/libs/brain/popover-next/src/lib/positioning/brn-placement\\.ts$",
+		"members": ["top", "right", "bottom", "left"]
+	},
+	{
 		"name": "BrnPopoverOpenedBy",
 		"importFrom": "@spartan-ng/brain/popover-next",
 		"home": "/libs/brain/popover-next/src/lib/model/brn-popover-model\\.ts$",

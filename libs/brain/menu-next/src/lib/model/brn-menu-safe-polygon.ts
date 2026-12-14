@@ -1,3 +1,5 @@
+import type { BrnSide } from '@spartan-ng/brain/popover-next';
+
 export interface BrnPoint {
 	readonly x: number;
 	readonly y: number;
@@ -10,11 +12,9 @@ export interface BrnBox {
 	readonly bottom: number;
 }
 
-export type BrnPolygonSide = 'left' | 'right' | 'top' | 'bottom';
-
 export const BRN_SAFE_POLYGON_BLEED = 5;
 
-export function brnSideOf(from: BrnBox, target: BrnBox): BrnPolygonSide {
+export function brnSideOf(from: BrnBox, target: BrnBox): BrnSide {
 	if (target.left >= from.right - 1) return 'right';
 	if (target.right <= from.left + 1) return 'left';
 	return target.top >= from.top ? 'bottom' : 'top';
@@ -23,7 +23,7 @@ export function brnSideOf(from: BrnBox, target: BrnBox): BrnPolygonSide {
 export function brnSafePolygon(
 	exit: BrnPoint,
 	target: BrnBox,
-	side: BrnPolygonSide,
+	side: BrnSide,
 	bleed = BRN_SAFE_POLYGON_BLEED,
 ): readonly BrnPoint[] {
 	const { left, top, right, bottom } = target;

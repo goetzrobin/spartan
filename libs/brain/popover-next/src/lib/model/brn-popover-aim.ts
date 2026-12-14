@@ -1,4 +1,5 @@
 import type { BrnMs } from '@spartan-ng/brain/core';
+import type { BrnSide } from '../positioning/brn-placement';
 import type { BrnHoverPatience } from './brn-popover-model';
 
 export interface BrnAimPoint {
@@ -12,8 +13,6 @@ export interface BrnAimBox {
 	readonly right: number;
 	readonly bottom: number;
 }
-
-export type BrnAimSide = 'top' | 'bottom' | 'left' | 'right';
 
 export type BrnAimZone = 'trough' | 'triangle' | 'outside';
 
@@ -39,7 +38,7 @@ const EDGE = 1;
 const HALF = 2;
 const CURSOR_SPREAD = 4;
 
-export function brnAimSide(trigger: BrnAimBox, popup: BrnAimBox): BrnAimSide {
+export function brnAimSide(trigger: BrnAimBox, popup: BrnAimBox): BrnSide {
 	if (popup.top >= trigger.bottom - EDGE) return 'bottom';
 	if (popup.bottom <= trigger.top + EDGE) return 'top';
 	if (popup.left >= trigger.right - EDGE) return 'right';
@@ -70,7 +69,7 @@ function inQuadrilateral(point: BrnAimPoint, corners: readonly [BrnAimPoint, Brn
 	);
 }
 
-function leftFromOppositeSide(side: BrnAimSide, exit: BrnAimPoint, trigger: BrnAimBox): boolean {
+function leftFromOppositeSide(side: BrnSide, exit: BrnAimPoint, trigger: BrnAimBox): boolean {
 	switch (side) {
 		case 'top': {
 			return exit.y >= trigger.bottom - EDGE;
@@ -87,7 +86,7 @@ function leftFromOppositeSide(side: BrnAimSide, exit: BrnAimPoint, trigger: BrnA
 	}
 }
 
-function inTrough(side: BrnAimSide, point: BrnAimPoint, trigger: BrnAimBox, popup: BrnAimBox): boolean {
+function inTrough(side: BrnSide, point: BrnAimPoint, trigger: BrnAimBox, popup: BrnAimBox): boolean {
 	const wider = popup.right - popup.left > trigger.right - trigger.left;
 	const taller = popup.bottom - popup.top > trigger.bottom - trigger.top;
 	const across = wider ? trigger : popup;
@@ -108,7 +107,7 @@ function inTrough(side: BrnAimSide, point: BrnAimPoint, trigger: BrnAimBox, popu
 	}
 }
 
-function inTriangle(side: BrnAimSide, point: BrnAimPoint, exit: BrnAimPoint, trigger: BrnAimBox, popup: BrnAimBox) {
+function inTriangle(side: BrnSide, point: BrnAimPoint, exit: BrnAimPoint, trigger: BrnAimBox, popup: BrnAimBox) {
 	const vertical = side === 'top' || side === 'bottom';
 	const before = side === 'top' || side === 'left';
 	const larger = vertical
