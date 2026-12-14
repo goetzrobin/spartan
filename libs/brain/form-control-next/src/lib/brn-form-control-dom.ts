@@ -11,10 +11,6 @@ export function brnFocusIsVisible(event: FocusEvent): boolean {
 	return event.target instanceof Element && event.target.matches(FOCUS_VISIBLE);
 }
 
-export function brnFocusStaysInside(host: HTMLElement, event: FocusEvent): boolean {
-	return event.relatedTarget instanceof Node && host.contains(event.relatedTarget);
-}
-
 export function brnLabelOf(host: HTMLElement, document: Document, controlId: string): HTMLLabelElement | null {
 	return host.closest(LABEL) ?? document.querySelector<HTMLLabelElement>(`${LABEL}[for="${CSS.escape(controlId)}"]`);
 }

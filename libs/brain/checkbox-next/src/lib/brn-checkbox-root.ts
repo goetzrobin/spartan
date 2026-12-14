@@ -12,10 +12,10 @@ import {
 	type SimpleChanges,
 	untracked,
 } from '@angular/core';
+import { brnFocusStaysInside } from '@spartan-ng/brain/core';
 import {
 	BRN_CHECKED_CONTROL,
 	BRN_FORM_CONTROL_GOVERNOR,
-	brnFocusStaysInside,
 	BrnFormControl,
 	brnLabelledBy,
 	brnMergeDescribedBy,

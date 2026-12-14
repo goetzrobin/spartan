@@ -13,6 +13,7 @@ export * from './helpers/decision';
 export * from './helpers/dev-mode';
 export * from './helpers/exposes-side';
 export * from './helpers/exposes-state';
+export * from './helpers/focus-stays-inside';
 export * from './helpers/inject-content-dimensions';
 export * from './helpers/inject-element-size';
 export * from './helpers/menu-align';
