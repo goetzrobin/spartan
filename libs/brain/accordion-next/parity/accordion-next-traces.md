@@ -79,7 +79,9 @@ not do what an upstream library or 1.x does, each with the reason.
    `value` alone. `open` is 1.x's `isOpened`, renamed: a change of the bound value adds or removes the item's
    value, without asking and without emitting, as 1.x did. A press emits `openChange`, so `[(open)]` follows the
    item. With `value` bound on the accordion the value decides and `open` is ignored. `toggle()` asks and emits
-   like a press, and an item that may not collapse stays open.
+   like a press, and an item that may not collapse stays open. The bound value is not held by that lock, as the
+   accordion's `value` is not: on the last open item of an accordion with `collapsible` false, `open` set to
+   false closes it and leaves the value empty.
 7. **`collapsible`** (`ngacc-5`, `ngacc-14`, `ngacc-24` to `ngacc-28`). ng-primitives can keep one item of a
    single accordion open (`collapsible="false"`); Base UI cannot. It is built, with ng-primitives' default
    turned around: `collapsible` is `true` unless set, which is Base UI's only behaviour and 1.x's. The open

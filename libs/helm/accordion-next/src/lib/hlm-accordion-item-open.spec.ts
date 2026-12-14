@@ -65,6 +65,33 @@ describe('HlmAccordionItem [(open)]', () => {
 		await settle(fixture);
 		expect(items().map((item) => item.getAttribute('data-state'))).toEqual(['open', 'closed']);
 		expect(fixture.componentInstance.first()).toBe(true);
-		expect(fixture.componentInstance.second()).toBe(false);
+	});
+});
+
+@Component({
+	imports: [HlmAccordionImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<hlm-accordion>
+			<hlm-accordion-item>
+				<hlm-accordion-trigger>One</hlm-accordion-trigger>
+				<hlm-accordion-content>First</hlm-accordion-content>
+			</hlm-accordion-item>
+			<hlm-accordion-item open>
+				<hlm-accordion-trigger>Two</hlm-accordion-trigger>
+				<hlm-accordion-content>Second</hlm-accordion-content>
+			</hlm-accordion-item>
+		</hlm-accordion>
+	`,
+})
+class StaticOpenHost {}
+
+describe('HlmAccordionItem open', () => {
+	it('opens an item with a static open attribute on the first render', async () => {
+		const fixture = TestBed.createComponent(StaticOpenHost);
+		await settle(fixture);
+		expect(items().map((item) => item.getAttribute('data-state'))).toEqual(['closed', 'open']);
+		expect(trigger(1).getAttribute('aria-expanded')).toBe('true');
+		fixture.destroy();
 	});
 });

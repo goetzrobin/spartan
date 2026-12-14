@@ -1,6 +1,6 @@
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal, viewChild } from '@angular/core';
 import { fireEvent, render, screen } from '@testing-library/angular';
-import { BrnAccordionImports } from '../index';
+import { BrnAccordion, BrnAccordionImports } from '../index';
 import { settle } from './brn-accordion-testing.test';
 
 @Component({
@@ -8,7 +8,7 @@ import { settle } from './brn-accordion-testing.test';
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
 		<div brnAccordion [collapsible]="collapsible()">
-			<div brnAccordionItem [(open)]="open" data-testid="item">
+			<div brnAccordionItem value="one" [(open)]="open" data-testid="item">
 				<h3><button brnAccordionTrigger>One</button></h3>
 				<div brnAccordionContent data-testid="content">One</div>
 			</div>
@@ -22,6 +22,7 @@ import { settle } from './brn-accordion-testing.test';
 class TwoWayHost {
 	public readonly open = signal(false);
 	public readonly collapsible = signal(true);
+	public readonly accordion = viewChild.required(BrnAccordion);
 }
 
 async function setup(open: boolean, collapsible: boolean) {
@@ -70,5 +71,19 @@ describe('BrnAccordionItem [(open)]', () => {
 		await press();
 		expect(trigger).toHaveAttribute('aria-expanded', 'false');
 		expect(host.open()).toBe(false);
+	});
+});
+
+describe('BrnAccordionItem open input on the last open item of an accordion that may not collapse', () => {
+	it('closes the item and empties the value when the bound value becomes false', async () => {
+		const { view, host, trigger } = await setup(true, false);
+		expect(host.accordion().openValue()).toEqual(['one']);
+		expect(trigger).toHaveAttribute('aria-expanded', 'true');
+		host.open.set(false);
+		await settle(view.fixture);
+		expect(host.accordion().openValue()).toEqual([]);
+		expect(trigger).toHaveAttribute('aria-expanded', 'false');
+		expect(screen.getByTestId('item')).toHaveAttribute('data-state', 'closed');
+		expect(document.querySelectorAll('[brnaccordionitem][data-state="open"]')).toHaveLength(0);
 	});
 });

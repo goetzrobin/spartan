@@ -350,6 +350,8 @@ describe('BrnAccordionItem, the 1.x API', () => {
 		);
 		await settle(view.fixture);
 		fireEvent.click(screen.getByRole('button', { name: 'close all' }));
+		await settle(view.fixture);
+		expect(screen.getByTestId('first')).toHaveAttribute('data-state', 'open');
 		fireEvent.click(screen.getByRole('button', { name: 'toggle' }));
 		await settle(view.fixture);
 		expect(screen.getByTestId('first')).toHaveAttribute('data-state', 'open');

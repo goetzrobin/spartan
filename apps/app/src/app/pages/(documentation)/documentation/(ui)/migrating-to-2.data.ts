@@ -158,7 +158,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				from: 'isOpened on the item (brnAccordionItem, hlm-accordion-item)',
 				to: 'open on the item; with openChange it is the two-way binding [(open)]',
 				by: 'agent',
-				note: 'As open on the collapsible. A user action emits openChange, so a value bound with [(open)] follows the item. No health check rewrites it.',
+				note: "The collapsible's open input has the same name but another contract: there, a bound open makes the collapsible controlled; here, open only adds or removes the item's value and the accordion's value stays the source of truth. A user action emits openChange, so a value bound with [(open)] follows the item. No health check rewrites it.",
 				step: 'Rename isOpened / [isOpened] to open / [open] on brnAccordionItem and hlm-accordion-item. Where (openedChange) or (openChange) only writes the bound value back, bind [(open)] instead.',
 			},
 			{
@@ -166,9 +166,9 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				kind: 'method',
 				lib: 'brain',
 				from: 'open() and close() on BrnAccordionItem',
-				to: 'toggle() on BrnAccordionItem, as on the collapsible: it asks through openChangeDetails, emits openChange and leaves open an item that may not collapse, as open() and close() did',
+				to: 'toggle() on BrnAccordionItem: it asks through openChangeDetails (cancellable), then emits openChange and stateChange; it does nothing on a disabled item, as open() and close() did, and leaves open the open item of an accordion with collapsible="false"',
 				by: 'agent',
-				note: 'An item has an open input now, so the method names are gone. toggle() flips the item from its current state; open() on an open item or close() on a closed one did nothing, so call toggle() only when the item is in the other state.',
+				note: 'An item has an open input now, so the method names are gone. collapsible is new in 2.0: 1.x close() closed the item whatever else was open, since BrnAccordion.closeItem() removed its id without a check. toggle() flips the item from its current state; open() on an open item or close() on a closed one did nothing, so call toggle() only when the item is in the other state.',
 				step: 'Bind [(open)] on the item and set the bound value, or call toggle() on the item where open() or close() was called on an item in the other state. To open or close by value, bind [(value)] on the accordion.',
 			},
 			{
@@ -205,9 +205,9 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				kind: 'behaviour',
 				lib: 'both',
 				from: 'isOpened on an item opens and closes it whenever the input changes',
-				to: 'open on an item does the same while the accordion has no bound value; with [value] or [(value)] on the accordion the value decides and open is ignored',
+				to: 'open on an item does the same while the accordion has no bound value, and also on a disabled item; with [value] or [(value)] on the accordion the value decides and open is ignored',
 				by: 'nothing',
-				note: "isOpened is open (see is-opened); stateChange keeps its name and meaning; openedChange is openChange (see opened-change). A change of the bound open value neither asks nor emits, as with isOpened. Base UI has no per-item open input; the accordion's value is its way. openChangeDetails on the item and valueChangeDetails on the accordion are new and can cancel a change.",
+				note: 'isOpened is open (see is-opened); stateChange keeps its name and meaning; openedChange is openChange (see opened-change). A change of the bound open value neither asks nor emits, as with isOpened. 1.x ignored isOpened on a disabled item; 2.0 opens and closes a disabled item through open, and through open closes the last open item of an accordion with collapsible="false". Base UI has no per-item open input; the accordion\'s value is its way. openChangeDetails on the item and valueChangeDetails on the accordion are new and can cancel a change.',
 			},
 			{
 				id: 'data-attributes',
