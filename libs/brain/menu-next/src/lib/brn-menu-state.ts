@@ -1,7 +1,7 @@
 import { Injectable, type Injector, afterNextRender, inject, signal } from '@angular/core';
 import { type BrnTextDirection, brnMs } from '@spartan-ng/brain/core';
 import { BrnPopover, type BrnReleaseTiming } from '@spartan-ng/brain/popover-next';
-import { brnRevealInList } from './brn-menu-reveal';
+import { brnInDocumentOrder, brnRevealInList, brnVisible } from './brn-menu-reveal';
 import {
 	type BrnMenuEdge,
 	type BrnMenuItemFocusability,
@@ -48,14 +48,6 @@ interface BrnMenuGrace {
 	readonly polygon: readonly BrnPoint[];
 	readonly side: BrnPolygonSide;
 	timer: ReturnType<typeof setTimeout> | null;
-}
-
-function visible(element: HTMLElement): boolean {
-	return typeof element.checkVisibility !== 'function' || element.checkVisibility();
-}
-
-function inDocumentOrder(a: BrnMenuItemRef, b: BrnMenuItemRef): number {
-	return a.element.compareDocumentPosition(b.element) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1;
 }
 
 @Injectable()
@@ -131,7 +123,7 @@ export class BrnMenuState {
 	}
 
 	public items(): BrnMenuItemRef[] {
-		return this._items.filter((item) => visible(item.element)).sort(inDocumentOrder);
+		return this._items.filter((item) => brnVisible(item.element)).sort(brnInDocumentOrder);
 	}
 
 	public itemAt(node: EventTarget | null): BrnMenuItemRef | null {
@@ -232,9 +224,17 @@ export class BrnMenuState {
 	}
 
 	public closeTree(): void {
-		const root = this.root();
-		root.closeChildren();
-		root.popover.send({ type: 'close-press' });
+		this.root()._close({ type: 'close-press' });
+	}
+
+	public pressItem(): void {
+		this.root()._close({ type: 'item-press' });
+	}
+
+	private _close(event: { type: 'close-press' | 'item-press' | 'parent-item-press' }): void {
+		if (event.type === 'close-press') this.closeChildren();
+		else for (const child of this._children) child._close({ type: 'parent-item-press' });
+		this.popover.send(event);
 	}
 
 	public closeChildren(): void {
