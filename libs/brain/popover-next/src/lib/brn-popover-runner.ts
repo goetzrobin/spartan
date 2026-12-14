@@ -105,6 +105,10 @@ export class BrnPopoverRunner {
 				this._focus.remember();
 				return;
 			}
+			case 'remember-pressed': {
+				this._focus.rememberPressed(command.pressed);
+				return;
+			}
 			case 'mount-view': {
 				this._host.mountView();
 				return;

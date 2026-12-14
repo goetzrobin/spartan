@@ -1,6 +1,11 @@
 import type { BrnMs, BrnPointerType } from '@spartan-ng/brain/core';
 import type { BrnAimPoint, BrnAimSample, BrnCrossingAim, BrnCrossingMode } from './brn-popover-aim';
-import type { BrnCloseFocus, BrnPressedControlFocus, BrnTargetFocus } from './brn-popover-focus-model';
+import type {
+	BrnCloseFocus,
+	BrnPressedControl,
+	BrnPressedControlFocus,
+	BrnTargetFocus,
+} from './brn-popover-focus-model';
 import type { BrnPopoverOwnerChange } from './brn-popover-owner-change';
 
 declare const brand: unique symbol;
@@ -54,12 +59,6 @@ export type BrnHoverExitCommand = Extract<
 
 export type BrnTriggerTarget =
 	{ kind: 'none' } | { kind: 'mounted'; trigger: BrnTriggerId } | { kind: 'unmounted'; trigger: BrnTriggerId };
-
-export interface BrnFocusable {
-	focus(): void;
-}
-
-export type BrnOutsidePressed = { kind: 'control'; element: BrnFocusable } | { kind: 'none' };
 
 export type BrnExitTracking = 'tracked' | 'untracked';
 
@@ -190,8 +189,10 @@ export type BrnPopoverEvent =
 	| { type: 'trigger-press'; trigger: BrnTriggerId; input: BrnPressInput }
 	| { type: 'area-press'; input: BrnPressInput }
 	| { type: 'item-press' }
+	| { type: 'parent-item-press' }
+	| { type: 'anchor-pressed'; pressed: BrnPressedControl }
 	| { type: 'press-released-outside' }
-	| { type: 'outside-press'; pressed: BrnOutsidePressed }
+	| { type: 'outside-press'; pressed: BrnPressedControl }
 	| { type: 'escape-key' }
 	| { type: 'close-press' }
 	| { type: 'focus-out' }
@@ -240,6 +241,9 @@ export type BrnPopoverOutsideEvent = Extract<
 		type:
 			| 'trigger-press'
 			| 'close-press'
+			| 'item-press'
+			| 'parent-item-press'
+			| 'anchor-pressed'
 			| 'popup-press'
 			| 'focus-guard'
 			| 'hover-enter'
@@ -252,6 +256,7 @@ export type BrnPopoverOutsideEvent = Extract<
 
 export type BrnPopoverCommand =
 	| { type: 'remember-focus' }
+	| { type: 'remember-pressed'; pressed: BrnPressedControl }
 	| { type: 'mount-view' }
 	| { type: 'show-view' }
 	| { type: 'hide-view' }

@@ -188,7 +188,8 @@ export function fromClosed(state: ClosedState, event: BrnStateEvent, context: Br
 		case 'hover-aim': {
 			return unchanged(state);
 		}
-		case 'parent-released': {
+		case 'parent-released':
+		case 'parent-item-press': {
 			return forgetHover(state);
 		}
 		case 'trigger-removed':
@@ -251,6 +252,7 @@ export function fromClosed(state: ClosedState, event: BrnStateEvent, context: Br
 		case 'close-parts-changed':
 		case 'popup-press':
 		case 'item-press':
+		case 'anchor-pressed':
 		case 'press-released-outside':
 		case 'program-unmount': {
 			return unchanged(state);

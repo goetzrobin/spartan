@@ -1,4 +1,4 @@
-import type { BrnOutsidePressed } from '../model/brn-popover-model';
+import type { BrnPressedControl } from '../model/brn-popover-focus-model';
 import type { BrnOutsidePress, BrnOverlayRegistration } from './brn-overlay-registration';
 
 const FOCUSABLE =
@@ -26,7 +26,12 @@ function pressedControl(path: readonly Element[]): HTMLElement | null {
 	return control instanceof HTMLElement ? control : null;
 }
 
-export function brnOutsidePressed(press: BrnOutsidePress): BrnOutsidePressed {
+export function brnPressedControlOn(path: readonly Element[]): BrnPressedControl {
+	const control = pressedControl(path);
+	return control === null ? { kind: 'none' } : { kind: 'control', element: control };
+}
+
+export function brnOutsidePressed(press: BrnOutsidePress): BrnPressedControl {
 	return press.control === null ? { kind: 'none' } : { kind: 'control', element: press.control };
 }
 

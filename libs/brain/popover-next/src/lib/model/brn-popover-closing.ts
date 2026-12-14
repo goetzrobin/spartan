@@ -221,7 +221,8 @@ export function fromClosing(state: ClosingState, event: BrnStateEvent, context: 
 		case 'program-close': {
 			return forgetPendingHover(brnWithoutRequest(state));
 		}
-		case 'parent-released': {
+		case 'parent-released':
+		case 'parent-item-press': {
 			return forgetPendingHover(state);
 		}
 		case 'trigger-removed':
@@ -269,6 +270,7 @@ export function fromClosing(state: ClosingState, event: BrnStateEvent, context: 
 		case 'close-parts-changed':
 		case 'popup-press':
 		case 'item-press':
+		case 'anchor-pressed':
 		case 'press-released-outside':
 		case 'portal-registered':
 		case 'trigger-mounted':

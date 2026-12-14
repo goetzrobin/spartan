@@ -39,6 +39,7 @@ export {
 	type BrnPopoverViewportNodes,
 } from './lib/brn-popover-viewport';
 export { injectBrnPopover, type InjectBrnPopoverConfig } from './lib/inject-brn-popover';
+export type { BrnPressedControl } from './lib/model/brn-popover-focus-model';
 export type {
 	BrnDismissReason,
 	BrnFocusDestination,
@@ -54,6 +55,7 @@ export type {
 	BrnTriggerPress,
 } from './lib/model/brn-popover-model';
 export type { BrnPopoverFinalFocus } from './lib/model/brn-popover-step-model';
+export { brnPressedControlOn } from './lib/overlay-tree/brn-overlay-press';
 export { brnPhysicalSide } from './lib/positioning/brn-placement';
 export type {
 	BrnAlign,

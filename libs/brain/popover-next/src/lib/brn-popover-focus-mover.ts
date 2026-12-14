@@ -1,8 +1,8 @@
 import { type Injector, afterNextRender } from '@angular/core';
 import type { BrnFinalFocus, BrnInitialFocus } from './brn-popover-api';
 import { brnTabbables } from './brn-popover-tabbables';
+import type { BrnFocusable, BrnPressedControl } from './model/brn-popover-focus-model';
 import type {
-	BrnFocusable,
 	BrnFocusTarget,
 	BrnFocusWhen,
 	BrnInputSource,
@@ -79,6 +79,15 @@ export class BrnFocusMover {
 		const active = document.activeElement;
 		const lostToBody = active === null || active === document.body;
 		this._beforeOpen = (lostToBody ? this._host.heldFocus() : null) ?? (active instanceof HTMLElement ? active : null);
+	}
+
+	public rememberPressed(pressed: BrnPressedControl): void {
+		if (pressed.kind === 'control') {
+			this._beforeOpen = pressed.element instanceof HTMLElement ? pressed.element : null;
+			return;
+		}
+		if (this._host.content()?.contains(this._activeElement()) === true) this._beforeOpen = this._host.document.body;
+		else this.remember();
 	}
 
 	public beforeOpen(): HTMLElement | null {

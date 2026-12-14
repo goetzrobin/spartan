@@ -1,4 +1,8 @@
-import type { BrnFocusable, BrnInputSource, BrnTriggerId } from './brn-popover-model';
+import type { BrnInputSource, BrnTriggerId } from './brn-popover-model';
+
+export interface BrnFocusable {
+	focus(): void;
+}
 
 type BrnPopupFocus = 'popup-initial' | 'popup-first' | 'popup-last';
 
@@ -14,6 +18,8 @@ export interface BrnTargetFocus {
 	trigger: BrnTriggerId | null;
 	source: BrnInputSource | null;
 }
+
+export type BrnPressedControl = { kind: 'control'; element: BrnFocusable } | { kind: 'none' };
 
 export interface BrnPressedControlFocus {
 	target: 'pressed-control';

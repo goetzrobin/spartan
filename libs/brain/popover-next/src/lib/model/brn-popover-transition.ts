@@ -186,6 +186,12 @@ function fromOpen(state: OpenState, event: BrnStateEvent, context: BrnPopoverCon
 		case 'item-press': {
 			return requestClose(state, 'item-press', 'final', context);
 		}
+		case 'parent-item-press': {
+			return requestClose(state, 'item-press', null, context);
+		}
+		case 'anchor-pressed': {
+			return { state, commands: [{ type: 'remember-pressed', pressed: event.pressed }], request: null };
+		}
 		case 'press-released-outside': {
 			return requestClose(state, 'cancel-open', 'final', context);
 		}
