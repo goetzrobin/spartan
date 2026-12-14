@@ -10,7 +10,7 @@ const imports = [...BrnAccordionImports];
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
 		<div brnAccordion>
-			<div brnAccordionItem isOpened>
+			<div brnAccordionItem open>
 				<h3>
 					<button brnAccordionTrigger data-testid="lazy-trigger1">Item 1</button>
 				</h3>
@@ -125,7 +125,7 @@ function contentHeight(): number {
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
 		<div brnAccordion>
-			<div brnAccordionItem isOpened>
+			<div brnAccordionItem open>
 				<h3>
 					<button brnAccordionTrigger>Item</button>
 				</h3>
@@ -150,7 +150,7 @@ class DynamicContentSpec {
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
 		<div brnAccordion>
-			<div brnAccordionItem isOpened>
+			<div brnAccordionItem open>
 				<h3>
 					<button brnAccordionTrigger>Item</button>
 				</h3>
@@ -195,7 +195,7 @@ describe('BrnAccordionContent dimensions', () => {
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
 		<div brnAccordion>
-			<div brnAccordionItem isOpened>
+			<div brnAccordionItem open>
 				<h3>
 					<button brnAccordionTrigger data-testid="first-trigger">One</button>
 				</h3>
@@ -255,7 +255,7 @@ describe('BrnAccordion during change detection', () => {
 describe('BrnAccordionItem, the 1.x API', () => {
 	const TEMPLATE = `
 		<div brnAccordion #accordion="brnAccordion" [type]="type" data-testid="root">
-			<div brnAccordionItem #first="brnAccordionItem" [isOpened]="opened" (openChange)="opened = $event; openChange($event)" (stateChange)="stateChange($event)" data-testid="first">
+			<div brnAccordionItem #first="brnAccordionItem" [open]="opened" (openChange)="opened = $event; openChange($event)" (stateChange)="stateChange($event)" data-testid="first">
 				<h3><button brnAccordionTrigger>One</button></h3>
 				<div brnAccordionContent>One</div>
 			</div>
@@ -269,8 +269,7 @@ describe('BrnAccordionItem, the 1.x API', () => {
 			</div>
 		</div>
 		<button (click)="opened = !opened">flip</button>
-		<button (click)="first.open()">open</button>
-		<button (click)="first.close()">close</button>
+		<button (click)="first.toggle()">toggle</button>
 		<button (click)="accordion.openAll()">open all</button>
 		<button (click)="accordion.closeAll()">close all</button>`;
 
@@ -290,7 +289,7 @@ describe('BrnAccordionItem, the 1.x API', () => {
 		return { view, press, states, openChange, stateChange };
 	};
 
-	it('opens and closes an item through its isOpened input, without emitting', async () => {
+	it('opens and closes an item through its open input, without emitting', async () => {
 		const { press, states, openChange } = await setup();
 		expect(screen.getByTestId('root')).toHaveAttribute('data-state', 'closed');
 		await press('flip');
@@ -301,7 +300,7 @@ describe('BrnAccordionItem, the 1.x API', () => {
 		expect(openChange).not.toHaveBeenCalled();
 	});
 
-	it('keeps a bound isOpened in step with a press through openChange', async () => {
+	it('keeps a bound open in step with a press through openChange', async () => {
 		const { press, states, openChange, stateChange, view } = await setup();
 		await press('One');
 		expect(states()).toEqual(['open', 'closed', 'closed']);
@@ -318,14 +317,12 @@ describe('BrnAccordionItem, the 1.x API', () => {
 		expect(stateChange).toHaveBeenLastCalledWith('closed');
 	});
 
-	it('opens and closes an item through open() and close(), emitting each change once', async () => {
+	it('opens and closes an item through toggle(), emitting each change once', async () => {
 		const { press, states, openChange } = await setup();
-		await press('open');
-		await press('open');
+		await press('toggle');
 		expect(states()).toEqual(['open', 'closed', 'closed']);
 		expect(openChange.mock.calls).toEqual([[true]]);
-		await press('close');
-		await press('close');
+		await press('toggle');
 		expect(states()).toEqual(['closed', 'closed', 'closed']);
 		expect(openChange.mock.calls).toEqual([[true], [false]]);
 	});
@@ -340,7 +337,7 @@ describe('BrnAccordionItem, the 1.x API', () => {
 		expect(openChange.mock.calls).toEqual([[true], [false]]);
 	});
 
-	it('leaves the open item of an accordion that may not collapse open through closeAll() and close()', async () => {
+	it('leaves the open item of an accordion that may not collapse open through closeAll() and toggle()', async () => {
 		const view = await render(
 			`<div brnAccordion #accordion="brnAccordion" [collapsible]="false" [defaultValue]="['one']">
 				<div brnAccordionItem #first="brnAccordionItem" value="one" data-testid="first">
@@ -348,12 +345,12 @@ describe('BrnAccordionItem, the 1.x API', () => {
 				</div>
 			</div>
 			<button (click)="accordion.closeAll()">close all</button>
-			<button (click)="first.close()">close</button>`,
+			<button (click)="first.toggle()">toggle</button>`,
 			{ imports },
 		);
 		await settle(view.fixture);
 		fireEvent.click(screen.getByRole('button', { name: 'close all' }));
-		fireEvent.click(screen.getByRole('button', { name: 'close' }));
+		fireEvent.click(screen.getByRole('button', { name: 'toggle' }));
 		await settle(view.fixture);
 		expect(screen.getByTestId('first')).toHaveAttribute('data-state', 'open');
 	});

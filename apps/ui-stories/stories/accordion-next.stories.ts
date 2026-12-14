@@ -209,7 +209,7 @@ export const WithTapable: Story<BrnAccordion> = {
 	},
 	template: `
 		<hlm-accordion type="multiple" class="pb-4">
-			<hlm-accordion-item [isOpened]="true">
+			<hlm-accordion-item [open]="true">
 				<hlm-accordion-trigger>Is it accessible?</hlm-accordion-trigger>
 				<hlm-accordion-content>Yes. It adheres to the WAI-ARIA design pattern.</hlm-accordion-content>
 			</hlm-accordion-item>
@@ -221,7 +221,7 @@ export const WithTapable: Story<BrnAccordion> = {
 				</hlm-accordion-content>
 			</hlm-accordion-item>
 
-			<hlm-accordion-item (openChange)="_thirdOpened.set($event)" [isOpened]="_thirdOpened()">
+			<hlm-accordion-item [(open)]="_thirdOpened">
 				<hlm-accordion-trigger>Is it animated?</hlm-accordion-trigger>
 				<hlm-accordion-content>
 					Yes. It's animated by default, but you can disable it if you prefer.
@@ -238,7 +238,7 @@ class ButtonStateSyncStory {
 	}
 }
 
-/** The 1.x way to open an item from outside: its isOpened input, kept in step through openChange. */
+/** Opening an item from outside: its open input, kept in step through [(open)]. */
 export const ButtonStateSync: Story<BrnAccordion> = {
 	notes: {
 		try: 'Press the headers, then the button below them.',

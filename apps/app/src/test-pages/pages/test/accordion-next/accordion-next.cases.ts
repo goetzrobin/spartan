@@ -13,7 +13,7 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 	},
 	template: `
 		<hlm-accordion type="multiple" class="pb-4">
-			<hlm-accordion-item [isOpened]="true">
+			<hlm-accordion-item [open]="true">
 				<hlm-accordion-trigger>Is it accessible?</hlm-accordion-trigger>
 				<hlm-accordion-content>Yes. It adheres to the WAI-ARIA design pattern.</hlm-accordion-content>
 			</hlm-accordion-item>
@@ -25,7 +25,7 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 				</hlm-accordion-content>
 			</hlm-accordion-item>
 
-			<hlm-accordion-item (openChange)="_thirdOpened.set($event)" [isOpened]="_thirdOpened()">
+			<hlm-accordion-item [(open)]="_thirdOpened">
 				<hlm-accordion-trigger>Is it animated?</hlm-accordion-trigger>
 				<hlm-accordion-content>
 					Yes. It's animated by default, but you can disable it if you prefer.

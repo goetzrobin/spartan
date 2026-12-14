@@ -202,7 +202,7 @@ describe('BrnAccordion arrow key navigation', () => {
 
 	it('moves focus only: every trigger stays a tab stop and nothing opens [ng-acc-25]', async () => {
 		const { user } = await setup(
-			accordion('arrowKeyNavigation', [{}, {}, { item: '[isOpened]="true"' }]) + '<button>After</button>',
+			accordion('arrowKeyNavigation', [{}, {}, { item: '[open]="true"' }]) + '<button>After</button>',
 		);
 		trigger(1).focus();
 		await user.keyboard('{ArrowDown}');

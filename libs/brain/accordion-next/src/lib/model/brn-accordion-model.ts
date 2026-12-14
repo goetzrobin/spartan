@@ -150,7 +150,7 @@ export type BrnAccordionEvent<R extends BrnAccordionRefs> =
 			readonly item: R['item'];
 			readonly value: unknown;
 			readonly disabled: boolean;
-			readonly opened: boolean;
+			readonly open: boolean;
 	  }
 	| {
 			readonly type: 'item-input-changed';
@@ -158,7 +158,7 @@ export type BrnAccordionEvent<R extends BrnAccordionRefs> =
 			readonly value: unknown;
 			readonly disabled: boolean;
 	  }
-	| { readonly type: 'item-opened-input-changed'; readonly item: R['item']; readonly opened: boolean }
+	| { readonly type: 'item-open-input-changed'; readonly item: R['item']; readonly open: boolean }
 	| { readonly type: 'item-detached'; readonly item: R['item'] }
 	| { readonly type: 'items-ordered'; readonly items: readonly R['item'][] }
 	| {

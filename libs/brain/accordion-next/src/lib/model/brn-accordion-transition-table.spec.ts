@@ -51,10 +51,10 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'item-input-changed': 'settled | {} | []',
 		'item-input-changed/value': 'settled | {} | []',
 		'item-input-changed/unknown': 'settled | {} | []',
-		'item-opened-input-changed': 'settled | {} | []',
-		'item-opened-input-changed/closed': 'settled | {} | []',
-		'item-opened-input-changed/controlled': 'settled | {} | []',
-		'item-opened-input-changed/unknown': 'settled | {} | []',
+		'item-open-input-changed': 'settled | {} | []',
+		'item-open-input-changed/closed': 'settled | {} | []',
+		'item-open-input-changed/controlled': 'settled | {} | []',
+		'item-open-input-changed/unknown': 'settled | {} | []',
 		'item-detached': 'settled | {} | []',
 		'item-detached/closed': 'settled | {} | []',
 		'item-detached/unknown': 'settled | {} | []',
@@ -182,12 +182,12 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'item-input-changed/value':
 			'settled | {"entries":{"b":{"value":"z","panel":{"change":1,"kind":"closing","extent":{"kind":"auto"},"starting":false}}}} | [{"type":"panel-command","item":"b","command":{"type":"measure-panel","change":1,"purpose":"closing"}}]',
 		'item-input-changed/unknown': 'settled | {} | []',
-		'item-opened-input-changed':
+		'item-open-input-changed':
 			'settled | {"value":["a"],"entries":{"a":{"lazies":[{"lazy":"la","rendered":true}],"panel":{"change":1,"presence":{"kind":"attached","presence":"ra","keepMounted":false,"mounted":true},"kind":"opening","instant":false}},"b":{"panel":{"change":1,"kind":"closing","extent":{"kind":"auto"},"starting":false}}}} | [{"type":"panel-command","item":"a","command":{"type":"mount-panel","presence":"ra"}},{"type":"panel-command","item":"a","command":{"type":"measure-panel","change":1,"purpose":"opening"}},{"type":"panel-command","item":"b","command":{"type":"measure-panel","change":1,"purpose":"closing"}},{"type":"render-lazy","lazy":"la"}]',
-		'item-opened-input-changed/closed':
+		'item-open-input-changed/closed':
 			'settled | {"value":[],"entries":{"b":{"panel":{"change":1,"kind":"closing","extent":{"kind":"auto"},"starting":false}}}} | [{"type":"panel-command","item":"b","command":{"type":"measure-panel","change":1,"purpose":"closing"}}]',
-		'item-opened-input-changed/controlled': 'settled | {} | []',
-		'item-opened-input-changed/unknown': 'settled | {} | []',
+		'item-open-input-changed/controlled': 'settled | {} | []',
+		'item-open-input-changed/unknown': 'settled | {} | []',
 		'item-detached': 'settled | {"entries":{"order":"a"}} | []',
 		'item-detached/closed': 'settled | {"entries":{"order":"b"}} | []',
 		'item-detached/unknown': 'settled | {} | []',
@@ -357,12 +357,12 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'item-input-changed/value':
 			'settled | {"entries":{"b":{"value":"z","panel":{"change":1,"kind":"closing","extent":{"kind":"auto"},"starting":false}}}} | [{"type":"panel-command","item":"b","command":{"type":"measure-panel","change":1,"purpose":"closing"}}]',
 		'item-input-changed/unknown': 'settled | {} | []',
-		'item-opened-input-changed':
+		'item-open-input-changed':
 			'settled | {"value":["a"],"entries":{"a":{"lazies":[{"lazy":"la","rendered":true}],"panel":{"change":1,"presence":{"kind":"attached","presence":"ra","keepMounted":false,"mounted":true},"kind":"opening","instant":false}},"b":{"panel":{"change":1,"kind":"closing","extent":{"kind":"auto"},"starting":false}}}} | [{"type":"panel-command","item":"a","command":{"type":"mount-panel","presence":"ra"}},{"type":"panel-command","item":"a","command":{"type":"measure-panel","change":1,"purpose":"opening"}},{"type":"panel-command","item":"b","command":{"type":"measure-panel","change":1,"purpose":"closing"}},{"type":"render-lazy","lazy":"la"}]',
-		'item-opened-input-changed/closed':
+		'item-open-input-changed/closed':
 			'settled | {"value":[],"entries":{"b":{"panel":{"change":1,"kind":"closing","extent":{"kind":"auto"},"starting":false}}}} | [{"type":"panel-command","item":"b","command":{"type":"measure-panel","change":1,"purpose":"closing"}}]',
-		'item-opened-input-changed/controlled': 'settled | {} | []',
-		'item-opened-input-changed/unknown': 'settled | {} | []',
+		'item-open-input-changed/controlled': 'settled | {} | []',
+		'item-open-input-changed/unknown': 'settled | {} | []',
 		'item-detached': 'settled | {"entries":{"order":"a"}} | []',
 		'item-detached/closed': 'settled | {"entries":{"order":"b"}} | []',
 		'item-detached/unknown': 'settled | {} | []',
@@ -532,12 +532,12 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'item-input-changed/value':
 			'proposing | {"entries":{"b":{"value":"z","panel":{"change":1,"kind":"closing","extent":{"kind":"auto"},"starting":false}}}} | [{"type":"panel-command","item":"b","command":{"type":"measure-panel","change":1,"purpose":"closing"}}]',
 		'item-input-changed/unknown': 'proposing | {} | []',
-		'item-opened-input-changed':
+		'item-open-input-changed':
 			'proposing | {"value":["a"],"entries":{"a":{"lazies":[{"lazy":"la","rendered":true}],"panel":{"change":1,"presence":{"kind":"attached","presence":"ra","keepMounted":false,"mounted":true},"kind":"opening","instant":false}},"b":{"panel":{"change":1,"kind":"closing","extent":{"kind":"auto"},"starting":false}}}} | [{"type":"panel-command","item":"a","command":{"type":"mount-panel","presence":"ra"}},{"type":"panel-command","item":"a","command":{"type":"measure-panel","change":1,"purpose":"opening"}},{"type":"panel-command","item":"b","command":{"type":"measure-panel","change":1,"purpose":"closing"}},{"type":"render-lazy","lazy":"la"}]',
-		'item-opened-input-changed/closed':
+		'item-open-input-changed/closed':
 			'proposing | {"value":[],"entries":{"b":{"panel":{"change":1,"kind":"closing","extent":{"kind":"auto"},"starting":false}}}} | [{"type":"panel-command","item":"b","command":{"type":"measure-panel","change":1,"purpose":"closing"}}]',
-		'item-opened-input-changed/controlled': 'proposing | {} | []',
-		'item-opened-input-changed/unknown': 'proposing | {} | []',
+		'item-open-input-changed/controlled': 'proposing | {} | []',
+		'item-open-input-changed/unknown': 'proposing | {} | []',
 		'item-detached': 'proposing | {"entries":{"order":"a"}} | []',
 		'item-detached/closed': 'proposing | {"entries":{"order":"b"}} | []',
 		'item-detached/unknown': 'proposing | {} | []',
@@ -696,10 +696,10 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'item-input-changed': 'destroyed | {} | []',
 		'item-input-changed/value': 'destroyed | {} | []',
 		'item-input-changed/unknown': 'destroyed | {} | []',
-		'item-opened-input-changed': 'destroyed | {} | []',
-		'item-opened-input-changed/closed': 'destroyed | {} | []',
-		'item-opened-input-changed/controlled': 'destroyed | {} | []',
-		'item-opened-input-changed/unknown': 'destroyed | {} | []',
+		'item-open-input-changed': 'destroyed | {} | []',
+		'item-open-input-changed/closed': 'destroyed | {} | []',
+		'item-open-input-changed/controlled': 'destroyed | {} | []',
+		'item-open-input-changed/unknown': 'destroyed | {} | []',
 		'item-detached': 'destroyed | {} | []',
 		'item-detached/closed': 'destroyed | {} | []',
 		'item-detached/unknown': 'destroyed | {} | []',
@@ -948,7 +948,7 @@ describe('accordion model', () => {
 
 	test('an item value that is an array is kept whole in a multiple accordion', () => {
 		const pair = ['section', 'details'];
-		const attached = run(initial, [{ type: 'item-attached', item: 'a', value: pair, disabled: false, opened: false }]);
+		const attached = run(initial, [{ type: 'item-attached', item: 'a', value: pair, disabled: false, open: false }]);
 		const opened = run(attached, [...pressed('a', 0), { type: 'value-change-announced', proposal: 0 }], {
 			...context,
 			multiple: true,
@@ -1022,7 +1022,7 @@ describe('accordion model', () => {
 	test('an item that renders while its value is already open starts open without an opening animation', () => {
 		const late = nextBrnAccordionState(
 			run(initial, [{ type: 'initialized', value: ['late'], hiddenUntilFound: false, keepMounted: null }]),
-			{ type: 'item-attached', item: 'x', value: 'late', disabled: false, opened: false },
+			{ type: 'item-attached', item: 'x', value: 'late', disabled: false, open: false },
 			context,
 			panels,
 		);
@@ -1117,7 +1117,7 @@ describe('accordion model', () => {
 		expect(mounted(own, 'a')).toBe(false);
 		const searching = run(initial, [
 			{ type: 'initialized', value: [], hiddenUntilFound: true, keepMounted: null },
-			{ type: 'item-attached', item: 'a', value: 'a', disabled: false, opened: false },
+			{ type: 'item-attached', item: 'a', value: 'a', disabled: false, open: false },
 			{ type: 'presence-attached', item: 'a', presence: 'ra', keepMounted: null },
 		]);
 		expect(mounted(searching, 'a')).toBe(true);
@@ -1127,16 +1127,16 @@ describe('accordion model', () => {
 		expect(mounted(visible, 'a')).toBe(false);
 	});
 
-	test('the isOpened input of an item opens and closes it without asking or emitting', () => {
+	test('the open input of an item opens and closes it without asking or emitting', () => {
 		const opened = nextBrnAccordionState(
 			starts['settled/items'],
-			{ type: 'item-opened-input-changed', item: 'a', opened: true },
+			{ type: 'item-open-input-changed', item: 'a', open: true },
 			context,
 			panels,
 		);
 		expect(JSON.stringify(opened.commands)).not.toMatch(/announce-|emit-/);
 		expect(brnAccordionValueOf(opened.state)).toEqual(['a']);
-		const both = run(starts['settled/items'], [{ type: 'item-opened-input-changed', item: 'a', opened: true }], {
+		const both = run(starts['settled/items'], [{ type: 'item-open-input-changed', item: 'a', open: true }], {
 			...context,
 			multiple: true,
 		});
