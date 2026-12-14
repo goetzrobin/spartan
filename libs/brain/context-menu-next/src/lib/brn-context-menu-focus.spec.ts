@@ -172,6 +172,46 @@ describe('BrnContextMenu focus', () => {
 		expect(document.activeElement).toBe(document.body);
 	});
 
+	function rightClickThroughBackdrop(id: string): void {
+		const backdrop = document.querySelector('[data-brn-popover-backdrop]');
+		if (backdrop === null) throw new Error('no backdrop over the page');
+		const box = get(id).getBoundingClientRect();
+		contextMenuAt(backdrop, box.left + 20, box.top + box.height / 2);
+	}
+
+	it('returns focus to the area a second right-click opened it from [ngctx-18]', async () => {
+		await openWithMouse('area');
+		rightClickThroughBackdrop('other-area');
+		await settle(fixture);
+		expect(get('menu').contains(document.activeElement)).toBe(true);
+		await userEvent.keyboard('{Escape}');
+		await settle(fixture);
+		expect(find('menu')).toBeNull();
+		expect(document.activeElement).toBe(get('other-area'));
+	});
+
+	it('returns no focus to the first area after a right-click on one that cannot take focus [ngctx-19]', async () => {
+		await openWithMouse('area');
+		rightClickThroughBackdrop('plain-area');
+		await settle(fixture);
+		expect(get('menu').contains(document.activeElement)).toBe(true);
+		await userEvent.click(get('copy'));
+		await settle(fixture);
+		expect(find('menu')).toBeNull();
+		expect(document.activeElement).toBe(document.body);
+	});
+
+	it('returns focus to the area a long press opened it from [ngctx-21]', async () => {
+		get('elsewhere').focus();
+		touchStart(get('area'), 50, 30);
+		await settle(fixture, 600);
+		expect(get('menu').hasAttribute('data-open')).toBe(true);
+		await userEvent.keyboard('{Escape}');
+		await settle(fixture);
+		expect(find('menu')).toBeNull();
+		expect(document.activeElement).toBe(get('area'));
+	});
+
 	it('leaves focus alone when finalFocus is false [ngctx-22]', async () => {
 		fixture.componentInstance.finalFocus.set(false);
 		await settle(fixture);

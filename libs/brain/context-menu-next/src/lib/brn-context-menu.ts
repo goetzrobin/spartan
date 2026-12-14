@@ -1,4 +1,5 @@
-import { Directive, booleanAttribute, inject, input } from '@angular/core';
+import { DestroyRef, Directive, NgZone, booleanAttribute, inject, input } from '@angular/core';
+import { type BrnDecision, type BrnTimeCommand, BrnTimeExecutor, brnMs, brnProgram } from '@spartan-ng/brain/core';
 import { BrnMenuState } from '@spartan-ng/brain/menu-next';
 import {
 	BRN_POPOVER_MODAL,
@@ -6,6 +7,18 @@ import {
 	injectBrnPopover,
 	provideBrnPopoverInstantRule,
 } from '@spartan-ng/brain/popover-next';
+import {
+	BRN_OUTSIDE_PRESS_GUARD_MS,
+	BRN_OUTSIDE_PRESS_UNGUARDED,
+	type BrnContextMenuOpening,
+	type BrnOutsidePressGuard,
+	type BrnOutsidePressGuardCommand,
+	type BrnOutsidePressGuardEvent,
+	brnClosesOnOutsidePress,
+	nextBrnOutsidePressGuard,
+} from './model/brn-context-menu-guard';
+
+const GUARD = brnMs(BRN_OUTSIDE_PRESS_GUARD_MS);
 
 export type BrnContextMenuPointerFocus = 'menu' | 'first-item';
 
@@ -54,6 +67,25 @@ export class BrnContextMenu {
 
 	private readonly _popover = inject(BrnPopover);
 	private readonly _state = inject(BrnMenuState, { self: true });
+	private readonly _time = new BrnTimeExecutor<BrnTimeCommand<number>>({
+		destroyRef: inject(DestroyRef),
+		zone: inject(NgZone),
+		finished: (ended) => {
+			if (ended.outcome === 'completed') this._guard.send({ type: 'guard-elapsed', opens: ended.token });
+		},
+	});
+	private readonly _guard = brnProgram<
+		BrnOutsidePressGuard,
+		BrnOutsidePressGuardEvent,
+		BrnOutsidePressGuardCommand,
+		BrnDecision
+	>({
+		initial: BRN_OUTSIDE_PRESS_UNGUARDED,
+		update: (state, event) => ({ ...nextBrnOutsidePressGuard(state, event, GUARD), result: 'accepted' }),
+		run: (command) => {
+			this._time.run({ type: 'after-delay', delay: command.ms, token: command.opens });
+		},
+	});
 	public readonly api = this._popover.api;
 	public readonly isOpen = this._popover.isOpen;
 
@@ -65,9 +97,14 @@ export class BrnContextMenu {
 			disabled: () => false,
 		});
 		this._state.skipDisabledFrom(this.skipDisabled);
+		this._popover.behavior.use({ closeOnOutsidePress: () => brnClosesOnOutsidePress(this._guard.state()) });
 		injectBrnPopover(
 			{ side: () => 'bottom', align: () => 'start', sideOffset: () => -5, alignOffset: () => 2 },
 			{ name: 'brnContextMenu' },
 		);
+	}
+
+	public opened(by: BrnContextMenuOpening): void {
+		this._guard.send({ type: 'opened', by });
 	}
 }

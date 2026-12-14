@@ -1,4 +1,5 @@
 import type { BrnMs } from '@spartan-ng/brain/core';
+import type { BrnContextMenuOpening } from './brn-context-menu-guard';
 import { type BrnTouchPoint, brnLongPressMoved } from './brn-long-press';
 
 export const BRN_KEY_ECHO_MS = 500;
@@ -38,7 +39,12 @@ export type BrnContextMenuGestureEvent =
 	| { readonly type: 'destroyed' };
 
 export type BrnContextMenuGestureCommand =
-	| { readonly type: 'open-at-point'; readonly point: BrnTouchPoint; readonly size: number }
+	| {
+			readonly type: 'open-at-point';
+			readonly point: BrnTouchPoint;
+			readonly size: number;
+			readonly by: Exclude<BrnContextMenuOpening, 'keyboard'>;
+	  }
 	| { readonly type: 'open-at-target' }
 	| { readonly type: 'start-long-press'; readonly at: number; readonly ms: BrnMs }
 	| { readonly type: 'activate-item' }
@@ -83,7 +89,7 @@ function contextMenu(
 		case 'pointer': {
 			return {
 				state: { kind: 'right-pressed', point: event.point, at: event.at },
-				commands: [{ type: 'open-at-point', point: event.point, size: 0 }],
+				commands: [{ type: 'open-at-point', point: event.point, size: 0, by: 'right-click' }],
 			};
 		}
 		case 'menu': {
@@ -114,7 +120,7 @@ function touchMove(
 
 function longPressElapsed(state: BrnContextMenuGesture, at: number): BrnContextMenuGestureStep {
 	if (state.kind !== 'touch-pending' || state.at !== at) return stay(state);
-	return idle([{ type: 'open-at-point', point: state.point, size: BRN_TOUCH_ANCHOR_PX }]);
+	return idle([{ type: 'open-at-point', point: state.point, size: BRN_TOUCH_ANCHOR_PX, by: 'long-press' }]);
 }
 
 function leftOrigin(origin: BrnTouchPoint, point: BrnTouchPoint): boolean {

@@ -219,6 +219,23 @@ describe('BrnContextMenu', () => {
 		expect(find('menu')).toBeNull();
 	});
 
+	it('delays outside-press dismissal after opening from a long press [ctx-32]', async () => {
+		touch('touchstart', get('area'), [{ x: 180, y: 160 }]);
+		await settle(fixture, 560);
+		touch('touchend', get('area'), []);
+		expect(get('menu').hasAttribute('data-open')).toBe(true);
+		const backdrop = document.querySelector<HTMLElement>('[data-brn-popover-backdrop]');
+		if (backdrop === null) throw new Error('no backdrop over the page');
+		await userEvent.click(backdrop, { position: { x: 600, y: 500 } });
+		await settle(fixture);
+		expect(get('menu').hasAttribute('data-open')).toBe(true);
+
+		await settle(fixture, 500);
+		await userEvent.click(backdrop, { position: { x: 600, y: 500 } });
+		await settle(fixture);
+		expect(find('menu')).toBeNull();
+	});
+
 	it('closes on Escape and returns focus to the area it was opened from [ctx-16, ngctx-9, ngctx-13, ngctx-25]', async () => {
 		get('area').focus();
 		await rightClick(200, 150);
