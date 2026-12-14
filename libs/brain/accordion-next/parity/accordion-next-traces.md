@@ -64,10 +64,10 @@ not do what an upstream library or 1.x does, each with the reason.
    on the accordion is known from the start: it keeps every presence that does not say `keepMounted: false`
    rendered while closed, and the accordion's own warning (`acc-14`) comes at once.
 4. **Names.** `type` (`single` or `multiple`) stays for Base UI's `multiple`; `stateChange` stays
-   on the item; `isOpened` is `open` and `openedChange` is `openChange`, as on the collapsible, so `[(open)]`
-   binds both; `open()` and `close()` are one `toggle()`, as on the collapsible; `openAll()` and `closeAll()`
-   stay. Base UI's `value`, `defaultValue`, `disabled`, `orientation`, `hiddenUntilFound` and `keepMounted`
-   are inputs of the same name. Its one callback is two outputs, the cancellable one first:
+   on the item and `openedChange` is `openChange`, as on the collapsible; `isOpened` is gone (note 6);
+   `open()` and `close()` are one `toggle()`, as on the collapsible; `openAll()` and `closeAll()` stay. Base
+   UI's `value`, `defaultValue`, `disabled`, `orientation`, `hiddenUntilFound` and `keepMounted` are inputs of
+   the same name. Its one callback is two outputs, the cancellable one first:
    `valueChangeDetails` then `valueChange` on the accordion, `openChangeDetails` then `openChange` on the item
    (Base UI's `onValueChange` and `onOpenChange`). The item's details come before the accordion's, as in
    Base UI; the plain outputs emit only once neither was cancelled.
@@ -75,13 +75,13 @@ not do what an upstream library or 1.x does, each with the reason.
    `event` and `cancel()`. There is no `isCanceled` (the model holds the proposal, `cancel()` is an event to
    it) and no `allowPropagation`. The item and the accordion get separate details objects with the same
    reason and event.
-6. **`open` on an item** (`old-acc-29`). Base UI has no per-item open input; its accordion is driven by
-   `value` alone. `open` is 1.x's `isOpened`, renamed: a change of the bound value adds or removes the item's
-   value, without asking and without emitting, as 1.x did. A press emits `openChange`, so `[(open)]` follows the
-   item. With `value` bound on the accordion the value decides and `open` is ignored. `toggle()` asks and emits
-   like a press, and an item that may not collapse stays open. The bound value is not held by that lock, as the
-   accordion's `value` is not: on the last open item of an accordion with `collapsible` false, `open` set to
-   false closes it and leaves the value empty.
+6. **No open input on an item** (`old-acc-29`). Base UI's item has no open prop; its accordion is driven by
+   `value` alone, and so is this one. 1.x's `isOpened` is gone: `[(value)]` or `defaultValue` on the accordion,
+   with the item's `value`, opens an item from outside, without asking and without emitting on the item. A
+   press emits `openChange` on the item and `valueChange` on the accordion, so a bound value follows it, a
+   sibling closed by the press included. `toggle()` asks and emits like a press, and an item that may not
+   collapse stays open. The accordion's `value` is not held by that lock: on the last open item of an
+   accordion with `collapsible` false, a bound value set to `[]` closes it.
 7. **`collapsible`** (`ngacc-5`, `ngacc-14`, `ngacc-24` to `ngacc-28`). ng-primitives can keep one item of a
    single accordion open (`collapsible="false"`); Base UI cannot. It is built, with ng-primitives' default
    turned around: `collapsible` is `true` unless set, which is Base UI's only behaviour and 1.x's. The open

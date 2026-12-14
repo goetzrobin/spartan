@@ -7,12 +7,12 @@ import { settle } from './brn-accordion-testing.test';
 	imports: [BrnAccordionImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<div brnAccordion [collapsible]="collapsible()">
-			<div brnAccordionItem value="one" [(open)]="open" data-testid="item">
+		<div brnAccordion [collapsible]="collapsible()" [(value)]="value">
+			<div brnAccordionItem value="one" data-testid="item">
 				<h3><button brnAccordionTrigger>One</button></h3>
 				<div brnAccordionContent data-testid="content">One</div>
 			</div>
-			<div brnAccordionItem>
+			<div brnAccordionItem value="two" data-testid="sibling">
 				<h3><button brnAccordionTrigger>Two</button></h3>
 				<div brnAccordionContent>Two</div>
 			</div>
@@ -20,66 +20,74 @@ import { settle } from './brn-accordion-testing.test';
 	`,
 })
 class TwoWayHost {
-	public readonly open = signal(false);
+	public readonly value = signal<readonly unknown[]>([]);
 	public readonly collapsible = signal(true);
 	public readonly accordion = viewChild.required(BrnAccordion);
 }
 
-async function setup(open: boolean, collapsible: boolean) {
+async function setup(value: readonly unknown[], collapsible: boolean) {
 	const view = await render(TwoWayHost);
 	const host = view.fixture.componentInstance;
-	host.open.set(open);
+	host.value.set(value);
 	host.collapsible.set(collapsible);
 	await settle(view.fixture);
 	const trigger = screen.getByRole('button', { name: 'One' });
-	const press = async () => {
-		fireEvent.click(trigger);
+	const press = async (button: HTMLElement = trigger) => {
+		fireEvent.click(button);
 		await settle(view.fixture);
 	};
 	return { view, host, trigger, press };
 }
 
-describe('BrnAccordionItem [(open)]', () => {
-	it('sets the bound signal to true when the user opens the item', async () => {
-		const { host, trigger, press } = await setup(false, true);
+describe('BrnAccordion [(value)] and an item', () => {
+	it('sets the bound value to the item value when the user opens the item', async () => {
+		const { host, trigger, press } = await setup([], true);
 		expect(trigger).toHaveAttribute('aria-expanded', 'false');
 		await press();
 		expect(trigger).toHaveAttribute('aria-expanded', 'true');
-		expect(host.open()).toBe(true);
+		expect(host.value()).toEqual(['one']);
 		await press();
-		expect(host.open()).toBe(false);
+		expect(host.value()).toEqual([]);
 	});
 
-	it('opens the item when the bound signal is set to true', async () => {
-		const { view, host, trigger } = await setup(false, true);
+	it('opens the item when the bound value comes to hold its value', async () => {
+		const { view, host, trigger } = await setup([], true);
 		expect(screen.getByTestId('content')).not.toBeVisible();
-		host.open.set(true);
+		host.value.set(['one']);
 		await settle(view.fixture);
 		expect(trigger).toHaveAttribute('aria-expanded', 'true');
 		expect(screen.getByTestId('item')).toHaveAttribute('data-state', 'open');
 		expect(screen.getByTestId('content')).toBeVisible();
 	});
 
-	it('keeps a locked item open, and the bound signal true, on a trigger click', async () => {
-		const { view, host, trigger, press } = await setup(true, false);
+	it('holds only the pressed item when a press on a sibling closes the open item', async () => {
+		const { host, trigger, press } = await setup(['one'], true);
+		await press(screen.getByRole('button', { name: 'Two' }));
+		expect(host.value()).toEqual(['two']);
+		expect(trigger).toHaveAttribute('aria-expanded', 'false');
+		expect(screen.getByTestId('sibling')).toHaveAttribute('data-state', 'open');
+	});
+
+	it('keeps a locked item open, and the bound value, on a trigger click', async () => {
+		const { view, host, trigger, press } = await setup(['one'], false);
 		expect(trigger).toHaveAttribute('aria-expanded', 'true');
 		await press();
 		expect(trigger).toHaveAttribute('aria-expanded', 'true');
-		expect(host.open()).toBe(true);
+		expect(host.value()).toEqual(['one']);
 		host.collapsible.set(true);
 		await settle(view.fixture);
 		await press();
 		expect(trigger).toHaveAttribute('aria-expanded', 'false');
-		expect(host.open()).toBe(false);
+		expect(host.value()).toEqual([]);
 	});
 });
 
-describe('BrnAccordionItem open input on the last open item of an accordion that may not collapse', () => {
-	it('closes the item and empties the value when the bound value becomes false', async () => {
-		const { view, host, trigger } = await setup(true, false);
+describe('BrnAccordion value on the last open item of an accordion that may not collapse', () => {
+	it('closes the item and empties the value when the bound value becomes empty', async () => {
+		const { view, host, trigger } = await setup(['one'], false);
 		expect(host.accordion().openValue()).toEqual(['one']);
 		expect(trigger).toHaveAttribute('aria-expanded', 'true');
-		host.open.set(false);
+		host.value.set([]);
 		await settle(view.fixture);
 		expect(host.accordion().openValue()).toEqual([]);
 		expect(trigger).toHaveAttribute('aria-expanded', 'false');

@@ -73,7 +73,6 @@ export class BrnAccordionItem implements BrnAccordionItemRef, OnChanges, OnInit 
 
 	public readonly value = input<unknown>(undefined);
 	public readonly disabled = input<boolean, unknown>(false, { transform: booleanAttribute });
-	public readonly open = input<boolean, unknown>(false, { transform: booleanAttribute });
 
 	public readonly openChange = output<boolean>();
 	public readonly stateChange = output<BrnAccordionDataState>();
@@ -133,7 +132,6 @@ export class BrnAccordionItem implements BrnAccordionItemRef, OnChanges, OnInit 
 			item: this,
 			value: this._value(),
 			disabled: this.disabled(),
-			open: this.open(),
 		});
 	}
 
@@ -146,9 +144,6 @@ export class BrnAccordionItem implements BrnAccordionItemRef, OnChanges, OnInit 
 				value: this._value(),
 				disabled: this.disabled(),
 			});
-		}
-		if (changes.open !== undefined && !changes.open.firstChange) {
-			this.accordion.send({ type: 'item-open-input-changed', item: this, open: this.open() });
 		}
 	}
 

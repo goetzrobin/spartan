@@ -3,8 +3,6 @@ import {
 	brnAccordionMoved,
 	brnAccordionProposed,
 	brnAccordionToggled,
-	brnAccordionWith,
-	brnAccordionWithout,
 } from './brn-accordion-changes';
 import { brnAccordionHolds } from './brn-accordion-derived';
 import type {
@@ -80,12 +78,10 @@ export function brnAccordionItemAttached<R extends BrnAccordionRefs>(
 	item: R['item'],
 	value: unknown,
 	disabled: boolean,
-	open: boolean,
 	context: BrnAccordionContext,
 	panels: BrnAccordionPanels<R>,
 ): Step<R> {
 	if (state.entries.some((entry) => entry.item === item)) return brnAccordionKept(state);
-	const starts = open && !context.controlled ? brnAccordionWith(state.value, value, context) : state.value;
 	const blank: Entry<R> = {
 		item,
 		value,
@@ -96,14 +92,14 @@ export function brnAccordionItemAttached<R extends BrnAccordionRefs>(
 		lazies: [],
 		panel: panels.initial,
 	};
-	const joined: Live<R> = { ...state, value: starts, entries: [...state.entries, blank] };
+	const joined: Live<R> = { ...state, entries: [...state.entries, blank] };
 	const around = brnAccordionSurroundings(joined, context, panels);
 	const entered = brnAccordionPanelStepped(
 		blank,
-		{ type: 'initialized', expanded: brnAccordionHolds(starts, value) },
+		{ type: 'initialized', expanded: brnAccordionHolds(state.value, value) },
 		around,
 	);
-	const moved = brnAccordionMoved(replaced(joined, blank, entered.entry), starts, context, panels);
+	const moved = brnAccordionMoved(replaced(joined, blank, entered.entry), state.value, context, panels);
 	return { state: moved.state, commands: [...entered.commands, ...moved.commands] };
 }
 
@@ -119,21 +115,6 @@ export function brnAccordionItemInputChanged<R extends BrnAccordionRefs>(
 	if (entry === undefined) return brnAccordionKept(state);
 	if (entry.value === value && entry.disabled === disabled) return brnAccordionKept(state);
 	return brnAccordionMoved(replaced(state, entry, { ...entry, value, disabled }), state.value, context, panels);
-}
-
-export function brnAccordionItemOpenInputChanged<R extends BrnAccordionRefs>(
-	state: Live<R>,
-	item: R['item'],
-	open: boolean,
-	context: BrnAccordionContext,
-	panels: BrnAccordionPanels<R>,
-): Step<R> {
-	const entry = state.entries.find((candidate) => candidate.item === item);
-	if (entry === undefined || context.controlled) return brnAccordionKept(state);
-	const value = open
-		? brnAccordionWith(state.value, entry.value, context)
-		: brnAccordionWithout(state.value, entry.value);
-	return brnAccordionMoved(state, value, context, panels);
 }
 
 export function brnAccordionItemDetached<R extends BrnAccordionRefs>(state: Live<R>, item: R['item']): Step<R> {

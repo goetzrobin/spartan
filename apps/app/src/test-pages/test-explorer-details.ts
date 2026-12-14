@@ -14,7 +14,7 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 		args: [],
 	},
 	'accordion-next/button-state-sync': {
-		description: 'Opening an item from outside: its open input, kept in step through [(open)].',
+		description: "Opening an item from outside: the accordion's value, bound two ways with the open item values.",
 		notes: {
 			try: 'Press the headers, then the button below them.',
 			expect: 'The first item starts open. The button opens and closes the third item, whatever opened it last.',

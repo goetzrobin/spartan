@@ -9,8 +9,8 @@ const imports = [...BrnAccordionImports];
 	imports,
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<div brnAccordion>
-			<div brnAccordionItem open>
+		<div brnAccordion [defaultValue]="['open']">
+			<div brnAccordionItem value="open">
 				<h3>
 					<button brnAccordionTrigger data-testid="lazy-trigger1">Item 1</button>
 				</h3>
@@ -124,8 +124,8 @@ function contentHeight(): number {
 	imports,
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<div brnAccordion>
-			<div brnAccordionItem open>
+		<div brnAccordion [defaultValue]="['open']">
+			<div brnAccordionItem value="open">
 				<h3>
 					<button brnAccordionTrigger>Item</button>
 				</h3>
@@ -149,8 +149,8 @@ class DynamicContentSpec {
 	imports,
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<div brnAccordion>
-			<div brnAccordionItem open>
+		<div brnAccordion [defaultValue]="['open']">
+			<div brnAccordionItem value="open">
 				<h3>
 					<button brnAccordionTrigger>Item</button>
 				</h3>
@@ -194,8 +194,8 @@ describe('BrnAccordionContent dimensions', () => {
 	imports,
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<div brnAccordion>
-			<div brnAccordionItem open>
+		<div brnAccordion [defaultValue]="['open']">
+			<div brnAccordionItem value="open">
 				<h3>
 					<button brnAccordionTrigger data-testid="first-trigger">One</button>
 				</h3>
@@ -253,22 +253,23 @@ describe('BrnAccordion during change detection', () => {
 });
 
 describe('BrnAccordionItem, the 1.x API', () => {
+	const isNotFirst = (open: unknown) => open !== 'first';
 	const TEMPLATE = `
-		<div brnAccordion #accordion="brnAccordion" [type]="type" data-testid="root">
-			<div brnAccordionItem #first="brnAccordionItem" [open]="opened" (openChange)="opened = $event; openChange($event)" (stateChange)="stateChange($event)" data-testid="first">
+		<div brnAccordion #accordion="brnAccordion" [type]="type" [(value)]="value" data-testid="root">
+			<div brnAccordionItem #first="brnAccordionItem" value="first" (openChange)="openChange($event)" (stateChange)="stateChange($event)" data-testid="first">
 				<h3><button brnAccordionTrigger>One</button></h3>
 				<div brnAccordionContent>One</div>
 			</div>
-			<div brnAccordionItem [disabled]="true" data-testid="second">
+			<div brnAccordionItem value="second" [disabled]="true" data-testid="second">
 				<h3><button brnAccordionTrigger>Two</button></h3>
 				<div brnAccordionContent>Two</div>
 			</div>
-			<div brnAccordionItem data-testid="third">
+			<div brnAccordionItem value="third" data-testid="third">
 				<h3><button brnAccordionTrigger>Three</button></h3>
 				<div brnAccordionContent>Three</div>
 			</div>
 		</div>
-		<button (click)="opened = !opened">flip</button>
+		<button (click)="value = value.includes('first') ? value.filter(isNotFirst) : [...value, 'first']">flip</button>
 		<button (click)="first.toggle()">toggle</button>
 		<button (click)="accordion.openAll()">open all</button>
 		<button (click)="accordion.closeAll()">close all</button>`;
@@ -278,7 +279,7 @@ describe('BrnAccordionItem, the 1.x API', () => {
 		const stateChange = vi.fn();
 		const view = await render(TEMPLATE, {
 			imports,
-			componentProperties: { type, opened: false, openChange, stateChange },
+			componentProperties: { type, value: [] as readonly unknown[], isNotFirst, openChange, stateChange },
 		});
 		await settle(view.fixture);
 		const press = async (name: string) => {
@@ -289,7 +290,7 @@ describe('BrnAccordionItem, the 1.x API', () => {
 		return { view, press, states, openChange, stateChange };
 	};
 
-	it('opens and closes an item through its open input, without emitting', async () => {
+	it('opens and closes an item through the value of the accordion, without emitting', async () => {
 		const { press, states, openChange } = await setup();
 		expect(screen.getByTestId('root')).toHaveAttribute('data-state', 'closed');
 		await press('flip');
@@ -300,13 +301,13 @@ describe('BrnAccordionItem, the 1.x API', () => {
 		expect(openChange).not.toHaveBeenCalled();
 	});
 
-	it('keeps a bound open in step with a press through openChange', async () => {
+	it('keeps a bound value in step with a press through valueChange', async () => {
 		const { press, states, openChange, stateChange, view } = await setup();
 		await press('One');
 		expect(states()).toEqual(['open', 'closed', 'closed']);
 		expect(openChange).toHaveBeenLastCalledWith(true);
 		expect(stateChange).toHaveBeenLastCalledWith('open');
-		expect(view.fixture.componentInstance).toMatchObject({ opened: true });
+		expect(view.fixture.componentInstance).toMatchObject({ value: ['first'] });
 		await press('flip');
 		expect(states()).toEqual(['closed', 'closed', 'closed']);
 		await press('flip');

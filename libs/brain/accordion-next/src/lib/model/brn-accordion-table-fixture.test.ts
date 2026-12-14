@@ -49,7 +49,7 @@ export function run(state: TestState, events: readonly TestEvent[], around: BrnA
 
 function part(item: string): readonly TestEvent[] {
 	return [
-		{ type: 'item-attached', item, value: item, disabled: false, open: false },
+		{ type: 'item-attached', item, value: item, disabled: false },
 		{ type: 'trigger-attached', item, trigger: `t${item}`, id: null, disabled: false },
 		{ type: 'presence-attached', item, presence: `r${item}`, keepMounted: null },
 		{ type: 'panel-attached', item, panel: `p${item}`, id: null, hiddenUntilFound: null },
@@ -119,23 +119,11 @@ export const columns = {
 	'defaults-input-changed/keep-mounted-ignored': {
 		event: { type: 'defaults-input-changed', hiddenUntilFound: true, keepMounted: false },
 	},
-	'item-attached': { event: { type: 'item-attached', item: 'c', value: 'c', disabled: false, open: false } },
-	'item-attached/opened': { event: { type: 'item-attached', item: 'c', value: 'c', disabled: false, open: true } },
-	'item-attached/opened-controlled': {
-		event: { type: 'item-attached', item: 'c', value: 'c', disabled: false, open: true },
-		context: { controlled: true },
-	},
-	'item-attached/again': { event: { type: 'item-attached', item: 'a', value: 'a', disabled: false, open: true } },
+	'item-attached': { event: { type: 'item-attached', item: 'c', value: 'c', disabled: false } },
+	'item-attached/again': { event: { type: 'item-attached', item: 'a', value: 'a', disabled: false } },
 	'item-input-changed': { event: { type: 'item-input-changed', item: 'a', value: 'a', disabled: true } },
 	'item-input-changed/value': { event: { type: 'item-input-changed', item: 'b', value: 'z', disabled: false } },
 	'item-input-changed/unknown': { event: { type: 'item-input-changed', item: 'z', value: 'z', disabled: true } },
-	'item-open-input-changed': { event: { type: 'item-open-input-changed', item: 'a', open: true } },
-	'item-open-input-changed/closed': { event: { type: 'item-open-input-changed', item: 'b', open: false } },
-	'item-open-input-changed/controlled': {
-		event: { type: 'item-open-input-changed', item: 'a', open: true },
-		context: { controlled: true },
-	},
-	'item-open-input-changed/unknown': { event: { type: 'item-open-input-changed', item: 'z', open: true } },
 	'item-detached': { event: { type: 'item-detached', item: 'b' } },
 	'item-detached/closed': { event: { type: 'item-detached', item: 'a' } },
 	'item-detached/unknown': { event: { type: 'item-detached', item: 'z' } },

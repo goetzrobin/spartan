@@ -42,19 +42,11 @@ const table: Record<Row, Record<ColumnName, string>> = {
 			'settled | {"hiddenUntilFound":true,"keepMounted":false} | [{"type":"warn-root-kept-mounted"}]',
 		'item-attached':
 			'settled | {"entries":{"order":"c","c":{"item":"c","value":"c","disabled":false,"trigger":{"kind":"unregistered"},"hiddenUntilFound":null,"keepMounted":null,"lazies":[],"panel":"closed"}}} | []',
-		'item-attached/opened':
-			'settled | {"value":["c"],"entries":{"order":"c","c":{"item":"c","value":"c","disabled":false,"trigger":{"kind":"unregistered"},"hiddenUntilFound":null,"keepMounted":null,"lazies":[],"panel":"open"}}} | []',
-		'item-attached/opened-controlled':
-			'settled | {"entries":{"order":"c","c":{"item":"c","value":"c","disabled":false,"trigger":{"kind":"unregistered"},"hiddenUntilFound":null,"keepMounted":null,"lazies":[],"panel":"closed"}}} | []',
 		'item-attached/again':
-			'settled | {"value":["a"],"entries":{"order":"a","a":{"item":"a","value":"a","disabled":false,"trigger":{"kind":"unregistered"},"hiddenUntilFound":null,"keepMounted":null,"lazies":[],"panel":"open"}}} | []',
+			'settled | {"entries":{"order":"a","a":{"item":"a","value":"a","disabled":false,"trigger":{"kind":"unregistered"},"hiddenUntilFound":null,"keepMounted":null,"lazies":[],"panel":"closed"}}} | []',
 		'item-input-changed': 'settled | {} | []',
 		'item-input-changed/value': 'settled | {} | []',
 		'item-input-changed/unknown': 'settled | {} | []',
-		'item-open-input-changed': 'settled | {} | []',
-		'item-open-input-changed/closed': 'settled | {} | []',
-		'item-open-input-changed/controlled': 'settled | {} | []',
-		'item-open-input-changed/unknown': 'settled | {} | []',
 		'item-detached': 'settled | {} | []',
 		'item-detached/closed': 'settled | {} | []',
 		'item-detached/unknown': 'settled | {} | []',
@@ -173,21 +165,11 @@ const table: Record<Row, Record<ColumnName, string>> = {
 			'settled | {"hiddenUntilFound":true,"keepMounted":false,"entries":{"a":{"panel":{"panel":{"kind":"attached","panel":"pa","id":null,"hiddenUntilFound":true,"others":[]},"presence":{"kind":"attached","presence":"ra","keepMounted":true,"mounted":true}}},"b":{"panel":{"panel":{"kind":"attached","panel":"pb","id":null,"hiddenUntilFound":true,"others":[]},"presence":{"kind":"attached","presence":"rb","keepMounted":true,"mounted":true}}}}} | [{"type":"warn-root-kept-mounted"},{"type":"panel-command","item":"a","command":{"type":"mount-panel","presence":"ra"}}]',
 		'item-attached':
 			'settled | {"entries":{"order":"a,b,c","c":{"item":"c","value":"c","disabled":false,"trigger":{"kind":"unregistered"},"hiddenUntilFound":null,"keepMounted":null,"lazies":[],"panel":"closed"}}} | []',
-		'item-attached/opened':
-			'settled | {"value":["c"],"entries":{"order":"a,b,c","b":{"panel":{"change":1,"kind":"closing","extent":{"kind":"auto"},"starting":false}},"c":{"item":"c","value":"c","disabled":false,"trigger":{"kind":"unregistered"},"hiddenUntilFound":null,"keepMounted":null,"lazies":[],"panel":"open"}}} | [{"type":"panel-command","item":"b","command":{"type":"measure-panel","change":1,"purpose":"closing"}}]',
-		'item-attached/opened-controlled':
-			'settled | {"entries":{"order":"a,b,c","c":{"item":"c","value":"c","disabled":false,"trigger":{"kind":"unregistered"},"hiddenUntilFound":null,"keepMounted":null,"lazies":[],"panel":"closed"}}} | []',
 		'item-attached/again': 'settled | {} | []',
 		'item-input-changed': 'settled | {"entries":{"a":{"disabled":true}}} | []',
 		'item-input-changed/value':
 			'settled | {"entries":{"b":{"value":"z","panel":{"change":1,"kind":"closing","extent":{"kind":"auto"},"starting":false}}}} | [{"type":"panel-command","item":"b","command":{"type":"measure-panel","change":1,"purpose":"closing"}}]',
 		'item-input-changed/unknown': 'settled | {} | []',
-		'item-open-input-changed':
-			'settled | {"value":["a"],"entries":{"a":{"lazies":[{"lazy":"la","rendered":true}],"panel":{"change":1,"presence":{"kind":"attached","presence":"ra","keepMounted":false,"mounted":true},"kind":"opening","instant":false}},"b":{"panel":{"change":1,"kind":"closing","extent":{"kind":"auto"},"starting":false}}}} | [{"type":"panel-command","item":"a","command":{"type":"mount-panel","presence":"ra"}},{"type":"panel-command","item":"a","command":{"type":"measure-panel","change":1,"purpose":"opening"}},{"type":"panel-command","item":"b","command":{"type":"measure-panel","change":1,"purpose":"closing"}},{"type":"render-lazy","lazy":"la"}]',
-		'item-open-input-changed/closed':
-			'settled | {"value":[],"entries":{"b":{"panel":{"change":1,"kind":"closing","extent":{"kind":"auto"},"starting":false}}}} | [{"type":"panel-command","item":"b","command":{"type":"measure-panel","change":1,"purpose":"closing"}}]',
-		'item-open-input-changed/controlled': 'settled | {} | []',
-		'item-open-input-changed/unknown': 'settled | {} | []',
 		'item-detached': 'settled | {"entries":{"order":"a"}} | []',
 		'item-detached/closed': 'settled | {"entries":{"order":"b"}} | []',
 		'item-detached/unknown': 'settled | {} | []',
@@ -348,21 +330,11 @@ const table: Record<Row, Record<ColumnName, string>> = {
 			'settled | {"hiddenUntilFound":true,"keepMounted":false,"entries":{"a":{"panel":{"panel":{"kind":"attached","panel":"pa","id":null,"hiddenUntilFound":true,"others":[]},"presence":{"kind":"attached","presence":"ra","keepMounted":true,"mounted":true}}},"b":{"panel":{"panel":{"kind":"attached","panel":"pb","id":null,"hiddenUntilFound":true,"others":[]},"presence":{"kind":"attached","presence":"rb","keepMounted":true,"mounted":true}}}}} | [{"type":"warn-root-kept-mounted"},{"type":"panel-command","item":"a","command":{"type":"mount-panel","presence":"ra"}}]',
 		'item-attached':
 			'settled | {"entries":{"order":"a,b,c","c":{"item":"c","value":"c","disabled":false,"trigger":{"kind":"unregistered"},"hiddenUntilFound":null,"keepMounted":null,"lazies":[],"panel":"closed"}}} | []',
-		'item-attached/opened':
-			'settled | {"value":["c"],"entries":{"order":"a,b,c","b":{"panel":{"change":1,"kind":"closing","extent":{"kind":"auto"},"starting":false}},"c":{"item":"c","value":"c","disabled":false,"trigger":{"kind":"unregistered"},"hiddenUntilFound":null,"keepMounted":null,"lazies":[],"panel":"open"}}} | [{"type":"panel-command","item":"b","command":{"type":"measure-panel","change":1,"purpose":"closing"}}]',
-		'item-attached/opened-controlled':
-			'settled | {"entries":{"order":"a,b,c","c":{"item":"c","value":"c","disabled":false,"trigger":{"kind":"unregistered"},"hiddenUntilFound":null,"keepMounted":null,"lazies":[],"panel":"closed"}}} | []',
 		'item-attached/again': 'settled | {} | []',
 		'item-input-changed': 'settled | {"entries":{"a":{"disabled":true}}} | []',
 		'item-input-changed/value':
 			'settled | {"entries":{"b":{"value":"z","panel":{"change":1,"kind":"closing","extent":{"kind":"auto"},"starting":false}}}} | [{"type":"panel-command","item":"b","command":{"type":"measure-panel","change":1,"purpose":"closing"}}]',
 		'item-input-changed/unknown': 'settled | {} | []',
-		'item-open-input-changed':
-			'settled | {"value":["a"],"entries":{"a":{"lazies":[{"lazy":"la","rendered":true}],"panel":{"change":1,"presence":{"kind":"attached","presence":"ra","keepMounted":false,"mounted":true},"kind":"opening","instant":false}},"b":{"panel":{"change":1,"kind":"closing","extent":{"kind":"auto"},"starting":false}}}} | [{"type":"panel-command","item":"a","command":{"type":"mount-panel","presence":"ra"}},{"type":"panel-command","item":"a","command":{"type":"measure-panel","change":1,"purpose":"opening"}},{"type":"panel-command","item":"b","command":{"type":"measure-panel","change":1,"purpose":"closing"}},{"type":"render-lazy","lazy":"la"}]',
-		'item-open-input-changed/closed':
-			'settled | {"value":[],"entries":{"b":{"panel":{"change":1,"kind":"closing","extent":{"kind":"auto"},"starting":false}}}} | [{"type":"panel-command","item":"b","command":{"type":"measure-panel","change":1,"purpose":"closing"}}]',
-		'item-open-input-changed/controlled': 'settled | {} | []',
-		'item-open-input-changed/unknown': 'settled | {} | []',
 		'item-detached': 'settled | {"entries":{"order":"a"}} | []',
 		'item-detached/closed': 'settled | {"entries":{"order":"b"}} | []',
 		'item-detached/unknown': 'settled | {} | []',
@@ -523,21 +495,11 @@ const table: Record<Row, Record<ColumnName, string>> = {
 			'proposing | {"hiddenUntilFound":true,"keepMounted":false,"entries":{"a":{"panel":{"panel":{"kind":"attached","panel":"pa","id":null,"hiddenUntilFound":true,"others":[]},"presence":{"kind":"attached","presence":"ra","keepMounted":true,"mounted":true}}},"b":{"panel":{"panel":{"kind":"attached","panel":"pb","id":null,"hiddenUntilFound":true,"others":[]},"presence":{"kind":"attached","presence":"rb","keepMounted":true,"mounted":true}}}}} | [{"type":"warn-root-kept-mounted"},{"type":"panel-command","item":"a","command":{"type":"mount-panel","presence":"ra"}}]',
 		'item-attached':
 			'proposing | {"entries":{"order":"a,b,c","c":{"item":"c","value":"c","disabled":false,"trigger":{"kind":"unregistered"},"hiddenUntilFound":null,"keepMounted":null,"lazies":[],"panel":"closed"}}} | []',
-		'item-attached/opened':
-			'proposing | {"value":["c"],"entries":{"order":"a,b,c","b":{"panel":{"change":1,"kind":"closing","extent":{"kind":"auto"},"starting":false}},"c":{"item":"c","value":"c","disabled":false,"trigger":{"kind":"unregistered"},"hiddenUntilFound":null,"keepMounted":null,"lazies":[],"panel":"open"}}} | [{"type":"panel-command","item":"b","command":{"type":"measure-panel","change":1,"purpose":"closing"}}]',
-		'item-attached/opened-controlled':
-			'proposing | {"entries":{"order":"a,b,c","c":{"item":"c","value":"c","disabled":false,"trigger":{"kind":"unregistered"},"hiddenUntilFound":null,"keepMounted":null,"lazies":[],"panel":"closed"}}} | []',
 		'item-attached/again': 'proposing | {} | []',
 		'item-input-changed': 'proposing | {"entries":{"a":{"disabled":true}}} | []',
 		'item-input-changed/value':
 			'proposing | {"entries":{"b":{"value":"z","panel":{"change":1,"kind":"closing","extent":{"kind":"auto"},"starting":false}}}} | [{"type":"panel-command","item":"b","command":{"type":"measure-panel","change":1,"purpose":"closing"}}]',
 		'item-input-changed/unknown': 'proposing | {} | []',
-		'item-open-input-changed':
-			'proposing | {"value":["a"],"entries":{"a":{"lazies":[{"lazy":"la","rendered":true}],"panel":{"change":1,"presence":{"kind":"attached","presence":"ra","keepMounted":false,"mounted":true},"kind":"opening","instant":false}},"b":{"panel":{"change":1,"kind":"closing","extent":{"kind":"auto"},"starting":false}}}} | [{"type":"panel-command","item":"a","command":{"type":"mount-panel","presence":"ra"}},{"type":"panel-command","item":"a","command":{"type":"measure-panel","change":1,"purpose":"opening"}},{"type":"panel-command","item":"b","command":{"type":"measure-panel","change":1,"purpose":"closing"}},{"type":"render-lazy","lazy":"la"}]',
-		'item-open-input-changed/closed':
-			'proposing | {"value":[],"entries":{"b":{"panel":{"change":1,"kind":"closing","extent":{"kind":"auto"},"starting":false}}}} | [{"type":"panel-command","item":"b","command":{"type":"measure-panel","change":1,"purpose":"closing"}}]',
-		'item-open-input-changed/controlled': 'proposing | {} | []',
-		'item-open-input-changed/unknown': 'proposing | {} | []',
 		'item-detached': 'proposing | {"entries":{"order":"a"}} | []',
 		'item-detached/closed': 'proposing | {"entries":{"order":"b"}} | []',
 		'item-detached/unknown': 'proposing | {} | []',
@@ -690,16 +652,10 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'defaults-input-changed/keep-mounted': 'destroyed | {} | []',
 		'defaults-input-changed/keep-mounted-ignored': 'destroyed | {} | []',
 		'item-attached': 'destroyed | {} | []',
-		'item-attached/opened': 'destroyed | {} | []',
-		'item-attached/opened-controlled': 'destroyed | {} | []',
 		'item-attached/again': 'destroyed | {} | []',
 		'item-input-changed': 'destroyed | {} | []',
 		'item-input-changed/value': 'destroyed | {} | []',
 		'item-input-changed/unknown': 'destroyed | {} | []',
-		'item-open-input-changed': 'destroyed | {} | []',
-		'item-open-input-changed/closed': 'destroyed | {} | []',
-		'item-open-input-changed/controlled': 'destroyed | {} | []',
-		'item-open-input-changed/unknown': 'destroyed | {} | []',
 		'item-detached': 'destroyed | {} | []',
 		'item-detached/closed': 'destroyed | {} | []',
 		'item-detached/unknown': 'destroyed | {} | []',
@@ -948,7 +904,7 @@ describe('accordion model', () => {
 
 	test('an item value that is an array is kept whole in a multiple accordion', () => {
 		const pair = ['section', 'details'];
-		const attached = run(initial, [{ type: 'item-attached', item: 'a', value: pair, disabled: false, open: false }]);
+		const attached = run(initial, [{ type: 'item-attached', item: 'a', value: pair, disabled: false }]);
 		const opened = run(attached, [...pressed('a', 0), { type: 'value-change-announced', proposal: 0 }], {
 			...context,
 			multiple: true,
@@ -1022,7 +978,7 @@ describe('accordion model', () => {
 	test('an item that renders while its value is already open starts open without an opening animation', () => {
 		const late = nextBrnAccordionState(
 			run(initial, [{ type: 'initialized', value: ['late'], hiddenUntilFound: false, keepMounted: null }]),
-			{ type: 'item-attached', item: 'x', value: 'late', disabled: false, open: false },
+			{ type: 'item-attached', item: 'x', value: 'late', disabled: false },
 			context,
 			panels,
 		);
@@ -1117,7 +1073,7 @@ describe('accordion model', () => {
 		expect(mounted(own, 'a')).toBe(false);
 		const searching = run(initial, [
 			{ type: 'initialized', value: [], hiddenUntilFound: true, keepMounted: null },
-			{ type: 'item-attached', item: 'a', value: 'a', disabled: false, open: false },
+			{ type: 'item-attached', item: 'a', value: 'a', disabled: false },
 			{ type: 'presence-attached', item: 'a', presence: 'ra', keepMounted: null },
 		]);
 		expect(mounted(searching, 'a')).toBe(true);
@@ -1127,16 +1083,19 @@ describe('accordion model', () => {
 		expect(mounted(visible, 'a')).toBe(false);
 	});
 
-	test('the open input of an item opens and closes it without asking or emitting', () => {
+	test('the value input of the accordion opens and closes an item without asking or emitting', () => {
 		const opened = nextBrnAccordionState(
 			starts['settled/items'],
-			{ type: 'item-open-input-changed', item: 'a', open: true },
+			{ type: 'value-input-changed', value: ['a'] },
 			context,
 			panels,
 		);
 		expect(JSON.stringify(opened.commands)).not.toMatch(/announce-|emit-/);
 		expect(brnAccordionValueOf(opened.state)).toEqual(['a']);
-		const both = run(starts['settled/items'], [{ type: 'item-open-input-changed', item: 'a', open: true }], {
+		const closed = nextBrnAccordionState(opened.state, { type: 'value-input-changed', value: [] }, context, panels);
+		expect(JSON.stringify(closed.commands)).not.toMatch(/announce-|emit-/);
+		expect(brnAccordionValueOf(closed.state)).toEqual([]);
+		const both = run(starts['settled/items'], [{ type: 'value-input-changed', value: ['b', 'a'] }], {
 			...context,
 			multiple: true,
 		});
