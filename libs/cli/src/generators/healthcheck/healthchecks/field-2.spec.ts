@@ -252,6 +252,21 @@ describe('field, forms, label, input and textarea healthcheck', () => {
 			expect(applied()).toBeUndefined();
 		});
 
+		it.each([
+			['BrnTextarea', 'textarea'],
+			['BrnInput', 'input'],
+		])('finds %s through forwardRef, and moves it there without inputs', async (name, lib) => {
+			const code = (inputs: string) =>
+				`@Directive({ hostDirectives: [{ directive: forwardRef(() => ${name})${inputs} }] })\nexport class Example {}`;
+			const before = [`import { ${name} } from '@spartan-ng/brain/${lib}';`];
+			const text = component(before, code(`, inputs: ['id']`));
+			expect(await rewrite(text)).toBe(text);
+			expect(await details()).toContainEqual(expect.stringContaining(`[${lib}-1x:host-directive-inputs]`));
+			expect(await rewrite(component(before, code('')))).toBe(
+				component([`import { ${name} } from '@spartan-ng/brain/${lib}-next';`], code('')),
+			);
+		});
+
 		it('finds it under an alias', async () => {
 			const text = component(
 				[`import { BrnTextarea as Area } from '@spartan-ng/brain/textarea';`],
@@ -289,7 +304,7 @@ describe('field, forms, label, input and textarea healthcheck', () => {
 				`import * as field from '@spartan-ng/helm/field';`,
 				`export const a = [field.HlmField, BrnInput, HlmTextarea];`,
 			],
-		])('with %s left, whatever the order of the imports', async (name, field, code) => {
+		])('with %s left, whatever the order of the imports', async (_, field, code) => {
 			const controls = [
 				`import { BrnInput } from '@spartan-ng/brain/input';`,
 				`import { HlmTextarea } from '@spartan-ng/helm/textarea';`,
@@ -300,7 +315,11 @@ describe('field, forms, label, input and textarea healthcheck', () => {
 			]) {
 				const text = component(imports, code);
 				tree.write(COMPONENT, text);
-				const left = ((await run()).issues ?? []).filter((issue) => issue.details.includes(`keeps the 1.x ${name},`));
+				const at = text.split('\n').indexOf(field) + 1;
+				const module = /'(.*)'/.exec(field)?.[1];
+				const left = ((await run()).issues ?? []).filter((issue) =>
+					issue.details.includes(`this file keeps the import from '${module}' on line ${at}: change that first.`),
+				);
 				expect(left.map((issue) => issue.details)).toEqual([
 					expect.stringMatching(/import from '@spartan-ng\/brain\/input': Left .*\[input-1x:entry-points\]$/i),
 					expect.stringMatching(/import from '@spartan-ng\/helm\/textarea': Left .*\[textarea-1x:entry-points\]$/i),
@@ -311,7 +330,159 @@ describe('field, forms, label, input and textarea healthcheck', () => {
 		});
 	});
 
-	describe('native-element: brnTextarea and hlmTextarea need a textarea', () => {
+	describe('the connected 1.x parts of a file move together or stay together', () => {
+		const A11Y = `import { BrnField, BrnFieldA11yService } from '@spartan-ng/brain/field';`;
+		const HELM_FIELD = `import { HlmFieldImports } from '@spartan-ng/helm/field';`;
+
+		/** Every named 1.x import stays, names each holding import with its line, and nothing is recorded. */
+		const expectHeld = async (text: string, holders: Record<string, number>) => {
+			tree.write(COMPONENT, text);
+			const { findings } = analyzeFieldFile(COMPONENT, text);
+			const imports = findings.filter((finding) => finding.found.startsWith('import from'));
+			expect(imports).toHaveLength(text.match(/^import .*spartan-ng/gm)?.length ?? 0);
+			expect(findings.filter((finding) => finding.fixable)).toEqual([]);
+			for (const finding of imports)
+				for (const [module, line] of Object.entries(holders)) {
+					if (finding.line === line) expect(finding.text).toContain('in one file only');
+					else expect(finding.text).toContain(`the import from '${module}' on line ${line}`);
+				}
+			expect(await fix()).toBe(text);
+			expect(applied()).toBeUndefined();
+		};
+
+		it.each([
+			['BrnTextarea', 'textarea'],
+			['BrnInput', 'input'],
+		])(
+			'keeps BrnFieldControlDescribedBy next to a mapped %s, and moves both after the entry changed',
+			async (name, lib) => {
+				const imports = [
+					`import { BrnFieldControlDescribedBy } from '@spartan-ng/brain/field';`,
+					`import { ${name} } from '@spartan-ng/brain/${lib}';`,
+				];
+				const code = (entry: string) =>
+					`@Directive({ hostDirectives: [${entry}, { directive: BrnFieldControlDescribedBy, inputs: ['aria-describedby'] }] })\nexport class Example {}`;
+				const text = component(imports, code(`{ directive: ${name}, inputs: ['id', 'forceInvalid', 'aria-invalid'] }`));
+				await expectHeld(text, { [`@spartan-ng/brain/${lib}`]: 2 });
+				expect(analyzeFieldFile(COMPONENT, text).findings).toContainEqual(
+					expect.objectContaining({
+						found: 'BrnFieldControlDescribedBy',
+						text: expect.stringContaining(
+							`Left while this file keeps the import from '@spartan-ng/brain/${lib}' on line 2.`,
+						),
+					}),
+				);
+
+				expect(await rewrite(component(imports, code(name)))).toBe(
+					component(
+						[`import { ${name} } from '@spartan-ng/brain/${lib}-next';`],
+						`@Directive({ hostDirectives: [${name}] })\nexport class Example {}`,
+					),
+				);
+				expect(applied()).toEqual(['field-forms']);
+			},
+		);
+
+		it('keeps the helm field and input while the brain field stays, and moves all three after it changed', async () => {
+			const rest = [HELM_FIELD, `import { HlmInput } from '@spartan-ng/helm/input';`];
+			await expectHeld(
+				component([A11Y, ...rest], `export const a = [BrnField, BrnFieldA11yService, HlmFieldImports, HlmInput];`),
+				{ '@spartan-ng/brain/field': 1 },
+			);
+
+			const code = `export const a = [BrnField, HlmFieldImports, HlmInput];`;
+			expect(await rewrite(component([FIELD_IMPORT, ...rest], code))).toBe(
+				component(
+					[
+						`import { BrnField } from '@spartan-ng/brain/field-next';`,
+						`import { HlmFieldImports } from '@spartan-ng/helm/field-next';`,
+						`import { HlmInput } from '@spartan-ng/helm/input-next';`,
+					],
+					code,
+				),
+			);
+			expect(applied()).toEqual(['field-forms']);
+		});
+
+		it('keeps the brain and helm label and brnLabel, inline and external, while the brain field stays', async () => {
+			const html = '<label brnLabel>A</label>';
+			tree.write(TEMPLATE, html);
+			await expectHeld(
+				component(
+					[
+						`import { BrnLabel } from '@spartan-ng/brain/label';`,
+						`import { HlmLabel } from '@spartan-ng/helm/label';`,
+						A11Y,
+					],
+					`@Component({ imports: [BrnLabel, HlmLabel, BrnField], template: '<label brnLabel>A</label>' })\nexport class Example { a = inject(BrnFieldA11yService); }`,
+				),
+				{ '@spartan-ng/brain/field': 3 },
+			);
+			expect(tree.read(TEMPLATE, 'utf-8')).toBe(html);
+			const details = (await run()).issues?.map((issue) => issue.details) ?? [];
+			expect(details).toContainEqual(
+				`${TEMPLATE}:1 <label brnLabel: Left while ${COMPONENT} keeps the import from '@spartan-ng/brain/field' on line 3. [label-1x:selector]`,
+			);
+		});
+
+		it.each([
+			['BrnTextarea', 'textarea'],
+			['BrnInput', 'input'],
+		])('keeps the helm field while a mapped %s stays', async (name, lib) => {
+			await expectHeld(
+				component(
+					[HELM_FIELD, `import { ${name} } from '@spartan-ng/brain/${lib}';`],
+					`@Directive({ hostDirectives: [{ directive: ${name}, inputs: ['id'] }] })\nclass Control {}\nexport const a = [HlmFieldImports, Control];`,
+				),
+				{ [`@spartan-ng/brain/${lib}`]: 2 },
+			);
+		});
+
+		it('names every holding import', async () => {
+			await expectHeld(
+				component(
+					[A11Y, HELM_FIELD, `import { BrnInput } from '@spartan-ng/brain/input';`],
+					`@Directive({ hostDirectives: [{ directive: BrnInput, inputs: ['id'] }] })\nclass Control { a = [BrnField, BrnFieldA11yService, HlmFieldImports]; }`,
+				),
+				{ '@spartan-ng/brain/field': 1, '@spartan-ng/brain/input': 3 },
+			);
+		});
+
+		it('keeps the show-on-dirty matcher the 1.x parts read, and still moves the form control types', async () => {
+			const code = `export const a = [BrnField, BrnFieldA11yService, provideErrorStateMatcher(ShowOnDirtyErrorStateMatcher)];`;
+			const fixed = await rewrite(
+				component(
+					[
+						A11Y,
+						`import { ChangeFn, provideErrorStateMatcher, ShowOnDirtyErrorStateMatcher } from '@spartan-ng/brain/forms';`,
+					],
+					`${code}\nexport let c: ChangeFn<string>;`,
+				),
+			);
+			expect(fixed).toBe(
+				component(
+					[
+						A11Y,
+						`import { provideErrorStateMatcher, ShowOnDirtyErrorStateMatcher } from '@spartan-ng/brain/forms';`,
+						`import { BrnFormControlChangeFn } from '@spartan-ng/brain/form-control-next';`,
+					],
+					`${code}\nexport let c: BrnFormControlChangeFn<string>;`,
+				),
+			);
+			expect(await fix()).toBe(fixed);
+			expect(applied()).toBeUndefined();
+		});
+
+		it('is not held by a forms import that stays', async () => {
+			const code = `export const a = [BrnField, createStateTracker];`;
+			const forms = `import { createStateTracker } from '@spartan-ng/brain/forms';`;
+			expect(await rewrite(component([FIELD_IMPORT, forms], code))).toBe(
+				component([`import { BrnField } from '@spartan-ng/brain/field-next';`, forms], code),
+			);
+		});
+	});
+
+	describe('native-element: the control attributes need a native element', () => {
 		it('reports both on other elements, in external and inline templates', async () => {
 			tree.write(TEMPLATE, '<textarea hlmTextarea></textarea>\n<div hlmTextarea contenteditable></div>');
 			const text = component(
@@ -330,6 +501,58 @@ describe('field, forms, label, input and textarea healthcheck', () => {
 			expect(details).toContainEqual(expect.stringContaining('<app-editor brnTextarea: Put the attribute'));
 			expect(await fix()).toBe(text);
 			expect(applied()).toBeUndefined();
+		});
+
+		it('reports brnInput and hlmInput on other elements than input and textarea', async () => {
+			tree.write(TEMPLATE, '<input hlmInput /><textarea brnInput></textarea>\n<div hlmInput></div><app-x brnInput />');
+			const details = (await run()).issues?.map((issue) => issue.details) ?? [];
+			expect(details).toEqual([
+				expect.stringMatching(
+					new RegExp(`^${TEMPLATE}:2 <div hlmInput: Put the attribute .*\\[input-1x:native-element\\]$`),
+				),
+				expect.stringMatching(
+					new RegExp(`^${TEMPLATE}:2 <app-x brnInput: Put the attribute .*\\[input-1x:native-element\\]$`),
+				),
+			]);
+			expect(applied()).toBeUndefined();
+		});
+
+		it.each([
+			['a comment', COMPONENT, `/** never write <div hlmTextarea> or <div hlmInput> */\nexport const a = 1;`],
+			['a string', COMPONENT, `export const doc = '<app-x hlmTextarea></app-x><app-x hlmInput></app-x>';`],
+			[
+				'a template property outside @Component',
+				COMPONENT,
+				`export const a = { template: '<div hlmTextarea></div>' };`,
+			],
+			[
+				'an HTML comment',
+				TEMPLATE,
+				`<!-- <div hlmTextarea></div>\n<div hlmInput></div> -->\n<textarea hlmTextarea></textarea>`,
+			],
+			[
+				'an HTML comment of an inline template',
+				COMPONENT,
+				'@Component({ template: `<!-- <div hlmTextarea></div> --><textarea hlmTextarea></textarea>` })\nexport class Example {}',
+			],
+		])('does not read %s, and records the rewrite', async (_, file, text) => {
+			tree.write(file, text);
+			expect((await run()).issues ?? []).toEqual([]);
+			expect(applied()).toEqual(['field-forms']);
+		});
+
+		it('keeps the line after a comment, and reads a template with an expression in it', () => {
+			const lines = (file: string, text: string) =>
+				analyzeFieldFile(file, text).findings.map(({ line, found }) => [line, found]);
+			expect(lines(TEMPLATE, '<!-- <div hlmTextarea>\n -->\n<div hlmTextarea></div>')).toEqual([
+				[3, '<div hlmTextarea'],
+			]);
+			expect(
+				lines(
+					COMPONENT,
+					'/** <div hlmInput> */\n@Component({\n\ttemplate: `${before}\n<div hlmInput></div>`,\n})\nclass A {}',
+				),
+			).toEqual([[4, '<div hlmInput']]);
 		});
 	});
 

@@ -252,22 +252,31 @@ The health check in `../healthchecks/field-2.ts` (and the `migrate-field-forms` 
   reported with the `step` of its agent row. The forms import keeps the names it cannot move
   (`ErrorStateMatcher` and a custom matcher's `provideErrorStateMatcher`, which keep working and are only a
   warning; the state trackers and `ControlState`, reported with their step) and loses the rest.
-- The input and textarea imports stay, and are reported, in two cases. In a file that keeps its 1.x `BrnField`
-  or `HlmField` import, because a 1.x field does not connect to a 2.x control. And the brain import stays where a
-  `hostDirectives` entry lists inputs or outputs of `BrnInput` or `BrnTextarea`
-  (`input-1x:host-directive-inputs`, `textarea-1x:host-directive-inputs`).
-- `textarea-1x:native-element`: `brnTextarea` and `hlmTextarea` on an element other than a `textarea` are
-  reported, in inline and external templates.
+- The connected 1.x parts of a file move together or stay together: the brain and helm field,
+  `BrnFieldControlDescribedBy`, the label, the input, the textarea and the `brnLabel` attribute of the
+  component's template. A 1.x part does not connect to a 2.x part. An import holds the file when one of its
+  names has no counterpart, when it is not a named import, or when a `hostDirectives` entry lists inputs or
+  outputs of `BrnInput` or `BrnTextarea`, also through `forwardRef` (`input-1x:host-directive-inputs`,
+  `textarea-1x:host-directive-inputs`). Each report names the import that holds the file and its line. Once
+  that import is changed, the next run moves the whole file.
+- The forms import never holds a file, and its other names move as before. Only
+  `provideErrorStateMatcher(ShowOnDirtyErrorStateMatcher)` stays in a file that is held, because the 1.x parts
+  read it.
+- Limit: the rule looks at one file. Where a 1.x field in one file wraps a 1.x control from another, one can
+  move while the other stays, so move those files by hand at the same time.
+- `input-1x:native-element` and `textarea-1x:native-element`: `brnInput` and `hlmInput` on an element other than
+  an `input` or a `textarea`, and `brnTextarea` and `hlmTextarea` on an element other than a `textarea`, are
+  reported. Only template text is read: external templates, and the literals of `template` in a `@Component`
+  decorator, without HTML comments.
 - `forms-1x:value-accessor-types`: `ChangeFn` and `TouchFn` become `BrnFormControlChangeFn` and
   `BrnFormControlTouchFn` from `form-control-next`.
 - `field-1x:show-on-dirty` and `forms-1x:show-on-dirty`: `provideErrorStateMatcher(ShowOnDirtyErrorStateMatcher)`
   becomes `provideBrnFieldConfig({ validationMode: 'onChange' })`; the imports that are no longer used go.
   `ShowOnDirtyErrorStateMatcher` used any other way is reported.
 - `field-1x:brn-field-control-described-by`: `BrnFieldControlDescribedBy` is removed from `hostDirectives`
-  and `imports`, with its import. Used any other way, or in a file that keeps the 1.x field import, it is
-  reported.
+  and `imports`, with its import. Used any other way, or in a file that is held, it is reported.
 - `label-1x:selector`: the `brnLabel` attribute becomes `brnFieldLabel`, in inline and external templates,
-  unless the component keeps the 1.x label import.
+  unless an import holds the component.
 - `field-1x:error-timing`: when a file imports `@spartan-ng/brain/field`, `@spartan-ng/brain/forms` or the
   helm `field`, `provideBrnFieldConfig({ validationMode: 'onBlur' })` is added once to the providers of
   each application config (an `ApplicationConfig` object, or the providers given to `bootstrapApplication`;
