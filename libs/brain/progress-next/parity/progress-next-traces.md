@@ -366,9 +366,6 @@ Layers: **browser** is a directive test (`libs/brain/progress-next/src/lib/*.spe
    The brain indicator sets no width while indeterminate (`prg-4`). The helm indicator gets `w-full` and `animate-indeterminate` instead; the Playwright test measures that it is as wide as the track and animates.
 2. `ng-prg-2` **clamps instead of throwing when the value is out of bounds or max is negative** (browser)
    This trace described 1.x, which threw. The rewrite follows Base UI and clamps, so the trace now says what replaced it; the 1.x tests that expect the error are `old-prg-6` and `old-prg-7`, both breaking changes with a migration row.
-3. `ng-prg-3` **mirrors data-state, data-value and data-max on the indicator** (browser)
-   The indicator mirrors the root's status with Base UI's `data-indeterminate`, `data-progressing` or `data-complete`, which replace
-   `data-state` (migration `progress-1x:data-state`), and keeps `data-value` and `data-max`. `data-value` is the clamped value.
 
 ## Not applicable
 
@@ -391,6 +388,8 @@ Layers: **browser** is a directive test (`libs/brain/progress-next/src/lib/*.spe
 17. `mtr-30` **accepts a render function** (react-only: MeterValue.test.tsx, children as a render function)
 18. `mtr-31` **passes updated arguments to the render function when value changes** (react-only: MeterValue.test.tsx, children as a render function)
 19. `ngprg-52` **should update aria values, indicator width and the state value when setValue is called** (progress-state.test.ts: ng-primitives' writable state API; our value is only an input)
+20. `ng-prg-3` **mirrors data-state, data-value and data-max on the indicator** (not applicable: 2.x has no `data-state`, as in Base UI)
+    An intended difference (migration `progress-1x:data-state`). Base UI's `progress/root/stateAttributesMapping.ts` maps the status to `data-progressing`, `data-complete` or `data-indeterminate` and to nothing else, and these replace `data-state`. `data-value` and `data-max` stay on the indicator and stay under test: "mirrors the status, data-value and data-max of the root on the indicator, without data-state" in `brn-progress.spec.ts`. `data-value` is the clamped value.
 
 ## 1.x
 
@@ -400,7 +399,7 @@ Every 1.x test of the progress, once, under its spec file, with its title word f
 
 1. `old-prg-1` **should initialize with default values and set aria attributes** (browser)
 2. `old-prg-2` **should display "indeterminate" state when value is null or undefined** (browser; breaking progress-1x:indeterminate-valuetext)
-   The state is still `indeterminate` for `null` and `undefined` (tested with `ng-prg-3`). The test also expects no `aria-valuetext`, and that changes: it is "indeterminate progress", as in Base UI (`prg-13`).
+   The state is still `indeterminate` for `null` and `undefined` (`null` in `prg-13`; both in "mirrors the status, data-value and data-max of the root on the indicator, without data-state" in `brn-progress.spec.ts`). The test also expects no `aria-valuetext`, and that changes: it is "indeterminate progress", as in Base UI (`prg-13`).
 3. `old-prg-3` **should set aria attributes based on provided value and max** (browser)
 4. `old-prg-4` **should set state to "complete" when value equals max** (browser)
 5. `old-prg-5` **should set state to "loading" when value is within bounds and not equal to max** (browser)

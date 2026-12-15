@@ -78,7 +78,7 @@ describe('BrnProgress', () => {
 			expect(indicator.style.width).toBe('');
 		});
 
-		it('mirrors the status, data-value and data-max of the root on the indicator, without data-state [ng-prg-3]', async () => {
+		it('mirrors the status, data-value and data-max of the root on the indicator, without data-state', async () => {
 			const { root, indicator, set } = await renderProgress({ value: 30 });
 			for (const part of [root, indicator]) {
 				expect(status(part)).toBe('data-progressing');
