@@ -38,6 +38,10 @@ export function provideBrnDialogBackdrop(
 
 const family = provideBrnPopoverFamily('brnDialog');
 
+function optionalBoolean(value: unknown): boolean | undefined {
+	return value === undefined ? undefined : booleanAttribute(value);
+}
+
 @Directive({
 	selector: '[brnDialog],brn-dialog',
 	exportAs: 'brnDialog',
@@ -60,26 +64,32 @@ export class BrnDialog {
 	private readonly _popover = inject(BrnPopover);
 	private readonly _config = injectBrnDialogConfig();
 	private readonly _nesting = inject(BrnDialogNesting);
-	public readonly disablePointerDismissal = input<boolean, unknown>(this._config.disablePointerDismissal, {
-		transform: booleanAttribute,
+	public readonly disablePointerDismissal = input<boolean | undefined, unknown>(undefined, {
+		transform: optionalBoolean,
 	});
-	public readonly closeOnEscape = input<boolean, unknown>(this._config.closeOnEscape, { transform: booleanAttribute });
+	public readonly closeOnEscape = input<boolean | undefined, unknown>(undefined, { transform: optionalBoolean });
 	public readonly initialFocus = input<BrnInitialFocus>(true);
-	public readonly dialogRole = input<BrnDialogRole>(this._config.role);
-	public readonly triggerRemoved = input<BrnDialogTriggerRemoved>(this._config.triggerRemoved);
+	public readonly dialogRole = input<BrnDialogRole | undefined>(undefined);
+	public readonly triggerRemoved = input<BrnDialogTriggerRemoved | undefined>(undefined);
+	public readonly settings = {
+		disablePointerDismissal: computed(() => this.disablePointerDismissal() ?? this._config.disablePointerDismissal),
+		closeOnEscape: computed(() => this.closeOnEscape() ?? this._config.closeOnEscape),
+		role: computed(() => this.dialogRole() ?? this._config.role),
+		triggerRemoved: computed(() => this.triggerRemoved() ?? this._config.triggerRemoved),
+	};
 
 	public readonly api = this._popover.api;
 	public readonly isOpen = this._popover.isOpen;
 
 	constructor() {
 		this._popover.behavior.use({
-			closeOnEscape: () => this.closeOnEscape(),
-			closeOnOutsidePress: () => !this.disablePointerDismissal() && this._nesting.count() === 0,
-			closeOnFocusOut: () => !this.disablePointerDismissal(),
+			closeOnEscape: () => this.settings.closeOnEscape(),
+			closeOnOutsidePress: () => !this.settings.disablePointerDismissal() && this._nesting.count() === 0,
+			closeOnFocusOut: () => !this.settings.disablePointerDismissal(),
 			initialFocus: () => this.initialFocus(),
-			role: () => this.dialogRole(),
+			role: () => this.settings.role(),
 			modalScrollLock: () => 'immediate',
-			ownerRemoved: () => brnDialogOwnerRemoved(this.triggerRemoved()),
+			ownerRemoved: () => brnDialogOwnerRemoved(this.settings.triggerRemoved()),
 		});
 	}
 }

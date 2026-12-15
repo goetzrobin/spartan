@@ -26,7 +26,6 @@ export {
 } from './lib/brn-dialog';
 export {
 	BRN_DIALOG_DEFAULTS,
-	injectBrnDialogConfig,
 	provideBrnDialogConfig,
 	type BrnDialogConfig,
 	type BrnDialogRole,

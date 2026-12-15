@@ -1,8 +1,8 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Directive, Injector, inject, signal, viewChild } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { userEvent } from 'vitest/browser';
-import { BrnDialogImports, BrnDialogService, provideBrnDialogConfig } from '../index';
+import { BrnDialog, BrnDialogImports, BrnDialogService, provideBrnDialogConfig } from '../index';
 import { find, get, settle } from './brn-dialog-testing';
 
 @Component({
@@ -53,6 +53,39 @@ class DefaultHost {}
 	`,
 })
 class ComponentConfigHost {}
+
+@Directive({
+	selector: '[brnTestInnerConfig]',
+	providers: [provideBrnDialogConfig({ closeOnEscape: undefined, role: 'alertdialog' })],
+})
+class InnerConfig {
+	public readonly injector = inject(Injector);
+}
+
+@Component({
+	imports: [BrnDialogImports, InnerConfig],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div brnTestInnerConfig>
+			<div
+				brnDialog
+				#dialog="brnDialog"
+				[closeOnEscape]="closeOnEscape()"
+				[disablePointerDismissal]="disablePointerDismissal()"
+				[dialogRole]="role()"
+				[triggerRemoved]="triggerRemoved()"
+			></div>
+		</div>
+	`,
+})
+class SettingsHost {
+	public readonly closeOnEscape = signal<boolean | undefined>(undefined);
+	public readonly disablePointerDismissal = signal<boolean | undefined>(undefined);
+	public readonly role = signal<'dialog' | 'alertdialog' | undefined>(undefined);
+	public readonly triggerRemoved = signal<'keep' | 'close' | undefined>(undefined);
+	public readonly dialog = viewChild.required(BrnDialog);
+	public readonly inner = viewChild.required(InnerConfig);
+}
 
 const isModal = (id: string) => get(id).getAttribute('aria-modal') === 'true';
 const pageInert = () => get('page').closest('[inert]') !== null;
@@ -119,6 +152,45 @@ describe('provideBrnDialogConfig', () => {
 		await userEvent.keyboard('{Escape}');
 		await settle(fixture);
 		expect(find('dialog')).not.toBeNull();
+		fixture.destroy();
+	});
+
+	it('inherits each key that a nested configuration does not set, and an unset input takes it', async () => {
+		TestBed.configureTestingModule({
+			providers: [
+				provideBrnDialogConfig({ closeOnEscape: false, disablePointerDismissal: true, triggerRemoved: 'close' }),
+			],
+		});
+		const fixture = TestBed.createComponent(SettingsHost);
+		await settle(fixture);
+		const host = fixture.componentInstance;
+		const settings = () => {
+			const { closeOnEscape, disablePointerDismissal, role, triggerRemoved } = host.dialog().settings;
+			return [closeOnEscape(), disablePointerDismissal(), role(), triggerRemoved()];
+		};
+		expect(settings()).toEqual([false, true, 'alertdialog', 'close']);
+		host.closeOnEscape.set(true);
+		host.disablePointerDismissal.set(false);
+		host.role.set('dialog');
+		host.triggerRemoved.set('keep');
+		await settle(fixture);
+		expect(settings()).toEqual([true, false, 'dialog', 'keep']);
+		fixture.destroy();
+	});
+
+	it('gives a dialog of the service the configuration of its injector, per key', async () => {
+		TestBed.configureTestingModule({ providers: [provideBrnDialogConfig({ modal: false })] });
+		const fixture = TestBed.createComponent(SettingsHost);
+		await settle(fixture);
+		const injector = fixture.componentInstance.inner().injector;
+		TestBed.inject(BrnDialogService).open(Plain, { injector });
+		await settle(fixture);
+		const dialog = document.querySelector('[role="alertdialog"]');
+		expect(dialog).not.toBeNull();
+		expect(dialog?.getAttribute('aria-modal')).not.toBe('true');
+		await userEvent.keyboard('{Escape}');
+		await settle(fixture);
+		expect(find('plain')).toBeNull();
 		fixture.destroy();
 	});
 });

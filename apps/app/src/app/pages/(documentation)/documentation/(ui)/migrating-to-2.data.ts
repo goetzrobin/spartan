@@ -3863,6 +3863,15 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				note: 'A trigger outside its tooltip takes delay and closeDelay from the config providers above the trigger, not from those above the tooltip.',
 			},
 			{
+				id: 'config-null-delay',
+				kind: 'behaviour',
+				lib: 'both',
+				from: null,
+				to: 'a delay of null means not set',
+				by: 'notice',
+				note: 'A trigger whose delay or closeDelay is null or undefined takes the value from the config, or the default when no config sets it.',
+			},
+			{
 				id: 'config-group',
 				kind: 'behaviour',
 				lib: 'both',

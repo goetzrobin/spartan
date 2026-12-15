@@ -206,6 +206,22 @@ const LIB_LABEL = { brain: 'brain', helm: 'helm', both: 'brain, helm' } as const
 			</p>
 
 			<p class="${hlmP}">
+				A delay that is
+				<code class="${hlmCode}">null</code>
+				or
+				<code class="${hlmCode}">undefined</code>
+				on a tooltip trigger, a hover card trigger or a navigation menu means not set, so the config applies.
+			</p>
+
+			<p class="${hlmP}">
+				The dialog and the sheet have no helm config. Set their defaults with
+				<code class="${hlmCode}">provideBrnDialogConfig</code>
+				, for example for
+				<code class="${hlmCode}">closeOnEscape</code>
+				. A dialog that you open with the service takes them too.
+			</p>
+
+			<p class="${hlmP}">
 				The options that a directive passes to
 				<code class="${hlmCode}">injectBrnPopover</code>
 				win over every config, and only the input wins over them. Use them for a value that your component always needs.
