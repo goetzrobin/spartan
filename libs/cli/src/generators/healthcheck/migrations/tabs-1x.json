@@ -32,10 +32,10 @@
 			"kind": "input",
 			"lib": "both",
 			"from": "the trigger and content value is the directive input: brnTabsTrigger=\"a\" and brnTabsContent=\"a\" (helm: hlmTabsTrigger=\"a\" and hlmTabsContent=\"a\")",
-			"to": "the trigger and content value is the value input: brnTabsTrigger value=\"a\" and brnTabsContent value=\"a\" (helm: hlmTabsTrigger value=\"a\" and hlmTabsContent value=\"a\")",
-			"by": "agent",
-			"note": "As the value prop of Tabs.Tab and Tabs.Panel in Base UI. The selectors stay.",
-			"step": "Move the value from brnTabsTrigger=\"x\" or [brnTabsTrigger]=\"x\", and from brnTabsContent=\"x\" or [brnTabsContent]=\"x\" (helm: hlmTabsTrigger, hlmTabsContent), to value=\"x\" or [value]=\"x\" on the same element."
+			"to": "the trigger and panel value is the value input: brnTabsTrigger value=\"a\" and brnTabsPanel value=\"a\" (helm: hlmTabsTrigger value=\"a\" and hlmTabsContent value=\"a\")",
+			"by": "script",
+			"note": "As the value prop of Tabs.Tab and Tabs.Panel in Base UI. The trigger keeps its selector; the content part is brnTabsPanel in brain.",
+			"step": "Move the value from brnTabsTrigger=\"x\" or [brnTabsTrigger]=\"x\", and from brnTabsContent=\"x\" or [brnTabsContent]=\"x\" (helm: hlmTabsTrigger, hlmTabsContent), to value=\"x\" or [value]=\"x\" on the same element. The brain content is also renamed to brnTabsPanel."
 		},
 		{
 			"id": "helm-tab-optional",
@@ -62,7 +62,7 @@
 			"from": "a tab value is a string",
 			"to": "a tab value is any value; triggers and contents are matched with ===",
 			"by": "nothing",
-			"note": "As Base UI. BrnTabs, BrnTabsTrigger and BrnTabsContent take the value type as a type parameter."
+			"note": "As Base UI. BrnTabs, BrnTabsTrigger and BrnTabsPanel take the value type as a type parameter."
 		},
 		{
 			"id": "generated-ids",
@@ -279,6 +279,17 @@
 			"by": "agent",
 			"note": "As Base UI's Tabs.Tab.",
 			"step": "Replace [data-state=active] with [data-active] and [data-state=inactive] with :not([data-active]) (Tailwind: data-active:)."
+		},
+		{
+			"id": "content-part",
+			"kind": "selector",
+			"lib": "brain",
+			"from": "brnTabsContent and brnTabsContentLazy, with their classes",
+			"to": "brnTabsPanel and brnTabsPanelLazy, with their classes",
+			"by": "script",
+			"note": "As Tabs.Panel in Base UI. Helm keeps its Content names, and the generated ids and the CSS variables keep theirs.",
+			"step": "Rename brnTabsContent to brnTabsPanel in templates and classes, and brnTabsContentLazy to brnTabsPanelLazy.",
+			"example": "brain-parts"
 		}
 	]
 }

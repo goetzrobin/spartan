@@ -28,6 +28,16 @@
 			"step": "Wrap the trigger in a tooltip root and move the text into the tooltip content part. A signal in the content updates while the tooltip is open."
 		},
 		{
+			"id": "content-component",
+			"kind": "symbol",
+			"lib": "brain",
+			"from": "BrnTooltipContent, the component that the trigger creates",
+			"to": "BrnTooltipPopup, a part you write inside *brnTooltipPortal",
+			"by": "agent",
+			"note": "As Tooltip.Popup in Base UI. Helm names the part hlmTooltipContent.",
+			"step": "Remove the import of BrnTooltipContent. Write the text in <div brnTooltipPopup *brnTooltipPortal> inside the tooltip root."
+		},
+		{
 			"id": "default-options",
 			"kind": "symbol",
 			"lib": "brain",

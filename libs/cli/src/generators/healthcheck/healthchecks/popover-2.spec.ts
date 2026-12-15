@@ -100,7 +100,7 @@ describe('popover 2.0 healthcheck', () => {
 		);
 		expect(fixed).toContain(`<button brnPopoverTrigger [attr.type]="kind" class="data-popup-open:bg-accent">`);
 		expect(fixed).toContain(
-			`<div *brnPopoverPortal="let ctx" brnPopoverContent class="data-open:animate-in data-closed:animate-out">`,
+			`<div *brnPopoverPortal="let ctx" brnPopoverPopup class="data-open:animate-in data-closed:animate-out">`,
 		);
 		expect(fixed).toContain(`(click)="pop.api.open()"`);
 		expect((await run()).status).toBe(HealthcheckStatus.Success);
@@ -241,9 +241,9 @@ describe('popover 2.0 healthcheck', () => {
 		const portal = `<div hlmPopover><hlm-popover-content *hlmPopoverPortal="let ctx"><input name="a" ngModel /></hlm-popover-content></div>`;
 		expect(rowsFound(`<form #f="ngForm">${portal}</form>`)).toEqual(['form-isolation']);
 		expect(rowsFound(`<form></form>${portal}`)).toEqual([]);
-		expect(rowsFound(`<form><ng-template brnPopoverPortal><div brnPopoverContent></div></ng-template></form>`)).toEqual(
-			['form-isolation'],
-		);
+		expect(rowsFound(`<form><ng-template brnPopoverPortal><div brnPopoverPopup></div></ng-template></form>`)).toEqual([
+			'form-isolation',
+		]);
 	});
 
 	it('leaves brain-only rows alone on a helm popover', () => {
@@ -257,7 +257,7 @@ describe('popover 2.0 healthcheck', () => {
 			<button [type]="kind" class="data-[state=open]:bg-accent"></button>
 			<brn-popover #pop [open]="isOpen()" (openChange)="isOpen.set($event)" [alignOffset]="4" [modal]="true">
 				<button brnPopoverTrigger type="submit" id="t" class="data-popup-open:bg-accent"></button>
-				<div *brnPopoverPortal="let ctx" brnPopoverContent id="c" class="data-open:animate-in">
+				<div *brnPopoverPortal="let ctx" brnPopoverPopup id="c" class="data-open:animate-in">
 					<button (click)="ctx.close(); pop.api.open()"></button>
 				</div>
 			</brn-popover>

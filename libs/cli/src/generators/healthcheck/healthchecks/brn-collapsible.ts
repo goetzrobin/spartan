@@ -2,6 +2,7 @@ import { visitNotIgnoredFiles } from '@nx/devkit';
 import { migrateCollapsibleGenerator } from '../../migrate-collapsible/generator';
 import { HELM_COLLAPSIBLE_FILES } from '../../migrate-collapsible/helm-collapsible-files';
 import { type Healthcheck, HealthcheckSeverity } from '../healthchecks';
+import { usesOnlyBrain } from '../utils/rewrite-files';
 
 export const brainCollapsibleHealthcheck: Healthcheck = {
 	name: 'Brain Collapsible',
@@ -14,6 +15,10 @@ export const brainCollapsibleHealthcheck: Healthcheck = {
 
 			// skip the Helm Collapsible and Trace implementations
 			if (HELM_COLLAPSIBLE_FILES.some((name) => file.endsWith(name))) {
+				return;
+			}
+
+			if (usesOnlyBrain(tree, file, 'collapsible')) {
 				return;
 			}
 

@@ -1,0 +1,6 @@
+{
+	"brain-parts": {
+		"before": "import { ChangeDetectionStrategy, Component } from '@angular/core';\nimport { BrnCollapsible, BrnCollapsibleContent, BrnCollapsibleTrigger } from '@spartan-ng/brain/collapsible';\n\n@Component({\n\tselector: 'spartan-collapsible-parts',\n\timports: [BrnCollapsible, BrnCollapsibleContent, BrnCollapsibleTrigger],\n\tchangeDetection: ChangeDetectionStrategy.OnPush,\n\ttemplate: `\n\t\t<div brnCollapsible>\n\t\t\t<button brnCollapsibleTrigger>Toggle</button>\n\t\t\t<div brnCollapsibleContent>Details</div>\n\t\t</div>\n\t`,\n})\nexport class CollapsibleParts {}\n",
+		"after": "import { ChangeDetectionStrategy, Component } from '@angular/core';\nimport { BrnCollapsible, BrnCollapsiblePanel, BrnCollapsibleTrigger } from '@spartan-ng/brain/collapsible-next';\n\n@Component({\n\tselector: 'spartan-collapsible-parts',\n\timports: [BrnCollapsible, BrnCollapsiblePanel, BrnCollapsibleTrigger],\n\tchangeDetection: ChangeDetectionStrategy.OnPush,\n\ttemplate: `\n\t\t<div brnCollapsible>\n\t\t\t<button brnCollapsibleTrigger>Toggle</button>\n\t\t\t<div brnCollapsiblePanel>Details</div>\n\t\t</div>\n\t`,\n})\nexport class CollapsibleParts {}\n"
+	}
+}

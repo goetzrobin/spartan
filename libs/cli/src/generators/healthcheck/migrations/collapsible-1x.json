@@ -102,6 +102,17 @@
 			"by": "agent",
 			"note": "As Base UI.",
 			"step": "Replace [data-state=open] with [data-open] and [data-state=closed] with [data-closed] (Tailwind: data-open: and data-closed:); on the trigger [data-panel-open] works as well."
+		},
+		{
+			"id": "content-part",
+			"kind": "selector",
+			"lib": "brain",
+			"from": "brnCollapsibleContent, <brn-collapsible-content>, with their classes",
+			"to": "brnCollapsiblePanel, <brn-collapsible-panel>, with their classes",
+			"by": "script",
+			"note": "As Collapsible.Panel in Base UI. Helm keeps its Content names, and the generated ids and the CSS variables keep theirs.",
+			"step": "Rename brnCollapsibleContent to brnCollapsiblePanel in templates and classes.",
+			"example": "brain-parts"
 		}
 	]
 }

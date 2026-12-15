@@ -81,6 +81,21 @@ a row alone: each 1.x test has a port in the rewrite, and where a port asserts a
 names the row (`data-disabled-empty`, in `libs/brain/button-next/parity/button-traces.md`). No health check
 reads it yet.
 
+## The brain content parts are Popup and Panel
+
+Brain names its parts as Base UI does; helm keeps the Content names of shadcn. The health check in
+`../healthchecks/brain-parts-2.ts` writes the new names in templates and TypeScript, on brain 2.0 and
+before that in the files that import the `-next` entry point of the library. In 1.x the popover, dialog,
+alert dialog, sheet and hover card content was a template (`*brnDialogContent`): it becomes the portal with
+the popup on one element. A `<ng-template brnDialogContent>` and a `class:` in the microsyntax are
+reported, because they need an element or a class of your own. It also moves the value of a tabs trigger and
+content to `value`. Its rows are `content-structural` (popover), `content-part` (dialog, accordion,
+collapsible, tabs), `brain-content-portal` (sheet) and `trigger-value` (tabs). The hover card has no map.
+A `*brnSheetContent` that becomes a popup also gets the side the sheet had in 1.x.
+It runs before the older `*brnXContent` to `*hlmXPortal` check, which takes only what is left: helm elements.
+The older checks that move the brain dialog, alert dialog, popover and sheet triggers and the brain collapsible
+to helm leave a component alone on brain 2.0 when it imports the brain library and no helm part of it.
+
 ## Anchored popups get a positioner (the `-next` overlays)
 
 For users of the `-next` brain directives and of helm `-next` overlays.
@@ -90,7 +105,7 @@ positioner element it creates, as Base UI's Positioner part does:
 
     container (body or your portal container)
     └─ <brn-popover-positioner data-brn-popover-positioner role="presentation">   ← placed and moved
-       └─ your content (brnPopoverContent, brnTooltipContent, …)   ← the popup
+       └─ your content (brnPopoverPopup, brnTooltipPopup, …)   ← the popup
 
 Anchored popups are popover, tooltip, hover card, menu, context menu, menubar and navigation menu.
 Modal surfaces (dialog, alert dialog, sheet, drawer) have no positioner.
@@ -102,7 +117,7 @@ top: 0` and is moved with `transform: translate(…)` (`left`/`top` for the navi
   popover with a viewport). `z-index`, `data-anchor-hidden:*` rules and transitions of the position go
   on it: a `z-index` on the popup no longer competes with the page, because the positioner is its
   stacking context. Give the class through the content's `positionerClass` input (on
-  `brnPopoverContent`, `brnTooltipContent`, `brnHoverCardContent`, `brnMenuContent` and
+  `brnPopoverPopup`, `brnTooltipPopup`, `brnHoverCardPopup`, `brnMenuPopup` and
   `brnNavigationMenuPopup`), or provide a default with `provideBrnPopoverPositionerClass(...)`
   (`BRN_POPOVER_POSITIONER_CLASS`) on the content element. Helm content parts provide `z-50` and the
   `data-anchor-hidden:*` rules, and the navigation menu popup its position transition; the helm
@@ -116,14 +131,14 @@ top: 0` and is moved with `transform: translate(…)` (`left`/`top` for the navi
   and `data-side`/`data-align`. A test or script that read `style.left`, `data-anchor-hidden` or
   `--anchor-width` from the content reads them from `content.parentElement` now.
 - **The positioner lays its popup out as a block.** While the popup is shown the positioner is
-  `display: grid`, so an inline popup (`<span brnTooltipContent>`, or `display: inline-flex` as in
+  `display: grid`, so an inline popup (`<span brnTooltipPopup>`, or `display: inline-flex` as in
   helm's and shadcn's tooltip) is blockified and sits on no line box: the positioner is exactly the
   popup's box. Base UI's Positioner is a plain block, where a popup shorter than the inherited line
   height leaves a gap below it. A kept-mounted closed positioner drops the grid and is `hidden`.
 - **Margins stay inside the popup.** As a grid item the popup starts its own formatting context, so the
   top margin of its first child does not collapse through the popup into the positioner.
 - **Content must be rendered by its own portal.** A content outside its popover's portal template
-  throws, as Base UI's Positioner and Popup do, for example "BrnTooltip: brnTooltipContent must be
+  throws, as Base UI's Positioner and Popup do, for example "BrnTooltip: brnTooltipPopup must be
   placed inside an element with *brnTooltipPortal."
 - Outside-press and the touch scroll lock measure the positioner, as Base UI does.
 - **No portal content on the server.** As with Base UI's portal, a popup is not rendered on the server
@@ -145,7 +160,7 @@ between the triggers with the arrow keys, Home, End, PageUp and PageDown. It wri
 `arrowKeyNavigation` (an input of ours, Base UI has none) on every `brnAccordion`, `hlmAccordion`,
 `hlm-accordion` and `brn-accordion` that does not set or bind it, in inline and external templates, so
 migrated accordions behave as before. Like the tabs one it runs once per workspace, see "Rewrites that
-run once" below. No health check covers the other rows yet.
+run once" below. The check for the brain part names reads `content-part`, see below.
 `tabs-1x.json` lists every intended change from the 1.x tabs to tabs-next. Two rows are pointed at by
 1.x tests (`disabled-tab-focusable`, `activation-mode-default`); the others record changes that no 1.x
 test is closed by, and where a ported 1.x test asserts a changed attribute or needs a changed template
@@ -156,7 +171,7 @@ the tab that received focus. It writes `activationMode="automatic"` on every `br
 `hlm-tabs` that says nothing about activation, in inline and external templates, so migrated tabs
 behave as before. Tabs that set `activationMode`, or whose list sets `activateOnFocus`, are left
 alone. Like the resizable one it runs once `@spartan-ng/brain` is 2.0 or later, and before that only
-on files that import `tabs-next`. No health check covers the other rows yet.
+on files that import `tabs-next`. The check for the brain part names reads `content-part` and `trigger-value`.
 `radio-group-1x.json` lists every intended change from the 1.x radio group to radio-group-next. No 1.x
 test is closed by a row alone: each 1.x test has a port in the rewrite, and where a port asserts a
 changed behaviour the trace names the row
@@ -387,7 +402,8 @@ What is still a guess:
 
 A row can name an `example`. Its code is `<example>.before.ts` and `<example>.after.ts` in
 `apps/app/src/migration-examples/<component>`, and the spec next to them renders both: the 1.x file on 1.x and the
-2.0 file on 2.0. `pnpm migration-docs` copies the text to `examples/<component>-1x.json`, which the health check
+2.0 file on 2.0. The overlay and tabs `brain-parts` examples do not run in jsdom: the spec of
+`brain-parts-2.ts` compiles every `brain-parts` file of 2.0 with strict templates. `pnpm migration-docs` copies the text to `examples/<component>-1x.json`, which the health check
 prints, and to the data of the docs page. Change the `.ts` files, never the copies.
 
 ## The docs page

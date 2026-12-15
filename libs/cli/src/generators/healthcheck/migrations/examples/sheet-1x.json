@@ -1,0 +1,6 @@
+{
+	"brain-parts": {
+		"before": "import { ChangeDetectionStrategy, Component } from '@angular/core';\nimport { BrnSheet, BrnSheetContent, BrnSheetTrigger } from '@spartan-ng/brain/sheet';\n\n@Component({\n\tselector: 'spartan-sheet-parts',\n\timports: [BrnSheet, BrnSheetContent, BrnSheetTrigger],\n\tchangeDetection: ChangeDetectionStrategy.OnPush,\n\ttemplate: `\n\t\t<div brnSheet>\n\t\t\t<button brnSheetTrigger>Open</button>\n\t\t\t<div *brnSheetContent=\"let ctx\" class=\"p-4\">Details</div>\n\t\t</div>\n\t`,\n})\nexport class SheetParts {}\n",
+		"after": "import { ChangeDetectionStrategy, Component } from '@angular/core';\nimport { BrnSheet, BrnSheetPopup, BrnSheetPortal, BrnSheetTrigger } from '@spartan-ng/brain/sheet-next';\n\n@Component({\n\tselector: 'spartan-sheet-parts',\n\timports: [BrnSheet, BrnSheetPopup, BrnSheetPortal, BrnSheetTrigger],\n\tchangeDetection: ChangeDetectionStrategy.OnPush,\n\ttemplate: `\n\t\t<div brnSheet>\n\t\t\t<button brnSheetTrigger>Open</button>\n\t\t\t<div brnSheetPopup side=\"top\" *brnSheetPortal=\"let ctx\" class=\"p-4\">Details</div>\n\t\t</div>\n\t`,\n})\nexport class SheetParts {}\n"
+	}
+}

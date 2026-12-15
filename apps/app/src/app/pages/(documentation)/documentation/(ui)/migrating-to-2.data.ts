@@ -50,7 +50,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 			brain: '@spartan-ng/brain/accordion-next',
 			helm: '@spartan-ng/helm/accordion-next',
 		},
-		healthChecks: ['Accordion arrow keys'],
+		healthChecks: ['Accordion arrow keys', 'Brain part names 2.0'],
 		rows: [
 			{
 				id: 'content-hidden',
@@ -202,6 +202,22 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				by: 'script',
 				note: "As Base UI's accordion since its APG alignment (mui/base-ui#4965): the APG accordion pattern no longer has roving focus, and Base UI's loopFocus prop is deprecated and has no effect. ng-primitives has no arrow keys either. A page that scrolls keeps scrolling with these keys while a trigger has focus, where 1.x prevented it. The arrowKeyNavigation input is ours, not Base UI's: it brings the 1.x keys back for one accordion (focus moves and wraps, disabled triggers are skipped, no roving tab index). The health check writes it once on the accordions of a workspace that comes from 1.x and records it in components.json (appliedMigrations: accordion-arrow-keys); a workspace that started on 2.0 is not touched. The input reaches the brain accordion only through the 2.0 hlm-accordion: a 1.x copy of it in the project does not pass it on, so the Helm copies health check replaces a copy you did not change and gives the merge step for one you did.",
 				step: 'Write arrowKeyNavigation on brnAccordion / hlmAccordion / hlm-accordion to keep the 1.x arrow keys, or leave it out to take the new default on purpose.',
+			},
+			{
+				id: 'content-part',
+				kind: 'selector',
+				lib: 'brain',
+				from: 'brnAccordionContent and brnAccordionContentLazy, <brn-accordion-content>, with their classes',
+				to: 'brnAccordionPanel and brnAccordionPanelLazy, <brn-accordion-panel>, with their classes',
+				by: 'script',
+				note: 'As Accordion.Panel in Base UI. Helm keeps its Content names, and the generated ids and the CSS variables keep theirs.',
+				step: 'Rename brnAccordionContent to brnAccordionPanel in templates and classes, and brnAccordionContentLazy to brnAccordionPanelLazy.',
+				example: {
+					before:
+						"import { ChangeDetectionStrategy, Component } from '@angular/core';\nimport {\n\tBrnAccordion,\n\tBrnAccordionContent,\n\tBrnAccordionContentLazy,\n\tBrnAccordionItem,\n\tBrnAccordionTrigger,\n} from '@spartan-ng/brain/accordion';\n\n@Component({\n\tselector: 'spartan-accordion-parts',\n\timports: [BrnAccordion, BrnAccordionContent, BrnAccordionContentLazy, BrnAccordionItem, BrnAccordionTrigger],\n\tchangeDetection: ChangeDetectionStrategy.OnPush,\n\ttemplate: `\n\t\t<div brnAccordion>\n\t\t\t<div brnAccordionItem>\n\t\t\t\t<h3><button brnAccordionTrigger>One</button></h3>\n\t\t\t\t<brn-accordion-content>\n\t\t\t\t\t<ng-template brnAccordionContentLazy>Details</ng-template>\n\t\t\t\t</brn-accordion-content>\n\t\t\t</div>\n\t\t</div>\n\t`,\n})\nexport class AccordionParts {}\n",
+					after:
+						"import { ChangeDetectionStrategy, Component } from '@angular/core';\nimport {\n\tBrnAccordion,\n\tBrnAccordionItem,\n\tBrnAccordionPanel,\n\tBrnAccordionPanelLazy,\n\tBrnAccordionTrigger,\n} from '@spartan-ng/brain/accordion-next';\n\n@Component({\n\tselector: 'spartan-accordion-parts',\n\timports: [BrnAccordion, BrnAccordionPanel, BrnAccordionPanelLazy, BrnAccordionItem, BrnAccordionTrigger],\n\tchangeDetection: ChangeDetectionStrategy.OnPush,\n\ttemplate: `\n\t\t<div brnAccordion arrowKeyNavigation>\n\t\t\t<div brnAccordionItem>\n\t\t\t\t<h3><button brnAccordionTrigger>One</button></h3>\n\t\t\t\t<brn-accordion-panel>\n\t\t\t\t\t<ng-template brnAccordionPanelLazy>Details</ng-template>\n\t\t\t\t</brn-accordion-panel>\n\t\t\t</div>\n\t\t</div>\n\t`,\n})\nexport class AccordionParts {}\n",
+				},
 			},
 			{
 				id: 'content-unmounted',
@@ -626,7 +642,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 			brain: '@spartan-ng/brain/collapsible-next',
 			helm: '@spartan-ng/helm/collapsible-next',
 		},
-		healthChecks: [],
+		healthChecks: ['Brain part names 2.0'],
 		rows: [
 			{
 				id: 'aria-controls-while-open',
@@ -714,6 +730,22 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				by: 'script',
 				note: "The 'open' | 'closed' type. BrnCollapsibleState is now the type of the model's state. The state() signal of the collapsible still returns 'open' or 'closed'.",
 			},
+			{
+				id: 'content-part',
+				kind: 'selector',
+				lib: 'brain',
+				from: 'brnCollapsibleContent, <brn-collapsible-content>, with their classes',
+				to: 'brnCollapsiblePanel, <brn-collapsible-panel>, with their classes',
+				by: 'script',
+				note: 'As Collapsible.Panel in Base UI. Helm keeps its Content names, and the generated ids and the CSS variables keep theirs.',
+				step: 'Rename brnCollapsibleContent to brnCollapsiblePanel in templates and classes.',
+				example: {
+					before:
+						"import { ChangeDetectionStrategy, Component } from '@angular/core';\nimport { BrnCollapsible, BrnCollapsibleContent, BrnCollapsibleTrigger } from '@spartan-ng/brain/collapsible';\n\n@Component({\n\tselector: 'spartan-collapsible-parts',\n\timports: [BrnCollapsible, BrnCollapsibleContent, BrnCollapsibleTrigger],\n\tchangeDetection: ChangeDetectionStrategy.OnPush,\n\ttemplate: `\n\t\t<div brnCollapsible>\n\t\t\t<button brnCollapsibleTrigger>Toggle</button>\n\t\t\t<div brnCollapsibleContent>Details</div>\n\t\t</div>\n\t`,\n})\nexport class CollapsibleParts {}\n",
+					after:
+						"import { ChangeDetectionStrategy, Component } from '@angular/core';\nimport { BrnCollapsible, BrnCollapsiblePanel, BrnCollapsibleTrigger } from '@spartan-ng/brain/collapsible-next';\n\n@Component({\n\tselector: 'spartan-collapsible-parts',\n\timports: [BrnCollapsible, BrnCollapsiblePanel, BrnCollapsibleTrigger],\n\tchangeDetection: ChangeDetectionStrategy.OnPush,\n\ttemplate: `\n\t\t<div brnCollapsible>\n\t\t\t<button brnCollapsibleTrigger>Toggle</button>\n\t\t\t<div brnCollapsiblePanel>Details</div>\n\t\t</div>\n\t`,\n})\nexport class CollapsibleParts {}\n",
+				},
+			},
 		],
 	},
 	{
@@ -729,7 +761,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 			brain: '@spartan-ng/brain/dialog-next',
 			helm: '@spartan-ng/helm/dialog-next',
 		},
-		healthChecks: [],
+		healthChecks: ['Brain part names 2.0'],
 		rows: [
 			{
 				id: 'description-newest',
@@ -793,10 +825,26 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				kind: 'attribute',
 				lib: 'both',
 				from: 'aria-describedby on brnDialog / hlmDialog (the root)',
-				to: 'aria-describedby on brnDialogContent / hlm-dialog-content',
+				to: 'aria-describedby on brnDialogPopup / hlm-dialog-content',
 				by: 'agent',
 				note: 'As in Base UI, where aria props go on the popup and the root renders no element. On the root the attribute now does nothing.',
-				step: 'Move the attribute or binding from the dialog root to its content element (brnDialogContent, hlm-dialog-content, brnAlertDialogContent, hlm-alert-dialog-content). A static aria-describedby="id" or a bound [aria-describedby]="value" there wins over the description\'s id, and null falls back to it. Do not use [attr.aria-describedby]: it writes the attribute past the input, and the content\'s own binding overwrites it whenever the description changes.',
+				step: 'Move the attribute or binding from the dialog root to its content element (brnDialogPopup, hlm-dialog-content, brnAlertDialogPopup, hlm-alert-dialog-content). A static aria-describedby="id" or a bound [aria-describedby]="value" there wins over the description\'s id, and null falls back to it. Do not use [attr.aria-describedby]: it writes the attribute past the input, and the content\'s own binding overwrites it whenever the description changes.',
+			},
+			{
+				id: 'content-part',
+				kind: 'selector',
+				lib: 'brain',
+				from: '*brnDialogContent="let ctx" and *brnAlertDialogContent="let ctx", classes BrnDialogContent and BrnAlertDialogContent',
+				to: '*brnDialogPortal="let ctx" with brnDialogPopup, and *brnAlertDialogPortal="let ctx" with brnAlertDialogPopup',
+				by: 'script',
+				note: 'The structural directive is now the portal, and the element it sits on is the popup, as Dialog.Portal and Dialog.Popup in Base UI. Helm keeps hlm-dialog-content and hlm-alert-dialog-content.',
+				step: 'Rename *brnDialogContent to *brnDialogPortal and add the brnDialogPopup attribute to the same element (alert dialog: *brnAlertDialogPortal and brnAlertDialogPopup). Replace the class BrnDialogContent with BrnDialogPopup and BrnDialogPortal. Write a class input of the template on the element itself.',
+				example: {
+					before:
+						'import { ChangeDetectionStrategy, Component } from \'@angular/core\';\nimport { BrnAlertDialog, BrnAlertDialogContent, BrnAlertDialogTrigger } from \'@spartan-ng/brain/alert-dialog\';\nimport { BrnDialog, BrnDialogContent, BrnDialogTrigger } from \'@spartan-ng/brain/dialog\';\n\n@Component({\n\tselector: \'spartan-dialog-parts\',\n\timports: [\n\t\tBrnAlertDialog,\n\t\tBrnAlertDialogContent,\n\t\tBrnAlertDialogTrigger,\n\t\tBrnDialog,\n\t\tBrnDialogContent,\n\t\tBrnDialogTrigger,\n\t],\n\tchangeDetection: ChangeDetectionStrategy.OnPush,\n\ttemplate: `\n\t\t<div brnAlertDialog>\n\t\t\t<button brnAlertDialogTrigger>Open</button>\n\t\t\t<div *brnAlertDialogContent="let ctx" class="p-4">Details</div>\n\t\t</div>\n\t\t<div brnDialog>\n\t\t\t<button brnDialogTrigger>Open</button>\n\t\t\t<div *brnDialogContent="let ctx" class="p-4">Details</div>\n\t\t</div>\n\t`,\n})\nexport class DialogParts {}\n',
+					after:
+						'import { ChangeDetectionStrategy, Component } from \'@angular/core\';\nimport {\n\tBrnAlertDialog,\n\tBrnAlertDialogPopup,\n\tBrnAlertDialogPortal,\n\tBrnAlertDialogTrigger,\n} from \'@spartan-ng/brain/alert-dialog-next\';\nimport { BrnDialog, BrnDialogPopup, BrnDialogPortal, BrnDialogTrigger } from \'@spartan-ng/brain/dialog-next\';\n\n@Component({\n\tselector: \'spartan-dialog-parts\',\n\timports: [\n\t\tBrnAlertDialog,\n\t\tBrnAlertDialogPopup,\n\t\tBrnAlertDialogPortal,\n\t\tBrnAlertDialogTrigger,\n\t\tBrnDialog,\n\t\tBrnDialogPopup,\n\t\tBrnDialogPortal,\n\t\tBrnDialogTrigger,\n\t],\n\tchangeDetection: ChangeDetectionStrategy.OnPush,\n\ttemplate: `\n\t\t<div brnAlertDialog>\n\t\t\t<button brnAlertDialogTrigger>Open</button>\n\t\t\t<div brnAlertDialogPopup *brnAlertDialogPortal="let ctx" class="p-4">Details</div>\n\t\t</div>\n\t\t<div brnDialog>\n\t\t\t<button brnDialogTrigger>Open</button>\n\t\t\t<div brnDialogPopup *brnDialogPortal="let ctx" class="p-4">Details</div>\n\t\t</div>\n\t`,\n})\nexport class DialogParts {}\n',
+				},
 			},
 		],
 	},
@@ -1697,7 +1745,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 			brain: '@spartan-ng/brain/popover-next',
 			helm: '@spartan-ng/helm/popover-next',
 		},
-		healthChecks: ['Popover 2.0'],
+		healthChecks: ['Brain part names 2.0', 'Popover 2.0'],
 		rows: [
 			{
 				id: 'behaviour-outside-press-nested',
@@ -1844,7 +1892,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				to: 'id',
 				by: 'agent',
 				note: 'The id moved from the root to the content part.',
-				step: 'Put the id on the element with brnPopoverContent or hlmPopoverContent.',
+				step: 'Put the id on the element with brnPopoverPopup or hlmPopoverContent.',
 			},
 			{
 				id: 'root-closed',
@@ -2028,11 +2076,17 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				id: 'content-structural',
 				kind: 'template',
 				lib: 'brain',
-				from: '*brnPopoverContent="let ctx"',
-				to: '*brnPopoverPortal="let ctx" with brnPopoverContent',
+				from: '*brnPopoverContent="let ctx", class BrnPopoverContent',
+				to: '*brnPopoverPortal="let ctx" with brnPopoverPopup, classes BrnPopoverPortal and BrnPopoverPopup',
 				by: 'script',
-				note: 'The structural directive is now the portal. The element it sits on also needs the brnPopoverContent attribute.',
-				step: 'Rename *brnPopoverContent to *brnPopoverPortal and add the brnPopoverContent attribute to the same element.',
+				note: 'The structural directive is now the portal. The element it sits on is the popup and needs the brnPopoverPopup attribute, as Popover.Portal and Popover.Popup in Base UI. Helm keeps hlmPopoverContent.',
+				step: 'Rename *brnPopoverContent to *brnPopoverPortal and add the brnPopoverPopup attribute to the same element. Replace the class BrnPopoverContent with BrnPopoverPopup and BrnPopoverPortal.',
+				example: {
+					before:
+						"import { ChangeDetectionStrategy, Component } from '@angular/core';\nimport { BrnPopover, BrnPopoverContent, BrnPopoverTrigger } from '@spartan-ng/brain/popover';\n\n@Component({\n\tselector: 'spartan-popover-parts',\n\timports: [BrnPopover, BrnPopoverContent, BrnPopoverTrigger],\n\tchangeDetection: ChangeDetectionStrategy.OnPush,\n\ttemplate: `\n\t\t<div brnPopover>\n\t\t\t<button brnPopoverTrigger>Open</button>\n\t\t\t<div *brnPopoverContent=\"let ctx\" class=\"p-4\">Details</div>\n\t\t</div>\n\t`,\n})\nexport class PopoverParts {}\n",
+					after:
+						"import { ChangeDetectionStrategy, Component } from '@angular/core';\nimport { BrnPopover, BrnPopoverPopup, BrnPopoverPortal, BrnPopoverTrigger } from '@spartan-ng/brain/popover-next';\n\n@Component({\n\tselector: 'spartan-popover-parts',\n\timports: [BrnPopover, BrnPopoverPopup, BrnPopoverPortal, BrnPopoverTrigger],\n\tchangeDetection: ChangeDetectionStrategy.OnPush,\n\ttemplate: `\n\t\t<div brnPopover>\n\t\t\t<button brnPopoverTrigger>Open</button>\n\t\t\t<div brnPopoverPopup *brnPopoverPortal=\"let ctx\" class=\"p-4\">Details</div>\n\t\t</div>\n\t`,\n})\nexport class PopoverParts {}\n",
+				},
 			},
 			{
 				id: 'content-context',
@@ -2709,7 +2763,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 			brain: '@spartan-ng/brain/sheet-next',
 			helm: '@spartan-ng/helm/sheet-next',
 		},
-		healthChecks: ['Sheet side'],
+		healthChecks: ['Brain part names 2.0', 'Sheet side'],
 		rows: [
 			{
 				id: 'slide-transition',
@@ -2769,16 +2823,6 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				step: "Remove <brn-sheet-overlay> / <hlm-sheet-overlay> from the template. For other classes than helm's, provide provideBrnSheetBackdrop('your classes') on the element that carries the sheet.",
 			},
 			{
-				id: 'brain-content-portal',
-				kind: 'selector',
-				lib: 'brain',
-				from: '*brnSheetContent="let ctx" is the template of the content, with context and class inputs',
-				to: '*brnSheetPortal is the template, and brnSheetContent is the popup element inside it',
-				by: 'agent',
-				note: 'As Dialog.Portal and Dialog.Popup in Base UI. Helm is unchanged: <hlm-sheet-content *hlmSheetPortal="let ctx">.',
-				step: 'Replace <div *brnSheetContent="let ctx"> with <div brnSheetContent *brnSheetPortal="let ctx">. Pass a context with the portal\'s context (*brnSheetPortal="let ctx; context: value"), and write classes on the content element itself.',
-			},
-			{
 				id: 'data-state',
 				kind: 'attribute',
 				lib: 'both',
@@ -2793,7 +2837,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				kind: 'input',
 				lib: 'both',
 				from: 'side on the root: <hlm-sheet side="left">, <brn-sheet side="left">, brnSheet',
-				to: 'side on the content: <hlm-sheet-content side="left">, brnSheetContent',
+				to: 'side on the content: <hlm-sheet-content side="left">, brnSheetPopup',
 				by: 'script',
 				note: "As in shadcn's sheet on Base UI, where side is a prop of SheetContent and the root is Base UI's Dialog.Root, which has no side. The content writes it to data-side.",
 				step: 'Move side, or [side], from the sheet root to its content element. The health check does it when the content is in the same template and has no side yet.',
@@ -2807,6 +2851,22 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				by: 'script',
 				note: "A sheet opens on the right unless told now, as shadcn's does; 1.x opened at the top. The health check rewrites a workspace that comes from 1.x once and records it in components.json (appliedMigrations: sheet-side); a workspace that started on 2.0 is not touched.",
 				step: 'Write side="top" on the content of a sheet that names no side to keep the 1.x placement, or side="right" to take the new default on purpose. What the health check cannot write stays reported until it is resolved, or until migrate-sheet-side is run by hand, which records the rewrite as applied. Where a trigger of the sheet names a side, follow trigger-side first.',
+			},
+			{
+				id: 'brain-content-portal',
+				kind: 'selector',
+				lib: 'brain',
+				from: '*brnSheetContent="let ctx" is the template of the content, with context and class inputs',
+				to: '*brnSheetPortal is the template, and brnSheetPopup is the popup element inside it',
+				by: 'script',
+				note: 'As Dialog.Portal and Dialog.Popup in Base UI. Helm is unchanged: <hlm-sheet-content *hlmSheetPortal="let ctx">.',
+				step: 'Replace <div *brnSheetContent="let ctx"> with <div brnSheetPopup *brnSheetPortal="let ctx">. Pass a context with the portal\'s context (*brnSheetPortal="let ctx; context: value"), and write classes on the popup element itself. Replace the class BrnSheetContent with BrnSheetPopup and BrnSheetPortal.',
+				example: {
+					before:
+						"import { ChangeDetectionStrategy, Component } from '@angular/core';\nimport { BrnSheet, BrnSheetContent, BrnSheetTrigger } from '@spartan-ng/brain/sheet';\n\n@Component({\n\tselector: 'spartan-sheet-parts',\n\timports: [BrnSheet, BrnSheetContent, BrnSheetTrigger],\n\tchangeDetection: ChangeDetectionStrategy.OnPush,\n\ttemplate: `\n\t\t<div brnSheet>\n\t\t\t<button brnSheetTrigger>Open</button>\n\t\t\t<div *brnSheetContent=\"let ctx\" class=\"p-4\">Details</div>\n\t\t</div>\n\t`,\n})\nexport class SheetParts {}\n",
+					after:
+						'import { ChangeDetectionStrategy, Component } from \'@angular/core\';\nimport { BrnSheet, BrnSheetPopup, BrnSheetPortal, BrnSheetTrigger } from \'@spartan-ng/brain/sheet-next\';\n\n@Component({\n\tselector: \'spartan-sheet-parts\',\n\timports: [BrnSheet, BrnSheetPopup, BrnSheetPortal, BrnSheetTrigger],\n\tchangeDetection: ChangeDetectionStrategy.OnPush,\n\ttemplate: `\n\t\t<div brnSheet>\n\t\t\t<button brnSheetTrigger>Open</button>\n\t\t\t<div brnSheetPopup side="top" *brnSheetPortal="let ctx" class="p-4">Details</div>\n\t\t</div>\n\t`,\n})\nexport class SheetParts {}\n',
+				},
 			},
 			{
 				id: 'generated-ids',
@@ -3005,7 +3065,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 			brain: '@spartan-ng/brain/tabs-next',
 			helm: '@spartan-ng/helm/tabs-next',
 		},
-		healthChecks: ['Tabs activation mode'],
+		healthChecks: ['Brain part names 2.0', 'Tabs activation mode'],
 		rows: [
 			{
 				id: 'value-controlled',
@@ -3061,16 +3121,6 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				to: 'in automatic mode a tab that is not disabled is selected whenever it receives focus: by key, by the Tab key, by element.focus(), or when the window regains focus on it',
 				by: 'notice',
 				note: 'As activateOnFocus in Base UI. Automatic is no longer the default (activation-mode-default): leave activationMode="automatic" out, or write activationMode="manual", where focus must not select.',
-			},
-			{
-				id: 'trigger-value',
-				kind: 'input',
-				lib: 'both',
-				from: 'the trigger and content value is the directive input: brnTabsTrigger="a" and brnTabsContent="a" (helm: hlmTabsTrigger="a" and hlmTabsContent="a")',
-				to: 'the trigger and content value is the value input: brnTabsTrigger value="a" and brnTabsContent value="a" (helm: hlmTabsTrigger value="a" and hlmTabsContent value="a")',
-				by: 'agent',
-				note: 'As the value prop of Tabs.Tab and Tabs.Panel in Base UI. The selectors stay.',
-				step: 'Move the value from brnTabsTrigger="x" or [brnTabsTrigger]="x", and from brnTabsContent="x" or [brnTabsContent]="x" (helm: hlmTabsTrigger, hlmTabsContent), to value="x" or [value]="x" on the same element.',
 			},
 			{
 				id: 'trigger-inside-list',
@@ -3153,6 +3203,16 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				step: 'Replace [data-state=active] with [data-active] and [data-state=inactive] with :not([data-active]) (Tailwind: data-active:).',
 			},
 			{
+				id: 'trigger-value',
+				kind: 'input',
+				lib: 'both',
+				from: 'the trigger and content value is the directive input: brnTabsTrigger="a" and brnTabsContent="a" (helm: hlmTabsTrigger="a" and hlmTabsContent="a")',
+				to: 'the trigger and panel value is the value input: brnTabsTrigger value="a" and brnTabsPanel value="a" (helm: hlmTabsTrigger value="a" and hlmTabsContent value="a")',
+				by: 'script',
+				note: 'As the value prop of Tabs.Tab and Tabs.Panel in Base UI. The trigger keeps its selector; the content part is brnTabsPanel in brain.',
+				step: 'Move the value from brnTabsTrigger="x" or [brnTabsTrigger]="x", and from brnTabsContent="x" or [brnTabsContent]="x" (helm: hlmTabsTrigger, hlmTabsContent), to value="x" or [value]="x" on the same element. The brain content is also renamed to brnTabsPanel.',
+			},
+			{
 				id: 'type-names',
 				kind: 'export',
 				lib: 'brain',
@@ -3170,6 +3230,22 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				by: 'script',
 				note: 'Tabs select on focus only when told to now, as in Base UI; 1.x selected on focus by default. The health check rewrites a workspace that comes from 1.x once and records it in components.json (appliedMigrations: tabs-activation); a workspace that started on 2.0 is not touched.',
 				step: 'Write activationMode="automatic" on brnTabs / hlmTabs / hlm-tabs to keep the 1.x behaviour, or activationMode="manual" to take the new default on purpose.',
+			},
+			{
+				id: 'content-part',
+				kind: 'selector',
+				lib: 'brain',
+				from: 'brnTabsContent and brnTabsContentLazy, with their classes',
+				to: 'brnTabsPanel and brnTabsPanelLazy, with their classes',
+				by: 'script',
+				note: 'As Tabs.Panel in Base UI. Helm keeps its Content names, and the generated ids and the CSS variables keep theirs.',
+				step: 'Rename brnTabsContent to brnTabsPanel in templates and classes, and brnTabsContentLazy to brnTabsPanelLazy.',
+				example: {
+					before:
+						"import { ChangeDetectionStrategy, Component } from '@angular/core';\nimport { BrnTabs, BrnTabsContent, BrnTabsContentLazy, BrnTabsList, BrnTabsTrigger } from '@spartan-ng/brain/tabs';\n\n@Component({\n\tselector: 'spartan-tabs-parts',\n\timports: [BrnTabs, BrnTabsContent, BrnTabsContentLazy, BrnTabsList, BrnTabsTrigger],\n\tchangeDetection: ChangeDetectionStrategy.OnPush,\n\ttemplate: `\n\t\t<div brnTabs>\n\t\t\t<div brnTabsList>\n\t\t\t\t<button brnTabsTrigger=\"one\">One</button>\n\t\t\t</div>\n\t\t\t<div brnTabsContent=\"one\">\n\t\t\t\t<ng-template brnTabsContentLazy>Details</ng-template>\n\t\t\t</div>\n\t\t</div>\n\t`,\n})\nexport class TabsParts {}\n",
+					after:
+						'import { ChangeDetectionStrategy, Component } from \'@angular/core\';\nimport { BrnTabs, BrnTabsList, BrnTabsPanel, BrnTabsPanelLazy, BrnTabsTrigger } from \'@spartan-ng/brain/tabs-next\';\n\n@Component({\n\tselector: \'spartan-tabs-parts\',\n\timports: [BrnTabs, BrnTabsPanel, BrnTabsPanelLazy, BrnTabsList, BrnTabsTrigger],\n\tchangeDetection: ChangeDetectionStrategy.OnPush,\n\ttemplate: `\n\t\t<div brnTabs activationMode="automatic">\n\t\t\t<div brnTabsList>\n\t\t\t\t<button brnTabsTrigger value="one">One</button>\n\t\t\t</div>\n\t\t\t<div brnTabsPanel value="one">\n\t\t\t\t<ng-template brnTabsPanelLazy>Details</ng-template>\n\t\t\t</div>\n\t\t</div>\n\t`,\n})\nexport class TabsParts {}\n',
+				},
 			},
 			{
 				id: 'generated-ids',
@@ -3241,7 +3317,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				from: 'a tab value is a string',
 				to: 'a tab value is any value; triggers and contents are matched with ===',
 				by: 'nothing',
-				note: 'As Base UI. BrnTabs, BrnTabsTrigger and BrnTabsContent take the value type as a type parameter.',
+				note: 'As Base UI. BrnTabs, BrnTabsTrigger and BrnTabsPanel take the value type as a type parameter.',
 			},
 			{
 				id: 'tab-activated-on-focus',
@@ -3814,6 +3890,16 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				by: 'agent',
 				note: 'Removed. The tooltip is a root, a trigger and portaled content, as in Base UI.',
 				step: 'Wrap the trigger in a tooltip root and move the text into the tooltip content part. A signal in the content updates while the tooltip is open.',
+			},
+			{
+				id: 'content-component',
+				kind: 'symbol',
+				lib: 'brain',
+				from: 'BrnTooltipContent, the component that the trigger creates',
+				to: 'BrnTooltipPopup, a part you write inside *brnTooltipPortal',
+				by: 'agent',
+				note: 'As Tooltip.Popup in Base UI. Helm names the part hlmTooltipContent.',
+				step: 'Remove the import of BrnTooltipContent. Write the text in <div brnTooltipPopup *brnTooltipPortal> inside the tooltip root.',
 			},
 			{
 				id: 'default-options',

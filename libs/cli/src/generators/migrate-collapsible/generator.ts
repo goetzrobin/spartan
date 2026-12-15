@@ -1,5 +1,6 @@
 import { formatFiles, type Tree } from '@nx/devkit';
 import { visitFiles } from '../../utils/visit-files';
+import { usesOnlyBrain } from '../healthcheck/utils/rewrite-files';
 import { HELM_COLLAPSIBLE_FILES } from './helm-collapsible-files';
 import type { MigrateCollapsibleGeneratorSchema } from './schema';
 
@@ -18,7 +19,7 @@ export async function migrateCollapsibleGenerator(tree: Tree, { skipFormat }: Mi
 function updateImports(tree: Tree) {
 	visitFiles(tree, '/', (path) => {
 		// skip the Helm Collapsible and Trace implementations
-		if (HELM_COLLAPSIBLE_FILES.some((name) => path.endsWith(name))) {
+		if (HELM_COLLAPSIBLE_FILES.some((name) => path.endsWith(name)) || usesOnlyBrain(tree, path, 'collapsible')) {
 			return;
 		}
 
@@ -56,6 +57,10 @@ function replaceSelector(tree: Tree) {
 	visitFiles(tree, '.', (path) => {
 		// if this is not an html file or typescript file (inline templates) then skip
 		if (!path.endsWith('.html') && !path.endsWith('.ts')) {
+			return;
+		}
+
+		if (usesOnlyBrain(tree, path, 'collapsible')) {
 			return;
 		}
 

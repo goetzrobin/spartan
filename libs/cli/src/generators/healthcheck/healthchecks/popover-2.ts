@@ -141,7 +141,7 @@ export function findPopoverMigrations(text: string): PopoverFinding[] {
 		const root = helmRoot || tag.name === 'brn-popover' || has(tag, 'brnPopover');
 		const trigger = has(tag, 'brnPopoverTrigger', 'hlmPopoverTrigger', ...Object.keys(TRIGGER_FOR));
 		const helmContent = tag.name === 'hlm-popover-content' || has(tag, 'hlmPopoverContent');
-		const content = helmContent || has(tag, 'brnPopoverContent');
+		const content = helmContent || has(tag, 'brnPopoverContent', 'brnPopoverPopup');
 
 		for (const attribute of tag.attributes) {
 			const { name, kind, value, raw } = attribute;
@@ -159,7 +159,7 @@ export function findPopoverMigrations(text: string): PopoverFinding[] {
 					? undefined
 					: [
 							rename(attribute, 'brnPopoverPortal'),
-							{ start: attribute.end, end: attribute.end, text: ' brnPopoverContent' },
+							{ start: attribute.end, end: attribute.end, text: ' brnPopoverPopup' },
 						];
 				add('content-structural', attribute.start, raw, edits);
 			}

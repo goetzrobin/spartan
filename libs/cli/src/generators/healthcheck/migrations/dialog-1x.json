@@ -41,10 +41,10 @@
 			"kind": "attribute",
 			"lib": "both",
 			"from": "aria-describedby on brnDialog / hlmDialog (the root)",
-			"to": "aria-describedby on brnDialogContent / hlm-dialog-content",
+			"to": "aria-describedby on brnDialogPopup / hlm-dialog-content",
 			"by": "agent",
 			"note": "As in Base UI, where aria props go on the popup and the root renders no element. On the root the attribute now does nothing.",
-			"step": "Move the attribute or binding from the dialog root to its content element (brnDialogContent, hlm-dialog-content, brnAlertDialogContent, hlm-alert-dialog-content). A static aria-describedby=\"id\" or a bound [aria-describedby]=\"value\" there wins over the description's id, and null falls back to it. Do not use [attr.aria-describedby]: it writes the attribute past the input, and the content's own binding overwrites it whenever the description changes."
+			"step": "Move the attribute or binding from the dialog root to its content element (brnDialogPopup, hlm-dialog-content, brnAlertDialogPopup, hlm-alert-dialog-content). A static aria-describedby=\"id\" or a bound [aria-describedby]=\"value\" there wins over the description's id, and null falls back to it. Do not use [attr.aria-describedby]: it writes the attribute past the input, and the content's own binding overwrites it whenever the description changes."
 		},
 		{
 			"id": "form-isolation",
@@ -83,6 +83,17 @@
 			"to": "an Escape that asks an open overlay to close stops at the document, even when the close is cancelled",
 			"by": "notice",
 			"note": "As in Base UI, every -next overlay stops the propagation of the Escape it handles. Call allowPropagation() on the close details (reason 'escape-key') in (openChangeDetails) to let it go on to window listeners; listeners on the document still see it, except for an overlay inside a shadow root: the tree handles that Escape on the ShadowRoot it was registered with and stops it there, so document listeners miss it too."
+		},
+		{
+			"id": "content-part",
+			"kind": "selector",
+			"lib": "brain",
+			"from": "*brnDialogContent=\"let ctx\" and *brnAlertDialogContent=\"let ctx\", classes BrnDialogContent and BrnAlertDialogContent",
+			"to": "*brnDialogPortal=\"let ctx\" with brnDialogPopup, and *brnAlertDialogPortal=\"let ctx\" with brnAlertDialogPopup",
+			"by": "script",
+			"note": "The structural directive is now the portal, and the element it sits on is the popup, as Dialog.Portal and Dialog.Popup in Base UI. Helm keeps hlm-dialog-content and hlm-alert-dialog-content.",
+			"step": "Rename *brnDialogContent to *brnDialogPortal and add the brnDialogPopup attribute to the same element (alert dialog: *brnAlertDialogPortal and brnAlertDialogPopup). Replace the class BrnDialogContent with BrnDialogPopup and BrnDialogPortal. Write a class input of the template on the element itself.",
+			"example": "brain-parts"
 		}
 	]
 }

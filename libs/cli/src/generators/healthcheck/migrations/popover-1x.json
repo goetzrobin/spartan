@@ -171,7 +171,7 @@
 			"to": "id",
 			"by": "agent",
 			"note": "The id moved from the root to the content part.",
-			"step": "Put the id on the element with brnPopoverContent or hlmPopoverContent."
+			"step": "Put the id on the element with brnPopoverPopup or hlmPopoverContent."
 		},
 		{
 			"id": "root-state-changed",
@@ -285,11 +285,12 @@
 			"id": "content-structural",
 			"kind": "template",
 			"lib": "brain",
-			"from": "*brnPopoverContent=\"let ctx\"",
-			"to": "*brnPopoverPortal=\"let ctx\" with brnPopoverContent",
+			"from": "*brnPopoverContent=\"let ctx\", class BrnPopoverContent",
+			"to": "*brnPopoverPortal=\"let ctx\" with brnPopoverPopup, classes BrnPopoverPortal and BrnPopoverPopup",
 			"by": "script",
-			"note": "The structural directive is now the portal. The element it sits on also needs the brnPopoverContent attribute.",
-			"step": "Rename *brnPopoverContent to *brnPopoverPortal and add the brnPopoverContent attribute to the same element."
+			"note": "The structural directive is now the portal. The element it sits on is the popup and needs the brnPopoverPopup attribute, as Popover.Portal and Popover.Popup in Base UI. Helm keeps hlmPopoverContent.",
+			"step": "Rename *brnPopoverContent to *brnPopoverPortal and add the brnPopoverPopup attribute to the same element. Replace the class BrnPopoverContent with BrnPopoverPopup and BrnPopoverPortal.",
+			"example": "brain-parts"
 		},
 		{
 			"id": "content-context",

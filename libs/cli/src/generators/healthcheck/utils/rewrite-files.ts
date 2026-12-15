@@ -37,6 +37,19 @@ export function importsRewrite(tree: Tree, file: string, primitive: string): boo
 	return new RegExp(`from\\s+['"][^'"]*/${primitive}-next['"]`).test(componentOf(tree, file) ?? '');
 }
 
+/**
+ * Whether the component a file belongs to uses the brain parts of a library without its helm parts, on 2.0.
+ * The migrations from brain to helm leave such a file alone: they would write helm names it does not import.
+ */
+export function usesOnlyBrain(tree: Tree, file: string, library: string): boolean {
+	if (!isRewriteReleased(tree)) return false;
+	const component = componentOf(tree, file) ?? '';
+	const importsBrain = new RegExp(`from\\s+['"]@spartan-ng/brain/${library}(-next)?['"]`).test(component);
+	return importsBrain && !component.includes(`Hlm${pascalCase(library)}`);
+}
+
+const pascalCase = (name: string) => name.replace(/(^|-)(\w)/g, (_, __, letter: string) => letter.toUpperCase());
+
 export function isRewriteReleased(tree: Tree): boolean {
 	return (majorOfBrain(tree) ?? 0) >= REWRITE_MAJOR;
 }

@@ -59,6 +59,10 @@ describe('sheet side healthcheck', () => {
 			],
 			['<div hlmSheet side="bottom"><hlm-sheet-content>', '<div hlmSheet><hlm-sheet-content side="bottom">'],
 			[
+				'<brn-sheet side="right"><div brnSheetPopup *brnSheetPortal class="p-4">',
+				'<brn-sheet><div brnSheetPopup side="right" *brnSheetPortal class="p-4">',
+			],
+			[
 				'<brn-sheet side="right"><div brnSheetContent *brnSheetPortal class="p-4">',
 				'<brn-sheet><div brnSheetContent side="right" *brnSheetPortal class="p-4">',
 			],

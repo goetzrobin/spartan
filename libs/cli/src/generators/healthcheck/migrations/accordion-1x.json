@@ -185,6 +185,17 @@
 			"by": "agent",
 			"note": "As Base UI, whose Accordion.Root has no open or closed attribute either.",
 			"step": "Replace [data-state=open] with [data-open] and [data-state=closed] with [data-closed] on items, headers and contents (Tailwind: data-open: and data-closed:); on a trigger use [data-panel-open] and :not([data-panel-open]). A rule on the accordion's own data-state reads whether one of its items has [data-open], for example :has(> [data-open])."
+		},
+		{
+			"id": "content-part",
+			"kind": "selector",
+			"lib": "brain",
+			"from": "brnAccordionContent and brnAccordionContentLazy, <brn-accordion-content>, with their classes",
+			"to": "brnAccordionPanel and brnAccordionPanelLazy, <brn-accordion-panel>, with their classes",
+			"by": "script",
+			"note": "As Accordion.Panel in Base UI. Helm keeps its Content names, and the generated ids and the CSS variables keep theirs.",
+			"step": "Rename brnAccordionContent to brnAccordionPanel in templates and classes, and brnAccordionContentLazy to brnAccordionPanelLazy.",
+			"example": "brain-parts"
 		}
 	]
 }
