@@ -218,7 +218,7 @@ const LIB_LABEL = { brain: 'brain', helm: 'helm', both: 'brain, helm' } as const
 				<code class="${hlmCode}">provideHlmContextMenuConfig</code>
 				and
 				<code class="${hlmCode}">provideHlmMenubarConfig</code>
-				do not reach submenus. Only its own inputs move a submenu.
+				do not reach submenus. The inputs of a submenu move it, and so do the submenu defaults in your own helm files.
 			</p>
 
 			<p class="${hlmP}">
@@ -226,7 +226,8 @@ const LIB_LABEL = { brain: 'brain', helm: 'helm', both: 'brain, helm' } as const
 				<code class="${hlmCode}">provideBrnPopoverConfig</code>
 				does not move them. A submenu opens beside its item, and a context menu opens at the pointer. A navigation menu
 				and a menubar take only their side from their orientation; the alignment and the offsets of the general setting
-				apply to them.
+				apply to them. For a context menu, a navigation menu or a menubar, its own helm config or a default in your helm
+				file does win over that position.
 			</p>
 
 			<p class="${hlmP}">

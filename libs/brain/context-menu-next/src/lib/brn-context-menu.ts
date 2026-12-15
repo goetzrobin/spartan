@@ -106,7 +106,13 @@ export class BrnContextMenu {
 			},
 		});
 		injectBrnPopoverWithPosition(
-			{ side: () => 'bottom', align: () => 'start', sideOffset: () => -5, alignOffset: () => 2 },
+			{
+				side: () => 'bottom',
+				align: () => 'start',
+				sideOffset: () => -5,
+				alignOffset: () => 2,
+				fallbackAxisSide: () => 'none',
+			},
 			'brnContextMenu',
 		);
 	}

@@ -91,8 +91,8 @@ export function brnOptionalMilliseconds(name: string): (value: unknown) => numbe
 		value === undefined || value === null || value === '' ? undefined : brnMilliseconds(name, 0)(value);
 }
 
-export function brnModalInput(value: unknown): boolean | 'trap-focus' {
-	if (value === true || value === false || value === 'trap-focus') return value;
+export function brnModalInput(value: unknown): boolean | 'trap-focus' | undefined {
+	if (value === undefined || value === true || value === false || value === 'trap-focus') return value;
 	throw new Error(
 		`BrnPopover: modal must be one of true, false, trap-focus, got "${String(value)}". ` +
 			'The popover knows only these modes. ' +

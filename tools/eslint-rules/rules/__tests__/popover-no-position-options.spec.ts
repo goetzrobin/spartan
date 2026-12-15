@@ -8,6 +8,16 @@ run(RULE_NAME, rule, {
 		'injectBrnPopover(undefined, { overridable: ["side"] });',
 		'injectBrnPopoverWithPosition({ side: () => "bottom" }, "Menu");',
 		'other({ side: () => "top" });',
+		'const popover = injectBrnPopover; popover({ sideOffset: () => 4 });',
+		'const inject = fixed ? injectBrnPopover : other; inject();',
+		'injectBrnPopover.call(this, { sideOffset: () => 4 });',
+		'popover.addOverride({ options: { sideOffset: () => 4 }, overridable: "all", name: "Menu" }, element);',
+		'popover.addOverride({ options: options ?? {}, overridable: "all", name: "Menu" }, element);',
+		'export { injectBrnPopover, injectBrnPopoverWithPosition } from "./lib/inject-brn-popover";',
+		{
+			filename: '/repo/libs/brain/menu-next/src/lib/brn-menu.ts',
+			code: 'injectBrnPopoverWithPosition({ side: () => "bottom" }, "Menu");',
+		},
 	],
 	invalid: [
 		{
@@ -32,5 +42,36 @@ run(RULE_NAME, rule, {
 			errors: [{ messageId: 'position' }],
 		},
 		{ code: 'popoverNext.injectBrnPopover({ side });', errors: [{ messageId: 'position' }] },
+		{ code: 'const popover = injectBrnPopover; popover({ side });', errors: [{ messageId: 'position' }] },
+		{ code: 'const a = injectBrnPopover; const b = a; b({ side });', errors: [{ messageId: 'position' }] },
+		{ code: 'const popover = api.injectBrnPopover; popover({ side });', errors: [{ messageId: 'position' }] },
+		{ code: 'injectBrnPopover.call(this, { side });', errors: [{ messageId: 'position' }] },
+		{ code: 'injectBrnPopover.call(this, options);', errors: [{ messageId: 'unreadable' }] },
+		{ code: 'injectBrnPopover.apply(this, [{ align }]);', errors: [{ messageId: 'position' }] },
+		{ code: 'injectBrnPopover.apply(this, args);', errors: [{ messageId: 'unreadable' }] },
+		{ code: '(fixed ? injectBrnPopover : other)({ side });', errors: [{ messageId: 'position' }] },
+		{ code: '(maybe ?? injectBrnPopover)({ side });', errors: [{ messageId: 'position' }] },
+		{
+			code: 'popover.addOverride({ options: { side, align }, overridable: "all", name: "Menu" }, element);',
+			errors: [{ messageId: 'position' }, { messageId: 'position' }],
+		},
+		{
+			code: 'export { injectBrnPopover as injectMenu } from "@spartan-ng/brain/popover-next";',
+			errors: [{ messageId: 'renamed' }],
+		},
+		{
+			code: 'import { injectBrnPopover as popover } from "@spartan-ng/brain/popover-next"; export { popover };',
+			errors: [{ messageId: 'renamed' }],
+		},
+		{
+			filename: '/repo/libs/helm/menu-next/src/lib/hlm-menu.ts',
+			code: 'injectBrnPopoverWithPosition({ side: () => "bottom" }, "Menu");',
+			errors: [{ messageId: 'helm' }],
+		},
+		{
+			filename: '/repo/libs/helm/menu-next/src/lib/hlm-menu.ts',
+			code: 'const place = injectBrnPopoverWithPosition; place(position, "Menu");',
+			errors: [{ messageId: 'helm' }],
+		},
 	],
 });

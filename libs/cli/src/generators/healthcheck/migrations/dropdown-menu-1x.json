@@ -44,6 +44,26 @@
 			"to": "an Escape that asks an open overlay to close stops at the document, even when the close is cancelled",
 			"by": "notice",
 			"note": "As in Base UI, every -next overlay stops the propagation of the Escape it handles. Call allowPropagation() on the close details (reason 'escape-key') in (openChangeDetails) to let it go on to window listeners; listeners on the document still see it, except for an overlay inside a shadow root: the tree handles that Escape on the ShadowRoot it was registered with and stops it there, so document listeners miss it too."
+		},
+		{
+			"id": "submenu-position",
+			"kind": "behaviour",
+			"lib": "helm",
+			"from": "a submenu took side and align from provideHlmDropdownMenuConfig, or bottom and start without a config",
+			"to": "a submenu opens beside its item, whatever provideHlmDropdownMenuConfig sets",
+			"by": "agent",
+			"note": "The config of the menu no longer moves its submenus.",
+			"step": "Only when a submenu must open on another side: set the side and align inputs on that submenu."
+		},
+		{
+			"id": "sym-inject-config",
+			"kind": "symbol",
+			"lib": "helm",
+			"from": "injectHlmDropdownMenuConfig",
+			"to": null,
+			"by": "agent",
+			"note": "Removed.",
+			"step": "Inside a menu, read the values that apply from injectBrnPopover().settings."
 		}
 	]
 }

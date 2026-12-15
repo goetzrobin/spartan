@@ -38,7 +38,7 @@ import {
 } from './brn-popover-inputs';
 import { brnPopoverForeignOverrideMessage } from './brn-popover-messages';
 import { injectBrnPopoverReporter } from './brn-popover-observer';
-import { BRN_POPOVER_SURFACE, type BrnAnchor, BrnPopoverPositioning, brnModal } from './brn-popover-positioning';
+import { BRN_POPOVER_SURFACE, type BrnAnchor, BrnPopoverPositioning, injectBrnModal } from './brn-popover-positioning';
 import { BrnPopoverRegistry } from './brn-popover-registry';
 import { BrnPopoverRunner } from './brn-popover-runner';
 import { brnDefaultContext } from './model/brn-popover-context';
@@ -54,14 +54,12 @@ import { brnPopoverEntering, initialBrnPopoverState, nextBrnPopoverState } from 
 import { BrnOverlayTree } from './overlay-tree/brn-overlay-tree';
 import { brnSettingSignals } from './settings/brn-popover-setting-signals';
 import {
-	type BrnPopoverConfig,
 	type BrnPopoverOverride,
 	type BrnScrollBehavior,
+	type BrnPopoverSettingInput as Setting,
 	brnCheckOverride,
 	injectBrnPopoverConfig,
 } from './settings/brn-popover-settings';
-
-type Setting<Key extends keyof BrnPopoverConfig> = BrnPopoverConfig[Key] | undefined;
 
 @Directive({
 	selector: '[brnPopover],brn-popover',
@@ -87,7 +85,8 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 		transform: brnPositivePixels('arrowPadding'),
 	});
 	public readonly trackPosition = input<boolean | undefined, unknown>(undefined, { transform: brnOptionalBoolean });
-	public readonly modal = input<boolean | 'trap-focus', unknown>(brnModal(), { transform: brnModalInput });
+	public readonly modal = input(undefined, { transform: brnModalInput });
+	public readonly activeModal = injectBrnModal(this.modal);
 	public readonly keepMounted = input<boolean, unknown>(false, { transform: booleanAttribute });
 	public readonly finalFocus = input<BrnFinalFocus>(true);
 	public readonly scrollBehavior = input<BrnScrollBehavior | undefined>(undefined);
@@ -162,7 +161,7 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 		cutout: () => this.parts.cutout(),
 		finalFocus: () => this.finalFocus(),
 		initialFocus: () => this.behavior.initialFocus(),
-		holdsFocus: () => this.modal() !== false,
+		holdsFocus: () => this.activeModal() !== false,
 		kind: () => (this.surface === null ? 'popup' : 'dialog'),
 		mountView: () => {
 			this.parts.portal()?.mount(() => {
@@ -286,7 +285,7 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 			...brnDefaultContext(this.open() !== undefined),
 			triggerId: brnControlledTrigger(this),
 			triggerRenamed: this.triggerRenamed(),
-			modal: this.modal(),
+			modal: this.activeModal(),
 			modalScrollLock: this.behavior.modalScrollLock(),
 			closePart: this.surface !== null || this.parts.hasClosePart(),
 			keepMounted: this.keepMounted(),

@@ -1,6 +1,11 @@
-import { type Injector, type Provider, type Signal, computed, runInInjectionContext } from '@angular/core';
+import { type Injector, type Provider, type Signal, computed, inject, runInInjectionContext } from '@angular/core';
 import { brnConfig } from '@spartan-ng/brain/core';
-import type { BrnOwnerRemoved, BrnPopoverBehavior, BrnPopoverContainer } from '@spartan-ng/brain/popover-next';
+import {
+	type BrnOwnerRemoved,
+	BrnPopover,
+	type BrnPopoverBehavior,
+	type BrnPopoverContainer,
+} from '@spartan-ng/brain/popover-next';
 
 export type BrnDialogRole = ReturnType<BrnPopoverBehavior['role']>;
 
@@ -59,6 +64,7 @@ export interface BrnDialogInputs {
 }
 
 export interface BrnDialogSettings {
+	readonly modal: Signal<boolean | 'trap-focus'>;
 	readonly disablePointerDismissal: Signal<boolean>;
 	readonly closeOnEscape: Signal<boolean>;
 	readonly role: Signal<BrnDialogRole>;
@@ -68,6 +74,7 @@ export interface BrnDialogSettings {
 export function injectBrnDialogSettings(inputs: BrnDialogInputs): BrnDialogSettings {
 	const config = injectBrnDialogConfig();
 	return {
+		modal: inject(BrnPopover).activeModal,
 		disablePointerDismissal: computed(() => inputs.disablePointerDismissal() ?? config.disablePointerDismissal),
 		closeOnEscape: computed(() => inputs.closeOnEscape() ?? config.closeOnEscape),
 		role: computed(() => inputs.dialogRole() ?? config.role),

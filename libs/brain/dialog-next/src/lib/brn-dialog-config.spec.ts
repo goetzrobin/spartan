@@ -87,6 +87,24 @@ class SettingsHost {
 	public readonly inner = viewChild.required(InnerConfig);
 }
 
+@Component({
+	imports: [BrnDialogImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<main data-testid="page">Page</main>
+		<div brnDialog [modal]="options()?.modal">
+			<button brnDialogTrigger data-testid="open">Open</button>
+			<div brnDialogPopup *brnDialogPortal data-testid="dialog" style="position: fixed; top: 20px; left: 20px">
+				Text
+			</div>
+		</div>
+	`,
+})
+class ModalInputHost {
+	public readonly options = signal<{ readonly modal: boolean | 'trap-focus' | undefined }>({ modal: undefined });
+	public readonly dialog = viewChild.required(BrnDialog);
+}
+
 const isModal = (id: string) => get(id).getAttribute('aria-modal') === 'true';
 const pageInert = () => get('page').closest('[inert]') !== null;
 
@@ -106,6 +124,29 @@ describe('provideBrnDialogConfig', () => {
 		expect(pageInert()).toBe(false);
 		fixture.destroy();
 	});
+
+	it.each([
+		{ config: false, modal: undefined, applies: false },
+		{ config: true, modal: undefined, applies: true },
+		{ config: 'trap-focus', modal: undefined, applies: 'trap-focus' },
+		{ config: true, modal: 'trap-focus', applies: 'trap-focus' },
+		{ config: true, modal: false, applies: false },
+		{ config: false, modal: true, applies: true },
+	] as const)(
+		'takes modal $applies from the input $modal and the config $config',
+		async ({ config, modal, applies }) => {
+			TestBed.configureTestingModule({ providers: [provideBrnDialogConfig({ modal: config })] });
+			const fixture = TestBed.createComponent(ModalInputHost);
+			fixture.componentInstance.options.set({ modal });
+			await settle(fixture);
+			expect(fixture.componentInstance.dialog().settings.modal()).toBe(applies);
+			await userEvent.click(get('open'));
+			await settle(fixture);
+			expect(isModal('dialog')).toBe(applies === true);
+			expect(pageInert()).toBe(applies !== false);
+			fixture.destroy();
+		},
+	);
 
 	it('falls back to the global configuration when open() is given an undefined modal [ngdlg-95]', async () => {
 		TestBed.configureTestingModule({ providers: [provideBrnDialogConfig({ modal: false })] });

@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, Directive } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { BrnContextMenu } from '@spartan-ng/brain/context-menu-next';
+import { BrnDialog } from '@spartan-ng/brain/dialog-next';
 import { BrnMenu, BrnSubmenu } from '@spartan-ng/brain/menu-next';
 import { BrnNavigationMenu } from '@spartan-ng/brain/navigation-menu-next';
 import {
@@ -78,7 +79,61 @@ class HelmConfig {}
 })
 class Host {}
 
-const popoverConfig = provideBrnPopoverConfig({ side: 'top', align: 'end', sideOffset: 10, alignOffset: 7 });
+const popoverConfig = provideBrnPopoverConfig({
+	side: 'top',
+	align: 'end',
+	sideOffset: 10,
+	alignOffset: 7,
+	fallbackAxisSide: 'end',
+});
+
+@Component({
+	imports: [BrnContextMenu, BrnDialog, BrnMenu, BrnSubmenu, ReadSettings, FileDefault, HelmConfig],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div brnMenu brnTestRead data-testid="menu">
+			<div brnSubmenu brnTestRead data-testid="submenu"></div>
+		</div>
+		<div brnContextMenu brnTestHelmConfig alignOffset="9">
+			<div brnMenu brnTestRead data-testid="menu-in-context-menu"></div>
+			<div brnSubmenu brnTestRead data-testid="submenu-in-context-menu"></div>
+		</div>
+		<div brnMenu>
+			<div brnSubmenu brnTestHelmConfig alignOffset="9">
+				<div brnSubmenu brnTestRead data-testid="submenu-in-submenu"></div>
+			</div>
+		</div>
+		<div brnDialog brnTestFileDefault>
+			<div brnMenu brnTestRead data-testid="menu-in-dialog"></div>
+		</div>
+	`,
+})
+class NestedHost {}
+
+function settingsOf(id: string): string | null {
+	const element = document.querySelector(`[data-testid="${id}"]`);
+	if (element === null) throw new Error(`no element with data-testid="${id}"`);
+	return element.getAttribute('data-settings');
+}
+
+describe('positions of menus inside another popup', () => {
+	it.each([
+		{ nested: 'menu-in-context-menu', alone: 'menu' },
+		{ nested: 'submenu-in-context-menu', alone: 'submenu' },
+		{ nested: 'submenu-in-submenu', alone: 'submenu' },
+		{ nested: 'menu-in-dialog', alone: 'menu' },
+	])('$nested opens like a $alone outside of it', ({ nested, alone }) => {
+		for (const providers of [[], [popoverConfig]]) {
+			TestBed.resetTestingModule();
+			TestBed.configureTestingModule({ providers });
+			const fixture = TestBed.createComponent(NestedHost);
+			fixture.detectChanges();
+			expect(settingsOf(nested)).toMatch(/^\S+ \S+ -?\d+ -?\d+ \S+$/);
+			expect(settingsOf(nested)).toBe(settingsOf(alone));
+			fixture.destroy();
+		}
+	});
+});
 
 describe('positions of the menus', () => {
 	it.each([
@@ -88,14 +143,14 @@ describe('positions of the menus', () => {
 		{ id: 'context-file', plain: 'left start 1 2 none', configured: 'left start 1 2 none' },
 		{ id: 'context-helm', plain: 'right start 3 2 none', configured: 'right start 3 2 none' },
 		{ id: 'context-input', plain: 'right start 5 2 none', configured: 'right start 5 2 none' },
-		{ id: 'navigation', plain: 'bottom center 0 0 none', configured: 'bottom end 10 7 none' },
-		{ id: 'navigation-vertical', plain: 'right center 0 0 none', configured: 'right end 10 7 none' },
-		{ id: 'navigation-file', plain: 'left center 1 0 none', configured: 'left end 10 7 none' },
-		{ id: 'navigation-helm', plain: 'right center 3 0 none', configured: 'right end 3 7 none' },
-		{ id: 'menubar', plain: 'bottom start 0 0 none', configured: 'bottom end 10 7 none' },
-		{ id: 'menubar-vertical', plain: 'inline-end start 0 0 none', configured: 'inline-end end 10 7 none' },
-		{ id: 'menubar-file', plain: 'left start 1 0 none', configured: 'left end 10 7 none' },
-		{ id: 'menubar-helm', plain: 'right start 3 0 none', configured: 'right end 3 7 none' },
+		{ id: 'navigation', plain: 'bottom center 0 0 none', configured: 'bottom end 10 7 end' },
+		{ id: 'navigation-vertical', plain: 'right center 0 0 none', configured: 'right end 10 7 end' },
+		{ id: 'navigation-file', plain: 'left center 1 0 none', configured: 'left end 10 7 end' },
+		{ id: 'navigation-helm', plain: 'right center 3 0 none', configured: 'right end 3 7 end' },
+		{ id: 'menubar', plain: 'bottom start 0 0 none', configured: 'bottom end 10 7 end' },
+		{ id: 'menubar-vertical', plain: 'inline-end start 0 0 none', configured: 'inline-end end 10 7 end' },
+		{ id: 'menubar-file', plain: 'left start 1 0 none', configured: 'left end 10 7 end' },
+		{ id: 'menubar-helm', plain: 'right start 3 0 none', configured: 'right end 3 7 end' },
 	])('$id: $plain, and $configured under a popover config', ({ id, plain, configured }) => {
 		for (const [providers, settings] of [
 			[[], plain],

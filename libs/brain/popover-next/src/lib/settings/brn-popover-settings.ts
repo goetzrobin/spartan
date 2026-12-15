@@ -28,6 +28,8 @@ export interface BrnPopoverConfig {
 
 export type BrnPopoverSetting = keyof BrnPopoverConfig;
 
+export type BrnPopoverSettingInput<Key extends BrnPopoverSetting> = BrnPopoverConfig[Key] | undefined;
+
 export type BrnPopoverOptions = {
 	readonly [Key in BrnPopoverSetting]?: (below: BrnPopoverConfig[Key]) => BrnPopoverConfig[Key];
 };
