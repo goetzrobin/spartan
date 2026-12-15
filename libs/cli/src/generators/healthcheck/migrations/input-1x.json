@@ -105,10 +105,10 @@
 			"kind": "selector",
 			"lib": "both",
 			"from": "brnInput and hlmInput match any element",
-			"to": "brnInput matches a native input or textarea only: input[brnInput], textarea[brnInput]; hlmInput still matches any element, but works on a native input or textarea only",
+			"to": "brnInput matches a native input or textarea only: input[brnInput], textarea[brnInput]; hlmInput still matches any element, but works on a native input, textarea or select only",
 			"by": "agent",
-			"note": "On another element brnInput does nothing. hlmInput still adds its classes there, but its field control cannot work: it binds disabled, which Angular reports as NG0303, and it reads a value the element does not have. The health check reports both attributes on other elements, in external templates and in the inline template of a component.",
-			"step": "Put the attribute on a native <input> or <textarea>. On any other element remove it, and copy the classes if you need the look."
+			"note": "On another element, a select included, brnInput does nothing. hlmInput works on a select. On an element that is not a native control it still adds its classes, but its field control cannot work: it binds disabled, which Angular reports as NG0303, and it reads a value the element does not have. The health check reports each attribute on the elements it does not work on, in external templates and in the inline template of a component.",
+			"step": "Put the attribute on a native <input> or <textarea>. A native <select> takes hlmInput, or brnFieldControl in place of brnInput. On any other element remove it, and copy the classes if you need the look."
 		},
 		{
 			"id": "error-state-matcher",
