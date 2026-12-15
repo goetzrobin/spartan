@@ -6,14 +6,19 @@ import type {
 	BrnPopoverChangeReason,
 	BrnPopoverOwner,
 	BrnPopoverState,
-	BrnPressInput,
 	BrnScrollBehavior,
 	BrnTriggerGesture,
 	BrnTriggerId,
 } from './brn-popover-model';
+import {
+	brnKeyboardClick,
+	brnPressCloseInstant,
+	brnPressOpenInstant,
+	type BrnPopoverInstant,
+} from './brn-popover-press-instant';
 import { anchorTrigger, ownerTrigger } from './brn-popover-steps';
 
-export type BrnPopoverInstant = 'click' | 'dismiss' | 'focus' | 'trigger-change';
+export type { BrnPopoverInstant } from './brn-popover-press-instant';
 
 type BrnShownInstantRule = Exclude<BrnInstantRule, 'none'>;
 
@@ -102,20 +107,6 @@ function hoverPopupCloseInstant(reason: BrnPopoverChangeReason | null): BrnPopov
 	}
 }
 
-function keyboardClick(input: BrnPressInput | null): BrnPopoverInstant | null {
-	switch (input) {
-		case 'keyboard': {
-			return 'click';
-		}
-		case 'mouse':
-		case 'touch':
-		case 'pen':
-		case null: {
-			return null;
-		}
-	}
-}
-
 function focusOpen(via: BrnHoverVia): BrnPopoverInstant | null {
 	switch (via) {
 		case 'focus': {
@@ -127,15 +118,33 @@ function focusOpen(via: BrnHoverVia): BrnPopoverInstant | null {
 	}
 }
 
+function pressGestureInstant(
+	gesture: Extract<BrnTriggerGesture, { kind: 'press' }>,
+	rule: BrnShownInstantRule,
+): BrnPopoverInstant | null {
+	switch (rule) {
+		case 'press-popup':
+		case 'menubar-popup': {
+			return brnPressOpenInstant(gesture.input, gesture.action, rule);
+		}
+		case 'hover-popup': {
+			return brnKeyboardClick(gesture.input);
+		}
+	}
+}
+
 function gestureInstant(gesture: BrnTriggerGesture, rule: BrnShownInstantRule): BrnPopoverInstant | null {
 	switch (gesture.kind) {
 		case 'press': {
-			return keyboardClick(gesture.input);
+			return pressGestureInstant(gesture, rule);
 		}
 		case 'hover': {
 			switch (rule) {
 				case 'press-popup': {
 					return null;
+				}
+				case 'menubar-popup': {
+					return 'group';
 				}
 				case 'hover-popup': {
 					return focusOpen(gesture.via);
@@ -157,55 +166,15 @@ function openInstant(owner: BrnPopoverOwner, rule: BrnShownInstantRule): BrnPopo
 	}
 }
 
-function pressPopupRequestInstant(
-	reason: BrnPopoverChangeReason,
-	press: BrnPressInput | null,
-): BrnPopoverInstant | null {
-	switch (reason) {
-		case 'focus-out': {
-			return 'focus';
-		}
-		case 'escape-key': {
-			return 'dismiss';
-		}
-		case 'trigger-press': {
-			return keyboardClick(press);
-		}
-		case 'trigger-hover':
-		case 'trigger-focus':
-		case 'outside-press':
-		case 'close-press':
-		case 'imperative-action':
-		case 'disabled':
-		case 'sibling-open':
-		case 'none':
-		case 'scroll':
-		case 'cancel-open':
-		case 'item-press': {
-			return null;
-		}
-	}
-}
-
-function pressPopupCloseInstant(reason: BrnPopoverChangeReason, by: BrnCloseBy): BrnPopoverInstant | null {
-	switch (by.kind) {
-		case 'request': {
-			return pressPopupRequestInstant(reason, by.press);
-		}
-		case 'prop': {
-			return null;
-		}
-	}
-}
-
 function closeInstant(
 	reason: BrnPopoverChangeReason,
 	by: BrnCloseBy,
 	rule: BrnShownInstantRule,
 ): BrnPopoverInstant | null {
 	switch (rule) {
-		case 'press-popup': {
-			return pressPopupCloseInstant(reason, by);
+		case 'press-popup':
+		case 'menubar-popup': {
+			return brnPressCloseInstant(reason, by, rule);
 		}
 		case 'hover-popup': {
 			return hoverPopupCloseInstant(reason);
@@ -271,7 +240,8 @@ export function brnClosesOnScroll(scrollBehavior: BrnScrollBehavior): boolean {
 
 export function brnPopoverInstant(state: BrnPopoverState, rule: BrnInstantRule): BrnPopoverInstant | null {
 	switch (rule) {
-		case 'press-popup': {
+		case 'press-popup':
+		case 'menubar-popup': {
 			return ruleInstant(state, rule);
 		}
 		case 'hover-popup': {

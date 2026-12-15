@@ -74,4 +74,51 @@ describe('anchor-pressed', () => {
 			{ type: 'focus', target: 'popup-initial', when: 'lost', trigger: null, source: null },
 		]);
 	});
+
+	describe('while the exit animation runs', () => {
+		const closing: readonly BrnPopoverEvent[] = [
+			programOpen,
+			openInput(true),
+			{ type: 'escape-key' },
+			openInput(false),
+		];
+
+		function closingPressed(state: BrnPopoverState): BrnPressedControl | null {
+			if (state.kind !== 'closing') throw new Error(`expected a closing popover, got ${state.kind}`);
+			return state.pressed;
+		}
+
+		it('keeps the pressed control of a controlled open requested during the exit', () => {
+			const { state } = run(controlled, [...closing, programOpen, anchorPressed(area)]);
+			expect(closingPressed(state)).toBe(area);
+		});
+
+		it('remembers the pressed control when the parent grants the open during the exit', () => {
+			const { state, last } = run(controlled, [...closing, programOpen, anchorPressed(area), openInput(true)]);
+			expect(state.kind).toBe('open');
+			expect(last.commands).toContainEqual({ type: 'remember-pressed', pressed: area });
+		});
+
+		it('drops the press when no open is requested during the exit', () => {
+			const { state } = run(controlled, [...closing, anchorPressed(area)]);
+			expect(closingPressed(state)).toBeNull();
+		});
+
+		it('forgets the press of an earlier request when a new open is requested during the exit', () => {
+			const { state } = run(controlled, [...closing, programOpen, anchorPressed(area), openInput(false), programOpen]);
+			expect(closingPressed(state)).toBeNull();
+		});
+
+		it('keeps the press of a pending request when the exit ends before the parent answers', () => {
+			const { state, last } = run(controlled, [
+				...closing,
+				programOpen,
+				anchorPressed(area),
+				{ type: 'exit-finished' },
+				openInput(true),
+			]);
+			expect(state.kind).toBe('open');
+			expect(last.commands).toContainEqual({ type: 'remember-pressed', pressed: area });
+		});
+	});
 });

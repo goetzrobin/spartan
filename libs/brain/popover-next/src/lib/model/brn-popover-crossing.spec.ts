@@ -45,6 +45,7 @@ const press = (trigger = T1, input: 'mouse' | 'touch' = 'mouse'): BrnPopoverEven
 	type: 'trigger-press',
 	trigger,
 	input,
+	action: 'activate',
 });
 const leave: BrnPopoverEvent = { type: 'hover-leave', closeDelay: 0, from: { kind: 'popup' }, via: 'hover' };
 const closeTimer: BrnPopoverEvent = { type: 'timer-elapsed', timer: 'hover-close', trigger: null };

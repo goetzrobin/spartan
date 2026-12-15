@@ -7,6 +7,7 @@ const closing = (cause: ClosingState['cause'], reason: BrnPopoverChangeReason): 
 	kind: 'closing',
 	owner: { kind: 'program', trigger: null, fallback: null, removed: null },
 	openRequested: null,
+	pressed: null,
 	reason,
 	cause,
 	by: { kind: 'request', press: null },

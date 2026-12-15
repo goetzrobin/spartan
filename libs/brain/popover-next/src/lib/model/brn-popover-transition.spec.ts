@@ -45,7 +45,7 @@ function context(overrides: Partial<BrnPopoverContext> = {}): BrnPopoverContext 
 }
 
 function press(trigger: BrnTriggerId = T1, input: BrnPressInput = 'mouse'): BrnPopoverEvent {
-	return { type: 'trigger-press', trigger, input };
+	return { type: 'trigger-press', trigger, input, action: 'activate' };
 }
 
 function run(events: BrnPopoverEvent[], ctx = context(), start = initialBrnPopoverState(false, ctx)) {
@@ -156,7 +156,7 @@ describe('BrnPopover model', () => {
 				target: 'trigger',
 				when: 'always',
 				trigger: T1,
-				source: { kind: 'trigger', gesture: { kind: 'press', input: 'mouse' } },
+				source: { kind: 'trigger', gesture: { kind: 'press', input: 'mouse', action: 'activate' } },
 			});
 			expect(itemAt(steps, 2, 'steps').commands).toContainEqual({ type: 'hide-view' });
 		});
@@ -181,7 +181,7 @@ describe('BrnPopover model', () => {
 				target: 'after-trigger',
 				when: 'always',
 				trigger: T1,
-				source: { kind: 'trigger', gesture: { kind: 'press', input: 'mouse' } },
+				source: { kind: 'trigger', gesture: { kind: 'press', input: 'mouse', action: 'activate' } },
 			});
 		});
 
@@ -216,7 +216,7 @@ describe('BrnPopover model', () => {
 				target: 'before-trigger',
 				when: 'always',
 				trigger: T1,
-				source: { kind: 'trigger', gesture: { kind: 'press', input: 'mouse' } },
+				source: { kind: 'trigger', gesture: { kind: 'press', input: 'mouse', action: 'activate' } },
 			});
 		});
 

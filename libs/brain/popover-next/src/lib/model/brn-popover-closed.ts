@@ -132,7 +132,7 @@ function pressWhileClosed(
 			return withoutPendingHover(state, unchanged(state));
 		}
 		case 'toggles': {
-			const owner = brnPressOwner(press.trigger, press.input);
+			const owner = brnPressOwner(press.trigger, press.input, press.action);
 			return withoutPendingHover(state, requestOpen(state, owner, 'trigger-press', context));
 		}
 	}

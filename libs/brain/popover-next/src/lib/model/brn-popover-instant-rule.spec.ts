@@ -5,8 +5,8 @@ import { toBrnTriggerId } from './brn-popover-model';
 import { initialBrnPopoverState, nextBrnPopoverState } from './brn-popover-transition';
 
 const T1 = toBrnTriggerId('t1');
-const mouse: BrnPopoverEvent = { type: 'trigger-press', trigger: T1, input: 'mouse' };
-const keyboard: BrnPopoverEvent = { type: 'trigger-press', trigger: T1, input: 'keyboard' };
+const mouse: BrnPopoverEvent = { type: 'trigger-press', trigger: T1, input: 'mouse', action: 'activate' };
+const keyboard: BrnPopoverEvent = { type: 'trigger-press', trigger: T1, input: 'keyboard', action: 'activate' };
 const focusIn: BrnPopoverEvent = { type: 'hover-enter', trigger: T1, delay: 0, via: 'focus', warm: false };
 const accept = (open: boolean): BrnPopoverEvent => ({ type: 'open-input', open });
 

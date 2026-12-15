@@ -73,7 +73,7 @@ export function finishClose(state: ClosingState, context: BrnPopoverContext, for
 			lastTrigger: brnLastTrigger(state.owner),
 			kept: keep,
 			pendingOpen: state.pendingOpen,
-			pressed: null,
+			pressed: state.pressed,
 			closes: state.closes,
 		},
 		commands: [

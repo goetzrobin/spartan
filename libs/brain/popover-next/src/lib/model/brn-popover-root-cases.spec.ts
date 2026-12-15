@@ -8,7 +8,7 @@ const T1 = toBrnTriggerId('t1');
 const plain = brnDefaultContext(false);
 const controlled = brnDefaultContext(true);
 
-const press: BrnPopoverEvent = { type: 'trigger-press', trigger: T1, input: 'mouse' };
+const press: BrnPopoverEvent = { type: 'trigger-press', trigger: T1, input: 'mouse', action: 'activate' };
 const hoverNow: BrnPopoverEvent = { type: 'hover-enter', trigger: T1, delay: 0, via: 'hover', warm: false };
 const popupEnter: BrnPopoverEvent = { type: 'hover-enter', trigger: T1, delay: 0, via: 'hover', warm: false };
 const popupLeave: BrnPopoverEvent = { type: 'hover-leave', closeDelay: 0, from: { kind: 'popup' }, via: 'hover' };
@@ -182,7 +182,7 @@ describe('reopening a kept-mounted popover', () => {
 			target: 'popup-initial',
 			when: 'always',
 			trigger: T1,
-			source: { kind: 'trigger', gesture: { kind: 'press', input: 'mouse' } },
+			source: { kind: 'trigger', gesture: { kind: 'press', input: 'mouse', action: 'activate' } },
 		});
 	});
 });
@@ -213,7 +213,7 @@ describe('content-replaced', () => {
 				target: 'popup-initial',
 				when: 'always',
 				trigger: T1,
-				source: { kind: 'trigger', gesture: { kind: 'press', input: 'mouse' } },
+				source: { kind: 'trigger', gesture: { kind: 'press', input: 'mouse', action: 'activate' } },
 			},
 		]);
 	});

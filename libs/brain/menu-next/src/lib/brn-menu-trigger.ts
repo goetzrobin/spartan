@@ -13,7 +13,7 @@ import {
 	signal,
 } from '@angular/core';
 import type { BrnNativeButtonType, BrnPointerType } from '@spartan-ng/brain/core';
-import { BrnPopoverIds, type BrnTriggerId, brnPhysicalSide } from '@spartan-ng/brain/popover-next';
+import { BrnPopoverIds, type BrnPressAction, type BrnTriggerId, brnPhysicalSide } from '@spartan-ng/brain/popover-next';
 import {
 	type BrnMenuTriggerRegistration,
 	brnMenuTriggerRegisteredId,
@@ -87,8 +87,8 @@ export class BrnMenuTrigger implements OnChanges, OnInit, OnDestroy {
 	}
 
 	protected onClick(event: MouseEvent): void {
-		if (event.detail === 0) this._press('keyboard', 'first', event);
-		else this._press(this._lastPointer, null, event);
+		if (event.detail === 0) this._press('keyboard', 'first', 'activate', event);
+		else this._press(this._lastPointer, null, 'activate', event);
 	}
 
 	protected onKeyDown(event: KeyboardEvent): void {
@@ -102,20 +102,25 @@ export class BrnMenuTrigger implements OnChanges, OnInit, OnDestroy {
 		if (edge !== null) {
 			event.preventDefault();
 			if (this._menu.popover.isOpen()) this._menu.move(edge);
-			else this._press('keyboard', edge, event);
+			else this._press('keyboard', edge, 'list-navigation', event);
 			return;
 		}
 		if (this._native || (event.key !== 'Enter' && event.key !== ' ')) return;
 		event.preventDefault();
-		this._press('keyboard', 'first', event);
+		this._press('keyboard', 'first', 'activate', event);
 	}
 
-	private _press(input: BrnPointerType | 'keyboard', highlight: BrnMenuEdge | null, cause: Event): void {
+	private _press(
+		input: BrnPointerType | 'keyboard',
+		highlight: BrnMenuEdge | null,
+		action: BrnPressAction,
+		cause: Event,
+	): void {
 		const trigger = this._registered();
 		if (trigger === null || this._disabled()) return;
 		this._menu.highlightOnOpen(this._menu.popover.isOpen() ? null : highlight);
 		this._menu.readDirection();
-		this._menu.popover.send({ type: 'trigger-press', trigger, input }, cause);
+		this._menu.popover.send({ type: 'trigger-press', trigger, input, action }, cause);
 		this._menu.highlightAfterRender(this._injector);
 	}
 }

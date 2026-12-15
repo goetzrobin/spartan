@@ -122,10 +122,10 @@ A family (`describe.for`, `it.each`) is one line.
 
 ## context-menu-item-standalone.test.ts
 
-1. `ngctx-1` **renders as a menu item, marks disabled items and skips them with arrow keys** (browser; gap)
-   Missing: a menu-next item needs an enclosing menu (it injects BrnMenuState), so it cannot stand alone; needs a menu-next change.
-2. `ngctx-2` **runs click handlers without an enclosing menu to close** (browser; gap)
-   Missing: same as ngctx-1, a menu-next item cannot be placed outside a menu.
+1. `ngctx-1` **renders as a menu item, marks disabled items and skips them with arrow keys** (browser; not applicable)
+   The person decided on 2026-12-15 that a menu item outside a menu throws, as in Base UI, which wins on behaviour: `packages/react/src/menu/item/MenuItem.test.tsx:24-34` and 2.x trace `menu-397`.
+2. `ngctx-2` **runs click handlers without an enclosing menu to close** (browser; not applicable)
+   The person decided on 2026-12-15 that a menu item outside a menu throws, as in Base UI, which wins on behaviour: `packages/react/src/menu/item/MenuItem.test.tsx:24-34` and 2.x trace `menu-397`.
 
 ## context-menu-accessible-name.test.ts
 

@@ -19,8 +19,10 @@ export type BrnHoverVia = 'hover' | 'focus';
 
 export type BrnPopoverInput = BrnPressInput | BrnHoverVia;
 
+export type BrnPressAction = 'activate' | 'list-navigation' | 'switch';
+
 export type BrnTriggerGesture =
-	{ kind: 'press'; input: BrnPressInput } | { kind: 'hover'; via: BrnHoverVia; warm: boolean };
+	{ kind: 'press'; input: BrnPressInput; action: BrnPressAction } | { kind: 'hover'; via: BrnHoverVia; warm: boolean };
 
 export type BrnInputSource =
 	{ kind: 'trigger'; gesture: BrnTriggerGesture } | { kind: 'area'; input: BrnPressInput } | { kind: 'tab' };
@@ -38,7 +40,7 @@ export interface BrnLastClose {
 
 export type BrnPatienceAtOpen = 'impatient' | 'held';
 
-export type BrnInstantRule = 'press-popup' | 'hover-popup' | 'none';
+export type BrnInstantRule = 'press-popup' | 'menubar-popup' | 'hover-popup' | 'none';
 
 export type BrnHoverTimer = 'hover-open' | 'hover-close' | 'patient-click' | 'hover-intent';
 
@@ -165,6 +167,7 @@ export type BrnPopoverState =
 			kind: 'closing';
 			owner: BrnPopoverOwner;
 			openRequested: BrnPopoverOwner | null;
+			pressed: BrnPressedControl | null;
 			reason: BrnPopoverChangeReason;
 			cause: BrnCloseCause;
 			by: BrnCloseBy;
@@ -187,7 +190,7 @@ export interface BrnCloseRequest {
 export type BrnFocusGuard = 'before-trigger' | 'after-trigger' | 'before-popup' | 'after-popup';
 
 export type BrnPopoverEvent =
-	| { type: 'trigger-press'; trigger: BrnTriggerId; input: BrnPressInput }
+	| { type: 'trigger-press'; trigger: BrnTriggerId; input: BrnPressInput; action: BrnPressAction }
 	| { type: 'area-press'; input: BrnPressInput }
 	| { type: 'item-press' }
 	| { type: 'parent-item-press' }
