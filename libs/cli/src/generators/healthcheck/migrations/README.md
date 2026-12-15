@@ -278,12 +278,13 @@ The health check in `../healthchecks/field-2.ts` (and the `migrate-field-forms` 
   class with a template read, a destructuring, a base class or any other use gets all rows, each with the code it is
   for. For the service the rows are `register-description`, `register-error` (a component that reads the errors of the
   field), `own-message` (an error with a condition of its own), `described-by`, `field-service` (no host element: a
-  service, a function, a test) and `custom-field` (a class that provides the service). For the labelable names they are
+  service, a function, a test) and `custom-field` and `message-box` (a class that provides the service). For the labelable names they are
   `brn-labelable` (the control) and `read-labelable-id` (a part in it). A run prints the code of a row once; later
   reports say where it is. The code is in `apps/app/src/migration-examples/field`: see [Examples](#examples).
 - A helm copy in the components path is not rewritten and holds nothing. One that uses the service or the labelable
   names is reported as a warning: replace it, or follow the recipe if it was changed. A recorded copy without changes is
-  not reported here, because the `Helm copies` check replaces it.
+  not reported here, because the `Helm copies` check replaces it. The warning comes only until the field rewrite is
+  recorded, because the health check does not run after that: handle it in the same run.
 - `forms-1x:value-accessor-types`: `ChangeFn` and `TouchFn` become `BrnFormControlChangeFn` and
   `BrnFormControlTouchFn` from `form-control-next`.
 - `field-1x:show-on-dirty` and `forms-1x:show-on-dirty`: `provideErrorStateMatcher(ShowOnDirtyErrorStateMatcher)`

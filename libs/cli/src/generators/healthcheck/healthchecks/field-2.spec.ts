@@ -602,23 +602,29 @@ describe('field, forms, label, input and textarea healthcheck', () => {
 			'field-1x:described-by',
 			'field-1x:field-service',
 			'field-1x:custom-field',
+			'field-1x:message-box',
 		];
 		const BOTH = `import { BrnField, BrnFieldA11yService } from '@spartan-ng/brain/field';`;
 
-		it('names register-error for a component that reads the errors of the field', () => {
-			const body = `@Component({ selector: 'x' })
+		it.each([
+			['in the class', '', `if (this._field.controlState()?.invalid || this.message()) `],
+			['only in its template', `, template: '{{ _field.errors() }}'`, ''],
+		])(
+			'prints register-error and own-message for a component that reads the 1.x field %s',
+			(_, template, condition) => {
+				const body = `@Component({ selector: 'x'${template} })
 export class Part {
-	private readonly _field = inject(BrnField);
+	protected readonly _field = inject(BrnField);
 	private readonly _a11y = inject(BrnFieldA11yService);
-	run() { if (this._field.errors()) this._a11y.registerError('a'); }
+	run() { ${condition}this._a11y.registerError('a'); }
 }`;
-			expect(rowsOf(BOTH, body).filter(([row]) => row !== 'field-1x:entry-points')).toContainEqual([
-				'field-1x:register-error',
-				7,
-			]);
-			const unread = body.replace('this._field.errors()', 'this.message()');
-			expect(rowsOf(BOTH, unread)).toContainEqual(['field-1x:own-message', 7]);
-		});
+				const found = recipes(BOTH, body);
+				expect(found.map(({ rows, line }) => [rows, line])).toEqual([
+					[['field-1x:register-error', 'field-1x:own-message'], 7],
+				]);
+				expect(found[0].text).toContain('errors() becomes snapshot().errors');
+			},
+		);
 
 		it.each([
 			['a function', `export function describe(id: string) { inject(BrnFieldA11yService).registerDescription(id); }`],
@@ -638,10 +644,14 @@ export class Part {
 			expect(findings.map(({ rows }) => rows)).toContainEqual(['field-1x:field-service']);
 		});
 
-		it('names custom-field for a class that provides the service', () => {
-			expect(
-				rowsOf(A11Y, `@Directive({ selector: '[x]', providers: [BrnFieldA11yService] })\nexport class Box {}`),
-			).toEqual([['field-1x:custom-field', 3]]);
+		it('names custom-field for a class that provides the service only if it also hosts the 1.x field', () => {
+			const box = (more: string) => `@Directive({ providers: [BrnFieldA11yService]${more} })\nexport class Box {}`;
+			const rows = (body: string) => recipes(BOTH, body).map((finding) => finding.rows);
+			const both = [['field-1x:custom-field', 'field-1x:message-box']];
+			expect(rows(box(''))).toEqual(both);
+			expect(rows(box(', imports: [BrnField]'))).toEqual(both);
+			expect(rows(box(', hostDirectives: [BrnField]'))).toEqual([['field-1x:custom-field']]);
+			expect(rows(box(', hostDirectives: [{ directive: BrnField }]'))).toEqual([['field-1x:custom-field']]);
 		});
 
 		const holder = `private readonly _a11y = inject(BrnFieldA11yService);`;
@@ -752,7 +762,7 @@ export class Part {
 			expect(about).toHaveLength(1);
 			expect(about[0].severity).toBe(HealthcheckSeverity.Warning);
 			expect(about[0].details).toContain(
-				`${helm}:6 registerDescription in Part: This is a copy of generated helm code: replace it with the 2.x version. If you changed it, use this recipe.`,
+				`${helm}:6 registerDescription in Part: If this is a copy of generated helm code, replace it with the 2.x version. If it is your own file or you changed it, use this recipe. Do it in this run: once the rewrite of the field is recorded, this warning does not come back.`,
 			);
 			expect(applied()).toBeUndefined();
 

@@ -15,6 +15,8 @@ import { UploadMessages } from './field-service.after';
 import { UploadMessages as UploadMessages1x } from './field-service.before';
 import { Stepper } from './label-target.after';
 import { Stepper as Stepper1x } from './label-target.before';
+import { MessageBox } from './message-box.after';
+import { MessageBox as MessageBox1x } from './message-box.before';
 import { ServerError } from './own-message.after';
 import { ServerError as ServerError1x } from './own-message.before';
 import { Hint } from './register-description.after';
@@ -278,6 +280,42 @@ class BoxHost1x extends State {}
 })
 class BoxHost2x extends State {}
 
+@Component({
+	imports: [FIELD_1X, Hint1x, FieldMessage1x, MessageBox1x],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div brnField data-testid="field">
+			<label brnLabel>Email</label>
+			<div spartanMessageBox>
+				<input brnInput brnFieldControlDescribedBy id="email" [formControl]="control" />
+				@if (rendered()) {
+					<p spartanHint [id]="id()">Hint</p>
+				}
+			</div>
+			<spartan-error id="problem" validator="required">Required</spartan-error>
+		</div>
+	`,
+})
+class MessageBoxHost1x extends State {}
+
+@Component({
+	imports: [FIELD_2X, Hint, FieldMessage, MessageBox],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div brnField validationMode="onBlur" data-testid="field">
+			<label brnFieldLabel for="email">Email</label>
+			<div spartanMessageBox>
+				<input brnFieldControl id="email" [formControl]="control" />
+				@if (rendered()) {
+					<p spartanHint [id]="id()">Hint</p>
+				}
+			</div>
+			<spartan-error id="problem" validator="required">Required</spartan-error>
+		</div>
+	`,
+})
+class MessageBoxHost2x extends State {}
+
 async function settle(fixture: ComponentFixture<State>): Promise<void> {
 	fixture.detectChanges();
 	await fixture.whenStable();
@@ -416,6 +454,27 @@ describe('the published examples of the 1.x field migration', () => {
 		fixture.componentInstance.id.set('second');
 		await settle(fixture);
 		expect(screen.getByText('Amount')).toHaveAttribute('for', 'second-button');
+	});
+
+	it.each([
+		['before', MessageBoxHost1x, ''],
+		['after', MessageBoxHost2x, 'problem '],
+	])('message-box, %s: the box has its own messages, and the field keeps the control', async (_, host, outer) => {
+		const { fixture } = await render<State>(host);
+		await settle(fixture);
+		const control = screen.getByRole('textbox', { name: 'Email' });
+		expect(control).toHaveAttribute('aria-describedby', 'first');
+		expect(screen.queryByRole('alert')).toBeNull();
+
+		fixture.componentInstance.control.markAsTouched();
+		await settle(fixture);
+		expect(screen.getByRole('alert')).toHaveTextContent('Required');
+		expect(screen.getByTestId('field')).toHaveAttribute('data-invalid');
+		expect(control).toHaveAttribute('aria-describedby', `${outer}first`);
+
+		fixture.componentInstance.id.set('second');
+		await settle(fixture);
+		expect(control).toHaveAttribute('aria-describedby', `${outer}second`);
 	});
 
 	it.each([

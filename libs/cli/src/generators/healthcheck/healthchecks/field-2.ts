@@ -1131,7 +1131,7 @@ const SKIP_REASON =
 const NO_CONFIG = `No application config was found (an ApplicationConfig, or the providers of bootstrapApplication): add ${FIELD_ON_BLUR} from ${FIELD_NEXT} to the providers of each application that uses the 1.x field, to keep its error timing.`;
 
 const HELM_COPY =
-	'This is a copy of generated helm code: replace it with the 2.x version. If you changed it, use this recipe.';
+	'If this is a copy of generated helm code, replace it with the 2.x version. If it is your own file or you changed it, use this recipe. Do it in this run: once the rewrite of the field is recorded, this warning does not come back.';
 
 export interface LocatedFieldFinding {
 	/** Empty for a finding about the workspace rather than a file. */

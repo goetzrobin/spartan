@@ -885,7 +885,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				to: null,
 				by: 'agent',
 				note: 'Most parts need no service: BrnFieldDescription and BrnFieldError register themselves, and BrnFieldBinding reads the ids. The ids live in the labelable model of the field (or of a brnFieldItem).',
-				step: 'Look at what the code does. A part that is a description uses register-description, an error for the errors of the field uses register-error, an error with a condition of its own uses own-message, a read of describedBy uses described-by, code with no host element uses field-service, and a class that provides the service uses custom-field.',
+				step: 'Look at what the code does. A part that is a description uses register-description, an error for the errors of the field uses register-error, an error with a condition of its own uses own-message, a read of describedBy uses described-by, code with no host element uses field-service, and a class that provides the service uses custom-field, or message-box if it sits inside another field.',
 			},
 			{
 				id: 'register-description',
@@ -927,7 +927,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				to: 'BRN_LABELABLE with message-registered and message-unregistered',
 				by: 'agent',
 				note: 'The message only carries the id. Keep the element hidden or visible yourself.',
-				step: "For a directive or a component that decides itself when its error shows, or that is a description at one time and an error at another. Keep the template, the condition and the host bindings as they are, and replace only the registration. Inject BRN_LABELABLE, which the 2.x field provides (optional: true gives null outside a field). In an effect, send message-registered with message { kind: 'error', id, shown } or { kind: 'description', id }, also while the error is hidden: only an error with shown: true is in aria-describedby. Use shown: true for an error that is always visible. Send message-unregistered with the same id in onCleanup, which runs before each new run of the effect and on destroy.",
+				step: "For a directive or a component that decides itself when its error shows, or that is a description at one time and an error at another. Keep the template, the condition and the host bindings as they are, and replace only the registration. Inject BRN_LABELABLE, which the 2.x field provides (optional: true gives null outside a field). In an effect, send message-registered with message { kind: 'error', id, shown } or { kind: 'description', id }, also while the error is hidden: only an error with shown: true is in aria-describedby. Use shown: true for an error that is always visible. If the condition reads the 1.x BrnField, in the class or in the template, inject BRN_FIELD with { optional: true } in its place: errors() becomes snapshot().errors, the list of the error keys ('required' in errors becomes errors.includes('required')), controlState().spartanInvalid becomes marks().invalid !== null, and the invalid, dirty and touched of controlState() are in snapshot(). Send message-unregistered with the same id in onCleanup, which runs before each new run of the effect and on destroy.",
 				example: {
 					before:
 						"import { computed, Directive, effect, inject, input, type OnDestroy } from '@angular/core';\nimport { BrnFieldA11yService } from '@spartan-ng/brain/field';\n\n@Directive({\n\tselector: '[spartanServerError]',\n\thost: { role: 'alert', '[id]': 'id()', '[hidden]': '!_shown()', '[textContent]': 'message()' },\n})\nexport class ServerError implements OnDestroy {\n\tprivate readonly _a11y = inject(BrnFieldA11yService, { optional: true });\n\tprivate _registeredId: string | null = null;\n\n\tpublic readonly id = input.required<string>();\n\tpublic readonly message = input<string | null>(null);\n\n\tprotected readonly _shown = computed(() => this.message() !== null);\n\n\tprivate readonly _registration = effect(() => {\n\t\tconst id = this.id();\n\t\tconst shown = this._shown();\n\t\tif (this._registeredId !== null) this._a11y?.unregisterError(this._registeredId);\n\t\tthis._registeredId = shown ? id : null;\n\t\tif (shown) this._a11y?.registerError(id);\n\t});\n\n\tngOnDestroy(): void {\n\t\tthis._registration.destroy();\n\t\tif (this._registeredId !== null) this._a11y?.unregisterError(this._registeredId);\n\t}\n}\n",
@@ -971,16 +971,32 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				id: 'custom-field',
 				kind: 'export',
 				lib: 'brain',
-				from: 'a directive or a component provides BrnFieldA11yService, so it is a field of its own',
+				from: 'a directive or a component provides BrnFieldA11yService, and it also hosts the 1.x BrnField or is not inside another field, so it is a field of its own',
 				to: 'BrnField as a host directive, which provides BRN_FIELD and BRN_LABELABLE',
 				by: 'agent',
 				note: 'BrnField also adds the state attributes of the field (data-invalid, data-touched) to the host.',
-				step: 'Remove BrnFieldA11yService from providers and add { directive: BrnField, inputs: [...] } from field-next to hostDirectives, with the inputs that consumers may set (name, disabled, invalid, validate, validationMode). If the class hosts the 1.x BrnField, replace that entry. Do not provide BRN_LABELABLE yourself. In a field inside another field, aria-describedby now also has the messages of the outer field, before its own; in 1.x it had only its own. The parts inside must be 2.x parts: the 1.x descriptions, errors and controls do not find it.',
+				step: 'Use this only if the class also hosts the 1.x BrnField, or is not inside another field. Otherwise use message-box: the control inside would bind to this new field, and the field around it would lose its errors, its invalid state and its label. Remove BrnFieldA11yService from providers and add { directive: BrnField, inputs: [...] } from field-next to hostDirectives, with the inputs that consumers may set (name, disabled, invalid, validate, validationMode). If the class hosts the 1.x BrnField, replace that entry. Do not provide BRN_LABELABLE yourself. In a field inside another field, aria-describedby now also has the messages of the outer field, before its own; in 1.x it had only its own. The parts inside must be 2.x parts: the 1.x descriptions, errors and controls do not find it.',
 				example: {
 					before:
 						"import { Directive } from '@angular/core';\nimport { BrnFieldA11yService } from '@spartan-ng/brain/field';\n\n@Directive({\n\tselector: '[spartanFieldBox]',\n\tproviders: [BrnFieldA11yService],\n\thost: { class: 'spartan-field-box' },\n})\nexport class FieldBox {}\n",
 					after:
 						"import { Directive } from '@angular/core';\nimport { BrnField } from '@spartan-ng/brain/field-next';\n\n@Directive({\n\tselector: '[spartanFieldBox]',\n\thostDirectives: [{ directive: BrnField, inputs: ['name', 'disabled', 'invalid', 'validationMode'] }],\n\thost: { class: 'spartan-field-box' },\n})\nexport class FieldBox {}\n",
+				},
+			},
+			{
+				id: 'message-box',
+				kind: 'export',
+				lib: 'brain',
+				from: 'a directive or a component inside another field provides BrnFieldA11yService, only to keep the messages in it apart',
+				to: 'BrnFieldItem as a host directive: the box has its own messages, and the control in it stays with the field around it',
+				by: 'agent',
+				note: 'BrnFieldItem also adds the state attributes of the field (data-invalid, data-touched) to the host.',
+				step: 'Remove BrnFieldA11yService from providers and add BrnFieldItem from field-next to hostDirectives. Do not add BrnField, and do not provide BRN_LABELABLE yourself. The field around the box keeps the errors, the invalid state and the value of the control. The descriptions and errors in the box describe only the controls in the box. The aria-describedby of such a control now also has the messages of the field around the box, before those of the box; in 1.x it had only those of the box. The box also has its own label and control id, so a label outside the box does not find the control: give the control an id, and bind the for input of that label to the same id (for="email" or [for]="inputId"; the label overwrites [attr.for]). The parts inside must be 2.x parts: the 1.x descriptions, errors and controls do not find it.',
+				example: {
+					before:
+						"import { Directive } from '@angular/core';\nimport { BrnFieldA11yService } from '@spartan-ng/brain/field';\n\n@Directive({\n\tselector: '[spartanMessageBox]',\n\tproviders: [BrnFieldA11yService],\n\thost: { class: 'spartan-message-box' },\n})\nexport class MessageBox {}\n",
+					after:
+						"import { Directive } from '@angular/core';\nimport { BrnFieldItem } from '@spartan-ng/brain/field-next';\n\n@Directive({\n\tselector: '[spartanMessageBox]',\n\thostDirectives: [BrnFieldItem],\n\thost: { class: 'spartan-message-box' },\n})\nexport class MessageBox {}\n",
 				},
 			},
 			{

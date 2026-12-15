@@ -251,6 +251,57 @@ describe('migration docs: files', () => {
 		}
 	});
 
+	it('refuses half an example, an example no row names, and a JSON example without a source', () => {
+		const root = workspace({ 'field-1x.json': map([row('a', 'method', 'agent', { example: 'part' })], 'field') });
+		const source = (file) => {
+			const absolute = path.join(root, EXAMPLES_DIR, file);
+			mkdirSync(path.dirname(absolute), { recursive: true });
+			writeFileSync(absolute, 'code();\n');
+			return absolute;
+		};
+		const problems = () => {
+			try {
+				readPrimitives(root);
+				return [];
+			} catch (error) {
+				assert.deepEqual(error.problems.flatMap(fenceProblems), []);
+				return error.problems;
+			}
+		};
+		try {
+			source('field/part.before.ts');
+			source('field/part.after.ts');
+			source('field/examples.spec.ts');
+			assert.deepEqual(problems(), []);
+
+			for (const [side, other] of [
+				['before', 'after'],
+				['after', 'before'],
+			]) {
+				const half = source(`field/half.${side}.ts`);
+				assert.equal(problems().length, 1);
+				assert.match(problems()[0], new RegExp(`field/half\\.${side}\\.ts: \`half\\.${other}\\.ts\` is missing`));
+				rmSync(half);
+			}
+
+			const unnamed = ['field/stray', 'popover/stray'].flatMap((name) => [
+				source(`${name}.before.ts`),
+				source(`${name}.after.ts`),
+			]);
+			assert.equal(problems().length, 2);
+			assert.match(problems()[0], /no row of `field-1x\.json` names the example "stray"/);
+			assert.match(problems()[1], /no row of `popover-1x\.json` names the example "stray"/);
+			for (const file of unnamed) rmSync(file);
+
+			mkdirSync(path.join(root, EXAMPLES_OUT), { recursive: true });
+			writeFileSync(path.join(root, EXAMPLES_OUT, 'tabs-1x.json'), '{}');
+			assert.equal(problems().length, 1);
+			assert.match(problems()[0], /examples\/tabs-1x\.json: the generated file has no examples/);
+		} finally {
+			rmSync(root, { recursive: true, force: true });
+		}
+	});
+
 	it('renders text that prettier keeps apart from quoting and wrapping', () => {
 		const text = render([toPrimitive('popover-1x.json', map([row('a', 'input', 'agent', { note: `it's "x" <b>` })]))]);
 		assert.match(text, /export const MIGRATION_PRIMITIVES: MigrationPrimitive\[\] = \[/);

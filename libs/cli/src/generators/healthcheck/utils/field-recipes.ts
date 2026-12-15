@@ -8,6 +8,7 @@ export const SERVICE_RECIPES = [
 	'described-by',
 	'field-service',
 	'custom-field',
+	'message-box',
 ] as const;
 
 /** The recipes for BrnLabelable, provideBrnLabelable and injectBrnLabelable. */
@@ -27,7 +28,6 @@ const DESCRIPTION = ['registerDescription', 'unregisterDescription'];
 const ERROR = ['registerError', 'unregisterError'];
 const READ = ['describedBy'];
 const SERVICE_MEMBERS = [...DESCRIPTION, ...ERROR, ...READ];
-const FIELD_ERROR_MEMBERS = ['errors', 'controlState'];
 
 /**
  * The recipes for the uses of the service. One recipe is named only when every use in the class is one
@@ -76,26 +76,29 @@ function usesOfPart(
 	isTest: boolean,
 ): FieldRecipeUse[] {
 	const name = ts.isClassLike(part) && part.name ? ` in ${part.name.text}` : '';
-	const use = (recipe: FieldRecipe, node: ts.Identifier | undefined): FieldRecipeUse[] =>
-		node ? [{ recipes: [recipe], node, found: `${node.text}${name}` }] : [];
+	const use = (recipes: FieldRecipe | FieldRecipe[], node: ts.Identifier | undefined): FieldRecipeUse[] =>
+		node ? [{ recipes: [recipes].flat(), node, found: `${node.text}${name}` }] : [];
 	const unclear = [{ recipes: SERVICE_RECIPES, node: service[0], found: `${service[0].text}${name}` }];
 
 	const isComponent = decoratorOf(part, 'Component') !== undefined;
 	if (isComponent || decoratorOf(part, 'Directive') !== undefined) {
 		if (extendsClass(part)) return unclear;
-		if (service.some(isProvided)) return service.length === 1 ? use('custom-field', service[0]) : unclear;
+		if (service.some(isProvided)) {
+			if (service.length > 1) return unclear;
+			return use(field.some(isHosted) ? 'custom-field' : ['custom-field', 'message-box'], service[0]);
+		}
 		const { members, complete } = readUses(part, new Set(service), SERVICE_MEMBERS);
 		if (!complete || members.length === 0) return unclear;
 		const first = (names: string[]) => members.find(({ text }) => names.includes(text));
 		const description = first(DESCRIPTION);
 		const error = first(ERROR);
-		const showsFieldErrors = isComponent && readUses(part, new Set(field), FIELD_ERROR_MEMBERS).members.length > 0;
+		const mayShowFieldErrors = isComponent && field.length > 0;
 		const registers =
 			description && error
 				? use('own-message', description)
 				: [
 						...use('register-description', description),
-						...use(showsFieldErrors ? 'register-error' : 'own-message', error),
+						...use(mayShowFieldErrors ? ['register-error', 'own-message'] : 'own-message', error),
 					];
 		return [...registers, ...use('described-by', first(READ))];
 	}
@@ -128,6 +131,17 @@ function isProvided(reference: ts.Identifier): boolean {
 		ts.isArrayLiteralExpression(reference.parent) &&
 		ts.isPropertyAssignment(property) &&
 		['providers', 'viewProviders'].includes(property.name.getText())
+	);
+}
+
+/** Whether the reference is in `hostDirectives`, on its own or as the `directive` of an entry. */
+function isHosted(reference: ts.Identifier): boolean {
+	const entry = ts.isPropertyAssignment(reference.parent) ? reference.parent.parent : reference;
+	const property = entry.parent.parent;
+	return (
+		ts.isArrayLiteralExpression(entry.parent) &&
+		ts.isPropertyAssignment(property) &&
+		property.name.getText() === 'hostDirectives'
 	);
 }
 

@@ -9,7 +9,8 @@
  * The maps are `libs/cli/src/generators/healthcheck/migrations/*-1x.json` (see the README next to
  * them). The page never copies a row by hand: it imports the file this script writes. A row with an
  * `example` shows `<name>.before.ts` and `<name>.after.ts` of `apps/app/src/migration-examples/<component>`;
- * the health checks read the same text from `migrations/examples/<component>-1x.json`.
+ * the health checks read the same text from `migrations/examples/<component>-1x.json`. A file of a pair
+ * without the other, an example no row names and a JSON file without examples are problems, too.
  */
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
@@ -242,6 +243,59 @@ export function readExamples(component, root = ROOT) {
 	);
 }
 
+const directories = (dir) =>
+	existsSync(dir)
+		? readdirSync(dir, { withFileTypes: true })
+				.filter((entry) => entry.isDirectory())
+				.map((entry) => entry.name)
+				.sort()
+		: [];
+
+/** A `before` or `after` file without the other one, and a generated examples file without a source. */
+function exampleFileProblems(root) {
+	const problems = [];
+	const components = directories(path.join(root, EXAMPLES_DIR));
+	for (const component of components) {
+		const files = readdirSync(path.join(root, EXAMPLES_DIR, component)).sort();
+		for (const file of files) {
+			const [, name, side] = file.match(/^(.+)\.(before|after)\.ts$/) ?? [];
+			if (name === undefined) continue;
+			const other = `${name}.${side === 'before' ? 'after' : 'before'}.ts`;
+			if (files.includes(other)) continue;
+			const where = `${EXAMPLES_DIR}/${component}`;
+			problems.push(problem(`${where}/${file}`, `\`${other}\` is missing`, `add \`${where}/${other}\``));
+		}
+	}
+	const out = path.join(root, EXAMPLES_OUT);
+	for (const file of existsSync(out) ? readdirSync(out).sort() : []) {
+		const component = file.replace(/-1x\.json$/, '');
+		if (file.endsWith('-1x.json') && components.includes(component)) continue;
+		problems.push(
+			problem(
+				`${EXAMPLES_OUT}/${file}`,
+				'the generated file has no examples',
+				`delete it, or add the examples to \`${EXAMPLES_DIR}/${component}\``,
+			),
+		);
+	}
+	return problems;
+}
+
+/** The examples that no row of their map names, given the names each component uses. */
+function unusedExampleProblems(used, root) {
+	return directories(path.join(root, EXAMPLES_DIR)).flatMap((component) =>
+		Object.keys(readExamples(component, root))
+			.filter((name) => !used.get(component)?.has(name))
+			.map((name) =>
+				problem(
+					`${EXAMPLES_DIR}/${component}/${name}`,
+					`no row of \`${component}-1x.json\` names the example "${name}"`,
+					`add \`"example": "${name}"\` to its row, or delete the example`,
+				),
+			),
+	);
+}
+
 /**
  * Every `*-1x.json` map under `root`, as the page shows it, by component name. Throws a
  * `MigrationMapError` listing the problems of every map, not only the first.
@@ -251,6 +305,7 @@ export function readPrimitives(root = ROOT) {
 	const healthChecks = readHealthChecks(root);
 	const problems = [];
 	const primitives = [];
+	const used = new Map();
 	for (const file of readdirSync(dir)
 		.filter((name) => name.endsWith('-1x.json'))
 		.sort()) {
@@ -258,6 +313,7 @@ export function readPrimitives(root = ROOT) {
 			const map = JSON.parse(readFileSync(path.join(dir, file), 'utf8'));
 			const examples = isText(map.component) ? readExamples(map.component, root) : {};
 			primitives.push(toPrimitive(file, map, healthChecks[file], examples));
+			used.set(map.component, new Set(map.rows.map((row) => row.example)));
 		} catch (error) {
 			if (error instanceof MigrationMapError) problems.push(...error.problems);
 			else if (error instanceof SyntaxError) {
@@ -271,6 +327,8 @@ export function readPrimitives(root = ROOT) {
 			problem(MIGRATIONS_DIR, `two migration maps are for "${twice}"`, `merge them into one \`${twice}-1x.json\``),
 		);
 	}
+	if (problems.length === 0) problems.push(...unusedExampleProblems(used, root));
+	problems.push(...exampleFileProblems(root));
 	if (problems.length > 0) throw new MigrationMapError(problems);
 	return primitives.sort((a, b) => a.component.localeCompare(b.component));
 }
