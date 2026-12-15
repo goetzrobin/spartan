@@ -56,9 +56,9 @@ export interface BrnRadioRef extends BrnRadioTarget {
 	readonly marks: Signal<BrnRadioMarks>;
 	readonly serializedValue: Signal<string>;
 	readonly value: Signal<unknown>;
-	readonly tabIndex: Signal<number | null>;
-	readonly ariaLabel: Signal<string | null>;
-	readonly ariaLabelledby: Signal<string | null>;
+	readonly tabIndex: Signal<number | undefined>;
+	readonly ariaLabel: Signal<string | undefined>;
+	readonly ariaLabelledby: Signal<string | undefined>;
 	readonly describedBy: Signal<string | null>;
 }
 

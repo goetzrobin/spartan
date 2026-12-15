@@ -95,12 +95,21 @@ export class BrnRadioRoot<T = unknown> implements BrnRadioRef, OnChanges, OnInit
 	public readonly readonlyInput = input<boolean, unknown>(false, { alias: 'readonly', transform: booleanAttribute });
 	public readonly requiredInput = input<boolean, unknown>(false, { alias: 'required', transform: booleanAttribute });
 	public readonly id = input<string | undefined, string | null | undefined>(undefined, { transform: brnOptional });
-	public readonly tabIndex = input<number | null, unknown>(null, {
-		transform: (raw) => (raw === null || raw === undefined ? null : numberAttribute(raw)),
+	public readonly tabIndex = input<number | undefined, unknown>(undefined, {
+		transform: (raw) => (raw === null || raw === undefined ? undefined : numberAttribute(raw)),
 	});
-	public readonly ariaLabel = input<string | null>(null, { alias: 'aria-label' });
-	public readonly ariaLabelledby = input<string | null>(null, { alias: 'aria-labelledby' });
-	public readonly ariaDescribedby = input<string | null>(null, { alias: 'aria-describedby' });
+	public readonly ariaLabel = input<string | undefined, string | null | undefined>(undefined, {
+		alias: 'aria-label',
+		transform: brnOptional,
+	});
+	public readonly ariaLabelledby = input<string | undefined, string | null | undefined>(undefined, {
+		alias: 'aria-labelledby',
+		transform: brnOptional,
+	});
+	public readonly ariaDescribedby = input<string | undefined, string | null | undefined>(undefined, {
+		alias: 'aria-describedby',
+		transform: brnOptional,
+	});
 
 	public readonly buttonId = computed(() => this.id() ?? this._generatedId);
 	public readonly checked = computed(() => {
@@ -114,9 +123,11 @@ export class BrnRadioRoot<T = unknown> implements BrnRadioRef, OnChanges, OnInit
 	public readonly required = computed(() => (this._group?.required() ?? false) || this.requiredInput());
 	public readonly blocked = computed(() => this.disabled() || this.readonly());
 	public readonly serializedValue = computed(() => brnRadioSerializedValue(this.value()));
-	public readonly labelledBy = computed(() => brnLabelledBy(this.ariaLabel(), this.ariaLabelledby(), null));
+	public readonly labelledBy = computed(() =>
+		brnLabelledBy(this.ariaLabel() ?? null, this.ariaLabelledby() ?? null, null),
+	);
 	public readonly describedBy = computed(() =>
-		brnLabelableDescribedBy(this.ariaDescribedby(), NO_IDS, this._labelable?.messageIds() ?? NO_IDS),
+		brnLabelableDescribedBy(this.ariaDescribedby() ?? null, NO_IDS, this._labelable?.messageIds() ?? NO_IDS),
 	);
 	public readonly marks = computed(() =>
 		brnRadioMarks(this.checked(), {

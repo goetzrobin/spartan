@@ -10,7 +10,7 @@ import {
 	type SimpleChanges,
 } from '@angular/core';
 import { BrnCompositeRoot, provideBrnCompositeConfig } from '@spartan-ng/brain/composite-next';
-import { brnFocusStaysInside, type BrnOrientation } from '@spartan-ng/brain/core';
+import { brnFocusStaysInside, brnOptional, type BrnOrientation } from '@spartan-ng/brain/core';
 import { BRN_FIELDSET } from '@spartan-ng/brain/field-next';
 import {
 	BRN_FORM_CONTROL_GOVERNOR,
@@ -96,15 +96,26 @@ export class BrnRadioGroup<T = unknown> implements BrnRadioGroupRef, OnChanges {
 	private readonly _element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 	private readonly _fieldset = inject(BRN_FIELDSET, { optional: true });
 
-	public readonly orientation = input<BrnOrientation | null>(null);
+	public readonly orientation = input<BrnOrientation | undefined, BrnOrientation | null | undefined>(undefined, {
+		transform: brnOptional,
+	});
 	public readonly compareWith = input<BrnRadioCompareWith<T>>(BRN_RADIO_DEFAULT_COMPARE);
 	public readonly ariaInvalid = input<boolean | undefined, unknown>(undefined, {
 		alias: 'aria-invalid',
 		transform: (raw) => (raw === '' || raw === undefined || raw === null ? undefined : booleanAttribute(raw)),
 	});
-	public readonly ariaLabel = input<string | null>(null, { alias: 'aria-label' });
-	public readonly ariaLabelledby = input<string | null>(null, { alias: 'aria-labelledby' });
-	public readonly ariaDescribedby = input<string | null>(null, { alias: 'aria-describedby' });
+	public readonly ariaLabel = input<string | undefined, string | null | undefined>(undefined, {
+		alias: 'aria-label',
+		transform: brnOptional,
+	});
+	public readonly ariaLabelledby = input<string | undefined, string | null | undefined>(undefined, {
+		alias: 'aria-labelledby',
+		transform: brnOptional,
+	});
+	public readonly ariaDescribedby = input<string | undefined, string | null | undefined>(undefined, {
+		alias: 'aria-describedby',
+		transform: brnOptional,
+	});
 
 	public readonly value = this._control.value;
 	public readonly disabled = this._control.disabled;
@@ -118,13 +129,13 @@ export class BrnRadioGroup<T = unknown> implements BrnRadioGroupRef, OnChanges {
 	public readonly invalid = computed(() => this.ariaInvalid() ?? this._control.invalid());
 	public readonly labelledBy = computed(() =>
 		brnLabelledBy(
-			this.ariaLabel(),
-			this.ariaLabelledby(),
+			this.ariaLabel() ?? null,
+			this.ariaLabelledby() ?? null,
 			this._control.labelId() ?? this._fieldset?.legendId() ?? null,
 		),
 	);
 	public readonly describedBy = computed(() =>
-		brnMergeDescribedBy(this.ariaDescribedby(), this._control.fieldDescribedBy()),
+		brnMergeDescribedBy(this.ariaDescribedby() ?? null, this._control.fieldDescribedBy()),
 	);
 	public readonly facts = computed<BrnRadioControlFacts>(() => ({
 		disabled: this._control.disabled(),
