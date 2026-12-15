@@ -78,13 +78,13 @@ class DialogBody {
 		</div>
 		@if (detached()) {
 			<div brnDialog [handle]="handle">
-				<div brnDialogContent *brnDialogPortal data-testid="dialog" style="position: fixed; top: 100px; left: 100px">
+				<div brnDialogPopup *brnDialogPortal data-testid="dialog" style="position: fixed; top: 100px; left: 100px">
 					<brn-test-dialog-body [content]="content()" />
 				</div>
 			</div>
 		} @else {
 			<div brnDialog [open]="open()" (openChange)="open.set($event)">
-				<div brnDialogContent *brnDialogPortal data-testid="dialog" style="position: fixed; top: 100px; left: 100px">
+				<div brnDialogPopup *brnDialogPortal data-testid="dialog" style="position: fixed; top: 100px; left: 100px">
 					<brn-test-dialog-body [content]="content()" />
 				</div>
 			</div>

@@ -36,7 +36,7 @@ export function provideBrnDialogBackdrop(
 	return provideBrnDialogNestedBackdrop(backdropClass, options);
 }
 
-const family = provideBrnPopoverFamily('brnDialog');
+const family = provideBrnPopoverFamily('brnDialog', 'brnDialogPopup');
 
 @Directive({
 	selector: '[brnDialog],brn-dialog',
@@ -109,12 +109,12 @@ export class BrnDialogTrigger {}
 export class BrnDialogPortal {}
 
 @Directive({
-	selector: '[brnDialogContent]',
-	exportAs: 'brnDialogContent',
+	selector: '[brnDialogPopup]',
+	exportAs: 'brnDialogPopup',
 	providers: [family],
 	hostDirectives: [{ directive: BrnPopoverContent, inputs: ['id', 'aria-describedby'] }, BrnDialogNestingHooks],
 })
-export class BrnDialogContent {}
+export class BrnDialogPopup {}
 
 @Directive({
 	selector: '[brnDialogClose]',
@@ -162,7 +162,7 @@ export class BrnDialogViewport {
 		if (inject(BrnPopoverPortal, { optional: true }) === null) {
 			throw new Error(
 				'BrnDialog: brnDialogViewport must be inside the *brnDialogPortal template. ' +
-					'The viewport lays out the content the portal renders. ' +
+					'The viewport lays out the popup the portal renders. ' +
 					'Fix: move `brnDialogViewport` into the `*brnDialogPortal` template.',
 			);
 		}

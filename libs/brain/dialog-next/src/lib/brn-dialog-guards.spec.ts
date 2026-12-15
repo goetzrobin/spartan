@@ -23,7 +23,7 @@ class RecordingErrorHandler implements ErrorHandler {
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
 		<div brnDialog #dialog="brnDialog" (openChangeDetails)="$event.open || guard($event)">
-			<div brnDialogContent *brnDialogPortal data-testid="dialog" style="position: fixed; top: 100px; left: 100px">
+			<div brnDialogPopup *brnDialogPortal data-testid="dialog" style="position: fixed; top: 100px; left: 100px">
 				<input data-testid="field" (blur)="committed = true" />
 				<button data-testid="other">Other</button>
 			</div>
@@ -42,7 +42,7 @@ class GuardedHost {
 	template: `
 		<div brnDialog #dialog="brnDialog">
 			<button brnDialogTrigger data-testid="dialog-trigger">Open</button>
-			<div brnDialogContent *brnDialogPortal data-testid="dialog" style="position: fixed; top: 100px; left: 100px">
+			<div brnDialogPopup *brnDialogPortal data-testid="dialog" style="position: fixed; top: 100px; left: 100px">
 				<div brnPopover #popover="brnPopover" (openChangeDetails)="$event.open || guard($event)">
 					<button brnPopoverTrigger data-testid="open-popover">Popover</button>
 					<div brnPopoverContent *brnPopoverPortal data-testid="popover">

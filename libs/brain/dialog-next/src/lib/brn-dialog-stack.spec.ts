@@ -27,7 +27,7 @@ import { backdrops, find, get, settle } from './brn-dialog-testing';
 
 		<div brnDialog #first="brnDialog" [modal]="firstModal()" [handle]="firstHandle">
 			<button brnDialogTrigger data-testid="open-first">Open first</button>
-			<div brnDialogContent *brnDialogPortal data-testid="first" style="position: fixed; top: 20px; left: 20px">
+			<div brnDialogPopup *brnDialogPortal data-testid="first" style="position: fixed; top: 20px; left: 20px">
 				<input data-testid="first-field" />
 				<div brnPopover>
 					<button brnPopoverTrigger data-testid="inner-popover-trigger">Popover</button>
@@ -46,7 +46,7 @@ import { backdrops, find, get, settle } from './brn-dialog-testing';
 		</div>
 
 		<div brnDialog #second="brnDialog" [modal]="secondModal()" [handle]="secondHandle">
-			<div brnDialogContent *brnDialogPortal data-testid="second" style="position: fixed; top: 80px; left: 180px">
+			<div brnDialogPopup *brnDialogPortal data-testid="second" style="position: fixed; top: 80px; left: 180px">
 				<input data-testid="second-field" />
 				<button brnDialogTrigger data-testid="open-third" [handle]="thirdHandle">Open third</button>
 				<button brnDialogTrigger data-testid="reopen-first" [handle]="firstHandle">Open first from here</button>
@@ -55,7 +55,7 @@ import { backdrops, find, get, settle } from './brn-dialog-testing';
 		</div>
 
 		<div brnDialog #third="brnDialog" [handle]="thirdHandle">
-			<div brnDialogContent *brnDialogPortal data-testid="third" style="position: fixed; top: 140px; left: 340px">
+			<div brnDialogPopup *brnDialogPortal data-testid="third" style="position: fixed; top: 140px; left: 340px">
 				<button brnDialogClose data-testid="close-third">Close</button>
 			</div>
 		</div>

@@ -13,7 +13,7 @@ import { find, get, settle } from './brn-dialog-testing';
 			@if (show()) {
 				<button brnDialogTrigger data-testid="trigger">Open</button>
 			}
-			<div brnDialogContent *brnDialogPortal data-testid="dialog" style="position: fixed; top: 100px; left: 100px">
+			<div brnDialogPopup *brnDialogPortal data-testid="dialog" style="position: fixed; top: 100px; left: 100px">
 				Dialog
 			</div>
 		</div>

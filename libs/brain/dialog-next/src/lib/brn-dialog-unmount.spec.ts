@@ -21,7 +21,7 @@ const AFTER_EXIT_MS = 400;
 			(openChangeComplete)="completed.push($event)"
 		>
 			<button brnDialogTrigger data-testid="trigger">Open</button>
-			<div brnDialogContent *brnDialogPortal data-testid="dialog" style="position: fixed; top: 100px; left: 100px">
+			<div brnDialogPopup *brnDialogPortal data-testid="dialog" style="position: fixed; top: 100px; left: 100px">
 				<button brnDialogClose data-testid="close">Close</button>
 			</div>
 		</div>
@@ -50,7 +50,7 @@ class HeldHost {
 	template: `
 		<div brnDialog [open]="open()" (openChangeDetails)="details($event)" (openChangeComplete)="completed.push($event)">
 			<button brnDialogTrigger data-testid="trigger">Open</button>
-			<div brnDialogContent *brnDialogPortal data-testid="dialog" style="position: fixed; top: 100px; left: 100px">
+			<div brnDialogPopup *brnDialogPortal data-testid="dialog" style="position: fixed; top: 100px; left: 100px">
 				Content
 			</div>
 		</div>
@@ -99,7 +99,7 @@ class AwaitingHost {
 			(openChangeComplete)="completed.push($event)"
 		>
 			<div
-				brnDialogContent
+				brnDialogPopup
 				*brnDialogPortal
 				class="held-exit"
 				data-testid="dialog"

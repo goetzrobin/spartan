@@ -23,7 +23,7 @@ import { find, get, settle } from './brn-dialog-testing';
 			</div>
 		</div>
 		<div brnDialog [handle]="handle">
-			<div brnDialogContent *brnDialogPortal data-testid="dialog">
+			<div brnDialogPopup *brnDialogPortal data-testid="dialog">
 				<button brnDialogClose data-testid="close">Close</button>
 			</div>
 		</div>
@@ -70,7 +70,7 @@ class MenuServiceDialogHost {
 			</div>
 		</div>
 		<div brnDialog [handle]="handle">
-			<div brnDialogContent *brnDialogPortal data-testid="dialog">
+			<div brnDialogPopup *brnDialogPortal data-testid="dialog">
 				<button brnDialogClose data-testid="close">Close</button>
 			</div>
 		</div>

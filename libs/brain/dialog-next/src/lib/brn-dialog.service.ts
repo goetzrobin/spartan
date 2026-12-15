@@ -26,7 +26,7 @@ import {
 	type BrnPopoverContainer,
 } from '@spartan-ng/brain/popover-next';
 import { type Observable, Subject } from 'rxjs';
-import { BrnDialog, BrnDialogContent, BrnDialogPortal } from './brn-dialog';
+import { BrnDialog, BrnDialogPopup, BrnDialogPortal } from './brn-dialog';
 import { type BrnDialogRole, brnDialogConfigOf } from './brn-dialog-config';
 import { BRN_DIALOG_CONTEXT, type BrnDialogContext, BrnDialogRef } from './brn-dialog-ref';
 import { brnDialogTemplateInjector } from './brn-dialog-template-injector';
@@ -101,7 +101,7 @@ export class BrnDialogOutlet {
 
 @Component({
 	selector: 'brn-dialog-host',
-	imports: [BrnDialog, BrnDialogPortal, BrnDialogContent, BrnDialogOutlet],
+	imports: [BrnDialog, BrnDialogPortal, BrnDialogPopup, BrnDialogOutlet],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
 		<div
@@ -116,7 +116,7 @@ export class BrnDialogOutlet {
 			(openChange)="$event || _data.ref.close()"
 			(openChangeComplete)="$event || _data.ref.finish()"
 		>
-			<div brnDialogContent *brnDialogPortal="let ctx; container: _data.container" [class]="_data.options.contentClass">
+			<div brnDialogPopup *brnDialogPortal="let ctx; container: _data.container" [class]="_data.options.contentClass">
 				<ng-container brnDialogOutlet />
 			</div>
 		</div>

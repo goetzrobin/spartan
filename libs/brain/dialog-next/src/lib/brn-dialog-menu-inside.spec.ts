@@ -21,7 +21,7 @@ class Nested {}
 		<div brnDialog (openChange)="changes.push('dialog:' + $event)">
 			<button brnDialogTrigger data-testid="open-dialog">Open</button>
 			<div
-				brnDialogContent
+				brnDialogPopup
 				*brnDialogPortal
 				data-testid="dialog"
 				style="position: fixed; top: 200px; left: 200px; width: 300px"
@@ -39,12 +39,7 @@ class Nested {}
 						</ng-container>
 						<div brnDialog [modal]="false" [disablePointerDismissal]="true">
 							<button brnMenuItem brnDialogTrigger [closeOnClick]="false" data-testid="open-sticky">Details</button>
-							<div
-								brnDialogContent
-								*brnDialogPortal
-								data-testid="sticky"
-								style="position: fixed; top: 20px; right: 20px"
-							>
+							<div brnDialogPopup *brnDialogPortal data-testid="sticky" style="position: fixed; top: 20px; right: 20px">
 								<button data-testid="sticky-button">Action</button>
 							</div>
 						</div>
@@ -75,7 +70,7 @@ class DialogMenuHost {
 			<div brnMenuContent *brnMenuPortal data-testid="menu" style="background: white">
 				<div brnDialog (openChange)="changes.push('dialog:' + $event)">
 					<button brnMenuItem brnDialogTrigger [closeOnClick]="false" data-testid="open-dialog">Open dialog</button>
-					<div brnDialogContent *brnDialogPortal data-testid="dialog" style="position: fixed; top: 200px; left: 200px">
+					<div brnDialogPopup *brnDialogPortal data-testid="dialog" style="position: fixed; top: 200px; left: 200px">
 						<button data-testid="inside">Inside</button>
 					</div>
 				</div>

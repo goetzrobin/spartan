@@ -61,7 +61,7 @@ class InPopover {}
 	template: `
 		<div brnDialog>
 			<button brnDialogTrigger data-testid="trigger">Open</button>
-			<div brnDialogContent *brnDialogPortal data-testid="popup">
+			<div brnDialogPopup *brnDialogPortal data-testid="popup">
 				<div brnTabs defaultValue="overview">
 					<div brnTabsList>
 						<button brnTabsTrigger value="overview" data-testid="overview">Overview</button>

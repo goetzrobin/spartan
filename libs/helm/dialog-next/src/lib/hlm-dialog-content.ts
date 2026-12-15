@@ -1,7 +1,7 @@
 import { booleanAttribute, ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideX } from '@ng-icons/lucide';
-import { BrnDialogContent } from '@spartan-ng/brain/dialog-next';
+import { BrnDialogPopup } from '@spartan-ng/brain/dialog-next';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { classes } from '@spartan-ng/helm/utils';
 import { HlmDialogClose } from './hlm-dialog-parts';
@@ -12,7 +12,7 @@ import { HlmDialogClose } from './hlm-dialog-parts';
 	imports: [HlmButton, HlmDialogClose, NgIcon],
 	providers: [provideIcons({ lucideX })],
 	changeDetection: ChangeDetectionStrategy.OnPush,
-	hostDirectives: [BrnDialogContent],
+	hostDirectives: [BrnDialogPopup],
 	host: { 'data-slot': 'dialog-content' },
 	template: `
 		<ng-content />

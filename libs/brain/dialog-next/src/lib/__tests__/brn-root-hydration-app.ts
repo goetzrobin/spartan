@@ -17,11 +17,11 @@ import { BrnDialogImports } from '../../index';
 		</span>
 		<ng-container brnDialog>
 			<button brnDialogTrigger id="dialog-container-trigger">Dialog on a container</button>
-			<div brnDialogContent *brnDialogPortal id="dialog-container-content">Dialog opened</div>
+			<div brnDialogPopup *brnDialogPortal id="dialog-container-content">Dialog opened</div>
 		</ng-container>
 		<span brnDialog>
 			<button brnDialogTrigger id="dialog-span-trigger">Dialog on a span</button>
-			<div brnDialogContent *brnDialogPortal id="dialog-span-content">Dialog opened</div>
+			<div brnDialogPopup *brnDialogPortal id="dialog-span-content">Dialog opened</div>
 		</span>
 	`,
 })

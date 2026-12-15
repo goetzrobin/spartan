@@ -23,7 +23,7 @@ class FocusOnInit implements OnInit {
 		<div brnDialog [modal]="false" (openChangeDetails)="$event.open || $event.cancel()">
 			<button brnDialogTrigger data-testid="trigger">Open dialog</button>
 			@if (!editing()) {
-				<div brnDialogContent *brnDialogPortal data-testid="dialog" style="position: fixed; top: 20px; left: 300px">
+				<div brnDialogPopup *brnDialogPortal data-testid="dialog" style="position: fixed; top: 20px; left: 300px">
 					<button>In the dialog</button>
 				</div>
 			}
@@ -51,7 +51,7 @@ class ReplacedOutsideHost {
 		<div brnDialog [modal]="false" (openChangeDetails)="$event.open || $event.cancel()">
 			<button brnDialogTrigger data-testid="trigger">Open dialog</button>
 			@if (!editing()) {
-				<div brnDialogContent *brnDialogPortal data-testid="dialog" style="position: fixed; top: 20px; left: 300px">
+				<div brnDialogPopup *brnDialogPortal data-testid="dialog" style="position: fixed; top: 20px; left: 300px">
 					<button>In the dialog</button>
 				</div>
 			}
@@ -83,12 +83,12 @@ class UnmountsWithPopoverHost {
 	template: `
 		<div data-testid="surface" style="width: 100px; height: 100px" (click)="confirmationOpen.set(true)">surface</div>
 		<div brnDialog [open]="true" [modal]="false">
-			<div brnDialogContent *brnDialogPortal style="position: fixed; top: 20px; left: 300px">
+			<div brnDialogPopup *brnDialogPortal style="position: fixed; top: 20px; left: 300px">
 				<textarea data-testid="nonmodal-field"></textarea>
 			</div>
 		</div>
 		<div brnDialog dialogRole="alertdialog" [open]="confirmationOpen()" (openChange)="confirmationOpen.set($event)">
-			<div brnDialogContent *brnDialogPortal style="position: fixed; top: 200px; left: 300px">
+			<div brnDialogPopup *brnDialogPortal style="position: fixed; top: 200px; left: 300px">
 				<button brnDialogClose data-testid="go-back">Go back</button>
 			</div>
 		</div>
@@ -109,7 +109,7 @@ class NonModalFieldHost {
 			</div>
 		</div>
 		<div brnDialog [open]="open()" (openChange)="open.set($event)">
-			<div brnDialogContent *brnDialogPortal style="position: fixed; top: 20px; left: 300px">
+			<div brnDialogPopup *brnDialogPortal style="position: fixed; top: 20px; left: 300px">
 				<button brnDialogClose data-testid="close">Close</button>
 			</div>
 		</div>
@@ -141,7 +141,7 @@ class Nested {}
 	template: `
 		<div brnDialog>
 			<button brnDialogTrigger data-testid="outer-trigger">Open</button>
-			<div brnDialogContent *brnDialogPortal data-testid="outer" style="position: fixed; top: 20px; left: 20px">
+			<div brnDialogPopup *brnDialogPortal data-testid="outer" style="position: fixed; top: 20px; left: 20px">
 				<button data-testid="in-outer">In the outer dialog</button>
 				@if (show()) {
 					<div brnPopover>
@@ -159,7 +159,7 @@ class Nested {}
 			</div>
 		</div>
 		<div brnDialog [handle]="handle">
-			<div brnDialogContent *brnDialogPortal data-testid="inner" style="position: fixed; top: 100px; left: 300px">
+			<div brnDialogPopup *brnDialogPortal data-testid="inner" style="position: fixed; top: 100px; left: 300px">
 				<button brnDialogClose data-testid="close">Close</button>
 			</div>
 		</div>

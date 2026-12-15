@@ -12,12 +12,12 @@ import { find, get, settle } from './brn-dialog-testing';
 		<div brnDialog defaultOpen [initialFocus]="false">
 			<div *brnDialogPortal style="position: fixed; top: 20px; left: 20px">
 				@for (key of keys(); track key) {
-					<div brnDialogContent data-testid="a">A</div>
+					<div brnDialogPopup data-testid="a">A</div>
 				}
 			</div>
 		</div>
 		<div brnDialog defaultOpen [initialFocus]="false">
-			<div brnDialogContent *brnDialogPortal data-testid="b" style="position: fixed; top: 80px; left: 80px">B</div>
+			<div brnDialogPopup *brnDialogPortal data-testid="b" style="position: fixed; top: 80px; left: 80px">B</div>
 		</div>
 	`,
 })
@@ -30,9 +30,9 @@ class SiblingsHost {
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
 		<div brnDialog defaultOpen [modal]="false" [initialFocus]="false">
-			<div brnDialogContent *brnDialogPortal data-testid="parent" style="position: fixed; top: 20px; left: 20px">
+			<div brnDialogPopup *brnDialogPortal data-testid="parent" style="position: fixed; top: 20px; left: 20px">
 				<div brnDialog [open]="nestedOpen()" [modal]="false" [initialFocus]="false">
-					<div brnDialogContent *brnDialogPortal data-testid="nested" style="position: fixed; top: 80px; left: 80px">
+					<div brnDialogPopup *brnDialogPortal data-testid="nested" style="position: fixed; top: 80px; left: 80px">
 						Nested
 					</div>
 				</div>
@@ -66,7 +66,7 @@ class NestedThenPopoverHost {
 				<div brnDialog [handle]="handle" [modal]="false">
 					<button brnDialogTrigger [handle]="handle" data-testid="first">Dialog trigger 1</button>
 					<button brnDialogTrigger [handle]="handle" data-testid="second">Dialog trigger 2</button>
-					<div brnDialogContent *brnDialogPortal data-testid="dialog" style="position: fixed; top: 200px; left: 200px">
+					<div brnDialogPopup *brnDialogPortal data-testid="dialog" style="position: fixed; top: 200px; left: 200px">
 						Dialog
 					</div>
 				</div>
@@ -85,12 +85,12 @@ class DialogInPopoverHost {
 		<button brnDialogTrigger id="opener" data-testid="opener" [handle]="handle">Open</button>
 		@if (outgoing()) {
 			<div brnDialog [handle]="handle">
-				<div brnDialogContent *brnDialogPortal data-testid="outgoing">Outgoing</div>
+				<div brnDialogPopup *brnDialogPortal data-testid="outgoing">Outgoing</div>
 			</div>
 		}
 		@if (incoming()) {
 			<div brnDialog [handle]="handle">
-				<div brnDialogContent *brnDialogPortal data-testid="incoming">Incoming</div>
+				<div brnDialogPopup *brnDialogPortal data-testid="incoming">Incoming</div>
 			</div>
 		}
 	`,

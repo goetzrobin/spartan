@@ -31,12 +31,7 @@ import { BrnAlertDialogImports, createBrnAlertDialogHandle } from '../index';
 					<button data-testid="confirm">Delete</button>
 					<div brnDialog>
 						<button brnDialogTrigger data-testid="open-details">Details</button>
-						<div
-							brnDialogContent
-							*brnDialogPortal
-							data-testid="details"
-							style="position: fixed; top: 200px; left: 200px"
-						>
+						<div brnDialogPopup *brnDialogPortal data-testid="details" style="position: fixed; top: 200px; left: 200px">
 							<div brnAlertDialog>
 								<button brnAlertDialogTrigger data-testid="open-inner">Really?</button>
 								<div

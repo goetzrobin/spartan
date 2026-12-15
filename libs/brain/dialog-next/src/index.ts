@@ -1,8 +1,8 @@
 import {
 	BrnDialog,
 	BrnDialogClose,
-	BrnDialogContent,
 	BrnDialogDescription,
+	BrnDialogPopup,
 	BrnDialogPortal,
 	BrnDialogTitle,
 	BrnDialogTrigger,
@@ -16,8 +16,8 @@ export {
 export {
 	BrnDialog,
 	BrnDialogClose,
-	BrnDialogContent,
 	BrnDialogDescription,
+	BrnDialogPopup,
 	BrnDialogPortal,
 	BrnDialogTitle,
 	BrnDialogTrigger,
@@ -62,7 +62,7 @@ export const BrnDialogImports = [
 	BrnDialog,
 	BrnDialogTrigger,
 	BrnDialogPortal,
-	BrnDialogContent,
+	BrnDialogPopup,
 	BrnDialogClose,
 	BrnDialogTitle,
 	BrnDialogDescription,

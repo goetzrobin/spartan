@@ -20,10 +20,10 @@ class Plain {}
 		<main data-testid="page"><button data-testid="page-button">Page</button></main>
 		<div brnDialog>
 			<button brnDialogTrigger data-testid="open">Open</button>
-			<div brnDialogContent *brnDialogPortal data-testid="dialog" style="position: fixed; top: 20px; left: 20px">
+			<div brnDialogPopup *brnDialogPortal data-testid="dialog" style="position: fixed; top: 20px; left: 20px">
 				<div brnDialog>
 					<button brnDialogTrigger data-testid="open-inner">Inner</button>
-					<div brnDialogContent *brnDialogPortal data-testid="inner" style="position: fixed; top: 80px; left: 80px">
+					<div brnDialogPopup *brnDialogPortal data-testid="inner" style="position: fixed; top: 80px; left: 80px">
 						Inner
 					</div>
 				</div>
@@ -41,10 +41,10 @@ class DefaultHost {}
 	template: `
 		<div brnDialog>
 			<button brnDialogTrigger data-testid="open">Open</button>
-			<div brnDialogContent *brnDialogPortal data-testid="drawer" style="position: fixed; top: 20px; left: 20px">
+			<div brnDialogPopup *brnDialogPortal data-testid="drawer" style="position: fixed; top: 20px; left: 20px">
 				<div brnDialog>
 					<button brnDialogTrigger data-testid="open-inner">Inner</button>
-					<div brnDialogContent *brnDialogPortal data-testid="inner" style="position: fixed; top: 80px; left: 80px">
+					<div brnDialogPopup *brnDialogPortal data-testid="inner" style="position: fixed; top: 80px; left: 80px">
 						Inner
 					</div>
 				</div>

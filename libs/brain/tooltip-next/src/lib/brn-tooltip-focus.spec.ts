@@ -19,7 +19,7 @@ import { BrnTooltipImports } from '../index';
 			<button data-testid="elsewhere">Elsewhere</button>
 		</div>
 		<div brnDialog [open]="overlay() === 'dialog'" (openChange)="overlay.set($event ? 'dialog' : null)">
-			<div brnDialogContent *brnDialogPortal data-testid="dialog" style="position: fixed; top: 10px; left: 10px">
+			<div brnDialogPopup *brnDialogPortal data-testid="dialog" style="position: fixed; top: 10px; left: 10px">
 				<button brnDialogClose data-testid="dialog-close">Close</button>
 			</div>
 		</div>

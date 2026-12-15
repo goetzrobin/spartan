@@ -11,7 +11,7 @@ import { BrnDialog, BrnDialogImports, provideBrnDialogBackdrop } from '../index'
 		<div brnDialog [modal]="modal()" (openChangeDetails)="changes.push($event.reason); keep() && $event.cancel()">
 			<button brnDialogTrigger data-testid="trigger">Edit profile</button>
 			<div
-				brnDialogContent
+				brnDialogPopup
 				*brnDialogPortal
 				data-testid="content"
 				style="position: fixed; top: 100px; left: 100px; width: 200px"
@@ -44,7 +44,7 @@ class StyledDialog {}
 	template: `
 		<div brnTestDialog>
 			<button brnDialogTrigger data-testid="trigger">Open</button>
-			<div brnDialogContent *brnDialogPortal data-testid="content" style="position: fixed; top: 100px; left: 100px">
+			<div brnDialogPopup *brnDialogPortal data-testid="content" style="position: fixed; top: 100px; left: 100px">
 				<button brnDialogClose data-testid="close">Close</button>
 			</div>
 		</div>

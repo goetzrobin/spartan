@@ -35,7 +35,7 @@ class TestMenuItem {}
 			</div>
 		</div>
 		<div brnDialog [handle]="handle">
-			<div brnDialogContent *brnDialogPortal data-testid="dialog" style="position: fixed; top: 100px; left: 100px">
+			<div brnDialogPopup *brnDialogPortal data-testid="dialog" style="position: fixed; top: 100px; left: 100px">
 				Dialog
 			</div>
 		</div>
@@ -59,7 +59,7 @@ class MenuTriggerHost {
 			</div>
 		</div>
 		<div brnDialog [handle]="handle">
-			<div brnDialogContent *brnDialogPortal data-testid="dialog" style="position: fixed; top: 100px; left: 100px">
+			<div brnDialogPopup *brnDialogPortal data-testid="dialog" style="position: fixed; top: 100px; left: 100px">
 				Dialog
 			</div>
 		</div>
@@ -82,14 +82,14 @@ class PopoverTriggerHost {
 			</div>
 		</div>
 		<div brnDialog [handle]="first">
-			<div brnDialogContent *brnDialogPortal data-testid="first" style="position: fixed; top: 100px; left: 100px">
+			<div brnDialogPopup *brnDialogPortal data-testid="first" style="position: fixed; top: 100px; left: 100px">
 				@if (show()) {
 					<button brnDialogTrigger [handle]="second" data-testid="nested-trigger">Open nested</button>
 				}
 			</div>
 		</div>
 		<div brnDialog [handle]="second">
-			<div brnDialogContent *brnDialogPortal data-testid="second" style="position: fixed; top: 150px; left: 150px">
+			<div brnDialogPopup *brnDialogPortal data-testid="second" style="position: fixed; top: 150px; left: 150px">
 				Nested
 			</div>
 		</div>

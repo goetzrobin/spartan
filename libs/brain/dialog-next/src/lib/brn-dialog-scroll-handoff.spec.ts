@@ -67,7 +67,7 @@ function hasOwnScrollLock(): boolean {
 	template: `
 		<button data-testid="open" (click)="openWithLock()">Open dialog</button>
 		<div brnDialog [open]="open()" (openChange)="open.set($event)">
-			<div brnDialogContent *brnDialogPortal data-testid="dialog" style="position: fixed; top: 100px; left: 100px">
+			<div brnDialogPopup *brnDialogPortal data-testid="dialog" style="position: fixed; top: 100px; left: 100px">
 				<button brnDialogClose data-testid="close">Close dialog</button>
 			</div>
 		</div>
@@ -89,7 +89,7 @@ class HandoffHost {
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
 		<div brnDialog [defaultOpen]="true">
-			<div brnDialogContent *brnDialogPortal data-testid="dialog" style="position: fixed; top: 100px; left: 100px">
+			<div brnDialogPopup *brnDialogPortal data-testid="dialog" style="position: fixed; top: 100px; left: 100px">
 				<button brnDialogClose data-testid="close">Close dialog</button>
 			</div>
 		</div>

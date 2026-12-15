@@ -13,13 +13,13 @@ import { backdrops, find, get, settle, wait } from './brn-dialog-testing';
 		<aside data-testid="already-inert" inert></aside>
 		<div aria-live="polite" data-testid="live"></div>
 		<div brnDialog #first="brnDialog" (openChangeDetails)="reasons.push($event.reason); keep() && $event.cancel()">
-			<div brnDialogContent *brnDialogPortal data-testid="first" style="position: fixed; top: 50px; left: 50px">
+			<div brnDialogPopup *brnDialogPortal data-testid="first" style="position: fixed; top: 50px; left: 50px">
 				<input data-testid="first-field" />
 				<button brnDialogClose>Close</button>
 			</div>
 		</div>
 		<div brnDialog #second="brnDialog">
-			<div brnDialogContent *brnDialogPortal data-testid="second" style="position: fixed; top: 150px; left: 150px">
+			<div brnDialogPopup *brnDialogPortal data-testid="second" style="position: fixed; top: 150px; left: 150px">
 				<input data-testid="second-field" />
 				<button brnDialogClose>Close</button>
 			</div>

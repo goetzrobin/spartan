@@ -4,8 +4,8 @@ import {
 	BrnDialog,
 	type BrnDialogBackdropOptions,
 	BrnDialogClose,
-	BrnDialogContent,
 	BrnDialogDescription,
+	BrnDialogPopup,
 	BrnDialogTitle,
 	BrnDialogTrigger,
 	provideBrnDialogBackdrop,
@@ -67,7 +67,7 @@ export class BrnSheetPortal {}
 	selector: '[brnSheetPopup]',
 	exportAs: 'brnSheetPopup',
 	providers: [family],
-	hostDirectives: [BrnDialogContent],
+	hostDirectives: [BrnDialogPopup],
 	host: { '[attr.data-side]': 'side()' },
 })
 export class BrnSheetPopup {

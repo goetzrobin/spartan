@@ -8,7 +8,7 @@ import { get, settle } from './brn-dialog-testing';
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
 		<div brnDialog defaultOpen>
-			<div brnDialogContent *brnDialogPortal data-testid="content" style="position: fixed; top: 100px; left: 100px">
+			<div brnDialogPopup *brnDialogPortal data-testid="content" style="position: fixed; top: 100px; left: 100px">
 				@if (first()) {
 					<h2 brnDialogTitle data-testid="first-title">First</h2>
 					<p brnDialogDescription data-testid="first-description">First text</p>
@@ -99,7 +99,7 @@ describe('BrnDialog title and description', () => {
 		<p id="external-description">Described elsewhere</p>
 		<div brnDialog defaultOpen>
 			<div
-				brnDialogContent
+				brnDialogPopup
 				*brnDialogPortal
 				data-testid="content"
 				aria-describedby="external-description"
@@ -118,7 +118,7 @@ class GivenDescriptionHost {}
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
 		<div brnDialog defaultOpen>
-			<div brnDialogContent *brnDialogPortal data-testid="content" [aria-describedby]="given()">
+			<div brnDialogPopup *brnDialogPortal data-testid="content" [aria-describedby]="given()">
 				<p brnDialogDescription id="own-description">Some description</p>
 			</div>
 		</div>

@@ -510,7 +510,7 @@ describe('BrnNavigationMenu inside another popup', () => {
 							<div brnDialog>
 								<button brnDialogTrigger data-testid="dialog-trigger">Open dialog</button>
 								<div
-									brnDialogContent
+									brnDialogPopup
 									*brnDialogPortal
 									data-testid="dialog-popup"
 									style="position: fixed; top: 200px; left: 20px; z-index: 10"

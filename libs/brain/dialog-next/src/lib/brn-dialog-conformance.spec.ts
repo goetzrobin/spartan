@@ -24,7 +24,7 @@ import { backdrops, find, get, settle } from './brn-dialog-testing';
 			@if (secondTrigger()) {
 				<button brnDialogTrigger id="second-trigger" data-testid="second-trigger">Second</button>
 			}
-			<div brnDialogContent *brnDialogPortal data-testid="content" style="position: fixed; top: 40px; left: 40px">
+			<div brnDialogPopup *brnDialogPortal data-testid="content" style="position: fixed; top: 40px; left: 40px">
 				<h2 brnDialogTitle>Title</h2>
 				<button data-testid="inside">Inside</button>
 			</div>
@@ -141,7 +141,7 @@ describe('BrnDialog conformance', () => {
 		<button brnDialogTrigger id="handle-trigger" data-testid="handle-trigger" [handle]="handle">Open</button>
 		@if (shown()) {
 			<div brnDialog [handle]="handle" (openChange)="opens.push($event)">
-				<div brnDialogContent *brnDialogPortal data-testid="content">
+				<div brnDialogPopup *brnDialogPortal data-testid="content">
 					<button brnDialogClose data-testid="close">Close</button>
 				</div>
 			</div>
@@ -205,7 +205,7 @@ describe('BrnDialog handle without a dialog', () => {
 			</div>
 		</div>
 		<div brnDialog #dialog="brnDialog" [modal]="false">
-			<div brnDialogContent *brnDialogPortal data-testid="dialog" style="position: fixed; top: 200px; left: 200px">
+			<div brnDialogPopup *brnDialogPortal data-testid="dialog" style="position: fixed; top: 200px; left: 200px">
 				<button data-testid="in-dialog">In the dialog</button>
 			</div>
 		</div>

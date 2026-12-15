@@ -116,7 +116,7 @@ class TriggerSideHost {
 				</div>
 				<div brnDialog>
 					<button brnDialogTrigger data-testid="open-dialog">Dialog</button>
-					<div brnDialogContent *brnDialogPortal data-testid="dialog" style="position: fixed; top: 200px; left: 20px">
+					<div brnDialogPopup *brnDialogPortal data-testid="dialog" style="position: fixed; top: 200px; left: 20px">
 						<button brnDialogClose data-testid="close-dialog">Close</button>
 					</div>
 				</div>
@@ -124,7 +124,7 @@ class TriggerSideHost {
 		</div>
 		<div brnDialog>
 			<button brnDialogTrigger data-testid="dialog-trigger">Open dialog</button>
-			<div brnDialogContent *brnDialogPortal data-testid="lower-dialog" style="position: fixed; top: 200px; left: 20px">
+			<div brnDialogPopup *brnDialogPortal data-testid="lower-dialog" style="position: fixed; top: 200px; left: 20px">
 				<div brnSheet>
 					<button brnSheetTrigger data-testid="open-sheet">Sheet</button>
 					<div brnSheetPopup *brnSheetPortal data-testid="upper-sheet" style="position: fixed; top: 0; right: 0">

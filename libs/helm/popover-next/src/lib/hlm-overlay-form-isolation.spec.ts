@@ -63,7 +63,7 @@ const families = [
 				}
 				@case ('dialog') {
 					<div brnDialog [open]="true" [modal]="false">
-						<div brnDialogContent *brnDialogPortal><input data-testid="field" name="leak" ngModel /></div>
+						<div brnDialogPopup *brnDialogPortal><input data-testid="field" name="leak" ngModel /></div>
 					</div>
 				}
 				@case ('alert dialog') {
