@@ -48,11 +48,11 @@ const NESTED_COLOR = 'rgb(1, 2, 3)';
 				<div brnAlertDialog>
 					<button brnAlertDialogTrigger data-testid="open-nested">Open nested</button>
 					@if (container(); as given) {
-						<div brnAlertDialogContent *brnAlertDialogPortal="let ctx; container: given.at" data-testid="nested">
+						<div brnAlertDialogPopup *brnAlertDialogPortal="let ctx; container: given.at" data-testid="nested">
 							<button brnAlertDialogClose data-testid="close-nested">Close</button>
 						</div>
 					} @else {
-						<div brnAlertDialogContent *brnAlertDialogPortal data-testid="nested">
+						<div brnAlertDialogPopup *brnAlertDialogPortal data-testid="nested">
 							<button brnAlertDialogClose data-testid="close-nested">Close</button>
 						</div>
 					}

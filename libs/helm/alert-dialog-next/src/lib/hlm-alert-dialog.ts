@@ -1,7 +1,7 @@
 import { Directive, input } from '@angular/core';
 import {
 	BrnAlertDialog,
-	BrnAlertDialogContent,
+	BrnAlertDialogPopup,
 	BrnAlertDialogTrigger,
 	provideBrnAlertDialogBackdrop,
 } from '@spartan-ng/brain/alert-dialog-next';
@@ -43,7 +43,7 @@ export class HlmAlertDialogPortal {}
 @Directive({
 	selector: '[hlmAlertDialogContent],hlm-alert-dialog-content',
 	exportAs: 'hlmAlertDialogContent',
-	hostDirectives: [BrnAlertDialogContent],
+	hostDirectives: [BrnAlertDialogPopup],
 	host: {
 		'data-slot': 'alert-dialog-content',
 		'[attr.data-size]': 'size()',
