@@ -92,7 +92,12 @@ reported, because they need an element or a class of your own. It also moves the
 content to `value`. Its rows are `content-structural` (popover), `content-part` (dialog, accordion,
 collapsible, tabs), `brain-content-portal` (sheet) and `trigger-value` (tabs). The hover card has no map.
 A `*brnSheetContent` that becomes a popup also gets the side the sheet had in 1.x.
-It runs before the older `*brnXContent` to `*hlmXPortal` check, which takes only what is left: helm elements.
+A content on its helm part (`hlmPopoverContent`, and for the popover also the autocomplete, combobox and select
+content) gets `*hlmXPortal`, and its component the helm import. On 2.0 the older `*brnXContent` to `*hlmXPortal`
+check leaves these overlays to this one.
+What has no certain rewrite is reported with its step and stays as it is: an overlay class in `hostDirectives`, a query, a type, an export or a call, a re-export, a
+namespace or dynamic import, a selector in a string or a style sheet, and a helm content whose component gets its
+parts from another file. `export * from` a brain library is not reported.
 The older checks that move the brain dialog, alert dialog, popover and sheet triggers and the brain collapsible
 to helm leave a component alone on brain 2.0 when it imports the brain library and no helm part of it.
 
@@ -160,7 +165,8 @@ between the triggers with the arrow keys, Home, End, PageUp and PageDown. It wri
 `arrowKeyNavigation` (an input of ours, Base UI has none) on every `brnAccordion`, `hlmAccordion`,
 `hlm-accordion` and `brn-accordion` that does not set or bind it, in inline and external templates, so
 migrated accordions behave as before. Like the tabs one it runs once per workspace, see "Rewrites that
-run once" below. The check for the brain part names reads `content-part`, see below.
+run once" below. The check for the brain part names reads `content-part`, see "The brain content parts are
+Popup and Panel" above.
 `tabs-1x.json` lists every intended change from the 1.x tabs to tabs-next. Two rows are pointed at by
 1.x tests (`disabled-tab-focusable`, `activation-mode-default`); the others record changes that no 1.x
 test is closed by, and where a ported 1.x test asserts a changed attribute or needs a changed template
