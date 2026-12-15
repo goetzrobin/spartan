@@ -68,7 +68,7 @@
 		"migrate-field-forms": {
 			"factory": "./src/generators/migrate-field-forms/generator",
 			"schema": "./src/generators/migrate-field-forms/schema.json",
-			"description": "Move the 1.x field, forms, label and input to field-next, input-next and label-next, keeping the 1.x error timing"
+			"description": "Move the 1.x field, forms, label, input and textarea to field-next, input-next, label-next and textarea-next, keeping the 1.x error timing"
 		},
 		"migrate-helm-imports": {
 			"factory": "./src/generators/migrate-helm-imports/generator",
@@ -235,7 +235,7 @@
 		"migrate-field-forms": {
 			"factory": "./src/generators/migrate-field-forms/compat",
 			"schema": "./src/generators/migrate-field-forms/schema.json",
-			"description": "Move the 1.x field, forms, label and input to field-next, input-next and label-next, keeping the 1.x error timing"
+			"description": "Move the 1.x field, forms, label, input and textarea to field-next, input-next, label-next and textarea-next, keeping the 1.x error timing"
 		},
 		"migrate-helm-imports": {
 			"factory": "./src/generators/migrate-helm-imports/compat",

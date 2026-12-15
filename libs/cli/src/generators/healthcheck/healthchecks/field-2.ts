@@ -6,6 +6,7 @@ import fieldMap from '../migrations/field-1x.json';
 import formsMap from '../migrations/forms-1x.json';
 import inputMap from '../migrations/input-1x.json';
 import labelMap from '../migrations/label-1x.json';
+import textareaMap from '../migrations/textarea-1x.json';
 import {
 	isRewriteReleased,
 	type Rewrite,
@@ -25,14 +26,15 @@ interface MigrationRow {
 	step?: string;
 }
 
-/** A row of one of the four maps, written `<map>:<row id>`, for example `field-1x:entry-points`. */
-export type FieldRowRef = `${'field-1x' | 'forms-1x' | 'label-1x' | 'input-1x'}:${string}`;
+/** A row of one of the five maps, written `<map>:<row id>`, for example `field-1x:entry-points`. */
+export type FieldRowRef = `${'field-1x' | 'forms-1x' | 'label-1x' | 'input-1x' | 'textarea-1x'}:${string}`;
 
 const MAPS: Record<string, MigrationRow[]> = {
 	'field-1x': fieldMap.rows,
 	'forms-1x': formsMap.rows,
 	'label-1x': labelMap.rows,
 	'input-1x': inputMap.rows,
+	'textarea-1x': textareaMap.rows,
 };
 
 export function fieldRow(ref: FieldRowRef): MigrationRow | undefined {
@@ -40,7 +42,7 @@ export function fieldRow(ref: FieldRowRef): MigrationRow | undefined {
 	return MAPS[name]?.find((row) => row.id === id);
 }
 
-/** The `script` rows of the four maps; the spec checks that each has a detection here. */
+/** The `script` rows of the five maps; the spec checks that each has a detection here. */
 export const FIELD_SCRIPT_ROWS: readonly FieldRowRef[] = [
 	'field-1x:entry-points',
 	'field-1x:error-timing',
@@ -52,6 +54,7 @@ export const FIELD_SCRIPT_ROWS: readonly FieldRowRef[] = [
 	'label-1x:entry-points',
 	'label-1x:selector',
 	'input-1x:entry-points',
+	'textarea-1x:entry-points',
 ];
 
 export interface FieldFinding {
@@ -237,6 +240,24 @@ function entryPoints(importAlias: string): Map<string, EntryPoint> {
 				names: moveAll(['HlmInput', 'HlmInputImports'], helm('input-next')),
 			},
 		],
+		[
+			`${BRAIN}/textarea`,
+			{
+				row: 'textarea-1x:entry-points',
+				target: `${BRAIN}/textarea-next`,
+				splits: false,
+				names: moveAll(['BrnTextarea', 'BrnTextareaImports'], `${BRAIN}/textarea-next`),
+			},
+		],
+		[
+			helm('textarea'),
+			{
+				row: 'textarea-1x:entry-points',
+				target: helm('textarea-next'),
+				splits: false,
+				names: moveAll(['HlmTextarea', 'HlmTextareaImports'], helm('textarea-next')),
+			},
+		],
 	]);
 }
 
@@ -324,8 +345,8 @@ interface MovedName {
 }
 
 /**
- * Finds the 1.x field, forms, label and input code in one file and rewrites what it can: the imports
- * of the 1.x entry points, provideErrorStateMatcher(ShowOnDirtyErrorStateMatcher), the
+ * Finds the 1.x field, forms, label, input and textarea code in one file and rewrites what it can:
+ * the imports of the 1.x entry points, provideErrorStateMatcher(ShowOnDirtyErrorStateMatcher), the
  * BrnFieldControlDescribedBy host directive and the brnLabel attribute. A `.html` file only has its
  * brnLabel attributes; `labelBlocked` says whether its component keeps the 1.x label.
  */
@@ -819,12 +840,12 @@ export function describeFieldFinding(file: string, finding: FieldFinding): strin
 }
 
 const REWRITE: Rewrite = {
-	primitives: ['field', 'forms', 'label', 'input', 'form-control'],
+	primitives: ['field', 'forms', 'label', 'input', 'textarea', 'form-control'],
 	migration: 'field-forms',
 };
 const SKIP_REASON =
-	'Runs once @spartan-ng/brain is 2.0 or later, or on files that import field-next, input-next, label-next ' +
-	'or form-control-next: until then the 1.x field, forms, label and input stay as they are.';
+	'Runs once @spartan-ng/brain is 2.0 or later, or on files that import field-next, input-next, label-next, ' +
+	'textarea-next or form-control-next: until then the 1.x field, forms, label, input and textarea stay as they are.';
 const NO_CONFIG = `No application config was found (an ApplicationConfig, or the providers of bootstrapApplication): add ${FIELD_ON_BLUR} from ${FIELD_NEXT} to the providers of each application that uses the 1.x field, to keep its error timing.`;
 
 export interface LocatedFieldFinding {
@@ -841,8 +862,8 @@ export interface FieldMigration {
 }
 
 /**
- * Finds, and with `write` rewrites, the 1.x field, forms, label and input code: in every file once
- * the workspace is on 2.0 (unless components.json records the rewrite), before that in the files
+ * Finds, and with `write` rewrites, the 1.x field, forms, label, input and textarea code: in every file
+ * once the workspace is on 2.0 (unless components.json records the rewrite), before that in the files
  * that import a -next entry point. Leaves the helm libraries in the components path: they are
  * generated code of their own version. Once on 2.0, a workspace that imports the 1.x field or forms
  * gets the 1.x error timing in its application config. `always` is for a run by hand.
@@ -913,7 +934,7 @@ export function migrateFieldForms(
 }
 
 export const field2Healthcheck: Healthcheck = {
-	name: 'Field, forms, label and input',
+	name: 'Field, forms, label, input and textarea',
 	detect(tree, failure, skip, { importAlias }) {
 		const { visit, findings } = runFieldMigration(tree, importAlias, false);
 		for (const { file, finding } of findings)
@@ -931,5 +952,5 @@ export const field2Healthcheck: Healthcheck = {
 		return true;
 	},
 	prompt:
-		'Would you like to move the 1.x field, forms, label and input imports to field-next, input-next and label-next, and keep the 1.x error timing in the application config?',
+		'Would you like to move the 1.x field, forms, label, input and textarea imports to field-next, input-next, label-next and textarea-next, and keep the 1.x error timing in the application config?',
 };

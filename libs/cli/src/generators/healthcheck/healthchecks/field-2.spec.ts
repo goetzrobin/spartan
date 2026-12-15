@@ -5,6 +5,7 @@ import fieldMap from '../migrations/field-1x.json';
 import formsMap from '../migrations/forms-1x.json';
 import inputMap from '../migrations/input-1x.json';
 import labelMap from '../migrations/label-1x.json';
+import textareaMap from '../migrations/textarea-1x.json';
 import { runHealthcheck } from '../utils/runner';
 import { analyzeFieldFile, field2Healthcheck, FIELD_SCRIPT_ROWS, fieldRow, type FieldRowRef } from './field-2';
 
@@ -29,7 +30,7 @@ const appConfig = (providers: string[], imports: string[] = []) =>
 		``,
 	].join('\n');
 
-describe('field, forms, label and input healthcheck', () => {
+describe('field, forms, label, input and textarea healthcheck', () => {
 	let tree: Tree;
 
 	const setBrainVersion = (version: string) =>
@@ -53,9 +54,15 @@ describe('field, forms, label and input healthcheck', () => {
 	});
 
 	describe('reads its rows from the migration maps', () => {
-		const maps = { 'field-1x': fieldMap, 'forms-1x': formsMap, 'label-1x': labelMap, 'input-1x': inputMap };
+		const maps = {
+			'field-1x': fieldMap,
+			'forms-1x': formsMap,
+			'label-1x': labelMap,
+			'input-1x': inputMap,
+			'textarea-1x': textareaMap,
+		};
 
-		it('has a detection for every script row of the four maps, and only for those', () => {
+		it('has a detection for every script row of the five maps, and only for those', () => {
 			const scripts = Object.entries(maps).flatMap(([name, map]) =>
 				map.rows.filter((row) => row.by === 'script').map((row) => `${name}:${row.id}`),
 			);
@@ -93,6 +100,16 @@ describe('field, forms, label and input healthcheck', () => {
 				'helm input',
 				`import { HlmInput, HlmInputImports } from '@spartan-ng/helm/input';`,
 				`import { HlmInput, HlmInputImports } from '@spartan-ng/helm/input-next';`,
+			],
+			[
+				'brain textarea',
+				`import { BrnTextarea } from '@spartan-ng/brain/textarea';`,
+				`import { BrnTextarea } from '@spartan-ng/brain/textarea-next';`,
+			],
+			[
+				'helm textarea',
+				`import { HlmTextarea, HlmTextareaImports } from '@spartan-ng/helm/textarea';`,
+				`import { HlmTextarea, HlmTextareaImports } from '@spartan-ng/helm/textarea-next';`,
 			],
 		])('%s', async (_, before, after) => {
 			expect(await rewrite(component([before]))).toBe(component([after]));

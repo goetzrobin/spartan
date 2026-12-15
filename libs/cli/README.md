@@ -72,7 +72,7 @@ The CLI ships with a suite of generators that automate breaking changes between 
 | `migrate-core`                       | Migrate the legacy `core` library to the `@spartan-ng/brain/core` entry point.                         |
 | `migrate-date-picker`                | Rename `changed` to `dateChange` on `hlm-date-picker`.                                                 |
 | `migrate-date-picker-min-max`        | Rename `min`/`max` inputs to `minDate`/`maxDate` on helm date pickers.                                 |
-| `migrate-field-forms`                | Move the 1.x field, forms, label and input to their `-next` entry points (keeps the 1.x error timing). |
+| `migrate-field-forms`                | Move the 1.x field, forms, label, input and textarea to `-next` entry points (keeps the error timing). |
 | `migrate-helm-imports`               | Move helm imports to the new entry-point structure.                                                    |
 | `migrate-helm-libraries`             | Update helm libraries to their latest versions.                                                        |
 | `migrate-hlm`                        | Move `hlm` from `@spartan-ng/brain` to `@spartan-ng/helm/utils`.                                       |

@@ -232,8 +232,9 @@ rewrite health check, and a new one gets the same behaviour by going through it.
 A workspace on 2.0 that has no `components.json` and no record counts as coming from 1.x: there is
 nothing that says otherwise.
 
-`field-1x.json`, `forms-1x.json`, `label-1x.json` and `input-1x.json` list every intended change from the
-1.x field, forms, label and input libraries to `field-next`, `input-next` and the helm `label-next`.
+`field-1x.json`, `forms-1x.json`, `label-1x.json`, `input-1x.json` and `textarea-1x.json` list every
+intended change from the 1.x field, forms, label, input and textarea libraries to `field-next`,
+`input-next`, `textarea-next` and the helm `label-next`.
 `@spartan-ng/brain/forms` and `@spartan-ng/brain/label` have no rewrite of their own: the error state
 matcher and the state trackers became the field model and its forms adapters, and the label is the field's
 label part.
@@ -241,8 +242,9 @@ label part.
 The health check in `../healthchecks/field-2.ts` (and the `migrate-field-forms` generator) reads their
 `script` rows and reports each finding with its row, as `[field-1x:entry-points]`:
 
-- `field-1x:entry-points`, `label-1x:entry-points`, `input-1x:entry-points`, `forms-1x:entry-point`: an
-  import of `@spartan-ng/brain/field`, `/label` or `/input`, or of the helm `field`, `label` or `input`
+- `field-1x:entry-points`, `label-1x:entry-points`, `input-1x:entry-points`, `textarea-1x:entry-points`,
+  `forms-1x:entry-point`: an import of `@spartan-ng/brain/field`, `/label`, `/input` or `/textarea`, or of the
+  helm `field`, `label`, `input` or `textarea`
   (under the workspace's import alias), moves to its `-next` entry point. `BrnLabel` and
   `BrnLabelImports` become `BrnFieldLabel` from `field-next`, renamed where they are used. An import moves
   whole or not at all: one that also imports a name with no counterpart (`BrnFieldControl`,
