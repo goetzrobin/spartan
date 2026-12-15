@@ -19,7 +19,7 @@ export function provideBrnSheetBackdrop(
 	return provideBrnDialogBackdrop(backdropClass, options);
 }
 
-const family = provideBrnPopoverFamily('brnSheet');
+const family = provideBrnPopoverFamily('brnSheet', 'brnSheetPopup');
 
 @Directive({
 	selector: '[brnSheet],brn-sheet',
@@ -64,13 +64,13 @@ export class BrnSheetTrigger {}
 export class BrnSheetPortal {}
 
 @Directive({
-	selector: '[brnSheetContent]',
-	exportAs: 'brnSheetContent',
+	selector: '[brnSheetPopup]',
+	exportAs: 'brnSheetPopup',
 	providers: [family],
 	hostDirectives: [BrnDialogContent],
 	host: { '[attr.data-side]': 'side()' },
 })
-export class BrnSheetContent {
+export class BrnSheetPopup {
 	public readonly side = input<BrnSide>('right');
 }
 

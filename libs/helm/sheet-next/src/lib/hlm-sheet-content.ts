@@ -1,7 +1,7 @@
 import { booleanAttribute, ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideX } from '@ng-icons/lucide';
-import { BrnSheetContent } from '@spartan-ng/brain/sheet-next';
+import { BrnSheetPopup } from '@spartan-ng/brain/sheet-next';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { classes } from '@spartan-ng/helm/utils';
 import { HlmSheetClose } from './hlm-sheet-parts';
@@ -12,7 +12,7 @@ import { HlmSheetClose } from './hlm-sheet-parts';
 	imports: [HlmButton, HlmSheetClose, NgIcon],
 	providers: [provideIcons({ lucideX })],
 	changeDetection: ChangeDetectionStrategy.OnPush,
-	hostDirectives: [{ directive: BrnSheetContent, inputs: ['side'] }],
+	hostDirectives: [{ directive: BrnSheetPopup, inputs: ['side'] }],
 	host: { 'data-slot': 'sheet-content' },
 	template: `
 		<ng-content />

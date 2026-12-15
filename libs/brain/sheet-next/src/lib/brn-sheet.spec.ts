@@ -25,7 +25,7 @@ const START_OFFSET = 40;
 		>
 			<button brnSheetTrigger data-testid="trigger">Open</button>
 			<div
-				brnSheetContent
+				brnSheetPopup
 				*brnSheetPortal
 				[side]="side()"
 				data-testid="content"
@@ -58,7 +58,7 @@ class Host {
 	template: `
 		<button data-testid="open" (click)="open.set(true)">Open</button>
 		<div brnSheet [open]="open()" (openChange)="open.set($event)">
-			<div brnSheetContent *brnSheetPortal data-testid="content">Sheet</div>
+			<div brnSheetPopup *brnSheetPortal data-testid="content">Sheet</div>
 		</div>
 	`,
 })
@@ -74,7 +74,7 @@ class ControlledHost {
 			<button brnSheetTrigger [handle]="handle" payload="left" data-testid="open-left">Left</button>
 			<button brnSheetTrigger [handle]="handle" payload="bottom" data-testid="open-bottom">Bottom</button>
 			<div
-				brnSheetContent
+				brnSheetPopup
 				*brnSheetPortal="let sheet; handle: handle"
 				[side]="sheet.payload ?? 'right'"
 				data-testid="content"
@@ -96,7 +96,7 @@ class TriggerSideHost {
 		<div brnSheet>
 			<button brnSheetTrigger data-testid="trigger">Open</button>
 			<div
-				brnSheetContent
+				brnSheetPopup
 				*brnSheetPortal
 				side="left"
 				data-testid="outer"
@@ -105,7 +105,7 @@ class TriggerSideHost {
 				<div brnSheet>
 					<button brnSheetTrigger data-testid="open-inner">Inner sheet</button>
 					<div
-						brnSheetContent
+						brnSheetPopup
 						*brnSheetPortal
 						side="bottom"
 						data-testid="inner"
@@ -127,7 +127,7 @@ class TriggerSideHost {
 			<div brnDialogContent *brnDialogPortal data-testid="lower-dialog" style="position: fixed; top: 200px; left: 20px">
 				<div brnSheet>
 					<button brnSheetTrigger data-testid="open-sheet">Sheet</button>
-					<div brnSheetContent *brnSheetPortal data-testid="upper-sheet" style="position: fixed; top: 0; right: 0">
+					<div brnSheetPopup *brnSheetPortal data-testid="upper-sheet" style="position: fixed; top: 0; right: 0">
 						<button brnSheetClose data-testid="close-sheet">Close</button>
 					</div>
 				</div>
@@ -145,7 +145,7 @@ class NestedHost {}
 			Detached
 		</button>
 		<div brnSheet [handle]="handle">
-			<div brnSheetContent *brnSheetPortal id="my-sheet" aria-describedby="elsewhere" data-testid="content">
+			<div brnSheetPopup *brnSheetPortal id="my-sheet" aria-describedby="elsewhere" data-testid="content">
 				<h2 brnSheetTitle id="my-title">Title</h2>
 			</div>
 		</div>
