@@ -249,10 +249,10 @@
 	},
 	{
 		"primitive": "Textarea",
-		"state": "not started",
+		"state": "rewritten (textarea-next), unmerged",
+		"inventory": "textarea-next",
 		"notApplicable": ["Base UI"],
-		"notes": "Inventoried from ng-primitives textarea. Base UI renders a textarea through Field.Control, which the Field row scores. Auto-resize is our own trace.",
-		"inventory": "textarea"
+		"notes": "Rewritten as textarea-next: BrnTextarea is the field control of field-next as a host directive, on a native textarea; the 1.x textarea is untouched. Base UI renders a textarea through Field.Control, which the Field row scores. Auto-resize is our own trace."
 	},
 	{
 		"primitive": "Scroll area",

@@ -2006,6 +2006,14 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 	'tabs/lazy-loading': { description: null, notes: null, args: [{ key: 'activationMode', value: "'automatic'" }] },
 	'tabs/paginated': { description: null, notes: null, args: [{ key: 'activationMode', value: "'automatic'" }] },
 	'tabs/vertical': { description: null, notes: null, args: [{ key: 'activationMode', value: "'automatic'" }] },
+	'textarea-next/with-hint-and-error': {
+		description: null,
+		notes: {
+			try: 'Focus the message field, Tab away, then press Validate.',
+			expect: 'The error shows once the field was left, and Reset hides it again.',
+		},
+		args: [],
+	},
 	'toggle-group-next/cancelled': {
 		description: 'A group that refuses every change, and a group with one item that refuses its own.',
 		notes: {

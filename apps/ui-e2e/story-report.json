@@ -913,6 +913,19 @@
 			],
 			"skipped": []
 		},
+		"textarea-next": {
+			"source": "apps/ui-stories/stories/textarea-next.stories.ts",
+			"title": "textarea-next",
+			"pages": [
+				"textarea-next--default",
+				"textarea-next--disabled",
+				"textarea-next--required",
+				"textarea-next--error",
+				"textarea-next--with-button",
+				"textarea-next--with-hint-and-error"
+			],
+			"skipped": []
+		},
 		"toggle": {
 			"source": "apps/ui-stories/stories/toggle.stories.ts",
 			"title": "toggle",
@@ -986,5 +999,5 @@
 			"skipped": []
 		}
 	},
-	"totals": { "files": 95, "pages": 455, "skippedStories": 0, "skippedFiles": 0 }
+	"totals": { "files": 96, "pages": 461, "skippedStories": 0, "skippedFiles": 0 }
 }

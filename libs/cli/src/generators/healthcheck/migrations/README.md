@@ -242,8 +242,9 @@ rewrite health check, and a new one gets the same behaviour by going through it.
 A workspace on 2.0 that has no `components.json` and no record counts as coming from 1.x: there is
 nothing that says otherwise.
 
-`field-1x.json`, `forms-1x.json`, `label-1x.json` and `input-1x.json` list every intended change from the
-1.x field, forms, label and input libraries to `field-next`, `input-next` and the helm `label-next`.
+`field-1x.json`, `forms-1x.json`, `label-1x.json`, `input-1x.json` and `textarea-1x.json` list every
+intended change from the 1.x field, forms, label, input and textarea libraries to `field-next`,
+`input-next`, `textarea-next` and the helm `label-next`.
 `@spartan-ng/brain/forms` and `@spartan-ng/brain/label` have no rewrite of their own: the error state
 matcher and the state trackers became the field model and its forms adapters, and the label is the field's
 label part.
@@ -251,8 +252,9 @@ label part.
 The health check in `../healthchecks/field-2.ts` (and the `migrate-field-forms` generator) reads their
 `script` rows and reports each finding with its row, as `[field-1x:entry-points]`:
 
-- `field-1x:entry-points`, `label-1x:entry-points`, `input-1x:entry-points`, `forms-1x:entry-point`: an
-  import of `@spartan-ng/brain/field`, `/label` or `/input`, or of the helm `field`, `label` or `input`
+- `field-1x:entry-points`, `label-1x:entry-points`, `input-1x:entry-points`, `textarea-1x:entry-points`,
+  `forms-1x:entry-point`: an import of `@spartan-ng/brain/field`, `/label`, `/input` or `/textarea`, or of the
+  helm `field`, `label`, `input` or `textarea`
   (under the workspace's import alias), moves to its `-next` entry point. `BrnLabel` and
   `BrnLabelImports` become `BrnFieldLabel` from `field-next`, renamed where they are used. An import moves
   whole or not at all: one that also imports a name with no counterpart (`BrnFieldControl`,
@@ -260,16 +262,49 @@ The health check in `../healthchecks/field-2.ts` (and the `migrate-field-forms` 
   reported with the `step` of its agent row. The forms import keeps the names it cannot move
   (`ErrorStateMatcher` and a custom matcher's `provideErrorStateMatcher`, which keep working and are only a
   warning; the state trackers and `ControlState`, reported with their step) and loses the rest.
+- The connected 1.x parts of a file move together or stay together: the brain and helm field,
+  `BrnFieldControlDescribedBy`, the label, the input, the textarea and the `brnLabel` attribute of the
+  component's template. A 1.x part does not connect to a 2.x part. An import holds the file when one of its
+  names has no counterpart, when it is not a named import, or when a `hostDirectives` entry lists inputs or
+  outputs of `BrnInput` or `BrnTextarea`, also through `forwardRef` (`input-1x:host-directive-inputs`,
+  `textarea-1x:host-directive-inputs`). Each report names the import that holds the file and its line. Once
+  that import is changed, the next run moves the whole file.
+- A re-export of a connected 1.x entry point (`export { ... } from` or `export * from`) is reported with its line
+  and is not rewritten. It holds its file as an import does, and keeps the rewrite from being recorded.
+- The forms import never holds a file, and its other names move as before. Only
+  `provideErrorStateMatcher(ShowOnDirtyErrorStateMatcher)` stays while any file of the workspace is held, because
+  the 1.x parts of that file read the matcher, also from `app.config.ts`. The report names the held files. The 2.x
+  parts read the matcher too under reactive and template-driven forms, so those files keep their timing; a moved
+  signal form has the 2.x timing until the call is rewritten. Once no file is held, the next run
+  rewrites the call.
+- Limit: the rule looks at one file. Where a 1.x field in one file wraps a 1.x control from another, one can
+  move while the other stays, so move those files by hand at the same time.
+- `input-1x:native-element` and `textarea-1x:native-element`: `brnInput` on an element other than an
+  `input` or a `textarea`, `hlmInput` on an element other than those and a `select`, and `brnTextarea` and `hlmTextarea` on an element other than a `textarea`, are
+  reported. Only template text is read: external templates, and the literals of `template` in a `@Component`
+  decorator, without HTML comments.
+- `BrnFieldA11yService` and `BrnLabelable` have no counterpart, and what replaces them depends on what the code
+  does. `../utils/field-recipes.ts` names one row only when every use in a class is of a plain form that it knows; a
+  class with a template read, a destructuring, a base class or any other use gets all rows, each with the code it is
+  for. For the service the rows are `register-description`, `register-error` (a component that reads the errors of the
+  field), `own-message` (an error with a condition of its own), `described-by`, `field-service` (no host element: a
+  service, a function, a test) and `custom-field` and `message-box` (a class that provides the service). For the labelable names they are
+  `brn-labelable` (the control) and `read-labelable-id` (a part in it). A run prints the code of a row once; later
+  reports say where it is. The code is in `apps/app/src/migration-examples/field`: see [Examples](#examples).
+- A helm copy in the components path is not rewritten and holds nothing. One that uses the service or the labelable
+  names is reported as a warning: replace it, or follow the recipe if it was changed. A recorded copy without changes is
+  not reported here, because the `Helm copies` check replaces it. The warning comes only until the field rewrite is
+  recorded, because the health check does not run after that: handle it in the same run.
 - `forms-1x:value-accessor-types`: `ChangeFn` and `TouchFn` become `BrnFormControlChangeFn` and
   `BrnFormControlTouchFn` from `form-control-next`.
 - `field-1x:show-on-dirty` and `forms-1x:show-on-dirty`: `provideErrorStateMatcher(ShowOnDirtyErrorStateMatcher)`
   becomes `provideBrnFieldConfig({ validationMode: 'onChange' })`; the imports that are no longer used go.
+  It stays while a file of the workspace is held.
   `ShowOnDirtyErrorStateMatcher` used any other way is reported.
 - `field-1x:brn-field-control-described-by`: `BrnFieldControlDescribedBy` is removed from `hostDirectives`
-  and `imports`, with its import. Used any other way, or in a file that keeps the 1.x field import, it is
-  reported.
+  and `imports`, with its import. Used any other way, or in a file that is held, it is reported.
 - `label-1x:selector`: the `brnLabel` attribute becomes `brnFieldLabel`, in inline and external templates,
-  unless the component keeps the 1.x label import.
+  unless an import holds the component.
 - `field-1x:error-timing`: when a file imports `@spartan-ng/brain/field`, `@spartan-ng/brain/forms` or the
   helm `field`, `provideBrnFieldConfig({ validationMode: 'onBlur' })` is added once to the providers of
   each application config (an `ApplicationConfig` object, or the providers given to `bootstrapApplication`;
@@ -347,6 +382,13 @@ What is still a guess:
   `components.json` style when it matched several).
 - A copy that is a released helm file is taken as unchanged even if the user changed it and changed it
   back, or replaced a file with one from another release on purpose.
+
+## Examples
+
+A row can name an `example`. Its code is `<example>.before.ts` and `<example>.after.ts` in
+`apps/app/src/migration-examples/<component>`, and the spec next to them renders both: the 1.x file on 1.x and the
+2.0 file on 2.0. `pnpm migration-docs` copies the text to `examples/<component>-1x.json`, which the health check
+prints, and to the data of the docs page. Change the `.ts` files, never the copies.
 
 ## The docs page
 

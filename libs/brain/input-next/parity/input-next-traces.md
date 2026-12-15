@@ -116,7 +116,7 @@ form was submitted. Inside a `brnField` the default `validationMode` is `onSubmi
 2. `ng-inp-2` **sets aria-invalid once an invalid control is touched (default matcher)** (browser; covered)
    forms. A bare input shows once touched; inside a field with `validationMode="onBlur"`.
 3. `ng-inp-3` **follows a custom error state matcher, such as ShowOnDirtyErrorStateMatcher** (browser; covered)
-   forms. `ShowOnDirtyErrorStateMatcher` is `validationMode="onChange"`, on the field or from `provideBrnFieldConfig`; a submitted form shows it too.
+   forms. `ShowOnDirtyErrorStateMatcher` is `validationMode="onChange"`, on the field or from `provideBrnFieldConfig`; a submitted form shows it too. A custom `ErrorStateMatcher` provider is asked instead of the timing.
 4. `ng-inp-4` **sets aria-invalid once a template-driven form is submitted** (browser; covered)
    forms.
 5. `ng-inp-5` **follows the submitted state of a reactive form through submit and reset** (browser; covered)
