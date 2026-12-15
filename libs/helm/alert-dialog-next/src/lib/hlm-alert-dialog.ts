@@ -5,7 +5,7 @@ import {
 	BrnAlertDialogTrigger,
 	provideBrnAlertDialogBackdrop,
 } from '@spartan-ng/brain/alert-dialog-next';
-import { BrnPopoverPortal } from '@spartan-ng/brain/popover-next';
+import { BrnPopoverPortal, provideBrnPopoverFamily } from '@spartan-ng/brain/popover-next';
 import { classes } from '@spartan-ng/helm/utils';
 
 @Directive({
@@ -27,6 +27,7 @@ export class HlmAlertDialogTrigger {}
 @Directive({
 	selector: '[hlmAlertDialogPortal]',
 	exportAs: 'hlmAlertDialogPortal',
+	providers: [provideBrnPopoverFamily('brnAlertDialog')],
 	hostDirectives: [
 		{
 			directive: BrnPopoverPortal,

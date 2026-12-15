@@ -1,5 +1,5 @@
 import { Directive } from '@angular/core';
-import { BrnPopoverPortal } from '@spartan-ng/brain/popover-next';
+import { BrnPopoverPortal, provideBrnPopoverFamily } from '@spartan-ng/brain/popover-next';
 import { BrnSheet, BrnSheetTrigger, provideBrnSheetBackdrop } from '@spartan-ng/brain/sheet-next';
 
 @Directive({
@@ -21,6 +21,7 @@ export class HlmSheetTrigger {}
 @Directive({
 	selector: '[hlmSheetPortal]',
 	exportAs: 'hlmSheetPortal',
+	providers: [provideBrnPopoverFamily('brnSheet')],
 	hostDirectives: [
 		{
 			directive: BrnPopoverPortal,

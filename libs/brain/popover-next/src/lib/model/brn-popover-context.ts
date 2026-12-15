@@ -9,6 +9,7 @@ export function brnDefaultContext(controlled: boolean): BrnPopoverContext {
 		triggerId: null,
 		triggerRenamed: 'follow',
 		modal: false,
+		modalScrollLock: 'cover-on-touch',
 		closePart: false,
 		keepMounted: false,
 		scrollBehavior: 'reposition',

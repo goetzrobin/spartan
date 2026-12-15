@@ -78,6 +78,7 @@ export class BrnDialog {
 			closeOnFocusOut: () => !this.disablePointerDismissal(),
 			initialFocus: () => this.initialFocus(),
 			role: () => this.dialogRole(),
+			modalScrollLock: () => 'immediate',
 			ownerRemoved: () => brnDialogOwnerRemoved(this.triggerRemoved()),
 		});
 	}

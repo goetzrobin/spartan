@@ -8,7 +8,7 @@ export function brnScrollLock(context: BrnPopoverContext): BrnScrollLock {
 		}
 		case 'reposition':
 		case 'close': {
-			return context.modal === true ? 'cover-on-touch' : 'none';
+			return context.modal === true ? context.modalScrollLock : 'none';
 		}
 	}
 }
