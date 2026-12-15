@@ -12,10 +12,6 @@ export function provideHlmPopoverConfig(config: HlmPopoverConfig): Provider {
 	return popoverConfig.provide(config);
 }
 
-export function injectHlmPopoverConfig(): HlmPopoverConfig {
-	return popoverConfig.inject();
-}
-
 export function provideHlmPopoverConfigLayer(): Provider {
 	return provideBrnPopoverConfigLayer(popoverConfig.injectLayer);
 }

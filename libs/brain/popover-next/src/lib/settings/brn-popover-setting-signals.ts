@@ -2,7 +2,7 @@ import { type Signal, computed } from '@angular/core';
 import type { BrnPopoverSettingSignals } from '../brn-popover-api';
 import {
 	type BrnPopoverConfig,
-	type BrnPopoverLayer,
+	type BrnPopoverOverride,
 	type BrnPopoverSetting,
 	brnResolveSetting,
 } from './brn-popover-settings';
@@ -11,11 +11,11 @@ export type BrnTemplateSettings = { readonly [Key in BrnPopoverSetting]: () => B
 
 export function brnSettingSignals(
 	config: BrnPopoverConfig,
-	layers: Signal<readonly BrnPopoverLayer[]>,
+	overrides: Signal<readonly BrnPopoverOverride[]>,
 	fromTemplate: BrnTemplateSettings,
 ): BrnPopoverSettingSignals {
 	const setting = <Key extends BrnPopoverSetting>(key: Key) =>
-		computed(() => brnResolveSetting(key, config, layers(), fromTemplate[key]()));
+		computed(() => brnResolveSetting(key, config, overrides(), fromTemplate[key]()));
 	return {
 		side: setting('side'),
 		align: setting('align'),

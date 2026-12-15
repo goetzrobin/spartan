@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, Directive } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { brnConfig } from './brn-config';
+import { brnConfig, brnLayeredConfig } from './brn-config';
 
 interface TestConfig {
 	readonly offset: number;
@@ -8,7 +8,7 @@ interface TestConfig {
 	readonly delay: number;
 }
 
-const brain = brnConfig<TestConfig>('TestBrainConfig', { offset: 0, align: 'center', delay: 600 });
+const brain = brnLayeredConfig<TestConfig>('TestBrainConfig', { offset: 0, align: 'center', delay: 600 });
 const helm = brnConfig<Partial<TestConfig>>('TestHelmConfig', { offset: 4 });
 
 @Directive({ selector: '[brnTestRead]', exportAs: 'brnTestRead' })

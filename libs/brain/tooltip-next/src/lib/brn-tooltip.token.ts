@@ -1,6 +1,15 @@
 import { DOCUMENT } from '@angular/common';
-import { Injectable, NgZone, type OnDestroy, type Provider, computed, inject, signal } from '@angular/core';
-import { type BrnConfigLayer, brnConfig, brnMs } from '@spartan-ng/brain/core';
+import {
+	Injectable,
+	InjectionToken,
+	NgZone,
+	type OnDestroy,
+	type Provider,
+	computed,
+	inject,
+	signal,
+} from '@angular/core';
+import { type BrnConfigLayer, brnLayeredConfig, brnMs } from '@spartan-ng/brain/core';
 import {
 	type BrnTooltipGroupCommand,
 	type BrnTooltipGroupContext,
@@ -32,7 +41,9 @@ const BRN_HAND_BACK_MS = 500;
 const BRN_TAB_MS = 100;
 const BRN_DISMISS_KEYS: ReadonlySet<string> = new Set(['Escape', 'Enter', ' ']);
 
-const tooltipConfig = brnConfig<BrnTooltipConfig>('BrnTooltipConfig', BRN_TOOLTIP_DEFAULTS);
+const tooltipConfig = brnLayeredConfig<BrnTooltipConfig>('BrnTooltipConfig', BRN_TOOLTIP_DEFAULTS);
+
+const TOOLTIP_GROUP_LAYER = new InjectionToken<BrnConfigLayer<BrnTooltipConfig>>('BrnTooltipGroupLayer');
 
 export interface BrnTooltipGroupMember {
 	closeForSibling(reason: 'sibling-open'): void;
@@ -44,7 +55,8 @@ type BrnTooltipGroupTimer = Extract<BrnTooltipGroupCommand<BrnTooltipGroupMember
 export class BrnTooltipGroup implements OnDestroy {
 	private readonly _state = signal<BrnTooltipGroupState<BrnTooltipGroupMember>>(brnTooltipGroupCold());
 	private readonly _timers = new Map<BrnTooltipGroupTimer, ReturnType<typeof setTimeout>>();
-	private readonly _config = injectBrnTooltipConfig();
+	private readonly _timeout =
+		inject(TOOLTIP_GROUP_LAYER, { optional: true })?.set.timeout ?? injectBrnTooltipConfig().timeout;
 	private readonly _zone = inject(NgZone);
 	public readonly warm = computed(() => brnTooltipGroupWarm(this._state(), this._context()));
 
@@ -59,7 +71,7 @@ export class BrnTooltipGroup implements OnDestroy {
 	}
 
 	private _context(): BrnTooltipGroupContext {
-		const timeout = this._config.timeout;
+		const timeout = this._timeout;
 		return { timeout: brnMs(Number.isFinite(timeout) && timeout > 0 ? timeout : 0) };
 	}
 
@@ -100,12 +112,17 @@ export function provideBrnTooltipConfigLayer(layer: () => BrnConfigLayer<BrnTool
 	return tooltipConfig.provideLayer(layer);
 }
 
+const TOOLTIP_GROUP: readonly Provider[] = [
+	provideBrnTooltipConfigLayer(() => ({ set: {}, defaults: { timeout: BRN_TOOLTIP_GROUP_TIMEOUT } })),
+	BrnTooltipGroup,
+];
+
+export function provideBrnTooltipGroup(layer: () => BrnConfigLayer<BrnTooltipConfig>): Provider {
+	return [{ provide: TOOLTIP_GROUP_LAYER, useFactory: layer }, TOOLTIP_GROUP];
+}
+
 export function provideBrnTooltipConfig(config: Partial<BrnTooltipConfig>): Provider {
-	return [
-		tooltipConfig.provide(config),
-		provideBrnTooltipConfigLayer(() => ({ set: {}, defaults: { timeout: BRN_TOOLTIP_GROUP_TIMEOUT } })),
-		BrnTooltipGroup,
-	];
+	return [tooltipConfig.provide(config), TOOLTIP_GROUP];
 }
 
 export function injectBrnTooltipConfig(): BrnTooltipConfig {

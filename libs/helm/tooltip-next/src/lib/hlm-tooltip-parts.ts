@@ -2,12 +2,12 @@ import { Directive } from '@angular/core';
 import { BrnPopoverPortal, provideBrnPopoverPositionerClass } from '@spartan-ng/brain/popover-next';
 import { BrnTooltipArrow, BrnTooltipPopup, BrnTooltipTrigger } from '@spartan-ng/brain/tooltip-next';
 import { classes } from '@spartan-ng/helm/utils';
-import { provideHlmTooltipConfigLayer } from './hlm-tooltip.token';
+import { provideHlmTooltipTriggerConfigLayer } from './hlm-tooltip.token';
 
 @Directive({
 	selector: '[hlmTooltipTrigger]',
 	exportAs: 'hlmTooltipTrigger',
-	providers: [provideHlmTooltipConfigLayer()],
+	providers: [provideHlmTooltipTriggerConfigLayer()],
 	hostDirectives: [
 		{
 			directive: BrnTooltipTrigger,

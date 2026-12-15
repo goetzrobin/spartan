@@ -156,6 +156,54 @@ const LIB_LABEL = { brain: 'brain', helm: 'helm', both: 'brain, helm' } as const
 				the order above.
 			</p>
 
+			<spartan-section-sub-heading id="defaults">Defaults for a whole app</spartan-section-sub-heading>
+
+			<p class="${hlmP}">
+				A config provider sets defaults for everything below it. A nested provider inherits each key that it does not
+				set. The first of these that has a value wins:
+			</p>
+
+			<ol class="my-4 ml-6 list-decimal [&>li]:mt-2">
+				<li>the input</li>
+				<li>
+					the helm config, such as
+					<code class="${hlmCode}">provideHlmPopoverConfig</code>
+				</li>
+				<li>a side that follows from the structure, such as a submenu that opens beside its item</li>
+				<li>
+					the brain config, such as
+					<code class="${hlmCode}">provideBrnPopoverConfig</code>
+				</li>
+				<li>the default of the helm component</li>
+				<li>the default of the brain primitive</li>
+			</ol>
+
+			<p class="${hlmP}">
+				The order goes by layer, not by distance. With
+				<code class="${hlmCode}">{{ _helmConfigExample }}</code>
+				for the app and
+				<code class="${hlmCode}">{{ _brainConfigExample }}</code>
+				on one page, a helm popover on that page still has an offset of 8.
+			</p>
+
+			<p class="${hlmP}">
+				To change a default in your own helm files, edit one line, for example in
+				<code class="${hlmCode}">hlm-popover.token.ts</code>
+				:
+				<code class="${hlmCode}">{{ _helmDefaultExample }}</code>
+				. For a component of your own,
+				<code class="${hlmCode}">brnConfig(name, defaults)</code>
+				from
+				<code class="${hlmCode}">@spartan-ng/brain/core</code>
+				gives you the same behavior:
+				<code class="${hlmCode}">provide</code>
+				makes the provider,
+				<code class="${hlmCode}">inject</code>
+				reads the config, and
+				<code class="${hlmCode}">injectLayer</code>
+				passes it on to a brain primitive.
+			</p>
+
 			<spartan-section-sub-heading id="primitives">Changes by primitive</spartan-section-sub-heading>
 
 			<div class="mt-6 flex flex-wrap items-center gap-2" role="group" aria-label="Filter rows by who acts">
@@ -313,6 +361,9 @@ export default class MigratingTo2Page {
 	protected readonly _libLabel = LIB_LABEL;
 
 	protected readonly _names = MIGRATION_PRIMITIVES.map((primitive) => primitive.label).join(', ');
+	protected readonly _helmConfigExample = 'provideHlmPopoverConfig({ sideOffset: 8 })';
+	protected readonly _brainConfigExample = 'provideBrnPopoverConfig({ sideOffset: 12 })';
+	protected readonly _helmDefaultExample = 'const HLM_POPOVER_DEFAULTS: HlmPopoverConfig = { sideOffset: 4 };';
 	protected readonly _total = MIGRATION_PRIMITIVES.reduce((sum, primitive) => sum + primitive.rows.length, 0);
 	protected readonly _counts = Object.fromEntries(
 		MIGRATION_BY.map((by) => [

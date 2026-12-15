@@ -118,6 +118,7 @@ export const POPOVER_ROWS_COVERED: string[] = [
 	'ctx-close',
 	'attr-data-state',
 	'sym-provide-config',
+	'sym-config-type',
 	'root-element',
 	'form-isolation',
 ];
@@ -324,6 +325,11 @@ function symbols(text: string, add: (row: string, offset: number, found: string,
 	for (const [name, row] of Object.entries(SYMBOL_REPORTS)) {
 		const use = new RegExp(`(?<![\\w$])${name}(?![\\w$])`).exec(text);
 		if (use) add(row, use.index, name);
+	}
+	for (const type of text.matchAll(/(?<=[\w$]\s*:\s*)BrnPopoverConfig(?=\s*=(?![=>]))/g)) {
+		add('sym-config-type', type.index, type[0], [
+			{ start: type.index, end: type.index + type[0].length, text: `Partial<${type[0]}>` },
+		]);
 	}
 	for (const call of text.matchAll(/(?<![\w$])provideBrnPopoverConfig\(/g)) {
 		const start = call.index + call[0].length;

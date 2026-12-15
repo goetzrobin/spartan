@@ -299,6 +299,26 @@ describe('popover 2.0 healthcheck', () => {
 		expect(rowsFound(fixed)).toEqual(['sym-inject-config']);
 	});
 
+	it('makes the type of a config variable partial, once', async () => {
+		const file = 'libs/my-lib/src/typed-config.ts';
+		tree.write(
+			file,
+			`import { type BrnPopoverConfig, provideBrnPopoverConfig } from '@spartan-ng/brain/popover';
+			const config: BrnPopoverConfig = { align: 'start', sideOffset: 4 };
+			export const read = (value: BrnPopoverConfig) => value.align;
+			export const a = provideBrnPopoverConfig(config);
+			`,
+		);
+
+		await fix();
+		await fix();
+		const fixed = tree.read(file, 'utf-8') ?? '';
+
+		expect(fixed).toContain(`const config: Partial<BrnPopoverConfig> = {`);
+		expect(fixed).toContain(`(value: BrnPopoverConfig) =>`);
+		expect(rowsFound(fixed)).toEqual([]);
+	});
+
 	it('ignores the same names in a file that does not import the brain popover', () => {
 		expect(rowsFound(`import { BrnPopoverConfig } from './mine'; const x: BrnPopoverConfig = {};`)).toEqual([]);
 	});

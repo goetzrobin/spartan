@@ -27,6 +27,7 @@ export {
 	BRN_TOOLTIP_DEFAULTS,
 	provideBrnTooltipConfig,
 	provideBrnTooltipConfigLayer,
+	provideBrnTooltipGroup,
 	type BrnTooltipConfig,
 } from './lib/brn-tooltip.token';
 

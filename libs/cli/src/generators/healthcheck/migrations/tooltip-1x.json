@@ -44,8 +44,8 @@
 			"from": "provideBrnTooltipDefaultOptions",
 			"to": null,
 			"by": "agent",
-			"note": "Removed. Delays go to provideBrnTooltipConfig; side and sideOffset go to the inputs or to provideBrnPopoverConfig.",
-			"step": "Move showDelay and hideDelay to provideBrnTooltipConfig, and position and sideOffset to the root's inputs or to provideBrnPopoverConfig. Classes set through the options go on the content part."
+			"note": "Removed. The helm tooltip takes every default from provideHlmTooltipConfig: delays, side and sideOffset. The brain tooltip takes delays from provideBrnTooltipConfig, and side and sideOffset from its inputs.",
+			"step": "For the helm tooltip, move showDelay, hideDelay, position and sideOffset to provideHlmTooltipConfig as delay, closeDelay, side and sideOffset. For the brain tooltip, move the delays to provideBrnTooltipConfig, and position and sideOffset to the inputs of the root. provideBrnPopoverConfig also sets side and sideOffset, but for every popover. Classes set through the options go on the content part."
 		},
 		{
 			"id": "default-gap",
@@ -55,6 +55,24 @@
 			"to": "sideOffset defaults to 4px",
 			"by": "notice",
 			"note": "As in shadcn's Base UI tooltip (sideOffset = 4). Base UI itself defaults to 0. Set sideOffset to 8 to keep the 1.x gap."
+		},
+		{
+			"id": "config-detached-trigger",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": null,
+			"to": "a trigger with a handle reads the config where the trigger stands",
+			"by": "notice",
+			"note": "A trigger outside its tooltip takes delay and closeDelay from the config providers above the trigger, not from those above the tooltip."
+		},
+		{
+			"id": "config-group",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": null,
+			"to": "provideHlmTooltipConfig and provideBrnTooltipConfig start a tooltip group",
+			"by": "notice",
+			"note": "Inside one group, the next tooltip opens without its delay for 400ms after the last one closes; timeout changes that time. A provider on a part of the page makes a new group for that part, so its tooltips do not open at once after a tooltip outside it."
 		},
 		{
 			"id": "escape-pending-open",

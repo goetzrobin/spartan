@@ -2,12 +2,16 @@ import {
 	ChangeDetectionStrategy,
 	Component,
 	Directive,
+	EnvironmentInjector,
+	createComponent,
+	createEnvironmentInjector,
 	provideZoneChangeDetection,
 	provideZonelessChangeDetection,
 } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { BrnPopoverImports, injectBrnPopover, provideBrnPopoverConfig } from '@spartan-ng/brain/popover-next';
-import { createBrnTooltipHandle, provideBrnTooltipConfig } from '@spartan-ng/brain/tooltip-next';
+import { BrnTooltip, createBrnTooltipHandle, provideBrnTooltipConfig } from '@spartan-ng/brain/tooltip-next';
+import { HlmPopoverImports } from '@spartan-ng/helm/popover-next';
 import { HlmTooltipImports, provideHlmTooltipConfig } from '../index';
 
 @Directive({
@@ -81,7 +85,47 @@ class TriggersHost {
 	protected readonly _handle = createBrnTooltipHandle();
 }
 
+@Directive({ selector: '[hlmTestTimeout]', providers: [provideHlmTooltipConfig({ timeout: 100 })] })
+class HelmTimeout {}
+
+@Directive({ selector: '[hlmTestBrainDelay]', providers: [provideBrnTooltipConfig({ delay: 5 })] })
+class BrainDelay {}
+
+@Component({
+	imports: [HlmTooltipImports, HelmTimeout, BrainDelay],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div hlmTestTimeout>
+			<div hlmTestBrainDelay>
+				<div hlmTooltip>
+					<button hlmTooltipTrigger data-testid="first">First</button>
+					<hlm-tooltip-content *hlmTooltipPortal data-testid="first-content">First</hlm-tooltip-content>
+				</div>
+				<div hlmTooltip>
+					<button hlmTooltipTrigger delay="5000" data-testid="slow">Slow</button>
+					<hlm-tooltip-content *hlmTooltipPortal data-testid="second-content">Second</hlm-tooltip-content>
+				</div>
+			</div>
+		</div>
+	`,
+})
+class TimeoutHost {}
+
+@Component({
+	imports: [HlmTooltipImports, HlmPopoverImports, ReadSettings],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div hlmTooltip [handle]="_handle"></div>
+		<div hlmPopover hlmTooltipTrigger hlmTestRead [handle]="_handle" data-testid="popover"></div>
+	`,
+})
+class PopoverTriggerHost {
+	protected readonly _handle = createBrnTooltipHandle();
+}
+
 const SOON_MS = 250;
+const CLOSE_DELAY_FLOOR_MS = 250;
+const AFTER_SHORT_TIMEOUT_MS = 200;
 
 function find(id: string): HTMLElement | null {
 	return document.querySelector<HTMLElement>(`[data-testid="${id}"]`);
@@ -122,6 +166,21 @@ async function opensSoon(fixture: ComponentFixture<unknown>, id: string): Promis
 	return find(id) !== null;
 }
 
+async function wait(ms: number): Promise<void> {
+	await new Promise<void>((resolve) => {
+		setTimeout(resolve, ms);
+	});
+}
+
+async function closes(fixture: ComponentFixture<unknown>, id: string): Promise<void> {
+	await expect
+		.poll(() => {
+			fixture.detectChanges();
+			return find(id);
+		})
+		.toBeNull();
+}
+
 describe.each([
 	{ mode: 'zoneless', detection: provideZonelessChangeDetection() },
 	{ mode: 'zone', detection: provideZoneChangeDetection() },
@@ -139,6 +198,104 @@ describe.each([
 		const fixture = TestBed.createComponent(ConfigHost);
 		await settle(fixture);
 		expect(get(id).getAttribute('data-settings')).toBe(settings);
+		fixture.destroy();
+	});
+
+	it.each([
+		{
+			order: 'brain first',
+			providers: [provideBrnTooltipConfig({ delay: 5000 }), provideHlmTooltipConfig({ delay: 10 })],
+		},
+		{
+			order: 'helm first',
+			providers: [provideHlmTooltipConfig({ delay: 10 }), provideBrnTooltipConfig({ delay: 5000 })],
+		},
+	])('puts the helm delay over the brain delay in one providers array, $order', async ({ providers }) => {
+		TestBed.configureTestingModule({ providers: [detection, ...providers] });
+		const fixture = TestBed.createComponent(TriggersHost);
+		await settle(fixture);
+		enter('second');
+		expect(await opensSoon(fixture, 'second-content')).toBe(true);
+		fixture.destroy();
+	});
+
+	it.each([
+		{
+			order: 'brain first',
+			providers: [provideBrnTooltipConfig({ closeDelay: 300, timeout: 50 }), provideHlmTooltipConfig({ delay: 0 })],
+		},
+		{
+			order: 'helm first',
+			providers: [provideHlmTooltipConfig({ delay: 0 }), provideBrnTooltipConfig({ closeDelay: 300, timeout: 50 })],
+		},
+	])('keeps the brain config beside a helm config in one providers array, $order', async ({ providers }) => {
+		TestBed.configureTestingModule({ providers: [detection, ...providers] });
+		const fixture = TestBed.createComponent(TriggersHost);
+		await settle(fixture);
+		enter('first');
+		expect(await opensSoon(fixture, 'first-content')).toBe(true);
+		const left = performance.now();
+		leave('first');
+		await closes(fixture, 'first-content');
+		expect(performance.now() - left).toBeGreaterThan(CLOSE_DELAY_FLOOR_MS);
+		await wait(AFTER_SHORT_TIMEOUT_MS);
+		enter('slow');
+		expect(await opensSoon(fixture, 'second-content')).toBe(false);
+		fixture.destroy();
+	});
+
+	it('keeps the helm timeout below a nearer brain config', async () => {
+		TestBed.configureTestingModule({ providers: [detection] });
+		const fixture = TestBed.createComponent(TimeoutHost);
+		await settle(fixture);
+		enter('first');
+		expect(await opensSoon(fixture, 'first-content')).toBe(true);
+		leave('first');
+		await closes(fixture, 'first-content');
+		await wait(AFTER_SHORT_TIMEOUT_MS);
+		enter('slow');
+		expect(await opensSoon(fixture, 'second-content')).toBe(false);
+		fixture.destroy();
+	});
+
+	it('puts a helm false over a brain true', async () => {
+		TestBed.configureTestingModule({
+			providers: [
+				detection,
+				provideBrnTooltipConfig({ disableHoverablePopup: true }),
+				provideHlmTooltipConfig({ disableHoverablePopup: false }),
+			],
+		});
+		const fixture = TestBed.createComponent(TriggersHost);
+		await settle(fixture);
+		const root = fixture.debugElement.query((node) => node.providerTokens.includes(BrnTooltip));
+		expect(root.injector.get(BrnTooltip).inert()).toBe(false);
+		fixture.destroy();
+	});
+
+	it('inherits from the application to a route, per key', async () => {
+		TestBed.configureTestingModule({ providers: [detection, provideHlmTooltipConfig({ sideOffset: 40 })] });
+		const route = createEnvironmentInjector(
+			[provideHlmTooltipConfig({ side: 'left' })],
+			TestBed.inject(EnvironmentInjector),
+		);
+		const host = document.body.appendChild(document.createElement('div'));
+		const component = createComponent(ConfigHost, { environmentInjector: route, hostElement: host });
+		component.changeDetectorRef.detectChanges();
+		await Promise.resolve();
+		expect(get('default').getAttribute('data-settings')).toBe('left 40 5');
+		component.destroy();
+		route.destroy();
+		host.remove();
+	});
+
+	it('gives the tooltip settings only to the tooltip when its trigger is also a popover', async () => {
+		TestBed.configureTestingModule({
+			providers: [detection, provideHlmTooltipConfig({ side: 'right', sideOffset: 20 })],
+		});
+		const fixture = TestBed.createComponent(PopoverTriggerHost);
+		await settle(fixture);
+		expect(get('popover').getAttribute('data-settings')).toBe('bottom 4 5');
 		fixture.destroy();
 	});
 

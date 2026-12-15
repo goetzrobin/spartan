@@ -1,7 +1,12 @@
 import { ElementRef, Injector, inject, runInInjectionContext } from '@angular/core';
 import type { BrnPopoverApi } from './brn-popover-api';
 import { injectBrnPopoverParent } from './brn-popover-parent';
-import type { BrnPopoverOptions, BrnPopoverSetting } from './settings/brn-popover-settings';
+import type { BrnSideSetting } from './positioning/brn-placement';
+import {
+	type BrnPopoverOptions,
+	type BrnPopoverSetting,
+	injectBrnPopoverOwnConfig,
+} from './settings/brn-popover-settings';
 
 export interface InjectBrnPopoverConfig {
 	readonly overridable?: readonly BrnPopoverSetting[];
@@ -27,7 +32,7 @@ export function injectBrnPopover(options?: BrnPopoverOptions, config: InjectBrnP
 		const popover = injectBrnPopoverParent('injectBrnPopover()');
 		if (options === undefined && config.overridable === undefined) return popover.api;
 		const element = inject<ElementRef<HTMLElement | Comment>>(ElementRef).nativeElement;
-		popover.addLayer(
+		popover.addOverride(
 			{
 				options: options ?? {},
 				overridable: config.overridable === undefined ? 'all' : new Set(config.overridable),
@@ -39,4 +44,9 @@ export function injectBrnPopover(options?: BrnPopoverOptions, config: InjectBrnP
 		);
 		return popover.api;
 	});
+}
+
+export function injectBrnPopoverWithSideRule(side: () => BrnSideSetting, name: string): BrnPopoverApi {
+	const own = injectBrnPopoverOwnConfig();
+	return injectBrnPopover(own.side === undefined ? { side } : {}, { name });
 }

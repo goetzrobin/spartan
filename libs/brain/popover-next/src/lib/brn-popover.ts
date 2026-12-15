@@ -55,9 +55,9 @@ import { BrnOverlayTree } from './overlay-tree/brn-overlay-tree';
 import { brnSettingSignals } from './settings/brn-popover-setting-signals';
 import {
 	type BrnPopoverConfig,
-	type BrnPopoverLayer,
+	type BrnPopoverOverride,
 	type BrnScrollBehavior,
-	brnCheckLayer,
+	brnCheckOverride,
 	injectBrnPopoverConfig,
 } from './settings/brn-popover-settings';
 
@@ -109,7 +109,7 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 	private readonly _zone = inject(NgZone);
 	private readonly _config = injectBrnPopoverConfig();
 	private readonly _reporter = injectBrnPopoverReporter();
-	private readonly _layers = signal<readonly BrnPopoverLayer[]>([]);
+	private readonly _overrides = signal<readonly BrnPopoverOverride[]>([]);
 	private readonly _handle = signal(new BrnPopoverHandle());
 	public readonly owner = this._handle.asReadonly();
 	private _detach: (() => void) | null = null;
@@ -125,7 +125,7 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 	private _settled = false;
 	public readonly behavior = new BrnPopoverBehaviors();
 
-	private readonly _settings = brnSettingSignals(this._config, this._layers, this);
+	private readonly _settings = brnSettingSignals(this._config, this._overrides, this);
 
 	private readonly _animations = new BrnPopoverAnimations({
 		injector: this._injector,
@@ -273,12 +273,12 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 		return decision;
 	}
 
-	addLayer(layer: BrnPopoverLayer, from: HTMLElement | Comment): void {
+	addOverride(override: BrnPopoverOverride, from: HTMLElement | Comment): void {
 		if (from !== this.element || this._settled) {
-			throw new Error(brnPopoverForeignLayerMessage(layer.name));
+			throw new Error(brnPopoverForeignLayerMessage(override.name));
 		}
-		brnCheckLayer(this._layers(), layer);
-		this._layers.update((layers) => [...layers, layer]);
+		brnCheckOverride(this._overrides(), override);
+		this._overrides.update((overrides) => [...overrides, override]);
 	}
 
 	private _context(): BrnPopoverContext {

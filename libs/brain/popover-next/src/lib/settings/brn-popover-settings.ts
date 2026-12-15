@@ -1,5 +1,5 @@
 import type { Provider } from '@angular/core';
-import { type BrnConfigLayer, type BrnPx, brnConfig, brnPx } from '@spartan-ng/brain/core';
+import { type BrnConfigLayer, type BrnPx, brnLayeredConfig, brnPx } from '@spartan-ng/brain/core';
 import type { BrnScrollBehavior } from '../model/brn-popover-model';
 import type {
 	BrnAlign,
@@ -60,7 +60,7 @@ export const BRN_POPOVER_DEFAULTS: BrnPopoverConfig = {
 	scrollBehavior: 'reposition',
 };
 
-const popoverConfig = brnConfig<BrnPopoverConfig>('BrnPopoverConfig', BRN_POPOVER_DEFAULTS);
+const popoverConfig = brnLayeredConfig<BrnPopoverConfig>('BrnPopoverConfig', BRN_POPOVER_DEFAULTS);
 
 export function provideBrnPopoverConfig(config: Partial<BrnPopoverConfig>): Provider {
 	return popoverConfig.provide(config);
@@ -70,11 +70,15 @@ export function provideBrnPopoverConfigLayer(layer: () => BrnConfigLayer<BrnPopo
 	return popoverConfig.provideLayer(layer);
 }
 
+export function injectBrnPopoverOwnConfig(): Partial<BrnPopoverConfig> {
+	return popoverConfig.injectOwnSet();
+}
+
 export function injectBrnPopoverConfig(): BrnPopoverConfig {
 	return popoverConfig.inject();
 }
 
-export interface BrnPopoverLayer {
+export interface BrnPopoverOverride {
 	readonly options: BrnPopoverOptions;
 	readonly overridable: ReadonlySet<BrnPopoverSetting> | 'all';
 	readonly name: string;
@@ -85,22 +89,22 @@ interface BrnPopoverLock {
 	readonly by: string;
 }
 
-function lockOf(layers: readonly BrnPopoverLayer[]): BrnPopoverLock | null {
+function lockOf(overrides: readonly BrnPopoverOverride[]): BrnPopoverLock | null {
 	let lock: BrnPopoverLock | null = null;
-	for (const layer of layers) {
-		if (layer.overridable === 'all') continue;
+	for (const override of overrides) {
+		if (override.overridable === 'all') continue;
 		const previous: ReadonlySet<BrnPopoverSetting> | undefined = lock?.allowed;
-		const allows = layer.overridable;
+		const allows = override.overridable;
 		const allowed: ReadonlySet<BrnPopoverSetting> = new Set(
 			BRN_POPOVER_SETTINGS.filter((key) => allows.has(key) && (previous === undefined || previous.has(key))),
 		);
-		lock = { allowed, by: layer.name };
+		lock = { allowed, by: override.name };
 	}
 	return lock;
 }
 
-export function brnCheckLayer(layers: readonly BrnPopoverLayer[], next: BrnPopoverLayer): void {
-	const lock = lockOf(layers);
+export function brnCheckOverride(overrides: readonly BrnPopoverOverride[], next: BrnPopoverOverride): void {
+	const lock = lockOf(overrides);
 	if (lock === null) return;
 	for (const key of BRN_POPOVER_SETTINGS) {
 		if (next.options[key] !== undefined && !lock.allowed.has(key)) {
@@ -116,13 +120,13 @@ export function brnCheckLayer(layers: readonly BrnPopoverLayer[], next: BrnPopov
 export function brnResolveSetting<Key extends BrnPopoverSetting>(
 	key: Key,
 	config: BrnPopoverConfig,
-	layers: readonly BrnPopoverLayer[],
+	overrides: readonly BrnPopoverOverride[],
 	fromTemplate: BrnPopoverConfig[Key] | undefined,
 ): BrnPopoverConfig[Key] {
 	if (fromTemplate !== undefined) return fromTemplate;
 	let value = config[key];
-	for (const layer of layers) {
-		const change = layer.options[key];
+	for (const override of overrides) {
+		const change = override.options[key];
 		if (change !== undefined) value = change(value);
 	}
 	return value;
