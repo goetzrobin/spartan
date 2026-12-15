@@ -24,6 +24,7 @@ function context(overrides: Partial<BrnPopoverContext> = {}): BrnPopoverContext 
 		controlled: false,
 		triggerId: null,
 		modal: false,
+		modalScrollLock: 'cover-on-touch',
 		closePart: false,
 		keepMounted: false,
 		scrollBehavior: 'reposition',
@@ -768,6 +769,20 @@ describe('BrnPopover model', () => {
 			expect(lock(modal, 'keyboard')).toEqual({ type: 'lock-scroll', when: 'immediate' });
 			expect(lock(block, 'touch')).toEqual({ type: 'lock-scroll', when: 'immediate' });
 			expect(lock(block, 'mouse')).toEqual({ type: 'lock-scroll', when: 'immediate' });
+		});
+
+		it('locks a modal popover at once for every input when its modal lock is immediate', () => {
+			const always = context({ modal: true, closePart: true, modalScrollLock: 'immediate' });
+			const locks = (ctx: BrnPopoverContext, input: BrnPressInput) =>
+				itemAt(run([press(T1, input)], ctx).steps, 0, 'run([press(T1, input)], ctx).steps').commands.filter(
+					(command) => command.type === 'lock-scroll',
+				);
+			for (const input of ['touch', 'mouse', 'keyboard'] as const) {
+				expect(locks(always, input)).toEqual([{ type: 'lock-scroll', when: 'immediate' }]);
+				for (const modal of [false, 'trap-focus'] as const) {
+					expect(locks({ ...always, modal }, input)).toEqual([]);
+				}
+			}
 		});
 
 		it('does not lock scroll while the popover only follows the hover', () => {

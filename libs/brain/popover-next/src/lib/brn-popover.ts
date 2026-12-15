@@ -287,6 +287,7 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 			triggerId: brnControlledTrigger(this),
 			triggerRenamed: this.triggerRenamed(),
 			modal: this.modal(),
+			modalScrollLock: this.behavior.modalScrollLock(),
 			closePart: this.surface !== null || this.parts.hasClosePart(),
 			keepMounted: this.keepMounted(),
 			scrollBehavior: this._settings.scrollBehavior(),

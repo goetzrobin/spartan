@@ -11,6 +11,7 @@ function context(overrides: Partial<BrnPopoverContext> = {}): BrnPopoverContext 
 		controlled: false,
 		triggerId: null,
 		modal: false,
+		modalScrollLock: 'cover-on-touch',
 		closePart: false,
 		keepMounted: false,
 		scrollBehavior: 'reposition',

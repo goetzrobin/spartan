@@ -8,6 +8,7 @@ const modal: BrnPopoverContext = {
 	controlled: false,
 	triggerId: null,
 	modal: true,
+	modalScrollLock: 'cover-on-touch',
 	closePart: false,
 	keepMounted: false,
 	scrollBehavior: 'reposition',

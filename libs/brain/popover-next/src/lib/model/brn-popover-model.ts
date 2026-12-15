@@ -82,6 +82,8 @@ export type BrnScrollBehavior = 'reposition' | 'block' | 'close';
 
 export type BrnScrollLock = 'none' | 'immediate' | 'cover-on-touch';
 
+export type BrnModalScrollLock = Exclude<BrnScrollLock, 'none'>;
+
 export type BrnScrollLockTiming = 'immediate' | 'when-covering';
 
 export interface BrnPopoverModality {

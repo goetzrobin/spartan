@@ -8,6 +8,7 @@ import type { BrnPopoverPositionerInstant } from './model/brn-popover-derived';
 import type {
 	BrnFocusLeaveElsewhere,
 	BrnHoverExitCommand,
+	BrnModalScrollLock,
 	BrnOwnerRemoved,
 	BrnPopoverChange,
 	BrnPopoverCommand,
@@ -31,6 +32,7 @@ export interface BrnPopoverBehavior {
 	closeOnFocusOut(): boolean;
 	programPinReleasedBy(): BrnProgramPinRelease;
 	popupPress(): BrnPopupPress;
+	modalScrollLock(): BrnModalScrollLock;
 	opensByDefault(): boolean;
 	ownerRemoved(): BrnOwnerRemoved;
 	unlistedTriggerPress(): BrnTriggerPress;
@@ -72,6 +74,10 @@ export class BrnPopoverBehaviors implements BrnPopoverBehavior {
 
 	public popupPress(): BrnPopupPress {
 		return this._source.popupPress?.() ?? 'pins';
+	}
+
+	public modalScrollLock(): BrnModalScrollLock {
+		return this._source.modalScrollLock?.() ?? 'cover-on-touch';
 	}
 
 	public opensByDefault(): boolean {

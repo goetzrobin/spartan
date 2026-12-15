@@ -54,6 +54,7 @@ export class BrnAlertDialog {
 			closeOnFocusOut: () => false,
 			initialFocus: () => this.initialFocus(),
 			role: () => 'alertdialog',
+			modalScrollLock: () => 'immediate',
 		});
 	}
 }
