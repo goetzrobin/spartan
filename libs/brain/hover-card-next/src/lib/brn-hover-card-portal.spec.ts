@@ -9,9 +9,7 @@ import { find, get, pointer, settle } from './brn-hover-card-test-helpers';
 	template: `
 		<div brnHoverCard>
 			<a brnHoverCardTrigger href="#a" [delay]="0" [closeDelay]="0" data-testid="trigger">Link</a>
-			<div brnHoverCardContent *brnHoverCardPortal="let card; container: '#card-host'" data-testid="content">
-				Content
-			</div>
+			<div brnHoverCardPopup *brnHoverCardPortal="let card; container: '#card-host'" data-testid="content">Content</div>
 		</div>
 	`,
 })
@@ -23,7 +21,7 @@ class ContainedHost {}
 	template: `
 		<a brnHoverCardTrigger href="#a" id="known" [handle]="handle" data-testid="trigger">Link</a>
 		<div brnHoverCard [handle]="handle">
-			<div brnHoverCardContent *brnHoverCardPortal data-testid="content">Content</div>
+			<div brnHoverCardPopup *brnHoverCardPortal data-testid="content">Content</div>
 		</div>
 	`,
 })
@@ -39,7 +37,7 @@ class HandleHost {
 		<a brnHoverCardTrigger href="#b" id="other" [handle]="handle" payload="2" data-testid="other">Other</a>
 		@if (attached()) {
 			<div brnHoverCard [handle]="handle">
-				<div brnHoverCardContent *brnHoverCardPortal="let card; handle: handle" data-testid="content">
+				<div brnHoverCardPopup *brnHoverCardPortal="let card; handle: handle" data-testid="content">
 					Content {{ card.payload }}
 				</div>
 			</div>

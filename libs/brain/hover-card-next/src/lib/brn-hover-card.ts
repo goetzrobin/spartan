@@ -4,7 +4,10 @@ import { BrnPopover, provideBrnPopoverFamily, provideBrnPopoverInstantRule } fro
 @Directive({
 	selector: '[brnHoverCard],brn-hover-card',
 	exportAs: 'brnHoverCard',
-	providers: [provideBrnPopoverFamily('brnHoverCard'), provideBrnPopoverInstantRule('hover-popup')],
+	providers: [
+		provideBrnPopoverFamily('brnHoverCard', 'brnHoverCardPopup'),
+		provideBrnPopoverInstantRule('hover-popup'),
+	],
 	hostDirectives: [
 		{
 			directive: BrnPopover,

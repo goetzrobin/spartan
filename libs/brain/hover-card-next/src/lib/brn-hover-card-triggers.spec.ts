@@ -36,7 +36,7 @@ import { find, get, isOpen, moveOver, pointer, settle, wait } from './brn-hover-
 		<a brnHoverCardTrigger href="#c" id="cy" [handle]="handle" [payload]="'Cy'" data-testid="cy">Cy</a>
 		<div brnHoverCard [handle]="handle" [keepMounted]="keep()" (openChange)="changes.push($event)">
 			<div
-				brnHoverCardContent
+				brnHoverCardPopup
 				*brnHoverCardPortal="let card; handle: handle"
 				[class.slow-exit]="slow()"
 				data-testid="content"

@@ -18,7 +18,7 @@ import { find, get, isOpen, moveOver, pointer, settle } from './brn-hover-card-t
 		>
 			<a brnHoverCardTrigger href="#a" [delay]="0" [closeDelay]="0" data-testid="trigger">Link</a>
 			<div
-				brnHoverCardContent
+				brnHoverCardPopup
 				*brnHoverCardPortal
 				style="width: 200px; background: silver"
 				[style.height.px]="height()"
@@ -55,7 +55,7 @@ class Host {
 		@if (card()) {
 			<div brnHoverCard [handle]="handle" [keepMounted]="keep()">
 				<div
-					brnHoverCardContent
+					brnHoverCardPopup
 					*brnHoverCardPortal="let card; handle: handle"
 					style="width: 100px"
 					data-testid="content"
@@ -102,7 +102,7 @@ class LoneTriggerHost {}
 	imports: [BrnHoverCardImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<div brnHoverCardContent>Lost</div>
+		<div brnHoverCardPopup>Lost</div>
 	`,
 })
 class LoneContentHost {}
@@ -113,7 +113,7 @@ class LoneContentHost {}
 	template: `
 		<div brnHoverCard>
 			<a brnHoverCardTrigger href="#a">Card</a>
-			<div brnHoverCardContent>Outside the portal</div>
+			<div brnHoverCardPopup>Outside the portal</div>
 		</div>
 	`,
 })
@@ -153,14 +153,14 @@ describe('BrnHoverCard parts', () => {
 
 	it('content with no hover card around it throws [pc-45]', () => {
 		expect(() => TestBed.createComponent(LoneContentHost)).toThrow(
-			'brnHoverCardContent must be placed inside an element with brnHoverCard.',
+			'brnHoverCardPopup must be placed inside an element with brnHoverCard.',
 		);
 		fixture = TestBed.createComponent(Host);
 	});
 
 	it('content outside its own portal throws [pc-132, pc-133]', () => {
 		expect(() => TestBed.createComponent(ContentWithoutPortalHost)).toThrow(
-			'BrnHoverCard: brnHoverCardContent must be placed inside an element with *brnHoverCardPortal.',
+			'BrnHoverCard: brnHoverCardPopup must be placed inside an element with *brnHoverCardPortal.',
 		);
 		fixture = TestBed.createComponent(Host);
 	});

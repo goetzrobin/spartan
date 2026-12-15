@@ -25,9 +25,7 @@ import { find, get, isOpen, moveOver, pointer, settle } from './brn-hover-card-t
 			<a brnHoverCardTrigger href="#a" [disabled]="disabled()" [delay]="0" [closeDelay]="0" data-testid="trigger">
 				Link
 			</a>
-			<div brnHoverCardContent *brnHoverCardPortal style="width: 100px; height: 100px" data-testid="content">
-				Content
-			</div>
+			<div brnHoverCardPopup *brnHoverCardPortal style="width: 100px; height: 100px" data-testid="content">Content</div>
 		</div>
 		<button data-testid="after" style="position: fixed; right: 0; top: 0">After</button>
 	`,
@@ -45,11 +43,11 @@ class Host {
 	template: `
 		<div brnHoverCard>
 			<a brnHoverCardTrigger href="#a" data-testid="configured">Configured</a>
-			<div brnHoverCardContent *brnHoverCardPortal data-testid="content">Content</div>
+			<div brnHoverCardPopup *brnHoverCardPortal data-testid="content">Content</div>
 		</div>
 		<div brnHoverCard>
 			<a brnHoverCardTrigger href="#b" [delay]="0" data-testid="own">Own delay</a>
-			<div brnHoverCardContent *brnHoverCardPortal data-testid="own-content">Content</div>
+			<div brnHoverCardPopup *brnHoverCardPortal data-testid="own-content">Content</div>
 		</div>
 		<button data-testid="after">After</button>
 	`,

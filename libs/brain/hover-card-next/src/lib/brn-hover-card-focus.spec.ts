@@ -14,7 +14,7 @@ import { find, get, isOpen, pointer, settle } from './brn-hover-card-test-helper
 				&#64;spartan
 				<button data-testid="child">Follow</button>
 			</div>
-			<div brnHoverCardContent *brnHoverCardPortal data-testid="content">
+			<div brnHoverCardPopup *brnHoverCardPortal data-testid="content">
 				<a href="#inside" data-testid="inside">Profile</a>
 			</div>
 		</div>

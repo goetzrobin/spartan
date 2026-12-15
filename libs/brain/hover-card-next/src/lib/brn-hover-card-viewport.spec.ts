@@ -55,7 +55,7 @@ const transitions = `
 			defaultTriggerId="t1"
 			(openChange)="changes.push($event)"
 		>
-			<div brnHoverCardContent *brnHoverCardPortal="let card; handle: handle" data-testid="popup">
+			<div brnHoverCardPopup *brnHoverCardPortal="let card; handle: handle" data-testid="popup">
 				<div brnHoverCardViewport data-testid="viewport">
 					<ng-template brnHoverCardViewportContent>
 						@if (card.payload === 'first') {
@@ -121,7 +121,7 @@ class Alone {}
 			>
 				Anchor
 			</a>
-			<div brnHoverCardContent *brnHoverCardPortal data-testid="card">
+			<div brnHoverCardPopup *brnHoverCardPortal data-testid="card">
 				@if (viewport()) {
 					<div brnHoverCardViewport style="width: 120px; height: 40px">
 						<span *brnHoverCardViewportContent>Content</span>
@@ -598,8 +598,8 @@ describe('BrnHoverCardViewport', () => {
 		fixture.destroy();
 	});
 
-	it('throws when it is not inside brnHoverCardContent [pc-48]', async () => {
-		const message = 'BrnHoverCard: brnHoverCardViewport must be placed inside an element with brnHoverCardContent.';
+	it('throws when it is not inside brnHoverCardPopup [pc-48]', async () => {
+		const message = 'BrnHoverCard: brnHoverCardViewport must be placed inside an element with brnHoverCardPopup.';
 		expect(() => {
 			TestBed.createComponent(Outside).detectChanges();
 		}).toThrow(message);

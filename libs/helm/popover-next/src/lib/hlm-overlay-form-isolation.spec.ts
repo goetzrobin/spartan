@@ -111,7 +111,7 @@ const families = [
 				@case ('hover card') {
 					<div brnHoverCard [open]="true">
 						<a brnHoverCardTrigger href="#card">Card</a>
-						<div brnHoverCardContent *brnHoverCardPortal><input data-testid="field" name="leak" ngModel /></div>
+						<div brnHoverCardPopup *brnHoverCardPortal><input data-testid="field" name="leak" ngModel /></div>
 					</div>
 				}
 			}

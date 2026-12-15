@@ -24,9 +24,9 @@ function injectHoverCard(part: string): BrnPopover {
 }
 
 @Directive({
-	selector: '[brnHoverCardContent]',
-	exportAs: 'brnHoverCardContent',
-	providers: [provideBrnPopoverFamily('brnHoverCard')],
+	selector: '[brnHoverCardPopup]',
+	exportAs: 'brnHoverCardPopup',
+	providers: [provideBrnPopoverFamily('brnHoverCard', 'brnHoverCardPopup')],
 	hostDirectives: [BrnPopoverPopupBase],
 	host: {
 		tabindex: '-1',
@@ -37,8 +37,8 @@ function injectHoverCard(part: string): BrnPopover {
 		'(focusout)': 'onFocusOut($event)',
 	},
 })
-export class BrnHoverCardContent implements OnDestroy {
-	protected readonly _popover = injectHoverCard('brnHoverCardContent');
+export class BrnHoverCardPopup implements OnDestroy {
+	protected readonly _popover = injectHoverCard('brnHoverCardPopup');
 	public readonly id = input<string | undefined>(undefined);
 	public readonly positionerClass = input<string>(injectBrnPopoverPositionerClass());
 	private readonly _rule = injectBrnPopoverInstantRule();

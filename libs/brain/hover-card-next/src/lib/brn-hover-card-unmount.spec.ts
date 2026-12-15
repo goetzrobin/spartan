@@ -17,7 +17,7 @@ import { BrnHoverCard, BrnHoverCardImports } from '../index';
 				(openChangeComplete)="completed.push($event)"
 			>
 				<a brnHoverCardTrigger href="#a" [delay]="delay" [closeDelay]="0" data-testid="trigger">Link</a>
-				<div brnHoverCardContent *brnHoverCardPortal data-testid="content">Content</div>
+				<div brnHoverCardPopup *brnHoverCardPortal data-testid="content">Content</div>
 			</div>
 		</div>
 		<button data-testid="after">After</button>
@@ -58,7 +58,7 @@ class Host {
 				(openChangeComplete)="completed.push($event)"
 			>
 				<a brnHoverCardTrigger href="#a" [delay]="0" [closeDelay]="0" data-testid="trigger">Link</a>
-				<div brnHoverCardContent *brnHoverCardPortal data-testid="content">Content</div>
+				<div brnHoverCardPopup *brnHoverCardPortal data-testid="content">Content</div>
 			</div>
 		</div>
 	`,

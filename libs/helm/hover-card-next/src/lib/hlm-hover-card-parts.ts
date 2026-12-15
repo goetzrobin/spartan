@@ -1,5 +1,5 @@
 import { Directive } from '@angular/core';
-import { BrnHoverCardContent, BrnHoverCardTrigger } from '@spartan-ng/brain/hover-card-next';
+import { BrnHoverCardPopup, BrnHoverCardTrigger } from '@spartan-ng/brain/hover-card-next';
 import { BrnPopoverPortal, provideBrnPopoverPositionerClass } from '@spartan-ng/brain/popover-next';
 import { classes } from '@spartan-ng/helm/utils';
 
@@ -37,7 +37,7 @@ export class HlmHoverCardPortal {}
 			'z-50 data-anchor-hidden:invisible data-anchor-hidden:transition-none data-anchor-hidden:**:transition-none',
 		),
 	],
-	hostDirectives: [{ directive: BrnHoverCardContent, inputs: ['id', 'positionerClass'] }],
+	hostDirectives: [{ directive: BrnHoverCardPopup, inputs: ['id', 'positionerClass'] }],
 	host: { 'data-slot': 'hover-card-content' },
 })
 export class HlmHoverCardContent {
