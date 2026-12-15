@@ -131,7 +131,7 @@ function after(context: BrnPopoverContext, ...sent: BrnPopoverEvent[]): Start {
 	return { context, state };
 }
 
-const press: EventOf<'trigger-press'> = { type: 'trigger-press', trigger: T1, input: 'mouse' };
+const press: EventOf<'trigger-press'> = { type: 'trigger-press', trigger: T1, input: 'mouse', action: 'activate' };
 const enter: EventOf<'hover-enter'> = { type: 'hover-enter', trigger: T1, delay: 300, via: 'hover', warm: false };
 const hoverOpen: EventOf<'timer-elapsed'> = { type: 'timer-elapsed', timer: 'hover-open', trigger: T1 };
 const leave: EventOf<'hover-leave'> = { type: 'hover-leave', closeDelay: 0, from: { kind: 'popup' }, via: 'hover' };
@@ -13328,7 +13328,7 @@ const exitTable: { readonly [Key in ExitRow]: { readonly [Key in ExitColumn]: Ex
 		'hover-cross': {
 			state: {
 				kind: 'open',
-				owner: { kind: 'trigger', trigger: T1, gesture: { kind: 'press', input: 'mouse' } },
+				owner: { kind: 'trigger', trigger: T1, gesture: { kind: 'press', input: 'mouse', action: 'activate' } },
 				closeRequested: null,
 				entering: true,
 				switchedFrom: null,
@@ -13349,7 +13349,7 @@ const exitTable: { readonly [Key in ExitRow]: { readonly [Key in ExitColumn]: Ex
 		'hover-enter': {
 			state: {
 				kind: 'open',
-				owner: { kind: 'trigger', trigger: T1, gesture: { kind: 'press', input: 'mouse' } },
+				owner: { kind: 'trigger', trigger: T1, gesture: { kind: 'press', input: 'mouse', action: 'activate' } },
 				closeRequested: null,
 				entering: true,
 				switchedFrom: null,
@@ -13363,7 +13363,7 @@ const exitTable: { readonly [Key in ExitRow]: { readonly [Key in ExitColumn]: Ex
 		'hover-leave': {
 			state: {
 				kind: 'open',
-				owner: { kind: 'trigger', trigger: T1, gesture: { kind: 'press', input: 'mouse' } },
+				owner: { kind: 'trigger', trigger: T1, gesture: { kind: 'press', input: 'mouse', action: 'activate' } },
 				closeRequested: null,
 				entering: true,
 				switchedFrom: null,
@@ -13377,7 +13377,7 @@ const exitTable: { readonly [Key in ExitRow]: { readonly [Key in ExitColumn]: Ex
 		'timer-elapsed/patient-click': {
 			state: {
 				kind: 'open',
-				owner: { kind: 'trigger', trigger: T1, gesture: { kind: 'press', input: 'mouse' } },
+				owner: { kind: 'trigger', trigger: T1, gesture: { kind: 'press', input: 'mouse', action: 'activate' } },
 				closeRequested: null,
 				entering: true,
 				switchedFrom: null,
@@ -13391,7 +13391,7 @@ const exitTable: { readonly [Key in ExitRow]: { readonly [Key in ExitColumn]: Ex
 		'popup-press': {
 			state: {
 				kind: 'open',
-				owner: { kind: 'trigger', trigger: T1, gesture: { kind: 'press', input: 'mouse' } },
+				owner: { kind: 'trigger', trigger: T1, gesture: { kind: 'press', input: 'mouse', action: 'activate' } },
 				closeRequested: null,
 				entering: true,
 				switchedFrom: null,
@@ -13405,7 +13405,7 @@ const exitTable: { readonly [Key in ExitRow]: { readonly [Key in ExitColumn]: Ex
 		'escape-key': {
 			state: {
 				kind: 'closing',
-				owner: { kind: 'trigger', trigger: T1, gesture: { kind: 'press', input: 'mouse' } },
+				owner: { kind: 'trigger', trigger: T1, gesture: { kind: 'press', input: 'mouse', action: 'activate' } },
 				openRequested: null,
 				reason: 'escape-key',
 				cause: 'dismissed',
@@ -13422,7 +13422,7 @@ const exitTable: { readonly [Key in ExitRow]: { readonly [Key in ExitColumn]: Ex
 					target: 'trigger',
 					when: 'always',
 					trigger: T1,
-					source: { kind: 'trigger', gesture: { kind: 'press', input: 'mouse' } },
+					source: { kind: 'trigger', gesture: { kind: 'press', input: 'mouse', action: 'activate' } },
 				},
 				{ type: 'stop-hover-exit-tracking' },
 				{ type: 'owner-changed', change: { kind: 'closing' } },
@@ -14917,7 +14917,11 @@ function fromOpen(context: BrnPopoverContext, ...sent: BrnPopoverEvent[]): Start
 	return { context, state };
 }
 
-const PRESS_OWNER: BrnPopoverOwner = { kind: 'trigger', trigger: T1, gesture: { kind: 'press', input: 'mouse' } };
+const PRESS_OWNER: BrnPopoverOwner = {
+	kind: 'trigger',
+	trigger: T1,
+	gesture: { kind: 'press', input: 'mouse', action: 'activate' },
+};
 const HOVER_OWNER: BrnPopoverOwner = {
 	kind: 'trigger',
 	trigger: T1,

@@ -10,7 +10,7 @@ const plain = brnDefaultContext(false);
 const enter: BrnPopoverEvent = { type: 'hover-enter', trigger: T1, delay: 300, via: 'hover', warm: false };
 const openTimer: BrnPopoverEvent = { type: 'timer-elapsed', timer: 'hover-open', trigger: T1 };
 const closeTimer: BrnPopoverEvent = { type: 'timer-elapsed', timer: 'hover-close', trigger: null };
-const press: BrnPopoverEvent = { type: 'trigger-press', trigger: T1, input: 'mouse' };
+const press: BrnPopoverEvent = { type: 'trigger-press', trigger: T1, input: 'mouse', action: 'activate' };
 const released = (closeDelay: number): BrnPopoverEvent => ({
 	type: 'parent-released',
 	timing: { kind: 'after-delay', closeDelay: brnMs(closeDelay) },

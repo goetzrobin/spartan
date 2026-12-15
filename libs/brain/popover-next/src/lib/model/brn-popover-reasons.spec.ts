@@ -8,7 +8,7 @@ const T1 = toBrnTriggerId('t1');
 const plain = brnDefaultContext(false);
 const controlled = brnDefaultContext(true);
 
-const press: BrnPopoverEvent = { type: 'trigger-press', trigger: T1, input: 'mouse' };
+const press: BrnPopoverEvent = { type: 'trigger-press', trigger: T1, input: 'mouse', action: 'activate' };
 const itemPress: BrnPopoverEvent = { type: 'item-press' };
 const releasedOutside: BrnPopoverEvent = { type: 'press-released-outside' };
 const areaPress = (input: 'mouse' | 'touch' | 'keyboard'): BrnPopoverEvent => ({ type: 'area-press', input });
@@ -34,7 +34,7 @@ describe('item-press', () => {
 			target: 'trigger',
 			when: 'always',
 			trigger: T1,
-			source: { kind: 'trigger', gesture: { kind: 'press', input: 'mouse' } },
+			source: { kind: 'trigger', gesture: { kind: 'press', input: 'mouse', action: 'activate' } },
 		});
 		expect(brnPopoverReason(state)).toBe('item-press');
 		expect(brnPopoverInstant(state, 'press-popup')).toBeNull();
@@ -78,7 +78,7 @@ describe('press-released-outside', () => {
 			target: 'trigger',
 			when: 'always',
 			trigger: T1,
-			source: { kind: 'trigger', gesture: { kind: 'press', input: 'mouse' } },
+			source: { kind: 'trigger', gesture: { kind: 'press', input: 'mouse', action: 'activate' } },
 		});
 		expect(brnPopoverInstant(state, 'press-popup')).toBeNull();
 	});
@@ -222,7 +222,7 @@ describe('a controlled reopen asked for while closing', () => {
 	});
 
 	it('remembers the trigger and the input that pressed it', () => {
-		const keyboard: BrnPopoverEvent = { type: 'trigger-press', trigger: T1, input: 'keyboard' };
+		const keyboard: BrnPopoverEvent = { type: 'trigger-press', trigger: T1, input: 'keyboard', action: 'activate' };
 		const asked = nextBrnPopoverState(closing, keyboard, controlled);
 		expect(asked.state).toMatchObject({ kind: 'closing', openRequested: { kind: 'trigger', trigger: T1 } });
 		const opened = nextBrnPopoverState(asked.state, { type: 'open-input', open: true }, controlled);
@@ -232,7 +232,7 @@ describe('a controlled reopen asked for while closing', () => {
 			target: 'popup-initial',
 			when: 'always',
 			trigger: T1,
-			source: { kind: 'trigger', gesture: { kind: 'press', input: 'keyboard' } },
+			source: { kind: 'trigger', gesture: { kind: 'press', input: 'keyboard', action: 'activate' } },
 		});
 	});
 

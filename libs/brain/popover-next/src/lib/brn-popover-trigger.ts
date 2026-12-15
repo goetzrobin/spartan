@@ -224,6 +224,6 @@ export class BrnPopoverTrigger<Payload = unknown> implements OnChanges, OnInit, 
 	private _press(input: BrnPressInput): void {
 		const trigger = this._registered();
 		if (trigger === null || this.disabled()) return;
-		this._popover()?.send({ type: 'trigger-press', trigger, input });
+		this._popover()?.send({ type: 'trigger-press', trigger, input, action: 'activate' });
 	}
 }

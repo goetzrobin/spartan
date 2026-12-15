@@ -162,7 +162,7 @@ function pressWhileClosing(
 			return forgetPendingHover(state);
 		}
 		case 'toggles': {
-			const owner = brnPressOwner(press.trigger, press.input);
+			const owner = brnPressOwner(press.trigger, press.input, press.action);
 			const request: BrnPopoverChange = { open: true, reason: 'trigger-press', trigger: press.trigger };
 			return context.controlled
 				? askToReopen(state, owner, request)

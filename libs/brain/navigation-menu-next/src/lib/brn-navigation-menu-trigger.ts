@@ -175,6 +175,6 @@ export class BrnNavigationMenuTrigger implements OnInit, OnDestroy {
 
 	private _press(input: BrnPointerType | 'keyboard'): void {
 		const trigger = this._usable();
-		if (trigger !== null) this._menu.popover.send({ type: 'trigger-press', trigger, input });
+		if (trigger !== null) this._menu.popover.send({ type: 'trigger-press', trigger, input, action: 'activate' });
 	}
 }

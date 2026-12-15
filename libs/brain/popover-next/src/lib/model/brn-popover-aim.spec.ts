@@ -157,7 +157,7 @@ describe('BrnPopover model, the safe polygon timing while the pointer crosses to
 	});
 
 	it('ignores aim reports on a pinned popup and on a popup that is not crossing', () => {
-		const pinned = run([{ type: 'trigger-press', trigger: T1, input: 'mouse' }]).state;
+		const pinned = run([{ type: 'trigger-press', trigger: T1, input: 'mouse', action: 'activate' }]).state;
 		expect(nextBrnPopoverState(pinned, aim('triangle', seen(1, 1, 1)), context).state).toEqual(pinned);
 		const hovering = run(opened.slice(0, 2)).state;
 		expect(nextBrnPopoverState(hovering, aim('triangle', seen(1, 1, 1)), context)).toEqual({

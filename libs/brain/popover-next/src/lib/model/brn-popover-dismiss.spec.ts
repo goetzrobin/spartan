@@ -15,7 +15,7 @@ const controlled: BrnPopoverContext = { ...plain, controlled: true };
 
 const enter: BrnPopoverEvent = { type: 'hover-enter', trigger: T1, delay: 300, via: 'hover', warm: false };
 const openTimer: BrnPopoverEvent = { type: 'timer-elapsed', timer: 'hover-open', trigger: T1 };
-const press: BrnPopoverEvent = { type: 'trigger-press', trigger: T1, input: 'mouse' };
+const press: BrnPopoverEvent = { type: 'trigger-press', trigger: T1, input: 'mouse', action: 'activate' };
 const dismiss: BrnPopoverEvent = {
 	type: 'hover-leave',
 	closeDelay: 0,

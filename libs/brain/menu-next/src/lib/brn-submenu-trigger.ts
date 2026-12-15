@@ -13,7 +13,7 @@ import {
 	signal,
 } from '@angular/core';
 import type { BrnPointerType } from '@spartan-ng/brain/core';
-import { BrnPopoverIds, type BrnTriggerId, brnMilliseconds } from '@spartan-ng/brain/popover-next';
+import { BrnPopoverIds, type BrnPressAction, type BrnTriggerId, brnMilliseconds } from '@spartan-ng/brain/popover-next';
 import { BRN_MENU_ITEM_LIST, BrnMenuItem } from './brn-menu-item';
 import {
 	type BrnMenuTriggerRegistration,
@@ -77,7 +77,7 @@ export class BrnSubmenuTrigger implements OnChanges, OnInit, OnDestroy {
 		this._item.submenu = {
 			state: this._submenu,
 			open: (highlight) => {
-				this._openWithKeyboard(highlight);
+				this._openWithKeyboard(highlight, 'list-navigation');
 			},
 			pointerRested: () => {
 				this._hover();
@@ -135,7 +135,7 @@ export class BrnSubmenuTrigger implements OnChanges, OnInit, OnDestroy {
 		const trigger = this._registered();
 		if (trigger === null || this._item.isDisabled()) return;
 		if (event.detail === 0) {
-			this._openWithKeyboard('first');
+			this._openWithKeyboard('first', 'activate');
 			return;
 		}
 		const hovers = this._lastPointer !== 'touch' && this.openOnHover();
@@ -144,7 +144,7 @@ export class BrnSubmenuTrigger implements OnChanges, OnInit, OnDestroy {
 			this._submenu.popover.send({ type: 'hover-enter', trigger, delay: 0, via: 'hover', warm: false });
 			return;
 		}
-		this._submenu.popover.send({ type: 'trigger-press', trigger, input: this._lastPointer });
+		this._submenu.popover.send({ type: 'trigger-press', trigger, input: this._lastPointer, action: 'activate' });
 	}
 
 	private _hover(): void {
@@ -153,7 +153,7 @@ export class BrnSubmenuTrigger implements OnChanges, OnInit, OnDestroy {
 		this._submenu.popover.send({ type: 'hover-enter', trigger, delay: this.delay(), via: 'hover', warm: false });
 	}
 
-	private _openWithKeyboard(highlight: 'first' | null): void {
+	private _openWithKeyboard(highlight: 'first' | null, action: BrnPressAction): void {
 		const trigger = this._registered();
 		if (trigger === null || this._item.isDisabled()) return;
 		if (this._open()) {
@@ -162,7 +162,7 @@ export class BrnSubmenuTrigger implements OnChanges, OnInit, OnDestroy {
 		}
 		this._submenu.highlightOnOpen(highlight);
 		this._submenu.readDirection();
-		this._submenu.popover.send({ type: 'trigger-press', trigger, input: 'keyboard' });
+		this._submenu.popover.send({ type: 'trigger-press', trigger, input: 'keyboard', action });
 		this._submenu.highlightAfterRender(this._injector);
 	}
 }

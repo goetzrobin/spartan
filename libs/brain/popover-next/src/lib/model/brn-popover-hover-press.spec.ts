@@ -40,6 +40,7 @@ const press = (trigger = T1, input: 'mouse' | 'touch' = 'mouse'): BrnPopoverEven
 	type: 'trigger-press',
 	trigger,
 	input,
+	action: 'activate',
 });
 const leave: BrnPopoverEvent = { type: 'hover-leave', closeDelay: 0, from: { kind: 'popup' }, via: 'hover' };
 const closeTimer: BrnPopoverEvent = { type: 'timer-elapsed', timer: 'hover-close', trigger: null };
@@ -94,7 +95,7 @@ describe('BrnPopover model, presses on a hover trigger', () => {
 		expect(steps[1]?.commands[0]).toEqual({ type: 'cancel-timer', timer: 'hover-open' });
 		expect(state).toMatchObject({
 			kind: 'open',
-			owner: { gesture: { kind: 'press', input: 'mouse' } },
+			owner: { gesture: { kind: 'press', input: 'mouse', action: 'activate' } },
 			mode: { kind: 'pinned', since: 'trigger-press' },
 		});
 	});
@@ -134,7 +135,10 @@ describe('BrnPopover model, hovering a sibling trigger', () => {
 	it('keeps ownership on a tapped trigger when a sibling is hovered [trigger-6]', () => {
 		const { state, steps } = run([press(T1, 'touch'), enter(T2, 0), openTimer(T2)]);
 		expect(steps[1]?.commands).toEqual([]);
-		expect(state).toMatchObject({ kind: 'open', owner: { trigger: T1, gesture: { kind: 'press', input: 'touch' } } });
+		expect(state).toMatchObject({
+			kind: 'open',
+			owner: { trigger: T1, gesture: { kind: 'press', input: 'touch', action: 'activate' } },
+		});
 	});
 
 	it('hands ownership to a hovered sibling when opened by mouse [trigger-7]', () => {

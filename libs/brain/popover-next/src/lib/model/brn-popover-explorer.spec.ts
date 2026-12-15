@@ -30,8 +30,8 @@ const T1 = toBrnTriggerId('t1');
 const T2 = toBrnTriggerId('t2');
 
 const events: readonly BrnPopoverEvent[] = [
-	{ type: 'trigger-press', trigger: T1, input: 'mouse' },
-	{ type: 'trigger-press', trigger: T2, input: 'keyboard' },
+	{ type: 'trigger-press', trigger: T1, input: 'mouse', action: 'activate' },
+	{ type: 'trigger-press', trigger: T2, input: 'keyboard', action: 'activate' },
 	{ type: 'area-press', input: 'touch' },
 	{ type: 'item-press' },
 	{ type: 'press-released-outside' },

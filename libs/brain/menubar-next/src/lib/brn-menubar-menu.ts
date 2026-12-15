@@ -13,7 +13,7 @@ import { BrnMenubar } from './brn-menubar';
 	selector: '[brnMenubarMenu],brn-menubar-menu',
 	exportAs: 'brnMenubarMenu',
 	providers: [
-		provideBrnPopoverInstantRule('press-popup'),
+		provideBrnPopoverInstantRule('menubar-popup'),
 		provideBrnPopoverPortalOwner('group'),
 		BrnMenuState,
 		{ provide: BRN_POPOVER_MODAL, useValue: true },
