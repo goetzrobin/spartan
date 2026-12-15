@@ -125,7 +125,7 @@ its form was submitted. Inside a `brnField` the default `validationMode` is `onS
 2. `ng-ta-2` **sets aria-invalid once an invalid control is touched (default matcher)** (browser; covered)
    forms. A bare textarea shows once touched; inside a field with `validationMode="onBlur"`.
 3. `ng-ta-3` **follows a custom error state matcher, such as ShowOnDirtyErrorStateMatcher** (browser; covered)
-   forms. `ShowOnDirtyErrorStateMatcher` is `validationMode="onChange"`, on the field or from `provideBrnFieldConfig`.
+   forms. `ShowOnDirtyErrorStateMatcher` is `validationMode="onChange"`, on the field or from `provideBrnFieldConfig`. A custom `ErrorStateMatcher` provider is asked instead of the timing.
 4. `ng-ta-4` **sets aria-invalid and data-matches-spartan-invalid when forceInvalid is set** (browser; covered)
    forms.
 5. `ng-ta-5` **lets the consumer set aria-invalid, for example for a server error** (browser; covered)

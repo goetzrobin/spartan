@@ -1,6 +1,7 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
+import { ChangeDetectionStrategy, Component, Injectable } from '@angular/core';
+import { type AbstractControl, FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { BrnFieldImports, provideBrnFieldConfig } from '@spartan-ng/brain/field-next';
+import { ErrorStateMatcher, provideErrorStateMatcher } from '@spartan-ng/brain/forms';
 import { fireEvent, render, screen } from '@testing-library/angular';
 import { BrnTextarea } from './brn-textarea';
 
@@ -87,6 +88,13 @@ class DescribedHost {
 	public readonly control = new FormControl('');
 }
 
+@Injectable()
+class ServerErrorMatcher implements ErrorStateMatcher {
+	isInvalid(control: AbstractControl | null): boolean {
+		return control !== null && control.hasError('server');
+	}
+}
+
 function textbox(): HTMLTextAreaElement {
 	return screen.getByRole<HTMLTextAreaElement>('textbox');
 }
@@ -170,8 +178,29 @@ describe('BrnTextarea with Angular forms', () => {
 			expect(textarea).toHaveAttribute('aria-invalid', 'true');
 		});
 
+		it.each([
+			['without a field', DefaultModeHost],
+			['inside a field', OnBlurFieldHost],
+		])('asks a custom ErrorStateMatcher provider instead of the timing, %s [ng-ta-3]', async (_, host) => {
+			const { fixture } = await render(host, { providers: [provideErrorStateMatcher(ServerErrorMatcher)] });
+			const textarea = textbox();
+			const control = fixture.componentInstance.control;
+
+			control.markAsTouched();
+			control.markAsDirty();
+			await settle(fixture);
+			expect(control.invalid).toBe(true);
+			expect(textarea).not.toHaveAttribute('aria-invalid');
+
+			control.setErrors({ server: true });
+			await settle(fixture);
+			expect(textarea).toHaveAttribute('aria-invalid', 'true');
+			expect(textarea).toHaveAttribute('data-matches-spartan-invalid', 'true');
+		});
+
 		it('sets aria-invalid and data-matches-spartan-invalid when forceInvalid is set [ng-ta-4]', async () => {
 			await render(ForceInvalidHost);
+			expect(textbox()).toHaveAttribute('data-invalid', '');
 			expect(textbox()).toHaveAttribute('aria-invalid', 'true');
 			expect(textbox()).toHaveAttribute('data-matches-spartan-invalid', 'true');
 		});
