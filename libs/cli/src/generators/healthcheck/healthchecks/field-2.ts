@@ -73,6 +73,12 @@ export interface FieldFinding {
 	advisory: boolean;
 }
 
+/** A file with the imports and re-exports that hold it on 1.x. */
+export interface HeldFile {
+	file: string;
+	holds: FieldHold[];
+}
+
 export interface FieldFileResult {
 	findings: FieldFinding[];
 	/** The file with every change the health check can make. */
@@ -81,8 +87,9 @@ export interface FieldFileResult {
 	holds: FieldHold[];
 }
 
-/** An import that has to stay, and with it every connected 1.x part of its file. */
+/** An import or a re-export that has to stay, and with it every connected 1.x part of its file. */
 export interface FieldHold {
+	kind: 'import' | 're-export';
 	module: string;
 	line: number;
 }
@@ -106,7 +113,8 @@ const ERROR_TIMING_ROW: FieldRowRef = 'field-1x:error-timing';
 const LABEL_SELECTOR_ROW: FieldRowRef = 'label-1x:selector';
 /** The control attributes that need a native element in 2.0, and the elements they work on. */
 const NATIVE_CONTROLS: readonly { attributes: string[]; elements: string[]; row: FieldRowRef }[] = [
-	{ attributes: ['brnInput', 'hlmInput'], elements: ['input', 'textarea'], row: 'input-1x:native-element' },
+	{ attributes: ['brnInput'], elements: ['input', 'textarea'], row: 'input-1x:native-element' },
+	{ attributes: ['hlmInput'], elements: ['input', 'textarea', 'select'], row: 'input-1x:native-element' },
 	{ attributes: ['brnTextarea', 'hlmTextarea'], elements: ['textarea'], row: 'textarea-1x:native-element' },
 ];
 const ONE_FILE_LIMIT =
@@ -396,13 +404,15 @@ interface MovedName {
  * the imports of the 1.x entry points, provideErrorStateMatcher(ShowOnDirtyErrorStateMatcher), the
  * BrnFieldControlDescribedBy host directive and the brnLabel attribute. The connected parts (field,
  * label, input and textarea) move together or stay together. A `.html` file only has its attributes;
- * `component` is the component it belongs to, with the imports that hold it.
+ * `component` is the component it belongs to, with the imports that hold it. `heldFiles` are the files
+ * of the workspace that stay on 1.x: their parts read a matcher this file may provide.
  */
 export function analyzeFieldFile(
 	file: string,
 	text: string,
 	importAlias = '@spartan-ng/helm',
-	component?: { file: string; holds: FieldHold[] },
+	component?: HeldFile,
+	heldFiles: HeldFile[] = [],
 ): FieldFileResult {
 	const findings: FieldFinding[] = [];
 	const edits: Edit[] = [];
@@ -425,7 +435,12 @@ export function analyzeFieldFile(
 		const entry = ts.isStringLiteral(specifier) ? table.get(specifier.text) : undefined;
 		return entry ? [{ declaration, entry, module: (specifier as ts.StringLiteral).text }] : [];
 	});
-	if (oneX.length === 0) return result([], 'this file');
+	const reExports = source.statements.filter(ts.isExportDeclaration).flatMap((declaration) => {
+		const specifier = declaration.moduleSpecifier;
+		const entry = specifier && ts.isStringLiteral(specifier) ? table.get(specifier.text) : undefined;
+		return entry && !entry.splits ? [{ declaration, entry, module: (specifier as ts.StringLiteral).text }] : [];
+	});
+	if (oneX.length === 0 && reExports.length === 0) return result([], 'this file');
 
 	const references = referencesByName(source);
 	const refs = (name: string) => references.get(name) ?? [];
@@ -466,7 +481,7 @@ export function analyzeFieldFile(
 	const leftOver = (local: string) => refs(local).filter((reference) => !rewrittenCalls.has(reference));
 
 	/** What becomes of each name of an import, before anything is written. */
-	const read = ({ declaration, entry, module }: OneXImport, holds: FieldHold[]) => {
+	const read = ({ declaration, entry, module }: OneXImport, matcherReader: string | null) => {
 		const names = specifiers(declaration);
 		const mappingRow = entry.hostMappingRow;
 		const mappings = mappingRow
@@ -498,8 +513,8 @@ export function analyzeFieldFile(
 					break;
 				case 'show-on-dirty': {
 					const rest = leftOver(specifier.local);
-					if (rest.length === 0 && holds.length > 0)
-						keepIt('forms-1x:show-on-dirty', `Left with its call while this file keeps ${holdNames(holds)}.`);
+					if (rest.length === 0 && matcherReader !== null)
+						keepIt('forms-1x:show-on-dirty', `Left with its call while ${matcherReader}.`);
 					else if (rest.length === 0) drops.push(specifier);
 					else if (specifier.imported === 'provideErrorStateMatcher')
 						keepIt(
@@ -573,26 +588,42 @@ export function analyzeFieldFile(
 	};
 	type Reading = ReturnType<typeof read>;
 
-	const connected = oneX.filter(({ entry }) => !entry.splits).map((found) => read(found, []));
+	const connected = oneX.filter(({ entry }) => !entry.splits).map((found) => read(found, null));
 	const staying = connected.filter(
 		({ names, mappings, kept }) => names === null || mappings.length > 0 || kept.length > 0,
 	);
-	const holds = staying.map(({ declaration, module }) => ({ module, line: line(declaration) }));
+	const holds: FieldHold[] = [
+		...staying.map(({ declaration, module }) => ({ kind: 'import' as const, module, line: line(declaration) })),
+		...reExports.map(({ declaration, module }) => ({
+			kind: 're-export' as const,
+			module,
+			line: line(declaration),
+		})),
+	];
+	for (const { declaration, entry, module } of reExports)
+		add({
+			rows: [entry.row],
+			line: line(declaration),
+			found: `re-export from '${module}'`,
+			text: `Left as it is: the health check does not rewrite a re-export. Re-export the names from ${entry.target} by hand, and move the files that import them from here at the same time.`,
+			fixable: false,
+		});
+	const matcherReader = holds.length > 0 ? `this file keeps ${holdNames(holds)}` : heldFilesText(heldFiles);
 
 	// provideErrorStateMatcher(ShowOnDirtyErrorStateMatcher) becomes the field's onChange validation mode,
-	// which the 1.x parts of a file that is held do not read.
+	// which the 1.x parts of a held file do not read. The 2.x parts read the matcher too, so the call can stay.
 	for (const call of dirtyCalls) {
 		add({
 			rows: SHOW_ON_DIRTY_ROWS,
 			line: line(call),
 			found: call.getText(),
 			text:
-				holds.length > 0
-					? `Left while this file keeps ${holdNames(holds)}: its 1.x parts read the matcher.`
+				matcherReader !== null
+					? `Left while ${matcherReader}: the 1.x parts there read the matcher.`
 					: `Becomes ${FIELD_ON_CHANGE} from ${FIELD_NEXT}.`,
-			fixable: holds.length === 0,
+			fixable: matcherReader === null,
 		});
-		if (holds.length > 0) continue;
+		if (matcherReader !== null) continue;
 		edits.push({ start: call.getStart(), end: call.end, text: FIELD_ON_CHANGE });
 		added.push({ target: FIELD_NEXT, text: PROVIDE_CONFIG });
 	}
@@ -685,7 +716,7 @@ export function analyzeFieldFile(
 
 	connected.forEach(holds.length > 0 ? leave : move);
 	for (const found of oneX.filter(({ entry }) => entry.splits)) {
-		const reading = read(found, holds);
+		const reading = read(found, matcherReader);
 		if (reading.names !== null) {
 			move(reading);
 			continue;
@@ -710,9 +741,13 @@ interface OneXImport {
 	module: string;
 }
 
-/** Names the holding imports in a report, for example `the import from '@spartan-ng/brain/field' on line 3`. */
+/** Names what holds a file in a report, for example `the import from '@spartan-ng/brain/field' on line 3`. */
 const holdNames = (holds: FieldHold[]) =>
-	holds.map(({ module, line }) => `the import from '${module}' on line ${line}`).join(' and ');
+	holds.map(({ kind, module, line }) => `the ${kind} from '${module}' on line ${line}`).join(' and ');
+
+/** Names the files that hold a matcher, or null when there is none. */
+const heldFilesText = (files: HeldFile[]) =>
+	files.length === 0 ? null : files.map(({ file, holds }) => `${file} keeps ${holdNames(holds)}`).join(', ');
 
 interface ImportPlan {
 	declaration: ts.ImportDeclaration;
@@ -1025,26 +1060,32 @@ export function runFieldMigration(tree: Tree, importAlias: string, write: boolea
 	};
 	let usesOneX = false;
 
+	const files: { file: string; contents: string }[] = [];
 	const visit = visitRewriteFiles(
 		tree,
 		REWRITE,
 		(file, contents) => {
-			if (isHelm(file)) return;
-			if (file.endsWith('.ts') && oneX.test(contents)) usesOneX = true;
-			const component = file.endsWith('.html') ? file.replace(/\.html$/, '.ts') : null;
-			const owner =
-				component !== null && tree.exists(component)
-					? {
-							file: component,
-							holds: analyzeFieldFile(component, tree.read(component, 'utf-8') ?? '', importAlias).holds,
-						}
-					: undefined;
-			const result = analyzeFieldFile(file, contents, importAlias, owner);
-			findings.push(...result.findings.map((finding) => ({ file, finding })));
-			save(file, contents, result.fixed);
+			if (!isHelm(file)) files.push({ file, contents });
 		},
 		always,
 	);
+	const heldIn = (file: string, contents: string): HeldFile => ({
+		file,
+		holds: analyzeFieldFile(file, contents, importAlias).holds,
+	});
+	const heldFiles = files
+		.filter(({ file }) => file.endsWith('.ts'))
+		.map(({ file, contents }) => heldIn(file, contents))
+		.filter(({ holds }) => holds.length > 0);
+	for (const { file, contents } of files) {
+		if (file.endsWith('.ts') && oneX.test(contents)) usesOneX = true;
+		const component = file.endsWith('.html') ? file.replace(/\.html$/, '.ts') : null;
+		const owner =
+			component !== null && tree.exists(component) ? heldIn(component, tree.read(component, 'utf-8') ?? '') : undefined;
+		const result = analyzeFieldFile(file, contents, importAlias, owner, heldFiles);
+		findings.push(...result.findings.map((finding) => ({ file, finding })));
+		save(file, contents, result.fixed);
+	}
 
 	if (visit === 'visited' && usesOneX && isRewriteReleased(tree)) {
 		let configs = 0;

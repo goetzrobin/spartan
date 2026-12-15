@@ -939,7 +939,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				from: "BrnFieldControlDescribedBy merges the field's ids into aria-describedby",
 				to: null,
 				by: 'script',
-				note: "BrnFieldControl and BrnInput merge the consumer's aria-describedby with the field's description and shown error ids themselves. Remove the directive.",
+				note: "BrnFieldControl, BrnInput and BrnTextarea merge the consumer's aria-describedby with the field's description and shown error ids themselves. Remove the directive.",
 			},
 			{
 				id: 'custom-matcher',

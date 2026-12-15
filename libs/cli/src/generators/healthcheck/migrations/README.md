@@ -259,19 +259,25 @@ The health check in `../healthchecks/field-2.ts` (and the `migrate-field-forms` 
   outputs of `BrnInput` or `BrnTextarea`, also through `forwardRef` (`input-1x:host-directive-inputs`,
   `textarea-1x:host-directive-inputs`). Each report names the import that holds the file and its line. Once
   that import is changed, the next run moves the whole file.
+- A re-export of a connected 1.x entry point (`export { ... } from` or `export * from`) is reported with its line
+  and is not rewritten. It holds its file as an import does, and keeps the rewrite from being recorded.
 - The forms import never holds a file, and its other names move as before. Only
-  `provideErrorStateMatcher(ShowOnDirtyErrorStateMatcher)` stays in a file that is held, because the 1.x parts
-  read it.
+  `provideErrorStateMatcher(ShowOnDirtyErrorStateMatcher)` stays while any file of the workspace is held, because
+  the 1.x parts of that file read the matcher, also from `app.config.ts`. The report names the held files. The 2.x
+  parts read the matcher too under reactive and template-driven forms, so those files keep their timing; a moved
+  signal form has the 2.x timing until the call is rewritten. Once no file is held, the next run
+  rewrites the call.
 - Limit: the rule looks at one file. Where a 1.x field in one file wraps a 1.x control from another, one can
   move while the other stays, so move those files by hand at the same time.
-- `input-1x:native-element` and `textarea-1x:native-element`: `brnInput` and `hlmInput` on an element other than
-  an `input` or a `textarea`, and `brnTextarea` and `hlmTextarea` on an element other than a `textarea`, are
+- `input-1x:native-element` and `textarea-1x:native-element`: `brnInput` on an element other than an
+  `input` or a `textarea`, `hlmInput` on an element other than those and a `select`, and `brnTextarea` and `hlmTextarea` on an element other than a `textarea`, are
   reported. Only template text is read: external templates, and the literals of `template` in a `@Component`
   decorator, without HTML comments.
 - `forms-1x:value-accessor-types`: `ChangeFn` and `TouchFn` become `BrnFormControlChangeFn` and
   `BrnFormControlTouchFn` from `form-control-next`.
 - `field-1x:show-on-dirty` and `forms-1x:show-on-dirty`: `provideErrorStateMatcher(ShowOnDirtyErrorStateMatcher)`
   becomes `provideBrnFieldConfig({ validationMode: 'onChange' })`; the imports that are no longer used go.
+  It stays while a file of the workspace is held.
   `ShowOnDirtyErrorStateMatcher` used any other way is reported.
 - `field-1x:brn-field-control-described-by`: `BrnFieldControlDescribedBy` is removed from `hostDirectives`
   and `imports`, with its import. Used any other way, or in a file that is held, it is reported.

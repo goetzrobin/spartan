@@ -473,6 +473,76 @@ describe('field, forms, label, input and textarea healthcheck', () => {
 			expect(applied()).toBeUndefined();
 		});
 
+		it('keeps the matcher of the application while a file is held, names the file, and rewrites it on the next run', async () => {
+			const held = [`import { HlmInput } from '@spartan-ng/helm/input';`];
+			const moved = 'libs/my-lib/src/moved.component.ts';
+			const config = appConfig(
+				['provideErrorStateMatcher(ShowOnDirtyErrorStateMatcher)'],
+				[`import { provideErrorStateMatcher, ShowOnDirtyErrorStateMatcher } from '@spartan-ng/brain/forms';`],
+			);
+			const heldFile = component([...held, A11Y], `export const a = [HlmInput, BrnField, BrnFieldA11yService];`);
+			tree.write(APP_CONFIG, config);
+			tree.write(COMPONENT, heldFile);
+			tree.write(moved, component([FIELD_IMPORT]));
+
+			const details = (await run()).issues?.map((issue) => issue.details) ?? [];
+			expect(details).toContainEqual(
+				`${APP_CONFIG}:7 provideErrorStateMatcher(ShowOnDirtyErrorStateMatcher): Left while ${COMPONENT} keeps the import from '@spartan-ng/brain/field' on line 2: the 1.x parts there read the matcher. [field-1x:show-on-dirty][forms-1x:show-on-dirty]`,
+			);
+			expect(await fix(APP_CONFIG)).toBe(config);
+			expect(tree.read(COMPONENT, 'utf-8')).toBe(heldFile);
+			expect(tree.read(moved, 'utf-8')).toBe(component([`import { BrnField } from '@spartan-ng/brain/field-next';`]));
+			expect(applied()).toBeUndefined();
+
+			tree.write(COMPONENT, component([...held, FIELD_IMPORT], `export const a = [HlmInput, BrnField];`));
+			expect(await fix(APP_CONFIG)).toBe(
+				appConfig(
+					[`provideBrnFieldConfig({ validationMode: 'onChange' })`],
+					[`import { provideBrnFieldConfig } from '@spartan-ng/brain/field-next';`],
+				),
+			);
+			expect(tree.read(COMPONENT, 'utf-8')).toContain(`'@spartan-ng/helm/input-next'`);
+			expect(applied()).toEqual(['field-forms']);
+		});
+
+		it.each([
+			[`export { HlmFieldImports } from '@spartan-ng/helm/field';`, '@spartan-ng/helm/field', 'field-1x'],
+			[`export * from '@spartan-ng/brain/field';`, '@spartan-ng/brain/field', 'field-1x'],
+			[`export * as label from '@spartan-ng/helm/label';`, '@spartan-ng/helm/label', 'label-1x'],
+			[`export { BrnInput as Input } from '@spartan-ng/brain/input';`, '@spartan-ng/brain/input', 'input-1x'],
+			[`export { HlmTextarea } from '@spartan-ng/helm/textarea';`, '@spartan-ng/helm/textarea', 'textarea-1x'],
+		])('reports the re-export %s, leaves it and records nothing', async (statement, module, map) => {
+			const text = `export const a = 1;\n${statement}\n`;
+			tree.write(COMPONENT, text);
+			const details = ((await run()).issues ?? [])
+				.map((issue) => issue.details)
+				.filter((detail) => detail.startsWith(COMPONENT));
+			expect(details).toEqual([
+				expect.stringMatching(
+					new RegExp(
+						`^${COMPONENT}:2 re-export from '${module}': Left as it is.*Re-export the names from .*-next by hand.*\\[${map}:entry-points\\]$`,
+					),
+				),
+			]);
+			expect(await fix()).toBe(text);
+			expect(applied()).toBeUndefined();
+		});
+
+		it('is held by a re-export in the file, and by none of a -next entry point', async () => {
+			const input = `import { HlmInput } from '@spartan-ng/helm/input';`;
+			const text = component([input, `export { HlmField } from '@spartan-ng/helm/field';`]);
+			expect(await rewrite(text)).toBe(text);
+			expect(analyzeFieldFile(COMPONENT, text).findings[0].text).toContain(
+				`this file keeps the re-export from '@spartan-ng/helm/field' on line 2`,
+			);
+
+			const next = `export { HlmField } from '@spartan-ng/helm/field-next';`;
+			expect(await rewrite(component([input, next]))).toBe(
+				component([`import { HlmInput } from '@spartan-ng/helm/input-next';`, next]),
+			);
+			expect(applied()).toEqual(['field-forms']);
+		});
+
 		it('is not held by a forms import that stays', async () => {
 			const code = `export const a = [BrnField, createStateTracker];`;
 			const forms = `import { createStateTracker } from '@spartan-ng/brain/forms';`;
@@ -501,6 +571,21 @@ describe('field, forms, label, input and textarea healthcheck', () => {
 			expect(details).toContainEqual(expect.stringContaining('<app-editor brnTextarea: Put the attribute'));
 			expect(await fix()).toBe(text);
 			expect(applied()).toBeUndefined();
+		});
+
+		it('takes hlmInput on a select, and reports brnInput there', async () => {
+			tree.write(TEMPLATE, '<select hlmInput></select>');
+			expect((await run()).issues ?? []).toEqual([]);
+			expect(applied()).toEqual(['field-forms']);
+
+			expect(analyzeFieldFile(TEMPLATE, '<select hlmInput></select>\n<select brnInput></select>').findings).toEqual([
+				expect.objectContaining({
+					line: 2,
+					found: '<select brnInput',
+					rows: ['input-1x:native-element'],
+					fixable: false,
+				}),
+			]);
 		});
 
 		it('reports brnInput and hlmInput on other elements than input and textarea', async () => {
