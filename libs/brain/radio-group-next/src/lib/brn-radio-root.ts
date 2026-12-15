@@ -13,7 +13,7 @@ import {
 	type SimpleChanges,
 	untracked,
 } from '@angular/core';
-import { BrnIds } from '@spartan-ng/brain/core';
+import { BrnIds, brnOptionalId } from '@spartan-ng/brain/core';
 import {
 	BRN_FIELD_ITEM,
 	BRN_LABELABLE,
@@ -45,6 +45,7 @@ const STANDALONE: BrnRadioControlFacts = {
 	filled: false,
 	focused: false,
 	focusVisible: false,
+	valid: false,
 	invalid: false,
 };
 
@@ -63,6 +64,14 @@ const STANDALONE: BrnRadioControlFacts = {
 		'[attr.data-disabled]': 'marks().disabled',
 		'[attr.data-readonly]': 'marks().readonly',
 		'[attr.data-required]': 'marks().required',
+		'[attr.data-touched]': 'marks().touched',
+		'[attr.data-dirty]': 'marks().dirty',
+		'[attr.data-filled]': 'marks().filled',
+		'[attr.data-focused]': 'marks().focused',
+		'[attr.data-focus-visible]': 'marks().focusVisible',
+		'[attr.data-valid]': 'marks().valid',
+		'[attr.data-invalid]': 'marks().invalid',
+		'[attr.data-matches-spartan-invalid]': 'marks().spartanInvalid',
 	},
 })
 export class BrnRadioRoot<T = unknown> implements BrnRadioRef, OnChanges, OnInit {
@@ -86,7 +95,7 @@ export class BrnRadioRoot<T = unknown> implements BrnRadioRef, OnChanges, OnInit
 	public readonly disabledInput = input<boolean, unknown>(false, { alias: 'disabled', transform: booleanAttribute });
 	public readonly readonlyInput = input<boolean, unknown>(false, { alias: 'readonly', transform: booleanAttribute });
 	public readonly requiredInput = input<boolean, unknown>(false, { alias: 'required', transform: booleanAttribute });
-	public readonly id = input<string | null>(null);
+	public readonly id = input<string | undefined, string | null | undefined>(undefined, { transform: brnOptionalId });
 	public readonly tabIndex = input<number | null, unknown>(null, {
 		transform: (raw) => (raw === null || raw === undefined ? null : numberAttribute(raw)),
 	});

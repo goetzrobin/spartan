@@ -130,6 +130,7 @@ export class BrnRadioGroup<T = unknown> implements BrnRadioGroupRef, OnChanges {
 		filled: brnRadioGroupFilled(this._control.value()),
 		focused: this._control.focused(),
 		focusVisible: this._control.focusVisible(),
+		valid: this._control.valid() === true && !this.invalid(),
 		invalid: this.invalid(),
 	}));
 	public readonly marks = computed(() => brnRadioGroupMarks(this.facts()));

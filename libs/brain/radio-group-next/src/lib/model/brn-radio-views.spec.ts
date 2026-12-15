@@ -21,6 +21,7 @@ const NONE: BrnRadioControlFacts = {
 	filled: false,
 	focused: false,
 	focusVisible: false,
+	valid: false,
 	invalid: false,
 };
 const ALL: BrnRadioControlFacts = {
@@ -32,6 +33,7 @@ const ALL: BrnRadioControlFacts = {
 	filled: true,
 	focused: true,
 	focusVisible: true,
+	valid: true,
 	invalid: true,
 };
 
@@ -64,6 +66,11 @@ describe('radio views', () => {
 	it('marks a radio checked or unchecked, never both', () => {
 		expect(brnRadioMarks(true, NONE)).toMatchObject({ state: 'checked', checked: '', unchecked: null });
 		expect(brnRadioMarks(false, NONE)).toMatchObject({ state: 'unchecked', checked: null, unchecked: '' });
+	});
+
+	it('marks a radio valid only when its facts say so', () => {
+		expect(brnRadioMarks(true, NONE).valid).toBeNull();
+		expect(brnRadioMarks(true, ALL).valid).toBe('');
 	});
 
 	it('counts a group as filled unless its value is null or undefined', () => {

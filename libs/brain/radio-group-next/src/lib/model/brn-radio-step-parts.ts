@@ -48,13 +48,17 @@ export function partsOf<Indicator, Presence, Button>(
 export function mounts<Indicator, Presence, Button>(
 	state: Live<Indicator, Presence, Button>,
 ): Command<Indicator, Presence, Button>[] {
-	return state.presences.map((presence) => ({ type: 'mount-indicator', presence }));
+	return state.presences
+		.filter((entry) => !entry.keepMounted)
+		.map(({ presence }) => ({ type: 'mount-indicator', presence }));
 }
 
 export function unmounts<Indicator, Presence, Button>(
 	state: Live<Indicator, Presence, Button>,
 ): Command<Indicator, Presence, Button>[] {
-	return state.presences.map((presence) => ({ type: 'unmount-indicator', presence }));
+	return state.presences
+		.filter((entry) => !entry.keepMounted)
+		.map(({ presence }) => ({ type: 'unmount-indicator', presence }));
 }
 
 export function shows<Indicator, Presence, Button>(state: Live<Indicator, Presence, Button>): boolean {

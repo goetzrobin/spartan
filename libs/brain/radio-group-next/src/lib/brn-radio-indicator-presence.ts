@@ -1,9 +1,13 @@
 import {
+	booleanAttribute,
 	ChangeDetectorRef,
 	DestroyRef,
 	Directive,
 	inject,
+	input,
+	type OnChanges,
 	type OnInit,
+	type SimpleChanges,
 	TemplateRef,
 	ViewContainerRef,
 } from '@angular/core';
@@ -14,11 +18,16 @@ import { BrnRadioProgram } from './brn-radio-program';
 	selector: 'ng-template[brnRadioIndicatorPresence]',
 	exportAs: 'brnRadioIndicatorPresence',
 })
-export class BrnRadioIndicatorPresence implements BrnRadioPresenceRef, OnInit {
+export class BrnRadioIndicatorPresence implements BrnRadioPresenceRef, OnChanges, OnInit {
 	private readonly _program = inject(BrnRadioProgram);
 	private readonly _template = inject<TemplateRef<unknown>>(TemplateRef);
 	private readonly _viewContainer = inject(ViewContainerRef);
 	private readonly _changes = inject(ChangeDetectorRef);
+
+	public readonly keepMounted = input<boolean, unknown>(false, {
+		alias: 'brnRadioIndicatorPresenceKeepMounted',
+		transform: booleanAttribute,
+	});
 
 	constructor() {
 		inject(DestroyRef).onDestroy(() => {
@@ -27,7 +36,12 @@ export class BrnRadioIndicatorPresence implements BrnRadioPresenceRef, OnInit {
 	}
 
 	ngOnInit(): void {
-		this._program.send({ type: 'presence-attached', presence: this });
+		this._program.send({ type: 'presence-attached', presence: this, keepMounted: this.keepMounted() });
+	}
+
+	ngOnChanges(changes: SimpleChanges<BrnRadioIndicatorPresence>): void {
+		if (changes.keepMounted === undefined || changes.keepMounted.firstChange) return;
+		this._program.send({ type: 'keep-mounted-input-changed', presence: this, keepMounted: this.keepMounted() });
 	}
 
 	public mount(): void {

@@ -12,6 +12,7 @@ export interface BrnRadioControlFacts {
 	readonly filled: boolean;
 	readonly focused: boolean;
 	readonly focusVisible: boolean;
+	readonly valid: boolean;
 	readonly invalid: boolean;
 }
 
@@ -32,6 +33,7 @@ export interface BrnRadioMarks extends BrnRadioGroupMarks {
 	readonly state: BrnRadioDataState;
 	readonly checked: BrnRadioMark;
 	readonly unchecked: BrnRadioMark;
+	readonly valid: BrnRadioMark;
 }
 
 export const BRN_RADIO_STANDALONE_VALUE = '';
@@ -64,6 +66,7 @@ export function brnRadioMarks(checked: boolean, facts: BrnRadioControlFacts): Br
 		state: checked ? 'checked' : 'unchecked',
 		checked: mark(checked),
 		unchecked: mark(!checked),
+		valid: mark(facts.valid),
 	};
 }
 

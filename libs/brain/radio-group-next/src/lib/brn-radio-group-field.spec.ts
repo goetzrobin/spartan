@@ -678,3 +678,46 @@ describe('BrnRadioGroup in the field parts, Base UI RadioGroup', () => {
 		});
 	});
 });
+
+describe('BrnRadioRoot state attributes', () => {
+	const NAMES = ['touched', 'dirty', 'filled', 'focused', 'valid', 'invalid'] as const;
+
+	function rootMarks(): string[] {
+		const root = radios()[0]?.closest('brn-radio');
+		if (root === null || root === undefined) throw new Error('the first radio has no root');
+		return NAMES.filter((name) => root.getAttribute(`data-${name}`) === '');
+	}
+
+	it('marks the root of a radio like the group and the button', async () => {
+		const user = userEvent.setup();
+		const { fixture } = await render(
+			`<div brnField validationMode="onChange" name="choice" [validate]="validate">
+				<div brnRadioGroup><brn-radio value="a" /><brn-radio value="b" /></div>
+			</div>
+			<button>after</button>`,
+			{ imports, componentProperties: { validate: (value: unknown) => (value === 'b' ? 'not b' : null) } },
+		);
+		const [first, second] = radios();
+		if (first === undefined || second === undefined) throw new Error('two radios expected');
+		expect(rootMarks()).toEqual([]);
+
+		await user.click(first);
+		await fixture.whenStable();
+		expect(rootMarks()).toEqual(['touched', 'dirty', 'filled', 'focused', 'valid']);
+
+		await user.click(second);
+		await fixture.whenStable();
+		expect(rootMarks()).toEqual(['touched', 'dirty', 'filled', 'focused', 'invalid']);
+
+		await user.click(screen.getByText('after'));
+		await fixture.whenStable();
+		expect(rootMarks()).toEqual(['touched', 'dirty', 'filled', 'invalid']);
+	});
+
+	it('marks the root while the keyboard focus is on the radio', async () => {
+		const user = userEvent.setup();
+		await render(`<div brnRadioGroup><brn-radio value="a" /></div>`, { imports });
+		await user.tab();
+		expect(radios()[0]?.closest('brn-radio')).toHaveAttribute('data-focus-visible', '');
+	});
+});

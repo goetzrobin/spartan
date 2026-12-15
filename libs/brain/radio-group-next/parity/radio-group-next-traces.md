@@ -26,7 +26,8 @@ A radio is `brn-radio` (a component that renders a native `<button role="radio">
 `<input type="radio">` that carries the group's `name`, submits and validates natively) or, for a styled radio, the
 `brnRadioRoot` directive with `brnRadioButton` and `brn-radio-input`. `brnRadioIndicator` carries the state of its
 radio and `data-starting-style` / `data-ending-style`; `*brnRadioIndicatorPresence` keeps it out of the DOM while
-the radio is unchecked and through its exit animation, as Base UI's Indicator without `keepMounted`. The radio model
+the radio is unchecked and through its exit animation, as Base UI's Indicator without `keepMounted`. Its
+`keepMounted` input keeps the indicator in the DOM, as Base UI's `keepMounted` does. The radio model
 (`model/brn-radio-model.ts`) holds that presence (`configuring`, `unchecked`, `entering`, `checked`, `leaving`).
 
 Each note holds the layer and one status:
