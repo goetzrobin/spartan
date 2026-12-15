@@ -17,7 +17,7 @@ import { BrnTooltip, BrnTooltipImports, createBrnTooltipHandle, provideBrnToolti
 				<button brnTooltipTrigger id="a" delay="0" payload="Alpha" data-testid="a">A</button>
 				<button brnTooltipTrigger id="b" delay="0" payload="Beta" [disabled]="bDisabled()" data-testid="b">B</button>
 				<button brnTooltipTrigger id="c" delay="0" payload="Gamma" data-testid="c">C</button>
-				<span brnTooltipContent *brnTooltipPortal data-testid="content">{{ tip.payload() }}</span>
+				<span brnTooltipPopup *brnTooltipPortal data-testid="content">{{ tip.payload() }}</span>
 			</span>
 		</div>
 		<button data-testid="after">After</button>
@@ -47,7 +47,7 @@ class InsideHost {
 		</div>
 		@if (tooltip()) {
 			<span brnTooltip [handle]="handle">
-				<span brnTooltipContent *brnTooltipPortal="let tip; handle: handle" data-testid="content">
+				<span brnTooltipPopup *brnTooltipPortal="let tip; handle: handle" data-testid="content">
 					{{ tip.payload }}
 				</span>
 			</span>
@@ -84,7 +84,7 @@ class OutsideHost {
 			</button>
 		</div>
 		<span brnTooltip [handle]="handle">
-			<span brnTooltipContent *brnTooltipPortal="let tip; handle: handle" data-testid="content">{{ tip.payload }}</span>
+			<span brnTooltipPopup *brnTooltipPortal="let tip; handle: handle" data-testid="content">{{ tip.payload }}</span>
 		</span>
 	`,
 })

@@ -22,7 +22,7 @@ class MovingPoint implements BrnVirtualAnchor {
 	template: `
 		<span brnTooltip defaultOpen side="top" [anchor]="point" [trackPosition]="trackPosition()">
 			<button brnTooltipTrigger data-testid="trigger">T</button>
-			<span brnTooltipContent *brnTooltipPortal data-testid="content" style="display: block; width: 60px">Tip</span>
+			<span brnTooltipPopup *brnTooltipPortal data-testid="content" style="display: block; width: 60px">Tip</span>
 		</span>
 	`,
 })

@@ -47,7 +47,7 @@ class Plain {}
 			<div brnDialogContent *brnDialogPortal data-testid="dialog" style="position: fixed; top: 200px; left: 200px">
 				<span brnTooltip>
 					<button brnTooltipTrigger [delay]="0" data-testid="tooltip-trigger">Hover</button>
-					<span brnTooltipContent *brnTooltipPortal data-testid="tooltip">Tip</span>
+					<span brnTooltipPopup *brnTooltipPortal data-testid="tooltip">Tip</span>
 				</span>
 			</div>
 		</div>

@@ -9,7 +9,7 @@ import { BrnTooltipImports } from '../index';
 		<div style="margin: 150px">
 			<span brnTooltip [keepMounted]="keepMounted()">
 				<button brnTooltipTrigger delay="0" closeDelay="0" data-testid="trigger">Toggle</button>
-				<span brnTooltipContent *brnTooltipPortal data-testid="content">Content</span>
+				<span brnTooltipPopup *brnTooltipPortal data-testid="content">Content</span>
 			</span>
 		</div>
 	`,

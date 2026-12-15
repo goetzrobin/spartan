@@ -16,7 +16,7 @@ import { type BrnTooltipChangeDetails, BrnTooltip, BrnTooltipImports, createBrnT
 				(openChangeComplete)="completed.push($event)"
 			>
 				<button brnTooltipTrigger [delay]="delay" closeDelay="0" data-testid="trigger">Toggle</button>
-				<span brnTooltipContent *brnTooltipPortal data-testid="content">Content</span>
+				<span brnTooltipPopup *brnTooltipPortal data-testid="content">Content</span>
 			</span>
 		</div>
 		<button data-testid="after">After</button>
@@ -57,7 +57,7 @@ class Host {
 				(openChangeComplete)="completed.push($event)"
 			>
 				<button brnTooltipTrigger delay="0" data-testid="trigger">Toggle</button>
-				<span brnTooltipContent *brnTooltipPortal data-testid="content">Content</span>
+				<span brnTooltipPopup *brnTooltipPortal data-testid="content">Content</span>
 			</span>
 		</div>
 	`,
@@ -99,7 +99,7 @@ class ControlledHost {
 				defaultTriggerId="trigger"
 				(openChangeDetails)="details($event)"
 			>
-				<span brnTooltipContent *brnTooltipPortal="let tip; handle: handle" data-testid="content">Content</span>
+				<span brnTooltipPopup *brnTooltipPortal="let tip; handle: handle" data-testid="content">Content</span>
 			</span>
 		}
 	`,

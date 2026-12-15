@@ -12,7 +12,7 @@ const LATER_CLOSE_DELAY = 400;
 		<div style="margin: 150px">
 			<span brnTooltip [disableHoverablePopup]="true">
 				<button brnTooltipTrigger delay="0" [closeDelay]="closeDelay()" data-testid="trigger">Save</button>
-				<span brnTooltipContent *brnTooltipPortal data-testid="content">Save the file</span>
+				<span brnTooltipPopup *brnTooltipPortal data-testid="content">Save the file</span>
 			</span>
 		</div>
 		<button data-testid="after">After</button>

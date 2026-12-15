@@ -30,7 +30,7 @@ import { type BrnTooltipChangeDetails, BrnTooltip, BrnTooltipImports, createBrnT
 						Save
 					</button>
 				}
-				<span brnTooltipContent *brnTooltipPortal data-testid="content">Save the file</span>
+				<span brnTooltipPopup *brnTooltipPortal data-testid="content">Save the file</span>
 			</span>
 		</div>
 		<button data-testid="after">After</button>
@@ -72,7 +72,7 @@ class Host {
 				defaultTriggerId="one"
 				(openChangeDetails)="details.push($event.reason + ' ' + $event.trigger)"
 			>
-				<span brnTooltipContent *brnTooltipPortal data-testid="content">Text</span>
+				<span brnTooltipPopup *brnTooltipPortal data-testid="content">Text</span>
 			</span>
 		</div>
 	`,

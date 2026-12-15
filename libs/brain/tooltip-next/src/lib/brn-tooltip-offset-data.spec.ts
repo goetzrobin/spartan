@@ -80,7 +80,7 @@ const FAMILY = PROPS.flatMap((prop) => CASES.map((test) => ({ ...test, prop })))
 					T
 				</button>
 				<span
-					brnTooltipContent
+					brnTooltipPopup
 					*brnTooltipPortal
 					data-testid="content"
 					style="display: block; box-sizing: border-box"

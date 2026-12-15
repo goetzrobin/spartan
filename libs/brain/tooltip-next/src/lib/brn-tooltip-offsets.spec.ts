@@ -21,7 +21,7 @@ const POPUP_HEIGHT = 30;
 					<button brnTooltipTrigger [attr.data-testid]="'trigger-' + side" style="width: 60px; height: 30px">
 						{{ side }}
 					</button>
-					<div brnTooltipContent *brnTooltipPortal [attr.data-testid]="'content-' + side">Tip</div>
+					<div brnTooltipPopup *brnTooltipPortal [attr.data-testid]="'content-' + side">Tip</div>
 				</span>
 			}
 		</div>
@@ -39,7 +39,7 @@ class SidesHost {
 		<div style="position: fixed; inset: 0; display: flex; align-items: center; justify-content: center">
 			<span brnTooltip defaultOpen side="right" [sideOffset]="gap">
 				<button brnTooltipTrigger data-testid="trigger-right">trigger</button>
-				<div brnTooltipContent *brnTooltipPortal data-testid="content-right">Tip</div>
+				<div brnTooltipPopup *brnTooltipPortal data-testid="content-right">Tip</div>
 			</span>
 		</div>
 	`,
@@ -64,7 +64,7 @@ class RtlHost {
 					T
 				</button>
 				<span
-					brnTooltipContent
+					brnTooltipPopup
 					*brnTooltipPortal
 					data-testid="content-bottom"
 					[style.width.px]="popupWidth"

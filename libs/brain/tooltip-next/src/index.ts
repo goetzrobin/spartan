@@ -1,7 +1,7 @@
 import { BrnTooltip } from './lib/brn-tooltip';
 import {
 	BrnTooltipArrow,
-	BrnTooltipContent,
+	BrnTooltipPopup,
 	BrnTooltipPortal,
 	BrnTooltipViewport,
 	BrnTooltipViewportContent,
@@ -17,7 +17,7 @@ export type { BrnTooltipCursorAxis } from './lib/brn-tooltip-cursor';
 export type { BrnTooltipChangeDetails, BrnTooltipChangeReason, BrnTooltipInstant } from './lib/brn-tooltip-model';
 export {
 	BrnTooltipArrow,
-	BrnTooltipContent,
+	BrnTooltipPopup,
 	BrnTooltipPortal,
 	BrnTooltipViewport,
 	BrnTooltipViewportContent,
@@ -29,7 +29,7 @@ export const BrnTooltipImports = [
 	BrnTooltip,
 	BrnTooltipTrigger,
 	BrnTooltipPortal,
-	BrnTooltipContent,
+	BrnTooltipPopup,
 	BrnTooltipArrow,
 	BrnTooltipViewport,
 	BrnTooltipViewportContent,

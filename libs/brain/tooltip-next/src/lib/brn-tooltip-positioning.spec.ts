@@ -30,7 +30,7 @@ import { BrnTooltip, BrnTooltipImports } from '../index';
 			>
 				T
 			</button>
-			<div brnTooltipContent *brnTooltipPortal data-testid="content" style="width: 200px; height: 30px">Tip</div>
+			<div brnTooltipPopup *brnTooltipPortal data-testid="content" style="width: 200px; height: 30px">Tip</div>
 		</span>
 	`,
 })

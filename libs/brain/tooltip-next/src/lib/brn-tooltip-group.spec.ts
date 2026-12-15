@@ -26,18 +26,18 @@ class Inner {
 			<span [brnTestGroup]>
 				<span brnTooltip (openChangeDetails)="first.push(($event.open ? 'open ' : 'close ') + $event.reason)">
 					<button brnTooltipTrigger [delay]="delay()" [closeDelay]="closeDelay()" data-testid="one">One</button>
-					<span brnTooltipContent *brnTooltipPortal class="fading" data-testid="one-content">First</span>
+					<span brnTooltipPopup *brnTooltipPortal class="fading" data-testid="one-content">First</span>
 				</span>
 				<span brnTooltip>
 					<button brnTooltipTrigger [delay]="delay()" data-testid="two">Two</button>
-					<span brnTooltipContent *brnTooltipPortal data-testid="two-content">Second</span>
+					<span brnTooltipPopup *brnTooltipPortal data-testid="two-content">Second</span>
 				</span>
 				<span brnTestInner #inner="inner">{{ record(inner.config) }}</span>
 			</span>
 			<span [brnTestGroup]>
 				<span brnTooltip>
 					<button brnTooltipTrigger [delay]="delay()" data-testid="three">Three</button>
-					<span brnTooltipContent *brnTooltipPortal data-testid="three-content">Third</span>
+					<span brnTooltipPopup *brnTooltipPortal data-testid="three-content">Third</span>
 				</span>
 			</span>
 		</div>
@@ -63,15 +63,15 @@ class Host {
 		<div style="margin: 150px; display: flex; gap: 32px">
 			<span brnTooltip [disableHoverablePopup]="hoverOff()">
 				<button brnTooltipTrigger [delay]="delay()" data-testid="one">One</button>
-				<span brnTooltipContent *brnTooltipPortal data-testid="one-content">First</span>
+				<span brnTooltipPopup *brnTooltipPortal data-testid="one-content">First</span>
 			</span>
 			<span brnTooltip>
 				<button brnTooltipTrigger [delay]="delay()" data-testid="two">Two</button>
-				<span brnTooltipContent *brnTooltipPortal data-testid="two-content">Second</span>
+				<span brnTooltipPopup *brnTooltipPortal data-testid="two-content">Second</span>
 			</span>
 			<span brnTooltip>
 				<button brnTooltipTrigger data-testid="plain">Plain</button>
-				<span brnTooltipContent *brnTooltipPortal data-testid="plain-content">Plain</span>
+				<span brnTooltipPopup *brnTooltipPortal data-testid="plain-content">Plain</span>
 			</span>
 		</div>
 		<button data-testid="after">After</button>

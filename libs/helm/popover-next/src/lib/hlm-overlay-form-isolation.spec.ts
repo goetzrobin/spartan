@@ -105,7 +105,7 @@ const families = [
 				@case ('tooltip') {
 					<div brnTooltip [open]="true">
 						<button brnTooltipTrigger>Hint</button>
-						<div brnTooltipContent *brnTooltipPortal><input data-testid="field" name="leak" ngModel /></div>
+						<div brnTooltipPopup *brnTooltipPortal><input data-testid="field" name="leak" ngModel /></div>
 					</div>
 				}
 				@case ('hover card') {

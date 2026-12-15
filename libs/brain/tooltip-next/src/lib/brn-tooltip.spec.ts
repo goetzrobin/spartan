@@ -11,11 +11,11 @@ import { BrnTooltipImports, provideBrnTooltipConfig } from '../index';
 		<div style="margin: 150px">
 			<span brnTooltip [disabled]="disabled()" (openChangeDetails)="changes.push($event.reason)">
 				<button brnTooltipTrigger [delay]="delay()" [closeOnClick]="closeOnClick()" data-testid="trigger">Save</button>
-				<span brnTooltipContent *brnTooltipPortal data-testid="content">Save the file</span>
+				<span brnTooltipPopup *brnTooltipPortal data-testid="content">Save the file</span>
 			</span>
 			<span brnTooltip>
 				<button brnTooltipTrigger [delay]="delay()" data-testid="second">Open</button>
-				<span brnTooltipContent *brnTooltipPortal data-testid="second-content">Open a file</span>
+				<span brnTooltipPopup *brnTooltipPortal data-testid="second-content">Open a file</span>
 			</span>
 		</div>
 		<button data-testid="after">After</button>

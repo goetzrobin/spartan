@@ -14,7 +14,7 @@ import { BrnTooltipImports } from '../index';
 		<div style="margin: 150px">
 			<span brnTooltip [disabled]="disabled()" (openChangeDetails)="changes.push($event.reason)">
 				<button brnTooltipTrigger delay="0" data-testid="trigger" (click)="overlay.set(kind())">Launch</button>
-				<span brnTooltipContent *brnTooltipPortal data-testid="content">Launch it</span>
+				<span brnTooltipPopup *brnTooltipPortal data-testid="content">Launch it</span>
 			</span>
 			<button data-testid="elsewhere">Elsewhere</button>
 		</div>
