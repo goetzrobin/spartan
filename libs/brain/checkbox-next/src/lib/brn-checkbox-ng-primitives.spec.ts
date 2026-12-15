@@ -14,7 +14,7 @@ describe('BrnCheckbox, ng-primitives checkbox-component', () => {
 		await render(`<brn-checkbox />`, { imports });
 		const el = screen.getByRole('checkbox');
 		expect(el).toHaveAttribute('aria-checked', 'false');
-		expect(el).toHaveAttribute('aria-disabled', 'false');
+		expect(el).not.toHaveAttribute('aria-disabled');
 		expect(el).toHaveAttribute('tabindex', '0');
 	});
 
