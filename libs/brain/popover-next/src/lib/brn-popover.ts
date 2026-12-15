@@ -15,6 +15,7 @@ import {
 	output,
 	signal,
 } from '@angular/core';
+import { brnOptionalBoolean } from '@spartan-ng/brain/core';
 import { brnSourcedAnchor } from './brn-popover-anchor-source';
 import { BrnPopoverAnimations } from './brn-popover-animations';
 import type { BrnFinalFocus, BrnPopoverApi, BrnPopoverChangeDetails } from './brn-popover-api';
@@ -31,7 +32,6 @@ import {
 	brnFinalFocusMode,
 	brnInitialTrigger,
 	brnModalInput,
-	brnOptionalBoolean,
 	brnPositivePixels,
 	brnSideInput,
 	brnSideOffsetInput,

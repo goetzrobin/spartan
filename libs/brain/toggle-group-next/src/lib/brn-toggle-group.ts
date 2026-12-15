@@ -1,5 +1,4 @@
 import {
-	booleanAttribute,
 	computed,
 	DestroyRef,
 	Directive,
@@ -11,7 +10,7 @@ import {
 	untracked,
 } from '@angular/core';
 import { BrnCompositeRoot, provideBrnCompositeConfig } from '@spartan-ng/brain/composite-next';
-import { type BrnOrientation, brnProgram } from '@spartan-ng/brain/core';
+import { brnOptionalBoolean, type BrnOrientation, brnProgram } from '@spartan-ng/brain/core';
 import {
 	BRN_FORM_CONTROL_GOVERNOR,
 	BRN_FORM_CONTROL_OWN,
@@ -45,10 +44,6 @@ import {
 } from './model/brn-toggle-group-views';
 
 const ID_PREFIX = 'brn-toggle-group-';
-
-function optionalBoolean(raw: unknown): boolean | undefined {
-	return raw === undefined ? undefined : booleanAttribute(raw);
-}
 
 @Directive({
 	selector: '[brnToggleGroup],brn-toggle-group',
@@ -104,10 +99,10 @@ export class BrnToggleGroup<T = unknown> implements BrnToggleGroupRef, OnChanges
 	});
 	protected readonly _teardown = inject(DestroyRef).onDestroy(() => this._program.send({ type: 'destroyed' }));
 
-	public readonly multiple = input<boolean | undefined, unknown>(undefined, { transform: optionalBoolean });
-	public readonly nullable = input<boolean | undefined, unknown>(undefined, { transform: optionalBoolean });
+	public readonly multiple = input<boolean | undefined, unknown>(undefined, { transform: brnOptionalBoolean });
+	public readonly nullable = input<boolean | undefined, unknown>(undefined, { transform: brnOptionalBoolean });
 	public readonly orientation = input<BrnOrientation | undefined>(undefined);
-	public readonly loopFocus = input<boolean | undefined, unknown>(undefined, { transform: optionalBoolean });
+	public readonly loopFocus = input<boolean | undefined, unknown>(undefined, { transform: brnOptionalBoolean });
 	public readonly compareWith = input<BrnToggleGroupCompare<T>>(brnToggleGroupSame);
 
 	public readonly valueChange = this._control.valueChange;

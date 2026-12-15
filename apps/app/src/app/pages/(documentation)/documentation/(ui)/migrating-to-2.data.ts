@@ -2751,6 +2751,15 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				note: 'As in Base UI and ng-primitives, where a separator always has the separator role. Screen readers now announce every separator that does not set decorative. Add decorative to a separator that is only a visual line, or keep the 1.x default for the whole application with provideBrnSeparatorConfig({ decorative: true }).',
 			},
 			{
+				id: 'decorative-null',
+				kind: 'behaviour',
+				lib: 'both',
+				from: 'decorative set to null means false',
+				to: 'decorative set to null means not set, so it takes the value of provideBrnSeparatorConfig, or false without a config',
+				by: 'notice',
+				note: 'A binding such as options()?.decorative gives null while options() is null. Bind false to turn it off.',
+			},
+			{
 				id: 'orientation-type',
 				kind: 'symbol',
 				lib: 'brain',
@@ -3703,6 +3712,15 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				to: 'the form control is marked as touched when focus leaves the group',
 				by: 'notice',
 				note: 'The shared form control of form-control-next.',
+			},
+			{
+				id: 'nullable-null',
+				kind: 'behaviour',
+				lib: 'both',
+				from: 'nullable set to null means false',
+				to: 'nullable set to null means not set, so it takes the value of provideBrnToggleGroupConfig, or true without a config',
+				by: 'notice',
+				note: 'A binding such as options()?.nullable gives null while options() is null. Bind false to turn it off.',
 			},
 			{
 				id: 'type-input',

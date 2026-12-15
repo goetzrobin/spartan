@@ -12,6 +12,7 @@ import {
 	input,
 	signal,
 } from '@angular/core';
+import { brnOptionalBoolean } from '@spartan-ng/brain/core';
 import {
 	BRN_POPOVER_ANCHOR_SOURCE,
 	type BrnAnchor,
@@ -81,7 +82,7 @@ export function brnTooltipOf(popover: object | null | undefined): BrnTooltip | n
 export class BrnTooltip implements OnChanges, BrnTooltipGroupMember, BrnPopoverAnchorSource {
 	public readonly disabled = input<boolean, unknown>(false, { transform: booleanAttribute });
 	public readonly disableHoverablePopup = input<boolean | undefined, unknown>(undefined, {
-		transform: (value: unknown) => (value === undefined ? undefined : booleanAttribute(value)),
+		transform: brnOptionalBoolean,
 	});
 
 	public readonly settings = injectBrnTooltipSettings(this);

@@ -12,6 +12,7 @@ import {
 	type SimpleChanges,
 } from '@angular/core';
 import { BrnCompositeRoot, provideBrnCompositeConfig } from '@spartan-ng/brain/composite-next';
+import { brnOptionalBoolean } from '@spartan-ng/brain/core';
 import { brnObserveTabsLayout } from './brn-tabs-dom';
 import {
 	BRN_TABS_LIST,
@@ -21,10 +22,6 @@ import {
 	type BrnTabsListHost,
 	type BrnTabsListRef,
 } from './brn-tabs-token';
-
-export function brnTabsOptionalBoolean(value: unknown): boolean | null {
-	return value === undefined || value === null ? null : booleanAttribute(value);
-}
 
 @Directive({
 	selector: '[brnTabsList]',
@@ -64,7 +61,7 @@ export class BrnTabsList implements BrnTabsListHost, OnChanges {
 		},
 	};
 
-	public readonly activateOnFocus = input<boolean | null, unknown>(null, { transform: brnTabsOptionalBoolean });
+	public readonly activateOnFocus = input<boolean | undefined, unknown>(undefined, { transform: brnOptionalBoolean });
 	public readonly loopFocus = input<boolean, unknown>(true, { transform: booleanAttribute });
 
 	protected readonly _orientation = computed(() => this._root.machine().orientation);
@@ -83,7 +80,7 @@ export class BrnTabsList implements BrnTabsListHost, OnChanges {
 	}
 
 	ngOnChanges(changes: SimpleChanges<BrnTabsList>): void {
-		if (changes.activateOnFocus !== undefined) this.changeInputs({ activateOnFocus: this.activateOnFocus() });
+		if (changes.activateOnFocus !== undefined) this.changeInputs({ activateOnFocus: this.activateOnFocus() ?? null });
 	}
 
 	public changeInputs(inputs: { readonly activateOnFocus: boolean | null }): void {

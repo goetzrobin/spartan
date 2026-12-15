@@ -1,5 +1,5 @@
-import { type SimpleChange, booleanAttribute } from '@angular/core';
-import { type BrnPx, brnPx } from '@spartan-ng/brain/core';
+import { type SimpleChange } from '@angular/core';
+import { brnOptionalBoolean, type BrnPx, brnPx } from '@spartan-ng/brain/core';
 import type { BrnFinalFocus } from './brn-popover-api';
 import { type BrnPressInput, type BrnTriggerId, toBrnTriggerId } from './model/brn-popover-model';
 import type { BrnPopoverFinalFocus } from './model/brn-popover-step-model';
@@ -27,10 +27,6 @@ export function brnPixels(name: string): (value: unknown) => number | undefined 
 
 export function brnChangedLater(change: SimpleChange | undefined): boolean {
 	return change !== undefined && !change.firstChange;
-}
-
-export function brnOptionalBoolean(value: unknown): boolean | undefined {
-	return value === undefined ? undefined : booleanAttribute(value);
 }
 
 export function brnOffsetInput(name: string): (value: unknown) => BrnOffset | undefined {
@@ -92,7 +88,10 @@ export function brnOptionalMilliseconds(name: string): (value: unknown) => numbe
 }
 
 export function brnModalInput(value: unknown): boolean | 'trap-focus' | undefined {
-	if (value === undefined || value === true || value === false || value === 'trap-focus') return value;
+	if (value === 'trap-focus') return value;
+	if (value === undefined || value === null || value === '' || typeof value === 'boolean') {
+		return brnOptionalBoolean(value);
+	}
 	throw new Error(
 		`BrnPopover: modal must be one of true, false, trap-focus, got "${String(value)}". ` +
 			'The popover knows only these modes. ' +

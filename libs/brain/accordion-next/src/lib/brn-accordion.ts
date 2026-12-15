@@ -13,7 +13,7 @@ import {
 	type SimpleChanges,
 	untracked,
 } from '@angular/core';
-import { type BrnOrientation, brnProgram } from '@spartan-ng/brain/core';
+import { brnOptionalBoolean, type BrnOrientation, brnProgram } from '@spartan-ng/brain/core';
 import { brnAccordionInDocumentOrder } from './brn-accordion-dom';
 import { type BrnAccordionRunTarget, brnRunAccordionCommand } from './brn-accordion-runner';
 import {
@@ -35,10 +35,6 @@ import {
 	brnInitialAccordionState,
 } from './model/brn-accordion-model';
 import { nextBrnAccordionState } from './model/brn-accordion-steps';
-
-function optionalBoolean(value: unknown): boolean | undefined {
-	return value === undefined ? undefined : booleanAttribute(value);
-}
 
 const NO_VALUE: BrnAccordionValue = [];
 
@@ -63,7 +59,7 @@ export class BrnAccordion implements OnChanges, OnInit {
 	public readonly value = input<BrnAccordionValue | undefined>(undefined);
 	public readonly defaultValue = input<BrnAccordionValue>(NO_VALUE);
 	public readonly hiddenUntilFound = input<boolean, unknown>(false, { transform: booleanAttribute });
-	public readonly keepMounted = input<boolean | undefined, unknown>(undefined, { transform: optionalBoolean });
+	public readonly keepMounted = input<boolean | undefined, unknown>(undefined, { transform: brnOptionalBoolean });
 
 	public readonly valueChange = output<BrnAccordionValue>();
 	public readonly valueChangeDetails = output<BrnAccordionChangeDetails>();

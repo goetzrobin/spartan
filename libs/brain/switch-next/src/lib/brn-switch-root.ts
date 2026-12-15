@@ -10,6 +10,7 @@ import {
 	type SimpleChanges,
 	untracked,
 } from '@angular/core';
+import { brnOptionalBoolean } from '@spartan-ng/brain/core';
 import {
 	BRN_CHECKED_CONTROL,
 	BrnFormControl,
@@ -79,7 +80,7 @@ export class BrnSwitchRoot implements BrnSwitchRef, OnChanges {
 	public readonly uncheckedValue = input<string | null>(null);
 	public readonly forceInvalid = input<boolean, unknown>(false, { transform: booleanAttribute });
 	public readonly toggleOnEnter = input<boolean | undefined, unknown>(undefined, {
-		transform: (raw) => (raw === undefined ? undefined : booleanAttribute(raw)),
+		transform: brnOptionalBoolean,
 	});
 	public readonly tabIndex = input<number, unknown>(0, { transform: numberAttribute });
 	public readonly ariaLabel = input<string | null>(null, { alias: 'aria-label' });

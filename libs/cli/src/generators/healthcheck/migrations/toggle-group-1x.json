@@ -204,6 +204,15 @@
 			"by": "agent",
 			"note": "As Base UI. aria-pressed follows the state as well.",
 			"step": "Replace [data-state=on] with [data-pressed] and [data-state=off] with :not([data-pressed]) (Tailwind: data-pressed: or aria-pressed:)."
+		},
+		{
+			"id": "nullable-null",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "nullable set to null means false",
+			"to": "nullable set to null means not set, so it takes the value of provideBrnToggleGroupConfig, or true without a config",
+			"by": "notice",
+			"note": "A binding such as options()?.nullable gives null while options() is null. Bind false to turn it off."
 		}
 	]
 }

@@ -52,6 +52,15 @@
 			"to": "BrnSeparatorConfig { readonly orientation; readonly decorative }",
 			"by": "notice",
 			"note": "The config also holds the default of decorative, and its fields are readonly. provideBrnSeparatorConfig still takes a partial config, so existing calls compile unchanged."
+		},
+		{
+			"id": "decorative-null",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "decorative set to null means false",
+			"to": "decorative set to null means not set, so it takes the value of provideBrnSeparatorConfig, or false without a config",
+			"by": "notice",
+			"note": "A binding such as options()?.decorative gives null while options() is null. Bind false to turn it off."
 		}
 	]
 }

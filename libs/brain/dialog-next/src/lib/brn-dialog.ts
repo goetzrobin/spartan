@@ -1,4 +1,5 @@
-import { Directive, type Provider, booleanAttribute, computed, inject, input } from '@angular/core';
+import { Directive, type Provider, computed, inject, input } from '@angular/core';
+import { brnOptionalBoolean } from '@spartan-ng/brain/core';
 import {
 	BRN_POPOVER_CONTAINER,
 	BRN_POPOVER_MODAL,
@@ -39,10 +40,6 @@ export function provideBrnDialogBackdrop(
 
 const family = provideBrnPopoverFamily('brnDialog');
 
-function optionalBoolean(value: unknown): boolean | undefined {
-	return value === undefined ? undefined : booleanAttribute(value);
-}
-
 @Directive({
 	selector: '[brnDialog],brn-dialog',
 	exportAs: 'brnDialog',
@@ -65,9 +62,9 @@ export class BrnDialog {
 	private readonly _popover = inject(BrnPopover);
 	private readonly _nesting = inject(BrnDialogNesting);
 	public readonly disablePointerDismissal = input<boolean | undefined, unknown>(undefined, {
-		transform: optionalBoolean,
+		transform: brnOptionalBoolean,
 	});
-	public readonly closeOnEscape = input<boolean | undefined, unknown>(undefined, { transform: optionalBoolean });
+	public readonly closeOnEscape = input<boolean | undefined, unknown>(undefined, { transform: brnOptionalBoolean });
 	public readonly initialFocus = input<BrnInitialFocus>(true);
 	public readonly dialogRole = input<BrnDialogRole | undefined>(undefined);
 	public readonly triggerRemoved = input<BrnDialogTriggerRemoved | undefined>(undefined);

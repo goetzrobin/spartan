@@ -11,6 +11,7 @@ import {
 	signal,
 	type SimpleChanges,
 } from '@angular/core';
+import { brnOptionalBoolean } from '@spartan-ng/brain/core';
 import {
 	brnOptionalMilliseconds,
 	BrnPopover,
@@ -78,7 +79,7 @@ export class BrnTooltipTrigger<Payload = unknown> implements OnChanges, OnInit, 
 	public readonly closeOnClick = input<boolean, unknown>(true, { transform: booleanAttribute });
 	public readonly showOnOverflow = input<boolean, unknown>(false, { transform: booleanAttribute });
 	public readonly useTextContent = input<boolean | undefined, unknown>(undefined, {
-		transform: (value: unknown) => (value === undefined ? undefined : booleanAttribute(value)),
+		transform: brnOptionalBoolean,
 	});
 	public readonly settings = injectBrnTooltipTriggerSettings(this);
 	public readonly handle = input<BrnPopoverHandle<Payload> | undefined>(undefined);
