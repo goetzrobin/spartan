@@ -205,16 +205,16 @@ export class BrnTooltipTrigger<Payload = unknown> implements OnChanges, OnInit, 
 	}
 
 	protected onPointerDown(event: PointerEvent): void {
-		if (event.button === 0) this._press(brnPressInput(event));
+		if (event.button === 0) this._press(brnPressInput(event), event);
 	}
 
 	protected onClick(event: MouseEvent): void {
-		if (event.detail === 0) this._press(brnPressInput(event));
+		if (event.detail === 0) this._press(brnPressInput(event), event);
 	}
 
-	private _press(input: BrnPressInput): void {
+	private _press(input: BrnPressInput, cause: Event): void {
 		const trigger = this._registered();
-		if (trigger !== null) this._popover()?.send({ type: 'trigger-press', trigger, input });
+		if (trigger !== null) this._popover()?.send({ type: 'trigger-press', trigger, input }, cause);
 	}
 
 	protected onFocus(): void {

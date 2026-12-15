@@ -243,6 +243,6 @@ export class BrnNavigationMenuLink {
 			event.preventDefault();
 			return;
 		}
-		if (this.closeOnClick()) this._menu.linkPressed();
+		if (this.closeOnClick()) this._menu.linkPressed(event);
 	}
 }

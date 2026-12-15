@@ -106,8 +106,8 @@ export class BrnMenubarTrigger implements OnInit, OnDestroy {
 	}
 
 	protected onClick(event: MouseEvent): void {
-		if (event.detail === 0) this._press('keyboard', 'first');
-		else this._press(this._lastPointer, null);
+		if (event.detail === 0) this._press('keyboard', 'first', event);
+		else this._press(this._lastPointer, null, event);
 	}
 
 	protected onKeyDown(event: KeyboardEvent): void {
@@ -120,7 +120,7 @@ export class BrnMenubarTrigger implements OnInit, OnDestroy {
 			event.preventDefault();
 			const move = action === 'open-first' ? 'first' : 'last';
 			if (this._menu.popover.isOpen()) this._menu.move(move);
-			else this._press('keyboard', move);
+			else this._press('keyboard', move, event);
 			return;
 		}
 		if (action !== null) {
@@ -130,20 +130,20 @@ export class BrnMenubarTrigger implements OnInit, OnDestroy {
 		}
 		if (this._native || (event.key !== 'Enter' && event.key !== ' ')) return;
 		event.preventDefault();
-		this._press('keyboard', 'first');
+		this._press('keyboard', 'first', event);
 	}
 
 	private _open(highlight: 'first' | 'last' | null, from: BrnMenubarInput): void {
-		if (!this._menu.popover.isOpen()) this._press(from, highlight);
+		if (!this._menu.popover.isOpen()) this._press(from, highlight, null);
 	}
 
-	private _press(from: BrnMenubarInput, highlight: 'first' | 'last' | null): void {
+	private _press(from: BrnMenubarInput, highlight: 'first' | 'last' | null, cause: Event | null): void {
 		const trigger = this._registered();
 		if (trigger === null || this.isDisabled()) return;
 		this._menubar.setActive(this._entry);
 		this._menu.highlightOnOpen(this._menu.popover.isOpen() ? null : highlight);
 		this._menu.readDirection();
-		this._menu.popover.send({ type: 'trigger-press', trigger, input: from });
+		this._menu.popover.send({ type: 'trigger-press', trigger, input: from }, cause);
 		this._menu.highlightAfterRender(this._injector);
 	}
 }

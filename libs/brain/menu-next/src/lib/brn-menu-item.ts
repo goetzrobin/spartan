@@ -159,7 +159,7 @@ export class BrnMenuItem implements OnDestroy {
 			},
 		});
 		if (decision.signal.aborted) return;
-		if (this.closeOnClick() ?? this.closesByDefault) this.menu.pressItem();
+		if (this.closeOnClick() ?? this.closesByDefault) this.menu.pressItem(event);
 	}
 
 	protected onKeyDown(event: KeyboardEvent): void {

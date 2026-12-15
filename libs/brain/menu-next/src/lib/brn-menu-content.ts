@@ -101,8 +101,8 @@ export class BrnMenuContent implements OnDestroy {
 			return;
 		}
 		event.preventDefault();
-		if (action === 'open-submenu') submenu?.open('first');
-		else if (action === 'close-submenu') this._menu.closeSelf();
+		if (action === 'open-submenu') submenu?.open('first', event);
+		else if (action === 'close-submenu') this._menu.closeSelf(event);
 		else this._menu.move(action);
 	}
 

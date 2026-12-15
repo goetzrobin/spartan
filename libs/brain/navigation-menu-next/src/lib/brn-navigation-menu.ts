@@ -219,9 +219,9 @@ export class BrnNavigationMenu implements OnChanges, AfterContentInit {
 		return index === null ? null : (stops[index]?.element ?? null);
 	}
 
-	public linkPressed(): void {
-		this.popover.send({ type: 'close-press' });
-		this.parent?.linkPressed();
+	public linkPressed(cause: Event): void {
+		this.popover.send({ type: 'close-press' }, cause);
+		this.parent?.linkPressed(cause);
 	}
 
 	public root(): BrnNavigationMenu {

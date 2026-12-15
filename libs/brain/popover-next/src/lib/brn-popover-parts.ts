@@ -35,7 +35,7 @@ import { brnPopoverInstant, brnPopoverLabelledBy } from './model/brn-popover-der
 		'(keydown)': 'onKeyDown($event)',
 		'(pointerenter)': 'onPointerEnter($event)',
 		'(pointerleave)': 'onPointerLeave($event)',
-		'(pointerdown)': 'onPointerDown()',
+		'(pointerdown)': 'onPointerDown($event)',
 	},
 })
 export class BrnPopoverContent implements OnDestroy {
@@ -81,8 +81,8 @@ export class BrnPopoverContent implements OnDestroy {
 		if (event.pointerType === 'mouse') this._popover.hover.popupEntered();
 	}
 
-	protected onPointerDown(): void {
-		this._popover.send({ type: 'popup-press' });
+	protected onPointerDown(event: PointerEvent): void {
+		this._popover.send({ type: 'popup-press' }, event);
 	}
 
 	protected onPointerLeave(event: PointerEvent): void {
@@ -109,7 +109,7 @@ export class BrnPopoverContent implements OnDestroy {
 		'[attr.disabled]': '_native && disabled() ? "" : null',
 		'[attr.aria-disabled]': 'disabled() ? "true" : null',
 		'[attr.data-disabled]': 'disabled() ? "" : null',
-		'(click)': 'close()',
+		'(click)': 'close($event)',
 	},
 })
 export class BrnPopoverClose implements OnInit, OnDestroy {
@@ -127,9 +127,9 @@ export class BrnPopoverClose implements OnInit, OnDestroy {
 		this._unregister?.();
 	}
 
-	protected close(): void {
+	protected close(event: MouseEvent): void {
 		if (this.disabled()) return;
-		this._popover.send({ type: 'close-press' });
+		this._popover.send({ type: 'close-press' }, event);
 	}
 }
 

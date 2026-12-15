@@ -180,7 +180,7 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 		},
 		closesOnScroll: () => brnClosesOnScroll(this._settings.scrollBehavior()),
 		closesOnOutsidePress: () => this.behavior.closeOnOutsidePress(),
-		emit: (event) => this._zone.run(() => this.send(event)),
+		emit: (event, cause) => this._zone.run(() => this.send(event, cause)),
 		completeChange: (open) => {
 			this.openChangeComplete.emit(open);
 		},
@@ -248,10 +248,10 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 		this.hover.stop();
 	}
 
-	send(event: BrnPopoverEvent): BrnPopoverDecision {
+	send(event: BrnPopoverEvent, cause: Event | null = null): BrnPopoverDecision {
 		const before = this._state();
 		const step = nextBrnPopoverState(before, event, this._context());
-		const decision = brnStepDecided(this.openChangeDetails, step, (close) => {
+		const decision = brnStepDecided(this.openChangeDetails, step, cause, (close) => {
 			this.send({ type: 'hold', close });
 		});
 		brnTakeDecision(decision, {

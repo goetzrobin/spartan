@@ -131,7 +131,7 @@ export class BrnHoverCardTrigger<Payload = unknown> implements OnChanges, OnInit
 		const owner = this._owner();
 		if (trigger !== null && owner !== null && this._active()) {
 			queueMicrotask(() => {
-				if (!owner.triggers().has(trigger)) owner.target()?.send({ type: 'owner-gone', trigger });
+				if (!owner.triggers().has(trigger)) owner.target()?.send({ type: 'owner-gone', trigger }, null);
 			});
 		}
 		brnUnregister(this._registration());

@@ -87,8 +87,8 @@ export class BrnMenuTrigger implements OnChanges, OnInit, OnDestroy {
 	}
 
 	protected onClick(event: MouseEvent): void {
-		if (event.detail === 0) this._press('keyboard', 'first');
-		else this._press(this._lastPointer, null);
+		if (event.detail === 0) this._press('keyboard', 'first', event);
+		else this._press(this._lastPointer, null, event);
 	}
 
 	protected onKeyDown(event: KeyboardEvent): void {
@@ -102,20 +102,20 @@ export class BrnMenuTrigger implements OnChanges, OnInit, OnDestroy {
 		if (edge !== null) {
 			event.preventDefault();
 			if (this._menu.popover.isOpen()) this._menu.move(edge);
-			else this._press('keyboard', edge);
+			else this._press('keyboard', edge, event);
 			return;
 		}
 		if (this._native || (event.key !== 'Enter' && event.key !== ' ')) return;
 		event.preventDefault();
-		this._press('keyboard', 'first');
+		this._press('keyboard', 'first', event);
 	}
 
-	private _press(input: BrnPointerType | 'keyboard', highlight: BrnMenuEdge | null): void {
+	private _press(input: BrnPointerType | 'keyboard', highlight: BrnMenuEdge | null, cause: Event): void {
 		const trigger = this._registered();
 		if (trigger === null || this._disabled()) return;
 		this._menu.highlightOnOpen(this._menu.popover.isOpen() ? null : highlight);
 		this._menu.readDirection();
-		this._menu.popover.send({ type: 'trigger-press', trigger, input });
+		this._menu.popover.send({ type: 'trigger-press', trigger, input }, cause);
 		this._menu.highlightAfterRender(this._injector);
 	}
 }

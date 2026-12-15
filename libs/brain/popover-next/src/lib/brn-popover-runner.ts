@@ -48,12 +48,12 @@ export class BrnPopoverRunner {
 		kind: () => this._host.kind(),
 		roots: () => brnShadowRoots(this._host.content()),
 		takesOutsidePress: () => this._host.closesOnOutsidePress(),
-		onOutsidePress: (press) => {
-			this._host.emit({ type: 'outside-press', pressed: brnOutsidePressed(press) });
+		onOutsidePress: (press, cause) => {
+			this._host.emit({ type: 'outside-press', pressed: brnOutsidePressed(press) }, cause);
 		},
-		onEscape: () => brnEscapeDecision(this._host.emit({ type: 'escape-key' })),
-		onFocusOut: () => {
-			this._host.emit({ type: 'focus-out' });
+		onEscape: (cause) => brnEscapeDecision(this._host.emit({ type: 'escape-key' }, cause)),
+		onFocusOut: (cause) => {
+			this._host.emit({ type: 'focus-out' }, cause);
 		},
 	};
 
@@ -65,7 +65,7 @@ export class BrnPopoverRunner {
 				destroyRef,
 				zone,
 				finished: (elapsed) => {
-					this._host.emit(elapsed.token);
+					this._host.emit(elapsed.token, null);
 				},
 			});
 		this._timers = {
@@ -95,7 +95,7 @@ export class BrnPopoverRunner {
 
 	public defer(event: () => BrnPopoverEvent): void {
 		queueMicrotask(() => {
-			this._host.emit(event());
+			this._host.emit(event(), null);
 		});
 	}
 
@@ -261,7 +261,7 @@ export class BrnPopoverRunner {
 		const observer = new view.MutationObserver(() => {
 			if (anchor.isConnected) return;
 			this._stopFollowingOrigin();
-			this._host.emit({ type: 'origin-removed' });
+			this._host.emit({ type: 'origin-removed' }, null);
 		});
 		const roots = new Set<Node>([this._host.document, anchor.getRootNode()]);
 		for (const root of roots) observer.observe(root, { childList: true, subtree: true });

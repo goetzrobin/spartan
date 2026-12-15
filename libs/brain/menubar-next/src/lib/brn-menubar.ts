@@ -95,7 +95,7 @@ export class BrnMenubar {
 		const action = brnMenubarMenuAction(event.key, { orientation: this.orientation(), rtl: this.rtl() });
 		if (action === null) return;
 		event.preventDefault();
-		if (action === 'close') entry.menu.closeTree();
+		if (action === 'close') entry.menu.closeTree(event);
 		else this.move(entry, action);
 	}
 

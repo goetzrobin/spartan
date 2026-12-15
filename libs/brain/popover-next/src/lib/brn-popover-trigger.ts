@@ -184,7 +184,7 @@ export class BrnPopoverTrigger<Payload = unknown> implements OnChanges, OnInit, 
 	}
 
 	protected onClick(event: MouseEvent): void {
-		this._press(event.detail === 0 ? 'keyboard' : this._lastPointer);
+		this._press(event.detail === 0 ? 'keyboard' : this._lastPointer, event);
 	}
 
 	protected onPointerEnter(event: PointerEvent): void {
@@ -212,18 +212,18 @@ export class BrnPopoverTrigger<Payload = unknown> implements OnChanges, OnInit, 
 		}
 		if (this._native || (event.key !== 'Enter' && event.key !== ' ')) return;
 		event.preventDefault();
-		this._press('keyboard');
+		this._press('keyboard', event);
 	}
 
 	private _tab(event: KeyboardEvent): void {
 		if (!this._active() || this._status() === 'hovered') return;
 		event.preventDefault();
-		this._popover()?.send({ type: 'focus-guard', guard: event.shiftKey ? 'before-trigger' : 'after-trigger' });
+		this._popover()?.send({ type: 'focus-guard', guard: event.shiftKey ? 'before-trigger' : 'after-trigger' }, event);
 	}
 
-	private _press(input: BrnPressInput): void {
+	private _press(input: BrnPressInput, cause: Event): void {
 		const trigger = this._registered();
 		if (trigger === null || this.disabled()) return;
-		this._popover()?.send({ type: 'trigger-press', trigger, input });
+		this._popover()?.send({ type: 'trigger-press', trigger, input }, cause);
 	}
 }

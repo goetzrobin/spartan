@@ -427,7 +427,10 @@ describe('BrnSubmenu', () => {
 			await hoverOpen('share');
 			await hoverOpen('social', 'share');
 			host.changes.length = 0;
-			fixture.debugElement.query(By.directive(BrnMenu)).injector.get(BrnMenuState).closeTree();
+			fixture.debugElement
+				.query(By.directive(BrnMenu))
+				.injector.get(BrnMenuState)
+				.closeTree(new KeyboardEvent('keydown', { key: 'Escape' }));
 			expect(host.changes).toEqual(['social:false', 'share:false', 'root:false']);
 		});
 

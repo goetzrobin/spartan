@@ -175,15 +175,21 @@ function brnHoldAnswer(answer: BrnRequestAnswer): BrnRequestAnswer {
 	}
 }
 
+export const BRN_POPOVER_OWN_EVENT = 'brn-popover';
+
 function brnRequestAnswered(
 	details: OutputEmitterRef<BrnPopoverChangeDetails>,
 	request: BrnPopoverChange,
+	cause: Event | null,
 	close: number | null,
 	holdLater: (close: number) => void,
 ): BrnRequestAnswer {
 	let asking: BrnRequestAsking = { phase: 'asking', answer: BRN_ALLOWED };
 	details.emit({
-		...request,
+		open: request.open,
+		reason: request.reason,
+		event: cause ?? new Event(BRN_POPOVER_OWN_EVENT),
+		trigger: request.trigger,
 		cancel: () => {
 			if (asking.phase === 'asking') {
 				asking = { phase: 'asking', answer: { kind: 'refused', propagation: asking.answer.propagation } };
@@ -204,8 +210,9 @@ function brnRequestAnswered(
 export function brnStepDecided(
 	details: OutputEmitterRef<BrnPopoverChangeDetails>,
 	step: BrnPopoverStep,
+	cause: Event | null,
 	holdLater: (close: number) => void,
 ): BrnPopoverDecision {
 	const close = step.request?.open === false ? brnCloseNumber(step.state) : null;
-	return brnPopoverDecision(step, (request) => brnRequestAnswered(details, request, close, holdLater));
+	return brnPopoverDecision(step, (request) => brnRequestAnswered(details, request, cause, close, holdLater));
 }

@@ -76,7 +76,7 @@ export class BrnOverlayTree {
 			overlay.takesOutsidePress(),
 		);
 		for (const overlay of outside.reverse()) {
-			overlay.onOutsidePress(press);
+			overlay.onOutsidePress(press, event);
 		}
 	};
 
@@ -97,7 +97,7 @@ export class BrnOverlayTree {
 		this._press = { ...this._press, touch: null };
 		const press: BrnOutsidePress = { target: start.path[0] ?? null, control: null };
 		const outside = brnDraggedOutside(this._overlays(), start).filter((overlay) => overlay.takesOutsidePress());
-		for (const overlay of outside.reverse()) overlay.onOutsidePress(press);
+		for (const overlay of outside.reverse()) overlay.onOutsidePress(press, event);
 	};
 
 	private readonly _onKeyDown = (event: KeyboardEvent) => {
@@ -111,7 +111,7 @@ export class BrnOverlayTree {
 		const path = brnPathElements(event);
 		const claimed = [...this._claims].some((claim) => path.includes(claim.element) && claim.handles(event));
 		if (claimed) return;
-		const outcome = top.onEscape();
+		const outcome = top.onEscape(event);
 		if (outcome.dismissed) event.preventDefault();
 		if (outcome.propagation === 'stopped') event.stopPropagation();
 	};
@@ -129,7 +129,7 @@ export class BrnOverlayTree {
 		const leaving = overlays.filter(
 			(_, index) => !overlays.slice(index).some((member) => brnOverlayContains(member, path)),
 		);
-		for (const overlay of leaving.reverse()) overlay.onFocusOut();
+		for (const overlay of leaving.reverse()) overlay.onFocusOut(event);
 	};
 
 	public register(overlay: BrnOverlayRegistration): BrnOverlayMembership {
