@@ -13,9 +13,10 @@ import { render, screen } from '@testing-library/angular';
 import { BrnFieldImports } from '../index';
 import { BrnField } from './brn-field';
 import { BrnFieldBinding } from './brn-field-binding';
+import { provideBrnFieldConfig } from './brn-field-config';
 import { BrnFieldDescription } from './brn-field-description';
 import { BrnFieldLabel } from './brn-field-label';
-import { BRN_LABELABLE, provideBrnFieldConfig } from './brn-field-token';
+import { BRN_LABELABLE } from './brn-field-token';
 
 @Directive({
 	selector: '[brnTestFieldContainer]',
