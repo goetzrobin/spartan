@@ -273,7 +273,11 @@ const LIB_LABEL = { brain: 'brain', helm: 'helm', both: 'brain, helm' } as const
 									@if (row.example; as example) {
 										<tr hlmTr [attr.data-by]="row.by">
 											<td hlmTd colspan="4" class="whitespace-normal">
-												<details [attr.data-example]="row.id">
+												<details
+													class="scroll-mt-28"
+													[id]="primitive.component + '-' + row.id"
+													[attr.data-example]="row.id"
+												>
 													<summary class="cursor-pointer font-medium">Code: {{ row.from }}</summary>
 													<p class="my-2">1.x</p>
 													<spartan-code [code]="example.before" />

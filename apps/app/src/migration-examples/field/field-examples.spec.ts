@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal, viewChild } from '@angular/core';
 import { type ComponentFixture } from '@angular/core/testing';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { BrnField as BrnField1x, BrnFieldControlDescribedBy } from '@spartan-ng/brain/field';
@@ -7,8 +7,12 @@ import { BrnInput as BrnInput1x } from '@spartan-ng/brain/input';
 import { BrnLabel } from '@spartan-ng/brain/label';
 import { render, screen } from '@testing-library/angular';
 import '@testing-library/jest-dom/vitest';
+import { FieldBox } from './custom-field.after';
+import { FieldBox as FieldBox1x } from './custom-field.before';
 import { ColorPicker } from './described-by.after';
 import { ColorPicker as ColorPicker1x } from './described-by.before';
+import { UploadMessages } from './field-service.after';
+import { UploadMessages as UploadMessages1x } from './field-service.before';
 import { Stepper } from './label-target.after';
 import { Stepper as Stepper1x } from './label-target.before';
 import { ServerError } from './own-message.after';
@@ -168,6 +172,112 @@ class StepperHost1x extends State {}
 })
 class StepperHost2x extends State {}
 
+@Component({
+	imports: [FIELD_1X, Stepper1x],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div brnField>
+			<label brnLabel>Amount</label>
+			<spartan-stepper [inputId]="id()" />
+			<spartan-stepper inputId="other" />
+		</div>
+	`,
+})
+class StepperPair1x extends State {}
+
+@Component({
+	imports: [FIELD_2X, Stepper],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div brnField>
+			<label brnFieldLabel>Amount</label>
+			<spartan-stepper [inputId]="id()" />
+			<spartan-stepper inputId="other" />
+		</div>
+	`,
+})
+class StepperPair2x extends State {}
+
+@Component({
+	selector: 'spartan-upload',
+	providers: [UploadMessages1x],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<output>{{ messages.ids() }}</output>
+	`,
+})
+class Upload1x {
+	public readonly messages = inject(UploadMessages1x);
+}
+
+@Component({
+	selector: 'spartan-upload',
+	providers: [UploadMessages],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<output>{{ messages.ids() }}</output>
+	`,
+})
+class Upload2x {
+	public readonly messages = inject(UploadMessages);
+}
+
+@Component({
+	imports: [FIELD_1X, Upload1x],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div brnField>
+			<input brnInput brnFieldControlDescribedBy [formControl]="control" />
+			<spartan-upload />
+		</div>
+	`,
+})
+class UploadHost1x extends State {
+	public readonly upload = viewChild.required(Upload1x);
+}
+
+@Component({
+	imports: [FIELD_2X, Upload2x],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div brnField>
+			<input brnFieldControl [formControl]="control" />
+			<spartan-upload />
+		</div>
+	`,
+})
+class UploadHost2x extends State {
+	public readonly upload = viewChild.required(Upload2x);
+}
+
+@Component({
+	imports: [Hint1x, ColorPicker1x, FieldBox1x],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div spartanFieldBox>
+			<spartan-color-picker aria-describedby="own" />
+			@if (rendered()) {
+				<p spartanHint [id]="id()">Hint</p>
+			}
+		</div>
+	`,
+})
+class BoxHost1x extends State {}
+
+@Component({
+	imports: [Hint, ColorPicker, FieldBox],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div spartanFieldBox>
+			<spartan-color-picker aria-describedby="own" />
+			@if (rendered()) {
+				<p spartanHint [id]="id()">Hint</p>
+			}
+		</div>
+	`,
+})
+class BoxHost2x extends State {}
+
 async function settle(fixture: ComponentFixture<State>): Promise<void> {
 	fixture.detectChanges();
 	await fixture.whenStable();
@@ -228,6 +338,8 @@ describe('the published examples of the 1.x field migration', () => {
 	describe.each([
 		['before', PickerHost1x],
 		['after', PickerHost2x],
+		['before, in a custom field', BoxHost1x],
+		['after, in a custom field', BoxHost2x],
 	])('described-by, %s', (_, host) => {
 		it('adds the ids of the field to its own, and follows them', async () => {
 			const { fixture } = await render<State>(host);
@@ -291,5 +403,40 @@ describe('the published examples of the 1.x field migration', () => {
 			await settle(fixture);
 			expect(screen.getByRole('textbox')).not.toHaveAttribute('aria-describedby');
 		});
+	});
+
+	it.each([
+		['before', StepperPair1x],
+		['after', StepperPair2x],
+	])('label-target, %s: an id change keeps the label on the first of two controls', async (_, host) => {
+		const { fixture } = await render<State>(host);
+		await settle(fixture);
+		expect(screen.getByText('Amount')).toHaveAttribute('for', 'first-button');
+
+		fixture.componentInstance.id.set('second');
+		await settle(fixture);
+		expect(screen.getByText('Amount')).toHaveAttribute('for', 'second-button');
+	});
+
+	it.each([
+		['before', UploadHost1x],
+		['after', UploadHost2x],
+	])('field-service, %s: registers, reads and removes messages', async (_, host) => {
+		const { fixture } = await render<UploadHost1x | UploadHost2x>(host);
+		const { messages } = fixture.componentInstance.upload();
+		messages.describe('limit');
+		messages.fail('broken');
+		await settle(fixture);
+		expect(screen.getByRole('textbox')).toHaveAttribute('aria-describedby', 'limit broken');
+		expect(screen.getByRole('status')).toHaveTextContent('limit broken');
+
+		messages.undescribe('limit');
+		await settle(fixture);
+		expect(screen.getByRole('textbox')).toHaveAttribute('aria-describedby', 'broken');
+
+		messages.recover('broken');
+		await settle(fixture);
+		expect(screen.getByRole('textbox')).not.toHaveAttribute('aria-describedby');
+		expect(screen.getByRole('status').textContent.trim()).toBe('');
 	});
 });

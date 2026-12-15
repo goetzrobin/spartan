@@ -1,53 +1,62 @@
 import ts from 'typescript';
 
-/** What 1.x code does with BrnFieldA11yService or BrnLabelable: each has its own row in `field-1x.json`. */
-export const FIELD_RECIPES = [
+/** The recipes for BrnFieldA11yService, each with its own row in `field-1x.json`. */
+export const SERVICE_RECIPES = [
 	'register-description',
 	'register-error',
-	'described-by',
-	'brn-labelable',
 	'own-message',
+	'described-by',
+	'field-service',
+	'custom-field',
 ] as const;
 
-export type FieldRecipe = (typeof FIELD_RECIPES)[number];
+/** The recipes for BrnLabelable, provideBrnLabelable and injectBrnLabelable. */
+export const LABELABLE_RECIPES = ['brn-labelable', 'read-labelable-id'] as const;
+
+export type FieldRecipe = (typeof SERVICE_RECIPES)[number] | (typeof LABELABLE_RECIPES)[number];
 
 export interface FieldRecipeUse {
-	recipe: FieldRecipe;
-	/** Where the code that needs the recipe starts. */
+	/** One recipe when the code fits it completely, otherwise every candidate. */
+	recipes: readonly FieldRecipe[];
 	node: ts.Node;
 	/** The code in the report, for example `registerDescription in HlmFieldDescription`. */
 	found: string;
-	/** Whether the members that are used name the recipe; otherwise every recipe is a candidate. */
-	clear: boolean;
 }
 
-const REGISTERS_DESCRIPTION = ['registerDescription', 'unregisterDescription'];
-const REGISTERS_ERROR = ['registerError', 'unregisterError'];
-const READS_IDS = ['describedBy'];
-const MEMBERS = [...REGISTERS_DESCRIPTION, ...REGISTERS_ERROR, ...READS_IDS];
+const DESCRIPTION = ['registerDescription', 'unregisterDescription'];
+const ERROR = ['registerError', 'unregisterError'];
+const READ = ['describedBy'];
+const SERVICE_MEMBERS = [...DESCRIPTION, ...ERROR, ...READ];
+const FIELD_ERROR_MEMBERS = ['errors', 'controlState'];
 
-/** The recipes the uses of the service (`service`) and of the labelable names (`labelable`) in a file need. */
-export function fieldRecipeUses(
+/**
+ * The recipes for the uses of the service. One recipe is named only when every use in the class is one
+ * of a few plain forms; everything else gets all of them, so that the reader decides.
+ */
+export function serviceRecipeUses(
 	source: ts.SourceFile,
 	service: readonly ts.Identifier[],
-	labelable: readonly ts.Identifier[],
+	field: readonly ts.Identifier[],
 ): FieldRecipeUse[] {
 	const parts = [...new Set(service.map(partOf))];
-	const uses = parts.flatMap((part) =>
+	return parts.flatMap((part) =>
 		usesOfPart(
 			part,
 			service.filter((reference) => partOf(reference) === part),
+			field.filter((reference) => partOf(reference) === part),
+			/\.(spec|test)\.ts$/.test(source.fileName),
 		),
 	);
-	if (labelable.length > 0)
-		uses.push({
-			recipe: 'brn-labelable',
-			node: labelable[0],
-			found: [...new Set(labelable.map(({ text }) => text))].join(', '),
-			clear: true,
-		});
-	const start = (use: FieldRecipeUse) => use.node.getStart(source);
-	return uses.sort((a, b) => start(a) - start(b));
+}
+
+/** The recipe of one use of a labelable name: the control provides it, or a part inside the control reads it. */
+export function labelableRecipeUse(reference: ts.Identifier, imported: string): FieldRecipeUse {
+	const { parent } = reference;
+	const use = (recipes: readonly FieldRecipe[]) => ({ recipes, node: reference, found: imported });
+	if (imported === 'injectBrnLabelable' || isInjectCall(parent, reference)) return use(['read-labelable-id']);
+	if (imported === 'provideBrnLabelable' || ts.isExpressionWithTypeArguments(parent)) return use(['brn-labelable']);
+	if (ts.isPropertyAssignment(parent) && parent.name.getText() === 'provide') return use(['brn-labelable']);
+	return use(LABELABLE_RECIPES);
 }
 
 /** The class around a reference, or else its top-level statement. */
@@ -60,86 +69,209 @@ function partOf(node: ts.Node): ts.Node {
 	return part;
 }
 
-function usesOfPart(part: ts.Node, references: ts.Identifier[]): FieldRecipeUse[] {
-	const members = membersOf(part, new Set(references));
-	const where = ts.isClassLike(part) && part.name ? ` in ${part.name.text}` : '';
-	const first = (names: string[]) => members.find(({ name }) => names.includes(name.text))?.name;
-	const description = first(REGISTERS_DESCRIPTION);
-	const error = first(REGISTERS_ERROR);
-	const ids = first(READS_IDS);
+function usesOfPart(
+	part: ts.Node,
+	service: ts.Identifier[],
+	field: ts.Identifier[],
+	isTest: boolean,
+): FieldRecipeUse[] {
+	const name = ts.isClassLike(part) && part.name ? ` in ${part.name.text}` : '';
 	const use = (recipe: FieldRecipe, node: ts.Identifier | undefined): FieldRecipeUse[] =>
-		node ? [{ recipe, node, found: `${node.text}${where}`, clear: true }] : [];
+		node ? [{ recipes: [recipe], node, found: `${node.text}${name}` }] : [];
+	const unclear = [{ recipes: SERVICE_RECIPES, node: service[0], found: `${service[0].text}${name}` }];
 
-	if (!description && !error && !ids)
-		return FIELD_RECIPES.map((recipe) => ({
-			recipe,
-			node: references[0],
-			found: `${references[0].text}${where}`,
-			clear: false,
-		}));
-	const registers =
-		description && error
-			? use('own-message', description)
-			: [
-					...use('register-description', description),
-					...use(isComponent(part) ? 'register-error' : 'own-message', error),
-				];
-	return [...registers, ...use('described-by', ids)];
+	const isComponent = decoratorOf(part, 'Component') !== undefined;
+	if (isComponent || decoratorOf(part, 'Directive') !== undefined) {
+		if (extendsClass(part)) return unclear;
+		if (service.some(isProvided)) return service.length === 1 ? use('custom-field', service[0]) : unclear;
+		const { members, complete } = readUses(part, new Set(service), SERVICE_MEMBERS);
+		if (!complete || members.length === 0) return unclear;
+		const first = (names: string[]) => members.find(({ text }) => names.includes(text));
+		const description = first(DESCRIPTION);
+		const error = first(ERROR);
+		const showsFieldErrors = isComponent && readUses(part, new Set(field), FIELD_ERROR_MEMBERS).members.length > 0;
+		const registers =
+			description && error
+				? use('own-message', description)
+				: [
+						...use('register-description', description),
+						...use(showsFieldErrors ? 'register-error' : 'own-message', error),
+					];
+		return [...registers, ...use('described-by', first(READ))];
+	}
+
+	if (isTest) return use('field-service', service[0]);
+	const hasNoElement = ts.isFunctionDeclaration(part) || decoratorOf(part, 'Injectable') !== undefined;
+	if (!hasNoElement || extendsClass(part)) return unclear;
+	const { members, complete } = readUses(part, new Set(service), SERVICE_MEMBERS);
+	return complete && members.length > 0 ? use('field-service', members[0]) : unclear;
 }
 
-function isComponent(part: ts.Node): boolean {
+function decoratorOf(part: ts.Node, name: string): ts.CallExpression | undefined {
+	if (!ts.isClassDeclaration(part)) return undefined;
+	return (ts.getDecorators(part) ?? [])
+		.map(({ expression }) => expression)
+		.filter(ts.isCallExpression)
+		.find(({ expression }) => ts.isIdentifier(expression) && expression.text === name);
+}
+
+function extendsClass(part: ts.Node): boolean {
 	return (
-		ts.isClassDeclaration(part) &&
-		(ts.getDecorators(part) ?? []).some(
-			({ expression }) =>
-				ts.isCallExpression(expression) &&
-				ts.isIdentifier(expression.expression) &&
-				expression.expression.text === 'Component',
-		)
+		ts.isClassLike(part) && (part.heritageClauses ?? []).some((clause) => clause.token === ts.SyntaxKind.ExtendsKeyword)
 	);
 }
 
-/** The members of the service that the part reads, also through a property, a parameter or a local of it. */
-function membersOf(part: ts.Node, references: Set<ts.Node>): { name: ts.Identifier }[] {
-	const holders = new Set<string>();
-	const holds = (expression: ts.Expression): boolean => {
-		if (ts.isNonNullExpression(expression) || ts.isParenthesizedExpression(expression) || ts.isAsExpression(expression))
-			return holds(expression.expression);
-		if (ts.isCallExpression(expression)) return expression.arguments.some((argument) => references.has(argument));
-		if (ts.isPropertyAccessExpression(expression))
-			return expression.expression.kind === ts.SyntaxKind.ThisKeyword && holders.has(expression.name.text);
-		return ts.isIdentifier(expression) && holders.has(expression.text);
+/** Whether the reference is an entry of `providers` or `viewProviders`. */
+function isProvided(reference: ts.Identifier): boolean {
+	const property = reference.parent.parent;
+	return (
+		ts.isArrayLiteralExpression(reference.parent) &&
+		ts.isPropertyAssignment(property) &&
+		['providers', 'viewProviders'].includes(property.name.getText())
+	);
+}
+
+function isInjectCall(node: ts.Node, reference: ts.Node): boolean {
+	return (
+		ts.isCallExpression(node) &&
+		ts.isIdentifier(node.expression) &&
+		node.expression.text === 'inject' &&
+		node.arguments[0] === reference
+	);
+}
+
+function climb(node: ts.Node): ts.Node {
+	let at = node;
+	while (ts.isNonNullExpression(at.parent) || ts.isParenthesizedExpression(at.parent) || ts.isAsExpression(at.parent))
+		at = at.parent;
+	return at;
+}
+
+/**
+ * The members a part reads of an injected class. `complete` is false when the part does anything else
+ * with it, or lets a template or other code do so.
+ */
+function readUses(
+	part: ts.Node,
+	references: Set<ts.Node>,
+	known: readonly string[],
+): { members: ts.Identifier[]; complete: boolean } {
+	const properties = new Set<string>();
+	const locals = new Set<string>();
+	const members: ts.Identifier[] = [];
+	let complete = true;
+
+	const isRead = (node: ts.Node): boolean =>
+		(ts.isCallExpression(node) && [...references].some((reference) => isInjectCall(node, reference))) ||
+		(ts.isPropertyAccessExpression(node) &&
+			node.expression.kind === ts.SyntaxKind.ThisKeyword &&
+			properties.has(node.name.text)) ||
+		(ts.isIdentifier(node) && locals.has(node.text) && !isName(node));
+	const hold = (node: ts.PropertyDeclaration | ts.ParameterDeclaration | ts.VariableDeclaration) => {
+		if (!ts.isIdentifier(node.name) && !ts.isPrivateIdentifier(node.name)) return;
+		if (!ts.isVariableDeclaration(node) && isMember(node)) {
+			properties.add(node.name.text);
+			if (!staysInside(node)) complete = false;
+		}
+		if (!ts.isPropertyDeclaration(node)) locals.add(node.name.text);
 	};
-	const typed = (type: ts.TypeNode | undefined): boolean => {
-		if (!type) return false;
-		if (ts.isUnionTypeNode(type)) return type.types.some(typed);
-		return ts.isTypeReferenceNode(type) && references.has(type.typeName);
+	const typeHolder = (reference: ts.Node): ts.Node => {
+		let at = reference.parent;
+		while (ts.isTypeReferenceNode(at) || ts.isUnionTypeNode(at)) at = at.parent;
+		return at;
 	};
+
+	for (const reference of references) {
+		if (isInjectCall(reference.parent, reference)) continue;
+		const holder = ts.isTypeReferenceNode(reference.parent) ? typeHolder(reference) : undefined;
+		if (holder && ts.isParameter(holder) && (ts.isConstructorDeclaration(holder.parent) || !ts.isClassLike(part)))
+			hold(holder);
+		else if (!holder || !ts.isPropertyDeclaration(holder) || !holder.initializer) complete = false;
+	}
 	const collect = (node: ts.Node) => {
 		if (
-			(ts.isPropertyDeclaration(node) || ts.isVariableDeclaration(node) || ts.isParameter(node)) &&
-			(ts.isIdentifier(node.name) || ts.isPrivateIdentifier(node.name)) &&
-			(typed(node.type) || (node.initializer && holds(node.initializer)))
+			(ts.isPropertyDeclaration(node) || ts.isVariableDeclaration(node)) &&
+			node.initializer &&
+			isRead(unwrap(node.initializer))
 		)
-			holders.add(node.name.text);
+			hold(node);
 		ts.forEachChild(node, collect);
 	};
-	for (let size = -1; size !== holders.size;) {
-		size = holders.size;
+	for (let size = -1; size !== properties.size + locals.size;) {
+		size = properties.size + locals.size;
 		collect(part);
 	}
 
-	const members: { name: ts.Identifier }[] = [];
 	const walk = (node: ts.Node) => {
-		if (
-			ts.isPropertyAccessExpression(node) &&
-			ts.isIdentifier(node.name) &&
-			MEMBERS.includes(node.name.text) &&
-			holds(node.expression)
+		if (isRead(node)) {
+			const member = memberRead(node, known);
+			if (member) members.push(member);
+			else if (!isPlain(node)) complete = false;
+		} else if (ts.isIdentifier(node) && properties.has(node.text) && !locals.has(node.text) && !isName(node))
+			complete = false;
+		else if (
+			(ts.isStringLiteralLike(node) || ts.isTemplateHead(node) || ts.isTemplateMiddleOrTemplateTail(node)) &&
+			node.text.split(/[^\w$]+/).some((word) => properties.has(word))
 		)
-			members.push({ name: node.name });
+			complete = false;
 		ts.forEachChild(node, walk);
 	};
 	walk(part);
-	return members;
+	return { members, complete };
+}
+
+function unwrap(node: ts.Expression): ts.Expression {
+	return ts.isNonNullExpression(node) || ts.isParenthesizedExpression(node) || ts.isAsExpression(node)
+		? unwrap(node.expression)
+		: node;
+}
+
+/** Whether the identifier names something (a declaration, a member, a key) instead of reading a value. */
+function isName(node: ts.Identifier): boolean {
+	const { parent } = node;
+	return (
+		(ts.isPropertyAccessExpression(parent) && parent.name === node) ||
+		((ts.isPropertyDeclaration(parent) || ts.isParameter(parent) || ts.isVariableDeclaration(parent)) &&
+			parent.name === node)
+	);
+}
+
+function isMember(node: ts.PropertyDeclaration | ts.ParameterDeclaration): boolean {
+	return ts.isPropertyDeclaration(node) || ts.isParameterPropertyDeclaration(node, node.parent);
+}
+
+/** Only a private member is out of reach for a template, a subclass and other code. */
+function staysInside(node: ts.PropertyDeclaration | ts.ParameterDeclaration): boolean {
+	return (
+		ts.isPrivateIdentifier(node.name) ||
+		(node.modifiers ?? []).some((modifier) => modifier.kind === ts.SyntaxKind.PrivateKeyword)
+	);
+}
+
+function memberRead(node: ts.Node, known: readonly string[]): ts.Identifier | undefined {
+	const read = climb(node);
+	const access = read.parent;
+	if (!ts.isPropertyAccessExpression(access) || access.expression !== read) return undefined;
+	const { name } = access;
+	if (!ts.isIdentifier(name) || !known.includes(name.text)) return undefined;
+	const callee = climb(access);
+	const isCalled = ts.isCallExpression(callee.parent) && callee.parent.expression === callee;
+	return isCalled || READ.includes(name.text) ? name : undefined;
+}
+
+/** Whether the read only gives the value another name, or only asks whether there is one. */
+function isPlain(node: ts.Node): boolean {
+	const read = climb(node);
+	const { parent } = read;
+	if (ts.isVariableDeclaration(parent) || ts.isPropertyDeclaration(parent))
+		return !ts.isObjectBindingPattern(parent.name);
+	if (ts.isPrefixUnaryExpression(parent)) return true;
+	if (ts.isIfStatement(parent)) return parent.expression === read;
+	if (ts.isConditionalExpression(parent)) return parent.condition === read;
+	return (
+		ts.isBinaryExpression(parent) &&
+		(parent.operatorToken.kind === ts.SyntaxKind.EqualsEqualsEqualsToken ||
+			parent.operatorToken.kind === ts.SyntaxKind.ExclamationEqualsEqualsToken ||
+			(parent.operatorToken.kind === ts.SyntaxKind.AmpersandAmpersandToken && parent.left === read))
+	);
 }

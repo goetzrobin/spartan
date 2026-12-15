@@ -566,7 +566,7 @@ describe('field, forms, label, input and textarea healthcheck', () => {
 		it.each([
 			['Directive', `this._a11y?.registerDescription('a')`, [['field-1x:register-description', 6]]],
 			['Component', `this._a11y!.unregisterDescription('a')`, [['field-1x:register-description', 6]]],
-			['Component', `const a11y = this._a11y; a11y?.registerError('a')`, [['field-1x:register-error', 6]]],
+			['Component', `const a11y = this._a11y; if (a11y) a11y.registerError('a')`, [['field-1x:own-message', 6]]],
 			['Directive', `this._a11y?.registerError('a')`, [['field-1x:own-message', 6]]],
 			[
 				'Component',
@@ -595,37 +595,114 @@ describe('field, forms, label, input and textarea healthcheck', () => {
 			).toEqual([['field-1x:described-by', 6]]);
 		});
 
-		it('reports each class with its own case, and an example once for a file', () => {
-			const two = `${part('Directive', `this._a11y?.registerDescription('a')`)}\n${part('Directive', `this._a11y?.registerDescription('b')`)}`;
-			const found = recipes(A11Y, two);
-			expect(found.map(({ line }) => line)).toEqual([6, 11]);
-			expect(found[0].example).toContain(fieldExamples['register-description'].after.trimEnd());
-			expect(found[1].example).toBeUndefined();
-			expect(found[1].text).toContain('The example is in the report of the first use in this file.');
-		});
+		const ALL = [
+			'field-1x:register-description',
+			'field-1x:register-error',
+			'field-1x:own-message',
+			'field-1x:described-by',
+			'field-1x:field-service',
+			'field-1x:custom-field',
+		];
+		const BOTH = `import { BrnField, BrnFieldA11yService } from '@spartan-ng/brain/field';`;
 
-		it('prints every recipe when the use is not clear', () => {
-			const found = recipes(A11Y, `export const providers = [BrnFieldA11yService];`);
-			expect(found.map(({ rows }) => rows[0])).toEqual([
-				'field-1x:register-description',
+		it('names register-error for a component that reads the errors of the field', () => {
+			const body = `@Component({ selector: 'x' })
+export class Part {
+	private readonly _field = inject(BrnField);
+	private readonly _a11y = inject(BrnFieldA11yService);
+	run() { if (this._field.errors()) this._a11y.registerError('a'); }
+}`;
+			expect(rowsOf(BOTH, body).filter(([row]) => row !== 'field-1x:entry-points')).toContainEqual([
 				'field-1x:register-error',
-				'field-1x:described-by',
-				'field-1x:brn-labelable',
-				'field-1x:own-message',
+				7,
 			]);
-			for (const { text, example } of found) {
-				expect(text).toMatch(/^The use is not clear\. This recipe fits where /);
-				expect(example).toBeDefined();
-			}
+			const unread = body.replace('this._field.errors()', 'this.message()');
+			expect(rowsOf(BOTH, unread)).toContainEqual(['field-1x:own-message', 7]);
 		});
 
-		it('gives BrnLabelable, provideBrnLabelable and injectBrnLabelable one recipe', () => {
+		it.each([
+			['a function', `export function describe(id: string) { inject(BrnFieldA11yService).registerDescription(id); }`],
+			[
+				'an @Injectable',
+				`@Injectable()\nexport class S { private readonly a11y = inject(BrnFieldA11yService); f() { this.a11y.describedBy(); } }`,
+			],
+		])('names field-service for %s', (_, body) => {
+			expect(recipes(A11Y, body).map(({ rows }) => rows)).toEqual([['field-1x:field-service']]);
+		});
+
+		it('names field-service for a test', () => {
+			const { findings } = analyzeFieldFile(
+				'src/a.spec.ts',
+				component([A11Y], `it('a', () => { TestBed.inject(BrnFieldA11yService).registerError('a'); });`),
+			);
+			expect(findings.map(({ rows }) => rows)).toContainEqual(['field-1x:field-service']);
+		});
+
+		it('names custom-field for a class that provides the service', () => {
 			expect(
-				rowsOf(
-					`import { BrnLabelable, injectBrnLabelable, provideBrnLabelable } from '@spartan-ng/brain/field';`,
-					`@Component({ providers: [provideBrnLabelable(Part)] })\nexport class Part implements BrnLabelable { up = injectBrnLabelable(); }`,
-				).filter(([row]) => row === 'field-1x:brn-labelable'),
-			).toContainEqual(['field-1x:brn-labelable', 3]);
+				rowsOf(A11Y, `@Directive({ selector: '[x]', providers: [BrnFieldA11yService] })\nexport class Box {}`),
+			).toEqual([['field-1x:custom-field', 3]]);
+		});
+
+		const holder = `private readonly _a11y = inject(BrnFieldA11yService);`;
+		const registers = `run() { this._a11y.registerDescription('a'); }`;
+		it.each([
+			[
+				'a template reads it',
+				`@Component({ template: '{{ _a11y.describedBy() }}' })`,
+				`export class P { ${holder} ${registers} }`,
+			],
+			[
+				'it is destructured',
+				`@Directive({})`,
+				`export class P { ${holder} ${registers} f() { const { describedBy } = this._a11y; } }`,
+			],
+			['it is passed on', `@Directive({})`, `export class P { ${holder} ${registers} f() { help(this._a11y); } }`],
+			['it is returned', `@Directive({})`, `export class P { ${holder} ${registers} f() { return this._a11y; } }`],
+			['the class has a base class', `@Directive({})`, `export class P extends Base { ${holder} ${registers} }`],
+			[
+				'other code can reach it',
+				`@Directive({})`,
+				`export class P { readonly _a11y = inject(BrnFieldA11yService); ${registers} }`,
+			],
+			[
+				'a method is not called',
+				`@Directive({})`,
+				`export class P { ${holder} ${registers} f = this._a11y.registerError; }`,
+			],
+			[
+				'it also comes from an injector',
+				`@Directive({})`,
+				`export class P { ${holder} ${registers} f() { this.injector.get(BrnFieldA11yService); } }`,
+			],
+			[
+				'the class also provides it',
+				`@Directive({ providers: [BrnFieldA11yService] })`,
+				`export class P { ${holder} ${registers} }`,
+			],
+			['it is in a list', ``, `export const providers = [BrnFieldA11yService];`],
+		])('prints every recipe with the code each is for when %s', (_, decorator, body) => {
+			const found = recipes(A11Y, `${decorator}\n${body}`);
+			expect(found.map(({ rows }) => rows)).toEqual([ALL]);
+			for (const row of ALL) expect(found[0].text).toContain(`, if ${fieldRow(row as FieldRowRef)?.from}: `);
+		});
+
+		it('reports each use of the labelable names on its own line, and tells the control from a part in it', () => {
+			const { findings } = analyzeFieldFile(
+				COMPONENT,
+				component(
+					[`import { BrnLabelable, injectBrnLabelable, provideBrnLabelable } from '@spartan-ng/brain/field';`],
+					`@Component({\n\tproviders: [provideBrnLabelable(Control)],\n})\nexport class Control implements BrnLabelable {}\n@Directive({})\nexport class Inner {\n\tid = injectBrnLabelable();\n}`,
+				),
+			);
+			const uses = findings.filter(({ isRecipeUse }) => isRecipeUse);
+			expect(uses.map(({ rows, line }) => [...rows, line])).toEqual([
+				['field-1x:brn-labelable', 4],
+				['field-1x:brn-labelable', 6],
+				['field-1x:read-labelable-id', 9],
+			]);
+			expect(uses[1].text).toBe('The same as for line 4.');
+			expect(uses[2].text).toContain('inject(MyControl, { optional: true })?.labelableId()');
 		});
 
 		it('prints the step, the import line and the published code, points at it from the import, and changes nothing', async () => {
@@ -638,12 +715,50 @@ describe('field, forms, label, input and textarea healthcheck', () => {
 				expect.stringContaining('It is gone in 2.0. Follow the recipe reported for line 6, then remove the import.'),
 			);
 			const recipe = details.find((detail) => detail.includes('[field-1x:register-description]'));
-			expect(recipe).toMatch(new RegExp(`^${COMPONENT}:6 registerDescription in Part: Add BrnFieldDescription to`));
+			expect(recipe).toMatch(new RegExp(`^${COMPONENT}:6 registerDescription in Part: BrnFieldDescription belongs on`));
 			expect(recipe).toContain(
-				`Import in 2.0: import { BrnFieldDescription } from '@spartan-ng/brain/field-next';\n\nExample, 1.x:\n\n${before}\nThe same part in 2.0:\n\n${after}`,
+				`Example of register-description. Import in 2.0: import { BrnFieldDescription } from '@spartan-ng/brain/field-next';\n\n1.x:\n\n${before}\nThe same part in 2.0:\n\n${after}`,
 			);
 			expect(await fix()).toBe(text);
 			expect(applied()).toBeUndefined();
+		});
+
+		it('prints an example once for a run, and says where it is in the other reports', async () => {
+			const text = component([A11Y], part('Directive', `this._a11y?.registerDescription('a')`));
+			tree.write('src/a.ts', text);
+			tree.write('src/b.ts', text);
+			const details = ((await run()).issues ?? [])
+				.map((issue) => issue.details)
+				.filter((detail) => detail.includes('[field-1x:register-description]'));
+			expect(details).toHaveLength(2);
+			expect(details.filter((detail) => detail.includes(fieldExamples['register-description'].after))).toHaveLength(1);
+			expect(details[1]).toContain(
+				'The code of register-description is in the report of src/a.ts:6, under "register-description" in node_modules/@spartan-ng/cli/src/generators/healthcheck/migrations/examples/field-1x.json, and on https://www.spartan.ng/documentation/migrating-to-2#field-register-description.',
+			);
+		});
+
+		it('only advises on a helm copy in the components path: it changes nothing and holds nothing', async () => {
+			writeJson(tree, 'components.json', { componentsPath: 'libs/ui' });
+			const helm = 'libs/ui/field/src/lib/hlm-field-description.ts';
+			const copy = component([A11Y], part('Directive', `this._a11y?.registerDescription('a')`));
+			tree.write(helm, copy);
+			tree.write(
+				COMPONENT,
+				component([`import { BrnInput } from '@spartan-ng/brain/input';`], `export const a = BrnInput;`),
+			);
+
+			const issues = (await run()).issues ?? [];
+			const about = issues.filter(({ details }) => details.startsWith(helm));
+			expect(about).toHaveLength(1);
+			expect(about[0].severity).toBe(HealthcheckSeverity.Warning);
+			expect(about[0].details).toContain(
+				`${helm}:6 registerDescription in Part: This is a copy of generated helm code: replace it with the 2.x version. If you changed it, use this recipe.`,
+			);
+			expect(applied()).toBeUndefined();
+
+			expect(await fix()).toContain(`from '@spartan-ng/brain/input-next'`);
+			expect(tree.read(helm, 'utf-8')).toBe(copy);
+			expect(applied()).toEqual(['field-forms']);
 		});
 
 		it('asks to remove an import that is not used', () => {

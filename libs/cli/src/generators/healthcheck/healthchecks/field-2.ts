@@ -8,7 +8,7 @@ import formsMap from '../migrations/forms-1x.json';
 import inputMap from '../migrations/input-1x.json';
 import labelMap from '../migrations/label-1x.json';
 import textareaMap from '../migrations/textarea-1x.json';
-import { type FieldRecipe, fieldRecipeUses } from '../utils/field-recipes';
+import { type FieldRecipe, LABELABLE_RECIPES, labelableRecipeUse, serviceRecipeUses } from '../utils/field-recipes';
 import {
 	isRewriteReleased,
 	type Rewrite,
@@ -75,7 +75,11 @@ export interface FieldFinding {
 	 * (a custom ErrorStateMatcher), or there is nothing the health check could find to change.
 	 */
 	advisory: boolean;
-	/** Code that shows the change, printed below the finding. */
+	/** Whether it is about a use of BrnFieldA11yService or BrnLabelable. */
+	isRecipeUse?: boolean;
+	/** The recipes it describes. The first finding of a run that describes one also prints its code. */
+	recipes?: readonly FieldRecipe[];
+	/** That code, printed below the finding. */
 	example?: string;
 }
 
@@ -634,49 +638,40 @@ export function analyzeFieldFile(
 		added.push({ target: FIELD_NEXT, text: PROVIDE_CONFIG });
 	}
 
-	const a11yNames = ['BrnFieldA11yService'];
-	const labelableNames = ['BrnLabelable', 'provideBrnLabelable', 'injectBrnLabelable'];
-	const recipeUses = (() => {
-		const brainField = connected
+	const refsTo = (name: string) =>
+		connected
 			.filter(({ module }) => module === `${BRAIN}/field`)
-			.flatMap(({ names }) => names ?? []);
-		const refsTo = (names: string[]) =>
-			brainField
-				.filter(({ imported }) => names.includes(imported))
-				.flatMap(({ local }) => refs(local))
-				.sort((a, b) => a.getStart() - b.getStart());
-		return fieldRecipeUses(source, refsTo(a11yNames), refsTo(labelableNames));
-	})();
-	for (const [index, { recipe, node, found, clear }] of recipeUses.entries()) {
-		const row: FieldRowRef = `field-1x:${recipe}`;
-		const shown = recipeUses.findIndex((use) => use.recipe === recipe) !== index;
+			.flatMap(({ names }) => names ?? [])
+			.filter(({ imported }) => imported === name)
+			.flatMap(({ local }) => refs(local));
+	const recipeUses = [
+		...serviceRecipeUses(source, refsTo('BrnFieldA11yService'), refsTo('BrnField')),
+		...['BrnLabelable', 'provideBrnLabelable', 'injectBrnLabelable'].flatMap((name) =>
+			refsTo(name).map((reference) => labelableRecipeUse(reference, name)),
+		),
+	].sort((one, other) => one.node.getStart() - other.node.getStart());
+	for (const [index, { recipes, node, found }] of recipeUses.entries()) {
+		const earlier = recipeUses.slice(0, index).find((use) => use.recipes.join() === recipes.join());
 		add({
-			rows: [row],
+			rows: recipes.map((recipe): FieldRowRef => `field-1x:${recipe}`),
 			line: line(node),
 			found,
-			text: [
-				...(clear ? [] : [`The use is not clear. This recipe fits where ${fieldRow(row)?.from}.`]),
-				step(row),
-				...(shown ? ['The example is in the report of the first use in this file.'] : []),
-			].join(' '),
+			text: earlier ? `The same as for line ${line(earlier.node)}.` : recipeText(recipes),
 			fixable: false,
-			...(shown ? {} : { example: recipeExample(recipe) }),
+			isRecipeUse: true,
+			...(earlier ? {} : { recipes }),
 		});
 	}
-	const recipeLines = (names: string[]) => {
-		const lines = recipeUses
-			.filter(({ recipe }) => (recipe === 'brn-labelable') === (names === labelableNames))
-			.map(({ node }) => line(node));
-		return lines.length === 0 ? null : [...new Set(lines)].join(', ');
-	};
 	/** The report of a name that is gone points at the recipes of its uses. */
 	const goneText = (name: string, otherwise: string) => {
-		const names = [a11yNames, labelableNames].find((list) => list.includes(name));
-		if (!names) return otherwise;
-		const lines = recipeLines(names);
-		return lines === null
+		const isLabelable = ['BrnLabelable', 'provideBrnLabelable', 'injectBrnLabelable'].includes(name);
+		if (!isLabelable && name !== 'BrnFieldA11yService') return otherwise;
+		const lines = recipeUses
+			.filter(({ recipes }) => LABELABLE_RECIPES.some((recipe) => recipes.includes(recipe)) === isLabelable)
+			.map(({ node }) => line(node));
+		return lines.length === 0
 			? 'It is gone in 2.0 and this file does not use it: remove the import.'
-			: `It is gone in 2.0. Follow the recipe reported for line ${lines}, then remove the import.`;
+			: `It is gone in 2.0. Follow the recipe reported for line ${[...new Set(lines)].join(', ')}, then remove the import.`;
 	};
 
 	const reportKept = ({ kept }: Reading) => {
@@ -786,6 +781,45 @@ export function analyzeFieldFile(
 	return result(holds, 'this file');
 }
 
+/** The step of one recipe, or when the code fits none for certain, the steps of all with the code each is for. */
+function recipeText(recipes: readonly FieldRecipe[]): string {
+	const rowOf = (recipe: FieldRecipe) => fieldRow(`field-1x:${recipe}`);
+	if (recipes.length === 1) return rowOf(recipes[0])?.step ?? '';
+	return [
+		'The health check cannot tell which recipe fits. Choose by what the code does, also in its template and in other files. More than one can apply:',
+		...recipes.map((recipe) => `- ${recipe}, if ${rowOf(recipe)?.from}: ${rowOf(recipe)?.step}`),
+		'',
+	].join('\n');
+}
+
+const EXAMPLES_FILE = 'node_modules/@spartan-ng/cli/src/generators/healthcheck/migrations/examples/field-1x.json';
+const EXAMPLES_PAGE = 'https://www.spartan.ng/documentation/migrating-to-2';
+
+/** Prints the code of each recipe once, at the first finding that describes it. Later findings say where it is. */
+function withExamples(findings: LocatedFieldFinding[]): LocatedFieldFinding[] {
+	const printed = new Map<FieldRecipe, string>();
+	return findings.map(({ file, finding }) => {
+		const recipes = (finding.recipes ?? []).filter((recipe) => fieldRow(`field-1x:${recipe}`)?.example);
+		const shown = recipes.filter((recipe) => !printed.has(recipe));
+		const elsewhere = recipes
+			.filter((recipe) => printed.has(recipe))
+			.map(
+				(recipe) =>
+					`The code of ${recipe} is in the report of ${printed.get(recipe)}, under "${fieldRow(`field-1x:${recipe}`)?.example}" in ${EXAMPLES_FILE}, and on ${EXAMPLES_PAGE}#field-${recipe}.`,
+			);
+		for (const recipe of shown) printed.set(recipe, `${file}:${finding.line}`);
+		if (recipes.length === 0) return { file, finding };
+		return {
+			file,
+			finding: {
+				...finding,
+				text: [finding.text, ...elsewhere].join(' '),
+				...(shown.length > 0 ? { example: shown.map(recipeExample).join('\n') } : {}),
+			},
+		};
+	});
+}
+
 /** The 2.0 import and the code of a recipe, as a report shows them. */
 function recipeExample(recipe: FieldRecipe): string | undefined {
 	const name = fieldRow(`field-1x:${recipe}`)?.example;
@@ -793,9 +827,9 @@ function recipeExample(recipe: FieldRecipe): string | undefined {
 	if (!example) return undefined;
 	const imports = example.after.split('\n').filter((line) => line.includes(`'${FIELD_NEXT}'`));
 	return [
-		`Import in 2.0: ${imports.join(' ')}`,
+		`Example of ${recipe}. Import in 2.0: ${imports.join(' ')}`,
 		'',
-		'Example, 1.x:',
+		'1.x:',
 		'',
 		example.before.trimEnd(),
 		'',
@@ -1096,6 +1130,9 @@ const SKIP_REASON =
 	'textarea-next or form-control-next: until then the 1.x field, forms, label, input and textarea stay as they are.';
 const NO_CONFIG = `No application config was found (an ApplicationConfig, or the providers of bootstrapApplication): add ${FIELD_ON_BLUR} from ${FIELD_NEXT} to the providers of each application that uses the 1.x field, to keep its error timing.`;
 
+const HELM_COPY =
+	'This is a copy of generated helm code: replace it with the 2.x version. If you changed it, use this recipe.';
+
 export interface LocatedFieldFinding {
 	/** Empty for a finding about the workspace rather than a file. */
 	file: string;
@@ -1113,7 +1150,7 @@ export interface FieldMigration {
  * Finds, and with `write` rewrites, the 1.x field, forms, label, input and textarea code: in every file
  * once the workspace is on 2.0 (unless components.json records the rewrite), before that in the files
  * that import a -next entry point. Leaves the helm libraries in the components path: they are
- * generated code of their own version. Once on 2.0, a workspace that imports the 1.x field or forms
+ * generated code of their own version. It only says where one uses BrnFieldA11yService or BrnLabelable. Once on 2.0, a workspace that imports the 1.x field or forms
  * gets the 1.x error timing in its application config. `always` is for a run by hand.
  */
 export function runFieldMigration(tree: Tree, importAlias: string, write: boolean, always = false): FieldMigration {
@@ -1132,11 +1169,12 @@ export function runFieldMigration(tree: Tree, importAlias: string, write: boolea
 	let usesOneX = false;
 
 	const files: { file: string; contents: string }[] = [];
+	const copies: { file: string; contents: string }[] = [];
 	const visit = visitRewriteFiles(
 		tree,
 		REWRITE,
 		(file, contents) => {
-			if (!isHelm(file)) files.push({ file, contents });
+			(isHelm(file) ? copies : files).push({ file, contents });
 		},
 		always,
 	);
@@ -1158,6 +1196,13 @@ export function runFieldMigration(tree: Tree, importAlias: string, write: boolea
 		save(file, contents, result.fixed);
 	}
 
+	for (const { file, contents } of copies.filter(({ file }) => file.endsWith('.ts')))
+		findings.push(
+			...analyzeFieldFile(file, contents, importAlias)
+				.findings.filter(({ isRecipeUse }) => isRecipeUse)
+				.map((finding) => ({ file, finding: { ...finding, text: `${HELM_COPY} ${finding.text}`, advisory: true } })),
+		);
+
 	if (visit === 'visited' && usesOneX && isRewriteReleased(tree)) {
 		let configs = 0;
 		visitNotIgnoredFiles(tree, '/', (file) => {
@@ -1175,7 +1220,7 @@ export function runFieldMigration(tree: Tree, importAlias: string, write: boolea
 				finding: { rows: [ERROR_TIMING_ROW], line: 0, found: '', text: NO_CONFIG, fixable: false, advisory: true },
 			});
 	}
-	return { visit, findings, changed };
+	return { visit, findings: withExamples(findings), changed };
 }
 
 /** Rewrites what it can and returns the reports of what it cannot. Records the rewrite once nothing is left. */

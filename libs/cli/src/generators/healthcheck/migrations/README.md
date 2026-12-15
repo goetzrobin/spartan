@@ -274,11 +274,16 @@ The health check in `../healthchecks/field-2.ts` (and the `migrate-field-forms` 
   reported. Only template text is read: external templates, and the literals of `template` in a `@Component`
   decorator, without HTML comments.
 - `BrnFieldA11yService` and `BrnLabelable` have no counterpart, and what replaces them depends on what the code
-  does. `../utils/field-recipes.ts` finds that from the members a class uses, and the report prints the step of that
-  row, the 2.0 import and the code before and after: `field-1x:register-description`, `field-1x:register-error`
-  (in a component), `field-1x:described-by`, `field-1x:brn-labelable` and `field-1x:own-message` (an error in a
-  directive or a service, or both registers in one class). Where the use is not clear, every recipe is printed. The
-  code is in `apps/app/src/migration-examples/field`: see [Examples](#examples).
+  does. `../utils/field-recipes.ts` names one row only when every use in a class is of a plain form that it knows; a
+  class with a template read, a destructuring, a base class or any other use gets all rows, each with the code it is
+  for. For the service the rows are `register-description`, `register-error` (a component that reads the errors of the
+  field), `own-message` (an error with a condition of its own), `described-by`, `field-service` (no host element: a
+  service, a function, a test) and `custom-field` (a class that provides the service). For the labelable names they are
+  `brn-labelable` (the control) and `read-labelable-id` (a part in it). A run prints the code of a row once; later
+  reports say where it is. The code is in `apps/app/src/migration-examples/field`: see [Examples](#examples).
+- A helm copy in the components path is not rewritten and holds nothing. One that uses the service or the labelable
+  names is reported as a warning: replace it, or follow the recipe if it was changed. A recorded copy without changes is
+  not reported here, because the `Helm copies` check replaces it.
 - `forms-1x:value-accessor-types`: `ChangeFn` and `TouchFn` become `BrnFormControlChangeFn` and
   `BrnFormControlTouchFn` from `form-control-next`.
 - `field-1x:show-on-dirty` and `forms-1x:show-on-dirty`: `provideErrorStateMatcher(ShowOnDirtyErrorStateMatcher)`
