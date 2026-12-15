@@ -43,7 +43,7 @@ class PerfRow {
 	template: `
 		<div brnMenu [modal]="false" [open]="true">
 			<button brnMenuTrigger>Open</button>
-			<div brnMenuContent *brnMenuPortal>
+			<div brnMenuPopup *brnMenuPortal>
 				<div brnMenuRadioGroup [defaultValue]="-1">
 					@for (index of indexes; track index) {
 						<brn-menu-perf-row [kind]="kind()" [index]="index" [renders]="renders" />

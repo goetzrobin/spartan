@@ -27,7 +27,7 @@ async function settle(fixture: ComponentFixture<unknown>): Promise<void> {
 	template: `
 		<div brnContextMenu skipDisabled>
 			<div brnContextMenuTrigger data-testid="area" style="height: 200px">Right-click me</div>
-			<div brnMenuContent *brnMenuPortal data-testid="menu">
+			<div brnMenuPopup *brnMenuPortal data-testid="menu">
 				<div brnMenuItem data-testid="first">First</div>
 				<div brnMenuItem disabled data-testid="disabled">Disabled</div>
 				<div brnMenuItem data-testid="third">Third</div>

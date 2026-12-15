@@ -20,7 +20,7 @@ import { BrnContextMenuImports } from '../index';
 					style="position: absolute; left: 100px; top: 100px; width: 300px; height: 200px; background: #eee"
 				></div>
 			}
-			<div brnMenuContent *brnMenuPortal data-testid="menu" style="background: white">
+			<div brnMenuPopup *brnMenuPortal data-testid="menu" style="background: white">
 				<div brnMenuItem data-testid="cut" (click)="clicks.push('cut')">Cut</div>
 				<div brnMenuItem data-testid="copy" (click)="clicks.push('copy')">Copy</div>
 				<ng-container
@@ -29,7 +29,7 @@ import { BrnContextMenuImports } from '../index';
 					(openChangeDetails)="submenuReasons.push($event.reason)"
 				>
 					<div brnSubmenuTrigger data-testid="more">More</div>
-					<div brnMenuContent *brnMenuPortal data-testid="more-menu" style="background: white; padding: 4px">
+					<div brnMenuPopup *brnMenuPortal data-testid="more-menu" style="background: white; padding: 4px">
 						<div brnMenuItem data-testid="deep" (click)="clicks.push('deep')">Deep</div>
 					</div>
 				</ng-container>

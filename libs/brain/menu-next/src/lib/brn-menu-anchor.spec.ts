@@ -51,7 +51,7 @@ type ClaimEvent = 'pointerdown' | 'mousedown' | 'click';
 			(openChange)="open.set($event)"
 		>
 			<button brnMenuTrigger data-testid="trigger" style="position: fixed; top: 320px; left: 20px">Open</button>
-			<div brnMenuContent *brnMenuPortal data-testid="menu" style="width: 120px">
+			<div brnMenuPopup *brnMenuPortal data-testid="menu" style="width: 120px">
 				<div brnMenuItem>1</div>
 				<div brnMenuItem>2</div>
 			</div>

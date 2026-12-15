@@ -44,7 +44,7 @@ function touchStart(target: Element, x: number, y: number): void {
 			<div brnContextMenuTrigger tabindex="0" data-testid="area" style="height: 60px">Right-click me</div>
 			<div brnContextMenuTrigger tabindex="0" data-testid="other-area" style="height: 60px">Other area</div>
 			<div brnContextMenuTrigger data-testid="plain-area" style="height: 60px">Not focusable</div>
-			<div brnMenuContent *brnMenuPortal data-testid="menu" style="background: white">
+			<div brnMenuPopup *brnMenuPortal data-testid="menu" style="background: white">
 				<button brnMenuItem data-testid="cut">Cut</button>
 				<button brnMenuItem data-testid="copy">Copy</button>
 			</div>

@@ -200,7 +200,7 @@ describe('BrnDialog handle without a dialog', () => {
 	template: `
 		<div brnMenu [modal]="false">
 			<button brnMenuTrigger data-testid="menu-trigger">Menu</button>
-			<div brnMenuContent *brnMenuPortal data-testid="menu">
+			<div brnMenuPopup *brnMenuPortal data-testid="menu">
 				<div brnMenuItem [closeOnClick]="false" data-testid="item">Item</div>
 			</div>
 		</div>

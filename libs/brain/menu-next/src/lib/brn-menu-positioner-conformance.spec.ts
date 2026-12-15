@@ -120,7 +120,7 @@ const DATA_FAMILY = OFFSET_CASES.flatMap(({ prop }) => DATA_CASES.map((test) => 
 					T
 				</button>
 				<div
-					brnMenuContent
+					brnMenuPopup
 					*brnMenuPortal
 					data-testid="menu"
 					style="display: block; box-sizing: border-box; padding: 0; border: 0; overflow: hidden"

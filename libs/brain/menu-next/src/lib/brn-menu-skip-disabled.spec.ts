@@ -10,12 +10,12 @@ import { focused, get, settle } from './brn-menu-testing';
 	template: `
 		<div brnMenu [modal]="false" [skipDisabled]="skip()">
 			<button brnMenuTrigger data-testid="trigger">Open</button>
-			<div brnMenuContent *brnMenuPortal>
+			<div brnMenuPopup *brnMenuPortal>
 				<div brnMenuItem data-testid="first">First</div>
 				<div brnMenuItem disabled data-testid="disabled">Disabled</div>
 				<ng-container brnSubmenu>
 					<div brnSubmenuTrigger data-testid="more">More</div>
-					<div brnMenuContent *brnMenuPortal>
+					<div brnMenuPopup *brnMenuPortal>
 						<div brnMenuItem data-testid="sub-first">Sub first</div>
 						<div brnMenuItem disabled data-testid="sub-disabled">Sub disabled</div>
 						<div brnMenuItem data-testid="sub-last">Sub last</div>

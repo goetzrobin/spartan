@@ -61,7 +61,7 @@ function touch(type: string, target: Element, points: readonly { x: number; y: n
 	template: `
 		<div brnContextMenu (openChange)="changes.push($event)">
 			<div brnContextMenuTrigger data-testid="area" style="height: 200px">Right-click me</div>
-			<div brnMenuContent *brnMenuPortal data-testid="menu" style="background: white">
+			<div brnMenuPopup *brnMenuPortal data-testid="menu" style="background: white">
 				<div brnMenuItem data-testid="first">First</div>
 				<div brnMenuItem disabled data-testid="disabled">Disabled</div>
 				<div brnMenuItem data-testid="third">Third</div>
@@ -168,11 +168,11 @@ describe('BrnContextMenu items', () => {
 		<div [attr.dir]="dir()">
 			<div brnContextMenu (openChange)="changes.push($event)">
 				<div brnContextMenuTrigger data-testid="area" style="height: 200px">Surface</div>
-				<div brnMenuContent *brnMenuPortal data-testid="menu" style="background: white">
+				<div brnMenuPopup *brnMenuPortal data-testid="menu" style="background: white">
 					<div brnMenuItem data-testid="item">Item 1</div>
 					<ng-container brnSubmenu>
 						<div brnSubmenuTrigger data-testid="more">More</div>
-						<div brnMenuContent *brnMenuPortal data-testid="more-menu" style="background: white">
+						<div brnMenuPopup *brnMenuPortal data-testid="more-menu" style="background: white">
 							<div brnMenuItem data-testid="nested">Nested item</div>
 						</div>
 					</ng-container>
@@ -246,7 +246,7 @@ describe.each([
 			>
 				Surface
 			</div>
-			<div brnMenuContent *brnMenuPortal data-testid="menu" style="width: 150px; height: 200px">
+			<div brnMenuPopup *brnMenuPortal data-testid="menu" style="width: 150px; height: 200px">
 				<div brnMenuItem>Item</div>
 			</div>
 		</div>
@@ -318,12 +318,12 @@ describe('BrnContextMenu surface', () => {
 				outer
 				<div brnContextMenu>
 					<div brnContextMenuTrigger data-testid="inner-area" style="height: 100px">inner</div>
-					<div brnMenuContent *brnMenuPortal data-testid="inner-menu" style="background: white">
+					<div brnMenuPopup *brnMenuPortal data-testid="inner-menu" style="background: white">
 						<div brnMenuItem>Inner item</div>
 					</div>
 				</div>
 			</div>
-			<div brnMenuContent *brnMenuPortal data-testid="outer-menu" style="background: white">
+			<div brnMenuPopup *brnMenuPortal data-testid="outer-menu" style="background: white">
 				<div brnMenuItem>Outer item</div>
 			</div>
 		</div>

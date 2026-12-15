@@ -68,7 +68,7 @@ class DialogBody {
 	template: `
 		<div brnMenu>
 			<button brnMenuTrigger data-testid="menu-trigger">Open menu</button>
-			<div brnMenuContent *brnMenuPortal data-testid="menu">
+			<div brnMenuPopup *brnMenuPortal data-testid="menu">
 				@if (detached()) {
 					<button brnMenuItem brnDialogTrigger [handle]="handle" data-testid="item">Open dialog</button>
 				} @else {

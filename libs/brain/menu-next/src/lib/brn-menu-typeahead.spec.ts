@@ -11,7 +11,7 @@ import { BRN_TYPEAHEAD_RESET_MS } from './model/brn-menu-typeahead';
 	template: `
 		<div brnMenu [modal]="false">
 			<button brnMenuTrigger data-testid="trigger">Actions</button>
-			<div brnMenuContent *brnMenuPortal data-testid="menu">
+			<div brnMenuPopup *brnMenuPortal data-testid="menu">
 				<button brnMenuItem data-testid="rename">Rename</button>
 				<button brnMenuItem data-testid="delete" (click)="clicks.push('delete')">Delete</button>
 				<button brnMenuItem data-testid="duplicate">Duplicate</button>

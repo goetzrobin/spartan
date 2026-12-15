@@ -10,11 +10,11 @@ import { get, settle } from './brn-menubar-testing';
 		<div brnMenubar disabled>
 			<div brnMenubarMenu [open]="true" [modal]="false">
 				<button brnMenubarTrigger data-testid="file">File</button>
-				<div brnMenuContent *brnMenuPortal data-testid="file-menu" style="display: block">
+				<div brnMenuPopup *brnMenuPortal data-testid="file-menu" style="display: block">
 					<div brnMenuItem data-testid="file-item" (click)="clicks.push('open')">Open</div>
 					<ng-container brnSubmenu [open]="true">
 						<div brnSubmenuTrigger data-testid="share">Share</div>
-						<div brnMenuContent *brnMenuPortal style="display: block">
+						<div brnMenuPopup *brnMenuPortal style="display: block">
 							<div brnMenuItem data-testid="email" (click)="clicks.push('email')">Email</div>
 						</div>
 					</ng-container>

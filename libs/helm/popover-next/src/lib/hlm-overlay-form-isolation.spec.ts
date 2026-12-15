@@ -74,20 +74,20 @@ const families = [
 				@case ('menu') {
 					<div brnMenu [open]="true" [modal]="false">
 						<button brnMenuTrigger>Edit</button>
-						<div brnMenuContent *brnMenuPortal><input data-testid="field" name="leak" ngModel /></div>
+						<div brnMenuPopup *brnMenuPortal><input data-testid="field" name="leak" ngModel /></div>
 					</div>
 				}
 				@case ('context menu') {
 					<div brnContextMenu [open]="true" [modal]="false">
 						<div brnContextMenuTrigger>Area</div>
-						<div brnMenuContent *brnMenuPortal><input data-testid="field" name="leak" ngModel /></div>
+						<div brnMenuPopup *brnMenuPortal><input data-testid="field" name="leak" ngModel /></div>
 					</div>
 				}
 				@case ('menubar') {
 					<div brnMenubar>
 						<div brnMenubarMenu [open]="true" [modal]="false">
 							<button brnMenubarTrigger>File</button>
-							<div brnMenuContent *brnMenuPortal><input data-testid="field" name="leak" ngModel /></div>
+							<div brnMenuPopup *brnMenuPortal><input data-testid="field" name="leak" ngModel /></div>
 						</div>
 					</div>
 				}

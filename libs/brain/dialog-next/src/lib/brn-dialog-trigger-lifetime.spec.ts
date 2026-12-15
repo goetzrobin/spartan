@@ -21,14 +21,14 @@ class TestMenuItem {}
 			@if (show()) {
 				<button brnMenuTrigger data-testid="menu-trigger">Menu</button>
 			}
-			<div brnMenuContent *brnMenuPortal data-testid="menu">
+			<div brnMenuPopup *brnMenuPortal data-testid="menu">
 				<button brnMenuItem brnDialogTrigger [handle]="handle" data-testid="item">Delete...</button>
 				<brn-test-menu-item brnMenuItem brnDialogTrigger [handle]="handle" data-testid="component-item">
 					Rename...
 				</brn-test-menu-item>
 				<ng-container brnSubmenu>
 					<button brnSubmenuTrigger data-testid="submenu-trigger">More</button>
-					<div brnMenuContent *brnMenuPortal data-testid="submenu">
+					<div brnMenuPopup *brnMenuPortal data-testid="submenu">
 						<button brnMenuItem brnDialogTrigger [handle]="handle" data-testid="submenu-item">Archive...</button>
 					</div>
 				</ng-container>
@@ -77,7 +77,7 @@ class PopoverTriggerHost {
 	template: `
 		<div brnMenu>
 			<button brnMenuTrigger data-testid="menu-trigger">Menu</button>
-			<div brnMenuContent *brnMenuPortal data-testid="menu">
+			<div brnMenuPopup *brnMenuPortal data-testid="menu">
 				<button brnMenuItem brnDialogTrigger [handle]="first" data-testid="item">Open</button>
 			</div>
 		</div>

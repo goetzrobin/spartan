@@ -56,11 +56,11 @@ function contextMenuAt(target: Element, x: number, y: number): MouseEvent {
 				<div data-testid="inside"></div>
 			</div>
 			@if (first()) {
-				<div brnMenuContent *brnMenuPortal="let ctx; container: container()" data-testid="menu">
+				<div brnMenuPopup *brnMenuPortal="let ctx; container: container()" data-testid="menu">
 					<div brnMenuItem data-testid="first-item">First item</div>
 				</div>
 			} @else {
-				<div brnMenuContent *brnMenuPortal="let ctx; container: container()" data-testid="menu">
+				<div brnMenuPopup *brnMenuPortal="let ctx; container: container()" data-testid="menu">
 					<div brnMenuItem data-testid="second-item">Second item</div>
 				</div>
 			}

@@ -71,7 +71,7 @@ class InvalidPointerFocusHost {}
 			<div brnContextMenuTrigger data-testid="toolbar" style="height: 60px">
 				<button data-testid="bold">Bold</button>
 			</div>
-			<div brnMenuContent *brnMenuPortal data-testid="menu" style="background: white">
+			<div brnMenuPopup *brnMenuPortal data-testid="menu" style="background: white">
 				<button brnMenuItem data-testid="cut">Cut</button>
 				<button brnMenuItem data-testid="copy">Copy</button>
 			</div>

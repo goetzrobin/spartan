@@ -12,7 +12,7 @@ import { find, get, settle } from './brn-dialog-testing';
 	template: `
 		<div brnMenu>
 			<button brnMenuTrigger data-testid="menu-trigger">Menu</button>
-			<div brnMenuContent *brnMenuPortal data-testid="menu">
+			<div brnMenuPopup *brnMenuPortal data-testid="menu">
 				<button brnMenuItem brnDialogTrigger [handle]="handle" data-testid="item">Delete</button>
 				<button brnMenuItem brnDialogTrigger [handle]="handle" [closeOnClick]="false" data-testid="kept-item">
 					Rename

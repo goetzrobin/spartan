@@ -35,7 +35,7 @@ class RadioIndicatorHost {}
 	template: `
 		<div brnMenu>
 			<button brnMenuTrigger data-testid="open">Open</button>
-			<div brnMenuContent *brnMenuPortal><div brnMenuRadioItem value="a">A</div></div>
+			<div brnMenuPopup *brnMenuPortal><div brnMenuRadioItem value="a">A</div></div>
 		</div>
 	`,
 })
@@ -47,7 +47,7 @@ class RadioItemHost {}
 	template: `
 		<div brnMenu>
 			<button brnMenuTrigger data-testid="open">Open</button>
-			<div brnMenuContent *brnMenuPortal><div brnSubmenuTrigger>More</div></div>
+			<div brnMenuPopup *brnMenuPortal><div brnSubmenuTrigger>More</div></div>
 		</div>
 	`,
 })
@@ -77,7 +77,7 @@ class TriggerHost {}
 	template: `
 		<div brnMenu>
 			<button brnMenuTrigger data-testid="open">Open</button>
-			<div brnMenuContent *brnMenuPortal><div brnMenuGroupLabel>Label</div></div>
+			<div brnMenuPopup *brnMenuPortal><div brnMenuGroupLabel>Label</div></div>
 		</div>
 	`,
 })
@@ -141,7 +141,7 @@ describe('BrnMenu parts out of place', () => {
 	});
 
 	it('throws for a submenu outside a menu [menu-531]', () => {
-		expect(() => render(SubmenuHost)).toThrow('BrnMenu: brnSubmenu must be placed inside the content of a menu.');
+		expect(() => render(SubmenuHost)).toThrow('BrnMenu: brnSubmenu must be placed inside the popup of a menu.');
 	});
 
 	it('throws for a trigger outside a menu [menu-542]', () => {

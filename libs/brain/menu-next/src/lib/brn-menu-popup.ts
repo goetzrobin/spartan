@@ -24,9 +24,9 @@ import { brnMenuKeyAction } from './model/brn-menu-navigation';
 import { brnIsTypeaheadKey } from './model/brn-menu-typeahead';
 
 @Directive({
-	selector: '[brnMenuContent]',
-	exportAs: 'brnMenuContent',
-	providers: [provideBrnPopoverFamily('brnMenu', 'brnMenuContent')],
+	selector: '[brnMenuPopup]',
+	exportAs: 'brnMenuPopup',
+	providers: [provideBrnPopoverFamily('brnMenu')],
 	hostDirectives: [BrnPopoverPopupBase],
 	host: {
 		role: 'menu',
@@ -42,7 +42,7 @@ import { brnIsTypeaheadKey } from './model/brn-menu-typeahead';
 		'(pointerleave)': 'onPointerLeave()',
 	},
 })
-export class BrnMenuContent implements OnDestroy {
+export class BrnMenuPopup implements OnDestroy {
 	public readonly id = input<string | undefined>(undefined);
 	public readonly positionerClass = input<string>(injectBrnPopoverPositionerClass());
 

@@ -12,11 +12,11 @@ import { find, get, settle } from './brn-dialog-testing';
 	template: `
 		<div brnMenu>
 			<button brnMenuTrigger data-testid="menu-trigger">Menu</button>
-			<div brnMenuContent *brnMenuPortal data-testid="menu">
+			<div brnMenuPopup *brnMenuPortal data-testid="menu">
 				<button brnMenuItem brnDialogTrigger [handle]="handle" data-testid="item">Delete...</button>
 				<ng-container brnSubmenu>
 					<button brnSubmenuTrigger data-testid="submenu-trigger">More</button>
-					<div brnMenuContent *brnMenuPortal data-testid="submenu">
+					<div brnMenuPopup *brnMenuPortal data-testid="submenu">
 						<button brnMenuItem brnDialogTrigger [handle]="handle" data-testid="submenu-item">Archive...</button>
 					</div>
 				</ng-container>
@@ -39,7 +39,7 @@ class MenuDialogHost {
 	template: `
 		<div brnMenu>
 			<button brnMenuTrigger data-testid="menu-trigger">Menu</button>
-			<div brnMenuContent *brnMenuPortal data-testid="menu">
+			<div brnMenuPopup *brnMenuPortal data-testid="menu">
 				<button brnMenuItem data-testid="item" (click)="openDialog()">Delete...</button>
 			</div>
 		</div>

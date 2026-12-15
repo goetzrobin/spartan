@@ -12,7 +12,7 @@ const SCROLLED_AWAY = 600;
 		<div #box data-testid="container">
 			<div brnMenu [defaultOpen]="defaultOpen()" [open]="open()" [keepMounted]="keepMounted()">
 				<button brnMenuTrigger data-testid="trigger">Open menu</button>
-				<div brnMenuContent *brnMenuPortal="let ctx; container: box" data-testid="menu">
+				<div brnMenuPopup *brnMenuPortal="let ctx; container: box" data-testid="menu">
 					<div brnMenuItem>Item</div>
 				</div>
 			</div>
@@ -33,7 +33,7 @@ class ContainerHost {
 			<div style="height: 100px"></div>
 			<div brnMenu [modal]="false" side="right">
 				<button brnMenuTrigger data-testid="trigger">Open</button>
-				<div brnMenuContent *brnMenuPortal data-testid="menu">
+				<div brnMenuPopup *brnMenuPortal data-testid="menu">
 					<div brnMenuItem>Item</div>
 				</div>
 			</div>

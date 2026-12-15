@@ -18,13 +18,13 @@ import { BrnContextMenuImports } from '../index';
 			>
 				<button data-testid="inner" style="margin: 80px">Inner</button>
 			</div>
-			<div brnMenuContent *brnMenuPortal aria-label="Actions" data-testid="menu" style="background: white">
+			<div brnMenuPopup *brnMenuPortal aria-label="Actions" data-testid="menu" style="background: white">
 				<div brnMenuItem data-testid="cut" (click)="clicks.push('cut')">Cut</div>
 				<div brnMenuItem data-testid="copy">Copy</div>
 				<div brnMenuCheckboxItem data-testid="wrap">Wrap</div>
 				<ng-container brnSubmenu>
 					<div brnSubmenuTrigger data-testid="more">More</div>
-					<div brnMenuContent *brnMenuPortal data-testid="more-menu">
+					<div brnMenuPopup *brnMenuPortal data-testid="more-menu">
 						<div brnMenuItem data-testid="deep" (click)="clicks.push('deep')">Deep</div>
 					</div>
 				</ng-container>

@@ -22,7 +22,7 @@ const AFTER_EXIT_MS = 400;
 			(openChangeComplete)="completed.push($event)"
 		>
 			<button brnMenuTrigger [id]="triggerId()" data-testid="trigger">Actions</button>
-			<div brnMenuContent *brnMenuPortal [id]="popupId()" data-testid="menu">
+			<div brnMenuPopup *brnMenuPortal [id]="popupId()" data-testid="menu">
 				<div brnMenuItem>Alpha</div>
 			</div>
 		</div>
@@ -56,7 +56,7 @@ class ConformanceHost {
 	template: `
 		<div brnMenu [open]="open()" (openChangeDetails)="details($event)" (openChangeComplete)="completed.push($event)">
 			<button brnMenuTrigger data-testid="trigger">Actions</button>
-			<div brnMenuContent *brnMenuPortal data-testid="menu">
+			<div brnMenuPopup *brnMenuPortal data-testid="menu">
 				<div brnMenuItem>Alpha</div>
 			</div>
 		</div>
@@ -105,7 +105,7 @@ class AwaitingHost {
 			(openChangeComplete)="completed.push($event)"
 		>
 			<button brnMenuTrigger data-testid="trigger">Actions</button>
-			<div brnMenuContent *brnMenuPortal class="held-exit" data-testid="menu">
+			<div brnMenuPopup *brnMenuPortal class="held-exit" data-testid="menu">
 				<div brnMenuItem>Alpha</div>
 			</div>
 		</div>

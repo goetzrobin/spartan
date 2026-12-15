@@ -1,10 +1,10 @@
 import { Directive, booleanAttribute, input } from '@angular/core';
 import { BrnContextMenuTrigger } from '@spartan-ng/brain/context-menu-next';
 import {
-	BrnMenuContent,
 	BrnMenuGroup,
 	BrnMenuGroupLabel,
 	BrnMenuItemShortcut,
+	BrnMenuPopup,
 	BrnMenuSeparator,
 } from '@spartan-ng/brain/menu-next';
 import { BrnPopoverPortal, provideBrnPopoverPositionerClass } from '@spartan-ng/brain/popover-next';
@@ -45,7 +45,7 @@ export class HlmContextMenuPortal {}
 			'z-50 data-anchor-hidden:invisible data-anchor-hidden:transition-none data-anchor-hidden:**:transition-none',
 		),
 	],
-	hostDirectives: [{ directive: BrnMenuContent, inputs: ['id', 'positionerClass'] }],
+	hostDirectives: [{ directive: BrnMenuPopup, inputs: ['id', 'positionerClass'] }],
 	host: { 'data-slot': 'context-menu-content' },
 })
 export class HlmContextMenuContent {
@@ -65,7 +65,7 @@ export class HlmContextMenuContent {
 			'z-50 data-anchor-hidden:invisible data-anchor-hidden:transition-none data-anchor-hidden:**:transition-none',
 		),
 	],
-	hostDirectives: [{ directive: BrnMenuContent, inputs: ['id', 'positionerClass'] }],
+	hostDirectives: [{ directive: BrnMenuPopup, inputs: ['id', 'positionerClass'] }],
 	host: { 'data-slot': 'context-menu-sub-content' },
 })
 export class HlmContextMenuSubContent {

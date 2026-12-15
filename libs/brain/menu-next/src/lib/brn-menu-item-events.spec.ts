@@ -16,7 +16,7 @@ import { find, focused, get, settle } from './brn-menu-testing';
 	template: `
 		<div brnMenu [modal]="false">
 			<button brnMenuTrigger data-testid="trigger">Open</button>
-			<div brnMenuContent *brnMenuPortal data-testid="menu">
+			<div brnMenuPopup *brnMenuPortal data-testid="menu">
 				<div
 					brnMenuCheckboxItem
 					data-testid="checkbox"
@@ -124,7 +124,7 @@ describe('BrnMenu change details', () => {
 	template: `
 		<div brnMenu [modal]="false" [open]="true" [highlightItemOnHover]="false">
 			<button brnMenuTrigger>Open</button>
-			<div brnMenuContent *brnMenuPortal>
+			<div brnMenuPopup *brnMenuPortal>
 				<input aria-label="Start" data-testid="start" />
 				<div
 					brnMenuItem
@@ -181,7 +181,7 @@ describe('BrnMenu item press', () => {
 	template: `
 		<div brnMenu [modal]="false" [finalFocus]="false">
 			<button brnMenuTrigger data-testid="trigger">Open</button>
-			<div brnMenuContent *brnMenuPortal data-testid="menu">
+			<div brnMenuPopup *brnMenuPortal data-testid="menu">
 				<div brnMenuItem data-testid="item" (click)="editor.focus()">Focus editor</div>
 			</div>
 		</div>
@@ -216,7 +216,7 @@ describe('BrnMenu item that moves focus', () => {
 	template: `
 		<div brnMenu [modal]="false" (openChangeDetails)="changes.push($event)">
 			<button brnMenuTrigger data-testid="trigger">Open</button>
-			<div brnMenuContent *brnMenuPortal data-testid="menu">
+			<div brnMenuPopup *brnMenuPortal data-testid="menu">
 				<div brnMenuItem data-testid="item" (click)="clicks.push($event)">Item</div>
 			</div>
 		</div>

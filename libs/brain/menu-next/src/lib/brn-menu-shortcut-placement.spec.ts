@@ -19,7 +19,7 @@ class KeysInTemplate {}
 	template: `
 		<div brnMenu [modal]="false">
 			<button brnMenuTrigger data-testid="trigger">Edit</button>
-			<div brnMenuContent *brnMenuPortal data-testid="menu">
+			<div brnMenuPopup *brnMenuPortal data-testid="menu">
 				<button brnMenuItem data-testid="undo">
 					Undo
 					<span brnMenuItemShortcut id="">⌘Z</span>

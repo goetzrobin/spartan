@@ -114,9 +114,9 @@ export class BrnSubmenu {
 		const parent = inject(BrnMenuState, { skipSelf: true, optional: true });
 		if (parent === null) {
 			throw new Error(
-				'BrnMenu: brnSubmenu must be placed inside the content of a menu. ' +
+				'BrnMenu: brnSubmenu must be placed inside the popup of a menu. ' +
 					'A submenu opens from an item of its parent menu. ' +
-					'Fix: move `brnSubmenu` into the content of a `brnMenu`.',
+					'Fix: move `brnSubmenu` into the popup of a `brnMenu`.',
 			);
 		}
 		this._state.configure({
