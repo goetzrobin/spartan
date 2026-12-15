@@ -26,7 +26,7 @@ import {
 	brnUnregister,
 	toBrnTriggerId,
 } from '@spartan-ng/brain/popover-next';
-import { injectBrnHoverCardConfig } from './brn-hover-card-config';
+import { injectBrnHoverCardSettings } from './brn-hover-card-config';
 
 @Directive({
 	selector: '[brnHoverCardTrigger]',
@@ -44,7 +44,6 @@ import { injectBrnHoverCardConfig } from './brn-hover-card-config';
 })
 export class BrnHoverCardTrigger<Payload = unknown> implements OnChanges, OnInit, OnDestroy {
 	public readonly id = input<string | undefined>(undefined);
-	private readonly _config = injectBrnHoverCardConfig();
 	public readonly disabled = input<boolean, unknown>(false, { transform: booleanAttribute });
 	public readonly delay = input<number | undefined, unknown>(undefined, {
 		transform: brnOptionalMilliseconds('delay'),
@@ -52,10 +51,7 @@ export class BrnHoverCardTrigger<Payload = unknown> implements OnChanges, OnInit
 	public readonly closeDelay = input<number | undefined, unknown>(undefined, {
 		transform: brnOptionalMilliseconds('closeDelay'),
 	});
-	public readonly settings = {
-		delay: computed(() => this.delay() ?? this._config.delay),
-		closeDelay: computed(() => this.closeDelay() ?? this._config.closeDelay),
-	};
+	public readonly settings = injectBrnHoverCardSettings(this);
 	public readonly handle = input<BrnPopoverHandle<Payload> | undefined>(undefined);
 	public readonly payload = input<Payload | undefined>(undefined);
 

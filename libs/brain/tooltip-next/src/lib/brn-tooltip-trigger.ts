@@ -28,7 +28,7 @@ import {
 import { brnTooltipOf } from './brn-tooltip';
 import { brnRunTooltipTriggerCommand, type BrnTooltipTriggerCommandHost } from './brn-tooltip-trigger-commands';
 import { brnTooltipTriggerAt, type BrnTooltipTriggerRef, brnTrackTooltipTrigger } from './brn-tooltip-trigger-registry';
-import { BrnTooltipFocusOrigin, injectBrnTooltipConfig } from './brn-tooltip.token';
+import { BrnTooltipFocusOrigin, injectBrnTooltipTriggerSettings } from './brn-tooltip.token';
 import {
 	brnTooltipTriggerKeepsFocus,
 	brnTooltipTriggerLeftTo,
@@ -67,8 +67,6 @@ interface BrnTooltipTriggerCell<Payload> {
 	},
 })
 export class BrnTooltipTrigger<Payload = unknown> implements OnChanges, OnInit, OnDestroy {
-	private readonly _config = injectBrnTooltipConfig();
-
 	public readonly id = input<string | undefined>(undefined);
 	public readonly disabled = input<boolean, unknown>(false, { transform: booleanAttribute });
 	public readonly delay = input<number | undefined, unknown>(undefined, {
@@ -82,6 +80,7 @@ export class BrnTooltipTrigger<Payload = unknown> implements OnChanges, OnInit, 
 	public readonly useTextContent = input<boolean | undefined, unknown>(undefined, {
 		transform: (value: unknown) => (value === undefined ? undefined : booleanAttribute(value)),
 	});
+	public readonly settings = injectBrnTooltipTriggerSettings(this);
 	public readonly handle = input<BrnPopoverHandle<Payload> | undefined>(undefined);
 	public readonly payload = input<Payload | undefined>(undefined);
 
@@ -103,7 +102,7 @@ export class BrnTooltipTrigger<Payload = unknown> implements OnChanges, OnInit, 
 		element: this._element,
 		disabled: () => this.isDisabled(),
 		payload: () => this.payload(),
-		closeDelay: () => this.closeDelay() ?? this._config.closeDelay,
+		closeDelay: () => this.settings.closeDelay(),
 		press: (): BrnTriggerPress => (this.closeOnClick() ? 'closes' : 'ignored'),
 	};
 
@@ -115,8 +114,9 @@ export class BrnTooltipTrigger<Payload = unknown> implements OnChanges, OnInit, 
 		return active !== null && active === this._registered();
 	});
 	public readonly hasOverflow = computed(() => this.showOnOverflow() && brnTooltipTriggerOverflowing(this._state()));
-	private readonly _textContent = computed(() => this.useTextContent() ?? this._config.useTextContent);
-	public readonly text = computed(() => (this._textContent() ? brnTooltipTriggerText(this._state()) : undefined));
+	public readonly text = computed(() =>
+		this.settings.useTextContent() ? brnTooltipTriggerText(this._state()) : undefined,
+	);
 	public readonly keepsFocus = computed(() => brnTooltipTriggerKeepsFocus(this._state()));
 	private readonly _untrack = brnTrackTooltipTrigger(this._element, this);
 
@@ -236,7 +236,7 @@ export class BrnTooltipTrigger<Payload = unknown> implements OnChanges, OnInit, 
 		return {
 			disabled: this.isDisabled(),
 			showOnOverflow: this.showOnOverflow(),
-			textContent: this._textContent() && this.payload() === undefined,
+			textContent: this.settings.useTextContent() && this.payload() === undefined,
 			active: this._active(),
 			openedByHover: this._tooltip()?.openedByHover() === true,
 			tooltipOpen: this._tooltip()?.isOpen() === true,
@@ -256,7 +256,7 @@ export class BrnTooltipTrigger<Payload = unknown> implements OnChanges, OnInit, 
 			trigger: this._registered(),
 			tooltip: this._tooltip(),
 			popover: this._popover(),
-			delay: () => this.delay() ?? this._config.delay,
+			delay: () => this.settings.delay(),
 			open: (trigger) => {
 				this._owner()?.open(trigger);
 			},

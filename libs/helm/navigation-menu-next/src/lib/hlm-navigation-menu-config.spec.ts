@@ -166,8 +166,27 @@ async function opensSoon(fixture: ComponentFixture<unknown>): Promise<boolean> {
 	return find('content') !== null;
 }
 
+function leave(id: string): void {
+	get(id).dispatchEvent(new PointerEvent('pointerleave', { bubbles: true, pointerType: 'mouse' }));
+}
+
+async function closesSoon(fixture: ComponentFixture<unknown>): Promise<boolean> {
+	const end = performance.now() + SOON_MS;
+	while (performance.now() < end && find('content') !== null) {
+		await new Promise<void>((resolve) => {
+			requestAnimationFrame(() => {
+				resolve();
+			});
+		});
+		fixture.detectChanges();
+	}
+	return find('content') === null;
+}
+
 const brainSlow = provideBrnNavigationMenuConfig({ delay: 5000 });
+const brainFast = provideBrnNavigationMenuConfig({ delay: 10 });
 const helmFast = provideHlmNavigationMenuConfig({ delay: 10 });
+const helmSlow = provideHlmNavigationMenuConfig({ delay: 5000 });
 
 describe.each([
 	{ mode: 'zoneless', detection: provideZonelessChangeDetection() },
@@ -195,6 +214,12 @@ describe.each([
 		{ host: MenuHost, opens: true, providers: [helmFast, brainSlow], rule: 'helm delay over brain delay, reversed' },
 		{ host: SetInputsHost, opens: false, providers: [helmFast], rule: 'the delay input over the helm delay' },
 		{ host: UnsetInputsHost, opens: true, providers: [brainSlow, helmFast], rule: 'the helm delay without an input' },
+		{
+			host: UnsetInputsHost,
+			opens: false,
+			providers: [brainFast, helmSlow],
+			rule: 'a long helm delay without an input',
+		},
 		{ host: MenuHost, opens: false, providers: [brainSlow], rule: 'the brain delay without a helm delay' },
 	])('takes $rule', async ({ host, opens, providers }) => {
 		TestBed.configureTestingModule({ providers: [detection, ...providers] });
@@ -220,6 +245,23 @@ describe.each([
 		const fixture = TestBed.createComponent<unknown>(host);
 		await settle(fixture);
 		expect(get('root').getAttribute('data-orientation')).toBe(orientation);
+		fixture.destroy();
+	});
+
+	it('puts the helm close delay over the brain close delay', async () => {
+		TestBed.configureTestingModule({
+			providers: [
+				detection,
+				provideBrnNavigationMenuConfig({ closeDelay: 5000 }),
+				provideHlmNavigationMenuConfig({ delay: 10, closeDelay: 20 }),
+			],
+		});
+		const fixture = TestBed.createComponent(MenuHost);
+		await settle(fixture);
+		enter('trigger');
+		expect(await opensSoon(fixture)).toBe(true);
+		leave('trigger');
+		expect(await closesSoon(fixture)).toBe(true);
 		fixture.destroy();
 	});
 

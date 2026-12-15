@@ -1,4 +1,4 @@
-import type { Provider } from '@angular/core';
+import { type Provider, type Signal, computed } from '@angular/core';
 import { type BrnConfigLayer, brnLayeredConfig } from '@spartan-ng/brain/core';
 
 export interface BrnHoverCardConfig {
@@ -20,4 +20,22 @@ export function provideBrnHoverCardConfigLayer(layer: () => BrnConfigLayer<BrnHo
 
 export function injectBrnHoverCardConfig(): BrnHoverCardConfig {
 	return hoverCardConfig.inject();
+}
+
+export interface BrnHoverCardInputs {
+	delay(): number | undefined;
+	closeDelay(): number | undefined;
+}
+
+export interface BrnHoverCardSettings {
+	readonly delay: Signal<number>;
+	readonly closeDelay: Signal<number>;
+}
+
+export function injectBrnHoverCardSettings(inputs: BrnHoverCardInputs): BrnHoverCardSettings {
+	const config = injectBrnHoverCardConfig();
+	return {
+		delay: computed(() => inputs.delay() ?? config.delay),
+		closeDelay: computed(() => inputs.closeDelay() ?? config.closeDelay),
+	};
 }

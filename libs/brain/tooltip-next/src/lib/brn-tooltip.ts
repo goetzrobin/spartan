@@ -28,7 +28,7 @@ import {
 import { type BrnTooltipCursorAxis, brnTooltipCursorAnchor } from './brn-tooltip-cursor';
 import { brnTooltipFollowsHover, brnTooltipInstant, brnTooltipOpenedVia } from './brn-tooltip-model';
 import { type BrnTooltipTriggerRef, brnTooltipTriggerAt } from './brn-tooltip-trigger-registry';
-import { BrnTooltipGroup, type BrnTooltipGroupMember, injectBrnTooltipConfig } from './brn-tooltip.token';
+import { BrnTooltipGroup, type BrnTooltipGroupMember, injectBrnTooltipSettings } from './brn-tooltip.token';
 import {
 	type BrnTooltipCursorCommand,
 	type BrnTooltipCursorEvent,
@@ -84,12 +84,12 @@ export class BrnTooltip implements OnChanges, BrnTooltipGroupMember, BrnPopoverA
 		transform: (value: unknown) => (value === undefined ? undefined : booleanAttribute(value)),
 	});
 
+	public readonly settings = injectBrnTooltipSettings(this);
 	public readonly trackCursorAxis = input<BrnTooltipCursorAxis>('none');
 
 	private readonly _popover = inject(BrnPopover);
 	private readonly _destroyRef = inject(DestroyRef);
 	private readonly _group = inject(BrnTooltipGroup, { optional: true });
-	private readonly _config = injectBrnTooltipConfig();
 	private readonly _document = inject(DOCUMENT);
 	private readonly _zone = inject(NgZone);
 	private readonly _cursor = signal(brnTooltipCursorOff<Element>());
@@ -105,9 +105,7 @@ export class BrnTooltip implements OnChanges, BrnTooltipGroupMember, BrnPopoverA
 	public readonly dataInstant = computed(() =>
 		this.trackCursorAxis() === 'none' ? this.instant() : 'tracking-cursor',
 	);
-	public readonly inert = computed(
-		() => this.trackCursorAxis() === 'both' || (this.disableHoverablePopup() ?? this._config.disableHoverablePopup),
-	);
+	public readonly inert = computed(() => this.trackCursorAxis() === 'both' || this.settings.disableHoverablePopup());
 	public readonly activeTrigger = computed<BrnTriggerId | null>(() => {
 		const state = this._popover.api.state();
 		if (state.kind !== 'open') return null;

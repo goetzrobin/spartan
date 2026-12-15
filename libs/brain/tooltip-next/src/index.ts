@@ -29,6 +29,8 @@ export {
 	provideBrnTooltipConfigLayer,
 	provideBrnTooltipGroup,
 	type BrnTooltipConfig,
+	type BrnTooltipSettings,
+	type BrnTooltipTriggerSettings,
 } from './lib/brn-tooltip.token';
 
 export const BrnTooltipImports = [

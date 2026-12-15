@@ -133,8 +133,27 @@ async function opensSoon(fixture: ComponentFixture<unknown>): Promise<boolean> {
 	return find('content') !== null;
 }
 
+function leave(id: string): void {
+	get(id).dispatchEvent(new PointerEvent('pointerleave', { bubbles: true, pointerType: 'mouse' }));
+}
+
+async function closesSoon(fixture: ComponentFixture<unknown>): Promise<boolean> {
+	const end = performance.now() + SOON_MS;
+	while (performance.now() < end && find('content') !== null) {
+		await new Promise<void>((resolve) => {
+			requestAnimationFrame(() => {
+				resolve();
+			});
+		});
+		fixture.detectChanges();
+	}
+	return find('content') === null;
+}
+
 const brainSlow = provideBrnHoverCardConfig({ delay: 5000 });
+const brainFast = provideBrnHoverCardConfig({ delay: 10 });
 const helmFast = provideHlmHoverCardConfig({ delay: 10 });
+const helmSlow = provideHlmHoverCardConfig({ delay: 5000 });
 
 describe.each([
 	{ mode: 'zoneless', detection: provideZonelessChangeDetection() },
@@ -173,6 +192,13 @@ describe.each([
 		{ trigger: 'unset', opens: true, providers: [helmFast], rule: 'the helm delay for an undefined input' },
 		{ trigger: 'empty', opens: true, providers: [helmFast], rule: 'the helm delay for a null input' },
 		{
+			trigger: 'unset',
+			opens: false,
+			providers: [brainFast, helmSlow],
+			rule: 'a long helm delay for an undefined input',
+		},
+		{ trigger: 'empty', opens: false, providers: [brainFast, helmSlow], rule: 'a long helm delay for a null input' },
+		{
 			trigger: 'trigger',
 			opens: true,
 			providers: [provideBrnHoverCardConfig({ delay: 10 })],
@@ -184,6 +210,23 @@ describe.each([
 		await settle(fixture);
 		enter(trigger);
 		expect(await opensSoon(fixture)).toBe(opens);
+		fixture.destroy();
+	});
+
+	it('puts the helm close delay over the brain close delay', async () => {
+		TestBed.configureTestingModule({
+			providers: [
+				detection,
+				provideBrnHoverCardConfig({ closeDelay: 5000 }),
+				provideHlmHoverCardConfig({ delay: 10, closeDelay: 20 }),
+			],
+		});
+		const fixture = TestBed.createComponent(TriggersHost);
+		await settle(fixture);
+		enter('trigger');
+		expect(await opensSoon(fixture)).toBe(true);
+		leave('trigger');
+		expect(await closesSoon(fixture)).toBe(true);
 		fixture.destroy();
 	});
 

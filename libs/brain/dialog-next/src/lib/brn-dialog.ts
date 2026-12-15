@@ -19,6 +19,7 @@ import {
 	type BrnDialogTriggerRemoved,
 	brnDialogOwnerRemoved,
 	injectBrnDialogConfig,
+	injectBrnDialogSettings,
 } from './brn-dialog-config';
 import {
 	BRN_DIALOG_BACKDROP_DEFAULTS,
@@ -62,7 +63,6 @@ function optionalBoolean(value: unknown): boolean | undefined {
 })
 export class BrnDialog {
 	private readonly _popover = inject(BrnPopover);
-	private readonly _config = injectBrnDialogConfig();
 	private readonly _nesting = inject(BrnDialogNesting);
 	public readonly disablePointerDismissal = input<boolean | undefined, unknown>(undefined, {
 		transform: optionalBoolean,
@@ -71,12 +71,7 @@ export class BrnDialog {
 	public readonly initialFocus = input<BrnInitialFocus>(true);
 	public readonly dialogRole = input<BrnDialogRole | undefined>(undefined);
 	public readonly triggerRemoved = input<BrnDialogTriggerRemoved | undefined>(undefined);
-	public readonly settings = {
-		disablePointerDismissal: computed(() => this.disablePointerDismissal() ?? this._config.disablePointerDismissal),
-		closeOnEscape: computed(() => this.closeOnEscape() ?? this._config.closeOnEscape),
-		role: computed(() => this.dialogRole() ?? this._config.role),
-		triggerRemoved: computed(() => this.triggerRemoved() ?? this._config.triggerRemoved),
-	};
+	public readonly settings = injectBrnDialogSettings(this);
 
 	public readonly api = this._popover.api;
 	public readonly isOpen = this._popover.isOpen;

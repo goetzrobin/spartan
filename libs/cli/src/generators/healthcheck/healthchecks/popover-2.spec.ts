@@ -349,6 +349,8 @@ describe('popover 2.0 healthcheck', () => {
 		['an array', '', `const configs: BrnPopoverConfig[] = [];`],
 		['a union', '', `let config: BrnPopoverConfig | null = null;`],
 		['a parameter', '', `const read = (value: BrnPopoverConfig) => value.align;`],
+		['a parameter with a default', '', `const read = (value: BrnPopoverConfig = {}) => value.align;`],
+		['a member of a type', '', `type Options = { name: string, config: BrnPopoverConfig, open: boolean };`],
 	])('reports the config type that it does not change: %s', async (_form, imports, code) => {
 		const file = 'libs/my-lib/src/reported-config.ts';
 		const source = `${imports || `import type { BrnPopoverConfig } from '@spartan-ng/brain/popover';`}\n${code}\n`;
@@ -357,6 +359,23 @@ describe('popover 2.0 healthcheck', () => {
 		expect(rowsFound(source)).toEqual(['sym-config-type']);
 		await fix();
 		expect(tree.read(file, 'utf-8')).toBe(source);
+	});
+
+	it.each([
+		['an arrow function', `const read = (value: BrnPopoverConfig) => value.align;`, true],
+		['a later, optional parameter', `function read(id: string, value?: BrnPopoverConfig) {}`, true],
+		['a union', `const read = (value: BrnPopoverConfig | null) => value?.align;`, true],
+		['a constructor', `class Reader { constructor(private readonly config: BrnPopoverConfig) {} }`, true],
+		['a default value', `const read = (value: BrnPopoverConfig = {}) => value.align;`, false],
+		['a return type', `const make = (): BrnPopoverConfig => ({ align: 'start' });`, false],
+		['a member of a type', `type Options = { name: string, config: BrnPopoverConfig, open: boolean };`, false],
+	])('reports a parameter that compiles in 2.0 as a warning: %s', (_form, code, warning) => {
+		const source = `import type { BrnPopoverConfig } from '@spartan-ng/brain/popover';\n${code}\n`;
+		expect(findPopoverMigrations(source).map((finding) => finding.warning)).toEqual([warning]);
+	});
+
+	it('does not report a re-export of the config type', () => {
+		expect(rowsFound(`export type { BrnPopoverConfig } from '@spartan-ng/brain/popover';`)).toEqual([]);
 	});
 
 	it('does not report the plain import or a partial config type', () => {

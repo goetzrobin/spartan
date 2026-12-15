@@ -23,7 +23,7 @@ interface Edit {
 	text: string;
 }
 
-type Add = (row: string, offset: number, found: string, edits?: Edit[]) => void;
+type Add = (row: string, offset: number, found: string, edits?: Edit[], warning?: boolean) => void;
 
 export interface PopoverFinding {
 	row: string;
@@ -32,6 +32,8 @@ export interface PopoverFinding {
 	found: string;
 	/** Present when the health check can make the change itself. */
 	edits?: Edit[];
+	/** True when the code compiles in 2.0, so the user only has to check it. */
+	warning: boolean;
 }
 
 const rows = new Map((map.rows as MigrationRow[]).map((row) => [row.id, row]));
@@ -135,8 +137,8 @@ const rename = (attribute: TemplateAttribute, to: string): Edit => ({
 
 export function findPopoverMigrations(text: string): PopoverFinding[] {
 	const findings: PopoverFinding[] = [];
-	const add = (row: string, offset: number, found: string, edits?: Edit[]) =>
-		findings.push({ row, line: lineOf(text, offset), found, edits });
+	const add = (row: string, offset: number, found: string, edits?: Edit[], warning = false) =>
+		findings.push({ row, line: lineOf(text, offset), found, edits, warning });
 
 	const refs = new Map<string, 'brain' | 'helm'>();
 	const contexts = new Set<string>();
@@ -363,9 +365,11 @@ function configTypes(text: string, add: Add): void {
 		match.index,
 		match.index + match[0].length,
 	]);
+	const exports = [...text.matchAll(/\bexport\s+(?:type\s+)?\{[^}]*\}/g)];
 	for (const use of text.matchAll(/(?<![\w$]|\bPartial\s*<\s*)BrnPopoverConfig(?![\w$])/g)) {
 		const end = use.index + use[0].length;
 		const after = text.slice(end);
+		if (exports.some((match) => use.index > match.index && use.index < match.index + match[0].length)) continue;
 		if (imports.some(([from, to]) => use.index > from && use.index < to)) {
 			if (/^\s+as\s/.test(after)) add('sym-config-type', use.index, use[0]);
 			continue;
@@ -375,13 +379,24 @@ function configTypes(text: string, add: Add): void {
 		);
 		const value = /^\s*=(?![=>])\s*/.exec(after);
 		if (!isVariable || value === null) {
-			add('sym-config-type', use.index, use[0]);
+			add('sym-config-type', use.index, use[0], undefined, isRequiredParameter(text, use.index, end));
 			continue;
 		}
 		add('sym-config-type', use.index, use[0], [{ start: use.index, end, text: `Partial<${use[0]}>` }]);
 		const start = end + value[0].length;
 		if (text[start] === '{') renameOffsetKeys(text, start + 1, closingOf(text, start + 1, '{', '}'), add);
 	}
+}
+
+/** A parameter without a default value: its function only reads the config, so the type still fits. */
+function isRequiredParameter(text: string, start: number, end: number): boolean {
+	if (!/[\w$]\??\s*:\s*$/.test(text.slice(0, start)) || /^[^,)]*=/.test(text.slice(end))) return false;
+	let depth = 0;
+	for (let index = start - 1; index >= 0; index--) {
+		if (/[)\]}]/.test(text[index])) depth++;
+		if (/[([{]/.test(text[index]) && depth-- === 0) return text[index] === '(';
+	}
+	return false;
 }
 
 /** A <form> opened before the offset and not closed yet, in the same file. */
@@ -438,7 +453,8 @@ export const popover2Healthcheck: Healthcheck = {
 			const contents = isMigratable(file) ? tree.read(file, 'utf-8') : null;
 			if (!contents || !contents.toLowerCase().includes('popover')) return;
 			for (const finding of findPopoverMigrations(contents)) {
-				failure(describePopoverFinding(file, finding), HealthcheckSeverity.Error, finding.edits !== undefined);
+				const severity = finding.warning ? HealthcheckSeverity.Warning : HealthcheckSeverity.Error;
+				failure(describePopoverFinding(file, finding), severity, finding.edits !== undefined);
 			}
 		});
 	},

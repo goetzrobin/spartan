@@ -10,7 +10,12 @@ import {
 } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { BrnPopoverImports, injectBrnPopover, provideBrnPopoverConfig } from '@spartan-ng/brain/popover-next';
-import { BrnTooltip, createBrnTooltipHandle, provideBrnTooltipConfig } from '@spartan-ng/brain/tooltip-next';
+import {
+	BrnTooltip,
+	BrnTooltipTrigger,
+	createBrnTooltipHandle,
+	provideBrnTooltipConfig,
+} from '@spartan-ng/brain/tooltip-next';
 import { HlmPopoverImports } from '@spartan-ng/helm/popover-next';
 import { HlmTooltipImports, provideHlmTooltipConfig } from '../index';
 
@@ -80,6 +85,7 @@ class ConfigHost {}
 			</div>
 			<button hlmTooltipTrigger [handle]="_handle" data-testid="second">Second</button>
 			<button hlmTooltipTrigger [handle]="_handle" delay="5000" data-testid="slow">Slow</button>
+			<button hlmTooltipTrigger [handle]="_handle" [delay]="null" data-testid="empty">Empty</button>
 		</div>
 	`,
 })
@@ -316,6 +322,36 @@ describe.each([
 		await settle(fixture);
 		enter(trigger);
 		expect(await opensSoon(fixture, 'second-content')).toBe(opens);
+		fixture.destroy();
+	});
+
+	it('takes a long helm delay for a null input', async () => {
+		TestBed.configureTestingModule({
+			providers: [detection, provideBrnTooltipConfig({ delay: 10 }), provideHlmTooltipConfig({ delay: 5000 })],
+		});
+		const fixture = TestBed.createComponent(TriggersHost);
+		await settle(fixture);
+		enter('empty');
+		expect(await opensSoon(fixture, 'second-content')).toBe(false);
+		fixture.destroy();
+	});
+
+	it('shows the values that apply in the settings of the trigger and the root', async () => {
+		TestBed.configureTestingModule({
+			providers: [
+				detection,
+				provideHlmTooltipConfig({ delay: 10, closeDelay: 20, useTextContent: true, disableHoverablePopup: true }),
+			],
+		});
+		const fixture = TestBed.createComponent(TriggersHost);
+		await settle(fixture);
+		const settingsOf = (id: string) =>
+			fixture.debugElement.query((node) => node.nativeElement === get(id)).injector.get(BrnTooltipTrigger).settings;
+		const first = settingsOf('first');
+		expect([first.delay(), first.closeDelay(), first.useTextContent()]).toEqual([10, 20, true]);
+		expect(settingsOf('slow').delay()).toBe(5000);
+		const root = fixture.debugElement.query((node) => node.providerTokens.includes(BrnTooltip));
+		expect(root.injector.get(BrnTooltip).settings.disableHoverablePopup()).toBe(true);
 		fixture.destroy();
 	});
 

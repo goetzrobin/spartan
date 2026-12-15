@@ -1,4 +1,4 @@
-import { type Injector, type Provider, runInInjectionContext } from '@angular/core';
+import { type Injector, type Provider, type Signal, computed, runInInjectionContext } from '@angular/core';
 import { brnConfig } from '@spartan-ng/brain/core';
 import type { BrnOwnerRemoved, BrnPopoverBehavior, BrnPopoverContainer } from '@spartan-ng/brain/popover-next';
 
@@ -49,4 +49,28 @@ export function injectBrnDialogConfig(): BrnDialogConfig {
 
 export function brnDialogConfigOf(injector: Injector): BrnDialogConfig {
 	return runInInjectionContext(injector, injectBrnDialogConfig);
+}
+
+export interface BrnDialogInputs {
+	disablePointerDismissal(): boolean | undefined;
+	closeOnEscape(): boolean | undefined;
+	dialogRole(): BrnDialogRole | undefined;
+	triggerRemoved(): BrnDialogTriggerRemoved | undefined;
+}
+
+export interface BrnDialogSettings {
+	readonly disablePointerDismissal: Signal<boolean>;
+	readonly closeOnEscape: Signal<boolean>;
+	readonly role: Signal<BrnDialogRole>;
+	readonly triggerRemoved: Signal<BrnDialogTriggerRemoved>;
+}
+
+export function injectBrnDialogSettings(inputs: BrnDialogInputs): BrnDialogSettings {
+	const config = injectBrnDialogConfig();
+	return {
+		disablePointerDismissal: computed(() => inputs.disablePointerDismissal() ?? config.disablePointerDismissal),
+		closeOnEscape: computed(() => inputs.closeOnEscape() ?? config.closeOnEscape),
+		role: computed(() => inputs.dialogRole() ?? config.role),
+		triggerRemoved: computed(() => inputs.triggerRemoved() ?? config.triggerRemoved),
+	};
 }

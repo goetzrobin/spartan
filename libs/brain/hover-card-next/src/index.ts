@@ -19,6 +19,7 @@ export {
 	provideBrnHoverCardConfig,
 	provideBrnHoverCardConfigLayer,
 	type BrnHoverCardConfig,
+	type BrnHoverCardSettings,
 } from './lib/brn-hover-card-config';
 export {
 	BrnHoverCardArrow,

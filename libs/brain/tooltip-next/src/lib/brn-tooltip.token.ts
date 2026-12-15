@@ -5,6 +5,7 @@ import {
 	NgZone,
 	type OnDestroy,
 	type Provider,
+	type Signal,
 	computed,
 	inject,
 	signal,
@@ -132,6 +133,36 @@ export function provideBrnTooltipConfig(config: Partial<BrnTooltipConfig>): Prov
 
 export function injectBrnTooltipConfig(): BrnTooltipConfig {
 	return tooltipConfig.inject();
+}
+
+export interface BrnTooltipSettings {
+	readonly disableHoverablePopup: Signal<boolean>;
+}
+
+export function injectBrnTooltipSettings(inputs: { disableHoverablePopup(): boolean | undefined }): BrnTooltipSettings {
+	const config = injectBrnTooltipConfig();
+	return { disableHoverablePopup: computed(() => inputs.disableHoverablePopup() ?? config.disableHoverablePopup) };
+}
+
+export interface BrnTooltipTriggerInputs {
+	delay(): number | undefined;
+	closeDelay(): number | undefined;
+	useTextContent(): boolean | undefined;
+}
+
+export interface BrnTooltipTriggerSettings {
+	readonly delay: Signal<number>;
+	readonly closeDelay: Signal<number>;
+	readonly useTextContent: Signal<boolean>;
+}
+
+export function injectBrnTooltipTriggerSettings(inputs: BrnTooltipTriggerInputs): BrnTooltipTriggerSettings {
+	const config = injectBrnTooltipConfig();
+	return {
+		delay: computed(() => inputs.delay() ?? config.delay),
+		closeDelay: computed(() => inputs.closeDelay() ?? config.closeDelay),
+		useTextContent: computed(() => inputs.useTextContent() ?? config.useTextContent),
+	};
 }
 
 @Injectable({ providedIn: 'root' })

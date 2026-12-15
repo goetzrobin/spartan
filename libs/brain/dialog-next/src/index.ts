@@ -29,6 +29,7 @@ export {
 	provideBrnDialogConfig,
 	type BrnDialogConfig,
 	type BrnDialogRole,
+	type BrnDialogSettings,
 	type BrnDialogTriggerRemoved,
 } from './lib/brn-dialog-config';
 export {

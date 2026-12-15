@@ -72,7 +72,7 @@
 			"from": null,
 			"to": "a delay of null means not set",
 			"by": "notice",
-			"note": "A trigger whose delay or closeDelay is null or undefined takes the value from the config, or the default when no config sets it."
+			"note": "A trigger whose delay or closeDelay is null or undefined takes the value from the config, or the default when no config sets it. Before, null meant no delay: under a config with a closeDelay of 300, null now closes after 300 ms. Write 0 for no delay."
 		},
 		{
 			"id": "config-group",
