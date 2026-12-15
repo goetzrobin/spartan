@@ -30,7 +30,7 @@ describe('a toggle group whose inputs have no value', () => {
 		fixture.componentInstance.options.set(options);
 		fixture.detectChanges();
 		expect(document.querySelector('[data-testid="group"]')?.hasAttribute('data-multiple')).toBe(result);
-		expect(fixture.componentInstance.group().loopsFocus()).toBe(result);
+		expect(fixture.componentInstance.group().settings.loopFocus()).toBe(result);
 		const toggle = document.querySelector<HTMLElement>('[data-testid="toggle"]');
 		expect(toggle?.getAttribute('aria-pressed')).toBe('true');
 		toggle?.click();
