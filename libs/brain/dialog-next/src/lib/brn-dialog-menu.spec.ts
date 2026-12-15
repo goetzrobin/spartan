@@ -23,7 +23,7 @@ import { find, get, settle } from './brn-dialog-testing';
 			<div brnDialogPopup *brnDialogPortal data-testid="dialog" style="position: fixed; top: 100px; left: 100px">
 				<div brnPopover>
 					<button brnPopoverTrigger data-testid="popover-trigger">Open popover</button>
-					<div brnPopoverContent *brnPopoverPortal data-testid="popover">
+					<div brnPopoverPopup *brnPopoverPortal data-testid="popover">
 						<button brnDialogClose data-testid="close-all">Close all</button>
 					</div>
 				</div>

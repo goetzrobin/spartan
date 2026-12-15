@@ -19,12 +19,12 @@ import { brnChangeDetectionModes } from './brn-popover-test-modes';
 				<button brnPopoverClose id="close-outside">Close</button>
 				@switch (template()) {
 					@case ('first') {
-						<div brnPopoverContent *brnPopoverPortal="let ctx" data-testid="first">
+						<div brnPopoverPopup *brnPopoverPortal="let ctx" data-testid="first">
 							<button id="first-button">First</button>
 						</div>
 					}
 					@case ('second') {
-						<div brnPopoverContent *brnPopoverPortal="let ctx" data-testid="second">Second</div>
+						<div brnPopoverPopup *brnPopoverPortal="let ctx" data-testid="second">Second</div>
 					}
 				}
 			</div>
@@ -45,7 +45,7 @@ class SwapHost {
 	template: `
 		<div brnPopover [open]="open()" (openChangeComplete)="completed.push($event)">
 			<button brnPopoverTrigger id="trigger">Open</button>
-			<div brnPopoverContent *brnPopoverPortal="let ctx" data-testid="first">First</div>
+			<div brnPopoverPopup *brnPopoverPortal="let ctx" data-testid="first">First</div>
 		</div>
 	`,
 })

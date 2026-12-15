@@ -44,7 +44,7 @@ class SiblingsHost {
 			(openChangeDetails)="popoverChanges.push($event.open + ':' + $event.reason)"
 			(openChange)="popoverOpen.set($event)"
 		>
-			<div brnPopoverContent *brnPopoverPortal data-testid="popover" style="position: fixed; top: 300px; left: 300px">
+			<div brnPopoverPopup *brnPopoverPortal data-testid="popover" style="position: fixed; top: 300px; left: 300px">
 				Popover
 			</div>
 		</div>
@@ -62,7 +62,7 @@ class NestedThenPopoverHost {
 	template: `
 		<div brnPopover defaultOpen>
 			<button brnPopoverTrigger>Popover trigger</button>
-			<div brnPopoverContent *brnPopoverPortal data-testid="popover" style="position: fixed; top: 20px; left: 20px">
+			<div brnPopoverPopup *brnPopoverPortal data-testid="popover" style="position: fixed; top: 20px; left: 20px">
 				<div brnDialog [handle]="handle" [modal]="false">
 					<button brnDialogTrigger [handle]="handle" data-testid="first">Dialog trigger 1</button>
 					<button brnDialogTrigger [handle]="handle" data-testid="second">Dialog trigger 2</button>

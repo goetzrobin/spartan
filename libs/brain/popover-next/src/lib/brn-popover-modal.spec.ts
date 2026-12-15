@@ -9,11 +9,11 @@ import { brnChangeDetectionModes } from './brn-popover-test-modes';
 	template: `
 		<div brnPopover [modal]="modal()">
 			<button brnPopoverTrigger data-testid="trigger">Open</button>
-			<div brnPopoverContent *brnPopoverPortal data-testid="content" [style.width]="wide() ? '100vw' : '200px'">
+			<div brnPopoverPopup *brnPopoverPortal data-testid="content" [style.width]="wide() ? '100vw' : '200px'">
 				<input data-testid="first" />
 				<div brnPopover>
 					<button brnPopoverTrigger data-testid="child-trigger">More</button>
-					<div brnPopoverContent *brnPopoverPortal data-testid="child-content">
+					<div brnPopoverPopup *brnPopoverPortal data-testid="child-content">
 						<button data-testid="child-button">Inner</button>
 					</div>
 				</div>

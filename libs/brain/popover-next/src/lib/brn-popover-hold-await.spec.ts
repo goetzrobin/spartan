@@ -17,7 +17,7 @@ const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, 
 	template: `
 		<div brnPopover [open]="open()" (openChangeDetails)="details($event)" (openChangeComplete)="completed.push($event)">
 			<button brnPopoverTrigger data-testid="trigger">Open</button>
-			<div brnPopoverContent *brnPopoverPortal data-testid="popup">Content</div>
+			<div brnPopoverPopup *brnPopoverPortal data-testid="popup">Content</div>
 		</div>
 	`,
 })
@@ -54,7 +54,7 @@ class ControlledHoldHost {
 			(openChangeComplete)="completed.push($event)"
 		>
 			<button brnPopoverTrigger data-testid="trigger">Open</button>
-			<div brnPopoverContent *brnPopoverPortal class="hold-exit" data-testid="popup">Content</div>
+			<div brnPopoverPopup *brnPopoverPortal class="hold-exit" data-testid="popup">Content</div>
 		</div>
 	`,
 })

@@ -45,7 +45,7 @@ class GuardedHost {
 			<div brnDialogPopup *brnDialogPortal data-testid="dialog" style="position: fixed; top: 100px; left: 100px">
 				<div brnPopover #popover="brnPopover" (openChangeDetails)="$event.open || guard($event)">
 					<button brnPopoverTrigger data-testid="open-popover">Popover</button>
-					<div brnPopoverContent *brnPopoverPortal data-testid="popover">
+					<div brnPopoverPopup *brnPopoverPortal data-testid="popover">
 						<button data-testid="popover-button">In the popover</button>
 					</div>
 				</div>

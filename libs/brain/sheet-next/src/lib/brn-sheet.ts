@@ -19,7 +19,7 @@ export function provideBrnSheetBackdrop(
 	return provideBrnDialogBackdrop(backdropClass, options);
 }
 
-const family = provideBrnPopoverFamily('brnSheet', 'brnSheetPopup');
+const family = provideBrnPopoverFamily('brnSheet');
 
 @Directive({
 	selector: '[brnSheet],brn-sheet',

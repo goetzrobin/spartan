@@ -27,7 +27,7 @@ class ChildForm {
 			<input formControlName="outerField" />
 			<div brnPopover [open]="true">
 				<button brnPopoverTrigger>Open</button>
-				<div brnPopoverContent *brnPopoverPortal>
+				<div brnPopoverPopup *brnPopoverPortal>
 					<input data-testid="unnamed" [(ngModel)]="value" />
 					<form [formGroup]="inner">
 						<div formGroupName="group"><input data-testid="inner-field" formControlName="innerField" /></div>
@@ -52,7 +52,7 @@ class ReactiveOuterHost {
 			<input name="outerField" ngModel />
 			<div brnPopover [open]="true">
 				<button brnPopoverTrigger>Open</button>
-				<div brnPopoverContent *brnPopoverPortal>
+				<div brnPopoverPopup *brnPopoverPortal>
 					<input data-testid="leak" name="leak" ngModel />
 					<form #inner="ngForm">
 						<div ngModelGroup="a">
@@ -76,7 +76,7 @@ class TemplateOuterHost {
 		<form [formGroup]="outer">
 			<div brnPopover>
 				<button brnPopoverTrigger id="bare-trigger">Open</button>
-				<div brnPopoverContent *brnPopoverPortal>
+				<div brnPopoverPopup *brnPopoverPortal>
 					<input formControlName="name" />
 				</div>
 			</div>
@@ -94,7 +94,7 @@ class BareControlNameHost {
 		<form [formGroup]="outer">
 			<div brnPopover [open]="true">
 				<button brnPopoverTrigger>Open</button>
-				<div brnPopoverContent *brnPopoverPortal>
+				<div brnPopoverPopup *brnPopoverPortal>
 					<div [formGroup]="outer">
 						<input data-testid="rejoined" formControlName="name" />
 					</div>

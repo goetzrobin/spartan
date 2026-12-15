@@ -1,6 +1,6 @@
 import { BrnPopover } from './lib/brn-popover';
 import { BrnPopoverArrow } from './lib/brn-popover-arrow';
-import { BrnPopoverClose, BrnPopoverContent, BrnPopoverDescription, BrnPopoverTitle } from './lib/brn-popover-parts';
+import { BrnPopoverClose, BrnPopoverDescription, BrnPopoverPopup, BrnPopoverTitle } from './lib/brn-popover-parts';
 import { BrnPopoverPortal } from './lib/brn-popover-portal';
 import { BrnPopoverRoot } from './lib/brn-popover-root';
 import { BrnPopoverTrigger } from './lib/brn-popover-trigger';
@@ -18,7 +18,7 @@ export type {
 export { BrnPopoverArrow } from './lib/brn-popover-arrow';
 export { BrnIsolateForm, BrnJoinForm, provideBrnPopoverFormIsolation } from './lib/brn-popover-forms';
 export { BrnPopoverHandle, createBrnPopoverHandle, type BrnHandleRegistration } from './lib/brn-popover-handle';
-export { BrnPopoverClose, BrnPopoverContent, BrnPopoverDescription, BrnPopoverTitle } from './lib/brn-popover-parts';
+export { BrnPopoverClose, BrnPopoverDescription, BrnPopoverPopup, BrnPopoverTitle } from './lib/brn-popover-parts';
 export { BrnPopoverPopupBase } from './lib/brn-popover-popup-base';
 export { BRN_POPOVER_CONTAINER, BrnPopoverPortal } from './lib/brn-popover-portal';
 export {
@@ -83,7 +83,7 @@ export const BrnPopoverImports = [
 	BrnPopoverRoot,
 	BrnPopoverTrigger,
 	BrnPopoverPortal,
-	BrnPopoverContent,
+	BrnPopoverPopup,
 	BrnPopoverClose,
 	BrnPopoverTitle,
 	BrnPopoverDescription,

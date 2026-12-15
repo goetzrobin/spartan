@@ -13,7 +13,7 @@ import { brnChangeDetectionModes } from './brn-popover-test-modes';
 		<p data-testid="page">Page</p>
 		<div brnPopover #popover="brnPopover" [modal]="false" (openChangeDetails)="changes.push($event)">
 			<button brnPopoverTrigger data-testid="trigger">Toggle</button>
-			<div brnPopoverContent *brnPopoverPortal data-testid="content">
+			<div brnPopoverPopup *brnPopoverPortal data-testid="content">
 				<button brnPopoverClose data-testid="close">Close</button>
 			</div>
 		</div>

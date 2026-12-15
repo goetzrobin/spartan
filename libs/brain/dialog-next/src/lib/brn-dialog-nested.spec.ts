@@ -149,7 +149,7 @@ class TestSheetContent {}
 		<div brnTestSheet>
 			<button brnPopoverTrigger data-testid="open-sheet">Open</button>
 			<div
-				brnPopoverContent
+				brnPopoverPopup
 				brnTestSheetContent
 				*brnPopoverPortal
 				data-testid="sheet"
@@ -161,7 +161,7 @@ class TestSheetContent {}
 						<div brnTestSheet>
 							<button brnPopoverTrigger data-testid="open-inner">Open inner</button>
 							<div
-								brnPopoverContent
+								brnPopoverPopup
 								brnTestSheetContent
 								*brnPopoverPortal
 								data-testid="inner"

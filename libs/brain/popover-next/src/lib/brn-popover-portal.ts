@@ -35,7 +35,7 @@ function brnMisplacedPortalInput(root: Element | undefined): string | null {
 	if (key === undefined) return null;
 	const value = root.getAttribute(key) ?? '';
 	return (
-		`BrnPopover: ${key}="${value}" landed on the content, not on *brnPopoverPortal. ` +
+		`BrnPopover: ${key}="${value}" landed on the popup, not on *brnPopoverPortal. ` +
 		'The portal reads its inputs only from its own microsyntax. ' +
 		`Fix: write \`*brnPopoverPortal="let ctx; ${key}: '${value}'"\`.`
 	);
@@ -185,9 +185,9 @@ export class BrnPopoverPortal<TContext extends object = object, TPayload = unkno
 		if (isDevMode() && roots.length > 1) {
 			this.unmount();
 			throw new Error(
-				'BrnPopover: the *brnPopoverPortal template must have one top-level element, the content. ' +
+				'BrnPopover: the *brnPopoverPortal template must have one top-level element, the popup. ' +
 					'The portal moves that one element into the overlay. ' +
-					'Fix: wrap the template in one element with `brnPopoverContent`.',
+					'Fix: wrap the template in one element with `brnPopoverPopup`.',
 			);
 		}
 		const misplaced = isDevMode() ? brnMisplacedPortalInput(roots[0]) : null;

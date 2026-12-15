@@ -13,7 +13,7 @@ import {
 import {
 	BRN_POPOVER_FIXED_SIZE,
 	BrnPopoverArrow,
-	BrnPopoverContent,
+	BrnPopoverPopup,
 	BrnPopoverPortal,
 	brnTabbables,
 	provideBrnPopoverFamily,
@@ -36,8 +36,8 @@ export class BrnNavigationMenuPortal {}
 @Directive({
 	selector: '[brnNavigationMenuPopup]',
 	exportAs: 'brnNavigationMenuPopup',
-	providers: [provideBrnPopoverFamily('brnNavigationMenu', 'brnNavigationMenuPopup')],
-	hostDirectives: [{ directive: BrnPopoverContent, inputs: ['id', 'positionerClass'] }],
+	providers: [provideBrnPopoverFamily('brnNavigationMenu')],
+	hostDirectives: [{ directive: BrnPopoverPopup, inputs: ['id', 'positionerClass'] }],
 	host: {
 		'[attr.role]': '"group"',
 		'[attr.data-orientation]': '_menu.orientation()',

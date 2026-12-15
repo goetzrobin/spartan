@@ -26,7 +26,7 @@ function injectHoverCard(part: string): BrnPopover {
 @Directive({
 	selector: '[brnHoverCardPopup]',
 	exportAs: 'brnHoverCardPopup',
-	providers: [provideBrnPopoverFamily('brnHoverCard', 'brnHoverCardPopup')],
+	providers: [provideBrnPopoverFamily('brnHoverCard')],
 	hostDirectives: [BrnPopoverPopupBase],
 	host: {
 		tabindex: '-1',

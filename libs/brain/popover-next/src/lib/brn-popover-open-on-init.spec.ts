@@ -24,7 +24,7 @@ class OpenOnInit implements OnInit {
 		<div brnPopover [handle]="handle">
 			<button brnPopoverTrigger id="trigger">Trigger</button>
 			<brn-open-on-init [handle]="handle" />
-			<div brnPopoverContent *brnPopoverPortal data-testid="content">Content</div>
+			<div brnPopoverPopup *brnPopoverPortal data-testid="content">Content</div>
 		</div>
 	`,
 })

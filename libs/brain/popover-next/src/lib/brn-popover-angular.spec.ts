@@ -2,9 +2,9 @@ import { ChangeDetectionStrategy, Component, ErrorHandler, Injectable, inject, s
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import {
 	BrnPopover,
-	BrnPopoverContent,
 	BrnPopoverDescription,
 	BrnPopoverImports,
+	BrnPopoverPopup,
 	BrnPopoverPortal,
 	BrnPopoverTitle,
 	BrnPopoverTrigger,
@@ -50,7 +50,7 @@ class SideReader {
 	imports: [
 		BrnPopoverDescription,
 		BrnPopoverTitle,
-		BrnPopoverContent,
+		BrnPopoverPopup,
 		BrnPopoverPortal,
 		BrnPopoverTrigger,
 		BrnPopover,
@@ -65,7 +65,7 @@ class SideReader {
 				<button brnPopoverTrigger id="trigger">Open</button>
 			}
 			<button brnPopoverTrigger id="other">Other</button>
-			<div brnPopoverContent *brnPopoverPortal data-testid="content">
+			<div brnPopoverPopup *brnPopoverPortal data-testid="content">
 				@if (showTitle()) {
 					<h2 brnPopoverTitle>Title</h2>
 				}
@@ -190,7 +190,7 @@ describe.each(brnChangeDetectionModes)('BrnPopover in Angular apps (%s)', (_mode
 		<div brnPopover>
 			<button brnPopoverTrigger id="two-roots">Open</button>
 			<ng-template brnPopoverPortal>
-				<div brnPopoverContent>One</div>
+				<div brnPopoverPopup>One</div>
 				<div>Two</div>
 			</ng-template>
 		</div>
@@ -204,7 +204,7 @@ class TwoRootsHost {}
 	template: `
 		<div brnPopover>
 			<button brnPopoverTrigger id="static-container">Open</button>
-			<div brnPopoverContent *brnPopoverPortal container="#host">Content</div>
+			<div brnPopoverPopup *brnPopoverPortal container="#host">Content</div>
 		</div>
 	`,
 })
@@ -216,7 +216,7 @@ class StaticPortalAttributeHost {}
 	template: `
 		<div brnPopover defaultOpen>
 			<button brnPopoverTrigger>Open</button>
-			<div brnPopoverContent *brnPopoverPortal data-testid="default-content">
+			<div brnPopoverPopup *brnPopoverPortal data-testid="default-content">
 				<h2 brnPopoverTitle>Hello</h2>
 			</div>
 		</div>
@@ -231,7 +231,7 @@ class DefaultTitleHost {}
 		@if (shown()) {
 			<div brnPopover [keepMounted]="true">
 				<button brnPopoverTrigger id="kept">Open</button>
-				<div brnPopoverContent *brnPopoverPortal data-testid="kept-content">Kept</div>
+				<div brnPopoverPopup *brnPopoverPortal data-testid="kept-content">Kept</div>
 			</div>
 		}
 	`,
@@ -269,7 +269,7 @@ describe.each(brnChangeDetectionModes)('BrnPopover portal and lifecycle (%s)', (
 		await settle(fixture);
 		await press(fixture, 'static-container');
 		expect(String(errors[0])).toContain(
-			'BrnPopover: container="#host" landed on the content, not on *brnPopoverPortal. ' +
+			'BrnPopover: container="#host" landed on the popup, not on *brnPopoverPortal. ' +
 				'The portal reads its inputs only from its own microsyntax. ' +
 				'Fix: write `*brnPopoverPortal="let ctx; container: \'#host\'"`.',
 		);

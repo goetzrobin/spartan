@@ -10,7 +10,7 @@ import { brnChangeDetectionModes } from './brn-popover-test-modes';
 	template: `
 		<div brnPopover id="observed">
 			<button brnPopoverTrigger id="trigger">Open</button>
-			<div brnPopoverContent *brnPopoverPortal="let ctx" data-testid="content">Content</div>
+			<div brnPopoverPopup *brnPopoverPortal="let ctx" data-testid="content">Content</div>
 		</div>
 	`,
 })
@@ -22,7 +22,7 @@ class ObservedHost {}
 	template: `
 		<div brnPopover id="refusing" (openChangeDetails)="$event.cancel()">
 			<button brnPopoverTrigger id="trigger">Open</button>
-			<div brnPopoverContent *brnPopoverPortal="let ctx" data-testid="content">Content</div>
+			<div brnPopoverPopup *brnPopoverPortal="let ctx" data-testid="content">Content</div>
 		</div>
 	`,
 })
@@ -34,7 +34,7 @@ class RefusingHost {}
 	template: `
 		<div brnPopover #popover="brnPopover" id="closing" (openChange)="$event && popover.api.close()">
 			<button brnPopoverTrigger id="trigger">Open</button>
-			<div brnPopoverContent *brnPopoverPortal="let ctx" data-testid="content">Content</div>
+			<div brnPopoverPopup *brnPopoverPortal="let ctx" data-testid="content">Content</div>
 		</div>
 	`,
 })

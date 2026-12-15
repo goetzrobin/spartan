@@ -257,7 +257,7 @@ describe('BrnAlertDialog', () => {
 					>
 						<div brnPopover>
 							<button brnPopoverTrigger data-testid="open-popover">More</button>
-							<div brnPopoverContent *brnPopoverPortal data-testid="popover">
+							<div brnPopoverPopup *brnPopoverPortal data-testid="popover">
 								<button brnAlertDialogClose data-testid="close-all">Cancel</button>
 							</div>
 						</div>

@@ -12,7 +12,7 @@ import {
 } from '@angular/core';
 import { brnKeepFocusInside } from './brn-popover-focus-keeper';
 import { BrnPopoverIds } from './brn-popover-ids';
-import { injectBrnPopoverContentInstantRule } from './brn-popover-instant-rule';
+import { injectBrnPopoverPopupInstantRule } from './brn-popover-instant-rule';
 import { injectBrnPopoverParent } from './brn-popover-parent';
 import { BrnPopoverPopupBase } from './brn-popover-popup-base';
 import { injectBrnPopoverPositionerClass } from './brn-popover-positioner-class';
@@ -20,8 +20,8 @@ import { brnTabbables } from './brn-popover-tabbables';
 import { brnPopoverInstant, brnPopoverLabelledBy } from './model/brn-popover-derived';
 
 @Directive({
-	selector: '[brnPopoverContent]',
-	exportAs: 'brnPopoverContent',
+	selector: '[brnPopoverPopup]',
+	exportAs: 'brnPopoverPopup',
 	hostDirectives: [BrnPopoverPopupBase],
 	host: {
 		role: 'dialog',
@@ -38,8 +38,8 @@ import { brnPopoverInstant, brnPopoverLabelledBy } from './model/brn-popover-der
 		'(pointerdown)': 'onPointerDown($event)',
 	},
 })
-export class BrnPopoverContent implements OnDestroy {
-	protected readonly _popover = injectBrnPopoverParent('brnPopoverContent');
+export class BrnPopoverPopup implements OnDestroy {
+	protected readonly _popover = injectBrnPopoverParent('brnPopoverPopup');
 	private readonly _element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 	public readonly id = input<string | undefined>(undefined);
 	public readonly positionerClass = input<string>(injectBrnPopoverPositionerClass());
@@ -65,7 +65,7 @@ export class BrnPopoverContent implements OnDestroy {
 	);
 	protected readonly _describedBy = computed(() => this.ariaDescribedby() ?? this._popover.parts.descriptionId());
 
-	private readonly _rule = injectBrnPopoverContentInstantRule();
+	private readonly _rule = injectBrnPopoverPopupInstantRule();
 	protected readonly _instant = computed(() => brnPopoverInstant(this._popover.api.state(), this._rule));
 
 	protected readonly _labelledBy = computed(() =>

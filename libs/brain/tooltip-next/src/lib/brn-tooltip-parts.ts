@@ -26,7 +26,7 @@ function injectTooltip(part: string): BrnPopover {
 @Directive({
 	selector: '[brnTooltipPopup]',
 	exportAs: 'brnTooltipPopup',
-	providers: [provideBrnPopoverFamily('brnTooltip', 'brnTooltipPopup')],
+	providers: [provideBrnPopoverFamily('brnTooltip')],
 	hostDirectives: [BrnPopoverPopupBase],
 	host: {
 		role: 'tooltip',

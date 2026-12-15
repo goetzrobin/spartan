@@ -58,7 +58,7 @@ class ReplacedOutsideHost {
 		</div>
 		<div brnPopover [open]="actionsOpen() && !editing()" (openChange)="actionsOpen.set($event)" [finalFocus]="false">
 			<button brnPopoverTrigger data-testid="actions">Actions</button>
-			<div brnPopoverContent *brnPopoverPortal style="position: fixed; top: 200px; left: 20px">
+			<div brnPopoverPopup *brnPopoverPortal style="position: fixed; top: 200px; left: 20px">
 				<button data-testid="edit" (click)="editing.set(true)">Edit</button>
 			</div>
 		</div>
@@ -104,7 +104,7 @@ class NonModalFieldHost {
 	template: `
 		<div brnPopover defaultOpen>
 			<button brnPopoverTrigger data-testid="tip">Tip</button>
-			<div brnPopoverContent *brnPopoverPortal style="position: fixed; top: 200px; left: 20px">
+			<div brnPopoverPopup *brnPopoverPortal style="position: fixed; top: 200px; left: 20px">
 				<button brnPopoverClose data-testid="got-it">Got it</button>
 			</div>
 		</div>
@@ -147,7 +147,7 @@ class Nested {}
 					<div brnPopover>
 						<button brnPopoverTrigger data-testid="popover-trigger">Popover</button>
 						<div
-							brnPopoverContent
+							brnPopoverPopup
 							*brnPopoverPortal
 							data-testid="popover"
 							style="position: fixed; top: 200px; left: 20px"

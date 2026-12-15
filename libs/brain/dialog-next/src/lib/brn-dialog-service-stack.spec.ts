@@ -29,12 +29,7 @@ class ServiceContent {}
 						<h3 brnDialogTitle>Top dialog</h3>
 						<div brnPopover>
 							<button brnPopoverTrigger data-testid="pick">Pick a fruit</button>
-							<div
-								brnPopoverContent
-								*brnPopoverPortal
-								data-testid="list"
-								style="position: fixed; top: 160px; left: 80px"
-							>
+							<div brnPopoverPopup *brnPopoverPortal data-testid="list" style="position: fixed; top: 160px; left: 80px">
 								<button>Apple</button>
 							</div>
 						</div>

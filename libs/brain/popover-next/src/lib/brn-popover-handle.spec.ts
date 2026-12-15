@@ -21,7 +21,7 @@ import { brnChangeDetectionModes } from './brn-popover-test-modes';
 		</div>
 		@if (popover()) {
 			<div brnPopover [handle]="handle" (openChangeDetails)="details.push($event)">
-				<div brnPopoverContent *brnPopoverPortal data-testid="content" style="width: 100px">
+				<div brnPopoverPopup *brnPopoverPortal data-testid="content" style="width: 100px">
 					<button data-testid="inside">Inside</button>
 				</div>
 			</div>

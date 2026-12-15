@@ -58,7 +58,7 @@ const families = [
 				@case ('popover') {
 					<div brnPopover [open]="true">
 						<button brnPopoverTrigger>Open</button>
-						<div brnPopoverContent *brnPopoverPortal><input data-testid="field" name="leak" ngModel /></div>
+						<div brnPopoverPopup *brnPopoverPortal><input data-testid="field" name="leak" ngModel /></div>
 					</div>
 				}
 				@case ('dialog') {

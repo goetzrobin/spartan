@@ -29,7 +29,7 @@ const POPUP_WIDTH = 80;
 				>
 					Trigger
 				</button>
-				<div brnPopoverContent *brnPopoverPortal data-testid="popup" style="height: 40px" [style.width.px]="popupWidth">
+				<div brnPopoverPopup *brnPopoverPortal data-testid="popup" style="height: 40px" [style.width.px]="popupWidth">
 					Content
 					<div brnPopoverArrow data-testid="arrow"></div>
 				</div>

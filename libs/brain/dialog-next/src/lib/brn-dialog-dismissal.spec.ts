@@ -34,7 +34,7 @@ class GuardedDrawerHost {
 					(openChangeDetails)="!$event.open && $event.reason === 'outside-press' && $event.cancel()"
 				>
 					<button brnPopoverTrigger data-testid="open-overlay">Details</button>
-					<div brnPopoverContent *brnPopoverPortal data-testid="overlay">
+					<div brnPopoverPopup *brnPopoverPortal data-testid="overlay">
 						<button data-testid="overlay-button">Action</button>
 					</div>
 				</div>

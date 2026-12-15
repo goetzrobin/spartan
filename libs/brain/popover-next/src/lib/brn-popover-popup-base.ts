@@ -18,7 +18,7 @@ import { brnPopoverPopupAnchoring } from './model/brn-popover-size-derived';
 	},
 })
 export class BrnPopoverPopupBase {
-	protected readonly _popover = injectBrnPopoverParent('brnPopoverContent');
+	protected readonly _popover = injectBrnPopoverParent('brnPopoverPopup');
 	protected readonly _anchoring = computed(() =>
 		brnPopoverPopupAnchoring(
 			this._popover.parts.viewport() !== null,
@@ -31,9 +31,9 @@ export class BrnPopoverPopupBase {
 		if (portal === null || portal !== this._popover.parts.portal()) {
 			throw new Error(
 				brnPopoverFamilyMessage(
-					'BrnPopover: brnPopoverContent must be placed inside an element with *brnPopoverPortal. ' +
-						'The portal renders the content in the overlay. ' +
-						'Fix: put `brnPopoverContent` on the top-level element of the `*brnPopoverPortal` template.',
+					'BrnPopover: brnPopoverPopup must be placed inside an element with *brnPopoverPortal. ' +
+						'The portal renders the popup in the overlay. ' +
+						'Fix: put `brnPopoverPopup` on the top-level element of the `*brnPopoverPortal` template.',
 				),
 			);
 		}

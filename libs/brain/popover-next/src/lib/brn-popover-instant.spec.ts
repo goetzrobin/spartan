@@ -13,7 +13,7 @@ import { brnChangeDetectionModes } from './brn-popover-test-modes';
 			<button brnPopoverTrigger id="second" openOnHover [delay]="0" data-testid="second" style="margin-left: 80px">
 				Second
 			</button>
-			<div brnPopoverContent *brnPopoverPortal class="slow-exit" data-testid="content">Shared</div>
+			<div brnPopoverPopup *brnPopoverPortal class="slow-exit" data-testid="content">Shared</div>
 		</div>
 		<button data-testid="away">Away</button>
 	`,
@@ -29,7 +29,7 @@ class HoverHost {}
 			<button brnPopoverTrigger id="second" openOnHover [delay]="0" data-testid="second" style="margin-left: 80px">
 				Second
 			</button>
-			<div brnPopoverContent *brnPopoverPortal class="slow-exit" data-testid="content">Shared</div>
+			<div brnPopoverPopup *brnPopoverPortal class="slow-exit" data-testid="content">Shared</div>
 		</div>
 		<button data-testid="away">Away</button>
 	`,
@@ -55,7 +55,7 @@ class LateCloseHost {
 	template: `
 		<div brnPopover keepMounted [open]="open()" (openChange)="open.set($event)">
 			<button brnPopoverTrigger data-testid="trigger">Trigger</button>
-			<div brnPopoverContent *brnPopoverPortal data-testid="content">Content</div>
+			<div brnPopoverPopup *brnPopoverPortal data-testid="content">Content</div>
 		</div>
 	`,
 })

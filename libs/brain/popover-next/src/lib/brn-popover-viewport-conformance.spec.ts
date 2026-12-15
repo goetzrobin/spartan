@@ -28,7 +28,7 @@ interface Place {
 			</button>
 		}
 		<div brnPopover [handle]="handle" [keepMounted]="keepMounted()">
-			<div brnPopoverContent *brnPopoverPortal="let ctx; handle: handle" data-testid="popup">
+			<div brnPopoverPopup *brnPopoverPortal="let ctx; handle: handle" data-testid="popup">
 				<div brnPopoverViewport data-testid="viewport">
 					<ng-template brnPopoverViewportContent>
 						@if (images()) {
@@ -70,7 +70,7 @@ class Shared {
 		<div [attr.dir]="dir()">
 			<div brnPopover [open]="true" [side]="side()" sideCollision="none" alignCollision="none">
 				<button brnPopoverTrigger id="trigger" style="position: fixed; top: 300px; left: 400px">Trigger</button>
-				<div brnPopoverContent *brnPopoverPortal data-testid="popup">
+				<div brnPopoverPopup *brnPopoverPortal data-testid="popup">
 					<div brnPopoverViewport data-testid="viewport">
 						<div *brnPopoverViewportContent data-testid="content">Content</div>
 					</div>

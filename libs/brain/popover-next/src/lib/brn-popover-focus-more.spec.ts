@@ -14,7 +14,7 @@ import { brnChangeDetectionModes } from './brn-popover-test-modes';
 		<div brnPopover [keepMounted]="keepMounted()" [modal]="modal()">
 			<button brnPopoverTrigger data-testid="trigger" openOnHover [delay]="0" [closeDelay]="0">Open</button>
 			<span brnPopoverTrigger data-testid="custom-trigger" [disabled]="disabled()">Custom</span>
-			<div brnPopoverContent *brnPopoverPortal data-testid="content">
+			<div brnPopoverPopup *brnPopoverPortal data-testid="content">
 				<input data-testid="first" />
 				<button data-testid="last">Last</button>
 			</div>

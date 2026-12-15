@@ -16,14 +16,14 @@ import { brnChangeDetectionModes } from './brn-popover-test-modes';
 			#popover="brnPopover"
 		>
 			<button brnPopoverTrigger data-testid="trigger">Filters</button>
-			<div brnPopoverContent *brnPopoverPortal="let ctx; context: { label: 'from context' }" data-testid="content">
+			<div brnPopoverPopup *brnPopoverPortal="let ctx; context: { label: 'from context' }" data-testid="content">
 				<h2 brnPopoverTitle>Filters</h2>
 				<span data-testid="label">{{ ctx.label }}</span>
 				<button data-testid="done" (click)="ctx.close()">Done</button>
 				<button brnPopoverClose data-testid="cancel">Cancel</button>
 				<div brnPopover>
 					<button brnPopoverTrigger data-testid="child-trigger">More</button>
-					<div brnPopoverContent *brnPopoverPortal data-testid="child-content">
+					<div brnPopoverPopup *brnPopoverPortal data-testid="child-content">
 						<button data-testid="child-button">Inner</button>
 					</div>
 				</div>
@@ -31,7 +31,7 @@ import { brnChangeDetectionModes } from './brn-popover-test-modes';
 		</div>
 		<button data-testid="outside">Outside</button>
 		<div brnPopoverTrigger brnPopover data-testid="div-trigger">
-			<div brnPopoverContent *brnPopoverPortal data-testid="div-content">From a div</div>
+			<div brnPopoverPopup *brnPopoverPortal data-testid="div-content">From a div</div>
 		</div>
 	`,
 })
@@ -52,7 +52,7 @@ class BasicHost {
 	template: `
 		<div brnPopover [open]="open()" (openChange)="requested.push($event)">
 			<button brnPopoverTrigger data-testid="trigger">Open</button>
-			<div brnPopoverContent *brnPopoverPortal data-testid="content">Controlled</div>
+			<div brnPopoverPopup *brnPopoverPortal data-testid="content">Controlled</div>
 		</div>
 	`,
 })

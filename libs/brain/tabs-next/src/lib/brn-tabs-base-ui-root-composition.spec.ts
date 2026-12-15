@@ -38,7 +38,7 @@ class Nested {}
 	template: `
 		<div brnPopover>
 			<button brnPopoverTrigger data-testid="trigger">Open</button>
-			<div brnPopoverContent *brnPopoverPortal data-testid="popup">
+			<div brnPopoverPopup *brnPopoverPortal data-testid="popup">
 				<div brnTabs defaultValue="overview">
 					<div brnTabsList>
 						<button brnTabsTrigger value="overview" data-testid="overview">Overview</button>

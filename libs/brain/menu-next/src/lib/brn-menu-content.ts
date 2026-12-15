@@ -26,7 +26,7 @@ import { brnIsTypeaheadKey } from './model/brn-menu-typeahead';
 @Directive({
 	selector: '[brnMenuContent]',
 	exportAs: 'brnMenuContent',
-	providers: [provideBrnPopoverFamily('brnMenu')],
+	providers: [provideBrnPopoverFamily('brnMenu', 'brnMenuContent')],
 	hostDirectives: [BrnPopoverPopupBase],
 	host: {
 		role: 'menu',

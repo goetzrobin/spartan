@@ -5,7 +5,7 @@ export const BRN_POPOVER_SECOND_VIEWPORT =
 
 export const BRN_POPOVER_SECOND_PORTAL =
 	'BrnPopover: a popover takes one *brnPopoverPortal. ' +
-	'The content is rendered in one place. ' +
+	'The popup is rendered in one place. ' +
 	'Fix: remove the second `*brnPopoverPortal`.';
 
 export function brnPopoverForeignLayerMessage(layer: string): string {

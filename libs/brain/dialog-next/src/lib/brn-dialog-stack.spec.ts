@@ -15,7 +15,7 @@ import { backdrops, find, get, settle } from './brn-dialog-testing';
 			<div brnPopover>
 				<button brnPopoverTrigger data-testid="page-popover-trigger">Page popover</button>
 				<div
-					brnPopoverContent
+					brnPopoverPopup
 					*brnPopoverPortal
 					data-testid="page-popover"
 					style="position: fixed; top: 300px; left: 300px"
@@ -32,7 +32,7 @@ import { backdrops, find, get, settle } from './brn-dialog-testing';
 				<div brnPopover>
 					<button brnPopoverTrigger data-testid="inner-popover-trigger">Popover</button>
 					<div
-						brnPopoverContent
+						brnPopoverPopup
 						*brnPopoverPortal
 						data-testid="inner-popover"
 						style="position: fixed; top: 200px; left: 20px"

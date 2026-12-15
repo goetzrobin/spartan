@@ -12,7 +12,7 @@ import { brnChangeDetectionModes } from './brn-popover-test-modes';
 		<div brnPopover [modal]="false">
 			<button brnPopoverTrigger data-testid="trigger">Toggle</button>
 			<input data-testid="after-trigger" />
-			<div brnPopoverContent *brnPopoverPortal class="slow-exit" data-testid="content">
+			<div brnPopoverPopup *brnPopoverPortal class="slow-exit" data-testid="content">
 				<input data-testid="inside" />
 			</div>
 		</div>
@@ -26,7 +26,7 @@ class ExitHost {}
 	template: `
 		<div brnPopover [modal]="false">
 			<button brnPopoverTrigger data-testid="parent-trigger">Parent trigger</button>
-			<div brnPopoverContent *brnPopoverPortal data-testid="parent-content">
+			<div brnPopoverPopup *brnPopoverPortal data-testid="parent-content">
 				<button data-testid="child-opener" (click)="childOpen.set(true)">Open child programmatically</button>
 				<div
 					brnPopover
@@ -36,7 +36,7 @@ class ExitHost {}
 					(openChange)="childOpen.set($event)"
 				>
 					<button brnPopoverTrigger id="child-reference">Child reference</button>
-					<div brnPopoverContent *brnPopoverPortal data-testid="child-content">
+					<div brnPopoverPopup *brnPopoverPortal data-testid="child-content">
 						<button brnPopoverClose data-testid="close-child">Close child</button>
 					</div>
 				</div>
@@ -58,7 +58,7 @@ class NestedProgramHost {
 		<div brnPopover [modal]="false" (openChangeDetails)="changes.push($event)">
 			<button brnPopoverTrigger id="trigger-a" data-testid="trigger-a">Trigger A</button>
 			<button brnPopoverTrigger id="trigger-b" data-testid="trigger-b">Trigger B</button>
-			<div brnPopoverContent *brnPopoverPortal data-testid="content">Content</div>
+			<div brnPopoverPopup *brnPopoverPortal data-testid="content">Content</div>
 		</div>
 	`,
 })

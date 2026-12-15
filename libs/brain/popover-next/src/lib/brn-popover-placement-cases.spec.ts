@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
-import { BrnPopoverContent, BrnPopoverImports } from '../index';
+import { BrnPopoverImports, BrnPopoverPopup } from '../index';
 import { brnChangeDetectionModes } from './brn-popover-test-modes';
 
 @Component({
@@ -8,7 +8,7 @@ import { brnChangeDetectionModes } from './brn-popover-test-modes';
 	imports: [BrnPopoverImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<div brnPopoverContent data-testid="content" style="width: 120px">From a child</div>
+		<div brnPopoverPopup data-testid="content" style="width: 120px">From a child</div>
 	`,
 })
 class ChildPanel {}
@@ -16,7 +16,7 @@ class ChildPanel {}
 @Component({
 	selector: 'brn-test-host-directive-panel',
 	changeDetection: ChangeDetectionStrategy.OnPush,
-	hostDirectives: [BrnPopoverContent],
+	hostDirectives: [BrnPopoverPopup],
 	host: { 'data-testid': 'content', style: 'display: block; width: 120px' },
 	template: `
 		Through hostDirectives
@@ -41,7 +41,7 @@ class HostDirectivePanel {}
 						<brn-test-host-directive-panel *brnPopoverPortal />
 					}
 					@default {
-						<div brnPopoverContent *brnPopoverPortal data-testid="content" style="width: 120px">Plain</div>
+						<div brnPopoverPopup *brnPopoverPortal data-testid="content" style="width: 120px">Plain</div>
 					}
 				}
 			</div>

@@ -9,7 +9,7 @@ import { brnChangeDetectionModes } from './brn-popover-test-modes';
 	template: `
 		<div brnPopover [keepMounted]="keepMounted()" (openChangeComplete)="completed.push($event)">
 			<button brnPopoverTrigger data-testid="trigger">Open</button>
-			<div brnPopoverContent *brnPopoverPortal class="panel" data-testid="content">
+			<div brnPopoverPopup *brnPopoverPortal class="panel" data-testid="content">
 				Animated
 				<span class="slow-child">Child</span>
 			</div>

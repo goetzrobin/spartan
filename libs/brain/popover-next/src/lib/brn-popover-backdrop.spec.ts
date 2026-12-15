@@ -20,7 +20,7 @@ import { brnChangeDetectionModes } from './brn-popover-test-modes';
 				>
 					Open
 				</button>
-				<div brnPopoverContent *brnPopoverPortal data-testid="content" style="width: 120px">Popup</div>
+				<div brnPopoverPopup *brnPopoverPortal data-testid="content" style="width: 120px">Popup</div>
 			</div>
 		</div>
 	`,

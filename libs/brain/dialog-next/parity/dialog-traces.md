@@ -273,7 +273,7 @@ Base UI counts React renders of a third trigger. The Angular counterpart is that
 The file also calls `popupFocusPropsTests` twice, modal and non-modal, listed further down.
 
 1. `dlg-87` **throws a descriptive error when rendered outside <Dialog.Root>** (browser; shared popup-2)
-   The same check through `hostDirectives`, so the message names `brnPopoverContent` and `brnPopover`, not the dialog parts.
+   The same check through `hostDirectives`, so the message names `brnPopoverPopup` and `brnPopover`, not the dialog parts.
 
 ### prop: keepMounted
 

@@ -14,7 +14,7 @@ interface SwitchHost {
 		<div brnPopover [handle]="handle" (openChange)="changes.push($event)">
 			<button brnPopoverTrigger payload="1" id="trigger-1" style="position: fixed; top: 10px; left: 10px">One</button>
 			<button brnPopoverTrigger payload="2" id="trigger-2" style="position: fixed; top: 10px; left: 300px">Two</button>
-			<div brnPopoverContent *brnPopoverPortal="let ctx; handle: handle" data-testid="popup">
+			<div brnPopoverPopup *brnPopoverPortal="let ctx; handle: handle" data-testid="popup">
 				<div brnPopoverViewport>
 					<span *brnPopoverViewportContent data-testid="content">{{ ctx.payload }}</span>
 				</div>
@@ -50,7 +50,7 @@ class ContainedHost implements SwitchHost {
 			Two
 		</button>
 		<div brnPopover [handle]="handle" (openChange)="changes.push($event)">
-			<div brnPopoverContent *brnPopoverPortal="let ctx; handle: handle" data-testid="popup">
+			<div brnPopoverPopup *brnPopoverPortal="let ctx; handle: handle" data-testid="popup">
 				<div brnPopoverViewport>
 					<span *brnPopoverViewportContent data-testid="content">{{ ctx.payload }}</span>
 				</div>

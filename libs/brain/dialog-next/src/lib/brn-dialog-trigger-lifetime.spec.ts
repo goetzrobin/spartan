@@ -54,7 +54,7 @@ class MenuTriggerHost {
 			@if (show()) {
 				<button brnPopoverTrigger data-testid="popover-trigger">Popover</button>
 			}
-			<div brnPopoverContent *brnPopoverPortal data-testid="popover">
+			<div brnPopoverPopup *brnPopoverPortal data-testid="popover">
 				<button brnDialogTrigger [handle]="handle" data-testid="trigger">Open</button>
 			</div>
 		</div>

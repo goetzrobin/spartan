@@ -65,7 +65,7 @@ class MenuServiceDialogHost {
 	template: `
 		<div brnPopover [open]="popoverOpen()" (openChange)="popoverOpen.set($event)">
 			<button brnPopoverTrigger data-testid="popover-trigger">Popover</button>
-			<div brnPopoverContent *brnPopoverPortal data-testid="popover">
+			<div brnPopoverPopup *brnPopoverPortal data-testid="popover">
 				<button brnDialogTrigger [handle]="handle" data-testid="item">Open</button>
 			</div>
 		</div>

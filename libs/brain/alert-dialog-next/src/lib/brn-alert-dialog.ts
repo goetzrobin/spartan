@@ -12,8 +12,8 @@ import {
 	type BrnInitialFocus,
 	BrnPopover,
 	BrnPopoverClose,
-	BrnPopoverContent,
 	BrnPopoverDescription,
+	BrnPopoverPopup,
 	BrnPopoverPortal,
 	BrnPopoverTitle,
 	BrnPopoverTrigger,
@@ -28,7 +28,7 @@ export function provideBrnAlertDialogBackdrop(
 	return provideBrnDialogNestedBackdrop(backdropClass, options);
 }
 
-const family = provideBrnPopoverFamily('brnAlertDialog', 'brnAlertDialogPopup');
+const family = provideBrnPopoverFamily('brnAlertDialog');
 
 @Directive({
 	selector: '[brnAlertDialog],brn-alert-dialog',
@@ -89,7 +89,7 @@ export class BrnAlertDialogPortal {}
 	selector: '[brnAlertDialogPopup]',
 	exportAs: 'brnAlertDialogPopup',
 	providers: [family],
-	hostDirectives: [{ directive: BrnPopoverContent, inputs: ['id', 'aria-describedby'] }, BrnDialogNestingHooks],
+	hostDirectives: [{ directive: BrnPopoverPopup, inputs: ['id', 'aria-describedby'] }, BrnDialogNestingHooks],
 })
 export class BrnAlertDialogPopup {}
 

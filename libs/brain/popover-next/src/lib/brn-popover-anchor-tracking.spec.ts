@@ -13,7 +13,7 @@ const SCROLL_BY = 20;
 			<div style="height: 200px">
 				<div brnPopover [defaultOpen]="true" [disableAnchorTracking]="still()">
 					<button brnPopoverTrigger data-testid="trigger" style="width: 72px; height: 36px">Trigger</button>
-					<div brnPopoverContent *brnPopoverPortal data-testid="content" style="width: 52px; height: 24px">Popup</div>
+					<div brnPopoverPopup *brnPopoverPortal data-testid="content" style="width: 52px; height: 24px">Popup</div>
 				</div>
 			</div>
 		</div>

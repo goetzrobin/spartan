@@ -11,16 +11,16 @@ import { brnAimZone } from './model/brn-popover-aim';
 	template: `
 		<div brnPopover>
 			<button brnPopoverTrigger id="first">First</button>
-			<div brnPopoverContent *brnPopoverPortal data-testid="one">One</div>
+			<div brnPopoverPopup *brnPopoverPortal data-testid="one">One</div>
 		</div>
 		<div brnPopover>
 			<button brnPopoverTrigger id="second">Second</button>
-			<div brnPopoverContent *brnPopoverPortal>Two</div>
+			<div brnPopoverPopup *brnPopoverPortal>Two</div>
 		</div>
 		@if (hover()) {
 			<div brnPopover>
 				<button brnPopoverTrigger id="hover" openOnHover [delay]="0" [closeDelay]="0">Hover</button>
-				<div brnPopoverContent *brnPopoverPortal data-testid="three" style="width: 120px">Three</div>
+				<div brnPopoverPopup *brnPopoverPortal data-testid="three" style="width: 120px">Three</div>
 			</div>
 		}
 	`,

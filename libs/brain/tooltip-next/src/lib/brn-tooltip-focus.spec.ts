@@ -24,7 +24,7 @@ import { BrnTooltipImports } from '../index';
 			</div>
 		</div>
 		<div brnPopover [open]="overlay() === 'popover'" (openChange)="overlay.set($event ? 'popover' : null)">
-			<div brnPopoverContent *brnPopoverPortal data-testid="popover">
+			<div brnPopoverPopup *brnPopoverPortal data-testid="popover">
 				@if (filled()) {
 					<button data-testid="popover-button">Inside</button>
 				}

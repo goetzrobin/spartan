@@ -50,7 +50,7 @@ class FocusOnInit implements OnInit {
 					>
 						Open popover
 					</button>
-					<div brnPopoverContent *brnPopoverPortal data-testid="popover">
+					<div brnPopoverPopup *brnPopoverPortal data-testid="popover">
 						<button brnDialogClose data-testid="close-all">Close all</button>
 					</div>
 				</div>

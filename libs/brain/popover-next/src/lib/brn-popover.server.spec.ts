@@ -10,14 +10,14 @@ import { BrnPopoverImports } from '../index';
 	template: `
 		<div brnPopover defaultOpen>
 			<button brnPopoverTrigger id="trigger">Open</button>
-			<div brnPopoverContent *brnPopoverPortal id="popup">
+			<div brnPopoverPopup *brnPopoverPortal id="popup">
 				Rendered on the server
 				<div brnPopoverViewport id="viewport"><span *brnPopoverViewportContent>Viewport content</span></div>
 			</div>
 		</div>
 		<div brnPopover>
 			<button brnPopoverTrigger id="closed-trigger">Closed</button>
-			<div brnPopoverContent *brnPopoverPortal>Not rendered</div>
+			<div brnPopoverPopup *brnPopoverPortal>Not rendered</div>
 		</div>
 	`,
 })

@@ -14,7 +14,7 @@ import { brnChangeDetectionModes } from './brn-popover-test-modes';
 			@if (showTrigger()) {
 				<button brnPopoverTrigger data-testid="trigger">Open</button>
 			}
-			<div brnPopoverContent *brnPopoverPortal data-testid="content" [id]="popupId() ?? undefined">
+			<div brnPopoverPopup *brnPopoverPortal data-testid="content" [id]="popupId() ?? undefined">
 				<input data-testid="first" />
 				<button brnPopoverClose data-testid="close">Close</button>
 			</div>
@@ -202,7 +202,7 @@ describe.each(brnChangeDetectionModes)('BrnPopover focus after close (%s)', (_mo
 		<button data-testid="outside-control">Outside</button>
 		<div brnPopover [open]="open()" (openChange)="asked.push($event)">
 			<button brnPopoverTrigger data-testid="trigger">Open</button>
-			<div brnPopoverContent *brnPopoverPortal data-testid="content">
+			<div brnPopoverPopup *brnPopoverPortal data-testid="content">
 				<button data-testid="inner-control">Inner</button>
 			</div>
 		</div>

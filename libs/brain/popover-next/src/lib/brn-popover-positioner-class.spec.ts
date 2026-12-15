@@ -15,16 +15,16 @@ class TestPositionerClass {}
 	template: `
 		<div brnPopover>
 			<button brnPopoverTrigger data-testid="open-plain">Plain</button>
-			<div brnPopoverContent *brnPopoverPortal data-testid="plain">Plain</div>
+			<div brnPopoverPopup *brnPopoverPortal data-testid="plain">Plain</div>
 		</div>
 		<div brnPopover>
 			<button brnPopoverTrigger data-testid="open-token">Token</button>
-			<div brnPopoverContent brnTestPositionerClass *brnPopoverPortal data-testid="token">Token</div>
+			<div brnPopoverPopup brnTestPositionerClass *brnPopoverPortal data-testid="token">Token</div>
 		</div>
 		<div brnPopover>
 			<button brnPopoverTrigger data-testid="open-input">Input</button>
 			<div
-				brnPopoverContent
+				brnPopoverPopup
 				brnTestPositionerClass
 				*brnPopoverPortal
 				[positionerClass]="positionerClass()"
