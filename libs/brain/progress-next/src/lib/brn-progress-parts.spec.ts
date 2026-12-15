@@ -1,4 +1,6 @@
+import { By } from '@angular/platform-browser';
 import { render } from '@testing-library/angular';
+import { BrnProgress } from './brn-progress';
 import { formatPercent, imports, renderProgress, status } from './brn-progress-testing.test';
 
 describe('BrnProgress parts', () => {
@@ -82,7 +84,8 @@ describe('BrnProgress parts', () => {
 		});
 
 		it('should set state to "loading" when value is within bounds and not equal to max [old-prg-5]', async () => {
-			const { root } = await renderProgress({ value: 50, max: 100 });
+			const { root, debugElement } = await renderProgress({ value: 50, max: 100 });
+			expect(debugElement.query(By.directive(BrnProgress)).injector.get(BrnProgress).state()).toBe('loading');
 			expect(status(root)).toBe('data-progressing');
 		});
 

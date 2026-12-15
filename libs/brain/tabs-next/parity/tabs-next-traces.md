@@ -499,6 +499,7 @@ The 1.x tabs selected on focus by default and the rewrite does not (`activation-
 4. `old-tab-4` **should remove the entire tab entry when both trigger and content are gone** (browser)
 5. `old-tab-5` **should preserve active tab when trigger is destroyed** (browser)
 6. `old-tab-6` **should not emit brnTabsChange with undefined when trigger is destroyed** (browser)
+   The 2.x output is `valueChange` (tabs-1x:value-controlled). The test checks that it does not emit when the trigger is destroyed, and that a click does emit it.
 7. `old-tab-7` **should have tabindex -1 when it is disabled** (browser; breaking tabs-1x:disabled-tab-focusable)
    A disabled trigger keeps `tabindex="0"` when it is the tab stop, as Base UI. The port asserts that: "keeps a disabled trigger focusable, where 1.x gave it tabindex -1".
 8. `old-tab-8` **should render lazy content for the initially active tab** (browser)

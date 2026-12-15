@@ -13,6 +13,9 @@ import type { BrnTabsActivationMode } from './model/brn-tabs-model';
 				@if (showTrigger()) {
 					<button brnTabsTrigger [value]="'tab1'" data-testid="trigger" [disabled]="disabled()">Tab Trigger</button>
 				}
+				@if (showSecond()) {
+					<button brnTabsTrigger value="tab2" data-testid="second">Second Trigger</button>
+				}
 			</div>
 			@if (showContent()) {
 				<div brnTabsPanel [value]="'tab1'" data-testid="content">Tab Content</div>
@@ -23,6 +26,7 @@ import type { BrnTabsActivationMode } from './model/brn-tabs-model';
 class Registry {
 	public readonly tabsDir = viewChild.required<BrnTabs<string>>('tabs');
 	public readonly showTrigger = signal(true);
+	public readonly showSecond = signal(false);
 	public readonly showContent = signal(true);
 	public readonly disabled = signal(false);
 	public readonly changes: unknown[] = [];
@@ -145,6 +149,11 @@ describe('the 1.x tabs tests, on tabs-next', () => {
 			fixture.componentInstance.showTrigger.set(false);
 			await settle(fixture);
 			expect(fixture.componentInstance.changes).toEqual([]);
+
+			fixture.componentInstance.showSecond.set(true);
+			await settle(fixture);
+			await click(fixture, get('second'));
+			expect(fixture.componentInstance.changes).toEqual(['tab2']);
 		});
 
 		it('keeps a disabled trigger focusable, where 1.x gave it tabindex -1', async () => {
