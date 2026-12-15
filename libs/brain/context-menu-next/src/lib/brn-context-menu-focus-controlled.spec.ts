@@ -2,6 +2,8 @@ import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { page, userEvent } from 'vitest/browser';
 import { BrnContextMenuImports } from '../index';
+import { BRN_OUTSIDE_PRESS_GUARD_MS } from './model/brn-context-menu-guard';
+import { BRN_LONG_PRESS_MS } from './model/brn-long-press';
 
 function find(id: string): HTMLElement | null {
 	return document.querySelector<HTMLElement>(`[data-testid="${id}"]`);
@@ -63,8 +65,13 @@ describe('BrnContextMenu focus when the open state is controlled', () => {
 	});
 
 	afterEach(() => {
+		vi.useRealTimers();
 		fixture.destroy();
 	});
+
+	function fakeDelays(): void {
+		vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+	}
 
 	async function realRightClickThroughBackdrop(id: string): Promise<void> {
 		const backdrop = document.querySelector('[data-brn-popover-backdrop]');
@@ -78,6 +85,7 @@ describe('BrnContextMenu focus when the open state is controlled', () => {
 	}
 
 	it('holds back an outside press for 500 ms after the parent opens the menu [ctx-32]', async () => {
+		fakeDelays();
 		fixture.componentInstance.open.set(true);
 		await settle(fixture);
 		expect(get('menu').hasAttribute('data-open')).toBe(true);
@@ -86,7 +94,11 @@ describe('BrnContextMenu focus when the open state is controlled', () => {
 		await userEvent.click(backdrop, { position: { x: 600, y: 500 } });
 		await settle(fixture);
 		expect(fixture.componentInstance.open()).toBe(true);
-		await settle(fixture, 520);
+		vi.advanceTimersByTime(BRN_OUTSIDE_PRESS_GUARD_MS - 1);
+		await userEvent.click(backdrop, { position: { x: 600, y: 500 } });
+		await settle(fixture);
+		expect(fixture.componentInstance.open()).toBe(true);
+		vi.advanceTimersByTime(1);
 		await userEvent.click(backdrop, { position: { x: 600, y: 500 } });
 		await settle(fixture);
 		expect(fixture.componentInstance.open()).toBe(false);
@@ -95,8 +107,10 @@ describe('BrnContextMenu focus when the open state is controlled', () => {
 
 	it('returns focus to the area a long press opened it from [ngctx-21]', async () => {
 		get('elsewhere').focus();
+		fakeDelays();
 		touchStart(get('area'), 50, 30);
-		await settle(fixture, 600);
+		vi.advanceTimersByTime(BRN_LONG_PRESS_MS);
+		await settle(fixture);
 		expect(fixture.componentInstance.open()).toBe(true);
 		expect(get('menu').hasAttribute('data-open')).toBe(true);
 		await userEvent.keyboard('{Escape}');

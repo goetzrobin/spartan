@@ -17,13 +17,20 @@ export type BrnOutsidePressGuard =
 			readonly opens: number;
 	  };
 
+export interface BrnContextMenuEvent {
+	readonly type: 'open-gesture';
+	readonly by: BrnContextMenuOpening;
+}
+
+export type BrnContextMenuOutsideEvent = never;
+
 export type BrnOutsidePressGuardEvent =
-	| { readonly type: 'open-gesture'; readonly by: BrnContextMenuOpening }
+	| BrnContextMenuEvent
 	| { readonly type: 'popup-opened' }
 	| { readonly type: 'popup-closed' }
 	| { readonly type: 'window-elapsed'; readonly opens: number };
 
-export type BrnOutsidePressGuardOutsideEvent = Extract<BrnOutsidePressGuardEvent, { type: 'open-gesture' }>;
+export type BrnOutsidePressGuardOutsideEvent = never;
 
 export interface BrnOutsidePressGuardCommand {
 	readonly type: 'start-timer';

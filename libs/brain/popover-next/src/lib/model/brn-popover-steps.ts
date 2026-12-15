@@ -255,6 +255,7 @@ export function closeFrom(
 			kind: 'closing',
 			owner: state.owner,
 			openRequested: null,
+			pressed: null,
 			reason: close.reason,
 			cause: close.cause,
 			by: close.by,

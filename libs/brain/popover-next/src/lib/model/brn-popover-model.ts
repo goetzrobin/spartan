@@ -167,6 +167,7 @@ export type BrnPopoverState =
 			kind: 'closing';
 			owner: BrnPopoverOwner;
 			openRequested: BrnPopoverOwner | null;
+			pressed: BrnPressedControl | null;
 			reason: BrnPopoverChangeReason;
 			cause: BrnCloseCause;
 			by: BrnCloseBy;

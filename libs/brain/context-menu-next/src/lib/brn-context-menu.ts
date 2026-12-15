@@ -11,6 +11,7 @@ import {
 import {
 	BRN_OUTSIDE_PRESS_GUARD_MS,
 	BRN_OUTSIDE_PRESS_GUARD_START,
+	type BrnContextMenuEvent,
 	type BrnOutsidePressGuard,
 	type BrnOutsidePressGuardCommand,
 	type BrnOutsidePressGuardEvent,
@@ -110,7 +111,7 @@ export class BrnContextMenu {
 		);
 	}
 
-	public send(event: BrnOutsidePressGuardEvent): void {
+	public send(event: BrnContextMenuEvent): void {
 		this._guard.send(event);
 	}
 

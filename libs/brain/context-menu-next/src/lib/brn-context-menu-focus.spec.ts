@@ -236,6 +236,20 @@ describe('BrnContextMenu focus', () => {
 		expect(document.activeElement).toBe(document.body);
 	});
 
+	it('keeps focus on the first item after a second real right-click when pointerInitialFocus is first-item', async () => {
+		fixture.componentInstance.pointerFocus.set('first-item');
+		await settle(fixture);
+		await openWithMouse('area');
+		expect(document.activeElement).toBe(get('cut'));
+		await realRightClickThroughBackdrop('other-area');
+		await settle(fixture);
+		expect(get('menu').hasAttribute('data-open')).toBe(true);
+		expect(document.activeElement).toBe(get('cut'));
+		await userEvent.keyboard('{Escape}');
+		await settle(fixture);
+		expect(document.activeElement).toBe(get('other-area'));
+	});
+
 	it('returns focus to the area a long press opened it from [ngctx-21]', async () => {
 		get('elsewhere').focus();
 		touchStart(get('area'), 50, 30);
