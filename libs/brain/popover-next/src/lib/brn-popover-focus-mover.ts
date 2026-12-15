@@ -1,7 +1,7 @@
 import { type Injector, afterNextRender } from '@angular/core';
 import type { BrnFinalFocus, BrnInitialFocus } from './brn-popover-api';
 import { brnTabbables } from './brn-popover-tabbables';
-import type { BrnFocusable, BrnPressedControl } from './model/brn-popover-focus-model';
+import type { BrnFocusable, BrnPopupFocus, BrnPressedControl } from './model/brn-popover-focus-model';
 import type {
 	BrnFocusTarget,
 	BrnFocusWhen,
@@ -24,8 +24,6 @@ export interface BrnFocusHost {
 	finalFocus(): BrnFinalFocus;
 	initialFocus?(): BrnInitialFocus;
 }
-
-type BrnPopupFocusTarget = 'popup-initial' | 'popup-first' | 'popup-last';
 
 function gestureInput(gesture: BrnTriggerGesture): BrnPopoverInput {
 	switch (gesture.kind) {
@@ -53,7 +51,7 @@ function sourceInput(source: BrnInputSource | null): BrnPopoverInput | null {
 	}
 }
 
-function popupElement(content: HTMLElement, target: BrnPopupFocusTarget, source: BrnInputSource | null): HTMLElement {
+function popupElement(content: HTMLElement, target: BrnPopupFocus, source: BrnInputSource | null): HTMLElement {
 	const inside = brnTabbables(content);
 	switch (target) {
 		case 'popup-first': {
@@ -186,7 +184,7 @@ export class BrnFocusMover {
 		return this._beforeOpen?.isConnected ? this._beforeOpen : this._host.returnTarget();
 	}
 
-	private _focusPopup(target: BrnPopupFocusTarget, source: BrnInputSource | null): void {
+	private _focusPopup(target: BrnPopupFocus, source: BrnInputSource | null): void {
 		const content = this._host.content();
 		if (content === null) return;
 		if (target === 'popup-initial' && content.contains(this._host.document.activeElement)) return;

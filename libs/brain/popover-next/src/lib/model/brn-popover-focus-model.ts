@@ -4,7 +4,7 @@ export interface BrnFocusable {
 	focus(): void;
 }
 
-type BrnPopupFocus = 'popup-initial' | 'popup-first' | 'popup-last';
+export type BrnPopupFocus = 'popup-initial' | 'popup-first' | 'popup-last';
 
 type BrnTriggerFocus = 'trigger' | 'after-trigger' | 'before-trigger';
 

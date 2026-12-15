@@ -4,6 +4,7 @@ import { fromClosed } from './brn-popover-closed';
 import { fromClosing } from './brn-popover-closing';
 import { brnAimWhileOpen, brnCrossWhileOpen, brnUntracked, brnUntrackedByPointer } from './brn-popover-crossing';
 import { brnClosesOnScroll } from './brn-popover-derived';
+import type { BrnPopupFocus } from './brn-popover-focus-model';
 import { hoverWhileOpen } from './brn-popover-hover';
 import { brnFocusLeaveDismisses } from './brn-popover-leave';
 import type {
@@ -98,7 +99,7 @@ export function nextBrnPopoverState(
 	}
 }
 
-function focusStep(state: OpenState, target: 'popup-initial' | 'popup-first' | 'popup-last'): BrnPopoverStep {
+function focusStep(state: OpenState, target: BrnPopupFocus): BrnPopoverStep {
 	return { state, commands: [{ type: 'focus', target, when: 'always', trigger: null, source: TAB }], request: null };
 }
 

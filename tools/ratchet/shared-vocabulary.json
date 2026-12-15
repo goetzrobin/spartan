@@ -11,6 +11,12 @@
 		"members": ["hover", "press", "program"]
 	},
 	{
+		"name": "BrnPopupFocus",
+		"importFrom": "@spartan-ng/brain/popover-next",
+		"home": "/libs/brain/popover-next/src/lib/model/brn-popover-focus-model\\.ts$",
+		"members": ["popup-initial", "popup-first", "popup-last"]
+	},
+	{
 		"name": "BrnTransitionPhase",
 		"importFrom": "@spartan-ng/brain/core",
 		"members": ["starting", "ending"]
