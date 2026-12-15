@@ -159,8 +159,12 @@ function collectHostDirectiveMembers(cls: ClassDeclaration, componentInfo: Membe
 	if (!(hostDirectivesInit instanceof ArrayLiteralExpression)) return;
 
 	hostDirectivesInit.getElements().forEach((element) => {
-		// A bare directive reference (e.g. `BrnDialogClose`) exposes nothing publicly.
-		if (!(element instanceof ObjectLiteralExpression)) return;
+		// A bare reference exposes only what its own host directives expose.
+		if (!(element instanceof ObjectLiteralExpression)) {
+			const bareClass = resolveClass(element);
+			if (bareClass) collectHostDirectiveMembers(bareClass, componentInfo, seen);
+			return;
+		}
 
 		const directiveProp = element.getProperty('directive');
 		if (!(directiveProp instanceof PropertyAssignment)) return;
@@ -186,6 +190,7 @@ function collectHostDirectiveMembers(cls: ClassDeclaration, componentInfo: Membe
 
 		mapHostDirectiveMembers(element.getProperty('inputs'), inputCandidates, 'input', seen, componentInfo.inputs);
 		mapHostDirectiveMembers(element.getProperty('outputs'), outputCandidates, 'output', seen, componentInfo.outputs);
+		collectHostDirectiveMembers(directiveClass, componentInfo, seen);
 	});
 }
 
