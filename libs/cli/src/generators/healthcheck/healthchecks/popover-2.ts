@@ -4,6 +4,7 @@ import * as semver from 'semver';
 import { ownedHelmCopies } from '../../../utils/helm-files';
 import { type Healthcheck, HealthcheckSeverity } from '../healthchecks';
 import map from '../migrations/popover-1x.json';
+import { BRAIN_PARTS, isHelmContent } from '../utils/brain-parts';
 import { lineOf, scanTemplateTags, type TemplateAttribute, type TemplateTag } from '../utils/template-tags';
 
 interface MigrationRow {
@@ -80,6 +81,7 @@ const ROOT_MEMBERS = new Set([
 ]);
 const PORTALS = /\*(brnPopoverContent|brnPopoverPortal|hlmPopoverPortal)\b|<ng-template\b[^>]*\bbrnPopoverContent\b/;
 const PORTAL_NAMES = ['brnPopoverContent', 'brnPopoverPortal', 'hlmPopoverPortal'];
+const [POPOVER_PART] = BRAIN_PARTS;
 const VOID = new Set([
 	'area',
 	'base',
@@ -155,12 +157,14 @@ export function findPopoverMigrations(text: string): PopoverFinding[] {
 				add('form-isolation', attribute.start, `${raw} inside a <form>`);
 			}
 			if (kind === 'star' && name === 'brnPopoverContent') {
-				const edits = helmContent
-					? undefined
-					: [
-							rename(attribute, 'brnPopoverPortal'),
-							{ start: attribute.end, end: attribute.end, text: ' brnPopoverPopup' },
-						];
+				const isLeftToPerson = /\bclass\s*:/.test(value ?? '');
+				const edits =
+					isLeftToPerson || isHelmContent(tag, POPOVER_PART)
+						? undefined
+						: [
+								rename(attribute, 'brnPopoverPortal'),
+								{ start: attribute.end, end: attribute.end, text: ' brnPopoverPopup' },
+							];
 				add('content-structural', attribute.start, raw, edits);
 			}
 			if (TRIGGER_FOR[name]) add(TRIGGER_FOR[name], attribute.start, raw);

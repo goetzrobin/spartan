@@ -25,6 +25,14 @@ describe('popover 2.0 healthcheck', () => {
 		setBrainVersion('^2.0.0');
 	});
 
+	it.each([
+		['the content of a helm combobox', '<div *brnPopoverContent hlmComboboxContent></div>'],
+		['a class in the microsyntax', `<div *brnPopoverContent="let ctx; class: 'p-4'"></div>`],
+	])('reports %s and leaves it', (_, template) => {
+		const findings = findPopoverMigrations(template);
+		expect(findings.filter(({ row }) => row === 'content-structural').map(({ edits }) => edits)).toEqual([undefined]);
+	});
+
 	it('looks for every row of the map that is not "nothing", and for no row the map lacks', () => {
 		const toMigrate = map.rows.filter((row) => row.by !== 'nothing' && row.by !== 'notice').map((row) => row.id);
 		expect([...new Set(POPOVER_ROWS_COVERED)].sort()).toEqual(toMigrate.sort());

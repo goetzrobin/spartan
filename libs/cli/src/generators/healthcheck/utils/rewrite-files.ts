@@ -26,7 +26,8 @@ export interface Rewrite {
  */
 export type RewriteVisit = 'visited' | 'applied' | 'unused';
 
-function componentOf(tree: Tree, file: string): string | null {
+/** The TypeScript file of a `.ts` file or of a template beside its component. */
+export function componentOf(tree: Tree, file: string): string | null {
 	if (file.endsWith('.ts')) return tree.read(file, 'utf-8');
 	const component = file.replace(/\.html$/, '.ts');
 	return tree.exists(component) ? tree.read(component, 'utf-8') : null;

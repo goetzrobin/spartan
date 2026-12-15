@@ -111,7 +111,7 @@ describe('brain part names healthcheck', () => {
 	});
 
 	it.each([
-		['helm content', '<hlm-dialog-content *brnDialogContent="let ctx"></hlm-dialog-content>'],
+		['helm content on its helm portal', '<hlm-dialog-content *hlmDialogPortal="let ctx"></hlm-dialog-content>'],
 		['the paginated tabs list', '<div brnTabsPaginatedContent></div>'],
 		['the navigation menu content', '<div brnNavigationMenuContent></div>'],
 		['a popover viewport content', '<div brnPopoverViewportContent></div>'],
