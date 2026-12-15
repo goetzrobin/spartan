@@ -120,7 +120,7 @@ describe.each(brnChangeDetectionModes)('BrnPopover change details event (%s)', (
 		expect(host.changes[5]?.event).toBe(focus);
 	});
 
-	it('creates an event of type brn-popover for a change no event caused, as Base UI creates one of type base-ui', async () => {
+	it('creates an event of type brn for a change no event caused, as Base UI creates one of type base-ui', async () => {
 		host.popover().api.open();
 		await settle(fixture);
 		host.popover().api.close();
@@ -131,7 +131,7 @@ describe.each(brnChangeDetectionModes)('BrnPopover change details event (%s)', (
 		]);
 		for (const change of host.changes) {
 			expect(change.event).toBeInstanceOf(Event);
-			expect(change.event.type).toBe('brn-popover');
+			expect(change.event.type).toBe('brn');
 			expect(change.event.isTrusted).toBe(false);
 			expect(seen).not.toContain(change.event);
 		}

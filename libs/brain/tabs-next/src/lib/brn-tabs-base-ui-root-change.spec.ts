@@ -138,7 +138,7 @@ describe('Base UI TabsRoot: prop onValueChange', () => {
 		expect(details.value).toBe(1);
 		expect(details.reason).toBe('initial');
 		expect(details.event).toBeInstanceOf(Event);
-		expect(details.event.type).toBe('brn-tabs');
+		expect(details.event.type).toBe('brn');
 		expect('trigger' in details).toBe(false);
 		expect(details.activationDirection).toBe('none');
 

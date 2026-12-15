@@ -198,7 +198,7 @@ pre-hydration script (**server**).
 8. `tab-77` **calls onValueChange with the selected value when the implicit default matches a later tab** (browser)
 9. `tab-78` **calls onValueChange when the implicit first tab is disabled** (browser)
 10. `tab-79` **does not cancel automatic value changes** (browser)
-    The synthetic event of an automatic change has the type `brn-tabs`, where Base UI's is `base-ui`.
+    The synthetic event of an automatic change has the type `brn`, as every event the library creates, where Base UI's is `base-ui`.
 11. `tab-80` **does not move an uncontrolled selection when a user-initiated change is canceled** (browser)
 12. `tab-81` **calls onValueChange with null when all tabs are initially disabled** (browser)
 13. `tab-82` **does not emit missing when an enabled tab appears after all tabs were disabled** (browser)

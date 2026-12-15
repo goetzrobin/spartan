@@ -1,4 +1,5 @@
 import type { OutputEmitterRef, SimpleChange } from '@angular/core';
+import { brnOwnEvent } from '@spartan-ng/brain/core';
 import type { BrnInitialFocus, BrnPopoverChangeDetails } from './brn-popover-api';
 import { brnCloseNumber } from './model/brn-popover-close-exit';
 import { BRN_FINAL_FOCUS_TRIGGER } from './model/brn-popover-context';
@@ -175,8 +176,6 @@ function brnHoldAnswer(answer: BrnRequestAnswer): BrnRequestAnswer {
 	}
 }
 
-export const BRN_POPOVER_OWN_EVENT = 'brn-popover';
-
 function brnRequestAnswered(
 	details: OutputEmitterRef<BrnPopoverChangeDetails>,
 	request: BrnPopoverChange,
@@ -188,7 +187,7 @@ function brnRequestAnswered(
 	details.emit({
 		open: request.open,
 		reason: request.reason,
-		event: cause ?? new Event(BRN_POPOVER_OWN_EVENT),
+		event: cause ?? brnOwnEvent(),
 		trigger: request.trigger,
 		cancel: () => {
 			if (asking.phase === 'asking') {
