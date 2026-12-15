@@ -5,7 +5,8 @@ import {
 	BRN_POPOVER_MODAL,
 	BrnPopover,
 	type BrnPopoverAnnouncement,
-	injectBrnPopover,
+	injectBrnPopoverWithSideRule,
+	provideBrnPopoverConfigLayer,
 	provideBrnPopoverInstantRule,
 } from '@spartan-ng/brain/popover-next';
 import {
@@ -36,6 +37,7 @@ function pointerFocusInput(value: unknown): BrnContextMenuPointerFocus {
 	selector: '[brnContextMenu],brn-context-menu',
 	exportAs: 'brnContextMenu',
 	providers: [
+		provideBrnPopoverConfigLayer(() => ({ set: {}, defaults: { align: 'start', sideOffset: -5, alignOffset: 2 } })),
 		provideBrnPopoverInstantRule('press-popup'),
 		BrnMenuState,
 		{ provide: BRN_POPOVER_MODAL, useValue: true },
@@ -105,10 +107,7 @@ export class BrnContextMenu {
 				this._announced(announcement);
 			},
 		});
-		injectBrnPopover(
-			{ side: () => 'bottom', align: () => 'start', sideOffset: () => -5, alignOffset: () => 2 },
-			{ name: 'brnContextMenu' },
-		);
+		injectBrnPopoverWithSideRule(() => 'bottom', 'brnContextMenu');
 	}
 
 	public send(event: BrnContextMenuEvent): void {
