@@ -19,7 +19,7 @@ import {
 	untracked,
 } from '@angular/core';
 import { type ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
-import { brnFocusStaysInside, BrnIds, brnOptionalId, brnProgram } from '@spartan-ng/brain/core';
+import { brnFocusStaysInside, BrnIds, brnOptionalId, brnOwnEvent, brnProgram } from '@spartan-ng/brain/core';
 import { BRN_FORM, BrnFieldBinding, type BrnFieldWatcher } from '@spartan-ng/brain/field-next';
 import { brnFocusIsVisible } from './brn-form-control-dom';
 import { BRN_REQUIRED_ATTRIBUTE, brnFormControlFieldState } from './brn-form-control-field';
@@ -249,7 +249,7 @@ export class BrnFormControl<Value> implements BrnFormControlRef<Value>, ControlV
 	}
 
 	public propose(value: Value, cause: Event | null, settle: BrnFormControlSettle | null = null): void {
-		this._program.send({ type: 'change-proposed', value, cause, settle });
+		this._program.send({ type: 'change-proposed', value, cause: cause ?? brnOwnEvent(), settle });
 	}
 
 	public governorDisabledChanged(disabled: boolean): void {

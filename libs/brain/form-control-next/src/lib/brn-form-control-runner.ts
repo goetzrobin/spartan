@@ -1,5 +1,4 @@
 import type { OutputEmitterRef } from '@angular/core';
-import { brnOwnEvent } from '@spartan-ng/brain/core';
 import { brnAssignLabelId, brnLabelOf, brnLabelRef, brnMarkLabel, brnUnmarkLabel } from './brn-form-control-dom';
 import type {
 	BrnFormControlChangeDetails,
@@ -29,7 +28,7 @@ export interface BrnFormControlRunTarget<Value> {
 function brnGovernChange<Value>(
 	governor: BrnFormControlGovernor<Value> | null,
 	value: Value,
-	cause: Event | null,
+	cause: Event,
 	settle: BrnFormControlSettle,
 ): void {
 	if (governor === null) settle(false);
@@ -45,7 +44,7 @@ export function brnRunFormControlCommand<Value>(
 			try {
 				target.valueChangeDetails.emit({
 					value: command.value,
-					event: command.cause ?? brnOwnEvent(),
+					event: command.cause,
 					reason: 'none',
 					cancel: () => {
 						target.send({ type: 'change-canceled', id: command.id });
