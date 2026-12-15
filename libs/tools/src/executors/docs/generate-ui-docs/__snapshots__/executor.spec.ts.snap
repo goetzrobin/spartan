@@ -3544,7 +3544,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "class",
             "required": false,
-            "type": "string | null",
+            "type": "string | undefined",
           },
           {
             "name": "hostStyles",
@@ -3564,12 +3564,12 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "value",
             "required": false,
-            "type": "string | null",
+            "type": "string | undefined",
           },
           {
             "name": "uncheckedValue",
             "required": false,
-            "type": "string | null",
+            "type": "string | undefined",
           },
           {
             "name": "forceInvalid",
@@ -3584,17 +3584,17 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "aria-label",
             "required": false,
-            "type": "string | null",
+            "type": "string | undefined",
           },
           {
             "name": "aria-labelledby",
             "required": false,
-            "type": "string | null",
+            "type": "string | undefined",
           },
           {
             "name": "aria-describedby",
             "required": false,
-            "type": "string | null",
+            "type": "string | undefined",
           },
           {
             "name": "checked",
@@ -3667,17 +3667,17 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "allValues",
             "required": false,
-            "type": "readonly string[] | null",
+            "type": "readonly string[] | undefined",
           },
           {
             "name": "aria-labelledby",
             "required": false,
-            "type": "string | null",
+            "type": "string | undefined",
           },
           {
             "name": "aria-describedby",
             "required": false,
-            "type": "string | null",
+            "type": "string | undefined",
           },
           {
             "name": "value",
@@ -3765,12 +3765,12 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "value",
             "required": false,
-            "type": "string | null",
+            "type": "string | undefined",
           },
           {
             "name": "uncheckedValue",
             "required": false,
-            "type": "string | null",
+            "type": "string | undefined",
           },
           {
             "name": "forceInvalid",
@@ -3785,17 +3785,17 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "aria-label",
             "required": false,
-            "type": "string | null",
+            "type": "string | undefined",
           },
           {
             "name": "aria-labelledby",
             "required": false,
-            "type": "string | null",
+            "type": "string | undefined",
           },
           {
             "name": "aria-describedby",
             "required": false,
-            "type": "string | null",
+            "type": "string | undefined",
           },
           {
             "name": "checked",
@@ -3878,12 +3878,12 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "value",
             "required": false,
-            "type": "string | null",
+            "type": "string | undefined",
           },
           {
             "name": "uncheckedValue",
             "required": false,
-            "type": "string | null",
+            "type": "string | undefined",
           },
           {
             "name": "forceInvalid",
@@ -3898,17 +3898,17 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "aria-label",
             "required": false,
-            "type": "string | null",
+            "type": "string | undefined",
           },
           {
             "name": "aria-labelledby",
             "required": false,
-            "type": "string | null",
+            "type": "string | undefined",
           },
           {
             "name": "aria-describedby",
             "required": false,
-            "type": "string | null",
+            "type": "string | undefined",
           },
           {
             "name": "checked",
@@ -3979,17 +3979,17 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "allValues",
             "required": false,
-            "type": "readonly string[] | null",
+            "type": "readonly string[] | undefined",
           },
           {
             "name": "aria-labelledby",
             "required": false,
-            "type": "string | null",
+            "type": "string | undefined",
           },
           {
             "name": "aria-describedby",
             "required": false,
-            "type": "string | null",
+            "type": "string | undefined",
           },
           {
             "name": "value",
@@ -5598,7 +5598,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "index",
             "required": false,
-            "type": "number | null",
+            "type": "number | undefined",
           },
           {
             "name": "disabled",
@@ -5623,12 +5623,12 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "labelElement",
             "required": false,
-            "type": "HTMLElement | null",
+            "type": "HTMLElement | undefined",
           },
           {
             "name": "metadata",
             "required": false,
-            "type": "Metadata | null",
+            "type": "Metadata | undefined",
           },
         ],
         "models": [],
@@ -5646,7 +5646,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "dir",
             "required": false,
-            "type": "BrnTextDirection | null",
+            "type": "BrnTextDirection | undefined",
           },
           {
             "name": "loopFocus",
@@ -5681,7 +5681,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "disabledIndices",
             "required": false,
-            "type": "readonly number[] | null",
+            "type": "readonly number[] | undefined",
           },
           {
             "name": "cols",
@@ -5696,17 +5696,17 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "itemSizes",
             "required": false,
-            "type": "readonly BrnCompositeGridItemSize[] | null",
+            "type": "readonly BrnCompositeGridItemSize[] | undefined",
           },
           {
             "name": "loopTarget",
             "required": false,
-            "type": "BrnCompositeLoopTarget | null",
+            "type": "BrnCompositeLoopTarget | undefined",
           },
           {
             "name": "highlightedIndex",
             "required": false,
-            "type": "number | null",
+            "type": "number | undefined",
           },
         ],
         "models": [],
@@ -15433,7 +15433,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "id",
             "required": false,
-            "type": "string | null",
+            "type": "string | undefined",
           },
           {
             "name": "value",
@@ -15453,32 +15453,32 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "format",
             "required": false,
-            "type": "BrnRangeNumberFormat | null",
+            "type": "BrnRangeNumberFormat | undefined",
           },
           {
             "name": "locale",
             "required": false,
-            "type": "BrnLocale | null",
+            "type": "BrnLocale | undefined",
           },
           {
             "name": "getAriaValueText",
             "required": false,
-            "type": "BrnMeterAriaValueTextFn | null",
+            "type": "BrnMeterAriaValueTextFn | undefined",
           },
           {
             "name": "getValueLabel",
             "required": false,
-            "type": "BrnValueLabelFn | null",
+            "type": "BrnValueLabelFn | undefined",
           },
           {
             "name": "aria-labelledby",
             "required": false,
-            "type": "string | null",
+            "type": "string | undefined",
           },
           {
             "name": "aria-valuetext",
             "required": false,
-            "type": "string | null",
+            "type": "string | undefined",
           },
         ],
         "models": [],
@@ -15498,7 +15498,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "id",
             "required": false,
-            "type": "string | null",
+            "type": "string | undefined",
           },
         ],
         "models": [],
@@ -15531,7 +15531,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "id",
             "required": false,
-            "type": "string | null",
+            "type": "string | undefined",
           },
           {
             "name": "value",
@@ -15551,32 +15551,32 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "format",
             "required": false,
-            "type": "BrnRangeNumberFormat | null",
+            "type": "BrnRangeNumberFormat | undefined",
           },
           {
             "name": "locale",
             "required": false,
-            "type": "BrnLocale | null",
+            "type": "BrnLocale | undefined",
           },
           {
             "name": "getAriaValueText",
             "required": false,
-            "type": "BrnProgressAriaValueTextFn | null",
+            "type": "BrnProgressAriaValueTextFn | undefined",
           },
           {
             "name": "getValueLabel",
             "required": false,
-            "type": "BrnProgressLabelFn | null",
+            "type": "BrnProgressLabelFn | undefined",
           },
           {
             "name": "aria-labelledby",
             "required": false,
-            "type": "string | null",
+            "type": "string | undefined",
           },
           {
             "name": "aria-valuetext",
             "required": false,
-            "type": "string | null",
+            "type": "string | undefined",
           },
         ],
         "models": [],
@@ -15596,7 +15596,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "id",
             "required": false,
-            "type": "string | null",
+            "type": "string | undefined",
           },
         ],
         "models": [],
@@ -15631,7 +15631,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "id",
             "required": false,
-            "type": "string | null",
+            "type": "string | undefined",
           },
           {
             "name": "value",
@@ -15651,32 +15651,32 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "format",
             "required": false,
-            "type": "BrnRangeNumberFormat | null",
+            "type": "BrnRangeNumberFormat | undefined",
           },
           {
             "name": "locale",
             "required": false,
-            "type": "BrnLocale | null",
+            "type": "BrnLocale | undefined",
           },
           {
             "name": "getAriaValueText",
             "required": false,
-            "type": "BrnMeterAriaValueTextFn | null",
+            "type": "BrnMeterAriaValueTextFn | undefined",
           },
           {
             "name": "getValueLabel",
             "required": false,
-            "type": "BrnValueLabelFn | null",
+            "type": "BrnValueLabelFn | undefined",
           },
           {
             "name": "aria-labelledby",
             "required": false,
-            "type": "string | null",
+            "type": "string | undefined",
           },
           {
             "name": "aria-valuetext",
             "required": false,
-            "type": "string | null",
+            "type": "string | undefined",
           },
         ],
         "models": [],
@@ -15696,7 +15696,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "id",
             "required": false,
-            "type": "string | null",
+            "type": "string | undefined",
           },
         ],
         "models": [],
@@ -15723,7 +15723,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "id",
             "required": false,
-            "type": "string | null",
+            "type": "string | undefined",
           },
           {
             "name": "value",
@@ -15743,32 +15743,32 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "format",
             "required": false,
-            "type": "BrnRangeNumberFormat | null",
+            "type": "BrnRangeNumberFormat | undefined",
           },
           {
             "name": "locale",
             "required": false,
-            "type": "BrnLocale | null",
+            "type": "BrnLocale | undefined",
           },
           {
             "name": "getAriaValueText",
             "required": false,
-            "type": "BrnProgressAriaValueTextFn | null",
+            "type": "BrnProgressAriaValueTextFn | undefined",
           },
           {
             "name": "getValueLabel",
             "required": false,
-            "type": "BrnProgressLabelFn | null",
+            "type": "BrnProgressLabelFn | undefined",
           },
           {
             "name": "aria-labelledby",
             "required": false,
-            "type": "string | null",
+            "type": "string | undefined",
           },
           {
             "name": "aria-valuetext",
             "required": false,
-            "type": "string | null",
+            "type": "string | undefined",
           },
         ],
         "models": [],
@@ -15788,7 +15788,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "id",
             "required": false,
-            "type": "string | null",
+            "type": "string | undefined",
           },
         ],
         "models": [],
@@ -16644,7 +16644,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "class",
             "required": false,
-            "type": "string | null",
+            "type": "string | undefined",
           },
           {
             "name": "hostStyles",
@@ -16679,22 +16679,22 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "tabIndex",
             "required": false,
-            "type": "number | null",
+            "type": "number | undefined",
           },
           {
             "name": "aria-label",
             "required": false,
-            "type": "string | null",
+            "type": "string | undefined",
           },
           {
             "name": "aria-labelledby",
             "required": false,
-            "type": "string | null",
+            "type": "string | undefined",
           },
           {
             "name": "aria-describedby",
             "required": false,
-            "type": "string | null",
+            "type": "string | undefined",
           },
         ],
         "models": [],
@@ -16714,7 +16714,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "orientation",
             "required": false,
-            "type": "BrnOrientation | null",
+            "type": "BrnOrientation | undefined",
           },
           {
             "name": "compareWith",
@@ -16729,17 +16729,17 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "aria-label",
             "required": false,
-            "type": "string | null",
+            "type": "string | undefined",
           },
           {
             "name": "aria-labelledby",
             "required": false,
-            "type": "string | null",
+            "type": "string | undefined",
           },
           {
             "name": "aria-describedby",
             "required": false,
-            "type": "string | null",
+            "type": "string | undefined",
           },
           {
             "name": "value",
@@ -16784,7 +16784,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "dir",
             "required": false,
-            "type": "BrnTextDirection | null",
+            "type": "BrnTextDirection | undefined",
           },
         ],
         "models": [],
@@ -16867,22 +16867,22 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "tabIndex",
             "required": false,
-            "type": "number | null",
+            "type": "number | undefined",
           },
           {
             "name": "aria-label",
             "required": false,
-            "type": "string | null",
+            "type": "string | undefined",
           },
           {
             "name": "aria-labelledby",
             "required": false,
-            "type": "string | null",
+            "type": "string | undefined",
           },
           {
             "name": "aria-describedby",
             "required": false,
-            "type": "string | null",
+            "type": "string | undefined",
           },
         ],
         "models": [],
@@ -16927,22 +16927,22 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "tabIndex",
             "required": false,
-            "type": "number | null",
+            "type": "number | undefined",
           },
           {
             "name": "aria-label",
             "required": false,
-            "type": "string | null",
+            "type": "string | undefined",
           },
           {
             "name": "aria-labelledby",
             "required": false,
-            "type": "string | null",
+            "type": "string | undefined",
           },
           {
             "name": "aria-describedby",
             "required": false,
-            "type": "string | null",
+            "type": "string | undefined",
           },
         ],
         "models": [],
@@ -16955,7 +16955,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "orientation",
             "required": false,
-            "type": "BrnOrientation | null",
+            "type": "BrnOrientation | undefined",
           },
           {
             "name": "compareWith",
@@ -16970,17 +16970,17 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "aria-label",
             "required": false,
-            "type": "string | null",
+            "type": "string | undefined",
           },
           {
             "name": "aria-labelledby",
             "required": false,
-            "type": "string | null",
+            "type": "string | undefined",
           },
           {
             "name": "aria-describedby",
             "required": false,
-            "type": "string | null",
+            "type": "string | undefined",
           },
           {
             "name": "value",
@@ -17025,7 +17025,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "dir",
             "required": false,
-            "type": "BrnTextDirection | null",
+            "type": "BrnTextDirection | undefined",
           },
         ],
         "models": [],
@@ -17246,7 +17246,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "defaultLayout",
             "required": false,
-            "type": "BrnLayout | null",
+            "type": "BrnLayout | undefined",
           },
           {
             "name": "disabled",
@@ -17271,12 +17271,12 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "autoSaveId",
             "required": false,
-            "type": "string | null",
+            "type": "string | undefined",
           },
           {
             "name": "storage",
             "required": false,
-            "type": "BrnLayoutStorage | null",
+            "type": "BrnLayoutStorage | undefined",
           },
         ],
         "models": [],
@@ -17334,7 +17334,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "defaultSize",
             "required": false,
-            "type": "BrnPanelSize | null",
+            "type": "BrnPanelSize | undefined",
           },
           {
             "name": "minSize",
@@ -17389,7 +17389,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "defaultLayout",
             "required": false,
-            "type": "BrnLayout | null",
+            "type": "BrnLayout | undefined",
           },
           {
             "name": "disabled",
@@ -17409,12 +17409,12 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "autoSaveId",
             "required": false,
-            "type": "string | null",
+            "type": "string | undefined",
           },
           {
             "name": "storage",
             "required": false,
-            "type": "BrnLayoutStorage | null",
+            "type": "BrnLayoutStorage | undefined",
           },
           {
             "name": "resizeTargetMinimumSize",
@@ -17477,7 +17477,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "defaultSize",
             "required": false,
-            "type": "BrnPanelSize | null",
+            "type": "BrnPanelSize | undefined",
           },
           {
             "name": "minSize",
