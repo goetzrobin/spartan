@@ -159,9 +159,9 @@ const LIB_LABEL = { brain: 'brain', helm: 'helm', both: 'brain, helm' } as const
 			<spartan-section-sub-heading id="defaults">Defaults for a whole app</spartan-section-sub-heading>
 
 			<p class="${hlmP}">
-				The popover, the tooltip, the hover card, the navigation menu, the dropdown menu and the context menu read their
-				defaults from config providers. A provider sets defaults for everything below it, and a nested provider inherits
-				each key that it does not set. The first of these that has a value wins:
+				The popover, the tooltip, the hover card, the navigation menu, the dropdown menu, the context menu and the
+				menubar read their defaults from config providers. A provider sets defaults for everything below it, and a
+				nested provider inherits each key that it does not set. The first of these that has a value wins:
 			</p>
 
 			<ol class="my-4 ml-6 list-decimal [&>li]:mt-2">
@@ -171,8 +171,8 @@ const LIB_LABEL = { brain: 'brain', helm: 'helm', both: 'brain, helm' } as const
 					<code class="${hlmCode}">provideHlmPopoverConfig</code>
 				</li>
 				<li>
-					a side that follows from the structure: a navigation menu takes it from its orientation, a submenu from its
-					item, and a context menu opens below the pointer
+					a side that follows from the structure: a navigation menu and a menubar take it from their orientation, a
+					submenu from its item, and a context menu opens below the pointer
 				</li>
 				<li>
 					the brain config, such as
@@ -218,8 +218,10 @@ const LIB_LABEL = { brain: 'brain', helm: 'helm', both: 'brain, helm' } as const
 
 			<p class="${hlmP}">
 				<code class="${hlmCode}">provideHlmDropdownMenuConfig</code>
-				and
+				,
 				<code class="${hlmCode}">provideHlmContextMenuConfig</code>
+				and
+				<code class="${hlmCode}">provideHlmMenubarConfig</code>
 				do not reach submenus. Only its own
 				<code class="${hlmCode}">side</code>
 				input moves a submenu to another side.

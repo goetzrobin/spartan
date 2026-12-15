@@ -27,6 +27,10 @@ function currentInjector(): Injector {
 }
 
 export function injectBrnPopover(options?: BrnPopoverOptions, config: InjectBrnPopoverConfig = {}): BrnPopoverApi {
+	return injectOverridden(options, config);
+}
+
+function injectOverridden(options: BrnPopoverOptions | undefined, config: InjectBrnPopoverConfig): BrnPopoverApi {
 	const injector = config.injector ?? currentInjector();
 	return runInInjectionContext(injector, () => {
 		const popover = injectBrnPopoverParent('injectBrnPopover()');
@@ -48,5 +52,5 @@ export function injectBrnPopover(options?: BrnPopoverOptions, config: InjectBrnP
 
 export function injectBrnPopoverWithSideRule(side: () => BrnSideSetting, name: string): BrnPopoverApi {
 	const own = injectBrnPopoverOwnConfig();
-	return injectBrnPopover(own.side === undefined ? { side } : {}, { name });
+	return injectOverridden(own.side === undefined ? { side } : {}, { name });
 }

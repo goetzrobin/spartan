@@ -3,7 +3,8 @@ import { BrnMenuState } from '@spartan-ng/brain/menu-next';
 import {
 	BRN_POPOVER_MODAL,
 	BrnPopover,
-	injectBrnPopover,
+	injectBrnPopoverWithSideRule,
+	provideBrnPopoverConfigLayer,
 	provideBrnPopoverInstantRule,
 	provideBrnPopoverPortalOwner,
 } from '@spartan-ng/brain/popover-next';
@@ -13,6 +14,7 @@ import { BrnMenubar } from './brn-menubar';
 	selector: '[brnMenubarMenu],brn-menubar-menu',
 	exportAs: 'brnMenubarMenu',
 	providers: [
+		provideBrnPopoverConfigLayer(() => ({ set: {}, defaults: { align: 'start' } })),
 		provideBrnPopoverInstantRule('menubar-popup'),
 		provideBrnPopoverPortalOwner('group'),
 		BrnMenuState,
@@ -64,12 +66,9 @@ export class BrnMenubarMenu {
 		});
 		this._state.skipDisabledFrom(this.skipDisabled);
 		this._popover.parts.cutout.set(menubar.element);
-		injectBrnPopover(
-			{
-				side: () => (menubar.orientation() === 'horizontal' ? 'bottom' : 'inline-end'),
-				align: () => 'start',
-			},
-			{ name: 'brnMenubarMenu' },
+		injectBrnPopoverWithSideRule(
+			() => (menubar.orientation() === 'horizontal' ? 'bottom' : 'inline-end'),
+			'brnMenubarMenu',
 		);
 	}
 }
