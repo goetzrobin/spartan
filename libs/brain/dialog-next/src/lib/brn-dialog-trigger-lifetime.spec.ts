@@ -142,6 +142,7 @@ describe.each(brnDialogChangeDetectionModes)(
 			const fixture = TestBed.createComponent(MenuTriggerHost);
 			await settle(fixture);
 			await openMenuDialog(fixture, 'item');
+			expect(openDialogs()).toBe(1);
 
 			await removeTrigger(fixture);
 
