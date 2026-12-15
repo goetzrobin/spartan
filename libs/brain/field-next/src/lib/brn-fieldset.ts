@@ -10,7 +10,7 @@ import {
 	type OnInit,
 	type SimpleChanges,
 } from '@angular/core';
-import { BrnIds, brnProgram } from '@spartan-ng/brain/core';
+import { BrnIds, brnOptionalId, brnProgram } from '@spartan-ng/brain/core';
 import { BRN_FIELDSET, type BrnFieldsetRef, type BrnFieldWatcher } from './brn-field-token';
 import { brnFieldWatchers } from './brn-field-watchers';
 import {
@@ -97,7 +97,7 @@ export class BrnFieldsetLegend implements OnChanges, OnInit {
 		this._fieldset?.legendUnregistered(this.legendId());
 	});
 
-	public readonly id = input<string | null>(null);
+	public readonly id = input<string | undefined, string | null | undefined>(undefined, { transform: brnOptionalId });
 	public readonly legendId = computed(() => this.id() ?? this._generatedId);
 
 	ngOnChanges(changes: SimpleChanges<BrnFieldsetLegend>): void {

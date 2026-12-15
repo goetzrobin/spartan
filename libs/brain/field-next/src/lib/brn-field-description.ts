@@ -8,7 +8,7 @@ import {
 	type OnInit,
 	type SimpleChanges,
 } from '@angular/core';
-import { BrnIds } from '@spartan-ng/brain/core';
+import { BrnIds, brnOptionalId } from '@spartan-ng/brain/core';
 import { BRN_FIELD_PART_HOST, brnFieldPart } from './brn-field-part';
 import { BRN_LABELABLE } from './brn-field-token';
 
@@ -30,7 +30,7 @@ export class BrnFieldDescription implements OnChanges, OnInit {
 		this._labelable?.send({ type: 'message-unregistered', id: this.descriptionId() });
 	});
 
-	public readonly id = input<string | null>(null);
+	public readonly id = input<string | undefined, string | null | undefined>(undefined, { transform: brnOptionalId });
 
 	public readonly marks = this._part.marks;
 	public readonly descriptionId = computed(() => this.id() ?? this._generatedId);

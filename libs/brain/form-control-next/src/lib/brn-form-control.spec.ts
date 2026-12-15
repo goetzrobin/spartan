@@ -294,6 +294,35 @@ describe('BrnFormControl', () => {
 			expect(screen.getByTestId('yes')).toHaveTextContent('no');
 		});
 
+		it('reads an undefined id and a null id as not set, and uses its generated id', async () => {
+			const view = await render(`<brn-test-choice [id]="id" />`, {
+				imports,
+				componentProperties: { id: 'own' as string | null | undefined },
+			});
+			const control = view.fixture.debugElement
+				.query((node) => node.name === 'brn-test-choice')
+				.injector.get(BrnFormControl);
+			expect([control.id(), control.controlId()]).toEqual(['own', 'own']);
+			for (const id of [undefined, null]) {
+				await view.rerender({ componentProperties: { id } });
+				expect(control.id()).toBeUndefined();
+				expect(control.controlId()).toMatch(/^brn-test-choice-/);
+			}
+		});
+
+		it('gives a change that no browser event caused an event of its own', async () => {
+			const seen: BrnFormControlChangeDetails<string>[] = [];
+			const view = await render(`<brn-test-choice (valueChangeDetails)="seen.push($event)" />`, {
+				imports,
+				componentProperties: { seen },
+			});
+			const control = view.fixture.debugElement
+				.query((node) => node.name === 'brn-test-choice')
+				.injector.get(BRN_FORM_CONTROL) as BrnFormControlRef<string>;
+			control.propose('no', null);
+			expect(seen.map((change) => [change.value, change.reason, change.event.type])).toEqual([['no', 'none', 'brn']]);
+		});
+
 		it('ignores a cancel that is called after the change was applied', async () => {
 			const seen: BrnFormControlChangeDetails<string>[] = [];
 			const view = await render(`<brn-test-choice (valueChangeDetails)="seen.push($event)" />`, {

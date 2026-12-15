@@ -55,7 +55,7 @@ class Host {
 	public readonly asks: string[] = [];
 	public readonly groupChanges: (readonly string[])[] = [];
 	public readonly groupAsks: (readonly string[])[] = [];
-	public readonly causes: (string | null)[] = [];
+	public readonly causes: string[] = [];
 
 	public asked(name: string, details: BrnToggleChangeDetails): void {
 		this.asks.push(`${name} ${details.value}`);
@@ -72,7 +72,7 @@ class Host {
 
 	public groupAsked(details: BrnToggleGroupChangeDetails<string>): void {
 		this.groupAsks.push(details.value);
-		this.causes.push(details.event === null ? null : details.event.type);
+		this.causes.push(details.event.type);
 		if (this.groupCancels()) details.cancel();
 		this.onGroupAsk(details);
 	}
@@ -281,13 +281,13 @@ describe('BrnToggle in a toggle group', () => {
 		expect(two).toHaveAttribute('aria-pressed', 'true');
 	});
 
-	it('toggle() goes through the group as a click does, without an event', async () => {
+	it('toggle() goes through the group as a click does, with an event of its own', async () => {
 		const { fixture, instance, one, two } = await host((created) => created.multiple.set(true));
 		instance.toggles()[0]?.toggle();
 		instance.toggles()[1]?.toggle();
 		await fixture.whenStable();
 		expect(instance.groupChanges).toEqual([['one'], ['one', 'two']]);
-		expect(instance.causes).toEqual([null, null]);
+		expect(instance.causes).toEqual(['brn', 'brn']);
 		expect(one).toHaveAttribute('aria-pressed', 'true');
 		expect(two).toHaveAttribute('aria-pressed', 'true');
 	});
