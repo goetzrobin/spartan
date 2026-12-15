@@ -22,7 +22,7 @@ import {
 	type BrnCollapsiblePanelRef,
 	brnCollapsiblePanelWidth,
 	brnCollapsibleStartingStyle,
-	brnObserveCollapsibleContent,
+	brnObserveCollapsiblePanel,
 } from '@spartan-ng/brain/collapsible-next';
 import { injectBrnAccordion, injectBrnAccordionItem } from './brn-accordion-token';
 
@@ -82,7 +82,7 @@ export class BrnAccordionContent implements BrnCollapsiblePanelRef, OnChanges, O
 			this._accordion.send({ type: 'panel-detached', item: this._item, panel: this });
 		});
 		afterNextRender(() => {
-			brnObserveCollapsibleContent(this.element, this._destroyRef, () => {
+			brnObserveCollapsiblePanel(this.element, this._destroyRef, () => {
 				this._accordion.send({
 					type: 'panel-event',
 					item: this._item,

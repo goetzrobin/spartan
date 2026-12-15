@@ -19,7 +19,7 @@ async function setup({ attributes = '', panel, properties = {} }: Bindings = {})
 		`
 		<brn-collapsible data-testid="root" ${attributes}>
 			<button brnCollapsibleTrigger data-testid="trigger">Trigger</button>
-			${panel ?? `<div *brnCollapsiblePresence brnCollapsibleContent data-testid="panel">${PANEL_CONTENT}</div>`}
+			${panel ?? `<div *brnCollapsiblePresence brnCollapsiblePanel data-testid="panel">${PANEL_CONTENT}</div>`}
 		</brn-collapsible>
 		`,
 		{ imports, componentProperties: properties },
@@ -28,7 +28,7 @@ async function setup({ attributes = '', panel, properties = {} }: Bindings = {})
 	return { view, user: userEvent.setup(), root: screen.getByTestId('root'), trigger: screen.getByTestId('trigger') };
 }
 
-const KEPT = `<div brnCollapsibleContent data-testid="panel">${PANEL_CONTENT}</div>`;
+const KEPT = `<div brnCollapsiblePanel data-testid="panel">${PANEL_CONTENT}</div>`;
 
 describe('BrnCollapsible', () => {
 	describe('ARIA attributes', () => {
@@ -45,7 +45,7 @@ describe('BrnCollapsible', () => {
 		it('references manual panel id in trigger aria-controls [col-38]', async () => {
 			const { trigger } = await setup({
 				attributes: 'defaultOpen',
-				panel: `<div brnCollapsibleContent id="custom-panel-id" data-testid="panel"></div>`,
+				panel: `<div brnCollapsiblePanel id="custom-panel-id" data-testid="panel"></div>`,
 			});
 			expect(trigger).toHaveAttribute('aria-controls', 'custom-panel-id');
 			expect(screen.getByTestId('panel')).toHaveAttribute('id', 'custom-panel-id');
@@ -62,7 +62,7 @@ describe('BrnCollapsible', () => {
 		it('unregisters and restores the generated panel id when the panel remounts [col-39]', async () => {
 			const { trigger, view } = await setup({
 				attributes: 'defaultOpen',
-				panel: `@if (mounted) { <div brnCollapsibleContent data-testid="panel"></div> }`,
+				panel: `@if (mounted) { <div brnCollapsiblePanel data-testid="panel"></div> }`,
 				properties: { mounted: true },
 			});
 			expect(trigger).toHaveAttribute('aria-controls', screen.getByTestId('panel').id);
@@ -207,7 +207,7 @@ describe('BrnCollapsible', () => {
 				template: `
 					<brn-collapsible [(open)]="expanded">
 						<button brnCollapsibleTrigger>trigger</button>
-						<div *brnCollapsiblePresence brnCollapsibleContent>This is panel content</div>
+						<div *brnCollapsiblePresence brnCollapsiblePanel>This is panel content</div>
 					</brn-collapsible>
 				`,
 			})
@@ -381,8 +381,8 @@ describe('BrnCollapsibleTrigger', () => {
 	it('throws when the content is rendered outside a collapsible [col-52]', async () => {
 		const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
 		try {
-			await expect(render(`<div brnCollapsibleContent></div>`, { imports })).rejects.toThrow(
-				'Collapsible content directive can only be used inside a brn-collapsible element.',
+			await expect(render(`<div brnCollapsiblePanel></div>`, { imports })).rejects.toThrow(
+				'Collapsible panel directive can only be used inside a brn-collapsible element.',
 			);
 		} finally {
 			error.mockRestore();
@@ -463,10 +463,10 @@ describe('BrnCollapsible, the 1.x behaviour', () => {
 					<button brnCollapsibleTrigger data-testid="trigger">Toggle</button>
 				</div>
 				<div>&#64;radix-ui/primitives</div>
-				<brn-collapsible-content data-testid="content">
+				<brn-collapsible-panel data-testid="content">
 					<div>&#64;radix-ui/colors</div>
 					<div>&#64;stitches/react</div>
-				</brn-collapsible-content>
+				</brn-collapsible-panel>
 			</brn-collapsible>
 			`,
 			{ imports },

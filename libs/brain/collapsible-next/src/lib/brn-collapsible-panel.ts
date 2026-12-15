@@ -11,7 +11,7 @@ import {
 	type OnInit,
 	type SimpleChanges,
 } from '@angular/core';
-import { brnObserveCollapsibleContent } from './brn-collapsible-dom';
+import { brnObserveCollapsiblePanel } from './brn-collapsible-dom';
 import { brnCollapsibleParent, type BrnCollapsiblePanelRef } from './brn-collapsible-token';
 import {
 	brnCollapsibleEndingStyle,
@@ -30,8 +30,8 @@ function optionalId(value: string | null | undefined): string | null {
 }
 
 @Directive({
-	selector: '[brnCollapsibleContent],brn-collapsible-content',
-	exportAs: 'brnCollapsibleContent',
+	selector: '[brnCollapsiblePanel],brn-collapsible-panel',
+	exportAs: 'brnCollapsiblePanel',
 	host: {
 		'[id]': 'id() ?? _collapsible.generatedContentId',
 		'[attr.hidden]': '_hidden()',
@@ -50,8 +50,8 @@ function optionalId(value: string | null | undefined): string | null {
 		'(beforematch)': '_found($event)',
 	},
 })
-export class BrnCollapsibleContent implements BrnCollapsiblePanelRef, OnChanges, OnInit {
-	protected readonly _collapsible = brnCollapsibleParent('content');
+export class BrnCollapsiblePanel implements BrnCollapsiblePanelRef, OnChanges, OnInit {
+	protected readonly _collapsible = brnCollapsibleParent('panel');
 	public readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 	private readonly _destroyRef = inject(DestroyRef);
 
@@ -73,7 +73,7 @@ export class BrnCollapsibleContent implements BrnCollapsiblePanelRef, OnChanges,
 			this._collapsible.send({ type: 'panel-detached', panel: this });
 		});
 		afterNextRender(() => {
-			brnObserveCollapsibleContent(this.element, this._destroyRef, () => {
+			brnObserveCollapsiblePanel(this.element, this._destroyRef, () => {
 				this._collapsible.send({ type: 'content-changed', panel: this });
 			});
 		});
@@ -88,7 +88,7 @@ export class BrnCollapsibleContent implements BrnCollapsiblePanelRef, OnChanges,
 		});
 	}
 
-	ngOnChanges(changes: SimpleChanges<BrnCollapsibleContent>): void {
+	ngOnChanges(changes: SimpleChanges<BrnCollapsiblePanel>): void {
 		if (!Object.values(changes).some((change) => !change.firstChange)) return;
 		this._collapsible.send({
 			type: 'panel-input-changed',

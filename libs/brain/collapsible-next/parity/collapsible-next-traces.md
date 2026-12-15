@@ -13,7 +13,7 @@ This file is named `collapsible-next-traces.md`, not `collapsible-traces.md`, be
 inventory is found by its file name. The ids and titles are the same in both.
 
 The rewrite has four parts: `BrnCollapsible` (the root), `BrnCollapsibleTrigger` (only on a `button`),
-`BrnCollapsibleContent` (the panel element) and `BrnCollapsiblePresence` (`*brnCollapsiblePresence`, which
+`BrnCollapsiblePanel` (the panel element) and `BrnCollapsiblePresence` (`*brnCollapsiblePresence`, which
 renders the panel only while it is open or closing). The state is one model
 (`src/lib/model/brn-collapsible-model.ts`): `closed`, `opening`, `entering`, `settling`, `open`, `closing`,
 `leaving`, `ending`.
@@ -24,7 +24,7 @@ Where Base UI, ng-primitives and 1.x disagree, Base UI wins. These are the place
 not do what an upstream library does, each with the reason.
 
 1. **Unmounting is a second directive.** Base UI removes the panel while it is closed unless `keepMounted`
-   is set. An Angular directive cannot remove its own host element, so `brnCollapsibleContent` on an element
+   is set. An Angular directive cannot remove its own host element, so `brnCollapsiblePanel` on an element
    is always in the DOM (hidden with `hidden`): that form is `keepMounted`. Put it in
    `*brnCollapsiblePresence` to get Base UI's default. `*brnCollapsiblePresence="let x; keepMounted: true"`
    keeps the template rendered. Who it affects: nobody coming from 1.x, where the content was always in the
@@ -74,7 +74,7 @@ Each note holds the layer and one status:
 - **react-only** and **not applicable**: the reason follows; not in the total.
 
 Spec files, all in `libs/brain/collapsible-next/src/lib`: `root` is `brn-collapsible.spec.ts`, `content` is
-`brn-collapsible-content.spec.ts`, `transitions` is `brn-collapsible-transitions.spec.ts`, `animations` is
+`brn-collapsible-panel.spec.ts`, `transitions` is `brn-collapsible-transitions.spec.ts`, `animations` is
 `brn-collapsible-animations.spec.ts`, `found` is `brn-collapsible-found.spec.ts`. The model has its own table,
 `model/brn-collapsible-transition-table.spec.ts`: one outcome for every state kind and event type.
 
@@ -106,7 +106,7 @@ Spec files, all in `libs/brain/collapsible-next/src/lib`: `root` is `brn-collaps
 3. `col-8` **unmounts a zero-size panel without waiting for unrelated transitions** (browser)
    transitions. The close ends at the measurement, in the same paint, instead of one commit later.
 4. `col-10` **preserves inline alignment styles while measuring an opening panel** (browser)
-   transitions. The warning text names `BrnCollapsibleContent`. The inline styles come back with their own priority.
+   transitions. The warning text names `BrnCollapsiblePanel`. The inline styles come back with their own priority.
 5. `col-11` **keeps exit transitions working after a close is interrupted by reopening** (browser)
    transitions.
 6. `col-12` **keeps the measured size when an open animation finishes during a close commit** (browser)

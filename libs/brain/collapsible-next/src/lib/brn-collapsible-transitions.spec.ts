@@ -40,7 +40,7 @@ function height(panel: HTMLElement): string {
 	return panel.style.getPropertyValue('--collapsible-panel-height');
 }
 
-describe('BrnCollapsibleContent CSS transitions', () => {
+describe('BrnCollapsiblePanel CSS transitions', () => {
 	const restores: (() => void)[] = [];
 	afterEach(() => {
 		for (const restore of restores.splice(0)) restore();
@@ -49,7 +49,7 @@ describe('BrnCollapsibleContent CSS transitions', () => {
 	it('applies data-starting-style while opening [col-6]', async () => {
 		const { trigger, restore } = await setup(
 			'',
-			`<div brnCollapsibleContent class="transition-test-panel" data-testid="panel">${PANEL_CONTENT}</div>`,
+			`<div brnCollapsiblePanel class="transition-test-panel" data-testid="panel">${PANEL_CONTENT}</div>`,
 			TRANSITION,
 		);
 		restores.push(restore);
@@ -69,7 +69,7 @@ describe('BrnCollapsibleContent CSS transitions', () => {
 	it('restores a measured height before applying closing transition styles [col-7]', async () => {
 		const { trigger, restore } = await setup(
 			'defaultOpen',
-			`<div brnCollapsibleContent class="transition-test-panel" data-testid="panel">${PANEL_CONTENT}</div>`,
+			`<div brnCollapsiblePanel class="transition-test-panel" data-testid="panel">${PANEL_CONTENT}</div>`,
 			TRANSITION,
 		);
 		restores.push(restore);
@@ -91,7 +91,7 @@ describe('BrnCollapsibleContent CSS transitions', () => {
 	it('should set data-exit when it closes via user interaction [ngcol-37]', async () => {
 		const { trigger, restore } = await setup(
 			'defaultOpen',
-			`<div brnCollapsibleContent class="transition-test-panel" data-testid="panel">${PANEL_CONTENT}</div>`,
+			`<div brnCollapsiblePanel class="transition-test-panel" data-testid="panel">${PANEL_CONTENT}</div>`,
 			TRANSITION,
 		);
 		restores.push(restore);
@@ -108,7 +108,7 @@ describe('BrnCollapsibleContent CSS transitions', () => {
 	it('unmounts a zero-size panel without waiting for unrelated transitions [col-8]', async () => {
 		const { trigger, view, restore } = await setup(
 			'defaultOpen',
-			`<div *brnCollapsiblePresence brnCollapsibleContent class="zero-size-panel" data-testid="panel"></div>`,
+			`<div *brnCollapsiblePresence brnCollapsiblePanel class="zero-size-panel" data-testid="panel"></div>`,
 			`.zero-size-panel { overflow: hidden; width: 0; height: 0; opacity: 1; transition: opacity 10s linear; }
 			.zero-size-panel[data-ending-style] { opacity: 0; }`,
 		);
@@ -127,7 +127,7 @@ describe('BrnCollapsibleContent CSS transitions', () => {
 		});
 		const { trigger, view, restore } = await setup(
 			'',
-			`<div brnCollapsibleContent class="mixed-motion-panel" data-testid="panel" style="justify-content: center">
+			`<div brnCollapsiblePanel class="mixed-motion-panel" data-testid="panel" style="justify-content: center">
 				${PANEL_CONTENT}
 			</div>`,
 			`@keyframes panel-fade-in { from { opacity: 0; } to { opacity: 1; } }
@@ -145,7 +145,7 @@ describe('BrnCollapsibleContent CSS transitions', () => {
 		expect(panel.style.getPropertyValue('justify-content')).toBe('initial');
 		expect(panel.style.getPropertyPriority('justify-content')).toBe('important');
 		expect(warn).toHaveBeenCalledWith(
-			'BrnCollapsibleContent: CSS transitions and CSS animations both detected on a collapsible panel. ' +
+			'BrnCollapsiblePanel: CSS transitions and CSS animations both detected on a collapsible panel. ' +
 				'The panel follows only its transitions, so the animation is cut off. ' +
 				'Fix: keep either the `transition` or the `animation` of the panel, not both.',
 		);
@@ -159,7 +159,7 @@ describe('BrnCollapsibleContent CSS transitions', () => {
 	it('gives the alignment styles back when the panel is closed before it was measured', async () => {
 		const { view, restore } = await setup(
 			'#collapsible="brnCollapsible"',
-			`<div brnCollapsibleContent class="transition-test-panel" data-testid="panel" style="justify-content: center">
+			`<div brnCollapsiblePanel class="transition-test-panel" data-testid="panel" style="justify-content: center">
 				${PANEL_CONTENT}
 			</div>
 			<button data-testid="twice" (click)="collapsible.toggle(); collapsible.toggle()">twice</button>`,
@@ -177,7 +177,7 @@ describe('BrnCollapsibleContent CSS transitions', () => {
 	it('runs the open transition to its end while the content is being observed', async () => {
 		const { trigger, restore } = await setup(
 			'',
-			`<div brnCollapsibleContent class="transition-test-panel" data-testid="panel"><div style="height: 120px">tall</div></div>`,
+			`<div brnCollapsiblePanel class="transition-test-panel" data-testid="panel"><div style="height: 120px">tall</div></div>`,
 			TRANSITION,
 		);
 		restores.push(restore);
@@ -199,7 +199,7 @@ describe('BrnCollapsibleContent CSS transitions', () => {
 	it('keeps exit transitions working after a close is interrupted by reopening [col-11]', async () => {
 		const { trigger, restore } = await setup(
 			'defaultOpen',
-			`<div brnCollapsibleContent class="interruptible-panel" data-testid="panel">${PANEL_CONTENT}</div>`,
+			`<div brnCollapsiblePanel class="interruptible-panel" data-testid="panel">${PANEL_CONTENT}</div>`,
 			`.interruptible-panel {
 				overflow: hidden;
 				height: var(--collapsible-panel-height);
@@ -233,7 +233,7 @@ describe('BrnCollapsibleContent CSS transitions', () => {
 		});
 		const { trigger, view, restore } = await setup(
 			'',
-			`<div brnCollapsibleContent style="transition: height 10s linear">${PANEL_CONTENT}</div>`,
+			`<div brnCollapsiblePanel style="transition: height 10s linear">${PANEL_CONTENT}</div>`,
 			'',
 		);
 		restores.push(restore);
@@ -266,7 +266,7 @@ describe('BrnCollapsibleContent CSS transitions', () => {
 		});
 		const { trigger, view, restore } = await setup(
 			'defaultOpen',
-			`<div *brnCollapsiblePresence brnCollapsibleContent style="transition: height 10s linear">${PANEL_CONTENT}</div>`,
+			`<div *brnCollapsiblePresence brnCollapsiblePanel style="transition: height 10s linear">${PANEL_CONTENT}</div>`,
 			'',
 		);
 		restores.push(restore);

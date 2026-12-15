@@ -21,14 +21,14 @@ function contentHeight(): number {
 	template: `
 		<brn-collapsible defaultOpen>
 			<button brnCollapsibleTrigger>Toggle</button>
-			<brn-collapsible-content style="display: block; overflow: hidden" data-testid="content">
+			<brn-collapsible-panel style="display: block; overflow: hidden" data-testid="content">
 				<div>
 					<div [style.height.px]="200">body</div>
 					@if (extra()) {
 						<div [style.height.px]="100">extra</div>
 					}
 				</div>
-			</brn-collapsible-content>
+			</brn-collapsible-panel>
 		</brn-collapsible>
 	`,
 })
@@ -42,10 +42,10 @@ class DynamicContentSpec {
 	template: `
 		<brn-collapsible defaultOpen>
 			<button brnCollapsibleTrigger>Toggle</button>
-			<brn-collapsible-content style="display: block; overflow: hidden" data-testid="content">
+			<brn-collapsible-panel style="display: block; overflow: hidden" data-testid="content">
 				{{ leading }}
 				<div [style.height.px]="200">body</div>
-			</brn-collapsible-content>
+			</brn-collapsible-panel>
 		</brn-collapsible>
 	`,
 })
@@ -59,7 +59,7 @@ class LeadingTextNodeSpec {
 	template: `
 		<brn-collapsible defaultOpen>
 			<button brnCollapsibleTrigger>Toggle</button>
-			<brn-collapsible-content
+			<brn-collapsible-panel
 				style="display: block; overflow: hidden; height: var(--brn-collapsible-content-height, auto)"
 				data-testid="content"
 			>
@@ -69,7 +69,7 @@ class LeadingTextNodeSpec {
 						<div [style.height.px]="100">extra</div>
 					}
 				</div>
-			</brn-collapsible-content>
+			</brn-collapsible-panel>
 		</brn-collapsible>
 	`,
 })
@@ -77,14 +77,14 @@ class ClampedContentSpec {
 	public readonly extra = signal(true);
 }
 
-describe('BrnCollapsibleContent', () => {
+describe('BrnCollapsiblePanel', () => {
 	it('warns when hiddenUntilFound overrides keepMounted={false} [col-2]', async () => {
 		const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
 		try {
 			const view = await render(
 				`<brn-collapsible>
 					<button brnCollapsibleTrigger>Trigger</button>
-					<div *brnCollapsiblePresence brnCollapsibleContent hiddenUntilFound>${PANEL_CONTENT}</div>
+					<div *brnCollapsiblePresence brnCollapsiblePanel hiddenUntilFound>${PANEL_CONTENT}</div>
 				</brn-collapsible>`,
 				{ imports },
 			);
@@ -110,8 +110,8 @@ describe('BrnCollapsibleContent', () => {
 			const view = await render(
 				`<brn-collapsible defaultOpen>
 					<button brnCollapsibleTrigger>Trigger</button>
-					@if (first) { <div brnCollapsibleContent id="first">first</div> }
-					@if (second) { <div brnCollapsibleContent id="second">second</div> }
+					@if (first) { <div brnCollapsiblePanel id="first">first</div> }
+					@if (second) { <div brnCollapsiblePanel id="second">second</div> }
 				</brn-collapsible>`,
 				{ imports, componentProperties: { first: true, second: true } },
 			);
@@ -140,7 +140,7 @@ describe('BrnCollapsibleContent', () => {
 			const view = await render(
 				`<brn-collapsible [(open)]="expanded">
 					<button brnCollapsibleTrigger></button>
-					<div brnCollapsibleContent>${PANEL_CONTENT}</div>
+					<div brnCollapsiblePanel>${PANEL_CONTENT}</div>
 				</brn-collapsible>`,
 				{ imports, componentProperties: { expanded: false } },
 			);
@@ -172,7 +172,7 @@ describe('BrnCollapsibleContent', () => {
 			const view = await render(
 				`<brn-collapsible>
 					<button brnCollapsibleTrigger></button>
-					<div *brnCollapsiblePresence="let none; keepMounted: keep" brnCollapsibleContent>${PANEL_CONTENT}</div>
+					<div *brnCollapsiblePresence="let none; keepMounted: keep" brnCollapsiblePanel>${PANEL_CONTENT}</div>
 				</brn-collapsible>`,
 				{ imports, componentProperties: { keep: true } },
 			);
@@ -192,7 +192,7 @@ describe('BrnCollapsibleContent', () => {
 			const view = await render(
 				`<brn-collapsible [open]="expanded" (openChange)="expanded = $event">
 					<button brnCollapsibleTrigger>Trigger</button>
-					<div brnCollapsibleContent>${PANEL_CONTENT}</div>
+					<div brnCollapsiblePanel>${PANEL_CONTENT}</div>
 				</brn-collapsible>
 				<button (click)="expanded = !expanded">toggle externally</button>`,
 				{ imports, componentProperties: { expanded: false } },
@@ -229,7 +229,7 @@ describe('BrnCollapsibleContent', () => {
 				<button brnCollapsibleTrigger>Trigger</button>
 				{{ seen(collapsible.transitionStatus()) }}
 				@if (collapsible.isOpen() || collapsible.transitionStatus() === 'ending') {
-					<div brnCollapsibleContent>${PANEL_CONTENT}</div>
+					<div brnCollapsiblePanel>${PANEL_CONTENT}</div>
 				}
 			</brn-collapsible>`,
 			{
@@ -290,7 +290,7 @@ describe('BrnCollapsibleContent', () => {
 		it('should shrink the height variable when the content gets smaller [ngcol-33]', async () => {
 			await render(
 				`<div brnCollapsible defaultOpen>
-					<div data-testid="content" brnCollapsibleContent
+					<div data-testid="content" brnCollapsiblePanel
 						style="overflow: hidden; height: var(--brn-collapsible-content-height, 0px)">
 						<div style="height: 60px"></div>
 						<div data-testid="extra" style="height: 40px"></div>
@@ -308,7 +308,7 @@ describe('BrnCollapsibleContent', () => {
 			const view = await render(
 				`<div data-testid="container" style="display: none">
 					<div brnCollapsible defaultOpen>
-						<div data-testid="content" brnCollapsibleContent><div style="height: 60px"></div></div>
+						<div data-testid="content" brnCollapsiblePanel><div style="height: 60px"></div></div>
 					</div>
 				</div>`,
 				{ imports },
@@ -321,7 +321,7 @@ describe('BrnCollapsibleContent', () => {
 
 		it('should not set the height variable when closed [ngcol-34]', async () => {
 			const view = await render(
-				`<div brnCollapsible><div data-testid="content" brnCollapsibleContent>Content</div></div>`,
+				`<div brnCollapsible><div data-testid="content" brnCollapsiblePanel>Content</div></div>`,
 				{ imports },
 			);
 			await settle(view.fixture);
@@ -335,7 +335,7 @@ describe('BrnCollapsibleContent', () => {
 			const view = await render(
 				`<div brnCollapsible ${attributes}>
 					<button brnCollapsibleTrigger>Toggle</button>
-					<div data-testid="content" brnCollapsibleContent>Content</div>
+					<div data-testid="content" brnCollapsiblePanel>Content</div>
 				</div>`,
 				{ imports },
 			);
