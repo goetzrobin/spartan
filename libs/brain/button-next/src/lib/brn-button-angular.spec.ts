@@ -87,6 +87,34 @@ describe('BrnButton, Angular traces', () => {
 		expect(ancestor.map((event) => event.defaultPrevented)).toEqual([true]);
 	});
 
+	it('has neither data-hover nor data-press during a real hover and press', async () => {
+		await render(`<button brnButton>Save</button>`, { imports: [BrnButton] });
+		const button = screen.getByRole('button', { name: 'Save' });
+		const seen: string[] = [];
+		for (const type of ['pointerenter', 'pointerdown', 'pointerup']) {
+			button.addEventListener(type, (event) => {
+				if (event.isTrusted) seen.push(type);
+			});
+		}
+		const changed: (string | null)[] = [];
+		const observer = new MutationObserver((records) => {
+			changed.push(...records.map((record) => record.attributeName));
+		});
+		observer.observe(button, { attributes: true });
+		onTestFinished(() => observer.disconnect());
+
+		await userEvent.hover(button);
+		expect(button.matches(':hover')).toBe(true);
+		await userEvent.click(button);
+		await vi.waitFor(() => expect(seen).toEqual(['pointerenter', 'pointerdown', 'pointerup']));
+		await new Promise((resolve) => requestAnimationFrame(resolve));
+
+		expect(changed).not.toContain('data-hover');
+		expect(changed).not.toContain('data-press');
+		expect(button).not.toHaveAttribute('data-hover');
+		expect(button).not.toHaveAttribute('data-press');
+	});
+
 	it('takes a tabindex from the template [ng-btn-12]', async () => {
 		await render(
 			`<button brnButton tabindex="-1">Native</button><span brnButton [nativeButton]="false" tabindex="2">Span</span>`,

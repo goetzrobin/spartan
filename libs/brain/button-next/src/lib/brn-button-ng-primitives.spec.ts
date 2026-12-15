@@ -100,21 +100,6 @@ describe('BrnButton, ng-primitives button tests', () => {
 		expect(element).toHaveAttribute('disabled');
 	});
 
-	it('should add the data-hover attribute when hovered [ngbtn-18]', async () => {
-		const element = await button(`<button data-testid="button" brnButton>Test</button>`);
-		expect(element).not.toHaveAttribute('data-hover');
-		await userEvent.hover(element);
-		await vi.waitFor(() => expect(element).toHaveAttribute('data-hover', ''));
-	});
-
-	it('should remove the data-hover attribute when not hovered [ngbtn-19]', async () => {
-		const element = await button(`<button data-testid="button" brnButton>Test</button>`);
-		await userEvent.hover(element);
-		await vi.waitFor(() => expect(element).toHaveAttribute('data-hover', ''));
-		await userEvent.unhover(element);
-		await vi.waitFor(() => expect(element).not.toHaveAttribute('data-hover'));
-	});
-
 	it('should add the data-focus-visible attribute when focused by keyboard [ngbtn-20]', async () => {
 		const element = await button(`<button data-testid="button" brnButton>Test</button>`);
 		await userEvent.keyboard('{Tab}');
@@ -136,28 +121,6 @@ describe('BrnButton, ng-primitives button tests', () => {
 		expect(element).not.toHaveAttribute('data-focus-visible');
 	});
 
-	it('should add the data-press attribute when pressed [ngbtn-22]', async () => {
-		const element = await button(`<button data-testid="button" brnButton>Test</button>`);
-		expect(element).not.toHaveAttribute('data-press');
-		element.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0, pointerType: 'mouse' }));
-		await vi.waitFor(() => expect(element).toHaveAttribute('data-press', ''));
-	});
-
-	it('should remove the data-press attribute when not pressed [ngbtn-23]', async () => {
-		const element = await button(`<button data-testid="button" brnButton>Test</button>`);
-		element.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0, pointerType: 'mouse' }));
-		await vi.waitFor(() => expect(element).toHaveAttribute('data-press', ''));
-		element.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, button: 0, pointerType: 'mouse' }));
-		await vi.waitFor(() => expect(element).not.toHaveAttribute('data-press'));
-	});
-
-	it('should not add the data-press attribute when disabled [ngbtn-24]', async () => {
-		const element = await button(`<button data-testid="button" brnButton [disabled]="true">Test</button>`);
-		element.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0, pointerType: 'mouse' }));
-		await new Promise((resolve) => requestAnimationFrame(resolve));
-		expect(element).not.toHaveAttribute('data-press');
-	});
-
 	it('should not add the data-focus-visible attribute when disabled [ngbtn-25]', async () => {
 		const element = await button(
 			`<a data-testid="button" brnButton href="#" [disabled]="true">Test</a>
@@ -171,34 +134,6 @@ describe('BrnButton, ng-primitives button tests', () => {
 		expect(element).toHaveFocus();
 		await new Promise((resolve) => requestAnimationFrame(resolve));
 		expect(element).not.toHaveAttribute('data-focus-visible');
-	});
-
-	it('should not add the data-hover attribute when disabled [ngbtn-26]', async () => {
-		const element = await button(
-			`<a data-testid="button" brnButton href="#" [disabled]="true">Test</a>
-			<a data-testid="control" brnButton href="#">Control</a>`,
-		);
-		const control = screen.getByTestId('control');
-		await userEvent.hover(control);
-		await vi.waitFor(() => expect(control).toHaveAttribute('data-hover', ''));
-
-		await userEvent.hover(element);
-		await new Promise((resolve) => requestAnimationFrame(resolve));
-		expect(element).not.toHaveAttribute('data-hover');
-	});
-
-	it('should not add the data-hover attribute when focusable when disabled [ngbtn-27]', async () => {
-		const element = await button(`<button data-testid="button" brnButton disabled focusableWhenDisabled>Test</button>`);
-		await userEvent.hover(element);
-		await new Promise((resolve) => requestAnimationFrame(resolve));
-		expect(element).not.toHaveAttribute('data-hover');
-	});
-
-	it('should not add the data-press attribute when focusable when disabled [ngbtn-28]', async () => {
-		const element = await button(`<button data-testid="button" brnButton disabled focusableWhenDisabled>Test</button>`);
-		element.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0, pointerType: 'mouse' }));
-		await new Promise((resolve) => requestAnimationFrame(resolve));
-		expect(element).not.toHaveAttribute('data-press');
 	});
 
 	it('should still add the data-focus-visible attribute when focusable when disabled [ngbtn-29]', async () => {

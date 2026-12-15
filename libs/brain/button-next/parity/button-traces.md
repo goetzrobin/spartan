@@ -17,19 +17,17 @@ Sources, each test listed once:
 `BrnButton` (`[brnButton]`, on any element) keeps what happens to the button in a model
 (`src/lib/model/brn-button-model.ts`, `brn-button-update.ts`):
 
-- State: `live` (with `pending`, the pointer `away | over | pressed`, the focus
-  `blurred | focused | focus-visible`, whether an `a` host has an `href`, and the registered disabled sources)
-  and `destroyed`. A registration holds the source's kind and the function it was registered with, only to tell
-  registrations apart; the update and the views never call it.
+- State: `live` (with `pending`, the focus `blurred | focused | focus-visible`, whether an `a` host has an
+  `href`, and the registered disabled sources) and `destroyed`. A registration holds the source's
+  kind and the function it was registered with, only to tell registrations apart; the update and the views never call it.
 - Events, each sent by the directive that observed it: `pending-changed` (the `pending` input, its only writer),
-  `pointer-entered`, `pointer-left`, `pointer-pressed`, `pointer-released`, `focused`, `blurred`, `href-changed`
-  (read after every check of the view, so a bound `href` counts), `source-registered`, `source-unregistered`,
-  `destroyed`. An event that changes nothing is `ignored`. `BrnButtonOutsideEvent` is `never`.
-- The context of the update (`brn-button-context.ts`) is one explicit `availability`, `enabled`,
-  `focusable-disabled` or `disabled`, resolved from the `disabled` and `focusableWhenDisabled` inputs and the
-  active disabled sources, plus the active aria-disabled source, `none`, `announced` or `announced-and-styled`.
-  The directive reads which registered sources are active in a `computed` and hands the model only that result.
-  A press on a button that cannot be used is ignored, as ng-primitives' press interaction does.
+  `focused`, `blurred`, `href-changed` (read after every check of the view, so a bound `href` counts),
+  `source-registered`, `source-unregistered`, `destroyed`. An event that changes nothing is `ignored`. `BrnButtonOutsideEvent` is `never`.
+- The context of the views and of the click, key and pointerdown guard (`brn-button-context.ts`) is one explicit
+  `availability`, `enabled`, `focusable-disabled` or `disabled`, resolved from the `disabled` and
+  `focusableWhenDisabled` inputs and the active disabled sources, plus the active aria-disabled source,
+  `none`, `announced` or `announced-and-styled`. The directive reads which registered sources are active in a
+  `computed` and hands the views and the guard only that result.
 - One command, `announce`: pending changed while the button had focus. The runner asks `BrnButtonAnnouncer` to
   announce the button by its id: the `id` input, else the id the element had when the directive was created,
   else an id from `BrnIds`, always bound through the `[id]` host binding.
@@ -46,7 +44,7 @@ table with the whole outcome for every pair (`brn-button-transition-table.spec.t
 
 Nothing was shared through `@spartan-ng/brain/core`: `composite-next` has a `focusableWhenDisabled` flag, but it
 only says whether arrow keys reach a disabled item, and `toggle-next` has neither a focusable disabled state nor
-press handling. The button uses `BrnPointerType`, `BrnIds`, `brnProgram` and `BrnTimeExecutor` from core, unchanged.
+press handling. The button uses `BrnIds`, `brnProgram` and `BrnTimeExecutor` from core, unchanged.
 
 ## What the rewrite is
 
@@ -70,9 +68,8 @@ The API follows Base UI's `Button`, with ng-primitives' `pending` and disabled s
   assertive live region when pending starts or ends while the button has focus.
 - `registerDisabledSource` and `registerAriaDisabledSource` let another directive on the element disable the
   button, or only announce it as disabled, as ng-primitives' internal API.
-- `data-hover` (not on touch), `data-press` and `data-focus-visible` follow the pointer and the focus;
-  hover and press are not shown while the button is disabled, focusable when disabled or pending, and
-  focus-visible not while it is fully disabled.
+- `data-focus-visible` follows the focus; it is not shown while the button is fully disabled. There is no
+  `data-hover` or `data-press`, as in Base UI, 1.x and the 2.x field: CSS `:hover` and `:active` style both.
 
 Differences, each with a test of what we do:
 
@@ -148,16 +145,8 @@ beside the directive; `helm` is `libs/helm/button-next/src/lib/hlm-button.spec.t
 
 ## button-component.test.ts
 
-The helm button is our reusable component; it applies `BrnButton` as a host directive.
-
-1. `ngbtn-1` **adds data-hover on pointer enter and removes it on pointer leave** (browser)
-   helm: the same title.
-2. `ngbtn-2` **adds data-press on pointer down and removes it on pointer up** (browser)
-   helm: the same title.
-3. `ngbtn-3` **does not add data-hover when disabled** (browser)
-   helm: the same title.
-4. `ngbtn-4` **does not add data-press when disabled** (browser)
-   helm: the same title.
+The helm button is our reusable component; it applies `BrnButton` as a host directive. Every test of this file
+is about `data-hover` or `data-press`, so all of them are under "Not applicable".
 
 ## button-primitive.test.ts
 
@@ -189,29 +178,13 @@ The helm button is our reusable component; it applies `BrnButton` as a host dire
     ng-primitives: the same title.
 13. `ngbtn-17` **should update the data-disabled attribute when disabled changes** (browser)
     ng-primitives: the same title.
-14. `ngbtn-18` **should add the data-hover attribute when hovered** (browser)
-    ng-primitives: the same title.
-15. `ngbtn-19` **should remove the data-hover attribute when not hovered** (browser)
-    ng-primitives: the same title.
-16. `ngbtn-20` **should add the data-focus attribute when focused** (browser)
+14. `ngbtn-20` **should add the data-focus attribute when focused** (browser)
     ng-primitives: "should add the data-focus-visible attribute when focused by keyboard". The upstream test checks `data-focus-visible`.
-17. `ngbtn-21` **should remove the data-focus attribute when not focused** (browser)
+15. `ngbtn-21` **should remove the data-focus attribute when not focused** (browser)
     ng-primitives: "should remove the data-focus-visible attribute when not focused".
-18. `ngbtn-22` **should add the data-press attribute when pressed** (browser)
-    ng-primitives: the same title.
-19. `ngbtn-23` **should remove the data-press attribute when not pressed** (browser)
-    ng-primitives: the same title.
-20. `ngbtn-24` **should not add the data-press attribute when disabled** (browser)
-    ng-primitives: the same title.
-21. `ngbtn-25` **should not add the data-focus-visible attribute when disabled** (browser)
+16. `ngbtn-25` **should not add the data-focus-visible attribute when disabled** (browser)
     ng-primitives: the same title, on a disabled link focused by script after a key press.
-22. `ngbtn-26` **should not add the data-hover attribute when disabled** (browser)
-    ng-primitives: the same title.
-23. `ngbtn-27` **should not add the data-hover attribute when soft disabled** (browser)
-    ng-primitives: "... when focusable when disabled".
-24. `ngbtn-28` **should not add the data-press attribute when soft disabled** (browser)
-    ng-primitives: "... when focusable when disabled".
-25. `ngbtn-29` **should still add the data-focus-visible attribute when soft disabled** (browser)
+17. `ngbtn-29` **should still add the data-focus-visible attribute when soft disabled** (browser)
     ng-primitives: "... when focusable when disabled".
 
 ### NgpButton disabled sources
@@ -272,23 +245,19 @@ The helm button is our reusable component; it applies `BrnButton` as a host dire
     pending: the same title.
 13. `ngbtn-54` **blocks the host click listener of a component using NgpButton as a host directive** (browser)
     pending: "... using BrnButton as a host directive".
-14. `ngbtn-55` **does not add hover or press states while pending** (browser)
+14. `ngbtn-57` **keeps focus-visible while pending** (browser)
     pending: the same title.
-15. `ngbtn-56` **adds the hover state back when pending ends under a resting pointer** (browser)
-    pending: the same title.
-16. `ngbtn-57` **keeps focus-visible while pending** (browser)
-    pending: the same title.
-17. `ngbtn-58` **can be set through the state** (browser)
+15. `ngbtn-58` **can be set through the state** (browser)
     pending: "can be set through the directive" (`setPending`).
-18. `ngbtn-59` **announces the button name when pending starts and ends while focused** (browser)
+16. `ngbtn-59` **announces the button name when pending starts and ends while focused** (browser)
     pending: the same title.
-19. `ngbtn-60` **keeps an existing id when announcing** (browser)
+17. `ngbtn-60` **keeps an existing id when announcing** (browser)
     pending: the same title.
-20. `ngbtn-61` **does not announce when the button does not have focus** (browser)
+18. `ngbtn-61` **does not announce when the button does not have focus** (browser)
     pending: the same title.
-21. `ngbtn-62` **does not announce the initial pending state** (browser)
+19. `ngbtn-62` **does not announce the initial pending state** (browser)
     pending: the same title.
-22. `ngbtn-63` **cancels the click before a listener added earlier on the same element** (browser)
+20. `ngbtn-63` **cancels the click before a listener added earlier on the same element** (browser)
     pending: the same title.
 
 ### NgpButtonAnnouncer
@@ -352,6 +321,20 @@ The helm button is our reusable component; it applies `BrnButton` as a host dire
 ## Not applicable
 
 1. `btn-1` **describeConformance in Button.test.tsx** (react-only: Button.test.tsx, ref type and render prop)
+2. `ngbtn-1` **adds data-hover on pointer enter and removes it on pointer leave** (not applicable: button-component.test.ts: `data-hover` comes from the ng-primitives interactions; Base UI's button has no hover attribute and neither has ours. Hover is styled with CSS `:hover`)
+3. `ngbtn-2` **adds data-press on pointer down and removes it on pointer up** (not applicable: button-component.test.ts: `data-press` comes from the ng-primitives interactions; Base UI's button has no press attribute and neither has ours. Press is styled with CSS `:active`)
+4. `ngbtn-3` **does not add data-hover when disabled** (not applicable: button-component.test.ts: there is no `data-hover`, see `ngbtn-1`)
+5. `ngbtn-4` **does not add data-press when disabled** (not applicable: button-component.test.ts: there is no `data-press`, see `ngbtn-2`)
+6. `ngbtn-18` **should add the data-hover attribute when hovered** (not applicable: button-primitive.test.ts: there is no `data-hover`, see `ngbtn-1`)
+7. `ngbtn-19` **should remove the data-hover attribute when not hovered** (not applicable: button-primitive.test.ts: there is no `data-hover`, see `ngbtn-1`)
+8. `ngbtn-22` **should add the data-press attribute when pressed** (not applicable: button-primitive.test.ts: there is no `data-press`, see `ngbtn-2`)
+9. `ngbtn-23` **should remove the data-press attribute when not pressed** (not applicable: button-primitive.test.ts: there is no `data-press`, see `ngbtn-2`)
+10. `ngbtn-24` **should not add the data-press attribute when disabled** (not applicable: button-primitive.test.ts: there is no `data-press`, see `ngbtn-2`)
+11. `ngbtn-26` **should not add the data-hover attribute when disabled** (not applicable: button-primitive.test.ts: there is no `data-hover`, see `ngbtn-1`)
+12. `ngbtn-27` **should not add the data-hover attribute when soft disabled** (not applicable: button-primitive.test.ts: there is no `data-hover`, see `ngbtn-1`)
+13. `ngbtn-28` **should not add the data-press attribute when soft disabled** (not applicable: button-primitive.test.ts: there is no `data-press`, see `ngbtn-2`)
+14. `ngbtn-55` **does not add hover or press states while pending** (not applicable: button-primitive.test.ts: there is no `data-hover` or `data-press`, see `ngbtn-1` and `ngbtn-2`)
+15. `ngbtn-56` **adds the hover state back when pending ends under a resting pointer** (not applicable: button-primitive.test.ts: there is no `data-hover`, see `ngbtn-1`)
 
 ## 1.x
 

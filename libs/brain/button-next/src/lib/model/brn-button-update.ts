@@ -1,6 +1,4 @@
-import { brnButtonBlocked } from './brn-button-context';
 import type {
-	BrnButtonContext,
 	BrnButtonEvent,
 	BrnButtonFocus,
 	BrnButtonLive,
@@ -37,25 +35,10 @@ function withoutSource(
 	return index === -1 ? sources : sources.filter((_, at) => at !== index);
 }
 
-function live(state: BrnButtonLive, event: BrnButtonEvent, context: BrnButtonContext): BrnButtonStep {
+function live(state: BrnButtonLive, event: BrnButtonEvent): BrnButtonStep {
 	switch (event.type) {
 		case 'pending-changed': {
 			return pendingChanged(state, event.pending);
-		}
-		case 'pointer-entered': {
-			if (event.pointerType === 'touch' || state.pointer !== 'away') return ignored(state);
-			return accepted({ ...state, pointer: 'over' });
-		}
-		case 'pointer-left': {
-			return state.pointer === 'away' ? ignored(state) : accepted({ ...state, pointer: 'away' });
-		}
-		case 'pointer-pressed': {
-			if (state.pointer === 'pressed' || brnButtonBlocked(context.availability, state.pending)) return ignored(state);
-			return accepted({ ...state, pointer: 'pressed' });
-		}
-		case 'pointer-released': {
-			if (state.pointer !== 'pressed') return ignored(state);
-			return accepted({ ...state, pointer: event.pointerType === 'touch' ? 'away' : 'over' });
 		}
 		case 'focused': {
 			return focusChanged(state, event.visible ? 'focus-visible' : 'focused');
@@ -79,14 +62,10 @@ function live(state: BrnButtonLive, event: BrnButtonEvent, context: BrnButtonCon
 	}
 }
 
-export function nextBrnButtonState(
-	state: BrnButtonState,
-	event: BrnButtonEvent,
-	context: BrnButtonContext,
-): BrnButtonStep {
+export function nextBrnButtonState(state: BrnButtonState, event: BrnButtonEvent): BrnButtonStep {
 	switch (state.kind) {
 		case 'live': {
-			return live(state, event, context);
+			return live(state, event);
 		}
 		case 'destroyed': {
 			return ignored(state);

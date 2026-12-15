@@ -440,9 +440,9 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				kind: 'attribute',
 				lib: 'both',
 				from: null,
-				to: 'data-hover, data-press and data-focus-visible on the button',
+				to: 'data-focus-visible on the button',
 				by: 'nothing',
-				note: "New, as ng-primitives' interactions. Not shown while the button is disabled or pending (focus-visible is kept for a focusable disabled or pending button).",
+				note: "New, as ng-primitives' focus-visible interaction. Not shown while the button is fully disabled; a focusable disabled button and a pending button keep it. There is no data-hover or data-press: style hover and press with CSS :hover and :active (Tailwind hover: and active:), as in 1.x.",
 			},
 			{
 				id: 'disabled-sources',

@@ -37,15 +37,9 @@ its form was submitted. Inside a `brnField` the default `validationMode` is `onS
 
 1. `ngta-1` **generates an id on the underlying textarea** (browser; covered)
    ngp component. The generated id has the prefix `brn-field-control`, not `ngp-textarea`. The fixture composes `BrnTextarea` as a plain host directive: the inputs `BrnTextarea` exposes from `BrnFieldControl` stay bindable on the host.
-2. `ngta-2` **adds data-hover on mouse enter and removes it on mouse leave** (browser; missing feature)
-   No `data-hover`.
-3. `ngta-3` **adds data-press on pointer down and removes it on pointer up** (browser; missing feature)
-   No `data-press`.
-4. `ngta-4` **sets the disabled and data-disabled attributes when disabled** (browser; covered)
+2. `ngta-4` **sets the disabled and data-disabled attributes when disabled** (browser; covered)
    ngp component.
-5. `ngta-5` **does not add data-hover when disabled** (browser; missing feature)
-   No `data-hover`.
-6. `ngta-6` **allows typing text** (browser; covered)
+3. `ngta-6` **allows typing text** (browser; covered)
    ngp component.
 
 ## textarea-composition.test.ts
@@ -75,16 +69,8 @@ its form was submitted. Inside a `brnField` the default `validationMode` is `onS
 
 ### interactions
 
-1. `ngta-14` **should set data-hover on mouseenter and remove on mouseleave** (browser; missing feature)
-   No `data-hover`.
-2. `ngta-15` **should set data-press on pointerdown and remove on pointerup** (browser; missing feature)
-   No `data-press`.
-3. `ngta-16` **should set data-focus on focus and remove on blur** (browser; covered)
+1. `ngta-16` **should set data-focus on focus and remove on blur** (browser; covered)
    ngp primitive. The attribute is Base UI's `data-focused`, not `data-focus`.
-4. `ngta-17` **should not set data-hover when disabled** (browser; missing feature)
-   No `data-hover`.
-5. `ngta-18` **should not set data-press when disabled** (browser; missing feature)
-   No `data-press`.
 
 ### typing
 
@@ -149,6 +135,16 @@ its form was submitted. Inside a `brnField` the default `validationMode` is `onS
 
 1. `ng-ta-10` **grows with its content** (browser; covered)
    e2e. The helm class `field-sizing-content` does it, in CSS only, where the browser supports `field-sizing`.
+
+## Not applicable
+
+1. `ngta-2` **adds data-hover on mouse enter and removes it on mouse leave** (not applicable: textarea-component.test.ts: `data-hover` comes from the ng-primitives interactions; Base UI's `Field.Control` has no hover attribute and neither has ours. Hover is styled with CSS `:hover`)
+2. `ngta-3` **adds data-press on pointer down and removes it on pointer up** (not applicable: textarea-component.test.ts: `data-press` comes from the ng-primitives interactions; Base UI's `Field.Control` has no press attribute and neither has ours. Press is styled with CSS `:active`)
+3. `ngta-5` **does not add data-hover when disabled** (not applicable: textarea-component.test.ts: there is no `data-hover`, see `ngta-2`)
+4. `ngta-14` **should set data-hover on mouseenter and remove on mouseleave** (not applicable: textarea-primitive.test.ts: there is no `data-hover`, see `ngta-2`)
+5. `ngta-15` **should set data-press on pointerdown and remove on pointerup** (not applicable: textarea-primitive.test.ts: there is no `data-press`, see `ngta-3`)
+6. `ngta-17` **should not set data-hover when disabled** (not applicable: textarea-primitive.test.ts: there is no `data-hover`, see `ngta-2`)
+7. `ngta-18` **should not set data-press when disabled** (not applicable: textarea-primitive.test.ts: there is no `data-press`, see `ngta-3`)
 
 ## 1.x
 

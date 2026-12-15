@@ -5,7 +5,6 @@ export type {
 	BrnButtonAriaDisabledSourceKind,
 	BrnButtonAvailability,
 	BrnButtonFocus,
-	BrnButtonPointer,
 	BrnButtonState,
 } from './lib/model/brn-button-model';
 export type { BrnButtonHost, BrnButtonType } from './lib/model/brn-button-views';
