@@ -42,7 +42,6 @@ function optionalBoolean(value: unknown): boolean | null {
 		'[id]': 'id() ?? _item.generatedContentId',
 		'[attr.aria-labelledby]': '_item.triggerId()',
 		'[attr.hidden]': '_hidden()',
-		'[attr.data-state]': '_item.state()',
 		'[attr.data-open]': '_item.isOpen() ? "" : null',
 		'[attr.data-closed]': '_item.isOpen() ? null : ""',
 		'[attr.data-disabled]': '_item.isDisabled() ? "" : null',

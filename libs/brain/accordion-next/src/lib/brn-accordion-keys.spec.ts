@@ -53,7 +53,7 @@ describe('BrnAccordion arrow key navigation', () => {
 			expect(trigger(2)).toHaveFocus();
 			expect(prevented(trigger(2), key)).toBe(false);
 		}
-		expect(screen.getByTestId('root')).toHaveAttribute('data-state', 'closed');
+		expect(screen.getByTestId('root').querySelectorAll('[brnaccordionitem][data-open]')).toHaveLength(0);
 	});
 
 	it('ArrowDown and ArrowUp move focus between the triggers and wrap [ng-acc-19]', async () => {
@@ -69,7 +69,7 @@ describe('BrnAccordion arrow key navigation', () => {
 		expect(trigger(3)).toHaveFocus();
 		await user.keyboard('{ArrowUp}');
 		expect(trigger(2)).toHaveFocus();
-		expect(screen.getByTestId('root')).toHaveAttribute('data-state', 'closed');
+		expect(screen.getByTestId('root').querySelectorAll('[brnaccordionitem][data-open]')).toHaveLength(0);
 	});
 
 	it('Home moves to the first trigger and End to the last [ng-acc-20]', async () => {

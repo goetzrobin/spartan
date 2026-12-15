@@ -34,7 +34,7 @@
 			"from": "closed content is inert, has data-state=\"closed\" and is shrunk to height 0 by the helm classes",
 			"to": "closed content has the hidden attribute (hidden=\"until-found\" with hiddenUntilFound); it is not inert",
 			"by": "notice",
-			"note": "As Base UI. Nothing inside a closed panel can take focus, as before. data-state stays, and is closed while the panel animates out as well, so a rule like [data-state=closed]{display:none} cuts the exit animation: style [hidden] instead, or nothing."
+			"note": "As Base UI. Nothing inside a closed panel can take focus, as before. data-closed is there while the panel animates out as well, so a rule like [data-closed]{display:none} cuts the exit animation: style [hidden] instead, or nothing."
 		},
 		{
 			"id": "content-unmounted",
@@ -171,10 +171,20 @@
 			"id": "data-attributes",
 			"kind": "behaviour",
 			"lib": "both",
-			"from": "data-state (open or closed) on the accordion, the items, triggers and contents; data-orientation on the accordion, headers and triggers",
-			"to": "the same, plus Base UI's data-open and data-closed on items, headers and contents, data-panel-open on triggers, data-disabled, data-index and data-orientation on every part",
+			"from": "data-orientation on the accordion, headers and triggers",
+			"to": "Base UI's data-open and data-closed on items, headers and contents, data-panel-open on triggers, data-disabled, data-index and data-orientation on every part",
 			"by": "nothing",
-			"note": "1.x selectors keep matching."
+			"note": "data-state is removed, see the data-state row."
+		},
+		{
+			"id": "data-state",
+			"kind": "attribute",
+			"lib": "both",
+			"from": "data-state=\"open\" or \"closed\" on the accordion, the items, headers, triggers and contents",
+			"to": "no data-state. Items, headers and contents have data-open or data-closed; a trigger has data-panel-open while its panel is open; the accordion itself has no open or closed attribute",
+			"by": "agent",
+			"note": "As Base UI, whose Accordion.Root has no open or closed attribute either.",
+			"step": "Replace [data-state=open] with [data-open] and [data-state=closed] with [data-closed] on items, headers and contents (Tailwind: data-open: and data-closed:); on a trigger use [data-panel-open] and :not([data-panel-open]). A rule on the accordion's own data-state reads whether one of its items has [data-open], for example :has(> [data-open])."
 		}
 	]
 }

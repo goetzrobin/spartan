@@ -63,7 +63,7 @@
 			"from": "closed content is inert and has data-state=\"closed\"; the helm content adds data-[state=closed]:hidden",
 			"to": "closed content has the hidden attribute (hidden=\"until-found\" with hiddenUntilFound); it is not inert, and the helm content adds no hiding class",
 			"by": "notice",
-			"note": "As Base UI. data-state stays, and is closed while the panel animates out as well, so a rule like [data-state=closed]{display:none} cuts the exit animation: style [hidden] instead, or nothing (the browser hides [hidden] unless a display rule of yours overrides it)."
+			"note": "As Base UI. data-closed is there while the panel animates out as well, so a rule like [data-closed]{display:none} cuts the exit animation: style [hidden] instead, or nothing (the browser hides [hidden] unless a display rule of yours overrides it)."
 		},
 		{
 			"id": "content-size-while-open",
@@ -92,6 +92,16 @@
 			"by": "agent",
 			"note": "The content registers its id itself.",
 			"step": "Set the id on the content element instead of calling contentId.set()."
+		},
+		{
+			"id": "data-state",
+			"kind": "attribute",
+			"lib": "both",
+			"from": "data-state=\"open\" or \"closed\" on the collapsible, the trigger and the content",
+			"to": "no data-state. The collapsible and the content have data-open or data-closed; the trigger has data-panel-open while the panel is open",
+			"by": "agent",
+			"note": "As Base UI.",
+			"step": "Replace [data-state=open] with [data-open] and [data-state=closed] with [data-closed] (Tailwind: data-open: and data-closed:); on the trigger [data-panel-open] works as well."
 		}
 	]
 }

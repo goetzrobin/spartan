@@ -28,8 +28,8 @@ the form control. The API follows Base UI:
   UI's one `onPressedChange(pressed, details)` callback as two outputs, the way the popover has `openChange`
   and `openChangeDetails`.
 - `disabled` sets the native `disabled` attribute and `data-disabled`.
-- `aria-pressed` and Base UI's `data-pressed` follow the state. The 1.x `data-state="on|off"` stays, the
-  helm styles read it.
+- `aria-pressed` and Base UI's `data-pressed` follow the state. The 1.x `data-state="on|off"` is gone
+  (migration `toggle-1x:data-state`); the helm styles read `aria-pressed`.
 - The form control makes it a `ControlValueAccessor`, so `ngModel`, `formControl` and a signal forms
   `[formField]` bind it. Base UI has no forms layer; ng-primitives tests one through its reusable component.
 - Inside a toggle group (`toggle-group-next`) the toggle is a group item, as a Base UI Toggle in a
@@ -127,7 +127,7 @@ The helm toggle is our reusable component; it applies `BrnToggle` as a host dire
 2. `ngtgl-11` **should apply the correct aria-pressed attribute** (browser)
    brain: "should apply the correct aria-pressed attribute".
 3. `ngtgl-12` **should apply the correct data-selected attribute** (browser)
-   brain: "should apply the correct data-pressed attribute". Ours is `data-pressed`, and `data-state="on"` beside it.
+   brain: "should apply the correct data-pressed attribute". Ours is `data-pressed`, with no `data-state` beside it.
 4. `ngtgl-13` **should apply the correct data-disabled attribute** (browser)
    brain: "should apply the correct data-disabled attribute".
 5. `ngtgl-14` **should toggle the pressed state on click** (browser)

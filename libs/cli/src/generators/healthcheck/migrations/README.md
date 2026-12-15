@@ -184,6 +184,16 @@ left alone. `trigger-side`: a `side` on a trigger is reported with its step and 
 the tabs one it runs once per workspace, see "Rewrites that run once" below. No health check covers the
 other rows yet.
 
+## data-state
+
+Accordion, collapsible, checkbox, switch, radio group, toggle, toggle group, tabs and progress set no
+`data-state` in 2.0, as Base UI. Each of their maps has a `data-state` row (`by: agent`) with the
+attribute that replaces each value. The health check in `../healthchecks/data-state-2.ts` runs once
+`@spartan-ng/brain` is 2.0 or later and reports, as a warning with its file and line, every Tailwind
+`data-[state=...]` variant and every `[data-state...]` selector in `.ts`, `.html`, `.css` and `.scss`
+files that are not helm copies. It cannot tell which component an attribute styles, so it changes
+nothing.
+
 ## Rewrites that run once
 
 The resizable sizes, the tabs activation mode, the sheet side, the accordion arrow keys and the

@@ -17,6 +17,7 @@ import { brainToggleGroupHealthcheck } from './healthchecks/brn-toggle-group';
 import { brainToggleGroup2Healthcheck } from './healthchecks/brn-toggle-group-2';
 import { cnHealthcheck } from './healthchecks/cn';
 import { coreImportsHealthcheck } from './healthchecks/core-imports';
+import { dataState2Healthcheck } from './healthchecks/data-state-2';
 import { field2Healthcheck } from './healthchecks/field-2';
 import { helmCopiesHealthcheck } from './healthchecks/helm-copies';
 import { helmImportsHealthcheck } from './healthchecks/helm-imports';
@@ -88,6 +89,7 @@ export async function healthcheckGenerator(tree: Tree, options: HealthcheckGener
 		field2Healthcheck,
 		sheet2Healthcheck,
 		accordion2Healthcheck,
+		dataState2Healthcheck,
 		helmCopiesHealthcheck,
 		scaffoldIntegrityHealthcheck,
 	];

@@ -4,7 +4,6 @@ import { injectBrnSwitch } from './brn-switch-token';
 @Directive({
 	selector: '[brnSwitchPart]',
 	host: {
-		'[attr.data-state]': '_switch.marks().state',
 		'[attr.data-checked]': '_switch.marks().checked',
 		'[attr.data-unchecked]': '_switch.marks().unchecked',
 		'[attr.data-disabled]': '_switch.marks().disabled',

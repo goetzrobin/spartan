@@ -50,7 +50,6 @@ export type BrnProgressAriaValueTextFn = BrnAriaValueTextFn<number | null>;
 		'[attr.data-indeterminate]': 'attributes().indeterminate',
 		'[attr.data-progressing]': 'attributes().progressing',
 		'[attr.data-complete]': 'attributes().complete',
-		'[attr.data-state]': 'state()',
 		'[attr.data-value]': 'valueNow()',
 		'[attr.data-max]': 'max()',
 	},

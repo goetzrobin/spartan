@@ -126,9 +126,9 @@
 			"kind": "attribute",
 			"lib": "both",
 			"from": "items have data-state=\"on\" or \"off\"",
-			"to": "items keep data-state and get data-pressed while pressed; the group gets data-orientation and, while multiple, data-multiple",
+			"to": "items get data-pressed while pressed; the group gets data-orientation and, while multiple, data-multiple",
 			"by": "nothing",
-			"note": "Added, as in Base UI. data-state stays for the helm styles."
+			"note": "Added, as in Base UI. data-state is removed, see the data-state row."
 		},
 		{
 			"id": "item-id",
@@ -194,6 +194,16 @@
 			"to": "they take unknown and are read with booleanAttribute and numberAttribute",
 			"by": "nothing",
 			"note": "The libraries no longer import @angular/cdk."
+		},
+		{
+			"id": "data-state",
+			"kind": "attribute",
+			"lib": "both",
+			"from": "items have data-state=\"on\" or \"off\"",
+			"to": "no data-state: an item has data-pressed (empty) while pressed, and none otherwise",
+			"by": "agent",
+			"note": "As Base UI. aria-pressed follows the state as well.",
+			"step": "Replace [data-state=on] with [data-pressed] and [data-state=off] with :not([data-pressed]) (Tailwind: data-pressed: or aria-pressed:)."
 		}
 	]
 }

@@ -128,7 +128,8 @@ describe('HlmAccordion (next)', () => {
 		triggers[1].click();
 		await settle(fixture);
 		expect(host.value()).toEqual(['two']);
-		expect(one(fixture, 'hlm-accordion-item')).toHaveAttribute('data-state', 'closed');
+		expect(one(fixture, 'hlm-accordion-item')).toHaveAttribute('data-closed', '');
+		expect(one(fixture, 'hlm-accordion-item')).not.toHaveAttribute('data-open');
 		expect(all(fixture, 'hlm-accordion-content')).toHaveLength(3);
 
 		host.value.set([]);

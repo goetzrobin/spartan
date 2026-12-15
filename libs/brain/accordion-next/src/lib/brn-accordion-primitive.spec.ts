@@ -157,15 +157,15 @@ describe('BrnAccordion, the ng-primitives behaviour', () => {
 	it('should set the data-open attributes on the trigger elements [ngacc-18]', async () => {
 		const { triggers } = await renderTemplate({ value: ['item-1'] });
 		expect(triggers[0]).toHaveAttribute('data-panel-open');
-		expect(triggers[0]).toHaveAttribute('data-state', 'open');
+		expect(triggers[0]).not.toHaveAttribute('data-state');
 		expect(triggers[1]).not.toHaveAttribute('data-panel-open');
-		expect(triggers[1]).toHaveAttribute('data-state', 'closed');
+		expect(triggers[1]).not.toHaveAttribute('data-state');
 	});
 
 	it('should set the data-open attributes on the item elements [ngacc-19]', async () => {
 		const { items } = await renderTemplate({ value: ['item-1'] });
 		expect(items[0]).toHaveAttribute('data-open');
-		expect(items[0]).toHaveAttribute('data-state', 'open');
+		expect(items[0]).not.toHaveAttribute('data-closed');
 		expect(items[1]).not.toHaveAttribute('data-open');
 		expect(items[1]).toHaveAttribute('data-closed');
 	});
@@ -173,7 +173,7 @@ describe('BrnAccordion, the ng-primitives behaviour', () => {
 	it('should set the data-open attributes on the content elements [ngacc-20]', async () => {
 		const { content } = await renderTemplate({ value: ['item-1'] });
 		expect(content[0]).toHaveAttribute('data-open');
-		expect(content[0]).toHaveAttribute('data-state', 'open');
+		expect(content[0]).not.toHaveAttribute('data-closed');
 		expect(content[1]).not.toHaveAttribute('data-open');
 		expect(content[1]).toHaveAttribute('data-closed');
 	});

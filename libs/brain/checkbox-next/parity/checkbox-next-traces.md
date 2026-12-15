@@ -143,15 +143,15 @@ A family (`it.each`) is one line.
 2. `cb-26` **should not change its state when clicked** (browser; covered)
    base-ui. `indeterminate` is an input the application owns: a click proposes the other checked value and the mixed mark stays until the input changes. 1.x cleared it on a click: migration `checkbox-1x:indeterminate-stays`.
 3. `cb-27` **should not have the aria attribute when `indeterminate` is not set** (browser; covered)
-   base-ui. `data-indeterminate` replaces `data-checked` / `data-unchecked`; `data-state="indeterminate"` is kept from 1.x.
+   base-ui. `data-indeterminate` replaces `data-checked` / `data-unchecked`; the 1.x `data-state` is gone (migration `checkbox-1x:data-state`).
 4. `cb-28` **should not be overridden by `checked` prop** (browser; covered)
-   base-ui. `data-indeterminate` replaces `data-checked` / `data-unchecked`; `data-state="indeterminate"` is kept from 1.x.
+   base-ui. `data-indeterminate` replaces `data-checked` / `data-unchecked`; the 1.x `data-state` is gone (migration `checkbox-1x:data-state`).
 5. `cb-29` **sets the native input state when indeterminate** (browser; covered)
-   base-ui. `data-indeterminate` replaces `data-checked` / `data-unchecked`; `data-state="indeterminate"` is kept from 1.x.
+   base-ui. `data-indeterminate` replaces `data-checked` / `data-unchecked`; the 1.x `data-state` is gone (migration `checkbox-1x:data-state`).
 6. `cb-30` **keeps the native input state when checked changes while indeterminate remains** (browser; covered)
-   base-ui. `data-indeterminate` replaces `data-checked` / `data-unchecked`; `data-state="indeterminate"` is kept from 1.x.
+   base-ui. `data-indeterminate` replaces `data-checked` / `data-unchecked`; the 1.x `data-state` is gone (migration `checkbox-1x:data-state`).
 7. `cb-31` **sets indeterminate style hooks on the root and indicator** (browser; covered)
-   base-ui. `data-indeterminate` replaces `data-checked` / `data-unchecked`; `data-state="indeterminate"` is kept from 1.x.
+   base-ui. `data-indeterminate` replaces `data-checked` / `data-unchecked`; the 1.x `data-state` is gone (migration `checkbox-1x:data-state`).
 8. `cb-32` **sets grouped parent aria when manually indeterminate** (browser; covered)
    base-ui.
 9. `cb-33` **sets grouped parent native input state when manually indeterminate** (browser; covered)

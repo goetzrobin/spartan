@@ -21,7 +21,6 @@ import {
 } from './model/brn-toggle-model';
 import { nextBrnToggleState } from './model/brn-toggle-update';
 import {
-	brnToggleDataState,
 	brnToggleGovernance,
 	brnToggleGroupedDisabled,
 	brnToggleGroupValue,
@@ -56,7 +55,6 @@ const ID_PREFIX = 'brn-toggle-';
 		'[attr.aria-disabled]': '_ariaDisabled()',
 		'[attr.data-disabled]': 'isDisabled() ? "" : null',
 		'[attr.data-pressed]': 'isPressed() ? "" : null',
-		'[attr.data-state]': '_dataState()',
 		'[attr.aria-pressed]': 'isPressed()',
 		'[attr.aria-label]': 'ariaLabel()',
 		'(click)': '_clicked($event)',
@@ -102,7 +100,6 @@ export class BrnToggle<T = unknown> implements BrnToggleGroupMember, OnInit {
 		valueChanged: () => undefined,
 		disabledChanged: () => undefined,
 	};
-	protected readonly _dataState = computed(() => brnToggleDataState(this.isPressed()));
 	protected readonly _ariaDisabled = computed(() => brnToggleGroupedDisabled(this._group !== null, this.isDisabled()));
 
 	ngOnInit(): void {

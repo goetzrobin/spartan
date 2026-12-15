@@ -10,26 +10,32 @@ function firstThree(page: Page): [Locator, Locator, Locator] {
 }
 
 async function verifyAccordionSetup(page: Page): Promise<void> {
-	await expect(page.locator('hlm-accordion')).toHaveAttribute('data-state', 'closed');
+	await expect(page.locator('hlm-accordion')).not.toHaveAttribute('data-state');
+	await expect(page.locator('hlm-accordion-item[data-open]')).toHaveCount(0);
 	await expect(items(page)).toHaveCount(3);
 	for (const item of firstThree(page)) {
-		await expect(item).toHaveAttribute('data-state', 'closed');
+		await expect(item).toHaveAttribute('data-closed', '');
+		await expect(item).not.toHaveAttribute('data-open');
 	}
 }
 
 async function verifyStateOpen(item: Locator): Promise<void> {
-	await expect(item).toHaveAttribute('data-state', 'open');
-	await expect(trigger(item)).toHaveAttribute('data-state', 'open');
+	await expect(item).toHaveAttribute('data-open', '');
+	await expect(item).not.toHaveAttribute('data-closed');
+	await expect(trigger(item)).toHaveAttribute('data-panel-open', '');
 	await expect(trigger(item)).toHaveAttribute('aria-expanded', 'true');
-	await expect(content(item)).toHaveAttribute('data-state', 'open');
+	await expect(content(item)).toHaveAttribute('data-open', '');
+	await expect(content(item)).not.toHaveAttribute('data-closed');
 	await expect(content(item)).toBeVisible();
 }
 
 async function verifyStateClosed(item: Locator): Promise<void> {
-	await expect(item).toHaveAttribute('data-state', 'closed');
-	await expect(trigger(item)).toHaveAttribute('data-state', 'closed');
+	await expect(item).toHaveAttribute('data-closed', '');
+	await expect(item).not.toHaveAttribute('data-open');
+	await expect(trigger(item)).not.toHaveAttribute('data-panel-open');
 	await expect(trigger(item)).toHaveAttribute('aria-expanded', 'false');
-	await expect(content(item)).toHaveAttribute('data-state', 'closed');
+	await expect(content(item)).toHaveAttribute('data-closed', '');
+	await expect(content(item)).not.toHaveAttribute('data-open');
 	await expect(content(item)).toBeHidden();
 }
 
@@ -73,17 +79,17 @@ test.describe('accordion-next', () => {
 		test('panel uses role="region" with aria-labelledby when open [old-acc-15]', async ({ page }) => {
 			const firstItem = items(page).first();
 
-			await expect(page.locator('[role="region"]').first()).toHaveAttribute('data-state', 'closed');
+			await expect(page.locator('[role="region"]').first()).toHaveAttribute('data-closed', '');
 
 			await trigger(firstItem).click();
-			await expect(firstItem.locator('[role="region"]')).toHaveAttribute('data-state', 'open');
+			await expect(firstItem.locator('[role="region"]')).toHaveAttribute('data-open', '');
 
 			const triggerId = await trigger(firstItem).getAttribute('id');
 			expect(triggerId).toMatch(/^brn-accordion-trigger-/);
 			await expect(firstItem.locator('[role="region"]')).toHaveAttribute('aria-labelledby', triggerId ?? '');
 
 			await trigger(firstItem).click();
-			await expect(firstItem.locator('[role="region"]')).toHaveAttribute('data-state', 'closed');
+			await expect(firstItem.locator('[role="region"]')).toHaveAttribute('data-closed', '');
 		});
 	});
 
@@ -109,7 +115,7 @@ test.describe('accordion-next', () => {
 			await verifyStateOpen(firstItem);
 			await verifyStateClosed(secondItem);
 			await verifyStateClosed(thirdItem);
-			await expect(page.locator('hlm-accordion')).toHaveAttribute('data-state', 'open');
+			await expect(page.locator('hlm-accordion-item[data-open]')).toHaveCount(1);
 
 			await trigger(secondItem).click();
 			await verifyStateClosed(firstItem);

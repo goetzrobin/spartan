@@ -5,6 +5,13 @@ import { settle } from './brn-accordion-testing.test';
 
 const imports = [...BrnAccordionImports];
 
+function openOrClosed(element: HTMLElement): string {
+	const open = element.hasAttribute('data-open');
+	const closed = element.hasAttribute('data-closed');
+	if (open === closed) return `data-open ${open} and data-closed ${closed}`;
+	return open ? 'open' : 'closed';
+}
+
 @Component({
 	imports,
 	changeDetection: ChangeDetectionStrategy.OnPush,
@@ -81,7 +88,8 @@ describe('BrnAccordionContentLazy', () => {
 
 		screen.getByTestId('lazy-trigger2').click();
 		await settle(view.fixture);
-		expect(screen.getByTestId('lazy-content2')).toHaveAttribute('data-state', 'closed');
+		expect(screen.getByTestId('lazy-content2')).toHaveAttribute('data-closed', '');
+		expect(screen.getByTestId('lazy-content2')).not.toHaveAttribute('data-open');
 		expect(screen.getByTestId('lazy-inner2')).toBeTruthy();
 	});
 
@@ -286,16 +294,17 @@ describe('BrnAccordionItem, the 1.x API', () => {
 			fireEvent.click(screen.getByRole('button', { name }));
 			await settle(view.fixture);
 		};
-		const states = () => ['first', 'second', 'third'].map((id) => screen.getByTestId(id).getAttribute('data-state'));
+		const states = () => ['first', 'second', 'third'].map((id) => openOrClosed(screen.getByTestId(id)));
 		return { view, press, states, openChange, stateChange };
 	};
 
 	it('opens and closes an item through the value of the accordion, without emitting', async () => {
 		const { press, states, openChange } = await setup();
-		expect(screen.getByTestId('root')).toHaveAttribute('data-state', 'closed');
+		expect(screen.getByTestId('root')).not.toHaveAttribute('data-state');
+		expect(screen.getByTestId('root').querySelectorAll('[brnaccordionitem][data-open]')).toHaveLength(0);
 		await press('flip');
 		expect(states()).toEqual(['open', 'closed', 'closed']);
-		expect(screen.getByTestId('root')).toHaveAttribute('data-state', 'open');
+		expect(screen.getByTestId('root').querySelectorAll('[brnaccordionitem][data-open]')).toHaveLength(1);
 		await press('flip');
 		expect(states()).toEqual(['closed', 'closed', 'closed']);
 		expect(openChange).not.toHaveBeenCalled();
@@ -352,10 +361,10 @@ describe('BrnAccordionItem, the 1.x API', () => {
 		await settle(view.fixture);
 		fireEvent.click(screen.getByRole('button', { name: 'close all' }));
 		await settle(view.fixture);
-		expect(screen.getByTestId('first')).toHaveAttribute('data-state', 'open');
+		expect(openOrClosed(screen.getByTestId('first'))).toBe('open');
 		fireEvent.click(screen.getByRole('button', { name: 'toggle' }));
 		await settle(view.fixture);
-		expect(screen.getByTestId('first')).toHaveAttribute('data-state', 'open');
+		expect(openOrClosed(screen.getByTestId('first'))).toBe('open');
 	});
 
 	it('warns and opens nothing through openAll() when single', async () => {

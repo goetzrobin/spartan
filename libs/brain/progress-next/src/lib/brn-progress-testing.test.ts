@@ -63,6 +63,13 @@ async function composed(template: string, role: string, properties: Partial<Rang
 	};
 }
 
+export function status(part: Element): string {
+	const present = ['data-indeterminate', 'data-progressing', 'data-complete'].filter(
+		(name) => part.getAttribute(name) === '',
+	);
+	return present.length === 1 ? (present[0] ?? '') : `status attributes: ${present.join(', ') || 'none'}`;
+}
+
 export function renderProgress(properties: Partial<RangeProperties> = {}) {
 	return composed(
 		`<brn-progress ${BINDINGS}>

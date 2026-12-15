@@ -4,7 +4,6 @@ import { injectBrnRadio } from './brn-radio-group-token';
 @Directive({
 	selector: '[brnRadioPart]',
 	host: {
-		'[attr.data-state]': '_radio.marks().state',
 		'[attr.data-checked]': '_radio.marks().checked',
 		'[attr.data-unchecked]': '_radio.marks().unchecked',
 		'[attr.data-disabled]': '_radio.marks().disabled',

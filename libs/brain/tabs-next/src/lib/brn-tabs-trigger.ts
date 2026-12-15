@@ -33,7 +33,6 @@ const SPACE = ' ';
 		'[attr.aria-disabled]': 'disabled() ? "true" : null',
 		'[attr.data-disabled]': 'disabled() ? "" : null',
 		'[attr.data-active]': 'selected() ? "" : null',
-		'[attr.data-state]': 'selected() ? "active" : "inactive"',
 		'[attr.data-orientation]': '_orientation()',
 		'[attr.data-activation-direction]': '_direction()',
 		'(click)': '_clicked($event)',

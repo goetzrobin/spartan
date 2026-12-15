@@ -93,7 +93,7 @@ describe('BrnCheckbox, ng-primitives checkbox-primitive', () => {
 			expect(screen.getByRole('checkbox')).not.toHaveAttribute('data-checked');
 			await view.rerender({ componentProperties: { checked: true } });
 			expect(screen.getByRole('checkbox')).toHaveAttribute('data-checked', '');
-			expect(screen.getByRole('checkbox')).toHaveAttribute('data-state', 'checked');
+			expect(screen.getByRole('checkbox')).not.toHaveAttribute('data-unchecked');
 		});
 
 		it('should set data-indeterminate when indeterminate [ngcb-22]', async () => {

@@ -6,7 +6,6 @@ import { brnCollapsibleParent } from './brn-collapsible-token';
 	selector: 'button[brnCollapsibleTrigger]',
 	exportAs: 'brnCollapsibleTrigger',
 	host: {
-		'[attr.data-state]': '_collapsible.state()',
 		'[attr.data-panel-open]': '_collapsible.isOpen() ? "" : null',
 		'[attr.data-open]': '_collapsible.isOpen() ? "" : null',
 		'[attr.data-closed]': '_collapsible.isOpen() ? null : ""',

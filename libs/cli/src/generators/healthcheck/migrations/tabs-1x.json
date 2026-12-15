@@ -269,6 +269,16 @@
 			"by": "agent",
 			"note": "This wrapper hides activationMode, so its tabs no longer select on focus and no template can change that.",
 			"step": "Add 'activationMode' to the inputs of the hostDirectives entry; the health check then writes activationMode=\"automatic\" where the wrapper is used. To take the new default on purpose, add \"tabs-activation\" to appliedMigrations in components.json."
+		},
+		{
+			"id": "data-state",
+			"kind": "attribute",
+			"lib": "both",
+			"from": "a tab has data-state=\"active\" or \"inactive\"",
+			"to": "no data-state: the selected tab has data-active (empty), the others have none",
+			"by": "agent",
+			"note": "As Base UI's Tabs.Tab.",
+			"step": "Replace [data-state=active] with [data-active] and [data-state=inactive] with :not([data-active]) (Tailwind: data-active:)."
 		}
 	]
 }

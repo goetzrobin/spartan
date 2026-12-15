@@ -58,7 +58,6 @@ const STANDALONE: BrnRadioControlFacts = {
 		'[attr.aria-labelledby]': 'null',
 		'[attr.aria-describedby]': 'null',
 		'[attr.tabindex]': 'null',
-		'[attr.data-state]': 'marks().state',
 		'[attr.data-checked]': 'marks().checked',
 		'[attr.data-unchecked]': 'marks().unchecked',
 		'[attr.data-disabled]': 'marks().disabled',

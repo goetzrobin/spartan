@@ -45,7 +45,6 @@ import { brnAccordionPanelEventOf } from './model/brn-accordion-parts';
 	exportAs: 'brnAccordionItem',
 	providers: [provideBrnAccordionItem(BrnAccordionItem)],
 	host: {
-		'[attr.data-state]': 'state()',
 		'[attr.data-open]': 'isOpen() ? "" : null',
 		'[attr.data-closed]': 'isOpen() ? null : ""',
 		'[attr.data-disabled]': 'isDisabled() ? "" : null',

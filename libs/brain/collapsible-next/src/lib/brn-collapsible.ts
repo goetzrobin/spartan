@@ -49,7 +49,6 @@ function optionalBoolean(value: unknown): boolean | undefined {
 	exportAs: 'brnCollapsible',
 	providers: [provideBrnCollapsible(BrnCollapsible)],
 	host: {
-		'[attr.data-state]': 'state()',
 		'[attr.data-open]': 'isOpen() ? "" : null',
 		'[attr.data-closed]': 'isOpen() ? null : ""',
 		'[attr.data-disabled]': 'disabled() ? "" : null',

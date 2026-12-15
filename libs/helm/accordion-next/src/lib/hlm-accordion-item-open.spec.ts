@@ -31,6 +31,13 @@ async function settle(fixture: ComponentFixture<unknown>): Promise<void> {
 	fixture.detectChanges();
 }
 
+function openOrClosed(element: HTMLElement): string {
+	const open = element.hasAttribute('data-open');
+	const closed = element.hasAttribute('data-closed');
+	if (open === closed) return `data-open ${open} and data-closed ${closed}`;
+	return open ? 'open' : 'closed';
+}
+
 function items(): HTMLElement[] {
 	return Array.from(document.querySelectorAll<HTMLElement>('[data-slot="accordion-item"]'));
 }
@@ -52,17 +59,17 @@ describe('HlmAccordion [(value)] and its items', () => {
 	afterEach(() => fixture.destroy());
 
 	it('opens the item whose value the bound signal comes to hold', async () => {
-		expect(items().map((item) => item.getAttribute('data-state'))).toEqual(['closed', 'closed']);
+		expect(items().map((item) => openOrClosed(item))).toEqual(['closed', 'closed']);
 		fixture.componentInstance.value.set(['two']);
 		await settle(fixture);
-		expect(items().map((item) => item.getAttribute('data-state'))).toEqual(['closed', 'open']);
+		expect(items().map((item) => openOrClosed(item))).toEqual(['closed', 'open']);
 		expect(trigger(1).getAttribute('aria-expanded')).toBe('true');
 	});
 
 	it('sets the bound signal to the item value after a click on the trigger of a closed item', async () => {
 		trigger(0).click();
 		await settle(fixture);
-		expect(items().map((item) => item.getAttribute('data-state'))).toEqual(['open', 'closed']);
+		expect(items().map((item) => openOrClosed(item))).toEqual(['open', 'closed']);
 		expect(fixture.componentInstance.value()).toEqual(['one']);
 	});
 
@@ -71,7 +78,7 @@ describe('HlmAccordion [(value)] and its items', () => {
 		await settle(fixture);
 		trigger(1).click();
 		await settle(fixture);
-		expect(items().map((item) => item.getAttribute('data-state'))).toEqual(['closed', 'open']);
+		expect(items().map((item) => openOrClosed(item))).toEqual(['closed', 'open']);
 		expect(fixture.componentInstance.value()).toEqual(['two']);
 	});
 });
@@ -98,7 +105,7 @@ describe('HlmAccordion defaultValue', () => {
 	it('opens the item named by defaultValue on the first render', async () => {
 		const fixture = TestBed.createComponent(StaticOpenHost);
 		await settle(fixture);
-		expect(items().map((item) => item.getAttribute('data-state'))).toEqual(['closed', 'open']);
+		expect(items().map((item) => openOrClosed(item))).toEqual(['closed', 'open']);
 		expect(trigger(1).getAttribute('aria-expanded')).toBe('true');
 		fixture.destroy();
 	});

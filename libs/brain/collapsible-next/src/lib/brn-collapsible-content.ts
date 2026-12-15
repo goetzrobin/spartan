@@ -35,7 +35,6 @@ function optionalId(value: string | null | undefined): string | null {
 	host: {
 		'[id]': 'id() ?? _collapsible.generatedContentId',
 		'[attr.hidden]': '_hidden()',
-		'[attr.data-state]': '_collapsible.state()',
 		'[attr.data-open]': '_collapsible.isOpen() ? "" : null',
 		'[attr.data-closed]': '_collapsible.isOpen() ? null : ""',
 		'[attr.data-disabled]': '_collapsible.disabled() ? "" : null',

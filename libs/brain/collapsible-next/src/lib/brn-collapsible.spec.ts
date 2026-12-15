@@ -136,7 +136,7 @@ describe('BrnCollapsible', () => {
 			for (const part of [root, trigger, screen.getByTestId('panel')]) {
 				expect(part).toHaveAttribute('data-open');
 				expect(part).not.toHaveAttribute('data-closed');
-				expect(part).toHaveAttribute('data-state', 'open');
+				expect(part).not.toHaveAttribute('data-state');
 			}
 		});
 
@@ -479,10 +479,14 @@ describe('BrnCollapsible, the 1.x behaviour', () => {
 		const root = screen.getByTestId('root');
 		const trigger = screen.getByTestId('trigger');
 		const content = screen.getByTestId('content');
-		expect(root).toHaveAttribute('data-state', state);
-		expect(trigger).toHaveAttribute('data-state', state);
+		const other = state === 'open' ? 'closed' : 'open';
+		expect(root).toHaveAttribute(`data-${state}`, '');
+		expect(root).not.toHaveAttribute(`data-${other}`);
+		if (state === 'open') expect(trigger).toHaveAttribute('data-panel-open', '');
+		else expect(trigger).not.toHaveAttribute('data-panel-open');
 		expect(trigger).toHaveAttribute('aria-expanded', String(state === 'open'));
-		expect(content).toHaveAttribute('data-state', state);
+		expect(content).toHaveAttribute(`data-${state}`, '');
+		expect(content).not.toHaveAttribute(`data-${other}`);
 		expect(content).toBeInTheDocument();
 		expect(content.id).toContain('brn-collapsible-content');
 		expect(await axe(root)).toHaveNoViolations();

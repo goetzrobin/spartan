@@ -47,7 +47,6 @@ const NO_VALUE: BrnAccordionValue = [];
 	exportAs: 'brnAccordion',
 	providers: [provideBrnAccordion(BrnAccordion)],
 	host: {
-		'[attr.data-state]': 'state()',
 		'[attr.data-orientation]': 'orientation()',
 		'[attr.data-disabled]': 'disabled() ? "" : null',
 	},

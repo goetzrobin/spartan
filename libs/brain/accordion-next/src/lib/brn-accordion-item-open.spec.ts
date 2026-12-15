@@ -56,7 +56,8 @@ describe('BrnAccordion [(value)] and an item', () => {
 		host.value.set(['one']);
 		await settle(view.fixture);
 		expect(trigger).toHaveAttribute('aria-expanded', 'true');
-		expect(screen.getByTestId('item')).toHaveAttribute('data-state', 'open');
+		expect(screen.getByTestId('item')).toHaveAttribute('data-open', '');
+		expect(screen.getByTestId('item')).not.toHaveAttribute('data-closed');
 		expect(screen.getByTestId('content')).toBeVisible();
 	});
 
@@ -65,7 +66,8 @@ describe('BrnAccordion [(value)] and an item', () => {
 		await press(screen.getByRole('button', { name: 'Two' }));
 		expect(host.value()).toEqual(['two']);
 		expect(trigger).toHaveAttribute('aria-expanded', 'false');
-		expect(screen.getByTestId('sibling')).toHaveAttribute('data-state', 'open');
+		expect(screen.getByTestId('sibling')).toHaveAttribute('data-open', '');
+		expect(screen.getByTestId('sibling')).not.toHaveAttribute('data-closed');
 	});
 
 	it('keeps a locked item open, and the bound value, on a trigger click', async () => {
@@ -91,7 +93,8 @@ describe('BrnAccordion value on the last open item of an accordion that may not 
 		await settle(view.fixture);
 		expect(host.accordion().openValue()).toEqual([]);
 		expect(trigger).toHaveAttribute('aria-expanded', 'false');
-		expect(screen.getByTestId('item')).toHaveAttribute('data-state', 'closed');
-		expect(document.querySelectorAll('[brnaccordionitem][data-state="open"]')).toHaveLength(0);
+		expect(screen.getByTestId('item')).toHaveAttribute('data-closed', '');
+		expect(screen.getByTestId('item')).not.toHaveAttribute('data-open');
+		expect(document.querySelectorAll('[brnaccordionitem][data-open]')).toHaveLength(0);
 	});
 });

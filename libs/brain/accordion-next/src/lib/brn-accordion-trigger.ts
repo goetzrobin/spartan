@@ -26,7 +26,6 @@ function optionalId(value: string | null | undefined): string | null {
 	host: {
 		'[id]': '_item.triggerId()',
 		'[type]': 'type()',
-		'[attr.data-state]': '_item.state()',
 		'[attr.data-panel-open]': '_item.isOpen() ? "" : null',
 		'[attr.data-disabled]': '_disabled() ? "" : null',
 		'[attr.data-orientation]': '_item.accordion.orientation()',

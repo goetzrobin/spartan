@@ -10,7 +10,15 @@ async function width(locator: Locator): Promise<number> {
 	return bounds.width;
 }
 
-async function expectRange(page: Page, name: RegExp, labelledBy: string, state: string, value: string | null) {
+const STATUS = { loading: 'data-progressing', complete: 'data-complete', indeterminate: 'data-indeterminate' } as const;
+
+async function expectRange(
+	page: Page,
+	name: RegExp,
+	labelledBy: string,
+	state: keyof typeof STATUS,
+	value: string | null,
+) {
 	const bar = page.getByRole('progressbar', { name });
 	const indicator = bar.locator('hlm-progress-indicator');
 	await expect(bar).toHaveAttribute('aria-labelledby', labelledBy);
@@ -18,7 +26,11 @@ async function expectRange(page: Page, name: RegExp, labelledBy: string, state: 
 	await expect(bar).toHaveAttribute('aria-valuemin', '0');
 	for (const part of [bar, indicator]) {
 		await expect(part).toHaveAttribute('data-max', '100');
-		await expect(part).toHaveAttribute('data-state', state);
+		for (const [key, attribute] of Object.entries(STATUS)) {
+			if (key === state) await expect(part).toHaveAttribute(attribute, '');
+			else await expect(part).not.toHaveAttribute(attribute);
+		}
+		await expect(part).not.toHaveAttribute('data-state');
 		if (value === null) await expect(part).not.toHaveAttribute('data-value');
 		else await expect(part).toHaveAttribute('data-value', value);
 	}

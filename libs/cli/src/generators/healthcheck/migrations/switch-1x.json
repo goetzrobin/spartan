@@ -43,7 +43,7 @@
 			"from": "the button carries value=\"on\" or value=\"off\"",
 			"to": null,
 			"by": "notice",
-			"note": "As Base UI, the value attribute is only on the hidden checkbox. Read aria-checked, data-state or data-checked / data-unchecked instead."
+			"note": "As Base UI, the value attribute is only on the hidden checkbox. Read aria-checked or data-checked / data-unchecked instead."
 		},
 		{
 			"id": "name-on-input",
@@ -135,6 +135,16 @@
 			"to": "hlm-switch renders the button and the hidden inputs itself (brnSwitchRoot is its host directive)",
 			"by": "notice",
 			"note": "A selector such as hlm-switch brn-switch finds nothing; the state attributes are on hlm-switch and on its button."
+		},
+		{
+			"id": "data-state",
+			"kind": "attribute",
+			"lib": "both",
+			"from": "data-state=\"checked\" or \"unchecked\" on the switch and the thumb",
+			"to": "no data-state: data-checked or data-unchecked is present (empty)",
+			"by": "agent",
+			"note": "As Base UI.",
+			"step": "Replace [data-state=checked] with [data-checked] and [data-state=unchecked] with [data-unchecked] (Tailwind: data-checked: and data-unchecked:)."
 		}
 	]
 }

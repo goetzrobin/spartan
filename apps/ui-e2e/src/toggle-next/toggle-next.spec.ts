@@ -10,13 +10,13 @@ test.describe('toggle-next', () => {
 		await checkA11y(page, STORY_ROOT);
 		const toggle = page.locator('#regular');
 		await expect(toggle).toHaveAttribute('aria-pressed', 'false');
-		await expect(toggle).toHaveAttribute('data-state', 'off');
+		await expect(toggle).not.toHaveAttribute('data-pressed');
 		await page.mouse.move(0, 0);
 		await expect(toggle).toHaveCSS('background-color', TRANSPARENT);
 
 		await toggle.click();
 		await expect(toggle).toHaveAttribute('aria-pressed', 'true');
-		await expect(toggle).toHaveAttribute('data-state', 'on');
+		await expect(toggle).not.toHaveAttribute('data-state');
 		await expect(toggle).toHaveAttribute('data-pressed', '');
 		await page.mouse.move(0, 0);
 		await expect(toggle).not.toHaveCSS('background-color', TRANSPARENT);

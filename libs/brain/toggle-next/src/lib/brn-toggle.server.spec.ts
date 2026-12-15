@@ -39,7 +39,7 @@ describe('BrnToggle on the server', () => {
 
 		const plain = tagOf(html, 'plain');
 		expect(plain).toContain('aria-pressed="false"');
-		expect(plain).toContain('data-state="off"');
+		expect(plain).not.toContain('data-state');
 		expect(plain).toContain('type="button"');
 		expect(plain).not.toContain('data-pressed');
 		expect(plain).not.toContain('disabled');
@@ -47,7 +47,7 @@ describe('BrnToggle on the server', () => {
 		const defaulted = tagOf(html, 'default');
 		expect(defaulted).toContain('aria-pressed="true"');
 		expect(defaulted).toContain('data-pressed=""');
-		expect(defaulted).toContain('data-state="on"');
+		expect(defaulted).not.toContain('data-state');
 
 		expect(tagOf(html, 'controlled')).toContain('aria-pressed="true"');
 

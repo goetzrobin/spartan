@@ -69,8 +69,9 @@ Every row is in `libs/cli/src/generators/healthcheck/migrations/progress-1x.json
 - The brain indicator has no width while indeterminate (Base UI). The helm indicator spans the track with a
   class, so its animation still runs across the whole track.
 - The helm root is no longer the track; the indicator goes in `hlm-progress-track`, as in shadcn.
-- `data-state`, `data-value` and `data-max` stay on the root and the indicator, beside Base UI's
-  `data-indeterminate`, `data-progressing` and `data-complete`, which are on every part.
+- `data-value` and `data-max` stay on the root and the indicator, beside Base UI's `data-indeterminate`,
+  `data-progressing` and `data-complete`, which are on every part. `data-state` is gone (migration
+  `progress-1x:data-state`).
 
 Each note holds the layers and at most one status:
 
@@ -366,7 +367,8 @@ Layers: **browser** is a directive test (`libs/brain/progress-next/src/lib/*.spe
 2. `ng-prg-2` **clamps instead of throwing when the value is out of bounds or max is negative** (browser)
    This trace described 1.x, which threw. The rewrite follows Base UI and clamps, so the trace now says what replaced it; the 1.x tests that expect the error are `old-prg-6` and `old-prg-7`, both breaking changes with a migration row.
 3. `ng-prg-3` **mirrors data-state, data-value and data-max on the indicator** (browser)
-   The 1.x attributes stay beside Base UI's status attributes. `data-value` is the clamped value.
+   The indicator mirrors the root's status with Base UI's `data-indeterminate`, `data-progressing` or `data-complete`, which replace
+   `data-state` (migration `progress-1x:data-state`), and keeps `data-value` and `data-max`. `data-value` is the clamped value.
 
 ## Not applicable
 

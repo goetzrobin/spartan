@@ -64,8 +64,8 @@ not do what an upstream library does, each with the reason.
 11. **A zero-size close ends at the measurement** (`col-8`), in the same paint, where Base UI ends it one
     commit later. An initially open panel does not wait for its animations (`col-12`); only an open that
     happened does.
-12. **`data-state` and the root's `disabled` attribute stay**, next to `data-open`, `data-closed` and
-    `data-disabled`, so 1.x selectors keep matching.
+12. **The root's `disabled` attribute stays**, next to `data-open`, `data-closed` and `data-disabled`, so 1.x
+    selectors on it keep matching. `data-state` is gone, as in Base UI (migration `collapsible-1x:data-state`).
 
 Each note holds the layer and one status:
 
@@ -262,7 +262,7 @@ Spec files, all in `libs/brain/collapsible-next/src/lib`: `root` is `brn-collaps
 ### data attributes
 
 1. `ngcol-25` **should set data-open / data-closed on all parts** (browser)
-   root. `data-state` is there as well, for 1.x selectors.
+   root. There is no `data-state`, as in Base UI.
 2. `ngcol-26` **should reflect orientation on all parts** (browser)
    root.
 

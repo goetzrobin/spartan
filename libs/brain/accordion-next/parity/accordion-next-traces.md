@@ -95,7 +95,8 @@ not do what an upstream library or 1.x does, each with the reason.
    the migration row `aria-controls-while-open`.
 10. **`data-panel-open` on the trigger** (`acc-52`, `ngacc-18`). ng-primitives puts `data-open` on the trigger;
     Base UI puts `data-panel-open` there and its test rules `data-open` out. Base UI wins. Items, headers and
-    contents have `data-open` and `data-closed`; every part keeps `data-state`, so 1.x selectors keep matching.
+    contents have `data-open` and `data-closed`. `data-state` is gone from every part, as in Base UI (migration
+    `accordion-1x:data-state`).
 11. **`hidden="until-found"` is opt-in** (`ngacc-48`). ng-primitives always hides a collapsed panel this way.
     Base UI does it with `hiddenUntilFound`, and so do we.
 12. **Disabled blocks a find-in-page reveal** (`ngacc-50`, `ngacc-51`). As in the collapsible: ng-primitives
@@ -121,7 +122,7 @@ not do what an upstream library or 1.x does, each with the reason.
     only that one, closing one leaves none. Changing `type`, `collapsible` or `disabled` moves nothing by
     itself; the model reads them at the next event.
 18. **Each panel is a collapsible state inside the accordion's state.** The open values are the truth
-    (`data-state`, `aria-expanded`); each entry's panel state holds the phase of that panel (`hidden`, the
+    (`data-open`, `data-closed`, `aria-expanded`); each entry's panel state holds the phase of that panel (`hidden`, the
     style hooks, the sizes). The accordion's `update` keeps them in step by sending the panel the
     collapsible's own `expanded-input-changed`, `panel-input-changed` and `presence-input-changed`: to the
     panel, the accordion is the owner whose inputs changed. A presence that did not say `keepMounted` is told

@@ -14,7 +14,8 @@ async function expectOnly(page: Page, ...names: string[]): Promise<void> {
 		const text = ((await button.textContent()) ?? '').trim();
 		const on = names.includes(text);
 		await expect(button).toHaveAttribute('aria-pressed', String(on));
-		await expect(button).toHaveAttribute('data-state', on ? 'on' : 'off');
+		if (on) await expect(button).toHaveAttribute('data-pressed', '');
+		else await expect(button).not.toHaveAttribute('data-pressed');
 	}
 }
 
