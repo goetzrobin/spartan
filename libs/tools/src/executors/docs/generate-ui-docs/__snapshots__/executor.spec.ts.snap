@@ -225,31 +225,6 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
         ],
         "selector": "[brnAccordion],brn-accordion",
       },
-      "BrnAccordionContent": {
-        "exportAs": "brnAccordionContent",
-        "inputs": [
-          {
-            "name": "id",
-            "required": false,
-            "type": "string | null",
-          },
-          {
-            "name": "hiddenUntilFound",
-            "required": false,
-            "type": "boolean | null",
-          },
-        ],
-        "models": [],
-        "outputs": [],
-        "selector": "[brnAccordionContent],brn-accordion-content",
-      },
-      "BrnAccordionContentLazy": {
-        "exportAs": "brnAccordionContentLazy",
-        "inputs": [],
-        "models": [],
-        "outputs": [],
-        "selector": "ng-template[brnAccordionContentLazy]",
-      },
       "BrnAccordionHeader": {
         "exportAs": "brnAccordionHeader",
         "inputs": [],
@@ -287,6 +262,31 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           },
         ],
         "selector": "[brnAccordionItem],brn-accordion-item",
+      },
+      "BrnAccordionPanel": {
+        "exportAs": "brnAccordionPanel",
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | null",
+          },
+          {
+            "name": "hiddenUntilFound",
+            "required": false,
+            "type": "boolean | null",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnAccordionPanel],brn-accordion-panel",
+      },
+      "BrnAccordionPanelLazy": {
+        "exportAs": "brnAccordionPanelLazy",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "ng-template[brnAccordionPanelLazy]",
       },
       "BrnAccordionPresence": {
         "exportAs": "brnAccordionPresence",
@@ -1032,8 +1032,21 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
         "outputs": [],
         "selector": "[brnAlertDialogClose]",
       },
-      "BrnAlertDialogContent": {
-        "exportAs": "brnAlertDialogContent",
+      "BrnAlertDialogDescription": {
+        "exportAs": "brnAlertDialogDescription",
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnAlertDialogDescription]",
+      },
+      "BrnAlertDialogPopup": {
+        "exportAs": "brnAlertDialogPopup",
         "inputs": [
           {
             "name": "id",
@@ -1048,20 +1061,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
         ],
         "models": [],
         "outputs": [],
-        "selector": "[brnAlertDialogContent]",
-      },
-      "BrnAlertDialogDescription": {
-        "exportAs": "brnAlertDialogDescription",
-        "inputs": [
-          {
-            "name": "id",
-            "required": false,
-            "type": "string | undefined",
-          },
-        ],
-        "models": [],
-        "outputs": [],
-        "selector": "[brnAlertDialogDescription]",
+        "selector": "[brnAlertDialogPopup]",
       },
       "BrnAlertDialogPortal": {
         "exportAs": "brnAlertDialogPortal",
@@ -4299,8 +4299,8 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
         ],
         "selector": "[brnCollapsible],brn-collapsible",
       },
-      "BrnCollapsibleContent": {
-        "exportAs": "brnCollapsibleContent",
+      "BrnCollapsiblePanel": {
+        "exportAs": "brnCollapsiblePanel",
         "inputs": [
           {
             "name": "id",
@@ -4315,7 +4315,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
         ],
         "models": [],
         "outputs": [],
-        "selector": "[brnCollapsibleContent],brn-collapsible-content",
+        "selector": "[brnCollapsiblePanel],brn-collapsible-panel",
       },
       "BrnCollapsiblePresence": {
         "exportAs": "brnCollapsiblePresence",
@@ -7538,24 +7538,6 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
         "outputs": [],
         "selector": "[brnDialogClose]",
       },
-      "BrnDialogContent": {
-        "exportAs": "brnDialogContent",
-        "inputs": [
-          {
-            "name": "id",
-            "required": false,
-            "type": "string | undefined",
-          },
-          {
-            "name": "aria-describedby",
-            "required": false,
-            "type": "string | null",
-          },
-        ],
-        "models": [],
-        "outputs": [],
-        "selector": "[brnDialogContent]",
-      },
       "BrnDialogDescription": {
         "exportAs": "brnDialogDescription",
         "inputs": [
@@ -7580,6 +7562,24 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
         "models": [],
         "outputs": [],
         "selector": "[brnDialogOutlet]",
+      },
+      "BrnDialogPopup": {
+        "exportAs": "brnDialogPopup",
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "aria-describedby",
+            "required": false,
+            "type": "string | null",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnDialogPopup]",
       },
       "BrnDialogPortal": {
         "exportAs": "brnDialogPortal",
@@ -10043,8 +10043,8 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
         "outputs": [],
         "selector": "[brnHoverCardBackdrop]",
       },
-      "BrnHoverCardContent": {
-        "exportAs": "brnHoverCardContent",
+      "BrnHoverCardPopup": {
+        "exportAs": "brnHoverCardPopup",
         "inputs": [
           {
             "name": "id",
@@ -10059,7 +10059,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
         ],
         "models": [],
         "outputs": [],
-        "selector": "[brnHoverCardContent]",
+        "selector": "[brnHoverCardPopup]",
       },
       "BrnHoverCardPortal": {
         "exportAs": "brnHoverCardPortal",
@@ -11235,24 +11235,6 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
         "outputs": [],
         "selector": "[brnMenuCheckboxItemIndicator]",
       },
-      "BrnMenuContent": {
-        "exportAs": "brnMenuContent",
-        "inputs": [
-          {
-            "name": "id",
-            "required": false,
-            "type": "string | undefined",
-          },
-          {
-            "name": "positionerClass",
-            "required": false,
-            "type": "string",
-          },
-        ],
-        "models": [],
-        "outputs": [],
-        "selector": "[brnMenuContent]",
-      },
       "BrnMenuGroup": {
         "exportAs": "brnMenuGroup",
         "inputs": [],
@@ -11338,6 +11320,24 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
         "models": [],
         "outputs": [],
         "selector": "[brnMenuItemShortcut]",
+      },
+      "BrnMenuPopup": {
+        "exportAs": "brnMenuPopup",
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "positionerClass",
+            "required": false,
+            "type": "string",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnMenuPopup]",
       },
       "BrnMenuPortal": {
         "exportAs": "brnMenuPortal",
@@ -14899,8 +14899,21 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
         "outputs": [],
         "selector": "[brnPopoverClose]",
       },
-      "BrnPopoverContent": {
-        "exportAs": "brnPopoverContent",
+      "BrnPopoverDescription": {
+        "exportAs": "brnPopoverDescription",
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnPopoverDescription]",
+      },
+      "BrnPopoverPopup": {
+        "exportAs": "brnPopoverPopup",
         "inputs": [
           {
             "name": "id",
@@ -14920,26 +14933,13 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
         ],
         "models": [],
         "outputs": [],
-        "selector": "[brnPopoverContent]",
+        "selector": "[brnPopoverPopup]",
       },
-      "BrnPopoverDescription": {
-        "exportAs": "brnPopoverDescription",
-        "inputs": [
-          {
-            "name": "id",
-            "required": false,
-            "type": "string | undefined",
-          },
-        ],
-        "models": [],
-        "outputs": [],
-        "selector": "[brnPopoverDescription]",
-      },
-      "BrnPopoverPopup": {
+      "BrnPopoverPopupBase": {
         "inputs": [],
         "models": [],
         "outputs": [],
-        "selector": "[brnPopoverPopup]",
+        "selector": "[brnPopoverPopupBase]",
       },
       "BrnPopoverPortal": {
         "exportAs": "brnPopoverPortal",
@@ -18631,8 +18631,21 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
         "outputs": [],
         "selector": "[brnSheetClose]",
       },
-      "BrnSheetContent": {
-        "exportAs": "brnSheetContent",
+      "BrnSheetDescription": {
+        "exportAs": "brnSheetDescription",
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnSheetDescription]",
+      },
+      "BrnSheetPopup": {
+        "exportAs": "brnSheetPopup",
         "inputs": [
           {
             "name": "side",
@@ -18652,20 +18665,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
         ],
         "models": [],
         "outputs": [],
-        "selector": "[brnSheetContent]",
-      },
-      "BrnSheetDescription": {
-        "exportAs": "brnSheetDescription",
-        "inputs": [
-          {
-            "name": "id",
-            "required": false,
-            "type": "string | undefined",
-          },
-        ],
-        "models": [],
-        "outputs": [],
-        "selector": "[brnSheetDescription]",
+        "selector": "[brnSheetPopup]",
       },
       "BrnSheetPortal": {
         "exportAs": "brnSheetPortal",
@@ -20716,31 +20716,6 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
         ],
         "selector": "[brnTabs]",
       },
-      "BrnTabsContent": {
-        "exportAs": "brnTabsContent",
-        "inputs": [
-          {
-            "name": "value",
-            "required": false,
-            "type": "T | undefined",
-          },
-          {
-            "name": "id",
-            "required": false,
-            "type": "string | null",
-          },
-        ],
-        "models": [],
-        "outputs": [],
-        "selector": "[brnTabsContent]",
-      },
-      "BrnTabsContentLazy": {
-        "exportAs": "brnTabsContentLazy",
-        "inputs": [],
-        "models": [],
-        "outputs": [],
-        "selector": "ng-template[brnTabsContentLazy]",
-      },
       "BrnTabsIndicator": {
         "exportAs": "brnTabsIndicator",
         "inputs": [
@@ -20834,6 +20809,31 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
         "models": [],
         "outputs": [],
         "selector": "button[brnTabsPaginator]",
+      },
+      "BrnTabsPanel": {
+        "exportAs": "brnTabsPanel",
+        "inputs": [
+          {
+            "name": "value",
+            "required": false,
+            "type": "T | undefined",
+          },
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | null",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnTabsPanel]",
+      },
+      "BrnTabsPanelLazy": {
+        "exportAs": "brnTabsPanelLazy",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "ng-template[brnTabsPanelLazy]",
       },
       "BrnTabsPresence": {
         "exportAs": "brnTabsPresence",
@@ -22090,8 +22090,8 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
         "outputs": [],
         "selector": "[brnTooltipArrow]",
       },
-      "BrnTooltipContent": {
-        "exportAs": "brnTooltipContent",
+      "BrnTooltipPopup": {
+        "exportAs": "brnTooltipPopup",
         "inputs": [
           {
             "name": "id",
@@ -22106,7 +22106,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
         ],
         "models": [],
         "outputs": [],
-        "selector": "[brnTooltipContent]",
+        "selector": "[brnTooltipPopup]",
       },
       "BrnTooltipPortal": {
         "exportAs": "brnTooltipPortal",
