@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import { brnOptionalId } from '@spartan-ng/brain/core';
+import { brnOptional } from '@spartan-ng/brain/core';
 import { BrnFieldError } from '@spartan-ng/brain/field-next';
 import { hlm } from '@spartan-ng/helm/utils';
 import type { ClassValue } from 'cn';
@@ -41,7 +41,7 @@ import type { ClassValue } from 'cn';
 })
 export class HlmFieldError {
 	public readonly userClass = input<ClassValue>('', { alias: 'class' });
-	public readonly id = input<string | undefined, string | null | undefined>(undefined, { transform: brnOptionalId });
+	public readonly id = input<string | undefined, string | null | undefined>(undefined, { transform: brnOptional });
 	public readonly match = input<unknown>(false);
 	public readonly validator = input<unknown>(false);
 	public readonly forceShow = input<unknown>(false);

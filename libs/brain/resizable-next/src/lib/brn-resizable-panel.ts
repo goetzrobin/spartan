@@ -12,7 +12,7 @@ import {
 	output,
 	type SimpleChanges,
 } from '@angular/core';
-import { BrnIds, brnOptionalId } from '@spartan-ng/brain/core';
+import { BrnIds, brnOptional } from '@spartan-ng/brain/core';
 import { brnPanelMetricsOf } from './brn-resizable-dom';
 import { brnWarnPanelStyle } from './brn-resizable-style-warning';
 import { BRN_RESIZABLE_GROUP, type BrnResizablePanelRef } from './brn-resizable-token';
@@ -61,7 +61,7 @@ export class BrnResizablePanel implements BrnResizablePanelRef, OnChanges {
 	private readonly _document = inject(DOCUMENT);
 	private readonly _generatedId = inject(BrnIds).next('brn-resizable-panel-');
 
-	public readonly id = input<string | undefined, string | null | undefined>(undefined, { transform: brnOptionalId });
+	public readonly id = input<string | undefined, string | null | undefined>(undefined, { transform: brnOptional });
 	public readonly defaultSize = input<BrnPanelSize | null, BrnPanelSize | null | undefined>(null, {
 		transform: panelSize,
 	});

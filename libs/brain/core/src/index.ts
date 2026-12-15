@@ -18,7 +18,7 @@ export * from './helpers/inject-content-dimensions';
 export * from './helpers/inject-element-size';
 export * from './helpers/menu-align';
 export * from './helpers/native-button-type';
-export * from './helpers/optional-id';
+export * from './helpers/optional';
 export * from './helpers/orientation';
 export * from './helpers/own-event';
 export * from './helpers/pointer-type';

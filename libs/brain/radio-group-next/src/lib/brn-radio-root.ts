@@ -13,7 +13,7 @@ import {
 	type SimpleChanges,
 	untracked,
 } from '@angular/core';
-import { BrnIds, brnOptionalId } from '@spartan-ng/brain/core';
+import { BrnIds, brnOptional } from '@spartan-ng/brain/core';
 import {
 	BRN_FIELD_ITEM,
 	BRN_LABELABLE,
@@ -94,7 +94,7 @@ export class BrnRadioRoot<T = unknown> implements BrnRadioRef, OnChanges, OnInit
 	public readonly disabledInput = input<boolean, unknown>(false, { alias: 'disabled', transform: booleanAttribute });
 	public readonly readonlyInput = input<boolean, unknown>(false, { alias: 'readonly', transform: booleanAttribute });
 	public readonly requiredInput = input<boolean, unknown>(false, { alias: 'required', transform: booleanAttribute });
-	public readonly id = input<string | undefined, string | null | undefined>(undefined, { transform: brnOptionalId });
+	public readonly id = input<string | undefined, string | null | undefined>(undefined, { transform: brnOptional });
 	public readonly tabIndex = input<number | null, unknown>(null, {
 		transform: (raw) => (raw === null || raw === undefined ? null : numberAttribute(raw)),
 	});

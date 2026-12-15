@@ -1,5 +1,5 @@
 import { booleanAttribute, computed, Directive, DOCUMENT, ElementRef, inject, input } from '@angular/core';
-import { BrnIds, brnOptionalId } from '@spartan-ng/brain/core';
+import { BrnIds, brnOptional } from '@spartan-ng/brain/core';
 import { brnReadingDirectionOf } from './brn-resizable-dom';
 import { BRN_RESIZABLE_GROUP, brnConsumed, type BrnResizableHandleRef } from './brn-resizable-token';
 import { brnSeparatorState } from './model/brn-resizable-derived';
@@ -52,7 +52,7 @@ export class BrnResizableHandle implements BrnResizableHandleRef {
 	private readonly _document = inject(DOCUMENT);
 	private readonly _generatedId = inject(BrnIds).next('brn-resizable-handle-');
 
-	public readonly id = input<string | undefined, string | null | undefined>(undefined, { transform: brnOptionalId });
+	public readonly id = input<string | undefined, string | null | undefined>(undefined, { transform: brnOptional });
 	public readonly disabled = input<boolean, unknown>(false, { transform: booleanAttribute });
 	public readonly withHandle = input<boolean, unknown>(false, { transform: booleanAttribute });
 

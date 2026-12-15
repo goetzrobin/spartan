@@ -13,7 +13,7 @@ import {
 	type SimpleChanges,
 	untracked,
 } from '@angular/core';
-import { BrnIds, brnOptionalId, brnProgram } from '@spartan-ng/brain/core';
+import { BrnIds, brnOptional, brnProgram } from '@spartan-ng/brain/core';
 import { BrnFieldBinding } from './brn-field-binding';
 import { BRN_FIELD_PORT } from './brn-field-reports';
 import {
@@ -106,7 +106,7 @@ export class BrnFieldControl implements BrnFieldControlHandle, AfterViewInit, Do
 		this._labelable?.send({ type: 'control-id-unregistered', source: this._source });
 	});
 
-	public readonly id = input<string | undefined, string | null | undefined>(undefined, { transform: brnOptionalId });
+	public readonly id = input<string | undefined, string | null | undefined>(undefined, { transform: brnOptional });
 	public readonly nameInput = input<string | null>(null, { alias: 'name' });
 	public readonly disabledInput = input<boolean, unknown>(false, { alias: 'disabled', transform: booleanAttribute });
 	public readonly ariaLabelledby = input<string | null>(null, { alias: 'aria-labelledby' });
