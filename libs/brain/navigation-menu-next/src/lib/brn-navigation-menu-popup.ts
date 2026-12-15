@@ -40,7 +40,7 @@ export class BrnNavigationMenuPortal {}
 	hostDirectives: [{ directive: BrnPopoverPopup, inputs: ['id', 'positionerClass'] }],
 	host: {
 		'[attr.role]': '"group"',
-		'[attr.data-orientation]': '_menu.orientation()',
+		'[attr.data-orientation]': '_menu.settings.orientation()',
 		'[attr.data-activation-direction]': '_menu.activationDirection()',
 		'[attr.data-instant]': '_menu.instant() ? "" : null',
 		'[style.transition]': '_menu.popover.startingStyle() ? "none" : null',

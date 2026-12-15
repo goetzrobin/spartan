@@ -67,13 +67,15 @@ class ConfigHost {}
 	imports: [HlmHoverCardImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<div hlmHoverCard [handle]="_handle">
-			<hlm-hover-card-content *hlmHoverCardPortal data-testid="content">Card</hlm-hover-card-content>
+		<div style="margin: 200px">
+			<div hlmHoverCard [handle]="_handle">
+				<hlm-hover-card-content *hlmHoverCardPortal data-testid="content">Card</hlm-hover-card-content>
+			</div>
+			<button hlmHoverCardTrigger [handle]="_handle" data-testid="trigger">Trigger</button>
+			<button hlmHoverCardTrigger [handle]="_handle" [delay]="_unset" data-testid="unset">Unset</button>
+			<button hlmHoverCardTrigger [handle]="_handle" [delay]="null" data-testid="empty">Empty</button>
+			<button hlmHoverCardTrigger [handle]="_handle" delay="5000" data-testid="slow">Slow</button>
 		</div>
-		<button hlmHoverCardTrigger [handle]="_handle" data-testid="trigger">Trigger</button>
-		<button hlmHoverCardTrigger [handle]="_handle" [delay]="_unset" data-testid="unset">Unset</button>
-		<button hlmHoverCardTrigger [handle]="_handle" [delay]="null" data-testid="empty">Empty</button>
-		<button hlmHoverCardTrigger [handle]="_handle" delay="5000" data-testid="slow">Slow</button>
 	`,
 })
 class TriggersHost {
@@ -85,7 +87,9 @@ class TriggersHost {
 	imports: [HlmHoverCardImports, HlmPopoverImports, ReadSettings],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<div hlmPopover hlmHoverCardTrigger hlmTestRead [handle]="_handle" data-testid="popover"></div>
+		<div style="margin: 200px">
+			<div hlmPopover hlmHoverCardTrigger hlmTestRead [handle]="_handle" data-testid="popover"></div>
+		</div>
 	`,
 })
 class PopoverTriggerHost {

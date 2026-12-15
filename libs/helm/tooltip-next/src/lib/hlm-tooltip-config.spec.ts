@@ -67,18 +67,20 @@ class ConfigHost {}
 	imports: [HlmTooltipImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<div hlmTooltip>
-			<button hlmTooltipTrigger data-testid="first">First</button>
-			<hlm-tooltip-content *hlmTooltipPortal data-testid="first-content">First</hlm-tooltip-content>
+		<div style="margin: 200px">
+			<div hlmTooltip>
+				<button hlmTooltipTrigger data-testid="first">First</button>
+				<hlm-tooltip-content *hlmTooltipPortal data-testid="first-content">First</hlm-tooltip-content>
+			</div>
+			<div hlmTooltip [handle]="_handle">
+				<hlm-tooltip-content *hlmTooltipPortal data-testid="second-content">
+					Second
+					<hlm-tooltip-arrow data-testid="arrow" />
+				</hlm-tooltip-content>
+			</div>
+			<button hlmTooltipTrigger [handle]="_handle" data-testid="second">Second</button>
+			<button hlmTooltipTrigger [handle]="_handle" delay="5000" data-testid="slow">Slow</button>
 		</div>
-		<div hlmTooltip [handle]="_handle">
-			<hlm-tooltip-content *hlmTooltipPortal data-testid="second-content">
-				Second
-				<hlm-tooltip-arrow data-testid="arrow" />
-			</hlm-tooltip-content>
-		</div>
-		<button hlmTooltipTrigger [handle]="_handle" data-testid="second">Second</button>
-		<button hlmTooltipTrigger [handle]="_handle" delay="5000" data-testid="slow">Slow</button>
 	`,
 })
 class TriggersHost {
@@ -95,15 +97,17 @@ class BrainDelay {}
 	imports: [HlmTooltipImports, HelmTimeout, BrainDelay],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<div hlmTestTimeout>
-			<div hlmTestBrainDelay>
-				<div hlmTooltip>
-					<button hlmTooltipTrigger data-testid="first">First</button>
-					<hlm-tooltip-content *hlmTooltipPortal data-testid="first-content">First</hlm-tooltip-content>
-				</div>
-				<div hlmTooltip>
-					<button hlmTooltipTrigger delay="5000" data-testid="slow">Slow</button>
-					<hlm-tooltip-content *hlmTooltipPortal data-testid="second-content">Second</hlm-tooltip-content>
+		<div style="margin: 200px">
+			<div hlmTestTimeout>
+				<div hlmTestBrainDelay>
+					<div hlmTooltip>
+						<button hlmTooltipTrigger data-testid="first">First</button>
+						<hlm-tooltip-content *hlmTooltipPortal data-testid="first-content">First</hlm-tooltip-content>
+					</div>
+					<div hlmTooltip>
+						<button hlmTooltipTrigger delay="5000" data-testid="slow">Slow</button>
+						<hlm-tooltip-content *hlmTooltipPortal data-testid="second-content">Second</hlm-tooltip-content>
+					</div>
 				</div>
 			</div>
 		</div>
@@ -115,8 +119,10 @@ class TimeoutHost {}
 	imports: [HlmTooltipImports, HlmPopoverImports, ReadSettings],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<div hlmTooltip [handle]="_handle"></div>
-		<div hlmPopover hlmTooltipTrigger hlmTestRead [handle]="_handle" data-testid="popover"></div>
+		<div style="margin: 200px">
+			<div hlmTooltip [handle]="_handle"></div>
+			<div hlmPopover hlmTooltipTrigger hlmTestRead [handle]="_handle" data-testid="popover"></div>
+		</div>
 	`,
 })
 class PopoverTriggerHost {
