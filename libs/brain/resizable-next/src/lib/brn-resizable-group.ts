@@ -19,7 +19,7 @@ import {
 	type SimpleChanges,
 	untracked,
 } from '@angular/core';
-import { BrnIds, type BrnOrientation, brnProgram, brnPx, type BrnPx } from '@spartan-ng/brain/core';
+import { BrnIds, brnOptionalId, type BrnOrientation, brnProgram, brnPx, type BrnPx } from '@spartan-ng/brain/core';
 import {
 	brnAssertUniqueIds,
 	type BrnLayoutStorage,
@@ -85,7 +85,6 @@ type Context = BrnResizableContext<Handle>;
 		'[attr.data-orientation]': 'options().orientation',
 		'[attr.data-disabled]': 'options().disabled ? "" : null',
 		'data-panel-group': '',
-		'data-slot': 'resizable-panel-group',
 		'[style.display]': '"flex"',
 		'[style.flex-direction]': 'options().orientation === "vertical" ? "column" : "row"',
 		'[style.flex-wrap]': '"nowrap"',
@@ -104,7 +103,7 @@ export class BrnResizableGroup implements BrnResizableGroupRef, OnChanges {
 		isPlatformBrowser(inject(PLATFORM_ID)) &&
 		(this._document.defaultView?.CSS.supports(ADVANCED_CURSOR_QUERY) ?? false);
 
-	public readonly id = input<string | null>(null);
+	public readonly id = input<string | undefined, string | null | undefined>(undefined, { transform: brnOptionalId });
 	public readonly orientation = input<BrnOrientation>('horizontal');
 	public readonly layout = input<readonly number[]>([]);
 	public readonly defaultLayout = input<BrnLayout | null>(null);

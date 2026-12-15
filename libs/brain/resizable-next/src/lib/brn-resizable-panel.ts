@@ -12,7 +12,7 @@ import {
 	output,
 	type SimpleChanges,
 } from '@angular/core';
-import { BrnIds } from '@spartan-ng/brain/core';
+import { BrnIds, brnOptionalId } from '@spartan-ng/brain/core';
 import { brnPanelMetricsOf } from './brn-resizable-dom';
 import { brnWarnPanelStyle } from './brn-resizable-style-warning';
 import { BRN_RESIZABLE_GROUP, type BrnResizablePanelRef } from './brn-resizable-token';
@@ -44,7 +44,6 @@ function panelSize(value: BrnPanelSize | null | undefined): BrnPanelSize | null 
 		'[attr.data-testid]': 'panelId()',
 		'[attr.data-panel-group-id]': '_group.groupId()',
 		'[attr.data-panel-size]': 'size()',
-		'data-slot': 'resizable-panel',
 		'[style.flex-grow]': 'size()',
 		'[style.flex-shrink]': '1',
 		'[style.flex-basis]': '"0px"',
@@ -62,7 +61,7 @@ export class BrnResizablePanel implements BrnResizablePanelRef, OnChanges {
 	private readonly _document = inject(DOCUMENT);
 	private readonly _generatedId = inject(BrnIds).next('brn-resizable-panel-');
 
-	public readonly id = input<string | null>(null);
+	public readonly id = input<string | undefined, string | null | undefined>(undefined, { transform: brnOptionalId });
 	public readonly defaultSize = input<BrnPanelSize | null, BrnPanelSize | null | undefined>(null, {
 		transform: panelSize,
 	});
@@ -74,7 +73,7 @@ export class BrnResizablePanel implements BrnResizablePanelRef, OnChanges {
 	public readonly resized = output<BrnPanelResize>();
 
 	public readonly panelId = computed(() => this.id() ?? this._generatedId);
-	public readonly explicitId = computed(() => this.id() !== null);
+	public readonly explicitId = computed(() => this.id() !== undefined);
 	public readonly inputs = computed<BrnPanelInputs>(() => ({
 		panelId: this.panelId(),
 		collapsible: this.collapsible(),

@@ -275,7 +275,7 @@ describe('BrnResizableGroup 1.x behaviour', () => {
 	it('renders panels at their default sizes on the first paint (no 50/50 flash) [old-rsz-12, rrp-6]', () => {
 		const fixture = TestBed.createComponent(DefaultSizes);
 		fixture.detectChanges();
-		expect(all('[data-slot="resizable-panel"]').map((panel) => panel.style.flexGrow)).toEqual(['25', '75']);
+		expect(all('[data-panel]').map((panel) => panel.style.flexGrow)).toEqual(['25', '75']);
 	});
 
 	it('is idempotent when re-applying the already-applied fractional layout (no NG0103 feedback) [old-rsz-13]', async () => {
