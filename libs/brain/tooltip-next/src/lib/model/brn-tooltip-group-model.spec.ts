@@ -138,7 +138,7 @@ describe('tooltip group', () => {
 
 	it('closes an open sibling when a member opens by hover, and stays showing without a window while it closes', () => {
 		const { state, steps } = run([opened('a'), opened('b')]);
-		expect(steps[1]?.commands).toEqual([{ type: 'close-member', member: 'a', reason: 'sibling-opened' }]);
+		expect(steps[1]?.commands).toEqual([{ type: 'close-member', member: 'a', reason: 'sibling-open' }]);
 		const after = nextBrnTooltipGroupState(state, closed('a'), windowed);
 		expect(after.commands).toEqual([]);
 		expect(after.state).toEqual({ kind: 'showing', open: [{ member: 'b', by: 'hover' }], fading: ['a'] });
@@ -147,7 +147,7 @@ describe('tooltip group', () => {
 	it('ends the exit of a fading sibling when a member opens by hover', () => {
 		const { steps } = run([opened('a'), closed('a'), opened('b')], instant);
 		expect(steps[1]?.state).toEqual({ kind: 'cold', fading: ['a'] });
-		expect(steps[2]?.commands).toEqual([{ type: 'close-member', member: 'a', reason: 'sibling-opened' }]);
+		expect(steps[2]?.commands).toEqual([{ type: 'close-member', member: 'a', reason: 'sibling-open' }]);
 	});
 
 	it('leaves siblings open when a member opens by press or program, and never closes a program-opened sibling', () => {
@@ -155,7 +155,7 @@ describe('tooltip group', () => {
 		expect(run([opened('a'), opened('b', 'program')]).steps[1]?.commands).toEqual([]);
 		expect(run([opened('a', 'program'), opened('b')]).steps[1]?.commands).toEqual([]);
 		expect(run([opened('a', 'press'), opened('b')]).steps[1]?.commands).toEqual([
-			{ type: 'close-member', member: 'a', reason: 'sibling-opened' },
+			{ type: 'close-member', member: 'a', reason: 'sibling-open' },
 		]);
 	});
 

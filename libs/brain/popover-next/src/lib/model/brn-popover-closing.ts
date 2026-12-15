@@ -138,7 +138,7 @@ function dismissWhileClosing(
 	context: BrnPopoverContext,
 ): BrnPopoverStep {
 	switch (reason) {
-		case 'sibling-opened': {
+		case 'sibling-open': {
 			const forgotten = forgetPendingHover(state);
 			const finished = finishClose({ ...state, pendingOpen: null }, context, true);
 			return { ...finished, commands: [...forgotten.commands, ...finished.commands] };

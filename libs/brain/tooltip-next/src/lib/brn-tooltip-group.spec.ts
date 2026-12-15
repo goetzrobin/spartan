@@ -143,7 +143,7 @@ describe('BrnTooltip groups', () => {
 		await settle(fixture, 20);
 		expect(find('one-content')).toBeNull();
 		expect(isOpen('two-content')).toBe(true);
-		expect(host.first).toEqual(['open trigger-hover', 'close sibling-opened']);
+		expect(host.first).toEqual(['open trigger-hover', 'close sibling-open']);
 	});
 
 	it('removes a tooltip in its exit animation at once when another one in its group opens [tt-18]', async () => {

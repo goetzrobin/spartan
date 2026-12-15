@@ -47,7 +47,7 @@ const BRN_TOOLTIP_CONFIG = new InjectionToken<BrnTooltipConfig>('BrnTooltipConfi
 });
 
 export interface BrnTooltipGroupMember {
-	closeForSibling(reason: 'sibling-opened'): void;
+	closeForSibling(reason: 'sibling-open'): void;
 }
 
 type BrnTooltipGroupTimer = Extract<BrnTooltipGroupCommand<BrnTooltipGroupMember>, { type: 'start-timer' }>['timer'];

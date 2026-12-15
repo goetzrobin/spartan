@@ -98,7 +98,7 @@ export type BrnPopoverChangeReason =
 	| 'focus-out'
 	| 'imperative-action'
 	| 'disabled'
-	| 'sibling-opened'
+	| 'sibling-open'
 	| 'none'
 	| 'scroll'
 	| 'cancel-open'
@@ -108,7 +108,7 @@ export type BrnHoverReason = Extract<BrnPopoverChangeReason, 'trigger-hover' | '
 
 export type BrnHoverEndReason = BrnHoverReason | Extract<BrnPopoverChangeReason, 'none'>;
 
-export type BrnDismissReason = Extract<BrnPopoverChangeReason, 'disabled' | 'sibling-opened'>;
+export type BrnDismissReason = Extract<BrnPopoverChangeReason, 'disabled' | 'sibling-open'>;
 
 export type BrnDismissal = BrnDismissReason | Extract<BrnPopoverChangeReason, 'trigger-focus'>;
 

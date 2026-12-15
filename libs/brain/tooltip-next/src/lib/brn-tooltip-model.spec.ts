@@ -23,7 +23,7 @@ describe('brnTooltipInstant while closing', () => {
 	});
 
 	it('closes a dismissed tooltip without delay when a sibling opened or its owner went away', () => {
-		expect(brnTooltipInstant(closing('dismissed', 'sibling-opened'))).toBe('delay');
+		expect(brnTooltipInstant(closing('dismissed', 'sibling-open'))).toBe('delay');
 		expect(brnTooltipInstant(closing('dismissed', 'none'))).toBe('delay');
 	});
 

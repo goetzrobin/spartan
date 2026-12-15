@@ -13,7 +13,7 @@ const BRN_NAVIGATION_MENU_CLOSE_FOCUS: Readonly<Record<BrnPopoverChangeReason, B
 	'item-press': 'returns',
 	'imperative-action': 'returns',
 	disabled: 'returns',
-	'sibling-opened': 'returns',
+	'sibling-open': 'returns',
 	none: 'returns',
 	scroll: 'returns',
 	'cancel-open': 'returns',

@@ -81,7 +81,7 @@ function hoverPopupCloseInstant(reason: BrnPopoverChangeReason | null): BrnPopov
 		case 'escape-key':
 		case 'imperative-action':
 		case 'disabled':
-		case 'sibling-opened':
+		case 'sibling-open':
 		case 'none': {
 			return 'dismiss';
 		}
@@ -177,7 +177,7 @@ function pressPopupRequestInstant(
 		case 'close-press':
 		case 'imperative-action':
 		case 'disabled':
-		case 'sibling-opened':
+		case 'sibling-open':
 		case 'none':
 		case 'scroll':
 		case 'cancel-open':

@@ -167,7 +167,7 @@ export class BrnTooltip implements OnChanges, BrnTooltipGroupMember, BrnPopoverA
 		for (const trigger of this._triggerRefs()) trigger.tooltipEnabled();
 	}
 
-	public closeForSibling(reason: 'sibling-opened'): void {
+	public closeForSibling(reason: 'sibling-open'): void {
 		this.closeNow(reason);
 	}
 
