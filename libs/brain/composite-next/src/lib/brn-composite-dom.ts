@@ -147,7 +147,7 @@ export function brnCompositeScrollMeasureOf(
 export function brnCompositeLabelOf(item: {
 	readonly element: HTMLElement;
 	label(): string | null | undefined;
-	labelElement(): HTMLElement | null;
+	labelElement(): HTMLElement | undefined;
 }): string | null {
 	const label = item.label();
 	if (label !== undefined) return label;

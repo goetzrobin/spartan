@@ -16,7 +16,7 @@ import {
 	type SimpleChanges,
 	untracked,
 } from '@angular/core';
-import { BRN_TEXT_DIRECTION, brnProgram, type BrnTextDirection } from '@spartan-ng/brain/core';
+import { BRN_TEXT_DIRECTION, brnOptional, brnProgram, type BrnTextDirection } from '@spartan-ng/brain/core';
 import {
 	brnCompositeCaretOf,
 	brnCompositeFieldOf,
@@ -83,19 +83,32 @@ export class BrnCompositeRoot implements BrnCompositeRootRef, OnChanges {
 	);
 
 	public readonly orientation = input<BrnCompositeOrientation>('both');
-	public readonly dir = input<BrnTextDirection | null>(null);
+	public readonly dir = input<BrnTextDirection | undefined, BrnTextDirection | null | undefined>(undefined, {
+		transform: brnOptional,
+	});
 	public readonly loopFocus = input<boolean, unknown>(true, { transform: booleanAttribute });
 	public readonly enableHomeAndEndKeys = input<boolean, unknown>(false, { transform: booleanAttribute });
 	public readonly stopEventPropagation = input<boolean, unknown>(true, { transform: booleanAttribute });
 	public readonly modifierKeys = input<readonly BrnCompositeModifierKey[]>([]);
 	public readonly highlightItemOnHover = input<boolean, unknown>(false, { transform: booleanAttribute });
 	public readonly disabled = input<boolean, unknown>(false, { transform: booleanAttribute });
-	public readonly disabledIndices = input<readonly number[] | null>(null);
+	public readonly disabledIndices = input<readonly number[] | undefined, readonly number[] | null | undefined>(
+		undefined,
+		{ transform: brnOptional },
+	);
 	public readonly cols = input<number, unknown>(NO_GRID_COLS, { transform: numberAttribute });
 	public readonly dense = input<boolean, unknown>(false, { transform: booleanAttribute });
-	public readonly itemSizes = input<readonly BrnCompositeGridItemSize[] | null>(null);
-	public readonly loopTarget = input<BrnCompositeLoopTarget | null>(null);
-	public readonly highlightedIndex = input<number | null>(null);
+	public readonly itemSizes = input<
+		readonly BrnCompositeGridItemSize[] | undefined,
+		readonly BrnCompositeGridItemSize[] | null | undefined
+	>(undefined, { transform: brnOptional });
+	public readonly loopTarget = input<BrnCompositeLoopTarget | undefined, BrnCompositeLoopTarget | null | undefined>(
+		undefined,
+		{ transform: brnOptional },
+	);
+	public readonly highlightedIndex = input<number | undefined, number | null | undefined>(undefined, {
+		transform: brnOptional,
+	});
 
 	public readonly highlightedIndexChange = output<number>();
 
@@ -159,10 +172,10 @@ export class BrnCompositeRoot implements BrnCompositeRootRef, OnChanges {
 
 	ngOnChanges(changes: SimpleChanges<BrnCompositeRoot>): void {
 		if (changes.disabledIndices !== undefined) {
-			this._program.send({ type: 'disabled-indices-input-changed', indices: this.disabledIndices() });
+			this._program.send({ type: 'disabled-indices-input-changed', indices: this.disabledIndices() ?? null });
 		}
 		const index = this.highlightedIndex();
-		if (changes.highlightedIndex !== undefined && index !== null) {
+		if (changes.highlightedIndex !== undefined && index !== undefined) {
 			this._program.send({ type: 'highlight-input-changed', index });
 		}
 	}
@@ -243,7 +256,7 @@ export class BrnCompositeRoot implements BrnCompositeRootRef, OnChanges {
 	}
 
 	private _loopTarget(): BrnCompositeLoopTarget | null {
-		return this._config().loopTarget?.() ?? this.loopTarget();
+		return this._config().loopTarget?.() ?? this.loopTarget() ?? null;
 	}
 
 	private _itemAt(target: EventTarget | null): Item | null {
@@ -275,7 +288,7 @@ export class BrnCompositeRoot implements BrnCompositeRootRef, OnChanges {
 					? {
 							cols,
 							dense: config.dense?.() ?? this.dense(),
-							itemSizes: config.itemSizes?.() ?? this.itemSizes(),
+							itemSizes: config.itemSizes?.() ?? this.itemSizes() ?? null,
 						}
 					: null,
 			asksLoopTarget: this._loopTarget() !== null,

@@ -10,6 +10,7 @@ import {
 	type Signal,
 	type SimpleChanges,
 } from '@angular/core';
+import { brnOptional } from '@spartan-ng/brain/core';
 import { BRN_COMPOSITE_ROOT, type BrnCompositeItemRef } from './brn-composite-token';
 import { brnCompositeTabIndex } from './model/brn-composite-derived';
 import type { BrnCompositeItemInputs } from './model/brn-composite-model';
@@ -25,13 +26,20 @@ export class BrnCompositeItem<Metadata = unknown> implements BrnCompositeItemRef
 	private readonly _root = inject(BRN_COMPOSITE_ROOT, { optional: true });
 	public readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 
-	public readonly explicitIndex = input<number | null>(null, { alias: 'index' });
+	public readonly explicitIndex = input<number | undefined, number | null | undefined>(undefined, {
+		alias: 'index',
+		transform: brnOptional,
+	});
 	public readonly disabled = input<boolean, unknown>(false, { transform: booleanAttribute });
 	public readonly focusableWhenDisabled = input<boolean, unknown>(false, { transform: booleanAttribute });
 	public readonly active = input<boolean, unknown>(false, { transform: booleanAttribute });
 	public readonly label = input<string | null | undefined>(undefined);
-	public readonly labelElement = input<HTMLElement | null>(null);
-	public readonly metadata = input<Metadata | null>(null);
+	public readonly labelElement = input<HTMLElement | undefined, HTMLElement | null | undefined>(undefined, {
+		transform: brnOptional,
+	});
+	public readonly metadata = input<Metadata | undefined, Metadata | null | undefined>(undefined, {
+		transform: brnOptional,
+	});
 
 	public readonly index: Signal<number> = computed(() => (this._root === null ? -1 : this._root.indexOf(this)));
 	public readonly highlighted: Signal<boolean> = computed(
@@ -67,7 +75,7 @@ export class BrnCompositeItem<Metadata = unknown> implements BrnCompositeItemRef
 
 	private _inputs(): BrnCompositeItemInputs {
 		return {
-			index: this.explicitIndex(),
+			index: this.explicitIndex() ?? null,
 			disabled: this.disabled(),
 			focusableWhenDisabled: this.focusableWhenDisabled(),
 			active: this.active(),
