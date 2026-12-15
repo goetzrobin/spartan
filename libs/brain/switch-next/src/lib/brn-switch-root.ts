@@ -18,8 +18,9 @@ import {
 	brnMergeDescribedBy,
 	provideBrnFormControl,
 } from '@spartan-ng/brain/form-control-next';
+import { injectBrnSwitchSettings } from './brn-switch-config';
 import { BrnSwitchProgram } from './brn-switch-program';
-import { BRN_SWITCH, BRN_SWITCH_CONFIG, type BrnSwitchRef } from './brn-switch-token';
+import { BRN_SWITCH, type BrnSwitchRef } from './brn-switch-token';
 import type { BrnSwitchSize } from './model/brn-switch-model';
 import { brnSwitchMarks, brnSwitchSubmission, brnSwitchTabIndex } from './model/brn-switch-views';
 
@@ -72,7 +73,6 @@ const HOST_SUFFIX = '-switch';
 })
 export class BrnSwitchRoot implements BrnSwitchRef, OnChanges {
 	private readonly _control = inject<BrnFormControl<boolean>>(BrnFormControl, { self: true });
-	private readonly _config = inject(BRN_SWITCH_CONFIG);
 	private readonly _program = inject(BrnSwitchProgram);
 
 	public readonly size = input<BrnSwitchSize>('default');
@@ -82,6 +82,7 @@ export class BrnSwitchRoot implements BrnSwitchRef, OnChanges {
 	public readonly toggleOnEnter = input<boolean | undefined, unknown>(undefined, {
 		transform: brnOptionalBoolean,
 	});
+	public readonly settings = injectBrnSwitchSettings(this);
 	public readonly tabIndex = input<number, unknown>(0, { transform: numberAttribute });
 	public readonly ariaLabel = input<string | null>(null, { alias: 'aria-label' });
 	public readonly ariaLabelledby = input<string | null>(null, { alias: 'aria-labelledby' });
@@ -126,7 +127,7 @@ export class BrnSwitchRoot implements BrnSwitchRef, OnChanges {
 		if (changes.toggleOnEnter !== undefined) {
 			this._program.send({
 				type: 'toggle-on-enter-input-changed',
-				toggleOnEnter: this.toggleOnEnter() ?? this._config.toggleOnEnter,
+				toggleOnEnter: this.settings.toggleOnEnter(),
 			});
 		}
 	}
