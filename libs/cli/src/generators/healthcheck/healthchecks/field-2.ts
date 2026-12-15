@@ -97,6 +97,10 @@ const DESCRIBED_BY_ROW: FieldRowRef = 'field-1x:brn-field-control-described-by';
 const CUSTOM_MATCHER_ROW: FieldRowRef = 'field-1x:custom-matcher-to-show-errors';
 const ERROR_TIMING_ROW: FieldRowRef = 'field-1x:error-timing';
 const LABEL_SELECTOR_ROW: FieldRowRef = 'label-1x:selector';
+const TEXTAREA_ELEMENT_ROW: FieldRowRef = 'textarea-1x:native-element';
+const TEXTAREA_ATTRIBUTES = ['brnTextarea', 'hlmTextarea'];
+/** The 1.x names that put a field in a template. A 1.x field does not see a 2.x control. */
+const FIELD_PARTS = ['BrnField', 'BrnFieldImports', 'HlmField', 'HlmFieldImports'];
 
 type NameRule =
 	/** The name is exported by `target`, as `as` when it was renamed. */
@@ -119,6 +123,10 @@ interface EntryPoint {
 	 * its names go to different places. Every other import moves whole or not at all.
 	 */
 	splits: boolean;
+	/** What the entry point holds, where that decides whether an import can move. */
+	role?: 'field' | 'control';
+	/** The row for a host directive entry that lists inputs or outputs of the control. */
+	hostMappingRow?: FieldRowRef;
 }
 
 const moveAll = (names: string[], target: string): Record<string, NameRule> =>
@@ -150,6 +158,7 @@ function entryPoints(importAlias: string): Map<string, EntryPoint> {
 				row: 'field-1x:entry-points',
 				target: FIELD_NEXT,
 				splits: false,
+				role: 'field',
 				names: {
 					...moveAll(['BrnField', 'BrnFieldImports'], FIELD_NEXT),
 					BrnFieldControlDescribedBy: { kind: 'drop', row: DESCRIBED_BY_ROW },
@@ -167,6 +176,7 @@ function entryPoints(importAlias: string): Map<string, EntryPoint> {
 				row: 'field-1x:entry-points',
 				target: helm('field-next'),
 				splits: false,
+				role: 'field',
 				names: moveAll(HELM_FIELD_NAMES, helm('field-next')),
 			},
 		],
@@ -228,6 +238,8 @@ function entryPoints(importAlias: string): Map<string, EntryPoint> {
 				row: 'input-1x:entry-points',
 				target: `${BRAIN}/input-next`,
 				splits: false,
+				role: 'control',
+				hostMappingRow: 'input-1x:host-directive-inputs',
 				names: moveAll(['BrnInput', 'BrnInputImports'], `${BRAIN}/input-next`),
 			},
 		],
@@ -237,6 +249,7 @@ function entryPoints(importAlias: string): Map<string, EntryPoint> {
 				row: 'input-1x:entry-points',
 				target: helm('input-next'),
 				splits: false,
+				role: 'control',
 				names: moveAll(['HlmInput', 'HlmInputImports'], helm('input-next')),
 			},
 		],
@@ -246,6 +259,8 @@ function entryPoints(importAlias: string): Map<string, EntryPoint> {
 				row: 'textarea-1x:entry-points',
 				target: `${BRAIN}/textarea-next`,
 				splits: false,
+				role: 'control',
+				hostMappingRow: 'textarea-1x:host-directive-inputs',
 				names: moveAll(['BrnTextarea', 'BrnTextareaImports'], `${BRAIN}/textarea-next`),
 			},
 		],
@@ -255,6 +270,7 @@ function entryPoints(importAlias: string): Map<string, EntryPoint> {
 				row: 'textarea-1x:entry-points',
 				target: helm('textarea-next'),
 				splits: false,
+				role: 'control',
 				names: moveAll(['HlmTextarea', 'HlmTextareaImports'], helm('textarea-next')),
 			},
 		],
@@ -331,6 +347,24 @@ function describedByRemoval(reference: ts.Identifier): Edit | null {
 	return null;
 }
 
+/** The host directive entry `{ directive: X, inputs: [...] }` of a reference to X, if it maps anything. */
+function hostMapping(reference: ts.Identifier): ts.ObjectLiteralExpression | null {
+	const property = reference.parent;
+	const nameOf = (node: ts.ObjectLiteralElementLike) =>
+		node.name && (ts.isIdentifier(node.name) || ts.isStringLiteral(node.name)) ? node.name.text : null;
+	if (!ts.isPropertyAssignment(property) || nameOf(property) !== 'directive') return null;
+	const entry = property.parent;
+	const maps = entry.properties.some((member) => {
+		if (!['inputs', 'outputs'].includes(nameOf(member) ?? '')) return false;
+		return !(
+			ts.isPropertyAssignment(member) &&
+			ts.isArrayLiteralExpression(member.initializer) &&
+			member.initializer.elements.length === 0
+		);
+	});
+	return maps ? entry : null;
+}
+
 interface Specifier {
 	imported: string;
 	local: string;
@@ -360,6 +394,7 @@ export function analyzeFieldFile(
 	const edits: Edit[] = [];
 	const result = (blocked: boolean): FieldFileResult => {
 		templateLabels(text, blocked, findings, edits);
+		templateTextareas(text, findings);
 		return {
 			findings: findings.sort((a, b) => a.line - b.line),
 			fixed: applyEdits(text, edits),
@@ -426,15 +461,65 @@ export function analyzeFieldFile(
 	const leftOver = (local: string) => refs(local).filter((reference) => !rewrittenCalls.has(reference));
 
 	const plans: ImportPlan[] = [];
-	for (const { declaration, entry, module } of oneX) {
+	// The field imports first: whether one stays decides whether the controls of the file can move.
+	const fieldsFirst = [
+		...oneX.filter(({ entry }) => entry.role === 'field'),
+		...oneX.filter(({ entry }) => entry.role !== 'field'),
+	];
+	const fieldsLeft: string[] = [];
+	for (const { declaration, entry, module } of fieldsFirst) {
 		const found = `import from '${module}'`;
 		const names = specifiers(declaration);
+		const leaveField = () => {
+			if (entry.role !== 'field') return;
+			if (!names) fieldsLeft.push(module);
+			else fieldsLeft.push(...names.map(({ imported }) => imported).filter((name) => FIELD_PARTS.includes(name)));
+		};
 		if (!names) {
+			leaveField();
 			add({
 				rows: [entry.row],
 				line: line(declaration),
 				found,
 				text: `Not a named import: import what this file uses from ${entry.target} by hand.`,
+				fixable: false,
+			});
+			continue;
+		}
+
+		const mappingRow = entry.hostMappingRow;
+		const mappings = mappingRow
+			? names.flatMap(({ local, imported }) =>
+					refs(local).flatMap((reference) =>
+						hostMapping(reference) ? [{ reference, imported, row: mappingRow }] : [],
+					),
+				)
+			: [];
+		for (const { reference, imported, row } of mappings)
+			add({
+				rows: [row],
+				line: line(reference),
+				found: `hostDirectives entry of ${imported}`,
+				text: step(row),
+				fixable: false,
+			});
+		const fieldLeft = entry.role === 'control' ? [...new Set(fieldsLeft)].join(', ') : '';
+		if (mappings.length > 0 || fieldLeft !== '') {
+			const reasons = [
+				...(fieldLeft === ''
+					? []
+					: [
+							`this file keeps the 1.x ${fieldLeft}, and a 1.x field does not connect to a 2.x control: move the field first`,
+						]),
+				...(mappings.length === 0
+					? []
+					: ['a host directive entry lists inputs or outputs of it: change that entry first']),
+			];
+			add({
+				rows: [entry.row],
+				line: line(declaration),
+				found,
+				text: `Left as it is. ${reasons.map((reason) => `${reason[0].toUpperCase()}${reason.slice(1)}.`).join(' ')}`,
 				fixable: false,
 			});
 			continue;
@@ -554,6 +639,7 @@ export function analyzeFieldFile(
 				fixable: false,
 			});
 			reportKept();
+			leaveField();
 			for (const specifier of drops.filter(({ imported }) => imported === 'BrnFieldControlDescribedBy'))
 				add({
 					rows: [DESCRIBED_BY_ROW],
@@ -586,6 +672,7 @@ export function analyzeFieldFile(
 		plans.push({ declaration, kept: kept.map(({ specifier }) => specifier), names: going });
 	}
 
+	plans.sort((a, b) => a.declaration.getStart() - b.declaration.getStart());
 	writeImports(text, declarations, plans, added, edits);
 	return result(blockedLabel);
 }
@@ -722,6 +809,25 @@ function templateLabels(text: string, blocked: boolean, findings: FieldFinding[]
 				advisory: false,
 			});
 			if (!blocked) edits.push({ start: attribute.start, end: attribute.nameEnd, text: 'brnFieldLabel' });
+		}
+	}
+}
+
+/** Reports brnTextarea and hlmTextarea on an element other than a textarea: 2.0 needs the native element. */
+function templateTextareas(text: string, findings: FieldFinding[]): void {
+	if (!TEXTAREA_ATTRIBUTES.some((name) => text.includes(name))) return;
+	for (const tag of scanTemplateTags(text)) {
+		if (tag.name === 'textarea') continue;
+		for (const attribute of tag.attributes) {
+			if (!TEXTAREA_ATTRIBUTES.includes(attribute.raw)) continue;
+			findings.push({
+				rows: [TEXTAREA_ELEMENT_ROW],
+				line: lineOf(text, attribute.start),
+				found: `<${tag.name} ${attribute.raw}`,
+				text: fieldRow(TEXTAREA_ELEMENT_ROW)?.step ?? '',
+				fixable: false,
+				advisory: false,
+			});
 		}
 	}
 }

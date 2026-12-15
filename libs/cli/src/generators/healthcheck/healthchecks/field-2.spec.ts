@@ -111,6 +111,11 @@ describe('field, forms, label, input and textarea healthcheck', () => {
 				`import { HlmTextarea, HlmTextareaImports } from '@spartan-ng/helm/textarea';`,
 				`import { HlmTextarea, HlmTextareaImports } from '@spartan-ng/helm/textarea-next';`,
 			],
+			[
+				'brain textarea imports',
+				`import { BrnTextareaImports } from '@spartan-ng/brain/textarea';`,
+				`import { BrnTextareaImports } from '@spartan-ng/brain/textarea-next';`,
+			],
 		])('%s', async (_, before, after) => {
 			expect(await rewrite(component([before]))).toBe(component([after]));
 		});
@@ -213,6 +218,132 @@ describe('field, forms, label, input and textarea healthcheck', () => {
 			await field2Healthcheck.fix(tree, { importAlias: '@org/ui' });
 			expect(tree.read(COMPONENT, 'utf-8')).toBe(component([`import { HlmField } from '@org/ui/field-next';`]));
 		});
+	});
+
+	describe('host-directive-inputs: an entry that lists inputs of the control stays 1.x', () => {
+		const details = async () => (await run()).issues?.map((issue) => issue.details) ?? [];
+
+		it.each([
+			['BrnTextarea', 'textarea', `inputs: ['id', 'forceInvalid', 'aria-invalid']`],
+			['BrnInput', 'input', `inputs: ['id', 'forceInvalid', 'aria-invalid']`],
+			['BrnTextarea', 'textarea', `inputs: ['id: textareaId']`],
+			['BrnTextarea', 'textarea', `inputs: SHARED_INPUTS`],
+		])('keeps the import of %s from %s with %s, and reports the line', async (name, lib, inputs) => {
+			const text = component(
+				[`import { ${name} } from '@spartan-ng/brain/${lib}';`],
+				`@Directive({\n\thostDirectives: [{ directive: ${name}, ${inputs} }],\n})\nexport class Example {}`,
+			);
+			tree.write(COMPONENT, text);
+
+			const found = await details();
+			expect(found).toContainEqual(
+				expect.stringMatching(
+					new RegExp(
+						`^${COMPONENT}:4 hostDirectives entry of ${name}: Host ${name} with no inputs .*\\[${lib}-1x:host-directive-inputs\\]$`,
+					),
+				),
+			);
+			expect(found).toContainEqual(
+				expect.stringMatching(
+					new RegExp(`:1 import from '@spartan-ng/brain/${lib}': Left as it is\\. .*entry-points\\]$`),
+				),
+			);
+			expect(await fix()).toBe(text);
+			expect(applied()).toBeUndefined();
+		});
+
+		it('finds it under an alias', async () => {
+			const text = component(
+				[`import { BrnTextarea as Area } from '@spartan-ng/brain/textarea';`],
+				`@Directive({ hostDirectives: [{ directive: Area, inputs: ['id'] }] })\nexport class Example {}`,
+			);
+			expect(await rewrite(text)).toBe(text);
+		});
+
+		it.each([`BrnTextarea`, `{ directive: BrnTextarea }`, `{ directive: BrnTextarea, inputs: [] }`])(
+			'moves the import with the entry %s',
+			async (entry) => {
+				const code = `@Directive({ hostDirectives: [${entry}] })\nexport class Example {}`;
+				expect(await rewrite(component([`import { BrnTextarea } from '@spartan-ng/brain/textarea';`], code))).toBe(
+					component([`import { BrnTextarea } from '@spartan-ng/brain/textarea-next';`], code),
+				);
+				expect(applied()).toEqual(['field-forms']);
+			},
+		);
+	});
+
+	describe('a file that keeps its 1.x field keeps its 1.x input and textarea', () => {
+		it.each([
+			[
+				'BrnField',
+				`import { BrnField, BrnFieldA11yService } from '@spartan-ng/brain/field';`,
+				`export const a = [BrnField, BrnFieldA11yService, BrnInput, HlmTextarea];`,
+			],
+			[
+				'HlmField',
+				`import { HlmField, MyOwnPart } from '@spartan-ng/helm/field';`,
+				`export const a = [HlmField, MyOwnPart, BrnInput, HlmTextarea];`,
+			],
+			[
+				'@spartan-ng/helm/field',
+				`import * as field from '@spartan-ng/helm/field';`,
+				`export const a = [field.HlmField, BrnInput, HlmTextarea];`,
+			],
+		])('with %s left, whatever the order of the imports', async (name, field, code) => {
+			const controls = [
+				`import { BrnInput } from '@spartan-ng/brain/input';`,
+				`import { HlmTextarea } from '@spartan-ng/helm/textarea';`,
+			];
+			for (const imports of [
+				[field, ...controls],
+				[...controls, field],
+			]) {
+				const text = component(imports, code);
+				tree.write(COMPONENT, text);
+				const left = ((await run()).issues ?? []).filter((issue) => issue.details.includes(`keeps the 1.x ${name},`));
+				expect(left.map((issue) => issue.details)).toEqual([
+					expect.stringMatching(/import from '@spartan-ng\/brain\/input': Left .*\[input-1x:entry-points\]$/i),
+					expect.stringMatching(/import from '@spartan-ng\/helm\/textarea': Left .*\[textarea-1x:entry-points\]$/i),
+				]);
+				expect(await fix()).toBe(text);
+				expect(applied()).toBeUndefined();
+			}
+		});
+	});
+
+	describe('native-element: brnTextarea and hlmTextarea need a textarea', () => {
+		it('reports both on other elements, in external and inline templates', async () => {
+			tree.write(TEMPLATE, '<textarea hlmTextarea></textarea>\n<div hlmTextarea contenteditable></div>');
+			const text = component(
+				[],
+				'@Component({ template: `<app-editor brnTextarea /><textarea brnTextarea></textarea>` })',
+			);
+			tree.write(COMPONENT, text);
+
+			const details = (await run()).issues?.map((issue) => issue.details) ?? [];
+			expect(details).toHaveLength(2);
+			expect(details).toContainEqual(
+				expect.stringMatching(
+					new RegExp(`^${TEMPLATE}:2 <div hlmTextarea: Put the attribute .*\\[textarea-1x:native-element\\]$`),
+				),
+			);
+			expect(details).toContainEqual(expect.stringContaining('<app-editor brnTextarea: Put the attribute'));
+			expect(await fix()).toBe(text);
+			expect(applied()).toBeUndefined();
+		});
+	});
+
+	it('joins the 1.x textarea names into the import of textarea-next the file has, also before 2.0', async () => {
+		setBrainVersion('^1.11.0');
+		expect(
+			await rewrite(
+				component([
+					`import { BrnTextarea } from '@spartan-ng/brain/textarea-next';`,
+					`import { BrnTextareaImports } from '@spartan-ng/brain/textarea';`,
+				]),
+			),
+		).toBe(component([`import { BrnTextarea, BrnTextareaImports } from '@spartan-ng/brain/textarea-next';`]));
+		expect(applied()).toBeUndefined();
 	});
 
 	describe('label selector: brnLabel becomes brnFieldLabel', () => {

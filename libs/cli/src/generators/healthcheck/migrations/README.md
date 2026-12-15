@@ -252,6 +252,12 @@ The health check in `../healthchecks/field-2.ts` (and the `migrate-field-forms` 
   reported with the `step` of its agent row. The forms import keeps the names it cannot move
   (`ErrorStateMatcher` and a custom matcher's `provideErrorStateMatcher`, which keep working and are only a
   warning; the state trackers and `ControlState`, reported with their step) and loses the rest.
+- The input and textarea imports stay, and are reported, in two cases. In a file that keeps its 1.x `BrnField`
+  or `HlmField` import, because a 1.x field does not connect to a 2.x control. And the brain import stays where a
+  `hostDirectives` entry lists inputs or outputs of `BrnInput` or `BrnTextarea`
+  (`input-1x:host-directive-inputs`, `textarea-1x:host-directive-inputs`).
+- `textarea-1x:native-element`: `brnTextarea` and `hlmTextarea` on an element other than a `textarea` are
+  reported, in inline and external templates.
 - `forms-1x:value-accessor-types`: `ChangeFn` and `TouchFn` become `BrnFormControlChangeFn` and
   `BrnFormControlTouchFn` from `form-control-next`.
 - `field-1x:show-on-dirty` and `forms-1x:show-on-dirty`: `provideErrorStateMatcher(ShowOnDirtyErrorStateMatcher)`

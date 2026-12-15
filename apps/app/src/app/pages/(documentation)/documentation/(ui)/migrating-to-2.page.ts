@@ -113,6 +113,16 @@ const LIB_LABEL = { brain: 'brain', helm: 'helm', both: 'brain, helm' } as const
 				entry point, shown with each primitive. The entry points change when the new primitive takes over the 1.x name.
 			</p>
 
+			<p class="${hlmP}">
+				Your 1.x helm copies of
+				<code class="${hlmCode}">HlmInputGroupInput</code>
+				and
+				<code class="${hlmCode}">HlmInputGroupTextarea</code>
+				do not connect to a field from
+				<code class="${hlmCode}">field-next</code>
+				, because they host the 1.x input and textarea.
+			</p>
+
 			<spartan-section-sub-heading id="who-acts">Who acts</spartan-section-sub-heading>
 
 			<p class="${hlmP}">Each row says how the change gets made:</p>
