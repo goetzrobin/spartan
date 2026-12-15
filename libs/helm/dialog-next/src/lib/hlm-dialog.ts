@@ -1,6 +1,6 @@
 import { Directive } from '@angular/core';
 import { BrnDialog, BrnDialogTrigger, provideBrnDialogBackdrop } from '@spartan-ng/brain/dialog-next';
-import { BrnPopoverPortal } from '@spartan-ng/brain/popover-next';
+import { BrnPopoverPortal, provideBrnPopoverFamily } from '@spartan-ng/brain/popover-next';
 
 @Directive({
 	selector: '[hlmDialog]',
@@ -26,6 +26,7 @@ export class HlmDialogTrigger {}
 @Directive({
 	selector: '[hlmDialogPortal]',
 	exportAs: 'hlmDialogPortal',
+	providers: [provideBrnPopoverFamily('brnDialog')],
 	hostDirectives: [
 		{
 			directive: BrnPopoverPortal,
