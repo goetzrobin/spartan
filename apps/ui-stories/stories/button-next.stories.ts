@@ -16,14 +16,14 @@ export const Default: Story<HlmButton> = {
 	render: () => ({
 		template: `
     <div class='flex flex-wrap items-center gap-3'>
-    <button id='default' hlmBtn>Default</button>
-    <button id='destructive' hlmBtn variant='destructive'>Destructive</button>
-    <button id='outline' hlmBtn variant='outline'>Outline</button>
-    <button id='secondary' hlmBtn variant='secondary'>Secondary</button>
-    <button id='ghost' hlmBtn variant='ghost'>Ghost</button>
-    <button id='link' hlmBtn variant='link'>Link</button>
-    <button id='small' hlmBtn size='sm'>Small</button>
-    <button id='large' hlmBtn size='lg'>Large</button>
+    <button id='default' hlmButton>Default</button>
+    <button id='destructive' hlmButton variant='destructive'>Destructive</button>
+    <button id='outline' hlmButton variant='outline'>Outline</button>
+    <button id='secondary' hlmButton variant='secondary'>Secondary</button>
+    <button id='ghost' hlmButton variant='ghost'>Ghost</button>
+    <button id='link' hlmButton variant='link'>Link</button>
+    <button id='small' hlmButton size='sm'>Small</button>
+    <button id='large' hlmButton size='lg'>Large</button>
     </div>
     `,
 	}),
@@ -40,11 +40,11 @@ export const Disabled: Story<HlmButton> = {
 		props: { clicks: 0 },
 		template: `
     <div class='flex flex-wrap items-center gap-3'>
-    <button id='before' hlmBtn variant='outline'>Before</button>
-    <button id='disabled' hlmBtn disabled (click)='clicks = clicks + 1'>Disabled</button>
-    <button id='focusable' hlmBtn disabled focusableWhenDisabled (click)='clicks = clicks + 1'>Focusable</button>
-    <a id='disabled-link' hlmBtn variant='link' href='#followed' disabled>Disabled link</a>
-    <button id='after' hlmBtn variant='outline'>After</button>
+    <button id='before' hlmButton variant='outline'>Before</button>
+    <button id='disabled' hlmButton disabled (click)='clicks = clicks + 1'>Disabled</button>
+    <button id='focusable' hlmButton disabled focusableWhenDisabled (click)='clicks = clicks + 1'>Focusable</button>
+    <a id='disabled-link' hlmButton variant='link' href='#followed' disabled>Disabled link</a>
+    <button id='after' hlmButton variant='outline'>After</button>
     </div>
     <p id='clicks'>Clicks: {{ clicks }}</p>
     `,
@@ -61,8 +61,8 @@ export const NonNative: Story<HlmButton> = {
 		props: { clicks: 0 },
 		template: `
     <div class='flex flex-wrap items-center gap-3'>
-    <span id='span-button' hlmBtn [nativeButton]='false' (click)='clicks = clicks + 1'>Span button</span>
-    <a id='link-button' hlmBtn variant='outline' [nativeButton]='false' href='#link-button-target'>Link button</a>
+    <span id='span-button' hlmButton [nativeButton]='false' (click)='clicks = clicks + 1'>Span button</span>
+    <a id='link-button' hlmButton variant='outline' [nativeButton]='false' href='#link-button-target'>Link button</a>
     </div>
     <p id='clicks'>Clicks: {{ clicks }}</p>
     `,
@@ -79,8 +79,8 @@ export const Pending: Story<HlmButton> = {
 		props: { pending: false, saves: 0 },
 		template: `
     <div class='flex flex-wrap items-center gap-3'>
-    <button id='save' hlmBtn [pending]='pending' (click)='saves = saves + 1; pending = true'>Save</button>
-    <button id='done' hlmBtn variant='outline' (click)='pending = false'>Done</button>
+    <button id='save' hlmButton [pending]='pending' (click)='saves = saves + 1; pending = true'>Save</button>
+    <button id='done' hlmButton variant='outline' (click)='pending = false'>Done</button>
     </div>
     <p id='saves'>Saves: {{ saves }}</p>
     `,

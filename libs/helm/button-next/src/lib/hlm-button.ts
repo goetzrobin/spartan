@@ -38,8 +38,8 @@ export const buttonVariants = cva(
 export type ButtonVariants = VariantProps<typeof buttonVariants>;
 
 @Directive({
-	selector: '[hlmBtn]',
-	exportAs: 'hlmBtn',
+	selector: '[hlmBtn],[hlmButton]',
+	exportAs: 'hlmButton,hlmBtn',
 	hostDirectives: [
 		{
 			directive: BrnButton,

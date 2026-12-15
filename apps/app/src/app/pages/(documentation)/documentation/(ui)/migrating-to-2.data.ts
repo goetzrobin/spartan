@@ -306,7 +306,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				to: 'a button gets type="button" unless its type input says otherwise',
 				by: 'agent',
 				note: "As Base UI's Button. A button inside a form that relied on the default to submit the form no longer submits it.",
-				step: 'Add type="submit" to every brnButton or hlmBtn button inside a form that should submit it and has no type.',
+				step: 'Add type="submit" to every brnButton or hlmButton button inside a form that should submit it and has no type.',
 			},
 			{
 				id: 'disabled-blocks-activation',
@@ -360,7 +360,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				from: 'no id unless the template sets one',
 				to: 'every button has an id: the id input, else the id attribute, else a generated brn-button-<app>-<n>',
 				by: 'notice',
-				note: "The pending announcement labels itself by the button's id. An id from a binding or an attribute is kept; hlmBtn forwards id to the brain directive.",
+				note: "The pending announcement labels itself by the button's id. An id from a binding or an attribute is kept; hlmButton forwards id to the brain directive.",
 			},
 			{
 				id: 'helm-disabled-styles',
@@ -376,9 +376,9 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				kind: 'selector',
 				lib: 'both',
 				from: 'a[brnButton], button[brnButton]; button[hlmBtn], a[hlmBtn]',
-				to: '[brnButton]; [hlmBtn]',
+				to: '[brnButton]; [hlmButton], with [hlmBtn] kept as an alias',
 				by: 'nothing',
-				note: 'Any element can be a button now. An element that is not a button or a link needs [nativeButton]="false" to get role="button", a tab stop and Enter and Space, as Base UI\'s nativeButton.',
+				note: 'Any element can be a button now. An element that is not a button or a link needs [nativeButton]="false" to get role="button", a tab stop and Enter and Space, as Base UI\'s nativeButton. hlmButton is the 2.x name, the same word as the class HlmButton and the brain selector brnButton; hlmBtn and exportAs hlmBtn keep working, so 1.x templates need no change.',
 			},
 			{
 				id: 'focusable-when-disabled',

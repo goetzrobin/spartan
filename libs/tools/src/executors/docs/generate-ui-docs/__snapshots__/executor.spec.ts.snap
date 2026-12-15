@@ -2410,7 +2410,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
     },
     "helm": {
       "HlmButton": {
-        "exportAs": "hlmBtn",
+        "exportAs": "hlmButton,hlmBtn",
         "inputs": [
           {
             "name": "variant",
@@ -2460,7 +2460,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
         ],
         "models": [],
         "outputs": [],
-        "selector": "[hlmBtn]",
+        "selector": "[hlmBtn],[hlmButton]",
       },
     },
   },
