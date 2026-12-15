@@ -3624,7 +3624,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "id",
             "required": false,
-            "type": "string | null",
+            "type": "string | undefined",
           },
           {
             "name": "name",
@@ -3697,7 +3697,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "id",
             "required": false,
-            "type": "string | null",
+            "type": "string | undefined",
           },
         ],
         "models": [],
@@ -3825,7 +3825,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "id",
             "required": false,
-            "type": "string | null",
+            "type": "string | undefined",
           },
           {
             "name": "name",
@@ -3938,7 +3938,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "id",
             "required": false,
-            "type": "string | null",
+            "type": "string | undefined",
           },
           {
             "name": "name",
@@ -4009,7 +4009,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "id",
             "required": false,
-            "type": "string | null",
+            "type": "string | undefined",
           },
         ],
         "models": [],
@@ -9342,7 +9342,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "id",
             "required": false,
-            "type": "string | null",
+            "type": "string | undefined",
           },
           {
             "name": "name",
@@ -9394,7 +9394,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "id",
             "required": false,
-            "type": "string | null",
+            "type": "string | undefined",
           },
         ],
         "models": [],
@@ -9407,7 +9407,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "id",
             "required": false,
-            "type": "string | null",
+            "type": "string | undefined",
           },
           {
             "name": "match",
@@ -9448,7 +9448,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "id",
             "required": false,
-            "type": "string | null",
+            "type": "string | undefined",
           },
           {
             "name": "for",
@@ -9496,7 +9496,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "id",
             "required": false,
-            "type": "string | null",
+            "type": "string | undefined",
           },
         ],
         "models": [],
@@ -9619,7 +9619,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "id",
             "required": false,
-            "type": "string | null",
+            "type": "string | undefined",
           },
         ],
         "models": [],
@@ -9637,7 +9637,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "id",
             "required": false,
-            "type": "string | null",
+            "type": "string | undefined",
           },
           {
             "name": "match",
@@ -9672,7 +9672,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "id",
             "required": false,
-            "type": "string | null",
+            "type": "string | undefined",
           },
           {
             "name": "for",
@@ -9700,7 +9700,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "id",
             "required": false,
-            "type": "string | null",
+            "type": "string | undefined",
           },
         ],
         "models": [],
@@ -9774,7 +9774,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "id",
             "required": false,
-            "type": "string | null",
+            "type": "string | undefined",
           },
           {
             "name": "name",
@@ -10489,7 +10489,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "id",
             "required": false,
-            "type": "string | null",
+            "type": "string | undefined",
           },
           {
             "name": "name",
@@ -10543,7 +10543,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "id",
             "required": false,
-            "type": "string | null",
+            "type": "string | undefined",
           },
           {
             "name": "name",
@@ -11026,7 +11026,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "id",
             "required": false,
-            "type": "string | null",
+            "type": "string | undefined",
           },
           {
             "name": "for",
@@ -16674,7 +16674,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "id",
             "required": false,
-            "type": "string | null",
+            "type": "string | undefined",
           },
           {
             "name": "tabIndex",
@@ -16769,7 +16769,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "id",
             "required": false,
-            "type": "string | null",
+            "type": "string | undefined",
           },
           {
             "name": "name",
@@ -16813,7 +16813,13 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
       },
       "BrnRadioIndicatorPresence": {
         "exportAs": "brnRadioIndicatorPresence",
-        "inputs": [],
+        "inputs": [
+          {
+            "name": "brnRadioIndicatorPresenceKeepMounted",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
         "models": [],
         "outputs": [],
         "selector": "ng-template[brnRadioIndicatorPresence]",
@@ -16856,7 +16862,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "id",
             "required": false,
-            "type": "string | null",
+            "type": "string | undefined",
           },
           {
             "name": "tabIndex",
@@ -16916,7 +16922,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "id",
             "required": false,
-            "type": "string | null",
+            "type": "string | undefined",
           },
           {
             "name": "tabIndex",
@@ -17004,7 +17010,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "id",
             "required": false,
-            "type": "string | null",
+            "type": "string | undefined",
           },
           {
             "name": "name",
@@ -17225,7 +17231,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "id",
             "required": false,
-            "type": "string | null",
+            "type": "string | undefined",
           },
           {
             "name": "orientation",
@@ -17300,7 +17306,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "id",
             "required": false,
-            "type": "string | null",
+            "type": "string | undefined",
           },
           {
             "name": "disabled",
@@ -17323,7 +17329,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "id",
             "required": false,
-            "type": "string | null",
+            "type": "string | undefined",
           },
           {
             "name": "defaultSize",
@@ -17368,7 +17374,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "id",
             "required": false,
-            "type": "string | null",
+            "type": "string | undefined",
           },
           {
             "name": "orientation",
@@ -17443,7 +17449,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "id",
             "required": false,
-            "type": "string | null",
+            "type": "string | undefined",
           },
           {
             "name": "disabled",
@@ -17466,7 +17472,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "id",
             "required": false,
-            "type": "string | null",
+            "type": "string | undefined",
           },
           {
             "name": "defaultSize",
@@ -20109,7 +20115,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "id",
             "required": false,
-            "type": "string | null",
+            "type": "string | undefined",
           },
           {
             "name": "name",
@@ -20234,7 +20240,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "id",
             "required": false,
-            "type": "string | null",
+            "type": "string | undefined",
           },
           {
             "name": "name",
@@ -20354,7 +20360,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "id",
             "required": false,
-            "type": "string | null",
+            "type": "string | undefined",
           },
           {
             "name": "name",
@@ -21130,7 +21136,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "id",
             "required": false,
-            "type": "string | null",
+            "type": "string | undefined",
           },
           {
             "name": "name",
@@ -21184,7 +21190,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "id",
             "required": false,
-            "type": "string | null",
+            "type": "string | undefined",
           },
           {
             "name": "name",
@@ -21697,7 +21703,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "id",
             "required": false,
-            "type": "string | null",
+            "type": "string | undefined",
           },
         ],
         "models": [],
@@ -21753,7 +21759,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "id",
             "required": false,
-            "type": "string | null",
+            "type": "string | undefined",
           },
         ],
         "models": [],
@@ -21817,7 +21823,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "id",
             "required": false,
-            "type": "string | null",
+            "type": "string | undefined",
           },
         ],
         "models": [],
