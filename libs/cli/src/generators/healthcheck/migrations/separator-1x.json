@@ -61,6 +61,16 @@
 			"to": "decorative set to null means not set, so it takes the value of provideBrnSeparatorConfig, or false without a config",
 			"by": "notice",
 			"note": "A binding such as options()?.decorative gives null while options() is null. Bind false to turn it off."
+		},
+		{
+			"id": "sym-inject-config",
+			"kind": "symbol",
+			"lib": "brain",
+			"from": "injectBrnSeparatorConfig",
+			"to": null,
+			"by": "agent",
+			"note": "No longer exported.",
+			"step": "Read the values that apply from the settings of the BrnSeparator instance."
 		}
 	]
 }

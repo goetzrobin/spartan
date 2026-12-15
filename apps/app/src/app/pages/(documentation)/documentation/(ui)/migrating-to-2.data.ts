@@ -2760,6 +2760,16 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				note: 'A binding such as options()?.decorative gives null while options() is null. Bind false to turn it off.',
 			},
 			{
+				id: 'sym-inject-config',
+				kind: 'symbol',
+				lib: 'brain',
+				from: 'injectBrnSeparatorConfig',
+				to: null,
+				by: 'agent',
+				note: 'No longer exported.',
+				step: 'Read the values that apply from the settings of the BrnSeparator instance.',
+			},
+			{
 				id: 'orientation-type',
 				kind: 'symbol',
 				lib: 'brain',
