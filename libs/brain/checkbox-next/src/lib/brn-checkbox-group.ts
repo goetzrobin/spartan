@@ -1,4 +1,5 @@
 import { computed, Directive, forwardRef, inject, input, type OnChanges, type SimpleChanges } from '@angular/core';
+import { brnOptional } from '@spartan-ng/brain/core';
 import {
 	BRN_FORM_CONTROL_GOVERNOR,
 	BRN_FORM_CONTROL_MEMBERS,
@@ -17,10 +18,6 @@ import {
 
 const ID_PREFIX = 'brn-checkbox-group-';
 const NO_VALUES: readonly string[] = [];
-
-function optionalValues(raw: readonly string[] | null | undefined): readonly string[] | null {
-	return raw ?? null;
-}
 
 @Directive({
 	selector: '[brnCheckboxGroup],brn-checkbox-group',
@@ -56,11 +53,17 @@ export class BrnCheckboxGroup implements BrnCheckboxGroupRef, OnChanges {
 	protected readonly _control = inject<BrnFormControl<readonly string[]>>(BrnFormControl, { self: true });
 	private readonly _program = inject(BrnCheckboxGroupProgram, { self: true });
 
-	public readonly allValues = input<readonly string[] | null, readonly string[] | null | undefined>(null, {
-		transform: optionalValues,
+	public readonly allValues = input<readonly string[] | undefined, readonly string[] | null | undefined>(undefined, {
+		transform: brnOptional,
 	});
-	public readonly ariaLabelledby = input<string | null>(null, { alias: 'aria-labelledby' });
-	public readonly ariaDescribedby = input<string | null>(null, { alias: 'aria-describedby' });
+	public readonly ariaLabelledby = input<string | undefined, string | null | undefined>(undefined, {
+		alias: 'aria-labelledby',
+		transform: brnOptional,
+	});
+	public readonly ariaDescribedby = input<string | undefined, string | null | undefined>(undefined, {
+		alias: 'aria-describedby',
+		transform: brnOptional,
+	});
 
 	public readonly value = this._control.value;
 	public readonly disabled = this._control.disabled;
@@ -71,7 +74,7 @@ export class BrnCheckboxGroup implements BrnCheckboxGroupRef, OnChanges {
 	);
 	public readonly labelledBy = computed(() => this.ariaLabelledby() ?? this._control.labelId());
 	public readonly describedBy = computed(() =>
-		brnMergeDescribedBy(this.ariaDescribedby(), this._control.fieldDescribedBy()),
+		brnMergeDescribedBy(this.ariaDescribedby() ?? null, this._control.fieldDescribedBy()),
 	);
 	public readonly marks = computed(() =>
 		brnCheckboxGroupMarks({

@@ -20,7 +20,7 @@ export interface BrnCheckboxRef {
 	readonly groupValue: Signal<string | null>;
 	readonly inputValue: Signal<string | null>;
 	readonly invalid: Signal<boolean>;
-	readonly ariaLabel: Signal<string | null>;
+	readonly ariaLabel: Signal<string | undefined>;
 	readonly labelledBy: Signal<string | null>;
 	readonly describedBy: Signal<string | null>;
 	readonly controls: Signal<string | null>;
@@ -57,7 +57,7 @@ export type BrnCheckboxGroupMessage = BrnCheckboxGroupEvent<BrnCheckboxMemberRef
 
 export interface BrnCheckboxGroupRef {
 	readonly value: Signal<readonly string[]>;
-	readonly allValues: Signal<readonly string[] | null>;
+	readonly allValues: Signal<readonly string[] | undefined>;
 	readonly filled: Signal<boolean>;
 	readonly parent: Signal<BrnCheckboxGroupParent>;
 	readonly controls: Signal<string | null>;

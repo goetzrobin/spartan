@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, type ElementRef, inject, input, viewChild } from '@angular/core';
+import { brnOptional } from '@spartan-ng/brain/core';
 import { BrnCheckboxButton } from './brn-checkbox-button';
 import { BrnCheckboxInputs } from './brn-checkbox-inputs';
 import { BrnCheckboxRoot } from './brn-checkbox-root';
@@ -37,7 +38,7 @@ import { BrnCheckboxRoot } from './brn-checkbox-root';
 export class BrnCheckbox {
 	private readonly _root = inject(BrnCheckboxRoot, { self: true });
 
-	public readonly class = input<string | null>(null);
+	public readonly class = input<string | undefined, string | null | undefined>(undefined, { transform: brnOptional });
 	public readonly hostStyles = input<string>('display: contents');
 
 	public readonly checkbox = viewChild.required<ElementRef<HTMLButtonElement>>('checkBox');
