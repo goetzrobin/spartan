@@ -1,4 +1,5 @@
-import { InjectionToken, type Provider, inject } from '@angular/core';
+import type { Provider } from '@angular/core';
+import { type BrnConfigLayer, brnLayeredConfig } from '@spartan-ng/brain/core';
 
 export interface BrnHoverCardConfig {
 	readonly delay: number;
@@ -7,21 +8,16 @@ export interface BrnHoverCardConfig {
 
 export const BRN_HOVER_CARD_DEFAULTS: BrnHoverCardConfig = { delay: 600, closeDelay: 300 };
 
-const BRN_HOVER_CARD_CONFIG = new InjectionToken<BrnHoverCardConfig>('BrnHoverCardConfig', {
-	providedIn: 'root',
-	factory: () => BRN_HOVER_CARD_DEFAULTS,
-});
+const hoverCardConfig = brnLayeredConfig<BrnHoverCardConfig>('BrnHoverCardConfig', BRN_HOVER_CARD_DEFAULTS);
 
 export function provideBrnHoverCardConfig(config: Partial<BrnHoverCardConfig>): Provider {
-	return {
-		provide: BRN_HOVER_CARD_CONFIG,
-		useFactory: () => ({
-			...(inject(BRN_HOVER_CARD_CONFIG, { skipSelf: true, optional: true }) ?? BRN_HOVER_CARD_DEFAULTS),
-			...config,
-		}),
-	};
+	return hoverCardConfig.provide(config);
+}
+
+export function provideBrnHoverCardConfigLayer(layer: () => BrnConfigLayer<BrnHoverCardConfig>): Provider {
+	return hoverCardConfig.provideLayer(layer);
 }
 
 export function injectBrnHoverCardConfig(): BrnHoverCardConfig {
-	return inject(BRN_HOVER_CARD_CONFIG);
+	return hoverCardConfig.inject();
 }

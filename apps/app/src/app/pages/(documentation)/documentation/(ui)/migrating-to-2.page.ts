@@ -159,9 +159,9 @@ const LIB_LABEL = { brain: 'brain', helm: 'helm', both: 'brain, helm' } as const
 			<spartan-section-sub-heading id="defaults">Defaults for a whole app</spartan-section-sub-heading>
 
 			<p class="${hlmP}">
-				The popover and the tooltip read their defaults from config providers. A provider sets defaults for everything
-				below it, and a nested provider inherits each key that it does not set. The first of these that has a value
-				wins:
+				The popover, the tooltip and the hover card read their defaults from config providers. A provider sets defaults
+				for everything below it, and a nested provider inherits each key that it does not set. The first of these that
+				has a value wins:
 			</p>
 
 			<ol class="my-4 ml-6 list-decimal [&>li]:mt-2">

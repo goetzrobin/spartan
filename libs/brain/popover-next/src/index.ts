@@ -96,7 +96,7 @@ export const BrnPopoverImports = [
 export { BRN_POPOVER_ANCHOR_SOURCE, type BrnPopoverAnchorSource } from './lib/brn-popover-anchor-source';
 export type { BrnPopoverAnnouncement, BrnPopoverBehavior, BrnPopoverOwnerChange } from './lib/brn-popover-behavior';
 export { BrnPopoverIds } from './lib/brn-popover-ids';
-export { brnMilliseconds, brnPressInput } from './lib/brn-popover-inputs';
+export { brnMilliseconds, brnOptionalMilliseconds, brnPressInput } from './lib/brn-popover-inputs';
 export { injectBrnPopoverInstantRule, provideBrnPopoverInstantRule } from './lib/brn-popover-instant-rule';
 export {
 	provideBrnPopoverObserver,

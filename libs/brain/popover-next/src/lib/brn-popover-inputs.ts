@@ -86,6 +86,11 @@ export function brnMilliseconds(name: string, fallback: number): (value: unknown
 	};
 }
 
+export function brnOptionalMilliseconds(name: string): (value: unknown) => number | undefined {
+	return (value) =>
+		value === undefined || value === null || value === '' ? undefined : brnMilliseconds(name, 0)(value);
+}
+
 export function brnModalInput(value: unknown): boolean | 'trap-focus' {
 	if (value === true || value === false || value === 'trap-focus') return value;
 	throw new Error(

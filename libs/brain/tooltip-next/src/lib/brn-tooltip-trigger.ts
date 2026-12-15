@@ -12,7 +12,7 @@ import {
 	type SimpleChanges,
 } from '@angular/core';
 import {
-	brnMilliseconds,
+	brnOptionalMilliseconds,
 	BrnPopover,
 	type BrnPopoverHandle,
 	BrnPopoverIds,
@@ -72,10 +72,10 @@ export class BrnTooltipTrigger<Payload = unknown> implements OnChanges, OnInit, 
 	public readonly id = input<string | undefined>(undefined);
 	public readonly disabled = input<boolean, unknown>(false, { transform: booleanAttribute });
 	public readonly delay = input<number | undefined, unknown>(undefined, {
-		transform: (value: unknown) => (value === undefined ? undefined : brnMilliseconds('delay', 600)(value)),
+		transform: brnOptionalMilliseconds('delay'),
 	});
 	public readonly closeDelay = input<number | undefined, unknown>(undefined, {
-		transform: (value: unknown) => (value === undefined ? undefined : brnMilliseconds('closeDelay', 0)(value)),
+		transform: brnOptionalMilliseconds('closeDelay'),
 	});
 	public readonly closeOnClick = input<boolean, unknown>(true, { transform: booleanAttribute });
 	public readonly showOnOverflow = input<boolean, unknown>(false, { transform: booleanAttribute });

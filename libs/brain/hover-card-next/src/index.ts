@@ -16,8 +16,8 @@ export {
 export { BrnHoverCard } from './lib/brn-hover-card';
 export {
 	BRN_HOVER_CARD_DEFAULTS,
-	injectBrnHoverCardConfig,
 	provideBrnHoverCardConfig,
+	provideBrnHoverCardConfigLayer,
 	type BrnHoverCardConfig,
 } from './lib/brn-hover-card-config';
 export {
