@@ -88,7 +88,9 @@ export const radioStarts = {
 	unchecked: { ...parts, kind: 'unchecked' },
 	'unchecked/keep-mounted': { ...kept, kind: 'unchecked' },
 	entering: { ...parts, kind: 'entering' },
+	'entering/keep-mounted': { ...kept, kind: 'entering' },
 	checked: { ...parts, kind: 'checked' },
+	'checked/keep-mounted': { ...kept, kind: 'checked' },
 	'checked/bare': {
 		kind: 'checked',
 		change: CHANGE,

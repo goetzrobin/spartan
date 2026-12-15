@@ -45,8 +45,7 @@ const STANDALONE: BrnRadioControlFacts = {
 	filled: false,
 	focused: false,
 	focusVisible: false,
-	valid: false,
-	invalid: false,
+	validity: 'none',
 };
 
 @Directive({

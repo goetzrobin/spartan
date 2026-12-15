@@ -45,22 +45,6 @@ export function partsOf<Indicator, Presence, Button>(
 	};
 }
 
-export function mounts<Indicator, Presence, Button>(
-	state: Live<Indicator, Presence, Button>,
-): Command<Indicator, Presence, Button>[] {
-	return state.presences
-		.filter((entry) => !entry.keepMounted)
-		.map(({ presence }) => ({ type: 'mount-indicator', presence }));
-}
-
-export function unmounts<Indicator, Presence, Button>(
-	state: Live<Indicator, Presence, Button>,
-): Command<Indicator, Presence, Button>[] {
-	return state.presences
-		.filter((entry) => !entry.keepMounted)
-		.map(({ presence }) => ({ type: 'unmount-indicator', presence }));
-}
-
 export function shows<Indicator, Presence, Button>(state: Live<Indicator, Presence, Button>): boolean {
 	switch (state.kind) {
 		case 'configuring':
@@ -73,6 +57,25 @@ export function shows<Indicator, Presence, Button>(state: Live<Indicator, Presen
 			return true;
 		}
 	}
+}
+
+function presenceMounted<Indicator, Presence, Button>(
+	state: Live<Indicator, Presence, Button>,
+	presence: Presence,
+): boolean {
+	const entry = state.presences.find((known) => known.presence === presence);
+	return entry !== undefined && (shows(state) || entry.keepMounted);
+}
+
+export function presencesSynced<Indicator, Presence, Button>(
+	before: Live<Indicator, Presence, Button>,
+	after: Live<Indicator, Presence, Button>,
+): Command<Indicator, Presence, Button>[] {
+	return after.presences.flatMap(({ presence }): Command<Indicator, Presence, Button>[] => {
+		const mounted = presenceMounted(after, presence);
+		if (mounted === presenceMounted(before, presence)) return [];
+		return [{ type: mounted ? 'mount-indicator' : 'unmount-indicator', presence }];
+	});
 }
 
 export function checkedOf<Indicator, Presence, Button>(state: Live<Indicator, Presence, Button>): boolean {
@@ -109,7 +112,7 @@ export function initialised<Indicator, Presence, Button>(
 				disabled,
 				kind: checked ? 'checked' : 'unchecked',
 			};
-			return moved(next, [...(checked ? mounts(state) : []), ...synced(next)]);
+			return moved(next, [...presencesSynced(state, next), ...synced(next)]);
 		}
 		case 'unchecked':
 		case 'entering':
@@ -127,10 +130,8 @@ export function checkedChanged<Indicator, Presence, Button>(
 	const parts = { ...partsOf(state), change };
 	switch (state.kind) {
 		case 'unchecked': {
-			return moved({ ...parts, kind: 'entering' }, [
-				...mounts(state),
-				{ type: 'await-frame', wait: { kind: 'frame', change } },
-			]);
+			const next: Live<Indicator, Presence, Button> = { ...parts, kind: 'entering' };
+			return moved(next, [...presencesSynced(state, next), { type: 'await-frame', wait: { kind: 'frame', change } }]);
 		}
 		case 'leaving': {
 			return moved({ ...parts, kind: 'checked' });
@@ -189,7 +190,8 @@ export function waitEnded<Indicator, Presence, Button>(
 			return moved({ ...partsOf(state), kind: 'checked' });
 		}
 		case 'animations': {
-			return moved({ ...partsOf(state), kind: 'unchecked' }, unmounts(state));
+			const next: Live<Indicator, Presence, Button> = { ...partsOf(state), kind: 'unchecked' };
+			return moved(next, presencesSynced(state, next));
 		}
 	}
 }

@@ -228,6 +228,43 @@ const table: Record<RadioRow, Record<RadioColumn, string>> = {
 		'item-disabled-changed/off': 'entering | ignored | {} | []',
 		destroyed: 'destroyed | accepted | {"kind":"destroyed"} | []',
 	},
+	'entering/keep-mounted': {
+		initialised: 'entering | ignored | {} | []',
+		'initialised/unchecked': 'entering | ignored | {} | []',
+		'display-changed': 'entering | ignored | {} | []',
+		'display-changed/unchecked':
+			'leaving | accepted | {"change":4,"kind":"leaving"} | [{"type":"await-animations","wait":{"kind":"animations","change":4},"indicator":"dot"},{"type":"sync-button","button":"knob","checked":false,"disabled":false}]',
+		'display-changed/disabled':
+			'entering | accepted | {"disabled":true} | [{"type":"sync-button","button":"knob","checked":true,"disabled":true},{"type":"sync-tab-stop"},{"type":"report-disabled"}]',
+		'button-attached':
+			'entering | accepted | {"buttons":["knob","other-knob"]} | [{"type":"sync-button","button":"other-knob","checked":true,"disabled":false}]',
+		'button-attached/known': 'entering | ignored | {} | []',
+		'button-detached': 'entering | accepted | {"buttons":[]} | []',
+		'button-detached/unknown': 'entering | ignored | {} | []',
+		'indicator-attached': 'entering | accepted | {"indicators":["dot","ring"]} | []',
+		'indicator-attached/known': 'entering | ignored | {} | []',
+		'indicator-detached': 'entering | accepted | {"indicators":[]} | []',
+		'indicator-detached/unknown': 'entering | ignored | {} | []',
+		'presence-attached':
+			'entering | accepted | {"presences":[{"presence":"slot","keepMounted":true},{"presence":"other-slot","keepMounted":false}]} | [{"type":"mount-indicator","presence":"other-slot"}]',
+		'presence-attached/known': 'entering | ignored | {} | []',
+		'presence-attached/keep-mounted':
+			'entering | accepted | {"presences":[{"presence":"slot","keepMounted":true},{"presence":"other-slot","keepMounted":true}]} | [{"type":"mount-indicator","presence":"other-slot"}]',
+		'presence-detached': 'entering | accepted | {"presences":[]} | []',
+		'presence-detached/unknown': 'entering | ignored | {} | []',
+		'keep-mounted-input-changed': 'entering | ignored | {} | []',
+		'keep-mounted-input-changed/off':
+			'entering | accepted | {"presences":[{"presence":"slot","keepMounted":false}]} | []',
+		'keep-mounted-input-changed/unknown': 'entering | ignored | {} | []',
+		'wait-ended/frame': 'checked | accepted | {"kind":"checked"} | []',
+		'wait-ended/animations': 'entering | ignored | {} | []',
+		'wait-ended/stale': 'entering | ignored | {} | []',
+		'id-changed': 'entering | accepted | {} | [{"type":"announce-button-id","button":"knob"}]',
+		'item-disabled-changed':
+			'entering | accepted | {"itemDisabled":true} | [{"type":"sync-button","button":"knob","checked":true,"disabled":true},{"type":"sync-tab-stop"},{"type":"report-disabled"}]',
+		'item-disabled-changed/off': 'entering | ignored | {} | []',
+		destroyed: 'destroyed | accepted | {"kind":"destroyed"} | []',
+	},
 	checked: {
 		initialised: 'checked | ignored | {} | []',
 		'initialised/unchecked': 'checked | ignored | {} | []',
@@ -254,6 +291,43 @@ const table: Record<RadioRow, Record<RadioColumn, string>> = {
 		'presence-detached/unknown': 'checked | ignored | {} | []',
 		'keep-mounted-input-changed': 'checked | accepted | {"presences":[{"presence":"slot","keepMounted":true}]} | []',
 		'keep-mounted-input-changed/off': 'checked | ignored | {} | []',
+		'keep-mounted-input-changed/unknown': 'checked | ignored | {} | []',
+		'wait-ended/frame': 'checked | ignored | {} | []',
+		'wait-ended/animations': 'checked | ignored | {} | []',
+		'wait-ended/stale': 'checked | ignored | {} | []',
+		'id-changed': 'checked | accepted | {} | [{"type":"announce-button-id","button":"knob"}]',
+		'item-disabled-changed':
+			'checked | accepted | {"itemDisabled":true} | [{"type":"sync-button","button":"knob","checked":true,"disabled":true},{"type":"sync-tab-stop"},{"type":"report-disabled"}]',
+		'item-disabled-changed/off': 'checked | ignored | {} | []',
+		destroyed: 'destroyed | accepted | {"kind":"destroyed"} | []',
+	},
+	'checked/keep-mounted': {
+		initialised: 'checked | ignored | {} | []',
+		'initialised/unchecked': 'checked | ignored | {} | []',
+		'display-changed': 'checked | ignored | {} | []',
+		'display-changed/unchecked':
+			'leaving | accepted | {"change":4,"kind":"leaving"} | [{"type":"await-animations","wait":{"kind":"animations","change":4},"indicator":"dot"},{"type":"sync-button","button":"knob","checked":false,"disabled":false}]',
+		'display-changed/disabled':
+			'checked | accepted | {"disabled":true} | [{"type":"sync-button","button":"knob","checked":true,"disabled":true},{"type":"sync-tab-stop"},{"type":"report-disabled"}]',
+		'button-attached':
+			'checked | accepted | {"buttons":["knob","other-knob"]} | [{"type":"sync-button","button":"other-knob","checked":true,"disabled":false}]',
+		'button-attached/known': 'checked | ignored | {} | []',
+		'button-detached': 'checked | accepted | {"buttons":[]} | []',
+		'button-detached/unknown': 'checked | ignored | {} | []',
+		'indicator-attached': 'checked | accepted | {"indicators":["dot","ring"]} | []',
+		'indicator-attached/known': 'checked | ignored | {} | []',
+		'indicator-detached': 'checked | accepted | {"indicators":[]} | []',
+		'indicator-detached/unknown': 'checked | ignored | {} | []',
+		'presence-attached':
+			'checked | accepted | {"presences":[{"presence":"slot","keepMounted":true},{"presence":"other-slot","keepMounted":false}]} | [{"type":"mount-indicator","presence":"other-slot"}]',
+		'presence-attached/known': 'checked | ignored | {} | []',
+		'presence-attached/keep-mounted':
+			'checked | accepted | {"presences":[{"presence":"slot","keepMounted":true},{"presence":"other-slot","keepMounted":true}]} | [{"type":"mount-indicator","presence":"other-slot"}]',
+		'presence-detached': 'checked | accepted | {"presences":[]} | []',
+		'presence-detached/unknown': 'checked | ignored | {} | []',
+		'keep-mounted-input-changed': 'checked | ignored | {} | []',
+		'keep-mounted-input-changed/off':
+			'checked | accepted | {"presences":[{"presence":"slot","keepMounted":false}]} | []',
 		'keep-mounted-input-changed/unknown': 'checked | ignored | {} | []',
 		'wait-ended/frame': 'checked | ignored | {} | []',
 		'wait-ended/animations': 'checked | ignored | {} | []',

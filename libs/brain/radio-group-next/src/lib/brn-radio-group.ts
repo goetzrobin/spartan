@@ -28,7 +28,12 @@ import {
 	brnRadioGroupControlOptions,
 	type BrnRadioGroupRef,
 } from './brn-radio-group-token';
-import { type BrnRadioControlFacts, brnRadioGroupFilled, brnRadioGroupMarks } from './model/brn-radio-views';
+import {
+	type BrnRadioControlFacts,
+	brnRadioGroupFilled,
+	brnRadioGroupMarks,
+	brnRadioValidity,
+} from './model/brn-radio-views';
 
 const MODIFIER_KEYS = ['Shift'] as const;
 
@@ -130,8 +135,7 @@ export class BrnRadioGroup<T = unknown> implements BrnRadioGroupRef, OnChanges {
 		filled: brnRadioGroupFilled(this._control.value()),
 		focused: this._control.focused(),
 		focusVisible: this._control.focusVisible(),
-		valid: this._control.valid() === true && !this.invalid(),
-		invalid: this.invalid(),
+		validity: brnRadioValidity(this._control.valid(), this.invalid()),
 	}));
 	public readonly marks = computed(() => brnRadioGroupMarks(this.facts()));
 
