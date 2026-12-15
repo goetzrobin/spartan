@@ -102,7 +102,7 @@ class DialogFromMenuDialogHost {
 }
 
 function openDialogs(): number {
-	return document.querySelectorAll('[brndialogcontent][data-open]').length;
+	return document.querySelectorAll('[brndialogpopup][data-open]').length;
 }
 
 describe.each(brnDialogChangeDetectionModes)(
@@ -142,6 +142,7 @@ describe.each(brnDialogChangeDetectionModes)(
 			const fixture = TestBed.createComponent(MenuTriggerHost);
 			await settle(fixture);
 			await openMenuDialog(fixture, 'item');
+			expect(openDialogs()).toBe(1);
 
 			await removeTrigger(fixture);
 
