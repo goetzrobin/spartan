@@ -8,8 +8,14 @@ import dialogMap from '../migrations/dialog-1x.json';
 import popoverMap from '../migrations/popover-1x.json';
 import sheetMap from '../migrations/sheet-1x.json';
 import tabsMap from '../migrations/tabs-1x.json';
-import { findBrainSelectors, findBrainSymbols, helmMoveOf, type TemplateUse } from '../utils/brain-part-symbols';
-import { BRAIN_PARTS, type BrainPart, type BrainPartFinding, type Edit, isHelmContent } from '../utils/brain-parts';
+import {
+	type ComponentScope,
+	findBrainSelectors,
+	findBrainSymbols,
+	helmMoveOf,
+	type TemplateUse,
+} from '../utils/brain-part-symbols';
+import { BRAIN_PARTS, type BrainPart, type BrainPartFinding, isHelmContent, rewritten } from '../utils/brain-parts';
 import { componentOf, importsRewrite, isRewriteReleased } from '../utils/rewrite-files';
 import { lineOf, scanTemplateTags, type TemplateAttribute, type TemplateTag } from '../utils/template-tags';
 import { applySheetEdits, findSheetSideMigrations } from './sheet-2';
@@ -33,6 +39,11 @@ const LIBRARIES = [...new Set(BRAIN_PARTS.map((part) => part.library))];
 const TABS_VALUES = ['brnTabsTrigger', 'brnTabsContent', 'hlmTabsTrigger', 'hlmTabsContent'];
 const PANEL_ELEMENT = /<\/?brn-(accordion|collapsible)-content(?=[\s/>])/g;
 const SHEET_PORTAL = '*brnSheetPortal';
+export interface TemplateFile {
+	name: string;
+	text: string;
+}
+
 /** The component of a template and how the workspace is set up, for what a template alone does not say. */
 export interface BrainPartContext {
 	/** Whether the workspace is on brain 2.0. Before that only imports of a `-next` entry point are renamed. */
@@ -40,14 +51,17 @@ export interface BrainPartContext {
 	importAlias: string;
 	/** The TypeScript file of a template, or null when the text is that file or has none. */
 	component: string | null;
+	/** The file name of a template, or null when the text is a TypeScript file. */
+	templateName: string | null;
 	/** The template files of a TypeScript file. */
-	templates: readonly string[];
+	templates: readonly TemplateFile[];
 }
 
 const DEFAULT_CONTEXT: BrainPartContext = {
 	released: true,
 	importAlias: '@spartan-ng/helm',
 	component: null,
+	templateName: null,
 	templates: [],
 };
 
@@ -64,13 +78,21 @@ export function findBrainParts(
 	const parts = BRAIN_PARTS.filter((part) => libraries.includes(part.library));
 	const component = typescript ? text : (context.component ?? '');
 	const findings = [
-		...templateParts(text, parts, component, context.released),
+		...templateParts(text, parts, component, context),
 		...elementParts(text, libraries),
 		...unquotedParts(text, parts),
 	].map((finding) => (isUnclear(component, finding, context.released) ? withoutEdits(finding) : finding));
 	if (typescript) {
-		const tags = [text, ...context.templates].flatMap(scanTemplateTags);
-		const templateUse = (part: BrainPart) => templateUseOf(tags, part);
+		const inline = scanTemplateTags(text);
+		const files = context.templates.map((template) => ({ ...template, tags: scanTemplateTags(template.text) }));
+		const tagsOf = (component: ComponentScope | null) =>
+			component === null
+				? [...inline, ...files.flatMap(({ tags }) => tags)]
+				: [
+						...inline.filter(({ start }) => component.start <= start && start < component.end),
+						...files.filter(({ name }) => name === component.templateName).flatMap(({ tags }) => tags),
+					];
+		const templateUse = (part: BrainPart, component: ComponentScope | null) => templateUseOf(tagsOf(component), part);
 		findings.push(...findBrainSymbols(text, parts, { ...context, templateUse }));
 		if (context.released) findings.push(...findBrainSelectors(text, parts, true));
 	}
@@ -106,9 +128,9 @@ function isUnclear(component: string, finding: BrainPartFinding, released: boole
 
 const withoutEdits = (finding: BrainPartFinding): BrainPartFinding => ({
 	...finding,
-	text:
-		`${finding.text} when it is the 2.0 part, but the component imports both versions. ` +
-		'Fix: `rename it by hand on the 2.0 parts, or move the whole component to the -next entry point`',
+	what: `${finding.what} when it is the 2.0 part`,
+	why: 'The component imports both versions, so the template does not say which one it is',
+	step: 'rename it by hand on the 2.0 parts, or move the whole component to the -next entry point',
 	edits: [],
 });
 
@@ -123,84 +145,65 @@ function templateParts(
 	text: string,
 	parts: readonly BrainPart[],
 	component: string,
-	released: boolean,
+	{ released, templateName }: BrainPartContext,
 ): BrainPartFinding[] {
 	const tabs = parts.some((part) => part.library === 'tabs');
 	return scanTemplateTags(text).flatMap((tag) =>
 		tag.attributes.flatMap((attribute) => {
 			const part = parts.find(({ from }) => `brn${from}` === attribute.name);
 			const reference = parts.find(({ from }) => attribute.kind === 'ref' && `brn${from}` === attribute.value);
-			const finding = (written: string, edits: Edit[]): BrainPartFinding => ({
-				start: attribute.start,
-				found: attribute.raw,
-				text: written,
-				edits,
-			});
+			const rewrite = (to: string, written = to): BrainPartFinding[] => [
+				rewritten(attribute.start, attribute.raw, to, [
+					{ start: attribute.start, end: attribute.nameEnd, text: written },
+				]),
+			];
+			const report = (what: string, why: string, step: string): BrainPartFinding[] => [
+				{ start: attribute.start, found: attribute.raw, what, why, step, edits: [] },
+			];
 			if (reference !== undefined) {
 				if (reference.portal !== null) return [];
 				const name = `brn${reference.to}`;
 				const end = attribute.valueStart + (attribute.value ?? '').length;
-				return [finding(`becomes ${attribute.raw}="${name}"`, [{ start: attribute.valueStart, end, text: name }])];
+				const edit = { start: attribute.valueStart, end, text: name };
+				return [rewritten(attribute.start, attribute.raw, `${attribute.raw}="${name}"`, [edit])];
 			}
 			if (attribute.kind === 'ref') return [];
 			if (tabs && TABS_VALUES.includes(attribute.name) && takesValue(tag, attribute)) {
 				const name = part === undefined ? attribute.name : `brn${part.to}`;
-				const value = attribute.kind === 'input' ? '[value]' : 'value';
-				return [
-					finding(`becomes ${name} ${value}`, [
-						{ start: attribute.start, end: attribute.nameEnd, text: `${name} ${value}` },
-					]),
-				];
+				return rewrite(`${name} ${attribute.kind === 'input' ? '[value]' : 'value'}`);
 			}
 			if (part === undefined) return [];
 			const name = `brn${part.to}`;
 			if (part.portal !== null && tag.name === 'ng-template') {
-				return [
-					finding(
-						`becomes *brn${part.portal} with ${name} on one element. ` +
-							`Fix: \`put *brn${part.portal} and ${name} on the element that holds the content, and remove the ng-template\``,
-						[],
-					),
-				];
+				return report(
+					`becomes *brn${part.portal} with ${name} on one element`,
+					'The popup needs an element, and an ng-template has none',
+					`put *brn${part.portal} and ${name} on the element that holds the content, and remove the ng-template`,
+				);
 			}
-			if (attribute.kind === 'star' && part.portal !== null) {
-				if (isHelmContent(tag, part)) {
-					const move = helmMoveOf(component, part, released);
-					if (move === 'elsewhere') return [];
-					const helmPortal = `*hlm${part.portal}`;
-					if (move === 'move') {
-						const edit = { start: attribute.start, end: attribute.nameEnd, text: helmPortal };
-						return [finding(`becomes ${helmPortal}, the portal of the helm content`, [edit])];
-					}
-					return [
-						finding(
-							`becomes ${helmPortal}, but the component does not import it, or uses Brn${part.from} in another way. ` +
-								`Fix: \`write ${helmPortal}, and import Hlm${part.name}Imports where the component gets its parts\``,
-							[],
-						),
-					];
-				}
-				const portal = `*brn${part.portal}`;
-				if (/\bclass\s*:/.test(attribute.value ?? '')) {
-					return [
-						finding(
-							`becomes ${name} with ${portal}. The portal has no class input. ` +
-								`Fix: \`write ${name} and ${portal} on the element, and the class as its own class binding\``,
-							[],
-						),
-					];
-				}
-				return [
-					finding(`becomes ${name} with ${portal}`, [
-						{ start: attribute.start, end: attribute.nameEnd, text: `${name} ${portal}` },
-					]),
-				];
+			if (attribute.kind !== 'star' || part.portal === null) {
+				return rewrite(name, attribute.raw.replace(attribute.name, name));
 			}
-			return [
-				finding(`becomes ${name}`, [
-					{ start: attribute.start, end: attribute.nameEnd, text: attribute.raw.replace(attribute.name, name) },
-				]),
-			];
+			if (isHelmContent(tag, part)) {
+				const helmPortal = `*hlm${part.portal}`;
+				const move = helmMoveOf(component, part, released, templateName ?? attribute.start);
+				if (move === 'elsewhere') return [];
+				if (move === 'move') return rewrite(helmPortal);
+				return report(
+					`becomes ${helmPortal}`,
+					`The component does not import that portal, or the file uses Brn${part.from} in another way`,
+					`write ${helmPortal}, and import Hlm${part.name}Imports where the component gets its parts`,
+				);
+			}
+			const portal = `*brn${part.portal}`;
+			if (/\bclass\s*:/.test(attribute.value ?? '')) {
+				return report(
+					`becomes ${name} with ${portal}`,
+					'The portal has no class input',
+					`write ${name} and ${portal} on the element, and the class as its own class binding`,
+				);
+			}
+			return rewrite(`${name} with ${portal}`, `${name} ${portal}`);
 		}),
 	);
 }
@@ -216,7 +219,9 @@ function unquotedParts(text: string, parts: readonly BrainPart[]): BrainPartFind
 		[...text.matchAll(new RegExp(`<[^<>]*\\s(brn${part.from}=[^\\s"'\`<>]+)`, 'g'))].map((match) => ({
 			start: match.index + match[0].length - match[1].length,
 			found: match[1],
-			text: 'has a value without quotes. Fix: `write the value in quotes, and run the health check again`',
+			what: 'has a value without quotes',
+			why: 'The health check reads only quoted values',
+			step: 'write the value in quotes, and run the health check again',
 			edits: [],
 		})),
 	);
@@ -228,12 +233,7 @@ function elementParts(text: string, libraries: readonly string[]): BrainPartFind
 		.map((match) => {
 			const end = match.index + match[0].length;
 			const written = `${match[0].slice(0, -'content'.length)}panel`;
-			return {
-				start: match.index,
-				found: match[0],
-				text: `becomes ${written}`,
-				edits: [{ start: match.index, end, text: written }],
-			};
+			return rewritten(match.index, match[0], written, [{ start: match.index, end, text: written }]);
 		});
 }
 
@@ -265,20 +265,20 @@ function filesToRead(tree: Tree, importAlias: string): ReadFile[] {
 		const typescript = file.endsWith('.ts');
 		const component = typescript ? null : componentOf(tree, file);
 		const templates = typescript ? templatesOf(tree, file, contents) : [];
-		const context = { released, importAlias, component, templates };
+		const context = { released, importAlias, component, templateName: typescript ? null : basename(file), templates };
 		files.push({ file, contents, findings: findBrainParts(contents, libraries, typescript, context) });
 	});
 	return files;
 }
 
 /** The template files a TypeScript file names, and the one beside it. */
-function templatesOf(tree: Tree, file: string, contents: string): string[] {
+function templatesOf(tree: Tree, file: string, contents: string): TemplateFile[] {
 	const named = [...contents.matchAll(/templateUrl:\s*['"`]([^'"`]+)['"`]/g)].map(([, url]) =>
 		join(dirname(file), url),
 	);
 	return [...new Set([file.replace(/\.ts$/, '.html'), ...named])]
 		.filter((path) => tree.exists(path))
-		.map((path) => tree.read(path, 'utf-8') ?? '');
+		.map((path) => ({ name: basename(path), text: tree.read(path, 'utf-8') ?? '' }));
 }
 
 /**
@@ -294,8 +294,12 @@ export const brainParts2Healthcheck: Healthcheck = {
 	name: 'Brain part names 2.0',
 	detect(tree, failure, _, { importAlias }) {
 		for (const { file, contents, findings } of filesToRead(tree, importAlias)) {
-			for (const { start, found, text, edits } of findings) {
-				failure(`${file}:${lineOf(contents, start)} ${found} ${text}.`, HealthcheckSeverity.Error, edits.length > 0);
+			for (const { start, found, what, why, step, edits } of findings) {
+				failure(
+					`${file}:${lineOf(contents, start)} ${found} ${what}. ${why}. Fix: \`${step}\`.`,
+					HealthcheckSeverity.Error,
+					edits.length > 0,
+				);
 			}
 		}
 	},

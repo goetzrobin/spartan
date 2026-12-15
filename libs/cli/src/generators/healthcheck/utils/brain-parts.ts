@@ -25,10 +25,27 @@ export interface BrainPartFinding {
 	/** Offset of the place in the file. */
 	start: number;
 	found: string;
-	/** What the health check writes, or the step for a person when it writes nothing. */
-	text: string;
+	/** What is the matter with the place, after its name. */
+	what: string;
+	why: string;
+	/** The step for a person. The message puts it in backticks, so it holds none. */
+	step: string;
+	/** What the health check writes; empty when the step is for a person, or another finding holds the edits. */
 	edits: Edit[];
 }
+
+const ACCEPT = 'run nx g @spartan-ng/cli:healthcheck and accept the change';
+const NAMES = 'Brain names its parts as Base UI does in 2.0';
+
+/** A place the health check rewrites. */
+export const rewritten = (start: number, found: string, to: string, edits: Edit[]): BrainPartFinding => ({
+	start,
+	found,
+	what: `becomes ${to}`,
+	why: NAMES,
+	step: ACCEPT,
+	edits,
+});
 
 const popup = (library: string, name: string, helm: readonly string[] = []): BrainPart => ({
 	library,

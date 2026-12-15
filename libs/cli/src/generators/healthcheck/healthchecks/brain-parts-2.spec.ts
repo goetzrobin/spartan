@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { healthcheckGenerator } from '../generator';
 import { HealthcheckStatus } from '../healthchecks';
+import popoverMap from '../migrations/popover-1x.json';
 import { runHealthcheck } from '../utils/runner';
 import { applyBrainParts, BRAIN_PART_ROWS, BRAIN_PARTS, brainParts2Healthcheck, findBrainParts } from './brain-parts-2';
 
@@ -76,6 +77,12 @@ describe('brain part names healthcheck', () => {
 			},
 		});
 		expect(diagnostics.map(({ messageText }) => messageText)).toEqual([]);
+	});
+
+	it('rewrites the class of the popover symbol row, which the popover check leaves to it', () => {
+		const row = popoverMap.rows.find(({ id }) => id === 'sym-content');
+		const code = (name?: string) => `import { ${name} } from '@spartan-ng/brain/popover';\n`;
+		expect(migrated(code(row?.from), true)).toBe(code(`${row?.to}, BrnPopoverPortal`));
 	});
 
 	it.each(Object.entries(BRAIN_PART_ROWS))('has a script row in the map of %s', (_, { map, row }) => {

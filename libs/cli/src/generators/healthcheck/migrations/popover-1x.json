@@ -333,6 +333,15 @@
 			"step": "In classes on the content, change data-[state=open]: to data-open: and data-[state=closed]: to data-closed:. On the trigger, data-[state=open]: becomes data-popup-open:."
 		},
 		{
+			"id": "sym-content",
+			"kind": "symbol",
+			"lib": "brain",
+			"from": "BrnPopoverContent",
+			"to": "BrnPopoverPopup",
+			"by": "script",
+			"note": "The 1.x class was the template. BrnPopoverPopup is the element in 2.0, and BrnPopoverPortal is the template."
+		},
+		{
 			"id": "sym-align-type",
 			"kind": "symbol",
 			"lib": "brain",

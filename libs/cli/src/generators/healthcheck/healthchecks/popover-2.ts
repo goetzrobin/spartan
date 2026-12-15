@@ -104,6 +104,8 @@ export const POPOVER_ROWS_COVERED: string[] = [
 	...Object.values(TRIGGER_FOR),
 	...Object.values(SYMBOL_RENAMES),
 	...Object.values(SYMBOL_REPORTS),
+	// The class is rewritten by `brainParts2Healthcheck`, which reads how the file uses it.
+	'sym-content',
 	'root-offset-x',
 	'root-restore-focus',
 	'root-state',

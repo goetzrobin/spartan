@@ -1,6 +1,6 @@
 import ts from 'typescript';
 import { helmImport } from '../../../utils/import-alias';
-import type { BrainPart, BrainPartFinding, Edit } from './brain-parts';
+import { type BrainPart, type BrainPartFinding, type Edit, rewritten } from './brain-parts';
 
 /** How a template of the component uses the 1.x content of one library. */
 export interface TemplateUse {
@@ -136,28 +136,84 @@ function isInHostDirectives(node: ts.Node): boolean {
 
 const isList = ({ kind }: Use) => kind === 'list';
 
-const importsName = (source: ts.SourceFile, names: readonly string[]) =>
-	source.statements.some((statement) => {
-		const bindings = ts.isImportDeclaration(statement) ? statement.importClause?.namedBindings : undefined;
-		return (
-			bindings !== undefined &&
-			ts.isNamedImports(bindings) &&
-			bindings.elements.some((element) => names.includes(element.name.text))
-		);
-	});
+/** One component of a file: its template is judged with its own imports, not with those of its neighbours. */
+export interface ComponentScope {
+	start: number;
+	end: number;
+	imports: ts.Expression | null;
+	/** The name of its template file, or null when the template is inline. */
+	templateName: string | null;
+}
 
-const importsHelmPortal = (source: ts.SourceFile, part: BrainPart) =>
-	importsName(source, [`Hlm${part.name}Imports`, `Hlm${part.portal}`]);
+function componentsOf(source: ts.SourceFile): ComponentScope[] {
+	const found: ComponentScope[] = [];
+	const visit = (node: ts.Node): void => {
+		if (
+			ts.isDecorator(node) &&
+			ts.isCallExpression(node.expression) &&
+			node.expression.expression.getText(source) === 'Component'
+		) {
+			const [metadata] = node.expression.arguments;
+			if (metadata !== undefined && ts.isObjectLiteralExpression(metadata)) {
+				const valueOf = (name: string) =>
+					metadata.properties.filter(ts.isPropertyAssignment).find((property) => property.name.getText(source) === name)
+						?.initializer;
+				const url = valueOf('templateUrl');
+				found.push({
+					start: metadata.getStart(source),
+					end: metadata.getEnd(),
+					imports: valueOf('imports') ?? null,
+					templateName: url !== undefined && ts.isStringLiteralLike(url) ? (url.text.split('/').pop() ?? null) : null,
+				});
+			}
+		}
+		ts.forEachChild(node, visit);
+	};
+	visit(source);
+	return found;
+}
 
-/** Who moves the helm content of a component, by how its TypeScript file imports the 1.x brain names. */
-export function helmMoveOf(component: string, part: BrainPart, released: boolean): HelmMove {
+/** The names in a list of parts, with those of the constants of the file it contains. */
+function namesIn(source: ts.SourceFile, list: ts.Expression, seen: ReadonlySet<string> = new Set()): Set<string> {
+	const names = new Set<string>();
+	const visit = (node: ts.Node): void => {
+		if (!ts.isIdentifier(node)) return ts.forEachChild(node, visit);
+		names.add(node.text);
+		if (seen.has(node.text)) return;
+		const constant = source.statements
+			.filter(ts.isVariableStatement)
+			.flatMap(({ declarationList }) => [...declarationList.declarations])
+			.find(({ name }) => name.getText(source) === node.text)?.initializer;
+		if (constant === undefined) return;
+		for (const name of namesIn(source, constant, new Set([...seen, node.text]))) names.add(name);
+	};
+	visit(list);
+	return names;
+}
+
+const helmPortalNames = (part: BrainPart) => [`Hlm${part.name}Imports`, `Hlm${part.portal}`];
+const hasAny = (names: ReadonlySet<string>, wanted: readonly string[]) => wanted.some((name) => names.has(name));
+
+/** Where a template is: at an offset of the TypeScript file, or in a template file of this name. */
+export type TemplatePlace = number | string;
+
+const ownerOf = (components: readonly ComponentScope[], place: TemplatePlace) =>
+	components.find(({ start, end, templateName }) =>
+		typeof place === 'string' ? templateName === place : start <= place && place < end,
+	);
+
+/** Who moves the helm content of a template, by what its own component imports. */
+export function helmMoveOf(file: string, part: BrainPart, released: boolean, place: TemplatePlace): HelmMove {
 	if (!released) return 'elsewhere';
-	const source = parse(component);
-	const found = [`Brn${part.from}`, `Brn${part.name}Imports`].flatMap((name) =>
+	const source = parse(file);
+	const brain = [`Brn${part.from}`, `Brn${part.name}Imports`].flatMap((name) =>
 		brainImports(source, name, part.library, released),
 	);
-	if (found.length === 0) return importsHelmPortal(source, part) ? 'move' : 'report';
-	return found.every(({ uses }) => uses.length > 0 && uses.every(isList)) ? 'move' : 'report';
+	if (brain.some(({ uses }) => uses.length === 0 || !uses.every(isList))) return 'report';
+	const imports = ownerOf(componentsOf(source), place)?.imports;
+	if (imports === undefined || imports === null) return 'report';
+	const names = namesIn(source, imports);
+	return hasAny(names, [...helmPortalNames(part), ...brain.map(({ local }) => local)]) ? 'move' : 'report';
 }
 
 /** Replaces entries of an import or an array, and takes out those that are replaced by nothing. */
@@ -185,7 +241,8 @@ function listEdits(
 export interface SymbolContext {
 	released: boolean;
 	importAlias: string;
-	templateUse: (part: BrainPart) => TemplateUse;
+	/** How the templates of one component use a part, or those of the whole file without a component. */
+	templateUse: (part: BrainPart, component: ComponentScope | null) => TemplateUse;
 }
 
 /** The 1.x names of brain content classes in a TypeScript file. */
@@ -195,47 +252,61 @@ export function findBrainSymbols(
 	context: SymbolContext,
 ): BrainPartFinding[] {
 	const source = parse(text);
+	const components = componentsOf(source);
 	const entries = new Map<ts.Node, string>();
 	const extra: Edit[] = [];
 	const reported: BrainPartFinding[] = [];
-	const written: Omit<BrainPartFinding, 'edits'>[] = [];
+	const written: BrainPartFinding[] = [];
 	const statements = new Map<ts.ImportDeclaration, string[]>();
-	const report = (node: ts.Node, found: string, step: string) =>
-		reported.push({ start: node.getStart(source), found, text: step, edits: [] });
-
-	const replaceIn = (found: BrainImport, specifiers: readonly string[], listed: readonly string[]) => {
-		const type = found.element.isTypeOnly ? 'type ' : '';
-		entries.set(found.element, specifiers.map((name) => `${type}${name}`).join(', '));
-		for (const { node } of found.uses.filter(isList)) entries.set(node, listed.join(', '));
-	};
-	const addHelm = (found: BrainImport, part: BrainPart) => {
-		const line = `import { Hlm${part.name}Imports } from '${helmImport(context.importAlias, part.library)}';`;
-		const added = statements.get(found.statement) ?? [];
-		if (!added.includes(line)) statements.set(found.statement, [...added, line]);
-	};
+	const report = (node: ts.Node, found: string, step: BrainPartStep) =>
+		reported.push({ start: node.getStart(source), found, ...step, edits: [] });
 
 	for (const part of parts) {
-		const use = context.templateUse(part);
-		const moves = use.helm && helmMoveOf(text, part, context.released) === 'move';
+		const old = `Brn${part.from}`;
+		const renamed = `Brn${part.to}`;
+		const bundle = `Brn${part.name}Imports`;
 		const helmName = `Hlm${part.name}Imports`;
-		const needsHelm = moves && !importsHelmPortal(source, part);
-		const contents = brainImports(source, `Brn${part.from}`, part.library, context.released);
+		const portal = part.portal === null ? [] : [`Brn${part.portal}`];
+		const contents = brainImports(source, old, part.library, context.released);
+		const bundles = brainImports(source, bundle, part.library, context.released);
+		const isHelmUsed = context.templateUse(part, null).helm;
+		const canMove =
+			context.released && [...contents, ...bundles].every(({ uses }) => uses.length > 0 && uses.every(isList));
+		const contentNodes = new Set(contents.flatMap(({ uses }) => uses.map(({ node }) => node.parent)));
+
+		/** What one list needs: a component by its own template, a shared list by every template of the file. */
+		const needsOf = (list: ts.Node) => {
+			const owner = components.find(({ imports }) => imports !== null && imports === list) ?? null;
+			const use = context.templateUse(part, owner);
+			const names = ts.isArrayLiteralExpression(list) ? namesIn(source, list) : new Set<string>();
+			return {
+				keepsBrain: owner === null || use.brain || !use.helm,
+				keepsBundle: owner === null || use.brain || use.otherParts || !use.helm,
+				helm: canMove && use.helm && !hasAny(names, helmPortalNames(part)) ? [helmName] : [],
+			};
+		};
+		const addHelm = ({ statement }: BrainImport) => {
+			if (importsName(source, helmName)) return;
+			const line = `import { ${helmName} } from '${helmImport(context.importAlias, part.library)}';`;
+			const added = statements.get(statement) ?? [];
+			const isAdded = [...statements.values()].some((each) => each.includes(line));
+			if (!isAdded) statements.set(statement, [...added, line]);
+		};
+		const specifierOf = ({ element }: BrainImport, names: readonly string[]) =>
+			names.map((name) => `${element.isTypeOnly ? 'type ' : ''}${name}`).join(', ');
 
 		for (const found of contents) {
-			const old = `Brn${part.from}`;
-			const renamed = `Brn${part.to}`;
-			const isAliased = found.element.propertyName !== undefined;
-			const own = isAliased ? found.local : renamed;
-			const portal = part.portal === null ? [] : [`Brn${part.portal}`];
-			if (use.helm && !moves) {
+			if (isHelmUsed && !canMove) {
 				if (context.released) report(found.element, old, helmStep(part));
 				continue;
 			}
+			const isAliased = found.element.propertyName !== undefined;
+			const own = isAliased ? found.local : renamed;
 			const unsure = found.uses.filter(({ kind }) =>
 				part.portal === null ? kind === 'export' || kind === 'declaration' : kind !== 'list',
 			);
 			if (unsure.some(({ kind }) => kind === 'declaration')) {
-				report(found.element, old, `is also a name of your own in this file. ${renameStep(part)}`);
+				report(found.element, old, ownNameStep(part));
 				continue;
 			}
 			for (const { node, kind } of unsure) report(node, `${old} ${PLACES[kind]}`, stepFor(part, kind));
@@ -243,44 +314,48 @@ export function findBrainSymbols(
 			const isKept = unsure.length > 0;
 			if (isKept && (safe.length === 0 || isAliased)) continue;
 
-			const brainNames = moves && !use.brain ? [] : [own, ...portal];
-			const listed = [...brainNames, ...(needsHelm ? [helmName] : [])];
-			const specifiers = brainNames.map((name) => (name === own && isAliased ? `${renamed} as ${own}` : name));
-			replaceIn(found, [...(isKept ? [old] : []), ...specifiers.filter((name) => !found.imported.has(name))], listed);
-			if (needsHelm) addHelm(found, part);
+			const lists = safe.filter(isList).map(({ node }) => {
+				const needs = needsOf(node.parent);
+				const listed = [...(needs.keepsBrain ? [own, ...portal] : []), ...needs.helm];
+				entries.set(node, listed.join(', '));
+				if (needs.helm.length > 0) addHelm(found);
+				return { listed, keepsBrain: needs.keepsBrain };
+			});
 			for (const { node, kind } of safe) {
 				if (kind === 'shorthand') extra.push(replaceNode(source, node, `${node.text}: ${own}`));
 				else if (kind !== 'list' && own !== node.text) extra.push(replaceNode(source, node, own));
 			}
-			written.push({
-				start: found.element.getStart(source),
-				found: old,
-				text: `becomes ${listed.length > 0 ? listed.join(' with ') : 'part of the helm imports you have'}`,
-			});
+			const isBrainLeft = lists.length < safe.length || safe.length === 0 || lists.some(({ keepsBrain }) => keepsBrain);
+			const brainNames = isBrainLeft ? [isAliased ? `${renamed} as ${own}` : renamed, ...portal] : [];
+			const added = brainNames.filter((name) => !found.imported.has(name));
+			entries.set(found.element, specifierOf(found, [...(isKept ? [old] : []), ...added]));
+			const names = [
+				...new Set([...(isBrainLeft ? [renamed, ...portal] : []), ...lists.flatMap(({ listed }) => listed)]),
+			];
+			const to = names.filter((name) => name !== found.local || !isAliased).join(' with ');
+			written.push(
+				rewritten(found.element.getStart(source), old, to === '' ? 'part of the helm imports you have' : to, []),
+			);
 		}
 
-		if (moves && !use.brain) {
-			for (const found of brainImports(source, `Brn${part.name}Imports`, part.library, context.released)) {
-				const kept = use.otherParts ? [found.local] : [];
-				const added = needsHelm && contents.length === 0 ? [helmName] : [];
-				if (kept.length > 0 && added.length === 0) continue;
-				replaceIn(found, use.otherParts ? [found.element.getText(source)] : [], [...kept, ...added]);
-				if (added.length > 0) addHelm(found, part);
-				written.push({
-					start: found.element.getStart(source),
-					found: `Brn${part.name}Imports`,
-					text: 'gives way to the helm imports of its content',
-				});
-			}
+		for (const found of canMove ? bundles : []) {
+			const changed = found.uses.map(({ node }) => {
+				const needs = needsOf(node.parent);
+				const helm = contentNodes.has(node.parent) ? [] : needs.helm;
+				const listed = [...(needs.keepsBundle ? [found.local] : []), ...helm];
+				if (listed.length === 1 && needs.keepsBundle) return { isKept: true, isChanged: false };
+				entries.set(node, listed.join(', '));
+				if (helm.length > 0) addHelm(found);
+				return { isKept: needs.keepsBundle, isChanged: true };
+			});
+			if (!changed.some(({ isChanged }) => isChanged)) continue;
+			if (!changed.some(({ isKept }) => isKept)) entries.set(found.element, '');
+			written.push(rewritten(found.element.getStart(source), bundle, `the helm imports where the content is helm`, []));
 		}
 		if (part.library === 'tabs') {
 			for (const edit of hostInputs(source, part, context.released)) {
 				extra.push(edit);
-				written.push({
-					start: edit.start,
-					found: source.text.slice(edit.start, edit.end),
-					text: `becomes ${edit.text}`,
-				});
+				written.push(rewritten(edit.start, source.text.slice(edit.start, edit.end), edit.text, []));
 			}
 		}
 	}
@@ -292,6 +367,16 @@ export function findBrainSymbols(
 		...written.map((finding, index) => ({ ...finding, edits: index === 0 ? edits : [] })),
 	];
 }
+
+const importsName = (source: ts.SourceFile, name: string) =>
+	source.statements.some((statement) => {
+		const bindings = ts.isImportDeclaration(statement) ? statement.importClause?.namedBindings : undefined;
+		return (
+			bindings !== undefined &&
+			ts.isNamedImports(bindings) &&
+			bindings.elements.some((element) => element.name.text === name)
+		);
+	});
 
 const replaceNode = (source: ts.SourceFile, node: ts.Node, text: string): Edit => ({
 	start: node.getStart(source),
@@ -376,7 +461,7 @@ function reportedReferences(source: ts.SourceFile, parts: readonly BrainPart[], 
 	collect(source);
 	const isLoaded = (part: BrainPart) => [...loaded].some((module) => isBrain(module, part.library, released));
 	const add = (node: ts.Node, found: string, part: BrainPart) =>
-		findings.push({ start: node.getStart(source), found, text: renameStep(part), edits: [] });
+		findings.push({ start: node.getStart(source), found, ...renameStep(part), edits: [] });
 	const visit = (node: ts.Node): void => {
 		for (const part of parts) {
 			const old = `Brn${part.from}`;
@@ -396,26 +481,51 @@ function reportedReferences(source: ts.SourceFile, parts: readonly BrainPart[], 
 	return findings;
 }
 
-function renameStep(part: BrainPart): string {
-	return part.portal === null
-		? `has a new name in 2.0. Fix: \`replace Brn${part.from} with Brn${part.to}\``
-		: `is two parts in 2.0. Fix: \`use Brn${part.portal} for the template and Brn${part.to} for the element inside it\``;
-}
+type BrainPartStep = Pick<BrainPartFinding, 'what' | 'why' | 'step'>;
 
-const helmStep = (part: BrainPart) =>
-	`is the template of a helm content, which takes *hlm${part.portal} in 2.0. ` +
-	`Fix: \`write *hlm${part.portal} in the template, import Hlm${part.name}Imports, and remove Brn${part.from}\``;
+const twoParts = (part: BrainPart) =>
+	`Brn${part.portal} is the template in 2.0, and Brn${part.to} is the element inside it`;
 
-function stepFor(part: BrainPart, kind: UseKind): string {
-	if (kind === 'host-list' || kind === 'host-object') {
-		return (
-			`is two parts in 2.0: Brn${part.portal} on the template and Brn${part.to} on the element inside it. ` +
-			`The portal alone shows an element that is no popup, without an error. ` +
-			`Fix: \`use Brn${part.portal} as the host directive, with brn${part.portal}Context for context, and write ` +
-			`brn${part.to} and its class on each element that has your directive\``
-		);
-	}
-	return renameStep(part);
+const renameStep = (part: BrainPart): BrainPartStep =>
+	part.portal === null
+		? {
+				what: 'has another name in 2.0',
+				why: 'Brain names its parts as Base UI does in 2.0',
+				step: `replace it with Brn${part.to}`,
+			}
+		: {
+				what: 'is two parts in 2.0',
+				why: twoParts(part),
+				step: `replace it with Brn${part.portal} or Brn${part.to}, whichever part the code is about`,
+			};
+
+const ownNameStep = (part: BrainPart): BrainPartStep => ({
+	...renameStep(part),
+	what: 'is also a name of your own in this file',
+});
+
+const helmStep = (part: BrainPart): BrainPartStep => ({
+	what: 'is the template of a helm content',
+	why: `A helm content takes *hlm${part.portal} in 2.0`,
+	step: `write *hlm${part.portal} in the template, and import Hlm${part.name}Imports in place of Brn${part.from}`,
+});
+
+/** The portal of a family takes its context through a nested host directive, so only the popover portal offers it. */
+export const hostPortalCode = (part: BrainPart) => ({
+	plain: `hostDirectives: [Brn${part.portal}]`,
+	withContext: `hostDirectives: [{ directive: BrnPopoverPortal, inputs: ['brnPopoverPortalContext: myContext'] }]`,
+});
+
+function stepFor(part: BrainPart, kind: UseKind): BrainPartStep {
+	if (kind !== 'host-list' && kind !== 'host-object') return renameStep(part);
+	const { plain, withContext } = hostPortalCode(part);
+	return {
+		what: 'is two parts in 2.0',
+		why: `${twoParts(part)}, and the portal alone shows an element that is no popup, without an error`,
+		step:
+			`write ${plain}, or ${withContext} with BrnPopoverPortal from brain/popover when you pass a context, and put brn${part.to} on each ` +
+			`element that has your directive, but not on a helm content, which has it already`,
+	};
 }
 
 /** Selectors of 1.x parts in strings and style sheets, where a template or a class is not involved. */
@@ -446,9 +556,9 @@ function selectorsIn(text: string, offset: number, parts: readonly BrainPart[]):
 		return [...text.matchAll(new RegExp(pattern, 'gi'))].map(({ 0: found, index }) => ({
 			start: offset + index,
 			found: found.startsWith('[') ? `${found}]` : found,
-			text:
-				`selects a 1.x part, which has another name in 2.0. ` +
-				`Fix: \`write ${found.startsWith('[') ? `[brn${part.to}]` : element.replace('content', 'panel')} in the selector\``,
+			what: 'selects a 1.x part',
+			why: 'The part has another name in 2.0, so the selector finds nothing',
+			step: `write ${found.startsWith('[') ? `[brn${part.to}]` : element.replace('content', 'panel')} in the selector`,
 			edits: [],
 		}));
 	});

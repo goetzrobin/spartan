@@ -215,6 +215,74 @@ describe('brain part names healthcheck, what --fix writes', () => {
 		});
 	});
 
+	describe('the helm import, decided for each component (N1)', () => {
+		it('adds it beside a helm part when the same template also has a brain content', async () => {
+			const before = lines(
+				CORE,
+				`import { BrnPopoverImports } from '@spartan-ng/brain/popover';`,
+				`import { HlmPopoverContent } from '@spartan-ng/helm/popover';`,
+				component(
+					`BrnPopoverImports, HlmPopoverContent`,
+					`<div brnPopover><p *brnPopoverContent>x</p></div><div brnPopover><p hlmPopoverContent *brnPopoverContent>x</p></div>`,
+				),
+			);
+			const after = lines(
+				CORE,
+				`import { BrnPopoverImports } from '@spartan-ng/brain/popover';`,
+				`import { HlmPopoverImports } from '@spartan-ng/helm/popover';`,
+				`import { HlmPopoverContent } from '@spartan-ng/helm/popover';`,
+				component(
+					`BrnPopoverImports, HlmPopoverImports, HlmPopoverContent`,
+					`<div brnPopover><p brnPopoverPopup *brnPopoverPortal>x</p></div><div brnPopover><p hlmPopoverContent *hlmPopoverPortal>x</p></div>`,
+				),
+			);
+			expect(await fixed(before)).toBe(after);
+			expect(await reported()).toEqual([]);
+			compiled['both-in-one-template'] = after;
+		});
+
+		it('adds it only to the component with the helm content when two share a file', async () => {
+			const two = (imports: string, brain: string, helm: string, helmImports: string) =>
+				lines(
+					CORE,
+					...imports.split('\n'),
+					`@Component({ selector: 'app-a', imports: [BrnDialogImports], template: \`<div brnDialog>${brain}</div>\` })`,
+					`export class A {}`,
+					`@Component({ selector: 'app-b', imports: [${helmImports}], template: \`<div brnDialog>${helm}</div>\` })`,
+					`export class B {}`,
+				);
+			const brainImport = `import { BrnDialogImports } from '@spartan-ng/brain/dialog';`;
+			const contentImport = `import { HlmDialogContent } from '@spartan-ng/helm/dialog';`;
+			const before = two(
+				`${brainImport}\n${contentImport}`,
+				`<p *brnDialogContent>x</p>`,
+				`<hlm-dialog-content *brnDialogContent>x</hlm-dialog-content>`,
+				`BrnDialogImports, HlmDialogContent`,
+			);
+			const after = two(
+				`${brainImport}\nimport { HlmDialogImports } from '@spartan-ng/helm/dialog';\n${contentImport}`,
+				`<p brnDialogPopup *brnDialogPortal>x</p>`,
+				`<hlm-dialog-content *hlmDialogPortal>x</hlm-dialog-content>`,
+				`BrnDialogImports, HlmDialogImports, HlmDialogContent`,
+			);
+			expect(await fixed(before)).toBe(after);
+			expect(await reported()).toEqual([]);
+			compiled['two-components'] = after;
+		});
+
+		it('does not take the helm import of a neighbour for its own', async () => {
+			const contents = lines(
+				CORE,
+				`import { HlmDialogImports } from '@spartan-ng/helm/dialog';`,
+				`@Component({ selector: 'app-a', imports: [HlmDialogImports], template: '' })`,
+				`export class A {}`,
+				`@Component({ selector: 'app-b', imports: [], template: \`<hlm-dialog-content *brnDialogContent>x</hlm-dialog-content>\` })`,
+				`export class B {}`,
+			);
+			await expectOnlyReported(contents, `${FILE}:5 *brnDialogContent becomes *hlmDialogPortal`);
+		});
+	});
+
 	it('keeps a brain-only popover on brain (B2)', async () => {
 		const file = (content: string) =>
 			lines(
@@ -259,6 +327,47 @@ describe('brain part names healthcheck, what --fix writes', () => {
 			await expectOnlyReported(
 				lines(NG, `import { BrnDialogContent } from '@spartan-ng/brain/dialog';`, directive(hostDirective)),
 				`${FILE}:3 BrnDialogContent in hostDirectives`,
+			);
+		});
+
+		it.each([
+			['popover', 'Popover', '<p hlmPopoverContent>x</p>'],
+			['dialog', 'Dialog', '<hlm-dialog-content>x</hlm-dialog-content>'],
+			['alert-dialog', 'AlertDialog', '<hlm-alert-dialog-content>x</hlm-alert-dialog-content>'],
+			['sheet', 'Sheet', '<hlm-sheet-content>x</hlm-sheet-content>'],
+			['hover-card', 'HoverCard', '<hlm-hover-card-content>x</hlm-hover-card-content>'],
+		])('prints a step for the %s whose code compiles (N2)', async (library, name, helmContent) => {
+			await fixed(
+				lines(
+					`import { Directive } from '@angular/core';`,
+					`import { Brn${name}Content } from '@spartan-ng/brain/${library}';`,
+					`@Directive({ selector: '[appPanel]', hostDirectives: [Brn${name}Content] })`,
+					`export class Panel {}`,
+				),
+			);
+			const step = (await reported()).join('\n');
+			const [plain, withContext, ...others] = step.match(/hostDirectives: \[.*?\](?:\s*\}\])?(?=,| with)/g) ?? [];
+			expect(others).toEqual([]);
+			expect(step).toContain(`put brn${name}Popup on each element that has your directive`);
+			expect(step).toContain('but not on a helm content');
+			const portals = [...new Set([`Brn${name}Portal`, 'BrnPopoverPortal'])];
+			compiled[`host-${library}`] = lines(
+				`import { Component, Directive } from '@angular/core';`,
+				`import { Brn${name}Popup } from '@spartan-ng/brain/${library}';`,
+				...portals.map(
+					(portal) =>
+						`import { ${portal} } from '@spartan-ng/brain/${portal === 'BrnPopoverPortal' ? 'popover' : library}';`,
+				),
+				`import { Hlm${name}Imports } from '@spartan-ng/helm/${library}';`,
+				`@Directive({ selector: '[appPanel]', ${plain} })`,
+				`export class Panel {}`,
+				`@Directive({ selector: '[appContextPanel]', ${withContext} })`,
+				`export class ContextPanel {}`,
+				component(
+					`Panel, ContextPanel, Brn${name}Popup, Hlm${name}Imports`,
+					`<p brn${name}Popup *appPanel>x</p><ng-container *appPanel>${helmContent}</ng-container>` +
+						`<ng-template appContextPanel [myContext]="{ a: 1 }"><p brn${name}Popup>x</p></ng-template>`,
+				),
 			);
 		});
 
@@ -443,13 +552,20 @@ describe('brain part names healthcheck, what --fix writes', () => {
 		expect(Object.keys(compiled).sort()).toEqual(
 			[
 				'autocomplete',
+				'both-in-one-template',
 				'both-popovers',
 				'brain-popover',
 				'card-dialog',
 				'combobox',
 				'helm-dialog',
+				'host-alert-dialog',
+				'host-dialog',
+				'host-hover-card',
+				'host-popover',
+				'host-sheet',
 				'host-tabs',
 				'popover-parts',
+				'two-components',
 			].sort(),
 		);
 		const { performCompilation, readConfiguration } = await import('@angular/compiler-cli');
@@ -459,8 +575,9 @@ describe('brain part names healthcheck, what --fix writes', () => {
 		try {
 			const rootNames = Object.entries(compiled).map(([name, contents]) => {
 				const file = join(directory, `${name}.ts`);
-				const next = contents.replace(/\/(popover|dialog|tabs|card)';/g, (match, library: string) =>
-					library === 'card' ? match : `/${library}-next';`,
+				const next = contents.replace(
+					/\/(popover|alert-dialog|dialog|sheet|hover-card|tabs|card)';/g,
+					(match, library: string) => (library === 'card' ? match : `/${library}-next';`),
 				);
 				writeFileSync(file, next);
 				return file;
