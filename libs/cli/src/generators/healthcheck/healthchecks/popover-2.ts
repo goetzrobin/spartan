@@ -23,6 +23,8 @@ interface Edit {
 	text: string;
 }
 
+type Add = (row: string, offset: number, found: string, edits?: Edit[]) => void;
+
 export interface PopoverFinding {
 	row: string;
 	line: number;
@@ -315,7 +317,7 @@ function dataState(attribute: TemplateAttribute, value: string, onTrigger: boole
 	});
 }
 
-function symbols(text: string, add: (row: string, offset: number, found: string, edits?: Edit[]) => void): void {
+function symbols(text: string, add: Add): void {
 	for (const [name, row] of Object.entries(SYMBOL_RENAMES)) {
 		const to = rows.get(row)?.to ?? name;
 		for (const use of text.matchAll(new RegExp(`(?<![\\w$])${name}(?![\\w$])`, 'g'))) {
@@ -326,27 +328,59 @@ function symbols(text: string, add: (row: string, offset: number, found: string,
 		const use = new RegExp(`(?<![\\w$])${name}(?![\\w$])`).exec(text);
 		if (use) add(row, use.index, name);
 	}
-	for (const type of text.matchAll(/(?<=[\w$]\s*:\s*)BrnPopoverConfig(?=\s*=(?![=>]))/g)) {
-		add('sym-config-type', type.index, type[0], [
-			{ start: type.index, end: type.index + type[0].length, text: `Partial<${type[0]}>` },
-		]);
-	}
+	configTypes(text, add);
 	for (const call of text.matchAll(/(?<![\w$])provideBrnPopoverConfig\(/g)) {
 		const start = call.index + call[0].length;
-		let depth = 1;
-		let end = start;
-		while (end < text.length && depth > 0) {
-			if (text[end] === '(') depth++;
-			if (text[end] === ')') depth--;
-			end++;
+		renameOffsetKeys(text, start, closingOf(text, start, '(', ')'), add);
+	}
+}
+
+/** The offset after the bracket that closes the one opened just before `start`. */
+function closingOf(text: string, start: number, open: string, close: string): number {
+	let depth = 1;
+	let end = start;
+	while (end < text.length && depth > 0) {
+		if (text[end] === open) depth++;
+		if (text[end] === close) depth--;
+		end++;
+	}
+	return end;
+}
+
+function renameOffsetKeys(text: string, start: number, end: number, add: Add): void {
+	for (const key of text.slice(start, end).matchAll(/(?<![\w$.]|:\s*)offsetX(?:(\s*:)|(?=\s*[,}]))/g)) {
+		const offset = start + key.index;
+		const replacement = key[1] ? 'alignOffset' : 'alignOffset: offsetX';
+		add('sym-provide-config', offset, 'offsetX', [
+			{ start: offset, end: offset + 'offsetX'.length, text: replacement },
+		]);
+	}
+}
+
+/** Changes the type of a config variable to a partial one, and reports every other use of the type. */
+function configTypes(text: string, add: Add): void {
+	const imports = [...text.matchAll(/\bimport\s+(?:type\s+)?\{[^}]*\}/g)].map((match) => [
+		match.index,
+		match.index + match[0].length,
+	]);
+	for (const use of text.matchAll(/(?<![\w$]|\bPartial\s*<\s*)BrnPopoverConfig(?![\w$])/g)) {
+		const end = use.index + use[0].length;
+		const after = text.slice(end);
+		if (imports.some(([from, to]) => use.index > from && use.index < to)) {
+			if (/^\s+as\s/.test(after)) add('sym-config-type', use.index, use[0]);
+			continue;
 		}
-		for (const key of text.slice(start, end).matchAll(/(?<![\w$.]|:\s*)offsetX(?:(\s*:)|(?=\s*[,}]))/g)) {
-			const offset = start + key.index;
-			const replacement = key[1] ? 'alignOffset' : 'alignOffset: offsetX';
-			add('sym-provide-config', offset, 'offsetX', [
-				{ start: offset, end: offset + 'offsetX'.length, text: replacement },
-			]);
+		const isVariable = /(?:const|let|var|readonly|public|private|protected)\s+[\w$]+\s*:\s*$/.test(
+			text.slice(0, use.index),
+		);
+		const value = /^\s*=(?![=>])\s*/.exec(after);
+		if (!isVariable || value === null) {
+			add('sym-config-type', use.index, use[0]);
+			continue;
 		}
+		add('sym-config-type', use.index, use[0], [{ start: use.index, end, text: `Partial<${use[0]}>` }]);
+		const start = end + value[0].length;
+		if (text[start] === '{') renameOffsetKeys(text, start + 1, closingOf(text, start + 1, '{', '}'), add);
 	}
 }
 

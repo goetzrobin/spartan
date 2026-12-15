@@ -51,12 +51,17 @@ export interface BrnTooltipGroupMember {
 
 type BrnTooltipGroupTimer = Extract<BrnTooltipGroupCommand<BrnTooltipGroupMember>, { type: 'start-timer' }>['timer'];
 
+function injectGroupTimeout(): number {
+	const layer = inject(TOOLTIP_GROUP_LAYER, { optional: true });
+	const provided = tooltipConfig.injectLayer().set;
+	return layer?.set.timeout ?? provided.timeout ?? layer?.defaults.timeout ?? BRN_TOOLTIP_GROUP_TIMEOUT;
+}
+
 @Injectable()
 export class BrnTooltipGroup implements OnDestroy {
 	private readonly _state = signal<BrnTooltipGroupState<BrnTooltipGroupMember>>(brnTooltipGroupCold());
 	private readonly _timers = new Map<BrnTooltipGroupTimer, ReturnType<typeof setTimeout>>();
-	private readonly _timeout =
-		inject(TOOLTIP_GROUP_LAYER, { optional: true })?.set.timeout ?? injectBrnTooltipConfig().timeout;
+	private readonly _timeout = injectGroupTimeout();
 	private readonly _zone = inject(NgZone);
 	public readonly warm = computed(() => brnTooltipGroupWarm(this._state(), this._context()));
 

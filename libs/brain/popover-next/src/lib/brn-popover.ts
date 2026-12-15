@@ -36,7 +36,7 @@ import {
 	brnSideInput,
 	brnSideOffsetInput,
 } from './brn-popover-inputs';
-import { brnPopoverForeignLayerMessage } from './brn-popover-messages';
+import { brnPopoverForeignOverrideMessage } from './brn-popover-messages';
 import { injectBrnPopoverReporter } from './brn-popover-observer';
 import { BRN_POPOVER_SURFACE, type BrnAnchor, BrnPopoverPositioning, brnModal } from './brn-popover-positioning';
 import { BrnPopoverRegistry } from './brn-popover-registry';
@@ -275,7 +275,7 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 
 	addOverride(override: BrnPopoverOverride, from: HTMLElement | Comment): void {
 		if (from !== this.element || this._settled) {
-			throw new Error(brnPopoverForeignLayerMessage(override.name));
+			throw new Error(brnPopoverForeignOverrideMessage(override.name));
 		}
 		brnCheckOverride(this._overrides(), override);
 		this._overrides.update((overrides) => [...overrides, override]);

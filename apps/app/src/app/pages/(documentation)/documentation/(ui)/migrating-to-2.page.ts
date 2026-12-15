@@ -159,8 +159,9 @@ const LIB_LABEL = { brain: 'brain', helm: 'helm', both: 'brain, helm' } as const
 			<spartan-section-sub-heading id="defaults">Defaults for a whole app</spartan-section-sub-heading>
 
 			<p class="${hlmP}">
-				A config provider sets defaults for everything below it. A nested provider inherits each key that it does not
-				set. The first of these that has a value wins:
+				The popover and the tooltip read their defaults from config providers. A provider sets defaults for everything
+				below it, and a nested provider inherits each key that it does not set. The first of these that has a value
+				wins:
 			</p>
 
 			<ol class="my-4 ml-6 list-decimal [&>li]:mt-2">
@@ -169,7 +170,6 @@ const LIB_LABEL = { brain: 'brain', helm: 'helm', both: 'brain, helm' } as const
 					the helm config, such as
 					<code class="${hlmCode}">provideHlmPopoverConfig</code>
 				</li>
-				<li>a side that follows from the structure, such as a submenu that opens beside its item</li>
 				<li>
 					the brain config, such as
 					<code class="${hlmCode}">provideBrnPopoverConfig</code>
@@ -202,6 +202,13 @@ const LIB_LABEL = { brain: 'brain', helm: 'helm', both: 'brain, helm' } as const
 				reads the config, and
 				<code class="${hlmCode}">injectLayer</code>
 				passes it on to a brain primitive.
+			</p>
+
+			<p class="${hlmP}">
+				The options that a directive passes to
+				<code class="${hlmCode}">injectBrnPopover</code>
+				win over every config, and only the input wins over them. Use them for a value that your component always needs.
+				Put a value that an app may change into a config instead.
 			</p>
 
 			<spartan-section-sub-heading id="primitives">Changes by primitive</spartan-section-sub-heading>

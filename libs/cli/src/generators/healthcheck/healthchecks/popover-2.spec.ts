@@ -316,7 +316,57 @@ describe('popover 2.0 healthcheck', () => {
 
 		expect(fixed).toContain(`const config: Partial<BrnPopoverConfig> = {`);
 		expect(fixed).toContain(`(value: BrnPopoverConfig) =>`);
+		expect(rowsFound(fixed)).toEqual(['sym-config-type']);
+	});
+
+	it('renames offsetX in a typed config object', async () => {
+		const file = 'libs/my-lib/src/typed-offset.ts';
+		tree.write(
+			file,
+			`import type { BrnPopoverConfig } from '@spartan-ng/brain/popover';
+			const offsetX = 1;
+			const a: BrnPopoverConfig = { align: 'start', offsetX: 4 };
+			const b: BrnPopoverConfig = { offsetX };
+			const other = { offsetX: 2 };
+			`,
+		);
+
+		await fix();
+		await fix();
+		const fixed = tree.read(file, 'utf-8') ?? '';
+
+		expect(fixed).toContain(`const a: Partial<BrnPopoverConfig> = { align: 'start', alignOffset: 4 };`);
+		expect(fixed).toContain(`const b: Partial<BrnPopoverConfig> = { alignOffset: offsetX };`);
+		expect(fixed).toContain(`const other = { offsetX: 2 };`);
 		expect(rowsFound(fixed)).toEqual([]);
+	});
+
+	it.each([
+		['an aliased import', `import { type BrnPopoverConfig as Config } from '@spartan-ng/brain/popover';`, ''],
+		['a type argument', '', `const map = new Map<string, BrnPopoverConfig>();`],
+		['a return type', '', `const make = (): BrnPopoverConfig => ({ align: 'start' });`],
+		['satisfies', '', `const config = { align: 'start' } satisfies BrnPopoverConfig;`],
+		['an array', '', `const configs: BrnPopoverConfig[] = [];`],
+		['a union', '', `let config: BrnPopoverConfig | null = null;`],
+		['a parameter', '', `const read = (value: BrnPopoverConfig) => value.align;`],
+	])('reports the config type that it does not change: %s', async (_form, imports, code) => {
+		const file = 'libs/my-lib/src/reported-config.ts';
+		const source = `${imports || `import type { BrnPopoverConfig } from '@spartan-ng/brain/popover';`}\n${code}\n`;
+		tree.write(file, source);
+
+		expect(rowsFound(source)).toEqual(['sym-config-type']);
+		await fix();
+		expect(tree.read(file, 'utf-8')).toBe(source);
+	});
+
+	it('does not report the plain import or a partial config type', () => {
+		expect(
+			rowsFound(`import {
+				type BrnPopoverConfig,
+			} from '@spartan-ng/brain/popover';
+			const config: Partial<BrnPopoverConfig> = {};
+			const configs: Array< Partial< BrnPopoverConfig > > = [];`),
+		).toEqual([]);
 	});
 
 	it('ignores the same names in a file that does not import the brain popover', () => {
