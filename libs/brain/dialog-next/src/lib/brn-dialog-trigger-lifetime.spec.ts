@@ -102,7 +102,7 @@ class DialogFromMenuDialogHost {
 }
 
 function openDialogs(): number {
-	return document.querySelectorAll('[brndialogcontent][data-open]').length;
+	return document.querySelectorAll('[brndialogpopup][data-open]').length;
 }
 
 describe.each(brnDialogChangeDetectionModes)(
