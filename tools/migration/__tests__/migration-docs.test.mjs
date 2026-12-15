@@ -9,6 +9,8 @@ import { fenceProblems } from '../../fence/fence-message.mjs';
 import {
 	BY,
 	DATA_FILE,
+	EXAMPLES_DIR,
+	EXAMPLES_OUT,
 	generate,
 	HEALTHCHECKS_DIR,
 	labelOf,
@@ -215,6 +217,35 @@ describe('migration docs: files', () => {
 
 			writeFileSync(file, written.replace("id: 'a'", "id: 'edited'"));
 			assert.equal(await run({ root, check: true }), true, 'a hand edit makes the file stale');
+		} finally {
+			rmSync(root, { recursive: true, force: true });
+		}
+	});
+
+	it('shows the files of an example, writes them for the health checks, and sees a changed one', async () => {
+		const root = workspace({ 'field-1x.json': map([row('a', 'method', 'agent', { example: 'part' })], 'field') });
+		const dir = path.join(root, EXAMPLES_DIR, 'field');
+		try {
+			assert.throws(
+				() => readPrimitives(root),
+				(error) => {
+					assert.match(error.message, /the row names the example "part", which is not there/);
+					assert.deepEqual(error.problems.flatMap(fenceProblems), []);
+					return true;
+				},
+			);
+			mkdirSync(dir, { recursive: true });
+			writeFileSync(path.join(dir, 'part.before.ts'), 'old();\n');
+			writeFileSync(path.join(dir, 'part.after.ts'), 'next();\n');
+			assert.deepEqual(readPrimitives(root)[0].rows[0].example, { before: 'old();\n', after: 'next();\n' });
+
+			await run({ root });
+			const written = JSON.parse(readFileSync(path.join(root, EXAMPLES_OUT, 'field-1x.json'), 'utf8'));
+			assert.deepEqual(written, { part: { before: 'old();\n', after: 'next();\n' } });
+			assert.equal(await run({ root, check: true }), false);
+
+			writeFileSync(path.join(dir, 'part.after.ts'), 'other();\n');
+			assert.equal(await run({ root, check: true }), true);
 		} finally {
 			rmSync(root, { recursive: true, force: true });
 		}

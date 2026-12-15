@@ -1,6 +1,7 @@
 import type { RouteMeta } from '@analogjs/router';
-import { Component, computed, signal } from '@angular/core';
+import { Component, computed, effect, signal, viewChildren } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { Code } from '@spartan-ng/app/app/shared/code/code';
 import { MainSection } from '@spartan-ng/app/app/shared/layout/main-section';
 import { PageBottomNav } from '@spartan-ng/app/app/shared/layout/page-bottom-nav/page-bottom-nav';
 import { PageBottomNavLink } from '@spartan-ng/app/app/shared/layout/page-bottom-nav/page-bottom-nav-link';
@@ -46,6 +47,7 @@ const LIB_LABEL = { brain: 'brain', helm: 'helm', both: 'brain, helm' } as const
 @Component({
 	selector: 'spartan-migrating-to-2',
 	imports: [
+		Code,
 		MainSection,
 		SectionIntro,
 		PageBottomNav,
@@ -268,6 +270,19 @@ const LIB_LABEL = { brain: 'brain', helm: 'helm', both: 'brain, helm' } as const
 											<span class="text-muted-foreground block text-xs">{{ _libLabel[row.lib] }}</span>
 										</td>
 									</tr>
+									@if (row.example; as example) {
+										<tr hlmTr [attr.data-by]="row.by">
+											<td hlmTd colspan="4" class="whitespace-normal">
+												<details [attr.data-example]="row.id">
+													<summary class="cursor-pointer font-medium">Code: {{ row.from }}</summary>
+													<p class="my-2">1.x</p>
+													<spartan-code [code]="example.before" />
+													<p class="my-2">2.0</p>
+													<spartan-code [code]="example.after" />
+												</details>
+											</td>
+										</tr>
+									}
 								}
 							</tbody>
 						</table>
@@ -302,6 +317,8 @@ export default class MigratingTo2Page {
 		]),
 	) as Record<MigrationBy, number>;
 
+	private readonly _codes = viewChildren(Code);
+
 	/** Which rows the tables show, by who acts. */
 	public readonly filter = signal<Filter>('all');
 
@@ -317,4 +334,11 @@ export default class MigratingTo2Page {
 			visible: filter === 'all' ? primitive.rows : primitive.rows.filter((row) => row.by === filter),
 		}));
 	});
+
+	constructor() {
+		// The examples are parts, not demos: there is nothing to open in StackBlitz.
+		effect(() => {
+			for (const code of this._codes()) code.suppressStackblitzButton();
+		});
+	}
 }

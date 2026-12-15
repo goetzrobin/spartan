@@ -20,6 +20,8 @@ export type MigrationRow = {
 	by: MigrationBy;
 	note: string;
 	step?: string;
+	/** The same part in 1.x and in 2.0. Both files are compiled and tested. */
+	example?: { before: string; after: string };
 };
 
 export type MigrationPrimitive = {
@@ -870,10 +872,10 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				kind: 'export',
 				lib: 'brain',
 				from: 'BrnFieldControl is a host directive that reads NgControl and exposes controlState, errors, dirty, invalid, spartanInvalid, touched and ngControl',
-				to: 'BrnFieldBinding is the host directive of a control: field.facts() has disabled, touched, dirty, valid, filled and focused; forms() has what the forms adapter observed (status, touched, dirty, submitted, errors); invalid() is the shown invalid state',
+				to: 'BrnFieldBinding is the host directive of a control: field.facts() has disabled, touched, dirty, valid, filled and focused; forms() has what the forms adapter observed (status, touched, dirty, submitted, errors); control().invalid is the shown invalid state',
 				by: 'agent',
 				note: "BrnFieldControl is now the name of the native text control, Base UI's Field.Control.",
-				step: 'Replace hostDirectives: [BrnFieldControl] with [BrnFieldBinding] and read binding.field.facts(), binding.forms() and binding.invalid(). A native input uses BrnFieldControl (input[brnFieldControl]) or BrnInput instead.',
+				step: 'Replace hostDirectives: [BrnFieldControl] with [BrnFieldBinding] and read binding.field.facts(), binding.forms() and binding.control().invalid. A native input uses BrnFieldControl (input[brnFieldControl]) or BrnInput instead.',
 			},
 			{
 				id: 'brn-field-a11y-service',
@@ -882,8 +884,72 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				from: 'BrnFieldA11yService with registerDescription, unregisterDescription, registerError, unregisterError and describedBy',
 				to: null,
 				by: 'agent',
-				note: 'The ids live in the labelable model of the field (or of a brnFieldItem).',
-				step: 'Use brnFieldDescription and brnFieldError; they register themselves. A custom part sends message-registered / message-unregistered to the BRN_LABELABLE ref and a control reads binding.describedBy(ownIds).',
+				note: 'Most parts need no service: BrnFieldDescription and BrnFieldError register themselves, and BrnFieldBinding reads the ids. The ids live in the labelable model of the field (or of a brnFieldItem).',
+				step: 'Look at which member the code uses: registerDescription is row register-description, registerError is row register-error, describedBy is row described-by. Row own-message is for a part none of them fits.',
+			},
+			{
+				id: 'register-description',
+				kind: 'method',
+				lib: 'brain',
+				from: 'a part calls registerDescription and unregisterDescription',
+				to: 'the part hosts BrnFieldDescription, which registers the id, follows it when it changes and removes it on destroy',
+				by: 'agent',
+				note: "If the text is a description only some of the time, use row own-message with { kind: 'description', id }.",
+				step: "Add BrnFieldDescription to hostDirectives with inputs: ['id']. It keeps the id input for consumers, sets the id attribute, and makes an id when none is given. Delete the service, the effect, the stored id, ngOnDestroy, the id input with its default, and the id host binding. Keep everything else. Where the class or a template reference reads id(), write readonly id = inject(BrnFieldDescription).descriptionId, a Signal<string>.",
+				example: {
+					before:
+						"import { Directive, effect, inject, input, type OnDestroy } from '@angular/core';\nimport { BrnFieldA11yService } from '@spartan-ng/brain/field';\n\nlet nextId = 0;\n\n@Directive({\n\tselector: '[spartanHint]',\n\thost: { class: 'spartan-hint', '[attr.id]': 'id()' },\n})\nexport class Hint implements OnDestroy {\n\tprivate readonly _a11y = inject(BrnFieldA11yService, { optional: true });\n\tprivate _registeredId: string | null = null;\n\n\tpublic readonly id = input(`spartan-hint-${nextId++}`);\n\n\tprivate readonly _registration = effect(() => {\n\t\tconst id = this.id();\n\t\tif (this._registeredId !== null) this._a11y?.unregisterDescription(this._registeredId);\n\t\tthis._a11y?.registerDescription(id);\n\t\tthis._registeredId = id;\n\t});\n\n\tngOnDestroy(): void {\n\t\tthis._registration.destroy();\n\t\tif (this._registeredId !== null) this._a11y?.unregisterDescription(this._registeredId);\n\t}\n}\n",
+					after:
+						"import { Directive } from '@angular/core';\nimport { BrnFieldDescription } from '@spartan-ng/brain/field-next';\n\n@Directive({\n\tselector: '[spartanHint]',\n\thostDirectives: [{ directive: BrnFieldDescription, inputs: ['id'] }],\n\thost: { class: 'spartan-hint' },\n})\nexport class Hint {}\n",
+				},
+			},
+			{
+				id: 'register-error',
+				kind: 'method',
+				lib: 'brain',
+				from: 'a component calls registerError and unregisterError',
+				to: 'an element with brnFieldError in the template of the component, which shows and registers the error itself',
+				by: 'agent',
+				note: 'Without projected content it renders the messages of the errors.',
+				step: "Put brnFieldError on an element in the template and BrnFieldError in imports; it is a component, so it cannot be a host directive. It hides itself and its content, and makes an id when [id] is null. Move role, data attributes and classes from the host to that element. On the host, set '[attr.id]': 'null' so the id is not there twice, and style: 'display: contents'. Pass the class of the consumer on through an input named class (merge it with hlm() if the part used classes() or hlm()). Bind [match] to the validator key (undefined means any error). [forceShow]=\"true\" shows the error whatever the control says. Outside a field it stays hidden: if the 1.x part shows there, bind [forceShow] to inject(BRN_FIELD, { optional: true }) === null as well (BRN_FIELD is in the same entry point). Delete the service, BrnField, the shown state, the effect, the stored id, ngOnDestroy and the generated id.",
+				example: {
+					before:
+						"import { ChangeDetectionStrategy, Component, computed, effect, inject, input, type OnDestroy } from '@angular/core';\nimport { BrnField, BrnFieldA11yService } from '@spartan-ng/brain/field';\n\nlet nextId = 0;\n\n@Component({\n\tselector: 'spartan-error',\n\tchangeDetection: ChangeDetectionStrategy.OnPush,\n\thost: { class: 'spartan-error', role: 'alert', '[attr.id]': 'id()', '[hidden]': '!_shown()' },\n\ttemplate: `\n\t\t@if (_shown()) {\n\t\t\t<ng-content />\n\t\t}\n\t`,\n})\nexport class FieldMessage implements OnDestroy {\n\tprivate readonly _field = inject(BrnField);\n\tprivate readonly _a11y = inject(BrnFieldA11yService);\n\tprivate _registeredId: string | null = null;\n\n\tpublic readonly id = input(`spartan-error-${nextId++}`);\n\tpublic readonly validator = input<string>();\n\n\tprotected readonly _shown = computed(() => {\n\t\tif (!this._field.controlState()?.spartanInvalid) return false;\n\t\tconst errors = this._field.errors() ?? {};\n\t\tconst validator = this.validator();\n\t\treturn validator ? validator in errors : Object.keys(errors).length > 0;\n\t});\n\n\tprivate readonly _registration = effect(() => {\n\t\tconst id = this.id();\n\t\tconst shown = this._shown();\n\t\tif (this._registeredId !== null) this._a11y.unregisterError(this._registeredId);\n\t\tthis._registeredId = shown ? id : null;\n\t\tif (shown) this._a11y.registerError(id);\n\t});\n\n\tngOnDestroy(): void {\n\t\tthis._registration.destroy();\n\t\tif (this._registeredId !== null) this._a11y.unregisterError(this._registeredId);\n\t}\n}\n",
+					after:
+						"import { ChangeDetectionStrategy, Component, input } from '@angular/core';\nimport { BrnFieldError } from '@spartan-ng/brain/field-next';\n\n@Component({\n\tselector: 'spartan-error',\n\timports: [BrnFieldError],\n\tchangeDetection: ChangeDetectionStrategy.OnPush,\n\thost: { style: 'display: contents', '[attr.id]': 'null' },\n\ttemplate: `\n\t\t<div brnFieldError role=\"alert\" [class]=\"'spartan-error ' + class()\" [id]=\"id()\" [match]=\"validator()\">\n\t\t\t<ng-content />\n\t\t</div>\n\t`,\n})\nexport class FieldMessage {\n\tpublic readonly class = input('');\n\tpublic readonly id = input<string | null>(null);\n\tpublic readonly validator = input<string>();\n}\n",
+				},
+			},
+			{
+				id: 'described-by',
+				kind: 'method',
+				lib: 'brain',
+				from: 'a control reads describedBy from the service for its aria-describedby',
+				to: 'BrnFieldBinding as a host directive, and describedBy(ownIds)',
+				by: 'agent',
+				note: 'describedBy is a method here, not a signal. It merges the own ids with the ids of the descriptions and of the shown errors, without doubles, and returns null when there are none.',
+				step: 'Add BrnFieldBinding to hostDirectives (in place of the 1.x BrnFieldControl, if it is there), inject it, and read binding.describedBy(ownIds) in a computed. ownIds is one string, with spaces between the ids, or null. The own ids come first, then the ids of the field; without a field you get the own ids back. BrnFieldBinding sets no attribute on the host.',
+				example: {
+					before:
+						"import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';\nimport { BrnFieldA11yService } from '@spartan-ng/brain/field';\n\n@Component({\n\tselector: 'spartan-color-picker',\n\tchangeDetection: ChangeDetectionStrategy.OnPush,\n\thost: { '[attr.aria-describedby]': 'null' },\n\ttemplate: `\n\t\t<button type=\"button\" [attr.aria-describedby]=\"_describedBy()\">Pick a color</button>\n\t`,\n})\nexport class ColorPicker {\n\tprivate readonly _a11y = inject(BrnFieldA11yService, { optional: true });\n\n\tpublic readonly ariaDescribedby = input<string | null>(null, { alias: 'aria-describedby' });\n\n\tprotected readonly _describedBy = computed(\n\t\t() => [this.ariaDescribedby(), this._a11y?.describedBy()].filter(Boolean).join(' ') || null,\n\t);\n}\n",
+					after:
+						"import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';\nimport { BrnFieldBinding } from '@spartan-ng/brain/field-next';\n\n@Component({\n\tselector: 'spartan-color-picker',\n\tchangeDetection: ChangeDetectionStrategy.OnPush,\n\thostDirectives: [BrnFieldBinding],\n\thost: { '[attr.aria-describedby]': 'null' },\n\ttemplate: `\n\t\t<button type=\"button\" [attr.aria-describedby]=\"_describedBy()\">Pick a color</button>\n\t`,\n})\nexport class ColorPicker {\n\tprivate readonly _binding = inject(BrnFieldBinding);\n\n\tpublic readonly ariaDescribedby = input<string | null>(null, { alias: 'aria-describedby' });\n\n\tprotected readonly _describedBy = computed(() => this._binding.describedBy(this.ariaDescribedby()));\n}\n",
+				},
+			},
+			{
+				id: 'own-message',
+				kind: 'method',
+				lib: 'brain',
+				from: 'a directive or a service calls registerError, or one part is a description at one time and an error at another',
+				to: 'BRN_LABELABLE with message-registered and message-unregistered',
+				by: 'agent',
+				note: 'The message only carries the id. Keep the element hidden or visible yourself.',
+				step: "For an error in a directive or a service, or for one part (a component too) that is a description at one time and an error at another. A part that is always a description hosts BrnFieldDescription instead, and an error in a component uses brnFieldError. Inject BRN_LABELABLE, which the 2.x field provides (optional: true gives null outside a field). In an effect, send message-registered with message { kind: 'error', id, shown } or { kind: 'description', id }, also while the error is hidden: only an error with shown: true is in aria-describedby. Use shown: true for an error that is always visible. Send message-unregistered with the same id in onCleanup, which runs before each new run of the effect and on destroy.",
+				example: {
+					before:
+						"import { computed, Directive, effect, inject, input, type OnDestroy } from '@angular/core';\nimport { BrnFieldA11yService } from '@spartan-ng/brain/field';\n\n@Directive({\n\tselector: '[spartanServerError]',\n\thost: { role: 'alert', '[id]': 'id()', '[hidden]': '!_shown()', '[textContent]': 'message()' },\n})\nexport class ServerError implements OnDestroy {\n\tprivate readonly _a11y = inject(BrnFieldA11yService, { optional: true });\n\tprivate _registeredId: string | null = null;\n\n\tpublic readonly id = input.required<string>();\n\tpublic readonly message = input<string | null>(null);\n\n\tprotected readonly _shown = computed(() => this.message() !== null);\n\n\tprivate readonly _registration = effect(() => {\n\t\tconst id = this.id();\n\t\tconst shown = this._shown();\n\t\tif (this._registeredId !== null) this._a11y?.unregisterError(this._registeredId);\n\t\tthis._registeredId = shown ? id : null;\n\t\tif (shown) this._a11y?.registerError(id);\n\t});\n\n\tngOnDestroy(): void {\n\t\tthis._registration.destroy();\n\t\tif (this._registeredId !== null) this._a11y?.unregisterError(this._registeredId);\n\t}\n}\n",
+					after:
+						"import { computed, Directive, effect, inject, input } from '@angular/core';\nimport { BRN_LABELABLE } from '@spartan-ng/brain/field-next';\n\n@Directive({\n\tselector: '[spartanServerError]',\n\thost: { role: 'alert', '[id]': 'id()', '[hidden]': '!_shown()', '[textContent]': 'message()' },\n})\nexport class ServerError {\n\tprivate readonly _labelable = inject(BRN_LABELABLE, { optional: true });\n\n\tpublic readonly id = input.required<string>();\n\tpublic readonly message = input<string | null>(null);\n\n\tprotected readonly _shown = computed(() => this.message() !== null);\n\n\tconstructor() {\n\t\teffect((onCleanup) => {\n\t\t\tconst id = this.id();\n\t\t\tthis._labelable?.send({ type: 'message-registered', message: { kind: 'error', id, shown: this._shown() } });\n\t\t\tonCleanup(() => this._labelable?.send({ type: 'message-unregistered', id }));\n\t\t});\n\t}\n}\n",
+				},
 			},
 			{
 				id: 'brn-labelable',
@@ -892,8 +958,14 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				from: 'BrnLabelable, provideBrnLabelable and injectBrnLabelable let a control give the field label its id',
 				to: null,
 				by: 'agent',
-				note: 'The field model now gives the label the id of its control, so a control no longer registers itself.',
-				step: "Add BrnFieldBinding as a host directive and send control-id-registered with the control's id to binding.labelable (the BRN_LABELABLE ref), control-id-unregistered on destroy. Controls on BrnFormControl and BrnFieldControl do this already.",
+				note: 'The id of the control is what the label of the field points its for at. Controls on BrnFormControl, BrnFieldControl, BrnInput and BrnTextarea do this already.',
+				step: 'Add BrnFieldBinding to hostDirectives in place of the 1.x BrnFieldControl, and delete provideBrnLabelable and the BrnLabelable type. Send control-id-registered with the id of the focusable element in an effect, and control-id-unregistered in onCleanup. A part that only read the id through injectBrnLabelable reads inject(BRN_LABELABLE, { optional: true })?.controlId().',
+				example: {
+					before:
+						"import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';\nimport { BrnFieldControl, type BrnLabelable, provideBrnLabelable } from '@spartan-ng/brain/field';\n\nlet nextId = 0;\n\n@Component({\n\tselector: 'spartan-stepper',\n\tproviders: [provideBrnLabelable(Stepper)],\n\tchangeDetection: ChangeDetectionStrategy.OnPush,\n\thostDirectives: [BrnFieldControl],\n\ttemplate: `\n\t\t<button type=\"button\" [id]=\"labelableId()\">Add one</button>\n\t`,\n})\nexport class Stepper implements BrnLabelable {\n\tpublic readonly inputId = input(`spartan-stepper-${nextId++}`);\n\tpublic readonly labelableId = computed(() => `${this.inputId()}-button`);\n}\n",
+					after:
+						"import { ChangeDetectionStrategy, Component, computed, effect, inject, input } from '@angular/core';\nimport { BrnFieldBinding } from '@spartan-ng/brain/field-next';\n\nlet nextId = 0;\n\n@Component({\n\tselector: 'spartan-stepper',\n\tchangeDetection: ChangeDetectionStrategy.OnPush,\n\thostDirectives: [BrnFieldBinding],\n\ttemplate: `\n\t\t<button type=\"button\" [id]=\"_buttonId()\">Add one</button>\n\t`,\n})\nexport class Stepper {\n\tprivate readonly _binding = inject(BrnFieldBinding);\n\n\tpublic readonly inputId = input(`spartan-stepper-${nextId++}`);\n\tprotected readonly _buttonId = computed(() => `${this.inputId()}-button`);\n\n\tconstructor() {\n\t\tconst { labelable, source } = this._binding;\n\t\teffect((onCleanup) => {\n\t\t\tlabelable?.send({ type: 'control-id-registered', source, id: this._buttonId() });\n\t\t\tonCleanup(() => labelable?.send({ type: 'control-id-unregistered', source }));\n\t\t});\n\t}\n}\n",
+				},
 			},
 			{
 				id: 'brn-field-registration',

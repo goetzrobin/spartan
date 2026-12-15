@@ -1,6 +1,7 @@
 import { readJson, type Tree, updateJson, writeJson } from '@nx/devkit';
 import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
 import { HealthcheckSeverity, HealthcheckStatus } from '../healthchecks';
+import fieldExamples from '../migrations/examples/field-1x.json';
 import fieldMap from '../migrations/field-1x.json';
 import formsMap from '../migrations/forms-1x.json';
 import inputMap from '../migrations/input-1x.json';
@@ -549,6 +550,105 @@ describe('field, forms, label, input and textarea healthcheck', () => {
 			expect(await rewrite(component([FIELD_IMPORT, forms], code))).toBe(
 				component([`import { BrnField } from '@spartan-ng/brain/field-next';`, forms], code),
 			);
+		});
+	});
+
+	describe('BrnFieldA11yService and BrnLabelable: the recipe follows from the members that are used', () => {
+		const A11Y = `import { BrnFieldA11yService } from '@spartan-ng/brain/field';`;
+		const recipes = (imports: string, body: string) =>
+			analyzeFieldFile(COMPONENT, component([imports], body)).findings.filter(
+				({ found, rows }) => !found.startsWith('import from') && !rows.includes('field-1x:brn-field-a11y-service'),
+			);
+		const rowsOf = (imports: string, body: string) => recipes(imports, body).map(({ rows, line }) => [...rows, line]);
+		const part = (decorator: string, use: string) =>
+			`@${decorator}({ selector: 'x' })\nexport class Part {\n\tprivate readonly _a11y = inject(BrnFieldA11yService, { optional: true });\n\trun() { ${use}; }\n}`;
+
+		it.each([
+			['Directive', `this._a11y?.registerDescription('a')`, [['field-1x:register-description', 6]]],
+			['Component', `this._a11y!.unregisterDescription('a')`, [['field-1x:register-description', 6]]],
+			['Component', `const a11y = this._a11y; a11y?.registerError('a')`, [['field-1x:register-error', 6]]],
+			['Directive', `this._a11y?.registerError('a')`, [['field-1x:own-message', 6]]],
+			[
+				'Component',
+				`this._a11y?.registerError('a'); this._a11y?.registerDescription('a')`,
+				[['field-1x:own-message', 6]],
+			],
+			['Component', `this._a11y?.describedBy()`, [['field-1x:described-by', 6]]],
+			[
+				'Component',
+				`this._a11y?.registerDescription('a'); this._a11y?.describedBy()`,
+				[
+					['field-1x:register-description', 6],
+					['field-1x:described-by', 6],
+				],
+			],
+		])('in a @%s, %s', (decorator, use, expected) => {
+			expect(rowsOf(A11Y, part(decorator, use))).toEqual(expected);
+		});
+
+		it('through a constructor parameter, and not through a member of something else', () => {
+			expect(
+				rowsOf(
+					A11Y,
+					`@Component({})\nexport class Part {\n\tconstructor(private readonly a11y: BrnFieldA11yService) {}\n\trun() { this.other.registerError('a'); this.a11y.describedBy(); }\n}`,
+				),
+			).toEqual([['field-1x:described-by', 6]]);
+		});
+
+		it('reports each class with its own case, and an example once for a file', () => {
+			const two = `${part('Directive', `this._a11y?.registerDescription('a')`)}\n${part('Directive', `this._a11y?.registerDescription('b')`)}`;
+			const found = recipes(A11Y, two);
+			expect(found.map(({ line }) => line)).toEqual([6, 11]);
+			expect(found[0].example).toContain(fieldExamples['register-description'].after.trimEnd());
+			expect(found[1].example).toBeUndefined();
+			expect(found[1].text).toContain('The example is in the report of the first use in this file.');
+		});
+
+		it('prints every recipe when the use is not clear', () => {
+			const found = recipes(A11Y, `export const providers = [BrnFieldA11yService];`);
+			expect(found.map(({ rows }) => rows[0])).toEqual([
+				'field-1x:register-description',
+				'field-1x:register-error',
+				'field-1x:described-by',
+				'field-1x:brn-labelable',
+				'field-1x:own-message',
+			]);
+			for (const { text, example } of found) {
+				expect(text).toMatch(/^The use is not clear\. This recipe fits where /);
+				expect(example).toBeDefined();
+			}
+		});
+
+		it('gives BrnLabelable, provideBrnLabelable and injectBrnLabelable one recipe', () => {
+			expect(
+				rowsOf(
+					`import { BrnLabelable, injectBrnLabelable, provideBrnLabelable } from '@spartan-ng/brain/field';`,
+					`@Component({ providers: [provideBrnLabelable(Part)] })\nexport class Part implements BrnLabelable { up = injectBrnLabelable(); }`,
+				).filter(([row]) => row === 'field-1x:brn-labelable'),
+			).toContainEqual(['field-1x:brn-labelable', 3]);
+		});
+
+		it('prints the step, the import line and the published code, points at it from the import, and changes nothing', async () => {
+			const text = component([A11Y], part('Directive', `this._a11y?.registerDescription('a')`));
+			tree.write(COMPONENT, text);
+			const details = (await run()).issues?.map((issue) => issue.details) ?? [];
+			const { before, after } = fieldExamples['register-description'];
+
+			expect(details).toContainEqual(
+				expect.stringContaining('It is gone in 2.0. Follow the recipe reported for line 6, then remove the import.'),
+			);
+			const recipe = details.find((detail) => detail.includes('[field-1x:register-description]'));
+			expect(recipe).toMatch(new RegExp(`^${COMPONENT}:6 registerDescription in Part: Add BrnFieldDescription to`));
+			expect(recipe).toContain(
+				`Import in 2.0: import { BrnFieldDescription } from '@spartan-ng/brain/field-next';\n\nExample, 1.x:\n\n${before}\nThe same part in 2.0:\n\n${after}`,
+			);
+			expect(await fix()).toBe(text);
+			expect(applied()).toBeUndefined();
+		});
+
+		it('asks to remove an import that is not used', () => {
+			const { findings } = analyzeFieldFile(COMPONENT, component([A11Y]));
+			expect(findings.map(({ text }) => text)).toContainEqual(expect.stringContaining('remove the import'));
 		});
 	});
 

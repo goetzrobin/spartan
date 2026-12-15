@@ -149,9 +149,9 @@
 			"kind": "export",
 			"lib": "brain",
 			"from": "BrnFieldControl is a host directive that reads NgControl and exposes controlState, errors, dirty, invalid, spartanInvalid, touched and ngControl",
-			"to": "BrnFieldBinding is the host directive of a control: field.facts() has disabled, touched, dirty, valid, filled and focused; forms() has what the forms adapter observed (status, touched, dirty, submitted, errors); invalid() is the shown invalid state",
+			"to": "BrnFieldBinding is the host directive of a control: field.facts() has disabled, touched, dirty, valid, filled and focused; forms() has what the forms adapter observed (status, touched, dirty, submitted, errors); control().invalid is the shown invalid state",
 			"by": "agent",
-			"step": "Replace hostDirectives: [BrnFieldControl] with [BrnFieldBinding] and read binding.field.facts(), binding.forms() and binding.invalid(). A native input uses BrnFieldControl (input[brnFieldControl]) or BrnInput instead.",
+			"step": "Replace hostDirectives: [BrnFieldControl] with [BrnFieldBinding] and read binding.field.facts(), binding.forms() and binding.control().invalid. A native input uses BrnFieldControl (input[brnFieldControl]) or BrnInput instead.",
 			"note": "BrnFieldControl is now the name of the native text control, Base UI's Field.Control."
 		},
 		{
@@ -161,8 +161,52 @@
 			"from": "BrnFieldA11yService with registerDescription, unregisterDescription, registerError, unregisterError and describedBy",
 			"to": null,
 			"by": "agent",
-			"step": "Use brnFieldDescription and brnFieldError; they register themselves. A custom part sends message-registered / message-unregistered to the BRN_LABELABLE ref and a control reads binding.describedBy(ownIds).",
-			"note": "The ids live in the labelable model of the field (or of a brnFieldItem)."
+			"step": "Look at which member the code uses: registerDescription is row register-description, registerError is row register-error, describedBy is row described-by. Row own-message is for a part none of them fits.",
+			"note": "Most parts need no service: BrnFieldDescription and BrnFieldError register themselves, and BrnFieldBinding reads the ids. The ids live in the labelable model of the field (or of a brnFieldItem)."
+		},
+		{
+			"id": "register-description",
+			"kind": "method",
+			"lib": "brain",
+			"from": "a part calls registerDescription and unregisterDescription",
+			"to": "the part hosts BrnFieldDescription, which registers the id, follows it when it changes and removes it on destroy",
+			"by": "agent",
+			"step": "Add BrnFieldDescription to hostDirectives with inputs: ['id']. It keeps the id input for consumers, sets the id attribute, and makes an id when none is given. Delete the service, the effect, the stored id, ngOnDestroy, the id input with its default, and the id host binding. Keep everything else. Where the class or a template reference reads id(), write readonly id = inject(BrnFieldDescription).descriptionId, a Signal<string>.",
+			"note": "If the text is a description only some of the time, use row own-message with { kind: 'description', id }.",
+			"example": "register-description"
+		},
+		{
+			"id": "register-error",
+			"kind": "method",
+			"lib": "brain",
+			"from": "a component calls registerError and unregisterError",
+			"to": "an element with brnFieldError in the template of the component, which shows and registers the error itself",
+			"by": "agent",
+			"step": "Put brnFieldError on an element in the template and BrnFieldError in imports; it is a component, so it cannot be a host directive. It hides itself and its content, and makes an id when [id] is null. Move role, data attributes and classes from the host to that element. On the host, set '[attr.id]': 'null' so the id is not there twice, and style: 'display: contents'. Pass the class of the consumer on through an input named class (merge it with hlm() if the part used classes() or hlm()). Bind [match] to the validator key (undefined means any error). [forceShow]=\"true\" shows the error whatever the control says. Outside a field it stays hidden: if the 1.x part shows there, bind [forceShow] to inject(BRN_FIELD, { optional: true }) === null as well (BRN_FIELD is in the same entry point). Delete the service, BrnField, the shown state, the effect, the stored id, ngOnDestroy and the generated id.",
+			"note": "Without projected content it renders the messages of the errors.",
+			"example": "register-error"
+		},
+		{
+			"id": "described-by",
+			"kind": "method",
+			"lib": "brain",
+			"from": "a control reads describedBy from the service for its aria-describedby",
+			"to": "BrnFieldBinding as a host directive, and describedBy(ownIds)",
+			"by": "agent",
+			"step": "Add BrnFieldBinding to hostDirectives (in place of the 1.x BrnFieldControl, if it is there), inject it, and read binding.describedBy(ownIds) in a computed. ownIds is one string, with spaces between the ids, or null. The own ids come first, then the ids of the field; without a field you get the own ids back. BrnFieldBinding sets no attribute on the host.",
+			"note": "describedBy is a method here, not a signal. It merges the own ids with the ids of the descriptions and of the shown errors, without doubles, and returns null when there are none.",
+			"example": "described-by"
+		},
+		{
+			"id": "own-message",
+			"kind": "method",
+			"lib": "brain",
+			"from": "a directive or a service calls registerError, or one part is a description at one time and an error at another",
+			"to": "BRN_LABELABLE with message-registered and message-unregistered",
+			"by": "agent",
+			"step": "For an error in a directive or a service, or for one part (a component too) that is a description at one time and an error at another. A part that is always a description hosts BrnFieldDescription instead, and an error in a component uses brnFieldError. Inject BRN_LABELABLE, which the 2.x field provides (optional: true gives null outside a field). In an effect, send message-registered with message { kind: 'error', id, shown } or { kind: 'description', id }, also while the error is hidden: only an error with shown: true is in aria-describedby. Use shown: true for an error that is always visible. Send message-unregistered with the same id in onCleanup, which runs before each new run of the effect and on destroy.",
+			"note": "The message only carries the id. Keep the element hidden or visible yourself.",
+			"example": "own-message"
 		},
 		{
 			"id": "brn-field-control-described-by",
@@ -180,8 +224,9 @@
 			"from": "BrnLabelable, provideBrnLabelable and injectBrnLabelable let a control give the field label its id",
 			"to": null,
 			"by": "agent",
-			"note": "The field model now gives the label the id of its control, so a control no longer registers itself.",
-			"step": "Add BrnFieldBinding as a host directive and send control-id-registered with the control's id to binding.labelable (the BRN_LABELABLE ref), control-id-unregistered on destroy. Controls on BrnFormControl and BrnFieldControl do this already."
+			"note": "The id of the control is what the label of the field points its for at. Controls on BrnFormControl, BrnFieldControl, BrnInput and BrnTextarea do this already.",
+			"step": "Add BrnFieldBinding to hostDirectives in place of the 1.x BrnFieldControl, and delete provideBrnLabelable and the BrnLabelable type. Send control-id-registered with the id of the focusable element in an effect, and control-id-unregistered in onCleanup. A part that only read the id through injectBrnLabelable reads inject(BRN_LABELABLE, { optional: true })?.controlId().",
+			"example": "label-target"
 		},
 		{
 			"id": "brn-field-registration",

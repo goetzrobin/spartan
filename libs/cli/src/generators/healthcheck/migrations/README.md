@@ -273,6 +273,12 @@ The health check in `../healthchecks/field-2.ts` (and the `migrate-field-forms` 
   `input` or a `textarea`, `hlmInput` on an element other than those and a `select`, and `brnTextarea` and `hlmTextarea` on an element other than a `textarea`, are
   reported. Only template text is read: external templates, and the literals of `template` in a `@Component`
   decorator, without HTML comments.
+- `BrnFieldA11yService` and `BrnLabelable` have no counterpart, and what replaces them depends on what the code
+  does. `../utils/field-recipes.ts` finds that from the members a class uses, and the report prints the step of that
+  row, the 2.0 import and the code before and after: `field-1x:register-description`, `field-1x:register-error`
+  (in a component), `field-1x:described-by`, `field-1x:brn-labelable` and `field-1x:own-message` (an error in a
+  directive or a service, or both registers in one class). Where the use is not clear, every recipe is printed. The
+  code is in `apps/app/src/migration-examples/field`: see [Examples](#examples).
 - `forms-1x:value-accessor-types`: `ChangeFn` and `TouchFn` become `BrnFormControlChangeFn` and
   `BrnFormControlTouchFn` from `form-control-next`.
 - `field-1x:show-on-dirty` and `forms-1x:show-on-dirty`: `provideErrorStateMatcher(ShowOnDirtyErrorStateMatcher)`
@@ -360,6 +366,13 @@ What is still a guess:
   `components.json` style when it matched several).
 - A copy that is a released helm file is taken as unchanged even if the user changed it and changed it
   back, or replaced a file with one from another release on purpose.
+
+## Examples
+
+A row can name an `example`. Its code is `<example>.before.ts` and `<example>.after.ts` in
+`apps/app/src/migration-examples/<component>`, and the spec next to them renders both: the 1.x file on 1.x and the
+2.0 file on 2.0. `pnpm migration-docs` copies the text to `examples/<component>-1x.json`, which the health check
+prints, and to the data of the docs page. Change the `.ts` files, never the copies.
 
 ## The docs page
 

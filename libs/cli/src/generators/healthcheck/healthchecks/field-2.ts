@@ -2,11 +2,13 @@ import { type Tree, visitNotIgnoredFiles } from '@nx/devkit';
 import ts from 'typescript';
 import { getComponentsPath } from '../../../utils/config';
 import { type Healthcheck, HealthcheckSeverity } from '../healthchecks';
+import fieldExamples from '../migrations/examples/field-1x.json';
 import fieldMap from '../migrations/field-1x.json';
 import formsMap from '../migrations/forms-1x.json';
 import inputMap from '../migrations/input-1x.json';
 import labelMap from '../migrations/label-1x.json';
 import textareaMap from '../migrations/textarea-1x.json';
+import { type FieldRecipe, fieldRecipeUses } from '../utils/field-recipes';
 import {
 	isRewriteReleased,
 	type Rewrite,
@@ -25,6 +27,8 @@ interface MigrationRow {
 	by: string;
 	note?: string;
 	step?: string;
+	/** The name of its code in `migrations/examples`. */
+	example?: string;
 }
 
 /** A row of one of the five maps, written `<map>:<row id>`, for example `field-1x:entry-points`. */
@@ -71,6 +75,8 @@ export interface FieldFinding {
 	 * (a custom ErrorStateMatcher), or there is nothing the health check could find to change.
 	 */
 	advisory: boolean;
+	/** Code that shows the change, printed below the finding. */
+	example?: string;
 }
 
 /** A file with the imports and re-exports that hold it on 1.x. */
@@ -628,13 +634,58 @@ export function analyzeFieldFile(
 		added.push({ target: FIELD_NEXT, text: PROVIDE_CONFIG });
 	}
 
+	const a11yNames = ['BrnFieldA11yService'];
+	const labelableNames = ['BrnLabelable', 'provideBrnLabelable', 'injectBrnLabelable'];
+	const recipeUses = (() => {
+		const brainField = connected
+			.filter(({ module }) => module === `${BRAIN}/field`)
+			.flatMap(({ names }) => names ?? []);
+		const refsTo = (names: string[]) =>
+			brainField
+				.filter(({ imported }) => names.includes(imported))
+				.flatMap(({ local }) => refs(local))
+				.sort((a, b) => a.getStart() - b.getStart());
+		return fieldRecipeUses(source, refsTo(a11yNames), refsTo(labelableNames));
+	})();
+	for (const [index, { recipe, node, found, clear }] of recipeUses.entries()) {
+		const row: FieldRowRef = `field-1x:${recipe}`;
+		const shown = recipeUses.findIndex((use) => use.recipe === recipe) !== index;
+		add({
+			rows: [row],
+			line: line(node),
+			found,
+			text: [
+				...(clear ? [] : [`The use is not clear. This recipe fits where ${fieldRow(row)?.from}.`]),
+				step(row),
+				...(shown ? ['The example is in the report of the first use in this file.'] : []),
+			].join(' '),
+			fixable: false,
+			...(shown ? {} : { example: recipeExample(recipe) }),
+		});
+	}
+	const recipeLines = (names: string[]) => {
+		const lines = recipeUses
+			.filter(({ recipe }) => (recipe === 'brn-labelable') === (names === labelableNames))
+			.map(({ node }) => line(node));
+		return lines.length === 0 ? null : [...new Set(lines)].join(', ');
+	};
+	/** The report of a name that is gone points at the recipes of its uses. */
+	const goneText = (name: string, otherwise: string) => {
+		const names = [a11yNames, labelableNames].find((list) => list.includes(name));
+		if (!names) return otherwise;
+		const lines = recipeLines(names);
+		return lines === null
+			? 'It is gone in 2.0 and this file does not use it: remove the import.'
+			: `It is gone in 2.0. Follow the recipe reported for line ${lines}, then remove the import.`;
+	};
+
 	const reportKept = ({ kept }: Reading) => {
 		for (const { specifier, row, advisory, text: why } of kept)
 			add({
 				rows: [row],
 				line: line(specifier.node),
 				found: specifier.imported,
-				text: why,
+				text: goneText(specifier.imported, why),
 				fixable: false,
 				advisory,
 			});
@@ -733,6 +784,26 @@ export function analyzeFieldFile(
 	plans.sort((a, b) => a.declaration.getStart() - b.declaration.getStart());
 	writeImports(text, declarations, plans, added, edits);
 	return result(holds, 'this file');
+}
+
+/** The 2.0 import and the code of a recipe, as a report shows them. */
+function recipeExample(recipe: FieldRecipe): string | undefined {
+	const name = fieldRow(`field-1x:${recipe}`)?.example;
+	const example = Object.entries(fieldExamples).find(([key]) => key === name)?.[1];
+	if (!example) return undefined;
+	const imports = example.after.split('\n').filter((line) => line.includes(`'${FIELD_NEXT}'`));
+	return [
+		`Import in 2.0: ${imports.join(' ')}`,
+		'',
+		'Example, 1.x:',
+		'',
+		example.before.trimEnd(),
+		'',
+		'The same part in 2.0:',
+		'',
+		example.after.trimEnd(),
+		'',
+	].join('\n');
 }
 
 interface OneXImport {
@@ -1013,7 +1084,7 @@ export function describeFieldFinding(file: string, finding: FieldFinding): strin
 	const fix =
 		finding.fixable && !finding.text.includes('The health check') ? ' The health check can make this change.' : '';
 	const where = file ? `${file}:${finding.line} ${finding.found}: ` : '';
-	return `${where}${finding.text}${fix} ${finding.rows.map((row) => `[${row}]`).join('')}`;
+	return `${where}${finding.text}${fix} ${finding.rows.map((row) => `[${row}]`).join('')}${finding.example ? `\n\n${finding.example}` : ''}`;
 }
 
 const REWRITE: Rewrite = {
