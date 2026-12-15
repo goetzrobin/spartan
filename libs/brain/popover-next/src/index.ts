@@ -38,7 +38,13 @@ export {
 	BrnPopoverViewportContent,
 	type BrnPopoverViewportNodes,
 } from './lib/brn-popover-viewport';
-export { injectBrnPopover, injectBrnPopoverWithSideRule, type InjectBrnPopoverConfig } from './lib/inject-brn-popover';
+export {
+	injectBrnPopover,
+	injectBrnPopoverWithPosition,
+	type BrnPopoverPosition,
+	type BrnPopoverPositionKey,
+	type InjectBrnPopoverConfig,
+} from './lib/inject-brn-popover';
 export type { BrnFocusable, BrnPressedControl } from './lib/model/brn-popover-focus-model';
 export type {
 	BrnDismissReason,

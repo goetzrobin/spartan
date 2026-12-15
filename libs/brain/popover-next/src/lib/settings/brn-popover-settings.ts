@@ -71,7 +71,7 @@ export function provideBrnPopoverConfigLayer(layer: () => BrnConfigLayer<BrnPopo
 }
 
 export function injectBrnPopoverOwnConfig(): Partial<BrnPopoverConfig> {
-	return popoverConfig.injectOwnSet();
+	return popoverConfig.injectOwn();
 }
 
 export function injectBrnPopoverConfig(): BrnPopoverConfig {

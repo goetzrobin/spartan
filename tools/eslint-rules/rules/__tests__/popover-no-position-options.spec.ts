@@ -6,7 +6,7 @@ run(RULE_NAME, rule, {
 		'injectBrnPopover();',
 		'injectBrnPopover({ sideOffset: () => 4 }, { name: "Menu" });',
 		'injectBrnPopover(undefined, { overridable: ["side"] });',
-		'injectBrnPopoverWithSideRule(() => "bottom", "Menu");',
+		'injectBrnPopoverWithPosition({ side: () => "bottom" }, "Menu");',
 		'other({ side: () => "top" });',
 	],
 	invalid: [

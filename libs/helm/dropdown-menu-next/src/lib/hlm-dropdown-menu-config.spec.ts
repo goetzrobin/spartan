@@ -27,7 +27,7 @@ class ReadSettings {
 
 @Directive({
 	selector: '[hlmTestBrain]',
-	providers: [provideBrnPopoverConfig({ side: 'left', align: 'end', sideOffset: 10 })],
+	providers: [provideBrnPopoverConfig({ side: 'left', align: 'end', sideOffset: 10, alignOffset: 9 })],
 })
 class BrainConfig {}
 
@@ -112,7 +112,7 @@ describe.each([
 			settings: 'bottom center 0 0 none',
 			rule: 'does not pass its defaults on to a nested brain popover',
 		},
-		{ id: 'brain', settings: 'left end 10 0 none', rule: 'puts the brain config over the helm defaults' },
+		{ id: 'brain', settings: 'left end 10 9 none', rule: 'puts the brain config over the helm defaults' },
 		{ id: 'helm', settings: 'top end 20 7 none', rule: 'puts the helm config over the brain config' },
 		{ id: 'input', settings: 'top end 30 7 none', rule: 'puts the input over the helm config' },
 		{ id: 'by-layer', settings: 'top end 20 7 none', rule: 'keeps the helm config over a nearer brain config' },
@@ -123,12 +123,12 @@ describe.each([
 		},
 		{
 			id: 'brain-sub',
-			settings: 'inline-end end 10 -4 end',
-			rule: 'keeps the side of a submenu under a popover config',
+			settings: 'inline-end start 0 -4 end',
+			rule: 'keeps the position of a submenu under a popover config',
 		},
 		{
 			id: 'helm-sub',
-			settings: 'inline-end end 10 -4 end',
+			settings: 'inline-end start 0 -4 end',
 			rule: 'does not give the helm config of the menu to a submenu',
 		},
 		{ id: 'sub-input', settings: 'left start 0 -4 end', rule: 'moves a submenu with its own side input' },

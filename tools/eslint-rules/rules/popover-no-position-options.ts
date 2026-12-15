@@ -22,7 +22,7 @@ export const rule = ESLintUtils.RuleCreator(() => __filename)({
 		schema: [],
 		messages: {
 			position:
-				'This passes `{{key}}` to injectBrnPopover(). These options win over every config, so no config can change the position. Fix: give `{{key}}` as a default with `provideBrnPopoverConfigLayer()`, or use `injectBrnPopoverWithSideRule()` for a side that follows from the structure.',
+				'This passes `{{key}}` to injectBrnPopover(). These options win over every config, so no config can change the position. Fix: give `{{key}}` as a default with `provideBrnPopoverConfigLayer()`, or use `injectBrnPopoverWithPosition()` for a position that the component itself needs.',
 			unreadable:
 				'The options of injectBrnPopover() are not a plain object here. This check cannot see if they hold `side` or `align`. Fix: write the options as an object literal with plain keys in the `injectBrnPopover()` call.',
 		},

@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, Directive } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { BrnPopover } from '../brn-popover';
 import { brnChangeDetectionModes } from '../brn-popover-test-modes';
-import { injectBrnPopover, injectBrnPopoverWithSideRule } from '../inject-brn-popover';
+import { injectBrnPopover, injectBrnPopoverWithPosition } from '../inject-brn-popover';
 import { provideBrnPopoverConfig, provideBrnPopoverConfigLayer } from './brn-popover-settings';
 
 @Directive({
@@ -36,7 +36,7 @@ class StyledTip {}
 	host: { '[attr.data-settings]': '_text()' },
 })
 class Beside {
-	private readonly _settings = injectBrnPopoverWithSideRule(() => 'right', 'Beside').settings;
+	private readonly _settings = injectBrnPopoverWithPosition({ side: () => 'right' }, 'Beside').settings;
 	protected _text(): string {
 		return [this._settings.side(), this._settings.align()].join(' ');
 	}
@@ -68,7 +68,7 @@ class LeftConfig {}
 		<ng-container brnTestConfig><div brnTestStyledTip data-testid="configured"></div></ng-container>
 		<ng-container brnTestConfig><div brnTestBeside data-testid="rule"></div></ng-container>
 		<ng-container brnTestConfig><div brnTestStyledBeside data-testid="own"></div></ng-container>
-		<div brnTestPlainBeside data-testid="rule-over-default"></div>
+		<div brnTestPlainBeside data-testid="default-over-family"></div>
 	`,
 })
 class Host {}
@@ -78,9 +78,13 @@ describe.each(brnChangeDetectionModes)('two config layers on one host (%s)', (_m
 		{ id: 'tip', settings: 'top end 1', rule: 'takes the defaults of its own layer' },
 		{ id: 'styled', settings: 'top end 4', rule: 'puts the outer layer over the hosted one, per key' },
 		{ id: 'configured', settings: 'left end 4', rule: 'puts the provided config over the defaults of both layers' },
-		{ id: 'rule', settings: 'right center', rule: 'keeps a side rule over the provided config' },
-		{ id: 'own', settings: 'top end', rule: 'puts the set side of its own layer over the side rule' },
-		{ id: 'rule-over-default', settings: 'right center', rule: 'keeps a side rule over the default of a layer' },
+		{ id: 'rule', settings: 'right center', rule: 'keeps the side of the family over the provided config' },
+		{ id: 'own', settings: 'top end', rule: 'puts the set side of its own layer over the side of the family' },
+		{
+			id: 'default-over-family',
+			settings: 'top center',
+			rule: 'puts the default of a layer over the side of the family',
+		},
 	])('$rule', async ({ id, settings }) => {
 		TestBed.configureTestingModule({ providers });
 		const fixture = TestBed.createComponent(Host);

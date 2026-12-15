@@ -19,7 +19,7 @@ import {
 	BrnPopover,
 	type BrnTriggerId,
 	brnOptionalMilliseconds,
-	injectBrnPopoverWithSideRule,
+	injectBrnPopoverWithPosition,
 	provideBrnPopoverInstantRule,
 } from '@spartan-ng/brain/popover-next';
 import {
@@ -150,8 +150,8 @@ export class BrnNavigationMenu implements OnChanges, AfterContentInit {
 	});
 
 	constructor() {
-		injectBrnPopoverWithSideRule(
-			() => (this.settings.orientation() === 'vertical' ? 'right' : 'bottom'),
+		injectBrnPopoverWithPosition(
+			{ side: () => (this.settings.orientation() === 'vertical' ? 'right' : 'bottom') },
 			'brnNavigationMenu',
 		);
 		this.popover.behavior.use({

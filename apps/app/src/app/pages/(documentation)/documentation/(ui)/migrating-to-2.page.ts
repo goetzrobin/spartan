@@ -171,10 +171,6 @@ const LIB_LABEL = { brain: 'brain', helm: 'helm', both: 'brain, helm' } as const
 					<code class="${hlmCode}">provideHlmPopoverConfig</code>
 				</li>
 				<li>
-					a side that follows from the structure: a navigation menu and a menubar take it from their orientation, a
-					submenu from its item, and a context menu opens below the pointer
-				</li>
-				<li>
 					the brain config, such as
 					<code class="${hlmCode}">provideBrnPopoverConfig</code>
 				</li>
@@ -222,9 +218,15 @@ const LIB_LABEL = { brain: 'brain', helm: 'helm', both: 'brain, helm' } as const
 				<code class="${hlmCode}">provideHlmContextMenuConfig</code>
 				and
 				<code class="${hlmCode}">provideHlmMenubarConfig</code>
-				do not reach submenus. Only its own
-				<code class="${hlmCode}">side</code>
-				input moves a submenu to another side.
+				do not reach submenus. Only its own inputs move a submenu.
+			</p>
+
+			<p class="${hlmP}">
+				Some menus have their own position, so a general popover setting from
+				<code class="${hlmCode}">provideBrnPopoverConfig</code>
+				does not move them. A submenu opens beside its item, and a context menu opens at the pointer. A navigation menu
+				and a menubar take only their side from their orientation; the alignment and the offsets of the general setting
+				apply to them.
 			</p>
 
 			<p class="${hlmP}">

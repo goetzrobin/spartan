@@ -13,7 +13,7 @@ export interface BrnConfig<Config extends object> {
 
 export interface BrnLayeredConfig<Config extends object> extends BrnConfig<Config> {
 	provideLayer(layer: () => BrnConfigLayer<Config>): Provider;
-	injectOwnSet(): Partial<Config>;
+	injectOwn(): Partial<Config>;
 }
 
 function setKeys<Config extends object>(config: Partial<Config>): Partial<Config> {
@@ -24,27 +24,21 @@ function setKeys<Config extends object>(config: Partial<Config>): Partial<Config
 	return keys;
 }
 
-function over<Config extends object>(below: Config, keys: Partial<Config>): Config {
-	return { ...below, ...setKeys(keys) };
-}
-
 export function brnLayeredConfig<Config extends object>(name: string, defaults: Config): BrnLayeredConfig<Config> {
 	const token = new InjectionToken<Partial<Config>>(name, { providedIn: 'root', factory: () => ({}) });
 	const layers = new InjectionToken<readonly BrnConfigLayer<Config>[]>(`${name}Layer`);
 	const own = () => inject(layers, { self: true, optional: true }) ?? [];
-	const injectOwnSet = () => own().reduce<Partial<Config>>((below, layer) => ({ ...below, ...setKeys(layer.set) }), {});
+	const merge = (kind: 'set' | 'defaults') =>
+		own().reduce<Partial<Config>>((below, layer) => ({ ...below, ...setKeys(layer[kind]) }), {});
 	return {
 		provide: (config) => ({
 			provide: token,
 			useFactory: () => ({ ...inject(token, { skipSelf: true, optional: true }), ...setKeys(config) }),
 		}),
 		provideLayer: (layer) => ({ provide: layers, multi: true, useFactory: layer }),
-		inject: () => {
-			const base = own().reduce((below, layer) => over(below, layer.defaults), defaults);
-			return over(over(base, inject(token)), injectOwnSet());
-		},
+		inject: () => ({ ...defaults, ...merge('defaults'), ...inject(token), ...merge('set') }),
 		injectLayer: () => ({ set: inject(token), defaults }),
-		injectOwnSet,
+		injectOwn: () => ({ ...merge('defaults'), ...merge('set') }),
 	};
 }
 
