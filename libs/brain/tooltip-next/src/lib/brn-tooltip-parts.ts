@@ -2,7 +2,7 @@ import { Directive, ElementRef, type OnDestroy, computed, inject, input } from '
 import {
 	BrnPopover,
 	BrnPopoverArrow,
-	BrnPopoverPopup,
+	BrnPopoverPopupBase,
 	BrnPopoverPortal,
 	BrnPopoverViewport,
 	BrnPopoverViewportContent,
@@ -27,7 +27,7 @@ function injectTooltip(part: string): BrnPopover {
 	selector: '[brnTooltipContent]',
 	exportAs: 'brnTooltipContent',
 	providers: [provideBrnPopoverFamily('brnTooltip')],
-	hostDirectives: [BrnPopoverPopup],
+	hostDirectives: [BrnPopoverPopupBase],
 	host: {
 		role: 'tooltip',
 		'[id]': '_popover.contentId()',

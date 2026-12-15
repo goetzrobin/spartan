@@ -2,7 +2,7 @@ import { Directive, ElementRef, type OnDestroy, computed, inject, input } from '
 import {
 	BrnPopover,
 	BrnPopoverArrow,
-	BrnPopoverPopup,
+	BrnPopoverPopupBase,
 	BrnPopoverPortal,
 	brnPopoverInstant,
 	brnPopoverPresent,
@@ -27,7 +27,7 @@ function injectHoverCard(part: string): BrnPopover {
 	selector: '[brnHoverCardContent]',
 	exportAs: 'brnHoverCardContent',
 	providers: [provideBrnPopoverFamily('brnHoverCard')],
-	hostDirectives: [BrnPopoverPopup],
+	hostDirectives: [BrnPopoverPopupBase],
 	host: {
 		tabindex: '-1',
 		'[id]': '_popover.contentId()',

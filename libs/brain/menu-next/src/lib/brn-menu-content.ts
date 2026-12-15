@@ -10,7 +10,7 @@ import {
 } from '@angular/core';
 import {
 	BrnPopoverArrow,
-	BrnPopoverPopup,
+	BrnPopoverPopupBase,
 	BrnPopoverPortal,
 	brnPopoverInstant,
 	injectBrnPopoverInstantRule,
@@ -27,7 +27,7 @@ import { brnIsTypeaheadKey } from './model/brn-menu-typeahead';
 	selector: '[brnMenuContent]',
 	exportAs: 'brnMenuContent',
 	providers: [provideBrnPopoverFamily('brnMenu')],
-	hostDirectives: [BrnPopoverPopup],
+	hostDirectives: [BrnPopoverPopupBase],
 	host: {
 		role: 'menu',
 		tabindex: '-1',

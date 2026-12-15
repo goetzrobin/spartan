@@ -14,7 +14,7 @@ import { brnKeepFocusInside } from './brn-popover-focus-keeper';
 import { BrnPopoverIds } from './brn-popover-ids';
 import { injectBrnPopoverContentInstantRule } from './brn-popover-instant-rule';
 import { injectBrnPopoverParent } from './brn-popover-parent';
-import { BrnPopoverPopup } from './brn-popover-popup';
+import { BrnPopoverPopupBase } from './brn-popover-popup-base';
 import { injectBrnPopoverPositionerClass } from './brn-popover-positioner-class';
 import { brnTabbables } from './brn-popover-tabbables';
 import { brnPopoverInstant, brnPopoverLabelledBy } from './model/brn-popover-derived';
@@ -22,7 +22,7 @@ import { brnPopoverInstant, brnPopoverLabelledBy } from './model/brn-popover-der
 @Directive({
 	selector: '[brnPopoverContent]',
 	exportAs: 'brnPopoverContent',
-	hostDirectives: [BrnPopoverPopup],
+	hostDirectives: [BrnPopoverPopupBase],
 	host: {
 		role: 'dialog',
 		tabindex: '-1',

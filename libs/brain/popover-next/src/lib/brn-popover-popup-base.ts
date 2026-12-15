@@ -4,7 +4,7 @@ import { BrnPopoverPortal } from './brn-popover-portal';
 import { brnPopoverPopupAnchoring } from './model/brn-popover-size-derived';
 
 @Directive({
-	selector: '[brnPopoverPopup]',
+	selector: '[brnPopoverPopupBase]',
 	host: {
 		'[attr.data-open]': '_popover.isOpen() ? "" : null',
 		'[attr.data-closed]': '_popover.isOpen() ? null : ""',
@@ -17,7 +17,7 @@ import { brnPopoverPopupAnchoring } from './model/brn-popover-size-derived';
 		'[style.left]': '_anchoring().left',
 	},
 })
-export class BrnPopoverPopup {
+export class BrnPopoverPopupBase {
 	protected readonly _popover = injectBrnPopoverParent('brnPopoverContent');
 	protected readonly _anchoring = computed(() =>
 		brnPopoverPopupAnchoring(
