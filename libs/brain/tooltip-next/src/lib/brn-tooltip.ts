@@ -22,6 +22,7 @@ import {
 	type BrnPopoverAnnouncement,
 	type BrnTriggerId,
 	injectBrnPopover,
+	provideBrnPopoverConfigLayer,
 	provideBrnPopoverInstantRule,
 } from '@spartan-ng/brain/popover-next';
 import { type BrnTooltipCursorAxis, brnTooltipCursorAnchor } from './brn-tooltip-cursor';
@@ -47,6 +48,7 @@ export function brnTooltipOf(popover: object | null | undefined): BrnTooltip | n
 	exportAs: 'brnTooltip',
 	providers: [
 		provideBrnPopoverInstantRule('hover-popup'),
+		provideBrnPopoverConfigLayer(() => ({ set: {}, defaults: { side: 'top', fallbackAxisSide: 'end' } })),
 		{ provide: BRN_POPOVER_ANCHOR_SOURCE, useExisting: forwardRef(() => BrnTooltip) },
 	],
 	hostDirectives: [
@@ -97,7 +99,7 @@ export class BrnTooltip implements OnChanges, BrnTooltipGroupMember, BrnPopoverA
 		return axis === 'none' || point === null ? null : brnTooltipCursorAnchor(point.element, axis, point.x, point.y);
 	});
 
-	public readonly api = injectBrnPopover({ side: () => 'top', fallbackAxisSide: () => 'end' }, { name: 'BrnTooltip' });
+	public readonly api = injectBrnPopover();
 	public readonly isOpen = this._popover.isOpen;
 	public readonly instant = computed(() => brnTooltipInstant(this._popover.api.state()));
 	public readonly dataInstant = computed(() =>

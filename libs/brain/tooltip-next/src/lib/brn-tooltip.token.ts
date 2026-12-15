@@ -1,15 +1,6 @@
 import { DOCUMENT } from '@angular/common';
-import {
-	Injectable,
-	InjectionToken,
-	NgZone,
-	type OnDestroy,
-	type Provider,
-	computed,
-	inject,
-	signal,
-} from '@angular/core';
-import { brnMs } from '@spartan-ng/brain/core';
+import { Injectable, NgZone, type OnDestroy, type Provider, computed, inject, signal } from '@angular/core';
+import { type BrnConfigLayer, brnConfig, brnMs } from '@spartan-ng/brain/core';
 import {
 	type BrnTooltipGroupCommand,
 	type BrnTooltipGroupContext,
@@ -41,10 +32,7 @@ const BRN_HAND_BACK_MS = 500;
 const BRN_TAB_MS = 100;
 const BRN_DISMISS_KEYS: ReadonlySet<string> = new Set(['Escape', 'Enter', ' ']);
 
-const BRN_TOOLTIP_CONFIG = new InjectionToken<BrnTooltipConfig>('BrnTooltipConfig', {
-	providedIn: 'root',
-	factory: () => BRN_TOOLTIP_DEFAULTS,
-});
+const tooltipConfig = brnConfig<BrnTooltipConfig>('BrnTooltipConfig', BRN_TOOLTIP_DEFAULTS);
 
 export interface BrnTooltipGroupMember {
 	closeForSibling(reason: 'sibling-open'): void;
@@ -108,22 +96,20 @@ export class BrnTooltipGroup implements OnDestroy {
 	}
 }
 
+export function provideBrnTooltipConfigLayer(layer: () => BrnConfigLayer<BrnTooltipConfig>): Provider {
+	return tooltipConfig.provideLayer(layer);
+}
+
 export function provideBrnTooltipConfig(config: Partial<BrnTooltipConfig>): Provider {
 	return [
-		{
-			provide: BRN_TOOLTIP_CONFIG,
-			useFactory: () => {
-				const outer = inject(BRN_TOOLTIP_CONFIG, { skipSelf: true, optional: true }) ?? BRN_TOOLTIP_DEFAULTS;
-				const timeout = outer === BRN_TOOLTIP_DEFAULTS ? BRN_TOOLTIP_GROUP_TIMEOUT : outer.timeout;
-				return { ...outer, timeout, ...config };
-			},
-		},
+		tooltipConfig.provide(config),
+		provideBrnTooltipConfigLayer(() => ({ set: {}, defaults: { timeout: BRN_TOOLTIP_GROUP_TIMEOUT } })),
 		BrnTooltipGroup,
 	];
 }
 
 export function injectBrnTooltipConfig(): BrnTooltipConfig {
-	return inject(BRN_TOOLTIP_CONFIG);
+	return tooltipConfig.inject();
 }
 
 @Injectable({ providedIn: 'root' })

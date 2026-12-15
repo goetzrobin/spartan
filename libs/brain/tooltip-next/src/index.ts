@@ -23,7 +23,12 @@ export {
 	BrnTooltipViewportContent,
 } from './lib/brn-tooltip-parts';
 export { BrnTooltipTrigger } from './lib/brn-tooltip-trigger';
-export { BRN_TOOLTIP_DEFAULTS, provideBrnTooltipConfig, type BrnTooltipConfig } from './lib/brn-tooltip.token';
+export {
+	BRN_TOOLTIP_DEFAULTS,
+	provideBrnTooltipConfig,
+	provideBrnTooltipConfigLayer,
+	type BrnTooltipConfig,
+} from './lib/brn-tooltip.token';
 
 export const BrnTooltipImports = [
 	BrnTooltip,
