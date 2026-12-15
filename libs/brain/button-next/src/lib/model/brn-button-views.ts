@@ -1,6 +1,6 @@
 import type { BrnNativeButtonType } from '@spartan-ng/brain/core';
-import { brnButtonBlocked, brnButtonPending } from './brn-button-context';
-import type { BrnButtonContext, BrnButtonFocus, BrnButtonPointer, BrnButtonState } from './brn-button-model';
+import { brnButtonPending } from './brn-button-context';
+import type { BrnButtonContext, BrnButtonFocus, BrnButtonState } from './brn-button-model';
 
 export type BrnButtonHost = 'button' | 'link' | 'custom-link' | 'custom';
 
@@ -14,8 +14,6 @@ export interface BrnButtonMarks {
 	readonly ariaDisabled: 'true' | null;
 	readonly dataDisabled: '' | null;
 	readonly pending: '' | null;
-	readonly hover: '' | null;
-	readonly press: '' | null;
 	readonly focusVisible: '' | null;
 }
 
@@ -99,17 +97,6 @@ function styledOf(context: BrnButtonContext): boolean {
 	}
 }
 
-function pointerOf(state: BrnButtonState): BrnButtonPointer {
-	switch (state.kind) {
-		case 'live': {
-			return state.pointer;
-		}
-		case 'destroyed': {
-			return 'away';
-		}
-	}
-}
-
 function focusOf(state: BrnButtonState): BrnButtonFocus {
 	switch (state.kind) {
 		case 'live': {
@@ -127,8 +114,6 @@ export function brnButtonMarks(
 	attributes: BrnButtonAttributes,
 ): BrnButtonMarks {
 	const pending = brnButtonPending(state);
-	const pointer = pointerOf(state);
-	const blocked = brnButtonBlocked(context.availability, pending);
 	const removed = context.availability === 'disabled';
 	const native = attributes.host === 'button';
 	return {
@@ -139,8 +124,6 @@ export function brnButtonMarks(
 		ariaDisabled: ariaDisabledOf(attributes.host, context, pending),
 		dataDisabled: mark(styledOf(context)),
 		pending: mark(pending),
-		hover: mark(pointer !== 'away' && !blocked),
-		press: mark(pointer === 'pressed' && !blocked),
 		focusVisible: mark(focusOf(state) === 'focus-visible' && !removed),
 	};
 }

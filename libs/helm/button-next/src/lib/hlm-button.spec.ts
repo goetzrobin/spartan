@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { fireEvent, render, screen } from '@testing-library/angular';
+import { render, screen } from '@testing-library/angular';
 import { HlmButton } from './hlm-button';
 import { provideHlmButtonConfig } from './hlm-button.token';
 
@@ -15,42 +15,6 @@ import { provideHlmButtonConfig } from './hlm-button.token';
 class ConfiguredHost {}
 
 describe('HlmButton (next)', () => {
-	describe('the reusable component', () => {
-		it('adds data-hover on pointer enter and removes it on pointer leave [ngbtn-1]', async () => {
-			await render(`<button hlmBtn>Click me</button>`, { imports: [HlmButton] });
-			const button = screen.getByRole('button');
-			expect(button).not.toHaveAttribute('data-hover');
-			fireEvent.pointerEnter(button);
-			expect(button).toHaveAttribute('data-hover');
-			fireEvent.pointerLeave(button);
-			expect(button).not.toHaveAttribute('data-hover');
-		});
-
-		it('adds data-press on pointer down and removes it on pointer up [ngbtn-2]', async () => {
-			await render(`<button hlmBtn>Click me</button>`, { imports: [HlmButton] });
-			const button = screen.getByRole('button');
-			expect(button).not.toHaveAttribute('data-press');
-			fireEvent.pointerDown(button);
-			expect(button).toHaveAttribute('data-press');
-			fireEvent.pointerUp(button);
-			expect(button).not.toHaveAttribute('data-press');
-		});
-
-		it('does not add data-hover when disabled [ngbtn-3]', async () => {
-			await render(`<button hlmBtn disabled>Click me</button>`, { imports: [HlmButton] });
-			const button = screen.getByRole('button');
-			fireEvent.pointerEnter(button);
-			expect(button).not.toHaveAttribute('data-hover');
-		});
-
-		it('does not add data-press when disabled [ngbtn-4]', async () => {
-			await render(`<button hlmBtn disabled>Click me</button>`, { imports: [HlmButton] });
-			const button = screen.getByRole('button');
-			fireEvent.pointerDown(button);
-			expect(button).not.toHaveAttribute('data-press');
-		});
-	});
-
 	it('forwards disabled from HlmButton to BrnButton [ng-btn-5]', async () => {
 		await render(`<button hlmBtn disabled>Save</button>`, { imports: [HlmButton] });
 		const button = screen.getByRole('button');

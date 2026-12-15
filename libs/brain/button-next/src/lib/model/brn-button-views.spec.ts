@@ -45,6 +45,10 @@ describe('the button views', () => {
 		expect(brnButtonContext(false, false, { ...NONE, disabled: false })).toEqual(ENABLED);
 		const both = { ...NONE, announced: true, announcedAndStyled: true };
 		expect(brnButtonContext(false, false, both).announcedSource).toBe('announced-and-styled');
+		expect(brnButtonContext(false, false, { ...NONE, announced: true })).toEqual({
+			availability: 'enabled',
+			announcedSource: 'announced',
+		});
 		const availabilities: readonly BrnButtonAvailability[] = ['enabled', 'focusable-disabled', 'disabled'];
 		expect(availabilities.map((at) => brnButtonBlocked(at, false))).toEqual([false, true, true]);
 		expect(brnButtonBlocked('enabled', true)).toBe(true);
@@ -82,23 +86,17 @@ describe('the button views', () => {
 		expect(marks(state, styled, 'button')).toMatchObject({ ariaDisabled: 'true', dataDisabled: '' });
 	});
 
-	it('shows hover and press only while the button can be used, and focus-visible unless fully disabled', () => {
-		const pressed: BrnButtonLive = {
-			...BRN_BUTTON_INITIAL_STATE,
-			pointer: 'pressed',
-			focus: 'focus-visible',
-		};
-		expect(marks(pressed, ENABLED, 'button')).toMatchObject({ hover: '', press: '', focusVisible: '' });
-		expect(marks(pressed, FOCUSABLE, 'button')).toMatchObject({ hover: null, press: null, focusVisible: '' });
-		expect(marks(pressed, DISABLED, 'button')).toMatchObject({ hover: null, press: null, focusVisible: null });
-		expect(marks({ ...pressed, pending: true }, ENABLED, 'button')).toMatchObject({
-			hover: null,
-			press: null,
+	it('shows focus-visible unless the button is fully disabled', () => {
+		const focused: BrnButtonLive = { ...BRN_BUTTON_INITIAL_STATE, focus: 'focus-visible' };
+		expect(marks(focused, ENABLED, 'button')).toMatchObject({ focusVisible: '' });
+		expect(marks(focused, FOCUSABLE, 'button')).toMatchObject({ focusVisible: '' });
+		expect(marks(focused, DISABLED, 'button')).toMatchObject({ focusVisible: null });
+		expect(marks({ ...focused, pending: true }, ENABLED, 'button')).toMatchObject({
 			pending: '',
 			ariaDisabled: 'true',
 			focusVisible: '',
 		});
-		expect(marks({ kind: 'destroyed' }, ENABLED, 'button')).toMatchObject({ hover: null, pending: null });
+		expect(marks({ kind: 'destroyed' }, ENABLED, 'button')).toMatchObject({ focusVisible: null, pending: null });
 	});
 
 	it('activates a custom host with Enter on keydown and Space on keyup, and blocks both while disabled', () => {

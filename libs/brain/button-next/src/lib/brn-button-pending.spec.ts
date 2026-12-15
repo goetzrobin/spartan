@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, Directive, ElementRef, inject, signal } from '@angular/core';
 import { By } from '@angular/platform-browser';
-import { fireEvent, render, screen } from '@testing-library/angular';
+import { render, screen } from '@testing-library/angular';
 import { userEvent } from 'vitest/browser';
 import { BrnButton } from './brn-button';
 
@@ -175,25 +175,6 @@ describe('BrnButton pending', () => {
 		const component = view.fixture.debugElement.query(By.directive(PendingButton)).injector.get(PendingButton);
 		await userEvent.click(screen.getByRole('button'), { force: true });
 		expect(component.clicks()).toBe(0);
-	});
-
-	it('does not add hover or press states while pending [ngbtn-55]', async () => {
-		const { button } = await setup();
-		fireEvent.pointerEnter(button);
-		fireEvent.pointerDown(button);
-		expect(button).not.toHaveAttribute('data-hover');
-		expect(button).not.toHaveAttribute('data-press');
-	});
-
-	it('adds the hover state back when pending ends under a resting pointer [ngbtn-56]', async () => {
-		const { view, host, button } = await setup();
-		await userEvent.hover(button, { force: true });
-		expect(button).not.toHaveAttribute('data-hover');
-
-		host.pending.set(false);
-		view.fixture.detectChanges();
-
-		expect(button).toHaveAttribute('data-hover', '');
 	});
 
 	it('keeps focus-visible while pending [ngbtn-57]', async () => {
