@@ -1,5 +1,5 @@
-import { InjectionToken, type Provider, inject } from '@angular/core';
-import { type BrnPx, brnPx } from '@spartan-ng/brain/core';
+import type { Provider } from '@angular/core';
+import { type BrnConfigLayer, type BrnPx, brnConfig, brnPx } from '@spartan-ng/brain/core';
 import type { BrnScrollBehavior } from '../model/brn-popover-model';
 import type {
 	BrnAlign,
@@ -12,7 +12,7 @@ import type {
 
 export type { BrnScrollBehavior } from '../model/brn-popover-model';
 
-export interface BrnPopoverSettings {
+export interface BrnPopoverConfig {
 	readonly side: BrnSideSetting;
 	readonly align: BrnAlign;
 	readonly sideOffset: BrnOffset;
@@ -26,10 +26,10 @@ export interface BrnPopoverSettings {
 	readonly scrollBehavior: BrnScrollBehavior;
 }
 
-export type BrnPopoverSetting = keyof BrnPopoverSettings;
+export type BrnPopoverSetting = keyof BrnPopoverConfig;
 
 export type BrnPopoverOptions = {
-	readonly [Key in BrnPopoverSetting]?: (below: BrnPopoverSettings[Key]) => BrnPopoverSettings[Key];
+	readonly [Key in BrnPopoverSetting]?: (below: BrnPopoverConfig[Key]) => BrnPopoverConfig[Key];
 };
 
 export const BRN_POPOVER_SETTINGS: readonly BrnPopoverSetting[] = [
@@ -46,7 +46,7 @@ export const BRN_POPOVER_SETTINGS: readonly BrnPopoverSetting[] = [
 	'scrollBehavior',
 ];
 
-export const BRN_POPOVER_DEFAULTS: BrnPopoverSettings = {
+export const BRN_POPOVER_DEFAULTS: BrnPopoverConfig = {
 	side: 'bottom',
 	align: 'center',
 	sideOffset: 0,
@@ -60,23 +60,18 @@ export const BRN_POPOVER_DEFAULTS: BrnPopoverSettings = {
 	scrollBehavior: 'reposition',
 };
 
-const BRN_POPOVER_CONFIG = new InjectionToken<BrnPopoverSettings>('BrnPopoverConfig', {
-	providedIn: 'root',
-	factory: () => BRN_POPOVER_DEFAULTS,
-});
+const popoverConfig = brnConfig<BrnPopoverConfig>('BrnPopoverConfig', BRN_POPOVER_DEFAULTS);
 
-export function provideBrnPopoverConfig(config: Partial<BrnPopoverSettings>): Provider {
-	return {
-		provide: BRN_POPOVER_CONFIG,
-		useFactory: () => ({
-			...(inject(BRN_POPOVER_CONFIG, { skipSelf: true, optional: true }) ?? BRN_POPOVER_DEFAULTS),
-			...config,
-		}),
-	};
+export function provideBrnPopoverConfig(config: Partial<BrnPopoverConfig>): Provider {
+	return popoverConfig.provide(config);
 }
 
-export function injectBrnPopoverConfig(): BrnPopoverSettings {
-	return inject(BRN_POPOVER_CONFIG);
+export function provideBrnPopoverConfigLayer(layer: () => BrnConfigLayer<BrnPopoverConfig>): Provider {
+	return popoverConfig.provideLayer(layer);
+}
+
+export function injectBrnPopoverConfig(): BrnPopoverConfig {
+	return popoverConfig.inject();
 }
 
 export interface BrnPopoverLayer {
@@ -120,10 +115,10 @@ export function brnCheckLayer(layers: readonly BrnPopoverLayer[], next: BrnPopov
 
 export function brnResolveSetting<Key extends BrnPopoverSetting>(
 	key: Key,
-	config: BrnPopoverSettings,
+	config: BrnPopoverConfig,
 	layers: readonly BrnPopoverLayer[],
-	fromTemplate: BrnPopoverSettings[Key] | undefined,
-): BrnPopoverSettings[Key] {
+	fromTemplate: BrnPopoverConfig[Key] | undefined,
+): BrnPopoverConfig[Key] {
 	if (fromTemplate !== undefined) return fromTemplate;
 	let value = config[key];
 	for (const layer of layers) {

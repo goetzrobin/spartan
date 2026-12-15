@@ -1,16 +1,16 @@
 import { type Signal, computed } from '@angular/core';
 import type { BrnPopoverSettingSignals } from '../brn-popover-api';
 import {
+	type BrnPopoverConfig,
 	type BrnPopoverLayer,
 	type BrnPopoverSetting,
-	type BrnPopoverSettings,
 	brnResolveSetting,
 } from './brn-popover-settings';
 
-export type BrnTemplateSettings = { readonly [Key in BrnPopoverSetting]: () => BrnPopoverSettings[Key] | undefined };
+export type BrnTemplateSettings = { readonly [Key in BrnPopoverSetting]: () => BrnPopoverConfig[Key] | undefined };
 
 export function brnSettingSignals(
-	config: BrnPopoverSettings,
+	config: BrnPopoverConfig,
 	layers: Signal<readonly BrnPopoverLayer[]>,
 	fromTemplate: BrnTemplateSettings,
 ): BrnPopoverSettingSignals {

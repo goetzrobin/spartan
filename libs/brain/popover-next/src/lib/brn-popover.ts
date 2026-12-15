@@ -54,14 +54,14 @@ import { brnPopoverEntering, initialBrnPopoverState, nextBrnPopoverState } from 
 import { BrnOverlayTree } from './overlay-tree/brn-overlay-tree';
 import { brnSettingSignals } from './settings/brn-popover-setting-signals';
 import {
+	type BrnPopoverConfig,
 	type BrnPopoverLayer,
-	type BrnPopoverSettings,
 	type BrnScrollBehavior,
 	brnCheckLayer,
 	injectBrnPopoverConfig,
 } from './settings/brn-popover-settings';
 
-type Setting<Key extends keyof BrnPopoverSettings> = BrnPopoverSettings[Key] | undefined;
+type Setting<Key extends keyof BrnPopoverConfig> = BrnPopoverConfig[Key] | undefined;
 
 @Directive({
 	selector: '[brnPopover],brn-popover',

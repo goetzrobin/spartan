@@ -2132,9 +2132,9 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				kind: 'symbol',
 				lib: 'brain',
 				from: 'BrnPopoverConfig',
-				to: 'BrnPopoverSettings',
-				by: 'script',
-				note: 'Renamed type. It has the 1.x keys with offsetX renamed to alignOffset, plus the new settings.',
+				to: 'BrnPopoverConfig',
+				by: 'notice',
+				note: 'Same type name. The key offsetX is now alignOffset, and the type holds more settings. An object of this type that still sets offsetX does not compile: rename the key.',
 			},
 			{
 				id: 'sym-provide-config',
@@ -2143,7 +2143,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				from: 'provideBrnPopoverConfig',
 				to: 'provideBrnPopoverConfig',
 				by: 'script',
-				note: 'Same function name. The key offsetX is now alignOffset, and more settings are accepted.',
+				note: 'Same function name. The key offsetX is now alignOffset, and more settings are accepted. Nested providers now inherit every key that the inner one does not set. A key set to undefined counts as not set.',
 			},
 			{
 				id: 'root-align',

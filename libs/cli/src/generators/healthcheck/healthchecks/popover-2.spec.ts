@@ -291,7 +291,7 @@ describe('popover 2.0 healthcheck', () => {
 		const fixed = tree.read(file, 'utf-8') ?? '';
 
 		expect(fixed).toContain(
-			`import { type BrnAlign, type BrnPopoverSettings, provideBrnPopoverConfig, injectBrnPopoverConfig }`,
+			`import { type BrnAlign, type BrnPopoverConfig, provideBrnPopoverConfig, injectBrnPopoverConfig }`,
 		);
 		expect(fixed).toContain(`const align: BrnAlign = 'start';`);
 		expect(fixed).toContain(`provideBrnPopoverConfig({ align, alignOffset: 4 })`);

@@ -60,7 +60,6 @@ const TRIGGER_FOR: Record<string, string> = {
 
 const SYMBOL_RENAMES: Record<string, string> = {
 	BrnPopoverAlign: 'sym-align-type',
-	BrnPopoverConfig: 'sym-config-type',
 };
 
 const SYMBOL_REPORTS: Record<string, string> = {

@@ -72,9 +72,10 @@ export type {
 export {
 	BRN_POPOVER_DEFAULTS,
 	provideBrnPopoverConfig,
+	provideBrnPopoverConfigLayer,
+	type BrnPopoverConfig,
 	type BrnPopoverOptions,
 	type BrnPopoverSetting,
-	type BrnPopoverSettings,
 	type BrnScrollBehavior,
 } from './lib/settings/brn-popover-settings';
 
