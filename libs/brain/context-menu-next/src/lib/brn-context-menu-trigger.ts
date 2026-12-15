@@ -274,7 +274,7 @@ export class BrnContextMenuTrigger implements OnDestroy {
 
 	private _open(highlight: 'first' | null, by: BrnContextMenuOpening, target: EventTarget | null): void {
 		const popover = this._menu.popover;
-		this._contextMenu.opened(by);
+		this._contextMenu.send({ type: 'open-gesture', by });
 		if (popover.isOpen()) {
 			if (highlight !== null) this._menu.move(highlight);
 		} else {

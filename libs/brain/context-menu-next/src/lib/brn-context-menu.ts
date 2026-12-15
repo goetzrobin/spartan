@@ -4,13 +4,13 @@ import { BrnMenuState } from '@spartan-ng/brain/menu-next';
 import {
 	BRN_POPOVER_MODAL,
 	BrnPopover,
+	type BrnPopoverAnnouncement,
 	injectBrnPopover,
 	provideBrnPopoverInstantRule,
 } from '@spartan-ng/brain/popover-next';
 import {
 	BRN_OUTSIDE_PRESS_GUARD_MS,
-	BRN_OUTSIDE_PRESS_UNGUARDED,
-	type BrnContextMenuOpening,
+	BRN_OUTSIDE_PRESS_GUARD_START,
 	type BrnOutsidePressGuard,
 	type BrnOutsidePressGuardCommand,
 	type BrnOutsidePressGuardEvent,
@@ -71,7 +71,7 @@ export class BrnContextMenu {
 		destroyRef: inject(DestroyRef),
 		zone: inject(NgZone),
 		finished: (ended) => {
-			if (ended.outcome === 'completed') this._guard.send({ type: 'guard-elapsed', opens: ended.token });
+			if (ended.outcome === 'completed') this._guard.send({ type: 'window-elapsed', opens: ended.token });
 		},
 	});
 	private readonly _guard = brnProgram<
@@ -80,7 +80,7 @@ export class BrnContextMenu {
 		BrnOutsidePressGuardCommand,
 		BrnDecision
 	>({
-		initial: BRN_OUTSIDE_PRESS_UNGUARDED,
+		initial: BRN_OUTSIDE_PRESS_GUARD_START,
 		update: (state, event) => ({ ...nextBrnOutsidePressGuard(state, event, GUARD), result: 'accepted' }),
 		run: (command) => {
 			this._time.run({ type: 'after-delay', delay: command.ms, token: command.opens });
@@ -97,14 +97,36 @@ export class BrnContextMenu {
 			disabled: () => false,
 		});
 		this._state.skipDisabledFrom(this.skipDisabled);
-		this._popover.behavior.use({ closeOnOutsidePress: () => brnClosesOnOutsidePress(this._guard.state()) });
+		this._popover.behavior.use({
+			closeOnOutsidePress: () => brnClosesOnOutsidePress(this._guard.state()),
+			announces: () => true,
+			announced: (announcement) => {
+				this._announced(announcement);
+			},
+		});
 		injectBrnPopover(
 			{ side: () => 'bottom', align: () => 'start', sideOffset: () => -5, alignOffset: () => 2 },
 			{ name: 'brnContextMenu' },
 		);
 	}
 
-	public opened(by: BrnContextMenuOpening): void {
-		this._guard.send({ type: 'opened', by });
+	public send(event: BrnOutsidePressGuardEvent): void {
+		this._guard.send(event);
+	}
+
+	private _announced(announcement: BrnPopoverAnnouncement): void {
+		switch (announcement.type) {
+			case 'announce-opened': {
+				this._guard.send({ type: 'popup-opened' });
+				return;
+			}
+			case 'announce-closed': {
+				this._guard.send({ type: 'popup-closed' });
+				return;
+			}
+			case 'announce-hidden': {
+				return;
+			}
+		}
 	}
 }

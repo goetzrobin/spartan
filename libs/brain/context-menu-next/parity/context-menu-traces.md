@@ -8,7 +8,7 @@ Sources, each test listed once:
 
 The context menu (`libs/brain/context-menu-next`) is the menu of `libs/brain/menu-next` opened from an area at the pointer. Everything inside the menu is listed in `libs/brain/menu-next/parity/menu-traces.md`; a `shared menu-<n>` or `shared ngmenu-<n>` status points there.
 
-Spec files: `brain` is `libs/brain/context-menu-next/src/lib/brn-context-menu.spec.ts`; `release` is `libs/brain/context-menu-next/src/lib/brn-context-menu-release.spec.ts`; `focus` is `libs/brain/context-menu-next/src/lib/brn-context-menu-focus.spec.ts`; `helm` is `libs/helm/context-menu-next/src/lib/hlm-context-menu.spec.ts`; `e2e` is `apps/ui-e2e/src/context-menu-next/context-menu-next.spec.ts`.
+Spec files: `brain` is `libs/brain/context-menu-next/src/lib/brn-context-menu.spec.ts`; `release` is `libs/brain/context-menu-next/src/lib/brn-context-menu-release.spec.ts`; `focus` is `libs/brain/context-menu-next/src/lib/brn-context-menu-focus.spec.ts`; `controlled` is `libs/brain/context-menu-next/src/lib/brn-context-menu-focus-controlled.spec.ts`; `helm` is `libs/helm/context-menu-next/src/lib/hlm-context-menu.spec.ts`; `e2e` is `apps/ui-e2e/src/context-menu-next/context-menu-next.spec.ts`.
 
 Each note holds the layer and one status:
 
@@ -28,7 +28,7 @@ A family (`describe.for`, `it.each`) is one line.
 ### interactions
 
 1. `ctx-1` **closes nested submenus when releasing the context menu pointer over an item** (browser; covered)
-   release: \"closes nested submenus when releasing the context menu pointer over an item\". An item press sends `item-press` to the root and `parent-item-press` to every open submenu (`BrnMenuState.pressItem`), so both report the `item-press` reason.
+   release: "closes nested submenus when releasing the context menu pointer over an item". An item press sends `item-press` to the root and `parent-item-press` to every open submenu (`BrnMenuState.pressItem`), so both report the `item-press` reason.
 2. `ctx-2` **does not activate a submenu trigger when releasing the context menu pointer over it** (browser; covered)
    release: "does not open a submenu trigger it is released over".
 3. `ctx-3` **ignores mouseup directly under the cursor when the context menu spawns there** (browser; covered)
@@ -111,7 +111,7 @@ A family (`describe.for`, `it.each`) is one line.
 19. `ctx-31` **cancels a pending long press when the gesture becomes multi-touch** (browser; covered)
     brain: "drops a long press when the touch ends or a second finger joins".
 20. `ctx-32` **delays outside-press dismissal after opening from a long press** (browser; covered)
-    brain: \"delays outside-press dismissal after opening from a long press\". The guard is the context menu's own model (`model/brn-context-menu-guard.ts`), as in Base UI's MenuRoot; it feeds the popover's `closeOnOutsidePress`.
+    brain: "delays outside-press dismissal after opening from a long press"; controlled: "holds back an outside press for 500 ms after the parent opens the menu". The guard is the context menu's own model (`model/brn-context-menu-guard.ts`), as in Base UI's MenuRoot: every open starts the window, a close ends it, and an open from a right-click or the keyboard is not held back; it feeds the popover's `closeOnOutsidePress`.
 21. `ctx-33` **does not open on long press when disabled** (browser; covered)
     brain: "does not open on a long press when disabled".
 
@@ -166,13 +166,13 @@ A family (`describe.for`, `it.each`) is one line.
 7. `ngctx-17` **moves no focus after a mouse close when nothing was focused before** (browser; covered)
    brain: "moves no focus after a mouse close when nothing was focused before".
 8. `ngctx-18` **returns focus to the area a second right-click opened it from** (browser; covered)
-   focus: \"returns focus to the area a second right-click opened it from\". Each open sends `anchor-pressed` with the control the press landed on.
+   focus: "returns focus to the area a second right-click opened it from", "returns focus to the area a second real right-click opened it from"; controlled: "returns focus to the area a second real right-click opened it from". Each open sends `anchor-pressed` with the control the press landed on; when the press took focus out of the open menu, the engine puts it back.
 9. `ngctx-19` **returns no focus to the first area after a right-click on one that cannot take focus** (browser; covered)
-   focus: \"returns no focus to the first area after a right-click on one that cannot take focus\".
+   focus: "returns no focus to the first area after a right-click on one that cannot take focus", "returns no focus to the first area after a real right-click on one that cannot take focus"; controlled: the same real right-click test.
 10. `ngctx-20` **returns focus to the control inside the area that was right-clicked** (browser; covered)
     brain: "returns focus to the control inside the area that was focused".
 11. `ngctx-21` **returns focus to the area a long press opened it from** (browser; covered)
-    focus: \"returns focus to the area a long press opened it from\".
+    focus: "returns focus to the area a long press opened it from"; controlled: "returns focus to the area a long press opened it from". A controlled open keeps the press in the closed state until the parent opens the menu.
 12. `ngctx-22` **leaves focus alone when ngpContextMenuFinalFocus is false** (browser; covered)
     brain: "leaves focus alone when finalFocus is false".
 

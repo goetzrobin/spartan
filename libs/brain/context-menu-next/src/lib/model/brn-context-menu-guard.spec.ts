@@ -1,6 +1,6 @@
 import { brnMs } from '@spartan-ng/brain/core';
 import {
-	BRN_OUTSIDE_PRESS_UNGUARDED,
+	BRN_OUTSIDE_PRESS_GUARD_START,
 	type BrnOutsidePressGuard,
 	type BrnOutsidePressGuardCommand,
 	type BrnOutsidePressGuardEvent,
@@ -8,40 +8,78 @@ import {
 	nextBrnOutsidePressGuard,
 } from './brn-context-menu-guard';
 
-type Row = BrnOutsidePressGuard['kind'];
-type Column = 'opened/right-click' | 'opened/long-press' | 'opened/keyboard' | 'guard-elapsed' | 'guard-elapsed/stale';
+type Row = 'closed/none' | 'closed/long-press' | 'open/long-press/running' | 'open/none/passed';
+type Column =
+	| 'open-gesture/right-click'
+	| 'open-gesture/long-press'
+	| 'open-gesture/keyboard'
+	| 'popup-opened'
+	| 'popup-closed'
+	| 'window-elapsed'
+	| 'window-elapsed/stale';
 type Outcome = readonly [BrnOutsidePressGuard, readonly BrnOutsidePressGuardCommand[]];
 
 const MS = brnMs(500);
-const ON: BrnOutsidePressGuard = { kind: 'on', opens: 1 };
 
 const starts: { readonly [Key in Row]: BrnOutsidePressGuard } = {
-	off: BRN_OUTSIDE_PRESS_UNGUARDED,
-	on: ON,
+	'closed/none': BRN_OUTSIDE_PRESS_GUARD_START,
+	'closed/long-press': { kind: 'closed', gesture: 'long-press', opens: 0 },
+	'open/long-press/running': { kind: 'open', gesture: 'long-press', window: 'running', opens: 1 },
+	'open/none/passed': { kind: 'open', gesture: 'none', window: 'passed', opens: 1 },
 };
 
 const columns: { readonly [Key in Column]: BrnOutsidePressGuardEvent } = {
-	'opened/right-click': { type: 'opened', by: 'right-click' },
-	'opened/long-press': { type: 'opened', by: 'long-press' },
-	'opened/keyboard': { type: 'opened', by: 'keyboard' },
-	'guard-elapsed': { type: 'guard-elapsed', opens: 1 },
-	'guard-elapsed/stale': { type: 'guard-elapsed', opens: 0 },
+	'open-gesture/right-click': { type: 'open-gesture', by: 'right-click' },
+	'open-gesture/long-press': { type: 'open-gesture', by: 'long-press' },
+	'open-gesture/keyboard': { type: 'open-gesture', by: 'keyboard' },
+	'popup-opened': { type: 'popup-opened' },
+	'popup-closed': { type: 'popup-closed' },
+	'window-elapsed': { type: 'window-elapsed', opens: 1 },
+	'window-elapsed/stale': { type: 'window-elapsed', opens: 0 },
 };
 
 const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = {
-	off: {
-		'opened/right-click': [{ kind: 'off', opens: 1 }, []],
-		'opened/long-press': [{ kind: 'on', opens: 1 }, [{ type: 'start-timer', opens: 1, ms: MS }]],
-		'opened/keyboard': [{ kind: 'off', opens: 1 }, []],
-		'guard-elapsed': [BRN_OUTSIDE_PRESS_UNGUARDED, []],
-		'guard-elapsed/stale': [BRN_OUTSIDE_PRESS_UNGUARDED, []],
+	'closed/none': {
+		'open-gesture/right-click': [{ kind: 'closed', gesture: 'right-click', opens: 0 }, []],
+		'open-gesture/long-press': [{ kind: 'closed', gesture: 'long-press', opens: 0 }, []],
+		'open-gesture/keyboard': [{ kind: 'closed', gesture: 'keyboard', opens: 0 }, []],
+		'popup-opened': [
+			{ kind: 'open', gesture: 'none', window: 'running', opens: 1 },
+			[{ type: 'start-timer', opens: 1, ms: MS }],
+		],
+		'popup-closed': [BRN_OUTSIDE_PRESS_GUARD_START, []],
+		'window-elapsed': [BRN_OUTSIDE_PRESS_GUARD_START, []],
+		'window-elapsed/stale': [BRN_OUTSIDE_PRESS_GUARD_START, []],
 	},
-	on: {
-		'opened/right-click': [{ kind: 'off', opens: 2 }, []],
-		'opened/long-press': [{ kind: 'on', opens: 2 }, [{ type: 'start-timer', opens: 2, ms: MS }]],
-		'opened/keyboard': [{ kind: 'off', opens: 2 }, []],
-		'guard-elapsed': [{ kind: 'off', opens: 1 }, []],
-		'guard-elapsed/stale': [ON, []],
+	'closed/long-press': {
+		'open-gesture/right-click': [{ kind: 'closed', gesture: 'right-click', opens: 0 }, []],
+		'open-gesture/long-press': [{ kind: 'closed', gesture: 'long-press', opens: 0 }, []],
+		'open-gesture/keyboard': [{ kind: 'closed', gesture: 'keyboard', opens: 0 }, []],
+		'popup-opened': [
+			{ kind: 'open', gesture: 'long-press', window: 'running', opens: 1 },
+			[{ type: 'start-timer', opens: 1, ms: MS }],
+		],
+		'popup-closed': [{ kind: 'closed', gesture: 'long-press', opens: 0 }, []],
+		'window-elapsed': [{ kind: 'closed', gesture: 'long-press', opens: 0 }, []],
+		'window-elapsed/stale': [{ kind: 'closed', gesture: 'long-press', opens: 0 }, []],
+	},
+	'open/long-press/running': {
+		'open-gesture/right-click': [{ kind: 'open', gesture: 'right-click', window: 'running', opens: 1 }, []],
+		'open-gesture/long-press': [{ kind: 'open', gesture: 'long-press', window: 'running', opens: 1 }, []],
+		'open-gesture/keyboard': [{ kind: 'open', gesture: 'keyboard', window: 'running', opens: 1 }, []],
+		'popup-opened': [{ kind: 'open', gesture: 'long-press', window: 'running', opens: 1 }, []],
+		'popup-closed': [{ kind: 'closed', gesture: 'none', opens: 1 }, []],
+		'window-elapsed': [{ kind: 'open', gesture: 'long-press', window: 'passed', opens: 1 }, []],
+		'window-elapsed/stale': [{ kind: 'open', gesture: 'long-press', window: 'running', opens: 1 }, []],
+	},
+	'open/none/passed': {
+		'open-gesture/right-click': [{ kind: 'open', gesture: 'right-click', window: 'passed', opens: 1 }, []],
+		'open-gesture/long-press': [{ kind: 'open', gesture: 'long-press', window: 'passed', opens: 1 }, []],
+		'open-gesture/keyboard': [{ kind: 'open', gesture: 'keyboard', window: 'passed', opens: 1 }, []],
+		'popup-opened': [{ kind: 'open', gesture: 'none', window: 'passed', opens: 1 }, []],
+		'popup-closed': [{ kind: 'closed', gesture: 'none', opens: 1 }, []],
+		'window-elapsed': [{ kind: 'open', gesture: 'none', window: 'passed', opens: 1 }, []],
+		'window-elapsed/stale': [{ kind: 'open', gesture: 'none', window: 'passed', opens: 1 }, []],
 	},
 };
 
@@ -53,8 +91,19 @@ describe('the outside-press guard of a context menu', () => {
 		});
 	});
 
-	it('lets an outside press close the menu only while the guard is off', () => {
-		expect(brnClosesOnOutsidePress(starts.off)).toBe(true);
-		expect(brnClosesOnOutsidePress(starts.on)).toBe(false);
+	it('lets an outside press close a menu a right-click or the keyboard opened at once', () => {
+		expect(brnClosesOnOutsidePress({ kind: 'open', gesture: 'right-click', window: 'running', opens: 1 })).toBe(true);
+		expect(brnClosesOnOutsidePress({ kind: 'open', gesture: 'keyboard', window: 'running', opens: 1 })).toBe(true);
+	});
+
+	it('keeps a menu a long press or the program opened until the window has passed', () => {
+		expect(brnClosesOnOutsidePress({ kind: 'open', gesture: 'long-press', window: 'running', opens: 1 })).toBe(false);
+		expect(brnClosesOnOutsidePress({ kind: 'open', gesture: 'none', window: 'running', opens: 1 })).toBe(false);
+		expect(brnClosesOnOutsidePress({ kind: 'open', gesture: 'long-press', window: 'passed', opens: 1 })).toBe(true);
+		expect(brnClosesOnOutsidePress({ kind: 'open', gesture: 'none', window: 'passed', opens: 1 })).toBe(true);
+	});
+
+	it('does not hold back an outside press while closed', () => {
+		expect(brnClosesOnOutsidePress(BRN_OUTSIDE_PRESS_GUARD_START)).toBe(true);
 	});
 });

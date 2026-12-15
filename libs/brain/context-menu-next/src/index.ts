@@ -20,6 +20,11 @@ import { BrnContextMenuTrigger } from './lib/brn-context-menu-trigger';
 
 export { BrnContextMenu, type BrnContextMenuPointerFocus } from './lib/brn-context-menu';
 export { BrnContextMenuTrigger } from './lib/brn-context-menu-trigger';
+export type {
+	BrnContextMenuOpening,
+	BrnOutsidePressGuardEvent,
+	BrnOutsidePressGuardOutsideEvent,
+} from './lib/model/brn-context-menu-guard';
 
 export const BrnContextMenuImports = [
 	BrnContextMenu,

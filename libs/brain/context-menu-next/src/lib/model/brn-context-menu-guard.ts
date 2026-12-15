@@ -4,14 +4,26 @@ export const BRN_OUTSIDE_PRESS_GUARD_MS = 500;
 
 export type BrnContextMenuOpening = 'right-click' | 'long-press' | 'keyboard';
 
+export type BrnOpenGesture = BrnContextMenuOpening | 'none';
+
+export type BrnGuardWindow = 'running' | 'passed';
+
 export type BrnOutsidePressGuard =
-	{ readonly kind: 'off'; readonly opens: number } | { readonly kind: 'on'; readonly opens: number };
+	| { readonly kind: 'closed'; readonly gesture: BrnOpenGesture; readonly opens: number }
+	| {
+			readonly kind: 'open';
+			readonly gesture: BrnOpenGesture;
+			readonly window: BrnGuardWindow;
+			readonly opens: number;
+	  };
 
 export type BrnOutsidePressGuardEvent =
-	| { readonly type: 'opened'; readonly by: BrnContextMenuOpening }
-	| { readonly type: 'guard-elapsed'; readonly opens: number };
+	| { readonly type: 'open-gesture'; readonly by: BrnContextMenuOpening }
+	| { readonly type: 'popup-opened' }
+	| { readonly type: 'popup-closed' }
+	| { readonly type: 'window-elapsed'; readonly opens: number };
 
-export type BrnOutsidePressGuardOutsideEvent = Extract<BrnOutsidePressGuardEvent, { type: 'opened' }>;
+export type BrnOutsidePressGuardOutsideEvent = Extract<BrnOutsidePressGuardEvent, { type: 'open-gesture' }>;
 
 export interface BrnOutsidePressGuardCommand {
 	readonly type: 'start-timer';
@@ -24,28 +36,49 @@ export interface BrnOutsidePressGuardStep {
 	readonly commands: readonly BrnOutsidePressGuardCommand[];
 }
 
-export const BRN_OUTSIDE_PRESS_UNGUARDED: BrnOutsidePressGuard = { kind: 'off', opens: 0 };
+export const BRN_OUTSIDE_PRESS_GUARD_START: BrnOutsidePressGuard = { kind: 'closed', gesture: 'none', opens: 0 };
 
-function opened(state: BrnOutsidePressGuard, by: BrnContextMenuOpening, ms: BrnMs): BrnOutsidePressGuardStep {
-	const opens = state.opens + 1;
-	switch (by) {
-		case 'long-press': {
-			return { state: { kind: 'on', opens }, commands: [{ type: 'start-timer', opens, ms }] };
+const same = (state: BrnOutsidePressGuard): BrnOutsidePressGuardStep => ({ state, commands: [] });
+
+function fromClosed(
+	state: Extract<BrnOutsidePressGuard, { kind: 'closed' }>,
+	event: BrnOutsidePressGuardEvent,
+	ms: BrnMs,
+): BrnOutsidePressGuardStep {
+	switch (event.type) {
+		case 'open-gesture': {
+			return same({ ...state, gesture: event.by });
 		}
-		case 'right-click':
-		case 'keyboard': {
-			return { state: { kind: 'off', opens }, commands: [] };
+		case 'popup-opened': {
+			const opens = state.opens + 1;
+			return {
+				state: { kind: 'open', gesture: state.gesture, window: 'running', opens },
+				commands: [{ type: 'start-timer', opens, ms }],
+			};
+		}
+		case 'popup-closed':
+		case 'window-elapsed': {
+			return same(state);
 		}
 	}
 }
 
-function elapsed(state: BrnOutsidePressGuard, opens: number): BrnOutsidePressGuardStep {
-	switch (state.kind) {
-		case 'off': {
-			return { state, commands: [] };
+function fromOpen(
+	state: Extract<BrnOutsidePressGuard, { kind: 'open' }>,
+	event: BrnOutsidePressGuardEvent,
+): BrnOutsidePressGuardStep {
+	switch (event.type) {
+		case 'open-gesture': {
+			return same({ ...state, gesture: event.by });
 		}
-		case 'on': {
-			return { state: state.opens === opens ? { kind: 'off', opens } : state, commands: [] };
+		case 'popup-opened': {
+			return same(state);
+		}
+		case 'popup-closed': {
+			return same({ kind: 'closed', gesture: 'none', opens: state.opens });
+		}
+		case 'window-elapsed': {
+			return same(event.opens === state.opens ? { ...state, window: 'passed' } : state);
 		}
 	}
 }
@@ -55,16 +88,36 @@ export function nextBrnOutsidePressGuard(
 	event: BrnOutsidePressGuardEvent,
 	ms: BrnMs,
 ): BrnOutsidePressGuardStep {
-	switch (event.type) {
-		case 'opened': {
-			return opened(state, event.by, ms);
+	switch (state.kind) {
+		case 'closed': {
+			return fromClosed(state, event, ms);
 		}
-		case 'guard-elapsed': {
-			return elapsed(state, event.opens);
+		case 'open': {
+			return fromOpen(state, event);
+		}
+	}
+}
+
+function fromContextMenuEvent(gesture: BrnOpenGesture): boolean {
+	switch (gesture) {
+		case 'right-click':
+		case 'keyboard': {
+			return true;
+		}
+		case 'long-press':
+		case 'none': {
+			return false;
 		}
 	}
 }
 
 export function brnClosesOnOutsidePress(state: BrnOutsidePressGuard): boolean {
-	return state.kind === 'off';
+	switch (state.kind) {
+		case 'closed': {
+			return true;
+		}
+		case 'open': {
+			return fromContextMenuEvent(state.gesture) || state.window === 'passed';
+		}
+	}
 }
