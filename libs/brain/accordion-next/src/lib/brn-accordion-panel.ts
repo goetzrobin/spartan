@@ -35,8 +35,8 @@ function optionalBoolean(value: unknown): boolean | null {
 }
 
 @Directive({
-	selector: '[brnAccordionContent],brn-accordion-content',
-	exportAs: 'brnAccordionContent',
+	selector: '[brnAccordionPanel],brn-accordion-panel',
+	exportAs: 'brnAccordionPanel',
 	host: {
 		role: 'region',
 		'[id]': 'id() ?? _item.generatedContentId',
@@ -58,7 +58,7 @@ function optionalBoolean(value: unknown): boolean | null {
 		'(beforematch)': '_found($event)',
 	},
 })
-export class BrnAccordionContent implements BrnCollapsiblePanelRef, OnChanges, OnInit {
+export class BrnAccordionPanel implements BrnCollapsiblePanelRef, OnChanges, OnInit {
 	protected readonly _item = injectBrnAccordionItem();
 	private readonly _accordion = injectBrnAccordion();
 	public readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
@@ -102,7 +102,7 @@ export class BrnAccordionContent implements BrnCollapsiblePanelRef, OnChanges, O
 		});
 	}
 
-	ngOnChanges(changes: SimpleChanges<BrnAccordionContent>): void {
+	ngOnChanges(changes: SimpleChanges<BrnAccordionPanel>): void {
 		if (!Object.values(changes).some((change) => !change.firstChange)) return;
 		this._accordion.send({
 			type: 'panel-input-changed',

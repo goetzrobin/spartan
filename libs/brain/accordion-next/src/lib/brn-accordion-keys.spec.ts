@@ -20,7 +20,7 @@ function itemsOf(parts: readonly Part[]): string {
 			(part, index) => `
 		<div brnAccordionItem ${part.item ?? ''}>
 			<h3 brnAccordionHeader><button brnAccordionTrigger ${part.trigger ?? ''}>Trigger ${index + 1}</button></h3>
-			<div brnAccordionContent>${part.content ?? `Panel ${index + 1}`}</div>
+			<div brnAccordionPanel>${part.content ?? `Panel ${index + 1}`}</div>
 		</div>`,
 		)
 		.join('');

@@ -13,9 +13,9 @@ This file is named `accordion-next-traces.md`, not `accordion-traces.md`, becaus
 inventory is found by its file name. The ids and titles of the upstream and 1.x tests are the same in both.
 
 The rewrite has seven parts: `BrnAccordion` (the root), `BrnAccordionItem`, `BrnAccordionHeader`,
-`BrnAccordionTrigger` (only on a `button`), `BrnAccordionContent` (the panel, a `region`),
+`BrnAccordionTrigger` (only on a `button`), `BrnAccordionPanel` (the panel, a `region`),
 `BrnAccordionPresence` (`*brnAccordionPresence`, which renders the panel only while its item is open or
-closing) and `BrnAccordionContentLazy` (a template rendered the first time its item opens, and kept).
+closing) and `BrnAccordionPanelLazy` (a template rendered the first time its item opens, and kept).
 
 The state is one model (`src/lib/model/brn-accordion-model.ts`), `settled`, `proposing` or `destroyed`. It
 holds the values of the open items, the accordion's defaults and one entry per item; each entry holds the
@@ -52,7 +52,7 @@ not do what an upstream library or 1.x does, each with the reason.
    nothing, where 1.x moved focus away from it to a trigger (1.x left only fields and ARIA widgets alone).
 2. **Unmounting is a second directive** (`acc-9`, `acc-22`). Base UI removes a panel while it is closed
    unless `keepMounted` is set. An Angular directive cannot remove its own host element, so
-   `brnAccordionContent` on an element is always in the DOM (hidden with `hidden`): that form is `keepMounted`,
+   `brnAccordionPanel` on an element is always in the DOM (hidden with `hidden`): that form is `keepMounted`,
    and it is what 1.x did. Put it in `*brnAccordionPresence` to get Base UI's default.
    `*brnAccordionPresence="let panel; keepMounted: true"` keeps the template rendered, and `keepMounted` on the
    accordion is the default for every presence that does not say. Who it affects: nobody coming from 1.x;
@@ -130,7 +130,7 @@ not do what an upstream library or 1.x does, each with the reason.
     open, as `close()` on it does. `openAll()` and `closeAll()` are one change of the accordion, so they
     announce `valueChangeDetails` once and no `openChangeDetails`; each item that changed emits
     `openChange`.
-19. **Lazy content stays** (`old-acc-1` to `old-acc-7`). `brnAccordionContentLazy` is 1.x's, with no Base UI
+19. **Lazy content stays** (`old-acc-1` to `old-acc-7`). `brnAccordionPanelLazy` is 1.x's, with no Base UI
     counterpart: its template renders the first time the item is open and then stays, where a presence renders
     and removes the whole panel.
 

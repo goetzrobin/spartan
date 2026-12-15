@@ -10,10 +10,10 @@ import {
 import { type BrnAccordionLazyRef, injectBrnAccordion, injectBrnAccordionItem } from './brn-accordion-token';
 
 @Directive({
-	selector: 'ng-template[brnAccordionContentLazy]',
-	exportAs: 'brnAccordionContentLazy',
+	selector: 'ng-template[brnAccordionPanelLazy]',
+	exportAs: 'brnAccordionPanelLazy',
 })
-export class BrnAccordionContentLazy implements BrnAccordionLazyRef, OnInit {
+export class BrnAccordionPanelLazy implements BrnAccordionLazyRef, OnInit {
 	private readonly _item = injectBrnAccordionItem();
 	private readonly _accordion = injectBrnAccordion();
 	private readonly _template = inject<TemplateRef<unknown>>(TemplateRef);

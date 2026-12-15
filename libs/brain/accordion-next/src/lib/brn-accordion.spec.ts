@@ -23,7 +23,7 @@ describe('BrnAccordion', () => {
 		try {
 			await setup(
 				`<div brnAccordion hiddenUntilFound [keepMounted]="false">
-					<div brnAccordionItem><div *brnAccordionPresence brnAccordionContent>Panel</div></div>
+					<div brnAccordionItem><div *brnAccordionPresence brnAccordionPanel>Panel</div></div>
 				</div>`,
 			);
 			expect(warn).toHaveBeenCalledWith(BRN_ACCORDION_ROOT_KEPT_MOUNTED);
@@ -106,7 +106,7 @@ describe('BrnAccordion', () => {
 							}
 						</h3>
 						@if (parts !== 'trigger') {
-							<div brnAccordionContent>${PANEL_CONTENT_1}</div>
+							<div brnAccordionPanel>${PANEL_CONTENT_1}</div>
 						}
 					</div>
 				</div>`,

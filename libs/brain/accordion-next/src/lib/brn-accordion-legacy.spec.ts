@@ -21,21 +21,21 @@ function openOrClosed(element: HTMLElement): string {
 				<h3>
 					<button brnAccordionTrigger data-testid="lazy-trigger1">Item 1</button>
 				</h3>
-				<brn-accordion-content data-testid="lazy-content1">
-					<ng-template brnAccordionContentLazy>
+				<brn-accordion-panel data-testid="lazy-content1">
+					<ng-template brnAccordionPanelLazy>
 						<span data-testid="lazy-inner1">Lazy Content 1</span>
 					</ng-template>
-				</brn-accordion-content>
+				</brn-accordion-panel>
 			</div>
 			<div brnAccordionItem>
 				<h3>
 					<button brnAccordionTrigger data-testid="lazy-trigger2">Item 2</button>
 				</h3>
-				<brn-accordion-content data-testid="lazy-content2">
-					<ng-template brnAccordionContentLazy>
+				<brn-accordion-panel data-testid="lazy-content2">
+					<ng-template brnAccordionPanelLazy>
 						<span data-testid="lazy-inner2">Lazy Content 2</span>
 					</ng-template>
-				</brn-accordion-content>
+				</brn-accordion-panel>
 			</div>
 		</div>
 	`,
@@ -51,18 +51,18 @@ class BrnAccordionLazySpec {}
 				<h3>
 					<button brnAccordionTrigger data-testid="no-default-trigger1">Item 1</button>
 				</h3>
-				<brn-accordion-content data-testid="no-default-content1">
-					<ng-template brnAccordionContentLazy>
+				<brn-accordion-panel data-testid="no-default-content1">
+					<ng-template brnAccordionPanelLazy>
 						<span data-testid="no-default-inner1">Lazy Content 1</span>
 					</ng-template>
-				</brn-accordion-content>
+				</brn-accordion-panel>
 			</div>
 		</div>
 	`,
 })
 class BrnAccordionLazyNoDefaultSpec {}
 
-describe('BrnAccordionContentLazy', () => {
+describe('BrnAccordionPanelLazy', () => {
 	it('should render lazy content for an initially opened item [old-acc-1, ng-acc-1]', async () => {
 		await render(BrnAccordionLazySpec);
 		expect(screen.getByTestId('lazy-inner1')).toBeTruthy();
@@ -109,7 +109,7 @@ describe('BrnAccordionContentLazy', () => {
 	});
 });
 
-describe('BrnAccordionContentLazy with no initially opened item', () => {
+describe('BrnAccordionPanelLazy with no initially opened item', () => {
 	it('should not render any lazy content when no item is opened [old-acc-6, ng-acc-1]', async () => {
 		await render(BrnAccordionLazyNoDefaultSpec);
 		expect(screen.queryByTestId('no-default-inner1')).toBeNull();
@@ -137,14 +137,14 @@ function contentHeight(): number {
 				<h3>
 					<button brnAccordionTrigger>Item</button>
 				</h3>
-				<brn-accordion-content style="display: block; overflow: hidden">
+				<brn-accordion-panel style="display: block; overflow: hidden">
 					<div>
 						<div [style.height.px]="200">body</div>
 						@if (extra()) {
 							<div [style.height.px]="100">extra</div>
 						}
 					</div>
-				</brn-accordion-content>
+				</brn-accordion-panel>
 			</div>
 		</div>
 	`,
@@ -162,10 +162,10 @@ class DynamicContentSpec {
 				<h3>
 					<button brnAccordionTrigger>Item</button>
 				</h3>
-				<brn-accordion-content style="display: block; overflow: hidden">
+				<brn-accordion-panel style="display: block; overflow: hidden">
 					{{ leading }}
 					<div [style.height.px]="200">body</div>
-				</brn-accordion-content>
+				</brn-accordion-panel>
 			</div>
 		</div>
 	`,
@@ -174,7 +174,7 @@ class LeadingTextNodeSpec {
 	public readonly leading = 'leading text';
 }
 
-describe('BrnAccordionContent dimensions', () => {
+describe('BrnAccordionPanel dimensions', () => {
 	it('measures the natural content height of an open item [old-acc-8]', async () => {
 		await render(DynamicContentSpec);
 		await waitFor(() => expect(contentHeight()).toBeGreaterThanOrEqual(200));
@@ -207,13 +207,13 @@ describe('BrnAccordionContent dimensions', () => {
 				<h3>
 					<button brnAccordionTrigger data-testid="first-trigger">One</button>
 				</h3>
-				<brn-accordion-content>{{ probe() }}</brn-accordion-content>
+				<brn-accordion-panel>{{ probe() }}</brn-accordion-panel>
 			</div>
 			<div brnAccordionItem>
 				<h3>
 					<button brnAccordionTrigger data-testid="other-trigger">Two</button>
 				</h3>
-				<brn-accordion-content>Two</brn-accordion-content>
+				<brn-accordion-panel>Two</brn-accordion-panel>
 			</div>
 		</div>
 	`,
@@ -266,15 +266,15 @@ describe('BrnAccordionItem, the 1.x API', () => {
 		<div brnAccordion #accordion="brnAccordion" [type]="type" [(value)]="value" data-testid="root">
 			<div brnAccordionItem #first="brnAccordionItem" value="first" (openChange)="openChange($event)" (stateChange)="stateChange($event)" data-testid="first">
 				<h3><button brnAccordionTrigger>One</button></h3>
-				<div brnAccordionContent>One</div>
+				<div brnAccordionPanel>One</div>
 			</div>
 			<div brnAccordionItem value="second" [disabled]="true" data-testid="second">
 				<h3><button brnAccordionTrigger>Two</button></h3>
-				<div brnAccordionContent>Two</div>
+				<div brnAccordionPanel>Two</div>
 			</div>
 			<div brnAccordionItem value="third" data-testid="third">
 				<h3><button brnAccordionTrigger>Three</button></h3>
-				<div brnAccordionContent>Three</div>
+				<div brnAccordionPanel>Three</div>
 			</div>
 		</div>
 		<button (click)="value = value.includes('first') ? value.filter(isNotFirst) : [...value, 'first']">flip</button>

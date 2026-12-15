@@ -20,7 +20,7 @@ const STYLES = `
 			<div brnAccordionItem [value]="0">
 				<h3 brnAccordionHeader><button brnAccordionTrigger>Trigger</button></h3>
 				<div
-					brnAccordionContent
+					brnAccordionPanel
 					data-testid="panel"
 					style="animation-duration: 100ms; animation-name: panel-slide-down; animation-timing-function: linear"
 				>
@@ -29,11 +29,11 @@ const STYLES = `
 			</div>
 			<div brnAccordionItem [value]="1">
 				<h3 brnAccordionHeader><button brnAccordionTrigger>Closed</button></h3>
-				<div brnAccordionContent data-testid="kept">kept</div>
+				<div brnAccordionPanel data-testid="kept">kept</div>
 			</div>
 			<div brnAccordionItem [value]="2">
 				<h3 brnAccordionHeader><button brnAccordionTrigger>Unmounted</button></h3>
-				<div *brnAccordionPresence brnAccordionContent data-testid="lazy">lazy</div>
+				<div *brnAccordionPresence brnAccordionPanel data-testid="lazy">lazy</div>
 			</div>
 		</div>
 	`,

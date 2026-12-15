@@ -10,12 +10,12 @@ export const BRN_ACCORDION_ROOT_KEPT_MOUNTED =
 	'Panels stay mounted while closed so the browser can find their text. ' +
 	'Fix: remove `keepMounted="false"`, or turn `hiddenUntilFound` off.';
 export const BRN_ACCORDION_PANEL_KEPT_MOUNTED =
-	'BrnAccordionPresence: keepMounted="false" is ignored while hiddenUntilFound is enabled on the content or the accordion. ' +
+	'BrnAccordionPresence: keepMounted="false" is ignored while hiddenUntilFound is enabled on the panel or the accordion. ' +
 	'The panel stays mounted while closed so the browser can find its text. ' +
 	'Fix: remove `keepMounted="false"`, or turn `hiddenUntilFound` off.';
 export const BRN_ACCORDION_SECOND_PANEL =
-	'BrnAccordionItem: a second content was ignored. An item has one content, and the first element stays its panel. ' +
-	'Fix: remove the second `brnAccordionContent` from the item.';
+	'BrnAccordionItem: a second panel was ignored. An item has one panel, and the first element stays. ' +
+	'Fix: remove the second `brnAccordionPanel` from the item.';
 export const BRN_ACCORDION_OPEN_ALL_SINGLE =
 	'BrnAccordion: openAll() is only available with type="multiple". ' +
 	'An accordion of type "single" keeps at most one item open. ' +

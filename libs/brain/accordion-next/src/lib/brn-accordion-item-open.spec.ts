@@ -10,11 +10,11 @@ import { settle } from './brn-accordion-testing.test';
 		<div brnAccordion [collapsible]="collapsible()" [(value)]="value">
 			<div brnAccordionItem value="one" data-testid="item">
 				<h3><button brnAccordionTrigger>One</button></h3>
-				<div brnAccordionContent data-testid="content">One</div>
+				<div brnAccordionPanel data-testid="content">One</div>
 			</div>
 			<div brnAccordionItem value="two" data-testid="sibling">
 				<h3><button brnAccordionTrigger>Two</button></h3>
-				<div brnAccordionContent>Two</div>
+				<div brnAccordionPanel>Two</div>
 			</div>
 		</div>
 	`,

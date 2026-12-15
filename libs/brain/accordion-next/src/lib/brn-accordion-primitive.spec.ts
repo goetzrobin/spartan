@@ -19,11 +19,11 @@ const TEMPLATE = `
 	>
 		<div data-testid="accordion-item" brnAccordionItem value="item-1" [disabled]="itemDisabled">
 			<button data-testid="accordion-trigger" brnAccordionTrigger>Header 1</button>
-			<div data-testid="accordion-content" brnAccordionContent>Content 1</div>
+			<div data-testid="accordion-content" brnAccordionPanel>Content 1</div>
 		</div>
 		<div data-testid="accordion-item" brnAccordionItem value="item-2">
 			<button data-testid="accordion-trigger" brnAccordionTrigger>Header 2</button>
-			<div data-testid="accordion-content" brnAccordionContent>Content 2</div>
+			<div data-testid="accordion-content" brnAccordionPanel>Content 2</div>
 		</div>
 	</div>`;
 
@@ -290,8 +290,8 @@ describe('BrnAccordion, the ng-primitives behaviour', () => {
 			restores.push(
 				allowMotion(),
 				addStyles(`
-					[brnAccordionContent] { overflow: hidden; height: var(--accordion-panel-height); transition: height 100ms linear; }
-					[brnAccordionContent][data-starting-style], [brnAccordionContent][data-ending-style] { height: 0; }
+					[brnAccordionPanel] { overflow: hidden; height: var(--accordion-panel-height); transition: height 100ms linear; }
+					[brnAccordionPanel][data-starting-style], [brnAccordionPanel][data-ending-style] { height: 0; }
 				`),
 			);
 			const { content, triggers, view } = await renderTemplate({ value: ['item-1'] });
@@ -327,7 +327,7 @@ describe('BrnAccordion, the ng-primitives behaviour', () => {
 					<div brnAccordion [value]="['item-1']">
 						<div brnAccordionItem value="item-1">
 							<button brnAccordionTrigger>Header 1</button>
-							<div data-testid="accordion-content" brnAccordionContent>Content 1</div>
+							<div data-testid="accordion-content" brnAccordionPanel>Content 1</div>
 						</div>
 					</div>
 				</div>`,
@@ -422,7 +422,7 @@ describe('BrnAccordion, the ng-primitives behaviour', () => {
 				`<div brnAccordion>
 					<div brnAccordionItem value="item-1">
 						<button data-testid="trigger-1" brnAccordionTrigger>Header 1</button>
-						<div brnAccordionContent>Content 1</div>
+						<div brnAccordionPanel>Content 1</div>
 					</div>
 				</div>`,
 				{ imports },
