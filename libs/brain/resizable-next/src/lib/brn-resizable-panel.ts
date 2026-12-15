@@ -30,10 +30,6 @@ export interface BrnPanelResize {
 const NO_SIZE = '0%';
 const FULL_SIZE = '100%';
 
-function panelSize(value: BrnPanelSize | null | undefined): BrnPanelSize | null {
-	return value ?? null;
-}
-
 @Directive({
 	selector: 'brn-resizable-panel, [brnResizablePanel]',
 	exportAs: 'brnResizablePanel',
@@ -62,8 +58,8 @@ export class BrnResizablePanel implements BrnResizablePanelRef, OnChanges {
 	private readonly _generatedId = inject(BrnIds).next('brn-resizable-panel-');
 
 	public readonly id = input<string | undefined, string | null | undefined>(undefined, { transform: brnOptional });
-	public readonly defaultSize = input<BrnPanelSize | null, BrnPanelSize | null | undefined>(null, {
-		transform: panelSize,
+	public readonly defaultSize = input<BrnPanelSize | undefined, BrnPanelSize | null | undefined>(undefined, {
+		transform: brnOptional,
 	});
 	public readonly minSize = input<BrnPanelSize>(NO_SIZE);
 	public readonly maxSize = input<BrnPanelSize>(FULL_SIZE);
@@ -77,7 +73,7 @@ export class BrnResizablePanel implements BrnResizablePanelRef, OnChanges {
 	public readonly inputs = computed<BrnPanelInputs>(() => ({
 		panelId: this.panelId(),
 		collapsible: this.collapsible(),
-		defaultSize: this.defaultSize(),
+		defaultSize: this.defaultSize() ?? null,
 		minSize: this.minSize(),
 		maxSize: this.maxSize(),
 		collapsedSize: this.collapsedSize(),

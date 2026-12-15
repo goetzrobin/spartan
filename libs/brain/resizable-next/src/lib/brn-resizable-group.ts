@@ -106,15 +106,21 @@ export class BrnResizableGroup implements BrnResizableGroupRef, OnChanges {
 	public readonly id = input<string | undefined, string | null | undefined>(undefined, { transform: brnOptional });
 	public readonly orientation = input<BrnOrientation>('horizontal');
 	public readonly layout = input<readonly number[]>([]);
-	public readonly defaultLayout = input<BrnLayout | null>(null);
+	public readonly defaultLayout = input<BrnLayout | undefined, BrnLayout | null | undefined>(undefined, {
+		transform: brnOptional,
+	});
 	public readonly disabled = input<boolean, unknown>(false, { transform: booleanAttribute });
 	public readonly disableCursor = input<boolean, unknown>(false, { transform: booleanAttribute });
 	public readonly keyboardResizeBy = input<number, unknown>(BRN_RESIZABLE_KEYBOARD_STEP, {
 		transform: numberAttribute,
 	});
 	public readonly resizeTargetMinimumSize = input<BrnResizeTargetMinimumSize>(BRN_RESIZE_TARGET_MINIMUM_SIZE);
-	public readonly autoSaveId = input<string | null>(null);
-	public readonly storage = input<BrnLayoutStorage | null>(null);
+	public readonly autoSaveId = input<string | undefined, string | null | undefined>(undefined, {
+		transform: brnOptional,
+	});
+	public readonly storage = input<BrnLayoutStorage | undefined, BrnLayoutStorage | null | undefined>(undefined, {
+		transform: brnOptional,
+	});
 
 	public readonly layoutChange = output<readonly number[]>();
 	public readonly layoutChanged = output<readonly number[]>();
@@ -250,8 +256,8 @@ export class BrnResizableGroup implements BrnResizableGroupRef, OnChanges {
 			orientation: this.orientation(),
 			disabled: this.disabled(),
 			keyboardStep: this.keyboardResizeBy(),
-			autoSaveId: this.autoSaveId(),
-			defaultLayout: this.defaultLayout(),
+			autoSaveId: this.autoSaveId() ?? null,
+			defaultLayout: this.defaultLayout() ?? null,
 		};
 	}
 
@@ -262,7 +268,7 @@ export class BrnResizableGroup implements BrnResizableGroupRef, OnChanges {
 			dragEnd: this.dragEnd,
 			layoutChange: this.layoutChange,
 			layoutChanged: this.layoutChanged,
-			storage: () => untracked(() => brnLayoutStorageOf(this.storage(), this._document)),
+			storage: () => untracked(() => brnLayoutStorageOf(this.storage() ?? null, this._document)),
 			loaded: (key, text) => {
 				this._program.send({ type: 'layout-loaded', key, text });
 			},
