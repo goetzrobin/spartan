@@ -1,0 +1,19 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`HlmDropdownMenu config ('zone') > keeps the classes of every part 1`] = `
+{
+  "content": "spartan-dropdown-menu-content spartan-dropdown-menu-content-logical z-50 max-h-(--available-height) origin-(--transform-origin) overflow-x-hidden overflow-y-auto outline-none data-closed:overflow-hidden spartan-dropdown-menu-content block",
+  "item": "spartan-dropdown-menu-item group/dropdown-menu-item relative flex w-full cursor-default items-center outline-hidden select-none data-disabled:pointer-events-none data-disabled:opacity-50 [&_ng-icon]:pointer-events-none [&_ng-icon]:shrink-0",
+  "sub-trigger": "spartan-dropdown-menu-item group/dropdown-menu-item relative flex w-full cursor-default items-center outline-hidden select-none data-disabled:pointer-events-none data-disabled:opacity-50 [&_ng-icon]:pointer-events-none [&_ng-icon]:shrink-0 data-popup-open:bg-accent data-popup-open:text-accent-foreground",
+  "trigger": "",
+}
+`;
+
+exports[`HlmDropdownMenu config ('zoneless') > keeps the classes of every part 1`] = `
+{
+  "content": "spartan-dropdown-menu-content spartan-dropdown-menu-content-logical z-50 max-h-(--available-height) origin-(--transform-origin) overflow-x-hidden overflow-y-auto outline-none data-closed:overflow-hidden spartan-dropdown-menu-content block",
+  "item": "spartan-dropdown-menu-item group/dropdown-menu-item relative flex w-full cursor-default items-center outline-hidden select-none data-disabled:pointer-events-none data-disabled:opacity-50 [&_ng-icon]:pointer-events-none [&_ng-icon]:shrink-0",
+  "sub-trigger": "spartan-dropdown-menu-item group/dropdown-menu-item relative flex w-full cursor-default items-center outline-hidden select-none data-disabled:pointer-events-none data-disabled:opacity-50 [&_ng-icon]:pointer-events-none [&_ng-icon]:shrink-0 data-popup-open:bg-accent data-popup-open:text-accent-foreground",
+  "trigger": "",
+}
+`;

@@ -2,7 +2,8 @@ import { DestroyRef, Directive, booleanAttribute, inject, input } from '@angular
 import {
 	BRN_POPOVER_MODAL,
 	BrnPopover,
-	injectBrnPopover,
+	injectBrnPopoverWithSideRule,
+	provideBrnPopoverConfigLayer,
 	provideBrnPopoverInstantRule,
 } from '@spartan-ng/brain/popover-next';
 import { BrnMenuState } from './brn-menu-state';
@@ -75,6 +76,7 @@ export class BrnMenu {
 	selector: '[brnSubmenu],brn-submenu',
 	exportAs: 'brnSubmenu',
 	providers: [
+		provideBrnPopoverConfigLayer(() => ({ set: {}, defaults: { align: 'start', fallbackAxisSide: 'end' } })),
 		provideBrnPopoverInstantRule('press-popup'),
 		BrnMenuState,
 		{ provide: BRN_POPOVER_MODAL, useValue: false },
@@ -126,10 +128,7 @@ export class BrnSubmenu {
 			disabled: () => parent.disabled(),
 		});
 		inject(DestroyRef).onDestroy(this._state.attach(parent));
-		injectBrnPopover(
-			{ side: () => 'inline-end', align: () => 'start', fallbackAxisSide: () => 'end' },
-			{ name: 'brnSubmenu' },
-		);
+		injectBrnPopoverWithSideRule(() => 'inline-end', 'brnSubmenu');
 		this._popover.openChangeDetails.subscribe((change) => {
 			if (change.open || change.reason !== 'escape-key' || !this.closeParentOnEsc()) return;
 			queueMicrotask(() => {
