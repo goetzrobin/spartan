@@ -814,6 +814,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "required": false,
             "type": "ButtonVariants['size']",
           },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
         ],
         "models": [],
         "outputs": [],
@@ -836,6 +841,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "name": "size",
             "required": false,
             "type": "ButtonVariants['size']",
+          },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
           },
         ],
         "models": [],
@@ -1134,9 +1144,57 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "required": false,
             "type": "BrnInitialFocus",
           },
+          {
+            "name": "open",
+            "required": false,
+            "type": "boolean | undefined",
+          },
+          {
+            "name": "defaultOpen",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "triggerId",
+            "required": false,
+            "type": "string | null | undefined",
+          },
+          {
+            "name": "defaultTriggerId",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "keepMounted",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "finalFocus",
+            "required": false,
+            "type": "BrnFinalFocus",
+          },
+          {
+            "name": "handle",
+            "required": false,
+            "type": "BrnPopoverHandle | undefined",
+          },
         ],
         "models": [],
-        "outputs": [],
+        "outputs": [
+          {
+            "name": "openChange",
+            "type": "boolean",
+          },
+          {
+            "name": "openChangeDetails",
+            "type": "BrnPopoverChangeDetails",
+          },
+          {
+            "name": "openChangeComplete",
+            "type": "boolean",
+          },
+        ],
         "selector": "[hlmAlertDialog]",
       },
       "HlmAlertDialogAction": {
@@ -1157,6 +1215,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "required": false,
             "type": "ButtonVariants['size']",
           },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
         ],
         "models": [],
         "outputs": [],
@@ -1169,6 +1232,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "name": "type",
             "required": false,
             "type": "BrnNativeButtonType",
+          },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
           },
           {
             "name": "variant",
@@ -1193,6 +1261,16 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "required": false,
             "type": "'sm' | 'default'",
           },
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "aria-describedby",
+            "required": false,
+            "type": "string | null",
+          },
         ],
         "models": [],
         "outputs": [],
@@ -1200,7 +1278,13 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
       },
       "HlmAlertDialogDescription": {
         "exportAs": "hlmAlertDialogDescription",
-        "inputs": [],
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | undefined",
+          },
+        ],
         "models": [],
         "outputs": [],
         "selector": "[hlmAlertDialogDescription]",
@@ -1251,14 +1335,41 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
       },
       "HlmAlertDialogTitle": {
         "exportAs": "hlmAlertDialogTitle",
-        "inputs": [],
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | undefined",
+          },
+        ],
         "models": [],
         "outputs": [],
         "selector": "[hlmAlertDialogTitle]",
       },
       "HlmAlertDialogTrigger": {
         "exportAs": "hlmAlertDialogTrigger",
-        "inputs": [],
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "handle",
+            "required": false,
+            "type": "BrnPopoverHandle<Payload> | undefined",
+          },
+          {
+            "name": "payload",
+            "required": false,
+            "type": "Payload | undefined",
+          },
+        ],
         "models": [],
         "outputs": [],
         "selector": "[hlmAlertDialogTrigger]",
@@ -1324,6 +1435,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "name": "size",
             "required": false,
             "type": "ButtonVariants['size']",
+          },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
           },
         ],
         "models": [],
@@ -3203,6 +3319,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "required": false,
             "type": "ButtonVariants['size']",
           },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
         ],
         "models": [],
         "outputs": [],
@@ -3220,6 +3341,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "name": "size",
             "required": false,
             "type": "ButtonVariants['size']",
+          },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
           },
         ],
         "models": [],
@@ -3470,9 +3596,62 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "required": false,
             "type": "string | null",
           },
+          {
+            "name": "checked",
+            "required": false,
+            "type": "Value | undefined",
+          },
+          {
+            "name": "defaultChecked",
+            "required": false,
+            "type": "Value",
+          },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "readonly",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "required",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | null",
+          },
+          {
+            "name": "name",
+            "required": false,
+            "type": "string | null",
+          },
+          {
+            "name": "form",
+            "required": false,
+            "type": "string | null",
+          },
         ],
         "models": [],
-        "outputs": [],
+        "outputs": [
+          {
+            "name": "checkedChange",
+            "type": "Value",
+          },
+          {
+            "name": "checkedChangeDetails",
+            "type": "BrnFormControlChangeDetails<Value>",
+          },
+          {
+            "name": "touched",
+            "type": "void",
+          },
+        ],
         "selector": "brn-checkbox",
       },
       "BrnCheckboxButton": {
@@ -3731,9 +3910,62 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "required": false,
             "type": "string | null",
           },
+          {
+            "name": "checked",
+            "required": false,
+            "type": "Value | undefined",
+          },
+          {
+            "name": "defaultChecked",
+            "required": false,
+            "type": "Value",
+          },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "readonly",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "required",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | null",
+          },
+          {
+            "name": "name",
+            "required": false,
+            "type": "string | null",
+          },
+          {
+            "name": "form",
+            "required": false,
+            "type": "string | null",
+          },
         ],
         "models": [],
-        "outputs": [],
+        "outputs": [
+          {
+            "name": "checkedChange",
+            "type": "Value",
+          },
+          {
+            "name": "checkedChangeDetails",
+            "type": "BrnFormControlChangeDetails<Value>",
+          },
+          {
+            "name": "touched",
+            "type": "void",
+          },
+        ],
         "selector": "hlm-checkbox",
       },
       "HlmCheckboxGroup": {
@@ -3759,9 +3991,42 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "required": false,
             "type": "string | null",
           },
+          {
+            "name": "value",
+            "required": false,
+            "type": "Value | undefined",
+          },
+          {
+            "name": "defaultValue",
+            "required": false,
+            "type": "Value",
+          },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | null",
+          },
         ],
         "models": [],
-        "outputs": [],
+        "outputs": [
+          {
+            "name": "valueChange",
+            "type": "Value",
+          },
+          {
+            "name": "valueChangeDetails",
+            "type": "BrnFormControlChangeDetails<Value>",
+          },
+          {
+            "name": "touched",
+            "type": "void",
+          },
+        ],
         "selector": "[hlmCheckboxGroup],hlm-checkbox-group",
       },
     },
@@ -3848,6 +4113,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "name": "size",
             "required": false,
             "type": "ButtonVariants['size']",
+          },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
           },
         ],
         "models": [],
@@ -5603,9 +5873,67 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "required": false,
             "type": "BrnContextMenuPointerFocus",
           },
+          {
+            "name": "open",
+            "required": false,
+            "type": "boolean | undefined",
+          },
+          {
+            "name": "side",
+            "required": false,
+            "type": "Setting<'side'>",
+          },
+          {
+            "name": "align",
+            "required": false,
+            "type": "Setting<'align'>",
+          },
+          {
+            "name": "sideOffset",
+            "required": false,
+            "type": "Setting<'sideOffset'>",
+          },
+          {
+            "name": "alignOffset",
+            "required": false,
+            "type": "Setting<'alignOffset'>",
+          },
+          {
+            "name": "collisionPadding",
+            "required": false,
+            "type": "Setting<'collisionPadding'>",
+          },
+          {
+            "name": "modal",
+            "required": false,
+            "type": "boolean | 'trap-focus'",
+          },
+          {
+            "name": "keepMounted",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "finalFocus",
+            "required": false,
+            "type": "BrnFinalFocus",
+          },
         ],
         "models": [],
-        "outputs": [],
+        "outputs": [
+          {
+            "name": "openChange",
+            "type": "boolean",
+          },
+          {
+            "name": "openChangeDetails",
+            "type": "BrnPopoverChangeDetails",
+          },
+          {
+            "name": "openChangeComplete",
+            "type": "boolean",
+          },
+        ],
         "selector": "[hlmContextMenu]",
       },
       "HlmContextMenuCheckboxItem": {
@@ -5877,9 +6205,77 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "required": false,
             "type": "boolean",
           },
+          {
+            "name": "open",
+            "required": false,
+            "type": "boolean | undefined",
+          },
+          {
+            "name": "defaultOpen",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "side",
+            "required": false,
+            "type": "Setting<'side'>",
+          },
+          {
+            "name": "align",
+            "required": false,
+            "type": "Setting<'align'>",
+          },
+          {
+            "name": "sideOffset",
+            "required": false,
+            "type": "Setting<'sideOffset'>",
+          },
+          {
+            "name": "alignOffset",
+            "required": false,
+            "type": "Setting<'alignOffset'>",
+          },
+          {
+            "name": "collisionPadding",
+            "required": false,
+            "type": "Setting<'collisionPadding'>",
+          },
+          {
+            "name": "sideCollision",
+            "required": false,
+            "type": "Setting<'sideCollision'>",
+          },
+          {
+            "name": "alignCollision",
+            "required": false,
+            "type": "Setting<'alignCollision'>",
+          },
+          {
+            "name": "fallbackAxisSide",
+            "required": false,
+            "type": "Setting<'fallbackAxisSide'>",
+          },
+          {
+            "name": "keepMounted",
+            "required": false,
+            "type": "boolean",
+          },
         ],
         "models": [],
-        "outputs": [],
+        "outputs": [
+          {
+            "name": "openChange",
+            "type": "boolean",
+          },
+          {
+            "name": "openChangeDetails",
+            "type": "BrnPopoverChangeDetails",
+          },
+          {
+            "name": "openChangeComplete",
+            "type": "boolean",
+          },
+        ],
         "selector": "[hlmContextMenuSub]",
       },
       "HlmContextMenuSubContent": {
@@ -5927,6 +6323,26 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "name": "closeDelay",
             "required": false,
             "type": "number",
+          },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "label",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "aria-describedby",
+            "required": false,
+            "type": "string | null",
+          },
+          {
+            "name": "aria-keyshortcuts",
+            "required": false,
+            "type": "string | null",
           },
         ],
         "models": [],
@@ -7266,14 +7682,73 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "required": false,
             "type": "BrnDialogTriggerRemoved",
           },
+          {
+            "name": "open",
+            "required": false,
+            "type": "boolean | undefined",
+          },
+          {
+            "name": "defaultOpen",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "triggerId",
+            "required": false,
+            "type": "string | null | undefined",
+          },
+          {
+            "name": "defaultTriggerId",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "modal",
+            "required": false,
+            "type": "boolean | 'trap-focus'",
+          },
+          {
+            "name": "keepMounted",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "finalFocus",
+            "required": false,
+            "type": "BrnFinalFocus",
+          },
+          {
+            "name": "handle",
+            "required": false,
+            "type": "BrnPopoverHandle | undefined",
+          },
         ],
         "models": [],
-        "outputs": [],
+        "outputs": [
+          {
+            "name": "openChange",
+            "type": "boolean",
+          },
+          {
+            "name": "openChangeDetails",
+            "type": "BrnPopoverChangeDetails",
+          },
+          {
+            "name": "openChangeComplete",
+            "type": "boolean",
+          },
+        ],
         "selector": "[hlmDialog]",
       },
       "HlmDialogClose": {
         "exportAs": "hlmDialogClose",
-        "inputs": [],
+        "inputs": [
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
         "models": [],
         "outputs": [],
         "selector": "[hlmDialogClose]",
@@ -7291,6 +7766,16 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "required": false,
             "type": "unknown",
           },
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "aria-describedby",
+            "required": false,
+            "type": "string | null",
+          },
         ],
         "models": [],
         "outputs": [],
@@ -7298,7 +7783,13 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
       },
       "HlmDialogDescription": {
         "exportAs": "hlmDialogDescription",
-        "inputs": [],
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | undefined",
+          },
+        ],
         "models": [],
         "outputs": [],
         "selector": "[hlmDialogDescription]",
@@ -7348,14 +7839,41 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
       },
       "HlmDialogTitle": {
         "exportAs": "hlmDialogTitle",
-        "inputs": [],
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | undefined",
+          },
+        ],
         "models": [],
         "outputs": [],
         "selector": "[hlmDialogTitle]",
       },
       "HlmDialogTrigger": {
         "exportAs": "hlmDialogTrigger",
-        "inputs": [],
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "handle",
+            "required": false,
+            "type": "BrnPopoverHandle<Payload> | undefined",
+          },
+          {
+            "name": "payload",
+            "required": false,
+            "type": "Payload | undefined",
+          },
+        ],
         "models": [],
         "outputs": [],
         "selector": "[hlmDialogTrigger]",
@@ -7999,9 +8517,92 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "required": false,
             "type": "boolean",
           },
+          {
+            "name": "open",
+            "required": false,
+            "type": "boolean | undefined",
+          },
+          {
+            "name": "defaultOpen",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "side",
+            "required": false,
+            "type": "Setting<'side'>",
+          },
+          {
+            "name": "align",
+            "required": false,
+            "type": "Setting<'align'>",
+          },
+          {
+            "name": "sideOffset",
+            "required": false,
+            "type": "Setting<'sideOffset'>",
+          },
+          {
+            "name": "alignOffset",
+            "required": false,
+            "type": "Setting<'alignOffset'>",
+          },
+          {
+            "name": "collisionPadding",
+            "required": false,
+            "type": "Setting<'collisionPadding'>",
+          },
+          {
+            "name": "sideCollision",
+            "required": false,
+            "type": "Setting<'sideCollision'>",
+          },
+          {
+            "name": "alignCollision",
+            "required": false,
+            "type": "Setting<'alignCollision'>",
+          },
+          {
+            "name": "fallbackAxisSide",
+            "required": false,
+            "type": "Setting<'fallbackAxisSide'>",
+          },
+          {
+            "name": "modal",
+            "required": false,
+            "type": "boolean | 'trap-focus'",
+          },
+          {
+            "name": "keepMounted",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "finalFocus",
+            "required": false,
+            "type": "BrnFinalFocus",
+          },
+          {
+            "name": "anchor",
+            "required": false,
+            "type": "BrnAnchor | null | undefined",
+          },
         ],
         "models": [],
-        "outputs": [],
+        "outputs": [
+          {
+            "name": "openChange",
+            "type": "boolean",
+          },
+          {
+            "name": "openChangeDetails",
+            "type": "BrnPopoverChangeDetails",
+          },
+          {
+            "name": "openChangeComplete",
+            "type": "boolean",
+          },
+        ],
         "selector": "[hlmDropdownMenu]",
       },
       "HlmDropdownMenuCheckboxItem": {
@@ -8273,9 +8874,77 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "required": false,
             "type": "boolean",
           },
+          {
+            "name": "open",
+            "required": false,
+            "type": "boolean | undefined",
+          },
+          {
+            "name": "defaultOpen",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "side",
+            "required": false,
+            "type": "Setting<'side'>",
+          },
+          {
+            "name": "align",
+            "required": false,
+            "type": "Setting<'align'>",
+          },
+          {
+            "name": "sideOffset",
+            "required": false,
+            "type": "Setting<'sideOffset'>",
+          },
+          {
+            "name": "alignOffset",
+            "required": false,
+            "type": "Setting<'alignOffset'>",
+          },
+          {
+            "name": "collisionPadding",
+            "required": false,
+            "type": "Setting<'collisionPadding'>",
+          },
+          {
+            "name": "sideCollision",
+            "required": false,
+            "type": "Setting<'sideCollision'>",
+          },
+          {
+            "name": "alignCollision",
+            "required": false,
+            "type": "Setting<'alignCollision'>",
+          },
+          {
+            "name": "fallbackAxisSide",
+            "required": false,
+            "type": "Setting<'fallbackAxisSide'>",
+          },
+          {
+            "name": "keepMounted",
+            "required": false,
+            "type": "boolean",
+          },
         ],
         "models": [],
-        "outputs": [],
+        "outputs": [
+          {
+            "name": "openChange",
+            "type": "boolean",
+          },
+          {
+            "name": "openChangeDetails",
+            "type": "BrnPopoverChangeDetails",
+          },
+          {
+            "name": "openChangeComplete",
+            "type": "boolean",
+          },
+        ],
         "selector": "[hlmDropdownMenuSub]",
       },
       "HlmDropdownMenuSubContent": {
@@ -8323,6 +8992,26 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "name": "closeDelay",
             "required": false,
             "type": "number",
+          },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "label",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "aria-describedby",
+            "required": false,
+            "type": "string | null",
+          },
+          {
+            "name": "aria-keyshortcuts",
+            "required": false,
+            "type": "string | null",
           },
         ],
         "models": [],
@@ -8523,7 +9212,18 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
       },
       "HlmFieldLabel": {
         "exportAs": "hlmFieldLabel",
-        "inputs": [],
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string",
+          },
+          {
+            "name": "for",
+            "required": false,
+            "type": "string",
+          },
+        ],
         "models": [],
         "outputs": [],
         "selector": "[hlmFieldLabel],hlm-field-label",
@@ -9439,9 +10139,93 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
     "helm": {
       "HlmHoverCard": {
         "exportAs": "hlmHoverCard",
-        "inputs": [],
+        "inputs": [
+          {
+            "name": "open",
+            "required": false,
+            "type": "boolean | undefined",
+          },
+          {
+            "name": "defaultOpen",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "triggerId",
+            "required": false,
+            "type": "string | null | undefined",
+          },
+          {
+            "name": "defaultTriggerId",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "side",
+            "required": false,
+            "type": "Setting<'side'>",
+          },
+          {
+            "name": "align",
+            "required": false,
+            "type": "Setting<'align'>",
+          },
+          {
+            "name": "sideOffset",
+            "required": false,
+            "type": "Setting<'sideOffset'>",
+          },
+          {
+            "name": "alignOffset",
+            "required": false,
+            "type": "Setting<'alignOffset'>",
+          },
+          {
+            "name": "collisionPadding",
+            "required": false,
+            "type": "Setting<'collisionPadding'>",
+          },
+          {
+            "name": "sideCollision",
+            "required": false,
+            "type": "Setting<'sideCollision'>",
+          },
+          {
+            "name": "alignCollision",
+            "required": false,
+            "type": "Setting<'alignCollision'>",
+          },
+          {
+            "name": "keepMounted",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "handle",
+            "required": false,
+            "type": "BrnPopoverHandle | undefined",
+          },
+          {
+            "name": "anchor",
+            "required": false,
+            "type": "BrnAnchor | null | undefined",
+          },
+        ],
         "models": [],
-        "outputs": [],
+        "outputs": [
+          {
+            "name": "openChange",
+            "type": "boolean",
+          },
+          {
+            "name": "openChangeDetails",
+            "type": "BrnPopoverChangeDetails",
+          },
+          {
+            "name": "openChangeComplete",
+            "type": "boolean",
+          },
+        ],
         "selector": "[hlmHoverCard]",
       },
       "HlmHoverCardContent": {
@@ -9622,6 +10406,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "required": false,
             "type": "ButtonVariants['variant']",
           },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
         ],
         "models": [],
         "outputs": [],
@@ -9629,7 +10418,28 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
       },
       "HlmInputGroupInput": {
         "exportAs": "hlmInputGroupInput",
-        "inputs": [],
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "forceInvalid",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "aria-invalid",
+            "required": false,
+            "type": "boolean | undefined",
+          },
+          {
+            "name": "aria-describedby",
+            "required": false,
+            "type": "string | null",
+          },
+        ],
         "models": [],
         "outputs": [],
         "selector": "input[hlmInputGroupInput]",
@@ -9643,7 +10453,28 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
       },
       "HlmInputGroupTextarea": {
         "exportAs": "hlmInputGroupTextarea",
-        "inputs": [],
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "forceInvalid",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "aria-invalid",
+            "required": false,
+            "type": "boolean | undefined",
+          },
+          {
+            "name": "aria-describedby",
+            "required": false,
+            "type": "string | null",
+          },
+        ],
         "models": [],
         "outputs": [],
         "selector": "textarea[hlmInputGroupTextarea]",
@@ -11106,9 +11937,72 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "required": false,
             "type": "boolean",
           },
+          {
+            "name": "open",
+            "required": false,
+            "type": "boolean | undefined",
+          },
+          {
+            "name": "defaultOpen",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "side",
+            "required": false,
+            "type": "Setting<'side'>",
+          },
+          {
+            "name": "align",
+            "required": false,
+            "type": "Setting<'align'>",
+          },
+          {
+            "name": "sideOffset",
+            "required": false,
+            "type": "Setting<'sideOffset'>",
+          },
+          {
+            "name": "alignOffset",
+            "required": false,
+            "type": "Setting<'alignOffset'>",
+          },
+          {
+            "name": "collisionPadding",
+            "required": false,
+            "type": "Setting<'collisionPadding'>",
+          },
+          {
+            "name": "modal",
+            "required": false,
+            "type": "boolean | 'trap-focus'",
+          },
+          {
+            "name": "keepMounted",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "finalFocus",
+            "required": false,
+            "type": "BrnFinalFocus",
+          },
         ],
         "models": [],
-        "outputs": [],
+        "outputs": [
+          {
+            "name": "openChange",
+            "type": "boolean",
+          },
+          {
+            "name": "openChangeDetails",
+            "type": "BrnPopoverChangeDetails",
+          },
+          {
+            "name": "openChangeComplete",
+            "type": "boolean",
+          },
+        ],
         "selector": "[hlmMenubarMenu]",
       },
       "HlmMenubarPortal": {
@@ -11240,9 +12134,77 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "required": false,
             "type": "boolean",
           },
+          {
+            "name": "open",
+            "required": false,
+            "type": "boolean | undefined",
+          },
+          {
+            "name": "defaultOpen",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "side",
+            "required": false,
+            "type": "Setting<'side'>",
+          },
+          {
+            "name": "align",
+            "required": false,
+            "type": "Setting<'align'>",
+          },
+          {
+            "name": "sideOffset",
+            "required": false,
+            "type": "Setting<'sideOffset'>",
+          },
+          {
+            "name": "alignOffset",
+            "required": false,
+            "type": "Setting<'alignOffset'>",
+          },
+          {
+            "name": "collisionPadding",
+            "required": false,
+            "type": "Setting<'collisionPadding'>",
+          },
+          {
+            "name": "sideCollision",
+            "required": false,
+            "type": "Setting<'sideCollision'>",
+          },
+          {
+            "name": "alignCollision",
+            "required": false,
+            "type": "Setting<'alignCollision'>",
+          },
+          {
+            "name": "fallbackAxisSide",
+            "required": false,
+            "type": "Setting<'fallbackAxisSide'>",
+          },
+          {
+            "name": "keepMounted",
+            "required": false,
+            "type": "boolean",
+          },
         ],
         "models": [],
-        "outputs": [],
+        "outputs": [
+          {
+            "name": "openChange",
+            "type": "boolean",
+          },
+          {
+            "name": "openChangeDetails",
+            "type": "BrnPopoverChangeDetails",
+          },
+          {
+            "name": "openChangeComplete",
+            "type": "boolean",
+          },
+        ],
         "selector": "[hlmMenubarSub]",
       },
       "HlmMenubarSubContent": {
@@ -11290,6 +12252,26 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "name": "closeDelay",
             "required": false,
             "type": "number",
+          },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "label",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "aria-describedby",
+            "required": false,
+            "type": "string | null",
+          },
+          {
+            "name": "aria-keyshortcuts",
+            "required": false,
+            "type": "string | null",
           },
         ],
         "models": [],
@@ -11520,6 +12502,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "name": "size",
             "required": false,
             "type": "ButtonVariants['size']",
+          },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
           },
           {
             "name": "direction",
@@ -11879,6 +12866,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "required": false,
             "type": "boolean | undefined",
           },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
         ],
         "models": [],
         "outputs": [],
@@ -11905,6 +12897,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "name": "align",
             "required": false,
             "type": "MenuAlign",
+          },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
           },
         ],
         "models": [],
@@ -12186,12 +13183,54 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "required": false,
             "type": "unknown",
           },
+          {
+            "name": "side",
+            "required": false,
+            "type": "Setting<'side'>",
+          },
+          {
+            "name": "align",
+            "required": false,
+            "type": "Setting<'align'>",
+          },
+          {
+            "name": "sideOffset",
+            "required": false,
+            "type": "Setting<'sideOffset'>",
+          },
+          {
+            "name": "alignOffset",
+            "required": false,
+            "type": "Setting<'alignOffset'>",
+          },
+          {
+            "name": "collisionPadding",
+            "required": false,
+            "type": "Setting<'collisionPadding'>",
+          },
+          {
+            "name": "keepMounted",
+            "required": false,
+            "type": "boolean",
+          },
         ],
         "models": [],
         "outputs": [
           {
             "name": "valueChange",
             "type": "unknown",
+          },
+          {
+            "name": "openChange",
+            "type": "boolean",
+          },
+          {
+            "name": "openChangeDetails",
+            "type": "BrnPopoverChangeDetails",
+          },
+          {
+            "name": "openChangeComplete",
+            "type": "boolean",
           },
         ],
         "selector": "[hlmNavigationMenu],hlm-navigation-menu",
@@ -12264,7 +13303,18 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
       },
       "HlmNavigationMenuPopup": {
         "exportAs": "hlmNavigationMenuPopup",
-        "inputs": [],
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "positionerClass",
+            "required": false,
+            "type": "string",
+          },
+        ],
         "models": [],
         "outputs": [],
         "selector": "hlm-navigation-menu-popup,[hlmNavigationMenuPopup]",
@@ -13064,9 +14114,33 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "required": false,
             "type": "number",
           },
+          {
+            "name": "page",
+            "required": false,
+            "type": "Value | undefined",
+          },
+          {
+            "name": "defaultPage",
+            "required": false,
+            "type": "Value",
+          },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
         ],
         "models": [],
-        "outputs": [],
+        "outputs": [
+          {
+            "name": "pageChange",
+            "type": "Value",
+          },
+          {
+            "name": "pageChangeDetails",
+            "type": "BrnFormControlChangeDetails<Value>",
+          },
+        ],
         "selector": "[hlmPagination],hlm-pagination",
       },
       "HlmPaginationButton": {
@@ -13081,6 +14155,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "name": "page",
             "required": true,
             "type": "number",
+          },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
           },
         ],
         "models": [],
@@ -13250,6 +14329,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "name": "page",
             "required": true,
             "type": "number",
+          },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
           },
         ],
         "models": [],
@@ -15892,9 +16976,67 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "required": false,
             "type": "string | null",
           },
+          {
+            "name": "value",
+            "required": false,
+            "type": "Value | undefined",
+          },
+          {
+            "name": "defaultValue",
+            "required": false,
+            "type": "Value",
+          },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "readonly",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "required",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | null",
+          },
+          {
+            "name": "name",
+            "required": false,
+            "type": "string | null",
+          },
+          {
+            "name": "form",
+            "required": false,
+            "type": "string | null",
+          },
+          {
+            "name": "dir",
+            "required": false,
+            "type": "BrnTextDirection | null",
+          },
         ],
         "models": [],
-        "outputs": [],
+        "outputs": [
+          {
+            "name": "valueChange",
+            "type": "Value",
+          },
+          {
+            "name": "valueChangeDetails",
+            "type": "BrnFormControlChangeDetails<Value>",
+          },
+          {
+            "name": "touched",
+            "type": "void",
+          },
+        ],
         "selector": "[hlmRadioGroup],hlm-radio-group",
       },
     },
@@ -17418,14 +18560,73 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "required": false,
             "type": "BrnDialogTriggerRemoved",
           },
+          {
+            "name": "open",
+            "required": false,
+            "type": "boolean | undefined",
+          },
+          {
+            "name": "defaultOpen",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "triggerId",
+            "required": false,
+            "type": "string | null | undefined",
+          },
+          {
+            "name": "defaultTriggerId",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "modal",
+            "required": false,
+            "type": "boolean | 'trap-focus'",
+          },
+          {
+            "name": "keepMounted",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "finalFocus",
+            "required": false,
+            "type": "BrnFinalFocus",
+          },
+          {
+            "name": "handle",
+            "required": false,
+            "type": "BrnPopoverHandle | undefined",
+          },
         ],
         "models": [],
-        "outputs": [],
+        "outputs": [
+          {
+            "name": "openChange",
+            "type": "boolean",
+          },
+          {
+            "name": "openChangeDetails",
+            "type": "BrnPopoverChangeDetails",
+          },
+          {
+            "name": "openChangeComplete",
+            "type": "boolean",
+          },
+        ],
         "selector": "[brnSheet],brn-sheet",
       },
       "BrnSheetClose": {
         "exportAs": "brnSheetClose",
-        "inputs": [],
+        "inputs": [
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
         "models": [],
         "outputs": [],
         "selector": "[brnSheetClose]",
@@ -17438,6 +18639,16 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "required": false,
             "type": "BrnSide",
           },
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "aria-describedby",
+            "required": false,
+            "type": "string | null",
+          },
         ],
         "models": [],
         "outputs": [],
@@ -17445,7 +18656,13 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
       },
       "BrnSheetDescription": {
         "exportAs": "brnSheetDescription",
-        "inputs": [],
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | undefined",
+          },
+        ],
         "models": [],
         "outputs": [],
         "selector": "[brnSheetDescription]",
@@ -17475,14 +18692,41 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
       },
       "BrnSheetTitle": {
         "exportAs": "brnSheetTitle",
-        "inputs": [],
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | undefined",
+          },
+        ],
         "models": [],
         "outputs": [],
         "selector": "[brnSheetTitle]",
       },
       "BrnSheetTrigger": {
         "exportAs": "brnSheetTrigger",
-        "inputs": [],
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "handle",
+            "required": false,
+            "type": "BrnPopoverHandle<Payload> | undefined",
+          },
+          {
+            "name": "payload",
+            "required": false,
+            "type": "Payload | undefined",
+          },
+        ],
         "models": [],
         "outputs": [],
         "selector": "[brnSheetTrigger]",
@@ -17491,14 +18735,99 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
     "helm": {
       "HlmSheet": {
         "exportAs": "hlmSheet",
-        "inputs": [],
+        "inputs": [
+          {
+            "name": "disablePointerDismissal",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "closeOnEscape",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "initialFocus",
+            "required": false,
+            "type": "BrnInitialFocus",
+          },
+          {
+            "name": "dialogRole",
+            "required": false,
+            "type": "BrnDialogRole",
+          },
+          {
+            "name": "triggerRemoved",
+            "required": false,
+            "type": "BrnDialogTriggerRemoved",
+          },
+          {
+            "name": "open",
+            "required": false,
+            "type": "boolean | undefined",
+          },
+          {
+            "name": "defaultOpen",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "triggerId",
+            "required": false,
+            "type": "string | null | undefined",
+          },
+          {
+            "name": "defaultTriggerId",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "modal",
+            "required": false,
+            "type": "boolean | 'trap-focus'",
+          },
+          {
+            "name": "keepMounted",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "finalFocus",
+            "required": false,
+            "type": "BrnFinalFocus",
+          },
+          {
+            "name": "handle",
+            "required": false,
+            "type": "BrnPopoverHandle | undefined",
+          },
+        ],
         "models": [],
-        "outputs": [],
+        "outputs": [
+          {
+            "name": "openChange",
+            "type": "boolean",
+          },
+          {
+            "name": "openChangeDetails",
+            "type": "BrnPopoverChangeDetails",
+          },
+          {
+            "name": "openChangeComplete",
+            "type": "boolean",
+          },
+        ],
         "selector": "[hlmSheet],hlm-sheet",
       },
       "HlmSheetClose": {
         "exportAs": "hlmSheetClose",
-        "inputs": [],
+        "inputs": [
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
         "models": [],
         "outputs": [],
         "selector": "[hlmSheetClose]",
@@ -17521,6 +18850,16 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "required": false,
             "type": "BrnSide",
           },
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "aria-describedby",
+            "required": false,
+            "type": "string | null",
+          },
         ],
         "models": [],
         "outputs": [],
@@ -17528,7 +18867,13 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
       },
       "HlmSheetDescription": {
         "exportAs": "hlmSheetDescription",
-        "inputs": [],
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | undefined",
+          },
+        ],
         "models": [],
         "outputs": [],
         "selector": "[hlmSheetDescription]",
@@ -17572,14 +18917,41 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
       },
       "HlmSheetTitle": {
         "exportAs": "hlmSheetTitle",
-        "inputs": [],
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | undefined",
+          },
+        ],
         "models": [],
         "outputs": [],
         "selector": "[hlmSheetTitle]",
       },
       "HlmSheetTrigger": {
         "exportAs": "hlmSheetTrigger",
-        "inputs": [],
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "handle",
+            "required": false,
+            "type": "BrnPopoverHandle<Payload> | undefined",
+          },
+          {
+            "name": "payload",
+            "required": false,
+            "type": "Payload | undefined",
+          },
+        ],
         "models": [],
         "outputs": [],
         "selector": "[hlmSheetTrigger]",
@@ -17682,7 +19054,28 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
       },
       "HlmSidebarInput": {
         "exportAs": "hlmSidebarInput",
-        "inputs": [],
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "forceInvalid",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "aria-invalid",
+            "required": false,
+            "type": "boolean | undefined",
+          },
+          {
+            "name": "aria-describedby",
+            "required": false,
+            "type": "string | null",
+          },
+        ],
         "models": [],
         "outputs": [],
         "selector": "input[hlmSidebarInput]",
@@ -17826,7 +19219,18 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
       },
       "HlmSidebarSeparator": {
         "exportAs": "hlmSidebarSeparator",
-        "inputs": [],
+        "inputs": [
+          {
+            "name": "orientation",
+            "required": false,
+            "type": "SeparatorOrientation",
+          },
+          {
+            "name": "decorative",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
         "models": [],
         "outputs": [],
         "selector": "[hlmSidebarSeparator],hlm-sidebar-separator",
@@ -17848,6 +19252,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "name": "size",
             "required": false,
             "type": "ButtonVariants['size']",
+          },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
           },
         ],
         "models": [],
@@ -18672,9 +20081,62 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "required": false,
             "type": "string | null",
           },
+          {
+            "name": "checked",
+            "required": false,
+            "type": "Value | undefined",
+          },
+          {
+            "name": "defaultChecked",
+            "required": false,
+            "type": "Value",
+          },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "readonly",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "required",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | null",
+          },
+          {
+            "name": "name",
+            "required": false,
+            "type": "string | null",
+          },
+          {
+            "name": "form",
+            "required": false,
+            "type": "string | null",
+          },
         ],
         "models": [],
-        "outputs": [],
+        "outputs": [
+          {
+            "name": "checkedChange",
+            "type": "Value",
+          },
+          {
+            "name": "checkedChangeDetails",
+            "type": "BrnFormControlChangeDetails<Value>",
+          },
+          {
+            "name": "touched",
+            "type": "void",
+          },
+        ],
         "selector": "brn-switch",
       },
       "BrnSwitchButton": {
@@ -18864,9 +20326,62 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "required": false,
             "type": "string | null",
           },
+          {
+            "name": "checked",
+            "required": false,
+            "type": "Value | undefined",
+          },
+          {
+            "name": "defaultChecked",
+            "required": false,
+            "type": "Value",
+          },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "readonly",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "required",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | null",
+          },
+          {
+            "name": "name",
+            "required": false,
+            "type": "string | null",
+          },
+          {
+            "name": "form",
+            "required": false,
+            "type": "string | null",
+          },
         ],
         "models": [],
-        "outputs": [],
+        "outputs": [
+          {
+            "name": "checkedChange",
+            "type": "Value",
+          },
+          {
+            "name": "checkedChangeDetails",
+            "type": "BrnFormControlChangeDetails<Value>",
+          },
+          {
+            "name": "touched",
+            "type": "void",
+          },
+        ],
         "selector": "hlm-switch",
       },
       "HlmSwitchThumb": {
@@ -19488,6 +21003,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "required": false,
             "type": "boolean | null",
           },
+          {
+            "name": "loopFocus",
+            "required": false,
+            "type": "boolean",
+          },
         ],
         "models": [],
         "outputs": [
@@ -19660,9 +21180,54 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
     "helm": {
       "HlmTextarea": {
         "exportAs": "hlmTextarea",
-        "inputs": [],
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | null",
+          },
+          {
+            "name": "name",
+            "required": false,
+            "type": "string | null",
+          },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "aria-labelledby",
+            "required": false,
+            "type": "string | null",
+          },
+          {
+            "name": "aria-describedby",
+            "required": false,
+            "type": "string | null",
+          },
+          {
+            "name": "aria-invalid",
+            "required": false,
+            "type": "boolean | null",
+          },
+          {
+            "name": "forceInvalid",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
         "models": [],
-        "outputs": [],
+        "outputs": [
+          {
+            "name": "valueChange",
+            "type": "string",
+          },
+          {
+            "name": "valueChangeDetails",
+            "type": "BrnFieldControlChangeDetails",
+          },
+        ],
         "selector": "[hlmTextarea]",
       },
     },
@@ -20057,9 +21622,33 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "required": false,
             "type": "BrnToggleGroupCompare<T>",
           },
+          {
+            "name": "value",
+            "required": false,
+            "type": "Value | undefined",
+          },
+          {
+            "name": "defaultValue",
+            "required": false,
+            "type": "Value",
+          },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
         ],
         "models": [],
-        "outputs": [],
+        "outputs": [
+          {
+            "name": "valueChange",
+            "type": "Value",
+          },
+          {
+            "name": "valueChangeDetails",
+            "type": "BrnFormControlChangeDetails<Value>",
+          },
+        ],
         "selector": "[hlmToggleGroup],hlm-toggle-group",
       },
       "HlmToggleGroupItem": {
@@ -20090,9 +21679,38 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "required": false,
             "type": "BrnToggleType",
           },
+          {
+            "name": "pressed",
+            "required": false,
+            "type": "Value | undefined",
+          },
+          {
+            "name": "defaultPressed",
+            "required": false,
+            "type": "Value",
+          },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | null",
+          },
         ],
         "models": [],
-        "outputs": [],
+        "outputs": [
+          {
+            "name": "pressedChange",
+            "type": "Value",
+          },
+          {
+            "name": "pressedChangeDetails",
+            "type": "BrnFormControlChangeDetails<Value>",
+          },
+        ],
         "selector": "button[hlmToggleGroupItem]",
       },
     },
@@ -20181,9 +21799,38 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "required": false,
             "type": "BrnToggleType",
           },
+          {
+            "name": "pressed",
+            "required": false,
+            "type": "Value | undefined",
+          },
+          {
+            "name": "defaultPressed",
+            "required": false,
+            "type": "Value",
+          },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | null",
+          },
         ],
         "models": [],
-        "outputs": [],
+        "outputs": [
+          {
+            "name": "pressedChange",
+            "type": "Value",
+          },
+          {
+            "name": "pressedChangeDetails",
+            "type": "BrnFormControlChangeDetails<Value>",
+          },
+        ],
         "selector": "button[hlmToggle]",
       },
     },
@@ -20570,9 +22217,112 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "required": false,
             "type": "BrnTooltipCursorAxis",
           },
+          {
+            "name": "open",
+            "required": false,
+            "type": "boolean | undefined",
+          },
+          {
+            "name": "defaultOpen",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "triggerId",
+            "required": false,
+            "type": "string | null | undefined",
+          },
+          {
+            "name": "defaultTriggerId",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "side",
+            "required": false,
+            "type": "Setting<'side'>",
+          },
+          {
+            "name": "align",
+            "required": false,
+            "type": "Setting<'align'>",
+          },
+          {
+            "name": "sideOffset",
+            "required": false,
+            "type": "Setting<'sideOffset'>",
+          },
+          {
+            "name": "alignOffset",
+            "required": false,
+            "type": "Setting<'alignOffset'>",
+          },
+          {
+            "name": "collisionPadding",
+            "required": false,
+            "type": "Setting<'collisionPadding'>",
+          },
+          {
+            "name": "sideCollision",
+            "required": false,
+            "type": "Setting<'sideCollision'>",
+          },
+          {
+            "name": "alignCollision",
+            "required": false,
+            "type": "Setting<'alignCollision'>",
+          },
+          {
+            "name": "fallbackAxisSide",
+            "required": false,
+            "type": "Setting<'fallbackAxisSide'>",
+          },
+          {
+            "name": "arrowPadding",
+            "required": false,
+            "type": "Setting<'arrowPadding'>",
+          },
+          {
+            "name": "trackPosition",
+            "required": false,
+            "type": "boolean | undefined",
+          },
+          {
+            "name": "keepMounted",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "scrollBehavior",
+            "required": false,
+            "type": "BrnScrollBehavior | undefined",
+          },
+          {
+            "name": "handle",
+            "required": false,
+            "type": "BrnPopoverHandle | undefined",
+          },
+          {
+            "name": "anchor",
+            "required": false,
+            "type": "BrnAnchor | null | undefined",
+          },
         ],
         "models": [],
-        "outputs": [],
+        "outputs": [
+          {
+            "name": "openChange",
+            "type": "boolean",
+          },
+          {
+            "name": "openChangeDetails",
+            "type": "BrnPopoverChangeDetails",
+          },
+          {
+            "name": "openChangeComplete",
+            "type": "boolean",
+          },
+        ],
         "selector": "[hlmTooltip]",
       },
       "HlmTooltipArrow": {
