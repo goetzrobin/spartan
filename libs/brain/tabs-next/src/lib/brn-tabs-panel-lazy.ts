@@ -7,16 +7,16 @@ import {
 	TemplateRef,
 	ViewContainerRef,
 } from '@angular/core';
-import { BrnTabsContent } from './brn-tabs-content';
+import { BrnTabsPanel } from './brn-tabs-panel';
 import { brnTabsParent, type BrnTabsPresenceRef } from './brn-tabs-token';
 
 @Directive({
-	selector: 'ng-template[brnTabsContentLazy]',
-	exportAs: 'brnTabsContentLazy',
+	selector: 'ng-template[brnTabsPanelLazy]',
+	exportAs: 'brnTabsPanelLazy',
 })
-export class BrnTabsContentLazy implements BrnTabsPresenceRef, OnInit {
-	private readonly _root = brnTabsParent('content');
-	private readonly _content = inject(BrnTabsContent);
+export class BrnTabsPanelLazy implements BrnTabsPresenceRef, OnInit {
+	private readonly _root = brnTabsParent('panel');
+	private readonly _content = inject(BrnTabsPanel);
 	private readonly _template = inject<TemplateRef<unknown>>(TemplateRef);
 	private readonly _viewContainer = inject(ViewContainerRef);
 	private readonly _changes = inject(ChangeDetectorRef);

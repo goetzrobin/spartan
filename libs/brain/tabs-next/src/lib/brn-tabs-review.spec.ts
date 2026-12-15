@@ -53,8 +53,8 @@ class Paged {
 				<button brnTabsTrigger value="b" data-testid="tab-b">B</button>
 			</div>
 			<ng-template [brnTabsPresence]="value()" brnTabsPresenceKeepMounted>
-				<div brnTabsContent data-testid="panel">
-					<ng-template brnTabsContentLazy><span data-testid="inner">Inner</span></ng-template>
+				<div brnTabsPanel data-testid="panel">
+					<ng-template brnTabsPanelLazy><span data-testid="inner">Inner</span></ng-template>
 				</div>
 			</ng-template>
 		</div>
@@ -73,8 +73,8 @@ class Inherited {
 				<button brnTabsTrigger value="a" data-testid="tab-a">A</button>
 				<button brnTabsTrigger value="b" data-testid="tab-b">B</button>
 			</div>
-			<div brnTabsContent [value]="value()" data-testid="panel">
-				<ng-template brnTabsContentLazy><span data-testid="inner">Inner</span></ng-template>
+			<div brnTabsPanel [value]="value()" data-testid="panel">
+				<ng-template brnTabsPanelLazy><span data-testid="inner">Inner</span></ng-template>
 			</div>
 		</div>
 	`,
@@ -95,7 +95,7 @@ class LazyMoved {
 					}
 				</div>
 				@for (value of values; track value) {
-					<div brnTabsContent [value]="value" [attr.data-testid]="'panel-' + value">Panel {{ value }}</div>
+					<div brnTabsPanel [value]="value" [attr.data-testid]="'panel-' + value">Panel {{ value }}</div>
 				}
 			</div>
 		} @else {
@@ -106,7 +106,7 @@ class LazyMoved {
 					}
 				</div>
 				@for (value of values; track value) {
-					<div brnTabsContent [value]="value" [attr.data-testid]="'panel-' + value">Panel {{ value }}</div>
+					<div brnTabsPanel [value]="value" [attr.data-testid]="'panel-' + value">Panel {{ value }}</div>
 				}
 			</div>
 		}
@@ -149,19 +149,19 @@ class Stranger {
 				<button brnTabsTrigger value="outer-2" data-testid="outer-tab-2">Outer 2</button>
 			</div>
 			<ng-template brnTabsPresence="outer-1">
-				<div brnTabsContent data-testid="outer-panel-1">
+				<div brnTabsPanel data-testid="outer-panel-1">
 					<div brnTabs data-testid="inner-root">
 						<div brnTabsList>
 							<button brnTabsTrigger value="inner-1" data-testid="inner-tab-1">Inner 1</button>
 							<button brnTabsTrigger value="inner-2" data-testid="inner-tab-2">Inner 2</button>
 						</div>
-						<div brnTabsContent value="inner-1" data-testid="inner-panel-1">Inner 1 content</div>
-						<div brnTabsContent value="inner-2" data-testid="inner-panel-2">Inner 2 content</div>
+						<div brnTabsPanel value="inner-1" data-testid="inner-panel-1">Inner 1 content</div>
+						<div brnTabsPanel value="inner-2" data-testid="inner-panel-2">Inner 2 content</div>
 					</div>
 				</div>
 			</ng-template>
 			<ng-template brnTabsPresence="outer-2">
-				<div brnTabsContent data-testid="outer-panel-2">Outer 2 content</div>
+				<div brnTabsPanel data-testid="outer-panel-2">Outer 2 content</div>
 			</ng-template>
 		</div>
 	`,
@@ -178,9 +178,9 @@ class NestedInPresence {}
 				<button brnTabsTrigger value="b" data-testid="tab-b">B</button>
 				<button brnTabsTrigger value="c" data-testid="tab-c">C</button>
 			</div>
-			<div brnTabsContent value="a">A</div>
-			<div brnTabsContent value="b">B</div>
-			<div brnTabsContent value="c">C</div>
+			<div brnTabsPanel value="a">A</div>
+			<div brnTabsPanel value="b">B</div>
+			<div brnTabsPanel value="c">C</div>
 		</div>
 	`,
 })
@@ -265,9 +265,9 @@ class Links {
 				<button brnTabsTrigger value="b" data-testid="tab-b" disabled>B</button>
 				<button brnTabsTrigger value="c" data-testid="tab-c">C</button>
 			</div>
-			<div brnTabsContent value="a">A</div>
-			<div brnTabsContent value="b">B</div>
-			<div brnTabsContent value="c">C</div>
+			<div brnTabsPanel value="a">A</div>
+			<div brnTabsPanel value="b">B</div>
+			<div brnTabsPanel value="c">C</div>
 		</div>
 	`,
 })
@@ -318,7 +318,7 @@ class Tapped {
 				<span brnTabsIndicator data-testid="moved-indicator"></span>
 			</div>
 			@for (key of keys(); track key) {
-				<div brnTabsContent [value]="key" [attr.data-testid]="'moved-panel-' + key">{{ key }}</div>
+				<div brnTabsPanel [value]="key" [attr.data-testid]="'moved-panel-' + key">{{ key }}</div>
 			}
 		</div>
 	`,
@@ -396,8 +396,8 @@ class SwappedLists {
 				<button brnTabsTrigger value="a" data-testid="freed-a">A</button>
 				<button brnTabsTrigger value="b" data-testid="freed-b">B</button>
 			</div>
-			<div brnTabsContent value="a">A</div>
-			<div brnTabsContent value="b" data-testid="freed-panel-b">B</div>
+			<div brnTabsPanel value="a">A</div>
+			<div brnTabsPanel value="b" data-testid="freed-panel-b">B</div>
 		</div>
 	`,
 })

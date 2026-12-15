@@ -18,9 +18,9 @@ of the 1.x tabs and an inventory is found by its file name.
 orientation, the activation mode, the activation direction, the registry of tabs, panels and presences,
 the mounted / starting / ending state of every panel, and the measured box of the indicator.
 `BrnTabsList` (`[brnTabsList]`) is the `tablist` and composes `BrnCompositeRoot` of composite-next for the
-roving focus. `BrnTabsTrigger` (`[brnTabsTrigger]`) composes `BrnCompositeItem`. `BrnTabsContent`
-(`[brnTabsContent]`) is the panel; `BrnTabsPresence` (`ng-template[brnTabsPresence]`) renders its panel
-only while its tab is selected; `BrnTabsContentLazy` renders once its tab was selected. `BrnTabsIndicator`
+roving focus. `BrnTabsTrigger` (`[brnTabsTrigger]`) composes `BrnCompositeItem`. `BrnTabsPanel`
+(`[brnTabsPanel]`) is the panel; `BrnTabsPresence` (`ng-template[brnTabsPresence]`) renders its panel
+only while its tab is selected; `BrnTabsPanelLazy` renders once its tab was selected. `BrnTabsIndicator`
 (`[brnTabsIndicator]`) carries the `--active-tab-*` variables. `BrnTabsPaginatedList`
 (`[brnTabsPaginatedList]`, with its own model for the scroll position) is the 1.x scrolling list.
 
@@ -29,7 +29,7 @@ only while its tab is selected; `BrnTabsContentLazy` renders once its tab was se
 Each is deliberate, and named again at the traces it touches.
 
 1. **A bare panel stays in the DOM.** Base UI: `Tabs.Panel` is unmounted while not selected unless
-   `keepMounted`. Ours: an Angular directive cannot remove its own host element, so `[brnTabsContent]`
+   `keepMounted`. Ours: an Angular directive cannot remove its own host element, so `[brnTabsPanel]`
    written bare is hidden with `hidden` (Base UI's `keepMounted`), as 1.x. The unmounting form is the
    structural `ng-template[brnTabsPresence]` (or `*brnTabsPresence`), with `brnTabsPresenceKeepMounted`.
    Who: users who rely on inactive content not being instantiated use the presence or the lazy template.
@@ -147,7 +147,7 @@ pre-hydration script (**server**).
 ## TabsPanel.test.tsx
 
 1. `tab-45` **throws a descriptive error when rendered outside <Tabs.Root>** (browser)
-   Our error is thrown by `brnTabsParent`: "the tabs content must be placed inside an element with brnTabs".
+   Our error is thrown by `brnTabsParent`: "the tabs panel must be placed inside an element with brnTabs".
 2. `tab-46` **keeps the surviving registration when a shadowed panel unmounts** (browser)
 3. `tab-47` **sets the panel index data attribute** (browser)
 
@@ -438,7 +438,7 @@ Every test here is a family over three tab lists: horizontal left to right, hori
 ## Angular
 
 1. `ng-tab-1` **renders lazy content the first time its tab is selected, and keeps it** (browser)
-   The tests of `BrnTabsContentLazy` (old-tab-8 to old-tab-14).
+   The tests of `BrnTabsPanelLazy` (old-tab-8 to old-tab-14).
 2. `ng-tab-2` **keeps the registry of triggers and contents right as they come and go** (browser)
    The registry is `BrnTabs.machine()` (`tabs`, `panels`), not `$tabs` (tabs-1x:registry-api).
 3. `ng-tab-3` **the keyboard follows triggers added, removed or reordered after start** (browser)
@@ -454,7 +454,7 @@ Every test here is a family over three tab lists: horizontal left to right, hori
 These were listed as not applicable to the 1.x tabs. The rewrite has the feature, so they count.
 
 1. `tab-58` **syncs aria-controls to the mounted tab panel when keepMounted is false** (browser)
-   The panel that is not kept mounted is the presence form; a bare `brnTabsContent` is always in the DOM (Base UI `keepMounted`).
+   The panel that is not kept mounted is the presence form; a bare `brnTabsPanel` is always in the DOM (Base UI `keepMounted`).
 2. `tab-96` **does not add aria-orientation by default** (browser)
 3. `tab-137` **renders as an anchor and toggles selection when `nativeButton` is false** (browser)
    `[brnTabsTrigger]` goes on any element; Enter and Space activate a non-button.

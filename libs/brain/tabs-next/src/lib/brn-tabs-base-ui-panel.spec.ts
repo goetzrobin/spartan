@@ -14,7 +14,7 @@ function tabNamed(name: string): HTMLElement {
 	imports: [BrnTabsImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<div brnTabsContent value="1"></div>
+		<div brnTabsPanel value="1"></div>
 	`,
 })
 class Orphan {}
@@ -30,9 +30,9 @@ class Orphan {}
 				<button brnTabsTrigger value="b">B</button>
 			</div>
 			@if (shadowedMounted()) {
-				<div brnTabsContent value="b" data-testid="shadowed"></div>
+				<div brnTabsPanel value="b" data-testid="shadowed"></div>
 			}
-			<div brnTabsContent value="b" data-testid="owner"></div>
+			<div brnTabsPanel value="b" data-testid="owner"></div>
 		</div>
 	`,
 })
@@ -48,7 +48,7 @@ class Shadowed {
 			<div brnTabsList>
 				<button brnTabsTrigger value="one">Tab one</button>
 			</div>
-			<ng-template brnTabsPresence="one"><div brnTabsContent data-testid="panel"></div></ng-template>
+			<ng-template brnTabsPresence="one"><div brnTabsPanel data-testid="panel"></div></ng-template>
 		</div>
 	`,
 })
@@ -75,10 +75,10 @@ const ENTER_STYLE = `
 					<button brnTabsTrigger value="one">One</button>
 					<button brnTabsTrigger value="two">Two</button>
 				</div>
-				<ng-template brnTabsPresence="one"><div brnTabsContent>Panel one</div></ng-template>
+				<ng-template brnTabsPresence="one"><div brnTabsPanel>Panel one</div></ng-template>
 				<ng-template brnTabsPresence="two">
 					<div
-						brnTabsContent
+						brnTabsPanel
 						class="animation-test-panel"
 						data-testid="panel-two"
 						(transitionend)="transitionFinished.set(true)"
@@ -119,9 +119,9 @@ const EXIT_STYLE = `
 					<button brnTabsTrigger value="two">Two</button>
 				</div>
 				<ng-template brnTabsPresence="one">
-					<div brnTabsContent class="animation-test-panel" data-testid="panel-one">Panel one</div>
+					<div brnTabsPanel class="animation-test-panel" data-testid="panel-one">Panel one</div>
 				</ng-template>
-				<ng-template brnTabsPresence="two"><div brnTabsContent>Panel two</div></ng-template>
+				<ng-template brnTabsPresence="two"><div brnTabsPanel>Panel two</div></ng-template>
 			</div>
 		</div>
 	`,
@@ -138,7 +138,7 @@ function addStyle(css: string): HTMLStyleElement {
 describe('Base UI <Tabs.Panel />', () => {
 	it('throws a descriptive error when rendered outside <Tabs.Root> [tab-45]', () => {
 		expect(() => TestBed.createComponent(Orphan)).toThrow(
-			'BrnTabs: the tabs content must be placed inside an element with brnTabs.',
+			'BrnTabs: the tabs panel must be placed inside an element with brnTabs.',
 		);
 	});
 

@@ -8,8 +8,8 @@ const TWO_TABS = `
 		<button brnTabsTrigger value="overview">Overview</button>
 		<button brnTabsTrigger value="features">Features</button>
 	</div>
-	<div brnTabsContent value="overview">Overview content</div>
-	<div brnTabsContent value="features">Features content</div>
+	<div brnTabsPanel value="overview">Overview content</div>
+	<div brnTabsPanel value="features">Features content</div>
 `;
 
 const CHANGES = '(valueChange)="changes.push($event)"';
@@ -53,8 +53,8 @@ describe('tabs-next: ng-primitives tabs-primitive.test.ts', () => {
 						<button brnTabsTrigger value="overview" id="my-tab">Overview</button>
 						<button brnTabsTrigger value="features">Features</button>
 					</div>
-					<div brnTabsContent value="overview" id="my-panel">Overview content</div>
-					<div brnTabsContent value="features">Features content</div>
+					<div brnTabsPanel value="overview" id="my-panel">Overview content</div>
+					<div brnTabsPanel value="features">Features content</div>
 				</div>`),
 			);
 			expect(get('root')).toHaveAttribute('id', 'my-tabs');
@@ -491,8 +491,8 @@ describe('tabs-next: ng-primitives tabs-primitive.test.ts', () => {
 						<button brnTabsTrigger value="overview">Overview</button>
 						<button brnTabsTrigger value="features" disabled>Features</button>
 					</div>
-					<div brnTabsContent value="overview">Overview content</div>
-					<div brnTabsContent value="features">Features content</div>
+					<div brnTabsPanel value="overview">Overview content</div>
+					<div brnTabsPanel value="features">Features content</div>
 				</div>`),
 			);
 
@@ -515,9 +515,9 @@ describe('tabs-next: ng-primitives tabs-primitive.test.ts', () => {
 						<button brnTabsTrigger value="features" disabled>Features</button>
 						<button brnTabsTrigger value="docs">Docs</button>
 					</div>
-					<div brnTabsContent value="overview">Overview content</div>
-					<div brnTabsContent value="features">Features content</div>
-					<div brnTabsContent value="docs">Docs content</div>
+					<div brnTabsPanel value="overview">Overview content</div>
+					<div brnTabsPanel value="features">Features content</div>
+					<div brnTabsPanel value="docs">Docs content</div>
 				</div>`),
 			);
 
@@ -545,8 +545,8 @@ describe('tabs-next: ng-primitives tabs-primitive.test.ts', () => {
 						<button brnTabsTrigger value="overview" disabled>Overview</button>
 						<button brnTabsTrigger value="features">Features</button>
 					</div>
-					<div brnTabsContent value="overview">Overview content</div>
-					<div brnTabsContent value="features">Features content</div>
+					<div brnTabsPanel value="overview">Overview content</div>
+					<div brnTabsPanel value="features">Features content</div>
 				</div>`),
 			);
 

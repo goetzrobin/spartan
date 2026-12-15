@@ -279,8 +279,8 @@ export const BrnOnly: Story<Args> = {
 					<button brnTabsTrigger value="account">Account</button>
 					<button brnTabsTrigger value="password">Password</button>
 				</div>
-				<div brnTabsContent value="account">Account content</div>
-				<div brnTabsContent value="password">Password content</div>
+				<div brnTabsPanel value="account">Account content</div>
+				<div brnTabsPanel value="password">Password content</div>
 			</div>
 		`,
 	}),

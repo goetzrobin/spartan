@@ -15,7 +15,7 @@ import type { BrnTabsActivationMode } from './model/brn-tabs-model';
 				}
 			</div>
 			@if (showContent()) {
-				<div brnTabsContent [value]="'tab1'" data-testid="content">Tab Content</div>
+				<div brnTabsPanel [value]="'tab1'" data-testid="content">Tab Content</div>
 			}
 		</div>
 	`,
@@ -37,11 +37,11 @@ class Registry {
 				<button brnTabsTrigger value="tab1" data-testid="lazy-trigger1">Tab 1</button>
 				<button brnTabsTrigger value="tab2" data-testid="lazy-trigger2">Tab 2</button>
 			</div>
-			<div brnTabsContent value="tab1" data-testid="lazy-content1">
-				<ng-template brnTabsContentLazy><span data-testid="lazy-inner1">Lazy Content 1</span></ng-template>
+			<div brnTabsPanel value="tab1" data-testid="lazy-content1">
+				<ng-template brnTabsPanelLazy><span data-testid="lazy-inner1">Lazy Content 1</span></ng-template>
 			</div>
-			<div brnTabsContent value="tab2" data-testid="lazy-content2">
-				<ng-template brnTabsContentLazy><span data-testid="lazy-inner2">Lazy Content 2</span></ng-template>
+			<div brnTabsPanel value="tab2" data-testid="lazy-content2">
+				<ng-template brnTabsPanelLazy><span data-testid="lazy-inner2">Lazy Content 2</span></ng-template>
 			</div>
 		</div>
 	`,
@@ -77,7 +77,7 @@ class Lazy {
 				</div>
 			}
 			@for (key of keys(); track key) {
-				<div brnTabsContent [value]="key" [attr.data-testid]="'content-' + key">Panel {{ key }}</div>
+				<div brnTabsPanel [value]="key" [attr.data-testid]="'content-' + key">Panel {{ key }}</div>
 			}
 		</div>
 	`,
@@ -157,7 +157,7 @@ describe('the 1.x tabs tests, on tabs-next', () => {
 		});
 	});
 
-	describe('BrnTabsContentLazy', () => {
+	describe('BrnTabsPanelLazy', () => {
 		it('should render lazy content for the initially active tab [old-tab-8, ng-tab-1]', async () => {
 			await mount(Lazy);
 			expect(get('lazy-inner1')).toBeInTheDocument();
@@ -193,7 +193,7 @@ describe('the 1.x tabs tests, on tabs-next', () => {
 		});
 	});
 
-	describe('BrnTabsContentLazy with no default tab', () => {
+	describe('BrnTabsPanelLazy with no default tab', () => {
 		it('should not render any lazy content when no tab is active [old-tab-13]', async () => {
 			await mount(Lazy, (host) => host.initialTab.set(null));
 			expect(find('lazy-inner1')).toBeNull();

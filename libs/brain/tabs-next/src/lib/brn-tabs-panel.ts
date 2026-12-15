@@ -22,8 +22,8 @@ function ownPresence(root: BrnTabsRootRef): BrnTabsPresence | null {
 }
 
 @Directive({
-	selector: '[brnTabsContent]',
-	exportAs: 'brnTabsContent',
+	selector: '[brnTabsPanel]',
+	exportAs: 'brnTabsPanel',
 	host: {
 		role: 'tabpanel',
 		'[id]': 'panelId()',
@@ -39,8 +39,8 @@ function ownPresence(root: BrnTabsRootRef): BrnTabsPresence | null {
 		'[attr.data-ending-style]': '_status() === "ending" ? "" : null',
 	},
 })
-export class BrnTabsContent<T = unknown> implements BrnTabsPanelRef, OnChanges, OnInit {
-	private readonly _root = brnTabsParent('content');
+export class BrnTabsPanel<T = unknown> implements BrnTabsPanelRef, OnChanges, OnInit {
+	private readonly _root = brnTabsParent('panel');
 	private readonly _presence = ownPresence(this._root);
 	private readonly _generatedId = inject(BrnIds).next('brn-tabs-content-');
 	public readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
