@@ -3176,6 +3176,48 @@
 			"args": []
 		},
 		{
+			"id": "textarea-next--default",
+			"route": "/test/textarea-next/default",
+			"source": "apps/ui-stories/stories/textarea-next.stories.ts",
+			"story": "Default",
+			"args": []
+		},
+		{
+			"id": "textarea-next--disabled",
+			"route": "/test/textarea-next/disabled",
+			"source": "apps/ui-stories/stories/textarea-next.stories.ts",
+			"story": "Disabled",
+			"args": []
+		},
+		{
+			"id": "textarea-next--error",
+			"route": "/test/textarea-next/error",
+			"source": "apps/ui-stories/stories/textarea-next.stories.ts",
+			"story": "Error",
+			"args": []
+		},
+		{
+			"id": "textarea-next--required",
+			"route": "/test/textarea-next/required",
+			"source": "apps/ui-stories/stories/textarea-next.stories.ts",
+			"story": "Required",
+			"args": []
+		},
+		{
+			"id": "textarea-next--with-button",
+			"route": "/test/textarea-next/with-button",
+			"source": "apps/ui-stories/stories/textarea-next.stories.ts",
+			"story": "WithButton",
+			"args": []
+		},
+		{
+			"id": "textarea-next--with-hint-and-error",
+			"route": "/test/textarea-next/with-hint-and-error",
+			"source": "apps/ui-stories/stories/textarea-next.stories.ts",
+			"story": "WithHintAndError",
+			"args": []
+		},
+		{
 			"id": "toggle--default",
 			"route": "/test/toggle/default",
 			"source": "apps/ui-stories/stories/toggle.stories.ts",
