@@ -86,8 +86,10 @@ export class BrnFocusMover {
 			this._beforeOpen = pressed.element instanceof HTMLElement ? pressed.element : null;
 			return;
 		}
-		if (this._host.content()?.contains(this._activeElement()) === true) this._beforeOpen = this._host.document.body;
-		else this.remember();
+		const body = this._host.document.body;
+		const active = this._activeElement();
+		const outside = active instanceof HTMLElement && active !== body && this._host.content()?.contains(active) !== true;
+		this._beforeOpen = outside ? active : body;
 	}
 
 	public beforeOpen(): HTMLElement | null {

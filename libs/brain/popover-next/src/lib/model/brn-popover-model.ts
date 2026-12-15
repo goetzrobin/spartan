@@ -147,6 +147,7 @@ export type BrnPopoverState =
 			lastTrigger: BrnTriggerId | null;
 			kept: boolean;
 			pendingOpen: BrnPendingOpen | null;
+			pressed: BrnPressedControl | null;
 			closes: number;
 	  }
 	| {
@@ -291,10 +292,4 @@ export type { BrnPopoverChange, BrnPopoverContext, BrnPopoverRefusal, BrnPopover
 
 export { isBrnTriggerId, toBrnTriggerId } from './brn-popover-step-model';
 
-export type {
-	BrnCloseFocus,
-	BrnFocusTarget,
-	BrnFocusWhen,
-	BrnPressedControlFocus,
-	BrnTargetFocus,
-} from './brn-popover-focus-model';
+export type { BrnCloseFocus, BrnFocusTarget, BrnFocusWhen } from './brn-popover-focus-model';

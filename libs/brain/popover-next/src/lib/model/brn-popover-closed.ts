@@ -46,6 +46,12 @@ function openFromClosed(
 	};
 }
 
+function openRequested(state: ClosedState, owner: BrnPopoverOwner, context: BrnPopoverContext): BrnPopoverStep {
+	const step = openFromClosed(state, owner, context, null, 'impatient');
+	if (state.pressed === null) return step;
+	return { ...step, commands: [...step.commands, { type: 'remember-pressed', pressed: state.pressed }] };
+}
+
 function requestOpen(
 	state: ClosedState,
 	owner: BrnPopoverOwner,
@@ -54,7 +60,7 @@ function requestOpen(
 ): BrnPopoverStep {
 	const request: BrnPopoverChange = { open: true, reason, trigger: ownerTrigger(owner) };
 	if (context.controlled) {
-		return { state: { ...state, openRequested: owner }, commands: [], ...brnAsked(request) };
+		return { state: { ...state, openRequested: owner, pressed: null }, commands: [], ...brnAsked(request) };
 	}
 	return openFromClosed(state, owner, context, request, 'impatient');
 }
@@ -197,6 +203,9 @@ export function fromClosed(state: ClosedState, event: BrnStateEvent, context: Br
 			const forgotten = brnWithoutRequestFrom(state, event.trigger);
 			return state.pendingOpen?.trigger === event.trigger ? forgetHover(forgotten) : unchanged(forgotten);
 		}
+		case 'anchor-pressed': {
+			return unchanged(state.openRequested === null ? state : { ...state, pressed: event.pressed });
+		}
 		case 'program-open': {
 			const owner = programOwner(event.trigger, state.lastTrigger);
 			return withoutPendingHover(state, requestOpen(state, owner, 'imperative-action', context));
@@ -205,20 +214,21 @@ export function fromClosed(state: ClosedState, event: BrnStateEvent, context: Br
 			if (!event.open) {
 				return unchanged(brnWithoutRequest(state));
 			}
-			if (state.openRequested !== null) return openFromClosed(state, state.openRequested, context, null, 'impatient');
+			if (state.openRequested !== null) return openRequested(state, state.openRequested, context);
 			const kept = state.lastClose === null ? null : brnPropReopen(state.lastClose.by);
 			if (kept !== null) return openFromClosed(state, kept, context, null, 'held');
 			return openFromClosed(state, programOwner(context.triggerId, state.lastTrigger), context, null, 'impatient');
 		}
 		case 'created-open': {
-			return context.controlled ? unchanged(state) : unchanged({ ...state, openRequested: programOwner(null, null) });
+			if (context.controlled) return unchanged(state);
+			return unchanged({ ...state, openRequested: programOwner(null, null), pressed: null });
 		}
 		case 'keep-mounted-input': {
 			return keepMountedWhileClosed(state, event.keep);
 		}
 		case 'parts-settled': {
 			if (context.controlled || state.openRequested === null) return unchanged(state);
-			return openFromClosed(state, brnSettledOwner(state.openRequested, event.trigger), context, null, 'impatient');
+			return openRequested(state, brnSettledOwner(state.openRequested, event.trigger), context);
 		}
 		case 'content-removed':
 		case 'content-replaced': {
@@ -252,7 +262,6 @@ export function fromClosed(state: ClosedState, event: BrnStateEvent, context: Br
 		case 'close-parts-changed':
 		case 'popup-press':
 		case 'item-press':
-		case 'anchor-pressed':
 		case 'press-released-outside':
 		case 'program-unmount': {
 			return unchanged(state);

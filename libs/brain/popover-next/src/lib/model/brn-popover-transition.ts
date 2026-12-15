@@ -14,6 +14,7 @@ import type {
 	BrnPopoverStep,
 } from './brn-popover-model';
 import {
+	brnAnchorPressed,
 	brnClosePartsChanged,
 	brnContentReplaced,
 	brnOriginRemoved,
@@ -48,6 +49,7 @@ export function initialBrnPopoverState(open: boolean, context: BrnPopoverContext
 			lastTrigger: null,
 			kept: false,
 			pendingOpen: null,
+			pressed: null,
 			closes: 0,
 		};
 	}
@@ -190,7 +192,7 @@ function fromOpen(state: OpenState, event: BrnStateEvent, context: BrnPopoverCon
 			return requestClose(state, 'item-press', null, context);
 		}
 		case 'anchor-pressed': {
-			return { state, commands: [{ type: 'remember-pressed', pressed: event.pressed }], request: null };
+			return brnAnchorPressed(state, event.pressed);
 		}
 		case 'press-released-outside': {
 			return requestClose(state, 'cancel-open', 'final', context);

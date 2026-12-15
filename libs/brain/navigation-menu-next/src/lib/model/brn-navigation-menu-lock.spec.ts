@@ -213,6 +213,7 @@ describe('nextBrnNavigationMenuLock', () => {
 			lastTrigger: null,
 			kept: false,
 			pendingOpen: null,
+			pressed: null,
 			closes: 0,
 		};
 		const pinned = (since: 'trigger-press' | 'program') =>
