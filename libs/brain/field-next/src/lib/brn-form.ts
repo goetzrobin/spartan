@@ -1,4 +1,5 @@
 import {
+	booleanAttribute,
 	computed,
 	DestroyRef,
 	Directive,
@@ -64,7 +65,7 @@ export class BrnForm implements BrnFormRef, OnChanges {
 
 	public readonly errorsInput = input<BrnFormErrors | null>(null, { alias: 'errors' });
 	public readonly validationModeInput = input<BrnFieldValidationMode | null>(null, { alias: 'validationMode' });
-	public readonly preventsDefault = input<boolean>(true);
+	public readonly preventsDefault = input<boolean, unknown>(true, { transform: booleanAttribute });
 
 	public readonly formSubmit = output<BrnFormSubmitDetails>();
 
