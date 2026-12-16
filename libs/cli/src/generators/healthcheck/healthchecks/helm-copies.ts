@@ -63,6 +63,8 @@ export const HELM_MISSING_ROW = 'helm-missing-file';
 const NEEDED_BY_REWRITES: Record<string, string> = {
 	accordion:
 		'hlm-accordion passes arrowKeyNavigation to the brain accordion; the accordion rewrite writes it (accordion-1x.json, arrow-keys). It passes multiple in place of type (type-input)',
+	pagination:
+		'the numbered paginations have the model page in place of currentPage; the pagination rewrite writes page where they are used (pagination-1x.json, current-page)',
 	tabs: 'the tabs lists pass activateOnFocus to the brain tabs list; the tabs rewrite writes it (tabs-1x.json, activation-mode-default)',
 };
 

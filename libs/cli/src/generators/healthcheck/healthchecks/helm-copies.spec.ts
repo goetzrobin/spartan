@@ -6,6 +6,7 @@ import { helmDigest } from '../../../utils/helm-files';
 import { HealthcheckStatus } from '../healthchecks';
 import { runHealthcheck } from '../utils/runner';
 import { helmCopiesHealthcheck } from './helm-copies';
+import { paginationPageHealthcheck } from './pagination-page';
 
 vi.mock('enquirer', () => ({ prompt: vi.fn() }));
 
@@ -48,6 +49,7 @@ const NEW_PAGINATION = vi.hoisted(() => ({
 		"import { HLM_PAGINATION_DEFAULTS } from './hlm-pagination.defaults';\n" +
 		'export const injectHlmPaginationConfig = () => HLM_PAGINATION_DEFAULTS;\n',
 	'lib/hlm-pagination.defaults.ts': "export const HLM_PAGINATION_DEFAULTS = { next: 'Next' };\n",
+	'lib/hlm-numbered-pagination.ts': 'export class HlmNumberedPagination { page = 1; }\n',
 	'lib/hlm-pagination-unrelated.ts': 'export const UNRELATED = 1;\n',
 }));
 
@@ -170,6 +172,29 @@ describe('Helm copies', () => {
 		expect(tree.read(at('lib/hlm-accordion.ts'), 'utf-8')).toBe(changed);
 		expect(tree.read(at('index.ts'), 'utf-8')).toBe(NEW['index.ts']);
 		expect(readJson(tree, 'components.json').helmFiles[at('lib/hlm-accordion.ts')]).toBe(generated);
+	});
+
+	it('names the new model of a changed numbered pagination, whose usages the pagination rewrite changes', async () => {
+		const path = 'libs/ui/pagination/src/lib/hlm-numbered-pagination.ts';
+		const page = 'apps/app/src/app/list.component.html';
+		const changed = NEW_PAGINATION['lib/hlm-numbered-pagination.ts'].replace('page =', 'own = 1; currentPage =');
+		updateJson(tree, 'tsconfig.base.json', (json) => ({
+			...json,
+			compilerOptions: { paths: { '@spartan-ng/helm/pagination': ['./libs/ui/pagination/src/index.ts'] } },
+		}));
+		updateJson(tree, 'components.json', (json) => ({ ...json, helmFiles: { [path]: helmDigest('', alias()) } }));
+		tree.write('libs/ui/pagination/src/index.ts', "export * from './lib/hlm-numbered-pagination';\n");
+		tree.write(path, changed);
+		tree.write(page, '<hlm-numbered-pagination [(currentPage)]="page" />');
+
+		const kept = (await details()).find((issue) => issue.startsWith(`${path}: changed since the CLI generated it`));
+		expect(kept).toContain('the numbered paginations have the model page in place of currentPage');
+
+		await fix();
+		if (!('fix' in paginationPageHealthcheck)) throw new Error('not fixable');
+		await paginationPageHealthcheck.fix(tree, { importAlias: alias() });
+		expect(tree.read(page, 'utf-8')).toBe('<hlm-numbered-pagination [(page)]="page" />');
+		expect(tree.read(path, 'utf-8')).toBe(changed);
 	});
 
 	it('does not overwrite a copy whose original it cannot know, and asks for a review', async () => {
