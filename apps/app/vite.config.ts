@@ -183,6 +183,7 @@ export default defineConfig(({ mode }) => {
 							'/documentation/components-json',
 							'/documentation/theming',
 							'/documentation/dark-mode',
+							'/documentation/configuration',
 							'/documentation/cli',
 							'/documentation/typography',
 							'/documentation/typeset',

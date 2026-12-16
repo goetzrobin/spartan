@@ -159,31 +159,10 @@ const LIB_LABEL = { brain: 'brain', helm: 'helm', both: 'brain, helm' } as const
 			<spartan-section-sub-heading id="defaults">Defaults for a whole app</spartan-section-sub-heading>
 
 			<p class="${hlmP}">
-				The popover, the tooltip, the hover card, the navigation menu, the dropdown menu, the context menu and the
-				menubar read their defaults from config providers. A provider sets defaults for everything below it, and a
-				nested provider inherits each key that it does not set. The first of these that has a value wins:
-			</p>
-
-			<ol class="my-4 ml-6 list-decimal [&>li]:mt-2">
-				<li>the input</li>
-				<li>
-					the helm config, such as
-					<code class="${hlmCode}">provideHlmPopoverConfig</code>
-				</li>
-				<li>
-					the brain config, such as
-					<code class="${hlmCode}">provideBrnPopoverConfig</code>
-				</li>
-				<li>the default of the helm component</li>
-				<li>the default of the brain primitive</li>
-			</ol>
-
-			<p class="${hlmP}">
-				The order goes by layer, not by distance. With
-				<code class="${hlmCode}">{{ _helmConfigExample }}</code>
-				for the app and
-				<code class="${hlmCode}">{{ _brainConfigExample }}</code>
-				on one page, a helm popover on that page still has an offset of 8.
+				What you set wins over a default. If you set it in more than one place, the most specific place wins: the
+				element, then helm, then brain. A config inside another config changes only what it names. The
+				<a routerLink="/documentation/configuration" class="${hlmCode} underline">configuration page</a>
+				shows this with one example, says which config to use, and explains why.
 			</p>
 
 			<p class="${hlmP}">
@@ -402,8 +381,6 @@ export default class MigratingTo2Page {
 	protected readonly _libLabel = LIB_LABEL;
 
 	protected readonly _names = MIGRATION_PRIMITIVES.map((primitive) => primitive.label).join(', ');
-	protected readonly _helmConfigExample = 'provideHlmPopoverConfig({ sideOffset: 8 })';
-	protected readonly _brainConfigExample = 'provideBrnPopoverConfig({ sideOffset: 12 })';
 	protected readonly _helmDefaultExample = 'const HLM_POPOVER_DEFAULTS: HlmPopoverConfig = { sideOffset: 4 };';
 	protected readonly _total = MIGRATION_PRIMITIVES.reduce((sum, primitive) => sum + primitive.rows.length, 0);
 	protected readonly _counts = Object.fromEntries(
