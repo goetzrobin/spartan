@@ -231,7 +231,7 @@ The Field is `brnField` of `libs/brain/field-next`. Its `disabled` and `name` re
 ## switch-component.test.ts
 
 1. `ngsw-1` **renders with correct initial ARIA attributes** (browser; covered)
-   ngp.
+   ngp. An enabled switch has no `aria-disabled`, where ng-primitives writes `aria-disabled="false"`.
 2. `ngsw-2` **toggles aria-checked on click** (browser; covered)
    ngp.
 3. `ngsw-3` **mirrors the checked state onto the thumb** (browser; covered)

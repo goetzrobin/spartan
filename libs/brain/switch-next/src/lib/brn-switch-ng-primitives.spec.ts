@@ -15,7 +15,7 @@ describe('BrnSwitch, ng-primitives switch-component', () => {
 		await render(`<brn-switch />`, { imports });
 		const el = screen.getByRole('switch');
 		expect(el).toHaveAttribute('aria-checked', 'false');
-		expect(el).toHaveAttribute('aria-disabled', 'false');
+		expect(el).not.toHaveAttribute('aria-disabled');
 		expect(el).toHaveAttribute('tabindex', '0');
 	});
 
