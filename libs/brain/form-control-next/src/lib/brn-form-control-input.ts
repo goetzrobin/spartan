@@ -1,4 +1,5 @@
-import { booleanAttribute, Directive, inject, input } from '@angular/core';
+import { Directive, inject, input } from '@angular/core';
+import { brnBooleanOrTrue } from '@spartan-ng/brain/core';
 import { BRN_VISUALLY_HIDDEN_INPUT } from './brn-form-control-dom';
 import { BRN_FORM_CONTROL } from './brn-form-control-token';
 
@@ -21,6 +22,6 @@ export class BrnFormControlInput {
 
 	public readonly named = input<boolean, unknown>(true, {
 		alias: 'brnFormControlInputNamed',
-		transform: booleanAttribute,
+		transform: brnBooleanOrTrue,
 	});
 }
