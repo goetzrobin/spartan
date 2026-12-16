@@ -34,6 +34,7 @@ import {
 	type BrnFormControlChangeDetails,
 	type BrnFormControlChangeFn,
 	type BrnFormControlGovernor,
+	brnFormControlInputValue,
 	type BrnFormControlOptions,
 	type BrnFormControlProgramCommand,
 	type BrnFormControlProgramEvent,
@@ -82,7 +83,7 @@ export class BrnFormControl<Value> implements BrnFormControlRef<Value>, ControlV
 
 	public readonly valueInput = input<Value | undefined, unknown>(undefined, {
 		alias: 'value',
-		transform: (raw) => (raw === undefined ? undefined : this._options.parse(raw)),
+		transform: (raw) => brnFormControlInputValue(this._options, raw),
 	});
 	public readonly defaultValue = input<Value, unknown>(this._options.empty, {
 		transform: (raw) => this._options.parse(raw),

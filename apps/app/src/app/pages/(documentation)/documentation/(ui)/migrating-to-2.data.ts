@@ -539,6 +539,15 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				step: 'Use defaultChecked for a start value. Keep [checked] only with (checkedChange) or as [(checked)], or with a forms directive.',
 			},
 			{
+				id: 'checked-null',
+				kind: 'behaviour',
+				lib: 'both',
+				from: 'checked set to null or undefined turns the checkbox off',
+				to: 'checked set to null or undefined means not set: the checkbox starts from defaultChecked, and later keeps its last value',
+				by: 'notice',
+				note: 'A binding such as options()?.on gives no value while options() is null. Bind false to turn the checkbox off. null from an Angular form, for example after reset(), still turns it off.',
+			},
+			{
 				id: 'indeterminate-stays',
 				kind: 'behaviour',
 				lib: 'both',
@@ -3112,6 +3121,15 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				by: 'agent',
 				note: 'As Base UI (checked / defaultChecked) and ng-primitives. [(checked)], ngModel, formControl and formField work unchanged. A [checked] bound to undefined is uncontrolled.',
 				step: 'Use defaultChecked for a start value. Keep [checked] only with (checkedChange) or as [(checked)], or with a forms directive.',
+			},
+			{
+				id: 'checked-null',
+				kind: 'behaviour',
+				lib: 'both',
+				from: 'checked set to null or undefined turns the switch off',
+				to: 'checked set to null or undefined means not set: the switch starts from defaultChecked, and later keeps its last value',
+				by: 'notice',
+				note: 'A binding such as options()?.on gives no value while options() is null. Bind false to turn the switch off. null from an Angular form, for example after reset(), still turns it off.',
 			},
 			{
 				id: 'touched-on-blur',
