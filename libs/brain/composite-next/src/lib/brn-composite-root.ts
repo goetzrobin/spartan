@@ -22,16 +22,16 @@ import {
 	brnOptional,
 	brnProgram,
 	type BrnTextDirection,
+	type BrnUnset,
 } from '@spartan-ng/brain/core';
 import {
 	brnCompositeCaretOf,
 	brnCompositeFieldOf,
-	brnCompositeInDocumentOrder,
 	brnCompositeItemAt,
 	brnCompositeKeyOf,
 	brnCompositeLabelOf,
-	brnCompositeMeasureOf,
 	brnCompositeModifiersOf,
+	brnCompositeObserved,
 	brnCompositeTargetOf,
 	brnCompositeTextDirectionOf,
 	brnCompositeVisible,
@@ -89,7 +89,7 @@ export class BrnCompositeRoot implements BrnCompositeRootRef, OnChanges {
 	);
 
 	public readonly orientation = input<BrnCompositeOrientation>('both');
-	public readonly dir = input<BrnTextDirection | undefined, BrnTextDirection | null | undefined>(undefined, {
+	public readonly dir = input<BrnTextDirection | undefined, BrnUnset<BrnTextDirection>>(undefined, {
 		transform: brnOptional,
 	});
 	public readonly loopFocus = input<boolean, unknown>(true, { transform: brnBooleanOrTrue });
@@ -98,21 +98,19 @@ export class BrnCompositeRoot implements BrnCompositeRootRef, OnChanges {
 	public readonly modifierKeys = input<readonly BrnCompositeModifierKey[]>([]);
 	public readonly highlightItemOnHover = input<boolean, unknown>(false, { transform: booleanAttribute });
 	public readonly disabled = input<boolean, unknown>(false, { transform: booleanAttribute });
-	public readonly disabledIndices = input<readonly number[] | undefined, readonly number[] | null | undefined>(
-		undefined,
-		{ transform: brnOptional },
-	);
+	public readonly disabledIndices = input<readonly number[] | undefined, BrnUnset<readonly number[]>>(undefined, {
+		transform: brnOptional,
+	});
 	public readonly cols = input<number, unknown>(NO_GRID_COLS, { transform: numberAttribute });
 	public readonly dense = input<boolean, unknown>(false, { transform: booleanAttribute });
 	public readonly itemSizes = input<
 		readonly BrnCompositeGridItemSize[] | undefined,
-		readonly BrnCompositeGridItemSize[] | null | undefined
+		BrnUnset<readonly BrnCompositeGridItemSize[]>
 	>(undefined, { transform: brnOptional });
-	public readonly loopTarget = input<BrnCompositeLoopTarget | undefined, BrnCompositeLoopTarget | null | undefined>(
-		undefined,
-		{ transform: brnOptional },
-	);
-	public readonly highlightedIndex = input<number | undefined, number | null | undefined>(undefined, {
+	public readonly loopTarget = input<BrnCompositeLoopTarget | undefined, BrnUnset<BrnCompositeLoopTarget>>(undefined, {
+		transform: brnOptional,
+	});
+	public readonly highlightedIndex = input<number | undefined, BrnUnset<number>>(undefined, {
 		transform: brnOptional,
 	});
 
@@ -199,10 +197,7 @@ export class BrnCompositeRoot implements BrnCompositeRootRef, OnChanges {
 		if (items.length === 0) return;
 		this._program.send({
 			type: 'items-observed',
-			observed: brnCompositeInDocumentOrder(items).map((item) => ({
-				item,
-				measure: brnCompositeMeasureOf(item.element),
-			})),
+			observed: brnCompositeObserved(items),
 			rootVisible: brnCompositeVisible(this._element),
 		});
 	}
