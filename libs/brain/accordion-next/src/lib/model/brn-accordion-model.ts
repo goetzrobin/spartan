@@ -17,7 +17,6 @@ export interface BrnAccordionRefs {
 	readonly source: unknown;
 }
 
-export type BrnAccordionType = 'single' | 'multiple';
 export type BrnAccordionValue = readonly unknown[];
 export type BrnAccordionChangeReason = BrnCollapsibleChangeReason;
 export type BrnAccordionKey =

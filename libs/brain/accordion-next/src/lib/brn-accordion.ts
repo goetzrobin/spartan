@@ -30,7 +30,6 @@ import {
 import { brnAccordionAnyOpen, brnAccordionValueOf } from './model/brn-accordion-derived';
 import {
 	type BrnAccordionContext,
-	type BrnAccordionType,
 	type BrnAccordionValue,
 	brnInitialAccordionState,
 } from './model/brn-accordion-model';
@@ -51,7 +50,7 @@ export class BrnAccordion implements OnChanges, OnInit {
 	private readonly _element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 	private readonly _destroyRef = inject(DestroyRef);
 
-	public readonly type = input<BrnAccordionType>('single');
+	public readonly multiple = input<boolean, unknown>(false, { transform: booleanAttribute });
 	public readonly orientation = input<BrnOrientation>('vertical');
 	public readonly disabled = input<boolean, unknown>(false, { transform: booleanAttribute });
 	public readonly collapsible = input<boolean, unknown>(true, { transform: brnBooleanOrTrue });
@@ -95,7 +94,7 @@ export class BrnAccordion implements OnChanges, OnInit {
 	public readonly send: (event: BrnAccordionMessage) => BrnAccordionOutcome = this._program.send;
 
 	public readonly context = computed<BrnAccordionContext>(() => ({
-		multiple: this.type() === 'multiple',
+		multiple: this.multiple(),
 		collapsible: this.collapsible(),
 		disabled: this.disabled(),
 		controlled: this.value() !== undefined,

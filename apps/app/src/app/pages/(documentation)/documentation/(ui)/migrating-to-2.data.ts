@@ -50,7 +50,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 			brain: '@spartan-ng/brain/accordion-next',
 			helm: '@spartan-ng/helm/accordion-next',
 		},
-		healthChecks: ['Accordion arrow keys', 'Brain part names 2.0'],
+		healthChecks: ['Accordion arrow keys', 'Accordion multiple', 'Brain part names 2.0'],
 		rows: [
 			{
 				id: 'content-hidden',
@@ -131,7 +131,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				from: 'openAll() and closeAll() call open() or close() on every item',
 				to: 'they change the value once: one valueChange with every enabled item added or removed, then openChange on each item that changed',
 				by: 'notice',
-				note: 'Disabled items are left as they are, as before. openAll() still warns and does nothing with type="single".',
+				note: 'Disabled items are left as they are, as before. openAll() still warns and does nothing without multiple.',
 			},
 			{
 				id: 'content-style-input',
@@ -202,6 +202,16 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				by: 'script',
 				note: "As Base UI's accordion since its APG alignment (mui/base-ui#4965): the APG accordion pattern no longer has roving focus, and Base UI's loopFocus prop is deprecated and has no effect. ng-primitives has no arrow keys either. A page that scrolls keeps scrolling with these keys while a trigger has focus, where 1.x prevented it. The arrowKeyNavigation input is ours, not Base UI's: it brings the 1.x keys back for one accordion (focus moves and wraps, disabled triggers are skipped, no roving tab index). The health check writes it once on the accordions of a workspace that comes from 1.x and records it in components.json (appliedMigrations: accordion-arrow-keys); a workspace that started on 2.0 is not touched. The input reaches the brain accordion only through the 2.0 hlm-accordion: a 1.x copy of it in the project does not pass it on, so the Helm copies health check replaces a copy you did not change and gives the merge step for one you did.",
 				step: 'Write arrowKeyNavigation on brnAccordion / hlmAccordion / hlm-accordion to keep the 1.x arrow keys, or leave it out to take the new default on purpose.',
+			},
+			{
+				id: 'type-input',
+				kind: 'input',
+				lib: 'both',
+				from: 'type="single" (the default) or type="multiple" on the accordion',
+				to: 'multiple, a true/false input that is false by default',
+				by: 'script',
+				note: "As Base UI's Accordion.Root, and as multiple on the toggle group.",
+				step: 'Replace a bound [type]="x" with [multiple]="x === \'multiple\'".',
 			},
 			{
 				id: 'content-part',

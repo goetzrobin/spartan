@@ -9,7 +9,7 @@ import { classes } from '@spartan-ng/helm/utils';
 		{
 			directive: BrnAccordion,
 			inputs: [
-				'type',
+				'multiple',
 				'orientation',
 				'disabled',
 				'collapsible',

@@ -17,7 +17,7 @@ export const routeMeta: RouteMeta = {
 	imports: [SpartanTestShell, HlmAccordionImports, HlmButtonImports, HlmInput],
 	template: `
 		<spartan-test-shell>
-			<hlm-accordion id="unmounted" type="multiple">
+			<hlm-accordion id="unmounted" multiple>
 				<hlm-accordion-item>
 					<hlm-accordion-trigger>Removed while closed</hlm-accordion-trigger>
 					<hlm-accordion-content *hlmAccordionPresence id="unmounted-content">

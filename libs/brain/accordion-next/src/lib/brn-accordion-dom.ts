@@ -17,9 +17,9 @@ export const BRN_ACCORDION_SECOND_PANEL =
 	'BrnAccordionItem: a second panel was ignored. An item has one panel, and the first element stays. ' +
 	'Fix: remove the second `brnAccordionPanel` from the item.';
 export const BRN_ACCORDION_OPEN_ALL_SINGLE =
-	'BrnAccordion: openAll() is only available with type="multiple". ' +
-	'An accordion of type "single" keeps at most one item open. ' +
-	'Fix: set `type="multiple"` on the accordion.';
+	'BrnAccordion: openAll() is only available with `multiple`. ' +
+	'An accordion without it keeps at most one item open. ' +
+	'Fix: set `multiple` on the accordion.';
 
 function follows(first: Part, second: Part): number {
 	return first.element.compareDocumentPosition(second.element) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1;

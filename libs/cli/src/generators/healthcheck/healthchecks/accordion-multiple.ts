@@ -1,0 +1,83 @@
+import type { Tree } from '@nx/devkit';
+import { type Healthcheck, HealthcheckSeverity } from '../healthchecks';
+import map from '../migrations/accordion-1x.json';
+import { visitRewrittenFiles } from '../utils/rewrite-files';
+import { lineOf, scanTemplateTags, type TemplateAttribute } from '../utils/template-tags';
+
+/** The map row this health check reads. */
+export const ACCORDION_MULTIPLE_ROW = 'type-input';
+
+interface TypeFinding {
+	line: number;
+	found: string;
+	start: number;
+	end: number;
+	/** What replaces the attribute and the space before it, or null when a person has to decide. */
+	replacement: string | null;
+}
+
+const row = map.rows.find((candidate) => candidate.id === ACCORDION_MULTIPLE_ROW);
+const ROOT_TAGS = ['hlm-accordion', 'brn-accordion'];
+const ROOT_ATTRIBUTES = ['brnAccordion', 'hlmAccordion'];
+const REPLACEMENTS = new Map([
+	['multiple', 'multiple'],
+	['single', ''],
+]);
+const SKIP_REASON =
+	'Runs once @spartan-ng/brain is 2.0 or later, or on files that import accordion-next: ' +
+	'the 1.x accordion has the type input.';
+
+function replacementOf({ kind, value }: TemplateAttribute): string | null {
+	const text = value ?? '';
+	const literal = kind === 'input' ? (/^\s*'(\w+)'\s*$/.exec(text)?.[1] ?? '') : text;
+	return REPLACEMENTS.get(literal) ?? null;
+}
+
+/** Lists the accordions that still set the 1.x `type` input. */
+export function findAccordionTypes(text: string): TypeFinding[] {
+	return scanTemplateTags(text).flatMap((tag) => {
+		const isRoot =
+			ROOT_TAGS.includes(tag.name) || tag.attributes.some((attribute) => ROOT_ATTRIBUTES.includes(attribute.name));
+		const type = tag.attributes.find(({ name, kind }) => name === 'type' && (kind === 'plain' || kind === 'input'));
+		if (!isRoot || type === undefined) return [];
+		const { start, end } = type;
+		return [
+			{ line: lineOf(text, tag.start), found: text.slice(start, end), start, end, replacement: replacementOf(type) },
+		];
+	});
+}
+
+export function applyAccordionTypes(text: string): string {
+	return findAccordionTypes(text)
+		.sort((a, b) => b.start - a.start)
+		.reduce((result, { start, end, replacement }) => {
+			if (replacement === null) return result;
+			const before = result.slice(0, start);
+			return `${replacement === '' ? before.trimEnd() : before}${replacement}${result.slice(end)}`;
+		}, text);
+}
+
+export const accordionMultipleHealthcheck: Healthcheck = {
+	name: 'Accordion multiple',
+	detect(tree, failure, skip) {
+		const applies = visitRewrittenFiles(tree, 'accordion', (file, contents) => {
+			for (const { line, found, replacement } of findAccordionTypes(contents)) {
+				const how = replacement === null ? row?.step : 'The health check can make this change.';
+				failure(
+					`${file}:${line} ${found}: ${row?.note} ${how} [${ACCORDION_MULTIPLE_ROW}]`,
+					HealthcheckSeverity.Error,
+					replacement !== null,
+				);
+			}
+		});
+		if (!applies) skip(SKIP_REASON);
+	},
+	fix(tree: Tree) {
+		visitRewrittenFiles(tree, 'accordion', (file, contents) => {
+			const fixed = applyAccordionTypes(contents);
+			if (fixed !== contents) tree.write(file, fixed);
+		});
+		return true;
+	},
+	prompt: 'Would you like to replace the type input of the accordions with multiple?',
+};

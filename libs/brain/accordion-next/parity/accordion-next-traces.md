@@ -63,7 +63,7 @@ not do what an upstream library or 1.x does, each with the reason.
    explicit `keepMounted: false` the warning and the "stays mounted" start at the first open. `hiddenUntilFound`
    on the accordion is known from the start: it keeps every presence that does not say `keepMounted: false`
    rendered while closed, and the accordion's own warning (`acc-14`) comes at once.
-4. **Names.** `type` (`single` or `multiple`) stays for Base UI's `multiple`; `stateChange` stays
+4. **Names.** `stateChange` stays
    on the item and `openedChange` is `openChange`, as on the collapsible; `isOpened` is gone (note 6);
    `open()` and `close()` are one `toggle()`, as on the collapsible; `openAll()` and `closeAll()` stay. Base
    UI's `value`, `defaultValue`, `disabled`, `orientation`, `hiddenUntilFound` and `keepMounted` are inputs of
@@ -119,7 +119,7 @@ not do what an upstream library or 1.x does, each with the reason.
 17. **The value is kept as given.** As in Base UI, the value can hold values that no item has (an item
     that was removed, or whose `value` changed), and they stay in it and in the next `valueChange`. A single
     accordion that is handed several values shows them all open until a press: opening an item then leaves
-    only that one, closing one leaves none. Changing `type`, `collapsible` or `disabled` moves nothing by
+    only that one, closing one leaves none. Changing `multiple`, `collapsible` or `disabled` moves nothing by
     itself; the model reads them at the next event.
 18. **Each panel is a collapsible state inside the accordion's state.** The open values are the truth
     (`data-open`, `data-closed`, `aria-expanded`); each entry's panel state holds the phase of that panel (`hidden`, the
@@ -256,7 +256,7 @@ Spec files: `root` is `libs/brain/accordion-next/src/lib/brn-accordion.spec.ts`,
 ### prop: multiple
 
 1. `acc-40` **multiple items can be open when `multiple = true`** (browser)
-   root: `type="multiple"`.
+   root: `multiple`.
 2. `acc-41` **when false only one item can be open** (browser)
    root.
 

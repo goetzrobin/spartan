@@ -28,6 +28,16 @@
 			"step": "Write arrowKeyNavigation on brnAccordion / hlmAccordion / hlm-accordion to keep the 1.x arrow keys, or leave it out to take the new default on purpose."
 		},
 		{
+			"id": "type-input",
+			"kind": "input",
+			"lib": "both",
+			"from": "type=\"single\" (the default) or type=\"multiple\" on the accordion",
+			"to": "multiple, a true/false input that is false by default",
+			"by": "script",
+			"note": "As Base UI's Accordion.Root, and as multiple on the toggle group.",
+			"step": "Replace a bound [type]=\"x\" with [multiple]=\"x === 'multiple'\"."
+		},
+		{
 			"id": "content-hidden",
 			"kind": "behaviour",
 			"lib": "both",
@@ -165,7 +175,7 @@
 			"from": "openAll() and closeAll() call open() or close() on every item",
 			"to": "they change the value once: one valueChange with every enabled item added or removed, then openChange on each item that changed",
 			"by": "notice",
-			"note": "Disabled items are left as they are, as before. openAll() still warns and does nothing with type=\"single\"."
+			"note": "Disabled items are left as they are, as before. openAll() still warns and does nothing without multiple."
 		},
 		{
 			"id": "data-attributes",

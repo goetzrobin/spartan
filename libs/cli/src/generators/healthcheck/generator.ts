@@ -3,6 +3,7 @@ import { prompt } from 'enquirer';
 import { getImportAlias } from '../../utils/config';
 import { type Healthcheck, type HealthcheckReport, HealthcheckStatus, isHealthcheckFixable } from './healthchecks';
 import { accordion2Healthcheck } from './healthchecks/accordion-2';
+import { accordionMultipleHealthcheck } from './healthchecks/accordion-multiple';
 import { brainImportsHealthcheck } from './healthchecks/brain-imports';
 import { brainParts2Healthcheck } from './healthchecks/brain-parts-2';
 import { brainAccordionTriggerHealthcheck } from './healthchecks/brn-accordion-trigger';
@@ -91,6 +92,7 @@ export async function healthcheckGenerator(tree: Tree, options: HealthcheckGener
 		field2Healthcheck,
 		sheet2Healthcheck,
 		accordion2Healthcheck,
+		accordionMultipleHealthcheck,
 		dataState2Healthcheck,
 		helmCopiesHealthcheck,
 		scaffoldIntegrityHealthcheck,
