@@ -318,7 +318,7 @@ describe('BrnFormControl', () => {
 			});
 			const control = view.fixture.debugElement
 				.query((node) => node.name === 'brn-test-choice')
-				.injector.get(BRN_FORM_CONTROL) as BrnFormControlRef<string>;
+				.injector.get(BRN_FORM_CONTROL);
 			control.propose('no', null);
 			expect(seen.map((change) => [change.value, change.reason, change.event.type])).toEqual([['no', 'none', 'brn']]);
 		});
