@@ -2108,6 +2108,8 @@
 			"v3-fb493174ec91d50d": ["luma", "lyra", "maia", "mira", "nova", "vega"]
 		},
 		"navigation-menu/lib/hlm-navigation-menu-link.ts": {
+			"v3-12e979efd17aa21b": ["luma"],
+			"v3-13efdf6e65f1a1e7": ["mira"],
 			"v3-4659616de3d11d87": ["mira"],
 			"v3-4818deeb09c6cee8": ["vega"],
 			"v3-5675cf035751cb08": ["maia"],
@@ -2119,7 +2121,9 @@
 			"v3-aa2aaefe81540c57": ["vega"],
 			"v3-ac41adee49c3f46a": ["lyra"],
 			"v3-c21f0dc401fbf6f9": ["nova"],
+			"v3-c5712203f9d856f4": ["maia"],
 			"v3-c86aa9c9fd58ca66": ["mira"],
+			"v3-cb7cc64a28705f0b": ["vega"],
 			"v3-cd7ef7f7cd12d1d1": ["maia"]
 		},
 		"navigation-menu/lib/hlm-navigation-menu-list.ts": {
