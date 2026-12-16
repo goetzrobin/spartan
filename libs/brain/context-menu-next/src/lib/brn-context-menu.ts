@@ -1,5 +1,12 @@
 import { DestroyRef, Directive, NgZone, booleanAttribute, inject, input } from '@angular/core';
-import { type BrnDecision, type BrnTimeCommand, BrnTimeExecutor, brnMs, brnProgram } from '@spartan-ng/brain/core';
+import {
+	type BrnDecision,
+	type BrnTimeCommand,
+	BrnTimeExecutor,
+	brnBooleanOrTrue,
+	brnMs,
+	brnProgram,
+} from '@spartan-ng/brain/core';
 import { BrnMenuState } from '@spartan-ng/brain/menu-next';
 import {
 	BRN_POPOVER_MODAL,
@@ -59,8 +66,8 @@ function pointerFocusInput(value: unknown): BrnContextMenuPointerFocus {
 	],
 })
 export class BrnContextMenu {
-	public readonly loopFocus = input<boolean, unknown>(true, { transform: booleanAttribute });
-	public readonly highlightItemOnHover = input<boolean, unknown>(true, { transform: booleanAttribute });
+	public readonly loopFocus = input<boolean, unknown>(true, { transform: brnBooleanOrTrue });
+	public readonly highlightItemOnHover = input<boolean, unknown>(true, { transform: brnBooleanOrTrue });
 	public readonly skipDisabled = input<boolean, unknown>(false, { transform: booleanAttribute });
 	public readonly pointerInitialFocus = input<BrnContextMenuPointerFocus, unknown>('menu', {
 		transform: pointerFocusInput,

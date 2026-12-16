@@ -1,4 +1,5 @@
 import { DestroyRef, Directive, booleanAttribute, inject, input } from '@angular/core';
+import { brnBooleanOrTrue } from '@spartan-ng/brain/core';
 import {
 	BRN_POPOVER_MODAL,
 	BrnPopover,
@@ -49,9 +50,9 @@ function orientationInput(value: unknown): BrnMenuOrientation {
 	],
 })
 export class BrnMenu {
-	public readonly loopFocus = input<boolean, unknown>(true, { transform: booleanAttribute });
+	public readonly loopFocus = input<boolean, unknown>(true, { transform: brnBooleanOrTrue });
 	public readonly orientation = input<BrnMenuOrientation, unknown>('vertical', { transform: orientationInput });
-	public readonly highlightItemOnHover = input<boolean, unknown>(true, { transform: booleanAttribute });
+	public readonly highlightItemOnHover = input<boolean, unknown>(true, { transform: brnBooleanOrTrue });
 	public readonly disabled = input<boolean, unknown>(false, { transform: booleanAttribute });
 	public readonly skipDisabled = input<boolean, unknown>(false, { transform: booleanAttribute });
 
@@ -100,9 +101,9 @@ export class BrnMenu {
 	],
 })
 export class BrnSubmenu {
-	public readonly loopFocus = input<boolean, unknown>(true, { transform: booleanAttribute });
+	public readonly loopFocus = input<boolean, unknown>(true, { transform: brnBooleanOrTrue });
 	public readonly orientation = input<BrnMenuOrientation, unknown>('vertical', { transform: orientationInput });
-	public readonly highlightItemOnHover = input<boolean, unknown>(true, { transform: booleanAttribute });
+	public readonly highlightItemOnHover = input<boolean, unknown>(true, { transform: brnBooleanOrTrue });
 	public readonly closeParentOnEsc = input<boolean, unknown>(false, { transform: booleanAttribute });
 
 	private readonly _popover = inject(BrnPopover);

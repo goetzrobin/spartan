@@ -11,7 +11,7 @@ import {
 	type SimpleChanges,
 	untracked,
 } from '@angular/core';
-import { BrnIds } from '@spartan-ng/brain/core';
+import { brnBooleanOrTrue, BrnIds } from '@spartan-ng/brain/core';
 import { HlmSelectImports } from '@spartan-ng/helm/select';
 import { classes } from '@spartan-ng/helm/utils';
 import { HlmPagination } from './hlm-pagination';
@@ -131,7 +131,7 @@ export class HlmNumberedPaginationQueryParams implements OnChanges {
 	/** The number of page buttons and ellipses to show. */
 	public readonly maxSize = input<number, unknown>(DEFAULT_MAX_SIZE, { transform: (raw) => numberAttribute(raw) });
 	/** Whether to show Previous and Next. */
-	public readonly showEdges = input<boolean, unknown>(true, { transform: booleanAttribute });
+	public readonly showEdges = input<boolean, unknown>(true, { transform: brnBooleanOrTrue });
 	/** Whether Previous and Next with no page to go to, on the first and the last page, are disabled or removed. */
 	public readonly edgesAtLimit = input<HlmPaginationEdgesAtLimit, unknown>('disabled', {
 		transform: hlmPaginationEdgesAtLimit,

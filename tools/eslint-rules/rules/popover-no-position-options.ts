@@ -73,9 +73,13 @@ function overrideOptions(node: TSESTree.CallExpression): TSESTree.ObjectExpressi
 }
 
 /**
- * The rule follows names inside one file. It does not see a function that is passed as an argument, stored in
- * an object or an array, or wrapped in another function, and it does not see options that `addOverride()` gets
- * from a variable.
+ * The rule follows names inside one file. It does not see a function that:
+ * - is passed as an argument, stored in an object or an array, or wrapped in another function;
+ * - gets a new name by destructuring a namespace: `const { injectBrnPopover: make } = popover`;
+ * - is assigned after the declaration: `let make; make = injectBrnPopover`;
+ * - is called through a sequence, `(0, injectBrnPopover)(...)`, or through `.bind()`.
+ *
+ * It also does not see options that `addOverride()` gets from a variable or from a cast: `addOverride({ ... } as O)`.
  */
 export const rule = ESLintUtils.RuleCreator(() => __filename)({
 	name: RULE_NAME,

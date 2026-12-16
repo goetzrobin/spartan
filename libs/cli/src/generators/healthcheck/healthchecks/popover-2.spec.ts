@@ -362,16 +362,22 @@ describe('popover 2.0 healthcheck', () => {
 	});
 
 	it.each([
-		['an arrow function', `const read = (value: BrnPopoverConfig) => value.align;`, true],
-		['a later, optional parameter', `function read(id: string, value?: BrnPopoverConfig) {}`, true],
-		['a union', `const read = (value: BrnPopoverConfig | null) => value?.align;`, true],
-		['a constructor', `class Reader { constructor(private readonly config: BrnPopoverConfig) {} }`, true],
-		['a default value', `const read = (value: BrnPopoverConfig = {}) => value.align;`, false],
-		['a return type', `const make = (): BrnPopoverConfig => ({ align: 'start' });`, false],
-		['a member of a type', `type Options = { name: string, config: BrnPopoverConfig, open: boolean };`, false],
-	])('reports a parameter that compiles in 2.0 as a warning: %s', (_form, code, warning) => {
-		const source = `import type { BrnPopoverConfig } from '@spartan-ng/brain/popover';\n${code}\n`;
-		expect(findPopoverMigrations(source).map((finding) => finding.warning)).toEqual([warning]);
+		['reads a removed key', `const read = (value: BrnPopoverConfig) => value.offsetX;`],
+		[
+			'is called with some of the keys',
+			`const read = (value: BrnPopoverConfig) => value.align;\nread({ align: 'start' });`,
+		],
+		['is optional', `function read(id: string, value?: BrnPopoverConfig) {}`],
+		['is a union', `const read = (value: BrnPopoverConfig | null) => value?.align;`],
+		['is in a constructor', `class Reader { constructor(private readonly config: BrnPopoverConfig) {} }`],
+		['has a default value', `const read = (value: BrnPopoverConfig = {}) => value.align;`],
+	])('fails for a parameter of the config type that %s', async (_form, code) => {
+		tree.write(
+			'libs/my-lib/src/parameter.ts',
+			`import type { BrnPopoverConfig } from '@spartan-ng/brain/popover';\n${code}\n`,
+		);
+
+		expect((await run()).status).toBe(HealthcheckStatus.Failure);
 	});
 
 	it('does not report a re-export of the config type', () => {

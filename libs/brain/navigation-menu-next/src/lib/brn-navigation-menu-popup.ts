@@ -10,6 +10,7 @@ import {
 	inject,
 	input,
 } from '@angular/core';
+import { brnBooleanOrTrue } from '@spartan-ng/brain/core';
 import {
 	BRN_POPOVER_FIXED_SIZE,
 	BrnPopoverArrow,
@@ -86,7 +87,7 @@ export class BrnNavigationMenuPopup {
 	`,
 })
 export class BrnNavigationMenuViewport {
-	public readonly loopFocus = input<boolean, unknown>(true, { transform: booleanAttribute });
+	public readonly loopFocus = input<boolean, unknown>(true, { transform: brnBooleanOrTrue });
 
 	protected readonly _menu = brnNavigationMenuParent(
 		inject(BrnNavigationMenu, { optional: true }),

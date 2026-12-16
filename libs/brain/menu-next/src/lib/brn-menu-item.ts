@@ -12,7 +12,7 @@ import {
 	output,
 	signal,
 } from '@angular/core';
-import { brnOptionalBoolean } from '@spartan-ng/brain/core';
+import { brnBooleanOrTrue, brnOptionalBoolean } from '@spartan-ng/brain/core';
 import { BrnMenuItemShortcut } from './brn-menu-item-shortcut';
 import {
 	type BrnMenuItemFocusability,
@@ -76,7 +76,7 @@ function staticAttribute(name: string): string | null {
 })
 export class BrnMenuItem implements OnDestroy {
 	public readonly disabled = input<boolean, unknown>(false, { transform: booleanAttribute });
-	public readonly focusableWhenDisabled = input<boolean, unknown>(true, { transform: booleanAttribute });
+	public readonly focusableWhenDisabled = input<boolean, unknown>(true, { transform: brnBooleanOrTrue });
 	public readonly closeOnClick = input<boolean | undefined, unknown>(undefined, { transform: brnOptionalBoolean });
 	public readonly label = input<string | undefined>(undefined);
 	public readonly ariaDescribedby = input<string | null>(staticAttribute('aria-describedby'), {

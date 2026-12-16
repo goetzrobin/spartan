@@ -6,13 +6,13 @@ import {
 	type OnDestroy,
 	type OnInit,
 	type SimpleChanges,
-	booleanAttribute,
 	computed,
 	inject,
 	input,
 	signal,
 } from '@angular/core';
 import type { BrnPointerType } from '@spartan-ng/brain/core';
+import { brnBooleanOrTrue } from '@spartan-ng/brain/core';
 import { BrnPopoverIds, type BrnPressAction, type BrnTriggerId, brnMilliseconds } from '@spartan-ng/brain/popover-next';
 import { BRN_MENU_ITEM_LIST, BrnMenuItem } from './brn-menu-item';
 import {
@@ -56,7 +56,7 @@ function parentMenu(): BrnMenuState {
 })
 export class BrnSubmenuTrigger implements OnChanges, OnInit, OnDestroy {
 	public readonly id = input<string | undefined>(undefined);
-	public readonly openOnHover = input<boolean, unknown>(true, { transform: booleanAttribute });
+	public readonly openOnHover = input<boolean, unknown>(true, { transform: brnBooleanOrTrue });
 	public readonly delay = input<number, unknown>(100, { transform: brnMilliseconds('delay', 100) });
 	public readonly closeDelay = input<number, unknown>(0, { transform: brnMilliseconds('closeDelay', 0) });
 

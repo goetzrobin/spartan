@@ -13,7 +13,7 @@ import {
 	type SimpleChanges,
 	untracked,
 } from '@angular/core';
-import { brnOptionalBoolean, type BrnOrientation, brnProgram } from '@spartan-ng/brain/core';
+import { brnBooleanOrTrue, brnOptionalBoolean, type BrnOrientation, brnProgram } from '@spartan-ng/brain/core';
 import { brnAccordionInDocumentOrder } from './brn-accordion-dom';
 import { type BrnAccordionRunTarget, brnRunAccordionCommand } from './brn-accordion-runner';
 import {
@@ -54,7 +54,7 @@ export class BrnAccordion implements OnChanges, OnInit {
 	public readonly type = input<BrnAccordionType>('single');
 	public readonly orientation = input<BrnOrientation>('vertical');
 	public readonly disabled = input<boolean, unknown>(false, { transform: booleanAttribute });
-	public readonly collapsible = input<boolean, unknown>(true, { transform: booleanAttribute });
+	public readonly collapsible = input<boolean, unknown>(true, { transform: brnBooleanOrTrue });
 	public readonly arrowKeyNavigation = input<boolean, unknown>(false, { transform: booleanAttribute });
 	public readonly value = input<BrnAccordionValue | undefined>(undefined);
 	public readonly defaultValue = input<BrnAccordionValue>(NO_VALUE);

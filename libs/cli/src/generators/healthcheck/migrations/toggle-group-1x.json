@@ -32,7 +32,7 @@
 			"kind": "input",
 			"lib": "both",
 			"from": "type = input<'single' | 'multiple'>('single')",
-			"to": "multiple = input<boolean>(false)",
+			"to": "multiple = input<boolean | undefined>(undefined); not set means the value of provideBrnToggleGroupConfig, or false without a config",
 			"by": "agent",
 			"note": "As multiple in Base UI. The types ToggleType and ToggleValue are gone with it.",
 			"step": "Replace type=\"multiple\" with multiple and remove type=\"single\". Replace [type]=\"x\" with [multiple]=\"x === 'multiple'\" (or change x to a boolean)."
@@ -182,7 +182,7 @@
 			"kind": "input",
 			"lib": "both",
 			"from": "nullable = input<boolean>(true)",
-			"to": "nullable = input<boolean>(true)",
+			"to": "nullable = input<boolean | undefined>(undefined); not set means the value of provideBrnToggleGroupConfig, or true without a config",
 			"by": "nothing",
 			"note": "Kept. Base UI has no counterpart: its pressed item can always be released, which is nullable left at true. With nullable false the last pressed item takes no click and is not asked about one."
 		},
