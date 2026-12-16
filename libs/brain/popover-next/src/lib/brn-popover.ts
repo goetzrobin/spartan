@@ -85,7 +85,7 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 		transform: brnPositivePixels('arrowPadding'),
 	});
 	public readonly trackPosition = input<boolean | undefined, unknown>(undefined, { transform: brnOptionalBoolean });
-	public readonly modal = input(undefined, { transform: brnModalInput });
+	public readonly modal = input<boolean | 'trap-focus' | undefined, unknown>(undefined, { transform: brnModalInput });
 	public readonly activeModal = injectBrnModal(this.modal);
 	public readonly keepMounted = input<boolean, unknown>(false, { transform: booleanAttribute });
 	public readonly finalFocus = input<BrnFinalFocus>(true);
