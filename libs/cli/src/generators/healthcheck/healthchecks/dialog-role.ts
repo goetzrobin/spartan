@@ -149,30 +149,53 @@ function isOptionsType(type: ts.TypeNode | undefined): boolean {
 	return OPTION_TYPES.includes(name) || (TYPE_WRAPPERS.includes(name) && isOptionsType(type.typeArguments?.[0]));
 }
 
-function isDialogOptions(value: ts.Expression, services: readonly string[]): boolean {
+/** The object with the parentheses and `as const` around it, which do not change where it goes. */
+function outermost(value: ts.Expression): ts.Expression {
 	const parent = value.parent;
-	if (ts.isCallExpression(parent)) return isOptionsArgument(parent, value, services);
-	if (ts.isVariableDeclaration(parent) || ts.isPropertyDeclaration(parent)) return isOptionsType(parent.type);
-	if (ts.isReturnStatement(parent)) return isOptionsType(ts.findAncestor(parent, ts.isFunctionLike)?.type);
-	if (ts.isArrowFunction(parent)) return isOptionsType(parent.type);
-	if (ts.isSatisfiesExpression(parent) || ts.isAsExpression(parent)) {
-		return isOptionsType(parent.type) || isDialogOptions(parent, services);
-	}
-	return ts.isParenthesizedExpression(parent) && isDialogOptions(parent, services);
+	const isPlain =
+		ts.isParenthesizedExpression(parent) || (ts.isAsExpression(parent) && ts.isConstTypeReference(parent.type));
+	return isPlain ? outermost(parent) : value;
 }
 
-/** Whether an object that is no certain dialog option may still reach one: not the value of a key, as `host` is. */
+/** The type that the code gives an object: of its variable or field, of the function that returns it, or after it. */
+function declaredType(value: ts.Expression): ts.TypeNode | undefined {
+	const parent = value.parent;
+	if (ts.isReturnStatement(parent)) return ts.findAncestor(parent, ts.isFunctionLike)?.type;
+	const hasType =
+		ts.isVariableDeclaration(parent) ||
+		ts.isPropertyDeclaration(parent) ||
+		ts.isArrowFunction(parent) ||
+		ts.isSatisfiesExpression(parent) ||
+		ts.isAsExpression(parent);
+	return hasType ? parent.type : undefined;
+}
+
+function isDialogOptions(object: ts.ObjectLiteralExpression, services: readonly string[]): boolean {
+	const value = outermost(object);
+	return ts.isCallExpression(value.parent)
+		? isOptionsArgument(value.parent, value, services)
+		: isOptionsType(declaredType(value));
+}
+
+/**
+ * Whether an object that is no certain dialog option may still reach one. The value of a key does not, as `host`,
+ * and neither does an object with a type that does not name the options.
+ */
 function mayBeDialogOptions(object: ts.ObjectLiteralExpression, role: ts.ObjectLiteralElementLike): boolean {
-	if (ts.isPropertyAssignment(object.parent) || ts.isCallExpression(object.parent)) return false;
+	const value = outermost(object);
+	if (ts.isPropertyAssignment(value.parent) || ts.isCallExpression(value.parent)) return false;
+	const type = declaredType(value)?.getText();
+	if (type !== undefined && !OPTION_TYPES.some((name) => type.includes(name))) return false;
 	if (!ts.isPropertyAssignment(role)) return false;
-	const value = bare(role.initializer);
-	return ts.isStringLiteral(value) && ROLES.includes(value.text);
+	const literal = bare(role.initializer);
+	return ts.isStringLiteral(literal) && ROLES.includes(literal.text);
 }
 
 function findInCode(file: string, text: string, primitives: readonly Primitive[]): RoleFinding[] {
 	const source = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true);
 	const services = primitives.flatMap((primitive): readonly string[] => PRIMITIVES[primitive].services);
-	const usesOptions = services.length > 0 && [...services, ...OPTION_PROVIDERS].some((name) => text.includes(name));
+	const usesOptions =
+		services.length > 0 && [...services, ...OPTION_PROVIDERS, ...OPTION_TYPES].some((name) => text.includes(name));
 	const findings: RoleFinding[] = [];
 	const walk = (node: ts.Node) => {
 		ts.forEachChild(node, walk);

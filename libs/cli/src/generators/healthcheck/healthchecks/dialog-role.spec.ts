@@ -151,6 +151,10 @@ describe('dialog role healthcheck', () => {
 		"const dialog = inject(HlmDialogService); dialog.open(B, { context: { role: 'dialog' } });",
 		"const c: { role: string; options: Partial<HlmDialogOptions> } = { role: 'admin', options: {} };",
 		"const c: HlmDialogOptions<Ctx>['context'] = { role: 'admin' };",
+		"const x: MatDialogConfig = { role: 'alertdialog' }; const d = inject(HlmDialogService);",
+		"const x = { role: 'alertdialog' } satisfies MatDialogConfig; const d = inject(HlmDialogService);",
+		"const d = inject(HlmDialogService); const x = (): MatDialogConfig => ({ role: 'alertdialog' });",
+		"const d = inject(HlmDialogService); function x(): MatDialogConfig { return { role: 'alertdialog' }; }",
 	])('leaves the code %s alone', async (text) => {
 		await expectUntouched(COMPONENT, text);
 	});
@@ -158,6 +162,8 @@ describe('dialog role healthcheck', () => {
 	it.each([
 		"const dialog = inject(HlmDialogService); const options = { role: 'alertdialog' }; dialog.open(B, options);",
 		"const options = { role: 'alertdialog' as const, contentClass: 'x' }; inject(HlmDialogService).open(B, options);",
+		"const options = { role: 'alertdialog' } as const; inject(HlmDialogService).open(B, options);",
+		"const options: Omit<HlmDialogOptions, 'context'> = { role: 'alertdialog' };",
 		"const options = { role: 'alertdialog' }; provideBrnDialogDefaultOptions(options);",
 		"const dialog = inject(HlmDialogService); dialog.open(B, wide ? { role: 'alertdialog' } : {});",
 	])('reports the code %s, which it cannot rewrite, each time until it is changed', async (text) => {
