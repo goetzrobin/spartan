@@ -18,6 +18,16 @@
 	},
 	"rows": [
 		{
+			"id": "role-input",
+			"kind": "input",
+			"lib": "both",
+			"from": "role on the root of a dialog or a sheet, and role in provideBrnDialogDefaultOptions and in the options of the dialog service",
+			"to": "dialogRole",
+			"by": "script",
+			"note": "dialogRole names the role of the popup, so a native role on the root element keeps its meaning.",
+			"step": "Rename role to dialogRole where the object is an option of a dialog. Remove it from an alert dialog: its role is always alertdialog."
+		},
+		{
 			"id": "description-newest",
 			"kind": "behaviour",
 			"lib": "both",

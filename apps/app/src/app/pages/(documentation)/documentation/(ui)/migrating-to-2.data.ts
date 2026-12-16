@@ -820,7 +820,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 			brain: '@spartan-ng/brain/dialog-next',
 			helm: '@spartan-ng/helm/dialog-next',
 		},
-		healthChecks: ['Brain part names 2.0'],
+		healthChecks: ['Brain part names 2.0', 'Dialog role'],
 		rows: [
 			{
 				id: 'description-newest',
@@ -897,6 +897,16 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				by: 'agent',
 				note: 'As in Base UI, where aria props go on the popup and the root renders no element. On the root the attribute now does nothing.',
 				step: 'Move the attribute or binding from the dialog root to its content element (brnDialogPopup, hlm-dialog-content, brnAlertDialogPopup, hlm-alert-dialog-content). A static aria-describedby="id" or a bound [aria-describedby]="value" there wins over the description\'s id, and null falls back to it. Do not use [attr.aria-describedby]: it writes the attribute past the input, and the content\'s own binding overwrites it whenever the description changes.',
+			},
+			{
+				id: 'role-input',
+				kind: 'input',
+				lib: 'both',
+				from: 'role on the root of a dialog or a sheet, and role in provideBrnDialogDefaultOptions and in the options of the dialog service',
+				to: 'dialogRole',
+				by: 'script',
+				note: 'dialogRole names the role of the popup, so a native role on the root element keeps its meaning.',
+				step: 'Rename role to dialogRole where the object is an option of a dialog. Remove it from an alert dialog: its role is always alertdialog.',
 			},
 			{
 				id: 'content-part',
