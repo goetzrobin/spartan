@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, viewChild } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { BrnPopoverImports, BrnPopoverPopup } from '../index';
+import { brnChangeDetectionModes } from './brn-popover-test-modes';
 
 @Component({
 	imports: [BrnPopoverImports],
@@ -15,7 +16,11 @@ class NullInputs {
 	public readonly popup = viewChild(BrnPopoverPopup);
 }
 
-describe('BrnPopoverPopup inputs without a value', () => {
+describe.each(brnChangeDetectionModes)('BrnPopoverPopup inputs without a value (%s)', (_mode, providers) => {
+	beforeEach(() => {
+		TestBed.configureTestingModule({ providers });
+	});
+
 	it('reads undefined for null, and writes no aria-describedby', async () => {
 		const fixture = TestBed.createComponent(NullInputs);
 		fixture.detectChanges();
