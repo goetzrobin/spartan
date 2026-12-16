@@ -163,7 +163,7 @@
 			"to": null,
 			"by": "agent",
 			"note": "Removed. It held the options of the CDK overlay.",
-			"step": "Set side, align, sideOffset and collisionPadding on the root. A custom position list or CDK strategy has no equivalent."
+			"step": "Set the position on the root: side, align, sideOffset, alignOffset, collisionPadding, sideCollision, alignCollision, fallbackAxisSide, arrowPadding and trackPosition. A custom position list or CDK strategy has no equivalent."
 		},
 		{
 			"id": "sym-content-service",
@@ -266,7 +266,7 @@
 			"from": "a card on the left or right that does not fit goes to the opposite side, then to the bottom, then to the top",
 			"to": "a card that does not fit goes only to the opposite side",
 			"by": "notice",
-			"note": "As the other 2.0 popups. Provide fallbackAxisSide in provideHlmHoverCardConfig or provideBrnPopoverConfig to try the other axis too."
+			"note": "As the other 2.0 popups. Set fallbackAxisSide on the root, or in provideHlmHoverCardConfig or provideBrnPopoverConfig, to try the other axis too."
 		},
 		{
 			"id": "rtl-sides",

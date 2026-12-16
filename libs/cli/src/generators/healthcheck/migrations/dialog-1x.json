@@ -122,7 +122,7 @@
 			"to": "provideBrnDialogConfig",
 			"by": "agent",
 			"note": "Renamed, and the keys differ. A nested config changes only the keys that it sets; in 1.x it reset the others to the defaults. provideBrnDialogConfig also reaches the helm dialog, which had its own default options in 1.x.",
-			"step": "role keeps its name. Write disableClose: true as closeOnEscape: false and disablePointerDismissal: true. Write closeOnOutsidePointerEvents: false as disablePointerDismissal: true. The other 1.x keys are not in the config: set them on each dialog, for example the focus with the initialFocus and finalFocus inputs."
+			"step": "Write role as dialogRole. Write disableClose: true as closeOnEscape: false and disablePointerDismissal: true. Write closeOnOutsidePointerEvents: false as disablePointerDismissal: true. The other 1.x keys are not in the config: set them on each dialog, for example the focus with the initialFocus and finalFocus inputs."
 		},
 		{
 			"id": "sym-default-options-type",

@@ -1306,7 +1306,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				to: 'provideBrnDialogConfig',
 				by: 'agent',
 				note: 'Renamed, and the keys differ. A nested config changes only the keys that it sets; in 1.x it reset the others to the defaults. provideBrnDialogConfig also reaches the helm dialog, which had its own default options in 1.x.',
-				step: 'role keeps its name. Write disableClose: true as closeOnEscape: false and disablePointerDismissal: true. Write closeOnOutsidePointerEvents: false as disablePointerDismissal: true. The other 1.x keys are not in the config: set them on each dialog, for example the focus with the initialFocus and finalFocus inputs.',
+				step: 'Write role as dialogRole. Write disableClose: true as closeOnEscape: false and disablePointerDismissal: true. Write closeOnOutsidePointerEvents: false as disablePointerDismissal: true. The other 1.x keys are not in the config: set them on each dialog, for example the focus with the initialFocus and finalFocus inputs.',
 			},
 			{
 				id: 'sym-default-options-type',
@@ -1957,7 +1957,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				from: 'a card on the left or right that does not fit goes to the opposite side, then to the bottom, then to the top',
 				to: 'a card that does not fit goes only to the opposite side',
 				by: 'notice',
-				note: 'As the other 2.0 popups. Provide fallbackAxisSide in provideHlmHoverCardConfig or provideBrnPopoverConfig to try the other axis too.',
+				note: 'As the other 2.0 popups. Set fallbackAxisSide on the root, or in provideHlmHoverCardConfig or provideBrnPopoverConfig, to try the other axis too.',
 			},
 			{
 				id: 'rtl-sides',
@@ -2055,7 +2055,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				to: null,
 				by: 'agent',
 				note: 'Removed. It held the options of the CDK overlay.',
-				step: 'Set side, align, sideOffset and collisionPadding on the root. A custom position list or CDK strategy has no equivalent.',
+				step: 'Set the position on the root: side, align, sideOffset, alignOffset, collisionPadding, sideCollision, alignCollision, fallbackAxisSide, arrowPadding and trackPosition. A custom position list or CDK strategy has no equivalent.',
 			},
 			{
 				id: 'sym-content-service',
