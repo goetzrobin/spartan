@@ -6,7 +6,6 @@ import {
 } from './brn-accordion-changes';
 import { brnAccordionHolds } from './brn-accordion-derived';
 import type {
-	BrnAccordionChangeReason,
 	BrnAccordionContext,
 	BrnAccordionEntry,
 	BrnAccordionLive,
@@ -28,17 +27,6 @@ type Live<R extends BrnAccordionRefs> = BrnAccordionLive<R>;
 type Step<R extends BrnAccordionRefs> = BrnAccordionStep<R>;
 type Entry<R extends BrnAccordionRefs> = BrnAccordionEntry<R>;
 
-interface Pending<R extends BrnAccordionRefs> {
-	readonly reason: BrnAccordionChangeReason;
-	readonly source: R['source'];
-}
-
-function pendingOf<R extends BrnAccordionRefs>(entry: Entry<R>): Pending<R> | null {
-	const panel = entry.panel;
-	if (panel.kind === 'destroyed' || panel.proposal.kind !== 'pending') return null;
-	return { reason: panel.proposal.reason, source: panel.proposal.source };
-}
-
 function replaced<R extends BrnAccordionRefs>(state: Live<R>, before: Entry<R>, after: Entry<R>): Live<R> {
 	if (before === after) return state;
 	return { ...state, entries: state.entries.map((entry) => (entry === before ? after : entry)) };
@@ -54,18 +42,17 @@ export function brnAccordionEntryStepped<R extends BrnAccordionRefs>(
 	const entry = state.entries.find((candidate) => candidate.item === item);
 	if (entry === undefined) return brnAccordionKept(state);
 	const around = brnAccordionSurroundings(state, context, panels);
-	const pending = pendingOf(entry);
 	const stepped = brnAccordionEntryThen(change(entry, around), (next) => brnAccordionEntryAligned(next, around));
 	const held = replaced(state, entry, stepped.entry);
 	const [ask] = stepped.asks;
-	if (ask === undefined || pending === null || brnAccordionHolds(state.value, entry.value) === ask.expanded) {
+	if (ask === undefined || brnAccordionHolds(state.value, entry.value) === ask.expanded) {
 		return { state: held, commands: stepped.commands };
 	}
 	const proposed = brnAccordionProposed(
 		held,
 		brnAccordionToggled(state.value, entry.value, ask.expanded, context),
-		pending.reason,
-		pending.source,
+		ask.reason,
+		ask.source,
 		[{ item, expanded: ask.expanded }],
 	);
 	return { state: proposed.state, commands: [...stepped.commands, ...proposed.commands] };

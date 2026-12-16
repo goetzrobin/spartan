@@ -125,7 +125,8 @@ export function brnCollapsibleChangeAnnounced<P, R, S>(
 ): Step<P, R, S> {
 	const pending = state.proposal;
 	if (pending.kind !== 'pending' || pending.id !== proposal) return brnCollapsibleKept(state);
-	const emitted: Command<P, R, S> = { type: 'emit-change', expanded: pending.expanded };
+	const { expanded, reason, source } = pending;
+	const emitted: Command<P, R, S> = { type: 'emit-change', expanded, reason, source };
 	const settled: Live<P, R, S> = { ...state, proposal: { kind: 'none' } };
 	switch (pending.origin) {
 		case 'press': {

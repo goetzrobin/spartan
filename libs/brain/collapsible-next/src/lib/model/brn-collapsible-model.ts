@@ -197,7 +197,12 @@ export type BrnCollapsibleCommand<Panel, Presence, Source> =
 			readonly reason: BrnCollapsibleChangeReason;
 			readonly source: Source;
 	  }
-	| { readonly type: 'emit-change'; readonly expanded: boolean }
+	| {
+			readonly type: 'emit-change';
+			readonly expanded: boolean;
+			readonly reason: BrnCollapsibleChangeReason;
+			readonly source: Source;
+	  }
 	| { readonly type: 'mount-panel'; readonly presence: Presence }
 	| { readonly type: 'unmount-panel'; readonly presence: Presence }
 	| { readonly type: 'measure-panel'; readonly change: number; readonly purpose: BrnCollapsibleMeasurePurpose }

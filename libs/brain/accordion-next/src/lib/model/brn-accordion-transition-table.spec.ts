@@ -634,9 +634,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'value-change-cancelled': 'settled | {"kind":"settled"} | []',
 		'value-change-cancelled/stale': 'proposing | {} | []',
 		'value-change-announced':
-			'settled | {"kind":"settled","value":["a"],"entries":{"a":{"lazies":[{"lazy":"la","rendered":true}],"panel":{"change":1,"presence":{"kind":"attached","presence":"ra","keepMounted":false,"mounted":true},"kind":"opening","instant":false}},"b":{"panel":{"change":1,"kind":"closing","extent":{"kind":"auto"},"starting":false}}}} | [{"type":"emit-value-change","value":["a"]},{"type":"panel-command","item":"a","command":{"type":"emit-change","expanded":true}},{"type":"panel-command","item":"a","command":{"type":"mount-panel","presence":"ra"}},{"type":"panel-command","item":"a","command":{"type":"measure-panel","change":1,"purpose":"opening"}},{"type":"panel-command","item":"b","command":{"type":"measure-panel","change":1,"purpose":"closing"}},{"type":"render-lazy","lazy":"la"}]',
+			'settled | {"kind":"settled","value":["a"],"entries":{"a":{"lazies":[{"lazy":"la","rendered":true}],"panel":{"change":1,"presence":{"kind":"attached","presence":"ra","keepMounted":false,"mounted":true},"kind":"opening","instant":false}},"b":{"panel":{"change":1,"kind":"closing","extent":{"kind":"auto"},"starting":false}}}} | [{"type":"emit-value-change","value":["a"]},{"type":"panel-command","item":"a","command":{"type":"emit-change","expanded":true,"reason":"trigger-press","source":"click"}},{"type":"panel-command","item":"a","command":{"type":"mount-panel","presence":"ra"}},{"type":"panel-command","item":"a","command":{"type":"measure-panel","change":1,"purpose":"opening"}},{"type":"panel-command","item":"b","command":{"type":"measure-panel","change":1,"purpose":"closing"}},{"type":"render-lazy","lazy":"la"}]',
 		'value-change-announced/controlled':
-			'settled | {"kind":"settled"} | [{"type":"emit-value-change","value":["a"]},{"type":"panel-command","item":"a","command":{"type":"emit-change","expanded":true}}]',
+			'settled | {"kind":"settled"} | [{"type":"emit-value-change","value":["a"]},{"type":"panel-command","item":"a","command":{"type":"emit-change","expanded":true,"reason":"trigger-press","source":"click"}}]',
 		'value-change-announced/item-gone':
 			'settled | {"kind":"settled","value":["a"],"entries":{"b":{"panel":{"change":1,"kind":"closing","extent":{"kind":"auto"},"starting":false}}}} | [{"type":"emit-value-change","value":["a"]},{"type":"panel-command","item":"b","command":{"type":"measure-panel","change":1,"purpose":"closing"}}]',
 		'value-change-announced/stale': 'proposing | {} | []',
@@ -942,7 +942,11 @@ describe('accordion model', () => {
 		);
 		expect(emitted.commands).toEqual([
 			{ type: 'emit-value-change', value: ['a'] },
-			{ type: 'panel-command', item: 'a', command: { type: 'emit-change', expanded: true } },
+			{
+				type: 'panel-command',
+				item: 'a',
+				command: { type: 'emit-change', expanded: true, reason: 'trigger-press', source: 'click' },
+			},
 		]);
 		expect(brnAccordionValueOf(emitted.state)).toEqual(['b']);
 		const bound = run(emitted.state, [{ type: 'value-input-changed', value: ['a'] }], controlled);

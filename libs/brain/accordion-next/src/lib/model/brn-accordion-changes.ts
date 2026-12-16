@@ -158,7 +158,12 @@ export function brnAccordionValueAnnounced<R extends BrnAccordionRefs>(
 							({
 								type: 'panel-command',
 								item: change.item,
-								command: { type: 'emit-change', expanded: change.expanded },
+								command: {
+									type: 'emit-change',
+									expanded: change.expanded,
+									reason: accepted.reason,
+									source: accepted.source,
+								},
 							}) as const,
 					),
 			];

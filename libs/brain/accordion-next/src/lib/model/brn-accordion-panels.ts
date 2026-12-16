@@ -1,6 +1,7 @@
 import type { BrnCollapsibleContext } from '@spartan-ng/brain/collapsible-next';
 import { brnAccordionHolds, brnAccordionLocks } from './brn-accordion-derived';
 import type {
+	BrnAccordionChangeReason,
 	BrnAccordionCommand,
 	BrnAccordionContext,
 	BrnAccordionEntry,
@@ -15,14 +16,16 @@ import type {
 type Entry<R extends BrnAccordionRefs> = BrnAccordionEntry<R>;
 type Command<R extends BrnAccordionRefs> = BrnAccordionCommand<R>;
 
-export interface BrnAccordionAsk {
+export interface BrnAccordionAsk<R extends BrnAccordionRefs> {
 	readonly expanded: boolean;
+	readonly reason: BrnAccordionChangeReason;
+	readonly source: R['source'];
 }
 
 export interface BrnAccordionEntryStep<R extends BrnAccordionRefs> {
 	readonly entry: Entry<R>;
 	readonly commands: readonly Command<R>[];
-	readonly asks: readonly BrnAccordionAsk[];
+	readonly asks: readonly BrnAccordionAsk<R>[];
 }
 
 export interface BrnAccordionSurroundings<R extends BrnAccordionRefs> {
@@ -70,7 +73,7 @@ function lifted<R extends BrnAccordionRefs>(
 	const item = entry.item;
 	switch (command.type) {
 		case 'emit-change': {
-			return { commands: [], asks: [{ expanded: command.expanded }] };
+			return { commands: [], asks: [{ expanded: command.expanded, reason: command.reason, source: command.source }] };
 		}
 		case 'announce-change':
 		case 'mount-panel':
