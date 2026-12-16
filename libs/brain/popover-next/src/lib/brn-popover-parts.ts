@@ -1,15 +1,16 @@
 import {
+	booleanAttribute,
+	computed,
 	Directive,
 	ElementRef,
 	HostAttributeToken,
+	inject,
+	input,
 	NgZone,
 	type OnDestroy,
 	type OnInit,
-	booleanAttribute,
-	computed,
-	inject,
-	input,
 } from '@angular/core';
+import { brnOptional, type BrnUnset } from '@spartan-ng/brain/core';
 import { brnKeepFocusInside } from './brn-popover-focus-keeper';
 import { BrnPopoverIds } from './brn-popover-ids';
 import { injectBrnPopoverPopupInstantRule } from './brn-popover-instant-rule';
@@ -59,9 +60,9 @@ export class BrnPopoverPopup implements OnDestroy {
 					),
 				);
 
-	public readonly ariaDescribedby = input<string | null>(
-		inject(new HostAttributeToken('aria-describedby'), { optional: true }),
-		{ alias: 'aria-describedby' },
+	public readonly ariaDescribedby = input<string | undefined, BrnUnset<string>>(
+		inject(new HostAttributeToken('aria-describedby'), { optional: true }) ?? undefined,
+		{ alias: 'aria-describedby', transform: brnOptional },
 	);
 	protected readonly _describedBy = computed(() => this.ariaDescribedby() ?? this._popover.parts.descriptionId());
 
