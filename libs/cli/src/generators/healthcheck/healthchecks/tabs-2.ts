@@ -2,7 +2,6 @@ import { type Tree, visitNotIgnoredFiles } from '@nx/devkit';
 import { isRewriteSettled } from '../../../utils/applied-migrations';
 import { ownedHelmCopies } from '../../../utils/helm-files';
 import { type Healthcheck, HealthcheckSeverity } from '../healthchecks';
-import map from '../migrations/tabs-1x.json';
 import {
 	importsRewrite,
 	isRewriteReleased,
@@ -54,7 +53,6 @@ export interface TabsParts {
 export const TABS_ACTIVATION_ROW = 'activation-mode-default';
 export const TABS_WRAPPER_ROW = 'activation-mode-host-directive';
 
-const wrapperRow = map.rows.find((candidate) => candidate.id === TABS_WRAPPER_ROW);
 const selectorsOf = (tags: string[], attributes: string[], input: string): TabsSelectors => ({
 	tags: new Map(tags.map((name) => [name, input])),
 	attributes: new Map(attributes.map((name) => [name, input])),
@@ -157,9 +155,8 @@ function describeTabsChoice(file: string, { line, found, row }: TabsFinding): st
 }
 
 /** A wrapper whose hostDirectives entry has to change: no template can do it. */
-export function describeTabsWrapper({ file, line, className, hosts }: TabsWrapper): string {
-	const name = className ?? 'the class';
-	return `${file}:${line} ${name} hosts ${hosts}: ${wrapperRow?.note} ${wrapperRow?.step} [${TABS_WRAPPER_ROW}]`;
+function describeTabsWrapper({ file, line, className, hosts }: TabsWrapper): string {
+	return `${file}:${line} ${className ?? 'the class'} hosts ${hosts}: the inputs of this hostDirectives entry have to change. The input that says whether focus selects is now activateOnFocus on the tabs list. Fix: remove \`activationMode\` from the inputs of an entry for the tabs, and add \`activateOnFocus\` to the inputs of an entry for the tabs list [${TABS_WRAPPER_ROW}].\n  The health check then writes activateOnFocus where the list is used. To take the new default on purpose, add "tabs-activation" to appliedMigrations in components.json.`;
 }
 
 export function applyTabsEdits(text: string, findings: TabsFinding[]): string {

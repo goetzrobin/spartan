@@ -219,7 +219,7 @@
 			"from": "toggle()",
 			"to": null,
 			"by": "agent",
-			"note": "Removed.",
+			"note": "Removed. The popover has only open and close, so the code says which one it wants.",
 			"step": "Brain: ref.isOpen() ? ref.api.close() : ref.api.open(). Helm: ref.popover.isOpen() ? ref.popover.close() : ref.popover.open()."
 		},
 		{
@@ -260,7 +260,7 @@
 			"to": "handle",
 			"by": "agent",
 			"note": "Removed with BrnOverlay.",
-			"step": "Same as trigger-for."
+			"step": "Create a handle with createBrnPopoverHandle() in the component, then bind [handle] on the trigger and on the popover (or `handle:` on the portal)."
 		},
 		{
 			"id": "trigger-type",
@@ -320,7 +320,7 @@
 			"to": "ctx.close()",
 			"by": "agent",
 			"note": "Still closes the popover. A result passed to it is ignored.",
-			"step": "If a result was passed, see root-closed."
+			"step": "If a result was passed, keep it in your own state before you call close()."
 		},
 		{
 			"id": "attr-data-state",
@@ -395,8 +395,8 @@
 			"from": "injectBrnPopoverDefaultOptions",
 			"to": null,
 			"by": "agent",
-			"note": "Removed.",
-			"step": "Same as sym-default-options."
+			"note": "Removed with BrnOverlay's options object.",
+			"step": "Move each option to its 2.0 form using the row for the input of the same name. Placement defaults go to provideBrnPopoverConfig."
 		},
 		{
 			"id": "sym-overlay-defaults",
@@ -406,7 +406,7 @@
 			"to": "BRN_POPOVER_DEFAULTS",
 			"by": "agent",
 			"note": "The new constant holds placement and scroll settings only.",
-			"step": "Same as sym-default-options."
+			"step": "Move each option to its 2.0 form using the row for the input of the same name. Placement defaults go to provideBrnPopoverConfig."
 		},
 		{
 			"id": "sym-dialog-defaults",
@@ -416,7 +416,7 @@
 			"to": "BRN_POPOVER_DEFAULTS",
 			"by": "agent",
 			"note": "Already deprecated in 1.x.",
-			"step": "Same as sym-default-options."
+			"step": "Move each option to its 2.0 form using the row for the input of the same name. Placement defaults go to provideBrnPopoverConfig."
 		},
 		{
 			"id": "sym-imports",

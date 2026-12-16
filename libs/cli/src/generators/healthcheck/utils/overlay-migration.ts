@@ -102,16 +102,43 @@ export function insideForm(text: string, offset: number): boolean {
 	return (before.match(/<form\b/g)?.length ?? 0) > (before.match(/<\/form\s*>/g)?.length ?? 0);
 }
 
+const sentencesOf = (text: string): string[] => text.split(/(?<=\.)\s+/).filter((sentence) => sentence !== '');
+const withoutPeriod = (sentence: string): string => sentence.replace(/\.$/, '');
+/** The sentences of a note that say only what the target of the row says. */
+const NO_REASON = ['Removed.', 'Renamed.'];
+
+/** What a person does, or the command that does it. `hasDetails` says whether lines follow below. */
+function fixOf({ to }: MigrationRow, { found, edits }: MigrationFinding, steps: string[], hasDetails: boolean): string {
+	if (edits) return 'accept the fix that `nx g @spartan-ng/cli:healthcheck` offers';
+	if (steps.length === 1) return `change \`${found}\` by hand: ${withoutPeriod(steps[0])}`;
+	if (hasDetails) return `change \`${found}\` by hand as the lines below say`;
+	return to === null ? `remove \`${found}\` by hand` : `change \`${found}\` to \`${to}\` by hand`;
+}
+
+/**
+ * The message of a finding, in the fence grammar. The first line gives the first reason in the note of the row and
+ * one step. The indented lines below it hold what the first line leaves out: the rest of the note, and the step when
+ * the first line does not give it.
+ */
 export function describeFinding(
 	rows: ReadonlyMap<string, MigrationRow>,
 	file: string,
 	finding: MigrationFinding,
 ): string {
+	const { line, found, edits } = finding;
 	const row = rows.get(finding.row);
-	if (!row) return `${file}:${finding.line} ${finding.found}`;
-	const target = row.to === null ? 'removed in 2.0' : row.to === finding.found ? 'changed in 2.0' : `becomes ${row.to}`;
-	const fix = finding.edits ? 'The health check can make this change.' : (row.step ?? row.note);
-	return `${file}:${finding.line} ${finding.found} ${target}. ${fix} [${row.id}]`;
+	if (!row) {
+		return `${file}:${line} ${found} changed in 2.0. The migration map has no row for it. Fix: change \`${found}\` by hand.`;
+	}
+	const target = row.to === null ? 'removed in 2.0' : row.to === found ? 'changed in 2.0' : `becomes ${row.to}`;
+	const [why, ...more] = sentencesOf(row.note).filter((sentence) => !NO_REASON.includes(sentence));
+	const steps = sentencesOf(row.step ?? '');
+	const details = [more, edits || steps.length > 1 ? steps : []].filter((sentences) => sentences.length > 0);
+	const fix = fixOf(row, finding, steps, details.length > 0);
+	return [
+		`${file}:${line} ${found} ${target}. ${why} Fix: ${fix} [${row.id}].`,
+		...details.map((sentences) => `  ${sentences.join(' ')}`),
+	].join('\n');
 }
 
 /** Makes the edits of the findings. Two insertions at the same offset keep the order of the findings. */

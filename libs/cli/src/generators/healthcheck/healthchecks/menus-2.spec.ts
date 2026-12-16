@@ -169,7 +169,9 @@ describe.each(MENUS)('$component 2.0 healthcheck', ({ component, name, map }) =>
 		tree.write(FILE, `\n${menu('')}`);
 		const report = await run();
 		expect(report.issues?.map((issue) => issue.details)).toEqual([
-			expect.stringMatching(/example\.component\.ts:2 \[hlm\w+Trigger\].*<ng-container hlm\w+>.*\[trigger-template\]/),
+			expect.stringMatching(
+				/example\.component\.ts:2 \[hlm\w+Trigger\].*\[trigger-template\]\.\n(?:.*\n)*.*<ng-container hlm\w+>/,
+			),
 		]);
 	});
 });

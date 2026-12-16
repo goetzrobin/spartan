@@ -150,7 +150,7 @@
 			"from": "hlmDropdownMenuCheckbox",
 			"to": "hlmMenubarCheckboxItem",
 			"by": "agent",
-			"note": "Renamed.",
+			"note": "Renamed. It is an item of the menu, as Menu.CheckboxItem in Base UI.",
 			"step": "Change the name when you move the content of the template into the menu.",
 			"aliases": ["hlmDropdownMenuCheckboxItem"],
 			"toAliases": ["hlm-menubar-checkbox-item"]
@@ -162,7 +162,7 @@
 			"from": "hlm-dropdown-menu-checkbox-indicator",
 			"to": "hlm-menubar-checkbox-item-indicator",
 			"by": "agent",
-			"note": "Renamed.",
+			"note": "Renamed. It is the indicator of a checkbox item, as Menu.CheckboxItemIndicator in Base UI.",
 			"step": "Change the name when you move the content of the template into the menu."
 		},
 		{
@@ -183,7 +183,7 @@
 			"from": "hlm-dropdown-menu-radio-indicator",
 			"to": "hlm-menubar-radio-item-indicator",
 			"by": "agent",
-			"note": "Renamed.",
+			"note": "Renamed. It is the indicator of a radio item, as Menu.RadioItemIndicator in Base UI.",
 			"step": "Change the name when you move the content of the template into the menu."
 		},
 		{
@@ -193,7 +193,7 @@
 			"from": "hlm-dropdown-menu-item-sub-indicator",
 			"to": "hlm-menubar-sub-trigger-indicator",
 			"by": "agent",
-			"note": "Renamed.",
+			"note": "Renamed. It is the indicator of a submenu trigger, not of an item.",
 			"step": "Change the name when you move the content of the template into the menu."
 		},
 		{
@@ -203,7 +203,7 @@
 			"from": "hlmDropdownMenuGroup",
 			"to": "hlmMenubarGroup",
 			"by": "agent",
-			"note": "Renamed.",
+			"note": "Renamed. The part has the name of its own menu.",
 			"step": "Change the name when you move the content of the template into the menu.",
 			"aliases": ["hlm-dropdown-menu-group"],
 			"toAliases": ["hlm-menubar-group"]
@@ -227,7 +227,7 @@
 			"from": "hlmDropdownMenuSeparator",
 			"to": "hlmMenubarSeparator",
 			"by": "agent",
-			"note": "Renamed.",
+			"note": "Renamed. The part has the name of its own menu.",
 			"step": "Change the name when you move the content of the template into the menu.",
 			"aliases": ["hlm-dropdown-menu-separator"],
 			"toAliases": ["hlm-menubar-separator"]
@@ -239,7 +239,7 @@
 			"from": "hlmDropdownMenuShortcut",
 			"to": "hlmMenubarShortcut",
 			"by": "agent",
-			"note": "Renamed.",
+			"note": "Renamed. The part has the name of its own menu.",
 			"step": "Change the name when you move the content of the template into the menu.",
 			"aliases": ["hlm-dropdown-menu-shortcut"],
 			"toAliases": ["hlm-menubar-shortcut"]
@@ -300,7 +300,7 @@
 			"from": "injectHlmMenubarConfig",
 			"to": null,
 			"by": "agent",
-			"note": "Removed.",
+			"note": "Removed. The inputs of a menu can change what the config sets, so the menu has the values that apply.",
 			"step": "Inside a menu, read the values that apply from injectBrnPopover().settings."
 		},
 		{

@@ -50,7 +50,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 			brain: '@spartan-ng/brain/accordion-next',
 			helm: '@spartan-ng/helm/accordion-next',
 		},
-		healthChecks: ['Accordion arrow keys', 'Accordion multiple', 'Brain part names 2.0'],
+		healthChecks: ['Accordion arrow keys', 'Brain part names 2.0'],
 		rows: [
 			{
 				id: 'content-hidden',
@@ -1036,7 +1036,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				to: 'hlmContextMenuCheckboxItem',
 				toAliases: ['hlm-context-menu-checkbox-item'],
 				by: 'agent',
-				note: 'Renamed.',
+				note: 'Renamed. It is an item of the menu, as Menu.CheckboxItem in Base UI.',
 				step: 'Change the name when you move the content of the template into the menu.',
 			},
 			{
@@ -1046,7 +1046,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				from: 'hlm-dropdown-menu-checkbox-indicator',
 				to: 'hlm-context-menu-checkbox-item-indicator',
 				by: 'agent',
-				note: 'Renamed.',
+				note: 'Renamed. It is the indicator of a checkbox item, as Menu.CheckboxItemIndicator in Base UI.',
 				step: 'Change the name when you move the content of the template into the menu.',
 			},
 			{
@@ -1067,7 +1067,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				from: 'hlm-dropdown-menu-radio-indicator',
 				to: 'hlm-context-menu-radio-item-indicator',
 				by: 'agent',
-				note: 'Renamed.',
+				note: 'Renamed. It is the indicator of a radio item, as Menu.RadioItemIndicator in Base UI.',
 				step: 'Change the name when you move the content of the template into the menu.',
 			},
 			{
@@ -1077,7 +1077,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				from: 'hlm-dropdown-menu-item-sub-indicator',
 				to: 'hlm-context-menu-sub-trigger-indicator',
 				by: 'agent',
-				note: 'Renamed.',
+				note: 'Renamed. It is the indicator of a submenu trigger, not of an item.',
 				step: 'Change the name when you move the content of the template into the menu.',
 			},
 			{
@@ -1089,7 +1089,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				to: 'hlmContextMenuGroup',
 				toAliases: ['hlm-context-menu-group'],
 				by: 'agent',
-				note: 'Renamed.',
+				note: 'Renamed. The part has the name of its own menu.',
 				step: 'Change the name when you move the content of the template into the menu.',
 			},
 			{
@@ -1113,7 +1113,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				to: 'hlmContextMenuSeparator',
 				toAliases: ['hlm-context-menu-separator'],
 				by: 'agent',
-				note: 'Renamed.',
+				note: 'Renamed. The part has the name of its own menu.',
 				step: 'Change the name when you move the content of the template into the menu.',
 			},
 			{
@@ -1125,7 +1125,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				to: 'hlmContextMenuShortcut',
 				toAliases: ['hlm-context-menu-shortcut'],
 				by: 'agent',
-				note: 'Renamed.',
+				note: 'Renamed. The part has the name of its own menu.',
 				step: 'Change the name when you move the content of the template into the menu.',
 			},
 			{
@@ -1175,7 +1175,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				from: 'injectHlmContextMenuConfig',
 				to: null,
 				by: 'agent',
-				note: 'Removed.',
+				note: 'Removed. The inputs of a menu can change what the config sets, so the menu has the values that apply.',
 				step: 'Inside a menu, read the values that apply from injectBrnPopover().settings.',
 			},
 			{
@@ -1293,7 +1293,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 			brain: '@spartan-ng/brain/dialog-next',
 			helm: '@spartan-ng/helm/dialog-next',
 		},
-		healthChecks: ['Brain part names 2.0', 'Dialog role'],
+		healthChecks: ['Brain part names 2.0'],
 		rows: [
 			{
 				id: 'description-newest',
@@ -1535,7 +1535,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				from: 'injectHlmDropdownMenuConfig',
 				to: null,
 				by: 'agent',
-				note: 'Removed.',
+				note: 'Removed. The inputs of a menu can change what the config sets, so the menu has the values that apply.',
 				step: 'Inside a menu, read the values that apply from injectBrnPopover().settings.',
 			},
 			{
@@ -1565,7 +1565,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				from: 'HlmDropdownMenuCheckbox',
 				to: 'HlmDropdownMenuCheckboxItem',
 				by: 'agent',
-				note: 'Renamed.',
+				note: 'Renamed. It is an item of the menu, as Menu.CheckboxItem in Base UI.',
 				step: 'Change the name in the imports and in TypeScript.',
 			},
 			{
@@ -1575,7 +1575,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				from: 'HlmDropdownMenuCheckboxIndicator',
 				to: 'HlmDropdownMenuCheckboxItemIndicator',
 				by: 'agent',
-				note: 'Renamed.',
+				note: 'Renamed. It is the indicator of a checkbox item, as Menu.CheckboxItemIndicator in Base UI.',
 				step: 'Change the name in the imports and in TypeScript.',
 			},
 			{
@@ -1595,7 +1595,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				from: 'HlmDropdownMenuRadioIndicator',
 				to: 'HlmDropdownMenuRadioItemIndicator',
 				by: 'agent',
-				note: 'Renamed.',
+				note: 'Renamed. It is the indicator of a radio item, as Menu.RadioItemIndicator in Base UI.',
 				step: 'Change the name in the imports and in TypeScript.',
 			},
 			{
@@ -1605,7 +1605,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				from: 'HlmDropdownMenuItemSubIndicator',
 				to: 'HlmDropdownMenuSubTriggerIndicator',
 				by: 'agent',
-				note: 'Renamed.',
+				note: 'Renamed. It is the indicator of a submenu trigger, not of an item.',
 				step: 'Change the name in the imports and in TypeScript.',
 			},
 			{
@@ -1770,7 +1770,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				to: 'hlmDropdownMenuCheckboxItem',
 				toAliases: ['hlm-dropdown-menu-checkbox-item'],
 				by: 'agent',
-				note: 'Renamed.',
+				note: 'Renamed. It is an item of the menu, as Menu.CheckboxItem in Base UI.',
 				step: 'Change the name when you move the content of the template into the menu.',
 			},
 			{
@@ -1780,7 +1780,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				from: 'hlm-dropdown-menu-checkbox-indicator',
 				to: 'hlm-dropdown-menu-checkbox-item-indicator',
 				by: 'agent',
-				note: 'Renamed.',
+				note: 'Renamed. It is the indicator of a checkbox item, as Menu.CheckboxItemIndicator in Base UI.',
 				step: 'Change the name when you move the content of the template into the menu.',
 			},
 			{
@@ -1822,7 +1822,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				from: 'hlm-dropdown-menu-radio-indicator',
 				to: 'hlm-dropdown-menu-radio-item-indicator',
 				by: 'agent',
-				note: 'Renamed.',
+				note: 'Renamed. It is the indicator of a radio item, as Menu.RadioItemIndicator in Base UI.',
 				step: 'Change the name when you move the content of the template into the menu.',
 			},
 			{
@@ -1832,7 +1832,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				from: 'hlm-dropdown-menu-item-sub-indicator',
 				to: 'hlm-dropdown-menu-sub-trigger-indicator',
 				by: 'agent',
-				note: 'Renamed.',
+				note: 'Renamed. It is the indicator of a submenu trigger, not of an item.',
 				step: 'Change the name when you move the content of the template into the menu.',
 			},
 			{
@@ -2516,7 +2516,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				to: 'BrnHoverCardConfig',
 				by: 'agent',
 				note: 'The type has only delay and closeDelay.',
-				step: 'Rename the type and its keys as in sym-provide-default-options.',
+				step: 'Rename the type, showDelay to delay and hideDelay to closeDelay, and remove animationDelay.',
 			},
 			{
 				id: 'sym-default-options',
@@ -3109,7 +3109,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				to: 'hlmMenubarCheckboxItem',
 				toAliases: ['hlm-menubar-checkbox-item'],
 				by: 'agent',
-				note: 'Renamed.',
+				note: 'Renamed. It is an item of the menu, as Menu.CheckboxItem in Base UI.',
 				step: 'Change the name when you move the content of the template into the menu.',
 			},
 			{
@@ -3119,7 +3119,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				from: 'hlm-dropdown-menu-checkbox-indicator',
 				to: 'hlm-menubar-checkbox-item-indicator',
 				by: 'agent',
-				note: 'Renamed.',
+				note: 'Renamed. It is the indicator of a checkbox item, as Menu.CheckboxItemIndicator in Base UI.',
 				step: 'Change the name when you move the content of the template into the menu.',
 			},
 			{
@@ -3140,7 +3140,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				from: 'hlm-dropdown-menu-radio-indicator',
 				to: 'hlm-menubar-radio-item-indicator',
 				by: 'agent',
-				note: 'Renamed.',
+				note: 'Renamed. It is the indicator of a radio item, as Menu.RadioItemIndicator in Base UI.',
 				step: 'Change the name when you move the content of the template into the menu.',
 			},
 			{
@@ -3150,7 +3150,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				from: 'hlm-dropdown-menu-item-sub-indicator',
 				to: 'hlm-menubar-sub-trigger-indicator',
 				by: 'agent',
-				note: 'Renamed.',
+				note: 'Renamed. It is the indicator of a submenu trigger, not of an item.',
 				step: 'Change the name when you move the content of the template into the menu.',
 			},
 			{
@@ -3162,7 +3162,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				to: 'hlmMenubarGroup',
 				toAliases: ['hlm-menubar-group'],
 				by: 'agent',
-				note: 'Renamed.',
+				note: 'Renamed. The part has the name of its own menu.',
 				step: 'Change the name when you move the content of the template into the menu.',
 			},
 			{
@@ -3186,7 +3186,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				to: 'hlmMenubarSeparator',
 				toAliases: ['hlm-menubar-separator'],
 				by: 'agent',
-				note: 'Renamed.',
+				note: 'Renamed. The part has the name of its own menu.',
 				step: 'Change the name when you move the content of the template into the menu.',
 			},
 			{
@@ -3198,7 +3198,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				to: 'hlmMenubarShortcut',
 				toAliases: ['hlm-menubar-shortcut'],
 				by: 'agent',
-				note: 'Renamed.',
+				note: 'Renamed. The part has the name of its own menu.',
 				step: 'Change the name when you move the content of the template into the menu.',
 			},
 			{
@@ -3248,7 +3248,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				from: 'injectHlmMenubarConfig',
 				to: null,
 				by: 'agent',
-				note: 'Removed.',
+				note: 'Removed. The inputs of a menu can change what the config sets, so the menu has the values that apply.',
 				step: 'Inside a menu, read the values that apply from injectBrnPopover().settings.',
 			},
 			{
@@ -3459,7 +3459,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 			brain: '@spartan-ng/brain/pagination-next',
 			helm: '@spartan-ng/helm/pagination-next',
 		},
-		healthChecks: ['Pagination page'],
+		healthChecks: [],
 		rows: [
 			{
 				id: 'edges-disabled',
@@ -3809,7 +3809,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				from: 'toggle()',
 				to: null,
 				by: 'agent',
-				note: 'Removed.',
+				note: 'Removed. The popover has only open and close, so the code says which one it wants.',
 				step: 'Brain: ref.isOpen() ? ref.api.close() : ref.api.open(). Helm: ref.popover.isOpen() ? ref.popover.close() : ref.popover.open().',
 			},
 			{
@@ -3831,7 +3831,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				to: 'handle',
 				by: 'agent',
 				note: 'Removed with BrnOverlay.',
-				step: 'Same as trigger-for.',
+				step: 'Create a handle with createBrnPopoverHandle() in the component, then bind [handle] on the trigger and on the popover (or `handle:` on the portal).',
 			},
 			{
 				id: 'ctx-close',
@@ -3841,7 +3841,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				to: 'ctx.close()',
 				by: 'agent',
 				note: 'Still closes the popover. A result passed to it is ignored.',
-				step: 'If a result was passed, see root-closed.',
+				step: 'If a result was passed, keep it in your own state before you call close().',
 			},
 			{
 				id: 'sym-inject-config',
@@ -3870,8 +3870,8 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				from: 'injectBrnPopoverDefaultOptions',
 				to: null,
 				by: 'agent',
-				note: 'Removed.',
-				step: 'Same as sym-default-options.',
+				note: "Removed with BrnOverlay's options object.",
+				step: 'Move each option to its 2.0 form using the row for the input of the same name. Placement defaults go to provideBrnPopoverConfig.',
 			},
 			{
 				id: 'sym-overlay-defaults',
@@ -3881,7 +3881,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				to: 'BRN_POPOVER_DEFAULTS',
 				by: 'agent',
 				note: 'The new constant holds placement and scroll settings only.',
-				step: 'Same as sym-default-options.',
+				step: 'Move each option to its 2.0 form using the row for the input of the same name. Placement defaults go to provideBrnPopoverConfig.',
 			},
 			{
 				id: 'sym-dialog-defaults',
@@ -3891,7 +3891,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				to: 'BRN_POPOVER_DEFAULTS',
 				by: 'agent',
 				note: 'Already deprecated in 1.x.',
-				step: 'Same as sym-default-options.',
+				step: 'Move each option to its 2.0 form using the row for the input of the same name. Placement defaults go to provideBrnPopoverConfig.',
 			},
 			{
 				id: 'root-offset-x',
@@ -5008,7 +5008,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 			brain: '@spartan-ng/brain/tabs-next',
 			helm: '@spartan-ng/helm/tabs-next',
 		},
-		healthChecks: ['Brain part names 2.0', 'Tabs activation mode'],
+		healthChecks: ['Brain part names 2.0'],
 		rows: [
 			{
 				id: 'value-controlled',

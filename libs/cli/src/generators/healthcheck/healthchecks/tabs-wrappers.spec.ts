@@ -44,7 +44,7 @@ describe('tabs activation mode healthcheck', () => {
 			const report = await run();
 			expect(report.issues).toHaveLength(3);
 			expect(report.issues?.[2].details).toContain(`${WRAPPER}:2 AppPart hosts BrnTabs: `);
-			expect(report.issues?.[2].details).toContain("Remove 'activationMode' from the inputs");
+			expect(report.issues?.[2].details).toContain('remove `activationMode` from the inputs');
 			expect(report.issues?.[2].details).toContain(`[${TABS_WRAPPER_ROW}]`);
 
 			const fixed =
@@ -109,7 +109,7 @@ describe('tabs activation mode healthcheck', () => {
 			tree.write(USAGE, PAGE);
 			const report = await run();
 			expect(report.issues).toHaveLength(1);
-			expect(report.issues?.[0].details).toContain("add 'activateOnFocus' to the inputs");
+			expect(report.issues?.[0].details).toContain('add `activateOnFocus` to the inputs');
 			expect(await fix(USAGE)).toBe(PAGE);
 			expect(applied()).toBeUndefined();
 

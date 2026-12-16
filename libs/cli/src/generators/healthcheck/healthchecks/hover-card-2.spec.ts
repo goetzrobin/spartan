@@ -163,7 +163,7 @@ describe('hover card 2.0 healthcheck', () => {
 		expect(report.fixable).toBe(false);
 		expect(report.issues?.map((issue) => issue.details)).toEqual([
 			expect.stringMatching(
-				/example\.component\.html:2 \[hlmHoverCardTriggerFor\].*createBrnHoverCardHandle.*\[trigger-for\]/,
+				/example\.component\.html:2 \[hlmHoverCardTriggerFor\].*\[trigger-for\]\.\n(?:.*\n)*.*createBrnHoverCardHandle/,
 			),
 		]);
 	});
