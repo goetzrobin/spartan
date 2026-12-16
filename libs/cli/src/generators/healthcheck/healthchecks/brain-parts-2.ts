@@ -5,6 +5,7 @@ import { type Healthcheck, HealthcheckSeverity } from '../healthchecks';
 import accordionMap from '../migrations/accordion-1x.json';
 import collapsibleMap from '../migrations/collapsible-1x.json';
 import dialogMap from '../migrations/dialog-1x.json';
+import hoverCardMap from '../migrations/hover-card-1x.json';
 import popoverMap from '../migrations/popover-1x.json';
 import sheetMap from '../migrations/sheet-1x.json';
 import tabsMap from '../migrations/tabs-1x.json';
@@ -22,12 +23,13 @@ import { applySheetEdits, findSheetSideMigrations } from './sheet-2';
 
 export { BRAIN_PARTS } from '../utils/brain-parts';
 
-/** The map row of each library. The hover card has no 1.x map. */
+/** The map row of each library. */
 export const BRAIN_PART_ROWS: Readonly<Record<string, { map: { rows: { id: string; by?: string }[] }; row: string }>> =
 	{
 		popover: { map: popoverMap, row: 'content-structural' },
 		dialog: { map: dialogMap, row: 'content-part' },
 		'alert-dialog': { map: dialogMap, row: 'content-part' },
+		'hover-card': { map: hoverCardMap, row: 'content-structural' },
 		sheet: { map: sheetMap, row: 'brain-content-portal' },
 		accordion: { map: accordionMap, row: 'content-part' },
 		collapsible: { map: collapsibleMap, row: 'content-part' },

@@ -35,6 +35,8 @@ import { helmMenuHealthcheck } from './healthchecks/hlm-menu';
 import { progressHealthcheck } from './healthchecks/hlm-progress';
 import { scrollAreaHealthcheck } from './healthchecks/hlm-scroll-area';
 import { selectHealthcheck } from './healthchecks/hlm-select';
+import { hoverCard2Healthcheck } from './healthchecks/hover-card-2';
+import { menus2Healthcheck } from './healthchecks/menus-2';
 import { moduleImportsHealthcheck } from './healthchecks/module-imports';
 import { namingConventionHealthcheck } from './healthchecks/naming-conventions';
 import { popover2Healthcheck } from './healthchecks/popover-2';
@@ -86,6 +88,8 @@ export async function healthcheckGenerator(tree: Tree, options: HealthcheckGener
 		inputOtpHealthcheck,
 		cnHealthcheck,
 		popover2Healthcheck,
+		hoverCard2Healthcheck,
+		menus2Healthcheck,
 		resizable2Healthcheck,
 		tabs2Healthcheck,
 		field2Healthcheck,

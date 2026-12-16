@@ -1,38 +1,26 @@
 import assert from 'node:assert/strict';
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
+import { exportsOf } from '../library-exports.mjs';
 
 const root = new URL('../../../', import.meta.url);
 const read = (path) => readFileSync(new URL(path, root), 'utf8');
 const MAPS = 'libs/cli/src/generators/healthcheck/migrations';
 const CONFIG_NAME = /(?:Config|DefaultOptions)$/;
 
-function sourcesOf(path) {
-	const file = [`${path}.ts`, `${path}/index.ts`].find((candidate) => existsSync(new URL(candidate, root)));
-	if (file === undefined) return [];
-	const source = read(file);
-	const dir = file.slice(0, file.lastIndexOf('/'));
-	return [
-		source,
-		...[...source.matchAll(/export \* from '\.\/(.+?)'/g)].flatMap(([, next]) => sourcesOf(`${dir}/${next}`)),
-	];
-}
-
-function exportsOf(dir) {
-	const names = sourcesOf(`${dir}/src/index`).flatMap((source) => [
-		...[...source.matchAll(/export (?:const|function|class|type|interface) (\w+)/g)].map(([, name]) => name),
-		...[...source.matchAll(/export (?:type )?\{([^}]+)\}/g)].flatMap(([, list]) =>
-			list.split(',').map((name) => name.replace(/\btype\b/, '').trim()),
-		),
-	]);
-	return new Set(names.filter(Boolean));
-}
-
 const components = readdirSync(new URL(MAPS, root))
 	.filter((file) => file.endsWith('-1x.json'))
 	.map((file) => file.replace('-1x.json', ''));
 
 describe('config names in the 1.x migration maps', () => {
+	it('reads the maps of the overlays that take a config', () => {
+		const overlays = ['context-menu', 'dialog', 'dropdown-menu', 'hover-card', 'menubar', 'popover', 'tooltip'];
+		assert.deepEqual(
+			overlays.filter((component) => !components.includes(component)),
+			[],
+		);
+	});
+
 	for (const component of components) {
 		const { rows } = JSON.parse(read(`${MAPS}/${component}-1x.json`));
 		const symbols = rows.filter((row) => row.kind === 'symbol' && row.from !== null);
