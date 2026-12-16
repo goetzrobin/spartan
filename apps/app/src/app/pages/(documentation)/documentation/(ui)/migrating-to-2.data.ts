@@ -2228,7 +2228,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				kind: 'symbol',
 				lib: 'brain',
 				from: 'BrnPopoverConfig',
-				to: 'Partial<BrnPopoverConfig>',
+				to: 'BrnPopoverConfig',
 				by: 'script',
 				note: 'The type had 3 keys and now has 11, all required. An object that sets only some of them is a Partial<BrnPopoverConfig>. The script changes the type of a variable that gets a value, and renames offsetX to alignOffset in its object. It reports every other use: make the type partial where the object sets only some keys.',
 			},

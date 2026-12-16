@@ -399,7 +399,7 @@ function escape(text: string): string {
 export function describePopoverFinding(file: string, finding: PopoverFinding): string {
 	const row = rows.get(finding.row);
 	if (!row) return `${file}:${finding.line} ${finding.found}`;
-	const target = row.to === null ? 'removed in 2.0' : `becomes ${row.to}`;
+	const target = row.to === null ? 'removed in 2.0' : row.to === finding.found ? 'changed in 2.0' : `becomes ${row.to}`;
 	const fix = finding.edits ? 'The health check can make this change.' : (row.step ?? row.note);
 	return `${file}:${finding.line} ${finding.found} ${target}. ${fix} [${row.id}]`;
 }

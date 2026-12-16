@@ -380,6 +380,18 @@ describe('popover 2.0 healthcheck', () => {
 		expect((await run()).status).toBe(HealthcheckStatus.Failure);
 	});
 
+	it('says that the config type changed, because its name did not', async () => {
+		tree.write(FILE, '');
+		tree.write(
+			'libs/my-lib/src/parameter.ts',
+			`import type { BrnPopoverConfig } from '@spartan-ng/brain/popover';\nconst read = (value: BrnPopoverConfig) => value.align;\n`,
+		);
+
+		const details = (await run()).issues?.map((issue) => issue.details).join('\n');
+
+		expect(details).toContain('libs/my-lib/src/parameter.ts:2 BrnPopoverConfig changed in 2.0.');
+	});
+
 	it('does not report a re-export of the config type', () => {
 		expect(rowsFound(`export type { BrnPopoverConfig } from '@spartan-ng/brain/popover';`)).toEqual([]);
 	});
