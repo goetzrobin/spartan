@@ -6,10 +6,11 @@ import { BrnToggle } from './brn-toggle';
 	imports: [BrnToggle],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<button brnToggle [aria-label]="null">Bold</button>
+		<button brnToggle [aria-label]="unset">Bold</button>
 	`,
 })
 class NullInputs {
+	protected readonly unset = null;
 	public readonly toggle = viewChild.required(BrnToggle);
 }
 
