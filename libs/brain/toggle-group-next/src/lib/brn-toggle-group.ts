@@ -1,5 +1,4 @@
 import {
-	booleanAttribute,
 	computed,
 	DestroyRef,
 	Directive,
@@ -11,7 +10,7 @@ import {
 	untracked,
 } from '@angular/core';
 import { BrnCompositeRoot, provideBrnCompositeConfig } from '@spartan-ng/brain/composite-next';
-import { type BrnOrientation, brnProgram } from '@spartan-ng/brain/core';
+import { brnOptionalBoolean, type BrnOrientation, brnProgram } from '@spartan-ng/brain/core';
 import {
 	BRN_FORM_CONTROL_GOVERNOR,
 	BRN_FORM_CONTROL_OWN,
@@ -20,8 +19,8 @@ import {
 	provideBrnFormControl,
 } from '@spartan-ng/brain/form-control-next';
 import { BRN_TOGGLE_GROUP, type BrnToggleGroupMember, type BrnToggleGroupRef } from '@spartan-ng/brain/toggle-next';
+import { injectBrnToggleGroupSettings } from './brn-toggle-group-config';
 import {
-	BRN_TOGGLE_GROUP_CONFIG,
 	BRN_TOGGLE_GROUP_CONTROL,
 	BRN_TOGGLE_GROUP_VALUELESS_ITEM,
 	type BrnToggleGroupCompare,
@@ -46,10 +45,6 @@ import {
 
 const ID_PREFIX = 'brn-toggle-group-';
 
-function optionalBoolean(raw: unknown): boolean | undefined {
-	return raw === undefined ? undefined : booleanAttribute(raw);
-}
-
 @Directive({
 	selector: '[brnToggleGroup],brn-toggle-group',
 	exportAs: 'brnToggleGroup',
@@ -58,8 +53,8 @@ function optionalBoolean(raw: unknown): boolean | undefined {
 		provideBrnCompositeConfig(() => {
 			const group = inject(BrnToggleGroup);
 			return {
-				orientation: () => group.groupOrientation(),
-				loopFocus: () => group.loopsFocus(),
+				orientation: () => group.settings.orientation(),
+				loopFocus: () => group.settings.loopFocus(),
 				enableHomeAndEndKeys: () => true,
 				disabled: () => group.disabled(),
 			};
@@ -77,21 +72,30 @@ function optionalBoolean(raw: unknown): boolean | undefined {
 	],
 	host: {
 		role: 'group',
-		'[attr.data-orientation]': 'groupOrientation()',
+		'[attr.data-orientation]': 'settings.orientation()',
 		'[attr.data-multiple]': '_multipleMark()',
 		'[attr.data-disabled]': '_disabledMark()',
 	},
 })
 export class BrnToggleGroup<T = unknown> implements BrnToggleGroupRef, OnChanges {
 	private readonly _control = inject<BrnFormControl<readonly T[]>>(BrnFormControl, { self: true });
-	private readonly _config = inject(BRN_TOGGLE_GROUP_CONFIG);
+
+	public readonly multiple = input<boolean | undefined, unknown>(undefined, { transform: brnOptionalBoolean });
+	public readonly nullable = input<boolean | undefined, unknown>(undefined, { transform: brnOptionalBoolean });
+	public readonly orientation = input<BrnOrientation | undefined>(undefined);
+	public readonly loopFocus = input<boolean | undefined, unknown>(undefined, { transform: brnOptionalBoolean });
+	public readonly settings = injectBrnToggleGroupSettings(this);
+
 	private readonly _program = brnProgram<
 		BrnToggleGroupState<BrnToggleGroupMember>,
 		BrnToggleGroupEvent<T, Event, BrnToggleGroupMember>,
 		BrnToggleGroupCommand<T, Event, BrnToggleGroupMember>,
 		BrnToggleGroupResult
 	>({
-		initial: brnInitialToggleGroupState<BrnToggleGroupMember>(this._config),
+		initial: brnInitialToggleGroupState<BrnToggleGroupMember>({
+			multiple: this.settings.multiple(),
+			nullable: this.settings.nullable(),
+		}),
 		update: (state, event) =>
 			nextBrnToggleGroupState(
 				state,
@@ -104,10 +108,6 @@ export class BrnToggleGroup<T = unknown> implements BrnToggleGroupRef, OnChanges
 	});
 	protected readonly _teardown = inject(DestroyRef).onDestroy(() => this._program.send({ type: 'destroyed' }));
 
-	public readonly multiple = input<boolean | undefined, unknown>(undefined, { transform: optionalBoolean });
-	public readonly nullable = input<boolean | undefined, unknown>(undefined, { transform: optionalBoolean });
-	public readonly orientation = input<BrnOrientation | undefined>(undefined);
-	public readonly loopFocus = input<boolean | undefined, unknown>(undefined, { transform: optionalBoolean });
 	public readonly compareWith = input<BrnToggleGroupCompare<T>>(brnToggleGroupSame);
 
 	public readonly valueChange = this._control.valueChange;
@@ -127,17 +127,15 @@ export class BrnToggleGroup<T = unknown> implements BrnToggleGroupRef, OnChanges
 	public readonly value = this._control.value;
 	public readonly disabled = this._control.disabled;
 	public readonly isMultiple = computed(() => brnToggleGroupMultiple(this.state()));
-	public readonly groupOrientation = computed(() => this.orientation() ?? this._config.orientation);
-	public readonly loopsFocus = computed(() => this.loopFocus() ?? this._config.loopFocus);
 	protected readonly _multipleMark = computed(() => brnToggleGroupMark(this.isMultiple()));
 	protected readonly _disabledMark = computed(() => brnToggleGroupMark(this.disabled()));
 
 	ngOnChanges(changes: SimpleChanges<BrnToggleGroup<T>>): void {
 		if (changes.multiple !== undefined) {
-			this._program.send({ type: 'multiple-input-changed', multiple: this.multiple() ?? this._config.multiple });
+			this._program.send({ type: 'multiple-input-changed', multiple: this.settings.multiple() });
 		}
 		if (changes.nullable !== undefined) {
-			this._program.send({ type: 'nullable-input-changed', nullable: this.nullable() ?? this._config.nullable });
+			this._program.send({ type: 'nullable-input-changed', nullable: this.settings.nullable() });
 		}
 	}
 

@@ -15,7 +15,7 @@ import {
 	type SimpleChanges,
 } from '@angular/core';
 import { NgControl } from '@angular/forms';
-import { BrnIds, brnMs } from '@spartan-ng/brain/core';
+import { BrnIds, brnMs, brnOptionalBoolean } from '@spartan-ng/brain/core';
 import { brnFieldCell, type BrnFieldCell } from './brn-field-cell';
 import { brnFormFieldPort } from './brn-field-form-port';
 import { BRN_FIELD_FORMS_ABOVE, BRN_FIELD_REPORTS } from './brn-field-reports';
@@ -69,10 +69,6 @@ function brnFieldFormsAbove(): () => unknown {
 	return () => injector.get(NgControl, null, { optional: true });
 }
 
-function optionalBoolean(value: unknown): boolean | null {
-	return value === null || value === undefined ? null : booleanAttribute(value);
-}
-
 @Directive({
 	selector: '[brnField],brn-field',
 	exportAs: 'brnField',
@@ -104,8 +100,14 @@ export class BrnField implements BrnFieldRef, OnChanges, OnInit {
 	public readonly invalidInput = input<boolean, unknown>(false, { alias: 'invalid', transform: booleanAttribute });
 	public readonly forceInvalid = input<boolean, unknown>(false, { transform: booleanAttribute });
 	public readonly dataInvalid = input<boolean, unknown>(false, { alias: 'data-invalid', transform: booleanAttribute });
-	public readonly touchedInput = input<boolean | null, unknown>(null, { alias: 'touched', transform: optionalBoolean });
-	public readonly dirtyInput = input<boolean | null, unknown>(null, { alias: 'dirty', transform: optionalBoolean });
+	public readonly touchedInput = input<boolean | undefined, unknown>(undefined, {
+		alias: 'touched',
+		transform: brnOptionalBoolean,
+	});
+	public readonly dirtyInput = input<boolean | undefined, unknown>(undefined, {
+		alias: 'dirty',
+		transform: brnOptionalBoolean,
+	});
 	public readonly validate = input<BrnFieldValidateFn | null>(null);
 	public readonly validationMode = input<BrnFieldValidationMode | null>(null);
 	public readonly validationDebounceTime = input<number | null, unknown>(null, {
@@ -150,9 +152,10 @@ export class BrnField implements BrnFieldRef, OnChanges, OnInit {
 			});
 		}
 		if (changes.touchedInput !== undefined) {
-			program.send({ type: 'touched-input-changed', touched: this.touchedInput() });
+			program.send({ type: 'touched-input-changed', touched: this.touchedInput() ?? null });
 		}
-		if (changes.dirtyInput !== undefined) program.send({ type: 'dirty-input-changed', dirty: this.dirtyInput() });
+		if (changes.dirtyInput !== undefined)
+			program.send({ type: 'dirty-input-changed', dirty: this.dirtyInput() ?? null });
 		if (changes.validationMode !== undefined) {
 			program.send({ type: 'validation-mode-input-changed', mode: this.validationMode() });
 		}

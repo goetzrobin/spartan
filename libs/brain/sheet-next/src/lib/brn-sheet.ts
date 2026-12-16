@@ -36,6 +36,7 @@ export class BrnSheet {
 
 	public readonly api = this._dialog.api;
 	public readonly isOpen = this._dialog.isOpen;
+	public readonly settings = this._dialog.settings;
 }
 
 @Directive({

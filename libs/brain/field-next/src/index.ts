@@ -11,6 +11,7 @@ import { BrnForm } from './lib/brn-form';
 
 export * from './lib/brn-field';
 export * from './lib/brn-field-binding';
+export { BRN_FIELD_DEFAULTS, provideBrnFieldConfig, type BrnFieldConfig } from './lib/brn-field-config';
 export * from './lib/brn-field-control';
 export * from './lib/brn-field-description';
 export { brnFieldEligible, brnFieldRepresentative, brnFieldRepresentativeEntry } from './lib/brn-field-dom';

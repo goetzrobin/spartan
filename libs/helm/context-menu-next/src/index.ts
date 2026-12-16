@@ -23,6 +23,7 @@ import {
 export * from './lib/hlm-context-menu';
 export * from './lib/hlm-context-menu-items';
 export * from './lib/hlm-context-menu-parts';
+export * from './lib/hlm-context-menu.token';
 
 export const HlmContextMenuImports = [
 	HlmContextMenu,

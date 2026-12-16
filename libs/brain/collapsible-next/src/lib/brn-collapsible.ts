@@ -13,7 +13,7 @@ import {
 	type SimpleChanges,
 	untracked,
 } from '@angular/core';
-import { BrnIds, type BrnOrientation, brnProgram, BrnTimeExecutor } from '@spartan-ng/brain/core';
+import { BrnIds, brnOptionalBoolean, type BrnOrientation, brnProgram, BrnTimeExecutor } from '@spartan-ng/brain/core';
 import {
 	type BrnCollapsibleRunTarget,
 	type BrnCollapsibleTimeCommand,
@@ -39,10 +39,6 @@ import {
 } from './model/brn-collapsible-derived';
 import { type BrnCollapsibleContext, brnInitialCollapsibleState } from './model/brn-collapsible-model';
 import { nextBrnCollapsibleState } from './model/brn-collapsible-steps';
-
-function optionalBoolean(value: unknown): boolean | undefined {
-	return value === undefined ? undefined : booleanAttribute(value);
-}
 
 @Directive({
 	selector: '[brnCollapsible],brn-collapsible',
@@ -71,7 +67,7 @@ export class BrnCollapsible implements OnChanges, OnInit {
 	});
 	public readonly generatedContentId = inject(BrnIds).next('brn-collapsible-content-');
 
-	public readonly open = input<boolean | undefined, unknown>(undefined, { transform: optionalBoolean });
+	public readonly open = input<boolean | undefined, unknown>(undefined, { transform: brnOptionalBoolean });
 	public readonly defaultOpen = input<boolean, unknown>(false, { transform: booleanAttribute });
 	public readonly disabled = input<boolean, unknown>(false, { transform: booleanAttribute });
 	public readonly orientation = input<BrnOrientation>('vertical');

@@ -30,7 +30,7 @@ import { brnPopoverInstant, brnPopoverLabelledBy } from './model/brn-popover-der
 		'[id]': '_popover.contentId()',
 		'[attr.aria-labelledby]': '_labelledBy()',
 		'[attr.aria-describedby]': '_describedBy()',
-		'[attr.aria-modal]': '_popover.modal() === true ? "true" : null',
+		'[attr.aria-modal]': '_popover.activeModal() === true ? "true" : null',
 		'[attr.data-instant]': '_instant()',
 		'(keydown)': 'onKeyDown($event)',
 		'(pointerenter)': 'onPointerEnter($event)',
@@ -55,7 +55,7 @@ export class BrnPopoverPopup implements OnDestroy {
 					brnKeepFocusInside(
 						this._element,
 						() => this._popover.isOpen(),
-						() => this._popover.modal() !== false,
+						() => this._popover.activeModal() !== false,
 					),
 				);
 

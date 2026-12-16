@@ -77,7 +77,7 @@ export class BrnNavigationMenuTrigger implements OnInit, OnDestroy {
 			element: this._element,
 			disabled: () => this.disabled(),
 			payload: () => undefined,
-			closeDelay: () => this._menu.closeDelay(),
+			closeDelay: () => this._menu.settings.closeDelay(),
 			press: (): BrnTriggerPress => 'toggles',
 		}).unregister;
 		this._item.trigger.set(trigger);
@@ -100,14 +100,14 @@ export class BrnNavigationMenuTrigger implements OnInit, OnDestroy {
 	protected onPointerEnter(event: PointerEvent): void {
 		const trigger = this._usable();
 		if (trigger === null || event.pointerType !== 'mouse') return;
-		this._menu.popover.hover.triggerEntered(trigger, this._menu.delay(), 'hover', false);
+		this._menu.popover.hover.triggerEntered(trigger, this._menu.settings.delay(), 'hover', false);
 		this._menu.pointerLock.pointerOnTrigger(trigger, this._element);
 	}
 
 	protected onPointerMove(event: PointerEvent): void {
 		const trigger = this._usable();
 		if (trigger === null || event.pointerType !== 'mouse') return;
-		this._menu.popover.hover.triggerMoved(trigger, this._menu.delay());
+		this._menu.popover.hover.triggerMoved(trigger, this._menu.settings.delay());
 		this._menu.pointerLock.pointerOnTrigger(trigger, this._element);
 	}
 
@@ -130,7 +130,7 @@ export class BrnNavigationMenuTrigger implements OnInit, OnDestroy {
 		const rtl = getComputedStyle(this._element).direction === 'rtl';
 		if (
 			this._menu.level === 'root' &&
-			brnNavigationMenuOpenKey(event.key, { orientation: this._menu.orientation(), rtl })
+			brnNavigationMenuOpenKey(event.key, { orientation: this._menu.settings.orientation(), rtl })
 		) {
 			event.preventDefault();
 			event.stopPropagation();

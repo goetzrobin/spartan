@@ -355,9 +355,9 @@
 			"kind": "symbol",
 			"lib": "brain",
 			"from": "BrnPopoverConfig",
-			"to": "BrnPopoverSettings",
+			"to": "Partial<BrnPopoverConfig>",
 			"by": "script",
-			"note": "Renamed type. It has the 1.x keys with offsetX renamed to alignOffset, plus the new settings."
+			"note": "The type had 3 keys and now has 11, all required. An object that sets only some of them is a Partial<BrnPopoverConfig>. The script changes the type of a variable that gets a value, and renames offsetX to alignOffset in its object. It reports every other use: make the type partial where the object sets only some keys."
 		},
 		{
 			"id": "sym-provide-config",
@@ -366,7 +366,7 @@
 			"from": "provideBrnPopoverConfig",
 			"to": "provideBrnPopoverConfig",
 			"by": "script",
-			"note": "Same function name. The key offsetX is now alignOffset, and more settings are accepted."
+			"note": "Same function name. The key offsetX is now alignOffset, and more settings are accepted. Nested providers now inherit every key that the inner one does not set. A key set to undefined counts as not set."
 		},
 		{
 			"id": "sym-inject-config",

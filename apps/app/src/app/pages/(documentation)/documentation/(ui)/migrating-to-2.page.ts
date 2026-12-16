@@ -156,6 +156,95 @@ const LIB_LABEL = { brain: 'brain', helm: 'helm', both: 'brain, helm' } as const
 				the order above.
 			</p>
 
+			<spartan-section-sub-heading id="defaults">Defaults for a whole app</spartan-section-sub-heading>
+
+			<p class="${hlmP}">
+				The popover, the tooltip, the hover card, the navigation menu, the dropdown menu, the context menu and the
+				menubar read their defaults from config providers. A provider sets defaults for everything below it, and a
+				nested provider inherits each key that it does not set. The first of these that has a value wins:
+			</p>
+
+			<ol class="my-4 ml-6 list-decimal [&>li]:mt-2">
+				<li>the input</li>
+				<li>
+					the helm config, such as
+					<code class="${hlmCode}">provideHlmPopoverConfig</code>
+				</li>
+				<li>
+					the brain config, such as
+					<code class="${hlmCode}">provideBrnPopoverConfig</code>
+				</li>
+				<li>the default of the helm component</li>
+				<li>the default of the brain primitive</li>
+			</ol>
+
+			<p class="${hlmP}">
+				The order goes by layer, not by distance. With
+				<code class="${hlmCode}">{{ _helmConfigExample }}</code>
+				for the app and
+				<code class="${hlmCode}">{{ _brainConfigExample }}</code>
+				on one page, a helm popover on that page still has an offset of 8.
+			</p>
+
+			<p class="${hlmP}">
+				To change a default in your own helm files, edit one line, for example in
+				<code class="${hlmCode}">hlm-popover.token.ts</code>
+				:
+				<code class="${hlmCode}">{{ _helmDefaultExample }}</code>
+				. For a component of your own,
+				<code class="${hlmCode}">brnConfig(name, defaults)</code>
+				from
+				<code class="${hlmCode}">@spartan-ng/brain/core</code>
+				gives you the same behavior:
+				<code class="${hlmCode}">provide</code>
+				makes the provider,
+				<code class="${hlmCode}">inject</code>
+				reads the config, and
+				<code class="${hlmCode}">injectLayer</code>
+				passes it on to a brain primitive.
+			</p>
+
+			<p class="${hlmP}">
+				A delay that is
+				<code class="${hlmCode}">null</code>
+				or
+				<code class="${hlmCode}">undefined</code>
+				on a tooltip trigger, a hover card trigger or a navigation menu means not set, so the config applies.
+			</p>
+
+			<p class="${hlmP}">
+				<code class="${hlmCode}">provideHlmDropdownMenuConfig</code>
+				,
+				<code class="${hlmCode}">provideHlmContextMenuConfig</code>
+				and
+				<code class="${hlmCode}">provideHlmMenubarConfig</code>
+				do not reach submenus. The inputs of a submenu move it, and so do the submenu defaults in your own helm files.
+			</p>
+
+			<p class="${hlmP}">
+				Some menus have their own position, so a general popover setting from
+				<code class="${hlmCode}">provideBrnPopoverConfig</code>
+				does not move them. A submenu opens beside its item, and a context menu opens at the pointer. A navigation menu
+				and a menubar take only their side from their orientation; the alignment and the offsets of the general setting
+				apply to them. For a context menu, a navigation menu or a menubar, its own helm config or a default in your helm
+				file does win over that position.
+			</p>
+
+			<p class="${hlmP}">
+				The dialog and the sheet have no helm config. Set their defaults with
+				<code class="${hlmCode}">provideBrnDialogConfig</code>
+				, for example for
+				<code class="${hlmCode}">closeOnEscape</code>
+				. A dialog that you open with the service takes them too.
+			</p>
+
+			<p class="${hlmP}">
+				The options that a directive passes to
+				<code class="${hlmCode}">injectBrnPopover</code>
+				win over every config, and only the input wins over them. Use them for a value that your component always needs.
+				Put a value that an app may change into a config instead.
+			</p>
+
 			<spartan-section-sub-heading id="primitives">Changes by primitive</spartan-section-sub-heading>
 
 			<div class="mt-6 flex flex-wrap items-center gap-2" role="group" aria-label="Filter rows by who acts">
@@ -313,6 +402,9 @@ export default class MigratingTo2Page {
 	protected readonly _libLabel = LIB_LABEL;
 
 	protected readonly _names = MIGRATION_PRIMITIVES.map((primitive) => primitive.label).join(', ');
+	protected readonly _helmConfigExample = 'provideHlmPopoverConfig({ sideOffset: 8 })';
+	protected readonly _brainConfigExample = 'provideBrnPopoverConfig({ sideOffset: 12 })';
+	protected readonly _helmDefaultExample = 'const HLM_POPOVER_DEFAULTS: HlmPopoverConfig = { sideOffset: 4 };';
 	protected readonly _total = MIGRATION_PRIMITIVES.reduce((sum, primitive) => sum + primitive.rows.length, 0);
 	protected readonly _counts = Object.fromEntries(
 		MIGRATION_BY.map((by) => [

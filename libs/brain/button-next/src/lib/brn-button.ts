@@ -15,7 +15,7 @@ import {
 	type SimpleChanges,
 	untracked,
 } from '@angular/core';
-import { BrnIds, brnProgram } from '@spartan-ng/brain/core';
+import { BrnIds, brnOptionalBoolean, brnProgram } from '@spartan-ng/brain/core';
 import { BrnButtonAnnouncer } from './brn-button-announcer';
 import { brnApplyAction, brnDispatchClick, brnIsLink } from './brn-button-dom';
 import { brnActiveSources } from './brn-button-sources';
@@ -91,9 +91,7 @@ export class BrnButton implements OnChanges, AfterViewChecked {
 
 	public readonly disabled = input<boolean, unknown>(false, { transform: booleanAttribute });
 	public readonly focusableWhenDisabled = input<boolean, unknown>(false, { transform: booleanAttribute });
-	public readonly nativeButton = input<boolean, unknown>(brnButtonNativeByDefault(this._tagName), {
-		transform: booleanAttribute,
-	});
+	public readonly nativeButton = input<boolean | undefined, unknown>(undefined, { transform: brnOptionalBoolean });
 	public readonly pending = input<boolean, unknown>(false, { transform: booleanAttribute });
 	public readonly type = input<BrnButtonType>('button');
 	public readonly tabIndex = input<number | null, unknown>(null, { alias: 'tabindex', transform: tabIndexAttribute });
@@ -102,7 +100,11 @@ export class BrnButton implements OnChanges, AfterViewChecked {
 	public readonly state = this._program.state;
 	public readonly buttonId = computed(() => this.id() ?? this._initialId ?? this._generatedId);
 	public readonly host = computed(() =>
-		brnButtonHost(this._tagName, this.nativeButton(), brnButtonHasHref(this.state())),
+		brnButtonHost(
+			this._tagName,
+			this.nativeButton() ?? brnButtonNativeByDefault(this._tagName),
+			brnButtonHasHref(this.state()),
+		),
 	);
 	public readonly isPending = computed(() => brnButtonPending(this.state()));
 	public readonly availability = computed(() => this._context().availability);

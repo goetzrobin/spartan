@@ -5,7 +5,8 @@ import { ErrorStateMatcher, provideErrorStateMatcher } from '@spartan-ng/brain/f
 import { render, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { BrnFieldImports } from '../index';
-import { BRN_FORM, type BrnFieldConfig, provideBrnFieldConfig } from './brn-field-token';
+import { type BrnFieldConfig, provideBrnFieldConfig } from './brn-field-config';
+import { BRN_FORM } from './brn-field-token';
 import type { BrnFieldShowErrors } from './model/brn-field-model';
 import { brnShowErrorsOnBlur } from './model/brn-field-views';
 

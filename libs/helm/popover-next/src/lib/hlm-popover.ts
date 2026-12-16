@@ -1,11 +1,11 @@
 import { Directive } from '@angular/core';
 import { BrnPopover, injectBrnPopover, provideBrnPopoverInstantRule } from '@spartan-ng/brain/popover-next';
-import { injectHlmPopoverConfig } from './hlm-popover.token';
+import { provideHlmPopoverConfigLayer } from './hlm-popover.token';
 
 @Directive({
 	selector: '[hlmPopover]',
 	exportAs: 'hlmPopover',
-	providers: [provideBrnPopoverInstantRule('press-popup')],
+	providers: [provideBrnPopoverInstantRule('press-popup'), provideHlmPopoverConfigLayer()],
 	hostDirectives: [
 		{
 			directive: BrnPopover,
@@ -39,6 +39,5 @@ import { injectHlmPopoverConfig } from './hlm-popover.token';
 	],
 })
 export class HlmPopover {
-	private readonly _config = injectHlmPopoverConfig();
-	public readonly popover = injectBrnPopover({ sideOffset: () => this._config.sideOffset }, { name: 'HlmPopover' });
+	public readonly popover = injectBrnPopover();
 }

@@ -16,7 +16,7 @@ import {
 	type SimpleChanges,
 	untracked,
 } from '@angular/core';
-import { BRN_TEXT_DIRECTION, brnProgram, type BrnTextDirection } from '@spartan-ng/brain/core';
+import { BRN_TEXT_DIRECTION, brnBooleanOrTrue, brnProgram, type BrnTextDirection } from '@spartan-ng/brain/core';
 import {
 	brnCompositeCaretOf,
 	brnCompositeFieldOf,
@@ -84,9 +84,9 @@ export class BrnCompositeRoot implements BrnCompositeRootRef, OnChanges {
 
 	public readonly orientation = input<BrnCompositeOrientation>('both');
 	public readonly dir = input<BrnTextDirection | null>(null);
-	public readonly loopFocus = input<boolean, unknown>(true, { transform: booleanAttribute });
+	public readonly loopFocus = input<boolean, unknown>(true, { transform: brnBooleanOrTrue });
 	public readonly enableHomeAndEndKeys = input<boolean, unknown>(false, { transform: booleanAttribute });
-	public readonly stopEventPropagation = input<boolean, unknown>(true, { transform: booleanAttribute });
+	public readonly stopEventPropagation = input<boolean, unknown>(true, { transform: brnBooleanOrTrue });
 	public readonly modifierKeys = input<readonly BrnCompositeModifierKey[]>([]);
 	public readonly highlightItemOnHover = input<boolean, unknown>(false, { transform: booleanAttribute });
 	public readonly disabled = input<boolean, unknown>(false, { transform: booleanAttribute });

@@ -126,6 +126,15 @@
 			"to": "they accept unknown and are read with booleanAttribute and numberAttribute",
 			"by": "nothing",
 			"note": "The same values are accepted; the helm pagination no longer imports @angular/cdk."
+		},
+		{
+			"id": "show-edges-null",
+			"kind": "behaviour",
+			"lib": "helm",
+			"from": "showEdges set to null or undefined means false",
+			"to": "showEdges set to null or undefined means not set, so the edges show",
+			"by": "notice",
+			"note": "A binding such as options()?.showEdges gives no value while options() is null. Bind false to hide the edges."
 		}
 	]
 }

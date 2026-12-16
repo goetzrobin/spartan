@@ -11,7 +11,7 @@ import {
 	type SimpleChanges,
 	untracked,
 } from '@angular/core';
-import { BrnIds } from '@spartan-ng/brain/core';
+import { brnBooleanOrTrue, BrnIds } from '@spartan-ng/brain/core';
 import { HlmSelectImports } from '@spartan-ng/helm/select';
 import { classes } from '@spartan-ng/helm/utils';
 import { HlmPagination } from './hlm-pagination';
@@ -31,7 +31,7 @@ import {
 	hlmPaginationTrack,
 } from './hlm-pagination-pages';
 import { HlmPaginationPrevious } from './hlm-pagination-previous';
-import { injectHlmPaginationConfig } from './hlm-pagination.token';
+import { injectHlmPaginationSettings } from './hlm-pagination.token';
 
 const DEFAULT_MAX_SIZE = 7;
 const DEFAULT_PAGE_SIZES: readonly number[] = [10, 20, 50, 100];
@@ -53,9 +53,9 @@ const DEFAULT_PAGE_SIZES: readonly number[] = [10, 20, 50, 100];
 	template: `
 		<div class="text-muted-foreground flex items-center gap-1 text-sm text-nowrap">
 			<b>{{ totalItems() }}</b>
-			{{ totalItemsLabel() }} |
+			{{ settings.totalItemsLabel() }} |
 			<b>{{ _pageCount() }}</b>
-			{{ pagesLabel() }}
+			{{ settings.pagesLabel() }}
 		</div>
 
 		<nav hlmPagination [page]="_page()" [pageCount]="_pageCount()" [disabled]="disabled()">
@@ -66,8 +66,8 @@ const DEFAULT_PAGE_SIZES: readonly number[] = [10, 20, 50, 100];
 							[link]="link()"
 							[queryParams]="{ page: _page() - 1 }"
 							queryParamsHandling="merge"
-							[text]="previousLabel()"
-							[aria-label]="previousAriaLabel()"
+							[text]="settings.previousLabel()"
+							[aria-label]="settings.previousAriaLabel()"
 						/>
 					</li>
 				}
@@ -96,15 +96,15 @@ const DEFAULT_PAGE_SIZES: readonly number[] = [10, 20, 50, 100];
 							[link]="link()"
 							[queryParams]="{ page: _page() + 1 }"
 							queryParamsHandling="merge"
-							[text]="nextLabel()"
-							[aria-label]="nextAriaLabel()"
+							[text]="settings.nextLabel()"
+							[aria-label]="settings.nextAriaLabel()"
 						/>
 					</li>
 				}
 			</ul>
 		</nav>
 
-		<label class="sr-only" [for]="_pageSizeTriggerId">{{ pageSizeAriaLabel() }}</label>
+		<label class="sr-only" [for]="_pageSizeTriggerId">{{ settings.pageSizeAriaLabel() }}</label>
 		<hlm-select [value]="itemsPerPage()" (valueChange)="_pageSizeChosen($event)" class="ml-auto">
 			<hlm-select-trigger class="w-fit" [buttonId]="_pageSizeTriggerId">
 				<hlm-select-value />
@@ -120,8 +120,6 @@ const DEFAULT_PAGE_SIZES: readonly number[] = [10, 20, 50, 100];
 	`,
 })
 export class HlmNumberedPaginationQueryParams implements OnChanges {
-	private readonly _config = injectHlmPaginationConfig();
-
 	/** The current page, read from the `page` query parameter by the app. A page out of range is corrected. */
 	public readonly currentPage = model.required<number>();
 	/** The path of the page links. */
@@ -133,7 +131,7 @@ export class HlmNumberedPaginationQueryParams implements OnChanges {
 	/** The number of page buttons and ellipses to show. */
 	public readonly maxSize = input<number, unknown>(DEFAULT_MAX_SIZE, { transform: (raw) => numberAttribute(raw) });
 	/** Whether to show Previous and Next. */
-	public readonly showEdges = input<boolean, unknown>(true, { transform: booleanAttribute });
+	public readonly showEdges = input<boolean, unknown>(true, { transform: brnBooleanOrTrue });
 	/** Whether Previous and Next with no page to go to, on the first and the last page, are disabled or removed. */
 	public readonly edgesAtLimit = input<HlmPaginationEdgesAtLimit, unknown>('disabled', {
 		transform: hlmPaginationEdgesAtLimit,
@@ -143,19 +141,21 @@ export class HlmNumberedPaginationQueryParams implements OnChanges {
 	/** The page sizes to offer. */
 	public readonly pageSizes = input<readonly number[]>(DEFAULT_PAGE_SIZES);
 	/** The label after the number of items. */
-	public readonly totalItemsLabel = input<string>(this._config.totalItemsLabel);
+	public readonly totalItemsLabel = input<string | undefined>(undefined);
 	/** The label after the number of pages. */
-	public readonly pagesLabel = input<string>(this._config.pagesLabel);
+	public readonly pagesLabel = input<string | undefined>(undefined);
 	/** The text of Next. */
-	public readonly nextLabel = input<string>(this._config.nextLabel);
+	public readonly nextLabel = input<string | undefined>(undefined);
 	/** The accessible name of Next. */
-	public readonly nextAriaLabel = input<string>(this._config.nextAriaLabel);
+	public readonly nextAriaLabel = input<string | undefined>(undefined);
 	/** The text of Previous. */
-	public readonly previousLabel = input<string>(this._config.previousLabel);
+	public readonly previousLabel = input<string | undefined>(undefined);
 	/** The accessible name of Previous. */
-	public readonly previousAriaLabel = input<string>(this._config.previousAriaLabel);
+	public readonly previousAriaLabel = input<string | undefined>(undefined);
 	/** The accessible name of the page size select. */
-	public readonly pageSizeAriaLabel = input<string>(this._config.pageSizeAriaLabel);
+	public readonly pageSizeAriaLabel = input<string | undefined>(undefined);
+	/** The labels that apply: each input, or the config. */
+	public readonly settings = injectHlmPaginationSettings(this);
 
 	protected readonly _pageSizeTriggerId = inject(BrnIds).next('hlm-numbered-pagination-query-params-page-size-');
 	protected readonly _pageSizes = computed(() => hlmPaginationPageSizes(this.pageSizes(), this.itemsPerPage()));

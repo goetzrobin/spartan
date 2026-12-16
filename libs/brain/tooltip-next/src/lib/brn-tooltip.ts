@@ -12,6 +12,7 @@ import {
 	input,
 	signal,
 } from '@angular/core';
+import { brnOptionalBoolean } from '@spartan-ng/brain/core';
 import {
 	BRN_POPOVER_ANCHOR_SOURCE,
 	type BrnAnchor,
@@ -22,12 +23,13 @@ import {
 	type BrnPopoverAnnouncement,
 	type BrnTriggerId,
 	injectBrnPopover,
+	provideBrnPopoverConfigLayer,
 	provideBrnPopoverInstantRule,
 } from '@spartan-ng/brain/popover-next';
 import { type BrnTooltipCursorAxis, brnTooltipCursorAnchor } from './brn-tooltip-cursor';
 import { brnTooltipFollowsHover, brnTooltipInstant, brnTooltipOpenedVia } from './brn-tooltip-model';
 import { type BrnTooltipTriggerRef, brnTooltipTriggerAt } from './brn-tooltip-trigger-registry';
-import { BrnTooltipGroup, type BrnTooltipGroupMember, injectBrnTooltipConfig } from './brn-tooltip.token';
+import { BrnTooltipGroup, type BrnTooltipGroupMember, injectBrnTooltipSettings } from './brn-tooltip.token';
 import {
 	type BrnTooltipCursorCommand,
 	type BrnTooltipCursorEvent,
@@ -47,6 +49,7 @@ export function brnTooltipOf(popover: object | null | undefined): BrnTooltip | n
 	exportAs: 'brnTooltip',
 	providers: [
 		provideBrnPopoverInstantRule('hover-popup'),
+		provideBrnPopoverConfigLayer(() => ({ set: {}, defaults: { side: 'top', fallbackAxisSide: 'end' } })),
 		{ provide: BRN_POPOVER_ANCHOR_SOURCE, useExisting: forwardRef(() => BrnTooltip) },
 	],
 	hostDirectives: [
@@ -79,15 +82,15 @@ export function brnTooltipOf(popover: object | null | undefined): BrnTooltip | n
 export class BrnTooltip implements OnChanges, BrnTooltipGroupMember, BrnPopoverAnchorSource {
 	public readonly disabled = input<boolean, unknown>(false, { transform: booleanAttribute });
 	public readonly disableHoverablePopup = input<boolean | undefined, unknown>(undefined, {
-		transform: (value: unknown) => (value === undefined ? undefined : booleanAttribute(value)),
+		transform: brnOptionalBoolean,
 	});
 
+	public readonly settings = injectBrnTooltipSettings(this);
 	public readonly trackCursorAxis = input<BrnTooltipCursorAxis>('none');
 
 	private readonly _popover = inject(BrnPopover);
 	private readonly _destroyRef = inject(DestroyRef);
 	private readonly _group = inject(BrnTooltipGroup, { optional: true });
-	private readonly _config = injectBrnTooltipConfig();
 	private readonly _document = inject(DOCUMENT);
 	private readonly _zone = inject(NgZone);
 	private readonly _cursor = signal(brnTooltipCursorOff<Element>());
@@ -97,15 +100,13 @@ export class BrnTooltip implements OnChanges, BrnTooltipGroupMember, BrnPopoverA
 		return axis === 'none' || point === null ? null : brnTooltipCursorAnchor(point.element, axis, point.x, point.y);
 	});
 
-	public readonly api = injectBrnPopover({ side: () => 'top', fallbackAxisSide: () => 'end' }, { name: 'BrnTooltip' });
+	public readonly api = injectBrnPopover();
 	public readonly isOpen = this._popover.isOpen;
 	public readonly instant = computed(() => brnTooltipInstant(this._popover.api.state()));
 	public readonly dataInstant = computed(() =>
 		this.trackCursorAxis() === 'none' ? this.instant() : 'tracking-cursor',
 	);
-	public readonly inert = computed(
-		() => this.trackCursorAxis() === 'both' || (this.disableHoverablePopup() ?? this._config.disableHoverablePopup),
-	);
+	public readonly inert = computed(() => this.trackCursorAxis() === 'both' || this.settings.disableHoverablePopup());
 	public readonly activeTrigger = computed<BrnTriggerId | null>(() => {
 		const state = this._popover.api.state();
 		if (state.kind !== 'open') return null;

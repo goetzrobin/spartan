@@ -1,5 +1,11 @@
-import { InjectionToken, type Injector, type Provider, inject } from '@angular/core';
-import type { BrnOwnerRemoved, BrnPopoverBehavior, BrnPopoverContainer } from '@spartan-ng/brain/popover-next';
+import { type Injector, type Provider, type Signal, computed, inject, runInInjectionContext } from '@angular/core';
+import { brnConfig } from '@spartan-ng/brain/core';
+import {
+	type BrnOwnerRemoved,
+	BrnPopover,
+	type BrnPopoverBehavior,
+	type BrnPopoverContainer,
+} from '@spartan-ng/brain/popover-next';
 
 export type BrnDialogRole = ReturnType<BrnPopoverBehavior['role']>;
 
@@ -36,25 +42,42 @@ export const BRN_DIALOG_DEFAULTS: BrnDialogConfig = {
 	triggerRemoved: 'keep',
 };
 
-const BRN_DIALOG_CONFIG = new InjectionToken<BrnDialogConfig>('BrnDialogConfig', {
-	providedIn: 'root',
-	factory: () => BRN_DIALOG_DEFAULTS,
-});
+const dialogConfig = brnConfig<BrnDialogConfig>('BrnDialogConfig', BRN_DIALOG_DEFAULTS);
 
 export function provideBrnDialogConfig(config: Partial<BrnDialogConfig>): Provider {
-	return {
-		provide: BRN_DIALOG_CONFIG,
-		useFactory: () => ({
-			...(inject(BRN_DIALOG_CONFIG, { skipSelf: true, optional: true }) ?? BRN_DIALOG_DEFAULTS),
-			...config,
-		}),
-	};
+	return dialogConfig.provide(config);
 }
 
 export function injectBrnDialogConfig(): BrnDialogConfig {
-	return inject(BRN_DIALOG_CONFIG);
+	return dialogConfig.inject();
 }
 
 export function brnDialogConfigOf(injector: Injector): BrnDialogConfig {
-	return injector.get(BRN_DIALOG_CONFIG);
+	return runInInjectionContext(injector, injectBrnDialogConfig);
+}
+
+export interface BrnDialogInputs {
+	disablePointerDismissal(): boolean | undefined;
+	closeOnEscape(): boolean | undefined;
+	dialogRole(): BrnDialogRole | undefined;
+	triggerRemoved(): BrnDialogTriggerRemoved | undefined;
+}
+
+export interface BrnDialogSettings {
+	readonly modal: Signal<boolean | 'trap-focus'>;
+	readonly disablePointerDismissal: Signal<boolean>;
+	readonly closeOnEscape: Signal<boolean>;
+	readonly role: Signal<BrnDialogRole>;
+	readonly triggerRemoved: Signal<BrnDialogTriggerRemoved>;
+}
+
+export function injectBrnDialogSettings(inputs: BrnDialogInputs): BrnDialogSettings {
+	const config = injectBrnDialogConfig();
+	return {
+		modal: inject(BrnPopover).activeModal,
+		disablePointerDismissal: computed(() => inputs.disablePointerDismissal() ?? config.disablePointerDismissal),
+		closeOnEscape: computed(() => inputs.closeOnEscape() ?? config.closeOnEscape),
+		role: computed(() => inputs.dialogRole() ?? config.role),
+		triggerRemoved: computed(() => inputs.triggerRemoved() ?? config.triggerRemoved),
+	};
 }

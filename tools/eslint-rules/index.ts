@@ -42,6 +42,10 @@ import {
 	RULE_NAME as overlaySharedVocabularyName,
 } from './rules/overlay-shared-vocabulary';
 import { rule as overlayTrueEvents, RULE_NAME as overlayTrueEventsName } from './rules/overlay-true-events';
+import {
+	rule as popoverNoPositionOptions,
+	RULE_NAME as popoverNoPositionOptionsName,
+} from './rules/popover-no-position-options';
 import { rule as storyFormat, RULE_NAME as storyFormatName } from './rules/story-format';
 
 /**
@@ -74,6 +78,7 @@ module.exports = {
 		[componentTemplateLastName]: componentTemplateLast,
 		[avoidComponentStylesName]: avoidComponentStyles,
 		[storyFormatName]: storyFormat,
+		[popoverNoPositionOptionsName]: popoverNoPositionOptions,
 		[overlayExplicitStateTypesName]: overlayExplicitStateTypes,
 		[overlayNoClosureStateName]: overlayNoClosureState,
 		[overlayNoDefaultCaseName]: overlayNoDefaultCase,
