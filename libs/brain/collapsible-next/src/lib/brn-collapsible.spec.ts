@@ -133,16 +133,32 @@ describe('BrnCollapsible', () => {
 
 		it('should set data-open / data-closed on all parts [ngcol-25]', async () => {
 			const { root, trigger } = await setup({ attributes: 'defaultOpen', panel: KEPT });
+			expect(trigger).toHaveAttribute('data-panel-open');
+			expect(trigger).not.toHaveAttribute('data-open');
 			for (const part of [root, trigger, screen.getByTestId('panel')]) {
-				expect(part).toHaveAttribute('data-open');
 				expect(part).not.toHaveAttribute('data-closed');
 				expect(part).not.toHaveAttribute('data-state');
 			}
+			for (const part of [root, screen.getByTestId('panel')]) {
+				expect(part).toHaveAttribute('data-open');
+			}
+		});
+
+		it('gives the trigger the data attributes of the Base UI trigger and no other, open and closed', async () => {
+			const { user, trigger } = await setup({ panel: KEPT });
+			const names = () =>
+				trigger.getAttributeNames().filter((name) => name.startsWith('data-') && name !== 'data-testid');
+			expect(names()).toEqual([]);
+			await user.click(trigger);
+			expect(names()).toEqual(['data-panel-open']);
+			await user.click(trigger);
+			expect(names()).toEqual([]);
 		});
 
 		it('should reflect orientation on all parts [ngcol-26]', async () => {
 			const { root, trigger } = await setup({ attributes: 'orientation="horizontal"', panel: KEPT });
-			for (const part of [root, trigger, screen.getByTestId('panel')]) {
+			expect(trigger).not.toHaveAttribute('data-orientation');
+			for (const part of [root, screen.getByTestId('panel')]) {
 				expect(part).toHaveAttribute('data-orientation', 'horizontal');
 			}
 		});

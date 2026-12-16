@@ -768,7 +768,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				to: 'no data-state. The collapsible and the content have data-open or data-closed; the trigger has data-panel-open while the panel is open',
 				by: 'agent',
 				note: 'As Base UI.',
-				step: 'Replace [data-state=open] with [data-open] and [data-state=closed] with [data-closed] (Tailwind: data-open: and data-closed:); on the trigger [data-panel-open] works as well.',
+				step: 'On the collapsible and the content, replace [data-state=open] with [data-open] and [data-state=closed] with [data-closed] (Tailwind: data-open: and data-closed:). On the trigger, replace [data-state=open] with [data-panel-open] and [data-state=closed] with :not([data-panel-open]) (Tailwind: data-panel-open: and not-data-panel-open:).',
 			},
 			{
 				id: 'state-type',

@@ -8,12 +8,7 @@ import { brnCollapsibleParent } from './brn-collapsible-token';
 	exportAs: 'brnCollapsibleTrigger',
 	host: {
 		'[attr.data-panel-open]': '_collapsible.isOpen() ? "" : null',
-		'[attr.data-open]': '_collapsible.isOpen() ? "" : null',
-		'[attr.data-closed]': '_collapsible.isOpen() ? null : ""',
 		'[attr.data-disabled]': '_disabled() ? "" : null',
-		'[attr.data-orientation]': '_collapsible.orientation()',
-		'[attr.data-starting-style]': '_collapsible.startingStyle() ? "" : null',
-		'[attr.data-ending-style]': '_collapsible.endingStyle() ? "" : null',
 		'[attr.disabled]': '_disabled() ? true : undefined',
 		'[attr.aria-expanded]': '_collapsible.isOpen()',
 		'[attr.aria-controls]': '_collapsible.controls()',

@@ -66,6 +66,8 @@ not do what an upstream library does, each with the reason.
     happened does.
 12. **The root's `disabled` attribute stays**, next to `data-open`, `data-closed` and `data-disabled`, so 1.x
     selectors on it keep matching. `data-state` is gone, as in Base UI (migration `collapsible-1x:data-state`).
+13. **The trigger has only `data-panel-open` and `data-disabled`** (`ngcol-25`, `ngcol-26`), as Base UI's
+    `Collapsible.Trigger`. ng-primitives also sets its open, closed and orientation attributes on the trigger.
 
 Each note holds the layer and one status:
 
@@ -262,9 +264,9 @@ Spec files, all in `libs/brain/collapsible-next/src/lib`: `root` is `brn-collaps
 ### data attributes
 
 1. `ngcol-25` **should set data-open / data-closed on all parts** (browser)
-   root. There is no `data-state`, as in Base UI.
+   root. There is no `data-state`, as in Base UI. The trigger has `data-panel-open` instead. See "Differences" 13.
 2. `ngcol-26` **should reflect orientation on all parts** (browser)
-   root.
+   root. Not on the trigger; see "Differences" 13.
 
 ### content role
 
