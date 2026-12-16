@@ -76,7 +76,7 @@ export type BrnCollapsibleProposal<Source> =
 			readonly expanded: boolean;
 			readonly reason: BrnCollapsibleChangeReason;
 			readonly origin: BrnCollapsibleProposalOrigin;
-			readonly source: Source | null;
+			readonly source: Source;
 	  };
 
 export interface BrnCollapsibleShared<Panel, Presence, Source> {
@@ -151,8 +151,8 @@ export type BrnCollapsibleEvent<Panel, Presence, Source> =
 	| { readonly type: 'initialized'; readonly expanded: boolean }
 	| { readonly type: 'expanded-input-changed'; readonly expanded: boolean | undefined }
 	| { readonly type: 'trigger-pressed'; readonly source: Source; readonly triggerDisabled: boolean }
-	| { readonly type: 'trigger-toggle'; readonly triggerDisabled: boolean }
-	| { readonly type: 'program-toggle' }
+	| { readonly type: 'trigger-toggle'; readonly source: Source; readonly triggerDisabled: boolean }
+	| { readonly type: 'program-toggle'; readonly source: Source }
 	| { readonly type: 'match-found'; readonly panel: Panel; readonly source: Source }
 	| { readonly type: 'change-cancelled'; readonly proposal: number }
 	| { readonly type: 'change-announced'; readonly proposal: number }
@@ -195,7 +195,7 @@ export type BrnCollapsibleCommand<Panel, Presence, Source> =
 			readonly proposal: number;
 			readonly expanded: boolean;
 			readonly reason: BrnCollapsibleChangeReason;
-			readonly source: Source | null;
+			readonly source: Source;
 	  }
 	| { readonly type: 'emit-change'; readonly expanded: boolean }
 	| { readonly type: 'mount-panel'; readonly presence: Presence }

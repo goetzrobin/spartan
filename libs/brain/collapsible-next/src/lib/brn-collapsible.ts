@@ -13,7 +13,14 @@ import {
 	type SimpleChanges,
 	untracked,
 } from '@angular/core';
-import { BrnIds, brnOptionalBoolean, type BrnOrientation, brnProgram, BrnTimeExecutor } from '@spartan-ng/brain/core';
+import {
+	BrnIds,
+	brnOptionalBoolean,
+	type BrnOrientation,
+	brnOwnEvent,
+	brnProgram,
+	BrnTimeExecutor,
+} from '@spartan-ng/brain/core';
 import {
 	type BrnCollapsibleRunTarget,
 	type BrnCollapsibleTimeCommand,
@@ -135,7 +142,7 @@ export class BrnCollapsible implements OnChanges, OnInit {
 	}
 
 	public toggle(): void {
-		this._program.send({ type: 'program-toggle' });
+		this._program.send({ type: 'program-toggle', source: brnOwnEvent() });
 	}
 
 	private _context(): BrnCollapsibleContext {

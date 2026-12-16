@@ -30,14 +30,12 @@ type Entry<R extends BrnAccordionRefs> = BrnAccordionEntry<R>;
 
 interface Pending<R extends BrnAccordionRefs> {
 	readonly reason: BrnAccordionChangeReason;
-	readonly source: R['source'] | null;
+	readonly source: R['source'];
 }
 
-const UNSOURCED = { reason: 'none', source: null } as const;
-
-function pendingOf<R extends BrnAccordionRefs>(entry: Entry<R>): Pending<R> {
+function pendingOf<R extends BrnAccordionRefs>(entry: Entry<R>): Pending<R> | null {
 	const panel = entry.panel;
-	if (panel.kind === 'destroyed' || panel.proposal.kind !== 'pending') return UNSOURCED;
+	if (panel.kind === 'destroyed' || panel.proposal.kind !== 'pending') return null;
 	return { reason: panel.proposal.reason, source: panel.proposal.source };
 }
 
@@ -60,7 +58,7 @@ export function brnAccordionEntryStepped<R extends BrnAccordionRefs>(
 	const stepped = brnAccordionEntryThen(change(entry, around), (next) => brnAccordionEntryAligned(next, around));
 	const held = replaced(state, entry, stepped.entry);
 	const [ask] = stepped.asks;
-	if (ask === undefined || brnAccordionHolds(state.value, entry.value) === ask.expanded) {
+	if (ask === undefined || pending === null || brnAccordionHolds(state.value, entry.value) === ask.expanded) {
 		return { state: held, commands: stepped.commands };
 	}
 	const proposed = brnAccordionProposed(
@@ -181,13 +179,14 @@ export function brnAccordionItemOpenRequested<R extends BrnAccordionRefs>(
 	state: Live<R>,
 	item: R['item'],
 	open: boolean,
+	source: R['source'],
 	context: BrnAccordionContext,
 	panels: BrnAccordionPanels<R>,
 ): Step<R> {
 	return brnAccordionEntryStepped(state, item, context, panels, (entry, around) =>
 		brnAccordionHolds(state.value, entry.value) === open
 			? { entry, commands: [], asks: [] }
-			: brnAccordionPanelStepped(entry, { type: 'program-toggle' }, around),
+			: brnAccordionPanelStepped(entry, { type: 'program-toggle', source }, around),
 	);
 }
 

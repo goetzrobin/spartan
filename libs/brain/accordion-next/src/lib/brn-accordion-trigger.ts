@@ -11,7 +11,7 @@ import {
 	type SimpleChanges,
 } from '@angular/core';
 import { brnCollapsibleControls } from '@spartan-ng/brain/collapsible-next';
-import { BRN_TEXT_DIRECTION, type BrnNativeButtonType } from '@spartan-ng/brain/core';
+import { BRN_TEXT_DIRECTION, type BrnNativeButtonType, brnOwnEvent } from '@spartan-ng/brain/core';
 import { brnAccordionModified, brnAccordionTextDirectionOf } from './brn-accordion-dom';
 import { type BrnAccordionTriggerRef, injectBrnAccordion, injectBrnAccordionItem } from './brn-accordion-token';
 import { brnAccordionKeyOf } from './model/brn-accordion-keys';
@@ -85,7 +85,7 @@ export class BrnAccordionTrigger implements BrnAccordionTriggerRef, OnChanges, O
 		this._accordion.send({
 			type: 'panel-event',
 			item: this._item,
-			event: { type: 'trigger-toggle', triggerDisabled: this.disabled() },
+			event: { type: 'trigger-toggle', source: brnOwnEvent(), triggerDisabled: this.disabled() },
 		});
 	}
 

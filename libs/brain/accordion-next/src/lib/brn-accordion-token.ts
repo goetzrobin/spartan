@@ -62,14 +62,14 @@ export type BrnAccordionDataState = 'open' | 'closed';
 export interface BrnAccordionChangeDetails {
 	readonly value: BrnAccordionValue;
 	readonly reason: BrnAccordionChangeReason;
-	readonly event: Event | null;
+	readonly event: Event;
 	cancel(): void;
 }
 
 export interface BrnAccordionItemChangeDetails {
 	readonly open: boolean;
 	readonly reason: BrnAccordionChangeReason;
-	readonly event: Event | null;
+	readonly event: Event;
 	cancel(): void;
 }
 

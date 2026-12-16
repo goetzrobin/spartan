@@ -13,7 +13,13 @@ import {
 	type SimpleChanges,
 	untracked,
 } from '@angular/core';
-import { brnBooleanOrTrue, brnOptionalBoolean, type BrnOrientation, brnProgram } from '@spartan-ng/brain/core';
+import {
+	brnBooleanOrTrue,
+	brnOptionalBoolean,
+	type BrnOrientation,
+	brnOwnEvent,
+	brnProgram,
+} from '@spartan-ng/brain/core';
 import { brnAccordionInDocumentOrder } from './brn-accordion-dom';
 import { type BrnAccordionRunTarget, brnRunAccordionCommand } from './brn-accordion-runner';
 import {
@@ -145,11 +151,11 @@ export class BrnAccordion implements OnChanges, OnInit {
 	}
 
 	public openAll(): void {
-		this._program.send({ type: 'all-open-requested', open: true });
+		this._program.send({ type: 'all-open-requested', open: true, source: brnOwnEvent() });
 	}
 
 	public closeAll(): void {
-		this._program.send({ type: 'all-open-requested', open: false });
+		this._program.send({ type: 'all-open-requested', open: false, source: brnOwnEvent() });
 	}
 
 	private _order(): void {

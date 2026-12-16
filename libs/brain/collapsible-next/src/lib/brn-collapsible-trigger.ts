@@ -1,5 +1,6 @@
 import { booleanAttribute, computed, Directive, input } from '@angular/core';
 import type { BrnNativeButtonType } from '@spartan-ng/brain/core';
+import { brnOwnEvent } from '@spartan-ng/brain/core';
 import { brnCollapsibleParent } from './brn-collapsible-token';
 
 @Directive({
@@ -33,6 +34,6 @@ export class BrnCollapsibleTrigger {
 	}
 
 	public toggle(): void {
-		this._collapsible.send({ type: 'trigger-toggle', triggerDisabled: this.disabled() });
+		this._collapsible.send({ type: 'trigger-toggle', source: brnOwnEvent(), triggerDisabled: this.disabled() });
 	}
 }

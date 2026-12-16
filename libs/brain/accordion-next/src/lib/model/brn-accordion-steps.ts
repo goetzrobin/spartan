@@ -146,10 +146,10 @@ function stepped<R extends BrnAccordionRefs>(
 			);
 		}
 		case 'item-open-requested': {
-			return brnAccordionItemOpenRequested(state, event.item, event.open, context, panels);
+			return brnAccordionItemOpenRequested(state, event.item, event.open, event.source, context, panels);
 		}
 		case 'all-open-requested': {
-			return brnAccordionAllRequested(state, event.open, context);
+			return brnAccordionAllRequested(state, event.open, event.source, context);
 		}
 		case 'value-change-cancelled': {
 			return brnAccordionValueCancelled(state, event.proposal);

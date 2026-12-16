@@ -21,7 +21,7 @@ import {
 	type BrnCollapsibleTimeCommand,
 	brnCollapsibleTimeEnded,
 } from '@spartan-ng/brain/collapsible-next';
-import { BrnIds, BrnTimeExecutor } from '@spartan-ng/brain/core';
+import { BrnIds, brnOwnEvent, BrnTimeExecutor } from '@spartan-ng/brain/core';
 import {
 	BRN_ACCORDION_CLOSED_PANEL,
 	type BrnAccordionDataState,
@@ -147,7 +147,12 @@ export class BrnAccordionItem implements BrnAccordionItemRef, OnChanges, OnInit 
 	}
 
 	public toggle(): void {
-		this.accordion.send({ type: 'item-open-requested', item: this, open: !untracked(() => this.isOpen()) });
+		this.accordion.send({
+			type: 'item-open-requested',
+			item: this,
+			open: !untracked(() => this.isOpen()),
+			source: brnOwnEvent(),
+		});
 	}
 
 	private _value(): unknown {

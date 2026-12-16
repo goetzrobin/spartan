@@ -40,7 +40,7 @@ function proposed<P, R, S>(
 	expanded: boolean,
 	reason: BrnCollapsibleChangeReason,
 	origin: BrnCollapsibleProposalOrigin,
-	source: S | null,
+	source: S,
 ): Step<P, R, S> {
 	const id = state.announced;
 	return {
@@ -56,7 +56,7 @@ function proposed<P, R, S>(
 export function brnCollapsibleToggled<P, R, S>(
 	state: Live<P, R, S>,
 	reason: BrnCollapsibleChangeReason,
-	source: S | null,
+	source: S,
 	triggerDisabled: boolean,
 	context: BrnCollapsibleContext,
 ): Step<P, R, S> {
