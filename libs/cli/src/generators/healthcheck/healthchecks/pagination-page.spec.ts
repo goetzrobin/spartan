@@ -50,14 +50,15 @@ describe('pagination page healthcheck', () => {
 		expect(await fix(TEMPLATE)).toBe(after);
 	});
 
-	it.each(['<my-pager [(currentPage)]="page" />', '<!-- <hlm-numbered-pagination currentPage="1" /> -->'])(
-		'leaves %s alone',
-		async (template) => {
-			tree.write(TEMPLATE, template);
-			expect((await run()).status).toBe(HealthcheckStatus.Success);
-			expect(await fix(TEMPLATE)).toBe(template);
-		},
-	);
+	it.each([
+		'<my-pager [(currentPage)]="page" />',
+		'<hlm-numbered-pagination #currentPage [(page)]="page" />',
+		'<!-- <hlm-numbered-pagination currentPage="1" /> -->',
+	])('leaves %s alone', async (template) => {
+		tree.write(TEMPLATE, template);
+		expect((await run()).status).toBe(HealthcheckStatus.Success);
+		expect(await fix(TEMPLATE)).toBe(template);
+	});
 
 	it('before 2.0 visits only a file that imports pagination-next', async () => {
 		setBrainVersion('^1.0.0');

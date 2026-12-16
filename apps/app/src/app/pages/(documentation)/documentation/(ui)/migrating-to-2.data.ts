@@ -211,7 +211,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				to: 'multiple, a true/false input that is false by default',
 				by: 'script',
 				note: "As Base UI's Accordion.Root, and as multiple on the toggle group.",
-				step: 'Replace a bound [type]="x" with [multiple]="x === \'multiple\'".',
+				step: 'Replace a bound [type]="x" with [multiple]="x === \'multiple\'". The health check does not read templates in stories and in test render(...) calls: change them by hand.',
 			},
 			{
 				id: 'content-part',
@@ -1346,7 +1346,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				to: 'dialogRole',
 				by: 'script',
 				note: 'dialogRole names the role of the popup, so a native role on the root element keeps its meaning.',
-				step: 'Rename role to dialogRole where the object is an option of a dialog. Remove it from an alert dialog: its role is always alertdialog.',
+				step: 'Rename role to dialogRole where the object is an option of a dialog. Remove it from an alert dialog: its role is always alertdialog. The health check does not read templates in stories and in test render(...) calls: change them by hand.',
 			},
 			{
 				id: 'content-part',
@@ -2971,7 +2971,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				to: 'page',
 				by: 'script',
 				note: 'The same name as on nav[hlmPagination].',
-				step: 'Rename currentPage to page in the template. In code that reads the component, for example through viewChild, rename it by hand.',
+				step: 'Rename currentPage to page in the template. The health check reads .html files and the template of a component; rename it by hand in stories and in test render(...) calls. In code that reads the component, for example through viewChild, rename it by hand.',
 			},
 			{
 				id: 'config-token',
@@ -4628,7 +4628,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				to: 'activateOnFocus on the tabs list, false by default, as Tabs.List in Base UI: the arrow keys, Home and End only move focus, and Enter or Space selects the focused tab. The tabs have no activationMode',
 				by: 'script',
 				note: 'Tabs select on focus only when told to now, as in Base UI; 1.x selected on focus by default. The input is activateOnFocus on the list, and activationMode on the tabs is gone. The health check rewrites a workspace that comes from 1.x once and records it in components.json (appliedMigrations: tabs-activation); a workspace that started on 2.0 is not touched.',
-				step: 'On the tabs list (brnTabsList, brnTabsPaginatedList, hlm-tabs-list, hlm-paginated-tabs-list), write activateOnFocus to keep the 1.x behaviour, or [activateOnFocus]="false" to take the new default on purpose. Remove activationMode from the tabs. A bound [activationMode]="mode" becomes [activateOnFocus]="mode === \'automatic\'" on the list.',
+				step: 'On the tabs list (brnTabsList, brnTabsPaginatedList, hlm-tabs-list, hlm-paginated-tabs-list), write activateOnFocus to keep the 1.x behaviour, or [activateOnFocus]="false" to take the new default on purpose. Remove activationMode from the tabs. A bound [activationMode]="mode" becomes [activateOnFocus]="mode === \'automatic\'" on the list. The health check does not read templates in stories and in test render(...) calls: change them by hand.',
 			},
 			{
 				id: 'content-part',

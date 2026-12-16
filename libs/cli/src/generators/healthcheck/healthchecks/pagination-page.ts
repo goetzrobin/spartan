@@ -30,9 +30,9 @@ export function findCurrentPages(file: string, text: string): PageFinding[] {
 	return scanTemplateTags(templateTextOf(file, text))
 		.filter((tag) => TAGS.includes(tag.name))
 		.flatMap((tag) => tag.attributes)
-		.flatMap(({ name, raw, start, end, nameEnd }) => {
+		.flatMap(({ name, kind, raw, start, end, nameEnd }) => {
 			const to = NAMES.get(name);
-			if (to === undefined) return [];
+			if (to === undefined || kind === 'ref') return [];
 			return [{ found: text.slice(start, end), start, end: nameEnd, replacement: raw.replace(name, to) }];
 		});
 }

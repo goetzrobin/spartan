@@ -11,7 +11,9 @@ import {
 	type RewriteVisit,
 	settleRewrite,
 } from '../utils/rewrite-files';
-import { lineOf, scanTemplateTags, type TemplateAttribute, type TemplateTag } from '../utils/template-tags';
+import { bindsInput, lineOf, type TemplateAttribute, type TemplateTag } from '../utils/template-tags';
+import { templateTextsOf } from '../utils/template-text';
+import { elementsOf } from '../utils/template-tree';
 import {
 	resolveTabsWrappers,
 	TABS_FOCUS_INPUT,
@@ -72,12 +74,12 @@ const SKIP_REASON =
 	'the 1.x tabs select on focus by default and have activationMode.';
 
 const markerOf = (tag: TemplateTag, part: TabsSelectors) =>
-	tag.attributes.find((attribute) => part.attributes.has(attribute.name));
+	tag.attributes.find((attribute) => bindsInput(attribute) && part.attributes.has(attribute.name));
 const isPart = (tag: TemplateTag, part: TabsSelectors) => part.tags.has(tag.name) || markerOf(tag, part) !== undefined;
 const inputOf = (tag: TemplateTag, part: TabsSelectors): string | null =>
 	part.tags.get(tag.name) ?? part.attributes.get(markerOf(tag, part)?.name ?? '') ?? null;
 const attributeOf = (tag: TemplateTag, name: string | null) =>
-	tag.attributes.find((attribute) => attribute.name === name && attribute.kind !== 'output');
+	tag.attributes.find((attribute) => attribute.name === name && bindsInput(attribute));
 const openingEnd = (tag: TemplateTag, part: TabsSelectors) =>
 	part.tags.has(tag.name) ? tag.start + 1 + tag.name.length : (markerOf(tag, part)?.end ?? tag.start);
 
@@ -97,16 +99,25 @@ function removalOf(text: string, { start, end }: TemplateAttribute): TabsEdit {
 /**
  * Lists the tabs that 2.0 reads differently. The 1.x root says whether focus selects, with
  * `activationMode`, and selects by default; the 2.0 list says it, with `activateOnFocus`, and does not by
- * default. The lists of a tabs are the ones after it, before the next tabs. Each list that says nothing
- * gets what its tabs say. A bound mode, a mode without a list and a list without its tabs in the same file
- * are reported without an edit. `parts` adds the selectors of wrapper components.
+ * default. The tabs of a list are the nearest ones it is written in, in the same template. Each list that
+ * says nothing gets what its tabs say. A bound mode, a mode without a list and a list that is not inside its
+ * tabs are reported without an edit. `parts` adds the selectors of wrapper components.
  */
-export function findTabsActivationMigrations(text: string, parts: TabsParts = builtInParts()): TabsFinding[] {
-	const groups: { root: TemplateTag | null; lists: TemplateTag[] }[] = [{ root: null, lists: [] }];
-	for (const tag of scanTemplateTags(text)) {
-		if (isPart(tag, parts.roots)) groups.push({ root: tag, lists: [] });
-		else if (isPart(tag, parts.lists) && inputOf(tag, parts.lists) !== null) groups[groups.length - 1].lists.push(tag);
+export function findTabsActivationMigrations(
+	file: string,
+	text: string,
+	parts: TabsParts = builtInParts(),
+): TabsFinding[] {
+	const listsOf = new Map<TemplateTag, TemplateTag[]>();
+	const alone: TemplateTag[] = [];
+	for (const { tag, ancestors } of templateTextsOf(file, text).flatMap(elementsOf)) {
+		if (isPart(tag, parts.roots)) listsOf.set(tag, []);
+		else if (isPart(tag, parts.lists) && inputOf(tag, parts.lists) !== null) {
+			const root = ancestors.find((ancestor) => listsOf.has(ancestor));
+			(listsOf.get(root ?? tag) ?? alone).push(tag);
+		}
 	}
+	const isSilent = (list: TemplateTag) => attributeOf(list, inputOf(list, parts.lists)) === undefined;
 	const findingOf = (tag: TemplateTag, part: TabsSelectors, edits: TabsEdit[] | null): TabsFinding => ({
 		row: TABS_ACTIVATION_ROW,
 		line: lineOf(text, tag.start),
@@ -114,9 +125,8 @@ export function findTabsActivationMigrations(text: string, parts: TabsParts = bu
 		edits,
 	});
 
-	return groups.flatMap(({ root, lists }) => {
-		const silent = lists.filter((list) => attributeOf(list, inputOf(list, parts.lists)) === undefined);
-		if (root === null) return silent.map((list) => findingOf(list, parts.lists, null));
+	const ofRoots = [...listsOf].flatMap(([root, lists]) => {
+		const silent = lists.filter(isSilent);
 		const mode = attributeOf(root, inputOf(root, parts.roots));
 		const selects = selectsOnFocus(mode);
 		if (mode === undefined && silent.length === 0) return [];
@@ -128,6 +138,7 @@ export function findTabsActivationMigrations(text: string, parts: TabsParts = bu
 		});
 		return [findingOf(root, parts.roots, [...(mode === undefined ? [] : [removalOf(text, mode)]), ...writes])];
 	});
+	return [...alone.filter(isSilent).map((list) => findingOf(list, parts.lists, null)), ...ofRoots];
 }
 
 export function describeTabsFinding(file: string, { line, found, edits, row: id }: TabsFinding): string {
@@ -219,7 +230,7 @@ export function scanTabs(tree: Tree, always = false): TabsScan {
 		const parts = rewritten ? all : own;
 		const lower = text.toLowerCase();
 		if (!namesOf(parts).some((name) => lower.includes(name))) continue;
-		const findings = findTabsActivationMigrations(text, parts);
+		const findings = findTabsActivationMigrations(file, text, parts);
 		if (findings.length > 0) files.push({ file, contents: text, findings });
 	}
 	const wrappers = [...roots.filter(({ input }) => input !== null), ...lists.filter(({ input }) => input === null)].map(

@@ -25,7 +25,7 @@
 			"to": "dialogRole",
 			"by": "script",
 			"note": "dialogRole names the role of the popup, so a native role on the root element keeps its meaning.",
-			"step": "Rename role to dialogRole where the object is an option of a dialog. Remove it from an alert dialog: its role is always alertdialog."
+			"step": "Rename role to dialogRole where the object is an option of a dialog. Remove it from an alert dialog: its role is always alertdialog. The health check does not read templates in stories and in test render(...) calls: change them by hand."
 		},
 		{
 			"id": "description-newest",

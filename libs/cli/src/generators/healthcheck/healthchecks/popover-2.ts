@@ -16,7 +16,13 @@ import {
 	skipReason,
 	visitMigratable,
 } from '../utils/overlay-migration';
-import { lineOf, scanTemplateTags, type TemplateAttribute, type TemplateTag } from '../utils/template-tags';
+import {
+	lineOf,
+	scanTemplateTags,
+	type TemplateAttribute,
+	type TemplateTag,
+	VOID_ELEMENTS,
+} from '../utils/template-tags';
 
 export type PopoverFinding = MigrationFinding;
 
@@ -70,21 +76,6 @@ const ROOT_MEMBERS = new Set([
 const PORTALS = /\*(brnPopoverContent|brnPopoverPortal|hlmPopoverPortal)\b|<ng-template\b[^>]*\bbrnPopoverContent\b/;
 const PORTAL_NAMES = ['brnPopoverContent', 'brnPopoverPortal', 'hlmPopoverPortal'];
 const [POPOVER_PART] = BRAIN_PARTS;
-const VOID = new Set([
-	'area',
-	'base',
-	'br',
-	'col',
-	'embed',
-	'hr',
-	'img',
-	'input',
-	'link',
-	'meta',
-	'source',
-	'track',
-	'wbr',
-]);
 
 /** The ids of the map rows this health check looks for. */
 export const POPOVER_ROWS_COVERED: string[] = [
@@ -264,7 +255,7 @@ function renderedChildren(content: string): number {
 		} else {
 			const counted = depth === 0 && !PORTALS.test(token) && name !== 'ng-template';
 			if (counted) count += name === 'ng-container' ? 2 : 1;
-			if (!selfClose && !VOID.has(name.toLowerCase())) depth++;
+			if (!selfClose && !VOID_ELEMENTS.has(name.toLowerCase())) depth++;
 		}
 	}
 	return count;

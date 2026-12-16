@@ -66,6 +66,8 @@ describe('accordion multiple healthcheck', () => {
 		'<hlm-accordion multiple>',
 		'<hlm-accordion>',
 		'<hlm-toggle-group type="multiple">',
+		'<!-- <hlm-accordion type="multiple"> -->',
+		'<ol #hlmAccordion type="a">',
 		'<hlm-accordion><input type="text" /><button brnAccordionTrigger type="button"></button></hlm-accordion>',
 	])('leaves %s as it is', async (template) => {
 		tree.write(TEMPLATE, template);
@@ -79,5 +81,14 @@ describe('accordion multiple healthcheck', () => {
 		tree.write(TEMPLATE, '<hlm-accordion type="multiple">');
 		expect((await run()).status).toBe(HealthcheckStatus.Skipped);
 		expect(await fix()).toBe('<hlm-accordion type="multiple">');
+	});
+
+	it('rewrites each template of a file, and no other text in it', async () => {
+		const file = (type: string) =>
+			`const text = '<hlm-accordion type="multiple">';\n@Component({ template: '<hlm-accordion ${type}>' })\nclass A {}\n@Component({ template: '<div brnAccordion ${type}>' })\nclass B {}\n`;
+		tree.write(COMPONENT, file('type="multiple"'));
+		tree.write(TEMPLATE, '');
+		await fix();
+		expect(tree.read(COMPONENT, 'utf-8')).toBe(file('multiple'));
 	});
 });

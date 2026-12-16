@@ -19,6 +19,23 @@ export interface TemplateTag {
 	attributes: TemplateAttribute[];
 }
 
+/** The elements that have no closing tag. */
+export const VOID_ELEMENTS = new Set([
+	'area',
+	'base',
+	'br',
+	'col',
+	'embed',
+	'hr',
+	'img',
+	'input',
+	'link',
+	'meta',
+	'source',
+	'track',
+	'wbr',
+]);
+
 const TAG = /<([A-Za-z][\w-]*)((?:\s+[^\s"'<>/=]+(?:\s*=\s*(?:"[^"]*"|'[^']*'))?)*)\s*\/?>/g;
 const ATTRIBUTE = /([^\s"'<>/=]+)(?:(\s*=\s*)("[^"]*"|'[^']*'))?/g;
 
@@ -50,6 +67,11 @@ export function scanTemplateTags(text: string): TemplateTag[] {
 		tags.push({ name: tag[1].toLowerCase(), start: tag.index, attributes });
 	}
 	return tags;
+}
+
+/** Whether an attribute can apply a directive or set one of its inputs. A template reference only has its own name. */
+export function bindsInput({ kind }: TemplateAttribute): boolean {
+	return kind === 'plain' || kind === 'input' || kind === 'two-way';
 }
 
 function attributeKind(raw: string): TemplateAttribute['kind'] {

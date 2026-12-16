@@ -191,8 +191,10 @@ The health check in `../healthchecks/tabs-2.ts` (and the `migrate-tabs-activatio
 the tab that received focus. The 2.0 input is
 `activateOnFocus` on the list. It writes `activateOnFocus` on every list whose tabs are automatic (the 1.x
 default), `[activateOnFocus]="false"` where they are manual, and removes `activationMode` from the tabs, in
-inline and external templates. A list that sets `activateOnFocus` keeps it. A bound mode, a mode without a
-list in the file and a list without its tabs in the file are reported. Like the resizable one it runs once `@spartan-ng/brain` is 2.0 or later, and before that only
+inline and external templates. A list that sets `activateOnFocus` keeps it. The tabs of a list are the
+nearest ones it is written in, in the same template. A bound mode, a mode without a list and a list that is not
+inside its tabs in the same template are reported. Templates in stories and in test `render(...)` calls are not
+read. Like the resizable one it runs once `@spartan-ng/brain` is 2.0 or later, and before that only
 on files that import `tabs-next`. The check for the brain part names reads `content-part` and `trigger-value`.
 `radio-group-1x.json` lists every intended change from the 1.x radio group to radio-group-next. No 1.x
 test is closed by a row alone: each 1.x test has a port in the rewrite, and where a port asserts a

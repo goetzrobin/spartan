@@ -35,7 +35,7 @@
 			"to": "multiple, a true/false input that is false by default",
 			"by": "script",
 			"note": "As Base UI's Accordion.Root, and as multiple on the toggle group.",
-			"step": "Replace a bound [type]=\"x\" with [multiple]=\"x === 'multiple'\"."
+			"step": "Replace a bound [type]=\"x\" with [multiple]=\"x === 'multiple'\". The health check does not read templates in stories and in test render(...) calls: change them by hand."
 		},
 		{
 			"id": "content-hidden",

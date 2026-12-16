@@ -2,7 +2,8 @@ import type { Tree } from '@nx/devkit';
 import { type Healthcheck, HealthcheckSeverity } from '../healthchecks';
 import map from '../migrations/accordion-1x.json';
 import { visitRewrittenFiles } from '../utils/rewrite-files';
-import { lineOf, scanTemplateTags, type TemplateAttribute } from '../utils/template-tags';
+import { bindsInput, lineOf, scanTemplateTags, type TemplateAttribute } from '../utils/template-tags';
+import { templateTextOf } from '../utils/template-text';
 
 /** The map row this health check reads. */
 export const ACCORDION_MULTIPLE_ROW = 'type-input';
@@ -34,10 +35,11 @@ function replacementOf({ kind, value }: TemplateAttribute): string | null {
 }
 
 /** Lists the accordions that still set the 1.x `type` input. */
-export function findAccordionTypes(text: string): TypeFinding[] {
-	return scanTemplateTags(text).flatMap((tag) => {
+export function findAccordionTypes(file: string, text: string): TypeFinding[] {
+	return scanTemplateTags(templateTextOf(file, text)).flatMap((tag) => {
 		const isRoot =
-			ROOT_TAGS.includes(tag.name) || tag.attributes.some((attribute) => ROOT_ATTRIBUTES.includes(attribute.name));
+			ROOT_TAGS.includes(tag.name) ||
+			tag.attributes.some((attribute) => bindsInput(attribute) && ROOT_ATTRIBUTES.includes(attribute.name));
 		const type = tag.attributes.find(({ name, kind }) => name === 'type' && (kind === 'plain' || kind === 'input'));
 		if (!isRoot || type === undefined) return [];
 		const { start, end } = type;
@@ -47,8 +49,8 @@ export function findAccordionTypes(text: string): TypeFinding[] {
 	});
 }
 
-export function applyAccordionTypes(text: string): string {
-	return findAccordionTypes(text)
+export function applyAccordionTypes(file: string, text: string): string {
+	return findAccordionTypes(file, text)
 		.sort((a, b) => b.start - a.start)
 		.reduce((result, { start, end, replacement }) => {
 			if (replacement === null) return result;
@@ -61,7 +63,7 @@ export const accordionMultipleHealthcheck: Healthcheck = {
 	name: 'Accordion multiple',
 	detect(tree, failure, skip) {
 		const applies = visitRewrittenFiles(tree, 'accordion', (file, contents) => {
-			for (const { line, found, replacement } of findAccordionTypes(contents)) {
+			for (const { line, found, replacement } of findAccordionTypes(file, contents)) {
 				const how = replacement === null ? row?.step : 'The health check can make this change.';
 				failure(
 					`${file}:${line} ${found}: ${row?.note} ${how} [${ACCORDION_MULTIPLE_ROW}]`,
@@ -74,7 +76,7 @@ export const accordionMultipleHealthcheck: Healthcheck = {
 	},
 	fix(tree: Tree) {
 		visitRewrittenFiles(tree, 'accordion', (file, contents) => {
-			const fixed = applyAccordionTypes(contents);
+			const fixed = applyAccordionTypes(file, contents);
 			if (fixed !== contents) tree.write(file, fixed);
 		});
 		return true;

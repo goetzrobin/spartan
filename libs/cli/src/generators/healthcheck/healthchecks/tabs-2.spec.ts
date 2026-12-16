@@ -102,6 +102,42 @@ describe('tabs activation mode healthcheck', () => {
 			expect(fixed).toContain('<div brnTabs="x"><div brnTabsList activateOnFocus></div></div>');
 		});
 
+		it.each([
+			[
+				'silent tabs around manual ones',
+				'<hlm-tabs><p><hlm-tabs activationMode="manual"><hlm-tabs-list /></hlm-tabs></p><hlm-tabs-list></hlm-tabs-list></hlm-tabs>',
+				'<hlm-tabs><p><hlm-tabs><hlm-tabs-list [activateOnFocus]="false" /></hlm-tabs></p><hlm-tabs-list activateOnFocus></hlm-tabs-list></hlm-tabs>',
+			],
+			[
+				'manual tabs around silent ones',
+				'<hlm-tabs activationMode="manual"><hlm-tabs><br /><hlm-tabs-list /></hlm-tabs><hlm-tabs-list /></hlm-tabs>',
+				'<hlm-tabs><hlm-tabs><br /><hlm-tabs-list activateOnFocus /></hlm-tabs><hlm-tabs-list [activateOnFocus]="false" /></hlm-tabs>',
+			],
+			[
+				'tabs after a commented opening',
+				'<hlm-tabs><!-- <hlm-tabs activationMode="manual"> --><hlm-tabs-list /></hlm-tabs>',
+				'<hlm-tabs><!-- <hlm-tabs activationMode="manual"> --><hlm-tabs-list activateOnFocus /></hlm-tabs>',
+			],
+			[
+				'elements that have no closing tag',
+				'<div brnTabs="a"><img src="a.png"><input [x]="1 > 0"><div brnTabsList></div></div>',
+				'<div brnTabs="a"><img src="a.png"><input [x]="1 > 0"><div brnTabsList activateOnFocus></div></div>',
+			],
+		])('of %s by the nesting of the elements', async (_, before, after) => {
+			expect(await rewrite(before)).toBe(after);
+		});
+
+		it('of no other template in the same file', async () => {
+			const file = (root: string, says: string) =>
+				`@Component({ template: '<hlm-tabs${root}><hlm-tabs-list${says} />' })\nclass A {}\n@Component({ template: '<hlm-tabs-list />' })\nclass B {}\n`;
+			tree.write(COMPONENT, file(' activationMode="manual"', ''));
+			expect(await fix(COMPONENT)).toBe(file('', ' [activateOnFocus]="false"'));
+			const report = await run();
+			expect(report.status).toBe(HealthcheckStatus.Failure);
+			expect(report.issues).toHaveLength(1);
+			expect(report.issues?.[0].details).toContain(`${COMPONENT}:3 <hlm-tabs-list: `);
+		});
+
 		it.each(['automatic', 'manual'])('and keeps what a list says, when the root is %s', async (mode) => {
 			expect(
 				await rewrite(
@@ -113,7 +149,7 @@ describe('tabs activation mode healthcheck', () => {
 		it('and changes nothing in a second run', async () => {
 			const once = await rewrite(`${BARE}<div brnTabs="b" activationMode="manual"><div brnTabsList></div></div>`);
 			expect((await run()).status).toBe(HealthcheckStatus.Skipped);
-			expect(findTabsActivationMigrations(once)).toEqual([]);
+			expect(findTabsActivationMigrations(TEMPLATE, once)).toEqual([]);
 			expect(await fix()).toBe(once);
 		});
 	});
@@ -122,6 +158,11 @@ describe('tabs activation mode healthcheck', () => {
 		['a bound mode', '<div brnTabs="a" [activationMode]="mode()"><div brnTabsList></div></div>'],
 		['a mode without a list in the file', '<hlm-tabs tab="a" activationMode="manual"><app-list /></hlm-tabs>'],
 		['a list without its tabs in the file', '<hlm-tabs-list></hlm-tabs-list>'],
+		['a list after its tabs are closed', '<hlm-tabs><app-list /></hlm-tabs><hlm-tabs-list />'],
+		[
+			'a list in a template beside the tabs',
+			'<ng-template #list><div brnTabsList></div></ng-template><div brnTabs="a"></div>',
+		],
 	])('reports %s and holds the record back until it is changed', async (_, template) => {
 		tree.write(TEMPLATE, template);
 		const report = await run();
@@ -153,6 +194,11 @@ describe('tabs activation mode healthcheck', () => {
 			['tabs whose list is manual', '<div brnTabs="a"><div brnTabsList [activateOnFocus]="false"></div></div>'],
 			['tabs whose list is in another file', '<hlm-tabs tab="a"><app-list /></hlm-tabs>'],
 			['the other parts of the tabs', '<button brnTabsTrigger="a"></button><div brnTabsContent="a"></div>'],
+			['a commented list', '<!-- <hlm-tabs><hlm-tabs-list /></hlm-tabs> -->'],
+			[
+				'a template reference with the name of a part',
+				'<div #hlmTabs activationMode="manual"><div #hlmTabsList></div></div>',
+			],
 			['another element with a tab input', '<my-panel tab="a" (brnTabsChange)="x()"></my-panel>'],
 		])('%s', async (_, template) => {
 			tree.write(TEMPLATE, template);

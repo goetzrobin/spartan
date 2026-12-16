@@ -25,7 +25,7 @@
 			"to": "page",
 			"by": "script",
 			"note": "The same name as on nav[hlmPagination].",
-			"step": "Rename currentPage to page in the template. In code that reads the component, for example through viewChild, rename it by hand."
+			"step": "Rename currentPage to page in the template. The health check reads .html files and the template of a component; rename it by hand in stories and in test render(...) calls. In code that reads the component, for example through viewChild, rename it by hand."
 		},
 		{
 			"id": "edges-disabled",
