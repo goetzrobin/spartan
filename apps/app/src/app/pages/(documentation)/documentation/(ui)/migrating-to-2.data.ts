@@ -1735,7 +1735,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 			brain: '@spartan-ng/brain/pagination-next',
 			helm: '@spartan-ng/helm/pagination-next',
 		},
-		healthChecks: [],
+		healthChecks: ['Pagination page'],
 		rows: [
 			{
 				id: 'edges-disabled',
@@ -1794,6 +1794,16 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				step: 'Read the label from settings, for example settings.nextLabel() instead of nextLabel(), and on hlm-pagination-next settings.nextLabel() instead of text().',
 			},
 			{
+				id: 'current-page',
+				kind: 'input',
+				lib: 'helm',
+				from: 'currentPage on hlm-numbered-pagination and hlm-numbered-pagination-query-params',
+				to: 'page',
+				by: 'script',
+				note: 'The same name as on nav[hlmPagination].',
+				step: 'Rename currentPage to page in the template. In code that reads the component, for example through viewChild, rename it by hand.',
+			},
+			{
 				id: 'config-token',
 				kind: 'symbol',
 				lib: 'helm',
@@ -1828,7 +1838,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				from: 'the page binds only with [(currentPage)] on the numbered paginations',
 				to: 'nav[hlmPagination] is a form control: ngModel, formControl and a signal forms [formField] bind the page, a disabled form control disables every control, and leaving the pagination marks it touched',
 				by: 'nothing',
-				note: "New, as ng-primitives' pagination in forms. The numbered paginations keep [(currentPage)].",
+				note: "New, as ng-primitives' pagination in forms. The numbered paginations bind [(page)].",
 			},
 			{
 				id: 'page-button',
@@ -1862,9 +1872,9 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				kind: 'behaviour',
 				lib: 'helm',
 				from: 'an out-of-range currentPage is corrected inside a computed signal, while the pages are rendered',
-				to: 'an out-of-range currentPage is corrected when currentPage, itemsPerPage or totalItems change, and when a page size is chosen',
+				to: 'an out-of-range page is corrected when page, itemsPerPage or totalItems change, and when a page size is chosen',
 				by: 'nothing',
-				note: 'The same pages and the same corrected currentPage; the correction no longer writes a signal while another one is being computed.',
+				note: 'The same pages and the same corrected page; the correction no longer writes a signal while another one is being computed.',
 			},
 			{
 				id: 'boolean-and-number-inputs',

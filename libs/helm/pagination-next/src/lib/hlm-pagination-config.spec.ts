@@ -41,7 +41,7 @@ class InnerConfig {}
 			<hlm-pagination-last [text]="unset()" [aria-label]="unset()" />
 		</nav>
 		<hlm-numbered-pagination
-			[currentPage]="1"
+			[page]="1"
 			[itemsPerPage]="10"
 			[totalItems]="30"
 			[totalItemsLabel]="unset()"
@@ -53,7 +53,7 @@ class InnerConfig {}
 			[pageSizeAriaLabel]="unset()"
 		/>
 		<hlm-numbered-pagination-query-params
-			[currentPage]="1"
+			[page]="1"
 			[itemsPerPage]="10"
 			[totalItems]="30"
 			[totalItemsLabel]="unset()"

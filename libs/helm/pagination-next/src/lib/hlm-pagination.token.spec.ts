@@ -26,7 +26,7 @@ class HlmMockLinks {}
 	imports: [HlmNumberedPagination],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<hlm-numbered-pagination [currentPage]="2" [itemsPerPage]="10" [totalItems]="50" />
+		<hlm-numbered-pagination [page]="2" [itemsPerPage]="10" [totalItems]="50" />
 	`,
 })
 class HlmMockNumbered {}
@@ -37,7 +37,7 @@ class HlmMockNumbered {}
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
 		<hlm-numbered-pagination
-			[currentPage]="2"
+			[page]="2"
 			[itemsPerPage]="10"
 			[totalItems]="50"
 			totalItemsLabel="elementi"
@@ -56,7 +56,7 @@ class HlmMockNumberedOverrides {}
 	imports: [HlmNumberedPaginationQueryParams],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<hlm-numbered-pagination-query-params [currentPage]="2" [itemsPerPage]="10" [totalItems]="50" />
+		<hlm-numbered-pagination-query-params [page]="2" [itemsPerPage]="10" [totalItems]="50" />
 	`,
 })
 class HlmMockNumberedQueryParams {}

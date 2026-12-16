@@ -12,7 +12,7 @@ import { provideHlmPaginationConfig } from './hlm-pagination.token';
 	imports: [HlmNumberedPagination],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<hlm-numbered-pagination [(currentPage)]="page" [(itemsPerPage)]="pageSize" [totalItems]="100" />
+		<hlm-numbered-pagination [(page)]="page" [(itemsPerPage)]="pageSize" [totalItems]="100" />
 	`,
 })
 class NumberedPaginationHost {
@@ -25,12 +25,7 @@ class NumberedPaginationHost {
 	imports: [HlmNumberedPagination],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<hlm-numbered-pagination
-			[(currentPage)]="page"
-			[(itemsPerPage)]="pageSize"
-			[totalItems]="100"
-			[showEdges]="showEdges()"
-		/>
+		<hlm-numbered-pagination [(page)]="page" [(itemsPerPage)]="pageSize" [totalItems]="100" [showEdges]="showEdges()" />
 	`,
 })
 class EdgesToggleHost {
@@ -45,10 +40,10 @@ class EdgesToggleHost {
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
 		<div data-testid="first">
-			<hlm-numbered-pagination [(currentPage)]="page" [(itemsPerPage)]="pageSize" [totalItems]="100" />
+			<hlm-numbered-pagination [(page)]="page" [(itemsPerPage)]="pageSize" [totalItems]="100" />
 		</div>
 		<div data-testid="second">
-			<hlm-numbered-pagination [(currentPage)]="page" [(itemsPerPage)]="pageSize" [totalItems]="100" />
+			<hlm-numbered-pagination [(page)]="page" [(itemsPerPage)]="pageSize" [totalItems]="100" />
 		</div>
 	`,
 })
@@ -62,8 +57,8 @@ class SharedPageHost {
 	imports: [HlmNumberedPagination, HlmNumberedPaginationQueryParams],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<hlm-numbered-pagination [(currentPage)]="page" [(itemsPerPage)]="pageSize" [totalItems]="100" />
-		<hlm-numbered-pagination-query-params [currentPage]="page()" [(itemsPerPage)]="pageSize" [totalItems]="100" />
+		<hlm-numbered-pagination [(page)]="page" [(itemsPerPage)]="pageSize" [totalItems]="100" />
+		<hlm-numbered-pagination-query-params [page]="page()" [(itemsPerPage)]="pageSize" [totalItems]="100" />
 	`,
 })
 class BothPaginationsHost {
@@ -78,7 +73,7 @@ class BothPaginationsHost {
 	template: `
 		<hlm-numbered-pagination-query-params
 			link="/items"
-			[currentPage]="1"
+			[page]="1"
 			[(itemsPerPage)]="pageSize"
 			[totalItems]="totalItems()"
 		/>
@@ -97,7 +92,7 @@ class QueryParamsPaginationHost {
 	encapsulation: ViewEncapsulation.ShadowDom,
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<hlm-numbered-pagination [(currentPage)]="page" [(itemsPerPage)]="pageSize" [totalItems]="totalItems()" />
+		<hlm-numbered-pagination [(page)]="page" [(itemsPerPage)]="pageSize" [totalItems]="totalItems()" />
 	`,
 })
 class ShadowPaginationHost {

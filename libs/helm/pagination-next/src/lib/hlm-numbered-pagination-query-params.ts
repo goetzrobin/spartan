@@ -121,7 +121,7 @@ const DEFAULT_PAGE_SIZES: readonly number[] = [10, 20, 50, 100];
 })
 export class HlmNumberedPaginationQueryParams implements OnChanges {
 	/** The current page, read from the `page` query parameter by the app. A page out of range is corrected. */
-	public readonly currentPage = model.required<number>();
+	public readonly page = model.required<number>();
 	/** The path of the page links. */
 	public readonly link = input<string>('.');
 	/** The number of items on a page. */
@@ -161,7 +161,7 @@ export class HlmNumberedPaginationQueryParams implements OnChanges {
 	protected readonly _pageSizes = computed(() => hlmPaginationPageSizes(this.pageSizes(), this.itemsPerPage()));
 	protected readonly _pageCount = computed(() => hlmPaginationPageCount(this.totalItems(), this.itemsPerPage()));
 	protected readonly _page = computed(() =>
-		hlmPaginationCorrectPage(this.totalItems(), this.itemsPerPage(), this.currentPage()),
+		hlmPaginationCorrectPage(this.totalItems(), this.itemsPerPage(), this.page()),
 	);
 	protected readonly _showPrevious = computed(
 		() => this.showEdges() && hlmPaginationEdgeShown('previous', this._page(), this._pageCount(), this.edgesAtLimit()),
@@ -179,7 +179,7 @@ export class HlmNumberedPaginationQueryParams implements OnChanges {
 	}
 
 	ngOnChanges(changes: SimpleChanges<HlmNumberedPaginationQueryParams>): void {
-		if (changes.currentPage !== undefined || changes.itemsPerPage !== undefined || changes.totalItems !== undefined) {
+		if (changes.page !== undefined || changes.itemsPerPage !== undefined || changes.totalItems !== undefined) {
 			this._correctPage();
 		}
 	}
@@ -195,6 +195,6 @@ export class HlmNumberedPaginationQueryParams implements OnChanges {
 
 	private _correctPage(): void {
 		const corrected = untracked(() => this._page());
-		if (corrected !== untracked(() => this.currentPage())) this.currentPage.set(corrected);
+		if (corrected !== untracked(() => this.page())) this.page.set(corrected);
 	}
 }

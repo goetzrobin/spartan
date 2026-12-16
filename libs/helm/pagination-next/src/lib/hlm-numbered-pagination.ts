@@ -63,7 +63,7 @@ const DEFAULT_PAGE_SIZES: readonly number[] = [10, 20, 50, 100];
 				[page]="_page()"
 				[pageCount]="_pageCount()"
 				[disabled]="disabled()"
-				(pageChange)="currentPage.set($event)"
+				(pageChange)="page.set($event)"
 			>
 				<ul hlmPaginationContent>
 					@if (_showPrevious()) {
@@ -108,7 +108,7 @@ const DEFAULT_PAGE_SIZES: readonly number[] = [10, 20, 50, 100];
 })
 export class HlmNumberedPagination implements OnChanges {
 	/** The current page. A page outside the range of pages is corrected to the nearest page. */
-	public readonly currentPage = model.required<number>();
+	public readonly page = model.required<number>();
 	/** The number of items on a page. */
 	public readonly itemsPerPage = model.required<number>();
 	/** The number of items in the collection. */
@@ -146,7 +146,7 @@ export class HlmNumberedPagination implements OnChanges {
 	protected readonly _pageSizes = computed(() => hlmPaginationPageSizes(this.pageSizes(), this.itemsPerPage()));
 	protected readonly _pageCount = computed(() => hlmPaginationPageCount(this.totalItems(), this.itemsPerPage()));
 	protected readonly _page = computed(() =>
-		hlmPaginationCorrectPage(this.totalItems(), this.itemsPerPage(), this.currentPage()),
+		hlmPaginationCorrectPage(this.totalItems(), this.itemsPerPage(), this.page()),
 	);
 	protected readonly _showPrevious = computed(
 		() => this.showEdges() && hlmPaginationEdgeShown('previous', this._page(), this._pageCount(), this.edgesAtLimit()),
@@ -160,7 +160,7 @@ export class HlmNumberedPagination implements OnChanges {
 	protected readonly _track = hlmPaginationTrack;
 
 	ngOnChanges(changes: SimpleChanges<HlmNumberedPagination>): void {
-		if (changes.currentPage !== undefined || changes.itemsPerPage !== undefined || changes.totalItems !== undefined) {
+		if (changes.page !== undefined || changes.itemsPerPage !== undefined || changes.totalItems !== undefined) {
 			this._correctPage();
 		}
 	}
@@ -172,6 +172,6 @@ export class HlmNumberedPagination implements OnChanges {
 
 	private _correctPage(): void {
 		const corrected = untracked(() => this._page());
-		if (corrected !== untracked(() => this.currentPage())) this.currentPage.set(corrected);
+		if (corrected !== untracked(() => this.page())) this.page.set(corrected);
 	}
 }

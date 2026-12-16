@@ -7,9 +7,9 @@ import { HlmNumberedPagination, HlmNumberedPaginationQueryParams, HlmPaginationI
 	imports: [HlmPaginationImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<hlm-numbered-pagination [currentPage]="1" [itemsPerPage]="10" [totalItems]="30" [showEdges]="options()?.value" />
+		<hlm-numbered-pagination [page]="1" [itemsPerPage]="10" [totalItems]="30" [showEdges]="options()?.value" />
 		<hlm-numbered-pagination-query-params
-			[currentPage]="1"
+			[page]="1"
 			[itemsPerPage]="10"
 			[totalItems]="30"
 			[showEdges]="options()?.value"

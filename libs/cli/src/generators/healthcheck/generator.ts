@@ -39,6 +39,7 @@ import { scrollAreaHealthcheck } from './healthchecks/hlm-scroll-area';
 import { selectHealthcheck } from './healthchecks/hlm-select';
 import { moduleImportsHealthcheck } from './healthchecks/module-imports';
 import { namingConventionHealthcheck } from './healthchecks/naming-conventions';
+import { paginationPageHealthcheck } from './healthchecks/pagination-page';
 import { popover2Healthcheck } from './healthchecks/popover-2';
 import { resizable2Healthcheck } from './healthchecks/resizable-2';
 import { scaffoldIntegrityHealthcheck } from './healthchecks/scaffold-integrity';
@@ -95,6 +96,7 @@ export async function healthcheckGenerator(tree: Tree, options: HealthcheckGener
 		accordion2Healthcheck,
 		accordionMultipleHealthcheck,
 		dialogRoleHealthcheck,
+		paginationPageHealthcheck,
 		dataState2Healthcheck,
 		helmCopiesHealthcheck,
 		scaffoldIntegrityHealthcheck,
