@@ -2,8 +2,10 @@ import { type Tree, updateJson, workspaceRoot } from '@nx/devkit';
 import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
 import { join } from 'node:path';
 import { HealthcheckStatus } from '../healthchecks';
-import map from '../migrations/dialog-1x.json';
-import examples from '../migrations/examples/dialog-1x.json';
+import dialogMap from '../migrations/dialog-1x.json';
+import dialogExamples from '../migrations/examples/dialog-1x.json';
+import sheetExamples from '../migrations/examples/sheet-1x.json';
+import sheetMap from '../migrations/sheet-1x.json';
 import { runHealthcheck } from '../utils/runner';
 import { DIALOG_REF_ROW, dialogRefHealthcheck } from './dialog-ref';
 
@@ -39,7 +41,10 @@ describe('dialog reference healthcheck', () => {
 		tree.write(COMPONENT, `export class Example {}`);
 	});
 
-	it('reads its row from the migration map', () => {
+	it.each([
+		['dialog', dialogMap],
+		['sheet', sheetMap],
+	])('reads its row from the %s map', (_, map) => {
 		expect(map.rows.find((row) => row.id === DIALOG_REF_ROW)).toMatchObject({ by: 'script', example: 'root-ref' });
 	});
 
@@ -52,6 +57,11 @@ describe('dialog reference healthcheck', () => {
 		[
 			'<div brnDialog #d="brnDialog"><a (click)="x(); d.close( )"></a></div>',
 			'<div brnDialog #d="brnDialog"><a (click)="x(); d.api.close( )"></a></div>',
+		],
+		['<hlm-sheet #s></hlm-sheet>{{ s.open() }}', '<hlm-sheet #s="brnSheet"></hlm-sheet>{{ s.api.open() }}'],
+		[
+			'<hlm-sheet #s="hlmSheet" side="right"><a (click)="s.close()"></a></hlm-sheet>',
+			'<hlm-sheet #s="brnSheet" side="right"><a (click)="s.api.close()"></a></hlm-sheet>',
 		],
 		[
 			'<hlm-alert-dialog #ask><a (click)="ask.close()"></a><a (click)="ask.open()"></a></hlm-alert-dialog>',
@@ -66,19 +76,24 @@ describe('dialog reference healthcheck', () => {
 		expect(await fix(TEMPLATE)).toBe(after);
 	});
 
-	it('the 1.x and the 2.0 example compile with strict templates', async () => {
+	it('the 1.x and the 2.0 examples compile with strict templates', async () => {
 		const { performCompilation, readConfiguration } = await import('@angular/compiler-cli');
 		const { options } = readConfiguration(join(workspaceRoot, 'apps/app/tsconfig.json'));
 		const { diagnostics } = performCompilation({
-			rootNames: ['before', 'after'].map((which) =>
-				join(workspaceRoot, `apps/app/src/migration-examples/dialog/root-ref.${which}.ts`),
+			rootNames: ['dialog', 'sheet'].flatMap((component) =>
+				['before', 'after'].map((which) =>
+					join(workspaceRoot, `apps/app/src/migration-examples/${component}/root-ref.${which}.ts`),
+				),
 			),
 			options: { ...options, noEmit: true, composite: false, strictTemplates: true },
 		});
 		expect(diagnostics.map(({ messageText }) => messageText)).toEqual([]);
 	});
 
-	it('rewrites the calls of the example; the imports are not its work', async () => {
+	it.each([
+		['dialog', dialogExamples],
+		['sheet', sheetExamples],
+	])('rewrites the calls of the %s example; the imports are not its work', async (_, examples) => {
 		const { before, after } = examples['root-ref'];
 		tree.write(COMPONENT, before);
 
@@ -86,11 +101,28 @@ describe('dialog reference healthcheck', () => {
 	});
 
 	it.each([
+		[
+			'the sheet close of the 1.x docs, whose result the closed output emits',
+			'<hlm-sheet #s><a (click)="s.close({})"></a></hlm-sheet>',
+		],
 		['a close with a result', '<hlm-dialog #d><a (click)="d.close(1)"></a></hlm-dialog>'],
 		['a reference that is passed on', '<hlm-dialog #d><a (click)="d.close(); x(d)"></a></hlm-dialog>'],
 		['two references with one name', '<hlm-dialog #d></hlm-dialog><a #d (click)="d.close()"></a>'],
 	])('reports %s and leaves it alone', async (_, template) => {
 		await expectReported(template);
+	});
+
+	it.each([
+		['hlm-dialog', 'brnDialog'],
+		['hlm-sheet', 'brnSheet'],
+		['hlm-alert-dialog', 'brnAlertDialog'],
+	])('names the directive of <%s> in the message', async (element, directive) => {
+		tree.write(TEMPLATE, `<${element} #root><a (click)="root.close(1)"></a></${element}>`);
+		const details = (await run()).issues?.[0].details ?? '';
+		const named = new Set(details.match(/brn\w+/g));
+
+		expect(named).toEqual(new Set([directive]));
+		expect(details).toContain(`write \`#root="${directive}"\`, and call \`root.api.open()\` and \`root.api.close()\``);
 	});
 
 	it('reports a reference that the class reads', async () => {

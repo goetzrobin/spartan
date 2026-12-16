@@ -131,6 +131,17 @@ describe('popover 2.0 healthcheck', () => {
 		expect(fixed).toContain(`(click)="pop.popover.open()"`);
 	});
 
+	it.each(['hlm-popover', 'brn-popover', 'div hlmPopover', 'div brnPopover'])(
+		'leaves the calls of a bare reference on <%s> alone: it is the element, in 1.x too',
+		async (root) => {
+			const template = `<${root} #pop></${root.split(' ')[0]}><button (click)="pop.open()"></button>`;
+			tree.write(FILE, template);
+
+			expect((await run()).status).toBe(HealthcheckStatus.Success);
+			expect(await fix()).toBe(template);
+		},
+	);
+
 	describe('the <hlm-popover> element', () => {
 		it('keeps the element of a root and rewrites its inputs and outputs', async () => {
 			tree.write(
@@ -199,7 +210,7 @@ describe('popover 2.0 healthcheck', () => {
 
 	it('reports what needs a decision and does not touch it', async () => {
 		const template = `
-			<brn-popover #pop [state]="state()" (stateChanged)="changed($event)" (closed)="done($event)" autoFocus="false" role="menu">
+			<brn-popover #pop="brnPopover" [state]="state()" (stateChanged)="changed($event)" (closed)="done($event)" autoFocus="false" role="menu">
 				<ng-template brnPopoverContent [context]="data"></ng-template>
 				<div *brnPopoverContent="let ctx"><button (click)="ctx.close('saved')"></button></div>
 			</brn-popover>

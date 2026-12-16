@@ -127,8 +127,8 @@ export function findPopoverMigrations(text: string): PopoverFinding[] {
 			if (TRIGGER_FOR[name]) add(TRIGGER_FOR[name], attribute.start, raw);
 
 			if (root) {
-				if (kind === 'ref' && (value === null || value === 'brnPopover' || value === 'hlmPopover')) {
-					refs.set(name, value === 'hlmPopover' || (value === null && helmRoot) ? 'helm' : 'brain');
+				if (kind === 'ref' && (value === 'brnPopover' || value === 'hlmPopover')) {
+					refs.set(name, value === 'hlmPopover' ? 'helm' : 'brain');
 				}
 				if (name === 'offsetX' && kind !== 'output')
 					add('root-offset-x', attribute.start, raw, [rename(attribute, 'alignOffset')]);

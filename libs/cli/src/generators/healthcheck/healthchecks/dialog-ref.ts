@@ -10,21 +10,29 @@ import { type Primitive, visitDialogFiles } from './dialog-role';
 export const DIALOG_REF_ROW = 'root-ref';
 
 const SKIP_REASON =
-	'Runs once @spartan-ng/brain is 2.0 or later, or on files that import dialog-next or alert-dialog-next: ' +
+	'Runs once @spartan-ng/brain is 2.0 or later, or on files that import dialog-next, sheet-next or alert-dialog-next: ' +
 	'the 1.x dialog has open and close itself.';
 
 /** The 1.x names that a reference can have, each with the 2.0 directive that has the api. */
 const EXPORTS: ReadonlyMap<string, { primitive: Primitive; directive: string }> = new Map([
 	['hlmDialog', { primitive: 'dialog', directive: 'brnDialog' }],
 	['brnDialog', { primitive: 'dialog', directive: 'brnDialog' }],
+	['hlmSheet', { primitive: 'sheet', directive: 'brnSheet' }],
+	['brnSheet', { primitive: 'sheet', directive: 'brnSheet' }],
 	['hlmAlertDialog', { primitive: 'alert-dialog', directive: 'brnAlertDialog' }],
 	['brnAlertDialog', { primitive: 'alert-dialog', directive: 'brnAlertDialog' }],
 ]);
 /** The 1.x components: a reference without a value is their instance. On a directive it is the element. */
 const COMPONENTS: ReadonlyMap<string, string> = new Map([
 	['hlm-dialog', 'hlmDialog'],
+	['hlm-sheet', 'hlmSheet'],
 	['hlm-alert-dialog', 'hlmAlertDialog'],
 ]);
+
+interface RefFinding extends MigrationFinding {
+	name: string;
+	directive: string;
+}
 
 const escaped = (name: string) => name.replace(/\$/g, '\\$&');
 
@@ -42,10 +50,10 @@ export function findDialogRefs(
 	text: string,
 	code: string | null,
 	primitives: readonly Primitive[],
-): MigrationFinding[] {
+): RefFinding[] {
 	const template = templateTextOf(file, text);
 	return scanTemplateTags(template).flatMap((tag) =>
-		tag.attributes.flatMap((attribute): MigrationFinding[] => {
+		tag.attributes.flatMap((attribute): RefFinding[] => {
 			if (attribute.kind !== 'ref') return [];
 			const { name, value, raw, start, end } = attribute;
 			const target = EXPORTS.get(value ?? COMPONENTS.get(tag.name) ?? '');
@@ -57,7 +65,8 @@ export function findDialogRefs(
 
 			const isPlain = (index: number) => /^\.(?:open|close)\(\s*\)/.test(template.slice(index + name.length));
 			const isReadInClass = code === null || new RegExp(`(['"\`])${escaped(name)}\\1`).test(code);
-			const finding = { row: DIALOG_REF_ROW, line: lineOf(text, start), found: raw };
+			const { directive } = target;
+			const finding = { row: DIALOG_REF_ROW, line: lineOf(text, start), found: raw, name, directive };
 			if (isReadInClass || !mentions.every(isPlain)) return [finding];
 
 			const edits: Edit[] = mentions.map((index) => ({
@@ -65,12 +74,12 @@ export function findDialogRefs(
 				end: index + name.length,
 				text: '.api',
 			}));
-			return [{ ...finding, edits: [{ start, end, text: `#${name}="${target.directive}"` }, ...edits] }];
+			return [{ ...finding, edits: [{ start, end, text: `#${name}="${directive}"` }, ...edits] }];
 		}),
 	);
 }
 
-function visitDialogRefs(tree: Tree, visit: (file: string, contents: string, findings: MigrationFinding[]) => void) {
+function visitDialogRefs(tree: Tree, visit: (file: string, contents: string, findings: RefFinding[]) => void) {
 	return visitDialogFiles(tree, (file, contents, primitives) => {
 		visit(file, contents, findDialogRefs(file, contents, componentOf(tree, file), primitives));
 	});
@@ -80,16 +89,16 @@ export const dialogRefHealthcheck: Healthcheck = {
 	name: 'Dialog references',
 	detect(tree, failure, skip) {
 		const applies = visitDialogRefs(tree, (file, _, findings) => {
-			for (const { line, found, edits } of findings) {
+			for (const { line, found, edits, name, directive } of findings) {
 				if (edits === undefined) {
 					failure(
-						`${file}:${line} ${found}: a reference to a 2.0 dialog root has no open and close of its own. They are on the api of the brain directive. Fix: write \`="brnDialog"\` after the reference, or \`="brnAlertDialog"\` for an alert dialog, and call \`api.open()\` and \`api.close()\` on it [${DIALOG_REF_ROW}].`,
+						`${file}:${line} ${found}: a reference to a 2.0 root has no open and close of its own. They are on the api of \`${directive}\`. Fix: write \`#${name}="${directive}"\`, and call \`${name}.api.open()\` and \`${name}.api.close()\` [${DIALOG_REF_ROW}].`,
 						HealthcheckSeverity.Error,
 						false,
 					);
 				} else {
 					failure(
-						`${file}:${line} ${found}: a reference to a 2.0 dialog root has no open and close of its own. They are on the api of the brain directive. Fix: accept the fix that \`nx g @spartan-ng/cli:healthcheck\` offers [${DIALOG_REF_ROW}].`,
+						`${file}:${line} ${found}: a reference to a 2.0 root has no open and close of its own. They are on the api of \`${directive}\`. Fix: accept the fix that \`nx g @spartan-ng/cli:healthcheck\` offers [${DIALOG_REF_ROW}].`,
 						HealthcheckSeverity.Error,
 						true,
 					);

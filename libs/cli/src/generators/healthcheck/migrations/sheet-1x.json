@@ -76,6 +76,17 @@
 			"note": "<hlm-sheet> and <brn-sheet> keep working. The root creates its backdrop itself when it opens. Use <ng-container hlmSheet>. It adds no element to the page. <hlm-sheet> works too, but it adds one extra element around its content. That element can change a flex or grid layout."
 		},
 		{
+			"id": "root-ref",
+			"kind": "api",
+			"lib": "both",
+			"from": "#ref on <hlm-sheet>, #ref=\"hlmSheet\" or #ref=\"brnSheet\", with ref.open() and ref.close()",
+			"to": "#ref=\"brnSheet\", with ref.api.open() and ref.api.close()",
+			"by": "script",
+			"note": "The helm root is a directive without members now, so #ref alone is the element. The brain directive on the same element has the api.",
+			"step": "Name the brain directive in the reference and call open and close on its api. The health check makes this change when the template only calls ref.open() and ref.close(). It reports the other places, for example a reference that viewChild reads or a close with a result such as ref.close({}).",
+			"example": "root-ref"
+		},
+		{
 			"id": "overlay-part",
 			"kind": "export",
 			"lib": "both",

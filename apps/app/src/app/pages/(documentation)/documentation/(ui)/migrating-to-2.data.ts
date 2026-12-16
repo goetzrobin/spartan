@@ -4821,6 +4821,22 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				step: 'Write side="top" on the content of a sheet that names no side to keep the 1.x placement, or side="right" to take the new default on purpose. What the health check cannot write stays reported until it is resolved, or until migrate-sheet-side is run by hand, which records the rewrite as applied. Where a trigger of the sheet names a side, follow trigger-side first.',
 			},
 			{
+				id: 'root-ref',
+				kind: 'api',
+				lib: 'both',
+				from: '#ref on <hlm-sheet>, #ref="hlmSheet" or #ref="brnSheet", with ref.open() and ref.close()',
+				to: '#ref="brnSheet", with ref.api.open() and ref.api.close()',
+				by: 'script',
+				note: 'The helm root is a directive without members now, so #ref alone is the element. The brain directive on the same element has the api.',
+				step: 'Name the brain directive in the reference and call open and close on its api. The health check makes this change when the template only calls ref.open() and ref.close(). It reports the other places, for example a reference that viewChild reads or a close with a result such as ref.close({}).',
+				example: {
+					before:
+						'import { ChangeDetectionStrategy, Component } from \'@angular/core\';\nimport { HlmSheetImports } from \'@spartan-ng/helm/sheet\';\n\n@Component({\n\tselector: \'spartan-sheet-root-ref\',\n\timports: [HlmSheetImports],\n\tchangeDetection: ChangeDetectionStrategy.OnPush,\n\ttemplate: `\n\t\t<hlm-sheet #sheet="hlmSheet">\n\t\t\t<hlm-sheet-content *hlmSheetPortal>\n\t\t\t\t<h3 hlmSheetTitle>Profile</h3>\n\t\t\t\t<button (click)="sheet.close()">Done</button>\n\t\t\t</hlm-sheet-content>\n\t\t</hlm-sheet>\n\t\t<button (click)="sheet.open()">Edit</button>\n\t`,\n})\nexport class SheetRootRef {}\n',
+					after:
+						'import { ChangeDetectionStrategy, Component } from \'@angular/core\';\nimport { HlmSheetImports } from \'@spartan-ng/helm/sheet-next\';\n\n@Component({\n\tselector: \'spartan-sheet-root-ref\',\n\timports: [HlmSheetImports],\n\tchangeDetection: ChangeDetectionStrategy.OnPush,\n\ttemplate: `\n\t\t<hlm-sheet #sheet="brnSheet">\n\t\t\t<hlm-sheet-content *hlmSheetPortal>\n\t\t\t\t<h3 hlmSheetTitle>Profile</h3>\n\t\t\t\t<button (click)="sheet.api.close()">Done</button>\n\t\t\t</hlm-sheet-content>\n\t\t</hlm-sheet>\n\t\t<button (click)="sheet.api.open()">Edit</button>\n\t`,\n})\nexport class SheetRootRef {}\n',
+				},
+			},
+			{
 				id: 'brain-content-portal',
 				kind: 'selector',
 				lib: 'brain',
