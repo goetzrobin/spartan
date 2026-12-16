@@ -4,7 +4,7 @@ export interface TemplateAncestor {
 	name: string;
 	/** The opening tag as written. */
 	written: string;
-	/** Undefined when `scanTemplateTags` cannot read the tag, for example with a value that has no quotes. */
+	/** Undefined when `scanTemplateTags` cannot read the tag, for example without white space between two attributes. */
 	tag: TemplateTag | undefined;
 }
 

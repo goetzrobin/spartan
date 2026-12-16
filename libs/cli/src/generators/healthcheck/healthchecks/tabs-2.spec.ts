@@ -123,11 +123,31 @@ describe('tabs activation mode healthcheck', () => {
 				'<div brnTabs="a"><img src="a.png"><input [x]="1 > 0"><div brnTabsList></div></div>',
 				'<div brnTabs="a"><img src="a.png"><input [x]="1 > 0"><div brnTabsList activateOnFocus></div></div>',
 			],
+			[
+				'silent tabs with a list that has a value without quotes',
+				'<hlm-tabs><hlm-tabs-list id=a></hlm-tabs-list></hlm-tabs>',
+				'<hlm-tabs><hlm-tabs-list activateOnFocus id=a></hlm-tabs-list></hlm-tabs>',
+			],
+			[
+				'manual tabs with a list that has a value without quotes',
+				'<hlm-tabs activationMode="manual"><hlm-tabs-list id=a/><hlm-tabs-list /></hlm-tabs>',
+				'<hlm-tabs><hlm-tabs-list [activateOnFocus]="false" id=a/><hlm-tabs-list [activateOnFocus]="false" /></hlm-tabs>',
+			],
+			[
+				'tabs with a mode without quotes',
+				'<hlm-tabs tab=one activationMode=manual><div brnTabsList></div></hlm-tabs>',
+				'<hlm-tabs tab=one><div brnTabsList [activateOnFocus]="false"></div></hlm-tabs>',
+			],
+			[
+				'inner tabs with a value without quotes',
+				'<hlm-tabs><hlm-tabs tab=one activationMode="manual"><hlm-tabs-list /></hlm-tabs><hlm-tabs-list /></hlm-tabs>',
+				'<hlm-tabs><hlm-tabs tab=one><hlm-tabs-list [activateOnFocus]="false" /></hlm-tabs><hlm-tabs-list activateOnFocus /></hlm-tabs>',
+			],
 		])('of %s by the nesting of the elements', async (_, before, after) => {
 			expect(await rewrite(before)).toBe(after);
 		});
 
-		it.each(['<hlm-tabs tab=one activationMode="manual">', '<hlm-tabs tab=one>', '<div brnTabs=one>'])(
+		it.each(['<hlm-tabs tab="one"activationMode="manual">', '<hlm-tabs tab="one"id="a">', '<div brnTabs="one"id="a">'])(
 			'and reports the list of inner tabs it cannot read: %s',
 			async (inner) => {
 				const template = (mode: string, says: string) =>

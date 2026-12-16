@@ -33,6 +33,8 @@ describe('accordion multiple healthcheck', () => {
 		['<hlm-accordion type="multiple" class="w-full">', '<hlm-accordion multiple class="w-full">'],
 		['<hlm-accordion type="single" class="w-full">', '<hlm-accordion class="w-full">'],
 		['<brn-accordion type="multiple">', '<brn-accordion multiple>'],
+		['<hlm-accordion id=a type=multiple>', '<hlm-accordion id=a multiple>'],
+		['<hlm-accordion id=a type=single/>', '<hlm-accordion id=a/>'],
 		[`<div brnAccordion type='single'>`, '<div brnAccordion>'],
 		['<section type="multiple" hlmAccordion>', '<section multiple hlmAccordion>'],
 		[`<div brnAccordion [type]="'multiple'">`, '<div brnAccordion multiple>'],

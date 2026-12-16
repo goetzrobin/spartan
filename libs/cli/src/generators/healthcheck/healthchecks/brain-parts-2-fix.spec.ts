@@ -488,6 +488,11 @@ describe('brain part names healthcheck, what --fix writes', () => {
 		});
 	});
 
+	it('rewrites an attribute without quotes', async () => {
+		expect(await fixed(`<div brnTabsContent=a></div>\n`, HTML)).toBe(`<div brnTabsPanel value=a></div>\n`);
+		expect(await reported()).toEqual([]);
+	});
+
 	describe('reports without a rewrite (4)', () => {
 		it.each([
 			['a re-export', `export { BrnTabsContent } from '@spartan-ng/brain/tabs';`, 'BrnTabsContent in a re-export'],
@@ -528,8 +533,8 @@ describe('brain part names healthcheck, what --fix writes', () => {
 			);
 		});
 
-		it('an attribute without quotes', async () => {
-			const html = `<div brnTabsContent=a></div>\n`;
+		it('an attribute without quotes in a tag it cannot read', async () => {
+			const html = `<div id="a"class="b" brnTabsContent=a></div>\n`;
 			expect(await fixed(html, HTML)).toBe(html);
 			expect(await reported()).toEqual([expect.stringContaining(`${HTML}:1 brnTabsContent=a`)]);
 		});

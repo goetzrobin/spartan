@@ -215,17 +215,20 @@ function takesValue(tag: TemplateTag, attribute: TemplateAttribute): boolean {
 	return bound && !tag.attributes.some(({ name, kind }) => name === 'value' && (kind === 'plain' || kind === 'input'));
 }
 
-/** An attribute without quotes, which the template scanner does not read. */
+/** An attribute without quotes, in a tag that the template scanner does not read. */
 function unquotedParts(text: string, parts: readonly BrainPart[]): BrainPartFinding[] {
+	const read = new Set(scanTemplateTags(text).map((tag) => tag.start));
 	return parts.flatMap((part) =>
-		[...text.matchAll(new RegExp(`<[^<>]*\\s(brn${part.from}=[^\\s"'\`<>]+)`, 'g'))].map((match) => ({
-			start: match.index + match[0].length - match[1].length,
-			found: match[1],
-			what: 'has a value without quotes',
-			why: 'The health check reads only quoted values',
-			step: 'write the value in quotes, and run the health check again',
-			edits: [],
-		})),
+		[...text.matchAll(new RegExp(`<[^<>]*\\s(brn${part.from}=[^\\s"'\`<>]+)`, 'g'))]
+			.filter((match) => !read.has(match.index))
+			.map((match) => ({
+				start: match.index + match[0].length - match[1].length,
+				found: match[1],
+				what: 'has a value without quotes',
+				why: 'The health check cannot read this tag',
+				step: 'write white space between the attributes and the value in quotes, and run the health check again',
+				edits: [],
+			})),
 	);
 }
 

@@ -55,6 +55,14 @@ describe('popover 2.0 healthcheck', () => {
 		expect((await run()).status).toBe(HealthcheckStatus.Failure);
 	});
 
+	it('reads and changes inputs whose value has no quotes', async () => {
+		tree.write(FILE, '<div #pop=brnPopover brnPopover id=a offsetX=8 state=open></div><p (click)="pop.open()"></p>');
+
+		expect(await fix()).toBe(
+			'<div #pop=brnPopover brnPopover id=a alignOffset=8 [open]="true"></div><p (click)="pop.api.open()"></p>',
+		);
+	});
+
 	it('names the file, the line, the row and what to do', async () => {
 		tree.write(FILE, `<div>\n<div hlmPopover [closeOnOutsidePointerEvents]="true"></div>\n</div>`);
 
