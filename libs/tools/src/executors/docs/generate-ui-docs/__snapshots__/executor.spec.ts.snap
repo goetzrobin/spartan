@@ -1195,7 +1195,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "type": "boolean",
           },
         ],
-        "selector": "[hlmAlertDialog]",
+        "selector": "[hlmAlertDialog],hlm-alert-dialog",
       },
       "HlmAlertDialogAction": {
         "exportAs": "hlmAlertDialogAction",
@@ -7738,7 +7738,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "type": "boolean",
           },
         ],
-        "selector": "[hlmDialog]",
+        "selector": "[hlmDialog],hlm-dialog",
       },
       "HlmDialogClose": {
         "exportAs": "hlmDialogClose",
@@ -10256,7 +10256,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "type": "boolean",
           },
         ],
-        "selector": "[hlmHoverCard]",
+        "selector": "[hlmHoverCard],hlm-hover-card",
       },
       "HlmHoverCardContent": {
         "exportAs": "hlmHoverCardContent",
@@ -15300,7 +15300,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "type": "boolean",
           },
         ],
-        "selector": "[hlmPopover]",
+        "selector": "[hlmPopover],hlm-popover",
       },
       "HlmPopoverClose": {
         "exportAs": "hlmPopoverClose",
