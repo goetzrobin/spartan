@@ -127,6 +127,19 @@ describe('tabs activation mode healthcheck', () => {
 			expect(await rewrite(before)).toBe(after);
 		});
 
+		it.each(['<hlm-tabs tab=one activationMode="manual">', '<hlm-tabs tab=one>', '<div brnTabs=one>'])(
+			'and reports the list of inner tabs it cannot read: %s',
+			async (inner) => {
+				const template = (mode: string, says: string) =>
+					`<hlm-tabs${mode}>\n<p class=a><hlm-tabs-list${says} /></p>\n${inner}\n<hlm-tabs-list /></hlm-tabs>`;
+				tree.write(TEMPLATE, template(' activationMode="automatic"', ''));
+				expect(await fix()).toBe(template('', ' activateOnFocus'));
+				const report = await run();
+				expect(report.issues).toHaveLength(1);
+				expect(report.issues?.[0].details).toContain(`${TEMPLATE}:4 <hlm-tabs-list: `);
+			},
+		);
+
 		it('of no other template in the same file', async () => {
 			const file = (root: string, says: string) =>
 				`@Component({ template: '<hlm-tabs${root}><hlm-tabs-list${says} />' })\nclass A {}\n@Component({ template: '<hlm-tabs-list />' })\nclass B {}\n`;

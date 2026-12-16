@@ -13,7 +13,7 @@ import {
 } from '../utils/rewrite-files';
 import { bindsInput, lineOf, type TemplateAttribute, type TemplateTag } from '../utils/template-tags';
 import { templateTextsOf } from '../utils/template-text';
-import { elementsOf } from '../utils/template-tree';
+import { elementsOf, type TemplateAncestor } from '../utils/template-tree';
 import {
 	resolveTabsWrappers,
 	TABS_FOCUS_INPUT,
@@ -76,6 +76,11 @@ const SKIP_REASON =
 const markerOf = (tag: TemplateTag, part: TabsSelectors) =>
 	tag.attributes.find((attribute) => bindsInput(attribute) && part.attributes.has(attribute.name));
 const isPart = (tag: TemplateTag, part: TabsSelectors) => part.tags.has(tag.name) || markerOf(tag, part) !== undefined;
+/** Whether an element around a list is its tabs, or can be its tabs when its tag cannot be read. */
+const mayBePart = ({ name, written, tag }: TemplateAncestor, part: TabsSelectors) =>
+	tag === undefined
+		? part.tags.has(name) || [...part.attributes.keys()].some((attribute) => written.includes(attribute))
+		: isPart(tag, part);
 const inputOf = (tag: TemplateTag, part: TabsSelectors): string | null =>
 	part.tags.get(tag.name) ?? part.attributes.get(markerOf(tag, part)?.name ?? '') ?? null;
 const attributeOf = (tag: TemplateTag, name: string | null) =>
@@ -101,7 +106,8 @@ function removalOf(text: string, { start, end }: TemplateAttribute): TabsEdit {
  * `activationMode`, and selects by default; the 2.0 list says it, with `activateOnFocus`, and does not by
  * default. The tabs of a list are the nearest ones it is written in, in the same template. Each list that
  * says nothing gets what its tabs say. A bound mode, a mode without a list and a list that is not inside its
- * tabs are reported without an edit. `parts` adds the selectors of wrapper components.
+ * tabs, or is inside tabs whose tag cannot be read, are reported without an edit. `parts` adds the selectors
+ * of wrapper components.
  */
 export function findTabsActivationMigrations(
 	file: string,
@@ -113,7 +119,7 @@ export function findTabsActivationMigrations(
 	for (const { tag, ancestors } of templateTextsOf(file, text).flatMap(elementsOf)) {
 		if (isPart(tag, parts.roots)) listsOf.set(tag, []);
 		else if (isPart(tag, parts.lists) && inputOf(tag, parts.lists) !== null) {
-			const root = ancestors.find((ancestor) => listsOf.has(ancestor));
+			const root = ancestors.find((ancestor) => mayBePart(ancestor, parts.roots))?.tag;
 			(listsOf.get(root ?? tag) ?? alone).push(tag);
 		}
 	}
