@@ -64,8 +64,8 @@ not do what an upstream library does, each with the reason.
 11. **A zero-size close ends at the measurement** (`col-8`), in the same paint, where Base UI ends it one
     commit later. An initially open panel does not wait for its animations (`col-12`); only an open that
     happened does.
-12. **The root's `disabled` attribute stays**, next to `data-open`, `data-closed` and `data-disabled`, so 1.x
-    selectors on it keep matching. `data-state` is gone, as in Base UI (migration `collapsible-1x:data-state`).
+12. **The root has `data-disabled` and no `disabled` attribute** (`old-col-10`, migration
+    `collapsible-1x:root-disabled`), as in Base UI. `data-state` is gone too (migration `collapsible-1x:data-state`).
 13. **The trigger has only `data-panel-open` and `data-disabled`** (`ngcol-25`, `ngcol-26`), as Base UI's
     `Collapsible.Trigger`. ng-primitives also sets its open, closed and orientation attributes on the trigger.
 

@@ -548,9 +548,19 @@ describe('BrnCollapsible, the 1.x behaviour', () => {
 		await validate('open');
 	});
 
+	it('sets no disabled attribute on the root when the bound input is true, only data-disabled', async () => {
+		await render(
+			`<div brnCollapsible [disabled]="true" data-testid="root"><button brnCollapsibleTrigger>Trigger</button></div>`,
+			{ imports: [...BrnCollapsibleImports] },
+		);
+		expect(screen.getByTestId('root')).toHaveAttribute('data-disabled');
+		expect(screen.getByTestId('root')).not.toHaveAttribute('disabled');
+		expect(screen.getByRole('button', { name: 'Trigger' })).toHaveAttribute('disabled');
+	});
+
 	it('disabled adds correct aria attributes and prevents toggle [old-col-10]', async () => {
 		const { user, view, trigger } = await legacy(true);
-		expect(screen.getByTestId('root')).toHaveAttribute('disabled');
+		expect(screen.getByTestId('root')).toHaveAttribute('data-disabled');
 		expect(trigger).toHaveAttribute('disabled');
 		await validate('closed');
 		await user.click(trigger);

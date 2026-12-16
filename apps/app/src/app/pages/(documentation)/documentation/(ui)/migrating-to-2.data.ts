@@ -771,6 +771,16 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				step: 'On the collapsible and the content, replace [data-state=open] with [data-open] and [data-state=closed] with [data-closed] (Tailwind: data-open: and data-closed:). On the trigger, replace [data-state=open] with [data-panel-open] and [data-state=closed] with :not([data-panel-open]) (Tailwind: data-panel-open: and not-data-panel-open:).',
 			},
 			{
+				id: 'root-disabled',
+				kind: 'attribute',
+				lib: 'both',
+				from: 'a disabled collapsible has the disabled attribute on its root element',
+				to: 'the root element has data-disabled; only the trigger, a button, has disabled',
+				by: 'agent',
+				note: 'As Base UI. The root is usually a div, where disabled has no meaning in HTML. The disabled input stays. A disabled that is written in the template without a binding is still in the DOM, because Angular renders it.',
+				step: 'In CSS, tests and selectors that match the root, replace [disabled] with [data-disabled] (Tailwind: disabled: with data-disabled:).',
+			},
+			{
 				id: 'state-type',
 				kind: 'export',
 				lib: 'brain',

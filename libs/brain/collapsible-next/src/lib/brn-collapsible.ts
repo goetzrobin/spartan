@@ -55,7 +55,6 @@ import { nextBrnCollapsibleState } from './model/brn-collapsible-steps';
 		'[attr.data-open]': 'isOpen() ? "" : null',
 		'[attr.data-closed]': 'isOpen() ? null : ""',
 		'[attr.data-disabled]': 'disabled() ? "" : null',
-		'[attr.disabled]': 'disabled() ? true : undefined',
 		'[attr.data-orientation]': 'orientation()',
 		'[attr.data-starting-style]': 'startingStyle() ? "" : null',
 		'[attr.data-ending-style]': 'endingStyle() ? "" : null',
