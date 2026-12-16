@@ -1,6 +1,5 @@
 import type { Tree } from '@nx/devkit';
 import { type Healthcheck, HealthcheckSeverity } from '../healthchecks';
-import map from '../migrations/accordion-1x.json';
 import { visitRewrittenFiles } from '../utils/rewrite-files';
 import { bindsInput, lineOf, scanTemplateTags, type TemplateAttribute } from '../utils/template-tags';
 import { templateTextOf } from '../utils/template-text';
@@ -17,7 +16,6 @@ interface TypeFinding {
 	replacement: string | null;
 }
 
-const row = map.rows.find((candidate) => candidate.id === ACCORDION_MULTIPLE_ROW);
 const ROOT_TAGS = ['hlm-accordion', 'brn-accordion'];
 const ROOT_ATTRIBUTES = ['brnAccordion', 'hlmAccordion'];
 const REPLACEMENTS = new Map([
@@ -64,12 +62,19 @@ export const accordionMultipleHealthcheck: Healthcheck = {
 	detect(tree, failure, skip) {
 		const applies = visitRewrittenFiles(tree, 'accordion', (file, contents) => {
 			for (const { line, found, replacement } of findAccordionTypes(file, contents)) {
-				const how = replacement === null ? row?.step : 'The health check can make this change.';
-				failure(
-					`${file}:${line} ${found}: ${row?.note} ${how} [${ACCORDION_MULTIPLE_ROW}]`,
-					HealthcheckSeverity.Error,
-					replacement !== null,
-				);
+				if (replacement === null) {
+					failure(
+						`${file}:${line} ${found}: the 2.0 accordion has no type input. The true/false input multiple replaces it, as in Base UI. Fix: replace a bound \`[type]="x"\` with \`[multiple]="x === 'multiple'"\` [${ACCORDION_MULTIPLE_ROW}].`,
+						HealthcheckSeverity.Error,
+						false,
+					);
+				} else {
+					failure(
+						`${file}:${line} ${found}: the 2.0 accordion has no type input. The true/false input multiple replaces it, as in Base UI. Fix: accept the fix that \`nx g @spartan-ng/cli:healthcheck\` offers [${ACCORDION_MULTIPLE_ROW}].`,
+						HealthcheckSeverity.Error,
+						true,
+					);
+				}
 			}
 		});
 		if (!applies) skip(SKIP_REASON);

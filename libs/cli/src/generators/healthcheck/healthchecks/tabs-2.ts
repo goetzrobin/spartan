@@ -54,7 +54,6 @@ export interface TabsParts {
 export const TABS_ACTIVATION_ROW = 'activation-mode-default';
 export const TABS_WRAPPER_ROW = 'activation-mode-host-directive';
 
-const row = map.rows.find((candidate) => candidate.id === TABS_ACTIVATION_ROW);
 const wrapperRow = map.rows.find((candidate) => candidate.id === TABS_WRAPPER_ROW);
 const selectorsOf = (tags: string[], attributes: string[], input: string): TabsSelectors => ({
 	tags: new Map(tags.map((name) => [name, input])),
@@ -147,9 +146,14 @@ export function findTabsActivationMigrations(
 	return [...alone.filter(isSilent).map((list) => findingOf(list, parts.lists, null)), ...ofRoots];
 }
 
-export function describeTabsFinding(file: string, { line, found, edits, row: id }: TabsFinding): string {
-	const how = edits === null ? row?.step : 'The health check can make this change.';
-	return `${file}:${line} ${found}: ${row?.note} ${how} [${id}]`;
+/** Tabs the health check can rewrite. */
+function describeTabsFix(file: string, { line, found, row }: TabsFinding): string {
+	return `${file}:${line} ${found}: the 2.0 tabs select on focus only when their list has activateOnFocus. 1.x selected on focus by default, and activationMode on the tabs is gone. Fix: accept the fix that \`nx g @spartan-ng/cli:healthcheck\` offers [${row}].`;
+}
+
+/** Tabs a person has to decide about. */
+function describeTabsChoice(file: string, { line, found, row }: TabsFinding): string {
+	return `${file}:${line} ${found}: the 2.0 tabs select on focus only when their list has activateOnFocus. 1.x selected on focus by default, and activationMode on the tabs is gone. Fix: remove \`activationMode\` from the tabs and write on their list \`activateOnFocus\` to keep the 1.x behaviour, \`[activateOnFocus]="false"\` to take the 2.0 default, or \`[activateOnFocus]="mode === 'automatic'"\` for a bound mode [${row}].`;
 }
 
 /** A wrapper whose hostDirectives entry has to change: no template can do it. */
@@ -259,9 +263,7 @@ export function migrateTabsActivation(tree: Tree, always = false): { changed: st
 			tree.write(file, fixed);
 			changed.push(file);
 		}
-		reports.push(
-			...findings.filter(({ edits }) => edits === null).map((finding) => describeTabsFinding(file, finding)),
-		);
+		reports.push(...findings.filter(({ edits }) => edits === null).map((finding) => describeTabsChoice(file, finding)));
 	}
 	if (visit === 'visited') settleRewrite(tree, REWRITE, reports.length);
 	return { changed, reports };
@@ -273,7 +275,8 @@ export const tabs2Healthcheck: Healthcheck = {
 		const { visit, files, wrappers } = scanTabs(tree);
 		for (const { file, findings } of files) {
 			for (const finding of findings) {
-				failure(describeTabsFinding(file, finding), HealthcheckSeverity.Error, finding.edits !== null);
+				if (finding.edits === null) failure(describeTabsChoice(file, finding), HealthcheckSeverity.Error, false);
+				else failure(describeTabsFix(file, finding), HealthcheckSeverity.Error, true);
 			}
 		}
 		for (const wrapper of wrappers) failure(describeTabsWrapper(wrapper), HealthcheckSeverity.Error, false);

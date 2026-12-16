@@ -1,6 +1,5 @@
 import type { Tree } from '@nx/devkit';
 import { type Healthcheck, HealthcheckSeverity } from '../healthchecks';
-import map from '../migrations/pagination-1x.json';
 import { visitRewrittenFiles } from '../utils/rewrite-files';
 import { lineOf, scanTemplateTags } from '../utils/template-tags';
 import { templateTextOf } from '../utils/template-text';
@@ -15,7 +14,6 @@ interface PageFinding {
 	replacement: string;
 }
 
-const row = map.rows.find((candidate) => candidate.id === PAGINATION_PAGE_ROW);
 const TAGS = ['hlm-numbered-pagination', 'hlm-numbered-pagination-query-params'];
 const NAMES = new Map([
 	['currentPage', 'page'],
@@ -52,7 +50,7 @@ export const paginationPageHealthcheck: Healthcheck = {
 		const applies = visitRewrittenFiles(tree, 'pagination', (file, contents) => {
 			for (const { start, found } of findCurrentPages(file, contents)) {
 				failure(
-					`${file}:${lineOf(contents, start)} ${found}: ${row?.note} ${row?.step} [${PAGINATION_PAGE_ROW}]`,
+					`${file}:${lineOf(contents, start)} ${found}: the 2.0 numbered paginations have no currentPage input. The input is page now, the same name as on nav[hlmPagination]. Fix: accept the fix that \`nx g @spartan-ng/cli:healthcheck\` offers, and rename \`currentPage\` by hand in stories, in test \`render(...)\` calls and in code that reads the component [${PAGINATION_PAGE_ROW}].`,
 					HealthcheckSeverity.Error,
 					true,
 				);

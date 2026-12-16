@@ -1,7 +1,6 @@
 import type { Tree } from '@nx/devkit';
 import ts from 'typescript';
 import { type Healthcheck, HealthcheckSeverity } from '../healthchecks';
-import map from '../migrations/dialog-1x.json';
 import { importsRewrite, isRewriteReleased, visitRewrittenFiles } from '../utils/rewrite-files';
 import { lineOf, scanTemplateTags, type TemplateAttribute } from '../utils/template-tags';
 import { templateTextOf } from '../utils/template-text';
@@ -17,7 +16,6 @@ interface RoleFinding {
 	replacement: string | null;
 }
 
-const row = map.rows.find((candidate) => candidate.id === DIALOG_ROLE_ROW);
 /** Each primitive with the 1.x elements, attributes and services that are its own. */
 const PRIMITIVES = {
 	dialog: {
@@ -261,12 +259,20 @@ export const dialogRoleHealthcheck: Healthcheck = {
 	detect(tree, failure, skip) {
 		const applies = visitDialogFiles(tree, (file, contents, primitives) => {
 			for (const { start, found, replacement } of findDialogRoles(file, contents, primitives)) {
-				const how = replacement === null ? row?.step : 'The health check can make this change.';
-				failure(
-					`${file}:${lineOf(contents, start)} ${found}: ${row?.note} ${how} [${DIALOG_ROLE_ROW}]`,
-					HealthcheckSeverity.Error,
-					replacement !== null,
-				);
+				const line = lineOf(contents, start);
+				if (replacement === null) {
+					failure(
+						`${file}:${line} ${found}: the 2.0 dialogs have no role input or option. The role of the popup is dialogRole now, so a native role on the root element keeps its meaning. Fix: rename \`role\` to \`dialogRole\` where the object is an option of a dialog, and remove \`role\` from an alert dialog, which is always an alertdialog [${DIALOG_ROLE_ROW}].`,
+						HealthcheckSeverity.Error,
+						false,
+					);
+				} else {
+					failure(
+						`${file}:${line} ${found}: the 2.0 dialogs have no role input or option. The role of the popup is dialogRole now, so a native role on the root element keeps its meaning. Fix: accept the fix that \`nx g @spartan-ng/cli:healthcheck\` offers [${DIALOG_ROLE_ROW}].`,
+						HealthcheckSeverity.Error,
+						true,
+					);
+				}
 			}
 		});
 		if (!applies) skip(SKIP_REASON);

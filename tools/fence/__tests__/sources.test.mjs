@@ -33,7 +33,6 @@ const PENDING = {
 	'libs/brain/field-next/src/lib/brn-field-label.ts NATIVE_MISMATCH': FIELD_LABEL,
 	'libs/brain/field-next/src/lib/brn-field-label.ts NON_NATIVE_MISMATCH': FIELD_LABEL,
 	'libs/cli/src/generators/healthcheck/healthchecks/accordion-2.ts describeAccordionFinding(file, finding)': MAP_ROW,
-	'libs/cli/src/generators/healthcheck/healthchecks/tabs-2.ts describeTabsFinding(file, finding)': MAP_ROW,
 };
 
 // Messages built at runtime, so their text cannot be read here, with where they are checked instead.
