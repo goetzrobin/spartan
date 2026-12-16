@@ -12,7 +12,7 @@ import { BrnTooltip, BrnTooltipImports, createBrnTooltipHandle, provideBrnToolti
 			<span
 				brnTooltip
 				#tip="brnTooltip"
-				(openChangeDetails)="details.push(($event.open ? 'open ' : 'close ') + $event.reason + ' ' + $event.trigger)"
+				(openChangeDetails)="details.push(($event.open ? 'open ' : 'close ') + $event.reason + ' ' + $event.triggerId)"
 			>
 				<button brnTooltipTrigger id="a" delay="0" payload="Alpha" data-testid="a">A</button>
 				<button brnTooltipTrigger id="b" delay="0" payload="Beta" [disabled]="bDisabled()" data-testid="b">B</button>

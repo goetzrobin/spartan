@@ -28,7 +28,7 @@ export interface BrnPopoverChangeDetails {
 	readonly open: boolean;
 	readonly reason: BrnPopoverChangeReason;
 	readonly event: Event;
-	readonly trigger: BrnTriggerId | null;
+	readonly triggerId: BrnTriggerId | null;
 	cancel(): void;
 	allowPropagation(): void;
 	preventUnmountOnClose(): void;

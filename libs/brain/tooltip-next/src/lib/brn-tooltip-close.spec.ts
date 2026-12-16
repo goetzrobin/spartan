@@ -50,7 +50,7 @@ class Host {
 	public readonly completed: boolean[] = [];
 
 	public record(details: BrnTooltipChangeDetails): void {
-		this.details.push(`${details.open ? 'open' : 'close'} ${details.reason} ${details.trigger}`);
+		this.details.push(`${details.open ? 'open' : 'close'} ${details.reason} ${details.triggerId}`);
 		if (this.keep()) details.cancel();
 		if (this.propagate() && details.reason === 'escape-key') details.allowPropagation();
 	}
@@ -70,7 +70,7 @@ class Host {
 				[handle]="handle"
 				defaultOpen
 				defaultTriggerId="one"
-				(openChangeDetails)="details.push($event.reason + ' ' + $event.trigger)"
+				(openChangeDetails)="details.push($event.reason + ' ' + $event.triggerId)"
 			>
 				<span brnTooltipPopup *brnTooltipPortal data-testid="content">Text</span>
 			</span>

@@ -70,7 +70,7 @@ describe('BrnDialog when its trigger is removed', () => {
 			expect(find('dialog')).toBeNull();
 			expect(trigger.id).not.toBe('');
 			const closes = fixture.componentInstance.changes.filter((change) => !change.open);
-			expect(closes.map((change) => [change.reason, change.trigger])).toEqual([['none', trigger.id]]);
+			expect(closes.map((change) => [change.reason, change.triggerId])).toEqual([['none', trigger.id]]);
 			expect(trigger.isConnected).toBe(false);
 			expect(warn).not.toHaveBeenCalledWith(expect.stringContaining('NG0953'));
 			warn.mockRestore();

@@ -7,7 +7,7 @@ import { find, get, isOpen, moveOver, pointer, settle } from './brn-hover-card-t
 interface Change {
 	open: boolean;
 	reason: string;
-	trigger: string | null;
+	triggerId: string | null;
 	cancel(): void;
 }
 
@@ -189,8 +189,8 @@ describe('BrnHoverCard opened without a hover', () => {
 			await userEvent.keyboard('{Escape}');
 			await settle(fixture);
 			expect(find('content')).toBeNull();
-			expect(componentInstance.changes.map(({ open, reason, trigger }) => ({ open, reason, trigger }))).toEqual([
-				{ open: false, reason: 'escape-key', trigger: 'only' },
+			expect(componentInstance.changes.map(({ open, reason, triggerId }) => ({ open, reason, triggerId }))).toEqual([
+				{ open: false, reason: 'escape-key', triggerId: 'only' },
 			]);
 		});
 
@@ -305,8 +305,8 @@ describe('BrnHoverCard opened without a hover', () => {
 			await settle(fixture);
 			expect(find('content')).toBeNull();
 			expect(get('second').hasAttribute('data-popup-open')).toBe(false);
-			expect(componentInstance.changes.map(({ open, reason, trigger }) => ({ open, reason, trigger }))).toEqual([
-				{ open: false, reason: 'none', trigger: null },
+			expect(componentInstance.changes.map(({ open, reason, triggerId }) => ({ open, reason, triggerId }))).toEqual([
+				{ open: false, reason: 'none', triggerId: null },
 			]);
 		});
 	});

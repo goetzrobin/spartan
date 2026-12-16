@@ -15,7 +15,7 @@ import { backdrops, find, get, settle } from './brn-dialog-testing';
 			#dialog="brnDialog"
 			[modal]="modal()"
 			(openChangeDetails)="
-				changes.push($event.open + ':' + $event.reason + ':' + $event.trigger);
+				changes.push($event.open + ':' + $event.reason + ':' + $event.triggerId);
 				refuseClose() && !$event.open && $event.cancel()
 			"
 			(openChangeComplete)="completed.push($event)"

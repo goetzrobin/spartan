@@ -45,7 +45,7 @@ The file also calls `popupConformanceTests` and `dialogRootSharedTests`, listed 
 ### prop: onOpenChange
 
 6. `dlg-6` **reports no trigger when closing with an initial trigger id that is not mounted** (browser; covered)
-   brn-dialog-handles.spec.ts: "reports the id it was given when it closes". `openChangeDetails.trigger` is the id passed to `handle.open(id)`.
+   brn-dialog-handles.spec.ts: "reports the id it was given when it closes". `openChangeDetails.triggerId` is the id passed to `handle.open(id)`.
 7. `dlg-7` **calls onOpenChange with the reason for change when user clicks backdrop while the modal dialog is open** (browser; covered)
    brain: "closes on a press on the backdrop".
 8. `dlg-8` **calls onOpenChange with the reason for change when user clicks outside while the non-modal dialog is open** (browser; covered)
