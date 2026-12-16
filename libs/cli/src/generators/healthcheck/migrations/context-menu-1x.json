@@ -94,7 +94,7 @@
 			"from": "hlmDropdownMenu",
 			"to": "hlmContextMenuContent",
 			"by": "agent",
-			"note": "The content has the name of its own menu, as in shadcn. In 2.0 hlmDropdownMenu is the root of a dropdown menu.",
+			"note": "The content has the name of its own menu, as in shadcn. In 2.0 hlmDropdownMenu, with the class HlmDropdownMenu, is the root of a dropdown menu.",
 			"step": "Change the name when you move the content of the template into the menu. Delete the sideOffset of the content, see content-side-offset.",
 			"aliases": ["hlm-dropdown-menu"],
 			"toAliases": ["hlm-context-menu-content"]
@@ -106,7 +106,7 @@
 			"from": "hlmDropdownMenuSub",
 			"to": "hlmContextMenuSubContent",
 			"by": "agent",
-			"note": "The content of a submenu. In 2.0 hlmDropdownMenuSub and hlmContextMenuSub are the root of a submenu.",
+			"note": "The content of a submenu. In 2.0 the name without Content, hlmContextMenuSub, is the root of a submenu.",
 			"step": "Change the name when you move the content of the template into the menu.",
 			"aliases": ["hlm-dropdown-menu-sub"],
 			"toAliases": ["hlm-context-menu-sub-content"]
@@ -119,7 +119,7 @@
 			"to": "hlmContextMenuSubTrigger",
 			"by": "agent",
 			"note": "A submenu is a root, a trigger and content, too. The trigger takes no template.",
-			"step": "Wrap the trigger in <ng-container hlmContextMenuSub>. Replace hlmDropdownMenuItem and [hlmDropdownMenuSubTrigger]=\"template\" with hlmContextMenuSubTrigger. Move the hlm-dropdown-menu-sub of the template beside it as <hlm-context-menu-sub-content *hlmContextMenuPortal>. Use (openChange) on the submenu root for hlmDropdownMenuSubOpened and hlmDropdownMenuSubClosed.",
+			"step": "Wrap the trigger in <ng-container hlmContextMenuSub>. Replace hlmDropdownMenuItem and [hlmDropdownMenuSubTrigger]=\"template\" with hlmContextMenuSubTrigger. Move the hlm-dropdown-menu-sub of the template beside it as <hlm-context-menu-sub-content *hlmContextMenuPortal>.",
 			"toAliases": ["hlm-context-menu-sub-trigger"]
 		},
 		{
@@ -129,8 +129,8 @@
 			"from": "hlmDropdownMenuItem",
 			"to": "hlmContextMenuItem",
 			"by": "agent",
-			"note": "variant, inset and disabled stay. The output triggered is now activateDetails.",
-			"step": "Change the name when you move the content of the template into the menu. Rename (triggered) to (activateDetails), or use (click).",
+			"note": "The part of an item.",
+			"step": "Change the name when you move the content of the template into the menu.",
 			"aliases": ["hlm-dropdown-menu-item"],
 			"toAliases": ["hlm-context-menu-item"]
 		},
@@ -141,8 +141,8 @@
 			"from": "hlmDropdownMenuCheckbox",
 			"to": "hlmContextMenuCheckboxItem",
 			"by": "agent",
-			"note": "In 1.x checked was a start value: a click changed it in the menu. In 2.0 [checked] is what the menu shows until you change it, and defaultChecked is the start value.",
-			"step": "For checked without (triggered), write defaultChecked. For [checked] with (triggered), write [checked] and (checkedChange), which emits the new value. Replace [keepOpen]=\"false\" with closeOnClick.",
+			"note": "Renamed.",
+			"step": "Change the name when you move the content of the template into the menu.",
 			"aliases": ["hlmDropdownMenuCheckboxItem"],
 			"toAliases": ["hlm-context-menu-checkbox-item"]
 		},
@@ -164,7 +164,7 @@
 			"to": "hlmContextMenuRadioItem",
 			"by": "agent",
 			"note": "Radio items need a group. The group holds the value, and each item names its own.",
-			"step": "Wrap the items in <hlm-context-menu-radio-group>. Give each item a value. Replace [checked] on the items with [value] or defaultValue on the group, and (triggered) with (valueChange) on the group. Replace [keepOpen]=\"false\" with closeOnClick.",
+			"step": "Wrap the items in <hlm-context-menu-radio-group>. Give each item a value. Replace [checked] on the items with [value] or defaultValue on the group.",
 			"toAliases": ["hlm-context-menu-radio-item"]
 		},
 		{
@@ -239,7 +239,7 @@
 			"id": "content-side-offset",
 			"kind": "input",
 			"lib": "helm",
-			"from": "sideOffset of the content",
+			"from": "sideOffset",
 			"to": "sideOffset",
 			"by": "agent",
 			"note": "In 1.x sideOffset was on the content and counted spacing steps of 4px. In 2.0 it is on the root and counts pixels.",
@@ -385,6 +385,79 @@
 			"to": "an Escape that asks an open overlay to close stops at the document, even when the close is cancelled",
 			"by": "notice",
 			"note": "As in Base UI, every -next overlay stops the propagation of the Escape it handles. Call allowPropagation() on the close details (reason 'escape-key') in (openChangeDetails) to let it go on to window listeners; listeners on the document still see it, except for an overlay inside a shadow root: the tree handles that Escape on the ShadowRoot it was registered with and stops it there, so document listeners miss it too."
+		},
+		{
+			"id": "sub-trigger-data",
+			"kind": "input",
+			"lib": "helm",
+			"from": "hlmDropdownMenuTriggerData",
+			"to": "hlmContextMenuPortalContext",
+			"by": "agent",
+			"note": "The data of a submenu goes the same way as the data of the menu, see trigger-data.",
+			"step": "Write it as the context of the portal of the submenu: *hlmContextMenuPortal=\"let ctx; context: { name: file }\"."
+		},
+		{
+			"id": "sub-opened",
+			"kind": "output",
+			"lib": "helm",
+			"from": "hlmDropdownMenuSubOpened",
+			"to": "openChange",
+			"by": "agent",
+			"note": "One output on the root of the submenu says both: true when it opens, false when it closes.",
+			"step": "Listen to (openChange) on the element with hlmContextMenuSub and act when the value is true."
+		},
+		{
+			"id": "sub-closed",
+			"kind": "output",
+			"lib": "helm",
+			"from": "hlmDropdownMenuSubClosed",
+			"to": "openChange",
+			"by": "agent",
+			"note": "One output on the root of the submenu says both: true when it opens, false when it closes.",
+			"step": "Listen to (openChange) on the element with hlmContextMenuSub and act when the value is false."
+		},
+		{
+			"id": "item-inputs",
+			"kind": "input",
+			"lib": "helm",
+			"from": "variant",
+			"to": "variant",
+			"by": "nothing",
+			"note": "Same names, on the same parts.",
+			"aliases": ["inset", "disabled"],
+			"toAliases": ["inset", "disabled"]
+		},
+		{
+			"id": "item-triggered",
+			"kind": "output",
+			"lib": "helm",
+			"from": "triggered",
+			"to": "activateDetails",
+			"by": "agent",
+			"note": "An item has activateDetails. A checkbox item has checkedChange and a radio group has valueChange, and both send the new value.",
+			"step": "On an item, rename (triggered) to (activateDetails), or use (click). On a checkbox item, use (checkedChange). For radio items, use (valueChange) on their group.",
+			"toAliases": ["checkedChange", "valueChange"]
+		},
+		{
+			"id": "check-checked",
+			"kind": "input",
+			"lib": "helm",
+			"from": "checked",
+			"to": "defaultChecked",
+			"by": "agent",
+			"note": "In 1.x checked was a start value: a click on a checkbox item changed it in the menu. In 2.0 [checked] is what the menu shows until you change it, and defaultChecked is the start value.",
+			"step": "On a checkbox item without (triggered), write defaultChecked. With (triggered), keep [checked] and set your value in (checkedChange). For radio items, see part-radio.",
+			"toAliases": ["checked"]
+		},
+		{
+			"id": "check-keep-open",
+			"kind": "input",
+			"lib": "helm",
+			"from": "keepOpen",
+			"to": "closeOnClick",
+			"by": "agent",
+			"note": "Renamed, with the opposite value. A checkbox or radio item still leaves the menu open by default.",
+			"step": "Delete keepOpen when it is true. Replace [keepOpen]=\"false\" with closeOnClick."
 		}
 	]
 }

@@ -32,7 +32,7 @@ const fromNames = (row) => [row.from, ...(row.aliases ?? [])].filter((name) => n
 const toNames = (row) => [row.to, ...(row.toAliases ?? [])];
 const unique = (names) => [...new Set(names)];
 
-for (const component of ['hover-card', 'context-menu', 'menubar']) {
+for (const component of ['hover-card', 'context-menu', 'dropdown-menu', 'menubar']) {
 	describe(`${component} 1.x migration map`, () => {
 		const { rows, by } = JSON.parse(read(`libs/cli/src/generators/healthcheck/migrations/${component}-1x.json`));
 		const old = api(component);
@@ -60,7 +60,8 @@ for (const component of ['hover-card', 'context-menu', 'menubar']) {
 						...aliasesOf(`libs/${lib}/${component}`, kind),
 					]),
 				);
-				const mapped = namesOf(kind);
+				// A trigger that takes a template has an input with the name of its selector.
+				const mapped = new Set([...namesOf(kind), ...namesOf('selector')]);
 				assert.deepEqual(
 					known.filter((name) => !mapped.has(name)),
 					[],
@@ -107,7 +108,7 @@ for (const component of ['hover-card', 'context-menu', 'menubar']) {
 	});
 }
 
-for (const component of ['context-menu', 'menubar']) {
+for (const component of ['context-menu', 'dropdown-menu', 'menubar']) {
 	it(`has a row in the ${component} map for every part of the 1.x dropdown menu that its content can use`, () => {
 		const { rows } = JSON.parse(read(`libs/cli/src/generators/healthcheck/migrations/${component}-1x.json`));
 		const mapped = new Set(rows.filter((row) => row.kind === 'selector').flatMap(fromNames));

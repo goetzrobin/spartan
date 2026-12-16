@@ -29,9 +29,9 @@ row, or when a row points at a name 2.0 does not have. It reads the API data in
 The health check in `../healthchecks/popover-2.ts` reads this file. Its spec fails when a `script` or
 `agent` row has no detection, so a new row needs one.
 
-## Hover card, context menu and menubar
+## Hover card, dropdown menu, context menu and menubar
 
-`hover-card-1x.json`, `context-menu-1x.json` and `menubar-1x.json` are full maps too.
+`hover-card-1x.json`, `dropdown-menu-1x.json`, `context-menu-1x.json` and `menubar-1x.json` are full maps too.
 `tools/migration/__tests__/overlays-1x.test.mjs` checks them as `popover-1x.test.mjs` checks the popover.
 
 `../healthchecks/hover-card-2.ts` renames the delays, moves `align` and `sideOffset` from the trigger to its
@@ -39,14 +39,19 @@ hover card, and renames the config where it holds only delays. It reports the re
 stays on the trigger when the hover card has several triggers, has the input already, or when a bound value
 can read a variable that the template declares between the two.
 
-`../healthchecks/menus-2.ts` only reports. A 1.x context menu or menubar is a trigger and a `<ng-template>`
-with dropdown menu parts, and all of it moves at once: see the `template-to-parts` examples. The check
-follows the template reference of the trigger and of each submenu trigger, so it leaves the parts of a
-dropdown menu alone. It does not see a template that is in another file.
+`../healthchecks/menus-2.ts` only reports. A 1.x menu is a trigger and a `<ng-template>` with dropdown menu
+parts, and all of it moves at once: see the `template-to-parts` examples. The check follows the template
+reference of the trigger and of each submenu trigger, so it knows which of the three menus a part is in. It
+does not see a template that is in another file.
+
+The three menus had the same parts in 1.x, so they share most rows. The text of a shared row is in
+`tools/migration/menu-rows.json`, with `%Name%`, `%menu%` and `%root%` for the names of each menu.
+`pnpm migration-docs` writes it into the three maps. Change a shared row there: a change in a map is
+overwritten, and `pnpm migration-docs --check` fails. A row that one menu has for itself stays in its map.
 
 ## The other overlay primitives
 
-`tooltip-1x.json`, `dialog-1x.json`, `dropdown-menu-1x.json` and `navigation-menu-1x.json` hold
+`tooltip-1x.json`, `dialog-1x.json` and `navigation-menu-1x.json` hold
 the intended changes that a 1.x test points at (`breaking <file>:<row>` in the rewrite's parity
 inventory, see `tools/parity/README.md`) and the changes of their config providers. They are not full maps of the 1.x API yet, and no health
 check reads them.
