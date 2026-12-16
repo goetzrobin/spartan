@@ -123,16 +123,16 @@ describe('popover 2.0 healthcheck', () => {
 	});
 
 	it('uses the helm spelling for a helm popover', async () => {
-		tree.write(FILE, `<hlm-popover #pop><p>x</p></hlm-popover><button (click)="pop.open()"></button>`);
+		tree.write(FILE, `<hlm-popover #pop="hlmPopover"><p>x</p></hlm-popover><button (click)="pop.open()"></button>`);
 
 		const fixed = await fix();
 
-		expect(fixed).toContain(`<ng-container hlmPopover #pop="hlmPopover"><p>x</p></ng-container>`);
+		expect(fixed).toContain(`<hlm-popover #pop="hlmPopover"><p>x</p></hlm-popover>`);
 		expect(fixed).toContain(`(click)="pop.popover.open()"`);
 	});
 
 	describe('the <hlm-popover> element', () => {
-		it('moves a root that only binds its inputs and outputs onto an ng-container', async () => {
+		it('keeps the element of a root and rewrites its inputs and outputs', async () => {
 			tree.write(
 				FILE,
 				`<hlm-popover side="top" [offsetX]="4" (stateChanged)="on($event === 'open')">
@@ -143,74 +143,48 @@ describe('popover 2.0 healthcheck', () => {
 
 			const fixed = await fix();
 
-			expect(fixed).toContain(`<ng-container hlmPopover side="top" [alignOffset]="4" (openChange)="on($event)">`);
-			expect(fixed).toContain(`</hlm-popover-content>\n\t\t\t\t</ng-container>`);
-			expect(fixed).not.toMatch(/<hlm-popover[\s>]/);
-			expect(fixed).not.toContain('</hlm-popover>');
+			expect(fixed).toContain(`<hlm-popover side="top" [alignOffset]="4" (openChange)="on($event)">`);
+			expect(fixed).toContain(`</hlm-popover-content>\n\t\t\t\t</hlm-popover>`);
 		});
 
 		it.each([
-			['a class', `<hlm-popover class="ms-auto"><button hlmPopoverTrigger></button></hlm-popover>`, 'class'],
-			[
-				'a style',
-				`<hlm-popover [style.width.px]="w"><button hlmPopoverTrigger></button></hlm-popover>`,
-				'[style.width.px]',
-			],
-			[
-				'a DOM listener',
-				`<hlm-popover (mouseleave)="x()"><button hlmPopoverTrigger></button></hlm-popover>`,
-				'(mouseleave)',
-			],
-			[
-				'several children',
-				`<hlm-popover><span>Name</span><button hlmPopoverTrigger></button></hlm-popover>`,
-				'several children',
-			],
-			[
-				'text beside the trigger',
-				`<hlm-popover>Name <button hlmPopoverTrigger></button></hlm-popover>`,
-				'several children',
-			],
-			[
-				'a control-flow block',
-				`<hlm-popover>@if (a) {<button hlmPopoverTrigger></button>}</hlm-popover>`,
-				'several children',
-			],
-		])('keeps a box on a span for %s, and says why', async (_, template, reason) => {
+			['a class', `<hlm-popover class="ms-auto"><button hlmPopoverTrigger></button></hlm-popover>`],
+			['a style', `<hlm-popover [style.width.px]="w"><button hlmPopoverTrigger></button></hlm-popover>`],
+			['a DOM listener', `<hlm-popover (mouseleave)="x()"><button hlmPopoverTrigger></button></hlm-popover>`],
+			['several children', `<hlm-popover><span>Name</span><button hlmPopoverTrigger></button></hlm-popover>`],
+			['text beside the trigger', `<hlm-popover>Name <button hlmPopoverTrigger></button></hlm-popover>`],
+			['a control-flow block', `<hlm-popover>@if (a) {<button hlmPopoverTrigger></button>}</hlm-popover>`],
+		])('leaves a root with %s alone', async (_, template) => {
 			tree.write(FILE, template);
 
-			const report = await run();
-			const fixed = await fix();
-
-			expect(report.issues?.[0].details).toContain(`a span keeps the box for ${reason}`);
-			expect(fixed).toMatch(/^<span hlmPopover[ >]/);
-			expect(fixed).toMatch(/<\/span>$/);
+			expect((await run()).status).toBe(HealthcheckStatus.Success);
+			expect(await fix()).toBe(template);
 		});
 
-		it('does not count the popover content, which renders elsewhere, as a child', async () => {
+		it('rewrites the content of a root and not the root', async () => {
 			tree.write(
 				FILE,
 				`<hlm-popover><button hlmPopoverTrigger></button><div *brnPopoverContent="let ctx">x</div><!-- note --></hlm-popover>`,
 			);
 
-			expect(await fix()).toMatch(/^<ng-container hlmPopover>/);
+			expect(await fix()).toMatch(/^<hlm-popover><button hlmPopoverTrigger>/);
 		});
 
-		it('matches nested roots to their own closing tags and leaves the content parts alone', async () => {
+		it('leaves nested roots alone', async () => {
 			tree.write(
 				FILE,
 				`<hlm-popover><hlm-popover-content *hlmPopoverPortal><hlm-popover><button hlmPopoverTrigger></button></hlm-popover></hlm-popover-content></hlm-popover>`,
 			);
 
 			expect(await fix()).toBe(
-				`<ng-container hlmPopover><hlm-popover-content *hlmPopoverPortal><ng-container hlmPopover><button hlmPopoverTrigger></button></ng-container></hlm-popover-content></ng-container>`,
+				`<hlm-popover><hlm-popover-content *hlmPopoverPortal><hlm-popover><button hlmPopoverTrigger></button></hlm-popover></hlm-popover-content></hlm-popover>`,
 			);
 		});
 
-		it('rewrites a self-closing root and leaves an attribute root alone', async () => {
+		it('leaves a self-closing root and an attribute root alone', async () => {
 			tree.write(FILE, `<hlm-popover sideOffset="4" /><div hlmPopover class="x"></div>`);
 
-			expect(await fix()).toBe(`<ng-container hlmPopover sideOffset="4" /><div hlmPopover class="x"></div>`);
+			expect(await fix()).toBe(`<hlm-popover sideOffset="4" /><div hlmPopover class="x"></div>`);
 		});
 	});
 

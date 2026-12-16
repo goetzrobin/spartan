@@ -16,13 +16,7 @@ import {
 	skipReason,
 	visitMigratable,
 } from '../utils/overlay-migration';
-import {
-	lineOf,
-	scanTemplateTags,
-	type TemplateAttribute,
-	type TemplateTag,
-	VOID_ELEMENTS,
-} from '../utils/template-tags';
+import { lineOf, scanTemplateTags, type TemplateAttribute } from '../utils/template-tags';
 
 export type PopoverFinding = MigrationFinding;
 
@@ -65,15 +59,6 @@ const SYMBOL_REPORTS: Record<string, string> = {
 	BRN_POPOVER_DIALOG_DEFAULT_OPTIONS: 'sym-dialog-defaults',
 };
 
-/** Inputs and outputs of the root, in 1.x and 2.0: they bind to the directive, so they need no box. */
-const ROOT_MEMBERS = new Set([
-	...Object.keys(ROOT_REPORTS),
-	...['open', 'defaultOpen', 'side', 'align', 'sideOffset', 'alignOffset', 'collisionPadding', 'modal'],
-	...['keepMounted', 'scrollBehavior', 'handle', 'triggerId', 'defaultTriggerId', 'anchor', 'triggerRenamed'],
-	...['finalFocus', 'openChange', 'openChangeDetails', 'openChangeComplete'],
-	...['offsetX', 'state', 'restoreFocus', 'stateChanged'],
-]);
-const PORTALS = /\*(brnPopoverContent|brnPopoverPortal|hlmPopoverPortal)\b|<ng-template\b[^>]*\bbrnPopoverContent\b/;
 const PORTAL_NAMES = ['brnPopoverContent', 'brnPopoverPortal', 'hlmPopoverPortal'];
 const [POPOVER_PART] = BRAIN_PARTS;
 
@@ -99,7 +84,6 @@ export const POPOVER_ROWS_COVERED: string[] = [
 	'attr-data-state',
 	'sym-provide-config',
 	'sym-config-type',
-	'root-element',
 	'form-isolation',
 ];
 
@@ -112,7 +96,6 @@ export function findPopoverMigrations(text: string): PopoverFinding[] {
 	const contexts = new Set<string>();
 
 	for (const tag of scanTemplateTags(text)) {
-		if (tag.name === 'hlm-popover') rootElement(text, tag, add);
 		const helmRoot = tag.name === 'hlm-popover' || has(tag, 'hlmPopover');
 		const root = helmRoot || tag.name === 'brn-popover' || has(tag, 'brnPopover');
 		const trigger = has(tag, 'brnPopoverTrigger', 'hlmPopoverTrigger', ...Object.keys(TRIGGER_FOR));
@@ -193,72 +176,6 @@ export function findPopoverMigrations(text: string): PopoverFinding[] {
 
 	if (BRAIN_IMPORT.test(text)) symbols(text, add);
 	return findings.sort((a, b) => a.line - b.line);
-}
-
-/**
- * <hlm-popover> matches nothing in 2.0. The root goes on an ng-container, or on a span when the
- * element did something: a span lays out like the old inline custom element.
- */
-function rootElement(
-	text: string,
-	tag: TemplateTag,
-	add: (row: string, offset: number, found: string, edits?: Edit[]) => void,
-): void {
-	const nameEnd = tag.start + '<hlm-popover'.length;
-	const openEnd = text.indexOf('>', tag.attributes.at(-1)?.end ?? nameEnd);
-	if (openEnd < 0) return;
-	const selfClosing = text[openEnd - 1] === '/';
-	const close = selfClosing ? null : closingTag(text, openEnd + 1);
-	if (!selfClosing && !close) return add('root-element', tag.start, '<hlm-popover> without its closing tag');
-
-	const reasons = tag.attributes
-		.filter((attribute) => attribute.kind !== 'ref' && attribute.kind !== 'star' && !ROOT_MEMBERS.has(attribute.name))
-		.map((attribute) => attribute.raw);
-	if (close && renderedChildren(text.slice(openEnd + 1, close.start)) > 1) reasons.push('several children');
-	const target = reasons.length ? 'span' : 'ng-container';
-
-	const edits: Edit[] = [{ start: tag.start, end: nameEnd, text: `<${target} hlmPopover` }];
-	for (const ref of tag.attributes.filter((attribute) => attribute.kind === 'ref' && attribute.value === null)) {
-		edits.push({ start: ref.end, end: ref.end, text: '="hlmPopover"' });
-	}
-	if (close) edits.push({ start: close.start, end: close.end, text: `</${target}>` });
-	const kept = reasons.length ? ` (a span keeps the box for ${reasons.join(', ')})` : '';
-	add('root-element', tag.start, `<hlm-popover> becomes <${target} hlmPopover>${kept}`, edits);
-}
-
-function closingTag(text: string, from: number): { start: number; end: number } | null {
-	let depth = 1;
-	for (const match of text.slice(from).matchAll(/<(\/?)hlm-popover(?![\w-])[^>]*?(\/?)>/g)) {
-		if (match[2]) continue;
-		depth += match[1] ? -1 : 1;
-		if (depth === 0) return { start: from + match.index, end: from + match.index + match[0].length };
-	}
-	return null;
-}
-
-/** Children laid out where the root is. Popover content renders elsewhere; a control-flow block counts as several. */
-function renderedChildren(content: string): number {
-	let count = 0;
-	let depth = 0;
-	const tokens = content
-		.replace(/<!--[\s\S]*?-->/g, '')
-		.matchAll(
-			/<(\/?)([a-zA-Z][\w-]*)([^>]*?)(\/?)>|@(if|for|switch|defer)\b|((?:[^<@]|@(?!(?:if|for|switch|defer)\b))+)/g,
-		);
-	for (const [token, closing, name, , selfClose, block, words] of tokens) {
-		if (words !== undefined) {
-			if (depth === 0 && words.trim()) count++;
-		} else if (block) {
-			if (depth === 0) count += 2;
-		} else if (closing) {
-			depth--;
-		} else {
-			const counted = depth === 0 && !PORTALS.test(token) && name !== 'ng-template';
-			if (counted) count += name === 'ng-container' ? 2 : 1;
-			if (!selfClose && !VOID_ELEMENTS.has(name.toLowerCase())) depth++;
-		}
-	}
-	return count;
 }
 
 /** The handler can be rewritten only when every `$event` in it is compared with 'open' or 'closed'. */

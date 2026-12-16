@@ -73,7 +73,7 @@
 			"from": "<hlm-sheet> is a component that renders <hlm-sheet-overlay /> and its content",
 			"to": "hlmSheet is a directive, on <hlm-sheet> or on any element or <ng-container hlmSheet>; it renders nothing",
 			"by": "nothing",
-			"note": "<hlm-sheet> and <brn-sheet> keep working. The root creates its backdrop itself when it opens."
+			"note": "<hlm-sheet> and <brn-sheet> keep working. The root creates its backdrop itself when it opens. Use <ng-container hlmSheet>. It adds no element to the page. <hlm-sheet> works too, but it adds one extra element around its content. That element can change a flex or grid layout."
 		},
 		{
 			"id": "overlay-part",

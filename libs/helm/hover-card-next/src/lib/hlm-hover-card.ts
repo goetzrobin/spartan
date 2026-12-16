@@ -4,7 +4,7 @@ import { injectBrnPopover } from '@spartan-ng/brain/popover-next';
 import { provideHlmHoverCardConfigLayer } from './hlm-hover-card.token';
 
 @Directive({
-	selector: '[hlmHoverCard]',
+	selector: '[hlmHoverCard],hlm-hover-card',
 	exportAs: 'hlmHoverCard',
 	providers: [provideHlmHoverCardConfigLayer()],
 	hostDirectives: [BrnHoverCard],

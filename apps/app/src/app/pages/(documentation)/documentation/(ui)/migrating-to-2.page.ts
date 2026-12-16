@@ -224,6 +224,35 @@ const LIB_LABEL = { brain: 'brain', helm: 'helm', both: 'brain, helm' } as const
 				Put a value that an app may change into a config instead.
 			</p>
 
+			<spartan-section-sub-heading id="element-or-ng-container">Element or ng-container</spartan-section-sub-heading>
+
+			<p class="${hlmP}">
+				Use
+				<code class="${hlmCode}">&lt;ng-container hlmPopover&gt;</code>
+				. It adds no element to the page.
+				<code class="${hlmCode}">&lt;hlm-popover&gt;</code>
+				works too, but it adds one extra element around its content. That element can change a flex or grid layout: two
+				buttons in
+				<code class="${hlmCode}">&lt;hlm-popover&gt;</code>
+				are one flex item, so the
+				<code class="${hlmCode}">gap</code>
+				of the flex container does not apply between them.
+			</p>
+
+			<p class="${hlmP}">
+				The same is true for the dialog, the alert dialog, the sheet and the hover card. Your 1.x templates with
+				<code class="${hlmCode}">&lt;hlm-dialog&gt;</code>
+				,
+				<code class="${hlmCode}">&lt;hlm-alert-dialog&gt;</code>
+				,
+				<code class="${hlmCode}">&lt;hlm-sheet&gt;</code>
+				,
+				<code class="${hlmCode}">&lt;hlm-popover&gt;</code>
+				and
+				<code class="${hlmCode}">&lt;hlm-hover-card&gt;</code>
+				keep the element that they have now.
+			</p>
+
 			<spartan-section-sub-heading id="primitives">Changes by primitive</spartan-section-sub-heading>
 
 			<div class="mt-6 flex flex-wrap items-center gap-2" role="group" aria-label="Filter rows by who acts">

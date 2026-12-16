@@ -25,6 +25,7 @@ function host(template: string): Type<unknown> {
 const forms = [
 	{ form: 'span', host: host(`<span hlmHoverCard ${root}>${body}</span>`), node: 'SPAN' },
 	{ form: 'ng-container', host: host(`<ng-container hlmHoverCard ${root}>${body}</ng-container>`), node: '#comment' },
+	{ form: 'element', host: host(`<hlm-hover-card ${root}>${body}</hlm-hover-card>`), node: 'HLM-HOVER-CARD' },
 ];
 
 interface Host {
@@ -82,7 +83,7 @@ describe.each(forms)('HlmHoverCard as $form', ({ host, node }) => {
 	});
 });
 
-it('does not match a <hlm-hover-card> element', () => {
+it('matches a <hlm-hover-card> element', () => {
 	@Component({
 		imports: [HlmHoverCardImports],
 		changeDetection: ChangeDetectionStrategy.OnPush,
@@ -94,6 +95,38 @@ it('does not match a <hlm-hover-card> element', () => {
 	const fixture = TestBed.createComponent(ElementHost);
 	fixture.detectChanges();
 	const element = fixture.debugElement.query(By.css('hlm-hover-card'));
-	expect(element.injector.get(HlmHoverCard, null, { self: true })).toBeNull();
+	expect(element.injector.get(HlmHoverCard, null, { self: true })).toBeInstanceOf(HlmHoverCard);
 	fixture.destroy();
+});
+
+it('adds one element for <hlm-hover-card> and none for an ng-container', () => {
+	const childrenOf = (template: string) => {
+		const fixture = TestBed.createComponent(host(template));
+		fixture.detectChanges();
+		const children = Array.from((fixture.nativeElement as HTMLElement).children, (child) => child.localName);
+		fixture.destroy();
+		return children;
+	};
+	expect(
+		childrenOf(`<ng-container hlmHoverCard ${root}><button>One</button><button>Two</button></ng-container>`),
+	).toEqual(['button', 'button']);
+	expect(childrenOf(`<hlm-hover-card ${root}><button>One</button><button>Two</button></hlm-hover-card>`)).toEqual([
+		'hlm-hover-card',
+	]);
+});
+
+it('makes two flex items of two children only without the element', () => {
+	const gapOf = (template: string) => {
+		const fixture = TestBed.createComponent(host(`<div style="display: flex; gap: 40px">${template}</div>`));
+		fixture.detectChanges();
+		const [one, two] = fixture.debugElement
+			.queryAll(By.css('button'))
+			.map((button) => (button.nativeElement as HTMLElement).getBoundingClientRect());
+		const gap = Number(two?.left) - Number(one?.right);
+		fixture.destroy();
+		return gap;
+	};
+	const children = '<button>One</button><button>Two</button>';
+	expect(gapOf(`<ng-container hlmHoverCard ${root}>${children}</ng-container>`)).toBe(40);
+	expect(gapOf(`<hlm-hover-card ${root}>${children}</hlm-hover-card>`)).toBe(0);
 });

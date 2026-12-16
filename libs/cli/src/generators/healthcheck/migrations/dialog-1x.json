@@ -18,6 +18,15 @@
 	},
 	"rows": [
 		{
+			"id": "root-element",
+			"kind": "selector",
+			"lib": "helm",
+			"from": "<hlm-dialog> and <hlm-alert-dialog>",
+			"to": "hlmDialog and hlmAlertDialog are directives, on the same elements, on any element or on an <ng-container>",
+			"by": "nothing",
+			"note": "Use <ng-container hlmDialog>. It adds no element to the page. <hlm-dialog> works too, but it adds one extra element around its content. That element can change a flex or grid layout. The same is true for hlmAlertDialog and <hlm-alert-dialog>."
+		},
+		{
 			"id": "role-input",
 			"kind": "input",
 			"lib": "both",

@@ -226,11 +226,10 @@
 			"id": "root-element",
 			"kind": "selector",
 			"lib": "helm",
-			"from": "hlm-popover",
-			"to": "[hlmPopover]",
-			"by": "script",
-			"note": "The root is an attribute now; <hlm-popover> matches nothing. It renders no box of its own, so it goes on an ng-container. A root that needs a box (a class, a style, an attribute that is not an input, a DOM listener, a bare #ref, or several children laid out in place) goes on a span, which lays out like the old inline element.",
-			"step": "Check each root moved to a span: if the box does nothing, write <ng-container hlmPopover> instead."
+			"from": "<hlm-popover>",
+			"to": "hlmPopover is a directive, on <hlm-popover>, on any element or on <ng-container hlmPopover>",
+			"by": "nothing",
+			"note": "Use <ng-container hlmPopover>. It adds no element to the page. <hlm-popover> works too, but it adds one extra element around its content. That element can change a flex or grid layout."
 		},
 		{
 			"id": "trigger-selector",

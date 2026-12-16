@@ -18,6 +18,16 @@
 	},
 	"rows": [
 		{
+			"id": "root-element",
+			"kind": "selector",
+			"lib": "helm",
+			"from": "hlm-hover-card",
+			"to": "hlm-hover-card",
+			"toAliases": ["hlmHoverCard"],
+			"by": "nothing",
+			"note": "Use <ng-container hlmHoverCard>. It adds no element to the page. <hlm-hover-card> works too, but it adds one extra element around its content. That element can change a flex or grid layout."
+		},
+		{
 			"id": "trigger-show-delay",
 			"kind": "input",
 			"lib": "both",

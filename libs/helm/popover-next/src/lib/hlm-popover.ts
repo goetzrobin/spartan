@@ -3,7 +3,7 @@ import { BrnPopover, injectBrnPopover, provideBrnPopoverInstantRule } from '@spa
 import { provideHlmPopoverConfigLayer } from './hlm-popover.token';
 
 @Directive({
-	selector: '[hlmPopover]',
+	selector: '[hlmPopover],hlm-popover',
 	exportAs: 'hlmPopover',
 	providers: [provideBrnPopoverInstantRule('press-popup'), provideHlmPopoverConfigLayer()],
 	hostDirectives: [
