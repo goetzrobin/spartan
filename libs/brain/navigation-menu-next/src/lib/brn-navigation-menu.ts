@@ -5,14 +5,12 @@ import {
 	Injector,
 	type OnChanges,
 	type SimpleChanges,
-	type TemplateRef,
 	computed,
 	inject,
 	input,
 	output,
 	signal,
 } from '@angular/core';
-import type { BrnActivationDirection } from '@spartan-ng/brain/core';
 import {
 	BRN_POPOVER_ADAPTIVE_ORIGIN,
 	BRN_POPOVER_MODAL,
@@ -35,6 +33,11 @@ import {
 	brnNavigationMenuFollows as follows,
 } from './brn-navigation-menu-placement';
 import { BrnNavigationMenuPointerLock } from './brn-navigation-menu-pointer-lock';
+import type {
+	BrnNavigationMenuDirection,
+	BrnNavigationMenuItemRef,
+	BrnNavigationMenuStop,
+} from './brn-navigation-menu-refs';
 import { BrnNavigationMenuRegistry } from './brn-navigation-menu-registry';
 import { BRN_NAVIGATION_MENU_FINAL_FOCUS } from './model/brn-navigation-menu-final-focus';
 import { brnNavigationMenuIsInstant } from './model/brn-navigation-menu-instant';
@@ -53,29 +56,13 @@ import {
 export type { BrnNavigationMenuOrientation } from './brn-navigation-menu-config';
 export { brnNavigationMenuParent } from './brn-navigation-menu-messages';
 export type { BrnNavigationMenuLandmark, BrnNavigationMenuLevel } from './brn-navigation-menu-placement';
-
-export type BrnNavigationMenuDirection = BrnActivationDirection;
-
-export interface BrnNavigationMenuStop {
-	readonly element: HTMLElement;
-	readonly menu: BrnNavigationMenu;
-	readonly item: BrnNavigationMenuItemRef | null;
-	readonly place: BrnNavigationMenuStopPlace;
-	readonly panel: BrnNavigationMenuItemRef | null;
-	disabled(): boolean;
-}
-
-export type BrnNavigationMenuStopPlace = 'list' | 'panel';
-
-export interface BrnNavigationMenuItemRef {
-	readonly element: HTMLElement;
-	value(): unknown;
-	trigger(): BrnTriggerId | null;
-	template(): TemplateRef<unknown> | null;
-	keepMounted(): boolean;
-}
-
-export type BrnNavigationMenuViewportRef = object;
+export type {
+	BrnNavigationMenuDirection,
+	BrnNavigationMenuItemRef,
+	BrnNavigationMenuStop,
+	BrnNavigationMenuStopPlace,
+	BrnNavigationMenuViewportRef,
+} from './brn-navigation-menu-refs';
 
 @Directive({
 	selector: '[brnNavigationMenu],brn-navigation-menu',
@@ -88,7 +75,19 @@ export type BrnNavigationMenuViewportRef = object;
 	hostDirectives: [
 		{
 			directive: BrnPopover,
-			inputs: ['side', 'align', 'sideOffset', 'alignOffset', 'collisionPadding', 'keepMounted'],
+			inputs: [
+				'side',
+				'align',
+				'sideOffset',
+				'alignOffset',
+				'collisionPadding',
+				'sideCollision',
+				'alignCollision',
+				'fallbackAxisSide',
+				'arrowPadding',
+				'trackPosition',
+				'keepMounted',
+			],
 			outputs: ['openChange', 'openChangeDetails', 'openChangeComplete'],
 		},
 	],
