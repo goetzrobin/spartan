@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { form, FormField } from '@angular/forms/signals';
 import { render, screen } from '@testing-library/angular';
 import { BrnToggleImports } from '../index';
@@ -29,6 +29,17 @@ class NullHost {
 class SignalFormHost {
 	public readonly model = signal<{ on: boolean | null }>({ on: true });
 	public readonly fields = form(this.model);
+}
+
+@Component({
+	imports: [BrnToggleImports, FormsModule],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<button brnToggle [ngModel]="on()" defaultPressed>Bold</button>
+	`,
+})
+class NgModelHost {
+	public readonly on = signal<boolean | null>(true);
 }
 
 const state = (): string | null => screen.getByRole('button').getAttribute('aria-pressed');
@@ -87,6 +98,17 @@ describe('BrnToggle: null from a form', () => {
 		view.fixture.componentInstance.model.set({ on: null });
 		view.detectChanges();
 		await view.fixture.whenStable();
+		expect(state()).toBe('false');
+	});
+
+	it('clears the control when ngModel gets null', async () => {
+		const view = await render(NgModelHost);
+		await view.fixture.whenStable();
+		expect(state()).toBe('true');
+		view.fixture.componentInstance.on.set(null);
+		view.detectChanges();
+		await view.fixture.whenStable();
+		view.detectChanges();
 		expect(state()).toBe('false');
 	});
 });
