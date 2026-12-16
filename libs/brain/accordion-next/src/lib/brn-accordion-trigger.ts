@@ -16,8 +16,8 @@ import { brnAccordionModified, brnAccordionTextDirectionOf } from './brn-accordi
 import { type BrnAccordionTriggerRef, injectBrnAccordion, injectBrnAccordionItem } from './brn-accordion-token';
 import { brnAccordionKeyOf } from './model/brn-accordion-keys';
 
-function optionalId(value: string | null | undefined): string | null {
-	return value === undefined || value === '' ? null : value;
+function optionalId(value: string | null | undefined): string | undefined {
+	return value === null || value === '' ? undefined : value;
 }
 
 @Directive({
@@ -44,7 +44,7 @@ export class BrnAccordionTrigger implements BrnAccordionTriggerRef, OnChanges, O
 	private readonly _direction = inject(BRN_TEXT_DIRECTION, { optional: true });
 	public readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 
-	public readonly id = input<string | null, string | null | undefined>(null, { transform: optionalId });
+	public readonly id = input<string | undefined, string | null | undefined>(undefined, { transform: optionalId });
 	public readonly type = input<BrnNativeButtonType>('button');
 	public readonly disabled = input<boolean, unknown>(false, { transform: booleanAttribute });
 
@@ -64,7 +64,7 @@ export class BrnAccordionTrigger implements BrnAccordionTriggerRef, OnChanges, O
 			type: 'trigger-attached',
 			item: this._item,
 			trigger: this,
-			id: this.id(),
+			id: this.id() ?? null,
 			disabled: this.disabled(),
 		});
 	}
@@ -76,7 +76,7 @@ export class BrnAccordionTrigger implements BrnAccordionTriggerRef, OnChanges, O
 			type: 'trigger-input-changed',
 			item: this._item,
 			trigger: this,
-			id: this.id(),
+			id: this.id() ?? null,
 			disabled: this.disabled(),
 		});
 	}

@@ -2,7 +2,7 @@ import { booleanAttribute, ChangeDetectionStrategy, Component, computed, input }
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideChevronDown, lucideChevronUp } from '@ng-icons/lucide';
 import { BrnAccordionHeader, BrnAccordionTrigger } from '@spartan-ng/brain/accordion-next';
-import type { BrnNativeButtonType } from '@spartan-ng/brain/core';
+import { brnOptional, type BrnNativeButtonType } from '@spartan-ng/brain/core';
 import { hlm } from '@spartan-ng/helm/utils';
 import type { ClassValue } from 'cn';
 
@@ -39,7 +39,9 @@ import type { ClassValue } from 'cn';
 })
 export class HlmAccordionTrigger {
 	public readonly triggerClass = input<ClassValue>('');
-	public readonly triggerId = input<string | null>(null);
+	public readonly triggerId = input<string | undefined, string | null | undefined>(undefined, {
+		transform: brnOptional,
+	});
 	public readonly type = input<BrnNativeButtonType>('button');
 	public readonly disabled = input<boolean, unknown>(false, { transform: booleanAttribute });
 
