@@ -1,5 +1,6 @@
 import { type Healthcheck, HealthcheckSeverity } from '../healthchecks';
 import contextMenuMap from '../migrations/context-menu-1x.json';
+import dropdownMenuMap from '../migrations/dropdown-menu-1x.json';
 import menubarMap from '../migrations/menubar-1x.json';
 import {
 	closeTagStart,
@@ -16,7 +17,7 @@ import {
 } from '../utils/overlay-migration';
 import { lineOf, scanTemplateTags, type TemplateAttribute, type TemplateTag } from '../utils/template-tags';
 
-export type MenuComponent = 'context-menu' | 'menubar';
+export type MenuComponent = 'context-menu' | 'dropdown-menu' | 'menubar';
 
 interface Menu {
 	rows: ReadonlyMap<string, MigrationRow>;
@@ -24,6 +25,8 @@ interface Menu {
 	trigger: string;
 	outputs: { opened: string; closed: string };
 	config: string;
+	/** The names of `data-slot` that the menu does not have in 2.0, as a regular expression. */
+	slots: string;
 }
 
 const MENUS: Record<MenuComponent, Menu> = {
@@ -33,6 +36,15 @@ const MENUS: Record<MenuComponent, Menu> = {
 		trigger: 'hlmContextMenuTrigger',
 		outputs: { opened: 'hlmContextMenuOpened', closed: 'hlmContextMenuClosed' },
 		config: 'HlmContextMenuConfig',
+		slots: 'dropdown-menu[\\w-]*',
+	},
+	'dropdown-menu': {
+		rows: rowsById(dropdownMenuMap),
+		mentions: /dropdown-?menu/i,
+		trigger: 'hlmDropdownMenuTrigger',
+		outputs: { opened: 'hlmDropdownMenuOpened', closed: 'hlmDropdownMenuClosed' },
+		config: 'HlmDropdownMenuConfig',
+		slots: 'dropdown-menu(?:-sub)?',
 	},
 	menubar: {
 		rows: rowsById(menubarMap),
@@ -40,10 +52,11 @@ const MENUS: Record<MenuComponent, Menu> = {
 		trigger: 'hlmMenubarTrigger',
 		outputs: { opened: 'hlmDropdownMenuOpened', closed: 'hlmDropdownMenuClosed' },
 		config: 'HlmMenubarConfig',
+		slots: 'dropdown-menu[\\w-]*',
 	},
 };
 
-/** The 1.x parts of a menu, which context menu and menubar shared with the dropdown menu. */
+/** The 1.x parts of a menu. The three menus had the same parts. */
 const PARTS: Record<string, string[]> = {
 	'part-content': ['hlmDropdownMenu', 'hlm-dropdown-menu'],
 	'part-sub-content': ['hlmDropdownMenuSub', 'hlm-dropdown-menu-sub'],
@@ -61,17 +74,45 @@ const PARTS: Record<string, string[]> = {
 };
 const SUB_TRIGGER = 'hlmDropdownMenuSubTrigger';
 
-/** The ids of the map rows this health check looks for, in both maps. */
+/** The inputs and outputs of the parts that change, by the row of the part. */
+const CHECK_MEMBERS = { triggered: 'item-triggered', keepOpen: 'check-keep-open' };
+const PART_MEMBERS: Record<string, Record<string, string>> = {
+	'part-content': { sideOffset: 'content-side-offset' },
+	'part-sub-trigger': {
+		side: 'submenu-position',
+		align: 'submenu-position',
+		hlmDropdownMenuTriggerData: 'sub-trigger-data',
+		hlmDropdownMenuSubOpened: 'sub-opened',
+		hlmDropdownMenuSubClosed: 'sub-closed',
+	},
+	'part-item': { triggered: 'item-triggered' },
+	'part-checkbox': { ...CHECK_MEMBERS, checked: 'check-checked' },
+	'part-radio': CHECK_MEMBERS,
+};
+
+/** The classes of the 1.x dropdown menu that 2.0 does not have. */
+const CLASSES: Record<string, string> = {
+	HlmDropdownMenuCheckbox: 'sym-checkbox',
+	HlmDropdownMenuCheckboxIndicator: 'sym-checkbox-indicator',
+	HlmDropdownMenuRadio: 'sym-radio',
+	HlmDropdownMenuRadioIndicator: 'sym-radio-indicator',
+	HlmDropdownMenuItemSubIndicator: 'sym-sub-indicator',
+	HlmDropdownMenuFocusOnHover: 'sym-internal',
+	HlmDropdownMenuCheckboxCdk: 'sym-internal',
+	HlmDropdownMenuRadioCdk: 'sym-internal',
+};
+
+/** The ids of the map rows this health check looks for. A menu without a row, or with a `nothing` row, skips it. */
 export const MENU_ROWS_COVERED: string[] = [
 	...Object.keys(PARTS),
+	...Object.values(PART_MEMBERS).flatMap((members) => Object.values(members)),
+	...Object.values(CLASSES),
 	'trigger-template',
 	'trigger-data',
 	'trigger-side',
 	'trigger-align',
 	'root-opened',
 	'root-closed',
-	'content-side-offset',
-	'submenu-position',
 	'attr-data-state',
 	'attr-data-slot',
 	'sym-inject-config',
@@ -86,7 +127,7 @@ interface Use {
 }
 
 /**
- * Lists what a person changes in a context menu or a menubar of 1.x. The health check changes nothing
+ * Lists what a person changes in a dropdown menu, context menu or menubar of 1.x. The health check changes nothing
  * itself: a 1.x menu is a template, and its content moves into the menu as one structure.
  */
 export function findMenuMigrations(component: MenuComponent, text: string): MigrationFinding[] {
@@ -99,11 +140,12 @@ export function findMenuMigrations(component: MenuComponent, text: string): Migr
 		...symbolUses(menu, text),
 	];
 	if (triggers.length > 0) {
-		for (const use of text.matchAll(/\[data-slot[~|^$*]?=["']?dropdown-menu[\w-]*["']?\]/g)) {
+		for (const use of text.matchAll(new RegExp(`\\[data-slot[~|^$*]?=["']?${menu.slots}["']?\\]`, 'g'))) {
 			uses.push({ row: 'attr-data-slot', offset: use.index, found: use[0] });
 		}
 	}
 	return uses
+		.filter(({ row }) => (menu.rows.get(row)?.by ?? 'nothing') !== 'nothing')
 		.sort((a, b) => a.offset - b.offset)
 		.map(({ row, offset, found }) => ({ row, line: lineOf(text, offset), found }));
 }
@@ -154,13 +196,13 @@ function partUses(tag: TemplateTag): Use[] {
 		if (attribute) uses.push({ row, offset: attribute.start, found: attribute.name });
 		else if (names.includes(tag.name)) uses.push({ row, offset: tag.start, found: tag.name });
 	}
-	const isContent = uses.some(({ row }) => row === 'part-content');
+	const members = Object.assign({}, ...uses.map(({ row }) => PART_MEMBERS[row])) as Record<string, string>;
+	const isPart = uses.length > 0;
 	const isSubTrigger = hasAttribute(tag, SUB_TRIGGER);
 	for (const attribute of tag.attributes) {
 		const { name, kind, value } = attribute;
-		if (isContent && name === 'sideOffset') uses.push(use('content-side-offset', attribute));
-		if (isSubTrigger && (name === 'side' || name === 'align')) uses.push(use('submenu-position', attribute));
-		if (uses.length > 0 && name === 'class' && kind === 'plain' && value) {
+		if (members[name]) uses.push(use(members[name], attribute));
+		if (isPart && name === 'class' && kind === 'plain' && value) {
 			for (const [offset, found] of dataStateVariants(attribute, value, isSubTrigger)) {
 				uses.push({ row: 'attr-data-state', offset, found });
 			}
@@ -183,7 +225,11 @@ function symbolUses({ config }: Menu, text: string): Use[] {
 		return match ? [{ row, offset: match.index, found: name }] : [];
 	};
 	const readsKey = /\.(?:align|side)\b(?!\s*(?:\?\?|\|\||[=:(]))/.test(text);
-	return [...first('sym-inject-config', `inject${config}`), ...(readsKey ? first('sym-config-type', config) : [])];
+	return [
+		...first('sym-inject-config', `inject${config}`),
+		...(readsKey ? first('sym-config-type', config) : []),
+		...Object.entries(CLASSES).flatMap(([name, row]) => first(row, name)),
+	];
 }
 
 const use = (row: string, attribute: TemplateAttribute): Use => ({
@@ -193,12 +239,12 @@ const use = (row: string, attribute: TemplateAttribute): Use => ({
 });
 
 export const menus2Healthcheck: Healthcheck = {
-	name: 'Context menu and menubar 2.0',
+	name: 'Menus 2.0',
 	detect(tree, failure, skip) {
 		const reason = skipReason(tree);
 		if (reason) return skip(reason);
 
-		for (const component of ['context-menu', 'menubar'] as const) {
+		for (const component of ['context-menu', 'dropdown-menu', 'menubar'] as const) {
 			const { rows, mentions } = MENUS[component];
 			visitMigratable(tree, mentions, (file, contents) => {
 				for (const finding of findMenuMigrations(component, contents)) {
