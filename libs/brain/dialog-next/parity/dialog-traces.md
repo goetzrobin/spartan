@@ -547,7 +547,7 @@ ng-primitives opens every dialog through `NgpDialogManager`; its trigger opens a
 2. `ngdlg-2` **should set role="alertdialog" via the ngpDialogRole input** (browser; covered)
    brn-dialog-options.spec.ts: "takes the role alertdialog from dialogRole and stays a dialog that a press outside closes". The input is `dialogRole`. It only changes the role; `libs/brain/alert-dialog-next` is the primitive that also refuses outside presses.
 3. `ngdlg-3` **should honour the config.role option passed to open()** (browser; covered)
-   brn-dialog.service-lifecycle.spec.ts: "gives the content the role from the options". The option is `role`.
+   brn-dialog.service-lifecycle.spec.ts: "gives the content the role from the options". The option is `dialogRole`.
 4. `ngdlg-4` **should set aria-modal="true" by default** (browser; covered)
    helm: "opens a labelled modal dialog with a styled backdrop and its own close button". service: "opens the component in a modal dialog that its title and description label". helm sets no `modal` input; the service passes its default.
 5. `ngdlg-5` **should set tabindex="-1" on the dialog** (browser; covered)

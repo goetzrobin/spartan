@@ -26,7 +26,7 @@ export interface BrnDialogConfig {
 	readonly modal: boolean | 'trap-focus';
 	readonly closeOnEscape: boolean;
 	readonly disablePointerDismissal: boolean;
-	readonly role: BrnDialogRole;
+	readonly dialogRole: BrnDialogRole;
 	readonly closeOnNavigation: boolean;
 	readonly container: BrnPopoverContainer;
 	readonly triggerRemoved: BrnDialogTriggerRemoved;
@@ -36,7 +36,7 @@ export const BRN_DIALOG_DEFAULTS: BrnDialogConfig = {
 	modal: true,
 	closeOnEscape: true,
 	disablePointerDismissal: false,
-	role: 'dialog',
+	dialogRole: 'dialog',
 	closeOnNavigation: true,
 	container: null,
 	triggerRemoved: 'keep',
@@ -67,7 +67,7 @@ export interface BrnDialogSettings {
 	readonly modal: Signal<boolean | 'trap-focus'>;
 	readonly disablePointerDismissal: Signal<boolean>;
 	readonly closeOnEscape: Signal<boolean>;
-	readonly role: Signal<BrnDialogRole>;
+	readonly dialogRole: Signal<BrnDialogRole>;
 	readonly triggerRemoved: Signal<BrnDialogTriggerRemoved>;
 }
 
@@ -77,7 +77,7 @@ export function injectBrnDialogSettings(inputs: BrnDialogInputs): BrnDialogSetti
 		modal: inject(BrnPopover).activeModal,
 		disablePointerDismissal: computed(() => inputs.disablePointerDismissal() ?? config.disablePointerDismissal),
 		closeOnEscape: computed(() => inputs.closeOnEscape() ?? config.closeOnEscape),
-		role: computed(() => inputs.dialogRole() ?? config.role),
+		dialogRole: computed(() => inputs.dialogRole() ?? config.dialogRole),
 		triggerRemoved: computed(() => inputs.triggerRemoved() ?? config.triggerRemoved),
 	};
 }

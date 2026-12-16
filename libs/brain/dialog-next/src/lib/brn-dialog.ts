@@ -79,7 +79,7 @@ export class BrnDialog {
 			closeOnOutsidePress: () => !this.settings.disablePointerDismissal() && this._nesting.count() === 0,
 			closeOnFocusOut: () => !this.settings.disablePointerDismissal(),
 			initialFocus: () => this.initialFocus(),
-			role: () => this.settings.role(),
+			role: () => this.settings.dialogRole(),
 			modalScrollLock: () => 'immediate',
 			ownerRemoved: () => brnDialogOwnerRemoved(this.settings.triggerRemoved()),
 		});

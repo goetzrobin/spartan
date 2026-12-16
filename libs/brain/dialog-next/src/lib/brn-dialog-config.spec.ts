@@ -56,7 +56,7 @@ class ComponentConfigHost {}
 
 @Directive({
 	selector: '[brnTestInnerConfig]',
-	providers: [provideBrnDialogConfig({ closeOnEscape: undefined, role: 'alertdialog' })],
+	providers: [provideBrnDialogConfig({ closeOnEscape: undefined, dialogRole: 'alertdialog' })],
 })
 class InnerConfig {
 	public readonly injector = inject(Injector);
@@ -182,7 +182,7 @@ describe('provideBrnDialogConfig', () => {
 
 	it('stays modal by default, and an input still wins over the configuration', async () => {
 		TestBed.configureTestingModule({
-			providers: [provideBrnDialogConfig({ closeOnEscape: false, role: 'alertdialog' })],
+			providers: [provideBrnDialogConfig({ closeOnEscape: false, dialogRole: 'alertdialog' })],
 		});
 		const fixture = TestBed.createComponent(DefaultHost);
 		await settle(fixture);
@@ -206,8 +206,8 @@ describe('provideBrnDialogConfig', () => {
 		await settle(fixture);
 		const host = fixture.componentInstance;
 		const settings = () => {
-			const { closeOnEscape, disablePointerDismissal, role, triggerRemoved } = host.dialog().settings;
-			return [closeOnEscape(), disablePointerDismissal(), role(), triggerRemoved()];
+			const { closeOnEscape, disablePointerDismissal, dialogRole, triggerRemoved } = host.dialog().settings;
+			return [closeOnEscape(), disablePointerDismissal(), dialogRole(), triggerRemoved()];
 		};
 		expect(settings()).toEqual([false, true, 'alertdialog', 'close']);
 		host.closeOnEscape.set(true);

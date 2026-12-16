@@ -47,7 +47,7 @@ export interface BrnDialogServiceOptions<Context = unknown> {
 	disablePointerDismissal?: boolean;
 	closeOnEscape?: boolean;
 	closeOnNavigation?: boolean;
-	role?: BrnDialogRole;
+	dialogRole?: BrnDialogRole;
 	contentClass?: string;
 	container?: BrnPopoverContainer;
 	providers?: Provider[];
@@ -62,7 +62,7 @@ export interface BrnDialogHostData {
 	finalFocus: BrnFinalFocus;
 	closeOnEscape: boolean;
 	disablePointerDismissal: boolean;
-	role: BrnDialogRole;
+	dialogRole: BrnDialogRole;
 	container: BrnPopoverContainer;
 	options: BrnDialogServiceOptions;
 }
@@ -112,7 +112,7 @@ export class BrnDialogOutlet {
 			[initialFocus]="_data.options.initialFocus ?? true"
 			[disablePointerDismissal]="_data.disablePointerDismissal"
 			[closeOnEscape]="_data.closeOnEscape"
-			[dialogRole]="_data.role"
+			[dialogRole]="_data.dialogRole"
 			(openChange)="$event || _data.ref.close()"
 			(openChangeComplete)="$event || _data.ref.finish()"
 		>
@@ -195,7 +195,7 @@ export class BrnDialogService {
 			finalFocus: options.finalFocus ?? this._returnFrom(focused),
 			closeOnEscape: options.closeOnEscape ?? config.closeOnEscape,
 			disablePointerDismissal: options.disablePointerDismissal ?? config.disablePointerDismissal,
-			role: options.role ?? config.role,
+			dialogRole: options.dialogRole ?? config.dialogRole,
 			container: options.container === undefined ? config.container : options.container,
 			options,
 		};
