@@ -49,5 +49,11 @@
 		"importFrom": "@spartan-ng/brain/core",
 		"home": "/libs/brain/core/src/helpers/sequence-move\\.ts$",
 		"members": ["next", "previous", "first", "last"]
+	},
+	{
+		"name": "BrnPopoverRole",
+		"importFrom": "@spartan-ng/brain/popover-next",
+		"home": "/libs/brain/popover-next/src/lib/model/brn-popover-step-model\\.ts$",
+		"members": ["dialog", "alertdialog"]
 	}
 ]

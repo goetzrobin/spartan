@@ -19,7 +19,7 @@ import type {
 	BrnTriggerPress,
 } from './model/brn-popover-model';
 import type { BrnPopoverOwnerChange } from './model/brn-popover-owner-change';
-import type { BrnPopoverFinalFocus } from './model/brn-popover-step-model';
+import type { BrnPopoverFinalFocus, BrnPopoverRole } from './model/brn-popover-step-model';
 
 export type BrnPopoverAnnouncement = Extract<
 	BrnPopoverCommand,
@@ -41,7 +41,7 @@ export interface BrnPopoverBehavior {
 	announced(announcement: BrnPopoverAnnouncement): void;
 	initialFocus(): BrnInitialFocus;
 	finalFocus(): BrnPopoverFinalFocus;
-	role(): 'dialog' | 'alertdialog';
+	role(): BrnPopoverRole;
 	ownerChanged(change: BrnPopoverOwnerChange): void;
 	hoverExit(command: BrnHoverExitCommand): void;
 	positionerInstant(): BrnPopoverPositionerInstant;
@@ -112,7 +112,7 @@ export class BrnPopoverBehaviors implements BrnPopoverBehavior {
 		return this._source.finalFocus?.() ?? BRN_FINAL_FOCUS_TRIGGER;
 	}
 
-	public role(): 'dialog' | 'alertdialog' {
+	public role(): BrnPopoverRole {
 		return this._source.role?.() ?? 'dialog';
 	}
 

@@ -24,6 +24,8 @@ export type BrnPopoverFinalFocus =
 	| { kind: 'custom' }
 	| { kind: 'trigger'; when: BrnFocusWhen; blockedBy: readonly BrnPopoverChangeReason[] };
 
+export type BrnPopoverRole = 'dialog' | 'alertdialog';
+
 export interface BrnPopoverContext {
 	controlled: boolean;
 	triggerId: BrnTriggerId | null;
