@@ -207,7 +207,7 @@ export class BrnNavigationMenuArrow {
 	exportAs: 'brnNavigationMenuLink',
 	host: {
 		'[attr.aria-current]': 'active() ? "page" : null',
-		'[attr.data-active]': 'active() ? "true" : null',
+		'[attr.data-active]': 'active() ? "" : null',
 		'[attr.aria-disabled]': 'disabled() ? "true" : null',
 		'[attr.data-disabled]': 'disabled() ? "" : null',
 		'(click)': 'onClick($event)',

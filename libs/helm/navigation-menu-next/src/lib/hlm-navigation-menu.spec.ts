@@ -95,7 +95,7 @@ describe('HlmNavigationMenu', () => {
 		expect(get('about').getAttribute('data-slot')).toBe('navigation-menu-link');
 		expect(get('about').className).toContain('spartan-navigation-menu-link');
 		expect(get('about').getAttribute('aria-current')).toBe('page');
-		expect(get('about').getAttribute('data-active')).toBe('true');
+		expect(get('about').getAttribute('data-active')).toBe('');
 		expect(find('popup')).toBeNull();
 		expect(find('one')).toBeNull();
 	});

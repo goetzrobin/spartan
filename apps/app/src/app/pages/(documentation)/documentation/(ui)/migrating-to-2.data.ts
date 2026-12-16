@@ -1701,6 +1701,16 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				note: "As in Base UI's NavigationMenu.Icon part: the app places the icon.",
 				step: 'Add the chevron inside the trigger with hlmNavigationMenuTriggerIcon.',
 			},
+			{
+				id: 'data-active',
+				kind: 'attribute',
+				lib: 'both',
+				from: 'data-active="true" on the active link',
+				to: 'data-active="" on the active link',
+				by: 'agent',
+				note: 'As Base UI, where the attribute is present or absent and has no value.',
+				step: 'In CSS and tests that match the link, replace [data-active=true] with [data-active] (Tailwind: data-[active=true]: with data-active:).',
+			},
 		],
 	},
 	{
