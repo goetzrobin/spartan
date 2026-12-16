@@ -30,7 +30,7 @@ import { BrnField, BrnFieldControl, BrnFieldImports, BrnFieldLabel, BrnFieldset,
 	`,
 })
 class NullInputs {
-	protected readonly unset = null;
+	public readonly unset = null;
 	public readonly form = viewChild.required(BrnForm);
 	public readonly fieldset = viewChild.required(BrnFieldset);
 	public readonly field = viewChild.required(BrnField);

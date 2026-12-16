@@ -10,7 +10,7 @@ import { BrnToggle } from './brn-toggle';
 	`,
 })
 class NullInputs {
-	protected readonly unset = null;
+	public readonly unset = null;
 	public readonly toggle = viewChild.required(BrnToggle);
 }
 
