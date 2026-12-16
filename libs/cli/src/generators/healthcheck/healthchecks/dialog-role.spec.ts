@@ -77,6 +77,8 @@ describe('dialog role healthcheck', () => {
 		'<div brnDialog [attr.role]="role()">',
 		'<hlm-dialog dialogRole="alertdialog">',
 		'<!-- <hlm-dialog role="alertdialog"> -->',
+		'<div #hlmDialog role="dialog">',
+		'<div (brnDialog)="a()" role="dialog">',
 	])('leaves the template %s alone', async (text) => {
 		await expectUntouched(TEMPLATE, text);
 	});
@@ -112,6 +114,31 @@ describe('dialog role healthcheck', () => {
 			"const dialog = inject(HlmDialogService); dialog.open(B, { context: { role: 'dialog' }, role: 'dialog' });",
 			"const dialog = inject(HlmDialogService); dialog.open(B, { context: { role: 'dialog' }, dialogRole: 'dialog' });",
 		],
+		[
+			"const o: Partial<BrnDialogDefaultOptions> = { role: 'dialog' };",
+			"const o: Partial<BrnDialogDefaultOptions> = { dialogRole: 'dialog' };",
+		],
+		[
+			"function o(): Partial<HlmDialogOptions> { return { role: 'alertdialog' }; }",
+			"function o(): Partial<HlmDialogOptions> { return { dialogRole: 'alertdialog' }; }",
+		],
+		[
+			"const o = (): Partial<HlmDialogOptions> => ({ role: 'alertdialog' });",
+			"const o = (): Partial<HlmDialogOptions> => ({ dialogRole: 'alertdialog' });",
+		],
+		["provideBrnDialogConfig({ role: 'dialog' });", "provideBrnDialogConfig({ dialogRole: 'dialog' });"],
+		[
+			"class A { private _d?: HlmDialogService; run() { this._d!.open(B, { role: 'dialog' }); } }",
+			"class A { private _d?: HlmDialogService; run() { this._d!.open(B, { dialogRole: 'dialog' }); } }",
+		],
+		[
+			"class A { d = inject(HlmDialogService); run() { this.d.open(B, { role: 'dialog' }); } }\nclass C { d = inject(MatDialog); run() { this.d.open(B, { role: 'alertdialog' }); } }",
+			"class A { d = inject(HlmDialogService); run() { this.d.open(B, { dialogRole: 'dialog' }); } }\nclass C { d = inject(MatDialog); run() { this.d.open(B, { role: 'alertdialog' }); } }",
+		],
+		[
+			"const d = inject(HlmDialogService); function a(d: MatDialog) { d.open(B, { role: 'dialog' }); } d.open(B, { role: 'dialog' });",
+			"const d = inject(HlmDialogService); function a(d: MatDialog) { d.open(B, { role: 'dialog' }); } d.open(B, { dialogRole: 'dialog' });",
+		],
 	])('rewrites the code %s', async (before, after) => {
 		await expectRewritten(COMPONENT, before, after);
 	});
@@ -122,12 +149,15 @@ describe('dialog role healthcheck', () => {
 		"@Component({ selector: 'a', host: { role: 'dialog' } }) class A { private readonly _dialog = inject(HlmDialogService); }",
 		"class A { private readonly _dialog = inject(HlmDialogService); run() { this._dialog.open(B, { context: { role: 'admin' } }); } }",
 		"const dialog = inject(HlmDialogService); dialog.open(B, { context: { role: 'dialog' } });",
+		"const c: { role: string; options: Partial<HlmDialogOptions> } = { role: 'admin', options: {} };",
+		"const c: HlmDialogOptions<Ctx>['context'] = { role: 'admin' };",
 	])('leaves the code %s alone', async (text) => {
 		await expectUntouched(COMPONENT, text);
 	});
 
 	it.each([
 		"const dialog = inject(HlmDialogService); const options = { role: 'alertdialog' }; dialog.open(B, options);",
+		"const options = { role: 'alertdialog' as const, contentClass: 'x' }; inject(HlmDialogService).open(B, options);",
 		"const options = { role: 'alertdialog' }; provideBrnDialogDefaultOptions(options);",
 		"const dialog = inject(HlmDialogService); dialog.open(B, wide ? { role: 'alertdialog' } : {});",
 	])('reports the code %s, which it cannot rewrite, each time until it is changed', async (text) => {
@@ -153,5 +183,25 @@ describe('dialog role healthcheck', () => {
 		const file = (attribute: string) =>
 			`import { A } from '@spartan-ng/helm/${primitive}-next';\n@Component({ template: '<hlm-${primitive} ${attribute}="alertdialog">' })\nclass C {}\n`;
 		await expectRewritten(COMPONENT, file('role'), file('dialogRole'));
+	});
+
+	it.each([
+		['sheet', '<hlm-dialog role="alertdialog">'],
+		['alert-dialog', '<hlm-sheet role="alertdialog">'],
+		['dialog', '<hlm-sheet role="alertdialog">'],
+	])('leaves the 1.x dialogs of a file that imports only %s-next alone: %s', async (primitive, template) => {
+		setBrainVersion('^1.0.0');
+		await expectUntouched(
+			COMPONENT,
+			`import { A } from '@spartan-ng/helm/${primitive}-next';\n@Component({ template: '${template}' })\nclass C {}\n`,
+		);
+	});
+
+	it('leaves the 1.x dialog service of a file that imports only sheet-next alone', async () => {
+		setBrainVersion('^1.0.0');
+		await expectUntouched(
+			COMPONENT,
+			"import { A } from '@spartan-ng/helm/sheet-next';\ninject(HlmDialogService).open(B, { role: 'alertdialog' });\n",
+		);
 	});
 });

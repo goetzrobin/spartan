@@ -78,7 +78,7 @@
 			"kind": "input",
 			"lib": "both",
 			"from": "id = input<string>(generated)",
-			"to": "id = input<string | null>(null); toggleId() is the id in use",
+			"to": "id = input<string | undefined>(undefined); toggleId() is the id in use",
 			"by": "agent",
 			"note": "The input no longer holds the generated id.",
 			"step": "Code that read toggle.id() for the element id reads toggle.toggleId() instead."
