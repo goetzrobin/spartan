@@ -6,8 +6,8 @@ import { BrnTabs, BrnTabsList, BrnTabsPanel, BrnTabsPanelLazy, BrnTabsTrigger } 
 	imports: [BrnTabs, BrnTabsPanel, BrnTabsPanelLazy, BrnTabsList, BrnTabsTrigger],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<div brnTabs activationMode="automatic">
-			<div brnTabsList>
+		<div brnTabs>
+			<div brnTabsList activateOnFocus>
 				<button brnTabsTrigger value="one">One</button>
 			</div>
 			<div brnTabsPanel value="one">

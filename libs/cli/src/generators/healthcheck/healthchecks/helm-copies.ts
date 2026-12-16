@@ -58,12 +58,12 @@ export const HELM_UNKNOWN_ROW = 'helm-unknown-original';
 export const HELM_MISSING_ROW = 'helm-missing-file';
 
 /**
- * What the 2.0 helm of a library adds that a rewrite of 1.x code relies on. Every 1.x hlm-tabs already
- * passes activationMode on, so only the accordion is here.
+ * What the 2.0 helm of a library adds that a rewrite of 1.x code relies on.
  */
 const NEEDED_BY_REWRITES: Record<string, string> = {
 	accordion:
-		'hlm-accordion passes arrowKeyNavigation to the brain accordion; the accordion rewrite writes it (accordion-1x.json, arrow-keys)',
+		'hlm-accordion passes arrowKeyNavigation to the brain accordion; the accordion rewrite writes it (accordion-1x.json, arrow-keys). It passes multiple in place of type (type-input)',
+	tabs: 'the tabs lists pass activateOnFocus to the brain tabs list; the tabs rewrite writes it (tabs-1x.json, activation-mode-default)',
 };
 
 const SKIP_REASON =

@@ -9,7 +9,7 @@ import { HlmInput } from '@spartan-ng/helm/input';
 import { HlmLabel } from '@spartan-ng/helm/label';
 import { HlmTabsImports } from '@spartan-ng/helm/tabs-next';
 import type { StoryArgs } from '../../../../app/shared/test/story-args';
-import { applyTestArgs, booleanArg, oneOf, optional } from '../../../../app/shared/test/test-args';
+import { applyTestArgs, booleanArg, optional } from '../../../../app/shared/test/test-args';
 import { SpartanTestShell } from '../../../../app/shared/test/test-shell';
 import { Args } from './tabs-next.cases';
 
@@ -23,8 +23,8 @@ export const routeMeta: RouteMeta = {
 	imports: [SpartanTestShell, BrnTabsImports, HlmTabsImports, HlmCardImports, HlmLabel, HlmInput, HlmButton],
 	template: `
 		<spartan-test-shell>
-			<hlm-tabs defaultValue="account" [activationMode]="activationMode" class="mx-auto block max-w-3xl">
-				<hlm-tabs-list class="grid w-full grid-cols-2" aria-label="tabs example">
+			<hlm-tabs defaultValue="account" class="mx-auto block max-w-3xl">
+				<hlm-tabs-list [activateOnFocus]="activateOnFocus" class="grid w-full grid-cols-2" aria-label="tabs example">
 					<button hlmTabsTrigger value="account">Account</button>
 					<button hlmTabsTrigger value="password">Password</button>
 				</hlm-tabs-list>
@@ -71,12 +71,12 @@ export const routeMeta: RouteMeta = {
 	`,
 })
 export default class TabsNextDefaultTestPage {
-	public activationMode: StoryArgs<Args>['activationMode'] = 'manual';
+	public activateOnFocus: StoryArgs<Args>['activateOnFocus'] = false;
 	public disabled: StoryArgs<Args>['disabled'] | undefined = undefined;
 
 	constructor() {
 		applyTestArgs<TabsNextDefaultTestPage>(this, {
-			activationMode: oneOf('automatic', 'manual'),
+			activateOnFocus: booleanArg,
 			disabled: optional(booleanArg),
 		});
 	}

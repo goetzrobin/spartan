@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, signal, viewChild } from '@angular/
 import { userEvent } from 'vitest/browser';
 import { BrnTabs, BrnTabsImports } from '../index';
 import { click, find, focus, get, mount, press, settle } from './brn-tabs-testing.test';
-import type { BrnTabsActivationMode } from './model/brn-tabs-model';
+import type {} from './model/brn-tabs-model';
 
 @Component({
 	imports: [BrnTabsImports],
@@ -58,9 +58,9 @@ class Lazy {
 	imports: [BrnTabsImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<div brnTabs [(value)]="active" (tabActivated)="activations.push($event)" [activationMode]="activationMode()">
+		<div brnTabs [(value)]="active" (tabActivated)="activations.push($event)">
 			@if (paginated()) {
-				<div brnTabsPaginatedList>
+				<div brnTabsPaginatedList [activateOnFocus]="activateOnFocus()">
 					<button brnTabsPaginator="before">Previous</button>
 					<div brnTabsPaginatedViewport>
 						<div brnTabsPaginatedTrack>
@@ -74,7 +74,7 @@ class Lazy {
 					<button brnTabsPaginator="after">Next</button>
 				</div>
 			} @else {
-				<div brnTabsList>
+				<div brnTabsList [activateOnFocus]="activateOnFocus()">
 					@for (key of keys(); track key) {
 						<button brnTabsTrigger [value]="key" [attr.data-testid]="'tab-' + key">Tab {{ key }}</button>
 					}
@@ -89,7 +89,7 @@ class Lazy {
 class Dynamic {
 	public readonly keys = signal(['A', 'B', 'C']);
 	public readonly paginated = signal(false);
-	public readonly activationMode = signal<BrnTabsActivationMode>('automatic');
+	public readonly activateOnFocus = signal(true);
 	public readonly active = signal<string | null | undefined>('A');
 	public readonly activations: string[] = [];
 }
@@ -364,7 +364,7 @@ describe('the 1.x tabs tests, on tabs-next', () => {
 		it('should follow focus, not the selected tab, in manual activation mode [old-tab-28]', async () => {
 			const fixture = await mount(Dynamic, (host) => {
 				four(host);
-				host.activationMode.set('manual');
+				host.activateOnFocus.set(false);
 			});
 			await focus(fixture, get('tab-A'));
 			await press(fixture, 'ArrowRight');
@@ -399,7 +399,7 @@ describe('the 1.x tabs tests, on tabs-next', () => {
 		it('should continue from the focused tab after a programmatic first-tab selection [old-tab-30]', async () => {
 			const fixture = await mount(Dynamic, (host) => {
 				paginated(host);
-				host.activationMode.set('manual');
+				host.activateOnFocus.set(false);
 				host.active.set('C');
 			});
 			await focus(fixture, get('tab-C'));

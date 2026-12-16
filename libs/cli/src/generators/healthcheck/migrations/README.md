@@ -173,10 +173,11 @@ test is closed by, and where a ported 1.x test asserts a changed attribute or ne
 the trace names the row (`libs/brain/tabs-next/parity/tabs-next-traces.md`).
 The health check in `../healthchecks/tabs-2.ts` (and the `migrate-tabs-activation` generator) reads its
 `activation-mode-default` row: the new tabs select on Enter or Space, as Base UI, where 1.x selected
-the tab that received focus. It writes `activationMode="automatic"` on every `brnTabs`, `hlmTabs` and
-`hlm-tabs` that says nothing about activation, in inline and external templates, so migrated tabs
-behave as before. Tabs that set `activationMode`, or whose list sets `activateOnFocus`, are left
-alone. Like the resizable one it runs once `@spartan-ng/brain` is 2.0 or later, and before that only
+the tab that received focus. The 2.0 input is
+`activateOnFocus` on the list. It writes `activateOnFocus` on every list whose tabs are automatic (the 1.x
+default), `[activateOnFocus]="false"` where they are manual, and removes `activationMode` from the tabs, in
+inline and external templates. A list that sets `activateOnFocus` keeps it. A bound mode, a mode without a
+list in the file and a list without its tabs in the file are reported. Like the resizable one it runs once `@spartan-ng/brain` is 2.0 or later, and before that only
 on files that import `tabs-next`. The check for the brain part names reads `content-part` and `trigger-value`.
 `radio-group-1x.json` lists every intended change from the 1.x radio group to radio-group-next. No 1.x
 test is closed by a row alone: each 1.x test has a port in the rewrite, and where a port asserts a
@@ -184,9 +185,9 @@ changed behaviour the trace names the row
 (`libs/brain/radio-group-next/parity/radio-group-next-traces.md`). No health check reads it yet.
 alone. Like the resizable one it runs once per workspace, see "Rewrites that run once" below. No
 alone. A component or directive that applies `BrnTabs` or `HlmTabs` through `hostDirectives`
-(`healthchecks/tabs-wrappers.ts`) is a tabs root too: when the entry exposes `activationMode`, under
-its own name or an alias, the wrapper's selector is rewritten wherever it is used, with the exposed
-name; when it does not, the wrapper is reported with row `activation-mode-host-directive`, which
+(`healthchecks/tabs-wrappers.ts`) is a tabs root too, and one that applies a tabs list is a list: its
+usages get the name the entry exposes `activateOnFocus` under. An entry that exposes `activationMode`, or
+a list entry that hides `activateOnFocus`, is reported with row `activation-mode-host-directive`, which
 needs a manual step, and the record below is held back while such a wrapper is left. Wrappers are
 found by reading the decorator's text and followed by class name, a wrapper of a wrapper included. Like the resizable one it runs once per workspace, see "Rewrites that run once" below. No
 health check covers the other rows yet.

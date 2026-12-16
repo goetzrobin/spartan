@@ -49,7 +49,7 @@ describe('BrnTabsPaginatedList activateOnFocus', () => {
 			);
 		fixture.detectChanges();
 		await fixture.whenStable();
-		expect(host.list().activateOnFocus()).toBeUndefined();
+		expect(host.list().activateOnFocus()).toBe(false);
 		label('B')?.focus();
 		await fixture.whenStable();
 		expect(label('A')?.getAttribute('aria-selected')).toBe('true');

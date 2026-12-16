@@ -9,7 +9,7 @@ import { HlmInput } from '@spartan-ng/helm/input';
 import { HlmLabel } from '@spartan-ng/helm/label';
 import { HlmTabsImports } from '@spartan-ng/helm/tabs-next';
 import type { StoryArgs } from '../../../../app/shared/test/story-args';
-import { applyTestArgs, oneOf } from '../../../../app/shared/test/test-args';
+import { applyTestArgs, booleanArg } from '../../../../app/shared/test/test-args';
 import { SpartanTestShell } from '../../../../app/shared/test/test-shell';
 import { Args } from './tabs-next.cases';
 
@@ -78,13 +78,13 @@ export const routeMeta: RouteMeta = {
 	`,
 })
 export default class TabsNextLazyLoadingTestPage {
-	public activationMode: StoryArgs<Args>['activationMode'] = 'manual';
+	public activateOnFocus: StoryArgs<Args>['activateOnFocus'] = false;
 	protected readonly accountLoadedAt = null as string | null;
 	protected readonly passwordLoadedAt = null as string | null;
 
 	constructor() {
 		applyTestArgs<TabsNextLazyLoadingTestPage>(this, {
-			activationMode: oneOf('automatic', 'manual'),
+			activateOnFocus: booleanArg,
 		});
 	}
 }

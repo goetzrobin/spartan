@@ -192,13 +192,7 @@ class Throwing {
 	imports: [BrnTabsImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<div
-			brnTabs
-			defaultValue="A"
-			activationMode="manual"
-			(valueChange)="changes.push($event)"
-			(tabActivated)="activations.push($event)"
-		>
+		<div brnTabs defaultValue="A" (valueChange)="changes.push($event)" (tabActivated)="activations.push($event)">
 			<div brnTabsPaginatedList (selectFocusedIndex)="indexes.push($event)">
 				<div brnTabsPaginatedViewport>
 					<div brnTabsPaginatedTrack>
@@ -229,13 +223,7 @@ class KeyActivated {
 	imports: [BrnTabsImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<div
-			brnTabs
-			defaultValue="a"
-			activationMode="manual"
-			(valueChange)="changes.push($event)"
-			(tabActivated)="activations.push($event)"
-		>
+		<div brnTabs defaultValue="a" (valueChange)="changes.push($event)" (tabActivated)="activations.push($event)">
 			<div brnTabsList>
 				<a href="#a" brnTabsTrigger value="a" data-testid="link-a">A</a>
 				<a href="#b" brnTabsTrigger value="b" data-testid="link-b">B</a>
@@ -331,7 +319,7 @@ class Reordered {
 	imports: [BrnTabsImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<div brnTabs defaultValue="A" activationMode="manual">
+		<div brnTabs defaultValue="A">
 			<div brnTabsPaginatedList (indexFocused)="focused.push($event)">
 				<div brnTabsPaginatedViewport>
 					<div brnTabsPaginatedTrack>
@@ -355,7 +343,7 @@ class ReorderedPaginated {
 	imports: [BrnTabsImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<div brnTabs defaultValue="a" activationMode="automatic">
+		<div brnTabs defaultValue="a">
 			@if (narrow()) {
 				<div brnTabsPaginatedList [activateOnFocus]="false" data-testid="swapped-list">
 					<div brnTabsPaginatedViewport>
@@ -369,7 +357,7 @@ class ReorderedPaginated {
 					</div>
 				</div>
 			} @else {
-				<div brnTabsList data-testid="swapped-list">
+				<div brnTabsList activateOnFocus data-testid="swapped-list">
 					<button brnTabsTrigger value="a" data-testid="swapped-a">A</button>
 					<button brnTabsTrigger value="b" data-testid="swapped-b">B</button>
 					<button brnTabsTrigger value="c" data-testid="swapped-c">C</button>

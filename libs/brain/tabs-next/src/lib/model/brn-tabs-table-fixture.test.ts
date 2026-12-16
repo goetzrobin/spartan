@@ -47,7 +47,7 @@ const CLOSED = { kind: 'closed' } as const;
 const RESTING: Extract<State, { kind: 'resting' }> = {
 	...UNBOUND,
 	kind: 'resting',
-	activationMode: 'automatic',
+	activateOnFocus: true,
 	value: 'a',
 	initial: { kind: 'established' },
 	list: 'list',
@@ -87,10 +87,10 @@ const ACTIVATED_BY_FOCUS: readonly Event[] = [
 ];
 const FROM_START = run(
 	UNBOUND,
-	{ type: 'activation-mode-input-changed', mode: 'automatic' },
 	{ type: 'value-input-changed', value: 'b', placements: [] },
 	{ type: 'inputs-bound' },
 	{ type: 'list-added', list: 'list' },
+	{ type: 'activate-on-focus-input-changed', value: true },
 	{ type: 'tab-added', tab: 'tab-a', value: 'a', disabled: false, id: 'id-a' },
 	{ type: 'tab-added', tab: 'tab-b', value: 'b', disabled: false, id: 'id-b' },
 	{ type: 'tab-added', tab: 'tab-c', value: 'c', disabled: false, id: 'id-c' },
@@ -123,7 +123,6 @@ export const rows = {
 	'resting/controlled-from-start': FROM_START,
 	'resting/unsettled': { ...RESTING, settled: false },
 	'resting/list-manual': { ...RESTING, activateOnFocus: false },
-	'resting/manual': { ...RESTING, activationMode: 'manual' },
 	'resting/implicit-pending': { ...RESTING, initial: { kind: 'implicit-pending' } },
 	'resting/implicit-unselected': {
 		...RESTING,
@@ -206,10 +205,8 @@ export const columns = {
 	'default-value-input-changed/null': { type: 'default-value-input-changed', value: null },
 	'default-value-input-unbound': { type: 'default-value-input-unbound' },
 	'orientation-input-changed': { type: 'orientation-input-changed', orientation: 'vertical' },
-	'activation-mode-input-changed/automatic': { type: 'activation-mode-input-changed', mode: 'automatic' },
-	'activation-mode-input-changed/manual': { type: 'activation-mode-input-changed', mode: 'manual' },
 	'activate-on-focus-input-changed/true': { type: 'activate-on-focus-input-changed', value: true },
-	'activate-on-focus-input-changed/null': { type: 'activate-on-focus-input-changed', value: null },
+	'activate-on-focus-input-changed/false': { type: 'activate-on-focus-input-changed', value: false },
 	'list-added': { type: 'list-added', list: 'other-list' },
 	'list-removed': { type: 'list-removed', list: 'list' },
 	'list-removed/other': { type: 'list-removed', list: 'other-list' },
