@@ -64,6 +64,35 @@
 			"by": "agent",
 			"note": "Removed.",
 			"step": "Inside a menu, read the values that apply from injectBrnPopover().settings."
+		},
+		{
+			"id": "sym-provide-config",
+			"kind": "symbol",
+			"lib": "helm",
+			"from": "provideHlmDropdownMenuConfig from @spartan-ng/helm/dropdown-menu",
+			"to": "provideHlmDropdownMenuConfig from @spartan-ng/helm/dropdown-menu-next",
+			"by": "agent",
+			"note": "A separate token: the 1.x config does not reach the 2.0 menu. side and align are still there, and it takes every other position setting of a popover too.",
+			"step": "Import provideHlmDropdownMenuConfig from @spartan-ng/helm/dropdown-menu-next."
+		},
+		{
+			"id": "sym-config-type",
+			"kind": "symbol",
+			"lib": "helm",
+			"from": "HlmDropdownMenuConfig { align; side }",
+			"to": "HlmDropdownMenuConfig, every key optional",
+			"by": "agent",
+			"note": "The type is now Partial<BrnPopoverConfig>.",
+			"step": "Where code reads align or side from an object of this type, handle undefined."
+		},
+		{
+			"id": "nested-config",
+			"kind": "behaviour",
+			"lib": "helm",
+			"from": "a nested config resets the keys that it does not set to the defaults",
+			"to": "a nested config changes only the keys that it sets",
+			"by": "notice",
+			"note": "Below a config with side 'top', an inner config with only align 'end' keeps 'top'. In 1.x the side was 'bottom' again. Set side: 'bottom' in the inner config to keep that."
 		}
 	]
 }
