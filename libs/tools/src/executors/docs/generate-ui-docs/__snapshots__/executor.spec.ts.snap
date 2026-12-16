@@ -167,9 +167,9 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
         "exportAs": "brnAccordion",
         "inputs": [
           {
-            "name": "type",
+            "name": "multiple",
             "required": false,
-            "type": "BrnAccordionType",
+            "type": "boolean",
           },
           {
             "name": "orientation",
@@ -269,12 +269,12 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "id",
             "required": false,
-            "type": "string | null",
+            "type": "string | undefined",
           },
           {
             "name": "hiddenUntilFound",
             "required": false,
-            "type": "boolean | null",
+            "type": "boolean | undefined",
           },
         ],
         "models": [],
@@ -294,7 +294,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "brnAccordionPresenceKeepMounted",
             "required": false,
-            "type": "boolean | null",
+            "type": "boolean | undefined",
           },
         ],
         "models": [],
@@ -307,7 +307,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "id",
             "required": false,
-            "type": "string | null",
+            "type": "string | undefined",
           },
           {
             "name": "type",
@@ -330,9 +330,9 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
         "exportAs": "hlmAccordion",
         "inputs": [
           {
-            "name": "type",
+            "name": "multiple",
             "required": false,
-            "type": "BrnAccordionType",
+            "type": "boolean",
           },
           {
             "name": "orientation",
@@ -394,12 +394,12 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "id",
             "required": false,
-            "type": "string | null",
+            "type": "string | undefined",
           },
           {
             "name": "hiddenUntilFound",
             "required": false,
-            "type": "boolean | null",
+            "type": "boolean | undefined",
           },
         ],
         "models": [],
@@ -450,7 +450,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "hlmAccordionPresenceKeepMounted",
             "required": false,
-            "type": "boolean | null",
+            "type": "boolean | undefined",
           },
         ],
         "models": [],
@@ -468,7 +468,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "triggerId",
             "required": false,
-            "type": "string | null",
+            "type": "string | undefined",
           },
           {
             "name": "type",
@@ -2496,7 +2496,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "nativeButton",
             "required": false,
-            "type": "boolean",
+            "type": "boolean | undefined",
           },
           {
             "name": "pending",
@@ -2551,7 +2551,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "nativeButton",
             "required": false,
-            "type": "boolean",
+            "type": "boolean | undefined",
           },
           {
             "name": "pending",
@@ -4305,7 +4305,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "id",
             "required": false,
-            "type": "string | null",
+            "type": "string | undefined",
           },
           {
             "name": "hiddenUntilFound",
@@ -4393,7 +4393,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "id",
             "required": false,
-            "type": "string | null",
+            "type": "string | undefined",
           },
           {
             "name": "hiddenUntilFound",
@@ -5805,7 +5805,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "modal",
             "required": false,
-            "type": "boolean | 'trap-focus'",
+            "type": "boolean | 'trap-focus' | undefined",
           },
           {
             "name": "keepMounted",
@@ -5906,7 +5906,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "modal",
             "required": false,
-            "type": "boolean | 'trap-focus'",
+            "type": "boolean | 'trap-focus' | undefined",
           },
           {
             "name": "keepMounted",
@@ -7445,12 +7445,12 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "disablePointerDismissal",
             "required": false,
-            "type": "boolean",
+            "type": "boolean | undefined",
           },
           {
             "name": "closeOnEscape",
             "required": false,
-            "type": "boolean",
+            "type": "boolean | undefined",
           },
           {
             "name": "initialFocus",
@@ -7460,12 +7460,12 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "dialogRole",
             "required": false,
-            "type": "BrnDialogRole",
+            "type": "BrnDialogRole | undefined",
           },
           {
             "name": "triggerRemoved",
             "required": false,
-            "type": "BrnDialogTriggerRemoved",
+            "type": "BrnDialogTriggerRemoved | undefined",
           },
           {
             "name": "open",
@@ -7490,7 +7490,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "modal",
             "required": false,
-            "type": "boolean | 'trap-focus'",
+            "type": "boolean | 'trap-focus' | undefined",
           },
           {
             "name": "keepMounted",
@@ -7660,12 +7660,12 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "disablePointerDismissal",
             "required": false,
-            "type": "boolean",
+            "type": "boolean | undefined",
           },
           {
             "name": "closeOnEscape",
             "required": false,
-            "type": "boolean",
+            "type": "boolean | undefined",
           },
           {
             "name": "initialFocus",
@@ -7675,12 +7675,12 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "dialogRole",
             "required": false,
-            "type": "BrnDialogRole",
+            "type": "BrnDialogRole | undefined",
           },
           {
             "name": "triggerRemoved",
             "required": false,
-            "type": "BrnDialogTriggerRemoved",
+            "type": "BrnDialogTriggerRemoved | undefined",
           },
           {
             "name": "open",
@@ -7705,7 +7705,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "modal",
             "required": false,
-            "type": "boolean | 'trap-focus'",
+            "type": "boolean | 'trap-focus' | undefined",
           },
           {
             "name": "keepMounted",
@@ -8570,7 +8570,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "modal",
             "required": false,
-            "type": "boolean | 'trap-focus'",
+            "type": "boolean | 'trap-focus' | undefined",
           },
           {
             "name": "keepMounted",
@@ -9297,12 +9297,12 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "touched",
             "required": false,
-            "type": "boolean | null",
+            "type": "boolean | undefined",
           },
           {
             "name": "dirty",
             "required": false,
-            "type": "boolean | null",
+            "type": "boolean | undefined",
           },
           {
             "name": "validate",
@@ -9569,12 +9569,12 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "touched",
             "required": false,
-            "type": "boolean | null",
+            "type": "boolean | undefined",
           },
           {
             "name": "dirty",
             "required": false,
-            "type": "boolean | null",
+            "type": "boolean | undefined",
           },
           {
             "name": "validate",
@@ -10100,12 +10100,12 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "delay",
             "required": false,
-            "type": "number",
+            "type": "number | undefined",
           },
           {
             "name": "closeDelay",
             "required": false,
-            "type": "number",
+            "type": "number | undefined",
           },
           {
             "name": "handle",
@@ -10285,12 +10285,12 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "delay",
             "required": false,
-            "type": "number",
+            "type": "number | undefined",
           },
           {
             "name": "closeDelay",
             "required": false,
-            "type": "number",
+            "type": "number | undefined",
           },
           {
             "name": "handle",
@@ -11159,7 +11159,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "modal",
             "required": false,
-            "type": "boolean | 'trap-focus'",
+            "type": "boolean | 'trap-focus' | undefined",
           },
           {
             "name": "keepMounted",
@@ -11706,7 +11706,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "modal",
             "required": false,
-            "type": "boolean | 'trap-focus'",
+            "type": "boolean | 'trap-focus' | undefined",
           },
           {
             "name": "keepMounted",
@@ -11975,7 +11975,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "modal",
             "required": false,
-            "type": "boolean | 'trap-focus'",
+            "type": "boolean | 'trap-focus' | undefined",
           },
           {
             "name": "keepMounted",
@@ -12918,17 +12918,17 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "orientation",
             "required": false,
-            "type": "BrnNavigationMenuOrientation",
+            "type": "BrnNavigationMenuOrientation | undefined",
           },
           {
             "name": "delay",
             "required": false,
-            "type": "number",
+            "type": "number | undefined",
           },
           {
             "name": "closeDelay",
             "required": false,
-            "type": "number",
+            "type": "number | undefined",
           },
           {
             "name": "value",
@@ -13161,17 +13161,17 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "orientation",
             "required": false,
-            "type": "BrnNavigationMenuOrientation",
+            "type": "BrnNavigationMenuOrientation | undefined",
           },
           {
             "name": "delay",
             "required": false,
-            "type": "number",
+            "type": "number | undefined",
           },
           {
             "name": "closeDelay",
             "required": false,
-            "type": "number",
+            "type": "number | undefined",
           },
           {
             "name": "value",
@@ -13964,37 +13964,37 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "totalItemsLabel",
             "required": false,
-            "type": "string",
+            "type": "string | undefined",
           },
           {
             "name": "pagesLabel",
             "required": false,
-            "type": "string",
+            "type": "string | undefined",
           },
           {
             "name": "nextLabel",
             "required": false,
-            "type": "string",
+            "type": "string | undefined",
           },
           {
             "name": "nextAriaLabel",
             "required": false,
-            "type": "string",
+            "type": "string | undefined",
           },
           {
             "name": "previousLabel",
             "required": false,
-            "type": "string",
+            "type": "string | undefined",
           },
           {
             "name": "previousAriaLabel",
             "required": false,
-            "type": "string",
+            "type": "string | undefined",
           },
           {
             "name": "pageSizeAriaLabel",
             "required": false,
-            "type": "string",
+            "type": "string | undefined",
           },
         ],
         "models": [
@@ -14053,37 +14053,37 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "totalItemsLabel",
             "required": false,
-            "type": "string",
+            "type": "string | undefined",
           },
           {
             "name": "pagesLabel",
             "required": false,
-            "type": "string",
+            "type": "string | undefined",
           },
           {
             "name": "nextLabel",
             "required": false,
-            "type": "string",
+            "type": "string | undefined",
           },
           {
             "name": "nextAriaLabel",
             "required": false,
-            "type": "string",
+            "type": "string | undefined",
           },
           {
             "name": "previousLabel",
             "required": false,
-            "type": "string",
+            "type": "string | undefined",
           },
           {
             "name": "previousAriaLabel",
             "required": false,
-            "type": "string",
+            "type": "string | undefined",
           },
           {
             "name": "pageSizeAriaLabel",
             "required": false,
-            "type": "string",
+            "type": "string | undefined",
           },
         ],
         "models": [
@@ -14217,12 +14217,12 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "aria-label",
             "required": false,
-            "type": "string",
+            "type": "string | undefined",
           },
           {
             "name": "text",
             "required": false,
-            "type": "string",
+            "type": "string | undefined",
           },
           {
             "name": "iconOnly",
@@ -14272,12 +14272,12 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "aria-label",
             "required": false,
-            "type": "string",
+            "type": "string | undefined",
           },
           {
             "name": "text",
             "required": false,
-            "type": "string",
+            "type": "string | undefined",
           },
           {
             "name": "iconOnly",
@@ -14371,12 +14371,12 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "aria-label",
             "required": false,
-            "type": "string",
+            "type": "string | undefined",
           },
           {
             "name": "text",
             "required": false,
-            "type": "string",
+            "type": "string | undefined",
           },
           {
             "name": "iconOnly",
@@ -14419,12 +14419,12 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "aria-label",
             "required": false,
-            "type": "string",
+            "type": "string | undefined",
           },
           {
             "name": "text",
             "required": false,
-            "type": "string",
+            "type": "string | undefined",
           },
           {
             "name": "iconOnly",
@@ -14819,7 +14819,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "modal",
             "required": false,
-            "type": "boolean | 'trap-focus'",
+            "type": "boolean | 'trap-focus' | undefined",
           },
           {
             "name": "keepMounted",
@@ -15152,7 +15152,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "modal",
             "required": false,
-            "type": "boolean | 'trap-focus'",
+            "type": "boolean | 'trap-focus' | undefined",
           },
           {
             "name": "keepMounted",
@@ -18105,12 +18105,12 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "orientation",
             "required": false,
-            "type": "BrnSeparatorOrientation",
+            "type": "BrnSeparatorOrientation | undefined",
           },
           {
             "name": "decorative",
             "required": false,
-            "type": "boolean",
+            "type": "boolean | undefined",
           },
         ],
         "models": [],
@@ -18125,12 +18125,12 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "orientation",
             "required": false,
-            "type": "BrnSeparatorOrientation",
+            "type": "BrnSeparatorOrientation | undefined",
           },
           {
             "name": "decorative",
             "required": false,
-            "type": "boolean",
+            "type": "boolean | undefined",
           },
         ],
         "models": [],
@@ -18544,12 +18544,12 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "disablePointerDismissal",
             "required": false,
-            "type": "boolean",
+            "type": "boolean | undefined",
           },
           {
             "name": "closeOnEscape",
             "required": false,
-            "type": "boolean",
+            "type": "boolean | undefined",
           },
           {
             "name": "initialFocus",
@@ -18559,12 +18559,12 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "dialogRole",
             "required": false,
-            "type": "BrnDialogRole",
+            "type": "BrnDialogRole | undefined",
           },
           {
             "name": "triggerRemoved",
             "required": false,
-            "type": "BrnDialogTriggerRemoved",
+            "type": "BrnDialogTriggerRemoved | undefined",
           },
           {
             "name": "open",
@@ -18589,7 +18589,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "modal",
             "required": false,
-            "type": "boolean | 'trap-focus'",
+            "type": "boolean | 'trap-focus' | undefined",
           },
           {
             "name": "keepMounted",
@@ -18745,12 +18745,12 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "disablePointerDismissal",
             "required": false,
-            "type": "boolean",
+            "type": "boolean | undefined",
           },
           {
             "name": "closeOnEscape",
             "required": false,
-            "type": "boolean",
+            "type": "boolean | undefined",
           },
           {
             "name": "initialFocus",
@@ -18760,12 +18760,12 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "dialogRole",
             "required": false,
-            "type": "BrnDialogRole",
+            "type": "BrnDialogRole | undefined",
           },
           {
             "name": "triggerRemoved",
             "required": false,
-            "type": "BrnDialogTriggerRemoved",
+            "type": "BrnDialogTriggerRemoved | undefined",
           },
           {
             "name": "open",
@@ -18790,7 +18790,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "modal",
             "required": false,
-            "type": "boolean | 'trap-focus'",
+            "type": "boolean | 'trap-focus' | undefined",
           },
           {
             "name": "keepMounted",
@@ -20699,11 +20699,6 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "required": false,
             "type": "BrnTabsOrientation",
           },
-          {
-            "name": "activationMode",
-            "required": false,
-            "type": "BrnTabsActivationMode",
-          },
         ],
         "models": [],
         "outputs": [
@@ -20741,7 +20736,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "activateOnFocus",
             "required": false,
-            "type": "boolean | null",
+            "type": "boolean",
           },
           {
             "name": "loopFocus",
@@ -20770,7 +20765,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "activateOnFocus",
             "required": false,
-            "type": "boolean | null",
+            "type": "boolean",
           },
           {
             "name": "loopFocus",
@@ -20827,7 +20822,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "id",
             "required": false,
-            "type": "string | null",
+            "type": "string | undefined",
           },
         ],
         "models": [],
@@ -20875,7 +20870,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "id",
             "required": false,
-            "type": "string | null",
+            "type": "string | undefined",
           },
         ],
         "models": [],
@@ -20901,11 +20896,6 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "name": "orientation",
             "required": false,
             "type": "BrnTabsOrientation",
-          },
-          {
-            "name": "activationMode",
-            "required": false,
-            "type": "BrnTabsActivationMode",
           },
         ],
         "models": [],
@@ -20936,7 +20926,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "id",
             "required": false,
-            "type": "string | null",
+            "type": "string | undefined",
           },
         ],
         "models": [],
@@ -20974,7 +20964,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "activateOnFocus",
             "required": false,
-            "type": "boolean | null",
+            "type": "boolean",
           },
           {
             "name": "loopFocus",
@@ -21007,7 +20997,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "activateOnFocus",
             "required": false,
-            "type": "boolean | null",
+            "type": "boolean",
           },
           {
             "name": "loopFocus",
@@ -21062,7 +21052,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "id",
             "required": false,
-            "type": "string | null",
+            "type": "string | undefined",
           },
         ],
         "models": [],
