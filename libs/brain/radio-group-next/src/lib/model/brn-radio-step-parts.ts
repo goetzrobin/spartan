@@ -45,7 +45,7 @@ export function partsOf<Indicator, Presence, Button>(
 	};
 }
 
-export function shows<Indicator, Presence, Button>(state: Live<Indicator, Presence, Button>): boolean {
+function shows<Indicator, Presence, Button>(state: Live<Indicator, Presence, Button>): boolean {
 	switch (state.kind) {
 		case 'configuring':
 		case 'unchecked': {
