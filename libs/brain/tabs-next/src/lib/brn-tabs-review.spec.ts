@@ -345,7 +345,7 @@ class ReorderedPaginated {
 	template: `
 		<div brnTabs defaultValue="a">
 			@if (narrow()) {
-				<div brnTabsPaginatedList [activateOnFocus]="false" data-testid="swapped-list">
+				<div brnTabsPaginatedList data-testid="swapped-list">
 					<div brnTabsPaginatedViewport>
 						<div brnTabsPaginatedTrack>
 							<div brnTabsPaginatedContent>

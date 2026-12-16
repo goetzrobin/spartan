@@ -63,7 +63,7 @@ not do what an upstream library or 1.x does, each with the reason.
    explicit `keepMounted: false` the warning and the "stays mounted" start at the first open. `hiddenUntilFound`
    on the accordion is known from the start: it keeps every presence that does not say `keepMounted: false`
    rendered while closed, and the accordion's own warning (`acc-14`) comes at once.
-4. **Names.** `stateChange` stays
+4. **Names.** The 1.x `type` is gone; `multiple` is Base UI's input (migration `accordion-1x:type-input`). `stateChange` stays
    on the item and `openedChange` is `openChange`, as on the collapsible; `isOpened` is gone (note 6);
    `open()` and `close()` are one `toggle()`, as on the collapsible; `openAll()` and `closeAll()` stay. Base
    UI's `value`, `defaultValue`, `disabled`, `orientation`, `hiddenUntilFound` and `keepMounted` are inputs of

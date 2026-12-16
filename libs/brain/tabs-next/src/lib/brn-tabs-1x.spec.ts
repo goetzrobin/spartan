@@ -2,7 +2,6 @@ import { ChangeDetectionStrategy, Component, signal, viewChild } from '@angular/
 import { userEvent } from 'vitest/browser';
 import { BrnTabs, BrnTabsImports } from '../index';
 import { click, find, focus, get, mount, press, settle } from './brn-tabs-testing.test';
-import type {} from './model/brn-tabs-model';
 
 @Component({
 	imports: [BrnTabsImports],

@@ -25,7 +25,7 @@ describe('unset helm accordion inputs', () => {
 		fixture.detectChanges();
 		await fixture.whenStable();
 		expect(fixture.componentInstance.trigger().triggerId()).toBeUndefined();
-		expect(document.querySelector('[data-slot="accordion-trigger"]')?.id).not.toBe('');
+		expect(document.querySelector('[data-slot="accordion-trigger"]')?.id).toMatch(/^brn-accordion-trigger-/);
 		fixture.destroy();
 	});
 });

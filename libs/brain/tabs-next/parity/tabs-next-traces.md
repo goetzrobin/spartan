@@ -546,7 +546,7 @@ The 1.x tabs selected on focus by default and the rewrite does not (`activation-
 1. `old-tab-34` **click interactions should render with first tab selected and change to second tab when second tab is clicked** (browser)
    One spec file, `apps/ui-e2e/src/tabs-next/tabs-next.spec.ts`. Ids are read from the elements (tabs-1x:generated-ids) and `aria-orientation` is absent when horizontal (tabs-1x:aria-orientation-vertical-only).
 2. `old-tab-35` **tab and arrow interactions should render with first tab selected and change to second tab when second tab is focused with arrow right, return to first tab with arrow left and do nothing on arrow up or down** (browser; breaking tabs-1x:activation-mode-default)
-   The story says nothing about activation, so the arrow keys only move focus now. The port asserts that: "the arrow keys move focus without selecting, Enter and Space select, and Tab moves into the content". The migration writes `activationMode="automatic"` on such tabs.
+   The story says nothing about activation, so the arrow keys only move focus now. The port asserts that: "the arrow keys move focus without selecting, Enter and Space select, and Tab moves into the content". The migration writes `activateOnFocus` on the list of such tabs.
 
 ### apps/ui-e2e/src/tabs/tabs--default--manual.spec.ts
 
