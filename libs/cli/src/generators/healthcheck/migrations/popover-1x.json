@@ -355,7 +355,7 @@
 			"kind": "symbol",
 			"lib": "brain",
 			"from": "BrnPopoverConfig",
-			"to": "Partial<BrnPopoverConfig>",
+			"to": "BrnPopoverConfig",
 			"by": "script",
 			"note": "The type had 3 keys and now has 11, all required. An object that sets only some of them is a Partial<BrnPopoverConfig>. The script changes the type of a variable that gets a value, and renames offsetX to alignOffset in its object. It reports every other use: make the type partial where the object sets only some keys."
 		},
@@ -464,6 +464,15 @@
 			"to": "an Escape that asks an open overlay to close stops at the document, even when the close is cancelled",
 			"by": "notice",
 			"note": "As in Base UI, every -next overlay stops the propagation of the Escape it handles. Call allowPropagation() on the close details (reason 'escape-key') in (openChangeDetails) to let it go on to window listeners; listeners on the document still see it, except for an overlay inside a shadow root: the tree handles that Escape on the ShadowRoot it was registered with and stops it there, so document listeners miss it too."
+		},
+		{
+			"id": "nested-config",
+			"kind": "behaviour",
+			"lib": "brain",
+			"from": "a nested provideBrnPopoverConfig resets the keys that it does not set to the defaults",
+			"to": "a nested provideBrnPopoverConfig changes only the keys that it sets",
+			"by": "notice",
+			"note": "Below a config with align 'start', an inner config with only sideOffset keeps 'start'. In 1.x the alignment was the default again. Set align in the inner config to keep that."
 		}
 	]
 }

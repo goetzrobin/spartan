@@ -1,40 +1,27 @@
-import { readJson, type Tree, visitNotIgnoredFiles } from '@nx/devkit';
-import { basename } from 'node:path';
-import * as semver from 'semver';
-import { ownedHelmCopies } from '../../../utils/helm-files';
 import { type Healthcheck, HealthcheckSeverity } from '../healthchecks';
 import map from '../migrations/popover-1x.json';
 import { BRAIN_PARTS, isHelmContent } from '../utils/brain-parts';
+import {
+	type AddFinding as Add,
+	applyEdits,
+	closingOf,
+	dataStateVariants as dataState,
+	describeFinding,
+	type Edit,
+	hasAttribute as has,
+	insideForm,
+	type MigrationFinding,
+	renameAttribute as rename,
+	rowsById,
+	skipReason,
+	visitMigratable,
+} from '../utils/overlay-migration';
 import { lineOf, scanTemplateTags, type TemplateAttribute, type TemplateTag } from '../utils/template-tags';
 
-interface MigrationRow {
-	id: string;
-	from: string;
-	to: string | null;
-	by: string;
-	lib: string;
-	note: string;
-	step?: string;
-}
+export type PopoverFinding = MigrationFinding;
 
-interface Edit {
-	start: number;
-	end: number;
-	text: string;
-}
-
-type Add = (row: string, offset: number, found: string, edits?: Edit[]) => void;
-
-export interface PopoverFinding {
-	row: string;
-	line: number;
-	/** What the health check found, as written in the file. */
-	found: string;
-	/** Present when the health check can make the change itself. */
-	edits?: Edit[];
-}
-
-const rows = new Map((map.rows as MigrationRow[]).map((row) => [row.id, row]));
+const rows = rowsById(map);
+const MENTIONS = /popover/i;
 const EVENT = '__event__';
 const BRAIN_IMPORT = /from\s+['"]@spartan-ng\/brain\/popover['"]/;
 
@@ -124,14 +111,6 @@ export const POPOVER_ROWS_COVERED: string[] = [
 	'root-element',
 	'form-isolation',
 ];
-
-const has = (tag: TemplateTag, ...names: string[]) =>
-	tag.attributes.some((attribute) => names.includes(attribute.name));
-const rename = (attribute: TemplateAttribute, to: string): Edit => ({
-	start: attribute.start,
-	end: attribute.nameEnd,
-	text: attribute.raw.replace(attribute.name, to),
-});
 
 export function findPopoverMigrations(text: string): PopoverFinding[] {
 	const findings: PopoverFinding[] = [];
@@ -308,15 +287,6 @@ function stateChanged(attribute: TemplateAttribute): Edit[] | undefined {
 	return edits;
 }
 
-function dataState(attribute: TemplateAttribute, value: string, onTrigger: boolean): [number, string, Edit[]?][] {
-	return [...value.matchAll(/data-\[state=(open|closed)\]:/g)].map((match) => {
-		const start = attribute.valueStart + match.index;
-		const to = onTrigger ? (match[1] === 'open' ? 'data-popup-open:' : null) : `data-${match[1]}:`;
-		const edits = to === null ? undefined : [{ start, end: start + match[0].length, text: to }];
-		return [start, match[0], edits];
-	});
-}
-
 function symbols(text: string, add: Add): void {
 	for (const [name, row] of Object.entries(SYMBOL_RENAMES)) {
 		const to = rows.get(row)?.to ?? name;
@@ -333,18 +303,6 @@ function symbols(text: string, add: Add): void {
 		const start = call.index + call[0].length;
 		renameOffsetKeys(text, start, closingOf(text, start, '(', ')'), add);
 	}
-}
-
-/** The offset after the bracket that closes the one opened just before `start`. */
-function closingOf(text: string, start: number, open: string, close: string): number {
-	let depth = 1;
-	let end = start;
-	while (end < text.length && depth > 0) {
-		if (text[end] === open) depth++;
-		if (text[end] === close) depth--;
-		end++;
-	}
-	return end;
 }
 
 function renameOffsetKeys(text: string, start: number, end: number, add: Add): void {
@@ -386,48 +344,12 @@ function configTypes(text: string, add: Add): void {
 	}
 }
 
-/** A <form> opened before the offset and not closed yet, in the same file. */
-function insideForm(text: string, offset: number): boolean {
-	const before = text.slice(0, offset);
-	return (before.match(/<form\b/g)?.length ?? 0) > (before.match(/<\/form\s*>/g)?.length ?? 0);
-}
-
 function escape(text: string): string {
 	return text.replace(/[$]/g, '\\$&');
 }
 
-export function describePopoverFinding(file: string, finding: PopoverFinding): string {
-	const row = rows.get(finding.row);
-	if (!row) return `${file}:${finding.line} ${finding.found}`;
-	const target = row.to === null ? 'removed in 2.0' : `becomes ${row.to}`;
-	const fix = finding.edits ? 'The health check can make this change.' : (row.step ?? row.note);
-	return `${file}:${finding.line} ${finding.found} ${target}. ${fix} [${row.id}]`;
-}
-
-function applyEdits(text: string, findings: PopoverFinding[]): string {
-	const edits = findings.flatMap((finding) => finding.edits ?? []).sort((a, b) => b.start - a.start || b.end - a.end);
-	return edits.reduce((result, edit) => result.slice(0, edit.start) + edit.text + result.slice(edit.end), text);
-}
-
-/**
- * Files named `hlm-*` are the helm components the CLI generated. The CLI replaces them; nobody migrates
- * them by hand. A helm copy the `Helm copies` check owns is left alone whatever its name.
- */
-function migratable(tree: Tree): (file: string) => boolean {
-	const owned = ownedHelmCopies(tree);
-	return (file) =>
-		(file.endsWith('.ts') || file.endsWith('.html')) && !basename(file).startsWith('hlm-') && !owned(file);
-}
-
-/** The new popover ships with 2.0, so there is nothing to migrate to before that. */
-function skipReason(tree: Tree): string | null {
-	if (!tree.exists('package.json')) return 'No package.json found.';
-	const packageJson = readJson(tree, 'package.json');
-	const range = { ...packageJson.dependencies, ...packageJson.devDependencies }['@spartan-ng/brain'];
-	const version = typeof range === 'string' && semver.validRange(range) ? semver.minVersion(range) : null;
-	if (!version) return 'Could not read the @spartan-ng/brain version from package.json.';
-	return version.major < 2 ? 'Runs once @spartan-ng/brain is 2.0 or later.' : null;
-}
+export const describePopoverFinding = (file: string, finding: PopoverFinding): string =>
+	describeFinding(rows, file, finding);
 
 export const popover2Healthcheck: Healthcheck = {
 	name: 'Popover 2.0',
@@ -435,10 +357,7 @@ export const popover2Healthcheck: Healthcheck = {
 		const reason = skipReason(tree);
 		if (reason) return skip(reason);
 
-		const isMigratable = migratable(tree);
-		visitNotIgnoredFiles(tree, '/', (file) => {
-			const contents = isMigratable(file) ? tree.read(file, 'utf-8') : null;
-			if (!contents || !contents.toLowerCase().includes('popover')) return;
+		visitMigratable(tree, MENTIONS, (file, contents) => {
 			for (const finding of findPopoverMigrations(contents)) {
 				failure(describePopoverFinding(file, finding), HealthcheckSeverity.Error, finding.edits !== undefined);
 			}
@@ -447,10 +366,7 @@ export const popover2Healthcheck: Healthcheck = {
 	fix(tree) {
 		if (skipReason(tree)) return false;
 
-		const isMigratable = migratable(tree);
-		visitNotIgnoredFiles(tree, '/', (file) => {
-			const contents = isMigratable(file) ? tree.read(file, 'utf-8') : null;
-			if (!contents || !contents.toLowerCase().includes('popover')) return;
+		visitMigratable(tree, MENTIONS, (file, contents) => {
 			const fixed = applyEdits(contents, findPopoverMigrations(contents));
 			if (fixed !== contents) tree.write(file, fixed);
 		});

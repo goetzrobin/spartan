@@ -29,6 +29,21 @@ row, or when a row points at a name 2.0 does not have. It reads the API data in
 The health check in `../healthchecks/popover-2.ts` reads this file. Its spec fails when a `script` or
 `agent` row has no detection, so a new row needs one.
 
+## Hover card, context menu and menubar
+
+`hover-card-1x.json`, `context-menu-1x.json` and `menubar-1x.json` are full maps too.
+`tools/migration/__tests__/overlays-1x.test.mjs` checks them as `popover-1x.test.mjs` checks the popover.
+
+`../healthchecks/hover-card-2.ts` renames the delays, moves `align` and `sideOffset` from the trigger to its
+hover card, and renames the config where it holds only delays. It reports the rest with its step. An input
+stays on the trigger when the hover card has several triggers, has the input already, or when a bound value
+can read a variable that the template declares between the two.
+
+`../healthchecks/menus-2.ts` only reports. A 1.x context menu or menubar is a trigger and a `<ng-template>`
+with dropdown menu parts, and all of it moves at once: see the `template-to-parts` examples. The check
+follows the template reference of the trigger and of each submenu trigger, so it leaves the parts of a
+dropdown menu alone. It does not see a template that is in another file.
+
 ## The other overlay primitives
 
 `tooltip-1x.json`, `dialog-1x.json`, `dropdown-menu-1x.json` and `navigation-menu-1x.json` hold
@@ -89,8 +104,8 @@ before that in the files that import the `-next` entry point of the library. In 
 alert dialog, sheet and hover card content was a template (`*brnDialogContent`): it becomes the portal with
 the popup on one element. A `<ng-template brnDialogContent>` and a `class:` in the microsyntax are
 reported, because they need an element or a class of your own. It also moves the value of a tabs trigger and
-content to `value`. Its rows are `content-structural` (popover), `content-part` (dialog, accordion,
-collapsible, tabs), `brain-content-portal` (sheet) and `trigger-value` (tabs). The hover card has no map.
+content to `value`. Its rows are `content-structural` (popover, hover card), `content-part` (dialog, accordion,
+collapsible, tabs), `brain-content-portal` (sheet) and `trigger-value` (tabs).
 A `*brnSheetContent` that becomes a popup also gets the side the sheet had in 1.x.
 A content on its helm part (`hlmPopoverContent`, and for the popover also the autocomplete, combobox and select
 content) gets `*hlmXPortal`, and its component the helm import. On 2.0 the older `*brnXContent` to `*hlmXPortal`
