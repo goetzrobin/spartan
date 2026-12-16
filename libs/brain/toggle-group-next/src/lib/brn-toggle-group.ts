@@ -147,12 +147,7 @@ export class BrnToggleGroup<T = unknown> implements BrnToggleGroupRef, OnChanges
 		return brnToggleGroupReleasable(this.state(), this.value(), value as T, this.compareWith());
 	}
 
-	public propose(
-		value: unknown,
-		pressed: boolean,
-		cause: Event | null,
-		settle: BrnToggleGroupSettle | null = null,
-	): void {
+	public propose(value: unknown, pressed: boolean, cause: Event, settle: BrnToggleGroupSettle | null = null): void {
 		this._program.send({ type: 'item-toggled', value: value as T, pressed, cause, settle });
 	}
 

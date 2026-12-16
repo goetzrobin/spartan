@@ -99,7 +99,7 @@ export class BrnCheckboxMembership implements BrnFormControlGovernor<boolean>, B
 		this._groupProgram?.send({ type: 'member-blurred', member: this });
 	}
 
-	public propose(checked: boolean, cause: Event | null, settle: BrnFormControlSettle): void {
+	public propose(checked: boolean, cause: Event, settle: BrnFormControlSettle): void {
 		const group = this._groupProgram;
 		const role = untracked(this.role);
 		if (group === null) {

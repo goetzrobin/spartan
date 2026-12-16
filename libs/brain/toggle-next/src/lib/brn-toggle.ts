@@ -129,7 +129,7 @@ export class BrnToggle<T = unknown> implements BrnToggleGroupMember, OnInit {
 		return { pressed: group.pressed(value), releasable: group.releasable(value) };
 	}
 
-	private _proposeToGroup(pressed: boolean, cause: Event | null, settle: BrnFormControlSettle): void {
+	private _proposeToGroup(pressed: boolean, cause: Event, settle: BrnFormControlSettle): void {
 		const group = this._group;
 		if (group === null) settle(false);
 		else

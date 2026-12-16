@@ -84,7 +84,7 @@ export interface BrnFormControlRef<Value> {
 
 export interface BrnFormControlGovernor<Value> {
 	readonly governance: Signal<BrnFormControlGovernance<Value>>;
-	propose(value: Value, cause: Event | null, settle: BrnFormControlSettle): void;
+	propose(value: Value, cause: Event, settle: BrnFormControlSettle): void;
 	valueChanged(value: Value): void;
 	disabledChanged(disabled: boolean): void;
 }
