@@ -1737,6 +1737,15 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				note: "As ng-primitives' pagination controls, which also handle Enter and Space on hosts that are not buttons.",
 			},
 			{
+				id: 'nested-config',
+				kind: 'behaviour',
+				lib: 'helm',
+				from: 'a nested config resets the labels that it does not set to the defaults',
+				to: 'a nested config changes only the labels that it sets',
+				by: 'notice',
+				note: "Below a config with previousLabel 'Back', an inner config with only nextLabel keeps 'Back'. In 1.x the inner label was 'Previous' again. Set previousLabel: 'Previous' in the inner config to keep that.",
+			},
+			{
 				id: 'show-edges-null',
 				kind: 'behaviour',
 				lib: 'helm',
@@ -1744,6 +1753,16 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				to: 'showEdges set to null or undefined means not set, so the edges show',
 				by: 'notice',
 				note: 'A binding such as options()?.showEdges gives no value while options() is null. Bind false to hide the edges.',
+			},
+			{
+				id: 'label-inputs-unset',
+				kind: 'input',
+				lib: 'helm',
+				from: 'text(), ariaLabel() and the label inputs such as nextLabel() give the label of the config when they are not set',
+				to: 'they give undefined when they are not set; settings gives the label that applies',
+				by: 'agent',
+				note: 'This concerns only code that reads the inputs of a pagination part. Templates need no change.',
+				step: 'Read the label from settings, for example settings.nextLabel() instead of nextLabel(), and on hlm-pagination-next settings.nextLabel() instead of text().',
 			},
 			{
 				id: 'config-token',

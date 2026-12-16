@@ -119,6 +119,25 @@
 			"step": "Import provideHlmPaginationConfig from @spartan-ng/helm/pagination-next."
 		},
 		{
+			"id": "nested-config",
+			"kind": "behaviour",
+			"lib": "helm",
+			"from": "a nested config resets the labels that it does not set to the defaults",
+			"to": "a nested config changes only the labels that it sets",
+			"by": "notice",
+			"note": "Below a config with previousLabel 'Back', an inner config with only nextLabel keeps 'Back'. In 1.x the inner label was 'Previous' again. Set previousLabel: 'Previous' in the inner config to keep that."
+		},
+		{
+			"id": "label-inputs-unset",
+			"kind": "input",
+			"lib": "helm",
+			"from": "text(), ariaLabel() and the label inputs such as nextLabel() give the label of the config when they are not set",
+			"to": "they give undefined when they are not set; settings gives the label that applies",
+			"by": "agent",
+			"note": "This concerns only code that reads the inputs of a pagination part. Templates need no change.",
+			"step": "Read the label from settings, for example settings.nextLabel() instead of nextLabel(), and on hlm-pagination-next settings.nextLabel() instead of text()."
+		},
+		{
 			"id": "boolean-and-number-inputs",
 			"kind": "symbol",
 			"lib": "helm",
