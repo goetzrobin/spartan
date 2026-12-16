@@ -14,6 +14,8 @@ const HEALTHCHECK = path.join(ROOT, 'libs/cli/src/generators/healthcheck');
 const jiti = createRequire(import.meta.url)('jiti')(ROOT);
 const { describeFinding, rowsById } = jiti(path.join(HEALTHCHECK, 'utils/overlay-migration.ts'));
 
+const { MENU_LIST_ROWS } = jiti(path.join(HEALTHCHECK, 'healthchecks/menus-2.ts'));
+
 const MAPS = ['popover', 'hover-card', 'context-menu', 'menubar', 'dropdown-menu'];
 const FILE = 'src/example.html';
 const FOUND = '[found]';
@@ -76,6 +78,12 @@ for (const map of MAPS) {
 		}
 	});
 }
+
+describe('the messages of a menu list that no trigger in its file opens', () => {
+	for (const row of MENU_LIST_ROWS.values()) {
+		it(`${row.id}, for a person`, () => checkRow(MENU_LIST_ROWS, row, false));
+	}
+});
 
 it('follows the grammar for a finding without a row', () => {
 	assert.deepEqual(fenceProblems(render(new Map(), 'unknown', undefined)), []);

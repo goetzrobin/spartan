@@ -41,8 +41,10 @@ can read a variable that the template declares between the two.
 
 `../healthchecks/menus-2.ts` only reports. A 1.x menu is a trigger and a `<ng-template>` with dropdown menu
 parts, and all of it moves at once: see the `template-to-parts` examples. The check follows the template
-reference of the trigger and of each submenu trigger, so it knows which of the three menus a part is in. It
-does not see a template that is in another file.
+reference of the trigger and of each submenu trigger, so it knows which of the three menus a part is in.
+A `<hlm-dropdown-menu>` or `<hlm-dropdown-menu-sub>` that no trigger of its file opens is reported one time,
+with the names of all three menus, because the file does not say which menu opens it. The attributes
+`hlmDropdownMenu` and `hlmDropdownMenuSub` are not reported there: they are the roots of 2.0 too.
 
 The three menus had the same parts in 1.x, so they share most rows. The text of a shared row is in
 `tools/migration/menu-rows.json`, with `%Name%`, `%menu%` and `%root%` for the names of each menu.

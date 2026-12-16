@@ -7,7 +7,7 @@ import contextMenuMap from '../migrations/context-menu-1x.json';
 import dropdownMenuMap from '../migrations/dropdown-menu-1x.json';
 import menubarMap from '../migrations/menubar-1x.json';
 import { runHealthcheck } from '../utils/runner';
-import { findMenuMigrations, MENU_ROWS_COVERED, menus2Healthcheck } from './menus-2';
+import { findMenuListsAlone, findMenuMigrations, MENU_ROWS_COVERED, menus2Healthcheck } from './menus-2';
 
 const FILE = 'libs/my-lib/src/example.component.ts';
 const MENUS = [
@@ -204,4 +204,128 @@ it.each([
 it('looks for no row that all three maps lack', () => {
 	const known = new Set(MENUS.flatMap(({ map }) => map.rows.map((row) => row.id)));
 	expect(MENU_ROWS_COVERED.filter((row) => !known.has(row))).toEqual([]);
+});
+
+describe('a 1.x menu list that no trigger in its file opens', () => {
+	const HTML = 'libs/my-lib/src/account-menu.html';
+	const list = `<hlm-dropdown-menu>
+	<button hlmDropdownMenuItem>Profile</button>
+	<button hlmDropdownMenuCheckbox>Pinned<hlm-dropdown-menu-checkbox-indicator /></button>
+</hlm-dropdown-menu>`;
+	const rowsAlone = (text: string) => findMenuListsAlone(text).map(({ row }) => row);
+	const inComponent = (template: string) =>
+		`@Component({ selector: 'my-list', template: \`${template}\` }) class MyList {}`;
+	const reportOf = async (file: string, text: string) => {
+		const tree = createTreeWithEmptyWorkspace();
+		updateJson(tree, 'package.json', (json) => ({ ...json, dependencies: { '@spartan-ng/brain': '^2.0.0' } }));
+		tree.write(file, text);
+		const { issues } = await runHealthcheck(tree, menus2Healthcheck, '@spartan-ng/helm');
+		return (issues ?? []).map(({ details }) => details ?? '');
+	};
+
+	it.each([
+		['a .html file', HTML, list],
+		['an inline template', FILE, inComponent(list)],
+	])('is reported one time in %s, with its parts', async (_, file, text) => {
+		const report = await reportOf(file, text);
+		expect(report.map((message) => /\[([\w-]+)\]\./.exec(message)?.[1])).toEqual([
+			'part-content',
+			'part-checkbox',
+			'part-checkbox-indicator',
+		]);
+	});
+
+	it('is reported with the three menus that can open it, and where it goes', async () => {
+		const [content, checkbox] = await reportOf(HTML, list);
+		expect(content).toContain(
+			`${HTML}:1 hlm-dropdown-menu becomes hlmDropdownMenuContent, hlmContextMenuContent or hlmMenubarContent.`,
+		);
+		expect(content).toContain(
+			'Put the list inside the portal of that menu: *hlmDropdownMenuPortal, *hlmContextMenuPortal or *hlmMenubarPortal.',
+		);
+		expect(checkbox).toContain(
+			`${HTML}:3 hlmDropdownMenuCheckbox becomes hlmDropdownMenuCheckboxItem, hlmContextMenuCheckboxItem or hlmMenubarCheckboxItem.`,
+		);
+	});
+
+	it('says that the names in a step are those of a dropdown menu', async () => {
+		const [, radio] = await reportOf(HTML, '<hlm-dropdown-menu><a hlmDropdownMenuRadio></a></hlm-dropdown-menu>');
+		expect(radio).toContain('<hlm-dropdown-menu-radio-group>');
+		expect(radio).toContain('In a context menu or a menubar, use the names of that menu.');
+	});
+
+	it('is reported when it is a submenu', async () => {
+		const [content, ...others] = await reportOf(
+			HTML,
+			'<hlm-dropdown-menu-sub><a hlmDropdownMenuItem>Email</a></hlm-dropdown-menu-sub>',
+		);
+		expect(others).toEqual([]);
+		expect(content).toContain('becomes hlmDropdownMenuSubContent, hlmContextMenuSubContent or hlmMenubarSubContent.');
+		expect(content).toContain('Put the list inside the portal of that submenu');
+	});
+
+	it('is reported apart from the submenu list that it opens in the same file', () => {
+		const text = `<hlm-dropdown-menu><a hlmDropdownMenuItem [hlmDropdownMenuSubTrigger]="more"></a></hlm-dropdown-menu>
+			<ng-template #more><hlm-dropdown-menu-sub /></ng-template>`;
+		expect(rowsAlone(text)).toEqual(['part-content', 'part-sub-trigger', 'part-sub-content']);
+	});
+
+	it('is reported in a template that no trigger opens', () => {
+		expect(rowsAlone('<ng-template #other><hlm-dropdown-menu /></ng-template>')).toEqual(['part-content']);
+	});
+
+	it('is one report when it holds a submenu list', () => {
+		const text = '<hlm-dropdown-menu><hlm-dropdown-menu-sub /></hlm-dropdown-menu>';
+		expect(rowsAlone(text)).toEqual(['part-content', 'part-sub-content']);
+	});
+
+	it.each(MENUS)('is not reported when a $component trigger of the file opens it', async ({ name, component }) => {
+		const text = `<a [hlm${name}Trigger]="m"></a><ng-template #m><hlm-dropdown-menu>
+			<a hlmDropdownMenuItem [hlmDropdownMenuSubTrigger]="s"></a></hlm-dropdown-menu></ng-template>
+			<ng-template #s><hlm-dropdown-menu-sub /></ng-template>`;
+		expect(findMenuListsAlone(text)).toEqual([]);
+		const report = await reportOf(HTML, text);
+		expect(report.filter((message) => message.includes('[part-content]'))).toHaveLength(1);
+		expect(report.filter((message) => message.includes('[part-sub-content]'))).toHaveLength(1);
+		expect(report.length).toBe(findMenuMigrations(component, text).length);
+	});
+
+	it('is not reported when two components of a file give their template the same name', () => {
+		const dropdown = inComponent(
+			`<a [hlmDropdownMenuTrigger]="menu"></a><ng-template #menu><hlm-dropdown-menu /></ng-template>`,
+		);
+		const context = inComponent(
+			`<ng-template #menu><hlm-dropdown-menu /></ng-template><a [hlmContextMenuTrigger]="menu"></a>`,
+		);
+		const text = `${dropdown}\n${context}\n${dropdown}`;
+		const lines = (component: 'context-menu' | 'dropdown-menu') =>
+			findMenuMigrations(component, text)
+				.filter(({ row }) => row === 'part-content')
+				.map(({ line }) => line);
+		expect(findMenuListsAlone(text)).toEqual([]);
+		expect(lines('dropdown-menu')).toEqual([1, 3]);
+		expect(lines('context-menu')).toEqual([2]);
+	});
+
+	it.each(MENUS)('is not found in the 2.0 example of the $component', ({ component }) => {
+		expect(findMenuListsAlone(readFileSync(example(component, 'after'), 'utf-8'))).toEqual([]);
+	});
+
+	it.each([
+		[
+			'the attribute, which is the 2.0 root',
+			'<ng-container hlmDropdownMenu><a hlmDropdownMenuTrigger></a></ng-container>',
+		],
+		['the attribute of a submenu', '<ng-container hlmDropdownMenuSub><a hlmDropdownMenuSubTrigger></a></ng-container>'],
+		[
+			'2.0 content in its own component',
+			'<hlm-dropdown-menu-content><a hlmDropdownMenuItem></a></hlm-dropdown-menu-content>',
+		],
+		[
+			'2.0 submenu content',
+			'<hlm-dropdown-menu-sub-content><a hlmDropdownMenuItem></a></hlm-dropdown-menu-sub-content>',
+		],
+	])('is not %s', async (_, text) => {
+		expect(await reportOf(HTML, text)).toEqual([]);
+	});
 });

@@ -73,6 +73,8 @@ const PARTS: Record<string, string[]> = {
 	'part-shortcut': ['hlmDropdownMenuShortcut', 'hlm-dropdown-menu-shortcut'],
 };
 const SUB_TRIGGER = 'hlmDropdownMenuSubTrigger';
+/** The tags of a 1.x list. 2.0 has no such tag. The attributes are the roots of 2.0, so they say nothing alone. */
+const LIST_TAGS = ['hlm-dropdown-menu', 'hlm-dropdown-menu-sub'];
 
 /** The inputs and outputs of the parts that change, by the row of the part. */
 const CHECK_MEMBERS = { triggered: 'item-triggered', keepOpen: 'check-keep-open' };
@@ -120,6 +122,44 @@ export const MENU_ROWS_COVERED: string[] = [
 	'form-isolation',
 ];
 
+const WHICH_MENU =
+	'Find the trigger that opens this list: this file does not say if it is a dropdown menu, a context menu or a menubar.';
+const PORTALS = '*hlmDropdownMenuPortal, *hlmContextMenuPortal or *hlmMenubarPortal';
+const OTHER_PARTS =
+	'Each part inside takes the name of that menu too: hlmDropdownMenuItem stays, or becomes hlmContextMenuItem or hlmMenubarItem.';
+/** Where a list goes that stands apart from its trigger. */
+const LIST_STEPS: Record<string, string> = {
+	'part-content': `${WHICH_MENU} Put the list inside the portal of that menu: ${PORTALS}. A component with only the list can stay: write the portal on its element, as in <my-list *hlmDropdownMenuPortal />. ${OTHER_PARTS} Delete the sideOffset of the content, see content-side-offset.`,
+	'part-sub-content': `${WHICH_MENU} Put the list inside the portal of that submenu, beside its trigger: ${PORTALS}. ${OTHER_PARTS}`,
+};
+
+/** The menus that can open a list, in the order in which a message names them. */
+const LIST_MENUS = ['dropdown-menu', 'context-menu', 'menubar'] as const;
+
+/**
+ * The rows for a list whose file does not say which menu opens it. They are the rows of the dropdown menu, with the
+ * names of all three menus, so the list is reported one time and not once for each menu.
+ */
+export const MENU_LIST_ROWS: ReadonlyMap<string, MigrationRow> = new Map(
+	[...MENUS['dropdown-menu'].rows].map(([id, row]) => {
+		const inEachMenu = LIST_MENUS.flatMap((menu) => MENUS[menu].rows.get(id) ?? []);
+		return [id, { ...row, to: eitherOf(inEachMenu.flatMap(({ to }) => to ?? [])), step: listStep(row, inEachMenu) }];
+	}),
+);
+
+function eitherOf(names: string[]): string | null {
+	const different = [...new Set(names)];
+	const last = different.pop();
+	if (last === undefined) return null;
+	return different.length === 0 ? last : `${different.join(', ')} or ${last}`;
+}
+
+function listStep({ id, step }: MigrationRow, inEachMenu: MigrationRow[]): string | undefined {
+	if (LIST_STEPS[id]) return LIST_STEPS[id];
+	if (inEachMenu.every((row) => row.step === step)) return step;
+	return `${step} In a context menu or a menubar, use the names of that menu.`;
+}
+
 interface Use {
 	row: string;
 	offset: number;
@@ -144,10 +184,45 @@ export function findMenuMigrations(component: MenuComponent, text: string): Migr
 			uses.push({ row: 'attr-data-slot', offset: use.index, found: use[0] });
 		}
 	}
+	return findingsOf(menu.rows, text, uses);
+}
+
+/**
+ * Lists the 1.x menu lists that no trigger of the same file opens, for example a list in a component of its own.
+ * The rows of these findings are in `MENU_LIST_ROWS`.
+ */
+export function findMenuListsAlone(text: string): MigrationFinding[] {
+	const tags = scanTemplateTags(text);
+	const opened = Object.values(MENUS).flatMap((menu) =>
+		menuTemplates(
+			menu,
+			text,
+			tags,
+			tags.filter((tag) => hasAttribute(tag, menu.trigger)),
+		).flat(),
+	);
+	const reported = new Set(opened);
+	const uses: Use[] = [];
+	for (const list of tags) {
+		if (!LIST_TAGS.includes(list.name) || reported.has(list)) continue;
+		const parts = [list, ...tagsInside(text, tags, list)].filter((tag) => !reported.has(tag));
+		for (const part of parts) reported.add(part);
+		uses.push(...counted(parts.flatMap(partUses)));
+	}
+	return findingsOf(MENU_LIST_ROWS, text, uses);
+}
+
+function findingsOf(rows: ReadonlyMap<string, MigrationRow>, text: string, uses: Use[]): MigrationFinding[] {
 	return uses
-		.filter(({ row }) => (menu.rows.get(row)?.by ?? 'nothing') !== 'nothing')
+		.filter(({ row }) => (rows.get(row)?.by ?? 'nothing') !== 'nothing')
 		.sort((a, b) => a.offset - b.offset)
 		.map(({ row, offset, found }) => ({ row, line: lineOf(text, offset), found }));
+}
+
+function tagsInside(text: string, tags: TemplateTag[], parent: TemplateTag): TemplateTag[] {
+	const start = openTagEnd(text, parent);
+	const end = closeTagStart(text, parent);
+	return tags.filter((tag) => tag.start > start && tag.start < end);
 }
 
 function triggerUses(menu: Menu, text: string, tag: TemplateTag): Use[] {
@@ -170,23 +245,30 @@ function triggerUses(menu: Menu, text: string, tag: TemplateTag): Use[] {
 
 /** The tags of each template that a trigger of the menu opens, and of the templates of its submenus. */
 function menuTemplates(menu: Menu, text: string, tags: TemplateTag[], triggers: TemplateTag[]): TemplateTag[][] {
-	const opens = (tag: TemplateTag, name: string) =>
-		tag.attributes.filter((attribute) => attribute.name === name).map(({ value }) => value ?? '');
-	const names = new Set(triggers.flatMap((tag) => opens(tag, menu.trigger)));
-	const templates: TemplateTag[][] = [];
-	// A Set visits the names that are added while it is read, so this follows submenus of submenus.
-	for (const name of names) {
-		const template = tags.find(
-			(tag) => tag.name === 'ng-template' && tag.attributes.some((ref) => ref.kind === 'ref' && ref.name === name),
-		);
-		if (template === undefined) continue;
-		const start = openTagEnd(text, template);
-		const end = closeTagStart(text, template);
-		const parts = tags.filter((tag) => tag.start > start && tag.start < end);
-		templates.push(parts);
-		for (const part of parts) for (const submenu of opens(part, SUB_TRIGGER)) names.add(submenu);
+	const opened = (tag: TemplateTag, trigger: string) =>
+		tag.attributes
+			.filter(({ name }) => name === trigger)
+			.flatMap(({ value }) => nearestTemplate(tags, tag, value ?? '') ?? []);
+	const templates = new Set(triggers.flatMap((tag) => opened(tag, menu.trigger)));
+	const contents: TemplateTag[][] = [];
+	// A Set visits the templates that are added while it is read, so this follows submenus of submenus.
+	for (const template of templates) {
+		const parts = tagsInside(text, tags, template);
+		contents.push(parts);
+		for (const submenu of parts.flatMap((part) => opened(part, SUB_TRIGGER))) templates.add(submenu);
 	}
-	return templates;
+	return contents;
+}
+
+/** Two components in one file can give a template the same name. A trigger opens the one that is nearest to it. */
+function nearestTemplate(tags: TemplateTag[], trigger: TemplateTag, name: string): TemplateTag | undefined {
+	const distance = ({ start }: TemplateTag) => Math.abs(start - trigger.start);
+	return tags
+		.filter(
+			(tag) => tag.name === 'ng-template' && tag.attributes.some((ref) => ref.kind === 'ref' && ref.name === name),
+		)
+		.sort((a, b) => distance(a) - distance(b))
+		.at(0);
 }
 
 function partUses(tag: TemplateTag): Use[] {
@@ -244,10 +326,16 @@ export const menus2Healthcheck: Healthcheck = {
 		const reason = skipReason(tree);
 		if (reason) return skip(reason);
 
-		for (const component of ['context-menu', 'dropdown-menu', 'menubar'] as const) {
-			const { rows, mentions } = MENUS[component];
+		const checks = [
+			...(['context-menu', 'dropdown-menu', 'menubar'] as const).map((component) => ({
+				...MENUS[component],
+				find: (text: string) => findMenuMigrations(component, text),
+			})),
+			{ rows: MENU_LIST_ROWS, mentions: MENUS['dropdown-menu'].mentions, find: findMenuListsAlone },
+		];
+		for (const { rows, mentions, find } of checks) {
 			visitMigratable(tree, mentions, (file, contents) => {
-				for (const finding of findMenuMigrations(component, contents)) {
+				for (const finding of find(contents)) {
 					failure(describeFinding(rows, file, finding), HealthcheckSeverity.Error, false);
 				}
 			});
