@@ -95,7 +95,7 @@
 			"kind": "input",
 			"lib": "both",
 			"from": null,
-			"to": "nativeButton = input<boolean>(true on a button or a link, false on any other element)",
+			"to": "nativeButton = input<boolean | undefined>(undefined); not set means true on a button or a link, and false on any other element",
 			"by": "nothing",
 			"note": "New, as Base UI. With nativeButton false the host gets role=\"button\", a tab stop, Enter on keydown and Space on keyup as clicks; a link with nativeButton false becomes a button for assistive technology, as in Base UI."
 		},
@@ -152,6 +152,45 @@
 			"to": "disabled takes unknown and is read with booleanAttribute",
 			"by": "nothing",
 			"note": "The library no longer imports @angular/cdk."
+		},
+		{
+			"id": "sym-config-type",
+			"kind": "symbol",
+			"lib": "helm",
+			"from": "BrnButtonConfig from @spartan-ng/helm/button",
+			"to": "HlmButtonConfig from @spartan-ng/helm/button-next",
+			"by": "agent",
+			"note": "Renamed. A separate token: the 1.x config does not reach the 2.0 button.",
+			"step": "Import HlmButtonConfig from @spartan-ng/helm/button-next and use it instead of BrnButtonConfig."
+		},
+		{
+			"id": "sym-provide-config",
+			"kind": "symbol",
+			"lib": "helm",
+			"from": "provideBrnButtonConfig from @spartan-ng/helm/button",
+			"to": "provideHlmButtonConfig from @spartan-ng/helm/button-next",
+			"by": "agent",
+			"note": "Renamed. A separate token: the 1.x config does not reach the 2.0 button.",
+			"step": "Import provideHlmButtonConfig from @spartan-ng/helm/button-next and use it instead of provideBrnButtonConfig."
+		},
+		{
+			"id": "sym-inject-config",
+			"kind": "symbol",
+			"lib": "helm",
+			"from": "injectBrnButtonConfig from @spartan-ng/helm/button",
+			"to": "injectHlmButtonConfig from @spartan-ng/helm/button-next",
+			"by": "agent",
+			"note": "Renamed. A separate token: the 1.x config does not reach the 2.0 button.",
+			"step": "Import injectHlmButtonConfig from @spartan-ng/helm/button-next and use it instead of injectBrnButtonConfig."
+		},
+		{
+			"id": "nested-config",
+			"kind": "behaviour",
+			"lib": "helm",
+			"from": "a nested config resets the keys that it does not set to the defaults",
+			"to": "a nested config changes only the keys that it sets",
+			"by": "notice",
+			"note": "Below a config with size 'lg', an inner config with only variant 'outline' gives a large outline button. In 1.x its size was 'default'. Set size: 'default' in the inner config to keep that."
 		}
 	]
 }

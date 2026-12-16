@@ -3,7 +3,7 @@ import { BrnButton } from '@spartan-ng/brain/button-next';
 import { classes } from '@spartan-ng/helm/utils';
 import { cva, type VariantProps } from 'class-variance-authority';
 import type { ClassValue } from 'cn';
-import { injectHlmButtonConfig } from './hlm-button.token';
+import { injectHlmButtonSettings } from './hlm-button.token';
 
 export const buttonVariants = cva(
 	'spartan-button group/button inline-flex shrink-0 items-center justify-center whitespace-nowrap transition-all outline-none select-none disabled:pointer-events-none disabled:opacity-50 data-disabled:opacity-50 [&_ng-icon]:pointer-events-none [&_ng-icon]:shrink-0',
@@ -49,16 +49,19 @@ export type ButtonVariants = VariantProps<typeof buttonVariants>;
 	host: { 'data-slot': 'button' },
 })
 export class HlmButton {
-	private readonly _config = injectHlmButtonConfig();
-
 	private readonly _additionalClasses = signal<ClassValue>('');
 
-	public readonly variant = input<ButtonVariants['variant']>(this._config.variant);
+	public readonly variant = input<ButtonVariants['variant']>(undefined);
 
-	public readonly size = input<ButtonVariants['size']>(this._config.size);
+	public readonly size = input<ButtonVariants['size']>(undefined);
+
+	public readonly settings = injectHlmButtonSettings(this);
 
 	constructor() {
-		classes(() => [buttonVariants({ variant: this.variant(), size: this.size() }), this._additionalClasses()]);
+		classes(() => [
+			buttonVariants({ variant: this.settings.variant(), size: this.settings.size() }),
+			this._additionalClasses(),
+		]);
 	}
 
 	public setClass(classes: string): void {

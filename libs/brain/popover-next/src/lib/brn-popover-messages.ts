@@ -8,11 +8,11 @@ export const BRN_POPOVER_SECOND_PORTAL =
 	'The popup is rendered in one place. ' +
 	'Fix: remove the second `*brnPopoverPortal`.';
 
-export function brnPopoverForeignLayerMessage(layer: string): string {
+export function brnPopoverForeignOverrideMessage(override: string): string {
 	return (
-		`BrnPopover: ${layer} passes settings to injectBrnPopover() but is not a directive on the popover's own element, created with it. ` +
+		`BrnPopover: ${override} passes settings to injectBrnPopover() but is not a directive on the popover's own element, created with it. ` +
 		'Only the directives created with the popover may configure it. ' +
-		`Fix: call \`injectBrnPopover()\` without settings in ${layer}.`
+		`Fix: call \`injectBrnPopover()\` without settings in ${override}.`
 	);
 }
 

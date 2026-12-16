@@ -1,7 +1,7 @@
 import { DestroyRef, DOCUMENT, inject, Injectable, untracked } from '@angular/core';
 import { brnProgram } from '@spartan-ng/brain/core';
 import { BRN_FORM_CONTROL, type BrnFormControlRef } from '@spartan-ng/brain/form-control-next';
-import { BRN_SWITCH_CONFIG } from './brn-switch-token';
+import { injectBrnSwitchConfig } from './brn-switch-config';
 import {
 	brnInitialSwitchState,
 	type BrnSwitchCommand,
@@ -21,7 +21,7 @@ export class BrnSwitchProgram {
 		BrnSwitchCommand<Event>,
 		BrnSwitchResult
 	>({
-		initial: brnInitialSwitchState(inject(BRN_SWITCH_CONFIG).toggleOnEnter),
+		initial: brnInitialSwitchState(injectBrnSwitchConfig().toggleOnEnter),
 		update: (state, event) => nextBrnSwitchState(state, event),
 		run: (command) => {
 			this._run(command);

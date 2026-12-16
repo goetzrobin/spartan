@@ -70,3 +70,4 @@ apps/app/src/public/data/manual-install-snippets/
 .nx/self-healing
 # Vitest browser-mode failure screenshots (debug artifacts, written on test failure)
 **/__screenshots__/
+.vitest-attachments/

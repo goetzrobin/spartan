@@ -1,5 +1,4 @@
 import {
-	booleanAttribute,
 	computed,
 	DestroyRef,
 	Directive,
@@ -13,6 +12,7 @@ import {
 	type SimpleChanges,
 	untracked,
 } from '@angular/core';
+import { brnBooleanOrTrue } from '@spartan-ng/brain/core';
 import { BRN_FORM, type BrnFieldFormValues, type BrnFormRef } from './brn-field-token';
 import {
 	BRN_FORM_CELL,
@@ -65,7 +65,7 @@ export class BrnForm implements BrnFormRef, OnChanges {
 
 	public readonly errorsInput = input<BrnFormErrors | null>(null, { alias: 'errors' });
 	public readonly validationModeInput = input<BrnFieldValidationMode | null>(null, { alias: 'validationMode' });
-	public readonly preventsDefault = input<boolean, unknown>(true, { transform: booleanAttribute });
+	public readonly preventsDefault = input<boolean, unknown>(true, { transform: brnBooleanOrTrue });
 
 	public readonly formSubmit = output<BrnFormSubmitDetails>();
 

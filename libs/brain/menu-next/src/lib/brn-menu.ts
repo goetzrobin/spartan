@@ -1,8 +1,9 @@
 import { DestroyRef, Directive, booleanAttribute, inject, input } from '@angular/core';
+import { brnBooleanOrTrue } from '@spartan-ng/brain/core';
 import {
 	BRN_POPOVER_MODAL,
 	BrnPopover,
-	injectBrnPopover,
+	injectBrnPopoverWithPosition,
 	provideBrnPopoverInstantRule,
 } from '@spartan-ng/brain/popover-next';
 import { BrnMenuState } from './brn-menu-state';
@@ -49,9 +50,9 @@ function orientationInput(value: unknown): BrnMenuOrientation {
 	],
 })
 export class BrnMenu {
-	public readonly loopFocus = input<boolean, unknown>(true, { transform: booleanAttribute });
+	public readonly loopFocus = input<boolean, unknown>(true, { transform: brnBooleanOrTrue });
 	public readonly orientation = input<BrnMenuOrientation, unknown>('vertical', { transform: orientationInput });
-	public readonly highlightItemOnHover = input<boolean, unknown>(true, { transform: booleanAttribute });
+	public readonly highlightItemOnHover = input<boolean, unknown>(true, { transform: brnBooleanOrTrue });
 	public readonly disabled = input<boolean, unknown>(false, { transform: booleanAttribute });
 	public readonly skipDisabled = input<boolean, unknown>(false, { transform: booleanAttribute });
 
@@ -100,9 +101,9 @@ export class BrnMenu {
 	],
 })
 export class BrnSubmenu {
-	public readonly loopFocus = input<boolean, unknown>(true, { transform: booleanAttribute });
+	public readonly loopFocus = input<boolean, unknown>(true, { transform: brnBooleanOrTrue });
 	public readonly orientation = input<BrnMenuOrientation, unknown>('vertical', { transform: orientationInput });
-	public readonly highlightItemOnHover = input<boolean, unknown>(true, { transform: booleanAttribute });
+	public readonly highlightItemOnHover = input<boolean, unknown>(true, { transform: brnBooleanOrTrue });
 	public readonly closeParentOnEsc = input<boolean, unknown>(false, { transform: booleanAttribute });
 
 	private readonly _popover = inject(BrnPopover);
@@ -126,9 +127,15 @@ export class BrnSubmenu {
 			disabled: () => parent.disabled(),
 		});
 		inject(DestroyRef).onDestroy(this._state.attach(parent));
-		injectBrnPopover(
-			{ side: () => 'inline-end', align: () => 'start', fallbackAxisSide: () => 'end' },
-			{ name: 'brnSubmenu' },
+		injectBrnPopoverWithPosition(
+			{
+				side: () => 'inline-end',
+				align: () => 'start',
+				sideOffset: () => 0,
+				alignOffset: () => 0,
+				fallbackAxisSide: () => 'end',
+			},
+			'brnSubmenu',
 		);
 		this._popover.openChangeDetails.subscribe((change) => {
 			if (change.open || change.reason !== 'escape-key' || !this.closeParentOnEsc()) return;

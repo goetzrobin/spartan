@@ -1,6 +1,5 @@
 import {
 	afterNextRender,
-	booleanAttribute,
 	computed,
 	DestroyRef,
 	Directive,
@@ -24,14 +23,11 @@ import {
 	brnCollapsibleStartingStyle,
 	brnObserveCollapsiblePanel,
 } from '@spartan-ng/brain/collapsible-next';
+import { brnOptionalBoolean } from '@spartan-ng/brain/core';
 import { injectBrnAccordion, injectBrnAccordionItem } from './brn-accordion-token';
 
 function optionalId(value: string | null | undefined): string | null {
 	return value === undefined || value === '' ? null : value;
-}
-
-function optionalBoolean(value: unknown): boolean | null {
-	return value === undefined || value === null ? null : booleanAttribute(value);
 }
 
 @Directive({
@@ -65,7 +61,7 @@ export class BrnAccordionPanel implements BrnCollapsiblePanelRef, OnChanges, OnI
 	private readonly _destroyRef = inject(DestroyRef);
 
 	public readonly id = input<string | null, string | null | undefined>(null, { transform: optionalId });
-	public readonly hiddenUntilFound = input<boolean | null, unknown>(null, { transform: optionalBoolean });
+	public readonly hiddenUntilFound = input<boolean | undefined, unknown>(undefined, { transform: brnOptionalBoolean });
 
 	protected readonly _hidden = computed(() => brnCollapsibleHidden(this._item.panel()));
 	protected readonly _startingStyle = computed(() => brnCollapsibleStartingStyle(this._item.panel()));
@@ -98,7 +94,7 @@ export class BrnAccordionPanel implements BrnCollapsiblePanelRef, OnChanges, OnI
 			item: this._item,
 			panel: this,
 			id: this.id(),
-			hiddenUntilFound: this.hiddenUntilFound(),
+			hiddenUntilFound: this.hiddenUntilFound() ?? null,
 		});
 	}
 
@@ -109,7 +105,7 @@ export class BrnAccordionPanel implements BrnCollapsiblePanelRef, OnChanges, OnI
 			item: this._item,
 			panel: this,
 			id: this.id(),
-			hiddenUntilFound: this.hiddenUntilFound(),
+			hiddenUntilFound: this.hiddenUntilFound() ?? null,
 		});
 	}
 

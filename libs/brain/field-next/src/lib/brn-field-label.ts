@@ -1,6 +1,5 @@
 import {
 	afterNextRender,
-	booleanAttribute,
 	computed,
 	DestroyRef,
 	Directive,
@@ -12,7 +11,7 @@ import {
 	type OnInit,
 	type SimpleChanges,
 } from '@angular/core';
-import { BrnIds, brnOptional } from '@spartan-ng/brain/core';
+import { brnBooleanOrTrue, BrnIds, brnOptional } from '@spartan-ng/brain/core';
 import { brnFieldControlById, brnFieldLabelInteractive } from './brn-field-dom';
 import { BRN_FIELD_PART_HOST, brnFieldPart } from './brn-field-part';
 import { BRN_LABELABLE } from './brn-field-token';
@@ -48,7 +47,7 @@ export class BrnFieldLabel implements OnChanges, OnInit {
 
 	public readonly id = input<string | undefined, string | null | undefined>(undefined, { transform: brnOptional });
 	public readonly for = input<string | null>(null);
-	public readonly nativeLabel = input<boolean, unknown>(true, { transform: booleanAttribute });
+	public readonly nativeLabel = input<boolean, unknown>(true, { transform: brnBooleanOrTrue });
 
 	public readonly marks = this._part.marks;
 	public readonly labelId = computed(() => this.id() ?? this._generatedId);

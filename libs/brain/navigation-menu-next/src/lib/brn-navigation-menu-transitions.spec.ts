@@ -66,6 +66,16 @@ function addStyle(text: string): void {
 }
 
 const REPLACEMENT_MS = 300;
+const SLOW_MS = 60_000;
+const ENTERED_MS = 1000;
+
+const slowContent = `.content { transition: opacity ${SLOW_MS}ms linear !important } .content[data-starting-style], .content[data-ending-style] { opacity: 0 }`;
+
+function transitionOf(element: Element): Animation {
+	const [animation] = element.getAnimations();
+	if (animation === undefined) throw new Error('no transition runs on the element');
+	return animation;
+}
 
 function wait(ms: number): Promise<void> {
 	return new Promise((resolve) => setTimeout(resolve, ms));
@@ -142,24 +152,29 @@ describe('BrnNavigationMenu content transitions', () => {
 	});
 
 	it('keeps a content switched away from during its enter transition until the shortened reverse ends [navsrc-1]', async () => {
-		addStyle(fadingContent);
+		addStyle(slowContent);
 		await userEvent.click(get('products'));
-		await settle(fixture, 100);
+		await settle(fixture);
 		const leaving = get('products-content');
+		transitionOf(leaving).currentTime = ENTERED_MS;
 		const entered = Number(getComputedStyle(leaving).opacity);
 		expect(entered).toBeGreaterThan(0);
 		expect(entered).toBeLessThan(1);
 		await userEvent.click(get('docs'));
 		fixture.detectChanges();
 		expect(leaving.hasAttribute('data-ending-style')).toBe(true);
+		const reverse = transitionOf(leaving);
+		expect(reverse.effect?.getComputedTiming().duration).toBeLessThan(SLOW_MS / 2);
 		await nextFrame();
 		fixture.detectChanges();
 		expect(find('products-content'), 'not removed in the frame of the switch').toBe(leaving);
 		await nextFrame();
 		fixture.detectChanges();
 		expect(find('products-content')).toBe(leaving);
-		await settle(fixture, 250);
-		expect(find('products-content'), 'removed before a full 400ms exit would end').toBeNull();
+		expect(reverse.playState).toBe('running');
+		await reverse.finished;
+		await settle(fixture);
+		expect(find('products-content'), 'removed when the shortened reverse ends').toBeNull();
 	});
 
 	it('mounts a content that is open on the first render without data-starting-style [navsrc-10]', async () => {

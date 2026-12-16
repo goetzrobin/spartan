@@ -6,6 +6,7 @@ import {
 	PLATFORM_ID,
 	type Signal,
 	afterRenderEffect,
+	computed,
 	inject,
 	signal,
 	untracked,
@@ -47,11 +48,14 @@ export const BRN_POPOVER_SURFACE = new InjectionToken<BrnPopoverSurface>('BrnPop
 
 export const BRN_POPOVER_ADAPTIVE_ORIGIN = new InjectionToken<boolean>('BrnPopoverAdaptiveOrigin');
 
-export const BRN_POPOVER_MODAL = new InjectionToken<boolean | 'trap-focus'>('BrnPopoverModal');
+export type BrnPopoverModal = boolean | 'trap-focus';
 
-export function brnModal(): boolean | 'trap-focus' {
+export const BRN_POPOVER_MODAL = new InjectionToken<BrnPopoverModal>('BrnPopoverModal');
+
+export function injectBrnModal(modal: () => BrnPopoverModal | undefined): Signal<BrnPopoverModal> {
 	const own = { optional: true, self: true } as const;
-	return inject(BRN_POPOVER_MODAL, own) ?? inject(BRN_POPOVER_SURFACE, own) !== null;
+	const family = inject(BRN_POPOVER_MODAL, own) ?? inject(BRN_POPOVER_SURFACE, own) !== null;
+	return computed(() => modal() ?? family);
 }
 
 interface BrnFloatElements {

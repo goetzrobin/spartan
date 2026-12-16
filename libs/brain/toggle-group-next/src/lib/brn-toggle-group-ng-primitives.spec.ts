@@ -3,7 +3,7 @@ import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { BrnToggle } from '@spartan-ng/brain/toggle-next';
 import { fireEvent, render, screen } from '@testing-library/angular';
 import { BrnToggleGroup } from './brn-toggle-group';
-import { provideBrnToggleGroupConfig } from './brn-toggle-group-token';
+import { provideBrnToggleGroupConfig } from './brn-toggle-group-config';
 
 const imports = [BrnToggleGroup, BrnToggle];
 

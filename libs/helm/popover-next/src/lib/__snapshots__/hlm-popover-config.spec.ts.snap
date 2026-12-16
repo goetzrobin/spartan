@@ -1,0 +1,25 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`HlmPopover config ('zone') > keeps the classes of every part 1`] = `
+{
+  "close": "",
+  "content": "spartan-popover-content spartan-popover-content-logical z-50 w-72 origin-(--transform-origin) spartan-popover-content flex flex-col outline-none",
+  "description": "spartan-popover-description",
+  "header": "spartan-popover-header",
+  "root": "",
+  "title": "spartan-popover-title",
+  "trigger": "",
+}
+`;
+
+exports[`HlmPopover config ('zoneless') > keeps the classes of every part 1`] = `
+{
+  "close": "",
+  "content": "spartan-popover-content spartan-popover-content-logical z-50 w-72 origin-(--transform-origin) spartan-popover-content flex flex-col outline-none",
+  "description": "spartan-popover-description",
+  "header": "spartan-popover-header",
+  "root": "",
+  "title": "spartan-popover-title",
+  "trigger": "",
+}
+`;

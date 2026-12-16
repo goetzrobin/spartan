@@ -1,18 +1,18 @@
-import { booleanAttribute, Directive, input } from '@angular/core';
-import { type BrnSeparatorOrientation, injectBrnSeparatorConfig } from './brn-separator.token';
+import { Directive, input } from '@angular/core';
+import { brnOptionalBoolean } from '@spartan-ng/brain/core';
+import { type BrnSeparatorOrientation, injectBrnSeparatorSettings } from './brn-separator.token';
 
 @Directive({
 	selector: '[brnSeparator],brn-separator',
 	exportAs: 'brnSeparator',
 	host: {
-		'[attr.role]': 'decorative() ? "none" : "separator"',
-		'[attr.aria-orientation]': 'decorative() ? null : orientation()',
-		'[attr.data-orientation]': 'orientation()',
+		'[attr.role]': 'settings.decorative() ? "none" : "separator"',
+		'[attr.aria-orientation]': 'settings.decorative() ? null : settings.orientation()',
+		'[attr.data-orientation]': 'settings.orientation()',
 	},
 })
 export class BrnSeparator {
-	private readonly _config = injectBrnSeparatorConfig();
-
-	public readonly orientation = input<BrnSeparatorOrientation>(this._config.orientation);
-	public readonly decorative = input<boolean, unknown>(this._config.decorative, { transform: booleanAttribute });
+	public readonly orientation = input<BrnSeparatorOrientation | undefined>(undefined);
+	public readonly decorative = input<boolean | undefined, unknown>(undefined, { transform: brnOptionalBoolean });
+	public readonly settings = injectBrnSeparatorSettings(this);
 }

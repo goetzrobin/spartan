@@ -94,6 +94,15 @@
 			"note": "The structural directive is now the portal, and the element it sits on is the popup, as Dialog.Portal and Dialog.Popup in Base UI. Helm keeps hlm-dialog-content and hlm-alert-dialog-content.",
 			"step": "Rename *brnDialogContent to *brnDialogPortal and add the brnDialogPopup attribute to the same element (alert dialog: *brnAlertDialogPortal and brnAlertDialogPopup). Replace the class BrnDialogContent with BrnDialogPopup and BrnDialogPortal. Write a class input of the template on the element itself.",
 			"example": "brain-parts"
+		},
+		{
+			"id": "show-close-button-null",
+			"kind": "behaviour",
+			"lib": "helm",
+			"from": "showCloseButton set to null or undefined means false",
+			"to": "showCloseButton set to null or undefined means not set, so the close button shows",
+			"by": "notice",
+			"note": "A binding such as options()?.showCloseButton gives no value while options() is null. Bind false to hide the close button."
 		}
 	]
 }

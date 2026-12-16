@@ -1,10 +1,10 @@
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal, viewChild } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
-import { BrnDialogImports } from '@spartan-ng/brain/dialog-next';
+import { BrnDialogImports, provideBrnDialogConfig } from '@spartan-ng/brain/dialog-next';
 import type { BrnSide } from '@spartan-ng/brain/popover-next';
 import { itemAt } from '@spartan-ng/brain/testing';
 import { userEvent } from 'vitest/browser';
-import { BrnSheetImports, createBrnSheetHandle } from '../index';
+import { BrnSheet, BrnSheetImports, createBrnSheetHandle } from '../index';
 
 const EXIT_MS = 200;
 const START_OFFSET = 40;
@@ -191,6 +191,30 @@ async function press(fixture: ComponentFixture<unknown>, id: string): Promise<vo
 	await userEvent.click(get(id));
 	await settle(fixture);
 }
+
+@Component({
+	imports: [BrnSheetImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div brnSheet [closeOnEscape]="closeOnEscape()"></div>
+	`,
+})
+class ConfigHost {
+	public readonly closeOnEscape = signal<boolean | undefined>(undefined);
+	public readonly sheet = viewChild.required(BrnSheet);
+}
+
+describe('BrnSheet configuration', () => {
+	it('takes the dialog configuration for an unset input, and the input over it', () => {
+		TestBed.configureTestingModule({ providers: [provideBrnDialogConfig({ closeOnEscape: false })] });
+		const fixture = TestBed.createComponent(ConfigHost);
+		fixture.detectChanges();
+		expect(fixture.componentInstance.sheet().settings.closeOnEscape()).toBe(false);
+		fixture.componentInstance.closeOnEscape.set(true);
+		fixture.detectChanges();
+		expect(fixture.componentInstance.sheet().settings.closeOnEscape()).toBe(true);
+	});
+});
 
 describe('BrnSheet', () => {
 	let fixture: ComponentFixture<Host>;

@@ -7,7 +7,7 @@ import type { ButtonVariants } from '@spartan-ng/helm/button';
 import { hlm } from '@spartan-ng/helm/utils';
 import type { ClassValue } from 'cn';
 import { HlmPaginationLink } from './hlm-pagination-link';
-import { injectHlmPaginationConfig } from './hlm-pagination.token';
+import { injectHlmPaginationSettings } from './hlm-pagination.token';
 
 @Component({
 	selector: 'hlm-pagination-previous',
@@ -24,10 +24,10 @@ import { injectHlmPaginationConfig } from './hlm-pagination.token';
 				[class]="_computedClass()"
 				[size]="_size()"
 				[disabled]="disabled()"
-				[attr.aria-label]="ariaLabel()"
+				[attr.aria-label]="settings.previousAriaLabel()"
 			>
 				<ng-icon name="lucideChevronLeft" class="spartan-rtl-flip" />
-				<span [class]="_labelClass()">{{ text() }}</span>
+				<span [class]="_labelClass()">{{ settings.previousLabel() }}</span>
 			</button>
 		} @else {
 			<a
@@ -39,16 +39,15 @@ import { injectHlmPaginationConfig } from './hlm-pagination.token';
 				[queryParamsHandling]="queryParamsHandling()"
 				[size]="_size()"
 				[disabled]="disabled()"
-				[attr.aria-label]="ariaLabel()"
+				[attr.aria-label]="settings.previousAriaLabel()"
 			>
 				<ng-icon name="lucideChevronLeft" class="spartan-rtl-flip" />
-				<span [class]="_labelClass()">{{ text() }}</span>
+				<span [class]="_labelClass()">{{ settings.previousLabel() }}</span>
 			</a>
 		}
 	`,
 })
 export class HlmPaginationPrevious {
-	private readonly _config = injectHlmPaginationConfig();
 	private readonly _pagination = inject(BRN_PAGINATION);
 
 	public readonly userClass = input<ClassValue>('', { alias: 'class' });
@@ -62,11 +61,16 @@ export class HlmPaginationPrevious {
 	public readonly disabled = input<boolean, unknown>(false, { transform: booleanAttribute });
 
 	/** The accessible name of the control. */
-	public readonly ariaLabel = input<string>(this._config.previousAriaLabel, { alias: 'aria-label' });
+	public readonly ariaLabel = input<string | undefined>(undefined, { alias: 'aria-label' });
 	/** The visible text of the control. */
-	public readonly text = input<string>(this._config.previousLabel);
+	public readonly text = input<string | undefined>(undefined);
 	/** Whether the control shows only its icon. */
 	public readonly iconOnly = input<boolean, unknown>(false, { transform: booleanAttribute });
+	/** The label and the accessible name that apply: the input, or the config. */
+	public readonly settings = injectHlmPaginationSettings({
+		previousLabel: this.text,
+		previousAriaLabel: this.ariaLabel,
+	});
 
 	protected readonly _labelClass = computed(() =>
 		this.iconOnly() ? 'sr-only' : 'spartan-pagination-previous-text hidden sm:block',
