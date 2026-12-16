@@ -1412,6 +1412,22 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				step: 'Read the values that apply from the settings of BrnDialog, for example inject(BrnDialog).settings.closeOnEscape().',
 			},
 			{
+				id: 'root-ref',
+				kind: 'api',
+				lib: 'both',
+				from: '#ref on <hlm-dialog> or <hlm-alert-dialog>, with ref.open() and ref.close()',
+				to: '#ref="brnDialog" or #ref="brnAlertDialog", with ref.api.open() and ref.api.close()',
+				by: 'script',
+				note: 'The helm root is a directive without members now, so #ref alone is the element. The brain directive on the same element has the api.',
+				step: 'Name the brain directive in the reference and call open and close on its api. The health check makes this change when the template only calls ref.open() and ref.close(). It reports the other places, for example a reference that viewChild reads or a close with a result.',
+				example: {
+					before:
+						'import { ChangeDetectionStrategy, Component } from \'@angular/core\';\nimport { HlmAlertDialogImports } from \'@spartan-ng/helm/alert-dialog\';\nimport { HlmDialogImports } from \'@spartan-ng/helm/dialog\';\n\n@Component({\n\tselector: \'spartan-dialog-root-ref\',\n\timports: [HlmAlertDialogImports, HlmDialogImports],\n\tchangeDetection: ChangeDetectionStrategy.OnPush,\n\ttemplate: `\n\t\t<hlm-dialog #dialog>\n\t\t\t<hlm-dialog-content *hlmDialogPortal>\n\t\t\t\t<h2 hlmDialogTitle>Name</h2>\n\t\t\t\t<button (click)="dialog.close()">Done</button>\n\t\t\t</hlm-dialog-content>\n\t\t</hlm-dialog>\n\t\t<button (click)="dialog.open()">Rename</button>\n\n\t\t<hlm-alert-dialog #alert>\n\t\t\t<hlm-alert-dialog-content *hlmAlertDialogPortal>\n\t\t\t\t<h2 hlmAlertDialogTitle>Delete the file?</h2>\n\t\t\t\t<button (click)="alert.close()">Keep</button>\n\t\t\t</hlm-alert-dialog-content>\n\t\t</hlm-alert-dialog>\n\t\t<button (click)="alert.open()">Delete</button>\n\t`,\n})\nexport class DialogRootRef {}\n',
+					after:
+						'import { ChangeDetectionStrategy, Component } from \'@angular/core\';\nimport { HlmAlertDialogImports } from \'@spartan-ng/helm/alert-dialog-next\';\nimport { HlmDialogImports } from \'@spartan-ng/helm/dialog-next\';\n\n@Component({\n\tselector: \'spartan-dialog-root-ref\',\n\timports: [HlmAlertDialogImports, HlmDialogImports],\n\tchangeDetection: ChangeDetectionStrategy.OnPush,\n\ttemplate: `\n\t\t<hlm-dialog #dialog="brnDialog">\n\t\t\t<hlm-dialog-content *hlmDialogPortal>\n\t\t\t\t<h2 hlmDialogTitle>Name</h2>\n\t\t\t\t<button (click)="dialog.api.close()">Done</button>\n\t\t\t</hlm-dialog-content>\n\t\t</hlm-dialog>\n\t\t<button (click)="dialog.api.open()">Rename</button>\n\n\t\t<hlm-alert-dialog #alert="brnAlertDialog">\n\t\t\t<hlm-alert-dialog-content *hlmAlertDialogPortal>\n\t\t\t\t<h2 hlmAlertDialogTitle>Delete the file?</h2>\n\t\t\t\t<button (click)="alert.api.close()">Keep</button>\n\t\t\t</hlm-alert-dialog-content>\n\t\t</hlm-alert-dialog>\n\t\t<button (click)="alert.api.open()">Delete</button>\n\t`,\n})\nexport class DialogRootRef {}\n',
+				},
+			},
+			{
 				id: 'role-input',
 				kind: 'input',
 				lib: 'both',

@@ -25,7 +25,7 @@ const PRIMITIVES = {
 	sheet: { roots: ['hlm-sheet', 'brn-sheet', 'hlmSheet', 'brnSheet'], services: [] },
 	'alert-dialog': { roots: ['hlm-alert-dialog', 'brn-alert-dialog', 'hlmAlertDialog', 'brnAlertDialog'], services: [] },
 } as const satisfies Record<string, { roots: readonly string[]; services: readonly string[] }>;
-type Primitive = keyof typeof PRIMITIVES;
+export type Primitive = keyof typeof PRIMITIVES;
 const ALL_PRIMITIVES: readonly Primitive[] = ['dialog', 'sheet', 'alert-dialog'];
 const ROLES = ['dialog', 'alertdialog'];
 const OPTION_TYPES = ['BrnDialogOptions', 'HlmDialogOptions', 'BrnDialogDefaultOptions'];
@@ -234,7 +234,7 @@ function applyDialogRoles(file: string, text: string, primitives: readonly Primi
 }
 
 /** Visits each file once, with the primitives whose 2.0 it uses: before 2.0 the others in it are still 1.x. */
-function visitDialogFiles(
+export function visitDialogFiles(
 	tree: Tree,
 	visit: (file: string, contents: string, primitives: readonly Primitive[]) => void,
 ): boolean {

@@ -27,6 +27,17 @@
 			"note": "Use <ng-container hlmDialog>. It adds no element to the page. <hlm-dialog> works too, but it adds one extra element around its content. That element can change a flex or grid layout. The same is true for hlmAlertDialog and <hlm-alert-dialog>."
 		},
 		{
+			"id": "root-ref",
+			"kind": "api",
+			"lib": "both",
+			"from": "#ref on <hlm-dialog> or <hlm-alert-dialog>, with ref.open() and ref.close()",
+			"to": "#ref=\"brnDialog\" or #ref=\"brnAlertDialog\", with ref.api.open() and ref.api.close()",
+			"by": "script",
+			"note": "The helm root is a directive without members now, so #ref alone is the element. The brain directive on the same element has the api.",
+			"step": "Name the brain directive in the reference and call open and close on its api. The health check makes this change when the template only calls ref.open() and ref.close(). It reports the other places, for example a reference that viewChild reads or a close with a result.",
+			"example": "root-ref"
+		},
+		{
 			"id": "role-input",
 			"kind": "input",
 			"lib": "both",

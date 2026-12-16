@@ -20,6 +20,7 @@ import { brainToggleGroup2Healthcheck } from './healthchecks/brn-toggle-group-2'
 import { cnHealthcheck } from './healthchecks/cn';
 import { coreImportsHealthcheck } from './healthchecks/core-imports';
 import { dataState2Healthcheck } from './healthchecks/data-state-2';
+import { dialogRefHealthcheck } from './healthchecks/dialog-ref';
 import { dialogRoleHealthcheck } from './healthchecks/dialog-role';
 import { field2Healthcheck } from './healthchecks/field-2';
 import { helmCopiesHealthcheck } from './healthchecks/helm-copies';
@@ -100,6 +101,7 @@ export async function healthcheckGenerator(tree: Tree, options: HealthcheckGener
 		accordion2Healthcheck,
 		accordionMultipleHealthcheck,
 		dialogRoleHealthcheck,
+		dialogRefHealthcheck,
 		paginationPageHealthcheck,
 		dataState2Healthcheck,
 		helmCopiesHealthcheck,
