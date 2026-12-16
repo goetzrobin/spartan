@@ -10,7 +10,7 @@ import {
 	type OnInit,
 	type SimpleChanges,
 } from '@angular/core';
-import { BrnIds, brnOptional, brnProgram } from '@spartan-ng/brain/core';
+import { BrnIds, brnOptional, brnProgram, type BrnUnset } from '@spartan-ng/brain/core';
 import { BRN_FIELDSET, type BrnFieldsetRef, type BrnFieldWatcher } from './brn-field-token';
 import { brnFieldWatchers } from './brn-field-watchers';
 import {
@@ -52,7 +52,10 @@ export class BrnFieldset implements BrnFieldsetRef, OnChanges {
 	});
 
 	public readonly disabledInput = input<boolean, unknown>(false, { alias: 'disabled', transform: booleanAttribute });
-	public readonly ariaLabelledby = input<string | null>(null, { alias: 'aria-labelledby' });
+	public readonly ariaLabelledby = input<string | undefined, BrnUnset<string>>(undefined, {
+		alias: 'aria-labelledby',
+		transform: brnOptional,
+	});
 
 	public readonly disabled = this._watchers.disabled;
 	public readonly legendId = computed(() => brnLabelableLabelId(this._legend.state()));

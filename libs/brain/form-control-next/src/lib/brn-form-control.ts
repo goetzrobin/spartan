@@ -19,11 +19,19 @@ import {
 	untracked,
 } from '@angular/core';
 import { type ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
-import { brnFocusStaysInside, BrnIds, brnOptional, brnOwnEvent, brnProgram } from '@spartan-ng/brain/core';
+import {
+	brnFocusStaysInside,
+	BrnIds,
+	brnOptional,
+	brnOwnEvent,
+	brnProgram,
+	type BrnUnset,
+} from '@spartan-ng/brain/core';
 import { BRN_FORM, BrnFieldBinding, type BrnFieldWatcher } from '@spartan-ng/brain/field-next';
 import { brnFocusIsVisible } from './brn-form-control-dom';
 import { BRN_REQUIRED_ATTRIBUTE, brnFormControlFieldState } from './brn-form-control-field';
 import { brnFormControlHandle } from './brn-form-control-handle';
+import { brnFormControlInputEvents } from './brn-form-control-input-events';
 import { brnRunFormControlCommand } from './brn-form-control-runner';
 import { brnFormControlContext, brnFormControlSignals } from './brn-form-control-signals';
 import {
@@ -92,8 +100,11 @@ export class BrnFormControl<Value> implements BrnFormControlRef<Value>, ControlV
 	public readonly readonlyInput = input<boolean, unknown>(false, { alias: 'readonly', transform: booleanAttribute });
 	public readonly requiredInput = input<boolean, unknown>(false, { alias: 'required', transform: booleanAttribute });
 	public readonly id = input<string | undefined, string | null | undefined>(undefined, { transform: brnOptional });
-	public readonly nameInput = input<string | null>(null, { alias: 'name' });
-	public readonly form = input<string | null>(null);
+	public readonly nameInput = input<string | undefined, BrnUnset<string>>(undefined, {
+		alias: 'name',
+		transform: brnOptional,
+	});
+	public readonly form = input<string | undefined, BrnUnset<string>>(undefined, { transform: brnOptional });
 
 	public readonly valueChange = output<Value>();
 	public readonly valueChangeDetails = output<BrnFormControlChangeDetails<Value>>();
@@ -175,7 +186,7 @@ export class BrnFormControl<Value> implements BrnFormControlRef<Value>, ControlV
 	public readonly value = this._views.value;
 	public readonly controlId = computed(() => this.id() ?? this._generatedId);
 	public readonly labelableId = this.controlId;
-	public readonly name = computed(() => this._views.fieldName() ?? this.nameInput());
+	public readonly name = computed(() => this._views.fieldName() ?? this.nameInput() ?? null);
 	public readonly disabled = this._views.disabled;
 	public readonly readonly = this._views.readonly;
 	public readonly required = computed(() => this._staticRequired || this.requiredInput());
@@ -194,24 +205,10 @@ export class BrnFormControl<Value> implements BrnFormControlRef<Value>, ControlV
 	});
 
 	ngOnChanges(changes: SimpleChanges<BrnFormControl<Value>>): void {
-		if (changes.valueInput !== undefined) {
-			this._program.send({ type: 'value-input-changed', value: this.valueInput() });
-		}
-		if (changes.defaultValue !== undefined) {
-			this._program.send({ type: 'default-value-input-changed', value: this.defaultValue() });
-		}
-		if (changes.disabledInput !== undefined) {
-			this._program.send({ type: 'disabled-input-changed', disabled: this.disabledInput() });
-		}
-		if (changes.readonlyInput !== undefined) {
-			this._program.send({ type: 'readonly-input-changed', readonly: this.readonlyInput() });
-		}
-		if (changes.id !== undefined) {
-			this._program.send({ type: 'id-input-changed' });
-			if (!changes.id.firstChange) this._registerId();
-		}
+		for (const event of brnFormControlInputEvents(this, changes)) this._program.send(event);
+		if (changes.id !== undefined && !changes.id.firstChange) this._registerId();
 		if (changes.nameInput !== undefined && !changes.nameInput.firstChange) {
-			this._binding.send({ type: 'control-renamed', source: this._source, name: this.nameInput() });
+			this._binding.send({ type: 'control-renamed', source: this._source, name: this.nameInput() ?? null });
 		}
 	}
 
@@ -240,7 +237,7 @@ export class BrnFormControl<Value> implements BrnFormControlRef<Value>, ControlV
 			source: this._source,
 			formsBy: untracked(this._binding.formsOwner),
 			role: untracked(this._governance).kind,
-			name: this.nameInput(),
+			name: this.nameInput() ?? null,
 			value,
 			filled: this.filled(value),
 			disabled: brnFormControlOwnDisabled(untracked(this.state)),

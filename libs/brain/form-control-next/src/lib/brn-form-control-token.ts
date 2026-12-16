@@ -62,7 +62,7 @@ export interface BrnFormControlRef<Value> {
 	readonly value: Signal<Value>;
 	readonly controlId: Signal<string>;
 	readonly name: Signal<string | null>;
-	readonly form: Signal<string | null>;
+	readonly form: Signal<string | undefined>;
 	readonly disabled: Signal<boolean>;
 	readonly readonly: Signal<boolean>;
 	readonly required: Signal<boolean>;

@@ -12,7 +12,7 @@ import {
 	type SimpleChanges,
 	untracked,
 } from '@angular/core';
-import { brnBooleanOrTrue } from '@spartan-ng/brain/core';
+import { brnBooleanOrTrue, brnOptional, type BrnUnset } from '@spartan-ng/brain/core';
 import { BRN_FORM, type BrnFieldFormValues, type BrnFormRef } from './brn-field-token';
 import {
 	BRN_FORM_CELL,
@@ -63,18 +63,26 @@ export class BrnForm implements BrnFormRef, OnChanges {
 		this._listening.abort();
 	});
 
-	public readonly errorsInput = input<BrnFormErrors | null>(null, { alias: 'errors' });
-	public readonly validationModeInput = input<BrnFieldValidationMode | null>(null, { alias: 'validationMode' });
+	public readonly errorsInput = input<BrnFormErrors | undefined, BrnUnset<BrnFormErrors>>(undefined, {
+		alias: 'errors',
+		transform: brnOptional,
+	});
+	public readonly validationModeInput = input<BrnFieldValidationMode | undefined, BrnUnset<BrnFieldValidationMode>>(
+		undefined,
+		{ alias: 'validationMode', transform: brnOptional },
+	);
 	public readonly preventsDefault = input<boolean, unknown>(true, { transform: brnBooleanOrTrue });
 
 	public readonly formSubmit = output<BrnFormSubmitDetails>();
 
-	public readonly showErrors = input<BrnFieldShowErrors | null>(null);
+	public readonly showErrors = input<BrnFieldShowErrors | undefined, BrnUnset<BrnFieldShowErrors>>(undefined, {
+		transform: brnOptional,
+	});
 	public readonly trigger = computed<BrnFieldTrigger | null>(() => {
 		const shows = this.showErrors();
-		if (shows !== null) return { kind: 'rule', shows };
+		if (shows !== undefined) return { kind: 'rule', shows };
 		const mode = this.validationModeInput();
-		return mode === null ? null : { kind: 'mode', mode };
+		return mode === undefined ? null : { kind: 'mode', mode };
 	});
 	public readonly validationMode = computed<BrnFieldValidationMode | null>(() => {
 		const trigger = this.trigger();

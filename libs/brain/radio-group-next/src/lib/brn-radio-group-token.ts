@@ -25,7 +25,7 @@ export interface BrnRadioGroupRef {
 	readonly readonly: Signal<boolean>;
 	readonly required: Signal<boolean>;
 	readonly name: Signal<string | null>;
-	readonly form: Signal<string | null>;
+	readonly form: Signal<string | undefined>;
 	readonly facts: Signal<BrnRadioControlFacts>;
 	readonly fieldDescribedBy: Signal<string | null>;
 	send(event: BrnRadioGroupProgramEvent): BrnProgramOutcome<BrnRadioGroupResult>;

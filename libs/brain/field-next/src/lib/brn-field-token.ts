@@ -92,7 +92,7 @@ export interface BrnFieldsetRef {
 export interface BrnFormRef {
 	readonly element: HTMLFormElement;
 	readonly validationMode: Signal<BrnFieldValidationMode | null>;
-	readonly showErrors: Signal<BrnFieldShowErrors | null>;
+	readonly showErrors: Signal<BrnFieldShowErrors | undefined>;
 	readonly trigger: Signal<BrnFieldTrigger | null>;
 	snapshotOf(name: string): BrnFieldSnapshot | null;
 	readonly errors: Signal<BrnFormErrors>;
