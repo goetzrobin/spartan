@@ -66,8 +66,8 @@ not do what an upstream library does, each with the reason.
     happened does.
 12. **The root has `data-disabled` and no `disabled` attribute** (`old-col-10`, migration
     `collapsible-1x:root-disabled`), as in Base UI. `data-state` is gone too (migration `collapsible-1x:data-state`).
-13. **The trigger has only `data-panel-open` and `data-disabled`** (`ngcol-25`, `ngcol-26`), as Base UI's
-    `Collapsible.Trigger`. ng-primitives also sets its open, closed and orientation attributes on the trigger.
+13. **The trigger has `data-panel-open`, `data-disabled`, `data-starting-style` and `data-ending-style`**
+    (`ngcol-25`, `ngcol-26`), as Base UI's `Collapsible.Trigger`. It has no `data-open`, `data-closed` or `data-orientation`. ng-primitives also sets its open, closed and orientation attributes on the trigger.
 
 Each note holds the layer and one status:
 

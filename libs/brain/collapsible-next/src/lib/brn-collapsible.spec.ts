@@ -144,7 +144,7 @@ describe('BrnCollapsible', () => {
 			}
 		});
 
-		it('gives the trigger the data attributes of the Base UI trigger and no other, open and closed', async () => {
+		it('gives the trigger the data attributes of the Base UI trigger and no other, open and closed without motion', async () => {
 			const { user, trigger } = await setup({ panel: KEPT });
 			const names = () =>
 				trigger.getAttributeNames().filter((name) => name.startsWith('data-') && name !== 'data-testid');
