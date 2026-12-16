@@ -8,9 +8,9 @@ export interface BrnSwitchRef {
 	readonly marks: Signal<BrnSwitchMarks>;
 	readonly submission: Signal<BrnSwitchSubmission>;
 	readonly size: Signal<BrnSwitchSize>;
-	readonly value: Signal<string | null>;
+	readonly value: Signal<string | undefined>;
 	readonly invalid: Signal<boolean>;
-	readonly ariaLabel: Signal<string | null>;
+	readonly ariaLabel: Signal<string | undefined>;
 	readonly labelledBy: Signal<string | null>;
 	readonly describedBy: Signal<string | null>;
 	readonly buttonTabIndex: Signal<number>;

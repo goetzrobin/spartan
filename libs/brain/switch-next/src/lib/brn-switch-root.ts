@@ -10,7 +10,7 @@ import {
 	type SimpleChanges,
 	untracked,
 } from '@angular/core';
-import { brnOptionalBoolean } from '@spartan-ng/brain/core';
+import { brnOptional, brnOptionalBoolean, type BrnUnset } from '@spartan-ng/brain/core';
 import {
 	BRN_CHECKED_CONTROL,
 	BrnFormControl,
@@ -76,17 +76,26 @@ export class BrnSwitchRoot implements BrnSwitchRef, OnChanges {
 	private readonly _program = inject(BrnSwitchProgram);
 
 	public readonly size = input<BrnSwitchSize>('default');
-	public readonly value = input<string | null>(null);
-	public readonly uncheckedValue = input<string | null>(null);
+	public readonly value = input<string | undefined, BrnUnset<string>>(undefined, { transform: brnOptional });
+	public readonly uncheckedValue = input<string | undefined, BrnUnset<string>>(undefined, { transform: brnOptional });
 	public readonly forceInvalid = input<boolean, unknown>(false, { transform: booleanAttribute });
 	public readonly toggleOnEnter = input<boolean | undefined, unknown>(undefined, {
 		transform: brnOptionalBoolean,
 	});
 	public readonly settings = injectBrnSwitchSettings(this);
 	public readonly tabIndex = input<number, unknown>(0, { transform: numberAttribute });
-	public readonly ariaLabel = input<string | null>(null, { alias: 'aria-label' });
-	public readonly ariaLabelledby = input<string | null>(null, { alias: 'aria-labelledby' });
-	public readonly ariaDescribedby = input<string | null>(null, { alias: 'aria-describedby' });
+	public readonly ariaLabel = input<string | undefined, BrnUnset<string>>(undefined, {
+		alias: 'aria-label',
+		transform: brnOptional,
+	});
+	public readonly ariaLabelledby = input<string | undefined, BrnUnset<string>>(undefined, {
+		alias: 'aria-labelledby',
+		transform: brnOptional,
+	});
+	public readonly ariaDescribedby = input<string | undefined, BrnUnset<string>>(undefined, {
+		alias: 'aria-describedby',
+		transform: brnOptional,
+	});
 
 	public readonly checked = this._control.value;
 	public readonly disabled = this._control.disabled;
@@ -94,10 +103,10 @@ export class BrnSwitchRoot implements BrnSwitchRef, OnChanges {
 	public readonly labelableId = this._control.controlId;
 	public readonly invalid = this._control.invalid;
 	public readonly labelledBy = computed(() =>
-		brnLabelledBy(this.ariaLabel(), this.ariaLabelledby(), this._control.labelId()),
+		brnLabelledBy(this.ariaLabel() ?? null, this.ariaLabelledby() ?? null, this._control.labelId()),
 	);
 	public readonly describedBy = computed(() =>
-		brnMergeDescribedBy(this.ariaDescribedby(), this._control.fieldDescribedBy()),
+		brnMergeDescribedBy(this.ariaDescribedby() ?? null, this._control.fieldDescribedBy()),
 	);
 	public readonly buttonTabIndex = computed(() => brnSwitchTabIndex(this._control.disabled(), this.tabIndex()));
 	public readonly marks = computed(() =>
@@ -117,7 +126,7 @@ export class BrnSwitchRoot implements BrnSwitchRef, OnChanges {
 		brnSwitchSubmission({
 			checked: this.checked(),
 			name: this._control.name(),
-			uncheckedValue: this.uncheckedValue(),
+			uncheckedValue: this.uncheckedValue() ?? null,
 		}),
 	);
 	protected readonly _hostId = computed(() => `${this._control.controlId()}${HOST_SUFFIX}`);
