@@ -60,7 +60,7 @@ export type {
 	BrnReleaseTiming,
 	BrnTriggerPress,
 } from './lib/model/brn-popover-model';
-export type { BrnPopoverFinalFocus } from './lib/model/brn-popover-step-model';
+export type { BrnPopoverFinalFocus, BrnTriggerRenamed } from './lib/model/brn-popover-step-model';
 export { brnPressedControlOn } from './lib/overlay-tree/brn-overlay-press';
 export { brnPhysicalSide } from './lib/positioning/brn-placement';
 export type {

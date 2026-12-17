@@ -50,6 +50,7 @@ import {
 	brnPopoverReason,
 } from './model/brn-popover-derived';
 import type { BrnOwnerRemoved, BrnPopoverContext, BrnPopoverEvent, BrnPopoverState } from './model/brn-popover-model';
+import type { BrnTriggerRenamed } from './model/brn-popover-step-model';
 import { brnPopoverEntering, initialBrnPopoverState, nextBrnPopoverState } from './model/brn-popover-transition';
 import { BrnOverlayTree } from './overlay-tree/brn-overlay-tree';
 import { brnSettingSignals } from './settings/brn-popover-setting-signals';
@@ -93,7 +94,7 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 	public readonly handle = input<BrnPopoverHandle | undefined>(undefined);
 	public readonly anchor = input<BrnAnchor | null | undefined>(undefined);
 	public readonly disableAnchorTracking = input<boolean, unknown>(false, { transform: booleanAttribute });
-	public readonly triggerRenamed = input<'follow' | 'close'>('follow');
+	public readonly triggerRenamed = input<BrnTriggerRenamed>('follow');
 	public readonly triggerRemoved = input<BrnOwnerRemoved | undefined>(undefined);
 
 	public readonly openChange = output<boolean>();

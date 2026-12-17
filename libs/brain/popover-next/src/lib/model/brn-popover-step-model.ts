@@ -24,10 +24,12 @@ export type BrnPopoverFinalFocus =
 	| { kind: 'custom' }
 	| { kind: 'trigger'; when: BrnFocusWhen; blockedBy: readonly BrnPopoverChangeReason[] };
 
+export type BrnTriggerRenamed = 'follow' | 'close';
+
 export interface BrnPopoverContext {
 	controlled: boolean;
 	triggerId: BrnTriggerId | null;
-	triggerRenamed: 'follow' | 'close';
+	triggerRenamed: BrnTriggerRenamed;
 	modal: boolean | 'trap-focus';
 	modalScrollLock: BrnModalScrollLock;
 	closePart: boolean;
