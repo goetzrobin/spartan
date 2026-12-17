@@ -1,0 +1,154 @@
+import {
+	booleanAttribute,
+	computed,
+	DestroyRef,
+	Directive,
+	inject,
+	Injector,
+	input,
+	NgZone,
+	type OnChanges,
+	type OnInit,
+	output,
+	type SimpleChanges,
+	untracked,
+} from '@angular/core';
+import {
+	BrnIds,
+	brnOptionalBoolean,
+	type BrnOrientation,
+	brnOwnEvent,
+	brnProgram,
+	BrnTimeExecutor,
+} from '@spartan-ng/brain/core';
+import {
+	type BrnCollapsibleRunTarget,
+	type BrnCollapsibleTimeCommand,
+	brnCollapsibleTimeEnded,
+	brnRunCollapsibleCommand,
+} from './brn-collapsible-runner';
+import {
+	BRN_COLLAPSIBLE_REVEAL_DECISION_DELAY,
+	type BrnCollapsibleChangeDetails,
+	type BrnCollapsibleDataState,
+	type BrnCollapsibleEffect,
+	type BrnCollapsibleMachine,
+	type BrnCollapsibleMessage,
+	type BrnCollapsibleOutcome,
+	provideBrnCollapsible,
+} from './brn-collapsible-token';
+import {
+	brnCollapsibleControls,
+	brnCollapsibleEndingStyle,
+	brnCollapsibleExpanded,
+	brnCollapsibleStartingStyle,
+	brnCollapsibleStatus,
+} from './model/brn-collapsible-derived';
+import { type BrnCollapsibleContext, brnInitialCollapsibleState } from './model/brn-collapsible-model';
+import { nextBrnCollapsibleState } from './model/brn-collapsible-steps';
+
+@Directive({
+	selector: '[brnCollapsible],brn-collapsible',
+	exportAs: 'brnCollapsible',
+	providers: [provideBrnCollapsible(BrnCollapsible)],
+	host: {
+		'[attr.data-open]': 'isOpen() ? "" : null',
+		'[attr.data-closed]': 'isOpen() ? null : ""',
+		'[attr.data-disabled]': 'disabled() ? "" : null',
+		'[attr.data-orientation]': 'orientation()',
+		'[attr.data-starting-style]': 'startingStyle() ? "" : null',
+		'[attr.data-ending-style]': 'endingStyle() ? "" : null',
+	},
+})
+export class BrnCollapsible implements OnChanges, OnInit {
+	private readonly _destroyRef = inject(DestroyRef);
+	protected readonly _teardown = this._destroyRef.onDestroy(() => this._program.send({ type: 'destroyed' }));
+	private readonly _injector = inject(Injector);
+	private readonly _time: BrnTimeExecutor<BrnCollapsibleTimeCommand> = new BrnTimeExecutor<BrnCollapsibleTimeCommand>({
+		destroyRef: this._destroyRef,
+		zone: inject(NgZone),
+		finished: (ended) => {
+			brnCollapsibleTimeEnded(ended, this._target);
+		},
+	});
+	public readonly generatedContentId = inject(BrnIds).next('brn-collapsible-content-');
+
+	public readonly open = input<boolean | undefined, unknown>(undefined, { transform: brnOptionalBoolean });
+	public readonly defaultOpen = input<boolean, unknown>(false, { transform: booleanAttribute });
+	public readonly disabled = input<boolean, unknown>(false, { transform: booleanAttribute });
+	public readonly orientation = input<BrnOrientation>('vertical');
+
+	public readonly openChange = output<boolean>();
+	public readonly openChangeDetails = output<BrnCollapsibleChangeDetails>();
+
+	private readonly _program = brnProgram<BrnCollapsibleMachine, BrnCollapsibleMessage, BrnCollapsibleEffect, null>({
+		initial: brnInitialCollapsibleState(),
+		update: (state, event) => ({
+			...nextBrnCollapsibleState(
+				state,
+				event,
+				untracked(() => this._context()),
+			),
+			result: null,
+		}),
+		run: (command) => {
+			brnRunCollapsibleCommand(command, this._target);
+		},
+	});
+	public readonly machine = this._program.state;
+	public readonly send: (event: BrnCollapsibleMessage) => BrnCollapsibleOutcome = this._program.send;
+
+	private readonly _target: BrnCollapsibleRunTarget = {
+		injector: this._injector,
+		destroyRef: this._destroyRef,
+		time: this._time,
+		panel: () => {
+			const state = untracked(() => this.machine());
+			return state.kind !== 'destroyed' && state.panel.kind === 'attached' ? state.panel.panel : null;
+		},
+		send: (event) => {
+			this._program.send(event);
+		},
+		announce: (details) => {
+			this.openChangeDetails.emit(details);
+		},
+		emit: (expanded) => {
+			this.openChange.emit(expanded);
+		},
+	};
+
+	public readonly isOpen = computed(() => brnCollapsibleExpanded(this.machine()));
+	public readonly state = computed<BrnCollapsibleDataState>(() => (this.isOpen() ? 'open' : 'closed'));
+	public readonly transitionStatus = computed(() => brnCollapsibleStatus(this.machine()));
+	public readonly startingStyle = computed(() => brnCollapsibleStartingStyle(this.machine()));
+	public readonly endingStyle = computed(() => brnCollapsibleEndingStyle(this.machine()));
+	public readonly contentId = computed(() => {
+		const state = this.machine();
+		return state.kind !== 'destroyed' && state.panel.kind === 'attached'
+			? (state.panel.id ?? this.generatedContentId)
+			: this.generatedContentId;
+	});
+	public readonly controls = computed(() => brnCollapsibleControls(this.machine(), this.generatedContentId));
+
+	ngOnChanges(changes: SimpleChanges<BrnCollapsible>): void {
+		if (changes.open !== undefined && !changes.open.firstChange) {
+			this._program.send({ type: 'expanded-input-changed', expanded: this.open() });
+		}
+	}
+
+	ngOnInit(): void {
+		this._program.send({ type: 'initialized', expanded: this.open() ?? this.defaultOpen() });
+	}
+
+	public toggle(): void {
+		this._program.send({ type: 'program-toggle', source: brnOwnEvent() });
+	}
+
+	private _context(): BrnCollapsibleContext {
+		return {
+			disabled: this.disabled(),
+			controlled: this.open() !== undefined,
+			revealDecisionDelay: BRN_COLLAPSIBLE_REVEAL_DECISION_DELAY,
+		};
+	}
+}

@@ -8,7 +8,7 @@ Sources, each test listed once:
 
 The context menu (`libs/brain/context-menu-next`) is the menu of `libs/brain/menu-next` opened from an area at the pointer. Everything inside the menu is listed in `libs/brain/menu-next/parity/menu-traces.md`; a `shared menu-<n>` or `shared ngmenu-<n>` status points there.
 
-Spec files: `brain` is `libs/brain/context-menu-next/src/lib/brn-context-menu.spec.ts`; `helm` is `libs/helm/context-menu-next/src/lib/hlm-context-menu.spec.ts`; `e2e` is `apps/ui-e2e/src/context-menu-next/context-menu-next.spec.ts`.
+Spec files: `brain` is `libs/brain/context-menu-next/src/lib/brn-context-menu.spec.ts`; `release` is `libs/brain/context-menu-next/src/lib/brn-context-menu-release.spec.ts`; `focus` is `libs/brain/context-menu-next/src/lib/brn-context-menu-focus.spec.ts`; `controlled` is `libs/brain/context-menu-next/src/lib/brn-context-menu-focus-controlled.spec.ts`; `helm` is `libs/helm/context-menu-next/src/lib/hlm-context-menu.spec.ts`; `e2e` is `apps/ui-e2e/src/context-menu-next/context-menu-next.spec.ts`.
 
 Each note holds the layer and one status:
 
@@ -27,16 +27,16 @@ A family (`describe.for`, `it.each`) is one line.
 
 ### interactions
 
-1. `ctx-1` **closes nested submenus when releasing the context menu pointer over an item** (browser; missing feature)
-   Items act on click only; there is no press, drag, release selection that a mouseup could trigger.
-2. `ctx-2` **does not activate a submenu trigger when releasing the context menu pointer over it** (browser; missing feature)
-   Items act on click only; there is no press, drag, release selection that a mouseup could trigger.
-3. `ctx-3` **ignores mouseup directly under the cursor when the context menu spawns there** (browser; missing feature)
-   Items act on click only; there is no press, drag, release selection that a mouseup could trigger.
-4. `ctx-4` **ignores mouseup directly under the cursor when alignOffset is negative** (browser; missing feature)
-   Items act on click only; there is no press, drag, release selection that a mouseup could trigger.
-5. `ctx-5` **allows mouseup after leaving the initial cursor point** (browser; missing feature)
-   Items act on click only; there is no press, drag, release selection that a mouseup could trigger.
+1. `ctx-1` **closes nested submenus when releasing the context menu pointer over an item** (browser; covered)
+   release: "closes nested submenus when releasing the context menu pointer over an item". An item press sends `item-press` to the root and `parent-item-press` to every open submenu (`BrnMenuState.pressItem`), so both report the `item-press` reason.
+2. `ctx-2` **does not activate a submenu trigger when releasing the context menu pointer over it** (browser; covered)
+   release: "does not open a submenu trigger it is released over".
+3. `ctx-3` **ignores mouseup directly under the cursor when the context menu spawns there** (browser; covered)
+   release: "ignores the release at the point it opened at when the menu spawns under the cursor".
+4. `ctx-4` **ignores mouseup directly under the cursor when alignOffset is negative** (browser; covered)
+   release: "ignores the release at the point it opened at under a negative alignOffset".
+5. `ctx-5` **allows mouseup after leaving the initial cursor point** (browser; covered)
+   release: "selects the item once the release has left the point it opened at".
 6. `ctx-6` **does not open when disabled** (browser; covered)
    brain: "does not open when disabled, and leaves the native menu alone".
 
@@ -61,8 +61,8 @@ A family (`describe.for`, `it.each`) is one line.
 
 ### interactions
 
-1. `ctx-12` **ignores context menu mouseup on non-Mac platforms** (browser; missing feature)
-   Items act on click only; there is no press, drag, release selection that a mouseup could trigger.
+1. `ctx-12` **ignores context menu mouseup on non-Mac platforms** (browser; covered)
+   release: "ignores the release on platforms other than macOS, where it ends the right click".
 
 ## ContextMenuTrigger.test.tsx
 
@@ -74,16 +74,16 @@ A family (`describe.for`, `it.each`) is one line.
    brain: "marks the area while the menu is open" (opened with a right click; there is no defaultOpen).
 4. `ctx-16` **should call onOpenChange when menu is opened via right click** (browser; covered)
    brain: "closes on Escape and returns focus to the area it was opened from".
-5. `ctx-17` **does not cancel opening menu on mouseup after mousedown outside before 500ms** (browser; missing feature)
-   Items act on click only; there is no press, drag, release selection that a mouseup could trigger.
-6. `ctx-18` **cancels opening menu on mouseup after mousedown outside after 500ms** (browser; missing feature)
-   Items act on click only; there is no press, drag, release selection that a mouseup could trigger.
-7. `ctx-19` **keeps the menu open when the context-menu gesture ends inside its positioner** (browser; missing feature)
-   Items act on click only; there is no press, drag, release selection that a mouseup could trigger.
-8. `ctx-20` **keeps the root menu open when the context-menu gesture ends in a portaled submenu** (browser; missing feature)
-   Items act on click only; there is no press, drag, release selection that a mouseup could trigger.
-9. `ctx-21` **aborts the pending document mouseup listener when the trigger unmounts** (browser; missing feature)
-   Items act on click only; there is no press, drag, release selection that a mouseup could trigger.
+5. `ctx-17` **does not cancel opening menu on mouseup after mousedown outside before 500ms** (browser; covered)
+   release: "stays open when the right click is released outside before 500ms".
+6. `ctx-18` **cancels opening menu on mouseup after mousedown outside after 500ms** (browser; covered)
+   release: "closes when the right click is held for 500ms and released outside". Differs from Base UI: the reason is imperative-action until the engine has a cancel-open reason.
+7. `ctx-19` **keeps the menu open when the context-menu gesture ends inside its positioner** (browser; covered)
+   release: "stays open when the held right click is released inside the menu".
+8. `ctx-20` **keeps the root menu open when the context-menu gesture ends in a portaled submenu** (browser; covered)
+   release: "keeps the menu open when the held right click is released in an open submenu".
+9. `ctx-21` **aborts the pending document mouseup listener when the trigger unmounts** (browser; covered)
+   release: "stops waiting for the release when the area is removed".
 
 ### prop: disabled
 
@@ -94,8 +94,8 @@ A family (`describe.for`, `it.each`) is one line.
 
 12. `ctx-24` **blocks native context menus on both internal and external backdrops** (browser; covered)
     brain: "blocks the native menu on the backdrop outside the area and stays where it is".
-13. `ctx-25` **blocks native context menus in a portal mounted inside the trigger DOM subtree** (browser; missing feature)
-    Needs the portal container option: the menu always renders into the body, so it cannot sit inside the area (popover-next).
+13. `ctx-25` **blocks native context menus in a portal mounted inside the trigger DOM subtree** (browser; covered)
+    container (`brn-context-menu-container.spec.ts`): "blocks native context menus in a menu mounted inside the area, and leaves the menu where it is". `container` on `*brnMenuPortal` puts the menu inside the area; a right click in the menu is prevented and does not move the menu.
 14. `ctx-26` **blocks the native context menu when onContextMenu skips the Base UI handler** (react-only: preventBaseUIHandler skips the library handler from a React prop; an Angular host listener cannot be skipped by the consumer, and the trigger always prevents the native menu)
 
 ### long press
@@ -110,8 +110,8 @@ A family (`describe.for`, `it.each`) is one line.
     brain: "drops a long press when the touch ends or a second finger joins".
 19. `ctx-31` **cancels a pending long press when the gesture becomes multi-touch** (browser; covered)
     brain: "drops a long press when the touch ends or a second finger joins".
-20. `ctx-32` **delays outside-press dismissal after opening from a long press** (browser; gap)
-    Missing: no outside-press guard window after a long-press open; needs a popover-next engine row.
+20. `ctx-32` **delays outside-press dismissal after opening from a long press** (browser; covered)
+    brain: "delays outside-press dismissal after opening from a long press"; controlled: "holds back an outside press for 500 ms after the parent opens the menu". The guard is the context menu's own model (`model/brn-context-menu-guard.ts`), as in Base UI's MenuRoot: every open starts the window, a close ends it, and an open from a right-click or the keyboard is not held back; it feeds the popover's `closeOnOutsidePress`.
 21. `ctx-33` **does not open on long press when disabled** (browser; covered)
     brain: "does not open on a long press when disabled".
 
@@ -122,10 +122,10 @@ A family (`describe.for`, `it.each`) is one line.
 
 ## context-menu-item-standalone.test.ts
 
-1. `ngctx-1` **renders as a menu item, marks disabled items and skips them with arrow keys** (browser; gap)
-   Missing: a menu-next item needs an enclosing menu (it injects BrnMenuState), so it cannot stand alone; needs a menu-next change.
-2. `ngctx-2` **runs click handlers without an enclosing menu to close** (browser; gap)
-   Missing: same as ngctx-1, a menu-next item cannot be placed outside a menu.
+1. `ngctx-1` **renders as a menu item, marks disabled items and skips them with arrow keys** (browser; not applicable)
+   The person decided on 2026-12-15 that a menu item outside a menu throws, as in Base UI, which wins on behaviour: `packages/react/src/menu/item/MenuItem.test.tsx:24-34` and 2.x trace `menu-397`.
+2. `ngctx-2` **runs click handlers without an enclosing menu to close** (browser; not applicable)
+   The person decided on 2026-12-15 that a menu item outside a menu throws, as in Base UI, which wins on behaviour: `packages/react/src/menu/item/MenuItem.test.tsx:24-34` and 2.x trace `menu-397`.
 
 ## context-menu-accessible-name.test.ts
 
@@ -140,8 +140,8 @@ A family (`describe.for`, `it.each`) is one line.
    brain: "gives its items the menu roles and states".
 3. `ngctx-6` **prevents the native context menu** (browser; covered)
    brain: "opens at the pointer on a right click and blocks the native menu".
-4. `ngctx-7` **traps focus in the menu and marks the trigger open** (browser; gap)
-   Decision needed: Tab closes the menu and moves on, as in Base UI, instead of trapping focus; the area is marked with data-popup-open.
+4. `ngctx-7` **traps focus in the menu and marks the trigger open** (browser; not applicable)
+   The person decided on 2026-12-12 that the menu traps no focus: Tab closes it and moves on, as in Base UI and 1.x.
 5. `ngctx-8` **closes when an item is selected** (browser; covered)
    e2e: "an item click and a press outside close the menu".
 6. `ngctx-9` **closes on Escape** (browser; covered)
@@ -165,14 +165,14 @@ A family (`describe.for`, `it.each`) is one line.
    brain: "leaves focus on the control an outside click lands on" (modal false; a modal menu covers the page).
 7. `ngctx-17` **moves no focus after a mouse close when nothing was focused before** (browser; covered)
    brain: "moves no focus after a mouse close when nothing was focused before".
-8. `ngctx-18` **returns focus to the area a second right-click opened it from** (browser; gap)
-   Missing: the popover engine captures the return target once at open; a re-anchoring right-click needs an engine hook in popover-next to re-capture it.
-9. `ngctx-19` **returns no focus to the first area after a right-click on one that cannot take focus** (browser; gap)
-   Missing: same engine hook as ngctx-18 (re-capture the return target when the menu re-anchors).
+8. `ngctx-18` **returns focus to the area a second right-click opened it from** (browser; covered)
+   focus: "returns focus to the area a second right-click opened it from", "returns focus to the area a second real right-click opened it from"; controlled: "returns focus to the area a second real right-click opened it from". Each open sends `anchor-pressed` with the control the press landed on; when the press took focus out of the open menu, the engine puts it back.
+9. `ngctx-19` **returns no focus to the first area after a right-click on one that cannot take focus** (browser; covered)
+   focus: "returns no focus to the first area after a right-click on one that cannot take focus", "returns no focus to the first area after a real right-click on one that cannot take focus"; controlled: the same real right-click test.
 10. `ngctx-20` **returns focus to the control inside the area that was right-clicked** (browser; covered)
     brain: "returns focus to the control inside the area that was focused".
-11. `ngctx-21` **returns focus to the area a long press opened it from** (browser; gap)
-    Missing: a long press does not focus the area, so the engine has no return target; needs a popover-next final-focus hook.
+11. `ngctx-21` **returns focus to the area a long press opened it from** (browser; covered)
+    focus: "returns focus to the area a long press opened it from"; controlled: "returns focus to the area a long press opened it from". A controlled open keeps the press in the closed state until the parent opens the menu.
 12. `ngctx-22` **leaves focus alone when ngpContextMenuFinalFocus is false** (browser; covered)
     brain: "leaves focus alone when finalFocus is false".
 
@@ -211,8 +211,8 @@ A family (`describe.for`, `it.each`) is one line.
     brain: "gives radio items their role and checked state inside a group".
 14. `ngctx-36` **should render radio group with role="group"** (browser; covered)
     brain: "gives radio items their role and checked state inside a group".
-15. `ngctx-37` **should have data-focus-trap on context menu** (browser; gap)
-    Decision needed: no data-focus-trap attribute, because the menu does not trap focus (Tab closes it, as in Base UI).
+15. `ngctx-37` **should have data-focus-trap on context menu** (browser; not applicable)
+    The person decided on 2026-12-12 that the menu traps no focus, so it has no data-focus-trap: Tab closes it, as in Base UI and 1.x.
 16. `ngctx-38` **should set data-open on trigger when menu is open** (browser; covered)
     brain: "marks the area while the menu is open". The attribute is data-popup-open, the Base UI name, not ngp data-open.
 17. `ngctx-39` **should set aria-haspopup on submenu trigger** (browser; covered)
@@ -222,16 +222,16 @@ A family (`describe.for`, `it.each`) is one line.
 
 ### NgpContextMenuTrigger › Keyboard navigation
 
-19. `ngctx-41` **should focus first menu item when context menu opens** (browser; gap)
-    Decision needed: a right click focuses the menu itself with nothing highlighted, as Base UI does (ngctx-3, ngctx-32); ngp focuses the first item.
+19. `ngctx-41` **should focus first menu item when context menu opens** (browser; covered)
+    focus: "focuses and highlights the first item on a right click when pointerInitialFocus is first-item". The test sets `pointerInitialFocus="first-item"`, the ng-primitives and 1.x behaviour, by the person's decision of 2026-12-12; the default `menu` keeps Base UI's: the menu takes focus with no item highlighted (ngctx-12).
 20. `ngctx-42` **should move focus down with ArrowDown** (browser; covered)
     brain: "moves through the items with the arrow keys, Home and End, and wraps".
 21. `ngctx-43` **should move focus up with ArrowUp** (browser; covered)
     brain: "moves through the items with the arrow keys, Home and End, and wraps".
 22. `ngctx-44` **should wrap focus at the end** (browser; covered)
     brain: "moves through the items with the arrow keys, Home and End, and wraps".
-23. `ngctx-45` **should skip disabled items during keyboard navigation** (browser; gap)
-    Missing: menu-next keeps disabled items focusable in arrow navigation, as Base UI does; skipping them is a menu-next decision.
+23. `ngctx-45` **should skip disabled items during keyboard navigation** (browser; covered)
+    brn-context-menu-skip-disabled.spec.ts: "should skip disabled items during keyboard navigation". The test sets the `skipDisabled` input; by default disabled items stay focusable in arrow navigation, as Base UI does.
 24. `ngctx-46` **should activate item and close menu on Enter key** (browser; covered)
     brain: "activates the highlighted item with Enter, closes and returns focus to the area".
 25. `ngctx-47` **should move focus to first item on Home key** (browser; covered)
@@ -279,15 +279,15 @@ A family (`describe.for`, `it.each`) is one line.
 
 ### NgpContextMenuTrigger › container
 
-40. `ngctx-62` **should expose container on the injected state so it can be set programmatically** (browser; missing feature)
-    The portal always renders into the body.
-41. `ngctx-63` **should render context menu into updated container when [ngpContextMenuTriggerContainer] changes between opens** (browser; missing feature)
-    The portal always renders into the body.
+40. `ngctx-62` **should expose container on the injected state so it can be set programmatically** (browser; not applicable)
+    The person decided on 2026-12-12 that the container is set by the `BRN_POPOVER_CONTAINER` token or the portal's `container` input, not on the injected state.
+41. `ngctx-63` **should render context menu into updated container when [ngpContextMenuTriggerContainer] changes between opens** (browser; covered)
+    container: "renders the menu into the updated container when the container changes between opens". The container is the `container` of `*brnMenuPortal`.
 
 ### NgpContextMenuTrigger dynamic content
 
-42. `ngctx-64` **should swap the open menu when the reference changes** (browser; gap)
-    Missing: a portal registered while the popover is open is not mounted; swapping content needs popover-next to mount a late portal.
+42. `ngctx-64` **should swap the open menu when the reference changes** (browser; covered)
+    container: "swaps the open menu when its content template changes". The reference is the `*brnMenuPortal` template, swapped with `@if`.
 
 ## Not applicable
 

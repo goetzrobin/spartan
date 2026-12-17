@@ -13,7 +13,7 @@ import { find, focused, get, hover, pointer, settle } from './brn-menu-testing';
 		<div [attr.dir]="dir()" style="padding: 40px 300px">
 			<div brnMenu [modal]="false" (openChange)="changes.push('root:' + $event)">
 				<button brnMenuTrigger data-testid="trigger">File</button>
-				<div brnMenuContent *brnMenuPortal data-testid="menu" style="min-width: 120px; background: white">
+				<div brnMenuPopup *brnMenuPortal data-testid="menu" style="min-width: 120px; background: white">
 					<div brnMenuItem data-testid="new">New</div>
 					<ng-container
 						brnSubmenu
@@ -22,12 +22,12 @@ import { find, focused, get, hover, pointer, settle } from './brn-menu-testing';
 						(openChangeDetails)="reasons.push($event.reason)"
 					>
 						<div brnSubmenuTrigger data-testid="share" [delay]="delay()" [disabled]="shareDisabled()">Share</div>
-						<div brnMenuContent *brnMenuPortal data-testid="share-menu" style="min-width: 120px; background: white">
+						<div brnMenuPopup *brnMenuPortal data-testid="share-menu" style="min-width: 120px; background: white">
 							<div brnMenuItem data-testid="mail">Mail</div>
 							<div brnMenuItem data-testid="link">Link</div>
 							<ng-container brnSubmenu (openChange)="changes.push('social:' + $event)">
 								<div brnSubmenuTrigger data-testid="social" [delay]="40">Social</div>
-								<div brnMenuContent *brnMenuPortal data-testid="social-menu" style="min-width: 120px">
+								<div brnMenuPopup *brnMenuPortal data-testid="social-menu" style="min-width: 120px">
 									<div brnMenuItem data-testid="chirp" (click)="clicks.push('chirp')">Chirp</div>
 								</div>
 							</ng-container>
@@ -39,7 +39,7 @@ import { find, focused, get, hover, pointer, settle } from './brn-menu-testing';
 						<div brnSubmenuTrigger data-testid="recent" label="Archive" [delay]="40" [openOnHover]="recentOnHover()">
 							Recent
 						</div>
-						<div brnMenuContent *brnMenuPortal data-testid="recent-menu">
+						<div brnMenuPopup *brnMenuPortal data-testid="recent-menu">
 							<div brnMenuItem data-testid="notes">Notes</div>
 						</div>
 					</ng-container>
@@ -84,6 +84,12 @@ describe('BrnSubmenu', () => {
 	async function openRoot(): Promise<void> {
 		get('trigger').focus();
 		await press('{Enter}');
+	}
+
+	async function tap(target: HTMLElement, pointerType: 'touch' | 'pen'): Promise<void> {
+		target.dispatchEvent(new PointerEvent('pointerdown', { pointerType, bubbles: true }));
+		target.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }));
+		await settle(fixture);
 	}
 
 	async function hoverOpen(id: string, from: string | null = null): Promise<void> {
@@ -141,7 +147,7 @@ describe('BrnSubmenu', () => {
 			await hoverOpen('share');
 			const share = get('share').getBoundingClientRect();
 			const submenu = get('share-menu').getBoundingClientRect();
-			expect(get('share-menu').getAttribute('data-side')).toBe('right');
+			expect(get('share-menu').getAttribute('data-side')).toBe('inline-end');
 			expect(Math.abs(submenu.left - share.right)).toBeLessThanOrEqual(1);
 			expect(Math.abs(submenu.top - share.top)).toBeLessThanOrEqual(1);
 		});
@@ -210,6 +216,37 @@ describe('BrnSubmenu', () => {
 			await settle(fixture);
 			expect(get('recent-menu').hasAttribute('data-open')).toBe(true);
 			expect(get('menu').hasAttribute('data-open')).toBe(true);
+		});
+
+		it('should toggle submenu on click [ngmenu-214]', async () => {
+			host.recentOnHover.set(false);
+			await openRoot();
+			await userEvent.click(get('recent'));
+			await settle(fixture);
+			expect(get('recent-menu').hasAttribute('data-open')).toBe(true);
+			expect(get('recent').getAttribute('aria-expanded')).toBe('true');
+			await userEvent.click(get('recent'));
+			await settle(fixture);
+			expect(find('recent-menu')).toBeNull();
+			expect(get('recent').getAttribute('aria-expanded')).toBe('false');
+			expect(get('menu').hasAttribute('data-open')).toBe(true);
+		});
+
+		it('closes a submenu that a tap opened on a second tap, also when it opens on hover', async () => {
+			await openRoot();
+			await tap(get('recent'), 'touch');
+			expect(get('recent-menu').hasAttribute('data-open')).toBe(true);
+			await tap(get('recent'), 'touch');
+			expect(find('recent-menu')).toBeNull();
+			expect(get('menu').hasAttribute('data-open')).toBe(true);
+		});
+
+		it('keeps a submenu that opens on hover open on a second pen press, as for a mouse', async () => {
+			await openRoot();
+			await tap(get('recent'), 'pen');
+			expect(get('recent-menu').hasAttribute('data-open')).toBe(true);
+			await tap(get('recent'), 'pen');
+			expect(get('recent-menu').hasAttribute('data-open')).toBe(true);
 		});
 
 		it('does not open from a disabled trigger [menu-536, ngmenu-213]', async () => {
@@ -312,7 +349,7 @@ describe('BrnSubmenu', () => {
 			expect(focused()).toBe('mail');
 			const share = get('share').getBoundingClientRect();
 			const submenu = get('share-menu').getBoundingClientRect();
-			expect(get('share-menu').getAttribute('data-side')).toBe('left');
+			expect(get('share-menu').getAttribute('data-side')).toBe('inline-end');
 			expect(get('share-menu').getAttribute('dir')).toBe('rtl');
 			expect(Math.abs(submenu.right - share.left)).toBeLessThanOrEqual(1);
 
@@ -390,7 +427,10 @@ describe('BrnSubmenu', () => {
 			await hoverOpen('share');
 			await hoverOpen('social', 'share');
 			host.changes.length = 0;
-			fixture.debugElement.query(By.directive(BrnMenu)).injector.get(BrnMenuState).closeTree();
+			fixture.debugElement
+				.query(By.directive(BrnMenu))
+				.injector.get(BrnMenuState)
+				.closeTree(new KeyboardEvent('keydown', { key: 'Escape' }));
 			expect(host.changes).toEqual(['social:false', 'share:false', 'root:false']);
 		});
 
@@ -456,12 +496,12 @@ describe('BrnSubmenu', () => {
 	template: `
 		<div brnMenu [modal]="false">
 			<button brnMenuTrigger data-testid="trigger">File</button>
-			<div brnMenuContent *brnMenuPortal data-testid="menu">
+			<div brnMenuPopup *brnMenuPortal data-testid="menu">
 				<button brnMenuItem data-testid="new">New</button>
 				@if (withSubmenu()) {
 					<ng-container brnSubmenu>
 						<div brnSubmenuTrigger data-testid="recent">Recent</div>
-						<div brnMenuContent *brnMenuPortal><button brnMenuItem>Notes</button></div>
+						<div brnMenuPopup *brnMenuPortal><button brnMenuItem>Notes</button></div>
 					</ng-container>
 				}
 				<button brnMenuItem data-testid="save">Save</button>

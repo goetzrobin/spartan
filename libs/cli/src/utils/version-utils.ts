@@ -10,7 +10,13 @@ import { clean, coerce, valid } from 'semver';
 export function getCliPackageVersion(includePrerelease = false): string {
 	const pkg = JSON.parse(readFileSync(join(__dirname, '..', '..', 'package.json'), 'utf-8'));
 	const version = (includePrerelease ? valid(pkg.version) : null) ?? coerce(pkg.version)?.version;
-	if (!version) throw new Error('Unable to determine @spartan-ng/cli version from its package.json');
+	if (!version) {
+		throw new Error(
+			'Unable to determine the @spartan-ng/cli version from its package.json. ' +
+				'The CLI installs packages at its own version. ' +
+				'Fix: reinstall `@spartan-ng/cli`, whose package.json has a valid `version`.',
+		);
+	}
 	return version;
 }
 

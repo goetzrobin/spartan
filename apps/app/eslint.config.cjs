@@ -32,16 +32,18 @@ module.exports = [
 	},
 	{
 		// Test pages are generated from the stories in apps/ui-stories (tools/verify/story-to-test-pages.mjs)
-		// and keep the stories' code as it is: their selectors, their member names (which have to
-		// match the inputs they bind to) and their loosely typed args. The stories turn the same rules
-		// off (apps/ui-stories/eslint.config.cjs), so they do not apply here. Template rules still do.
+		// and keep the stories' code as it is: their selectors and their member names, which have to
+		// match the inputs they bind to. The stories turn the same rules off
+		// (apps/ui-stories/eslint.config.cjs), so they do not apply here. Template rules still do.
+		// `no-explicit-any` is an error here, not the shared warning: the generator types every arg from
+		// its story (StoryArgs<T>) and refuses to write a page with `any`, so one here is a bug.
 		files: ['**/src/test-pages/**/*.ts'],
 		rules: {
 			'@angular-eslint/component-selector': 'off',
 			'@typescript-eslint/consistent-type-imports': 'off',
 			'@typescript-eslint/explicit-member-accessibility': 'off',
 			'@typescript-eslint/naming-convention': 'off',
-			'@typescript-eslint/no-explicit-any': 'off',
+			'@typescript-eslint/no-explicit-any': 'error',
 			'@nx/workspace-component-directive-key-order': 'off',
 		},
 	},

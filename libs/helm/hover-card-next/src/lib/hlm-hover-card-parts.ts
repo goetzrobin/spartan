@@ -1,11 +1,13 @@
 import { Directive } from '@angular/core';
-import { BrnHoverCardContent, BrnHoverCardTrigger } from '@spartan-ng/brain/hover-card-next';
-import { BrnPopoverPortal } from '@spartan-ng/brain/popover-next';
+import { BrnHoverCardPopup, BrnHoverCardTrigger } from '@spartan-ng/brain/hover-card-next';
+import { BrnPopoverPortal, provideBrnPopoverPositionerClass } from '@spartan-ng/brain/popover-next';
 import { classes } from '@spartan-ng/helm/utils';
+import { provideHlmHoverCardTriggerConfigLayer } from './hlm-hover-card.token';
 
 @Directive({
 	selector: '[hlmHoverCardTrigger]',
 	exportAs: 'hlmHoverCardTrigger',
+	providers: [provideHlmHoverCardTriggerConfigLayer()],
 	hostDirectives: [
 		{ directive: BrnHoverCardTrigger, inputs: ['id', 'disabled', 'delay', 'closeDelay', 'handle', 'payload'] },
 	],
@@ -22,6 +24,7 @@ export class HlmHoverCardTrigger {}
 			inputs: [
 				'brnPopoverPortalContext: hlmHoverCardPortalContext',
 				'brnPopoverPortalHandle: hlmHoverCardPortalHandle',
+				'brnPopoverPortalContainer: hlmHoverCardPortalContainer',
 			],
 		},
 	],
@@ -31,14 +34,19 @@ export class HlmHoverCardPortal {}
 @Directive({
 	selector: '[hlmHoverCardContent],hlm-hover-card-content',
 	exportAs: 'hlmHoverCardContent',
-	hostDirectives: [{ directive: BrnHoverCardContent, inputs: ['id'] }],
+	providers: [
+		provideBrnPopoverPositionerClass(
+			'z-50 data-anchor-hidden:invisible data-anchor-hidden:transition-none data-anchor-hidden:**:transition-none',
+		),
+	],
+	hostDirectives: [{ directive: BrnHoverCardPopup, inputs: ['id', 'positionerClass'] }],
 	host: { 'data-slot': 'hover-card-content' },
 })
 export class HlmHoverCardContent {
 	constructor() {
-		classes(
-			() =>
-				'spartan-hover-card-content z-50 block origin-(--transform-origin) outline-hidden data-anchor-hidden:invisible data-anchor-hidden:transition-none',
-		);
+		classes(() => [
+			'spartan-hover-card-content spartan-hover-card-content-logical z-50 origin-(--transform-origin) outline-hidden',
+			'spartan-hover-card-content block',
+		]);
 	}
 }

@@ -2,13 +2,14 @@
 // Do not edit. Change the story and re-run the tool.
 import type { RouteMeta } from '@analogjs/router';
 import { Component } from '@angular/core';
-import { BrnTabsImports } from '@spartan-ng/brain/tabs';
+import { BrnTabs, BrnTabsImports } from '@spartan-ng/brain/tabs';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmCardImports } from '@spartan-ng/helm/card';
 import { HlmInput } from '@spartan-ng/helm/input';
 import { HlmLabel } from '@spartan-ng/helm/label';
 import { HlmTabsImports } from '@spartan-ng/helm/tabs';
-import { applyTestArgs } from '../../../../app/shared/test/test-args';
+import type { StoryArgs } from '../../../../app/shared/test/story-args';
+import { applyTestArgs, oneOf } from '../../../../app/shared/test/test-args';
 import { SpartanTestShell } from '../../../../app/shared/test/test-shell';
 
 export const routeMeta: RouteMeta = {
@@ -76,11 +77,13 @@ export const routeMeta: RouteMeta = {
 	`,
 })
 export default class TabsLazyLoadingTestPage {
-	protected activationMode: any = 'automatic';
-	protected accountLoadedAt: any = null as string | null;
-	protected passwordLoadedAt: any = null as string | null;
+	public activationMode: StoryArgs<BrnTabs & { disabled: boolean }>['activationMode'] = 'automatic';
+	protected readonly accountLoadedAt = null as string | null;
+	protected readonly passwordLoadedAt = null as string | null;
 
 	constructor() {
-		applyTestArgs(this, ['activationMode']);
+		applyTestArgs<TabsLazyLoadingTestPage>(this, {
+			activationMode: oneOf('automatic', 'manual'),
+		});
 	}
 }

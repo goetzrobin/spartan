@@ -18,7 +18,11 @@ export const brnInputOtpMaxLengthRename: Healthcheck = {
 
 			// matches the legacy maxLength input on a brn-input-otp or hlm-input-otp element ([maxLength] or maxLength=)
 			if (/<(?:brn|hlm)-input-otp(?![\w-])[^>]*\bmaxLength\b/g.test(contents)) {
-				failure('brn-input-otp is using the renamed maxLength input.', HealthcheckSeverity.Error, true);
+				failure(
+					`${file}: brn-input-otp sets the renamed maxLength input. The input is now called length. Fix: set \`length\`, or accept the fix that \`nx g @spartan-ng/cli:healthcheck\` offers.`,
+					HealthcheckSeverity.Error,
+					true,
+				);
 			}
 		});
 	},

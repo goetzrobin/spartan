@@ -50,5 +50,5 @@ export const routeMeta: RouteMeta = {
 	`,
 })
 export default class CodeBlockSizeTestPage {
-	protected output: any = terminalOutput;
+	protected readonly output = terminalOutput;
 }

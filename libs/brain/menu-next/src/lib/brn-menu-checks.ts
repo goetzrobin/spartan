@@ -1,8 +1,23 @@
 import { Directive, booleanAttribute, computed, inject, input, output, signal } from '@angular/core';
+import { brnOptionalBoolean } from '@spartan-ng/brain/core';
 import { BrnMenuGroup } from './brn-menu-group';
-import { BrnMenuItem } from './brn-menu-item';
+import { BrnMenuItem, type BrnMenuChangeReason } from './brn-menu-item';
 
 const ITEM_INPUTS = ['disabled', 'closeOnClick', 'label', 'aria-describedby', 'aria-keyshortcuts'];
+
+export interface BrnMenuCheckboxItemChangeDetails {
+	readonly checked: boolean;
+	readonly reason: BrnMenuChangeReason;
+	readonly event: Event;
+	cancel(): void;
+}
+
+export interface BrnMenuRadioGroupChangeDetails<Value> {
+	readonly value: Value;
+	readonly reason: BrnMenuChangeReason;
+	readonly event: Event;
+	cancel(): void;
+}
 
 @Directive({
 	selector: '[brnMenuCheckboxItem]',
@@ -12,15 +27,16 @@ const ITEM_INPUTS = ['disabled', 'closeOnClick', 'label', 'aria-describedby', 'a
 		'[attr.aria-checked]': 'checked()',
 		'[attr.data-checked]': 'checked() ? "" : null',
 		'[attr.data-unchecked]': 'checked() ? null : ""',
-		'(click)': 'onClick()',
+		'(click)': 'onClick($event)',
 	},
 })
 export class BrnMenuCheckboxItem {
 	public readonly checkedInput = input<boolean | undefined, unknown>(undefined, {
 		alias: 'checked',
-		transform: (value: unknown) => (value === undefined ? undefined : booleanAttribute(value)),
+		transform: brnOptionalBoolean,
 	});
 	public readonly defaultChecked = input<boolean, unknown>(false, { transform: booleanAttribute });
+	public readonly checkedChangeDetails = output<BrnMenuCheckboxItemChangeDetails>();
 	public readonly checkedChange = output<boolean>();
 
 	private readonly _item = inject(BrnMenuItem);
@@ -34,11 +50,21 @@ export class BrnMenuCheckboxItem {
 		this._item.closesByDefault = false;
 	}
 
-	protected onClick(): void {
+	protected onClick(event: MouseEvent): void {
 		if (this._item.isDisabled()) return;
-		const next = !this.checked();
-		this._own.set(next);
-		this.checkedChange.emit(next);
+		const checked = !this.checked();
+		const decision = new AbortController();
+		this.checkedChangeDetails.emit({
+			checked,
+			reason: 'item-press',
+			event,
+			cancel: () => {
+				decision.abort();
+			},
+		});
+		if (decision.signal.aborted) return;
+		this._own.set(checked);
+		this.checkedChange.emit(checked);
 	}
 }
 
@@ -71,6 +97,7 @@ export class BrnMenuRadioGroup<Value = unknown> {
 	public readonly valueInput = input<Value | undefined>(undefined, { alias: 'value' });
 	public readonly defaultValue = input<Value | undefined>(undefined);
 	public readonly disabled = input<boolean, unknown>(false, { transform: booleanAttribute });
+	public readonly valueChangeDetails = output<BrnMenuRadioGroupChangeDetails<Value>>();
 	public readonly valueChange = output<Value>();
 
 	private readonly _own = signal<{ readonly value: Value } | null>(null);
@@ -86,6 +113,21 @@ export class BrnMenuRadioGroup<Value = unknown> {
 		this._own.set({ value });
 		this.valueChange.emit(value);
 	}
+
+	public selectFrom(value: Value, event: Event): void {
+		if (this.disabled() || Object.is(this.value(), value)) return;
+		const decision = new AbortController();
+		this.valueChangeDetails.emit({
+			value,
+			reason: 'item-press',
+			event,
+			cancel: () => {
+				decision.abort();
+			},
+		});
+		if (decision.signal.aborted) return;
+		this.select(value);
+	}
 }
 
 @Directive({
@@ -96,7 +138,7 @@ export class BrnMenuRadioGroup<Value = unknown> {
 		'[attr.aria-checked]': 'checked()',
 		'[attr.data-checked]': 'checked() ? "" : null',
 		'[attr.data-unchecked]': 'checked() ? null : ""',
-		'(click)': 'onClick()',
+		'(click)': 'onClick($event)',
 	},
 })
 export class BrnMenuRadioItem<Value = unknown> {
@@ -114,8 +156,8 @@ export class BrnMenuRadioItem<Value = unknown> {
 		this._item.groupDisabled.set(() => this._group.disabled());
 	}
 
-	protected onClick(): void {
-		if (!this._item.isDisabled()) this._group.select(this.value());
+	protected onClick(event: MouseEvent): void {
+		if (!this._item.isDisabled()) this._group.selectFrom(this.value(), event);
 	}
 }
 

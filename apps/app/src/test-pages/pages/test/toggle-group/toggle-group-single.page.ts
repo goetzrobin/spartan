@@ -5,9 +5,9 @@ import { Component } from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideBold, lucideItalic, lucideUnderline } from '@ng-icons/lucide';
 import { HlmToggleGroupImports } from '@spartan-ng/helm/toggle-group';
-import { applyTestArgs } from '../../../../app/shared/test/test-args';
+import type { StoryArgs } from '../../../../app/shared/test/story-args';
 import { SpartanTestShell } from '../../../../app/shared/test/test-shell';
-import { CITIES, HlmToggleGroupStory } from './toggle-group.cases';
+import { CITIES, City, HlmToggleGroupStory } from './toggle-group.cases';
 
 export const routeMeta: RouteMeta = {
 	title: 'Test: toggle-group / toggle-group-single',
@@ -23,9 +23,5 @@ export const routeMeta: RouteMeta = {
 	`,
 })
 export default class ToggleGroupToggleGroupSingleTestPage {
-	protected defaultValue: any = CITIES[0];
-
-	constructor() {
-		applyTestArgs(this, ['defaultValue']);
-	}
+	public defaultValue: StoryArgs<{ defaultValue: City }>['defaultValue'] = CITIES[0];
 }

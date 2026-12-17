@@ -5,6 +5,7 @@ Sources, each test listed once:
 - Base UI `packages/react/src/slider`, commit c89b313. Ids `sld-<n>`.
 - ng-primitives `packages/ng-primitives/slider`, commit 9c4c57d. Ids `ngsld-<n>`. Its single slider (`ngpSlider`) and its range slider (`ngpRangeSlider`) are both listed; ours is one slider with any number of thumbs.
 - Our own Angular traces: ids `ng-sld-<n>`.
+- 1.x tests of the slider, commit 1018df53. Ids `old-sld-<n>`, in the last part.
 
 The slider (`libs/brain/slider`) is the `brnSlider` directive with `brnSliderTrack`, `brnSliderRange`, `brnSliderThumb` and `brnSliderTick` parts. Its value is always a `number[]`, one entry per thumb; the `value` input is also the start value (a `linkedSignal`), and `valueChange` reports every change. It has `min`, `max`, `step`, `minStepsBetweenThumbs`, `maxStepsBetweenThumbs`, `preventStepOverThumb`, `orientation`, `inverted`, `disabled`, `draggableRange`, `draggableRangeOnly` and tick inputs, and it reads the text direction from `Directionality`. The thumb is the element with `role="slider"`, `aria-valuenow`, `aria-valuemin`, `aria-valuemax` and `aria-orientation`; it handles Arrow keys, Page Up and Page Down, Home and End, and Shift for ten steps. A press on the track moves the closest thumb and focuses it; a drag uses pointer capture. It is a `ControlValueAccessor` and gets its form state from `BrnFieldControl`. There is no hidden native input, so no native form submission or validation; there is no `onValueCommitted`, no change reason, no `aria-valuetext`, no `format` or `locale`, no `largeStep` input, no `data-dragging`, no grab offset, no thumb alignment, and no Label or Value part.
 
@@ -809,3 +810,55 @@ We have no `dragStart` or `dragEnd` outputs.
    e2e manual: "should drag all thumbs together when draggableRangeOnly is enabled".
 10. `ng-sld-10` **inverted fills from the other end** (browser; gap)
 11. `ng-sld-11` **ticks are rendered when showTicks is set** (browser; gap)
+
+## 1.x
+
+Every 1.x test of the slider, once, under its spec file, with its title word for word. The slider is still on its 1.x code and its rewrite has not started, so every trace here is open: it is done when a test of the rewrite carries its id, or when its note says `breaking <migration>:<row>` and that row is in the 1.x migration.
+
+<!-- prettier-ignore -->
+### libs/brain/slider/src/lib/__tests__/brn-slider-accessibility.spec.ts
+
+1. `old-sld-1` **should forward aria-labelledby from slider to thumb** (browser)
+2. `old-sld-2` **should forward aria-label from slider to thumb** (browser)
+3. `old-sld-3` **should generate default positional aria-labels for multiple thumbs** (browser)
+4. `old-sld-4` **should not set aria-labelledby when not provided** (browser)
+5. `old-sld-5` **should generate unique IDs for multiple slider instances** (browser)
+
+<!-- prettier-ignore -->
+### libs/brain/slider/src/lib/__tests__/brn-slider-reactive-form.spec.ts
+
+1. `old-sld-6` **should reflect correct initial values** (browser)
+2. `old-sld-7` **should update correctly when selecting a value within bounds** (browser)
+3. `old-sld-8` **should clamp thumb to min when selecting a value below min** (browser)
+4. `old-sld-9` **should clamp thumb to max when selecting a value above max** (browser)
+5. `old-sld-10` **should update via button click and clamp thumb accordingly** (browser)
+
+<!-- prettier-ignore -->
+### libs/brain/slider/src/lib/__tests__/brn-slider-template-driven-form.spec.ts
+
+1. `old-sld-11` **should default to 0 when no initial value is provided** (browser)
+2. `old-sld-12` **should handle initial value within bounds** (browser)
+3. `old-sld-13` **should clamp thumb if initial value is below min** (browser)
+4. `old-sld-14` **should clamp thumb if initial value is above max** (browser)
+5. `old-sld-15` **should update correctly when selecting a value within bounds** (browser)
+6. `old-sld-16` **should clamp thumb to min when selecting a value below min** (browser)
+7. `old-sld-17` **should clamp thumb to max when selecting a value above max** (browser)
+8. `old-sld-18` **should update via button click and clamp thumb accordingly** (browser)
+9. `old-sld-19` **should correctly handle value exactly at min (0)** (browser)
+10. `old-sld-20` **should correctly handle value exactly at max (100)** (browser)
+
+<!-- prettier-ignore -->
+### libs/helm/slider/src/lib/__tests__/hlm-slider-form.spec.ts
+
+1. `old-sld-21` **marks slider aria-invalid when control invalid** (browser)
+
+### apps/ui-e2e/src/slider/slider.manual.spec.ts
+
+1. `old-sld-22` **should allow dragging to change the value** (browser)
+2. `old-sld-23` **should support keyboard interactions** (browser)
+3. `old-sld-24` **should drag the whole range when draggableRange is enabled** (browser)
+4. `old-sld-25` **should drag all thumbs together when draggableRangeOnly is enabled** (browser)
+
+### apps/ui-e2e/src/slider/slider.spec.ts
+
+1. `old-sld-26` **should render the slider with the correct initial value** (browser)

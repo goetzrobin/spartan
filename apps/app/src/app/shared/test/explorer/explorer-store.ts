@@ -1,5 +1,5 @@
 import { BreakpointObserver } from '@angular/cdk/layout';
-import { computed, inject, Injectable, InjectionToken, type Provider, resource, signal } from '@angular/core';
+import { computed, effect, inject, Injectable, InjectionToken, type Provider, resource, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { map } from 'rxjs/operators';
@@ -76,7 +76,12 @@ export class ExplorerStore {
 
 	public readonly filtered = computed(() => filterExplorerComponents(this.manifest.components, this._state().filter));
 	public readonly nextComponents = computed(() => this.filtered().filter((component) => component.group === 'next'));
-	public readonly otherComponents = computed(() => this.filtered().filter((component) => component.group === 'other'));
+	public readonly upstreamComponents = computed(() =>
+		this.filtered().filter((component) => component.group === 'other'),
+	);
+	public readonly legacyComponents = computed(() =>
+		this.filtered().filter((component) => component.group === 'legacy'),
+	);
 
 	private readonly _details = resource({
 		params: () => {
@@ -96,6 +101,17 @@ export class ExplorerStore {
 		const theme = this._state().previewTheme;
 		return theme === 'app' ? this.chromeDark() : theme === 'dark';
 	});
+
+	/** The selected component's id. A string, so a new story or new args in the same component do not change it. */
+	private readonly _componentId = computed(() => this.component()?.id ?? null);
+
+	constructor() {
+		// The selected component's stories show in the sidebar, on load and each time another component is selected.
+		effect(() => {
+			const id = this._componentId();
+			if (id !== null) this.dispatch({ type: 'component-revealed', component: id });
+		});
+	}
 
 	public dispatch(event: ExplorerEvent): void {
 		this._state.update((state) => nextExplorerState(state, event));

@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, signal, viewChild } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { BrnPopoverImports } from '@spartan-ng/brain/popover-next';
+import { itemAt, itemsOf } from '@spartan-ng/brain/testing';
 import { userEvent } from 'vitest/browser';
 import { BrnDialog, BrnDialogImports, BrnDialogService, createBrnDialogHandle } from '../index';
 import { backdrops, find, get, settle } from './brn-dialog-testing';
@@ -14,7 +15,7 @@ import { backdrops, find, get, settle } from './brn-dialog-testing';
 			<div brnPopover>
 				<button brnPopoverTrigger data-testid="page-popover-trigger">Page popover</button>
 				<div
-					brnPopoverContent
+					brnPopoverPopup
 					*brnPopoverPortal
 					data-testid="page-popover"
 					style="position: fixed; top: 300px; left: 300px"
@@ -26,12 +27,12 @@ import { backdrops, find, get, settle } from './brn-dialog-testing';
 
 		<div brnDialog #first="brnDialog" [modal]="firstModal()" [handle]="firstHandle">
 			<button brnDialogTrigger data-testid="open-first">Open first</button>
-			<div brnDialogContent *brnDialogPortal data-testid="first" style="position: fixed; top: 20px; left: 20px">
+			<div brnDialogPopup *brnDialogPortal data-testid="first" style="position: fixed; top: 20px; left: 20px">
 				<input data-testid="first-field" />
 				<div brnPopover>
 					<button brnPopoverTrigger data-testid="inner-popover-trigger">Popover</button>
 					<div
-						brnPopoverContent
+						brnPopoverPopup
 						*brnPopoverPortal
 						data-testid="inner-popover"
 						style="position: fixed; top: 200px; left: 20px"
@@ -45,7 +46,7 @@ import { backdrops, find, get, settle } from './brn-dialog-testing';
 		</div>
 
 		<div brnDialog #second="brnDialog" [modal]="secondModal()" [handle]="secondHandle">
-			<div brnDialogContent *brnDialogPortal data-testid="second" style="position: fixed; top: 80px; left: 180px">
+			<div brnDialogPopup *brnDialogPortal data-testid="second" style="position: fixed; top: 80px; left: 180px">
 				<input data-testid="second-field" />
 				<button brnDialogTrigger data-testid="open-third" [handle]="thirdHandle">Open third</button>
 				<button brnDialogTrigger data-testid="reopen-first" [handle]="firstHandle">Open first from here</button>
@@ -54,7 +55,7 @@ import { backdrops, find, get, settle } from './brn-dialog-testing';
 		</div>
 
 		<div brnDialog #third="brnDialog" [handle]="thirdHandle">
-			<div brnDialogContent *brnDialogPortal data-testid="third" style="position: fixed; top: 140px; left: 340px">
+			<div brnDialogPopup *brnDialogPortal data-testid="third" style="position: fixed; top: 140px; left: 340px">
 				<button brnDialogClose data-testid="close-third">Close</button>
 			</div>
 		</div>
@@ -173,10 +174,10 @@ describe('BrnDialog stacked with other dialogs and popovers', () => {
 		expect(inert('first')).toBe(false);
 	});
 
-	it('a press on the backdrop closes the dialog and a popover open inside it together', async () => {
+	it('a press on the backdrop closes the dialog and a popover open inside it together [ngdlg-106]', async () => {
 		await press('open-first');
 		await press('inner-popover-trigger');
-		await userEvent.click(backdrops()[0], { position: { x: 5, y: 5 } });
+		await userEvent.click(itemAt(backdrops(), 0, 'backdrops()'), { position: { x: 5, y: 5 } });
 		await settle(fixture);
 		expect(find('inner-popover')).toBeNull();
 		expect(find('first')).toBeNull();
@@ -262,7 +263,11 @@ describe('BrnDialogService and the page', () => {
 		await settle();
 		const upper = service.open(Plain);
 		await settle();
-		const [first, second] = Array.from(document.querySelectorAll<HTMLElement>('[role="dialog"]'));
+		const [first, second] = itemsOf(
+			Array.from(document.querySelectorAll<HTMLElement>('[role="dialog"]')),
+			2,
+			`querySelectorAll('[role="dialog"]')`,
+		);
 		expect(first.parentElement).toBe(document.body);
 		expect(second.parentElement).toBe(document.body);
 		expect(first.hasAttribute('inert')).toBe(true);

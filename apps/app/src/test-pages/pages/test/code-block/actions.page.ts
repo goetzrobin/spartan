@@ -57,9 +57,9 @@ export const routeMeta: RouteMeta = {
 	`,
 })
 export default class CodeBlockActionsTestPage {
-	protected state: any = { wrap: false };
-	protected output: any = terminalOutput;
-	protected download: any = (value: string, filename: string) => {
+	protected readonly state = { wrap: false };
+	protected readonly output = terminalOutput;
+	protected readonly download = (value: string, filename: string) => {
 		const url = URL.createObjectURL(new Blob([value], { type: 'text/plain' }));
 		const link = document.createElement('a');
 		link.href = url;

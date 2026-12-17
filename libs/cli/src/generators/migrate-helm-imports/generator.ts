@@ -45,7 +45,9 @@ function replaceUsages(tree: Tree, oldPackageName: string, newPackageName: strin
 
 			tree.write(path, contents.replace(new RegExp(oldPackageName, 'g'), newPackageName));
 		} catch {
-			logger.warn(`Could not replace ${oldPackageName} with ${newPackageName} in ${path}.`);
+			logger.warn(
+				`${path}: could not replace ${oldPackageName} with ${newPackageName}. The file could not be rewritten automatically. Fix: replace \`${oldPackageName}\` with \`${newPackageName}\` in it by hand.`,
+			);
 		}
 	});
 }

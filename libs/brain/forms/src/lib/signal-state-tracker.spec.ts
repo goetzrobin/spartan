@@ -1,6 +1,7 @@
 import {
 	type AbstractControl,
 	type ControlEvent,
+	FormGroup,
 	type FormGroupDirective,
 	FormResetEvent,
 	FormSubmittedEvent,
@@ -32,7 +33,8 @@ class SubmittedMatcher extends ErrorStateMatcher {
 }
 
 function createMockForm() {
-	return { submitted: false, form: { events: new Subject<ControlEvent>() } };
+	// `group` stands in for the FormGroup a real NgForm names as the source of its submit and reset events.
+	return { submitted: false, form: { events: new Subject<ControlEvent>() }, group: new FormGroup({}) };
 }
 
 describe('SignalStateTracker', () => {
@@ -113,12 +115,12 @@ describe('SignalStateTracker', () => {
 		expect(tracker.spartanInvalid()).toBe(false);
 
 		form.submitted = true;
-		form.form.events.next(new FormSubmittedEvent(form as unknown as NgForm));
+		form.form.events.next(new FormSubmittedEvent(form.group));
 
 		expect(tracker.spartanInvalid()).toBe(true);
 
 		// resetForm() emits the reset event first and clears `submitted` afterwards
-		form.form.events.next(new FormResetEvent(form as unknown as NgForm));
+		form.form.events.next(new FormResetEvent(form.group));
 		form.submitted = false;
 
 		expect(tracker.spartanInvalid()).toBe(false);

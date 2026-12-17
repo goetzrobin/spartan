@@ -78,7 +78,7 @@ describe('HlmPaginationConfig', () => {
 			TestBed.configureTestingModule({ providers: [provideRouter([])] });
 		});
 
-		it('should keep the existing default labels on previous and next', () => {
+		it('should keep the existing default labels on previous and next [ng-pag-25]', () => {
 			const el = render(HlmMockLinks);
 
 			expect(previousLink(el).textContent?.trim()).toBe('Previous');
@@ -87,7 +87,7 @@ describe('HlmPaginationConfig', () => {
 			expect(nextLink(el).getAttribute('aria-label')).toBe('Go to next page');
 		});
 
-		it('should keep the existing default labels on numbered pagination', () => {
+		it('should keep the existing default labels on numbered pagination [ng-pag-26]', () => {
 			const el = render(HlmMockNumbered);
 
 			expect(el.textContent).toContain('total items');
@@ -96,7 +96,7 @@ describe('HlmPaginationConfig', () => {
 			expect(nextLink(el).textContent?.trim()).toBe('Next');
 		});
 
-		it('should prefer input overrides over the defaults', () => {
+		it('should prefer input overrides over the defaults [ng-pag-27]', () => {
 			const el = render(HlmMockNumberedOverrides);
 
 			expect(el.textContent).toContain('elementi');
@@ -124,7 +124,7 @@ describe('HlmPaginationConfig', () => {
 			});
 		});
 
-		it('should apply the config to previous and next, falling back to defaults for missing keys', () => {
+		it('should apply the config to previous and next, falling back to defaults for missing keys [ng-pag-28]', () => {
 			const el = render(HlmMockLinks);
 
 			expect(previousLink(el).textContent?.trim()).toBe('Indietro');
@@ -133,7 +133,7 @@ describe('HlmPaginationConfig', () => {
 			expect(nextLink(el).getAttribute('aria-label')).toBe('Go to next page');
 		});
 
-		it('should apply the config to numbered pagination', () => {
+		it('should apply the config to numbered pagination [ng-pag-29]', () => {
 			const el = render(HlmMockNumbered);
 
 			expect(el.textContent).toContain('elementi');
@@ -142,7 +142,7 @@ describe('HlmPaginationConfig', () => {
 			expect(nextLink(el).textContent?.trim()).toBe('Avanti');
 		});
 
-		it('should apply the config to numbered pagination with query params', () => {
+		it('should apply the config to numbered pagination with query params [ng-pag-30]', () => {
 			const el = render(HlmMockNumberedQueryParams);
 
 			expect(el.textContent).toContain('elementi');

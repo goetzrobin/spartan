@@ -3,6 +3,7 @@ import { BrnSubmenu } from '@spartan-ng/brain/menu-next';
 import { BrnMenubar, BrnMenubarMenu } from '@spartan-ng/brain/menubar-next';
 import { injectBrnPopover } from '@spartan-ng/brain/popover-next';
 import { classes } from '@spartan-ng/helm/utils';
+import { provideHlmMenubarConfigLayer, provideHlmMenubarSubConfigLayer } from './hlm-menubar.token';
 
 @Directive({
 	selector: '[hlmMenubar],hlm-menubar',
@@ -19,19 +20,21 @@ export class HlmMenubar {
 @Directive({
 	selector: '[hlmMenubarMenu]',
 	exportAs: 'hlmMenubarMenu',
-	hostDirectives: [{ directive: BrnMenubarMenu, inputs: ['loopFocus', 'highlightItemOnHover'] }],
+	providers: [provideHlmMenubarConfigLayer()],
+	hostDirectives: [{ directive: BrnMenubarMenu, inputs: ['loopFocus', 'highlightItemOnHover', 'skipDisabled'] }],
 })
 export class HlmMenubarMenu {
-	public readonly menu = injectBrnPopover({ sideOffset: () => 8, alignOffset: () => -4 }, { name: 'HlmMenubarMenu' });
+	public readonly menu = injectBrnPopover();
 }
 
 @Directive({
 	selector: '[hlmMenubarSub]',
 	exportAs: 'hlmMenubarSub',
+	providers: [provideHlmMenubarSubConfigLayer()],
 	hostDirectives: [
 		{ directive: BrnSubmenu, inputs: ['loopFocus', 'orientation', 'highlightItemOnHover', 'closeParentOnEsc'] },
 	],
 })
 export class HlmMenubarSub {
-	public readonly menu = injectBrnPopover({ alignOffset: () => -4 }, { name: 'HlmMenubarSub' });
+	public readonly menu = injectBrnPopover();
 }

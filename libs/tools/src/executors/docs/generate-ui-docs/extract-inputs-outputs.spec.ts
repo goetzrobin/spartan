@@ -447,7 +447,7 @@ describe('extractInputsOutputs', () => {
 			expect(names(result['HlmFoo'].inputs)).toEqual(['own', 'inherited']);
 		});
 
-		it('ignores bare directive references (they expose nothing publicly)', () => {
+		it('does not expose the own inputs of a bare directive reference', () => {
 			const result = extract({
 				'libs/brain/dialog/src/lib/brn-dialog-close.ts': `
 					import { Directive, input } from '@angular/core';
@@ -495,6 +495,84 @@ describe('extractInputsOutputs', () => {
 			const variants = result['HlmButton'].inputs.filter((i) => i.name === 'variant');
 			expect(variants).toHaveLength(1);
 			expect(variants[0].defaultValue).toBe("'helm'");
+		});
+
+		describe('nested host directives', () => {
+			const control = `
+				import { Directive, input, output } from '@angular/core';
+				@Directive({ selector: '[brnControl]' })
+				export class BrnControl {
+					public readonly id = input<string | null>(null);
+					public readonly value = input<string>('');
+					public readonly internal = input<string>('');
+					public readonly valueChange = output<string>();
+				}
+			`;
+			const field = `
+				import { Directive, input } from '@angular/core';
+				import { BrnControl } from '@spartan-ng/brain/control';
+				@Directive({
+					selector: '[brnField]',
+					hostDirectives: [
+						{ directive: BrnControl, inputs: ['id', 'value: checked'], outputs: ['valueChange: checkedChange'] },
+					],
+				})
+				export class BrnField {
+					public readonly size = input<string>('default');
+				}
+			`;
+			const helmField = (hostDirective: string, members = '') => `
+				import { Directive, input } from '@angular/core';
+				import { BrnField } from '@spartan-ng/brain/field';
+				@Directive({ selector: '[hlmField]', hostDirectives: [${hostDirective}] })
+				export class HlmField {
+					${members}
+				}
+			`;
+			const extractField = (hostDirective: string, members?: string) =>
+				extract({
+					'libs/brain/control/src/lib/brn-control.ts': control,
+					'libs/brain/field/src/lib/brn-field.ts': field,
+					'libs/helm/field/src/lib/hlm-field.ts': helmField(hostDirective, members),
+				})['HlmField'];
+
+			it('exposes what a bare reference exposes, with its aliases, but not its own inputs', () => {
+				const helm = extractField('BrnField');
+
+				expect(names(helm.inputs)).toEqual(['id', 'checked']);
+				expect(names(helm.outputs)).toEqual(['checkedChange']);
+				expect(helm.inputs[0].type).toBe('string | null');
+			});
+
+			it('adds what an object reference exposes after the inputs it lists', () => {
+				const helm = extractField("{ directive: BrnField, inputs: ['size'] }");
+
+				expect(names(helm.inputs)).toEqual(['size', 'id', 'checked']);
+				expect(names(helm.outputs)).toEqual(['checkedChange']);
+			});
+
+			it('follows bare references through more than one level', () => {
+				const result = extract({
+					'libs/brain/control/src/lib/brn-control.ts': control,
+					'libs/brain/field/src/lib/brn-field.ts': field,
+					'libs/helm/field/src/lib/hlm-field.ts': helmField('BrnField'),
+					'libs/helm/form/src/lib/hlm-form-field.ts': `
+						import { Directive } from '@angular/core';
+						import { HlmField } from '@spartan-ng/helm/field';
+						@Directive({ selector: '[hlmFormField]', hostDirectives: [HlmField] })
+						export class HlmFormField {}
+					`,
+				});
+
+				expect(names(result['HlmFormField'].inputs)).toEqual(['id', 'checked']);
+			});
+
+			it('keeps the own member when a nested host directive exposes the same public name', () => {
+				const helm = extractField('BrnField', "public readonly checked = input<string>('helm');");
+
+				expect(names(helm.inputs)).toEqual(['checked', 'id']);
+				expect(helm.inputs[0].defaultValue).toBe("'helm'");
+			});
 		});
 	});
 

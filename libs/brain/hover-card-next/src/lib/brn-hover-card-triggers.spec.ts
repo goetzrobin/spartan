@@ -36,7 +36,7 @@ import { find, get, isOpen, moveOver, pointer, settle, wait } from './brn-hover-
 		<a brnHoverCardTrigger href="#c" id="cy" [handle]="handle" [payload]="'Cy'" data-testid="cy">Cy</a>
 		<div brnHoverCard [handle]="handle" [keepMounted]="keep()" (openChange)="changes.push($event)">
 			<div
-				brnHoverCardContent
+				brnHoverCardPopup
 				*brnHoverCardPortal="let card; handle: handle"
 				[class.slow-exit]="slow()"
 				data-testid="content"
@@ -109,7 +109,7 @@ describe('BrnHoverCard with several triggers', () => {
 		return bystanderChanges === 0;
 	}
 
-	it('moves to another trigger at once on hover, whatever its delay [pc-32]', async () => {
+	it('moves to another trigger at once on hover, whatever its delay [pc-32, ngpc-42]', async () => {
 		await hover('ada');
 		expect(shown()).toBe('Ada');
 		pointer('pointerleave', get('ada'), get('bo'));

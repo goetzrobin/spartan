@@ -49,7 +49,9 @@ function replaceUsages(tree: Tree, oldPackageName: string, newPackageName: strin
 
 			tree.write(path, contents.replace(new RegExp(regex, 'g'), newPackageName));
 		} catch {
-			logger.warn(`Could not replace ${oldPackageName} with ${newPackageName} in ${path}.`);
+			logger.warn(
+				`${path}: could not replace ${oldPackageName} with ${newPackageName}. The file could not be rewritten automatically. Fix: replace \`${oldPackageName}\` with \`${newPackageName}\` in it by hand.`,
+			);
 		}
 	});
 }
@@ -110,7 +112,9 @@ function deduplicateImports(tree: Tree) {
 
 			tree.write(path, contents);
 		} catch {
-			logger.warn(`Could not deduplicate imports in ${path}`);
+			logger.warn(
+				`${path}: could not deduplicate the imports. The imports array could not be rewritten automatically. Fix: remove the repeated entries from its \`imports: [...]\` by hand.`,
+			);
 		}
 	});
 }

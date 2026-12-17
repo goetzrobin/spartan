@@ -5,6 +5,7 @@ Sources, each test listed once:
 - Base UI `packages/react/src/toggle`, commit c89b313. Ids `tgl-<n>`.
 - ng-primitives `packages/ng-primitives/toggle`, commit 9c4c57d. Ids `ngtgl-<n>`.
 - Our own Angular traces: ids `ng-tgl-<n>`.
+- 1.x tests of the toggle, commit 1018df53. Ids `old-tgl-<n>`, in the last part.
 
 The toggle (`libs/brain/toggle`) is the `button[brnToggle]` directive on a native button. It has a `state` model (`'on'` or `'off'`, so `[(state)]` and `stateChange`), `disabled`, `value`, `type`, `id` and `aria-label`, and it sets `aria-pressed`, `data-state` and `data-disabled`. A disabled toggle gets the native `disabled` attribute. It is not a `ControlValueAccessor`, so it cannot be bound to a form control. A toggle inside a toggle group is a different directive, `brnToggleGroupItem` (`libs/brain/toggle-group`).
 
@@ -131,3 +132,14 @@ The toggle is not a `ControlValueAccessor`.
 2. `ng-tgl-2` **the toggle gets a generated id** (browser; covered)
    brain: "should add correct id, aria and disabled toggling when disabled".
 3. `ng-tgl-3` **the type input sets the button type, button by default** (browser; gap)
+
+## 1.x
+
+Every 1.x test of the toggle, once, under its spec file, with its title word for word. The toggle is still on its 1.x code and its rewrite has not started, so every trace here is open: it is done when a test of the rewrite carries its id, or when its note says `breaking <migration>:<row>` and that row is in the 1.x migration.
+
+### libs/brain/toggle/src/lib/brn-toggle.spec.ts
+
+1. `old-tgl-1` **should be toggled off by default and then toggle between on and off on for click** (browser)
+2. `old-tgl-2` **should be toggled off by default and then toggle between on and off on for enter** (browser)
+3. `old-tgl-3` **should be toggled off by default and then toggle between on and off on for space** (browser)
+4. `old-tgl-4` **should add correct id, aria and disabled toggling when disabled** (browser)

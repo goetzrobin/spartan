@@ -10,8 +10,10 @@ import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmLabel } from '@spartan-ng/helm/label';
 import { HlmSelectImports } from '@spartan-ng/helm/select';
-import { applyTestArgs } from '../../../../app/shared/test/test-args';
+import type { StoryArgs } from '../../../../app/shared/test/story-args';
+import { applyTestArgs, booleanArg, textArg } from '../../../../app/shared/test/test-args';
 import { SpartanTestShell } from '../../../../app/shared/test/test-shell';
+import { BrnSelectStoryArgs } from './select.cases';
 
 export const routeMeta: RouteMeta = {
 	title: 'Test: select / default',
@@ -54,11 +56,15 @@ export const routeMeta: RouteMeta = {
 	`,
 })
 export default class SelectDefaultTestPage {
-	protected disabled: any = false;
-	protected value: any = '';
-	protected placeholder: any = 'Select an option';
+	public disabled: StoryArgs<BrnSelectStoryArgs>['disabled'] = false;
+	public value: StoryArgs<BrnSelectStoryArgs>['value'] = '';
+	public placeholder: StoryArgs<BrnSelectStoryArgs>['placeholder'] = 'Select an option';
 
 	constructor() {
-		applyTestArgs(this, ['disabled', 'value', 'placeholder']);
+		applyTestArgs<SelectDefaultTestPage>(this, {
+			disabled: booleanArg,
+			value: textArg,
+			placeholder: textArg,
+		});
 	}
 }

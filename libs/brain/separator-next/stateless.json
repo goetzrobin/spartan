@@ -1,0 +1,3 @@
+{
+	"reason": "Two inputs and three host attributes that are expressions of them. Nothing happens to a separator: no events and no transitions."
+}

@@ -19,7 +19,11 @@ export const brnSwitchChangedEventRename: Healthcheck = {
 
 			// check if the legacy openedChange event is being used
 			if (/<(brn-switch)[^>]*\(\s*changed\s*\)=/g.test(contents)) {
-				failure('Switch is using the renamed changed event.', HealthcheckSeverity.Error, true);
+				failure(
+					`${file}: brn-switch binds the renamed (changed) event. The event is now called (checkedChange). Fix: bind \`(checkedChange)\`, or accept the fix that \`nx g @spartan-ng/cli:healthcheck\` offers.`,
+					HealthcheckSeverity.Error,
+					true,
+				);
 			}
 		});
 	},

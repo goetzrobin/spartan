@@ -10,7 +10,7 @@ import { brnChangeDetectionModes } from './brn-popover-test-modes';
 		<div style="display: flex; justify-content: space-between; padding: 40px">
 			<div brnPopover [anchor]="useAnchor() ? anchor : null">
 				<button brnPopoverTrigger id="trigger">Open</button>
-				<div brnPopoverContent *brnPopoverPortal data-testid="content" style="width: 80px">Popup</div>
+				<div brnPopoverPopup *brnPopoverPortal data-testid="content" style="width: 80px">Popup</div>
 			</div>
 			<div #anchor id="anchor" style="width: 60px; height: 30px; margin-top: 120px">Anchor</div>
 		</div>
@@ -28,7 +28,7 @@ class AnchorHost {
 			<button brnPopoverTrigger id="moving" [style.margin-top.px]="top()" style="width: 100px; height: 40px">
 				Open
 			</button>
-			<div brnPopoverContent *brnPopoverPortal data-testid="content" style="width: 80px">Popup</div>
+			<div brnPopoverPopup *brnPopoverPortal data-testid="content" style="width: 80px">Popup</div>
 		</div>
 		<div #anchor id="custom-anchor" style="width: 50px; height: 50px">Anchor</div>
 	`,

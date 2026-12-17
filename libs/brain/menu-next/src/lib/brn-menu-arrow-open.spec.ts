@@ -26,7 +26,7 @@ class DelegatesFocus {
 		>
 			<div brnMenu [side]="side()">
 				<button brnMenuTrigger data-testid="trigger">Actions</button>
-				<div brnMenuContent *brnMenuPortal data-testid="menu">
+				<div brnMenuPopup *brnMenuPortal data-testid="menu">
 					@if (!noneEnabled()) {
 						<button brnMenuItem data-testid="rename">Rename</button>
 						<button brnMenuItem data-testid="duplicate">Duplicate</button>

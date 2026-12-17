@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const args = process.argv.slice(2);
 const option = (name, fallback) => (args.includes(name) ? args[args.indexOf(name) + 1] : fallback);
-const dir = path.resolve(ROOT, option('--dir', 'dist/apps/app/client'));
+const dir = path.resolve(ROOT, option('--dir', 'dist/apps/app/analog/public'));
 const port = Number(option('--port', process.env['PORT'] ?? 4300));
 
 const TYPES = {
@@ -33,6 +33,9 @@ if (!existsSync(path.join(dir, 'index.html'))) {
 export function fileFor(root, urlPath) {
 	const file = path.join(root, decodeURIComponent(urlPath.split('?')[0]));
 	if (file !== root && !file.startsWith(root + path.sep)) return null;
+	// A prerendered page is a folder with its own index.html, the server HTML the browser hydrates.
+	const page = path.join(file, 'index.html');
+	if (file !== root && existsSync(page) && statSync(page).isFile()) return page;
 	return existsSync(file) && statSync(file).isFile() ? file : null;
 }
 

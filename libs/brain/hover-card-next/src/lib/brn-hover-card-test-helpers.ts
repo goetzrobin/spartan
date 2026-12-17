@@ -30,8 +30,9 @@ export function pointer(
 	target: Element,
 	relatedTarget: Element | null = null,
 	pointerType = 'mouse',
+	at: Pick<PointerEventInit, 'clientX' | 'clientY'> = {},
 ): void {
-	target.dispatchEvent(new PointerEvent(type, { pointerType, relatedTarget }));
+	target.dispatchEvent(new PointerEvent(type, { pointerType, relatedTarget, ...at }));
 }
 
 export function moveOver(target: Element | Document): void {

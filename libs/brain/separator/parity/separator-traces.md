@@ -5,6 +5,7 @@ Sources, each test listed once:
 - Base UI `packages/react/src/separator`, commit c89b313. Ids `sep-<n>`.
 - ng-primitives `packages/ng-primitives/separator`, commit 9c4c57d. Ids `ngsep-<n>`.
 - Our own Angular traces. Ids `ng-sep-<n>`.
+- 1.x tests of the separator, commit 1018df53. Ids `old-sep-<n>`, in the last part.
 
 The separator (`libs/brain/separator`) is one directive, `BrnSeparator`, with two inputs: `orientation` and `decorative`. It differs from both upstream libraries in two ways:
 
@@ -80,3 +81,11 @@ Spec files: `e2e` is `apps/ui-e2e/src/separator/separator.spec.ts`. The brain an
 ## Not applicable
 
 1. `sep-3` **describeConformance in Separator.test.tsx** (react-only: ref type and render prop)
+
+## 1.x
+
+Every 1.x test of the separator, once, under its spec file, with its title word for word. The separator is still on its 1.x code and its rewrite has not started, so every trace here is open: it is done when a test of the rewrite carries its id, or when its note says `breaking <migration>:<row>` and that row is in the 1.x migration.
+
+### apps/ui-e2e/src/separator/separator.spec.ts
+
+1. `old-sep-1` **should find one horizontal decorator and two vertical decorators, which are display only** (browser)

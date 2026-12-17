@@ -5,6 +5,7 @@ Sources, each test listed once:
 - Base UI `packages/react/src/accordion`, commit c89b313. Ids `acc-<n>`.
 - ng-primitives `packages/ng-primitives/accordion`, commit 9c4c57d. Ids `ngacc-<n>`.
 - Our own Angular traces. Ids `ng-acc-<n>`.
+- 1.x tests of the accordion, commit 1018df53. Ids `old-acc-<n>`, in the last part.
 
 The accordion (`libs/brain/accordion`) has five parts: `BrnAccordion` (with `type`, `single` or `multiple`, and `orientation`), `BrnAccordionItem`, `BrnAccordionHeader`, `BrnAccordionTrigger` (only on a `button` inside a heading) and `BrnAccordionContent` (the role `region`). `BrnAccordionContentLazy` renders its template the first time the item opens. How it differs from upstream:
 
@@ -335,3 +336,50 @@ Spec files: `brain` is `libs/brain/accordion/src/lib/brn-accordion.spec.ts`, `co
 15. `ngacc-30` **with NgpButton: should set aria-disabled and data-disabled on the trigger of a disabled item** (accordion-primitive.test.ts, the `NgpButton` family: ng-primitives' own button primitive; see `ngacc-21` and `ngacc-22`)
 16. `ngacc-31` **with NgpButton: should set aria-disabled and data-disabled on every trigger when the accordion is disabled** (accordion-primitive.test.ts, the `NgpButton` family: ng-primitives' own button primitive; see `ngacc-23`)
 17. `ngacc-32` **with NgpButton: should clear aria-disabled and data-disabled when the accordion is enabled again** (accordion-primitive.test.ts, the `NgpButton` family: ng-primitives' own button primitive)
+
+## 1.x
+
+Every 1.x test of the accordion, once, under its spec file, with its title word for word. The accordion is still on its 1.x code and its rewrite has not started, so every trace here is open: it is done when a test of the rewrite carries its id, or when its note says `breaking <migration>:<row>` and that row is in the 1.x migration.
+
+### libs/brain/accordion/src/lib/brn-accordion-content-lazy.spec.ts
+
+1. `old-acc-1` **should render lazy content for an initially opened item** (browser)
+2. `old-acc-2` **should NOT render lazy content for a closed item** (browser)
+3. `old-acc-3` **should render lazy content when an item is opened** (browser)
+4. `old-acc-4` **should preserve previously-rendered lazy content when the item is closed again** (browser)
+5. `old-acc-5` **should only instantiate lazy content once across multiple open/close toggles** (browser)
+6. `old-acc-6` **should not render any lazy content when no item is opened** (browser)
+7. `old-acc-7` **should render lazy content when the item is opened** (browser)
+
+### libs/brain/accordion/src/lib/brn-accordion-content.spec.ts
+
+1. `old-acc-8` **measures the natural content height of an open item** (browser)
+2. `old-acc-9` **re-measures when content is added while open** (browser)
+3. `old-acc-10` **includes a leading text node in the measured height** (browser)
+
+### libs/brain/accordion/src/lib/brn-accordion.spec.ts
+
+1. `old-acc-11` **does not throw NG0600 when the focus monitor emits during change detection** (browser)
+2. `old-acc-12` **does not throw NG0600 when a trigger receives focus during change detection** (browser)
+
+### apps/ui-e2e/src/accordion/accordion.manual.spec.ts
+
+1. `old-acc-13` **buttons act as headers with proper ARIA attributes** (browser)
+2. `old-acc-14` **header button is wrapped in semantic heading** (browser)
+3. `old-acc-15` **panel uses role="region" with aria-labelledby when open** (browser)
+4. `old-acc-16` **starts closed and is vertical by default** (browser)
+5. `old-acc-17` **only one open at a time (click)** (browser)
+6. `old-acc-18` **Space/Enter toggles like a button** (browser)
+7. `old-acc-19` **allows multiple items to remain open** (browser)
+8. `old-acc-20` **ArrowDown/ArrowUp move focus between headers (vertical)** (browser)
+9. `old-acc-21` **Home to first; End to last** (browser)
+10. `old-acc-22` **Tab/Shift+Tab include inner focusables in page order** (browser)
+11. `old-acc-23` **typing in an input does not toggle accordion** (browser)
+12. `old-acc-24` **textarea accepts newlines and accordion stays open** (browser)
+13. `old-acc-25` **select changes with arrows and does not toggle** (browser)
+14. `old-acc-26` **contenteditable text edits do not toggle** (browser)
+15. `old-acc-27` **modifier combos (Ctrl/Meta/Alt) do not toggle** (browser)
+16. `old-acc-28` **button should not be focusable when panel is closed (inert)** (browser)
+17. `old-acc-29` **should have the first item open by default, toggle all 3 items by pressing on them, close third item on button click, open third item on button click, close third item on click on its own trigger** (browser)
+18. `old-acc-30` **should have no accessibility violations in ${story} story** (browser)
+    Written once in a loop: one line for every case.

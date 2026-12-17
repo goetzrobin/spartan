@@ -159,7 +159,8 @@ describe('loadOrInitConfig with an invalid config', () => {
 		const table = vi.spyOn(console, 'table').mockImplementation(() => undefined);
 
 		await expect(loadOrInitConfig(tree, { angularCli: true })).rejects.toThrow(
-			'Config validation failed. Please fix the issues above.',
+			'Config validation failed. components.json has the issues listed in the table above. ' +
+				'Fix: correct each listed `path` in `components.json`.',
 		);
 		expect(table).toHaveBeenCalledWith(
 			[

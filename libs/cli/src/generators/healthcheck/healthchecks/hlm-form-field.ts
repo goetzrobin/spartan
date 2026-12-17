@@ -25,7 +25,7 @@ export const helmFormFieldHealthcheck: Healthcheck = {
 				contents.includes(`hlm-error`)
 			) {
 				failure(
-					`The form field package (${importAlias}/form-field) is deprecated. Please use the @spartan-ng/helm/field component instead.`,
+					`${file}: the form field package (${importAlias}/form-field) is deprecated. The field component replaces it. Fix: use \`@spartan-ng/helm/field\`, or accept the fix that \`nx g @spartan-ng/cli:healthcheck\` offers.`,
 					HealthcheckSeverity.Error,
 					true,
 				);

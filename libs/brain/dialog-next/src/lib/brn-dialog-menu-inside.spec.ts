@@ -21,7 +21,7 @@ class Nested {}
 		<div brnDialog (openChange)="changes.push('dialog:' + $event)">
 			<button brnDialogTrigger data-testid="open-dialog">Open</button>
 			<div
-				brnDialogContent
+				brnDialogPopup
 				*brnDialogPortal
 				data-testid="dialog"
 				style="position: fixed; top: 200px; left: 200px; width: 300px"
@@ -29,22 +29,17 @@ class Nested {}
 				<p data-testid="description">Description</p>
 				<div brnMenu [modal]="menuModal()">
 					<button brnMenuTrigger data-testid="open-menu">Menu</button>
-					<div brnMenuContent *brnMenuPortal data-testid="menu" style="background: white">
+					<div brnMenuPopup *brnMenuPortal data-testid="menu" style="background: white">
 						<button brnMenuItem data-testid="item">Item</button>
 						<ng-container brnSubmenu>
 							<button brnSubmenuTrigger data-testid="open-submenu">More</button>
-							<div brnMenuContent *brnMenuPortal data-testid="submenu" style="background: white">
+							<div brnMenuPopup *brnMenuPortal data-testid="submenu" style="background: white">
 								<button brnMenuItem>Deep</button>
 							</div>
 						</ng-container>
 						<div brnDialog [modal]="false" [disablePointerDismissal]="true">
 							<button brnMenuItem brnDialogTrigger [closeOnClick]="false" data-testid="open-sticky">Details</button>
-							<div
-								brnDialogContent
-								*brnDialogPortal
-								data-testid="sticky"
-								style="position: fixed; top: 20px; right: 20px"
-							>
+							<div brnDialogPopup *brnDialogPortal data-testid="sticky" style="position: fixed; top: 20px; right: 20px">
 								<button data-testid="sticky-button">Action</button>
 							</div>
 						</div>
@@ -53,7 +48,7 @@ class Nested {}
 				</div>
 				<div brnContextMenu>
 					<button brnContextMenuTrigger data-testid="context-area">Area</button>
-					<div brnMenuContent *brnMenuPortal data-testid="context-menu" style="background: white">
+					<div brnMenuPopup *brnMenuPortal data-testid="context-menu" style="background: white">
 						<button brnMenuItem data-testid="context-item">Copy</button>
 					</div>
 				</div>
@@ -72,10 +67,10 @@ class DialogMenuHost {
 	template: `
 		<div brnMenu (openChange)="changes.push('menu:' + $event)">
 			<button brnMenuTrigger data-testid="open-menu">Menu</button>
-			<div brnMenuContent *brnMenuPortal data-testid="menu" style="background: white">
+			<div brnMenuPopup *brnMenuPortal data-testid="menu" style="background: white">
 				<div brnDialog (openChange)="changes.push('dialog:' + $event)">
 					<button brnMenuItem brnDialogTrigger [closeOnClick]="false" data-testid="open-dialog">Open dialog</button>
-					<div brnDialogContent *brnDialogPortal data-testid="dialog" style="position: fixed; top: 200px; left: 200px">
+					<div brnDialogPopup *brnDialogPortal data-testid="dialog" style="position: fixed; top: 200px; left: 200px">
 						<button data-testid="inside">Inside</button>
 					</div>
 				</div>

@@ -1,13 +1,13 @@
 import { Directive, booleanAttribute, input } from '@angular/core';
 import { BrnContextMenuTrigger } from '@spartan-ng/brain/context-menu-next';
 import {
-	BrnMenuContent,
 	BrnMenuGroup,
 	BrnMenuGroupLabel,
 	BrnMenuItemShortcut,
+	BrnMenuPopup,
 	BrnMenuSeparator,
 } from '@spartan-ng/brain/menu-next';
-import { BrnPopoverPortal } from '@spartan-ng/brain/popover-next';
+import { BrnPopoverPortal, provideBrnPopoverPositionerClass } from '@spartan-ng/brain/popover-next';
 import { classes } from '@spartan-ng/helm/utils';
 
 @Directive({
@@ -25,37 +25,55 @@ export class HlmContextMenuTrigger {
 @Directive({
 	selector: '[hlmContextMenuPortal]',
 	exportAs: 'hlmContextMenuPortal',
-	hostDirectives: [{ directive: BrnPopoverPortal, inputs: ['brnPopoverPortalContext: hlmContextMenuPortalContext'] }],
+	hostDirectives: [
+		{
+			directive: BrnPopoverPortal,
+			inputs: [
+				'brnPopoverPortalContext: hlmContextMenuPortalContext',
+				'brnPopoverPortalContainer: hlmContextMenuPortalContainer',
+			],
+		},
+	],
 })
 export class HlmContextMenuPortal {}
 
 @Directive({
 	selector: '[hlmContextMenuContent],hlm-context-menu-content',
 	exportAs: 'hlmContextMenuContent',
-	hostDirectives: [{ directive: BrnMenuContent, inputs: ['id'] }],
+	providers: [
+		provideBrnPopoverPositionerClass(
+			'z-50 data-anchor-hidden:invisible data-anchor-hidden:transition-none data-anchor-hidden:**:transition-none',
+		),
+	],
+	hostDirectives: [{ directive: BrnMenuPopup, inputs: ['id', 'positionerClass'] }],
 	host: { 'data-slot': 'context-menu-content' },
 })
 export class HlmContextMenuContent {
 	constructor() {
-		classes(
-			() =>
-				'spartan-context-menu-content z-50 block max-h-(--available-height) origin-(--transform-origin) overflow-x-hidden overflow-y-auto outline-none data-anchor-hidden:invisible data-anchor-hidden:transition-none',
-		);
+		classes(() => [
+			'spartan-context-menu-content spartan-context-menu-content-logical z-50 max-h-(--available-height) origin-(--transform-origin) overflow-x-hidden overflow-y-auto outline-none',
+			'spartan-context-menu-content block',
+		]);
 	}
 }
 
 @Directive({
 	selector: '[hlmContextMenuSubContent],hlm-context-menu-sub-content',
 	exportAs: 'hlmContextMenuSubContent',
-	hostDirectives: [{ directive: BrnMenuContent, inputs: ['id'] }],
+	providers: [
+		provideBrnPopoverPositionerClass(
+			'z-50 data-anchor-hidden:invisible data-anchor-hidden:transition-none data-anchor-hidden:**:transition-none',
+		),
+	],
+	hostDirectives: [{ directive: BrnMenuPopup, inputs: ['id', 'positionerClass'] }],
 	host: { 'data-slot': 'context-menu-sub-content' },
 })
 export class HlmContextMenuSubContent {
 	constructor() {
-		classes(
-			() =>
-				'spartan-context-menu-sub-content z-50 block origin-(--transform-origin) overflow-x-hidden overflow-y-auto outline-none data-anchor-hidden:invisible data-anchor-hidden:transition-none',
-		);
+		classes(() => [
+			'spartan-context-menu-sub-content z-50 block origin-(--transform-origin) overflow-x-hidden overflow-y-auto outline-none',
+			'spartan-context-menu-content-logical',
+		]);
 	}
 }
 
@@ -74,7 +92,7 @@ export class HlmContextMenuGroup {
 @Directive({
 	selector: '[hlmContextMenuLabel],hlm-context-menu-label',
 	exportAs: 'hlmContextMenuLabel',
-	hostDirectives: [{ directive: BrnMenuGroupLabel, inputs: ['id'] }],
+	hostDirectives: [{ directive: BrnMenuGroupLabel, inputs: ['id', 'aria-hidden'] }],
 	host: {
 		'data-slot': 'context-menu-label',
 		'[attr.data-inset]': 'inset() ? "" : null',
@@ -91,7 +109,7 @@ export class HlmContextMenuLabel {
 @Directive({
 	selector: '[hlmContextMenuSeparator],hlm-context-menu-separator',
 	exportAs: 'hlmContextMenuSeparator',
-	hostDirectives: [BrnMenuSeparator],
+	hostDirectives: [{ directive: BrnMenuSeparator, inputs: ['orientation'] }],
 	host: { 'data-slot': 'context-menu-separator' },
 })
 export class HlmContextMenuSeparator {
@@ -103,7 +121,7 @@ export class HlmContextMenuSeparator {
 @Directive({
 	selector: '[hlmContextMenuShortcut],hlm-context-menu-shortcut',
 	exportAs: 'hlmContextMenuShortcut',
-	hostDirectives: [{ directive: BrnMenuItemShortcut, inputs: ['id', 'brnMenuItemShortcutKeys: keys'] }],
+	hostDirectives: [{ directive: BrnMenuItemShortcut, inputs: ['id', 'keys'] }],
 	host: { 'data-slot': 'context-menu-shortcut' },
 })
 export class HlmContextMenuShortcut {

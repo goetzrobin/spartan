@@ -26,5 +26,5 @@ export const routeMeta: RouteMeta = {
 	`,
 })
 export default class LabelInputRequiredTestPage {
-	protected value: any = '';
+	protected value = '';
 }

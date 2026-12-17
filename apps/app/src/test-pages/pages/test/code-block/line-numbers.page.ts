@@ -34,7 +34,7 @@ export const routeMeta: RouteMeta = {
 	`,
 })
 export default class CodeBlockLineNumbersTestPage {
-	protected code: any = `{
+	protected readonly code = `{
   "name": "chat",
   "private": true,
   "scripts": {

@@ -1,4 +1,5 @@
 import { Directive, computed, contentChildren, inject, input } from '@angular/core';
+import type { BrnOrientation } from '@spartan-ng/brain/core';
 import { BrnPopoverIds } from '@spartan-ng/brain/popover-next';
 
 @Directive({
@@ -15,8 +16,20 @@ export class BrnMenuGroupLabel {
 	public readonly ariaHidden = input<string | null>('true', { alias: 'aria-hidden' });
 
 	private readonly _generatedId = inject(BrnPopoverIds).next('menu-group-label');
-	public readonly group = inject(BrnMenuGroup, { optional: true });
-	public readonly labelId = computed(() => this.id() ?? this._generatedId);
+	public readonly group = brnRequiredGroup();
+	public readonly labelId = computed(() => this.id() || this._generatedId);
+}
+
+function brnRequiredGroup(): BrnMenuGroup {
+	const group = inject(BrnMenuGroup, { optional: true });
+	if (group === null) {
+		throw new Error(
+			'BrnMenu: brnMenuGroupLabel must be placed inside an element with brnMenuGroup or brnMenuRadioGroup. ' +
+				'The label names the group it is placed in. ' +
+				'Fix: wrap it and its items in an element with `brnMenuGroup`.',
+		);
+	}
+	return group;
 }
 
 @Directive({
@@ -48,5 +61,5 @@ export class BrnMenuGroup {
 	},
 })
 export class BrnMenuSeparator {
-	public readonly orientation = input<'horizontal' | 'vertical'>('horizontal');
+	public readonly orientation = input<BrnOrientation>('horizontal');
 }

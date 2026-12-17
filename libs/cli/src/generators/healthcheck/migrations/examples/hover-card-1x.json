@@ -1,0 +1,6 @@
+{
+	"brain-parts": {
+		"before": "import { ChangeDetectionStrategy, Component } from '@angular/core';\nimport { BrnHoverCard, BrnHoverCardContent, BrnHoverCardTrigger } from '@spartan-ng/brain/hover-card';\n\n@Component({\n\tselector: 'spartan-hover-card-parts',\n\timports: [BrnHoverCard, BrnHoverCardContent, BrnHoverCardTrigger],\n\tchangeDetection: ChangeDetectionStrategy.OnPush,\n\ttemplate: `\n\t\t<div brnHoverCard>\n\t\t\t<button brnHoverCardTrigger align=\"right\" sideOffset=\"8\" showDelay=\"100\" hideDelay=\"50\">Profile</button>\n\t\t\t<div *brnHoverCardContent class=\"p-4\">Details</div>\n\t\t</div>\n\t`,\n})\nexport class HoverCardParts {}\n",
+		"after": "import { ChangeDetectionStrategy, Component } from '@angular/core';\nimport {\n\tBrnHoverCard,\n\tBrnHoverCardPopup,\n\tBrnHoverCardPortal,\n\tBrnHoverCardTrigger,\n} from '@spartan-ng/brain/hover-card-next';\n\n@Component({\n\tselector: 'spartan-hover-card-parts',\n\timports: [BrnHoverCard, BrnHoverCardPopup, BrnHoverCardPortal, BrnHoverCardTrigger],\n\tchangeDetection: ChangeDetectionStrategy.OnPush,\n\ttemplate: `\n\t\t<div brnHoverCard side=\"right\" sideOffset=\"8\">\n\t\t\t<button brnHoverCardTrigger delay=\"100\" closeDelay=\"50\">Profile</button>\n\t\t\t<div brnHoverCardPopup *brnHoverCardPortal class=\"p-4\">Details</div>\n\t\t</div>\n\t`,\n})\nexport class HoverCardParts {}\n"
+	}
+}

@@ -25,6 +25,7 @@ const popupStyle = 'display: block; background: white; border: 1px solid black';
 								orientation="vertical"
 								[defaultValue]="nestedDefault()"
 								(valueChange)="nestedValues.push($event)"
+								style="display: flex; align-items: flex-start; gap: 16px"
 							>
 								<ul brnNavigationMenuList data-testid="nested-list" style="list-style: none; margin: 0; padding: 0">
 									<li brnNavigationMenuItem [value]="nestedItemValue()">
@@ -619,5 +620,83 @@ describe('BrnNavigationMenu tabbing through an inline nested menu', () => {
 		expect(focused()).toBe('nested-trigger-design-systems');
 		await tab(true);
 		expect(focused()).toBe('nested-link-composition');
+	});
+});
+
+@Component({
+	imports: [BrnNavigationMenuImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<nav brnNavigationMenu [style]="_rootStyle">
+			<ul brnNavigationMenuList [style]="_listStyle">
+				<li brnNavigationMenuItem value="item-1">
+					<button brnNavigationMenuTrigger data-testid="trigger-1">Product</button>
+					<ng-template brnNavigationMenuContent>
+						<div data-testid="popup-1" style="display: flex; gap: 16px">
+							<div brnNavigationMenu defaultValue="nested-item-2">
+								<ul brnNavigationMenuList style="list-style: none; margin: 0; padding: 0">
+									<li brnNavigationMenuItem value="nested-item-1">
+										<button brnNavigationMenuTrigger data-testid="nested-trigger-1">Engineering Leads</button>
+										<ng-template brnNavigationMenuContent>
+											<div data-testid="nested-popup-1"><a brnNavigationMenuLink href="#releases">Releases</a></div>
+										</ng-template>
+									</li>
+									<li brnNavigationMenuItem value="nested-item-2">
+										<button brnNavigationMenuTrigger data-testid="nested-trigger-2">Startups</button>
+										<ng-template brnNavigationMenuContent>
+											<div data-testid="nested-popup-2">
+												<a brnNavigationMenuLink href="#quick-start">Quick start</a>
+												<a brnNavigationMenuLink href="#menu">Menu</a>
+												<a brnNavigationMenuLink href="#select" data-testid="nested-last-link">Select</a>
+											</div>
+										</ng-template>
+									</li>
+								</ul>
+								<brn-navigation-menu-viewport />
+							</div>
+						</div>
+					</ng-template>
+				</li>
+				<li brnNavigationMenuItem value="item-2">
+					<button brnNavigationMenuTrigger data-testid="trigger-2">Learn</button>
+					<ng-template brnNavigationMenuContent>
+						<div data-testid="popup-2"><a brnNavigationMenuLink href="#learn">Learn link</a></div>
+					</ng-template>
+				</li>
+			</ul>
+			<div *brnNavigationMenuPortal brnNavigationMenuPopup [style]="_popupStyle">
+				<brn-navigation-menu-viewport />
+			</div>
+		</nav>
+	`,
+})
+class TabForwardHost {
+	protected readonly _rootStyle = rootStyle;
+	protected readonly _listStyle = listStyle;
+	protected readonly _popupStyle = popupStyle;
+}
+
+describe('BrnNavigationMenu tabbing forward out of an inline nested menu', () => {
+	let fixture: ComponentFixture<TabForwardHost>;
+
+	beforeEach(async () => {
+		fixture = TestBed.createComponent(TabForwardHost);
+		await settle(fixture);
+	});
+
+	afterEach(() => {
+		fixture.destroy();
+	});
+
+	it('tabs from the last link of the last nested panel to the next top-level trigger [nav-113]', async () => {
+		await userEvent.click(get('trigger-1'));
+		await settle(fixture);
+		get('nested-last-link').focus();
+		expect(focused()).toBe('nested-last-link');
+		await userEvent.keyboard('{Tab}');
+		await settle(fixture);
+		expect(focused()).toBe('trigger-2');
+		expect(find('nested-popup-2')).not.toBeNull();
+		expect(get('nested-trigger-2').getAttribute('aria-expanded')).toBe('true');
 	});
 });

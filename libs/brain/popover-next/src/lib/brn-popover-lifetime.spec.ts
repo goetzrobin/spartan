@@ -16,7 +16,7 @@ import type { BrnOwnerRemoved } from './model/brn-popover-model';
 			@if (showTrigger()) {
 				<button brnPopoverTrigger id="trigger">Open</button>
 			}
-			<div brnPopoverContent *brnPopoverPortal="let ctx; container: container()" data-testid="content">
+			<div brnPopoverPopup *brnPopoverPortal="let ctx; container: container()" data-testid="content">
 				<button id="inside">Inside</button>
 			</div>
 		</div>
@@ -36,12 +36,12 @@ class LifetimeHost {
 		<button id="page">Page</button>
 		<div brnPopover #outer="brnPopover" [finalFocus]="false">
 			<button brnPopoverTrigger id="outer-trigger">Outer</button>
-			<div brnPopoverContent *brnPopoverPortal data-testid="outer">
+			<div brnPopoverPopup *brnPopoverPortal data-testid="outer">
 				<button id="opener" (click)="inner.api.open()">Open inner</button>
 			</div>
 		</div>
 		<div brnPopover #inner="brnPopover" [modal]="false">
-			<div brnPopoverContent *brnPopoverPortal data-testid="inner">
+			<div brnPopoverPopup *brnPopoverPortal data-testid="inner">
 				<button id="inner-button">Inner</button>
 			</div>
 		</div>
@@ -58,10 +58,10 @@ class OpenerHost {
 		<p id="blank">Text</p>
 		<div brnPopover>
 			<button brnPopoverTrigger id="outer-trigger">Outer</button>
-			<div brnPopoverContent *brnPopoverPortal="let ctx" data-testid="outer">
+			<div brnPopoverPopup *brnPopoverPortal="let ctx" data-testid="outer">
 				<div brnPopover>
 					<button brnPopoverTrigger id="nested-trigger">Nested</button>
-					<div brnPopoverContent *brnPopoverPortal="let ctx" data-testid="nested">
+					<div brnPopoverPopup *brnPopoverPortal="let ctx" data-testid="nested">
 						<button id="nested-button">Nested button</button>
 					</div>
 				</div>
@@ -77,7 +77,7 @@ class NestedHost {}
 	template: `
 		<div brnPopover [open]="open()" (openChange)="open.set($event); changes.push($event)">
 			<button brnPopoverTrigger id="trigger">Open</button>
-			<div brnPopoverContent *brnPopoverPortal="let ctx" data-testid="content">Popup</div>
+			<div brnPopoverPopup *brnPopoverPortal="let ctx" data-testid="content">Popup</div>
 		</div>
 	`,
 })
@@ -148,25 +148,25 @@ describe.each(brnChangeDetectionModes)('BrnPopover lifetime and placement inputs
 		it('moves the content to the end of <body> without a container', async () => {
 			const fixture = await create();
 			await press(fixture, 'trigger');
-			expect(content()?.parentElement).toBe(document.body);
+			expect(content()?.parentElement?.parentElement).toBe(document.body);
 		});
 
 		it('the container can change between opens, as an element or a selector [ngp-40]', async () => {
 			const fixture = await create((host) => host.container.set(byId('box-a')));
 			await press(fixture, 'trigger');
-			expect(content()?.parentElement?.id).toBe('box-a');
+			expect(content()?.parentElement?.parentElement?.id).toBe('box-a');
 			await press(fixture, 'trigger');
 			expect(content()).toBeNull();
 			fixture.componentInstance.container.set('#box-b');
 			await settle(fixture);
 			await press(fixture, 'trigger');
-			expect(content()?.parentElement?.id).toBe('box-b');
+			expect(content()?.parentElement?.parentElement?.id).toBe('box-b');
 		});
 
 		it('falls back to <body> when the selector matches nothing', async () => {
 			const fixture = await create((host) => host.container.set('#missing'));
 			await press(fixture, 'trigger');
-			expect(content()?.parentElement).toBe(document.body);
+			expect(content()?.parentElement?.parentElement).toBe(document.body);
 		});
 
 		it('a press inside the content in a container still counts as inside', async () => {

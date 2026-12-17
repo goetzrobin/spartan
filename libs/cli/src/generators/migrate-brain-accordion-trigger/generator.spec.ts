@@ -24,7 +24,7 @@ describe('migrate-accordion-trigger generator', () => {
 
 	beforeEach(async () => {
 		tree = createTreeWithEmptyWorkspace();
-		consoleLogSpy = vi.spyOn(console, 'log').mockImplementation();
+		consoleLogSpy = vi.spyOn(console, 'log').mockImplementation(() => undefined);
 
 		await applicationGenerator(tree, {
 			name: 'app',

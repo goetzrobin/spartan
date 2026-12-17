@@ -187,7 +187,7 @@ export const routeMeta: RouteMeta = {
 
 			<spartan-page-bottom-nav>
 				<spartan-page-bottom-nav-link href="skills" label="Skills" />
-				<spartan-page-bottom-nav-link direction="previous" href="update-guide" label="Update Guide" />
+				<spartan-page-bottom-nav-link direction="previous" href="migrating-to-2" label="Migrating to 2.0" />
 			</spartan-page-bottom-nav>
 		</section>
 

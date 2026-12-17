@@ -4,9 +4,10 @@ import type { RouteMeta } from '@analogjs/router';
 import { Component } from '@angular/core';
 import { ReactiveFormsModule } from '@angular/forms';
 import { HlmButton } from '@spartan-ng/helm/button';
-import { HlmDatePickerImports } from '@spartan-ng/helm/date-picker';
+import { HlmDatePickerImports, HlmDateRangePicker } from '@spartan-ng/helm/date-picker';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
-import { applyTestArgs } from '../../../../app/shared/test/test-args';
+import type { StoryArgs } from '../../../../app/shared/test/story-args';
+import { applyTestArgs, oneOf } from '../../../../app/shared/test/test-args';
 import { SpartanTestShell } from '../../../../app/shared/test/test-shell';
 import { formatDates, formatInputDates, parseDate } from './date-range-picker.cases';
 
@@ -35,17 +36,19 @@ export const routeMeta: RouteMeta = {
 	`,
 })
 export default class DateRangePickerInputTestPage {
-	protected captionLayout: any = 'label';
-	protected minDate: any = new Date(2020, 4, 1);
-	protected maxDate: any = new Date(2030, 6, 1);
-	protected formatDates: any;
-	protected formatInputDates: any;
-	protected parseDate: any;
+	public captionLayout: StoryArgs<HlmDateRangePicker<Date>>['captionLayout'] = 'label';
+	public minDate: StoryArgs<HlmDateRangePicker<Date>>['minDate'] = new Date(2020, 4, 1);
+	public maxDate: StoryArgs<HlmDateRangePicker<Date>>['maxDate'] = new Date(2030, 6, 1);
+	private readonly _props = this._render(this);
+	protected readonly formatDates = this._props.formatDates;
+	protected readonly formatInputDates = this._props.formatInputDates;
+	protected readonly parseDate = this._props.parseDate;
 
-	constructor() {
-		applyTestArgs(this, ['captionLayout', 'minDate', 'maxDate']);
-		this.formatDates = formatDates;
-		this.formatInputDates = formatInputDates;
-		this.parseDate = parseDate;
+	/** The story's render function. It runs after the URL has set the args. */
+	private _render(page: DateRangePickerInputTestPage) {
+		applyTestArgs<DateRangePickerInputTestPage>(page, {
+			captionLayout: oneOf('dropdown', 'label', 'dropdown-months', 'dropdown-years'),
+		});
+		return { formatDates, formatInputDates, parseDate };
 	}
 }

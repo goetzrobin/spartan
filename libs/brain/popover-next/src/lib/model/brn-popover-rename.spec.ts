@@ -7,7 +7,12 @@ import { initialBrnPopoverState, nextBrnPopoverState } from './brn-popover-trans
 const A = toBrnTriggerId('edit-a');
 const B = toBrnTriggerId('edit-b');
 const C = toBrnTriggerId('edit-c');
-const press = (trigger = A): BrnPopoverEvent => ({ type: 'trigger-press', trigger, input: 'mouse' });
+const press = (trigger = A): BrnPopoverEvent => ({
+	type: 'trigger-press',
+	trigger,
+	input: 'mouse',
+	action: 'activate',
+});
 const rename = (from = A, to = B): BrnPopoverEvent => ({ type: 'trigger-renamed', from, to });
 const recycle = (kept: boolean, trigger = A): BrnPopoverEvent => ({ type: 'trigger-recycled', trigger, kept });
 
@@ -27,7 +32,7 @@ describe('BrnPopover model, a trigger whose id changes', () => {
 		const { state, steps } = run([press(), rename(), { type: 'escape-key' }]);
 		expect(steps[1]?.state.kind).toBe('open');
 		expect(brnPopoverActiveTrigger(steps[1]?.state ?? state)).toBe(B);
-		expect(steps[1]?.commands).toEqual([]);
+		expect(steps[1]?.commands).toEqual([{ type: 'owner-changed', change: { kind: 'renamed', from: A, to: B } }]);
 		expect(steps[2]?.request).toEqual({ open: false, reason: 'escape-key', trigger: B });
 	});
 

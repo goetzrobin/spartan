@@ -21,7 +21,7 @@ const enter = (trigger = T1, delay = 300): BrnPopoverEvent => ({
 	warm: false,
 });
 const openTimer: BrnPopoverEvent = { type: 'timer-elapsed', timer: 'hover-open', trigger: T1 };
-const press: BrnPopoverEvent = { type: 'trigger-press', trigger: T1, input: 'mouse' };
+const press: BrnPopoverEvent = { type: 'trigger-press', trigger: T1, input: 'mouse', action: 'activate' };
 const escape: BrnPopoverEvent = { type: 'escape-key' };
 const exit: BrnPopoverEvent = { type: 'exit-finished' };
 
@@ -62,7 +62,10 @@ describe('popover announcements', () => {
 	it('announces how it opened, that it closed, and that it is hidden, after the step commands', () => {
 		expect(announced([enter(), openTimer, escape, exit])).toEqual([[], ['opened hover'], ['closed'], ['hidden']]);
 		const step = nextBrnPopoverState(initialBrnPopoverState(false, announcing), press, announcing);
-		expect(step.commands.at(-1)).toEqual({ type: 'announce-opened', by: 'press' });
+		expect(step.commands.slice(-2)).toEqual([
+			{ type: 'announce-opened', by: 'press' },
+			{ type: 'owner-changed', change: { kind: 'moved', from: null, to: T1 } },
+		]);
 	});
 
 	it('announces an open by code as opened by program', () => {

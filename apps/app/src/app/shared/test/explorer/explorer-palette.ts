@@ -1,7 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideFlaskConical, lucideHouse } from '@ng-icons/lucide';
-import { HlmBadge } from '@spartan-ng/helm/badge';
 import { HlmCommandImports } from '@spartan-ng/helm/command';
 import { HlmDialogImports } from '@spartan-ng/helm/dialog-next';
 import { explorerStoryPath, explorerTextMatches } from './explorer-selection';
@@ -10,7 +9,7 @@ import { ExplorerStore } from './explorer-store';
 /** The command palette: a command list in a dialog that jumps to any story. ⌘K or Ctrl+K opens it. */
 @Component({
 	selector: 'spartan-explorer-palette',
-	imports: [NgIcon, HlmBadge, HlmCommandImports, HlmDialogImports],
+	imports: [NgIcon, HlmCommandImports, HlmDialogImports],
 	providers: [provideIcons({ lucideFlaskConical, lucideHouse })],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
@@ -50,9 +49,6 @@ import { ExplorerStore } from './explorer-store';
 									>
 										<ng-icon name="lucideFlaskConical" class="text-muted-foreground" />
 										<span class="truncate">{{ story.name }}</span>
-										@if (component.group === 'next') {
-											<span hlmBadge variant="outline" class="ms-auto h-4 px-1.5 text-[10px]">next</span>
-										}
 									</button>
 								}
 							</hlm-command-group>

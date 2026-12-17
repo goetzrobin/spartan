@@ -1,13 +1,13 @@
 import { Directive, booleanAttribute, input } from '@angular/core';
 import {
-	BrnMenuContent,
 	BrnMenuGroup,
 	BrnMenuGroupLabel,
 	BrnMenuItemShortcut,
+	BrnMenuPopup,
 	BrnMenuSeparator,
 	BrnMenuTrigger,
 } from '@spartan-ng/brain/menu-next';
-import { BrnPopoverPortal } from '@spartan-ng/brain/popover-next';
+import { BrnPopoverPortal, provideBrnPopoverPositionerClass } from '@spartan-ng/brain/popover-next';
 import { classes } from '@spartan-ng/helm/utils';
 
 @Directive({
@@ -21,37 +21,55 @@ export class HlmDropdownMenuTrigger {}
 @Directive({
 	selector: '[hlmDropdownMenuPortal]',
 	exportAs: 'hlmDropdownMenuPortal',
-	hostDirectives: [{ directive: BrnPopoverPortal, inputs: ['brnPopoverPortalContext: hlmDropdownMenuPortalContext'] }],
+	hostDirectives: [
+		{
+			directive: BrnPopoverPortal,
+			inputs: [
+				'brnPopoverPortalContext: hlmDropdownMenuPortalContext',
+				'brnPopoverPortalContainer: hlmDropdownMenuPortalContainer',
+			],
+		},
+	],
 })
 export class HlmDropdownMenuPortal {}
 
 @Directive({
 	selector: '[hlmDropdownMenuContent],hlm-dropdown-menu-content',
 	exportAs: 'hlmDropdownMenuContent',
-	hostDirectives: [{ directive: BrnMenuContent, inputs: ['id'] }],
+	providers: [
+		provideBrnPopoverPositionerClass(
+			'z-50 data-anchor-hidden:invisible data-anchor-hidden:transition-none data-anchor-hidden:**:transition-none',
+		),
+	],
+	hostDirectives: [{ directive: BrnMenuPopup, inputs: ['id', 'positionerClass'] }],
 	host: { 'data-slot': 'dropdown-menu-content' },
 })
 export class HlmDropdownMenuContent {
 	constructor() {
-		classes(
-			() =>
-				'spartan-dropdown-menu-content z-50 block max-h-(--available-height) origin-(--transform-origin) overflow-x-hidden overflow-y-auto outline-none data-anchor-hidden:invisible data-anchor-hidden:transition-none data-closed:overflow-hidden',
-		);
+		classes(() => [
+			'spartan-dropdown-menu-content spartan-dropdown-menu-content-logical z-50 max-h-(--available-height) origin-(--transform-origin) overflow-x-hidden overflow-y-auto outline-none data-closed:overflow-hidden',
+			'spartan-dropdown-menu-content block',
+		]);
 	}
 }
 
 @Directive({
 	selector: '[hlmDropdownMenuSubContent],hlm-dropdown-menu-sub-content',
 	exportAs: 'hlmDropdownMenuSubContent',
-	hostDirectives: [{ directive: BrnMenuContent, inputs: ['id'] }],
+	providers: [
+		provideBrnPopoverPositionerClass(
+			'z-50 data-anchor-hidden:invisible data-anchor-hidden:transition-none data-anchor-hidden:**:transition-none',
+		),
+	],
+	hostDirectives: [{ directive: BrnMenuPopup, inputs: ['id', 'positionerClass'] }],
 	host: { 'data-slot': 'dropdown-menu-sub-content' },
 })
 export class HlmDropdownMenuSubContent {
 	constructor() {
-		classes(
-			() =>
-				'spartan-dropdown-menu-sub-content z-50 block w-auto origin-(--transform-origin) overflow-x-hidden overflow-y-auto outline-none data-anchor-hidden:invisible data-anchor-hidden:transition-none',
-		);
+		classes(() => [
+			'spartan-dropdown-menu-sub-content z-50 block w-auto origin-(--transform-origin) overflow-x-hidden overflow-y-auto outline-none',
+			'spartan-dropdown-menu-content-logical',
+		]);
 	}
 }
 
@@ -70,7 +88,7 @@ export class HlmDropdownMenuGroup {
 @Directive({
 	selector: '[hlmDropdownMenuLabel],hlm-dropdown-menu-label',
 	exportAs: 'hlmDropdownMenuLabel',
-	hostDirectives: [{ directive: BrnMenuGroupLabel, inputs: ['id'] }],
+	hostDirectives: [{ directive: BrnMenuGroupLabel, inputs: ['id', 'aria-hidden'] }],
 	host: {
 		'data-slot': 'dropdown-menu-label',
 		'[attr.data-inset]': 'inset() ? "" : null',
@@ -87,7 +105,7 @@ export class HlmDropdownMenuLabel {
 @Directive({
 	selector: '[hlmDropdownMenuSeparator],hlm-dropdown-menu-separator',
 	exportAs: 'hlmDropdownMenuSeparator',
-	hostDirectives: [BrnMenuSeparator],
+	hostDirectives: [{ directive: BrnMenuSeparator, inputs: ['orientation'] }],
 	host: { 'data-slot': 'dropdown-menu-separator' },
 })
 export class HlmDropdownMenuSeparator {
@@ -99,7 +117,7 @@ export class HlmDropdownMenuSeparator {
 @Directive({
 	selector: '[hlmDropdownMenuShortcut],hlm-dropdown-menu-shortcut',
 	exportAs: 'hlmDropdownMenuShortcut',
-	hostDirectives: [{ directive: BrnMenuItemShortcut, inputs: ['id', 'brnMenuItemShortcutKeys: keys'] }],
+	hostDirectives: [{ directive: BrnMenuItemShortcut, inputs: ['id', 'keys'] }],
 	host: { 'data-slot': 'dropdown-menu-shortcut' },
 })
 export class HlmDropdownMenuShortcut {

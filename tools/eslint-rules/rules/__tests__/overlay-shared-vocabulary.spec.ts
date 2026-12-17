@@ -13,7 +13,7 @@ const options = [
 			},
 		],
 	},
-] as const;
+];
 
 run(RULE_NAME, rule, {
 	valid: [

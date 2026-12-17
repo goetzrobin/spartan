@@ -5,12 +5,12 @@ import { JsonPipe } from '@angular/common';
 import { Component } from '@angular/core';
 import { ReactiveFormsModule } from '@angular/forms';
 import { HlmButton } from '@spartan-ng/helm/button';
-import { HlmCheckbox } from '@spartan-ng/helm/checkbox';
+import { HlmCheckbox } from '@spartan-ng/helm/checkbox-next';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
-import { HlmRadioGroupImports } from '@spartan-ng/helm/radio-group';
+import { HlmRadioGroupImports } from '@spartan-ng/helm/radio-group-next';
 import { HlmSelectImports } from '@spartan-ng/helm/select';
-import { HlmSwitch } from '@spartan-ng/helm/switch';
+import { HlmSwitch } from '@spartan-ng/helm/switch-next';
 import { HlmTextarea } from '@spartan-ng/helm/textarea';
 import { SpartanTestShell } from '../../../../app/shared/test/test-shell';
 
@@ -43,26 +43,26 @@ export const routeMeta: RouteMeta = {
 						<p hlmFieldDescription>Select the items you want to show on the desktop.</p>
 						<div hlmFieldGroup class="gap-3">
 							<div hlmField orientation="horizontal">
-								<hlm-checkbox inputId="field-hard-disks" />
+								<hlm-checkbox id="field-hard-disks" />
 								<label hlmFieldLabel for="field-hard-disks" class="font-normal">Hard disks</label>
 							</div>
 							<div hlmField orientation="horizontal">
-								<hlm-checkbox inputId="field-external-disks" />
+								<hlm-checkbox id="field-external-disks" />
 								<label hlmFieldLabel for="field-external-disks" class="font-normal">External disks</label>
 							</div>
 							<div hlmField orientation="horizontal">
-								<hlm-checkbox inputId="field-cds-dvds-ipods" />
+								<hlm-checkbox id="field-cds-dvds-ipods" />
 								<label hlmFieldLabel for="field-cds-dvds-ipods" class="font-normal">CDs, DVDs, and IPods</label>
 							</div>
 							<div hlmField orientation="horizontal">
-								<hlm-checkbox inputId="field-connected-servers" />
+								<hlm-checkbox id="field-connected-servers" />
 								<label hlmFieldLabel for="field-connected-servers" class="font-normal">Connected servers</label>
 							</div>
 						</div>
 					</fieldset>
 					<hlm-field-separator />
 					<div hlmField orientation="horizontal">
-						<hlm-checkbox inputId="field-sync-desktop-documents" [checked]="true" />
+						<hlm-checkbox id="field-sync-desktop-documents" defaultChecked />
 						<div hlmFieldContent>
 							<label hlmFieldLabel for="field-sync-desktop-documents">Sync Desktop & Documents folders</label>
 							<p hlmFieldDescription>

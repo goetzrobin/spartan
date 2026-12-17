@@ -9,7 +9,7 @@ import { brnChangeDetectionModes } from './brn-popover-test-modes';
 	template: `
 		<div brnPopover side="top" style="display: block; padding: 120px 0 0 150px">
 			<button brnPopoverTrigger data-testid="trigger">Open</button>
-			<div brnPopoverContent *brnPopoverPortal data-testid="content" style="width: 120px; height: 40px">
+			<div brnPopoverPopup *brnPopoverPortal data-testid="content" style="width: 120px; height: 40px">
 				<div brnPopoverArrow data-testid="arrow" style="width: 10px; height: 10px"></div>
 			</div>
 		</div>

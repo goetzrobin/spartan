@@ -1,3 +1,4 @@
+import { requestClose } from './brn-popover-close-request';
 import type {
 	BrnPendingOpen,
 	BrnPopoverContext,
@@ -8,7 +9,7 @@ import type {
 	BrnTriggerId,
 } from './brn-popover-model';
 import { brnWithoutRequestFrom } from './brn-popover-owner';
-import { ownerTrigger, programOwner, requestClose, unchanged } from './brn-popover-steps';
+import { ownerTrigger, programOwner, unchanged } from './brn-popover-steps';
 
 type OpenState = Extract<BrnPopoverState, { kind: 'open' }>;
 
@@ -118,4 +119,18 @@ export function brnRecycleTrigger(
 	if (state.kind !== 'open' || ownerTrigger(state.owner) !== trigger) return unchanged(state);
 	if (context.triggerRenamed === 'close') return requestClose(state, 'none', 'final', context);
 	return unchanged(kept ? state : { ...state, owner: programOwner(null, null, trigger) });
+}
+
+export function brnPayloadChanged(state: BrnPopoverState, trigger: BrnTriggerId): BrnPopoverStep {
+	switch (state.kind) {
+		case 'closed':
+		case 'closing':
+		case 'destroyed': {
+			return unchanged(state);
+		}
+		case 'open': {
+			if (ownerTrigger(state.owner) !== trigger) return unchanged(state);
+			return { state, commands: [{ type: 'payload-changed', trigger }], request: null };
+		}
+	}
 }

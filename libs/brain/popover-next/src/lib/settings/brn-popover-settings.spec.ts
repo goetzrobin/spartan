@@ -35,7 +35,10 @@ class AppLockedMenu {
 
 @Directive({ selector: '[brnTestRelativeMenu]', hostDirectives: [DsMenu] })
 class AppRelativeMenu {
-	public readonly popover = injectBrnPopover({ sideOffset: (below) => below + 7 }, { name: 'AppRelativeMenu' });
+	public readonly popover = injectBrnPopover(
+		{ sideOffset: (below) => (typeof below === 'number' ? below + 7 : below) },
+		{ name: 'AppRelativeMenu' },
+	);
 }
 
 @Component({
@@ -127,7 +130,8 @@ describe.each(brnChangeDetectionModes)('BrnPopover settings (%s)', (_mode, provi
 
 	it('throws when a component changes a setting the design system locked', () => {
 		expect(() => TestBed.createComponent(LockedHost)).toThrow(
-			'BrnPopover: AppLockedMenu sets "align", but DsMenu does not allow it. DsMenu allows: side, sideOffset.',
+			'BrnPopover: AppLockedMenu sets "align", but DsMenu does not allow it. DsMenu allows only side, sideOffset. ' +
+				'Fix: remove `align` from the settings of AppLockedMenu.',
 		);
 	});
 

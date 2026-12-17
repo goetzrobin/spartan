@@ -11,11 +11,11 @@ import { find, focused, get, settle } from './brn-menu-testing';
 		<div style="padding: 150px">
 			<div brnMenu [modal]="false" [side]="side()">
 				<button brnMenuTrigger data-testid="trigger">Edit</button>
-				<div brnMenuContent *brnMenuPortal data-testid="menu" style="min-width: 120px">
+				<div brnMenuPopup *brnMenuPortal data-testid="menu" style="min-width: 120px">
 					<div brnMenuItem data-testid="cut" (click)="clicks.push('cut')">Cut</div>
 					<ng-container brnSubmenu>
 						<div brnSubmenuTrigger data-testid="more" [delay]="0">More</div>
-						<div brnMenuContent *brnMenuPortal data-testid="submenu" style="min-width: 120px">
+						<div brnMenuPopup *brnMenuPortal data-testid="submenu" style="min-width: 120px">
 							<div
 								brnMenuCheckboxItem
 								data-testid="wrap"
@@ -251,7 +251,7 @@ describe('BrnMenu items inside a submenu', () => {
 	template: `
 		<div brnMenu>
 			<button brnMenuTrigger data-testid="trigger">Open</button>
-			<div brnMenuContent *brnMenuPortal data-testid="menu">
+			<div brnMenuPopup *brnMenuPortal data-testid="menu">
 				<div brnMenuCheckboxItem data-testid="settings">Settings</div>
 			</div>
 		</div>

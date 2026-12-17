@@ -6,7 +6,7 @@ import { brnNavigationMenuListKey, brnNavigationMenuTarget } from './model/brn-n
 	selector: '[brnNavigationMenuList]',
 	exportAs: 'brnNavigationMenuList',
 	host: {
-		'[attr.data-orientation]': '_menu.orientation()',
+		'[attr.data-orientation]': '_menu.settings.orientation()',
 		'[attr.data-open]': '_menu.isOpen() ? "" : null',
 		'(keydown)': 'onKeyDown($event)',
 	},
@@ -25,7 +25,7 @@ export class BrnNavigationMenuList {
 		const current = stops.findIndex((stop) => stop.element === event.target);
 		if (current === -1) return;
 		const rtl = getComputedStyle(this._menu.element).direction === 'rtl';
-		const move = brnNavigationMenuListKey(event.key, { orientation: this._menu.orientation(), rtl });
+		const move = brnNavigationMenuListKey(event.key, { orientation: this._menu.settings.orientation(), rtl });
 		if (move === null) return;
 		event.preventDefault();
 		event.stopPropagation();

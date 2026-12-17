@@ -21,7 +21,7 @@ export const rule = ESLintUtils.RuleCreator(() => __filename)({
 		schema: [],
 		messages: {
 			signalField:
-				'"{{name}}" is a writable signal field, which is mutable state outside the model. Keep the value in the model state, or derive it with computed().',
+				'"{{name}}" is a writable signal field. A writable signal is mutable state outside the model. Fix: keep the value in the model state, or derive it with `computed()`.',
 		},
 	},
 	defaultOptions: [],

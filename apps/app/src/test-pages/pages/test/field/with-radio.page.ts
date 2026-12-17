@@ -5,12 +5,12 @@ import { JsonPipe } from '@angular/common';
 import { Component } from '@angular/core';
 import { ReactiveFormsModule } from '@angular/forms';
 import { HlmButton } from '@spartan-ng/helm/button';
-import { HlmCheckbox } from '@spartan-ng/helm/checkbox';
+import { HlmCheckbox } from '@spartan-ng/helm/checkbox-next';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
-import { HlmRadioGroupImports } from '@spartan-ng/helm/radio-group';
+import { HlmRadioGroupImports } from '@spartan-ng/helm/radio-group-next';
 import { HlmSelectImports } from '@spartan-ng/helm/select';
-import { HlmSwitch } from '@spartan-ng/helm/switch';
+import { HlmSwitch } from '@spartan-ng/helm/switch-next';
 import { HlmTextarea } from '@spartan-ng/helm/textarea';
 import { SpartanTestShell } from '../../../../app/shared/test/test-shell';
 
@@ -40,23 +40,17 @@ export const routeMeta: RouteMeta = {
 				<fieldset hlmFieldSet>
 					<label hlmFieldLabel>Subscription Plan</label>
 					<p hlmFieldDescription>Yearly and lifetime plans offer significant savings.</p>
-					<hlm-radio-group data-slot="radio-group" value="monthly">
+					<hlm-radio-group defaultValue="monthly">
 						<div hlmField orientation="horizontal">
-							<hlm-radio value="monthly" inputId="plan-monthly">
-								<hlm-radio-indicator indicator />
-							</hlm-radio>
+							<hlm-radio value="monthly" id="plan-monthly" />
 							<label hlmFieldLabel for="plan-monthly" class="font-normal">Monthly ($9.99/month)</label>
 						</div>
 						<div hlmField orientation="horizontal">
-							<hlm-radio value="yearly" inputId="plan-yearly">
-								<hlm-radio-indicator indicator />
-							</hlm-radio>
+							<hlm-radio value="yearly" id="plan-yearly" />
 							<label hlmFieldLabel for="plan-yearly" class="font-normal">Yearly ($99.99/year)</label>
 						</div>
 						<div hlmField orientation="horizontal">
-							<hlm-radio value="lifetime" inputId="plan-lifetime">
-								<hlm-radio-indicator indicator />
-							</hlm-radio>
+							<hlm-radio value="lifetime" id="plan-lifetime" />
 							<label hlmFieldLabel for="plan-lifetime" class="font-normal">Lifetime ($299.99/lifetime)</label>
 						</div>
 					</hlm-radio-group>

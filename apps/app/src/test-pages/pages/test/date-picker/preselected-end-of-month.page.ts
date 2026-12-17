@@ -4,9 +4,10 @@ import type { RouteMeta } from '@analogjs/router';
 import { Component } from '@angular/core';
 import { ReactiveFormsModule } from '@angular/forms';
 import { HlmButton } from '@spartan-ng/helm/button';
-import { HlmDatePickerImports } from '@spartan-ng/helm/date-picker';
+import { HlmDatePicker, HlmDatePickerImports } from '@spartan-ng/helm/date-picker';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
-import { applyTestArgs } from '../../../../app/shared/test/test-args';
+import type { StoryArgs } from '../../../../app/shared/test/story-args';
+import { applyTestArgs, oneOf } from '../../../../app/shared/test/test-args';
 import { SpartanTestShell } from '../../../../app/shared/test/test-shell';
 
 export const routeMeta: RouteMeta = {
@@ -28,12 +29,14 @@ export const routeMeta: RouteMeta = {
 	`,
 })
 export default class DatePickerPreselectedEndOfMonthTestPage {
-	protected captionLayout: any = 'dropdown';
-	protected minDate: any = new Date(2020, 4, 1);
-	protected maxDate: any = new Date(2030, 6, 1);
-	protected date: any = new Date(2024, 7, 31);
+	public captionLayout: StoryArgs<HlmDatePicker<Date>>['captionLayout'] = 'dropdown';
+	public minDate: StoryArgs<HlmDatePicker<Date>>['minDate'] = new Date(2020, 4, 1);
+	public maxDate: StoryArgs<HlmDatePicker<Date>>['maxDate'] = new Date(2030, 6, 1);
+	protected readonly date = new Date(2024, 7, 31);
 
 	constructor() {
-		applyTestArgs(this, ['captionLayout', 'minDate', 'maxDate']);
+		applyTestArgs<DatePickerPreselectedEndOfMonthTestPage>(this, {
+			captionLayout: oneOf('dropdown', 'label', 'dropdown-months', 'dropdown-years'),
+		});
 	}
 }

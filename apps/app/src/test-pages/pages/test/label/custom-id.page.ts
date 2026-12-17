@@ -6,7 +6,8 @@ import { FormsModule } from '@angular/forms';
 import { BrnLabel } from '@spartan-ng/brain/label';
 import { HlmInput } from '@spartan-ng/helm/input';
 import { HlmLabel } from '@spartan-ng/helm/label';
-import { applyTestArgs } from '../../../../app/shared/test/test-args';
+import type { StoryArgs } from '../../../../app/shared/test/story-args';
+import { applyTestArgs, textArg } from '../../../../app/shared/test/test-args';
 import { SpartanTestShell } from '../../../../app/shared/test/test-shell';
 
 export const routeMeta: RouteMeta = {
@@ -27,9 +28,11 @@ export const routeMeta: RouteMeta = {
 	`,
 })
 export default class LabelCustomIdTestPage {
-	protected id: any = 'my-id';
+	public id: StoryArgs<BrnLabel>['id'] = 'my-id';
 
 	constructor() {
-		applyTestArgs(this, ['id']);
+		applyTestArgs<LabelCustomIdTestPage>(this, {
+			id: textArg,
+		});
 	}
 }

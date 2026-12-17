@@ -2,6 +2,7 @@ import type { Tree } from '@nx/devkit';
 import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
 import type { HealthcheckFailureFn } from '../healthchecks';
 import { HealthcheckSeverity } from '../healthchecks';
+import { fixable } from './fixable.test';
 import { inputOtpHealthcheck } from './hlm-input-otp';
 
 describe('input-otp healthcheck', () => {
@@ -52,7 +53,9 @@ describe('input-otp healthcheck', () => {
 		expect(failures).toEqual([
 			{
 				message:
-					'Brain <brn-input-otp> usage is missing <input brnInputOtpInput /> or still has input-specific attributes on the root.',
+					'app/src/app/app.component.html: brain <brn-input-otp> usage is missing <input brnInputOtpInput /> or still has input-specific attributes on the root. ' +
+					'The input attributes now belong on the inner input. ' +
+					'Fix: add `<input brnInputOtpInput />` and move the input attributes to it, or accept the fix that `nx g @spartan-ng/cli:healthcheck` offers.',
 				severity: HealthcheckSeverity.Error,
 				fixable: true,
 			},
@@ -73,7 +76,9 @@ describe('input-otp healthcheck', () => {
 
 		expect(failures).toEqual([
 			{
-				message: 'Legacy <brn-input-otp hlmInputOtp> usage found. Use <hlm-input-otp> instead.',
+				message:
+					'app/src/app/app.component.html: legacy <brn-input-otp hlmInputOtp> usage found. <hlm-input-otp> replaces it. ' +
+					'Fix: use `<hlm-input-otp>`, or accept the fix that `nx g @spartan-ng/cli:healthcheck` offers.',
 				severity: HealthcheckSeverity.Error,
 				fixable: true,
 			},
@@ -95,7 +100,9 @@ describe('input-otp healthcheck', () => {
 		expect(failures).toEqual([
 			{
 				message:
-					'The containerStyles input was removed. Move custom container styles to the host or input before migrating input-otp.',
+					'app/src/app/app.component.html: the containerStyles input was removed. ' +
+					'The health check cannot tell where its styles belong. ' +
+					'Fix: move the `containerStyles` styles to the host or the input before migrating input-otp.',
 				severity: HealthcheckSeverity.Error,
 				fixable: false,
 			},
@@ -117,7 +124,9 @@ describe('input-otp healthcheck', () => {
 		expect(failures).toEqual([
 			{
 				message:
-					'The containerStyles input was removed. Move custom container styles to the host or input before migrating input-otp.',
+					'app/src/app/app.component.html: the containerStyles input was removed. ' +
+					'The health check cannot tell where its styles belong. ' +
+					'Fix: move the `containerStyles` styles to the host or the input before migrating input-otp.',
 				severity: HealthcheckSeverity.Error,
 				fixable: false,
 			},
@@ -146,7 +155,7 @@ describe('input-otp healthcheck', () => {
 		await detect();
 		expect(failures.length).toBeGreaterThan(0);
 
-		await inputOtpHealthcheck.fix(tree, { importAlias: '@spartan-ng/helm' });
+		await fixable(inputOtpHealthcheck).fix(tree, { importAlias: '@spartan-ng/helm' });
 
 		failures = [];
 		await detect();

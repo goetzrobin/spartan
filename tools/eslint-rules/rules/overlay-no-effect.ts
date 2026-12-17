@@ -17,7 +17,7 @@ export const rule = ESLintUtils.RuleCreator(() => __filename)({
 		schema: [],
 		messages: {
 			effect:
-				'{{name}}() runs when a signal changes, so state flows through it unseen (for example a parent signal replayed as sends by child effects). Return commands from the model and run them instead.',
+				'{{name}}() runs when a signal changes. State flows through it unseen, for example a parent signal replayed as sends by child effects. Fix: return commands from the model `update` and run them instead of calling `{{name}}()`.',
 		},
 	},
 	defaultOptions: [],

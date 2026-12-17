@@ -24,5 +24,5 @@ export const routeMeta: RouteMeta = {
 	`,
 })
 export default class TextareaRequiredTestPage {
-	protected value: any = '';
+	protected value = '';
 }

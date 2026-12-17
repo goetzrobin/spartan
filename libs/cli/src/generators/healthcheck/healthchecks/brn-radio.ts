@@ -23,7 +23,7 @@ export const brainRadioHealthcheck: Healthcheck = {
 
 			if (contents.includes('<brn-radio')) {
 				failure(
-					`The <brn-radio> component is deprecated. Please use the <hlm-radio> instead.`,
+					`${file}: the <brn-radio> component is deprecated. It was replaced by <hlm-radio>. Fix: accept the fix that \`nx g @spartan-ng/cli:healthcheck\` offers.`,
 					HealthcheckSeverity.Error,
 					true,
 				);

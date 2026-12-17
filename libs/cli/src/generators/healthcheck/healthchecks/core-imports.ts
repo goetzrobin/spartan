@@ -19,7 +19,7 @@ export const coreImportsHealthcheck: Healthcheck = {
 
 			if (contents.includes('@spartan-ng/ui-core')) {
 				failure(
-					`The import @spartan-ng/ui-core is deprecated. Please use the @spartan-ng/brain/core package instead.`,
+					`${file}: the import @spartan-ng/ui-core is deprecated. Its code moved to the @spartan-ng/brain/core package. Fix: import from \`@spartan-ng/brain/core\`, or accept the fix that \`nx g @spartan-ng/cli:healthcheck\` offers.`,
 					HealthcheckSeverity.Error,
 					true,
 				);

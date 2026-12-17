@@ -30,13 +30,13 @@ const T1 = toBrnTriggerId('t1');
 const T2 = toBrnTriggerId('t2');
 
 const events: readonly BrnPopoverEvent[] = [
-	{ type: 'trigger-press', trigger: T1, input: 'mouse' },
-	{ type: 'trigger-press', trigger: T2, input: 'keyboard' },
+	{ type: 'trigger-press', trigger: T1, input: 'mouse', action: 'activate' },
+	{ type: 'trigger-press', trigger: T2, input: 'keyboard', action: 'activate' },
 	{ type: 'area-press', input: 'touch' },
 	{ type: 'item-press' },
 	{ type: 'press-released-outside' },
-	{ type: 'outside-press', onFocusable: false },
-	{ type: 'outside-press', onFocusable: true },
+	{ type: 'outside-press', pressed: { kind: 'none' } },
+	{ type: 'outside-press', pressed: { kind: 'control', element: document.createElement('button') } },
 	{ type: 'escape-key' },
 	{ type: 'close-press' },
 	{ type: 'focus-out' },
@@ -49,7 +49,7 @@ const events: readonly BrnPopoverEvent[] = [
 	{ type: 'program-close' },
 	{ type: 'open-input', open: true },
 	{ type: 'open-input', open: false },
-	{ type: 'hold' },
+	{ type: 'hold', close: 1 },
 	{ type: 'enter-started' },
 	{ type: 'enter-finished' },
 	{ type: 'exit-finished' },
@@ -65,7 +65,7 @@ const events: readonly BrnPopoverEvent[] = [
 	{ type: 'timer-elapsed', timer: 'hover-open', trigger: T2 },
 	{ type: 'timer-elapsed', timer: 'hover-close', trigger: null },
 	{ type: 'timer-elapsed', timer: 'patient-click', trigger: null },
-	{ type: 'unmount' },
+	{ type: 'program-unmount' },
 	{ type: 'content-removed' },
 	{ type: 'content-replaced' },
 	{ type: 'created-open' },
@@ -280,13 +280,16 @@ function explore(context: BrnPopoverContext, limit = 20_000): { states: number; 
 const setups = [false, true].flatMap((controlled) =>
 	[false, true].flatMap((keepMounted) =>
 		[false, true, 'trap-focus' as const].flatMap((modal) =>
-			(['reposition', 'block', 'close'] as const).map((scrollBehavior): BrnPopoverContext => ({
-				...brnDefaultContext(controlled),
-				modal,
-				closePart: modal === true,
-				keepMounted,
-				scrollBehavior,
-			})),
+			(['reposition', 'block', 'close'] as const).flatMap((scrollBehavior) =>
+				(['immediate', 'cover-on-touch'] as const).map((modalScrollLock): BrnPopoverContext => ({
+					...brnDefaultContext(controlled),
+					modal,
+					modalScrollLock,
+					closePart: modal === true,
+					keepMounted,
+					scrollBehavior,
+				})),
+			),
 		),
 	),
 );

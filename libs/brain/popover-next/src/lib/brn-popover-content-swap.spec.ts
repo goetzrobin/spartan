@@ -19,12 +19,12 @@ import { brnChangeDetectionModes } from './brn-popover-test-modes';
 				<button brnPopoverClose id="close-outside">Close</button>
 				@switch (template()) {
 					@case ('first') {
-						<div brnPopoverContent *brnPopoverPortal="let ctx" data-testid="first">
+						<div brnPopoverPopup *brnPopoverPortal="let ctx" data-testid="first">
 							<button id="first-button">First</button>
 						</div>
 					}
 					@case ('second') {
-						<div brnPopoverContent *brnPopoverPortal="let ctx" data-testid="second">Second</div>
+						<div brnPopoverPopup *brnPopoverPortal="let ctx" data-testid="second">Second</div>
 					}
 				}
 			</div>
@@ -45,7 +45,7 @@ class SwapHost {
 	template: `
 		<div brnPopover [open]="open()" (openChangeComplete)="completed.push($event)">
 			<button brnPopoverTrigger id="trigger">Open</button>
-			<div brnPopoverContent *brnPopoverPortal="let ctx" data-testid="first">First</div>
+			<div brnPopoverPopup *brnPopoverPortal="let ctx" data-testid="first">First</div>
 		</div>
 	`,
 })
@@ -139,12 +139,12 @@ describe.each(brnChangeDetectionModes)('BrnPopover content templates (%s)', (_mo
 		const fixture = await create((host) => host.keepMounted.set(true));
 		await press(fixture, 'trigger');
 		await press(fixture, 'trigger');
-		expect(shown('first')?.hidden).toBe(true);
+		expect(shown('first')?.parentElement?.hidden).toBe(true);
 		fixture.componentInstance.template.set('second');
 		await settle(fixture);
 		expect(shown('first')).toBeNull();
 		await press(fixture, 'trigger');
-		expect(shown('second')?.hidden).toBe(false);
+		expect(shown('second')?.parentElement?.hidden).toBe(false);
 		expect(byId('trigger')?.getAttribute('aria-expanded')).toBe('true');
 	});
 

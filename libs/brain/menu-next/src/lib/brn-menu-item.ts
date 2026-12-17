@@ -9,8 +9,10 @@ import {
 	contentChildren,
 	inject,
 	input,
+	output,
 	signal,
 } from '@angular/core';
+import { brnBooleanOrTrue, brnOptionalBoolean } from '@spartan-ng/brain/core';
 import { BrnMenuItemShortcut } from './brn-menu-item-shortcut';
 import {
 	type BrnMenuItemFocusability,
@@ -26,18 +28,29 @@ export const BRN_MENU_ITEM_LIST = new InjectionToken<BrnMenuState>('BrnMenuItemL
 
 export type BrnMenuItemRole = 'menuitem' | 'menuitemcheckbox' | 'menuitemradio';
 
+export type BrnMenuChangeReason = 'item-press';
+
+export interface BrnMenuItemActivateDetails {
+	readonly reason: BrnMenuChangeReason;
+	readonly event: Event;
+	cancel(): void;
+}
+
 function spokenText(node: Node): string {
 	if (node instanceof Element && node.getAttribute('aria-hidden') === 'true') return '';
 	if (node.nodeType === Node.TEXT_NODE) return node.textContent ?? '';
 	return Array.from(node.childNodes, spokenText).join('');
 }
 
-function staticAttribute(name: string): string | null {
-	return inject(new HostAttributeToken(name), { optional: true });
+export function brnMenuControlIn(content: HTMLElement | null, node: EventTarget | null): BrnMenuFocusedControl {
+	if (!(node instanceof Node) || content?.contains(node) !== true) return { kind: 'outside-menu' };
+	if (node instanceof HTMLTextAreaElement) return { kind: 'textarea' };
+	if (node instanceof HTMLInputElement) return { kind: 'input', type: node.type };
+	return node instanceof HTMLElement && node.isContentEditable ? { kind: 'editable' } : { kind: 'other' };
 }
 
-function optionalBoolean(value: unknown): boolean | undefined {
-	return value === undefined ? undefined : booleanAttribute(value);
+function staticAttribute(name: string): string | null {
+	return inject(new HostAttributeToken(name), { optional: true });
 }
 
 @Directive({
@@ -54,7 +67,7 @@ function optionalBoolean(value: unknown): boolean | undefined {
 		'[attr.aria-keyshortcuts]': '_keyShortcuts()',
 		'(focus)': 'onFocus()',
 		'(blur)': 'onBlur()',
-		'(click)': 'onClick()',
+		'(click)': 'onClick($event)',
 		'(keydown)': 'onKeyDown($event)',
 		'(keyup)': 'onKeyUp($event)',
 		'(pointermove)': 'onPointerMove($event)',
@@ -63,15 +76,17 @@ function optionalBoolean(value: unknown): boolean | undefined {
 })
 export class BrnMenuItem implements OnDestroy {
 	public readonly disabled = input<boolean, unknown>(false, { transform: booleanAttribute });
-	public readonly focusableWhenDisabled = input<boolean, unknown>(true, { transform: booleanAttribute });
-	public readonly closeOnClick = input<boolean | undefined, unknown>(undefined, { transform: optionalBoolean });
+	public readonly focusableWhenDisabled = input<boolean, unknown>(true, { transform: brnBooleanOrTrue });
+	public readonly closeOnClick = input<boolean | undefined, unknown>(undefined, { transform: brnOptionalBoolean });
 	public readonly label = input<string | undefined>(undefined);
-	public readonly ariaDescribedBy = input<string | null>(staticAttribute('aria-describedby'), {
+	public readonly ariaDescribedby = input<string | null>(staticAttribute('aria-describedby'), {
 		alias: 'aria-describedby',
 	});
-	public readonly ariaKeyShortcuts = input<string | null>(staticAttribute('aria-keyshortcuts'), {
+	public readonly ariaKeyshortcuts = input<string | null>(staticAttribute('aria-keyshortcuts'), {
 		alias: 'aria-keyshortcuts',
 	});
+
+	public readonly activateDetails = output<BrnMenuItemActivateDetails>();
 
 	public readonly element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 	protected readonly _native = this.element instanceof HTMLButtonElement;
@@ -96,13 +111,13 @@ export class BrnMenuItem implements OnDestroy {
 	private readonly _shortcuts = contentChildren(BrnMenuItemShortcut, { descendants: true });
 	protected readonly _describedBy = computed(() =>
 		brnMenuMergeTokens(
-			this.ariaDescribedBy(),
+			this.ariaDescribedby(),
 			this._shortcuts().map((shortcut) => shortcut.shortcutId()),
 		),
 	);
 	protected readonly _keyShortcuts = computed(() =>
 		brnMenuMergeTokens(
-			this.ariaKeyShortcuts(),
+			this.ariaKeyshortcuts(),
 			this._shortcuts().flatMap((shortcut) => shortcut.keys() ?? []),
 		),
 	);
@@ -130,8 +145,18 @@ export class BrnMenuItem implements OnDestroy {
 		this.menu.clearHighlighted(this.ref);
 	}
 
-	protected onClick(): void {
-		if (this._focusability() === 'enabled' && (this.closeOnClick() ?? this.closesByDefault)) this.menu.closeTree();
+	protected onClick(event: MouseEvent): void {
+		if (this._focusability() !== 'enabled') return;
+		const decision = new AbortController();
+		this.activateDetails.emit({
+			reason: 'item-press',
+			event,
+			cancel: () => {
+				decision.abort();
+			},
+		});
+		if (decision.signal.aborted) return;
+		if (this.closeOnClick() ?? this.closesByDefault) this.menu.pressItem(event);
 	}
 
 	protected onKeyDown(event: KeyboardEvent): void {
@@ -158,11 +183,7 @@ export class BrnMenuItem implements OnDestroy {
 	}
 
 	private _focusedControl(): BrnMenuFocusedControl {
-		const active = this.element.ownerDocument.activeElement;
-		if (this.menu.content()?.contains(active) !== true) return { kind: 'outside-menu' };
-		if (active instanceof HTMLTextAreaElement) return { kind: 'textarea' };
-		if (active instanceof HTMLInputElement) return { kind: 'input', type: active.type };
-		return active instanceof HTMLElement && active.isContentEditable ? { kind: 'editable' } : { kind: 'other' };
+		return brnMenuControlIn(this.menu.content(), this.element.ownerDocument.activeElement);
 	}
 
 	private _blockWhenDisabled(event: MouseEvent): void {

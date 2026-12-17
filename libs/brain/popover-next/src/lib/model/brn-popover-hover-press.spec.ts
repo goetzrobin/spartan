@@ -10,6 +10,7 @@ const context: BrnPopoverContext = {
 	controlled: false,
 	triggerId: null,
 	modal: false,
+	modalScrollLock: 'cover-on-touch',
 	closePart: false,
 	keepMounted: false,
 	scrollBehavior: 'reposition',
@@ -19,11 +20,12 @@ const context: BrnPopoverContext = {
 	focusLeaveElsewhere: 'ends-hover',
 	ownerRemoved: 'keep',
 	announces: false,
-	finalFocus: 'trigger',
+	finalFocus: { kind: 'trigger', when: 'always', blockedBy: [] },
 	closeOnEscape: true,
 	closeOnOutsidePress: true,
 	closeOnFocusOut: true,
 	programPinReleasedBy: 'owner-leave',
+	popupPress: 'pins',
 	triggerRenamed: 'follow',
 };
 
@@ -39,6 +41,7 @@ const press = (trigger = T1, input: 'mouse' | 'touch' = 'mouse'): BrnPopoverEven
 	type: 'trigger-press',
 	trigger,
 	input,
+	action: 'activate',
 });
 const leave: BrnPopoverEvent = { type: 'hover-leave', closeDelay: 0, from: { kind: 'popup' }, via: 'hover' };
 const closeTimer: BrnPopoverEvent = { type: 'timer-elapsed', timer: 'hover-close', trigger: null };
@@ -62,6 +65,19 @@ describe('BrnPopover model, presses on a hover trigger', () => {
 		expect(brnPopoverTriggerStatus(state, T1)).toBe('open');
 	});
 
+	it('a press inside a hover-opened popup keeps hovering when the popup press keeps hover, so leaving closes it', () => {
+		const hovering: BrnPopoverContext = { ...context, popupPress: 'keeps-hover' };
+		let state = initialBrnPopoverState(false, hovering);
+		const steps: BrnPopoverStep[] = [];
+		for (const event of [enter(), openTimer(), { type: 'popup-press' } as const, leave, closeTimer]) {
+			const step = nextBrnPopoverState(state, event, hovering);
+			steps.push(step);
+			state = step.state;
+		}
+		expect(steps[2]).toEqual({ state: steps[1]?.state, commands: [], request: null });
+		expect(state.kind).toBe('closing');
+	});
+
 	it('a patient click closes, and leaving afterwards changes nothing [trigger-12]', () => {
 		const { state, steps } = run([enter(), openTimer(), patient, press(), leave]);
 		expect(steps[3]?.state).toMatchObject({ kind: 'closing', reason: 'trigger-press' });
@@ -80,7 +96,7 @@ describe('BrnPopover model, presses on a hover trigger', () => {
 		expect(steps[1]?.commands[0]).toEqual({ type: 'cancel-timer', timer: 'hover-open' });
 		expect(state).toMatchObject({
 			kind: 'open',
-			owner: { gesture: { kind: 'press', input: 'mouse' } },
+			owner: { gesture: { kind: 'press', input: 'mouse', action: 'activate' } },
 			mode: { kind: 'pinned', since: 'trigger-press' },
 		});
 	});
@@ -120,7 +136,10 @@ describe('BrnPopover model, hovering a sibling trigger', () => {
 	it('keeps ownership on a tapped trigger when a sibling is hovered [trigger-6]', () => {
 		const { state, steps } = run([press(T1, 'touch'), enter(T2, 0), openTimer(T2)]);
 		expect(steps[1]?.commands).toEqual([]);
-		expect(state).toMatchObject({ kind: 'open', owner: { trigger: T1, gesture: { kind: 'press', input: 'touch' } } });
+		expect(state).toMatchObject({
+			kind: 'open',
+			owner: { trigger: T1, gesture: { kind: 'press', input: 'touch', action: 'activate' } },
+		});
 	});
 
 	it('hands ownership to a hovered sibling when opened by mouse [trigger-7]', () => {

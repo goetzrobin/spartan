@@ -1,6 +1,8 @@
 import { ChangeDetectionStrategy, Component, ErrorHandler } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { itemAt } from '@spartan-ng/brain/testing';
 import { BrnPopoverImports, provideBrnPopoverObserver, type BrnPopoverTransition } from '../index';
+import { brnChangeDetectionModes } from './brn-popover-test-modes';
 
 @Component({
 	imports: [BrnPopoverImports],
@@ -8,7 +10,7 @@ import { BrnPopoverImports, provideBrnPopoverObserver, type BrnPopoverTransition
 	template: `
 		<div brnPopover id="observed">
 			<button brnPopoverTrigger id="trigger">Open</button>
-			<div brnPopoverContent *brnPopoverPortal="let ctx" data-testid="content">Content</div>
+			<div brnPopoverPopup *brnPopoverPortal="let ctx" data-testid="content">Content</div>
 		</div>
 	`,
 })
@@ -20,7 +22,7 @@ class ObservedHost {}
 	template: `
 		<div brnPopover id="refusing" (openChangeDetails)="$event.cancel()">
 			<button brnPopoverTrigger id="trigger">Open</button>
-			<div brnPopoverContent *brnPopoverPortal="let ctx" data-testid="content">Content</div>
+			<div brnPopoverPopup *brnPopoverPortal="let ctx" data-testid="content">Content</div>
 		</div>
 	`,
 })
@@ -32,7 +34,7 @@ class RefusingHost {}
 	template: `
 		<div brnPopover #popover="brnPopover" id="closing" (openChange)="$event && popover.api.close()">
 			<button brnPopoverTrigger id="trigger">Open</button>
-			<div brnPopoverContent *brnPopoverPortal="let ctx" data-testid="content">Content</div>
+			<div brnPopoverPopup *brnPopoverPortal="let ctx" data-testid="content">Content</div>
 		</div>
 	`,
 })
@@ -43,7 +45,11 @@ function press(element: HTMLElement): void {
 	element.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }));
 }
 
-describe('BrnPopover observer', () => {
+describe.each(brnChangeDetectionModes)('BrnPopover observer (%s)', (_mode, providers) => {
+	beforeEach(() => {
+		TestBed.configureTestingModule({ providers });
+	});
+
 	afterEach(() => {
 		document.body.innerHTML = '';
 	});
@@ -96,7 +102,7 @@ describe('BrnPopover observer', () => {
 		expect(refused.map((transition) => [transition.event, transition.from, transition.to])).toEqual([
 			['trigger-press', 'closed', 'closed'],
 		]);
-		expect(refused[0].outcome).toEqual({
+		expect(itemAt(refused, 0, 'refused').outcome).toEqual({
 			kind: 'refused',
 			requested: expect.objectContaining({ open: true, reason: 'trigger-press' }),
 			fallback: 'unchanged',

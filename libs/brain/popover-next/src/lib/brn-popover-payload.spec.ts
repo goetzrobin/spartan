@@ -15,7 +15,7 @@ interface Row {
 		<button brnPopoverTrigger [handle]="editor" [payload]="ada" id="ada">Ada</button>
 		<button brnPopoverTrigger [handle]="editor" [payload]="grace" id="grace">Grace</button>
 		<div brnPopover [handle]="editor" [open]="open()" [triggerId]="triggerId()">
-			<div brnPopoverContent *brnPopoverPortal="let ctx; handle: editor" data-testid="content">
+			<div brnPopoverPopup *brnPopoverPortal="let ctx; handle: editor" data-testid="content">
 				<span data-testid="name">{{ ctx.payload?.name ?? 'none' }}</span>
 			</div>
 		</div>
@@ -36,7 +36,7 @@ class PayloadHost {
 		<button brnPopoverTrigger [handle]="editor" [payload]="ada" id="ada">Ada</button>
 		<button brnPopoverTrigger [handle]="editor" [payload]="grace" id="grace">Grace</button>
 		<div brnPopover [handle]="editor" defaultOpen defaultTriggerId="grace">
-			<div brnPopoverContent *brnPopoverPortal="let ctx; handle: editor" data-testid="content">
+			<div brnPopoverPopup *brnPopoverPortal="let ctx; handle: editor" data-testid="content">
 				<span data-testid="name">{{ ctx.payload?.name ?? 'none' }}</span>
 			</div>
 		</div>
@@ -54,7 +54,7 @@ class DefaultTriggerHost {
 	template: `
 		<div brnPopover>
 			<button brnPopoverTrigger [payload]="'inside'" id="inside">Open</button>
-			<div brnPopoverContent *brnPopoverPortal="let ctx" data-testid="content">
+			<div brnPopoverPopup *brnPopoverPortal="let ctx" data-testid="content">
 				<span data-testid="name">{{ ctx.payload ?? 'none' }}</span>
 			</div>
 		</div>

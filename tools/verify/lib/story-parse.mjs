@@ -16,6 +16,7 @@ export function parseStoryFile(fileName, sourceText, options = {}) {
 	const helperNames = new Set();
 	const storyNodes = [];
 	let metaNode;
+	let metaType;
 
 	for (const statement of source.statements) {
 		if (ts.isImportDeclaration(statement)) {
@@ -37,8 +38,10 @@ export function parseStoryFile(fileName, sourceText, options = {}) {
 			const isDefine =
 				ts.isCallExpression(call) && ts.isIdentifier(call.expression) && call.expression.text === 'defineStories';
 			const config = isDefine && call.arguments.length === 1 ? unwrap(call.arguments[0]) : undefined;
-			if (config && ts.isObjectLiteralExpression(config)) metaNode = config;
-			else fileReasons.push('default export is not `defineStories({ ... })`');
+			if (config && ts.isObjectLiteralExpression(config)) {
+				metaNode = config;
+				metaType = call.typeArguments?.length === 1 ? text(call.typeArguments[0]) : undefined;
+			} else fileReasons.push('default export is not `defineStories({ ... })`');
 			continue;
 		}
 
@@ -52,6 +55,7 @@ export function parseStoryFile(fileName, sourceText, options = {}) {
 					exportName: declaration.name.text,
 					initializer: declaration.initializer,
 					description: describe(declaration),
+					argsType: storyTypeArgument(declaration.type, text),
 				});
 			}
 			continue;
@@ -76,7 +80,10 @@ export function parseStoryFile(fileName, sourceText, options = {}) {
 		if (!key || !META_KEYS.has(key))
 			metaReasons.push(`stories key \`${key ?? text(member).slice(0, 40)}\` is not supported`);
 	}
-	const metaArgs = readFields(property(metaNode, 'args'), 'stories args', metaReasons, text);
+	const metaArgs = readFields(property(metaNode, 'args'), 'stories args', metaReasons, text).map((field) => ({
+		...field,
+		owner: 'default',
+	}));
 	const metaParts = readParts(metaNode, 'stories', metaReasons, text);
 	const metaRender = property(metaNode, 'render');
 
@@ -84,11 +91,12 @@ export function parseStoryFile(fileName, sourceText, options = {}) {
 	for (const helper of helpers) for (const name of declaredNames(helper)) helpersByName.set(name, helper);
 	pureScope = { helpers: helpersByName, imported: importedNames, resolveConstant: options.resolveConstant };
 
-	const stories = storyNodes.map(({ exportName, initializer, description }) => {
+	const stories = storyNodes.map(({ exportName, initializer, description, argsType }) => {
 		const reasons = [...metaReasons];
 		const empty = {
 			exportName,
 			args: [],
+			argsTypes: {},
 			props: [],
 			imports: [],
 			providers: [],
@@ -113,16 +121,23 @@ export function parseStoryFile(fileName, sourceText, options = {}) {
 			}
 		}
 
-		const args = mergeFields(metaArgs, readFields(property(object, 'args'), 'args', reasons, text));
+		const storyArgs = readFields(property(object, 'args'), 'args', reasons, text).map((field) => ({
+			...field,
+			owner: exportName,
+		}));
+		const args = mergeFields(metaArgs, storyArgs);
 		const parts = readParts(object, 'story', reasons, text);
 		const render = readRender(property(object, 'render') ?? metaRender, args, reasons, text);
 		for (const name of [...render.namedArgs, ...render.readArgs]) {
-			if (!args.some((field) => field.key === name)) args.push({ key: name, value: 'undefined', isFunction: false });
+			if (!args.some((field) => field.key === name)) {
+				args.push({ key: name, value: 'undefined', isFunction: false, kind: null, owner: exportName });
+			}
 		}
 
 		return {
 			exportName,
 			args,
+			argsTypes: { default: metaType, [exportName]: argsType },
 			props: render.props,
 			imports: [...metaParts.imports, ...parts.imports],
 			providers: [...metaParts.providers, ...parts.providers],
@@ -242,9 +257,27 @@ function readFields(node, label, reasons, text) {
 			key,
 			value: text(member.initializer),
 			isFunction: ts.isArrowFunction(value) || ts.isFunctionExpression(value),
+			kind: literalKind(value),
 		});
 	}
 	return fields;
+}
+
+/** `T` in `Story<T>`, as written, or undefined for a plain `Story` or no annotation. */
+function storyTypeArgument(typeNode, text) {
+	if (!typeNode || !ts.isTypeReferenceNode(typeNode) || typeNode.typeArguments?.length !== 1) return undefined;
+	return text(typeNode.typeArguments[0]);
+}
+
+/** What kind of literal a value is: `'string'`, `'number'`, `'boolean'`, or null for anything else. */
+function literalKind(value) {
+	if (ts.isStringLiteralLike(value)) return 'string';
+	if (ts.isNumericLiteral(value)) return 'number';
+	if (ts.isPrefixUnaryExpression(value) && value.operator === ts.SyntaxKind.MinusToken) {
+		return ts.isNumericLiteral(value.operand) ? 'number' : null;
+	}
+	if (value.kind === ts.SyntaxKind.TrueKeyword || value.kind === ts.SyntaxKind.FalseKeyword) return 'boolean';
+	return null;
 }
 
 function mergeFields(base, override) {

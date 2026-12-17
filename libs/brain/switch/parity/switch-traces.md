@@ -5,6 +5,7 @@ Sources, each test listed once:
 - Base UI `packages/react/src/switch`, commit c89b313. Ids `sw-<n>`.
 - ng-primitives `packages/ng-primitives/switch`, commit 9c4c57d. Ids `ngsw-<n>`.
 - Our own Angular traces: ids `ng-sw-<n>`.
+- 1.x tests of the switch, commit 1018df53. Ids `old-sw-<n>`, in the last part.
 
 The switch (`libs/brain/switch`) is one component, `brn-switch`, and a `brnSwitchThumb` part. The host is `display: contents` and renders a native `<button role="switch">`; ARIA state is on the button and the `data-*` state hooks are on both. The button carries `value="on"` or `value="off"`. It has no hidden native input, so it takes no part in native form submission or native validation, and it has no `readOnly`, `value` or `uncheckedValue` input. It has a `checked` input that is also the start value (a `linkedSignal`), a `checkedChange` output, `disabled`, `required`, `size`, `tabIndex` and `forceInvalid`. It is a `ControlValueAccessor` and gets its form state (`data-touched`, `data-dirty`) from `BrnFieldControl`. The thumb has `data-state`.
 
@@ -326,3 +327,101 @@ A family (`it.each`) is one line.
    brain, outside label with aria-labelledby: "unchecked by default".
 6. `ng-sw-6` **renders on the server without reading the DOM** (server; gap)
    The label lookup runs only in the browser. No server test.
+
+## 1.x
+
+Every 1.x test of the switch, once, under its spec file, with its title word for word. The switch is still on its 1.x code and its rewrite has not started, so every trace here is open: it is done when a test of the rewrite carries its id, or when its note says `breaking <migration>:<row>` and that row is in the 1.x migration.
+
+### libs/brain/switch/src/lib/brn-switch-ng-model.spec.ts
+
+1. `old-sw-1` **click should toggle value correctly** (browser)
+2. `old-sw-2` **should set input as default correctly and click should toggle then** (browser)
+3. `old-sw-3` **should set input as default correctly and enter should toggle then** (browser)
+4. `old-sw-4` **should do nothing when disabled** (browser)
+5. `old-sw-5` **should display the thumb content** (browser)
+
+### libs/brain/switch/src/lib/brn-switch.spec.ts
+
+1. `old-sw-6` **unchecked by default** (browser)
+   In `BrnSwitchComponent › with aria-label`, line 167.
+2. `old-sw-7` **merges consumer and Field descriptions on the switch button** (browser)
+3. `old-sw-8` **auto-generates an id when the id is null so a label can target the button** (browser)
+4. `old-sw-9` **exposes required and invalid state on the switch button** (browser)
+5. `old-sw-10` **preserves static required when the form field has no required validator** (browser)
+6. `old-sw-11` **mouse click on element toggles** (browser)
+   In `BrnSwitchComponent › with aria-label`, line 226.
+7. `old-sw-12` **focus with tab and enter toggles** (browser)
+   In `BrnSwitchComponent › with aria-label`, line 234.
+8. `old-sw-13` **focus with tab and space toggles** (browser)
+   In `BrnSwitchComponent › with aria-label`, line 245.
+9. `old-sw-14` **unchecked by default** (browser)
+   In `BrnSwitchComponent › inside <label>`, line 259.
+10. `old-sw-15` **mouse click on element toggles** (browser)
+    In `BrnSwitchComponent › inside <label>`, line 263.
+11. `old-sw-16` **focus with tab and enter toggles** (browser)
+    In `BrnSwitchComponent › inside <label>`, line 271.
+12. `old-sw-17` **focus with tab and space toggles** (browser)
+    In `BrnSwitchComponent › inside <label>`, line 282.
+13. `old-sw-18` **unchecked by default** (browser)
+    In `BrnSwitchComponent › outside <label> with aria-labelledby`, line 296.
+14. `old-sw-19` **mouse click on element toggles** (browser)
+    In `BrnSwitchComponent › outside <label> with aria-labelledby`, line 300.
+15. `old-sw-20` **focus with tab and enter toggles** (browser)
+    In `BrnSwitchComponent › outside <label> with aria-labelledby`, line 308.
+16. `old-sw-21` **focus with tab and space toggles** (browser)
+    In `BrnSwitchComponent › outside <label> with aria-labelledby`, line 319.
+17. `old-sw-22` **unchecked by default** (browser)
+    In `BrnSwitchComponent › outside <label> with for and id`, line 333.
+18. `old-sw-23` **mouse click on element toggles** (browser)
+    In `BrnSwitchComponent › outside <label> with for and id`, line 337.
+19. `old-sw-24` **focus with tab and enter toggles** (browser)
+    In `BrnSwitchComponent › outside <label> with for and id`, line 345.
+20. `old-sw-25` **focus with tab and space toggles** (browser)
+    In `BrnSwitchComponent › outside <label> with for and id`, line 356.
+21. `old-sw-26` **defaults data-size to "default" on the button** (browser)
+22. `old-sw-27` **reflects the size input on the button** (browser)
+23. `old-sw-28` **is unchecked by default** (browser)
+24. `old-sw-29` **reflects the checked state** (browser)
+
+<!-- prettier-ignore -->
+### libs/helm/switch/src/lib/__tests__/hlm-switch-form.spec.ts
+
+1. `old-sw-30` **merges consumer and Field descriptions on the switch button** (browser)
+2. `old-sw-31` **associates the field label with the switch button when no id is provided** (browser)
+
+### apps/ui-e2e/src/switch/switch.manual.spec.ts
+
+1. `old-sw-32` **should toggle switch state on component click** (browser)
+   In `brn-switch accessibility and functionality tests › default`, line 62.
+2. `old-sw-33` **should show visible focus indication for keyboard users** (browser)
+3. `old-sw-34` **should toggle switch state on component click** (browser)
+   In `brn-switch accessibility and functionality tests › inside label`, line 99.
+4. `old-sw-35` **should toggle switch state on component click** (browser)
+   In `brn-switch accessibility and functionality tests › labeled with aria-labelledby`, line 111.
+5. `old-sw-36` **should not be interactive when disabled** (browser)
+
+### apps/ui-e2e/src/switch/switch.spec.ts
+
+1. `old-sw-37` **should toggle switch state on thumb click** (browser)
+   In `brn-switch accessibility and functionality tests › default`, line 110.
+2. `old-sw-38` **should toggle switch state using [Tab][Enter] keys** (browser)
+   In `brn-switch accessibility and functionality tests › default`, line 114.
+3. `old-sw-39` **should toggle switch state using [Tab][Space] keys** (browser)
+   In `brn-switch accessibility and functionality tests › default`, line 118.
+4. `old-sw-40` **should toggle switch state by clicking on the label** (browser)
+   In `brn-switch accessibility and functionality tests › inside label`, line 130.
+5. `old-sw-41` **should toggle switch state on thumb click** (browser)
+   In `brn-switch accessibility and functionality tests › inside label`, line 134.
+6. `old-sw-42` **should toggle switch state using [Tab][Enter] keys** (browser)
+   In `brn-switch accessibility and functionality tests › inside label`, line 138.
+7. `old-sw-43` **should toggle switch state using [Tab][Space] keys** (browser)
+   In `brn-switch accessibility and functionality tests › inside label`, line 142.
+8. `old-sw-44` **should toggle switch state by clicking on the label** (browser)
+   In `brn-switch accessibility and functionality tests › labeled with aria-labelledby`, line 154.
+9. `old-sw-45` **should toggle switch state on thumb click** (browser)
+   In `brn-switch accessibility and functionality tests › labeled with aria-labelledby`, line 158.
+10. `old-sw-46` **should toggle switch state using [Tab][Enter] keys** (browser)
+    In `brn-switch accessibility and functionality tests › labeled with aria-labelledby`, line 162.
+11. `old-sw-47` **should toggle switch state using [Tab][Space] keys** (browser)
+    In `brn-switch accessibility and functionality tests › labeled with aria-labelledby`, line 166.
+12. `old-sw-48` **should reflect changes in form values and touched state** (browser)

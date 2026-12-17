@@ -3,7 +3,7 @@
 // Components and helpers the test pages in this folder share.
 import { Component } from '@angular/core';
 import { HlmScrollArea } from '@spartan-ng/helm/scroll-area';
-import { HlmSeparator } from '@spartan-ng/helm/separator';
+import { HlmSeparator } from '@spartan-ng/helm/separator-next';
 import { NgScrollbarModule } from 'ngx-scrollbar';
 
 @Component({

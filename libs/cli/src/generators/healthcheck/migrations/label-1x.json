@@ -1,0 +1,84 @@
+{
+	"component": "label",
+	"from": {
+		"version": "1.x",
+		"brain": "@spartan-ng/brain/label",
+		"helm": "@spartan-ng/helm/label"
+	},
+	"to": {
+		"version": "2.0",
+		"brain": "@spartan-ng/brain/field-next",
+		"helm": "@spartan-ng/helm/label-next"
+	},
+	"by": {
+		"nothing": "Works unchanged.",
+		"script": "A mechanical rewrite; a codemod can do it.",
+		"agent": "Needs a decision or a rewrite; follow the step.",
+		"notice": "Compiles unchanged, but the behaviour changes on purpose to match Base UI. Read the note."
+	},
+	"rows": [
+		{
+			"id": "entry-points",
+			"kind": "export",
+			"lib": "both",
+			"from": "BrnLabel from @spartan-ng/brain/label; HlmLabel from @spartan-ng/helm/label",
+			"to": "BrnFieldLabel from @spartan-ng/brain/field-next; HlmLabel from @spartan-ng/helm/label-next",
+			"by": "script",
+			"note": "Base UI has no Label primitive: the label is Field.Label, which also works without a field. There is no brain label-next library."
+		},
+		{
+			"id": "selector",
+			"kind": "selector",
+			"lib": "brain",
+			"from": "[brnLabel]",
+			"to": "[brnFieldLabel]",
+			"by": "script",
+			"note": "The helm selector [hlmLabel] is unchanged."
+		},
+		{
+			"id": "generated-id",
+			"kind": "attribute",
+			"lib": "both",
+			"from": "the generated id is brn-label-<n>",
+			"to": "the generated id is brn-field-label-<n>; an id input still wins",
+			"by": "notice",
+			"note": "Only code or tests that hard-code the generated id see a difference. Set an id on the label to keep a fixed one."
+		},
+		{
+			"id": "for-input",
+			"kind": "input",
+			"lib": "both",
+			"from": "[for] names the control; without it the label takes the id of the field's labelable control",
+			"to": "unchanged",
+			"by": "nothing",
+			"note": "No change needed."
+		},
+		{
+			"id": "native-label",
+			"kind": "input",
+			"lib": "both",
+			"from": "the label is always a native label",
+			"to": "nativeLabel=\"false\" puts the label on a non-label element: it drops for and focuses the control on click",
+			"by": "nothing",
+			"note": "As Base UI. In development a label element with nativeLabel=\"false\", or another element with nativeLabel true, logs an error."
+		},
+		{
+			"id": "double-click",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "a double click on the label selects its text",
+			"to": "a double click on the label does not select its text",
+			"by": "notice",
+			"note": "As Base UI: mousedown with a click count above one is prevented unless it lands on a button, input, select or textarea inside the label."
+		},
+		{
+			"id": "data-attributes",
+			"kind": "attribute",
+			"lib": "both",
+			"from": "the label has no state attributes",
+			"to": "inside a field the label has data-disabled, data-touched, data-dirty, data-valid, data-invalid, data-filled and data-focused",
+			"by": "nothing",
+			"note": "New attributes, nothing to migrate. Styles can target them."
+		}
+	]
+}

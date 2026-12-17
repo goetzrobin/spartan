@@ -4,15 +4,15 @@ test.describe('popover-next recycled rows', () => {
 	test('follow: the popup stays with its row, hidden while the row is scrolled out', async ({ page }) => {
 		await gotoStory(page, 'popover-next--recycled-rows-follow');
 		const first = page.locator('[data-slot="0"]');
-		const popup = page.locator('[data-slot="popover-content"]');
+		const positioner = page.locator('[data-brn-popover-positioner]:has([data-slot="popover-content"])');
 		await first.click();
 		await expect(page.locator('#row-content')).toHaveText('Editing Ada');
 		await page.locator('#rows-viewport').evaluate((box) => box.scrollTo(0, 40));
 		await expect(first).toHaveAttribute('id', 'row-Grace');
 		await expect(first).toHaveAttribute('aria-expanded', 'false');
-		await expect(popup).toHaveAttribute('data-anchor-hidden', '');
+		await expect(positioner).toHaveAttribute('data-anchor-hidden', '');
 		await page.locator('#rows-viewport').evaluate((box) => box.scrollTo(0, 0));
-		await expect(popup).not.toHaveAttribute('data-anchor-hidden');
+		await expect(positioner).not.toHaveAttribute('data-anchor-hidden');
 		await expect(page.locator('#row-content')).toHaveText('Editing Ada');
 	});
 
@@ -44,7 +44,8 @@ test.describe('popover-next tanstack users', () => {
 		await gotoStory(page, 'popover-next--tanstack-keyed-by-position-follow');
 		await page.locator(top).click();
 		await page.locator('#tanstack-delete-later').click();
-		await expect(page.locator('[data-slot="popover-content"]')).toHaveAttribute('data-anchor-hidden', '', arrived);
+		const positioner = page.locator('[data-brn-popover-positioner]:has([data-slot="popover-content"])');
+		await expect(positioner).toHaveAttribute('data-anchor-hidden', '', arrived);
 		await expect(page.locator('#tanstack-delete')).toHaveCount(0);
 	});
 

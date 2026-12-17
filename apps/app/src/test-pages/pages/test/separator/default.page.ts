@@ -4,7 +4,8 @@ import type { RouteMeta } from '@analogjs/router';
 import { Component } from '@angular/core';
 import { BrnSeparator } from '@spartan-ng/brain/separator';
 import { HlmSeparator } from '@spartan-ng/helm/separator';
-import { applyTestArgs } from '../../../../app/shared/test/test-args';
+import type { StoryArgs } from '../../../../app/shared/test/story-args';
+import { applyTestArgs, booleanArg, nullable, oneOf, optional } from '../../../../app/shared/test/test-args';
 import { SpartanTestShell } from '../../../../app/shared/test/test-shell';
 
 export const routeMeta: RouteMeta = {
@@ -35,10 +36,13 @@ export const routeMeta: RouteMeta = {
 	`,
 })
 export default class SeparatorDefaultTestPage {
-	protected orientation: any = 'horizontal';
-	protected decorative: any = false;
+	public orientation: StoryArgs<BrnSeparator>['orientation'] = 'horizontal';
+	public decorative: StoryArgs<BrnSeparator>['decorative'] = false;
 
 	constructor() {
-		applyTestArgs(this, ['orientation', 'decorative']);
+		applyTestArgs<SeparatorDefaultTestPage>(this, {
+			orientation: oneOf('horizontal', 'vertical'),
+			decorative: optional(nullable(booleanArg)),
+		});
 	}
 }

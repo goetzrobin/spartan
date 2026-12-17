@@ -10,7 +10,7 @@ const plain = brnDefaultContext(false);
 const enter: BrnPopoverEvent = { type: 'hover-enter', trigger: T1, delay: 300, via: 'hover', warm: false };
 const openTimer: BrnPopoverEvent = { type: 'timer-elapsed', timer: 'hover-open', trigger: T1 };
 const closeTimer: BrnPopoverEvent = { type: 'timer-elapsed', timer: 'hover-close', trigger: null };
-const press: BrnPopoverEvent = { type: 'trigger-press', trigger: T1, input: 'mouse' };
+const press: BrnPopoverEvent = { type: 'trigger-press', trigger: T1, input: 'mouse', action: 'activate' };
 const released = (closeDelay: number): BrnPopoverEvent => ({
 	type: 'parent-released',
 	timing: { kind: 'after-delay', closeDelay: brnMs(closeDelay) },
@@ -47,14 +47,18 @@ describe('parent-released', () => {
 		const { state, steps } = run(plain, [press, released(150)]);
 		expect(state).toMatchObject({ kind: 'closing', reason: 'none', cause: 'dismissed' });
 		expect(steps[1]?.request).toEqual({ open: false, reason: 'none', trigger: T1 });
-		expect(steps[1]?.commands.map((command) => command.type)).toEqual(['leave-tree']);
+		expect(steps[1]?.commands.map((command) => command.type)).toEqual(['leave-tree', 'owner-changed']);
 	});
 
 	it('closes a pinned popover that traps focus, which focus-out would keep open', () => {
 		const modal: BrnPopoverContext = { ...plain, modal: 'trap-focus' };
 		const { state, steps } = run(modal, [press, released(0)]);
 		expect(state).toMatchObject({ kind: 'closing', reason: 'none', cause: 'dismissed' });
-		expect(steps[1]?.commands.map((command) => command.type)).toEqual(['leave-tree', 'restore-outside']);
+		expect(steps[1]?.commands.map((command) => command.type)).toEqual([
+			'leave-tree',
+			'restore-outside',
+			'owner-changed',
+		]);
 		const focusOut = run(modal, [press, { type: 'focus-out' }]);
 		expect(focusOut.state).toMatchObject({ kind: 'open', mode: { kind: 'pinned' } });
 	});
@@ -63,7 +67,12 @@ describe('parent-released', () => {
 		const { state, steps } = run(plain, [enter, openTimer, releasedNow]);
 		expect(state).toMatchObject({ kind: 'closing', reason: 'trigger-hover', cause: 'hover-ended' });
 		expect(steps[2]?.request).toEqual({ open: false, reason: 'trigger-hover', trigger: T1 });
-		expect(steps[2]?.commands.map((command) => command.type)).toEqual(['leave-tree', 'cancel-timer', 'cancel-timer']);
+		expect(steps[2]?.commands.map((command) => command.type)).toEqual([
+			'leave-tree',
+			'cancel-timer',
+			'cancel-timer',
+			'owner-changed',
+		]);
 	});
 
 	it('stops the close delay of a leaving popover when released now', () => {

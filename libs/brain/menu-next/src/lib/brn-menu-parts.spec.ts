@@ -10,7 +10,7 @@ import { find, focused, get, settle } from './brn-menu-testing';
 	template: `
 		<div brnMenu [modal]="false" [open]="true" [disabled]="disabled()" (openChange)="opens.push($event)">
 			<button brnMenuTrigger data-testid="trigger">Edit</button>
-			<div brnMenuContent *brnMenuPortal data-testid="menu">
+			<div brnMenuPopup *brnMenuPortal data-testid="menu">
 				<div brnMenuItem data-testid="alpha" (click)="clicks.push('alpha')">Alpha</div>
 				<div brnMenuItem data-testid="beta" (click)="clicks.push('beta')">Beta</div>
 				<div brnMenuCheckboxItem data-testid="checkbox-item">Checkbox item</div>
@@ -19,7 +19,7 @@ import { find, focused, get, settle } from './brn-menu-testing';
 				</div>
 				<ng-container brnSubmenu>
 					<div brnSubmenuTrigger [openOnHover]="false" data-testid="submenu-trigger">Submenu</div>
-					<div brnMenuContent *brnMenuPortal data-testid="submenu-popup">
+					<div brnMenuPopup *brnMenuPortal data-testid="submenu-popup">
 						<div brnMenuItem>Nested item</div>
 					</div>
 				</ng-container>
@@ -92,7 +92,7 @@ describe('BrnMenu disabled', () => {
 	template: `
 		<div brnMenu [modal]="false" [open]="true">
 			<button brnMenuTrigger disabled data-testid="trigger">Edit</button>
-			<div brnMenuContent *brnMenuPortal data-testid="menu">
+			<div brnMenuPopup *brnMenuPortal data-testid="menu">
 				<div brnMenuGroup data-testid="group">
 					<div brnMenuGroupLabel data-testid="label">Test group</div>
 				</div>
@@ -126,7 +126,7 @@ describe('BrnMenu disabled', () => {
 				</div>
 				<ng-container brnSubmenu>
 					<div brnSubmenuTrigger disabled data-testid="submenu-trigger">Open submenu</div>
-					<div brnMenuContent *brnMenuPortal data-testid="submenu-popup">
+					<div brnMenuPopup *brnMenuPortal data-testid="submenu-popup">
 						<div brnMenuItem>2.1</div>
 					</div>
 				</ng-container>
@@ -210,5 +210,54 @@ describe('BrnMenu parts', () => {
 		const trigger = get('submenu-trigger');
 		expect(trigger.hasAttribute('data-disabled')).toBe(true);
 		expect(trigger.getAttribute('aria-disabled')).toBe('true');
+	});
+});
+
+@Component({
+	imports: [BrnMenuImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div brnMenu [modal]="false" [open]="true">
+			<button brnMenuTrigger>Open</button>
+			<div brnMenuPopup *brnMenuPortal>
+				<div brnMenuGroup data-testid="empty-id-group">
+					<div brnMenuGroupLabel [id]="emptyId()" data-testid="empty-id-label">Empty id</div>
+				</div>
+				<div brnMenuGroup data-testid="unset-id-group">
+					<div brnMenuGroupLabel [id]="undefined" data-testid="unset-id-label">Unset id</div>
+				</div>
+				<div brnMenuGroup data-testid="removed-label-group">
+					@if (showLabel()) {
+						<div brnMenuGroupLabel id="removable" data-testid="removable-label">Removable</div>
+					}
+				</div>
+			</div>
+		</div>
+	`,
+})
+class LabelIdHost {
+	public readonly emptyId = signal('');
+	public readonly showLabel = signal(true);
+}
+
+function expectNamesItsLabel(groupId: string, labelId: string): void {
+	const label = get(labelId);
+	const named = get(groupId).getAttribute('aria-labelledby');
+	expect(label.id).toMatch(/\S/);
+	expect(named).toBe(label.id);
+	expect(document.getElementById(label.id)).toBe(label);
+}
+
+describe('BrnMenuGroup label references', () => {
+	it('does not reference a missing id when the render element removes it [menu-395]', async () => {
+		const fixture = TestBed.createComponent(LabelIdHost);
+		await settle(fixture);
+		expectNamesItsLabel('empty-id-group', 'empty-id-label');
+		expectNamesItsLabel('unset-id-group', 'unset-id-label');
+		expectNamesItsLabel('removed-label-group', 'removable-label');
+		fixture.componentInstance.showLabel.set(false);
+		await settle(fixture);
+		expect(get('removed-label-group').hasAttribute('aria-labelledby')).toBe(false);
+		fixture.destroy();
 	});
 });

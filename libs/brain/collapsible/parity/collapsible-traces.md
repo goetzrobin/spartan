@@ -5,6 +5,7 @@ Sources, each test listed once:
 - Base UI `packages/react/src/collapsible`, commit c89b313. Ids `col-<n>`.
 - ng-primitives `packages/ng-primitives/collapsible`, commit 9c4c57d. Ids `ngcol-<n>`.
 - Our own Angular traces. Ids `ng-col-<n>`.
+- 1.x tests of the collapsible, commit 1018df53. Ids `old-col-<n>`, in the last part.
 
 The collapsible (`libs/brain/collapsible`) has three parts: `BrnCollapsible` (the root, with the two-way `expanded` model and `disabled`), `BrnCollapsibleTrigger` (only on a `button`) and `BrnCollapsibleContent`. How it differs from upstream:
 
@@ -282,3 +283,23 @@ No `hiddenUntilFound`.
 21. `ngcol-20` **with NgpButton: should keep data-disabled on the disabled trigger when the button is enabled again** (collapsible-primitive.test.ts, the `NgpButton` family: ng-primitives' own button primitive)
 22. `ngcol-21` **with NgpButton: should keep the disabled trigger focusable** (collapsible-primitive.test.ts, the `NgpButton` family: see `ngcol-16`)
 23. `ngcol-22` **with NgpButton: should update aria-disabled on the trigger when disabled changes** (collapsible-primitive.test.ts, the `NgpButton` family: see `ngcol-13`)
+
+## 1.x
+
+Every 1.x test of the collapsible, once, under its spec file, with its title word for word. The collapsible is still on its 1.x code and its rewrite has not started, so every trace here is open: it is done when a test of the rewrite carries its id, or when its note says `breaking <migration>:<row>` and that row is in the 1.x migration.
+
+### libs/brain/collapsible/src/lib/brn-collapsible-content.spec.ts
+
+1. `old-col-1` **measures the natural content height** (browser)
+2. `old-col-2` **re-measures when content is added** (browser)
+3. `old-col-3` **does not crash when the projected content starts with a text node** (browser)
+4. `old-col-4` **shrinks the measured height when content is removed while clamped** (browser)
+
+### libs/brain/collapsible/src/lib/brn-collapsible.spec.ts
+
+1. `old-col-5` **not given id on content should create id and set it to aria-described. by default collapsible is closed** (browser)
+2. `old-col-6` **given id on content should use id and set it to aria-described. by default collapsible is closed** (browser)
+3. `old-col-7` **mouse click on element toggles collapsible** (browser)
+4. `old-col-8` **focus with tab and enter toggles collapsible** (browser)
+5. `old-col-9` **focus with tab and space toggles collapsible** (browser)
+6. `old-col-10` **disabled adds correct aria attributes and prevents toggle** (browser)

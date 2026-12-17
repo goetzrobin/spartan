@@ -5,9 +5,10 @@ import { Component } from '@angular/core';
 import { provideBrnCalendarI18n } from '@spartan-ng/brain/calendar';
 import type { JalaliDate } from '@spartan-ng/brain/date-time';
 import { BrnJalaliDateAdapter, provideDateAdapter } from '@spartan-ng/brain/date-time';
-import { HlmDatePickerImports, provideHlmDatePickerConfig } from '@spartan-ng/helm/date-picker';
+import { HlmDatePicker, HlmDatePickerImports, provideHlmDatePickerConfig } from '@spartan-ng/helm/date-picker';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
-import { applyTestArgs } from '../../../../app/shared/test/test-args';
+import type { StoryArgs } from '../../../../app/shared/test/story-args';
+import { applyTestArgs, oneOf } from '../../../../app/shared/test/test-args';
 import { SpartanTestShell } from '../../../../app/shared/test/test-shell';
 import { jalaliCalendarI18n } from './date-picker-jalali-persian.cases';
 
@@ -38,9 +39,11 @@ export const routeMeta: RouteMeta = {
 	`,
 })
 export default class DatePickerJalaliPersianDefaultTestPage {
-	protected captionLayout: any = 'dropdown';
+	public captionLayout: StoryArgs<HlmDatePicker<JalaliDate>>['captionLayout'] = 'dropdown';
 
 	constructor() {
-		applyTestArgs(this, ['captionLayout']);
+		applyTestArgs<DatePickerJalaliPersianDefaultTestPage>(this, {
+			captionLayout: oneOf('dropdown', 'label', 'dropdown-months', 'dropdown-years'),
+		});
 	}
 }

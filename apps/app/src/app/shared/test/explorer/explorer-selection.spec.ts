@@ -1,4 +1,4 @@
-import type { ExplorerComponent, ExplorerManifest } from './explorer-manifest';
+import type { ExplorerComponent, ExplorerGroup, ExplorerManifest } from './explorer-manifest';
 import {
 	explorerPreviewSrc,
 	explorerSelection,
@@ -7,7 +7,7 @@ import {
 	formatExplorerArgs,
 } from './explorer-selection';
 
-function component(id: string, title: string, stories: string[], group: 'next' | 'other' = 'next'): ExplorerComponent {
+function component(id: string, title: string, stories: string[], group: ExplorerGroup = 'next'): ExplorerComponent {
 	return {
 		id,
 		title,

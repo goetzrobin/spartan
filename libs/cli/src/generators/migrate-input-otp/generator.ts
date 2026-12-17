@@ -49,7 +49,9 @@ function migrateMarkup(tree: Tree) {
 		if (owner) {
 			componentsToUpdate.add(owner);
 		} else {
-			logger.warn(`Could not find the component that owns ${filePath}. Add BrnInputOtpInput to its imports manually.`);
+			logger.warn(
+				`${filePath}: could not find the component that owns this template. Its input-otp needs BrnInputOtpInput in the component imports. Fix: add \`BrnInputOtpInput\` to the imports of its component by hand.`,
+			);
 		}
 	}
 

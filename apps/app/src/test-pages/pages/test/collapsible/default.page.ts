@@ -2,9 +2,11 @@
 // Do not edit. Change the story and re-run the tool.
 import type { RouteMeta } from '@analogjs/router';
 import { Component } from '@angular/core';
+import type { BrnCollapsible } from '@spartan-ng/brain/collapsible';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmCollapsibleImports } from '@spartan-ng/helm/collapsible';
-import { applyTestArgs } from '../../../../app/shared/test/test-args';
+import type { StoryArgs } from '../../../../app/shared/test/story-args';
+import { applyTestArgs, booleanArg, nullable, optional } from '../../../../app/shared/test/test-args';
 import { SpartanTestShell } from '../../../../app/shared/test/test-shell';
 
 export const routeMeta: RouteMeta = {
@@ -48,9 +50,11 @@ export const routeMeta: RouteMeta = {
 	`,
 })
 export default class CollapsibleDefaultTestPage {
-	protected disabled: any = false;
+	public disabled: StoryArgs<BrnCollapsible>['disabled'] = false;
 
 	constructor() {
-		applyTestArgs(this, ['disabled']);
+		applyTestArgs<CollapsibleDefaultTestPage>(this, {
+			disabled: optional(nullable(booleanArg)),
+		});
 	}
 }

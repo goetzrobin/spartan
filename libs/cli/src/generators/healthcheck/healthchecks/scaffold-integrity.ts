@@ -35,7 +35,8 @@ export const scaffoldIntegrityHealthcheck: Healthcheck = {
 		for (const primitive of findMissingPrimitives(tree, importAlias)) {
 			failure(
 				`"${primitive}" is imported from ${importAlias}/${primitive} but was never generated. ` +
-					`Run "nx g @spartan-ng/cli:ui ${primitive}" to add it.`,
+					'The import cannot resolve until the library exists. ' +
+					`Fix: run \`nx g @spartan-ng/cli:ui ${primitive}\` to add it.`,
 				HealthcheckSeverity.Error,
 				false,
 			);

@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { itemAt } from '@spartan-ng/brain/testing';
 import { userEvent } from 'vitest/browser';
 import { BrnMenuImports } from '../index';
 import { find, focused, get, hover, pointer, settle } from './brn-menu-testing';
@@ -15,7 +16,7 @@ const ITEMS = Array.from({ length: 12 }, (_, index) => `Item ${index}`);
 			<div brnMenu>
 				<button brnMenuTrigger data-testid="trigger">Open menu</button>
 				<div
-					brnMenuContent
+					brnMenuPopup
 					*brnMenuPortal
 					data-testid="menu"
 					style="height: 100px; overflow-y: auto; padding: 0; width: 160px"
@@ -61,13 +62,13 @@ describe('BrnMenu as a popup list', () => {
 	});
 
 	function item(index: number): HTMLElement {
-		return get(ITEMS[index]);
+		return get(itemAt(ITEMS, index, 'ITEMS'));
 	}
 
 	function highlighted(): number {
 		const all = [...document.querySelectorAll<HTMLElement>('[role="menuitem"][data-highlighted]')];
 		if (all.length > 1) throw new Error(`${all.length} items are highlighted`);
-		return all.length === 0 ? -1 : ITEMS.indexOf(all[0].getAttribute('data-testid') ?? '');
+		return all.length === 0 ? -1 : ITEMS.indexOf(itemAt(all, 0, 'all').getAttribute('data-testid') ?? '');
 	}
 
 	function fullyVisible(element: HTMLElement): boolean {
@@ -176,7 +177,7 @@ describe('BrnMenu as a popup list', () => {
 		});
 
 		it('opens past a disabled first item [menu-611]', async () => {
-			host.disabled.set([ITEMS[0]]);
+			host.disabled.set([itemAt(ITEMS, 0, 'ITEMS')]);
 			await settle(fixture);
 			expect(await openWithKey()).toBe(1);
 			expect(focused()).toBe(ITEMS[1]);
@@ -218,7 +219,7 @@ describe('BrnMenu as a popup list', () => {
 		});
 
 		it('moves to disabled ends with End and Home [menu-624]', async () => {
-			host.disabled.set([ITEMS[0], ITEMS[11]]);
+			host.disabled.set([itemAt(ITEMS, 0, 'ITEMS'), itemAt(ITEMS, 11, 'ITEMS')]);
 			await settle(fixture);
 			await openWithKey();
 			await press('{End}');
@@ -262,7 +263,7 @@ describe('BrnMenu as a popup list', () => {
 		});
 
 		it('keeps a single item reachable [menu-632]', async () => {
-			host.items.set([ITEMS[0]]);
+			host.items.set([itemAt(ITEMS, 0, 'ITEMS')]);
 			await settle(fixture);
 			expect(await openWithKey()).toBe(0);
 			await press('{ArrowDown}');
@@ -333,11 +334,11 @@ describe('BrnMenu as a popup list', () => {
 		<form (submit)="$event.preventDefault(); submits.push(true)">
 			<div brnMenu>
 				<button brnMenuTrigger data-testid="plain">Plain</button>
-				<div brnMenuContent *brnMenuPortal><div brnMenuItem>One</div></div>
+				<div brnMenuPopup *brnMenuPortal><div brnMenuItem>One</div></div>
 			</div>
 			<div brnMenu>
 				<button brnMenuTrigger type="submit" data-testid="submit">Submit</button>
-				<div brnMenuContent *brnMenuPortal><div brnMenuItem>Two</div></div>
+				<div brnMenuPopup *brnMenuPortal><div brnMenuItem>Two</div></div>
 			</div>
 		</form>
 	`,
@@ -365,7 +366,7 @@ describe('BrnMenu trigger type', () => {
 	template: `
 		<div brnMenu>
 			<button brnMenuTrigger data-testid="trigger">Fruit</button>
-			<div brnMenuContent *brnMenuPortal data-testid="menu">
+			<div brnMenuPopup *brnMenuPortal data-testid="menu">
 				<button brnMenuItem data-testid="apple">Apple</button>
 				<button brnMenuItem disabled [focusableWhenDisabled]="false" data-testid="banana">Banana</button>
 				<button brnMenuItem data-testid="blueberry">Blueberry</button>

@@ -6,7 +6,7 @@
  * Pure: no Angular, no DOM. Times arrive in the events.
  */
 
-const EXPLORER_TABS = ['preview', 'notes', 'traces'] as const;
+const EXPLORER_TABS = ['preview', 'docs', 'traces'] as const;
 export type ExplorerTab = (typeof EXPLORER_TABS)[number];
 
 export function isExplorerTab(value: string): value is ExplorerTab {
@@ -66,8 +66,13 @@ export type ExplorerSize =
 
 export interface ExplorerState {
 	readonly filter: string;
-	/** Components the user expanded or collapsed against their default (see `explorerExpanded`). */
-	readonly toggled: readonly string[];
+	/** Components whose stories show in the sidebar: the user opened them, or a story of theirs was selected. */
+	readonly expanded: readonly string[];
+	/**
+	 * Components the user closed while the filter has text. A filter opens every match, so it keeps its
+	 * own list; clearing the filter empties it and the sidebar shows `expanded` again.
+	 */
+	readonly filterCollapsed: readonly string[];
 	readonly tab: ExplorerTab;
 	readonly viewport: ExplorerViewport;
 	readonly previewTheme: ExplorerPreviewTheme;
@@ -81,6 +86,8 @@ export interface ExplorerState {
 	readonly nextLogId: number;
 	readonly traceFilter: ExplorerTraceFilter;
 	readonly palette: boolean;
+	/** Whether the controls panel shows on the right in the wide layout. */
+	readonly inspector: boolean;
 	/** The side panel shown as a sheet below the wide layout's breakpoint, if any. */
 	readonly sheet: ExplorerPanel | null;
 }
@@ -88,6 +95,7 @@ export interface ExplorerState {
 export type ExplorerEvent =
 	| { readonly type: 'filter-changed'; readonly filter: string }
 	| { readonly type: 'component-toggled'; readonly component: string }
+	| { readonly type: 'component-revealed'; readonly component: string }
 	| { readonly type: 'tab-selected'; readonly tab: ExplorerTab }
 	| { readonly type: 'viewport-selected'; readonly viewport: ExplorerViewport }
 	| { readonly type: 'preview-theme-selected'; readonly theme: ExplorerPreviewTheme }
@@ -99,6 +107,7 @@ export type ExplorerEvent =
 	| { readonly type: 'trace-filter-selected'; readonly filter: ExplorerTraceFilter }
 	| { readonly type: 'palette-open-changed'; readonly open: boolean }
 	| { readonly type: 'sheet-open-changed'; readonly panel: ExplorerPanel; readonly open: boolean }
+	| { readonly type: 'inspector-toggled' }
 	| { readonly type: 'story-chosen' }
 	| { readonly type: 'preview-loaded'; readonly src: string; readonly at: number }
 	| { readonly type: 'preview-ready'; readonly src: string }
@@ -110,7 +119,8 @@ export const EXPLORER_LOG_LIMIT = 500;
 export function initialExplorerState(): ExplorerState {
 	return {
 		filter: '',
-		toggled: [],
+		expanded: [],
+		filterCollapsed: [],
 		tab: 'preview',
 		viewport: 'full',
 		previewTheme: 'app',
@@ -124,6 +134,7 @@ export function initialExplorerState(): ExplorerState {
 		nextLogId: 1,
 		traceFilter: 'all',
 		palette: false,
+		inspector: true,
 		sheet: null,
 	};
 }
@@ -131,14 +142,19 @@ export function initialExplorerState(): ExplorerState {
 export function nextExplorerState(state: ExplorerState, event: ExplorerEvent): ExplorerState {
 	switch (event.type) {
 		case 'filter-changed':
-			return { ...state, filter: event.filter };
-		case 'component-toggled':
 			return {
 				...state,
-				toggled: state.toggled.includes(event.component)
-					? state.toggled.filter((id) => id !== event.component)
-					: [...state.toggled, event.component],
+				filter: event.filter,
+				filterCollapsed: explorerFiltering(event.filter) ? state.filterCollapsed : [],
 			};
+		case 'component-toggled':
+			return explorerFiltering(state.filter)
+				? { ...state, filterCollapsed: toggledIn(state.filterCollapsed, event.component) }
+				: { ...state, expanded: toggledIn(state.expanded, event.component) };
+		case 'component-revealed':
+			return state.expanded.includes(event.component)
+				? state
+				: { ...state, expanded: [...state.expanded, event.component] };
 		case 'tab-selected':
 			return { ...state, tab: event.tab };
 		case 'viewport-selected':
@@ -161,6 +177,8 @@ export function nextExplorerState(state: ExplorerState, event: ExplorerEvent): E
 			return { ...state, palette: event.open };
 		case 'sheet-open-changed':
 			return { ...state, sheet: event.open ? event.panel : state.sheet === event.panel ? null : state.sheet };
+		case 'inspector-toggled':
+			return { ...state, inspector: !state.inspector };
 		case 'story-chosen':
 			return { ...state, palette: false, sheet: state.sheet === 'navigation' ? null : state.sheet };
 		case 'preview-loaded': {
@@ -185,18 +203,23 @@ export function nextExplorerState(state: ExplorerState, event: ExplorerEvent): E
 	}
 }
 
+function toggledIn(ids: readonly string[], id: string): readonly string[] {
+	return ids.includes(id) ? ids.filter((other) => other !== id) : [...ids, id];
+}
+
+/** Whether the story list is filtered: the filter has text other than spaces. */
+export function explorerFiltering(filter: string): boolean {
+	return filter.trim() !== '';
+}
+
 /**
- * Whether a component's stories show in the sidebar. A filter shows every match. Otherwise the new
- * overlays and the selected component start open, the rest closed, and a toggle flips that.
+ * Whether a component's stories show in the sidebar. While filtering, every match is open until the
+ * user closes it. Otherwise a component is open once the user opens it or one of its stories is
+ * selected, until the user closes it. Each group keeps its own state, so a new selection never opens
+ * or closes another group.
  */
-export function explorerExpanded(
-	state: ExplorerState,
-	id: string,
-	group: 'next' | 'other',
-	selected: boolean,
-): boolean {
-	if (state.filter.trim() !== '') return true;
-	return (group === 'next' || selected) !== state.toggled.includes(id);
+export function explorerExpanded(state: ExplorerState, id: string): boolean {
+	return explorerFiltering(state.filter) ? !state.filterCollapsed.includes(id) : state.expanded.includes(id);
 }
 
 /**

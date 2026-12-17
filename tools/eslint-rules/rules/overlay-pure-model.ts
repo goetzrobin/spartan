@@ -87,12 +87,16 @@ export const rule = ESLintUtils.RuleCreator(() => __filename)({
 		},
 		schema: [],
 		messages: {
-			angularImport: 'A model may not import "{{source}}". A model is plain data and pure functions.',
+			angularImport:
+				'A model imports "{{source}}". A model is plain data and pure functions, testable without Angular. Fix: remove the import of `{{source}}` and pass what the model needs in the event or the context.',
 			outsideImport:
-				'A model may only import values from files in its own model directory, not "{{source}}". Use import type for types of another package.',
-			ambient: 'A model may not read "{{name}}". Pass what it needs in the event or the context.',
-			clock: 'A model may not call {{name}}. Pass the time in the event.',
-			domType: 'A model may not depend on the DOM type "{{name}}". Describe what happened with plain data.',
+				'A model imports a value from "{{source}}". A model may only import values from its own model directory. Fix: move the value into the `model/` directory, or use `import type` for a type.',
+			ambient:
+				'A model reads "{{name}}". A pure model depends only on its inputs. Fix: pass `{{name}}` in the event or the context.',
+			clock:
+				'A model calls {{name}}. A pure model depends only on its inputs. Fix: pass the time in the event instead of calling `{{name}}`.',
+			domType:
+				'A model depends on the DOM type "{{name}}". A model is plain data, testable without a DOM. Fix: describe what happened with plain data instead of `{{name}}`.',
 		},
 	},
 	defaultOptions: [],

@@ -11,6 +11,7 @@ function context(overrides: Partial<BrnPopoverContext> = {}): BrnPopoverContext 
 		controlled: false,
 		triggerId: null,
 		modal: false,
+		modalScrollLock: 'cover-on-touch',
 		closePart: false,
 		keepMounted: false,
 		scrollBehavior: 'reposition',
@@ -20,11 +21,12 @@ function context(overrides: Partial<BrnPopoverContext> = {}): BrnPopoverContext 
 		focusLeaveElsewhere: 'ends-hover',
 		ownerRemoved: 'keep',
 		announces: false,
-		finalFocus: 'trigger',
+		finalFocus: { kind: 'trigger', when: 'always', blockedBy: [] },
 		closeOnEscape: true,
 		closeOnOutsidePress: true,
 		closeOnFocusOut: true,
 		programPinReleasedBy: 'owner-leave',
+		popupPress: 'pins',
 		triggerRenamed: 'follow',
 		...overrides,
 	};
@@ -79,7 +81,7 @@ describe('BrnPopover model, hover', () => {
 	});
 
 	it('ignores hover on a popover that a press opened', () => {
-		const press: BrnPopoverEvent = { type: 'trigger-press', trigger: T1, input: 'mouse' };
+		const press: BrnPopoverEvent = { type: 'trigger-press', trigger: T1, input: 'mouse', action: 'activate' };
 		const { state, steps } = run([press, leave, closeTimer]);
 		expect(commandsOf(steps[1]).map((command) => command.type)).not.toContain('start-timer');
 		expect(state.kind).toBe('open');
@@ -258,7 +260,7 @@ describe('BrnPopover model, hover on a popup that no hover opened', () => {
 	});
 
 	it('a press-opened popup still ignores the pointer leaving its trigger', () => {
-		const press: BrnPopoverEvent = { type: 'trigger-press', trigger: T1, input: 'mouse' };
+		const press: BrnPopoverEvent = { type: 'trigger-press', trigger: T1, input: 'mouse', action: 'activate' };
 		expect(run([press, leaveTrigger, closeTimer]).state.kind).toBe('open');
 	});
 
@@ -316,9 +318,9 @@ describe('BrnPopover model, opened by focus on a hover trigger', () => {
 
 	it('is instant "focus" while open and after that close, and a hover open is not instant', () => {
 		const opened = run([focus, openTimer]);
-		expect(brnPopoverInstant(opened.state)).toBe('focus');
-		expect(brnPopoverInstant(run([focus, openTimer, focusLeave, closeTimer]).state)).toBe('focus');
-		expect(brnPopoverInstant(run([enter, openTimer]).state)).toBeNull();
+		expect(brnPopoverInstant(opened.state, 'hover-popup')).toBe('focus');
+		expect(brnPopoverInstant(run([focus, openTimer, focusLeave, closeTimer]).state, 'hover-popup')).toBe('focus');
+		expect(brnPopoverInstant(run([enter, openTimer]).state, 'hover-popup')).toBeNull();
 	});
 
 	it('a pointer hover that follows a focus that has not opened yet opens as a hover', () => {
@@ -333,6 +335,6 @@ describe('BrnPopover model, opened by focus on a hover trigger', () => {
 		const second: BrnPopoverEvent = { type: 'hover-enter', trigger: T2, delay: 300, via: 'focus', warm: false };
 		const { state, steps } = run([enter, openTimer, second]);
 		expect(steps[2]?.request).toEqual({ open: true, reason: 'trigger-focus', trigger: T2 });
-		expect(brnPopoverInstant(state)).toBe('trigger-change');
+		expect(brnPopoverInstant(state, 'press-popup')).toBe('trigger-change');
 	});
 });

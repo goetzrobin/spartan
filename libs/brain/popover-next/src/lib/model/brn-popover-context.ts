@@ -1,4 +1,7 @@
 import type { BrnPopoverContext } from './brn-popover-model';
+import type { BrnPopoverFinalFocus } from './brn-popover-step-model';
+
+export const BRN_FINAL_FOCUS_TRIGGER: BrnPopoverFinalFocus = { kind: 'trigger', when: 'always', blockedBy: [] };
 
 export function brnDefaultContext(controlled: boolean): BrnPopoverContext {
 	return {
@@ -6,6 +9,7 @@ export function brnDefaultContext(controlled: boolean): BrnPopoverContext {
 		triggerId: null,
 		triggerRenamed: 'follow',
 		modal: false,
+		modalScrollLock: 'cover-on-touch',
 		closePart: false,
 		keepMounted: false,
 		scrollBehavior: 'reposition',
@@ -15,10 +19,11 @@ export function brnDefaultContext(controlled: boolean): BrnPopoverContext {
 		focusLeaveElsewhere: 'ends-hover',
 		ownerRemoved: 'keep',
 		announces: false,
-		finalFocus: 'trigger',
+		finalFocus: BRN_FINAL_FOCUS_TRIGGER,
 		closeOnEscape: true,
 		closeOnOutsidePress: true,
 		closeOnFocusOut: true,
 		programPinReleasedBy: 'owner-leave',
+		popupPress: 'pins',
 	};
 }

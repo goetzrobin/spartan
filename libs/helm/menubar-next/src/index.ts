@@ -23,6 +23,7 @@ import {
 export * from './lib/hlm-menubar';
 export * from './lib/hlm-menubar-items';
 export * from './lib/hlm-menubar-parts';
+export * from './lib/hlm-menubar.token';
 
 export const HlmMenubarImports = [
 	HlmMenubar,

@@ -29,5 +29,5 @@ export const routeMeta: RouteMeta = {
 	`,
 })
 export default class CodeBlockBasicTestPage {
-	protected output: any = terminalOutput;
+	protected readonly output = terminalOutput;
 }

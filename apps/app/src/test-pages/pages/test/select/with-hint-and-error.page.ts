@@ -10,8 +10,10 @@ import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmLabel } from '@spartan-ng/helm/label';
 import { HlmSelectImports } from '@spartan-ng/helm/select';
-import { applyTestArgs } from '../../../../app/shared/test/test-args';
+import type { StoryArgs } from '../../../../app/shared/test/story-args';
+import { applyTestArgs, booleanArg, textArg } from '../../../../app/shared/test/test-args';
 import { SpartanTestShell } from '../../../../app/shared/test/test-shell';
+import { BrnSelectStoryArgs } from './select.cases';
 
 export const routeMeta: RouteMeta = {
 	title: 'Test: select / with-hint-and-error',
@@ -67,14 +69,18 @@ export const routeMeta: RouteMeta = {
 	`,
 })
 export default class SelectWithHintAndErrorTestPage {
-	protected disabled: any = false;
-	protected value: any = '';
-	protected placeholder: any = 'Select an option';
-	protected form: any = new FormGroup({
+	public disabled: StoryArgs<BrnSelectStoryArgs>['disabled'] = false;
+	public value: StoryArgs<BrnSelectStoryArgs>['value'] = '';
+	public placeholder: StoryArgs<BrnSelectStoryArgs>['placeholder'] = 'Select an option';
+	protected readonly form = new FormGroup({
 		fruit: new FormControl('', { validators: [Validators.required] }),
 	});
 
 	constructor() {
-		applyTestArgs(this, ['disabled', 'value', 'placeholder']);
+		applyTestArgs<SelectWithHintAndErrorTestPage>(this, {
+			disabled: booleanArg,
+			value: textArg,
+			placeholder: textArg,
+		});
 	}
 }

@@ -1,8 +1,9 @@
+import type { BrnOrientation, BrnSequenceMove } from '@spartan-ng/brain/core';
 import type { BrnSide } from '@spartan-ng/brain/popover-next';
 
-export type BrnMenuOrientation = 'vertical' | 'horizontal';
+export type BrnMenuOrientation = BrnOrientation;
 
-export type BrnMenuMove = 'next' | 'previous' | 'first' | 'last';
+export type BrnMenuMove = BrnSequenceMove;
 
 export type BrnMenuKeyAction = BrnMenuMove | 'open-submenu' | 'close-submenu';
 
@@ -51,7 +52,7 @@ const STEP_AFTER: Readonly<Record<BrnMenuMove, BrnMenuMove>> = {
 
 export type BrnMenuItemFocusability = 'enabled' | 'aria-disabled' | 'native-disabled';
 
-export type BrnMenuReachVia = 'entry' | 'arrow' | 'typeahead' | 'pointer';
+export type BrnMenuReachVia = 'entry' | 'arrow' | 'arrow-skipping-disabled' | 'typeahead' | 'pointer';
 
 export function brnMenuReachable(focusability: BrnMenuItemFocusability, via: BrnMenuReachVia): boolean {
 	switch (focusability) {
@@ -59,7 +60,7 @@ export function brnMenuReachable(focusability: BrnMenuItemFocusability, via: Brn
 			return true;
 		}
 		case 'aria-disabled': {
-			return via !== 'entry';
+			return via !== 'entry' && via !== 'arrow-skipping-disabled';
 		}
 		case 'native-disabled': {
 			return false;

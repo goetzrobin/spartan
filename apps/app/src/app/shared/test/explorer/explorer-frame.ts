@@ -18,6 +18,22 @@ const REDUCED_MOTION_CSS =
 	'*, *::before, *::after { animation-duration: 0s !important; transition-duration: 0s !important; }';
 
 /**
+ * Turns animations and transitions off in a document by adding a `<style>` while `reducedMotion` is on,
+ * and removes it when off. A plain `*` rule that exists only while on is cheap. A permanent
+ * `:root:has(...) *` rule is not: Chrome then restyles the whole document on every DOM insert.
+ */
+export function applyExplorerReducedMotion(document: Document, reducedMotion: boolean): void {
+	const existing = document.getElementById(REDUCED_MOTION_STYLE);
+	if (reducedMotion && existing === null) {
+		const style = document.createElement('style');
+		style.id = REDUCED_MOTION_STYLE;
+		style.textContent = REDUCED_MOTION_CSS;
+		document.head.append(style);
+	}
+	if (!reducedMotion) existing?.remove();
+}
+
+/**
  * The bridge between the explorer and the story page in its iframe. It is the one place that
  * touches the preview: it reports what it observes there as `ExplorerEvent`s (a document loaded,
  * the page set `data-test-ready`, the frame was resized, the page posted a popover transition),
@@ -113,13 +129,6 @@ export class ExplorerFrame {
 		document.documentElement.classList.toggle('dark', dark);
 		if (direction === 'rtl') document.documentElement.dir = 'rtl';
 		else document.documentElement.removeAttribute('dir');
-		const existing = document.getElementById(REDUCED_MOTION_STYLE);
-		if (reducedMotion && existing === null) {
-			const style = document.createElement('style');
-			style.id = REDUCED_MOTION_STYLE;
-			style.textContent = REDUCED_MOTION_CSS;
-			document.head.append(style);
-		}
-		if (!reducedMotion) existing?.remove();
+		applyExplorerReducedMotion(document, reducedMotion);
 	}
 }

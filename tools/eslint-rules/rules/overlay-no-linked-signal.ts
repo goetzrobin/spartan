@@ -15,7 +15,7 @@ export const rule = ESLintUtils.RuleCreator(() => __filename)({
 		schema: [],
 		messages: {
 			linkedSignal:
-				'linkedSignal() is hidden mutable state: it can be written and only recomputes when read. Keep the value in the model state, or derive it with computed().',
+				'linkedSignal() is hidden mutable state. It can be written and only recomputes when read, so it can hold a stale value. Fix: keep the value in the model state, or derive it with `computed()`.',
 		},
 	},
 	defaultOptions: [],

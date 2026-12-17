@@ -63,7 +63,7 @@ export const rule = ESLintUtils.RuleCreator(() => __filename)({
 		],
 		messages: {
 			rawTimer:
-				'{{name}} keeps time outside the model. Return a start-timer / cancel-timer command from the model and let the runner execute it.',
+				'{{name}} keeps time outside the model. The model cannot see or cancel a timer it did not start. Fix: return a `start-timer` / `cancel-timer` command from the model and let the runner execute it.',
 		},
 	},
 	defaultOptions: [{}] as Options,

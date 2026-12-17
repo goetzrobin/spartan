@@ -1,7 +1,9 @@
-export type BrnNavigationMenuMove = 'next' | 'previous' | 'first' | 'last';
+import type { BrnOrientation, BrnSequenceMove } from '@spartan-ng/brain/core';
+
+export type BrnNavigationMenuMove = BrnSequenceMove;
 
 export interface BrnNavigationMenuKeyContext {
-	readonly orientation: 'horizontal' | 'vertical';
+	readonly orientation: BrnOrientation;
 	readonly rtl: boolean;
 }
 

@@ -61,6 +61,13 @@ jobs:
         run: pnpm nx format:check --base=$NX_BASE --head=$NX_HEAD
       - name: lint
         run: pnpm nx affected -t lint --parallel=3
+      # vitest strips types without checking them, so only this step catches type errors in specs.
+      - name: typecheck
+        run: |
+          pnpm nx affected -t typecheck --parallel=3 || {
+            echo '::error::Type-check failed (`pnpm nx affected -t typecheck`). The change has type errors in its specs or sources. Fix: run `pnpm typecheck` locally and fix the listed errors.'
+            exit 1
+          }
 
   ratchet:
     needs: [commitlint, format-and-lint]
@@ -71,6 +78,7 @@ jobs:
       - uses: ./.github/actions/setup
       - name: ratchet
         run: |
+          node --test 'tools/fence/__tests__/*.test.mjs'
           node --test 'tools/ratchet/__tests__/*.test.mjs'
           pnpm exec vitest run --config tools/eslint-rules/vitest.config.mts
           pnpm ratchet
@@ -81,6 +89,22 @@ jobs:
           node --test 'tools/migration/__tests__/*.test.mjs'
           pnpm parity --all --check
           pnpm parity --map --check
+          pnpm migration-docs --check
+      - name: helm baseline
+        env:
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          QUEUE_BASE: ${{ github.event.merge_group.base_sha }}
+          PUSH_BASE: ${{ github.event.before }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          # The list of released helm files only ever grows: compare it with the commit this change
+          # builds on. A push compares with the commit the branch pointed at before it.
+          BASE="${PR_BASE:-${QUEUE_BASE:-$PUSH_BASE}}"
+          if [ -z "$BASE" ] || [ "$BASE" = "0000000000000000000000000000000000000000" ]; then
+            BASE="$DEFAULT_BRANCH"
+          fi
+          git fetch --no-tags --depth=1 origin "$BASE"
+          pnpm helm-baseline --check --base FETCH_HEAD
 
   build:
     needs: [commitlint, format-and-lint]

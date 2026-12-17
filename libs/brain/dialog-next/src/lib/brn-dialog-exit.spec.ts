@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { itemAt } from '@spartan-ng/brain/testing';
 import { BrnTooltipImports } from '@spartan-ng/brain/tooltip-next';
 import { userEvent } from 'vitest/browser';
 import { BrnDialogImports, BrnDialogService } from '../index';
@@ -12,7 +13,7 @@ import { backdrops, find, get, settle, wait } from './brn-dialog-testing';
 		<button data-testid="open" (click)="open.set(true)">Open externally</button>
 		<div brnDialog [open]="open()" (openChange)="open.set($event)" (openChangeComplete)="completed.push($event)">
 			<div
-				brnDialogContent
+				brnDialogPopup
 				*brnDialogPortal
 				data-testid="popup"
 				[class]="'animated animation-' + variant()"
@@ -43,10 +44,10 @@ class Plain {}
 	template: `
 		<div brnDialog>
 			<button brnDialogTrigger data-testid="trigger">Open</button>
-			<div brnDialogContent *brnDialogPortal data-testid="dialog" style="position: fixed; top: 200px; left: 200px">
+			<div brnDialogPopup *brnDialogPortal data-testid="dialog" style="position: fixed; top: 200px; left: 200px">
 				<span brnTooltip>
 					<button brnTooltipTrigger [delay]="0" data-testid="tooltip-trigger">Hover</button>
-					<span brnTooltipContent *brnTooltipPortal data-testid="tooltip">Tip</span>
+					<span brnTooltipPopup *brnTooltipPortal data-testid="tooltip">Tip</span>
 				</span>
 			</div>
 		</div>
@@ -107,7 +108,11 @@ describe('BrnDialog while it animates', () => {
 		await settle();
 		const third = service.open(Plain, { contentClass: 'exit-short' });
 		await settle();
-		const secondElement = document.querySelectorAll<HTMLElement>('[role="dialog"]')[1];
+		const secondElement = itemAt(
+			document.querySelectorAll<HTMLElement>('[role="dialog"]'),
+			1,
+			`querySelectorAll('[role="dialog"]')`,
+		);
 
 		second.close();
 		third.close();
@@ -131,7 +136,11 @@ describe('BrnDialog while it animates', () => {
 		await settle();
 		const drawer = service.open(Plain, { modal: false, contentClass: 'exit-long' });
 		await settle();
-		const drawerElement = document.querySelectorAll<HTMLElement>('[role="dialog"]')[1];
+		const drawerElement = itemAt(
+			document.querySelectorAll<HTMLElement>('[role="dialog"]'),
+			1,
+			`querySelectorAll('[role="dialog"]')`,
+		);
 
 		drawer.close();
 		service.open(Plain, { modal: false });
@@ -150,7 +159,11 @@ describe('BrnDialog while it animates', () => {
 		await settle();
 		const drawer = service.open(Plain, { modal: false, contentClass: 'exit-long' });
 		await settle();
-		const drawerElement = document.querySelectorAll<HTMLElement>('[role="dialog"]')[1];
+		const drawerElement = itemAt(
+			document.querySelectorAll<HTMLElement>('[role="dialog"]'),
+			1,
+			`querySelectorAll('[role="dialog"]')`,
+		);
 		service.open(Plain);
 		await settle();
 		expect(drawerElement.closest('[inert]')).not.toBeNull();
@@ -176,9 +189,29 @@ describe('BrnDialog while it animates', () => {
 		await settle(fixture);
 		expect(get('tooltip')).not.toBeNull();
 
-		await userEvent.click(backdrops()[0], { position: { x: 5, y: 5 } });
+		await userEvent.click(itemAt(backdrops(), 0, 'backdrops()'), { position: { x: 5, y: 5 } });
 		await settle(fixture);
 		expect(find('dialog')).toBeNull();
 		fixture.destroy();
+	});
+
+	it('holds the last exit keyframe until the closed dialog is removed [old-dlg-12]', async () => {
+		const service = TestBed.inject(BrnDialogService);
+		const ref = service.open(Plain, { contentClass: 'exit-long' });
+		await settle();
+		const content = document.querySelector<HTMLElement>('[role="dialog"]');
+		expect(content?.style.animationFillMode).toBe('');
+
+		ref.close();
+		await settle();
+		expect(content?.hasAttribute('data-closed')).toBe(true);
+		const exits = content?.getAnimations() ?? [];
+		expect(exits.length).toBeGreaterThan(0);
+		expect(content?.isConnected).toBe(true);
+		expect(content?.style.animationFillMode).toBe('forwards');
+
+		await Promise.all(exits.map((animation) => animation.finished));
+		await settle();
+		expect(content?.isConnected).toBe(false);
 	});
 });

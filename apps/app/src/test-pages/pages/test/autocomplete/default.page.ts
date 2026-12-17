@@ -47,10 +47,12 @@ export const routeMeta: RouteMeta = {
 	`,
 })
 export default class AutocompleteDefaultTestPage {
-	protected search: any;
-	protected filteredOptions: any;
+	private readonly _props = this._render();
+	protected search = this._props.search;
+	protected readonly filteredOptions = this._props.filteredOptions;
 
-	constructor() {
+	/** The story's render function. It runs after the URL has set the args. */
+	private _render() {
 		const search = signal('');
 		const options = [
 			'Marty McFly',
@@ -70,7 +72,6 @@ export default class AutocompleteDefaultTestPage {
 		const filteredOptions = computed(() =>
 			options.filter((option) => option.toLowerCase().includes(search().toLowerCase())),
 		);
-		this.search = search;
-		this.filteredOptions = filteredOptions;
+		return { search, filteredOptions };
 	}
 }

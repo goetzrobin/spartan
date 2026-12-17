@@ -25,9 +25,9 @@ export const rule = ESLintUtils.RuleCreator(() => __filename)({
 		schema: [],
 		messages: {
 			cancel:
-				'cancel() vetoes a decision the engine already made. Express the behaviour as model configuration or as an event; if the engine cannot express it, report that as an engine change.',
+				'cancel() vetoes a decision the engine already made. The engine then reports a change that did not happen. Fix: express the behaviour as model configuration or an event instead of `cancel()`, or report an engine change.',
 			subscribe:
-				'Subscribing to "{{output}}" intercepts the engine from a wrapper. Read state from the model through signals; if the engine cannot express the behaviour, report that as an engine change.',
+				'This subscribes to "{{output}}" from a wrapper. A wrapper that intercepts the engine hides behaviour from the model. Fix: read the state from the model signals instead of `{{output}}.subscribe()`, or report an engine change.',
 		},
 	},
 	defaultOptions: [],

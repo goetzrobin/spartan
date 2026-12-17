@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, Directive, booleanAttribute, comput
 import {
 	BrnNavigationMenu,
 	BrnNavigationMenuContent,
+	BrnNavigationMenuContentElement,
 	BrnNavigationMenuIcon,
 	BrnNavigationMenuItem,
 	BrnNavigationMenuLink,
@@ -11,13 +12,15 @@ import {
 	BrnNavigationMenuViewport,
 	provideBrnNavigationMenuPanel,
 } from '@spartan-ng/brain/navigation-menu-next';
-import { BrnPopoverPortal, injectBrnPopover } from '@spartan-ng/brain/popover-next';
+import { BrnPopoverPortal, injectBrnPopover, provideBrnPopoverPositionerClass } from '@spartan-ng/brain/popover-next';
 import { classes, hlm } from '@spartan-ng/helm/utils';
 import type { ClassValue } from 'cn';
+import { provideHlmNavigationMenuConfigLayer } from './hlm-navigation-menu.token';
 
 @Directive({
 	selector: '[hlmNavigationMenu],hlm-navigation-menu',
 	exportAs: 'hlmNavigationMenu',
+	providers: [provideHlmNavigationMenuConfigLayer()],
 	hostDirectives: [
 		{
 			directive: BrnNavigationMenu,
@@ -28,7 +31,7 @@ import type { ClassValue } from 'cn';
 	host: { 'data-slot': 'navigation-menu' },
 })
 export class HlmNavigationMenu {
-	public readonly menu = injectBrnPopover({ sideOffset: () => 6, align: () => 'start' }, { name: 'HlmNavigationMenu' });
+	public readonly menu = injectBrnPopover();
 
 	constructor() {
 		classes(
@@ -93,13 +96,13 @@ export class HlmNavigationMenuTriggerIcon {
 
 @Component({
 	selector: 'hlm-navigation-menu-content',
-	imports: [BrnNavigationMenuContent],
+	imports: [BrnNavigationMenuContent, BrnNavigationMenuContentElement],
 	providers: [provideBrnNavigationMenuPanel()],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	host: { class: 'hidden' },
 	template: `
 		<ng-template brnNavigationMenuContent [keepMounted]="keepMounted()">
-			<div data-slot="navigation-menu-content" [class]="_class()">
+			<div brnNavigationMenuContentElement data-slot="navigation-menu-content" [class]="_class()">
 				<ng-content />
 			</div>
 		</ng-template>
@@ -110,7 +113,7 @@ export class HlmNavigationMenuContent {
 	public readonly userClass = input<ClassValue>('', { alias: 'class' });
 	protected readonly _class = computed(() =>
 		hlm(
-			'spartan-navigation-menu-content h-full w-auto **:data-[slot=navigation-menu-link]:focus:ring-0 **:data-[slot=navigation-menu-link]:focus:outline-none',
+			'spartan-navigation-menu-content h-full w-auto transition-[opacity,transform,translate] duration-[0.35s] data-ending-style:opacity-0 data-starting-style:opacity-0 data-ending-style:data-[activation-direction=left]:translate-x-[50%] data-starting-style:data-[activation-direction=left]:translate-x-[-50%] data-ending-style:data-[activation-direction=right]:translate-x-[-50%] data-starting-style:data-[activation-direction=right]:translate-x-[50%] **:data-[slot=navigation-menu-link]:focus:ring-0 **:data-[slot=navigation-menu-link]:focus:outline-none',
 			this.userClass(),
 		),
 	);
@@ -120,7 +123,13 @@ export class HlmNavigationMenuContent {
 	selector: '[hlmNavigationMenuPortal]',
 	exportAs: 'hlmNavigationMenuPortal',
 	hostDirectives: [
-		{ directive: BrnPopoverPortal, inputs: ['brnPopoverPortalContext: hlmNavigationMenuPortalContext'] },
+		{
+			directive: BrnPopoverPortal,
+			inputs: [
+				'brnPopoverPortalContext: hlmNavigationMenuPortalContext',
+				'brnPopoverPortalContainer: hlmNavigationMenuPortalContainer',
+			],
+		},
 	],
 })
 export class HlmNavigationMenuPortal {}
@@ -129,18 +138,26 @@ export class HlmNavigationMenuPortal {}
 	selector: 'hlm-navigation-menu-popup,[hlmNavigationMenuPopup]',
 	exportAs: 'hlmNavigationMenuPopup',
 	imports: [BrnNavigationMenuViewport],
+	providers: [
+		provideBrnPopoverPositionerClass(
+			'isolate z-50 h-(--positioner-height) w-(--positioner-width) max-w-(--available-width) transition-[top,left,right,bottom] duration-[0.35s] ease-[cubic-bezier(0.22,1,0.36,1)] data-instant:transition-none data-anchor-hidden:invisible data-anchor-hidden:transition-none data-anchor-hidden:**:transition-none',
+		),
+	],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	hostDirectives: [BrnNavigationMenuPopup],
 	host: { 'data-slot': 'navigation-menu-popup' },
 	template: `
-		<brn-navigation-menu-viewport data-slot="navigation-menu-viewport" class="relative block size-full" />
+		<brn-navigation-menu-viewport
+			data-slot="navigation-menu-viewport"
+			class="relative block w-max max-w-(--available-width)"
+		/>
 	`,
 })
 export class HlmNavigationMenuPopup {
 	constructor() {
 		classes(
 			() =>
-				'spartan-navigation-menu-popup relative z-50 block max-w-(--available-width) origin-(--transform-origin) data-anchor-hidden:invisible data-anchor-hidden:transition-none',
+				'spartan-navigation-menu-popup relative isolate z-50 block h-(--popup-height) w-(--popup-width) origin-(--transform-origin) overflow-hidden transition-[opacity,transform,width,height,scale,translate] duration-[0.35s] ease-[cubic-bezier(0.22,1,0.36,1)] data-ending-style:duration-150 data-ending-style:ease-[ease]',
 		);
 	}
 }
@@ -148,7 +165,7 @@ export class HlmNavigationMenuPopup {
 @Directive({
 	selector: '[hlmNavigationMenuLink]',
 	exportAs: 'hlmNavigationMenuLink',
-	hostDirectives: [{ directive: BrnNavigationMenuLink, inputs: ['active', 'closeOnClick'] }],
+	hostDirectives: [{ directive: BrnNavigationMenuLink, inputs: ['active', 'closeOnClick', 'disabled'] }],
 	host: { 'data-slot': 'navigation-menu-link' },
 })
 export class HlmNavigationMenuLink {

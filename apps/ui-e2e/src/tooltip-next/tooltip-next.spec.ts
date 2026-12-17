@@ -70,3 +70,39 @@ test.describe('tooltip-next', () => {
 		await expect(page.locator('#top-tooltip')).toHaveCount(0);
 	});
 });
+
+test.describe('tooltip-next logical sides', () => {
+	test.beforeEach(async ({ page }) => {
+		await gotoStory(page, 'tooltip-next--logical-sides');
+	});
+
+	for (const dir of ['ltr', 'rtl'] as const) {
+		for (const side of ['inline-start', 'inline-end'] as const) {
+			test(`opens ${side} in ${dir}, reports ${side} and points its arrow at the trigger`, async ({ page }) => {
+				await page.evaluate((direction) => {
+					document.documentElement.dir = direction;
+				}, dir);
+				const trigger = page.locator(`#${side}-trigger`);
+				const tooltip = page.locator(`#${side}-tooltip`);
+				await trigger.hover();
+				await expect(tooltip).toBeVisible();
+				await expect(tooltip).toHaveAttribute('data-side', side);
+				await expect(tooltip.locator('hlm-tooltip-arrow')).toHaveAttribute('data-side', side);
+				await expect.poll(() => tooltip.evaluate((element) => element.getAnimations().length)).toBe(0);
+
+				const arrow = await tooltip.locator('hlm-tooltip-arrow').boundingBox();
+				const target = await trigger.boundingBox();
+				const bubble = await tooltip.boundingBox();
+				if (arrow === null || target === null || bubble === null) throw new Error('nothing to measure');
+				const before = (side === 'inline-start') === (dir === 'ltr');
+				const arrowMiddle = { x: arrow.x + arrow.width / 2, y: arrow.y + arrow.height / 2 };
+				const bubbleEdge = before ? bubble.x + bubble.width : bubble.x;
+				const targetEdge = before ? target.x : target.x + target.width;
+				expect(before ? bubble.x < target.x : bubble.x > target.x).toBe(true);
+				expect(Math.abs(arrowMiddle.y - (target.y + target.height / 2))).toBeLessThan(2);
+				expect(arrowMiddle.x).toBeGreaterThanOrEqual(Math.min(bubbleEdge, targetEdge) - 3);
+				expect(arrowMiddle.x).toBeLessThanOrEqual(Math.max(bubbleEdge, targetEdge) + 3);
+			});
+		}
+	}
+});

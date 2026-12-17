@@ -11,9 +11,9 @@ import {
 	lucidePlus,
 	lucideShieldAlert,
 } from '@ng-icons/lucide';
-import { HlmAvatarImports } from '@spartan-ng/helm/avatar';
+import { HlmAvatarImports } from '@spartan-ng/helm/avatar-next';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
-import { HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu';
+import { HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu-next';
 import { HlmItemImports } from '@spartan-ng/helm/item';
 import { SpartanTestShell } from '../../../../app/shared/test/test-shell';
 
@@ -38,13 +38,12 @@ export const routeMeta: RouteMeta = {
 	template: `
 		<spartan-test-shell>
 			<div class="flex min-h-64 w-full max-w-md flex-col items-center gap-6 p-4">
-				<button hlmBtn variant="outline" size="sm" [hlmDropdownMenuTrigger]="peopleTemplate" class="w-fit" align="end">
-					Select
-					<ng-icon name="lucideChevronDown" />
-				</button>
-
-				<ng-template #peopleTemplate>
-					<hlm-dropdown-menu class="w-48">
+				<ng-container hlmDropdownMenu align="end">
+					<button hlmBtn variant="outline" size="sm" hlmDropdownMenuTrigger class="w-fit">
+						Select
+						<ng-icon name="lucideChevronDown" />
+					</button>
+					<hlm-dropdown-menu-content class="w-48" *hlmDropdownMenuPortal>
 						@for (person of people; track person.email) {
 							<button hlmDropdownMenuItem class="w-full p-0">
 								<hlm-item size="xs" class="w-full p-2">
@@ -63,14 +62,14 @@ export const routeMeta: RouteMeta = {
 								</hlm-item>
 							</button>
 						}
-					</hlm-dropdown-menu>
-				</ng-template>
+					</hlm-dropdown-menu-content>
+				</ng-container>
 			</div>
 		</spartan-test-shell>
 	`,
 })
 export default class ItemDropdownTestPage {
-	protected people: any = [
+	protected readonly people = [
 		{
 			username: 'spartan-ng',
 			avatar: 'https://github.com/spartan-ng.png',

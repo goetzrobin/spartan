@@ -29,7 +29,7 @@ export const rule = ESLintUtils.RuleCreator(() => __filename)({
 		schema: [],
 		messages: {
 			rawUnit:
-				'"{{name}}" is typed as a raw number. Type a duration as BrnMs and a pixel offset as BrnPx (@spartan-ng/brain/core), built with brnMs() / brnPx().',
+				'"{{name}}" is typed as a raw number. A raw number does not say whether it holds milliseconds or pixels, so units can be mixed unseen. Fix: type it `BrnMs` or `BrnPx` from `@spartan-ng/brain/core` and build it with `brnMs()` / `brnPx()`.',
 		},
 	},
 	defaultOptions: [],

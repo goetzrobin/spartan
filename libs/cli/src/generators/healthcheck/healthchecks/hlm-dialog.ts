@@ -1,5 +1,5 @@
 import { visitNotIgnoredFiles } from '@nx/devkit';
-import migrateMenuGenerator, { ignoreFiles } from '../../migrate-dialog/generator';
+import migrateMenuGenerator, { brainPartsToMove, ignoreFiles } from '../../migrate-dialog/generator';
 import { HealthcheckSeverity, type Healthcheck } from '../healthchecks';
 
 export const helmDialogHealthcheck: Healthcheck = {
@@ -22,15 +22,9 @@ export const helmDialogHealthcheck: Healthcheck = {
 				return;
 			}
 
-			if (
-				contents.includes('brnAlertDialogTrigger') ||
-				contents.includes('brnDialogTrigger') ||
-				contents.includes('brnPopoverTrigger') ||
-				contents.includes('brn-popover') ||
-				contents.includes('brnSheetTrigger')
-			) {
+			if (brainPartsToMove(tree, file, contents).length > 0) {
 				failure(
-					`Please use the new helm directives for alert-dialog, dialog, popover or sheet.`,
+					`${file}: an alert-dialog, dialog, popover or sheet uses its old brain directives. The new helm directives replace them. Fix: accept the fix that \`nx g @spartan-ng/cli:healthcheck\` offers.`,
 					HealthcheckSeverity.Error,
 					true,
 				);

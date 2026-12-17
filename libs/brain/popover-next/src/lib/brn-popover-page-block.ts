@@ -1,9 +1,11 @@
 import { type Injector, NgZone, afterNextRender } from '@angular/core';
 import { autoUpdate } from '@floating-ui/dom';
+import { brnFiniteAnimations } from '@spartan-ng/brain/core';
 import { brnCutoutPath } from './brn-popover-cutout';
-import { brnLockPageScroll, brnMakeInert, brnRestoreInert, brnUnlockPageScroll } from './brn-popover-page-state';
+import { brnBlockOutside, brnLockPageScroll, brnUnblockOutside, brnUnlockPageScroll } from './brn-popover-page-state';
 import { BRN_POPOVER_SURFACE } from './brn-popover-positioning';
 import type { BrnScrollLockTiming } from './model/brn-popover-model';
+import { brnCoversViewport } from './model/brn-popover-scroll-lock';
 
 function topLevel(element: Element, body: HTMLElement): Element {
 	let own = element;
@@ -13,7 +15,6 @@ function topLevel(element: Element, body: HTMLElement): Element {
 
 export class BrnPageBlock {
 	private _scrollLocked = false;
-	private _madeInert: Element[] = [];
 	private _backdrop: HTMLElement | null = null;
 	private _lockWanted = false;
 	private _stopFollowing: (() => void) | null = null;
@@ -86,29 +87,28 @@ export class BrnPageBlock {
 		const backdrop = this._backdrop;
 		this._backdrop = null;
 		if (backdrop === null) return;
-		if (!backdrop.hasAttribute('data-open')) {
+		if (!backdrop.hasAttribute('data-open') || !backdrop.isConnected) {
 			backdrop.remove();
 			return;
 		}
 		backdrop.removeAttribute('data-open');
 		backdrop.setAttribute('data-closed', '');
-		const exits = backdrop.getAnimations().map((animation) => animation.finished);
+		const exits = brnFiniteAnimations(backdrop).map((animation) => animation.finished);
 		void Promise.allSettled(exits).then(() => {
 			backdrop.remove();
 		});
 	}
 
-	makeOutsideInert(): void {
+	makeOutsideInert(depth: () => number): void {
 		const content = this._content();
-		if (content === null || this._madeInert.length > 0) return;
-		const keep = [topLevel(content, this._document.body)];
+		if (content === null) return;
+		const keep: Element[] = [content];
 		if (this._backdrop !== null) keep.push(this._backdrop);
-		this._madeInert = brnMakeInert(this._document, keep);
+		brnBlockOutside(this._document, this, keep, depth);
 	}
 
 	restoreOutside(): void {
-		brnRestoreInert(this._document, this._madeInert);
-		this._madeInert = [];
+		brnUnblockOutside(this._document, this);
 	}
 
 	destroy(): void {
@@ -126,7 +126,9 @@ export class BrnPageBlock {
 	private _lockWhenCovering(): void {
 		const content = this._content();
 		if (!this._lockWanted || content === null) return;
-		if (content.getBoundingClientRect().width >= this._document.documentElement.clientWidth) this._lock();
+		if (brnCoversViewport(content.getBoundingClientRect().width, this._document.documentElement.clientWidth)) {
+			this._lock();
+		}
 	}
 
 	private _placeBackdrop(backdrop: HTMLElement, cutout: HTMLElement | null): void {

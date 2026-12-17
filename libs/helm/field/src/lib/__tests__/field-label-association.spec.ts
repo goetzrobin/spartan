@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, provideZonelessChangeDetection } from '@angular/core';
+import { itemsOf } from '@spartan-ng/brain/testing';
 import { HlmCheckbox } from '@spartan-ng/helm/checkbox';
 import { HlmSwitch } from '@spartan-ng/helm/switch';
 import { render } from '@testing-library/angular';
@@ -30,9 +31,11 @@ describe('HlmField label association', () => {
 
 		const checkbox = view.container.querySelector<HTMLButtonElement>('button[role="checkbox"]');
 		const switchButton = view.container.querySelector<HTMLButtonElement>('button[role="switch"]');
-		const [checkboxLabel, switchLabel] = [
-			...view.container.querySelectorAll<HTMLLabelElement>('label[data-slot="field-label"]'),
-		];
+		const [checkboxLabel, switchLabel] = itemsOf(
+			view.container.querySelectorAll<HTMLLabelElement>('label[data-slot="field-label"]'),
+			2,
+			`querySelectorAll('label[data-slot="field-label"]')`,
+		);
 
 		expect(checkbox?.id).toBeTruthy();
 		expect(switchButton?.id).toBeTruthy();

@@ -138,7 +138,7 @@ function blocks(nodes: readonly TmplAstNode[], data: PageData): string[] {
 		if (node instanceof TmplAstTemplate) return blocks(node.children, data);
 		if (node instanceof TmplAstIfBlock) return blocks(node.branches[0]?.children ?? [], data);
 		if (node instanceof TmplAstForLoopBlock) return blocks(node.children, data);
-		if (node instanceof TmplAstSwitchBlock) return blocks(node.cases[0]?.children ?? [], data);
+		if (node instanceof TmplAstSwitchBlock) return blocks(node.groups[0]?.children ?? [], data);
 		if (node instanceof TmplAstText) return [node.value.trim()].filter((text) => text !== '');
 		return [];
 	});

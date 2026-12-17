@@ -30,7 +30,7 @@ import { type BrnTooltipChangeDetails, BrnTooltip, BrnTooltipImports, createBrnT
 						Save
 					</button>
 				}
-				<span brnTooltipContent *brnTooltipPortal data-testid="content">Save the file</span>
+				<span brnTooltipPopup *brnTooltipPortal data-testid="content">Save the file</span>
 			</span>
 		</div>
 		<button data-testid="after">After</button>
@@ -42,6 +42,7 @@ class Host {
 	public readonly triggerDisabled = signal(false);
 	public readonly shown = signal(true);
 	public readonly keep = signal(false);
+	public readonly propagate = signal(false);
 	public readonly closeDelay = signal(0);
 	public readonly delay = signal(0);
 	public readonly details: string[] = [];
@@ -49,8 +50,9 @@ class Host {
 	public readonly completed: boolean[] = [];
 
 	public record(details: BrnTooltipChangeDetails): void {
-		this.details.push(`${details.open ? 'open' : 'close'} ${details.reason} ${details.trigger}`);
+		this.details.push(`${details.open ? 'open' : 'close'} ${details.reason} ${details.triggerId}`);
 		if (this.keep()) details.cancel();
+		if (this.propagate() && details.reason === 'escape-key') details.allowPropagation();
 	}
 }
 
@@ -68,9 +70,9 @@ class Host {
 				[handle]="handle"
 				defaultOpen
 				defaultTriggerId="one"
-				(openChangeDetails)="details.push($event.reason + ' ' + $event.trigger)"
+				(openChangeDetails)="details.push($event.reason + ' ' + $event.triggerId)"
 			>
-				<span brnTooltipContent *brnTooltipPortal data-testid="content">Text</span>
+				<span brnTooltipPopup *brnTooltipPortal data-testid="content">Text</span>
 			</span>
 		</div>
 	`,
@@ -172,6 +174,44 @@ describe('BrnTooltip that code opened', () => {
 		await settle(fixture, 20);
 		expect(find('content')).toBeNull();
 		expect(host.details).toEqual(['close escape-key save']);
+	});
+
+	async function escapeSeenByWindow(): Promise<{ readonly seen: readonly string[]; readonly stops: number }> {
+		const stopPropagation = vi.spyOn(Event.prototype, 'stopPropagation');
+		const seen: string[] = [];
+		const listener = (event: KeyboardEvent) => seen.push(event.key);
+		window.addEventListener('keydown', listener);
+		try {
+			await userEvent.keyboard('{Escape}');
+			await settle(fixture, 20);
+			return { seen, stops: stopPropagation.mock.calls.length };
+		} finally {
+			window.removeEventListener('keydown', listener);
+			stopPropagation.mockRestore();
+		}
+	}
+
+	it('stops the Escape that closes it from reaching listeners further up the page', async () => {
+		await settle(fixture);
+		const escape = await escapeSeenByWindow();
+		expect(find('content')).toBeNull();
+		expect(escape).toEqual({ seen: [], stops: 1 });
+	});
+
+	it('stops the Escape whose close was cancelled', async () => {
+		host.keep.set(true);
+		await settle(fixture);
+		const escape = await escapeSeenByWindow();
+		expect(find('content')).not.toBeNull();
+		expect(escape).toEqual({ seen: [], stops: 1 });
+	});
+
+	it('allowPropagation() prevents stopPropagation on Escape while still closing [tt-33]', async () => {
+		host.propagate.set(true);
+		await settle(fixture);
+		const escape = await escapeSeenByWindow();
+		expect(find('content')).toBeNull();
+		expect(escape).toEqual({ seen: ['Escape'], stops: 0 });
 	});
 
 	it('closes with the reason trigger-press when the trigger is pressed', async () => {

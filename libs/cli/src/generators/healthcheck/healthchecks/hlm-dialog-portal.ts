@@ -1,5 +1,5 @@
 import { visitNotIgnoredFiles } from '@nx/devkit';
-import migrateDialogPortalGenerator from '../../migrate-dialog-portal/generator';
+import migrateDialogPortalGenerator, { hasBrainTemplate } from '../../migrate-dialog-portal/generator';
 import { HealthcheckSeverity, type Healthcheck } from '../healthchecks';
 
 export const helmDialogPortalHealthcheck: Healthcheck = {
@@ -17,15 +17,9 @@ export const helmDialogPortalHealthcheck: Healthcheck = {
 				return;
 			}
 
-			if (
-				contents.includes('*brnDialogContent') ||
-				contents.includes('*brnAlertDialogContent') ||
-				contents.includes('*brnPopoverContent') ||
-				contents.includes('*brnSheetContent') ||
-				contents.includes('*brnNavigationMenuContent')
-			) {
+			if (hasBrainTemplate(tree, file, contents)) {
 				failure(
-					'Please use the new helm directives *hlm*Portal for alert-dialog, dialog, popover, sheet or navigation-menu.',
+					`${file}: an alert-dialog, dialog, popover, sheet or navigation-menu uses its old portal. The helm *hlm*Portal directives replace it. Fix: use the \`*hlm*Portal\` directive of the component, or accept the fix that \`nx g @spartan-ng/cli:healthcheck\` offers.`,
 					HealthcheckSeverity.Error,
 					true,
 				);

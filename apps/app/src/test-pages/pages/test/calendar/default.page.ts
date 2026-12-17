@@ -2,8 +2,9 @@
 // Do not edit. Change the story and re-run the tool.
 import type { RouteMeta } from '@analogjs/router';
 import { Component } from '@angular/core';
+import type { BrnCalendar } from '@spartan-ng/brain/calendar';
 import { HlmCalendar, HlmCalendarRange } from '@spartan-ng/helm/calendar';
-import { applyTestArgs } from '../../../../app/shared/test/test-args';
+import type { StoryArgs } from '../../../../app/shared/test/story-args';
 import { SpartanTestShell } from '../../../../app/shared/test/test-shell';
 
 export const routeMeta: RouteMeta = {
@@ -23,11 +24,7 @@ export const routeMeta: RouteMeta = {
 	`,
 })
 export default class CalendarDefaultTestPage {
-	protected date: any = new Date(2024, 5, 1);
-	protected min: any = new Date(2024, 4, 1);
-	protected max: any = new Date(2024, 6, 1);
-
-	constructor() {
-		applyTestArgs(this, ['date', 'min', 'max']);
-	}
+	public date: StoryArgs<BrnCalendar<Date>>['date'] = new Date(2024, 5, 1);
+	public min: StoryArgs<BrnCalendar<Date>>['min'] = new Date(2024, 4, 1);
+	public max: StoryArgs<BrnCalendar<Date>>['max'] = new Date(2024, 6, 1);
 }

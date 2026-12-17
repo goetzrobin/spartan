@@ -1,4 +1,5 @@
 import { BrnNavigationMenu } from './lib/brn-navigation-menu';
+import { BrnNavigationMenuContentElement } from './lib/brn-navigation-menu-content-element';
 import { BrnNavigationMenuContent, BrnNavigationMenuIcon, BrnNavigationMenuItem } from './lib/brn-navigation-menu-item';
 import { BrnNavigationMenuList } from './lib/brn-navigation-menu-list';
 import {
@@ -23,8 +24,11 @@ export {
 export {
 	BRN_NAVIGATION_MENU_DEFAULTS,
 	provideBrnNavigationMenuConfig,
+	provideBrnNavigationMenuConfigLayer,
 	type BrnNavigationMenuConfig,
+	type BrnNavigationMenuSettings,
 } from './lib/brn-navigation-menu-config';
+export { BrnNavigationMenuContentElement } from './lib/brn-navigation-menu-content-element';
 export {
 	BRN_NAVIGATION_MENU_PANEL,
 	BrnNavigationMenuContent,
@@ -50,9 +54,12 @@ export const BrnNavigationMenuImports = [
 	BrnNavigationMenuTrigger,
 	BrnNavigationMenuIcon,
 	BrnNavigationMenuContent,
+	BrnNavigationMenuContentElement,
 	BrnNavigationMenuPortal,
 	BrnNavigationMenuPopup,
 	BrnNavigationMenuViewport,
 	BrnNavigationMenuArrow,
 	BrnNavigationMenuLink,
 ] as const;
+
+export type { BrnPopoverChangeDetails as BrnNavigationMenuChangeDetails } from '@spartan-ng/brain/popover-next';

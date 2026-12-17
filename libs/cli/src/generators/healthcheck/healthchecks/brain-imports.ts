@@ -21,7 +21,7 @@ export const brainImportsHealthcheck: Healthcheck = {
 			for (const [importPath, brainPackage] of Object.entries(importMap)) {
 				if (contents.includes(importPath)) {
 					failure(
-						`The import ${importPath} is deprecated. Please use the ${brainPackage} package instead.`,
+						`${file}: the import ${importPath} is deprecated. Its code moved to the ${brainPackage} package. Fix: import from \`${brainPackage}\`, or accept the fix that \`nx g @spartan-ng/cli:healthcheck\` offers.`,
 						HealthcheckSeverity.Error,
 						true,
 					);

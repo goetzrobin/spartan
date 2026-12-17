@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, input, output, viewChild, viewChildren } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { BrnSelect } from '@spartan-ng/brain/select';
+import { itemAt, itemsOf } from '@spartan-ng/brain/testing';
 import { BrnCalendarCellButton } from '../brn-calendar-cell-button';
 import { BrnCalendarGrid } from '../brn-calendar-grid';
 import { BrnCalendarHeader } from '../brn-calendar-header';
@@ -88,7 +89,7 @@ describe('BrnCalendarRange numberOfMonths', () => {
 
 	it('marks days outside of the month they are rendered in [ngdp-6, ngdp-46]', async () => {
 		const fixture = await setup(new Date(2026, 10, 10));
-		const [november, december] = monthElements(fixture);
+		const [november, december] = itemsOf(monthElements(fixture), 2, 'monthElements(fixture)');
 
 		const outsideInNovember = november.querySelector('button[data-outside="true"]') as HTMLButtonElement;
 		expect(outsideInNovember).not.toBeNull();
@@ -241,7 +242,7 @@ describe('BrnCalendarRange numberOfMonths with month and year selects', () => {
 	it('keeps the selected month at the position of its select [ng-dp-28]', async () => {
 		const fixture = await setup();
 
-		fixture.componentInstance.monthSelects()[1].value.emit('Oct');
+		itemAt(fixture.componentInstance.monthSelects(), 1, 'fixture.componentInstance.monthSelects()').value.emit('Oct');
 		fixture.detectChanges();
 
 		expect(displayedMonths(fixture)).toEqual([
@@ -253,26 +254,30 @@ describe('BrnCalendarRange numberOfMonths with month and year selects', () => {
 	it('does not move the displayed months when the selected month is rejected [ng-dp-28]', async () => {
 		const fixture = await setup();
 
-		fixture.componentInstance.monthSelects()[1].value.emit('Sep');
+		itemAt(fixture.componentInstance.monthSelects(), 1, 'fixture.componentInstance.monthSelects()').value.emit('Sep');
 		fixture.detectChanges();
 
 		expect(displayedMonths(fixture)).toEqual([
 			[2026, 5],
 			[2026, 6],
 		]);
-		expect(fixture.componentInstance.monthSelects()[1].written).toBe('Jul');
+		expect(
+			itemAt(fixture.componentInstance.monthSelects(), 1, 'fixture.componentInstance.monthSelects()').written,
+		).toBe('Jul');
 	});
 
 	it('does not move the displayed months when the selected year is rejected [ng-dp-28]', async () => {
 		const fixture = await setup();
 
-		fixture.componentInstance.yearSelects()[1].value.emit(2027);
+		itemAt(fixture.componentInstance.yearSelects(), 1, 'fixture.componentInstance.yearSelects()').value.emit(2027);
 		fixture.detectChanges();
 
 		expect(displayedMonths(fixture)).toEqual([
 			[2026, 5],
 			[2026, 6],
 		]);
-		expect(fixture.componentInstance.yearSelects()[1].written).toBe(2026);
+		expect(itemAt(fixture.componentInstance.yearSelects(), 1, 'fixture.componentInstance.yearSelects()').written).toBe(
+			2026,
+		);
 	});
 });

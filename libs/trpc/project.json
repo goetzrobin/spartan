@@ -31,6 +31,13 @@
 			"options": {
 				"libName": "trpc"
 			}
+		},
+		"typecheck": {
+			"executor": "nx:run-commands",
+			"options": {
+				"commands": ["tsc -p libs/trpc/tsconfig.lib.json --noEmit"],
+				"parallel": false
+			}
 		}
 	}
 }

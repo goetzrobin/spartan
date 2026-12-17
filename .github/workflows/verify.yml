@@ -69,8 +69,8 @@ jobs:
         id: cache
         uses: actions/cache@v5
         with:
-          path: dist/apps/app/client
-          key: test-app-${{ matrix.mode }}-${{ runner.os }}-${{ hashFiles('libs/**', 'apps/app/**', 'pnpm-lock.yaml', 'package.json', 'tsconfig.base.json', 'nx.json', '.node-version') }}
+          path: dist/apps/app/analog/public
+          key: test-app-${{ matrix.mode }}-${{ runner.os }}-${{ hashFiles('libs/**', 'apps/app/**', 'apps/ui-e2e/src/**/*.hydration.spec.ts', 'pnpm-lock.yaml', 'package.json', 'tsconfig.base.json', 'nx.json', '.node-version') }}
       - uses: ./.github/actions/setup
         if: steps.cache.outputs.cache-hit != 'true'
       - name: Build the test pages
@@ -83,7 +83,7 @@ jobs:
         uses: actions/upload-artifact@v5
         with:
           name: test-app-${{ matrix.mode }}
-          path: dist/apps/app/client
+          path: dist/apps/app/analog/public
           retention-days: 1
 
   test:
@@ -114,7 +114,7 @@ jobs:
         uses: actions/download-artifact@v5
         with:
           name: test-app-${{ matrix.mode }}
-          path: dist/apps/app/client
+          path: dist/apps/app/analog/public
       - name: Verify
         run: pnpm verify $COMPONENTS ${PAGES:+--pages $PAGES} --prebuilt -- --shard=${{ matrix.shard }}/${{ needs.affected.outputs.total }}
       - name: Name the results after the shard

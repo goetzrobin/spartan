@@ -69,4 +69,24 @@ describe('HlmDialogService', () => {
 		await settled();
 		expect(closeButton()?.textContent).toContain('Dismiss');
 	});
+
+	it('runs change detection without NG0100 after the opened content registers its description [old-dlg-20]', async () => {
+		const application = TestBed.inject(ApplicationRef);
+		const errors: unknown[] = [];
+		const original = console.error;
+		console.error = (...args: unknown[]) => errors.push(...args);
+		try {
+			TestBed.inject(HlmDialogService).open(SelectUser, { context: { user: 'ada' } });
+			await settled();
+			expect(() => application.tick()).not.toThrow();
+			await settled();
+			expect(() => application.tick()).not.toThrow();
+		} finally {
+			console.error = original;
+		}
+		expect(errors.filter((error) => String(error).includes('NG0100'))).toEqual([]);
+		expect(dialog()?.getAttribute('aria-describedby')).toBe(
+			dialog()?.querySelector('[data-slot="dialog-description"]')?.id,
+		);
+	});
 });

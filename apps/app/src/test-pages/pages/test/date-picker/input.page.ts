@@ -4,9 +4,10 @@ import type { RouteMeta } from '@analogjs/router';
 import { Component } from '@angular/core';
 import { ReactiveFormsModule } from '@angular/forms';
 import { HlmButton } from '@spartan-ng/helm/button';
-import { HlmDatePickerImports } from '@spartan-ng/helm/date-picker';
+import { HlmDatePicker, HlmDatePickerImports } from '@spartan-ng/helm/date-picker';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
-import { applyTestArgs } from '../../../../app/shared/test/test-args';
+import type { StoryArgs } from '../../../../app/shared/test/story-args';
+import { applyTestArgs, oneOf } from '../../../../app/shared/test/test-args';
 import { SpartanTestShell } from '../../../../app/shared/test/test-shell';
 import { formatDate, formatInputDate, parseDate } from './date-picker.cases';
 
@@ -35,17 +36,19 @@ export const routeMeta: RouteMeta = {
 	`,
 })
 export default class DatePickerInputTestPage {
-	protected captionLayout: any = 'label';
-	protected minDate: any = new Date(2020, 4, 1);
-	protected maxDate: any = new Date(2030, 6, 1);
-	protected formatDate: any;
-	protected formatInputDate: any;
-	protected parseDate: any;
+	public captionLayout: StoryArgs<HlmDatePicker<Date>>['captionLayout'] = 'label';
+	public minDate: StoryArgs<HlmDatePicker<Date>>['minDate'] = new Date(2020, 4, 1);
+	public maxDate: StoryArgs<HlmDatePicker<Date>>['maxDate'] = new Date(2030, 6, 1);
+	private readonly _props = this._render(this);
+	protected readonly formatDate = this._props.formatDate;
+	protected readonly formatInputDate = this._props.formatInputDate;
+	protected readonly parseDate = this._props.parseDate;
 
-	constructor() {
-		applyTestArgs(this, ['captionLayout', 'minDate', 'maxDate']);
-		this.formatDate = formatDate;
-		this.formatInputDate = formatInputDate;
-		this.parseDate = parseDate;
+	/** The story's render function. It runs after the URL has set the args. */
+	private _render(page: DatePickerInputTestPage) {
+		applyTestArgs<DatePickerInputTestPage>(page, {
+			captionLayout: oneOf('dropdown', 'label', 'dropdown-months', 'dropdown-years'),
+		});
+		return { formatDate, formatInputDate, parseDate };
 	}
 }

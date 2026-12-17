@@ -100,6 +100,33 @@ export const routeMeta: RouteMeta = {
 
 			<p class="${hlmP}">Generate the components as a library or entrypoint.</p>
 
+			<h3 id="startedOn" spartanH4>startedOn</h3>
+
+			<p class="${hlmP}">
+				Written by the CLI, not by you, when it creates components.json in a workspace that starts on 2.0 or later. It
+				holds the major version, for example "2". The health check never runs its one-time rewrites of 1.x code in such
+				a workspace, including rewrites added in later releases, because its code was written for 2.0. When in doubt it
+				is not written: not when the installed &#64;spartan-ng/brain is 1.x or its version cannot be read, not when
+				components.json already holds a record of the CLI, and not when the project holds a helm file of a 1.x release.
+				It is still a guess for a 1.x workspace whose helm copies were all changed and whose brain was upgraded before
+				the CLI first created components.json: remove the key there, so the health check migrates the 1.x code.
+			</p>
+
+			<h3 id="appliedMigrations" spartanH4>appliedMigrations</h3>
+
+			<p class="${hlmP}">
+				Written by the CLI, not by you. In a workspace that comes from 1.x it lists the one-time rewrites of 1.x code
+				that the health check has run, so it does not rewrite code written afterwards for 2.0.
+			</p>
+
+			<h3 id="helmFiles" spartanH4>helmFiles</h3>
+
+			<p class="${hlmP}">
+				Written by the CLI. For every helm file it generated, a digest of what it wrote, so the health check can replace
+				a copy you did not change with a newer helm and keep, and report, one you did. Set a file to "custom" to keep
+				the CLI away from it.
+			</p>
+
 			<spartan-page-bottom-nav>
 				<spartan-page-bottom-nav-link href="theming" label="Theming" />
 				<spartan-page-bottom-nav-link direction="previous" href="installation" label="Installation" />

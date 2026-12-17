@@ -1,8 +1,8 @@
 import {
 	BrnAlertDialog,
 	BrnAlertDialogClose,
-	BrnAlertDialogContent,
 	BrnAlertDialogDescription,
+	BrnAlertDialogPopup,
 	BrnAlertDialogPortal,
 	BrnAlertDialogTitle,
 	BrnAlertDialogTrigger,
@@ -16,8 +16,8 @@ export {
 export {
 	BrnAlertDialog,
 	BrnAlertDialogClose,
-	BrnAlertDialogContent,
 	BrnAlertDialogDescription,
+	BrnAlertDialogPopup,
 	BrnAlertDialogPortal,
 	BrnAlertDialogTitle,
 	BrnAlertDialogTrigger,
@@ -29,9 +29,11 @@ export const BrnAlertDialogImports = [
 	BrnAlertDialog,
 	BrnAlertDialogTrigger,
 	BrnAlertDialogPortal,
-	BrnAlertDialogContent,
+	BrnAlertDialogPopup,
 	BrnAlertDialogClose,
 	BrnAlertDialogTitle,
 	BrnAlertDialogDescription,
 	BrnAlertDialogViewport,
 ] as const;
+
+export type { BrnPopoverChangeDetails as BrnAlertDialogChangeDetails } from '@spartan-ng/brain/popover-next';

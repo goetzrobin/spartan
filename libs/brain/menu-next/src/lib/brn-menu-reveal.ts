@@ -10,3 +10,11 @@ export function brnRevealInList(list: HTMLElement | null, element: HTMLElement):
 	);
 	if (next !== list.scrollTop) list.scrollTop = next;
 }
+
+export function brnVisible(element: HTMLElement): boolean {
+	return typeof element.checkVisibility !== 'function' || element.checkVisibility();
+}
+
+export function brnInDocumentOrder(a: { readonly element: HTMLElement }, b: { readonly element: HTMLElement }): number {
+	return a.element.compareDocumentPosition(b.element) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1;
+}

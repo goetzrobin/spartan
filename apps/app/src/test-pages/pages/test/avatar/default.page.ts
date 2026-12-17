@@ -23,10 +23,11 @@ export const routeMeta: RouteMeta = {
 	`,
 })
 export default class AvatarDefaultTestPage {
-	protected args: any;
+	private readonly _props = this._render(this);
+	protected readonly args = this._props.args;
 
-	constructor() {
-		const args = this as any;
-		this.args = args;
+	/** The story's render function. It runs after the URL has set the args. */
+	private _render(args: AvatarDefaultTestPage) {
+		return { args };
 	}
 }

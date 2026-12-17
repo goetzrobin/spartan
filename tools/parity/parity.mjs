@@ -9,7 +9,8 @@ const ROADMAP_FILE = 'tools/parity/roadmap.json';
 const TRACES_SUFFIX = '-traces.md';
 
 const LAYERS = ['model', 'tree', 'browser', 'unit', 'server'];
-const LIBRARIES = ['Base UI', 'ng-primitives', '1.x', 'own'];
+const THIRD_PARTY = 'shadcn third-party lib';
+const LIBRARIES = ['Base UI', 'ng-primitives', '1.x', THIRD_PARTY, 'own'];
 const MIGRATIONS_DIR = 'libs/cli/src/generators/healthcheck/migrations';
 const ID = '[a-z-]+-\\d+(?:-\\d+)?';
 const ITEM = new RegExp(`^\\d+\\. \`(${ID})\` \\*\\*(.+?)\\*\\*(?: \\(([^)]*)\\))?`);
@@ -17,9 +18,18 @@ const ANY_ITEM = new RegExp(`\\d+\\. \`${ID}\` \\*\\*`, 'g');
 const TAGS = new RegExp(`\\[((?:${ID})(?:, ${ID})*)\\]`, 'g');
 const SHARED = new RegExp(`^shared (?:([a-z-]+):)?(${ID})$`);
 const BREAKING = /^breaking ([a-z0-9-]+):([a-z0-9-]+)$/;
-const ID_SOURCE = /^- (Base UI|ng-primitives|1\.x)(?=[\s:,]).*?\bids\b(.*)$/i;
+const ID_SOURCE = /^- (Base UI|ng-primitives|1\.x|shadcn third-party lib)(?=[\s:,]).*?\bids\b(.*)$/i;
 const ID_PATTERN = /`([a-z-]+)-<n>`/g;
 const DECLARED = { covered: 'covered', gap: 'gap', 'missing feature': 'missing' };
+
+/** Every problem parity found, one fence message per line. */
+export class ParityError extends Error {
+	constructor(problems) {
+		super(problems.join('\n'));
+		this.name = 'ParityError';
+		this.problems = problems;
+	}
+}
 
 /**
  * Finds every inventory: `libs/brain/<dir>/parity/<name>-traces.md`. A primitive gets a scoreboard by
@@ -94,7 +104,11 @@ export function parseTraces(markdown) {
 	}
 	const written = markdown.match(ANY_ITEM)?.length ?? 0;
 	if (written !== traces.length) {
-		throw new Error(`${written - traces.length} trace items do not start their own line`);
+		throw new ParityError([
+			`${written - traces.length} trace items do not start their own line. ` +
+				'The parser reads one numbered item per line and would drop the rest. ' +
+				'Fix: start each numbered `<n>. ` item on a new line.',
+		]);
 	}
 	return traces;
 }
@@ -154,7 +168,14 @@ export function score(traces, tags, sharedDone = () => false) {
 	const known = new Set(traces.map((trace) => trace.id));
 	const unknown = tags.filter((tag) => !known.has(tag.id));
 	if (unknown.length > 0) {
-		throw new Error(`Unknown trace ids in tests: ${unknown.map((tag) => `${tag.id} (${tag.file})`).join(', ')}`);
+		throw new ParityError(
+			unknown.map(
+				(tag) =>
+					`${tag.file}: the test tags ${tag.id}, which the inventory does not have. ` +
+					'A tag that names no trace scores nothing. ' +
+					`Fix: correct the tag \`[${tag.id}]\`, or add the trace to the inventory.`,
+			),
+		);
 	}
 	return traces.map((trace) => {
 		const covered = new Set(tags.filter((tag) => tag.id === trace.id).map((tag) => tag.layer));
@@ -173,15 +194,29 @@ export function score(traces, tags, sharedDone = () => false) {
 function ownerOf(inventories, from, { component, id }) {
 	if (component !== undefined) {
 		if (inventories[component]?.traces.some((trace) => trace.id === id)) return component;
-		throw new Error(`${from} points to ${component}:${id}, which does not exist`);
+		throw new ParityError([
+			`${from} points to ${component}:${id}, which does not exist. ` +
+				'A shared trace is scored by the trace it points to. ' +
+				`Fix: correct the note \`shared ${component}:${id}\` to a trace of ${component}.`,
+		]);
 	}
 	const owners = Object.keys(inventories).filter(
 		(name) => name !== from.split(':')[0] && inventories[name].traces.some((trace) => trace.id === id),
 	);
 	if (owners.length === 1) return owners[0];
 	if (owners.includes('popover')) return 'popover';
-	if (owners.length === 0) throw new Error(`${from} points to ${id}, which no other inventory has`);
-	throw new Error(`${from} points to ${id}, which is in ${owners.join(', ')}. Write "shared <component>:${id}".`);
+	if (owners.length === 0) {
+		throw new ParityError([
+			`${from} points to ${id}, which no other inventory has. ` +
+				'A shared trace is scored by the trace it points to. ' +
+				`Fix: correct the note \`shared ${id}\` to name an existing trace.`,
+		]);
+	}
+	throw new ParityError([
+		`${from} points to ${id}, which is in ${owners.join(', ')}. ` +
+			'The pointer does not say which of them scores the trace. ' +
+			`Fix: write \`shared <component>:${id}\` with one of ${owners.join(', ')}.`,
+	]);
 }
 
 /**
@@ -190,6 +225,16 @@ function ownerOf(inventories, from, { component, id }) {
  */
 export function scoreAll(inventories) {
 	const done = new Map();
+	const problems = new Set();
+	const follow = (key, shared, path) => {
+		try {
+			return isDone(ownerOf(inventories, key, shared.shared), shared.shared.id, path);
+		} catch (error) {
+			if (!(error instanceof ParityError)) throw error;
+			for (const problem of error.problems) problems.add(problem);
+			return false;
+		}
+	};
 	const isDone = (name, id, path) => {
 		const key = `${name}:${id}`;
 		if (done.has(key)) return done.get(key);
@@ -199,17 +244,19 @@ export function scoreAll(inventories) {
 		const [result] = score(
 			[trace],
 			tags.filter((tag) => tag.id === id),
-			(shared) => isDone(ownerOf(inventories, key, shared.shared), shared.shared.id, [...path, key]),
+			(shared) => follow(key, shared, [...path, key]),
 		);
 		done.set(key, result.result === 'done');
 		return done.get(key);
 	};
-	return Object.fromEntries(
+	const results = Object.fromEntries(
 		Object.entries(inventories).map(([name, { traces, tags }]) => [
 			name,
 			score(traces, tags, (trace) => isDone(name, trace.id, [])),
 		]),
 	);
+	if (problems.size > 0) throw new ParityError([...problems]);
+	return results;
 }
 
 /** The row ids of each 1.x migration file, `{ 'popover-1x': Set }`, read from `MIGRATIONS_DIR`. */
@@ -244,25 +291,48 @@ export function checkLegacy(results, prefixes, migrations, root = ROOT) {
 		const legacy = libraryOf(result.id, prefixes) === '1.x';
 		if (result.status === 'breaking') {
 			const { file, row } = result.breaking;
-			if (!legacy) errors.push(`${result.id} says breaking, but only a 1.x trace can`);
-			else if (!migrations[file]?.has(row))
-				errors.push(`${result.id} says breaking ${file}:${row}, which no migration row has`);
+			if (!legacy) {
+				errors.push(
+					`${result.id} says breaking, but it is not a 1.x trace. ` +
+						'Only a 1.x test can be closed by a breaking change with a migration row. ' +
+						'Fix: remove the `breaking` note, or cover the trace with a test.',
+				);
+			} else if (!migrations[file]?.has(row)) {
+				errors.push(
+					`${result.id} says breaking ${file}:${row}, which no migration row has. ` +
+						'A breaking change closes a 1.x trace only with a row users can read. ' +
+						`Fix: add the row \`${row}\` to \`${MIGRATIONS_DIR}/${file}.json\`, or correct the note.`,
+				);
+			}
 		}
 		if (!legacy || result.result === 'out') continue;
 		const file = legacyFile(result);
 		if (file === undefined) {
-			errors.push(`${result.id} is a 1.x trace, so it needs a subsection naming its spec file`);
+			errors.push(
+				`${result.id} is a 1.x trace outside a subsection naming its spec file. ` +
+					'Parity checks a 1.x trace against the spec file it came from. ' +
+					'Fix: move it under a `### <path>.spec.ts` subsection.',
+			);
 			continue;
 		}
 		const absolute = path.join(root, file);
 		if (!existsSync(absolute)) {
-			if (result.result !== 'done')
-				errors.push(`${file} was deleted, but its 1.x trace ${result.id} is ${result.result}`);
+			if (result.result !== 'done') {
+				errors.push(
+					`${file} was deleted, but its 1.x trace ${result.id} is ${result.result}. ` +
+						'A 1.x test may only go once the rewrite covers it or a migration row records it. ' +
+						`Fix: restore \`${file}\`, or close ${result.id} with a test or a \`breaking\` note.`,
+				);
+			}
 			continue;
 		}
 		const title = result.title.replace(/\\([*_`\\])/g, '$1');
 		if (!readFileSync(absolute, 'utf8').includes(title))
-			warnings.push(`${result.id}: ${file} no longer has "${title}"`);
+			warnings.push(
+				`${result.id}: ${file} no longer has a test titled "${title}". ` +
+					'The trace names a 1.x test that was renamed or removed. ' +
+					`Fix: update the title of \`${result.id}\` in the inventory to the test's current title.`,
+			);
 	}
 	return { errors, warnings };
 }
@@ -271,11 +341,19 @@ export function checkLegacy(results, prefixes, migrations, root = ROOT) {
 export function drift(results) {
 	return results.flatMap((result) => {
 		if (result.declared === 'covered' && result.result !== 'done') {
-			return [`${result.id} says covered, but its tagged tests leave it ${result.result}`];
+			return [
+				`${result.id} says covered, but its tagged tests leave it ${result.result}. ` +
+					'A note that disagrees with the tests misleads whoever reads the inventory. ' +
+					`Fix: tag the test that covers it with \`[${result.id}]\`, or drop "covered" from its note.`,
+			];
 		}
 		if (result.declared !== undefined && result.declared !== 'covered' && result.result === 'done') {
 			const word = result.declared === 'missing' ? 'missing feature' : result.declared;
-			return [`${result.id} says ${word}, but a tagged test covers it`];
+			return [
+				`${result.id} says ${word}, but a tagged test covers it. ` +
+					'A note that disagrees with the tests misleads whoever reads the inventory. ' +
+					`Fix: drop "${word}" from the note of \`${result.id}\`.`,
+			];
 		}
 		return [];
 	});
@@ -316,8 +394,17 @@ function libraryCell(library) {
 
 function libraryColumn(row, summary, name) {
 	if ((row.notApplicable ?? []).includes(name)) return 'not applicable';
-	if (name === '1.x' && summary?.libraries[name] === undefined) return row.step === undefined ? '-' : 'unknown';
-	return summary === undefined ? 'unknown' : libraryCell(summary.libraries[name]);
+	if (name === '1.x' && summary?.libraries[name] === undefined) return 'unknown';
+	if (summary === undefined) return 'unknown';
+	const library = summary.libraries[name];
+	if (row.unbuilt !== true || library === undefined) return libraryCell(library);
+	return libraryCell({ ...library, done: 0, open: library.total });
+}
+
+function thirdPartyColumn(row, summary) {
+	if (row.thirdParty === undefined) return '-';
+	const library = summary?.libraries[THIRD_PARTY];
+	return library === undefined ? row.thirdParty : `${row.thirdParty}: ${libraryCell(library)}`;
 }
 
 function table({ areas, total, libraries }) {
@@ -347,7 +434,10 @@ function pad(rows) {
 /**
  * Renders PARITY.md. `roadmap` is the rows of roadmap.json; `summaries` is `{ inventory: summarize() }`
  * for the inventories that exist. A row without one shows `unknown`; a library named in the row's
- * `notApplicable` list shows `not applicable`, for a primitive that library does not have.
+ * `notApplicable` list shows `not applicable`, for a primitive that library does not have. `own` in that
+ * list leaves out the own-traces note, for a row that shares an inventory with another row. `unbuilt`
+ * counts every trace of the row as open, for a primitive that does not exist yet and borrows the inventory
+ * of another one, whose tests would otherwise be scored as its own.
  */
 export function renderMap(roadmap, summaries) {
 	const rows = roadmap.map((row) => {
@@ -355,7 +445,8 @@ export function renderMap(roadmap, summaries) {
 		const notes = [];
 		if (summary !== undefined) {
 			const own = summary.libraries.own;
-			if (own !== undefined && own.total > 0) notes.push(`own traces: ${libraryCell(own)}`);
+			const ownApplies = !(row.notApplicable ?? []).includes('own');
+			if (own !== undefined && own.total > 0 && ownApplies) notes.push(`own traces: ${libraryCell(own)}`);
 			if (summary.total.waits > 0) notes.push(`${summary.total.waits} wait for another rewrite`);
 		} else if (row.inventory !== undefined) {
 			notes.push('no inventory yet');
@@ -368,7 +459,7 @@ export function renderMap(roadmap, summaries) {
 			libraryColumn(row, summary, 'Base UI'),
 			libraryColumn(row, summary, 'ng-primitives'),
 			libraryColumn(row, summary, '1.x'),
-			row.thirdParty ?? '-',
+			thirdPartyColumn(row, summary),
 			notes.join('; ') || '-',
 		];
 	});
@@ -386,33 +477,55 @@ export function renderMap(roadmap, summaries) {
 		'do not have. Tests of React itself and traces that wait for another rewrite are not in the total.',
 		'`unknown` means nobody has listed the upstream tests for that primitive yet.',
 		'',
-		'The 1.x column lists our own 1.x tests for a primitive that gets rewritten: each is done when a test of the',
-		'rewrite covers it or when it is a breaking change with a row in the 1.x migration. `-` means the primitive',
-		'keeps its 1.x code and tests.',
+		'The 1.x column lists our own 1.x tests of a primitive. Every primitive gets rewritten, so each is done when a',
+		'test of the rewrite covers it or when it is a breaking change with a row in the 1.x migration; until the',
+		'rewrite exists, all of them are open. `unknown` in this column means nobody has listed the 1.x tests yet.',
 		'',
 		...pad([header, ...rows]),
 		'',
 	].join('\n');
 }
 
+/** Runs `step`, and adds the problems of a `ParityError` it throws, each after `where`. */
+function collect(problems, where, step) {
+	try {
+		return step();
+	} catch (error) {
+		if (!(error instanceof ParityError)) throw error;
+		problems.push(...error.problems.map((problem) => `${where}: ${problem}`));
+		return undefined;
+	}
+}
+
+/**
+ * Reads and scores every inventory. Throws a `ParityError` that lists every problem of every
+ * inventory; problems that only show once the inventories parse are listed once they do.
+ */
 export function load(root = ROOT) {
 	const components = discoverComponents(root);
 	const inventories = {};
 	const prefixes = {};
+	const problems = [];
 	for (const [name, component] of Object.entries(components)) {
 		const markdown = readFileSync(path.join(root, component.traces), 'utf8');
 		prefixes[name] = parseIdSources(markdown);
 		const files = component.specs.flatMap((dir) => specFiles(path.join(root, dir)));
-		inventories[name] = { traces: parseTraces(markdown), tags: collectTags(files) };
+		const traces = collect(problems, component.traces, () => parseTraces(markdown));
+		if (traces === undefined) continue;
+		const tags = collectTags(files).map((tag) => ({ ...tag, file: path.relative(root, tag.file) }));
+		collect(problems, name, () => score(traces, tags));
+		inventories[name] = { traces, tags };
 	}
+	if (problems.length > 0) throw new ParityError(problems);
 	const results = scoreAll(inventories);
 	const migrations = readMigrations(root);
 	const warnings = {};
-	for (const name of Object.keys(components)) {
+	for (const [name, component] of Object.entries(components)) {
 		const legacy = checkLegacy(results[name], prefixes[name], migrations, root);
-		if (legacy.errors.length > 0) throw new Error(`${name}: ${legacy.errors.join('; ')}`);
+		problems.push(...legacy.errors.map((error) => `${component.traces}: ${error}`));
 		warnings[name] = legacy.warnings;
 	}
+	if (problems.length > 0) throw new ParityError(problems);
 	const summaries = Object.fromEntries(
 		Object.keys(components).map((name) => [name, summarize(results[name], prefixes[name])]),
 	);
@@ -426,20 +539,45 @@ function checkBaseline(name, component, done, update) {
 		return true;
 	}
 	const baseline = existsSync(baselineFile) ? JSON.parse(readFileSync(baselineFile, 'utf8')) : { done: 0 };
-	if (done < baseline.done) {
-		console.error(`parity: ${name} went down from ${baseline.done} to ${done} traces done.`);
-		return false;
-	}
-	if (done > baseline.done) {
-		console.error(`parity: ${name} went up to ${done}. Run with --update to record it.`);
+	if (done !== baseline.done) {
+		console.error(MESSAGES.baseline(name, component.baseline, baseline.done, done));
 		return false;
 	}
 	return true;
 }
 
+/** The messages `main` prints when it refuses. */
+export const MESSAGES = {
+	baseline: (name, file, recorded, done) =>
+		done < recorded
+			? `parity: ${name} went down from ${recorded} to ${done} traces done. ` +
+				'A trace that was done lost its test or its note. ' +
+				`Fix: restore the test, or see which trace changed with \`pnpm parity ${name}\`.`
+			: `parity: ${name} went up from ${recorded} to ${done} traces done. ` +
+				'The baseline records the score, so a change in it is committed on purpose. ' +
+				`Fix: run \`pnpm parity ${name} --update\` and commit \`${file}\`.`,
+	staleMap: () =>
+		`parity: ${MAP_FILE} is stale. It is generated from the inventories and \`${ROADMAP_FILE}\`. ` +
+		`Fix: run \`pnpm parity --map\` and commit \`${MAP_FILE}\`.`,
+	unknownComponent: (requested, known) =>
+		`parity: "${requested}" has no inventory. ` +
+		'Only a component with a `libs/brain/*/parity/*-traces.md` file has a score. ' +
+		`Fix: run \`pnpm parity <component>\` with one of ${known.join(', ')}.`,
+};
+
+function loadOrExit() {
+	try {
+		return load();
+	} catch (error) {
+		if (!(error instanceof ParityError)) throw error;
+		for (const problem of error.problems) console.error(`parity: ${problem}`);
+		process.exit(1);
+	}
+}
+
 function main() {
 	const args = process.argv.slice(2);
-	const { components, results, summaries, warnings } = load();
+	const { components, results, summaries, warnings } = loadOrExit();
 	const check = args.includes('--check');
 	const update = args.includes('--update');
 
@@ -453,7 +591,7 @@ function main() {
 			return;
 		}
 		if (!existsSync(file) || readFileSync(file, 'utf8') !== map) {
-			console.error(`parity: ${MAP_FILE} is stale. Run \`pnpm parity --map\` and commit it.`);
+			console.error(MESSAGES.staleMap());
 			process.exit(1);
 		}
 		return;
@@ -462,7 +600,8 @@ function main() {
 	const all = args.includes('--all');
 	const requested = args.find((arg) => !arg.startsWith('--')) ?? 'popover';
 	if (!all && components[requested] === undefined) {
-		throw new Error(`Unknown component "${requested}". Known: ${Object.keys(components).join(', ')}`);
+		console.error(MESSAGES.unknownComponent(requested, Object.keys(components)));
+		process.exit(2);
 	}
 	const names = all ? Object.keys(components) : [requested];
 	if (args.includes('--json')) {

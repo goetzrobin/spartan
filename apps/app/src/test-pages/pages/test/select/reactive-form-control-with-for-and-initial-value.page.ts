@@ -10,8 +10,10 @@ import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmLabel } from '@spartan-ng/helm/label';
 import { HlmSelectImports } from '@spartan-ng/helm/select';
-import { applyTestArgs } from '../../../../app/shared/test/test-args';
+import type { StoryArgs } from '../../../../app/shared/test/story-args';
+import { applyTestArgs, booleanArg, textArg } from '../../../../app/shared/test/test-args';
 import { SpartanTestShell } from '../../../../app/shared/test/test-shell';
+import { BrnSelectStoryArgs } from './select.cases';
 
 export const routeMeta: RouteMeta = {
 	title: 'Test: select / reactive-form-control-with-for-and-initial-value',
@@ -60,24 +62,31 @@ export const routeMeta: RouteMeta = {
 	`,
 })
 export default class SelectReactiveFormControlWithForAndInitialValueTestPage {
-	protected disabled: any = false;
-	protected value: any = 'apple';
-	protected placeholder: any = 'Select an option';
-	protected fruitGroup: any;
-	protected options: any;
+	public disabled: StoryArgs<BrnSelectStoryArgs>['disabled'] = false;
+	public value: StoryArgs<BrnSelectStoryArgs>['value'] = 'apple';
+	public placeholder: StoryArgs<BrnSelectStoryArgs>['placeholder'] = 'Select an option';
+	private readonly _props = this._render(this);
+	protected readonly fruitGroup = this._props.fruitGroup;
+	protected readonly options = this._props.options;
 
-	constructor() {
-		applyTestArgs(this, ['disabled', 'value', 'placeholder']);
-		const args = this as any;
-		this.fruitGroup = new FormGroup({
-			fruit: new FormControl(args.value || null, { validators: Validators.required }),
+	/** The story's render function. It runs after the URL has set the args. */
+	private _render(args: SelectReactiveFormControlWithForAndInitialValueTestPage) {
+		applyTestArgs<SelectReactiveFormControlWithForAndInitialValueTestPage>(args, {
+			disabled: booleanArg,
+			value: textArg,
+			placeholder: textArg,
 		});
-		this.options = [
-			{ value: 'apple', label: 'Apple' },
-			{ value: 'banana', label: 'Banana' },
-			{ value: 'blueberry', label: 'Blueberry' },
-			{ value: 'grapes', label: 'Grapes' },
-			{ value: 'pineapple', label: 'Pineapple' },
-		];
+		return {
+			fruitGroup: new FormGroup({
+				fruit: new FormControl(args.value || null, { validators: Validators.required }),
+			}),
+			options: [
+				{ value: 'apple', label: 'Apple' },
+				{ value: 'banana', label: 'Banana' },
+				{ value: 'blueberry', label: 'Blueberry' },
+				{ value: 'grapes', label: 'Grapes' },
+				{ value: 'pineapple', label: 'Pineapple' },
+			],
+		};
 	}
 }

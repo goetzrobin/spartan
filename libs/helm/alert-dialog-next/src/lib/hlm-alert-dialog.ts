@@ -1,15 +1,15 @@
 import { Directive, input } from '@angular/core';
 import {
 	BrnAlertDialog,
-	BrnAlertDialogContent,
+	BrnAlertDialogPopup,
 	BrnAlertDialogTrigger,
 	provideBrnAlertDialogBackdrop,
 } from '@spartan-ng/brain/alert-dialog-next';
-import { BrnPopoverPortal } from '@spartan-ng/brain/popover-next';
+import { BrnPopoverPortal, provideBrnPopoverFamily } from '@spartan-ng/brain/popover-next';
 import { classes } from '@spartan-ng/helm/utils';
 
 @Directive({
-	selector: '[hlmAlertDialog]',
+	selector: '[hlmAlertDialog],hlm-alert-dialog',
 	exportAs: 'hlmAlertDialog',
 	providers: [provideBrnAlertDialogBackdrop('spartan-alert-dialog-overlay fixed inset-0 isolate z-50')],
 	hostDirectives: [{ directive: BrnAlertDialog, inputs: ['initialFocus'] }],
@@ -27,12 +27,14 @@ export class HlmAlertDialogTrigger {}
 @Directive({
 	selector: '[hlmAlertDialogPortal]',
 	exportAs: 'hlmAlertDialogPortal',
+	providers: [provideBrnPopoverFamily('brnAlertDialog')],
 	hostDirectives: [
 		{
 			directive: BrnPopoverPortal,
 			inputs: [
 				'brnPopoverPortalContext: hlmAlertDialogPortalContext',
 				'brnPopoverPortalHandle: hlmAlertDialogPortalHandle',
+				'brnPopoverPortalContainer: hlmAlertDialogPortalContainer',
 			],
 		},
 	],
@@ -42,7 +44,7 @@ export class HlmAlertDialogPortal {}
 @Directive({
 	selector: '[hlmAlertDialogContent],hlm-alert-dialog-content',
 	exportAs: 'hlmAlertDialogContent',
-	hostDirectives: [BrnAlertDialogContent],
+	hostDirectives: [BrnAlertDialogPopup],
 	host: {
 		'data-slot': 'alert-dialog-content',
 		'[attr.data-size]': 'size()',

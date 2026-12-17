@@ -5,12 +5,12 @@ import { JsonPipe } from '@angular/common';
 import { Component } from '@angular/core';
 import { ReactiveFormsModule } from '@angular/forms';
 import { HlmButton } from '@spartan-ng/helm/button';
-import { HlmCheckbox } from '@spartan-ng/helm/checkbox';
+import { HlmCheckbox } from '@spartan-ng/helm/checkbox-next';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
-import { HlmRadioGroupImports } from '@spartan-ng/helm/radio-group';
+import { HlmRadioGroupImports } from '@spartan-ng/helm/radio-group-next';
 import { HlmSelectImports } from '@spartan-ng/helm/select';
-import { HlmSwitch } from '@spartan-ng/helm/switch';
+import { HlmSwitch } from '@spartan-ng/helm/switch-next';
 import { HlmTextarea } from '@spartan-ng/helm/textarea';
 import { SpartanTestShell } from '../../../../app/shared/test/test-shell';
 
@@ -109,7 +109,7 @@ export const routeMeta: RouteMeta = {
 							<p hlmFieldDescription>The billing address associated with your payment method</p>
 							<div hlmFieldGroup>
 								<div hlmField orientation="horizontal">
-									<hlm-checkbox inputId="field-complex-billing-address" [checked]="true" />
+									<hlm-checkbox id="field-complex-billing-address" defaultChecked />
 									<label hlmFieldLabel for="field-complex-billing-address">Same as shipping address.</label>
 								</div>
 							</div>

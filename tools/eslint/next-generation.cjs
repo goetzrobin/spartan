@@ -33,4 +33,9 @@ module.exports = [
 			],
 		},
 	},
+	{
+		files: ['**/*.ts'],
+		ignores: ['**/*.spec.ts'],
+		rules: { '@nx/workspace-popover-no-position-options': 'error' },
+	},
 ];

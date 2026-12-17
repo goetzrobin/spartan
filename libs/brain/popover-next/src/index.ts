@@ -1,8 +1,10 @@
 import { BrnPopover } from './lib/brn-popover';
 import { BrnPopoverArrow } from './lib/brn-popover-arrow';
-import { BrnPopoverClose, BrnPopoverContent, BrnPopoverDescription, BrnPopoverTitle } from './lib/brn-popover-parts';
+import { BrnPopoverClose, BrnPopoverDescription, BrnPopoverPopup, BrnPopoverTitle } from './lib/brn-popover-parts';
 import { BrnPopoverPortal } from './lib/brn-popover-portal';
+import { BrnPopoverRoot } from './lib/brn-popover-root';
 import { BrnPopoverTrigger } from './lib/brn-popover-trigger';
+import { BrnPopoverViewport, BrnPopoverViewportContent } from './lib/brn-popover-viewport';
 
 export { BrnPopover } from './lib/brn-popover';
 export type {
@@ -14,53 +16,94 @@ export type {
 	BrnPopoverPortalContext,
 } from './lib/brn-popover-api';
 export { BrnPopoverArrow } from './lib/brn-popover-arrow';
-export { BrnPopoverHandle, createBrnPopoverHandle } from './lib/brn-popover-handle';
-export { BrnPopoverClose, BrnPopoverContent, BrnPopoverDescription, BrnPopoverTitle } from './lib/brn-popover-parts';
-export { BrnPopoverPortal } from './lib/brn-popover-portal';
-export { BrnPopoverTrigger } from './lib/brn-popover-trigger';
-export { injectBrnPopover, type InjectBrnPopoverConfig } from './lib/inject-brn-popover';
+export { BrnIsolateForm, BrnJoinForm, provideBrnPopoverFormIsolation } from './lib/brn-popover-forms';
+export { BrnPopoverHandle, createBrnPopoverHandle, type BrnHandleRegistration } from './lib/brn-popover-handle';
+export { BrnPopoverClose, BrnPopoverDescription, BrnPopoverPopup, BrnPopoverTitle } from './lib/brn-popover-parts';
+export { BrnPopoverPopupBase } from './lib/brn-popover-popup-base';
+export { BRN_POPOVER_CONTAINER, BrnPopoverPortal } from './lib/brn-popover-portal';
+export {
+	BRN_POPOVER_POSITIONER_CLASS,
+	injectBrnPopoverPositionerClass,
+	provideBrnPopoverPositionerClass,
+} from './lib/brn-popover-positioner-class';
+export {
+	BrnPopoverTrigger,
+	brnRegisteredId,
+	brnRegisteredOwner,
+	brnUnregister,
+	type BrnTriggerRegistration,
+} from './lib/brn-popover-trigger';
+export {
+	BrnPopoverViewport,
+	BrnPopoverViewportContent,
+	type BrnPopoverViewportNodes,
+} from './lib/brn-popover-viewport';
+export {
+	injectBrnPopover,
+	injectBrnPopoverWithPosition,
+	type BrnPopoverPosition,
+	type BrnPopoverPositionKey,
+	type InjectBrnPopoverConfig,
+} from './lib/inject-brn-popover';
+export type { BrnFocusable, BrnPressedControl } from './lib/model/brn-popover-focus-model';
 export type {
 	BrnDismissReason,
 	BrnFocusDestination,
+	BrnFocusWhen,
+	BrnHoverExitCommand,
 	BrnHoverVia,
 	BrnOwnerRemoved,
+	BrnPopoverChangeReason,
 	BrnPopoverOpenedBy,
-	BrnPopoverReason,
 	BrnPopoverState,
 	BrnPressInput,
 	BrnReleaseTiming,
 	BrnTriggerPress,
 } from './lib/model/brn-popover-model';
+export type { BrnPopoverFinalFocus } from './lib/model/brn-popover-step-model';
+export { brnPressedControlOn } from './lib/overlay-tree/brn-overlay-press';
+export { brnPhysicalSide } from './lib/positioning/brn-placement';
 export type {
 	BrnAlign,
 	BrnAlignCollision,
+	BrnFallbackAxisSide,
+	BrnLogicalSide,
+	BrnOffset,
+	BrnOffsetData,
 	BrnPlacement,
 	BrnSide,
 	BrnSideCollision,
+	BrnSideSetting,
 } from './lib/positioning/brn-placement';
 export {
 	BRN_POPOVER_DEFAULTS,
 	provideBrnPopoverConfig,
+	provideBrnPopoverConfigLayer,
+	type BrnPopoverConfig,
 	type BrnPopoverOptions,
 	type BrnPopoverSetting,
-	type BrnPopoverSettings,
 	type BrnScrollBehavior,
 } from './lib/settings/brn-popover-settings';
 
 export const BrnPopoverImports = [
 	BrnPopover,
+	BrnPopoverRoot,
 	BrnPopoverTrigger,
 	BrnPopoverPortal,
-	BrnPopoverContent,
+	BrnPopoverPopup,
 	BrnPopoverClose,
 	BrnPopoverTitle,
 	BrnPopoverDescription,
 	BrnPopoverArrow,
+	BrnPopoverViewport,
+	BrnPopoverViewportContent,
 ] as const;
 
-export type { BrnPopoverAnnouncement, BrnPopoverBehavior } from './lib/brn-popover-behavior';
+export { BRN_POPOVER_ANCHOR_SOURCE, type BrnPopoverAnchorSource } from './lib/brn-popover-anchor-source';
+export type { BrnPopoverAnnouncement, BrnPopoverBehavior, BrnPopoverOwnerChange } from './lib/brn-popover-behavior';
 export { BrnPopoverIds } from './lib/brn-popover-ids';
-export { brnMilliseconds, brnPressInput } from './lib/brn-popover-inputs';
+export { brnMilliseconds, brnOptionalMilliseconds, brnPressInput } from './lib/brn-popover-inputs';
+export { injectBrnPopoverInstantRule, provideBrnPopoverInstantRule } from './lib/brn-popover-instant-rule';
 export {
 	provideBrnPopoverObserver,
 	type BrnPopoverObserver,
@@ -68,7 +111,36 @@ export {
 	type BrnPopoverTransition,
 } from './lib/brn-popover-observer';
 export { provideBrnPopoverFamily } from './lib/brn-popover-parent';
-export { BRN_POPOVER_MODAL, BRN_POPOVER_SURFACE, type BrnPopoverSurface } from './lib/brn-popover-positioning';
+export {
+	BRN_POPOVER_PORTAL_OWNER,
+	provideBrnPopoverPortalOwner,
+	type BrnPortalOwnerRole,
+} from './lib/brn-popover-portal-owner';
+export {
+	BRN_POPOVER_ADAPTIVE_ORIGIN,
+	BRN_POPOVER_MODAL,
+	BRN_POPOVER_SURFACE,
+	type BrnPopoverSurface,
+} from './lib/brn-popover-positioning';
+export { BrnPopoverRoot } from './lib/brn-popover-root';
+export type { BrnPopoverSizedViewport, BrnPopoverSizer } from './lib/brn-popover-sizer';
+export { brnTabbables } from './lib/brn-popover-tabbables';
 export { brnPointAnchor, type BrnAnchor, type BrnVirtualAnchor } from './lib/brn-popover-virtual-anchor';
 export { brnPopoverInstant, brnPopoverPresent, type BrnPopoverInstant } from './lib/model/brn-popover-derived';
-export { toBrnTriggerId, type BrnTriggerId } from './lib/model/brn-popover-model';
+export { brnInlinePopup, type BrnInlinePopup } from './lib/model/brn-popover-inline';
+export {
+	toBrnTriggerId,
+	type BrnInstantRule,
+	type BrnPopoverCommand,
+	type BrnPressAction,
+	type BrnTriggerId,
+} from './lib/model/brn-popover-model';
+export { BRN_POPOVER_AUTO_RESIZE, BRN_POPOVER_FIXED_SIZE } from './lib/model/brn-popover-size';
+export type {
+	BrnPopoverSizeBox,
+	BrnPopoverSizeContext,
+	BrnPopoverSizeEvent,
+	BrnPopoverSizeOutsideEvent,
+} from './lib/model/brn-popover-size';
+export type { BrnOverlayOrigin } from './lib/overlay-tree/brn-overlay-registration';
+export { BrnOverlayTree } from './lib/overlay-tree/brn-overlay-tree';

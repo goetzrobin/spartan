@@ -9,19 +9,19 @@ import { BrnDialogImports } from '../../index';
 	template: `
 		<ng-container brnPopover>
 			<button brnPopoverTrigger id="popover-container-trigger">Popover on a container</button>
-			<div brnPopoverContent *brnPopoverPortal id="popover-container-content">Popover opened</div>
+			<div brnPopoverPopup *brnPopoverPortal id="popover-container-content">Popover opened</div>
 		</ng-container>
 		<span brnPopover>
 			<button brnPopoverTrigger id="popover-span-trigger">Popover on a span</button>
-			<div brnPopoverContent *brnPopoverPortal id="popover-span-content">Popover opened</div>
+			<div brnPopoverPopup *brnPopoverPortal id="popover-span-content">Popover opened</div>
 		</span>
 		<ng-container brnDialog>
 			<button brnDialogTrigger id="dialog-container-trigger">Dialog on a container</button>
-			<div brnDialogContent *brnDialogPortal id="dialog-container-content">Dialog opened</div>
+			<div brnDialogPopup *brnDialogPortal id="dialog-container-content">Dialog opened</div>
 		</ng-container>
 		<span brnDialog>
 			<button brnDialogTrigger id="dialog-span-trigger">Dialog on a span</button>
-			<div brnDialogContent *brnDialogPortal id="dialog-span-content">Dialog opened</div>
+			<div brnDialogPopup *brnDialogPortal id="dialog-span-content">Dialog opened</div>
 		</span>
 	`,
 })

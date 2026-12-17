@@ -11,11 +11,11 @@ import { brnChangeDetectionModes } from './brn-popover-test-modes';
 		<button data-testid="before">Before</button>
 		<div brnPopover [modal]="modal()" (openChangeDetails)="onDetails($event)">
 			<button brnPopoverTrigger data-testid="trigger">Open</button>
-			<div brnPopoverContent *brnPopoverPortal data-testid="content">
+			<div brnPopoverPopup *brnPopoverPortal data-testid="content">
 				<input data-testid="first" />
 				<div brnPopover>
 					<button brnPopoverTrigger data-testid="child-trigger">More</button>
-					<div brnPopoverContent *brnPopoverPortal data-testid="child-content">
+					<div brnPopoverPopup *brnPopoverPortal data-testid="child-content">
 						<button data-testid="child-button">Inner</button>
 					</div>
 				</div>
@@ -148,6 +148,30 @@ describe.each(brnChangeDetectionModes)('BrnPopover focus (%s)', (_mode, provider
 		await settle(fixture);
 		expect(isOpen()).toBe(false);
 		expect(fixture.componentInstance.reasons.at(-1)).toBe('close:focus-out');
+	});
+
+	it('closes as soon as focus leaves the popup on a pointer down outside [root-41]', async () => {
+		const fixture = await open();
+		get('first').focus();
+		get('after').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'mouse' }));
+		get('after').focus();
+		await settle(fixture);
+		expect(isOpen()).toBe(false);
+		expect(fixture.componentInstance.reasons.at(-1)).toBe('close:focus-out');
+		expect(focused()).toBe('after');
+	});
+
+	it('stays open when a pointer down moves focus to its own trigger or into a nested popup [root-41]', async () => {
+		const fixture = await open();
+		await press(fixture, 'child-trigger');
+		get('child-button').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'mouse' }));
+		get('child-button').focus();
+		await settle(fixture);
+		expect(isOpen()).toBe(true);
+		get('trigger').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'mouse' }));
+		get('trigger').focus();
+		await settle(fixture);
+		expect(isOpen()).toBe(true);
 	});
 
 	it('does not scroll a long page when it moves focus into the popup', async () => {

@@ -16,7 +16,7 @@ import { brnChangeDetectionModes } from './brn-popover-test-modes';
 		</div>
 		<div brnPopover>
 			<button brnPopoverTrigger data-testid="labelled" [attr.aria-labelledby]="labelledBy()">C</button>
-			<div brnPopoverContent *brnPopoverPortal>Popup</div>
+			<div brnPopoverPopup *brnPopoverPortal>Popup</div>
 		</div>
 	`,
 })

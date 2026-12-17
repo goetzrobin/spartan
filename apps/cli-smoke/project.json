@@ -16,6 +16,13 @@
 		"lint": {
 			"executor": "@nx/eslint:lint",
 			"outputs": ["{options.outputFile}"]
+		},
+		"typecheck": {
+			"executor": "nx:run-commands",
+			"options": {
+				"commands": ["tsc -p apps/cli-smoke/tsconfig.spec.json --noEmit"],
+				"parallel": false
+			}
 		}
 	}
 }

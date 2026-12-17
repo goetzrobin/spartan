@@ -12,12 +12,12 @@ import { find, get, settle } from './brn-dialog-testing';
 		<div brnDialog [modal]="false" [open]="open()" (openChange)="open.set($event)" [keepMounted]="keepMounted()">
 			<button brnDialogTrigger data-testid="trigger">Open</button>
 			<div brnDialogViewport *brnDialogPortal data-testid="viewport" style="position: fixed; inset: 0">
-				<div brnDialogContent data-testid="popup" style="position: fixed; top: 100px; left: 100px; width: 200px">
+				<div brnDialogPopup data-testid="popup" style="position: fixed; top: 100px; left: 100px; width: 200px">
 					Content
 					<div brnDialog>
 						<button brnDialogTrigger data-testid="open-nested">Nested</button>
 						<div brnDialogViewport *brnDialogPortal data-testid="nested-viewport">
-							<div brnDialogContent data-testid="nested" style="position: fixed; top: 200px; left: 200px">Nested</div>
+							<div brnDialogPopup data-testid="nested" style="position: fixed; top: 200px; left: 200px">Nested</div>
 						</div>
 					</div>
 				</div>
@@ -103,7 +103,7 @@ describe('BrnDialogViewport', () => {
 	template: `
 		<div brnDialog [open]="true">
 			<div brnDialogViewport>
-				<div brnDialogContent>Content</div>
+				<div brnDialogPopup>Content</div>
 			</div>
 		</div>
 	`,

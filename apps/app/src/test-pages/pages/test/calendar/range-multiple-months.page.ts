@@ -22,6 +22,6 @@ export const routeMeta: RouteMeta = {
 	`,
 })
 export default class CalendarRangeMultipleMonthsTestPage {
-	protected start: any = new Date(2024, 5, 24);
-	protected end: any = new Date(2024, 6, 8);
+	protected start = new Date(2024, 5, 24);
+	protected end = new Date(2024, 6, 8);
 }

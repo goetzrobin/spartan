@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import prettier from 'prettier';
 import ts from 'typescript';
 import { discoverComponents } from '../parity/parity.mjs';
+import { createStoryArgTypes } from './lib/story-arg-types.mjs';
 import { pageClassName, startCase, storyId, titleId } from './lib/story-ids.mjs';
 import { exportedHelperText, identifiersIn, parseStoryFile } from './lib/story-parse.mjs';
 
@@ -80,36 +81,64 @@ export function buildTestPages(sourcePath, sourceText, skipList = {}, options = 
 		const used = identifiersIn([...code, ...args.map((field) => field.value)].join(',\n'));
 		const fromCases = [...used].filter((name) => parsed.helperNames.has(name)).sort();
 
-		const argKeys = args.map((field) => `'${field.key}'`).join(', ');
+		const typed = buildArgFields(story, args, options.argTypes?.(sourcePath));
+		const typeHelpers = [...identifiersIn(typed.typeTexts.join(',\n'))].filter((name) => parsed.helperNames.has(name));
+		fromCases.push(...typeHelpers.filter((name) => !fromCases.includes(name)));
+		fromCases.sort();
+		const storyCode = [story.template, ...story.setup, ...story.props.map((field) => field.value)];
+		const isReassigned = (key) => reassigned(key, storyCode);
+		const applyArgs = (target) =>
+			typed.settable.length > 0
+				? [
+						`applyTestArgs<${className}>(${target}, {`,
+						...typed.settable.map(({ key, parser }) => `\t${key}: ${parser},`),
+						'});',
+					]
+				: [];
+
 		let fields;
-		let constructor;
+		let members;
 		if (story.inConstructor) {
 			const body = [...story.setup, ...story.props.map((field) => field.value)].join('\n');
 			const used = identifiersIn(`(() => { ${body} })`);
 			const needsArgs = story.argsName && used.has(story.argsName);
 			const named = story.namedArgs.filter((name) => used.has(name));
+			const param = needsArgs ? story.argsName : ['page', 'testPage', '_page'].find((name) => !used.has(name));
+			const takesPage = needsArgs || named.length > 0 || typed.settable.length > 0;
+			const props = story.props.map((field) =>
+				field.key === field.value ? field.key : `${field.key}: ${field.value}`,
+			);
 			fields = [
-				...args.map((field) => `\tprotected ${field.key}: any = ${field.value};`),
-				...story.props.map((field) => `\tprotected ${field.key}: any;`),
+				...typed.fields,
+				`\tprivate readonly _props = this._render(${takesPage ? 'this' : ''});`,
+				...story.props.map(
+					(field) =>
+						`\tprotected ${isReassigned(field.key) ? '' : 'readonly '}${field.key} = this._props.${field.key};`,
+				),
 			];
-			constructor = [
+			members = [
 				'',
-				'\tconstructor() {',
-				...(args.length > 0 ? [`\t\tapplyTestArgs(this, [${argKeys}]);`] : []),
-				...(needsArgs ? [`\t\tconst ${story.argsName} = this as any;`] : []),
-				...(named.length > 0 ? [`\t\tconst { ${named.join(', ')} } = this as any;`] : []),
+				"\t/** The story's render function. It runs after the URL has set the args. */",
+				`\tprivate _render(${takesPage ? `${param}: ${className}` : ''}) {`,
+				...applyArgs(param).map((line) => `\t\t${line}`),
+				...(named.length > 0 ? [`\t\tconst { ${named.join(', ')} } = ${param};`] : []),
 				...story.setup.map((statement) => `\t\t${statement}`),
-				...story.props.map((field) => `\t\tthis.${field.key} = ${field.value};`),
+				`\t\treturn { ${props.join(', ')} };`,
 				'\t}',
 			];
 		} else {
 			fields = [
-				...args.map((field) => `\tprotected ${field.key}: any = ${field.value};`),
-				// The stories do not type-check their props against the inputs they are bound to.
-				...story.props.map((field) => `\tprotected ${field.key}: any = ${field.value};`),
+				...typed.fields,
+				...story.props.map(
+					(field) => `\tprotected ${isReassigned(field.key) ? '' : 'readonly '}${field.key} = ${field.value};`,
+				),
 			];
-			constructor = args.length > 0 ? ['', '\tconstructor() {', `\t\tapplyTestArgs(this, [${argKeys}]);`, '\t}'] : [];
+			members =
+				typed.settable.length > 0
+					? ['', '\tconstructor() {', ...applyArgs('this').map((line) => `\t\t${line}`), '\t}']
+					: [];
 		}
+		const testArgsImports = [...(typed.settable.length > 0 ? ['applyTestArgs'] : []), ...[...typed.parserNames].sort()];
 
 		const routeMeta = [
 			`\ttitle: 'Test: ${title} / ${id}',`,
@@ -122,7 +151,10 @@ export function buildTestPages(sourcePath, sourceText, skipList = {}, options = 
 			'// Do not edit. Change the story and re-run the tool.',
 			`import type { RouteMeta } from '@analogjs/router';`,
 			`import { Component } from '@angular/core';`,
-			...(args.length > 0 ? [`import { applyTestArgs } from '${SHARED_FROM_PAGE}/test-args';`] : []),
+			...(testArgsImports.length > 0
+				? [`import { ${testArgsImports.join(', ')} } from '${SHARED_FROM_PAGE}/test-args';`]
+				: []),
+			...(typed.typeTexts.length > 0 ? [`import type { StoryArgs } from '${SHARED_FROM_PAGE}/story-args';`] : []),
 			`import { SpartanTestShell } from '${SHARED_FROM_PAGE}/test-shell';`,
 			originalImports,
 			...(fromCases.length > 0 ? [`import { ${fromCases.join(', ')} } from '${casesModule}';`] : []),
@@ -139,7 +171,7 @@ export function buildTestPages(sourcePath, sourceText, skipList = {}, options = 
 			'})',
 			`export default class ${className} {`,
 			...fields,
-			...constructor,
+			...members,
 			'}',
 			'',
 		].join('\n');
@@ -150,16 +182,117 @@ export function buildTestPages(sourcePath, sourceText, skipList = {}, options = 
 			route: `/test/${title}/${id}`,
 			source: sourcePath,
 			story: story.exportName,
-			args: args.map((field) => field.key),
+			args: typed.settable.map(({ key }) => key),
 			title: parsed.title,
 			order,
 			description: story.description,
 			notes: story.notes,
-			argDefaults: Object.fromEntries(args.map((field) => [field.key, field.value])),
+			argDefaults: Object.fromEntries(typed.settable.map(({ key, value }) => [key, value])),
 		});
 	}
 
 	return { title, files, pages, skipped, fileReasons: [] };
+}
+
+/**
+ * The page's arg fields, typed, and the parsers `applyTestArgs` reads them from the URL with.
+ *
+ * An arg of a story typed `Story<T>` (or `defineStories<T>`) is typed `StoryArgs<T>['key']`: the
+ * type of the input it binds to, so a default that does not fit the input fails to compile. An arg
+ * of an untyped story is typed by its default value. The URL can set an arg whose type has a text
+ * form (text, a number, a boolean or a union of literals); its parser is chosen from that type, read
+ * by `argTypes` with the TypeScript checker, or from the default when the checker has no type.
+ */
+function buildArgFields(story, args, argTypes) {
+	const fields = [];
+	const settable = [];
+	const typeTexts = [];
+	const parserNames = new Set();
+	for (const field of args) {
+		const owners = field.owner === 'default' ? ['default', story.exportName] : [field.owner, 'default'];
+		const owner = owners.find((candidate) => story.argsTypes[candidate]);
+		const typeText = owner && story.argsTypes[owner];
+		const isUndefined = field.value.trim() === 'undefined';
+		const described = typeText && argTypes ? argTypes(owner, field.key, field.kind) : undefined;
+		const descriptor = described === undefined ? kindDescriptor(field.kind) : described;
+
+		let annotation = '';
+		if (typeText) {
+			typeTexts.push(typeText);
+			annotation = `: StoryArgs<${typeText}>['${field.key}']${isUndefined ? ' | undefined' : ''}`;
+		}
+		fields.push(`\tpublic ${field.key}${annotation} = ${field.value};`);
+		if (descriptor) {
+			const parser = parserCode({ ...descriptor, optional: descriptor.optional || (isUndefined && !!typeText) });
+			for (const name of parser.match(/\b(textArg|booleanArg|numberArg|oneOf|optional|nullable)\b/g)) {
+				parserNames.add(name);
+			}
+			settable.push({ key: field.key, parser, value: field.value });
+		}
+	}
+	return { fields, settable, typeTexts, parserNames };
+}
+
+function kindDescriptor(kind) {
+	if (kind === 'string') return { kind: 'text' };
+	if (kind === 'boolean' || kind === 'number') return { kind };
+	return null;
+}
+
+function parserCode({ kind, values, optional, nullable }) {
+	const quote = (value) => (typeof value === 'number' ? String(value) : `'${value.replace(/[\\']/g, '\\$&')}'`);
+	let code = kind === 'enum' ? `oneOf(${values.map(quote).join(', ')})` : `${kind}Arg`;
+	if (nullable) code = `nullable(${code})`;
+	if (optional) code = `optional(${code})`;
+	return code;
+}
+
+/** Whether the template or the story's code may assign to `key`, so its field cannot be readonly. */
+function reassigned(key, code) {
+	const name = key.replace(/\$/g, '\\$');
+	const assignment = new RegExp(
+		`(?<![\\w$.])(?<!\\b(?:const|let|var)\\s+)${name}\\s*(?:[-+*/%&|^]|\\?\\?|\\|\\||&&)?=(?![=>])`,
+	);
+	const update = new RegExp(`(?<![\\w$.])${name}\\s*(?:\\+\\+|--)|(?:\\+\\+|--)\\s*${name}(?![\\w$])`);
+	const twoWay = new RegExp(`\\[\\([\\w.-]+\\)\\]\\s*=\\s*"\\s*${name}\\s*"`);
+	return code.some((text) => assignment.test(text) || update.test(text) || twoWay.test(text));
+}
+
+const TS_DIRECTIVE = ['@ts', ''].join('-');
+const ESLINT_DISABLE = ['eslint', 'disable'].join('-');
+const SUPPRESSION_DIRECTIVE = new RegExp(
+	`${TS_DIRECTIVE}(ignore|expect-error|nocheck)\\b|${ESLINT_DISABLE}[^\\n]*no-explicit-any`,
+	'g',
+);
+
+/**
+ * The ways a generated file could opt out of type checking: an `any` type, `as unknown as`, the
+ * TypeScript ignore, expect-error and nocheck directive comments, and an ESLint disable comment for
+ * no-explicit-any. The generator refuses to write a page that has any of them; type the story instead.
+ * The directive names are built from parts so this file does not itself read as a suppression.
+ */
+export function typeEscapes(file, content) {
+	const source = ts.createSourceFile(file, content, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
+	const found = [];
+	const at = (node) => `${file}:${source.getLineAndCharacterOfPosition(node.getStart(source)).line + 1}`;
+	const visit = (node) => {
+		if (node.kind === ts.SyntaxKind.AnyKeyword) found.push(`${at(node)}: \`any\``);
+		if (
+			ts.isAsExpression(node) &&
+			node.type.kind === ts.SyntaxKind.UnknownKeyword &&
+			ts.isAsExpression(node.parent) &&
+			node.parent.expression === node
+		) {
+			found.push(`${at(node)}: \`as unknown as\``);
+		}
+		ts.forEachChild(node, visit);
+	};
+	visit(source);
+	for (const match of content.matchAll(SUPPRESSION_DIRECTIVE)) {
+		const line = content.slice(0, match.index).split('\n').length;
+		found.push(`${file}:${line}: \`${match[0]}\``);
+	}
+	return found;
 }
 
 function escapeTemplate(template) {
@@ -195,23 +328,29 @@ function buildIndexPage() {
 
 /**
  * The test explorer's view of the pages, in two parts. `manifest` is what its story list needs and
- * loads with it: components with their stories' ids, names, routes and arg keys, the `-next`
- * overlays first, each with its docs page and its parity inventory when it has them. `details` is
+ * loads with it: components with their stories' ids, names, routes and arg keys, each with its docs
+ * page and its parity inventory when it has them. A `-next` primitive is the component, under its
+ * plain name (`popover-next` is "Popover", group `next`); the 1.x library it replaces is listed
+ * apart, after the rest, as "Popover 1.x" (group `legacy`). Components with no `-next` version are
+ * group `other`, sorted in with the `-next` ones by name. The routes do not change. `details` is
  * loaded when a story is chosen: each story's doc comment, notes and arg defaults, by
  * `<component>/<story>`, for the stories that have any.
  */
 export function explorerManifest(pages, { inventories = {}, docs = () => null } = {}) {
 	const components = new Map();
 	const details = {};
+	const ids = new Set(pages.map((page) => page.id.split('--')[0]));
 	for (const page of pages) {
 		const [id, story] = page.id.split('--');
 		if (!components.has(id)) {
 			const inventory = Object.entries(inventories).find(([, entry]) => entry.specs.includes(`apps/ui-e2e/src/${id}`));
+			const group = id.endsWith('-next') ? 'next' : ids.has(`${id}-next`) ? 'legacy' : 'other';
+			const title = page.title ?? id;
 			components.set(id, {
 				id,
-				title: page.title ?? id,
+				title: group === 'next' ? title.replace(/ Next$/, '') : group === 'legacy' ? `${title} 1.x` : title,
 				source: page.source,
-				group: id.endsWith('-next') ? 'next' : 'other',
+				group,
 				docs: docs(id.replace(/-next$/, '')),
 				parity: inventory ? inventory[0] : null,
 				stories: [],
@@ -230,8 +369,10 @@ export function explorerManifest(pages, { inventories = {}, docs = () => null } 
 			details[`${id}/${story}`] = { description: page.description ?? null, notes: page.notes ?? null, args };
 		}
 	}
-	const order = (component) => (component.group === 'next' ? 0 : 1);
-	const sorted = [...components.values()].sort((a, b) => order(a) - order(b) || a.id.localeCompare(b.id));
+	const order = (component) => (component.group === 'legacy' ? 1 : 0);
+	const sorted = [...components.values()].sort(
+		(a, b) => order(a) - order(b) || a.title.localeCompare(b.title) || a.id.localeCompare(b.id),
+	);
 	return {
 		manifest: {
 			components: sorted.map((component) => ({
@@ -274,7 +415,8 @@ function buildExplorerFiles(pages) {
 
 async function format(file, content) {
 	const absolute = path.join(ROOT, file);
-	const config = (await prettier.resolveConfig(absolute)) ?? {};
+	const config = await prettier.resolveConfig(absolute);
+	if (config === null) throw new Error(MESSAGES.noPrettierConfig(file));
 	return prettier.format(content, { ...config, filepath: absolute });
 }
 
@@ -336,13 +478,64 @@ function resolveConstant(name, module) {
 	return search(entry);
 }
 
+function cached(make) {
+	const results = new Map();
+	return (key) => {
+		if (!results.has(key)) results.set(key, make(key));
+		return results.get(key);
+	};
+}
+
+/** What the tool prints when it refuses or warns. Lists of findings follow as indented lines. */
+export const MESSAGES = {
+	usage: () =>
+		'story-to-test-pages: no story is named and --all is not given. ' +
+		'The tool generates pages only for the stories it is given. ' +
+		`Fix: run \`node ${SELF} <story name> [...]\` or \`node ${SELF} --all [--check]\`.`,
+	missing: (names) =>
+		`story-to-test-pages: no story file for ${names.join(', ')}. ` +
+		`Pages are generated from the \`${STORIES_DIR}/**/<name>.stories.ts\` files. ` +
+		'Fix: pass the file name without `.stories.ts`, such as `popover`.',
+	untyped: (escapes) =>
+		[
+			`story-to-test-pages: ${escapes.length} type escape(s) in the generated pages, so nothing was written. ` +
+				'Generated pages must type-check, and an escape hides the errors the type check exists for. ' +
+				'Fix: type the story as `Story<T>` instead of using `any` or a cast.',
+			...escapes.map((escape) => `  untyped: ${escape}`),
+		].join('\n'),
+	outOfDate: (changed, removals) =>
+		[
+			`story-to-test-pages: ${changed.length + removals.length} generated file(s) are out of date. ` +
+				'Test pages are generated from the story files and never edited by hand. ' +
+				`Fix: run \`node ${SELF} --all\` and commit the result.`,
+			...changed.map((file) => `  out of date: ${file}`),
+			...removals.map((file) => `  stale: ${file}`),
+		].join('\n'),
+	skipped: (sourcePath, story, reasons) =>
+		`story-to-test-pages: warning: ${sourcePath}: ${story} gets no test page (${reasons.join('; ')}). ` +
+		'The generator skips a story it cannot read instead of guessing. ' +
+		`Fix: rewrite it in the story format, or list it with a reason in \`${SKIP_LIST}\`.`,
+	noPrettierConfig: (file) =>
+		`story-to-test-pages: no prettier config applies to ${file}. ` +
+		'Without it the pages would be written in a format `--check` never matches. ' +
+		'Fix: restore the repo `.prettierrc`.',
+};
+
+/** The stories of one built file that were skipped without a skip-list entry, as warnings. */
+export function skipWarnings(sourcePath, built, skipList = {}) {
+	if (built.fileReasons.length > 0) return [MESSAGES.skipped(sourcePath, 'the whole file', built.fileReasons)];
+	return built.skipped
+		.filter(({ story }) => !skipList[story])
+		.map(({ story, reasons }) => MESSAGES.skipped(sourcePath, story, reasons));
+}
+
 async function main() {
 	const argv = process.argv.slice(2);
 	const check = argv.includes('--check');
 	const all = argv.includes('--all');
 	const names = argv.filter((argument) => !argument.startsWith('--'));
 	if (!all && names.length === 0) {
-		console.error(`Usage: node ${SELF} <story name> [...] | --all [--check]`);
+		console.error(MESSAGES.usage());
 		process.exit(2);
 	}
 
@@ -352,10 +545,11 @@ async function main() {
 		: names.map((name) => available.find((f) => path.basename(f, '.stories.ts') === name));
 	const missing = names.filter((_, index) => !selected[index]);
 	if (missing.length > 0) {
-		console.error(`No story file for: ${missing.join(', ')}`);
+		console.error(MESSAGES.missing(missing));
 		process.exit(2);
 	}
 
+	const argTypes = cached(createStoryArgTypes(ROOT));
 	const report = readJson(REPORT, { generatedBy: SELF, files: {} });
 	const manifest = readJson(MANIFEST, { generatedBy: SELF, pages: [] });
 	const skipLists = readJson(SKIP_LIST, {});
@@ -369,6 +563,7 @@ async function main() {
 		const name = path.basename(sourcePath, '.stories.ts');
 		const built = buildTestPages(sourcePath, readFileSync(path.join(ROOT, sourcePath), 'utf8'), skipLists[name] ?? {}, {
 			resolveConstant,
+			argTypes,
 		});
 		for (const { file, content } of built.files) writes.set(file, await format(file, content));
 
@@ -391,6 +586,7 @@ async function main() {
 		};
 		manifest.pages = [...manifest.pages.filter((page) => page.source !== sourcePath), ...built.pages.map(testPage)];
 
+		for (const warning of skipWarnings(sourcePath, built, skipLists[name])) console.warn(warning);
 		const skippedCount = built.fileReasons.length > 0 ? 'whole file' : built.skipped.length;
 		console.log(`${name}: ${built.pages.length} pages, ${skippedCount} skipped`);
 	}
@@ -416,6 +612,7 @@ async function main() {
 				skipLists[path.basename(sourcePath, '.stories.ts')] ?? {},
 				{
 					resolveConstant,
+					argTypes,
 				},
 			).pages,
 	);
@@ -425,16 +622,27 @@ async function main() {
 	writes.set(REPORT, await format(REPORT, JSON.stringify(report)));
 	writes.set(MANIFEST, await format(MANIFEST, JSON.stringify(manifest)));
 
+	const escapes = [...writes]
+		.filter(([file]) => file.startsWith(`${PAGES_DIR}/`) && file.endsWith('.ts'))
+		.flatMap(([file, content]) => typeEscapes(file, content));
 	const changed = [...writes].filter(([file, content]) => {
 		const absolute = path.join(ROOT, file);
 		return !existsSync(absolute) || readFileSync(absolute, 'utf8') !== content;
 	});
 
-	if (check) {
-		for (const [file] of changed) console.error(`out of date: ${file}`);
-		for (const file of removals) console.error(`stale: ${file}`);
-		process.exit(changed.length + removals.length > 0 ? 1 : 0);
+	// Both refusals are reported together; with an untyped page nothing is written.
+	const stale = check && changed.length + removals.length > 0;
+	if (escapes.length > 0) console.error(MESSAGES.untyped(escapes));
+	if (stale) {
+		console.error(
+			MESSAGES.outOfDate(
+				changed.map(([file]) => file),
+				removals,
+			),
+		);
 	}
+	if (escapes.length > 0 || stale) process.exit(1);
+	if (check) process.exit(0);
 
 	for (const [file, content] of changed) {
 		mkdirSync(path.dirname(path.join(ROOT, file)), { recursive: true });

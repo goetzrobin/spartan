@@ -9,7 +9,7 @@ import { brnChangeDetectionModes } from './brn-popover-test-modes';
 	template: `
 		<div brnPopover [keepMounted]="keepMounted()" (openChangeComplete)="completed.push($event)">
 			<button brnPopoverTrigger data-testid="trigger">Open</button>
-			<div brnPopoverContent *brnPopoverPortal class="panel" data-testid="content">
+			<div brnPopoverPopup *brnPopoverPortal class="panel" data-testid="content">
 				Animated
 				<span class="slow-child">Child</span>
 			</div>
@@ -139,6 +139,45 @@ describe.each(brnChangeDetectionModes)('BrnPopover animations (%s)', (_mode, pro
 		expect(running.length).toBeGreaterThan(0);
 		running.forEach((animation) => animation.cancel());
 		await wait(50);
+		await frames(fixture);
+		expect(content()).toBeNull();
+		expect(fixture.componentInstance.completed).toEqual([true, false]);
+	});
+
+	it('waits again for the enter animation that replaces a cancelled one before it completes', async () => {
+		const fixture = await create();
+		await pressTrigger(fixture);
+		await frames(fixture, 2);
+		const element = content();
+		const running = element?.getAnimations() ?? [];
+		expect(running.length).toBeGreaterThan(0);
+		running.forEach((animation) => animation.cancel());
+		element?.animate([{ opacity: 0 }, { opacity: 1 }], 400);
+		await wait(200);
+		await frames(fixture);
+		expect(fixture.componentInstance.completed).toEqual([]);
+		await wait(300);
+		await frames(fixture);
+		expect(fixture.componentInstance.completed).toEqual([true]);
+	});
+
+	it('waits again for the exit animation that replaces a cancelled one before it removes the popup', async () => {
+		const fixture = await create();
+		await pressTrigger(fixture);
+		await wait(150);
+		await frames(fixture);
+		await pressTrigger(fixture);
+		await frames(fixture, 2);
+		const element = content();
+		const running = element?.getAnimations() ?? [];
+		expect(running.length).toBeGreaterThan(0);
+		running.forEach((animation) => animation.cancel());
+		element?.animate([{ opacity: 1 }, { opacity: 0 }], 400);
+		await wait(200);
+		await frames(fixture);
+		expect(content()).toBe(element);
+		expect(fixture.componentInstance.completed).toEqual([true]);
+		await wait(300);
 		await frames(fixture);
 		expect(content()).toBeNull();
 		expect(fixture.componentInstance.completed).toEqual([true, false]);

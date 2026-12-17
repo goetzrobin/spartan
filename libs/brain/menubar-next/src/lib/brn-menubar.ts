@@ -1,5 +1,6 @@
 import { Directive, ElementRef, booleanAttribute, computed, inject, input, signal } from '@angular/core';
 import type { BrnPointerType } from '@spartan-ng/brain/core';
+import { brnBooleanOrTrue } from '@spartan-ng/brain/core';
 import type { BrnMenuMove, BrnMenuOrientation, BrnMenuState } from '@spartan-ng/brain/menu-next';
 import { brnMenubarMenuAction, brnMenubarTarget } from './model/brn-menubar-keys';
 
@@ -14,7 +15,11 @@ export interface BrnMenubarEntry {
 
 function orientationInput(value: unknown): BrnMenuOrientation {
 	if (value === 'vertical' || value === 'horizontal') return value;
-	throw new Error(`BrnMenubar: orientation must be one of vertical, horizontal, got "${String(value)}".`);
+	throw new Error(
+		`BrnMenubar: orientation must be one of vertical, horizontal, got "${String(value)}". ` +
+			'The menubar moves focus along one of these axes. ' +
+			'Fix: set `orientation` to `vertical` or `horizontal`.',
+	);
 }
 
 function inDocumentOrder(a: BrnMenubarEntry, b: BrnMenubarEntry): number {
@@ -34,7 +39,7 @@ function inDocumentOrder(a: BrnMenubarEntry, b: BrnMenubarEntry): number {
 })
 export class BrnMenubar {
 	public readonly orientation = input<BrnMenuOrientation, unknown>('horizontal', { transform: orientationInput });
-	public readonly loopFocus = input<boolean, unknown>(true, { transform: booleanAttribute });
+	public readonly loopFocus = input<boolean, unknown>(true, { transform: brnBooleanOrTrue });
 	public readonly disabled = input<boolean, unknown>(false, { transform: booleanAttribute });
 
 	public readonly element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
@@ -91,7 +96,7 @@ export class BrnMenubar {
 		const action = brnMenubarMenuAction(event.key, { orientation: this.orientation(), rtl: this.rtl() });
 		if (action === null) return;
 		event.preventDefault();
-		if (action === 'close') entry.menu.closeTree();
+		if (action === 'close') entry.menu.closeTree(event);
 		else this.move(entry, action);
 	}
 

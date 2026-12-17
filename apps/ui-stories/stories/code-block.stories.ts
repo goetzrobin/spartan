@@ -1,8 +1,14 @@
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideDownload, lucideTerminal, lucideWrapText } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
-import { HlmCodeBlock, HlmCodeBlockImports } from '@spartan-ng/helm/code-block';
+import { HlmCodeBlock, HlmCodeBlockImports, type HlmCodeBlockLine } from '@spartan-ng/helm/code-block';
 import { defineStories, type Story } from '../src/story';
+
+/** One line of code, with the variant its `hlmCodeBlockLine` shows it in. */
+interface CodeLine {
+	text: string;
+	variant: ReturnType<HlmCodeBlockLine['variant']>;
+}
 
 export default defineStories<HlmCodeBlock>({
 	title: 'Code Block',
@@ -127,7 +133,7 @@ export const HighlightedLines: Story<HlmCodeBlock> = {
 				{ text: '    }', variant: 'default' },
 				{ text: '  }', variant: 'default' },
 				{ text: '}', variant: 'default' },
-			],
+			] satisfies CodeLine[],
 		},
 		template: `
 		<div class="w-full max-w-md p-4">
@@ -155,7 +161,7 @@ export const Diff: Story<HlmCodeBlock> = {
 				},
 				{ text: "  readonly name = input('Angular');", variant: 'default' },
 				{ text: '}', variant: 'default' },
-			],
+			] satisfies CodeLine[],
 		},
 		template: `
 		<div class="w-full max-w-md p-4">

@@ -54,10 +54,12 @@ export const routeMeta: RouteMeta = {
 	`,
 })
 export default class AutocompleteConfigTestPage {
-	protected search: any;
-	protected filteredCountries: any;
+	private readonly _props = this._render();
+	protected search = this._props.search;
+	protected readonly filteredCountries = this._props.filteredCountries;
 
-	constructor() {
+	/** The story's render function. It runs after the URL has set the args. */
+	private _render() {
 		const search = signal('');
 		const countries: Country[] = [
 			{ name: 'Argentina', code: 'AR', flag: '🇦🇷' },
@@ -90,7 +92,6 @@ export default class AutocompleteConfigTestPage {
 					`${country.flag} ${country.name}`.toLowerCase().includes(search().toLowerCase()),
 			),
 		);
-		this.search = search;
-		this.filteredCountries = filteredCountries;
+		return { search, filteredCountries };
 	}
 }

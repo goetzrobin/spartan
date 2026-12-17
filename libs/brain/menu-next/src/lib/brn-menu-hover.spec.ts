@@ -11,16 +11,11 @@ import { find, focused, get, hover, pointer, settle } from './brn-menu-testing';
 		<div style="padding: 100px">
 			<div brnMenu [modal]="false">
 				<button brnMenuTrigger data-testid="trigger">Actions</button>
-				<div
-					brnMenuContent
-					*brnMenuPortal
-					data-testid="menu"
-					style="display: flex; flex-direction: column; width: 140px"
-				>
+				<div brnMenuPopup *brnMenuPortal data-testid="menu" style="display: flex; flex-direction: column; width: 140px">
 					<ng-container brnSubmenu>
 						<div brnSubmenuTrigger data-testid="share" [delay]="0" style="height: 32px">Share</div>
 						<div
-							brnMenuContent
+							brnMenuPopup
 							*brnMenuPortal
 							data-testid="submenu"
 							style="display: flex; flex-direction: column; width: 140px"
@@ -121,7 +116,7 @@ describe('BrnMenu items under the pointer', () => {
 		await settle(fixture, 30);
 		expect(find('submenu')).not.toBeNull();
 		get('email').focus();
-		expect(get('submenu').getAttribute('data-side')).toBe('right');
+		expect(get('submenu').getAttribute('data-side')).toBe('inline-end');
 		const share = get('share').getBoundingClientRect();
 		const exit = { x: share.right - 30, y: share.bottom - 1 };
 		pointer('pointerleave', get('share'), exit, get('rename'));

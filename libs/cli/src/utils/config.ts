@@ -2,6 +2,8 @@ import { readJson, type Tree, updateJson } from '@nx/devkit';
 
 import { prompt } from 'enquirer';
 import { type GenerateAs, generateOptions } from '../generators/base/lib/generate-as';
+import { hasHelmOfEarlierRelease } from '../generators/healthcheck/healthchecks/helm-copies';
+import { hasConfigSettings, STARTED_ON_KEY, startedOnOfNewWorkspace } from './applied-migrations';
 import { type Style, STYLES } from './supported-styles';
 
 const configPath = 'components.json';
@@ -116,7 +118,12 @@ const getConfig = async (tree: Tree, isAngularCli: boolean): Promise<Config> => 
 	} catch (e) {
 		if (e instanceof ConfigValidationError) {
 			console.table(e.issues, ['path', 'expected', 'message']);
-			throw new Error('Config validation failed. Please fix the issues above.', { cause: e });
+			throw new Error(
+				'Config validation failed. ' +
+					'components.json has the issues listed in the table above. ' +
+					'Fix: correct each listed `path` in `components.json`.',
+				{ cause: e },
+			);
 		} else {
 			throw e;
 		}
@@ -143,7 +150,7 @@ export function getComponentsPath(tree: Tree): string {
 
 // Add the default "style" to components.json when it is missing.
 export async function backfillStyleInComponentsJson(tree: Tree): Promise<void> {
-	if (!tree.exists(configPath)) return;
+	if (!hasConfigSettings(tree)) return;
 
 	const raw = await readJson(tree, configPath);
 	if (raw.style) return;
@@ -156,7 +163,8 @@ export async function loadOrInitConfig(
 	tree: Tree,
 	defaults?: Partial<Config> & { angularCli: boolean },
 ): Promise<Config> {
-	if (tree.exists(configPath)) {
+	// A file that only records applied migrations (written by a health check) holds no settings yet.
+	if (hasConfigSettings(tree)) {
 		return getConfig(tree, defaults?.angularCli ?? false);
 	}
 
@@ -218,7 +226,13 @@ export async function loadOrInitConfig(
 
 	const config = { componentsPath, buildable, generateAs, importAlias, style };
 
-	tree.write(configPath, JSON.stringify(config, null, 2));
+	// A workspace that starts on 2.0 has no 1.x code to rewrite; say so, so no health check rewrites it later.
+	// What the CLI recorded before (applied migrations, helm files) is kept.
+	const existing = tree.exists(configPath) ? readJson(tree, configPath) : {};
+	let startedOn = startedOnOfNewWorkspace(tree);
+	if (startedOn !== null && (await hasHelmOfEarlierRelease(tree, importAlias))) startedOn = null;
+	const stored = { ...config, ...existing, ...(startedOn === null ? {} : { [STARTED_ON_KEY]: startedOn }) };
+	tree.write(configPath, JSON.stringify(stored, null, 2));
 
 	return config;
 }

@@ -11,9 +11,9 @@ import {
 	lucidePlus,
 	lucideShieldAlert,
 } from '@ng-icons/lucide';
-import { HlmAvatarImports } from '@spartan-ng/helm/avatar';
+import { HlmAvatarImports } from '@spartan-ng/helm/avatar-next';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
-import { HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu';
+import { HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu-next';
 import { HlmItemImports } from '@spartan-ng/helm/item';
 import { SpartanTestShell } from '../../../../app/shared/test/test-shell';
 
@@ -62,7 +62,7 @@ export const routeMeta: RouteMeta = {
 	`,
 })
 export default class ItemHeaderTestPage {
-	protected models: any = [
+	protected readonly models = [
 		{
 			name: 'v0-1.5-sm',
 			description: 'Everyday tasks and UI generation.',

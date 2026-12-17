@@ -19,7 +19,11 @@ export const brnCheckboxChangedEventRename: Healthcheck = {
 
 			// check if the legacy openedChange event is being used
 			if (/<(brn-checkbox)[^>]*\(\s*changed\s*\)=/g.test(contents)) {
-				failure('Checkbox is using the renamed changed event.', HealthcheckSeverity.Error, true);
+				failure(
+					`${file}: brn-checkbox binds the renamed (changed) event. The event is now called (checkedChange). Fix: bind \`(checkedChange)\`, or accept the fix that \`nx g @spartan-ng/cli:healthcheck\` offers.`,
+					HealthcheckSeverity.Error,
+					true,
+				);
 			}
 		});
 	},

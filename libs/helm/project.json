@@ -30,6 +30,13 @@
 		},
 		"lint": {
 			"executor": "@nx/eslint:lint"
+		},
+		"typecheck": {
+			"executor": "nx:run-commands",
+			"options": {
+				"commands": ["tsc -p libs/helm/tsconfig.lib.json --noEmit", "tsc -p libs/helm/tsconfig.spec.json --noEmit"],
+				"parallel": false
+			}
 		}
 	}
 }

@@ -20,7 +20,7 @@ export const cnHealthcheck: Healthcheck = {
 
 		if (fixable.length > 0) {
 			failure(
-				`${fixable.length} file(s) use 'clsx' or 'tailwind-merge'; spartan now uses 'cn' for class merging.`,
+				`${fixable.length} file(s) use 'clsx' or 'tailwind-merge'. Spartan now merges classes with 'cn'. Fix: accept the fix that \`nx g @spartan-ng/cli:healthcheck\` offers, or run \`nx g @spartan-ng/cli:migrate-cn\`.`,
 				HealthcheckSeverity.Warning,
 				true,
 			);
@@ -28,8 +28,9 @@ export const cnHealthcheck: Healthcheck = {
 
 		if (manual.length > 0) {
 			failure(
-				`${manual.join(', ')} use 'clsx' or 'tailwind-merge' in a way that can't be migrated automatically; ` +
-					`please migrate them to 'cn' manually.`,
+				`${manual.join(', ')} use 'clsx' or 'tailwind-merge' in a way that cannot be migrated automatically. ` +
+					"Spartan now merges classes with 'cn'. " +
+					'Fix: replace the `clsx` and `tailwind-merge` calls in these files with `cn`.',
 				HealthcheckSeverity.Warning,
 				false,
 			);

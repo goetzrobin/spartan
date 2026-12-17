@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
+import { itemsOf } from '@spartan-ng/brain/testing';
 import { userEvent } from 'vitest/browser';
 import { BrnTooltip } from './brn-tooltip';
 
@@ -100,7 +101,11 @@ describe('BrnTooltip', () => {
 	it('opens on keyboard focus but not on focus moved by script after a mouse click', async () => {
 		const fixture = TestBed.createComponent(FocusTooltipHost);
 		await fixture.whenStable();
-		const [before, trigger]: HTMLElement[] = Array.from(fixture.nativeElement.querySelectorAll('button'));
+		const [before, trigger]: HTMLElement[] = itemsOf(
+			Array.from(fixture.nativeElement.querySelectorAll('button')),
+			2,
+			'Array.from(fixture.nativeElement.querySelectorAll("button"))',
+		);
 		const tooltip = () => document.querySelector('[role="tooltip"]');
 
 		await userEvent.click(before);

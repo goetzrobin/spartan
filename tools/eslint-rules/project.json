@@ -8,6 +8,16 @@
 			"options": {
 				"configFile": "tools/eslint-rules/vitest.config.mts"
 			}
+		},
+		"typecheck": {
+			"executor": "nx:run-commands",
+			"options": {
+				"commands": [
+					"tsc -p tools/eslint-rules/tsconfig.lint.json --noEmit",
+					"tsc -p tools/eslint-rules/tsconfig.spec.json --noEmit"
+				],
+				"parallel": false
+			}
 		}
 	}
 }

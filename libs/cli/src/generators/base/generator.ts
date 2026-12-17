@@ -21,30 +21,12 @@ import { filterUnregisteredDependencies } from './lib/package-json-dependencies'
 
 import { librarySecondaryEntryPointGenerator } from '@nx/angular/generators';
 
-import { promises as fsPromises } from 'fs';
-import type { Style } from '../../utils/supported-styles';
+import { helmDigest, recordHelmFiles } from '../../utils/helm-files';
+import { helmTemplatePaths, loadStyleMap } from './lib/render-helm';
 import { singleLibName } from './lib/single-lib-name';
-import { createStyleMap } from './lib/styles/create-style-map';
 import { transformStyle } from './lib/styles/transform';
 import type { HlmBaseGeneratorSchema } from './schema';
 import { FALLBACK_ANGULAR_CDK_VERSION } from './versions';
-
-const styleMapCache = new Map<Style, Record<string, string>>();
-
-async function getStyleMap(style: Style) {
-	if (styleMapCache.has(style)) {
-		return styleMapCache.get(style)!;
-	}
-	try {
-		const cssPath = path.join(__dirname, '..', 'ui', `style-${style}.css`);
-		const css = await fsPromises.readFile(cssPath, 'utf-8');
-		const styleMap = createStyleMap(css);
-		styleMapCache.set(style, styleMap);
-		return styleMap;
-	} catch {
-		return {};
-	}
-}
 
 function isAlreadyInstalled(tree: Tree, alias: string): boolean {
 	const existingPaths = readTsConfigPathsFromTree(tree);
@@ -230,7 +212,7 @@ export async function hlmBaseGenerator(tree: Tree, options: HlmBaseGeneratorSche
 		generateLibraryFiles(tree, targetLibDir, options);
 	}
 
-	const styleMap = await getStyleMap(options.style);
+	const styleMap = await loadStyleMap(options.style);
 	const generatedFiles: string[] = [];
 
 	visitNotIgnoredFiles(tree, filesPath, (filePath) => {
@@ -244,12 +226,32 @@ export async function hlmBaseGenerator(tree: Tree, options: HlmBaseGeneratorSche
 		tree.write(filePath, transformed);
 	}
 
+	await recordGeneratedHelmFiles(
+		tree,
+		options,
+		options.generateAs === 'entrypoint' ? filesPath : joinPathFragments(targetLibDir, 'src'),
+	);
+
 	const dependencyTask = registerDependencies(tree, options);
 	if (dependencyTask) {
 		tasks.push(dependencyTask);
 	}
 
 	return runTasksInSerial(...tasks);
+}
+
+/**
+ * Records in components.json the digest of every file the templates of the library put in `srcDir`, so
+ * a later CLI knows what it generated and can tell an unchanged copy from one the user changed.
+ */
+async function recordGeneratedHelmFiles(tree: Tree, options: HlmBaseGeneratorSchema, srcDir: string) {
+	const entries: Record<string, string> = {};
+	for (const file of await helmTemplatePaths(options.name)) {
+		const generated = joinPathFragments(srcDir, file);
+		const content = tree.read(generated, 'utf-8');
+		if (content !== null) entries[generated] = helmDigest(content, options.importAlias);
+	}
+	recordHelmFiles(tree, entries);
 }
 
 export default hlmBaseGenerator;

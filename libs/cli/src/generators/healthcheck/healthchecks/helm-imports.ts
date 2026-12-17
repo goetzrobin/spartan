@@ -21,7 +21,7 @@ export const helmImportsHealthcheck: Healthcheck = {
 			for (const [importPath, helmPackage] of Object.entries(importMap)) {
 				if (contents.includes(importPath)) {
 					failure(
-						`The import ${importPath} is deprecated. Please use the ${helmPackage} package instead.`,
+						`${file}: the import ${importPath} is deprecated. Its code moved to the ${helmPackage} package. Fix: import from \`${helmPackage}\`, or accept the fix that \`nx g @spartan-ng/cli:healthcheck\` offers.`,
 						HealthcheckSeverity.Error,
 						true,
 					);

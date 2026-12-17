@@ -46,10 +46,11 @@ export const rule = ESLintUtils.RuleCreator(() => __filename)({
 		schema: [],
 		messages: {
 			moduleLet:
-				'"{{name}}" is a module-level {{kind}}. Module state outlives every component; keep it in the model state.',
+				'"{{name}}" is a module-level {{kind}}. Module state outlives every component and is shared between them. Fix: move `{{name}}` into the model state.',
 			moduleContainer:
-				'"{{name}}" is a module-level {{container}}. Module state outlives every component; keep it in the model state, or type a constant lookup ReadonlyMap / ReadonlySet.',
-			mutatedLiteral: '"{{name}}" is a module-level literal that this file changes. Keep the data in the model state.',
+				'"{{name}}" is a module-level {{container}}. Module state outlives every component and is shared between them. Fix: move it into the model state, or type a constant lookup `ReadonlyMap` / `ReadonlySet`.',
+			mutatedLiteral:
+				'"{{name}}" is a module-level literal that this file changes. Module state outlives every component and is shared between them. Fix: move `{{name}}` into the model state.',
 		},
 	},
 	defaultOptions: [],

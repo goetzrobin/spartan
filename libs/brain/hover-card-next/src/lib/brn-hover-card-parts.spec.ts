@@ -18,7 +18,7 @@ import { find, get, isOpen, moveOver, pointer, settle } from './brn-hover-card-t
 		>
 			<a brnHoverCardTrigger href="#a" [delay]="0" [closeDelay]="0" data-testid="trigger">Link</a>
 			<div
-				brnHoverCardContent
+				brnHoverCardPopup
 				*brnHoverCardPortal
 				style="width: 200px; background: silver"
 				[style.height.px]="height()"
@@ -55,7 +55,7 @@ class Host {
 		@if (card()) {
 			<div brnHoverCard [handle]="handle" [keepMounted]="keep()">
 				<div
-					brnHoverCardContent
+					brnHoverCardPopup
 					*brnHoverCardPortal="let card; handle: handle"
 					style="width: 100px"
 					data-testid="content"
@@ -102,10 +102,22 @@ class LoneTriggerHost {}
 	imports: [BrnHoverCardImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<div brnHoverCardContent>Lost</div>
+		<div brnHoverCardPopup>Lost</div>
 	`,
 })
 class LoneContentHost {}
+
+@Component({
+	imports: [BrnHoverCardImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div brnHoverCard>
+			<a brnHoverCardTrigger href="#a">Card</a>
+			<div brnHoverCardPopup>Outside the portal</div>
+		</div>
+	`,
+})
+class ContentWithoutPortalHost {}
 
 describe('BrnHoverCard parts', () => {
 	let fixture: ComponentFixture<unknown>;
@@ -141,7 +153,14 @@ describe('BrnHoverCard parts', () => {
 
 	it('content with no hover card around it throws [pc-45]', () => {
 		expect(() => TestBed.createComponent(LoneContentHost)).toThrow(
-			'brnHoverCardContent must be placed inside an element with brnHoverCard.',
+			'brnHoverCardPopup must be placed inside an element with brnHoverCard.',
+		);
+		fixture = TestBed.createComponent(Host);
+	});
+
+	it('content outside its own portal throws [pc-132, pc-133]', () => {
+		expect(() => TestBed.createComponent(ContentWithoutPortalHost)).toThrow(
+			'BrnHoverCard: brnHoverCardPopup must be placed inside an element with *brnHoverCardPortal.',
 		);
 		fixture = TestBed.createComponent(Host);
 	});
@@ -226,7 +245,7 @@ describe('BrnHoverCard parts', () => {
 		};
 		const first = centre('content');
 		await leave('one');
-		expect(get('content').hidden).toBe(true);
+		expect(get('content').parentElement?.hidden).toBe(true);
 		await hover('two');
 		expect(isOpen('content')).toBe(true);
 		expect(Math.abs(centre('content') - centre('two'))).toBeLessThanOrEqual(1);

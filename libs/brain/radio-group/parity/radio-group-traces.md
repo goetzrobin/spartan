@@ -6,6 +6,7 @@ Sources, each test listed once:
 - Base UI `packages/react/src/radio-group`, commit c89b313. Ids `rg-<n>`.
 - ng-primitives `packages/ng-primitives/radio`, commit 9c4c57d. Ids `ngrg-<n>`. Its radio items and radio group are one package with one set of tests.
 - Our own Angular traces: ids `ng-rg-<n>`.
+- 1.x tests of the radio group, commit 1018df53. Ids `old-rad-<n>`, in the last part.
 
 The radio group (`libs/brain/radio-group`) is the `brnRadioGroup` directive with `role="radiogroup"` and `brn-radio` items. Each item renders a visually hidden native `<input type="radio">` that shares the group's `name`, so focus, arrow keys, the tab stop, `required` and native form data are the browser's own radio behaviour. The group has a `value` input that is also the start value (a `linkedSignal`), `valueChange` and `change` outputs, `disabled`, `required`, `name` and `aria-invalid`, and it is a `ControlValueAccessor` that gets its form state from `BrnFieldControl`. An item has `value`, `disabled`, `required`, `id` and the ARIA inputs, and puts `data-checked` and `data-disabled` on its host. There is no orientation, no readOnly, no Indicator part with its own state and no `compareWith`; the helm indicator is styled from the item's `data-checked`.
 
@@ -438,3 +439,33 @@ We have no Indicator part with its own state. The helm indicator is always rende
    helm a11y: "keeps the consumer provided aria-describedby".
 4. `ng-rg-4` **tabbing into a group with no value lands on the first enabled radio** (browser; covered)
    brain: "should focus the first enabled radio when tabbing into a reset group with a disabled first radio".
+
+## 1.x
+
+Every 1.x test of the radio group, once, under its spec file, with its title word for word. The radio group is still on its 1.x code and its rewrite has not started, so every trace here is open: it is done when a test of the rewrite carries its id, or when its note says `breaking <migration>:<row>` and that row is in the 1.x migration.
+
+### libs/brain/radio-group/src/lib/brn-radio.spec.ts
+
+1. `old-rad-1` **should focus the first radio when tabbing into a group reset to no selected value** (browser)
+2. `old-rad-2` **should focus the first enabled radio when tabbing into a reset group with a disabled first radio** (browser)
+3. `old-rad-3` **should disable the radio button when disabled is true (reactive forms)** (browser)
+
+<!-- prettier-ignore -->
+### libs/helm/radio-group/src/lib/__tests__/hlm-radio-group-a11y.spec.ts
+
+1. `old-rad-4` **announces invalid only once the error state matcher reports it** (browser)
+2. `old-rad-5` **lets the consumer override aria-invalid** (browser)
+3. `old-rad-6` **keeps the consumer provided aria-describedby** (browser)
+
+<!-- prettier-ignore -->
+### libs/helm/radio-group/src/lib/__tests__/hlm-radio-group-form.spec.ts
+
+1. `old-rad-7` **propagates description/error ids to the radio group** (browser)
+
+### apps/ui-e2e/src/radio-group/radio-group.spec.ts
+
+1. `old-rad-8` **1. should display default version.** (browser)
+   The title runs over several lines: "1. should display default version.", "2. should update based on click of outside button setting to 16.0.0.", "3. should uncheck all checked radios when reset to none.", "4. should check correct version when clicked on 15.8.0 radio", "5. should not change when clicked on disabled radio".
+2. `old-rad-9` **1. should display default version.** (browser)
+   The title runs over several lines: "1. should display default version.", "2. should focus first radio when tabbed in.", "3. should jump to next button when tabbed out and set version correctly when enter is hit on it", "4. should jump to newly selected radio when focus moved back to group", "5. should move checked radio with up and down arrows.", "6. should move checked radio with left and right arrows.", "5. should not move to disabled radio".
+3. `old-rad-10` **should check the option when clicking the label** (browser)

@@ -23,7 +23,7 @@ export const moduleImportsHealthcheck: Healthcheck = {
 
 				if (regex.test(contents)) {
 					failure(
-						`The import ${importPath} is deprecated. Please use the ${helmPackage} package instead.`,
+						`${file}: the import ${importPath} is deprecated. Its code moved to the ${helmPackage} package. Fix: import from \`${helmPackage}\`, or accept the fix that \`nx g @spartan-ng/cli:healthcheck\` offers.`,
 						HealthcheckSeverity.Error,
 						true,
 					);

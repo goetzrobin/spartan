@@ -7,6 +7,7 @@ import { lucideDownload, lucideTerminal, lucideWrapText } from '@ng-icons/lucide
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmCodeBlockImports } from '@spartan-ng/helm/code-block';
 import { SpartanTestShell } from '../../../../app/shared/test/test-shell';
+import { CodeLine } from './code-block.cases';
 
 export const routeMeta: RouteMeta = {
 	title: 'Test: code-block / diff',
@@ -35,7 +36,7 @@ export const routeMeta: RouteMeta = {
 	`,
 })
 export default class CodeBlockDiffTestPage {
-	protected lines: any = [
+	protected readonly lines = [
 		{ text: 'export class GreetingComponent {', variant: 'default' },
 		{ text: '  protected readonly greeting = "Hello, " + this.name;', variant: 'removed' },
 		{
@@ -44,5 +45,5 @@ export default class CodeBlockDiffTestPage {
 		},
 		{ text: "  readonly name = input('Angular');", variant: 'default' },
 		{ text: '}', variant: 'default' },
-	];
+	] satisfies CodeLine[];
 }

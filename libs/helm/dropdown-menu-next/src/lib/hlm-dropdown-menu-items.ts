@@ -16,7 +16,11 @@ export type HlmDropdownMenuItemVariant = 'default' | 'destructive';
 	selector: '[hlmDropdownMenuItem],hlm-dropdown-menu-item',
 	exportAs: 'hlmDropdownMenuItem',
 	hostDirectives: [
-		{ directive: BrnMenuItem, inputs: ['disabled', 'closeOnClick', 'label', 'aria-describedby', 'aria-keyshortcuts'] },
+		{
+			directive: BrnMenuItem,
+			inputs: ['disabled', 'focusableWhenDisabled', 'closeOnClick', 'label', 'aria-describedby', 'aria-keyshortcuts'],
+			outputs: ['activateDetails'],
+		},
 	],
 	host: {
 		'data-slot': 'dropdown-menu-item',
@@ -43,7 +47,7 @@ export class HlmDropdownMenuItem {
 		{
 			directive: BrnMenuCheckboxItem,
 			inputs: ['checked', 'defaultChecked'],
-			outputs: ['checkedChange'],
+			outputs: ['checkedChangeDetails', 'checkedChange'],
 		},
 	],
 	host: {
@@ -86,7 +90,11 @@ export class HlmDropdownMenuCheckboxItemIndicator {
 	selector: '[hlmDropdownMenuRadioGroup],hlm-dropdown-menu-radio-group',
 	exportAs: 'hlmDropdownMenuRadioGroup',
 	hostDirectives: [
-		{ directive: BrnMenuRadioGroup, inputs: ['value', 'defaultValue', 'disabled'], outputs: ['valueChange'] },
+		{
+			directive: BrnMenuRadioGroup,
+			inputs: ['value', 'defaultValue', 'disabled'],
+			outputs: ['valueChangeDetails', 'valueChange'],
+		},
 	],
 	host: { 'data-slot': 'dropdown-menu-radio-group' },
 })

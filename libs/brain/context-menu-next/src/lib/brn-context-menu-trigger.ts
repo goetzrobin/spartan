@@ -1,25 +1,63 @@
 import { DOCUMENT } from '@angular/common';
 import {
+	DestroyRef,
 	Directive,
 	ElementRef,
 	Injector,
 	NgZone,
 	type OnDestroy,
 	booleanAttribute,
+	computed,
 	inject,
 	input,
 } from '@angular/core';
+import { type BrnDecision, type BrnTimeCommand, BrnTimeExecutor, brnMs, brnProgram } from '@spartan-ng/brain/core';
 import { BrnMenuState } from '@spartan-ng/brain/menu-next';
 import { brnPointAnchor } from '@spartan-ng/brain/popover-next';
+import { BrnContextMenu } from './brn-context-menu';
 import {
-	BRN_LONG_PRESS_MS,
-	type BrnTouchPoint,
-	brnInsideBox,
-	brnIsContextMenuKey,
-	brnLongPressMoved,
-} from './model/brn-long-press';
+	BRN_RELEASE_OUTSIDE,
+	type BrnReleaseCause,
+	brnActivateItem,
+	brnAreaElementAt,
+	brnPlatformOf,
+	brnPressedIn,
+	brnReleaseIn,
+} from './brn-context-menu-release-target';
+import {
+	BRN_CONTEXT_MENU_IDLE,
+	type BrnContextMenuGesture,
+	type BrnContextMenuGestureCommand,
+	type BrnContextMenuGestureEvent,
+	type BrnContextMenuSource,
+	brnIsMacPlatform,
+	nextBrnContextMenuGesture,
+} from './model/brn-context-menu-gesture';
+import type { BrnContextMenuOpening } from './model/brn-context-menu-guard';
+import { BRN_LONG_PRESS_MS, type BrnTouchPoint, brnInsideBox, brnIsContextMenuKey } from './model/brn-long-press';
 
-const TOUCH_ANCHOR_SIZE = 10;
+export interface BrnContextMenuTriggerEvent {
+	readonly gesture: BrnContextMenuGestureEvent;
+	readonly target: EventTarget | null;
+	readonly release: BrnReleaseCause | null;
+}
+
+export type BrnContextMenuTriggerOutsideEvent = never;
+
+interface BrnGestureRun {
+	readonly command: BrnContextMenuGestureCommand;
+	readonly target: EventTarget | null;
+	readonly release: BrnReleaseCause | null;
+}
+
+interface BrnLongPress {
+	readonly at: number;
+	readonly target: EventTarget | null;
+}
+
+type BrnLongPressTimer = BrnTimeCommand<BrnLongPress>;
+
+const LONG_PRESS = brnMs(BRN_LONG_PRESS_MS);
 
 @Directive({
 	selector: '[brnContextMenuTrigger]',
@@ -32,100 +70,191 @@ const TOUCH_ANCHOR_SIZE = 10;
 		'(keydown)': 'onKeyDown($event)',
 		'(touchstart)': 'onTouchStart($event)',
 		'(touchmove)': 'onTouchMove($event)',
-		'(touchend)': 'cancelLongPress()',
-		'(touchcancel)': 'cancelLongPress()',
+		'(touchend)': 'onTouchEnd()',
+		'(touchcancel)': 'onTouchEnd()',
 	},
 })
 export class BrnContextMenuTrigger implements OnDestroy {
 	public readonly disabled = input<boolean, unknown>(false, { transform: booleanAttribute });
 
 	protected readonly _menu = inject(BrnMenuState);
+	private readonly _contextMenu = inject(BrnContextMenu);
 	private readonly _element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 	private readonly _document = inject(DOCUMENT);
 	private readonly _injector = inject(Injector);
 	private readonly _zone = inject(NgZone);
-	private _touch: BrnTouchPoint | null = null;
-	private _timer: ReturnType<typeof setTimeout> | null = null;
-	private _keyOpenedAt = -Infinity;
+	private readonly _time = new BrnTimeExecutor<BrnLongPressTimer>({
+		destroyRef: inject(DestroyRef),
+		zone: this._zone,
+		finished: (ended) => {
+			if (ended.outcome === 'completed') {
+				this._send({ type: 'long-press-elapsed', at: ended.token.at }, ended.token.target);
+			}
+		},
+	});
+	private readonly _gesture = brnProgram<BrnContextMenuGesture, BrnContextMenuTriggerEvent, BrnGestureRun, BrnDecision>(
+		{
+			initial: BRN_CONTEXT_MENU_IDLE,
+			update: (state, input) => {
+				const step = nextBrnContextMenuGesture(state, input.gesture, {
+					disabled: this.disabled(),
+					mac: this._mac,
+					open: this._menu.popover.isOpen(),
+					longPress: LONG_PRESS,
+				});
+				const runs = step.commands.map((command) => ({ command, target: input.target, release: input.release }));
+				return { state: step.state, commands: runs, result: 'accepted' };
+			},
+			run: (run) => {
+				this._run(run.command, run.target, run.release);
+			},
+		},
+	);
+	private readonly _awaitingRelease = computed(() => this._gesture.state().kind === 'right-pressed');
+	private readonly _mac = brnIsMacPlatform(brnPlatformOf(this._document.defaultView?.navigator));
 	private readonly _stopListening: () => void;
 
 	constructor() {
 		this._menu.directionSource = () => this._element;
-		const listener = (event: MouseEvent) => {
-			this._onDocumentContextMenu(event);
-		};
 		this._zone.runOutsideAngular(() => {
-			this._document.addEventListener('contextmenu', listener);
+			this._document.addEventListener('contextmenu', this._onDocumentContextMenu);
+			this._document.addEventListener('mouseup', this._onDocumentMouseUp);
 		});
 		this._stopListening = () => {
-			this._document.removeEventListener('contextmenu', listener);
+			this._document.removeEventListener('contextmenu', this._onDocumentContextMenu);
+			this._document.removeEventListener('mouseup', this._onDocumentMouseUp);
 		};
 	}
 
-	ngOnDestroy(): void {
-		this.cancelLongPress();
+	public ngOnDestroy(): void {
 		this._stopListening();
+		this._send({ type: 'destroyed' }, null);
 	}
 
 	protected onContextMenu(event: MouseEvent): void {
 		if (this.disabled()) return;
 		event.preventDefault();
 		event.stopPropagation();
-		if (performance.now() - this._keyOpenedAt < 500) return;
-		this.cancelLongPress();
-		if (event.button !== 2 && event.buttons === 0 && event.detail === 0 && this._fromKeyboard(event)) {
-			this._openAtElement(event.target);
-			return;
-		}
-		this._openAt({ x: event.clientX, y: event.clientY }, 0);
+		const keyboard = event.button !== 2 && event.buttons === 0 && event.detail === 0 && this._fromKeyboard(event);
+		this._send(
+			{
+				type: 'context-menu',
+				point: { x: event.clientX, y: event.clientY },
+				at: event.timeStamp,
+				source: this._sourceOf(event.target, keyboard),
+			},
+			event.target,
+		);
 	}
 
 	protected onKeyDown(event: KeyboardEvent): void {
 		if (this.disabled() || !brnIsContextMenuKey(event)) return;
 		event.preventDefault();
-		this._keyOpenedAt = performance.now();
-		this._openAtElement(event.target);
+		this._send({ type: 'menu-key', at: event.timeStamp }, event.target);
 	}
 
 	protected onTouchStart(event: TouchEvent): void {
-		this.cancelLongPress();
 		const touch = event.touches[0];
-		if (this.disabled() || event.touches.length !== 1 || touch === undefined) return;
-		const point = { x: touch.clientX, y: touch.clientY };
-		this._touch = point;
-		this._timer = setTimeout(() => {
-			this._timer = null;
-			this._touch = null;
-			this._openAt(point, TOUCH_ANCHOR_SIZE);
-		}, BRN_LONG_PRESS_MS);
+		this._send(
+			{
+				type: 'touch-start',
+				point: { x: touch?.clientX ?? 0, y: touch?.clientY ?? 0 },
+				at: event.timeStamp,
+				touches: event.touches.length,
+			},
+			event.target,
+		);
 	}
 
 	protected onTouchMove(event: TouchEvent): void {
 		const touch = event.touches[0];
-		if (this._touch === null) return;
-		if (event.touches.length !== 1 || touch === undefined) {
-			this.cancelLongPress();
-			return;
-		}
-		if (brnLongPressMoved(this._touch, { x: touch.clientX, y: touch.clientY })) this.cancelLongPress();
+		this._send(
+			{
+				type: 'touch-move',
+				point: { x: touch?.clientX ?? 0, y: touch?.clientY ?? 0 },
+				touches: event.touches.length,
+			},
+			event.target,
+		);
 	}
 
-	protected cancelLongPress(): void {
-		if (this._timer !== null) clearTimeout(this._timer);
-		this._timer = null;
-		this._touch = null;
+	protected onTouchEnd(): void {
+		this._send({ type: 'touch-end' }, null);
 	}
 
-	private _onDocumentContextMenu(event: MouseEvent): void {
+	private readonly _onDocumentContextMenu = (event: MouseEvent): void => {
 		const target = event.target;
 		if (this.disabled() || !this._menu.popover.isOpen() || !(target instanceof Element)) return;
 		if (!target.hasAttribute('data-brn-popover-backdrop')) return;
 		event.preventDefault();
 		const point = { x: event.clientX, y: event.clientY };
 		if (!brnInsideBox(point, this._element.getBoundingClientRect())) return;
+		const under = brnAreaElementAt(this._document, this._element, point);
 		this._zone.run(() => {
-			this._openAt(point, 0);
+			this._send({ type: 'context-menu', point, at: event.timeStamp, source: 'pointer' }, under);
 		});
+	};
+
+	private readonly _onDocumentMouseUp = (event: MouseEvent): void => {
+		if (!this._awaitingRelease()) return;
+		const target = event.target;
+		const release =
+			target instanceof Node ? (brnReleaseIn(this._menu, target) ?? BRN_RELEASE_OUTSIDE) : BRN_RELEASE_OUTSIDE;
+		this._zone.run(() => {
+			this._send(
+				{
+					type: 'mouse-up',
+					point: { x: event.clientX, y: event.clientY },
+					at: event.timeStamp,
+					button: event.button,
+					over: release.over,
+				},
+				target,
+				{ item: release.item, cause: event },
+			);
+		});
+	};
+
+	private _send(
+		event: BrnContextMenuGestureEvent,
+		target: EventTarget | null,
+		release: BrnReleaseCause | null = null,
+	): void {
+		this._gesture.send({ gesture: event, target, release });
+	}
+
+	private _run(
+		command: BrnContextMenuGestureCommand,
+		target: EventTarget | null,
+		release: BrnReleaseCause | null,
+	): void {
+		switch (command.type) {
+			case 'open-at-point': {
+				this._openAt(command.point, command.size, command.by, target);
+				return;
+			}
+			case 'open-at-target': {
+				this._openAtElement(target);
+				return;
+			}
+			case 'start-long-press': {
+				this._time.run({ type: 'after-delay', delay: command.ms, token: { at: command.at, target } });
+				return;
+			}
+			case 'activate-item': {
+				if (release !== null && release.item !== null) brnActivateItem(release.item, release.cause);
+				return;
+			}
+			case 'cancel-open': {
+				this._menu.popover.api.close();
+				return;
+			}
+		}
+	}
+
+	private _sourceOf(target: EventTarget | null, keyboard: boolean): BrnContextMenuSource {
+		if (target instanceof Node && brnReleaseIn(this._menu, target) !== null) return 'menu';
+		return keyboard ? 'keyboard' : 'pointer';
 	}
 
 	private _fromKeyboard(event: MouseEvent): boolean {
@@ -135,22 +264,24 @@ export class BrnContextMenuTrigger implements OnDestroy {
 	private _openAtElement(target: EventTarget | null): void {
 		const element = target instanceof HTMLElement ? target : this._element;
 		this._menu.popover.parts.anchor.set(element);
-		this._open('first');
+		this._open('first', 'keyboard', target);
 	}
 
-	private _openAt(point: BrnTouchPoint, size: number): void {
+	private _openAt(point: BrnTouchPoint, size: number, by: BrnContextMenuOpening, target: EventTarget | null): void {
 		this._menu.popover.parts.anchor.set(brnPointAnchor(point.x, point.y, size, this._element));
-		this._open(null);
+		this._open(this._contextMenu.pointerInitialFocus() === 'first-item' ? 'first' : null, by, target);
 	}
 
-	private _open(highlight: 'first' | null): void {
+	private _open(highlight: 'first' | null, by: BrnContextMenuOpening, target: EventTarget | null): void {
 		const popover = this._menu.popover;
+		this._contextMenu.send({ type: 'open-gesture', by });
 		if (popover.isOpen()) {
 			if (highlight !== null) this._menu.move(highlight);
-			return;
+		} else {
+			this._menu.highlightOnOpen(highlight);
+			popover.send({ type: 'program-open', trigger: null });
+			this._menu.highlightAfterRender(this._injector);
 		}
-		this._menu.highlightOnOpen(highlight);
-		popover.send({ type: 'program-open', trigger: null });
-		this._menu.highlightAfterRender(this._injector);
+		popover.send({ type: 'anchor-pressed', pressed: brnPressedIn(this._element, target) });
 	}
 }

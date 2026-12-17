@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { userEvent } from 'vitest/browser';
 import { type BrnTooltipChangeDetails, BrnTooltipImports } from '../index';
 
 @Component({
@@ -20,7 +21,7 @@ import { type BrnTooltipChangeDetails, BrnTooltipImports } from '../index';
 			>
 				<button brnTooltipTrigger id="a" [delay]="delay()" payload="Alpha" data-testid="a">A</button>
 				<button brnTooltipTrigger id="b" [delay]="delay()" payload="Beta" data-testid="b">B</button>
-				<span brnTooltipContent *brnTooltipPortal data-testid="content">{{ tip.payload() ?? 'none' }}</span>
+				<span brnTooltipPopup *brnTooltipPortal data-testid="content">{{ tip.payload() ?? 'none' }}</span>
 			</span>
 		</div>
 		<button data-testid="after">After</button>
@@ -54,7 +55,7 @@ class Host {
 	template: `
 		<span brnTooltip [open]="open()" defaultOpen>
 			<button brnTooltipTrigger>Save</button>
-			<span brnTooltipContent *brnTooltipPortal data-testid="content">Save the file</span>
+			<span brnTooltipPopup *brnTooltipPortal data-testid="content">Save the file</span>
 		</span>
 	`,
 })
@@ -237,10 +238,14 @@ describe('BrnTooltip with the open input', () => {
 });
 
 describe('BrnTooltip with open and defaultOpen', () => {
-	it('throws, because a tooltip is controlled or not [tt-121, tt-122]', () => {
+	it.each([false, true])('ignores defaultOpen when [open]=%s is set [tt-121, tt-122]', async (open) => {
 		const fixture = TestBed.createComponent(BothHost);
-		expect(() => fixture.detectChanges()).toThrowError(
-			'BrnPopover: use either [open] (controlled) or defaultOpen (uncontrolled), not both.',
-		);
+		fixture.componentInstance.open.set(open);
+		await settle(fixture);
+		expect(isOpen()).toBe(open);
+		await userEvent.keyboard('{Escape}');
+		await settle(fixture);
+		expect(isOpen()).toBe(open);
+		fixture.destroy();
 	});
 });

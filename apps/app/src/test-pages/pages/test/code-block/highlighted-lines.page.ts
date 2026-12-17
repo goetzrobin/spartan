@@ -7,6 +7,7 @@ import { lucideDownload, lucideTerminal, lucideWrapText } from '@ng-icons/lucide
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmCodeBlockImports } from '@spartan-ng/helm/code-block';
 import { SpartanTestShell } from '../../../../app/shared/test/test-shell';
+import { CodeLine } from './code-block.cases';
 
 export const routeMeta: RouteMeta = {
 	title: 'Test: code-block / highlighted-lines',
@@ -32,7 +33,7 @@ export const routeMeta: RouteMeta = {
 	`,
 })
 export default class CodeBlockHighlightedLinesTestPage {
-	protected lines: any = [
+	protected readonly lines = [
 		{ text: '{', variant: 'default' },
 		{ text: '  "projects": {', variant: 'default' },
 		{ text: '    "app": {', variant: 'default' },
@@ -48,5 +49,5 @@ export default class CodeBlockHighlightedLinesTestPage {
 		{ text: '    }', variant: 'default' },
 		{ text: '  }', variant: 'default' },
 		{ text: '}', variant: 'default' },
-	];
+	] satisfies CodeLine[];
 }

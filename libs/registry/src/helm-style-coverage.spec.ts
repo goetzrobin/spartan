@@ -72,6 +72,7 @@ const STYLE_HOOKS: Readonly<Record<string, StyleHook>> = {
 	'spartan-pagination': { missingIn: ALL_STYLES, reason: MARKER_ONLY },
 	'spartan-pagination-link': { missingIn: ALL_STYLES, reason: MARKER_ONLY },
 	'spartan-pagination-previous-text': { missingIn: ALL_STYLES, reason: MARKER_ONLY },
+	'spartan-progress-root': { missingIn: ALL_STYLES, reason: MARKER_ONLY },
 	'spartan-questionnaire-choice-input': { missingIn: ALL_STYLES, reason: MARKER_ONLY },
 	'spartan-trace-collapsible': { missingIn: ALL_STYLES, reason: MARKER_ONLY },
 	'spartan-trace-description': { missingIn: ALL_STYLES, reason: MARKER_ONLY },

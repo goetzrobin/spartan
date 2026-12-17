@@ -6,6 +6,7 @@ Sources, each test listed once:
 - Base UI `packages/react/src/checkbox-group`, commit c89b313. Ids `cbg-<n>`. Spartan has no checkbox group, so these traces are a missing feature or React-only.
 - ng-primitives `packages/ng-primitives/checkbox`, commit 9c4c57d. Ids `ngcb-<n>`. ng-primitives has no checkbox group.
 - Our own Angular traces: ids `ng-cb-<n>`.
+- 1.x tests of the checkbox, commit 1018df53. Ids `old-cb-<n>`, in the last part.
 
 The checkbox (`libs/brain/checkbox`) is one component, `brn-checkbox`. Its host is `display: contents` and renders a native `<button role="checkbox">`; ARIA state is on the button and the `data-*` state hooks are on both. It has no hidden native input, so it takes no part in native form submission or native validation, and it has no `readOnly`, `value` or `uncheckedValue`. It has a `checked` input that is also the start value (a `linkedSignal`), a `checkedChange` output, an `indeterminate` model, `disabled`, `required` and `forceInvalid`. It is a `ControlValueAccessor` and gets its form state (`data-touched`, `data-dirty`, `data-invalid`) from `BrnFieldControl`. It has no Indicator part: the helm checkbox (`libs/helm/checkbox`) renders a check icon inside the button while the checkbox is checked or indeterminate.
 
@@ -520,3 +521,98 @@ The parent checkbox. Our `indeterminate` model lets a consumer build one by hand
    brain, outside label with aria-labelledby: "unchecked by default".
 7. `ng-cb-7` **renders on the server without reading the DOM** (server; gap)
    The label lookup runs only in the browser. No server test.
+
+## 1.x
+
+Every 1.x test of the checkbox, once, under its spec file, with its title word for word. The checkbox is still on its 1.x code and its rewrite has not started, so every trace here is open: it is done when a test of the rewrite carries its id, or when its note says `breaking <migration>:<row>` and that row is in the 1.x migration.
+
+### libs/brain/checkbox/src/lib/brn-checkbox-form.spec.ts
+
+1. `old-cb-1` **should not emit change when the value is set programmatically** (browser)
+2. `old-cb-2` **should emit true when an unchecked checkbox is clicked** (browser)
+3. `old-cb-3` **should emit false when a checked checkbox is clicked** (browser)
+
+### libs/brain/checkbox/src/lib/brn-checkbox-ng-model.spec.ts
+
+1. `old-cb-4` **click should toggle value correctly** (browser)
+2. `old-cb-5` **should set input as default correctly and click should toggle then** (browser)
+3. `old-cb-6` **should set input as default correctly and enter should toggle then** (browser)
+4. `old-cb-7` **should do nothing when disabled** (browser)
+
+### libs/brain/checkbox/src/lib/brn-checkbox.spec.ts
+
+1. `old-cb-8` **unchecked by default** (browser)
+   In `BrnCheckboxComponent › with aria-label`, line 201.
+2. `old-cb-9` **merges consumer and Field descriptions on the checkbox button** (browser)
+3. `old-cb-10` **auto-generates an id when the id is null so a label can target the button** (browser)
+4. `old-cb-11` **exposes required and invalid state on the checkbox button** (browser)
+5. `old-cb-12` **preserves static required when the form field has no required validator** (browser)
+6. `old-cb-13` **mouse click on element toggles** (browser)
+   In `BrnCheckboxComponent › with aria-label`, line 260.
+7. `old-cb-14` **focus with tab and enter toggles** (browser)
+   In `BrnCheckboxComponent › with aria-label`, line 268.
+8. `old-cb-15` **focus with tab and space toggles** (browser)
+   In `BrnCheckboxComponent › with aria-label`, line 279.
+9. `old-cb-16` **does not emit touched after destruction while blur handling is deferred** (browser)
+10. `old-cb-17` **unchecked by default** (browser)
+    In `BrnCheckboxComponent › inside <label>`, line 309.
+11. `old-cb-18` **mouse click on element toggles** (browser)
+    In `BrnCheckboxComponent › inside <label>`, line 313.
+12. `old-cb-19` **focus with tab and enter toggles** (browser)
+    In `BrnCheckboxComponent › inside <label>`, line 321.
+13. `old-cb-20` **focus with tab and space toggles** (browser)
+    In `BrnCheckboxComponent › inside <label>`, line 332.
+14. `old-cb-21` **disabled** (browser)
+15. `old-cb-22` **unchecked by default** (browser)
+    In `BrnCheckboxComponent › outside <label> with aria-labelledby`, line 359.
+16. `old-cb-23` **mouse click on element toggles** (browser)
+    In `BrnCheckboxComponent › outside <label> with aria-labelledby`, line 363.
+17. `old-cb-24` **focus with tab and enter toggles** (browser)
+    In `BrnCheckboxComponent › outside <label> with aria-labelledby`, line 371.
+18. `old-cb-25` **focus with tab and space toggles** (browser)
+    In `BrnCheckboxComponent › outside <label> with aria-labelledby`, line 382.
+19. `old-cb-26` **unchecked by default** (browser)
+    In `BrnCheckboxComponent › outside <label> with for and id`, line 396.
+20. `old-cb-27` **mouse click on element toggles** (browser)
+    In `BrnCheckboxComponent › outside <label> with for and id`, line 400.
+21. `old-cb-28` **focus with tab and enter toggles** (browser)
+    In `BrnCheckboxComponent › outside <label> with for and id`, line 408.
+22. `old-cb-29` **focus with tab and space toggles** (browser)
+    In `BrnCheckboxComponent › outside <label> with for and id`, line 419.
+23. `old-cb-30` **sets data-disabled to the label toggles do not change anything** (browser)
+
+<!-- prettier-ignore -->
+### libs/helm/checkbox/src/lib/__tests__/hlm-checkbox-form.spec.ts
+
+1. `old-cb-31` **merges consumer and Field descriptions on the checkbox button** (browser)
+2. `old-cb-32` **associates the field label with the checkbox button when no id is provided** (browser)
+
+### libs/helm/checkbox/src/lib/hlm-checkbox-form.spec.ts
+
+1. `old-cb-33` **should not emit change when the value is set programmatically** (browser)
+2. `old-cb-34` **should emit true when an unchecked checkbox is clicked** (browser)
+3. `old-cb-35` **should emit false when a checked checkbox is clicked** (browser)
+
+### apps/ui-e2e/src/checkbox/checkbox.spec.ts
+
+1. `old-cb-36` **click interactions should render as unchecked, become checked on label click, become unchecked on checkbox click** (browser)
+   In `checkbox › default`, line 74.
+2. `old-cb-37` **[Tab][Enter] interactions should render as unchecked, become checked when pressing enter, become unchecked when pressing enter again** (browser)
+   In `checkbox › default`, line 87.
+3. `old-cb-38` **[Tab][Space] interactions should render as unchecked, become checked when pressing space, become unchecked when pressing enter space** (browser)
+   In `checkbox › default`, line 93.
+4. `old-cb-39` **click interactions should render as unchecked, become checked on label click, become unchecked on checkbox click** (browser)
+   In `checkbox › inside label`, line 105.
+5. `old-cb-40` **[Tab][Enter] interactions should render as unchecked, become checked when pressing enter, become unchecked when pressing enter again** (browser)
+   In `checkbox › inside label`, line 111.
+6. `old-cb-41` **[Tab][Space] interactions should render as unchecked, become checked when pressing space, become unchecked when pressing enter space** (browser)
+   In `checkbox › inside label`, line 117.
+7. `old-cb-42` **click interactions should render as unchecked, become checked on label click, become unchecked on checkbox click** (browser)
+   In `checkbox › labeled with aria-labelledby`, line 129.
+8. `old-cb-43` **[Tab][Enter] interactions should render as unchecked, become checked when pressing enter, become unchecked when pressing enter again** (browser)
+   In `checkbox › labeled with aria-labelledby`, line 135.
+9. `old-cb-44` **[Tab][Space] interactions should render as unchecked, become checked when pressing space, become unchecked when pressing enter space** (browser)
+   In `checkbox › labeled with aria-labelledby`, line 141.
+10. `old-cb-45` **click interactions should render as indeterminate, become checked on label click, become unchecked on checkbox click** (browser)
+11. `old-cb-46` **[Tab][Enter] interactions should render as indeterminate, become checked when pressing enter, become unchecked when pressing enter again** (browser)
+12. `old-cb-47` **[Tab][Space] interactions should render as indeterminate, become checked when pressing space, become unchecked when pressing enter space** (browser)

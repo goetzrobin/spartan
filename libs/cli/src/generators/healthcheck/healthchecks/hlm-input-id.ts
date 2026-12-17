@@ -22,7 +22,11 @@ export const hlmInputIdHealthcheck: Healthcheck = {
 			}
 
 			if (legacyInputIdPattern.test(contents)) {
-				failure('Helm components are using the renamed id input.', HealthcheckSeverity.Error, true);
+				failure(
+					`${file}: a helm checkbox, switch, radio or command input sets the renamed id input. The input is now called inputId. Fix: set \`inputId\`, or accept the fix that \`nx g @spartan-ng/cli:healthcheck\` offers.`,
+					HealthcheckSeverity.Error,
+					true,
+				);
 			}
 		});
 	},

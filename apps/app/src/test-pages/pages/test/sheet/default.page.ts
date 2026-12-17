@@ -5,8 +5,10 @@ import { Component } from '@angular/core';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmInputImports } from '@spartan-ng/helm/input';
 import { HlmSheetImports } from '@spartan-ng/helm/sheet';
-import { applyTestArgs } from '../../../../app/shared/test/test-args';
+import type { StoryArgs } from '../../../../app/shared/test/story-args';
+import { applyTestArgs, oneOf } from '../../../../app/shared/test/test-args';
 import { SpartanTestShell } from '../../../../app/shared/test/test-shell';
+import { SheetProps } from './sheet.cases';
 
 export const routeMeta: RouteMeta = {
 	title: 'Test: sheet / default',
@@ -44,9 +46,11 @@ export const routeMeta: RouteMeta = {
 	`,
 })
 export default class SheetDefaultTestPage {
-	protected side: any = 'left';
+	public side: StoryArgs<SheetProps>['side'] = 'left';
 
 	constructor() {
-		applyTestArgs(this, ['side']);
+		applyTestArgs<SheetDefaultTestPage>(this, {
+			side: oneOf('top', 'right', 'bottom', 'left'),
+		});
 	}
 }

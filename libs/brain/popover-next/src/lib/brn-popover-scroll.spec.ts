@@ -12,7 +12,7 @@ import { type BrnScrollBehavior, provideBrnPopoverConfig } from './settings/brn-
 		<div style="height: 3000px">
 			<div brnPopover [scrollBehavior]="scrollBehavior()" (openChangeDetails)="changes.push($event)">
 				<button brnPopoverTrigger data-testid="trigger">Open</button>
-				<div brnPopoverContent *brnPopoverPortal data-testid="content">
+				<div brnPopoverPopup *brnPopoverPortal data-testid="content">
 					<div data-testid="list" style="height: 60px; overflow: auto">
 						<div style="height: 400px">Long list</div>
 					</div>
@@ -109,6 +109,31 @@ describe.each(brnChangeDetectionModes)('BrnPopover scroll behavior (%s)', (_mode
 	it('does not lock page scroll by default', async () => {
 		await openWith('reposition');
 		expect(document.documentElement.style.overflow).toBe('');
+	});
+
+	it('waits for a lock someone else holds on <html> to go, then locks and restores the longhands', async () => {
+		const { style } = document.documentElement;
+		style.overflowX = 'hidden';
+		style.overflowY = 'hidden';
+		const fixture = await openWith('block');
+		style.removeProperty('overflow-x');
+		style.removeProperty('overflow-y');
+		await frames(fixture, 1);
+		expect([style.overflowX, style.overflowY]).toEqual(['hidden', 'hidden']);
+		fixture.destroy();
+		expect([style.overflowX, style.overflowY]).toEqual(['', '']);
+	});
+
+	it('locks <html> when a <body> lock does not hold the page, and gives its overflow-y back', async () => {
+		const { style } = document.documentElement;
+		style.overflowY = 'scroll';
+		document.body.style.overflowY = 'hidden';
+		const fixture = await openWith('block');
+		expect([style.overflowX, style.overflowY]).toEqual(['hidden', 'hidden']);
+		fixture.destroy();
+		expect([style.overflowX, style.overflowY]).toEqual(['', 'scroll']);
+		style.removeProperty('overflow-y');
+		document.body.style.removeProperty('overflow-y');
 	});
 
 	it('restores page scroll when a blocking popover is destroyed while open', async () => {

@@ -3,7 +3,8 @@
 import type { RouteMeta } from '@analogjs/router';
 import { Component } from '@angular/core';
 import { HlmButton } from '@spartan-ng/helm/button';
-import { applyTestArgs } from '../../../../app/shared/test/test-args';
+import type { StoryArgs } from '../../../../app/shared/test/story-args';
+import { applyTestArgs, nullable, oneOf, optional } from '../../../../app/shared/test/test-args';
 import { SpartanTestShell } from '../../../../app/shared/test/test-shell';
 
 export const routeMeta: RouteMeta = {
@@ -19,10 +20,13 @@ export const routeMeta: RouteMeta = {
 	`,
 })
 export default class ButtonLinkTestPage {
-	protected variant: any = 'link';
-	protected size: any = 'default';
+	public variant: StoryArgs<HlmButton>['variant'] = 'link';
+	public size: StoryArgs<HlmButton>['size'] = 'default';
 
 	constructor() {
-		applyTestArgs(this, ['variant', 'size']);
+		applyTestArgs<ButtonLinkTestPage>(this, {
+			variant: optional(nullable(oneOf('default', 'destructive', 'secondary', 'outline', 'ghost', 'link'))),
+			size: optional(nullable(oneOf('default', 'sm', 'lg', 'xs', 'icon', 'icon-xs', 'icon-sm', 'icon-lg'))),
+		});
 	}
 }

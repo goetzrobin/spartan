@@ -14,17 +14,17 @@ import { BrnTooltipImports } from '../index';
 		<div style="margin: 150px">
 			<span brnTooltip [disabled]="disabled()" (openChangeDetails)="changes.push($event.reason)">
 				<button brnTooltipTrigger delay="0" data-testid="trigger" (click)="overlay.set(kind())">Launch</button>
-				<span brnTooltipContent *brnTooltipPortal data-testid="content">Launch it</span>
+				<span brnTooltipPopup *brnTooltipPortal data-testid="content">Launch it</span>
 			</span>
 			<button data-testid="elsewhere">Elsewhere</button>
 		</div>
 		<div brnDialog [open]="overlay() === 'dialog'" (openChange)="overlay.set($event ? 'dialog' : null)">
-			<div brnDialogContent *brnDialogPortal data-testid="dialog" style="position: fixed; top: 10px; left: 10px">
+			<div brnDialogPopup *brnDialogPortal data-testid="dialog" style="position: fixed; top: 10px; left: 10px">
 				<button brnDialogClose data-testid="dialog-close">Close</button>
 			</div>
 		</div>
 		<div brnPopover [open]="overlay() === 'popover'" (openChange)="overlay.set($event ? 'popover' : null)">
-			<div brnPopoverContent *brnPopoverPortal data-testid="popover">
+			<div brnPopoverPopup *brnPopoverPortal data-testid="popover">
 				@if (filled()) {
 					<button data-testid="popover-button">Inside</button>
 				}

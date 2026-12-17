@@ -16,14 +16,14 @@ import { brnChangeDetectionModes } from './brn-popover-test-modes';
 			#popover="brnPopover"
 		>
 			<button brnPopoverTrigger data-testid="trigger">Filters</button>
-			<div brnPopoverContent *brnPopoverPortal="let ctx; context: { label: 'from context' }" data-testid="content">
+			<div brnPopoverPopup *brnPopoverPortal="let ctx; context: { label: 'from context' }" data-testid="content">
 				<h2 brnPopoverTitle>Filters</h2>
 				<span data-testid="label">{{ ctx.label }}</span>
 				<button data-testid="done" (click)="ctx.close()">Done</button>
 				<button brnPopoverClose data-testid="cancel">Cancel</button>
 				<div brnPopover>
 					<button brnPopoverTrigger data-testid="child-trigger">More</button>
-					<div brnPopoverContent *brnPopoverPortal data-testid="child-content">
+					<div brnPopoverPopup *brnPopoverPortal data-testid="child-content">
 						<button data-testid="child-button">Inner</button>
 					</div>
 				</div>
@@ -31,7 +31,7 @@ import { brnChangeDetectionModes } from './brn-popover-test-modes';
 		</div>
 		<button data-testid="outside">Outside</button>
 		<div brnPopoverTrigger brnPopover data-testid="div-trigger">
-			<div brnPopoverContent *brnPopoverPortal data-testid="div-content">From a div</div>
+			<div brnPopoverPopup *brnPopoverPortal data-testid="div-content">From a div</div>
 		</div>
 	`,
 })
@@ -52,7 +52,7 @@ class BasicHost {
 	template: `
 		<div brnPopover [open]="open()" (openChange)="requested.push($event)">
 			<button brnPopoverTrigger data-testid="trigger">Open</button>
-			<div brnPopoverContent *brnPopoverPortal data-testid="content">Controlled</div>
+			<div brnPopoverPopup *brnPopoverPortal data-testid="content">Controlled</div>
 		</div>
 	`,
 })
@@ -60,8 +60,6 @@ class ControlledHost {
 	public readonly open = signal(false);
 	public readonly requested: boolean[] = [];
 }
-
-const modes = brnChangeDetectionModes;
 
 function byTestId(id: string): HTMLElement | null {
 	return document.querySelector<HTMLElement>(`[data-testid="${id}"]`);
@@ -93,7 +91,7 @@ async function escape(fixture: ComponentFixture<unknown>): Promise<void> {
 	await settle(fixture);
 }
 
-describe.each(modes)('BrnPopover (%s)', (_mode, providers) => {
+describe.each(brnChangeDetectionModes)('BrnPopover (%s)', (_mode, providers) => {
 	async function create<T>(host: new () => T): Promise<ComponentFixture<T>> {
 		TestBed.configureTestingModule({ providers });
 		const fixture = TestBed.createComponent(host);
@@ -109,7 +107,8 @@ describe.each(modes)('BrnPopover (%s)', (_mode, providers) => {
 		const fixture = await create(BasicHost);
 		await click(fixture, 'trigger');
 		const content = get('content');
-		expect(content.parentElement).toBe(document.body);
+		expect(content.parentElement?.matches('[data-brn-popover-positioner]')).toBe(true);
+		expect(content.parentElement?.parentElement).toBe(document.body);
 		expect(get('trigger').getAttribute('aria-expanded')).toBe('true');
 		expect(content.hasAttribute('data-open')).toBe(true);
 		await click(fixture, 'trigger');
@@ -227,9 +226,9 @@ describe.each(modes)('BrnPopover (%s)', (_mode, providers) => {
 		fixture.componentInstance.keepMounted.set(true);
 		await click(fixture, 'trigger');
 		await click(fixture, 'trigger');
-		expect(get('content').hidden).toBe(true);
+		expect(get('content').parentElement?.hidden).toBe(true);
 		await click(fixture, 'trigger');
-		expect(get('content').hidden).toBe(false);
+		expect(get('content').parentElement?.hidden).toBe(false);
 		fixture.destroy();
 	});
 
@@ -239,8 +238,10 @@ describe.each(modes)('BrnPopover (%s)', (_mode, providers) => {
 		const trigger = get('trigger').getBoundingClientRect();
 		const content = get('content');
 		expect(content.dataset['side']).toBe('bottom');
-		expect(content.style.position).toBe('fixed');
-		expect(Math.round(content.getBoundingClientRect().top)).toBe(Math.round(trigger.bottom));
+		expect(content.dataset['side']).toBe(content.parentElement?.dataset['side']);
+		expect(content.parentElement?.style.position).toBe('fixed');
+		const positioner = content.parentElement?.getBoundingClientRect();
+		expect(Math.round(positioner?.top ?? Number.NaN)).toBe(Math.round(trigger.bottom));
 		fixture.destroy();
 	});
 

@@ -4,6 +4,7 @@ import {
 	BrnAlertDialogDescription,
 	BrnAlertDialogTitle,
 } from '@spartan-ng/brain/alert-dialog-next';
+import type { BrnNativeButtonType } from '@spartan-ng/brain/core';
 import { HlmButton, provideBrnButtonConfig } from '@spartan-ng/helm/button';
 import { classes } from '@spartan-ng/helm/utils';
 
@@ -74,7 +75,7 @@ export class HlmAlertDialogDescription {
 	host: { 'data-slot': 'alert-dialog-action', '[type]': 'type()' },
 })
 export class HlmAlertDialogAction {
-	public readonly type = input<'button' | 'submit' | 'reset'>('button');
+	public readonly type = input<BrnNativeButtonType>('button');
 }
 
 @Directive({
@@ -85,5 +86,5 @@ export class HlmAlertDialogAction {
 	host: { 'data-slot': 'alert-dialog-cancel', '[type]': 'type()' },
 })
 export class HlmAlertDialogCancel {
-	public readonly type = input<'button' | 'submit' | 'reset'>('button');
+	public readonly type = input<BrnNativeButtonType>('button');
 }

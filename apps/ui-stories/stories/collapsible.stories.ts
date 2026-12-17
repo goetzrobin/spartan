@@ -1,8 +1,9 @@
+import type { BrnCollapsible } from '@spartan-ng/brain/collapsible';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmCollapsible, HlmCollapsibleImports } from '@spartan-ng/helm/collapsible';
 import { argsToTemplate, defineStories, type Story } from '../src/story';
 
-export default defineStories<HlmCollapsible>({
+export default defineStories<BrnCollapsible>({
 	title: 'Collapsible',
 	component: HlmCollapsible,
 	args: {

@@ -23,7 +23,11 @@ export async function addThemeToApplicationStyles(
 	let stylesEntryPoint = options.stylesEntryPoint;
 
 	if (stylesEntryPoint && !tree.exists(stylesEntryPoint)) {
-		throw new Error(`The provided styles entry point "${stylesEntryPoint}" could not be found.`);
+		throw new Error(
+			`The provided styles entry point "${stylesEntryPoint}" could not be found. ` +
+				'The theme is written into that file. ' +
+				'Fix: pass `--stylesEntryPoint` with the path of an existing styles file.',
+		);
 	}
 
 	if (!stylesEntryPoint) {
@@ -31,8 +35,9 @@ export async function addThemeToApplicationStyles(
 
 		if (!stylesEntryPoint) {
 			throw new Error(
-				stripIndents`Could not find a styles entry point for project "${options.project}".
-        Please specify a styles entry point using the "stylesEntryPoint" option.`,
+				`Could not find a styles entry point for project "${options.project}". ` +
+					'The theme is written into the styles file of the project. ' +
+					'Fix: pass `--stylesEntryPoint` with the path of its styles file.',
 			);
 		}
 	}

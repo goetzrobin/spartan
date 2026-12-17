@@ -10,18 +10,23 @@ export interface ExplorerManifest {
 export interface ExplorerComponent {
 	/** The folder under `/test`, such as `popover-next`. */
 	readonly id: string;
-	/** The story file's title, such as `Popover Next`. */
+	/** The name the explorer lists it under: `Popover` for `popover-next`, `Popover 1.x` for `popover`. */
 	readonly title: string;
 	/** The story file the pages are generated from. */
 	readonly source: string;
-	/** `next` for the overlays rebuilt on the explicit-state models, `other` for the rest. */
-	readonly group: 'next' | 'other';
+	/**
+	 * `next` for the primitives rebuilt on the explicit-state models, `legacy` for the 1.x library a
+	 * `next` primitive replaces, `other` for the components with no `-next` version.
+	 */
+	readonly group: ExplorerGroup;
 	/** The component's docs page in this app, when there is one. */
 	readonly docs: string | null;
 	/** The parity inventory (`pnpm parity <name>`) whose browser tests run against these pages. */
 	readonly parity: string | null;
 	readonly stories: readonly ExplorerStory[];
 }
+
+export type ExplorerGroup = 'next' | 'other' | 'legacy';
 
 export interface ExplorerStory {
 	/** The page under the component, such as `default`. */

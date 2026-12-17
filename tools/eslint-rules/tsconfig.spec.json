@@ -2,6 +2,8 @@
 	"extends": "./tsconfig.json",
 	"compilerOptions": {
 		"outDir": "../../dist/out-tsc",
+		"module": "esnext",
+		"moduleResolution": "bundler",
 		"types": ["node"]
 	},
 	"include": ["**/*.test.ts", "**/*.spec.ts", "**/*.d.ts"]

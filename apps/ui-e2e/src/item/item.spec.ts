@@ -72,7 +72,7 @@ test.describe('item', () => {
 
 		test('should open dropdown and show items', async ({ page }) => {
 			await page.locator('button[hlmBtn]').click();
-			await expect(page.locator('hlm-dropdown-menu')).not.toHaveCount(0);
+			await expect(page.locator('hlm-dropdown-menu-content')).not.toHaveCount(0);
 			await expect(page.locator('[hlmDropdownMenuItem]')).toHaveCount(3);
 			await expect(page.locator('[hlmDropdownMenuItem]').first().locator('hlm-item')).not.toHaveCount(0);
 		});
@@ -85,8 +85,8 @@ test.describe('item', () => {
 				},
 			});
 			await page.locator('button[hlmBtn]').click();
-			await expect(page.locator('hlm-dropdown-menu')).not.toHaveCount(0);
-			await checkA11y(page, 'hlm-dropdown-menu', {
+			await expect(page.locator('hlm-dropdown-menu-content')).not.toHaveCount(0);
+			await checkA11y(page, 'hlm-dropdown-menu-content', {
 				rules: {
 					'color-contrast': { enabled: false },
 				},

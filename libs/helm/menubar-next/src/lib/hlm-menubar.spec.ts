@@ -10,7 +10,7 @@ import { HlmMenubarImports } from '../index';
 		<hlm-menubar data-testid="bar" style="margin: 100px 300px; width: max-content">
 			<ng-container hlmMenubarMenu (openChange)="opens.push('file:' + $event)">
 				<button hlmMenubarTrigger data-testid="file">File</button>
-				<hlm-menubar-content *hlmMenubarPortal data-testid="file-menu" style="width: 160px">
+				<hlm-menubar-content *hlmMenubarPortal data-testid="file-menu" style="display: block; width: 160px">
 					<hlm-menubar-group data-testid="group">
 						<hlm-menubar-label data-testid="label">Document</hlm-menubar-label>
 						<button hlmMenubarItem data-testid="new" (click)="clicks.push('new')">
@@ -113,6 +113,7 @@ describe('HlmMenubar', () => {
 		expect(content.getAttribute('data-slot')).toBe('menubar-content');
 		expect(content.getAttribute('data-side')).toBe('bottom');
 		expect(content.className).toContain('spartan-menubar-content');
+		expect(content.className).toContain('spartan-menubar-content-logical');
 		expect(Math.round(box.top - trigger.bottom)).toBe(8);
 		expect(Math.round(box.left - trigger.left)).toBe(-4);
 		expect(get('bar').hasAttribute('data-has-submenu-open')).toBe(true);
@@ -171,8 +172,9 @@ describe('HlmMenubar', () => {
 
 		const sub = get('sub-content');
 		expect(sub.getAttribute('data-slot')).toBe('menubar-sub-content');
-		expect(sub.getAttribute('data-side')).toBe('right');
+		expect(sub.getAttribute('data-side')).toBe('inline-end');
 		expect(sub.className).toContain('spartan-menubar-sub-content');
+		expect(sub.className).toContain('spartan-menubar-content-logical');
 		expect(get('sub-trigger').className).toContain('spartan-menubar-sub-trigger');
 		expect(get('sub-trigger').hasAttribute('data-popup-open')).toBe(true);
 		expect(document.activeElement).toBe(get('sub-item'));
