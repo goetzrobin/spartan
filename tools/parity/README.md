@@ -101,8 +101,10 @@ from the repo root. The titles are the 1.x test titles, word for word:
 
 A 1.x trace is done when a test of the rewrite carries its id, or when its note says
 `breaking <migration>:<row>`: an intended change from 1.x, with that row in
-`libs/cli/src/generators/healthcheck/migrations/<migration>.json` saying what users do about it. A
-`breaking` note on any other trace, or one naming no row, fails the run.
+`libs/cli/src/generators/healthcheck/migrations/<migration>.json` saying what users do about it. An
+ng-primitives trace may carry the same note, for an ng-primitives behaviour the 1.x primitive had and the
+rewrite drops on purpose; the same row is required. A `breaking` note on any other trace, or one naming
+no row, fails the run.
 
 **Deleting 1.x code.** The run also fails when a 1.x spec file is gone while one of its traces is
 still open. So a 1.x primitive can be deleted only once every one of its tests is covered by the

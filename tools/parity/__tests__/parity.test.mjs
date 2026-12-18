@@ -475,11 +475,48 @@ describe('1.x traces', () => {
 			const { errors, warnings } = checkLegacy(score(parseTraces(markdown), []), prefixes, readMigrations(root), root);
 			assert.deepEqual(whats(errors), [
 				'old-pop-2 says breaking popover-1x:gone, which no migration row has',
-				'ng-1 says breaking, but it is not a 1.x trace',
+				'ng-1 says breaking, but it is neither a 1.x nor an ng-primitives trace',
 			]);
 			assert.deepEqual(whats(warnings), [
 				'old-pop-2: libs/helm/popover/src/lib/hlm-popover.spec.ts no longer has a test titled "renders the hlm-popover element"',
 			]);
+		} finally {
+			rmSync(root, { recursive: true, force: true });
+		}
+	});
+
+	it('lets a breaking note with a migration row close an ng-primitives trace, and no Base UI trace', () => {
+		const root = setup(undefined);
+		try {
+			const markdown = [
+				'- Base UI: ids `otp-<n>`.',
+				'- ng-primitives: ids `ng-otp-<n>`.',
+				'## input-otp.spec.ts',
+				'1. `ng-otp-2` **pastes into every slot** (browser; breaking popover-1x:root-element)',
+				'2. `ng-otp-9` **keeps the caret** (browser; breaking popover-1x:gone)',
+				'3. `otp-1` **fills the slots** (browser; breaking popover-1x:root-element)',
+			].join('\n');
+			const prefixes = parseIdSources(markdown);
+			const results = score(parseTraces(markdown), [], () => false, prefixes);
+			assert.deepEqual(
+				results.map((result) => [result.id, result.result]),
+				[
+					['ng-otp-2', 'done'],
+					['ng-otp-9', 'done'],
+					['otp-1', 'done'],
+				],
+			);
+			assert.deepEqual(whats(checkLegacy(results, prefixes, readMigrations(root), root).errors), [
+				'ng-otp-9 says breaking popover-1x:gone, which no migration row has',
+				'otp-1 says breaking, but it is neither a 1.x nor an ng-primitives trace',
+			]);
+			assert.deepEqual(summarize(results, prefixes).libraries['ng-primitives'], {
+				done: 2,
+				total: 2,
+				open: 0,
+				waits: 0,
+				breaking: 2,
+			});
 		} finally {
 			rmSync(root, { recursive: true, force: true });
 		}

@@ -23,6 +23,8 @@ const ID_PATTERN = /`([a-z-]+)-<n>`/g;
 const DECLARED = { covered: 'covered', gap: 'gap', 'missing feature': 'missing' };
 /** The upstream libraries whose traces only a test of the rewrite can cover. */
 const UPSTREAM = new Set(['Base UI', 'ng-primitives']);
+/** The libraries whose traces a `breaking` note with a migration row may close. */
+const BREAKABLE = new Set(['1.x', 'ng-primitives']);
 const REWRITE_TEST = /(?:^|\/)(?:(?:libs\/(?:brain|helm)|apps\/ui-e2e\/src)\/[a-z0-9-]+-next|libs\/brain\/core)\//;
 
 /** Every problem parity found, one fence message per line. */
@@ -324,27 +326,28 @@ export function legacyFile(trace) {
 }
 
 /**
- * Checks the 1.x traces of one inventory. Errors: a `breaking` note on a trace that is not 1.x, a
- * `breaking` note naming no migration row, a 1.x trace outside a spec file subsection, and a 1.x spec
+ * Checks the 1.x traces of one inventory. Errors: a `breaking` note on a trace that is neither 1.x nor
+ * ng-primitives, a `breaking` note naming no migration row, a 1.x trace outside a spec file subsection, and a 1.x spec
  * file deleted while one of its traces is still open. Warnings: a 1.x title its file no longer has.
  */
 export function checkLegacy(results, prefixes, migrations, root = ROOT) {
 	const errors = [];
 	const warnings = [];
 	for (const result of results) {
-		const legacy = libraryOf(result.id, prefixes) === '1.x';
+		const library = libraryOf(result.id, prefixes);
+		const legacy = library === '1.x';
 		if (result.status === 'breaking') {
 			const { file, row } = result.breaking;
-			if (!legacy) {
+			if (!BREAKABLE.has(library)) {
 				errors.push(
-					`${result.id} says breaking, but it is not a 1.x trace. ` +
-						'Only a 1.x test can be closed by a breaking change with a migration row. ' +
+					`${result.id} says breaking, but it is neither a 1.x nor an ng-primitives trace. ` +
+						'Only a 1.x or ng-primitives test can be closed by a breaking change with a migration row. ' +
 						'Fix: remove the `breaking` note, or cover the trace with a test.',
 				);
 			} else if (!migrations[file]?.has(row)) {
 				errors.push(
 					`${result.id} says breaking ${file}:${row}, which no migration row has. ` +
-						'A breaking change closes a 1.x trace only with a row users can read. ' +
+						'A breaking change closes a trace only with a row users can read. ' +
 						`Fix: add the row \`${row}\` to \`${MIGRATIONS_DIR}/${file}.json\`, or correct the note.`,
 				);
 			}
