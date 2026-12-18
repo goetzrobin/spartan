@@ -54,6 +54,26 @@ class SubmenuHost {
 	public readonly menuDefault = signal(false);
 }
 
+@Component({
+	imports: [BrnMenuImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div brnMenu keepMounted>
+			<button brnMenuTrigger data-testid="trigger">Trigger</button>
+			<div brnMenuPopup *brnMenuPortal data-testid="menu-popup">
+				<button brnMenuItem>Item</button>
+				<ng-container brnSubmenu [defaultOpen]="true">
+					<button brnSubmenuTrigger data-testid="submenu-trigger">Submenu</button>
+					<div brnMenuPopup *brnMenuPortal data-testid="submenu-popup">
+						<button brnMenuItem>Sub item</button>
+					</div>
+				</ng-container>
+			</div>
+		</div>
+	`,
+})
+class KeptParentHost {}
+
 describe('BrnMenu popup open from the start', () => {
 	let fixture: ComponentFixture<unknown>;
 	const trackers: { stop: () => void }[] = [];
@@ -107,5 +127,24 @@ describe('BrnMenu popup open from the start', () => {
 
 		expect(menu.seen()).toBe(false);
 		expect(submenu.seen()).toBe(false);
+	});
+
+	it('does not play the enter transition for a submenu when the parent popup is kept mounted [menu-449]', async () => {
+		const style = document.createElement('style');
+		style.textContent = '[data-anchor-hidden] { visibility: hidden; }';
+		document.head.append(style);
+		try {
+			const submenu = startingStyle('submenu-popup');
+			await create(KeptParentHost);
+
+			await userEvent.click(get('trigger'));
+
+			await until(fixture, () => expect(get('menu-popup').checkVisibility()).toBe(true));
+			await wait(100);
+
+			expect(submenu.seen()).toBe(false);
+		} finally {
+			style.remove();
+		}
 	});
 });
