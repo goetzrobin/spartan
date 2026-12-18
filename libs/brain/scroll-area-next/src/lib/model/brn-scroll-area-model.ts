@@ -69,7 +69,14 @@ export interface BrnScrollAreaParts<Part> {
 export type BrnScrollAreaActivity =
 	{ readonly kind: 'still' } | { readonly kind: 'scrolling'; readonly wait: BrnScrollAreaScrollingWait };
 
-export type BrnScrollAreaScrollSource = { readonly kind: 'programmatic' } | { readonly kind: 'user' };
+export type BrnScrollAreaScrollSource =
+	| { readonly kind: 'programmatic' }
+	| { readonly kind: 'user' }
+	| { readonly kind: 'touch' }
+	| { readonly kind: 'touch-user' };
+
+export type BrnScrollAreaCornerSizing =
+	{ readonly kind: 'unsized' } | { readonly kind: 'sized'; readonly width: BrnPx; readonly height: BrnPx };
 
 export type BrnScrollAreaScrollEnd =
 	{ readonly kind: 'none' } | { readonly kind: 'pending'; readonly wait: BrnScrollAreaScrollEndWait };
@@ -83,12 +90,11 @@ export interface BrnScrollAreaShared<Part> {
 	readonly layout: BrnScrollAreaLayout;
 	readonly hidden: BrnScrollAreaHidden;
 	readonly thumbSize: BrnScrollAreaSize;
-	readonly cornerSize: BrnScrollAreaSize;
+	readonly corner: BrnScrollAreaCornerSizing;
 	readonly overflow: BrnScrollAreaOverflow;
 	readonly placements: BrnScrollAreaPair<BrnScrollAreaThumbPlacement>;
 	readonly position: BrnScrollAreaPosition;
 	readonly hovering: boolean;
-	readonly pointer: BrnPointerType;
 	readonly source: BrnScrollAreaScrollSource;
 	readonly activity: BrnScrollAreaPair<BrnScrollAreaActivity>;
 	readonly snap: BrnScrollAreaSnap;
@@ -254,12 +260,11 @@ export function brnInitialScrollAreaState<Part>(): BrnScrollAreaLive<Part> {
 		layout: 'unmeasured',
 		hidden: { horizontal: true, vertical: true },
 		thumbSize: zero,
-		cornerSize: zero,
+		corner: { kind: 'unsized' },
 		overflow: { kind: 'unset' },
 		placements: { horizontal: { kind: 'unplaced' }, vertical: { kind: 'unplaced' } },
 		position: { x: brnPx(0), y: brnPx(0) },
 		hovering: false,
-		pointer: 'mouse',
 		source: { kind: 'programmatic' },
 		activity: { horizontal: { kind: 'still' }, vertical: { kind: 'still' } },
 		snap: { kind: 'kept' },

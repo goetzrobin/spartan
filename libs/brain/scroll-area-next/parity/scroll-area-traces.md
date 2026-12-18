@@ -15,8 +15,8 @@ The brain has six parts named after Base UI's: `BrnScrollArea` (root), `BrnScrol
 `BrnScrollAreaContent`, `BrnScrollAreaScrollbar` (`orientation`, `keepMounted`), `BrnScrollAreaThumb` and
 `BrnScrollAreaCorner`. The root takes `overflowEdgeThreshold`. The state is one model
 (`src/lib/model/brn-scroll-area-model.ts`): `idle` or `dragging` (with the pointer capture of the drag), with the registered parts, the measured layout
-(hidden axes, thumb sizes, corner size, overflow distances and edges, thumb placements), hover, pointer type, the
-scrolling activity of each axis, whether scrolls count as the user's, and the suspended scroll snap. Every test
+(hidden axes, thumb sizes, the corner as `unsized` or `sized`, overflow distances, thumb placements), hover, the
+scrolling activity of each axis, who scrolls (`programmatic`, `user`, `touch`, `touch-user`), and the suspended scroll snap. Every test
 here is a **browser** test, and every trace below without a status has a tagged test. Eight traces are open (`gap`):
 `sa-4` to `sa-8` need a WebKit runner, `sa-95` needs an owner decision on a substitute, and `ng-sa-1` and
 `ng-sa-2` are intended changes recorded in `scroll-area-1x.json`.

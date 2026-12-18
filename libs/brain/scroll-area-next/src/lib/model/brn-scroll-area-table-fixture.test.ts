@@ -4,6 +4,7 @@ import type {
 	BrnScrollAreaContext,
 	BrnScrollAreaEvent,
 	BrnScrollAreaLive,
+	BrnScrollAreaScrollSource,
 	BrnScrollAreaState,
 } from './brn-scroll-area-model';
 import { brnInitialScrollAreaState } from './brn-scroll-area-model';
@@ -94,7 +95,8 @@ export const starts = {
 		scrollEnd: { kind: 'pending', wait: { kind: 'scroll-end', timer: 2 } },
 		timers: 2,
 	},
-	'idle/measured^touch': { ...live(measured), pointer: 'touch' },
+	'idle/measured^touch': { ...live(measured), source: { kind: 'touch' } },
+	'idle/measured+user^touch': { ...live(measured), source: { kind: 'touch-user' } },
 	'dragging/measured~snap*scrolling': {
 		...live(measured),
 		kind: 'dragging',
@@ -143,7 +145,7 @@ export const starts = {
 	'dragging/measured^touch!none': {
 		...live(measured),
 		kind: 'dragging',
-		pointer: 'touch',
+		source: { kind: 'touch' },
 		pointerId: 1,
 		orientation: 'vertical',
 		startPointer: brnPx(0),
@@ -309,6 +311,13 @@ export const columns = {
 
 export type ColumnName = keyof typeof columns;
 
+export const SOURCE_MARKERS = {
+	programmatic: '',
+	user: '+user',
+	touch: '^touch',
+	'touch-user': '+user^touch',
+} as const satisfies Record<BrnScrollAreaScrollSource['kind'], string>;
+
 export const CAPTURE_MARKERS = {
 	'not-requested': '!none',
 	requested: '',
@@ -319,15 +328,14 @@ export const CAPTURE_MARKERS = {
 export function rowOf(state: TestState): string {
 	if (state.kind === 'destroyed') return 'destroyed';
 	const layout = state.layout === 'measured' ? '/measured' : '';
-	const user = state.source.kind === 'user' ? '+user' : '';
-	const touch = state.pointer === 'touch' ? '^touch' : '';
+	const source = SOURCE_MARKERS[state.source.kind];
 	const snap = state.snap.kind === 'suspended' ? '~snap' : '';
 	const scrolling =
 		state.activity.horizontal.kind === 'scrolling' || state.activity.vertical.kind === 'scrolling' ? '*scrolling' : '';
 	const pending = state.scrollEnd.kind === 'pending' ? '@pending' : '';
 	const awaiting = state.kind === 'dragging' && state.startScroll.kind === 'awaiting-report' ? '?awaiting' : '';
 	const capture = state.kind === 'dragging' ? CAPTURE_MARKERS[state.capture.kind] : '';
-	return `${state.kind}${layout}${user}${touch}${snap}${scrolling}${pending}${awaiting}${capture}`;
+	return `${state.kind}${layout}${source}${snap}${scrolling}${pending}${awaiting}${capture}`;
 }
 
 function changes(before: TestState, after: TestState): Record<string, unknown> {

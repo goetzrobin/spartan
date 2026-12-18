@@ -6,7 +6,7 @@ import {
 	brnScrollAreaUnchanged,
 	brnScrollAreaWaitEnded,
 } from './brn-scroll-area-activity';
-import { brnScrollAreaMeasured, brnScrollAreaSameHidden, brnScrollAreaUserScrolling } from './brn-scroll-area-geometry';
+import { brnScrollAreaMeasured, brnScrollAreaSameHidden } from './brn-scroll-area-geometry';
 import {
 	brnScrollAreaCaptureChanged,
 	brnScrollAreaDragMeasured,
@@ -35,6 +35,11 @@ import {
 	brnScrollAreaThumbDetached,
 } from './brn-scroll-area-parts';
 import type { BrnScrollAreaMeasurement } from './brn-scroll-area-probe';
+import {
+	brnScrollAreaSourceInteracted,
+	brnScrollAreaSourcePointed,
+	brnScrollAreaUserScrolling,
+} from './brn-scroll-area-source';
 
 function laidOut<Part, Source>(
 	state: BrnScrollAreaLive<Part>,
@@ -54,7 +59,7 @@ function scrolled<Part, Source>(
 	const viewport = measurement.viewport;
 	if (viewport === null) return brnScrollAreaUnchanged(state);
 	const step = laidOut<Part, Source>(state, measurement, context);
-	const handled = brnScrollAreaUserScrolling(state)
+	const handled = brnScrollAreaUserScrolling(state.source)
 		? brnScrollAreaPositionReached(step, { x: viewport.scrollLeft, y: viewport.scrollTop }, context)
 		: step;
 	return brnScrollAreaScrollEndRestarted(handled, context);
@@ -68,7 +73,8 @@ function pointerSet<Part, Source>(
 	state: BrnScrollAreaLive<Part>,
 	pointer: BrnPointerType,
 ): BrnScrollAreaLiveStep<Part, Source> {
-	return state.pointer === pointer ? brnScrollAreaUnchanged(state) : { state: { ...state, pointer }, commands: [] };
+	const source = brnScrollAreaSourcePointed(state.source, pointer);
+	return source === state.source ? brnScrollAreaUnchanged(state) : { state: { ...state, source }, commands: [] };
 }
 
 function live<Part, Source>(
@@ -115,8 +121,8 @@ function live<Part, Source>(
 			return hovered(state, event.hovering || state.hovering);
 		}
 		case 'viewport-interacted': {
-			if (state.source.kind === 'user') return brnScrollAreaUnchanged(state);
-			return { state: { ...state, source: { kind: 'user' } }, commands: [] };
+			const source = brnScrollAreaSourceInteracted(state.source);
+			return source === state.source ? brnScrollAreaUnchanged(state) : { state: { ...state, source }, commands: [] };
 		}
 		case 'pointer-moved': {
 			const pointed = pointerSet<Part, Source>(state, event.pointerType);

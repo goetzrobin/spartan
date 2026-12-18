@@ -8,6 +8,7 @@ import type {
 	BrnScrollAreaScrollingWait,
 	BrnScrollAreaWait,
 } from './brn-scroll-area-model';
+import { brnScrollAreaSourceRested } from './brn-scroll-area-source';
 
 export interface BrnScrollAreaLiveStep<Part, Source> {
 	readonly state: BrnScrollAreaLive<Part>;
@@ -83,7 +84,10 @@ export function brnScrollAreaWaitEnded<Part, Source>(
 			if (state.scrollEnd.kind !== 'pending' || state.scrollEnd.wait.timer !== wait.timer) {
 				return brnScrollAreaUnchanged(state);
 			}
-			return { state: { ...state, scrollEnd: { kind: 'none' }, source: { kind: 'programmatic' } }, commands: [] };
+			return {
+				state: { ...state, scrollEnd: { kind: 'none' }, source: brnScrollAreaSourceRested(state.source) },
+				commands: [],
+			};
 		}
 		case 'animations-delay': {
 			if (state.parts.viewport !== wait.viewport) return brnScrollAreaUnchanged(state);

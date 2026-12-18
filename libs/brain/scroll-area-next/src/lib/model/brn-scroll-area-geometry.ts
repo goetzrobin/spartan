@@ -2,6 +2,7 @@ import type { BrnPx, BrnTextDirection } from '@spartan-ng/brain/core';
 import { brnPx } from '@spartan-ng/brain/core/pure';
 import type {
 	BrnScrollAreaContext,
+	BrnScrollAreaCornerSizing,
 	BrnScrollAreaHidden,
 	BrnScrollAreaLive,
 	BrnScrollAreaShared,
@@ -117,7 +118,7 @@ export function brnScrollAreaMeasured<Part>(
 	const cornerHidden = brnScrollAreaCornerHidden(hidden);
 	const cornerWidth = cornerHidden ? 0 : (measurement.axes.vertical?.track.thickness ?? 0);
 	const cornerHeight = cornerHidden ? 0 : (measurement.axes.horizontal?.track.thickness ?? 0);
-	const unsized = state.cornerSize.width === 0 && state.cornerSize.height === 0;
+	const unsized = state.corner.kind === 'unsized';
 	const shared = { minThumbSize: context.minThumbSize };
 	const vertical = brnScrollAreaAxis({
 		...shared,
@@ -142,12 +143,16 @@ export function brnScrollAreaMeasured<Part>(
 		previous: state.placements.horizontal,
 	});
 	const cornerRendered = state.parts.corner !== null && !brnScrollAreaCornerHidden(state.hidden);
+	const corner: BrnScrollAreaCornerSizing =
+		cornerWidth === 0 && cornerHeight === 0
+			? { kind: 'unsized' }
+			: { kind: 'sized', width: brnPx(cornerWidth), height: brnPx(cornerHeight) };
 	return {
 		...state,
 		layout: 'measured',
 		hidden,
 		thumbSize: { width: horizontal.thumbSize, height: vertical.thumbSize },
-		cornerSize: cornerRendered ? { width: brnPx(cornerWidth), height: brnPx(cornerHeight) } : state.cornerSize,
+		corner: cornerRendered ? corner : state.corner,
 		overflow: {
 			kind: 'set',
 			xStart: horizontal.fromStart,
@@ -165,20 +170,15 @@ export function brnScrollAreaShared<Part>(state: BrnScrollAreaLive<Part>): BrnSc
 		layout: state.layout,
 		hidden: state.hidden,
 		thumbSize: state.thumbSize,
-		cornerSize: state.cornerSize,
+		corner: state.corner,
 		overflow: state.overflow,
 		placements: state.placements,
 		position: state.position,
 		hovering: state.hovering,
-		pointer: state.pointer,
 		source: state.source,
 		activity: state.activity,
 		snap: state.snap,
 		scrollEnd: state.scrollEnd,
 		timers: state.timers,
 	};
-}
-
-export function brnScrollAreaUserScrolling<Part>(state: BrnScrollAreaLive<Part>): boolean {
-	return state.pointer === 'touch' || state.source.kind === 'user';
 }
