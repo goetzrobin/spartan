@@ -2,6 +2,7 @@ import { Directive, InjectionToken, type Signal, computed, inject } from '@angul
 import { brnProgram } from '@spartan-ng/brain/core';
 import {
 	type BrnDrawerNestedReport,
+	type BrnDrawerNestingCommand,
 	type BrnDrawerNestingEvent,
 	type BrnDrawerNestingState,
 	brnDrawerNestedOpen,
@@ -32,7 +33,7 @@ export class BrnDrawerProvider implements BrnDrawerProviderRef {
 	private readonly _open = brnProgram<
 		BrnDrawerNestingState<BrnDrawerVisualSource>,
 		BrnDrawerNestingEvent<BrnDrawerVisualSource>,
-		never,
+		BrnDrawerNestingCommand,
 		null
 	>({
 		initial: brnInitialDrawerNestingState(),

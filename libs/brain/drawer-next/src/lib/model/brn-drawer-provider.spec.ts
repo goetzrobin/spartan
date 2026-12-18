@@ -13,7 +13,6 @@ const context: BrnDrawerContext = {
 	defaultSnapPoint: null,
 	snapToSequentialPoints: false,
 	swipeEnabled: true,
-	nestedDrawerPresent: false,
 };
 
 function pointer(y: number, time: number) {

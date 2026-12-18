@@ -25,7 +25,6 @@ const context: BrnDrawerContext = {
 	defaultSnapPoint: 1,
 	snapToSequentialPoints: false,
 	swipeEnabled: true,
-	nestedDrawerPresent: false,
 };
 
 function pointer(y: number, time: number) {
@@ -68,6 +67,8 @@ type Column =
 	| 'closed'
 	| 'opened'
 	| 'hidden'
+	| 'nested-drawer-present'
+	| 'nested-drawer-absent'
 	| 'destroyed'
 	| 'snap-change-cancelled'
 	| 'snap-change-cancelled/stale'
@@ -87,6 +88,8 @@ const columns: Record<Column, BrnDrawerProgramEvent> = {
 	closed: { type: 'closed', reason: 'escape-key' },
 	opened: { type: 'opened' },
 	hidden: { type: 'hidden' },
+	'nested-drawer-present': { type: 'nested-drawer-present' },
+	'nested-drawer-absent': { type: 'nested-drawer-absent' },
 	destroyed: { type: 'destroyed' },
 	'snap-change-cancelled': { type: 'snap-change-cancelled', ask: 1 },
 	'snap-change-cancelled/stale': { type: 'snap-change-cancelled', ask: 7 },
@@ -108,6 +111,8 @@ const table: Record<Row, Record<Column, string>> = {
 		closed: 'asking resting | ask-snap-point-change',
 		opened: 'settled resting | ',
 		hidden: 'settled resting | ',
+		'nested-drawer-present': 'settled resting | ',
+		'nested-drawer-absent': 'settled resting | ',
 		destroyed: 'settled destroyed | ',
 		'snap-change-cancelled': 'settled resting | ',
 		'snap-change-cancelled/stale': 'settled resting | ',
@@ -127,6 +132,8 @@ const table: Record<Row, Record<Column, string>> = {
 		closed: 'asking resting | ',
 		opened: 'asking resting | ',
 		hidden: 'asking resting | ',
+		'nested-drawer-present': 'asking resting | ',
+		'nested-drawer-absent': 'asking resting | ',
 		destroyed: 'asking resting | ',
 		'snap-change-cancelled': 'asking resting | ',
 		'snap-change-cancelled/stale': 'asking resting | ',
@@ -146,6 +153,8 @@ const table: Record<Row, Record<Column, string>> = {
 		closed: 'asking resting | ',
 		opened: 'asking resting | ',
 		hidden: 'asking resting | ',
+		'nested-drawer-present': 'asking resting | ',
+		'nested-drawer-absent': 'asking resting | ',
 		destroyed: 'asking resting | ',
 		'snap-change-cancelled': 'asking resting | ',
 		'snap-change-cancelled/stale': 'asking resting | ',
@@ -216,6 +225,8 @@ describe('BrnDrawer program transition table', () => {
 				'destroyed',
 				'hidden',
 				'measured',
+				'nested-drawer-absent',
+				'nested-drawer-present',
 				'opened',
 				'snap-change-answered',
 				'snap-change-cancelled',

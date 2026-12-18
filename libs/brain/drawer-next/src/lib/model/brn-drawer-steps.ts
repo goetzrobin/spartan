@@ -26,6 +26,8 @@ import {
 	brnDrawerSameSource,
 	choose,
 	freed,
+	nestedAbsent,
+	nestedPresent,
 	press,
 	relisted,
 	remeasured,
@@ -152,7 +154,7 @@ export function nextBrnDrawerState(
 			return awaiting(state, event, context);
 		}
 		case 'dismissed': {
-			return dismissed(state, event, context);
+			return dismissed(state, event);
 		}
 	}
 }
@@ -160,7 +162,13 @@ export function nextBrnDrawerState(
 function resting(state: BrnDrawerLive, event: BrnDrawerEvent, context: BrnDrawerContext): BrnDrawerStep {
 	switch (event.type) {
 		case 'measured': {
-			return remeasured(state, event, context);
+			return remeasured(state, event);
+		}
+		case 'nested-drawer-present': {
+			return nestedPresent(state);
+		}
+		case 'nested-drawer-absent': {
+			return nestedAbsent(state);
 		}
 		case 'snap-point-input': {
 			return reselected(state, event);
@@ -194,7 +202,13 @@ function resting(state: BrnDrawerLive, event: BrnDrawerEvent, context: BrnDrawer
 function tracking(state: Tracking, event: BrnDrawerEvent, context: BrnDrawerContext): BrnDrawerStep {
 	switch (event.type) {
 		case 'measured': {
-			return remeasured(state, event, context);
+			return remeasured(state, event);
+		}
+		case 'nested-drawer-present': {
+			return nestedPresent(state);
+		}
+		case 'nested-drawer-absent': {
+			return nestedAbsent(state);
 		}
 		case 'snap-point-input': {
 			return reselected(state, event);

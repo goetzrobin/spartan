@@ -107,7 +107,7 @@ export class BrnDrawerPopup {
 	protected readonly _drawer = injectBrnDrawerRoot('Popup');
 	private readonly _popover = inject(BrnPopover);
 	protected readonly _drawerHeight = computed(() =>
-		brnDrawerMeasuredHeight(this._drawer.popupHeight(), this._drawer.nestedPresent(), this._popover.endingStyle()),
+		brnDrawerMeasuredHeight(this._drawer.state(), this._popover.endingStyle()),
 	);
 	private readonly _viewport = inject(BrnDrawerViewport, { optional: true });
 	private readonly _element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;

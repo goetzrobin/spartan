@@ -33,6 +33,7 @@ import {
 	brnDrawerSwipeProgress,
 	brnDrawerSwipeStrength,
 	brnDrawerSwiping,
+	brnDrawerSwipingWithProgress,
 } from './model/brn-drawer-derived';
 import {
 	type BrnDrawerContext,
@@ -42,6 +43,7 @@ import {
 } from './model/brn-drawer-model';
 import {
 	type BrnDrawerNestedReport,
+	type BrnDrawerNestingCommand,
 	type BrnDrawerNestingEvent,
 	type BrnDrawerNestingState,
 	brnDrawerFrontmostHeight,
@@ -68,7 +70,6 @@ const BRN_DRAWER_UNSET_CONTEXT: BrnDrawerContext = {
 	defaultSnapPoint: null,
 	snapToSequentialPoints: false,
 	swipeEnabled: false,
-	nestedDrawerPresent: false,
 };
 
 function changedLater(change: SimpleChange | undefined): boolean {
@@ -94,12 +95,14 @@ export class BrnDrawer implements OnChanges, OnInit, OnDestroy, BrnDrawerRootRef
 	private readonly _nesting = brnProgram<
 		BrnDrawerNestingState<BrnDrawerRootRef>,
 		BrnDrawerNestingEvent<BrnDrawerRootRef>,
-		never,
+		BrnDrawerNestingCommand,
 		null
 	>({
 		initial: brnInitialDrawerNestingState(),
 		update: (state, event) => ({ ...nextBrnDrawerNestingState(state, event), result: null }),
-		run: () => undefined,
+		run: (command) => {
+			this.send(command);
+		},
 	});
 	private readonly _parentReport = this._parent?.attachNestedDrawer(this) ?? null;
 	private readonly _providerReport = this._provider?.attachDrawer(this) ?? null;
@@ -122,7 +125,11 @@ export class BrnDrawer implements OnChanges, OnInit, OnDestroy, BrnDrawerRootRef
 	);
 	public readonly nestedPresent = computed(() => brnDrawerNestedPresent(this._nesting.state()));
 	public readonly nestedSwiping = computed(() =>
-		brnDrawerNestedSwiping(this._nesting.state(), (child) => child.swipingWithProgress() || child.nestedSwiping()),
+		brnDrawerNestedSwiping(
+			this._nesting.state(),
+			(child) => child.swipingWithProgress(),
+			(child) => child.nestedSwiping(),
+		),
 	);
 
 	public readonly context = computed((): BrnDrawerContext => {
@@ -134,7 +141,6 @@ export class BrnDrawer implements OnChanges, OnInit, OnDestroy, BrnDrawerRootRef
 			defaultSnapPoint: fallback === undefined ? (snapPoints[0] ?? null) : fallback,
 			snapToSequentialPoints: this.snapToSequentialPoints(),
 			swipeEnabled: brnDrawerSwipeEnabled(this._popover.isOpen(), this.nestedCount()),
-			nestedDrawerPresent: this.nestedPresent(),
 		};
 	});
 
@@ -170,7 +176,7 @@ export class BrnDrawer implements OnChanges, OnInit, OnDestroy, BrnDrawerRootRef
 	public readonly frontmostHeight = computed(() =>
 		brnDrawerFrontmostHeight(this._nesting.state(), this.popupHeight(), (child) => child.frontmostHeight()),
 	);
-	public readonly swipingWithProgress = computed(() => this.swiping() && this.swipeProgress() > 0);
+	public readonly swipingWithProgress = computed(() => brnDrawerSwipingWithProgress(this.state(), this.context()));
 	public readonly visual = computed(() =>
 		brnDrawerOwnVisual(this.state(), this.context(), this.nested, this.frontmostHeight()),
 	);

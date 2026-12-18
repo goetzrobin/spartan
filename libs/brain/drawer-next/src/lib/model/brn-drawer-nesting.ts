@@ -36,9 +36,12 @@ export function brnDrawerNestedReport<Child>(
 	};
 }
 
+export type BrnDrawerNestingCommand =
+	{ readonly type: 'nested-drawer-present' } | { readonly type: 'nested-drawer-absent' };
+
 export interface BrnDrawerNestingStep<Child> {
 	readonly state: BrnDrawerNestingState<Child>;
-	readonly commands: readonly never[];
+	readonly commands: readonly BrnDrawerNestingCommand[];
 }
 
 export function brnInitialDrawerNestingState<Child>(): BrnDrawerNestingState<Child> {
@@ -49,8 +52,21 @@ function without<Child>(state: BrnDrawerNestingState<Child>, child: Child): read
 	return state.present.filter((entry) => entry.child !== child);
 }
 
-function tracked<Child>(present: readonly BrnDrawerNestedEntry<Child>[]): BrnDrawerNestingStep<Child> {
-	return { state: { kind: 'tracking', present }, commands: [] };
+function tracked<Child>(
+	state: BrnDrawerNestingState<Child>,
+	present: readonly BrnDrawerNestedEntry<Child>[],
+): BrnDrawerNestingStep<Child> {
+	return { state: { kind: 'tracking', present }, commands: presenceChange(state.present.length, present.length) };
+}
+
+function presenceChange(before: number, after: number): readonly BrnDrawerNestingCommand[] {
+	if (before === 0 && after > 0) {
+		return [{ type: 'nested-drawer-present' }];
+	}
+	if (before > 0 && after === 0) {
+		return [{ type: 'nested-drawer-absent' }];
+	}
+	return [];
 }
 
 export function nextBrnDrawerNestingState<Child>(
@@ -60,11 +76,12 @@ export function nextBrnDrawerNestingState<Child>(
 	const known = state.present.some((entry) => entry.child === event.child);
 	switch (event.type) {
 		case 'nested-drawer-opened': {
-			return tracked([...without(state, event.child), { kind: 'open', child: event.child }]);
+			return tracked(state, [...without(state, event.child), { kind: 'open', child: event.child }]);
 		}
 		case 'nested-drawer-closed': {
 			return known
 				? tracked(
+						state,
 						state.present.map((entry) =>
 							entry.child === event.child ? { kind: 'closing', child: entry.child } : entry,
 						),
@@ -72,7 +89,7 @@ export function nextBrnDrawerNestingState<Child>(
 				: { state, commands: [] };
 		}
 		case 'nested-drawer-hidden': {
-			return known ? tracked(without(state, event.child)) : { state, commands: [] };
+			return known ? tracked(state, without(state, event.child)) : { state, commands: [] };
 		}
 	}
 }
@@ -106,6 +123,7 @@ export function brnDrawerFrontmostHeight<Child>(
 export function brnDrawerNestedSwiping<Child>(
 	state: BrnDrawerNestingState<Child>,
 	swipingOf: (child: Child) => boolean,
+	nestedSwipingOf: (child: Child) => boolean,
 ): boolean {
-	return brnDrawerNestedOpen(state).some(swipingOf);
+	return brnDrawerNestedOpen(state).some((child) => swipingOf(child) || nestedSwipingOf(child));
 }
