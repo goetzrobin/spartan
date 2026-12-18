@@ -4,6 +4,8 @@ import {
 	BrnSliderIndicator,
 	BrnSliderRoot,
 	BrnSliderThumb,
+	type BrnSliderThumbLabelFn,
+	type BrnSliderThumbValueTextFn,
 	BrnSliderTrack,
 } from '@spartan-ng/brain/slider-next';
 import { classes, hlm } from '@spartan-ng/helm/utils';
@@ -60,6 +62,7 @@ import { provideHlmSliderConfigLayer } from './hlm-slider.token';
 					data-slot="slider-thumb"
 					class="spartan-slider-thumb block shrink-0 select-none disabled:pointer-events-none disabled:opacity-50"
 					[getAriaLabel]="getAriaLabel()"
+					[getAriaValueText]="getAriaValueText()"
 				></div>
 			}
 		</div>
@@ -69,7 +72,8 @@ export class HlmSlider {
 	protected readonly _root = inject(BrnSliderRoot, { self: true });
 
 	public readonly controlClass = input<ClassValue>('');
-	public readonly getAriaLabel = input<((index: number) => string) | undefined>(undefined);
+	public readonly getAriaLabel = input<BrnSliderThumbLabelFn | undefined>(undefined);
+	public readonly getAriaValueText = input<BrnSliderThumbValueTextFn | undefined>(undefined);
 
 	protected readonly _controlClass = computed(() =>
 		hlm(
@@ -79,6 +83,6 @@ export class HlmSlider {
 	);
 
 	constructor() {
-		classes(() => 'data-horizontal:w-full data-vertical:h-full');
+		classes(() => 'block data-horizontal:w-full data-vertical:h-full');
 	}
 }
