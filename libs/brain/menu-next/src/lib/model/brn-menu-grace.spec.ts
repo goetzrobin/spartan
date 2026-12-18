@@ -1,7 +1,7 @@
 import { brnMs } from '@spartan-ng/brain/core';
 import { describe, expect, it } from 'vitest';
 import { brnMenuGracePointer, brnMenuGraceRested, brnMenuGraceStarted } from './brn-menu-grace';
-import { type BrnMenuGrace, brnMenuGraceActive, brnMenuRestedOn } from './brn-menu-model';
+import { type BrnMenuGrace, brnMenuGraceActive } from './brn-menu-model';
 import { nextBrnMenuState } from './brn-menu-steps';
 import {
 	after,
@@ -97,18 +97,19 @@ describe('grace outside', () => {
 	});
 });
 
-describe('grace rest and restedOn', () => {
-	it('focuses the hovered item without scrolling and records restedOn', () => {
+describe('grace rest', () => {
+	it('focuses the hovered item without scrolling and tells it the pointer rested on it', () => {
 		const step = send(after(...browsing, started, inside), { type: 'rest-elapsed', item: 'a', hovered: true });
-		expect(step.commands).toEqual([{ type: 'focus-item', item: 'a', scroll: 'none' }]);
-		expect(brnMenuRestedOn(step.state)).toBe('a');
+		expect(step.commands).toEqual([
+			{ type: 'focus-item', item: 'a', scroll: 'none' },
+			{ type: 'item-rested', item: 'a' },
+		]);
 		expect(brnMenuGraceActive(step.state)).toBe(false);
 	});
 
 	it('only ends the grace when the item is no longer hovered', () => {
 		const step = send(after(...browsing, started, inside), { type: 'rest-elapsed', item: 'a', hovered: false });
 		expect(step.commands).toEqual([]);
-		expect(brnMenuRestedOn(step.state)).toBeNull();
 		expect(brnMenuGraceActive(step.state)).toBe(false);
 	});
 
@@ -125,13 +126,11 @@ describe('grace rest and restedOn', () => {
 		expect(brnMenuGraceRested<Item>({ kind: 'none' }, 'a', true)).toBeNull();
 	});
 
-	it('keeps restedOn while the rested item takes focus and clears it when it loses the highlight', () => {
+	it('tells the item once: a second rest for the same item finds no grace and commands nothing', () => {
 		const rested = after(...browsing, started, inside, { type: 'rest-elapsed', item: 'a', hovered: true });
-		const focused = send(rested, { type: 'item-focused', item: 'a' }).state;
-		expect(brnMenuRestedOn(focused)).toBe('a');
-		expect(brnMenuRestedOn(send(focused, { type: 'item-blurred', item: 'a' }).state)).toBeNull();
-		expect(brnMenuRestedOn(send(focused, { type: 'item-focused', item: 'b' }).state)).toBeNull();
-		expect(brnMenuRestedOn(send(focused, { type: 'item-unregistered', item: 'a' }).state)).toBeNull();
+		const again = send(rested, { type: 'rest-elapsed', item: 'a', hovered: true });
+		expect(again.state).toBe(rested);
+		expect(again.commands).toEqual([]);
 	});
 
 	it('cancels a pending rest when the menu is destroyed', () => {

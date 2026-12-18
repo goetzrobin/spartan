@@ -26,7 +26,6 @@ import {
 	brnMenuHighlighted,
 	brnMenuIsTyping,
 	brnMenuItems,
-	brnMenuRestedOn,
 } from './model/brn-menu-model';
 import type { BrnMenuItemFocusability, BrnMenuOrientation } from './model/brn-menu-navigation';
 import { nextBrnMenuState } from './model/brn-menu-steps';
@@ -82,7 +81,6 @@ export class BrnMenuStore {
 		content: () => this.content(),
 		isOpen: () => this.popover.isOpen(),
 		entries: () => this.entries(),
-		restedOn: () => brnMenuRestedOn(this._program.state()),
 		send: (event) => {
 			this.send(event);
 		},

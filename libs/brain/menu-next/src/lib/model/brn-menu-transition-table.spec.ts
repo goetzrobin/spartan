@@ -287,47 +287,11 @@ const table: { readonly [R in Row]: { readonly [C in Column]: string } } = {
 			'browsing/resting items=abc hl=c dir=ltr | cancel-timer(grace-rest), start-timer(grace-rest,b,100) | blocked',
 		'pointer-moved/outside': 'browsing/none items=abc hl=c dir=ltr | cancel-timer(grace-rest)',
 		'grace-ended': 'browsing/none items=abc hl=c dir=ltr | cancel-timer(grace-rest)',
-		'rest-elapsed': 'browsing/none/rested items=abc hl=c dir=ltr | focus-item(a,none)',
+		'rest-elapsed': 'browsing/none items=abc hl=c dir=ltr | focus-item(a,none), item-rested(a)',
 		'rest-elapsed/not-hovered': 'browsing/none items=abc hl=c dir=ltr | ',
 		'rest-elapsed/other-item': 'browsing/resting items=abc hl=c dir=ltr | ',
 		closed: 'idle items=abc hl=c dir=ltr | cancel-timer(grace-rest)',
 		destroyed: 'destroyed | cancel-timer(grace-rest)',
-	},
-	'browsing/none/rested': {
-		'item-registered': 'browsing/none/rested items=abcd hl=a dir=ltr | ',
-		'item-unregistered': 'browsing/none/rested items=ab hl=a dir=ltr | ',
-		'item-unregistered/other': 'browsing/none/rested items=ac hl=a dir=ltr | ',
-		'item-unregistered/rested': 'browsing/none items=bc hl=- dir=ltr | ',
-		opening: 'opening/first items=abc hl=a dir=rtl | await-render',
-		'opening/none': 'opening/none/highlighted items=abc hl=a dir=ltr | await-render',
-		'popup-mounted': 'opening/none/highlighted items=abc hl=a dir=rtl | await-render',
-		'popup-mounted/no-direction': 'opening/none/highlighted items=abc hl=a dir=ltr | await-render',
-		rendered: 'browsing/none/rested items=abc hl=a dir=ltr | ',
-		'rendered/closed': 'browsing/none/rested items=abc hl=a dir=ltr | ',
-		'rendered/unreachable': 'browsing/none/rested items=abc hl=a dir=ltr | ',
-		'key-moved': 'browsing/none/rested items=abc hl=a dir=ltr | focus-item(b,browser)',
-		'key-moved/skip-disabled': 'browsing/none/rested items=abc hl=a dir=ltr | focus-item(c,browser)',
-		'key-moved/disabled': 'browsing/none/rested items=abc hl=a dir=ltr | ',
-		typed: 'browsing/none/rested items=abc hl=a dir=ltr | focus-item(b,browser)',
-		'typed/no-match': 'browsing/none/rested items=abc hl=a dir=ltr | ',
-		'typed/disabled': 'browsing/none/rested items=abc hl=a dir=ltr | ',
-		'item-focused': 'browsing/none items=abc hl=b dir=ltr | ',
-		'item-focused/rested': 'browsing/none/rested items=abc hl=a dir=ltr | ',
-		'item-blurred': 'browsing/none/rested items=abc hl=a dir=ltr | ',
-		'item-blurred/rested': 'browsing/none items=abc hl=- dir=ltr | ',
-		'pointer-left-item': 'browsing/none/rested items=abc hl=a dir=ltr | ',
-		'pointer-left-item/to-item': 'browsing/none/rested items=abc hl=a dir=ltr | ',
-		'pointer-left-item/submenu-open': 'browsing/none/rested items=abc hl=a dir=ltr | ',
-		'grace-started': 'browsing/armed/rested items=abc hl=a dir=ltr | ',
-		'grace-started/no-popup': 'browsing/none/rested items=abc hl=a dir=ltr | ',
-		'pointer-moved': 'browsing/none/rested items=abc hl=a dir=ltr | ',
-		'pointer-moved/outside': 'browsing/none/rested items=abc hl=a dir=ltr | ',
-		'grace-ended': 'browsing/none/rested items=abc hl=a dir=ltr | ',
-		'rest-elapsed': 'browsing/none/rested items=abc hl=a dir=ltr | ',
-		'rest-elapsed/not-hovered': 'browsing/none/rested items=abc hl=a dir=ltr | ',
-		'rest-elapsed/other-item': 'browsing/none/rested items=abc hl=a dir=ltr | ',
-		closed: 'idle items=abc hl=a dir=ltr | ',
-		destroyed: 'destroyed | ',
 	},
 	destroyed: {
 		'item-registered': 'destroyed | ',
@@ -411,7 +375,6 @@ describe('menu transition table', () => {
 		const browsing = rows.filter((row) => row.startsWith('browsing/')).map((row) => segment(row, 1));
 		expect(graceKinds).toEqual(['armed', 'none', 'resting']);
 		expect([...new Set(browsing)].sort()).toEqual(graceKinds);
-		expect(rows).toContain('browsing/none/rested');
 	});
 
 	it('has a column for every event type declared in BrnMenuEvent, and no other column', () => {

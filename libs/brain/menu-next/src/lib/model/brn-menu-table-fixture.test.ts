@@ -68,11 +68,6 @@ export const starts = {
 	'browsing/none': after(...browsing),
 	'browsing/armed': after(...armed),
 	'browsing/resting': after(...resting),
-	'browsing/none/rested': after(
-		...resting,
-		{ type: 'rest-elapsed', item: 'a', hovered: true },
-		{ type: 'item-focused', item: 'a' },
-	),
 	destroyed: after(...registered, { type: 'destroyed' }),
 } as const satisfies Record<string, TestState>;
 
@@ -135,7 +130,7 @@ export function rowOf(state: TestState): string {
 			return `opening/${state.pending}${highlighted}`;
 		}
 		case 'browsing': {
-			return `browsing/${state.grace.kind}${state.restedOn === null ? '' : '/rested'}`;
+			return `browsing/${state.grace.kind}`;
 		}
 	}
 }
@@ -150,6 +145,9 @@ function label(command: BrnMenuCommand<Item>): string {
 		}
 		case 'cancel-timer': {
 			return `cancel-timer(${command.timer})`;
+		}
+		case 'item-rested': {
+			return `item-rested(${command.item})`;
 		}
 		case 'focus-popup':
 		case 'await-render': {
