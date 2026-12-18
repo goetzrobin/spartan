@@ -6,8 +6,10 @@ import {
 	brnScrollAreaUnchanged,
 	brnScrollAreaWaitEnded,
 } from './brn-scroll-area-activity';
-import { brnScrollAreaMeasured, brnScrollAreaSameHidden, brnScrollAreaUserScrolling } from './brn-scroll-area-geometry';
+import { brnScrollAreaMeasured, brnScrollAreaSameHidden } from './brn-scroll-area-geometry';
 import {
+	brnScrollAreaCaptureChanged,
+	brnScrollAreaDragMeasured,
 	brnScrollAreaJumpReported,
 	brnScrollAreaPressed,
 	brnScrollAreaReleased,
@@ -20,7 +22,6 @@ import type {
 	BrnScrollAreaContext,
 	BrnScrollAreaEvent,
 	BrnScrollAreaLive,
-	BrnScrollAreaMeasurement,
 	BrnScrollAreaState,
 	BrnScrollAreaStep,
 } from './brn-scroll-area-model';
@@ -33,6 +34,12 @@ import {
 	brnScrollAreaThumbAttached,
 	brnScrollAreaThumbDetached,
 } from './brn-scroll-area-parts';
+import type { BrnScrollAreaMeasurement } from './brn-scroll-area-probe';
+import {
+	brnScrollAreaSourceInteracted,
+	brnScrollAreaSourcePointed,
+	brnScrollAreaUserScrolling,
+} from './brn-scroll-area-source';
 
 function laidOut<Part, Source>(
 	state: BrnScrollAreaLive<Part>,
@@ -52,7 +59,7 @@ function scrolled<Part, Source>(
 	const viewport = measurement.viewport;
 	if (viewport === null) return brnScrollAreaUnchanged(state);
 	const step = laidOut<Part, Source>(state, measurement, context);
-	const handled = brnScrollAreaUserScrolling(state)
+	const handled = brnScrollAreaUserScrolling(state.source)
 		? brnScrollAreaPositionReached(step, { x: viewport.scrollLeft, y: viewport.scrollTop }, context)
 		: step;
 	return brnScrollAreaScrollEndRestarted(handled, context);
@@ -66,7 +73,8 @@ function pointerSet<Part, Source>(
 	state: BrnScrollAreaLive<Part>,
 	pointer: BrnPointerType,
 ): BrnScrollAreaLiveStep<Part, Source> {
-	return state.pointer === pointer ? brnScrollAreaUnchanged(state) : { state: { ...state, pointer }, commands: [] };
+	const source = brnScrollAreaSourcePointed(state.source, pointer);
+	return source === state.source ? brnScrollAreaUnchanged(state) : { state: { ...state, source }, commands: [] };
 }
 
 function live<Part, Source>(
@@ -113,8 +121,8 @@ function live<Part, Source>(
 			return hovered(state, event.hovering || state.hovering);
 		}
 		case 'viewport-interacted': {
-			if (state.source.kind === 'user') return brnScrollAreaUnchanged(state);
-			return { state: { ...state, source: { kind: 'user' } }, commands: [] };
+			const source = brnScrollAreaSourceInteracted(state.source);
+			return source === state.source ? brnScrollAreaUnchanged(state) : { state: { ...state, source }, commands: [] };
 		}
 		case 'pointer-moved': {
 			const pointed = pointerSet<Part, Source>(state, event.pointerType);
@@ -127,27 +135,28 @@ function live<Part, Source>(
 			return hovered(state, false);
 		}
 		case 'track-pressed': {
-			return brnScrollAreaTrackPressed(
-				state,
-				event.orientation,
-				event.pointer,
-				event.onThumb,
-				event.holdsCapture,
-				event.measurement,
-			);
+			return brnScrollAreaTrackPressed(state, event.orientation, event.pointer, event.onThumb, event.measurement);
 		}
 		case 'thumb-pressed': {
 			return brnScrollAreaPressed(
 				state,
 				event.orientation,
 				event.pointer,
-				event.holdsCapture,
 				event.measurement,
 				brnScrollAreaStartOf(event.measurement, event.orientation),
 			);
 		}
 		case 'thumb-moved': {
-			return brnScrollAreaThumbMoved(state, event.pointer, event.measurement, event.source, context);
+			return brnScrollAreaThumbMoved(state, event.pointer, event.source);
+		}
+		case 'drag-measured': {
+			return brnScrollAreaDragMeasured(state, event.pointer, event.measurement, event.source, context);
+		}
+		case 'capture-gained': {
+			return brnScrollAreaCaptureChanged(state, event.thumb, event.pointerId, { kind: 'held' });
+		}
+		case 'capture-lost': {
+			return brnScrollAreaCaptureChanged(state, event.thumb, event.pointerId, { kind: 'lost' });
 		}
 		case 'pointer-released': {
 			return brnScrollAreaReleased(state, event.pointerId);

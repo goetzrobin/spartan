@@ -1,11 +1,15 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { afterEach } from 'vitest';
 import { BrnScrollAreaImports } from '../index';
+import { BrnScrollArea } from './brn-scroll-area';
 import { createHost, type ScrollAreaHost } from './brn-scroll-area-host.test';
 import {
 	byTestId,
 	define,
+	errorsDuring,
+	machineOf,
 	pointer,
 	queryTestId,
 	scroll,
@@ -66,8 +70,10 @@ describe('BrnScrollAreaThumb', () => {
 		});
 		await settle(fixture);
 		const thumb = byTestId('thumb');
-		define(thumb, { setPointerCapture: () => undefined, hasPointerCapture: () => false });
+		const setPointerCapture = vi.fn();
+		define(thumb, { setPointerCapture, hasPointerCapture: () => false });
 		pointer('pointerdown', thumb, { clientY: 0, pointerId: 1 });
+		expect(setPointerCapture).toHaveBeenCalledExactlyOnceWith(1);
 		pointer('pointermove', thumb, { clientY: 20, pointerId: 1, buttons: 1 });
 		fixture.detectChanges();
 		expect(thumb).not.toHaveAttribute('data-scrolling');
@@ -91,7 +97,7 @@ describe('BrnScrollAreaThumb', () => {
 		const thumb = byTestId('thumb');
 		define(thumb, { setPointerCapture: () => undefined });
 		pointer('pointerdown', thumb, { clientY: 0, pointerId: 1 });
-		expect(() => pointer('pointermove', thumb, { clientY: 20, pointerId: 1, buttons: 1 })).not.toThrow();
+		expect(errorsDuring(() => pointer('pointermove', thumb, { clientY: 20, pointerId: 1, buttons: 1 }))).toEqual([]);
 		expect(queryTestId('scrollbar')).toBe(null);
 		expect(viewport.scrollTop).toBe(0);
 	});
@@ -112,8 +118,9 @@ describe('BrnScrollAreaThumb', () => {
 		define(thumb, { setPointerCapture: () => undefined, hasPointerCapture: () => false });
 		pointer('pointerdown', thumb, { clientY: 0, pointerId: 1 });
 		expect(viewport.style.scrollSnapType).toBe('none');
-		expect(() => pointer('pointerup', thumb, { pointerId: 1 })).not.toThrow();
+		expect(errorsDuring(() => pointer('pointerup', thumb, { pointerId: 1 }))).toEqual([]);
 		expect(queryTestId('viewport')).toBe(null);
+		expect(machineOf(fixture).kind).toBe('idle');
 	});
 
 	it('clears scrolling state on pointer cancel without releasing stale capture [sa-81]', async () => {
@@ -125,20 +132,20 @@ describe('BrnScrollAreaThumb', () => {
 		const viewport = byTestId('viewport');
 		const scrollbar = byTestId('scrollbar');
 		const thumb = byTestId('thumb');
+		const release = vi.fn();
 		define(viewport, { clientHeight: 200, scrollHeight: 1000, scrollTop: 0 });
 		define(scrollbar, { offsetHeight: 200 });
 		define(thumb, {
 			offsetHeight: 40,
 			setPointerCapture: () => undefined,
 			hasPointerCapture: () => false,
-			releasePointerCapture: () => {
-				throw new Error('releasePointerCapture should not be called');
-			},
+			releasePointerCapture: release,
 		});
 		pointer('pointerdown', thumb, { clientY: 0, pointerId: 1 });
 		pointer('pointermove', thumb, { clientY: 20, pointerId: 1, buttons: 1 });
 		await waitFor(fixture, () => expect(scrollbar).toHaveAttribute('data-scrolling'));
-		expect(() => pointer('pointercancel', thumb, { pointerId: 1 })).not.toThrow();
+		pointer('pointercancel', thumb, { pointerId: 1 });
+		expect(release).not.toHaveBeenCalled();
 		await waitFor(fixture, () => expect(scrollbar).not.toHaveAttribute('data-scrolling'));
 	});
 
@@ -191,20 +198,20 @@ describe('BrnScrollAreaThumb', () => {
 		const viewport = byTestId('viewport');
 		const scrollbar = byTestId('scrollbar');
 		const thumb = byTestId('thumb');
+		const release = vi.fn();
 		define(viewport, { clientWidth: 200, scrollWidth: 1000, scrollLeft: 0 });
 		define(scrollbar, { offsetWidth: 200 });
 		define(thumb, {
 			offsetWidth: 40,
 			setPointerCapture: () => undefined,
 			hasPointerCapture: () => false,
-			releasePointerCapture: () => {
-				throw new Error('releasePointerCapture should not be called');
-			},
+			releasePointerCapture: release,
 		});
 		pointer('pointerdown', thumb, { clientX: 0, pointerId: 1 });
 		pointer('pointermove', thumb, { clientX: 20, pointerId: 1, buttons: 1 });
 		await waitFor(fixture, () => expect(scrollbar).toHaveAttribute('data-scrolling'));
-		expect(() => pointer('pointercancel', thumb, { pointerId: 1 })).not.toThrow();
+		pointer('pointercancel', thumb, { pointerId: 1 });
+		expect(release).not.toHaveBeenCalled();
 		await waitFor(fixture, () => expect(scrollbar).not.toHaveAttribute('data-scrolling'));
 	});
 });
@@ -233,11 +240,11 @@ describe('BrnScrollAreaThumb horizontal dragging', () => {
 	it('updates LTR scroll position and pointer capture state [sa-79]', async () => {
 		const { fixture, scrollbar, thumb, viewport } = await horizontal('ltr');
 		const setPointerCapture = vi.spyOn(thumb, 'setPointerCapture').mockImplementation(() => undefined);
-		vi.spyOn(thumb, 'hasPointerCapture').mockReturnValue(true);
 		const releasePointerCapture = vi.spyOn(thumb, 'releasePointerCapture').mockImplementation(() => undefined);
 		const rect = thumb.getBoundingClientRect();
 		const y = rect.top + rect.height / 2;
 		pointer('pointerdown', thumb, { clientX: rect.left + rect.width / 2, clientY: y, buttons: 1 });
+		pointer('gotpointercapture', thumb, { pointerId: 1 });
 		pointer('pointermove', thumb, { clientX: rect.left + rect.width / 2 + 20, clientY: y, buttons: 1 });
 		fixture.detectChanges();
 		expect(setPointerCapture).toHaveBeenCalledTimes(1);
@@ -256,7 +263,7 @@ describe('BrnScrollAreaThumb horizontal dragging', () => {
 		fixture.detectChanges();
 		expect(viewport.scrollLeft).toBeLessThan(0);
 		expect(scrollbar).toHaveAttribute('data-scrolling');
-		expect(() => pointer('pointercancel', thumb, { pointerId: 1 })).not.toThrow();
+		expect(errorsDuring(() => pointer('pointercancel', thumb, { pointerId: 1 }))).toEqual([]);
 		await waitFor(fixture, () => expect(scrollbar).not.toHaveAttribute('data-scrolling'));
 	});
 });
@@ -294,6 +301,7 @@ describe('BrnScrollAreaThumb scroll snap', () => {
 		const { viewport, thumb } = await withSnap();
 		captureMock(thumb);
 		pointer('pointerdown', thumb, { clientY: 0, pointerId: 1 });
+		pointer('gotpointercapture', thumb, { pointerId: 1 });
 		pointer('pointerdown', thumb, { clientY: 0, pointerId: 2 });
 		expect(viewport.style.scrollSnapType).toBe('none');
 		pointer('pointerup', thumb, { pointerId: 2 });
@@ -302,15 +310,62 @@ describe('BrnScrollAreaThumb scroll snap', () => {
 		expect(viewport.style.scrollSnapType).toBe('y mandatory');
 	});
 
-	it('lets a new pointer take over when capture was silently dropped [sa-87]', async () => {
+	it('lets a new pointer take over while the capture of the drag was never confirmed', async () => {
 		const { viewport, thumb } = await withSnap();
-		const capture = captureMock(thumb);
+		captureMock(thumb);
 		pointer('pointerdown', thumb, { clientY: 0, pointerId: 1 });
 		expect(viewport.style.scrollSnapType).toBe('none');
-		capture.dropCapture();
 		pointer('pointerdown', thumb, { clientY: 0, pointerId: 2 });
 		pointer('pointerup', thumb, { pointerId: 2 });
 		expect(viewport.style.scrollSnapType).toBe('y mandatory');
+	});
+
+	it('lets a new pointer take over once the thumb reports that the capture was lost', async () => {
+		const { viewport, thumb } = await withSnap();
+		captureMock(thumb);
+		pointer('pointerdown', thumb, { clientY: 0, pointerId: 1 });
+		pointer('gotpointercapture', thumb, { pointerId: 1 });
+		pointer('lostpointercapture', thumb, { pointerId: 1 });
+		pointer('pointerdown', thumb, { clientY: 0, pointerId: 2 });
+		pointer('pointerup', thumb, { pointerId: 2 });
+		expect(viewport.style.scrollSnapType).toBe('y mandatory');
+	});
+
+	it('keeps a drag whose capture was confirmed when a lost capture names another pointer', async () => {
+		const { viewport, thumb } = await withSnap();
+		captureMock(thumb);
+		pointer('pointerdown', thumb, { clientY: 0, pointerId: 1 });
+		pointer('gotpointercapture', thumb, { pointerId: 1 });
+		pointer('lostpointercapture', thumb, { pointerId: 3 });
+		pointer('pointerdown', thumb, { clientY: 0, pointerId: 2 });
+		pointer('pointerup', thumb, { pointerId: 2 });
+		expect(viewport.style.scrollSnapType).toBe('none');
+	});
+
+	it('releases the capture on release only after the browser confirmed it', async () => {
+		const { thumb } = await withSnap();
+		const release = vi.fn();
+		define(thumb, { setPointerCapture: () => undefined, releasePointerCapture: release });
+		pointer('pointerdown', thumb, { clientY: 0, pointerId: 1 });
+		pointer('pointerup', thumb, { pointerId: 1 });
+		expect(release).not.toHaveBeenCalled();
+		pointer('pointerdown', thumb, { clientY: 0, pointerId: 1 });
+		pointer('gotpointercapture', thumb, { pointerId: 1 });
+		pointer('pointerup', thumb, { pointerId: 1 });
+		expect(release).toHaveBeenCalledExactlyOnceWith(1);
+	});
+
+	it('sends one release and one cancel to the model for a pointerup and a pointercancel on the thumb', async () => {
+		const { fixture } = createHost((h) => h.scrollbars.set([{ orientation: 'vertical', thumbTestId: 'thumb' }]));
+		await settle(fixture);
+		const root = fixture.debugElement.query(By.directive(BrnScrollArea)).injector.get(BrnScrollArea);
+		const send = vi.spyOn(root, 'send');
+		const thumb = byTestId('thumb');
+		pointer('pointerup', thumb, { pointerId: 1 });
+		pointer('pointercancel', thumb, { pointerId: 1 });
+		const types = send.mock.calls.map(([event]) => event.type);
+		expect(types.filter((type) => type === 'pointer-released')).toHaveLength(1);
+		expect(types.filter((type) => type === 'pointer-cancelled')).toHaveLength(1);
 	});
 
 	it('ignores non-primary pointer presses [sa-88]', async () => {

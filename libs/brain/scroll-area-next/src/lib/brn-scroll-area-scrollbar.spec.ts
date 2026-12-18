@@ -4,11 +4,12 @@ import { afterEach } from 'vitest';
 import { BrnScrollAreaImports } from '../index';
 import { BOTH, createHost, type ScrollAreaHost } from './brn-scroll-area-host.test';
 import {
+	SCROLL_TIMEOUT,
 	byTestId,
 	define,
+	machineOf,
 	pointer,
 	scroll,
-	SCROLL_TIMEOUT,
 	settle,
 	waitFor,
 	wheel,
@@ -158,13 +159,17 @@ describe('BrnScrollAreaScrollbar track pointer down', () => {
 		const { fixture } = createHost((h) => {
 			bare(h);
 			h.viewport.set(false);
-			h.scrollbars.set([{ orientation: 'vertical', keepMounted: true, testId: 'scrollbar' }]);
+			h.scrollbars.set([{ orientation: 'vertical', keepMounted: true, testId: 'scrollbar', thumbTestId: 'thumb' }]);
 		});
 		await settle(fixture);
 		const scrollbar = byTestId('scrollbar');
+		const setPointerCapture = vi.fn();
+		define(byTestId('thumb'), { setPointerCapture });
 		pointer('pointerdown', scrollbar, { button: 0, clientY: 100, pointerId: 1 });
 		fixture.detectChanges();
 		expect(scrollbar).not.toHaveAttribute('data-scrolling');
+		expect(machineOf(fixture).kind).toBe('idle');
+		expect(setPointerCapture).not.toHaveBeenCalled();
 	});
 
 	it('does not start a track gesture without a thumb [sa-48]', async () => {

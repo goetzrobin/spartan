@@ -7,7 +7,7 @@ import {
 	type BrnSelectItemEquality,
 	type BrnSelectItemToString,
 } from '../index';
-import { get, settle, until } from './brn-select-testing.test';
+import { accessible, get, settle, until } from './brn-select-testing.test';
 
 interface Option {
 	readonly key: string;
@@ -129,7 +129,7 @@ function item(name: string): HTMLElement {
 }
 
 function listbox(): HTMLElement | null {
-	return document.querySelector<HTMLElement>('[role="listbox"]');
+	return accessible('listbox');
 }
 
 function mouse(type: string, target: Element, detail = 0): void {

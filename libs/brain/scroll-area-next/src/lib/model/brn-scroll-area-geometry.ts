@@ -1,16 +1,16 @@
 import type { BrnPx, BrnTextDirection } from '@spartan-ng/brain/core';
+import { brnPx } from '@spartan-ng/brain/core/pure';
 import type {
-	BrnScrollAreaAxisProbe,
 	BrnScrollAreaContext,
+	BrnScrollAreaCornerSizing,
 	BrnScrollAreaHidden,
 	BrnScrollAreaLive,
-	BrnScrollAreaMeasurement,
 	BrnScrollAreaShared,
 	BrnScrollAreaThumbPlacement,
 } from './brn-scroll-area-model';
-import { brnScrollAreaPixels } from './brn-scroll-area-pixels';
+import type { BrnScrollAreaAxisProbe, BrnScrollAreaMeasurement } from './brn-scroll-area-probe';
 
-export const BRN_SCROLL_AREA_EDGE_TOLERANCE = 1;
+export const BRN_SCROLL_AREA_EDGE_TOLERANCE: BrnPx = brnPx(1);
 
 export function brnScrollAreaClamp(value: number, min: number, max: number): number {
 	return Math.min(Math.max(value, min), max);
@@ -28,14 +28,14 @@ export function brnScrollAreaNormalizedOffset(value: number, max: number): numbe
 }
 
 interface BrnScrollAreaAxisInput {
-	readonly scroll: number;
-	readonly viewportSize: number;
-	readonly contentSize: number;
+	readonly scroll: BrnPx;
+	readonly viewportSize: BrnPx;
+	readonly contentSize: BrnPx;
 	readonly probe: BrnScrollAreaAxisProbe | null;
 	readonly rtl: boolean;
 	readonly hidden: boolean;
 	readonly cornerOffset: BrnPx;
-	readonly minThumbSize: number;
+	readonly minThumbSize: BrnPx;
 	readonly previous: BrnScrollAreaThumbPlacement;
 }
 
@@ -60,8 +60,8 @@ function brnScrollAreaPlacement(input: BrnScrollAreaAxisInput, size: number): Br
 	const offset = (maxScroll ? (clamped / maxScroll) * maxThumbOffset : 0) + (overscroll > 0 ? size - shrunk : 0);
 	return {
 		kind: 'placed',
-		translate: brnScrollAreaPixels(input.rtl ? -offset : offset),
-		shrunk: overscroll ? brnScrollAreaPixels(shrunk) : null,
+		translate: brnPx(input.rtl ? -offset : offset),
+		shrunk: overscroll ? brnPx(shrunk) : null,
 	};
 }
 
@@ -79,9 +79,9 @@ function brnScrollAreaAxis(input: BrnScrollAreaAxisInput): BrnScrollAreaAxisResu
 	const maxSize = probe === null ? ideal : Math.min(trackSize - input.cornerOffset, ideal);
 	const size = Math.max(input.minThumbSize, maxSize * ratio);
 	return {
-		thumbSize: brnScrollAreaPixels(size),
-		fromStart: brnScrollAreaPixels(fromStart),
-		fromEnd: brnScrollAreaPixels(input.hidden ? 0 : maxScroll - fromStart),
+		thumbSize: brnPx(size),
+		fromStart: brnPx(fromStart),
+		fromEnd: brnPx(input.hidden ? 0 : maxScroll - fromStart),
 		placement: brnScrollAreaPlacement(input, size),
 	};
 }
@@ -118,7 +118,7 @@ export function brnScrollAreaMeasured<Part>(
 	const cornerHidden = brnScrollAreaCornerHidden(hidden);
 	const cornerWidth = cornerHidden ? 0 : (measurement.axes.vertical?.track.thickness ?? 0);
 	const cornerHeight = cornerHidden ? 0 : (measurement.axes.horizontal?.track.thickness ?? 0);
-	const unsized = state.cornerSize.width === 0 && state.cornerSize.height === 0;
+	const unsized = state.corner.kind === 'unsized';
 	const shared = { minThumbSize: context.minThumbSize };
 	const vertical = brnScrollAreaAxis({
 		...shared,
@@ -128,7 +128,7 @@ export function brnScrollAreaMeasured<Part>(
 		probe: measurement.axes.vertical,
 		rtl: false,
 		hidden: hidden.vertical,
-		cornerOffset: brnScrollAreaPixels(unsized ? cornerHeight : 0),
+		cornerOffset: brnPx(unsized ? cornerHeight : 0),
 		previous: state.placements.vertical,
 	});
 	const horizontal = brnScrollAreaAxis({
@@ -139,18 +139,20 @@ export function brnScrollAreaMeasured<Part>(
 		probe: measurement.axes.horizontal,
 		rtl: brnScrollAreaIsRtl(measurement.direction),
 		hidden: hidden.horizontal,
-		cornerOffset: brnScrollAreaPixels(unsized ? cornerWidth : 0),
+		cornerOffset: brnPx(unsized ? cornerWidth : 0),
 		previous: state.placements.horizontal,
 	});
 	const cornerRendered = state.parts.corner !== null && !brnScrollAreaCornerHidden(state.hidden);
+	const corner: BrnScrollAreaCornerSizing =
+		cornerWidth === 0 && cornerHeight === 0
+			? { kind: 'unsized' }
+			: { kind: 'sized', width: brnPx(cornerWidth), height: brnPx(cornerHeight) };
 	return {
 		...state,
 		layout: 'measured',
 		hidden,
 		thumbSize: { width: horizontal.thumbSize, height: vertical.thumbSize },
-		cornerSize: cornerRendered
-			? { width: brnScrollAreaPixels(cornerWidth), height: brnScrollAreaPixels(cornerHeight) }
-			: state.cornerSize,
+		corner: cornerRendered ? corner : state.corner,
 		overflow: {
 			kind: 'set',
 			xStart: horizontal.fromStart,
@@ -168,20 +170,15 @@ export function brnScrollAreaShared<Part>(state: BrnScrollAreaLive<Part>): BrnSc
 		layout: state.layout,
 		hidden: state.hidden,
 		thumbSize: state.thumbSize,
-		cornerSize: state.cornerSize,
+		corner: state.corner,
 		overflow: state.overflow,
 		placements: state.placements,
 		position: state.position,
 		hovering: state.hovering,
-		pointer: state.pointer,
 		source: state.source,
 		activity: state.activity,
 		snap: state.snap,
 		scrollEnd: state.scrollEnd,
 		timers: state.timers,
 	};
-}
-
-export function brnScrollAreaUserScrolling<Part>(state: BrnScrollAreaLive<Part>): boolean {
-	return state.pointer === 'touch' || state.source.kind === 'user';
 }

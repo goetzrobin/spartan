@@ -1,6 +1,5 @@
-import type { BrnHighlightReason, BrnMs, BrnSequenceMove, BrnTimeEnded, BrnTimeExecutor } from '@spartan-ng/brain/core';
+import type { BrnHighlightReason, BrnMs, BrnTimeEnded, BrnTimeExecutor } from '@spartan-ng/brain/core';
 import { brnPx } from '@spartan-ng/brain/core';
-import type { BrnFilterCommand } from '@spartan-ng/brain/filter-next';
 import type {
 	BrnSelectCommand,
 	BrnSelectEntry,
@@ -32,11 +31,9 @@ export interface BrnSelectRunTarget {
 	scroller(): HTMLElement | null;
 	popup(): HTMLElement | null;
 	trigger(): HTMLElement | null;
-	arrowHeight(): number;
+	keepMounted(keep: boolean): void;
 	items(): readonly Item[];
 	propose(value: BrnSelectedValue<unknown>, cause: Event | null): void;
-	highlight(key: Item | null, reason: BrnHighlightReason): void;
-	move(move: BrnSequenceMove): void;
 	highlighted(key: Item | null, index: number, reason: BrnHighlightReason): void;
 	send(event: BrnSelectProgramEvent): void;
 }
@@ -48,7 +45,6 @@ export function brnSelectScrollMeasure(target: BrnSelectRunTarget): BrnSelectScr
 		scrollTop: brnPx(scroller.scrollTop),
 		maxScrollTop: brnPx(Math.max(0, scroller.scrollHeight - scroller.clientHeight)),
 		clientHeight: brnPx(scroller.clientHeight),
-		arrowHeight: brnPx(target.arrowHeight()),
 		items: target.items().map((item) => ({
 			top: brnPx(item.element.offsetTop),
 			height: brnPx(item.element.offsetHeight),
@@ -84,12 +80,17 @@ export function brnRunSelectCommand(command: BrnSelectProgramCommand, target: Br
 			target.time.cancel(command.timer);
 			return;
 		}
-		case 'highlight-item': {
-			target.highlight(command.key, command.reason);
+		case 'report-highlight': {
+			target.highlighted(command.key, command.index, command.reason);
 			return;
 		}
-		case 'move-highlight': {
-			target.move(command.move);
+		case 'scroll-into-view': {
+			command.key.element.scrollIntoView({ block: 'nearest' });
+			return;
+		}
+		case 'click-item': {
+			command.key.element.click();
+			target.send({ type: 'echo-ended' });
 			return;
 		}
 		case 'focus-item': {
@@ -109,31 +110,15 @@ export function brnRunSelectCommand(command: BrnSelectProgramCommand, target: Br
 			if (scroller !== null) scroller.scrollTop = command.top;
 			return;
 		}
-	}
-}
-
-export function brnRunSelectListCommand(command: BrnFilterCommand<Item>, target: BrnSelectRunTarget): void {
-	switch (command.type) {
-		case 'report-highlight': {
-			target.highlighted(command.key, command.index, command.reason);
-			target.send({ type: 'highlight-reported', key: command.key, reason: command.reason });
-			return;
-		}
-		case 'scroll-into-view': {
-			command.key.element.scrollIntoView({ block: 'nearest' });
-			return;
-		}
-		case 'propose-value':
-		case 'focus-input':
-		case 'activate-item':
-		case 'release-item': {
+		case 'keep-items-mounted': {
+			target.keepMounted(command.keep);
 			return;
 		}
 	}
 }
 
-export function brnSelectInDocumentOrder(a: Item, b: Item): number {
-	return a.element.compareDocumentPosition(b.element) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1;
+export function brnSelectFollows(item: Item, other: Item): boolean {
+	return (other.element.compareDocumentPosition(item.element) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
 }
 
 export function brnSelectEntryOf(item: Item): BrnSelectEntry<Item, unknown> {

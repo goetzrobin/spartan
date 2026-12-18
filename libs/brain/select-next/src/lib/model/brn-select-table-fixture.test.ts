@@ -1,6 +1,5 @@
 import { type BrnModifierKey, type BrnPx, brnMs, brnPx } from '@spartan-ng/brain/core';
-import { BRN_SELECT_TYPEAHEAD } from '../brn-select-typeahead';
-import { brnSelectAlignsItemWithTrigger, brnSelectAnchor } from './brn-select-derived';
+import { brnSelectAlignsItemWithTrigger, brnSelectAnchor, brnSelectHighlightedKey } from './brn-select-derived';
 import {
 	type BrnSelectClick,
 	type BrnSelectCommand,
@@ -24,7 +23,15 @@ export type Event = BrnSelectEvent<Key, Value, Cause>;
 export type Step = BrnSelectStep<Key, Value, Cause>;
 export type Command = BrnSelectCommand<Key, Value, Cause>;
 export type Context = BrnSelectContext<Value>;
-export type Row = State['kind'] | 'open/ready' | 'open/scrolling' | 'open/multiple';
+export type Row =
+	| State['kind']
+	| 'closed/mounting'
+	| 'closed/wanted'
+	| 'open/ready'
+	| 'open/scrolling'
+	| 'open/multiple'
+	| 'open/echoing'
+	| 'open/activating';
 
 export const CONTEXT: Context = {
 	disabled: false,
@@ -32,11 +39,13 @@ export const CONTEXT: Context = {
 	filterable: false,
 	highlightItemOnHover: true,
 	alignItemWithTrigger: true,
+	itemsMounted: 'on-focus',
+	popupMounted: false,
 	openInput: 'mouse',
 	isItemEqualToValue: (item, value) => Object.is(item, value),
 	itemToStringValue: (value) => value,
 	itemToStringLabel: (value) => value,
-	typeahead: BRN_SELECT_TYPEAHEAD,
+	typeaheadResetMs: brnMs(750),
 	selectionGuardMs: brnMs(400),
 	scrollTickMs: brnMs(40),
 	dragThresholdPx: brnPx(8),
@@ -66,7 +75,6 @@ export function measure(scrollTop: number, rest: Partial<BrnSelectScrollMeasure>
 		scrollTop: px(scrollTop),
 		maxScrollTop: px(60),
 		clientHeight: px(60),
-		arrowHeight: px(10),
 		items: [0, 30, 60, 90].map((top) => ({ top: px(top), height: px(30) })),
 		...rest,
 	};
@@ -80,10 +88,41 @@ export function after(state: State, events: readonly Event[], context: Partial<C
 	return events.reduce((current, event) => step(current, event, context).state, state);
 }
 
+function follows(key: Key, order: readonly Key[]): (other: Key) => boolean {
+	return (other) => {
+		const [mine, theirs] = [order.indexOf(key), order.indexOf(other)];
+		return mine === -1 || theirs === -1 ? other < key : theirs < mine;
+	};
+}
+
+function keysOf(entries: readonly BrnSelectEntry<Key, Value>[]): Key[] {
+	return entries.map((item) => item.key);
+}
+
+export function added(item: BrnSelectEntry<Key, Value>, order: readonly Key[] = []): Event {
+	return { type: 'item-added', entry: item, follows: follows(item.key, order) };
+}
+
+export function changed(item: BrnSelectEntry<Key, Value>, order: readonly Key[] = []): Event {
+	return { type: 'item-changed', entry: item, follows: follows(item.key, order) };
+}
+
+export function removed(key: Key): Event {
+	return { type: 'item-removed', key };
+}
+
+export function relisting(state: State, entries: readonly BrnSelectEntry<Key, Value>[]): Event[] {
+	const before = state.kind === 'destroyed' ? [] : keysOf(state.entries);
+	const order = keysOf(entries);
+	return [
+		...before.filter((key) => !order.includes(key)).map(removed),
+		...entries.filter((item) => !before.includes(item.key)).map((item) => added(item, order)),
+	];
+}
+
 export function listed(value: BrnSelectedValue<Value>, entries = ENTRIES): State {
-	return after(brnInitialSelectState<Key, Value>(value, BRN_SELECT_TYPEAHEAD.idle), [
-		{ type: 'items-changed', entries },
-	]);
+	const empty = brnInitialSelectState<Key, Value>(value);
+	return after(empty, relisting(empty, entries));
 }
 
 export function opened(value: BrnSelectedValue<Value>, context: Partial<Context> = {}): State {
@@ -92,13 +131,25 @@ export function opened(value: BrnSelectedValue<Value>, context: Partial<Context>
 
 const open = opened(single('banana'));
 const ready = after(open, [{ type: 'selection-guard-elapsed' }]);
+const echoing = after(opened(multiple('banana')), [
+	{ type: 'selection-guard-elapsed' },
+	{
+		type: 'key-pressed',
+		press: { on: { kind: 'item', key: 'c' }, key: 'Enter', modifiers: [], at: 1000 },
+		cause: 'keydown',
+	},
+]);
 
 export const starts: Record<Row, State> = {
 	closed: listed(single('banana')),
+	'closed/mounting': after(listed(single('banana')), [{ type: 'autofilled', text: 'Apple', cause: 'change' }]),
+	'closed/wanted': after(listed(single('banana')), [{ type: 'trigger-focused' }]),
 	open,
 	'open/ready': ready,
-	'open/scrolling': after(ready, [{ type: 'arrow-hovered', direction: 'down', moved: true }]),
+	'open/scrolling': after(ready, [{ type: 'arrow-hovered', direction: 'down', moved: true, arrowHeight: px(10) }]),
 	'open/multiple': opened(multiple('banana')),
+	'open/echoing': echoing,
+	'open/activating': after(echoing, [{ type: 'echo-ended' }]),
 	closing: after(open, [{ type: 'popup-closed' }]),
 	destroyed: { kind: 'destroyed' },
 };
@@ -112,7 +163,7 @@ interface Sent<Sending extends Event = Event> {
 }
 
 function pressed(on: BrnSelectKeyTarget<Key>, key: string, modifiers: readonly BrnModifierKey[] = []): KeyPressed {
-	return { type: 'key-pressed', press: { on, key, modifiers, at: 1000, highlighted: null }, cause: 'keydown' };
+	return { type: 'key-pressed', press: { on, key, modifiers, at: 1000 }, cause: 'keydown' };
 }
 
 function clicked(key: Key, click: BrnSelectClick): Clicked {
@@ -124,8 +175,14 @@ function sent<Sending extends Event>(event: Sending, context: Partial<Context> =
 }
 
 export const columns = {
-	'items-changed': sent({ type: 'items-changed', entries: [...ENTRIES, entry('e', 'Elderberry')] }),
-	'items-changed/orphaned': sent({ type: 'items-changed', entries: [entry('a', 'Apple'), entry('c', 'Cherry')] }),
+	'item-added': sent(added(entry('e', 'Elderberry'))),
+	'item-added/first': sent(added(entry('0', 'Zero'))),
+	'item-changed': sent(changed(entry('c', 'Cranberry'))),
+	'item-changed/disabled': sent(changed(entry('b', 'Banana', true))),
+	'item-changed/unknown': sent(changed(entry('e', 'Elderberry'))),
+	'item-removed': sent(removed('a')),
+	'item-removed/selected': sent(removed('b')),
+	'item-removed/unknown': sent(removed('e')),
 	'value-changed': sent({ type: 'value-changed', value: single('cherry') }),
 	'value-changed/cleared': sent({ type: 'value-changed', value: single(null) }),
 	'value-changed/multiple': sent({ type: 'value-changed', value: multiple('cherry') }),
@@ -148,12 +205,26 @@ export const columns = {
 	'key-pressed/arrow-up': sent(pressed({ kind: 'trigger' }, 'ArrowUp')),
 	'key-pressed/popup-letter': sent(pressed({ kind: 'popup' }, 'c')),
 	'key-pressed/popup-end': sent(pressed({ kind: 'popup' }, 'End')),
+	'key-pressed/popup-arrow-down': sent(pressed({ kind: 'popup' }, 'ArrowDown')),
+	'key-pressed/popup-home': sent(pressed({ kind: 'popup' }, 'Home')),
 	'key-pressed/popup-shift-tab': sent(pressed({ kind: 'popup' }, 'Tab', ['Shift'])),
 	'key-pressed/item-enter': sent(pressed({ kind: 'item', key: 'a' }, 'Enter')),
 	'key-pressed/item-space': sent(pressed({ kind: 'item', key: 'a' }, ' ')),
 	'key-pressed/disabled-item': sent(pressed({ kind: 'item', key: 'd' }, 'Enter')),
-	'highlight-reported': sent({ type: 'highlight-reported', key: 'c', reason: 'pointer' }),
-	'highlight-reported/none': sent({ type: 'highlight-reported', key: null, reason: 'keyboard' }),
+	'key-released': sent({ type: 'key-released', key: 'Enter' }),
+	'key-released/space': sent({ type: 'key-released', key: ' ' }),
+	'key-released/other': sent({ type: 'key-released', key: 'c' }),
+	'echo-ended': sent({ type: 'echo-ended' }),
+	'item-hovered': sent({ type: 'item-hovered', key: 'c', pointerType: 'mouse', moved: true }),
+	'item-hovered/still': sent({ type: 'item-hovered', key: 'c', pointerType: 'mouse', moved: false }),
+	'item-hovered/disabled-item': sent({ type: 'item-hovered', key: 'd', pointerType: 'mouse', moved: true }),
+	'item-hovered/no-hover-highlight': sent(
+		{ type: 'item-hovered', key: 'c', pointerType: 'mouse', moved: true },
+		{ highlightItemOnHover: false },
+	),
+	'items-left': sent({ type: 'items-left', pointerType: 'mouse', to: 'outside' }),
+	'items-left/another-item': sent({ type: 'items-left', pointerType: 'mouse', to: 'another-item' }),
+	'items-left/touch': sent({ type: 'items-left', pointerType: 'touch', to: 'outside' }),
 	'item-pointer-down': sent({ type: 'item-pointer-down', key: 'a' }),
 	'item-dragged': sent({ type: 'item-dragged', dy: px(8) }),
 	'item-released': sent({ type: 'item-released', key: 'a', pointerType: 'mouse', cause: 'mouseup' }),
@@ -162,20 +233,30 @@ export const columns = {
 	'item-clicked': sent(clicked('a', { kind: 'pointer', pointerType: 'mouse' })),
 	'item-clicked/touch': sent(clicked('a', { kind: 'pointer', pointerType: 'touch' })),
 	'item-clicked/disabled-item': sent(clicked('d', { kind: 'pointer', pointerType: 'touch' })),
-	'item-clicked/virtual': sent(clicked('a', { kind: 'virtual', pointerData: false, highlighted: true })),
-	'item-clicked/read-only': sent(clicked('a', { kind: 'virtual', pointerData: false, highlighted: true }), {
+	'item-clicked/virtual': sent(clicked('a', { kind: 'virtual', pointerData: true })),
+	'item-clicked/virtual-highlighted': sent(clicked('b', { kind: 'virtual', pointerData: false })),
+	'item-clicked/virtual-elsewhere': sent(clicked('a', { kind: 'virtual', pointerData: false })),
+	'item-clicked/echo': sent(clicked('c', { kind: 'virtual', pointerData: true })),
+	'item-clicked/read-only': sent(clicked('a', { kind: 'virtual', pointerData: true }), {
 		readOnly: true,
 	}),
-	'list-scrolled': sent({ type: 'list-scrolled', metrics: { scrollTop: px(20), maxScrollTop: px(60) } }),
-	'arrow-hovered': sent({ type: 'arrow-hovered', direction: 'down', moved: true }),
-	'arrow-hovered/still': sent({ type: 'arrow-hovered', direction: 'down', moved: false }),
+	'list-measured': sent({ type: 'list-measured', metrics: { scrollTop: px(20), maxScrollTop: px(60) } }),
+	'arrow-hovered': sent({ type: 'arrow-hovered', direction: 'down', moved: true, arrowHeight: px(10) }),
+	'arrow-hovered/still': sent({ type: 'arrow-hovered', direction: 'down', moved: false, arrowHeight: px(10) }),
 	'arrow-left': sent({ type: 'arrow-left' }),
 	'scroll-tick-elapsed': sent({ type: 'scroll-tick-elapsed', measure: measure(20) }),
 	'scroll-tick-elapsed/edge': sent({ type: 'scroll-tick-elapsed', measure: measure(59.5) }),
 	'scroll-tick-elapsed/no-scroller': sent({ type: 'scroll-tick-elapsed', measure: null }),
-	'popup-aligned': sent({ type: 'popup-aligned', highlighted: false }),
+	'popup-aligned': sent({ type: 'popup-aligned' }),
 	'alignment-refused': sent({ type: 'alignment-refused' }),
 	autofilled: sent({ type: 'autofilled', text: 'CHERRY', cause: 'change' }),
+	'autofilled/mounted': sent({ type: 'autofilled', text: 'CHERRY', cause: 'change' }, { popupMounted: true }),
+	'autofilled/on-open': sent({ type: 'autofilled', text: 'CHERRY', cause: 'change' }, { itemsMounted: 'on-open' }),
+	'popup-mounted': sent({ type: 'popup-mounted' }),
+	'items-mounted-input': sent({ type: 'items-mounted-input' }),
+	'items-mounted-input/always': sent({ type: 'items-mounted-input' }, { itemsMounted: 'always' }),
+	'items-mounted-input/on-open': sent({ type: 'items-mounted-input' }, { itemsMounted: 'on-open' }),
+	'trigger-focused/on-open': sent({ type: 'trigger-focused' }, { itemsMounted: 'on-open' }),
 	'hidden-input-focused': sent({ type: 'hidden-input-focused' }),
 	destroyed: sent({ type: 'destroyed' }),
 } satisfies Record<string, Sent>;
@@ -184,14 +265,16 @@ export type ColumnName = keyof typeof columns;
 export type SentType = (typeof columns)[ColumnName]['event']['type'];
 
 export const columnsByType = {
-	'items-changed': ['items-changed', 'items-changed/orphaned'],
+	'item-added': ['item-added', 'item-added/first'],
+	'item-changed': ['item-changed', 'item-changed/disabled', 'item-changed/unknown'],
+	'item-removed': ['item-removed', 'item-removed/selected', 'item-removed/unknown'],
 	'value-changed': ['value-changed', 'value-changed/cleared', 'value-changed/multiple'],
 	'mode-changed': ['mode-changed', 'mode-changed/same-kind'],
 	'popup-opened': ['popup-opened', 'popup-opened/touch'],
 	'popup-closed': ['popup-closed'],
 	'popup-hidden': ['popup-hidden'],
 	'selection-guard-elapsed': ['selection-guard-elapsed'],
-	'trigger-focused': ['trigger-focused'],
+	'trigger-focused': ['trigger-focused', 'trigger-focused/on-open'],
 	'focus-left': ['focus-left'],
 	opening: ['opening', 'opening/none'],
 	'key-pressed': [
@@ -203,12 +286,22 @@ export const columnsByType = {
 		'key-pressed/arrow-up',
 		'key-pressed/popup-letter',
 		'key-pressed/popup-end',
+		'key-pressed/popup-arrow-down',
+		'key-pressed/popup-home',
 		'key-pressed/popup-shift-tab',
 		'key-pressed/item-enter',
 		'key-pressed/item-space',
 		'key-pressed/disabled-item',
 	],
-	'highlight-reported': ['highlight-reported', 'highlight-reported/none'],
+	'key-released': ['key-released', 'key-released/space', 'key-released/other'],
+	'echo-ended': ['echo-ended'],
+	'item-hovered': [
+		'item-hovered',
+		'item-hovered/still',
+		'item-hovered/disabled-item',
+		'item-hovered/no-hover-highlight',
+	],
+	'items-left': ['items-left', 'items-left/another-item', 'items-left/touch'],
 	'item-pointer-down': ['item-pointer-down'],
 	'item-dragged': ['item-dragged'],
 	'item-released': ['item-released', 'item-released/selected', 'item-released/touch'],
@@ -217,15 +310,20 @@ export const columnsByType = {
 		'item-clicked/touch',
 		'item-clicked/disabled-item',
 		'item-clicked/virtual',
+		'item-clicked/virtual-highlighted',
+		'item-clicked/virtual-elsewhere',
+		'item-clicked/echo',
 		'item-clicked/read-only',
 	],
-	'list-scrolled': ['list-scrolled'],
+	'list-measured': ['list-measured'],
 	'arrow-hovered': ['arrow-hovered', 'arrow-hovered/still'],
 	'arrow-left': ['arrow-left'],
 	'scroll-tick-elapsed': ['scroll-tick-elapsed', 'scroll-tick-elapsed/edge', 'scroll-tick-elapsed/no-scroller'],
 	'popup-aligned': ['popup-aligned'],
 	'alignment-refused': ['alignment-refused'],
-	autofilled: ['autofilled'],
+	autofilled: ['autofilled', 'autofilled/mounted', 'autofilled/on-open'],
+	'popup-mounted': ['popup-mounted'],
+	'items-mounted-input': ['items-mounted-input', 'items-mounted-input/always', 'items-mounted-input/on-open'],
 	'hidden-input-focused': ['hidden-input-focused'],
 	destroyed: ['destroyed'],
 } satisfies { readonly [Type in Event['type']]: readonly ColumnName[] };
@@ -249,6 +347,10 @@ function flags(pairs: readonly (readonly [boolean, string])[]): string {
 	return pairs.flatMap(([on, name]) => (on ? [name] : [])).join(' ');
 }
 
+function pendingAutofill(state: State): string {
+	return state.kind === 'closed' && state.items.kind === 'mounting' ? state.items.autofill : '';
+}
+
 export function describeState(state: State, context: Context = CONTEXT): string {
 	if (state.kind === 'destroyed') return 'destroyed';
 	const base = [
@@ -257,7 +359,8 @@ export function describeState(state: State, context: Context = CONTEXT): string 
 		`anchor=${brnSelectAnchor(state, context) ?? '-'}`,
 		`[${state.entries.map((item) => item.key).join(' ')}]`,
 		flags([
-			[state.itemsWanted, 'wanted'],
+			[state.kind !== 'closed' || state.items.kind === 'wanted', 'wanted'],
+			[state.kind === 'closed' && state.items.kind === 'mounting', `mounting="${pendingAutofill(state)}"`],
 			[state.opening !== 'none', `opening=${state.opening}`],
 			[state.typeahead.text !== '', `typing="${state.typeahead.text}"`],
 		]),
@@ -275,7 +378,12 @@ export function describeState(state: State, context: Context = CONTEXT): string 
 		[state.guard.unselected, 'unselected-ok'],
 		[state.pressed !== null, `pressed=${state.pressed ?? ''}`],
 		[state.dragPx !== 0, `drag=${state.dragPx}`],
-		[state.autoScroll !== null, `scrolling=${state.autoScroll ?? ''}`],
+		[state.autoScroll !== null, `scrolling=${state.autoScroll?.direction ?? ''}`],
+		[state.highlight.kind === 'item', `lit=${brnSelectHighlightedKey(state) ?? ''}`],
+		[state.anchored, 'anchored'],
+		[state.modality === 'keyboard', 'keys'],
+		[state.activating !== null, `activating=${state.activating ?? ''}`],
+		[state.echo !== null, `echo=${state.echo ?? ''}`],
 	]);
 	return [...base, arrows, live].filter((part) => part !== '').join(' ');
 }
@@ -287,8 +395,14 @@ export function describeCommand(command: Command): string {
 			const by = command.cause === null ? '' : ` by=${command.cause}`;
 			return `propose ${valueOf(command.value)} ${command.reason}${toggled}${by}`;
 		}
-		case 'move-highlight': {
-			return `move ${command.move}`;
+		case 'report-highlight': {
+			return `lit ${command.key ?? 'none'}@${command.index} ${command.reason}`;
+		}
+		case 'scroll-into-view': {
+			return `reveal ${command.key}`;
+		}
+		case 'click-item': {
+			return `click ${command.key}`;
 		}
 		case 'focus-popup': {
 			return 'focus popup';
@@ -299,9 +413,6 @@ export function describeCommand(command: Command): string {
 		case 'cancel-timer': {
 			return `cancel ${command.timer}`;
 		}
-		case 'highlight-item': {
-			return `highlight ${command.key ?? 'none'} ${command.reason}`;
-		}
 		case 'focus-item': {
 			return `focus ${command.key}${command.preventScroll ? ' still' : ''}`;
 		}
@@ -311,6 +422,9 @@ export function describeCommand(command: Command): string {
 		case 'scroll-list': {
 			return `scroll ${command.top}`;
 		}
+		case 'keep-items-mounted': {
+			return command.keep ? 'keep items mounted' : 'stop keeping items mounted';
+		}
 	}
 }
 
@@ -319,7 +433,10 @@ export function describeCommands(commands: readonly Command[]): string {
 }
 
 export function rowOf(state: State): Row {
+	if (state.kind === 'closed') return state.items.kind === 'unwanted' ? 'closed' : `closed/${state.items.kind}`;
 	if (state.kind !== 'open') return state.kind;
+	if (state.echo !== null) return 'open/echoing';
+	if (state.activating !== null) return 'open/activating';
 	if (state.value.kind === 'multiple') return 'open/multiple';
 	if (state.autoScroll !== null) return 'open/scrolling';
 	return state.guard.selected ? 'open/ready' : 'open';
@@ -334,7 +451,6 @@ function describeRequest(request: Step['result']['request']): string | null {
 			return 'closes';
 		}
 		case 'open':
-		case 'click':
 		case 'tab-forward':
 		case 'tab-backward': {
 			return request;

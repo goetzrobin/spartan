@@ -8,12 +8,16 @@ import {
 	signal,
 } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { afterEach } from 'vitest';
 import { BrnScrollAreaImports } from '../index';
+import { BrnScrollArea } from './brn-scroll-area';
 import { createHost, type ScrollAreaHost } from './brn-scroll-area-host.test';
 import {
 	byTestId,
 	define,
+	errorsDuring,
+	machineOf,
 	pointer,
 	queryTestId,
 	scroll,
@@ -100,8 +104,10 @@ describe('BrnScrollAreaViewport', () => {
 			host.viewport.set(false);
 			fixture.detectChanges();
 		});
-		expect(() => byTestId('viewport').dispatchEvent(new Event('scroll'))).not.toThrow();
+		expect(errorsDuring(() => byTestId('viewport').dispatchEvent(new Event('scroll')))).toEqual([]);
 		expect(queryTestId('viewport')).toBe(null);
+		const state = machineOf(fixture);
+		expect(state.kind === 'destroyed' ? 'destroyed' : state.parts.viewport).toBe(null);
 	});
 
 	it('throws a descriptive error when rendered outside BrnScrollArea [sa-112]', () => {
@@ -112,7 +118,7 @@ describe('BrnScrollAreaViewport', () => {
 		);
 	});
 
-	it('does not throw after mount without the Web Animations API [sa-94]', () => {
+	it('does not throw after mount without the Web Animations API [sa-94]', async () => {
 		vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
 		TestBed.configureTestingModule({
 			providers: [
@@ -121,7 +127,11 @@ describe('BrnScrollAreaViewport', () => {
 		});
 		const fixture = TestBed.createComponent(MockedViewportArea);
 		fixture.detectChanges();
-		expect(() => vi.runOnlyPendingTimers()).not.toThrow();
+		const root = fixture.debugElement.query(By.directive(BrnScrollArea)).injector.get(BrnScrollArea);
+		const measure = vi.spyOn(root, 'measure');
+		expect(errorsDuring(() => vi.runOnlyPendingTimers())).toEqual([]);
+		for (let microtask = 0; microtask < 5; microtask++) await Promise.resolve();
+		expect(measure).toHaveBeenCalled();
 	});
 });
 
@@ -187,9 +197,13 @@ describe('BrnScrollAreaViewport subtree animations', () => {
 		fixture.componentInstance.mounted.set(false);
 		fixture.detectChanges();
 		expect(queryTestId('viewport')).toBe(null);
+		await settle(fixture);
+		const root = fixture.debugElement.query(By.directive(BrnScrollArea)).injector.get(BrnScrollArea);
+		const measure = vi.spyOn(root, 'measure');
 		resolver.resolve();
 		await finished;
 		await settle(fixture);
+		expect(measure).not.toHaveBeenCalled();
 	});
 });
 
