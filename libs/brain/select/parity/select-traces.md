@@ -236,13 +236,16 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 
 ## SelectGroupLabel.test.tsx
 
-1. `sel-76` **is hidden from the accessibility tree by default** (browser; gap)
-   Ours sets no `aria-hidden` on a group label.
-2. `sel-77` **allows overriding aria-hidden** (browser; gap)
-3. `sel-78` **throws a descriptive error when rendered outside <Select.Group>** (browser; missing feature)
-   No descriptive error: a part used outside its parent fails with Angular's own injector error, or renders without one.
-4. `sel-79` **removes the group aria-labelledby attribute when unmounted** (browser; gap)
-5. `sel-80` **does not let an older label cleanup clear a newer label** (browser; gap)
+1. `sel-76` **is hidden from the accessibility tree by default** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-group.spec.ts`: "is hidden from the accessibility tree by default".
+2. `sel-77` **allows overriding aria-hidden** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-group.spec.ts`: "allows overriding aria-hidden".
+3. `sel-78` **throws a descriptive error when rendered outside <Select.Group>** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-group.spec.ts`: "throws a descriptive error when rendered outside <Select.Group>".
+4. `sel-79` **removes the group aria-labelledby attribute when unmounted** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-group.spec.ts`: "removes the group aria-labelledby attribute when unmounted".
+5. `sel-80` **does not let an older label cleanup clear a newer label** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-group.spec.ts`: "does not let an older label cleanup clear a newer label".
 6. `sel-81` **updates explicit and generated ids independently of ref churn** (react-only: ref callbacks and ref churn)
 7. `sel-82` **replaces and unregisters its label in Strict Mode** (react-only: Strict Mode)
 
@@ -507,8 +510,8 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 
 ### prop: itemToStringValue
 
-1. `sel-193` **uses itemToStringValue for form submission** (browser; missing feature)
-   No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
+1. `sel-193` **uses itemToStringValue for form submission** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-form.spec.ts`: "uses itemToStringValue for form submission".
 2. `sel-194` **uses itemToStringValue for multiple selection form submission** (browser; missing feature)
    No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
 3. `sel-195` **does not invoke itemToStringValue with the value array in multiple mode** (browser; missing feature)
@@ -534,26 +537,26 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
    Ours opens initially with `state="open"` on the popover.
 
 3. `sel-202` **does not dismiss when pressing portalled content inside the popup but outside the list** (browser; gap)
-4. `sel-203` **should handle browser autofill** (browser; missing feature)
-   No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
-5. `sel-204` **ignores browser autofill in multiple mode** (browser; missing feature)
-   No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
-6. `sel-205` **leaves the value untouched when autofill matches no item** (browser; missing feature)
-   No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
-7. `sel-206` **redirects focus to the trigger when the hidden input is focused** (browser; missing feature)
-   No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
-8. `sel-207` **should pass autoComplete to the hidden input** (browser; missing feature)
-   No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
-9. `sel-208` **should handle browser autofill with object values** (browser; missing feature)
-   No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
-10. `sel-209` **should handle browser autofill with object values when autofill uses the label** (browser; missing feature)
-    No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
-11. `sel-210` **matches browser autofill against an item rendered label for primitive values regardless of case** (browser; missing feature)
-    No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
-12. `sel-211` **matches browser autofill by serialized value before an earlier rendered label** (browser; missing feature)
-    No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
-13. `sel-212` **matches browser autofill when an earlier item has no rendered label** (browser; missing feature)
-    No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
+4. `sel-203` **should handle browser autofill** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-autofill.spec.ts`: "should handle browser autofill".
+5. `sel-204` **ignores browser autofill in multiple mode** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-autofill.spec.ts`: "ignores browser autofill in multiple mode".
+6. `sel-205` **leaves the value untouched when autofill matches no item** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-autofill.spec.ts`: "leaves the value untouched when autofill matches no item".
+7. `sel-206` **redirects focus to the trigger when the hidden input is focused** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-form.spec.ts`: "redirects focus to the trigger when the hidden input is focused".
+8. `sel-207` **should pass autoComplete to the hidden input** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-form.spec.ts`: "should pass autoComplete to the hidden input".
+9. `sel-208` **should handle browser autofill with object values** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-autofill.spec.ts`: "should handle browser autofill with object values".
+10. `sel-209` **should handle browser autofill with object values when autofill uses the label** (browser; covered)
+    `libs/brain/select-next/src/lib/brn-select-autofill.spec.ts`: "should handle browser autofill with object values when autofill uses the label".
+11. `sel-210` **matches browser autofill against an item rendered label for primitive values regardless of case** (browser; covered)
+    `libs/brain/select-next/src/lib/brn-select-autofill.spec.ts`: "matches browser autofill against an item rendered label for primitive values regardless of case".
+12. `sel-211` **matches browser autofill by serialized value before an earlier rendered label** (browser; covered)
+    `libs/brain/select-next/src/lib/brn-select-autofill.spec.ts`: "matches browser autofill by serialized value before an earlier rendered label".
+13. `sel-212` **matches browser autofill when an earlier item has no rendered label** (browser; covered)
+    `libs/brain/select-next/src/lib/brn-select-autofill.spec.ts`: "matches browser autofill when an earlier item has no rendered label".
 14. `sel-213` **marks the field dirty and validates after successful autofill** (browser; missing feature)
     No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
 15. `sel-214` **does not update field state when autofill is canceled** (browser; missing feature)
@@ -641,8 +644,8 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
    No `readOnly` input.
 6. `sel-247` **does not commit a value with Enter on a highlighted item** (browser)
    No `readOnly` input.
-7. `sel-248` **does not commit a value with typeahead on a closed trigger** (browser; missing feature)
-   No `readOnly` input.
+7. `sel-248` **does not commit a value with typeahead on a closed trigger** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-closed-typeahead.spec.ts`: "does not commit a value with typeahead on a closed trigger".
 8. `sel-249` **moves the highlight with typeahead while the popup is open** (browser)
    No `readOnly` input.
 
@@ -650,10 +653,10 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 
 1. `sel-250` **sets the id on the trigger** (browser)
    Ours takes `id` on the trigger.
-2. `sel-251` **sets a hidden input id when name is not provided** (browser; missing feature)
-   No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
-3. `sel-252` **does not set a hidden input id when name is provided** (browser; missing feature)
-   No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
+2. `sel-251` **sets a hidden input id when name is not provided** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-form.spec.ts`: "sets a hidden input id when name is not provided".
+3. `sel-252` **does not set a hidden input id when name is provided** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-form.spec.ts`: "does not set a hidden input id when name is provided".
 
 ### with Field.Root parent
 
@@ -670,8 +673,8 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 
 1. `sel-258` **submits stringified value to onFormSubmit when itemToStringValue is provided** (browser; missing feature)
    No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
-2. `sel-259` **submits to an external form when `form` is provided** (browser; missing feature)
-   No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
+2. `sel-259` **submits to an external form when `form` is provided** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-form.spec.ts`: "submits to an external form when `form` is provided".
 3. `sel-260` **submits multiple values to an external form when `form` is provided** (browser; missing feature)
    No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
 4. `sel-261` **triggers native HTML validation on submit** (browser; missing feature)
@@ -773,22 +776,23 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 ### typeahead
 
 1. `sel-303` **matches an item by its label when the rendered text differs** (browser)
-2. `sel-304` **starts a new search after focus leaves the select** (browser; gap)
+2. `sel-304` **starts a new search after focus leaves the select** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-closed-typeahead.spec.ts`: "starts a new search after focus leaves the select".
 3. `sel-305` **does not trigger selection when Space is pressed during text navigation** (browser; covered)
    helm keyboard: "extends type-ahead with Space so "In P" highlights In Prüfung". helm keyboard: "does not toggle when Space extends type-ahead in a multiple select".
-4. `sel-306` **skips disabled items and commits the next match via typeahead on a closed trigger** (browser; missing feature)
-   Typing on a closed trigger moves the active option of the key manager but never selects it.
-5. `sel-307` **commits typeahead on a closed trigger when items are provided** (browser; missing feature)
-   Typing on a closed trigger moves the active option of the key manager but never selects it.
-6. `sel-308` **commits nothing when the only typeahead match is disabled (closed trigger)** (browser; missing feature)
-   Typing on a closed trigger moves the active option of the key manager but never selects it.
-7. `sel-309` **does not let a disabled double-letter item block rapid cycling among enabled matches** (browser; gap)
-   Ours skips disabled options while navigating (`skipPredicate`), so a disabled option is never active.
+4. `sel-306` **skips disabled items and commits the next match via typeahead on a closed trigger** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-closed-typeahead.spec.ts`: "skips disabled items and commits the next match via typeahead on a closed trigger".
+5. `sel-307` **commits typeahead on a closed trigger when items are provided** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-closed-typeahead.spec.ts`: "commits typeahead on a closed trigger when items are provided".
+6. `sel-308` **commits nothing when the only typeahead match is disabled (closed trigger)** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-closed-typeahead.spec.ts`: "commits nothing when the only typeahead match is disabled (closed trigger)".
+7. `sel-309` **does not let a disabled double-letter item block rapid cycling among enabled matches** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-closed-typeahead.spec.ts`: "does not let a disabled double-letter item block rapid cycling among enabled matches".
 8. `sel-310` **skips disabled items when highlighting via typeahead on an open popup** (browser)
-9. `sel-311` **starts from the first match after value reset (closed)** (browser; missing feature)
-   Typing on a closed trigger moves the active option of the key manager but never selects it.
-10. `sel-312` **does not jump matches after a closed-state value reset** (browser; missing feature)
-    Typing on a closed trigger moves the active option of the key manager but never selects it.
+9. `sel-311` **starts from the first match after value reset (closed)** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-closed-typeahead.spec.ts`: "starts from the first match after value reset (closed)".
+10. `sel-312` **does not jump matches after a closed-state value reset** (browser; covered)
+    `libs/brain/select-next/src/lib/brn-select-closed-typeahead.spec.ts`: "does not jump matches after a closed-state value reset".
 
 ### prop: multiple
 
@@ -799,36 +803,45 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 3. `sel-315` **should allow multiple selections when multiple is true** (browser; covered)
    e2e manual: "should stay open after selecting an option in multi mode".
 4. `sel-316` **keeps the selection when items are added and none of the selected ones are removed** (browser; gap)
-5. `sel-317` **should deselect items when clicked again in multiple mode** (browser; gap)
-6. `sel-318` **should update selected items when the controlled value prop changes while open** (browser; gap)
-7. `sel-319` **keeps the active index on a deselected item in multiple mode** (browser; gap)
-8. `sel-320` **highlights the first selected item in rendered order regardless of value order** (browser; gap)
+5. `sel-317` **should deselect items when clicked again in multiple mode** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-multiple.spec.ts`: "should deselect items when clicked again in multiple mode".
+6. `sel-318` **should update selected items when the controlled value prop changes while open** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-multiple.spec.ts`: "should update selected items when the controlled value prop changes while open".
+7. `sel-319` **keeps the active index on a deselected item in multiple mode** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-multiple.spec.ts`: "keeps the active index on a deselected item in multiple mode".
+8. `sel-320` **highlights the first selected item in rendered order regardless of value order** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-multiple.spec.ts`: "highlights the first selected item in rendered order regardless of value order".
 9. `sel-321` **re-elects the anchor when the anchor item value changes in place** (browser; gap)
 10. `sel-322` **moves the anchor to the next selected item when the anchor item leaves the list** (browser; gap)
 11. `sel-323` **re-anchors backwards when a new isItemEqualToValue identity re-runs every item** (browser; gap)
 12. `sel-324` **aligns the first selected item with the trigger when alignItemWithTrigger is active** (browser; missing feature)
     No `alignItemWithTrigger`: the CDK overlay always places the content below or above the trigger.
-13. `sel-325` **anchors to the first selected item when opened with the keyboard** (browser; gap)
-14. `sel-326` **continues arrow navigation from the anchor rather than the top of the list** (browser; gap)
-15. `sel-327` **keeps the highlight on an item deselected with the keyboard** (browser; gap)
+13. `sel-325` **anchors to the first selected item when opened with the keyboard** (browser; covered)
+    `libs/brain/select-next/src/lib/brn-select-multiple.spec.ts`: "anchors to the first selected item when opened with the keyboard".
+14. `sel-326` **continues arrow navigation from the anchor rather than the top of the list** (browser; covered)
+    `libs/brain/select-next/src/lib/brn-select-multiple.spec.ts`: "continues arrow navigation from the anchor rather than the top of the list".
+15. `sel-327` **keeps the highlight on an item deselected with the keyboard** (browser; covered)
+    `libs/brain/select-next/src/lib/brn-select-multiple.spec.ts`: "keeps the highlight on an item deselected with the keyboard".
 16. `sel-328` **anchors to the first selected item in rendered order across groups** (browser; gap)
 17. `sel-329` **scrolls the first selected item into view on open** (browser; gap)
-18. `sel-330` **should handle defaultValue as array in multiple mode** (browser; gap)
-19. `sel-331` **should serialize multiple values correctly for form submission** (browser; missing feature)
-    No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
-20. `sel-332` **does not submit multiple values when disabled** (browser; missing feature)
-    No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
-21. `sel-333` **should serialize empty array as empty string in multiple mode** (browser; missing feature)
-    No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
-22. `sel-334` **does not mark the hidden input as required when selection exists** (browser; missing feature)
-    No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
-23. `sel-335` **keeps the hidden input required when no selection exists** (browser; missing feature)
-    No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
+18. `sel-330` **should handle defaultValue as array in multiple mode** (browser; covered)
+    `libs/brain/select-next/src/lib/brn-select-multiple.spec.ts`: "should handle defaultValue as array in multiple mode".
+19. `sel-331` **should serialize multiple values correctly for form submission** (browser; covered)
+    `libs/brain/select-next/src/lib/brn-select-multiple.spec.ts`: "should serialize multiple values correctly for form submission".
+20. `sel-332` **does not submit multiple values when disabled** (browser; covered)
+    `libs/brain/select-next/src/lib/brn-select-multiple.spec.ts`: "does not submit multiple values when disabled".
+21. `sel-333` **should serialize empty array as empty string in multiple mode** (browser; covered)
+    `libs/brain/select-next/src/lib/brn-select-multiple.spec.ts`: "should serialize empty array as empty string in multiple mode".
+22. `sel-334` **does not mark the hidden input as required when selection exists** (browser; covered)
+    `libs/brain/select-next/src/lib/brn-select-multiple.spec.ts`: "does not mark the hidden input as required when selection exists".
+23. `sel-335` **keeps the hidden input required when no selection exists** (browser; covered)
+    `libs/brain/select-next/src/lib/brn-select-multiple.spec.ts`: "keeps the hidden input required when no selection exists".
 24. `sel-336` **should not close popup when selecting items in multiple mode** (browser; covered)
     e2e manual: "should stay open after selecting an option in multi mode (2)".
 25. `sel-337` **should close popup in single select mode** (browser; covered)
     e2e manual: "should close after selecting an option in single mode".
-26. `sel-338` **should update selected items when value prop changes** (browser; gap)
+26. `sel-338` **should update selected items when value prop changes** (browser; covered)
+    `libs/brain/select-next/src/lib/brn-select-multiple.spec.ts`: "should update selected items when value prop changes".
 
 ### prop: isItemEqualToValue
 
@@ -855,7 +868,8 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 
 ### groups
 
-1. `sel-348` **navigates across groups without stopping on labels or separators** (browser; gap)
+1. `sel-348` **navigates across groups without stopping on labels or separators** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-group.spec.ts`: "navigates across groups without stopping on labels or separators".
 
 ### item-aligned popup interaction
 
@@ -885,15 +899,24 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 
 ## SelectScrollArrow.test.tsx
 
-1. `sel-357` **$name** (browser; gap)
-2. `sel-358` **does not start auto-scrolling for a mouse move that did not move the pointer** (browser; gap)
-3. `sel-359` **does not let continuous pointer movement postpone the scheduled scroll** (browser; gap)
-4. `sel-360` **stops auto-scrolling once the pointer leaves the arrow** (browser; gap)
-5. `sel-361` **snaps a sub-pixel offset to the exact top edge and then stops scrolling** (browser; gap)
-6. `sel-362` **scrolls the popup itself when no Select.List is rendered** (browser; gap)
-7. `sel-363` **reflects scrollability on the %s arrow when the popup has no registered items** (browser; gap)
-8. `sel-364` **hides the arrow when an item-less popup is already scrolled to its edge** (browser; gap)
-9. `sel-365` **ignores pointer interaction when the arrow has no scrollable popup** (browser; gap)
+1. `sel-357` **$name** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-scroll-arrow.spec.ts`: "$name".
+2. `sel-358` **does not start auto-scrolling for a mouse move that did not move the pointer** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-scroll-arrow.spec.ts`: "does not start auto-scrolling for a mouse move that did not move the pointer".
+3. `sel-359` **does not let continuous pointer movement postpone the scheduled scroll** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-scroll-arrow.spec.ts`: "does not let continuous pointer movement postpone the scheduled scroll".
+4. `sel-360` **stops auto-scrolling once the pointer leaves the arrow** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-scroll-arrow.spec.ts`: "stops auto-scrolling once the pointer leaves the arrow".
+5. `sel-361` **snaps a sub-pixel offset to the exact top edge and then stops scrolling** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-scroll-arrow.spec.ts`: "snaps a sub-pixel offset to the exact top edge and then stops scrolling".
+6. `sel-362` **scrolls the popup itself when no Select.List is rendered** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-scroll-arrow.spec.ts`: "scrolls the popup itself when no Select.List is rendered".
+7. `sel-363` **reflects scrollability on the %s arrow when the popup has no registered items** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-scroll-arrow.spec.ts`: "reflects scrollability on the %s arrow when the popup has no registered items".
+8. `sel-364` **hides the arrow when an item-less popup is already scrolled to its edge** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-scroll-arrow.spec.ts`: "hides the arrow when an item-less popup is already scrolled to its edge".
+9. `sel-365` **ignores pointer interaction when the arrow has no scrollable popup** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-scroll-arrow.spec.ts`: "ignores pointer interaction when the arrow has no scrollable popup".
 
 ## store.test.tsx
 
