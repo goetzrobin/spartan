@@ -1,13 +1,13 @@
+import { brnSelectAlignsItemWithTrigger } from './brn-select-derived';
 import {
-	BRN_SELECT_HANDLED,
-	type BrnSelectCommand,
 	type BrnSelectContext,
 	type BrnSelectEvent,
 	type BrnSelectLive,
 	type BrnSelectOpen,
 	type BrnSelectState,
 	type BrnSelectStep,
-	brnSelectUnchanged,
+	brnSelectIgnored,
+	brnSelectStepped,
 } from './brn-select-model';
 import { brnSelectClosed, brnSelectHidden, brnSelectOpened, brnSelectTimersStopped } from './brn-select-popup';
 import {
@@ -16,25 +16,14 @@ import {
 	brnSelectItemDragged,
 	brnSelectItemPointerDown,
 	brnSelectItemReleased,
-	brnSelectPressReleased,
 } from './brn-select-press';
 import { BRN_SELECT_NO_ARROWS } from './brn-select-scroll';
 import { brnSelectPointed, brnSelectScrollTicked } from './brn-select-scroll-steps';
-import {
-	brnSelectAnchorWhileOpen,
-	brnSelectAutofillMatch,
-	brnSelectFirstSelected,
-	brnSelectOrphanRepair,
-} from './brn-select-selection';
-import { brnSelectTypeaheadSettled, brnSelectTyped } from './brn-select-typing';
+import { brnSelectAutofillMatch, brnSelectOrphanRepair } from './brn-select-selection';
+import { brnSelectTypeaheadWithoutSelection, brnSelectTyped } from './brn-select-typing';
 
 type Live<Key, Value> = BrnSelectLive<Key, Value>;
 type Open<Key, Value> = BrnSelectOpen<Key, Value>;
-type Commands<Key, Value> = readonly BrnSelectCommand<Key, Value>[];
-
-function withCommands<Key, Value>(state: Live<Key, Value>, commands: Commands<Key, Value>): BrnSelectStep<Key, Value> {
-	return { ...brnSelectUnchanged(state), commands };
-}
 
 function whenOpen<Key, Value>(
 	state: Live<Key, Value>,
@@ -46,29 +35,9 @@ function whenOpen<Key, Value>(
 		}
 		case 'closed':
 		case 'closing': {
-			return brnSelectUnchanged(state);
+			return brnSelectIgnored(state);
 		}
 	}
-}
-
-function anchored<Key, Value>(state: Live<Key, Value>, context: BrnSelectContext<Value>): Live<Key, Value> {
-	switch (state.kind) {
-		case 'open': {
-			return { ...state, anchor: brnSelectAnchorWhileOpen(state.entries, state.value, state.anchor, context) };
-		}
-		case 'closed':
-		case 'closing': {
-			return { ...state, anchor: brnSelectFirstSelected(state.entries, state.value, context) };
-		}
-	}
-}
-
-function settled<Key, Value>(
-	before: Live<Key, Value>,
-	after: Live<Key, Value>,
-	commands: Commands<Key, Value>,
-): BrnSelectStep<Key, Value> {
-	return withCommands(brnSelectTypeaheadSettled(before, after), commands);
 }
 
 function itemsChanged<Key, Value>(
@@ -76,10 +45,11 @@ function itemsChanged<Key, Value>(
 	event: Extract<BrnSelectEvent<Key, Value>, { readonly type: 'items-changed' }>,
 	context: BrnSelectContext<Value>,
 ): BrnSelectStep<Key, Value> {
-	const listed = anchored({ ...state, entries: event.entries }, context);
-	const cleared =
-		listed.kind === 'open' && listed.alignment === 'item' ? { ...listed, arrows: BRN_SELECT_NO_ARROWS } : listed;
-	return settled(state, cleared, brnSelectOrphanRepair(state, event.entries, context));
+	const repair = brnSelectOrphanRepair(state, event.entries, context);
+	if (state.kind === 'open' && brnSelectAlignsItemWithTrigger(state, context)) {
+		return brnSelectStepped({ ...state, entries: event.entries, arrows: BRN_SELECT_NO_ARROWS }, repair);
+	}
+	return brnSelectStepped({ ...state, entries: event.entries }, repair);
 }
 
 function valueChanged<Key, Value>(
@@ -87,13 +57,14 @@ function valueChanged<Key, Value>(
 	event: Extract<BrnSelectEvent<Key, Value>, { readonly type: 'value-changed' }>,
 	context: BrnSelectContext<Value>,
 ): BrnSelectStep<Key, Value> {
+	if (event.value.kind !== state.value.kind) return brnSelectIgnored(state);
 	switch (state.kind) {
 		case 'open': {
-			return brnSelectUnchanged({ ...state, value: event.value });
+			return brnSelectStepped({ ...state, value: event.value });
 		}
 		case 'closed':
 		case 'closing': {
-			return settled(state, anchored({ ...state, value: event.value }, context), []);
+			return brnSelectStepped(brnSelectTypeaheadWithoutSelection({ ...state, value: event.value }, context));
 		}
 	}
 }
@@ -103,17 +74,13 @@ function autofilled<Key, Value>(
 	text: string,
 	context: BrnSelectContext<Value>,
 ): BrnSelectStep<Key, Value> {
-	if (context.disabled || context.readOnly) return brnSelectUnchanged(state);
+	if (context.disabled || context.readOnly) return brnSelectIgnored(state);
 	const wanted: Live<Key, Value> = { ...state, itemsWanted: true };
 	const match = state.value.kind === 'multiple' ? null : brnSelectAutofillMatch(state.entries, text, context);
-	if (match === null) return brnSelectUnchanged(wanted);
-	return withCommands(wanted, [
+	if (match === null) return brnSelectStepped(wanted);
+	return brnSelectStepped(wanted, [
 		{ type: 'propose-change', value: { kind: 'single', value: match.value }, cause: 'none', toggled: null },
 	]);
-}
-
-function aligned<Key, Value>(state: Live<Key, Value>): boolean {
-	return state.kind === 'open' && state.alignment === 'item';
 }
 
 function live<Key, Value>(
@@ -128,32 +95,23 @@ function live<Key, Value>(
 		case 'value-changed': {
 			return valueChanged(state, event, context);
 		}
-		case 'inputs-changed': {
-			return settled(state, anchored(state, context), []);
-		}
 		case 'popup-opened': {
-			return brnSelectOpened(state, event, context);
+			return brnSelectOpened(state, context);
 		}
 		case 'popup-closed': {
-			return whenOpen(state, (open) => brnSelectClosed(open, event, context));
+			return brnSelectClosed(state, context);
 		}
 		case 'popup-hidden': {
-			return brnSelectHidden(state);
+			return brnSelectHidden(state, context);
 		}
 		case 'selection-guard-elapsed': {
-			return whenOpen(state, (open) => brnSelectUnchanged({ ...open, guard: BRN_SELECT_UNGUARDED }));
-		}
-		case 'press-released': {
-			return whenOpen(state, (open) => brnSelectPressReleased(open, event.over));
+			return whenOpen(state, (open) => brnSelectStepped({ ...open, guard: BRN_SELECT_UNGUARDED }));
 		}
 		case 'trigger-focused': {
-			const wanted: Live<Key, Value> = { ...state, itemsWanted: true };
-			return aligned(state)
-				? withCommands(wanted, [{ type: 'request-close', reason: 'none' }])
-				: brnSelectUnchanged(wanted);
+			return brnSelectStepped({ ...state, itemsWanted: true });
 		}
 		case 'focus-left': {
-			return brnSelectUnchanged({ ...state, typeahead: null });
+			return brnSelectStepped({ ...state, typeahead: context.typeahead.idle });
 		}
 		case 'typed': {
 			return brnSelectTyped(state, event, context);
@@ -180,19 +138,14 @@ function live<Key, Value>(
 		case 'scroll-tick-elapsed': {
 			return whenOpen(state, (open) => brnSelectScrollTicked(open, event, context));
 		}
-		case 'window-resized': {
-			return aligned(state)
-				? withCommands(state, [{ type: 'request-close', reason: 'window-resize' }])
-				: brnSelectUnchanged(state);
-		}
 		case 'autofilled': {
 			return autofilled(state, event.text, context);
 		}
 		case 'hidden-input-focused': {
-			return { state, commands: [{ type: 'focus-trigger' }], result: BRN_SELECT_HANDLED };
+			return brnSelectStepped(state, [{ type: 'focus-trigger' }], true);
 		}
 		case 'destroyed': {
-			return { ...brnSelectUnchanged<Key, Value>({ kind: 'destroyed' }), commands: brnSelectTimersStopped(state) };
+			return brnSelectStepped({ kind: 'destroyed' }, brnSelectTimersStopped(state));
 		}
 	}
 }
@@ -204,7 +157,7 @@ export function nextBrnSelectState<Key, Value>(
 ): BrnSelectStep<Key, Value> {
 	switch (state.kind) {
 		case 'destroyed': {
-			return brnSelectUnchanged(state);
+			return brnSelectIgnored(state);
 		}
 		case 'closed':
 		case 'open':

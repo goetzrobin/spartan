@@ -1,11 +1,12 @@
 import type {
 	BrnSelectContext,
 	BrnSelectEntry,
+	BrnSelectLive,
 	BrnSelectScrollDirection,
 	BrnSelectState,
 	BrnSelectValue,
 } from './brn-select-model';
-import { brnSelectHasValue, brnSelectIsSelected } from './brn-select-selection';
+import { brnSelectFirstSelected, brnSelectHasValue, brnSelectIsSelected } from './brn-select-selection';
 
 export function brnSelectIsOpen<Key, Value>(state: BrnSelectState<Key, Value>): boolean {
 	return state.kind === 'open';
@@ -19,9 +20,32 @@ export function brnSelectCurrentValue<Key, Value>(state: BrnSelectState<Key, Val
 	return state.kind === 'destroyed' ? null : state.value;
 }
 
-export function brnSelectSelectedIndex<Key, Value>(state: BrnSelectState<Key, Value>): number {
-	if (state.kind === 'destroyed' || state.anchor === null) return -1;
-	return state.entries.findIndex((entry) => entry.key === state.anchor);
+export function brnSelectAnchor<Key, Value>(
+	state: BrnSelectLive<Key, Value>,
+	context: BrnSelectContext<Value>,
+): Key | null {
+	const first = brnSelectFirstSelected(state.entries, state.value, context);
+	switch (state.kind) {
+		case 'closed':
+		case 'closing': {
+			return first;
+		}
+		case 'open': {
+			const held = state.entries.find((entry) => entry.key === state.heldAnchor);
+			if (held === undefined) return first;
+			const keeps = state.value.kind === 'single' || brnSelectIsSelected(state.value, held.value, context);
+			return keeps ? held.key : first;
+		}
+	}
+}
+
+export function brnSelectSelectedIndex<Key, Value>(
+	state: BrnSelectState<Key, Value>,
+	context: BrnSelectContext<Value>,
+): number {
+	if (state.kind === 'destroyed') return -1;
+	const anchor = brnSelectAnchor(state, context);
+	return anchor === null ? -1 : state.entries.findIndex((entry) => entry.key === anchor);
 }
 
 export function brnSelectItemSelected<Key, Value>(
@@ -59,6 +83,7 @@ export function brnSelectItemsMounted<Key, Value>(state: BrnSelectState<Key, Val
 export function brnSelectArrowVisible<Key, Value>(
 	state: BrnSelectState<Key, Value>,
 	direction: BrnSelectScrollDirection,
+	context: BrnSelectContext<Value>,
 ): boolean {
 	switch (state.kind) {
 		case 'closed':
@@ -67,13 +92,31 @@ export function brnSelectArrowVisible<Key, Value>(
 		}
 		case 'open':
 		case 'closing': {
-			return state.method !== 'touch' && state.arrows[direction];
+			return context.openInput !== 'touch' && state.arrows[direction];
 		}
 	}
 }
 
-export function brnSelectAlignsItemWithTrigger<Key, Value>(state: BrnSelectState<Key, Value>): boolean {
-	return state.kind === 'open' && state.alignment === 'item';
+export function brnSelectAlignsItemWithTrigger<Key, Value>(
+	state: BrnSelectState<Key, Value>,
+	context: BrnSelectContext<Value>,
+): boolean {
+	if (state.kind !== 'open' || state.alignmentRefused) return false;
+	return context.alignItemWithTrigger && !context.filterable && context.openInput !== 'touch';
+}
+
+export function brnSelectClosesOnWindowResize<Key, Value>(
+	state: BrnSelectState<Key, Value>,
+	context: BrnSelectContext<Value>,
+): boolean {
+	return brnSelectAlignsItemWithTrigger(state, context);
+}
+
+export function brnSelectClosesOnTriggerFocus<Key, Value>(
+	state: BrnSelectState<Key, Value>,
+	context: BrnSelectContext<Value>,
+): boolean {
+	return brnSelectAlignsItemWithTrigger(state, context);
 }
 
 export function brnSelectRequiresHiddenValue<Key, Value>(

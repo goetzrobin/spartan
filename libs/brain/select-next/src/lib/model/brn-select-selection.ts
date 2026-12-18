@@ -73,24 +73,6 @@ export function brnSelectFirstSelected<Key, Value>(
 	return entries.find((entry) => brnSelectIsSelected(value, entry.value, context))?.key ?? null;
 }
 
-export function brnSelectAnchorWhileOpen<Key, Value>(
-	entries: Entries<Key, Value>,
-	value: BrnSelectValue<Value>,
-	anchor: Key | null,
-	context: BrnSelectContext<Value>,
-): Key | null {
-	const holder = entries.find((entry) => entry.key === anchor);
-	const first = brnSelectFirstSelected(entries, value, context);
-	switch (value.kind) {
-		case 'single': {
-			return first ?? holder?.key ?? null;
-		}
-		case 'multiple': {
-			return holder !== undefined && brnSelectIsSelected(value, holder.value, context) ? holder.key : first;
-		}
-	}
-}
-
 export function brnSelectToggled<Value>(
 	values: readonly Value[],
 	item: Value,
@@ -114,7 +96,7 @@ export function brnSelectCommit<Key, Value>(
 		case 'single': {
 			return [
 				{ type: 'propose-change', value: { kind: 'single', value: entry.value }, cause: 'item-press', toggled: null },
-				{ type: 'request-close', reason: 'item-press' },
+				{ type: 'report-item-press' },
 			];
 		}
 	}
@@ -144,7 +126,7 @@ export function brnSelectOrphanRepair<Key, Value>(
 		case 'single': {
 			const current = state.value.value;
 			if (current === null || brnSelectHasItem(entries, current, context)) return [];
-			const initial = state.initial.kind === 'single' ? state.initial.value : null;
+			const { initial } = state;
 			const value = initial !== null && brnSelectHasItem(entries, initial, context) ? initial : null;
 			return [{ type: 'propose-change', value: { kind: 'single', value }, cause: 'none', toggled: null }];
 		}
