@@ -9,10 +9,11 @@ import {
 	input,
 	numberAttribute,
 	output,
+	untracked,
 	type OnChanges,
 	type SimpleChanges,
 } from '@angular/core';
-import { brnOptional, brnOptionalBoolean, type BrnUnset } from '@spartan-ng/brain/core';
+import { brnFocusStaysInside, brnOptional, brnOptionalBoolean, type BrnUnset } from '@spartan-ng/brain/core';
 import {
 	BRN_FORM_CONTROL_GOVERNOR,
 	BRN_FORM_CONTROL_MEMBERS,
@@ -24,10 +25,12 @@ import { injectBrnInputOtpSettings } from './brn-input-otp-config';
 import { BrnInputOtpProgram } from './brn-input-otp-program';
 import {
 	BRN_INPUT_OTP,
+	brnInputOtpHandled,
 	type BrnInputOtpCompleteDetails,
 	type BrnInputOtpContextSettings,
 	type BrnInputOtpInvalidDetails,
 	type BrnInputOtpRef,
+	type BrnInputOtpSlotRef,
 } from './brn-input-otp-token';
 import type { BrnInputOtpEntryReason } from './model/brn-input-otp-model';
 import {
@@ -41,7 +44,6 @@ import {
 import { brnInputOtpRootMarks, brnInputOtpValidity, type BrnInputOtpFacts } from './model/brn-input-otp-views';
 
 const ID_PREFIX = 'brn-input-otp-';
-const HIDDEN_INPUT = 'input[data-brn-input-otp-hidden]';
 
 function parseValue(raw: unknown): string {
 	if (raw === null || raw === undefined) return '';
@@ -89,6 +91,9 @@ function parseValue(raw: unknown): string {
 		'[attr.data-matches-spartan-invalid]': 'marks().spartanInvalid',
 		'[attr.data-hover]': 'marks().hover',
 		'[attr.data-press]': 'marks().press',
+		'(mousedown)': '_slotPressed($event)',
+		'(focusin)': '_slotFocused($event)',
+		'(focusout)': '_slotBlurred($event)',
 		'(mouseenter)': '_program.send({ type: "pointer-entered" })',
 		'(mouseleave)': '_program.send({ type: "pointer-left" })',
 		'(pointerdown)': '_program.send({ type: "pointer-pressed" })',
@@ -215,8 +220,34 @@ export class BrnInputOtpRoot implements BrnInputOtpRef, OnChanges {
 		if (changes.length !== undefined && !changes.length.firstChange) this._program.send({ type: 'length-changed' });
 	}
 
+	protected _slotPressed(event: MouseEvent): void {
+		const slot = this._slotOf(event);
+		if (slot === null) return;
+		const outcome = this._program.send({ type: 'slot-pressed', slot, prevented: event.defaultPrevented });
+		if (brnInputOtpHandled(outcome)) event.preventDefault();
+	}
+
+	protected _slotFocused(event: FocusEvent): void {
+		const slot = this._slotOf(event);
+		if (slot !== null) this._program.send({ type: 'slot-focused', slot });
+	}
+
+	protected _slotBlurred(event: FocusEvent): void {
+		const slot = this._slotOf(event);
+		if (slot === null) return;
+		const inside = brnFocusStaysInside(this.element, event);
+		this._program.send({ type: 'slot-blurred', slot, inside });
+	}
+
+	private _slotOf(event: Event): BrnInputOtpSlotRef | null {
+		const state = untracked(this.state);
+		if (state.kind === 'destroyed') return null;
+		return state.slots.find((slot) => slot.element === event.target) ?? null;
+	}
+
 	public hiddenInput(): HTMLInputElement | null {
-		return this.element.querySelector<HTMLInputElement>(HIDDEN_INPUT);
+		const owner = CSS.escape(untracked(this.controlId));
+		return this.element.ownerDocument.querySelector<HTMLInputElement>(`input[data-brn-input-otp-hidden="${owner}"]`);
 	}
 
 	public focus(): void {

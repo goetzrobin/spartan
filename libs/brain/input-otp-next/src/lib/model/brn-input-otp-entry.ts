@@ -146,7 +146,7 @@ export function brnInputOtpEntered<Slot, Cause>(
 					context,
 				);
 	const restored: readonly Command<Slot, Cause>[] = reason === 'input-change' ? [{ type: 'restore-slot', slot }] : [];
-	const commands = [...reported, ...restored, ...changed];
+	const commands = [...reported, ...changed, ...restored];
 	return { state, commands, result: reason === 'input-paste' ? BRN_INPUT_OTP_HANDLED : BRN_INPUT_OTP_ACCEPTED };
 }
 

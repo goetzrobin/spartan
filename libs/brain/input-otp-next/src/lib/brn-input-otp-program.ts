@@ -1,4 +1,13 @@
-import { computed, DestroyRef, DOCUMENT, inject, Injectable, Injector, untracked } from '@angular/core';
+import {
+	afterNextRender,
+	computed,
+	DestroyRef,
+	DOCUMENT,
+	inject,
+	Injectable,
+	Injector,
+	untracked,
+} from '@angular/core';
 import { BRN_TEXT_DIRECTION, brnProgram } from '@spartan-ng/brain/core';
 import {
 	BRN_FORM_CONTROL,
@@ -110,23 +119,23 @@ export class BrnInputOtpProgram implements BrnFormControlGovernor<string>, BrnFo
 				return;
 			}
 			case 'focus-slot': {
+				this._sync(command.slot);
 				command.slot.element.focus();
 				command.slot.element.select();
 				return;
 			}
 			case 'select-slot': {
-				command.slot.element.select();
+				this._sync(command.slot);
+				const element = command.slot.element;
+				if (element.ownerDocument.activeElement === element) element.select();
 				return;
 			}
 			case 'restore-slot': {
-				const text = untracked(() => brnInputOtpSlotText(this.state(), command.slot, this._root().value()));
-				if (command.slot.element.value !== text) command.slot.element.value = text;
+				this._sync(command.slot);
 				return;
 			}
 			case 'restore-hidden-input': {
-				const input = untracked(() => this._root().hiddenInput());
-				const value = untracked(() => this._root().value());
-				if (input !== null && input.value !== value) input.value = value;
+				this._syncHidden();
 				return;
 			}
 			case 'emit-invalid': {
@@ -138,16 +147,47 @@ export class BrnInputOtpProgram implements BrnFormControlGovernor<string>, BrnFo
 				return;
 			}
 			case 'submit-form': {
+				this._syncAll();
 				const root = this._root();
 				const fallback = untracked(() => root.hiddenInput()?.form ?? this._firstSlot()?.form ?? null);
 				brnInputOtpSubmit(brnInputOtpFormOf(this._document, untracked(root.form), fallback));
 				return;
 			}
 			case 'warn': {
-				brnInputOtpWarn(command.warning);
+				brnInputOtpWarn(command.warning, command.length, command.count);
+				return;
+			}
+			case 'await-render': {
+				afterNextRender(
+					() => {
+						this._program.send({ type: 'render-passed' });
+					},
+					{ injector: this._injector },
+				);
+				return;
+			}
+			case 'report-focus-lost': {
+				this._control.focusLost();
 				return;
 			}
 		}
+	}
+
+	private _sync(slot: BrnInputOtpSlotRef): void {
+		const text = untracked(() => brnInputOtpSlotText(this.state(), slot, this._root().value()));
+		if (slot.element.value !== text) slot.element.value = text;
+	}
+
+	private _syncHidden(): void {
+		const input = untracked(() => this._root().hiddenInput());
+		const value = untracked(() => this._root().value());
+		if (input !== null && input.value !== value) input.value = value;
+	}
+
+	private _syncAll(): void {
+		const state = untracked(this.state);
+		if (state.kind !== 'destroyed') for (const slot of state.slots) this._sync(slot);
+		this._syncHidden();
 	}
 
 	private _firstSlot(): HTMLInputElement | null {

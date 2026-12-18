@@ -23,9 +23,9 @@ export function brnInputOtpChecks<Slot, Cause>(
 	state: Live<Slot>,
 	context: BrnInputOtpContext,
 ): readonly Command<Slot, Cause>[] {
-	if (!brnInputOtpValidLength(context.length)) return [{ type: 'warn', warning: 'invalid-length' }];
-	const count = state.slots.length;
-	return count !== 0 && count !== context.length ? [{ type: 'warn', warning: 'slot-count' }] : [];
+	const [length, count] = [context.length, state.slots.length];
+	if (!brnInputOtpValidLength(length)) return [{ type: 'warn', warning: 'invalid-length', length, count }];
+	return count !== 0 && count !== length ? [{ type: 'warn', warning: 'slot-count', length, count }] : [];
 }
 
 function focusOf<Slot>(state: Live<Slot>): number {
@@ -43,19 +43,34 @@ export function brnInputOtpSettled<Slot, Cause>(
 	state: Live<Slot>,
 	context: BrnInputOtpContext,
 ): BrnInputOtpStep<Slot, Cause> {
-	const next: Live<Slot> = { ...state, pending: { kind: 'none' } };
 	const pending = state.pending;
+	const shrunk = focusOf(state) > context.value.length && state.refocus.kind === 'none';
+	const next: Live<Slot> = {
+		...state,
+		pending: { kind: 'none' },
+		refocus: shrunk ? { kind: 'awaiting-render' } : state.refocus,
+	};
 	const matched = pending.kind === 'awaiting' && pending.value === context.value;
 	const focus = matched && pending.focus !== null ? brnInputOtpFocusAt<Slot, Cause>(next, pending.focus) : [];
-	const shrunk =
-		focusOf(state) > context.value.length ? brnInputOtpFocusAt<Slot, Cause>(next, context.value.length) : [];
+	const awaited: readonly Command<Slot, Cause>[] = shrunk ? [{ type: 'await-render' }] : [];
 	const complete =
 		matched && pending.complete !== 'none'
 			? brnInputOtpCompleted<Slot, Cause>(context.value, pending.complete, context)
 			: [];
-	const commands = [...focus, ...shrunk, ...complete];
+	const commands = [...focus, ...awaited, ...complete];
 	if (commands.length === 0 && pending.kind === 'none') return brnInputOtpStay(state);
 	return { state: next, commands, result: BRN_INPUT_OTP_ACCEPTED };
+}
+
+export function brnInputOtpRenderPassed<Slot, Cause>(
+	state: Live<Slot>,
+	context: BrnInputOtpContext,
+): BrnInputOtpStep<Slot, Cause> {
+	if (state.refocus.kind === 'none') return brnInputOtpStay(state);
+	const next: Live<Slot> = { ...state, refocus: { kind: 'none' } };
+	const index = context.value.length;
+	const focus = focusOf(next) > index ? brnInputOtpFocusAt<Slot, Cause>(next, index) : [];
+	return { state: next, commands: focus, result: BRN_INPUT_OTP_ACCEPTED };
 }
 
 export function brnInputOtpSlotsChanged<Slot, Cause>(
@@ -74,6 +89,7 @@ export function brnInputOtpSlotsChanged<Slot, Cause>(
 			const slots = state.slots.filter((slot) => slot !== event.slot);
 			const lost = state.focus.kind === 'focused' && state.focus.slot === event.slot;
 			const composing = state.composition.kind === 'composing' && state.composition.slot === event.slot;
+			const reported: readonly Command<Slot, Cause>[] = lost ? [{ type: 'report-focus-lost' }] : [];
 			return {
 				state: {
 					...state,
@@ -81,7 +97,7 @@ export function brnInputOtpSlotsChanged<Slot, Cause>(
 					focus: lost ? { kind: 'blurred' } : state.focus,
 					composition: composing ? { kind: 'none' } : state.composition,
 				},
-				commands: [],
+				commands: reported,
 				result: BRN_INPUT_OTP_ACCEPTED,
 			};
 		}

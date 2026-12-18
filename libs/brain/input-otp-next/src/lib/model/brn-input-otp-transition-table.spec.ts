@@ -25,29 +25,25 @@ const table: Record<OtpRow, Record<OtpColumnName, string>> = {
 			'idle | slots s0,s1,s2,s3 | focus s0 | composing none | pending none | - | accepted | [{"type":"select-slot","slot":"s0"}]',
 		'slot-focused/later':
 			'idle | slots s0,s1,s2,s3 | focus s3 | composing none | pending none | - | accepted | [{"type":"focus-slot","slot":"s2"}]',
-		'slot-focused/prevented':
-			'idle | slots s0,s1,s2,s3 | focus none | composing none | pending none | - | ignored | []',
 		'slot-focused/disabled': 'idle | slots s0,s1,s2,s3 | focus none | composing none | pending none | - | ignored | []',
 		'slot-blurred': 'idle | slots s0,s1,s2,s3 | focus none | composing none | pending none | - | ignored | []',
 		'slot-blurred/inside': 'idle | slots s0,s1,s2,s3 | focus none | composing none | pending none | - | ignored | []',
-		'slot-blurred/prevented':
-			'idle | slots s0,s1,s2,s3 | focus none | composing none | pending none | - | ignored | []',
 		'slot-typed':
-			'idle | slots s0,s1,s2,s3 | focus none | composing none | pending none | - | accepted | [{"type":"restore-slot","slot":"s2"},{"type":"propose-value","value":"123","reason":"input-change","cause":"input","focus":3,"complete":"none"}]',
+			'idle | slots s0,s1,s2,s3 | focus none | composing none | pending none | - | accepted | [{"type":"propose-value","value":"123","reason":"input-change","cause":"input","focus":3,"complete":"none"},{"type":"restore-slot","slot":"s2"}]',
 		'slot-typed/many':
-			'idle | slots s0,s1,s2,s3 | focus none | composing none | pending none | - | accepted | [{"type":"restore-slot","slot":"s2"},{"type":"propose-value","value":"1234","reason":"input-change","cause":"input","focus":3,"complete":"input-change"}]',
+			'idle | slots s0,s1,s2,s3 | focus none | composing none | pending none | - | accepted | [{"type":"propose-value","value":"1234","reason":"input-change","cause":"input","focus":3,"complete":"input-change"},{"type":"restore-slot","slot":"s2"}]',
 		'slot-typed/invalid':
-			'idle | slots s0,s1,s2,s3 | focus none | composing none | pending none | - | accepted | [{"type":"emit-invalid","value":"a","reason":"input-change","cause":"input"},{"type":"restore-slot","slot":"s1"},{"type":"select-slot","slot":"s1"}]',
+			'idle | slots s0,s1,s2,s3 | focus none | composing none | pending none | - | accepted | [{"type":"emit-invalid","value":"a","reason":"input-change","cause":"input"},{"type":"select-slot","slot":"s1"},{"type":"restore-slot","slot":"s1"}]',
 		'slot-typed/cleared':
-			'idle | slots s0,s1,s2,s3 | focus none | composing none | pending none | - | accepted | [{"type":"restore-slot","slot":"s1"},{"type":"propose-value","value":"1","reason":"input-clear","cause":"input","focus":null,"complete":"none"}]',
+			'idle | slots s0,s1,s2,s3 | focus none | composing none | pending none | - | accepted | [{"type":"propose-value","value":"1","reason":"input-clear","cause":"input","focus":null,"complete":"none"},{"type":"restore-slot","slot":"s1"}]',
 		'slot-typed/completing':
-			'idle | slots s0,s1,s2,s3 | focus none | composing none | pending none | - | accepted | [{"type":"restore-slot","slot":"s3"},{"type":"propose-value","value":"1234","reason":"input-change","cause":"input","focus":3,"complete":"input-change"}]',
+			'idle | slots s0,s1,s2,s3 | focus none | composing none | pending none | - | accepted | [{"type":"propose-value","value":"1234","reason":"input-change","cause":"input","focus":3,"complete":"input-change"},{"type":"restore-slot","slot":"s3"}]',
 		'slot-typed/readonly':
 			'idle | slots s0,s1,s2,s3 | focus none | composing none | pending none | - | accepted | [{"type":"restore-slot","slot":"s2"}]',
 		'slot-pasted':
 			'idle | slots s0,s1,s2,s3 | focus none | composing none | pending none | - | handled | [{"type":"emit-invalid","value":"9 8-7","reason":"input-paste","cause":"paste"},{"type":"propose-value","value":"987","reason":"input-paste","cause":"paste","focus":3,"complete":"none"}]',
 		'slot-pasted/unreadable':
-			'idle | slots s0,s1,s2,s3 | focus none | composing none | pending none | - | accepted | [{"type":"warn","warning":"unreadable-clipboard"}]',
+			'idle | slots s0,s1,s2,s3 | focus none | composing none | pending none | - | accepted | [{"type":"warn","warning":"unreadable-clipboard","length":4,"count":4}]',
 		'slot-pasted/empty': 'idle | slots s0,s1,s2,s3 | focus none | composing none | pending none | - | handled | []',
 		'slot-pasted/same-complete':
 			'idle | slots s0,s1,s2,s3 | focus none | composing none | pending none | - | handled | [{"type":"emit-complete","value":"1234","reason":"input-paste"},{"type":"submit-form"}]',
@@ -94,6 +90,7 @@ const table: Record<OtpRow, Record<OtpColumnName, string>> = {
 			'idle | slots s0,s1,s2,s3 | focus none | composing none | pending none | - | ignored | []',
 		'value-changed': 'idle | slots s0,s1,s2,s3 | focus none | composing none | pending none | - | ignored | []',
 		'value-changed/shrunk': 'idle | slots s0,s1,s2,s3 | focus none | composing none | pending none | - | ignored | []',
+		'render-passed': 'idle | slots s0,s1,s2,s3 | focus none | composing none | pending none | - | ignored | []',
 		'disabled-changed': 'idle | slots s0,s1,s2,s3 | focus none | composing none | pending none | - | ignored | []',
 		'disabled-changed/enabled':
 			'idle | slots s0,s1,s2,s3 | focus none | composing none | pending none | - | ignored | []',
@@ -126,31 +123,27 @@ const table: Record<OtpRow, Record<OtpColumnName, string>> = {
 			'rendered | slots s0,s1,s2,s3 | focus s0 | composing none | pending none | - | accepted | [{"type":"select-slot","slot":"s0"}]',
 		'slot-focused/later':
 			'rendered | slots s0,s1,s2,s3 | focus s3 | composing none | pending none | - | accepted | [{"type":"focus-slot","slot":"s2"}]',
-		'slot-focused/prevented':
-			'rendered | slots s0,s1,s2,s3 | focus none | composing none | pending none | - | ignored | []',
 		'slot-focused/disabled':
 			'rendered | slots s0,s1,s2,s3 | focus none | composing none | pending none | - | ignored | []',
 		'slot-blurred': 'rendered | slots s0,s1,s2,s3 | focus none | composing none | pending none | - | ignored | []',
 		'slot-blurred/inside':
 			'rendered | slots s0,s1,s2,s3 | focus none | composing none | pending none | - | ignored | []',
-		'slot-blurred/prevented':
-			'rendered | slots s0,s1,s2,s3 | focus none | composing none | pending none | - | ignored | []',
 		'slot-typed':
-			'rendered | slots s0,s1,s2,s3 | focus none | composing none | pending none | - | accepted | [{"type":"restore-slot","slot":"s2"},{"type":"propose-value","value":"123","reason":"input-change","cause":"input","focus":3,"complete":"none"}]',
+			'rendered | slots s0,s1,s2,s3 | focus none | composing none | pending none | - | accepted | [{"type":"propose-value","value":"123","reason":"input-change","cause":"input","focus":3,"complete":"none"},{"type":"restore-slot","slot":"s2"}]',
 		'slot-typed/many':
-			'rendered | slots s0,s1,s2,s3 | focus none | composing none | pending none | - | accepted | [{"type":"restore-slot","slot":"s2"},{"type":"propose-value","value":"1234","reason":"input-change","cause":"input","focus":3,"complete":"input-change"}]',
+			'rendered | slots s0,s1,s2,s3 | focus none | composing none | pending none | - | accepted | [{"type":"propose-value","value":"1234","reason":"input-change","cause":"input","focus":3,"complete":"input-change"},{"type":"restore-slot","slot":"s2"}]',
 		'slot-typed/invalid':
-			'rendered | slots s0,s1,s2,s3 | focus none | composing none | pending none | - | accepted | [{"type":"emit-invalid","value":"a","reason":"input-change","cause":"input"},{"type":"restore-slot","slot":"s1"},{"type":"select-slot","slot":"s1"}]',
+			'rendered | slots s0,s1,s2,s3 | focus none | composing none | pending none | - | accepted | [{"type":"emit-invalid","value":"a","reason":"input-change","cause":"input"},{"type":"select-slot","slot":"s1"},{"type":"restore-slot","slot":"s1"}]',
 		'slot-typed/cleared':
-			'rendered | slots s0,s1,s2,s3 | focus none | composing none | pending none | - | accepted | [{"type":"restore-slot","slot":"s1"},{"type":"propose-value","value":"1","reason":"input-clear","cause":"input","focus":null,"complete":"none"}]',
+			'rendered | slots s0,s1,s2,s3 | focus none | composing none | pending none | - | accepted | [{"type":"propose-value","value":"1","reason":"input-clear","cause":"input","focus":null,"complete":"none"},{"type":"restore-slot","slot":"s1"}]',
 		'slot-typed/completing':
-			'rendered | slots s0,s1,s2,s3 | focus none | composing none | pending none | - | accepted | [{"type":"restore-slot","slot":"s3"},{"type":"propose-value","value":"1234","reason":"input-change","cause":"input","focus":3,"complete":"input-change"}]',
+			'rendered | slots s0,s1,s2,s3 | focus none | composing none | pending none | - | accepted | [{"type":"propose-value","value":"1234","reason":"input-change","cause":"input","focus":3,"complete":"input-change"},{"type":"restore-slot","slot":"s3"}]',
 		'slot-typed/readonly':
 			'rendered | slots s0,s1,s2,s3 | focus none | composing none | pending none | - | accepted | [{"type":"restore-slot","slot":"s2"}]',
 		'slot-pasted':
 			'rendered | slots s0,s1,s2,s3 | focus none | composing none | pending none | - | handled | [{"type":"emit-invalid","value":"9 8-7","reason":"input-paste","cause":"paste"},{"type":"propose-value","value":"987","reason":"input-paste","cause":"paste","focus":3,"complete":"none"}]',
 		'slot-pasted/unreadable':
-			'rendered | slots s0,s1,s2,s3 | focus none | composing none | pending none | - | accepted | [{"type":"warn","warning":"unreadable-clipboard"}]',
+			'rendered | slots s0,s1,s2,s3 | focus none | composing none | pending none | - | accepted | [{"type":"warn","warning":"unreadable-clipboard","length":4,"count":4}]',
 		'slot-pasted/empty': 'rendered | slots s0,s1,s2,s3 | focus none | composing none | pending none | - | handled | []',
 		'slot-pasted/same-complete':
 			'rendered | slots s0,s1,s2,s3 | focus none | composing none | pending none | - | handled | [{"type":"emit-complete","value":"1234","reason":"input-paste"},{"type":"submit-form"}]',
@@ -200,11 +193,12 @@ const table: Record<OtpRow, Record<OtpColumnName, string>> = {
 		'value-changed': 'rendered | slots s0,s1,s2,s3 | focus none | composing none | pending none | - | ignored | []',
 		'value-changed/shrunk':
 			'rendered | slots s0,s1,s2,s3 | focus none | composing none | pending none | - | ignored | []',
+		'render-passed': 'rendered | slots s0,s1,s2,s3 | focus none | composing none | pending none | - | ignored | []',
 		'disabled-changed': 'rendered | slots s0,s1,s2,s3 | focus none | composing none | pending none | - | ignored | []',
 		'disabled-changed/enabled':
 			'rendered | slots s0,s1,s2,s3 | focus none | composing none | pending none | - | ignored | []',
 		'length-changed':
-			'rendered | slots s0,s1,s2,s3 | focus none | composing none | pending none | - | accepted | [{"type":"warn","warning":"slot-count"}]',
+			'rendered | slots s0,s1,s2,s3 | focus none | composing none | pending none | - | accepted | [{"type":"warn","warning":"slot-count","length":6,"count":4}]',
 		'pointer-entered':
 			'rendered | slots s0,s1,s2,s3 | focus none | composing none | pending none | hover | accepted | []',
 		'pointer-left': 'rendered | slots s0,s1,s2,s3 | focus none | composing none | pending none | - | ignored | []',
@@ -221,7 +215,8 @@ const table: Record<OtpRow, Record<OtpColumnName, string>> = {
 	'rendered/focused': {
 		'slot-added': 'rendered | slots s0,s4,s1,s2,s3 | focus s1 | composing none | pending none | - | accepted | []',
 		'slot-added/known': 'rendered | slots s0,s1,s2,s3 | focus s1 | composing none | pending none | - | ignored | []',
-		'slot-removed': 'rendered | slots s0,s2,s3 | focus none | composing none | pending none | - | accepted | []',
+		'slot-removed':
+			'rendered | slots s0,s2,s3 | focus none | composing none | pending none | - | accepted | [{"type":"report-focus-lost"}]',
 		'slot-removed/unknown':
 			'rendered | slots s0,s1,s2,s3 | focus s1 | composing none | pending none | - | ignored | []',
 		'slot-pressed':
@@ -234,30 +229,26 @@ const table: Record<OtpRow, Record<OtpColumnName, string>> = {
 			'rendered | slots s0,s1,s2,s3 | focus s0 | composing none | pending none | - | accepted | [{"type":"select-slot","slot":"s0"}]',
 		'slot-focused/later':
 			'rendered | slots s0,s1,s2,s3 | focus s3 | composing none | pending none | - | accepted | [{"type":"focus-slot","slot":"s2"}]',
-		'slot-focused/prevented':
-			'rendered | slots s0,s1,s2,s3 | focus s1 | composing none | pending none | - | ignored | []',
 		'slot-focused/disabled':
 			'rendered | slots s0,s1,s2,s3 | focus s1 | composing none | pending none | - | ignored | []',
 		'slot-blurred': 'rendered | slots s0,s1,s2,s3 | focus none | composing none | pending none | - | accepted | []',
 		'slot-blurred/inside': 'rendered | slots s0,s1,s2,s3 | focus s1 | composing none | pending none | - | ignored | []',
-		'slot-blurred/prevented':
-			'rendered | slots s0,s1,s2,s3 | focus s1 | composing none | pending none | - | ignored | []',
 		'slot-typed':
-			'rendered | slots s0,s1,s2,s3 | focus s1 | composing none | pending none | - | accepted | [{"type":"restore-slot","slot":"s2"},{"type":"propose-value","value":"123","reason":"input-change","cause":"input","focus":3,"complete":"none"}]',
+			'rendered | slots s0,s1,s2,s3 | focus s1 | composing none | pending none | - | accepted | [{"type":"propose-value","value":"123","reason":"input-change","cause":"input","focus":3,"complete":"none"},{"type":"restore-slot","slot":"s2"}]',
 		'slot-typed/many':
-			'rendered | slots s0,s1,s2,s3 | focus s1 | composing none | pending none | - | accepted | [{"type":"restore-slot","slot":"s2"},{"type":"propose-value","value":"1234","reason":"input-change","cause":"input","focus":3,"complete":"input-change"}]',
+			'rendered | slots s0,s1,s2,s3 | focus s1 | composing none | pending none | - | accepted | [{"type":"propose-value","value":"1234","reason":"input-change","cause":"input","focus":3,"complete":"input-change"},{"type":"restore-slot","slot":"s2"}]',
 		'slot-typed/invalid':
-			'rendered | slots s0,s1,s2,s3 | focus s1 | composing none | pending none | - | accepted | [{"type":"emit-invalid","value":"a","reason":"input-change","cause":"input"},{"type":"restore-slot","slot":"s1"},{"type":"select-slot","slot":"s1"}]',
+			'rendered | slots s0,s1,s2,s3 | focus s1 | composing none | pending none | - | accepted | [{"type":"emit-invalid","value":"a","reason":"input-change","cause":"input"},{"type":"select-slot","slot":"s1"},{"type":"restore-slot","slot":"s1"}]',
 		'slot-typed/cleared':
-			'rendered | slots s0,s1,s2,s3 | focus s1 | composing none | pending none | - | accepted | [{"type":"restore-slot","slot":"s1"},{"type":"propose-value","value":"1","reason":"input-clear","cause":"input","focus":null,"complete":"none"}]',
+			'rendered | slots s0,s1,s2,s3 | focus s1 | composing none | pending none | - | accepted | [{"type":"propose-value","value":"1","reason":"input-clear","cause":"input","focus":null,"complete":"none"},{"type":"restore-slot","slot":"s1"}]',
 		'slot-typed/completing':
-			'rendered | slots s0,s1,s2,s3 | focus s1 | composing none | pending none | - | accepted | [{"type":"restore-slot","slot":"s3"},{"type":"propose-value","value":"1234","reason":"input-change","cause":"input","focus":3,"complete":"input-change"}]',
+			'rendered | slots s0,s1,s2,s3 | focus s1 | composing none | pending none | - | accepted | [{"type":"propose-value","value":"1234","reason":"input-change","cause":"input","focus":3,"complete":"input-change"},{"type":"restore-slot","slot":"s3"}]',
 		'slot-typed/readonly':
 			'rendered | slots s0,s1,s2,s3 | focus s1 | composing none | pending none | - | accepted | [{"type":"restore-slot","slot":"s2"}]',
 		'slot-pasted':
 			'rendered | slots s0,s1,s2,s3 | focus s1 | composing none | pending none | - | handled | [{"type":"emit-invalid","value":"9 8-7","reason":"input-paste","cause":"paste"},{"type":"propose-value","value":"987","reason":"input-paste","cause":"paste","focus":3,"complete":"none"}]',
 		'slot-pasted/unreadable':
-			'rendered | slots s0,s1,s2,s3 | focus s1 | composing none | pending none | - | accepted | [{"type":"warn","warning":"unreadable-clipboard"}]',
+			'rendered | slots s0,s1,s2,s3 | focus s1 | composing none | pending none | - | accepted | [{"type":"warn","warning":"unreadable-clipboard","length":4,"count":4}]',
 		'slot-pasted/empty': 'rendered | slots s0,s1,s2,s3 | focus s1 | composing none | pending none | - | handled | []',
 		'slot-pasted/same-complete':
 			'rendered | slots s0,s1,s2,s3 | focus s1 | composing none | pending none | - | handled | [{"type":"emit-complete","value":"1234","reason":"input-paste"},{"type":"submit-form"}]',
@@ -305,12 +296,13 @@ const table: Record<OtpRow, Record<OtpColumnName, string>> = {
 			'rendered | slots s0,s1,s2,s3 | focus s1 | composing none | pending none | - | ignored | []',
 		'value-changed': 'rendered | slots s0,s1,s2,s3 | focus s1 | composing none | pending none | - | ignored | []',
 		'value-changed/shrunk':
-			'rendered | slots s0,s1,s2,s3 | focus s1 | composing none | pending none | - | accepted | [{"type":"focus-slot","slot":"s0"}]',
+			'rendered | slots s0,s1,s2,s3 | focus s1 | composing none | pending none | - | refocus after render | accepted | [{"type":"await-render"}]',
+		'render-passed': 'rendered | slots s0,s1,s2,s3 | focus s1 | composing none | pending none | - | ignored | []',
 		'disabled-changed': 'rendered | slots s0,s1,s2,s3 | focus none | composing none | pending none | - | accepted | []',
 		'disabled-changed/enabled':
 			'rendered | slots s0,s1,s2,s3 | focus s1 | composing none | pending none | - | ignored | []',
 		'length-changed':
-			'rendered | slots s0,s1,s2,s3 | focus s1 | composing none | pending none | - | accepted | [{"type":"warn","warning":"slot-count"}]',
+			'rendered | slots s0,s1,s2,s3 | focus s1 | composing none | pending none | - | accepted | [{"type":"warn","warning":"slot-count","length":6,"count":4}]',
 		'pointer-entered':
 			'rendered | slots s0,s1,s2,s3 | focus s1 | composing none | pending none | hover | accepted | []',
 		'pointer-left': 'rendered | slots s0,s1,s2,s3 | focus s1 | composing none | pending none | - | ignored | []',
@@ -338,28 +330,24 @@ const table: Record<OtpRow, Record<OtpColumnName, string>> = {
 			'rendered | slots s0,s1,s2,s3 | focus s0 | composing s2: | pending none | - | accepted | [{"type":"select-slot","slot":"s0"}]',
 		'slot-focused/later':
 			'rendered | slots s0,s1,s2,s3 | focus s3 | composing s2: | pending none | - | accepted | [{"type":"focus-slot","slot":"s2"}]',
-		'slot-focused/prevented':
-			'rendered | slots s0,s1,s2,s3 | focus s2 | composing s2: | pending none | - | ignored | []',
 		'slot-focused/disabled':
 			'rendered | slots s0,s1,s2,s3 | focus s2 | composing s2: | pending none | - | ignored | []',
 		'slot-blurred': 'rendered | slots s0,s1,s2,s3 | focus none | composing s2: | pending none | - | accepted | []',
 		'slot-blurred/inside': 'rendered | slots s0,s1,s2,s3 | focus s2 | composing s2: | pending none | - | ignored | []',
-		'slot-blurred/prevented':
-			'rendered | slots s0,s1,s2,s3 | focus s2 | composing s2: | pending none | - | ignored | []',
 		'slot-typed': 'rendered | slots s0,s1,s2,s3 | focus s2 | composing s2:3 | pending none | - | accepted | []',
 		'slot-typed/many': 'rendered | slots s0,s1,s2,s3 | focus s2 | composing s2:3456 | pending none | - | accepted | []',
 		'slot-typed/invalid':
-			'rendered | slots s0,s1,s2,s3 | focus s2 | composing s2: | pending none | - | accepted | [{"type":"emit-invalid","value":"a","reason":"input-change","cause":"input"},{"type":"restore-slot","slot":"s1"},{"type":"select-slot","slot":"s1"}]',
+			'rendered | slots s0,s1,s2,s3 | focus s2 | composing s2: | pending none | - | accepted | [{"type":"emit-invalid","value":"a","reason":"input-change","cause":"input"},{"type":"select-slot","slot":"s1"},{"type":"restore-slot","slot":"s1"}]',
 		'slot-typed/cleared':
-			'rendered | slots s0,s1,s2,s3 | focus s2 | composing s2: | pending none | - | accepted | [{"type":"restore-slot","slot":"s1"},{"type":"propose-value","value":"1","reason":"input-clear","cause":"input","focus":null,"complete":"none"}]',
+			'rendered | slots s0,s1,s2,s3 | focus s2 | composing s2: | pending none | - | accepted | [{"type":"propose-value","value":"1","reason":"input-clear","cause":"input","focus":null,"complete":"none"},{"type":"restore-slot","slot":"s1"}]',
 		'slot-typed/completing':
-			'rendered | slots s0,s1,s2,s3 | focus s2 | composing s2: | pending none | - | accepted | [{"type":"restore-slot","slot":"s3"},{"type":"propose-value","value":"1234","reason":"input-change","cause":"input","focus":3,"complete":"input-change"}]',
+			'rendered | slots s0,s1,s2,s3 | focus s2 | composing s2: | pending none | - | accepted | [{"type":"propose-value","value":"1234","reason":"input-change","cause":"input","focus":3,"complete":"input-change"},{"type":"restore-slot","slot":"s3"}]',
 		'slot-typed/readonly':
 			'rendered | slots s0,s1,s2,s3 | focus s2 | composing s2: | pending none | - | accepted | [{"type":"restore-slot","slot":"s2"}]',
 		'slot-pasted':
 			'rendered | slots s0,s1,s2,s3 | focus s2 | composing s2: | pending none | - | handled | [{"type":"emit-invalid","value":"9 8-7","reason":"input-paste","cause":"paste"},{"type":"propose-value","value":"987","reason":"input-paste","cause":"paste","focus":3,"complete":"none"}]',
 		'slot-pasted/unreadable':
-			'rendered | slots s0,s1,s2,s3 | focus s2 | composing s2: | pending none | - | accepted | [{"type":"warn","warning":"unreadable-clipboard"}]',
+			'rendered | slots s0,s1,s2,s3 | focus s2 | composing s2: | pending none | - | accepted | [{"type":"warn","warning":"unreadable-clipboard","length":4,"count":4}]',
 		'slot-pasted/empty': 'rendered | slots s0,s1,s2,s3 | focus s2 | composing s2: | pending none | - | handled | []',
 		'slot-pasted/same-complete':
 			'rendered | slots s0,s1,s2,s3 | focus s2 | composing s2: | pending none | - | handled | [{"type":"emit-complete","value":"1234","reason":"input-paste"},{"type":"submit-form"}]',
@@ -389,7 +377,7 @@ const table: Record<OtpRow, Record<OtpColumnName, string>> = {
 		'composition-started/android':
 			'rendered | slots s0,s1,s2,s3 | focus s2 | composing s2: | pending none | - | ignored | []',
 		'composition-ended':
-			'rendered | slots s0,s1,s2,s3 | focus s2 | composing none | pending none | - | accepted | [{"type":"restore-slot","slot":"s2"},{"type":"propose-value","value":"1234","reason":"input-change","cause":"compose","focus":3,"complete":"input-change"}]',
+			'rendered | slots s0,s1,s2,s3 | focus s2 | composing none | pending none | - | accepted | [{"type":"propose-value","value":"1234","reason":"input-change","cause":"compose","focus":3,"complete":"input-change"},{"type":"restore-slot","slot":"s2"}]',
 		'composition-ended/disabled':
 			'rendered | slots s0,s1,s2,s3 | focus s2 | composing none | pending none | - | accepted | [{"type":"restore-slot","slot":"s2"}]',
 		'hidden-input-focused':
@@ -404,12 +392,13 @@ const table: Record<OtpRow, Record<OtpColumnName, string>> = {
 			'rendered | slots s0,s1,s2,s3 | focus s2 | composing s2: | pending none | - | ignored | []',
 		'value-changed': 'rendered | slots s0,s1,s2,s3 | focus s2 | composing s2: | pending none | - | ignored | []',
 		'value-changed/shrunk':
-			'rendered | slots s0,s1,s2,s3 | focus s2 | composing s2: | pending none | - | accepted | [{"type":"focus-slot","slot":"s0"}]',
+			'rendered | slots s0,s1,s2,s3 | focus s2 | composing s2: | pending none | - | refocus after render | accepted | [{"type":"await-render"}]',
+		'render-passed': 'rendered | slots s0,s1,s2,s3 | focus s2 | composing s2: | pending none | - | ignored | []',
 		'disabled-changed': 'rendered | slots s0,s1,s2,s3 | focus none | composing s2: | pending none | - | accepted | []',
 		'disabled-changed/enabled':
 			'rendered | slots s0,s1,s2,s3 | focus s2 | composing s2: | pending none | - | ignored | []',
 		'length-changed':
-			'rendered | slots s0,s1,s2,s3 | focus s2 | composing s2: | pending none | - | accepted | [{"type":"warn","warning":"slot-count"}]',
+			'rendered | slots s0,s1,s2,s3 | focus s2 | composing s2: | pending none | - | accepted | [{"type":"warn","warning":"slot-count","length":6,"count":4}]',
 		'pointer-entered': 'rendered | slots s0,s1,s2,s3 | focus s2 | composing s2: | pending none | hover | accepted | []',
 		'pointer-left': 'rendered | slots s0,s1,s2,s3 | focus s2 | composing s2: | pending none | - | ignored | []',
 		'pointer-pressed':
@@ -425,7 +414,8 @@ const table: Record<OtpRow, Record<OtpColumnName, string>> = {
 		'slot-added': 'rendered | slots s0,s4,s1,s2,s3 | focus s1 | composing none | pending 12>2:none | - | accepted | []',
 		'slot-added/known':
 			'rendered | slots s0,s1,s2,s3 | focus s1 | composing none | pending 12>2:none | - | ignored | []',
-		'slot-removed': 'rendered | slots s0,s2,s3 | focus none | composing none | pending 12>2:none | - | accepted | []',
+		'slot-removed':
+			'rendered | slots s0,s2,s3 | focus none | composing none | pending 12>2:none | - | accepted | [{"type":"report-focus-lost"}]',
 		'slot-removed/unknown':
 			'rendered | slots s0,s1,s2,s3 | focus s1 | composing none | pending 12>2:none | - | ignored | []',
 		'slot-pressed':
@@ -438,32 +428,28 @@ const table: Record<OtpRow, Record<OtpColumnName, string>> = {
 			'rendered | slots s0,s1,s2,s3 | focus s0 | composing none | pending 12>2:none | - | accepted | [{"type":"select-slot","slot":"s0"}]',
 		'slot-focused/later':
 			'rendered | slots s0,s1,s2,s3 | focus s3 | composing none | pending 12>2:none | - | accepted | [{"type":"focus-slot","slot":"s2"}]',
-		'slot-focused/prevented':
-			'rendered | slots s0,s1,s2,s3 | focus s1 | composing none | pending 12>2:none | - | ignored | []',
 		'slot-focused/disabled':
 			'rendered | slots s0,s1,s2,s3 | focus s1 | composing none | pending 12>2:none | - | ignored | []',
 		'slot-blurred':
 			'rendered | slots s0,s1,s2,s3 | focus none | composing none | pending 12>2:none | - | accepted | []',
 		'slot-blurred/inside':
 			'rendered | slots s0,s1,s2,s3 | focus s1 | composing none | pending 12>2:none | - | ignored | []',
-		'slot-blurred/prevented':
-			'rendered | slots s0,s1,s2,s3 | focus s1 | composing none | pending 12>2:none | - | ignored | []',
 		'slot-typed':
-			'rendered | slots s0,s1,s2,s3 | focus s1 | composing none | pending 12>2:none | - | accepted | [{"type":"restore-slot","slot":"s2"},{"type":"propose-value","value":"123","reason":"input-change","cause":"input","focus":3,"complete":"none"}]',
+			'rendered | slots s0,s1,s2,s3 | focus s1 | composing none | pending 12>2:none | - | accepted | [{"type":"propose-value","value":"123","reason":"input-change","cause":"input","focus":3,"complete":"none"},{"type":"restore-slot","slot":"s2"}]',
 		'slot-typed/many':
-			'rendered | slots s0,s1,s2,s3 | focus s1 | composing none | pending 12>2:none | - | accepted | [{"type":"restore-slot","slot":"s2"},{"type":"propose-value","value":"1234","reason":"input-change","cause":"input","focus":3,"complete":"input-change"}]',
+			'rendered | slots s0,s1,s2,s3 | focus s1 | composing none | pending 12>2:none | - | accepted | [{"type":"propose-value","value":"1234","reason":"input-change","cause":"input","focus":3,"complete":"input-change"},{"type":"restore-slot","slot":"s2"}]',
 		'slot-typed/invalid':
-			'rendered | slots s0,s1,s2,s3 | focus s1 | composing none | pending 12>2:none | - | accepted | [{"type":"emit-invalid","value":"a","reason":"input-change","cause":"input"},{"type":"restore-slot","slot":"s1"},{"type":"select-slot","slot":"s1"}]',
+			'rendered | slots s0,s1,s2,s3 | focus s1 | composing none | pending 12>2:none | - | accepted | [{"type":"emit-invalid","value":"a","reason":"input-change","cause":"input"},{"type":"select-slot","slot":"s1"},{"type":"restore-slot","slot":"s1"}]',
 		'slot-typed/cleared':
-			'rendered | slots s0,s1,s2,s3 | focus s1 | composing none | pending 12>2:none | - | accepted | [{"type":"restore-slot","slot":"s1"},{"type":"propose-value","value":"1","reason":"input-clear","cause":"input","focus":null,"complete":"none"}]',
+			'rendered | slots s0,s1,s2,s3 | focus s1 | composing none | pending 12>2:none | - | accepted | [{"type":"propose-value","value":"1","reason":"input-clear","cause":"input","focus":null,"complete":"none"},{"type":"restore-slot","slot":"s1"}]',
 		'slot-typed/completing':
-			'rendered | slots s0,s1,s2,s3 | focus s1 | composing none | pending 12>2:none | - | accepted | [{"type":"restore-slot","slot":"s3"},{"type":"propose-value","value":"1234","reason":"input-change","cause":"input","focus":3,"complete":"input-change"}]',
+			'rendered | slots s0,s1,s2,s3 | focus s1 | composing none | pending 12>2:none | - | accepted | [{"type":"propose-value","value":"1234","reason":"input-change","cause":"input","focus":3,"complete":"input-change"},{"type":"restore-slot","slot":"s3"}]',
 		'slot-typed/readonly':
 			'rendered | slots s0,s1,s2,s3 | focus s1 | composing none | pending 12>2:none | - | accepted | [{"type":"restore-slot","slot":"s2"}]',
 		'slot-pasted':
 			'rendered | slots s0,s1,s2,s3 | focus s1 | composing none | pending 12>2:none | - | handled | [{"type":"emit-invalid","value":"9 8-7","reason":"input-paste","cause":"paste"},{"type":"propose-value","value":"987","reason":"input-paste","cause":"paste","focus":3,"complete":"none"}]',
 		'slot-pasted/unreadable':
-			'rendered | slots s0,s1,s2,s3 | focus s1 | composing none | pending 12>2:none | - | accepted | [{"type":"warn","warning":"unreadable-clipboard"}]',
+			'rendered | slots s0,s1,s2,s3 | focus s1 | composing none | pending 12>2:none | - | accepted | [{"type":"warn","warning":"unreadable-clipboard","length":4,"count":4}]',
 		'slot-pasted/empty':
 			'rendered | slots s0,s1,s2,s3 | focus s1 | composing none | pending 12>2:none | - | handled | []',
 		'slot-pasted/same-complete':
@@ -515,13 +501,14 @@ const table: Record<OtpRow, Record<OtpColumnName, string>> = {
 		'value-changed':
 			'rendered | slots s0,s1,s2,s3 | focus s1 | composing none | pending none | - | accepted | [{"type":"focus-slot","slot":"s2"}]',
 		'value-changed/shrunk':
-			'rendered | slots s0,s1,s2,s3 | focus s1 | composing none | pending none | - | accepted | [{"type":"focus-slot","slot":"s0"}]',
+			'rendered | slots s0,s1,s2,s3 | focus s1 | composing none | pending none | - | refocus after render | accepted | [{"type":"await-render"}]',
+		'render-passed': 'rendered | slots s0,s1,s2,s3 | focus s1 | composing none | pending 12>2:none | - | ignored | []',
 		'disabled-changed':
 			'rendered | slots s0,s1,s2,s3 | focus none | composing none | pending 12>2:none | - | accepted | []',
 		'disabled-changed/enabled':
 			'rendered | slots s0,s1,s2,s3 | focus s1 | composing none | pending 12>2:none | - | ignored | []',
 		'length-changed':
-			'rendered | slots s0,s1,s2,s3 | focus s1 | composing none | pending 12>2:none | - | accepted | [{"type":"warn","warning":"slot-count"}]',
+			'rendered | slots s0,s1,s2,s3 | focus s1 | composing none | pending 12>2:none | - | accepted | [{"type":"warn","warning":"slot-count","length":6,"count":4}]',
 		'pointer-entered':
 			'rendered | slots s0,s1,s2,s3 | focus s1 | composing none | pending 12>2:none | hover | accepted | []',
 		'pointer-left': 'rendered | slots s0,s1,s2,s3 | focus s1 | composing none | pending 12>2:none | - | ignored | []',
@@ -555,32 +542,28 @@ const table: Record<OtpRow, Record<OtpColumnName, string>> = {
 			'rendered | slots s0,s1,s2,s3 | focus s0 | composing none | pending none | hover press | accepted | [{"type":"select-slot","slot":"s0"}]',
 		'slot-focused/later':
 			'rendered | slots s0,s1,s2,s3 | focus s3 | composing none | pending none | hover press | accepted | [{"type":"focus-slot","slot":"s2"}]',
-		'slot-focused/prevented':
-			'rendered | slots s0,s1,s2,s3 | focus none | composing none | pending none | hover press | ignored | []',
 		'slot-focused/disabled':
 			'rendered | slots s0,s1,s2,s3 | focus none | composing none | pending none | hover press | ignored | []',
 		'slot-blurred':
 			'rendered | slots s0,s1,s2,s3 | focus none | composing none | pending none | hover press | ignored | []',
 		'slot-blurred/inside':
 			'rendered | slots s0,s1,s2,s3 | focus none | composing none | pending none | hover press | ignored | []',
-		'slot-blurred/prevented':
-			'rendered | slots s0,s1,s2,s3 | focus none | composing none | pending none | hover press | ignored | []',
 		'slot-typed':
-			'rendered | slots s0,s1,s2,s3 | focus none | composing none | pending none | hover press | accepted | [{"type":"restore-slot","slot":"s2"},{"type":"propose-value","value":"123","reason":"input-change","cause":"input","focus":3,"complete":"none"}]',
+			'rendered | slots s0,s1,s2,s3 | focus none | composing none | pending none | hover press | accepted | [{"type":"propose-value","value":"123","reason":"input-change","cause":"input","focus":3,"complete":"none"},{"type":"restore-slot","slot":"s2"}]',
 		'slot-typed/many':
-			'rendered | slots s0,s1,s2,s3 | focus none | composing none | pending none | hover press | accepted | [{"type":"restore-slot","slot":"s2"},{"type":"propose-value","value":"1234","reason":"input-change","cause":"input","focus":3,"complete":"input-change"}]',
+			'rendered | slots s0,s1,s2,s3 | focus none | composing none | pending none | hover press | accepted | [{"type":"propose-value","value":"1234","reason":"input-change","cause":"input","focus":3,"complete":"input-change"},{"type":"restore-slot","slot":"s2"}]',
 		'slot-typed/invalid':
-			'rendered | slots s0,s1,s2,s3 | focus none | composing none | pending none | hover press | accepted | [{"type":"emit-invalid","value":"a","reason":"input-change","cause":"input"},{"type":"restore-slot","slot":"s1"},{"type":"select-slot","slot":"s1"}]',
+			'rendered | slots s0,s1,s2,s3 | focus none | composing none | pending none | hover press | accepted | [{"type":"emit-invalid","value":"a","reason":"input-change","cause":"input"},{"type":"select-slot","slot":"s1"},{"type":"restore-slot","slot":"s1"}]',
 		'slot-typed/cleared':
-			'rendered | slots s0,s1,s2,s3 | focus none | composing none | pending none | hover press | accepted | [{"type":"restore-slot","slot":"s1"},{"type":"propose-value","value":"1","reason":"input-clear","cause":"input","focus":null,"complete":"none"}]',
+			'rendered | slots s0,s1,s2,s3 | focus none | composing none | pending none | hover press | accepted | [{"type":"propose-value","value":"1","reason":"input-clear","cause":"input","focus":null,"complete":"none"},{"type":"restore-slot","slot":"s1"}]',
 		'slot-typed/completing':
-			'rendered | slots s0,s1,s2,s3 | focus none | composing none | pending none | hover press | accepted | [{"type":"restore-slot","slot":"s3"},{"type":"propose-value","value":"1234","reason":"input-change","cause":"input","focus":3,"complete":"input-change"}]',
+			'rendered | slots s0,s1,s2,s3 | focus none | composing none | pending none | hover press | accepted | [{"type":"propose-value","value":"1234","reason":"input-change","cause":"input","focus":3,"complete":"input-change"},{"type":"restore-slot","slot":"s3"}]',
 		'slot-typed/readonly':
 			'rendered | slots s0,s1,s2,s3 | focus none | composing none | pending none | hover press | accepted | [{"type":"restore-slot","slot":"s2"}]',
 		'slot-pasted':
 			'rendered | slots s0,s1,s2,s3 | focus none | composing none | pending none | hover press | handled | [{"type":"emit-invalid","value":"9 8-7","reason":"input-paste","cause":"paste"},{"type":"propose-value","value":"987","reason":"input-paste","cause":"paste","focus":3,"complete":"none"}]',
 		'slot-pasted/unreadable':
-			'rendered | slots s0,s1,s2,s3 | focus none | composing none | pending none | hover press | accepted | [{"type":"warn","warning":"unreadable-clipboard"}]',
+			'rendered | slots s0,s1,s2,s3 | focus none | composing none | pending none | hover press | accepted | [{"type":"warn","warning":"unreadable-clipboard","length":4,"count":4}]',
 		'slot-pasted/empty':
 			'rendered | slots s0,s1,s2,s3 | focus none | composing none | pending none | hover press | handled | []',
 		'slot-pasted/same-complete':
@@ -633,11 +616,13 @@ const table: Record<OtpRow, Record<OtpColumnName, string>> = {
 			'rendered | slots s0,s1,s2,s3 | focus none | composing none | pending none | hover press | ignored | []',
 		'value-changed/shrunk':
 			'rendered | slots s0,s1,s2,s3 | focus none | composing none | pending none | hover press | ignored | []',
+		'render-passed':
+			'rendered | slots s0,s1,s2,s3 | focus none | composing none | pending none | hover press | ignored | []',
 		'disabled-changed': 'rendered | slots s0,s1,s2,s3 | focus none | composing none | pending none | - | accepted | []',
 		'disabled-changed/enabled':
 			'rendered | slots s0,s1,s2,s3 | focus none | composing none | pending none | hover press | ignored | []',
 		'length-changed':
-			'rendered | slots s0,s1,s2,s3 | focus none | composing none | pending none | hover press | accepted | [{"type":"warn","warning":"slot-count"}]',
+			'rendered | slots s0,s1,s2,s3 | focus none | composing none | pending none | hover press | accepted | [{"type":"warn","warning":"slot-count","length":6,"count":4}]',
 		'pointer-entered':
 			'rendered | slots s0,s1,s2,s3 | focus none | composing none | pending none | hover press | ignored | []',
 		'pointer-left':
@@ -653,6 +638,123 @@ const table: Record<OtpRow, Record<OtpColumnName, string>> = {
 			'rendered | slots s0,s1,s2,s3 | focus none | composing none | pending none | hover press | accepted | [{"type":"focus-slot","slot":"s2"}]',
 		destroyed: 'destroyed | accepted | []',
 	},
+	'rendered/refocusing': {
+		'slot-added':
+			'rendered | slots s0,s4,s1,s2,s3 | focus s3 | composing none | pending none | - | refocus after render | accepted | []',
+		'slot-added/known':
+			'rendered | slots s0,s1,s2,s3 | focus s3 | composing none | pending none | - | refocus after render | ignored | []',
+		'slot-removed':
+			'rendered | slots s0,s2,s3 | focus s3 | composing none | pending none | - | refocus after render | accepted | []',
+		'slot-removed/unknown':
+			'rendered | slots s0,s1,s2,s3 | focus s3 | composing none | pending none | - | refocus after render | ignored | []',
+		'slot-pressed':
+			'rendered | slots s0,s1,s2,s3 | focus s3 | composing none | pending none | - | refocus after render | handled | [{"type":"focus-slot","slot":"s3"}]',
+		'slot-pressed/prevented':
+			'rendered | slots s0,s1,s2,s3 | focus s3 | composing none | pending none | - | refocus after render | ignored | []',
+		'slot-pressed/disabled':
+			'rendered | slots s0,s1,s2,s3 | focus s3 | composing none | pending none | - | refocus after render | ignored | []',
+		'slot-focused':
+			'rendered | slots s0,s1,s2,s3 | focus s0 | composing none | pending none | - | refocus after render | accepted | [{"type":"select-slot","slot":"s0"}]',
+		'slot-focused/later':
+			'rendered | slots s0,s1,s2,s3 | focus s3 | composing none | pending none | - | refocus after render | accepted | [{"type":"focus-slot","slot":"s2"}]',
+		'slot-focused/disabled':
+			'rendered | slots s0,s1,s2,s3 | focus s3 | composing none | pending none | - | refocus after render | ignored | []',
+		'slot-blurred':
+			'rendered | slots s0,s1,s2,s3 | focus none | composing none | pending none | - | refocus after render | accepted | []',
+		'slot-blurred/inside':
+			'rendered | slots s0,s1,s2,s3 | focus s3 | composing none | pending none | - | refocus after render | ignored | []',
+		'slot-typed':
+			'rendered | slots s0,s1,s2,s3 | focus s3 | composing none | pending none | - | refocus after render | accepted | [{"type":"propose-value","value":"123","reason":"input-change","cause":"input","focus":3,"complete":"none"},{"type":"restore-slot","slot":"s2"}]',
+		'slot-typed/many':
+			'rendered | slots s0,s1,s2,s3 | focus s3 | composing none | pending none | - | refocus after render | accepted | [{"type":"propose-value","value":"1234","reason":"input-change","cause":"input","focus":3,"complete":"input-change"},{"type":"restore-slot","slot":"s2"}]',
+		'slot-typed/invalid':
+			'rendered | slots s0,s1,s2,s3 | focus s3 | composing none | pending none | - | refocus after render | accepted | [{"type":"emit-invalid","value":"a","reason":"input-change","cause":"input"},{"type":"select-slot","slot":"s1"},{"type":"restore-slot","slot":"s1"}]',
+		'slot-typed/cleared':
+			'rendered | slots s0,s1,s2,s3 | focus s3 | composing none | pending none | - | refocus after render | accepted | [{"type":"propose-value","value":"1","reason":"input-clear","cause":"input","focus":null,"complete":"none"},{"type":"restore-slot","slot":"s1"}]',
+		'slot-typed/completing':
+			'rendered | slots s0,s1,s2,s3 | focus s3 | composing none | pending none | - | refocus after render | accepted | [{"type":"propose-value","value":"1234","reason":"input-change","cause":"input","focus":3,"complete":"input-change"},{"type":"restore-slot","slot":"s3"}]',
+		'slot-typed/readonly':
+			'rendered | slots s0,s1,s2,s3 | focus s3 | composing none | pending none | - | refocus after render | accepted | [{"type":"restore-slot","slot":"s2"}]',
+		'slot-pasted':
+			'rendered | slots s0,s1,s2,s3 | focus s3 | composing none | pending none | - | refocus after render | handled | [{"type":"emit-invalid","value":"9 8-7","reason":"input-paste","cause":"paste"},{"type":"propose-value","value":"987","reason":"input-paste","cause":"paste","focus":3,"complete":"none"}]',
+		'slot-pasted/unreadable':
+			'rendered | slots s0,s1,s2,s3 | focus s3 | composing none | pending none | - | refocus after render | accepted | [{"type":"warn","warning":"unreadable-clipboard","length":4,"count":4}]',
+		'slot-pasted/empty':
+			'rendered | slots s0,s1,s2,s3 | focus s3 | composing none | pending none | - | refocus after render | handled | []',
+		'slot-pasted/same-complete':
+			'rendered | slots s0,s1,s2,s3 | focus s3 | composing none | pending none | - | refocus after render | handled | [{"type":"emit-complete","value":"1234","reason":"input-paste"},{"type":"submit-form"}]',
+		'slot-pasted/disabled':
+			'rendered | slots s0,s1,s2,s3 | focus s3 | composing none | pending none | - | refocus after render | ignored | []',
+		'slot-key-pressed':
+			'rendered | slots s0,s1,s2,s3 | focus s3 | composing none | pending none | - | refocus after render | handled | [{"type":"focus-slot","slot":"s2"}]',
+		'slot-key-pressed/rtl':
+			'rendered | slots s0,s1,s2,s3 | focus s3 | composing none | pending none | - | refocus after render | handled | [{"type":"focus-slot","slot":"s0"}]',
+		'slot-key-pressed/end':
+			'rendered | slots s0,s1,s2,s3 | focus s3 | composing none | pending none | - | refocus after render | handled | [{"type":"focus-slot","slot":"s2"}]',
+		'slot-key-pressed/boundary':
+			'rendered | slots s0,s1,s2,s3 | focus s3 | composing none | pending none | - | refocus after render | handled | [{"type":"focus-slot","slot":"s2"}]',
+		'slot-key-pressed/backspace':
+			'rendered | slots s0,s1,s2,s3 | focus s3 | composing none | pending none | - | refocus after render | handled | [{"type":"propose-value","value":"1","reason":"keyboard","cause":"key","focus":0,"complete":"none"}]',
+		'slot-key-pressed/backspace-empty':
+			'rendered | slots s0,s1,s2,s3 | focus s3 | composing none | pending none | - | refocus after render | handled | [{"type":"propose-value","value":"1","reason":"keyboard","cause":"key","focus":1,"complete":"none"}]',
+		'slot-key-pressed/clear':
+			'rendered | slots s0,s1,s2,s3 | focus s3 | composing none | pending none | - | refocus after render | handled | [{"type":"propose-value","value":"","reason":"keyboard","cause":"key","focus":0,"complete":"none"}]',
+		'slot-key-pressed/delete':
+			'rendered | slots s0,s1,s2,s3 | focus s3 | composing none | pending none | - | refocus after render | handled | [{"type":"propose-value","value":"2","reason":"keyboard","cause":"key","focus":0,"complete":"none"}]',
+		'slot-key-pressed/same':
+			'rendered | slots s0,s1,s2,s3 | focus s3 | composing none | pending none | - | refocus after render | handled | [{"type":"focus-slot","slot":"s2"}]',
+		'slot-key-pressed/other':
+			'rendered | slots s0,s1,s2,s3 | focus s3 | composing none | pending none | - | refocus after render | ignored | []',
+		'slot-key-pressed/readonly':
+			'rendered | slots s0,s1,s2,s3 | focus s3 | composing none | pending none | - | refocus after render | ignored | []',
+		'slot-key-pressed/disabled':
+			'rendered | slots s0,s1,s2,s3 | focus s3 | composing none | pending none | - | refocus after render | ignored | []',
+		'composition-started':
+			'rendered | slots s0,s1,s2,s3 | focus s3 | composing s2: | pending none | - | refocus after render | accepted | []',
+		'composition-started/android':
+			'rendered | slots s0,s1,s2,s3 | focus s3 | composing none | pending none | - | refocus after render | ignored | []',
+		'composition-ended':
+			'rendered | slots s0,s1,s2,s3 | focus s3 | composing none | pending none | - | refocus after render | ignored | []',
+		'composition-ended/disabled':
+			'rendered | slots s0,s1,s2,s3 | focus s3 | composing none | pending none | - | refocus after render | ignored | []',
+		'hidden-input-focused':
+			'rendered | slots s0,s1,s2,s3 | focus s3 | composing none | pending none | - | refocus after render | accepted | [{"type":"focus-slot","slot":"s0"}]',
+		'hidden-input-typed':
+			'rendered | slots s0,s1,s2,s3 | focus s3 | composing none | pending none | - | refocus after render | accepted | [{"type":"restore-hidden-input"},{"type":"propose-value","value":"1234","reason":"input-change","cause":"autofill","focus":3,"complete":"input-change"}]',
+		'hidden-input-typed/prevented':
+			'rendered | slots s0,s1,s2,s3 | focus s3 | composing none | pending none | - | refocus after render | accepted | [{"type":"restore-hidden-input"}]',
+		'proposal-settled':
+			'rendered | slots s0,s1,s2,s3 | focus s3 | composing none | pending 123>3:none | - | refocus after render | accepted | []',
+		'proposal-settled/refused':
+			'rendered | slots s0,s1,s2,s3 | focus s3 | composing none | pending none | - | refocus after render | ignored | []',
+		'value-changed':
+			'rendered | slots s0,s1,s2,s3 | focus s3 | composing none | pending none | - | refocus after render | ignored | []',
+		'value-changed/shrunk':
+			'rendered | slots s0,s1,s2,s3 | focus s3 | composing none | pending none | - | refocus after render | ignored | []',
+		'render-passed':
+			'rendered | slots s0,s1,s2,s3 | focus s3 | composing none | pending none | - | accepted | [{"type":"focus-slot","slot":"s0"}]',
+		'disabled-changed':
+			'rendered | slots s0,s1,s2,s3 | focus none | composing none | pending none | - | refocus after render | accepted | []',
+		'disabled-changed/enabled':
+			'rendered | slots s0,s1,s2,s3 | focus s3 | composing none | pending none | - | refocus after render | ignored | []',
+		'length-changed':
+			'rendered | slots s0,s1,s2,s3 | focus s3 | composing none | pending none | - | refocus after render | accepted | [{"type":"warn","warning":"slot-count","length":6,"count":4}]',
+		'pointer-entered':
+			'rendered | slots s0,s1,s2,s3 | focus s3 | composing none | pending none | hover | refocus after render | accepted | []',
+		'pointer-left':
+			'rendered | slots s0,s1,s2,s3 | focus s3 | composing none | pending none | - | refocus after render | ignored | []',
+		'pointer-pressed':
+			'rendered | slots s0,s1,s2,s3 | focus s3 | composing none | pending none | - press | refocus after render | accepted | []',
+		'pointer-released':
+			'rendered | slots s0,s1,s2,s3 | focus s3 | composing none | pending none | - | refocus after render | ignored | []',
+		rendered:
+			'rendered | slots s0,s1,s2,s3 | focus s3 | composing none | pending none | - | refocus after render | ignored | []',
+		'rendered/autofocus':
+			'rendered | slots s0,s1,s2,s3 | focus s3 | composing none | pending none | - | refocus after render | ignored | []',
+		'focus-requested':
+			'rendered | slots s0,s1,s2,s3 | focus s3 | composing none | pending none | - | refocus after render | accepted | [{"type":"focus-slot","slot":"s2"}]',
+		destroyed: 'destroyed | accepted | []',
+	},
 	destroyed: {
 		'slot-added': 'destroyed | ignored | []',
 		'slot-added/known': 'destroyed | ignored | []',
@@ -663,11 +765,9 @@ const table: Record<OtpRow, Record<OtpColumnName, string>> = {
 		'slot-pressed/disabled': 'destroyed | ignored | []',
 		'slot-focused': 'destroyed | ignored | []',
 		'slot-focused/later': 'destroyed | ignored | []',
-		'slot-focused/prevented': 'destroyed | ignored | []',
 		'slot-focused/disabled': 'destroyed | ignored | []',
 		'slot-blurred': 'destroyed | ignored | []',
 		'slot-blurred/inside': 'destroyed | ignored | []',
-		'slot-blurred/prevented': 'destroyed | ignored | []',
 		'slot-typed': 'destroyed | ignored | []',
 		'slot-typed/many': 'destroyed | ignored | []',
 		'slot-typed/invalid': 'destroyed | ignored | []',
@@ -702,6 +802,7 @@ const table: Record<OtpRow, Record<OtpColumnName, string>> = {
 		'proposal-settled/refused': 'destroyed | ignored | []',
 		'value-changed': 'destroyed | ignored | []',
 		'value-changed/shrunk': 'destroyed | ignored | []',
+		'render-passed': 'destroyed | ignored | []',
 		'disabled-changed': 'destroyed | ignored | []',
 		'disabled-changed/enabled': 'destroyed | ignored | []',
 		'length-changed': 'destroyed | ignored | []',

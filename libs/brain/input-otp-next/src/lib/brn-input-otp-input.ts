@@ -9,7 +9,7 @@ import {
 	type OnInit,
 	untracked,
 } from '@angular/core';
-import { brnFocusStaysInside, brnOptional, type BrnUnset } from '@spartan-ng/brain/core';
+import { brnOptional, type BrnUnset } from '@spartan-ng/brain/core';
 import {
 	brnInputOtpClipboard,
 	brnInputOtpKey,
@@ -61,9 +61,6 @@ import {
 		'[attr.data-invalid]': 'marks().invalid',
 		'[attr.data-active]': 'marks().active',
 		'[attr.data-placeholder]': 'marks().placeholder',
-		'(mousedown)': '_pressed($event)',
-		'(focus)': '_focused($event)',
-		'(blur)': '_blurred($event)',
 		'(compositionstart)': '_root.send({ type: "composition-started", slot: this })',
 		'(compositionend)': '_compositionEnded($event)',
 		'(input)': '_typed($event)',
@@ -121,20 +118,6 @@ export class BrnInputOtpInput implements BrnInputOtpSlotRef, OnInit {
 		const state = untracked(this._root.state);
 		const others = state.kind === 'destroyed' ? [] : state.slots;
 		this._root.send({ type: 'slot-added', slot: this, index: brnInputOtpPreceding(this.element, others) });
-	}
-
-	protected _pressed(event: MouseEvent): void {
-		const outcome = this._root.send({ type: 'slot-pressed', slot: this, prevented: event.defaultPrevented });
-		if (brnInputOtpHandled(outcome)) event.preventDefault();
-	}
-
-	protected _focused(event: FocusEvent): void {
-		this._root.send({ type: 'slot-focused', slot: this, prevented: event.defaultPrevented });
-	}
-
-	protected _blurred(event: FocusEvent): void {
-		const inside = brnFocusStaysInside(this._root.element, event);
-		this._root.send({ type: 'slot-blurred', slot: this, inside, prevented: event.defaultPrevented });
 	}
 
 	protected _typed(event: Event): void {

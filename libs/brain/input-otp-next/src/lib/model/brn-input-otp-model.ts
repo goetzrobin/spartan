@@ -19,11 +19,14 @@ export type BrnInputOtpPending =
 			readonly complete: BrnInputOtpEntryReason | 'none';
 	  };
 
+export type BrnInputOtpRefocus = { readonly kind: 'none' } | { readonly kind: 'awaiting-render' };
+
 export interface BrnInputOtpLive<Slot> {
 	readonly slots: readonly Slot[];
 	readonly focus: BrnInputOtpFocus<Slot>;
 	readonly composition: BrnInputOtpComposition<Slot>;
 	readonly pending: BrnInputOtpPending;
+	readonly refocus: BrnInputOtpRefocus;
 	readonly hovered: boolean;
 	readonly pressed: boolean;
 }
@@ -47,8 +50,8 @@ export type BrnInputOtpEvent<Slot, Cause> =
 	| { readonly type: 'slot-added'; readonly slot: Slot; readonly index: number }
 	| { readonly type: 'slot-removed'; readonly slot: Slot }
 	| { readonly type: 'slot-pressed'; readonly slot: Slot; readonly prevented: boolean }
-	| { readonly type: 'slot-focused'; readonly slot: Slot; readonly prevented: boolean }
-	| { readonly type: 'slot-blurred'; readonly slot: Slot; readonly inside: boolean; readonly prevented: boolean }
+	| { readonly type: 'slot-focused'; readonly slot: Slot }
+	| { readonly type: 'slot-blurred'; readonly slot: Slot; readonly inside: boolean }
 	| { readonly type: 'slot-typed'; readonly slot: Slot; readonly text: string; readonly cause: Cause }
 	| {
 			readonly type: 'slot-pasted';
@@ -69,6 +72,7 @@ export type BrnInputOtpEvent<Slot, Cause> =
 			readonly complete: BrnInputOtpEntryReason | 'none';
 	  }
 	| { readonly type: 'value-changed' }
+	| { readonly type: 'render-passed' }
 	| { readonly type: 'disabled-changed' }
 	| { readonly type: 'length-changed' }
 	| { readonly type: 'pointer-entered' }
@@ -102,7 +106,9 @@ export type BrnInputOtpCommand<Slot, Cause> =
 	  }
 	| { readonly type: 'emit-complete'; readonly value: string; readonly reason: BrnInputOtpEntryReason }
 	| { readonly type: 'submit-form' }
-	| { readonly type: 'warn'; readonly warning: BrnInputOtpWarning };
+	| { readonly type: 'await-render' }
+	| { readonly type: 'report-focus-lost' }
+	| { readonly type: 'warn'; readonly warning: BrnInputOtpWarning; readonly length: number; readonly count: number };
 
 export type BrnInputOtpDecision = BrnDecision | 'handled';
 
@@ -136,6 +142,7 @@ export function brnInitialInputOtpState<Slot>(): BrnInputOtpState<Slot> {
 		focus: { kind: 'blurred' },
 		composition: { kind: 'none' },
 		pending: { kind: 'none' },
+		refocus: { kind: 'none' },
 		hovered: false,
 		pressed: false,
 	};

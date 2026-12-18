@@ -19,6 +19,7 @@ import type {
 import {
 	brnInputOtpChecks,
 	brnInputOtpEntryLocked,
+	brnInputOtpRenderPassed,
 	brnInputOtpSettled,
 	brnInputOtpSlotsChanged,
 } from './brn-input-otp-rules';
@@ -38,14 +39,9 @@ function flagged<Slot, Cause>(state: Live<Slot>, key: 'hovered' | 'pressed', on:
 	return state[key] === on ? brnInputOtpStay(state) : moved({ ...state, [key]: on });
 }
 
-function focused<Slot, Cause>(
-	state: Live<Slot>,
-	slot: Slot,
-	prevented: boolean,
-	context: BrnInputOtpContext,
-): Step<Slot, Cause> {
+function focused<Slot, Cause>(state: Live<Slot>, slot: Slot, context: BrnInputOtpContext): Step<Slot, Cause> {
 	const index = state.slots.indexOf(slot);
-	if (prevented || context.disabled || index === -1) return brnInputOtpStay(state);
+	if (context.disabled || index === -1) return brnInputOtpStay(state);
 	const next: Live<Slot> = { ...state, focus: { kind: 'focused', slot } };
 	if (index > context.value.length) {
 		return moved(next, brnInputOtpFocusAt(next, Math.min(context.value.length, context.length - 1)));
@@ -53,8 +49,8 @@ function focused<Slot, Cause>(
 	return moved(next, [{ type: 'select-slot', slot }]);
 }
 
-function blurred<Slot, Cause>(state: Live<Slot>, inside: boolean, prevented: boolean): Step<Slot, Cause> {
-	if (prevented || inside || state.focus.kind === 'blurred') return brnInputOtpStay(state);
+function blurred<Slot, Cause>(state: Live<Slot>, inside: boolean): Step<Slot, Cause> {
+	if (inside || state.focus.kind === 'blurred') return brnInputOtpStay(state);
 	return moved({ ...state, focus: { kind: 'blurred' } });
 }
 
@@ -74,7 +70,13 @@ function pasted<Slot, Cause>(
 	if (brnInputOtpEntryLocked(context)) return brnInputOtpStay(state);
 	switch (clipboard.kind) {
 		case 'unreadable': {
-			return { state, commands: [{ type: 'warn', warning: 'unreadable-clipboard' }], result: BRN_INPUT_OTP_ACCEPTED };
+			const warning = {
+				type: 'warn',
+				warning: 'unreadable-clipboard',
+				length: context.length,
+				count: state.slots.length,
+			} as const;
+			return { state, commands: [warning], result: BRN_INPUT_OTP_ACCEPTED };
 		}
 		case 'text': {
 			return brnInputOtpEntered(state, slot, clipboard.text, 'input-paste', cause, context);
@@ -186,10 +188,10 @@ function live<Slot, Cause>(
 			return pressed(state, event.slot, event.prevented, context);
 		}
 		case 'slot-focused': {
-			return focused(state, event.slot, event.prevented, context);
+			return focused(state, event.slot, context);
 		}
 		case 'slot-blurred': {
-			return blurred(state, event.inside, event.prevented);
+			return blurred(state, event.inside);
 		}
 		case 'slot-typed': {
 			return typed(state, event.slot, event.text, event.cause, context);
@@ -219,6 +221,9 @@ function live<Slot, Cause>(
 		}
 		case 'value-changed': {
 			return brnInputOtpSettled(state, context);
+		}
+		case 'render-passed': {
+			return brnInputOtpRenderPassed(state, context);
 		}
 		case 'disabled-changed': {
 			return disabled(state, context);

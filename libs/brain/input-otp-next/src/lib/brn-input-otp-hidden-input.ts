@@ -12,7 +12,7 @@ import { brnInputOtpValidLength } from './model/brn-input-otp-rules';
 	template: `
 		@if (_valid()) {
 			<input
-				data-brn-input-otp-hidden
+				[attr.data-brn-input-otp-hidden]="_root.controlId()"
 				type="text"
 				aria-hidden="true"
 				tabindex="-1"
