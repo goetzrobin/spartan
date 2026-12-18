@@ -217,8 +217,6 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 		unmount: () => this.send({ type: 'program-unmount' }),
 	};
 
-	public readonly keepMountedChanged = (): BrnPopoverDecision => this.send(brnKeepInput(this));
-
 	ngOnChanges(changes: SimpleChanges<BrnPopover>): void {
 		brnCheckPopoverInputs(changes.handle);
 		const open = this.open();
@@ -226,7 +224,7 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 		if (brnChangedLater(changes.triggerId)) {
 			this.send({ type: 'trigger-id-input', target: this.parts.triggerTarget(brnControlledTrigger(this)) });
 		}
-		if (brnChangedLater(changes.keepMounted)) this.keepMountedChanged();
+		if (brnChangedLater(changes.keepMounted)) this.send(brnKeepInput(this));
 	}
 
 	ngOnInit(): void {
@@ -288,7 +286,8 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 			modal: this.activeModal(),
 			modalScrollLock: this.behavior.modalScrollLock(),
 			closePart: this.surface !== null || this.parts.hasClosePart(),
-			keepMounted: brnKeepInput(this).keep,
+			keepMounted: this.keepMounted(),
+			behaviorKeepsMounted: this.behavior.keepsMounted(),
 			scrollBehavior: this._settings.scrollBehavior(),
 			...this.parts.triggerSettings(),
 			finalFocus: brnFinalFocusMode(this.finalFocus(), this.behavior.finalFocus()),

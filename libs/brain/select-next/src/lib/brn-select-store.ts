@@ -221,18 +221,23 @@ export class BrnSelectStore implements BrnFormControlGovernor<unknown> {
 	}
 
 	public mountingChanged(): void {
-		this.popover.keepMountedChanged();
+		this._keepChanged();
 	}
 
 	public requested(result: BrnSelectResult): void {
 		if (result.request !== 'mount-items') return;
-		this.popover.keepMountedChanged();
+		this._keepChanged();
 		this.send({ type: 'items-mounted' });
 	}
 
 	public modeChanged(): void {
 		const value = untracked(this.control.value);
 		this.send({ type: 'mode-changed', value: this._valueOf(value, untracked(this._options.multiple)) });
+	}
+
+	private _keepChanged(): void {
+		const keep = brnSelectKeepsItemsMounted(untracked(this._program.state), this.context());
+		this.popover.send({ type: 'behavior-keep-changed', keep });
 	}
 
 	private _valueOf(value: unknown, multiple: boolean): BrnSelectedValue<unknown> {

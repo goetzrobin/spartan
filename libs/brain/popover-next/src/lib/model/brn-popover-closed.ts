@@ -235,7 +235,10 @@ export function fromClosed(state: ClosedState, event: BrnStateEvent, context: Br
 			return unchanged({ ...state, openRequested: programOwner(null, null), pressed: null });
 		}
 		case 'keep-mounted-input': {
-			return keepMountedWhileClosed(state, event.keep);
+			return keepMountedWhileClosed(state, event.keep || context.behaviorKeepsMounted);
+		}
+		case 'behavior-keep-changed': {
+			return keepMountedWhileClosed(state, event.keep || context.keepMounted);
 		}
 		case 'parts-settled':
 		case 'parts-settled-entering': {

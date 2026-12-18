@@ -190,11 +190,10 @@ export class BrnPopoverBehaviors implements BrnPopoverBehavior {
 
 export interface BrnPopoverKeeper {
 	keepMounted(): boolean;
-	readonly behavior: BrnPopoverBehavior;
 }
 
 export function brnKeepInput(popover: BrnPopoverKeeper): { type: 'keep-mounted-input'; keep: boolean } {
-	return { type: 'keep-mounted-input', keep: popover.keepMounted() || popover.behavior.keepsMounted() };
+	return { type: 'keep-mounted-input', keep: popover.keepMounted() };
 }
 
 export function brnCheckPopoverInputs(handle: SimpleChange | undefined): void {
