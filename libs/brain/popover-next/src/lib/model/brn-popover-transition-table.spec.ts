@@ -148,13 +148,18 @@ function after(context: BrnPopoverContext, ...sent: BrnPopoverEvent[]): Start {
 const press: EventOf<'trigger-press'> = { type: 'trigger-press', trigger: T1, input: 'mouse', action: 'activate' };
 const enter: EventOf<'hover-enter'> = { type: 'hover-enter', trigger: T1, delay: 300, via: 'hover', warm: false };
 const hoverOpen: EventOf<'timer-elapsed'> = { type: 'timer-elapsed', timer: 'hover-open', trigger: T1 };
-const leave: EventOf<'hover-leave'> = { type: 'hover-leave', closeDelay: 0, from: { kind: 'popup' }, via: 'hover' };
+const leave: EventOf<'hover-leave'> = {
+	type: 'hover-leave',
+	closeDelay: brnMs(0),
+	from: { kind: 'popup' },
+	via: 'hover',
+};
 const popupPress: EventOf<'popup-press'> = { type: 'popup-press' };
 const openerPress: EventOf<'popup-opener-press'> = { type: 'popup-opener-press' };
 const keepsHover: BrnPopoverContext = { ...free, popupPress: 'keeps-hover' };
 const blurTo = (to: BrnFocusDestination): EventOf<'hover-leave'> => ({
 	type: 'hover-leave',
-	closeDelay: 0,
+	closeDelay: brnMs(0),
 	from: { kind: 'trigger', trigger: T1 },
 	via: 'focus',
 	to,
@@ -23041,4 +23046,39 @@ describe('the entering state of an open popover, with the instant it takes from 
 			expect(differingColumns(start, own, withEntering(entering))).toEqual(enteringTwins[row]);
 		},
 	);
+});
+
+type RefusalOutcome = readonly [Row, ...CommandType[]] | 'no-request';
+
+function refusalFrom(row: Row, column: Column): RefusalOutcome {
+	const step = stepFrom(starts[row], column);
+	if (step.request === null) return 'no-request';
+	switch (step.refused.kind) {
+		case 'step': {
+			return [rowOf(step.refused.state), ...step.refused.commands.map(label)];
+		}
+		case 'unchanged': {
+			return [row];
+		}
+	}
+}
+
+const refusalCommands: { readonly [Key in Column]?: readonly CommandType[] } = {
+	'origin-removed/follow': ['owner-changed/unowned-open'],
+	'owner-gone': ['owner-changed/unowned-open'],
+	'trigger-removed/close': ['owner-changed/unowned-open'],
+	'popup-tab/backward': [],
+};
+
+describe('what a refused request leaves behind', () => {
+	describe.each(Object.keys(starts) as Row[])('from %s', (row) => {
+		it.each(Object.keys(columns) as Column[])(
+			'%s, when refused, keeps the row and runs only the listed commands',
+			(column) => {
+				const refused = refusalFrom(row, column);
+				if (refused === 'no-request') return;
+				expect(refused).toEqual([row, ...(refusalCommands[column] ?? [])]);
+			},
+		);
+	});
 });

@@ -186,7 +186,7 @@ describe('BrnHoverGlue focus leaves', () => {
 			content: () => content,
 			triggerElement: () => first,
 			activeTrigger: (): BrnTriggerId | null => T1,
-			closeDelayOf: () => 0,
+			closeDelayOf: () => brnMs(0),
 			triggerAt: (node) => registry.triggerAt(node),
 			send: (event) => sent.push(event),
 		});

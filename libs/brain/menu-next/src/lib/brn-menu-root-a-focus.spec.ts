@@ -25,6 +25,24 @@ class IgnoresFocusOutHost {
 	}
 }
 
+@Component({
+	imports: [BrnMenuImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div brnMenu defaultOpen (openChangeDetails)="onChange($event)">
+			<button brnMenuTrigger data-testid="trigger">Toggle</button>
+			<div brnMenuPopup *brnMenuPortal data-testid="menu">
+				<div brnMenuItem data-testid="item">Item</div>
+			</div>
+		</div>
+	`,
+})
+class CancelsCloseHost {
+	public onChange(details: BrnPopoverChangeDetails): void {
+		if (!details.open) details.cancel();
+	}
+}
+
 describe('BrnMenu root, a close it does not take', () => {
 	it('returns focus on Escape after a controlled root ignores a Shift+Tab close [menu-1]', async () => {
 		const fixture = TestBed.createComponent(IgnoresFocusOutHost);
@@ -43,6 +61,19 @@ describe('BrnMenu root, a close it does not take', () => {
 		await userEvent.keyboard('{Escape}');
 		await until(fixture, () => expect(find('menu')).toBeNull());
 		expect(focused()).toBe('trigger');
+		fixture.destroy();
+	});
+
+	it('keeps focus in the menu when a Shift+Tab close is canceled [menu-2]', async () => {
+		const fixture = TestBed.createComponent(CancelsCloseHost);
+		await settle(fixture);
+		await until(fixture, () => expect(focused()).toBe('menu'));
+
+		await userEvent.keyboard('{Shift>}{Tab}{/Shift}');
+		await settle(fixture);
+
+		expect(focused()).toBe('menu');
+		expect(get('trigger').getAttribute('aria-expanded')).toBe('true');
 		fixture.destroy();
 	});
 });
