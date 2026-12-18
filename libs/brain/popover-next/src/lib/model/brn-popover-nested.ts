@@ -1,4 +1,4 @@
-import { requestClose, requestCloseFor } from './brn-popover-close-request';
+import { requestClose, requestCloseFor, staying } from './brn-popover-close-request';
 import type { BrnBubbledEvent } from './brn-popover-command';
 import type {
 	BrnPopoverCommand,
@@ -51,7 +51,7 @@ function popupTabWhileOpen(state: OpenState, backward: boolean, context: BrnPopo
 		state,
 		{ reason: 'focus-out', focus: null, cause: 'dismissed', by: BRN_BY_REQUEST },
 		context,
-		{ state, commands: [focus] },
+		staying(state),
 	);
 	return { ...step, commands: [...step.commands, focus] };
 }
