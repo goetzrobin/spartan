@@ -222,6 +222,30 @@ describe('HlmSelect', () => {
 		fixture.destroy();
 	});
 
+	it('settles the indicator out of its transition state after the item is deselected [sel-87]', async () => {
+		const fixture = await render((host) => {
+			host.multiple.set(true);
+			host.value.set(['apple']);
+		});
+		await open(fixture);
+		const mark = indicator('apple');
+		expect(mark).toHaveAttribute('data-selected', '');
+		expect(mark).not.toHaveAttribute('hidden');
+
+		get('apple').click();
+		fixture.detectChanges();
+
+		expect(mark).not.toHaveAttribute('data-selected');
+		expect(mark).toHaveAttribute('data-ending-style', '');
+		expect(mark).not.toHaveAttribute('hidden');
+		await until(fixture, () => {
+			expect(mark).not.toHaveAttribute('data-ending-style');
+			expect(mark).toHaveAttribute('hidden', '');
+		});
+		expect(indicator('apple')).toBe(mark);
+		fixture.destroy();
+	});
+
 	it('does not select a disabled item', async () => {
 		const fixture = await render();
 		await open(fixture);
