@@ -172,3 +172,15 @@ export function brnInputOtpHiddenInputGrown<Slot>(state: BrnInputOtpState<Slot>)
 		}
 	}
 }
+
+export function brnInputOtpHiddenInput<Slot>(state: BrnInputOtpState<Slot>): Slot | null {
+	switch (state.kind) {
+		case 'destroyed': {
+			return null;
+		}
+		case 'idle':
+		case 'rendered': {
+			return state.hidden.kind === 'present' ? state.hidden.input : null;
+		}
+	}
+}

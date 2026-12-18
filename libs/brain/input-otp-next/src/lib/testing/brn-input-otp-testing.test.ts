@@ -39,7 +39,7 @@ export function joinedValue(): string {
 }
 
 export function hiddenInput(): HTMLInputElement | null {
-	return document.querySelector<HTMLInputElement>('input[data-brn-input-otp-hidden]');
+	return document.querySelector<HTMLInputElement>('input[brnInputOtpHiddenField]');
 }
 
 export function pasteText(target: HTMLElement, text: string): void {

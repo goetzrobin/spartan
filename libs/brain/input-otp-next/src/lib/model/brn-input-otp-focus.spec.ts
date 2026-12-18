@@ -33,6 +33,7 @@ describe('input otp focus moves', () => {
 		pending: { kind: 'none' },
 		refocus: { kind: 'none' },
 		hiddenInput: { kind: 'collapsed' },
+		hidden: { kind: 'absent' },
 		hovered: false,
 		pressed: false,
 	};

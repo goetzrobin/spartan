@@ -19,6 +19,7 @@ import type {
 import {
 	brnInputOtpChecks,
 	brnInputOtpEntryLocked,
+	brnInputOtpHiddenChanged,
 	brnInputOtpRenderPassed,
 	brnInputOtpSettled,
 	brnInputOtpSlotsChanged,
@@ -208,6 +209,10 @@ function live<Slot, Cause>(
 		}
 		case 'composition-ended': {
 			return compositionEnded(state, event.slot, event.text, event.cause, context);
+		}
+		case 'hidden-input-added':
+		case 'hidden-input-removed': {
+			return brnInputOtpHiddenChanged(state, event);
 		}
 		case 'hidden-input-focused': {
 			return { state, commands: brnInputOtpFocusAt(state, 0), result: BRN_INPUT_OTP_ACCEPTED };

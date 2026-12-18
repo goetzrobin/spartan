@@ -105,3 +105,29 @@ export function brnInputOtpSlotsChanged<Slot, Cause>(
 		}
 	}
 }
+
+type HiddenEvent<Slot, Cause> = Extract<
+	BrnInputOtpEvent<Slot, Cause>,
+	{ readonly type: 'hidden-input-added' | 'hidden-input-removed' }
+>;
+
+export function brnInputOtpHiddenChanged<Slot, Cause>(
+	state: Live<Slot>,
+	event: HiddenEvent<Slot, Cause>,
+): BrnInputOtpStep<Slot, Cause> {
+	const current = state.hidden.kind === 'present' && state.hidden.input === event.input;
+	switch (event.type) {
+		case 'hidden-input-added': {
+			if (current) return brnInputOtpStay(state);
+			return {
+				state: { ...state, hidden: { kind: 'present', input: event.input } },
+				commands: [],
+				result: BRN_INPUT_OTP_ACCEPTED,
+			};
+		}
+		case 'hidden-input-removed': {
+			if (!current) return brnInputOtpStay(state);
+			return { state: { ...state, hidden: { kind: 'absent' } }, commands: [], result: BRN_INPUT_OTP_ACCEPTED };
+		}
+	}
+}

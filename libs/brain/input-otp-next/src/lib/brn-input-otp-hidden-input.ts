@@ -1,12 +1,35 @@
-import { ChangeDetectionStrategy, Component, computed } from '@angular/core';
+import {
+	ChangeDetectionStrategy,
+	Component,
+	computed,
+	DestroyRef,
+	Directive,
+	ElementRef,
+	inject,
+	type OnInit,
+} from '@angular/core';
 import { BRN_VISUALLY_HIDDEN_INPUT } from '@spartan-ng/brain/form-control-next';
 import { BRN_INPUT_OTP_GROWN_INPUT, BRN_INPUT_OTP_PINNED_INPUT } from './brn-input-otp-dom';
-import { injectBrnInputOtp } from './brn-input-otp-token';
+import { type BrnInputOtpSlotRef, injectBrnInputOtp } from './brn-input-otp-token';
 import { brnInputOtpValidLength } from './model/brn-input-otp-rules';
 import { brnInputOtpHiddenInputGrown } from './model/brn-input-otp-views';
 
+@Directive({ selector: 'input[brnInputOtpHiddenField]' })
+export class BrnInputOtpHiddenField implements BrnInputOtpSlotRef, OnInit {
+	private readonly _root = injectBrnInputOtp('BrnInputOtpHiddenField');
+	public readonly element = inject<ElementRef<HTMLInputElement>>(ElementRef).nativeElement;
+	protected readonly _teardown = inject(DestroyRef).onDestroy(() => {
+		this._root.send({ type: 'hidden-input-removed', input: this });
+	});
+
+	ngOnInit(): void {
+		this._root.send({ type: 'hidden-input-added', input: this });
+	}
+}
+
 @Component({
 	selector: 'brn-input-otp-hidden-input',
+	imports: [BrnInputOtpHiddenField],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	host: {
 		'[style.display]': '"contents"',
@@ -14,7 +37,7 @@ import { brnInputOtpHiddenInputGrown } from './model/brn-input-otp-views';
 	template: `
 		@if (_valid()) {
 			<input
-				[attr.data-brn-input-otp-hidden]="_root.hiddenInputKey"
+				brnInputOtpHiddenField
 				type="text"
 				aria-hidden="true"
 				tabindex="-1"

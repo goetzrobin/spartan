@@ -34,6 +34,7 @@ const live: BrnInputOtpLive<string> = {
 	pending: { kind: 'none' },
 	refocus: { kind: 'none' },
 	hiddenInput: { kind: 'collapsed' },
+	hidden: { kind: 'absent' },
 	hovered: false,
 	pressed: false,
 };
@@ -55,6 +56,7 @@ export const otpStarts = {
 		pending: { kind: 'awaiting', value: '12', focus: 2, complete: 'none' },
 	},
 	'rendered/moving': { kind: 'rendered', ...live, focus: { kind: 'moving', slot: 's2' } },
+	'rendered/hidden': { kind: 'rendered', ...live, hidden: { kind: 'present', input: 'h0' } },
 	'rendered/pointer': { kind: 'rendered', ...live, hovered: true, pressed: true },
 	'rendered/refocusing': {
 		kind: 'rendered',
@@ -156,6 +158,8 @@ export const otpColumns = {
 		event: { type: 'composition-ended', slot: 's2', text: '34', cause: 'compose' },
 		context: { disabled: true },
 	},
+	'hidden-input-added': { event: { type: 'hidden-input-added', input: 'h0' } },
+	'hidden-input-removed': { event: { type: 'hidden-input-removed', input: 'h0' } },
 	'hidden-input-focused': { event: { type: 'hidden-input-focused' } },
 	'hidden-input-invalid': { event: { type: 'hidden-input-invalid' } },
 	'hidden-input-typed': { event: { type: 'hidden-input-typed', text: '1234', prevented: false, cause: 'autofill' } },
@@ -206,7 +210,8 @@ function summary(state: BrnInputOtpState<string>): string {
 			const pointer = `${state.hovered ? 'hover' : '-'}${state.pressed ? ' press' : ''}`;
 			const refocus = state.refocus.kind === 'awaiting-render' ? ' | refocus after render' : '';
 			const grown = state.hiddenInput.kind === 'grown' ? ' | hidden input grown' : '';
-			return `${state.kind} | slots ${state.slots.join(',')} | focus ${focus} | composing ${composing} | pending ${pending} | ${pointer}${refocus}${grown}`;
+			const hidden = state.hidden.kind === 'present' ? ` | hidden ${state.hidden.input}` : '';
+			return `${state.kind} | slots ${state.slots.join(',')} | focus ${focus} | composing ${composing} | pending ${pending} | ${pointer}${refocus}${grown}${hidden}`;
 		}
 	}
 }
@@ -223,6 +228,7 @@ export function otpRowOf(state: BrnInputOtpState<string>): string {
 			if (state.pending.kind === 'awaiting') return 'rendered/awaiting';
 			if (state.hovered || state.pressed) return 'rendered/pointer';
 			if (state.focus.kind === 'moving') return 'rendered/moving';
+			if (state.hidden.kind === 'present') return 'rendered/hidden';
 			return state.focus.kind === 'focused' ? 'rendered/focused' : 'rendered';
 		}
 	}
