@@ -1,3 +1,40 @@
+import { BrnDrawer } from './lib/brn-drawer';
+import {
+	BrnDrawerBackdrop,
+	BrnDrawerClose,
+	BrnDrawerContent,
+	BrnDrawerDescription,
+	BrnDrawerPopup,
+	BrnDrawerPortal,
+	BrnDrawerTitle,
+	BrnDrawerTrigger,
+} from './lib/brn-drawer-parts';
+import { BrnDrawerViewport } from './lib/brn-drawer-viewport';
+
+export {
+	BrnPopoverHandle as BrnDrawerHandle,
+	createBrnPopoverHandle as createBrnDrawerHandle,
+} from '@spartan-ng/brain/popover-next';
+export type { BrnPopoverChangeDetails as BrnDrawerChangeDetails } from '@spartan-ng/brain/popover-next';
+export { BrnDrawer } from './lib/brn-drawer';
+export { BRN_DRAWER_CONTENT_ATTRIBUTE, BRN_DRAWER_SWIPE_IGNORE_ATTRIBUTE } from './lib/brn-drawer-dom';
+export {
+	BrnDrawerBackdrop,
+	BrnDrawerClose,
+	BrnDrawerContent,
+	BrnDrawerDescription,
+	BrnDrawerPopup,
+	BrnDrawerPortal,
+	BrnDrawerTitle,
+	BrnDrawerTrigger,
+} from './lib/brn-drawer-parts';
+export {
+	BRN_DRAWER_ROOT,
+	type BrnDrawerRootRef,
+	type BrnDrawerSnapPointChangeDetails,
+	type BrnDrawerSnapPointChangeReason,
+} from './lib/brn-drawer-token';
+export { BrnDrawerViewport } from './lib/brn-drawer-viewport';
 export * from './lib/model/brn-drawer-decision';
 export * from './lib/model/brn-drawer-derived';
 export * from './lib/model/brn-drawer-gesture';
@@ -6,3 +43,16 @@ export * from './lib/model/brn-drawer-program';
 export * from './lib/model/brn-drawer-release';
 export * from './lib/model/brn-drawer-snap-points';
 export * from './lib/model/brn-drawer-steps';
+
+export const BrnDrawerImports = [
+	BrnDrawer,
+	BrnDrawerTrigger,
+	BrnDrawerPortal,
+	BrnDrawerBackdrop,
+	BrnDrawerViewport,
+	BrnDrawerPopup,
+	BrnDrawerContent,
+	BrnDrawerClose,
+	BrnDrawerTitle,
+	BrnDrawerDescription,
+] as const;

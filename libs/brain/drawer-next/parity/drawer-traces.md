@@ -27,27 +27,27 @@ Swipes and snap points are Base UI drawer features that no spartan primitive has
 
 1. `drw-1` **exposes the attributes rendered by borrowed trigger and close parts** (browser; missing feature)
    A disabled trigger and a disabled Close part get `data-disabled`; an open trigger gets `data-popup-open`. The dialog parts set the same attributes, but no drawer test can claim it until the drawer has parts.
-2. `drw-2` **uses a size-based swipe threshold** (browser; missing feature)
+2. `drw-2` **uses a size-based swipe threshold** (browser)
    A swipe closes the drawer once it passes a distance that depends on the popup size.
 3. `drw-3` **supports detached triggers with handles** (browser; missing feature; same as dialog dlg-147)
 4. `drw-4` **does not re-render inactive detached triggers when the popup opens and closes** (browser; missing feature; same as dialog dlg-60)
 5. `drw-5` **supports imperative actions with handles** (browser; missing feature; same as dialog dlg-156)
 6. `drw-6` **attaches fresh root state when a handle-backed root remounts** (browser; missing feature; same as dialog dlg-77)
 7. `drw-7` **synchronizes trigger aria-controls with the popup id** (browser; missing feature; same as dialog dlg-135)
-8. `drw-8` **resets the active snap point when closing** (browser; missing feature)
-9. `drw-9` **resets to the default snap point when provided** (browser; missing feature)
-10. `drw-10` **provides event details when snap point changes** (browser; missing feature)
-11. `drw-11` **does not reset snap point when a close is canceled** (browser; missing feature)
-12. `drw-12` **honors canceled snap point changes and falls back from invalid uncontrolled values** (browser; missing feature)
+8. `drw-8` **resets the active snap point when closing** (browser)
+9. `drw-9` **resets to the default snap point when provided** (browser)
+10. `drw-10` **provides event details when snap point changes** (browser)
+11. `drw-11` **does not reset snap point when a close is canceled** (browser)
+12. `drw-12` **honors canceled snap point changes and falls back from invalid uncontrolled values** (browser)
 13. `drw-13` **normalizes invalid nested swipe progress without notifying for duplicate values** (browser; missing feature)
-14. `drw-14` **throws a descriptive error when the root context is missing** (browser; missing feature; same as dialog dlg-87)
+14. `drw-14` **throws a descriptive error when the root context is missing** (browser; same as dialog dlg-87)
 
 ### swipe to dismiss and snap points
 
-1. `drw-15` **clears swipe-dismiss styles when swipe close is canceled** (browser; missing feature)
-2. `drw-16` **does not dismiss a controlled drawer via swipe when open is always true** (browser; missing feature)
-3. `drw-17` **does not restore snap point when a controlled swipe close is accepted by the parent** (browser; missing feature)
-4. `drw-18` **restores snap point and swipe offsets when swipe close is canceled** (browser; missing feature)
+1. `drw-15` **clears swipe-dismiss styles when swipe close is canceled** (browser)
+2. `drw-16` **does not dismiss a controlled drawer via swipe when open is always true** (browser)
+3. `drw-17` **does not restore snap point when a controlled swipe close is accepted by the parent** (browser)
+4. `drw-18` **restores snap point and swipe offsets when swipe close is canceled** (browser)
 5. `drw-19` **damps active snap point overshoot after the swipe direction is established** (browser; missing feature)
 6. `drw-20` **allows dragging past a snap point when snapToSequentialPoints is enabled** (browser; missing feature)
 7. `drw-21` **advances on a short flick with a trailing stationary sample: %s** (browser; missing feature)
