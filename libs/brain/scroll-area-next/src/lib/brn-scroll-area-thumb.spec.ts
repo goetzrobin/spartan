@@ -6,6 +6,8 @@ import { createHost, type ScrollAreaHost } from './brn-scroll-area-host.test';
 import {
 	byTestId,
 	define,
+	errorsDuring,
+	machineOf,
 	pointer,
 	queryTestId,
 	scroll,
@@ -66,8 +68,10 @@ describe('BrnScrollAreaThumb', () => {
 		});
 		await settle(fixture);
 		const thumb = byTestId('thumb');
-		define(thumb, { setPointerCapture: () => undefined, hasPointerCapture: () => false });
+		const setPointerCapture = vi.fn();
+		define(thumb, { setPointerCapture, hasPointerCapture: () => false });
 		pointer('pointerdown', thumb, { clientY: 0, pointerId: 1 });
+		expect(setPointerCapture).toHaveBeenCalledExactlyOnceWith(1);
 		pointer('pointermove', thumb, { clientY: 20, pointerId: 1, buttons: 1 });
 		fixture.detectChanges();
 		expect(thumb).not.toHaveAttribute('data-scrolling');
@@ -91,7 +95,7 @@ describe('BrnScrollAreaThumb', () => {
 		const thumb = byTestId('thumb');
 		define(thumb, { setPointerCapture: () => undefined });
 		pointer('pointerdown', thumb, { clientY: 0, pointerId: 1 });
-		expect(() => pointer('pointermove', thumb, { clientY: 20, pointerId: 1, buttons: 1 })).not.toThrow();
+		expect(errorsDuring(() => pointer('pointermove', thumb, { clientY: 20, pointerId: 1, buttons: 1 }))).toEqual([]);
 		expect(queryTestId('scrollbar')).toBe(null);
 		expect(viewport.scrollTop).toBe(0);
 	});
@@ -112,8 +116,9 @@ describe('BrnScrollAreaThumb', () => {
 		define(thumb, { setPointerCapture: () => undefined, hasPointerCapture: () => false });
 		pointer('pointerdown', thumb, { clientY: 0, pointerId: 1 });
 		expect(viewport.style.scrollSnapType).toBe('none');
-		expect(() => pointer('pointerup', thumb, { pointerId: 1 })).not.toThrow();
+		expect(errorsDuring(() => pointer('pointerup', thumb, { pointerId: 1 }))).toEqual([]);
 		expect(queryTestId('viewport')).toBe(null);
+		expect(machineOf(fixture).kind).toBe('idle');
 	});
 
 	it('clears scrolling state on pointer cancel without releasing stale capture [sa-81]', async () => {
@@ -125,20 +130,20 @@ describe('BrnScrollAreaThumb', () => {
 		const viewport = byTestId('viewport');
 		const scrollbar = byTestId('scrollbar');
 		const thumb = byTestId('thumb');
+		const release = vi.fn();
 		define(viewport, { clientHeight: 200, scrollHeight: 1000, scrollTop: 0 });
 		define(scrollbar, { offsetHeight: 200 });
 		define(thumb, {
 			offsetHeight: 40,
 			setPointerCapture: () => undefined,
 			hasPointerCapture: () => false,
-			releasePointerCapture: () => {
-				throw new Error('releasePointerCapture should not be called');
-			},
+			releasePointerCapture: release,
 		});
 		pointer('pointerdown', thumb, { clientY: 0, pointerId: 1 });
 		pointer('pointermove', thumb, { clientY: 20, pointerId: 1, buttons: 1 });
 		await waitFor(fixture, () => expect(scrollbar).toHaveAttribute('data-scrolling'));
-		expect(() => pointer('pointercancel', thumb, { pointerId: 1 })).not.toThrow();
+		pointer('pointercancel', thumb, { pointerId: 1 });
+		expect(release).not.toHaveBeenCalled();
 		await waitFor(fixture, () => expect(scrollbar).not.toHaveAttribute('data-scrolling'));
 	});
 
@@ -191,20 +196,20 @@ describe('BrnScrollAreaThumb', () => {
 		const viewport = byTestId('viewport');
 		const scrollbar = byTestId('scrollbar');
 		const thumb = byTestId('thumb');
+		const release = vi.fn();
 		define(viewport, { clientWidth: 200, scrollWidth: 1000, scrollLeft: 0 });
 		define(scrollbar, { offsetWidth: 200 });
 		define(thumb, {
 			offsetWidth: 40,
 			setPointerCapture: () => undefined,
 			hasPointerCapture: () => false,
-			releasePointerCapture: () => {
-				throw new Error('releasePointerCapture should not be called');
-			},
+			releasePointerCapture: release,
 		});
 		pointer('pointerdown', thumb, { clientX: 0, pointerId: 1 });
 		pointer('pointermove', thumb, { clientX: 20, pointerId: 1, buttons: 1 });
 		await waitFor(fixture, () => expect(scrollbar).toHaveAttribute('data-scrolling'));
-		expect(() => pointer('pointercancel', thumb, { pointerId: 1 })).not.toThrow();
+		pointer('pointercancel', thumb, { pointerId: 1 });
+		expect(release).not.toHaveBeenCalled();
 		await waitFor(fixture, () => expect(scrollbar).not.toHaveAttribute('data-scrolling'));
 	});
 });
@@ -256,7 +261,7 @@ describe('BrnScrollAreaThumb horizontal dragging', () => {
 		fixture.detectChanges();
 		expect(viewport.scrollLeft).toBeLessThan(0);
 		expect(scrollbar).toHaveAttribute('data-scrolling');
-		expect(() => pointer('pointercancel', thumb, { pointerId: 1 })).not.toThrow();
+		expect(errorsDuring(() => pointer('pointercancel', thumb, { pointerId: 1 }))).toEqual([]);
 		await waitFor(fixture, () => expect(scrollbar).not.toHaveAttribute('data-scrolling'));
 	});
 });
