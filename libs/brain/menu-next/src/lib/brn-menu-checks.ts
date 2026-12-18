@@ -1,9 +1,42 @@
-import { Directive, booleanAttribute, computed, inject, input, output, signal } from '@angular/core';
-import { brnOptionalBoolean } from '@spartan-ng/brain/core';
+import { Directive, booleanAttribute, computed, inject, input, output } from '@angular/core';
+import { brnOptionalBoolean, brnProgram } from '@spartan-ng/brain/core';
 import { BrnMenuGroup } from './brn-menu-group';
-import { BrnMenuItem, type BrnMenuChangeReason } from './brn-menu-item';
+import {
+	BRN_MENU_ITEM_KIND,
+	BRN_MENU_PLAIN_ITEM,
+	type BrnMenuChangeReason,
+	BrnMenuItem,
+	type BrnMenuItemKind,
+} from './brn-menu-item';
+import {
+	type BrnMenuCheckEvent,
+	type BrnMenuCheckState,
+	brnInitialMenuCheckState,
+	brnMenuCheckValue,
+	nextBrnMenuCheckState,
+} from './model/brn-menu-check-model';
 
 const ITEM_INPUTS = ['disabled', 'closeOnClick', 'label', 'aria-describedby', 'aria-keyshortcuts'];
+
+const CHECKBOX_ITEM: BrnMenuItemKind = { ...BRN_MENU_PLAIN_ITEM, role: 'menuitemcheckbox', closesByDefault: false };
+
+function brnMenuRadioItemKind(): BrnMenuItemKind {
+	const group = inject(BrnMenuRadioGroup);
+	return {
+		...BRN_MENU_PLAIN_ITEM,
+		role: 'menuitemradio',
+		closesByDefault: false,
+		groupDisabled: () => group.disabled(),
+	};
+}
+
+function brnMenuChoice<Value>() {
+	return brnProgram<BrnMenuCheckState<Value>, BrnMenuCheckEvent<Value>, never, null>({
+		initial: brnInitialMenuCheckState(),
+		update: nextBrnMenuCheckState,
+		run: () => undefined,
+	});
+}
 
 export interface BrnMenuCheckboxItemChangeDetails {
 	readonly checked: boolean;
@@ -22,6 +55,7 @@ export interface BrnMenuRadioGroupChangeDetails<Value> {
 @Directive({
 	selector: '[brnMenuCheckboxItem]',
 	exportAs: 'brnMenuCheckboxItem',
+	providers: [{ provide: BRN_MENU_ITEM_KIND, useValue: CHECKBOX_ITEM }],
 	hostDirectives: [{ directive: BrnMenuItem, inputs: ITEM_INPUTS }],
 	host: {
 		'[attr.aria-checked]': 'checked()',
@@ -40,15 +74,17 @@ export class BrnMenuCheckboxItem {
 	public readonly checkedChange = output<boolean>();
 
 	private readonly _item = inject(BrnMenuItem);
-	private readonly _own = signal<boolean | null>(null);
-	public readonly checked = computed(() => this.checkedInput() ?? this._own() ?? this.defaultChecked());
+	private readonly _own = brnMenuChoice<boolean>();
+	public readonly checked = computed(() => {
+		const controlled = this.checkedInput();
+		return brnMenuCheckValue(
+			this._own.state(),
+			controlled === undefined ? { kind: 'unset' } : { kind: 'set', value: controlled },
+			this.defaultChecked(),
+		);
+	});
 	public readonly highlighted = this._item.highlighted;
 	public readonly disabled = this._item.isDisabled;
-
-	constructor() {
-		this._item.role.set('menuitemcheckbox');
-		this._item.closesByDefault = false;
-	}
 
 	protected onClick(event: MouseEvent): void {
 		if (this._item.isDisabled()) return;
@@ -63,7 +99,7 @@ export class BrnMenuCheckboxItem {
 			},
 		});
 		if (decision.signal.aborted) return;
-		this._own.set(checked);
+		this._own.send({ type: 'chosen', value: checked });
 		this.checkedChange.emit(checked);
 	}
 }
@@ -100,17 +136,19 @@ export class BrnMenuRadioGroup<Value = unknown> {
 	public readonly valueChangeDetails = output<BrnMenuRadioGroupChangeDetails<Value>>();
 	public readonly valueChange = output<Value>();
 
-	private readonly _own = signal<{ readonly value: Value } | null>(null);
+	private readonly _own = brnMenuChoice<Value>();
 	public readonly value = computed(() => {
 		const controlled = this.valueInput();
-		if (controlled !== undefined) return controlled;
-		const own = this._own();
-		return own === null ? this.defaultValue() : own.value;
+		return brnMenuCheckValue<Value | undefined>(
+			this._own.state(),
+			controlled === undefined ? { kind: 'unset' } : { kind: 'set', value: controlled },
+			this.defaultValue(),
+		);
 	});
 
 	public select(value: Value): void {
 		if (this.disabled() || Object.is(this.value(), value)) return;
-		this._own.set({ value });
+		this._own.send({ type: 'chosen', value });
 		this.valueChange.emit(value);
 	}
 
@@ -133,6 +171,7 @@ export class BrnMenuRadioGroup<Value = unknown> {
 @Directive({
 	selector: '[brnMenuRadioItem]',
 	exportAs: 'brnMenuRadioItem',
+	providers: [{ provide: BRN_MENU_ITEM_KIND, useFactory: brnMenuRadioItemKind }],
 	hostDirectives: [{ directive: BrnMenuItem, inputs: ITEM_INPUTS }],
 	host: {
 		'[attr.aria-checked]': 'checked()',
@@ -149,12 +188,6 @@ export class BrnMenuRadioItem<Value = unknown> {
 	public readonly checked = computed(() => Object.is(this._group.value(), this.value()));
 	public readonly highlighted = this._item.highlighted;
 	public readonly disabled = this._item.isDisabled;
-
-	constructor() {
-		this._item.role.set('menuitemradio');
-		this._item.closesByDefault = false;
-		this._item.groupDisabled.set(() => this._group.disabled());
-	}
 
 	protected onClick(event: MouseEvent): void {
 		if (!this._item.isDisabled()) this._group.selectFrom(this.value(), event);

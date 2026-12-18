@@ -35,7 +35,7 @@
 	},
 	"structure": {
 		"commentLines": {
-			"brain": 707,
+			"brain": 686,
 			"helm": 87
 		},
 		"cdkImportFiles": {
@@ -101,8 +101,8 @@
 			"context-menu-next": 0,
 			"dialog-next": 0,
 			"hover-card-next": 2,
-			"menu-next": 14,
-			"menubar-next": 2,
+			"menu-next": 0,
+			"menubar-next": 0,
 			"navigation-menu-next": 2,
 			"popover-next": 27,
 			"tooltip-next": 2,
@@ -126,7 +126,10 @@
 			"core": 1,
 			"field-next": 0,
 			"input-next": 0,
-			"textarea-next": 0
+			"textarea-next": 0,
+			"filter-next": 0,
+			"select-next": 0,
+			"scroll-area-next": 0
 		},
 		"@nx/workspace-overlay-no-closure-state": {
 			"alert-dialog-next": 0,
@@ -158,7 +161,10 @@
 			"core": 0,
 			"field-next": 0,
 			"input-next": 0,
-			"textarea-next": 0
+			"textarea-next": 0,
+			"filter-next": 0,
+			"select-next": 0,
+			"scroll-area-next": 0
 		},
 		"@nx/workspace-overlay-no-module-state": {
 			"alert-dialog-next": 0,
@@ -190,14 +196,17 @@
 			"core": 0,
 			"field-next": 0,
 			"input-next": 0,
-			"textarea-next": 0
+			"textarea-next": 0,
+			"filter-next": 0,
+			"select-next": 0,
+			"scroll-area-next": 0
 		},
 		"@nx/workspace-overlay-no-raw-timers": {
 			"alert-dialog-next": 0,
 			"context-menu-next": 0,
 			"dialog-next": 0,
 			"hover-card-next": 2,
-			"menu-next": 3,
+			"menu-next": 0,
 			"menubar-next": 0,
 			"navigation-menu-next": 0,
 			"popover-next": 5,
@@ -222,14 +231,17 @@
 			"core": 0,
 			"field-next": 0,
 			"input-next": 0,
-			"textarea-next": 0
+			"textarea-next": 0,
+			"filter-next": 0,
+			"select-next": 0,
+			"scroll-area-next": 0
 		},
 		"@nx/workspace-overlay-no-output-veto": {
 			"alert-dialog-next": 0,
 			"context-menu-next": 0,
 			"dialog-next": 0,
 			"hover-card-next": 0,
-			"menu-next": 1,
+			"menu-next": 0,
 			"menubar-next": 0,
 			"navigation-menu-next": 1,
 			"popover-next": 0,
@@ -254,15 +266,18 @@
 			"core": 0,
 			"field-next": 0,
 			"input-next": 0,
-			"textarea-next": 0
+			"textarea-next": 0,
+			"filter-next": 0,
+			"select-next": 0,
+			"scroll-area-next": 0
 		},
 		"@nx/workspace-overlay-true-events": {
 			"alert-dialog-next": 0,
 			"context-menu-next": 0,
 			"dialog-next": 0,
 			"hover-card-next": 1,
-			"menu-next": 13,
-			"menubar-next": 2,
+			"menu-next": 0,
+			"menubar-next": 1,
 			"navigation-menu-next": 3,
 			"popover-next": 0,
 			"tooltip-next": 1,
@@ -286,7 +301,10 @@
 			"core": 0,
 			"field-next": 0,
 			"input-next": 0,
-			"textarea-next": 0
+			"textarea-next": 0,
+			"filter-next": 0,
+			"select-next": 0,
+			"scroll-area-next": 0
 		},
 		"@nx/workspace-overlay-pure-model": {
 			"alert-dialog-next": 0,
@@ -318,7 +336,10 @@
 			"core": 0,
 			"field-next": 0,
 			"input-next": 0,
-			"textarea-next": 0
+			"textarea-next": 0,
+			"filter-next": 0,
+			"select-next": 0,
+			"scroll-area-next": 0
 		},
 		"@nx/workspace-overlay-no-default-case": {
 			"alert-dialog-next": 0,
@@ -350,7 +371,10 @@
 			"core": 0,
 			"field-next": 0,
 			"input-next": 0,
-			"textarea-next": 0
+			"textarea-next": 0,
+			"filter-next": 0,
+			"select-next": 0,
+			"scroll-area-next": 0
 		},
 		"@nx/workspace-overlay-explicit-state-types": {
 			"alert-dialog-next": 0,
@@ -382,7 +406,10 @@
 			"core": 0,
 			"field-next": 0,
 			"input-next": 0,
-			"textarea-next": 0
+			"textarea-next": 0,
+			"filter-next": 0,
+			"select-next": 0,
+			"scroll-area-next": 0
 		},
 		"@typescript-eslint/switch-exhaustiveness-check": {
 			"alert-dialog-next": 0,
@@ -414,7 +441,10 @@
 			"core": 0,
 			"field-next": 0,
 			"input-next": 0,
-			"textarea-next": 0
+			"textarea-next": 0,
+			"filter-next": 0,
+			"select-next": 0,
+			"scroll-area-next": 0
 		},
 		"componentsWithoutModel": {
 			"alert-dialog-next": 0,
@@ -445,7 +475,10 @@
 			"sheet-next": 0,
 			"field-next": 0,
 			"input-next": 0,
-			"textarea-next": 0
+			"textarea-next": 0,
+			"filter-next": 0,
+			"select-next": 0,
+			"scroll-area-next": 0
 		},
 		"@nx/workspace-overlay-shared-vocabulary": {
 			"alert-dialog-next": 0,
@@ -477,7 +510,10 @@
 			"core": 0,
 			"field-next": 0,
 			"input-next": 0,
-			"textarea-next": 0
+			"textarea-next": 0,
+			"filter-next": 0,
+			"select-next": 0,
+			"scroll-area-next": 0
 		},
 		"@nx/workspace-overlay-no-effect": {
 			"alert-dialog-next": 0,
@@ -509,7 +545,10 @@
 			"core": 0,
 			"field-next": 0,
 			"input-next": 0,
-			"textarea-next": 0
+			"textarea-next": 0,
+			"filter-next": 0,
+			"select-next": 0,
+			"scroll-area-next": 0
 		},
 		"@nx/workspace-overlay-no-linked-signal": {
 			"alert-dialog-next": 0,
@@ -541,15 +580,18 @@
 			"core": 0,
 			"field-next": 0,
 			"input-next": 0,
-			"textarea-next": 0
+			"textarea-next": 0,
+			"filter-next": 0,
+			"select-next": 0,
+			"scroll-area-next": 0
 		},
 		"@nx/workspace-overlay-no-signal-fields": {
 			"alert-dialog-next": 0,
 			"context-menu-next": 0,
 			"dialog-next": 0,
 			"hover-card-next": 1,
-			"menu-next": 9,
-			"menubar-next": 3,
+			"menu-next": 0,
+			"menubar-next": 2,
 			"navigation-menu-next": 4,
 			"popover-next": 16,
 			"tooltip-next": 3,
@@ -573,7 +615,10 @@
 			"core": 0,
 			"field-next": 0,
 			"input-next": 0,
-			"textarea-next": 0
+			"textarea-next": 0,
+			"filter-next": 0,
+			"select-next": 0,
+			"scroll-area-next": 0
 		},
 		"@nx/workspace-overlay-branded-units": {
 			"alert-dialog-next": 0,
@@ -605,7 +650,10 @@
 			"core": 0,
 			"field-next": 0,
 			"input-next": 0,
-			"textarea-next": 0
+			"textarea-next": 0,
+			"filter-next": 0,
+			"select-next": 0,
+			"scroll-area-next": 0
 		},
 		"@nx/workspace-overlay-core-owned": {
 			"alert-dialog-next": 0,
@@ -637,7 +685,10 @@
 			"core": 0,
 			"field-next": 0,
 			"input-next": 0,
-			"textarea-next": 0
+			"textarea-next": 0,
+			"filter-next": 0,
+			"select-next": 0,
+			"scroll-area-next": 0
 		},
 		"@nx/workspace-overlay-shared-helpers": {
 			"accordion-next": 0,
@@ -669,7 +720,10 @@
 			"toggle-group-next": 0,
 			"toggle-next": 0,
 			"tooltip-next": 0,
-			"textarea-next": 0
+			"textarea-next": 0,
+			"filter-next": 0,
+			"select-next": 0,
+			"scroll-area-next": 0
 		}
 	}
 }

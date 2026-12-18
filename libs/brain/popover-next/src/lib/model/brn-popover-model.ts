@@ -235,6 +235,7 @@ export type BrnPopoverEvent =
 	| { type: 'portal-registered' }
 	| { type: 'created-open' }
 	| { type: 'parts-settled'; trigger: BrnTriggerId | null }
+	| { type: 'parts-settled-entering'; trigger: BrnTriggerId | null }
 	| { type: 'keep-mounted-input'; keep: boolean }
 	| { type: 'destroyed' };
 

@@ -1,22 +1,14 @@
-import { DestroyRef, Directive, booleanAttribute, inject, input } from '@angular/core';
+import { Directive, booleanAttribute, inject, input } from '@angular/core';
 import { brnBooleanOrTrue } from '@spartan-ng/brain/core';
 import {
 	BRN_POPOVER_MODAL,
+	BRN_POPOVER_PARENT,
 	BrnPopover,
 	injectBrnPopoverWithPosition,
 	provideBrnPopoverInstantRule,
 } from '@spartan-ng/brain/popover-next';
-import { BrnMenuState } from './brn-menu-state';
+import { type BrnMenuOptions, BrnMenuStore, provideBrnMenuStore, provideBrnSubmenuStore } from './brn-menu-store';
 import type { BrnMenuOrientation } from './model/brn-menu-navigation';
-
-function closeChildrenWhenClosed(state: BrnMenuState): void {
-	state.popover.behavior.use({
-		announces: () => true,
-		announced: (announcement) => {
-			if (announcement.type === 'announce-closed') state.closeChildren();
-		},
-	});
-}
 
 function orientationInput(value: unknown): BrnMenuOrientation {
 	if (value === 'vertical' || value === 'horizontal') return value;
@@ -27,12 +19,50 @@ function orientationInput(value: unknown): BrnMenuOrientation {
 	);
 }
 
+const SUBMENU_OUTSIDE_MENU =
+	'BrnMenu: brnSubmenu must be placed inside the popup of a menu. ' +
+	'A submenu opens from an item of its parent menu. ' +
+	'Fix: move `brnSubmenu` into the popup of a `brnMenu`.';
+
+function brnMenuOptions(): BrnMenuOptions {
+	const menu = inject(BrnMenu);
+	return {
+		loopFocus: menu.loopFocus,
+		orientation: menu.orientation,
+		highlightItemOnHover: menu.highlightItemOnHover,
+		disabled: menu.disabled,
+		skipDisabled: menu.skipDisabled,
+	};
+}
+
+function brnSubmenuParent(): BrnMenuStore {
+	const parent = inject(BrnMenuStore, { skipSelf: true, optional: true });
+	if (parent === null) throw new Error(SUBMENU_OUTSIDE_MENU);
+	return parent;
+}
+
+function brnSubmenuOptions(): BrnMenuOptions {
+	const submenu = inject(BrnSubmenu);
+	const parent = brnSubmenuParent();
+	return {
+		loopFocus: submenu.loopFocus,
+		orientation: submenu.orientation,
+		highlightItemOnHover: submenu.highlightItemOnHover,
+		disabled: () => parent.disabled(),
+		skipDisabled: () => parent.skipsDisabled(),
+	};
+}
+
+function brnSubmenuParentPopover(): BrnPopover {
+	return brnSubmenuParent().popover;
+}
+
 @Directive({
 	selector: '[brnMenu],brn-menu',
 	exportAs: 'brnMenu',
 	providers: [
 		provideBrnPopoverInstantRule('press-popup'),
-		BrnMenuState,
+		provideBrnMenuStore(brnMenuOptions),
 		{ provide: BRN_POPOVER_MODAL, useValue: true },
 	],
 	hostDirectives: [
@@ -66,20 +96,8 @@ export class BrnMenu {
 	public readonly skipDisabled = input<boolean, unknown>(false, { transform: booleanAttribute });
 
 	private readonly _popover = inject(BrnPopover);
-	private readonly _state = inject(BrnMenuState, { self: true });
 	public readonly api = this._popover.api;
 	public readonly isOpen = this._popover.isOpen;
-
-	constructor() {
-		this._state.configure({
-			loopFocus: this.loopFocus,
-			orientation: this.orientation,
-			highlightItemOnHover: this.highlightItemOnHover,
-			disabled: this.disabled,
-		});
-		this._state.skipDisabledFrom(this.skipDisabled);
-		closeChildrenWhenClosed(this._state);
-	}
 }
 
 @Directive({
@@ -87,7 +105,8 @@ export class BrnMenu {
 	exportAs: 'brnSubmenu',
 	providers: [
 		provideBrnPopoverInstantRule('press-popup'),
-		BrnMenuState,
+		provideBrnSubmenuStore(brnSubmenuOptions),
+		{ provide: BRN_POPOVER_PARENT, useFactory: brnSubmenuParentPopover },
 		{ provide: BRN_POPOVER_MODAL, useValue: false },
 	],
 	hostDirectives: [
@@ -117,27 +136,15 @@ export class BrnSubmenu {
 	public readonly closeParentOnEsc = input<boolean, unknown>(false, { transform: booleanAttribute });
 
 	private readonly _popover = inject(BrnPopover);
-	private readonly _state = inject(BrnMenuState, { self: true });
 	public readonly api = this._popover.api;
 	public readonly isOpen = this._popover.isOpen;
 
 	constructor() {
-		const parent = inject(BrnMenuState, { skipSelf: true, optional: true });
-		if (parent === null) {
-			throw new Error(
-				'BrnMenu: brnSubmenu must be placed inside the popup of a menu. ' +
-					'A submenu opens from an item of its parent menu. ' +
-					'Fix: move `brnSubmenu` into the popup of a `brnMenu`.',
-			);
-		}
-		this._state.configure({
-			loopFocus: this.loopFocus,
-			orientation: this.orientation,
-			highlightItemOnHover: this.highlightItemOnHover,
-			disabled: () => parent.disabled(),
+		const parent = brnSubmenuParentPopover();
+		this._popover.behavior.use({
+			bubbles: () => ({ escapeKey: this.closeParentOnEsc(), itemPress: true, popupTab: true }),
+			initialEntry: () => (parent.startingStyle() ? 'with-parent' : 'still'),
 		});
-		inject(DestroyRef).onDestroy(this._state.attach(parent));
-		closeChildrenWhenClosed(this._state);
 		injectBrnPopoverWithPosition(
 			{
 				side: () => 'inline-end',
@@ -148,11 +155,5 @@ export class BrnSubmenu {
 			},
 			'brnSubmenu',
 		);
-		this._popover.openChangeDetails.subscribe((change) => {
-			if (change.open || change.reason !== 'escape-key' || !this.closeParentOnEsc()) return;
-			queueMicrotask(() => {
-				parent.popover.send({ type: 'escape-key' });
-			});
-		});
 	}
 }

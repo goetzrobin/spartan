@@ -34,6 +34,7 @@ export interface BrnPopoverBehavior {
 	popupPress(): BrnPopupPress;
 	modalScrollLock(): BrnModalScrollLock;
 	opensByDefault(): boolean;
+	initialEntry(): BrnInitialEntry;
 	ownerRemoved(): BrnOwnerRemoved;
 	unlistedTriggerPress(): BrnTriggerPress;
 	focusLeaveElsewhere(): BrnFocusLeaveElsewhere;
@@ -49,6 +50,8 @@ export interface BrnPopoverBehavior {
 }
 
 export type { BrnPopoverOwnerChange } from './model/brn-popover-owner-change';
+
+export type BrnInitialEntry = 'still' | 'with-parent';
 
 export class BrnPopoverBehaviors implements BrnPopoverBehavior {
 	private _source: Partial<BrnPopoverBehavior> = {};
@@ -83,6 +86,10 @@ export class BrnPopoverBehaviors implements BrnPopoverBehavior {
 
 	public opensByDefault(): boolean {
 		return this._source.opensByDefault?.() ?? true;
+	}
+
+	public initialEntry(): BrnInitialEntry {
+		return this._source.initialEntry?.() ?? 'still';
 	}
 
 	public ownerRemoved(): BrnOwnerRemoved {

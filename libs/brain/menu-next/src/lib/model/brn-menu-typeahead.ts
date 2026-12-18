@@ -1,16 +1,8 @@
+import type { BrnTypeaheadState, BrnTypeaheadStep } from '@spartan-ng/brain/core';
+
 export const BRN_TYPEAHEAD_RESET_MS = 500;
 
-export interface BrnTypeaheadState {
-	readonly text: string;
-	readonly from: number;
-	readonly match: number;
-	readonly at: number;
-}
-
-export interface BrnTypeaheadStep {
-	readonly state: BrnTypeaheadState;
-	readonly match: number;
-}
+export type { BrnTypeaheadState, BrnTypeaheadStep };
 
 export const BRN_TYPEAHEAD_IDLE: BrnTypeaheadState = { text: '', from: -1, match: -1, at: 0 };
 

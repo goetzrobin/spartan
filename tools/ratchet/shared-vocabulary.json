@@ -49,5 +49,17 @@
 		"importFrom": "@spartan-ng/brain/core",
 		"home": "/libs/brain/core/src/helpers/sequence-move\\.ts$",
 		"members": ["next", "previous", "first", "last"]
+	},
+	{
+		"name": "BrnHighlightReason",
+		"importFrom": "@spartan-ng/brain/core",
+		"home": "/libs/brain/core/src/helpers/highlight-reason\\.ts$",
+		"members": ["keyboard", "pointer", "none"]
+	},
+	{
+		"name": "BrnModifierKey",
+		"importFrom": "@spartan-ng/brain/core",
+		"home": "/libs/brain/core/src/helpers/modifier-key\\.ts$",
+		"members": ["Shift", "Control", "Alt", "Meta"]
 	}
 ]

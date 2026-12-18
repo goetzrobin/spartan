@@ -25,6 +25,8 @@ const modal: BrnPopoverContext = {
 	programPinReleasedBy: 'owner-leave',
 	popupPress: 'pins',
 	triggerRenamed: 'follow',
+	hasChildren: false,
+	bubbles: { escapeKey: false, itemPress: false, popupTab: false },
 };
 
 const enter: BrnPopoverEvent = { type: 'hover-enter', trigger: T1, delay: 100, via: 'hover', warm: false };

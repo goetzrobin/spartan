@@ -1260,14 +1260,14 @@ A family (`describe.for`, `it.each`) is one line.
 
 ## MenuPopupEnterTransition.test.tsx
 
-1. `menu-445` **plays the enter transition for a submenu that is open when its parent opens** (browser; gap)
-   Missing: a menu with CSS transitions or animations; the engine side is the popover's.
+1. `menu-445` **plays the enter transition for a submenu that is open when its parent opens** (browser; covered)
+   brn-menu-initial-open.spec.ts: "plays the enter transition for a submenu that is open when its parent opens". The overlay tree no longer reports focus that lands on an ancestor's popup or trigger as a focus-out (Base UI's FloatingFocusManager ancestor check), and the submenu's popover opens with `parts-settled-entering` while its parent enters.
 2. `menu-446` **plays the enter transition for a controlled-open submenu when its parent opens** (browser; covered)
    brn-menu-transition-enter.spec.ts: "plays the enter transition for a controlled-open submenu when its parent opens".
-3. `menu-447` **does not play the enter transition for a menu that is open on the first render** (browser; gap)
-   Missing: a menu with CSS transitions or animations; the engine side is the popover's.
-4. `menu-448` **does not play the enter transition for a submenu inside a menu that is open on the first render** (browser; gap)
-   Missing: a menu with CSS transitions or animations; the engine side is the popover's.
+3. `menu-447` **does not play the enter transition for a menu that is open on the first render** (browser; covered)
+   brn-menu-initial-open.spec.ts: "does not play the enter transition for a menu that is open on the first render". A defaultOpen popover opens on `parts-settled` without entering, as Base UI's `useTransitionStatus` starts with `mounted = open`.
+4. `menu-448` **does not play the enter transition for a submenu inside a menu that is open on the first render** (browser; covered)
+   brn-menu-initial-open.spec.ts: "does not play the enter transition for a submenu inside a menu that is open on the first render".
 5. `menu-449` **does not play the enter transition for a submenu when the parent popup is kept mounted** (browser; gap)
    Missing: a menu with CSS transitions or animations; the engine side is the popover's.
 6. `menu-450` **plays the enter transition for a submenu opened by the user** (browser; covered)
@@ -1594,8 +1594,8 @@ A family (`describe.for`, `it.each`) is one line.
 
 ### preventBaseUIHandler
 
-16. `menu-557` **prevents opening the menu with a mouse when `preventBaseUIHandler` is called in onMouseDown** (browser; gap)
-    Missing: no menu test for this yet.
+16. `menu-557` **prevents opening the menu with a mouse when `preventBaseUIHandler` is called in onMouseDown** (browser; covered)
+    brn-menu-open-reason.spec.ts: "does not open from a mouse click when the open is refused".
 17. `menu-558` **prevents opening the menu with keyboard when `preventBaseUIHandler` is called in onClick** (browser; covered)
     brn-menu-trigger-state.spec.ts: "does not open from the keyboard when a click handler refuses the open".
 
@@ -2895,13 +2895,13 @@ Called from MenuFilterRoot.test.tsx.
 
 ### getFilterKeyAction
 
-1. `menu-778` **vertical: %s** (model; missing feature)
+1. `menu-778` **vertical: %s** (model)
    No filterable menu: no pure function that maps a key in a vertical filter input to edit, navigate, enter the list or open a submenu.
-2. `menu-779` **vertical with a query (RTL: $rtl): $key with the caret at the $caret (submenu trigger: $submenu)** (model; missing feature)
+2. `menu-779` **vertical with a query (RTL: $rtl): $key with the caret at the $caret (submenu trigger: $submenu)** (model)
    No filterable menu: no key mapping that opens a submenu only with the caret at the end of a query, in either direction.
-3. `menu-780` **horizontal: %s** (model; missing feature)
+3. `menu-780` **horizontal: %s** (model)
    No filterable menu: no key mapping for a horizontal filterable list.
-4. `menu-781` **vertical without caret info (select): %s** (model; missing feature)
+4. `menu-781` **vertical without caret info (select): %s** (model)
    No filterable menu: no key mapping for a filter input without caret information (the filterable select's case).
 
 ## internals/filter.test.ts
@@ -2912,7 +2912,7 @@ Called from MenuFilterRoot.test.tsx.
    No filterable menu: no locale-aware filter (`getFilter`) cached per locale.
 2. `menu-783` **caches equivalent locale inputs** (model; missing feature)
    No filterable menu: no locale-aware filter that shares one cache entry for a locale string and its `Intl.Locale`.
-3. `menu-784` **matches locale-aware substrings without accent sensitivity** (model; missing feature)
+3. `menu-784` **matches locale-aware substrings without accent sensitivity** (model)
    No filterable menu: no accent-insensitive `contains` match ("Résumé" matches "resume").
 
 ## internals/useItemRegistry.test.tsx
