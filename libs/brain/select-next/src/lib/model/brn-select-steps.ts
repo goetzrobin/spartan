@@ -4,6 +4,7 @@ import {
 	type BrnSelectEvent,
 	type BrnSelectLive,
 	type BrnSelectOpen,
+	type BrnSelectOpening,
 	type BrnSelectState,
 	type BrnSelectStep,
 	brnSelectIgnored,
@@ -83,6 +84,18 @@ function autofilled<Key, Value>(
 	]);
 }
 
+function opening<Key, Value>(state: Live<Key, Value>, highlight: BrnSelectOpening): BrnSelectStep<Key, Value> {
+	switch (state.kind) {
+		case 'open': {
+			return brnSelectIgnored(state);
+		}
+		case 'closed':
+		case 'closing': {
+			return brnSelectStepped({ ...state, opening: highlight });
+		}
+	}
+}
+
 function live<Key, Value>(
 	state: Live<Key, Value>,
 	event: BrnSelectEvent<Key, Value>,
@@ -94,6 +107,9 @@ function live<Key, Value>(
 		}
 		case 'value-changed': {
 			return valueChanged(state, event, context);
+		}
+		case 'opening': {
+			return opening(state, event.highlight);
 		}
 		case 'popup-opened': {
 			return brnSelectOpened(state, context);
