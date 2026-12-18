@@ -127,12 +127,12 @@ describe('a Tab out of the popup', () => {
 		expect(of(closed.commands, 'focus')).toMatchObject([{ target: 'trigger', trigger: null }]);
 	});
 
-	it('moves focus to the trigger going backward when the close is taken and when it is refused', () => {
+	it('moves focus to the trigger going backward when the close is taken, and leaves it when the close is refused', () => {
 		const focus = { type: 'focus', target: 'trigger', when: 'always', trigger: T1, source: { kind: 'tab' } };
 		const closed = step(plain, after(plain, press), { type: 'popup-tab', backward: true });
 		expect(closed.state.kind).toBe('closing');
 		expect(of(closed.commands, 'focus')).toEqual([focus]);
-		expect(closed.request === null ? null : closed.refused).toMatchObject({ kind: 'step', commands: [focus] });
+		expect(closed.request === null ? null : closed.refused).toMatchObject({ kind: 'step', commands: [] });
 	});
 
 	it('moves focus to the trigger going backward while a controlled root still decides on the close', () => {

@@ -1,3 +1,4 @@
+import { brnMs } from '@spartan-ng/brain/core';
 import { brnPopoverTriggerStatus } from './brn-popover-derived';
 import type { BrnPopoverContext, BrnPopoverEvent, BrnPopoverState, BrnPopoverStep } from './brn-popover-model';
 import { toBrnTriggerId } from './brn-popover-model';
@@ -46,7 +47,7 @@ const press = (trigger = T1, input: 'mouse' | 'touch' = 'mouse'): BrnPopoverEven
 	input,
 	action: 'activate',
 });
-const leave: BrnPopoverEvent = { type: 'hover-leave', closeDelay: 0, from: { kind: 'popup' }, via: 'hover' };
+const leave: BrnPopoverEvent = { type: 'hover-leave', closeDelay: brnMs(0), from: { kind: 'popup' }, via: 'hover' };
 const closeTimer: BrnPopoverEvent = { type: 'timer-elapsed', timer: 'hover-close', trigger: null };
 const patient: BrnPopoverEvent = { type: 'timer-elapsed', timer: 'patient-click', trigger: null };
 

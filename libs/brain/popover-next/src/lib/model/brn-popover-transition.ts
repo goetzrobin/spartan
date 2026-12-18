@@ -4,8 +4,9 @@ import { fromClosed } from './brn-popover-closed';
 import { fromClosing } from './brn-popover-closing';
 import { brnAimWhileOpen, brnCrossWhileOpen, brnUntracked, brnUntrackedByPointer } from './brn-popover-crossing';
 import { brnClosesOnScroll } from './brn-popover-derived';
-import { hoverWhileOpen } from './brn-popover-hover';
-import { brnAbandonedLeave, brnFocusLeaveDismisses } from './brn-popover-leave';
+import { brnEnterFinished, brnEnterStarted, brnEnteringWithParent } from './brn-popover-entering';
+import { brnHoverEnded, hoverWhileOpen } from './brn-popover-hover';
+import { brnAbandonedEnd, brnFocusLeaveDismisses } from './brn-popover-leave';
 import type {
 	BrnInputSource,
 	BrnPopoverContext,
@@ -177,7 +178,7 @@ function fromOpen(state: OpenState, event: BrnStateEvent, context: BrnPopoverCon
 		}
 		case 'trigger-abandoned': {
 			if (anchorTrigger(state.owner) !== event.trigger) return unchanged(state);
-			return hoverWhileOpen(brnUntrackedByPointer(state, 'hover'), brnAbandonedLeave(event), context);
+			return brnHoverEnded(brnUntrackedByPointer(state, 'hover'), brnAbandonedEnd(event), context);
 		}
 		case 'parent-item-press': {
 			return requestClose(state, 'item-press', null, context);
@@ -265,17 +266,17 @@ function fromOpen(state: OpenState, event: BrnStateEvent, context: BrnPopoverCon
 			return brnClosePartsChanged(state, context);
 		}
 		case 'enter-started': {
-			return unchanged({ ...state, entering: false });
+			return unchanged({ ...state, entering: brnEnterStarted(state.entering) });
 		}
 		case 'enter-finished': {
 			return {
-				state: { ...state, inheritedInstant: null },
+				state: { ...state, entering: brnEnterFinished(state.entering) },
 				commands: [{ type: 'emit-change-complete', open: true }],
 				request: null,
 			};
 		}
 		case 'parts-settled-entering': {
-			return state.entering ? unchanged({ ...state, inheritedInstant: event.instant }) : unchanged(state);
+			return unchanged({ ...state, entering: brnEnteringWithParent(state.entering, event.instant) });
 		}
 		case 'destroyed': {
 			return brnTeardown(state);

@@ -57,8 +57,7 @@ export function brnMenuTimerEnded<Item extends BrnMenuRunItem>(
 	const started = ended.token;
 	switch (started.timer) {
 		case 'grace-rest': {
-			const item = started.item;
-			target.send({ type: 'rest-elapsed', item, hovered: item?.element.matches(':hover') ?? false });
+			target.send({ type: 'rest-elapsed', item: started.item });
 			return;
 		}
 		case 'grace-idle': {
