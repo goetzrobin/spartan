@@ -1,0 +1,164 @@
+import type { BrnMs } from '@spartan-ng/brain/core';
+import { brnToastAdded, brnToastClosed, brnToastRemoved, brnToastUpdated } from './brn-toast-list';
+import type {
+	BrnToastContext,
+	BrnToastEntry,
+	BrnToastEvent,
+	BrnToastLive,
+	BrnToastLiveState,
+	BrnToastState,
+	BrnToastStep,
+} from './brn-toast-model';
+import { type BrnToastDraft, brnToastFollowPause, brnToastTimersPaused } from './brn-toast-timers';
+
+type BrnToastInteraction = Pick<BrnToastLive<unknown>, 'hovering' | 'focused' | 'windowFocused'>;
+
+function unchanged<Data>(state: BrnToastState<Data>): BrnToastStep<Data> {
+	return { state, commands: [] };
+}
+
+function stepOf<Data>(draft: BrnToastDraft<Data> | null, state: BrnToastLiveState<Data>): BrnToastStep<Data> {
+	if (draft === null) return unchanged(state);
+	return { state: { kind: 'live', ...draft.live }, commands: draft.commands };
+}
+
+function liveOf<Data>(state: BrnToastLiveState<Data>): BrnToastLive<Data> {
+	return {
+		toasts: state.toasts,
+		hovering: state.hovering,
+		focused: state.focused,
+		windowFocused: state.windowFocused,
+		nextTimer: state.nextTimer,
+	};
+}
+
+function interact<Data>(
+	state: BrnToastLiveState<Data>,
+	change: Partial<BrnToastInteraction>,
+	at: BrnMs,
+): BrnToastStep<Data> {
+	const live = liveOf(state);
+	const next = { ...live, ...change };
+	if (next.hovering === live.hovering && next.focused === live.focused && next.windowFocused === live.windowFocused) {
+		return unchanged(state);
+	}
+	return stepOf(brnToastFollowPause({ live: next, commands: [] }, brnToastTimersPaused(live), at), state);
+}
+
+function withEntry<Data>(
+	state: BrnToastLiveState<Data>,
+	id: string,
+	change: (entry: BrnToastEntry<Data>) => BrnToastEntry<Data> | null,
+): BrnToastStep<Data> {
+	const entry = state.toasts.find((toast) => toast.id === id);
+	const next = entry === undefined ? null : change(entry);
+	if (entry === undefined || next === null) return unchanged(state);
+	return unchanged({ ...state, toasts: state.toasts.map((toast) => (toast.id === id ? next : toast)) });
+}
+
+function elapsed<Data>(state: BrnToastLiveState<Data>, token: number, at: BrnMs): BrnToastStep<Data> {
+	const entry = state.toasts.find((toast) => toast.timer.kind === 'running' && toast.timer.token === token);
+	if (entry === undefined) return unchanged(state);
+	const live = liveOf(state);
+	const done: BrnToastLive<Data> = {
+		...live,
+		toasts: live.toasts.map((toast) => (toast.id === entry.id ? { ...toast, timer: { kind: 'none' } } : toast)),
+	};
+	return stepOf(brnToastClosed({ live: done, commands: [] }, entry.id, at), state);
+}
+
+function destroy<Data>(state: BrnToastLiveState<Data>): BrnToastStep<Data> {
+	return {
+		state: { kind: 'destroyed' },
+		commands: state.toasts.flatMap((toast) =>
+			toast.timer.kind === 'running' ? [{ type: 'cancel-timer' as const, token: toast.timer.token }] : [],
+		),
+	};
+}
+
+export function brnToastUpdate<Data>(
+	state: BrnToastState<Data>,
+	event: BrnToastEvent<Data>,
+	context: BrnToastContext,
+): BrnToastStep<Data> {
+	switch (state.kind) {
+		case 'destroyed': {
+			return unchanged(state);
+		}
+		case 'live': {
+			return live(state, event, context);
+		}
+	}
+}
+
+function live<Data>(
+	state: BrnToastLiveState<Data>,
+	event: BrnToastEvent<Data>,
+	context: BrnToastContext,
+): BrnToastStep<Data> {
+	const draft: BrnToastDraft<Data> = { live: liveOf(state), commands: [] };
+	switch (event.type) {
+		case 'toast-added': {
+			return stepOf(brnToastAdded(draft, event.id, event.changes, event.at, context), state);
+		}
+		case 'toast-updated': {
+			return stepOf(
+				brnToastUpdated(draft, event.id, event.changes, { resetTimer: false, at: event.at }, context),
+				state,
+			);
+		}
+		case 'promise-settled': {
+			return stepOf(
+				brnToastUpdated(
+					draft,
+					event.id,
+					{ ...event.changes, type: event.outcome, timeout: event.changes.timeout ?? null },
+					{ resetTimer: false, at: event.at },
+					context,
+				),
+				state,
+			);
+		}
+		case 'toast-closed': {
+			return stepOf(brnToastClosed(draft, event.id, event.at), state);
+		}
+		case 'exit-finished': {
+			return stepOf(brnToastRemoved(draft, event.id, true), state);
+		}
+		case 'enter-finished': {
+			return withEntry(state, event.id, (entry) => (entry.phase === 'starting' ? { ...entry, phase: 'open' } : null));
+		}
+		case 'toast-measured': {
+			return withEntry(state, event.id, (entry) =>
+				entry.phase === 'ending' || entry.height === event.height ? null : { ...entry, height: event.height },
+			);
+		}
+		case 'viewport-pointer-entered': {
+			return interact(state, { hovering: true }, event.at);
+		}
+		case 'viewport-pointer-left': {
+			return interact(state, { hovering: false }, event.at);
+		}
+		case 'viewport-focus-entered': {
+			return interact(state, { focused: true }, event.at);
+		}
+		case 'viewport-focus-left': {
+			return interact(state, { focused: false }, event.at);
+		}
+		case 'window-blurred': {
+			return interact(state, { windowFocused: false }, event.at);
+		}
+		case 'window-focused': {
+			return interact(state, { windowFocused: true }, event.at);
+		}
+		case 'outside-touched': {
+			return interact(state, { hovering: false, focused: false }, event.at);
+		}
+		case 'timer-elapsed': {
+			return elapsed(state, event.token, event.at);
+		}
+		case 'destroyed': {
+			return destroy(state);
+		}
+	}
+}

@@ -136,7 +136,7 @@ toast-next has no 1.x: the 1.x toast is the sonner port, whose 1.x tests stay in
 8. `toast-54` **keeps stacking intact when re-adding an ending toast among other toasts** (browser)
 9. `toast-55` **clears swipe state when re-adding a swipe-dismissed toast** (browser)
 10. `toast-56` **clears swipe state when a retained root is reused for another toast** (browser)
-   Candidate for react-only or not applicable, for the owner to decide. The sonner inventory had: a React root reused for another toast.
+    Candidate for react-only or not applicable, for the owner to decide. The sonner inventory had: a React root reused for another toast.
 11. `toast-57` **moves focus to the next toast when closing in an index-keyed list** (browser)
 12. `toast-58` **closes when pressing escape** (browser)
 13. `toast-59` **ignores Escape when focus is in portaled content** (browser)
@@ -388,11 +388,11 @@ toast-next has no 1.x: the 1.x toast is the sonner port, whose 1.x tests stay in
 15. `toast-192` **leaves F6 to the browser when the element focused before F6 was removed** (browser)
 16. `toast-193` **ignores F6 while the viewport is empty** (browser)
 17. `toast-194` **handles F6 in the focused viewport $name before other providers** (browser)
-   Candidate for react-only or not applicable, for the owner to decide. The sonner inventory had: not applicable. One global toast state; several toasters show the same toasts. A family: one line.
+    Candidate for react-only or not applicable, for the owner to decide. The sonner inventory had: not applicable. One global toast state; several toasters show the same toasts. A family: one line.
 18. `toast-195` **returns focus to the body on F6 when nothing had focus before entering** (browser)
 19. `toast-196` **leaves shift+Tab to the browser on a viewport focused without F6 after an earlier F6 visit** (browser)
 20. `toast-197` **returns focus to the page on $name after F6 with two providers** (browser)
-   Candidate for react-only or not applicable, for the owner to decide. The sonner inventory had: not applicable. As `toast-194`. A family: one line.
+    Candidate for react-only or not applicable, for the owner to decide. The sonner inventory had: not applicable. As `toast-194`. A family: one line.
 21. `toast-198` **removes expanded on mouseleave when focus-visible not inside** (browser)
 22. `toast-199` **collapses when the pointer moves away after the hovered toast was closed** (browser)
 23. `toast-200` **keeps expanded on mouseleave when focus-visible is inside** (browser)
@@ -644,15 +644,15 @@ toast-next has no 1.x: the 1.x toast is the sonner port, whose 1.x tests stay in
 9. `ngtoast-95` **should not report negative time when paused after the deadline** (model)
    Candidate for react-only or not applicable, for the owner to decide. The sonner inventory had: not applicable. As `ngtoast-87`.
 10. `ngtoast-96` **should not call callback when persistent** (model)
-   Candidate for react-only or not applicable, for the owner to decide. The sonner inventory had: not applicable. As `ngtoast-87`.
+    Candidate for react-only or not applicable, for the owner to decide. The sonner inventory had: not applicable. As `ngtoast-87`.
 11. `ngtoast-97` **should remain inert across pause/start cycles when persistent** (model)
-   Candidate for react-only or not applicable, for the owner to decide. The sonner inventory had: not applicable. As `ngtoast-87`.
+    Candidate for react-only or not applicable, for the owner to decide. The sonner inventory had: not applicable. As `ngtoast-87`.
 12. `ngtoast-98` **should not call callback after stop when persistent** (model)
-   Candidate for react-only or not applicable, for the owner to decide. The sonner inventory had: not applicable. As `ngtoast-87`.
+    Candidate for react-only or not applicable, for the owner to decide. The sonner inventory had: not applicable. As `ngtoast-87`.
 13. `ngtoast-99` **should run the new duration in full after reset** (model)
-   Candidate for react-only or not applicable, for the owner to decide. The sonner inventory had: not applicable. As `ngtoast-87`.
+    Candidate for react-only or not applicable, for the owner to decide. The sonner inventory had: not applicable. As `ngtoast-87`.
 14. `ngtoast-100` **should become inert after a reset to persistent, and run again after a reset back** (model)
-   Candidate for react-only or not applicable, for the owner to decide. The sonner inventory had: not applicable. As `ngtoast-87`.
+    Candidate for react-only or not applicable, for the owner to decide. The sonner inventory had: not applicable. As `ngtoast-87`.
 
 ## toast-update.test.ts
 

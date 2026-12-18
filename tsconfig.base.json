@@ -106,6 +106,7 @@
 			"@spartan-ng/brain/testing": ["libs/brain/src/testing/index.ts"],
 			"@spartan-ng/brain/textarea": ["libs/brain/textarea/src/index.ts"],
 			"@spartan-ng/brain/textarea-next": ["libs/brain/textarea-next/src/index.ts"],
+			"@spartan-ng/brain/toast-next": ["libs/brain/toast-next/src/index.ts"],
 			"@spartan-ng/brain/toggle": ["libs/brain/toggle/src/index.ts"],
 			"@spartan-ng/brain/toggle-group-next": ["libs/brain/toggle-group-next/src/index.ts"],
 			"@spartan-ng/brain/toggle-next": ["libs/brain/toggle-next/src/index.ts"],

@@ -129,7 +129,7 @@
 	},
 	{
 		"primitive": "Toast",
-		"state": "inventory started (toast-next), no model yet",
+		"state": "model started (toast-next), no parts yet",
 		"inventory": "toast",
 		"notApplicable": ["1.x"],
 		"notes": "A brain toast-next follows Base UI; helm matches shadcn's Base UI toast. toast-next owns the Base UI and ng-primitives toast traces, moved from the sonner inventory with their ids, and starts from its own tests: every trace is open until a toast-next test carries its id. The sonner inventory keeps a shared pointer for each trace its tests still tag. 1.x has no toast: the 1.x toaster is the sonner port, scored on the Sonner row."
