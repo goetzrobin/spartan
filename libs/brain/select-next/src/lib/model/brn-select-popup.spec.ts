@@ -164,9 +164,20 @@ describe('popup announcements out of order', () => {
 });
 
 describe('select/item/SelectItem.tsx commitSelection and the engine', () => {
-	it('reports the item press to the engine, the only close the model asks for', () => {
-		const result = step(open, { type: 'item-clicked', key: 'a', click: { kind: 'pointer', pointerType: 'touch' } });
-		expect(result.commands.map((command) => command.type)).toEqual(['propose-change', 'report-item-press']);
+	const touch: Event = { type: 'item-clicked', key: 'a', click: { kind: 'pointer', pointerType: 'touch' } };
+
+	it('tells the item that a single selection closes the popup, and commands no close itself', () => {
+		const result = step(open, touch);
+		expect(result.result.closes).toBe(true);
+		expect(result.commands.map((command) => command.type)).toEqual(['propose-change']);
+	});
+
+	it('keeps the popup of a multiple select open', () => {
+		expect(step(opened(multiple('banana')), touch).result.closes).toBe(false);
+	});
+
+	it.each([{ disabled: true }, { readOnly: true }])('does not close while the root is %o', (context) => {
+		expect(step(open, touch, context).result.closes).toBe(false);
 	});
 });
 
@@ -189,7 +200,7 @@ describe('select model lifecycle', () => {
 		expect(step(destroyed, opening)).toEqual({
 			state: { kind: 'destroyed' },
 			commands: [],
-			result: { handled: false, decision: 'ignored' },
+			result: { handled: false, closes: false, decision: 'ignored' },
 		});
 	});
 

@@ -184,12 +184,12 @@ describe('select/item/SelectItem.tsx onKeyDown', () => {
 
 	it('Space commits the item once the session is over', () => {
 		const typing = after(opened(single('banana')), [typed('a', 0)]);
-		expect(commandsOf(typing, space(BRN_SELECT_TYPEAHEAD_RESET_MS + 1))).toBe('propose apple item-press, item press');
+		expect(commandsOf(typing, space(BRN_SELECT_TYPEAHEAD_RESET_MS + 1))).toBe('propose apple item-press');
 	});
 
 	it('Enter commits the item during a typeahead session', () => {
 		const typing = after(opened(single('banana')), [typed('a', 0)]);
 		const enter: Event = { type: 'item-clicked', key: 'a', click: { kind: 'key', key: 'Enter', at: 100 } };
-		expect(commandsOf(typing, enter)).toBe('propose apple item-press, item press');
+		expect(commandsOf(typing, enter)).toBe('propose apple item-press');
 	});
 });
