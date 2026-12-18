@@ -459,7 +459,7 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 1. `sel-169` **finishes closing when a layout effect closes it on mount** (react-only: React layout effects closing the popup on mount)
 2. `sel-170` **finishes closing when a layout effect closes it right after a press opens it** (react-only: React layout effects closing the popup on mount)
 
-3. `sel-171` **exposes the orientation attribute rendered by Separator** (browser; gap)
+3. `sel-171` **exposes the orientation attribute rendered by Separator** (browser; covered)
 
 ### manual unmount lifecycle
 
@@ -498,12 +498,12 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 ### prop: value
 
 1. `sel-185` **should select the item specified by the value prop** (browser)
-2. `sel-186` **selects the controlled value when the popup is mounted on the initial render** (browser; gap)
+2. `sel-186` **selects the controlled value when the popup is mounted on the initial render** (browser; covered)
 3. `sel-187` **should update the selected item when the value prop changes** (browser)
 4. `sel-188` **keeps a new controlled value and focus in $name mode when the previous item is removed in the same update** (browser; gap)
 5. `sel-189` **uses the current multiple setting when options and value change together** (browser; not applicable)
    Not applicable: single and multiple are two directives (`hlm-select` and `hlm-select-multiple`), chosen in the template, so `multiple` cannot change at run time.
-6. `sel-190` **uses the current comparator when options and value change together** (browser; gap)
+6. `sel-190` **uses the current comparator when options and value change together** (browser; covered)
 7. `sel-191` **should not update the internal value if the controlled value prop does not change** (browser)
    `value` is a `model()`: a selection updates it even when the parent does not take the change.
 8. `sel-192` **updates <Select.Value /> label when the value prop changes before the popup opens** (browser)
