@@ -125,4 +125,18 @@ describe('BrnDrawer nesting transition table', () => {
 		expect(brnDrawerNestedSwiping(rows['tracking/a-open'], () => false)).toBe(false);
 		expect(brnDrawerNestedSwiping(rows['tracking/a-closing'], () => true)).toBe(false);
 	});
+
+	it('releases closed drawers once they are removed [drw-51]', () => {
+		const events: readonly BrnDrawerNestingEvent<Child>[] = [
+			{ type: 'nested-drawer-opened', child: 'a' },
+			{ type: 'nested-drawer-opened', child: 'b' },
+			{ type: 'nested-drawer-closed', child: 'a' },
+			{ type: 'nested-drawer-hidden', child: 'a' },
+		];
+		const state = events.reduce(
+			(current, event) => nextBrnDrawerNestingState(current, event).state,
+			brnInitialDrawerNestingState<Child>(),
+		);
+		expect(state.present.map((entry) => entry.child)).toEqual(['b']);
+	});
 });
