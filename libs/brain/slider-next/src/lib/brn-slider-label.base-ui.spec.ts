@@ -1,0 +1,88 @@
+import { BrnFieldImports } from '@spartan-ng/brain/field-next';
+import { render, screen } from '@testing-library/angular';
+import { userEvent } from 'vitest/browser';
+import { BrnSliderImports } from '../index';
+import { inputs } from './brn-slider-testing.test';
+
+const imports = [...BrnFieldImports, ...BrnSliderImports];
+
+describe('BrnSliderLabel (Base UI)', () => {
+	it('focuses the registered thumb when composed within a Field [sld-23]', async () => {
+		await render(
+			`<div brnField><div brnSliderRoot [defaultValue]="50">
+				<div brnSliderLabel data-testid="label">Volume</div>
+				<div brnSliderControl><input aria-label="Unrelated range" type="range" /><div brnSliderThumb></div></div>
+			</div></div>`,
+			{ imports },
+		);
+		await userEvent.click(screen.getByTestId('label'));
+		expect(screen.getByRole('slider', { name: 'Volume' })).toHaveFocus();
+		expect(screen.getByRole('slider', { name: 'Unrelated range' })).not.toHaveFocus();
+	});
+
+	it('focuses the thumb in its shadow root when the outer document has a matching ID [sld-24]', async () => {
+		const host = document.createElement('div');
+		const shadow = host.attachShadow({ mode: 'open' });
+		const container = document.createElement('div');
+		shadow.appendChild(container);
+		document.body.appendChild(host);
+		const unrelated = document.createElement('input');
+		unrelated.setAttribute('aria-label', 'Unrelated control');
+		document.body.appendChild(unrelated);
+		try {
+			const { fixture } = await render(
+				`<div brnField><div brnSliderRoot [defaultValue]="50">
+					<div brnSliderLabel>Volume</div>
+					<div brnSliderControl><div brnSliderThumb></div></div>
+				</div></div>`,
+				{ imports },
+			);
+			container.appendChild(fixture.nativeElement);
+			const thumb = shadow.querySelector<HTMLInputElement>('input[type="range"]');
+			expect(thumb?.id).not.toBe('');
+			unrelated.id = thumb?.id ?? '';
+			const label = shadow.querySelector<HTMLElement>('[brnSliderLabel]');
+			label?.click();
+			expect(shadow.activeElement).toBe(thumb);
+			expect(unrelated).not.toHaveFocus();
+		} finally {
+			unrelated.remove();
+			host.remove();
+		}
+	});
+
+	it('focuses a thumb in the light DOM from a label in a shadow root [sld-25]', async () => {
+		const host = document.createElement('div');
+		const shadow = host.attachShadow({ mode: 'open' });
+		const container = document.createElement('div');
+		shadow.appendChild(container);
+		document.body.appendChild(host);
+		try {
+			await render(
+				`<div brnField><div brnSliderRoot [defaultValue]="50">
+					<div brnSliderLabel data-testid="label">Volume</div>
+					<div brnSliderControl><input aria-label="Unrelated range" type="range" /><div brnSliderThumb></div></div>
+				</div></div>`,
+				{ imports },
+			);
+			const label = screen.getByTestId('label');
+			container.appendChild(label);
+			label.click();
+			expect(inputs()[1]).toHaveFocus();
+		} finally {
+			host.remove();
+		}
+	});
+
+	it('does nothing when a Field slider has no thumb to focus [sld-27]', async () => {
+		await render(
+			`<div brnField><div brnSliderRoot [defaultValue]="50">
+				<div brnSliderLabel data-testid="label">Volume</div>
+				<div brnSliderControl></div>
+			</div></div>`,
+			{ imports },
+		);
+		await userEvent.click(screen.getByTestId('label'));
+		expect(document.body).toHaveFocus();
+	});
+});
