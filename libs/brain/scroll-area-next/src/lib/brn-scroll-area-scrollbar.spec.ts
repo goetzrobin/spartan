@@ -142,15 +142,24 @@ describe('BrnScrollAreaScrollbar', () => {
 });
 
 describe('BrnScrollAreaScrollbar track pointer down', () => {
-	it('ignores non-primary pointer presses [sa-46]', async () => {
+	async function scrollableTrack(thumb: boolean) {
 		const { fixture } = createHost((h) => {
-			bare(h);
-			h.viewportStyle.set('scroll-snap-type: y mandatory');
-			h.scrollbars.set([{ orientation: 'vertical', keepMounted: true, testId: 'scrollbar' }]);
+			h.viewportStyle.set('width: 100%; height: 100%; scroll-snap-type: y mandatory');
+			h.content.set('snap-rows');
+			h.scrollbars.set([{ orientation: 'vertical', keepMounted: true, thumb, testId: 'scrollbar' }]);
 		});
 		await settle(fixture);
 		const viewport = byTestId('viewport');
-		pointer('pointerdown', byTestId('scrollbar'), { button: 2, clientY: 100, pointerId: 1 });
+		const scrollbar = byTestId('scrollbar');
+		await waitFor(fixture, () => expect(scrollbar).toHaveAttribute('data-has-overflow-y'));
+		expect(viewport.scrollHeight).toBeGreaterThan(viewport.clientHeight);
+		const rect = scrollbar.getBoundingClientRect();
+		return { fixture, viewport, scrollbar, clientY: rect.top + rect.height * 0.75 };
+	}
+
+	it('ignores non-primary pointer presses [sa-46]', async () => {
+		const { viewport, scrollbar, clientY } = await scrollableTrack(true);
+		pointer('pointerdown', scrollbar, { button: 2, clientY, pointerId: 1 });
 		expect(viewport.scrollTop).toBe(0);
 		expect(viewport.style.scrollSnapType).toBe('y mandatory');
 	});
@@ -173,14 +182,8 @@ describe('BrnScrollAreaScrollbar track pointer down', () => {
 	});
 
 	it('does not start a track gesture without a thumb [sa-48]', async () => {
-		const { fixture } = createHost((h) => {
-			bare(h);
-			h.viewportStyle.set('scroll-snap-type: y mandatory');
-			h.scrollbars.set([{ orientation: 'vertical', keepMounted: true, thumb: false, testId: 'scrollbar' }]);
-		});
-		await settle(fixture);
-		const viewport = byTestId('viewport');
-		pointer('pointerdown', byTestId('scrollbar'), { button: 0, clientY: 100, pointerId: 1 });
+		const { viewport, scrollbar, clientY } = await scrollableTrack(false);
+		pointer('pointerdown', scrollbar, { button: 0, clientY, pointerId: 1 });
 		expect(viewport.scrollTop).toBe(0);
 		expect(viewport.style.scrollSnapType).toBe('y mandatory');
 	});
