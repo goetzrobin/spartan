@@ -218,7 +218,7 @@ A family (`describe.for`, `it.each`) is one line.
 70. `menu-70` **does not clear body pointer-events styles when closing a scoped submenu** (browser; covered)
     brn-menu-root-a-hover.spec.ts: "does not clear body pointer-events styles when closing a scoped submenu".
 71. `menu-71` **scopes submenu safePolygon pointer events to the parent menu with keepMounted portal** (browser; gap)
-    Missing: no menu test for this yet.
+    Missing: the grace corridor of a submenu is a model (`brn-menu-grace.ts`) and sets no `pointer-events` on the parent popup or the submenu positioner, where Base UI's safePolygon does. Owner decision, with the corridor timing.
 72. `menu-72` **should not close when submenu is hovered after root menu is hovered** (browser; covered)
     brn-menu-trigger-hover.spec.ts: "should not close when submenu is hovered after root menu is hovered".
 73. `menu-73` **keeps the parent submenu open after a third-level submenu closes due to sibling hover** (browser; covered)
@@ -352,7 +352,7 @@ A family (`describe.for`, `it.each`) is one line.
 ### open change requests
 
 112. `menu-112` **reports a close after the parent declined a hover open without canceling it** (browser; gap)
-     Missing: no menu test for this yet.
+     Missing: a controlled root whose parent declines a hover open stays closed in the engine, so leaving the trigger has nothing to close and reports nothing. Base UI reports the close only because its store cannot tell a declined open from a late one (its test says so). Owner decision.
 113. `menu-113` **does not report a close after the parent canceled a hover open** (browser; covered)
      brn-menu-trigger-hover.spec.ts: "does not report a close after the parent canceled a hover open".
 114. `menu-114` **reports two identical requests made in one tick twice** (browser; gap)
