@@ -1088,6 +1088,8 @@ We have no `dragStart` or `dragEnd` outputs.
     open. A 1.x feature Base UI does not have (migration slider-1x:inverted). Owner decides.
 11. `ng-sld-11` **ticks are rendered when showTicks is set** (browser; gap)
     open. A 1.x feature Base UI does not have (migration slider-1x:ticks). Owner decides.
+12. `ng-sld-12` **a second press during a drag commits the first drag and releases its pointer** (browser; covered)
+    commit. Base UI starts the new press over the old one; ours ends the old gesture first, as `pointercancel` does.
 
 ## 1.x
 

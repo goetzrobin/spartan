@@ -29,10 +29,10 @@ import {
 	BRN_FORM_CONTROL_OWN,
 	BrnFormControl,
 	type BrnFormControlGovernor,
-	type BrnFormControlSettle,
 	type BrnFormControlMemberInput,
 	type BrnFormControlMembers,
 	brnFormControlMemberTarget,
+	type BrnFormControlSettle,
 	brnMergeDescribedBy,
 	provideBrnFormControl,
 } from '@spartan-ng/brain/form-control-next';

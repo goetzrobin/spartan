@@ -318,6 +318,22 @@ describe('BrnSliderRoot commits (Base UI)', () => {
 			expect(host.changes).toHaveLength(1);
 		});
 
+		it('a second press during a drag commits the first drag and releases its pointer [ng-sld-12]', async () => {
+			const { host } = await renderSlider((h) => h.defaultValue.set(20));
+			const control = byTestId('control');
+			const released = vi.spyOn(control, 'hasPointerCapture');
+			pointer('pointerdown', control, x(40), { pointerId: 1, pointerType: 'touch' });
+			expect(host.commits).toEqual([]);
+			pointer('pointerdown', control, x(60), { pointerId: 2, pointerType: 'touch' });
+			expect(host.commits).toEqual([40]);
+			expect(host.commitDetails[0]?.reason).toBe('track-press');
+			expect(released).toHaveBeenCalledWith(1);
+			pointer('pointerup', control, x(60), { pointerId: 1, pointerType: 'touch' });
+			expect(host.commits).toEqual([40]);
+			pointer('pointerup', control, x(60), { pointerId: 2, pointerType: 'touch' });
+			expect(host.commits).toEqual([40, 60]);
+		});
+
 		it('provides the change reason for input events [sld-92]', async () => {
 			const { host } = await renderSlider((h) => h.defaultValue.set(30));
 			const slider = inputs()[0] as HTMLInputElement;
