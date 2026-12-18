@@ -79,8 +79,8 @@ function staticAttribute(name: string): string | null {
 		'[attr.data-highlighted]': 'highlighted() ? "" : null',
 		'[attr.aria-describedby]': '_describedBy()',
 		'[attr.aria-keyshortcuts]': '_keyShortcuts()',
-		'(focus)': 'onFocus()',
-		'(blur)': 'onBlur()',
+		'(focusin)': 'onFocusIn()',
+		'(focusout)': 'onFocusOut($event)',
 		'(click)': 'onClick($event)',
 		'(keydown)': 'onKeyDown($event)',
 		'(keyup)': 'onKeyUp($event)',
@@ -157,11 +157,13 @@ export class BrnMenuItem implements OnDestroy {
 		this.menu.send({ type: 'item-unregistered', item: this.ref });
 	}
 
-	protected onFocus(): void {
+	protected onFocusIn(): void {
 		this.menu.send({ type: 'item-focused', item: this.ref });
 	}
 
-	protected onBlur(): void {
+	protected onFocusOut(event: FocusEvent): void {
+		const to = event.relatedTarget;
+		if (to instanceof Node && this.element.contains(to)) return;
 		this.menu.send({ type: 'item-blurred', item: this.ref });
 	}
 

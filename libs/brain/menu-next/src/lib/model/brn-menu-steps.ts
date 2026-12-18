@@ -49,6 +49,7 @@ function focused<Item>(state: BrnMenuLive<Item>, item: Item): BrnMenuStep<Item> 
 	if (state.highlightedBy !== 'move' && state.entry === item) {
 		return stepOf({ ...state, highlighted: item, highlightedBy: 'open' });
 	}
+	if (state.highlightedBy === 'move' && state.highlighted === item) return stepOf(state);
 	const others = state.items.filter((other) => other !== item);
 	return stepOf(
 		{ ...state, highlighted: item, highlightedBy: 'move' },
