@@ -215,7 +215,7 @@ export function injectBrnToastProvider<Data = unknown>(part: string): BrnToastPr
 		throw new Error(
 			`${part}: it is not inside a toast provider. ` +
 				'A toast part reads its toasts from the nearest BrnToastProvider. ' +
-				'Fix: put the part inside an element with brnToastProvider.',
+				'Fix: put the part inside an element with `brnToastProvider`.',
 		);
 	}
 	return provider;

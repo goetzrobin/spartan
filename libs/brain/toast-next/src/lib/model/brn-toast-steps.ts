@@ -11,6 +11,7 @@ import type {
 	BrnToastStep,
 	BrnToastTimeoutChange,
 } from './brn-toast-model';
+import { brnToastSwipeUpdate } from './brn-toast-swipe';
 import {
 	type BrnToastDraft,
 	brnToastFollowPause,
@@ -102,6 +103,23 @@ function exited<Data>(state: BrnToastLiveState<Data>, id: string, at: BrnMs): Br
 	);
 }
 
+function swiped<Data>(
+	state: BrnToastLiveState<Data>,
+	event: Extract<BrnToastEvent<Data>, { type: 'toast-swiped' }>,
+): BrnToastStep<Data> {
+	const entry = state.toasts.find((toast) => toast.id === event.id);
+	if (entry === undefined) return unchanged(state);
+	const step = brnToastSwipeUpdate(entry.swipe, event.swipe, { directions: event.directions });
+	const live = liveOf(state);
+	const moved: BrnToastLive<Data> = {
+		...live,
+		toasts: live.toasts.map((toast) => (toast.id === entry.id ? { ...toast, swipe: step.state } : toast)),
+	};
+	const dismissed = step.commands.length > 0;
+	if (!dismissed || entry.phase === 'ending') return stepOf({ live: moved, commands: [] }, state);
+	return stepOf(brnToastClosed({ live: moved, commands: [] }, entry.id, event.at), state);
+}
+
 function destroy<Data>(state: BrnToastLiveState<Data>): BrnToastStep<Data> {
 	return {
 		state: { kind: 'destroyed' },
@@ -168,6 +186,9 @@ function live<Data>(
 		}
 		case 'enter-finished': {
 			return withEntry(state, event.id, (entry) => (entry.phase === 'starting' ? { ...entry, phase: 'open' } : null));
+		}
+		case 'toast-swiped': {
+			return swiped(state, event);
 		}
 		case 'toast-measured': {
 			return withEntry(state, event.id, (entry) =>

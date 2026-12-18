@@ -22,6 +22,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'window-focused': 'live[] none | []',
 		'outside-touched': 'live[] none | []',
 		'timer-elapsed': 'live[] none | []',
+		'toast-swiped/press': 'live[] none | []',
+		'toast-swiped/release': 'live[] none | []',
 		destroyed: 'destroyed | []',
 	},
 	running: {
@@ -43,6 +45,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'window-focused': 'live[] a:starting:run#1:5000:0:u0 | []',
 		'outside-touched': 'live[] a:starting:run#1:5000:0:u0 | []',
 		'timer-elapsed': 'live[] a:ending:-:0:u0 | [exit:a, focus:a]',
+		'toast-swiped/press': 'live[] a:starting:run#1:5000:0:u0:tracking | []',
+		'toast-swiped/release': 'live[] a:starting:run#1:5000:0:u0 | []',
 		destroyed: 'destroyed | [cancel#1]',
 	},
 	paused: {
@@ -64,6 +68,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'window-focused': 'live[H] a:starting:stop:4600:0:u0 | []',
 		'outside-touched': 'live[h] a:starting:run#2:4600:0:u0 | [start#2:4600]',
 		'timer-elapsed': 'live[H] a:starting:stop:4600:0:u0 | []',
+		'toast-swiped/press': 'live[H] a:starting:stop:4600:0:u0:tracking | []',
+		'toast-swiped/release': 'live[H] a:starting:stop:4600:0:u0 | []',
 		destroyed: 'destroyed | []',
 	},
 	released: {
@@ -85,6 +91,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'window-focused': 'live[h] a:starting:run#2:4600:0:u0 | []',
 		'outside-touched': 'live[h] a:starting:run#2:4600:0:u0 | []',
 		'timer-elapsed': 'live[h] a:starting:run#2:4600:0:u0 | []',
+		'toast-swiped/press': 'live[h] a:starting:run#2:4600:0:u0:tracking | []',
+		'toast-swiped/release': 'live[h] a:starting:run#2:4600:0:u0 | []',
 		destroyed: 'destroyed | [cancel#2]',
 	},
 	leaving: {
@@ -106,6 +114,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'window-focused': 'live[H>] z:ending:-:0:u0 a:starting:stop:4600:0:u0 | []',
 		'outside-touched': 'live[] z:ending:-:0:u0 a:starting:run#3:4600:0:u0 | [start#3:4600]',
 		'timer-elapsed': 'live[H>] z:ending:-:0:u0 a:starting:stop:4600:0:u0 | []',
+		'toast-swiped/press': 'live[H>] z:ending:-:0:u0 a:starting:stop:4600:0:u0:tracking | []',
+		'toast-swiped/release': 'live[H>] z:ending:-:0:u0 a:starting:stop:4600:0:u0 | []',
 		destroyed: 'destroyed | []',
 	},
 	open: {
@@ -127,6 +137,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'window-focused': 'live[] a:open:run#1:5000:0:u0 | []',
 		'outside-touched': 'live[] a:open:run#1:5000:0:u0 | []',
 		'timer-elapsed': 'live[] a:ending:-:0:u0 | [exit:a, focus:a]',
+		'toast-swiped/press': 'live[] a:open:run#1:5000:0:u0:tracking | []',
+		'toast-swiped/release': 'live[] a:open:run#1:5000:0:u0 | []',
 		destroyed: 'destroyed | [cancel#1]',
 	},
 	blurred: {
@@ -148,6 +160,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'window-focused': 'live[] a:starting:run#2:4700:0:u0 | [start#2:4700]',
 		'outside-touched': 'live[B] a:starting:stop:4700:0:u0 | []',
 		'timer-elapsed': 'live[B] a:starting:stop:4700:0:u0 | []',
+		'toast-swiped/press': 'live[B] a:starting:stop:4700:0:u0:tracking | []',
+		'toast-swiped/release': 'live[B] a:starting:stop:4700:0:u0 | []',
 		destroyed: 'destroyed | []',
 	},
 	expired: {
@@ -169,6 +183,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'window-focused': 'live[] a:starting:run#2:5000:0:u0 | [start#2:5000]',
 		'outside-touched': 'live[B] a:starting:expired:5000:0:u0 | []',
 		'timer-elapsed': 'live[B] a:starting:expired:5000:0:u0 | []',
+		'toast-swiped/press': 'live[B] a:starting:expired:5000:0:u0:tracking | []',
+		'toast-swiped/release': 'live[B] a:starting:expired:5000:0:u0 | []',
 		destroyed: 'destroyed | []',
 	},
 	ending: {
@@ -190,7 +206,32 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'window-focused': 'live[] a:ending:-:0:u0 | []',
 		'outside-touched': 'live[] a:ending:-:0:u0 | []',
 		'timer-elapsed': 'live[] a:ending:-:0:u0 | []',
+		'toast-swiped/press': 'live[] a:ending:-:0:u0:tracking | []',
+		'toast-swiped/release': 'live[] a:ending:-:0:u0 | []',
 		destroyed: 'destroyed | []',
+	},
+	swiping: {
+		'toast-added': 'live[] b:starting:run#2:3000:0:u0 a:starting:run#1:5000:0:u0:tracking | [enter:b, start#2:3000]',
+		'toast-added/same-id': 'live[] a:starting:run#2:5000:0:u1:tracking | [cancel#1, start#2:5000]',
+		'toast-updated': 'live[] a:starting:run#1:5000:0:u1:tracking | []',
+		'toast-updated/timeout': 'live[] a:starting:run#2:2000:0:u1:tracking | [cancel#1, start#2:2000]',
+		'toast-closed': 'live[] a:ending:-:0:u0:tracking | [cancel#1, exit:a, focus:a]',
+		'toast-closed/all': 'live[] a:ending:-:0:u0:tracking | [cancel#1, exit:a, focus:all]',
+		'promise-settled': 'live[] a:starting:-:0:u1:tracking | [cancel#1]',
+		'enter-finished': 'live[] a:open:run#1:5000:0:u0:tracking | []',
+		'exit-finished': 'live[] a:starting:run#1:5000:0:u0:tracking | []',
+		'toast-measured': 'live[] a:starting:run#1:5000:48:u0:tracking | []',
+		'viewport-pointer-entered': 'live[H] a:starting:stop:4000:0:u0:tracking | [cancel#1]',
+		'viewport-pointer-left': 'live[] a:starting:run#1:5000:0:u0:tracking | []',
+		'viewport-focus-entered': 'live[F] a:starting:stop:4000:0:u0:tracking | [cancel#1]',
+		'viewport-focus-left': 'live[] a:starting:run#1:5000:0:u0:tracking | []',
+		'window-blurred': 'live[B] a:starting:stop:4000:0:u0:tracking | [cancel#1]',
+		'window-focused': 'live[] a:starting:run#1:5000:0:u0:tracking | []',
+		'outside-touched': 'live[] a:starting:run#1:5000:0:u0:tracking | []',
+		'timer-elapsed': 'live[] a:ending:-:0:u0:tracking | [exit:a, focus:a]',
+		'toast-swiped/press': 'live[] a:starting:run#1:5000:0:u0:tracking | []',
+		'toast-swiped/release': 'live[] a:ending:-:0:u0:dismissed | [cancel#1, exit:a, focus:a]',
+		destroyed: 'destroyed | [cancel#1]',
 	},
 	destroyed: {
 		'toast-added': 'destroyed | []',
@@ -211,6 +252,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'window-focused': 'destroyed | []',
 		'outside-touched': 'destroyed | []',
 		'timer-elapsed': 'destroyed | []',
+		'toast-swiped/press': 'destroyed | []',
+		'toast-swiped/release': 'destroyed | []',
 		destroyed: 'destroyed | []',
 	},
 };
@@ -231,6 +274,7 @@ const everyEventType: Record<BrnToastEventType, true> = {
 	'window-focused': true,
 	'outside-touched': true,
 	'timer-elapsed': true,
+	'toast-swiped': true,
 	destroyed: true,
 };
 

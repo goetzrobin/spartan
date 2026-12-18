@@ -2,6 +2,7 @@ import type { BrnMs } from '@spartan-ng/brain/core';
 import { brnToastLifecycle } from './brn-toast-lifecycle';
 import type { BrnToastChanges, BrnToastCommand, BrnToastContext, BrnToastEntry, BrnToastLive } from './brn-toast-model';
 import { brnToastDetails } from './brn-toast-model';
+import { BRN_TOAST_SWIPE_IDLE } from './brn-toast-swipe';
 import { type BrnToastTimerCause, brnToastTimerPlan } from './brn-toast-timer-plan';
 import {
 	type BrnToastDraft,
@@ -107,6 +108,7 @@ export function brnToastAdded<Data>(
 		height: brnToastPx(0),
 		updateKey: 0,
 		timer: { kind: 'none' },
+		swipe: BRN_TOAST_SWIPE_IDLE,
 	};
 	const added: BrnToastDraft<Data> = {
 		live: { ...base.live, toasts: [entry, ...base.live.toasts] },

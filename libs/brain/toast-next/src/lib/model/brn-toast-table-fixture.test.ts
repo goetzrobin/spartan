@@ -9,6 +9,7 @@ import type {
 } from './brn-toast-model';
 import { brnInitialToastState } from './brn-toast-model';
 import { brnToastUpdate } from './brn-toast-steps';
+import { move, press, release } from './brn-toast-swipe-fixture.test';
 
 export const context: BrnToastContext = { timeout: brnMs(0), limit: 3 };
 const at = brnMs(1000);
@@ -40,6 +41,13 @@ export const rows = {
 	blurred: () => seed([added, { type: 'window-blurred', at: brnMs(300) }]),
 	expired: () => seed([added, { type: 'window-blurred', at: brnMs(9000) }]),
 	ending: () => seed([added, { type: 'toast-closed', id: 'a', at: brnMs(500) }]),
+	swiping: () =>
+		seed([
+			added,
+			{ type: 'toast-swiped', id: 'a', swipe: press(0, 0), directions: ['down'], at: brnMs(100) },
+			{ type: 'toast-swiped', id: 'a', swipe: move(0, 1, 0, 1), directions: ['down'], at: brnMs(110) },
+			{ type: 'toast-swiped', id: 'a', swipe: move(0, 60, 0, 59), directions: ['down'], at: brnMs(120) },
+		]),
 	destroyed: () => seed([added, { type: 'destroyed' }]),
 } satisfies Record<string, () => BrnToastState<unknown>>;
 
@@ -70,6 +78,8 @@ export const columns = {
 	'window-focused': { type: 'window-focused', at },
 	'outside-touched': { type: 'outside-touched', at },
 	'timer-elapsed': { type: 'timer-elapsed', token: 1, at },
+	'toast-swiped/press': { type: 'toast-swiped', id: 'a', swipe: press(0, 0, 2), directions: ['down'], at },
+	'toast-swiped/release': { type: 'toast-swiped', id: 'a', swipe: release(), directions: ['down'], at },
 	destroyed: { type: 'destroyed' },
 } satisfies Record<string, BrnToastEvent<unknown>>;
 
@@ -86,6 +96,10 @@ function timerOf(timer: BrnToastTimer): string {
 		case 'expired-while-stopped':
 			return `expired:${timer.delay}`;
 	}
+}
+
+function swipeOf(kind: 'idle' | 'tracking' | 'dismissed'): string {
+	return kind === 'idle' ? '' : `:${kind}`;
 }
 
 function presenceOf(presence: BrnToastPresence, letter: string): string {
@@ -110,7 +124,8 @@ export function describeState(state: BrnToastState<unknown>): string {
 				'',
 			);
 			const toasts = state.toasts.map(
-				(toast) => `${toast.id}:${toast.phase}:${timerOf(toast.timer)}:${toast.height}:u${toast.updateKey}`,
+				(toast) =>
+					`${toast.id}:${toast.phase}:${timerOf(toast.timer)}:${toast.height}:u${toast.updateKey}${swipeOf(toast.swipe.kind)}`,
 			);
 			return `live[${flags}] ${toasts.join(' ') || 'none'}`;
 		}

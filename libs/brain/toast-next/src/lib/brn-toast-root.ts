@@ -1,16 +1,10 @@
 import { afterNextRender, computed, Directive, ElementRef, inject, input } from '@angular/core';
-import { type BrnActivationDirection, brnProgram } from '@spartan-ng/brain/core';
+import type { BrnActivationDirection } from '@spartan-ng/brain/core';
 import { injectBrnToastProvider } from './brn-toast-provider';
 import { BRN_TOAST_SWIPE_IGNORE_SELECTOR, brnToastElementTransform } from './brn-toast-swipe-dom';
 import type { BrnToastPlacement } from './model/brn-toast-derived';
 import type { BrnToastEntry } from './model/brn-toast-model';
-import {
-	BRN_TOAST_SWIPE_IDLE,
-	type BrnToastSwipeCommand,
-	type BrnToastSwipeEvent,
-	type BrnToastSwipeState,
-	brnToastSwipeUpdate,
-} from './model/brn-toast-swipe';
+import type { BrnToastSwipeEvent } from './model/brn-toast-swipe';
 import { brnToastSwipeDirection, brnToastSwipeMovement, brnToastSwipeTransform } from './model/brn-toast-swipe-derived';
 import { brnToastPoint } from './model/brn-toast-swipe-geometry';
 import { brnToastPx } from './model/brn-toast-units';
@@ -33,10 +27,10 @@ export type BrnToastSwipeDirections = BrnActivationDirection | readonly BrnActiv
 		'[attr.data-limited]': '_placement().limited ? "" : null',
 		'[attr.data-starting-style]': '_entry().phase === "starting" ? "" : null',
 		'[attr.data-ending-style]': '_entry().phase === "ending" ? "" : null',
-		'[attr.data-swiping]': '_swipe.state().kind === "tracking" ? "" : null',
+		'[attr.data-swiping]': '_swipeState().kind === "tracking" ? "" : null',
 		'[attr.data-swipe-direction]': '_swipeDirection()',
 		'[inert]': '_placement().limited',
-		'[style.transition]': '_swipe.state().kind === "tracking" ? "none" : null',
+		'[style.transition]': '_swipeState().kind === "tracking" ? "none" : null',
 		'[style.transform]': '_swipeTransform()',
 		'[style.--toast-swipe-movement-x]': '_movement().x + "px"',
 		'[style.--toast-swipe-movement-y]': '_movement().y + "px"',
@@ -86,25 +80,10 @@ export class BrnToastRoot<Data = unknown> {
 		return typeof directions === 'string' ? [directions] : directions;
 	});
 
-	protected readonly _swipe = brnProgram<BrnToastSwipeState, BrnToastSwipeEvent, BrnToastSwipeCommand, null>({
-		initial: BRN_TOAST_SWIPE_IDLE,
-		update: (state, event) => ({
-			...brnToastSwipeUpdate(state, event, { directions: this.directions() }),
-			result: null,
-		}),
-		run: () => {
-			this.close();
-		},
-	});
-
-	private readonly _swipeShown = computed(() =>
-		this._swipe.state().kind === 'dismissed' && this._entry().phase !== 'ending'
-			? BRN_TOAST_SWIPE_IDLE
-			: this._swipe.state(),
-	);
-	protected readonly _swipeDirection = computed(() => brnToastSwipeDirection(this._swipeShown()));
-	protected readonly _swipeTransform = computed(() => brnToastSwipeTransform(this._swipeShown()));
-	protected readonly _movement = computed(() => brnToastSwipeMovement(this._swipeShown()));
+	protected readonly _swipeState = computed(() => this._entry().swipe);
+	protected readonly _swipeDirection = computed(() => brnToastSwipeDirection(this._swipeState()));
+	protected readonly _swipeTransform = computed(() => brnToastSwipeTransform(this._swipeState()));
+	protected readonly _movement = computed(() => brnToastSwipeMovement(this._swipeState()));
 	protected readonly _index = computed(() =>
 		this._entry().phase === 'ending' ? this._placement().domIndex : this._placement().visibleIndex,
 	);
@@ -130,7 +109,7 @@ export class BrnToastRoot<Data = unknown> {
 	protected _pointerDown(event: PointerEvent): void {
 		if (event.button !== 0 || this.directions().length === 0) return;
 		if (event.target instanceof Element && event.target.closest(BRN_TOAST_SWIPE_IGNORE_SELECTOR) !== null) return;
-		this._swipe.send({
+		this._swiped({
 			type: 'pointer-pressed',
 			pointerId: event.pointerId,
 			point: brnToastPoint(event.clientX, event.clientY),
@@ -140,10 +119,10 @@ export class BrnToastRoot<Data = unknown> {
 	}
 
 	protected _pointerMove(event: PointerEvent): void {
-		const state = this._swipe.state();
+		const state = this._swipeState();
 		if (state.kind !== 'tracking' || state.pointerId !== event.pointerId) return;
 		event.preventDefault();
-		this._swipe.send({
+		this._swiped({
 			type: 'pointer-moved',
 			pointerId: event.pointerId,
 			point: brnToastPoint(event.clientX, event.clientY),
@@ -152,11 +131,22 @@ export class BrnToastRoot<Data = unknown> {
 	}
 
 	protected _pointerEnd(event: PointerEvent, type: 'pointer-released' | 'pointer-cancelled'): void {
-		this._swipe.send({ type, pointerId: event.pointerId });
+		if (this._swipeState().kind !== 'tracking') return;
+		this._swiped({ type, pointerId: event.pointerId });
+	}
+
+	private _swiped(swipe: BrnToastSwipeEvent): void {
+		this._provider.send({
+			type: 'toast-swiped',
+			id: this._entry().id,
+			swipe,
+			directions: this.directions(),
+			at: this._provider.now(),
+		});
 	}
 
 	protected _touchMove(event: TouchEvent): void {
-		if (this._swipe.state().kind === 'tracking') event.preventDefault();
+		if (this._swipeState().kind === 'tracking') event.preventDefault();
 	}
 
 	protected _keydown(event: KeyboardEvent): void {
@@ -171,7 +161,7 @@ export function injectBrnToastRoot<Data = unknown>(part: string): BrnToastRoot<D
 		throw new Error(
 			`${part}: it is not inside a toast root. ` +
 				'A toast part reads its toast from the nearest BrnToastRoot. ' +
-				'Fix: put the part inside an element with brnToastRoot.',
+				'Fix: put the part inside an element with `brnToastRoot`.',
 		);
 	}
 	return root;

@@ -130,4 +130,25 @@ describe('BrnToast swipe', () => {
 		await test.settle();
 		expect(root(test)).not.toHaveAttribute('data-swiping');
 	});
+
+	it('clears swipe state when re-adding a swipe-dismissed toast [toast-55]', async () => {
+		const test = await renderToastHost((host) => {
+			host.swipeDirection.set('right');
+		});
+		test.provider.add({ id: 'save', title: 'Saved', timeout: 0 });
+		await test.settle();
+		const toastRoot = root(test);
+		simulateSwipe(toastRoot, 100, 100, 160, 100);
+		await test.settle();
+		expect(toastRoot).toHaveAttribute('data-ending-style');
+		expect(toastRoot).toHaveAttribute('data-swipe-direction', 'right');
+		test.provider.add({ id: 'save', title: 'Saved', timeout: 0 });
+		await test.settle();
+		expect(test.byTestId('root')).toBe(toastRoot);
+		await test.tick(FRAME);
+		expect(toastRoot).not.toHaveAttribute('data-starting-style');
+		expect(toastRoot).not.toHaveAttribute('data-swipe-direction');
+		expect(toastRoot.style.getPropertyValue('--toast-swipe-movement-x')).toBe('0px');
+		expect(toastRoot.style.getPropertyValue('--toast-swipe-movement-y')).toBe('0px');
+	});
 });
