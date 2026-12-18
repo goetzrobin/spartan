@@ -30,6 +30,7 @@ module.exports = {
 				'combobox',
 				'command',
 				'context-menu',
+				'core',
 				'data-table',
 				'date-picker',
 				'dialog',
