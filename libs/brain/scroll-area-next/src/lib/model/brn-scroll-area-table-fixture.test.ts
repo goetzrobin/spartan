@@ -2,10 +2,13 @@ import { brnMs, brnPx } from '@spartan-ng/brain/core';
 import type {
 	BrnScrollAreaCapture,
 	BrnScrollAreaContext,
+	BrnScrollAreaCornerSizing,
 	BrnScrollAreaEvent,
 	BrnScrollAreaLive,
+	BrnScrollAreaOverflow,
 	BrnScrollAreaScrollSource,
 	BrnScrollAreaState,
+	BrnScrollAreaThumbPlacement,
 } from './brn-scroll-area-model';
 import { brnInitialScrollAreaState } from './brn-scroll-area-model';
 import type {
@@ -87,8 +90,11 @@ function live(state: TestState): TestLive {
 }
 
 export const starts = {
-	idle: attached,
+	'idle-overflow-placed': attached,
 	'idle/measured': measured,
+	'idle/measured#corner%overscroll': run(measured, [
+		{ type: 'measured', measurement: measurement(viewport({ scrollTop: -50 })) },
+	]),
 	'idle/measured+user@pending': {
 		...live(measured),
 		source: { kind: 'user' },
@@ -326,9 +332,35 @@ export const CAPTURE_MARKERS = {
 	lost: '!lost',
 } as const satisfies Record<BrnScrollAreaCapture['kind'], string>;
 
+export const OVERFLOW_MARKERS = {
+	set: '',
+	unset: '-overflow',
+} as const satisfies Record<BrnScrollAreaOverflow['kind'], string>;
+
+export const PLACEMENT_MARKERS = {
+	placed: '',
+	unplaced: '-placed',
+} as const satisfies Record<BrnScrollAreaThumbPlacement['kind'], string>;
+
+export const CORNER_MARKERS = {
+	unsized: '',
+	sized: '#corner',
+} as const satisfies Record<BrnScrollAreaCornerSizing['kind'], string>;
+
+export const OVERSCROLL_MARKER = '%overscroll';
+
+function placementOf(state: TestLive): string {
+	const { horizontal, vertical } = state.placements;
+	if (horizontal.kind === 'unplaced' || vertical.kind === 'unplaced') return PLACEMENT_MARKERS.unplaced;
+	const overscrolled = horizontal.shrunk !== null || vertical.shrunk !== null;
+	return `${PLACEMENT_MARKERS.placed}${overscrolled ? OVERSCROLL_MARKER : ''}`;
+}
+
 export function rowOf(state: TestState): string {
 	if (state.kind === 'destroyed') return 'destroyed';
 	const layout = state.layout === 'measured' ? '/measured' : '';
+	const overflow = OVERFLOW_MARKERS[state.overflow.kind];
+	const corner = CORNER_MARKERS[state.corner.kind];
 	const source = SOURCE_MARKERS[state.source.kind];
 	const snap = state.kind === 'dragging' && state.snap.kind === 'suspended' ? '~snap' : '';
 	const scrolling =
@@ -336,7 +368,7 @@ export function rowOf(state: TestState): string {
 	const pending = state.scrollEnd.kind === 'pending' ? '@pending' : '';
 	const awaiting = state.kind === 'dragging' && state.startScroll.kind === 'awaiting-report' ? '?awaiting' : '';
 	const capture = state.kind === 'dragging' ? CAPTURE_MARKERS[state.capture.kind] : '';
-	return `${state.kind}${layout}${source}${snap}${scrolling}${pending}${awaiting}${capture}`;
+	return `${state.kind}${layout}${overflow}${corner}${placementOf(state)}${source}${snap}${scrolling}${pending}${awaiting}${capture}`;
 }
 
 function changes(before: TestState, after: TestState): Record<string, unknown> {
