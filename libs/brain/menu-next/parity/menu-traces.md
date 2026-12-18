@@ -8,7 +8,7 @@ Sources, each test listed once:
 
 The menu (`libs/brain/menu-next`) sits on the popover engine (`libs/brain/popover-next`). The dropdown menu is this menu with a button trigger; the context menu has its own file, `libs/brain/context-menu-next/parity/context-menu-traces.md`.
 
-Spec files: `nav`, `typeahead`, `polygon` are the pure specs in `libs/brain/menu-next/src/lib/model`; `brain` is `libs/brain/menu-next/src/lib/brn-menu.spec.ts`, `submenu` is `brn-submenu.spec.ts` next to it, `list`, `arrow`, `composition`, `errors`, `hover`, `shortcut` and `parts` are `brn-menu-list.spec.ts`, `brn-menu-arrow-open.spec.ts`, `brn-menu-composition.spec.ts`, `brn-menu-errors.spec.ts`, `brn-menu-hover.spec.ts`, `brn-menu-shortcut.spec.ts` and `brn-menu-parts.spec.ts`; `popup`, `popup conformance`, `positioner`, `anchor` and `portal` are `brn-menu-popup.spec.ts`, `brn-menu-popup-conformance.spec.ts`, `brn-menu-positioner-conformance.spec.ts`, `brn-menu-anchor.spec.ts` and `brn-menu-portal-container.spec.ts`; `submenu collision` is `brn-menu-submenu-collision.spec.ts`; `helm` is `libs/helm/dropdown-menu-next/src/lib/hlm-dropdown-menu.spec.ts` and `helm shortcut` is `hlm-dropdown-menu-shortcut.spec.ts` next to it; `e2e` is `apps/ui-e2e/src/dropdown-menu-next/dropdown-menu-next.spec.ts`.
+Spec files: `nav`, `typeahead`, `polygon` are the pure specs in `libs/brain/menu-next/src/lib/model`; `brain` is `libs/brain/menu-next/src/lib/brn-menu.spec.ts`, `submenu` is `brn-submenu.spec.ts` next to it, `list`, `arrow`, `composition`, `errors`, `hover`, `shortcut` and `parts` are `brn-menu-list.spec.ts`, `brn-menu-arrow-open.spec.ts`, `brn-menu-composition.spec.ts`, `brn-menu-errors.spec.ts`, `brn-menu-hover.spec.ts`, `brn-menu-shortcut.spec.ts` and `brn-menu-parts.spec.ts`; `popup`, `popup conformance`, `positioner`, `anchor` and `portal` are `brn-menu-popup.spec.ts`, `brn-menu-popup-conformance.spec.ts`, `brn-menu-positioner-conformance.spec.ts`, `brn-menu-anchor.spec.ts` and `brn-menu-portal-container.spec.ts`; `submenu collision` is `brn-menu-submenu-collision.spec.ts`; `helm` is `libs/helm/dropdown-menu-next/src/lib/hlm-dropdown-menu.spec.ts` and `helm shortcut` is `hlm-dropdown-menu-shortcut.spec.ts` next to it; `e2e` is `apps/ui-e2e/src/dropdown-menu-next/dropdown-menu-next.spec.ts`. A note that starts with a file name (`brn-menu-root-a-focus.spec.ts`) names that spec in `libs/brain/menu-next/src/lib`.
 
 Each note holds the layer and one status:
 
@@ -25,8 +25,8 @@ A family (`describe.for`, `it.each`) is one line.
 
 ## MenuRoot.test.tsx
 
-1. `menu-1` **returns focus on Escape after a controlled root ignores a Shift+Tab close** (browser; gap)
-   Missing: no menu test for this yet.
+1. `menu-1` **returns focus on Escape after a controlled root ignores a Shift+Tab close** (browser; covered)
+   brn-menu-root-a-focus.spec.ts: "returns focus on Escape after a controlled root ignores a Shift+Tab close".
 2. `menu-2` **keeps focus in the menu when a Shift+Tab close is canceled** (browser; gap)
    Missing: no menu test for this yet.
 
@@ -37,14 +37,14 @@ A family (`describe.for`, `it.each`) is one line.
 
 ### opening
 
-4. `menu-4` **highlights the first item when the items render a microtask after a keyboard opening** (browser; gap)
-   Missing: no menu test for this yet.
-5. `menu-5` **moves focus to the first item after a screen reader $name** (browser; gap)
-   Missing: a click with `detail === 0` and no key event, as screen readers send.
-6. `menu-6` **returns focus to the trigger from an alert dialog opened by an item after a screen reader press** (browser; gap)
-   Missing: a click with `detail === 0` and no key event, as screen readers send.
-7. `menu-7` **keeps focus in the popup when a screen reader press moves it to another trigger** (browser; gap)
-   Missing: a click with `detail === 0` and no key event, as screen readers send.
+4. `menu-4` **highlights the first item when the items render a microtask after a keyboard opening** (browser; covered)
+   brn-menu-root-a-opening.spec.ts: "highlights the first item when the items render a microtask after a keyboard opening".
+5. `menu-5` **moves focus to the first item after a screen reader $name** (browser; covered)
+   brn-menu-root-a-opening.spec.ts: "moves focus to the first item after a screen reader $name".
+6. `menu-6` **returns focus to the trigger from an alert dialog opened by an item after a screen reader press** (browser; covered)
+   brn-menu-root-a-dialog.spec.ts: "returns focus to the trigger from an alert dialog opened by an item after a screen reader press".
+7. `menu-7` **keeps focus in the popup when a screen reader press moves it to another trigger** (browser; covered)
+   brn-menu-root-a-opening.spec.ts: "keeps focus in the popup when a screen reader press moves it to another trigger".
 
 8. `menu-8` **warns that nested menus ignore the modal prop** (browser; gap)
    Missing: `brnSubmenu` has no `modal` input, but a `brnMenu` placed inside another menu's content could warn in dev mode that it is not a submenu; there is no such warning yet.
@@ -62,8 +62,8 @@ A family (`describe.for`, `it.each`) is one line.
     brain: "moves the highlight with the arrow keys, disabled items included".
 12. `menu-12` **navigates across grouped items with arrow keys and text** (browser; covered)
     brain: "moves across grouped items with the arrow keys and with typing".
-13. `menu-13` **closes with a `detail === 0` click event on keyboard item activation** (browser; gap)
-    Missing: no menu test for this yet.
+13. `menu-13` **closes with a `detail === 0` click event on keyboard item activation** (browser; covered)
+    brn-menu-root-a-opening.spec.ts: "closes with a `detail === 0` click event on keyboard item activation".
 14. `menu-14` **changes the highlighted item using the Home and End keys** (browser; covered)
     brain: "jumps with Home and End".
 15. `menu-15` **includes disabled items during keyboard navigation** (browser; covered)
@@ -85,8 +85,8 @@ A family (`describe.for`, `it.each`) is one line.
     typeahead: "skips items without a label".
 22. `menu-22` **navigate to options with diacritic characters** (unit; covered)
     typeahead: "matches letters with diacritics as typed".
-23. `menu-23` **navigate to next options that begin with diacritic characters** (browser; gap)
-    Missing: no menu test for this yet.
+23. `menu-23` **navigate to next options that begin with diacritic characters** (browser; covered)
+    brn-menu-root-a-typeahead.spec.ts: "navigate to next options that begin with diacritic characters".
 24. `menu-24` **does not trigger the onClick event when Space is pressed during text navigation** (browser; covered)
     brain: "takes a space as text while typing, without activating the item".
 25. `menu-25` **does not open a submenu when pressing Space during a typeahead session** (browser; covered)
@@ -95,8 +95,8 @@ A family (`describe.for`, `it.each`) is one line.
     submenu: "opens with the %s key and highlights the first item".
 27. `menu-27` **matches "Item 2" after "Item " currently matches "Item 1"** (unit; covered)
     typeahead: "keeps a space inside the typed text, so "Item 2" is found after "Item " matched "Item 1"".
-28. `menu-28` **matches a submenu trigger label after a space + numeric suffix** (browser; gap)
-    Missing: no menu test for this yet.
+28. `menu-28` **matches a submenu trigger label after a space + numeric suffix** (browser; covered)
+    brn-menu-root-a-typeahead.spec.ts: "matches a submenu trigger label after a space + numeric suffix".
 
 ### contained and detached triggers › nested menus
 
@@ -108,10 +108,10 @@ A family (`describe.for`, `it.each`) is one line.
     submenu: "opens on a click, and only on a click when openOnHover is off".
 32. `menu-32` **renders root menu portal ownership without an accessibility role** (browser; gap)
     Missing: no menu test for this yet.
-33. `menu-33` **renders submenu portal ownership as an allowed menu child** (browser; gap)
-    Missing: no menu test for this yet.
-34. `menu-34` **keeps the root menu open when a submenu opens and the trigger `render` element has a custom id** (browser; gap)
-    Missing: no menu test for this yet.
+33. `menu-33` **renders submenu portal ownership as an allowed menu child** (browser; covered)
+    brn-menu-root-a-nested.spec.ts: "renders submenu portal ownership as an allowed menu child".
+34. `menu-34` **keeps the root menu open when a submenu opens and the trigger `render` element has a custom id** (browser; covered)
+    brn-menu-root-a-nested.spec.ts: "keeps the root menu open when a submenu opens and the trigger `render` element has a custom id".
 35. `menu-35` **closes submenus when focus is lost by shift-tabbing from a nested menu** (browser; covered)
     submenu: "closes every level on Shift+Tab from a submenu and focuses the root trigger".
 36. `menu-36` **closes the entire tree when clicking outside the deepest submenu** (browser; covered)
@@ -123,12 +123,12 @@ A family (`describe.for`, `it.each`) is one line.
 
 ### contained and detached triggers › nested popups
 
-39. `menu-39` **keeps the menu and dialog open when pressing Shift+Tab inside a nested dialog** (browser; gap)
-    Missing: no menu test for this yet.
-40. `menu-40` **keeps focus in a nested alert dialog popup when the pointer leaves the triggering menu item** (browser; gap)
-    Missing: no menu test for this yet.
-41. `menu-41` **keeps pending focus in a nested dialog when the pointer leaves the triggering menu item** (browser; gap)
-    Missing: no menu test for this yet.
+39. `menu-39` **keeps the menu and dialog open when pressing Shift+Tab inside a nested dialog** (browser; covered)
+    brn-menu-root-a-dialog.spec.ts: "keeps the menu and dialog open when pressing Shift+Tab inside a nested dialog".
+40. `menu-40` **keeps focus in a nested alert dialog popup when the pointer leaves the triggering menu item** (browser; covered)
+    brn-menu-root-a-dialog.spec.ts: "keeps focus in a nested alert dialog popup when the pointer leaves the triggering menu item".
+41. `menu-41` **keeps pending focus in a nested dialog when the pointer leaves the triggering menu item** (browser; covered)
+    brn-menu-root-a-dialog.spec.ts: "keeps pending focus in a nested dialog when the pointer leaves the triggering menu item".
 
 ### contained and detached triggers › focus management
 
@@ -140,8 +140,8 @@ A family (`describe.for`, `it.each`) is one line.
     brain: "opens with ArrowUp and highlights the last item".
 45. `menu-45` **focuses the trigger after the menu is closed** (browser; covered)
     brain: "runs the click handler, closes and returns focus to the trigger on a click".
-46. `menu-46` **focuses the trigger after Escape when the closing menu receives mouseleave** (browser; gap)
-    Missing: no menu test for this yet.
+46. `menu-46` **focuses the trigger after Escape when the closing menu receives mouseleave** (browser; covered)
+    brn-menu-root-a-focus.spec.ts: "focuses the trigger after Escape when the closing menu receives mouseleave".
 47. `menu-47` **focuses the trigger after the menu is closed but not unmounted** (browser; covered)
     brain: "highlights the first item when a key opens it, on the first and on a later opening".
 
@@ -156,8 +156,8 @@ A family (`describe.for`, `it.each`) is one line.
 
 50. `menu-50` **does not close the parent menu when the Escape key is pressed by default** (browser; covered)
     submenu: "closes only the submenu on Escape and returns focus to its trigger".
-51. `menu-51` **does not close the parent menu when the Escape key is pressed while focus is outside the menus** (browser; gap)
-    Missing: no menu test for this yet.
+51. `menu-51` **does not close the parent menu when the Escape key is pressed while focus is outside the menus** (browser; covered)
+    brn-menu-root-a-focus.spec.ts: "does not close the parent menu when the Escape key is pressed while focus is outside the menus".
 52. `menu-52` **closes the parent menu when the Escape key is pressed if `closeParentOnEsc=true`** (browser; covered)
     submenu: "closes the parent too on Escape with closeParentOnEsc".
 
@@ -177,21 +177,21 @@ A family (`describe.for`, `it.each`) is one line.
 
 56. `menu-56` **returns focus to the opener when a menu is opened programmatically** (browser; gap)
     Missing: no menu test for this yet.
-57. `menu-57` **does not close after hovering out of a popup opened externally** (browser; gap)
-    Missing: no menu test for this yet.
+57. `menu-57` **does not close after hovering out of a popup opened externally** (browser; covered)
+    brn-menu-root-a-controlled.spec.ts: "does not close after hovering out of a popup opened externally".
 58. `menu-58` **closes after hovering out of a popup opened by its trigger** (browser; gap)
     Missing: no menu test for this yet.
-59. `menu-59` **keeps the trigger that reopens the menu before its exit animation completes** (browser; gap)
-    Missing: no menu test for this yet.
-60. `menu-60` **clears the active trigger when a controlled close completes without a reopen** (browser; gap)
-    Missing: no menu test for this yet.
+59. `menu-59` **keeps the trigger that reopens the menu before its exit animation completes** (browser; covered)
+    brn-menu-root-a-controlled.spec.ts: "keeps the trigger that reopens the menu before its exit animation completes".
+60. `menu-60` **clears the active trigger when a controlled close completes without a reopen** (browser; covered)
+    brn-menu-root-a-controlled.spec.ts: "clears the active trigger when a controlled close completes without a reopen".
 
 ### contained and detached triggers › scroll locking › interaction type tracking (openMethod)
 
-61. `menu-61` **should not apply scroll lock when opened via touch** (browser; gap)
-    Missing: no menu test for this yet.
-62. `menu-62` **should apply scroll lock when opened via mouse** (browser; gap)
-    Missing: no menu test for this yet.
+61. `menu-61` **should not apply scroll lock when opened via touch** (browser; covered)
+    brn-menu-root-a-scroll.spec.ts: "should not apply scroll lock when opened via touch".
+62. `menu-62` **should apply scroll lock when opened via mouse** (browser; covered)
+    brn-menu-root-a-scroll.spec.ts: "should apply scroll lock when opened via mouse".
 
 ### contained and detached triggers › scroll locking › touch scroll lock
 
@@ -215,8 +215,8 @@ A family (`describe.for`, `it.each`) is one line.
     No `openOnHover` on the root menu trigger yet (the menubar needs it).
 69. `menu-69` **opens the submenu on hover with zero delay** (browser; covered)
     submenu: "opens at once on hover when the delay is zero".
-70. `menu-70` **does not clear body pointer-events styles when closing a scoped submenu** (browser; gap)
-    Missing: no menu test for this yet.
+70. `menu-70` **does not clear body pointer-events styles when closing a scoped submenu** (browser; covered)
+    brn-menu-root-a-hover.spec.ts: "does not clear body pointer-events styles when closing a scoped submenu".
 71. `menu-71` **scopes submenu safePolygon pointer events to the parent menu with keepMounted portal** (browser; gap)
     Missing: no menu test for this yet.
 72. `menu-72` **should not close when submenu is hovered after root menu is hovered** (browser; missing feature)
@@ -246,8 +246,8 @@ A family (`describe.for`, `it.each`) is one line.
     submenu: "opens after the delay while the pointer is on the trigger, and leaves focus on it".
 80. `menu-80` **cancels a pending submenu hover-open when the pointer leaves via mouseout** (browser; covered)
     submenu: "does not open when the pointer leaves before the delay is over".
-81. `menu-81` **keeps a pending submenu hover-open when mouseout stays within the trigger** (browser; gap)
-    Missing: no menu test for this yet.
+81. `menu-81` **keeps a pending submenu hover-open when mouseout stays within the trigger** (browser; covered)
+    brn-menu-root-b-submenu.spec.ts: "still opens on hover when the pointer moves between parts of its trigger".
 
 ### contained and detached triggers › mouse interaction
 
@@ -265,8 +265,8 @@ A family (`describe.for`, `it.each`) is one line.
 86. `menu-86` **unmounts on a later normal close after a preventUnmountOnClose cycle and reopen** (browser; missing feature)
     Needs `preventUnmountOnClose()` / `actionsRef`.
 
-87. `menu-87` **does not leave a tabbable item after tabbing out of a keepMounted menu before close** (browser; gap)
-    Missing: no menu test for this yet.
+87. `menu-87` **does not leave a tabbable item after tabbing out of a keepMounted menu before close** (browser; covered)
+    brn-menu-root-b-items.spec.ts: "leaves no tabbable item behind after a tab out of a kept-mounted menu".
 
 ### when a submenu opens in the same update as its root
 
@@ -286,8 +286,8 @@ A family (`describe.for`, `it.each`) is one line.
     brain: "highlights the item under the pointer and clears it when the pointer leaves the menu".
 92. `menu-92` **does not highlight items from mouse movement when disabled** (browser; covered)
     brain: "leaves the highlight alone under the pointer when highlightItemOnHover is off".
-93. `menu-93` **does not highlight submenu triggers from mouse enter when disabled** (browser; gap)
-    Missing: no menu test for this yet.
+93. `menu-93` **does not highlight submenu triggers from mouse enter when disabled** (browser; covered)
+    brn-menu-root-b-submenu.spec.ts: "does not highlight or focus a submenu trigger on hover when hover highlighting is off".
 
 ### prop: disabled
 
@@ -302,13 +302,13 @@ A family (`describe.for`, `it.each`) is one line.
 
 ### dynamic items
 
-98. `menu-98` **skips null items when navigating** (browser; gap)
-    Missing: no menu test for this yet.
+98. `menu-98` **skips null items when navigating** (browser; covered)
+    brn-menu-root-b-items.spec.ts: "skips items removed while the menu is open when navigating".
 
 ### when the trigger is removed together with its open popup
 
-99. `menu-99` **$name** (browser; gap)
-    Missing: no menu test for this yet.
+99. `menu-99` **$name** (browser; covered)
+    brn-menu-root-b-items.spec.ts: "$name when the trigger is removed with its open menu".
 
 ### prop: onItemHighlighted
 
@@ -337,8 +337,8 @@ A family (`describe.for`, `it.each`) is one line.
 
 ### sibling submenus
 
-108. `menu-108` **keeps a pending hover open on a closed, kept-mounted submenu when a sibling opens** (browser; gap)
-     Missing: no menu test for this yet.
+108. `menu-108` **keeps a pending hover open on a closed, kept-mounted submenu when a sibling opens** (browser; covered)
+     brn-menu-root-b-submenu.spec.ts: "keeps a pending hover open on a closed, kept-mounted submenu when a sibling opens".
 
 ### data-instant with a controlled `open` prop
 
@@ -359,16 +359,16 @@ A family (`describe.for`, `it.each`) is one line.
      Missing: no menu test for this yet.
 115. `menu-115` **ignores a request made before the root has mounted** (browser; gap)
      Missing: no menu test for this yet.
-116. `menu-116` **accepts a request made after the root has mounted in the same commit** (browser; gap)
-     Missing: no menu test for this yet.
-117. `menu-117` **ignores a request identical to the open state the root committed** (browser; gap)
-     Missing: no menu test for this yet.
-118. `menu-118` **ignores a close request while the menu is already closed** (browser; gap)
-     Missing: no menu test for this yet.
-119. `menu-119` **drops a request made after the root unmounts** (browser; gap)
-     Missing: no menu test for this yet.
-120. `menu-120` **reports the committed active trigger for a close that carries no trigger** (browser; gap)
-     Missing: no menu test for this yet.
+116. `menu-116` **accepts a request made after the root has mounted in the same commit** (browser; covered)
+     brn-menu-root-b-requests.spec.ts: "opens a menu asked to open right after it was created".
+117. `menu-117` **ignores a request identical to the open state the root committed** (browser; covered)
+     brn-menu-root-b-requests.spec.ts: "does not report an open request while the menu is already open".
+118. `menu-118` **ignores a close request while the menu is already closed** (browser; covered)
+     brn-menu-root-b-requests.spec.ts: "does not report a close request while the menu is already closed".
+119. `menu-119` **drops a request made after the root unmounts** (browser; covered)
+     brn-menu-root-b-requests.spec.ts: "drops a request made after the menu was removed".
+120. `menu-120` **reports the committed active trigger for a close that carries no trigger** (browser; covered)
+     brn-menu-root-b-requests.spec.ts: "reports the trigger that opened the menu for a close that names no trigger".
 121. `menu-121` **resets allowMouseEnter once the menu unmounts after closing** (browser; gap)
      Missing: no menu test for this yet.
 122. `menu-122` **marks a close without a reason as a dismissal** (browser; gap)
@@ -1470,11 +1470,11 @@ A family (`describe.for`, `it.each`) is one line.
 
 ### %s
 
-1. `menu-513` **keeps nested Escape and focus local, keepMounted=%s** (browser; gap)
-   Missing: a menu opened with `[open]` and an `[anchor]`, without a trigger.
+1. `menu-513` **keeps nested Escape and focus local, keepMounted=%s** (browser; covered)
+   brn-menu-triggerless.spec.ts: "keeps a nested Escape and focus inside the menu, with keepMounted %s".
 
-2. `menu-514` **supports an external anchor across reopen, keepMounted=%s** (browser; gap)
-   Missing: a menu opened with `[open]` and an `[anchor]`, without a trigger.
+2. `menu-514` **supports an external anchor across reopen, keepMounted=%s** (browser; covered)
+   brn-menu-triggerless.spec.ts: "opens at an external anchor, closes from a nested item and opens again, with keepMounted %s".
 3. `menu-515` **closes a sibling submenu without closing the root on %s** (browser; gap)
    Missing: a menu opened with `[open]` and an `[anchor]`, without a trigger.
 4. `menu-516` **keeps an initially open submenu attached to the root** (browser; gap)
@@ -1490,8 +1490,8 @@ A family (`describe.for`, `it.each`) is one line.
    Missing: a click with `detail === 0` and no key event, as screen readers send.
 3. `menu-520` **opens on a screen reader press without waiting a frame** (browser; gap)
    Missing: a click with `detail === 0` and no key event, as screen readers send.
-4. `menu-521` **reports the trigger, not a pressed descendant, as the opener** (browser; gap)
-   Missing: no menu test for this yet.
+4. `menu-521` **reports the trigger, not a pressed descendant, as the opener** (browser; covered)
+   brn-submenu-trigger-press.spec.ts: "names the submenu trigger, not the pressed icon inside it, as the opener of a screen reader press".
 5. `menu-522` **ignores an ordinary mouse press with the default `openOnHover`** (browser; gap)
    Missing: no menu test for this yet.
 6. `menu-523` **opens a filterable submenu from a filterable parent and focuses its input** (browser; gap)
@@ -1501,24 +1501,24 @@ A family (`describe.for`, `it.each`) is one line.
 
 ## MenuSubmenuTrigger.test.tsx
 
-1. `menu-525` **keeps a hover-opened submenu open when pressing %s** (browser; gap)
-   Missing: no menu test for this yet.
-2. `menu-526` **closes a touch-opened submenu on a second tap** (browser; gap)
-   Missing: no menu test for this yet.
+1. `menu-525` **keeps a hover-opened submenu open when pressing %s** (browser; covered)
+   brn-submenu-trigger-press.spec.ts: "keeps a submenu that the pointer opened open when %s is pressed on its trigger".
+2. `menu-526` **closes a touch-opened submenu on a second tap** (browser; covered)
+   brn-submenu-trigger-press.spec.ts: "closes a submenu that a tap opened on a second tap and keeps its menu open".
 3. `menu-527` **keeps a submenu open on direct trigger focus but closes it on guard return** (browser; gap)
    Missing: no menu test for this yet.
 4. `menu-528` **closes a submenu when its focus guard is in a shadow-root portal** (browser; gap)
    Missing: no menu test for this yet.
-5. `menu-529` **follows a submenu trigger id change** (browser; gap)
-   Missing: no menu test for this yet.
+5. `menu-529` **follows a submenu trigger id change** (browser; covered)
+   brn-submenu-trigger-press.spec.ts: "moves the registration of the submenu trigger to its new id".
 6. `menu-530` **throws when rendered outside Menu.SubmenuRoot** (browser; covered)
    errors: "throws for a submenu trigger outside a submenu".
 7. `menu-531` **throws when Menu.SubmenuRoot is rendered outside a menu** (browser; covered)
    errors: "throws for a submenu outside a menu".
 8. `menu-532` **opens the submenu with $openKey and highlights a single item in $direction direction** (browser; covered)
    submenu: "opens the submenu in %s with %s and highlights a single item".
-9. `menu-533` **sets tabIndex to 0 on the submenu trigger after opening the submenu with a keydown event** (browser; gap)
-   Missing: no menu test for this yet.
+9. `menu-533` **sets tabIndex to 0 on the submenu trigger after opening the submenu with a keydown event** (browser; covered)
+   brn-submenu-trigger-press.spec.ts: "puts the submenu trigger in the tab order once ArrowRight opened its submenu".
 10. `menu-534` **uses the label prop for text navigation** (browser; covered)
     submenu: "uses the label input of a submenu trigger for text navigation".
 
@@ -1549,8 +1549,8 @@ A family (`describe.for`, `it.each`) is one line.
 
 ### tabbing backward from the open trigger
 
-2. `menu-543` **focuses the preceding element when modal=%s** (browser; gap)
-   Missing: no menu test for this yet.
+2. `menu-543` **focuses the preceding element when modal=%s** (browser; covered)
+   brn-menu-trigger-keys.spec.ts: "moves focus to the element before the open trigger on Shift+Tab and closes, modal=%s".
 
 ### prop: disabled
 
@@ -1566,15 +1566,15 @@ A family (`describe.for`, `it.each`) is one line.
 
 ### keyboard navigation
 
-7. `menu-548` **opens the menu when pressing $key on a $buttonType button** (browser; gap)
-   Missing: no menu test for this yet.
+7. `menu-548` **opens the menu when pressing $key on a $buttonType button** (browser; covered)
+   brn-menu-trigger-keys.spec.ts: "opens the menu when $key is pressed on a $buttonType trigger".
 
 ### style hooks
 
-8. `menu-549` **should have the data-popup-open and data-pressed attributes when open** (browser; gap)
-   Missing: no menu test for this yet.
-9. `menu-550` **keeps the data-popup-open attribute and handle.isOpen when a controlled close is vetoed** (browser; gap)
-   Missing: no menu test for this yet.
+8. `menu-549` **should have the data-popup-open and data-pressed attributes when open** (browser; covered)
+   brn-menu-trigger-state.spec.ts: "marks the trigger with data-popup-open and data-pressed while open".
+9. `menu-550` **keeps the data-popup-open attribute and handle.isOpen when a controlled close is vetoed** (browser; covered)
+   brn-menu-trigger-state.spec.ts: "stays open, with data-popup-open on the trigger, when a controlled close is refused".
 
 ### impatient clicks with `openOnHover=true`
 
@@ -1596,13 +1596,13 @@ A family (`describe.for`, `it.each`) is one line.
 
 16. `menu-557` **prevents opening the menu with a mouse when `preventBaseUIHandler` is called in onMouseDown** (browser; gap)
     Missing: no menu test for this yet.
-17. `menu-558` **prevents opening the menu with keyboard when `preventBaseUIHandler` is called in onClick** (browser; gap)
-    Missing: no menu test for this yet.
+17. `menu-558` **prevents opening the menu with keyboard when `preventBaseUIHandler` is called in onClick** (browser; covered)
+    brn-menu-trigger-state.spec.ts: "does not open from the keyboard when a click handler refuses the open".
 
-18. `menu-559` **does not have role prop inside a Popover** (browser; gap)
-    Missing: no menu test for this yet.
-19. `menu-560` **has a role prop inside a Popover when not a native button** (browser; gap)
-    Missing: no menu test for this yet.
+18. `menu-559` **does not have role prop inside a Popover** (browser; covered)
+    brn-menu-trigger-state.spec.ts: "has no role on a native button inside a popover".
+19. `menu-560` **has a role prop inside a Popover when not a native button** (browser; covered)
+    brn-menu-trigger-state.spec.ts: "has the button role inside a popover when it is not a native button".
 
 ## Shared suite: popupConformanceTests
 
@@ -2036,8 +2036,8 @@ Called from MenuFilterRoot.test.tsx.
    brain: "gives the menu its role and the name of its trigger".
 2. `ngmenu-22` **should label a submenu by its submenu trigger** (browser; covered)
    submenu: "describes the submenu on its trigger".
-3. `ngmenu-23` **should not override a static aria-label** (browser; gap)
-   Missing: no menu test for this yet.
+3. `ngmenu-23` **should not override a static aria-label** (browser; covered)
+   brn-menu-misc-focus.spec.ts: "keeps its own aria-label instead of being labelled by the trigger".
 
 ## menu-anchor.test.ts
 
@@ -2289,8 +2289,8 @@ Called from MenuFilterRoot.test.tsx.
    hover: "does not focus an item a touch passes over".
 10. `ngmenu-123` **keeps focus in an open submenu when the pointer goes back over its trigger** (browser; gap)
     Missing: no menu test for this yet.
-11. `ngmenu-124` **focuses the hovered item of a context menu** (browser; gap)
-    Missing: no menu test for this yet.
+11. `ngmenu-124` **focuses the hovered item of a context menu** (browser; covered)
+    brn-menu-misc-focus.spec.ts: "focuses the item the pointer moves over".
 
 ## menu-item-radio.test.ts
 
@@ -2629,8 +2629,8 @@ Called from MenuFilterRoot.test.tsx.
 
 1. `ngmenu-242` **should open a menu on click** (browser; covered)
    brain: "opens on a click, focuses the menu itself and highlights nothing".
-2. `ngmenu-243` **should close previous menu when combining tooltip with menu on buttons (fixes #728)** (browser; gap)
-   Missing: no menu test for this yet.
+2. `ngmenu-243` **should close previous menu when combining tooltip with menu on buttons (fixes #728)** (browser; covered)
+   brn-menu-misc-content.spec.ts: "closes the first menu when the second button opens its own".
 
 ### container
 
@@ -2645,10 +2645,10 @@ Called from MenuFilterRoot.test.tsx.
 
 ### dynamic content
 
-7. `ngmenu-248` **should render the new template when the reference changes while closed** (browser; gap)
-   Missing: no menu test for this yet.
-8. `ngmenu-249` **should swap the open menu when the reference changes while open** (browser; gap)
-   Missing: no menu test for this yet.
+7. `ngmenu-248` **should render the new template when the reference changes while closed** (browser; covered)
+   brn-menu-misc-content.spec.ts: "shows the new content when it changes while the menu is closed".
+8. `ngmenu-249` **should swap the open menu when the reference changes while open** (browser; covered)
+   brn-menu-misc-content.spec.ts: "swaps the open menu to the new content when it changes while open".
 
 ## menu-typeahead.test.ts
 
@@ -2684,8 +2684,8 @@ Called from MenuFilterRoot.test.tsx.
     typeahead: "takes single characters only, and none with a modifier".
 16. `ngmenu-265` **focuses a submenu trigger without opening its submenu** (browser; covered)
     submenu: "highlights a submenu trigger by its first letter without opening it, and Space while typing does not open it either".
-17. `ngmenu-266` **works in a context menu** (browser; gap)
-    Missing: no menu test for this yet.
+17. `ngmenu-266` **works in a context menu** (browser; covered)
+    brn-menu-misc-focus.spec.ts: "moves focus to the item whose label starts with the typed letter".
 
 ## nested-submenu.test.ts
 
@@ -2781,10 +2781,10 @@ Called from MenuFilterRoot.test.tsx.
 
 1. `menu-699` **unmounts the popup when a layout effect closes it on mount** (browser; gap)
    Missing: a menu that its owner closes in the same tick it opens should not leave its content mounted; no test yet.
-2. `menu-700` **unmounts the popup when a layout effect closes it right after a press opens it** (browser; gap)
-   Missing: a menu that its owner closes right after a press opened it should unmount its content; no test yet.
-3. `menu-702` **completes initial opening once when a later update replaces the container ref** (browser; gap)
-   Missing: `openChangeComplete` should report the first open once even when the portal container changes during the opening; no test yet.
+2. `menu-700` **unmounts the popup when a layout effect closes it right after a press opens it** (browser; covered)
+   brn-menu-root-b-mount.spec.ts: "unmounts the menu when its owner closes it right after a press opened it".
+3. `menu-702` **completes initial opening once when a later update replaces the container ref** (browser; covered)
+   brn-menu-root-b-mount.spec.ts: "reports the first opening once when the portal container is replaced while it opens".
 
 ## MenuStore.test.ts
 
@@ -2796,8 +2796,8 @@ Called from MenuFilterRoot.test.tsx.
    Missing: the popover clears the open reason when the menu closes; no menu test yet.
 3. `menu-742` **records the event of the latest open change** (browser; gap)
    Missing: the popover reports the reason of the latest open change; no menu test yet.
-4. `menu-748` **places a submenu in its parent menu's tree and follows that tree** (browser; gap)
-   Missing: a submenu attaches to its parent menu state and the overlay tree and follows its parent; no test that checks the placement yet (menu-107 covers the detach).
+4. `menu-748` **places a submenu in its parent menu's tree and follows that tree** (browser; covered)
+   brn-submenu-trigger-tree.spec.ts: "counts a press inside the submenu as inside the popover and the menu, and an outside press closes all three".
 5. `menu-744` **moves the same node to the active trigger's location and back when the trigger is gone** (browser; missing feature)
    Missing: spartan has no detached triggers, so a menu never moves between trigger locations (see the detached-trigger traces).
 6. `menu-745` **keeps the trigger's missing parent instead of the Root's** (browser; missing feature)
@@ -2920,5 +2920,5 @@ Base UI, React itself:
 
 ## Submenu outputs
 
-1. `ng-1` **a hover-opened submenu emits openChange(false) when an item closes the whole tree** (browser; gap)
-   Missing: open a submenu by hovering its trigger, then click an item inside it. Both menus close, but the submenu emits only openChange(true), never openChange(false). A submenu opened with the keyboard emits both (see the context menu release spec).
+1. `ng-1` **a hover-opened submenu emits openChange(false) when an item closes the whole tree** (browser; covered)
+   brn-submenu-trigger-tree.spec.ts: "emits openChange(false) from a submenu the pointer opened when an item in it closes the menu".
