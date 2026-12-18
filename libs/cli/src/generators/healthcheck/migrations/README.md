@@ -93,6 +93,9 @@ health check reads it yet.
 by a row alone: each 1.x test has a port in the rewrite, and where a port asserts a changed attribute
 the trace names the row (`libs/brain/switch-next/parity/switch-next-traces.md`). No health check reads
 it yet.
+`slider-1x.json` lists every intended change from the 1.x slider to slider-next. Three rows close
+1.x tests alone (`aria-label-thumb`, `positional-labels`, `draggable-range`); the other 1.x tests have
+ports in the rewrite (`libs/brain/slider-next/parity/slider-next-traces.md`). No health check reads it yet.
 `pagination-1x.json` lists every intended change from the 1.x pagination (helm only) to pagination-next.
 One row is pointed at by 1.x tests (`edges-disabled`, by the four numbered pagination tests that asserted
 Previous or Next was removed at an end; their ports assert it is disabled); the others record changes
