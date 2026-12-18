@@ -272,13 +272,13 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 
 ## SelectItemText.test.tsx
 
-1. `sel-90` **throws a descriptive error when rendered outside <Select.Item>** (browser; missing feature)
+1. `sel-90` **throws a descriptive error when rendered outside <Select.Item>** (browser; covered)
    No descriptive error: a part used outside its parent fails with Angular's own injector error, or renders without one.
 
 ## SelectItem.test.tsx
 
-1. `sel-91` **treats a null value as an empty selection in multiple mode** (browser; gap)
-2. `sel-92` **keeps the selection while grouped items are reordered and inserted** (browser; gap)
+1. `sel-91` **treats a null value as an empty selection in multiple mode** (browser; covered)
+2. `sel-92` **keeps the selection while grouped items are reordered and inserted** (browser; covered)
 3. `sel-93` **should select the item and close popup when clicked** (browser; covered)
    e2e manual: "should close after selecting an option in single mode".
 4. `sel-94` **navigating with keyboard should focus item** (browser; not applicable)
