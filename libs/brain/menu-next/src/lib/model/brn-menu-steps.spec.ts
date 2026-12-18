@@ -14,7 +14,7 @@ import { ENTRIES, type Item, type TestEvent, type TestState, after, context } fr
 const registered: TestEvent[] = ['a', 'b', 'c'].map((item) => ({ type: 'item-registered', item }));
 
 function opened(highlight: 'first' | 'last' | 'none', ...then: TestEvent[]): TestState {
-	return after(...registered, { type: 'opening', highlight, direction: null }, ...then);
+	return after(...registered, { type: 'opening', highlight }, ...then);
 }
 
 function rendered(entries: readonly BrnMenuEntry<Item>[] = ENTRIES, open = true): TestEvent {
@@ -76,9 +76,10 @@ describe('pending highlight on open', () => {
 		expect(send(state, rendered()).commands).toEqual([{ type: 'focus-item', item: 'c', scroll: 'reveal' }]);
 	});
 
-	it('takes the direction from the payload and keeps it when the payload has none', () => {
-		const rtl = after(...registered, { type: 'opening', highlight: 'first', direction: 'rtl' });
+	it('takes the direction from the mounted popup and keeps it when the popup has none', () => {
+		const rtl = after(...registered, { type: 'popup-mounted', direction: 'rtl' });
 		expect(brnMenuDirection(rtl)).toBe('rtl');
+		expect(brnMenuDirection(send(rtl, { type: 'opening', highlight: 'first' }).state)).toBe('rtl');
 		expect(brnMenuDirection(send(rtl, { type: 'popup-mounted', direction: null }).state)).toBe('rtl');
 		expect(brnMenuDirection(send(rtl, { type: 'popup-mounted', direction: 'ltr' }).state)).toBe('ltr');
 	});
@@ -157,10 +158,7 @@ describe('typeahead with idle reset on open', () => {
 
 	it('starts over after an open renders, even inside the typing window', () => {
 		const typing = send(opened('none', rendered()), typed('c', 10)).state;
-		const reopened = send(
-			send(typing, { type: 'opening', highlight: 'none', direction: null }).state,
-			rendered(),
-		).state;
+		const reopened = send(send(typing, { type: 'opening', highlight: 'none' }).state, rendered()).state;
 		expect(brnMenuIsTyping(reopened, 20)).toBe(false);
 	});
 

@@ -102,6 +102,7 @@ export class BrnMenuStore {
 			announced: (announcement) => {
 				if (announcement.type === 'announce-closed') this.send({ type: 'closed' });
 			},
+			initialFocus: () => this.content(),
 		});
 		this._target.destroyRef.onDestroy(() => {
 			this.send({ type: 'destroyed' });
@@ -151,7 +152,9 @@ export class BrnMenuStore {
 
 	public mountedDirection(): BrnTextDirection | null {
 		const host = this._host instanceof Element ? this._host : this._host.parentElement;
-		const source = this.parent?.content() ?? this.popover.parts.triggerElement(null) ?? host;
+		const anchor = this.popover.parts.anchor();
+		const area = anchor instanceof Element ? anchor : (anchor?.contextElement ?? null);
+		const source = this.popover.parts.triggerElement(null) ?? area ?? this.parent?.content() ?? host;
 		return source === null ? null : brnTextDirectionOf(source);
 	}
 

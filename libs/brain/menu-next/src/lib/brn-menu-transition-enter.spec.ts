@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { userEvent } from 'vitest/browser';
 import { BrnMenuImports } from '../index';
-import { find, get, settle, until } from './brn-menu-testing.test';
+import { find, get, settle, until, wait } from './brn-menu-testing.test';
 
 function trackStartingStyle(id: string): { seen: () => boolean; stop: () => void } {
 	const selector = `[data-testid="${id}"][data-starting-style]`;
@@ -34,9 +34,11 @@ const enterCss = `
 				<button brnMenuItem>Item</button>
 				<ng-container brnSubmenu [defaultOpen]="subDefault()" [open]="subOpen()">
 					<button brnSubmenuTrigger data-testid="submenu-trigger">Submenu</button>
-					<div brnMenuPopup *brnMenuPortal data-testid="submenu-popup" [class]="subClass()">
-						<button brnMenuItem>Sub item</button>
-					</div>
+					@if (subPopup()) {
+						<div brnMenuPopup *brnMenuPortal data-testid="submenu-popup" [class]="subClass()">
+							<button brnMenuItem>Sub item</button>
+						</div>
+					}
 				</ng-container>
 			</div>
 		</div>
@@ -47,6 +49,7 @@ class EnterHost {
 	public readonly subDefault = signal(false);
 	public readonly subOpen = signal<boolean | undefined>(undefined);
 	public readonly subClass = signal('');
+	public readonly subPopup = signal(true);
 }
 
 describe('BrnMenu enter transition', () => {
@@ -106,6 +109,14 @@ describe('BrnMenu enter transition', () => {
 		await until(fixture, () => expect(submenu.seen()).toBe(true));
 	});
 
+	it('plays the enter transition for a submenu whose parent opened instantly [menu-451]', async () => {
+		await create((h) => h.subDefault.set(true));
+		const submenu = tracking('submenu-popup');
+		await openWithKeyboard();
+		await until(fixture, () => expect(find('submenu-popup')).not.toBeNull());
+		await until(fixture, () => expect(submenu.seen()).toBe(true));
+	});
+
 	it('clears the inherited instant type after the initial open [menu-454]', async () => {
 		await create((h) => h.subOpen.set(true));
 		await openWithKeyboard();
@@ -130,6 +141,20 @@ describe('BrnMenu enter transition', () => {
 		host.subOpen.set(false);
 		await until(fixture, () => expect(find('submenu-popup')).toBeNull());
 		host.subOpen.set(true);
+		await until(fixture, () => expect(find('submenu-popup')).not.toBeNull());
+		expect(submenuInstant()).toBe(false);
+	});
+
+	it('clears the inherited instant type when the popup is not initially rendered [menu-456]', async () => {
+		await create((h) => {
+			h.subDefault.set(true);
+			h.subPopup.set(false);
+		});
+		await openWithKeyboard();
+		await until(fixture, () => expect(find('menu-popup')?.getAttribute('data-instant')).toBe('click'));
+		await wait(100);
+
+		host.subPopup.set(true);
 		await until(fixture, () => expect(find('submenu-popup')).not.toBeNull());
 		expect(submenuInstant()).toBe(false);
 	});
