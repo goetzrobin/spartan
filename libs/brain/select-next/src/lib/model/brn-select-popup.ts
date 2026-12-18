@@ -14,13 +14,13 @@ import { brnSelectTypeaheadWithoutSelection } from './brn-select-typing';
 
 type Live<Key, Value> = BrnSelectLive<Key, Value>;
 type Open<Key, Value> = BrnSelectOpen<Key, Value>;
-type Commands<Key, Value> = readonly BrnSelectCommand<Key, Value>[];
+type Commands<Key, Value, Cause> = readonly BrnSelectCommand<Key, Value, Cause>[];
 type Closed<Key, Value> = Extract<Live<Key, Value>, { readonly kind: 'closed' }>;
 
-export function brnSelectOpened<Key, Value>(
+export function brnSelectOpened<Key, Value, Cause>(
 	state: Live<Key, Value>,
 	context: BrnSelectContext<Value>,
-): BrnSelectStep<Key, Value> {
+): BrnSelectStep<Key, Value, Cause> {
 	switch (state.kind) {
 		case 'open': {
 			return brnSelectIgnored(state);
@@ -48,14 +48,14 @@ export function brnSelectOpened<Key, Value>(
 	}
 }
 
-export function brnSelectTimersStopped<Key, Value>(state: Live<Key, Value>): Commands<Key, Value> {
+export function brnSelectTimersStopped<Key, Value, Cause>(state: Live<Key, Value>): Commands<Key, Value, Cause> {
 	switch (state.kind) {
 		case 'closed':
 		case 'closing': {
 			return [];
 		}
 		case 'open': {
-			const guard: Commands<Key, Value> = [{ type: 'cancel-timer', timer: 'selection-guard' }];
+			const guard: Commands<Key, Value, Cause> = [{ type: 'cancel-timer', timer: 'selection-guard' }];
 			return state.autoScroll === null ? guard : [...guard, { type: 'cancel-timer', timer: 'scroll-tick' }];
 		}
 	}
@@ -73,10 +73,10 @@ function closedOf<Key, Value>(state: Live<Key, Value>): Closed<Key, Value> {
 	};
 }
 
-export function brnSelectClosed<Key, Value>(
+export function brnSelectClosed<Key, Value, Cause>(
 	state: Live<Key, Value>,
 	context: BrnSelectContext<Value>,
-): BrnSelectStep<Key, Value> {
+): BrnSelectStep<Key, Value, Cause> {
 	switch (state.kind) {
 		case 'closed':
 		case 'closing': {
@@ -89,10 +89,10 @@ export function brnSelectClosed<Key, Value>(
 	}
 }
 
-export function brnSelectHidden<Key, Value>(
+export function brnSelectHidden<Key, Value, Cause>(
 	state: Live<Key, Value>,
 	context: BrnSelectContext<Value>,
-): BrnSelectStep<Key, Value> {
+): BrnSelectStep<Key, Value, Cause> {
 	switch (state.kind) {
 		case 'closed': {
 			return brnSelectIgnored(state);
