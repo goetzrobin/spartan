@@ -1,6 +1,7 @@
 import { BRN_LIST_NO_HIGHLIGHT, BRN_TYPEAHEAD_IDLE } from '@spartan-ng/brain/core/pure';
 import { brnSelectAnchoredHighlight, brnSelectHighlightCommands } from './brn-select-highlight';
 import {
+	type BrnSelectBase,
 	type BrnSelectCommand,
 	type BrnSelectContext,
 	type BrnSelectLive,
@@ -35,8 +36,6 @@ export function brnSelectOpened<Key, Value, Cause>(
 				value: state.value,
 				initial: state.initial,
 				typeahead: BRN_TYPEAHEAD_IDLE,
-				itemsWanted: true,
-				autofill: state.autofill,
 				opening: state.opening,
 				heldAnchor: brnSelectFirstSelected(state.entries, state.value, context),
 				modality: context.openInput === 'keyboard' ? 'keyboard' : 'pointer',
@@ -83,17 +82,18 @@ function unlit<Key, Value, Cause>(state: Open<Key, Value>): Commands<Key, Value,
 	}
 }
 
-function closedOf<Key, Value>(state: Live<Key, Value>): Closed<Key, Value> {
+function baseOf<Key, Value>(state: Live<Key, Value>): BrnSelectBase<Key, Value> {
 	return {
-		kind: 'closed',
 		entries: state.entries,
 		value: state.value,
 		initial: state.initial,
 		typeahead: state.typeahead,
-		itemsWanted: state.itemsWanted,
-		autofill: state.autofill,
 		opening: 'none',
 	};
+}
+
+function closedOf<Key, Value>(state: Live<Key, Value>): Closed<Key, Value> {
+	return { ...baseOf(state), kind: 'closed', items: { kind: 'wanted' } };
 }
 
 export function brnSelectClosed<Key, Value, Cause>(
@@ -106,7 +106,7 @@ export function brnSelectClosed<Key, Value, Cause>(
 			return brnSelectIgnored(state);
 		}
 		case 'open': {
-			const closing: Live<Key, Value> = { ...closedOf(state), kind: 'closing', arrows: state.arrows };
+			const closing: Live<Key, Value> = { ...baseOf(state), kind: 'closing', arrows: state.arrows };
 			return brnSelectStepped(brnSelectTypeaheadWithoutSelection(closing, context), [
 				...brnSelectTimersStopped<Key, Value, Cause>(state),
 				...unlit<Key, Value, Cause>(state),

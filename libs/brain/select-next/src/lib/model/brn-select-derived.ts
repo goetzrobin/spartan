@@ -97,7 +97,7 @@ export function brnSelectKeepsItemsMounted<Key, Value>(
 			return true;
 		}
 		case 'on-focus': {
-			return state.itemsWanted;
+			return state.kind !== 'closed' || state.items.kind !== 'unwanted';
 		}
 		case 'on-open': {
 			return false;

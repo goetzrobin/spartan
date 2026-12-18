@@ -1,11 +1,9 @@
 import type { BrnOpenHighlight } from '@spartan-ng/brain/core';
 import { BRN_TYPEAHEAD_IDLE } from '@spartan-ng/brain/core/pure';
-import { brnSelectKeepsItemsMounted } from './brn-select-derived';
 import { brnSelectItemHovered, brnSelectItemsLeft } from './brn-select-highlight';
 import { brnSelectKeyPressed } from './brn-select-keys';
 import { brnSelectListed } from './brn-select-list';
 import {
-	type BrnSelectCommand,
 	type BrnSelectContext,
 	type BrnSelectEvent,
 	type BrnSelectLive,
@@ -15,6 +13,12 @@ import {
 	brnSelectIgnored,
 	brnSelectStepped,
 } from './brn-select-model';
+import {
+	brnSelectAutofilled,
+	brnSelectItemsMountedInput,
+	brnSelectPopupMounted,
+	brnSelectTriggerFocused,
+} from './brn-select-mounting';
 import { brnSelectClosed, brnSelectHidden, brnSelectOpened, brnSelectTimersStopped } from './brn-select-popup';
 import {
 	BRN_SELECT_UNGUARDED,
@@ -24,7 +28,6 @@ import {
 	brnSelectItemReleased,
 } from './brn-select-press';
 import { brnSelectPointed, brnSelectScrollTicked } from './brn-select-scroll-steps';
-import { brnSelectAutofillMatch } from './brn-select-selection';
 import { brnSelectTypeaheadWithoutSelection } from './brn-select-typing';
 
 type Live<Key, Value> = BrnSelectLive<Key, Value>;
@@ -60,52 +63,6 @@ function valueChanged<Key, Value, Cause>(
 			return brnSelectStepped(brnSelectTypeaheadWithoutSelection({ ...state, value: event.value }, context));
 		}
 	}
-}
-
-function keepChanged<Key, Value, Cause>(
-	before: Live<Key, Value>,
-	after: Live<Key, Value>,
-	context: BrnSelectContext<Value>,
-): readonly BrnSelectCommand<Key, Value, Cause>[] {
-	const keep = brnSelectKeepsItemsMounted(after, context);
-	return keep === brnSelectKeepsItemsMounted(before, context) ? [] : [{ type: 'keep-items-mounted', keep }];
-}
-
-function autofilled<Key, Value, Cause>(
-	state: Live<Key, Value>,
-	event: Extract<BrnSelectEvent<Key, Value, Cause>, { readonly type: 'autofilled' }>,
-	context: BrnSelectContext<Value>,
-): BrnSelectStep<Key, Value, Cause> {
-	if (context.disabled || context.readOnly) return brnSelectIgnored(state);
-	const wanted: Live<Key, Value> = { ...state, itemsWanted: true };
-	const keep = keepChanged<Key, Value, Cause>(state, wanted, context);
-	if (state.value.kind === 'multiple') return brnSelectStepped(wanted, keep);
-	const mounts = state.kind === 'closed' && !state.itemsWanted && context.itemsMounted === 'on-focus';
-	if (mounts) return brnSelectStepped({ ...wanted, autofill: event.text }, keep);
-	return brnSelectStepped(wanted, [...keep, ...autofillMatched(wanted, event.text, event.cause, context)]);
-}
-
-function autofillMatched<Key, Value, Cause>(
-	state: Live<Key, Value>,
-	text: string,
-	cause: Cause | null,
-	context: BrnSelectContext<Value>,
-): readonly BrnSelectCommand<Key, Value, Cause>[] {
-	const match = brnSelectAutofillMatch(state.entries, text, context);
-	if (match === null || state.value.kind === 'multiple' || context.disabled || context.readOnly) return [];
-	const value = { kind: 'single', value: match.value } as const;
-	return [{ type: 'propose-change', value, reason: 'none', cause, toggled: null }];
-}
-
-function popupMounted<Key, Value, Cause>(
-	state: Live<Key, Value>,
-	context: BrnSelectContext<Value>,
-): BrnSelectStep<Key, Value, Cause> {
-	if (state.autofill === null) return brnSelectIgnored(state);
-	return brnSelectStepped(
-		{ ...state, autofill: null },
-		autofillMatched<Key, Value, Cause>(state, state.autofill, null, context),
-	);
 }
 
 function focusLeft<Key, Value, Cause>(state: Live<Key, Value>): BrnSelectStep<Key, Value, Cause> {
@@ -175,8 +132,7 @@ function live<Key, Value, Cause>(
 			return whenOpen(state, (open) => brnSelectStepped({ ...open, guard: BRN_SELECT_UNGUARDED }));
 		}
 		case 'trigger-focused': {
-			const wanted = { ...state, itemsWanted: true };
-			return brnSelectStepped(wanted, keepChanged<Key, Value, Cause>(state, wanted, context));
+			return brnSelectTriggerFocused(state, context);
 		}
 		case 'focus-left': {
 			return focusLeft(state);
@@ -216,15 +172,13 @@ function live<Key, Value, Cause>(
 			return whenOpen(state, (open) => brnSelectScrollTicked(open, event, context));
 		}
 		case 'autofilled': {
-			return autofilled(state, event, context);
+			return brnSelectAutofilled(state, event, context);
 		}
 		case 'popup-mounted': {
-			return popupMounted(state, context);
+			return brnSelectPopupMounted(state, context);
 		}
 		case 'items-mounted-input': {
-			return brnSelectStepped(state, [
-				{ type: 'keep-items-mounted', keep: brnSelectKeepsItemsMounted(state, context) },
-			]);
+			return brnSelectItemsMountedInput(state, context);
 		}
 		case 'hidden-input-focused': {
 			return brnSelectStepped(state, [{ type: 'focus-trigger' }], true);

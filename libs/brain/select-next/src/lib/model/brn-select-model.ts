@@ -77,6 +77,7 @@ export interface BrnSelectContext<Value> {
 	readonly highlightItemOnHover: boolean;
 	readonly alignItemWithTrigger: boolean;
 	readonly itemsMounted: BrnSelectItemsMounted;
+	readonly popupMounted: boolean;
 	readonly openInput: BrnPressInput | null;
 	readonly isItemEqualToValue: (item: Value, value: Value) => boolean;
 	readonly itemToStringValue: (value: Value) => string;
@@ -93,9 +94,16 @@ export interface BrnSelectBase<Key, Value> {
 	readonly value: BrnSelectedValue<Value>;
 	readonly initial: Value | null;
 	readonly typeahead: BrnTypeaheadState;
-	readonly itemsWanted: boolean;
-	readonly autofill: string | null;
 	readonly opening: BrnOpenHighlight;
+}
+
+export type BrnSelectItemsPhase =
+	| { readonly kind: 'unwanted' }
+	| { readonly kind: 'mounting'; readonly autofill: string }
+	| { readonly kind: 'wanted' };
+
+export interface BrnSelectClosedFields<Key, Value> extends BrnSelectBase<Key, Value> {
+	readonly items: BrnSelectItemsPhase;
 }
 
 export interface BrnSelectOpenFields<Key, Value> extends BrnSelectBase<Key, Value> {
@@ -117,11 +125,12 @@ export interface BrnSelectClosingFields<Key, Value> extends BrnSelectBase<Key, V
 }
 
 export type BrnSelectState<Key, Value> =
-	| ({ readonly kind: 'closed' } & BrnSelectBase<Key, Value>)
+	| ({ readonly kind: 'closed' } & BrnSelectClosedFields<Key, Value>)
 	| ({ readonly kind: 'open' } & BrnSelectOpenFields<Key, Value>)
 	| ({ readonly kind: 'closing' } & BrnSelectClosingFields<Key, Value>)
 	| { readonly kind: 'destroyed' };
 
+export type BrnSelectClosed<Key, Value> = Extract<BrnSelectState<Key, Value>, { readonly kind: 'closed' }>;
 export type BrnSelectOpen<Key, Value> = Extract<BrnSelectState<Key, Value>, { readonly kind: 'open' }>;
 export type BrnSelectLive<Key, Value> = Exclude<BrnSelectState<Key, Value>, { readonly kind: 'destroyed' }>;
 
@@ -223,8 +232,7 @@ export function brnInitialSelectState<Key, Value>(value: BrnSelectedValue<Value>
 		value,
 		initial,
 		typeahead: BRN_TYPEAHEAD_IDLE,
-		itemsWanted: false,
-		autofill: null,
+		items: { kind: 'unwanted' },
 		opening: 'none',
 	};
 }

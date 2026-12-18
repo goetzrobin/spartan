@@ -168,6 +168,7 @@ export class BrnSelectStore implements BrnFormControlGovernor<unknown> {
 			highlightItemOnHover: this._options.highlightItemOnHover(),
 			alignItemWithTrigger: false,
 			itemsMounted: this._options.itemsMounted(),
+			popupMounted: this.popover.mounted(),
 			openInput: this.openInput(),
 			isItemEqualToValue: equal ?? Object.is,
 			itemToStringValue: (value) => brnSelectStringValue(value, this._options.itemToStringValue()),

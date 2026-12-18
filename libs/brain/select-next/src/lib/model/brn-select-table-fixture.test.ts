@@ -23,7 +23,14 @@ export type Event = BrnSelectEvent<Key, Value, Cause>;
 export type Step = BrnSelectStep<Key, Value, Cause>;
 export type Command = BrnSelectCommand<Key, Value, Cause>;
 export type Context = BrnSelectContext<Value>;
-export type Row = State['kind'] | 'open/ready' | 'open/scrolling' | 'open/multiple' | 'open/activating';
+export type Row =
+	| State['kind']
+	| 'closed/mounting'
+	| 'closed/wanted'
+	| 'open/ready'
+	| 'open/scrolling'
+	| 'open/multiple'
+	| 'open/activating';
 
 export const CONTEXT: Context = {
 	disabled: false,
@@ -32,6 +39,7 @@ export const CONTEXT: Context = {
 	highlightItemOnHover: true,
 	alignItemWithTrigger: true,
 	itemsMounted: 'on-focus',
+	popupMounted: false,
 	openInput: 'mouse',
 	isItemEqualToValue: (item, value) => Object.is(item, value),
 	itemToStringValue: (value) => value,
@@ -134,6 +142,8 @@ const activating = after(opened(multiple('banana')), [
 
 export const starts: Record<Row, State> = {
 	closed: listed(single('banana')),
+	'closed/mounting': after(listed(single('banana')), [{ type: 'autofilled', text: 'Apple', cause: 'change' }]),
+	'closed/wanted': after(listed(single('banana')), [{ type: 'trigger-focused' }]),
 	open,
 	'open/ready': ready,
 	'open/scrolling': after(ready, [{ type: 'arrow-hovered', direction: 'down', moved: true }]),
@@ -238,10 +248,12 @@ export const columns = {
 	'popup-aligned': sent({ type: 'popup-aligned' }),
 	'alignment-refused': sent({ type: 'alignment-refused' }),
 	autofilled: sent({ type: 'autofilled', text: 'CHERRY', cause: 'change' }),
+	'autofilled/mounted': sent({ type: 'autofilled', text: 'CHERRY', cause: 'change' }, { popupMounted: true }),
 	'autofilled/on-open': sent({ type: 'autofilled', text: 'CHERRY', cause: 'change' }, { itemsMounted: 'on-open' }),
 	'popup-mounted': sent({ type: 'popup-mounted' }),
 	'items-mounted-input': sent({ type: 'items-mounted-input' }),
 	'items-mounted-input/always': sent({ type: 'items-mounted-input' }, { itemsMounted: 'always' }),
+	'items-mounted-input/on-open': sent({ type: 'items-mounted-input' }, { itemsMounted: 'on-open' }),
 	'trigger-focused/on-open': sent({ type: 'trigger-focused' }, { itemsMounted: 'on-open' }),
 	'hidden-input-focused': sent({ type: 'hidden-input-focused' }),
 	destroyed: sent({ type: 'destroyed' }),
@@ -306,9 +318,9 @@ export const columnsByType = {
 	'scroll-tick-elapsed': ['scroll-tick-elapsed', 'scroll-tick-elapsed/edge', 'scroll-tick-elapsed/no-scroller'],
 	'popup-aligned': ['popup-aligned'],
 	'alignment-refused': ['alignment-refused'],
-	autofilled: ['autofilled', 'autofilled/on-open'],
+	autofilled: ['autofilled', 'autofilled/mounted', 'autofilled/on-open'],
 	'popup-mounted': ['popup-mounted'],
-	'items-mounted-input': ['items-mounted-input', 'items-mounted-input/always'],
+	'items-mounted-input': ['items-mounted-input', 'items-mounted-input/always', 'items-mounted-input/on-open'],
 	'hidden-input-focused': ['hidden-input-focused'],
 	destroyed: ['destroyed'],
 } satisfies { readonly [Type in Event['type']]: readonly ColumnName[] };
@@ -332,6 +344,10 @@ function flags(pairs: readonly (readonly [boolean, string])[]): string {
 	return pairs.flatMap(([on, name]) => (on ? [name] : [])).join(' ');
 }
 
+function pendingAutofill(state: State): string {
+	return state.kind === 'closed' && state.items.kind === 'mounting' ? state.items.autofill : '';
+}
+
 export function describeState(state: State, context: Context = CONTEXT): string {
 	if (state.kind === 'destroyed') return 'destroyed';
 	const base = [
@@ -340,8 +356,8 @@ export function describeState(state: State, context: Context = CONTEXT): string 
 		`anchor=${brnSelectAnchor(state, context) ?? '-'}`,
 		`[${state.entries.map((item) => item.key).join(' ')}]`,
 		flags([
-			[state.itemsWanted, 'wanted'],
-			[state.autofill !== null, `autofill="${state.autofill ?? ''}"`],
+			[state.kind !== 'closed' || state.items.kind === 'wanted', 'wanted'],
+			[state.kind === 'closed' && state.items.kind === 'mounting', `mounting="${pendingAutofill(state)}"`],
 			[state.opening !== 'none', `opening=${state.opening}`],
 			[state.typeahead.text !== '', `typing="${state.typeahead.text}"`],
 		]),
@@ -413,6 +429,7 @@ export function describeCommands(commands: readonly Command[]): string {
 }
 
 export function rowOf(state: State): Row {
+	if (state.kind === 'closed') return state.items.kind === 'unwanted' ? 'closed' : `closed/${state.items.kind}`;
 	if (state.kind !== 'open') return state.kind;
 	if (state.activating !== null) return 'open/activating';
 	if (state.value.kind === 'multiple') return 'open/multiple';
