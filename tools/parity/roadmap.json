@@ -184,8 +184,9 @@
 	},
 	{
 		"primitive": "Slider",
-		"state": "existing tests only",
-		"inventory": "slider"
+		"state": "rewritten (slider-next), unmerged",
+		"inventory": "slider-next",
+		"notes": "Rewritten as slider-next on the explicit-state model and the shared form control; the 1.x slider is untouched. Each thumb renders a hidden range input, as Base UI, so the slider submits and validates natively. Open: change reasons on valueChange and drag outputs (engine and owner decisions), touch-event fallbacks, and the 1.x-only features (draggable range, ticks, inverted)."
 	},
 	{
 		"primitive": "Toggle",

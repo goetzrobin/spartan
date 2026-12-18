@@ -1571,6 +1571,38 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 		args: [],
 	},
 	'sheet/default': { description: null, notes: null, args: [{ key: 'side', value: "'left'" }] },
+	'slider-next/default': {
+		description: 'One thumb, labelled by a heading.',
+		notes: {
+			try: 'Press the track, drag the thumb, or Tab to it and use the arrow keys, Page Up, Page Down, Home and End.',
+			expect: 'The thumb follows the pointer and the keys, in steps of 1, between 0 and 100.',
+		},
+		args: [],
+	},
+	'slider-next/disabled': {
+		description: 'A disabled slider.',
+		notes: {
+			try: 'Try to press, drag or Tab to the slider.',
+			expect: 'Nothing moves and the thumb cannot be focused.',
+		},
+		args: [],
+	},
+	'slider-next/range': {
+		description: 'Two thumbs; the indicator fills the range between them.',
+		notes: {
+			try: 'Drag either thumb, or Tab between them and use the arrow keys.',
+			expect: 'Each thumb announces its value as the start or the end of the range. A thumb pushes the other one.',
+		},
+		args: [],
+	},
+	'slider-next/vertical': {
+		description: 'A vertical slider.',
+		notes: {
+			try: 'Drag the thumb up and down, or use the up and down arrow keys.',
+			expect: 'Up raises the value; the indicator fills from the bottom.',
+		},
+		args: [],
+	},
 	'slider/default': {
 		description: null,
 		notes: null,

@@ -2938,6 +2938,34 @@
 			]
 		},
 		{
+			"id": "slider-next--default",
+			"route": "/test/slider-next/default",
+			"source": "apps/ui-stories/stories/slider-next.stories.ts",
+			"story": "Default",
+			"args": []
+		},
+		{
+			"id": "slider-next--disabled",
+			"route": "/test/slider-next/disabled",
+			"source": "apps/ui-stories/stories/slider-next.stories.ts",
+			"story": "Disabled",
+			"args": []
+		},
+		{
+			"id": "slider-next--range",
+			"route": "/test/slider-next/range",
+			"source": "apps/ui-stories/stories/slider-next.stories.ts",
+			"story": "Range",
+			"args": []
+		},
+		{
+			"id": "slider-next--vertical",
+			"route": "/test/slider-next/vertical",
+			"source": "apps/ui-stories/stories/slider-next.stories.ts",
+			"story": "Vertical",
+			"args": []
+		},
+		{
 			"id": "sonner--default",
 			"route": "/test/sonner/default",
 			"source": "apps/ui-stories/stories/sonner.stories.ts",
