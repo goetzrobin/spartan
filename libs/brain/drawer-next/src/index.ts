@@ -9,6 +9,7 @@ import {
 	BrnDrawerTitle,
 	BrnDrawerTrigger,
 } from './lib/brn-drawer-parts';
+import { BrnDrawerIndent, BrnDrawerIndentBackground, BrnDrawerProvider } from './lib/brn-drawer-provider';
 import { BrnDrawerViewport } from './lib/brn-drawer-viewport';
 
 export {
@@ -29,6 +30,15 @@ export {
 	BrnDrawerTrigger,
 } from './lib/brn-drawer-parts';
 export {
+	BRN_DRAWER_PROVIDER,
+	BrnDrawerIndent,
+	BrnDrawerIndentBackground,
+	BrnDrawerProvider,
+	type BrnDrawerOpenChange,
+	type BrnDrawerProviderRef,
+	type BrnDrawerVisualSource,
+} from './lib/brn-drawer-provider';
+export {
 	BRN_DRAWER_ROOT,
 	type BrnDrawerRootRef,
 	type BrnDrawerSnapPointChangeDetails,
@@ -41,6 +51,7 @@ export * from './lib/model/brn-drawer-gesture';
 export * from './lib/model/brn-drawer-model';
 export * from './lib/model/brn-drawer-nesting';
 export * from './lib/model/brn-drawer-program';
+export * from './lib/model/brn-drawer-provider';
 export * from './lib/model/brn-drawer-release';
 export * from './lib/model/brn-drawer-snap-points';
 export * from './lib/model/brn-drawer-steps';
@@ -56,4 +67,7 @@ export const BrnDrawerImports = [
 	BrnDrawerClose,
 	BrnDrawerTitle,
 	BrnDrawerDescription,
+	BrnDrawerProvider,
+	BrnDrawerIndent,
+	BrnDrawerIndentBackground,
 ] as const;

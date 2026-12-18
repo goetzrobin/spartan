@@ -14,6 +14,7 @@ import {
 import { brnProgram } from '@spartan-ng/brain/core';
 import { BrnDialog } from '@spartan-ng/brain/dialog-next';
 import { BrnPopover } from '@spartan-ng/brain/popover-next';
+import { BRN_DRAWER_PROVIDER, type BrnDrawerVisualSource } from './brn-drawer-provider';
 import { brnRunDrawerCommand } from './brn-drawer-runner';
 import {
 	BRN_DRAWER_ROOT,
@@ -53,6 +54,7 @@ import {
 	brnInitialDrawerProgramState,
 	nextBrnDrawerProgramState,
 } from './model/brn-drawer-program';
+import { brnDrawerOwnVisual } from './model/brn-drawer-provider';
 import type { BrnDrawerSnapPoint } from './model/brn-drawer-snap-points';
 
 const BRN_DRAWER_UNSET_CONTEXT: BrnDrawerContext = {
@@ -78,10 +80,11 @@ function changedLater(change: SimpleChange | undefined): boolean {
 		},
 	],
 })
-export class BrnDrawer implements OnChanges, OnInit, OnDestroy, BrnDrawerRootRef {
+export class BrnDrawer implements OnChanges, OnInit, OnDestroy, BrnDrawerRootRef, BrnDrawerVisualSource {
 	private readonly _dialog = inject(BrnDialog);
 	private readonly _popover = inject(BrnPopover);
 	private readonly _parent = inject(BRN_DRAWER_ROOT, { skipSelf: true, optional: true });
+	private readonly _provider = inject(BRN_DRAWER_PROVIDER, { optional: true });
 	private readonly _nesting = brnProgram<
 		BrnDrawerNestingState<BrnDrawerRootRef>,
 		BrnDrawerNestingEvent<BrnDrawerRootRef>,
@@ -150,6 +153,7 @@ export class BrnDrawer implements OnChanges, OnInit, OnDestroy, BrnDrawerRootRef
 	public readonly snapPointOffset = computed(() => brnDrawerSignedSnapPointOffset(this.state(), this.context()));
 	public readonly swipeProgress = computed(() => brnDrawerSwipeProgress(this.state(), this.context()));
 	public readonly swipeDismissed = computed(() => brnDrawerSwipeDismissed(this.state()));
+	public readonly visual = computed(() => brnDrawerOwnVisual(this.state(), this.context(), this.nested));
 	public readonly swipeStrength = computed(() => brnDrawerSwipeStrength(this.state()));
 
 	constructor() {
@@ -159,11 +163,13 @@ export class BrnDrawer implements OnChanges, OnInit, OnDestroy, BrnDrawerRootRef
 				switch (announcement.type) {
 					case 'announce-opened': {
 						this._parent?.nestedDrawerChanged(this, 'opened');
+						this._provider?.drawerChanged(this, 'opened');
 						this.send({ type: 'opened' });
 						return;
 					}
 					case 'announce-closed': {
 						this._parent?.nestedDrawerChanged(this, 'closed');
+						this._provider?.drawerChanged(this, 'closed');
 						this.send({ type: 'closed', reason: this._popover.api.reason() ?? 'none' });
 						return;
 					}
@@ -188,7 +194,6 @@ export class BrnDrawer implements OnChanges, OnInit, OnDestroy, BrnDrawerRootRef
 	}
 
 	ngOnDestroy(): void {
-		this._parent?.nestedDrawerChanged(this, 'closed');
 		this.send({ type: 'destroyed' });
 	}
 

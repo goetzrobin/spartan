@@ -110,12 +110,12 @@ The unit tests of the two snap point helpers: the damping of a drag past the ope
 
 The provider tracks every open drawer so that `Drawer.Indent` and `Drawer.IndentBackground` can scale the page behind them. Spartan has none of the three parts.
 
-1. `drw-49` **stays active until every open drawer is closed or removed** (browser; missing feature)
-2. `drw-50` **ignores redundant registry updates without disturbing active state** (browser; missing feature)
+1. `drw-49` **stays active until every open drawer is closed or removed** (browser)
+2. `drw-50` **ignores redundant registry updates without disturbing active state** (browser)
 3. `drw-51` **releases closed drawers once they are removed** (browser; missing feature)
    Base UI forces garbage collection, so it runs only in jsdom. The Angular counterpart is that the provider keeps no reference to a removed drawer.
-4. `drw-52` **synchronizes and restores visual state on Drawer.Indent** (browser; missing feature)
-5. `drw-53` **allows indent parts to render without a provider** (browser; missing feature)
+4. `drw-52` **synchronizes and restores visual state on Drawer.Indent** (browser)
+5. `drw-53` **allows indent parts to render without a provider** (browser)
 
 ## DrawerPopup.test.tsx
 
@@ -153,11 +153,11 @@ The provider tracks every open drawer so that `Drawer.Indent` and `Drawer.Indent
 
 ## DrawerIndent.test.tsx
 
-1. `drw-72` **sets data-active when any drawer is open** (browser; missing feature)
+1. `drw-72` **sets data-active when any drawer is open** (browser)
 
 ## DrawerIndentBackground.test.tsx
 
-1. `drw-73` **sets data-active when any drawer is open** (browser; missing feature)
+1. `drw-73` **sets data-active when any drawer is open** (browser)
 
 ## DrawerSwipeArea.test.tsx
 
