@@ -20593,7 +20593,13 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
       },
       "BrnSliderLabel": {
         "exportAs": "brnSliderLabel",
-        "inputs": [],
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | undefined",
+          },
+        ],
         "models": [],
         "outputs": [],
         "selector": "[brnSliderLabel]",
@@ -20700,6 +20706,10 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
         "models": [],
         "outputs": [
           {
+            "name": "valueChangeDetails",
+            "type": "BrnSliderChangeDetails",
+          },
+          {
             "name": "valueCommitted",
             "type": "BrnSliderNumericValue",
           },
@@ -20710,10 +20720,6 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "valueChange",
             "type": "Value",
-          },
-          {
-            "name": "valueChangeDetails",
-            "type": "BrnFormControlChangeDetails<Value>",
           },
           {
             "name": "touched",
@@ -20808,7 +20814,12 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "getAriaLabel",
             "required": false,
-            "type": "((index: number) => string) | undefined",
+            "type": "BrnSliderThumbLabelFn | undefined",
+          },
+          {
+            "name": "getAriaValueText",
+            "required": false,
+            "type": "BrnSliderThumbValueTextFn | undefined",
           },
           {
             "name": "id",
@@ -20909,6 +20920,10 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
         "models": [],
         "outputs": [
           {
+            "name": "valueChangeDetails",
+            "type": "BrnSliderChangeDetails",
+          },
+          {
             "name": "valueCommitted",
             "type": "BrnSliderNumericValue",
           },
@@ -20919,10 +20934,6 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "valueChange",
             "type": "Value",
-          },
-          {
-            "name": "valueChangeDetails",
-            "type": "BrnFormControlChangeDetails<Value>",
           },
           {
             "name": "touched",

@@ -16,24 +16,28 @@ The slider is `brnSliderRoot` with the parts `brnSliderLabel`, `brnSliderValue`,
 takes presses), `brnSliderTrack`, `brnSliderIndicator` and `brnSliderThumb`, the Base UI names. Each thumb renders a
 visually hidden `input type="range"`: it takes the focus and carries the slider role, `aria-valuenow`, `min`, `max`,
 `step`, `aria-valuetext`, `name` and `form`, so the slider submits and validates natively. The value is a number for one
-thumb and a number[] for a range (`value` controlled, `defaultValue` the start value), `valueChange` and
-`valueChangeDetails` (cancelable) come from the form control, `valueCommitted` and `valueCommittedDetails` (with the
-reason) end an interaction. Inputs: `min`, `max`, `step`, `largeStep`, `minStepsBetweenValues`, `orientation`,
+thumb and a number[] for a range (`value` controlled, `defaultValue` the start value), `valueChange` comes from
+the form control, `valueChangeDetails` (cancelable, with Base UI's `reason` and `activeThumbIndex`) asks before each change
+and reports the start of a drag (`track-press`, then `drag`), `valueCommitted` and `valueCommittedDetails` (with the
+reason) end an interaction. There are no `dragStart` / `dragEnd` outputs (owner decision). Inputs: `min`, `max`, `step`, `largeStep`, `minStepsBetweenValues`, `orientation`,
 `thumbAlignment`, `thumbCollisionBehavior`, `format`, `locale`, `dir`, `disabled`, `name`, `form`, `id`,
 `aria-labelledby` and `aria-describedby`; a thumb takes `disabled`, `tabIndex`, `getAriaLabel`, `getAriaValueText` and
 the aria attributes.
 
 ## The model
 
-`src/lib/model/`: the state is `live` (the thumbs in DOM order with their measured size, the control size, whether a
-label part is rendered, the active and the last used thumb, and the gesture) or `destroyed`. The gesture is `idle` or
+`src/lib/model/`: the state is `live` (the thumbs in DOM order with their measured width and height, the control's, whether a
+label part is rendered and its custom id, the active and the last used thumb, the gesture and the open question) or `destroyed`. The gesture is `idle` or
 `pressed` (pointer id, thumb index, grab offset, inset size, the values at the press, the last applied value and its
-reason). The value itself is the form control's, passed in the context, so no fact is stored twice. Events are what the
+reason). The question is `quiet` or `asking` (the proposal that `valueChangeDetails` announced and whether it was
+canceled). The value itself is the form control's, passed in the context, so no fact is stored twice. Events are what the
 directives observe (`control-pressed`, `pointer-moved`, `pointer-released`, `pointer-cancelled`, `thumb-key-pressed`,
 `thumb-input-changed`, `thumb-focused`, `thumb-blurred`, `thumb-disabled-changed`, `thumb-registered`,
 `thumb-unregistered`, `thumb-resized`, `control-resized`, `label-registered`, `label-unregistered`, `label-clicked`,
-`change-settled`, `destroyed`); `BrnSliderOutsideEvent` is `never`. Commands propose a change to the form control,
-commit, focus or refocus a thumb, release the field focus, capture or release the pointer, and prevent a default or stop
+`disabled-changed` (the form control's disabled relay: the slider root is its governor), `change-cancelled`,
+`change-answered`, `change-settled`, `destroyed`); `BrnSliderOutsideEvent` is `never`. Commands ask
+before a change, propose a change to the form control,
+commit, focus, refocus or blur a thumb, release the field focus, capture or release the pointer, watch the pressed pointer on the document (listeners that end with the gesture), and prevent a default or stop
 a propagation. `model/brn-slider-transition-table.spec.ts` has one outcome for every state and event pair, and
 `model/brn-slider-numbers.spec.ts` ports Base UI's rounding, push and collision helper tests.
 
@@ -82,9 +86,11 @@ A family (`it.each`, `describe.each`) is one line. The Base UI keyboard tests ru
    control.
 10. `sld-10` **degrades safely when a custom render function drops the control ref** (react-only: render function and ref)
 11. `sld-11` **handles touch interactions that originate on a text node** (browser; covered)
-    control.
+    control. Upstream fires `touchstart` / `touchmove` / `touchend`; the slider listens to pointer events only (browsers fire them for
+    touch too), so the port fires the same gesture as pointer events with `pointerType: 'touch'`.
 12. `sld-12` **ignores touch interactions when no thumbs are composed** (browser; covered)
-    control.
+    control. Upstream fires `touchstart` / `touchmove` / `touchend`; the slider listens to pointer events only (browsers fire them for
+    touch too), so the port fires the same gesture as pointer events with `pointerType: 'touch'`.
 13. `sld-13` **ignores %s from another finger during a touch drag** (browser; covered)
     control.
 14. `sld-14` **ends a cancelled %s drag after disabling and re-enabling during a touch drag** (browser; covered)
@@ -119,10 +125,12 @@ A family (`it.each`, `describe.each`) is one line. The Base UI keyboard tests ru
    label.
 4. `sld-25` **focuses a thumb in the light DOM from a label in a shadow root** (browser; covered)
    label.
-5. `sld-26` **does not throw when the label is clicked in a detached React root** (react-only: detached React root)
+5. `sld-26` **does not throw when the label is clicked in a detached React root** (browser; covered)
+   label. The rendered slider is moved into a detached element before the click.
 6. `sld-27` **does nothing when a Field slider has no thumb to focus** (browser; covered)
    label.
-7. `sld-28` **labels the thumb with the id of the render element** (react-only: render prop)
+7. `sld-28` **labels the thumb with the id of the render element** (browser; covered)
+   label. The label part takes an `id` input; React's render element is the host element.
 8. `sld-29` **does not reference a missing id when the render element removes it** (react-only: render prop)
 
 ## SliderRoot.test.tsx
@@ -161,7 +169,8 @@ A family (`it.each`, `describe.each`) is one line. The Base UI keyboard tests ru
 5. `sld-42` **does not drag a thumb disabled via the `disabled` prop** (browser; covered)
    root.
 6. `sld-43` **does not drag a disabled thumb with touch events** (browser; covered)
-   root.
+   root. Upstream fires `touchstart` / `touchmove` / `touchend`; the slider listens to pointer events only (browsers fire them for
+   touch too), so the port fires the same gesture as pointer events with `pointerType: 'touch'`.
 7. `sld-44` **does not change a single disabled thumb when pressing the track** (browser; covered)
    root.
 8. `sld-45` **does not select a disabled thumb when pressing the track** (browser; covered)
@@ -173,7 +182,10 @@ A family (`it.each`, `describe.each`) is one line. The Base UI keyboard tests ru
    root.
 2. `sld-47` **sets the data-orientation attribute** (browser; covered)
    root.
-3. `sld-48` **does not set the orientation via appearance for WebKit browsers** (react-only: style of the hidden range input)
+3. `sld-48` **does not set the orientation via appearance for WebKit browsers** (browser; gap)
+   gap. Upstream root/SliderRoot.test.tsx:512 runs only in WebKit. The browser project runs Chromium only, where
+   `slider-vertical` is no longer a valid appearance, so a port could not fail. Our vertical input sets only `writing-mode`.
+   Proposal: a WebKit instance in the browser project, then port it.
 4. `sld-49` **should report the right position** (browser; covered)
    root.
 
@@ -253,17 +265,22 @@ A family (`it.each`, `describe.each`) is one line. The Base UI keyboard tests ru
 1. `sld-77` **should call handlers** (browser; covered)
    commit. Upstream also asserts `activeThumbIndex` on the change details; the shared form-control details have no such property (see sld-92).
 2. `sld-78` **should support touch events** (browser; covered)
-   commit.
+   commit. Upstream fires `touchstart` / `touchmove` / `touchend`; the slider listens to pointer events only (browsers fire them for
+   touch too), so the port fires the same gesture as pointer events with `pointerType: 'touch'`.
 3. `sld-79` **should only listen to changes from the same touchpoint** (browser; covered)
-   commit.
+   commit. Upstream fires `touchstart` / `touchmove` / `touchend`; the slider listens to pointer events only (browsers fire them for
+   touch too), so the port fires the same gesture as pointer events with `pointerType: 'touch'`.
 4. `sld-80` **does not call onValueCommitted on outside taps after a touch interaction** (browser; covered)
-   commit.
-5. `sld-81` **removes the document touchend listener after a touch interaction** (browser; not applicable)
-   Ours adds no document listener; pointer capture keeps the drag on the thumb or track.
+   commit. Upstream fires `touchstart` / `touchmove` / `touchend`; the slider listens to pointer events only (browsers fire them for
+   touch too), so the port fires the same gesture as pointer events with `pointerType: 'touch'`.
+5. `sld-81` **removes the document touchend listener after a touch interaction** (browser; covered)
+   commit. Ours listens to pointer events, also for touch: the document `pointerup` listener added at the press is removed
+   (its abort signal fires) when the gesture ends.
 6. `sld-82` **should hedge against a dropped mouseup event** (browser; covered)
    commit.
 7. `sld-83` **should focus the slider when touching** (browser; covered)
-   commit.
+   commit. Upstream fires `touchstart` / `touchmove` / `touchend`; the slider listens to pointer events only (browsers fire them for
+   touch too), so the port fires the same gesture as pointer events with `pointerType: 'touch'`.
 8. `sld-84` **should focus the slider when dragging** (browser; covered)
    commit.
 9. `sld-85` **should not override the event.target on touch events** (react-only: React synthetic events)
@@ -284,18 +301,18 @@ A family (`it.each`, `describe.each`) is one line. The Base UI keyboard tests ru
    commit.
 3. `sld-91` **should not react to right clicks** (browser; covered)
    commit.
-4. `sld-92` **provides the change reason for input events** (browser; missing feature)
-   missing feature. Upstream asserts `details.reason` (`input-change`) and `activeThumbIndex` on `onValueChange`. The change details come from the shared form control (`BrnFormControlChangeDetails`, whose reason is always `none`). The reason is on `valueCommittedDetails`. Proposal: an engine change in form-control-next so a control can add its own reason and properties.
-5. `sld-93` **provides the change reason for keyboard interactions** (browser; missing feature)
-   missing feature, see sld-92 (reason `keyboard`).
+4. `sld-92` **provides the change reason for input events** (browser; covered)
+   commit. `valueChangeDetails` is the slider's own output: `reason` (`input-change`, `track-press`, `drag`, `keyboard`) and `activeThumbIndex`, cancelable, before the value goes to the form control.
+5. `sld-93` **provides the change reason for keyboard interactions** (browser; covered)
+   commit.
 6. `sld-94` **shows :focus-visible after keyboard interaction following a pointer press** (browser; covered)
    keyboard.
-7. `sld-95` **provides the change reason for track presses** (browser; missing feature)
-   missing feature, see sld-92 (reason `track-press`).
+7. `sld-95` **provides the change reason for track presses** (browser; covered)
+   commit.
 8. `sld-96` **drags the intended thumb when 3 thumbs are present** (browser; covered)
-   commit. Upstream also asserts `activeThumbIndex` (see sld-92); the port asserts the values.
+   commit.
 9. `sld-97` **keeps focus and the active index on the logical thumb after a swap from a %s** (browser; covered)
-   commit. Upstream also asserts `activeThumbIndex` (see sld-92); the port asserts the values and the focus.
+   commit.
 10. `sld-98` **keeps the original pressed thumb after a canceled swap and commits the next accepted move** (browser; covered)
     commit. Upstream also asserts `activeThumbIndex` (see sld-92).
 11. `sld-99` **should fire only when the value changes** (browser; covered)
@@ -453,7 +470,9 @@ A family (`it.each`, `describe.each`) is one line. The Base UI keyboard tests ru
    thumb. Upstream title: "forwards $attr to the input"; aria-label, aria-labelledby, aria-describedby and aria-valuetext reach the input.
 2. `sld-166` **prefers getAriaValueText over a direct aria-valuetext prop** (browser; covered)
    thumb.
-3. `sld-167` **formats aria-valuetext with en-US until hydrated, then with the runtime locale** (react-only: React SSR hydration)
+3. `sld-167` **formats aria-valuetext with en-US until hydrated, then with the runtime locale** (server, browser; covered)
+   server, hydration (`brn-slider.hydration.spec.ts`). The server spec renders with the runtime locale set to `de-DE` and gets
+   `en-US`; the hydration spec hydrates that markup and gets `de-DE`.
 
 ### prop: onKeyDown
 
@@ -482,7 +501,8 @@ A family (`it.each`, `describe.each`) is one line. The Base UI keyboard tests ru
 
 ### change
 
-1. `sld-178` **handles change events** (react-only: change events of the hidden range input)
+1. `sld-178` **handles change events** (browser; covered)
+   thumb. React's `onChange` of the range input is the DOM `input` event, which the test dispatches.
 2. `sld-179` **does not change the value beyond min and max** (browser; covered)
    thumb.
 3. `sld-180` **handles non-integer values** (browser; covered)
@@ -490,20 +510,22 @@ A family (`it.each`, `describe.each`) is one line. The Base UI keyboard tests ru
 
 ### prop: tabIndex
 
-1. `sld-181` **does not apply tabIndex to the thumb element by default** (browser; not applicable)
-   Our thumb is the focusable element, so it has `tabindex="0"`.
+1. `sld-181` **does not apply tabIndex to the thumb element by default** (browser; covered)
+   thumb.
 2. `sld-182` **can be removed from the tab sequence** (browser; covered)
    thumb.
 
 ### prop: children
 
-1. `sld-183` **renders the nested input as a sibling to children** (react-only: the hidden input and React children)
+1. `sld-183` **renders the nested input as a sibling to children** (browser; covered)
+   thumb.
 2. `sld-184` **renders the nested input when using the short form render prop** (react-only: render prop)
 3. `sld-185` **renders the nested input when using the long form render prop** (react-only: render prop)
 
 ### prop: inputRef
 
-1. `sld-186` **can focus the input element** (react-only: `inputRef`)
+1. `sld-186` **can focus the input element** (browser; covered)
+   thumb. `inputRef` is the thumb's public `input` view query.
 
 ### grab offset and stacking
 
@@ -562,12 +584,17 @@ A family (`it.each`, `describe.each`) is one line. The Base UI keyboard tests ru
 
 ### server-side rendering
 
-1. `sld-209` **single thumb on the server** (server; covered)
+1. `sld-209` **single thumb on the server** (server, browser; covered)
+   server, hydration. Upstream reads the computed `left` (30px in a 100px control); the hydration spec reads it from the
+   served markup before Angular runs.
+2. `sld-210` **renders the inline pre-hydration script for edge-aligned thumbs** (server; covered)
+   server. On the server the control appends the script (with the `CSP_NONCE`) to its last thumb when the alignment is
+   `edge`; ng-sld-17 runs the served script in a browser.
+3. `sld-211` **renders a single pre-hydration script with the last thumb** (server; covered)
    server.
-2. `sld-210` **renders the inline pre-hydration script for edge-aligned thumbs** (react-only: React SSR script)
-3. `sld-211` **renders a single pre-hydration script with the last thumb** (react-only: React SSR script)
-4. `sld-212` **multiple thumbs on the server** (server; covered)
-   server.
+4. `sld-212` **multiple thumbs on the server** (server, browser; covered)
+   server, hydration. Upstream reads the computed `left` (30px in a 100px control); the hydration spec reads it from the
+   served markup before Angular runs.
 
 ## SliderTrack.test.tsx
 
@@ -589,8 +616,53 @@ A family (`it.each`, `describe.each`) is one line. The Base UI keyboard tests ru
 6. `sld-219` **recomputes the formatted output when the format option changes** (browser; covered)
    value.
 7. `sld-220` **accepts a render function** (react-only: render function)
-8. `sld-221` **hydrates directly inside Root without a mismatch, then uses the runtime locale** (react-only: React SSR hydration)
+8. `sld-221` **hydrates directly inside Root without a mismatch, then uses the runtime locale** (server, browser; covered)
+   server, hydration. The value part keeps its served node, Angular logs no error, and the text is in the runtime locale.
 9. `sld-222` **hydrates inside a Suspense boundary without a mismatch, then uses the runtime locale** (react-only: React Suspense)
+
+## utils/getPushedThumbValues.test.ts
+
+Model helper `brnSliderPushed`, spec `model/brn-slider-numbers.spec.ts`.
+
+1. `sld-223` **pushes the next thumb forward when moving past it** (model; covered)
+2. `sld-224` **ensures minimum distance between thumbs while pushing forward** (model; covered)
+3. `sld-225` **pushes previous thumbs backward when moving before them** (model; covered)
+4. `sld-226` **pushes multiple thumbs in sequence** (model; covered)
+5. `sld-227` **allows fractional minimum distances** (model; covered)
+6. `sld-228` **restores pushed thumbs towards their initial value when space allows** (model; covered)
+
+## utils/getSliderValue.test.ts
+
+Model helper `brnSliderInputValue`, spec `model/brn-slider-numbers.spec.ts`.
+
+1. `sld-229` **clamps a single value to the min/max range** (model; covered)
+2. `sld-230` **does not let a thumb cross a neighbour whose value is 0** (model; covered)
+3. `sld-231` **bounds a thumb between its real neighbours** (model; covered)
+4. `sld-232` **leaves the outer edges unbounded by missing neighbours** (model; covered)
+
+## utils/resolveThumbCollision.test.ts
+
+Model helper `brnSliderCollision`, spec `model/brn-slider-numbers.spec.ts`.
+
+1. `sld-233` **prevents thumbs from passing each other when behavior is "none"** (model; covered)
+2. `sld-234` **pushes thumbs forward without cling when behavior is "push"** (model; covered)
+3. `sld-235` **keeps pushed thumbs in place when moving backward in push mode** (model; covered)
+4. `sld-236` **swaps thumbs when behavior is "swap"** (model; covered)
+5. `sld-237` **maintains swap continuity with minimum steps when provided current and initial values** (model; covered)
+6. `sld-238` **does not swap before reaching neighbour value with minimum steps** (model; covered)
+7. `sld-239` **swaps once reaching the neighbour value with minimum steps** (model; covered)
+8. `sld-240` **does not swap backward before reaching neighbour value with minimum steps** (model; covered)
+9. `sld-241` **swaps backward once reaching the neighbour value with minimum steps** (model; covered)
+10. `sld-242` **does not move the clamped neighbour when swapping across with minimum steps** (model; covered)
+11. `sld-243` **uses current values when a controlled range grows during a swap interaction** (model; covered)
+12. `sld-244` **returns a scalar when the live values shrink to one item during an interaction** (model; covered)
+
+## utils/roundValueToStep.test.ts
+
+Model helper `brnSliderRoundToStep`, spec `model/brn-slider-numbers.spec.ts`.
+
+1. `sld-245` **preserves precision from the step origin** (model; covered)
+2. `sld-246` **preserves decimal precision for steps greater than one** (model; covered)
 
 # ng-primitives slider tests
 
@@ -734,7 +806,8 @@ A family (`it.each`, `describe.each`) is one line. The Base UI keyboard tests ru
 5. `ngsld-52` **range: should use touch focus origin when track is tapped** (browser; missing feature)
    missing feature. No focus origin: slider-next has no `@angular/cdk` FocusMonitor; a press focuses the thumb without focus-visible for every pointer type. Base UI has no focus origin either.
 6. `ngsld-53` **range: should prevent mousedown default to preserve thumb focus after track click** (browser; covered)
-   ngp range.
+   ngp range. The port presses the track before the `mousedown`, as a real click does: ours prevents it only after a press the
+   slider took (ng-sld-13); ng-primitives prevents every primary `mousedown`.
 7. `ngsld-54` **should respect step value when setting low value via pointer** (browser; covered)
    ngp range.
 8. `ngsld-55` **should respect step value when setting high value via pointer** (browser; covered)
@@ -949,7 +1022,7 @@ We have no `dragStart` or `dragEnd` outputs.
 11. `ngsld-138` **should allow arrow key interaction after clicking the track** (browser; covered)
     ngp.
 12. `ngsld-139` **should prevent mousedown default to preserve thumb focus after track click** (browser; covered)
-    ngp.
+    ngp. The port presses the track first, see ngsld-53.
 13. `ngsld-140` **should not focus the thumb when clicking the track while disabled** (browser; covered)
     ngp.
 14. `ngsld-141` **should respect step value when setting value via pointer** (browser; covered)
@@ -1080,6 +1153,23 @@ We have no `dragStart` or `dragEnd` outputs.
     open. A 1.x feature Base UI does not have (migration slider-1x:inverted). Owner decides.
 11. `ng-sld-11` **ticks are rendered when showTicks is set** (browser; gap)
     open. A 1.x feature Base UI does not have (migration slider-1x:ticks). Owner decides.
+12. `ng-sld-12` **a second press during a drag commits the first drag and releases its pointer** (browser; covered)
+    commit. Base UI starts the new press over the old one; ours ends the old gesture first, as `pointercancel` does.
+13. `ng-sld-13` **prevents the mousedown default only after a press the slider takes** (browser; covered)
+    commit. The control keeps the focus on the thumb by preventing `mousedown`, but only while the model holds a press.
+14. `ng-sld-14` **reads the direction of an rtl ancestor for both the layout and the pointer** (browser; covered)
+    root. The direction is the `dir` input (also bound as the `dir` attribute), then `BRN_TEXT_DIRECTION`, then the
+    direction measured on the root after the first render, then `ltr`; layout and interaction read the same one.
+15. `ng-sld-15` **keeps the focused thumb on top after an earlier thumb is removed** (browser; covered)
+    thumb. Removing a thumb shifts the stored active, last used and pressed thumb indexes.
+16. `ng-sld-16` **places an edge-aligned thumb by the size along the new orientation** (browser; covered)
+    thumb. The model keeps the measured width and height of the control and each thumb and picks one by the orientation.
+17. `ng-sld-17` **places and shows a served edge-aligned thumb before hydration** (browser; covered)
+    hydration. The served pre-hydration script gives the edge-aligned thumbs and the indicator their position and removes
+    `visibility: hidden` before Angular runs (review S6: `hlm-slider` is edge-aligned by default).
+18. `ng-sld-18` **a repeated press with the same pointer keeps one document watch** (browser; covered)
+    commit. A press by the pointer that already holds the gesture (a mouse after a lost `pointerup`) adds no second watch,
+    so each document event reaches the model once.
 
 ## 1.x
 

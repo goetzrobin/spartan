@@ -90,6 +90,7 @@ describe('BrnSliderControl (Base UI)', () => {
 		pointer('pointerdown', last, x(100));
 		pointer('pointermove', document.body, x(50));
 		expect(host.changes.at(-1)).toEqual([50, 100, 100]);
+		expect(host.details.at(-1)).toEqual(expect.objectContaining({ activeThumbIndex: 0, reason: 'drag' }));
 	});
 
 	it('clears the grabbed offset when swapping to a thumb that is not rendered [sld-5]', async () => {

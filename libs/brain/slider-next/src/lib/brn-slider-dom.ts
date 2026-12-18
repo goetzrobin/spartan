@@ -83,6 +83,11 @@ export function brnSliderActiveElement(element: HTMLElement): Element | null {
 	return root instanceof Document || root instanceof ShadowRoot ? root.activeElement : null;
 }
 
+export function brnSliderDirectionOf(element: HTMLElement): BrnTextDirection {
+	const view = element.ownerDocument.defaultView;
+	return view?.getComputedStyle(element).direction === 'rtl' ? 'rtl' : 'ltr';
+}
+
 export function brnSliderLookup(element: HTMLElement, id: string): HTMLElement | null {
 	const root = element.getRootNode();
 	return root instanceof Document || root instanceof ShadowRoot ? root.getElementById(id) : null;

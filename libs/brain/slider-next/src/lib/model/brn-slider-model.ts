@@ -1,13 +1,29 @@
-import type { BrnDecision, BrnPx, BrnTextDirection } from '@spartan-ng/brain/core';
+import type { BrnDecision, BrnOrientation, BrnPx, BrnTextDirection } from '@spartan-ng/brain/core';
 import type { BrnSliderThumbCollision } from './brn-slider-collision';
 import type { BrnSliderNumericValue } from './brn-slider-numbers';
 
 export type BrnSliderThumbAlignment = 'center' | 'edge' | 'edge-client-only';
-export type BrnSliderChangeOrigin = 'input-change' | 'track-press' | 'drag' | 'keyboard';
+export type BrnSliderChangeReason = 'input-change' | 'track-press' | 'drag' | 'keyboard';
+
+export interface BrnSliderProposal {
+	readonly value: BrnSliderNumericValue;
+	readonly reason: BrnSliderChangeReason;
+	readonly thumbIndex: number;
+	readonly swapped: boolean;
+}
+
+export type BrnSliderAsk =
+	| { readonly kind: 'quiet' }
+	| ({ readonly kind: 'asking'; readonly ask: number; readonly canceled: boolean } & BrnSliderProposal);
+
+export interface BrnSliderSize {
+	readonly width: BrnPx;
+	readonly height: BrnPx;
+}
 
 export interface BrnSliderThumbEntry {
 	readonly id: string;
-	readonly size: BrnPx | null;
+	readonly size: BrnSliderSize | null;
 }
 
 export type BrnSliderGesture =
@@ -20,18 +36,22 @@ export type BrnSliderGesture =
 			readonly insetSize: BrnPx | null;
 			readonly pressedValues: readonly number[];
 			readonly applied: BrnSliderNumericValue | null;
-			readonly reason: BrnSliderChangeOrigin;
+			readonly reason: BrnSliderChangeReason;
 	  };
 
 export type BrnSliderState =
 	| {
 			readonly kind: 'live';
 			readonly thumbs: readonly BrnSliderThumbEntry[];
-			readonly controlSize: BrnPx | null;
+			readonly controlSize: BrnSliderSize | null;
 			readonly labelled: boolean;
+			readonly labelId: string | null;
+			readonly direction: BrnTextDirection | null;
 			readonly active: number | null;
 			readonly lastUsed: number | null;
 			readonly gesture: BrnSliderGesture;
+			readonly asks: number;
+			readonly ask: BrnSliderAsk;
 	  }
 	| { readonly kind: 'destroyed' };
 
@@ -53,11 +73,13 @@ export interface BrnSliderPressedThumb {
 export type BrnSliderEvent<Cause> =
 	| { readonly type: 'thumb-registered'; readonly id: string; readonly position: number }
 	| { readonly type: 'thumb-unregistered'; readonly id: string }
-	| { readonly type: 'label-registered' }
+	| { readonly type: 'label-registered'; readonly id: string | null }
+	| { readonly type: 'label-id-changed'; readonly id: string | null }
 	| { readonly type: 'label-unregistered' }
 	| { readonly type: 'label-clicked' }
-	| { readonly type: 'thumb-resized'; readonly id: string; readonly size: BrnPx }
-	| { readonly type: 'control-resized'; readonly size: BrnPx }
+	| { readonly type: 'thumb-resized'; readonly id: string; readonly size: BrnSliderSize }
+	| { readonly type: 'control-resized'; readonly size: BrnSliderSize }
+	| { readonly type: 'direction-measured'; readonly direction: BrnTextDirection }
 	| {
 			readonly type: 'control-pressed';
 			readonly cause: Cause;
@@ -79,6 +101,7 @@ export type BrnSliderEvent<Cause> =
 			readonly point: BrnPx;
 			readonly edges: BrnSliderEdges;
 	  }
+	| { readonly type: 'control-mouse-pressed'; readonly cause: Cause; readonly button: number }
 	| { readonly type: 'pointer-released'; readonly cause: Cause; readonly pointerId: number }
 	| { readonly type: 'pointer-cancelled'; readonly cause: Cause; readonly pointerId: number }
 	| {
@@ -92,42 +115,33 @@ export type BrnSliderEvent<Cause> =
 	  }
 	| { readonly type: 'thumb-input-changed'; readonly cause: Cause; readonly index: number; readonly value: number }
 	| { readonly type: 'thumb-disabled-changed'; readonly index: number; readonly disabled: boolean }
+	| { readonly type: 'disabled-changed'; readonly disabled: boolean }
 	| { readonly type: 'thumb-focused'; readonly index: number }
 	| { readonly type: 'thumb-blurred'; readonly index: number }
-	| {
-			readonly type: 'change-settled';
-			readonly cause: Cause;
-			readonly taken: boolean;
-			readonly value: BrnSliderNumericValue;
-			readonly origin: BrnSliderChangeOrigin;
-			readonly thumbIndex: number;
-			readonly swapped: boolean;
-	  }
+	| { readonly type: 'change-cancelled'; readonly ask: number }
+	| { readonly type: 'change-answered'; readonly cause: Cause; readonly ask: number }
+	| ({ readonly type: 'change-settled'; readonly cause: Cause; readonly taken: boolean } & BrnSliderProposal)
 	| { readonly type: 'destroyed' };
 
 export type BrnSliderOutsideEvent = never;
 
 export type BrnSliderCommand<Cause> =
-	| {
-			readonly type: 'propose-change';
-			readonly value: BrnSliderNumericValue;
-			readonly cause: Cause;
-			readonly origin: BrnSliderChangeOrigin;
-			readonly thumbIndex: number;
-			readonly swapped: boolean;
-	  }
+	| ({ readonly type: 'ask-change'; readonly cause: Cause; readonly ask: number } & BrnSliderProposal)
+	| ({ readonly type: 'propose-change'; readonly cause: Cause } & BrnSliderProposal)
 	| {
 			readonly type: 'commit-change';
 			readonly value: BrnSliderNumericValue;
 			readonly cause: Cause;
-			readonly origin: BrnSliderChangeOrigin;
+			readonly reason: BrnSliderChangeReason;
 	  }
 	| { readonly type: 'focus-thumb'; readonly index: number; readonly visible: boolean }
 	| { readonly type: 'refocus-thumb'; readonly index: number }
+	| { readonly type: 'blur-thumb'; readonly index: number }
 	| { readonly type: 'release-focus' }
 	| { readonly type: 'prevent-default'; readonly cause: Cause }
 	| { readonly type: 'stop-propagation'; readonly cause: Cause }
 	| { readonly type: 'capture-pointer'; readonly pointerId: number }
+	| { readonly type: 'watch-pointer'; readonly pointerId: number }
 	| { readonly type: 'release-pointer'; readonly pointerId: number };
 
 export type BrnSliderDecision = BrnDecision;
@@ -152,18 +166,34 @@ export interface BrnSliderContext {
 	readonly minStepsBetweenValues: number;
 	readonly collision: BrnSliderThumbCollision;
 	readonly alignment: BrnSliderThumbAlignment;
+	readonly orientation: BrnOrientation;
 	readonly direction: BrnTextDirection;
 	readonly disabled: boolean;
 }
 
 export const BRN_SLIDER_IDLE: BrnSliderGesture = { kind: 'idle' };
 
+export const BRN_SLIDER_QUIET: BrnSliderAsk = { kind: 'quiet' };
+
 export const BRN_SLIDER_INITIAL: BrnSliderState = {
 	kind: 'live',
 	thumbs: [],
 	controlSize: null,
 	labelled: false,
+	labelId: null,
+	direction: null,
 	active: null,
 	lastUsed: null,
 	gesture: BRN_SLIDER_IDLE,
+	asks: 0,
+	ask: BRN_SLIDER_QUIET,
 };
+
+export function brnSliderLength(size: BrnSliderSize | null, orientation: BrnOrientation): BrnPx | null {
+	if (size === null) return null;
+	return orientation === 'vertical' ? size.height : size.width;
+}
+
+export function brnSliderSameSize(a: BrnSliderSize | null, b: BrnSliderSize): boolean {
+	return a !== null && a.width === b.width && a.height === b.height;
+}
