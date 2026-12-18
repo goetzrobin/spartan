@@ -1,21 +1,5 @@
-import {
-	DestroyRef,
-	Injectable,
-	InjectionToken,
-	NgZone,
-	type Provider,
-	computed,
-	inject,
-	untracked,
-} from '@angular/core';
-import {
-	type BrnHighlightReason,
-	type BrnPressInput,
-	BrnTimeExecutor,
-	brnMs,
-	brnProgram,
-	brnPx,
-} from '@spartan-ng/brain/core';
+import { DestroyRef, Injectable, NgZone, type Provider, computed, inject, untracked } from '@angular/core';
+import { type BrnPressInput, BrnTimeExecutor, brnMs, brnProgram, brnPx } from '@spartan-ng/brain/core';
 import { type BrnFilterContext, BrnFilterProgram } from '@spartan-ng/brain/filter-next';
 import {
 	BRN_FORM_CONTROL,
@@ -25,14 +9,8 @@ import {
 	type BrnFormControlSettle,
 } from '@spartan-ng/brain/form-control-next';
 import { BrnPopover, type BrnPopoverAnnouncement } from '@spartan-ng/brain/popover-next';
-import {
-	type BrnSelectItemEquality,
-	type BrnSelectItemToString,
-	type BrnSelectItems,
-	brnSelectStringLabel,
-	brnSelectStringValue,
-	brnSelectValues,
-} from './brn-select-labels';
+import { brnSelectStringLabel, brnSelectStringValue, brnSelectValues } from './brn-select-labels';
+import { BRN_SELECT_OPTIONS, type BrnSelectOptions } from './brn-select-options';
 import {
 	type BrnSelectItemRef,
 	type BrnSelectProgramCommand,
@@ -63,19 +41,6 @@ import {
 	brnInitialSelectState,
 } from './model/brn-select-model';
 import { nextBrnSelectState } from './model/brn-select-steps';
-
-export interface BrnSelectOptions {
-	autoComplete(): string | undefined;
-	multiple(): boolean;
-	highlightItemOnHover(): boolean;
-	isItemEqualToValue(): BrnSelectItemEquality | undefined;
-	itemToStringLabel(): BrnSelectItemToString | undefined;
-	itemToStringValue(): BrnSelectItemToString | undefined;
-	items(): BrnSelectItems | undefined;
-	itemHighlighted(value: unknown, index: number, reason: BrnHighlightReason): void;
-}
-
-export const BRN_SELECT_OPTIONS = new InjectionToken<BrnSelectOptions>('BrnSelectOptions');
 
 type Item = BrnSelectItemRef;
 type State = BrnSelectState<Item, unknown>;
