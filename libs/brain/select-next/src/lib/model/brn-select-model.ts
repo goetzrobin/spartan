@@ -1,25 +1,27 @@
 import type {
 	BrnDecision,
 	BrnHighlightReason,
+	BrnListHighlight,
 	BrnModifierKey,
 	BrnMs,
 	BrnOpenHighlight,
 	BrnPointerType,
 	BrnPressInput,
 	BrnPx,
-	BrnSequenceMove,
 	BrnTypeaheadState,
-	BrnTypeaheadStep,
 } from '@spartan-ng/brain/core';
+import { BRN_TYPEAHEAD_IDLE } from '@spartan-ng/brain/core/pure';
+import type { BrnFilterModality, BrnFilterPointerExit } from '@spartan-ng/brain/filter-next';
 
 export type BrnSelectedValue<Value> =
 	| { readonly kind: 'single'; readonly value: Value | null }
 	| { readonly kind: 'multiple'; readonly values: readonly Value[] };
 
 export type BrnSelectChangeReason = 'item-press' | 'none';
+export type BrnSelectItemsMounted = 'on-focus' | 'on-open' | 'always';
 export type BrnSelectScrollDirection = 'up' | 'down';
 export type BrnSelectTimer = 'selection-guard' | 'scroll-tick';
-export type BrnSelectRequest = 'none' | 'open' | 'close' | 'click' | 'tab-forward' | 'tab-backward';
+export type BrnSelectRequest = 'none' | 'open' | 'close' | 'tab-forward' | 'tab-backward';
 
 export type BrnSelectKeyTarget<Key> =
 	{ readonly kind: 'trigger' } | { readonly kind: 'popup' } | { readonly kind: 'item'; readonly key: Key };
@@ -29,7 +31,6 @@ export interface BrnSelectKeyPress<Key> {
 	readonly key: string;
 	readonly modifiers: readonly BrnModifierKey[];
 	readonly at: number;
-	readonly highlighted: Key | null;
 }
 
 export interface BrnSelectEntry<Key, Value> {
@@ -41,7 +42,7 @@ export interface BrnSelectEntry<Key, Value> {
 
 export type BrnSelectClick =
 	| { readonly kind: 'pointer'; readonly pointerType: BrnPointerType }
-	| { readonly kind: 'virtual'; readonly pointerData: boolean; readonly highlighted: boolean };
+	| { readonly kind: 'virtual'; readonly pointerData: boolean };
 
 export interface BrnSelectGuard {
 	readonly selected: boolean;
@@ -51,6 +52,11 @@ export interface BrnSelectGuard {
 export interface BrnSelectArrows {
 	readonly up: boolean;
 	readonly down: boolean;
+}
+
+export interface BrnSelectAutoScroll {
+	readonly direction: BrnSelectScrollDirection;
+	readonly arrowHeight: BrnPx;
 }
 
 export interface BrnSelectScrollMetrics {
@@ -65,20 +71,7 @@ export interface BrnSelectItemSpan {
 
 export interface BrnSelectScrollMeasure extends BrnSelectScrollMetrics {
 	readonly clientHeight: BrnPx;
-	readonly arrowHeight: BrnPx;
 	readonly items: readonly BrnSelectItemSpan[];
-}
-
-export interface BrnSelectTypeahead {
-	readonly idle: BrnTypeaheadState;
-	readonly step: (
-		previous: BrnTypeaheadState,
-		key: string,
-		at: number,
-		labels: readonly (string | null)[],
-		active: number,
-	) => BrnTypeaheadStep;
-	readonly typing: (session: BrnTypeaheadState, at: number) => boolean;
 }
 
 export interface BrnSelectContext<Value> {
@@ -87,11 +80,13 @@ export interface BrnSelectContext<Value> {
 	readonly filterable: boolean;
 	readonly highlightItemOnHover: boolean;
 	readonly alignItemWithTrigger: boolean;
+	readonly itemsMounted: BrnSelectItemsMounted;
+	readonly popupMounted: boolean;
 	readonly openInput: BrnPressInput | null;
 	readonly isItemEqualToValue: (item: Value, value: Value) => boolean;
 	readonly itemToStringValue: (value: Value) => string;
 	readonly itemToStringLabel: (value: Value) => string;
-	readonly typeahead: BrnSelectTypeahead;
+	readonly typeaheadResetMs: BrnMs;
 	readonly selectionGuardMs: BrnMs;
 	readonly scrollTickMs: BrnMs;
 	readonly dragThresholdPx: BrnPx;
@@ -103,18 +98,31 @@ export interface BrnSelectBase<Key, Value> {
 	readonly value: BrnSelectedValue<Value>;
 	readonly initial: Value | null;
 	readonly typeahead: BrnTypeaheadState;
-	readonly itemsWanted: boolean;
 	readonly opening: BrnOpenHighlight;
+}
+
+export type BrnSelectItemsPhase =
+	| { readonly kind: 'unwanted' }
+	| { readonly kind: 'mounting'; readonly autofill: string }
+	| { readonly kind: 'wanted' };
+
+export interface BrnSelectClosedFields<Key, Value> extends BrnSelectBase<Key, Value> {
+	readonly items: BrnSelectItemsPhase;
 }
 
 export interface BrnSelectOpenFields<Key, Value> extends BrnSelectBase<Key, Value> {
 	readonly heldAnchor: Key | null;
+	readonly modality: BrnFilterModality;
+	readonly anchored: boolean;
+	readonly highlight: BrnListHighlight<Key>;
+	readonly activating: Key | null;
+	readonly echo: Key | null;
 	readonly guard: BrnSelectGuard;
 	readonly dragPx: BrnPx;
 	readonly pressed: Key | null;
 	readonly alignmentRefused: boolean;
 	readonly arrows: BrnSelectArrows;
-	readonly autoScroll: BrnSelectScrollDirection | null;
+	readonly autoScroll: BrnSelectAutoScroll | null;
 }
 
 export interface BrnSelectClosingFields<Key, Value> extends BrnSelectBase<Key, Value> {
@@ -122,16 +130,27 @@ export interface BrnSelectClosingFields<Key, Value> extends BrnSelectBase<Key, V
 }
 
 export type BrnSelectState<Key, Value> =
-	| ({ readonly kind: 'closed' } & BrnSelectBase<Key, Value>)
+	| ({ readonly kind: 'closed' } & BrnSelectClosedFields<Key, Value>)
 	| ({ readonly kind: 'open' } & BrnSelectOpenFields<Key, Value>)
 	| ({ readonly kind: 'closing' } & BrnSelectClosingFields<Key, Value>)
 	| { readonly kind: 'destroyed' };
 
+export type BrnSelectClosed<Key, Value> = Extract<BrnSelectState<Key, Value>, { readonly kind: 'closed' }>;
 export type BrnSelectOpen<Key, Value> = Extract<BrnSelectState<Key, Value>, { readonly kind: 'open' }>;
 export type BrnSelectLive<Key, Value> = Exclude<BrnSelectState<Key, Value>, { readonly kind: 'destroyed' }>;
 
 export type BrnSelectEvent<Key, Value, Cause> =
-	| { readonly type: 'items-changed'; readonly entries: readonly BrnSelectEntry<Key, Value>[] }
+	| {
+			readonly type: 'item-added';
+			readonly entry: BrnSelectEntry<Key, Value>;
+			readonly follows: (other: Key) => boolean;
+	  }
+	| {
+			readonly type: 'item-changed';
+			readonly entry: BrnSelectEntry<Key, Value>;
+			readonly follows: (other: Key) => boolean;
+	  }
+	| { readonly type: 'item-removed'; readonly key: Key }
 	| { readonly type: 'value-changed'; readonly value: BrnSelectedValue<Value> }
 	| { readonly type: 'mode-changed'; readonly value: BrnSelectedValue<Value> }
 	| { readonly type: 'opening'; readonly highlight: BrnOpenHighlight }
@@ -142,7 +161,15 @@ export type BrnSelectEvent<Key, Value, Cause> =
 	| { readonly type: 'trigger-focused' }
 	| { readonly type: 'focus-left' }
 	| { readonly type: 'key-pressed'; readonly press: BrnSelectKeyPress<Key>; readonly cause: Cause }
-	| { readonly type: 'highlight-reported'; readonly key: Key | null; readonly reason: BrnHighlightReason }
+	| { readonly type: 'key-released'; readonly key: string }
+	| { readonly type: 'echo-ended' }
+	| {
+			readonly type: 'item-hovered';
+			readonly key: Key;
+			readonly pointerType: BrnPointerType;
+			readonly moved: boolean;
+	  }
+	| { readonly type: 'items-left'; readonly pointerType: BrnPointerType; readonly to: BrnFilterPointerExit }
 	| { readonly type: 'item-pointer-down'; readonly key: Key }
 	| { readonly type: 'item-dragged'; readonly dy: BrnPx }
 	| {
@@ -152,13 +179,20 @@ export type BrnSelectEvent<Key, Value, Cause> =
 			readonly cause: Cause;
 	  }
 	| { readonly type: 'item-clicked'; readonly key: Key; readonly click: BrnSelectClick; readonly cause: Cause }
-	| { readonly type: 'list-scrolled'; readonly metrics: BrnSelectScrollMetrics }
-	| { readonly type: 'arrow-hovered'; readonly direction: BrnSelectScrollDirection; readonly moved: boolean }
+	| { readonly type: 'list-measured'; readonly metrics: BrnSelectScrollMetrics }
+	| {
+			readonly type: 'arrow-hovered';
+			readonly direction: BrnSelectScrollDirection;
+			readonly moved: boolean;
+			readonly arrowHeight: BrnPx;
+	  }
 	| { readonly type: 'arrow-left' }
 	| { readonly type: 'scroll-tick-elapsed'; readonly measure: BrnSelectScrollMeasure | null }
-	| { readonly type: 'popup-aligned'; readonly highlighted: boolean }
+	| { readonly type: 'popup-aligned' }
 	| { readonly type: 'alignment-refused' }
 	| { readonly type: 'autofilled'; readonly text: string; readonly cause: Cause }
+	| { readonly type: 'popup-mounted' }
+	| { readonly type: 'items-mounted-input' }
 	| { readonly type: 'hidden-input-focused' }
 	| { readonly type: 'destroyed' };
 
@@ -174,12 +208,19 @@ export type BrnSelectCommand<Key, Value, Cause> =
 	  }
 	| { readonly type: 'start-timer'; readonly timer: BrnSelectTimer; readonly ms: BrnMs }
 	| { readonly type: 'cancel-timer'; readonly timer: BrnSelectTimer }
-	| { readonly type: 'highlight-item'; readonly key: Key | null; readonly reason: BrnHighlightReason }
-	| { readonly type: 'move-highlight'; readonly move: BrnSequenceMove }
+	| {
+			readonly type: 'report-highlight';
+			readonly key: Key | null;
+			readonly index: number;
+			readonly reason: BrnHighlightReason;
+	  }
+	| { readonly type: 'scroll-into-view'; readonly key: Key }
+	| { readonly type: 'click-item'; readonly key: Key }
 	| { readonly type: 'focus-item'; readonly key: Key; readonly preventScroll: boolean }
 	| { readonly type: 'focus-popup' }
 	| { readonly type: 'focus-trigger' }
-	| { readonly type: 'scroll-list'; readonly top: BrnPx };
+	| { readonly type: 'scroll-list'; readonly top: BrnPx }
+	| { readonly type: 'keep-items-mounted'; readonly keep: boolean };
 
 export interface BrnSelectResult {
 	readonly handled: boolean;
@@ -194,12 +235,17 @@ export interface BrnSelectStep<Key, Value, Cause> {
 	readonly result: BrnSelectResult;
 }
 
-export function brnInitialSelectState<Key, Value>(
-	value: BrnSelectedValue<Value>,
-	idle: BrnTypeaheadState,
-): BrnSelectState<Key, Value> {
+export function brnInitialSelectState<Key, Value>(value: BrnSelectedValue<Value>): BrnSelectState<Key, Value> {
 	const initial = value.kind === 'single' ? value.value : null;
-	return { kind: 'closed', entries: [], value, initial, typeahead: idle, itemsWanted: false, opening: 'none' };
+	return {
+		kind: 'closed',
+		entries: [],
+		value,
+		initial,
+		typeahead: BRN_TYPEAHEAD_IDLE,
+		items: { kind: 'unwanted' },
+		opening: 'none',
+	};
 }
 
 export const BRN_SELECT_IGNORED: BrnSelectResult = {

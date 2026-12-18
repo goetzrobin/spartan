@@ -1,10 +1,12 @@
 import {
 	type AfterContentInit,
+	DestroyRef,
 	Directive,
 	ElementRef,
 	type OnChanges,
 	type OnDestroy,
 	type OnInit,
+	Renderer2,
 	booleanAttribute,
 	computed,
 	inject,
@@ -51,9 +53,18 @@ export class BrnSelectItem implements BrnSelectItemRef, OnInit, OnChanges, After
 	private readonly _select = inject(BrnSelectStore);
 	private readonly _popover = inject(BrnPopover);
 
-	protected readonly _disabled = computed(() => this.disabledInput() || this._select.control.disabled());
+	protected readonly _disabled = computed(() => this._select.itemDisabled(this));
 	public readonly selected = computed(() => this._select.selected(this));
 	public readonly highlighted = computed(() => this._select.highlighted() === this);
+
+	constructor() {
+		const block = (event: Event): void => {
+			if (!this._disabled()) return;
+			event.preventDefault();
+			event.stopImmediatePropagation();
+		};
+		inject(DestroyRef).onDestroy(inject(Renderer2).listen(this.element, 'click', block, { capture: true }));
+	}
 
 	public value(): unknown {
 		return this.itemValue();
@@ -64,7 +75,7 @@ export class BrnSelectItem implements BrnSelectItemRef, OnInit, OnChanges, After
 	}
 
 	public disabled(): boolean {
-		return this._disabled();
+		return this.disabledInput();
 	}
 
 	ngOnInit(): void {
@@ -72,11 +83,11 @@ export class BrnSelectItem implements BrnSelectItemRef, OnInit, OnChanges, After
 	}
 
 	ngOnChanges(): void {
-		this._select.itemsChanged();
+		this._select.itemChanged(this);
 	}
 
 	ngAfterContentInit(): void {
-		this._select.itemsChanged();
+		this._select.itemChanged(this);
 	}
 
 	ngOnDestroy(): void {
@@ -91,13 +102,22 @@ export class BrnSelectItem implements BrnSelectItemRef, OnInit, OnChanges, After
 		if (event.pointerType === 'mouse' && event.buttons === 1) {
 			this._select.send({ type: 'item-dragged', dy: brnPx(event.movementY) });
 		}
-		this._select.list.itemHovered(this, pointerTypeOf(event), event.movementX !== 0 || event.movementY !== 0);
+		this._select.send({
+			type: 'item-hovered',
+			key: this,
+			pointerType: pointerTypeOf(event),
+			moved: event.movementX !== 0 || event.movementY !== 0,
+		});
 	}
 
 	protected onPointerLeave(event: PointerEvent): void {
 		const next = event.relatedTarget;
 		const onItem = next instanceof Node && this._select.items().some((item) => item.element.contains(next));
-		this._select.list.itemsLeft(pointerTypeOf(event), onItem ? 'another-item' : 'outside');
+		this._select.send({
+			type: 'items-left',
+			pointerType: pointerTypeOf(event),
+			to: onItem ? 'another-item' : 'outside',
+		});
 	}
 
 	protected onMouseUp(event: MouseEvent): void {
@@ -113,7 +133,7 @@ export class BrnSelectItem implements BrnSelectItemRef, OnInit, OnChanges, After
 	protected onClick(event: MouseEvent): void {
 		const click: BrnSelectClick =
 			event.detail === 0
-				? { kind: 'virtual', pointerData: event instanceof PointerEvent, highlighted: this.highlighted() }
+				? { kind: 'virtual', pointerData: event instanceof PointerEvent }
 				: { kind: 'pointer', pointerType: pointerTypeOf(event) };
 		const result = this._select.send({ type: 'item-clicked', key: this, click, cause: event });
 		if (result.request === 'close') this._popover.send({ type: 'item-press' }, event);
@@ -121,10 +141,10 @@ export class BrnSelectItem implements BrnSelectItemRef, OnInit, OnChanges, After
 
 	protected onKeyDown(event: KeyboardEvent): void {
 		if (event.target !== this.element) return;
-		const press = brnSelectKeyPress(event, { kind: 'item', key: this }, this._select.highlighted());
+		const press = brnSelectKeyPress(event, { kind: 'item', key: this });
 		const result = this._select.send({ type: 'key-pressed', press, cause: event });
 		brnSelectKeyHandled(result, event);
-		if (result.request === 'click') this.element.click();
+		if (result.request === 'close') this._popover.send({ type: 'item-press' }, event);
 	}
 }
 
