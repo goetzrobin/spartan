@@ -81,6 +81,15 @@ export type BrnToastEvent<Data> =
 			readonly at: BrnMs;
 	  }
 	| { readonly type: 'toast-update-requested'; readonly id: string; readonly derive: BrnToastDerive<Data> }
+	| {
+			readonly type: 'toast-derived';
+			readonly id: string;
+			readonly basis: number;
+			readonly derive: BrnToastDerive<Data>;
+			readonly changes: BrnToastUpdateChanges<Data>;
+			readonly timeout: BrnToastTimeoutChange;
+			readonly at: BrnMs;
+	  }
 	| { readonly type: 'toast-closed'; readonly id: string | null; readonly at: BrnMs }
 	| {
 			readonly type: 'promise-settled';

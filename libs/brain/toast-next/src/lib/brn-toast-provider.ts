@@ -66,8 +66,8 @@ export class BrnToastProvider<Data = unknown> implements OnInit {
 		exited: (id) => {
 			this.send({ type: 'exit-finished', id, at: this.now() });
 		},
-		derived: (id, update) => {
-			this.send({ type: 'toast-updated', id, ...update, at: this.now() });
+		derived: (id, basis, derive, update) => {
+			this.send({ type: 'toast-derived', id, basis, derive, ...update, at: this.now() });
 		},
 		rootElement: (id) => this.rootElement(id),
 		viewportElement: () => this.viewportElement(),

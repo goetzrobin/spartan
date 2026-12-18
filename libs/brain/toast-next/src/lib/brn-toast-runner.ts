@@ -1,6 +1,6 @@
 import type { DestroyRef, NgZone } from '@angular/core';
 import { type BrnTimeCommand, BrnTimeExecutor } from '@spartan-ng/brain/core';
-import type { BrnToastCommand, BrnToastDerivedUpdate } from './model/brn-toast-model';
+import type { BrnToastCommand, BrnToastDerive, BrnToastDerivedUpdate } from './model/brn-toast-model';
 
 export interface BrnToastRunnerHost<Data> {
 	readonly destroyRef: DestroyRef;
@@ -8,7 +8,7 @@ export interface BrnToastRunnerHost<Data> {
 	elapsed(token: number): void;
 	entered(id: string): void;
 	exited(id: string): void;
-	derived(id: string, update: BrnToastDerivedUpdate<Data>): void;
+	derived(id: string, basis: number, derive: BrnToastDerive<Data>, update: BrnToastDerivedUpdate<Data>): void;
 	rootElement(id: string): HTMLElement | null;
 	viewportElement(): HTMLElement | null;
 	activeElement(): Element | null;
@@ -76,7 +76,7 @@ export class BrnToastRunner<Data> {
 				return;
 			}
 			case 'derive-update': {
-				this._host.derived(command.id, command.derive(command.toast));
+				this._host.derived(command.id, command.toast.updateKey, command.derive, command.derive(command.toast));
 				return;
 			}
 			case 'await-enter': {

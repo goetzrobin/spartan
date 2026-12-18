@@ -3,6 +3,7 @@ import { brnToastAdded, brnToastClosed, brnToastRemoved, brnToastUpdated } from 
 import type {
 	BrnToastChanges,
 	BrnToastContext,
+	BrnToastDerive,
 	BrnToastEntry,
 	BrnToastEvent,
 	BrnToastLive,
@@ -142,6 +143,43 @@ function swiped<Data>(
 	return stepOf(brnToastClosed(moved, entry.id, event.at, limit), state);
 }
 
+function updated<Data>(
+	state: BrnToastLiveState<Data>,
+	event: Pick<Extract<BrnToastEvent<Data>, { type: 'toast-updated' }>, 'id' | 'changes' | 'timeout' | 'at'>,
+	context: BrnToastContext,
+): BrnToastStep<Data> {
+	return stepOf(
+		brnToastUpdated(
+			{ live: liveOf(state), commands: [] },
+			event.id,
+			{ ...event.changes, ...timeoutOf(event.timeout) },
+			{ cause: { kind: 'updated', timeout: event.timeout.kind }, at: event.at },
+			context,
+		),
+		state,
+	);
+}
+
+function deriveFrom<Data>(
+	state: BrnToastLiveState<Data>,
+	id: string,
+	derive: BrnToastDerive<Data>,
+): BrnToastStep<Data> {
+	const entry = state.toasts.find((toast) => toast.id === id);
+	if (entry === undefined || entry.phase === 'ending') return unchanged(state);
+	return { state, commands: [{ type: 'derive-update', id: entry.id, toast: entry, derive }] };
+}
+
+function derived<Data>(
+	state: BrnToastLiveState<Data>,
+	event: Extract<BrnToastEvent<Data>, { type: 'toast-derived' }>,
+	context: BrnToastContext,
+): BrnToastStep<Data> {
+	const entry = state.toasts.find((toast) => toast.id === event.id);
+	if (entry === undefined || entry.updateKey === event.basis) return updated(state, event, context);
+	return deriveFrom(state, event.id, event.derive);
+}
+
 function destroy<Data>(state: BrnToastLiveState<Data>): BrnToastStep<Data> {
 	return {
 		state: { kind: 'destroyed' },
@@ -177,16 +215,7 @@ function live<Data>(
 			return stepOf(brnToastAdded(draft, event.id, event.changes, event.at, context), state);
 		}
 		case 'toast-updated': {
-			return stepOf(
-				brnToastUpdated(
-					draft,
-					event.id,
-					{ ...event.changes, ...timeoutOf(event.timeout) },
-					{ cause: { kind: 'updated', timeout: event.timeout.kind }, at: event.at },
-					context,
-				),
-				state,
-			);
+			return updated(state, event, context);
 		}
 		case 'promise-settled': {
 			return stepOf(
@@ -201,9 +230,10 @@ function live<Data>(
 			);
 		}
 		case 'toast-update-requested': {
-			const entry = state.toasts.find((toast) => toast.id === event.id);
-			if (entry === undefined || entry.phase === 'ending') return unchanged(state);
-			return { state, commands: [{ type: 'derive-update', id: entry.id, toast: entry, derive: event.derive }] };
+			return deriveFrom(state, event.id, event.derive);
+		}
+		case 'toast-derived': {
+			return derived(state, event, context);
 		}
 		case 'toast-closed': {
 			return stepOf(brnToastClosed(draft, event.id, event.at, context.limit), state);

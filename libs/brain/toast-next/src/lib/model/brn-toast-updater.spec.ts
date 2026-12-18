@@ -1,7 +1,15 @@
 import { brnMs } from '@spartan-ng/brain/core/pure';
 import { describe, expect, it, vi } from 'vitest';
 import { type ToastHarness, toastHarness } from './brn-toast-harness.test';
-import type { BrnToastDerive, BrnToastDerivedUpdate, BrnToastEntry } from './brn-toast-model';
+import type {
+	BrnToastCommand,
+	BrnToastDerive,
+	BrnToastDerivedUpdate,
+	BrnToastEntry,
+	BrnToastEvent,
+} from './brn-toast-model';
+import { brnInitialToastState } from './brn-toast-model';
+import { brnToastUpdate } from './brn-toast-steps';
 
 function requestUpdate(harness: ToastHarness, id: string, derive: BrnToastDerive<unknown>): void {
 	harness.send({ type: 'toast-update-requested', id, derive });
@@ -73,6 +81,47 @@ describe('BrnToast update from the current toast', () => {
 		});
 		expect(harness.toast('a')?.phase).toBe('ending');
 		expect(harness.toast('a')?.content.data).toEqual({ count: 1 });
+	});
+});
+
+describe('BrnToast update requests queued behind each other', () => {
+	const context = { timeout: brnMs(0), limit: 3 };
+	const increment: BrnToastDerive<unknown> = (previous) => ({
+		changes: { data: { count: (previous.content.data as { count: number }).count + 1 } },
+		timeout: kept,
+	});
+
+	it('applies every queued update request, not only the last derived one', () => {
+		const queue: BrnToastCommand<unknown>[] = [];
+		const box = {
+			state: brnToastUpdate(
+				brnInitialToastState<unknown>(true),
+				{ type: 'toast-added', id: 'a', changes: { data: { count: 1 } }, at: brnMs(0) },
+				context,
+			).state,
+		};
+		const send = (event: BrnToastEvent<unknown>) => {
+			const step = brnToastUpdate(box.state, event, context);
+			box.state = step.state;
+			queue.push(...step.commands);
+		};
+		send({ type: 'toast-update-requested', id: 'a', derive: increment });
+		send({ type: 'toast-update-requested', id: 'a', derive: increment });
+		for (let command = queue.shift(); command !== undefined; command = queue.shift()) {
+			if (command.type === 'derive-update') {
+				send({
+					type: 'toast-derived',
+					id: command.id,
+					basis: command.toast.updateKey,
+					derive: command.derive,
+					...command.derive(command.toast),
+					at: brnMs(0),
+				});
+			}
+		}
+		const toast = box.state.kind === 'live' ? box.state.toasts.find((entry) => entry.id === 'a') : undefined;
+		expect(toast?.content.data).toEqual({ count: 3 });
+		expect(toast?.updateKey).toBe(2);
 	});
 });
 
