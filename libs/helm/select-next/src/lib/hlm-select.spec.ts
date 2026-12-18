@@ -158,7 +158,8 @@ describe('HlmSelect', () => {
 		expect(group).toHaveAttribute('aria-labelledby', label.id);
 		const separator = get('separator');
 		expect(separator).toHaveAttribute('data-slot', 'select-separator');
-		expect(separator).toHaveAttribute('role', 'separator');
+		expect(separator).toHaveAttribute('role', 'presentation');
+		expect(separator).not.toHaveAttribute('aria-orientation');
 		expect(separator).toHaveClass('spartan-select-separator', 'pointer-events-none');
 
 		const apple = get('apple');
