@@ -88,7 +88,7 @@ describe('BrnInputOtp, 1.x brn-input-otp.spec.ts on input-otp-next', () => {
 		expect(slot(3)).not.toHaveAttribute('data-caret');
 	});
 
-	it('does not mask empty slots [old-otp-14, ng-otp-9]', async () => {
+	it('does not mask empty slots [old-otp-14]', async () => {
 		const { slot } = await setup({ length: 4, attrs: 'mask' });
 		expect(slot(0)).toHaveAttribute('type', 'password');
 		expect(slot(0)).toHaveValue('');
