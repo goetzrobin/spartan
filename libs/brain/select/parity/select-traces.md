@@ -866,7 +866,7 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 
 ### opening
 
-1. `sel-351` **does not carry an ArrowUp opening over to a later pointer opening** (browser; gap)
+1. `sel-351` **does not carry an ArrowUp opening over to a later pointer opening** (browser)
 
 ### closing
 
@@ -1167,9 +1167,9 @@ Called from SelectRoot.test.tsx with DOM focus, `selectable`, Home and End, type
 1. `sel-471` **starts without a highlight after a pointer opening** (browser)
    Ours makes the first option active on every opening when nothing is selected.
 2. `sel-472` **opens on the first item with ArrowDown** (browser)
-3. `sel-473` **opens on the last item with ArrowUp** (browser; gap)
+3. `sel-473` **opens on the last item with ArrowUp** (browser)
    Reading: ours makes the first option active on opening, then ArrowUp moves on from there.
-4. `sel-474` **scrolls the last item into view when opening with ArrowUp** (browser; gap)
+4. `sel-474` **scrolls the last item into view when opening with ArrowUp** (browser)
 5. `sel-475` **opens past a disabled first item** (browser; gap)
 6. `sel-476` **opens with %s without activating an item** (browser; gap)
 7. `sel-477` **starts fresh when reopened after Escape** (browser)
@@ -1200,7 +1200,7 @@ Called from SelectRoot.test.tsx with DOM focus, `selectable`, Home and End, type
 
 1. `sel-493` **stops past the first item** (browser)
    Ours wraps from the last option to the first (`withWrap()`).
-2. `sel-494` **stops past the last item** (browser; gap)
+2. `sel-494` **stops past the last item** (browser)
    Ours wraps from the last option to the first (`withWrap()`).
 3. `sel-495` **scrolls the first item into view when wrapping past the last item** (browser; not applicable)
    Not applicable: the suite runs this only for a list that wraps; Base UI's select stops at the ends.

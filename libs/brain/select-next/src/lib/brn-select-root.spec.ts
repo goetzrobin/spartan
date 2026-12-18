@@ -30,6 +30,7 @@ function objectOption(key: string, value: unknown, text: string): Option {
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
 		<button data-testid="toggle" (click)="disabled.set(!disabled())">toggle</button>
+		<button data-testid="clear" (click)="value.set(null)">Clear</button>
 		<button data-testid="reorder" (click)="reorder()">Reorder</button>
 		<div
 			brnSelect
@@ -532,6 +533,38 @@ describe('<Select.Root />', () => {
 				expect(avocado.hasAttribute('data-highlighted')).toBe(true);
 			});
 			expect(apricot.hasAttribute('data-highlighted')).toBe(false);
+		});
+	});
+
+	describe('opening', () => {
+		it('does not carry an ArrowUp opening over to a later pointer opening [sel-351]', async () => {
+			const fixture = await render((host) => {
+				host.value.set('b');
+				host.follows.set(true);
+				host.list([option('a'), option('b'), option('c')]);
+			});
+			const trigger = get('trigger');
+
+			trigger.focus();
+			await userEvent.keyboard('{ArrowUp}');
+			await until(fixture, () => {
+				expect(document.activeElement).toBe(item('b'));
+			});
+
+			await userEvent.keyboard('{Escape}');
+			await until(fixture, () => {
+				expect(trigger.getAttribute('aria-expanded')).toBe('false');
+			});
+
+			await userEvent.click(get('clear'));
+			await userEvent.click(trigger);
+			await until(fixture, () => {
+				expect(document.activeElement).toBe(listbox());
+				expect(listbox()).not.toBeNull();
+			});
+			await settle(fixture, 50);
+
+			expect(item('c').hasAttribute('data-highlighted')).toBe(false);
 		});
 	});
 

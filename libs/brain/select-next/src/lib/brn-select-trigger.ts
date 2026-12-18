@@ -19,6 +19,7 @@ import {
 	toBrnTriggerId,
 } from '@spartan-ng/brain/popover-next';
 import { BrnSelectStore } from './brn-select-store';
+import type { BrnSelectOpening } from './model/brn-select-model';
 
 function isTypeaheadKey(event: KeyboardEvent): boolean {
 	return event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey;
@@ -85,18 +86,20 @@ export class BrnSelectTrigger implements OnInit, OnDestroy {
 
 	protected onMouseDown(event: MouseEvent): void {
 		if (event.button !== 0) return;
-		this._press(this._cell.lastInput(), 'activate', event);
+		this._press(this._cell.lastInput(), 'activate', event, 'none');
 	}
 
 	protected onClick(event: MouseEvent): void {
-		if (event.detail === 0) this._press('keyboard', 'activate', event);
+		if (event.detail === 0) this._press('keyboard', 'activate', event, 'first');
 	}
 
 	protected onKeyDown(event: KeyboardEvent): void {
 		if (this._disabled()) return;
 		if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
 			event.preventDefault();
-			if (!this._popover.isOpen()) this._press('keyboard', 'list-navigation', event);
+			if (!this._popover.isOpen()) {
+				this._press('keyboard', 'list-navigation', event, event.key === 'ArrowUp' ? 'last' : 'first');
+			}
 			return;
 		}
 		if (!isTypeaheadKey(event)) return;
@@ -115,9 +118,10 @@ export class BrnSelectTrigger implements OnInit, OnDestroy {
 		this._select.control.focusLost();
 	}
 
-	private _press(input: BrnPressInput, action: BrnPressAction, cause: Event): void {
+	private _press(input: BrnPressInput, action: BrnPressAction, cause: Event, highlight: BrnSelectOpening): void {
 		const trigger = this._cell.id();
 		if (trigger === null || this._disabled()) return;
+		this._select.send({ type: 'opening', highlight });
 		this._popover.send({ type: 'trigger-press', trigger, input, action }, cause);
 	}
 }
