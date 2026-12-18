@@ -92,7 +92,7 @@ describe('BrnSliderRoot (Base UI)', () => {
 					<div brnSliderThumb style="display: block; width: 10px; height: 10px"></div>
 				</div>
 			</div></div>`,
-			{ imports: BrnSliderImports, componentProperties: { changes: [] as unknown[] } },
+			{ imports: [...BrnSliderImports], componentProperties: { changes: [] as unknown[] } },
 		);
 		await settle(fixture);
 		const thumb = thumbs()[0] as HTMLElement;
