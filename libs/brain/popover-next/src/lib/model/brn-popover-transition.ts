@@ -263,7 +263,14 @@ function fromOpen(state: OpenState, event: BrnStateEvent, context: BrnPopoverCon
 			return unchanged({ ...state, entering: false });
 		}
 		case 'enter-finished': {
-			return { state, commands: [{ type: 'emit-change-complete', open: true }], request: null };
+			return {
+				state: { ...state, inheritedInstant: null },
+				commands: [{ type: 'emit-change-complete', open: true }],
+				request: null,
+			};
+		}
+		case 'parts-settled-entering': {
+			return state.entering ? unchanged({ ...state, inheritedInstant: event.instant }) : unchanged(state);
 		}
 		case 'destroyed': {
 			return brnTeardown(state);
@@ -274,7 +281,6 @@ function fromOpen(state: OpenState, event: BrnStateEvent, context: BrnPopoverCon
 		case 'area-press':
 		case 'created-open':
 		case 'parts-settled':
-		case 'parts-settled-entering':
 		case 'keep-mounted-input':
 		case 'hover-move':
 		case 'exit-finished':

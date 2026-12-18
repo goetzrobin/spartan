@@ -158,6 +158,7 @@ function popover(state: Partial<Extract<BrnPopoverState, { kind: 'open' }>>): Br
 		owner: { kind: 'trigger', trigger: a, gesture: { kind: 'hover', via: 'hover', warm: false } },
 		closeRequested: null,
 		entering: false,
+		inheritedInstant: null,
 		switchedFrom: null,
 		pendingTrigger: null,
 		modality: { focus: 'free', blocksPage: false, scrollLock: 'none' },

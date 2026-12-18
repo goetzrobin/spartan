@@ -2,6 +2,7 @@ import { type SimpleChange } from '@angular/core';
 import { type BrnMs, brnMs, brnOptionalBoolean, type BrnPx, brnPx } from '@spartan-ng/brain/core';
 import type { BrnFinalFocus } from './brn-popover-api';
 import type { BrnInitialEntry } from './brn-popover-behavior';
+import type { BrnPopoverInstant } from './model/brn-popover-derived';
 import { type BrnPopoverEvent, type BrnPressInput, type BrnTriggerId, toBrnTriggerId } from './model/brn-popover-model';
 import type { BrnPopoverFinalFocus } from './model/brn-popover-step-model';
 import type { BrnAlign, BrnOffset, BrnSideSetting } from './positioning/brn-placement';
@@ -138,11 +139,23 @@ export function brnInitialTrigger(popover: BrnTriggerChoice): BrnTriggerId | nul
 	return id === undefined ? null : toBrnTriggerId(id);
 }
 
+interface BrnEntryBehavior {
+	initialEntry(): BrnInitialEntry;
+	inheritedInstant(): BrnPopoverInstant | null;
+}
+
 type BrnPartsSettled = Extract<BrnPopoverEvent, { type: 'parts-settled' | 'parts-settled-entering' }>;
 
 export function brnPartsSettled(
-	popover: BrnTriggerChoice & { readonly behavior: { initialEntry(): BrnInitialEntry } },
+	popover: BrnTriggerChoice & { readonly behavior: BrnEntryBehavior },
 ): () => BrnPartsSettled {
-	const type = popover.behavior.initialEntry() === 'with-parent' ? 'parts-settled-entering' : 'parts-settled';
-	return () => ({ type, trigger: brnInitialTrigger(popover) });
+	switch (popover.behavior.initialEntry()) {
+		case 'still': {
+			return () => ({ type: 'parts-settled', trigger: brnInitialTrigger(popover) });
+		}
+		case 'with-parent': {
+			const instant = popover.behavior.inheritedInstant();
+			return () => ({ type: 'parts-settled-entering', trigger: brnInitialTrigger(popover), instant });
+		}
+	}
 }

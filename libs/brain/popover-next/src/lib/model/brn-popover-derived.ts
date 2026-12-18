@@ -198,6 +198,7 @@ export function brnPopoverPresent(state: BrnPopoverState): boolean {
 function ruleInstant(state: BrnPopoverState, rule: BrnShownInstantRule): BrnPopoverInstant | null {
 	switch (state.kind) {
 		case 'open': {
+			if (state.inheritedInstant !== null) return state.inheritedInstant;
 			if (state.switchedFrom !== null) {
 				return 'trigger-change';
 			}
