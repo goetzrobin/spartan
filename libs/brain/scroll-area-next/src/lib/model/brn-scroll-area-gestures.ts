@@ -47,12 +47,11 @@ export function brnScrollAreaPressed<Part, Source>(
 	state: BrnScrollAreaLive<Part>,
 	orientation: BrnOrientation,
 	pointer: BrnScrollAreaPointer,
-	captured: boolean,
 	measurement: BrnScrollAreaMeasurement,
 	scrolledTo: number | null,
 ): BrnScrollAreaLiveStep<Part, Source> {
 	if (pointer.button !== 0) return brnScrollAreaUnchanged(state);
-	if (state.kind === 'dragging' && captured) return brnScrollAreaUnchanged(state);
+	if (state.kind === 'dragging' && state.captured) return brnScrollAreaUnchanged(state);
 	const viewport = measurement.viewport;
 	const startScroll = viewport === null ? 0 : (scrolledTo ?? brnScrollAreaExtent(viewport, orientation).scroll);
 	const dragging: BrnScrollAreaLive<Part> = {
@@ -62,6 +61,7 @@ export function brnScrollAreaPressed<Part, Source>(
 		orientation,
 		startPointer: brnScrollAreaPixels(brnScrollAreaClient(pointer, orientation)),
 		startScroll: brnScrollAreaPixels(startScroll),
+		captured: false,
 	};
 	const step: BrnScrollAreaLiveStep<Part, Source> = { state: dragging, commands: [] };
 	const snapped = viewport === null ? step : brnScrollAreaSnapSuspended(step, viewport);
@@ -69,7 +69,7 @@ export function brnScrollAreaPressed<Part, Source>(
 	if (thumb === null) return snapped;
 	return {
 		state: snapped.state,
-		commands: [...snapped.commands, { type: 'capture-pointer', thumb, pointerId: pointer.pointerId }],
+		commands: [...snapped.commands, { type: 'capture-pointer', thumb: thumb.part, pointerId: pointer.pointerId }],
 	};
 }
 
@@ -78,7 +78,6 @@ export function brnScrollAreaTrackPressed<Part, Source>(
 	orientation: BrnOrientation,
 	pointer: BrnScrollAreaPointer,
 	onThumb: boolean,
-	captured: boolean,
 	measurement: BrnScrollAreaMeasurement,
 ): BrnScrollAreaLiveStep<Part, Source> {
 	const viewport = measurement.viewport;
@@ -106,14 +105,7 @@ export function brnScrollAreaTrackPressed<Part, Source>(
 		to: brnScrollAreaPixels(to),
 		report: true,
 	};
-	const pressed = brnScrollAreaPressed<Part, Source>(
-		snapped.state,
-		orientation,
-		pointer,
-		captured,
-		measurement,
-		landed,
-	);
+	const pressed = brnScrollAreaPressed<Part, Source>(snapped.state, orientation, pointer, measurement, landed);
 	return { state: pressed.state, commands: [...snapped.commands, jump, ...pressed.commands] };
 }
 
@@ -129,7 +121,7 @@ export function brnScrollAreaReleased<Part, Source>(
 		commands.push({ type: 'set-snap', viewport, value: state.snap.saved });
 	}
 	const thumb = state.parts.thumbs[orientation];
-	if (thumb !== null) commands.push({ type: 'release-pointer', thumb, pointerId });
+	if (thumb !== null && state.captured) commands.push({ type: 'release-pointer', thumb: thumb.part, pointerId });
 	return {
 		state: {
 			...brnScrollAreaShared(state),
@@ -202,4 +194,15 @@ export function brnScrollAreaWheeled<Part, Source>(
 			},
 		],
 	};
+}
+
+export function brnScrollAreaCaptureChanged<Part, Source>(
+	state: BrnScrollAreaLive<Part>,
+	pointerId: number,
+	captured: boolean,
+): BrnScrollAreaLiveStep<Part, Source> {
+	if (state.kind !== 'dragging' || state.pointerId !== pointerId || state.captured === captured) {
+		return brnScrollAreaUnchanged(state);
+	}
+	return { state: { ...state, captured }, commands: [] };
 }

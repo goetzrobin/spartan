@@ -78,7 +78,7 @@ function axisProbe(state: BrnScrollAreaMachine, orientation: BrnOrientation): Br
 	const scrollbar = slot.part;
 	const vertical = orientation === 'vertical';
 	const rect = scrollbar.getBoundingClientRect();
-	const thumb = state.parts.thumbs[orientation];
+	const thumb = state.parts.thumbs[orientation]?.part ?? null;
 	return {
 		track: {
 			size: brnPx(vertical ? scrollbar.offsetHeight : scrollbar.offsetWidth),

@@ -1,6 +1,11 @@
 import type { BrnOrientation } from '@spartan-ng/brain/core';
 import { type BrnScrollAreaLiveStep, brnScrollAreaUnchanged } from './brn-scroll-area-activity';
-import type { BrnScrollAreaLive, BrnScrollAreaPartName, BrnScrollAreaParts } from './brn-scroll-area-model';
+import type {
+	BrnScrollAreaLive,
+	BrnScrollAreaPair,
+	BrnScrollAreaPartName,
+	BrnScrollAreaParts,
+} from './brn-scroll-area-model';
 
 function withParts<Part, Source>(
 	state: BrnScrollAreaLive<Part>,
@@ -51,12 +56,34 @@ export function brnScrollAreaScrollbarAttached<Part, Source>(
 	return withParts(state, { ...state.parts, scrollbars });
 }
 
-export function brnScrollAreaScrollbarDetached<Part, Source>(
+function holding<Part>(pair: BrnScrollAreaPair<{ readonly part: Part } | null>, part: Part): BrnOrientation | null {
+	if (pair.horizontal?.part === part) return 'horizontal';
+	if (pair.vertical?.part === part) return 'vertical';
+	return null;
+}
+
+export function brnScrollAreaScrollbarChanged<Part, Source>(
 	state: BrnScrollAreaLive<Part>,
 	orientation: BrnOrientation,
 	part: Part,
+	keepMounted: boolean,
 ): BrnScrollAreaLiveStep<Part, Source> {
-	if (state.parts.scrollbars[orientation]?.part !== part) return brnScrollAreaUnchanged(state);
+	const before = holding(state.parts.scrollbars, part);
+	if (before === null) return brnScrollAreaUnchanged(state);
+	const cleared = { ...state.parts.scrollbars, [before]: null };
+	const scrollbars = { ...cleared, [orientation]: { part, keepMounted } };
+	const thumb = state.parts.thumbs[before];
+	const moved = thumb?.scrollbar === part && before !== orientation;
+	const thumbs = moved ? { ...state.parts.thumbs, [before]: null, [orientation]: thumb } : state.parts.thumbs;
+	return withParts(state, { ...state.parts, scrollbars, thumbs });
+}
+
+export function brnScrollAreaScrollbarDetached<Part, Source>(
+	state: BrnScrollAreaLive<Part>,
+	part: Part,
+): BrnScrollAreaLiveStep<Part, Source> {
+	const orientation = holding(state.parts.scrollbars, part);
+	if (orientation === null) return brnScrollAreaUnchanged(state);
 	const scrollbars = { ...state.parts.scrollbars, [orientation]: null };
 	return { state: { ...state, parts: { ...state.parts, scrollbars } }, commands: [] };
 }
@@ -65,16 +92,17 @@ export function brnScrollAreaThumbAttached<Part, Source>(
 	state: BrnScrollAreaLive<Part>,
 	orientation: BrnOrientation,
 	part: Part,
+	scrollbar: Part,
 ): BrnScrollAreaLiveStep<Part, Source> {
-	return withParts(state, { ...state.parts, thumbs: { ...state.parts.thumbs, [orientation]: part } });
+	return withParts(state, { ...state.parts, thumbs: { ...state.parts.thumbs, [orientation]: { part, scrollbar } } });
 }
 
 export function brnScrollAreaThumbDetached<Part, Source>(
 	state: BrnScrollAreaLive<Part>,
-	orientation: BrnOrientation,
 	part: Part,
 ): BrnScrollAreaLiveStep<Part, Source> {
-	if (state.parts.thumbs[orientation] !== part) return brnScrollAreaUnchanged(state);
+	const orientation = holding(state.parts.thumbs, part);
+	if (orientation === null) return brnScrollAreaUnchanged(state);
 	const thumbs = { ...state.parts.thumbs, [orientation]: null };
 	return { state: { ...state, parts: { ...state.parts, thumbs } }, commands: [] };
 }

@@ -19,6 +19,8 @@ import { brnScrollAreaPlacement } from './model/brn-scroll-area-derived';
 		'(pointermove)': '_moved($event)',
 		'(pointerup)': '_released($event)',
 		'(pointercancel)': '_released($event)',
+		'(gotpointercapture)': '_captureChanged($event, true)',
+		'(lostpointercapture)': '_captureChanged($event, false)',
 	},
 })
 export class BrnScrollAreaThumb implements OnInit {
@@ -43,9 +45,7 @@ export class BrnScrollAreaThumb implements OnInit {
 
 	constructor() {
 		this._destroyRef.onDestroy(() => {
-			for (const orientation of ['horizontal', 'vertical'] as const) {
-				this._root.send({ type: 'thumb-detached', orientation, part: this.element });
-			}
+			this._root.send({ type: 'thumb-detached', part: this.element });
 		});
 	}
 
@@ -54,6 +54,7 @@ export class BrnScrollAreaThumb implements OnInit {
 			type: 'thumb-attached',
 			orientation: untracked(() => this._scrollbar.settings.orientation()),
 			part: this.element,
+			scrollbar: this._scrollbar.element,
 		});
 	}
 
@@ -62,7 +63,6 @@ export class BrnScrollAreaThumb implements OnInit {
 			type: 'thumb-pressed',
 			orientation: untracked(() => this._scrollbar.settings.orientation()),
 			pointer: brnScrollAreaPointerOf(event),
-			captured: this._root.captureHeld(),
 			measurement: this._root.measure(),
 		});
 	}
@@ -78,5 +78,9 @@ export class BrnScrollAreaThumb implements OnInit {
 
 	protected _released(event: PointerEvent): void {
 		this._root.send({ type: 'pointer-released', pointerId: event.pointerId });
+	}
+
+	protected _captureChanged(event: PointerEvent, captured: boolean): void {
+		this._root.send({ type: 'capture-changed', pointerId: event.pointerId, captured });
 	}
 }

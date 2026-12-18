@@ -7,6 +7,7 @@ import {
 } from './brn-scroll-area-activity';
 import { brnScrollAreaMeasured, brnScrollAreaSameHidden } from './brn-scroll-area-geometry';
 import {
+	brnScrollAreaCaptureChanged,
 	brnScrollAreaPressed,
 	brnScrollAreaReleased,
 	brnScrollAreaThumbMoved,
@@ -25,6 +26,7 @@ import {
 	brnScrollAreaPartAttached,
 	brnScrollAreaPartDetached,
 	brnScrollAreaScrollbarAttached,
+	brnScrollAreaScrollbarChanged,
 	brnScrollAreaScrollbarDetached,
 	brnScrollAreaThumbAttached,
 	brnScrollAreaThumbDetached,
@@ -70,14 +72,24 @@ function live<Part, Source>(
 		case 'scrollbar-attached': {
 			return brnScrollAreaScrollbarAttached(state, event.orientation, event.part, event.keepMounted);
 		}
+		case 'scrollbar-changed': {
+			return brnScrollAreaScrollbarChanged(state, event.orientation, event.part, event.keepMounted);
+		}
 		case 'scrollbar-detached': {
-			return brnScrollAreaScrollbarDetached(state, event.orientation, event.part);
+			return brnScrollAreaScrollbarDetached(state, event.part);
 		}
 		case 'thumb-attached': {
-			return brnScrollAreaThumbAttached(state, event.orientation, event.part);
+			return brnScrollAreaThumbAttached(state, event.orientation, event.part, event.scrollbar);
 		}
 		case 'thumb-detached': {
-			return brnScrollAreaThumbDetached(state, event.orientation, event.part);
+			return brnScrollAreaThumbDetached(state, event.part);
+		}
+		case 'capture-changed': {
+			return brnScrollAreaCaptureChanged(state, event.pointerId, event.captured);
+		}
+		case 'animations-settled': {
+			if (state.parts.viewport !== event.viewport) return brnScrollAreaUnchanged(state);
+			return { state, commands: [{ type: 'measure', timing: 'now' }] };
 		}
 		case 'threshold-changed': {
 			return { state, commands: [{ type: 'measure', timing: 'after-render' }] };
@@ -108,17 +120,10 @@ function live<Part, Source>(
 			return { state: { ...state, hovering: false }, commands: [] };
 		}
 		case 'track-pressed': {
-			return brnScrollAreaTrackPressed(
-				state,
-				event.orientation,
-				event.pointer,
-				event.onThumb,
-				event.captured,
-				event.measurement,
-			);
+			return brnScrollAreaTrackPressed(state, event.orientation, event.pointer, event.onThumb, event.measurement);
 		}
 		case 'thumb-pressed': {
-			return brnScrollAreaPressed(state, event.orientation, event.pointer, event.captured, event.measurement, null);
+			return brnScrollAreaPressed(state, event.orientation, event.pointer, event.measurement, null);
 		}
 		case 'thumb-moved': {
 			return brnScrollAreaThumbMoved(state, event.pointer, event.measurement, event.source, context);

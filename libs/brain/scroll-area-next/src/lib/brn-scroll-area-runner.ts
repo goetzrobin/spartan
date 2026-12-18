@@ -21,7 +21,6 @@ export interface BrnScrollAreaRunTarget {
 	readonly destroyRef: DestroyRef;
 	readonly time: BrnTimeExecutor<BrnScrollAreaTimeCommand>;
 	measure(): BrnScrollAreaMeasurement;
-	viewport(): HTMLElement | null;
 	send(event: BrnScrollAreaMessage): void;
 }
 
@@ -49,7 +48,7 @@ export function brnScrollAreaTimeEnded(
 			const finished = brnScrollAreaFiniteSubtreeAnimations(token.viewport);
 			if (finished.length === 0) return;
 			void Promise.allSettled(finished).then(() => {
-				if (target.viewport() === token.viewport) measured(target);
+				if (!target.destroyRef.destroyed) target.send({ type: 'animations-settled', viewport: token.viewport });
 			});
 			return;
 		}
@@ -107,6 +106,11 @@ export function brnRunScrollAreaCommand(command: BrnScrollAreaEffect, target: Br
 		}
 		case 'capture-pointer': {
 			capture(command.thumb, command.pointerId);
+			target.send({
+				type: 'capture-changed',
+				pointerId: command.pointerId,
+				captured: command.thumb.hasPointerCapture(command.pointerId),
+			});
 			return;
 		}
 		case 'release-pointer': {

@@ -79,9 +79,6 @@ export function brnScrollAreaFocusable<Part>(state: BrnScrollAreaState<Part>): b
 	return !(hidden.horizontal && hidden.vertical);
 }
 
-export function brnScrollAreaDragging<Part>(state: BrnScrollAreaState<Part>): {
-	readonly pointerId: number;
-	readonly orientation: BrnOrientation;
-} | null {
-	return state.kind === 'dragging' ? { pointerId: state.pointerId, orientation: state.orientation } : null;
+export function brnScrollAreaTrackHidden<Part>(state: BrnScrollAreaState<Part>, orientation: BrnOrientation): boolean {
+	return !brnScrollAreaMeasuredOnce(state) && !brnScrollAreaKeepMounted(state, orientation);
 }

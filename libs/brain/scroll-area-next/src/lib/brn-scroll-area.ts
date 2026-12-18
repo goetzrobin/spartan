@@ -118,10 +118,6 @@ export class BrnScrollArea implements OnChanges {
 		destroyRef: this._destroyRef,
 		time: this._time,
 		measure: () => this.measure(),
-		viewport: () => {
-			const state = untracked(() => this.machine());
-			return state.kind === 'destroyed' ? null : state.parts.viewport;
-		},
 		send: (event) => {
 			this._program.send(event);
 		},
@@ -151,13 +147,6 @@ export class BrnScrollArea implements OnChanges {
 			untracked(() => this.machine()),
 			this.element,
 		);
-	}
-
-	public captureHeld(): boolean {
-		const state = untracked(() => this.machine());
-		if (state.kind !== 'dragging') return false;
-		const thumb = state.parts.thumbs[state.orientation];
-		return thumb?.hasPointerCapture(state.pointerId) === true;
 	}
 
 	protected _pointerMoved(event: PointerEvent): void {

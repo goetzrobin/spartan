@@ -54,16 +54,23 @@ export interface BrnScrollAreaScrollbarSlot<Part> {
 	readonly keepMounted: boolean;
 }
 
+export interface BrnScrollAreaThumbSlot<Part> {
+	readonly part: Part;
+	readonly scrollbar: Part;
+}
+
 export interface BrnScrollAreaParts<Part> {
 	readonly viewport: Part | null;
 	readonly corner: Part | null;
 	readonly scrollbars: BrnScrollAreaPair<BrnScrollAreaScrollbarSlot<Part> | null>;
-	readonly thumbs: BrnScrollAreaPair<Part | null>;
+	readonly thumbs: BrnScrollAreaPair<BrnScrollAreaThumbSlot<Part> | null>;
 }
 
 export type BrnScrollAreaActivity = { readonly kind: 'still' } | { readonly kind: 'scrolling'; readonly timer: number };
 
 export type BrnScrollAreaScrollSource = { readonly kind: 'programmatic' } | { readonly kind: 'user' };
+
+export type BrnScrollAreaScrollEnd = { readonly kind: 'none' } | { readonly kind: 'pending'; readonly timer: number };
 
 export type BrnScrollAreaSnap = { readonly kind: 'kept' } | { readonly kind: 'suspended'; readonly saved: string };
 
@@ -84,7 +91,7 @@ export interface BrnScrollAreaShared<Part> {
 	readonly source: BrnScrollAreaScrollSource;
 	readonly activity: BrnScrollAreaPair<BrnScrollAreaActivity>;
 	readonly snap: BrnScrollAreaSnap;
-	readonly scrollEnd: number;
+	readonly scrollEnd: BrnScrollAreaScrollEnd;
 	readonly timers: number;
 }
 
@@ -93,6 +100,7 @@ export interface BrnScrollAreaDrag {
 	readonly orientation: BrnOrientation;
 	readonly startPointer: BrnPx;
 	readonly startScroll: BrnPx;
+	readonly captured: boolean;
 }
 
 export type BrnScrollAreaPhase = { readonly kind: 'idle' } | ({ readonly kind: 'dragging' } & BrnScrollAreaDrag);
@@ -164,9 +172,22 @@ export type BrnScrollAreaEvent<Part, Source> =
 			readonly part: Part;
 			readonly keepMounted: boolean;
 	  }
-	| { readonly type: 'scrollbar-detached'; readonly orientation: BrnOrientation; readonly part: Part }
-	| { readonly type: 'thumb-attached'; readonly orientation: BrnOrientation; readonly part: Part }
-	| { readonly type: 'thumb-detached'; readonly orientation: BrnOrientation; readonly part: Part }
+	| {
+			readonly type: 'scrollbar-changed';
+			readonly orientation: BrnOrientation;
+			readonly part: Part;
+			readonly keepMounted: boolean;
+	  }
+	| { readonly type: 'scrollbar-detached'; readonly part: Part }
+	| {
+			readonly type: 'thumb-attached';
+			readonly orientation: BrnOrientation;
+			readonly part: Part;
+			readonly scrollbar: Part;
+	  }
+	| { readonly type: 'thumb-detached'; readonly part: Part }
+	| { readonly type: 'capture-changed'; readonly pointerId: number; readonly captured: boolean }
+	| { readonly type: 'animations-settled'; readonly viewport: Part }
 	| { readonly type: 'threshold-changed' }
 	| { readonly type: 'measured'; readonly measurement: BrnScrollAreaMeasurement }
 	| { readonly type: 'scrolled'; readonly measurement: BrnScrollAreaMeasurement }
@@ -185,14 +206,12 @@ export type BrnScrollAreaEvent<Part, Source> =
 			readonly orientation: BrnOrientation;
 			readonly pointer: BrnScrollAreaPointer;
 			readonly onThumb: boolean;
-			readonly captured: boolean;
 			readonly measurement: BrnScrollAreaMeasurement;
 	  }
 	| {
 			readonly type: 'thumb-pressed';
 			readonly orientation: BrnOrientation;
 			readonly pointer: BrnScrollAreaPointer;
-			readonly captured: boolean;
 			readonly measurement: BrnScrollAreaMeasurement;
 	  }
 	| {
@@ -265,7 +284,7 @@ export function brnInitialScrollAreaState<Part>(): BrnScrollAreaLive<Part> {
 		source: { kind: 'programmatic' },
 		activity: { horizontal: { kind: 'still' }, vertical: { kind: 'still' } },
 		snap: { kind: 'kept' },
-		scrollEnd: 0,
+		scrollEnd: { kind: 'none' },
 		timers: 0,
 	};
 }

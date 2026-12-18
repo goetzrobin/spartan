@@ -17,7 +17,11 @@ import {
 	injectBrnScrollAreaConfig,
 	provideBrnScrollAreaScrollbar,
 } from './brn-scroll-area-token';
-import { brnScrollAreaScrollbarRendered, brnScrollAreaThumbSize } from './model/brn-scroll-area-derived';
+import {
+	brnScrollAreaScrollbarRendered,
+	brnScrollAreaThumbSize,
+	brnScrollAreaTrackHidden,
+} from './model/brn-scroll-area-derived';
 
 @Directive({
 	selector: '[brnScrollAreaScrollbar],brn-scroll-area-scrollbar',
@@ -76,7 +80,9 @@ export class BrnScrollAreaScrollbar implements OnInit, OnChanges {
 	public readonly rendered = computed(() =>
 		brnScrollAreaScrollbarRendered(this._root.machine(), this.settings.orientation()),
 	);
-	protected readonly _hideTrack = computed(() => !this._root.measured() && !this.settings.keepMounted());
+	protected readonly _hideTrack = computed(() =>
+		brnScrollAreaTrackHidden(this._root.machine(), this.settings.orientation()),
+	);
 	protected readonly _thumbSize = computed(() => brnScrollAreaThumbSize(this._root.machine()));
 
 	constructor() {
@@ -90,9 +96,12 @@ export class BrnScrollAreaScrollbar implements OnInit, OnChanges {
 	}
 
 	ngOnChanges(): void {
-		if (untracked(() => this._root.machine()).kind === 'destroyed') return;
-		this._detach();
-		this._attach();
+		this._root.send({
+			type: 'scrollbar-changed',
+			orientation: untracked(() => this.settings.orientation()),
+			part: this.element,
+			keepMounted: untracked(() => this.settings.keepMounted()),
+		});
 	}
 
 	protected _pressed(event: PointerEvent): void {
@@ -103,7 +112,6 @@ export class BrnScrollAreaScrollbar implements OnInit, OnChanges {
 			orientation: untracked(() => this.settings.orientation()),
 			pointer: brnScrollAreaPointerOf(event),
 			onThumb,
-			captured: this._root.captureHeld(),
 			measurement: this._root.measure(),
 		});
 	}
@@ -130,7 +138,9 @@ export class BrnScrollAreaScrollbar implements OnInit, OnChanges {
 
 	private _thumb(): HTMLElement | null {
 		const state = untracked(() => this._root.machine());
-		return state.kind === 'destroyed' ? null : state.parts.thumbs[untracked(() => this.settings.orientation())];
+		return state.kind === 'destroyed'
+			? null
+			: (state.parts.thumbs[untracked(() => this.settings.orientation())]?.part ?? null);
 	}
 
 	private _attach(): void {
@@ -144,8 +154,6 @@ export class BrnScrollAreaScrollbar implements OnInit, OnChanges {
 	}
 
 	private _detach(): void {
-		for (const orientation of ['horizontal', 'vertical'] as const) {
-			this._root.send({ type: 'scrollbar-detached', orientation, part: this.element });
-		}
+		this._root.send({ type: 'scrollbar-detached', part: this.element });
 	}
 }

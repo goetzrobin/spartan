@@ -59,8 +59,10 @@ export function brnScrollAreaWaitEnded<Part, Source>(
 			};
 		}
 		case 'scroll-end': {
-			if (state.scrollEnd !== wait.timer) return brnScrollAreaUnchanged(state);
-			return { state: { ...state, scrollEnd: 0, source: { kind: 'programmatic' } }, commands: [] };
+			if (state.scrollEnd.kind !== 'pending' || state.scrollEnd.timer !== wait.timer) {
+				return brnScrollAreaUnchanged(state);
+			}
+			return { state: { ...state, scrollEnd: { kind: 'none' }, source: { kind: 'programmatic' } }, commands: [] };
 		}
 	}
 }
@@ -71,7 +73,7 @@ export function brnScrollAreaScrollEndRestarted<Part, Source>(
 ): BrnScrollAreaLiveStep<Part, Source> {
 	const timer = step.state.timers + 1;
 	return {
-		state: { ...step.state, timers: timer, scrollEnd: timer },
+		state: { ...step.state, timers: timer, scrollEnd: { kind: 'pending', timer } },
 		commands: [
 			...step.commands,
 			{ type: 'start-timer', wait: { kind: 'scroll-end', timer }, delay: context.scrollEndDelay },
