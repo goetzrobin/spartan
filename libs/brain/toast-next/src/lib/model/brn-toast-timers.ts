@@ -1,14 +1,66 @@
 import type { BrnMs } from '@spartan-ng/brain/core';
-import type { BrnToastCommand, BrnToastEntry, BrnToastLive, BrnToastTimer } from './brn-toast-model';
+import type { BrnToastCommand, BrnToastEntry, BrnToastLive, BrnToastPresence, BrnToastTimer } from './brn-toast-model';
 import { brnToastMs } from './brn-toast-units';
 
 export interface BrnToastDraft<Data> {
 	readonly live: BrnToastLive<Data>;
-	readonly commands: readonly BrnToastCommand[];
+	readonly commands: readonly BrnToastCommand<Data>[];
+}
+
+export function brnToastHolds(presence: BrnToastPresence): boolean {
+	switch (presence) {
+		case 'inside':
+		case 'leaving': {
+			return true;
+		}
+		case 'outside':
+		case 'inside-released': {
+			return false;
+		}
+	}
+}
+
+export function brnToastReleased(presence: BrnToastPresence): BrnToastPresence {
+	switch (presence) {
+		case 'inside':
+		case 'inside-released': {
+			return 'inside-released';
+		}
+		case 'outside':
+		case 'leaving': {
+			return 'outside';
+		}
+	}
+}
+
+export function brnToastLeaveDeferred(live: BrnToastLive<unknown>): boolean {
+	return live.touch === 'pressing' || live.toasts.some((toast) => toast.phase === 'ending');
+}
+
+export function brnToastPointerLeft(live: BrnToastLive<unknown>): BrnToastPresence {
+	return brnToastLeaveDeferred(live) && brnToastHolds(live.pointer) ? 'leaving' : 'outside';
+}
+
+export function brnToastLeaveSettled(live: BrnToastLive<unknown>): BrnToastPresence {
+	const presence = live.pointer;
+	switch (presence) {
+		case 'leaving': {
+			return brnToastLeaveDeferred(live) ? 'leaving' : 'outside';
+		}
+		case 'outside':
+		case 'inside':
+		case 'inside-released': {
+			return presence;
+		}
+	}
+}
+
+export function brnToastExpandedBy(live: BrnToastLive<unknown>): boolean {
+	return brnToastHolds(live.pointer) || brnToastHolds(live.focus);
 }
 
 export function brnToastTimersPaused(live: BrnToastLive<unknown>): boolean {
-	return live.hovering || live.focused || !live.windowFocused;
+	return brnToastExpandedBy(live) || !live.windowFocused;
 }
 
 export function brnToastRemaining(timer: BrnToastTimer, at: BrnMs): BrnMs {

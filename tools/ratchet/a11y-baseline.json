@@ -440,6 +440,8 @@
 	"textarea-next--required": 0,
 	"textarea-next--with-button": 0,
 	"textarea-next--with-hint-and-error": 0,
+	"toast-next--default": 0,
+	"toast-next--with-action": 0,
 	"toggle--default": 0,
 	"toggle--with-text": 0,
 	"toggle-group--default": 0,

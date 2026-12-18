@@ -957,6 +957,12 @@
 			],
 			"skipped": []
 		},
+		"toast-next": {
+			"source": "apps/ui-stories/stories/toast-next.stories.ts",
+			"title": "toast-next",
+			"pages": ["toast-next--default", "toast-next--with-action"],
+			"skipped": []
+		},
 		"toggle": {
 			"source": "apps/ui-stories/stories/toggle.stories.ts",
 			"title": "toggle",
@@ -1030,5 +1036,5 @@
 			"skipped": []
 		}
 	},
-	"totals": { "files": 100, "pages": 476, "skippedStories": 0, "skippedFiles": 0 }
+	"totals": { "files": 101, "pages": 478, "skippedStories": 0, "skippedFiles": 0 }
 }

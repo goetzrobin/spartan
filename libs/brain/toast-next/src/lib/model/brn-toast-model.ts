@@ -1,10 +1,11 @@
-import type { BrnMs, BrnPx, BrnTransitionPhase } from '@spartan-ng/brain/core';
+import type { BrnActivationDirection, BrnMs, BrnPx, BrnTransitionPhase } from '@spartan-ng/brain/core';
+import type { BrnToastSwipeEvent, BrnToastSwipeState } from './brn-toast-swipe';
 
 export type BrnToastPriority = 'low' | 'high';
 
 export type BrnToastCallback = () => void;
 
-export interface BrnToastContent<Data> {
+export interface BrnToastDetails<Data> {
 	readonly title: string | null;
 	readonly description: string | null;
 	readonly type: string | null;
@@ -15,7 +16,12 @@ export interface BrnToastContent<Data> {
 	readonly onRemove: BrnToastCallback | null;
 }
 
-export type BrnToastChanges<Data> = Readonly<Partial<BrnToastContent<Data>>>;
+export type BrnToastChanges<Data> = Readonly<Partial<BrnToastDetails<Data>>>;
+
+export type BrnToastUpdateChanges<Data> = Readonly<Partial<Omit<BrnToastDetails<Data>, 'timeout'>>>;
+
+export type BrnToastTimeoutChange =
+	{ readonly kind: 'kept' } | { readonly kind: 'set'; readonly timeout: BrnMs | null };
 
 export type BrnToastTimer =
 	| { readonly kind: 'none' }
@@ -33,18 +39,24 @@ export type BrnToastPhase = 'open' | BrnTransitionPhase;
 
 export interface BrnToastEntry<Data> {
 	readonly id: string;
-	readonly content: BrnToastContent<Data>;
+	readonly content: BrnToastDetails<Data>;
 	readonly phase: BrnToastPhase;
 	readonly height: BrnPx;
 	readonly updateKey: number;
 	readonly timer: BrnToastTimer;
+	readonly swipe: BrnToastSwipeState;
 }
+
+export type BrnToastPresence = 'outside' | 'inside' | 'inside-released' | 'leaving';
+
+export type BrnToastTouch = 'idle' | 'pressing';
 
 export interface BrnToastLive<Data> {
 	readonly toasts: readonly BrnToastEntry<Data>[];
-	readonly hovering: boolean;
-	readonly focused: boolean;
+	readonly pointer: BrnToastPresence;
+	readonly focus: BrnToastPresence;
 	readonly windowFocused: boolean;
+	readonly touch: BrnToastTouch;
 	readonly nextTimer: number;
 }
 
@@ -64,24 +76,36 @@ export type BrnToastEvent<Data> =
 	| {
 			readonly type: 'toast-updated';
 			readonly id: string;
-			readonly changes: BrnToastChanges<Data>;
+			readonly changes: BrnToastUpdateChanges<Data>;
+			readonly timeout: BrnToastTimeoutChange;
 			readonly at: BrnMs;
 	  }
+	| { readonly type: 'toast-update-requested'; readonly id: string; readonly derive: BrnToastDerive<Data> }
 	| { readonly type: 'toast-closed'; readonly id: string | null; readonly at: BrnMs }
 	| {
 			readonly type: 'promise-settled';
 			readonly id: string;
 			readonly outcome: BrnToastSettlement;
-			readonly changes: BrnToastChanges<Data>;
+			readonly changes: BrnToastUpdateChanges<Data>;
+			readonly timeout: BrnMs | null;
 			readonly at: BrnMs;
 	  }
 	| { readonly type: 'enter-finished'; readonly id: string }
-	| { readonly type: 'exit-finished'; readonly id: string }
+	| { readonly type: 'exit-finished'; readonly id: string; readonly at: BrnMs }
 	| { readonly type: 'toast-measured'; readonly id: string; readonly height: BrnPx }
+	| {
+			readonly type: 'toast-swiped';
+			readonly id: string;
+			readonly swipe: BrnToastSwipeEvent;
+			readonly directions: readonly BrnActivationDirection[];
+			readonly at: BrnMs;
+	  }
 	| { readonly type: 'viewport-pointer-entered'; readonly at: BrnMs }
 	| { readonly type: 'viewport-pointer-left'; readonly at: BrnMs }
 	| { readonly type: 'viewport-focus-entered'; readonly at: BrnMs }
 	| { readonly type: 'viewport-focus-left'; readonly at: BrnMs }
+	| { readonly type: 'viewport-touch-started'; readonly at: BrnMs }
+	| { readonly type: 'viewport-touch-ended'; readonly at: BrnMs }
 	| { readonly type: 'window-blurred'; readonly at: BrnMs }
 	| { readonly type: 'window-focused'; readonly at: BrnMs }
 	| { readonly type: 'outside-touched'; readonly at: BrnMs }
@@ -92,14 +116,31 @@ export type BrnToastEventType = BrnToastEvent<unknown>['type'];
 
 export type BrnToastOutsideEvent<Data> = Extract<
 	BrnToastEvent<Data>,
-	{ readonly type: 'toast-added' | 'toast-updated' | 'toast-closed' | 'promise-settled' }
+	{
+		readonly type: 'toast-added' | 'toast-updated' | 'toast-update-requested' | 'toast-closed' | 'promise-settled';
+	}
 >;
 
-export type BrnToastCommand =
+export interface BrnToastDerivedUpdate<Data> {
+	readonly changes: BrnToastUpdateChanges<Data>;
+	readonly timeout: BrnToastTimeoutChange;
+}
+
+export type BrnToastDerive<Data> = (toast: BrnToastEntry<Data>) => BrnToastDerivedUpdate<Data>;
+
+export type BrnToastCommand<Data = unknown> =
 	| { readonly type: 'start-timer'; readonly token: number; readonly delay: BrnMs }
 	| { readonly type: 'cancel-timer'; readonly token: number }
 	| { readonly type: 'notify'; readonly id: string; readonly callback: BrnToastCallback }
-	| { readonly type: 'manage-focus'; readonly closed: string | null };
+	| { readonly type: 'manage-focus'; readonly closed: string | null; readonly candidates: readonly string[] }
+	| {
+			readonly type: 'derive-update';
+			readonly id: string;
+			readonly toast: BrnToastEntry<Data>;
+			readonly derive: BrnToastDerive<Data>;
+	  }
+	| { readonly type: 'await-enter'; readonly id: string }
+	| { readonly type: 'await-exit'; readonly id: string };
 
 export interface BrnToastContext {
 	readonly timeout: BrnMs;
@@ -108,14 +149,14 @@ export interface BrnToastContext {
 
 export interface BrnToastStep<Data> {
 	readonly state: BrnToastState<Data>;
-	readonly commands: readonly BrnToastCommand[];
+	readonly commands: readonly BrnToastCommand<Data>[];
 }
 
 export function brnInitialToastState<Data>(windowFocused: boolean): BrnToastState<Data> {
-	return { kind: 'live', toasts: [], hovering: false, focused: false, windowFocused, nextTimer: 1 };
+	return { kind: 'live', toasts: [], pointer: 'outside', focus: 'outside', windowFocused, touch: 'idle', nextTimer: 1 };
 }
 
-export function brnToastContent<Data>(changes: BrnToastChanges<Data>): BrnToastContent<Data> {
+export function brnToastDetails<Data>(changes: BrnToastChanges<Data>): BrnToastDetails<Data> {
 	return {
 		title: null,
 		description: null,

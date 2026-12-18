@@ -1,6 +1,6 @@
 import type { BrnPx } from '@spartan-ng/brain/core';
 import type { BrnToastContext, BrnToastEntry, BrnToastState } from './brn-toast-model';
-import { brnToastTimersPaused } from './brn-toast-timers';
+import { brnToastExpandedBy, brnToastHolds, brnToastTimersPaused } from './brn-toast-timers';
 import { brnToastPx } from './brn-toast-units';
 
 export interface BrnToastPlacement {
@@ -53,7 +53,18 @@ export function brnToastPlacements(
 export function brnToastExpanded(state: BrnToastState<unknown>): boolean {
 	switch (state.kind) {
 		case 'live': {
-			return state.hovering || state.focused;
+			return brnToastExpandedBy(state);
+		}
+		case 'destroyed': {
+			return false;
+		}
+	}
+}
+
+export function brnToastFocused(state: BrnToastState<unknown>): boolean {
+	switch (state.kind) {
+		case 'live': {
+			return brnToastHolds(state.focus);
 		}
 		case 'destroyed': {
 			return false;

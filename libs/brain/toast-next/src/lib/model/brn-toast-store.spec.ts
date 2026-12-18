@@ -124,6 +124,7 @@ describe('BrnToast store', () => {
 			id: 'custom-id',
 			outcome: 'success',
 			changes: { title: 'Saved' },
+			timeout: null,
 			at: brnMs(0),
 		});
 		expect(harness.toast('custom-id')?.content).toMatchObject({ title: 'Saved', type: 'success' });
@@ -140,6 +141,7 @@ describe('BrnToast store', () => {
 			id: 'p',
 			outcome: 'success',
 			changes: { title: 'Saved', data: successValue },
+			timeout: null,
 			at: brnMs(0),
 		});
 		expect(harness.toast('p')?.content.data).toBe(successValue);
@@ -148,6 +150,7 @@ describe('BrnToast store', () => {
 	it('does not invoke onRemove for a toast that is no longer in the store [toast-102]', () => {
 		const onRemove = () => undefined;
 		const harness = seeded([{ id: 'a', onRemove }]);
+		harness.close('a');
 		harness.remove('a');
 		expect(harness.notified()).toEqual(['a']);
 		harness.remove('a');

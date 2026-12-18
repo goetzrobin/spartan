@@ -1,0 +1,169 @@
+import { afterNextRender, computed, Directive, ElementRef, inject, input } from '@angular/core';
+import type { BrnActivationDirection } from '@spartan-ng/brain/core';
+import { injectBrnToastProvider } from './brn-toast-provider';
+import { BRN_TOAST_SWIPE_IGNORE_SELECTOR, brnToastElementTransform } from './brn-toast-swipe-dom';
+import type { BrnToastPlacement } from './model/brn-toast-derived';
+import type { BrnToastEntry } from './model/brn-toast-model';
+import type { BrnToastSwipeEvent } from './model/brn-toast-swipe';
+import { brnToastSwipeDirection, brnToastSwipeMovement, brnToastSwipeTransform } from './model/brn-toast-swipe-derived';
+import { brnToastPoint } from './model/brn-toast-swipe-geometry';
+import { brnToastPx } from './model/brn-toast-units';
+
+export type BrnToastSwipeDirections = BrnActivationDirection | readonly BrnActivationDirection[];
+
+@Directive({
+	selector: '[brnToastRoot],brn-toast-root',
+	exportAs: 'brnToastRoot',
+	host: {
+		tabindex: '0',
+		'aria-modal': 'false',
+		'[attr.role]': '_entry().content.priority === "high" ? "alertdialog" : "dialog"',
+		'[attr.aria-hidden]': '_entry().content.priority === "high" && !_provider.focused() ? "true" : null',
+		'[attr.aria-labelledby]': 'titleId()',
+		'[attr.aria-describedby]': 'descriptionId()',
+		'[attr.data-brn-toast-owner]': '_provider.ownerId',
+		'[attr.data-brn-toast-id]': '_entry().id',
+		'[attr.data-type]': '_entry().content.type',
+		'[attr.data-expanded]': 'expanded() ? "" : null',
+		'[attr.data-limited]': '_placement().limited ? "" : null',
+		'[attr.data-starting-style]': '_entry().phase === "starting" ? "" : null',
+		'[attr.data-ending-style]': '_entry().phase === "ending" ? "" : null',
+		'[attr.data-swiping]': '_swipeState().kind === "tracking" ? "" : null',
+		'[attr.data-swipe-direction]': '_swipeDirection()',
+		'[inert]': '_placement().limited',
+		'[style.transition]': '_swipeState().kind === "tracking" ? "none" : null',
+		'[style.transform]': '_swipeTransform()',
+		'[style.--toast-swipe-movement-x]': '_movement().x + "px"',
+		'[style.--toast-swipe-movement-y]': '_movement().y + "px"',
+		'[style.--toast-index]': '_index()',
+		'[style.--toast-offset-y]': '_placement().offsetY + "px"',
+		'[style.--toast-height]': '_entry().height > 0 ? _entry().height + "px" : null',
+		'(pointerdown)': '_pointerDown($event)',
+		'(pointermove)': '_pointerMove($event)',
+		'(pointerup)': '_pointerEnd($event, "pointer-released")',
+		'(pointercancel)': '_pointerEnd($event, "pointer-cancelled")',
+		'(document:pointerup)': '_pointerEnd($event, "pointer-released")',
+		'(document:pointercancel)': '_pointerEnd($event, "pointer-cancelled")',
+		'(touchmove)': '_touchMove($event)',
+		'(keydown)': '_keydown($event)',
+	},
+})
+export class BrnToastRoot<Data = unknown> {
+	protected readonly _provider = injectBrnToastProvider<Data>('BrnToastRoot');
+	private readonly _element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+
+	public readonly toast = input.required<BrnToastEntry<Data>>();
+	public readonly swipeDirection = input<BrnToastSwipeDirections>(['down', 'right']);
+
+	protected readonly _entry = computed(
+		() => this._provider.toasts().find((entry) => entry.id === this.toast().id) ?? this.toast(),
+	);
+	protected readonly _placement = computed<BrnToastPlacement>(
+		() =>
+			this._provider.placements().find((placement) => placement.id === this._entry().id) ?? {
+				id: this._entry().id,
+				domIndex: -1,
+				visibleIndex: -1,
+				offsetY: brnToastPx(0),
+				limited: false,
+			},
+	);
+	public readonly expanded = this._provider.expanded;
+	public readonly visibleIndex = computed(() => this._placement().visibleIndex);
+	public readonly baseId = computed(() => `${this._provider.ownerId}-${this._entry().id}`);
+	public readonly titleId = computed(() => (this._entry().content.title === null ? null : `${this.baseId()}-title`));
+	public readonly descriptionId = computed(() =>
+		this._entry().content.description === null ? null : `${this.baseId()}-description`,
+	);
+	public readonly type = computed(() => this._entry().content.type);
+	public readonly directions = computed<readonly BrnActivationDirection[]>(() => {
+		const directions = this.swipeDirection();
+		return typeof directions === 'string' ? [directions] : directions;
+	});
+
+	protected readonly _swipeState = computed(() => this._entry().swipe);
+	protected readonly _swipeDirection = computed(() => brnToastSwipeDirection(this._swipeState()));
+	protected readonly _swipeTransform = computed(() => brnToastSwipeTransform(this._swipeState()));
+	protected readonly _movement = computed(() => brnToastSwipeMovement(this._swipeState()));
+	protected readonly _index = computed(() =>
+		this._entry().phase === 'ending' ? this._placement().domIndex : this._placement().visibleIndex,
+	);
+
+	constructor() {
+		afterNextRender(() => {
+			this.measure();
+		});
+	}
+
+	public close(): void {
+		this._provider.send({ type: 'toast-closed', id: this._entry().id, at: this._provider.now() });
+	}
+
+	public measure(): void {
+		const previous = this._element.style.height;
+		this._element.style.height = 'auto';
+		const height = this._element.offsetHeight;
+		this._element.style.height = previous;
+		this._provider.send({ type: 'toast-measured', id: this._entry().id, height: brnToastPx(height) });
+	}
+
+	protected _pointerDown(event: PointerEvent): void {
+		if (event.button !== 0 || this.directions().length === 0) return;
+		if (event.target instanceof Element && event.target.closest(BRN_TOAST_SWIPE_IGNORE_SELECTOR) !== null) return;
+		this._swiped({
+			type: 'pointer-pressed',
+			pointerId: event.pointerId,
+			point: brnToastPoint(event.clientX, event.clientY),
+			transform: brnToastElementTransform(this._element),
+		});
+		if (typeof this._element.setPointerCapture === 'function') this._element.setPointerCapture(event.pointerId);
+	}
+
+	protected _pointerMove(event: PointerEvent): void {
+		const state = this._swipeState();
+		if (state.kind !== 'tracking' || state.pointerId !== event.pointerId) return;
+		event.preventDefault();
+		this._swiped({
+			type: 'pointer-moved',
+			pointerId: event.pointerId,
+			point: brnToastPoint(event.clientX, event.clientY),
+			movement: brnToastPoint(event.movementX, event.movementY),
+		});
+	}
+
+	protected _pointerEnd(event: PointerEvent, type: 'pointer-released' | 'pointer-cancelled'): void {
+		if (this._swipeState().kind !== 'tracking') return;
+		this._swiped({ type, pointerId: event.pointerId });
+	}
+
+	private _swiped(swipe: BrnToastSwipeEvent): void {
+		this._provider.send({
+			type: 'toast-swiped',
+			id: this._entry().id,
+			swipe,
+			directions: this.directions(),
+			at: this._provider.now(),
+		});
+	}
+
+	protected _touchMove(event: TouchEvent): void {
+		if (this._swipeState().kind === 'tracking') event.preventDefault();
+	}
+
+	protected _keydown(event: KeyboardEvent): void {
+		if (event.key !== 'Escape' || !this._element.contains(this._element.ownerDocument.activeElement)) return;
+		this.close();
+	}
+}
+
+export function injectBrnToastRoot<Data = unknown>(part: string): BrnToastRoot<Data> {
+	const root = inject<BrnToastRoot<Data>>(BrnToastRoot, { optional: true });
+	if (root === null) {
+		throw new Error(
+			`${part}: it is not inside a toast root. ` +
+				'A toast part reads its toast from the nearest BrnToastRoot. ' +
+				'Fix: put the part inside an element with `brnToastRoot`.',
+		);
+	}
+	return root;
+}

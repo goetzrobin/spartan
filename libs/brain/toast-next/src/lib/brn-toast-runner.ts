@@ -1,0 +1,102 @@
+import type { DestroyRef, NgZone } from '@angular/core';
+import { type BrnTimeCommand, BrnTimeExecutor } from '@spartan-ng/brain/core';
+import type { BrnToastCommand, BrnToastDerivedUpdate } from './model/brn-toast-model';
+
+export interface BrnToastRunnerHost<Data> {
+	readonly destroyRef: DestroyRef;
+	readonly zone: NgZone;
+	elapsed(token: number): void;
+	entered(id: string): void;
+	exited(id: string): void;
+	derived(id: string, update: BrnToastDerivedUpdate<Data>): void;
+	rootElement(id: string): HTMLElement | null;
+	viewportElement(): HTMLElement | null;
+	activeElement(): Element | null;
+	restoreFocus(): boolean;
+}
+
+function focusVisible(element: Element | null): boolean {
+	return element?.matches(':focus-visible') ?? false;
+}
+
+export class BrnToastRunner<Data> {
+	private readonly _timers: BrnTimeExecutor<BrnTimeCommand<number>>;
+	private readonly _enters: BrnTimeExecutor<BrnTimeCommand<string>>;
+	private readonly _exitFrames: BrnTimeExecutor<BrnTimeCommand<string>>;
+	private readonly _exitAnimations: BrnTimeExecutor<BrnTimeCommand<string>>;
+
+	constructor(private readonly _host: BrnToastRunnerHost<Data>) {
+		const base = { destroyRef: _host.destroyRef, zone: _host.zone };
+		this._timers = new BrnTimeExecutor({
+			...base,
+			finished: (ended) => {
+				_host.elapsed(ended.token);
+			},
+		});
+		this._enters = new BrnTimeExecutor({
+			...base,
+			finished: (ended) => {
+				_host.entered(ended.token);
+			},
+		});
+		this._exitAnimations = new BrnTimeExecutor({
+			...base,
+			finished: (ended) => {
+				_host.exited(ended.token);
+			},
+		});
+		this._exitFrames = new BrnTimeExecutor({
+			...base,
+			finished: (ended) => {
+				this._exitAnimations.run({
+					type: 'after-animations',
+					element: _host.rootElement(ended.token),
+					token: ended.token,
+				});
+			},
+		});
+	}
+
+	public run(command: BrnToastCommand<Data>): void {
+		switch (command.type) {
+			case 'start-timer': {
+				this._timers.run({ type: 'after-delay', delay: command.delay, token: command.token });
+				return;
+			}
+			case 'cancel-timer': {
+				this._timers.cancel(command.token);
+				return;
+			}
+			case 'notify': {
+				command.callback();
+				return;
+			}
+			case 'manage-focus': {
+				this._manageFocus(command.closed, command.candidates);
+				return;
+			}
+			case 'derive-update': {
+				this._host.derived(command.id, command.derive(command.toast));
+				return;
+			}
+			case 'await-enter': {
+				this._enters.run({ type: 'after-frame', token: command.id });
+				return;
+			}
+			case 'await-exit': {
+				this._exitFrames.run({ type: 'after-frame', token: command.id });
+				return;
+			}
+		}
+	}
+
+	private _manageFocus(closed: string | null, candidates: readonly string[]): void {
+		const viewport = this._host.viewportElement();
+		const active = this._host.activeElement();
+		if (viewport === null || !viewport.contains(active) || !focusVisible(active)) return;
+		const next =
+			closed === null ? null : candidates.map((id) => this._host.rootElement(id)).find((element) => element !== null);
+		if (next === null || next === undefined) this._host.restoreFocus();
+		else next.focus();
+	}
+}

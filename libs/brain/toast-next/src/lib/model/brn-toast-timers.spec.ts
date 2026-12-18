@@ -133,12 +133,79 @@ describe('BrnToast timer pausing', () => {
 		expect(harness.ending('a')).toBe(true);
 	});
 
+	it('keeps the pointer inside after the stack empties, releases its hold, and pauses again only on a new enter', () => {
+		const harness = toastHarness();
+		harness.add('a', { timeout: brnMs(100) });
+		harness.pause();
+		harness.close('a');
+		harness.remove('a');
+		const emptied = harness.state();
+		expect(emptied.kind === 'live' ? emptied.pointer : null).toBe('inside-released');
+		harness.add('b', { timeout: brnMs(100) });
+		harness.advance(50);
+		harness.pause();
+		harness.advance(200);
+		expect(harness.ending('b')).toBe(false);
+		harness.resume();
+		const left = harness.state();
+		expect(left.kind === 'live' ? left.pointer : null).toBe('outside');
+		harness.advance(50);
+		expect(harness.ending('b')).toBe(true);
+	});
+
+	it('releases the hold of a pointer still inside when a touch lands outside, without claiming it left', () => {
+		const harness = toastHarness();
+		harness.add('a', { timeout: brnMs(100) });
+		harness.pause();
+		harness.send({ type: 'outside-touched', at: brnMs(harness.now()) });
+		const touched = harness.state();
+		expect(touched.kind === 'live' ? touched.pointer : null).toBe('inside-released');
+		harness.advance(100);
+		expect(harness.ending('a')).toBe(true);
+	});
+
+	it('defers a pointer leave while a closed toast animates out, and collapses once it is removed', () => {
+		const harness = toastHarness();
+		harness.add('a', { timeout: brnMs(100) });
+		harness.add('z', { timeout: brnMs(1000) });
+		harness.pause();
+		harness.close('z');
+		harness.resume();
+		const deferred = harness.state();
+		expect(deferred.kind === 'live' ? deferred.pointer : null).toBe('leaving');
+		harness.advance(500);
+		expect(harness.ending('a')).toBe(false);
+		harness.remove('z');
+		const settled = harness.state();
+		expect(settled.kind === 'live' ? settled.pointer : null).toBe('outside');
+		harness.advance(100);
+		expect(harness.ending('a')).toBe(true);
+	});
+
+	it('removes a toast only once it ends, so a late exit does not remove a re-added toast', () => {
+		const harness = toastHarness();
+		harness.add('a', { title: 'first' });
+		harness.remove('a');
+		expect(harness.ids()).toEqual(['a']);
+		harness.close('a');
+		harness.add('a', { title: 'again' });
+		harness.remove('a');
+		expect(harness.toast('a')?.content.title).toBe('again');
+	});
+
 	it('does not start a timer for a loading toast, and starts one when it settles', () => {
 		const harness = toastHarness({ timeout: 5000 });
 		harness.add('p', { type: 'loading' });
 		harness.advance(10_000);
 		expect(harness.ending('p')).toBe(false);
-		harness.send({ type: 'promise-settled', id: 'p', outcome: 'error', changes: {}, at: brnMs(harness.now()) });
+		harness.send({
+			type: 'promise-settled',
+			id: 'p',
+			outcome: 'error',
+			changes: {},
+			timeout: null,
+			at: brnMs(harness.now()),
+		});
 		harness.advance(4999);
 		expect(harness.ending('p')).toBe(false);
 		harness.advance(1);
@@ -150,7 +217,14 @@ describe('BrnToast promise settlement', () => {
 	it('does not inherit a loading timeout when the settled options do not specify one', () => {
 		const harness = toastHarness({ timeout: 1000 });
 		harness.add('p', { type: 'loading', timeout: brnMs(20_000) });
-		harness.send({ type: 'promise-settled', id: 'p', outcome: 'success', changes: {}, at: brnMs(harness.now()) });
+		harness.send({
+			type: 'promise-settled',
+			id: 'p',
+			outcome: 'success',
+			changes: {},
+			timeout: null,
+			at: brnMs(harness.now()),
+		});
 		expect(harness.toast('p')?.content.timeout).toBe(null);
 		harness.advance(999);
 		expect(harness.ending('p')).toBe(false);

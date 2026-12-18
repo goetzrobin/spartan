@@ -1,17 +1,21 @@
 import type { BrnMs } from '@spartan-ng/brain/core';
+import { brnToastLifecycle } from './brn-toast-lifecycle';
 import type { BrnToastChanges, BrnToastCommand, BrnToastContext, BrnToastEntry, BrnToastLive } from './brn-toast-model';
-import { brnToastContent } from './brn-toast-model';
+import { brnToastDetails } from './brn-toast-model';
+import { BRN_TOAST_SWIPE_IDLE } from './brn-toast-swipe';
+import { type BrnToastTimerCause, brnToastTimerPlan } from './brn-toast-timer-plan';
 import {
 	type BrnToastDraft,
 	brnToastClearTimer,
 	brnToastFollowPause,
+	brnToastReleased,
 	brnToastScheduleTimer,
 	brnToastTimersPaused,
 } from './brn-toast-timers';
 import { brnToastPx } from './brn-toast-units';
 
 export interface BrnToastUpdateMode {
-	readonly resetTimer: boolean;
+	readonly cause: BrnToastTimerCause;
 	readonly at: BrnMs;
 }
 
@@ -23,22 +27,14 @@ function entryIn<Data>(draft: BrnToastDraft<Data>, id: string, fallback: BrnToas
 	return find(draft.live, id) ?? fallback;
 }
 
-function durationOf(content: BrnToastEntry<unknown>['content'], context: BrnToastContext): BrnMs {
-	return content.timeout ?? context.timeout;
-}
-
-function timed(content: BrnToastEntry<unknown>['content'], context: BrnToastContext): boolean {
-	return content.type !== 'loading' && durationOf(content, context) > 0;
+function released<Data>(live: BrnToastLive<Data>): BrnToastLive<Data> {
+	return { ...live, pointer: brnToastReleased(live.pointer), focus: brnToastReleased(live.focus) };
 }
 
 function withoutInteractionWhenIdle<Data>(draft: BrnToastDraft<Data>, at: BrnMs): BrnToastDraft<Data> {
 	if (draft.live.toasts.some((toast) => toast.phase !== 'ending')) return draft;
 	const pausedBefore = brnToastTimersPaused(draft.live);
-	return brnToastFollowPause(
-		{ live: { ...draft.live, hovering: false, focused: false }, commands: draft.commands },
-		pausedBefore,
-		at,
-	);
+	return brnToastFollowPause({ live: released(draft.live), commands: draft.commands }, pausedBefore, at);
 }
 
 export function brnToastUpdated<Data>(
@@ -59,12 +55,23 @@ export function brnToastUpdated<Data>(
 		live: { ...draft.live, toasts: draft.live.toasts.map((toast) => (toast.id === id ? next : toast)) },
 		commands: draft.commands,
 	};
-	const hasTimer = previous.timer.kind !== 'none';
-	if (!timed(next.content, context)) return hasTimer ? brnToastClearTimer(replaced, next) : replaced;
-	const reschedule =
-		!hasTimer || Object.hasOwn(changes, 'timeout') || previous.content.type === 'loading' || mode.resetTimer;
-	if (!reschedule) return replaced;
-	return brnToastScheduleTimer(replaced, next, durationOf(next.content, context), mode.at);
+	const plan = brnToastTimerPlan({
+		timer: previous.timer,
+		from: brnToastLifecycle(previous.content, context).kind,
+		to: brnToastLifecycle(next.content, context),
+		cause: mode.cause,
+	});
+	switch (plan.kind) {
+		case 'keep': {
+			return replaced;
+		}
+		case 'clear': {
+			return brnToastClearTimer(replaced, next);
+		}
+		case 'schedule': {
+			return brnToastScheduleTimer(replaced, next, plan.delay, mode.at);
+		}
+	}
 }
 
 export function brnToastRemoved<Data>(
@@ -75,11 +82,11 @@ export function brnToastRemoved<Data>(
 	const entry = find(draft.live, id);
 	if (entry === null) return null;
 	const callback = entry.content.onRemove;
-	const commands: readonly BrnToastCommand[] =
+	const commands: readonly BrnToastCommand<Data>[] =
 		notify && callback !== null ? [...draft.commands, { type: 'notify', id, callback }] : draft.commands;
 	const live = { ...draft.live, toasts: draft.live.toasts.filter((toast) => toast.id !== id) };
 	if (live.toasts.length > 0) return { live, commands };
-	return { live: { ...live, hovering: false, focused: false }, commands };
+	return { live: released(live), commands };
 }
 
 export function brnToastAdded<Data>(
@@ -91,29 +98,54 @@ export function brnToastAdded<Data>(
 ): BrnToastDraft<Data> {
 	const existing = find(draft.live, id);
 	if (existing !== null && existing.phase !== 'ending') {
-		return brnToastUpdated(draft, id, changes, { resetTimer: true, at }, context) ?? draft;
+		return brnToastUpdated(draft, id, changes, { cause: { kind: 're-added' }, at }, context) ?? draft;
 	}
 	const base = existing === null ? draft : (brnToastRemoved(draft, id, false) ?? draft);
 	const entry: BrnToastEntry<Data> = {
 		id,
-		content: brnToastContent(changes),
+		content: brnToastDetails(changes),
 		phase: 'starting',
 		height: brnToastPx(0),
 		updateKey: 0,
 		timer: { kind: 'none' },
+		swipe: BRN_TOAST_SWIPE_IDLE,
 	};
 	const added: BrnToastDraft<Data> = {
 		live: { ...base.live, toasts: [entry, ...base.live.toasts] },
-		commands: base.commands,
+		commands: [...base.commands, { type: 'await-enter', id }],
 	};
-	if (!timed(entry.content, context)) return added;
-	return brnToastScheduleTimer(added, entry, durationOf(entry.content, context), at);
+	const lifecycle = brnToastLifecycle(entry.content, context);
+	switch (lifecycle.kind) {
+		case 'loading':
+		case 'persistent': {
+			return added;
+		}
+		case 'timed': {
+			return brnToastScheduleTimer(added, entry, lifecycle.duration, at);
+		}
+	}
+}
+
+function focusCandidates(
+	toasts: readonly BrnToastEntry<unknown>[],
+	id: string | null,
+	limit: number,
+): readonly string[] {
+	if (id === null) return [];
+	const shown = toasts
+		.filter((toast) => toast.phase !== 'ending')
+		.slice(0, limit)
+		.map((toast) => toast.id);
+	const index = toasts.findIndex((toast) => toast.id === id);
+	const order = [...toasts.slice(index + 1), ...toasts.slice(0, index).reverse()];
+	return order.filter((toast) => toast.id !== id && shown.includes(toast.id)).map((toast) => toast.id);
 }
 
 export function brnToastClosed<Data>(
 	draft: BrnToastDraft<Data>,
 	id: string | null,
 	at: BrnMs,
+	limit: number,
 ): BrnToastDraft<Data> | null {
 	if (id !== null && find(draft.live, id) === null) return null;
 	const closing = draft.live.toasts.filter((toast) => id === null || toast.id === id);
@@ -121,10 +153,13 @@ export function brnToastClosed<Data>(
 		(next, entry) => brnToastClearTimer(next, entryIn(next, entry.id, entry)),
 		draft,
 	);
-	const notices: BrnToastCommand[] = closing.flatMap((entry) =>
+	const notices: BrnToastCommand<Data>[] = closing.flatMap((entry) =>
 		entry.phase !== 'ending' && entry.content.onClose !== null
 			? [{ type: 'notify' as const, id: entry.id, callback: entry.content.onClose }]
 			: [],
+	);
+	const exits: BrnToastCommand<Data>[] = closing.flatMap((entry) =>
+		entry.phase === 'ending' ? [] : [{ type: 'await-exit' as const, id: entry.id }],
 	);
 	const ended: BrnToastDraft<Data> = {
 		live: {
@@ -133,7 +168,12 @@ export function brnToastClosed<Data>(
 				id === null || toast.id === id ? { ...toast, phase: 'ending', height: brnToastPx(0) } : toast,
 			),
 		},
-		commands: [...cleared.commands, ...notices, { type: 'manage-focus', closed: id }],
+		commands: [
+			...cleared.commands,
+			...notices,
+			...exits,
+			{ type: 'manage-focus', closed: id, candidates: focusCandidates(draft.live.toasts, id, limit) },
+		],
 	};
 	return withoutInteractionWhenIdle(ended, at);
 }

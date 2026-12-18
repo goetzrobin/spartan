@@ -1,7 +1,15 @@
 import { brnMs, brnPx } from '@spartan-ng/brain/core';
-import type { BrnToastContext, BrnToastEvent, BrnToastState, BrnToastStep, BrnToastTimer } from './brn-toast-model';
+import type {
+	BrnToastContext,
+	BrnToastEvent,
+	BrnToastPresence,
+	BrnToastState,
+	BrnToastStep,
+	BrnToastTimer,
+} from './brn-toast-model';
 import { brnInitialToastState } from './brn-toast-model';
 import { brnToastUpdate } from './brn-toast-steps';
+import { move, press, release } from './brn-toast-swipe-fixture.test';
 
 export const context: BrnToastContext = { timeout: brnMs(0), limit: 3 };
 const at = brnMs(1000);
@@ -19,10 +27,34 @@ export const rows = {
 	empty: () => seed([]),
 	running: () => seed([added]),
 	paused: () => seed([added, { type: 'viewport-pointer-entered', at: brnMs(400) }]),
+	released: () =>
+		seed([added, { type: 'viewport-pointer-entered', at: brnMs(400) }, { type: 'outside-touched', at: brnMs(600) }]),
+	leaving: () =>
+		seed([
+			added,
+			{ type: 'toast-added', id: 'z', changes: { timeout: brnMs(5000) }, at: brnMs(100) },
+			{ type: 'viewport-pointer-entered', at: brnMs(400) },
+			{ type: 'toast-closed', id: 'z', at: brnMs(500) },
+			{ type: 'viewport-pointer-left', at: brnMs(600) },
+		]),
 	open: () => seed([added, { type: 'enter-finished', id: 'a' }]),
 	blurred: () => seed([added, { type: 'window-blurred', at: brnMs(300) }]),
 	expired: () => seed([added, { type: 'window-blurred', at: brnMs(9000) }]),
 	ending: () => seed([added, { type: 'toast-closed', id: 'a', at: brnMs(500) }]),
+	swiping: () =>
+		seed([
+			added,
+			{ type: 'toast-swiped', id: 'a', swipe: press(0, 0), directions: ['down'], at: brnMs(100) },
+			{ type: 'toast-swiped', id: 'a', swipe: move(0, 1, 0, 1), directions: ['down'], at: brnMs(110) },
+			{ type: 'toast-swiped', id: 'a', swipe: move(0, 60, 0, 59), directions: ['down'], at: brnMs(120) },
+		]),
+	touching: () =>
+		seed([
+			added,
+			{ type: 'viewport-pointer-entered', at: brnMs(100) },
+			{ type: 'viewport-touch-started', at: brnMs(150) },
+			{ type: 'viewport-pointer-left', at: brnMs(200) },
+		]),
 	destroyed: () => seed([added, { type: 'destroyed' }]),
 } satisfies Record<string, () => BrnToastState<unknown>>;
 
@@ -31,21 +63,37 @@ export type Row = keyof typeof rows;
 export const columns = {
 	'toast-added': { type: 'toast-added', id: 'b', changes: { timeout: brnMs(3000) }, at },
 	'toast-added/same-id': { type: 'toast-added', id: 'a', changes: { title: 'again' }, at },
-	'toast-updated': { type: 'toast-updated', id: 'a', changes: { title: 'changed' }, at },
+	'toast-updated': { type: 'toast-updated', id: 'a', changes: { title: 'changed' }, timeout: { kind: 'kept' }, at },
+	'toast-updated/timeout': {
+		type: 'toast-updated',
+		id: 'a',
+		changes: {},
+		timeout: { kind: 'set', timeout: brnMs(2000) },
+		at,
+	},
+	'toast-update-requested': {
+		type: 'toast-update-requested',
+		id: 'a',
+		derive: () => ({ changes: { title: 'derived' }, timeout: { kind: 'kept' } }),
+	},
 	'toast-closed': { type: 'toast-closed', id: 'a', at },
 	'toast-closed/all': { type: 'toast-closed', id: null, at },
-	'promise-settled': { type: 'promise-settled', id: 'a', outcome: 'success', changes: {}, at },
+	'promise-settled': { type: 'promise-settled', id: 'a', outcome: 'success', changes: {}, timeout: null, at },
 	'enter-finished': { type: 'enter-finished', id: 'a' },
-	'exit-finished': { type: 'exit-finished', id: 'a' },
+	'exit-finished': { type: 'exit-finished', id: 'a', at },
 	'toast-measured': { type: 'toast-measured', id: 'a', height: brnPx(48) },
 	'viewport-pointer-entered': { type: 'viewport-pointer-entered', at },
 	'viewport-pointer-left': { type: 'viewport-pointer-left', at },
 	'viewport-focus-entered': { type: 'viewport-focus-entered', at },
 	'viewport-focus-left': { type: 'viewport-focus-left', at },
+	'viewport-touch-started': { type: 'viewport-touch-started', at },
+	'viewport-touch-ended': { type: 'viewport-touch-ended', at },
 	'window-blurred': { type: 'window-blurred', at },
 	'window-focused': { type: 'window-focused', at },
 	'outside-touched': { type: 'outside-touched', at },
 	'timer-elapsed': { type: 'timer-elapsed', token: 1, at },
+	'toast-swiped/press': { type: 'toast-swiped', id: 'a', swipe: press(0, 0, 2), directions: ['down'], at },
+	'toast-swiped/release': { type: 'toast-swiped', id: 'a', swipe: release(), directions: ['down'], at },
 	destroyed: { type: 'destroyed' },
 } satisfies Record<string, BrnToastEvent<unknown>>;
 
@@ -64,14 +112,37 @@ function timerOf(timer: BrnToastTimer): string {
 	}
 }
 
+function swipeOf(kind: 'idle' | 'tracking' | 'dismissed'): string {
+	return kind === 'idle' ? '' : `:${kind}`;
+}
+
+function presenceOf(presence: BrnToastPresence, letter: string): string {
+	switch (presence) {
+		case 'outside':
+			return '';
+		case 'inside':
+			return letter;
+		case 'inside-released':
+			return letter.toLowerCase();
+		case 'leaving':
+			return `${letter}>`;
+	}
+}
+
 export function describeState(state: BrnToastState<unknown>): string {
 	switch (state.kind) {
 		case 'destroyed':
 			return 'destroyed';
 		case 'live': {
-			const flags = [state.hovering ? 'H' : '', state.focused ? 'F' : '', state.windowFocused ? '' : 'B'].join('');
+			const flags = [
+				presenceOf(state.pointer, 'H'),
+				presenceOf(state.focus, 'F'),
+				state.windowFocused ? '' : 'B',
+				state.touch === 'pressing' ? 'T' : '',
+			].join('');
 			const toasts = state.toasts.map(
-				(toast) => `${toast.id}:${toast.phase}:${timerOf(toast.timer)}:${toast.height}:u${toast.updateKey}`,
+				(toast) =>
+					`${toast.id}:${toast.phase}:${timerOf(toast.timer)}:${toast.height}:u${toast.updateKey}${swipeOf(toast.swipe.kind)}`,
 			);
 			return `live[${flags}] ${toasts.join(' ') || 'none'}`;
 		}
@@ -88,7 +159,13 @@ export function describeStep(step: BrnToastStep<unknown>): string {
 			case 'notify':
 				return `notify:${command.id}`;
 			case 'manage-focus':
-				return `focus:${command.closed ?? 'all'}`;
+				return `focus:${command.closed ?? 'all'}${command.candidates.length > 0 ? `>${command.candidates.join('>')}` : ''}`;
+			case 'derive-update':
+				return `derive:${command.id}`;
+			case 'await-enter':
+				return `enter:${command.id}`;
+			case 'await-exit':
+				return `exit:${command.id}`;
 		}
 	});
 	return `${describeState(step.state)} | [${commands.join(', ')}]`;

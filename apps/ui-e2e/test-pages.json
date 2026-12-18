@@ -3323,6 +3323,20 @@
 			"args": []
 		},
 		{
+			"id": "toast-next--default",
+			"route": "/test/toast-next/default",
+			"source": "apps/ui-stories/stories/toast-next.stories.ts",
+			"story": "Default",
+			"args": []
+		},
+		{
+			"id": "toast-next--with-action",
+			"route": "/test/toast-next/with-action",
+			"source": "apps/ui-stories/stories/toast-next.stories.ts",
+			"story": "WithAction",
+			"args": []
+		},
+		{
 			"id": "toggle--default",
 			"route": "/test/toggle/default",
 			"source": "apps/ui-stories/stories/toggle.stories.ts",
