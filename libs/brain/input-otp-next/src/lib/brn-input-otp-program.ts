@@ -126,8 +126,7 @@ export class BrnInputOtpProgram implements BrnFormControlGovernor<string>, BrnFo
 			}
 			case 'select-slot': {
 				this._sync(command.slot);
-				const element = command.slot.element;
-				if (element.ownerDocument.activeElement === element) element.select();
+				command.slot.element.select();
 				return;
 			}
 			case 'restore-slot': {

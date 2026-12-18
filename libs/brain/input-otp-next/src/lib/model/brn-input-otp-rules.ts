@@ -2,6 +2,7 @@ import {
 	BRN_INPUT_OTP_ACCEPTED,
 	brnInputOtpCompleted,
 	brnInputOtpFocusAt,
+	brnInputOtpFocusedSlot,
 	type BrnInputOtpLiveState,
 	brnInputOtpStay,
 } from './brn-input-otp-entry';
@@ -33,6 +34,7 @@ function focusOf<Slot>(state: Live<Slot>): number {
 		case 'blurred': {
 			return -1;
 		}
+		case 'moving':
 		case 'focused': {
 			return state.slots.indexOf(state.focus.slot);
 		}
@@ -87,7 +89,7 @@ export function brnInputOtpSlotsChanged<Slot, Cause>(
 		case 'slot-removed': {
 			if (!state.slots.includes(event.slot)) return brnInputOtpStay(state);
 			const slots = state.slots.filter((slot) => slot !== event.slot);
-			const lost = state.focus.kind === 'focused' && state.focus.slot === event.slot;
+			const lost = brnInputOtpFocusedSlot(state) === event.slot;
 			const composing = state.composition.kind === 'composing' && state.composition.slot === event.slot;
 			const reported: readonly Command<Slot, Cause>[] = lost ? [{ type: 'report-focus-lost' }] : [];
 			return {

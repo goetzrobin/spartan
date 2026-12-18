@@ -58,7 +58,7 @@ export function brnInputOtpFocused<Slot>(state: BrnInputOtpState<Slot>): Slot | 
 		}
 		case 'idle':
 		case 'rendered': {
-			return state.focus.kind === 'focused' ? state.focus.slot : null;
+			return state.focus.kind === 'blurred' ? null : state.focus.slot;
 		}
 	}
 }

@@ -54,6 +54,7 @@ export const otpStarts = {
 		focus: { kind: 'focused', slot: 's1' },
 		pending: { kind: 'awaiting', value: '12', focus: 2, complete: 'none' },
 	},
+	'rendered/moving': { kind: 'rendered', ...live, focus: { kind: 'moving', slot: 's2' } },
 	'rendered/pointer': { kind: 'rendered', ...live, hovered: true, pressed: true },
 	'rendered/refocusing': {
 		kind: 'rendered',
@@ -81,6 +82,7 @@ export const otpColumns = {
 	},
 	'slot-focused': { event: { type: 'slot-focused', slot: 's0' } },
 	'slot-focused/later': { event: { type: 'slot-focused', slot: 's3' } },
+	'slot-focused/moved': { event: { type: 'slot-focused', slot: 's2' } },
 	'slot-focused/disabled': {
 		event: { type: 'slot-focused', slot: 's0' },
 		context: { disabled: true },
@@ -191,7 +193,10 @@ function summary(state: BrnInputOtpState<string>): string {
 		}
 		case 'idle':
 		case 'rendered': {
-			const focus = state.focus.kind === 'focused' ? state.focus.slot : 'none';
+			const focus =
+				state.focus.kind === 'blurred'
+					? 'none'
+					: `${state.focus.kind === 'moving' ? 'moving to ' : ''}${state.focus.slot}`;
 			const composing =
 				state.composition.kind === 'composing' ? `${state.composition.slot}:${state.composition.text}` : 'none';
 			const pending =
@@ -217,6 +222,7 @@ export function otpRowOf(state: BrnInputOtpState<string>): string {
 			if (state.composition.kind === 'composing') return 'rendered/composing';
 			if (state.pending.kind === 'awaiting') return 'rendered/awaiting';
 			if (state.hovered || state.pressed) return 'rendered/pointer';
+			if (state.focus.kind === 'moving') return 'rendered/moving';
 			return state.focus.kind === 'focused' ? 'rendered/focused' : 'rendered';
 		}
 	}

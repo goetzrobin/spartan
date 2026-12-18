@@ -17,14 +17,16 @@ const table: Record<OtpRow, Record<OtpColumnName, string>> = {
 		'slot-removed': 'idle | slots s0,s2,s3 | focus none | composing none | pending none | - | accepted | []',
 		'slot-removed/unknown': 'idle | slots s0,s1,s2,s3 | focus none | composing none | pending none | - | ignored | []',
 		'slot-pressed':
-			'idle | slots s0,s1,s2,s3 | focus none | composing none | pending none | - | handled | [{"type":"focus-slot","slot":"s3"}]',
+			'idle | slots s0,s1,s2,s3 | focus moving to s3 | composing none | pending none | - | handled | [{"type":"focus-slot","slot":"s3"}]',
 		'slot-pressed/prevented':
 			'idle | slots s0,s1,s2,s3 | focus none | composing none | pending none | - | ignored | []',
 		'slot-pressed/disabled': 'idle | slots s0,s1,s2,s3 | focus none | composing none | pending none | - | ignored | []',
 		'slot-focused':
 			'idle | slots s0,s1,s2,s3 | focus s0 | composing none | pending none | - | accepted | [{"type":"select-slot","slot":"s0"}]',
 		'slot-focused/later':
-			'idle | slots s0,s1,s2,s3 | focus s3 | composing none | pending none | - | accepted | [{"type":"focus-slot","slot":"s2"}]',
+			'idle | slots s0,s1,s2,s3 | focus moving to s2 | composing none | pending none | - | accepted | [{"type":"focus-slot","slot":"s2"}]',
+		'slot-focused/moved':
+			'idle | slots s0,s1,s2,s3 | focus s2 | composing none | pending none | - | accepted | [{"type":"select-slot","slot":"s2"}]',
 		'slot-focused/disabled': 'idle | slots s0,s1,s2,s3 | focus none | composing none | pending none | - | ignored | []',
 		'slot-blurred': 'idle | slots s0,s1,s2,s3 | focus none | composing none | pending none | - | ignored | []',
 		'slot-blurred/inside': 'idle | slots s0,s1,s2,s3 | focus none | composing none | pending none | - | ignored | []',
@@ -33,7 +35,7 @@ const table: Record<OtpRow, Record<OtpColumnName, string>> = {
 		'slot-typed/many':
 			'idle | slots s0,s1,s2,s3 | focus none | composing none | pending none | - | accepted | [{"type":"propose-value","value":"1234","reason":"input-change","cause":"input","focus":3,"complete":"input-change"},{"type":"restore-slot","slot":"s2"}]',
 		'slot-typed/invalid':
-			'idle | slots s0,s1,s2,s3 | focus none | composing none | pending none | - | accepted | [{"type":"emit-invalid","value":"a","reason":"input-change","cause":"input"},{"type":"select-slot","slot":"s1"},{"type":"restore-slot","slot":"s1"}]',
+			'idle | slots s0,s1,s2,s3 | focus none | composing none | pending none | - | accepted | [{"type":"emit-invalid","value":"a","reason":"input-change","cause":"input"},{"type":"restore-slot","slot":"s1"}]',
 		'slot-typed/cleared':
 			'idle | slots s0,s1,s2,s3 | focus none | composing none | pending none | - | accepted | [{"type":"propose-value","value":"1","reason":"input-clear","cause":"input","focus":null,"complete":"none"},{"type":"restore-slot","slot":"s1"}]',
 		'slot-typed/completing':
@@ -49,13 +51,13 @@ const table: Record<OtpRow, Record<OtpColumnName, string>> = {
 			'idle | slots s0,s1,s2,s3 | focus none | composing none | pending none | - | handled | [{"type":"emit-complete","value":"1234","reason":"input-paste"},{"type":"submit-form"}]',
 		'slot-pasted/disabled': 'idle | slots s0,s1,s2,s3 | focus none | composing none | pending none | - | ignored | []',
 		'slot-key-pressed':
-			'idle | slots s0,s1,s2,s3 | focus none | composing none | pending none | - | handled | [{"type":"focus-slot","slot":"s2"}]',
+			'idle | slots s0,s1,s2,s3 | focus moving to s2 | composing none | pending none | - | handled | [{"type":"focus-slot","slot":"s2"}]',
 		'slot-key-pressed/rtl':
-			'idle | slots s0,s1,s2,s3 | focus none | composing none | pending none | - | handled | [{"type":"focus-slot","slot":"s0"}]',
+			'idle | slots s0,s1,s2,s3 | focus moving to s0 | composing none | pending none | - | handled | [{"type":"focus-slot","slot":"s0"}]',
 		'slot-key-pressed/end':
-			'idle | slots s0,s1,s2,s3 | focus none | composing none | pending none | - | handled | [{"type":"focus-slot","slot":"s2"}]',
+			'idle | slots s0,s1,s2,s3 | focus moving to s2 | composing none | pending none | - | handled | [{"type":"focus-slot","slot":"s2"}]',
 		'slot-key-pressed/boundary':
-			'idle | slots s0,s1,s2,s3 | focus none | composing none | pending none | - | handled | [{"type":"focus-slot","slot":"s2"}]',
+			'idle | slots s0,s1,s2,s3 | focus moving to s2 | composing none | pending none | - | handled | [{"type":"focus-slot","slot":"s2"}]',
 		'slot-key-pressed/backspace':
 			'idle | slots s0,s1,s2,s3 | focus none | composing none | pending none | - | handled | [{"type":"propose-value","value":"1","reason":"keyboard","cause":"key","focus":0,"complete":"none"}]',
 		'slot-key-pressed/backspace-empty':
@@ -65,7 +67,7 @@ const table: Record<OtpRow, Record<OtpColumnName, string>> = {
 		'slot-key-pressed/delete':
 			'idle | slots s0,s1,s2,s3 | focus none | composing none | pending none | - | handled | [{"type":"propose-value","value":"2","reason":"keyboard","cause":"key","focus":0,"complete":"none"}]',
 		'slot-key-pressed/same':
-			'idle | slots s0,s1,s2,s3 | focus none | composing none | pending none | - | handled | [{"type":"focus-slot","slot":"s2"}]',
+			'idle | slots s0,s1,s2,s3 | focus moving to s2 | composing none | pending none | - | handled | [{"type":"focus-slot","slot":"s2"}]',
 		'slot-key-pressed/other':
 			'idle | slots s0,s1,s2,s3 | focus none | composing none | pending none | - | ignored | []',
 		'slot-key-pressed/readonly':
@@ -79,7 +81,7 @@ const table: Record<OtpRow, Record<OtpColumnName, string>> = {
 		'composition-ended/disabled':
 			'idle | slots s0,s1,s2,s3 | focus none | composing none | pending none | - | ignored | []',
 		'hidden-input-focused':
-			'idle | slots s0,s1,s2,s3 | focus none | composing none | pending none | - | accepted | [{"type":"focus-slot","slot":"s0"}]',
+			'idle | slots s0,s1,s2,s3 | focus moving to s0 | composing none | pending none | - | accepted | [{"type":"focus-slot","slot":"s0"}]',
 		'hidden-input-invalid':
 			'idle | slots s0,s1,s2,s3 | focus none | composing none | pending none | - | hidden input grown | accepted | []',
 		'hidden-input-typed':
@@ -105,9 +107,9 @@ const table: Record<OtpRow, Record<OtpColumnName, string>> = {
 		'pointer-cancelled': 'idle | slots s0,s1,s2,s3 | focus none | composing none | pending none | - | ignored | []',
 		rendered: 'rendered | slots s0,s1,s2,s3 | focus none | composing none | pending none | - | accepted | []',
 		'rendered/autofocus':
-			'rendered | slots s0,s1,s2,s3 | focus none | composing none | pending none | - | accepted | [{"type":"focus-slot","slot":"s2"}]',
+			'rendered | slots s0,s1,s2,s3 | focus moving to s2 | composing none | pending none | - | accepted | [{"type":"focus-slot","slot":"s2"}]',
 		'focus-requested':
-			'idle | slots s0,s1,s2,s3 | focus none | composing none | pending none | - | accepted | [{"type":"focus-slot","slot":"s2"}]',
+			'idle | slots s0,s1,s2,s3 | focus moving to s2 | composing none | pending none | - | accepted | [{"type":"focus-slot","slot":"s2"}]',
 		destroyed: 'destroyed | accepted | []',
 	},
 	rendered: {
@@ -117,7 +119,7 @@ const table: Record<OtpRow, Record<OtpColumnName, string>> = {
 		'slot-removed/unknown':
 			'rendered | slots s0,s1,s2,s3 | focus none | composing none | pending none | - | ignored | []',
 		'slot-pressed':
-			'rendered | slots s0,s1,s2,s3 | focus none | composing none | pending none | - | handled | [{"type":"focus-slot","slot":"s3"}]',
+			'rendered | slots s0,s1,s2,s3 | focus moving to s3 | composing none | pending none | - | handled | [{"type":"focus-slot","slot":"s3"}]',
 		'slot-pressed/prevented':
 			'rendered | slots s0,s1,s2,s3 | focus none | composing none | pending none | - | ignored | []',
 		'slot-pressed/disabled':
@@ -125,7 +127,9 @@ const table: Record<OtpRow, Record<OtpColumnName, string>> = {
 		'slot-focused':
 			'rendered | slots s0,s1,s2,s3 | focus s0 | composing none | pending none | - | accepted | [{"type":"select-slot","slot":"s0"}]',
 		'slot-focused/later':
-			'rendered | slots s0,s1,s2,s3 | focus s3 | composing none | pending none | - | accepted | [{"type":"focus-slot","slot":"s2"}]',
+			'rendered | slots s0,s1,s2,s3 | focus moving to s2 | composing none | pending none | - | accepted | [{"type":"focus-slot","slot":"s2"}]',
+		'slot-focused/moved':
+			'rendered | slots s0,s1,s2,s3 | focus s2 | composing none | pending none | - | accepted | [{"type":"select-slot","slot":"s2"}]',
 		'slot-focused/disabled':
 			'rendered | slots s0,s1,s2,s3 | focus none | composing none | pending none | - | ignored | []',
 		'slot-blurred': 'rendered | slots s0,s1,s2,s3 | focus none | composing none | pending none | - | ignored | []',
@@ -136,7 +140,7 @@ const table: Record<OtpRow, Record<OtpColumnName, string>> = {
 		'slot-typed/many':
 			'rendered | slots s0,s1,s2,s3 | focus none | composing none | pending none | - | accepted | [{"type":"propose-value","value":"1234","reason":"input-change","cause":"input","focus":3,"complete":"input-change"},{"type":"restore-slot","slot":"s2"}]',
 		'slot-typed/invalid':
-			'rendered | slots s0,s1,s2,s3 | focus none | composing none | pending none | - | accepted | [{"type":"emit-invalid","value":"a","reason":"input-change","cause":"input"},{"type":"select-slot","slot":"s1"},{"type":"restore-slot","slot":"s1"}]',
+			'rendered | slots s0,s1,s2,s3 | focus none | composing none | pending none | - | accepted | [{"type":"emit-invalid","value":"a","reason":"input-change","cause":"input"},{"type":"restore-slot","slot":"s1"}]',
 		'slot-typed/cleared':
 			'rendered | slots s0,s1,s2,s3 | focus none | composing none | pending none | - | accepted | [{"type":"propose-value","value":"1","reason":"input-clear","cause":"input","focus":null,"complete":"none"},{"type":"restore-slot","slot":"s1"}]',
 		'slot-typed/completing':
@@ -153,13 +157,13 @@ const table: Record<OtpRow, Record<OtpColumnName, string>> = {
 		'slot-pasted/disabled':
 			'rendered | slots s0,s1,s2,s3 | focus none | composing none | pending none | - | ignored | []',
 		'slot-key-pressed':
-			'rendered | slots s0,s1,s2,s3 | focus none | composing none | pending none | - | handled | [{"type":"focus-slot","slot":"s2"}]',
+			'rendered | slots s0,s1,s2,s3 | focus moving to s2 | composing none | pending none | - | handled | [{"type":"focus-slot","slot":"s2"}]',
 		'slot-key-pressed/rtl':
-			'rendered | slots s0,s1,s2,s3 | focus none | composing none | pending none | - | handled | [{"type":"focus-slot","slot":"s0"}]',
+			'rendered | slots s0,s1,s2,s3 | focus moving to s0 | composing none | pending none | - | handled | [{"type":"focus-slot","slot":"s0"}]',
 		'slot-key-pressed/end':
-			'rendered | slots s0,s1,s2,s3 | focus none | composing none | pending none | - | handled | [{"type":"focus-slot","slot":"s2"}]',
+			'rendered | slots s0,s1,s2,s3 | focus moving to s2 | composing none | pending none | - | handled | [{"type":"focus-slot","slot":"s2"}]',
 		'slot-key-pressed/boundary':
-			'rendered | slots s0,s1,s2,s3 | focus none | composing none | pending none | - | handled | [{"type":"focus-slot","slot":"s2"}]',
+			'rendered | slots s0,s1,s2,s3 | focus moving to s2 | composing none | pending none | - | handled | [{"type":"focus-slot","slot":"s2"}]',
 		'slot-key-pressed/backspace':
 			'rendered | slots s0,s1,s2,s3 | focus none | composing none | pending none | - | handled | [{"type":"propose-value","value":"1","reason":"keyboard","cause":"key","focus":0,"complete":"none"}]',
 		'slot-key-pressed/backspace-empty':
@@ -169,7 +173,7 @@ const table: Record<OtpRow, Record<OtpColumnName, string>> = {
 		'slot-key-pressed/delete':
 			'rendered | slots s0,s1,s2,s3 | focus none | composing none | pending none | - | handled | [{"type":"propose-value","value":"2","reason":"keyboard","cause":"key","focus":0,"complete":"none"}]',
 		'slot-key-pressed/same':
-			'rendered | slots s0,s1,s2,s3 | focus none | composing none | pending none | - | handled | [{"type":"focus-slot","slot":"s2"}]',
+			'rendered | slots s0,s1,s2,s3 | focus moving to s2 | composing none | pending none | - | handled | [{"type":"focus-slot","slot":"s2"}]',
 		'slot-key-pressed/other':
 			'rendered | slots s0,s1,s2,s3 | focus none | composing none | pending none | - | ignored | []',
 		'slot-key-pressed/readonly':
@@ -184,7 +188,7 @@ const table: Record<OtpRow, Record<OtpColumnName, string>> = {
 		'composition-ended/disabled':
 			'rendered | slots s0,s1,s2,s3 | focus none | composing none | pending none | - | ignored | []',
 		'hidden-input-focused':
-			'rendered | slots s0,s1,s2,s3 | focus none | composing none | pending none | - | accepted | [{"type":"focus-slot","slot":"s0"}]',
+			'rendered | slots s0,s1,s2,s3 | focus moving to s0 | composing none | pending none | - | accepted | [{"type":"focus-slot","slot":"s0"}]',
 		'hidden-input-invalid':
 			'rendered | slots s0,s1,s2,s3 | focus none | composing none | pending none | - | hidden input grown | accepted | []',
 		'hidden-input-typed':
@@ -215,7 +219,7 @@ const table: Record<OtpRow, Record<OtpColumnName, string>> = {
 		'rendered/autofocus':
 			'rendered | slots s0,s1,s2,s3 | focus none | composing none | pending none | - | ignored | []',
 		'focus-requested':
-			'rendered | slots s0,s1,s2,s3 | focus none | composing none | pending none | - | accepted | [{"type":"focus-slot","slot":"s2"}]',
+			'rendered | slots s0,s1,s2,s3 | focus moving to s2 | composing none | pending none | - | accepted | [{"type":"focus-slot","slot":"s2"}]',
 		destroyed: 'destroyed | accepted | []',
 	},
 	'rendered/focused': {
@@ -226,7 +230,7 @@ const table: Record<OtpRow, Record<OtpColumnName, string>> = {
 		'slot-removed/unknown':
 			'rendered | slots s0,s1,s2,s3 | focus s1 | composing none | pending none | - | ignored | []',
 		'slot-pressed':
-			'rendered | slots s0,s1,s2,s3 | focus s1 | composing none | pending none | - | handled | [{"type":"focus-slot","slot":"s3"}]',
+			'rendered | slots s0,s1,s2,s3 | focus moving to s3 | composing none | pending none | - | handled | [{"type":"focus-slot","slot":"s3"}]',
 		'slot-pressed/prevented':
 			'rendered | slots s0,s1,s2,s3 | focus s1 | composing none | pending none | - | ignored | []',
 		'slot-pressed/disabled':
@@ -234,7 +238,9 @@ const table: Record<OtpRow, Record<OtpColumnName, string>> = {
 		'slot-focused':
 			'rendered | slots s0,s1,s2,s3 | focus s0 | composing none | pending none | - | accepted | [{"type":"select-slot","slot":"s0"}]',
 		'slot-focused/later':
-			'rendered | slots s0,s1,s2,s3 | focus s3 | composing none | pending none | - | accepted | [{"type":"focus-slot","slot":"s2"}]',
+			'rendered | slots s0,s1,s2,s3 | focus moving to s2 | composing none | pending none | - | accepted | [{"type":"focus-slot","slot":"s2"}]',
+		'slot-focused/moved':
+			'rendered | slots s0,s1,s2,s3 | focus s2 | composing none | pending none | - | accepted | [{"type":"select-slot","slot":"s2"}]',
 		'slot-focused/disabled':
 			'rendered | slots s0,s1,s2,s3 | focus s1 | composing none | pending none | - | ignored | []',
 		'slot-blurred': 'rendered | slots s0,s1,s2,s3 | focus none | composing none | pending none | - | accepted | []',
@@ -261,13 +267,13 @@ const table: Record<OtpRow, Record<OtpColumnName, string>> = {
 		'slot-pasted/disabled':
 			'rendered | slots s0,s1,s2,s3 | focus s1 | composing none | pending none | - | ignored | []',
 		'slot-key-pressed':
-			'rendered | slots s0,s1,s2,s3 | focus s1 | composing none | pending none | - | handled | [{"type":"focus-slot","slot":"s2"}]',
+			'rendered | slots s0,s1,s2,s3 | focus moving to s2 | composing none | pending none | - | handled | [{"type":"focus-slot","slot":"s2"}]',
 		'slot-key-pressed/rtl':
-			'rendered | slots s0,s1,s2,s3 | focus s1 | composing none | pending none | - | handled | [{"type":"focus-slot","slot":"s0"}]',
+			'rendered | slots s0,s1,s2,s3 | focus moving to s0 | composing none | pending none | - | handled | [{"type":"focus-slot","slot":"s0"}]',
 		'slot-key-pressed/end':
-			'rendered | slots s0,s1,s2,s3 | focus s1 | composing none | pending none | - | handled | [{"type":"focus-slot","slot":"s2"}]',
+			'rendered | slots s0,s1,s2,s3 | focus moving to s2 | composing none | pending none | - | handled | [{"type":"focus-slot","slot":"s2"}]',
 		'slot-key-pressed/boundary':
-			'rendered | slots s0,s1,s2,s3 | focus s1 | composing none | pending none | - | handled | [{"type":"focus-slot","slot":"s2"}]',
+			'rendered | slots s0,s1,s2,s3 | focus moving to s2 | composing none | pending none | - | handled | [{"type":"focus-slot","slot":"s2"}]',
 		'slot-key-pressed/backspace':
 			'rendered | slots s0,s1,s2,s3 | focus s1 | composing none | pending none | - | handled | [{"type":"propose-value","value":"1","reason":"keyboard","cause":"key","focus":0,"complete":"none"}]',
 		'slot-key-pressed/backspace-empty':
@@ -277,7 +283,7 @@ const table: Record<OtpRow, Record<OtpColumnName, string>> = {
 		'slot-key-pressed/delete':
 			'rendered | slots s0,s1,s2,s3 | focus s1 | composing none | pending none | - | handled | [{"type":"propose-value","value":"2","reason":"keyboard","cause":"key","focus":0,"complete":"none"}]',
 		'slot-key-pressed/same':
-			'rendered | slots s0,s1,s2,s3 | focus s1 | composing none | pending none | - | handled | [{"type":"focus-slot","slot":"s2"}]',
+			'rendered | slots s0,s1,s2,s3 | focus moving to s2 | composing none | pending none | - | handled | [{"type":"focus-slot","slot":"s2"}]',
 		'slot-key-pressed/other':
 			'rendered | slots s0,s1,s2,s3 | focus s1 | composing none | pending none | - | ignored | []',
 		'slot-key-pressed/readonly':
@@ -291,7 +297,7 @@ const table: Record<OtpRow, Record<OtpColumnName, string>> = {
 		'composition-ended/disabled':
 			'rendered | slots s0,s1,s2,s3 | focus s1 | composing none | pending none | - | ignored | []',
 		'hidden-input-focused':
-			'rendered | slots s0,s1,s2,s3 | focus s1 | composing none | pending none | - | accepted | [{"type":"focus-slot","slot":"s0"}]',
+			'rendered | slots s0,s1,s2,s3 | focus moving to s0 | composing none | pending none | - | accepted | [{"type":"focus-slot","slot":"s0"}]',
 		'hidden-input-invalid':
 			'rendered | slots s0,s1,s2,s3 | focus s1 | composing none | pending none | - | hidden input grown | accepted | []',
 		'hidden-input-typed':
@@ -321,7 +327,7 @@ const table: Record<OtpRow, Record<OtpColumnName, string>> = {
 		rendered: 'rendered | slots s0,s1,s2,s3 | focus s1 | composing none | pending none | - | ignored | []',
 		'rendered/autofocus': 'rendered | slots s0,s1,s2,s3 | focus s1 | composing none | pending none | - | ignored | []',
 		'focus-requested':
-			'rendered | slots s0,s1,s2,s3 | focus s1 | composing none | pending none | - | accepted | [{"type":"focus-slot","slot":"s2"}]',
+			'rendered | slots s0,s1,s2,s3 | focus moving to s2 | composing none | pending none | - | accepted | [{"type":"focus-slot","slot":"s2"}]',
 		destroyed: 'destroyed | accepted | []',
 	},
 	'rendered/composing': {
@@ -330,7 +336,7 @@ const table: Record<OtpRow, Record<OtpColumnName, string>> = {
 		'slot-removed': 'rendered | slots s0,s2,s3 | focus s2 | composing s2: | pending none | - | accepted | []',
 		'slot-removed/unknown': 'rendered | slots s0,s1,s2,s3 | focus s2 | composing s2: | pending none | - | ignored | []',
 		'slot-pressed':
-			'rendered | slots s0,s1,s2,s3 | focus s2 | composing s2: | pending none | - | handled | [{"type":"focus-slot","slot":"s3"}]',
+			'rendered | slots s0,s1,s2,s3 | focus moving to s3 | composing s2: | pending none | - | handled | [{"type":"focus-slot","slot":"s3"}]',
 		'slot-pressed/prevented':
 			'rendered | slots s0,s1,s2,s3 | focus s2 | composing s2: | pending none | - | ignored | []',
 		'slot-pressed/disabled':
@@ -338,7 +344,9 @@ const table: Record<OtpRow, Record<OtpColumnName, string>> = {
 		'slot-focused':
 			'rendered | slots s0,s1,s2,s3 | focus s0 | composing s2: | pending none | - | accepted | [{"type":"select-slot","slot":"s0"}]',
 		'slot-focused/later':
-			'rendered | slots s0,s1,s2,s3 | focus s3 | composing s2: | pending none | - | accepted | [{"type":"focus-slot","slot":"s2"}]',
+			'rendered | slots s0,s1,s2,s3 | focus moving to s2 | composing s2: | pending none | - | accepted | [{"type":"focus-slot","slot":"s2"}]',
+		'slot-focused/moved':
+			'rendered | slots s0,s1,s2,s3 | focus s2 | composing s2: | pending none | - | accepted | [{"type":"select-slot","slot":"s2"}]',
 		'slot-focused/disabled':
 			'rendered | slots s0,s1,s2,s3 | focus s2 | composing s2: | pending none | - | ignored | []',
 		'slot-blurred': 'rendered | slots s0,s1,s2,s3 | focus none | composing s2: | pending none | - | accepted | []',
@@ -346,7 +354,7 @@ const table: Record<OtpRow, Record<OtpColumnName, string>> = {
 		'slot-typed': 'rendered | slots s0,s1,s2,s3 | focus s2 | composing s2:3 | pending none | - | accepted | []',
 		'slot-typed/many': 'rendered | slots s0,s1,s2,s3 | focus s2 | composing s2:3456 | pending none | - | accepted | []',
 		'slot-typed/invalid':
-			'rendered | slots s0,s1,s2,s3 | focus s2 | composing s2: | pending none | - | accepted | [{"type":"emit-invalid","value":"a","reason":"input-change","cause":"input"},{"type":"select-slot","slot":"s1"},{"type":"restore-slot","slot":"s1"}]',
+			'rendered | slots s0,s1,s2,s3 | focus s2 | composing s2: | pending none | - | accepted | [{"type":"emit-invalid","value":"a","reason":"input-change","cause":"input"},{"type":"restore-slot","slot":"s1"}]',
 		'slot-typed/cleared':
 			'rendered | slots s0,s1,s2,s3 | focus s2 | composing s2: | pending none | - | accepted | [{"type":"propose-value","value":"1","reason":"input-clear","cause":"input","focus":null,"complete":"none"},{"type":"restore-slot","slot":"s1"}]',
 		'slot-typed/completing':
@@ -390,7 +398,7 @@ const table: Record<OtpRow, Record<OtpColumnName, string>> = {
 		'composition-ended/disabled':
 			'rendered | slots s0,s1,s2,s3 | focus s2 | composing none | pending none | - | accepted | [{"type":"restore-slot","slot":"s2"}]',
 		'hidden-input-focused':
-			'rendered | slots s0,s1,s2,s3 | focus s2 | composing s2: | pending none | - | accepted | [{"type":"focus-slot","slot":"s0"}]',
+			'rendered | slots s0,s1,s2,s3 | focus moving to s0 | composing s2: | pending none | - | accepted | [{"type":"focus-slot","slot":"s0"}]',
 		'hidden-input-invalid':
 			'rendered | slots s0,s1,s2,s3 | focus s2 | composing s2: | pending none | - | hidden input grown | accepted | []',
 		'hidden-input-typed':
@@ -419,7 +427,7 @@ const table: Record<OtpRow, Record<OtpColumnName, string>> = {
 		rendered: 'rendered | slots s0,s1,s2,s3 | focus s2 | composing s2: | pending none | - | ignored | []',
 		'rendered/autofocus': 'rendered | slots s0,s1,s2,s3 | focus s2 | composing s2: | pending none | - | ignored | []',
 		'focus-requested':
-			'rendered | slots s0,s1,s2,s3 | focus s2 | composing s2: | pending none | - | accepted | [{"type":"focus-slot","slot":"s2"}]',
+			'rendered | slots s0,s1,s2,s3 | focus moving to s2 | composing s2: | pending none | - | accepted | [{"type":"focus-slot","slot":"s2"}]',
 		destroyed: 'destroyed | accepted | []',
 	},
 	'rendered/awaiting': {
@@ -431,7 +439,7 @@ const table: Record<OtpRow, Record<OtpColumnName, string>> = {
 		'slot-removed/unknown':
 			'rendered | slots s0,s1,s2,s3 | focus s1 | composing none | pending 12>2:none | - | ignored | []',
 		'slot-pressed':
-			'rendered | slots s0,s1,s2,s3 | focus s1 | composing none | pending 12>2:none | - | handled | [{"type":"focus-slot","slot":"s3"}]',
+			'rendered | slots s0,s1,s2,s3 | focus moving to s3 | composing none | pending 12>2:none | - | handled | [{"type":"focus-slot","slot":"s3"}]',
 		'slot-pressed/prevented':
 			'rendered | slots s0,s1,s2,s3 | focus s1 | composing none | pending 12>2:none | - | ignored | []',
 		'slot-pressed/disabled':
@@ -439,7 +447,9 @@ const table: Record<OtpRow, Record<OtpColumnName, string>> = {
 		'slot-focused':
 			'rendered | slots s0,s1,s2,s3 | focus s0 | composing none | pending 12>2:none | - | accepted | [{"type":"select-slot","slot":"s0"}]',
 		'slot-focused/later':
-			'rendered | slots s0,s1,s2,s3 | focus s3 | composing none | pending 12>2:none | - | accepted | [{"type":"focus-slot","slot":"s2"}]',
+			'rendered | slots s0,s1,s2,s3 | focus moving to s2 | composing none | pending 12>2:none | - | accepted | [{"type":"focus-slot","slot":"s2"}]',
+		'slot-focused/moved':
+			'rendered | slots s0,s1,s2,s3 | focus s2 | composing none | pending 12>2:none | - | accepted | [{"type":"select-slot","slot":"s2"}]',
 		'slot-focused/disabled':
 			'rendered | slots s0,s1,s2,s3 | focus s1 | composing none | pending 12>2:none | - | ignored | []',
 		'slot-blurred':
@@ -469,13 +479,13 @@ const table: Record<OtpRow, Record<OtpColumnName, string>> = {
 		'slot-pasted/disabled':
 			'rendered | slots s0,s1,s2,s3 | focus s1 | composing none | pending 12>2:none | - | ignored | []',
 		'slot-key-pressed':
-			'rendered | slots s0,s1,s2,s3 | focus s1 | composing none | pending 12>2:none | - | handled | [{"type":"focus-slot","slot":"s2"}]',
+			'rendered | slots s0,s1,s2,s3 | focus moving to s2 | composing none | pending 12>2:none | - | handled | [{"type":"focus-slot","slot":"s2"}]',
 		'slot-key-pressed/rtl':
-			'rendered | slots s0,s1,s2,s3 | focus s1 | composing none | pending 12>2:none | - | handled | [{"type":"focus-slot","slot":"s0"}]',
+			'rendered | slots s0,s1,s2,s3 | focus moving to s0 | composing none | pending 12>2:none | - | handled | [{"type":"focus-slot","slot":"s0"}]',
 		'slot-key-pressed/end':
-			'rendered | slots s0,s1,s2,s3 | focus s1 | composing none | pending 12>2:none | - | handled | [{"type":"focus-slot","slot":"s2"}]',
+			'rendered | slots s0,s1,s2,s3 | focus moving to s2 | composing none | pending 12>2:none | - | handled | [{"type":"focus-slot","slot":"s2"}]',
 		'slot-key-pressed/boundary':
-			'rendered | slots s0,s1,s2,s3 | focus s1 | composing none | pending 12>2:none | - | handled | [{"type":"focus-slot","slot":"s2"}]',
+			'rendered | slots s0,s1,s2,s3 | focus moving to s2 | composing none | pending 12>2:none | - | handled | [{"type":"focus-slot","slot":"s2"}]',
 		'slot-key-pressed/backspace':
 			'rendered | slots s0,s1,s2,s3 | focus s1 | composing none | pending 12>2:none | - | handled | [{"type":"propose-value","value":"1","reason":"keyboard","cause":"key","focus":0,"complete":"none"}]',
 		'slot-key-pressed/backspace-empty':
@@ -485,7 +495,7 @@ const table: Record<OtpRow, Record<OtpColumnName, string>> = {
 		'slot-key-pressed/delete':
 			'rendered | slots s0,s1,s2,s3 | focus s1 | composing none | pending 12>2:none | - | handled | [{"type":"propose-value","value":"2","reason":"keyboard","cause":"key","focus":0,"complete":"none"}]',
 		'slot-key-pressed/same':
-			'rendered | slots s0,s1,s2,s3 | focus s1 | composing none | pending 12>2:none | - | handled | [{"type":"focus-slot","slot":"s2"}]',
+			'rendered | slots s0,s1,s2,s3 | focus moving to s2 | composing none | pending 12>2:none | - | handled | [{"type":"focus-slot","slot":"s2"}]',
 		'slot-key-pressed/other':
 			'rendered | slots s0,s1,s2,s3 | focus s1 | composing none | pending 12>2:none | - | ignored | []',
 		'slot-key-pressed/readonly':
@@ -501,7 +511,7 @@ const table: Record<OtpRow, Record<OtpColumnName, string>> = {
 		'composition-ended/disabled':
 			'rendered | slots s0,s1,s2,s3 | focus s1 | composing none | pending 12>2:none | - | ignored | []',
 		'hidden-input-focused':
-			'rendered | slots s0,s1,s2,s3 | focus s1 | composing none | pending 12>2:none | - | accepted | [{"type":"focus-slot","slot":"s0"}]',
+			'rendered | slots s0,s1,s2,s3 | focus moving to s0 | composing none | pending 12>2:none | - | accepted | [{"type":"focus-slot","slot":"s0"}]',
 		'hidden-input-invalid':
 			'rendered | slots s0,s1,s2,s3 | focus s1 | composing none | pending 12>2:none | - | hidden input grown | accepted | []',
 		'hidden-input-typed':
@@ -513,7 +523,7 @@ const table: Record<OtpRow, Record<OtpColumnName, string>> = {
 		'proposal-settled/refused':
 			'rendered | slots s0,s1,s2,s3 | focus s1 | composing none | pending 12>2:none | - | ignored | []',
 		'value-changed':
-			'rendered | slots s0,s1,s2,s3 | focus s1 | composing none | pending none | - | accepted | [{"type":"focus-slot","slot":"s2"}]',
+			'rendered | slots s0,s1,s2,s3 | focus moving to s2 | composing none | pending none | - | accepted | [{"type":"focus-slot","slot":"s2"}]',
 		'value-changed/shrunk':
 			'rendered | slots s0,s1,s2,s3 | focus s1 | composing none | pending none | - | refocus after render | accepted | [{"type":"await-render"}]',
 		'render-passed': 'rendered | slots s0,s1,s2,s3 | focus s1 | composing none | pending 12>2:none | - | ignored | []',
@@ -536,7 +546,126 @@ const table: Record<OtpRow, Record<OtpColumnName, string>> = {
 		'rendered/autofocus':
 			'rendered | slots s0,s1,s2,s3 | focus s1 | composing none | pending 12>2:none | - | ignored | []',
 		'focus-requested':
-			'rendered | slots s0,s1,s2,s3 | focus s1 | composing none | pending 12>2:none | - | accepted | [{"type":"focus-slot","slot":"s2"}]',
+			'rendered | slots s0,s1,s2,s3 | focus moving to s2 | composing none | pending 12>2:none | - | accepted | [{"type":"focus-slot","slot":"s2"}]',
+		destroyed: 'destroyed | accepted | []',
+	},
+	'rendered/moving': {
+		'slot-added':
+			'rendered | slots s0,s4,s1,s2,s3 | focus moving to s2 | composing none | pending none | - | accepted | []',
+		'slot-added/known':
+			'rendered | slots s0,s1,s2,s3 | focus moving to s2 | composing none | pending none | - | ignored | []',
+		'slot-removed':
+			'rendered | slots s0,s2,s3 | focus moving to s2 | composing none | pending none | - | accepted | []',
+		'slot-removed/unknown':
+			'rendered | slots s0,s1,s2,s3 | focus moving to s2 | composing none | pending none | - | ignored | []',
+		'slot-pressed':
+			'rendered | slots s0,s1,s2,s3 | focus moving to s3 | composing none | pending none | - | handled | [{"type":"focus-slot","slot":"s3"}]',
+		'slot-pressed/prevented':
+			'rendered | slots s0,s1,s2,s3 | focus moving to s2 | composing none | pending none | - | ignored | []',
+		'slot-pressed/disabled':
+			'rendered | slots s0,s1,s2,s3 | focus moving to s2 | composing none | pending none | - | ignored | []',
+		'slot-focused':
+			'rendered | slots s0,s1,s2,s3 | focus s0 | composing none | pending none | - | accepted | [{"type":"select-slot","slot":"s0"}]',
+		'slot-focused/later':
+			'rendered | slots s0,s1,s2,s3 | focus moving to s2 | composing none | pending none | - | accepted | [{"type":"focus-slot","slot":"s2"}]',
+		'slot-focused/moved': 'rendered | slots s0,s1,s2,s3 | focus s2 | composing none | pending none | - | accepted | []',
+		'slot-focused/disabled':
+			'rendered | slots s0,s1,s2,s3 | focus moving to s2 | composing none | pending none | - | ignored | []',
+		'slot-blurred': 'rendered | slots s0,s1,s2,s3 | focus none | composing none | pending none | - | accepted | []',
+		'slot-blurred/inside':
+			'rendered | slots s0,s1,s2,s3 | focus moving to s2 | composing none | pending none | - | ignored | []',
+		'slot-typed':
+			'rendered | slots s0,s1,s2,s3 | focus moving to s2 | composing none | pending none | - | accepted | [{"type":"propose-value","value":"123","reason":"input-change","cause":"input","focus":3,"complete":"none"},{"type":"restore-slot","slot":"s2"}]',
+		'slot-typed/many':
+			'rendered | slots s0,s1,s2,s3 | focus moving to s2 | composing none | pending none | - | accepted | [{"type":"propose-value","value":"1234","reason":"input-change","cause":"input","focus":3,"complete":"input-change"},{"type":"restore-slot","slot":"s2"}]',
+		'slot-typed/invalid':
+			'rendered | slots s0,s1,s2,s3 | focus moving to s2 | composing none | pending none | - | accepted | [{"type":"emit-invalid","value":"a","reason":"input-change","cause":"input"},{"type":"restore-slot","slot":"s1"}]',
+		'slot-typed/cleared':
+			'rendered | slots s0,s1,s2,s3 | focus moving to s2 | composing none | pending none | - | accepted | [{"type":"propose-value","value":"1","reason":"input-clear","cause":"input","focus":null,"complete":"none"},{"type":"restore-slot","slot":"s1"}]',
+		'slot-typed/completing':
+			'rendered | slots s0,s1,s2,s3 | focus moving to s2 | composing none | pending none | - | accepted | [{"type":"propose-value","value":"1234","reason":"input-change","cause":"input","focus":3,"complete":"input-change"},{"type":"restore-slot","slot":"s3"}]',
+		'slot-typed/readonly':
+			'rendered | slots s0,s1,s2,s3 | focus moving to s2 | composing none | pending none | - | accepted | [{"type":"restore-slot","slot":"s2"}]',
+		'slot-pasted':
+			'rendered | slots s0,s1,s2,s3 | focus moving to s2 | composing none | pending none | - | handled | [{"type":"emit-invalid","value":"9 8-7","reason":"input-paste","cause":"paste"},{"type":"propose-value","value":"987","reason":"input-paste","cause":"paste","focus":3,"complete":"none"}]',
+		'slot-pasted/unreadable':
+			'rendered | slots s0,s1,s2,s3 | focus moving to s2 | composing none | pending none | - | accepted | [{"type":"warn","warning":"unreadable-clipboard","length":4,"count":4}]',
+		'slot-pasted/empty':
+			'rendered | slots s0,s1,s2,s3 | focus moving to s2 | composing none | pending none | - | handled | []',
+		'slot-pasted/same-complete':
+			'rendered | slots s0,s1,s2,s3 | focus moving to s2 | composing none | pending none | - | handled | [{"type":"emit-complete","value":"1234","reason":"input-paste"},{"type":"submit-form"}]',
+		'slot-pasted/disabled':
+			'rendered | slots s0,s1,s2,s3 | focus moving to s2 | composing none | pending none | - | ignored | []',
+		'slot-key-pressed':
+			'rendered | slots s0,s1,s2,s3 | focus moving to s2 | composing none | pending none | - | handled | [{"type":"focus-slot","slot":"s2"}]',
+		'slot-key-pressed/rtl':
+			'rendered | slots s0,s1,s2,s3 | focus moving to s0 | composing none | pending none | - | handled | [{"type":"focus-slot","slot":"s0"}]',
+		'slot-key-pressed/end':
+			'rendered | slots s0,s1,s2,s3 | focus moving to s2 | composing none | pending none | - | handled | [{"type":"focus-slot","slot":"s2"}]',
+		'slot-key-pressed/boundary':
+			'rendered | slots s0,s1,s2,s3 | focus moving to s2 | composing none | pending none | - | handled | [{"type":"focus-slot","slot":"s2"}]',
+		'slot-key-pressed/backspace':
+			'rendered | slots s0,s1,s2,s3 | focus moving to s2 | composing none | pending none | - | handled | [{"type":"propose-value","value":"1","reason":"keyboard","cause":"key","focus":0,"complete":"none"}]',
+		'slot-key-pressed/backspace-empty':
+			'rendered | slots s0,s1,s2,s3 | focus moving to s2 | composing none | pending none | - | handled | [{"type":"propose-value","value":"1","reason":"keyboard","cause":"key","focus":1,"complete":"none"}]',
+		'slot-key-pressed/clear':
+			'rendered | slots s0,s1,s2,s3 | focus moving to s2 | composing none | pending none | - | handled | [{"type":"propose-value","value":"","reason":"keyboard","cause":"key","focus":0,"complete":"none"}]',
+		'slot-key-pressed/delete':
+			'rendered | slots s0,s1,s2,s3 | focus moving to s2 | composing none | pending none | - | handled | [{"type":"propose-value","value":"2","reason":"keyboard","cause":"key","focus":0,"complete":"none"}]',
+		'slot-key-pressed/same':
+			'rendered | slots s0,s1,s2,s3 | focus moving to s2 | composing none | pending none | - | handled | [{"type":"focus-slot","slot":"s2"}]',
+		'slot-key-pressed/other':
+			'rendered | slots s0,s1,s2,s3 | focus moving to s2 | composing none | pending none | - | ignored | []',
+		'slot-key-pressed/readonly':
+			'rendered | slots s0,s1,s2,s3 | focus moving to s2 | composing none | pending none | - | ignored | []',
+		'slot-key-pressed/disabled':
+			'rendered | slots s0,s1,s2,s3 | focus moving to s2 | composing none | pending none | - | ignored | []',
+		'composition-started':
+			'rendered | slots s0,s1,s2,s3 | focus moving to s2 | composing s2: | pending none | - | accepted | []',
+		'composition-started/android':
+			'rendered | slots s0,s1,s2,s3 | focus moving to s2 | composing none | pending none | - | ignored | []',
+		'composition-ended':
+			'rendered | slots s0,s1,s2,s3 | focus moving to s2 | composing none | pending none | - | ignored | []',
+		'composition-ended/disabled':
+			'rendered | slots s0,s1,s2,s3 | focus moving to s2 | composing none | pending none | - | ignored | []',
+		'hidden-input-focused':
+			'rendered | slots s0,s1,s2,s3 | focus moving to s0 | composing none | pending none | - | accepted | [{"type":"focus-slot","slot":"s0"}]',
+		'hidden-input-invalid':
+			'rendered | slots s0,s1,s2,s3 | focus moving to s2 | composing none | pending none | - | hidden input grown | accepted | []',
+		'hidden-input-typed':
+			'rendered | slots s0,s1,s2,s3 | focus moving to s2 | composing none | pending none | - | accepted | [{"type":"restore-hidden-input"},{"type":"propose-value","value":"1234","reason":"input-change","cause":"autofill","focus":3,"complete":"input-change"}]',
+		'hidden-input-typed/prevented':
+			'rendered | slots s0,s1,s2,s3 | focus moving to s2 | composing none | pending none | - | accepted | [{"type":"restore-hidden-input"}]',
+		'proposal-settled':
+			'rendered | slots s0,s1,s2,s3 | focus moving to s2 | composing none | pending 123>3:none | - | accepted | []',
+		'proposal-settled/refused':
+			'rendered | slots s0,s1,s2,s3 | focus moving to s2 | composing none | pending none | - | ignored | []',
+		'value-changed':
+			'rendered | slots s0,s1,s2,s3 | focus moving to s2 | composing none | pending none | - | ignored | []',
+		'value-changed/shrunk':
+			'rendered | slots s0,s1,s2,s3 | focus moving to s2 | composing none | pending none | - | refocus after render | accepted | [{"type":"await-render"}]',
+		'render-passed':
+			'rendered | slots s0,s1,s2,s3 | focus moving to s2 | composing none | pending none | - | ignored | []',
+		'disabled-changed': 'rendered | slots s0,s1,s2,s3 | focus none | composing none | pending none | - | accepted | []',
+		'disabled-changed/enabled':
+			'rendered | slots s0,s1,s2,s3 | focus moving to s2 | composing none | pending none | - | ignored | []',
+		'length-changed':
+			'rendered | slots s0,s1,s2,s3 | focus moving to s2 | composing none | pending none | - | accepted | [{"type":"warn","warning":"slot-count","length":6,"count":4}]',
+		'pointer-entered':
+			'rendered | slots s0,s1,s2,s3 | focus moving to s2 | composing none | pending none | hover | accepted | []',
+		'pointer-left':
+			'rendered | slots s0,s1,s2,s3 | focus moving to s2 | composing none | pending none | - | ignored | []',
+		'pointer-pressed':
+			'rendered | slots s0,s1,s2,s3 | focus moving to s2 | composing none | pending none | - press | accepted | []',
+		'pointer-released':
+			'rendered | slots s0,s1,s2,s3 | focus moving to s2 | composing none | pending none | - | ignored | []',
+		'pointer-cancelled':
+			'rendered | slots s0,s1,s2,s3 | focus moving to s2 | composing none | pending none | - | ignored | []',
+		rendered: 'rendered | slots s0,s1,s2,s3 | focus moving to s2 | composing none | pending none | - | ignored | []',
+		'rendered/autofocus':
+			'rendered | slots s0,s1,s2,s3 | focus moving to s2 | composing none | pending none | - | ignored | []',
+		'focus-requested':
+			'rendered | slots s0,s1,s2,s3 | focus moving to s2 | composing none | pending none | - | accepted | [{"type":"focus-slot","slot":"s2"}]',
 		destroyed: 'destroyed | accepted | []',
 	},
 	'rendered/pointer': {
@@ -549,7 +678,7 @@ const table: Record<OtpRow, Record<OtpColumnName, string>> = {
 		'slot-removed/unknown':
 			'rendered | slots s0,s1,s2,s3 | focus none | composing none | pending none | hover press | ignored | []',
 		'slot-pressed':
-			'rendered | slots s0,s1,s2,s3 | focus none | composing none | pending none | hover press | handled | [{"type":"focus-slot","slot":"s3"}]',
+			'rendered | slots s0,s1,s2,s3 | focus moving to s3 | composing none | pending none | hover press | handled | [{"type":"focus-slot","slot":"s3"}]',
 		'slot-pressed/prevented':
 			'rendered | slots s0,s1,s2,s3 | focus none | composing none | pending none | hover press | ignored | []',
 		'slot-pressed/disabled':
@@ -557,7 +686,9 @@ const table: Record<OtpRow, Record<OtpColumnName, string>> = {
 		'slot-focused':
 			'rendered | slots s0,s1,s2,s3 | focus s0 | composing none | pending none | hover press | accepted | [{"type":"select-slot","slot":"s0"}]',
 		'slot-focused/later':
-			'rendered | slots s0,s1,s2,s3 | focus s3 | composing none | pending none | hover press | accepted | [{"type":"focus-slot","slot":"s2"}]',
+			'rendered | slots s0,s1,s2,s3 | focus moving to s2 | composing none | pending none | hover press | accepted | [{"type":"focus-slot","slot":"s2"}]',
+		'slot-focused/moved':
+			'rendered | slots s0,s1,s2,s3 | focus s2 | composing none | pending none | hover press | accepted | [{"type":"select-slot","slot":"s2"}]',
 		'slot-focused/disabled':
 			'rendered | slots s0,s1,s2,s3 | focus none | composing none | pending none | hover press | ignored | []',
 		'slot-blurred':
@@ -569,7 +700,7 @@ const table: Record<OtpRow, Record<OtpColumnName, string>> = {
 		'slot-typed/many':
 			'rendered | slots s0,s1,s2,s3 | focus none | composing none | pending none | hover press | accepted | [{"type":"propose-value","value":"1234","reason":"input-change","cause":"input","focus":3,"complete":"input-change"},{"type":"restore-slot","slot":"s2"}]',
 		'slot-typed/invalid':
-			'rendered | slots s0,s1,s2,s3 | focus none | composing none | pending none | hover press | accepted | [{"type":"emit-invalid","value":"a","reason":"input-change","cause":"input"},{"type":"select-slot","slot":"s1"},{"type":"restore-slot","slot":"s1"}]',
+			'rendered | slots s0,s1,s2,s3 | focus none | composing none | pending none | hover press | accepted | [{"type":"emit-invalid","value":"a","reason":"input-change","cause":"input"},{"type":"restore-slot","slot":"s1"}]',
 		'slot-typed/cleared':
 			'rendered | slots s0,s1,s2,s3 | focus none | composing none | pending none | hover press | accepted | [{"type":"propose-value","value":"1","reason":"input-clear","cause":"input","focus":null,"complete":"none"},{"type":"restore-slot","slot":"s1"}]',
 		'slot-typed/completing':
@@ -587,13 +718,13 @@ const table: Record<OtpRow, Record<OtpColumnName, string>> = {
 		'slot-pasted/disabled':
 			'rendered | slots s0,s1,s2,s3 | focus none | composing none | pending none | hover press | ignored | []',
 		'slot-key-pressed':
-			'rendered | slots s0,s1,s2,s3 | focus none | composing none | pending none | hover press | handled | [{"type":"focus-slot","slot":"s2"}]',
+			'rendered | slots s0,s1,s2,s3 | focus moving to s2 | composing none | pending none | hover press | handled | [{"type":"focus-slot","slot":"s2"}]',
 		'slot-key-pressed/rtl':
-			'rendered | slots s0,s1,s2,s3 | focus none | composing none | pending none | hover press | handled | [{"type":"focus-slot","slot":"s0"}]',
+			'rendered | slots s0,s1,s2,s3 | focus moving to s0 | composing none | pending none | hover press | handled | [{"type":"focus-slot","slot":"s0"}]',
 		'slot-key-pressed/end':
-			'rendered | slots s0,s1,s2,s3 | focus none | composing none | pending none | hover press | handled | [{"type":"focus-slot","slot":"s2"}]',
+			'rendered | slots s0,s1,s2,s3 | focus moving to s2 | composing none | pending none | hover press | handled | [{"type":"focus-slot","slot":"s2"}]',
 		'slot-key-pressed/boundary':
-			'rendered | slots s0,s1,s2,s3 | focus none | composing none | pending none | hover press | handled | [{"type":"focus-slot","slot":"s2"}]',
+			'rendered | slots s0,s1,s2,s3 | focus moving to s2 | composing none | pending none | hover press | handled | [{"type":"focus-slot","slot":"s2"}]',
 		'slot-key-pressed/backspace':
 			'rendered | slots s0,s1,s2,s3 | focus none | composing none | pending none | hover press | handled | [{"type":"propose-value","value":"1","reason":"keyboard","cause":"key","focus":0,"complete":"none"}]',
 		'slot-key-pressed/backspace-empty':
@@ -603,7 +734,7 @@ const table: Record<OtpRow, Record<OtpColumnName, string>> = {
 		'slot-key-pressed/delete':
 			'rendered | slots s0,s1,s2,s3 | focus none | composing none | pending none | hover press | handled | [{"type":"propose-value","value":"2","reason":"keyboard","cause":"key","focus":0,"complete":"none"}]',
 		'slot-key-pressed/same':
-			'rendered | slots s0,s1,s2,s3 | focus none | composing none | pending none | hover press | handled | [{"type":"focus-slot","slot":"s2"}]',
+			'rendered | slots s0,s1,s2,s3 | focus moving to s2 | composing none | pending none | hover press | handled | [{"type":"focus-slot","slot":"s2"}]',
 		'slot-key-pressed/other':
 			'rendered | slots s0,s1,s2,s3 | focus none | composing none | pending none | hover press | ignored | []',
 		'slot-key-pressed/readonly':
@@ -619,7 +750,7 @@ const table: Record<OtpRow, Record<OtpColumnName, string>> = {
 		'composition-ended/disabled':
 			'rendered | slots s0,s1,s2,s3 | focus none | composing none | pending none | hover press | ignored | []',
 		'hidden-input-focused':
-			'rendered | slots s0,s1,s2,s3 | focus none | composing none | pending none | hover press | accepted | [{"type":"focus-slot","slot":"s0"}]',
+			'rendered | slots s0,s1,s2,s3 | focus moving to s0 | composing none | pending none | hover press | accepted | [{"type":"focus-slot","slot":"s0"}]',
 		'hidden-input-invalid':
 			'rendered | slots s0,s1,s2,s3 | focus none | composing none | pending none | hover press | hidden input grown | accepted | []',
 		'hidden-input-typed':
@@ -655,7 +786,7 @@ const table: Record<OtpRow, Record<OtpColumnName, string>> = {
 		'rendered/autofocus':
 			'rendered | slots s0,s1,s2,s3 | focus none | composing none | pending none | hover press | ignored | []',
 		'focus-requested':
-			'rendered | slots s0,s1,s2,s3 | focus none | composing none | pending none | hover press | accepted | [{"type":"focus-slot","slot":"s2"}]',
+			'rendered | slots s0,s1,s2,s3 | focus moving to s2 | composing none | pending none | hover press | accepted | [{"type":"focus-slot","slot":"s2"}]',
 		destroyed: 'destroyed | accepted | []',
 	},
 	'rendered/refocusing': {
@@ -668,7 +799,7 @@ const table: Record<OtpRow, Record<OtpColumnName, string>> = {
 		'slot-removed/unknown':
 			'rendered | slots s0,s1,s2,s3 | focus s3 | composing none | pending none | - | refocus after render | ignored | []',
 		'slot-pressed':
-			'rendered | slots s0,s1,s2,s3 | focus s3 | composing none | pending none | - | refocus after render | handled | [{"type":"focus-slot","slot":"s3"}]',
+			'rendered | slots s0,s1,s2,s3 | focus moving to s3 | composing none | pending none | - | refocus after render | handled | [{"type":"focus-slot","slot":"s3"}]',
 		'slot-pressed/prevented':
 			'rendered | slots s0,s1,s2,s3 | focus s3 | composing none | pending none | - | refocus after render | ignored | []',
 		'slot-pressed/disabled':
@@ -676,7 +807,9 @@ const table: Record<OtpRow, Record<OtpColumnName, string>> = {
 		'slot-focused':
 			'rendered | slots s0,s1,s2,s3 | focus s0 | composing none | pending none | - | refocus after render | accepted | [{"type":"select-slot","slot":"s0"}]',
 		'slot-focused/later':
-			'rendered | slots s0,s1,s2,s3 | focus s3 | composing none | pending none | - | refocus after render | accepted | [{"type":"focus-slot","slot":"s2"}]',
+			'rendered | slots s0,s1,s2,s3 | focus moving to s2 | composing none | pending none | - | refocus after render | accepted | [{"type":"focus-slot","slot":"s2"}]',
+		'slot-focused/moved':
+			'rendered | slots s0,s1,s2,s3 | focus s2 | composing none | pending none | - | refocus after render | accepted | [{"type":"select-slot","slot":"s2"}]',
 		'slot-focused/disabled':
 			'rendered | slots s0,s1,s2,s3 | focus s3 | composing none | pending none | - | refocus after render | ignored | []',
 		'slot-blurred':
@@ -688,7 +821,7 @@ const table: Record<OtpRow, Record<OtpColumnName, string>> = {
 		'slot-typed/many':
 			'rendered | slots s0,s1,s2,s3 | focus s3 | composing none | pending none | - | refocus after render | accepted | [{"type":"propose-value","value":"1234","reason":"input-change","cause":"input","focus":3,"complete":"input-change"},{"type":"restore-slot","slot":"s2"}]',
 		'slot-typed/invalid':
-			'rendered | slots s0,s1,s2,s3 | focus s3 | composing none | pending none | - | refocus after render | accepted | [{"type":"emit-invalid","value":"a","reason":"input-change","cause":"input"},{"type":"select-slot","slot":"s1"},{"type":"restore-slot","slot":"s1"}]',
+			'rendered | slots s0,s1,s2,s3 | focus s3 | composing none | pending none | - | refocus after render | accepted | [{"type":"emit-invalid","value":"a","reason":"input-change","cause":"input"},{"type":"restore-slot","slot":"s1"}]',
 		'slot-typed/cleared':
 			'rendered | slots s0,s1,s2,s3 | focus s3 | composing none | pending none | - | refocus after render | accepted | [{"type":"propose-value","value":"1","reason":"input-clear","cause":"input","focus":null,"complete":"none"},{"type":"restore-slot","slot":"s1"}]',
 		'slot-typed/completing':
@@ -706,13 +839,13 @@ const table: Record<OtpRow, Record<OtpColumnName, string>> = {
 		'slot-pasted/disabled':
 			'rendered | slots s0,s1,s2,s3 | focus s3 | composing none | pending none | - | refocus after render | ignored | []',
 		'slot-key-pressed':
-			'rendered | slots s0,s1,s2,s3 | focus s3 | composing none | pending none | - | refocus after render | handled | [{"type":"focus-slot","slot":"s2"}]',
+			'rendered | slots s0,s1,s2,s3 | focus moving to s2 | composing none | pending none | - | refocus after render | handled | [{"type":"focus-slot","slot":"s2"}]',
 		'slot-key-pressed/rtl':
-			'rendered | slots s0,s1,s2,s3 | focus s3 | composing none | pending none | - | refocus after render | handled | [{"type":"focus-slot","slot":"s0"}]',
+			'rendered | slots s0,s1,s2,s3 | focus moving to s0 | composing none | pending none | - | refocus after render | handled | [{"type":"focus-slot","slot":"s0"}]',
 		'slot-key-pressed/end':
-			'rendered | slots s0,s1,s2,s3 | focus s3 | composing none | pending none | - | refocus after render | handled | [{"type":"focus-slot","slot":"s2"}]',
+			'rendered | slots s0,s1,s2,s3 | focus moving to s2 | composing none | pending none | - | refocus after render | handled | [{"type":"focus-slot","slot":"s2"}]',
 		'slot-key-pressed/boundary':
-			'rendered | slots s0,s1,s2,s3 | focus s3 | composing none | pending none | - | refocus after render | handled | [{"type":"focus-slot","slot":"s2"}]',
+			'rendered | slots s0,s1,s2,s3 | focus moving to s2 | composing none | pending none | - | refocus after render | handled | [{"type":"focus-slot","slot":"s2"}]',
 		'slot-key-pressed/backspace':
 			'rendered | slots s0,s1,s2,s3 | focus s3 | composing none | pending none | - | refocus after render | handled | [{"type":"propose-value","value":"1","reason":"keyboard","cause":"key","focus":0,"complete":"none"}]',
 		'slot-key-pressed/backspace-empty':
@@ -722,7 +855,7 @@ const table: Record<OtpRow, Record<OtpColumnName, string>> = {
 		'slot-key-pressed/delete':
 			'rendered | slots s0,s1,s2,s3 | focus s3 | composing none | pending none | - | refocus after render | handled | [{"type":"propose-value","value":"2","reason":"keyboard","cause":"key","focus":0,"complete":"none"}]',
 		'slot-key-pressed/same':
-			'rendered | slots s0,s1,s2,s3 | focus s3 | composing none | pending none | - | refocus after render | handled | [{"type":"focus-slot","slot":"s2"}]',
+			'rendered | slots s0,s1,s2,s3 | focus moving to s2 | composing none | pending none | - | refocus after render | handled | [{"type":"focus-slot","slot":"s2"}]',
 		'slot-key-pressed/other':
 			'rendered | slots s0,s1,s2,s3 | focus s3 | composing none | pending none | - | refocus after render | ignored | []',
 		'slot-key-pressed/readonly':
@@ -738,7 +871,7 @@ const table: Record<OtpRow, Record<OtpColumnName, string>> = {
 		'composition-ended/disabled':
 			'rendered | slots s0,s1,s2,s3 | focus s3 | composing none | pending none | - | refocus after render | ignored | []',
 		'hidden-input-focused':
-			'rendered | slots s0,s1,s2,s3 | focus s3 | composing none | pending none | - | refocus after render | accepted | [{"type":"focus-slot","slot":"s0"}]',
+			'rendered | slots s0,s1,s2,s3 | focus moving to s0 | composing none | pending none | - | refocus after render | accepted | [{"type":"focus-slot","slot":"s0"}]',
 		'hidden-input-invalid':
 			'rendered | slots s0,s1,s2,s3 | focus s3 | composing none | pending none | - | refocus after render | hidden input grown | accepted | []',
 		'hidden-input-typed':
@@ -754,7 +887,7 @@ const table: Record<OtpRow, Record<OtpColumnName, string>> = {
 		'value-changed/shrunk':
 			'rendered | slots s0,s1,s2,s3 | focus s3 | composing none | pending none | - | refocus after render | ignored | []',
 		'render-passed':
-			'rendered | slots s0,s1,s2,s3 | focus s3 | composing none | pending none | - | accepted | [{"type":"focus-slot","slot":"s0"}]',
+			'rendered | slots s0,s1,s2,s3 | focus moving to s0 | composing none | pending none | - | accepted | [{"type":"focus-slot","slot":"s0"}]',
 		'disabled-changed':
 			'rendered | slots s0,s1,s2,s3 | focus none | composing none | pending none | - | refocus after render | accepted | []',
 		'disabled-changed/enabled':
@@ -776,7 +909,7 @@ const table: Record<OtpRow, Record<OtpColumnName, string>> = {
 		'rendered/autofocus':
 			'rendered | slots s0,s1,s2,s3 | focus s3 | composing none | pending none | - | refocus after render | ignored | []',
 		'focus-requested':
-			'rendered | slots s0,s1,s2,s3 | focus s3 | composing none | pending none | - | refocus after render | accepted | [{"type":"focus-slot","slot":"s2"}]',
+			'rendered | slots s0,s1,s2,s3 | focus moving to s2 | composing none | pending none | - | refocus after render | accepted | [{"type":"focus-slot","slot":"s2"}]',
 		destroyed: 'destroyed | accepted | []',
 	},
 	destroyed: {
@@ -789,6 +922,7 @@ const table: Record<OtpRow, Record<OtpColumnName, string>> = {
 		'slot-pressed/disabled': 'destroyed | ignored | []',
 		'slot-focused': 'destroyed | ignored | []',
 		'slot-focused/later': 'destroyed | ignored | []',
+		'slot-focused/moved': 'destroyed | ignored | []',
 		'slot-focused/disabled': 'destroyed | ignored | []',
 		'slot-blurred': 'destroyed | ignored | []',
 		'slot-blurred/inside': 'destroyed | ignored | []',

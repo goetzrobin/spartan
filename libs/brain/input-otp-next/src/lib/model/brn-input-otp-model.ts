@@ -5,7 +5,10 @@ export type BrnInputOtpChangeReason = 'input-change' | 'input-clear' | 'input-pa
 export type BrnInputOtpEntryReason = 'input-change' | 'input-paste';
 export type BrnInputOtpWarning = 'unreadable-clipboard' | 'invalid-length' | 'slot-count';
 
-export type BrnInputOtpFocus<Slot> = { readonly kind: 'blurred' } | { readonly kind: 'focused'; readonly slot: Slot };
+export type BrnInputOtpFocus<Slot> =
+	| { readonly kind: 'blurred' }
+	| { readonly kind: 'moving'; readonly slot: Slot }
+	| { readonly kind: 'focused'; readonly slot: Slot };
 
 export type BrnInputOtpComposition<Slot> =
 	{ readonly kind: 'none' } | { readonly kind: 'composing'; readonly slot: Slot; readonly text: string };
