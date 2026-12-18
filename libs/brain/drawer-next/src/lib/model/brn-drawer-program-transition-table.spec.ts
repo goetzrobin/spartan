@@ -38,7 +38,7 @@ function after(events: readonly BrnDrawerProgramEvent[]): BrnDrawerProgramState 
 }
 
 function selected(state: BrnDrawerProgramState): unknown {
-	return state.drawer.kind === 'destroyed' ? 'destroyed' : brnDrawerSelectedSnapPoint(state.drawer.snap);
+	return state.drawer.kind === 'destroyed' ? 'destroyed' : brnDrawerSelectedSnapPoint(state.drawer.snap, context);
 }
 
 type Row = 'settled' | 'asking';

@@ -34,7 +34,7 @@ function after(events: readonly BrnDrawerEvent[]): BrnDrawerState {
 }
 
 function selected(state: BrnDrawerState): unknown {
-	return state.kind === 'destroyed' ? 'destroyed' : brnDrawerSelectedSnapPoint(state.snap);
+	return state.kind === 'destroyed' ? 'destroyed' : brnDrawerSelectedSnapPoint(state.snap, context);
 }
 
 const pressedAndDragged = after([

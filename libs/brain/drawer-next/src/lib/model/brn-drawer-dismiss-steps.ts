@@ -21,7 +21,7 @@ function answer(state: Dismissing, accepted: boolean, context: BrnDrawerContext)
 		return { state: rest(state), commands: [] };
 	}
 	return {
-		state: rest(state, choose(state.snap, state.restore, context)),
+		state: rest(state, choose(state.snap, state.restore)),
 		commands: [snapChange(state.restore, 'swipe')],
 	};
 }
@@ -32,10 +32,10 @@ export function dismissing(state: Dismissing, event: BrnDrawerEvent, context: Br
 			return remeasured(state, event);
 		}
 		case 'snap-point-input': {
-			return reselected(state, event, context);
+			return reselected(state, event);
 		}
 		case 'snap-points-input': {
-			return relisted(state, context);
+			return relisted(state);
 		}
 		case 'swipe-close-answered': {
 			return answer(state, event.accepted, context);
@@ -58,19 +58,19 @@ export function dismissing(state: Dismissing, event: BrnDrawerEvent, context: Br
 	}
 }
 
-export function dismissed(state: Dismissed, event: BrnDrawerEvent, context: BrnDrawerContext): BrnDrawerStep {
+export function dismissed(state: Dismissed, event: BrnDrawerEvent): BrnDrawerStep {
 	switch (event.type) {
 		case 'measured': {
 			return remeasured(state, event);
 		}
 		case 'snap-point-input': {
-			return reselected(state, event, context);
+			return reselected(state, event);
 		}
 		case 'snap-points-input': {
-			return relisted(state, context);
+			return relisted(state);
 		}
 		case 'snap-point-requested': {
-			return requested(state, event.value, context);
+			return requested(state, event.value);
 		}
 		case 'opened':
 		case 'hidden': {

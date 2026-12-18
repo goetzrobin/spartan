@@ -114,18 +114,18 @@ function release(state: Tracking, pointer: BrnDrawerPointerSample, context: BrnD
 		}
 		case 'settle': {
 			return {
-				state: rest(state, choose(state.snap, decision.snapPoint, context)),
+				state: rest(state, choose(state.snap, decision.snapPoint)),
 				commands: [freed(state), snapChange(decision.snapPoint, 'swipe')],
 			};
 		}
 		case 'dismiss': {
-			const restore = brnDrawerSelectedSnapPoint(state.snap);
+			const restore = brnDrawerSelectedSnapPoint(state.snap, context);
 			const cleared: readonly BrnDrawerCommand[] = snapPoints === null ? [] : [snapChange(null, 'swipe')];
 			return {
 				state: {
 					...shared(state),
 					kind: 'dismissing',
-					snap: snapPoints === null ? state.snap : choose(state.snap, null, context),
+					snap: snapPoints === null ? state.snap : choose(state.snap, null),
 					restore,
 					offset: state.offset,
 					scalar: decision.scalar,
@@ -156,7 +156,7 @@ export function nextBrnDrawerState(
 			return dismissing(state, event, context);
 		}
 		case 'dismissed': {
-			return dismissed(state, event, context);
+			return dismissed(state, event);
 		}
 	}
 }
@@ -167,13 +167,13 @@ function resting(state: BrnDrawerLive, event: BrnDrawerEvent, context: BrnDrawer
 			return remeasured(state, event);
 		}
 		case 'snap-point-input': {
-			return reselected(state, event, context);
+			return reselected(state, event);
 		}
 		case 'snap-points-input': {
-			return relisted(state, context);
+			return relisted(state);
 		}
 		case 'snap-point-requested': {
-			return requested(state, event.value, context);
+			return requested(state, event.value);
 		}
 		case 'swipe-pressed': {
 			return press(state, event.pointer, context);
@@ -201,13 +201,13 @@ function tracking(state: Tracking, event: BrnDrawerEvent, context: BrnDrawerCont
 			return remeasured(state, event);
 		}
 		case 'snap-point-input': {
-			return reselected(state, event, context);
+			return reselected(state, event);
 		}
 		case 'snap-points-input': {
-			return relisted(state, context);
+			return relisted(state);
 		}
 		case 'snap-point-requested': {
-			return requested(state, event.value, context);
+			return requested(state, event.value);
 		}
 		case 'swipe-moved': {
 			return state.kind === 'pressed' ? attribute(state, event.pointer, context) : drag(state, event.pointer);

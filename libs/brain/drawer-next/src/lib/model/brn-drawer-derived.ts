@@ -7,6 +7,7 @@ import type {
 	BrnDrawerSnapSelection,
 	BrnDrawerState,
 } from './brn-drawer-model';
+import { brnDrawerSnapFallback } from './brn-drawer-model';
 import { BRN_DRAWER_ZERO, brnDrawerPixels } from './brn-drawer-pixels';
 import {
 	type BrnDrawerResolvedSnapPoint,
@@ -24,8 +25,11 @@ export function brnDrawerSwipeSize(layout: BrnDrawerLayout, context: BrnDrawerCo
 		: layout.popupHeight;
 }
 
-export function brnDrawerSelectedSnapPoint(snap: BrnDrawerSnapSelection): BrnDrawerSnapPoint | null {
-	return snap.value;
+export function brnDrawerSelectedSnapPoint(
+	snap: BrnDrawerSnapSelection,
+	context: BrnDrawerContext,
+): BrnDrawerSnapPoint | null {
+	return brnDrawerSnapFallback(snap, context).value;
 }
 
 export function brnDrawerResolvedSnapPoints(
@@ -42,7 +46,7 @@ export function brnDrawerActiveResolved(
 	const resolved = brnDrawerResolvedSnapPoints(live.layout, context);
 	return resolved === null
 		? null
-		: brnDrawerActiveSnapPoint(brnDrawerSelectedSnapPoint(live.snap), resolved, live.layout);
+		: brnDrawerActiveSnapPoint(brnDrawerSelectedSnapPoint(live.snap, context), resolved, live.layout);
 }
 
 export function brnDrawerSnapPointOffset(state: BrnDrawerState, context: BrnDrawerContext): BrnPx | null {

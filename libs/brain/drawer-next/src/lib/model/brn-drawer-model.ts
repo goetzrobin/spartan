@@ -125,6 +125,6 @@ export function brnInitialDrawerState(input: BrnDrawerSnapInput, context: BrnDra
 		snap:
 			input.kind === 'set'
 				? { kind: 'controlled', value: input.value }
-				: brnDrawerSnapFallback({ kind: 'uncontrolled', value: context.defaultSnapPoint }, context),
+				: { kind: 'uncontrolled', value: context.defaultSnapPoint },
 	};
 }

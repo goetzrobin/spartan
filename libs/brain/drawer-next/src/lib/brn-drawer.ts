@@ -130,7 +130,7 @@ export class BrnDrawer implements OnChanges, OnInit, OnDestroy, BrnDrawerRootRef
 	public readonly state = computed(() => this._program.state().drawer);
 	public readonly activeSnapPoint = computed(() => {
 		const state = this.state();
-		return state.kind === 'destroyed' ? null : brnDrawerSelectedSnapPoint(state.snap);
+		return state.kind === 'destroyed' ? null : brnDrawerSelectedSnapPoint(state.snap, this.context());
 	});
 	public readonly swiping = computed(() => brnDrawerSwiping(this.state()));
 	public readonly swipeMovement = computed(() => brnDrawerSwipeMovement(this.state(), this.context()));

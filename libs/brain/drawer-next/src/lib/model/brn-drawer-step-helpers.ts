@@ -12,7 +12,6 @@ import type {
 	BrnDrawerState,
 	BrnDrawerStep,
 } from './brn-drawer-model';
-import { brnDrawerSnapFallback } from './brn-drawer-model';
 import { brnDrawerPixels } from './brn-drawer-pixels';
 import type { BrnDrawerSnapPoint } from './brn-drawer-snap-points';
 
@@ -34,22 +33,14 @@ export function rest(live: BrnDrawerLive, snap: BrnDrawerSnapSelection = live.sn
 	return { kind: 'resting', layout: live.layout, snap };
 }
 
-export function choose(
-	snap: BrnDrawerSnapSelection,
-	value: BrnDrawerSnapPoint | null,
-	context: BrnDrawerContext,
-): BrnDrawerSnapSelection {
-	return snap.kind === 'controlled' ? snap : brnDrawerSnapFallback({ kind: 'uncontrolled', value }, context);
+export function choose(snap: BrnDrawerSnapSelection, value: BrnDrawerSnapPoint | null): BrnDrawerSnapSelection {
+	return snap.kind === 'controlled' ? snap : { kind: 'uncontrolled', value };
 }
 
-function selectionFrom(
-	snap: BrnDrawerSnapSelection,
-	input: BrnDrawerSnapInput,
-	context: BrnDrawerContext,
-): BrnDrawerSnapSelection {
+function selectionFrom(snap: BrnDrawerSnapSelection, input: BrnDrawerSnapInput): BrnDrawerSnapSelection {
 	return input.kind === 'set'
 		? { kind: 'controlled', value: input.value }
-		: brnDrawerSnapFallback({ kind: 'uncontrolled', value: snap.value }, context);
+		: { kind: 'uncontrolled', value: snap.value };
 }
 
 export function snapChange(value: BrnDrawerSnapPoint | null, reason: BrnDrawerChangeReason): BrnDrawerCommand {
@@ -70,21 +61,16 @@ export function remeasured(
 export function reselected(
 	live: BrnDrawerLive,
 	event: Extract<BrnDrawerEvent, { readonly type: 'snap-point-input' }>,
-	context: BrnDrawerContext,
 ): BrnDrawerStep {
-	return { state: { ...live, snap: selectionFrom(live.snap, event.input, context) }, commands: [] };
+	return { state: { ...live, snap: selectionFrom(live.snap, event.input) }, commands: [] };
 }
 
-export function requested(
-	live: BrnDrawerLive,
-	value: BrnDrawerSnapPoint | null,
-	context: BrnDrawerContext,
-): BrnDrawerStep {
-	return { state: { ...live, snap: choose(live.snap, value, context) }, commands: [snapChange(value, 'none')] };
+export function requested(live: BrnDrawerLive, value: BrnDrawerSnapPoint | null): BrnDrawerStep {
+	return { state: { ...live, snap: choose(live.snap, value) }, commands: [snapChange(value, 'none')] };
 }
 
-export function relisted(live: BrnDrawerLive, context: BrnDrawerContext): BrnDrawerStep {
-	return { state: { ...live, snap: brnDrawerSnapFallback(live.snap, context) }, commands: [] };
+export function relisted(live: BrnDrawerLive): BrnDrawerStep {
+	return { state: live, commands: [] };
 }
 
 export function sampleOf(origin: Tracking['origin'], pointer: BrnDrawerPointerSample): BrnDrawerSample {
@@ -104,7 +90,7 @@ export function resetOnClose(
 		return { state: rest(live), commands: release };
 	}
 	return {
-		state: rest(live, choose(live.snap, context.defaultSnapPoint, context)),
+		state: rest(live, choose(live.snap, context.defaultSnapPoint)),
 		commands: [...release, snapChange(context.defaultSnapPoint, reason)],
 	};
 }
@@ -115,7 +101,7 @@ export function dismissedFrom(state: Dismissing, context: BrnDrawerContext): Brn
 		state: {
 			kind: 'dismissed',
 			layout: state.layout,
-			snap: listed ? choose(state.snap, context.defaultSnapPoint, context) : state.snap,
+			snap: listed ? choose(state.snap, context.defaultSnapPoint) : state.snap,
 			offset: state.offset,
 			scalar: state.scalar,
 		},
