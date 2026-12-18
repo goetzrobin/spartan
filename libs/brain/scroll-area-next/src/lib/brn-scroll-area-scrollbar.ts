@@ -106,7 +106,8 @@ export class BrnScrollAreaScrollbar implements OnInit, OnChanges {
 
 	protected _pressed(event: PointerEvent): void {
 		const thumb = this._thumb();
-		const onThumb = thumb !== null && event.target instanceof Node && thumb.contains(event.target);
+		const origin = event.composedPath()[0] ?? event.target;
+		const onThumb = thumb !== null && origin instanceof Node && thumb.contains(origin);
 		this._root.send({
 			type: 'track-pressed',
 			orientation: untracked(() => this.settings.orientation()),

@@ -130,8 +130,9 @@ Where Base UI and 1.x disagree, Base UI wins. These are the places where the rew
 1. `sa-46` **ignores non-primary pointer presses** (browser)
 2. `sa-47` **handles a track press when no viewport is mounted** (browser)
 3. `sa-48` **does not start a track gesture without a thumb** (browser)
-4. `sa-50` **marks the scroll area as scrolling when pressing the track** (browser)
-5. `sa-51` **clears track drag state on pointer cancel** (browser)
+4. `sa-49` **ignores thumb clicks when the native path differs from the synthetic target** (browser)
+5. `sa-50` **marks the scroll area as scrolling when pressing the track** (browser)
+6. `sa-51` **clears track drag state on pointer cancel** (browser)
 
 ### track mouse down
 
@@ -263,6 +264,5 @@ Where Base UI and 1.x disagree, Base UI wins. These are the places where the rew
 6. `sa-37` **describeConformance in ScrollAreaScrollbar.test.tsx** (react-only: ScrollAreaScrollbar.test.tsx, ref type and render prop)
 7. `sa-41` **supports a custom scrollbar renderer that does not forward its ref** (react-only: ScrollAreaScrollbar.test.tsx, the `render` prop and React refs)
 8. `sa-45` **adds [data-hovering] when the synthetic pointer target differs from the native path** (react-only: ScrollAreaScrollbar.test.tsx, React synthetic events)
-9. `sa-49` **ignores thumb clicks when the native path differs from the synthetic target** (react-only: ScrollAreaScrollbar.test.tsx, React synthetic events)
-10. `sa-74` **describeConformance in ScrollAreaThumb.test.tsx** (react-only: ScrollAreaThumb.test.tsx, ref type and render prop)
-11. `sa-90` **describeConformance in ScrollAreaViewport.test.tsx** (react-only: ScrollAreaViewport.test.tsx, ref type and render prop)
+9. `sa-74` **describeConformance in ScrollAreaThumb.test.tsx** (react-only: ScrollAreaThumb.test.tsx, ref type and render prop)
+10. `sa-90` **describeConformance in ScrollAreaViewport.test.tsx** (react-only: ScrollAreaViewport.test.tsx, ref type and render prop)
