@@ -142,4 +142,46 @@ describe.each(brnChangeDetectionModes)('BrnPopover keepMounted (%s)', (_mode, pr
 			fixture.destroy();
 		}
 	});
+
+	it('tells an announcing behavior that the popup is mounted, once its content is in the document', async () => {
+		const fixture = TestBed.createComponent(BehaviorHost);
+		const host = fixture.componentInstance;
+		const content = () => document.querySelector<HTMLElement>('[data-testid="content"]');
+		const mounts: boolean[] = [];
+		try {
+			await settle(fixture);
+			host.popover().behavior.use({
+				announces: () => true,
+				keepsMounted: () => host.wanted(),
+				mounted: () => mounts.push(content() !== null),
+			});
+			host.wanted.set(true);
+			host.popover().send({ type: 'behavior-keep-changed', keep: true });
+			expect(mounts).toEqual([true]);
+			host.popover().api.open();
+			await settle(fixture);
+			host.popover().api.close();
+			await settle(fixture);
+			expect(mounts).toEqual([true]);
+		} finally {
+			fixture.destroy();
+		}
+	});
+
+	it('tells an announcing behavior about the mount that an open makes', async () => {
+		const fixture = TestBed.createComponent(BehaviorHost);
+		const host = fixture.componentInstance;
+		const mounts: boolean[] = [];
+		try {
+			await settle(fixture);
+			host.popover().behavior.use({
+				announces: () => true,
+				mounted: () => mounts.push(document.querySelector('[data-testid="content"]') !== null),
+			});
+			host.popover().api.open();
+			expect(mounts).toEqual([true]);
+		} finally {
+			fixture.destroy();
+		}
+	});
 });

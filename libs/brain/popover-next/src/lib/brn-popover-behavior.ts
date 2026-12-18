@@ -41,6 +41,7 @@ export interface BrnPopoverBehavior {
 	focusLeaveElsewhere(): BrnFocusLeaveElsewhere;
 	announces(): boolean;
 	announced(announcement: BrnPopoverAnnouncement): void;
+	mounted(): void;
 	initialFocus(): BrnInitialFocus;
 	finalFocus(): BrnPopoverFinalFocus;
 	role(): 'dialog' | 'alertdialog';
@@ -126,6 +127,10 @@ export class BrnPopoverBehaviors implements BrnPopoverBehavior {
 
 	public announced(announcement: BrnPopoverAnnouncement): void {
 		this._source.announced?.(announcement);
+	}
+
+	public mounted(): void {
+		this._source.mounted?.();
 	}
 
 	public initialFocus(): BrnInitialFocus {
