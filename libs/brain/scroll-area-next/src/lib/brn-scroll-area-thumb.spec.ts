@@ -1,7 +1,9 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { afterEach } from 'vitest';
 import { BrnScrollAreaImports } from '../index';
+import { BrnScrollArea } from './brn-scroll-area';
 import { createHost, type ScrollAreaHost } from './brn-scroll-area-host.test';
 import {
 	byTestId,
@@ -352,6 +354,19 @@ describe('BrnScrollAreaThumb scroll snap', () => {
 		pointer('gotpointercapture', thumb, { pointerId: 1 });
 		pointer('pointerup', thumb, { pointerId: 1 });
 		expect(release).toHaveBeenCalledExactlyOnceWith(1);
+	});
+
+	it('sends one release and one cancel to the model for a pointerup and a pointercancel on the thumb', async () => {
+		const { fixture } = createHost((h) => h.scrollbars.set([{ orientation: 'vertical', thumbTestId: 'thumb' }]));
+		await settle(fixture);
+		const root = fixture.debugElement.query(By.directive(BrnScrollArea)).injector.get(BrnScrollArea);
+		const send = vi.spyOn(root, 'send');
+		const thumb = byTestId('thumb');
+		pointer('pointerup', thumb, { pointerId: 1 });
+		pointer('pointercancel', thumb, { pointerId: 1 });
+		const types = send.mock.calls.map(([event]) => event.type);
+		expect(types.filter((type) => type === 'pointer-released')).toHaveLength(1);
+		expect(types.filter((type) => type === 'pointer-cancelled')).toHaveLength(1);
 	});
 
 	it('ignores non-primary pointer presses [sa-88]', async () => {
