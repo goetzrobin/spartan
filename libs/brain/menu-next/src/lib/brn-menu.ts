@@ -9,6 +9,15 @@ import {
 import { BrnMenuState } from './brn-menu-state';
 import type { BrnMenuOrientation } from './model/brn-menu-navigation';
 
+function closeChildrenWhenClosed(state: BrnMenuState): void {
+	state.popover.behavior.use({
+		announces: () => true,
+		announced: (announcement) => {
+			if (announcement.type === 'announce-closed') state.closeChildren();
+		},
+	});
+}
+
 function orientationInput(value: unknown): BrnMenuOrientation {
 	if (value === 'vertical' || value === 'horizontal') return value;
 	throw new Error(
@@ -69,6 +78,7 @@ export class BrnMenu {
 			disabled: this.disabled,
 		});
 		this._state.skipDisabledFrom(this.skipDisabled);
+		closeChildrenWhenClosed(this._state);
 	}
 }
 
@@ -128,6 +138,7 @@ export class BrnSubmenu {
 		});
 		inject(DestroyRef).onDestroy(this._state.attach(parent));
 		this._popover.behavior.use({ initialEntry: () => (parent.popover.startingStyle() ? 'with-parent' : 'still') });
+		closeChildrenWhenClosed(this._state);
 		injectBrnPopoverWithPosition(
 			{
 				side: () => 'inline-end',
