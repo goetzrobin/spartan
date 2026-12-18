@@ -18,6 +18,7 @@ import {
 	type BrnPressAction,
 	type BrnPressInput,
 	type BrnTriggerPress,
+	brnDecisionOpens,
 	brnPhysicalSide,
 	brnPressInput,
 	toBrnTriggerId,
@@ -120,9 +121,9 @@ export class BrnMenuTrigger implements OnChanges, OnInit, OnDestroy {
 	private _press(input: BrnPressInput, highlight: BrnMenuPending, action: BrnPressAction, cause: Event): void {
 		const trigger = this._cell.id();
 		if (trigger === null || this._disabled()) return;
-		const wasOpen = this._popover.isOpen();
+		const before = this._popover.api.state();
 		const decision = this._popover.send({ type: 'trigger-press', trigger, input, action }, cause);
-		if (wasOpen || decision.kind !== 'granted' || !decision.change.open) return;
+		if (!brnDecisionOpens(before, decision)) return;
 		this._menu.send({ type: 'opening', highlight, direction: brnTextDirectionOf(this._element) });
 	}
 }
