@@ -320,7 +320,7 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
    No drag-to-select: a press that starts on the trigger and ends on an item does not select it; the select opens and selects on `click`.
 9. `sel-114` **should select via drag-to-select when hover highlighting is disabled** (browser; covered)
    No drag-to-select: a press that starts on the trigger and ends on an item does not select it; the select opens and selects on `click`.
-10. `sel-115` **focuses the selected item after drag-to-select so arrow navigation continues from it** (browser; missing feature)
+10. `sel-115` **focuses the selected item after drag-to-select so arrow navigation continues from it** (browser; covered)
     No drag-to-select: a press that starts on the trigger and ends on an item does not select it; the select opens and selects on `click`.
 11. `sel-116` **should not treat small pointer movement as drag-to-select** (browser; covered)
     No drag-to-select: a press that starts on the trigger and ends on an item does not select it; the select opens and selects on `click`.
@@ -500,7 +500,7 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 1. `sel-185` **should select the item specified by the value prop** (browser)
 2. `sel-186` **selects the controlled value when the popup is mounted on the initial render** (browser; covered)
 3. `sel-187` **should update the selected item when the value prop changes** (browser)
-4. `sel-188` **keeps a new controlled value and focus in $name mode when the previous item is removed in the same update** (browser; gap)
+4. `sel-188` **keeps a new controlled value and focus in $name mode when the previous item is removed in the same update** (browser; covered)
 5. `sel-189` **uses the current multiple setting when options and value change together** (browser; not applicable)
    Not applicable: single and multiple are two directives (`hlm-select` and `hlm-select-multiple`), chosen in the template, so `multiple` cannot change at run time.
 6. `sel-190` **uses the current comparator when options and value change together** (browser; covered)
