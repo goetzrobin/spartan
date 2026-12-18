@@ -55,7 +55,6 @@ export function brnMenuRestEnded<Item extends BrnMenuRunItem>(
 	ended: BrnTimeEnded<BrnMenuTimeCommand<Item>>,
 	target: BrnMenuRunTarget<Item>,
 ): void {
-	if (ended.outcome !== 'completed') return;
 	const item = ended.token.item;
 	const hovered = item?.element.matches(':hover') ?? false;
 	target.send({ type: 'rest-elapsed', item, hovered });
