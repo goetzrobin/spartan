@@ -10,6 +10,7 @@ import {
 	type BrnSelectOpen,
 	type BrnSelectRequest,
 	type BrnSelectStep,
+	brnSelectIgnored,
 	brnSelectStepped,
 } from './brn-select-model';
 import { BRN_SELECT_NO_PX, brnSelectAddedPx } from './brn-select-scroll';
@@ -47,7 +48,10 @@ export function brnSelectClickCommits<Key, Value>(
 export function brnSelectItemPointerDown<Key, Value, Cause>(
 	state: Open<Key, Value>,
 	key: Key,
+	context: BrnSelectContext<Value>,
 ): BrnSelectStep<Key, Value, Cause> {
+	const entry = entryOf(state, key);
+	if (entry === null || brnSelectEntryDisabled(entry, context)) return brnSelectIgnored(state);
 	return brnSelectStepped({ ...state, pressed: key, dragPx: BRN_SELECT_NO_PX });
 }
 

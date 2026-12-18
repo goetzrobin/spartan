@@ -226,6 +226,9 @@ export const columns = {
 	'items-left/another-item': sent({ type: 'items-left', pointerType: 'mouse', to: 'another-item' }),
 	'items-left/touch': sent({ type: 'items-left', pointerType: 'touch', to: 'outside' }),
 	'item-pointer-down': sent({ type: 'item-pointer-down', key: 'a' }),
+	'item-pointer-down/disabled-item': sent({ type: 'item-pointer-down', key: 'd' }),
+	'item-pointer-down/disabled': sent({ type: 'item-pointer-down', key: 'a' }, { disabled: true }),
+	'item-pointer-down/unknown': sent({ type: 'item-pointer-down', key: 'e' }),
 	'item-dragged': sent({ type: 'item-dragged', dy: px(8) }),
 	'item-released': sent({ type: 'item-released', key: 'a', pointerType: 'mouse', cause: 'mouseup' }),
 	'item-released/selected': sent({ type: 'item-released', key: 'b', pointerType: 'mouse', cause: 'mouseup' }),
@@ -302,7 +305,12 @@ export const columnsByType = {
 		'item-hovered/no-hover-highlight',
 	],
 	'items-left': ['items-left', 'items-left/another-item', 'items-left/touch'],
-	'item-pointer-down': ['item-pointer-down'],
+	'item-pointer-down': [
+		'item-pointer-down',
+		'item-pointer-down/disabled-item',
+		'item-pointer-down/disabled',
+		'item-pointer-down/unknown',
+	],
 	'item-dragged': ['item-dragged'],
 	'item-released': ['item-released', 'item-released/selected', 'item-released/touch'],
 	'item-clicked': [
