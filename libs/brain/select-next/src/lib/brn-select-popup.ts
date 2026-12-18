@@ -57,7 +57,6 @@ export class BrnSelectPopup implements OnDestroy {
 		if (event.defaultPrevented) return;
 		if (event.key === 'Tab') {
 			event.preventDefault();
-			this._popover.send({ type: 'focus-guard', guard: 'before-popup' }, event);
 			this._popover.send({ type: 'popup-tab', backward: event.shiftKey }, event);
 			return;
 		}

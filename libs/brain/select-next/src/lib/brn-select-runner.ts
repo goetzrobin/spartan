@@ -59,8 +59,7 @@ export function brnSelectTimeEnded(ended: BrnTimeEnded<BrnSelectTimeCommand>, ta
 			return;
 		}
 		case 'scroll-tick': {
-			const measure = brnSelectScrollMeasure(target);
-			if (measure !== null) target.send({ type: 'scroll-tick-elapsed', measure });
+			target.send({ type: 'scroll-tick-elapsed', measure: brnSelectScrollMeasure(target) });
 			return;
 		}
 	}

@@ -1152,14 +1152,14 @@ Called from SelectRoot.test.tsx with DOM focus, `selectable`, Home and End, type
 3. `sel-461` **continues keyboard navigation from the hovered item** (browser)
 4. `sel-462` **activates the hovered item with Enter** (browser)
 5. `sel-463` **lets the pointer take the highlight back after keyboard navigation** (browser; gap)
-6. `sel-464` **keeps the highlight when a touch scroll starts on the highlighted item** (browser; gap)
-7. `sel-465` **keeps the highlight when the pointer moves straight onto content inside another item** (browser; gap)
-8. `sel-466` **clears the highlight when the pointer leaves an item to outside the document** (browser; gap)
+6. `sel-464` **keeps the highlight when a touch scroll starts on the highlighted item** (browser)
+7. `sel-465` **keeps the highlight when the pointer moves straight onto content inside another item** (browser)
+8. `sel-466` **clears the highlight when the pointer leaves an item to outside the document** (browser)
    Ours keeps the active option when the pointer leaves it.
 9. `sel-467` **does not activate a disabled item** (browser; covered)
    e2e: "should not be able to select a disabled option".
 10. `sel-468` **ignores right clicks on the trigger and on items** (browser; gap)
-11. `sel-469` **keeps the keyboard highlight while the list scrolls under a resting pointer** (browser; gap)
+11. `sel-469` **keeps the keyboard highlight while the list scrolls under a resting pointer** (browser)
 12. `sel-470` **does not scroll the list when hovering a partially visible item at either edge** (browser; gap)
 
 ### opening
@@ -1214,7 +1214,7 @@ Called from SelectRoot.test.tsx with DOM focus, `selectable`, Home and End, type
    helm keyboard: "closes on Escape without committing". Focus never leaves the trigger.
 2. `sel-500` **closes on Tab without committing, and moves focus past the trigger** (browser; covered)
    helm keyboard: "closes without committing on Tab". The test does not check where focus goes; the trigger does not prevent the default of Tab.
-3. `sel-501` **closes on Shift+Tab without committing, and moves focus to the element before the popup** (browser; gap)
+3. `sel-501` **closes on Shift+Tab without committing, and moves focus to the element before the popup** (browser)
 4. `sel-502` **closes on an outside press without committing** (browser; covered)
    e2e manual: "click outside should close the content".
 5. `sel-503` **closes on a real outside click that the page underneath does not receive** (browser; gap)
