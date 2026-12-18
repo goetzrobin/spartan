@@ -444,6 +444,18 @@ describe('BrnSubmenu', () => {
 			expect(get('menu').hasAttribute('data-open')).toBe(true);
 		});
 
+		it('closes an open child exactly once when only the highlight moves to a sibling', async () => {
+			host.delay.set(0);
+			await openRoot();
+			await hoverOpen('share');
+			host.changes.length = 0;
+			get('new').focus();
+			await settle(fixture, 30);
+			expect(find('share-menu')).toBeNull();
+			expect(host.changes).toEqual(['share:false']);
+			expect(get('menu').hasAttribute('data-open')).toBe(true);
+		});
+
 		it('closes every level on a press outside the deepest submenu [menu-36, ngmenu-172, ngmenu-195]', async () => {
 			await openRoot();
 			await press('{ArrowDown}{ArrowRight}');
