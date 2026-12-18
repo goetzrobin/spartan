@@ -1,6 +1,18 @@
-import { Directive, booleanAttribute, inject, input } from '@angular/core';
+import {
+	DestroyRef,
+	Directive,
+	Injector,
+	type OnChanges,
+	type OnInit,
+	type SimpleChanges,
+	booleanAttribute,
+	computed,
+	inject,
+	input,
+} from '@angular/core';
 import { brnBooleanOrTrue } from '@spartan-ng/brain/core';
 import {
+	BRN_POPOVER_HANDLE_SOURCE,
 	BRN_POPOVER_MODAL,
 	BRN_POPOVER_PARENT,
 	BrnPopover,
@@ -9,6 +21,7 @@ import {
 	injectBrnPopoverWithPosition,
 	provideBrnPopoverInstantRule,
 } from '@spartan-ng/brain/popover-next';
+import type { BrnMenuHandle } from './brn-menu-handle';
 import { type BrnMenuOptions, BrnMenuStore, provideBrnMenuStore, provideBrnSubmenuStore } from './brn-menu-store';
 import type { BrnMenuOrientation } from './model/brn-menu-navigation';
 
@@ -35,6 +48,16 @@ function brnMenuOptions(): BrnMenuOptions {
 		disabled: menu.disabled,
 		skipDisabled: menu.skipDisabled,
 	};
+}
+
+const HANDLE_CHANGED =
+	"BrnMenu: a menu's handle cannot change once it is set. " +
+	'The handle stays bound to the menu it was first given to. ' +
+	'Fix: set `handle` once, and render a new menu for another handle.';
+
+function brnMenuHandleSource(): () => BrnMenuHandle['popover'] | undefined {
+	const injector = inject(Injector);
+	return () => injector.get(BrnMenu).handle()?.popover;
 }
 
 function brnSubmenuParent(): BrnMenuStore {
@@ -66,6 +89,7 @@ function brnSubmenuParentPopover(): BrnPopover {
 		provideBrnPopoverInstantRule('press-popup'),
 		provideBrnMenuStore(brnMenuOptions),
 		{ provide: BRN_POPOVER_MODAL, useValue: true },
+		{ provide: BRN_POPOVER_HANDLE_SOURCE, useFactory: brnMenuHandleSource },
 	],
 	hostDirectives: [
 		{
@@ -73,6 +97,8 @@ function brnSubmenuParentPopover(): BrnPopover {
 			inputs: [
 				'open',
 				'defaultOpen',
+				'triggerId',
+				'defaultTriggerId',
 				'side',
 				'align',
 				'sideOffset',
@@ -90,7 +116,8 @@ function brnSubmenuParentPopover(): BrnPopover {
 		},
 	],
 })
-export class BrnMenu {
+export class BrnMenu implements OnChanges, OnInit {
+	public readonly handle = input<BrnMenuHandle | undefined>(undefined);
 	public readonly loopFocus = input<boolean, unknown>(true, { transform: brnBooleanOrTrue });
 	public readonly orientation = input<BrnMenuOrientation, unknown>('vertical', { transform: orientationInput });
 	public readonly highlightItemOnHover = input<boolean, unknown>(true, { transform: brnBooleanOrTrue });
@@ -98,8 +125,20 @@ export class BrnMenu {
 	public readonly skipDisabled = input<boolean, unknown>(false, { transform: booleanAttribute });
 
 	private readonly _popover = inject(BrnPopover);
+	private readonly _injector = inject(Injector);
+	private readonly _destroyRef = inject(DestroyRef);
 	public readonly api = this._popover.api;
 	public readonly isOpen = this._popover.isOpen;
+	public readonly payload = computed(() => this._popover.owner().payload());
+
+	ngOnChanges(changes: SimpleChanges<BrnMenu>): void {
+		if (changes.handle !== undefined && !changes.handle.firstChange) throw new Error(HANDLE_CHANGED);
+	}
+
+	ngOnInit(): void {
+		const handle = this.handle();
+		if (handle !== undefined) this._destroyRef.onDestroy(handle.attach(this._injector.get(BrnMenuStore)));
+	}
 }
 
 @Directive({

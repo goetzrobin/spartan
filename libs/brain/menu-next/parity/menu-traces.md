@@ -1811,51 +1811,51 @@ Called from MenuRoot.detached-triggers.test.tsx.
 
 ### $mode triggers › multiple triggers
 
-1. `menu-642` **opens with any trigger on $interaction and marks only that trigger as active** (browser; missing feature)
-   No handle for menu triggers outside the menu yet.
-2. `menu-643` **sets the payload of the active trigger and renders content based on it** (browser; missing feature)
-   No handle for menu triggers outside the menu yet.
-3. `menu-644` **reports the trigger the popup was opened from for an Escape close** (browser; missing feature)
-   No handle for menu triggers outside the menu yet.
-4. `menu-645` **reports no trigger for a close once the trigger the popup was opened from has unmounted** (browser; missing feature)
-   No handle for menu triggers outside the menu yet.
-5. `menu-646` **reuses the popup DOM nodes when switching triggers** (browser; missing feature)
-   No handle for menu triggers outside the menu yet.
-6. `menu-647` **marks the trigger matching a controlled `triggerId` as active** (browser; missing feature)
-   No handle for menu triggers outside the menu yet.
-7. `menu-648` **opens initially with the payload of a non-first `defaultTriggerId`** (browser; missing feature)
-   No handle for menu triggers outside the menu yet.
-8. `menu-649` **allows controlling the open state and active trigger programmatically** (browser; missing feature)
-   No handle for menu triggers outside the menu yet.
+1. `menu-642` **opens with any trigger on $interaction and marks only that trigger as active** (browser; covered)
+   brn-menu-handle-triggers.spec.ts: "opens with any trigger on click and marks only that trigger as active".
+2. `menu-643` **sets the payload of the active trigger and renders content based on it** (browser; covered)
+   brn-menu-handle-triggers.spec.ts: "sets the payload of the active trigger and renders content based on it".
+3. `menu-644` **reports the trigger the popup was opened from for an Escape close** (browser; covered)
+   brn-menu-handle-triggers.spec.ts: "reports the trigger the popup was opened from for an Escape close".
+4. `menu-645` **reports no trigger for a close once the trigger the popup was opened from has unmounted** (browser; covered)
+   brn-menu-handle-triggers.spec.ts: "reports no trigger for a close once the trigger the popup was opened from has unmounted".
+5. `menu-646` **reuses the popup DOM nodes when switching triggers** (browser; covered)
+   brn-menu-handle-triggers.spec.ts: "reuses the popup DOM nodes when switching triggers".
+6. `menu-647` **marks the trigger matching a controlled `triggerId` as active** (browser; covered)
+   brn-menu-handle-triggers.spec.ts: "marks the trigger matching a controlled `triggerId` as active".
+7. `menu-648` **opens initially with the payload of a non-first `defaultTriggerId`** (browser; covered)
+   brn-menu-handle-triggers.spec.ts: "opens initially with the payload of a non-first `defaultTriggerId`".
+8. `menu-649` **allows controlling the open state and active trigger programmatically** (browser; covered)
+   brn-menu-handle-triggers.spec.ts: "allows controlling the open state and active trigger programmatically".
 9. `menu-650` **keeps the trigger a controlled `triggerId` moved the popup to while it closes** (browser; missing feature)
-   No handle for menu triggers outside the menu yet.
+   The handle exists. A controlled `triggerId` set to null while a held close runs clears the owner (`triggerIdWhileClosing` in popover-next), so the closing popup loses trigger 2 and its payload; Base UI keeps them. Engine decision for the owner.
 10. `menu-651` **does not leave an inline scale style on the popup after switching triggers** (browser; missing feature)
-    No handle for menu triggers outside the menu yet.
+    The menu has no Viewport part yet (menu-660 and on); Base UI runs this test only with one.
 
 ### detached triggers › imperative actions on the handle
 
-11. `menu-652` **opens by trigger id with its payload and closes** (browser; missing feature)
-    No handle for menu triggers outside the menu yet.
-12. `menu-653` **throws when opened with an unregistered trigger id** (browser; missing feature)
-    No handle for menu triggers outside the menu yet.
+11. `menu-652` **opens by trigger id with its payload and closes** (browser; covered)
+    brn-menu-handle.spec.ts: "opens by trigger id with its payload and closes".
+12. `menu-653` **throws when opened with an unregistered trigger id** (browser; covered)
+    brn-menu-handle.spec.ts: "throws when opened with an unregistered trigger id".
 13. `menu-654` **opens unassociated with a warning when opened with an unregistered trigger id** (browser; missing feature)
     No handle for menu triggers outside the menu yet.
 
 ### detached triggers › root ownership
 
-14. `menu-655` **ignores imperative calls while no root is attached and follows the root across remounts** (browser; missing feature)
-    No handle for menu triggers outside the menu yet.
-15. `menu-656` **drops a hover open pending when the root mounts and opens on the next hover** (browser; missing feature)
-    No handle for menu triggers outside the menu yet.
-16. `menu-657` **registers a detached trigger declared after the root** (browser; missing feature)
-    No handle for menu triggers outside the menu yet.
+14. `menu-655` **ignores imperative calls while no root is attached and follows the root across remounts** (browser; covered)
+    brn-menu-handle.spec.ts: "ignores imperative calls while no root is attached and follows the root across remounts".
+15. `menu-656` **drops a hover open pending when the root mounts and opens on the next hover** (browser; covered)
+    brn-menu-handle.spec.ts: "drops a hover open pending when the root mounts and opens on the next hover".
+16. `menu-657` **registers a detached trigger declared after the root** (browser; covered)
+    brn-menu-handle.spec.ts: "registers a detached trigger declared after the root".
 17. `menu-658` **resolves a trigger still registered to the previous root during a transient overlap** (browser; missing feature)
-    No handle for menu triggers outside the menu yet.
+    The handle exists; the overlap of two roots on one handle has no test yet.
 
 ### detached triggers › reparenting
 
 18. `menu-659` **keeps a detached trigger working $name** (browser; missing feature)
-    No handle for menu triggers outside the menu yet.
+    The handle exists; reparenting a detached trigger has no test yet.
 
 ## Shared suite: viewportConformanceTests
 
