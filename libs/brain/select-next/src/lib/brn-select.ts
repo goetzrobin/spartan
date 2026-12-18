@@ -25,7 +25,8 @@ import {
 	brnSelectFilled,
 	brnSelectSameValue,
 } from './brn-select-labels';
-import { type BrnSelectOptions, BrnSelectStore, provideBrnSelectStore } from './brn-select-store';
+import { type BrnSelectOptions } from './brn-select-options';
+import { BrnSelectStore, provideBrnSelectStore } from './brn-select-store';
 
 export interface BrnSelectHighlightDetails {
 	readonly value: unknown;
