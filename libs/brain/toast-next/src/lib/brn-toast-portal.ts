@@ -1,11 +1,11 @@
 import {
+	afterNextRender,
 	DestroyRef,
 	Directive,
 	DOCUMENT,
 	type EmbeddedViewRef,
 	inject,
 	input,
-	type OnInit,
 	TemplateRef,
 	ViewContainerRef,
 } from '@angular/core';
@@ -14,7 +14,7 @@ import {
 	selector: '[brnToastPortal]',
 	exportAs: 'brnToastPortal',
 })
-export class BrnToastPortal implements OnInit {
+export class BrnToastPortal {
 	private readonly _template = inject<TemplateRef<unknown>>(TemplateRef);
 	private readonly _viewContainer = inject(ViewContainerRef);
 	private readonly _document = inject(DOCUMENT);
@@ -22,12 +22,19 @@ export class BrnToastPortal implements OnInit {
 
 	public readonly container = input<HTMLElement | null>(null, { alias: 'brnToastPortalContainer' });
 
-	ngOnInit(): void {
+	constructor() {
+		afterNextRender(() => {
+			this._mount();
+		});
+	}
+
+	private _mount(): void {
 		const view: EmbeddedViewRef<unknown> = this._viewContainer.createEmbeddedView(this._template);
 		const target = this.container() ?? this._document.body;
-		for (const node of view.rootNodes) target.appendChild(node);
+		const nodes: readonly Node[] = view.rootNodes;
+		for (const node of nodes) target.appendChild(node);
 		this._destroyRef.onDestroy(() => {
-			for (const node of view.rootNodes) node.parentNode?.removeChild(node);
+			for (const node of nodes) node.parentNode?.removeChild(node);
 		});
 	}
 }

@@ -114,7 +114,7 @@ describe('BrnToast manager', () => {
 			void manager.promise(promise, { loading: 'loading', success: 'success', error: 'error' });
 			await test.settle();
 			expect(test.byTestId('description')).toHaveTextContent('loading');
-			test.fixture.nativeElement.querySelector('[aria-label="close-press"]').click();
+			(test.fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('[aria-label="close-press"]')?.click();
 			pending.resolve('success');
 			await test.tick(FRAME);
 			expect(test.byTestId('title')).toBe(null);
