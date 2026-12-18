@@ -1,5 +1,5 @@
-import type { BrnSequenceMove } from '@spartan-ng/brain/core';
-import type { BrnFilterAnchor, BrnFilterEntry, BrnFilterHighlight, BrnFilterHighlightReason } from './brn-filter-model';
+import type { BrnHighlightReason, BrnSequenceMove } from '@spartan-ng/brain/core';
+import type { BrnFilterAnchor, BrnFilterEntry, BrnFilterHighlight } from './brn-filter-model';
 
 export const BRN_FILTER_NO_HIGHLIGHT: { readonly kind: 'none' } = { kind: 'none' };
 
@@ -16,7 +16,7 @@ function reachable<Key>(rendered: readonly BrnFilterEntry<Key>[], skipDisabled: 
 export function brnFilterHighlightAt<Key>(
 	rendered: readonly BrnFilterEntry<Key>[],
 	index: number,
-	reason: BrnFilterHighlightReason,
+	reason: BrnHighlightReason,
 ): BrnFilterHighlight<Key> {
 	const entry = rendered[index];
 	return entry === undefined ? BRN_FILTER_NO_HIGHLIGHT : { kind: 'item', key: entry.key, index, reason };
@@ -25,7 +25,7 @@ export function brnFilterHighlightAt<Key>(
 export function brnFilterHighlightOf<Key>(
 	rendered: readonly BrnFilterEntry<Key>[],
 	key: Key,
-	reason: BrnFilterHighlightReason,
+	reason: BrnHighlightReason,
 ): BrnFilterHighlight<Key> {
 	return brnFilterHighlightAt(
 		rendered,

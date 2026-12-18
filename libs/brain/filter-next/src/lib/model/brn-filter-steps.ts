@@ -1,5 +1,5 @@
-import type { BrnSequenceMove } from '@spartan-ng/brain/core';
-import { brnFilterVisibleEntries } from './brn-filter-derived';
+import type { BrnHighlightReason, BrnSequenceMove } from '@spartan-ng/brain/core';
+import { brnFilterQuery, brnFilterVisibleEntries } from './brn-filter-derived';
 import {
 	BRN_FILTER_NO_HIGHLIGHT,
 	brnFilterHighlightAt,
@@ -13,7 +13,6 @@ import type {
 	BrnFilterContext,
 	BrnFilterEvent,
 	BrnFilterHighlight,
-	BrnFilterHighlightReason,
 	BrnFilterKeyPress,
 	BrnFilterKeyResult,
 	BrnFilterLive,
@@ -60,7 +59,7 @@ function highlighted<Key>(
 	state: Open<Key>,
 	highlight: BrnFilterHighlight<Key>,
 	result: BrnFilterKeyResult,
-	clearedBy: BrnFilterHighlightReason,
+	clearedBy: BrnHighlightReason,
 ): BrnFilterStep<Key> {
 	return {
 		state: { ...state, highlight, anchor: { kind: 'none' } },
@@ -99,7 +98,6 @@ function keyPressed<Key>(state: Open<Key>, press: BrnFilterKeyPress, context: Br
 		hasActiveItem: active !== undefined,
 		activeItemOpensSubmenu: active?.opensSubmenu ?? false,
 		hasValue: typed.value !== '',
-		caret: press.caret,
 	});
 	const plain = (preventDefault: boolean, stopPropagation: boolean): BrnFilterStep<Key> => ({
 		state: typed,
@@ -164,27 +162,24 @@ function live<Key>(
 		case 'items-input-changed':
 		case 'group-registered':
 		case 'group-removed':
-		case 'inputs-changed':
+		case 'matching-input-changed': {
+			return brnFilterSettled(state, brnFilterListAfter(state, event), context, 'list', []);
+		}
 		case 'value-changed': {
-			return brnFilterSettled(state, brnFilterListAfter(state, event), context, []);
+			const changed = brnFilterListAfter(state, event);
+			const cause = brnFilterQuery(changed) === brnFilterQuery(state) ? 'list' : 'query';
+			return brnFilterSettled(state, changed, context, cause, []);
 		}
 		case 'change-accepted': {
 			return whenOpen(state, (open) => accepted(open, event.reason, context));
 		}
 		case 'input-edited': {
 			return whenOpen(state, (open) =>
-				open.composing ? brnFilterUnchanged(open) : { ...brnFilterUnchanged(open), commands: [edited(event.value)] },
+				event.composing ? brnFilterUnchanged(open) : { ...brnFilterUnchanged(open), commands: [edited(event.value)] },
 			);
-		}
-		case 'composition-started': {
-			return whenOpen(state, (open) => brnFilterUnchanged({ ...open, composing: true }));
 		}
 		case 'composition-ended': {
-			return whenOpen(state, (open) =>
-				open.composing
-					? { ...brnFilterUnchanged({ ...open, composing: false }), commands: [edited(event.value)] }
-					: brnFilterUnchanged(open),
-			);
+			return whenOpen(state, (open) => ({ ...brnFilterUnchanged(open), commands: [edited(event.value)] }));
 		}
 		case 'key-pressed': {
 			return whenOpen(state, (open) => keyPressed(open, event.press, context));
@@ -238,7 +233,7 @@ function live<Key>(
 			return brnFilterPopupOpened(state, event, context);
 		}
 		case 'popup-closed': {
-			return brnFilterPopupClosed(state, context);
+			return brnFilterPopupClosed(state);
 		}
 		case 'popup-hidden': {
 			return brnFilterPopupHidden(state, context);

@@ -11,7 +11,7 @@ export type BrnFilterListEvent<Key> = Extract<
 			| 'items-input-changed'
 			| 'group-registered'
 			| 'group-removed'
-			| 'inputs-changed'
+			| 'matching-input-changed'
 			| 'value-changed';
 	}
 >;
@@ -24,7 +24,9 @@ function replaced<Key>(
 }
 
 function ordered<Key>(entries: readonly BrnFilterEntry<Key>[], keys: readonly Key[]): readonly BrnFilterEntry<Key>[] {
-	const listed = keys.flatMap((key) => entries.filter((entry) => entry.key === key));
+	const listed = keys
+		.filter((key, index) => keys.indexOf(key) === index)
+		.flatMap((key) => entries.filter((entry) => entry.key === key));
 	return [...listed, ...entries.filter((entry) => !keys.includes(entry.key))];
 }
 
@@ -56,8 +58,8 @@ export function brnFilterListAfter<Key>(state: BrnFilterLive<Key>, event: BrnFil
 		case 'group-removed': {
 			return { ...state, groups: state.groups.filter((group) => group.key !== event.key) };
 		}
-		case 'inputs-changed': {
-			return state;
+		case 'matching-input-changed': {
+			return { ...state, matching: event.matching };
 		}
 		case 'value-changed': {
 			return { ...state, value: event.value };
