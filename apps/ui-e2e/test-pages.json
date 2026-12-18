@@ -2424,6 +2424,48 @@
 			"args": ["disabled", "value", "placeholder"]
 		},
 		{
+			"id": "select-next--default",
+			"route": "/test/select-next/default",
+			"source": "apps/ui-stories/stories/select-next.stories.ts",
+			"story": "Default",
+			"args": []
+		},
+		{
+			"id": "select-next--disabled-item",
+			"route": "/test/select-next/disabled-item",
+			"source": "apps/ui-stories/stories/select-next.stories.ts",
+			"story": "DisabledItem",
+			"args": []
+		},
+		{
+			"id": "select-next--groups",
+			"route": "/test/select-next/groups",
+			"source": "apps/ui-stories/stories/select-next.stories.ts",
+			"story": "Groups",
+			"args": []
+		},
+		{
+			"id": "select-next--in-form",
+			"route": "/test/select-next/in-form",
+			"source": "apps/ui-stories/stories/select-next.stories.ts",
+			"story": "InForm",
+			"args": []
+		},
+		{
+			"id": "select-next--multiple",
+			"route": "/test/select-next/multiple",
+			"source": "apps/ui-stories/stories/select-next.stories.ts",
+			"story": "Multiple",
+			"args": []
+		},
+		{
+			"id": "select-next--scrollable",
+			"route": "/test/select-next/scrollable",
+			"source": "apps/ui-stories/stories/select-next.stories.ts",
+			"story": "Scrollable",
+			"args": []
+		},
+		{
 			"id": "separator--default",
 			"route": "/test/separator/default",
 			"source": "apps/ui-stories/stories/separator.stories.ts",

@@ -1296,6 +1296,59 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 			{ key: 'visibility', value: "'native'" },
 		],
 	},
+	'select-next/default': {
+		description: 'A trigger that shows the chosen value and opens a list of options below it.',
+		notes: {
+			try: 'Press the trigger, move with the arrow keys, Home, End and typing, then press Enter. Open it again and press Escape.',
+			expect:
+				'The list opens below the trigger, as wide as the trigger. Enter or a click picks the option, shows its label in the trigger and closes the list. Escape closes it and returns focus to the trigger.',
+		},
+		args: [],
+	},
+	'select-next/disabled-item': {
+		description: 'An option that cannot be chosen.',
+		notes: {
+			try: 'Open the list, click Banana, then move over it with the arrow keys and press Enter on it.',
+			expect: 'Banana is dimmed. A click or Enter on it changes nothing and the list stays open.',
+		},
+		args: [],
+	},
+	'select-next/groups': {
+		description: 'Two groups, each named by its label, with a separator between them.',
+		notes: {
+			try: 'Open the list and move through it with the arrow keys.',
+			expect:
+				'The labels and the separator are skipped: only options are highlighted. A screen reader announces each group by its label.',
+		},
+		args: [],
+	},
+	'select-next/in-form': {
+		description: 'A required select in a reactive form.',
+		notes: {
+			try: 'Press Submit, choose a fruit, press Submit again, then Reset.',
+			expect:
+				'The form is invalid until a fruit is chosen. The value below follows the choice, Submit reports it and Reset clears it back to the placeholder.',
+		},
+		args: [],
+	},
+	'select-next/multiple': {
+		description: 'Several options can be chosen; the list stays open.',
+		notes: {
+			try: 'Open the list, click Apple and Grapes, click Apple again, then press Escape.',
+			expect:
+				'Each click toggles the option and its tick; the list stays open. The trigger lists the chosen labels, or the placeholder when none is chosen.',
+		},
+		args: [],
+	},
+	'select-next/scrollable': {
+		description: 'A list longer than its popup, with an arrow at each end that scrolls while the pointer rests on it.',
+		notes: {
+			try: 'Open the list, rest the pointer on the arrow at the bottom, then on the one at the top. Press End and Home.',
+			expect:
+				'The bottom arrow shows while there is more below and scrolls the list while hovered; the top arrow appears once the list has scrolled. End and Home jump to the last and first option.',
+		},
+		args: [],
+	},
 	'select/custom-placeholder': {
 		description: null,
 		notes: null,
