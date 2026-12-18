@@ -8,6 +8,8 @@ import type {
 } from './brn-drawer-model';
 import {
 	dismissedFrom,
+	nestedAbsent,
+	nestedPresent,
 	press,
 	relisted,
 	remeasured,
@@ -52,7 +54,13 @@ function pressedAfterRestore(
 export function awaiting(state: Awaiting, event: BrnDrawerEvent, context: BrnDrawerContext): BrnDrawerStep {
 	switch (event.type) {
 		case 'measured': {
-			return remeasured(state, event, context);
+			return remeasured(state, event);
+		}
+		case 'nested-drawer-present': {
+			return nestedPresent(state);
+		}
+		case 'nested-drawer-absent': {
+			return nestedAbsent(state);
 		}
 		case 'snap-point-input': {
 			return reselected(state, event);
@@ -88,7 +96,13 @@ export function awaiting(state: Awaiting, event: BrnDrawerEvent, context: BrnDra
 export function dismissing(state: Dismissing, event: BrnDrawerEvent, context: BrnDrawerContext): BrnDrawerStep {
 	switch (event.type) {
 		case 'measured': {
-			return remeasured(state, event, context);
+			return remeasured(state, event);
+		}
+		case 'nested-drawer-present': {
+			return nestedPresent(state);
+		}
+		case 'nested-drawer-absent': {
+			return nestedAbsent(state);
 		}
 		case 'snap-point-input': {
 			return reselected(state, event);
@@ -117,10 +131,16 @@ export function dismissing(state: Dismissing, event: BrnDrawerEvent, context: Br
 	}
 }
 
-export function dismissed(state: Dismissed, event: BrnDrawerEvent, context: BrnDrawerContext): BrnDrawerStep {
+export function dismissed(state: Dismissed, event: BrnDrawerEvent): BrnDrawerStep {
 	switch (event.type) {
 		case 'measured': {
-			return remeasured(state, event, context);
+			return remeasured(state, event);
+		}
+		case 'nested-drawer-present': {
+			return nestedPresent(state);
+		}
+		case 'nested-drawer-absent': {
+			return nestedAbsent(state);
 		}
 		case 'snap-point-input': {
 			return reselected(state, event);

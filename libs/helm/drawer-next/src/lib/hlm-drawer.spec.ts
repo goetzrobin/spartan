@@ -201,3 +201,32 @@ describe('HlmDrawer nested', () => {
 		expect(get('nested').querySelector('[data-slot="drawer-overlay"]')).toHaveStyle({ display: 'none' });
 	});
 });
+
+@Component({
+	imports: [HlmDrawerImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<hlm-drawer>
+			<div hlmDrawerSwipeArea data-testid="swipe-area" [disabled]="disabled()" swipeDirection="left"></div>
+		</hlm-drawer>
+	`,
+})
+class SwipeAreaHost {
+	public readonly disabled = signal(false);
+}
+
+describe('HlmDrawerSwipeArea', () => {
+	it('marks its slot and forwards the swipe direction and disabled inputs to the brain swipe area', async () => {
+		const fixture = TestBed.createComponent(SwipeAreaHost);
+		await settle(fixture);
+		const area = get('swipe-area');
+		expect(area).toHaveAttribute('data-slot', 'drawer-swipe-area');
+		expect(area).toHaveAttribute('data-swipe-direction', 'left');
+		expect(area).toHaveAttribute('data-closed', '');
+		expect(area).not.toHaveAttribute('data-disabled');
+		fixture.componentInstance.disabled.set(true);
+		await settle(fixture);
+		expect(area).toHaveAttribute('data-disabled', '');
+		expect(area).toHaveStyle({ pointerEvents: 'none' });
+	});
+});

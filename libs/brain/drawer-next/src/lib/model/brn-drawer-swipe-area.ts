@@ -1,0 +1,264 @@
+import { type BrnMs, type BrnPressInput, type BrnPx, brnPx } from '@spartan-ng/brain/core/pure';
+import type { BrnTriggerId } from '@spartan-ng/brain/popover-next';
+import {
+	type BrnDrawerPoint,
+	type BrnDrawerTrack,
+	brnDrawerAttribute,
+	brnDrawerDisplacement,
+	brnDrawerRecordSample,
+	brnDrawerReleaseMotion,
+	brnDrawerStartTrack,
+} from './brn-drawer-gesture';
+import type { BrnDrawerPointerSample, BrnDrawerSwipeDirection, BrnDrawerSwipeSource } from './brn-drawer-model';
+
+export const BRN_DRAWER_SWIPE_OPEN_RATIO = 0.5;
+export const BRN_DRAWER_SWIPE_OPEN_FALLBACK = 40;
+export const BRN_DRAWER_SWIPE_OPEN_VELOCITY = 0.1;
+export const BRN_DRAWER_SWIPE_OPEN_START = 1;
+
+export type BrnDrawerSwipeAreaAxis = 'unlocked' | 'open-axis' | 'cross-axis';
+
+export interface BrnDrawerSwipeAreaGesture {
+	readonly trigger: BrnTriggerId;
+	readonly source: BrnDrawerSwipeSource;
+	readonly input: BrnPressInput;
+	readonly direction: BrnDrawerSwipeDirection;
+	readonly origin: BrnDrawerPoint;
+	readonly startTime: BrnMs;
+	readonly offset: BrnDrawerPoint;
+	readonly track: BrnDrawerTrack;
+	readonly axis: BrnDrawerSwipeAreaAxis;
+	readonly opened: boolean;
+}
+
+export type BrnDrawerSwipeAreaState =
+	{ readonly kind: 'idle' } | ({ readonly kind: 'swiping' } & BrnDrawerSwipeAreaGesture);
+
+export type BrnDrawerSwipeAreaEvent =
+	| {
+			readonly type: 'area-pressed';
+			readonly trigger: BrnTriggerId;
+			readonly source: BrnDrawerSwipeSource;
+			readonly input: BrnPressInput;
+			readonly direction: BrnDrawerSwipeDirection;
+			readonly pointer: BrnDrawerPointerSample;
+	  }
+	| { readonly type: 'area-moved'; readonly source: BrnDrawerSwipeSource; readonly pointer: BrnDrawerPointerSample }
+	| {
+			readonly type: 'area-released';
+			readonly source: BrnDrawerSwipeSource;
+			readonly pointer: BrnDrawerPointerSample;
+	  }
+	| { readonly type: 'area-cancelled'; readonly source: BrnDrawerSwipeSource }
+	| { readonly type: 'area-disabled' };
+
+export type BrnDrawerSwipeAreaOutsideEvent = never;
+
+export interface BrnDrawerSwipeAreaContext {
+	readonly open: boolean;
+	readonly popupWidth: BrnPx;
+	readonly popupHeight: BrnPx;
+}
+
+export function brnDrawerSwipeHorizontal(direction: BrnDrawerSwipeDirection): boolean {
+	return direction === 'left' || direction === 'right';
+}
+
+export function brnDrawerSwipeAreaPopupSize(
+	direction: BrnDrawerSwipeDirection,
+	context: BrnDrawerSwipeAreaContext,
+): BrnPx {
+	return brnDrawerSwipeHorizontal(direction) ? context.popupWidth : context.popupHeight;
+}
+
+export type BrnDrawerSwipeAreaCommand =
+	| { readonly type: 'guard-swipe-started' }
+	| { readonly type: 'guard-swipe-finished' }
+	| { readonly type: 'open-drawer'; readonly trigger: BrnTriggerId; readonly input: BrnPressInput }
+	| { readonly type: 'close-drawer' };
+
+export interface BrnDrawerSwipeAreaStep {
+	readonly state: BrnDrawerSwipeAreaState;
+	readonly commands: readonly BrnDrawerSwipeAreaCommand[];
+}
+
+type Swiping = Extract<BrnDrawerSwipeAreaState, { readonly kind: 'swiping' }>;
+
+const IDLE: BrnDrawerSwipeAreaState = { kind: 'idle' };
+
+export function brnInitialDrawerSwipeArea(): BrnDrawerSwipeAreaState {
+	return IDLE;
+}
+
+function same(a: BrnDrawerSwipeSource, b: BrnDrawerSwipeSource): boolean {
+	switch (a.kind) {
+		case 'pointer': {
+			return b.kind === 'pointer' && a.pointerId === b.pointerId;
+		}
+		case 'touch': {
+			return b.kind === 'touch' && a.touchId === b.touchId;
+		}
+	}
+}
+
+function offsetOf(origin: BrnDrawerPoint, pointer: BrnDrawerPointerSample): BrnDrawerPoint {
+	return { x: brnPx(pointer.clientX - origin.x), y: brnPx(pointer.clientY - origin.y) };
+}
+
+function locked(axis: BrnDrawerSwipeAreaAxis, direction: BrnDrawerSwipeDirection, offset: BrnDrawerPoint) {
+	if (axis !== 'unlocked') {
+		return axis;
+	}
+	switch (brnDrawerAttribute(direction, offset.x, offset.y)) {
+		case 'drawer-axis': {
+			return 'open-axis';
+		}
+		case 'cross-axis': {
+			return 'cross-axis';
+		}
+		case 'unattributed': {
+			return 'unlocked';
+		}
+	}
+}
+
+function press(event: Extract<BrnDrawerSwipeAreaEvent, { readonly type: 'area-pressed' }>): BrnDrawerSwipeAreaStep {
+	const origin = { x: event.pointer.clientX, y: event.pointer.clientY };
+	const start = { offset: { x: brnPx(0), y: brnPx(0) }, time: event.pointer.time };
+	return {
+		state: {
+			kind: 'swiping',
+			trigger: event.trigger,
+			source: event.source,
+			input: event.input,
+			direction: event.direction,
+			origin,
+			startTime: event.pointer.time,
+			offset: start.offset,
+			track: brnDrawerStartTrack(start),
+			axis: 'unlocked',
+			opened: false,
+		},
+		commands: [{ type: 'guard-swipe-started' }],
+	};
+}
+
+function move(
+	state: Swiping,
+	source: BrnDrawerSwipeSource,
+	pointer: BrnDrawerPointerSample,
+	context: BrnDrawerSwipeAreaContext,
+): BrnDrawerSwipeAreaStep {
+	if (!same(source, state.source)) {
+		return { state, commands: [] };
+	}
+	const offset = offsetOf(state.origin, pointer);
+	const axis = locked(state.axis, state.direction, offset);
+	const track = brnDrawerRecordSample(state.track, { offset, time: pointer.time });
+	const moved: Swiping = { ...state, offset, axis, track };
+	const opening =
+		axis === 'open-axis' &&
+		!state.opened &&
+		!context.open &&
+		brnDrawerDisplacement(state.direction, offset.x, offset.y) >= BRN_DRAWER_SWIPE_OPEN_START;
+	return opening
+		? {
+				state: { ...moved, opened: true },
+				commands: [{ type: 'open-drawer', trigger: state.trigger, input: state.input }],
+			}
+		: { state: moved, commands: [] };
+}
+
+export function brnDrawerSwipeOpenThreshold(popupSize: BrnPx): number {
+	return popupSize > 0 ? popupSize * BRN_DRAWER_SWIPE_OPEN_RATIO : BRN_DRAWER_SWIPE_OPEN_FALLBACK;
+}
+
+function releaseChange(
+	opens: boolean,
+	state: Swiping,
+	context: BrnDrawerSwipeAreaContext,
+): readonly BrnDrawerSwipeAreaCommand[] {
+	if (opens) {
+		return context.open ? [] : [{ type: 'open-drawer', trigger: state.trigger, input: state.input }];
+	}
+	return state.opened && context.open ? [{ type: 'close-drawer' }] : [];
+}
+
+function release(
+	state: Swiping,
+	source: BrnDrawerSwipeSource,
+	pointer: BrnDrawerPointerSample,
+	context: BrnDrawerSwipeAreaContext,
+): BrnDrawerSwipeAreaStep {
+	if (!same(source, state.source)) {
+		return { state, commands: [] };
+	}
+	const offset = offsetOf(state.origin, pointer);
+	const axis = locked(state.axis, state.direction, offset);
+	const motion = brnDrawerReleaseMotion(state.startTime, state.track, { offset, time: pointer.time });
+	const displacement = brnDrawerDisplacement(state.direction, offset.x, offset.y);
+	const velocity = brnDrawerDisplacement(state.direction, motion.releaseVelocity.x, motion.releaseVelocity.y);
+	const opens =
+		axis === 'open-axis' &&
+		displacement > 0 &&
+		(displacement >= brnDrawerSwipeOpenThreshold(brnDrawerSwipeAreaPopupSize(state.direction, context)) ||
+			velocity >= BRN_DRAWER_SWIPE_OPEN_VELOCITY);
+	return { state: IDLE, commands: [...releaseChange(opens, state, context), { type: 'guard-swipe-finished' }] };
+}
+
+function finished(): BrnDrawerSwipeAreaStep {
+	return { state: IDLE, commands: [{ type: 'guard-swipe-finished' }] };
+}
+
+function whileSwiping(
+	state: Swiping,
+	event: BrnDrawerSwipeAreaEvent,
+	context: BrnDrawerSwipeAreaContext,
+): BrnDrawerSwipeAreaStep {
+	switch (event.type) {
+		case 'area-pressed': {
+			return { state, commands: [] };
+		}
+		case 'area-moved': {
+			return move(state, event.source, event.pointer, context);
+		}
+		case 'area-released': {
+			return release(state, event.source, event.pointer, context);
+		}
+		case 'area-cancelled': {
+			return same(event.source, state.source) ? finished() : { state, commands: [] };
+		}
+		case 'area-disabled': {
+			return finished();
+		}
+	}
+}
+
+function whileIdle(event: BrnDrawerSwipeAreaEvent, context: BrnDrawerSwipeAreaContext): BrnDrawerSwipeAreaStep {
+	switch (event.type) {
+		case 'area-pressed': {
+			return context.open ? { state: IDLE, commands: [] } : press(event);
+		}
+		case 'area-moved':
+		case 'area-released':
+		case 'area-cancelled':
+		case 'area-disabled': {
+			return { state: IDLE, commands: [] };
+		}
+	}
+}
+
+export function nextBrnDrawerSwipeArea(
+	state: BrnDrawerSwipeAreaState,
+	event: BrnDrawerSwipeAreaEvent,
+	context: BrnDrawerSwipeAreaContext,
+): BrnDrawerSwipeAreaStep {
+	switch (state.kind) {
+		case 'idle': {
+			return whileIdle(event, context);
+		}
+		case 'swiping': {
+			return whileSwiping(state, event, context);
+		}
+	}
+}

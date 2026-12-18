@@ -96,3 +96,30 @@ export const SnapPoints: Story<BrnDrawer> = {
     `,
 	}),
 };
+
+/** An area along the bottom edge that opens the drawer when swiped up. */
+export const SwipeArea: Story<BrnDrawer> = {
+	notes: {
+		try: 'Press on the shaded strip at the bottom of the page and drag up past the middle of the drawer, then let go. Drag up only a little and let go. Press outside the open drawer.',
+		expect:
+			'The drawer follows the drag up from the bottom edge. Past the middle, or with a quick flick, it stays open and the release does not close it; a short drag slides it back down. A press outside closes it.',
+	},
+	render: () => ({
+		template: `
+    <div class='flex h-[200vh] items-start justify-center py-40'>
+      <ng-container hlmDrawer>
+        <div id='swipe-area' hlmDrawerSwipeArea class='bg-muted fixed inset-x-0 bottom-0 h-10'></div>
+        <hlm-drawer-content id='swipe-drawer' *hlmDrawerPortal>
+          <hlm-drawer-header>
+            <h3 hlmDrawerTitle>Swiped open</h3>
+            <p hlmDrawerDescription>This drawer opened from the swipe area.</p>
+          </hlm-drawer-header>
+          <hlm-drawer-footer>
+            <button id='close' variant='outline' hlmDrawerClose hlmBtn>Close</button>
+          </hlm-drawer-footer>
+        </hlm-drawer-content>
+      </ng-container>
+    </div>
+    `,
+	}),
+};

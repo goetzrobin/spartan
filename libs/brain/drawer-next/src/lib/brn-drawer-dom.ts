@@ -136,3 +136,17 @@ export function brnDrawerRegisterSwipeProperties(): void {
 		}
 	}
 }
+
+export function brnDrawerReleaseClick(event: MouseEvent): boolean {
+	const pointerType = 'pointerType' in event && typeof event.pointerType === 'string' ? event.pointerType : '';
+	const virtual = (pointerType === '' && event.isTrusted) || (event.detail === 0 && pointerType === '');
+	return event.detail !== 0 && !virtual;
+}
+
+export function brnDrawerCapturePointer(element: HTMLElement, pointerId: number): void {
+	try {
+		element.setPointerCapture(pointerId);
+	} catch (error) {
+		if (!(error instanceof DOMException)) throw error;
+	}
+}

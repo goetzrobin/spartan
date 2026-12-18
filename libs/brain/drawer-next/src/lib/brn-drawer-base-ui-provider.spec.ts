@@ -78,23 +78,24 @@ describe('BrnDrawerProvider, from Base UI DrawerProvider.test.tsx', () => {
 		const host = fixture.componentInstance;
 		await settle(fixture);
 		const background = need('background');
-		const provider = host.provider();
+		const manual = host.provider().attachDrawer(host.manualDrawer);
+		const missing = host.provider().attachDrawer(host.missingDrawer);
 
-		provider.drawerChanged({ type: 'nested-drawer-opened', child: host.manualDrawer });
+		manual.opened();
 		await settle(fixture);
 		expect(background).toHaveAttribute('data-active', '');
 
-		provider.drawerChanged({ type: 'nested-drawer-opened', child: host.manualDrawer });
-		provider.drawerChanged({ type: 'nested-drawer-closed', child: host.missingDrawer });
+		manual.opened();
+		missing.closed();
 		await settle(fixture);
 		expect(background).toHaveAttribute('data-active', '');
 
-		provider.drawerChanged({ type: 'nested-drawer-closed', child: host.manualDrawer });
+		manual.closed();
 		await settle(fixture);
 		expect(background).toHaveAttribute('data-inactive', '');
 
-		provider.drawerChanged({ type: 'nested-drawer-closed', child: host.manualDrawer });
-		provider.drawerChanged({ type: 'nested-drawer-closed', child: host.manualDrawer });
+		manual.closed();
+		manual.closed();
 		await settle(fixture);
 		expect(background).toHaveAttribute('data-inactive', '');
 	});
@@ -104,7 +105,8 @@ describe('BrnDrawerProvider, from Base UI DrawerProvider.test.tsx', () => {
 		const host = fixture.componentInstance;
 		await settle(fixture);
 		const indent = need('indent');
-		host.provider().drawerChanged({ type: 'nested-drawer-opened', child: host.manualDrawer });
+		const manual = host.provider().attachDrawer(host.manualDrawer);
+		manual.opened();
 
 		host.manualVisual.set({ swipeProgress: 0.5, frontmostHeight: 120 });
 		await settle(fixture);
@@ -126,7 +128,7 @@ describe('BrnDrawerProvider, from Base UI DrawerProvider.test.tsx', () => {
 		expect(indent.style.getPropertyValue('--drawer-height')).toBe('');
 
 		host.manualVisual.set({ swipeProgress: 0.5, frontmostHeight: 120 });
-		host.provider().drawerChanged({ type: 'nested-drawer-closed', child: host.manualDrawer });
+		manual.closed();
 		await settle(fixture);
 		expect(indent.style.getPropertyValue('--drawer-swipe-progress')).toBe('0');
 		expect(indent.style.getPropertyValue('--drawer-height')).toBe('');
