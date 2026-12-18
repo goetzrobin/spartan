@@ -18,16 +18,13 @@ test.describe('toast-next', () => {
 			await gotoStory(page, 'toast-next--default');
 		});
 
-		test('shows a toast in a polite live region and closes it on its own after 5 seconds', async ({ page }) => {
+		test('shows a toast in a polite live region', async ({ page }) => {
 			await show(page);
 			const viewport = page.getByRole('region', { name: 'Notifications' });
 			await expect(viewport).toHaveAttribute('aria-live', 'polite');
 			await expect(toasts(page)).toHaveCount(1);
 			await expect(page.getByRole('dialog', { name: 'Event has been created' })).toBeVisible();
 			await checkA11y(page, undefined, A11Y);
-			await page.waitForTimeout(4000);
-			await expect(toasts(page)).toHaveCount(1);
-			await expect(toasts(page)).toHaveCount(0, { timeout: 3000 });
 		});
 
 		test('stacks toasts with the newest in front and expands the stack on hover', async ({ page }) => {
@@ -90,6 +87,29 @@ test.describe('toast-next', () => {
 			await page.keyboard.press('Tab');
 			await expect(toasts(page).first()).toBeFocused();
 			await page.keyboard.press('Escape');
+			await expect(toasts(page)).toHaveCount(0);
+		});
+	});
+
+	test.describe('Default on a controlled clock', () => {
+		test.beforeEach(async ({ page }) => {
+			await page.clock.install();
+			await gotoStory(page, 'toast-next--default');
+			await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1000));
+		});
+
+		test.afterEach(async ({ page }) => {
+			await page.clock.resume();
+		});
+
+		test('closes a toast on its own after 5 seconds, not before', async ({ page }) => {
+			await page.getByTestId('show').click();
+			await page.clock.runFor(100);
+			await expect(toasts(page)).toHaveCount(1);
+			await page.clock.runFor(4800);
+			await expect(toasts(page)).toHaveCount(1);
+			await expect(toasts(page).first()).not.toHaveAttribute('data-ending-style');
+			await page.clock.runFor(200);
 			await expect(toasts(page)).toHaveCount(0);
 		});
 	});
