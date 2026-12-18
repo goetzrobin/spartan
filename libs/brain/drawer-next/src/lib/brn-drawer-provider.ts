@@ -3,6 +3,7 @@ import { brnProgram } from '@spartan-ng/brain/core';
 import {
 	type BrnDrawerNestingEvent,
 	type BrnDrawerNestingState,
+	brnDrawerNestedOpen,
 	brnInitialDrawerNestingState,
 	nextBrnDrawerNestingState,
 } from './model/brn-drawer-nesting';
@@ -37,9 +38,9 @@ export class BrnDrawerProvider implements BrnDrawerProviderRef {
 		run: () => undefined,
 	});
 
-	public readonly active = computed(() => this._open.state().open.length > 0);
+	public readonly active = computed(() => brnDrawerNestedOpen(this._open.state()).length > 0);
 	public readonly visual = computed(() =>
-		brnDrawerCombinedVisual(this._open.state().open.map((drawer) => drawer.visual())),
+		brnDrawerCombinedVisual(brnDrawerNestedOpen(this._open.state()).map((drawer) => drawer.visual())),
 	);
 
 	drawerChanged(event: BrnDrawerNestingEvent<BrnDrawerVisualSource>): void {

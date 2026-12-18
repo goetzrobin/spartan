@@ -61,6 +61,7 @@ export interface BrnDrawerContext {
 	readonly defaultSnapPoint: BrnDrawerSnapPoint | null;
 	readonly snapToSequentialPoints: boolean;
 	readonly swipeEnabled: boolean;
+	readonly nestedDrawerPresent: boolean;
 }
 
 export type BrnDrawerSwipeSource =

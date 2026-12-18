@@ -54,6 +54,7 @@ class NestedHost {}
 		<div brnDrawer [open]="true" [modal]="false">
 			<div brnDrawerViewport *brnDrawerPortal>
 				<div brnDrawerPopup data-testid="parent-popup" style="position: fixed; top: 0; left: 0">
+					Parent
 					@if (childShown()) {
 						<div brnDrawer [open]="true" [modal]="false">
 							<div brnDrawerViewport *brnDrawerPortal>
@@ -112,11 +113,13 @@ describe('BrnDrawer nested drawers, from Base UI DrawerPopup.test.tsx', () => {
 		const parentPopup = need('parent-popup');
 		expect(parentPopup.style.getPropertyValue('--nested-drawers')).toBe('1');
 		expect(parentPopup).toHaveAttribute('data-nested-drawer-open', '');
+		expect(parentPopup.style.getPropertyValue('--drawer-height')).not.toBe('');
 
 		fixture.componentInstance.childShown.set(false);
 		await settle(fixture);
 
 		expect(parentPopup.style.getPropertyValue('--nested-drawers')).toBe('0');
 		expect(parentPopup).not.toHaveAttribute('data-nested-drawer-open');
+		expect(parentPopup.style.getPropertyValue('--drawer-height')).toBe('');
 	});
 });

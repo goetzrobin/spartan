@@ -152,7 +152,7 @@ export function nextBrnDrawerState(
 			return awaiting(state, event, context);
 		}
 		case 'dismissed': {
-			return dismissed(state, event);
+			return dismissed(state, event, context);
 		}
 	}
 }
@@ -160,7 +160,7 @@ export function nextBrnDrawerState(
 function resting(state: BrnDrawerLive, event: BrnDrawerEvent, context: BrnDrawerContext): BrnDrawerStep {
 	switch (event.type) {
 		case 'measured': {
-			return remeasured(state, event);
+			return remeasured(state, event, context);
 		}
 		case 'snap-point-input': {
 			return reselected(state, event);
@@ -194,7 +194,7 @@ function resting(state: BrnDrawerLive, event: BrnDrawerEvent, context: BrnDrawer
 function tracking(state: Tracking, event: BrnDrawerEvent, context: BrnDrawerContext): BrnDrawerStep {
 	switch (event.type) {
 		case 'measured': {
-			return remeasured(state, event);
+			return remeasured(state, event, context);
 		}
 		case 'snap-point-input': {
 			return reselected(state, event);

@@ -26,6 +26,7 @@ const plain: BrnDrawerContext = {
 	defaultSnapPoint: null,
 	snapToSequentialPoints: false,
 	swipeEnabled: true,
+	nestedDrawerPresent: false,
 };
 
 const snapping: BrnDrawerContext = { ...plain, snapPoints: [0.5, 1], defaultSnapPoint: 0.5 };

@@ -111,3 +111,11 @@ export function brnDrawerSignedSnapPointOffset(state: BrnDrawerState, context: B
 export function brnDrawerSwipeEnabled(open: boolean, nestedOpenCount: number): boolean {
 	return open && nestedOpenCount === 0;
 }
+
+export function brnDrawerPopupHeight(state: BrnDrawerState): number {
+	return state.kind === 'destroyed' ? 0 : state.layout.popupHeight;
+}
+
+export function brnDrawerMeasuredHeight(popupHeight: number, nestedPresent: boolean, ending: boolean): number | null {
+	return popupHeight > 0 && (nestedPresent || ending) ? popupHeight : null;
+}

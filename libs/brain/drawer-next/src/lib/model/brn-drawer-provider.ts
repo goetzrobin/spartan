@@ -12,12 +12,17 @@ function finite(value: number): number {
 	return Number.isFinite(value) ? value : 0;
 }
 
-export function brnDrawerOwnVisual(state: BrnDrawerState, context: BrnDrawerContext, nested: boolean): BrnDrawerVisual {
+export function brnDrawerOwnVisual(
+	state: BrnDrawerState,
+	context: BrnDrawerContext,
+	nested: boolean,
+	frontmostHeight: number,
+): BrnDrawerVisual {
 	if (nested || state.kind === 'destroyed') {
 		return BRN_DRAWER_NO_VISUAL;
 	}
 	const swipeProgress = brnDrawerSwipeProgress(state, context);
-	return { swipeProgress, frontmostHeight: swipeProgress > 0 ? state.layout.popupHeight : 0 };
+	return { swipeProgress, frontmostHeight: swipeProgress > 0 ? finite(frontmostHeight) : 0 };
 }
 
 export function brnDrawerCombinedVisual(visuals: readonly BrnDrawerVisual[]): BrnDrawerVisual {

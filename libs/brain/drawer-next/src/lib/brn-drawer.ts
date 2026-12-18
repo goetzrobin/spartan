@@ -24,6 +24,7 @@ import {
 } from './brn-drawer-token';
 import { brnDrawerSwipeDismiss } from './brn-drawer-viewport';
 import {
+	brnDrawerPopupHeight,
 	brnDrawerSelectedSnapPoint,
 	brnDrawerSignedSnapPointOffset,
 	brnDrawerSwipeDismissed,
@@ -42,7 +43,10 @@ import {
 import {
 	type BrnDrawerNestingEvent,
 	type BrnDrawerNestingState,
+	brnDrawerFrontmostHeight,
 	brnDrawerNestedOpenCount,
+	brnDrawerNestedPresent,
+	brnDrawerNestedSwiping,
 	brnInitialDrawerNestingState,
 	nextBrnDrawerNestingState,
 } from './model/brn-drawer-nesting';
@@ -62,6 +66,7 @@ const BRN_DRAWER_UNSET_CONTEXT: BrnDrawerContext = {
 	defaultSnapPoint: null,
 	snapToSequentialPoints: false,
 	swipeEnabled: false,
+	nestedDrawerPresent: false,
 };
 
 function changedLater(change: SimpleChange | undefined): boolean {
@@ -111,6 +116,10 @@ export class BrnDrawer implements OnChanges, OnInit, OnDestroy, BrnDrawerRootRef
 	public readonly nestedCount = computed(() =>
 		brnDrawerNestedOpenCount(this._nesting.state(), (child) => child.nestedCount()),
 	);
+	public readonly nestedPresent = computed(() => brnDrawerNestedPresent(this._nesting.state()));
+	public readonly nestedSwiping = computed(() =>
+		brnDrawerNestedSwiping(this._nesting.state(), (child) => child.swipingWithProgress() || child.nestedSwiping()),
+	);
 
 	public readonly context = computed((): BrnDrawerContext => {
 		const snapPoints = this.snapPoints() ?? [];
@@ -121,6 +130,7 @@ export class BrnDrawer implements OnChanges, OnInit, OnDestroy, BrnDrawerRootRef
 			defaultSnapPoint: fallback === undefined ? (snapPoints[0] ?? null) : fallback,
 			snapToSequentialPoints: this.snapToSequentialPoints(),
 			swipeEnabled: brnDrawerSwipeEnabled(this._popover.isOpen(), this.nestedCount()),
+			nestedDrawerPresent: this.nestedPresent(),
 		};
 	});
 
@@ -152,7 +162,14 @@ export class BrnDrawer implements OnChanges, OnInit, OnDestroy, BrnDrawerRootRef
 	public readonly snapPointOffset = computed(() => brnDrawerSignedSnapPointOffset(this.state(), this.context()));
 	public readonly swipeProgress = computed(() => brnDrawerSwipeProgress(this.state(), this.context()));
 	public readonly swipeDismissed = computed(() => brnDrawerSwipeDismissed(this.state()));
-	public readonly visual = computed(() => brnDrawerOwnVisual(this.state(), this.context(), this.nested));
+	public readonly popupHeight = computed(() => brnDrawerPopupHeight(this.state()));
+	public readonly frontmostHeight = computed(() =>
+		brnDrawerFrontmostHeight(this._nesting.state(), this.popupHeight(), (child) => child.frontmostHeight()),
+	);
+	public readonly swipingWithProgress = computed(() => this.swiping() && this.swipeProgress() > 0);
+	public readonly visual = computed(() =>
+		brnDrawerOwnVisual(this.state(), this.context(), this.nested, this.frontmostHeight()),
+	);
 	public readonly swipeStrength = computed(() => brnDrawerSwipeStrength(this.state()));
 
 	constructor() {
@@ -173,6 +190,8 @@ export class BrnDrawer implements OnChanges, OnInit, OnDestroy, BrnDrawerRootRef
 						return;
 					}
 					case 'announce-hidden': {
+						this._parent?.nestedDrawerChanged({ type: 'nested-drawer-hidden', child: this });
+						this._provider?.drawerChanged({ type: 'nested-drawer-hidden', child: this });
 						this.send({ type: 'hidden' });
 						return;
 					}

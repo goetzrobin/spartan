@@ -23,6 +23,7 @@ const context: BrnDrawerContext = {
 	defaultSnapPoint: null,
 	snapToSequentialPoints: false,
 	swipeEnabled: true,
+	nestedDrawerPresent: false,
 };
 
 const mouse: BrnDrawerSwipeSource = { kind: 'pointer', pointerId: 1 };

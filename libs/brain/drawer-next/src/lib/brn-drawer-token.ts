@@ -35,6 +35,11 @@ export interface BrnDrawerRootRef {
 	readonly swipeStrength: Signal<number>;
 	readonly nested: boolean;
 	readonly nestedCount: Signal<number>;
+	readonly nestedPresent: Signal<boolean>;
+	readonly nestedSwiping: Signal<boolean>;
+	readonly swipingWithProgress: Signal<boolean>;
+	readonly popupHeight: Signal<number>;
+	readonly frontmostHeight: Signal<number>;
 	send(event: BrnDrawerProgramEvent): void;
 	nestedDrawerChanged(event: BrnDrawerNestingEvent<BrnDrawerRootRef>): void;
 }

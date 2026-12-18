@@ -86,8 +86,11 @@ function captured(source: BrnDrawerSwipeSource): readonly BrnDrawerCommand[] {
 export function remeasured(
 	live: BrnDrawerLive,
 	event: Extract<BrnDrawerEvent, { readonly type: 'measured' }>,
+	context: BrnDrawerContext,
 ): BrnDrawerStep {
-	return { state: { ...live, layout: event.layout }, commands: [] };
+	const kept = context.nestedDrawerPresent && live.layout.popupHeight > 0;
+	const layout = kept ? { ...event.layout, popupHeight: live.layout.popupHeight } : event.layout;
+	return { state: { ...live, layout }, commands: [] };
 }
 
 export function reselected(

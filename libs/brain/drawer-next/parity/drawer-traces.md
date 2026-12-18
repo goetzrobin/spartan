@@ -7,7 +7,7 @@ Sources, each test listed once:
 - shadcn's drawer is built on vaul. Vaul is not checked out, so its tests are not listed here.
 - 1.x tests of the drawer, commit 1018df53. Ids `old-drw-<n>`, in the last part.
 
-The `-next` drawer lives in `libs/brain/drawer-next`, with its styled form in `libs/helm/drawer-next` and its browser tests in `apps/ui-e2e/src/drawer-next`. It has the root, Trigger, Portal, Backdrop, Viewport, Popup, Content, Title, Description and Close parts. It has no swipe area, provider, indent or virtual keyboard provider yet, and a nested drawer does not report its height or swipe to its parent. The legacy drawer (`libs/brain/drawer`, `libs/helm/drawer`) will be replaced, so its tests carry no tags. The legacy drawer has a `direction` input and a handle that closes on a drag; it has no snap points.
+The `-next` drawer lives in `libs/brain/drawer-next`, with its styled form in `libs/helm/drawer-next` and its browser tests in `apps/ui-e2e/src/drawer-next`. It has the root, Trigger, Portal, Backdrop, Viewport, Popup, Content, Title, Description, Close, Provider, Indent and Indent Background parts, and a nested drawer reports its height and its swipe to its parent. It has no swipe area or virtual keyboard provider yet. The legacy drawer (`libs/brain/drawer`, `libs/helm/drawer`) will be replaced, so its tests carry no tags. The legacy drawer has a `direction` input and a handle that closes on a drag; it has no snap points.
 
 Base UI's drawer is its dialog plus swipes: it runs on the dialog store, with the same trigger, handle, Close, Title, Description, Backdrop and Portal parts. Each note holds the layer and one status:
 
@@ -134,17 +134,17 @@ The provider tracks every open drawer so that `Drawer.Indent` and `Drawer.Indent
 ### size and nested drawers
 
 1. `drw-60` **applies a negative snap point offset to upward drawers** (browser)
-2. `drw-61` **keeps the last measured popup height while nested content stretches it** (browser; missing feature)
+2. `drw-61` **keeps the last measured popup height while nested content stretches it** (browser)
 3. `drw-62` **ignores a queued measurement after the popup unmounts** (browser; missing feature)
-4. `drw-63` **includes border size in frontmost height CSS variable for nested drawers** (browser; missing feature)
+4. `drw-63` **includes border size in frontmost height CSS variable for nested drawers** (browser)
 5. `drw-64` **keeps the parent nested state when a closed handle-backed nested drawer mounts** (browser; missing feature)
    The drawer counts nested drawers only. The dialog trace dlg-66 is the same case for dialogs.
 6. `drw-65` **does not treat dialogs inside nested drawers as nested drawers** (browser)
 7. `drw-66` **does not treat alert dialogs inside nested drawers as nested drawers** (browser)
-8. `drw-67` **clears parent nested drawer state as soon as a nested drawer closes** (browser; missing feature)
-9. `drw-68` **clears parent nested drawer state when a nested drawer starts closing before unmount** (browser; missing feature)
-10. `drw-69` **keeps a fixed height applied while a nested drawer closes** (browser; missing feature)
-11. `drw-70` **restores a fixed height before nested state when reopening a nested drawer** (browser; missing feature)
+8. `drw-67` **clears parent nested drawer state as soon as a nested drawer closes** (browser)
+9. `drw-68` **clears parent nested drawer state when a nested drawer starts closing before unmount** (browser)
+10. `drw-69` **keeps a fixed height applied while a nested drawer closes** (browser)
+11. `drw-70` **restores a fixed height before nested state when reopening a nested drawer** (browser)
 
 ## DrawerContent.test.tsx
 
@@ -237,8 +237,8 @@ The viewport takes the pointer and touch input of a swipe to dismiss: where a sw
 4. `drw-127` **does not jump when touch starts outside the popup and then enters it** (browser; missing feature)
 5. `drw-128` **dismisses when touch starts outside the popup, then continues swiping down inside it** (browser; missing feature)
 6. `drw-129` **treats pen interactions on Drawer.Content as non-touch swipes** (browser; missing feature)
-7. `drw-130` **does not mark nested drawers as swiping until movement passes the threshold** (browser; missing feature)
-8. `drw-131` **clears nested swiping when a nested drawer swipe is reversed before release** (browser; missing feature)
+7. `drw-130` **does not mark nested drawers as swiping until movement passes the threshold** (browser)
+8. `drw-131` **clears nested swiping when a nested drawer swipe is reversed before release** (browser)
 9. `drw-132` **prevents touchmove at scroll top when swiping down on scrollable content** (browser; missing feature)
 10. `drw-133` **prevents touchmove at scroll bottom when swiping up on scrollable content** (browser; missing feature)
 11. `drw-134` **prevents touchmove when a scrollable ancestor wraps the popup at the top** (browser; missing feature)

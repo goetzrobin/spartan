@@ -52,7 +52,7 @@ function pressedAfterRestore(
 export function awaiting(state: Awaiting, event: BrnDrawerEvent, context: BrnDrawerContext): BrnDrawerStep {
 	switch (event.type) {
 		case 'measured': {
-			return remeasured(state, event);
+			return remeasured(state, event, context);
 		}
 		case 'snap-point-input': {
 			return reselected(state, event);
@@ -88,7 +88,7 @@ export function awaiting(state: Awaiting, event: BrnDrawerEvent, context: BrnDra
 export function dismissing(state: Dismissing, event: BrnDrawerEvent, context: BrnDrawerContext): BrnDrawerStep {
 	switch (event.type) {
 		case 'measured': {
-			return remeasured(state, event);
+			return remeasured(state, event, context);
 		}
 		case 'snap-point-input': {
 			return reselected(state, event);
@@ -117,10 +117,10 @@ export function dismissing(state: Dismissing, event: BrnDrawerEvent, context: Br
 	}
 }
 
-export function dismissed(state: Dismissed, event: BrnDrawerEvent): BrnDrawerStep {
+export function dismissed(state: Dismissed, event: BrnDrawerEvent, context: BrnDrawerContext): BrnDrawerStep {
 	switch (event.type) {
 		case 'measured': {
-			return remeasured(state, event);
+			return remeasured(state, event, context);
 		}
 		case 'snap-point-input': {
 			return reselected(state, event);

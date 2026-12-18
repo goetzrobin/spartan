@@ -13,6 +13,7 @@ const context: BrnDrawerContext = {
 	defaultSnapPoint: null,
 	snapToSequentialPoints: false,
 	swipeEnabled: true,
+	nestedDrawerPresent: false,
 };
 
 function pointer(y: number, time: number) {
@@ -34,15 +35,16 @@ const swiping = events.reduce<BrnDrawerState>(
 );
 
 describe('BrnDrawer visual state for the provider', () => {
-	it('reports the swipe progress and the popup height of a drawer that is being swiped', () => {
-		expect(brnDrawerOwnVisual(swiping, context, false)).toEqual({ swipeProgress: 0.25, frontmostHeight: 200 });
+	it('reports the swipe progress and the frontmost height of a drawer that is being swiped', () => {
+		expect(brnDrawerOwnVisual(swiping, context, false, 200)).toEqual({ swipeProgress: 0.25, frontmostHeight: 200 });
+		expect(brnDrawerOwnVisual(swiping, context, false, 320)).toEqual({ swipeProgress: 0.25, frontmostHeight: 320 });
 	});
 
 	it('reports nothing for a nested drawer, a resting drawer or a destroyed one', () => {
 		const resting = nextBrnDrawerState(swiping, { type: 'swipe-cancelled', source: mouse }, context).state;
-		expect(brnDrawerOwnVisual(swiping, context, true)).toEqual(BRN_DRAWER_NO_VISUAL);
-		expect(brnDrawerOwnVisual(resting, context, false)).toEqual(BRN_DRAWER_NO_VISUAL);
-		expect(brnDrawerOwnVisual({ kind: 'destroyed' }, context, false)).toEqual(BRN_DRAWER_NO_VISUAL);
+		expect(brnDrawerOwnVisual(swiping, context, true, 200)).toEqual(BRN_DRAWER_NO_VISUAL);
+		expect(brnDrawerOwnVisual(resting, context, false, 200)).toEqual(BRN_DRAWER_NO_VISUAL);
+		expect(brnDrawerOwnVisual({ kind: 'destroyed' }, context, false, 200)).toEqual(BRN_DRAWER_NO_VISUAL);
 	});
 
 	it('combines the drawers of a provider and reads a value that is not finite as zero', () => {

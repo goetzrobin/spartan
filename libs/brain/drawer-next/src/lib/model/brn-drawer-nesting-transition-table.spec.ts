@@ -2,18 +2,28 @@ import { describe, expect, it } from 'vitest';
 import {
 	type BrnDrawerNestingEvent,
 	type BrnDrawerNestingState,
+	brnDrawerFrontmostHeight,
 	brnDrawerNestedOpenCount,
+	brnDrawerNestedPresent,
+	brnDrawerNestedSwiping,
 	brnInitialDrawerNestingState,
 	nextBrnDrawerNestingState,
 } from './brn-drawer-nesting';
 
 type Child = 'a' | 'b';
-type Row = 'tracking/none' | 'tracking/a';
-type Column = 'nested-drawer-opened/a' | 'nested-drawer-opened/b' | 'nested-drawer-closed/a' | 'nested-drawer-closed/b';
+type Row = 'tracking/none' | 'tracking/a-open' | 'tracking/a-closing';
+type Column =
+	| 'nested-drawer-opened/a'
+	| 'nested-drawer-opened/b'
+	| 'nested-drawer-closed/a'
+	| 'nested-drawer-closed/b'
+	| 'nested-drawer-hidden/a'
+	| 'nested-drawer-hidden/b';
 
 const rows: Record<Row, BrnDrawerNestingState<Child>> = {
 	'tracking/none': brnInitialDrawerNestingState<Child>(),
-	'tracking/a': { kind: 'tracking', open: ['a'] },
+	'tracking/a-open': { kind: 'tracking', present: [{ kind: 'open', child: 'a' }] },
+	'tracking/a-closing': { kind: 'tracking', present: [{ kind: 'closing', child: 'a' }] },
 };
 
 const columns: Record<Column, BrnDrawerNestingEvent<Child>> = {
@@ -21,22 +31,40 @@ const columns: Record<Column, BrnDrawerNestingEvent<Child>> = {
 	'nested-drawer-opened/b': { type: 'nested-drawer-opened', child: 'b' },
 	'nested-drawer-closed/a': { type: 'nested-drawer-closed', child: 'a' },
 	'nested-drawer-closed/b': { type: 'nested-drawer-closed', child: 'b' },
+	'nested-drawer-hidden/a': { type: 'nested-drawer-hidden', child: 'a' },
+	'nested-drawer-hidden/b': { type: 'nested-drawer-hidden', child: 'b' },
 };
 
 const table: Record<Row, Record<Column, string>> = {
 	'tracking/none': {
-		'nested-drawer-opened/a': 'a',
-		'nested-drawer-opened/b': 'b',
+		'nested-drawer-opened/a': 'open:a',
+		'nested-drawer-opened/b': 'open:b',
 		'nested-drawer-closed/a': '',
 		'nested-drawer-closed/b': '',
+		'nested-drawer-hidden/a': '',
+		'nested-drawer-hidden/b': '',
 	},
-	'tracking/a': {
-		'nested-drawer-opened/a': 'a',
-		'nested-drawer-opened/b': 'a b',
-		'nested-drawer-closed/a': '',
-		'nested-drawer-closed/b': 'a',
+	'tracking/a-open': {
+		'nested-drawer-opened/a': 'open:a',
+		'nested-drawer-opened/b': 'open:a open:b',
+		'nested-drawer-closed/a': 'closing:a',
+		'nested-drawer-closed/b': 'open:a',
+		'nested-drawer-hidden/a': '',
+		'nested-drawer-hidden/b': 'open:a',
+	},
+	'tracking/a-closing': {
+		'nested-drawer-opened/a': 'open:a',
+		'nested-drawer-opened/b': 'closing:a open:b',
+		'nested-drawer-closed/a': 'closing:a',
+		'nested-drawer-closed/b': 'closing:a',
+		'nested-drawer-hidden/a': '',
+		'nested-drawer-hidden/b': 'closing:a',
 	},
 };
+
+function described(state: BrnDrawerNestingState<Child>): string {
+	return state.present.map((entry) => `${entry.kind}:${entry.child}`).join(' ');
+}
 
 describe('BrnDrawer nesting transition table', () => {
 	const pairs = (Object.keys(table) as Row[]).flatMap((row) =>
@@ -45,7 +73,7 @@ describe('BrnDrawer nesting transition table', () => {
 
 	it.each(pairs)('%s + %s has the decided outcome', (row, column) => {
 		const step = nextBrnDrawerNestingState(rows[row], columns[column]);
-		expect(step.state.open.join(' ')).toBe(table[row][column]);
+		expect(described(step.state)).toBe(table[row][column]);
 		expect(step.commands).toEqual([]);
 	});
 
@@ -53,14 +81,48 @@ describe('BrnDrawer nesting transition table', () => {
 		expect([...new Set(Object.values(rows).map((state) => state.kind))]).toEqual(['tracking']);
 		expect([...new Set(Object.values(columns).map((event) => event.type))].sort()).toEqual([
 			'nested-drawer-closed',
+			'nested-drawer-hidden',
 			'nested-drawer-opened',
 		]);
 	});
 
-	it('counts each open nested drawer and the drawers open inside it', () => {
+	it('counts each open nested drawer and the drawers open inside it, and no closing one', () => {
 		const inside: Record<Child, number> = { a: 2, b: 0 };
-		const open: BrnDrawerNestingState<Child> = { kind: 'tracking', open: ['a', 'b'] };
+		const open: BrnDrawerNestingState<Child> = {
+			kind: 'tracking',
+			present: [
+				{ kind: 'open', child: 'a' },
+				{ kind: 'open', child: 'b' },
+			],
+		};
 		expect(brnDrawerNestedOpenCount(open, (child) => inside[child])).toBe(4);
+		expect(brnDrawerNestedOpenCount(rows['tracking/a-closing'], () => 5)).toBe(0);
 		expect(brnDrawerNestedOpenCount(brnInitialDrawerNestingState<Child>(), () => 5)).toBe(0);
+	});
+
+	it('keeps a closing nested drawer present until it is hidden', () => {
+		expect(brnDrawerNestedPresent(rows['tracking/a-closing'])).toBe(true);
+		expect(brnDrawerNestedPresent(rows['tracking/none'])).toBe(false);
+	});
+
+	it('reads the frontmost height from the last open nested drawer that has one, else its own', () => {
+		const heights: Record<Child, number> = { a: 120, b: 0 };
+		const both: BrnDrawerNestingState<Child> = {
+			kind: 'tracking',
+			present: [
+				{ kind: 'open', child: 'a' },
+				{ kind: 'open', child: 'b' },
+			],
+		};
+		expect(brnDrawerFrontmostHeight(both, 300, (child) => heights[child])).toBe(120);
+		expect(brnDrawerFrontmostHeight(rows['tracking/a-closing'], 300, () => 120)).toBe(300);
+		expect(brnDrawerFrontmostHeight(rows['tracking/none'], 0, () => 120)).toBe(0);
+		expect(brnDrawerFrontmostHeight(rows['tracking/a-open'], Number.NaN, () => Infinity)).toBe(0);
+	});
+
+	it('reports a nested swipe only from an open nested drawer', () => {
+		expect(brnDrawerNestedSwiping(rows['tracking/a-open'], () => true)).toBe(true);
+		expect(brnDrawerNestedSwiping(rows['tracking/a-open'], () => false)).toBe(false);
+		expect(brnDrawerNestedSwiping(rows['tracking/a-closing'], () => true)).toBe(false);
 	});
 });
