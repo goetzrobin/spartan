@@ -36,6 +36,7 @@ export interface BrnInputOtpRootMarks extends BrnInputOtpMarks {
 
 export interface BrnInputOtpSlotMarks extends BrnInputOtpMarks {
 	readonly active: BrnInputOtpMark;
+	readonly caret: BrnInputOtpMark;
 	readonly placeholder: BrnInputOtpMark;
 }
 
@@ -146,6 +147,7 @@ export function brnInputOtpSlotMarks<Slot>(
 	return {
 		...marks(facts, filled, focused !== null),
 		active: mark(focused === slot),
+		caret: mark(focused === slot && !filled),
 		placeholder: mark(placeholder && !filled),
 	};
 }

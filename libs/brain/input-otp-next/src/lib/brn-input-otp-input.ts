@@ -9,7 +9,7 @@ import {
 	type OnInit,
 	untracked,
 } from '@angular/core';
-import { brnOptional, type BrnUnset } from '@spartan-ng/brain/core';
+import { brnOptional, brnOptionalBoolean, type BrnUnset } from '@spartan-ng/brain/core';
 import {
 	brnInputOtpClipboard,
 	brnInputOtpKey,
@@ -41,14 +41,14 @@ import {
 		'[attr.tabindex]': 'tabIndex()',
 		'[disabled]': '_root.disabled()',
 		'[attr.form]': '_root.form() ?? null',
-		'[attr.pattern]': '_root.slotPattern()',
+		'[attr.pattern]': 'pattern() ?? _root.slotPattern()',
 		'[readOnly]': '_root.readonly()',
 		'[required]': '_root.required()',
 		'[attr.placeholder]': 'placeholderChar()',
 		'[attr.aria-label]': 'label()',
 		'[attr.aria-labelledby]': 'labelledBy()',
-		'[attr.aria-invalid]': '!_root.disabled() && _root.invalid() ? "true" : null',
-		'[attr.data-index]': 'index()',
+		'[attr.aria-invalid]': 'ariaInvalidAttribute()',
+		'[attr.data-slot-index]': 'index()',
 		'[attr.data-complete]': 'marks().complete',
 		'[attr.data-disabled]': 'marks().disabled',
 		'[attr.data-readonly]': 'marks().readonly',
@@ -60,6 +60,7 @@ import {
 		'[attr.data-valid]': 'marks().valid',
 		'[attr.data-invalid]': 'marks().invalid',
 		'[attr.data-active]': 'marks().active',
+		'[attr.data-caret]': 'marks().caret',
 		'[attr.data-placeholder]': 'marks().placeholder',
 		'(compositionstart)': '_root.send({ type: "composition-started", slot: this })',
 		'(compositionend)': '_compositionEnded($event)',
@@ -73,6 +74,7 @@ export class BrnInputOtpInput implements BrnInputOtpSlotRef, OnInit {
 	public readonly element = inject<ElementRef<HTMLInputElement>>(ElementRef).nativeElement;
 
 	public readonly type = input<string | undefined, BrnUnset<string>>(undefined, { transform: brnOptional });
+	public readonly pattern = input<string | undefined, BrnUnset<string>>(undefined, { transform: brnOptional });
 	public readonly ariaLabel = input<string | undefined, BrnUnset<string>>(undefined, {
 		alias: 'aria-label',
 		transform: brnOptional,
@@ -80,6 +82,10 @@ export class BrnInputOtpInput implements BrnInputOtpSlotRef, OnInit {
 	public readonly ariaLabelledby = input<string | undefined, BrnUnset<string>>(undefined, {
 		alias: 'aria-labelledby',
 		transform: brnOptional,
+	});
+	public readonly ariaInvalid = input<boolean | undefined, unknown>(undefined, {
+		alias: 'aria-invalid',
+		transform: brnOptionalBoolean,
 	});
 
 	public readonly index = computed(() => brnInputOtpSlotIndex(this._root.state(), this));
@@ -99,6 +105,10 @@ export class BrnInputOtpInput implements BrnInputOtpSlotRef, OnInit {
 	public readonly labelledBy = computed(() =>
 		this.label() === null ? (this.ariaLabelledby() ?? this._root.slotLabelledBy()) : null,
 	);
+	public readonly ariaInvalidAttribute = computed(() => {
+		const invalid = this.ariaInvalid() ?? (!this._root.disabled() && this._root.invalid());
+		return invalid ? 'true' : null;
+	});
 	public readonly placeholderChar = computed(() => {
 		const placeholder = this._root.placeholder();
 		if (placeholder === null || this.marks().filled === '') return null;
