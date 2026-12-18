@@ -19,14 +19,12 @@ export async function migrateIconGenerator(tree: Tree, { skipFormat }: MigrateIc
 
 function replaceTailwindClasses(tree: Tree) {
 	visitFiles(tree, '.', (path) => {
-		// if this is not a html or typescript file then skip
 		if (!path.endsWith('.ts') && !path.endsWith('.html')) {
 			return;
 		}
 
 		let content = tree.read(path, 'utf-8');
 
-		// if there are no icons then skip
 		if (!content || !content.includes('ng-icon')) {
 			return;
 		}
@@ -40,12 +38,10 @@ function replaceTailwindClasses(tree: Tree) {
 		while ((match = regex.exec(content)) !== null) {
 			const startIndex = match.index;
 
-			// if there already is a size attribute then skip
 			if (match[0].includes('size=')) {
 				continue;
 			}
 
-			// get the class attribute
 			const classMatch = match[0].match(/class="([^"]*)"/);
 
 			if (!classMatch) {
@@ -54,10 +50,8 @@ function replaceTailwindClasses(tree: Tree) {
 
 			const className = classMatch[1];
 
-			// get each class in the class attribute
 			const classes = className.split(' ');
 
-			// find any known size
 			const size = classes.find((c: string) => tailwindToSize(c) !== null);
 
 			if (!size) {
@@ -72,17 +66,14 @@ function replaceTailwindClasses(tree: Tree) {
 				.replace(/class=(["'])(\s*)(.+?)(\s*)\1/g, 'class=$1$3$1')
 				.replace(/\s*class="\s*"\s*/g, ' ');
 
-			// add the size attribute
 			output = output.replace(' hlm ', ` hlm size="${sizeValue}" `);
 
-			// delete the original line
 			changes.push({
 				type: ChangeType.Delete,
 				start: startIndex,
 				length: match[0].length,
 			});
 
-			// insert the new line
 			changes.push({
 				type: ChangeType.Insert,
 				index: startIndex,
@@ -114,12 +105,10 @@ function tailwindToSize(className: string): string | null {
 		fit: 'fit-content',
 	};
 
-	// Check if value is a keyword
 	if (keywordMapping[value]) {
 		return `${keywordMapping[value]};`;
 	}
 
-	// Convert numeric values to a number
 	const numericValue = parseFloat(value);
 
 	if (!isNaN(numericValue)) {
@@ -141,13 +130,11 @@ function tailwindToSize(className: string): string | null {
 		return `${px}px`;
 	}
 
-	// Handle other cases
 	return null;
 }
 
 function addAccordionIcon(tree: Tree) {
 	visitFiles(tree, '.', (path) => {
-		// if this is not a html or typescript file then skip
 		if (!path.endsWith('.ts') && !path.endsWith('.html')) {
 			return;
 		}
@@ -158,7 +145,6 @@ function addAccordionIcon(tree: Tree) {
 			return;
 		}
 
-		// if there is no hlmAccIcon or hlmAccordionIcon then skip
 		if (!content.includes('hlmAccIcon') && !content.includes('hlmAccordionIcon')) {
 			return;
 		}
@@ -201,7 +187,6 @@ function addAccordionIcon(tree: Tree) {
 
 function replaceProvideIcons(tree: Tree) {
 	visitFiles(tree, '.', (path) => {
-		// if this is not a typescript file then skip
 		if (!path.endsWith('.ts')) {
 			return;
 		}
@@ -245,7 +230,6 @@ function replaceSelector(tree: Tree) {
 	// if the element is `<ng-icon hlm` then we need to replace it with `<ng-icon hlm`
 	// we also need to replace the closing tag `</ng-icon>` with `</ng-icon>`
 	visitFiles(tree, '.', (path) => {
-		// if this is not an html file or typescript file (inline templates) then skip
 		if (!path.endsWith('.html') && !path.endsWith('.ts')) {
 			return;
 		}
@@ -268,7 +252,6 @@ function replaceImports(tree: Tree) {
 	// if the import is `HlmIconModule` then we need to also import `NgIcon`,
 	// if the import is `HlmIconComponent` we need to rename it to `HlmIconDirective` and add the `NgIcon` import.
 	visitFiles(tree, '.', (path) => {
-		// if the file is not a typescript file then skip
 		if (!path.endsWith('.ts')) {
 			return;
 		}
@@ -279,13 +262,10 @@ function replaceImports(tree: Tree) {
 			return;
 		}
 
-		// convert the content to an ast
 		const sourceFile = ts.createSourceFile(path, content, ts.ScriptTarget.Latest, true);
 
-		// find all imports of HlmIconModule or HlmIconComponent
 		const imports = findHlmIconImports(sourceFile);
 
-		// if no imports are found then skip
 		if (imports.length === 0) {
 			return;
 		}
@@ -311,7 +291,6 @@ function replaceImports(tree: Tree) {
 				});
 			}
 
-			// check if the NgIcon import is already present
 			if (!hasImport(content, 'NgIcon', '@ng-icons/core')) {
 				changes.push({
 					type: ChangeType.Insert,
@@ -323,7 +302,6 @@ function replaceImports(tree: Tree) {
 
 		content = applyChangesToString(content, changes);
 
-		// if there are any remaining uses of HlmIconComponent then replace them with HlmIconDirective
 		content = content.replace(/HlmIconComponent/g, 'HlmIconDirective');
 
 		tree.write(path, content);
@@ -339,7 +317,6 @@ function findHlmIconImports(node: ts.SourceFile): ts.Node[] {
 			node.name.getText() === 'imports' &&
 			ts.isArrayLiteralExpression(node.initializer)
 		) {
-			// check if the array literal contains the HlmIconModule or HlmIconComponent
 			node.initializer.elements.forEach((element) => {
 				if (ts.isIdentifier(element)) {
 					if (element.getText() === 'HlmIconModule' || element.getText() === 'HlmIconComponent') {

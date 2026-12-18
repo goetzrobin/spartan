@@ -28,7 +28,6 @@ export async function migrateDialogGenerator(tree: Tree, { skipFormat }: Migrate
 
 function replaceSelector(tree: Tree) {
 	visitFiles(tree, '.', (path) => {
-		// if this is not an html file or typescript file (inline templates) then skip
 		if (!path.endsWith('.html') && !path.endsWith('.ts')) {
 			return;
 		}

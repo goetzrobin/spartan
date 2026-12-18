@@ -29,7 +29,6 @@ export function getVariableNameFromFilename(filename: string, primitiveName: str
 			if (index === 0) {
 				return part.toLowerCase();
 			}
-			// Capitalize the first letter and append the rest of the string
 			return part.charAt(0).toUpperCase() + part.slice(1);
 		})
 		.join('');

@@ -15,7 +15,6 @@ function replaceSelector(tree: Tree) {
 	// if the element is `<brn-radio hlm` then we need to replace it with `<hlm-radio`
 	// we also need to replace the closing tag `</brn-radio>` with `</hlm-radio>`
 	visitFiles(tree, '.', (path) => {
-		// if this is not an html file or typescript file (inline templates) then skip
 		if (!path.endsWith('.html') && !path.endsWith('.ts')) {
 			return;
 		}
@@ -39,7 +38,6 @@ function replaceBrnRadioHlm(input) {
 	return input
 		.split(/(?=<)/)
 		.map((tag) => {
-			// Skip if not a brn-radio tag
 			if (!tag.startsWith('<brn-radio')) {
 				return tag;
 			}

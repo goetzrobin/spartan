@@ -20,14 +20,12 @@ async function createGeneratorFromHlmLibrary(
 ) {
 	const supportedUILibsJsonPath = path.join(outputDir, 'supported-ui-libraries.json');
 
-	// delete the current generator if it exists
 	const generatorPath = path.join(outputDir, 'libs', entrypoint);
 
 	if (tree.exists(generatorPath)) {
 		recursivelyDelete(tree, generatorPath);
 	}
 
-	// detect the peer dependencies of the entrypoint
 	const peerDependencies = getPeerDependencies(tree, entrypoint);
 
 	const srcPath = path.join('libs/helm', entrypoint, 'src');
@@ -43,7 +41,6 @@ export async function hlmCliNxGeneratorGenerator(tree: Tree, options: HlmToCliGe
 	// empty the output json file - this ensures that we don't include any old entries
 	writeJson(tree, path.join(outputDir, 'supported-ui-libraries.json'), {});
 
-	// get all the entrypoints within the helm library
 	const entrypoints = getEntrypoints(tree);
 
 	for (const entrypoint of entrypoints) {
