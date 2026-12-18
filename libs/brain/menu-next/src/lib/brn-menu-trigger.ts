@@ -17,7 +17,7 @@ import { BrnPopoverIds, type BrnPressAction, type BrnTriggerId, brnPhysicalSide 
 import {
 	type BrnMenuTriggerRegistration,
 	brnMenuTriggerRegisteredId,
-	brnPointerInput,
+	brnMenuPressInput,
 	brnRegisterMenuTrigger,
 	brnRenameMenuTrigger,
 	brnUnregisterMenuTrigger,
@@ -56,7 +56,7 @@ export class BrnMenuTrigger implements OnChanges, OnInit, OnDestroy {
 	private readonly _generatedId = inject(BrnPopoverIds).next('menu-trigger');
 	private readonly _registration = signal<BrnMenuTriggerRegistration>({ kind: 'unregistered' });
 	private readonly _registered = computed<BrnTriggerId | null>(() => brnMenuTriggerRegisteredId(this._registration()));
-	private _lastPointer: BrnPointerType = 'mouse';
+	private _lastPointer: BrnPointerType | 'keyboard' = 'mouse';
 
 	protected readonly _native = this._element instanceof HTMLButtonElement;
 	protected readonly _disabled = computed(() => this.disabled() || this._menu.disabled());
@@ -83,11 +83,11 @@ export class BrnMenuTrigger implements OnChanges, OnInit, OnDestroy {
 	}
 
 	protected onPointerDown(event: PointerEvent): void {
-		this._lastPointer = brnPointerInput(event);
+		this._lastPointer = brnMenuPressInput(event);
 	}
 
 	protected onClick(event: MouseEvent): void {
-		if (event.detail === 0) this._press('keyboard', 'first', 'activate', event);
+		if (event.detail === 0 || this._lastPointer === 'keyboard') this._press('keyboard', 'first', 'activate', event);
 		else this._press(this._lastPointer, null, 'activate', event);
 	}
 
@@ -118,9 +118,10 @@ export class BrnMenuTrigger implements OnChanges, OnInit, OnDestroy {
 	): void {
 		const trigger = this._registered();
 		if (trigger === null || this._disabled()) return;
-		this._menu.highlightOnOpen(this._menu.popover.isOpen() ? null : highlight);
+		const opening = !this._menu.popover.isOpen();
+		if (opening) this._menu.highlightOnOpen(highlight);
 		this._menu.readDirection();
 		this._menu.popover.send({ type: 'trigger-press', trigger, input, action }, cause);
-		this._menu.highlightAfterRender(this._injector);
+		if (opening) this._menu.highlightAfterRender(this._injector);
 	}
 }

@@ -6,6 +6,7 @@ import {
 	type BrnTriggerPress,
 	toBrnTriggerId,
 } from '@spartan-ng/brain/popover-next';
+import { brnMenuVirtualPress } from './model/brn-menu-navigation';
 
 export interface BrnMenuTriggerEntry {
 	readonly id: BrnTriggerId;
@@ -81,4 +82,8 @@ export function brnUnregisterMenuTrigger(registration: BrnMenuTriggerRegistratio
 export function brnPointerInput(event: PointerEvent): BrnPointerType {
 	if (event.pointerType === 'touch') return 'touch';
 	return event.pointerType === 'pen' ? 'pen' : 'mouse';
+}
+
+export function brnMenuPressInput(event: PointerEvent): BrnPointerType | 'keyboard' {
+	return brnMenuVirtualPress(event) ? 'keyboard' : brnPointerInput(event);
 }

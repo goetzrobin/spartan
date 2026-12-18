@@ -72,6 +72,22 @@ export function brnPointerMoved(event: { readonly movementX: number; readonly mo
 	return event.movementX !== 0 || event.movementY !== 0;
 }
 
+export interface BrnMenuPress {
+	readonly pointerType: string;
+	readonly width: number;
+	readonly height: number;
+	readonly pressure: number;
+	readonly detail: number;
+	readonly buttons: number;
+}
+
+export function brnMenuVirtualPress(press: BrnMenuPress): boolean {
+	if (press.width === 0 && press.height === 0) return true;
+	if (press.pressure !== 0 || press.detail !== 0) return false;
+	if (press.pointerType === 'mouse') return press.width === 1 && press.height === 1 && press.buttons === 0;
+	return press.pointerType === 'touch' && press.width < 1 && press.height < 1;
+}
+
 export function brnMenuNextFocusable(
 	focusable: readonly boolean[],
 	current: number,
