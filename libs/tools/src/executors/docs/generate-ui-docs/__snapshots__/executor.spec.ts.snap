@@ -6317,7 +6317,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "delay",
             "required": false,
-            "type": "number",
+            "type": "BrnMs",
           },
           {
             "name": "closeDelay",
@@ -8986,7 +8986,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "delay",
             "required": false,
-            "type": "number",
+            "type": "BrnMs",
           },
           {
             "name": "closeDelay",
@@ -9042,6 +9042,21 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "name": "type",
             "required": false,
             "type": "BrnNativeButtonType",
+          },
+          {
+            "name": "openOnHover",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "delay",
+            "required": false,
+            "type": "BrnMs",
+          },
+          {
+            "name": "closeDelay",
+            "required": false,
+            "type": "BrnMs",
           },
         ],
         "models": [],
@@ -11470,6 +11485,21 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "required": false,
             "type": "BrnNativeButtonType",
           },
+          {
+            "name": "openOnHover",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "delay",
+            "required": false,
+            "type": "BrnMs",
+          },
+          {
+            "name": "closeDelay",
+            "required": false,
+            "type": "BrnMs",
+          },
         ],
         "models": [],
         "outputs": [],
@@ -11587,7 +11617,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "delay",
             "required": false,
-            "type": "number",
+            "type": "BrnMs",
           },
           {
             "name": "closeDelay",
@@ -12276,7 +12306,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "delay",
             "required": false,
-            "type": "number",
+            "type": "BrnMs",
           },
           {
             "name": "closeDelay",

@@ -116,6 +116,7 @@ export function openState(
 		owner,
 		closeRequested: null,
 		entering,
+		inheritedInstant: null,
 		switchedFrom: null,
 		pendingTrigger: null,
 		modality: brnModality(context),

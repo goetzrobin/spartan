@@ -7,8 +7,10 @@ export function provideBrnPopoverInstantRule(rule: BrnInstantRule): Provider {
 	return { provide: BRN_POPOVER_INSTANT_RULE, useValue: rule };
 }
 
-export function injectBrnPopoverInstantRule(): BrnInstantRule {
-	const rule = inject(BRN_POPOVER_INSTANT_RULE, { optional: true });
+export function injectBrnPopoverInstantRule(
+	from: { readonly skipSelf: boolean } = { skipSelf: false },
+): BrnInstantRule {
+	const rule = inject(BRN_POPOVER_INSTANT_RULE, { optional: true, skipSelf: from.skipSelf });
 	if (rule === null) {
 		throw new Error(
 			'BrnPopover: no instant rule is provided. ' +

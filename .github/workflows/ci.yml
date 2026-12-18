@@ -187,6 +187,22 @@ jobs:
       - name: Test
         if: steps.changes.outputs.needed == 'true'
         run: pnpm nx affected -t test --parallel=3
+      - name: Show the failed brain tests
+        if: ${{ failure() && steps.changes.outputs.needed == 'true' }}
+        run: |
+          FILE=libs/brain/test-results/junit.xml
+          if [ -f "$FILE" ]; then
+            grep -B1 -A30 -E '<(failure|error)' "$FILE" | head -n 600 || echo "No failure is recorded in $FILE."
+          else
+            echo "$FILE was not written: the brain suite ended before its report."
+          fi
+      - name: Upload the brain test report
+        if: ${{ !cancelled() && steps.changes.outputs.needed == 'true' }}
+        uses: actions/upload-artifact@v5
+        with:
+          name: unit-brain-junit
+          path: libs/brain/test-results/junit.xml
+          if-no-files-found: ignore
 
   verify:
     needs: [commitlint, format-and-lint]

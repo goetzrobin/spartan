@@ -1,3 +1,4 @@
+import { brnInheritingEntry } from './brn-popover-initial';
 import { brnLeavesPending, brnUnhighlightsPending } from './brn-popover-leave';
 import type {
 	BrnPatienceAtOpen,
@@ -204,7 +205,8 @@ export function fromClosed(state: ClosedState, event: BrnStateEvent, context: Br
 		case 'parent-item-press': {
 			return forgetHover(state);
 		}
-		case 'trigger-unhighlighted': {
+		case 'trigger-unhighlighted':
+		case 'trigger-abandoned': {
 			return brnUnhighlightsPending(state.pendingOpen, event.trigger) ? forgetHover(state) : unchanged(state);
 		}
 		case 'trigger-removed':
@@ -239,7 +241,8 @@ export function fromClosed(state: ClosedState, event: BrnStateEvent, context: Br
 		case 'parts-settled-entering': {
 			if (context.controlled || state.openRequested === null) return unchanged(state);
 			const owner = brnSettledOwner(state.openRequested, event.trigger);
-			return openRequested(state, owner, context, event.type === 'parts-settled-entering');
+			if (event.type === 'parts-settled') return openRequested(state, owner, context, false);
+			return brnInheritingEntry(openRequested(state, owner, context, true), event.instant);
 		}
 		case 'content-removed':
 		case 'content-replaced': {
