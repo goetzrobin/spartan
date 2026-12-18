@@ -17,7 +17,8 @@ The brain has six parts named after Base UI's: `BrnScrollArea` (root), `BrnScrol
 (`src/lib/model/brn-scroll-area-model.ts`): `idle` or `dragging`, with the registered parts, the measured layout
 (hidden axes, thumb sizes, corner size, overflow distances and edges, thumb placements), hover, pointer type, the
 scrolling activity of each axis, whether scrolls count as the user's, and the suspended scroll snap. Every test
-here is a **browser** test, and every trace below without a status has a tagged test.
+here is a **browser** test, and every trace below without a status has a tagged test. Six traces are open (`gap`):
+`sa-4` to `sa-8` need a WebKit runner, `sa-95` needs an owner decision on a substitute.
 
 ## Differences
 
@@ -57,16 +58,16 @@ Where Base UI and 1.x disagree, Base UI wins. These are the places where the rew
 
 ### overflow CSS variables in WebKit
 
-1. `sa-4` **keeps the viewport overflow CSS variables out of the content subtree** (browser; not applicable)
-   WebKit only: upstream runs it under `skipIf(!platform.engine.webkit)` and our browser runner has Chromium only (`libs/brain/vite.config.mts`). We ship the same stylesheet (`sa-3`) and skip `CSS.registerProperty` where `@supports (-webkit-backdrop-filter:none)` matches, as Base UI does. Closing it by test needs a WebKit instance.
-2. `sa-5` **keeps a mask fade with var() fallbacks in nested viewports before hydration** (browser; not applicable)
-   WebKit only: upstream runs it under `skipIf(!platform.engine.webkit)` and our browser runner has Chromium only (`libs/brain/vite.config.mts`). We ship the same stylesheet (`sa-3`) and skip `CSS.registerProperty` where `@supports (-webkit-backdrop-filter:none)` matches, as Base UI does. Closing it by test needs a WebKit instance.
-3. `sa-6` **lets a stylesheet opt the content back in** (browser; not applicable)
-   WebKit only: upstream runs it under `skipIf(!platform.engine.webkit)` and our browser runner has Chromium only (`libs/brain/vite.config.mts`). We ship the same stylesheet (`sa-3`) and skip `CSS.registerProperty` where `@supports (-webkit-backdrop-filter:none)` matches, as Base UI does. Closing it by test needs a WebKit instance.
-4. `sa-7` **follows an inline opt-in as it is added and removed** (browser; not applicable)
-   WebKit only: upstream runs it under `skipIf(!platform.engine.webkit)` and our browser runner has Chromium only (`libs/brain/vite.config.mts`). We ship the same stylesheet (`sa-3`) and skip `CSS.registerProperty` where `@supports (-webkit-backdrop-filter:none)` matches, as Base UI does. Closing it by test needs a WebKit instance.
-5. `sa-8` **keeps the reset when the rendered element changes** (browser; not applicable)
-   WebKit only: upstream runs it under `skipIf(!platform.engine.webkit)` and our browser runner has Chromium only (`libs/brain/vite.config.mts`). We ship the same stylesheet (`sa-3`) and skip `CSS.registerProperty` where `@supports (-webkit-backdrop-filter:none)` matches, as Base UI does. Closing it by test needs a WebKit instance.
+1. `sa-4` **keeps the viewport overflow CSS variables out of the content subtree** (browser; gap)
+   Open: needs a WebKit browser. Upstream runs it only under `describe.skipIf(!platform.engine.webkit)` (`content/ScrollAreaContent.test.tsx:65`); our browser runner has Chromium only. One approved attempt, `pnpm exec playwright install webkit` with the pinned Playwright 1.65.1, downloaded `webkit-2388` but cannot launch it: "Host system is missing dependencies to run browsers" (libavif16, libwayland-server0, libmanette-0.2-0, libenchant-2-2, libsecret-1-0, libgles2 and more). The code ships Base UI's stylesheet (`sa-3`) and skips `CSS.registerProperty` where `@supports (-webkit-backdrop-filter:none)` matches, as Base UI does.
+2. `sa-5` **keeps a mask fade with var() fallbacks in nested viewports before hydration** (browser; gap)
+   Open: needs a WebKit browser. Upstream runs it only under `describe.skipIf(!platform.engine.webkit)` (`content/ScrollAreaContent.test.tsx:65`); our browser runner has Chromium only. One approved attempt, `pnpm exec playwright install webkit` with the pinned Playwright 1.65.1, downloaded `webkit-2388` but cannot launch it: "Host system is missing dependencies to run browsers" (libavif16, libwayland-server0, libmanette-0.2-0, libenchant-2-2, libsecret-1-0, libgles2 and more). The code ships Base UI's stylesheet (`sa-3`) and skips `CSS.registerProperty` where `@supports (-webkit-backdrop-filter:none)` matches, as Base UI does.
+3. `sa-6` **lets a stylesheet opt the content back in** (browser; gap)
+   Open: needs a WebKit browser. Upstream runs it only under `describe.skipIf(!platform.engine.webkit)` (`content/ScrollAreaContent.test.tsx:65`); our browser runner has Chromium only. One approved attempt, `pnpm exec playwright install webkit` with the pinned Playwright 1.65.1, downloaded `webkit-2388` but cannot launch it: "Host system is missing dependencies to run browsers" (libavif16, libwayland-server0, libmanette-0.2-0, libenchant-2-2, libsecret-1-0, libgles2 and more). The code ships Base UI's stylesheet (`sa-3`) and skips `CSS.registerProperty` where `@supports (-webkit-backdrop-filter:none)` matches, as Base UI does.
+4. `sa-7` **follows an inline opt-in as it is added and removed** (browser; gap)
+   Open: needs a WebKit browser. Upstream runs it only under `describe.skipIf(!platform.engine.webkit)` (`content/ScrollAreaContent.test.tsx:65`); our browser runner has Chromium only. One approved attempt, `pnpm exec playwright install webkit` with the pinned Playwright 1.65.1, downloaded `webkit-2388` but cannot launch it: "Host system is missing dependencies to run browsers" (libavif16, libwayland-server0, libmanette-0.2-0, libenchant-2-2, libsecret-1-0, libgles2 and more). The code ships Base UI's stylesheet (`sa-3`) and skips `CSS.registerProperty` where `@supports (-webkit-backdrop-filter:none)` matches, as Base UI does.
+5. `sa-8` **keeps the reset when the rendered element changes** (browser; gap)
+   Open: needs a WebKit browser. Upstream runs it only under `describe.skipIf(!platform.engine.webkit)` (`content/ScrollAreaContent.test.tsx:65`); our browser runner has Chromium only. One approved attempt, `pnpm exec playwright install webkit` with the pinned Playwright 1.65.1, downloaded `webkit-2388` but cannot launch it: "Host system is missing dependencies to run browsers" (libavif16, libwayland-server0, libmanette-0.2-0, libenchant-2-2, libsecret-1-0, libgles2 and more). The code ships Base UI's stylesheet (`sa-3`) and skips `CSS.registerProperty` where `@supports (-webkit-backdrop-filter:none)` matches, as Base UI does.
 
 ## corner/ScrollAreaCorner.test.tsx
 
@@ -211,8 +212,8 @@ Where Base UI and 1.x disagree, Base UI wins. These are the places where the rew
 
 ### subtree animations
 
-1. `sa-95` **releases a completed animation target while another animation is paused** (browser; not applicable)
-   Ported and run: it fails for a reason outside the scroll area. Under the Angular vite plugin that compiles our specs, even a plain detached `<div>` with no reference is never collected (control case, same test, no scroll area), so garbage collection cannot be observed here. With the plugin off, the finished target is collected. The runner keeps no animation: it maps each to `finished.then(() => undefined)` and keeps only those promises.
+1. `sa-95` **releases a completed animation target while another animation is paused** (browser; gap)
+   Open, a question for the owner. Upstream (`viewport/ScrollAreaViewport.test.tsx:107-158`) animates two children, finishes one, removes it, forces garbage collection over CDP (`:155`) and asserts the removed target is collected (`:157`) and the other animation is still paused (`:158`). It cannot be observed here: under the Angular vite plugin that compiles our specs, even a plain detached `<div>` with no reference is never collected (control case, no scroll area); with the plugin off the target is collected. Faithful substitute to decide on: a spec compiled without the Angular plugin that runs only the runner's animation wait (`brnScrollAreaFiniteSubtreeAnimations` and the `Promise.allSettled` continuation) against real animations and checks collection, or an assertion that the runner keeps no `Animation` reference.
 2. `sa-96` **recomputes overflow after a subtree animation finishes with %s** (browser)
 3. `sa-97` **ignores an animation finishing after its viewport unmounts** (browser)
 
