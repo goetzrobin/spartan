@@ -14,7 +14,6 @@ export interface BrnScrollAreaSize {
 export interface BrnScrollAreaHidden {
 	readonly horizontal: boolean;
 	readonly vertical: boolean;
-	readonly corner: boolean;
 }
 
 export interface BrnScrollAreaEdges {
@@ -84,7 +83,6 @@ export interface BrnScrollAreaShared<Part> {
 	readonly hidden: BrnScrollAreaHidden;
 	readonly thumbSize: BrnScrollAreaSize;
 	readonly cornerSize: BrnScrollAreaSize;
-	readonly edges: BrnScrollAreaEdges;
 	readonly overflow: BrnScrollAreaOverflow;
 	readonly placements: BrnScrollAreaPair<BrnScrollAreaThumbPlacement>;
 	readonly position: BrnScrollAreaPosition;
@@ -111,7 +109,6 @@ export type BrnScrollAreaLive<Part> = BrnScrollAreaPhase & BrnScrollAreaShared<P
 export type BrnScrollAreaState<Part> = BrnScrollAreaLive<Part> | { readonly kind: 'destroyed' };
 
 export interface BrnScrollAreaContext {
-	readonly threshold: BrnScrollAreaThreshold;
 	readonly scrollTimeout: BrnMs;
 	readonly scrollEndDelay: BrnMs;
 	readonly animationsDelay: BrnMs;
@@ -193,7 +190,6 @@ export type BrnScrollAreaEvent<Part, Source> =
 			readonly scrollbar: Part;
 	  }
 	| { readonly type: 'thumb-detached'; readonly part: Part }
-	| { readonly type: 'threshold-changed' }
 	| { readonly type: 'measured'; readonly measurement: BrnScrollAreaMeasurement }
 	| { readonly type: 'scrolled'; readonly measurement: BrnScrollAreaMeasurement }
 	| { readonly type: 'gesture-scrolled'; readonly position: BrnScrollAreaPosition }
@@ -284,10 +280,9 @@ export function brnInitialScrollAreaState<Part>(): BrnScrollAreaLive<Part> {
 			thumbs: { horizontal: null, vertical: null },
 		},
 		layout: 'unmeasured',
-		hidden: { horizontal: true, vertical: true, corner: true },
+		hidden: { horizontal: true, vertical: true },
 		thumbSize: zero,
 		cornerSize: zero,
-		edges: BRN_SCROLL_AREA_NO_EDGES,
 		overflow: { kind: 'unset' },
 		placements: { horizontal: { kind: 'unplaced' }, vertical: { kind: 'unplaced' } },
 		position: { x: BRN_SCROLL_AREA_ZERO, y: BRN_SCROLL_AREA_ZERO },

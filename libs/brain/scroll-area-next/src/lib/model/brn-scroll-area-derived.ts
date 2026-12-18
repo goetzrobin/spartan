@@ -1,4 +1,5 @@
 import type { BrnOrientation } from '@spartan-ng/brain/core';
+import { brnScrollAreaCornerHidden } from './brn-scroll-area-geometry';
 import type {
 	BrnScrollAreaEdges,
 	BrnScrollAreaHidden,
@@ -6,6 +7,7 @@ import type {
 	BrnScrollAreaOverflow,
 	BrnScrollAreaSize,
 	BrnScrollAreaState,
+	BrnScrollAreaThreshold,
 	BrnScrollAreaThumbPlacement,
 } from './brn-scroll-area-model';
 import { BRN_SCROLL_AREA_NO_EDGES, brnInitialScrollAreaState } from './brn-scroll-area-model';
@@ -28,8 +30,19 @@ export function brnScrollAreaHidden<Part>(state: BrnScrollAreaState<Part>): BrnS
 	return liveOf(state).hidden;
 }
 
-export function brnScrollAreaEdges<Part>(state: BrnScrollAreaState<Part>): BrnScrollAreaEdges {
-	return state.kind === 'destroyed' ? BRN_SCROLL_AREA_NO_EDGES : state.edges;
+export function brnScrollAreaEdges<Part>(
+	state: BrnScrollAreaState<Part>,
+	threshold: BrnScrollAreaThreshold,
+): BrnScrollAreaEdges {
+	const overflow = brnScrollAreaOverflow(state);
+	if (overflow.kind === 'unset') return BRN_SCROLL_AREA_NO_EDGES;
+	const hidden = brnScrollAreaHidden(state);
+	return {
+		xStart: !hidden.horizontal && overflow.xStart > threshold.xStart,
+		xEnd: !hidden.horizontal && overflow.xEnd > threshold.xEnd,
+		yStart: !hidden.vertical && overflow.yStart > threshold.yStart,
+		yEnd: !hidden.vertical && overflow.yEnd > threshold.yEnd,
+	};
 }
 
 export function brnScrollAreaHovering<Part>(state: BrnScrollAreaState<Part>): boolean {
@@ -71,7 +84,7 @@ export function brnScrollAreaScrollbarRendered<Part>(
 }
 
 export function brnScrollAreaCornerRendered<Part>(state: BrnScrollAreaState<Part>): boolean {
-	return !brnScrollAreaHidden(state).corner;
+	return !brnScrollAreaCornerHidden(brnScrollAreaHidden(state));
 }
 
 export function brnScrollAreaFocusable<Part>(state: BrnScrollAreaState<Part>): boolean {

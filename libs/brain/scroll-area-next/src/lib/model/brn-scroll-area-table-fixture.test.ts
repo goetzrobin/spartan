@@ -19,7 +19,6 @@ export type TestLive = BrnScrollAreaLive<Part>;
 export type TestEvent = BrnScrollAreaEvent<Part, Source>;
 
 export const context: BrnScrollAreaContext = {
-	threshold: { xStart: brnPx(0), xEnd: brnPx(0), yStart: brnPx(0), yEnd: brnPx(0) },
 	scrollTimeout: brnMs(500),
 	scrollEndDelay: brnMs(100),
 	animationsDelay: brnMs(0),
@@ -131,7 +130,6 @@ export const columns = {
 	'thumb-attached': { type: 'thumb-attached', orientation: 'vertical', part: 'tz', scrollbar: 'sy' },
 	'thumb-detached': { type: 'thumb-detached', part: 'ty' },
 	'thumb-detached/unknown': { type: 'thumb-detached', part: 'zz' },
-	'threshold-changed': { type: 'threshold-changed' },
 	measured: { type: 'measured', measurement: measurement(viewport({ scrollTop: 400, scrollLeft: 400 })) },
 	'measured/empty': { type: 'measured', measurement: measurement(viewport({ scrollHeight: 0 })) },
 	'measured/fits': { type: 'measured', measurement: measurement(viewport({ scrollHeight: 100, scrollWidth: 100 })) },

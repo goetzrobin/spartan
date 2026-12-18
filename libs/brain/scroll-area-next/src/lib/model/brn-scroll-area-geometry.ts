@@ -91,11 +91,15 @@ export function brnScrollAreaHiddenOf(measurement: BrnScrollAreaMeasurement): Br
 	if (viewport === null) return null;
 	const vertical = viewport.clientHeight >= viewport.scrollHeight;
 	const horizontal = viewport.clientWidth >= viewport.scrollWidth;
-	return { horizontal, vertical, corner: vertical || horizontal };
+	return { horizontal, vertical };
+}
+
+export function brnScrollAreaCornerHidden(hidden: BrnScrollAreaHidden): boolean {
+	return hidden.horizontal || hidden.vertical;
 }
 
 export function brnScrollAreaSameHidden(a: BrnScrollAreaHidden, b: BrnScrollAreaHidden): boolean {
-	return a.horizontal === b.horizontal && a.vertical === b.vertical && a.corner === b.corner;
+	return a.horizontal === b.horizontal && a.vertical === b.vertical;
 }
 
 export function brnScrollAreaIsRtl(direction: BrnTextDirection): boolean {
@@ -111,8 +115,9 @@ export function brnScrollAreaMeasured<Part>(
 	const hidden = brnScrollAreaHiddenOf(measurement);
 	if (viewport === null || hidden === null) return state;
 	if (viewport.scrollHeight === 0 || viewport.scrollWidth === 0) return { ...state, layout: 'measured' };
-	const cornerWidth = hidden.corner ? 0 : (measurement.axes.vertical?.track.thickness ?? 0);
-	const cornerHeight = hidden.corner ? 0 : (measurement.axes.horizontal?.track.thickness ?? 0);
+	const cornerHidden = brnScrollAreaCornerHidden(hidden);
+	const cornerWidth = cornerHidden ? 0 : (measurement.axes.vertical?.track.thickness ?? 0);
+	const cornerHeight = cornerHidden ? 0 : (measurement.axes.horizontal?.track.thickness ?? 0);
 	const unsized = state.cornerSize.width === 0 && state.cornerSize.height === 0;
 	const shared = { minThumbSize: context.minThumbSize };
 	const vertical = brnScrollAreaAxis({
@@ -137,8 +142,7 @@ export function brnScrollAreaMeasured<Part>(
 		cornerOffset: brnScrollAreaPixels(unsized ? cornerWidth : 0),
 		previous: state.placements.horizontal,
 	});
-	const threshold = context.threshold;
-	const cornerRendered = state.parts.corner !== null && !state.hidden.corner;
+	const cornerRendered = state.parts.corner !== null && !brnScrollAreaCornerHidden(state.hidden);
 	return {
 		...state,
 		layout: 'measured',
@@ -154,12 +158,6 @@ export function brnScrollAreaMeasured<Part>(
 			yStart: vertical.fromStart,
 			yEnd: vertical.fromEnd,
 		},
-		edges: {
-			xStart: !hidden.horizontal && horizontal.fromStart > threshold.xStart,
-			xEnd: !hidden.horizontal && horizontal.fromEnd > threshold.xEnd,
-			yStart: !hidden.vertical && vertical.fromStart > threshold.yStart,
-			yEnd: !hidden.vertical && vertical.fromEnd > threshold.yEnd,
-		},
 		placements: { horizontal: horizontal.placement, vertical: vertical.placement },
 	};
 }
@@ -171,7 +169,6 @@ export function brnScrollAreaShared<Part>(state: BrnScrollAreaLive<Part>): BrnSc
 		hidden: state.hidden,
 		thumbSize: state.thumbSize,
 		cornerSize: state.cornerSize,
-		edges: state.edges,
 		overflow: state.overflow,
 		placements: state.placements,
 		position: state.position,

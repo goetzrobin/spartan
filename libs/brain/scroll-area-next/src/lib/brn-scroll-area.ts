@@ -9,8 +9,6 @@ import {
 	Injector,
 	input,
 	NgZone,
-	type OnChanges,
-	type SimpleChanges,
 	untracked,
 } from '@angular/core';
 import { BrnIds, brnProgram, BrnTimeExecutor } from '@spartan-ng/brain/core';
@@ -74,7 +72,7 @@ import { nextBrnScrollAreaState } from './model/brn-scroll-area-steps';
 		'(pointerleave)': '_pointerLeft()',
 	},
 })
-export class BrnScrollArea implements OnChanges {
+export class BrnScrollArea {
 	private readonly _destroyRef = inject(DestroyRef);
 	protected readonly _teardown = this._destroyRef.onDestroy(() => this._program.send({ type: 'destroyed' }));
 	private readonly _injector = inject(Injector);
@@ -128,19 +126,13 @@ export class BrnScrollArea implements OnChanges {
 	public readonly scrollingX = computed(() => brnScrollAreaScrolling(this.machine(), 'horizontal'));
 	public readonly scrollingY = computed(() => brnScrollAreaScrolling(this.machine(), 'vertical'));
 	public readonly hidden = computed(() => brnScrollAreaHidden(this.machine()));
-	public readonly edges = computed(() => brnScrollAreaEdges(this.machine()));
+	public readonly edges = computed(() => brnScrollAreaEdges(this.machine(), this._threshold()));
 	public readonly hovering = computed(() => brnScrollAreaHovering(this.machine()));
 	public readonly measured = computed(() => brnScrollAreaMeasuredOnce(this.machine()));
 	public readonly cornerSize = computed(() => brnScrollAreaCornerSize(this.machine()));
 
 	constructor() {
 		brnInstallScrollAreaStyles(inject(DOCUMENT), inject(CSP_NONCE, { optional: true }));
-	}
-
-	ngOnChanges(changes: SimpleChanges<BrnScrollArea>): void {
-		if (changes.overflowEdgeThreshold !== undefined && !changes.overflowEdgeThreshold.firstChange) {
-			this._program.send({ type: 'threshold-changed' });
-		}
 	}
 
 	public measure(): BrnScrollAreaMeasurement {
@@ -165,7 +157,6 @@ export class BrnScrollArea implements OnChanges {
 
 	private _context(): BrnScrollAreaContext {
 		return {
-			threshold: this._threshold(),
 			scrollTimeout: BRN_SCROLL_AREA_SCROLL_TIMEOUT,
 			scrollEndDelay: BRN_SCROLL_AREA_SCROLL_END_DELAY,
 			animationsDelay: BRN_SCROLL_AREA_ANIMATIONS_DELAY,

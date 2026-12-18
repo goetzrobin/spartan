@@ -83,9 +83,6 @@ function live<Part, Source>(
 		case 'thumb-detached': {
 			return brnScrollAreaThumbDetached(state, event.part);
 		}
-		case 'threshold-changed': {
-			return { state, commands: [{ type: 'measure', timing: 'after-render' }] };
-		}
 		case 'measured': {
 			return laidOut(state, event.measurement, context);
 		}
