@@ -42,6 +42,31 @@ class OpenMenuHost {}
 				<button brnMenuItem>Item</button>
 				<ng-container brnSubmenu [defaultOpen]="true">
 					<button brnSubmenuTrigger data-testid="submenu-trigger">Submenu</button>
+					@if (showPopup()) {
+						<div brnMenuPopup *brnMenuPortal data-testid="submenu-popup">
+							<button brnMenuItem>Sub item</button>
+						</div>
+					}
+				</ng-container>
+			</div>
+		</div>
+	`,
+})
+class SubmenuHost {
+	public readonly menuDefault = signal(false);
+	public readonly showPopup = signal(true);
+}
+
+@Component({
+	imports: [BrnMenuImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div brnMenu keepMounted>
+			<button brnMenuTrigger data-testid="trigger">Trigger</button>
+			<div brnMenuPopup *brnMenuPortal data-testid="menu-popup">
+				<button brnMenuItem>Item</button>
+				<ng-container brnSubmenu [defaultOpen]="true">
+					<button brnSubmenuTrigger data-testid="submenu-trigger">Submenu</button>
 					<div brnMenuPopup *brnMenuPortal data-testid="submenu-popup">
 						<button brnMenuItem>Sub item</button>
 					</div>
@@ -50,9 +75,7 @@ class OpenMenuHost {}
 		</div>
 	`,
 })
-class SubmenuHost {
-	public readonly menuDefault = signal(false);
-}
+class KeptParentHost {}
 
 describe('BrnMenu popup open from the start', () => {
 	let fixture: ComponentFixture<unknown>;
@@ -70,6 +93,11 @@ describe('BrnMenu popup open from the start', () => {
 		setup(created.componentInstance);
 		await settle(created);
 		return created.componentInstance;
+	}
+
+	async function openWithKeyboard(): Promise<void> {
+		get('trigger').focus();
+		await userEvent.keyboard('{Enter}');
 	}
 
 	afterEach(() => {
@@ -107,5 +135,47 @@ describe('BrnMenu popup open from the start', () => {
 
 		expect(menu.seen()).toBe(false);
 		expect(submenu.seen()).toBe(false);
+	});
+
+	it('does not play the enter transition for a submenu when the parent popup is kept mounted [menu-449]', async () => {
+		const style = document.createElement('style');
+		style.textContent = '[data-anchor-hidden] { visibility: hidden; }';
+		document.head.append(style);
+		try {
+			const submenu = startingStyle('submenu-popup');
+			await create(KeptParentHost);
+
+			await userEvent.click(get('trigger'));
+
+			await until(fixture, () => expect(get('menu-popup').checkVisibility()).toBe(true));
+			await wait(100);
+
+			expect(submenu.seen()).toBe(false);
+		} finally {
+			style.remove();
+		}
+	});
+
+	it('plays the enter transition for a submenu whose parent opened instantly [menu-451]', async () => {
+		const submenu = startingStyle('submenu-popup');
+		await create(SubmenuHost);
+
+		await openWithKeyboard();
+
+		await until(fixture, () => expect(find('submenu-popup')).not.toBeNull());
+		await until(fixture, () => expect(submenu.seen()).toBe(true));
+	});
+
+	it('clears the inherited instant type when the popup is not initially rendered [menu-456]', async () => {
+		const host = await create(SubmenuHost, (h) => h.showPopup.set(false));
+
+		await openWithKeyboard();
+
+		await until(fixture, () => expect(get('menu-popup').getAttribute('data-instant')).toBe('click'));
+		await wait(100);
+
+		host.showPopup.set(true);
+		await until(fixture, () => expect(find('submenu-popup')).not.toBeNull());
+		expect(get('submenu-popup').hasAttribute('data-instant')).toBe(false);
 	});
 });
