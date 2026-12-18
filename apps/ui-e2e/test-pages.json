@@ -1080,6 +1080,13 @@
 			"args": []
 		},
 		{
+			"id": "dropdown-menu-next--detached-trigger",
+			"route": "/test/dropdown-menu-next/detached-trigger",
+			"source": "apps/ui-stories/stories/dropdown-menu-next.stories.ts",
+			"story": "DetachedTrigger",
+			"args": []
+		},
+		{
 			"id": "dropdown-menu-next--in-dialog",
 			"route": "/test/dropdown-menu-next/in-dialog",
 			"source": "apps/ui-stories/stories/dropdown-menu-next.stories.ts",
@@ -1105,6 +1112,13 @@
 			"route": "/test/dropdown-menu-next/submenu",
 			"source": "apps/ui-stories/stories/dropdown-menu-next.stories.ts",
 			"story": "Submenu",
+			"args": []
+		},
+		{
+			"id": "dropdown-menu-next--triggers-with-payloads",
+			"route": "/test/dropdown-menu-next/triggers-with-payloads",
+			"source": "apps/ui-stories/stories/dropdown-menu-next.stories.ts",
+			"story": "TriggersWithPayloads",
 			"args": []
 		},
 		{

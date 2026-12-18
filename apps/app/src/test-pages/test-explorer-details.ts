@@ -538,6 +538,14 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 		},
 		args: [],
 	},
+	'dropdown-menu-next/detached-trigger': {
+		description: 'A trigger outside the menu opens it through a handle.',
+		notes: {
+			try: 'Press Edit document, which sits outside the menu, then pick an item or press Escape.',
+			expect: 'The menu opens below the detached trigger and Escape returns focus to it.',
+		},
+		args: [],
+	},
 	'dropdown-menu-next/in-dialog': {
 		description: 'A menu opened from inside a modal dialog. Escape closes the menu first, then the dialog.',
 		notes: {
@@ -569,6 +577,14 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 			try: 'Press Team and rest the pointer on Invite users, move into the submenu, then click Email.',
 			expect:
 				'The submenu opens on hover beside its item, stays open on the way to it, and an item in it closes the whole menu.',
+		},
+		args: [],
+	},
+	'dropdown-menu-next/triggers-with-payloads': {
+		description: 'Several triggers share one menu through a handle; each passes its own payload to the content.',
+		notes: {
+			try: 'Press Alice, then Bob, then Carol while the menu is open.',
+			expect: 'One menu moves to the pressed trigger and its label names the person of that trigger.',
 		},
 		args: [],
 	},

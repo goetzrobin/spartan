@@ -355,7 +355,9 @@
 				"dropdown-menu-next--submenu",
 				"dropdown-menu-next--nested-submenus",
 				"dropdown-menu-next--right-to-left",
-				"dropdown-menu-next--in-dialog"
+				"dropdown-menu-next--in-dialog",
+				"dropdown-menu-next--detached-trigger",
+				"dropdown-menu-next--triggers-with-payloads"
 			],
 			"skipped": []
 		},
@@ -999,5 +1001,5 @@
 			"skipped": []
 		}
 	},
-	"totals": { "files": 96, "pages": 461, "skippedStories": 0, "skippedFiles": 0 }
+	"totals": { "files": 96, "pages": 463, "skippedStories": 0, "skippedFiles": 0 }
 }
