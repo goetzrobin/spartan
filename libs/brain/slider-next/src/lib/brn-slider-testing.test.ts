@@ -107,7 +107,6 @@ export function valueNow(index = 0, root: ParentNode = document): number {
 	return Number(thumbInput(index, root).getAttribute('aria-valuenow'));
 }
 
-
 export function x(offset: number, root: ParentNode = document): { x: number; y: number } {
 	const rect = control(root).getBoundingClientRect();
 	return { x: rect.left + offset, y: rect.top + rect.height / 2 };
