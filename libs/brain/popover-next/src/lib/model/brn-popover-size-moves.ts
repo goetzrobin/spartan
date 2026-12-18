@@ -164,6 +164,18 @@ function headsTo(sizing: BrnPopoverSizingOf<'remeasuring'>, natural: BrnPopoverS
 	}
 }
 
+function staysReleased(sizing: BrnPopoverSizingOf<'remeasuring'>, natural: BrnPopoverSizeBox): boolean {
+	switch (sizing.popup) {
+		case 'released': {
+			return brnPopoverSizeIsSame(sizing.from, natural);
+		}
+		case 'fixed':
+		case 'pinned': {
+			return false;
+		}
+	}
+}
+
 export function firstMeasured(
 	state: BrnPopoverSizeState,
 	sizing: BrnPopoverSizingOf<'unmeasured'>,
@@ -185,6 +197,7 @@ export function remeasured(
 	if (keepsPrevious(event.natural, context)) {
 		return become(state, { kind: 'kept', size: sizing.from }, [fixed(sizing.from, sizing.from)]);
 	}
+	if (staysReleased(sizing, event.natural)) return become(state, { kind: 'auto', size: sizing.from });
 	if (headsTo(sizing, event.natural)) {
 		return become(state, { kind: 'pinned', size: sizing.from, run: sizing.run }, [
 			fixed(sizing.from, sizing.from),
