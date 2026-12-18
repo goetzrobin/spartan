@@ -511,25 +511,37 @@ class RemovableSubmenuHost {
 }
 
 describe('BrnSubmenu removed from its menu', () => {
-	it('is no longer told about its parent once it is destroyed [menu-107, menu-749]', async () => {
-		const fixture = TestBed.createComponent(RemovableSubmenuHost);
-		await settle(fixture);
-		await userEvent.click(get('trigger'));
-		await settle(fixture);
-		const state = getDebugNode(get('recent'))?.injector.get(BrnMenuStore);
-		if (state === undefined) throw new Error('no submenu state');
-		const closed = vi.spyOn(state.popover, 'send');
-		get('new').focus();
-		await settle(fixture);
-		expect(closed).toHaveBeenCalledWith(expect.objectContaining({ type: 'trigger-unhighlighted' }));
-		closed.mockClear();
-		fixture.componentInstance.withSubmenu.set(false);
-		await settle(fixture);
-		expect(find('recent')).toBeNull();
-		get('save').focus();
-		await settle(fixture);
-		expect(closed).not.toHaveBeenCalledWith(expect.objectContaining({ type: 'trigger-unhighlighted' }));
-		expect(state.parent?.popover.nesting.hasChildren()).toBe(false);
-		fixture.destroy();
-	});
+	const closers: readonly (readonly [string, (fixture: ComponentFixture<RemovableSubmenuHost>) => void])[] = [
+		['an item press', () => get('save').click()],
+		['api.close()', (fixture) => fixture.debugElement.query(By.directive(BrnMenu)).injector.get(BrnMenu).api.close()],
+	];
+
+	it.each(closers)(
+		'is no longer told about its parent once it is destroyed, on a sibling highlight and on %s [menu-107, menu-749]',
+		async (_name, closeParent) => {
+			const fixture = TestBed.createComponent(RemovableSubmenuHost);
+			await settle(fixture);
+			await userEvent.click(get('trigger'));
+			await settle(fixture);
+			const state = getDebugNode(get('recent'))?.injector.get(BrnMenuStore);
+			if (state === undefined) throw new Error('no submenu state');
+			const sent = vi.spyOn(state.popover, 'send');
+			get('new').focus();
+			await settle(fixture);
+			expect(sent).toHaveBeenCalledWith(expect.objectContaining({ type: 'trigger-unhighlighted' }));
+			fixture.componentInstance.withSubmenu.set(false);
+			await settle(fixture);
+			expect(find('recent')).toBeNull();
+			sent.mockClear();
+			get('save').focus();
+			await settle(fixture);
+			expect(sent).not.toHaveBeenCalled();
+			closeParent(fixture);
+			await settle(fixture, 30);
+			expect(find('menu')).toBeNull();
+			expect(sent).not.toHaveBeenCalled();
+			expect(state.parent?.popover.nesting.hasChildren()).toBe(false);
+			fixture.destroy();
+		},
+	);
 });
