@@ -67,6 +67,11 @@ export function brnSafePolygon(
 	}
 }
 
+export function brnPointNearBox(point: BrnPoint, box: BrnBox, reach: number): boolean {
+	const insideX = point.x >= box.left - reach && point.x <= box.right + reach;
+	return insideX && point.y >= box.top - reach && point.y <= box.bottom + reach;
+}
+
 export function brnPointInPolygon(point: BrnPoint, polygon: readonly BrnPoint[]): boolean {
 	let inside = false;
 	for (const [index, a] of polygon.entries()) {

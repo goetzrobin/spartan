@@ -28,6 +28,7 @@ export interface BrnMenuItemKind {
 	readonly submenu: BrnMenuStore | null;
 	groupDisabled(): boolean;
 	unhighlighted(): void;
+	abandoned(): void;
 }
 
 export const BRN_MENU_ITEM_KIND = new InjectionToken<BrnMenuItemKind>('BrnMenuItemKind');
@@ -38,6 +39,7 @@ export const BRN_MENU_PLAIN_ITEM: BrnMenuItemKind = {
 	submenu: null,
 	groupDisabled: () => false,
 	unhighlighted: () => undefined,
+	abandoned: () => undefined,
 };
 
 export type BrnMenuChangeReason = 'item-press';
@@ -120,6 +122,10 @@ export class BrnMenuItem implements OnDestroy {
 		unhighlighted: () => {
 			this._kind.unhighlighted();
 		},
+		abandoned: () => {
+			this._kind.abandoned();
+		},
+		landed: () => this.element.matches(':hover') || (this._kind.submenu?.hovered() ?? false),
 	};
 	public readonly highlighted = computed(() => this.menu.highlighted() === this.ref);
 	protected readonly _tabbable = computed(() => this.highlighted() || this._submenuOpen());

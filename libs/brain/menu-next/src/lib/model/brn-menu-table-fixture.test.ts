@@ -1,4 +1,4 @@
-import { brnMs } from '@spartan-ng/brain/core';
+import { brnMs, brnPx } from '@spartan-ng/brain/core';
 import {
 	type BrnMenuCommand,
 	type BrnMenuContext,
@@ -19,6 +19,8 @@ export const context: BrnMenuContext = {
 	skipDisabled: false,
 	disabled: false,
 	graceRestMs: brnMs(100),
+	graceIdleMs: brnMs(150),
+	graceRowReach: brnPx(8),
 };
 
 export const ENTRIES: readonly BrnMenuEntry<Item>[] = [
@@ -37,6 +39,8 @@ export const SUBMENU_BOX = { left: 100, top: 0, right: 200, bottom: 200 };
 export const EXIT = { x: 100, y: 50 };
 export const INSIDE = { x: 150, y: 50 };
 export const OUTSIDE = { x: 50, y: 10 };
+export const BESIDE_ROW = { x: 104, y: 50 };
+export const ROWS = [TRIGGER_BOX];
 
 export function after(...sent: TestEvent[]): TestState {
 	let state = brnInitialMenuState<Item>();
@@ -52,11 +56,12 @@ const browsing: TestEvent[] = [
 	rendered,
 	{ type: 'item-focused', item: 'c' },
 ];
-const armed: TestEvent[] = [
+const idling: TestEvent[] = [
 	...browsing,
-	{ type: 'trigger-pointer-left', exit: EXIT, from: TRIGGER_BOX, to: SUBMENU_BOX },
+	{ type: 'trigger-pointer-left', item: 'c', toSubmenu: false, exit: EXIT, from: TRIGGER_BOX, to: SUBMENU_BOX },
 ];
-const resting: TestEvent[] = [...armed, { type: 'pointer-moved', point: INSIDE, item: 'a' }];
+const armed: TestEvent[] = [...idling, { type: 'popup-pointer-moved', point: BESIDE_ROW, rows: ROWS }];
+const resting: TestEvent[] = [...idling, { type: 'pointer-moved', point: INSIDE, item: 'a' }];
 
 export const starts = {
 	idle: after(...registered),
@@ -70,6 +75,7 @@ export const starts = {
 	),
 	'browsing/none/entered': after(...registered, { type: 'opening', highlight: 'first' }, rendered),
 	'browsing/none': after(...browsing),
+	'browsing/idling': after(...idling),
 	'browsing/armed': after(...armed),
 	'browsing/resting': after(...resting),
 	destroyed: after(...registered, { type: 'destroyed' }),
@@ -110,17 +116,44 @@ export const columns = {
 	'pointer-left-item': sent({ type: 'pointer-left-item', item: 'c', toItem: false, submenuOpen: false }),
 	'pointer-left-item/to-item': sent({ type: 'pointer-left-item', item: 'c', toItem: true, submenuOpen: false }),
 	'pointer-left-item/submenu-open': sent({ type: 'pointer-left-item', item: 'c', toItem: false, submenuOpen: true }),
-	'trigger-pointer-left': sent({ type: 'trigger-pointer-left', exit: EXIT, from: TRIGGER_BOX, to: SUBMENU_BOX }),
-	'trigger-pointer-left/no-popup': sent({ type: 'trigger-pointer-left', exit: EXIT, from: TRIGGER_BOX, to: null }),
+	'trigger-pointer-left': sent({
+		type: 'trigger-pointer-left',
+		item: 'c',
+		toSubmenu: false,
+		exit: EXIT,
+		from: TRIGGER_BOX,
+		to: SUBMENU_BOX,
+	}),
+	'trigger-pointer-left/to-submenu': sent({
+		type: 'trigger-pointer-left',
+		item: 'c',
+		toSubmenu: true,
+		exit: EXIT,
+		from: TRIGGER_BOX,
+		to: SUBMENU_BOX,
+	}),
+	'trigger-pointer-left/no-popup': sent({
+		type: 'trigger-pointer-left',
+		item: 'c',
+		toSubmenu: false,
+		exit: EXIT,
+		from: TRIGGER_BOX,
+		to: null,
+	}),
 	'pointer-entered': sent({ type: 'pointer-entered', point: INSIDE, item: 'b' }),
 	'pointer-entered/outside': sent({ type: 'pointer-entered', point: OUTSIDE, item: 'b' }),
 	'pointer-moved': sent({ type: 'pointer-moved', point: INSIDE, item: 'b' }),
 	'pointer-moved/outside': sent({ type: 'pointer-moved', point: OUTSIDE, item: 'b' }),
+	'popup-pointer-moved': sent({ type: 'popup-pointer-moved', point: INSIDE, rows: ROWS }),
+	'popup-pointer-moved/beside-row': sent({ type: 'popup-pointer-moved', point: BESIDE_ROW, rows: ROWS }),
+	'popup-pointer-moved/outside': sent({ type: 'popup-pointer-moved', point: OUTSIDE, rows: ROWS }),
 	'popup-pointer-left': sent({ type: 'popup-pointer-left' }),
 	'popup-unmounted': sent({ type: 'popup-unmounted' }),
 	'rest-elapsed': sent({ type: 'rest-elapsed', item: 'a', hovered: true }),
 	'rest-elapsed/not-hovered': sent({ type: 'rest-elapsed', item: 'a', hovered: false }),
 	'rest-elapsed/other-item': sent({ type: 'rest-elapsed', item: 'b', hovered: true }),
+	'idle-elapsed': sent({ type: 'idle-elapsed', landed: false }),
+	'idle-elapsed/landed': sent({ type: 'idle-elapsed', landed: true }),
 	closed: sent({ type: 'closed' }),
 	destroyed: sent({ type: 'destroyed' }),
 } as const satisfies Record<string, Sent>;
@@ -153,6 +186,9 @@ function label(command: BrnMenuCommand<Item>): string {
 		}
 		case 'cancel-timer': {
 			return `cancel-timer(${command.timer})`;
+		}
+		case 'item-abandoned': {
+			return `item-abandoned(${command.item})`;
 		}
 		case 'items-unhighlighted': {
 			return `items-unhighlighted(${command.items.join('')})`;

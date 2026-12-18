@@ -2174,8 +2174,8 @@ Called from MenuFilterRoot.test.tsx.
    brn-menu-bridge-siblings.spec.ts: "does not open a sibling submenu when one fast sample jumps straight onto it".
 4. `ngmenu-74` **still opens the submenu the pointer actually landed on once the corridor ends** (browser; covered)
    brn-menu-bridge-siblings.spec.ts: "still opens the submenu the pointer landed on once the corridor ends".
-5. `ngmenu-75` **opens the sibling submenu-trigger normally once the corridor is abandoned** (browser; gap)
-   Missing: no menu test for this yet. The root opens on a click; the corridor is the submenu's.
+5. `ngmenu-75` **opens the sibling submenu-trigger normally once the corridor is abandoned** (browser; covered)
+   brn-menu-bridge-siblings.spec.ts: "opens the sibling submenu trigger normally once the corridor is abandoned".
 6. `ngmenu-76` **keeps the open submenu trigger hit-testable inside the suppressed parent menu** (browser; covered)
    brn-menu-bridge-siblings.spec.ts: "keeps the open submenu trigger hit-testable inside the parent menu".
 7. `ngmenu-77` **lets a press reach the exempted submenu trigger, which sits inside the inert panel** (browser; covered)
@@ -2199,10 +2199,10 @@ Called from MenuFilterRoot.test.tsx.
    submenu: "keeps the submenu open while the pointer crosses a sibling item on its way to the submenu".
 7. `ngmenu-85` **closes the submenu on a sibling hover when no corridor is active** (browser; covered)
    submenu: "closes the submenu when the pointer moves on to a sibling item".
-8. `ngmenu-86` **closes the submenu via the idle fallback when the pointer leaves and stops** (browser; gap)
-   Missing: no menu test for this yet. The root opens on a click; the corridor is the submenu's.
-9. `ngmenu-87` **closes the submenu on the next hover cycle after being closed with the pointer inside it** (browser; gap)
-   Missing: no menu test for this yet. The root opens on a click; the corridor is the submenu's.
+8. `ngmenu-86` **closes the submenu via the idle fallback when the pointer leaves and stops** (browser; covered)
+   brn-menu-bridge-corridor.spec.ts: "closes the submenu via the idle fallback when the pointer leaves and stops".
+9. `ngmenu-87` **closes the submenu on the next hover cycle after being closed with the pointer inside it** (browser; covered)
+   brn-menu-bridge-corridor.spec.ts: "closes the submenu on the next hover cycle after being closed with the pointer inside it".
 10. `ngmenu-88` **closes the menu when the pointer reverses away while still inside the corridor** (browser; missing feature)
     No hover opening on the root menu trigger yet.
 11. `ngmenu-89` **closes the submenu once the pointer settles over a sibling row** (browser; covered)
@@ -2211,8 +2211,8 @@ Called from MenuFilterRoot.test.tsx.
     submenu: "keeps the submenu open while the pointer crosses a sibling item on its way to the submenu".
 13. `ngmenu-91` **keeps the submenu open while the pointer rests on the padding beside a row** (browser; covered)
     brn-menu-bridge-corridor.spec.ts: "keeps the submenu open while the pointer rests on the padding beside a row".
-14. `ngmenu-92` **closes once the pointer parks on the panel well clear of its rows** (browser; gap)
-    Missing: no menu test for this yet. The root opens on a click; the corridor is the submenu's.
+14. `ngmenu-92` **closes once the pointer parks on the panel well clear of its rows** (browser; covered)
+    brn-menu-bridge-corridor.spec.ts: "closes once the pointer parks on the panel well clear of its rows".
 
 ## menu-hover-focus.test.ts
 

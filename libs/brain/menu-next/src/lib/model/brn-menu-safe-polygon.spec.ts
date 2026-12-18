@@ -1,4 +1,4 @@
-import { type BrnBox, brnPointInPolygon, brnSafePolygon, brnSideOf } from './brn-menu-safe-polygon';
+import { type BrnBox, brnPointInPolygon, brnPointNearBox, brnSafePolygon, brnSideOf } from './brn-menu-safe-polygon';
 
 const trigger: BrnBox = { left: 0, top: 40, right: 100, bottom: 60 };
 const right: BrnBox = { left: 104, top: 40, right: 204, bottom: 240 };
@@ -66,5 +66,19 @@ describe('brnSafePolygon', () => {
 		const above = brnSafePolygon({ x: 50, y: 45 }, { left: 0, top: -200, right: 100, bottom: 36 }, 'top');
 		expect(brnPointInPolygon({ x: 70, y: 38 }, above)).toBe(true);
 		expect(brnPointInPolygon({ x: 50, y: 60 }, above)).toBe(false);
+	});
+});
+
+describe('brnPointNearBox', () => {
+	it('holds inside the box and within the reach around it', () => {
+		expect(brnPointNearBox({ x: 50, y: 50 }, trigger, 8)).toBe(true);
+		expect(brnPointNearBox({ x: 50, y: 68 }, trigger, 8)).toBe(true);
+		expect(brnPointNearBox({ x: 108, y: 32 }, trigger, 8)).toBe(true);
+	});
+
+	it('does not hold past the reach on either axis', () => {
+		expect(brnPointNearBox({ x: 50, y: 69 }, trigger, 8)).toBe(false);
+		expect(brnPointNearBox({ x: 109, y: 50 }, trigger, 8)).toBe(false);
+		expect(brnPointNearBox({ x: 50, y: 31 }, trigger, 8)).toBe(false);
 	});
 });

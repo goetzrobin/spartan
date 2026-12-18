@@ -55,6 +55,9 @@ function submenuTriggerKind(): BrnMenuItemKind {
 		unhighlighted: () => {
 			injector.get(BrnSubmenuTrigger).highlightLost();
 		},
+		abandoned: () => {
+			injector.get(BrnSubmenuTrigger).pointerGone();
+		},
 	};
 }
 
@@ -126,6 +129,15 @@ export class BrnSubmenuTrigger implements OnChanges, OnInit, OnDestroy {
 		this._popover.send({ type: 'trigger-unhighlighted', trigger, closeDelay: this.closeDelay() });
 	}
 
+	public pointerGone(): void {
+		const trigger = this._cell.id();
+		if (trigger !== null) this._popover.hover.triggerLeftNow(trigger, 'close-delay');
+	}
+
+	private _inSubmenu(node: EventTarget | null): boolean {
+		return node instanceof Node && this._submenu.content()?.contains(node) === true;
+	}
+
 	private _hoverable(event: PointerEvent): BrnTriggerId | null {
 		if (event.pointerType === 'touch' || !this.openOnHover() || this._item.isDisabled()) return null;
 		return this._cell.id();
@@ -165,6 +177,8 @@ export class BrnSubmenuTrigger implements OnChanges, OnInit, OnDestroy {
 		}
 		this._parent.send({
 			type: 'trigger-pointer-left',
+			item: this._item.ref,
+			toSubmenu: this._inSubmenu(event.relatedTarget),
 			exit: { x: event.clientX, y: event.clientY },
 			from: this._element.getBoundingClientRect(),
 			to: this._submenu.content()?.getBoundingClientRect() ?? null,

@@ -9,10 +9,22 @@ import {
 	computed,
 	inject,
 } from '@angular/core';
-import { type BrnTextDirection, BrnTimeExecutor, brnMs, brnProgram, brnTextDirectionOf } from '@spartan-ng/brain/core';
+import {
+	type BrnTextDirection,
+	BrnTimeExecutor,
+	brnMs,
+	brnProgram,
+	brnPx,
+	brnTextDirectionOf,
+} from '@spartan-ng/brain/core';
 import { BrnPopover } from '@spartan-ng/brain/popover-next';
 import { brnMenuEntries, brnMenuItemHolding, brnMenuVisibleItems } from './brn-menu-dom';
-import { type BrnMenuRunTarget, type BrnMenuTimeCommand, brnMenuRestEnded, brnRunMenuCommand } from './brn-menu-runner';
+import {
+	type BrnMenuRunTarget,
+	type BrnMenuTimeCommand,
+	brnMenuTimerEnded,
+	brnRunMenuCommand,
+} from './brn-menu-runner';
 import {
 	type BrnMenuCommand,
 	type BrnMenuContext,
@@ -31,6 +43,8 @@ import type { BrnMenuItemFocusability, BrnMenuOrientation } from './model/brn-me
 import { nextBrnMenuState } from './model/brn-menu-steps';
 
 export const BRN_SAFE_POLYGON_REST_MS = brnMs(100);
+export const BRN_SAFE_POLYGON_IDLE_MS = brnMs(150);
+export const BRN_SAFE_POLYGON_ROW_REACH = brnPx(8);
 
 export type { BrnMenuItemFocusability };
 
@@ -40,6 +54,8 @@ export interface BrnMenuItemRef {
 	label(): string | null;
 	submenu(): BrnMenuStore | null;
 	unhighlighted(): void;
+	abandoned(): void;
+	landed(): boolean;
 }
 
 export interface BrnMenuOptions {
@@ -75,7 +91,7 @@ export class BrnMenuStore {
 			destroyRef: inject(DestroyRef),
 			zone: inject(NgZone),
 			finished: (ended) => {
-				brnMenuRestEnded(ended, this._target);
+				brnMenuTimerEnded(ended, this._target);
 			},
 		}),
 		content: () => this.content(),
@@ -147,6 +163,11 @@ export class BrnMenuStore {
 		return brnMenuItemHolding(brnMenuItems(this._program.state()), node);
 	}
 
+	public hovered(): boolean {
+		if (this.content()?.matches(':hover') === true) return true;
+		return this.items().some((item) => item.submenu()?.hovered() === true);
+	}
+
 	public isTyping(at: number): boolean {
 		return brnMenuIsTyping(this._program.state(), at);
 	}
@@ -165,6 +186,8 @@ export class BrnMenuStore {
 			skipDisabled: this._options.skipDisabled(),
 			disabled: this._options.disabled(),
 			graceRestMs: BRN_SAFE_POLYGON_REST_MS,
+			graceIdleMs: BRN_SAFE_POLYGON_IDLE_MS,
+			graceRowReach: BRN_SAFE_POLYGON_ROW_REACH,
 		};
 	}
 }
