@@ -19,7 +19,7 @@ import {
 
 const browsing: TestEvent[] = [
 	...['a', 'b', 'c'].map((item): TestEvent => ({ type: 'item-registered', item })),
-	{ type: 'opening', highlight: 'none', direction: null },
+	{ type: 'opening', highlight: 'none' },
 	{ type: 'rendered', open: true, entries: ENTRIES },
 	{ type: 'item-focused', item: 'c' },
 ];
