@@ -98,8 +98,8 @@ Where we differ from both on purpose:
 
 ## NavigationMenuPositioner.test.tsx
 
-1. `nav-17` **uses the layout viewport** (browser; missing feature)
-   Engine change needed in popover-next: Base UI passes `rootBoundary: 'layoutViewport'` to the shift middleware, and the engine's positioning (`brnFloatMiddleware`) takes no root boundary option.
+1. `nav-17` **uses the layout viewport** (browser; covered)
+   positioning-inputs: "uses the layout viewport": the menu provides `BRN_POPOVER_ROOT_BOUNDARY` as `'layoutViewport'`, and the engine hands it to the shift middleware as its root boundary (popover-next float: "hands the root boundary it is given to the shift middleware, the visual viewport by default").
 2. `nav-18` **throws a descriptive error when rendered outside <NavigationMenu.Portal>** (browser; covered)
    features: "a popup outside the portal throws an error that names both".
 
@@ -553,10 +553,10 @@ Behaviour of the content and the positioner that Base UI has in its source and n
     parity: "follows a change of orientation while open".
 50. `ngnav-50` **should set data-instant attribute when switching within cooldown period** (browser; not applicable)
     The two libraries disagree and Base UI was chosen: a trigger switch does not set `data-instant`, so the popup moves and resizes with its transitions (navsrc-8).
-51. `ngnav-51` **should expose container on the injected state so it can be set programmatically** (browser; missing feature)
-    Engine change needed in popover-next: the popup is rendered through the portal of the engine, which takes one container for the popover, so a trigger cannot name or change its own container.
-52. `ngnav-52` **should render content into updated container when [ngpNavigationMenuTriggerContainer] changes between opens** (browser; missing feature)
-    Engine change needed in popover-next: the popup is rendered through the portal of the engine, which takes one container for the popover, so a trigger cannot name or change its own container.
+51. `ngnav-51` **should expose container on the injected state so it can be set programmatically** (browser; covered)
+    The libraries disagree and Base UI was chosen: the container belongs to the portal (Base UI `NavigationMenu.Portal` `container`), not to a trigger. `*brnNavigationMenuPortal="let ctx; container: ..."` passes it to the engine's portal, which reads it each time the popup mounts. container: "renders the content into the container the portal names".
+52. `ngnav-52` **should render content into updated container when [ngpNavigationMenuTriggerContainer] changes between opens** (browser; covered)
+    The libraries disagree and Base UI was chosen: the container belongs to the portal (Base UI `NavigationMenu.Portal` `container`), not to a trigger. `*brnNavigationMenuPortal="let ctx; container: ..."` passes it to the engine's portal, which reads it each time the popup mounts. container: "renders the content into the updated container when the container changes between opens".
 53. `ngnav-53` **should swap the open content when the reference changes** (browser; covered)
     parity: "shows the new content when the content of the open item is replaced".
 
