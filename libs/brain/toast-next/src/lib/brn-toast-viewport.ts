@@ -25,6 +25,8 @@ import { injectBrnToastProvider } from './brn-toast-provider';
 		'(pointerdown)': '_touch($event, "viewport-touch-started")',
 		'(pointerup)': '_touch($event, "viewport-touch-ended")',
 		'(pointercancel)': '_touch($event, "viewport-touch-ended")',
+		'(document:pointerup)': '_touch($event, "viewport-touch-ended")',
+		'(document:pointercancel)': '_touch($event, "viewport-touch-ended")',
 		'(window:blur)': '_windowBlurred($event)',
 		'(window:focus)': '_windowFocused($event)',
 		'(document:keydown)': '_documentKeydown($event)',

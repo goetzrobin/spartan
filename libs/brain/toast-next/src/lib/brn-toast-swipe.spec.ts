@@ -202,5 +202,24 @@ describe('BrnToast swipe', () => {
 			await test.settle();
 			expect(viewport).not.toHaveAttribute('data-expanded');
 		});
+
+		it('collapses when a touch that left the viewport ends outside it', async () => {
+			const { test, viewport } = await touchStarted();
+			viewport.dispatchEvent(new MouseEvent('mouseleave'));
+			await test.settle();
+			expect(viewport).toHaveAttribute('data-expanded');
+			touch(document.body, 'pointerup', 400);
+			await test.settle();
+			expect(viewport).not.toHaveAttribute('data-expanded');
+		});
+
+		it('collapses when a touch that left the viewport is canceled outside it', async () => {
+			const { test, viewport } = await touchStarted();
+			viewport.dispatchEvent(new MouseEvent('mouseleave'));
+			await test.settle();
+			touch(document.body, 'pointercancel', 400);
+			await test.settle();
+			expect(viewport).not.toHaveAttribute('data-expanded');
+		});
 	});
 });
