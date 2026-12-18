@@ -76,9 +76,10 @@ export type BrnMenuEvent<Item> =
 	| { readonly type: 'pointer-moved'; readonly point: BrnPoint; readonly item: Item | null }
 	| { readonly type: 'popup-pointer-moved'; readonly point: BrnPoint; readonly rows: readonly BrnBox[] }
 	| { readonly type: 'popup-pointer-left' }
+	| { readonly type: 'submenu-pointer-entered' }
 	| { readonly type: 'popup-unmounted' }
 	| { readonly type: 'rest-elapsed'; readonly item: Item | null; readonly hovered: boolean }
-	| { readonly type: 'idle-elapsed'; readonly landed: boolean }
+	| { readonly type: 'idle-elapsed' }
 	| { readonly type: 'closed' }
 	| { readonly type: 'destroyed' };
 
@@ -91,6 +92,7 @@ export type BrnMenuCommand<Item> =
 	| { readonly type: 'items-unhighlighted'; readonly items: readonly Item[] }
 	| { readonly type: 'focus-popup' }
 	| { readonly type: 'await-render' }
+	| { readonly type: 'item-rested'; readonly item: Item }
 	| { readonly type: 'item-abandoned'; readonly item: Item }
 	| { readonly type: 'start-timer'; readonly timer: 'grace-rest'; readonly ms: BrnMs; readonly item: Item | null }
 	| { readonly type: 'start-timer'; readonly timer: 'grace-idle'; readonly ms: BrnMs; readonly item: Item }

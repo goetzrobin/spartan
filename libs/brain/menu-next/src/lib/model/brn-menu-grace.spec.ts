@@ -118,9 +118,12 @@ describe('grace outside', () => {
 });
 
 describe('grace rest', () => {
-	it('focuses the hovered item without scrolling', () => {
+	it('focuses the hovered item without scrolling and tells it the pointer rested on it', () => {
 		const step = send(after(...browsing, started, inside), { type: 'rest-elapsed', item: 'a', hovered: true });
-		expect(step.commands).toEqual([{ type: 'focus-item', item: 'a', scroll: 'none' }]);
+		expect(step.commands).toEqual([
+			{ type: 'focus-item', item: 'a', scroll: 'none' },
+			{ type: 'item-rested', item: 'a' },
+		]);
 		expect(brnMenuGraceActive(step.state)).toBe(false);
 	});
 
@@ -143,7 +146,7 @@ describe('grace rest', () => {
 		expect(brnMenuGraceRested<Item>({ kind: 'none' }, 'a', true)).toBeNull();
 	});
 
-	it('focuses the item once: a second rest for the same item finds no grace and commands nothing', () => {
+	it('tells the item once: a second rest for the same item finds no grace and commands nothing', () => {
 		const rested = after(...browsing, started, inside, { type: 'rest-elapsed', item: 'a', hovered: true });
 		const again = send(rested, { type: 'rest-elapsed', item: 'a', hovered: true });
 		expect(again.state).toBe(rested);
@@ -158,16 +161,17 @@ describe('grace rest', () => {
 });
 
 describe('grace idle', () => {
-	it('gives the submenu up when the idle wait ends and the pointer has not landed on it', () => {
-		const step = send(after(...browsing, started), { type: 'idle-elapsed', landed: false });
+	it('gives the submenu up when the idle wait ends', () => {
+		const step = send(after(...browsing, started), { type: 'idle-elapsed' });
 		expect(step.commands).toEqual([{ type: 'item-abandoned', item: 'c' }]);
 		expect(brnMenuGraceActive(step.state)).toBe(false);
 	});
 
-	it('only ends the grace when the pointer landed on the submenu or its trigger', () => {
-		const step = send(after(...browsing, started), { type: 'idle-elapsed', landed: true });
-		expect(step.commands).toEqual([]);
+	it('ends the grace and the idle wait when the pointer enters the submenu', () => {
+		const step = send(after(...browsing, started), { type: 'submenu-pointer-entered' });
+		expect(step.commands).toEqual([idleCancel]);
 		expect(brnMenuGraceActive(step.state)).toBe(false);
+		expect(send(step.state, { type: 'idle-elapsed' }).commands).toEqual([]);
 	});
 
 	it('holds no grace when the pointer leaves the trigger straight into the submenu', () => {
@@ -178,8 +182,8 @@ describe('grace idle', () => {
 
 	it('ignores an idle wait that ends while the pointer rests on an item', () => {
 		const resting = after(...browsing, started, inside);
-		expect(send(resting, { type: 'idle-elapsed', landed: false }).state).toBe(resting);
-		expect(brnMenuGraceIdled<Item>({ kind: 'none' }, false)).toBeNull();
+		expect(send(resting, { type: 'idle-elapsed' }).state).toBe(resting);
+		expect(brnMenuGraceIdled<Item>({ kind: 'none' })).toBeNull();
 	});
 });
 
@@ -196,7 +200,7 @@ describe('grace on the popup surface, off its items', () => {
 		const step = send(after(...browsing, started), moved(BESIDE_ROW));
 		expect(step.commands).toEqual([idleCancel]);
 		expect(brnMenuGraceActive(step.state)).toBe(true);
-		expect(send(step.state, { type: 'idle-elapsed', landed: false }).commands).toEqual([]);
+		expect(send(step.state, { type: 'idle-elapsed' }).commands).toEqual([]);
 	});
 
 	it('gives the submenu up at once when the pointer is outside the polygon and clear of every row', () => {

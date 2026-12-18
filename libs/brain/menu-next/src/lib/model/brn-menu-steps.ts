@@ -208,9 +208,9 @@ function rested<Item>(state: BrnMenuLive<Item>, item: Item | null, hovered: bool
 	return stepOf({ ...state, grace: rest.grace }, rest.commands);
 }
 
-function idled<Item>(state: BrnMenuLive<Item>, landed: boolean): BrnMenuStep<Item> {
+function idled<Item>(state: BrnMenuLive<Item>): BrnMenuStep<Item> {
 	if (state.kind !== 'browsing') return stepOf(state);
-	const idle = brnMenuGraceIdled(state.grace, landed);
+	const idle = brnMenuGraceIdled(state.grace);
 	if (idle === null) return stepOf(state);
 	return stepOf({ ...state, grace: idle.grace }, idle.commands);
 }
@@ -269,6 +269,7 @@ function stepped<Item>(
 		case 'popup-pointer-left': {
 			return graced(state, (grace) => brnMenuGraceLeftPopup(grace, context.graceIdleMs));
 		}
+		case 'submenu-pointer-entered':
 		case 'popup-unmounted': {
 			return graced(state, brnMenuGraceEnded);
 		}
@@ -276,7 +277,7 @@ function stepped<Item>(
 			return rested(state, event.item, event.hovered);
 		}
 		case 'idle-elapsed': {
-			return idled(state, event.landed);
+			return idled(state);
 		}
 		case 'closed': {
 			return closed(state);

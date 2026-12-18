@@ -54,8 +54,8 @@ export interface BrnMenuItemRef {
 	label(): string | null;
 	submenu(): BrnMenuStore | null;
 	unhighlighted(): void;
+	rested(): void;
 	abandoned(): void;
-	landed(): boolean;
 }
 
 export interface BrnMenuOptions {
@@ -161,11 +161,6 @@ export class BrnMenuStore {
 
 	public itemAt(node: EventTarget | null): BrnMenuItemRef | null {
 		return brnMenuItemHolding(brnMenuItems(this._program.state()), node);
-	}
-
-	public hovered(): boolean {
-		if (this.content()?.matches(':hover') === true) return true;
-		return this.items().some((item) => item.submenu()?.hovered() === true);
 	}
 
 	public isTyping(at: number): boolean {

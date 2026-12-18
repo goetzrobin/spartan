@@ -148,12 +148,12 @@ export const columns = {
 	'popup-pointer-moved/beside-row': sent({ type: 'popup-pointer-moved', point: BESIDE_ROW, rows: ROWS }),
 	'popup-pointer-moved/outside': sent({ type: 'popup-pointer-moved', point: OUTSIDE, rows: ROWS }),
 	'popup-pointer-left': sent({ type: 'popup-pointer-left' }),
+	'submenu-pointer-entered': sent({ type: 'submenu-pointer-entered' }),
 	'popup-unmounted': sent({ type: 'popup-unmounted' }),
 	'rest-elapsed': sent({ type: 'rest-elapsed', item: 'a', hovered: true }),
 	'rest-elapsed/not-hovered': sent({ type: 'rest-elapsed', item: 'a', hovered: false }),
 	'rest-elapsed/other-item': sent({ type: 'rest-elapsed', item: 'b', hovered: true }),
-	'idle-elapsed': sent({ type: 'idle-elapsed', landed: false }),
-	'idle-elapsed/landed': sent({ type: 'idle-elapsed', landed: true }),
+	'idle-elapsed': sent({ type: 'idle-elapsed' }),
 	closed: sent({ type: 'closed' }),
 	destroyed: sent({ type: 'destroyed' }),
 } as const satisfies Record<string, Sent>;
@@ -186,6 +186,9 @@ function label(command: BrnMenuCommand<Item>): string {
 		}
 		case 'cancel-timer': {
 			return `cancel-timer(${command.timer})`;
+		}
+		case 'item-rested': {
+			return `item-rested(${command.item})`;
 		}
 		case 'item-abandoned': {
 			return `item-abandoned(${command.item})`;

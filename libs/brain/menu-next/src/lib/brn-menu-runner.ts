@@ -6,8 +6,8 @@ import type { BrnMenuCommand, BrnMenuEntry, BrnMenuEvent } from './model/brn-men
 export interface BrnMenuRunItem {
 	readonly element: HTMLElement;
 	unhighlighted(): void;
+	rested(): void;
 	abandoned(): void;
-	landed(): boolean;
 }
 
 export type BrnMenuTimerStart<Item> = Extract<BrnMenuCommand<Item>, { type: 'start-timer' }>;
@@ -62,7 +62,7 @@ export function brnMenuTimerEnded<Item extends BrnMenuRunItem>(
 			return;
 		}
 		case 'grace-idle': {
-			target.send({ type: 'idle-elapsed', landed: started.item.landed() });
+			target.send({ type: 'idle-elapsed' });
 			return;
 		}
 	}
@@ -95,6 +95,10 @@ export function brnRunMenuCommand<Item extends BrnMenuRunItem>(
 				},
 				{ injector: target.injector },
 			);
+			return;
+		}
+		case 'item-rested': {
+			command.item.rested();
 			return;
 		}
 		case 'item-abandoned': {

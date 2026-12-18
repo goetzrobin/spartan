@@ -27,6 +27,7 @@ export interface BrnMenuItemKind {
 	readonly closesByDefault: boolean;
 	readonly submenu: BrnMenuStore | null;
 	groupDisabled(): boolean;
+	rested(): void;
 	unhighlighted(): void;
 	abandoned(): void;
 }
@@ -38,6 +39,7 @@ export const BRN_MENU_PLAIN_ITEM: BrnMenuItemKind = {
 	closesByDefault: true,
 	submenu: null,
 	groupDisabled: () => false,
+	rested: () => undefined,
 	unhighlighted: () => undefined,
 	abandoned: () => undefined,
 };
@@ -122,10 +124,12 @@ export class BrnMenuItem implements OnDestroy {
 		unhighlighted: () => {
 			this._kind.unhighlighted();
 		},
+		rested: () => {
+			this._kind.rested();
+		},
 		abandoned: () => {
 			this._kind.abandoned();
 		},
-		landed: () => this.element.matches(':hover') || (this._kind.submenu?.hovered() ?? false),
 	};
 	public readonly highlighted = computed(() => this.menu.highlighted() === this.ref);
 	protected readonly _tabbable = computed(() => this.highlighted() || this._submenuOpen());

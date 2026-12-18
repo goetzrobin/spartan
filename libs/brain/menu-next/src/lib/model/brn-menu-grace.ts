@@ -178,13 +178,16 @@ export function brnMenuGraceRested<Item>(
 			if (!hovered || item === null) return { grace: { kind: 'none' }, commands: [] };
 			return {
 				grace: { kind: 'none' },
-				commands: [{ type: 'focus-item', item, scroll: 'none' }],
+				commands: [
+					{ type: 'focus-item', item, scroll: 'none' },
+					{ type: 'item-rested', item },
+				],
 			};
 		}
 	}
 }
 
-export function brnMenuGraceIdled<Item>(grace: BrnMenuGrace<Item>, landed: boolean): BrnMenuRest<Item> | null {
+export function brnMenuGraceIdled<Item>(grace: BrnMenuGrace<Item>): BrnMenuRest<Item> | null {
 	switch (grace.kind) {
 		case 'none':
 		case 'armed':
@@ -192,10 +195,7 @@ export function brnMenuGraceIdled<Item>(grace: BrnMenuGrace<Item>, landed: boole
 			return null;
 		}
 		case 'idling': {
-			return {
-				grace: { kind: 'none' },
-				commands: landed ? [] : [{ type: 'item-abandoned', item: grace.trigger }],
-			};
+			return { grace: { kind: 'none' }, commands: [{ type: 'item-abandoned', item: grace.trigger }] };
 		}
 	}
 }
