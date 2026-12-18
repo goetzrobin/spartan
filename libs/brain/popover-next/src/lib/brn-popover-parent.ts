@@ -1,5 +1,6 @@
 import { InjectionToken, type Provider, inject } from '@angular/core';
 import { BrnPopover } from './brn-popover';
+import { BRN_POPOVER_PARENT } from './brn-popover-nesting';
 
 interface BrnPopoverFamily {
 	readonly name: string;
@@ -34,4 +35,21 @@ export function injectBrnPopoverParent(part: string): BrnPopover {
 		);
 	}
 	return popover;
+}
+
+export function provideBrnPopoverParent(): Provider {
+	return {
+		provide: BRN_POPOVER_PARENT,
+		useFactory: () => {
+			const parent = inject(BrnPopover, { skipSelf: true, optional: true });
+			if (parent === null) {
+				throw new Error(
+					'BrnPopover: provideBrnPopoverParent() found no popover around this one. ' +
+						'A nested popover closes with the popover whose popup holds it. ' +
+						'Fix: place the nested popover inside the popup of an element with `brnPopover`.',
+				);
+			}
+			return parent;
+		},
+	};
 }

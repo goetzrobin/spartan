@@ -5,11 +5,16 @@ import type {
 	BrnHoverSource,
 	BrnHoverTimer,
 	BrnPopoverChangeReason,
+	BrnPopoverEvent,
 	BrnPopoverOpenedBy,
 	BrnScrollLockTiming,
 	BrnTriggerId,
 } from './brn-popover-model';
 import type { BrnPopoverOwnerChange } from './brn-popover-owner-change';
+
+export type BrnChildRelease = 'parent-closed' | 'parent-item-press';
+
+export type BrnBubbledEvent = Extract<BrnPopoverEvent, { type: 'escape-key' | 'item-press' | 'popup-tab' }>;
 
 export type BrnPopoverCommand =
 	| { type: 'remember-focus' }
@@ -32,6 +37,8 @@ export type BrnPopoverCommand =
 	| { type: 'stop-positioning' }
 	| { type: 'enter-tree' }
 	| { type: 'leave-tree' }
+	| { type: 'release-children'; as: BrnChildRelease }
+	| { type: 'bubble'; event: BrnBubbledEvent }
 	| { type: 'follow-origin' }
 	| { type: 'emit-change-complete'; open: boolean }
 	| { type: 'start-timer'; timer: BrnHoverTimer; ms: number; trigger: BrnTriggerId | null }

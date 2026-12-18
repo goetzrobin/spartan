@@ -1,6 +1,7 @@
 import { type Signal, computed } from '@angular/core';
 import { brnProgram } from '@spartan-ng/brain/core';
 import { type BrnHandleTarget, BrnPopoverHandle } from './brn-popover-handle';
+import type { BrnNestedPopover } from './brn-popover-nesting';
 import {
 	type BrnPopoverLinksCommand,
 	type BrnPopoverLinksEvent,
@@ -23,9 +24,12 @@ export class BrnPopoverRelations {
 
 	public readonly handle: Signal<BrnPopoverHandle> = computed(() => this._links.state().handle);
 
-	public link(popover: BrnHandleTarget, given: BrnPopoverHandle | undefined): void {
+	public link(popover: BrnHandleTarget & BrnNestedPopover, given: BrnPopoverHandle | undefined): void {
 		const handle = given ?? this.handle();
-		this._links.send({ type: 'linked', handle, unlinks: [handle.attach(popover)] });
+		const parent = popover.nesting.parent;
+		const unlinks = [handle.attach(popover)];
+		if (parent !== null) unlinks.push(parent.nesting.registerChild(popover));
+		this._links.send({ type: 'linked', handle, unlinks });
 	}
 
 	public unlink(): void {

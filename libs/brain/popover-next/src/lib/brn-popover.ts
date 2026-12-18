@@ -37,6 +37,7 @@ import {
 	brnSideOffsetInput,
 } from './brn-popover-inputs';
 import { brnPopoverForeignOverrideMessage } from './brn-popover-messages';
+import { BRN_POPOVER_PARENT, BrnPopoverNesting } from './brn-popover-nesting';
 import { injectBrnPopoverReporter } from './brn-popover-observer';
 import { BRN_POPOVER_SURFACE, type BrnAnchor, BrnPopoverPositioning, injectBrnModal } from './brn-popover-positioning';
 import { BrnPopoverRegistry } from './brn-popover-registry';
@@ -111,6 +112,7 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 	private readonly _reporter = injectBrnPopoverReporter();
 	private readonly _overrides = signal<readonly BrnPopoverOverride[]>([]);
 	private readonly _relations = new BrnPopoverRelations();
+	public readonly nesting = new BrnPopoverNesting(inject(BRN_POPOVER_PARENT, { self: true, optional: true }));
 	public readonly owner = this._relations.handle;
 	public readonly parts = new BrnPopoverRegistry(
 		() => this.owner(),
@@ -191,6 +193,7 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 		hoverExit: (command) => {
 			this.hover.exit(command);
 		},
+		nesting: this.nesting,
 	});
 
 	public readonly mounted = computed(() => brnPopoverMounted(this._state()));
@@ -293,6 +296,7 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 			finalFocus: brnFinalFocusMode(this.finalFocus(), this.behavior.finalFocus()),
 			...this.behavior.dismissal(),
 			ownerRemoved: this.triggerRemoved() ?? this.behavior.ownerRemoved(),
+			hasChildren: this.nesting.hasChildren(),
 		};
 	}
 }
