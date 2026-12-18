@@ -108,6 +108,29 @@ test.describe('toast-next', () => {
 		});
 	});
 
+	test.describe('Default on a controlled clock', () => {
+		test.beforeEach(async ({ page }) => {
+			await page.clock.install();
+			await gotoStory(page, 'toast-next--default');
+			await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1000));
+		});
+
+		test.afterEach(async ({ page }) => {
+			await page.clock.resume();
+		});
+
+		test('closes a toast on its own after 5 seconds, not before', async ({ page }) => {
+			await page.getByTestId('show').click();
+			await page.clock.runFor(100);
+			await expect(toasts(page)).toHaveCount(1);
+			await page.clock.runFor(4800);
+			await expect(toasts(page)).toHaveCount(1);
+			await expect(toasts(page).first()).not.toHaveAttribute('data-ending-style');
+			await page.clock.runFor(200);
+			await expect(toasts(page)).toHaveCount(0);
+		});
+	});
+
 	test.describe('WithAction', () => {
 		test('keeps a toast with timeout 0 open and closes it from its action', async ({ page }) => {
 			await gotoStory(page, 'toast-next--with-action');
