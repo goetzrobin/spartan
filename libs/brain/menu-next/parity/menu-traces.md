@@ -369,8 +369,8 @@ A family (`describe.for`, `it.each`) is one line.
      brn-menu-root-b-requests.spec.ts: "drops a request made after the menu was removed".
 120. `menu-120` **reports the committed active trigger for a close that carries no trigger** (browser; covered)
      brn-menu-root-b-requests.spec.ts: "reports the trigger that opened the menu for a close that names no trigger".
-121. `menu-121` **resets allowMouseEnter once the menu unmounts after closing** (browser; gap)
-     Missing: no menu test for this yet.
+121. `menu-121` **resets allowMouseEnter once the menu unmounts after closing** (react-only: MenuRoot.test.tsx:4792, sets and reads a store field)
+     Two readers agree: the test sets `allowMouseEnter` with `store.set` and reads the field after unmount; it asserts no DOM, focus or event. The menu has no such flag (`brnPointerMoved` runs on each pointer event). What the flag does for a user, a delayed submenu trigger that waits for pointer movement, belongs to the hover traces.
 122. `menu-122` **marks a close without a reason as a dismissal** (browser; gap)
      Missing: no menu test for this yet.
 123. `menu-123` **commits a hover open after the hover event has been dispatched** (browser; gap)
@@ -2794,8 +2794,8 @@ Called from MenuFilterRoot.test.tsx.
    Missing: the popover keeps the reason of the click that opened the menu when a hover open follows (`api.reason()`); no menu test yet.
 2. `menu-741` **clears the event when the menu closes** (browser; gap)
    Missing: the popover clears the open reason when the menu closes; no menu test yet.
-3. `menu-742` **records the event of the latest open change** (browser; gap)
-   Missing: the popover reports the reason of the latest open change; no menu test yet.
+3. `menu-742` **records the event of the latest open change** (react-only: MenuStore.test.ts:51, internal store field)
+   Two readers agree: `lastOpenChangeEvent` is a store field nothing public reports; `api.reason()` keeps the reason of the open, which is `menu-740`. Its one upstream use, the outside press of a context menu, belongs to a context-menu trace.
 4. `menu-748` **places a submenu in its parent menu's tree and follows that tree** (browser; covered)
    brn-submenu-trigger-tree.spec.ts: "counts a press inside the submenu as inside the popover and the menu, and an outside press closes all three".
 5. `menu-744` **moves the same node to the active trigger's location and back when the trigger is gone** (browser; missing feature)
@@ -2822,10 +2822,10 @@ Called from MenuFilterRoot.test.tsx.
 
 ### Moved from Not applicable
 
-1. `menu-755` **returns the same events for the same popup tree** (browser; gap)
-   Missing: the menus of one popover tree should share one channel for their tree events; no test yet.
-2. `menu-756` **keeps the events of different popup trees apart** (browser; gap)
-   Missing: the events of two separate menu trees should stay apart; no test yet.
+1. `menu-755` **returns the same events for the same popup tree** (react-only: menuTreeEvents.test.ts:6, internal emitter)
+   Two readers agree: the test reads the event bus Base UI keeps per tree in a `WeakMap`; a consumer cannot reach it.
+2. `menu-756` **keeps the events of different popup trees apart** (react-only: menuTreeEvents.test.ts:16, internal emitter)
+   Two readers agree: the same internal emitter as `menu-755`. What a user sees, a press on an item of one menu leaves a separate open menu open, belongs to a trace of its own.
 
 ## MenuFilterRoot.react17.test.tsx
 
