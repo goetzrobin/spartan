@@ -28,7 +28,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'outside-touched': 'live[] none | []',
 		'timer-elapsed': 'live[] none | []',
 		'toast-swiped/press': 'live[] none | []',
+		'toast-swiped/move': 'live[] none | []',
 		'toast-swiped/release': 'live[] none | []',
+		'toast-swiped/cancel': 'live[] none | []',
 		destroyed: 'destroyed | []',
 	},
 	running: {
@@ -56,7 +58,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'outside-touched': 'live[] a:starting:run#1:5000:0:u0 | []',
 		'timer-elapsed': 'live[] a:ending:-:0:u0 | [exit:a, focus:a]',
 		'toast-swiped/press': 'live[H] a:starting:stop:4000:0:u0:tracking | [cancel#1]',
+		'toast-swiped/move': 'live[] a:starting:run#1:5000:0:u0 | []',
 		'toast-swiped/release': 'live[] a:starting:run#1:5000:0:u0 | []',
+		'toast-swiped/cancel': 'live[] a:starting:run#1:5000:0:u0 | []',
 		destroyed: 'destroyed | [cancel#1]',
 	},
 	paused: {
@@ -84,7 +88,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'outside-touched': 'live[h] a:starting:run#2:4600:0:u0 | [start#2:4600]',
 		'timer-elapsed': 'live[H] a:starting:stop:4600:0:u0 | []',
 		'toast-swiped/press': 'live[H] a:starting:stop:4600:0:u0:tracking | []',
+		'toast-swiped/move': 'live[H] a:starting:stop:4600:0:u0 | []',
 		'toast-swiped/release': 'live[H] a:starting:stop:4600:0:u0 | []',
+		'toast-swiped/cancel': 'live[H] a:starting:stop:4600:0:u0 | []',
 		destroyed: 'destroyed | []',
 	},
 	released: {
@@ -112,7 +118,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'outside-touched': 'live[h] a:starting:run#2:4600:0:u0 | []',
 		'timer-elapsed': 'live[h] a:starting:run#2:4600:0:u0 | []',
 		'toast-swiped/press': 'live[H] a:starting:stop:4200:0:u0:tracking | [cancel#2]',
+		'toast-swiped/move': 'live[h] a:starting:run#2:4600:0:u0 | []',
 		'toast-swiped/release': 'live[h] a:starting:run#2:4600:0:u0 | []',
+		'toast-swiped/cancel': 'live[h] a:starting:run#2:4600:0:u0 | []',
 		destroyed: 'destroyed | [cancel#2]',
 	},
 	leaving: {
@@ -140,7 +148,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'outside-touched': 'live[] z:ending:-:0:u0 a:starting:run#3:4600:0:u0 | [start#3:4600]',
 		'timer-elapsed': 'live[H>] z:ending:-:0:u0 a:starting:stop:4600:0:u0 | []',
 		'toast-swiped/press': 'live[H] z:ending:-:0:u0 a:starting:stop:4600:0:u0:tracking | []',
+		'toast-swiped/move': 'live[H>] z:ending:-:0:u0 a:starting:stop:4600:0:u0 | []',
 		'toast-swiped/release': 'live[H>] z:ending:-:0:u0 a:starting:stop:4600:0:u0 | []',
+		'toast-swiped/cancel': 'live[H>] z:ending:-:0:u0 a:starting:stop:4600:0:u0 | []',
 		destroyed: 'destroyed | []',
 	},
 	open: {
@@ -168,7 +178,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'outside-touched': 'live[] a:open:run#1:5000:0:u0 | []',
 		'timer-elapsed': 'live[] a:ending:-:0:u0 | [exit:a, focus:a]',
 		'toast-swiped/press': 'live[H] a:open:stop:4000:0:u0:tracking | [cancel#1]',
+		'toast-swiped/move': 'live[] a:open:run#1:5000:0:u0 | []',
 		'toast-swiped/release': 'live[] a:open:run#1:5000:0:u0 | []',
+		'toast-swiped/cancel': 'live[] a:open:run#1:5000:0:u0 | []',
 		destroyed: 'destroyed | [cancel#1]',
 	},
 	blurred: {
@@ -196,7 +208,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'outside-touched': 'live[B] a:starting:stop:4700:0:u0 | []',
 		'timer-elapsed': 'live[B] a:starting:stop:4700:0:u0 | []',
 		'toast-swiped/press': 'live[HB] a:starting:stop:4700:0:u0:tracking | []',
+		'toast-swiped/move': 'live[B] a:starting:stop:4700:0:u0 | []',
 		'toast-swiped/release': 'live[B] a:starting:stop:4700:0:u0 | []',
+		'toast-swiped/cancel': 'live[B] a:starting:stop:4700:0:u0 | []',
 		destroyed: 'destroyed | []',
 	},
 	expired: {
@@ -224,7 +238,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'outside-touched': 'live[B] a:starting:expired:5000:0:u0 | []',
 		'timer-elapsed': 'live[B] a:starting:expired:5000:0:u0 | []',
 		'toast-swiped/press': 'live[HB] a:starting:expired:5000:0:u0:tracking | []',
+		'toast-swiped/move': 'live[B] a:starting:expired:5000:0:u0 | []',
 		'toast-swiped/release': 'live[B] a:starting:expired:5000:0:u0 | []',
+		'toast-swiped/cancel': 'live[B] a:starting:expired:5000:0:u0 | []',
 		destroyed: 'destroyed | []',
 	},
 	ending: {
@@ -252,7 +268,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'outside-touched': 'live[] a:ending:-:0:u0 | []',
 		'timer-elapsed': 'live[] a:ending:-:0:u0 | []',
 		'toast-swiped/press': 'live[H] a:ending:-:0:u0:tracking | []',
+		'toast-swiped/move': 'live[] a:ending:-:0:u0 | []',
 		'toast-swiped/release': 'live[] a:ending:-:0:u0 | []',
+		'toast-swiped/cancel': 'live[] a:ending:-:0:u0 | []',
 		destroyed: 'destroyed | []',
 	},
 	swiping: {
@@ -280,7 +298,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'outside-touched': 'live[h] a:starting:run#2:4900:0:u0:tracking | [start#2:4900]',
 		'timer-elapsed': 'live[H] a:starting:stop:4900:0:u0:tracking | []',
 		'toast-swiped/press': 'live[H] a:starting:stop:4900:0:u0:tracking | []',
+		'toast-swiped/move': 'live[H] a:starting:stop:4900:0:u0:tracking | []',
 		'toast-swiped/release': 'live[h] a:ending:-:0:u0:dismissed | [exit:a, focus:a]',
+		'toast-swiped/cancel': 'live[H] a:starting:stop:4900:0:u0 | []',
 		destroyed: 'destroyed | []',
 	},
 	touching: {
@@ -308,7 +328,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'outside-touched': 'live[T] a:starting:run#2:4900:0:u0 | [start#2:4900]',
 		'timer-elapsed': 'live[H>T] a:starting:stop:4900:0:u0 | []',
 		'toast-swiped/press': 'live[HT] a:starting:stop:4900:0:u0:tracking | []',
+		'toast-swiped/move': 'live[H>T] a:starting:stop:4900:0:u0 | []',
 		'toast-swiped/release': 'live[H>T] a:starting:stop:4900:0:u0 | []',
+		'toast-swiped/cancel': 'live[H>T] a:starting:stop:4900:0:u0 | []',
 		destroyed: 'destroyed | []',
 	},
 	destroyed: {
@@ -336,7 +358,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'outside-touched': 'destroyed | []',
 		'timer-elapsed': 'destroyed | []',
 		'toast-swiped/press': 'destroyed | []',
+		'toast-swiped/move': 'destroyed | []',
 		'toast-swiped/release': 'destroyed | []',
+		'toast-swiped/cancel': 'destroyed | []',
 		destroyed: 'destroyed | []',
 	},
 };

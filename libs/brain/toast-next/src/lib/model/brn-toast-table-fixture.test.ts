@@ -111,7 +111,15 @@ export const columns = {
 	'outside-touched': { type: 'outside-touched', at },
 	'timer-elapsed': { type: 'timer-elapsed', token: 1, at },
 	'toast-swiped/press': { type: 'toast-swiped', id: 'a', swipe: press(0, 0, 2), directions: ['down'], at },
+	'toast-swiped/move': { type: 'toast-swiped', id: 'a', swipe: move(0, 70, 0, 10), directions: ['down'], at },
 	'toast-swiped/release': { type: 'toast-swiped', id: 'a', swipe: release(), directions: ['down'], at },
+	'toast-swiped/cancel': {
+		type: 'toast-swiped',
+		id: 'a',
+		swipe: { type: 'pointer-cancelled', pointerId: 1 },
+		directions: ['down'],
+		at,
+	},
 	destroyed: { type: 'destroyed' },
 } satisfies Record<string, BrnToastEvent<unknown>>;
 
