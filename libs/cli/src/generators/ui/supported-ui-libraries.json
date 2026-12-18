@@ -9,16 +9,6 @@
 			"cn": "^0.5.2"
 		}
 	},
-	"accordion-next": {
-		"name": "accordion-next",
-		"peerDependencies": {
-			"@angular/core": ">=21.0.0 <23.0.0",
-			"@spartan-ng/brain": "1.11.3",
-			"@ng-icons/core": ">=32.0.0 <34.0.0",
-			"@ng-icons/lucide": ">=32.0.0 <34.0.0",
-			"cn": "^0.5.2"
-		}
-	},
 	"alert": {
 		"name": "alert",
 		"peerDependencies": {
@@ -32,13 +22,6 @@
 			"@angular/core": ">=21.0.0 <23.0.0",
 			"@spartan-ng/brain": "1.11.3",
 			"cn": "^0.5.2"
-		}
-	},
-	"alert-dialog-next": {
-		"name": "alert-dialog-next",
-		"peerDependencies": {
-			"@angular/core": ">=21.0.0 <23.0.0",
-			"@spartan-ng/brain": "1.11.3"
 		}
 	},
 	"aspect-ratio": {
@@ -68,13 +51,6 @@
 	},
 	"avatar": {
 		"name": "avatar",
-		"peerDependencies": {
-			"@angular/core": ">=21.0.0 <23.0.0",
-			"@spartan-ng/brain": "1.11.3"
-		}
-	},
-	"avatar-next": {
-		"name": "avatar-next",
 		"peerDependencies": {
 			"@angular/core": ">=21.0.0 <23.0.0",
 			"@spartan-ng/brain": "1.11.3"
@@ -118,15 +94,6 @@
 			"@angular/core": ">=21.0.0 <23.0.0",
 			"@spartan-ng/brain": "1.11.3",
 			"class-variance-authority": "^0.7.0"
-		}
-	},
-	"button-next": {
-		"name": "button-next",
-		"peerDependencies": {
-			"@angular/core": ">=21.0.0 <23.0.0",
-			"@spartan-ng/brain": "1.11.3",
-			"class-variance-authority": "^0.7.0",
-			"cn": "^0.5.2"
 		}
 	},
 	"calendar": {
@@ -177,17 +144,6 @@
 			"cn": "^0.5.2"
 		}
 	},
-	"checkbox-next": {
-		"name": "checkbox-next",
-		"peerDependencies": {
-			"@angular/core": ">=21.0.0 <23.0.0",
-			"@spartan-ng/brain": "1.11.3",
-			"cn": "^0.5.2",
-			"@angular/forms": ">=21.0.0 <23.0.0",
-			"@ng-icons/core": ">=32.0.0 <34.0.0",
-			"@ng-icons/lucide": ">=32.0.0 <34.0.0"
-		}
-	},
 	"code-block": {
 		"name": "code-block",
 		"peerDependencies": {
@@ -200,13 +156,6 @@
 	},
 	"collapsible": {
 		"name": "collapsible",
-		"peerDependencies": {
-			"@angular/core": ">=21.0.0 <23.0.0",
-			"@spartan-ng/brain": "1.11.3"
-		}
-	},
-	"collapsible-next": {
-		"name": "collapsible-next",
 		"peerDependencies": {
 			"@angular/core": ">=21.0.0 <23.0.0",
 			"@spartan-ng/brain": "1.11.3"
@@ -243,15 +192,6 @@
 			"@angular/cdk": ">=21.0.0 <23.0.0"
 		}
 	},
-	"context-menu-next": {
-		"name": "context-menu-next",
-		"peerDependencies": {
-			"@angular/core": ">=21.0.0 <23.0.0",
-			"@spartan-ng/brain": "1.11.3",
-			"@ng-icons/core": ">=32.0.0 <34.0.0",
-			"@ng-icons/lucide": ">=32.0.0 <34.0.0"
-		}
-	},
 	"date-picker": {
 		"name": "date-picker",
 		"peerDependencies": {
@@ -277,28 +217,12 @@
 			"rxjs": "^7.8.0"
 		}
 	},
-	"dialog-next": {
-		"name": "dialog-next",
-		"peerDependencies": {
-			"@angular/core": ">=21.0.0 <23.0.0",
-			"@ng-icons/core": ">=32.0.0 <34.0.0",
-			"@ng-icons/lucide": ">=32.0.0 <34.0.0",
-			"@spartan-ng/brain": "1.11.3"
-		}
-	},
 	"drawer": {
 		"name": "drawer",
 		"peerDependencies": {
 			"@angular/core": ">=21.0.0 <23.0.0",
 			"@spartan-ng/brain": "1.11.3",
 			"cn": "^0.5.2"
-		}
-	},
-	"drawer-next": {
-		"name": "drawer-next",
-		"peerDependencies": {
-			"@angular/core": ">=21.0.0 <23.0.0",
-			"@spartan-ng/brain": "1.11.3"
 		}
 	},
 	"dropdown-menu": {
@@ -309,15 +233,6 @@
 			"@ng-icons/lucide": ">=32.0.0 <34.0.0",
 			"@angular/cdk": ">=21.0.0 <23.0.0",
 			"@spartan-ng/brain": "1.11.3"
-		}
-	},
-	"dropdown-menu-next": {
-		"name": "dropdown-menu-next",
-		"peerDependencies": {
-			"@angular/core": ">=21.0.0 <23.0.0",
-			"@spartan-ng/brain": "1.11.3",
-			"@ng-icons/core": ">=32.0.0 <34.0.0",
-			"@ng-icons/lucide": ">=32.0.0 <34.0.0"
 		}
 	},
 	"empty": {
@@ -336,25 +251,8 @@
 			"class-variance-authority": "^0.7.0"
 		}
 	},
-	"field-next": {
-		"name": "field-next",
-		"peerDependencies": {
-			"@angular/core": ">=21.0.0 <23.0.0",
-			"@spartan-ng/brain": "1.11.3",
-			"cn": "^0.5.2",
-			"@angular/forms": ">=21.0.0 <23.0.0",
-			"class-variance-authority": "^0.7.0"
-		}
-	},
 	"hover-card": {
 		"name": "hover-card",
-		"peerDependencies": {
-			"@angular/core": ">=21.0.0 <23.0.0",
-			"@spartan-ng/brain": "1.11.3"
-		}
-	},
-	"hover-card-next": {
-		"name": "hover-card-next",
 		"peerDependencies": {
 			"@angular/core": ">=21.0.0 <23.0.0",
 			"@spartan-ng/brain": "1.11.3"
@@ -373,14 +271,6 @@
 		"peerDependencies": {
 			"@angular/core": ">=21.0.0 <23.0.0",
 			"class-variance-authority": "^0.7.0"
-		}
-	},
-	"input-next": {
-		"name": "input-next",
-		"peerDependencies": {
-			"@angular/core": ">=21.0.0 <23.0.0",
-			"@angular/forms": ">=21.0.0 <23.0.0",
-			"@spartan-ng/brain": "1.11.3"
 		}
 	},
 	"input-otp": {
@@ -416,13 +306,6 @@
 			"@spartan-ng/brain": "1.11.3"
 		}
 	},
-	"label-next": {
-		"name": "label-next",
-		"peerDependencies": {
-			"@angular/core": ">=21.0.0 <23.0.0",
-			"@spartan-ng/brain": "1.11.3"
-		}
-	},
 	"marker": {
 		"name": "marker",
 		"peerDependencies": {
@@ -436,15 +319,6 @@
 			"@angular/core": ">=21.0.0 <23.0.0",
 			"@spartan-ng/brain": "1.11.3",
 			"@angular/cdk": ">=21.0.0 <23.0.0"
-		}
-	},
-	"menubar-next": {
-		"name": "menubar-next",
-		"peerDependencies": {
-			"@angular/core": ">=21.0.0 <23.0.0",
-			"@spartan-ng/brain": "1.11.3",
-			"@ng-icons/core": ">=32.0.0 <34.0.0",
-			"@ng-icons/lucide": ">=32.0.0 <34.0.0"
 		}
 	},
 	"message": {
@@ -484,36 +358,15 @@
 			"@ng-icons/lucide": ">=32.0.0 <34.0.0"
 		}
 	},
-	"navigation-menu-next": {
-		"name": "navigation-menu-next",
-		"peerDependencies": {
-			"@angular/core": ">=21.0.0 <23.0.0",
-			"@spartan-ng/brain": "1.11.3",
-			"cn": "^0.5.2"
-		}
-	},
 	"pagination": {
 		"name": "pagination",
 		"peerDependencies": {
 			"@angular/cdk": ">=21.0.0 <23.0.0",
 			"@angular/core": ">=21.0.0 <23.0.0",
 			"@angular/router": ">=21.0.0 <23.0.0",
-			"@spartan-ng/brain": "1.11.3",
 			"@ng-icons/core": ">=32.0.0 <34.0.0",
 			"@ng-icons/lucide": ">=32.0.0 <34.0.0",
 			"cn": "^0.5.2"
-		}
-	},
-	"pagination-next": {
-		"name": "pagination-next",
-		"peerDependencies": {
-			"@angular/core": ">=21.0.0 <23.0.0",
-			"@angular/router": ">=21.0.0 <23.0.0",
-			"@spartan-ng/brain": "1.11.3",
-			"@ng-icons/core": ">=32.0.0 <34.0.0",
-			"@ng-icons/lucide": ">=32.0.0 <34.0.0",
-			"cn": "^0.5.2",
-			"@angular/forms": ">=21.0.0 <23.0.0"
 		}
 	},
 	"popover": {
@@ -524,23 +377,8 @@
 			"@spartan-ng/brain": "1.11.3"
 		}
 	},
-	"popover-next": {
-		"name": "popover-next",
-		"peerDependencies": {
-			"@angular/core": ">=21.0.0 <23.0.0",
-			"@angular/forms": ">=21.0.0 <23.0.0",
-			"@spartan-ng/brain": "1.11.3"
-		}
-	},
 	"progress": {
 		"name": "progress",
-		"peerDependencies": {
-			"@angular/core": ">=21.0.0 <23.0.0",
-			"@spartan-ng/brain": "1.11.3"
-		}
-	},
-	"progress-next": {
-		"name": "progress-next",
 		"peerDependencies": {
 			"@angular/core": ">=21.0.0 <23.0.0",
 			"@spartan-ng/brain": "1.11.3"
@@ -566,15 +404,6 @@
 			"@angular/common": ">=21.0.0 <23.0.0"
 		}
 	},
-	"radio-group-next": {
-		"name": "radio-group-next",
-		"peerDependencies": {
-			"@angular/core": ">=21.0.0 <23.0.0",
-			"@angular/forms": ">=21.0.0 <23.0.0",
-			"@spartan-ng/brain": "1.11.3",
-			"cn": "^0.5.2"
-		}
-	},
 	"resizable": {
 		"name": "resizable",
 		"peerDependencies": {
@@ -582,27 +411,11 @@
 			"@spartan-ng/brain": "1.11.3"
 		}
 	},
-	"resizable-next": {
-		"name": "resizable-next",
-		"peerDependencies": {
-			"@angular/core": ">=21.0.0 <23.0.0",
-			"@spartan-ng/brain": "1.11.3",
-			"@ng-icons/core": ">=32.0.0 <34.0.0",
-			"@ng-icons/lucide": ">=32.0.0 <34.0.0"
-		}
-	},
 	"scroll-area": {
 		"name": "scroll-area",
 		"peerDependencies": {
 			"@angular/core": ">=21.0.0 <23.0.0",
 			"ngx-scrollbar": "^19.1.5"
-		}
-	},
-	"scroll-area-next": {
-		"name": "scroll-area-next",
-		"peerDependencies": {
-			"@angular/core": ">=21.0.0 <23.0.0",
-			"@spartan-ng/brain": "1.11.3"
 		}
 	},
 	"select": {
@@ -624,13 +437,6 @@
 			"@spartan-ng/brain": "1.11.3"
 		}
 	},
-	"separator-next": {
-		"name": "separator-next",
-		"peerDependencies": {
-			"@spartan-ng/brain": "1.11.3",
-			"@angular/core": ">=21.0.0 <23.0.0"
-		}
-	},
 	"sheet": {
 		"name": "sheet",
 		"peerDependencies": {
@@ -640,15 +446,6 @@
 			"@ng-icons/core": ">=32.0.0 <34.0.0",
 			"@ng-icons/lucide": ">=32.0.0 <34.0.0",
 			"cn": "^0.5.2"
-		}
-	},
-	"sheet-next": {
-		"name": "sheet-next",
-		"peerDependencies": {
-			"@angular/core": ">=21.0.0 <23.0.0",
-			"@ng-icons/core": ">=32.0.0 <34.0.0",
-			"@ng-icons/lucide": ">=32.0.0 <34.0.0",
-			"@spartan-ng/brain": "1.11.3"
 		}
 	},
 	"sidebar": {
@@ -707,15 +504,6 @@
 			"cn": "^0.5.2"
 		}
 	},
-	"switch-next": {
-		"name": "switch-next",
-		"peerDependencies": {
-			"@angular/core": ">=21.0.0 <23.0.0",
-			"@spartan-ng/brain": "1.11.3",
-			"@angular/forms": ">=21.0.0 <23.0.0",
-			"cn": "^0.5.2"
-		}
-	},
 	"table": {
 		"name": "table",
 		"peerDependencies": {
@@ -735,27 +523,8 @@
 			"rxjs": "^7.8.0"
 		}
 	},
-	"tabs-next": {
-		"name": "tabs-next",
-		"peerDependencies": {
-			"@angular/core": ">=21.0.0 <23.0.0",
-			"@spartan-ng/brain": "1.11.3",
-			"class-variance-authority": "^0.7.0",
-			"@ng-icons/core": ">=32.0.0 <34.0.0",
-			"@ng-icons/lucide": ">=32.0.0 <34.0.0",
-			"cn": "^0.5.2"
-		}
-	},
 	"textarea": {
 		"name": "textarea",
-		"peerDependencies": {
-			"@angular/core": ">=21.0.0 <23.0.0",
-			"@angular/forms": ">=21.0.0 <23.0.0",
-			"@spartan-ng/brain": "1.11.3"
-		}
-	},
-	"textarea-next": {
-		"name": "textarea-next",
 		"peerDependencies": {
 			"@angular/core": ">=21.0.0 <23.0.0",
 			"@angular/forms": ">=21.0.0 <23.0.0",
@@ -778,23 +547,6 @@
 			"@angular/cdk": ">=21.0.0 <23.0.0"
 		}
 	},
-	"toggle-group-next": {
-		"name": "toggle-group-next",
-		"peerDependencies": {
-			"@angular/forms": ">=21.0.0 <23.0.0",
-			"@angular/core": ">=21.0.0 <23.0.0",
-			"@spartan-ng/brain": "1.11.3"
-		}
-	},
-	"toggle-next": {
-		"name": "toggle-next",
-		"peerDependencies": {
-			"@angular/forms": ">=21.0.0 <23.0.0",
-			"@angular/core": ">=21.0.0 <23.0.0",
-			"@spartan-ng/brain": "1.11.3",
-			"class-variance-authority": "^0.7.0"
-		}
-	},
 	"tooltip": {
 		"name": "tooltip",
 		"peerDependencies": {
@@ -802,13 +554,6 @@
 			"@angular/core": ">=21.0.0 <23.0.0",
 			"@spartan-ng/brain": "1.11.3",
 			"class-variance-authority": "^0.7.0"
-		}
-	},
-	"tooltip-next": {
-		"name": "tooltip-next",
-		"peerDependencies": {
-			"@angular/core": ">=21.0.0 <23.0.0",
-			"@spartan-ng/brain": "1.11.3"
 		}
 	},
 	"trace": {
