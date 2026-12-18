@@ -7,8 +7,11 @@ import {
 	forwardRef,
 	inject,
 	input,
+	isDevMode,
+	type OnChanges,
 	output,
 	PLATFORM_ID,
+	type SimpleChanges,
 	untracked,
 } from '@angular/core';
 import {
@@ -71,6 +74,9 @@ export const BRN_SLIDER_CONTROL_OPTIONS: BrnFormControlOptions<BrnSliderNumericV
 
 const INPUT_SUFFIX = '-input';
 const LABEL_SUFFIX = '-label';
+
+export const BRN_SLIDER_EMPTY_RANGE =
+	'BrnSliderRoot: `max` must be greater than `min`. A slider without a range cannot place its thumbs. Fix: set `max` above `min`.';
 const CONTROL_MARK = 'data-brn-slider-control';
 
 function optionalNumber(raw: unknown): number | undefined {
@@ -110,7 +116,7 @@ function optionalNumber(raw: unknown): number | undefined {
 		'[attr.data-invalid]': 'marks().invalid',
 	},
 })
-export class BrnSliderRoot implements BrnSliderRef, BrnFormControlMembers {
+export class BrnSliderRoot implements BrnSliderRef, BrnFormControlMembers, OnChanges {
 	private readonly _control = inject<BrnFormControl<BrnSliderNumericValue | null>>(BrnFormControl, { self: true });
 	private readonly _providedDirection = inject(BRN_TEXT_DIRECTION, { optional: true });
 	private readonly _server = isPlatformServer(inject(PLATFORM_ID));
@@ -260,6 +266,11 @@ export class BrnSliderRoot implements BrnSliderRef, BrnFormControlMembers {
 			? new Intl.NumberFormat(locale.locale, options)
 			: new Intl.NumberFormat(undefined, options);
 	});
+
+	ngOnChanges(changes: SimpleChanges<BrnSliderRoot>): void {
+		if (changes.min === undefined && changes.max === undefined) return;
+		if (isDevMode() && this.settings.max() <= this.settings.min()) console.warn(BRN_SLIDER_EMPTY_RANGE);
+	}
 
 	public direction(): BrnTextDirection {
 		return this.dir() ?? this._providedDirection?.() ?? brnTextDirectionOf(this.element);
