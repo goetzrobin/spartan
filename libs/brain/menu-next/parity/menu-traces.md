@@ -106,8 +106,8 @@ A family (`describe.for`, `it.each`) is one line.
     submenu: "opens with ArrowRight and highlights the first item, closes with ArrowLeft and returns to the trigger".
 31. `menu-31` **opens submenu on click when openOnHover is false** (browser; covered)
     submenu: "opens on a click, and only on a click when openOnHover is off".
-32. `menu-32` **renders root menu portal ownership without an accessibility role** (browser; gap)
-    Missing: no menu test for this yet.
+32. `menu-32` **renders root menu portal ownership without an accessibility role** (browser; covered)
+    brn-menu-root-a-nested.spec.ts: "renders root menu portal ownership without an accessibility role".
 33. `menu-33` **renders submenu portal ownership as an allowed menu child** (browser; covered)
     brn-menu-root-a-nested.spec.ts: "renders submenu portal ownership as an allowed menu child".
 34. `menu-34` **keeps the root menu open when a submenu opens and the trigger `render` element has a custom id** (browser; covered)
@@ -175,8 +175,8 @@ A family (`describe.for`, `it.each`) is one line.
 
 ### contained and detached triggers › controlled open interactions
 
-56. `menu-56` **returns focus to the opener when a menu is opened programmatically** (browser; gap)
-    Missing: no menu test for this yet.
+56. `menu-56` **returns focus to the opener when a menu is opened programmatically** (browser; covered)
+    brn-menu-root-a-programmatic.spec.ts: "returns focus to the opener when a menu is opened programmatically".
 57. `menu-57` **does not close after hovering out of a popup opened externally** (browser; covered)
     brn-menu-root-a-controlled.spec.ts: "does not close after hovering out of a popup opened externally".
 58. `menu-58` **closes after hovering out of a popup opened by its trigger** (browser; covered)
@@ -270,10 +270,10 @@ A family (`describe.for`, `it.each`) is one line.
 
 ### when a submenu opens in the same update as its root
 
-88. `menu-88` **requests the submenu dismissal on Escape from the body** (browser; gap)
-    Missing: no menu test for this yet.
-89. `menu-89` **closes the submenu on Escape from the body when the root cancels its dismissal** (browser; gap)
-    Missing: no menu test for this yet.
+88. `menu-88` **requests the submenu dismissal on Escape from the body** (browser; covered)
+    brn-menu-root-b-same-update.spec.ts: "requests the submenu dismissal on Escape from the body". Difference in the setup: Base UI waits for focus on the submenu trigger before it blurs it; here focus lands on the root popup when both open in one update, and the test blurs that. The Escape assertions are the same.
+89. `menu-89` **closes the submenu on Escape from the body when the root cancels its dismissal** (browser; covered)
+    brn-menu-root-b-same-update.spec.ts: "closes the submenu on Escape from the body when the root cancels its dismissal". Same setup difference as `menu-88`.
 
 ### opening a dialog from an item
 
@@ -356,9 +356,9 @@ A family (`describe.for`, `it.each`) is one line.
 113. `menu-113` **does not report a close after the parent canceled a hover open** (browser; covered)
      brn-menu-trigger-hover.spec.ts: "does not report a close after the parent canceled a hover open".
 114. `menu-114` **reports two identical requests made in one tick twice** (browser; gap)
-     Missing: no menu test for this yet.
-115. `menu-115` **ignores a request made before the root has mounted** (browser; gap)
-     Missing: no menu test for this yet.
+     Missing: our handle commits the first `open('trigger-b')` at once, so the second is identical to the committed state and is ignored (as `menu-117` requires); Base UI reports both because React has not committed the first. Owner decision: whether a synchronous engine should report a repeated request.
+115. `menu-115` **ignores a request made before the root has mounted** (browser; covered)
+     brn-menu-root-b-handle-requests.spec.ts: "ignores a request made before the root has mounted". A directive inside the root calls `handle.open()` from its constructor, before `brnMenu` attaches to the handle.
 116. `menu-116` **accepts a request made after the root has mounted in the same commit** (browser; covered)
      brn-menu-root-b-requests.spec.ts: "opens a menu asked to open right after it was created".
 117. `menu-117` **ignores a request identical to the open state the root committed** (browser; covered)
@@ -374,11 +374,11 @@ A family (`describe.for`, `it.each`) is one line.
 122. `menu-122` **marks a close without a reason as a dismissal** (browser; gap)
      Missing: no menu test for this yet.
 123. `menu-123` **commits a hover open after the hover event has been dispatched** (browser; gap)
-     Missing: no menu test for this yet.
-124. `menu-124` **reopens immediately when re-hovering the trigger during its close transition** (browser; gap)
-     Missing: no menu test for this yet.
-125. `menu-125` **leaves focus outside the menu when a keepMounted submenu reopens on hover** (browser; gap)
-     Missing: no menu test for this yet.
+     Missing: with `delay` 0 the engine opens and mounts the popup inside the `pointerenter` handler, so a later listener of the same event already sees the menu; Base UI commits after the event. Owner decision: whether the mount should wait for the event to finish.
+124. `menu-124` **reopens immediately when re-hovering the trigger during its close transition** (browser; covered)
+     brn-menu-root-b-hover-commit.spec.ts: "reopens immediately when re-hovering the trigger during its close transition".
+125. `menu-125` **leaves focus outside the menu when a keepMounted submenu reopens on hover** (browser; covered)
+     brn-menu-root-b-hover-commit.spec.ts: "leaves focus outside the menu when a keepMounted submenu reopens on hover".
 
 ## MenuBackdrop.test.tsx
 
