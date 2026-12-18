@@ -122,6 +122,7 @@ export {
 export {
 	BRN_POPOVER_ADAPTIVE_ORIGIN,
 	BRN_POPOVER_MODAL,
+	BRN_POPOVER_ROOT_BOUNDARY,
 	BRN_POPOVER_SURFACE,
 	type BrnPopoverSurface,
 } from './lib/brn-popover-positioning';
