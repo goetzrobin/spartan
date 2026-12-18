@@ -78,7 +78,6 @@ export class BrnMenu {
 			disabled: this.disabled,
 		});
 		this._state.skipDisabledFrom(this.skipDisabled);
-		this._popover.behavior.use({ initialFocus: () => this._state.content() ?? true });
 		closeChildrenWhenClosed(this._state);
 	}
 }
@@ -138,10 +137,7 @@ export class BrnSubmenu {
 			disabled: () => parent.disabled(),
 		});
 		inject(DestroyRef).onDestroy(this._state.attach(parent));
-		this._popover.behavior.use({
-			initialEntry: () => (parent.popover.startingStyle() ? 'with-parent' : 'still'),
-			initialFocus: () => this._state.content() ?? true,
-		});
+		this._popover.behavior.use({ initialEntry: () => (parent.popover.startingStyle() ? 'with-parent' : 'still') });
 		closeChildrenWhenClosed(this._state);
 		injectBrnPopoverWithPosition(
 			{

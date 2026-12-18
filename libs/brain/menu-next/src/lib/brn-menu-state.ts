@@ -1,7 +1,7 @@
 import { ElementRef, Injectable, type Injector, afterNextRender, inject, signal } from '@angular/core';
 import { type BrnTextDirection, brnMs } from '@spartan-ng/brain/core';
 import { BrnPopover, type BrnReleaseTiming } from '@spartan-ng/brain/popover-next';
-import { brnInDocumentOrder, brnMenuReleasedOnHighlight, brnRevealInList, brnVisible } from './brn-menu-reveal';
+import { brnInDocumentOrder, brnRevealInList, brnVisible } from './brn-menu-reveal';
 import {
 	type BrnMenuEdge,
 	type BrnMenuItemFocusability,
@@ -135,9 +135,9 @@ export class BrnMenuState {
 
 	public setHighlighted(item: BrnMenuItemRef): void {
 		this.highlighted.set(item);
+		const keep = item.submenu()?.state ?? null;
 		for (const child of this._children) {
-			if (child === item.submenu()?.state || !brnMenuReleasedOnHighlight(child.popover.api.state())) continue;
-			child.parentReleased({ kind: 'after-delay', closeDelay: brnMs(child.closeDelay()) });
+			if (child !== keep) child.parentReleased({ kind: 'after-delay', closeDelay: brnMs(child.closeDelay()) });
 		}
 	}
 
