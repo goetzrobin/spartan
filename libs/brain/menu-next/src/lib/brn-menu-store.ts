@@ -22,7 +22,6 @@ import {
 	type BrnMenuState,
 	brnInitialMenuState,
 	brnMenuDirection,
-	brnMenuHighlightMoved,
 	brnMenuHighlighted,
 	brnMenuIsTyping,
 	brnMenuItems,
@@ -40,6 +39,7 @@ export interface BrnMenuItemRef {
 	label(): string | null;
 	submenu(): BrnMenuStore | null;
 	rested(): void;
+	unhighlighted(): void;
 }
 
 export interface BrnMenuOptions {
@@ -143,10 +143,6 @@ export class BrnMenuStore {
 
 	public itemAt(node: EventTarget | null): BrnMenuItemRef | null {
 		return brnMenuItemHolding(brnMenuItems(this._program.state()), node);
-	}
-
-	public highlightMoved(): boolean {
-		return brnMenuHighlightMoved(this._program.state());
 	}
 
 	public isTyping(at: number): boolean {

@@ -155,6 +155,9 @@ function label(command: BrnMenuCommand<Item>): string {
 		case 'item-rested': {
 			return `item-rested(${command.item})`;
 		}
+		case 'items-unhighlighted': {
+			return `items-unhighlighted(${command.items.join('')})`;
+		}
 		case 'focus-popup':
 		case 'await-render': {
 			return command.type;

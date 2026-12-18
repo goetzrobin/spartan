@@ -6,6 +6,7 @@ import type { BrnMenuCommand, BrnMenuEntry, BrnMenuEvent } from './model/brn-men
 export interface BrnMenuRunItem {
 	readonly element: HTMLElement;
 	rested(): void;
+	unhighlighted(): void;
 }
 
 export interface BrnMenuRest<Item> {
@@ -69,6 +70,10 @@ export function brnRunMenuCommand<Item extends BrnMenuRunItem>(
 		}
 		case 'item-rested': {
 			command.item.rested();
+			return;
+		}
+		case 'items-unhighlighted': {
+			for (const item of command.items) item.unhighlighted();
 			return;
 		}
 		case 'focus-popup': {

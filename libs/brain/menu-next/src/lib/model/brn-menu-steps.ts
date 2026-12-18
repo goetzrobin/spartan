@@ -45,9 +45,15 @@ function unregistered<Item>(state: BrnMenuLive<Item>, item: Item): BrnMenuLive<I
 	};
 }
 
-function focused<Item>(state: BrnMenuLive<Item>, item: Item): BrnMenuLive<Item> {
-	const placedByOpen = state.highlightedBy !== 'move' && state.entry === item;
-	return { ...state, highlighted: item, highlightedBy: placedByOpen ? 'open' : 'move' };
+function focused<Item>(state: BrnMenuLive<Item>, item: Item): BrnMenuStep<Item> {
+	if (state.highlightedBy !== 'move' && state.entry === item) {
+		return stepOf({ ...state, highlighted: item, highlightedBy: 'open' });
+	}
+	const others = state.items.filter((other) => other !== item);
+	return stepOf(
+		{ ...state, highlighted: item, highlightedBy: 'move' },
+		others.length === 0 ? [] : [{ type: 'items-unhighlighted', items: others }],
+	);
 }
 
 function closed<Item>(state: BrnMenuLive<Item>): BrnMenuStep<Item> {
@@ -220,7 +226,7 @@ function stepped<Item>(
 			return typed(state, event, context);
 		}
 		case 'item-focused': {
-			return stepOf(focused(state, event.item));
+			return focused(state, event.item);
 		}
 		case 'item-blurred': {
 			return stepOf(blurred(state, event.item));

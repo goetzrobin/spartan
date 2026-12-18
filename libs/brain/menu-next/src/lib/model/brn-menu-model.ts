@@ -77,6 +77,7 @@ export type BrnMenuFocusScroll = 'browser' | 'reveal' | 'none';
 export type BrnMenuCommand<Item> =
 	| { readonly type: 'focus-item'; readonly item: Item; readonly scroll: BrnMenuFocusScroll }
 	| { readonly type: 'item-rested'; readonly item: Item }
+	| { readonly type: 'items-unhighlighted'; readonly items: readonly Item[] }
 	| { readonly type: 'focus-popup' }
 	| { readonly type: 'await-render' }
 	| { readonly type: 'start-timer'; readonly timer: 'grace-rest'; readonly ms: BrnMs; readonly item: Item | null }

@@ -54,6 +54,9 @@ function submenuTriggerKind(): BrnMenuItemKind {
 		rested: () => {
 			injector.get(BrnSubmenuTrigger).pointerRested();
 		},
+		unhighlighted: () => {
+			injector.get(BrnSubmenuTrigger).highlightLost();
+		},
 	};
 }
 
@@ -76,7 +79,6 @@ function submenuTriggerKind(): BrnMenuItemKind {
 		'(pointerleave)': 'onPointerLeave($event)',
 		'(click)': 'onClick($event)',
 		'(keydown)': 'onKeyDown($event)',
-		'(document:focusin)': 'onDocumentFocusIn($event)',
 	},
 })
 export class BrnSubmenuTrigger implements OnChanges, OnInit, OnDestroy {
@@ -106,6 +108,11 @@ export class BrnSubmenuTrigger implements OnChanges, OnInit, OnDestroy {
 		return state.kind === 'open' && state.owner.kind === 'trigger' && state.owner.gesture.kind !== 'hover';
 	});
 
+	private readonly _programOpened = computed(() => {
+		const state = this._popover.api.state();
+		return state.kind === 'open' && state.owner.kind !== 'trigger';
+	});
+
 	ngOnChanges(changes: SimpleChanges<BrnSubmenuTrigger>): void {
 		if (changes.id === undefined || changes.id.firstChange) return;
 		this._cell.rename(toBrnTriggerId(this.id() ?? this._generatedId));
@@ -117,6 +124,12 @@ export class BrnSubmenuTrigger implements OnChanges, OnInit, OnDestroy {
 
 	ngOnDestroy(): void {
 		this._cell.unregister();
+	}
+
+	public highlightLost(): void {
+		const trigger = this._cell.id();
+		if (trigger === null || this._programOpened()) return;
+		this._popover.send({ type: 'trigger-unhighlighted', trigger, closeDelay: this.closeDelay() });
 	}
 
 	public pointerRested(): void {
@@ -185,14 +198,6 @@ export class BrnSubmenuTrigger implements OnChanges, OnInit, OnDestroy {
 		if (action !== 'open-submenu') return;
 		event.preventDefault();
 		this._openWithKeyboard('list-navigation', event);
-	}
-
-	protected onDocumentFocusIn(event: FocusEvent): void {
-		const trigger = this._cell.id();
-		const focused = this._parent.itemAt(event.target);
-		if (trigger === null || focused === null || focused === this._item.ref) return;
-		if (!this._parent.highlightMoved()) return;
-		this._popover.send({ type: 'trigger-unhighlighted', trigger, closeDelay: this.closeDelay() });
 	}
 
 	private _openWithKeyboard(action: BrnPressAction, cause: Event): void {
