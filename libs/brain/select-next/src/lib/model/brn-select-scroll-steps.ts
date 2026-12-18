@@ -27,6 +27,7 @@ export function brnSelectScrollTicked<Key, Value>(
 	if (state.autoScroll === null) return brnSelectIgnored(state);
 	const tolerance = context.scrollEdgeTolerancePx;
 	const { measure } = event;
+	if (measure === null) return brnSelectStepped({ ...state, autoScroll: null });
 	const top = brnSelectNormalizedScroll(measure.scrollTop, measure.maxScrollTop, tolerance);
 	const snap: Commands<Key, Value> = top === measure.scrollTop ? [] : [{ type: 'scroll-list', top }];
 	const unhighlight: BrnSelectCommand<Key, Value> = { type: 'highlight-item', key: null, reason: 'none' };

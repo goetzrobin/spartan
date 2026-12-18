@@ -200,10 +200,6 @@ export class BrnSelectStore implements BrnFormControlGovernor<unknown> {
 		return brnSelectItemSelected(this._program.state(), item, this.context());
 	}
 
-	public highlightsOnHover(): boolean {
-		return this._options.highlightItemOnHover();
-	}
-
 	public arrowVisible(direction: BrnSelectScrollDirection): boolean {
 		return brnSelectArrowVisible(this._program.state(), direction, this.context());
 	}

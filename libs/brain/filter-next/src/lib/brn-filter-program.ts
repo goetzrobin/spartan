@@ -1,4 +1,4 @@
-import { brnProgram, type BrnHighlightReason, type BrnSequenceMove } from '@spartan-ng/brain/core';
+import { brnProgram, type BrnHighlightReason, type BrnPointerType, type BrnSequenceMove } from '@spartan-ng/brain/core';
 import {
 	brnInitialFilterState,
 	type BrnFilterAnchor,
@@ -10,6 +10,7 @@ import {
 	type BrnFilterKeyResult,
 	type BrnFilterMatching,
 	type BrnFilterModality,
+	type BrnFilterPointerExit,
 	type BrnFilterState,
 } from './model/brn-filter-model';
 import { nextBrnFilterState } from './model/brn-filter-steps';
@@ -49,6 +50,14 @@ export class BrnFilterProgram<Key> {
 
 	public hidden(): void {
 		this._program.send({ type: 'popup-hidden' });
+	}
+
+	public itemHovered(key: Key, pointerType: BrnPointerType, moved: boolean): void {
+		this._program.send({ type: 'item-hovered', key, pointerType, moved });
+	}
+
+	public itemsLeft(pointerType: BrnPointerType, to: BrnFilterPointerExit): void {
+		this._program.send({ type: 'items-left', pointerType, to });
 	}
 
 	public highlight(key: Key | null, reason: BrnHighlightReason): void {
