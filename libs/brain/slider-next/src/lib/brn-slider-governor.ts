@@ -1,6 +1,7 @@
 import { computed, inject, Injectable } from '@angular/core';
 import {
 	BRN_FORM_CONTROL_OWN,
+	type BrnFormControlChangeReason,
 	type BrnFormControlGovernor,
 	type BrnFormControlSettle,
 } from '@spartan-ng/brain/form-control-next';
@@ -13,7 +14,12 @@ export class BrnSliderGovernor implements BrnFormControlGovernor<BrnSliderNumeri
 
 	public readonly governance = computed(() => BRN_FORM_CONTROL_OWN);
 
-	public propose(_value: BrnSliderNumericValue | null, _cause: Event, settle: BrnFormControlSettle): void {
+	public propose(
+		_value: BrnSliderNumericValue | null,
+		_reason: BrnFormControlChangeReason,
+		_cause: Event,
+		settle: BrnFormControlSettle,
+	): void {
 		settle(false);
 	}
 
