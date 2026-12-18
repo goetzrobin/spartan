@@ -109,7 +109,9 @@ export function brnSliderPressed<Cause>(
 		state.gesture.kind === 'pressed' ? ended(state, state.gesture, event.cause, context) : { state, commands: [] };
 	const pressed: Live = { ...prior.state, gesture };
 	const watched = state.gesture.kind === 'pressed' && state.gesture.pointerId === event.pointerId;
-	const watch: readonly BrnSliderCommand<Cause>[] = watched ? [] : [{ type: 'watch-pointer', pointerId: event.pointerId }];
+	const watch: readonly BrnSliderCommand<Cause>[] = watched
+		? []
+		: [{ type: 'watch-pointer', pointerId: event.pointerId }];
 	const asked =
 		gesture.grabOffset === null
 			? brnSliderAsked(pressed, { ...result, reason: 'track-press' }, event.cause, context)

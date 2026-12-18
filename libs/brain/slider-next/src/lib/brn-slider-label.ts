@@ -1,4 +1,13 @@
-import { computed, DestroyRef, Directive, inject, input, type OnChanges, type OnInit, type SimpleChanges } from '@angular/core';
+import {
+	computed,
+	DestroyRef,
+	Directive,
+	inject,
+	input,
+	type OnChanges,
+	type OnInit,
+	type SimpleChanges,
+} from '@angular/core';
 import { brnOptional, type BrnUnset } from '@spartan-ng/brain/core';
 import { injectBrnSlider } from './brn-slider-token';
 
