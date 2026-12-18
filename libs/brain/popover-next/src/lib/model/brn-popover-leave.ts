@@ -46,3 +46,14 @@ export function brnLeavesPending(pending: BrnPendingOpen | null, from: BrnHoverS
 export function brnUnhighlightsPending(pending: BrnPendingOpen | null, trigger: BrnTriggerId): boolean {
 	return pending === null || pending.trigger === trigger;
 }
+
+export function brnAbandonedLeave(
+	event: Extract<BrnPopoverEvent, { type: 'trigger-abandoned' }>,
+): Extract<BrnPopoverEvent, { type: 'hover-leave' }> {
+	return {
+		type: 'hover-leave',
+		closeDelay: event.closeDelay,
+		from: { kind: 'trigger', trigger: event.trigger },
+		via: 'hover',
+	};
+}

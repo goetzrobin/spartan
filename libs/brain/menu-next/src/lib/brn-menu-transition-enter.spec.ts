@@ -117,6 +117,49 @@ describe('BrnMenu enter transition', () => {
 		await until(fixture, () => expect(submenu.seen()).toBe(true));
 	});
 
+	function trackInstant(id: string): { seen: () => boolean } {
+		const selector = `[data-testid="${id}"][data-instant="click"]`;
+		const state = { seen: document.querySelector(selector) !== null };
+		const observer = new MutationObserver(() => {
+			if (document.querySelector(selector) !== null) state.seen = true;
+		});
+		observer.observe(document.body, { subtree: true, childList: true, attributes: true });
+		trackers.push({
+			stop: () => {
+				observer.disconnect();
+			},
+		});
+		return { seen: () => state.seen };
+	}
+
+	it('marks an initially open submenu as instant when its parent opened instantly [menu-452]', async () => {
+		await create((h) => {
+			h.subDefault.set(true);
+			h.subClass.set('brn-menu-transition-enter');
+		});
+		const submenu = trackInstant('submenu-popup');
+		await openWithKeyboard();
+
+		await until(fixture, () => expect(find('submenu-popup')).not.toBeNull());
+		expect(get('menu-popup').getAttribute('data-instant')).toBe('click');
+		await until(fixture, () => expect(submenu.seen()).toBe(true));
+		await until(fixture, () => expect(submenuInstant()).toBe(false));
+	});
+
+	it('marks a submenu that mounts with `open` set as instant when its parent opened instantly [menu-453]', async () => {
+		await create((h) => {
+			h.subOpen.set(true);
+			h.subClass.set('brn-menu-transition-enter');
+		});
+		const submenu = trackInstant('submenu-popup');
+		await openWithKeyboard();
+
+		await until(fixture, () => expect(find('submenu-popup')).not.toBeNull());
+		expect(get('menu-popup').getAttribute('data-instant')).toBe('click');
+		await until(fixture, () => expect(submenu.seen()).toBe(true));
+		await until(fixture, () => expect(submenuInstant()).toBe(false));
+	});
+
 	it('clears the inherited instant type after the initial open [menu-454]', async () => {
 		await create((h) => h.subOpen.set(true));
 		await openWithKeyboard();

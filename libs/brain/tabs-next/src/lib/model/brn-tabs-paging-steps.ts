@@ -1,4 +1,5 @@
 import type { BrnMs, BrnPx } from '@spartan-ng/brain/core';
+import { brnPx } from '@spartan-ng/brain/core/pure';
 import {
 	brnTabsPagingMeasured,
 	brnTabsPagingPaged,
@@ -15,7 +16,6 @@ import type {
 	BrnTabsScrollDirection,
 	BrnTabsScrollTarget,
 } from './brn-tabs-paging-model';
-import { brnTabsPixels } from './brn-tabs-pixels';
 
 type Live = Exclude<BrnTabsPagingState, { kind: 'destroyed' }>;
 
@@ -129,7 +129,7 @@ function disabledChanged<Label>(state: Live, disabled: boolean): BrnTabsPagingSt
 	if (disabled) return kept(state, { ...shared, mode: 'disabled' }, measure);
 	switch (state.mode) {
 		case 'disabled': {
-			return kept(state, { ...shared, mode: 'fitting', distance: brnTabsPixels(0) }, measure);
+			return kept(state, { ...shared, mode: 'fitting', distance: brnPx(0) }, measure);
 		}
 		case 'fitting':
 		case 'paginated': {
@@ -148,7 +148,7 @@ function scrolledTo(
 			return brnTabsPagingScrolled(shared, target.position, metrics);
 		}
 		case 'start': {
-			return brnTabsPagingScrolled(shared, brnTabsPixels(0), metrics);
+			return brnTabsPagingScrolled(shared, brnPx(0), metrics);
 		}
 		case 'end': {
 			return brnTabsPagingScrolled(shared, brnTabsPagingMeasured(shared, metrics).max, metrics);
@@ -163,7 +163,7 @@ export function brnTabsScrollTargetOf(position: number): BrnTabsScrollTarget {
 	if (Number.isNaN(position)) return { kind: 'nowhere' };
 	if (position === Number.POSITIVE_INFINITY) return { kind: 'end' };
 	if (position === Number.NEGATIVE_INFINITY) return { kind: 'start' };
-	return { kind: 'position', position: brnTabsPixels(position) };
+	return { kind: 'position', position: brnPx(position) };
 }
 
 function live<Label>(
@@ -259,7 +259,7 @@ export function brnTabsPagingOffset(state: BrnTabsPagingState): BrnPx | null {
 		}
 		case 'fitting':
 		case 'paginated': {
-			return brnTabsPixels(state.direction === 'ltr' ? -distance : distance);
+			return brnPx(state.direction === 'ltr' ? -distance : distance);
 		}
 	}
 }

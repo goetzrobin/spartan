@@ -4,6 +4,8 @@ import {
 	BRN_POPOVER_MODAL,
 	BRN_POPOVER_PARENT,
 	BrnPopover,
+	brnPopoverInstant,
+	injectBrnPopoverInstantRule,
 	injectBrnPopoverWithPosition,
 	provideBrnPopoverInstantRule,
 } from '@spartan-ng/brain/popover-next';
@@ -141,9 +143,11 @@ export class BrnSubmenu {
 
 	constructor() {
 		const parent = brnSubmenuParentPopover();
+		const parentRule = injectBrnPopoverInstantRule({ skipSelf: true });
 		this._popover.behavior.use({
 			bubbles: () => ({ escapeKey: this.closeParentOnEsc(), itemPress: true, popupTab: true }),
 			initialEntry: () => (parent.startingStyle() ? 'with-parent' : 'still'),
+			inheritedInstant: () => brnPopoverInstant(parent.api.state(), parentRule),
 		});
 		injectBrnPopoverWithPosition(
 			{

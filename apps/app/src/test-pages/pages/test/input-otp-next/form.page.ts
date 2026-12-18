@@ -2,6 +2,7 @@
 // Do not edit. Change the story and re-run the tool.
 import type { RouteMeta } from '@analogjs/router';
 import { Component } from '@angular/core';
+import { HlmFieldImports } from '@spartan-ng/helm/field-next';
 import { HlmInputOtpImports } from '@spartan-ng/helm/input-otp-next';
 import { SpartanTestShell } from '../../../../app/shared/test/test-shell';
 import { InputOtpNextForm } from './input-otp-next.cases';
@@ -13,7 +14,7 @@ export const routeMeta: RouteMeta = {
 
 @Component({
 	selector: 'spartan-test-input-otp-next-form',
-	imports: [SpartanTestShell, HlmInputOtpImports, InputOtpNextForm],
+	imports: [SpartanTestShell, HlmInputOtpImports, HlmFieldImports, InputOtpNextForm],
 	template: `
 		<spartan-test-shell><hlm-input-otp-next-form /></spartan-test-shell>
 	`,

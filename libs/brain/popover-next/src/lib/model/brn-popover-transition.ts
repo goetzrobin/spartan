@@ -5,7 +5,7 @@ import { fromClosing } from './brn-popover-closing';
 import { brnAimWhileOpen, brnCrossWhileOpen, brnUntracked, brnUntrackedByPointer } from './brn-popover-crossing';
 import { brnClosesOnScroll } from './brn-popover-derived';
 import { hoverWhileOpen } from './brn-popover-hover';
-import { brnFocusLeaveDismisses } from './brn-popover-leave';
+import { brnAbandonedLeave, brnFocusLeaveDismisses } from './brn-popover-leave';
 import type {
 	BrnInputSource,
 	BrnPopoverContext,
@@ -28,6 +28,7 @@ import {
 	brnTriggerRemoved,
 } from './brn-popover-moves';
 import { brnNestedWhileOpen } from './brn-popover-nested';
+import { anchorTrigger } from './brn-popover-owner';
 import { brnWithOwnerChange } from './brn-popover-owner-change';
 import { brnPressWhileOpen } from './brn-popover-press';
 import { dismissWhileOpen, focusOutWhileOpen, releaseWhileOpen } from './brn-popover-release';
@@ -177,6 +178,10 @@ function fromOpen(state: OpenState, event: BrnStateEvent, context: BrnPopoverCon
 		case 'trigger-unhighlighted': {
 			return brnNestedWhileOpen(state, event, context);
 		}
+		case 'trigger-abandoned': {
+			if (anchorTrigger(state.owner) !== event.trigger) return unchanged(state);
+			return hoverWhileOpen(brnUntrackedByPointer(state, 'hover'), brnAbandonedLeave(event), context);
+		}
 		case 'parent-item-press': {
 			return requestClose(state, 'item-press', null, context);
 		}
@@ -266,7 +271,14 @@ function fromOpen(state: OpenState, event: BrnStateEvent, context: BrnPopoverCon
 			return unchanged({ ...state, entering: false });
 		}
 		case 'enter-finished': {
-			return { state, commands: [{ type: 'emit-change-complete', open: true }], request: null };
+			return {
+				state: { ...state, inheritedInstant: null },
+				commands: [{ type: 'emit-change-complete', open: true }],
+				request: null,
+			};
+		}
+		case 'parts-settled-entering': {
+			return state.entering ? unchanged({ ...state, inheritedInstant: event.instant }) : unchanged(state);
 		}
 		case 'destroyed': {
 			return brnTeardown(state);
@@ -277,7 +289,6 @@ function fromOpen(state: OpenState, event: BrnStateEvent, context: BrnPopoverCon
 		case 'area-press':
 		case 'created-open':
 		case 'parts-settled':
-		case 'parts-settled-entering':
 		case 'keep-mounted-input':
 		case 'hover-move':
 		case 'exit-finished':

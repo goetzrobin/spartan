@@ -7,7 +7,7 @@ const vocabularies = require('./shared-vocabulary.json');
 const root = path.resolve(__dirname, '../..');
 
 const TIMER_RUNNERS = ['/libs/brain/core/src/time/brn-time-executor\\.ts$'];
-const CORE = ['/libs/brain/core/src/'];
+const CORE = ['/libs/brain/core/src/', '/libs/brain/core/pure/'];
 const FORMER_CORE_HOMES = [
 	'/libs/brain/popover-next/src/lib/brn-popover-time-executor$',
 	'/libs/brain/popover-next/src/lib/model/brn-popover-time$',
@@ -86,7 +86,7 @@ module.exports = [
 		],
 	},
 	{
-		files: ['libs/brain/*-next/src/**/*.ts', 'libs/brain/core/src/time/**/*.ts'],
+		files: ['libs/brain/*-next/src/**/*.ts', 'libs/brain/core/src/time/**/*.ts', 'libs/brain/core/pure/**/*.ts'],
 		languageOptions: {
 			parser: tseslint.parser,
 			parserOptions: {
@@ -110,7 +110,11 @@ module.exports = [
 		rules: outsideModels,
 	},
 	{
-		files: ['libs/brain/*-next/src/**/model/**/*.ts', 'libs/brain/core/src/time/brn-time.ts'],
+		files: [
+			'libs/brain/*-next/src/**/model/**/*.ts',
+			'libs/brain/core/src/time/brn-time.ts',
+			'libs/brain/core/pure/**/*.ts',
+		],
 		rules: models,
 	},
 ];

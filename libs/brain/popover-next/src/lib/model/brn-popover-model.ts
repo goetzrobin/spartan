@@ -2,6 +2,7 @@ import type { BrnMs, BrnPressInput } from '@spartan-ng/brain/core';
 import type { BrnAimPoint, BrnAimSample, BrnCrossingAim, BrnCrossingMode } from './brn-popover-aim';
 import type { BrnPopoverCommand } from './brn-popover-command';
 import type { BrnCloseFocus, BrnPressedControl } from './brn-popover-focus-model';
+import type { BrnPopoverInstant } from './brn-popover-press-instant';
 
 declare const brand: unique symbol;
 type Brand<T, Name extends string> = T & { readonly [brand]: Name };
@@ -154,6 +155,7 @@ export type BrnPopoverState =
 			owner: BrnPopoverOwner;
 			closeRequested: BrnCloseRequest | null;
 			entering: boolean;
+			inheritedInstant: BrnPopoverInstant | null;
 			switchedFrom: BrnTriggerId | null;
 			pendingTrigger: BrnTriggerId | null;
 			modality: BrnPopoverModality;
@@ -230,6 +232,7 @@ export type BrnPopoverEvent =
 	| { type: 'dismiss'; reason: BrnDismissReason }
 	| { type: 'parent-released'; timing: BrnReleaseTiming }
 	| { type: 'trigger-unhighlighted'; trigger: BrnTriggerId; closeDelay: BrnMs }
+	| { type: 'trigger-abandoned'; trigger: BrnTriggerId; closeDelay: BrnMs }
 	| { type: 'popup-tab'; backward: boolean }
 	| { type: 'program-unmount' }
 	| { type: 'content-removed' }
@@ -237,7 +240,7 @@ export type BrnPopoverEvent =
 	| { type: 'portal-registered' }
 	| { type: 'created-open' }
 	| { type: 'parts-settled'; trigger: BrnTriggerId | null }
-	| { type: 'parts-settled-entering'; trigger: BrnTriggerId | null }
+	| { type: 'parts-settled-entering'; trigger: BrnTriggerId | null; instant: BrnPopoverInstant | null }
 	| { type: 'keep-mounted-input'; keep: boolean }
 	| { type: 'destroyed' };
 
@@ -259,6 +262,7 @@ export type BrnPopoverOutsideEvent = Extract<
 			| 'program-open'
 			| 'program-close'
 			| 'trigger-unhighlighted'
+			| 'trigger-abandoned'
 			| 'popup-tab';
 	}
 >;
