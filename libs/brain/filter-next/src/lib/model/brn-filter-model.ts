@@ -1,8 +1,14 @@
-import type { BrnHighlightReason, BrnOrientation, BrnSequenceMove, BrnTextDirection } from '@spartan-ng/brain/core';
+import type {
+	BrnHighlightReason,
+	BrnModifierKey,
+	BrnOrientation,
+	BrnSequenceMove,
+	BrnTextCaret,
+	BrnTextDirection,
+} from '@spartan-ng/brain/core';
 
 export type BrnFilterGroupKey = string;
 export type BrnFilterValueChangeReason = 'input-change' | 'input-clear' | 'clear-press' | 'popup-close';
-export type BrnFilterHighlightReason = BrnHighlightReason;
 export type BrnFilterModality = 'keyboard' | 'pointer';
 export type BrnFilterFocusSource = 'item' | 'elsewhere';
 export type BrnFilterKeyAction =
@@ -41,7 +47,7 @@ export type BrnFilterResult<Key> =
 
 export type BrnFilterHighlight<Key> =
 	| { readonly kind: 'none' }
-	| { readonly kind: 'item'; readonly key: Key; readonly index: number; readonly reason: BrnFilterHighlightReason };
+	| { readonly kind: 'item'; readonly key: Key; readonly index: number; readonly reason: BrnHighlightReason };
 
 export type BrnFilterAnchor<Key> =
 	| { readonly kind: 'none' }
@@ -49,17 +55,11 @@ export type BrnFilterAnchor<Key> =
 	| { readonly kind: 'last' }
 	| { readonly kind: 'item'; readonly key: Key };
 
-export type BrnFilterCaret =
-	{ readonly kind: 'unknown' } | { readonly kind: 'known'; readonly atStart: boolean; readonly atEnd: boolean };
-
 export interface BrnFilterKeyPress {
 	readonly key: string;
-	readonly shift: boolean;
-	readonly ctrl: boolean;
-	readonly alt: boolean;
-	readonly meta: boolean;
+	readonly modifiers: readonly BrnModifierKey[];
 	readonly composing: boolean;
-	readonly caret: BrnFilterCaret;
+	readonly caret: BrnTextCaret;
 }
 
 export interface BrnFilterContext {
@@ -131,7 +131,7 @@ export type BrnFilterEvent<Key> =
 	| { readonly type: 'popup-opened'; readonly modality: BrnFilterModality; readonly anchor: BrnFilterAnchor<Key> }
 	| { readonly type: 'popup-closed' }
 	| { readonly type: 'popup-hidden' }
-	| { readonly type: 'highlight-requested'; readonly key: Key | null; readonly reason: BrnFilterHighlightReason }
+	| { readonly type: 'highlight-requested'; readonly key: Key | null; readonly reason: BrnHighlightReason }
 	| { readonly type: 'move-requested'; readonly move: BrnSequenceMove }
 	| { readonly type: 'destroyed' };
 
@@ -155,7 +155,7 @@ export type BrnFilterCommand<Key> =
 			readonly type: 'report-highlight';
 			readonly key: Key | null;
 			readonly index: number;
-			readonly reason: BrnFilterHighlightReason;
+			readonly reason: BrnHighlightReason;
 	  }
 	| { readonly type: 'scroll-into-view'; readonly key: Key }
 	| { readonly type: 'focus-input' }

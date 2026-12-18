@@ -41,12 +41,9 @@ export function entry(key: Key, text: string | null, rest: Partial<BrnFilterEntr
 export function press(key: string, rest: Partial<BrnFilterKeyPress> = {}): BrnFilterKeyPress {
 	return {
 		key,
-		shift: false,
-		ctrl: false,
-		alt: false,
-		meta: false,
+		modifiers: [],
 		composing: false,
-		caret: { kind: 'known', atStart: false, atEnd: true },
+		caret: { kind: 'field', start: 1, end: 1, length: 1 },
 		...rest,
 	};
 }
@@ -122,7 +119,7 @@ export const columns = {
 	'key-pressed/enter': sent({ type: 'key-pressed', press: press('Enter') }),
 	'key-pressed/character': sent({ type: 'key-pressed', press: press('x') }),
 	'key-pressed/escape': sent({ type: 'key-pressed', press: press('Escape') }),
-	'key-pressed/shift-tab': sent({ type: 'key-pressed', press: press('Tab', { shift: true }) }),
+	'key-pressed/shift-tab': sent({ type: 'key-pressed', press: press('Tab', { modifiers: ['Shift'] }) }),
 	'key-pressed/composing': sent({ type: 'key-pressed', press: press('Enter', { composing: true }) }),
 	'input-focused': sent({ type: 'input-focused', from: 'elsewhere', refocus: false }),
 	'input-focused/from-item': sent({ type: 'input-focused', from: 'item', refocus: false }),

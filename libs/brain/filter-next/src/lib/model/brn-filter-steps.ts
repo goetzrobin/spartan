@@ -1,4 +1,4 @@
-import type { BrnSequenceMove } from '@spartan-ng/brain/core';
+import type { BrnHighlightReason, BrnSequenceMove } from '@spartan-ng/brain/core';
 import { brnFilterQuery, brnFilterVisibleEntries } from './brn-filter-derived';
 import {
 	BRN_FILTER_NO_HIGHLIGHT,
@@ -13,7 +13,6 @@ import type {
 	BrnFilterContext,
 	BrnFilterEvent,
 	BrnFilterHighlight,
-	BrnFilterHighlightReason,
 	BrnFilterKeyPress,
 	BrnFilterKeyResult,
 	BrnFilterLive,
@@ -60,7 +59,7 @@ function highlighted<Key>(
 	state: Open<Key>,
 	highlight: BrnFilterHighlight<Key>,
 	result: BrnFilterKeyResult,
-	clearedBy: BrnFilterHighlightReason,
+	clearedBy: BrnHighlightReason,
 ): BrnFilterStep<Key> {
 	return {
 		state: { ...state, highlight, anchor: { kind: 'none' } },

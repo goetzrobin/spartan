@@ -1,4 +1,4 @@
-import type { BrnOrientation, BrnSequenceMove } from '@spartan-ng/brain/core';
+import type { BrnOrientation, BrnSequenceMove, BrnTextCaret } from '@spartan-ng/brain/core';
 import type { BrnFilterKeyAction, BrnFilterKeyPress } from './brn-filter-model';
 
 export interface BrnFilterKeyContext {
@@ -50,23 +50,24 @@ export function brnFilterIsCrossAxisOpenKey(key: string, orientation: BrnOrienta
 	}
 }
 
-export function brnFilterIsTypingKey(press: BrnFilterKeyPress): boolean {
-	return press.key.length === 1 && press.key !== ' ' && !press.ctrl && !press.meta && !press.alt;
+function caretAt(caret: Extract<BrnTextCaret, { readonly kind: 'field' }>, open: boolean): boolean {
+	if (caret.start === null || caret.start !== caret.end) return false;
+	return open ? caret.end === caret.length : caret.start === 0;
 }
 
 function crossAxisAction(press: BrnFilterKeyPress, context: BrnFilterKeyContext): BrnFilterKeyAction {
 	const { orientation, rtl, hasActiveItem, activeItemOpensSubmenu, hasValue } = context;
 	const { caret } = press;
 	switch (caret.kind) {
-		case 'known': {
+		case 'field': {
 			if (orientation === 'vertical') {
-				const atBoundary = brnFilterIsCrossAxisOpenKey(press.key, orientation, rtl) ? caret.atEnd : caret.atStart;
+				const atBoundary = caretAt(caret, brnFilterIsCrossAxisOpenKey(press.key, orientation, rtl));
 				if (hasValue && !atBoundary) return 'edit';
 				return activeItemOpensSubmenu ? 'submenu' : 'navigate';
 			}
 			break;
 		}
-		case 'unknown': {
+		case 'none': {
 			break;
 		}
 	}
@@ -79,13 +80,13 @@ export function brnFilterKeyAction(press: BrnFilterKeyPress, context: BrnFilterK
 	const { orientation, hasActiveItem, hasValue } = context;
 	const { key } = press;
 	if (press.composing) return 'ignore';
-	if (key === 'Tab') return press.shift ? 'close' : 'ignore';
+	if (key === 'Tab') return press.modifiers.includes('Shift') ? 'close' : 'ignore';
 	if (key === 'Enter') return hasActiveItem ? 'activate' : 'block';
 
 	const arrow = brnFilterIsArrowKey(key);
 	const boundary = brnFilterIsBoundaryKey(key);
 
-	if (press.shift || press.ctrl || press.alt || press.meta) {
+	if (press.modifiers.length > 0) {
 		return arrow || boundary || key.length === 1 ? 'edit' : 'navigate';
 	}
 	if (key === ' ' && !hasValue) return hasActiveItem ? 'activate' : 'block';
