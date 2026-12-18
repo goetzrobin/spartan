@@ -1,4 +1,5 @@
 import {
+	type AfterContentInit,
 	Directive,
 	ElementRef,
 	type OnChanges,
@@ -40,7 +41,7 @@ function pointerTypeOf(event: MouseEvent): BrnPointerType {
 		'(keydown)': 'onKeyDown($event)',
 	},
 })
-export class BrnSelectItem implements BrnSelectItemRef, OnInit, OnChanges, OnDestroy {
+export class BrnSelectItem implements BrnSelectItemRef, OnInit, OnChanges, AfterContentInit, OnDestroy {
 	public readonly itemValue = input<unknown>(null, { alias: 'value' });
 	public readonly labelInput = input<string | undefined>(undefined, { alias: 'label' });
 	public readonly disabledInput = input<boolean, unknown>(false, { alias: 'disabled', transform: booleanAttribute });
@@ -70,6 +71,10 @@ export class BrnSelectItem implements BrnSelectItemRef, OnInit, OnChanges, OnDes
 	}
 
 	ngOnChanges(): void {
+		this._select.itemsChanged();
+	}
+
+	ngAfterContentInit(): void {
 		this._select.itemsChanged();
 	}
 
@@ -111,6 +116,19 @@ export class BrnSelectItem implements BrnSelectItemRef, OnInit, OnChanges, OnDes
 
 	protected onKeyDown(event: KeyboardEvent): void {
 		if (event.key !== 'Enter' && event.key !== ' ') return;
+		if (event.key === ' ') {
+			const typed = this._select.send({
+				type: 'typed',
+				key: event.key,
+				at: event.timeStamp,
+				highlighted: this._select.highlighted(),
+			});
+			if (typed.handled) {
+				event.preventDefault();
+				event.stopPropagation();
+				return;
+			}
+		}
 		const result = this._select.send({
 			type: 'item-clicked',
 			key: this,
