@@ -3096,6 +3096,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		],
 	},
 	'open/hovering/interacted/impatient': {
+		'parts-settled-entering': ['open/hovering/interacted/impatient'],
 		'trigger-press': [
 			'open/pinned/early-click/free/none/untracked',
 			'cancel-timer',
@@ -3386,6 +3387,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab/bubbles': ['open/hovering/interacted/impatient', 'bubble'],
 	},
 	'open/hovering/interacted/held': {
+		'parts-settled-entering': ['open/hovering/interacted/held'],
 		'trigger-press': [
 			'open/pinned/early-click/free/none/untracked',
 			'cancel-timer',
@@ -3488,6 +3490,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab/bubbles': ['open/hovering/interacted/held', 'bubble'],
 	},
 	'open/hovering/interacted/patient': {
+		'parts-settled-entering': ['open/hovering/interacted/patient'],
 		'trigger-press': [
 			'closing/dismissed',
 			'leave-tree',
