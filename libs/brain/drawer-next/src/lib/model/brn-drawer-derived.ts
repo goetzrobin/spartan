@@ -57,11 +57,11 @@ export function brnDrawerSnapPointOffset(state: BrnDrawerState, context: BrnDraw
 }
 
 export function brnDrawerSwiping(state: BrnDrawerState): boolean {
-	return state.kind === 'swiping' && state.attribution === 'drawer-axis';
+	return state.kind === 'swiping';
 }
 
 export function brnDrawerSwipeMovement(state: BrnDrawerState, context: BrnDrawerContext): BrnDrawerPoint {
-	if (state.kind !== 'swiping' || state.attribution !== 'drawer-axis') {
+	if (state.kind !== 'swiping') {
 		return STILL;
 	}
 	const vertical = context.swipeDirection === 'down' || context.swipeDirection === 'up';

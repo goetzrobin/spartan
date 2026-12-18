@@ -1,5 +1,5 @@
 import type { BrnActivationDirection, BrnMs, BrnPx } from '@spartan-ng/brain/core';
-import type { BrnDrawerAttribution, BrnDrawerPoint, BrnDrawerTrack } from './brn-drawer-gesture';
+import type { BrnDrawerPoint, BrnDrawerTrack } from './brn-drawer-gesture';
 import { BRN_DRAWER_ZERO, brnDrawerPixels } from './brn-drawer-pixels';
 import type { BrnDrawerSnapPoint } from './brn-drawer-snap-points';
 
@@ -29,7 +29,6 @@ export interface BrnDrawerSwipe {
 	readonly origin: BrnDrawerPoint;
 	readonly startTime: BrnMs;
 	readonly offset: BrnDrawerPoint;
-	readonly attribution: BrnDrawerAttribution;
 	readonly track: BrnDrawerTrack;
 }
 
@@ -40,6 +39,7 @@ export interface BrnDrawerDismissal {
 
 export type BrnDrawerPhase =
 	| { readonly kind: 'resting' }
+	| ({ readonly kind: 'pressed' } & BrnDrawerSwipe)
 	| ({ readonly kind: 'swiping' } & BrnDrawerSwipe)
 	| ({ readonly kind: 'dismissing' } & BrnDrawerDismissal);
 

@@ -101,7 +101,7 @@ const table: Record<Row, Record<Column, string>> = {
 	resting: {
 		measured: 'resting | ',
 		'snap-point-input': 'resting | ',
-		'swipe-pressed': 'swiping | capture-pointer',
+		'swipe-pressed': 'pressed | capture-pointer',
 		'swipe-moved': 'resting | ',
 		'swipe-moved/cross-axis': 'resting | ',
 		'swipe-moved/other-pointer': 'resting | ',
@@ -115,18 +115,18 @@ const table: Record<Row, Record<Column, string>> = {
 		destroyed: 'destroyed | ',
 	},
 	pressed: {
-		measured: 'swiping | ',
-		'snap-point-input': 'swiping | ',
-		'swipe-pressed': 'swiping | ',
+		measured: 'pressed | ',
+		'snap-point-input': 'pressed | ',
+		'swipe-pressed': 'pressed | ',
 		'swipe-moved': 'swiping | ',
 		'swipe-moved/cross-axis': 'resting | release-pointer',
-		'swipe-moved/other-pointer': 'swiping | ',
+		'swipe-moved/other-pointer': 'pressed | ',
 		'swipe-released': 'resting | release-pointer emit-snap-point-change',
-		'swipe-released/other-pointer': 'swiping | ',
+		'swipe-released/other-pointer': 'pressed | ',
 		'swipe-cancelled': 'resting | release-pointer',
-		'swipe-cancelled/other-pointer': 'swiping | ',
-		'swipe-close-answered/accepted': 'swiping | ',
-		'swipe-close-answered/rejected': 'swiping | ',
+		'swipe-cancelled/other-pointer': 'pressed | ',
+		'swipe-close-answered/accepted': 'pressed | ',
+		'swipe-close-answered/rejected': 'pressed | ',
 		closed: 'resting | release-pointer emit-snap-point-change',
 		destroyed: 'destroyed | release-pointer',
 	},
@@ -213,6 +213,6 @@ describe('BrnDrawer transition table', () => {
 
 	it('lists every state kind as a row', () => {
 		const kinds = new Set((Object.keys(rows) as Row[]).map((row) => rows[row](snapping).kind));
-		expect([...kinds].sort()).toEqual(['destroyed', 'dismissing', 'resting', 'swiping']);
+		expect([...kinds].sort()).toEqual(['destroyed', 'dismissing', 'pressed', 'resting', 'swiping']);
 	});
 });
