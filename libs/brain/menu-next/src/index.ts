@@ -24,6 +24,7 @@ export {
 	type BrnMenuRadioGroupChangeDetails,
 } from './lib/brn-menu-checks';
 export { BrnMenuGroup, BrnMenuGroupLabel, BrnMenuSeparator } from './lib/brn-menu-group';
+export { BrnMenuHandle, createBrnMenuHandle } from './lib/brn-menu-handle';
 export {
 	BrnMenuItem,
 	type BrnMenuChangeReason,

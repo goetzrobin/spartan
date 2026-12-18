@@ -21,10 +21,15 @@ const closeTimer: BrnPopoverEvent = { type: 'timer-elapsed', timer: 'hover-close
 const patient: BrnPopoverEvent = { type: 'timer-elapsed', timer: 'patient-click', trigger: null };
 const openerPress: BrnPopoverEvent = { type: 'popup-opener-press' };
 const plainPress: BrnPopoverEvent = { type: 'popup-press' };
-const leavePopup: BrnPopoverEvent = { type: 'hover-leave', closeDelay: 50, from: { kind: 'popup' }, via: 'hover' };
+const leavePopup: BrnPopoverEvent = {
+	type: 'hover-leave',
+	closeDelay: brnMs(50),
+	from: { kind: 'popup' },
+	via: 'hover',
+};
 const leaveTrigger: BrnPopoverEvent = {
 	type: 'hover-leave',
-	closeDelay: 50,
+	closeDelay: brnMs(50),
 	from: { kind: 'trigger', trigger: T1 },
 	via: 'hover',
 };
@@ -36,7 +41,7 @@ const crossFromTrigger: BrnPopoverEvent = {
 };
 const blurElsewhere: BrnPopoverEvent = {
 	type: 'hover-leave',
-	closeDelay: 50,
+	closeDelay: brnMs(50),
 	from: { kind: 'popup' },
 	via: 'focus',
 	to: { kind: 'elsewhere' },

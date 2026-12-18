@@ -85,7 +85,7 @@ describe('parent-released', () => {
 	it('gives the reason none, not a hover reason, when it releases a hovering popover code opened', () => {
 		const leave: BrnPopoverEvent = {
 			type: 'hover-leave',
-			closeDelay: 0,
+			closeDelay: brnMs(0),
 			from: { kind: 'trigger', trigger: T1 },
 			via: 'hover',
 		};
@@ -110,7 +110,7 @@ describe('a popover that hover releases from a program pin', () => {
 	const programOpen: BrnPopoverEvent = { type: 'program-open', trigger: T1 };
 	const leaveFrom = (from: 'popup' | 't2'): BrnPopoverEvent => ({
 		type: 'hover-leave',
-		closeDelay: 200,
+		closeDelay: brnMs(200),
 		from: from === 'popup' ? { kind: 'popup' } : { kind: 'trigger', trigger: toBrnTriggerId(from) },
 		via: 'hover',
 	});
