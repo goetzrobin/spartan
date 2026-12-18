@@ -20646,6 +20646,10 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
         "models": [],
         "outputs": [
           {
+            "name": "valueChangeDetails",
+            "type": "BrnSliderChangeDetails",
+          },
+          {
             "name": "valueCommitted",
             "type": "BrnSliderNumericValue",
           },
@@ -20656,10 +20660,6 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "valueChange",
             "type": "Value",
-          },
-          {
-            "name": "valueChangeDetails",
-            "type": "BrnFormControlChangeDetails<Value>",
           },
           {
             "name": "touched",
@@ -20855,6 +20855,10 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
         "models": [],
         "outputs": [
           {
+            "name": "valueChangeDetails",
+            "type": "BrnSliderChangeDetails",
+          },
+          {
             "name": "valueCommitted",
             "type": "BrnSliderNumericValue",
           },
@@ -20865,10 +20869,6 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "valueChange",
             "type": "Value",
-          },
-          {
-            "name": "valueChangeDetails",
-            "type": "BrnFormControlChangeDetails<Value>",
           },
           {
             "name": "touched",
