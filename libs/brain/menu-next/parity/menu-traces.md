@@ -1216,8 +1216,8 @@ A family (`describe.for`, `it.each`) is one line.
 
 ## MenuPopup.test.tsx
 
-1. `menu-430` **throws when rendered outside Menu.Positioner** (browser; gap)
-   Missing: no menu test for this yet.
+1. `menu-430` **throws when rendered outside Menu.Positioner** (browser; covered)
+   brn-menu-transition-popup.spec.ts: "throws when rendered outside its portal".
 2. `menu-431` **uses an aria-label instead of the trigger label** (browser; covered)
    popup: "uses an aria-label instead of the trigger label".
    A static `aria-label` on `brnMenuPopup` drops the trigger label. Not covered: a bound `[attr.aria-label]`;
@@ -1234,8 +1234,8 @@ A family (`describe.for`, `it.each`) is one line.
    popup: "moves focus into the items when the boundary item is already highlighted".
 7. `menu-436` **moves focus into the items when the last item is already highlighted** (browser; covered)
    popup: "moves focus into the items when the last item is already highlighted".
-8. `menu-437` **does not move focus behind a modal dialog to $name when an item hides the menu trigger** (browser; gap)
-   Missing: no menu test for this yet.
+8. `menu-437` **does not move focus behind a modal dialog to $name when an item hides the menu trigger** (browser; covered)
+   brn-menu-transition-popup.spec.ts: "does not move focus behind a modal dialog to its trigger (live region %s) when an item hides the menu trigger".
 9. `menu-438` **keeps focus on an input that autofocuses when the trigger is hidden as the menu closes** (browser; covered)
    popup: "keeps focus on an input that autofocuses when the trigger is hidden as the menu closes".
 
@@ -1262,30 +1262,30 @@ A family (`describe.for`, `it.each`) is one line.
 
 1. `menu-445` **plays the enter transition for a submenu that is open when its parent opens** (browser; gap)
    Missing: a menu with CSS transitions or animations; the engine side is the popover's.
-2. `menu-446` **plays the enter transition for a controlled-open submenu when its parent opens** (browser; gap)
-   Missing: a menu with CSS transitions or animations; the engine side is the popover's.
+2. `menu-446` **plays the enter transition for a controlled-open submenu when its parent opens** (browser; covered)
+   brn-menu-transition-enter.spec.ts: "plays the enter transition for a controlled-open submenu when its parent opens".
 3. `menu-447` **does not play the enter transition for a menu that is open on the first render** (browser; gap)
    Missing: a menu with CSS transitions or animations; the engine side is the popover's.
 4. `menu-448` **does not play the enter transition for a submenu inside a menu that is open on the first render** (browser; gap)
    Missing: a menu with CSS transitions or animations; the engine side is the popover's.
 5. `menu-449` **does not play the enter transition for a submenu when the parent popup is kept mounted** (browser; gap)
    Missing: a menu with CSS transitions or animations; the engine side is the popover's.
-6. `menu-450` **plays the enter transition for a submenu opened by the user** (browser; gap)
-   Missing: a menu with CSS transitions or animations; the engine side is the popover's.
+6. `menu-450` **plays the enter transition for a submenu opened by the user** (browser; covered)
+   brn-menu-transition-enter.spec.ts: "plays the enter transition for a submenu opened by the user".
 7. `menu-451` **plays the enter transition for a submenu whose parent opened instantly** (browser; gap)
    Missing: a menu with CSS transitions or animations; the engine side is the popover's.
 8. `menu-452` **marks an initially open submenu as instant when its parent opened instantly** (browser; gap)
    Missing: a menu with CSS transitions or animations; the engine side is the popover's.
 9. `menu-453` **marks a submenu that mounts with `open` set as instant when its parent opened instantly** (browser; gap)
    Missing: a menu with CSS transitions or animations; the engine side is the popover's.
-10. `menu-454` **clears the inherited instant type after the initial open** (browser; gap)
-    Missing: a menu with CSS transitions or animations; the engine side is the popover's.
-11. `menu-455` **clears the inherited instant type when a controlled close interrupts the entry** (browser; gap)
-    Missing: a menu with CSS transitions or animations; the engine side is the popover's.
+10. `menu-454` **clears the inherited instant type after the initial open** (browser; covered)
+    brn-menu-transition-enter.spec.ts: "clears the inherited instant type after the initial open". The submenu does not inherit the instant type yet (`menu-453`, open), so today this guards only against a stale `data-instant` on reopen.
+11. `menu-455` **clears the inherited instant type when a controlled close interrupts the entry** (browser; covered)
+    brn-menu-transition-enter.spec.ts: "clears the inherited instant type when a controlled close interrupts the entry".
 12. `menu-456` **clears the inherited instant type when the popup is not initially rendered** (browser; gap)
     Missing: a menu with CSS transitions or animations; the engine side is the popover's.
-13. `menu-457` **does not mark a closed submenu as instant when it is later opened programmatically** (browser; gap)
-    Missing: a menu with CSS transitions or animations; the engine side is the popover's.
+13. `menu-457` **does not mark a closed submenu as instant when it is later opened programmatically** (browser; covered)
+    brn-menu-transition-enter.spec.ts: "does not mark a closed submenu as instant when it is later opened programmatically".
 
 ## MenuPopupTransitionState.test.tsx
 
