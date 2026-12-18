@@ -97,7 +97,7 @@ export type BrnInputOtpEvent<Slot, Cause> =
 	| { readonly type: 'focus-requested' }
 	| { readonly type: 'destroyed' };
 
-export type BrnInputOtpOutsideEvent = Extract<BrnInputOtpEvent<never, never>, { readonly type: 'focus-requested' }>;
+export type BrnInputOtpOutsideEvent = never;
 
 export type BrnInputOtpCommand<Slot, Cause> =
 	| {
