@@ -1,4 +1,4 @@
-import { brnMs } from '@spartan-ng/brain/core';
+import { brnMs } from '@spartan-ng/brain/core/pure';
 import { describe, expect, it, vi } from 'vitest';
 import { type ToastHarness, toastHarness } from './brn-toast-harness.test';
 import type { BrnToastDerive, BrnToastDerivedUpdate, BrnToastEntry } from './brn-toast-model';

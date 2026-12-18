@@ -1,5 +1,5 @@
 import type { BrnActivationDirection, BrnOrientation, BrnPx } from '@spartan-ng/brain/core';
-import { brnToastPx } from './brn-toast-units';
+import { brnPx } from '@spartan-ng/brain/core/pure';
 
 export interface BrnToastPoint {
 	readonly x: BrnPx;
@@ -11,7 +11,7 @@ export const BRN_TOAST_MIN_DRAG = 1;
 export const BRN_TOAST_REVERSE_CANCEL = 10;
 
 export function brnToastPoint(x: number, y: number): BrnToastPoint {
-	return { x: brnToastPx(x), y: brnToastPx(y) };
+	return { x: brnPx(x), y: brnPx(y) };
 }
 
 export function brnToastDisplacement(direction: BrnActivationDirection, dx: number, dy: number): number {

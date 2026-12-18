@@ -1,5 +1,5 @@
 import { afterNextRender, computed, Directive, ElementRef, inject, input } from '@angular/core';
-import type { BrnActivationDirection } from '@spartan-ng/brain/core';
+import { type BrnActivationDirection, brnPx } from '@spartan-ng/brain/core';
 import { injectBrnToastProvider } from './brn-toast-provider';
 import { BRN_TOAST_SWIPE_IGNORE_SELECTOR, brnToastElementTransform } from './brn-toast-swipe-dom';
 import type { BrnToastPlacement } from './model/brn-toast-derived';
@@ -7,7 +7,6 @@ import type { BrnToastEntry } from './model/brn-toast-model';
 import type { BrnToastSwipeEvent } from './model/brn-toast-swipe';
 import { brnToastSwipeDirection, brnToastSwipeMovement, brnToastSwipeTransform } from './model/brn-toast-swipe-derived';
 import { brnToastPoint } from './model/brn-toast-swipe-geometry';
-import { brnToastPx } from './model/brn-toast-units';
 
 export type BrnToastSwipeDirections = BrnActivationDirection | readonly BrnActivationDirection[];
 
@@ -64,7 +63,7 @@ export class BrnToastRoot<Data = unknown> {
 				id: this._entry().id,
 				domIndex: -1,
 				visibleIndex: -1,
-				offsetY: brnToastPx(0),
+				offsetY: brnPx(0),
 				limited: false,
 			},
 	);
@@ -104,7 +103,7 @@ export class BrnToastRoot<Data = unknown> {
 		this._element.style.height = 'auto';
 		const height = this._element.offsetHeight;
 		this._element.style.height = previous;
-		this._provider.send({ type: 'toast-measured', id: this._entry().id, height: brnToastPx(height) });
+		this._provider.send({ type: 'toast-measured', id: this._entry().id, height: brnPx(height) });
 	}
 
 	protected _pointerDown(event: PointerEvent): void {

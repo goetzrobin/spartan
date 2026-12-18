@@ -1,4 +1,4 @@
-import { brnMs, brnPx } from '@spartan-ng/brain/core';
+import { brnMs, brnPx } from '@spartan-ng/brain/core/pure';
 import type {
 	BrnToastChanges,
 	BrnToastCommand,

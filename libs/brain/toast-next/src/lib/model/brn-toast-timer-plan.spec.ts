@@ -1,4 +1,4 @@
-import { brnMs } from '@spartan-ng/brain/core';
+import { brnMs } from '@spartan-ng/brain/core/pure';
 import { describe, expect, it } from 'vitest';
 import type { BrnToastTimer } from './brn-toast-model';
 import { type BrnToastTimerCause, brnToastTimerPlan } from './brn-toast-timer-plan';

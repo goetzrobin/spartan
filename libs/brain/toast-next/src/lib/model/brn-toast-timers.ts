@@ -1,6 +1,6 @@
 import type { BrnMs } from '@spartan-ng/brain/core';
+import { brnMs } from '@spartan-ng/brain/core/pure';
 import type { BrnToastCommand, BrnToastEntry, BrnToastLive, BrnToastPresence, BrnToastTimer } from './brn-toast-model';
-import { brnToastMs } from './brn-toast-units';
 
 export interface BrnToastDraft<Data> {
 	readonly live: BrnToastLive<Data>;
@@ -66,16 +66,16 @@ export function brnToastTimersPaused(live: BrnToastLive<unknown>): boolean {
 export function brnToastRemaining(timer: BrnToastTimer, at: BrnMs): BrnMs {
 	switch (timer.kind) {
 		case 'none': {
-			return brnToastMs(0);
+			return brnMs(0);
 		}
 		case 'stopped': {
 			return timer.remaining;
 		}
 		case 'expired-while-stopped': {
-			return brnToastMs(0);
+			return brnMs(0);
 		}
 		case 'running': {
-			return brnToastMs(Math.max(timer.remaining - (at - timer.startedAt), 0));
+			return brnMs(Math.max(timer.remaining - (at - timer.startedAt), 0));
 		}
 	}
 }

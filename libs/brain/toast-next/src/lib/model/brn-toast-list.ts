@@ -1,4 +1,5 @@
 import type { BrnMs } from '@spartan-ng/brain/core';
+import { brnPx } from '@spartan-ng/brain/core/pure';
 import { brnToastLifecycle } from './brn-toast-lifecycle';
 import type { BrnToastChanges, BrnToastCommand, BrnToastContext, BrnToastEntry, BrnToastLive } from './brn-toast-model';
 import { brnToastDetails } from './brn-toast-model';
@@ -12,7 +13,6 @@ import {
 	brnToastScheduleTimer,
 	brnToastTimersPaused,
 } from './brn-toast-timers';
-import { brnToastPx } from './brn-toast-units';
 
 export interface BrnToastUpdateMode {
 	readonly cause: BrnToastTimerCause;
@@ -105,7 +105,7 @@ export function brnToastAdded<Data>(
 		id,
 		content: brnToastDetails(changes),
 		phase: 'starting',
-		height: brnToastPx(0),
+		height: brnPx(0),
 		updateKey: 0,
 		timer: { kind: 'none' },
 		swipe: BRN_TOAST_SWIPE_IDLE,
@@ -165,7 +165,7 @@ export function brnToastClosed<Data>(
 		live: {
 			...cleared.live,
 			toasts: cleared.live.toasts.map((toast) =>
-				id === null || toast.id === id ? { ...toast, phase: 'ending', height: brnToastPx(0) } : toast,
+				id === null || toast.id === id ? { ...toast, phase: 'ending', height: brnPx(0) } : toast,
 			),
 		},
 		commands: [

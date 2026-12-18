@@ -1,7 +1,7 @@
 import type { BrnPx } from '@spartan-ng/brain/core';
+import { brnPx } from '@spartan-ng/brain/core/pure';
 import type { BrnToastContext, BrnToastEntry, BrnToastState } from './brn-toast-model';
 import { brnToastExpandedBy, brnToastHolds, brnToastTimersPaused } from './brn-toast-timers';
-import { brnToastPx } from './brn-toast-units';
 
 export interface BrnToastPlacement {
 	readonly id: string;
@@ -42,11 +42,11 @@ export function brnToastPlacements(
 			};
 			return {
 				placements: [...acc.placements, placement],
-				offset: brnToastPx(acc.offset + toast.height),
+				offset: brnPx(acc.offset + toast.height),
 				visible: ending ? acc.visible : acc.visible + 1,
 			};
 		},
-		{ placements: [], offset: brnToastPx(0), visible: 0 },
+		{ placements: [], offset: brnPx(0), visible: 0 },
 	).placements;
 }
 
