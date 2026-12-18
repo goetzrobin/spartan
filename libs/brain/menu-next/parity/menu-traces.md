@@ -2123,8 +2123,8 @@ Called from MenuFilterRoot.test.tsx.
    brain: "gives items, groups and separators their roles".
 3. `ngmenu-56` **exposes aria-haspopup and reflects aria-expanded on the trigger** (browser; covered)
    brain: "marks the trigger as a menu button and points it at the open menu".
-4. `ngmenu-57` **traps focus in the menu per WAI-ARIA** (browser; gap)
-   Missing: no menu test for this yet.
+4. `ngmenu-57` **traps focus in the menu per WAI-ARIA** (browser; not applicable)
+   Not applicable: on 2026-12-18 the person confirmed that the ruling for `ngmenu-186` and `ngmenu-187` covers this case: menu-next does not build ng-primitives' `data-focus-trap` marker attribute. The menu has no focus trap: brn-menu.spec.ts: "closes on Tab and moves focus to the element after the trigger".
 5. `ngmenu-58` **closes the menu when an item is selected** (browser; covered)
    brain: "runs the click handler, closes and returns focus to the trigger on a click".
 6. `ngmenu-59` **closes the menu on Escape** (browser; covered)
