@@ -15,10 +15,9 @@ import {
 } from './brn-select-table-fixture.test';
 
 const typed = (key: string, at: number, highlighted: string | null = null): Event => ({
-	type: 'typed',
-	key,
-	at,
-	highlighted,
+	type: 'key-pressed',
+	press: { on: { kind: 'trigger' }, key, modifiers: [], at, highlighted },
+	cause: 'keydown',
 });
 
 function commandsOf(state: State, event: Event, context: Partial<Context> = {}): string {
@@ -31,12 +30,12 @@ describe('select/root/SelectRoot.tsx useTypeahead onMatch', () => {
 	});
 
 	it('commits the match as the value on a closed trigger, with the none reason', () => {
-		expect(commandsOf(listed(single(null)), typed('c', 0))).toBe('propose cherry none');
+		expect(commandsOf(listed(single(null)), typed('c', 0))).toBe('propose cherry none by=keydown');
 	});
 
 	it('skips disabled items, so the next enabled match is taken', () => {
 		const entries = [entry('a', 'Apple'), entry('x', 'Cranberry', true), entry('c', 'Cherry')];
-		expect(commandsOf(listed(single(null), entries), typed('c', 0))).toBe('propose cherry none');
+		expect(commandsOf(listed(single(null), entries), typed('c', 0))).toBe('propose cherry none by=keydown');
 	});
 
 	it('commits nothing when the only match is disabled', () => {
@@ -45,7 +44,7 @@ describe('select/root/SelectRoot.tsx useTypeahead onMatch', () => {
 
 	it('matches by the item label, not by its value', () => {
 		const entries = [{ ...entry('a', 'Apple'), value: 'zebra' }];
-		expect(commandsOf(listed(single(null), entries), typed('a', 0))).toBe('propose zebra none');
+		expect(commandsOf(listed(single(null), entries), typed('a', 0))).toBe('propose zebra none by=keydown');
 		expect(commandsOf(listed(single(null), entries), typed('z', 0))).toBe('-');
 	});
 });
@@ -96,7 +95,7 @@ describe('utils/popups/interactions/useTypeahead.ts', () => {
 		const typing = after(listed(single(null), entries), [typed('i', 0), typed('n', 100)]);
 		const spaced = step(typing, typed(' ', 200));
 		expect(spaced.result.handled).toBe(true);
-		expect(commandsOf(spaced.state, typed('p', 300))).toBe('propose in pruefung none');
+		expect(commandsOf(spaced.state, typed('p', 300))).toBe('propose in pruefung none by=keydown');
 	});
 
 	it('Space without a session is not typeahead and is not stopped', () => {
@@ -125,7 +124,7 @@ describe('utils/popups/interactions/useTypeahead.ts', () => {
 		const entries = [entry('a', 'Cherry'), entry('b', 'Clementine')];
 		const first = step(listed(single(null), entries), typed('c', 0));
 		const committed = after(first.state, [{ type: 'value-changed', value: single('cherry') }]);
-		expect(commandsOf(committed, typed('l', 100))).toBe('propose clementine none');
+		expect(commandsOf(committed, typed('l', 100))).toBe('propose clementine none by=keydown');
 	});
 
 	it('starts from the first match after the value of a closed select is reset', () => {
@@ -138,7 +137,7 @@ describe('utils/popups/interactions/useTypeahead.ts', () => {
 			{ type: 'value-changed', value: single(null) },
 		]);
 		expect(committed).toMatchObject({ typeahead: BRN_SELECT_TYPEAHEAD.idle });
-		expect(commandsOf(committed, typed('c', 200))).toBe('propose cherry none');
+		expect(commandsOf(committed, typed('c', 200))).toBe('propose cherry none by=keydown');
 	});
 });
 
@@ -172,24 +171,29 @@ describe('utils/popups/interactions/useTypeahead.ts reset by event', () => {
 	});
 });
 
-describe('select/item/SelectItem.tsx onKeyDown', () => {
-	const space = (at: number): Event => ({ type: 'item-clicked', key: 'a', click: { kind: 'key', key: ' ', at } });
-
-	it('Space during a typeahead session does not commit the item', () => {
-		const typing = after(opened(single('banana')), [typed('a', 0)]);
-		const result = step(typing, space(100));
-		expect(result.commands).toEqual([]);
-		expect(result.result.handled).toBe(true);
+describe('select/item/SelectItem.tsx onKeyDown and internals/use-button/useButton.ts', () => {
+	const onItem = (key: string, at: number): Event => ({
+		type: 'key-pressed',
+		press: { on: { kind: 'item', key: 'a' }, key, modifiers: [], at, highlighted: 'a' },
+		cause: 'keydown',
 	});
 
-	it('Space commits the item once the session is over', () => {
+	it('Space during a typeahead session continues the search and does not click the item', () => {
 		const typing = after(opened(single('banana')), [typed('a', 0)]);
-		expect(commandsOf(typing, space(BRN_SELECT_TYPEAHEAD_RESET_MS + 1))).toBe('propose apple item-press');
+		const result = step(typing, onItem(' ', 100));
+		expect(result.result).toEqual({ handled: true, stops: true, request: 'none', decision: 'accepted' });
+		expect(describeCommands(result.commands)).toBe('-');
 	});
 
-	it('Enter commits the item during a typeahead session', () => {
+	it('Space clicks the item once the session is over', () => {
 		const typing = after(opened(single('banana')), [typed('a', 0)]);
-		const enter: Event = { type: 'item-clicked', key: 'a', click: { kind: 'key', key: 'Enter', at: 100 } };
-		expect(commandsOf(typing, enter)).toBe('propose apple item-press');
+		expect(step(typing, onItem(' ', BRN_SELECT_TYPEAHEAD_RESET_MS + 1)).result.request).toBe('click');
+	});
+
+	it('Enter clicks the item during a typeahead session, and leaves the commit to the click', () => {
+		const typing = after(opened(single('banana')), [typed('a', 0)]);
+		const result = step(typing, onItem('Enter', 100));
+		expect(result.result.request).toBe('click');
+		expect(describeCommands(result.commands)).toBe('-');
 	});
 });

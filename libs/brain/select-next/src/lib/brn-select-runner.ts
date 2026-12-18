@@ -1,8 +1,9 @@
-import type { BrnHighlightReason, BrnMs, BrnTimeEnded, BrnTimeExecutor } from '@spartan-ng/brain/core';
+import type { BrnHighlightReason, BrnMs, BrnSequenceMove, BrnTimeEnded, BrnTimeExecutor } from '@spartan-ng/brain/core';
 import { brnPx } from '@spartan-ng/brain/core';
 import type { BrnFilterCommand } from '@spartan-ng/brain/filter-next';
 import type {
 	BrnSelectCommand,
+	BrnSelectEntry,
 	BrnSelectEvent,
 	BrnSelectScrollMeasure,
 	BrnSelectTimer,
@@ -23,6 +24,8 @@ export interface BrnSelectTimeCommand {
 }
 
 type Item = BrnSelectItemRef;
+export type BrnSelectProgramEvent = BrnSelectEvent<Item, unknown, Event>;
+export type BrnSelectProgramCommand = BrnSelectCommand<Item, unknown, Event>;
 
 export interface BrnSelectRunTarget {
 	readonly time: BrnTimeExecutor<BrnSelectTimeCommand>;
@@ -31,10 +34,11 @@ export interface BrnSelectRunTarget {
 	trigger(): HTMLElement | null;
 	arrowHeight(): number;
 	items(): readonly Item[];
-	propose(value: BrnSelectedValue<unknown>): void;
+	propose(value: BrnSelectedValue<unknown>, cause: Event | null): void;
 	highlight(key: Item | null, reason: BrnHighlightReason): void;
+	move(move: BrnSequenceMove): void;
 	highlighted(key: Item | null, index: number, reason: BrnHighlightReason): void;
-	send(event: BrnSelectEvent<Item, unknown>): void;
+	send(event: BrnSelectProgramEvent): void;
 }
 
 export function brnSelectScrollMeasure(target: BrnSelectRunTarget): BrnSelectScrollMeasure | null {
@@ -65,10 +69,10 @@ export function brnSelectTimeEnded(ended: BrnTimeEnded<BrnSelectTimeCommand>, ta
 	}
 }
 
-export function brnRunSelectCommand(command: BrnSelectCommand<Item, unknown>, target: BrnSelectRunTarget): void {
+export function brnRunSelectCommand(command: BrnSelectProgramCommand, target: BrnSelectRunTarget): void {
 	switch (command.type) {
 		case 'propose-change': {
-			target.propose(command.value);
+			target.propose(command.value, command.cause);
 			return;
 		}
 		case 'start-timer': {
@@ -84,8 +88,16 @@ export function brnRunSelectCommand(command: BrnSelectCommand<Item, unknown>, ta
 			target.highlight(command.key, command.reason);
 			return;
 		}
+		case 'move-highlight': {
+			target.move(command.move);
+			return;
+		}
 		case 'focus-item': {
-			command.key.element.focus({ preventScroll: true });
+			command.key.element.focus({ preventScroll: command.preventScroll });
+			return;
+		}
+		case 'focus-popup': {
+			target.popup()?.focus({ preventScroll: true });
 			return;
 		}
 		case 'focus-trigger': {
@@ -104,8 +116,7 @@ export function brnRunSelectListCommand(command: BrnFilterCommand<Item>, target:
 	switch (command.type) {
 		case 'report-highlight': {
 			target.highlighted(command.key, command.index, command.reason);
-			if (command.key === null) target.popup()?.focus({ preventScroll: true });
-			else command.key.element.focus({ preventScroll: command.reason === 'pointer' });
+			target.send({ type: 'highlight-reported', key: command.key, reason: command.reason });
 			return;
 		}
 		case 'scroll-into-view': {
@@ -119,4 +130,12 @@ export function brnRunSelectListCommand(command: BrnFilterCommand<Item>, target:
 			return;
 		}
 	}
+}
+
+export function brnSelectInDocumentOrder(a: Item, b: Item): number {
+	return a.element.compareDocumentPosition(b.element) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1;
+}
+
+export function brnSelectEntryOf(item: Item): BrnSelectEntry<Item, unknown> {
+	return { key: item, value: item.value(), label: item.label(), disabled: item.disabled() };
 }
