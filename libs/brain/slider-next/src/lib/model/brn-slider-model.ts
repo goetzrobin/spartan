@@ -1,9 +1,13 @@
 import type { BrnDecision, BrnOrientation, BrnPx, BrnTextDirection } from '@spartan-ng/brain/core';
+import type { BrnFormControlChangeReason } from '@spartan-ng/brain/form-control-next';
 import type { BrnSliderThumbCollision } from './brn-slider-collision';
 import type { BrnSliderNumericValue } from './brn-slider-numbers';
 
 export type BrnSliderThumbAlignment = 'center' | 'edge' | 'edge-client-only';
-export type BrnSliderChangeReason = 'input-change' | 'track-press' | 'drag' | 'keyboard';
+export type BrnSliderChangeReason = Extract<
+	BrnFormControlChangeReason,
+	'input-change' | 'track-press' | 'drag' | 'keyboard'
+>;
 
 export interface BrnSliderProposal {
 	readonly value: BrnSliderNumericValue;
