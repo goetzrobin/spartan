@@ -1,4 +1,5 @@
 import type { BrnMs } from '@spartan-ng/brain/core';
+import { brnToastGuardEntered } from './brn-toast-guard';
 import { brnToastAdded, brnToastClosed, brnToastRemoved, brnToastUpdated } from './brn-toast-list';
 import type {
 	BrnToastChanges,
@@ -283,6 +284,9 @@ function live<Data>(
 				{ pointer: brnToastReleased(state.pointer), focus: brnToastReleased(state.focus) },
 				event.at,
 			);
+		}
+		case 'guard-entered': {
+			return brnToastGuardEntered(state, event.from, context.limit);
 		}
 		case 'timer-elapsed': {
 			return elapsed(state, event.token, event.at, context.limit);

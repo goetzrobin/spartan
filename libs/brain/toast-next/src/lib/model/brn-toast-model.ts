@@ -66,6 +66,8 @@ export type BrnToastLiveState<Data> = Extract<BrnToastState<Data>, { readonly ki
 
 export type BrnToastSettlement = 'success' | 'error';
 
+export type BrnToastGuardSource = 'viewport' | 'elsewhere';
+
 export type BrnToastEvent<Data> =
 	| {
 			readonly type: 'toast-added';
@@ -118,6 +120,7 @@ export type BrnToastEvent<Data> =
 	| { readonly type: 'window-blurred'; readonly at: BrnMs }
 	| { readonly type: 'window-focused'; readonly at: BrnMs }
 	| { readonly type: 'outside-touched'; readonly at: BrnMs }
+	| { readonly type: 'guard-entered'; readonly from: BrnToastGuardSource }
 	| { readonly type: 'timer-elapsed'; readonly token: number; readonly at: BrnMs }
 	| { readonly type: 'destroyed' };
 
@@ -142,6 +145,8 @@ export type BrnToastCommand<Data = unknown> =
 	| { readonly type: 'cancel-timer'; readonly token: number }
 	| { readonly type: 'notify'; readonly id: string; readonly callback: BrnToastCallback }
 	| { readonly type: 'manage-focus'; readonly closed: string | null; readonly candidates: readonly string[] }
+	| { readonly type: 'focus-toast'; readonly id: string }
+	| { readonly type: 'restore-origin' }
 	| {
 			readonly type: 'derive-update';
 			readonly id: string;

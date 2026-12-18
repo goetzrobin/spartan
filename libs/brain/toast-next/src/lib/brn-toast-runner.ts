@@ -75,6 +75,14 @@ export class BrnToastRunner<Data> {
 				this._manageFocus(command.closed, command.candidates);
 				return;
 			}
+			case 'focus-toast': {
+				this._focusToast(command.id);
+				return;
+			}
+			case 'restore-origin': {
+				this._host.restoreFocus();
+				return;
+			}
 			case 'derive-update': {
 				this._host.derived(command.id, command.toast.updateKey, command.derive, command.derive(command.toast));
 				return;
@@ -88,6 +96,12 @@ export class BrnToastRunner<Data> {
 				return;
 			}
 		}
+	}
+
+	private _focusToast(id: string): void {
+		const element = this._host.rootElement(id);
+		if (element === null) this._host.restoreFocus();
+		else element.focus();
 	}
 
 	private _manageFocus(closed: string | null, candidates: readonly string[]): void {

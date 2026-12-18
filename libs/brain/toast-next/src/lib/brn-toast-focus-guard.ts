@@ -21,6 +21,7 @@ export class BrnToastFocusGuard {
 
 	protected _focused(event: FocusEvent): void {
 		const viewport = this._provider.viewportElement();
-		this._provider.focusGuardEntered(viewport !== null && event.relatedTarget === viewport);
+		const fromViewport = viewport !== null && event.relatedTarget === viewport;
+		this._provider.send({ type: 'guard-entered', from: fromViewport ? 'viewport' : 'elsewhere' });
 	}
 }

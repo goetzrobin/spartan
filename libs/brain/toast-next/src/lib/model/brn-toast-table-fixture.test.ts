@@ -109,6 +109,8 @@ export const columns = {
 	'window-blurred': { type: 'window-blurred', at },
 	'window-focused': { type: 'window-focused', at },
 	'outside-touched': { type: 'outside-touched', at },
+	'guard-entered/viewport': { type: 'guard-entered', from: 'viewport' },
+	'guard-entered/elsewhere': { type: 'guard-entered', from: 'elsewhere' },
 	'timer-elapsed': { type: 'timer-elapsed', token: 1, at },
 	'toast-swiped/press': { type: 'toast-swiped', id: 'a', swipe: press(0, 0, 2), directions: ['down'], at },
 	'toast-swiped/move': { type: 'toast-swiped', id: 'a', swipe: move(0, 70, 0, 10), directions: ['down'], at },
@@ -186,6 +188,10 @@ export function describeStep(step: BrnToastStep<unknown>): string {
 				return `notify:${command.id}`;
 			case 'manage-focus':
 				return `focus:${command.closed ?? 'all'}${command.candidates.length > 0 ? `>${command.candidates.join('>')}` : ''}`;
+			case 'focus-toast':
+				return `focus-toast:${command.id}`;
+			case 'restore-origin':
+				return 'restore-origin';
 			case 'derive-update':
 				return `derive:${command.id}`;
 			case 'await-enter':
