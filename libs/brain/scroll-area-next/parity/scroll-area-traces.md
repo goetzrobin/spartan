@@ -17,8 +17,9 @@ The brain has six parts named after Base UI's: `BrnScrollArea` (root), `BrnScrol
 (`src/lib/model/brn-scroll-area-model.ts`): `idle` or `dragging`, with the registered parts, the measured layout
 (hidden axes, thumb sizes, corner size, overflow distances and edges, thumb placements), hover, pointer type, the
 scrolling activity of each axis, whether scrolls count as the user's, and the suspended scroll snap. Every test
-here is a **browser** test, and every trace below without a status has a tagged test. Six traces are open (`gap`):
-`sa-4` to `sa-8` need a WebKit runner, `sa-95` needs an owner decision on a substitute.
+here is a **browser** test, and every trace below without a status has a tagged test. Eight traces are open (`gap`):
+`sa-4` to `sa-8` need a WebKit runner, `sa-95` needs an owner decision on a substitute, and `ng-sa-1` and
+`ng-sa-2` are intended changes recorded in `scroll-area-1x.json`.
 
 ## Differences
 
@@ -244,8 +245,13 @@ Where Base UI and 1.x disagree, Base UI wins. These are the places where the rew
 
 ## Helm
 
-1. `ng-sa-1` **shows the scrollbars only while the pointer is over the scroll area** (browser)
-2. `ng-sa-2` **styles the thumb and track through the ngx-scrollbar CSS variables** (browser)
+1. `ng-sa-1` **shows the scrollbars only while the pointer is over the scroll area** (browser; gap)
+   Open: an intended change. Helm follows shadcn and shows a scrollbar whenever its axis overflows; the 1.x
+   behaviour is the migration row `scroll-area-1x:scrollbars-on-hover`. The parity tool accepts a `breaking`
+   note only on a 1.x test, and this is an own trace, so it stays open until the owner decides.
+2. `ng-sa-2` **styles the thumb and track through the ngx-scrollbar CSS variables** (browser; gap)
+   Open: an intended change. The ngx-scrollbar variables are gone and helm carries shadcn's classes; the
+   migration row is `scroll-area-1x:thumb-track-variables`. Same status question as `ng-sa-1`.
 
 ## Not applicable
 

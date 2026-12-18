@@ -53,7 +53,7 @@ describe('HlmScrollArea', () => {
 		}
 	});
 
-	it('styles the thumb and track through the shadcn classes [ng-sa-2]', async () => {
+	it('styles the thumb and track through the shadcn classes', async () => {
 		const fixture = TestBed.createComponent(Host);
 		await settle(fixture);
 		const [vertical] = slot('scroll-area-scrollbar');

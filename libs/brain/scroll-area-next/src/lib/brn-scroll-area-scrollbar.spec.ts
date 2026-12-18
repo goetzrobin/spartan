@@ -525,7 +525,7 @@ describe('BrnScrollAreaScrollbar data overflow attributes', () => {
 });
 
 describe('BrnScrollAreaScrollbar hover visibility', () => {
-	it('shows the scrollbars only while the pointer is over the scroll area [ng-sa-1]', async () => {
+	it('lets a stylesheet show a scrollbar only while data-hovering is set', async () => {
 		const style = document.createElement('style');
 		style.textContent = '[data-testid="scrollbar"]{opacity:0}[data-testid="scrollbar"][data-hovering]{opacity:1}';
 		document.head.append(style);
