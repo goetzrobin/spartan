@@ -35,7 +35,7 @@ export class BrnSwitchProgram {
 	private _run(command: BrnSwitchCommand<Event>): void {
 		switch (command.type) {
 			case 'propose-change': {
-				this._control.propose(command.checked, command.cause);
+				this._control.propose(command.checked, 'none', command.cause);
 				return;
 			}
 			case 'focus-button': {

@@ -1,6 +1,7 @@
 import { computed, DestroyRef, inject, Injectable, Injector, untracked } from '@angular/core';
 import {
 	BRN_FORM_CONTROL,
+	type BrnFormControlChangeReason,
 	type BrnFormControlGovernor,
 	type BrnFormControlMemberInput,
 	type BrnFormControlRef,
@@ -99,7 +100,12 @@ export class BrnCheckboxMembership implements BrnFormControlGovernor<boolean>, B
 		this._groupProgram?.send({ type: 'member-blurred', member: this });
 	}
 
-	public propose(checked: boolean, cause: Event, settle: BrnFormControlSettle): void {
+	public propose(
+		checked: boolean,
+		_reason: BrnFormControlChangeReason,
+		cause: Event,
+		settle: BrnFormControlSettle,
+	): void {
 		const group = this._groupProgram;
 		const role = untracked(this.role);
 		if (group === null) {

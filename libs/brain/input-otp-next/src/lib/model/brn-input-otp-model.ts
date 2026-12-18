@@ -1,8 +1,9 @@
 import type { BrnDecision, BrnTextDirection } from '@spartan-ng/brain/core';
+import type { BrnFormControlChangeReason } from '@spartan-ng/brain/form-control-next';
 import type { BrnInputOtpNormalize, BrnInputOtpValidationType } from './brn-input-otp-value';
 
-export type BrnInputOtpChangeReason = 'input-change' | 'input-clear' | 'input-paste' | 'keyboard';
-export type BrnInputOtpEntryReason = 'input-change' | 'input-paste';
+export type BrnInputOtpChangeReason = Exclude<BrnFormControlChangeReason, 'none'>;
+export type BrnInputOtpEntryReason = Extract<BrnInputOtpChangeReason, 'input-change' | 'input-paste'>;
 export type BrnInputOtpWarning = 'unreadable-clipboard' | 'invalid-length' | 'slot-count';
 
 export type BrnInputOtpFocus<Slot> =
@@ -96,7 +97,7 @@ export type BrnInputOtpEvent<Slot, Cause> =
 	| { readonly type: 'focus-requested' }
 	| { readonly type: 'destroyed' };
 
-export type BrnInputOtpOutsideEvent = Extract<BrnInputOtpEvent<never, never>, { readonly type: 'focus-requested' }>;
+export type BrnInputOtpOutsideEvent = never;
 
 export type BrnInputOtpCommand<Slot, Cause> =
 	| {

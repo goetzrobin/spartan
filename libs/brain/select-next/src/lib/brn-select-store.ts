@@ -20,6 +20,7 @@ import { type BrnFilterContext, BrnFilterProgram } from '@spartan-ng/brain/filte
 import {
 	BRN_FORM_CONTROL,
 	BRN_FORM_CONTROL_OWN,
+	type BrnFormControlChangeReason,
 	type BrnFormControlGovernor,
 	type BrnFormControlSettle,
 } from '@spartan-ng/brain/form-control-next';
@@ -114,7 +115,7 @@ export class BrnSelectStore implements BrnFormControlGovernor<unknown> {
 		arrowHeight: () => 0,
 		items: () => this.items(),
 		propose: (value) => {
-			this.control.propose(value.kind === 'single' ? value.value : value.values, null);
+			this.control.propose(value.kind === 'single' ? value.value : value.values, 'none', null);
 		},
 		highlight: (key, reason) => {
 			this.list.highlight(key, reason);
@@ -226,7 +227,12 @@ export class BrnSelectStore implements BrnFormControlGovernor<unknown> {
 		this._listed(this.items());
 	}
 
-	public propose(_value: unknown, _cause: globalThis.Event, settle: BrnFormControlSettle): void {
+	public propose(
+		_value: unknown,
+		_reason: BrnFormControlChangeReason,
+		_cause: globalThis.Event,
+		settle: BrnFormControlSettle,
+	): void {
 		settle(false);
 	}
 

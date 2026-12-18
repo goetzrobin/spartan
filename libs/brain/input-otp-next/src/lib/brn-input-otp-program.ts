@@ -12,6 +12,7 @@ import { BRN_TEXT_DIRECTION, brnProgram } from '@spartan-ng/brain/core';
 import {
 	BRN_FORM_CONTROL,
 	BRN_FORM_CONTROL_OWN,
+	type BrnFormControlChangeReason,
 	type BrnFormControlGovernor,
 	type BrnFormControlMemberInput,
 	type BrnFormControlMembers,
@@ -103,7 +104,12 @@ export class BrnInputOtpProgram implements BrnFormControlGovernor<string>, BrnFo
 		});
 	}
 
-	public propose(_value: string, _cause: Event, settle: BrnFormControlSettle): void {
+	public propose(
+		_value: string,
+		_reason: BrnFormControlChangeReason,
+		_cause: Event,
+		settle: BrnFormControlSettle,
+	): void {
 		settle(false);
 	}
 
@@ -118,8 +124,8 @@ export class BrnInputOtpProgram implements BrnFormControlGovernor<string>, BrnFo
 	private _run(command: BrnInputOtpProgramCommand): void {
 		switch (command.type) {
 			case 'propose-value': {
-				const { value, focus, complete } = command;
-				this._control.propose(value, command.cause, (taken) => {
+				const { value, reason, focus, complete } = command;
+				this._control.propose(value, reason, command.cause, (taken) => {
 					this._program.send({ type: 'proposal-settled', taken, value, focus, complete });
 				});
 				return;
