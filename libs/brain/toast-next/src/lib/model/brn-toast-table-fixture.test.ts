@@ -48,6 +48,13 @@ export const rows = {
 			{ type: 'toast-swiped', id: 'a', swipe: move(0, 1, 0, 1), directions: ['down'], at: brnMs(110) },
 			{ type: 'toast-swiped', id: 'a', swipe: move(0, 60, 0, 59), directions: ['down'], at: brnMs(120) },
 		]),
+	touching: () =>
+		seed([
+			added,
+			{ type: 'viewport-pointer-entered', at: brnMs(100) },
+			{ type: 'viewport-touch-started', at: brnMs(150) },
+			{ type: 'viewport-pointer-left', at: brnMs(200) },
+		]),
 	destroyed: () => seed([added, { type: 'destroyed' }]),
 } satisfies Record<string, () => BrnToastState<unknown>>;
 
@@ -79,6 +86,8 @@ export const columns = {
 	'viewport-pointer-left': { type: 'viewport-pointer-left', at },
 	'viewport-focus-entered': { type: 'viewport-focus-entered', at },
 	'viewport-focus-left': { type: 'viewport-focus-left', at },
+	'viewport-touch-started': { type: 'viewport-touch-started', at },
+	'viewport-touch-ended': { type: 'viewport-touch-ended', at },
 	'window-blurred': { type: 'window-blurred', at },
 	'window-focused': { type: 'window-focused', at },
 	'outside-touched': { type: 'outside-touched', at },
@@ -125,9 +134,12 @@ export function describeState(state: BrnToastState<unknown>): string {
 		case 'destroyed':
 			return 'destroyed';
 		case 'live': {
-			const flags = [presenceOf(state.pointer, 'H'), presenceOf(state.focus, 'F'), state.windowFocused ? '' : 'B'].join(
-				'',
-			);
+			const flags = [
+				presenceOf(state.pointer, 'H'),
+				presenceOf(state.focus, 'F'),
+				state.windowFocused ? '' : 'B',
+				state.touch === 'pressing' ? 'T' : '',
+			].join('');
 			const toasts = state.toasts.map(
 				(toast) =>
 					`${toast.id}:${toast.phase}:${timerOf(toast.timer)}:${toast.height}:u${toast.updateKey}${swipeOf(toast.swipe.kind)}`,

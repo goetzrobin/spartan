@@ -49,11 +49,14 @@ export interface BrnToastEntry<Data> {
 
 export type BrnToastPresence = 'outside' | 'inside' | 'inside-released' | 'leaving';
 
+export type BrnToastTouch = 'idle' | 'pressing';
+
 export interface BrnToastLive<Data> {
 	readonly toasts: readonly BrnToastEntry<Data>[];
 	readonly pointer: BrnToastPresence;
 	readonly focus: BrnToastPresence;
 	readonly windowFocused: boolean;
+	readonly touch: BrnToastTouch;
 	readonly nextTimer: number;
 }
 
@@ -101,6 +104,8 @@ export type BrnToastEvent<Data> =
 	| { readonly type: 'viewport-pointer-left'; readonly at: BrnMs }
 	| { readonly type: 'viewport-focus-entered'; readonly at: BrnMs }
 	| { readonly type: 'viewport-focus-left'; readonly at: BrnMs }
+	| { readonly type: 'viewport-touch-started'; readonly at: BrnMs }
+	| { readonly type: 'viewport-touch-ended'; readonly at: BrnMs }
 	| { readonly type: 'window-blurred'; readonly at: BrnMs }
 	| { readonly type: 'window-focused'; readonly at: BrnMs }
 	| { readonly type: 'outside-touched'; readonly at: BrnMs }
@@ -148,7 +153,7 @@ export interface BrnToastStep<Data> {
 }
 
 export function brnInitialToastState<Data>(windowFocused: boolean): BrnToastState<Data> {
-	return { kind: 'live', toasts: [], pointer: 'outside', focus: 'outside', windowFocused, nextTimer: 1 };
+	return { kind: 'live', toasts: [], pointer: 'outside', focus: 'outside', windowFocused, touch: 'idle', nextTimer: 1 };
 }
 
 export function brnToastDetails<Data>(changes: BrnToastChanges<Data>): BrnToastDetails<Data> {

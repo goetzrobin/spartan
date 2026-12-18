@@ -49,6 +49,7 @@ function liveOf<Data>(state: BrnToastLiveState<Data>): BrnToastLive<Data> {
 		pointer: state.pointer,
 		focus: state.focus,
 		windowFocused: state.windowFocused,
+		touch: state.touch,
 		nextTimer: state.nextTimer,
 	};
 }
@@ -93,14 +94,26 @@ function exited<Data>(state: BrnToastLiveState<Data>, id: string, at: BrnMs): Br
 	if (entry?.phase !== 'ending') return unchanged(state);
 	const removed = brnToastRemoved({ live: liveOf(state), commands: [] }, id, true);
 	if (removed === null) return unchanged(state);
-	const ending = removed.live.toasts.some((toast) => toast.phase === 'ending');
-	const pointer = brnToastLeaveSettled(removed.live.pointer, ending);
-	if (pointer === removed.live.pointer) return stepOf(removed, state);
-	const settled = { ...removed.live, pointer };
-	return stepOf(
-		brnToastFollowPause({ live: settled, commands: removed.commands }, brnToastTimersPaused(removed.live), at),
-		state,
+	return stepOf(settleLeave(removed, at), state);
+}
+
+function settleLeave<Data>(draft: BrnToastDraft<Data>, at: BrnMs): BrnToastDraft<Data> {
+	const pointer = brnToastLeaveSettled(draft.live);
+	if (pointer === draft.live.pointer) return draft;
+	return brnToastFollowPause(
+		{ live: { ...draft.live, pointer }, commands: draft.commands },
+		brnToastTimersPaused(draft.live),
+		at,
 	);
+}
+
+function touched<Data>(
+	state: BrnToastLiveState<Data>,
+	touch: BrnToastLive<Data>['touch'],
+	at: BrnMs,
+): BrnToastStep<Data> {
+	if (state.touch === touch) return unchanged(state);
+	return stepOf(settleLeave({ live: { ...liveOf(state), touch }, commands: [] }, at), state);
 }
 
 function swiped<Data>(
@@ -112,13 +125,21 @@ function swiped<Data>(
 	if (entry === undefined) return unchanged(state);
 	const step = brnToastSwipeUpdate(entry.swipe, event.swipe, { directions: event.directions });
 	const live = liveOf(state);
-	const moved: BrnToastLive<Data> = {
+	const replaced: BrnToastLive<Data> = {
 		...live,
 		toasts: live.toasts.map((toast) => (toast.id === entry.id ? { ...toast, swipe: step.state } : toast)),
 	};
+	const moved =
+		event.swipe.type === 'pointer-pressed'
+			? brnToastFollowPause(
+					{ live: { ...replaced, pointer: 'inside' }, commands: [] },
+					brnToastTimersPaused(live),
+					event.at,
+				)
+			: { live: replaced, commands: [] };
 	const dismissed = step.commands.length > 0;
-	if (!dismissed || entry.phase === 'ending') return stepOf({ live: moved, commands: [] }, state);
-	return stepOf(brnToastClosed({ live: moved, commands: [] }, entry.id, event.at, limit), state);
+	if (!dismissed || entry.phase === 'ending') return stepOf(moved, state);
+	return stepOf(brnToastClosed(moved, entry.id, event.at, limit), state);
 }
 
 function destroy<Data>(state: BrnToastLiveState<Data>): BrnToastStep<Data> {
@@ -212,6 +233,12 @@ function live<Data>(
 		}
 		case 'viewport-focus-left': {
 			return interact(state, { focus: 'outside' }, event.at);
+		}
+		case 'viewport-touch-started': {
+			return touched(state, 'pressing', event.at);
+		}
+		case 'viewport-touch-ended': {
+			return touched(state, 'idle', event.at);
 		}
 		case 'window-blurred': {
 			return interact(state, { windowFocused: false }, event.at);

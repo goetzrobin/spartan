@@ -10,6 +10,12 @@ function pointer(element: Element, type: string, x: number, y: number, button = 
 	);
 }
 
+function touch(element: Element, type: string, y: number): void {
+	element.dispatchEvent(
+		new PointerEvent(type, { clientX: 100, clientY: y, button: 0, pointerId: 1, pointerType: 'touch', bubbles: true }),
+	);
+}
+
 function simulateSwipe(element: HTMLElement, startX: number, startY: number, endX: number, endY: number): void {
 	pointer(element, 'pointerdown', startX, startY);
 	pointer(element, 'pointermove', startX + Math.sign(endX - startX), startY + Math.sign(endY - startY));
@@ -150,5 +156,51 @@ describe('BrnToast swipe', () => {
 		expect(toastRoot).not.toHaveAttribute('data-swipe-direction');
 		expect(toastRoot.style.getPropertyValue('--toast-swipe-movement-x')).toBe('0px');
 		expect(toastRoot.style.getPropertyValue('--toast-swipe-movement-y')).toBe('0px');
+	});
+
+	describe('touch', () => {
+		async function touchStarted(): Promise<{ test: ToastTest; viewport: HTMLElement; toastRoot: HTMLElement }> {
+			const test = await renderToastHost();
+			test.provider.add({ title: 'title', timeout: 0 });
+			await test.settle();
+			const toastRoot = root(test);
+			const viewport = test.byTestId('viewport');
+			if (viewport === null) throw new Error('no viewport');
+			touch(toastRoot, 'pointerdown', 100);
+			touch(toastRoot, 'pointermove', 120);
+			await test.settle();
+			return { test, viewport, toastRoot };
+		}
+
+		it('keeps expanded during an active touch swipe even if mouseleave fires [toast-201]', async () => {
+			const { test, viewport, toastRoot } = await touchStarted();
+			expect(viewport).toHaveAttribute('data-expanded');
+			viewport.dispatchEvent(new MouseEvent('mouseleave'));
+			await test.settle();
+			expect(viewport).toHaveAttribute('data-expanded');
+			touch(toastRoot, 'pointerup', 120);
+			await test.settle();
+			expect(viewport).not.toHaveAttribute('data-expanded');
+		});
+
+		it('keeps expanded when a touch swipe is canceled without leaving the viewport [toast-202]', async () => {
+			const { test, viewport, toastRoot } = await touchStarted();
+			expect(toastRoot).toHaveAttribute('data-swiping');
+			expect(viewport).toHaveAttribute('data-expanded');
+			touch(toastRoot, 'pointercancel', 120);
+			await test.settle();
+			expect(toastRoot).not.toHaveAttribute('data-swiping');
+			expect(viewport).toHaveAttribute('data-expanded');
+		});
+
+		it('collapses after a touch swipe is canceled if mouseleave already fired [toast-203]', async () => {
+			const { test, viewport, toastRoot } = await touchStarted();
+			viewport.dispatchEvent(new MouseEvent('mouseleave'));
+			await test.settle();
+			expect(viewport).toHaveAttribute('data-expanded');
+			touch(toastRoot, 'pointercancel', 120);
+			await test.settle();
+			expect(viewport).not.toHaveAttribute('data-expanded');
+		});
 	});
 });

@@ -22,6 +22,9 @@ import { injectBrnToastProvider } from './brn-toast-provider';
 		'(click)': '_focusEntered()',
 		'(focusout)': '_focusLeft($event)',
 		'(keydown)': '_keydown($event)',
+		'(pointerdown)': '_touch($event, "viewport-touch-started")',
+		'(pointerup)': '_touch($event, "viewport-touch-ended")',
+		'(pointercancel)': '_touch($event, "viewport-touch-ended")',
 		'(window:blur)': '_windowBlurred($event)',
 		'(window:focus)': '_windowFocused($event)',
 		'(document:keydown)': '_documentKeydown($event)',
@@ -57,6 +60,11 @@ export class BrnToastViewport {
 		if (brnFocusStaysInside(this._element, event)) return;
 		this._provider.focusLeftViewport();
 		this._provider.send({ type: 'viewport-focus-left', at: this._provider.now() });
+	}
+
+	protected _touch(event: PointerEvent, type: 'viewport-touch-started' | 'viewport-touch-ended'): void {
+		if (event.pointerType !== 'touch') return;
+		this._provider.send({ type, at: this._provider.now() });
 	}
 
 	protected _keydown(event: KeyboardEvent): void {

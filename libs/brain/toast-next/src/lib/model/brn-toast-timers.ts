@@ -33,14 +33,19 @@ export function brnToastReleased(presence: BrnToastPresence): BrnToastPresence {
 	}
 }
 
-export function brnToastPointerLeft(live: BrnToastLive<unknown>): BrnToastPresence {
-	return live.toasts.some((toast) => toast.phase === 'ending') && brnToastHolds(live.pointer) ? 'leaving' : 'outside';
+export function brnToastLeaveDeferred(live: BrnToastLive<unknown>): boolean {
+	return live.touch === 'pressing' || live.toasts.some((toast) => toast.phase === 'ending');
 }
 
-export function brnToastLeaveSettled(presence: BrnToastPresence, ending: boolean): BrnToastPresence {
+export function brnToastPointerLeft(live: BrnToastLive<unknown>): BrnToastPresence {
+	return brnToastLeaveDeferred(live) && brnToastHolds(live.pointer) ? 'leaving' : 'outside';
+}
+
+export function brnToastLeaveSettled(live: BrnToastLive<unknown>): BrnToastPresence {
+	const presence = live.pointer;
 	switch (presence) {
 		case 'leaving': {
-			return ending ? 'leaving' : 'outside';
+			return brnToastLeaveDeferred(live) ? 'leaving' : 'outside';
 		}
 		case 'outside':
 		case 'inside':
