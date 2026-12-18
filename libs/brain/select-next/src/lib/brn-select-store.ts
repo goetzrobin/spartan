@@ -146,6 +146,10 @@ export class BrnSelectStore implements BrnFormControlGovernor<unknown> {
 		const list = this.list.state();
 		return list.kind === 'open' && list.highlight.kind === 'item' ? list.highlight.key : null;
 	});
+	public readonly multiple = computed(() => {
+		const state = this._program.state();
+		return state.kind !== 'destroyed' && state.value.kind === 'multiple';
+	});
 	public readonly selectedValues = computed(() => brnSelectValues(this.control.value()));
 	public readonly placeholder = computed(() => brnSelectShowsPlaceholder(this._program.state(), this.context()));
 	public readonly openInput = computed<BrnPressInput | null>(() => {
@@ -231,7 +235,7 @@ export class BrnSelectStore implements BrnFormControlGovernor<unknown> {
 	}
 
 	public valueChanged(value: unknown): void {
-		this.send({ type: 'value-changed', value: this._valueOf(value) });
+		this.send({ type: 'value-changed', value: this._valueOf(value, untracked(this.multiple)) });
 	}
 
 	public disabledChanged(): void {
@@ -239,11 +243,12 @@ export class BrnSelectStore implements BrnFormControlGovernor<unknown> {
 	}
 
 	public modeChanged(): void {
-		this.send({ type: 'mode-changed', value: this._valueOf(untracked(this.control.value)) });
+		const value = untracked(this.control.value);
+		this.send({ type: 'mode-changed', value: this._valueOf(value, untracked(this._options.multiple)) });
 	}
 
-	private _valueOf(value: unknown): BrnSelectedValue<unknown> {
-		if (untracked(this._options.multiple)) return { kind: 'multiple', values: brnSelectValues(value) };
+	private _valueOf(value: unknown, multiple: boolean): BrnSelectedValue<unknown> {
+		if (multiple) return { kind: 'multiple', values: brnSelectValues(value) };
 		return { kind: 'single', value: value ?? null };
 	}
 

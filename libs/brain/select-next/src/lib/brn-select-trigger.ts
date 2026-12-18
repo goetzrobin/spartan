@@ -8,7 +8,7 @@ import {
 	inject,
 	input,
 } from '@angular/core';
-import { brnFocusStaysInside } from '@spartan-ng/brain/core';
+import { type BrnOpenHighlight, brnFocusStaysInside } from '@spartan-ng/brain/core';
 import {
 	BrnPopover,
 	BrnPopoverTriggerCell,
@@ -82,21 +82,19 @@ export class BrnSelectTrigger implements OnInit, OnDestroy {
 
 	protected onMouseDown(event: MouseEvent): void {
 		if (event.button !== 0) return;
-		this._select.send({ type: 'opening', highlight: 'none' });
-		this._press(this._cell.lastInput(), 'activate', event);
+		this._press(this._cell.lastInput(), 'activate', event, 'none');
 	}
 
 	protected onClick(event: MouseEvent): void {
 		if (event.detail !== 0) return;
-		this._select.send({ type: 'opening', highlight: 'first' });
-		this._press('keyboard', 'activate', event);
+		this._press('keyboard', 'activate', event, 'first');
 	}
 
 	protected onKeyDown(event: KeyboardEvent): void {
 		const press = brnSelectKeyPress(event, { kind: 'trigger' }, null);
 		const result = this._select.send({ type: 'key-pressed', press, cause: event });
 		brnSelectKeyHandled(result, event);
-		if (result.request === 'open') this._press('keyboard', 'list-navigation', event);
+		if (result.request === 'open') this._press('keyboard', 'list-navigation', event, null);
 	}
 
 	protected onFocus(): void {
@@ -110,9 +108,10 @@ export class BrnSelectTrigger implements OnInit, OnDestroy {
 		this._select.control.focusLost();
 	}
 
-	private _press(input: BrnPressInput, action: BrnPressAction, cause: Event): void {
+	private _press(input: BrnPressInput, action: BrnPressAction, cause: Event, opening: BrnOpenHighlight | null): void {
 		const trigger = this._cell.id();
 		if (trigger === null || this._disabled()) return;
+		if (opening !== null) this._select.send({ type: 'opening', highlight: opening });
 		this._popover.send({ type: 'trigger-press', trigger, input, action }, cause);
 	}
 }

@@ -45,21 +45,21 @@ export class BrnSelectInputs {
 
 	protected readonly _style = BRN_VISUALLY_HIDDEN_INPUT;
 	protected readonly _serializedValue = computed(() =>
-		this._options.multiple()
+		this._select.multiple()
 			? ''
 			: brnSelectStringValue(this._select.control.value(), this._options.itemToStringValue()),
 	);
 	protected readonly _serializedValues = computed(() =>
-		this._options.multiple()
+		this._select.multiple()
 			? this._select.selectedValues().map((value) => brnSelectStringValue(value, this._options.itemToStringValue()))
 			: [],
 	);
-	protected readonly _name = computed(() => (this._options.multiple() ? null : this._select.control.name()));
+	protected readonly _name = computed(() => (this._select.multiple() ? null : this._select.control.name()));
 	protected readonly _id = computed(() =>
 		this._name() === null ? `${this._select.control.controlId()}-hidden-input` : null,
 	);
 	protected readonly _required = computed(
-		() => this._select.control.required() && !(this._options.multiple() && this._select.selectedValues().length > 0),
+		() => this._select.control.required() && !(this._select.multiple() && this._select.selectedValues().length > 0),
 	);
 	protected readonly _type = computed(() => {
 		const submitted = this._select.control.name() !== null || this._options.autoComplete() !== undefined;

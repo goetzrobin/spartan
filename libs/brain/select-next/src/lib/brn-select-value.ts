@@ -24,7 +24,7 @@ export class BrnSelectValue {
 			const nullLabel = brnSelectValueLabel(null, this._options.items(), undefined);
 			return value === null && nullLabel !== '' ? nullLabel : placeholder;
 		}
-		if (this._options.multiple()) {
+		if (this._select.multiple()) {
 			return brnSelectValueLabels(
 				this._select.selectedValues(),
 				this._options.items(),
