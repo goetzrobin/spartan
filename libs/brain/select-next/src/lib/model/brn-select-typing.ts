@@ -1,5 +1,6 @@
-import { BRN_TYPEAHEAD_IDLE, brnIsTyping, brnTypeahead } from '@spartan-ng/brain/core/pure';
-import { brnSelectAnchor } from './brn-select-derived';
+import { BRN_TYPEAHEAD_IDLE, brnIsTyping, brnListHighlightAt, brnTypeahead } from '@spartan-ng/brain/core/pure';
+import { brnSelectAnchor, brnSelectHighlightedIndex } from './brn-select-derived';
+import { brnSelectHighlightTo } from './brn-select-highlight';
 import {
 	type BrnSelectCommand,
 	type BrnSelectContext,
@@ -33,28 +34,33 @@ export function brnSelectTypeaheadEnabled<Key, Value>(
 
 export function brnSelectTypeaheadStart<Key, Value>(
 	state: BrnSelectLive<Key, Value>,
-	highlighted: Key | null,
 	context: BrnSelectContext<Value>,
 ): number {
 	const selected = indexOf(state, brnSelectAnchor(state, context));
-	return selected === -1 ? indexOf(state, highlighted) : selected;
+	return selected === -1 ? brnSelectHighlightedIndex(state) : selected;
+}
+
+interface Matched<Key, Value, Cause> {
+	readonly state: BrnSelectLive<Key, Value>;
+	readonly commands: readonly BrnSelectCommand<Key, Value, Cause>[];
 }
 
 function matched<Key, Value, Cause>(
 	state: BrnSelectLive<Key, Value>,
 	index: number,
 	cause: Cause,
-): readonly BrnSelectCommand<Key, Value, Cause>[] {
+	context: BrnSelectContext<Value>,
+): Matched<Key, Value, Cause> {
 	const entry = state.entries[index];
-	if (entry === undefined) return [];
+	if (entry === undefined) return { state, commands: [] };
 	switch (state.kind) {
 		case 'open': {
-			return [{ type: 'highlight-item', key: entry.key, reason: 'keyboard' }];
+			return brnSelectHighlightTo(state, brnListHighlightAt(state.entries, index, 'keyboard'), 'keyboard', context);
 		}
 		case 'closed':
 		case 'closing': {
 			const value = { kind: 'single', value: entry.value } as const;
-			return [{ type: 'propose-change', value, reason: 'none', cause, toggled: null }];
+			return { state, commands: [{ type: 'propose-change', value, reason: 'none', cause, toggled: null }] };
 		}
 	}
 }
@@ -81,18 +87,13 @@ export function brnSelectTyped<Key, Value, Cause>(
 		press.key,
 		press.at,
 		labels,
-		brnSelectTypeaheadStart(state, press.highlighted, context),
+		brnSelectTypeaheadStart(state, context),
 		context.typeaheadResetMs,
 	);
 	const handled = press.key === ' ' ? typing : state.kind === 'open';
 	const stops = handled && press.on.kind !== 'trigger';
-	return brnSelectStepped(
-		{ ...state, typeahead: step.state },
-		matched(state, step.match, cause),
-		handled,
-		'none',
-		stops,
-	);
+	const typed = matched<Key, Value, Cause>({ ...state, typeahead: step.state }, step.match, cause, context);
+	return brnSelectStepped(typed.state, typed.commands, handled, 'none', stops);
 }
 
 export function brnSelectTypeaheadWithoutSelection<Key, Value>(

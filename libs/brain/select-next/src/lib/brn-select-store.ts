@@ -16,7 +16,6 @@ import {
 	brnProgram,
 	brnPx,
 } from '@spartan-ng/brain/core';
-import { type BrnFilterContext, BrnFilterProgram } from '@spartan-ng/brain/filter-next';
 import {
 	BRN_FORM_CONTROL,
 	BRN_FORM_CONTROL_OWN,
@@ -39,7 +38,6 @@ import {
 	type BrnSelectRunTarget,
 	type BrnSelectTimeCommand,
 	brnRunSelectCommand,
-	brnRunSelectListCommand,
 	brnSelectEntryOf,
 	brnSelectInDocumentOrder,
 	brnSelectTimeEnded,
@@ -47,8 +45,8 @@ import {
 import {
 	brnSelectArrowVisible,
 	brnSelectEntries,
+	brnSelectHighlightedKey,
 	brnSelectItemSelected,
-	brnSelectOpenAnchor,
 	brnSelectShowsPlaceholder,
 } from './model/brn-select-derived';
 import {
@@ -81,16 +79,6 @@ type Item = BrnSelectItemRef;
 type State = BrnSelectState<Item, unknown>;
 type Event = BrnSelectProgramEvent;
 
-const LIST_CONTEXT: Omit<BrnFilterContext, 'highlightItemOnHover'> = {
-	autoHighlight: false,
-	keepHighlight: false,
-	loopFocus: false,
-	skipDisabled: false,
-	orientation: 'vertical',
-	direction: 'ltr',
-	limit: null,
-};
-
 @Injectable()
 export class BrnSelectStore implements BrnFormControlGovernor<unknown> {
 	public readonly popover = inject(BrnPopover);
@@ -113,12 +101,6 @@ export class BrnSelectStore implements BrnFormControlGovernor<unknown> {
 		propose: (value, cause) => {
 			this.control.propose(value.kind === 'single' ? value.value : value.values, cause);
 		},
-		highlight: (key, reason) => {
-			this.list.highlight(key, reason);
-		},
-		move: (move) => {
-			this.list.move(move);
-		},
 		highlighted: (key, index, reason) => {
 			this._options.itemHighlighted(key?.value(), index, reason);
 		},
@@ -133,20 +115,10 @@ export class BrnSelectStore implements BrnFormControlGovernor<unknown> {
 			brnRunSelectCommand(command, this._target);
 		},
 	});
-	public readonly list = new BrnFilterProgram<Item>({
-		matching: { kind: 'off' },
-		context: () => ({ ...LIST_CONTEXT, highlightItemOnHover: this._options.highlightItemOnHover() }),
-		run: (command) => {
-			brnRunSelectListCommand(command, this._target);
-		},
-	});
 
 	public readonly governance = computed(() => BRN_FORM_CONTROL_OWN);
 	public readonly state = this._program.state;
-	public readonly highlighted = computed(() => {
-		const list = this.list.state();
-		return list.kind === 'open' && list.highlight.kind === 'item' ? list.highlight.key : null;
-	});
+	public readonly highlighted = computed(() => brnSelectHighlightedKey(this._program.state()));
 	public readonly multiple = computed(() => {
 		const state = this._program.state();
 		return state.kind !== 'destroyed' && state.value.kind === 'multiple';
@@ -167,7 +139,6 @@ export class BrnSelectStore implements BrnFormControlGovernor<unknown> {
 			},
 		});
 		this._destroyRef.onDestroy(() => {
-			this.list.destroyed();
 			this.send({ type: 'destroyed' });
 		});
 	}
@@ -256,39 +227,20 @@ export class BrnSelectStore implements BrnFormControlGovernor<unknown> {
 	private _listed(items: readonly Item[]): void {
 		const sorted = [...items].sort(brnSelectInDocumentOrder);
 		this.send({ type: 'items-changed', entries: sorted.map(brnSelectEntryOf) });
-		this.list.listed(
-			sorted.map((item) => ({
-				key: item,
-				text: item.label(),
-				keywords: [],
-				group: null,
-				disabled: item.disabled(),
-				retained: false,
-				opensSubmenu: false,
-			})),
-			[],
-		);
 	}
 
 	private _announced(announcement: BrnPopoverAnnouncement): void {
 		switch (announcement.type) {
 			case 'announce-opened': {
 				this.send({ type: 'popup-opened' });
-				const state = untracked(this._program.state);
-				this.list.opened(
-					untracked(this.openInput) === 'keyboard' ? 'keyboard' : 'pointer',
-					state.kind === 'destroyed' ? { kind: 'none' } : brnSelectOpenAnchor(state, this.context()),
-				);
 				return;
 			}
 			case 'announce-closed': {
 				this.send({ type: 'popup-closed' });
-				this.list.closed();
 				return;
 			}
 			case 'announce-hidden': {
 				this.send({ type: 'popup-hidden' });
-				this.list.hidden();
 				return;
 			}
 		}

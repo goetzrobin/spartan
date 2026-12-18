@@ -15,9 +15,11 @@ import {
 	step,
 } from './brn-select-table-fixture.test';
 
-const typed = (key: string, at: number, highlighted: string | null = null): Event => ({
+const hovered = (key: string): Event => ({ type: 'item-hovered', key, pointerType: 'mouse', moved: true });
+
+const typed = (key: string, at: number): Event => ({
 	type: 'key-pressed',
-	press: { on: { kind: 'trigger' }, key, modifiers: [], at, highlighted },
+	press: { on: { kind: 'trigger' }, key, modifiers: [], at },
 	cause: 'keydown',
 });
 
@@ -27,7 +29,7 @@ function commandsOf(state: State, event: Event, context: Partial<Context> = {}):
 
 describe('select/root/SelectRoot.tsx useTypeahead onMatch', () => {
 	it('moves the highlight of an open popup and never proposes a value', () => {
-		expect(commandsOf(opened(single('banana')), typed('c', 0))).toBe('highlight c keyboard');
+		expect(commandsOf(opened(single('banana')), typed('c', 0))).toBe('lit c@2 keyboard, reveal c, focus c');
 	});
 
 	it('commits the match as the value on a closed trigger, with the none reason', () => {
@@ -57,7 +59,9 @@ describe('select/root/SelectRoot.tsx useTypeahead enabled', () => {
 	});
 
 	it('stays on for an open read-only popup, where it only moves the highlight', () => {
-		expect(commandsOf(opened(single(null)), typed('c', 0), { readOnly: true })).toBe('highlight c keyboard');
+		expect(commandsOf(opened(single(null)), typed('c', 0), { readOnly: true })).toBe(
+			'lit c@2 keyboard, reveal c, focus c',
+		);
 	});
 
 	it('is off on a closed read-only trigger, where it would commit a value', () => {
@@ -77,13 +81,13 @@ describe('utils/popups/interactions/useTypeahead.ts', () => {
 	it('a new session starts after the selected item, before the highlighted one', () => {
 		const entries = [entry('a', 'Bean'), entry('b', 'Banana'), entry('c', 'Berry')];
 		const state = after(listed(single('banana'), entries), [{ type: 'popup-opened' }]);
-		expect(commandsOf(state, typed('b', 0, 'c'))).toBe('highlight c keyboard');
+		expect(commandsOf(after(state, [hovered('a')]), typed('b', 0))).toBe('lit c@2 keyboard, reveal c, focus c');
 	});
 
 	it('a new session starts after the highlighted item when nothing is selected', () => {
 		const entries = [entry('a', 'Bean'), entry('b', 'Banana'), entry('c', 'Berry')];
 		const state = after(listed(single(null), entries), [{ type: 'popup-opened' }]);
-		expect(commandsOf(state, typed('b', 0, 'a'))).toBe('highlight b keyboard');
+		expect(commandsOf(after(state, [hovered('a')]), typed('b', 0))).toBe('lit b@1 keyboard, reveal b, focus b');
 	});
 
 	it('stops a character key of an open popup and lets it through on a closed trigger', () => {
@@ -175,7 +179,7 @@ describe('utils/popups/interactions/useTypeahead.ts reset by event', () => {
 describe('select/item/SelectItem.tsx onKeyDown and internals/use-button/useButton.ts', () => {
 	const onItem = (key: string, at: number): Event => ({
 		type: 'key-pressed',
-		press: { on: { kind: 'item', key: 'a' }, key, modifiers: [], at, highlighted: 'a' },
+		press: { on: { kind: 'item', key: 'a' }, key, modifiers: [], at },
 		cause: 'keydown',
 	});
 
@@ -186,15 +190,17 @@ describe('select/item/SelectItem.tsx onKeyDown and internals/use-button/useButto
 		expect(describeCommands(result.commands)).toBe('-');
 	});
 
-	it('Space clicks the item once the session is over', () => {
+	it('Space activates the item once the session is over', () => {
 		const typing = after(opened(single('banana')), [typed('a', 0)]);
-		expect(step(typing, onItem(' ', CONTEXT.typeaheadResetMs + 1)).result.request).toBe('click');
+		const result = step(typing, onItem(' ', CONTEXT.typeaheadResetMs + 1));
+		expect(result.result.request).toBe('close');
+		expect(describeCommands(result.commands)).toBe('propose apple item-press by=keydown, click a');
 	});
 
-	it('Enter clicks the item during a typeahead session, and leaves the commit to the click', () => {
+	it('Enter activates the item during a typeahead session', () => {
 		const typing = after(opened(single('banana')), [typed('a', 0)]);
 		const result = step(typing, onItem('Enter', 100));
-		expect(result.result.request).toBe('click');
-		expect(describeCommands(result.commands)).toBe('-');
+		expect(result.result.request).toBe('close');
+		expect(describeCommands(result.commands)).toBe('propose apple item-press by=keydown, click a');
 	});
 });

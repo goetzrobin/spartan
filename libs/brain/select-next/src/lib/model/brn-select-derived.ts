@@ -21,6 +21,16 @@ export function brnSelectCurrentValue<Key, Value>(state: BrnSelectState<Key, Val
 	return state.kind === 'destroyed' ? null : state.value;
 }
 
+export function brnSelectHighlightedKey<Key, Value>(state: BrnSelectState<Key, Value>): Key | null {
+	if (state.kind !== 'open') return null;
+	return state.highlight.kind === 'item' ? state.highlight.key : null;
+}
+
+export function brnSelectHighlightedIndex<Key, Value>(state: BrnSelectState<Key, Value>): number {
+	if (state.kind !== 'open') return -1;
+	return state.highlight.kind === 'item' ? state.highlight.index : -1;
+}
+
 export function brnSelectAnchor<Key, Value>(
 	state: BrnSelectLive<Key, Value>,
 	context: BrnSelectContext<Value>,

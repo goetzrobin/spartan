@@ -1,6 +1,12 @@
 import type { BrnOpenHighlight } from '@spartan-ng/brain/core';
 import { BRN_TYPEAHEAD_IDLE } from '@spartan-ng/brain/core/pure';
 import { brnSelectAlignsItemWithTrigger } from './brn-select-derived';
+import {
+	brnSelectHighlightCommands,
+	brnSelectItemHovered,
+	brnSelectItemsLeft,
+	brnSelectRelistedHighlight,
+} from './brn-select-highlight';
 import { brnSelectKeyPressed } from './brn-select-keys';
 import {
 	type BrnSelectContext,
@@ -49,10 +55,20 @@ function itemsChanged<Key, Value, Cause>(
 	context: BrnSelectContext<Value>,
 ): BrnSelectStep<Key, Value, Cause> {
 	const repair = brnSelectOrphanRepair<Key, Value, Cause>(state, event.entries, context);
-	if (state.kind === 'open' && brnSelectAlignsItemWithTrigger(state, context)) {
-		return brnSelectStepped({ ...state, entries: event.entries, arrows: BRN_SELECT_NO_ARROWS }, repair);
+	switch (state.kind) {
+		case 'closed':
+		case 'closing': {
+			return brnSelectStepped({ ...state, entries: event.entries }, repair);
+		}
+		case 'open': {
+			const highlight = brnSelectRelistedHighlight(state, event.entries, context);
+			const arrows = brnSelectAlignsItemWithTrigger(state, context) ? BRN_SELECT_NO_ARROWS : state.arrows;
+			return brnSelectStepped({ ...state, entries: event.entries, highlight, arrows }, [
+				...repair,
+				...brnSelectHighlightCommands<Key, Value, Cause>(state.highlight, highlight, 'none', context),
+			]);
+		}
 	}
-	return brnSelectStepped({ ...state, entries: event.entries }, repair);
 }
 
 function valueChanged<Key, Value, Cause>(
@@ -87,23 +103,21 @@ function autofilled<Key, Value, Cause>(
 	]);
 }
 
-function highlightReported<Key, Value, Cause>(
-	state: Live<Key, Value>,
-	event: Extract<BrnSelectEvent<Key, Value, Cause>, { readonly type: 'highlight-reported' }>,
-	context: BrnSelectContext<Value>,
-): BrnSelectStep<Key, Value, Cause> {
+function focusLeft<Key, Value, Cause>(state: Live<Key, Value>): BrnSelectStep<Key, Value, Cause> {
 	switch (state.kind) {
 		case 'open': {
-			if (context.filterable) return brnSelectStepped(state);
-			if (event.key === null) return brnSelectStepped(state, [{ type: 'focus-popup' }]);
-			const preventScroll = event.reason === 'pointer';
-			return brnSelectStepped(state, [{ type: 'focus-item', key: event.key, preventScroll }]);
+			return brnSelectStepped({ ...state, typeahead: BRN_TYPEAHEAD_IDLE, activating: null });
 		}
 		case 'closed':
 		case 'closing': {
-			return brnSelectIgnored(state);
+			return brnSelectStepped({ ...state, typeahead: BRN_TYPEAHEAD_IDLE });
 		}
 	}
+}
+
+function keyReleased<Key, Value, Cause>(state: Open<Key, Value>, key: string): BrnSelectStep<Key, Value, Cause> {
+	if (state.activating === null || (key !== 'Enter' && key !== ' ')) return brnSelectIgnored(state);
+	return brnSelectStepped({ ...state, activating: null });
 }
 
 function opening<Key, Value, Cause>(
@@ -157,13 +171,19 @@ function live<Key, Value, Cause>(
 			return brnSelectStepped({ ...state, itemsWanted: true });
 		}
 		case 'focus-left': {
-			return brnSelectStepped({ ...state, typeahead: BRN_TYPEAHEAD_IDLE });
+			return focusLeft(state);
 		}
 		case 'key-pressed': {
 			return brnSelectKeyPressed(state, event, context);
 		}
-		case 'highlight-reported': {
-			return highlightReported(state, event, context);
+		case 'key-released': {
+			return whenOpen(state, (open) => keyReleased(open, event.key));
+		}
+		case 'item-hovered': {
+			return whenOpen(state, (open) => brnSelectItemHovered(open, event, context));
+		}
+		case 'items-left': {
+			return whenOpen(state, (open) => brnSelectItemsLeft(open, event, context));
 		}
 		case 'item-pointer-down': {
 			return whenOpen(state, (open) => brnSelectItemPointerDown(open, event.key));

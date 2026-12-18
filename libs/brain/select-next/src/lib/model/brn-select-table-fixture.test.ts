@@ -1,5 +1,5 @@
 import { type BrnModifierKey, type BrnPx, brnMs, brnPx } from '@spartan-ng/brain/core';
-import { brnSelectAlignsItemWithTrigger, brnSelectAnchor } from './brn-select-derived';
+import { brnSelectAlignsItemWithTrigger, brnSelectAnchor, brnSelectHighlightedKey } from './brn-select-derived';
 import {
 	type BrnSelectClick,
 	type BrnSelectCommand,
@@ -23,7 +23,7 @@ export type Event = BrnSelectEvent<Key, Value, Cause>;
 export type Step = BrnSelectStep<Key, Value, Cause>;
 export type Command = BrnSelectCommand<Key, Value, Cause>;
 export type Context = BrnSelectContext<Value>;
-export type Row = State['kind'] | 'open/ready' | 'open/scrolling' | 'open/multiple';
+export type Row = State['kind'] | 'open/ready' | 'open/scrolling' | 'open/multiple' | 'open/activating';
 
 export const CONTEXT: Context = {
 	disabled: false,
@@ -89,6 +89,14 @@ export function opened(value: BrnSelectedValue<Value>, context: Partial<Context>
 
 const open = opened(single('banana'));
 const ready = after(open, [{ type: 'selection-guard-elapsed' }]);
+const activating = after(opened(multiple('banana')), [
+	{ type: 'selection-guard-elapsed' },
+	{
+		type: 'key-pressed',
+		press: { on: { kind: 'item', key: 'c' }, key: 'Enter', modifiers: [], at: 1000 },
+		cause: 'keydown',
+	},
+]);
 
 export const starts: Record<Row, State> = {
 	closed: listed(single('banana')),
@@ -96,6 +104,7 @@ export const starts: Record<Row, State> = {
 	'open/ready': ready,
 	'open/scrolling': after(ready, [{ type: 'arrow-hovered', direction: 'down', moved: true }]),
 	'open/multiple': opened(multiple('banana')),
+	'open/activating': activating,
 	closing: after(open, [{ type: 'popup-closed' }]),
 	destroyed: { kind: 'destroyed' },
 };
@@ -109,7 +118,7 @@ interface Sent<Sending extends Event = Event> {
 }
 
 function pressed(on: BrnSelectKeyTarget<Key>, key: string, modifiers: readonly BrnModifierKey[] = []): KeyPressed {
-	return { type: 'key-pressed', press: { on, key, modifiers, at: 1000, highlighted: null }, cause: 'keydown' };
+	return { type: 'key-pressed', press: { on, key, modifiers, at: 1000 }, cause: 'keydown' };
 }
 
 function clicked(key: Key, click: BrnSelectClick): Clicked {
@@ -145,12 +154,25 @@ export const columns = {
 	'key-pressed/arrow-up': sent(pressed({ kind: 'trigger' }, 'ArrowUp')),
 	'key-pressed/popup-letter': sent(pressed({ kind: 'popup' }, 'c')),
 	'key-pressed/popup-end': sent(pressed({ kind: 'popup' }, 'End')),
+	'key-pressed/popup-arrow-down': sent(pressed({ kind: 'popup' }, 'ArrowDown')),
+	'key-pressed/popup-home': sent(pressed({ kind: 'popup' }, 'Home')),
 	'key-pressed/popup-shift-tab': sent(pressed({ kind: 'popup' }, 'Tab', ['Shift'])),
 	'key-pressed/item-enter': sent(pressed({ kind: 'item', key: 'a' }, 'Enter')),
 	'key-pressed/item-space': sent(pressed({ kind: 'item', key: 'a' }, ' ')),
 	'key-pressed/disabled-item': sent(pressed({ kind: 'item', key: 'd' }, 'Enter')),
-	'highlight-reported': sent({ type: 'highlight-reported', key: 'c', reason: 'pointer' }),
-	'highlight-reported/none': sent({ type: 'highlight-reported', key: null, reason: 'keyboard' }),
+	'key-released': sent({ type: 'key-released', key: 'Enter' }),
+	'key-released/space': sent({ type: 'key-released', key: ' ' }),
+	'key-released/other': sent({ type: 'key-released', key: 'c' }),
+	'item-hovered': sent({ type: 'item-hovered', key: 'c', pointerType: 'mouse', moved: true }),
+	'item-hovered/still': sent({ type: 'item-hovered', key: 'c', pointerType: 'mouse', moved: false }),
+	'item-hovered/disabled-item': sent({ type: 'item-hovered', key: 'd', pointerType: 'mouse', moved: true }),
+	'item-hovered/no-hover-highlight': sent(
+		{ type: 'item-hovered', key: 'c', pointerType: 'mouse', moved: true },
+		{ highlightItemOnHover: false },
+	),
+	'items-left': sent({ type: 'items-left', pointerType: 'mouse', to: 'outside' }),
+	'items-left/another-item': sent({ type: 'items-left', pointerType: 'mouse', to: 'another-item' }),
+	'items-left/touch': sent({ type: 'items-left', pointerType: 'touch', to: 'outside' }),
 	'item-pointer-down': sent({ type: 'item-pointer-down', key: 'a' }),
 	'item-dragged': sent({ type: 'item-dragged', dy: px(8) }),
 	'item-released': sent({ type: 'item-released', key: 'a', pointerType: 'mouse', cause: 'mouseup' }),
@@ -159,8 +181,11 @@ export const columns = {
 	'item-clicked': sent(clicked('a', { kind: 'pointer', pointerType: 'mouse' })),
 	'item-clicked/touch': sent(clicked('a', { kind: 'pointer', pointerType: 'touch' })),
 	'item-clicked/disabled-item': sent(clicked('d', { kind: 'pointer', pointerType: 'touch' })),
-	'item-clicked/virtual': sent(clicked('a', { kind: 'virtual', pointerData: false, highlighted: true })),
-	'item-clicked/read-only': sent(clicked('a', { kind: 'virtual', pointerData: false, highlighted: true }), {
+	'item-clicked/virtual': sent(clicked('a', { kind: 'virtual', pointerData: true })),
+	'item-clicked/virtual-highlighted': sent(clicked('b', { kind: 'virtual', pointerData: false })),
+	'item-clicked/virtual-elsewhere': sent(clicked('a', { kind: 'virtual', pointerData: false })),
+	'item-clicked/echo': sent(clicked('c', { kind: 'virtual', pointerData: true })),
+	'item-clicked/read-only': sent(clicked('a', { kind: 'virtual', pointerData: true }), {
 		readOnly: true,
 	}),
 	'list-scrolled': sent({ type: 'list-scrolled', metrics: { scrollTop: px(20), maxScrollTop: px(60) } }),
@@ -170,7 +195,7 @@ export const columns = {
 	'scroll-tick-elapsed': sent({ type: 'scroll-tick-elapsed', measure: measure(20) }),
 	'scroll-tick-elapsed/edge': sent({ type: 'scroll-tick-elapsed', measure: measure(59.5) }),
 	'scroll-tick-elapsed/no-scroller': sent({ type: 'scroll-tick-elapsed', measure: null }),
-	'popup-aligned': sent({ type: 'popup-aligned', highlighted: false }),
+	'popup-aligned': sent({ type: 'popup-aligned' }),
 	'alignment-refused': sent({ type: 'alignment-refused' }),
 	autofilled: sent({ type: 'autofilled', text: 'CHERRY', cause: 'change' }),
 	'hidden-input-focused': sent({ type: 'hidden-input-focused' }),
@@ -200,12 +225,21 @@ export const columnsByType = {
 		'key-pressed/arrow-up',
 		'key-pressed/popup-letter',
 		'key-pressed/popup-end',
+		'key-pressed/popup-arrow-down',
+		'key-pressed/popup-home',
 		'key-pressed/popup-shift-tab',
 		'key-pressed/item-enter',
 		'key-pressed/item-space',
 		'key-pressed/disabled-item',
 	],
-	'highlight-reported': ['highlight-reported', 'highlight-reported/none'],
+	'key-released': ['key-released', 'key-released/space', 'key-released/other'],
+	'item-hovered': [
+		'item-hovered',
+		'item-hovered/still',
+		'item-hovered/disabled-item',
+		'item-hovered/no-hover-highlight',
+	],
+	'items-left': ['items-left', 'items-left/another-item', 'items-left/touch'],
 	'item-pointer-down': ['item-pointer-down'],
 	'item-dragged': ['item-dragged'],
 	'item-released': ['item-released', 'item-released/selected', 'item-released/touch'],
@@ -214,6 +248,9 @@ export const columnsByType = {
 		'item-clicked/touch',
 		'item-clicked/disabled-item',
 		'item-clicked/virtual',
+		'item-clicked/virtual-highlighted',
+		'item-clicked/virtual-elsewhere',
+		'item-clicked/echo',
 		'item-clicked/read-only',
 	],
 	'list-scrolled': ['list-scrolled'],
@@ -273,6 +310,10 @@ export function describeState(state: State, context: Context = CONTEXT): string 
 		[state.pressed !== null, `pressed=${state.pressed ?? ''}`],
 		[state.dragPx !== 0, `drag=${state.dragPx}`],
 		[state.autoScroll !== null, `scrolling=${state.autoScroll ?? ''}`],
+		[state.highlight.kind === 'item', `lit=${brnSelectHighlightedKey(state) ?? ''}`],
+		[state.anchored, 'anchored'],
+		[state.modality === 'keyboard', 'keys'],
+		[state.activating !== null, `activating=${state.activating ?? ''}`],
 	]);
 	return [...base, arrows, live].filter((part) => part !== '').join(' ');
 }
@@ -284,8 +325,14 @@ export function describeCommand(command: Command): string {
 			const by = command.cause === null ? '' : ` by=${command.cause}`;
 			return `propose ${valueOf(command.value)} ${command.reason}${toggled}${by}`;
 		}
-		case 'move-highlight': {
-			return `move ${command.move}`;
+		case 'report-highlight': {
+			return `lit ${command.key ?? 'none'}@${command.index} ${command.reason}`;
+		}
+		case 'scroll-into-view': {
+			return `reveal ${command.key}`;
+		}
+		case 'click-item': {
+			return `click ${command.key}`;
 		}
 		case 'focus-popup': {
 			return 'focus popup';
@@ -295,9 +342,6 @@ export function describeCommand(command: Command): string {
 		}
 		case 'cancel-timer': {
 			return `cancel ${command.timer}`;
-		}
-		case 'highlight-item': {
-			return `highlight ${command.key ?? 'none'} ${command.reason}`;
 		}
 		case 'focus-item': {
 			return `focus ${command.key}${command.preventScroll ? ' still' : ''}`;
@@ -317,6 +361,7 @@ export function describeCommands(commands: readonly Command[]): string {
 
 export function rowOf(state: State): Row {
 	if (state.kind !== 'open') return state.kind;
+	if (state.activating !== null) return 'open/activating';
 	if (state.value.kind === 'multiple') return 'open/multiple';
 	if (state.autoScroll !== null) return 'open/scrolling';
 	return state.guard.selected ? 'open/ready' : 'open';
@@ -331,7 +376,6 @@ function describeRequest(request: Step['result']['request']): string | null {
 			return 'closes';
 		}
 		case 'open':
-		case 'click':
 		case 'tab-forward':
 		case 'tab-backward': {
 			return request;

@@ -1,6 +1,5 @@
-import type { BrnHighlightReason, BrnMs, BrnSequenceMove, BrnTimeEnded, BrnTimeExecutor } from '@spartan-ng/brain/core';
+import type { BrnHighlightReason, BrnMs, BrnTimeEnded, BrnTimeExecutor } from '@spartan-ng/brain/core';
 import { brnPx } from '@spartan-ng/brain/core';
-import type { BrnFilterCommand } from '@spartan-ng/brain/filter-next';
 import type {
 	BrnSelectCommand,
 	BrnSelectEntry,
@@ -35,8 +34,6 @@ export interface BrnSelectRunTarget {
 	arrowHeight(): number;
 	items(): readonly Item[];
 	propose(value: BrnSelectedValue<unknown>, cause: Event | null): void;
-	highlight(key: Item | null, reason: BrnHighlightReason): void;
-	move(move: BrnSequenceMove): void;
 	highlighted(key: Item | null, index: number, reason: BrnHighlightReason): void;
 	send(event: BrnSelectProgramEvent): void;
 }
@@ -84,12 +81,16 @@ export function brnRunSelectCommand(command: BrnSelectProgramCommand, target: Br
 			target.time.cancel(command.timer);
 			return;
 		}
-		case 'highlight-item': {
-			target.highlight(command.key, command.reason);
+		case 'report-highlight': {
+			target.highlighted(command.key, command.index, command.reason);
 			return;
 		}
-		case 'move-highlight': {
-			target.move(command.move);
+		case 'scroll-into-view': {
+			command.key.element.scrollIntoView({ block: 'nearest' });
+			return;
+		}
+		case 'click-item': {
+			command.key.element.click();
 			return;
 		}
 		case 'focus-item': {
@@ -107,26 +108,6 @@ export function brnRunSelectCommand(command: BrnSelectProgramCommand, target: Br
 		case 'scroll-list': {
 			const scroller = target.scroller();
 			if (scroller !== null) scroller.scrollTop = command.top;
-			return;
-		}
-	}
-}
-
-export function brnRunSelectListCommand(command: BrnFilterCommand<Item>, target: BrnSelectRunTarget): void {
-	switch (command.type) {
-		case 'report-highlight': {
-			target.highlighted(command.key, command.index, command.reason);
-			target.send({ type: 'highlight-reported', key: command.key, reason: command.reason });
-			return;
-		}
-		case 'scroll-into-view': {
-			command.key.element.scrollIntoView({ block: 'nearest' });
-			return;
-		}
-		case 'propose-value':
-		case 'focus-input':
-		case 'activate-item':
-		case 'release-item': {
 			return;
 		}
 	}

@@ -1,4 +1,5 @@
-import { BRN_TYPEAHEAD_IDLE } from '@spartan-ng/brain/core/pure';
+import { BRN_LIST_NO_HIGHLIGHT, BRN_TYPEAHEAD_IDLE } from '@spartan-ng/brain/core/pure';
+import { brnSelectAnchoredHighlight, brnSelectHighlightCommands } from './brn-select-highlight';
 import {
 	type BrnSelectCommand,
 	type BrnSelectContext,
@@ -28,7 +29,7 @@ export function brnSelectOpened<Key, Value, Cause>(
 		}
 		case 'closed':
 		case 'closing': {
-			const open: Open<Key, Value> = {
+			const dark: Open<Key, Value> = {
 				kind: 'open',
 				entries: state.entries,
 				value: state.value,
@@ -37,6 +38,10 @@ export function brnSelectOpened<Key, Value, Cause>(
 				itemsWanted: true,
 				opening: state.opening,
 				heldAnchor: brnSelectFirstSelected(state.entries, state.value, context),
+				modality: context.openInput === 'keyboard' ? 'keyboard' : 'pointer',
+				anchored: true,
+				highlight: BRN_LIST_NO_HIGHLIGHT,
+				activating: null,
 				guard: BRN_SELECT_GUARDED,
 				dragPx: BRN_SELECT_NO_PX,
 				pressed: null,
@@ -44,7 +49,11 @@ export function brnSelectOpened<Key, Value, Cause>(
 				arrows: BRN_SELECT_NO_ARROWS,
 				autoScroll: null,
 			};
-			return brnSelectStepped(open, [{ type: 'start-timer', timer: 'selection-guard', ms: context.selectionGuardMs }]);
+			const highlight = brnSelectAnchoredHighlight(dark, dark.highlight, context);
+			return brnSelectStepped({ ...dark, highlight }, [
+				{ type: 'start-timer', timer: 'selection-guard', ms: context.selectionGuardMs },
+				...brnSelectHighlightCommands<Key, Value, Cause>(dark.highlight, highlight, 'none', context),
+			]);
 		}
 	}
 }
@@ -58,6 +67,17 @@ export function brnSelectTimersStopped<Key, Value, Cause>(state: Live<Key, Value
 		case 'open': {
 			const guard: Commands<Key, Value, Cause> = [{ type: 'cancel-timer', timer: 'selection-guard' }];
 			return state.autoScroll === null ? guard : [...guard, { type: 'cancel-timer', timer: 'scroll-tick' }];
+		}
+	}
+}
+
+function unlit<Key, Value, Cause>(state: Open<Key, Value>): Commands<Key, Value, Cause> {
+	switch (state.highlight.kind) {
+		case 'none': {
+			return [];
+		}
+		case 'item': {
+			return [{ type: 'report-highlight', key: null, index: -1, reason: 'none' }];
 		}
 	}
 }
@@ -85,7 +105,10 @@ export function brnSelectClosed<Key, Value, Cause>(
 		}
 		case 'open': {
 			const closing: Live<Key, Value> = { ...closedOf(state), kind: 'closing', arrows: state.arrows };
-			return brnSelectStepped(brnSelectTypeaheadWithoutSelection(closing, context), brnSelectTimersStopped(state));
+			return brnSelectStepped(brnSelectTypeaheadWithoutSelection(closing, context), [
+				...brnSelectTimersStopped<Key, Value, Cause>(state),
+				...unlit<Key, Value, Cause>(state),
+			]);
 		}
 	}
 }
@@ -102,10 +125,10 @@ export function brnSelectHidden<Key, Value, Cause>(
 			return brnSelectStepped(closedOf(state));
 		}
 		case 'open': {
-			return brnSelectStepped(
-				brnSelectTypeaheadWithoutSelection(closedOf(state), context),
-				brnSelectTimersStopped(state),
-			);
+			return brnSelectStepped(brnSelectTypeaheadWithoutSelection(closedOf(state), context), [
+				...brnSelectTimersStopped<Key, Value, Cause>(state),
+				...unlit<Key, Value, Cause>(state),
+			]);
 		}
 	}
 }

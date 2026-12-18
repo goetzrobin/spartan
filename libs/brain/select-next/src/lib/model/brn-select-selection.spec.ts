@@ -174,12 +174,12 @@ describe('select/positioner/SelectPositioner.tsx onMapChange', () => {
 
 	it('resets a single value whose item left to null when the initial value has no item either', () => {
 		const result = step(opened(single('banana')), { type: 'items-changed', entries: remaining });
-		expect(describeCommands(result.commands)).toBe('propose null none');
+		expect(describeCommands(result.commands)).toBe('propose null none, lit none@-1 none, focus popup');
 	});
 
 	it('drops the values of a multiple select whose items left', () => {
 		const result = step(opened(multiple('banana', 'cherry')), { type: 'items-changed', entries: remaining });
-		expect(describeCommands(result.commands)).toBe('propose [cherry] none');
+		expect(describeCommands(result.commands)).toBe('propose [cherry] none, lit c@1 none, focus c');
 	});
 
 	it('keeps the value when the items of a popup that is not open unmount', () => {
@@ -195,7 +195,7 @@ describe('select/positioner/SelectPositioner.tsx onMapChange', () => {
 
 	it('keeps the value of a filterable select, whose filter unmounts options', () => {
 		const result = step(opened(single('banana')), { type: 'items-changed', entries: remaining }, { filterable: true });
-		expect(result.commands).toEqual([]);
+		expect(describeCommands(result.commands)).toBe('lit none@-1 none');
 	});
 
 	it('hides both scroll arrows of an item-aligned popup until it is measured again', () => {

@@ -1,4 +1,5 @@
 import type { BrnPx } from '@spartan-ng/brain/core';
+import { brnSelectHighlightedKey } from './brn-select-derived';
 import {
 	type BrnSelectClick,
 	type BrnSelectCommand,
@@ -35,7 +36,7 @@ export function brnSelectClickCommits<Key, Value>(
 ): boolean {
 	switch (click.kind) {
 		case 'virtual': {
-			return context.filterable || click.pointerData || click.highlighted;
+			return context.filterable || click.pointerData || brnSelectHighlightedKey(state) === key;
 		}
 		case 'pointer': {
 			return click.pointerType === 'touch' || context.filterable || state.pressed === key;
@@ -72,6 +73,7 @@ export function brnSelectItemClicked<Key, Value, Cause>(
 	const entry = entryOf(state, event.key);
 	const settled: Open<Key, Value> = { ...state, pressed: null };
 	if (entry === null || entry.disabled) return brnSelectStepped(settled);
+	if (event.click.kind === 'virtual' && state.activating === event.key) return brnSelectStepped(settled, [], true);
 	if (!brnSelectClickCommits(state, event.key, event.click, context)) return brnSelectStepped(settled);
 	return brnSelectStepped(
 		settled,

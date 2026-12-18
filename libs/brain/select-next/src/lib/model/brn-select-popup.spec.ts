@@ -28,6 +28,7 @@ import {
 const closed = listed(single('banana'));
 const open = opened(single('banana'));
 const opening: Event = { type: 'popup-opened' };
+const hovered = (key: string): Event => ({ type: 'item-hovered', key, pointerType: 'mouse', moved: true });
 const withInput = (openInput: Context['openInput']): Context => ({ ...CONTEXT, openInput });
 
 describe('select/positioner/SelectPositioner.tsx alignItemWithTriggerActive', () => {
@@ -69,17 +70,17 @@ describe('select/popup/SelectPopup.tsx', () => {
 	});
 
 	it('highlights the first item once aligned when nothing is selected or highlighted', () => {
-		const result = step(opened(single(null)), { type: 'popup-aligned', highlighted: false });
-		expect(describeCommands(result.commands)).toBe('highlight a none');
+		const result = step(opened(single(null)), { type: 'popup-aligned' });
+		expect(describeCommands(result.commands)).toBe('lit a@0 none, focus a');
 	});
 
 	it.each([
-		['an item is selected', opened(single('banana')), {}, false],
-		['an item is highlighted', opened(single(null)), {}, true],
-		['highlightItemOnHover is off', opened(single(null)), { highlightItemOnHover: false }, false],
-		['there are no items', after(brnInitialSelectState<string, string>(single(null)), [opening]), {}, false],
-	] as const)('highlights nothing once aligned when %s', (_name, state: State, context, highlighted) => {
-		expect(step(state, { type: 'popup-aligned', highlighted }, context).commands).toEqual([]);
+		['an item is selected', opened(single('banana')), {}],
+		['an item is highlighted', after(opened(single(null)), [hovered('c')]), {}],
+		['highlightItemOnHover is off', opened(single(null)), { highlightItemOnHover: false }],
+		['there are no items', after(brnInitialSelectState<string, string>(single(null)), [opening]), {}],
+	] as const)('highlights nothing once aligned when %s', (_name, state: State, context) => {
+		expect(step(state, { type: 'popup-aligned' }, context).commands).toEqual([]);
 	});
 });
 

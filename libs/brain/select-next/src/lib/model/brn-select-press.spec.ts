@@ -28,7 +28,7 @@ function commandsOf(state: State, event: Event, context: Partial<Context> = {}):
 describe('select/trigger/SelectTrigger.tsx SELECTED_DELAY', () => {
 	it('starts the 400 ms guard when the popup opens', () => {
 		const result = step(after(open, [{ type: 'popup-closed' }]), { type: 'popup-opened' });
-		expect(describeCommands(result.commands)).toBe('start selection-guard 400');
+		expect(describeCommands(result.commands)).toBe('start selection-guard 400, lit b@1 none, focus b');
 	});
 
 	it('ignores a mouse release over an item until the guard has elapsed', () => {
@@ -124,10 +124,11 @@ describe('select/item/SelectItem.tsx onClick', () => {
 		const click: Event = {
 			type: 'item-clicked',
 			key: 'a',
-			click: { kind: 'virtual', pointerData: c.pointerData, highlighted: c.highlighted },
+			click: { kind: 'virtual', pointerData: c.pointerData },
 			cause: 'click',
 		};
-		expect(step(open, click).commands.length > 0).toBe(c.commits);
+		const hover: Event = { type: 'item-hovered', key: c.highlighted ? 'a' : 'c', pointerType: 'mouse', moved: true };
+		expect(step(after(open, [hover]), click).commands.length > 0).toBe(c.commits);
 	});
 
 	it('a filterable popup never covers the trigger, so every mouse click commits', () => {
