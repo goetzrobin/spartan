@@ -7,7 +7,7 @@ import {
 	brnMs,
 	brnProgram,
 } from '@spartan-ng/brain/core';
-import { BrnMenuState } from '@spartan-ng/brain/menu-next';
+import { type BrnMenuOptions, provideBrnMenuStore } from '@spartan-ng/brain/menu-next';
 import {
 	BRN_POPOVER_MODAL,
 	BrnPopover,
@@ -39,12 +39,23 @@ function pointerFocusInput(value: unknown): BrnContextMenuPointerFocus {
 	);
 }
 
+function brnContextMenuOptions(): BrnMenuOptions {
+	const menu = inject(BrnContextMenu);
+	return {
+		loopFocus: menu.loopFocus,
+		highlightItemOnHover: menu.highlightItemOnHover,
+		orientation: () => 'vertical',
+		disabled: () => false,
+		skipDisabled: menu.skipDisabled,
+	};
+}
+
 @Directive({
 	selector: '[brnContextMenu],brn-context-menu',
 	exportAs: 'brnContextMenu',
 	providers: [
 		provideBrnPopoverInstantRule('press-popup'),
-		BrnMenuState,
+		provideBrnMenuStore(brnContextMenuOptions),
 		{ provide: BRN_POPOVER_MODAL, useValue: true },
 	],
 	hostDirectives: [
@@ -74,7 +85,6 @@ export class BrnContextMenu {
 	});
 
 	private readonly _popover = inject(BrnPopover);
-	private readonly _state = inject(BrnMenuState, { self: true });
 	private readonly _time = new BrnTimeExecutor<BrnTimeCommand<number>>({
 		destroyRef: inject(DestroyRef),
 		zone: inject(NgZone),
@@ -98,13 +108,6 @@ export class BrnContextMenu {
 	public readonly isOpen = this._popover.isOpen;
 
 	constructor() {
-		this._state.configure({
-			loopFocus: this.loopFocus,
-			highlightItemOnHover: this.highlightItemOnHover,
-			orientation: () => 'vertical',
-			disabled: () => false,
-		});
-		this._state.skipDisabledFrom(this.skipDisabled);
 		this._popover.behavior.use({
 			closeOnOutsidePress: () => brnClosesOnOutsidePress(this._guard.state()),
 			announces: () => true,

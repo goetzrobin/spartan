@@ -1,0 +1,98 @@
+import { type DestroyRef, type Injector, afterNextRender } from '@angular/core';
+import type { BrnMs, BrnTimeEnded, BrnTimeExecutor } from '@spartan-ng/brain/core';
+import { brnRevealInList } from './brn-menu-dom';
+import type { BrnMenuCommand, BrnMenuEntry, BrnMenuEvent } from './model/brn-menu-model';
+
+export interface BrnMenuRunItem {
+	readonly element: HTMLElement;
+	rested(): void;
+}
+
+export interface BrnMenuRest<Item> {
+	readonly item: Item | null;
+}
+
+export interface BrnMenuTimeCommand<Item> {
+	readonly type: 'after-delay';
+	readonly delay: BrnMs;
+	readonly token: BrnMenuRest<Item>;
+}
+
+export interface BrnMenuRunTarget<Item extends BrnMenuRunItem> {
+	readonly injector: Injector;
+	readonly destroyRef: DestroyRef;
+	readonly time: BrnTimeExecutor<BrnMenuTimeCommand<Item>>;
+	content(): HTMLElement | null;
+	isOpen(): boolean;
+	entries(): readonly BrnMenuEntry<Item>[];
+	restedOn(): Item | null;
+	send(event: BrnMenuEvent<Item>): void;
+}
+
+function focusItem<Item extends BrnMenuRunItem>(
+	command: Extract<BrnMenuCommand<Item>, { type: 'focus-item' }>,
+	target: BrnMenuRunTarget<Item>,
+): void {
+	const element = command.item.element;
+	switch (command.scroll) {
+		case 'browser': {
+			element.focus();
+			return;
+		}
+		case 'reveal': {
+			element.focus({ preventScroll: true });
+			brnRevealInList(target.content(), element);
+			return;
+		}
+		case 'none': {
+			element.focus({ preventScroll: true });
+			return;
+		}
+	}
+}
+
+export function brnMenuRestEnded<Item extends BrnMenuRunItem>(
+	ended: BrnTimeEnded<BrnMenuTimeCommand<Item>>,
+	target: BrnMenuRunTarget<Item>,
+): void {
+	const item = ended.token.item;
+	const hovered = item?.element.matches(':hover') ?? false;
+	target.send({ type: 'rest-elapsed', item, hovered });
+	if (item !== null && hovered && target.restedOn() === item) item.rested();
+}
+
+export function brnRunMenuCommand<Item extends BrnMenuRunItem>(
+	command: BrnMenuCommand<Item>,
+	target: BrnMenuRunTarget<Item>,
+): void {
+	switch (command.type) {
+		case 'focus-item': {
+			focusItem(command, target);
+			return;
+		}
+		case 'focus-popup': {
+			target.content()?.focus({ preventScroll: true });
+			return;
+		}
+		case 'await-render': {
+			if (target.destroyRef.destroyed) return;
+			afterNextRender(
+				{
+					read: () => {
+						target.send({ type: 'rendered', open: target.isOpen(), entries: target.entries() });
+					},
+				},
+				{ injector: target.injector },
+			);
+			return;
+		}
+		case 'start-timer': {
+			target.time.run({ type: 'after-delay', delay: command.ms, token: { item: command.item } });
+			return;
+		}
+		case 'cancel-timer': {
+			target.time.cancelAll();
+			return;
+		}
+	}
+}

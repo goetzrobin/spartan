@@ -288,6 +288,7 @@ export function fromClosing(state: ClosingState, event: BrnStateEvent, context: 
 		case 'trigger-mounted':
 		case 'created-open':
 		case 'parts-settled':
+		case 'parts-settled-entering':
 		case 'keep-mounted-input': {
 			return unchanged(state);
 		}

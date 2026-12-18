@@ -51,8 +51,8 @@ export interface BrnPopoverContext {
 	closeOnFocusOut: boolean;
 	programPinReleasedBy: BrnProgramPinRelease;
 	popupPress: BrnPopupPress;
-	hasChildren?: boolean;
-	bubbles?: BrnPopoverBubbles;
+	hasChildren: boolean;
+	bubbles: BrnPopoverBubbles;
 }
 
 export type BrnPopoverStep =

@@ -22,6 +22,7 @@ import {
 	brnOptional,
 	brnProgram,
 	type BrnTextDirection,
+	brnTextDirectionOf,
 	type BrnUnset,
 } from '@spartan-ng/brain/core';
 import {
@@ -33,7 +34,6 @@ import {
 	brnCompositeModifiersOf,
 	brnCompositeObserved,
 	brnCompositeTargetOf,
-	brnCompositeTextDirectionOf,
 	brnCompositeVisible,
 } from './brn-composite-dom';
 import { brnRunCompositeCommand } from './brn-composite-runner';
@@ -266,10 +266,7 @@ export class BrnCompositeRoot implements BrnCompositeRootRef, OnChanges {
 
 	private _direction(): BrnTextDirection {
 		return (
-			this._config().direction?.() ??
-			this.dir() ??
-			this._providedDirection?.() ??
-			brnCompositeTextDirectionOf(this._element)
+			this._config().direction?.() ?? this.dir() ?? this._providedDirection?.() ?? brnTextDirectionOf(this._element)
 		);
 	}
 

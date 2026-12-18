@@ -1,14 +1,14 @@
 import { Directive, ElementRef, booleanAttribute, computed, inject, input, signal } from '@angular/core';
 import type { BrnPointerType } from '@spartan-ng/brain/core';
 import { brnBooleanOrTrue } from '@spartan-ng/brain/core';
-import type { BrnMenuMove, BrnMenuOrientation, BrnMenuState } from '@spartan-ng/brain/menu-next';
+import type { BrnMenuMove, BrnMenuOrientation, BrnMenuRelayed, BrnMenuStore } from '@spartan-ng/brain/menu-next';
 import { brnMenubarMenuAction, brnMenubarTarget } from './model/brn-menubar-keys';
 
 export type BrnMenubarInput = BrnPointerType | 'keyboard';
 
 export interface BrnMenubarEntry {
 	readonly element: HTMLElement;
-	readonly menu: BrnMenuState;
+	readonly menu: BrnMenuStore;
 	disabled(): boolean;
 	open(highlight: 'first' | 'last' | null, input: BrnMenubarInput): void;
 }
@@ -92,18 +92,19 @@ export class BrnMenubar {
 		target.open(null, input);
 	}
 
-	public menuKey(entry: BrnMenubarEntry, event: KeyboardEvent): void {
+	public menuKey(menu: BrnMenuStore, event: KeyboardEvent): BrnMenuRelayed {
+		const entry = this._entries().find((candidate) => candidate.menu === menu);
 		const action = brnMenubarMenuAction(event.key, { orientation: this.orientation(), rtl: this.rtl() });
-		if (action === null) return;
+		if (entry === undefined || action === null) return 'unhandled';
 		event.preventDefault();
-		if (action === 'close') entry.menu.closeTree(event);
-		else this.move(entry, action);
+		if (action === 'close') return 'close';
+		this.move(entry, action);
+		return 'handled';
 	}
 
 	private _closeOthers(keep: BrnMenubarEntry): void {
 		for (const entry of this._entries()) {
 			if (entry === keep || !entry.menu.popover.isOpen()) continue;
-			entry.menu.closeChildren();
 			entry.menu.popover.send({ type: 'focus-out' });
 		}
 	}

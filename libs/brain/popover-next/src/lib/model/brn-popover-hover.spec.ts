@@ -28,6 +28,8 @@ function context(overrides: Partial<BrnPopoverContext> = {}): BrnPopoverContext 
 		programPinReleasedBy: 'owner-leave',
 		popupPress: 'pins',
 		triggerRenamed: 'follow',
+		hasChildren: false,
+		bubbles: { escapeKey: false, itemPress: false, popupTab: false },
 		...overrides,
 	};
 }

@@ -3,7 +3,7 @@ import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { type BrnPopoverChangeDetails, toBrnTriggerId } from '@spartan-ng/brain/popover-next';
 import { page, userEvent } from 'vitest/browser';
 import { BrnMenuImports } from '../index';
-import { BrnMenuState } from './brn-menu-state';
+import { BrnMenuStore } from './brn-menu-store';
 import { find, focused, get, hover, settle, until } from './brn-menu-testing.test';
 
 function pressWithScreenReader(target: Element): void {
@@ -173,7 +173,7 @@ describe('BrnSubmenuTrigger in an open menu', () => {
 		fixture.componentInstance.triggerId.set('first');
 		await settle(fixture);
 		const trigger = get('two');
-		const submenu = getDebugNode(trigger)?.injector.get(BrnMenuState);
+		const submenu = getDebugNode(trigger)?.injector.get(BrnMenuStore);
 		if (submenu === undefined) throw new Error('no submenu state');
 		expect(submenu.popover.parts.triggerElement(toBrnTriggerId('first'))).toBe(trigger);
 

@@ -30,8 +30,8 @@ import {
 	brnChangedLater,
 	brnControlledTrigger,
 	brnFinalFocusMode,
-	brnInitialTrigger,
 	brnModalInput,
+	brnPartsSettled,
 	brnPositivePixels,
 	brnSideInput,
 	brnSideOffsetInput,
@@ -44,7 +44,7 @@ import { BrnPopoverRegistry } from './brn-popover-registry';
 import { BrnPopoverRelations } from './brn-popover-relations';
 import { BrnPopoverRunner } from './brn-popover-runner';
 import { brnDefaultContext } from './model/brn-popover-context';
-import { type BrnPopoverDecision, brnTakeDecision } from './model/brn-popover-decision';
+import { type BrnPopoverDecision, brnDecisionBubbles, brnTakeDecision } from './model/brn-popover-decision';
 import {
 	brnClosesOnScroll,
 	brnPopoverActiveTrigger,
@@ -234,7 +234,7 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 			this._runner.defer(() => ({ type: 'open-input', open: this.open() === true }));
 		} else if (this.defaultOpen() && this.behavior.opensByDefault()) {
 			this.send({ type: 'created-open' });
-			this._runner.defer(() => ({ type: 'parts-settled', trigger: brnInitialTrigger(this) }));
+			this._runner.defer(brnPartsSettled(this));
 		}
 		this._runner.defer(() => ({ type: 'keep-mounted-input', keep: this.keepMounted() }));
 	}
@@ -268,6 +268,7 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 				this._animations.watch(before, state);
 			},
 		});
+		for (const bubble of brnDecisionBubbles(decision)) this.nesting.run(bubble);
 		return decision;
 	}
 

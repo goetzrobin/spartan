@@ -27,6 +27,8 @@ const context: BrnPopoverContext = {
 	programPinReleasedBy: 'owner-leave',
 	popupPress: 'pins',
 	triggerRenamed: 'follow',
+	hasChildren: false,
+	bubbles: { escapeKey: false, itemPress: false, popupTab: false },
 };
 
 const enter = (trigger = T1, delay = 300): BrnPopoverEvent => ({
