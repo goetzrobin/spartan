@@ -1129,8 +1129,8 @@ A family (`describe.for`, `it.each`) is one line.
    brn-menu-item-events.spec.ts: "preserves focus moved by onClick after %s activation".
 5. `menu-401` **does not close the menu when onClick prevents Base UI handler** (browser; covered)
    brn-menu-item-activate.spec.ts: "does not close the menu when onClick prevents Base UI handler". The Angular form of `preventBaseUIHandler` is the item's `activateDetails` output: `cancel()` keeps the menu open.
-6. `menu-402` **allows onMouseDown to call preventBaseUIHandler** (browser; gap)
-   Missing: the item has no pointer-down handler, and `activateDetails` fires on click only, so it does not stand for a mousedown variant.
+6. `menu-402` **allows onMouseDown to call preventBaseUIHandler** (react-only: MenuItem.test.tsx:169, calls a method React adds to its synthetic event)
+   Two readers agree, and the owner accepted it: the test only asserts that `fireEvent.mouseDown` does not throw when a React `onMouseDown` handler calls `event.preventBaseUIHandler()`; it asserts no DOM, focus or open state. The method exists on Base UI's React event wrapper, which Angular does not have, and the item has no pointer-down handler to prevent.
 7. `menu-403` **perf: does not rerender menu items unnecessarily** (browser; covered)
    brn-menu-item-render.spec.ts: "perf: does not rerender menu items unnecessarily".
 
