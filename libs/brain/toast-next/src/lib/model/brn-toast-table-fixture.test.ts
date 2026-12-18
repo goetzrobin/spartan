@@ -196,6 +196,8 @@ export function describeStep(step: BrnToastStep<unknown>): string {
 				return `derive:${command.id}`;
 			case 'await-enter':
 				return `enter:${command.id}`;
+			case 'measure-toast':
+				return `measure:${command.id}`;
 			case 'await-exit':
 				return `exit:${command.id}`;
 		}

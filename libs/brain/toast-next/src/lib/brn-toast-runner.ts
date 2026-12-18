@@ -38,8 +38,6 @@ export class BrnToastRunner<Data> {
 		this._enters = new BrnTimeExecutor({
 			...base,
 			finished: (ended) => {
-				const element = _host.rootElement(ended.token);
-				if (element !== null) _host.measured(ended.token, brnToastNaturalHeight(element));
 				_host.entered(ended.token);
 			},
 		});
@@ -93,6 +91,11 @@ export class BrnToastRunner<Data> {
 			}
 			case 'await-enter': {
 				this._enters.run({ type: 'after-frame', token: command.id });
+				return;
+			}
+			case 'measure-toast': {
+				const element = this._host.rootElement(command.id);
+				if (element !== null) this._host.measured(command.id, brnToastNaturalHeight(element));
 				return;
 			}
 			case 'await-exit': {

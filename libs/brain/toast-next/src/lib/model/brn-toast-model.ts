@@ -154,6 +154,7 @@ export type BrnToastCommand<Data = unknown> =
 			readonly derive: BrnToastDerive<Data>;
 	  }
 	| { readonly type: 'await-enter'; readonly id: string }
+	| { readonly type: 'measure-toast'; readonly id: string }
 	| { readonly type: 'await-exit'; readonly id: string };
 
 export interface BrnToastContext {

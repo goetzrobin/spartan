@@ -1,5 +1,6 @@
 import type { BrnMs } from '@spartan-ng/brain/core';
 import { brnToastGuardEntered } from './brn-toast-guard';
+import { brnToastEntered } from './brn-toast-lifecycle';
 import { brnToastAdded, brnToastClosed, brnToastRemoved, brnToastUpdated } from './brn-toast-list';
 import type {
 	BrnToastChanges,
@@ -244,7 +245,7 @@ function live<Data>(
 			return exited(state, event.id, event.at);
 		}
 		case 'enter-finished': {
-			return withEntry(state, event.id, (entry) => (entry.phase === 'starting' ? { ...entry, phase: 'open' } : null));
+			return brnToastEntered(state, event.id);
 		}
 		case 'toast-swiped': {
 			return swiped(state, event, context.limit);
