@@ -100,6 +100,12 @@ describe('select/scroll-arrow/SelectScrollArrow.tsx', () => {
 		expect(result.state).toMatchObject({ autoScroll: null, arrows: { up: false, down: true } });
 	});
 
+	it('stops when the tick finds no scroller to measure', () => {
+		const result = step(after(open, [hover]), { type: 'scroll-tick-elapsed', measure: null });
+		expect(result.commands).toEqual([]);
+		expect(result.state).toMatchObject({ autoScroll: null });
+	});
+
 	it('scrollNextItem: a popup without registered items keeps ticking without a target', () => {
 		const result = step(after(open, [hover]), { type: 'scroll-tick-elapsed', measure: measure(20, { items: [] }) });
 		expect(describeCommands(result.commands)).toBe('highlight none none, start scroll-tick 40');

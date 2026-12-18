@@ -35,7 +35,7 @@ function pointerTypeOf(event: MouseEvent): BrnPointerType {
 		'[attr.tabindex]': 'highlighted() ? "0" : "-1"',
 		'(pointerdown)': 'onPointerDown()',
 		'(pointermove)': 'onPointerMove($event)',
-		'(pointerleave)': 'onPointerLeave()',
+		'(pointerleave)': 'onPointerLeave($event)',
 		'(mouseup)': 'onMouseUp($event)',
 		'(click)': 'onClick($event)',
 		'(keydown)': 'onKeyDown($event)',
@@ -90,14 +90,13 @@ export class BrnSelectItem implements BrnSelectItemRef, OnInit, OnChanges, After
 		if (event.pointerType === 'mouse' && event.buttons === 1) {
 			this._select.send({ type: 'item-dragged', dy: brnPx(event.movementY) });
 		}
-		if (event.movementX === 0 && event.movementY === 0) return;
-		if (!this._select.highlightsOnHover() || this.highlighted()) return;
-		this._select.list.highlight(this, 'pointer');
+		this._select.list.itemHovered(this, pointerTypeOf(event), event.movementX !== 0 || event.movementY !== 0);
 	}
 
-	protected onPointerLeave(): void {
-		if (!this._select.highlightsOnHover() || !this.highlighted()) return;
-		this._select.list.highlight(null, 'pointer');
+	protected onPointerLeave(event: PointerEvent): void {
+		const next = event.relatedTarget;
+		const onItem = next instanceof Node && this._select.items().some((item) => item.element.contains(next));
+		this._select.list.itemsLeft(pointerTypeOf(event), onItem ? 'another-item' : 'outside');
 	}
 
 	protected onMouseUp(event: MouseEvent): void {
