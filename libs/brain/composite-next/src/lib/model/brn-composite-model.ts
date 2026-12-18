@@ -1,10 +1,10 @@
-import type { BrnOrientation, BrnTextDirection } from '@spartan-ng/brain/core';
+import type { BrnModifierKey, BrnOrientation, BrnTextCaret, BrnTextDirection } from '@spartan-ng/brain/core';
 
 export type BrnCompositeOrientation = BrnOrientation | 'both';
 
 export type BrnCompositeKey = 'ArrowUp' | 'ArrowDown' | 'ArrowLeft' | 'ArrowRight' | 'Home' | 'End';
 
-export type BrnCompositeModifierKey = 'Shift' | 'Control' | 'Alt' | 'Meta';
+export type BrnCompositeModifierKey = BrnModifierKey;
 
 export interface BrnCompositeItemInputs {
 	readonly index: number | null;
@@ -31,9 +31,7 @@ export interface BrnCompositeObservation<Item> {
 	readonly measure: BrnCompositeMeasure;
 }
 
-export type BrnCompositeCaret =
-	| { readonly kind: 'none' }
-	| { readonly kind: 'field'; readonly start: number | null; readonly end: number | null; readonly length: number };
+export type BrnCompositeCaret = BrnTextCaret;
 
 export interface BrnCompositeGridItemSize {
 	readonly width: number;

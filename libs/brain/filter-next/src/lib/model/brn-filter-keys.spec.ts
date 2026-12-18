@@ -1,22 +1,26 @@
+import type { BrnTextCaret } from '@spartan-ng/brain/core';
 import { describe, expect, it } from 'vitest';
-import { brnFilterIsTypingKey, brnFilterKeyAction, brnFilterKeyMove } from './brn-filter-keys';
-import type { BrnFilterCaret, BrnFilterKeyAction, BrnFilterKeyPress } from './brn-filter-model';
+import { brnFilterKeyAction, brnFilterKeyMove } from './brn-filter-keys';
+import type { BrnFilterKeyAction, BrnFilterKeyPress } from './brn-filter-model';
 
-function key(value: string, init: Partial<BrnFilterKeyPress> = {}): BrnFilterKeyPress {
+function key(
+	value: string,
+	init: Partial<BrnFilterKeyPress> = {},
+	caret: BrnTextCaret = { kind: 'none' },
+): BrnFilterKeyPress {
 	return {
 		key: value,
-		shift: false,
-		ctrl: false,
-		alt: false,
-		meta: false,
+		modifiers: [],
 		composing: false,
-		caret: { kind: 'unknown' },
+		caret,
 		...init,
 	};
 }
 
-function caretOf(atStart: boolean, atEnd: boolean): BrnFilterCaret {
-	return { kind: 'known', atStart, atEnd };
+function caretOf(atStart: boolean, atEnd: boolean): BrnTextCaret {
+	const length = atStart && atEnd ? 0 : 2;
+	const offset = atStart ? 0 : atEnd ? 2 : 1;
+	return { kind: 'field', start: offset, end: offset, length };
 }
 
 type Case = [string, BrnFilterKeyPress, boolean, boolean, BrnFilterKeyAction, boolean?];
@@ -25,17 +29,17 @@ describe('brnFilterKeyAction', () => {
 	it.each<Case>([
 		['IME composition', key('Enter', { composing: true }), true, true, 'ignore'],
 		['Tab', key('Tab'), true, false, 'ignore'],
-		['Shift+Tab', key('Tab', { shift: true }), false, false, 'close'],
+		['Shift+Tab', key('Tab', { modifiers: ['Shift'] }), false, false, 'close'],
 		['Enter on a highlight', key('Enter'), true, false, 'activate'],
 		['Enter without a highlight', key('Enter'), false, true, 'block'],
 		['a character', key('a'), true, false, 'edit'],
 		['Space on a highlight in an empty input', key(' '), true, false, 'activate'],
 		['Space without a highlight in an empty input', key(' '), false, false, 'block'],
 		['Space on a highlight in a non-empty input', key(' '), true, true, 'edit'],
-		['Shift+Space in an empty input', key(' ', { shift: true }), true, false, 'edit'],
-		['Shift+ArrowDown', key('ArrowDown', { shift: true }), true, true, 'edit'],
-		['Ctrl+ArrowLeft', key('ArrowLeft', { ctrl: true }), true, true, 'edit'],
-		['Shift+Escape', key('Escape', { shift: true }), true, true, 'navigate'],
+		['Shift+Space in an empty input', key(' ', { modifiers: ['Shift'] }), true, false, 'edit'],
+		['Shift+ArrowDown', key('ArrowDown', { modifiers: ['Shift'] }), true, true, 'edit'],
+		['Ctrl+ArrowLeft', key('ArrowLeft', { modifiers: ['Control'] }), true, true, 'edit'],
+		['Shift+Escape', key('Escape', { modifiers: ['Shift'] }), true, true, 'navigate'],
 		['ArrowDown', key('ArrowDown'), false, true, 'navigate'],
 		['Home without a highlight', key('Home'), false, false, 'edit'],
 		['Home on a highlight in an empty input', key('Home'), true, false, 'navigate'],
@@ -49,14 +53,10 @@ describe('brnFilterKeyAction', () => {
 		['Escape', key('Escape'), true, true, 'navigate'],
 	])('vertical: %s [menu-778]', (_, press, hasActiveItem, hasValue, expected, activeItemOpensSubmenu = false) => {
 		expect(
-			brnFilterKeyAction(press, {
-				orientation: 'vertical',
-				rtl: false,
-				hasActiveItem,
-				activeItemOpensSubmenu,
-				hasValue,
-				caret: caretOf(!hasValue, !hasValue),
-			}),
+			brnFilterKeyAction(
+				{ ...press, caret: caretOf(!hasValue, !hasValue) },
+				{ orientation: 'vertical', rtl: false, hasActiveItem, activeItemOpensSubmenu, hasValue },
+			),
 		).toBe(expected);
 	});
 
@@ -87,13 +87,12 @@ describe('brnFilterKeyAction', () => {
 		'vertical with a query (RTL: $rtl): $key with the caret at the $caret (submenu trigger: $submenu) [menu-779]',
 		({ key: value, rtl, caret, submenu, expected }) => {
 			expect(
-				brnFilterKeyAction(key(value), {
+				brnFilterKeyAction(key(value, {}, caretOf(caret === 'start', caret === 'end')), {
 					orientation: 'vertical',
 					rtl,
 					hasActiveItem: true,
 					activeItemOpensSubmenu: submenu,
 					hasValue: true,
-					caret: caretOf(caret === 'start', caret === 'end'),
 				}),
 			).toBe(expected);
 		},
@@ -109,14 +108,10 @@ describe('brnFilterKeyAction', () => {
 		['ArrowRight on a highlight', key('ArrowRight'), true, true, 'navigate'],
 	])('horizontal: %s [menu-780]', (_, press, hasActiveItem, hasValue, expected, activeItemOpensSubmenu = false) => {
 		expect(
-			brnFilterKeyAction(press, {
-				orientation: 'horizontal',
-				rtl: false,
-				hasActiveItem,
-				activeItemOpensSubmenu,
-				hasValue,
-				caret: caretOf(!hasValue, !hasValue),
-			}),
+			brnFilterKeyAction(
+				{ ...press, caret: caretOf(!hasValue, !hasValue) },
+				{ orientation: 'horizontal', rtl: false, hasActiveItem, activeItemOpensSubmenu, hasValue },
+			),
 		).toBe(expected);
 	});
 
@@ -136,7 +131,6 @@ describe('brnFilterKeyAction', () => {
 				hasActiveItem,
 				activeItemOpensSubmenu: false,
 				hasValue,
-				caret: { kind: 'unknown' },
 			}),
 		).toBe(expected);
 	});
@@ -158,14 +152,33 @@ describe('brnFilterKeyMove', () => {
 	});
 });
 
-describe('brnFilterIsTypingKey', () => {
-	it('is a single character that is not Space and has no Ctrl, Meta or Alt', () => {
-		expect(brnFilterIsTypingKey(key('a'))).toBe(true);
-		expect(brnFilterIsTypingKey(key('A', { shift: true }))).toBe(true);
-		expect(brnFilterIsTypingKey(key(' '))).toBe(false);
-		expect(brnFilterIsTypingKey(key('a', { ctrl: true }))).toBe(false);
-		expect(brnFilterIsTypingKey(key('a', { meta: true }))).toBe(false);
-		expect(brnFilterIsTypingKey(key('a', { alt: true }))).toBe(false);
-		expect(brnFilterIsTypingKey(key('Enter'))).toBe(false);
+describe('the caret of the input', () => {
+	const onItem = {
+		orientation: 'vertical',
+		rtl: false,
+		hasActiveItem: true,
+		activeItemOpensSubmenu: true,
+		hasValue: true,
+	} as const;
+
+	it('keeps a cross-axis arrow for the text while text is selected or the field reports no caret', () => {
+		expect(brnFilterKeyAction(key('ArrowRight', {}, { kind: 'field', start: 0, end: 2, length: 2 }), onItem)).toBe(
+			'edit',
+		);
+		expect(brnFilterKeyAction(key('ArrowLeft', {}, { kind: 'field', start: 0, end: 2, length: 2 }), onItem)).toBe(
+			'edit',
+		);
+		expect(
+			brnFilterKeyAction(key('ArrowRight', {}, { kind: 'field', start: null, end: null, length: 2 }), onItem),
+		).toBe('edit');
+	});
+
+	it('hands the arrow to the submenu trigger at the boundary it points to', () => {
+		expect(brnFilterKeyAction(key('ArrowRight', {}, { kind: 'field', start: 2, end: 2, length: 2 }), onItem)).toBe(
+			'submenu',
+		);
+		expect(brnFilterKeyAction(key('ArrowLeft', {}, { kind: 'field', start: 0, end: 0, length: 2 }), onItem)).toBe(
+			'submenu',
+		);
 	});
 });

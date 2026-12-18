@@ -15,10 +15,21 @@ import {
 	type BrnFilterCommand,
 	type BrnFilterContext,
 	type BrnFilterEntry,
+	type BrnFilterMatching,
 	brnInitialFilterState,
+	brnInlineFilterState,
 } from './brn-filter-model';
 import { nextBrnFilterState } from './brn-filter-steps';
-import { CONTEXT, type Event, type Key, type State, after, entry, press } from './brn-filter-table-fixture.test';
+import {
+	CONTEXT,
+	type Event,
+	type Key,
+	MATCHING,
+	type State,
+	after,
+	entry,
+	press,
+} from './brn-filter-table-fixture.test';
 
 const FRUIT = [entry('a', 'Apple'), entry('b', 'Banana'), entry('c', 'Cherry')];
 
@@ -42,7 +53,7 @@ function commandsOf(state: State, event: Event, context: BrnFilterContext = CONT
 }
 
 function start(value = '', ...events: Event[]): State {
-	return after(brnInitialFilterState<Key>(value), events);
+	return after(brnInitialFilterState<Key>(value, MATCHING), events);
 }
 
 describe('opening with a query', () => {
@@ -52,9 +63,8 @@ describe('opening with a query', () => {
 		expect(brnFilterEmpty(state)).toBe(false);
 	});
 
-	it('does not publish an empty result before an item has registered', () => {
+	it('is empty until an item has registered', () => {
 		const state = start('an', opened());
-		expect(state.kind === 'open' && state.result.kind).toBe('unfiltered');
 		expect(brnFilterEmpty(state)).toBe(true);
 	});
 
@@ -88,12 +98,58 @@ describe('opening with a query', () => {
 	});
 });
 
+describe('opening over items that are already registered', () => {
+	const kept = start('an', ...registered(FRUIT));
+
+	it('highlights the first match of the query with autoHighlight', () => {
+		const auto: BrnFilterContext = { ...CONTEXT, autoHighlight: true };
+		const step = nextBrnFilterState(kept, opened(), auto);
+		expect(brnFilterHighlighted(step.state)).toBe('b');
+		expect(step.commands).toEqual([{ type: 'report-highlight', key: 'b', index: 0, reason: 'none' }]);
+	});
+
+	it('highlights nothing without a query unless autoHighlight is always', () => {
+		const plain = start('', ...registered(FRUIT));
+		expect(brnFilterHighlighted(after(plain, [opened()], { ...CONTEXT, autoHighlight: true }))).toBeNull();
+		expect(brnFilterHighlighted(after(plain, [opened()], { ...CONTEXT, autoHighlight: 'always' }))).toBe('a');
+	});
+
+	it('highlights nothing without autoHighlight', () => {
+		expect(brnFilterHighlighted(after(kept, [opened()]))).toBeNull();
+	});
+});
+
+describe('a list without a popup', () => {
+	it('starts open, filters as items register and never closes on its own', () => {
+		const inline = after(brnInlineFilterState<Key>('an', MATCHING), registered(FRUIT), {
+			...CONTEXT,
+			autoHighlight: 'always',
+		});
+		expect(inline.kind).toBe('open');
+		expect(brnFilterVisibleKeys(inline, null)).toEqual(['b']);
+		expect(brnFilterHighlighted(inline)).toBe('b');
+	});
+});
+
+describe('a change of the filter function', () => {
+	const open = start('an', opened(), ...registered(FRUIT));
+
+	it('filters again with the new function', () => {
+		const off = after(open, [{ type: 'matching-input-changed', matching: { kind: 'off' } }]);
+		expect(brnFilterVisibleKeys(off, null)).toEqual(['a', 'b', 'c']);
+		const starts: BrnFilterMatching = { kind: 'test', test: (text) => text.startsWith('C') };
+		expect(brnFilterVisibleKeys(after(off, [{ type: 'matching-input-changed', matching: starts }]), null)).toEqual([
+			'c',
+		]);
+	});
+});
+
 describe('autoHighlight', () => {
 	const auto: BrnFilterContext = { ...CONTEXT, autoHighlight: true };
 	const always: BrnFilterContext = { ...CONTEXT, autoHighlight: 'always' };
 
 	it('highlights the first match while the query is not empty, and nothing for an empty query', () => {
-		const open = after(brnInitialFilterState<Key>(''), [opened(), ...registered(FRUIT)], auto);
+		const open = after(brnInitialFilterState<Key>('', MATCHING), [opened(), ...registered(FRUIT)], auto);
 		expect(brnFilterHighlighted(open)).toBeNull();
 		const filtered = after(open, typed('an'), auto);
 		expect(brnFilterHighlighted(filtered)).toBe('b');
@@ -101,7 +157,7 @@ describe('autoHighlight', () => {
 	});
 
 	it('returns to the first match when the query changes, also when the matches stay the same', () => {
-		const open = after(brnInitialFilterState<Key>(''), [opened(), ...registered(FRUIT), ...typed('a')], auto);
+		const open = after(brnInitialFilterState<Key>('', MATCHING), [opened(), ...registered(FRUIT), ...typed('a')], auto);
 		const moved = after(open, [{ type: 'key-pressed', press: press('ArrowDown') }], auto);
 		expect(brnFilterHighlighted(moved)).toBe('b');
 		expect(brnFilterHighlighted(after(moved, typed('A'), auto))).toBe('a');
@@ -109,21 +165,21 @@ describe('autoHighlight', () => {
 	});
 
 	it('keeps the highlight when an edit leaves the trimmed query as it was', () => {
-		const open = after(brnInitialFilterState<Key>(''), [opened(), ...registered(FRUIT), ...typed('a')], auto);
+		const open = after(brnInitialFilterState<Key>('', MATCHING), [opened(), ...registered(FRUIT), ...typed('a')], auto);
 		const moved = after(open, [{ type: 'key-pressed', press: press('ArrowDown') }], auto);
 		expect(brnFilterHighlighted(after(moved, typed('a '), auto))).toBe('b');
 	});
 
 	it('always highlights the first item, also without a query', () => {
-		const open = after(brnInitialFilterState<Key>(''), [opened(), ...registered(FRUIT)], always);
+		const open = after(brnInitialFilterState<Key>('', MATCHING), [opened(), ...registered(FRUIT)], always);
 		expect(brnFilterHighlighted(open)).toBe('a');
 		expect(brnFilterHighlighted(after(open, typed('ch'), always))).toBe('c');
 		expect(brnFilterHighlighted(after(open, [...typed('ch'), ...typed('')], always))).toBe('a');
 	});
 
 	it('seeds the first item when the consumer filters the items itself', () => {
-		const external: BrnFilterContext = { ...always, matching: { kind: 'off' } };
-		const open = after(brnInitialFilterState<Key>('x'), [opened(), ...registered(FRUIT)], external);
+		const external = always;
+		const open = after(brnInitialFilterState<Key>('x', { kind: 'off' }), [opened(), ...registered(FRUIT)], external);
 		expect(brnFilterHighlighted(open)).toBe('a');
 		const replaced = after(
 			open,
@@ -134,16 +190,16 @@ describe('autoHighlight', () => {
 	});
 
 	it('wraps at the ends of the list instead of returning to the input', () => {
-		const open = after(brnInitialFilterState<Key>(''), [opened(), ...registered(FRUIT)], always);
+		const open = after(brnInitialFilterState<Key>('', MATCHING), [opened(), ...registered(FRUIT)], always);
 		expect(brnFilterHighlighted(after(open, [{ type: 'key-pressed', press: press('ArrowUp') }], always))).toBe('c');
 	});
 
 	it('picks the first enabled item when disabled items are skipped', () => {
 		const skipping: BrnFilterContext = { ...always, skipDisabled: true };
 		const list = [entry('a', 'Apple', { disabled: true }), entry('b', 'Banana')];
-		expect(brnFilterHighlighted(after(brnInitialFilterState<Key>(''), [opened(), ...registered(list)], skipping))).toBe(
-			'b',
-		);
+		expect(
+			brnFilterHighlighted(after(brnInitialFilterState<Key>('', MATCHING), [opened(), ...registered(list)], skipping)),
+		).toBe('b');
 	});
 });
 
@@ -261,7 +317,7 @@ describe('closing with a query', () => {
 	});
 
 	it('ignores an edit made while the popup closes', () => {
-		expect(commandsOf(closing, { type: 'input-edited', value: 'x' })).toEqual([]);
+		expect(commandsOf(closing, { type: 'input-edited', value: 'x', composing: false })).toEqual([]);
 		expect(commandsOf(closing, { type: 'key-pressed', press: press('ArrowDown') })).toEqual([]);
 	});
 
@@ -302,21 +358,26 @@ describe('closing with a query', () => {
 });
 
 describe('IME composition', () => {
-	const open = start('', opened(), ...registered(FRUIT));
+	const open = start('', opened('first', 'keyboard'), ...registered(FRUIT));
 
-	it('proposes nothing while composing and the composed text when the composition ends', () => {
-		const composing = after(open, [{ type: 'composition-started' }]);
-		expect(commandsOf(composing, { type: 'input-edited', value: 'あ' })).toEqual([]);
-		expect(commandsOf(composing, { type: 'composition-ended', value: '亜' })).toEqual([
+	it('proposes nothing for an edit that belongs to a composition, and the composed text when it ends', () => {
+		expect(commandsOf(open, { type: 'input-edited', value: 'あ', composing: true })).toEqual([]);
+		expect(commandsOf(open, { type: 'composition-ended', value: '亜' })).toEqual([
 			{ type: 'propose-value', value: '亜', reason: 'input-change' },
 		]);
 	});
 
-	it('proposes every edit when no composition was reported, as on Android', () => {
-		expect(commandsOf(open, { type: 'input-edited', value: 'a' })).toEqual([
+	it('proposes an edit that belongs to no composition', () => {
+		expect(commandsOf(open, { type: 'input-edited', value: 'a', composing: false })).toEqual([
 			{ type: 'propose-value', value: 'a', reason: 'input-change' },
 		]);
-		expect(commandsOf(open, { type: 'composition-ended', value: 'a' })).toEqual([]);
+	});
+
+	it('leaves the Enter that commits a composition to the input, with an item highlighted', () => {
+		const step = nextBrnFilterState(open, { type: 'key-pressed', press: press('Enter', { composing: true }) }, CONTEXT);
+		expect(brnFilterHighlighted(open)).toBe('a');
+		expect(step.commands).toEqual([]);
+		expect(step.result).toEqual({ action: 'ignore', preventDefault: false, stopPropagation: false });
 	});
 });
 
@@ -352,21 +413,34 @@ describe('retained items and groups', () => {
 });
 
 describe('scored filtering', () => {
-	const scoring: BrnFilterContext = {
-		...CONTEXT,
-		autoHighlight: 'always',
-		skipDisabled: true,
-		matching: { kind: 'score', score: (text, query) => (text.toLowerCase().includes(query) ? 1 / text.length : 0) },
+	const scoring: BrnFilterContext = { ...CONTEXT, autoHighlight: 'always', skipDisabled: true };
+	const byLength: BrnFilterMatching = {
+		kind: 'score',
+		score: (text, query) => (text.toLowerCase().includes(query) ? 1 / text.length : 0),
 	};
 
 	it('lists the best match first and highlights it', () => {
 		const list = [entry('long', 'Banana split'), entry('short', 'Banana'), entry('none', 'Cherry')];
-		const open = after(brnInitialFilterState<Key>(''), [opened(), ...registered(list)], scoring);
+		const open = after(brnInitialFilterState<Key>('', byLength), [opened(), ...registered(list)], scoring);
 		expect(brnFilterHighlighted(open)).toBe('long');
 		const filtered = after(open, typed('ban'), scoring);
 		expect(brnFilterVisibleKeys(filtered, null)).toEqual(['short', 'long']);
 		expect(brnFilterHighlighted(filtered)).toBe('short');
 		expect(brnFilterEmpty(after(filtered, typed('zzz'), scoring))).toBe(true);
+	});
+});
+
+describe('the order the items report', () => {
+	const open = start('', opened(), ...registered(FRUIT));
+
+	it('lists every item once when the reported order repeats a key', () => {
+		const state = after(open, [{ type: 'items-ordered', keys: ['a', 'a', 'c'] }]);
+		expect(brnFilterVisibleKeys(state, null)).toEqual(['a', 'c', 'b']);
+	});
+
+	it('keeps an item the reported order does not name, after the named ones, and ignores an unknown key', () => {
+		const state = after(open, [{ type: 'items-ordered', keys: ['z', 'c'] }]);
+		expect(brnFilterVisibleKeys(state, null)).toEqual(['c', 'a', 'b']);
 	});
 });
 
