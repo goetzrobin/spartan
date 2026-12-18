@@ -1,3 +1,4 @@
+import type { BrnHighlightReason } from '@spartan-ng/brain/core';
 import { brnFilterQuery } from './brn-filter-derived';
 import {
 	BRN_FILTER_NO_HIGHLIGHT,
@@ -14,7 +15,6 @@ import type {
 	BrnFilterContext,
 	BrnFilterEntry,
 	BrnFilterHighlight,
-	BrnFilterHighlightReason,
 	BrnFilterKeyResult,
 	BrnFilterLive,
 	BrnFilterResult,
@@ -52,7 +52,7 @@ export function brnFilterFirstHighlight<Key>(
 export function brnFilterHighlightCommands<Key>(
 	before: BrnFilterHighlight<Key>,
 	after: BrnFilterHighlight<Key>,
-	clearedBy: BrnFilterHighlightReason,
+	clearedBy: BrnHighlightReason,
 ): readonly BrnFilterCommand<Key>[] {
 	if (brnFilterSameHighlight(before, after)) return [];
 	switch (after.kind) {
@@ -74,8 +74,14 @@ export function brnFilterHighlightCommands<Key>(
 export type BrnFilterCause = 'opened' | 'query' | 'list';
 
 function invalidated<Key>(previous: BrnFilterResult<Key>, keys: readonly Key[]): boolean {
-	const fresh = keys.some((key) => !brnFilterMatched(previous, key)) || previous.kind === 'unfiltered';
-	return fresh || (previous.kind === 'matched' && previous.keys.length !== keys.length);
+	switch (previous.kind) {
+		case 'unfiltered': {
+			return true;
+		}
+		case 'matched': {
+			return previous.keys.length !== keys.length || keys.some((key) => !previous.keys.includes(key));
+		}
+	}
 }
 
 function afterQuery<Key>(
