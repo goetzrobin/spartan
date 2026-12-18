@@ -24,6 +24,7 @@ import { BrnSelectStore } from './brn-select-store';
 		'[attr.aria-readonly]': '_select.control.readonly() ? "true" : null',
 		'[attr.data-instant]': '_instant()',
 		'(keydown)': 'onKeyDown($event)',
+		'(keyup)': 'onKeyUp($event)',
 		'(scroll)': 'onScroll()',
 		'(focusout)': 'onFocusOut($event)',
 	},
@@ -49,12 +50,16 @@ export class BrnSelectPopup implements OnDestroy {
 
 	protected onKeyDown(event: KeyboardEvent): void {
 		if (event.defaultPrevented) return;
-		const press = brnSelectKeyPress(event, { kind: 'popup' }, this._select.highlighted());
+		const press = brnSelectKeyPress(event, { kind: 'popup' });
 		const result = this._select.send({ type: 'key-pressed', press, cause: event });
 		brnSelectKeyHandled(result, event);
 		if (result.request === 'tab-forward' || result.request === 'tab-backward') {
 			this._popover.send({ type: 'popup-tab', backward: result.request === 'tab-backward' }, event);
 		}
+	}
+
+	protected onKeyUp(event: KeyboardEvent): void {
+		this._select.send({ type: 'key-released', key: event.key });
 	}
 
 	protected onScroll(): void {

@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { userEvent } from 'vitest/browser';
 import { BrnSelectImports } from '../index';
-import { get, settle, until } from './brn-select-testing.test';
+import { accessible, get, settle, until } from './brn-select-testing.test';
 
 @Component({
 	imports: [BrnSelectImports],
@@ -71,7 +71,7 @@ function option(name: string): HTMLElement {
 }
 
 function listbox(): HTMLElement | null {
-	return document.querySelector<HTMLElement>('[role="listbox"]');
+	return accessible('listbox');
 }
 
 function hiddenInput(): HTMLInputElement {
@@ -317,5 +317,72 @@ describe('<Select.Root /> prop: multiple', () => {
 		await render((host) => host.initial.set(['a', 'c']));
 
 		expect((get('value').textContent ?? '').trim()).toBe('a, c');
+	});
+});
+
+describe('keyboard activation of an item', () => {
+	function key(type: 'keydown' | 'keyup', name: string, repeat = false): void {
+		const target = document.activeElement;
+		if (target === null) throw new Error('Select multiple spec: nothing has focus to receive a key.');
+		target.dispatchEvent(new KeyboardEvent(type, { key: name, repeat, bubbles: true, cancelable: true }));
+	}
+
+	async function onFirstItem(): Promise<Fixture> {
+		const fixture = await render();
+		await open(fixture);
+		await userEvent.keyboard('{ArrowDown}');
+		await until(fixture, () => {
+			expect(document.activeElement).toBe(option('a'));
+		});
+		return fixture;
+	}
+
+	it.each(['Enter', ' '])('toggles the item once while "%s" is held down', async (name) => {
+		const fixture = await onFirstItem();
+
+		key('keydown', name);
+		key('keydown', name, true);
+		key('keydown', name, true);
+		await settle(fixture);
+
+		expect(fixture.componentInstance.changes).toEqual([['a']]);
+		expect(option('a').getAttribute('aria-selected')).toBe('true');
+	});
+
+	it('toggles the item again once the key was released', async () => {
+		const fixture = await onFirstItem();
+
+		key('keydown', 'Enter');
+		key('keyup', 'Enter');
+		key('keydown', 'Enter');
+		await settle(fixture);
+
+		expect(fixture.componentInstance.changes).toEqual([['a'], []]);
+		expect(option('a').getAttribute('aria-selected')).toBe('false');
+	});
+
+	it('toggles the item again after focus left the popup with the key still down', async () => {
+		const fixture = await onFirstItem();
+
+		key('keydown', 'Enter');
+		option('a').dispatchEvent(new FocusEvent('focusout', { bubbles: true, relatedTarget: get('submit') }));
+		key('keydown', 'Enter');
+		await settle(fixture);
+
+		expect(fixture.componentInstance.changes).toEqual([['a'], []]);
+	});
+
+	it('lets a virtual click of assistive technology toggle the item while the key is still held down', async () => {
+		const fixture = await onFirstItem();
+
+		key('keydown', 'Enter');
+		await settle(fixture);
+		expect(fixture.componentInstance.changes).toEqual([['a']]);
+
+		option('a').click();
+		await settle(fixture);
+
+		expect(fixture.componentInstance.changes).toEqual([['a'], []]);
+		expect(option('a').getAttribute('aria-selected')).toBe('false');
 	});
 });

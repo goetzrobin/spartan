@@ -14,11 +14,11 @@ is helm only (`HlmScrollArea` on the `ng-scrollbar` component of ngx-scrollbar) 
 The brain has six parts named after Base UI's: `BrnScrollArea` (root), `BrnScrollAreaViewport`,
 `BrnScrollAreaContent`, `BrnScrollAreaScrollbar` (`orientation`, `keepMounted`), `BrnScrollAreaThumb` and
 `BrnScrollAreaCorner`. The root takes `overflowEdgeThreshold`. The state is one model
-(`src/lib/model/brn-scroll-area-model.ts`): `idle` or `dragging`, with the registered parts, the measured layout
-(hidden axes, thumb sizes, corner size, overflow distances and edges, thumb placements), hover, pointer type, the
-scrolling activity of each axis, whether scrolls count as the user's, and the suspended scroll snap. Every test
-here is a **browser** test, and every trace below without a status has a tagged test. Eight traces are open (`gap`):
-`sa-4` to `sa-8` need a WebKit runner, `sa-95` needs an owner decision on a substitute, and `ng-sa-1` and
+(`src/lib/model/brn-scroll-area-model.ts`): `idle` or `dragging` (with the pointer capture of the drag), with the registered parts, the measured layout
+(hidden axes, thumb sizes, the corner as `unsized` or `sized`, overflow distances, thumb placements), hover, the
+scrolling activity of each axis, who scrolls (`programmatic`, `user`, `touch`, `touch-user`), and the suspended scroll snap. Every test
+here is a **browser** test, and every trace below without a status has a tagged test. Nine traces are open (`gap`):
+`sa-4` to `sa-8` need a WebKit runner, `sa-95` and `sa-87` need an owner decision, and `ng-sa-1` and
 `ng-sa-2` are intended changes recorded in `scroll-area-1x.json`.
 
 ## Differences
@@ -36,7 +36,9 @@ Where Base UI and 1.x disagree, Base UI wins. These are the places where the rew
    and of the content when nothing changed since its own mount measurement. We measure on every callback. The
    result is the same; only the number of measurements differs.
 4. **`overflowEdgeThreshold` must be finite.** Base UI turns `NaN` into 0 and accepts `Infinity`. We throw a
-   `RangeError` that names the edge, because the model keeps pixels as `BrnPx`.
+   `RangeError` that names the edge, because the model keeps pixels as `BrnPx`. A negative edge is clamped
+   to 0, as Base UI does (`root/ScrollAreaRoot.tsx:409`, `Math.max(0, ...)`); Base UI wins over failing early
+   here, and `brn-scroll-area-inputs.spec.ts` pins it.
 5. **Pointer capture on an inactive pointer.** `setPointerCapture` throws `NotFoundError` for a pointer id the
    browser does not know (a synthetic second pointer). Base UI lets it throw; the runner ignores that one error.
 6. **Class names.** The viewport carries `brn-disable-scrollbar` and the content `brn-scroll-area-content`
@@ -45,9 +47,20 @@ Where Base UI and 1.x disagree, Base UI wins. These are the places where the rew
 7. **`aria-hidden` and `tabindex` overrides.** Base UI merges props. Here a consumer binding
    `[attr.aria-hidden]="null"` on the scrollbar or the corner removes the attribute (`sa-39`, `sa-13`), and the
    viewport has a `tabindex` input that replaces the computed one (`sa-92`).
-8. **Helm.** The helm area follows shadcn's Base UI scroll area: the scrollbars are always visible while their
+8. **Pointer capture is model state** (`sa-79`, `sa-86`, `sa-87`). Base UI asks the thumb's
+   `hasPointerCapture` at every press and release. Here the `dragging` state carries `capture`
+   (`not-requested`, `requested`, `held`, `lost`), set by the `gotpointercapture` and `lostpointercapture`
+   events of the thumb. A second pointer is ignored only while the capture is `held`, and `release-pointer`
+   is sent only then. `sa-87` stays open (see its note). `sa-79` and `sa-86` mock `setPointerCapture`, so no browser confirms the
+   capture; their ports dispatch the `gotpointercapture` a browser sends after a granted capture, where
+   upstream mocks `hasPointerCapture`. A capture the browser confirms and then drops without
+   `lostpointercapture` is not seen here (the pointer events specification always fires it).
+9. **Helm.** The helm area follows shadcn's Base UI scroll area: the scrollbars are always visible while their
    axis overflows (1.x showed them on hover, `ng-sa-1`; the brain test builds that on `data-hovering`), and the
-   thumb and track take shadcn's classes instead of ngx-scrollbar's CSS variables (`ng-sa-2`).
+   thumb and track take shadcn's classes instead of ngx-scrollbar's CSS variables (`ng-sa-2`). The
+   `hlm-scroll-area` element selector renders an inline host (shadcn's root is a block `div`), so a height
+   set on the element does not apply; the helm spec shows it. Whether to drop the element selector or keep
+   it is open for the owner; `<div hlmScrollArea>` is the form the migration row names.
 
 # Base UI scroll area tests
 
@@ -194,7 +207,13 @@ Where Base UI and 1.x disagree, Base UI wins. These are the places where the rew
 1. `sa-84` **disables viewport scroll snap while dragging and restores it on release** (browser)
 2. `sa-85` **restores viewport scroll snap on pointer cancel** (browser)
 3. `sa-86` **ignores a second pointer while a drag is active** (browser)
-4. `sa-87` **lets a new pointer take over when capture was silently dropped** (browser)
+4. `sa-87` **lets a new pointer take over when capture was silently dropped** (browser; gap)
+   Open. Upstream drops the capture only in its `hasPointerCapture` mock, with no `lostpointercapture`.
+   Here capture is model state fed by `gotpointercapture` and `lostpointercapture`, so a silent drop is
+   invisible and the port as written passes with or without `dropCapture` (fresh review, 18 Dec): it cannot
+   fail on its claim. The untagged thumb tests cover a takeover after `lostpointercapture` and while the
+   capture was never confirmed. Closing it needs an owner decision: record the silent drop as a difference,
+   or read `hasPointerCapture` at press time again (B1 of the second review moved that read into the model).
 5. `sa-88` **ignores non-primary pointer presses** (browser)
 
 ### data-scrolling attribute
@@ -215,7 +234,7 @@ Where Base UI and 1.x disagree, Base UI wins. These are the places where the rew
 ### subtree animations
 
 1. `sa-95` **releases a completed animation target while another animation is paused** (browser; gap)
-   Open, a question for the owner. Upstream (`viewport/ScrollAreaViewport.test.tsx:107-158`) animates two children, finishes one, removes it, forces garbage collection over CDP (`:155`) and asserts the removed target is collected (`:157`) and the other animation is still paused (`:158`). It cannot be observed here: under the Angular vite plugin that compiles our specs, even a plain detached `<div>` with no reference is never collected (control case, no scroll area); with the plugin off the target is collected. Faithful substitute to decide on: a spec compiled without the Angular plugin that runs only the runner's animation wait (`brnScrollAreaFiniteSubtreeAnimations` and the `Promise.allSettled` continuation) against real animations and checks collection, or an assertion that the runner keeps no `Animation` reference.
+   Open, a question for the owner. Upstream (`viewport/ScrollAreaViewport.test.tsx:107-158`) animates two children, finishes one, removes it, forces garbage collection over CDP (`:155`) and asserts the removed target is collected (`:157`) and the other animation is still paused (`:158`). It cannot be observed here: under the Angular vite plugin that compiles our specs, even a plain detached `<div>` with no reference is never collected (control case, no scroll area); with the plugin off the target is collected. Faithful substitute to decide on: a spec compiled without the Angular plugin that runs only the animation wait (the `after-animations` command of the core time executor: `brnFiniteAnimations` with `subtree` and the `Promise.all` continuation in `libs/brain/core/src/time/brn-time-executor.ts`) against real animations and checks collection, or an assertion that the executor keeps no `Animation` reference.
 2. `sa-96` **recomputes overflow after a subtree animation finishes with %s** (browser)
 3. `sa-97` **ignores an animation finishing after its viewport unmounts** (browser)
 

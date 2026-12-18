@@ -214,6 +214,10 @@ export class BrnPopoverRunner {
 				this._host.completeChange(command.open);
 				return;
 			}
+			case 'announce-mounted': {
+				this._host.behavior.mounted();
+				return;
+			}
 			case 'announce-opened':
 			case 'announce-closed':
 			case 'announce-hidden': {

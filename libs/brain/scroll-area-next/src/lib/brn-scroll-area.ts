@@ -43,11 +43,8 @@ import {
 	brnScrollAreaMeasuredOnce,
 	brnScrollAreaScrolling,
 } from './model/brn-scroll-area-derived';
-import {
-	brnInitialScrollAreaState,
-	type BrnScrollAreaContext,
-	type BrnScrollAreaMeasurement,
-} from './model/brn-scroll-area-model';
+import { brnInitialScrollAreaState, type BrnScrollAreaContext } from './model/brn-scroll-area-model';
+import type { BrnScrollAreaMeasurement } from './model/brn-scroll-area-probe';
 import { nextBrnScrollAreaState } from './model/brn-scroll-area-steps';
 
 @Directive({

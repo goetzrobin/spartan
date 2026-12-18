@@ -10,6 +10,11 @@ export function get(id: string): HTMLElement {
 	return element;
 }
 
+export function accessible(role: string): HTMLElement | null {
+	const found = Array.from(document.querySelectorAll<HTMLElement>(`[role="${role}"]`));
+	return found.find((element) => element.checkVisibility()) ?? null;
+}
+
 export const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
 const UNTIL_TIMEOUT_MS = 3000;

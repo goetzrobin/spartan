@@ -1,4 +1,6 @@
+import { brnListHighlightAt } from '@spartan-ng/brain/core/pure';
 import { brnSelectAnchor } from './brn-select-derived';
+import { brnSelectHighlightTo, brnSelectUnhighlighted } from './brn-select-highlight';
 import {
 	type BrnSelectCommand,
 	type BrnSelectContext,
@@ -30,17 +32,17 @@ export function brnSelectScrollTicked<Key, Value, Cause>(
 	if (measure === null) return brnSelectStepped({ ...state, autoScroll: null });
 	const top = brnSelectNormalizedScroll(measure.scrollTop, measure.maxScrollTop, tolerance);
 	const snap: Commands<Key, Value, Cause> = top === measure.scrollTop ? [] : [{ type: 'scroll-list', top }];
-	const unhighlight: BrnSelectCommand<Key, Value, Cause> = { type: 'highlight-item', key: null, reason: 'none' };
-	const measured: Open<Key, Value> = { ...state, arrows: brnSelectArrowsOf(measure, tolerance) };
-	if (brnSelectAtScrollEdge(measure, state.autoScroll, tolerance)) {
-		return brnSelectStepped({ ...measured, autoScroll: null }, [unhighlight, ...snap]);
+	const dark = brnSelectUnhighlighted<Key, Value, Cause>(state, context);
+	const measured: Open<Key, Value> = { ...dark.state, arrows: brnSelectArrowsOf(measure, tolerance) };
+	if (brnSelectAtScrollEdge(measure, state.autoScroll.direction, tolerance)) {
+		return brnSelectStepped({ ...measured, autoScroll: null }, [...dark.commands, ...snap]);
 	}
 	const scroll: Commands<Key, Value, Cause> =
 		measure.items.length === 0
 			? snap
 			: [{ type: 'scroll-list', top: brnSelectScrollTarget(measure, state.autoScroll, tolerance) }];
 	return brnSelectStepped(measured, [
-		unhighlight,
+		...dark.commands,
 		...scroll,
 		{ type: 'start-timer', timer: 'scroll-tick', ms: context.scrollTickMs },
 	]);
@@ -50,18 +52,20 @@ export function brnSelectPointed<Key, Value, Cause>(
 	state: Open<Key, Value>,
 	event: Extract<
 		BrnSelectEvent<Key, Value, Cause>,
-		{ readonly type: 'arrow-hovered' | 'arrow-left' | 'list-scrolled' | 'popup-aligned' | 'alignment-refused' }
+		{ readonly type: 'arrow-hovered' | 'arrow-left' | 'list-measured' | 'popup-aligned' | 'alignment-refused' }
 	>,
 	context: BrnSelectContext<Value>,
 ): BrnSelectStep<Key, Value, Cause> {
 	switch (event.type) {
-		case 'list-scrolled': {
+		case 'list-measured': {
 			return brnSelectStepped({ ...state, arrows: brnSelectArrowsOf(event.metrics, context.scrollEdgeTolerancePx) });
 		}
 		case 'arrow-hovered': {
 			if (!event.moved || state.autoScroll !== null) return brnSelectIgnored(state);
-			return brnSelectStepped({ ...state, autoScroll: event.direction }, [
-				{ type: 'highlight-item', key: null, reason: 'none' },
+			const dark = brnSelectUnhighlighted<Key, Value, Cause>(state, context);
+			const autoScroll = { direction: event.direction, arrowHeight: event.arrowHeight };
+			return brnSelectStepped({ ...dark.state, autoScroll }, [
+				...dark.commands,
 				{ type: 'start-timer', timer: 'scroll-tick', ms: context.scrollTickMs },
 			]);
 		}
@@ -70,11 +74,16 @@ export function brnSelectPointed<Key, Value, Cause>(
 			return brnSelectStepped({ ...state, autoScroll: null }, [{ type: 'cancel-timer', timer: 'scroll-tick' }]);
 		}
 		case 'popup-aligned': {
-			const first = state.entries[0];
-			const seeds = context.highlightItemOnHover && brnSelectAnchor(state, context) === null && !event.highlighted;
-			return seeds && first !== undefined
-				? brnSelectStepped(state, [{ type: 'highlight-item', key: first.key, reason: 'none' }])
-				: brnSelectStepped(state);
+			const seeds =
+				context.highlightItemOnHover && brnSelectAnchor(state, context) === null && state.highlight.kind === 'none';
+			if (!seeds) return brnSelectStepped(state);
+			const seeded = brnSelectHighlightTo<Key, Value, Cause>(
+				state,
+				brnListHighlightAt(state.entries, 0, 'none'),
+				'none',
+				context,
+			);
+			return brnSelectStepped(seeded.state, seeded.commands);
 		}
 		case 'alignment-refused': {
 			return brnSelectStepped({ ...state, alignmentRefused: true });
