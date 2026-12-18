@@ -47,6 +47,7 @@ export function brnSelectOpened<Key, Value, Cause>(
 				guard: BRN_SELECT_GUARDED,
 				dragPx: BRN_SELECT_NO_PX,
 				pressed: null,
+				itemPointer: 'mouse',
 				alignmentRefused: false,
 				arrows: BRN_SELECT_NO_ARROWS,
 				autoScroll: null,

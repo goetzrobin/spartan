@@ -134,6 +134,7 @@ export interface BrnSelectOpenFields<Key, Value> extends BrnSelectBase<Key, Valu
 	readonly guard: BrnSelectGuard;
 	readonly dragPx: BrnPx;
 	readonly pressed: Key | null;
+	readonly itemPointer: BrnPointerType;
 	readonly alignmentRefused: boolean;
 	readonly arrows: BrnSelectArrows;
 	readonly autoScroll: BrnSelectAutoScroll | null;
@@ -187,14 +188,10 @@ export type BrnSelectEvent<Key, Value, Cause> =
 			readonly moved: boolean;
 	  }
 	| { readonly type: 'items-left'; readonly pointerType: BrnPointerType; readonly to: BrnFilterPointerExit }
-	| { readonly type: 'item-pointer-down'; readonly key: Key }
+	| { readonly type: 'item-entered'; readonly key: Key; readonly pointerType: BrnPointerType }
+	| { readonly type: 'item-pointer-down'; readonly key: Key; readonly pointerType: BrnPointerType }
 	| { readonly type: 'item-dragged'; readonly dy: BrnPx }
-	| {
-			readonly type: 'item-released';
-			readonly key: Key;
-			readonly pointerType: BrnPointerType;
-			readonly cause: Cause;
-	  }
+	| { readonly type: 'item-released'; readonly key: Key; readonly cause: Cause }
 	| { readonly type: 'item-clicked'; readonly key: Key; readonly click: BrnSelectClick; readonly cause: Cause }
 	| { readonly type: 'list-measured'; readonly metrics: BrnSelectScrollMetrics }
 	| {

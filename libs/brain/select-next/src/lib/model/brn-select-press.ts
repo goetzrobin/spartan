@@ -48,12 +48,17 @@ export function brnSelectClickCommits<Key, Value>(
 
 export function brnSelectItemPointerDown<Key, Value, Cause>(
 	state: Open<Key, Value>,
-	key: Key,
+	event: Extract<BrnSelectEvent<Key, Value, Cause>, { readonly type: 'item-pointer-down' }>,
 	context: BrnSelectContext<Value>,
 ): BrnSelectStep<Key, Value, Cause> {
-	const entry = entryOf(state, key);
+	const entry = entryOf(state, event.key);
 	if (entry === null || brnSelectEntryDisabled(entry, context)) return brnSelectIgnored(state);
-	return brnSelectStepped({ ...state, pressed: key, dragPx: BRN_SELECT_NO_PX });
+	return brnSelectStepped({
+		...state,
+		pressed: event.key,
+		itemPointer: event.pointerType,
+		dragPx: BRN_SELECT_NO_PX,
+	});
 }
 
 export function brnSelectItemDragged<Key, Value, Cause>(
@@ -95,10 +100,10 @@ export function brnSelectItemReleased<Key, Value, Cause>(
 	event: Extract<BrnSelectEvent<Key, Value, Cause>, { readonly type: 'item-released' }>,
 	context: BrnSelectContext<Value>,
 ): BrnSelectStep<Key, Value, Cause> {
-	const { key, pointerType } = event;
+	const { key } = event;
 	const entry = entryOf(state, key);
 	const rested: Open<Key, Value> = { ...state, dragPx: BRN_SELECT_NO_PX };
-	const inert = entry === null || brnSelectEntryDisabled(entry, context) || pointerType === 'touch';
+	const inert = entry === null || brnSelectEntryDisabled(entry, context) || state.itemPointer === 'touch';
 	if (entry === null || inert || state.pressed === key) {
 		return brnSelectStepped(rested);
 	}

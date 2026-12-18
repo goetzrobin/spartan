@@ -30,6 +30,7 @@ export type Row =
 	| 'closed/mounting'
 	| 'closed/wanted'
 	| 'open/ready'
+	| 'open/touched'
 	| 'open/scrolling'
 	| 'open/multiple'
 	| 'open/echoing'
@@ -171,6 +172,7 @@ export const starts: Record<Row, State> = {
 	'closed/wanted': after(closed, [{ type: 'trigger-focused' }]),
 	open,
 	'open/ready': ready,
+	'open/touched': after(ready, [{ type: 'item-entered', key: 'a', pointerType: 'touch' }]),
 	'open/scrolling': after(ready, [{ type: 'arrow-hovered', direction: 'down', moved: true, arrowHeight: px(10) }]),
 	'open/multiple': markedAndOpened(multiple('banana')),
 	'open/echoing': echoing,
@@ -261,14 +263,16 @@ export const columns = {
 	'items-left': sent({ type: 'items-left', pointerType: 'mouse', to: 'outside' }),
 	'items-left/another-item': sent({ type: 'items-left', pointerType: 'mouse', to: 'another-item' }),
 	'items-left/touch': sent({ type: 'items-left', pointerType: 'touch', to: 'outside' }),
-	'item-pointer-down': sent({ type: 'item-pointer-down', key: 'a' }),
-	'item-pointer-down/disabled-item': sent({ type: 'item-pointer-down', key: 'd' }),
-	'item-pointer-down/disabled': sent({ type: 'item-pointer-down', key: 'a' }, { disabled: true }),
-	'item-pointer-down/unknown': sent({ type: 'item-pointer-down', key: 'e' }),
+	'item-entered': sent({ type: 'item-entered', key: 'a', pointerType: 'mouse' }),
+	'item-entered/touch': sent({ type: 'item-entered', key: 'a', pointerType: 'touch' }),
+	'item-pointer-down': sent({ type: 'item-pointer-down', key: 'a', pointerType: 'mouse' }),
+	'item-pointer-down/disabled-item': sent({ type: 'item-pointer-down', key: 'd', pointerType: 'mouse' }),
+	'item-pointer-down/disabled': sent({ type: 'item-pointer-down', key: 'a', pointerType: 'mouse' }, { disabled: true }),
+	'item-pointer-down/touch': sent({ type: 'item-pointer-down', key: 'a', pointerType: 'touch' }),
+	'item-pointer-down/unknown': sent({ type: 'item-pointer-down', key: 'e', pointerType: 'mouse' }),
 	'item-dragged': sent({ type: 'item-dragged', dy: px(8) }),
-	'item-released': sent({ type: 'item-released', key: 'a', pointerType: 'mouse', cause: 'mouseup' }),
-	'item-released/selected': sent({ type: 'item-released', key: 'b', pointerType: 'mouse', cause: 'mouseup' }),
-	'item-released/touch': sent({ type: 'item-released', key: 'a', pointerType: 'touch', cause: 'mouseup' }),
+	'item-released': sent({ type: 'item-released', key: 'a', cause: 'mouseup' }),
+	'item-released/selected': sent({ type: 'item-released', key: 'b', cause: 'mouseup' }),
 	'item-clicked': sent(clicked('a', { kind: 'pointer', pointerType: 'mouse' })),
 	'item-clicked/touch': sent(clicked('a', { kind: 'pointer', pointerType: 'touch' })),
 	'item-clicked/disabled-item': sent(clicked('d', { kind: 'pointer', pointerType: 'touch' })),
@@ -344,14 +348,16 @@ export const columnsByType = {
 		'item-hovered/no-hover-highlight',
 	],
 	'items-left': ['items-left', 'items-left/another-item', 'items-left/touch'],
+	'item-entered': ['item-entered', 'item-entered/touch'],
 	'item-pointer-down': [
 		'item-pointer-down',
 		'item-pointer-down/disabled-item',
 		'item-pointer-down/disabled',
+		'item-pointer-down/touch',
 		'item-pointer-down/unknown',
 	],
 	'item-dragged': ['item-dragged'],
-	'item-released': ['item-released', 'item-released/selected', 'item-released/touch'],
+	'item-released': ['item-released', 'item-released/selected'],
 	'item-clicked': [
 		'item-clicked',
 		'item-clicked/touch',
@@ -435,6 +441,7 @@ export function describeState(state: State, context: Context = CONTEXT): string 
 		[state.guard.selected, 'selected-ok'],
 		[state.guard.unselected, 'unselected-ok'],
 		[state.pressed !== null, `pressed=${state.pressed ?? ''}`],
+		[state.itemPointer !== 'mouse', `pointer=${state.itemPointer}`],
 		[state.dragPx !== 0, `drag=${state.dragPx}`],
 		[state.autoScroll !== null, `scrolling=${state.autoScroll?.direction ?? ''}`],
 		[state.highlight.kind === 'item', `lit=${brnSelectHighlightedKey(state) ?? ''}`],
@@ -504,6 +511,7 @@ export function rowOf(state: State): Row {
 	if (state.activation.kind === 'held') return 'open/activating';
 	if (state.value.kind === 'multiple') return 'open/multiple';
 	if (state.autoScroll !== null) return 'open/scrolling';
+	if (state.itemPointer === 'touch') return 'open/touched';
 	return state.guard.selected ? 'open/ready' : 'open';
 }
 

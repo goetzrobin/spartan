@@ -36,10 +36,11 @@ function pointerTypeOf(event: MouseEvent): BrnPointerType {
 		'[attr.data-highlighted]': 'highlighted() ? "" : null',
 		'[attr.data-disabled]': '_disabled() ? "" : null',
 		'[attr.tabindex]': 'highlighted() ? "0" : "-1"',
-		'(pointerdown)': 'onPointerDown()',
+		'(pointerenter)': 'onPointerEnter($event)',
+		'(pointerdown)': 'onPointerDown($event)',
 		'(pointermove)': 'onPointerMove($event)',
 		'(pointerleave)': 'onPointerLeave($event)',
-		'(pointerup)': 'onPointerUp($event)',
+		'(mouseup)': 'onMouseUp($event)',
 		'(click)': 'onClick($event)',
 		'(keydown)': 'onKeyDown($event)',
 	},
@@ -94,8 +95,12 @@ export class BrnSelectItem implements BrnSelectItemRef, OnInit, OnChanges, After
 		this._select.itemRemoved(this);
 	}
 
-	protected onPointerDown(): void {
-		this._select.send({ type: 'item-pointer-down', key: this });
+	protected onPointerEnter(event: PointerEvent): void {
+		this._select.send({ type: 'item-entered', key: this, pointerType: pointerTypeOf(event) });
+	}
+
+	protected onPointerDown(event: PointerEvent): void {
+		this._select.send({ type: 'item-pointer-down', key: this, pointerType: pointerTypeOf(event) });
 	}
 
 	protected onPointerMove(event: PointerEvent): void {
@@ -120,13 +125,8 @@ export class BrnSelectItem implements BrnSelectItemRef, OnInit, OnChanges, After
 		});
 	}
 
-	protected onPointerUp(event: PointerEvent): void {
-		const result = this._select.send({
-			type: 'item-released',
-			key: this,
-			pointerType: pointerTypeOf(event),
-			cause: event,
-		});
+	protected onMouseUp(event: MouseEvent): void {
+		const result = this._select.send({ type: 'item-released', key: this, cause: event });
 		if (result.request === 'close') this._popover.send({ type: 'item-press' }, event);
 	}
 

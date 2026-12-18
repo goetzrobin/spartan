@@ -178,8 +178,11 @@ function live<Key, Value, Cause>(
 		case 'items-left': {
 			return whenOpen(state, (open) => brnSelectItemsLeft(open, event, context));
 		}
+		case 'item-entered': {
+			return whenOpen(state, (open) => brnSelectStepped({ ...open, itemPointer: event.pointerType }));
+		}
 		case 'item-pointer-down': {
-			return whenOpen(state, (open) => brnSelectItemPointerDown(open, event.key, context));
+			return whenOpen(state, (open) => brnSelectItemPointerDown(open, event, context));
 		}
 		case 'item-dragged': {
 			return whenOpen(state, (open) => brnSelectItemDragged(open, event.dy, context));

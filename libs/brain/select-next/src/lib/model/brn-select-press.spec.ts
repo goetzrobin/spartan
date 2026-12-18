@@ -16,7 +16,7 @@ import {
 } from './brn-select-table-fixture.test';
 
 const open = opened(single('banana'));
-const release = (key: string): Event => ({ type: 'item-released', key, pointerType: 'mouse', cause: 'mouseup' });
+const release = (key: string): Event => ({ type: 'item-released', key, cause: 'mouseup' });
 const mouseClick = (key: string): Event => ({
 	type: 'item-clicked',
 	key,
@@ -79,14 +79,22 @@ describe('select/item/SelectItem.tsx drag selection', () => {
 	});
 
 	it('onMouseUp: leaves a press that started on the item to its click', () => {
-		const ready = after(open, [{ type: 'selection-guard-elapsed' }, { type: 'item-pointer-down', key: 'a' }]);
+		const ready = after(open, [
+			{ type: 'selection-guard-elapsed' },
+			{ type: 'item-pointer-down', key: 'a', pointerType: 'mouse' },
+		]);
 		expect(commandsOf(ready, release('a'))).toBe('-');
 		expect(commandsOf(after(ready, [release('a')]), mouseClick('a'))).toBe('propose apple item-press by=click');
 	});
 
 	it('onMouseUp: ignores touch and disabled items', () => {
 		const ready = after(open, [{ type: 'selection-guard-elapsed' }]);
-		expect(commandsOf(ready, { type: 'item-released', key: 'a', pointerType: 'touch', cause: 'mouseup' })).toBe('-');
+		const touched = after(ready, [{ type: 'item-entered', key: 'a', pointerType: 'touch' }]);
+		expect(commandsOf(touched, release('a'))).toBe('-');
+		const pressed = after(ready, [{ type: 'item-pointer-down', key: 'b', pointerType: 'touch' }, release('b')]);
+		expect(commandsOf(pressed, release('a'))).toBe('-');
+		const entered = after(touched, [{ type: 'item-entered', key: 'a', pointerType: 'mouse' }]);
+		expect(commandsOf(entered, release('a'))).toBe('focus a still, propose apple item-press by=mouseup');
 		expect(commandsOf(ready, release('d'))).toBe('-');
 	});
 
@@ -99,13 +107,13 @@ describe('select/item/SelectItem.tsx drag selection', () => {
 describe('select/item/SelectItem.tsx onClick', () => {
 	it('a mouse click must start on the item, because an aligned popup opens under the cursor', () => {
 		expect(commandsOf(open, mouseClick('a'))).toBe('-');
-		const pressed = after(open, [{ type: 'item-pointer-down', key: 'a' }]);
+		const pressed = after(open, [{ type: 'item-pointer-down', key: 'a', pointerType: 'mouse' }]);
 		expect(commandsOf(pressed, mouseClick('a'))).toBe('propose apple item-press by=click');
 		expect(commandsOf(pressed, mouseClick('c'))).toBe('-');
 	});
 
 	it('a click consumes the press, so the next click needs its own pointer down', () => {
-		const clicked = after(open, [{ type: 'item-pointer-down', key: 'a' }, mouseClick('a')]);
+		const clicked = after(open, [{ type: 'item-pointer-down', key: 'a', pointerType: 'mouse' }, mouseClick('a')]);
 		expect(commandsOf(clicked, mouseClick('a'))).toBe('-');
 	});
 
@@ -139,7 +147,7 @@ describe('select/item/SelectItem.tsx onClick', () => {
 	});
 
 	it('a disabled item commits nothing', () => {
-		const pressed = after(open, [{ type: 'item-pointer-down', key: 'd' }]);
+		const pressed = after(open, [{ type: 'item-pointer-down', key: 'd', pointerType: 'mouse' }]);
 		expect(commandsOf(pressed, mouseClick('d'))).toBe('-');
 	});
 });
@@ -197,7 +205,10 @@ describe('the click that a key activation echoes', () => {
 });
 
 describe('whether an item is disabled', () => {
-	const ready = after(open, [{ type: 'selection-guard-elapsed' }, { type: 'item-pointer-down', key: 'a' }]);
+	const ready = after(open, [
+		{ type: 'selection-guard-elapsed' },
+		{ type: 'item-pointer-down', key: 'a', pointerType: 'mouse' },
+	]);
 	const enterOn = (key: string): Event => ({
 		type: 'key-pressed',
 		press: { on: { kind: 'item', key }, key: 'Enter', modifiers: [], at: 1000 },
