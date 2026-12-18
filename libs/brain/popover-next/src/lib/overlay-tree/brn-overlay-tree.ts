@@ -1,5 +1,6 @@
 import { DOCUMENT } from '@angular/common';
 import { Injectable, NgZone, inject } from '@angular/core';
+import { brnFocusedOnAncestor } from './brn-overlay-ancestors';
 import {
 	type BrnLeftOverlay,
 	type BrnOpenOverlay,
@@ -127,7 +128,9 @@ export class BrnOverlayTree {
 		}
 		const overlays = this._overlays();
 		const leaving = overlays.filter(
-			(_, index) => !overlays.slice(index).some((member) => brnOverlayContains(member, path)),
+			(_, index) =>
+				!overlays.slice(index).some((member) => brnOverlayContains(member, path)) &&
+				!brnFocusedOnAncestor(overlays, index, path[0]),
 		);
 		for (const overlay of leaving.reverse()) overlay.onFocusOut(event);
 	};

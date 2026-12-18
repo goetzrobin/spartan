@@ -30,8 +30,8 @@ import {
 	brnChangedLater,
 	brnControlledTrigger,
 	brnFinalFocusMode,
-	brnInitialTrigger,
 	brnModalInput,
+	brnPartsSettled,
 	brnPositivePixels,
 	brnSideInput,
 	brnSideOffsetInput,
@@ -234,7 +234,7 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 			this._runner.defer(() => ({ type: 'open-input', open: this.open() === true }));
 		} else if (this.defaultOpen() && this.behavior.opensByDefault()) {
 			this.send({ type: 'created-open' });
-			this._runner.defer(() => ({ type: 'parts-settled', trigger: brnInitialTrigger(this) }));
+			this._runner.defer(brnPartsSettled(this));
 		}
 		this._runner.defer(() => ({ type: 'keep-mounted-input', keep: this.keepMounted() }));
 	}

@@ -33,29 +33,14 @@ import { brnPressWhileOpen } from './brn-popover-press';
 import { dismissWhileOpen, focusOutWhileOpen, releaseWhileOpen } from './brn-popover-release';
 import { brnPayloadChanged, brnRecycleTrigger, brnRenameTrigger } from './brn-popover-rename';
 import { brnSettled } from './brn-popover-settle';
-import { closeFrom, openState, ownerTrigger, programOwner, unchanged, type BrnStateEvent } from './brn-popover-steps';
+import { closeFrom, ownerTrigger, unchanged, type BrnStateEvent } from './brn-popover-steps';
 
 export { brnPopoverEntering } from './brn-popover-derived';
+export { initialBrnPopoverState } from './brn-popover-initial';
 
 type OpenState = Extract<BrnPopoverState, { kind: 'open' }>;
 
 const TAB: BrnInputSource = { kind: 'tab' };
-
-export function initialBrnPopoverState(open: boolean, context: BrnPopoverContext): BrnPopoverState {
-	if (!open) {
-		return {
-			kind: 'closed',
-			openRequested: null,
-			lastClose: null,
-			lastTrigger: null,
-			kept: false,
-			pendingOpen: null,
-			pressed: null,
-			closes: 0,
-		};
-	}
-	return openState(programOwner(context.triggerId, null), false, context, 'impatient', 0);
-}
 
 function stepFor(state: BrnPopoverState, event: BrnPopoverEvent, context: BrnPopoverContext): BrnPopoverStep {
 	if (event.type === 'trigger-renamed') return brnRenameTrigger(state, event.from, event.to, context);
@@ -290,6 +275,7 @@ function fromOpen(state: OpenState, event: BrnStateEvent, context: BrnPopoverCon
 		case 'area-press':
 		case 'created-open':
 		case 'parts-settled':
+		case 'parts-settled-entering':
 		case 'keep-mounted-input':
 		case 'hover-move':
 		case 'exit-finished':
