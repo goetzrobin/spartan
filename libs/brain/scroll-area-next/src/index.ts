@@ -15,6 +15,7 @@ export * from './lib/brn-scroll-area-token';
 export * from './lib/brn-scroll-area-viewport';
 export * from './lib/model/brn-scroll-area-derived';
 export * from './lib/model/brn-scroll-area-model';
+export * from './lib/model/brn-scroll-area-probe';
 export * from './lib/model/brn-scroll-area-steps';
 
 export const BrnScrollAreaImports = [

@@ -2,7 +2,8 @@ import { afterNextRender, type DestroyRef, type Injector } from '@angular/core';
 import type { BrnTimeCommand, BrnTimeEnded, BrnTimeExecutor } from '@spartan-ng/brain/core';
 import { brnScrollAreaPositionOf } from './brn-scroll-area-dom';
 import type { BrnScrollAreaEffect, BrnScrollAreaMessage } from './brn-scroll-area-token';
-import type { BrnScrollAreaMeasurement, BrnScrollAreaWait } from './model/brn-scroll-area-model';
+import type { BrnScrollAreaWait } from './model/brn-scroll-area-model';
+import type { BrnScrollAreaMeasurement } from './model/brn-scroll-area-probe';
 
 export type BrnScrollAreaTimeCommand = BrnTimeCommand<BrnScrollAreaWait<HTMLElement>>;
 
@@ -31,9 +32,10 @@ export function brnScrollAreaTimeEnded(
 	target.send({ type: 'wait-ended', wait: ended.token });
 }
 
-function capture(thumb: HTMLElement, pointerId: number): void {
+function pointerCapture(thumb: HTMLElement, pointerId: number, change: 'set' | 'release'): void {
 	try {
-		thumb.setPointerCapture(pointerId);
+		if (change === 'set') thumb.setPointerCapture(pointerId);
+		else thumb.releasePointerCapture(pointerId);
 	} catch (error) {
 		if (!(error instanceof DOMException && error.name === 'NotFoundError')) throw error;
 	}
@@ -82,11 +84,11 @@ export function brnRunScrollAreaCommand(command: BrnScrollAreaEffect, target: Br
 			return;
 		}
 		case 'capture-pointer': {
-			capture(command.thumb, command.pointerId);
+			pointerCapture(command.thumb, command.pointerId, 'set');
 			return;
 		}
 		case 'release-pointer': {
-			if (command.thumb.hasPointerCapture(command.pointerId)) command.thumb.releasePointerCapture(command.pointerId);
+			pointerCapture(command.thumb, command.pointerId, 'release');
 			return;
 		}
 		case 'prevent-default': {

@@ -1,13 +1,13 @@
 import { type BrnOrientation, type BrnPointerType, brnPx, brnTextDirectionOf } from '@spartan-ng/brain/core';
 import type { BrnScrollAreaMachine } from './brn-scroll-area-token';
 import { brnScrollAreaScrollbarRendered } from './model/brn-scroll-area-derived';
+import type { BrnScrollAreaPosition } from './model/brn-scroll-area-model';
 import type {
 	BrnScrollAreaAxisProbe,
 	BrnScrollAreaMeasurement,
 	BrnScrollAreaPointer,
-	BrnScrollAreaPosition,
 	BrnScrollAreaViewportProbe,
-} from './model/brn-scroll-area-model';
+} from './model/brn-scroll-area-probe';
 
 export const BRN_SCROLL_AREA_DISABLE_SCROLLBAR_CLASS = 'brn-disable-scrollbar';
 export const BRN_SCROLL_AREA_CONTENT_CLASS = 'brn-scroll-area-content';
@@ -143,10 +143,4 @@ export function brnObserveScrollAreaResize(
 	onDestroy(() => {
 		observer.disconnect();
 	});
-}
-
-export function brnScrollAreaHoldsCapture(state: BrnScrollAreaMachine): boolean {
-	if (state.kind !== 'dragging') return false;
-	const thumb = state.parts.thumbs[state.orientation]?.part ?? null;
-	return thumb?.hasPointerCapture(state.pointerId) === true;
 }

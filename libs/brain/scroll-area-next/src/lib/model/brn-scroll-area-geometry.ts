@@ -1,14 +1,13 @@
 import type { BrnPx, BrnTextDirection } from '@spartan-ng/brain/core';
 import type {
-	BrnScrollAreaAxisProbe,
 	BrnScrollAreaContext,
 	BrnScrollAreaHidden,
 	BrnScrollAreaLive,
-	BrnScrollAreaMeasurement,
 	BrnScrollAreaShared,
 	BrnScrollAreaThumbPlacement,
 } from './brn-scroll-area-model';
 import { brnScrollAreaPixels } from './brn-scroll-area-pixels';
+import type { BrnScrollAreaAxisProbe, BrnScrollAreaMeasurement } from './brn-scroll-area-probe';
 
 export const BRN_SCROLL_AREA_EDGE_TOLERANCE = 1;
 

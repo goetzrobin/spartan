@@ -14,7 +14,7 @@ is helm only (`HlmScrollArea` on the `ng-scrollbar` component of ngx-scrollbar) 
 The brain has six parts named after Base UI's: `BrnScrollArea` (root), `BrnScrollAreaViewport`,
 `BrnScrollAreaContent`, `BrnScrollAreaScrollbar` (`orientation`, `keepMounted`), `BrnScrollAreaThumb` and
 `BrnScrollAreaCorner`. The root takes `overflowEdgeThreshold`. The state is one model
-(`src/lib/model/brn-scroll-area-model.ts`): `idle` or `dragging`, with the registered parts, the measured layout
+(`src/lib/model/brn-scroll-area-model.ts`): `idle` or `dragging` (with the pointer capture of the drag), with the registered parts, the measured layout
 (hidden axes, thumb sizes, corner size, overflow distances and edges, thumb placements), hover, pointer type, the
 scrolling activity of each axis, whether scrolls count as the user's, and the suspended scroll snap. Every test
 here is a **browser** test, and every trace below without a status has a tagged test. Eight traces are open (`gap`):
@@ -45,7 +45,16 @@ Where Base UI and 1.x disagree, Base UI wins. These are the places where the rew
 7. **`aria-hidden` and `tabindex` overrides.** Base UI merges props. Here a consumer binding
    `[attr.aria-hidden]="null"` on the scrollbar or the corner removes the attribute (`sa-39`, `sa-13`), and the
    viewport has a `tabindex` input that replaces the computed one (`sa-92`).
-8. **Helm.** The helm area follows shadcn's Base UI scroll area: the scrollbars are always visible while their
+8. **Pointer capture is model state** (`sa-79`, `sa-86`, `sa-87`). Base UI asks the thumb's
+   `hasPointerCapture` at every press and release. Here the `dragging` state carries `capture`
+   (`not-requested`, `requested`, `held`, `lost`), set by the `gotpointercapture` and `lostpointercapture`
+   events of the thumb. A second pointer is ignored only while the capture is `held`, and `release-pointer`
+   is sent only then. `sa-87` is the upstream test as written: the capture is requested, never confirmed, and
+   the new pointer takes over. `sa-79` and `sa-86` mock `setPointerCapture`, so no browser confirms the
+   capture; their ports dispatch the `gotpointercapture` a browser sends after a granted capture, where
+   upstream mocks `hasPointerCapture`. A capture the browser confirms and then drops without
+   `lostpointercapture` is not seen here (the pointer events specification always fires it).
+9. **Helm.** The helm area follows shadcn's Base UI scroll area: the scrollbars are always visible while their
    axis overflows (1.x showed them on hover, `ng-sa-1`; the brain test builds that on `data-hovering`), and the
    thumb and track take shadcn's classes instead of ngx-scrollbar's CSS variables (`ng-sa-2`).
 

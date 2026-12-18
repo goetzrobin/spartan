@@ -8,6 +8,7 @@ import {
 } from './brn-scroll-area-activity';
 import { brnScrollAreaMeasured, brnScrollAreaSameHidden, brnScrollAreaUserScrolling } from './brn-scroll-area-geometry';
 import {
+	brnScrollAreaCaptureChanged,
 	brnScrollAreaJumpReported,
 	brnScrollAreaPressed,
 	brnScrollAreaReleased,
@@ -20,7 +21,6 @@ import type {
 	BrnScrollAreaContext,
 	BrnScrollAreaEvent,
 	BrnScrollAreaLive,
-	BrnScrollAreaMeasurement,
 	BrnScrollAreaState,
 	BrnScrollAreaStep,
 } from './brn-scroll-area-model';
@@ -33,6 +33,7 @@ import {
 	brnScrollAreaThumbAttached,
 	brnScrollAreaThumbDetached,
 } from './brn-scroll-area-parts';
+import type { BrnScrollAreaMeasurement } from './brn-scroll-area-probe';
 
 function laidOut<Part, Source>(
 	state: BrnScrollAreaLive<Part>,
@@ -127,27 +128,25 @@ function live<Part, Source>(
 			return hovered(state, false);
 		}
 		case 'track-pressed': {
-			return brnScrollAreaTrackPressed(
-				state,
-				event.orientation,
-				event.pointer,
-				event.onThumb,
-				event.holdsCapture,
-				event.measurement,
-			);
+			return brnScrollAreaTrackPressed(state, event.orientation, event.pointer, event.onThumb, event.measurement);
 		}
 		case 'thumb-pressed': {
 			return brnScrollAreaPressed(
 				state,
 				event.orientation,
 				event.pointer,
-				event.holdsCapture,
 				event.measurement,
 				brnScrollAreaStartOf(event.measurement, event.orientation),
 			);
 		}
 		case 'thumb-moved': {
 			return brnScrollAreaThumbMoved(state, event.pointer, event.measurement, event.source, context);
+		}
+		case 'capture-gained': {
+			return brnScrollAreaCaptureChanged(state, event.thumb, event.pointerId, { kind: 'held' });
+		}
+		case 'capture-lost': {
+			return brnScrollAreaCaptureChanged(state, event.thumb, event.pointerId, { kind: 'lost' });
 		}
 		case 'pointer-released': {
 			return brnScrollAreaReleased(state, event.pointerId);
