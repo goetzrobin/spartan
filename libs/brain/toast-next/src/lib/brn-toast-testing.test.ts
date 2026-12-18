@@ -53,6 +53,7 @@ export class ToastTestList {
 			<div brnToastViewport data-testid="viewport" style="position: fixed; top: 0; left: 0; width: 320px">
 				<brn-toast-test-list [provider]="provider" [swipeDirection]="swipeDirection()" />
 			</div>
+			<brn-toast-announcer />
 		</div>
 	`,
 })

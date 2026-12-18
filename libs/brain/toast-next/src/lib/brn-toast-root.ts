@@ -18,6 +18,7 @@ export type BrnToastSwipeDirections = BrnActivationDirection | readonly BrnActiv
 		tabindex: '0',
 		'aria-modal': 'false',
 		'[attr.role]': '_entry().content.priority === "high" ? "alertdialog" : "dialog"',
+		'[attr.aria-hidden]': '_entry().content.priority === "high" && !_provider.focused() ? "true" : null',
 		'[attr.aria-labelledby]': 'titleId()',
 		'[attr.aria-describedby]': 'descriptionId()',
 		'[attr.data-brn-toast-owner]': '_provider.ownerId',

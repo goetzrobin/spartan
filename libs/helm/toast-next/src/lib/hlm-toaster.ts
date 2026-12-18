@@ -3,6 +3,7 @@ import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideX } from '@ng-icons/lucide';
 import {
 	type BrnToastAddOptions,
+	BrnToastAnnouncer,
 	BrnToastPortal,
 	type BrnToastPromiseOptions,
 	BrnToastProvider,
@@ -26,6 +27,7 @@ export interface HlmToastData {
 	selector: 'hlm-toaster',
 	exportAs: 'hlmToaster',
 	imports: [
+		BrnToastAnnouncer,
 		BrnToastPortal,
 		NgIcon,
 		HlmToastViewport,
@@ -40,6 +42,7 @@ export interface HlmToastData {
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	hostDirectives: [{ directive: BrnToastProvider, inputs: ['timeout', 'limit', 'toastManager'] }],
 	template: `
+		<brn-toast-announcer />
 		<div hlmToastViewport *brnToastPortal>
 			@for (toast of _provider.toasts(); track toast.id) {
 				<div hlmToastRoot [toast]="toast">

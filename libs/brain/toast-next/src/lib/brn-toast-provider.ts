@@ -22,7 +22,7 @@ import {
 	brnToastUpdateChanges,
 } from './brn-toast-options';
 import { BrnToastRunner } from './brn-toast-runner';
-import { brnToastExpanded, brnToastList, brnToastPlacements } from './model/brn-toast-derived';
+import { brnToastExpanded, brnToastFocused, brnToastList, brnToastPlacements } from './model/brn-toast-derived';
 import {
 	BRN_TOAST_FOCUS_NONE,
 	type BrnToastFocusEvent,
@@ -92,6 +92,7 @@ export class BrnToastProvider<Data = unknown> implements OnInit {
 	public readonly state = this._program.state;
 	public readonly toasts = computed(() => brnToastList(this.state()));
 	public readonly expanded = computed(() => brnToastExpanded(this.state()));
+	public readonly focused = computed(() => brnToastFocused(this.state()));
 	public readonly placements = computed(() => brnToastPlacements(this.state(), this.context()));
 	public readonly focusOrigin = computed(() => brnToastFocusOrigin(this._focus.state()));
 	public readonly empty = computed(() => this.toasts().length === 0);

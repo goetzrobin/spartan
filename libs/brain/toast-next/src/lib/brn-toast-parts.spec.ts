@@ -121,6 +121,21 @@ describe('BrnToast parts', () => {
 		expect(onRemove).toHaveBeenCalledTimes(1);
 	});
 
+	it('applies correct ARIA attributes for high priority toasts [toast-129]', async () => {
+		const test = await renderToastHost();
+		const id = test.provider.add({ title: 'high priority', priority: 'high' });
+		await test.settle();
+		const highRoot = test.byTestId('root');
+		expect(highRoot?.getAttribute('role')).toBe('alertdialog');
+		expect(highRoot?.getAttribute('aria-modal')).toBe('false');
+		const alert = (test.fixture.nativeElement as HTMLElement).querySelector('[role="alert"]');
+		expect(alert).not.toBe(null);
+		expect(alert?.getAttribute('aria-atomic')).toBe('true');
+		test.provider.close(id);
+		await test.settle();
+		expect((test.fixture.nativeElement as HTMLElement).querySelector('[role="alert"]')).toBe(null);
+	});
+
 	describe('pausing', () => {
 		it('pauses timers when hovering [toast-204]', async () => {
 			const test = await renderToastHost();

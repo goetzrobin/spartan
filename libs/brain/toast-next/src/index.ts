@@ -1,3 +1,4 @@
+import { BrnToastAnnouncer } from './lib/brn-toast-announcer';
 import { BrnToastAction, BrnToastClose } from './lib/brn-toast-buttons';
 import { BrnToastContent } from './lib/brn-toast-content';
 import { BrnToastDescription, BrnToastTitle } from './lib/brn-toast-label';
@@ -6,6 +7,7 @@ import { BrnToastProvider } from './lib/brn-toast-provider';
 import { BrnToastRoot } from './lib/brn-toast-root';
 import { BrnToastViewport } from './lib/brn-toast-viewport';
 
+export * from './lib/brn-toast-announcer';
 export * from './lib/brn-toast-buttons';
 export * from './lib/brn-toast-content';
 export * from './lib/brn-toast-label';
@@ -22,6 +24,7 @@ export * from './lib/model/brn-toast-steps';
 export const BrnToastImports = [
 	BrnToastProvider,
 	BrnToastViewport,
+	BrnToastAnnouncer,
 	BrnToastPortal,
 	BrnToastRoot,
 	BrnToastContent,
