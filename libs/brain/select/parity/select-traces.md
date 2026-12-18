@@ -1145,12 +1145,12 @@ Called from SelectRoot.test.tsx with DOM focus, `selectable`, Home and End, type
 
 ### pointer
 
-1. `sel-459` **highlights and focuses the hovered item** (browser; gap)
+1. `sel-459` **highlights and focuses the hovered item** (browser)
    Ours makes the hovered option active; focus stays on the trigger.
-2. `sel-460` **clears the highlight when the pointer leaves the list without leaving focus on an item** (browser; gap)
+2. `sel-460` **clears the highlight when the pointer leaves the list without leaving focus on an item** (browser)
    Ours keeps the active option when the pointer leaves it.
-3. `sel-461` **continues keyboard navigation from the hovered item** (browser; gap)
-4. `sel-462` **activates the hovered item with Enter** (browser; gap)
+3. `sel-461` **continues keyboard navigation from the hovered item** (browser)
+4. `sel-462` **activates the hovered item with Enter** (browser)
 5. `sel-463` **lets the pointer take the highlight back after keyboard navigation** (browser; gap)
 6. `sel-464` **keeps the highlight when a touch scroll starts on the highlighted item** (browser; gap)
 7. `sel-465` **keeps the highlight when the pointer moves straight onto content inside another item** (browser; gap)
@@ -1164,30 +1164,30 @@ Called from SelectRoot.test.tsx with DOM focus, `selectable`, Home and End, type
 
 ### opening
 
-1. `sel-471` **starts without a highlight after a pointer opening** (browser; gap)
+1. `sel-471` **starts without a highlight after a pointer opening** (browser)
    Ours makes the first option active on every opening when nothing is selected.
-2. `sel-472` **opens on the first item with ArrowDown** (browser; gap)
+2. `sel-472` **opens on the first item with ArrowDown** (browser)
 3. `sel-473` **opens on the last item with ArrowUp** (browser; gap)
    Reading: ours makes the first option active on opening, then ArrowUp moves on from there.
 4. `sel-474` **scrolls the last item into view when opening with ArrowUp** (browser; gap)
 5. `sel-475` **opens past a disabled first item** (browser; gap)
 6. `sel-476` **opens with %s without activating an item** (browser; gap)
-7. `sel-477` **starts fresh when reopened after Escape** (browser; gap)
-8. `sel-478` **opens on the selected item with %s** (browser; gap)
-9. `sel-479` **marks only the selected item as selected** (browser; gap)
+7. `sel-477` **starts fresh when reopened after Escape** (browser)
+8. `sel-478` **opens on the selected item with %s** (browser)
+9. `sel-479` **marks only the selected item as selected** (browser)
 10. `sel-480` **reveals and highlights the selected item when opening** (browser; gap)
 
 ### keyboard
 
-1. `sel-481` **moves the highlight one item at a time with the arrow keys** (browser; gap)
+1. `sel-481` **moves the highlight one item at a time with the arrow keys** (browser)
 2. `sel-482` **moves focus along with the highlight** (browser; not applicable)
    Not applicable: the select keeps DOM focus on the trigger and marks the active option with `aria-activedescendant`; items never take focus.
 3. `sel-483` **activates the highlighted item once with %s** (browser; covered)
    helm keyboard: "commits the active value and closes on Enter". helm keyboard: "commits the active value and closes on Space".
 4. `sel-484` **does not submit a surrounding form** (browser; gap)
-5. `sel-485` **stops on a disabled item while navigating** (browser; gap)
+5. `sel-485` **stops on a disabled item while navigating** (browser)
    Ours skips disabled options while navigating (`skipPredicate`), so a disabled option is never active.
-6. `sel-486` **moves the highlight to the last and first items with End and Home** (browser; gap)
+6. `sel-486` **moves the highlight to the last and first items with End and Home** (browser)
 7. `sel-487` **scrolls the last and first items into view with End and Home** (browser; gap)
 8. `sel-488` **moves to disabled ends with End and Home** (browser; gap)
    Ours skips disabled options while navigating (`skipPredicate`), so a disabled option is never active.
@@ -1198,13 +1198,13 @@ Called from SelectRoot.test.tsx with DOM focus, `selectable`, Home and End, type
 
 ### list boundaries
 
-1. `sel-493` **stops past the first item** (browser; gap)
+1. `sel-493` **stops past the first item** (browser)
    Ours wraps from the last option to the first (`withWrap()`).
 2. `sel-494` **stops past the last item** (browser; gap)
    Ours wraps from the last option to the first (`withWrap()`).
 3. `sel-495` **scrolls the first item into view when wrapping past the last item** (browser; not applicable)
    Not applicable: the suite runs this only for a list that wraps; Base UI's select stops at the ends.
-4. `sel-496` **keeps a single item reachable** (browser; gap)
+4. `sel-496` **keeps a single item reachable** (browser)
 5. `sel-497` **opens and handles keys without losing focus when the list is empty** (browser; gap)
 6. `sel-498` **does not activate anything when every item is disabled** (browser; gap)
 
