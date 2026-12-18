@@ -125,7 +125,6 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 	private readonly _state = signal<BrnPopoverState>(initialBrnPopoverState(false, brnDefaultContext(false)));
 	private _settled = false;
 	public readonly behavior = new BrnPopoverBehaviors();
-	public readonly keepMountedChanged = (): BrnPopoverDecision => this.send(brnKeepInput(this));
 
 	private readonly _settings = brnSettingSignals(this._config, this._overrides, this);
 
@@ -217,6 +216,8 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 		},
 		unmount: () => this.send({ type: 'program-unmount' }),
 	};
+
+	public readonly keepMountedChanged = (): BrnPopoverDecision => this.send(brnKeepInput(this));
 
 	ngOnChanges(changes: SimpleChanges<BrnPopover>): void {
 		brnCheckPopoverInputs(changes.handle);
