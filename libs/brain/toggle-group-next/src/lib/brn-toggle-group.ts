@@ -115,7 +115,7 @@ export class BrnToggleGroup<T = unknown> implements BrnToggleGroupRef, OnChanges
 
 	public readonly governor: BrnFormControlGovernor<readonly T[]> = {
 		governance: computed(() => BRN_FORM_CONTROL_OWN),
-		propose: (_value, _cause, settle) => {
+		propose: (_value, _reason, _cause, settle) => {
 			settle(false);
 		},
 		valueChanged: () => undefined,
@@ -183,7 +183,7 @@ export class BrnToggleGroup<T = unknown> implements BrnToggleGroupRef, OnChanges
 				return;
 			}
 			case 'propose-value': {
-				this._control.propose(command.value, command.cause, command.settle);
+				this._control.propose(command.value, 'none', command.cause, command.settle);
 				return;
 			}
 			case 'settle-item': {

@@ -3,6 +3,7 @@ import { brnProgram } from '@spartan-ng/brain/core';
 import {
 	BRN_FORM_CONTROL,
 	BRN_FORM_CONTROL_OWN,
+	type BrnFormControlChangeReason,
 	type BrnFormControlGovernor,
 	type BrnFormControlMemberInput,
 	type BrnFormControlMembers,
@@ -70,7 +71,12 @@ export class BrnRadioGroupProgram implements BrnFormControlGovernor<unknown>, Br
 		return radio === null ? null : this._document.getElementById(untracked(radio.buttonId));
 	}
 
-	public propose(_value: unknown, _cause: Event, settle: BrnFormControlSettle): void {
+	public propose(
+		_value: unknown,
+		_reason: BrnFormControlChangeReason,
+		_cause: Event,
+		settle: BrnFormControlSettle,
+	): void {
 		settle(false);
 	}
 
@@ -85,7 +91,7 @@ export class BrnRadioGroupProgram implements BrnFormControlGovernor<unknown>, Br
 	private _run(command: BrnRadioGroupProgramCommand): void {
 		switch (command.type) {
 			case 'propose-change': {
-				this._control.propose(command.value, command.cause);
+				this._control.propose(command.value, 'none', command.cause);
 				return;
 			}
 			case 'report-focus-lost': {

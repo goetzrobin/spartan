@@ -1,8 +1,8 @@
+import type { BrnOpenHighlight } from '@spartan-ng/brain/core';
 import type {
 	BrnSelectContext,
 	BrnSelectEntry,
 	BrnSelectLive,
-	BrnSelectOpening,
 	BrnSelectScrollDirection,
 	BrnSelectState,
 	BrnSelectedValue,
@@ -41,7 +41,7 @@ export function brnSelectAnchor<Key, Value>(
 }
 
 export type BrnSelectOpenAnchor<Key> =
-	{ readonly kind: 'item'; readonly key: Key } | { readonly kind: BrnSelectOpening };
+	{ readonly kind: 'item'; readonly key: Key } | { readonly kind: BrnOpenHighlight };
 
 export function brnSelectOpenAnchor<Key, Value>(
 	state: BrnSelectLive<Key, Value>,

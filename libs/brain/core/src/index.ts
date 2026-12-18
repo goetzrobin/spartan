@@ -21,6 +21,7 @@ export * from './helpers/inject-element-size';
 export * from './helpers/menu-align';
 export * from './helpers/modifier-key';
 export * from './helpers/native-button-type';
+export * from './helpers/open-highlight';
 export * from './helpers/optional';
 export * from './helpers/optional-boolean';
 export * from './helpers/orientation';

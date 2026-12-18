@@ -149,7 +149,7 @@ describe('popupListConformanceTests: select', () => {
 			await expectFocusOnItem(fixture, 5);
 		});
 
-		it('activates the hovered item with Enter', async () => {
+		it('activates the hovered item with Enter [sel-462]', async () => {
 			const fixture = render();
 			await openWithMouse(fixture);
 			await userEvent.hover(options()[6] as HTMLElement);
@@ -158,6 +158,7 @@ describe('popupListConformanceTests: select', () => {
 			await userEvent.keyboard('{Enter}');
 
 			await waitForClosed(fixture);
+			expect(fixture.componentInstance.activated).toEqual([ITEMS[6]]);
 			expect(fixture.componentInstance.changes).toEqual([ITEMS[6]]);
 		});
 
@@ -302,6 +303,22 @@ describe('popupListConformanceTests: select', () => {
 	});
 
 	describe('keyboard', () => {
+		it.each(['{Enter}', ' '])('activates the highlighted item once with %s [sel-483]', async (key) => {
+			const fixture = render();
+			const start = await openWithKeyboard(fixture);
+			await userEvent.keyboard('{ArrowDown}');
+			await expectFocusOnItem(fixture, start + 1);
+
+			await userEvent.keyboard(key);
+
+			await waitForClosed(fixture);
+			expect(fixture.componentInstance.activated).toEqual([ITEMS[start + 1]]);
+			expect(fixture.componentInstance.changes).toEqual([ITEMS[start + 1]]);
+			await until(fixture, () => {
+				expect(document.activeElement).toBe(get('trigger'));
+			});
+		});
+
 		it('moves the highlight one item at a time with the arrow keys [sel-481]', async () => {
 			const fixture = render();
 			const start = await openWithKeyboard(fixture);
@@ -363,7 +380,7 @@ describe('popupListConformanceTests: select', () => {
 			await expectHighlight(fixture, ITEMS.length - 1);
 		});
 
-		it('keeps a single item reachable', async () => {
+		it('keeps a single item reachable [sel-496]', async () => {
 			const fixture = render((host) => host.items.set([ITEMS[0] ?? '']));
 			await openWithKeyboard(fixture);
 
@@ -372,7 +389,7 @@ describe('popupListConformanceTests: select', () => {
 
 			await userEvent.keyboard('{Enter}');
 			await waitForClosed(fixture);
-			expect(fixture.componentInstance.changes).toEqual([ITEMS[0]]);
+			expect(fixture.componentInstance.activated).toEqual([ITEMS[0]]);
 		});
 	});
 

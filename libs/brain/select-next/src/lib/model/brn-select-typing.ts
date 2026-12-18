@@ -2,15 +2,13 @@ import { brnSelectAnchor } from './brn-select-derived';
 import {
 	type BrnSelectCommand,
 	type BrnSelectContext,
-	type BrnSelectEvent,
+	type BrnSelectKeyPress,
 	type BrnSelectLive,
 	type BrnSelectStep,
 	brnSelectIgnored,
 	brnSelectStepped,
 } from './brn-select-model';
 import { brnSelectFirstSelected } from './brn-select-selection';
-
-type Typed<Key, Value> = Extract<BrnSelectEvent<Key, Value>, { readonly type: 'typed' }>;
 
 function indexOf<Key, Value>(state: BrnSelectLive<Key, Value>, key: Key | null): number {
 	return key === null ? -1 : state.entries.findIndex((entry) => entry.key === key);
@@ -41,7 +39,11 @@ export function brnSelectTypeaheadStart<Key, Value>(
 	return selected === -1 ? indexOf(state, highlighted) : selected;
 }
 
-function matched<Key, Value>(state: BrnSelectLive<Key, Value>, index: number): readonly BrnSelectCommand<Key, Value>[] {
+function matched<Key, Value, Cause>(
+	state: BrnSelectLive<Key, Value>,
+	index: number,
+	cause: Cause,
+): readonly BrnSelectCommand<Key, Value, Cause>[] {
 	const entry = state.entries[index];
 	if (entry === undefined) return [];
 	switch (state.kind) {
@@ -50,28 +52,45 @@ function matched<Key, Value>(state: BrnSelectLive<Key, Value>, index: number): r
 		}
 		case 'closed':
 		case 'closing': {
-			return [{ type: 'propose-change', value: { kind: 'single', value: entry.value }, cause: 'none', toggled: null }];
+			const value = { kind: 'single', value: entry.value } as const;
+			return [{ type: 'propose-change', value, reason: 'none', cause, toggled: null }];
 		}
 	}
 }
 
-export function brnSelectTyped<Key, Value>(
+export function brnSelectTypingAt<Key, Value>(
 	state: BrnSelectLive<Key, Value>,
-	event: Typed<Key, Value>,
+	at: number,
 	context: BrnSelectContext<Value>,
-): BrnSelectStep<Key, Value> {
+): boolean {
+	return context.typeahead.typing(state.typeahead, at);
+}
+
+export function brnSelectTyped<Key, Value, Cause>(
+	state: BrnSelectLive<Key, Value>,
+	press: BrnSelectKeyPress<Key>,
+	cause: Cause,
+	context: BrnSelectContext<Value>,
+): BrnSelectStep<Key, Value, Cause> {
 	if (!brnSelectTypeaheadEnabled(state, context)) return brnSelectIgnored(state);
-	const typing = context.typeahead.typing(state.typeahead, event.at);
+	const typing = brnSelectTypingAt(state, press.at, context);
 	const labels = state.entries.map((entry) => (entry.disabled ? null : entry.label));
 	const step = context.typeahead.step(
 		state.typeahead,
-		event.key,
-		event.at,
+		press.key,
+		press.at,
 		labels,
-		brnSelectTypeaheadStart(state, event.highlighted, context),
+		brnSelectTypeaheadStart(state, press.highlighted, context),
 	);
-	const handled = event.key === ' ' ? typing : state.kind === 'open';
-	return brnSelectStepped({ ...state, typeahead: step.state }, matched(state, step.match), handled);
+	const handled = press.key === ' ' ? typing : state.kind === 'open';
+	const stops = handled && press.on.kind !== 'trigger';
+	return brnSelectStepped(
+		{ ...state, typeahead: step.state },
+		matched(state, step.match, cause),
+		handled,
+		'none',
+		stops,
+	);
 }
 
 export function brnSelectTypeaheadWithoutSelection<Key, Value>(

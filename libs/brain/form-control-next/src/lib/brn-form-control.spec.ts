@@ -7,6 +7,7 @@ import {
 	BRN_FORM_CONTROL_GOVERNOR,
 	BrnFormControl,
 	type BrnFormControlChangeDetails,
+	type BrnFormControlChangeReason,
 	type BrnFormControlGovernor,
 	BrnFormControlInput,
 	type BrnFormControlRef,
@@ -40,10 +41,15 @@ import {
 		'[attr.data-disabled]': 'control.disabled() ? "" : null',
 	},
 	template: `
-		<button type="button" data-testid="yes" [id]="control.controlId()" (click)="control.propose('yes', $event)">
+		<button
+			type="button"
+			data-testid="yes"
+			[id]="control.controlId()"
+			(click)="control.propose('yes', 'input-change', $event)"
+		>
 			{{ control.value() }}
 		</button>
-		<button type="button" data-testid="no" (click)="control.propose('no', $event)">no</button>
+		<button type="button" data-testid="no" (click)="control.propose('no', 'keyboard', $event)">no</button>
 		<input brnFormControlInput type="text" data-testid="native" [value]="control.value()" />
 	`,
 })
@@ -56,7 +62,7 @@ const imports = [TestChoice];
 const governorValue = signal('start');
 const governorLocked = signal(false);
 const governorTakes = signal(true);
-const governorAsked: (readonly [string, string | null])[] = [];
+const governorAsked: (readonly [string, BrnFormControlChangeReason, string | null])[] = [];
 const governorTold: string[] = [];
 
 @Component({
@@ -72,8 +78,13 @@ const governorTold: string[] = [];
 			provide: BRN_FORM_CONTROL_GOVERNOR,
 			useValue: {
 				governance: computed(() => ({ kind: 'governed', value: governorValue(), locked: governorLocked() })),
-				propose: (value: string, cause: Event | null, settle: (taken: boolean) => void) => {
-					governorAsked.push([value, cause === null ? null : cause.type]);
+				propose: (
+					value: string,
+					reason: BrnFormControlChangeReason,
+					cause: Event | null,
+					settle: (taken: boolean) => void,
+				) => {
+					governorAsked.push([value, reason, cause === null ? null : cause.type]);
 					settle(governorTakes());
 				},
 				valueChanged: (value: string) => {
@@ -91,7 +102,7 @@ const governorTold: string[] = [];
 	],
 	host: { '[attr.data-disabled]': 'control.disabled() ? "" : null' },
 	template: `
-		<button type="button" (click)="control.propose('yes', $event)">{{ control.value() }}</button>
+		<button type="button" (click)="control.propose('yes', 'input-paste', $event)">{{ control.value() }}</button>
 	`,
 })
 class TestGoverned {
@@ -123,7 +134,7 @@ describe('BrnFormControl', () => {
 			);
 			fireEvent.click(screen.getByRole('button'));
 			expect(order).toEqual(['details yes']);
-			expect(governorAsked).toEqual([['yes', 'click']]);
+			expect(governorAsked).toEqual([['yes', 'input-paste', 'click']]);
 		});
 
 		it('shows the value of its governor, whatever its own input says', async () => {
@@ -142,7 +153,7 @@ describe('BrnFormControl', () => {
 			);
 			fireEvent.click(screen.getByRole('button'));
 			expect(order).toEqual(['details yes', 'change yes']);
-			expect(governorAsked).toEqual([['yes', 'click']]);
+			expect(governorAsked).toEqual([['yes', 'input-paste', 'click']]);
 			expect(screen.getByRole('button')).toHaveTextContent('start');
 		});
 
@@ -246,7 +257,7 @@ describe('BrnFormControl', () => {
 			expect(valueChange).not.toHaveBeenCalled();
 		});
 
-		it('gives the details the value, the DOM event and a cancel that stops the change', async () => {
+		it('gives the details the value, the reason, the DOM event and a cancel that stops the change', async () => {
 			const valueChange = vi.fn();
 			const seen: BrnFormControlChangeDetails<string>[] = [];
 			const details = (change: BrnFormControlChangeDetails<string>) => {
@@ -260,7 +271,7 @@ describe('BrnFormControl', () => {
 			fireEvent.click(screen.getByTestId('yes'));
 			expect(seen).toHaveLength(1);
 			expect(seen[0]?.value).toBe('yes');
-			expect(seen[0]?.reason).toBe('none');
+			expect(seen[0]?.reason).toBe('input-change');
 			expect(seen[0]?.event).toBeInstanceOf(MouseEvent);
 			expect(valueChange).not.toHaveBeenCalled();
 			expect(screen.getByTestId('yes')).toHaveTextContent('');
@@ -279,7 +290,7 @@ describe('BrnFormControl', () => {
 						order,
 						details: (change: BrnFormControlChangeDetails<string>) => {
 							order.push(`details ${change.value}`);
-							if (change.value === 'yes') control().propose('no', null);
+							if (change.value === 'yes') control().propose('no', 'none', null);
 						},
 					},
 				},
@@ -319,8 +330,10 @@ describe('BrnFormControl', () => {
 			const control = view.fixture.debugElement
 				.query((node) => node.name === 'brn-test-choice')
 				.injector.get(BRN_FORM_CONTROL);
-			control.propose('no', null);
-			expect(seen.map((change) => [change.value, change.reason, change.event.type])).toEqual([['no', 'none', 'brn']]);
+			control.propose('no', 'keyboard', null);
+			expect(seen.map((change) => [change.value, change.reason, change.event.type])).toEqual([
+				['no', 'keyboard', 'brn'],
+			]);
 		});
 
 		it('ignores a cancel that is called after the change was applied', async () => {

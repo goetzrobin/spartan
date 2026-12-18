@@ -1,42 +1,26 @@
-import {
-	DestroyRef,
-	Injectable,
-	InjectionToken,
-	NgZone,
-	type Provider,
-	computed,
-	inject,
-	untracked,
-} from '@angular/core';
-import {
-	type BrnHighlightReason,
-	type BrnPressInput,
-	BrnTimeExecutor,
-	brnMs,
-	brnProgram,
-	brnPx,
-} from '@spartan-ng/brain/core';
+import { DestroyRef, Injectable, NgZone, type Provider, computed, inject, untracked } from '@angular/core';
+import { type BrnPressInput, BrnTimeExecutor, brnMs, brnProgram, brnPx } from '@spartan-ng/brain/core';
 import { type BrnFilterContext, BrnFilterProgram } from '@spartan-ng/brain/filter-next';
 import {
 	BRN_FORM_CONTROL,
 	BRN_FORM_CONTROL_OWN,
+	type BrnFormControlChangeReason,
 	type BrnFormControlGovernor,
 	type BrnFormControlSettle,
 } from '@spartan-ng/brain/form-control-next';
 import { BrnPopover, type BrnPopoverAnnouncement } from '@spartan-ng/brain/popover-next';
-import {
-	type BrnSelectItemEquality,
-	type BrnSelectItemToString,
-	type BrnSelectItems,
-	brnSelectStringLabel,
-	brnSelectStringValue,
-} from './brn-select-labels';
+import { brnSelectStringLabel, brnSelectStringValue, brnSelectValues } from './brn-select-labels';
+import { BRN_SELECT_OPTIONS, type BrnSelectOptions } from './brn-select-options';
 import {
 	type BrnSelectItemRef,
+	type BrnSelectProgramCommand,
+	type BrnSelectProgramEvent,
 	type BrnSelectRunTarget,
 	type BrnSelectTimeCommand,
 	brnRunSelectCommand,
 	brnRunSelectListCommand,
+	brnSelectEntryOf,
+	brnSelectInDocumentOrder,
 	brnSelectTimeEnded,
 } from './brn-select-runner';
 import { BRN_SELECT_TYPEAHEAD } from './brn-select-typeahead';
@@ -48,10 +32,8 @@ import {
 	brnSelectShowsPlaceholder,
 } from './model/brn-select-derived';
 import {
-	type BrnSelectCommand,
+	BRN_SELECT_IGNORED,
 	type BrnSelectContext,
-	type BrnSelectEntry,
-	type BrnSelectEvent,
 	type BrnSelectResult,
 	type BrnSelectScrollDirection,
 	type BrnSelectState,
@@ -60,22 +42,10 @@ import {
 } from './model/brn-select-model';
 import { nextBrnSelectState } from './model/brn-select-steps';
 
-export interface BrnSelectOptions {
-	highlightItemOnHover(): boolean;
-	isItemEqualToValue(): BrnSelectItemEquality | undefined;
-	itemToStringLabel(): BrnSelectItemToString | undefined;
-	itemToStringValue(): BrnSelectItemToString | undefined;
-	items(): BrnSelectItems | undefined;
-	itemHighlighted(value: unknown, index: number, reason: BrnHighlightReason): void;
-}
-
-export const BRN_SELECT_OPTIONS = new InjectionToken<BrnSelectOptions>('BrnSelectOptions');
-
 type Item = BrnSelectItemRef;
 type State = BrnSelectState<Item, unknown>;
-type Event = BrnSelectEvent<Item, unknown>;
+type Event = BrnSelectProgramEvent;
 
-const NOT_STEPPED: BrnSelectResult = { handled: false, closes: false, decision: 'ignored' };
 const LIST_CONTEXT: Omit<BrnFilterContext, 'highlightItemOnHover'> = {
 	autoHighlight: false,
 	keepHighlight: false,
@@ -85,14 +55,6 @@ const LIST_CONTEXT: Omit<BrnFilterContext, 'highlightItemOnHover'> = {
 	direction: 'ltr',
 	limit: null,
 };
-
-function inDocumentOrder(a: Item, b: Item): number {
-	return a.element.compareDocumentPosition(b.element) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1;
-}
-
-function entryOf(item: Item): BrnSelectEntry<Item, unknown> {
-	return { key: item, value: item.value(), label: item.label(), disabled: item.disabled() };
-}
 
 @Injectable()
 export class BrnSelectStore implements BrnFormControlGovernor<unknown> {
@@ -113,11 +75,14 @@ export class BrnSelectStore implements BrnFormControlGovernor<unknown> {
 		trigger: () => this.popover.parts.triggerElements()[0] ?? null,
 		arrowHeight: () => 0,
 		items: () => this.items(),
-		propose: (value) => {
-			this.control.propose(value.kind === 'single' ? value.value : value.values, null);
+		propose: (value, cause) => {
+			this.control.propose(value.kind === 'single' ? value.value : value.values, 'none', cause);
 		},
 		highlight: (key, reason) => {
 			this.list.highlight(key, reason);
+		},
+		move: (move) => {
+			this.list.move(move);
 		},
 		highlighted: (key, index, reason) => {
 			this._options.itemHighlighted(key?.value(), index, reason);
@@ -126,7 +91,7 @@ export class BrnSelectStore implements BrnFormControlGovernor<unknown> {
 			this.send(event);
 		},
 	};
-	private readonly _program = brnProgram<State, Event, BrnSelectCommand<Item, unknown>, BrnSelectResult>({
+	private readonly _program = brnProgram<State, Event, BrnSelectProgramCommand, BrnSelectResult>({
 		initial: brnInitialSelectState<Item, unknown>({ kind: 'single', value: null }, BRN_SELECT_TYPEAHEAD.idle),
 		update: (state, event) => nextBrnSelectState(state, event, this.context()),
 		run: (command) => {
@@ -147,6 +112,11 @@ export class BrnSelectStore implements BrnFormControlGovernor<unknown> {
 		const list = this.list.state();
 		return list.kind === 'open' && list.highlight.kind === 'item' ? list.highlight.key : null;
 	});
+	public readonly multiple = computed(() => {
+		const state = this._program.state();
+		return state.kind !== 'destroyed' && state.value.kind === 'multiple';
+	});
+	public readonly selectedValues = computed(() => brnSelectValues(this.control.value()));
 	public readonly placeholder = computed(() => brnSelectShowsPlaceholder(this._program.state(), this.context()));
 	public readonly openInput = computed<BrnPressInput | null>(() => {
 		const state = this.popover.api.state();
@@ -169,7 +139,7 @@ export class BrnSelectStore implements BrnFormControlGovernor<unknown> {
 
 	public send(event: Event): BrnSelectResult {
 		const outcome = this._program.send(event);
-		return outcome.kind === 'stepped' ? outcome.result : NOT_STEPPED;
+		return outcome.kind === 'stepped' ? outcome.result : BRN_SELECT_IGNORED;
 	}
 
 	public context(): BrnSelectContext<unknown> {
@@ -226,25 +196,36 @@ export class BrnSelectStore implements BrnFormControlGovernor<unknown> {
 		this._listed(this.items());
 	}
 
-	public propose(_value: unknown, _cause: globalThis.Event, settle: BrnFormControlSettle): void {
+	public propose(
+		_value: unknown,
+		_reason: BrnFormControlChangeReason,
+		_cause: globalThis.Event,
+		settle: BrnFormControlSettle,
+	): void {
 		settle(false);
 	}
 
 	public valueChanged(value: unknown): void {
-		this.send({ type: 'value-changed', value: this._valueOf(value) });
+		this.send({ type: 'value-changed', value: this._valueOf(value, untracked(this.multiple)) });
 	}
 
 	public disabledChanged(): void {
 		this.itemsChanged();
 	}
 
-	private _valueOf(value: unknown): BrnSelectedValue<unknown> {
+	public modeChanged(): void {
+		const value = untracked(this.control.value);
+		this.send({ type: 'mode-changed', value: this._valueOf(value, untracked(this._options.multiple)) });
+	}
+
+	private _valueOf(value: unknown, multiple: boolean): BrnSelectedValue<unknown> {
+		if (multiple) return { kind: 'multiple', values: brnSelectValues(value) };
 		return { kind: 'single', value: value ?? null };
 	}
 
 	private _listed(items: readonly Item[]): void {
-		const sorted = [...items].sort(inDocumentOrder);
-		this.send({ type: 'items-changed', entries: sorted.map(entryOf) });
+		const sorted = [...items].sort(brnSelectInDocumentOrder);
+		this.send({ type: 'items-changed', entries: sorted.map(brnSelectEntryOf) });
 		this.list.listed(
 			sorted.map((item) => ({
 				key: item,
