@@ -97,8 +97,10 @@ describe('BrnSliderRoot (Base UI)', () => {
 			const slider = thumbInput();
 			slider.focus();
 			expect(slider).toHaveFocus();
+			const blurSpy = vi.spyOn(slider, 'blur');
 			host.disabled.set(true);
 			await update();
+			expect(blurSpy).toHaveBeenCalled();
 			expect(slider).not.toHaveFocus();
 		});
 
@@ -113,9 +115,13 @@ describe('BrnSliderRoot (Base UI)', () => {
 			host.disabled.set(true);
 			await update();
 			expect(slider).not.toHaveFocus();
+			expect(control).not.toHaveAttribute('data-dragging');
 			pointer('pointermove', control, x(30), touch);
 			await update();
 			expect(slider).toHaveAttribute('aria-valuenow', '21');
+			pointer('pointerup', control, x(30), touch);
+			await update();
+			expect(host.commits).toEqual([]);
 		});
 
 		it('should not respond to drag events if disabled [sld-41]', async () => {

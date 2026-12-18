@@ -12,7 +12,13 @@ import {
 	brnSliderRoundToStep,
 	brnSliderStepped,
 } from './brn-slider-numbers';
-import { brnSliderMoved, brnSliderPointerSettled, brnSliderPressed, brnSliderReleased } from './brn-slider-pointer';
+import {
+	brnSliderDisabled,
+	brnSliderMoved,
+	brnSliderPointerSettled,
+	brnSliderPressed,
+	brnSliderReleased,
+} from './brn-slider-pointer';
 import { BRN_SLIDER_ACCEPTED, brnSliderIgnored } from './brn-slider-results';
 
 type Live = Extract<BrnSliderState, { readonly kind: 'live' }>;
@@ -182,6 +188,9 @@ function live<Cause>(state: Live, event: BrnSliderEvent<Cause>, context: BrnSlid
 		case 'thumb-disabled-changed': {
 			if (!event.disabled || state.active !== event.index) return brnSliderIgnored(state);
 			return { state: { ...state, active: null }, commands: [{ type: 'release-focus' }], result: BRN_SLIDER_ACCEPTED };
+		}
+		case 'disabled-changed': {
+			return brnSliderDisabled(state, event.disabled);
 		}
 		case 'thumb-blurred': {
 			if (state.active === null) return brnSliderIgnored(state);

@@ -24,8 +24,12 @@ import {
 	type BrnUnset,
 } from '@spartan-ng/brain/core';
 import {
+	BRN_FORM_CONTROL_GOVERNOR,
 	BRN_FORM_CONTROL_MEMBERS,
+	BRN_FORM_CONTROL_OWN,
 	BrnFormControl,
+	type BrnFormControlGovernor,
+	type BrnFormControlSettle,
 	type BrnFormControlMemberInput,
 	type BrnFormControlMembers,
 	brnFormControlMemberTarget,
@@ -72,6 +76,7 @@ import {
 		provideBrnFormControl(BRN_SLIDER_CONTROL_OPTIONS),
 		{ provide: BRN_SLIDER, useExisting: forwardRef(() => BrnSliderRoot) },
 		{ provide: BRN_FORM_CONTROL_MEMBERS, useExisting: forwardRef(() => BrnSliderRoot) },
+		{ provide: BRN_FORM_CONTROL_GOVERNOR, useExisting: forwardRef(() => BrnSliderRoot) },
 	],
 	hostDirectives: [
 		{
@@ -98,7 +103,9 @@ import {
 		'[attr.data-invalid]': 'marks().invalid',
 	},
 })
-export class BrnSliderRoot implements BrnSliderRef, BrnFormControlMembers, OnChanges {
+export class BrnSliderRoot
+	implements BrnSliderRef, BrnFormControlMembers, BrnFormControlGovernor<BrnSliderNumericValue | null>, OnChanges
+{
 	private readonly _control = inject<BrnFormControl<BrnSliderNumericValue | null>>(BrnFormControl, { self: true });
 	private readonly _providedDirection = inject(BRN_TEXT_DIRECTION, { optional: true });
 	private readonly _server = isPlatformServer(inject(PLATFORM_ID));
@@ -175,6 +182,7 @@ export class BrnSliderRoot implements BrnSliderRef, BrnFormControlMembers, OnCha
 
 	protected readonly _teardown = inject(DestroyRef).onDestroy(() => this._program.send({ type: 'destroyed' }));
 
+	public readonly governance = computed(() => BRN_FORM_CONTROL_OWN);
 	public readonly state = this._program.state;
 	public readonly send = this._program.send;
 	public readonly value = this._control.value;
@@ -230,6 +238,18 @@ export class BrnSliderRoot implements BrnSliderRef, BrnFormControlMembers, OnCha
 	ngOnChanges(changes: SimpleChanges<BrnSliderRoot>): void {
 		if (changes.min === undefined && changes.max === undefined) return;
 		if (isDevMode() && this.settings.max() <= this.settings.min()) console.warn(BRN_SLIDER_EMPTY_RANGE);
+	}
+
+	public propose(_value: BrnSliderNumericValue | null, _cause: Event, settle: BrnFormControlSettle): void {
+		settle(false);
+	}
+
+	public valueChanged(): void {
+		return;
+	}
+
+	public disabledChanged(disabled: boolean): void {
+		this._program.send({ type: 'disabled-changed', disabled });
 	}
 
 	public direction(): BrnTextDirection {

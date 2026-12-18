@@ -125,6 +125,8 @@ export const BRN_SLIDER_TABLE_COLUMNS = {
 	},
 	'thumb-input-changed': { type: 'thumb-input-changed', cause: 'input', index: 0, value: 25 },
 	'thumb-disabled-changed': { type: 'thumb-disabled-changed', index: 0, disabled: true },
+	'disabled-changed': { type: 'disabled-changed', disabled: true },
+	'disabled-changed/enabled': { type: 'disabled-changed', disabled: false },
 	'thumb-focused': { type: 'thumb-focused', index: 1 },
 	'thumb-blurred': { type: 'thumb-blurred', index: 0 },
 	'change-cancelled': { type: 'change-cancelled', ask: 1 },

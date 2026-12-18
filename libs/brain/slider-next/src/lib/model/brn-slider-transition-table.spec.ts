@@ -32,6 +32,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'thumb-input-changed':
 			'live/asking | accepted | [{"type":"ask-change","cause":"input","ask":1,"value":[25,60],"reason":"input-change","thumbIndex":0,"swapped":false}]',
 		'thumb-disabled-changed': 'live | ignored | []',
+		'disabled-changed': 'live | ignored | []',
+		'disabled-changed/enabled': 'live | ignored | []',
 		'thumb-focused': 'live | accepted | []',
 		'thumb-blurred': 'live | ignored | []',
 		'change-cancelled': 'live | ignored | []',
@@ -61,6 +63,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'thumb-input-changed':
 			'live/asking | accepted | [{"type":"ask-change","cause":"input","ask":2,"value":[25,60],"reason":"input-change","thumbIndex":0,"swapped":false}]',
 		'thumb-disabled-changed': 'live/asking | ignored | []',
+		'disabled-changed': 'live/asking | accepted | [{"type":"blur-thumb","index":1}]',
+		'disabled-changed/enabled': 'live/asking | ignored | []',
 		'thumb-focused': 'live/asking | ignored | []',
 		'thumb-blurred': 'live/asking | accepted | []',
 		'change-cancelled': 'live/asking | accepted | []',
@@ -94,6 +98,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'thumb-input-changed':
 			'live/pressed/asking | accepted | [{"type":"ask-change","cause":"input","ask":1,"value":[25,60],"reason":"input-change","thumbIndex":0,"swapped":false}]',
 		'thumb-disabled-changed': 'live/pressed | accepted | [{"type":"release-focus"}]',
+		'disabled-changed': 'live | accepted | [{"type":"release-pointer","pointerId":1},{"type":"blur-thumb","index":0}]',
+		'disabled-changed/enabled': 'live/pressed | ignored | []',
 		'thumb-focused': 'live/pressed | accepted | []',
 		'thumb-blurred': 'live/pressed | accepted | []',
 		'change-cancelled': 'live/pressed | ignored | []',
@@ -119,6 +125,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'thumb-key-pressed/pointer-focus': 'destroyed | ignored | []',
 		'thumb-input-changed': 'destroyed | ignored | []',
 		'thumb-disabled-changed': 'destroyed | ignored | []',
+		'disabled-changed': 'destroyed | ignored | []',
+		'disabled-changed/enabled': 'destroyed | ignored | []',
 		'thumb-focused': 'destroyed | ignored | []',
 		'thumb-blurred': 'destroyed | ignored | []',
 		'change-cancelled': 'destroyed | ignored | []',

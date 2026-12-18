@@ -125,7 +125,7 @@ export function brnSliderReleased<Cause>(
 ): BrnSliderStep<Cause> {
 	const gesture = state.gesture;
 	if (gesture.kind === 'idle' || gesture.pointerId !== pointerId) return brnSliderIgnored(state);
-	const applied = gesture.applied;
+	const applied = context.disabled ? null : gesture.applied;
 	const complete = applied !== null && (typeof applied === 'number' || applied.length === context.values.length);
 	const commit: readonly BrnSliderCommand<Cause>[] =
 		applied !== null && complete ? [{ type: 'commit-change', value: applied, cause, reason: gesture.reason }] : [];
@@ -173,4 +173,16 @@ export function brnSliderPointerSettled<Cause>(
 		? [{ type: 'focus-thumb', index: event.thumbIndex, visible: false }]
 		: [];
 	return { state: { ...state, gesture: next }, commands: focus, result: BRN_SLIDER_ACCEPTED };
+}
+
+export function brnSliderDisabled<Cause>(state: Live, disabled: boolean): BrnSliderStep<Cause> {
+	if (!disabled || (state.gesture.kind === 'idle' && state.active === null)) return brnSliderIgnored(state);
+	const release: readonly BrnSliderCommand<Cause>[] =
+		state.gesture.kind === 'pressed' ? [{ type: 'release-pointer', pointerId: state.gesture.pointerId }] : [];
+	const blur: readonly BrnSliderCommand<Cause>[] = state.active === null ? [] : [{ type: 'blur-thumb', index: state.active }];
+	return {
+		state: { ...state, active: null, gesture: BRN_SLIDER_IDLE },
+		commands: [...release, ...blur],
+		result: BRN_SLIDER_ACCEPTED,
+	};
 }

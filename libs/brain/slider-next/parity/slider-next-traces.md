@@ -34,9 +34,10 @@ canceled). The value itself is the form control's, passed in the context, so no 
 directives observe (`control-pressed`, `pointer-moved`, `pointer-released`, `pointer-cancelled`, `thumb-key-pressed`,
 `thumb-input-changed`, `thumb-focused`, `thumb-blurred`, `thumb-disabled-changed`, `thumb-registered`,
 `thumb-unregistered`, `thumb-resized`, `control-resized`, `label-registered`, `label-unregistered`, `label-clicked`,
-`change-cancelled`, `change-answered`, `change-settled`, `destroyed`); `BrnSliderOutsideEvent` is `never`. Commands ask
+`disabled-changed` (the form control's disabled relay: the slider root is its governor), `change-cancelled`,
+`change-answered`, `change-settled`, `destroyed`); `BrnSliderOutsideEvent` is `never`. Commands ask
 before a change, propose a change to the form control,
-commit, focus or refocus a thumb, release the field focus, capture or release the pointer, and prevent a default or stop
+commit, focus, refocus or blur a thumb, release the field focus, capture or release the pointer, and prevent a default or stop
 a propagation. `model/brn-slider-transition-table.spec.ts` has one outcome for every state and event pair, and
 `model/brn-slider-numbers.spec.ts` ports Base UI's rounding, push and collision helper tests.
 

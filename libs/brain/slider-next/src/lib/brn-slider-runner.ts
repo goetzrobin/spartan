@@ -97,6 +97,11 @@ export function brnRunSliderCommand(command: BrnSliderCommand<Event>, context: B
 			refocus(id === null ? null : context.lookup(id));
 			return;
 		}
+		case 'blur-thumb': {
+			const id = context.inputId(command.index);
+			if (id !== null) context.lookup(id)?.blur();
+			return;
+		}
 		case 'release-focus': {
 			context.control.focusLost();
 			return;

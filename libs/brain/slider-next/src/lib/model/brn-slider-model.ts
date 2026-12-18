@@ -105,6 +105,7 @@ export type BrnSliderEvent<Cause> =
 	  }
 	| { readonly type: 'thumb-input-changed'; readonly cause: Cause; readonly index: number; readonly value: number }
 	| { readonly type: 'thumb-disabled-changed'; readonly index: number; readonly disabled: boolean }
+	| { readonly type: 'disabled-changed'; readonly disabled: boolean }
 	| { readonly type: 'thumb-focused'; readonly index: number }
 	| { readonly type: 'thumb-blurred'; readonly index: number }
 	| { readonly type: 'change-cancelled'; readonly ask: number }
@@ -125,6 +126,7 @@ export type BrnSliderCommand<Cause> =
 	  }
 	| { readonly type: 'focus-thumb'; readonly index: number; readonly visible: boolean }
 	| { readonly type: 'refocus-thumb'; readonly index: number }
+	| { readonly type: 'blur-thumb'; readonly index: number }
 	| { readonly type: 'release-focus' }
 	| { readonly type: 'prevent-default'; readonly cause: Cause }
 	| { readonly type: 'stop-propagation'; readonly cause: Cause }
