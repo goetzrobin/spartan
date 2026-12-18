@@ -1,0 +1,121 @@
+import type { BrnSequenceMove } from '@spartan-ng/brain/core';
+import {
+	type BrnSelectContext,
+	type BrnSelectEvent,
+	type BrnSelectKeyPress,
+	type BrnSelectLive,
+	type BrnSelectStep,
+	brnSelectIgnored,
+	brnSelectStepped,
+} from './brn-select-model';
+import { brnSelectTyped, brnSelectTypingAt } from './brn-select-typing';
+
+type Live<Key, Value> = BrnSelectLive<Key, Value>;
+type Step<Key, Value, Cause> = BrnSelectStep<Key, Value, Cause>;
+type KeyPressed<Key, Value, Cause> = Extract<BrnSelectEvent<Key, Value, Cause>, { readonly type: 'key-pressed' }>;
+
+const LIST_MOVES: Readonly<Record<string, BrnSequenceMove>> = {
+	ArrowDown: 'next',
+	ArrowUp: 'previous',
+	Home: 'first',
+	End: 'last',
+};
+
+export function brnSelectIsTypeaheadKey<Key>(press: BrnSelectKeyPress<Key>): boolean {
+	return press.key.length === 1 && press.modifiers.every((modifier) => modifier === 'Shift');
+}
+
+function typeaheadKey<Key, Value, Cause>(
+	state: Live<Key, Value>,
+	press: BrnSelectKeyPress<Key>,
+	cause: Cause,
+	context: BrnSelectContext<Value>,
+): Step<Key, Value, Cause> {
+	if (!brnSelectIsTypeaheadKey(press)) return brnSelectIgnored(state);
+	return brnSelectTyped(state, press, cause, context);
+}
+
+function triggerKey<Key, Value, Cause>(
+	state: Live<Key, Value>,
+	press: BrnSelectKeyPress<Key>,
+	cause: Cause,
+	context: BrnSelectContext<Value>,
+): Step<Key, Value, Cause> {
+	if (press.key !== 'ArrowDown' && press.key !== 'ArrowUp') return typeaheadKey(state, press, cause, context);
+	switch (state.kind) {
+		case 'open': {
+			return brnSelectStepped(state, [], true);
+		}
+		case 'closed':
+		case 'closing': {
+			if (context.disabled) return brnSelectIgnored(state);
+			const opening = press.key === 'ArrowUp' ? 'last' : 'first';
+			return brnSelectStepped({ ...state, opening }, [], true, 'open');
+		}
+	}
+}
+
+function popupKey<Key, Value, Cause>(
+	state: Live<Key, Value>,
+	press: BrnSelectKeyPress<Key>,
+	cause: Cause,
+	context: BrnSelectContext<Value>,
+): Step<Key, Value, Cause> {
+	if (press.key === 'Tab') {
+		return brnSelectStepped(state, [], true, press.modifiers.includes('Shift') ? 'tab-backward' : 'tab-forward');
+	}
+	const move = LIST_MOVES[press.key];
+	switch (state.kind) {
+		case 'open': {
+			if (move === undefined) return typeaheadKey(state, press, cause, context);
+			return brnSelectStepped(state, [{ type: 'move-highlight', move }], true);
+		}
+		case 'closed':
+		case 'closing': {
+			return brnSelectIgnored(state);
+		}
+	}
+}
+
+function itemKey<Key, Value, Cause>(
+	state: Live<Key, Value>,
+	press: BrnSelectKeyPress<Key>,
+	key: Key,
+	cause: Cause,
+	context: BrnSelectContext<Value>,
+): Step<Key, Value, Cause> {
+	if (press.key !== 'Enter' && press.key !== ' ') return brnSelectIgnored(state);
+	switch (state.kind) {
+		case 'open': {
+			if (press.key === ' ' && brnSelectTypingAt(state, press.at, context)) {
+				return brnSelectTyped(state, press, cause, context);
+			}
+			const entry = state.entries.find((candidate) => candidate.key === key);
+			if (entry === undefined || entry.disabled) return brnSelectIgnored(state);
+			return brnSelectStepped(state, [], true, 'click');
+		}
+		case 'closed':
+		case 'closing': {
+			return brnSelectIgnored(state);
+		}
+	}
+}
+
+export function brnSelectKeyPressed<Key, Value, Cause>(
+	state: Live<Key, Value>,
+	event: KeyPressed<Key, Value, Cause>,
+	context: BrnSelectContext<Value>,
+): Step<Key, Value, Cause> {
+	const { press, cause } = event;
+	switch (press.on.kind) {
+		case 'trigger': {
+			return triggerKey(state, press, cause, context);
+		}
+		case 'popup': {
+			return popupKey(state, press, cause, context);
+		}
+		case 'item': {
+			return itemKey(state, press, press.on.key, cause, context);
+		}
+	}
+}

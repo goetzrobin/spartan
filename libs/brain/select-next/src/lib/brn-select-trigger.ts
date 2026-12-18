@@ -8,7 +8,7 @@ import {
 	inject,
 	input,
 } from '@angular/core';
-import { brnFocusStaysInside } from '@spartan-ng/brain/core';
+import { type BrnOpenHighlight, brnFocusStaysInside } from '@spartan-ng/brain/core';
 import {
 	BrnPopover,
 	BrnPopoverTriggerCell,
@@ -18,12 +18,8 @@ import {
 	brnPressInput,
 	toBrnTriggerId,
 } from '@spartan-ng/brain/popover-next';
+import { brnSelectKeyHandled, brnSelectKeyPress } from './brn-select-keys';
 import { BrnSelectStore } from './brn-select-store';
-import type { BrnSelectOpening } from './model/brn-select-model';
-
-function isTypeaheadKey(event: KeyboardEvent): boolean {
-	return event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey;
-}
 
 @Directive({
 	selector: 'button[brnSelectTrigger]',
@@ -90,21 +86,15 @@ export class BrnSelectTrigger implements OnInit, OnDestroy {
 	}
 
 	protected onClick(event: MouseEvent): void {
-		if (event.detail === 0) this._press('keyboard', 'activate', event, 'first');
+		if (event.detail !== 0) return;
+		this._press('keyboard', 'activate', event, 'first');
 	}
 
 	protected onKeyDown(event: KeyboardEvent): void {
-		if (this._disabled()) return;
-		if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
-			event.preventDefault();
-			if (!this._popover.isOpen()) {
-				this._press('keyboard', 'list-navigation', event, event.key === 'ArrowUp' ? 'last' : 'first');
-			}
-			return;
-		}
-		if (!isTypeaheadKey(event)) return;
-		const result = this._select.send({ type: 'typed', key: event.key, at: event.timeStamp, highlighted: null });
-		if (result.handled) event.preventDefault();
+		const press = brnSelectKeyPress(event, { kind: 'trigger' }, null);
+		const result = this._select.send({ type: 'key-pressed', press, cause: event });
+		brnSelectKeyHandled(result, event);
+		if (result.request === 'open') this._press('keyboard', 'list-navigation', event, null);
 	}
 
 	protected onFocus(): void {
@@ -118,10 +108,10 @@ export class BrnSelectTrigger implements OnInit, OnDestroy {
 		this._select.control.focusLost();
 	}
 
-	private _press(input: BrnPressInput, action: BrnPressAction, cause: Event, highlight: BrnSelectOpening): void {
+	private _press(input: BrnPressInput, action: BrnPressAction, cause: Event, opening: BrnOpenHighlight | null): void {
 		const trigger = this._cell.id();
 		if (trigger === null || this._disabled()) return;
-		this._select.send({ type: 'opening', highlight });
+		if (opening !== null) this._select.send({ type: 'opening', highlight: opening });
 		this._popover.send({ type: 'trigger-press', trigger, input, action }, cause);
 	}
 }

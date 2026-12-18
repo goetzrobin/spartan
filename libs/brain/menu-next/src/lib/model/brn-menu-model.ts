@@ -1,5 +1,5 @@
-import type { BrnMs, BrnTextDirection } from '@spartan-ng/brain/core';
-import type { BrnMenuEdge, BrnMenuItemFocusability, BrnMenuMove } from './brn-menu-navigation';
+import type { BrnMs, BrnOpenHighlight, BrnTextDirection } from '@spartan-ng/brain/core';
+import type { BrnMenuItemFocusability, BrnMenuMove } from './brn-menu-navigation';
 import type { BrnBox, BrnPoint } from './brn-menu-safe-polygon';
 import { BRN_TYPEAHEAD_IDLE, type BrnTypeaheadState, brnIsTyping } from './brn-menu-typeahead';
 
@@ -9,7 +9,7 @@ export interface BrnMenuEntry<Item> {
 	readonly label: string | null;
 }
 
-export type BrnMenuPending = BrnMenuEdge | 'none';
+export type BrnMenuPending = BrnOpenHighlight;
 
 export type BrnMenuGrace<Item> =
 	| { readonly kind: 'none' }

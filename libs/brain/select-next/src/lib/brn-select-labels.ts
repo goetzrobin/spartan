@@ -47,3 +47,26 @@ export function brnSelectValueLabel(
 	if (isRecord(value) && typeof value['label'] === 'string') return value['label'];
 	return listed(items, value) ?? brnSelectStringLabel(value, undefined);
 }
+
+export function brnSelectValues(value: unknown): readonly unknown[] {
+	return Array.isArray(value) ? value : [];
+}
+
+export function brnSelectSameValue(a: unknown, b: unknown): boolean {
+	if (Object.is(a, b)) return true;
+	if (!Array.isArray(a) || !Array.isArray(b) || a.length !== b.length) return false;
+	return a.every((item, index) => Object.is(item, b[index]));
+}
+
+export function brnSelectFilled(value: unknown): boolean {
+	if (value === null || value === undefined) return false;
+	return !Array.isArray(value) || value.length > 0;
+}
+
+export function brnSelectValueLabels(
+	values: readonly unknown[],
+	items: BrnSelectItems | undefined,
+	itemToStringLabel: BrnSelectItemToString | undefined,
+): string {
+	return values.map((value) => brnSelectValueLabel(value, items, itemToStringLabel)).join(', ');
+}
