@@ -42,7 +42,7 @@ function pointerTypeOf(event: MouseEvent): BrnPointerType {
 		'(pointerdown)': 'onPointerDown()',
 		'(pointermove)': 'onPointerMove($event)',
 		'(pointerleave)': 'onPointerLeave($event)',
-		'(mouseup)': 'onMouseUp($event)',
+		'(pointerup)': 'onPointerUp($event)',
 		'(click)': 'onClick($event)',
 		'(keydown)': 'onKeyDown($event)',
 	},
@@ -128,7 +128,7 @@ export class BrnSelectItem implements BrnSelectItemRef, OnInit, OnChanges, After
 		});
 	}
 
-	protected onMouseUp(event: MouseEvent): void {
+	protected onPointerUp(event: PointerEvent): void {
 		const result = this._select.send({
 			type: 'item-released',
 			key: this,
