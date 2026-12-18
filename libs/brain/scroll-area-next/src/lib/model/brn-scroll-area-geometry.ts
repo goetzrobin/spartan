@@ -181,3 +181,7 @@ export function brnScrollAreaShared<Part>(state: BrnScrollAreaLive<Part>): BrnSc
 		timers: state.timers,
 	};
 }
+
+export function brnScrollAreaUserScrolling<Part>(state: BrnScrollAreaLive<Part>): boolean {
+	return state.pointer === 'touch' || state.source.kind === 'user';
+}

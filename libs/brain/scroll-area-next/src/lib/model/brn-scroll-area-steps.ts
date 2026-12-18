@@ -1,3 +1,4 @@
+import type { BrnPointerType } from '@spartan-ng/brain/core';
 import {
 	type BrnScrollAreaLiveStep,
 	brnScrollAreaPositionReached,
@@ -5,7 +6,7 @@ import {
 	brnScrollAreaUnchanged,
 	brnScrollAreaWaitEnded,
 } from './brn-scroll-area-activity';
-import { brnScrollAreaMeasured, brnScrollAreaSameHidden } from './brn-scroll-area-geometry';
+import { brnScrollAreaMeasured, brnScrollAreaSameHidden, brnScrollAreaUserScrolling } from './brn-scroll-area-geometry';
 import {
 	brnScrollAreaPressed,
 	brnScrollAreaReleased,
@@ -49,16 +50,26 @@ function scrolled<Part, Source>(
 	const viewport = measurement.viewport;
 	if (viewport === null) return brnScrollAreaUnchanged(state);
 	const step = laidOut<Part, Source>(state, measurement, context);
-	const user = state.pointer === 'touch' || state.source.kind === 'user';
-	const handled = user
+	const handled = brnScrollAreaUserScrolling(state)
 		? brnScrollAreaPositionReached(step, { x: viewport.scrollLeft, y: viewport.scrollTop }, context)
 		: step;
 	return brnScrollAreaScrollEndRestarted(handled, context);
 }
 
+function hovered<Part, Source>(state: BrnScrollAreaLive<Part>, hovering: boolean): BrnScrollAreaLiveStep<Part, Source> {
+	return state.hovering === hovering ? brnScrollAreaUnchanged(state) : { state: { ...state, hovering }, commands: [] };
+}
+
+function pointerSet<Part, Source>(
+	state: BrnScrollAreaLive<Part>,
+	pointer: BrnPointerType,
+): BrnScrollAreaLiveStep<Part, Source> {
+	return state.pointer === pointer ? brnScrollAreaUnchanged(state) : { state: { ...state, pointer }, commands: [] };
+}
+
 function live<Part, Source>(
 	state: BrnScrollAreaLive<Part>,
-	event: BrnScrollAreaEvent<Part, Source>,
+	event: Exclude<BrnScrollAreaEvent<Part, Source>, { readonly type: 'destroyed' }>,
 	context: BrnScrollAreaContext,
 ): BrnScrollAreaLiveStep<Part, Source> {
 	switch (event.type) {
@@ -92,21 +103,22 @@ function live<Part, Source>(
 		case 'gesture-scrolled': {
 			return brnScrollAreaPositionReached({ state, commands: [] }, event.position, context);
 		}
-		case 'hover-detected': {
-			return { state: { ...state, hovering: true }, commands: [] };
+		case 'hover-probed': {
+			return hovered(state, event.hovering || state.hovering);
 		}
 		case 'viewport-interacted': {
+			if (state.source.kind === 'user') return brnScrollAreaUnchanged(state);
 			return { state: { ...state, source: { kind: 'user' } }, commands: [] };
 		}
 		case 'pointer-moved': {
-			const hovering = event.pointerType === 'touch' ? state.hovering : event.inside;
-			return { state: { ...state, pointer: event.pointerType, hovering }, commands: [] };
+			const pointed = pointerSet<Part, Source>(state, event.pointerType);
+			return event.pointerType === 'touch' ? pointed : hovered(pointed.state, event.inside);
 		}
 		case 'pointer-pressed': {
-			return { state: { ...state, pointer: event.pointerType }, commands: [] };
+			return pointerSet(state, event.pointerType);
 		}
 		case 'pointer-left': {
-			return { state: { ...state, hovering: false }, commands: [] };
+			return hovered(state, false);
 		}
 		case 'track-pressed': {
 			return brnScrollAreaTrackPressed(
@@ -145,9 +157,6 @@ function live<Part, Source>(
 		}
 		case 'wait-ended': {
 			return brnScrollAreaWaitEnded(state, event.wait);
-		}
-		case 'destroyed': {
-			return brnScrollAreaUnchanged(state);
 		}
 	}
 }

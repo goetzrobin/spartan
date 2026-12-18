@@ -9,7 +9,7 @@ import {
 	type OnInit,
 	untracked,
 } from '@angular/core';
-import { brnOptionalBoolean, type BrnOrientation } from '@spartan-ng/brain/core';
+import { brnOptionalBoolean, type BrnOrientation, brnPx } from '@spartan-ng/brain/core';
 import { brnScrollAreaHoldsCapture, brnScrollAreaPointerOf } from './brn-scroll-area-dom';
 import {
 	brnScrollAreaOrientation,
@@ -134,7 +134,7 @@ export class BrnScrollAreaScrollbar implements OnInit, OnChanges {
 		this._root.send({
 			type: 'scrollbar-wheeled',
 			orientation,
-			delta: orientation === 'horizontal' ? event.deltaX : event.deltaY,
+			delta: brnPx(orientation === 'horizontal' ? event.deltaX : event.deltaY),
 			ctrlKey: event.ctrlKey,
 			measurement: this._root.measure(),
 			source: event,

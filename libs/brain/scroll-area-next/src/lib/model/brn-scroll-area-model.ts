@@ -193,7 +193,7 @@ export type BrnScrollAreaEvent<Part, Source> =
 	| { readonly type: 'measured'; readonly measurement: BrnScrollAreaMeasurement }
 	| { readonly type: 'scrolled'; readonly measurement: BrnScrollAreaMeasurement }
 	| { readonly type: 'gesture-scrolled'; readonly position: BrnScrollAreaPosition }
-	| { readonly type: 'hover-detected' }
+	| { readonly type: 'hover-probed'; readonly hovering: boolean }
 	| { readonly type: 'viewport-interacted' }
 	| {
 			readonly type: 'pointer-moved';
@@ -228,7 +228,7 @@ export type BrnScrollAreaEvent<Part, Source> =
 	| {
 			readonly type: 'scrollbar-wheeled';
 			readonly orientation: BrnOrientation;
-			readonly delta: number;
+			readonly delta: BrnPx;
 			readonly ctrlKey: boolean;
 			readonly measurement: BrnScrollAreaMeasurement;
 			readonly source: Source;
@@ -243,7 +243,7 @@ export type BrnScrollAreaMeasureTiming = 'now' | 'after-render';
 
 export type BrnScrollAreaCommand<Part, Source> =
 	| { readonly type: 'measure'; readonly timing: BrnScrollAreaMeasureTiming }
-	| { readonly type: 'detect-hover'; readonly viewport: Part }
+	| { readonly type: 'probe-hover'; readonly viewport: Part }
 	| {
 			readonly type: 'await-animations';
 			readonly wait: Extract<BrnScrollAreaWait<Part>, { readonly kind: 'animations' }>;

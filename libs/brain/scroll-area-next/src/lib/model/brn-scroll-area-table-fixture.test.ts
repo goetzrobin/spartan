@@ -138,7 +138,8 @@ export const columns = {
 	'scrolled/no-viewport': { type: 'scrolled', measurement: measurement(null) },
 	'gesture-scrolled': { type: 'gesture-scrolled', position: { x: brnPx(0), y: brnPx(50) } },
 	'gesture-scrolled/same': { type: 'gesture-scrolled', position: { x: brnPx(0), y: brnPx(0) } },
-	'hover-detected': { type: 'hover-detected' },
+	'hover-probed': { type: 'hover-probed', hovering: true },
+	'hover-probed/not-hovered': { type: 'hover-probed', hovering: false },
 	'viewport-interacted': { type: 'viewport-interacted' },
 	'pointer-moved': { type: 'pointer-moved', pointerType: 'mouse', inside: true },
 	'pointer-moved/outside': { type: 'pointer-moved', pointerType: 'pen', inside: false },
@@ -235,7 +236,7 @@ export const columns = {
 	'scrollbar-wheeled': {
 		type: 'scrollbar-wheeled',
 		orientation: 'vertical',
-		delta: 50,
+		delta: brnPx(50),
 		ctrlKey: false,
 		measurement: measurement(),
 		source: 'wheel',
@@ -243,7 +244,7 @@ export const columns = {
 	'scrollbar-wheeled/edge': {
 		type: 'scrollbar-wheeled',
 		orientation: 'vertical',
-		delta: -50,
+		delta: brnPx(-50),
 		ctrlKey: false,
 		measurement: measurement(),
 		source: 'wheel',
@@ -251,7 +252,7 @@ export const columns = {
 	'scrollbar-wheeled/zoom': {
 		type: 'scrollbar-wheeled',
 		orientation: 'vertical',
-		delta: 50,
+		delta: brnPx(50),
 		ctrlKey: true,
 		measurement: measurement(),
 		source: 'wheel',
@@ -259,7 +260,7 @@ export const columns = {
 	'scrollbar-wheeled/zero': {
 		type: 'scrollbar-wheeled',
 		orientation: 'vertical',
-		delta: 0,
+		delta: brnPx(0),
 		ctrlKey: false,
 		measurement: measurement(),
 		source: 'wheel',

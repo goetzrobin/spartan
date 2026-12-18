@@ -27,7 +27,7 @@ export function brnScrollAreaPartAttached<Part, Source>(
 				state: step.state,
 				commands: [
 					...step.commands,
-					{ type: 'detect-hover', viewport: part },
+					{ type: 'probe-hover', viewport: part },
 					{ type: 'start-timer', wait: { kind: 'animations-delay', viewport: part }, delay: animationsDelay },
 				],
 			};

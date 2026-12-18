@@ -1,4 +1,4 @@
-import type { BrnOrientation } from '@spartan-ng/brain/core';
+import type { BrnOrientation, BrnPx } from '@spartan-ng/brain/core';
 import {
 	type BrnScrollAreaLiveStep,
 	brnScrollAreaStartScrolling,
@@ -172,7 +172,7 @@ export function brnScrollAreaThumbMoved<Part, Source>(
 export function brnScrollAreaWheeled<Part, Source>(
 	state: BrnScrollAreaLive<Part>,
 	orientation: BrnOrientation,
-	delta: number,
+	delta: BrnPx,
 	ctrlKey: boolean,
 	measurement: BrnScrollAreaMeasurement,
 	source: Source,

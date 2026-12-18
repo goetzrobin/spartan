@@ -49,9 +49,10 @@ export function brnRunScrollAreaCommand(command: BrnScrollAreaEffect, target: Br
 				});
 			return;
 		}
-		case 'detect-hover': {
+		case 'probe-hover': {
 			rendered(target, () => {
-				if (command.viewport.isConnected && command.viewport.matches(':hover')) target.send({ type: 'hover-detected' });
+				if (!command.viewport.isConnected) return;
+				target.send({ type: 'hover-probed', hovering: command.viewport.matches(':hover') });
 			});
 			return;
 		}

@@ -20,6 +20,7 @@ import {
 	rowOf,
 	run,
 	starts,
+	type TestEvent,
 	type TestState,
 	viewport,
 } from './brn-scroll-area-table-fixture.test';
@@ -27,7 +28,7 @@ import {
 const table: Record<Row, Record<ColumnName, string>> = {
 	idle: {
 		'part-attached/viewport':
-			'idle | {"parts":{"viewport":"w","corner":"c","scrollbars":{"horizontal":{"part":"sx","keepMounted":false},"vertical":{"part":"sy","keepMounted":false}},"thumbs":{"horizontal":{"part":"tx","scrollbar":"sx"},"vertical":{"part":"ty","scrollbar":"sy"}}}} | [{"type":"measure","timing":"after-render"},{"type":"detect-hover","viewport":"w"},{"type":"start-timer","wait":{"kind":"animations-delay","viewport":"w"},"delay":0}]',
+			'idle | {"parts":{"viewport":"w","corner":"c","scrollbars":{"horizontal":{"part":"sx","keepMounted":false},"vertical":{"part":"sy","keepMounted":false}},"thumbs":{"horizontal":{"part":"tx","scrollbar":"sx"},"vertical":{"part":"ty","scrollbar":"sy"}}}} | [{"type":"measure","timing":"after-render"},{"type":"probe-hover","viewport":"w"},{"type":"start-timer","wait":{"kind":"animations-delay","viewport":"w"},"delay":0}]',
 		'part-attached/corner':
 			'idle | {"parts":{"viewport":"v","corner":"d","scrollbars":{"horizontal":{"part":"sx","keepMounted":false},"vertical":{"part":"sy","keepMounted":false}},"thumbs":{"horizontal":{"part":"tx","scrollbar":"sx"},"vertical":{"part":"ty","scrollbar":"sy"}}}} | [{"type":"measure","timing":"after-render"}]',
 		'part-detached/viewport':
@@ -61,7 +62,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'gesture-scrolled':
 			'idle | {"position":{"x":0,"y":50},"activity":{"horizontal":{"kind":"still"},"vertical":{"kind":"scrolling","wait":{"kind":"scrolling","orientation":"vertical","timer":1}}},"timers":1} | [{"type":"start-timer","wait":{"kind":"scrolling","orientation":"vertical","timer":1},"delay":500}]',
 		'gesture-scrolled/same': 'idle | {} | []',
-		'hover-detected': 'idle | {"hovering":true} | []',
+		'hover-probed': 'idle | {"hovering":true} | []',
+		'hover-probed/not-hovered': 'idle | {} | []',
 		'viewport-interacted': 'idle+user | {"source":{"kind":"user"}} | []',
 		'pointer-moved': 'idle | {"hovering":true} | []',
 		'pointer-moved/outside': 'idle | {"pointer":"pen"} | []',
@@ -106,7 +108,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 	},
 	'idle/measured': {
 		'part-attached/viewport':
-			'idle/measured | {"parts":{"viewport":"w","corner":"c","scrollbars":{"horizontal":{"part":"sx","keepMounted":false},"vertical":{"part":"sy","keepMounted":false}},"thumbs":{"horizontal":{"part":"tx","scrollbar":"sx"},"vertical":{"part":"ty","scrollbar":"sy"}}}} | [{"type":"measure","timing":"after-render"},{"type":"detect-hover","viewport":"w"},{"type":"start-timer","wait":{"kind":"animations-delay","viewport":"w"},"delay":0}]',
+			'idle/measured | {"parts":{"viewport":"w","corner":"c","scrollbars":{"horizontal":{"part":"sx","keepMounted":false},"vertical":{"part":"sy","keepMounted":false}},"thumbs":{"horizontal":{"part":"tx","scrollbar":"sx"},"vertical":{"part":"ty","scrollbar":"sy"}}}} | [{"type":"measure","timing":"after-render"},{"type":"probe-hover","viewport":"w"},{"type":"start-timer","wait":{"kind":"animations-delay","viewport":"w"},"delay":0}]',
 		'part-attached/corner':
 			'idle/measured | {"parts":{"viewport":"v","corner":"d","scrollbars":{"horizontal":{"part":"sx","keepMounted":false},"vertical":{"part":"sy","keepMounted":false}},"thumbs":{"horizontal":{"part":"tx","scrollbar":"sx"},"vertical":{"part":"ty","scrollbar":"sy"}}}} | [{"type":"measure","timing":"after-render"}]',
 		'part-detached/viewport':
@@ -140,7 +142,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'gesture-scrolled':
 			'idle/measured | {"position":{"x":0,"y":50},"activity":{"horizontal":{"kind":"still"},"vertical":{"kind":"scrolling","wait":{"kind":"scrolling","orientation":"vertical","timer":1}}},"timers":1} | [{"type":"start-timer","wait":{"kind":"scrolling","orientation":"vertical","timer":1},"delay":500}]',
 		'gesture-scrolled/same': 'idle/measured | {} | []',
-		'hover-detected': 'idle/measured | {"hovering":true} | []',
+		'hover-probed': 'idle/measured | {"hovering":true} | []',
+		'hover-probed/not-hovered': 'idle/measured | {} | []',
 		'viewport-interacted': 'idle/measured+user | {"source":{"kind":"user"}} | []',
 		'pointer-moved': 'idle/measured | {"hovering":true} | []',
 		'pointer-moved/outside': 'idle/measured | {"pointer":"pen"} | []',
@@ -185,7 +188,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 	},
 	'idle/measured+user': {
 		'part-attached/viewport':
-			'idle/measured+user | {"parts":{"viewport":"w","corner":"c","scrollbars":{"horizontal":{"part":"sx","keepMounted":false},"vertical":{"part":"sy","keepMounted":false}},"thumbs":{"horizontal":{"part":"tx","scrollbar":"sx"},"vertical":{"part":"ty","scrollbar":"sy"}}}} | [{"type":"measure","timing":"after-render"},{"type":"detect-hover","viewport":"w"},{"type":"start-timer","wait":{"kind":"animations-delay","viewport":"w"},"delay":0}]',
+			'idle/measured+user | {"parts":{"viewport":"w","corner":"c","scrollbars":{"horizontal":{"part":"sx","keepMounted":false},"vertical":{"part":"sy","keepMounted":false}},"thumbs":{"horizontal":{"part":"tx","scrollbar":"sx"},"vertical":{"part":"ty","scrollbar":"sy"}}}} | [{"type":"measure","timing":"after-render"},{"type":"probe-hover","viewport":"w"},{"type":"start-timer","wait":{"kind":"animations-delay","viewport":"w"},"delay":0}]',
 		'part-attached/corner':
 			'idle/measured+user | {"parts":{"viewport":"v","corner":"d","scrollbars":{"horizontal":{"part":"sx","keepMounted":false},"vertical":{"part":"sy","keepMounted":false}},"thumbs":{"horizontal":{"part":"tx","scrollbar":"sx"},"vertical":{"part":"ty","scrollbar":"sy"}}}} | [{"type":"measure","timing":"after-render"}]',
 		'part-detached/viewport':
@@ -219,7 +222,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'gesture-scrolled':
 			'idle/measured+user | {"position":{"x":0,"y":50},"activity":{"horizontal":{"kind":"still"},"vertical":{"kind":"scrolling","wait":{"kind":"scrolling","orientation":"vertical","timer":3}}},"timers":3} | [{"type":"start-timer","wait":{"kind":"scrolling","orientation":"vertical","timer":3},"delay":500}]',
 		'gesture-scrolled/same': 'idle/measured+user | {} | []',
-		'hover-detected': 'idle/measured+user | {"hovering":true} | []',
+		'hover-probed': 'idle/measured+user | {"hovering":true} | []',
+		'hover-probed/not-hovered': 'idle/measured+user | {} | []',
 		'viewport-interacted': 'idle/measured+user | {} | []',
 		'pointer-moved': 'idle/measured+user | {"hovering":true} | []',
 		'pointer-moved/outside': 'idle/measured+user | {"pointer":"pen"} | []',
@@ -264,7 +268,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 	},
 	'dragging/measured~snap': {
 		'part-attached/viewport':
-			'dragging/measured~snap | {"parts":{"viewport":"w","corner":"c","scrollbars":{"horizontal":{"part":"sx","keepMounted":false},"vertical":{"part":"sy","keepMounted":false}},"thumbs":{"horizontal":{"part":"tx","scrollbar":"sx"},"vertical":{"part":"ty","scrollbar":"sy"}}}} | [{"type":"measure","timing":"after-render"},{"type":"detect-hover","viewport":"w"},{"type":"start-timer","wait":{"kind":"animations-delay","viewport":"w"},"delay":0}]',
+			'dragging/measured~snap | {"parts":{"viewport":"w","corner":"c","scrollbars":{"horizontal":{"part":"sx","keepMounted":false},"vertical":{"part":"sy","keepMounted":false}},"thumbs":{"horizontal":{"part":"tx","scrollbar":"sx"},"vertical":{"part":"ty","scrollbar":"sy"}}}} | [{"type":"measure","timing":"after-render"},{"type":"probe-hover","viewport":"w"},{"type":"start-timer","wait":{"kind":"animations-delay","viewport":"w"},"delay":0}]',
 		'part-attached/corner':
 			'dragging/measured~snap | {"parts":{"viewport":"v","corner":"d","scrollbars":{"horizontal":{"part":"sx","keepMounted":false},"vertical":{"part":"sy","keepMounted":false}},"thumbs":{"horizontal":{"part":"tx","scrollbar":"sx"},"vertical":{"part":"ty","scrollbar":"sy"}}}} | [{"type":"measure","timing":"after-render"}]',
 		'part-detached/viewport':
@@ -298,7 +302,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'gesture-scrolled':
 			'dragging/measured~snap | {"position":{"x":0,"y":50},"activity":{"horizontal":{"kind":"still"},"vertical":{"kind":"scrolling","wait":{"kind":"scrolling","orientation":"vertical","timer":4}}},"timers":4} | [{"type":"cancel-timer","wait":{"kind":"scrolling","orientation":"vertical","timer":3}},{"type":"start-timer","wait":{"kind":"scrolling","orientation":"vertical","timer":4},"delay":500}]',
 		'gesture-scrolled/same': 'dragging/measured~snap | {} | []',
-		'hover-detected': 'dragging/measured~snap | {"hovering":true} | []',
+		'hover-probed': 'dragging/measured~snap | {"hovering":true} | []',
+		'hover-probed/not-hovered': 'dragging/measured~snap | {} | []',
 		'viewport-interacted': 'dragging/measured+user~snap | {"source":{"kind":"user"}} | []',
 		'pointer-moved': 'dragging/measured~snap | {"hovering":true} | []',
 		'pointer-moved/outside': 'dragging/measured~snap | {"pointer":"pen"} | []',
@@ -368,7 +373,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'scrolled/no-viewport': 'destroyed | {} | []',
 		'gesture-scrolled': 'destroyed | {} | []',
 		'gesture-scrolled/same': 'destroyed | {} | []',
-		'hover-detected': 'destroyed | {} | []',
+		'hover-probed': 'destroyed | {} | []',
+		'hover-probed/not-hovered': 'destroyed | {} | []',
 		'viewport-interacted': 'destroyed | {} | []',
 		'pointer-moved': 'destroyed | {} | []',
 		'pointer-moved/outside': 'destroyed | {} | []',
@@ -545,5 +551,18 @@ describe('scroll area model', () => {
 		expect(
 			nextBrnScrollAreaState(released.state, { type: 'pointer-released', pointerId: 1 }, context).commands,
 		).toEqual([]);
+	});
+
+	test('a pointer, hover or interaction event that changes nothing keeps the same state', () => {
+		const state = starts['idle/measured'];
+		const same: readonly TestEvent[] = [
+			{ type: 'pointer-moved', pointerType: 'mouse', inside: false },
+			{ type: 'pointer-pressed', pointerType: 'mouse' },
+			{ type: 'pointer-left' },
+			{ type: 'hover-probed', hovering: false },
+		];
+		for (const event of same) expect(nextBrnScrollAreaState(state, event, context).state).toBe(state);
+		const user = run(state, [{ type: 'viewport-interacted' }]);
+		expect(nextBrnScrollAreaState(user, { type: 'viewport-interacted' }, context).state).toBe(user);
 	});
 });
