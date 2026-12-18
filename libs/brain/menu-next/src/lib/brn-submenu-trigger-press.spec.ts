@@ -1,0 +1,189 @@
+import { ChangeDetectionStrategy, Component, getDebugNode, signal } from '@angular/core';
+import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { type BrnPopoverChangeDetails, toBrnTriggerId } from '@spartan-ng/brain/popover-next';
+import { page, userEvent } from 'vitest/browser';
+import { BrnMenuImports } from '../index';
+import { BrnMenuState } from './brn-menu-state';
+import { find, focused, get, hover, settle, until } from './brn-menu-testing';
+
+function pressWithScreenReader(target: Element): void {
+	const pointerInit = { bubbles: true, pointerType: 'mouse', width: 1, height: 1, pressure: 0 };
+	target.dispatchEvent(new PointerEvent('pointerdown', { ...pointerInit, detail: 0, buttons: 0 }));
+	target.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, detail: 0 }));
+	target.dispatchEvent(new PointerEvent('pointerup', pointerInit));
+	target.dispatchEvent(new MouseEvent('mouseup', { bubbles: true, detail: 0 }));
+	target.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 0 }));
+}
+
+function tap(target: Element): void {
+	target.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'touch' }));
+	target.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerType: 'touch' }));
+	target.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }));
+}
+
+@Component({
+	imports: [BrnMenuImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div brnMenu [modal]="false">
+			<button brnMenuTrigger data-testid="trigger">Actions</button>
+			<div brnMenuPopup *brnMenuPortal data-testid="parent-menu" style="min-width: 120px">
+				<ng-container brnSubmenu (openChangeDetails)="details.push($event)">
+					<div brnSubmenuTrigger data-testid="more">
+						More
+						<span data-testid="icon">▸</span>
+					</div>
+					<div brnMenuPopup *brnMenuPortal data-testid="submenu" style="min-width: 120px">
+						<div brnMenuItem>Alpha</div>
+					</div>
+				</ng-container>
+			</div>
+		</div>
+	`,
+})
+class PressHost {
+	public readonly details: BrnPopoverChangeDetails[] = [];
+}
+
+describe('BrnSubmenuTrigger presses', () => {
+	let fixture: ComponentFixture<PressHost>;
+
+	beforeEach(async () => {
+		await page.viewport(1000, 700);
+		fixture = TestBed.createComponent(PressHost);
+		await settle(fixture);
+		await userEvent.click(get('trigger'));
+		await until(fixture, () => {
+			expect(find('more')).not.toBeNull();
+		});
+	});
+
+	afterEach(() => {
+		fixture.destroy();
+	});
+
+	it('names the submenu trigger, not the pressed icon inside it, as the opener of a screen reader press [menu-521]', async () => {
+		pressWithScreenReader(get('icon'));
+		await until(fixture, () => {
+			expect(find('submenu')).not.toBeNull();
+		});
+		const opened = fixture.componentInstance.details.find((change) => change.open);
+		expect(opened?.triggerId).toBe(get('more').id);
+	});
+
+	it.each([
+		['Enter', '{Enter}'],
+		['Space', ' '],
+	])(
+		'keeps a submenu that the pointer opened open when %s is pressed on its trigger [menu-525]',
+		async (_name, key) => {
+			hover(get('more'));
+			await until(fixture, () => {
+				expect(find('submenu')).not.toBeNull();
+			});
+			await until(fixture, () => {
+				expect(focused()).toBe('more');
+			});
+
+			await userEvent.keyboard(key);
+			await settle(fixture);
+
+			expect(find('submenu')).not.toBeNull();
+			expect(find('parent-menu')).not.toBeNull();
+		},
+	);
+});
+
+@Component({
+	imports: [BrnMenuImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div #spot style="position: fixed; top: 40px; left: 300px; width: 10px; height: 10px"></div>
+		<div brnMenu [defaultOpen]="true" [modal]="false" [anchor]="spot">
+			<div brnMenuPopup *brnMenuPortal data-testid="parent-menu" style="min-width: 120px">
+				<ng-container brnSubmenu>
+					<div brnSubmenuTrigger data-testid="more">More</div>
+					<div brnMenuPopup *brnMenuPortal data-testid="submenu" style="min-width: 120px">
+						<div brnMenuItem>Alpha</div>
+					</div>
+				</ng-container>
+			</div>
+		</div>
+	`,
+})
+class TouchHost {}
+
+describe('BrnSubmenuTrigger with touch', () => {
+	it('closes a submenu that a tap opened on a second tap and keeps its menu open [menu-526]', async () => {
+		const fixture = TestBed.createComponent(TouchHost);
+		await settle(fixture);
+		tap(get('more'));
+		await until(fixture, () => {
+			expect(find('submenu')).not.toBeNull();
+		});
+		await settle(fixture);
+
+		tap(get('more'));
+		await until(fixture, () => {
+			expect(find('submenu')).toBeNull();
+		});
+		expect(find('parent-menu')).not.toBeNull();
+		fixture.destroy();
+	});
+});
+
+@Component({
+	imports: [BrnMenuImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div brnMenu [open]="true" [modal]="false">
+			<button brnMenuTrigger>Open menu</button>
+			<div brnMenuPopup *brnMenuPortal style="min-width: 120px">
+				<div brnMenuItem>1</div>
+				<ng-container brnSubmenu>
+					<div brnSubmenuTrigger data-testid="two" [id]="triggerId()">2</div>
+					<div brnMenuPopup *brnMenuPortal style="min-width: 120px">
+						<div brnMenuItem data-testid="two-one">2.1</div>
+						<div brnMenuItem>2.2</div>
+					</div>
+				</ng-container>
+			</div>
+		</div>
+	`,
+})
+class OpenMenuHost {
+	public readonly triggerId = signal<string | undefined>(undefined);
+}
+
+describe('BrnSubmenuTrigger in an open menu', () => {
+	it('puts the submenu trigger in the tab order once ArrowRight opened its submenu [menu-533]', async () => {
+		const fixture = TestBed.createComponent(OpenMenuHost);
+		await settle(fixture);
+		get('two').focus();
+		await userEvent.keyboard('{ArrowRight}');
+		await until(fixture, () => {
+			expect(focused()).toBe('two-one');
+		});
+		expect(get('two').getAttribute('tabindex')).toBe('0');
+		fixture.destroy();
+	});
+
+	it('moves the registration of the submenu trigger to its new id [menu-529]', async () => {
+		const fixture = TestBed.createComponent(OpenMenuHost);
+		fixture.componentInstance.triggerId.set('first');
+		await settle(fixture);
+		const trigger = get('two');
+		const submenu = getDebugNode(trigger)?.injector.get(BrnMenuState);
+		if (submenu === undefined) throw new Error('no submenu state');
+		expect(submenu.popover.parts.triggerElement(toBrnTriggerId('first'))).toBe(trigger);
+
+		fixture.componentInstance.triggerId.set('second');
+		await settle(fixture);
+
+		expect(trigger.id).toBe('second');
+		expect(submenu.popover.parts.triggerElement(toBrnTriggerId('first'))).toBeNull();
+		expect(submenu.popover.parts.triggerElement(toBrnTriggerId('second'))).toBe(trigger);
+		expect(submenu.popover.parts.triggerElements()).toEqual([trigger]);
+		fixture.destroy();
+	});
+});
