@@ -8,7 +8,6 @@ import {
 	inject,
 	input,
 } from '@angular/core';
-import { brnTextDirectionOf } from '@spartan-ng/brain/core';
 import { BrnMenuStore } from '@spartan-ng/brain/menu-next';
 import {
 	BrnPopover,
@@ -145,6 +144,6 @@ export class BrnMenubarTrigger implements OnInit, OnDestroy {
 		const before = this._popover.api.state();
 		const decision = this._popover.send({ type: 'trigger-press', trigger, input: from, action }, cause);
 		if (!brnDecisionOpens(before, decision)) return;
-		this._menu.send({ type: 'opening', highlight: highlight ?? 'none', direction: brnTextDirectionOf(this._element) });
+		this._menu.send({ type: 'opening', highlight: highlight ?? 'none' });
 	}
 }

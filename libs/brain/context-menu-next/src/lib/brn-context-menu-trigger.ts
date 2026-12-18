@@ -10,14 +10,7 @@ import {
 	inject,
 	input,
 } from '@angular/core';
-import {
-	type BrnDecision,
-	type BrnTimeCommand,
-	BrnTimeExecutor,
-	brnMs,
-	brnProgram,
-	brnTextDirectionOf,
-} from '@spartan-ng/brain/core';
+import { type BrnDecision, type BrnTimeCommand, BrnTimeExecutor, brnMs, brnProgram } from '@spartan-ng/brain/core';
 import { BrnMenuStore } from '@spartan-ng/brain/menu-next';
 import { BrnPopover, brnDecisionOpens, brnPointAnchor } from '@spartan-ng/brain/popover-next';
 import { BrnContextMenu } from './brn-context-menu';
@@ -287,11 +280,7 @@ export class BrnContextMenuTrigger implements OnDestroy {
 			const before = this._popover.api.state();
 			const decision = this._popover.send({ type: 'program-open', trigger: null });
 			if (brnDecisionOpens(before, decision)) {
-				this._menu.send({
-					type: 'opening',
-					highlight: highlight ?? 'none',
-					direction: brnTextDirectionOf(this._element),
-				});
+				this._menu.send({ type: 'opening', highlight: highlight ?? 'none' });
 			}
 		}
 		this._popover.send({ type: 'anchor-pressed', pressed: brnPressedIn(this._element, target) });
