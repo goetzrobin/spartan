@@ -187,6 +187,7 @@
 			"@spartan-ng/helm/sidebar": ["libs/helm/sidebar/src/index.ts"],
 			"@spartan-ng/helm/skeleton": ["libs/helm/skeleton/src/index.ts"],
 			"@spartan-ng/helm/slider": ["libs/helm/slider/src/index.ts"],
+			"@spartan-ng/helm/slider-next": ["libs/helm/slider-next/src/index.ts"],
 			"@spartan-ng/helm/sonner": ["libs/helm/sonner/src/index.ts"],
 			"@spartan-ng/helm/spinner": ["libs/helm/spinner/src/index.ts"],
 			"@spartan-ng/helm/switch": ["libs/helm/switch/src/index.ts"],
