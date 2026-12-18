@@ -1,0 +1,134 @@
+import type { BrnMs, BrnTextDirection } from '@spartan-ng/brain/core';
+import type { BrnMenuEdge, BrnMenuItemFocusability, BrnMenuMove } from './brn-menu-navigation';
+import type { BrnBox, BrnPoint } from './brn-menu-safe-polygon';
+import { BRN_TYPEAHEAD_IDLE, type BrnTypeaheadState, brnIsTyping } from './brn-menu-typeahead';
+
+export interface BrnMenuEntry<Item> {
+	readonly item: Item;
+	readonly focusability: BrnMenuItemFocusability;
+	readonly label: string | null;
+}
+
+export type BrnMenuPending = BrnMenuEdge | 'none';
+
+export type BrnMenuGrace<Item> =
+	| { readonly kind: 'none' }
+	| { readonly kind: 'armed'; readonly polygon: readonly BrnPoint[] }
+	| { readonly kind: 'resting'; readonly polygon: readonly BrnPoint[]; readonly item: Item | null };
+
+export interface BrnMenuBase<Item> {
+	readonly items: readonly Item[];
+	readonly direction: BrnTextDirection;
+	readonly highlighted: Item | null;
+}
+
+export type BrnMenuState<Item> =
+	| ({ readonly kind: 'idle' } & BrnMenuBase<Item>)
+	| ({ readonly kind: 'opening'; readonly pending: BrnMenuPending } & BrnMenuBase<Item>)
+	| ({
+			readonly kind: 'browsing';
+			readonly typeahead: BrnTypeaheadState;
+			readonly grace: BrnMenuGrace<Item>;
+			readonly restedOn: Item | null;
+	  } & BrnMenuBase<Item>)
+	| { readonly kind: 'destroyed' };
+
+export type BrnMenuLive<Item> = Exclude<BrnMenuState<Item>, { readonly kind: 'destroyed' }>;
+
+export type BrnMenuBrowsing<Item> = Extract<BrnMenuState<Item>, { readonly kind: 'browsing' }>;
+
+export type BrnMenuEvent<Item> =
+	| { readonly type: 'item-registered'; readonly item: Item }
+	| { readonly type: 'item-unregistered'; readonly item: Item }
+	| { readonly type: 'opening'; readonly highlight: BrnMenuPending; readonly direction: BrnTextDirection | null }
+	| { readonly type: 'popup-mounted'; readonly direction: BrnTextDirection | null }
+	| { readonly type: 'rendered'; readonly open: boolean; readonly entries: readonly BrnMenuEntry<Item>[] }
+	| { readonly type: 'key-moved'; readonly move: BrnMenuMove; readonly entries: readonly BrnMenuEntry<Item>[] }
+	| {
+			readonly type: 'typed';
+			readonly key: string;
+			readonly at: number;
+			readonly entries: readonly BrnMenuEntry<Item>[];
+	  }
+	| { readonly type: 'item-focused'; readonly item: Item }
+	| { readonly type: 'item-blurred'; readonly item: Item }
+	| { readonly type: 'pointer-left-item'; readonly item: Item; readonly toItem: boolean; readonly submenuOpen: boolean }
+	| { readonly type: 'grace-started'; readonly exit: BrnPoint; readonly from: BrnBox; readonly to: BrnBox | null }
+	| { readonly type: 'pointer-moved'; readonly point: BrnPoint; readonly item: Item | null }
+	| { readonly type: 'grace-ended' }
+	| { readonly type: 'rest-elapsed'; readonly item: Item | null; readonly hovered: boolean }
+	| { readonly type: 'destroyed' };
+
+export type BrnMenuOutsideEvent = Extract<BrnMenuEvent<unknown>, { type: 'opening' | 'key-moved' }>;
+
+export type BrnMenuFocusScroll = 'browser' | 'reveal' | 'none';
+
+export type BrnMenuCommand<Item> =
+	| { readonly type: 'focus-item'; readonly item: Item; readonly scroll: BrnMenuFocusScroll }
+	| { readonly type: 'focus-popup' }
+	| { readonly type: 'await-render' }
+	| { readonly type: 'start-timer'; readonly timer: 'grace-rest'; readonly ms: BrnMs; readonly item: Item | null }
+	| { readonly type: 'cancel-timer'; readonly timer: 'grace-rest' };
+
+export interface BrnMenuContext {
+	readonly loopFocus: boolean;
+	readonly skipDisabled: boolean;
+	readonly disabled: boolean;
+	readonly graceRestMs: BrnMs;
+}
+
+export interface BrnMenuResult {
+	readonly blocked: boolean;
+}
+
+export interface BrnMenuStep<Item> {
+	readonly state: BrnMenuState<Item>;
+	readonly commands: readonly BrnMenuCommand<Item>[];
+	readonly result: BrnMenuResult;
+}
+
+export const BRN_MENU_NOT_BLOCKED: BrnMenuResult = { blocked: false };
+
+export function brnInitialMenuState<Item>(): BrnMenuState<Item> {
+	return { kind: 'idle', items: [], direction: 'ltr', highlighted: null };
+}
+
+export function brnMenuBrowsing<Item>(base: BrnMenuBase<Item>): BrnMenuBrowsing<Item> {
+	return {
+		kind: 'browsing',
+		items: base.items,
+		direction: base.direction,
+		highlighted: base.highlighted,
+		typeahead: BRN_TYPEAHEAD_IDLE,
+		grace: { kind: 'none' },
+		restedOn: null,
+	};
+}
+
+export function brnMenuHighlighted<Item>(state: BrnMenuState<Item>): Item | null {
+	return state.kind === 'destroyed' ? null : state.highlighted;
+}
+
+export function brnMenuDirection<Item>(state: BrnMenuState<Item>): BrnTextDirection {
+	return state.kind === 'destroyed' ? 'ltr' : state.direction;
+}
+
+export function brnMenuItems<Item>(state: BrnMenuState<Item>): readonly Item[] {
+	return state.kind === 'destroyed' ? [] : state.items;
+}
+
+export function brnMenuPending<Item>(state: BrnMenuState<Item>): BrnMenuPending | null {
+	return state.kind === 'opening' ? state.pending : null;
+}
+
+export function brnMenuGraceActive<Item>(state: BrnMenuState<Item>): boolean {
+	return state.kind === 'browsing' && state.grace.kind !== 'none';
+}
+
+export function brnMenuRestedOn<Item>(state: BrnMenuState<Item>): Item | null {
+	return state.kind === 'browsing' ? state.restedOn : null;
+}
+
+export function brnMenuIsTyping<Item>(state: BrnMenuState<Item>, at: number): boolean {
+	return state.kind === 'browsing' && brnIsTyping(state.typeahead, at);
+}
