@@ -142,6 +142,9 @@ export class BrnSelectStore implements BrnFormControlGovernor<unknown> {
 			announced: (announcement) => {
 				this._announced(announcement);
 			},
+			mounted: () => {
+				this.send({ type: 'items-mounted' });
+			},
 		});
 		this._destroyRef.onDestroy(() => {
 			this.send({ type: 'destroyed' });
@@ -225,9 +228,7 @@ export class BrnSelectStore implements BrnFormControlGovernor<unknown> {
 	}
 
 	public requested(result: BrnSelectResult): void {
-		if (result.request !== 'mount-items') return;
-		this._keepChanged();
-		this.send({ type: 'items-mounted' });
+		if (result.request === 'mount-items') this._keepChanged();
 	}
 
 	public modeChanged(): void {

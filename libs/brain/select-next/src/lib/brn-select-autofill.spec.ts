@@ -28,6 +28,7 @@ const COUNTRIES: readonly Country[] = [
 			[name]="name()"
 			[multiple]="multiple()"
 			[defaultValue]="initial()"
+			[defaultOpen]="defaultOpen()"
 			[itemsMounted]="itemsMounted()"
 			[itemToStringLabel]="itemToStringLabel()"
 			[itemToStringValue]="itemToStringValue()"
@@ -46,6 +47,7 @@ class AutofillHost {
 	public readonly name = signal('select');
 	public readonly multiple = signal(false);
 	public readonly initial = signal<unknown>(null);
+	public readonly defaultOpen = signal(false);
 	public readonly itemsMounted = signal<BrnSelectItemsMounted | undefined>(undefined);
 	public readonly itemToStringLabel = signal<BrnSelectItemToString | undefined>(undefined);
 	public readonly itemToStringValue = signal<BrnSelectItemToString | undefined>(undefined);
@@ -237,5 +239,18 @@ describe('<Select.Root /> prop: itemsMounted and browser autofill', () => {
 
 		expect(fixture.componentInstance.changes).toEqual([]);
 		expect(document.querySelectorAll('[role="option"]').length).toBe(0);
+	});
+
+	it('on-focus: keeps an autofill that arrives before the items exist and applies it when the popup mounts', async () => {
+		const fixture = TestBed.createComponent(AutofillHost);
+		fixture.componentInstance.defaultOpen.set(true);
+		fixture.detectChanges();
+		expect(document.querySelectorAll('[role="option"]').length).toBe(0);
+
+		autofill('b');
+		await settle(fixture);
+
+		expect(document.querySelectorAll('[role="option"]').length).toBe(2);
+		expect(fixture.componentInstance.changes).toEqual(['b']);
 	});
 });
