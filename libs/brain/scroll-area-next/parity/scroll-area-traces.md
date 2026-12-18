@@ -17,8 +17,8 @@ The brain has six parts named after Base UI's: `BrnScrollArea` (root), `BrnScrol
 (`src/lib/model/brn-scroll-area-model.ts`): `idle` or `dragging` (with the pointer capture of the drag), with the registered parts, the measured layout
 (hidden axes, thumb sizes, the corner as `unsized` or `sized`, overflow distances, thumb placements), hover, the
 scrolling activity of each axis, who scrolls (`programmatic`, `user`, `touch`, `touch-user`), and the suspended scroll snap. Every test
-here is a **browser** test, and every trace below without a status has a tagged test. Eight traces are open (`gap`):
-`sa-4` to `sa-8` need a WebKit runner, `sa-95` needs an owner decision on a substitute, and `ng-sa-1` and
+here is a **browser** test, and every trace below without a status has a tagged test. Nine traces are open (`gap`):
+`sa-4` to `sa-8` need a WebKit runner, `sa-95` and `sa-87` need an owner decision, and `ng-sa-1` and
 `ng-sa-2` are intended changes recorded in `scroll-area-1x.json`.
 
 ## Differences
@@ -51,8 +51,7 @@ Where Base UI and 1.x disagree, Base UI wins. These are the places where the rew
    `hasPointerCapture` at every press and release. Here the `dragging` state carries `capture`
    (`not-requested`, `requested`, `held`, `lost`), set by the `gotpointercapture` and `lostpointercapture`
    events of the thumb. A second pointer is ignored only while the capture is `held`, and `release-pointer`
-   is sent only then. `sa-87` is the upstream test as written: the capture is requested, never confirmed, and
-   the new pointer takes over. `sa-79` and `sa-86` mock `setPointerCapture`, so no browser confirms the
+   is sent only then. `sa-87` stays open (see its note). `sa-79` and `sa-86` mock `setPointerCapture`, so no browser confirms the
    capture; their ports dispatch the `gotpointercapture` a browser sends after a granted capture, where
    upstream mocks `hasPointerCapture`. A capture the browser confirms and then drops without
    `lostpointercapture` is not seen here (the pointer events specification always fires it).
@@ -208,7 +207,13 @@ Where Base UI and 1.x disagree, Base UI wins. These are the places where the rew
 1. `sa-84` **disables viewport scroll snap while dragging and restores it on release** (browser)
 2. `sa-85` **restores viewport scroll snap on pointer cancel** (browser)
 3. `sa-86` **ignores a second pointer while a drag is active** (browser)
-4. `sa-87` **lets a new pointer take over when capture was silently dropped** (browser)
+4. `sa-87` **lets a new pointer take over when capture was silently dropped** (browser; gap)
+   Open. Upstream drops the capture only in its `hasPointerCapture` mock, with no `lostpointercapture`.
+   Here capture is model state fed by `gotpointercapture` and `lostpointercapture`, so a silent drop is
+   invisible and the port as written passes with or without `dropCapture` (fresh review, 18 Dec): it cannot
+   fail on its claim. The untagged thumb tests cover a takeover after `lostpointercapture` and while the
+   capture was never confirmed. Closing it needs an owner decision: record the silent drop as a difference,
+   or read `hasPointerCapture` at press time again (B1 of the second review moved that read into the model).
 5. `sa-88` **ignores non-primary pointer presses** (browser)
 
 ### data-scrolling attribute

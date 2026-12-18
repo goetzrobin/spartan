@@ -310,12 +310,11 @@ describe('BrnScrollAreaThumb scroll snap', () => {
 		expect(viewport.style.scrollSnapType).toBe('y mandatory');
 	});
 
-	it('lets a new pointer take over when capture was silently dropped [sa-87]', async () => {
+	it('lets a new pointer take over while the capture of the drag was never confirmed', async () => {
 		const { viewport, thumb } = await withSnap();
-		const capture = captureMock(thumb);
+		captureMock(thumb);
 		pointer('pointerdown', thumb, { clientY: 0, pointerId: 1 });
 		expect(viewport.style.scrollSnapType).toBe('none');
-		capture.dropCapture();
 		pointer('pointerdown', thumb, { clientY: 0, pointerId: 2 });
 		pointer('pointerup', thumb, { pointerId: 2 });
 		expect(viewport.style.scrollSnapType).toBe('y mandatory');
