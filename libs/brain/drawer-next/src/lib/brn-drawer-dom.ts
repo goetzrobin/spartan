@@ -1,5 +1,10 @@
 import { type BrnOrientation, brnMs, brnPx } from '@spartan-ng/brain/core';
-import type { BrnDrawerLayout, BrnDrawerPointerSample, BrnDrawerSwipeDirection } from './model/brn-drawer-model';
+import type {
+	BrnDrawerLayout,
+	BrnDrawerPointerSample,
+	BrnDrawerSwipeDirection,
+	BrnDrawerSwipeSource,
+} from './model/brn-drawer-model';
 
 export const BRN_DRAWER_SWIPE_IGNORE_ATTRIBUTE = 'data-brn-swipe-ignore';
 export const BRN_DRAWER_CONTENT_ATTRIBUTE = 'data-drawer-content';
@@ -8,17 +13,16 @@ const SWIPE_IGNORE = `[${BRN_DRAWER_SWIPE_IGNORE_ATTRIBUTE}]`;
 const POINTER_IGNORE = `${SWIPE_IGNORE},[${BRN_DRAWER_CONTENT_ATTRIBUTE}]`;
 const INTERACTIVE = 'button,a,input,select,textarea,label,[role="button"]';
 
-export function brnDrawerTouchPointerId(identifier: number): number {
-	return -1 - identifier;
+export function brnDrawerPointerSource(event: PointerEvent): BrnDrawerSwipeSource {
+	return { kind: 'pointer', pointerId: event.pointerId };
 }
 
-export function brnDrawerCapturablePointer(pointerId: number): boolean {
-	return pointerId >= 0;
+export function brnDrawerTouchSource(touch: Touch): BrnDrawerSwipeSource {
+	return { kind: 'touch', touchId: touch.identifier };
 }
 
 export function brnDrawerPointerSample(event: PointerEvent): BrnDrawerPointerSample {
 	return {
-		pointerId: event.pointerId,
 		clientX: brnPx(event.clientX),
 		clientY: brnPx(event.clientY),
 		time: brnMs(event.timeStamp),
@@ -27,7 +31,6 @@ export function brnDrawerPointerSample(event: PointerEvent): BrnDrawerPointerSam
 
 export function brnDrawerTouchSample(touch: Touch, event: TouchEvent): BrnDrawerPointerSample {
 	return {
-		pointerId: brnDrawerTouchPointerId(touch.identifier),
 		clientX: brnPx(touch.clientX),
 		clientY: brnPx(touch.clientY),
 		time: brnMs(event.timeStamp),

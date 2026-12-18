@@ -1,3 +1,4 @@
+import { BRN_ENTERING_OWN, BRN_NOT_ENTERING } from './brn-popover-entering';
 import type {
 	BrnCloseFocus,
 	BrnCloseRequest,
@@ -115,8 +116,7 @@ export function openState(
 		kind: 'open',
 		owner,
 		closeRequested: null,
-		entering,
-		inheritedInstant: null,
+		entering: entering ? BRN_ENTERING_OWN : BRN_NOT_ENTERING,
 		switchedFrom: null,
 		pendingTrigger: null,
 		modality: brnModality(context),
