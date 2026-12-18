@@ -110,6 +110,8 @@ function settled(
 		case 'closed':
 		case 'opened':
 		case 'hidden':
+		case 'nested-drawer-present':
+		case 'nested-drawer-absent':
 		case 'destroyed': {
 			return advance(state.drawer, state.asks, [event], context);
 		}
@@ -136,6 +138,8 @@ function asking(state: Asking, event: BrnDrawerProgramEvent, context: BrnDrawerC
 		case 'closed':
 		case 'opened':
 		case 'hidden':
+		case 'nested-drawer-present':
+		case 'nested-drawer-absent':
 		case 'destroyed': {
 			return deferred(state, event);
 		}

@@ -213,6 +213,7 @@ function fromOpen(state: OpenState, event: BrnStateEvent, context: BrnPopoverCon
 			return unchanged(brnHeldRequest(state, event.close));
 		}
 		case 'area-press':
+		case 'swipe-open':
 		case 'created-open':
 		case 'parts-settled':
 		case 'keep-mounted-input':

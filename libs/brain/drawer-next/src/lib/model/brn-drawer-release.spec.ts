@@ -30,7 +30,6 @@ function context(overrides: Partial<BrnDrawerContext>): BrnDrawerContext {
 		defaultSnapPoint: null,
 		snapToSequentialPoints: false,
 		swipeEnabled: true,
-		nestedDrawerPresent: false,
 		...overrides,
 	};
 }

@@ -69,7 +69,7 @@ export class BrnDrawerPortal {}
 		'[attr.data-closed]': '_popover.isOpen() ? null : ""',
 		'[attr.data-starting-style]': '_popover.startingStyle() ? "" : null',
 		'[attr.data-ending-style]': '_popover.endingStyle() ? "" : null',
-		'[attr.data-swiping]': '_drawer.swiping() ? "" : null',
+		'[attr.data-swiping]': '_drawer.swiping() || _drawer.areaVisual() !== null ? "" : null',
 		'[attr.data-swipe-dismiss]': '_drawer.swipeDismissed() ? "" : null',
 	},
 })
@@ -94,7 +94,8 @@ export class BrnDrawerBackdrop {
 		'[style.--drawer-swipe-strength]': '_drawer.swipeStrength()',
 		'[style.--drawer-swipe-progress]': '"0"',
 		'[attr.data-swipe-direction]': '_drawer.swipeDirection()',
-		'[attr.data-swiping]': '_drawer.swiping() ? "" : null',
+		'[attr.data-swiping]': '_drawer.swiping() || _drawer.areaVisual() !== null ? "" : null',
+		'[style.transition]': '_drawer.areaVisual() === null ? null : "none"',
 		'[attr.data-swipe-dismiss]': '_drawer.swipeDismissed() ? "" : null',
 		'[attr.data-expanded]': '_drawer.activeSnapPoint() === 1 ? "" : null',
 		'[attr.data-nested-drawer-open]': '_drawer.nestedCount() > 0 ? "" : null',
@@ -107,7 +108,7 @@ export class BrnDrawerPopup {
 	protected readonly _drawer = injectBrnDrawerRoot('Popup');
 	private readonly _popover = inject(BrnPopover);
 	protected readonly _drawerHeight = computed(() =>
-		brnDrawerMeasuredHeight(this._drawer.popupHeight(), this._drawer.nestedPresent(), this._popover.endingStyle()),
+		brnDrawerMeasuredHeight(this._drawer.state(), this._popover.endingStyle()),
 	);
 	private readonly _viewport = inject(BrnDrawerViewport, { optional: true });
 	private readonly _element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;

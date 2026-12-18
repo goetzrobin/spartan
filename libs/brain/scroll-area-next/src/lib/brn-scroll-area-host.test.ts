@@ -14,7 +14,7 @@ export interface HostScrollbar {
 	readonly thumbStyle?: string;
 }
 
-export type HostContent = 'plain' | 'wrapped' | 'none' | 'snap-items';
+export type HostContent = 'plain' | 'wrapped' | 'none' | 'snap-items' | 'snap-rows';
 
 @Component({
 	imports: [BrnScrollAreaImports],
@@ -55,6 +55,11 @@ export type HostContent = 'plain' | 'wrapped' | 'none' | 'snap-items';
 										<div style="flex-shrink: 0; width: 200px; height: 100px; scroll-snap-align: start"></div>
 									}
 								</div>
+							}
+							@case ('snap-rows') {
+								@for (item of items; track item) {
+									<div style="width: 1000px; height: 100px; scroll-snap-align: start"></div>
+								}
 							}
 							@case ('none') {}
 						}
