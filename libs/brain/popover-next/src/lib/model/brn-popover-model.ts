@@ -223,7 +223,7 @@ export type BrnPopoverEvent =
 	| { type: 'popup-opener-press' }
 	| { type: 'hover-cross'; closeDelay: BrnMs; from: BrnHoverSource; exit: BrnAimPoint }
 	| { type: 'hover-aim'; zone: BrnCrossingAim; sample: BrnAimSample }
-	| ({ type: 'hover-leave'; closeDelay: number; from: BrnHoverSource } & (
+	| ({ type: 'hover-leave'; closeDelay: BrnMs; from: BrnHoverSource } & (
 			{ via: 'hover' } | { via: 'focus'; to: BrnFocusDestination }
 	  ))
 	| { type: 'timer-elapsed'; timer: BrnHoverTimer; trigger: BrnTriggerId | null }

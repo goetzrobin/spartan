@@ -148,13 +148,18 @@ function after(context: BrnPopoverContext, ...sent: BrnPopoverEvent[]): Start {
 const press: EventOf<'trigger-press'> = { type: 'trigger-press', trigger: T1, input: 'mouse', action: 'activate' };
 const enter: EventOf<'hover-enter'> = { type: 'hover-enter', trigger: T1, delay: 300, via: 'hover', warm: false };
 const hoverOpen: EventOf<'timer-elapsed'> = { type: 'timer-elapsed', timer: 'hover-open', trigger: T1 };
-const leave: EventOf<'hover-leave'> = { type: 'hover-leave', closeDelay: 0, from: { kind: 'popup' }, via: 'hover' };
+const leave: EventOf<'hover-leave'> = {
+	type: 'hover-leave',
+	closeDelay: brnMs(0),
+	from: { kind: 'popup' },
+	via: 'hover',
+};
 const popupPress: EventOf<'popup-press'> = { type: 'popup-press' };
 const openerPress: EventOf<'popup-opener-press'> = { type: 'popup-opener-press' };
 const keepsHover: BrnPopoverContext = { ...free, popupPress: 'keeps-hover' };
 const blurTo = (to: BrnFocusDestination): EventOf<'hover-leave'> => ({
 	type: 'hover-leave',
-	closeDelay: 0,
+	closeDelay: brnMs(0),
 	from: { kind: 'trigger', trigger: T1 },
 	via: 'focus',
 	to,
