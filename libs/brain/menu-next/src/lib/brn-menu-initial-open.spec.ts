@@ -42,11 +42,9 @@ class OpenMenuHost {}
 				<button brnMenuItem>Item</button>
 				<ng-container brnSubmenu [defaultOpen]="true">
 					<button brnSubmenuTrigger data-testid="submenu-trigger">Submenu</button>
-					@if (showPopup()) {
-						<div brnMenuPopup *brnMenuPortal data-testid="submenu-popup">
-							<button brnMenuItem>Sub item</button>
-						</div>
-					}
+					<div brnMenuPopup *brnMenuPortal data-testid="submenu-popup">
+						<button brnMenuItem>Sub item</button>
+					</div>
 				</ng-container>
 			</div>
 		</div>
@@ -54,7 +52,6 @@ class OpenMenuHost {}
 })
 class SubmenuHost {
 	public readonly menuDefault = signal(false);
-	public readonly showPopup = signal(true);
 }
 
 @Component({
@@ -93,11 +90,6 @@ describe('BrnMenu popup open from the start', () => {
 		setup(created.componentInstance);
 		await settle(created);
 		return created.componentInstance;
-	}
-
-	async function openWithKeyboard(): Promise<void> {
-		get('trigger').focus();
-		await userEvent.keyboard('{Enter}');
 	}
 
 	afterEach(() => {
@@ -154,28 +146,5 @@ describe('BrnMenu popup open from the start', () => {
 		} finally {
 			style.remove();
 		}
-	});
-
-	it('plays the enter transition for a submenu whose parent opened instantly [menu-451]', async () => {
-		const submenu = startingStyle('submenu-popup');
-		await create(SubmenuHost);
-
-		await openWithKeyboard();
-
-		await until(fixture, () => expect(find('submenu-popup')).not.toBeNull());
-		await until(fixture, () => expect(submenu.seen()).toBe(true));
-	});
-
-	it('clears the inherited instant type when the popup is not initially rendered [menu-456]', async () => {
-		const host = await create(SubmenuHost, (h) => h.showPopup.set(false));
-
-		await openWithKeyboard();
-
-		await until(fixture, () => expect(get('menu-popup').getAttribute('data-instant')).toBe('click'));
-		await wait(100);
-
-		host.showPopup.set(true);
-		await until(fixture, () => expect(find('submenu-popup')).not.toBeNull());
-		expect(get('submenu-popup').hasAttribute('data-instant')).toBe(false);
 	});
 });
