@@ -1,4 +1,5 @@
 import type { BrnOrientation } from '@spartan-ng/brain/core';
+import { brnPx } from '@spartan-ng/brain/core/pure';
 import { brnScrollAreaCornerHidden } from './brn-scroll-area-geometry';
 import type {
 	BrnScrollAreaEdges,
@@ -13,6 +14,7 @@ import type {
 import { BRN_SCROLL_AREA_NO_EDGES, brnInitialScrollAreaState } from './brn-scroll-area-model';
 
 const RESTING: BrnScrollAreaLive<never> = brnInitialScrollAreaState<never>();
+const UNSIZED: BrnScrollAreaSize = { width: brnPx(0), height: brnPx(0) };
 
 function liveOf<Part>(state: BrnScrollAreaState<Part>): BrnScrollAreaLive<Part> | BrnScrollAreaLive<never> {
 	return state.kind === 'destroyed' ? RESTING : state;
@@ -58,7 +60,8 @@ export function brnScrollAreaThumbSize<Part>(state: BrnScrollAreaState<Part>): B
 }
 
 export function brnScrollAreaCornerSize<Part>(state: BrnScrollAreaState<Part>): BrnScrollAreaSize {
-	return liveOf(state).cornerSize;
+	const corner = liveOf(state).corner;
+	return corner.kind === 'sized' ? corner : UNSIZED;
 }
 
 export function brnScrollAreaOverflow<Part>(state: BrnScrollAreaState<Part>): BrnScrollAreaOverflow {

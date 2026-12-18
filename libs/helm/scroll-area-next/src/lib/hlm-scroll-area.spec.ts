@@ -70,6 +70,7 @@ describe('HlmScrollArea', () => {
 		const [vertical] = slot('scroll-area-scrollbar');
 		expect(vertical).toHaveClass('data-vertical:w-2.5', 'data-vertical:border-l-transparent');
 		expect(vertical).toHaveClass('data-horizontal:h-2.5', 'data-horizontal:border-t-transparent');
+		expect(slot('scroll-area-thumb')).toHaveLength(2);
 		for (const thumb of slot('scroll-area-thumb')) {
 			expect(thumb).toHaveClass('relative', 'flex-1', 'bg-border', 'rounded-full');
 		}
@@ -83,8 +84,8 @@ describe('HlmScrollArea', () => {
 		const fixture = TestBed.createComponent(Host);
 		await settle(fixture);
 		const [vertical, horizontal] = slot('scroll-area-scrollbar');
-		expect(vertical?.style.getPropertyValue('--scroll-area-thumb-height')).not.toBe('0px');
-		expect(horizontal?.style.getPropertyValue('--scroll-area-thumb-width')).not.toBe('0px');
+		expect(parseFloat(vertical?.style.getPropertyValue('--scroll-area-thumb-height') ?? '')).toBeGreaterThan(0);
+		expect(parseFloat(horizontal?.style.getPropertyValue('--scroll-area-thumb-width') ?? '')).toBeGreaterThan(0);
 		expect(slot('scroll-area')[0]).toHaveAttribute('data-has-overflow-y');
 	});
 

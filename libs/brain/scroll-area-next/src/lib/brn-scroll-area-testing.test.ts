@@ -1,4 +1,8 @@
-import type { ComponentFixture } from '@angular/core/testing';
+import { ErrorHandler } from '@angular/core';
+import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
+import { BrnScrollArea } from './brn-scroll-area';
+import type { BrnScrollAreaMachine } from './brn-scroll-area-token';
 
 export const VIEWPORT_SIZE = 200;
 export const SCROLLABLE_CONTENT_SIZE = 1000;
@@ -79,4 +83,29 @@ export function define(target: object, properties: Record<string, unknown>): voi
 	for (const [key, value] of Object.entries(properties)) {
 		Object.defineProperty(target, key, { configurable: true, writable: true, value });
 	}
+}
+
+export function errorsDuring(run: () => void): unknown[] {
+	const errors: unknown[] = [];
+	const reported = (event: ErrorEvent) => {
+		errors.push(event.error);
+		event.preventDefault();
+	};
+	window.addEventListener('error', reported);
+	const handler = vi.spyOn(TestBed.inject(ErrorHandler), 'handleError').mockImplementation((error: unknown) => {
+		errors.push(error);
+	});
+	try {
+		run();
+	} catch (error) {
+		errors.push(error);
+	} finally {
+		window.removeEventListener('error', reported);
+		handler.mockRestore();
+	}
+	return errors;
+}
+
+export function machineOf(fixture: ComponentFixture<unknown>): BrnScrollAreaMachine {
+	return fixture.debugElement.query(By.directive(BrnScrollArea)).injector.get(BrnScrollArea).machine();
 }

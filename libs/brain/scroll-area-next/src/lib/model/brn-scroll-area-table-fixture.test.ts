@@ -1,15 +1,19 @@
 import { brnMs, brnPx } from '@spartan-ng/brain/core';
 import type {
-	BrnScrollAreaAxisProbe,
+	BrnScrollAreaCapture,
 	BrnScrollAreaContext,
 	BrnScrollAreaEvent,
 	BrnScrollAreaLive,
-	BrnScrollAreaMeasurement,
-	BrnScrollAreaPointer,
+	BrnScrollAreaScrollSource,
 	BrnScrollAreaState,
-	BrnScrollAreaViewportProbe,
 } from './brn-scroll-area-model';
 import { brnInitialScrollAreaState } from './brn-scroll-area-model';
+import type {
+	BrnScrollAreaAxisProbe,
+	BrnScrollAreaMeasurement,
+	BrnScrollAreaPointer,
+	BrnScrollAreaViewportProbe,
+} from './brn-scroll-area-probe';
 import { nextBrnScrollAreaState } from './brn-scroll-area-steps';
 
 type Part = string;
@@ -91,7 +95,8 @@ export const starts = {
 		scrollEnd: { kind: 'pending', wait: { kind: 'scroll-end', timer: 2 } },
 		timers: 2,
 	},
-	'idle/measured^touch': { ...live(measured), pointer: 'touch' },
+	'idle/measured^touch': { ...live(measured), source: { kind: 'touch' } },
+	'idle/measured+user^touch': { ...live(measured), source: { kind: 'touch-user' } },
 	'dragging/measured~snap*scrolling': {
 		...live(measured),
 		kind: 'dragging',
@@ -99,6 +104,7 @@ export const starts = {
 		orientation: 'vertical',
 		startPointer: brnPx(0),
 		startScroll: { kind: 'reported', scroll: brnPx(100) },
+		capture: { kind: 'requested' },
 		snap: { kind: 'suspended', saved: 'y mandatory' },
 		activity: {
 			horizontal: { kind: 'still' },
@@ -113,7 +119,38 @@ export const starts = {
 		orientation: 'vertical',
 		startPointer: brnPx(160),
 		startScroll: { kind: 'awaiting-report' },
+		capture: { kind: 'requested' },
 		snap: { kind: 'suspended', saved: 'y mandatory' },
+	},
+	'dragging/measured~snap!held': {
+		...live(measured),
+		kind: 'dragging',
+		pointerId: 1,
+		orientation: 'vertical',
+		startPointer: brnPx(0),
+		startScroll: { kind: 'reported', scroll: brnPx(100) },
+		capture: { kind: 'held' },
+		snap: { kind: 'suspended', saved: 'y mandatory' },
+	},
+	'dragging/measured~snap!lost': {
+		...live(measured),
+		kind: 'dragging',
+		pointerId: 1,
+		orientation: 'vertical',
+		startPointer: brnPx(0),
+		startScroll: { kind: 'reported', scroll: brnPx(100) },
+		capture: { kind: 'lost' },
+		snap: { kind: 'suspended', saved: 'y mandatory' },
+	},
+	'dragging/measured^touch!none': {
+		...live(measured),
+		kind: 'dragging',
+		source: { kind: 'touch' },
+		pointerId: 1,
+		orientation: 'vertical',
+		startPointer: brnPx(0),
+		startScroll: { kind: 'reported', scroll: brnPx(100) },
+		capture: { kind: 'not-requested' },
 	},
 	destroyed: { kind: 'destroyed' },
 } satisfies Record<string, TestState>;
@@ -162,7 +199,6 @@ export const columns = {
 		orientation: 'vertical',
 		pointer: pointer(),
 		onThumb: false,
-		holdsCapture: false,
 		measurement: measurement(),
 	},
 	'track-pressed/secondary': {
@@ -170,7 +206,6 @@ export const columns = {
 		orientation: 'vertical',
 		pointer: pointer({ button: 2 }),
 		onThumb: false,
-		holdsCapture: false,
 		measurement: measurement(),
 	},
 	'track-pressed/on-thumb': {
@@ -178,7 +213,6 @@ export const columns = {
 		orientation: 'vertical',
 		pointer: pointer(),
 		onThumb: true,
-		holdsCapture: false,
 		measurement: measurement(),
 	},
 	'track-pressed/no-thumb': {
@@ -186,7 +220,6 @@ export const columns = {
 		orientation: 'vertical',
 		pointer: pointer(),
 		onThumb: false,
-		holdsCapture: false,
 		measurement: measurement(viewport(), { ...AXIS, thumb: null }),
 	},
 	'track-pressed/full-track': {
@@ -194,51 +227,42 @@ export const columns = {
 		orientation: 'vertical',
 		pointer: pointer(),
 		onThumb: false,
-		holdsCapture: false,
 		measurement: measurement(viewport(), { ...AXIS, thumb: { size: brnPx(200), margin: brnPx(0) } }),
-	},
-	'track-pressed/held-capture': {
-		type: 'track-pressed',
-		orientation: 'vertical',
-		pointer: pointer({ pointerId: 2 }),
-		onThumb: false,
-		holdsCapture: true,
-		measurement: measurement(),
 	},
 	'thumb-pressed': {
 		type: 'thumb-pressed',
 		orientation: 'horizontal',
 		pointer: pointer({ pointerId: 2 }),
-		holdsCapture: false,
 		measurement: measurement(),
 	},
 	'thumb-pressed/secondary': {
 		type: 'thumb-pressed',
 		orientation: 'horizontal',
 		pointer: pointer({ button: 1 }),
-		holdsCapture: false,
 		measurement: measurement(),
 	},
-	'thumb-pressed/held-capture': {
-		type: 'thumb-pressed',
-		orientation: 'horizontal',
-		pointer: pointer({ pointerId: 2 }),
-		holdsCapture: true,
-		measurement: measurement(),
-	},
-	'thumb-moved': { type: 'thumb-moved', pointer: pointer(), measurement: measurement(), source: 'move' },
-	'thumb-moved/released': {
-		type: 'thumb-moved',
-		pointer: pointer({ buttons: 0 }),
-		measurement: measurement(),
-		source: 'move',
-	},
-	'thumb-moved/other-pointer': {
-		type: 'thumb-moved',
+	'thumb-moved': { type: 'thumb-moved', pointer: pointer(), source: 'move' },
+	'thumb-moved/released': { type: 'thumb-moved', pointer: pointer({ buttons: 0 }), source: 'move' },
+	'thumb-moved/other-pointer': { type: 'thumb-moved', pointer: pointer({ pointerId: 2 }), source: 'move' },
+	'drag-measured': { type: 'drag-measured', pointer: pointer(), measurement: measurement(), source: 'move' },
+	'drag-measured/other-pointer': {
+		type: 'drag-measured',
 		pointer: pointer({ pointerId: 2 }),
 		measurement: measurement(),
 		source: 'move',
 	},
+	'drag-measured/no-viewport': {
+		type: 'drag-measured',
+		pointer: pointer(),
+		measurement: measurement(null),
+		source: 'move',
+	},
+	'capture-gained': { type: 'capture-gained', thumb: 'ty', pointerId: 1 },
+	'capture-gained/other-pointer': { type: 'capture-gained', thumb: 'ty', pointerId: 2 },
+	'capture-gained/other-thumb': { type: 'capture-gained', thumb: 'tx', pointerId: 1 },
+	'capture-lost': { type: 'capture-lost', thumb: 'ty', pointerId: 1 },
+	'capture-lost/other-pointer': { type: 'capture-lost', thumb: 'ty', pointerId: 2 },
+	'capture-lost/other-thumb': { type: 'capture-lost', thumb: 'tx', pointerId: 1 },
 	'pointer-released': { type: 'pointer-released', pointerId: 1 },
 	'pointer-released/other': { type: 'pointer-released', pointerId: 2 },
 	'pointer-cancelled': { type: 'pointer-cancelled', pointerId: 1 },
@@ -287,17 +311,31 @@ export const columns = {
 
 export type ColumnName = keyof typeof columns;
 
+export const SOURCE_MARKERS = {
+	programmatic: '',
+	user: '+user',
+	touch: '^touch',
+	'touch-user': '+user^touch',
+} as const satisfies Record<BrnScrollAreaScrollSource['kind'], string>;
+
+export const CAPTURE_MARKERS = {
+	'not-requested': '!none',
+	requested: '',
+	held: '!held',
+	lost: '!lost',
+} as const satisfies Record<BrnScrollAreaCapture['kind'], string>;
+
 export function rowOf(state: TestState): string {
 	if (state.kind === 'destroyed') return 'destroyed';
 	const layout = state.layout === 'measured' ? '/measured' : '';
-	const user = state.source.kind === 'user' ? '+user' : '';
-	const touch = state.pointer === 'touch' ? '^touch' : '';
+	const source = SOURCE_MARKERS[state.source.kind];
 	const snap = state.snap.kind === 'suspended' ? '~snap' : '';
 	const scrolling =
 		state.activity.horizontal.kind === 'scrolling' || state.activity.vertical.kind === 'scrolling' ? '*scrolling' : '';
 	const pending = state.scrollEnd.kind === 'pending' ? '@pending' : '';
 	const awaiting = state.kind === 'dragging' && state.startScroll.kind === 'awaiting-report' ? '?awaiting' : '';
-	return `${state.kind}${layout}${user}${touch}${snap}${scrolling}${pending}${awaiting}`;
+	const capture = state.kind === 'dragging' ? CAPTURE_MARKERS[state.capture.kind] : '';
+	return `${state.kind}${layout}${source}${snap}${scrolling}${pending}${awaiting}${capture}`;
 }
 
 function changes(before: TestState, after: TestState): Record<string, unknown> {

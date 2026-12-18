@@ -1,5 +1,6 @@
-import type { BrnMs, BrnOrientation, BrnPointerType, BrnPx, BrnTextDirection } from '@spartan-ng/brain/core';
-import { BRN_SCROLL_AREA_ZERO } from './brn-scroll-area-pixels';
+import type { BrnMs, BrnOrientation, BrnPointerType, BrnPx } from '@spartan-ng/brain/core';
+import { brnPx } from '@spartan-ng/brain/core/pure';
+import type { BrnScrollAreaMeasurement, BrnScrollAreaPointer } from './brn-scroll-area-probe';
 
 export interface BrnScrollAreaPair<Value> {
 	readonly horizontal: Value;
@@ -68,7 +69,14 @@ export interface BrnScrollAreaParts<Part> {
 export type BrnScrollAreaActivity =
 	{ readonly kind: 'still' } | { readonly kind: 'scrolling'; readonly wait: BrnScrollAreaScrollingWait };
 
-export type BrnScrollAreaScrollSource = { readonly kind: 'programmatic' } | { readonly kind: 'user' };
+export type BrnScrollAreaScrollSource =
+	| { readonly kind: 'programmatic' }
+	| { readonly kind: 'user' }
+	| { readonly kind: 'touch' }
+	| { readonly kind: 'touch-user' };
+
+export type BrnScrollAreaCornerSizing =
+	{ readonly kind: 'unsized' } | { readonly kind: 'sized'; readonly width: BrnPx; readonly height: BrnPx };
 
 export type BrnScrollAreaScrollEnd =
 	{ readonly kind: 'none' } | { readonly kind: 'pending'; readonly wait: BrnScrollAreaScrollEndWait };
@@ -82,12 +90,11 @@ export interface BrnScrollAreaShared<Part> {
 	readonly layout: BrnScrollAreaLayout;
 	readonly hidden: BrnScrollAreaHidden;
 	readonly thumbSize: BrnScrollAreaSize;
-	readonly cornerSize: BrnScrollAreaSize;
+	readonly corner: BrnScrollAreaCornerSizing;
 	readonly overflow: BrnScrollAreaOverflow;
 	readonly placements: BrnScrollAreaPair<BrnScrollAreaThumbPlacement>;
 	readonly position: BrnScrollAreaPosition;
 	readonly hovering: boolean;
-	readonly pointer: BrnPointerType;
 	readonly source: BrnScrollAreaScrollSource;
 	readonly activity: BrnScrollAreaPair<BrnScrollAreaActivity>;
 	readonly snap: BrnScrollAreaSnap;
@@ -98,11 +105,18 @@ export interface BrnScrollAreaShared<Part> {
 export type BrnScrollAreaStartScroll =
 	{ readonly kind: 'awaiting-report' } | { readonly kind: 'reported'; readonly scroll: BrnPx };
 
+export type BrnScrollAreaCapture =
+	| { readonly kind: 'not-requested' }
+	| { readonly kind: 'requested' }
+	| { readonly kind: 'held' }
+	| { readonly kind: 'lost' };
+
 export interface BrnScrollAreaDrag {
 	readonly pointerId: number;
 	readonly orientation: BrnOrientation;
 	readonly startPointer: BrnPx;
 	readonly startScroll: BrnScrollAreaStartScroll;
+	readonly capture: BrnScrollAreaCapture;
 }
 
 export type BrnScrollAreaPhase = { readonly kind: 'idle' } | ({ readonly kind: 'dragging' } & BrnScrollAreaDrag);
@@ -116,47 +130,6 @@ export interface BrnScrollAreaContext {
 	readonly scrollEndDelay: BrnMs;
 	readonly animationsDelay: BrnMs;
 	readonly minThumbSize: BrnPx;
-}
-
-export interface BrnScrollAreaTrackProbe {
-	readonly size: BrnPx;
-	readonly thickness: BrnPx;
-	readonly padding: BrnPx;
-	readonly start: BrnPx;
-}
-
-export interface BrnScrollAreaThumbProbe {
-	readonly size: BrnPx;
-	readonly margin: BrnPx;
-}
-
-export interface BrnScrollAreaAxisProbe {
-	readonly track: BrnScrollAreaTrackProbe;
-	readonly thumb: BrnScrollAreaThumbProbe | null;
-}
-
-export interface BrnScrollAreaViewportProbe {
-	readonly clientHeight: BrnPx;
-	readonly scrollHeight: BrnPx;
-	readonly clientWidth: BrnPx;
-	readonly scrollWidth: BrnPx;
-	readonly scrollTop: BrnPx;
-	readonly scrollLeft: BrnPx;
-	readonly snapType: string;
-}
-
-export interface BrnScrollAreaMeasurement {
-	readonly viewport: BrnScrollAreaViewportProbe | null;
-	readonly direction: BrnTextDirection;
-	readonly axes: BrnScrollAreaPair<BrnScrollAreaAxisProbe | null>;
-}
-
-export interface BrnScrollAreaPointer {
-	readonly pointerId: number;
-	readonly button: number;
-	readonly buttons: number;
-	readonly clientX: BrnPx;
-	readonly clientY: BrnPx;
 }
 
 export type BrnScrollAreaPartName = 'viewport' | 'corner';
@@ -210,22 +183,23 @@ export type BrnScrollAreaEvent<Part, Source> =
 			readonly orientation: BrnOrientation;
 			readonly pointer: BrnScrollAreaPointer;
 			readonly onThumb: boolean;
-			readonly holdsCapture: boolean;
 			readonly measurement: BrnScrollAreaMeasurement;
 	  }
 	| {
 			readonly type: 'thumb-pressed';
 			readonly orientation: BrnOrientation;
 			readonly pointer: BrnScrollAreaPointer;
-			readonly holdsCapture: boolean;
 			readonly measurement: BrnScrollAreaMeasurement;
 	  }
+	| { readonly type: 'thumb-moved'; readonly pointer: BrnScrollAreaPointer; readonly source: Source }
 	| {
-			readonly type: 'thumb-moved';
+			readonly type: 'drag-measured';
 			readonly pointer: BrnScrollAreaPointer;
 			readonly measurement: BrnScrollAreaMeasurement;
 			readonly source: Source;
 	  }
+	| { readonly type: 'capture-gained'; readonly thumb: Part; readonly pointerId: number }
+	| { readonly type: 'capture-lost'; readonly thumb: Part; readonly pointerId: number }
 	| { readonly type: 'pointer-released'; readonly pointerId: number }
 	| { readonly type: 'pointer-cancelled'; readonly pointerId: number }
 	| {
@@ -246,6 +220,7 @@ export type BrnScrollAreaMeasureTiming = 'now' | 'after-render';
 
 export type BrnScrollAreaCommand<Part, Source> =
 	| { readonly type: 'measure'; readonly timing: BrnScrollAreaMeasureTiming }
+	| { readonly type: 'measure-drag'; readonly pointer: BrnScrollAreaPointer; readonly source: Source }
 	| { readonly type: 'probe-hover'; readonly viewport: Part }
 	| {
 			readonly type: 'await-animations';
@@ -273,7 +248,7 @@ export interface BrnScrollAreaStep<Part, Source> {
 export const BRN_SCROLL_AREA_NO_EDGES: BrnScrollAreaEdges = { xStart: false, xEnd: false, yStart: false, yEnd: false };
 
 export function brnInitialScrollAreaState<Part>(): BrnScrollAreaLive<Part> {
-	const zero: BrnScrollAreaSize = { width: BRN_SCROLL_AREA_ZERO, height: BRN_SCROLL_AREA_ZERO };
+	const zero: BrnScrollAreaSize = { width: brnPx(0), height: brnPx(0) };
 	return {
 		kind: 'idle',
 		parts: {
@@ -285,12 +260,11 @@ export function brnInitialScrollAreaState<Part>(): BrnScrollAreaLive<Part> {
 		layout: 'unmeasured',
 		hidden: { horizontal: true, vertical: true },
 		thumbSize: zero,
-		cornerSize: zero,
+		corner: { kind: 'unsized' },
 		overflow: { kind: 'unset' },
 		placements: { horizontal: { kind: 'unplaced' }, vertical: { kind: 'unplaced' } },
-		position: { x: BRN_SCROLL_AREA_ZERO, y: BRN_SCROLL_AREA_ZERO },
+		position: { x: brnPx(0), y: brnPx(0) },
 		hovering: false,
-		pointer: 'mouse',
 		source: { kind: 'programmatic' },
 		activity: { horizontal: { kind: 'still' }, vertical: { kind: 'still' } },
 		snap: { kind: 'kept' },
