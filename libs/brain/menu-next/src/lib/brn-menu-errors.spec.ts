@@ -145,6 +145,8 @@ describe('BrnMenu parts out of place', () => {
 	});
 
 	it('throws for a trigger outside a menu [menu-542]', () => {
-		expect(() => render(TriggerHost)).toThrow(/BrnMenuStore/);
+		expect(() => render(TriggerHost)).toThrow(
+			'BrnMenu: brnMenuTrigger must be placed inside an element with brnMenu, or given a handle.',
+		);
 	});
 });

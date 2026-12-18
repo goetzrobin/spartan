@@ -80,8 +80,7 @@ export class BrnMenuPopup implements OnDestroy {
 			this._popover.hover.popupEntered();
 			return;
 		}
-		const item = parent.itemOpening(this._menu);
-		if (item !== null) parent.send({ type: 'submenu-pointer-entered', item });
+		parent.send({ type: 'submenu-pointer-entered', item: parent.itemOpening(this._menu) });
 	}
 
 	protected onPointerMove(event: PointerEvent): void {
