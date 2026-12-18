@@ -78,7 +78,8 @@ export function brnMenuGraceEnded<Item>(grace: BrnMenuGrace<Item>): BrnMenuGrace
 	return ended(grace);
 }
 
-export function brnMenuGraceSubmenuEntered<Item>(grace: BrnMenuGrace<Item>, item: Item): BrnMenuGraceStep<Item> {
+export function brnMenuGraceSubmenuEntered<Item>(grace: BrnMenuGrace<Item>, item: Item | null): BrnMenuGraceStep<Item> {
+	if (item === null) return { grace, commands: [], blocked: false };
 	switch (grace.kind) {
 		case 'none': {
 			return { grace, commands: [], blocked: false };

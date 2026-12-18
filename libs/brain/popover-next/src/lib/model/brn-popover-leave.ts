@@ -1,4 +1,4 @@
-import { type BrnMs, brnMs } from '@spartan-ng/brain/core/pure';
+import type { BrnMs } from '@spartan-ng/brain/core/pure';
 import type {
 	BrnFocusDestination,
 	BrnHoverReason,
@@ -57,7 +57,7 @@ export interface BrnHoverEnd {
 }
 
 export function brnLeaveEnd(event: Extract<BrnPopoverEvent, { type: 'hover-leave' }>): BrnHoverEnd {
-	return { from: event.from, closeDelay: brnMs(event.closeDelay), endReason: brnHoverReason(event.via) };
+	return { from: event.from, closeDelay: event.closeDelay, endReason: brnHoverReason(event.via) };
 }
 
 export function brnAbandonedEnd(event: Extract<BrnPopoverEvent, { type: 'trigger-abandoned' }>): BrnHoverEnd {
