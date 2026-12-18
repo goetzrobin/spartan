@@ -9082,6 +9082,16 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "type": "boolean",
           },
           {
+            "name": "triggerId",
+            "required": false,
+            "type": "string | null | undefined",
+          },
+          {
+            "name": "defaultTriggerId",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
             "name": "side",
             "required": false,
             "type": "Setting<'side'>",
@@ -11681,6 +11691,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
         "exportAs": "brnMenu",
         "inputs": [
           {
+            "name": "handle",
+            "required": false,
+            "type": "BrnMenuHandle | undefined",
+          },
+          {
             "name": "loopFocus",
             "required": false,
             "type": "boolean",
@@ -11714,6 +11729,16 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "name": "defaultOpen",
             "required": false,
             "type": "boolean",
+          },
+          {
+            "name": "triggerId",
+            "required": false,
+            "type": "string | null | undefined",
+          },
+          {
+            "name": "defaultTriggerId",
+            "required": false,
+            "type": "string | undefined",
           },
           {
             "name": "side",
@@ -12053,6 +12078,16 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "name": "closeDelay",
             "required": false,
             "type": "BrnMs",
+          },
+          {
+            "name": "handle",
+            "required": false,
+            "type": "BrnMenuHandle<Payload> | undefined",
+          },
+          {
+            "name": "payload",
+            "required": false,
+            "type": "Payload | undefined",
           },
         ],
         "models": [],

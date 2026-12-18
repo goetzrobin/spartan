@@ -1,3 +1,4 @@
+import { brnMs } from '@spartan-ng/brain/core';
 import { itemAt } from '@spartan-ng/brain/testing';
 import { brnDefaultContext } from './brn-popover-context';
 import { brnPopoverActiveTrigger, brnPopoverTriggerStatus } from './brn-popover-derived';
@@ -59,7 +60,7 @@ describe('BrnPopover model, several triggers', () => {
 			enter(),
 			openTimer,
 			patient,
-			{ type: 'hover-leave', closeDelay: 0, from: { kind: 'popup' }, via: 'hover' },
+			{ type: 'hover-leave', closeDelay: brnMs(0), from: { kind: 'popup' }, via: 'hover' },
 			{ type: 'program-close' },
 		]);
 		expect(itemAt(steps, 1, 'steps').state).toMatchObject({
@@ -285,7 +286,7 @@ describe('BrnPopover model, a trigger whose press only closes', () => {
 describe('BrnPopover model, a hover leave while closed or closing', () => {
 	const leaveFrom = (trigger: typeof T1): BrnPopoverEvent => ({
 		type: 'hover-leave',
-		closeDelay: 0,
+		closeDelay: brnMs(0),
 		from: { kind: 'trigger', trigger },
 		via: 'hover',
 	});

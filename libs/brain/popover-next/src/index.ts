@@ -26,6 +26,7 @@ export {
 	injectBrnPopoverPositionerClass,
 	provideBrnPopoverPositionerClass,
 } from './lib/brn-popover-positioner-class';
+export { BRN_POPOVER_HANDLE_SOURCE, type BrnPopoverHandleSource } from './lib/brn-popover-relations';
 export {
 	BrnPopoverTrigger,
 	brnRegisteredId,

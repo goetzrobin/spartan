@@ -1,3 +1,4 @@
+import { brnMs } from '@spartan-ng/brain/core';
 import { brnPopoverInstant } from './brn-popover-derived';
 import type { BrnPopoverContext, BrnPopoverEvent, BrnPopoverState, BrnPopoverStep } from './brn-popover-model';
 import { toBrnTriggerId } from './brn-popover-model';
@@ -35,7 +36,7 @@ function context(overrides: Partial<BrnPopoverContext> = {}): BrnPopoverContext 
 }
 
 const enter: BrnPopoverEvent = { type: 'hover-enter', trigger: T1, delay: 300, via: 'hover', warm: false };
-const leave: BrnPopoverEvent = { type: 'hover-leave', closeDelay: 50, from: { kind: 'popup' }, via: 'hover' };
+const leave: BrnPopoverEvent = { type: 'hover-leave', closeDelay: brnMs(50), from: { kind: 'popup' }, via: 'hover' };
 const openTimer: BrnPopoverEvent = { type: 'timer-elapsed', timer: 'hover-open', trigger: T1 };
 const closeTimer: BrnPopoverEvent = { type: 'timer-elapsed', timer: 'hover-close', trigger: null };
 
@@ -225,11 +226,16 @@ describe('BrnPopover model, hover on a popup that no hover opened', () => {
 	const opened: BrnPopoverEvent = { type: 'open-input', open: true };
 	const leaveTrigger: BrnPopoverEvent = {
 		type: 'hover-leave',
-		closeDelay: 50,
+		closeDelay: brnMs(50),
 		from: { kind: 'trigger', trigger: T1 },
 		via: 'hover',
 	};
-	const leavePopup: BrnPopoverEvent = { type: 'hover-leave', closeDelay: 50, from: { kind: 'popup' }, via: 'hover' };
+	const leavePopup: BrnPopoverEvent = {
+		type: 'hover-leave',
+		closeDelay: brnMs(50),
+		from: { kind: 'popup' },
+		via: 'hover',
+	};
 
 	it('closes after the close delay when the pointer leaves its trigger', () => {
 		const ctx = context({ triggerId: T1 });
@@ -288,7 +294,7 @@ describe('BrnPopover model, opened by focus on a hover trigger', () => {
 
 	const focusLeave: BrnPopoverEvent = {
 		type: 'hover-leave',
-		closeDelay: 50,
+		closeDelay: brnMs(50),
 		from: { kind: 'popup' },
 		via: 'focus',
 		to: { kind: 'elsewhere' },

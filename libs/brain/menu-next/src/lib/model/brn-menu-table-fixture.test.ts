@@ -151,6 +151,7 @@ export const columns = {
 	'popup-pointer-left': sent({ type: 'popup-pointer-left' }),
 	'submenu-pointer-entered': sent({ type: 'submenu-pointer-entered', item: 'c' }),
 	'submenu-pointer-entered/other-item': sent({ type: 'submenu-pointer-entered', item: 'b' }),
+	'submenu-pointer-entered/no-item': sent({ type: 'submenu-pointer-entered', item: null }),
 	'popup-unmounted': sent({ type: 'popup-unmounted' }),
 	'rest-elapsed': sent({ type: 'rest-elapsed', item: 'a' }),
 	'rest-elapsed/other-item': sent({ type: 'rest-elapsed', item: 'b' }),
