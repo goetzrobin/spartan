@@ -30,8 +30,6 @@ import {
 	brnDrawerSignedSnapPointOffset,
 	brnDrawerSwipeDismissed,
 	brnDrawerSwipeEnabled,
-	brnDrawerSwipeMovement,
-	brnDrawerSwipeProgress,
 	brnDrawerSwipeStrength,
 	brnDrawerSwiping,
 	brnDrawerSwipingWithProgress,
@@ -72,7 +70,12 @@ import {
 	brnInitialDrawerSwipeArea,
 	nextBrnDrawerSwipeArea,
 } from './model/brn-drawer-swipe-area';
-import { brnDrawerSwipeAreaContextOf, brnDrawerSwipeAreaVisual } from './model/brn-drawer-swipe-area-derived';
+import { brnDrawerSwipeAreaContextOf } from './model/brn-drawer-swipe-area-derived';
+import {
+	brnDrawerDriverBackdropProgress,
+	brnDrawerDriverMovement,
+	brnDrawerSwipeDriver,
+} from './model/brn-drawer-swipe-driver';
 
 const BRN_DRAWER_UNSET_CONTEXT: BrnDrawerContext = {
 	swipeDirection: 'down',
@@ -194,15 +197,16 @@ export class BrnDrawer implements OnChanges, OnInit, OnDestroy, BrnDrawerRootRef
 		},
 	});
 	public readonly swipeAreaState = this._swipeArea.state;
-	public readonly areaVisual = computed(() => brnDrawerSwipeAreaVisual(this._swipeArea.state(), this._areaContext()));
-	public readonly swipeMovement = computed(
-		() => this.areaVisual()?.movement ?? brnDrawerSwipeMovement(this.state(), this.context()),
+	public readonly swipeDriver = computed(() =>
+		brnDrawerSwipeDriver(this.state(), this._swipeArea.state(), this._areaContext()),
+	);
+	public readonly swipeMovement = computed(() =>
+		brnDrawerDriverMovement(this.swipeDriver(), this.state(), this.context()),
 	);
 	public readonly snapPointOffset = computed(() => brnDrawerSignedSnapPointOffset(this.state(), this.context()));
-	public readonly swipeProgress = computed(() => {
-		const area = this.areaVisual();
-		return area === null ? brnDrawerSwipeProgress(this.state(), this.context()) : 1 - area.progress;
-	});
+	public readonly swipeProgress = computed(() =>
+		brnDrawerDriverBackdropProgress(this.swipeDriver(), this.state(), this.context()),
+	);
 	public readonly swipeDismissed = computed(() => brnDrawerSwipeDismissed(this.state()));
 	public readonly popupHeight = computed(() => brnDrawerPopupHeight(this.state()));
 	public readonly frontmostHeight = computed(() =>
@@ -210,7 +214,7 @@ export class BrnDrawer implements OnChanges, OnInit, OnDestroy, BrnDrawerRootRef
 	);
 	public readonly swipingWithProgress = computed(() => brnDrawerSwipingWithProgress(this.state(), this.context()));
 	public readonly visual = computed(() =>
-		brnDrawerOwnVisual(this.state(), this.context(), this.nested, this.frontmostHeight(), this.areaVisual()),
+		brnDrawerOwnVisual(this.state(), this.context(), this.nested, this.frontmostHeight(), this.swipeDriver()),
 	);
 	public readonly swipeStrength = computed(() => brnDrawerSwipeStrength(this.state()));
 

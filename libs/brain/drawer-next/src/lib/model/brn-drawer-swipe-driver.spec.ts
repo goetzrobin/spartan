@@ -1,0 +1,101 @@
+import { brnMs, brnPx } from '@spartan-ng/brain/core/pure';
+import { toBrnTriggerId } from '@spartan-ng/brain/popover-next';
+import { describe, expect, it } from 'vitest';
+import type { BrnDrawerContext, BrnDrawerEvent, BrnDrawerState, BrnDrawerSwipeSource } from './brn-drawer-model';
+import { brnInitialDrawerState } from './brn-drawer-model';
+import { nextBrnDrawerState } from './brn-drawer-steps';
+import {
+	type BrnDrawerSwipeAreaContext,
+	type BrnDrawerSwipeAreaEvent,
+	type BrnDrawerSwipeAreaState,
+	brnInitialDrawerSwipeArea,
+	nextBrnDrawerSwipeArea,
+} from './brn-drawer-swipe-area';
+import {
+	brnDrawerDriverBackdropProgress,
+	brnDrawerDriverHoldsTransition,
+	brnDrawerDriverMovement,
+	brnDrawerDriverOpenProgress,
+	brnDrawerDriverSwiping,
+	brnDrawerSwipeDriver,
+} from './brn-drawer-swipe-driver';
+
+const mouse: BrnDrawerSwipeSource = { kind: 'pointer', pointerId: 1 };
+const context: BrnDrawerContext = {
+	swipeDirection: 'down',
+	snapPoints: [],
+	defaultSnapPoint: null,
+	snapToSequentialPoints: false,
+	swipeEnabled: true,
+};
+const areaOpen: BrnDrawerSwipeAreaContext = { open: true, popupWidth: brnPx(300), popupHeight: brnPx(200) };
+
+function at(y: number, time: number) {
+	return { clientX: brnPx(10), clientY: brnPx(y), time: brnMs(time) };
+}
+
+const popupEvents: readonly BrnDrawerEvent[] = [
+	{
+		type: 'measured',
+		layout: { popupHeight: brnPx(200), popupWidth: brnPx(300), viewportHeight: brnPx(400), rootFontSize: brnPx(16) },
+	},
+	{ type: 'swipe-pressed', source: mouse, pointer: at(0, 10) },
+	{ type: 'swipe-moved', source: mouse, pointer: at(50, 100) },
+];
+
+const resting = brnInitialDrawerState({ kind: 'unset' }, context);
+const popupSwiping = popupEvents.reduce<BrnDrawerState>(
+	(state, event) => nextBrnDrawerState(state, event, context).state,
+	resting,
+);
+
+const areaEvents: readonly BrnDrawerSwipeAreaEvent[] = [
+	{
+		type: 'area-pressed',
+		area: 'area',
+		trigger: toBrnTriggerId('area'),
+		source: mouse,
+		input: 'mouse',
+		direction: 'up',
+		pointer: at(300, 0),
+	},
+	{ type: 'area-moved', source: mouse, pointer: at(250, 16) },
+];
+
+const areaSwiping = areaEvents.reduce<BrnDrawerSwipeAreaState>(
+	(state, event) => nextBrnDrawerSwipeArea(state, event, { ...areaOpen, open: false }).state,
+	brnInitialDrawerSwipeArea(),
+);
+
+describe('BrnDrawer swipe driver', () => {
+	it('names no driver while neither the popup nor a swipe area swipes', () => {
+		const driver = brnDrawerSwipeDriver(resting, brnInitialDrawerSwipeArea(), areaOpen);
+		expect(driver).toEqual({ kind: 'none' });
+		expect(brnDrawerDriverSwiping(driver)).toBe(false);
+		expect(brnDrawerDriverHoldsTransition(driver)).toBe(false);
+	});
+
+	it('names the popup while the popup swipes, and moves it by its own offset', () => {
+		const driver = brnDrawerSwipeDriver(popupSwiping, brnInitialDrawerSwipeArea(), areaOpen);
+		expect(driver).toEqual({ kind: 'popup' });
+		expect(brnDrawerDriverSwiping(driver)).toBe(true);
+		expect(brnDrawerDriverHoldsTransition(driver)).toBe(false);
+		expect(brnDrawerDriverMovement(driver, popupSwiping, context)).toEqual({ x: brnPx(0), y: brnPx(50) });
+		expect(brnDrawerDriverOpenProgress(driver, popupSwiping, context)).toBe(0.25);
+		expect(brnDrawerDriverBackdropProgress(driver, popupSwiping, context)).toBe(0.25);
+	});
+
+	it('names the swipe area once its swipe moves the open popup, ahead of the popup', () => {
+		const driver = brnDrawerSwipeDriver(popupSwiping, areaSwiping, areaOpen);
+		expect(driver).toEqual({ kind: 'area', visual: { movement: { x: brnPx(0), y: brnPx(150) }, progress: 0.25 } });
+		expect(brnDrawerDriverSwiping(driver)).toBe(true);
+		expect(brnDrawerDriverHoldsTransition(driver)).toBe(true);
+		expect(brnDrawerDriverMovement(driver, popupSwiping, context)).toEqual({ x: brnPx(0), y: brnPx(150) });
+		expect(brnDrawerDriverOpenProgress(driver, popupSwiping, context)).toBe(0.25);
+		expect(brnDrawerDriverBackdropProgress(driver, popupSwiping, context)).toBe(0.75);
+	});
+
+	it('names no driver for a swipe-area swipe while the drawer is still closed', () => {
+		expect(brnDrawerSwipeDriver(resting, areaSwiping, { ...areaOpen, open: false })).toEqual({ kind: 'none' });
+	});
+});
