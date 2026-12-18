@@ -110,6 +110,8 @@ test.describe('toast-next', () => {
 			await expect(toasts(page)).toHaveCount(1);
 			await expect(toasts(page).first()).not.toHaveAttribute('data-ending-style');
 			await page.clock.runFor(200);
+			await expect(page.locator('[data-slot="toast"]:not([data-ending-style])')).toHaveCount(0);
+			await page.clock.resume();
 			await expect(toasts(page)).toHaveCount(0);
 		});
 	});
