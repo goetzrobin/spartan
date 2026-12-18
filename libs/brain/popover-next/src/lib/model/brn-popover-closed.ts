@@ -205,7 +205,8 @@ export function fromClosed(state: ClosedState, event: BrnStateEvent, context: Br
 		case 'parent-item-press': {
 			return forgetHover(state);
 		}
-		case 'trigger-unhighlighted': {
+		case 'trigger-unhighlighted':
+		case 'trigger-abandoned': {
 			return brnUnhighlightsPending(state.pendingOpen, event.trigger) ? forgetHover(state) : unchanged(state);
 		}
 		case 'trigger-removed':

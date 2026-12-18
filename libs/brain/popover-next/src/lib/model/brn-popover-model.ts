@@ -230,6 +230,7 @@ export type BrnPopoverEvent =
 	| { type: 'dismiss'; reason: BrnDismissReason }
 	| { type: 'parent-released'; timing: BrnReleaseTiming }
 	| { type: 'trigger-unhighlighted'; trigger: BrnTriggerId; closeDelay: BrnMs }
+	| { type: 'trigger-abandoned'; trigger: BrnTriggerId; closeDelay: BrnMs }
 	| { type: 'popup-tab'; backward: boolean }
 	| { type: 'program-unmount' }
 	| { type: 'content-removed' }
@@ -258,6 +259,7 @@ export type BrnPopoverOutsideEvent = Extract<
 			| 'program-open'
 			| 'program-close'
 			| 'trigger-unhighlighted'
+			| 'trigger-abandoned'
 			| 'popup-tab';
 	}
 >;

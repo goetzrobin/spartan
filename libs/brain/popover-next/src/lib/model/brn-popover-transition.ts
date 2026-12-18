@@ -5,7 +5,7 @@ import { fromClosing } from './brn-popover-closing';
 import { brnAimWhileOpen, brnCrossWhileOpen, brnUntracked, brnUntrackedByPointer } from './brn-popover-crossing';
 import { brnClosesOnScroll } from './brn-popover-derived';
 import { hoverWhileOpen } from './brn-popover-hover';
-import { brnFocusLeaveDismisses } from './brn-popover-leave';
+import { brnAbandonedLeave, brnFocusLeaveDismisses } from './brn-popover-leave';
 import type {
 	BrnInputSource,
 	BrnPopoverContext,
@@ -28,6 +28,7 @@ import {
 	brnTriggerRemoved,
 } from './brn-popover-moves';
 import { brnNestedWhileOpen } from './brn-popover-nested';
+import { anchorTrigger } from './brn-popover-owner';
 import { brnWithOwnerChange } from './brn-popover-owner-change';
 import { brnPressWhileOpen } from './brn-popover-press';
 import { dismissWhileOpen, focusOutWhileOpen, releaseWhileOpen } from './brn-popover-release';
@@ -173,6 +174,10 @@ function fromOpen(state: OpenState, event: BrnStateEvent, context: BrnPopoverCon
 		case 'popup-tab':
 		case 'trigger-unhighlighted': {
 			return brnNestedWhileOpen(state, event, context);
+		}
+		case 'trigger-abandoned': {
+			if (anchorTrigger(state.owner) !== event.trigger) return unchanged(state);
+			return hoverWhileOpen(brnUntrackedByPointer(state, 'hover'), brnAbandonedLeave(event), context);
 		}
 		case 'parent-item-press': {
 			return requestClose(state, 'item-press', null, context);
