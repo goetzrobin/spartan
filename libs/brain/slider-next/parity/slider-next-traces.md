@@ -119,7 +119,8 @@ A family (`it.each`, `describe.each`) is one line. The Base UI keyboard tests ru
    label.
 4. `sld-25` **focuses a thumb in the light DOM from a label in a shadow root** (browser; covered)
    label.
-5. `sld-26` **does not throw when the label is clicked in a detached React root** (react-only: detached React root)
+5. `sld-26` **does not throw when the label is clicked in a detached React root** (browser; covered)
+   label. The rendered slider is moved into a detached element before the click.
 6. `sld-27` **does nothing when a Field slider has no thumb to focus** (browser; covered)
    label.
 7. `sld-28` **labels the thumb with the id of the render element** (react-only: render prop)
@@ -482,7 +483,8 @@ A family (`it.each`, `describe.each`) is one line. The Base UI keyboard tests ru
 
 ### change
 
-1. `sld-178` **handles change events** (react-only: change events of the hidden range input)
+1. `sld-178` **handles change events** (browser; covered)
+   thumb. React's `onChange` of the range input is the DOM `input` event, which the test dispatches.
 2. `sld-179` **does not change the value beyond min and max** (browser; covered)
    thumb.
 3. `sld-180` **handles non-integer values** (browser; covered)
@@ -490,20 +492,22 @@ A family (`it.each`, `describe.each`) is one line. The Base UI keyboard tests ru
 
 ### prop: tabIndex
 
-1. `sld-181` **does not apply tabIndex to the thumb element by default** (browser; not applicable)
-   Our thumb is the focusable element, so it has `tabindex="0"`.
+1. `sld-181` **does not apply tabIndex to the thumb element by default** (browser; covered)
+   thumb.
 2. `sld-182` **can be removed from the tab sequence** (browser; covered)
    thumb.
 
 ### prop: children
 
-1. `sld-183` **renders the nested input as a sibling to children** (react-only: the hidden input and React children)
+1. `sld-183` **renders the nested input as a sibling to children** (browser; covered)
+   thumb.
 2. `sld-184` **renders the nested input when using the short form render prop** (react-only: render prop)
 3. `sld-185` **renders the nested input when using the long form render prop** (react-only: render prop)
 
 ### prop: inputRef
 
-1. `sld-186` **can focus the input element** (react-only: `inputRef`)
+1. `sld-186` **can focus the input element** (browser; covered)
+   thumb. `inputRef` is the thumb's public `input` view query.
 
 ### grab offset and stacking
 

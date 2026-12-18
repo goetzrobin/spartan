@@ -1,5 +1,5 @@
 import { BrnFieldImports } from '@spartan-ng/brain/field-next';
-import { render, screen } from '@testing-library/angular';
+import { render, screen, within } from '@testing-library/angular';
 import { userEvent } from 'vitest/browser';
 import { BrnSliderImports } from '../index';
 import { inputs } from './brn-slider-testing.test';
@@ -71,6 +71,33 @@ describe('BrnSliderLabel (Base UI)', () => {
 			expect(inputs()[1]).toHaveFocus();
 		} finally {
 			host.remove();
+		}
+	});
+
+	it('does not throw when the label is clicked in a detached root [sld-26]', async () => {
+		const errors: unknown[] = [];
+		const handleError = (event: ErrorEvent) => {
+			event.preventDefault();
+			errors.push(event);
+		};
+		const logged = vi.spyOn(console, 'error').mockImplementation((...args: unknown[]) => errors.push(args));
+		const { fixture } = await render(
+			`<div brnField><div brnSliderRoot [defaultValue]="50">
+				<div brnSliderLabel data-testid="label">Volume</div>
+				<div brnSliderControl><div brnSliderThumb></div></div>
+			</div></div>`,
+			{ imports },
+		);
+		const container = document.createElement('div');
+		container.appendChild(fixture.nativeElement);
+		window.addEventListener('error', handleError);
+		try {
+			within(container).getByText('Volume').click();
+			await fixture.whenStable();
+			expect(errors).toHaveLength(0);
+		} finally {
+			window.removeEventListener('error', handleError);
+			logged.mockRestore();
 		}
 	});
 
