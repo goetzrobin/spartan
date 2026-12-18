@@ -8,14 +8,14 @@ import {
 	type OnChanges,
 	type OnDestroy,
 	type OnInit,
-	signal,
 	type SimpleChanges,
 } from '@angular/core';
 import { BrnPopover } from './brn-popover';
 import type { BrnHandleRegistration, BrnPopoverHandle } from './brn-popover-handle';
 import { BrnPopoverIds } from './brn-popover-ids';
-import { brnMilliseconds, brnPressInput } from './brn-popover-inputs';
+import { brnMilliseconds } from './brn-popover-inputs';
 import { brnPopoverFamilyMessage } from './brn-popover-parent';
+import { BrnPopoverTriggerCell } from './brn-popover-trigger-cell';
 import { brnPopoverTriggerStatus } from './model/brn-popover-derived';
 import { type BrnPressInput, type BrnTriggerId, type BrnTriggerPress, toBrnTriggerId } from './model/brn-popover-model';
 
@@ -103,21 +103,18 @@ export class BrnPopoverTrigger<Payload = unknown> implements OnChanges, OnInit, 
 			'A trigger opens the popover of its parent or of its handle. ' +
 			'Fix: wrap it in an element with `brnPopover`, or set its `handle`.',
 	);
-	private readonly _registration = signal<BrnTriggerRegistration<Payload>>({ kind: 'unregistered' });
-	private readonly _owner = computed(() => brnRegisteredOwner(this._registration()));
-	private readonly _registered = computed(() => brnRegisteredId(this._registration()));
-	private readonly _popover = computed(() => this._owner()?.target() ?? null);
-	protected readonly _controls = computed(() => this._popover()?.contentId() ?? null);
 	private readonly _element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
-	private readonly _generatedId = inject(BrnPopoverIds).next('trigger');
-	private _lastPointer: BrnPressInput = 'mouse';
-	private readonly _entry = {
+	private readonly _cell = new BrnPopoverTriggerCell<Payload>({
 		element: this._element,
 		disabled: () => this.disabled(),
 		payload: () => this.payload(),
 		closeDelay: () => this.closeDelay(),
 		press: (): BrnTriggerPress => 'toggles',
-	};
+	});
+	private readonly _registered = this._cell.id;
+	private readonly _popover = this._cell.popover;
+	protected readonly _controls = computed(() => this._popover()?.contentId() ?? null);
+	private readonly _generatedId = inject(BrnPopoverIds).next('trigger');
 
 	protected readonly _native = this._element instanceof HTMLButtonElement;
 	private readonly _ownTabIndex = this._element.getAttribute('tabindex');
@@ -141,24 +138,9 @@ export class BrnPopoverTrigger<Payload = unknown> implements OnChanges, OnInit, 
 					'Fix: set `handle` once, and render a new trigger for another handle.',
 			);
 		}
-		const registration = this._registration();
-		switch (registration.kind) {
-			case 'unregistered': {
-				return;
-			}
-			case 'registered': {
-				if (changes.payload !== undefined && !changes.payload.firstChange)
-					registration.handleRegistration.payloadChanged();
-				if (changes.id === undefined || changes.id.firstChange) return;
-				const to = toBrnTriggerId(this.id() ?? this._generatedId);
-				this._registration.set({
-					...registration,
-					id: to,
-					handleRegistration: registration.handleRegistration.rename(to),
-				});
-				return;
-			}
-		}
+		if (changes.payload !== undefined && !changes.payload.firstChange) this._cell.payloadChanged();
+		if (changes.id === undefined || changes.id.firstChange) return;
+		this._cell.rename(toBrnTriggerId(this.id() ?? this._generatedId));
 	}
 
 	ngOnInit(): void {
@@ -166,25 +148,19 @@ export class BrnPopoverTrigger<Payload = unknown> implements OnChanges, OnInit, 
 		if (owner === undefined) {
 			throw new Error(this._orphanMessage);
 		}
-		const id = toBrnTriggerId(this.id() ?? this._generatedId);
-		this._registration.set({
-			kind: 'registered',
-			owner,
-			id,
-			handleRegistration: owner.registerTrigger(id, this._entry),
-		});
+		this._cell.register(owner, toBrnTriggerId(this.id() ?? this._generatedId));
 	}
 
 	ngOnDestroy(): void {
-		brnUnregister(this._registration());
+		this._cell.unregister();
 	}
 
 	protected onPointerDown(event: PointerEvent): void {
-		this._lastPointer = brnPressInput(event);
+		this._cell.pointerDown(event);
 	}
 
 	protected onClick(event: MouseEvent): void {
-		this._press(event.detail === 0 ? 'keyboard' : this._lastPointer, event);
+		this._press(event.detail === 0 ? 'keyboard' : this._cell.lastInput(), event);
 	}
 
 	protected onPointerEnter(event: PointerEvent): void {

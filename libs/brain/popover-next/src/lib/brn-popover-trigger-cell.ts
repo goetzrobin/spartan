@@ -1,0 +1,82 @@
+import { computed } from '@angular/core';
+import { brnProgram } from '@spartan-ng/brain/core';
+import type { BrnHandleRegistration, BrnHandleTrigger, BrnPopoverHandle } from './brn-popover-handle';
+import { brnPressInput } from './brn-popover-inputs';
+import type { BrnTriggerId } from './model/brn-popover-model';
+import {
+	type BrnTriggerCellCommand,
+	type BrnTriggerCellEvent,
+	type BrnTriggerCellState,
+	brnInitialTriggerCell,
+	brnTriggerCellId,
+	brnTriggerCellOwner,
+	nextBrnTriggerCell,
+} from './model/brn-popover-trigger-cell';
+
+export type BrnTriggerCellOwner<Payload> = BrnPopoverHandle<Payload> | BrnPopoverHandle;
+
+type Owner<Payload> = BrnTriggerCellOwner<Payload>;
+
+export class BrnPopoverTriggerCell<Payload = unknown> {
+	private readonly _program = brnProgram<
+		BrnTriggerCellState<Owner<Payload>, BrnHandleRegistration>,
+		BrnTriggerCellEvent<Owner<Payload>, BrnHandleRegistration>,
+		BrnTriggerCellCommand<Owner<Payload>, BrnHandleRegistration>,
+		null
+	>({
+		initial: brnInitialTriggerCell(),
+		update: nextBrnTriggerCell,
+		run: (command) => {
+			this._run(command);
+		},
+	});
+
+	public readonly owner = computed(() => brnTriggerCellOwner(this._program.state()));
+	public readonly id = computed(() => brnTriggerCellId(this._program.state()));
+	public readonly lastInput = computed(() => this._program.state().lastInput);
+	public readonly popover = computed(() => this.owner()?.target() ?? null);
+
+	constructor(private readonly _entry: BrnHandleTrigger<Payload>) {}
+
+	public register(owner: Owner<Payload>, id: BrnTriggerId): void {
+		this._program.send({ type: 'register', owner, id });
+	}
+
+	public rename(id: BrnTriggerId): void {
+		this._program.send({ type: 'rename', id });
+	}
+
+	public payloadChanged(): void {
+		this._program.send({ type: 'payload-changed' });
+	}
+
+	public unregister(): void {
+		this._program.send({ type: 'unregister' });
+	}
+
+	public pointerDown(event: PointerEvent): void {
+		this._program.send({ type: 'pointer-down', input: brnPressInput(event) });
+	}
+
+	private _run(command: BrnTriggerCellCommand<Owner<Payload>, BrnHandleRegistration>): void {
+		switch (command.type) {
+			case 'link': {
+				const link = command.owner.registerTrigger(command.id, this._entry);
+				this._program.send({ type: 'linked', id: command.id, link });
+				return;
+			}
+			case 'relink': {
+				this._program.send({ type: 'linked', id: command.id, link: command.link.rename(command.id) });
+				return;
+			}
+			case 'notify-payload': {
+				command.link.payloadChanged();
+				return;
+			}
+			case 'unlink': {
+				command.link.unregister();
+				return;
+			}
+		}
+	}
+}

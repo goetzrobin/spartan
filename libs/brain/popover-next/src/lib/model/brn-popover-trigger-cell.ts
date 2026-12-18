@@ -1,0 +1,174 @@
+import type { BrnPressInput, BrnTriggerId } from './brn-popover-model';
+
+export type BrnTriggerLink<Owner, Link> =
+	| { readonly kind: 'unregistered' }
+	| { readonly kind: 'registering'; readonly owner: Owner; readonly id: BrnTriggerId }
+	| { readonly kind: 'registered'; readonly owner: Owner; readonly id: BrnTriggerId; readonly link: Link };
+
+export interface BrnTriggerCellState<Owner, Link> {
+	readonly registration: BrnTriggerLink<Owner, Link>;
+	readonly lastInput: BrnPressInput;
+}
+
+export type BrnTriggerCellEvent<Owner, Link> =
+	| { readonly type: 'register'; readonly owner: Owner; readonly id: BrnTriggerId }
+	| { readonly type: 'linked'; readonly id: BrnTriggerId; readonly link: Link }
+	| { readonly type: 'rename'; readonly id: BrnTriggerId }
+	| { readonly type: 'payload-changed' }
+	| { readonly type: 'unregister' }
+	| { readonly type: 'pointer-down'; readonly input: BrnPressInput };
+
+export type BrnTriggerCellOutsideEvent = never;
+
+export type BrnTriggerCellCommand<Owner, Link> =
+	| { readonly type: 'link'; readonly owner: Owner; readonly id: BrnTriggerId }
+	| { readonly type: 'relink'; readonly link: Link; readonly id: BrnTriggerId }
+	| { readonly type: 'notify-payload'; readonly link: Link }
+	| { readonly type: 'unlink'; readonly link: Link };
+
+export interface BrnTriggerCellStep<Owner, Link> {
+	readonly state: BrnTriggerCellState<Owner, Link>;
+	readonly commands: readonly BrnTriggerCellCommand<Owner, Link>[];
+	readonly result: null;
+}
+
+export function brnInitialTriggerCell<Owner, Link>(): BrnTriggerCellState<Owner, Link> {
+	return { registration: { kind: 'unregistered' }, lastInput: 'mouse' };
+}
+
+function step<Owner, Link>(
+	state: BrnTriggerCellState<Owner, Link>,
+	registration: BrnTriggerLink<Owner, Link>,
+	commands: readonly BrnTriggerCellCommand<Owner, Link>[] = [],
+): BrnTriggerCellStep<Owner, Link> {
+	return { state: registration === state.registration ? state : { ...state, registration }, commands, result: null };
+}
+
+function linked<Owner, Link>(
+	state: BrnTriggerCellState<Owner, Link>,
+	event: Extract<BrnTriggerCellEvent<Owner, Link>, { type: 'linked' }>,
+): BrnTriggerCellStep<Owner, Link> {
+	const registration = state.registration;
+	switch (registration.kind) {
+		case 'unregistered':
+		case 'registered': {
+			return step(state, registration, [{ type: 'unlink', link: event.link }]);
+		}
+		case 'registering': {
+			if (registration.id !== event.id) {
+				return step(state, registration, [{ type: 'relink', link: event.link, id: registration.id }]);
+			}
+			return step(state, { kind: 'registered', owner: registration.owner, id: registration.id, link: event.link });
+		}
+	}
+}
+
+function registering<Owner, Link>(
+	state: BrnTriggerCellState<Owner, Link>,
+	registration: Extract<BrnTriggerLink<Owner, Link>, { kind: 'registering' }>,
+	event: Exclude<BrnTriggerCellEvent<Owner, Link>, { type: 'linked' | 'pointer-down' }>,
+): BrnTriggerCellStep<Owner, Link> {
+	switch (event.type) {
+		case 'register':
+		case 'payload-changed': {
+			return step(state, registration);
+		}
+		case 'rename': {
+			return step(state, { ...registration, id: event.id });
+		}
+		case 'unregister': {
+			return step(state, { kind: 'unregistered' });
+		}
+	}
+}
+
+function registered<Owner, Link>(
+	state: BrnTriggerCellState<Owner, Link>,
+	registration: Extract<BrnTriggerLink<Owner, Link>, { kind: 'registered' }>,
+	event: Exclude<BrnTriggerCellEvent<Owner, Link>, { type: 'linked' | 'pointer-down' }>,
+): BrnTriggerCellStep<Owner, Link> {
+	switch (event.type) {
+		case 'register': {
+			return step(state, registration);
+		}
+		case 'rename': {
+			if (event.id === registration.id) return step(state, registration);
+			return step(state, { kind: 'registering', owner: registration.owner, id: event.id }, [
+				{ type: 'relink', link: registration.link, id: event.id },
+			]);
+		}
+		case 'payload-changed': {
+			return step(state, registration, [{ type: 'notify-payload', link: registration.link }]);
+		}
+		case 'unregister': {
+			return step(state, { kind: 'unregistered' }, [{ type: 'unlink', link: registration.link }]);
+		}
+	}
+}
+
+function lifecycle<Owner, Link>(
+	state: BrnTriggerCellState<Owner, Link>,
+	event: Exclude<BrnTriggerCellEvent<Owner, Link>, { type: 'linked' | 'pointer-down' }>,
+): BrnTriggerCellStep<Owner, Link> {
+	const registration = state.registration;
+	switch (registration.kind) {
+		case 'unregistered': {
+			if (event.type !== 'register') return step(state, registration);
+			return step(state, { kind: 'registering', owner: event.owner, id: event.id }, [
+				{ type: 'link', owner: event.owner, id: event.id },
+			]);
+		}
+		case 'registering': {
+			return registering(state, registration, event);
+		}
+		case 'registered': {
+			return registered(state, registration, event);
+		}
+	}
+}
+
+export function nextBrnTriggerCell<Owner, Link>(
+	state: BrnTriggerCellState<Owner, Link>,
+	event: BrnTriggerCellEvent<Owner, Link>,
+): BrnTriggerCellStep<Owner, Link> {
+	switch (event.type) {
+		case 'pointer-down': {
+			return { state: { ...state, lastInput: event.input }, commands: [], result: null };
+		}
+		case 'linked': {
+			return linked(state, event);
+		}
+		case 'register':
+		case 'rename':
+		case 'payload-changed':
+		case 'unregister': {
+			return lifecycle(state, event);
+		}
+	}
+}
+
+export function brnTriggerCellOwner<Owner, Link>(state: BrnTriggerCellState<Owner, Link>): Owner | null {
+	const registration = state.registration;
+	switch (registration.kind) {
+		case 'unregistered': {
+			return null;
+		}
+		case 'registering':
+		case 'registered': {
+			return registration.owner;
+		}
+	}
+}
+
+export function brnTriggerCellId<Owner, Link>(state: BrnTriggerCellState<Owner, Link>): BrnTriggerId | null {
+	const registration = state.registration;
+	switch (registration.kind) {
+		case 'unregistered': {
+			return null;
+		}
+		case 'registering':
+		case 'registered': {
+			return registration.id;
+		}
+	}
+}
