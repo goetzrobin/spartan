@@ -16,10 +16,14 @@ export type BrnMenuGrace<Item> =
 	| { readonly kind: 'armed'; readonly polygon: readonly BrnPoint[] }
 	| { readonly kind: 'resting'; readonly polygon: readonly BrnPoint[]; readonly item: Item | null };
 
+export type BrnMenuHighlightOrigin = 'none' | 'open' | 'move';
+
 export interface BrnMenuBase<Item> {
 	readonly items: readonly Item[];
 	readonly direction: BrnTextDirection;
 	readonly highlighted: Item | null;
+	readonly entry: Item | null;
+	readonly highlightedBy: BrnMenuHighlightOrigin;
 }
 
 export type BrnMenuState<Item> =
@@ -57,6 +61,7 @@ export type BrnMenuEvent<Item> =
 	| { readonly type: 'pointer-moved'; readonly point: BrnPoint; readonly item: Item | null }
 	| { readonly type: 'grace-ended' }
 	| { readonly type: 'rest-elapsed'; readonly item: Item | null; readonly hovered: boolean }
+	| { readonly type: 'closed' }
 	| { readonly type: 'destroyed' };
 
 export type BrnMenuOutsideEvent = Extract<BrnMenuEvent<unknown>, { type: 'opening' | 'key-moved' }>;
@@ -90,7 +95,7 @@ export interface BrnMenuStep<Item> {
 export const BRN_MENU_NOT_BLOCKED: BrnMenuResult = { blocked: false };
 
 export function brnInitialMenuState<Item>(): BrnMenuState<Item> {
-	return { kind: 'idle', items: [], direction: 'ltr', highlighted: null };
+	return { kind: 'idle', items: [], direction: 'ltr', highlighted: null, entry: null, highlightedBy: 'none' };
 }
 
 export function brnMenuBrowsing<Item>(base: BrnMenuBase<Item>): BrnMenuBrowsing<Item> {
@@ -99,6 +104,8 @@ export function brnMenuBrowsing<Item>(base: BrnMenuBase<Item>): BrnMenuBrowsing<
 		items: base.items,
 		direction: base.direction,
 		highlighted: base.highlighted,
+		entry: base.entry,
+		highlightedBy: base.highlightedBy,
 		typeahead: BRN_TYPEAHEAD_IDLE,
 		grace: { kind: 'none' },
 		restedOn: null,
@@ -107,6 +114,10 @@ export function brnMenuBrowsing<Item>(base: BrnMenuBase<Item>): BrnMenuBrowsing<
 
 export function brnMenuHighlighted<Item>(state: BrnMenuState<Item>): Item | null {
 	return state.kind === 'destroyed' ? null : state.highlighted;
+}
+
+export function brnMenuHighlightMoved<Item>(state: BrnMenuState<Item>): boolean {
+	return state.kind !== 'destroyed' && state.highlightedBy === 'move';
 }
 
 export function brnMenuDirection<Item>(state: BrnMenuState<Item>): BrnTextDirection {

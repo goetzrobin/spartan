@@ -36,6 +36,7 @@ const table: { readonly [R in Row]: { readonly [C in Column]: string } } = {
 		'rest-elapsed': 'idle items=abc hl=- dir=ltr | ',
 		'rest-elapsed/not-hovered': 'idle items=abc hl=- dir=ltr | ',
 		'rest-elapsed/other-item': 'idle items=abc hl=- dir=ltr | ',
+		closed: 'idle items=abc hl=- dir=ltr | ',
 		destroyed: 'destroyed | ',
 	},
 	'opening/first': {
@@ -71,6 +72,7 @@ const table: { readonly [R in Row]: { readonly [C in Column]: string } } = {
 		'rest-elapsed': 'opening/first items=abc hl=- dir=ltr | ',
 		'rest-elapsed/not-hovered': 'opening/first items=abc hl=- dir=ltr | ',
 		'rest-elapsed/other-item': 'opening/first items=abc hl=- dir=ltr | ',
+		closed: 'idle items=abc hl=- dir=ltr | ',
 		destroyed: 'destroyed | ',
 	},
 	'opening/last': {
@@ -106,6 +108,7 @@ const table: { readonly [R in Row]: { readonly [C in Column]: string } } = {
 		'rest-elapsed': 'opening/last items=abc hl=- dir=ltr | ',
 		'rest-elapsed/not-hovered': 'opening/last items=abc hl=- dir=ltr | ',
 		'rest-elapsed/other-item': 'opening/last items=abc hl=- dir=ltr | ',
+		closed: 'idle items=abc hl=- dir=ltr | ',
 		destroyed: 'destroyed | ',
 	},
 	'opening/none': {
@@ -141,6 +144,7 @@ const table: { readonly [R in Row]: { readonly [C in Column]: string } } = {
 		'rest-elapsed': 'opening/none items=abc hl=- dir=ltr | ',
 		'rest-elapsed/not-hovered': 'opening/none items=abc hl=- dir=ltr | ',
 		'rest-elapsed/other-item': 'opening/none items=abc hl=- dir=ltr | ',
+		closed: 'idle items=abc hl=- dir=ltr | ',
 		destroyed: 'destroyed | ',
 	},
 	'opening/none/highlighted': {
@@ -176,6 +180,7 @@ const table: { readonly [R in Row]: { readonly [C in Column]: string } } = {
 		'rest-elapsed': 'opening/none/highlighted items=abc hl=c dir=ltr | ',
 		'rest-elapsed/not-hovered': 'opening/none/highlighted items=abc hl=c dir=ltr | ',
 		'rest-elapsed/other-item': 'opening/none/highlighted items=abc hl=c dir=ltr | ',
+		closed: 'idle items=abc hl=c dir=ltr | ',
 		destroyed: 'destroyed | ',
 	},
 	'browsing/none': {
@@ -211,6 +216,7 @@ const table: { readonly [R in Row]: { readonly [C in Column]: string } } = {
 		'rest-elapsed': 'browsing/none items=abc hl=c dir=ltr | ',
 		'rest-elapsed/not-hovered': 'browsing/none items=abc hl=c dir=ltr | ',
 		'rest-elapsed/other-item': 'browsing/none items=abc hl=c dir=ltr | ',
+		closed: 'idle items=abc hl=c dir=ltr | ',
 		destroyed: 'destroyed | ',
 	},
 	'browsing/armed': {
@@ -246,6 +252,7 @@ const table: { readonly [R in Row]: { readonly [C in Column]: string } } = {
 		'rest-elapsed': 'browsing/armed items=abc hl=c dir=ltr | ',
 		'rest-elapsed/not-hovered': 'browsing/armed items=abc hl=c dir=ltr | ',
 		'rest-elapsed/other-item': 'browsing/armed items=abc hl=c dir=ltr | ',
+		closed: 'idle items=abc hl=c dir=ltr | ',
 		destroyed: 'destroyed | ',
 	},
 	'browsing/resting': {
@@ -283,6 +290,7 @@ const table: { readonly [R in Row]: { readonly [C in Column]: string } } = {
 		'rest-elapsed': 'browsing/none/rested items=abc hl=c dir=ltr | focus-item(a,none)',
 		'rest-elapsed/not-hovered': 'browsing/none items=abc hl=c dir=ltr | ',
 		'rest-elapsed/other-item': 'browsing/resting items=abc hl=c dir=ltr | ',
+		closed: 'idle items=abc hl=c dir=ltr | cancel-timer(grace-rest)',
 		destroyed: 'destroyed | cancel-timer(grace-rest)',
 	},
 	'browsing/none/rested': {
@@ -318,6 +326,7 @@ const table: { readonly [R in Row]: { readonly [C in Column]: string } } = {
 		'rest-elapsed': 'browsing/none/rested items=abc hl=a dir=ltr | ',
 		'rest-elapsed/not-hovered': 'browsing/none/rested items=abc hl=a dir=ltr | ',
 		'rest-elapsed/other-item': 'browsing/none/rested items=abc hl=a dir=ltr | ',
+		closed: 'idle items=abc hl=a dir=ltr | ',
 		destroyed: 'destroyed | ',
 	},
 	destroyed: {
@@ -353,6 +362,7 @@ const table: { readonly [R in Row]: { readonly [C in Column]: string } } = {
 		'rest-elapsed': 'destroyed | ',
 		'rest-elapsed/not-hovered': 'destroyed | ',
 		'rest-elapsed/other-item': 'destroyed | ',
+		closed: 'destroyed | ',
 		destroyed: 'destroyed | ',
 	},
 };
@@ -406,7 +416,7 @@ describe('menu transition table', () => {
 
 	it('has a column for every event type declared in BrnMenuEvent, and no other column', () => {
 		expect([...new Set(Object.keys(columns).map((column) => segment(column, 0)))].sort()).toEqual(eventTypes);
-		expect(eventTypes.length).toBe(15);
+		expect(eventTypes.length).toBe(16);
 	});
 
 	it('lists every row of the fixture and every column in every row', () => {

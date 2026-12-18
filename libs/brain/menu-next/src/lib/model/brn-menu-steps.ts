@@ -48,13 +48,32 @@ function unregistered<Item>(state: BrnMenuLive<Item>, item: Item): BrnMenuLive<I
 			...state,
 			items: state.items.filter((other) => other !== item),
 			highlighted: state.highlighted === item ? null : state.highlighted,
+			entry: state.entry === item ? null : state.entry,
 		},
 		(rested) => rested !== item,
 	);
 }
 
 function focused<Item>(state: BrnMenuLive<Item>, item: Item): BrnMenuLive<Item> {
-	return restedAfter({ ...state, highlighted: item }, (rested) => rested === item);
+	const placedByOpen = state.highlightedBy !== 'move' && state.entry === item;
+	return restedAfter(
+		{ ...state, highlighted: item, highlightedBy: placedByOpen ? 'open' : 'move' },
+		(rested) => rested === item,
+	);
+}
+
+function closed<Item>(state: BrnMenuLive<Item>): BrnMenuStep<Item> {
+	return stepOf(
+		{
+			kind: 'idle',
+			items: state.items,
+			direction: state.direction,
+			highlighted: state.highlighted,
+			entry: null,
+			highlightedBy: 'none',
+		},
+		state.kind === 'browsing' ? brnMenuGraceStopped(state.grace) : [],
+	);
 }
 
 function blurred<Item>(state: BrnMenuLive<Item>, item: Item): BrnMenuLive<Item> {
@@ -77,6 +96,8 @@ function opened<Item>(
 			items: state.items,
 			direction: direction ?? state.direction,
 			highlighted: state.highlighted,
+			entry: null,
+			highlightedBy: 'none',
 		},
 		[...stopped, { type: 'await-render' }],
 	);
@@ -102,6 +123,11 @@ function entered<Item>(
 	}
 }
 
+function entryOf<Item>(commands: readonly BrnMenuCommand<Item>[]): Item | null {
+	for (const command of commands) if (command.type === 'focus-item') return command.item;
+	return null;
+}
+
 function rendered<Item>(
 	state: BrnMenuLive<Item>,
 	open: boolean,
@@ -115,9 +141,16 @@ function rendered<Item>(
 			return stepOf({ ...state, typeahead: BRN_TYPEAHEAD_IDLE });
 		}
 		case 'opening': {
-			const base = { items: state.items, direction: state.direction, highlighted: state.highlighted };
+			const base = {
+				items: state.items,
+				direction: state.direction,
+				highlighted: state.highlighted,
+				entry: state.entry,
+				highlightedBy: state.highlightedBy,
+			};
 			if (!open) return stepOf({ kind: 'idle', ...base });
-			return stepOf(brnMenuBrowsing(base), entered(entries, state.pending, state.highlighted));
+			const commands = entered(entries, state.pending, state.highlighted);
+			return stepOf(brnMenuBrowsing({ ...base, entry: entryOf(commands) }), commands);
 		}
 	}
 }
@@ -222,6 +255,9 @@ function stepped<Item>(
 		}
 		case 'rest-elapsed': {
 			return rested(state, event.item, event.hovered);
+		}
+		case 'closed': {
+			return closed(state);
 		}
 		case 'destroyed': {
 			return stepOf({ kind: 'destroyed' }, state.kind === 'browsing' ? brnMenuGraceStopped(state.grace) : []);
