@@ -22516,3 +22516,38 @@ describe('the entering state of an open popover, with the instant it takes from 
 		},
 	);
 });
+
+type RefusalOutcome = readonly [Row, ...CommandType[]] | 'no-request';
+
+function refusalFrom(row: Row, column: Column): RefusalOutcome {
+	const step = stepFrom(starts[row], column);
+	if (step.request === null) return 'no-request';
+	switch (step.refused.kind) {
+		case 'step': {
+			return [rowOf(step.refused.state), ...step.refused.commands.map(label)];
+		}
+		case 'unchanged': {
+			return [row];
+		}
+	}
+}
+
+const refusalCommands: { readonly [Key in Column]?: readonly CommandType[] } = {
+	'origin-removed/follow': ['owner-changed/unowned-open'],
+	'owner-gone': ['owner-changed/unowned-open'],
+	'trigger-removed/close': ['owner-changed/unowned-open'],
+	'popup-tab/backward': [],
+};
+
+describe('what a refused request leaves behind', () => {
+	describe.each(Object.keys(starts) as Row[])('from %s', (row) => {
+		it.each(Object.keys(columns) as Column[])(
+			'%s, when refused, keeps the row and runs only the listed commands',
+			(column) => {
+				const refused = refusalFrom(row, column);
+				if (refused === 'no-request') return;
+				expect(refused).toEqual([row, ...(refusalCommands[column] ?? [])]);
+			},
+		);
+	});
+});
