@@ -1274,16 +1274,16 @@ A family (`describe.for`, `it.each`) is one line.
    brn-menu-transition-enter.spec.ts: "plays the enter transition for a submenu opened by the user".
 7. `menu-451` **plays the enter transition for a submenu whose parent opened instantly** (browser; covered)
    brn-menu-transition-enter.spec.ts: "plays the enter transition for a submenu whose parent opened instantly". A menu's initial focus is its popup, as Base UI's `initialFocus` returns the list element and never the first tabbable; before, the keyboard open focused the open submenu's trigger (its `tabindex` is 0) on the way to the first item, and that move closed the submenu with `focus-out`.
-8. `menu-452` **marks an initially open submenu as instant when its parent opened instantly** (browser; gap)
-   Missing: a menu with CSS transitions or animations; the engine side is the popover's.
-9. `menu-453` **marks a submenu that mounts with `open` set as instant when its parent opened instantly** (browser; gap)
-   Missing: a menu with CSS transitions or animations; the engine side is the popover's.
+8. `menu-452` **marks an initially open submenu as instant when its parent opened instantly** (browser; covered)
+   brn-menu-transition-enter.spec.ts: "marks an initially open submenu as instant when its parent opened instantly".
+9. `menu-453` **marks a submenu that mounts with `open` set as instant when its parent opened instantly** (browser; covered)
+   brn-menu-transition-enter.spec.ts: "marks a submenu that mounts with `open` set as instant when its parent opened instantly".
 10. `menu-454` **clears the inherited instant type after the initial open** (browser; covered)
-    brn-menu-transition-enter.spec.ts: "clears the inherited instant type after the initial open". The submenu does not inherit the instant type yet (`menu-453`, open), so today this guards only against a stale `data-instant` on reopen.
+    brn-menu-transition-enter.spec.ts: "clears the inherited instant type after the initial open".
 11. `menu-455` **clears the inherited instant type when a controlled close interrupts the entry** (browser; covered)
     brn-menu-transition-enter.spec.ts: "clears the inherited instant type when a controlled close interrupts the entry".
 12. `menu-456` **clears the inherited instant type when the popup is not initially rendered** (browser; covered)
-    brn-menu-transition-enter.spec.ts: "clears the inherited instant type when the popup is not initially rendered". The submenu does not inherit the instant type yet (`menu-452`, `menu-453`, open), so today this proves that the submenu stays open while its popup is absent and renders without a stale `data-instant`.
+    brn-menu-transition-enter.spec.ts: "clears the inherited instant type when the popup is not initially rendered".
 13. `menu-457` **does not mark a closed submenu as instant when it is later opened programmatically** (browser; covered)
     brn-menu-transition-enter.spec.ts: "does not mark a closed submenu as instant when it is later opened programmatically".
 
