@@ -13,20 +13,21 @@ export const BRN_SLIDER_TABLE_CONTEXT: BrnSliderContext = {
 	minStepsBetweenValues: 0,
 	collision: 'push',
 	alignment: 'center',
+	orientation: 'horizontal',
 	direction: 'ltr',
 	disabled: false,
 };
 
 const thumbs = [
-	{ id: 'a', size: px(10) },
-	{ id: 'b', size: px(10) },
+	{ id: 'a', size: { width: px(10), height: px(10) } },
+	{ id: 'b', size: { width: px(10), height: px(10) } },
 ];
 
 export const BRN_SLIDER_TABLE_STARTS = {
 	live: {
 		kind: 'live',
 		thumbs,
-		controlSize: px(100),
+		controlSize: { width: px(100), height: px(20) },
 		labelled: false,
 		labelId: null,
 		direction: null,
@@ -39,7 +40,7 @@ export const BRN_SLIDER_TABLE_STARTS = {
 	'live/asking': {
 		kind: 'live',
 		thumbs,
-		controlSize: px(100),
+		controlSize: { width: px(100), height: px(20) },
 		labelled: false,
 		labelId: null,
 		direction: null,
@@ -60,7 +61,7 @@ export const BRN_SLIDER_TABLE_STARTS = {
 	'live/pressed': {
 		kind: 'live',
 		thumbs,
-		controlSize: px(100),
+		controlSize: { width: px(100), height: px(20) },
 		labelled: true,
 		labelId: null,
 		direction: 'ltr',
@@ -92,8 +93,8 @@ export const BRN_SLIDER_TABLE_COLUMNS = {
 	'label-registered/custom-id': { type: 'label-registered', id: 'custom' },
 	'label-unregistered': { type: 'label-unregistered' },
 	'label-clicked': { type: 'label-clicked' },
-	'thumb-resized': { type: 'thumb-resized', id: 'a', size: px(12) },
-	'control-resized': { type: 'control-resized', size: px(120) },
+	'thumb-resized': { type: 'thumb-resized', id: 'a', size: { width: px(12), height: px(10) } },
+	'control-resized': { type: 'control-resized', size: { width: px(120), height: px(20) } },
 	'direction-measured': { type: 'direction-measured', direction: 'rtl' },
 	'control-pressed': {
 		type: 'control-pressed',

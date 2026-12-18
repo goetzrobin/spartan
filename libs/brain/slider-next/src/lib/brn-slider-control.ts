@@ -71,8 +71,7 @@ export class BrnSliderControl {
 		if (view === null || typeof view.ResizeObserver !== 'function') return;
 		const measure = () => {
 			const rect = this._element.getBoundingClientRect();
-			const vertical = untracked(this._slider.settings.orientation) === 'vertical';
-			this._slider.send({ type: 'control-resized', size: brnPx(vertical ? rect.height : rect.width) });
+			this._slider.send({ type: 'control-resized', size: { width: brnPx(rect.width), height: brnPx(rect.height) } });
 		};
 		const observer = new view.ResizeObserver(measure);
 		observer.observe(this._element);

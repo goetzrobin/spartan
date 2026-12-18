@@ -6,6 +6,7 @@ import type {
 	BrnSliderState,
 	BrnSliderStep,
 } from './brn-slider-model';
+import { brnSliderSameSize } from './brn-slider-model';
 import {
 	brnSliderInputValue,
 	brnSliderKeepsDistance,
@@ -171,13 +172,13 @@ function live<Cause>(state: Live, event: BrnSliderEvent<Cause>, context: BrnSlid
 			return inputChanged(state, event, context);
 		}
 		case 'thumb-resized': {
-			const known = state.thumbs.some((thumb) => thumb.id === event.id && thumb.size !== event.size);
+			const known = state.thumbs.some((thumb) => thumb.id === event.id && !brnSliderSameSize(thumb.size, event.size));
 			if (!known) return brnSliderIgnored(state);
 			const thumbs = state.thumbs.map((thumb) => (thumb.id === event.id ? { ...thumb, size: event.size } : thumb));
 			return { state: { ...state, thumbs }, commands: [], result: BRN_SLIDER_ACCEPTED };
 		}
 		case 'control-resized': {
-			if (state.controlSize === event.size) return brnSliderIgnored(state);
+			if (brnSliderSameSize(state.controlSize, event.size)) return brnSliderIgnored(state);
 			return { state: { ...state, controlSize: event.size }, commands: [], result: BRN_SLIDER_ACCEPTED };
 		}
 		case 'direction-measured': {

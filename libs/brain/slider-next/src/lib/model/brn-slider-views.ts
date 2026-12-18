@@ -1,11 +1,13 @@
-import type { BrnOrientation, BrnPx, BrnTextDirection } from '@spartan-ng/brain/core';
-import type {
-	BrnSliderGesture,
-	BrnSliderState,
-	BrnSliderThumbAlignment,
-	BrnSliderThumbEntry,
+import type { BrnOrientation, BrnTextDirection } from '@spartan-ng/brain/core';
+import {
+	brnSliderLength,
+	type BrnSliderGesture,
+	type BrnSliderSize,
+	type BrnSliderState,
+	type BrnSliderThumbAlignment,
+	type BrnSliderThumbEntry,
 } from './brn-slider-model';
-import { type BrnSliderNumericValue, brnSliderPercent } from './brn-slider-numbers';
+import { brnSliderPercent, type BrnSliderNumericValue } from './brn-slider-numbers';
 
 export type BrnSliderStyle = Readonly<Record<string, string | null>>;
 
@@ -17,7 +19,7 @@ export interface BrnSliderLayout {
 	readonly direction: BrnTextDirection;
 	readonly alignment: BrnSliderThumbAlignment;
 	readonly thumbs: readonly BrnSliderThumbEntry[];
-	readonly controlSize: BrnPx | null;
+	readonly controlSize: BrnSliderSize | null;
 }
 
 const HUNDRED = 100;
@@ -43,8 +45,8 @@ export function brnSliderPosition(layout: BrnSliderLayout, index: number): numbe
 	const percent = brnSliderPercent(value, layout.min, layout.max);
 	if (!Number.isFinite(percent)) return null;
 	if (layout.alignment === 'center') return percent;
-	const size = layout.thumbs[index]?.size ?? null;
-	const control = layout.controlSize;
+	const size = brnSliderLength(layout.thumbs[index]?.size ?? null, layout.orientation);
+	const control = brnSliderLength(layout.controlSize, layout.orientation);
 	if (size === null || control === null || control === 0) return null;
 	const position = ((size / HALF + ((control - size) * percent) / HUNDRED) / control) * HUNDRED;
 	return Number.isFinite(position) ? position : null;

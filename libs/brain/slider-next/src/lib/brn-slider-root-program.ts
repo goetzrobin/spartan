@@ -66,6 +66,7 @@ export function brnSliderContextOf(
 		minStepsBetweenValues: settings.minStepsBetweenValues(),
 		collision: settings.thumbCollisionBehavior(),
 		alignment: settings.thumbAlignment(),
+		orientation: settings.orientation(),
 		direction,
 		disabled,
 	};

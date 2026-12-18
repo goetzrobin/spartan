@@ -292,6 +292,24 @@ describe('BrnSliderThumb (Base UI)', () => {
 		expect(last.style.zIndex).toBe('2');
 	});
 
+	it('places an edge-aligned thumb by the size along the new orientation [ng-sld-16]', async () => {
+		const orientation = signal<'horizontal' | 'vertical'>('horizontal');
+		const { fixture } = await render(
+			`<div brnSliderRoot thumbAlignment="edge" [orientation]="orientation()" [defaultValue]="0">
+				<div brnSliderControl style="position: relative; display: block; width: 100px; height: 100px">
+					<div brnSliderThumb data-testid="thumb" style="display: block; width: 10px; height: 20px"></div>
+				</div>
+			</div>`,
+			{ imports, componentProperties: { orientation } },
+		);
+		const thumb = screen.getByTestId('thumb');
+		await until(() => expect(thumb.style.getPropertyValue('--position')).toBe('5%'));
+		orientation.set('vertical');
+		fixture.detectChanges();
+		await fixture.whenStable();
+		await until(() => expect(thumb.style.getPropertyValue('--position')).toBe('10%'));
+	});
+
 	describe('prop: children', () => {
 		it('renders the nested input as a sibling to children [sld-183]', async () => {
 			await render(

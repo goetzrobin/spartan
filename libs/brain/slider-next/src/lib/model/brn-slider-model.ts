@@ -1,4 +1,4 @@
-import type { BrnDecision, BrnPx, BrnTextDirection } from '@spartan-ng/brain/core';
+import type { BrnDecision, BrnOrientation, BrnPx, BrnTextDirection } from '@spartan-ng/brain/core';
 import type { BrnSliderThumbCollision } from './brn-slider-collision';
 import type { BrnSliderNumericValue } from './brn-slider-numbers';
 
@@ -16,9 +16,14 @@ export type BrnSliderAsk =
 	| { readonly kind: 'quiet' }
 	| ({ readonly kind: 'asking'; readonly ask: number; readonly canceled: boolean } & BrnSliderProposal);
 
+export interface BrnSliderSize {
+	readonly width: BrnPx;
+	readonly height: BrnPx;
+}
+
 export interface BrnSliderThumbEntry {
 	readonly id: string;
-	readonly size: BrnPx | null;
+	readonly size: BrnSliderSize | null;
 }
 
 export type BrnSliderGesture =
@@ -38,7 +43,7 @@ export type BrnSliderState =
 	| {
 			readonly kind: 'live';
 			readonly thumbs: readonly BrnSliderThumbEntry[];
-			readonly controlSize: BrnPx | null;
+			readonly controlSize: BrnSliderSize | null;
 			readonly labelled: boolean;
 			readonly labelId: string | null;
 			readonly direction: BrnTextDirection | null;
@@ -71,8 +76,8 @@ export type BrnSliderEvent<Cause> =
 	| { readonly type: 'label-registered'; readonly id: string | null }
 	| { readonly type: 'label-unregistered' }
 	| { readonly type: 'label-clicked' }
-	| { readonly type: 'thumb-resized'; readonly id: string; readonly size: BrnPx }
-	| { readonly type: 'control-resized'; readonly size: BrnPx }
+	| { readonly type: 'thumb-resized'; readonly id: string; readonly size: BrnSliderSize }
+	| { readonly type: 'control-resized'; readonly size: BrnSliderSize }
 	| { readonly type: 'direction-measured'; readonly direction: BrnTextDirection }
 	| {
 			readonly type: 'control-pressed';
@@ -160,6 +165,7 @@ export interface BrnSliderContext {
 	readonly minStepsBetweenValues: number;
 	readonly collision: BrnSliderThumbCollision;
 	readonly alignment: BrnSliderThumbAlignment;
+	readonly orientation: BrnOrientation;
 	readonly direction: BrnTextDirection;
 	readonly disabled: boolean;
 }
@@ -181,3 +187,12 @@ export const BRN_SLIDER_INITIAL: BrnSliderState = {
 	asks: 0,
 	ask: BRN_SLIDER_QUIET,
 };
+
+export function brnSliderLength(size: BrnSliderSize | null, orientation: BrnOrientation): BrnPx | null {
+	if (size === null) return null;
+	return orientation === 'vertical' ? size.height : size.width;
+}
+
+export function brnSliderSameSize(a: BrnSliderSize | null, b: BrnSliderSize): boolean {
+	return a !== null && a.width === b.width && a.height === b.height;
+}

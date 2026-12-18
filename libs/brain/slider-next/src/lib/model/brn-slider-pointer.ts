@@ -11,7 +11,7 @@ import type {
 	BrnSliderStep,
 	BrnSliderThumbHit,
 } from './brn-slider-model';
-import { BRN_SLIDER_IDLE } from './brn-slider-model';
+import { BRN_SLIDER_IDLE, brnSliderLength } from './brn-slider-model';
 import { brnSliderClamp, brnSliderIsArray, brnSliderKeepsDistance, brnSliderRoundToStep } from './brn-slider-numbers';
 import { BRN_SLIDER_ACCEPTED, brnSliderIgnored } from './brn-slider-results';
 
@@ -77,7 +77,7 @@ function closestThumb(
 
 function insetOf(state: Live, index: number, context: BrnSliderContext): BrnPx | null {
 	if (context.alignment === 'center') return null;
-	return state.thumbs[index]?.size ?? null;
+	return brnSliderLength(state.thumbs[index]?.size ?? null, context.orientation);
 }
 
 export function brnSliderPressed<Cause>(

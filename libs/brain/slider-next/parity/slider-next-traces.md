@@ -26,7 +26,7 @@ the aria attributes.
 
 ## The model
 
-`src/lib/model/`: the state is `live` (the thumbs in DOM order with their measured size, the control size, whether a
+`src/lib/model/`: the state is `live` (the thumbs in DOM order with their measured width and height, the control's, whether a
 label part is rendered and its custom id, the active and the last used thumb, the gesture and the open question) or `destroyed`. The gesture is `idle` or
 `pressed` (pointer id, thumb index, grab offset, inset size, the values at the press, the last applied value and its
 reason). The question is `quiet` or `asking` (the proposal that `valueChangeDetails` announced and whether it was
@@ -1100,6 +1100,8 @@ We have no `dragStart` or `dragEnd` outputs.
     direction measured on the root after the first render, then `ltr`; layout and interaction read the same one.
 15. `ng-sld-15` **keeps the focused thumb on top after an earlier thumb is removed** (browser; covered)
     thumb. Removing a thumb shifts the stored active, last used and pressed thumb indexes.
+16. `ng-sld-16` **places an edge-aligned thumb by the size along the new orientation** (browser; covered)
+    thumb. The model keeps the measured width and height of the control and each thumb and picks one by the orientation.
 
 ## 1.x
 
