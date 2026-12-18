@@ -1,12 +1,8 @@
 import type { BrnMs } from '@spartan-ng/brain/core';
+import { brnToastLifecycle } from './brn-toast-lifecycle';
 import type { BrnToastChanges, BrnToastCommand, BrnToastContext, BrnToastEntry, BrnToastLive } from './brn-toast-model';
 import { brnToastContent } from './brn-toast-model';
-import {
-	type BrnToastTimerCause,
-	type BrnToastTimerNeed,
-	type BrnToastTimerOrigin,
-	brnToastTimerPlan,
-} from './brn-toast-timer-plan';
+import { type BrnToastTimerCause, brnToastTimerPlan } from './brn-toast-timer-plan';
 import {
 	type BrnToastDraft,
 	brnToastClearTimer,
@@ -28,22 +24,6 @@ function find<Data>(live: BrnToastLive<Data>, id: string): BrnToastEntry<Data> |
 
 function entryIn<Data>(draft: BrnToastDraft<Data>, id: string, fallback: BrnToastEntry<Data>): BrnToastEntry<Data> {
 	return find(draft.live, id) ?? fallback;
-}
-
-function durationOf(content: BrnToastEntry<unknown>['content'], context: BrnToastContext): BrnMs {
-	return content.timeout ?? context.timeout;
-}
-
-function timed(content: BrnToastEntry<unknown>['content'], context: BrnToastContext): boolean {
-	return content.type !== 'loading' && durationOf(content, context) > 0;
-}
-
-function needOf(content: BrnToastEntry<unknown>['content'], context: BrnToastContext): BrnToastTimerNeed {
-	return timed(content, context) ? 'timed' : 'untimed';
-}
-
-function originOf(content: BrnToastEntry<unknown>['content']): BrnToastTimerOrigin {
-	return content.type === 'loading' ? 'loading' : 'shown';
 }
 
 function released<Data>(live: BrnToastLive<Data>): BrnToastLive<Data> {
@@ -76,11 +56,11 @@ export function brnToastUpdated<Data>(
 	};
 	const plan = brnToastTimerPlan({
 		timer: previous.timer,
-		origin: originOf(previous.content),
-		need: needOf(next.content, context),
+		from: brnToastLifecycle(previous.content, context).kind,
+		to: brnToastLifecycle(next.content, context),
 		cause: mode.cause,
 	});
-	switch (plan) {
+	switch (plan.kind) {
 		case 'keep': {
 			return replaced;
 		}
@@ -88,7 +68,7 @@ export function brnToastUpdated<Data>(
 			return brnToastClearTimer(replaced, next);
 		}
 		case 'schedule': {
-			return brnToastScheduleTimer(replaced, next, durationOf(next.content, context), mode.at);
+			return brnToastScheduleTimer(replaced, next, plan.delay, mode.at);
 		}
 	}
 }
@@ -132,8 +112,16 @@ export function brnToastAdded<Data>(
 		live: { ...base.live, toasts: [entry, ...base.live.toasts] },
 		commands: base.commands,
 	};
-	if (!timed(entry.content, context)) return added;
-	return brnToastScheduleTimer(added, entry, durationOf(entry.content, context), at);
+	const lifecycle = brnToastLifecycle(entry.content, context);
+	switch (lifecycle.kind) {
+		case 'loading':
+		case 'persistent': {
+			return added;
+		}
+		case 'timed': {
+			return brnToastScheduleTimer(added, entry, lifecycle.duration, at);
+		}
+	}
 }
 
 export function brnToastClosed<Data>(
