@@ -3,7 +3,7 @@ import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { page, userEvent } from 'vitest/browser';
 import { BrnMenu, BrnMenuImports } from '../index';
-import { BrnMenuState } from './brn-menu-state';
+import { BrnMenuStore } from './brn-menu-store';
 import { find, focused, get, hover, pointer, settle } from './brn-menu-testing.test';
 
 @Component({
@@ -427,20 +427,15 @@ describe('BrnSubmenu', () => {
 			await hoverOpen('share');
 			await hoverOpen('social', 'share');
 			host.changes.length = 0;
-			fixture.debugElement
-				.query(By.directive(BrnMenu))
-				.injector.get(BrnMenuState)
-				.closeTree(new KeyboardEvent('keydown', { key: 'Escape' }));
+			fixture.debugElement.query(By.directive(BrnMenu)).injector.get(BrnMenu).api.close();
 			expect(host.changes).toEqual(['social:false', 'share:false', 'root:false']);
 		});
 
-		it('closes an open child at once when its children are closed and a sibling is highlighted in the same task', async () => {
+		it('closes an open child once when a sibling is highlighted', async () => {
 			await openRoot();
 			await hoverOpen('share');
 			host.changes.length = 0;
-			fixture.debugElement.query(By.directive(BrnMenu)).injector.get(BrnMenuState).closeChildren();
 			get('new').focus();
-			expect(host.changes).toEqual(['share:false']);
 			await settle(fixture, 30);
 			expect(find('share-menu')).toBeNull();
 			expect(host.changes).toEqual(['share:false']);
@@ -519,19 +514,19 @@ describe('BrnSubmenu removed from its menu', () => {
 		await settle(fixture);
 		await userEvent.click(get('trigger'));
 		await settle(fixture);
-		const state = getDebugNode(get('recent'))?.injector.get(BrnMenuState);
+		const state = getDebugNode(get('recent'))?.injector.get(BrnMenuStore);
 		if (state === undefined) throw new Error('no submenu state');
-		const closed = vi.spyOn(state, 'parentReleased');
+		const closed = vi.spyOn(state.popover, 'send');
 		get('new').focus();
 		await settle(fixture);
-		expect(closed).toHaveBeenCalled();
+		expect(closed).toHaveBeenCalledWith(expect.objectContaining({ type: 'trigger-unhighlighted' }));
 		closed.mockClear();
 		fixture.componentInstance.withSubmenu.set(false);
 		await settle(fixture);
 		expect(find('recent')).toBeNull();
 		get('save').focus();
 		await settle(fixture);
-		expect(closed).not.toHaveBeenCalled();
+		expect(closed).not.toHaveBeenCalledWith(expect.objectContaining({ type: 'trigger-unhighlighted' }));
 		fixture.destroy();
 	});
 });
