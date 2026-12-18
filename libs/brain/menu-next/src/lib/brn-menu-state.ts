@@ -1,4 +1,4 @@
-import { Injectable, type Injector, afterNextRender, inject, signal } from '@angular/core';
+import { ElementRef, Injectable, type Injector, afterNextRender, inject, signal } from '@angular/core';
 import { type BrnTextDirection, brnMs } from '@spartan-ng/brain/core';
 import { BrnPopover, type BrnReleaseTiming } from '@spartan-ng/brain/popover-next';
 import { brnInDocumentOrder, brnRevealInList, brnVisible } from './brn-menu-reveal';
@@ -56,6 +56,7 @@ export class BrnMenuState {
 	public readonly direction = signal<BrnTextDirection>('ltr');
 	public readonly highlighted = signal<BrnMenuItemRef | null>(null);
 	public readonly content = signal<HTMLElement | null>(null);
+	private readonly _host: Node = inject<ElementRef<Node>>(ElementRef).nativeElement;
 	public parent: BrnMenuState | null = null;
 	private _items: BrnMenuItemRef[] = [];
 	private readonly _children = new Set<BrnMenuState>();
@@ -71,7 +72,8 @@ export class BrnMenuState {
 	};
 
 	public closeDelay: () => number = () => 0;
-	public directionSource: () => Element | null = () => this.popover.parts.triggerElement(null);
+	public directionSource: () => Element | null = () =>
+		this.popover.parts.triggerElement(null) ?? (this._host instanceof Element ? this._host : this._host.parentElement);
 	public keyFallback: (event: KeyboardEvent) => void = () => undefined;
 
 	public configure(options: BrnMenuOptions): void {
