@@ -91,6 +91,21 @@ Base UI reads the resolved snap points from a hook. Resolving them is a pure ste
 4. `drw-47` **produces no resolved snap point when the list is empty** (model; missing feature)
 5. `drw-48` **resolves a single snap point without a deduplication pass** (model; missing feature)
 
+## useDrawerSnapPoints.test.ts
+
+The unit tests of the two snap point helpers: the damping of a drag past the open edge, and the closest snap point. Both are pure, so these are model traces.
+
+### getSnapPointSwipeMovement
+
+1. `drw-282` **returns the raw movement when the drag does not overshoot the open edge** (model; missing feature)
+2. `drw-283` **returns the raw movement at the open edge (nextOffset === 0)** (model; missing feature)
+3. `drw-284` **damps the movement with a square root once the drag overshoots the open edge** (model; missing feature)
+
+### closestSnapPointIndex
+
+1. `drw-285` **returns the closest value and keeps the first value on ties** (model; missing feature)
+2. `drw-286` **returns -1 when there are no values** (model; missing feature)
+
 ## DrawerProvider.test.tsx
 
 The provider tracks every open drawer so that `Drawer.Indent` and `Drawer.IndentBackground` can scale the page behind them. Spartan has none of the three parts.
