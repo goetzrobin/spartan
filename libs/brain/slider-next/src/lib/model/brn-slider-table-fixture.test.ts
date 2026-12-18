@@ -28,6 +28,7 @@ export const BRN_SLIDER_TABLE_STARTS = {
 		thumbs,
 		controlSize: px(100),
 		labelled: false,
+		direction: null,
 		active: null,
 		lastUsed: null,
 		gesture: { kind: 'idle' },
@@ -39,6 +40,7 @@ export const BRN_SLIDER_TABLE_STARTS = {
 		thumbs,
 		controlSize: px(100),
 		labelled: false,
+		direction: null,
 		active: 1,
 		lastUsed: 1,
 		gesture: { kind: 'idle' },
@@ -58,6 +60,7 @@ export const BRN_SLIDER_TABLE_STARTS = {
 		thumbs,
 		controlSize: px(100),
 		labelled: true,
+		direction: 'ltr',
 		active: 0,
 		lastUsed: 0,
 		gesture: {
@@ -86,6 +89,7 @@ export const BRN_SLIDER_TABLE_COLUMNS = {
 	'label-clicked': { type: 'label-clicked' },
 	'thumb-resized': { type: 'thumb-resized', id: 'a', size: px(12) },
 	'control-resized': { type: 'control-resized', size: px(120) },
+	'direction-measured': { type: 'direction-measured', direction: 'rtl' },
 	'control-pressed': {
 		type: 'control-pressed',
 		cause: 'down',

@@ -20,6 +20,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'label-clicked': 'live | ignored | []',
 		'thumb-resized': 'live | accepted | []',
 		'control-resized': 'live | accepted | []',
+		'direction-measured': 'live | accepted | []',
 		'control-pressed':
 			'live/pressed/asking | accepted | [{"type":"focus-thumb","index":1,"visible":false},{"type":"ask-change","cause":"down","ask":1,"value":[20,50],"thumbIndex":1,"swapped":false,"reason":"track-press"},{"type":"capture-pointer","pointerId":2},{"type":"watch-pointer","pointerId":2}]',
 		'pointer-moved': 'live | ignored | []',
@@ -53,6 +54,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'label-clicked': 'live/asking | ignored | []',
 		'thumb-resized': 'live/asking | accepted | []',
 		'control-resized': 'live/asking | accepted | []',
+		'direction-measured': 'live/asking | accepted | []',
 		'control-pressed':
 			'live/pressed/asking | accepted | [{"type":"focus-thumb","index":1,"visible":false},{"type":"ask-change","cause":"down","ask":2,"value":[20,50],"thumbIndex":1,"swapped":false,"reason":"track-press"},{"type":"capture-pointer","pointerId":2},{"type":"watch-pointer","pointerId":2}]',
 		'pointer-moved': 'live/asking | ignored | []',
@@ -87,6 +89,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'label-clicked': 'live/pressed | ignored | []',
 		'thumb-resized': 'live/pressed | accepted | []',
 		'control-resized': 'live/pressed | accepted | []',
+		'direction-measured': 'live/pressed | accepted | []',
 		'control-pressed':
 			'live/pressed/asking | accepted | [{"type":"commit-change","value":[30,60],"cause":"down","reason":"drag"},{"type":"release-pointer","pointerId":1},{"type":"focus-thumb","index":1,"visible":false},{"type":"ask-change","cause":"down","ask":1,"value":[20,50],"thumbIndex":1,"swapped":false,"reason":"track-press"},{"type":"capture-pointer","pointerId":2},{"type":"watch-pointer","pointerId":2}]',
 		'pointer-moved':
@@ -123,6 +126,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'label-clicked': 'destroyed | ignored | []',
 		'thumb-resized': 'destroyed | ignored | []',
 		'control-resized': 'destroyed | ignored | []',
+		'direction-measured': 'destroyed | ignored | []',
 		'control-pressed': 'destroyed | ignored | []',
 		'pointer-moved': 'destroyed | ignored | []',
 		'control-mouse-pressed': 'destroyed | ignored | []',

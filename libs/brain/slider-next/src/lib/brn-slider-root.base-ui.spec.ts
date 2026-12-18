@@ -1,6 +1,8 @@
+import { render } from '@testing-library/angular';
 import { userEvent } from 'vitest/browser';
+import { BrnSliderImports } from '../index';
 import { renderSlider } from './brn-slider-host.test';
-import { byTestId, inputs, key, pointer, thumbInput, thumbs, x, y } from './brn-slider-testing.test';
+import { byTestId, inputs, key, pointer, settle, thumbInput, thumbs, x, y } from './brn-slider-testing.test';
 
 const touch = { pointerType: 'touch' } as const;
 
@@ -75,10 +77,31 @@ describe('BrnSliderRoot (Base UI)', () => {
 			});
 			expect(thumbs()[0]?.style.insetInlineStart).toBe('30%');
 			const control = byTestId('control');
+			const box = control.getBoundingClientRect();
+			expect(thumbs()[0]?.getBoundingClientRect().right).toBeCloseTo(box.right - 30 + 5, 0);
 			pointer('pointerdown', control, x(20), touch);
 			pointer('pointermove', control, x(22), touch);
 			expect(host.changes).toEqual([80, 78]);
 		});
+	});
+
+	it('reads the direction of an rtl ancestor for both the layout and the pointer [ng-sld-14]', async () => {
+		const { fixture } = await render(
+			`<div dir="rtl"><div brnSliderRoot [defaultValue]="30" (valueChange)="changes.push($event)">
+				<div brnSliderControl data-testid="control" style="position: relative; display: block; width: 100px; height: 20px">
+					<div brnSliderThumb style="display: block; width: 10px; height: 10px"></div>
+				</div>
+			</div></div>`,
+			{ imports: BrnSliderImports, componentProperties: { changes: [] as unknown[] } },
+		);
+		await settle(fixture);
+		const thumb = thumbs()[0] as HTMLElement;
+		const box = byTestId('control').getBoundingClientRect();
+		expect(thumb.style.translate).toBe('50% -50%');
+		expect(thumb.getBoundingClientRect().right).toBeCloseTo(box.right - 30 + 5, 0);
+		const control = byTestId('control');
+		pointer('pointerdown', control, x(20), touch);
+		expect((fixture.componentInstance as { changes: unknown[] }).changes).toEqual([80]);
 	});
 
 	describe('prop: disabled', () => {

@@ -1,5 +1,6 @@
 import { isPlatformServer } from '@angular/common';
 import {
+	afterNextRender,
 	computed,
 	DestroyRef,
 	Directive,
@@ -20,7 +21,6 @@ import {
 	brnOptional,
 	type BrnOrientation,
 	type BrnTextDirection,
-	brnTextDirectionOf,
 	type BrnUnset,
 } from '@spartan-ng/brain/core';
 import {
@@ -36,6 +36,7 @@ import {
 import type { BrnLocale } from '@spartan-ng/brain/progress-next';
 import { injectBrnSliderSettings } from './brn-slider-config';
 import {
+	brnSliderDirectionOf,
 	brnSliderLookup,
 	brnSliderMemberInputs,
 	type BrnSliderThumbElements,
@@ -87,6 +88,7 @@ import {
 	host: {
 		role: 'group',
 		'[attr.id]': 'rootId()',
+		'[attr.dir]': 'dir() ?? null',
 		'[attr.name]': 'null',
 		'[attr.disabled]': 'null',
 		'[attr.aria-labelledby]': 'labelledBy()',
@@ -184,6 +186,9 @@ export class BrnSliderRoot implements BrnSliderRef, BrnFormControlMembers, OnCha
 		}),
 	});
 
+	protected readonly _measured = afterNextRender(() => {
+		this._program.send({ type: 'direction-measured', direction: brnSliderDirectionOf(this.element) });
+	});
 	protected readonly _teardown = inject(DestroyRef).onDestroy(() => {
 		this._alive.abort();
 		this._program.send({ type: 'destroyed' });
@@ -218,7 +223,7 @@ export class BrnSliderRoot implements BrnSliderRef, BrnFormControlMembers, OnCha
 			min: this.settings.min(),
 			max: this.settings.max(),
 			orientation: this.settings.orientation(),
-			direction: this._renderDirection(),
+			direction: this.direction(),
 			alignment: this.settings.thumbAlignment(),
 		}),
 	);
@@ -247,7 +252,9 @@ export class BrnSliderRoot implements BrnSliderRef, BrnFormControlMembers, OnCha
 	}
 
 	public direction(): BrnTextDirection {
-		return this.dir() ?? this._providedDirection?.() ?? brnTextDirectionOf(this.element);
+		const state = this.state();
+		const measured = state.kind === 'live' ? state.direction : null;
+		return this.dir() ?? this._providedDirection?.() ?? measured ?? 'ltr';
 	}
 
 	public format(value: number): string {
@@ -277,10 +284,6 @@ export class BrnSliderRoot implements BrnSliderRef, BrnFormControlMembers, OnCha
 
 	public focusTarget(form: HTMLFormElement | null): HTMLElement | null {
 		return brnFormControlMemberTarget(this.memberInputs(), form);
-	}
-
-	private _renderDirection(): BrnTextDirection {
-		return this.dir() ?? this._providedDirection?.() ?? 'ltr';
 	}
 
 	private _controlElement(): HTMLElement | null {

@@ -163,6 +163,10 @@ function live<Cause>(state: Live, event: BrnSliderEvent<Cause>, context: BrnSlid
 			if (state.controlSize === event.size) return brnSliderIgnored(state);
 			return { state: { ...state, controlSize: event.size }, commands: [], result: BRN_SLIDER_ACCEPTED };
 		}
+		case 'direction-measured': {
+			if (state.direction === event.direction) return brnSliderIgnored(state);
+			return { state: { ...state, direction: event.direction }, commands: [], result: BRN_SLIDER_ACCEPTED };
+		}
 		case 'control-pressed': {
 			return brnSliderPressed(state, event, context);
 		}

@@ -1094,6 +1094,9 @@ We have no `dragStart` or `dragEnd` outputs.
     commit. Base UI starts the new press over the old one; ours ends the old gesture first, as `pointercancel` does.
 13. `ng-sld-13` **prevents the mousedown default only after a press the slider takes** (browser; covered)
     commit. The control keeps the focus on the thumb by preventing `mousedown`, but only while the model holds a press.
+14. `ng-sld-14` **reads the direction of an rtl ancestor for both the layout and the pointer** (browser; covered)
+    root. The direction is the `dir` input (also bound as the `dir` attribute), then `BRN_TEXT_DIRECTION`, then the
+    direction measured on the root after the first render, then `ltr`; layout and interaction read the same one.
 
 ## 1.x
 
