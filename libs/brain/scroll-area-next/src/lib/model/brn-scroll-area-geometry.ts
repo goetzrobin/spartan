@@ -10,7 +10,7 @@ import type {
 } from './brn-scroll-area-model';
 import type { BrnScrollAreaAxisProbe, BrnScrollAreaMeasurement } from './brn-scroll-area-probe';
 
-export const BRN_SCROLL_AREA_EDGE_TOLERANCE = 1;
+export const BRN_SCROLL_AREA_EDGE_TOLERANCE: BrnPx = brnPx(1);
 
 export function brnScrollAreaClamp(value: number, min: number, max: number): number {
 	return Math.min(Math.max(value, min), max);
@@ -28,14 +28,14 @@ export function brnScrollAreaNormalizedOffset(value: number, max: number): numbe
 }
 
 interface BrnScrollAreaAxisInput {
-	readonly scroll: number;
-	readonly viewportSize: number;
-	readonly contentSize: number;
+	readonly scroll: BrnPx;
+	readonly viewportSize: BrnPx;
+	readonly contentSize: BrnPx;
 	readonly probe: BrnScrollAreaAxisProbe | null;
 	readonly rtl: boolean;
 	readonly hidden: boolean;
 	readonly cornerOffset: BrnPx;
-	readonly minThumbSize: number;
+	readonly minThumbSize: BrnPx;
 	readonly previous: BrnScrollAreaThumbPlacement;
 }
 

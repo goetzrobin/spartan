@@ -22,9 +22,9 @@ import type {
 } from './brn-scroll-area-probe';
 
 interface BrnScrollAreaExtent {
-	readonly scroll: number;
-	readonly scrollSize: number;
-	readonly clientSize: number;
+	readonly scroll: BrnPx;
+	readonly scrollSize: BrnPx;
+	readonly clientSize: BrnPx;
 }
 
 function brnScrollAreaExtent(viewport: BrnScrollAreaViewportProbe, orientation: BrnOrientation): BrnScrollAreaExtent {
@@ -33,7 +33,7 @@ function brnScrollAreaExtent(viewport: BrnScrollAreaViewportProbe, orientation: 
 		: { scroll: viewport.scrollLeft, scrollSize: viewport.scrollWidth, clientSize: viewport.clientWidth };
 }
 
-function brnScrollAreaClient(pointer: BrnScrollAreaPointer, orientation: BrnOrientation): number {
+function brnScrollAreaClient(pointer: BrnScrollAreaPointer, orientation: BrnOrientation): BrnPx {
 	return orientation === 'vertical' ? pointer.clientY : pointer.clientX;
 }
 
