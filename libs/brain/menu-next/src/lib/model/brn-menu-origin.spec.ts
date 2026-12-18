@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { brnMenuGraceActive, brnMenuHighlightMoved } from './brn-menu-model';
-import { ENTRIES, type TestEvent, after, starts } from './brn-menu-table-fixture.test';
+import { nextBrnMenuState } from './brn-menu-steps';
+import { ENTRIES, type TestEvent, after, context, starts } from './brn-menu-table-fixture.test';
 
 const registered: TestEvent[] = ['a', 'b', 'c'].map((item) => ({ type: 'item-registered', item }));
 const keyboardOpen: TestEvent[] = [
@@ -28,6 +29,16 @@ describe('where the menu highlight came from', () => {
 			{ type: 'rendered', open: true, entries: ENTRIES },
 		];
 		expect(brnMenuHighlightMoved(after(...pointerOpen, { type: 'item-focused', item: 'b' }))).toBe(true);
+	});
+
+	it('tells no item that it lost the highlight when the open itself placed it', () => {
+		const opened = after(...keyboardOpen.slice(0, -1));
+		expect(nextBrnMenuState(opened, { type: 'item-focused', item: 'a' }, context).commands).toEqual([]);
+	});
+
+	it('tells every other item that it lost the highlight when the highlight moves', () => {
+		const step = nextBrnMenuState(after(...keyboardOpen), { type: 'item-focused', item: 'c' }, context);
+		expect(step.commands).toEqual([{ type: 'items-unhighlighted', items: ['a', 'b'] }]);
 	});
 
 	it('forgets the move and the grace once the popover has closed', () => {
