@@ -32,7 +32,7 @@ export {
 	type BrnMenuItemRole,
 } from './lib/brn-menu-item';
 export { BrnMenuItemShortcut } from './lib/brn-menu-item-shortcut';
-export { BrnMenuArrow, BrnMenuPopup, BrnMenuPortal } from './lib/brn-menu-popup';
+export { BrnMenuArrow, BrnMenuPopup, BrnMenuPortal, provideBrnMenuPortalOwner } from './lib/brn-menu-popup';
 export {
 	BRN_MENU_KEY_RELAY,
 	BrnMenuStore,
