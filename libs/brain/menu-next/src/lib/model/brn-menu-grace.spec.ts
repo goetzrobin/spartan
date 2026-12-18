@@ -23,7 +23,7 @@ const browsing: TestEvent[] = [
 	{ type: 'rendered', open: true, entries: ENTRIES },
 	{ type: 'item-focused', item: 'c' },
 ];
-const started: TestEvent = { type: 'grace-started', exit: EXIT, from: TRIGGER_BOX, to: SUBMENU_BOX };
+const started: TestEvent = { type: 'trigger-pointer-left', exit: EXIT, from: TRIGGER_BOX, to: SUBMENU_BOX };
 const inside: TestEvent = { type: 'pointer-moved', point: INSIDE, item: 'a' };
 const send = (state: TestState, event: TestEvent) => nextBrnMenuState(state, event, context);
 const REST = brnMs(100);
@@ -90,10 +90,16 @@ describe('grace outside', () => {
 		expect(send(after(...browsing), inside).result).toEqual({ blocked: false });
 	});
 
-	it('ends on grace-ended and cancels a pending rest', () => {
-		const step = send(after(...browsing, started, inside), { type: 'grace-ended' });
+	it.each(['popup-pointer-left', 'popup-unmounted'] as const)('ends on %s and cancels a pending rest', (type) => {
+		const step = send(after(...browsing, started, inside), { type });
 		expect(brnMenuGraceActive(step.state)).toBe(false);
 		expect(step.commands).toEqual([{ type: 'cancel-timer', timer: 'grace-rest' }]);
+	});
+
+	it('blocks a pointer that enters an item inside the polygon and starts the rest for it', () => {
+		const step = send(after(...browsing, started), { type: 'pointer-entered', point: INSIDE, item: 'a' });
+		expect(step.result).toEqual({ blocked: true });
+		expect(step.commands).toEqual([{ type: 'start-timer', timer: 'grace-rest', ms: 100, item: 'a' }]);
 	});
 });
 

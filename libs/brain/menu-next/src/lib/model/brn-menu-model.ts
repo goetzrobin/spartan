@@ -56,9 +56,16 @@ export type BrnMenuEvent<Item> =
 	| { readonly type: 'item-focused'; readonly item: Item }
 	| { readonly type: 'item-blurred'; readonly item: Item }
 	| { readonly type: 'pointer-left-item'; readonly item: Item; readonly toItem: boolean; readonly submenuOpen: boolean }
-	| { readonly type: 'grace-started'; readonly exit: BrnPoint; readonly from: BrnBox; readonly to: BrnBox | null }
+	| {
+			readonly type: 'trigger-pointer-left';
+			readonly exit: BrnPoint;
+			readonly from: BrnBox;
+			readonly to: BrnBox | null;
+	  }
+	| { readonly type: 'pointer-entered'; readonly point: BrnPoint; readonly item: Item | null }
 	| { readonly type: 'pointer-moved'; readonly point: BrnPoint; readonly item: Item | null }
-	| { readonly type: 'grace-ended' }
+	| { readonly type: 'popup-pointer-left' }
+	| { readonly type: 'popup-unmounted' }
 	| { readonly type: 'rest-elapsed'; readonly item: Item | null; readonly hovered: boolean }
 	| { readonly type: 'closed' }
 	| { readonly type: 'destroyed' };

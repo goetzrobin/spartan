@@ -68,11 +68,11 @@ export class BrnMenuPopup implements OnDestroy {
 
 	ngOnDestroy(): void {
 		this._unregister();
-		this._menu.send({ type: 'grace-ended' });
+		this._menu.send({ type: 'popup-unmounted' });
 	}
 
 	protected onPointerLeave(): void {
-		this._menu.send({ type: 'grace-ended' });
+		this._menu.send({ type: 'popup-pointer-left' });
 	}
 
 	protected onKeyDown(event: KeyboardEvent): void {

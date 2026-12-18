@@ -132,7 +132,7 @@ export class BrnSubmenuTrigger implements OnChanges, OnInit, OnDestroy {
 	protected onPointerEnter(event: PointerEvent): void {
 		if (event.pointerType === 'touch') return;
 		const moved = this._parent.send({
-			type: 'pointer-moved',
+			type: 'pointer-entered',
 			point: { x: event.clientX, y: event.clientY },
 			item: this._item.ref,
 		});
@@ -149,7 +149,7 @@ export class BrnSubmenuTrigger implements OnChanges, OnInit, OnDestroy {
 			return;
 		}
 		this._parent.send({
-			type: 'grace-started',
+			type: 'trigger-pointer-left',
 			exit: { x: event.clientX, y: event.clientY },
 			from: this._element.getBoundingClientRect(),
 			to: this._submenu.content()?.getBoundingClientRect() ?? null,

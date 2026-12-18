@@ -228,13 +228,15 @@ function stepped<Item>(
 		case 'pointer-left-item': {
 			return leftItem(state, event);
 		}
-		case 'grace-started': {
+		case 'trigger-pointer-left': {
 			return graced(state, (grace) => brnMenuGraceStarted(grace, event.exit, event.from, event.to));
 		}
+		case 'pointer-entered':
 		case 'pointer-moved': {
 			return graced(state, (grace) => brnMenuGracePointer(grace, event.point, event.item, context.graceRestMs));
 		}
-		case 'grace-ended': {
+		case 'popup-pointer-left':
+		case 'popup-unmounted': {
 			return graced(state, brnMenuGraceEnded);
 		}
 		case 'rest-elapsed': {
