@@ -36,7 +36,9 @@ Where Base UI and 1.x disagree, Base UI wins. These are the places where the rew
    and of the content when nothing changed since its own mount measurement. We measure on every callback. The
    result is the same; only the number of measurements differs.
 4. **`overflowEdgeThreshold` must be finite.** Base UI turns `NaN` into 0 and accepts `Infinity`. We throw a
-   `RangeError` that names the edge, because the model keeps pixels as `BrnPx`.
+   `RangeError` that names the edge, because the model keeps pixels as `BrnPx`. A negative edge is clamped
+   to 0, as Base UI does (`root/ScrollAreaRoot.tsx:409`, `Math.max(0, ...)`); Base UI wins over failing early
+   here, and `brn-scroll-area-inputs.spec.ts` pins it.
 5. **Pointer capture on an inactive pointer.** `setPointerCapture` throws `NotFoundError` for a pointer id the
    browser does not know (a synthetic second pointer). Base UI lets it throw; the runner ignores that one error.
 6. **Class names.** The viewport carries `brn-disable-scrollbar` and the content `brn-scroll-area-content`
