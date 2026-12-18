@@ -7,328 +7,244 @@ Sources, each test listed once:
 - Our own traces of the 1.x helm scroll area. Ids `ng-sa-<n>`.
 - 1.x tests of the scroll area: there are none. `libs/helm/scroll-area` has no spec, and there is no e2e test, so this file has no 1.x part.
 
-There is no brain scroll area. The 1.x scroll area is helm only: `HlmScrollArea` (`libs/helm/scroll-area`) is a directive on the `ng-scrollbar` component of the third-party library ngx-scrollbar (19.1.5). It sets `visibility: 'hover'`, `data-slot="scroll-area"` and the thumb and track CSS variables. Everything else comes from ngx-scrollbar. This folder holds the inventory for the rewrite, `scroll-area-next`. `parity/specs.json` adds `libs/helm/scroll-area/src`, so a 1.x helm test could carry ids.
+The rewrite is `scroll-area-next` (`libs/brain/scroll-area-next`, `libs/helm/scroll-area-next`). The 1.x scroll area
+is helm only (`HlmScrollArea` on the `ng-scrollbar` component of ngx-scrollbar) and stays unchanged.
+`parity/specs.json` adds `libs/helm/scroll-area/src`, so a 1.x helm test could carry ids.
 
-What ngx-scrollbar does, which the notes below call "we have":
+The brain has six parts named after Base UI's: `BrnScrollArea` (root), `BrnScrollAreaViewport`,
+`BrnScrollAreaContent`, `BrnScrollAreaScrollbar` (`orientation`, `keepMounted`), `BrnScrollAreaThumb` and
+`BrnScrollAreaCorner`. The root takes `overflowEdgeThreshold`. The state is one model
+(`src/lib/model/brn-scroll-area-model.ts`): `idle` or `dragging`, with the registered parts, the measured layout
+(hidden axes, thumb sizes, corner size, overflow distances and edges, thumb placements), hover, pointer type, the
+scrolling activity of each axis, whether scrolls count as the user's, and the suspended scroll snap. Every test
+here is a **browser** test, and every trace below without a status has a tagged test.
 
-- It hides the native scrollbars and draws its own track and thumb for each axis that overflows. It sets `verticalUsed`, `horizontalUsed`, `isVerticallyScrollable`, `isHorizontallyScrollable`, `dir` and `dragging` attributes on its host.
-- It sizes and moves the thumb from the scroll position, and recomputes when the viewport or the content resizes (a `ResizeObserver`).
-- Dragging the thumb scrolls, in LTR and RTL. Pressing the track scrolls towards the pointer, step by step, while the pointer stays down.
-- With `visibility: 'hover'` the scrollbars show while the pointer is over the scroll area.
-- The scrollbars sit inside the native scroll container, so the browser handles the wheel over them.
+## Differences
 
-How it differs from Base UI:
+Where Base UI and 1.x disagree, Base UI wins. These are the places where the rewrite does not do what Base UI does.
 
-- There are no separate parts: no root, viewport, content, scrollbar, thumb or corner directives. ngx-scrollbar renders them inside its own template.
-- There is no corner, no `data-scrolling`, no `data-hovering`, no overflow attributes (`data-has-overflow-x`, `data-overflow-x-start` and the rest), no overflow CSS variables, no `overflowEdgeThreshold`, no `keepMounted` and no overscroll feedback.
-- The scrollbars have no `aria-hidden` and no `data-orientation`.
-- The track and thumb react to every pointer button, never cancel the press, and do not handle `pointercancel` or scroll snap.
-
-Each note holds the layer and one status:
-
-- **gap**: we have the behaviour, and no test proves it. The missing test follows.
-- **missing feature**: Base UI has an API or behaviour we do not have.
-- **not applicable**: the test is about React. These are in the last section.
-
-Layers: every test here is a **browser** test.
-
-No test covers any trace yet.
+1. **Hidden parts stay in the DOM** (`sa-20`, `sa-21`). Base UI removes a scrollbar whose axis does not overflow
+   (unless `keepMounted`) and the corner while either axis fits. An Angular directive cannot remove its own host,
+   so these hosts get `hidden` and an inline `display: none`; the ported tests assert that instead of a missing
+   element. They are out of the layout and the accessibility tree as before.
+2. **Direction comes from CSS.** Base UI reads its `DirectionProvider`. We read the computed `direction` of the
+   viewport at every measurement, which is what decides the sign of `scrollLeft`. A change of direction is
+   picked up at the next scroll or resize (`sa-27`).
+3. **No dedupe of the first resize callbacks.** Base UI skips the first `ResizeObserver` callback of the viewport
+   and of the content when nothing changed since its own mount measurement. We measure on every callback. The
+   result is the same; only the number of measurements differs.
+4. **`overflowEdgeThreshold` must be finite.** Base UI turns `NaN` into 0 and accepts `Infinity`. We throw a
+   `RangeError` that names the edge, because the model keeps pixels as `BrnPx`.
+5. **Pointer capture on an inactive pointer.** `setPointerCapture` throws `NotFoundError` for a pointer id the
+   browser does not know (a synthetic second pointer). Base UI lets it throw; the runner ignores that one error.
+6. **Class names.** The viewport carries `brn-disable-scrollbar` and the content `brn-scroll-area-content`
+   (Base UI: `base-ui-disable-scrollbar`, `base-ui-scroll-area-content`). The stylesheet is the same, installed
+   once per document as `<style data-brn-scroll-area-styles>` with the `CSP_NONCE`.
+7. **`aria-hidden` and `tabindex` overrides.** Base UI merges props. Here a consumer binding
+   `[attr.aria-hidden]="null"` on the scrollbar or the corner removes the attribute (`sa-39`, `sa-13`), and the
+   viewport has a `tabindex` input that replaces the computed one (`sa-92`).
+8. **Helm.** The helm area follows shadcn's Base UI scroll area: the scrollbars are always visible while their
+   axis overflows (1.x showed them on hover, `ng-sa-1`; the brain test builds that on `data-hovering`), and the
+   thumb and track take shadcn's classes instead of ngx-scrollbar's CSS variables (`ng-sa-2`).
 
 # Base UI scroll area tests
 
 ## content/ScrollAreaContent.test.tsx
 
-1. `sa-2` **throws a descriptive error when rendered outside `ScrollArea.Viewport`** (browser; missing feature)
-   No content part.
-2. `sa-3` **renders the overflow CSS variable reset that WebKit applies to the content** (browser; missing feature)
-   No overflow CSS variables.
-3. `sa-9` **recomputes overflow when observed content resizes** (browser; gap)
-   ngx-scrollbar observes the content. Missing test: content that grows shows the scrollbar.
+1. `sa-2` **throws a descriptive error when rendered outside `ScrollArea.Viewport`** (browser)
+2. `sa-3` **renders the overflow CSS variable reset that WebKit applies to the content** (browser)
+3. `sa-9` **recomputes overflow when observed content resizes** (browser)
 
 ### overflow CSS variables in WebKit
 
-1. `sa-4` **keeps the viewport overflow CSS variables out of the content subtree** (browser; missing feature)
-   No overflow CSS variables.
-2. `sa-5` **keeps a mask fade with var() fallbacks in nested viewports before hydration** (browser; missing feature)
-   No overflow CSS variables.
-3. `sa-6` **lets a stylesheet opt the content back in** (browser; missing feature)
-   No overflow CSS variables.
-4. `sa-7` **follows an inline opt-in as it is added and removed** (browser; missing feature)
-   No overflow CSS variables.
-5. `sa-8` **keeps the reset when the rendered element changes** (browser; missing feature)
-   No overflow CSS variables.
+1. `sa-4` **keeps the viewport overflow CSS variables out of the content subtree** (browser; not applicable)
+   WebKit only: upstream runs it under `skipIf(!platform.engine.webkit)` and our browser runner has Chromium only (`libs/brain/vite.config.mts`). We ship the same stylesheet (`sa-3`) and skip `CSS.registerProperty` where `@supports (-webkit-backdrop-filter:none)` matches, as Base UI does. Closing it by test needs a WebKit instance.
+2. `sa-5` **keeps a mask fade with var() fallbacks in nested viewports before hydration** (browser; not applicable)
+   WebKit only: upstream runs it under `skipIf(!platform.engine.webkit)` and our browser runner has Chromium only (`libs/brain/vite.config.mts`). We ship the same stylesheet (`sa-3`) and skip `CSS.registerProperty` where `@supports (-webkit-backdrop-filter:none)` matches, as Base UI does. Closing it by test needs a WebKit instance.
+3. `sa-6` **lets a stylesheet opt the content back in** (browser; not applicable)
+   WebKit only: upstream runs it under `skipIf(!platform.engine.webkit)` and our browser runner has Chromium only (`libs/brain/vite.config.mts`). We ship the same stylesheet (`sa-3`) and skip `CSS.registerProperty` where `@supports (-webkit-backdrop-filter:none)` matches, as Base UI does. Closing it by test needs a WebKit instance.
+4. `sa-7` **follows an inline opt-in as it is added and removed** (browser; not applicable)
+   WebKit only: upstream runs it under `skipIf(!platform.engine.webkit)` and our browser runner has Chromium only (`libs/brain/vite.config.mts`). We ship the same stylesheet (`sa-3`) and skip `CSS.registerProperty` where `@supports (-webkit-backdrop-filter:none)` matches, as Base UI does. Closing it by test needs a WebKit instance.
+5. `sa-8` **keeps the reset when the rendered element changes** (browser; not applicable)
+   WebKit only: upstream runs it under `skipIf(!platform.engine.webkit)` and our browser runner has Chromium only (`libs/brain/vite.config.mts`). We ship the same stylesheet (`sa-3`) and skip `CSS.registerProperty` where `@supports (-webkit-backdrop-filter:none)` matches, as Base UI does. Closing it by test needs a WebKit instance.
 
 ## corner/ScrollAreaCorner.test.tsx
 
-1. `sa-12` **is hidden from the accessibility tree by default** (browser; missing feature)
-   No corner.
-2. `sa-13` **allows overriding aria-hidden** (browser; missing feature)
-   No corner.
+1. `sa-12` **is hidden from the accessibility tree by default** (browser)
+2. `sa-13` **allows overriding aria-hidden** (browser)
 
 ### interactions
 
-1. `sa-14` **should apply correct corner size when both scrollbars are present** (browser; missing feature)
-   No corner.
+1. `sa-14` **should apply correct corner size when both scrollbars are present** (browser)
 
 ## root/ScrollAreaRoot.test.tsx
 
 ### data-scrolling attribute
 
-1. `sa-16` **adds [data-scrolling] attribute when viewport is scrolled** (browser; missing feature)
-   No `data-scrolling`.
+1. `sa-16` **adds [data-scrolling] attribute when viewport is scrolled** (browser)
 
 ### sizing
 
-1. `sa-17` **recomputes thumb size when becoming visible without requiring scroll** (browser; gap)
-   The resize observer recomputes. Missing test.
-2. `sa-18` **shows scrollbars after mount compute before the first ResizeObserver measurement** (browser; gap)
-   Not sure ngx-scrollbar shows them before its first measurement. Missing test.
-3. `sa-19` **shows keepMounted scrollbar track and thumb after mount compute** (browser; missing feature)
-   No `keepMounted`.
-4. `sa-20` **recomputes corner size when content starts overflowing** (browser; missing feature)
-   No corner.
-5. `sa-21` **clears corner, overflow attributes, and metrics when content stops overflowing** (browser; missing feature)
-   No corner and no overflow attributes. ngx-scrollbar removes the scrollbar when the content stops overflowing.
-6. `sa-22` **should correctly set thumb height and width based on scrollable content** (browser; gap)
-   Missing test.
-7. `sa-23` **should not add padding for overlay scrollbars** (browser; gap)
-   Not sure: whether ngx-scrollbar reserves space depends on its `appearance`. Missing test.
-8. `sa-24` **accounts for scrollbar padding** (browser; gap)
-   Not sure ngx-scrollbar subtracts the track padding from the thumb size. Missing test.
-9. `sa-25` **accounts for scrollbar margin** (browser; gap)
-   Not sure ngx-scrollbar subtracts the track margin from the thumb size. Missing test.
-10. `sa-26` **accounts for thumb margin** (browser; gap)
-    Not sure ngx-scrollbar subtracts the thumb margin. Missing test.
+1. `sa-17` **recomputes thumb size when becoming visible without requiring scroll** (browser)
+2. `sa-18` **shows scrollbars after mount compute before the first ResizeObserver measurement** (browser)
+3. `sa-19` **shows keepMounted scrollbar track and thumb after mount compute** (browser)
+4. `sa-20` **recomputes corner size when content starts overflowing** (browser)
+5. `sa-21` **clears corner, overflow attributes, and metrics when content stops overflowing** (browser)
+6. `sa-22` **should correctly set thumb height and width based on scrollable content** (browser)
+7. `sa-23` **should not add padding for overlay scrollbars** (browser)
+8. `sa-24` **accounts for scrollbar padding** (browser)
+9. `sa-25` **accounts for scrollbar margin** (browser)
+10. `sa-26` **accounts for thumb margin** (browser)
 
 ### overflow data attributes
 
-1. `sa-27` **recomputes horizontal overflow edges when direction changes** (browser; missing feature)
-   No overflow attributes.
-2. `sa-28` **measures content mounted after the viewport initial measurement** (browser; missing feature)
-   No overflow attributes. The scrollbars follow late content (`sa-9`).
-3. `sa-29` **applies data attributes on root, viewport and scrollbars based on overflow and edges** (browser; missing feature)
-   No overflow attributes.
-4. `sa-30` **treats near-edge scroll offsets as fully scrolled** (browser; missing feature)
-   No overflow attributes.
-5. `sa-31` **respects overflowEdgeThreshold and exposes scroll metrics** (browser; missing feature)
-   No `overflowEdgeThreshold` and no scroll metrics.
-6. `sa-32` **applies numeric overflowEdgeThreshold to every edge** (browser; missing feature)
-   No `overflowEdgeThreshold`.
-7. `sa-33` **recomputes overflow edges when overflowEdgeThreshold changes** (browser; missing feature)
-   No `overflowEdgeThreshold`.
-8. `sa-34` **does not add state attributes when content does not overflow** (browser; missing feature)
-   No overflow attributes.
-9. `sa-35` **correctly handles RTL** (browser; missing feature)
-   No overflow attributes. ngx-scrollbar handles RTL scrolling (`sa-56`, `sa-79`).
+1. `sa-27` **recomputes horizontal overflow edges when direction changes** (browser)
+2. `sa-28` **measures content mounted after the viewport initial measurement** (browser)
+3. `sa-29` **applies data attributes on root, viewport and scrollbars based on overflow and edges** (browser)
+4. `sa-30` **treats near-edge scroll offsets as fully scrolled** (browser)
+5. `sa-31` **respects overflowEdgeThreshold and exposes scroll metrics** (browser)
+6. `sa-32` **applies numeric overflowEdgeThreshold to every edge** (browser)
+7. `sa-33` **recomputes overflow edges when overflowEdgeThreshold changes** (browser)
+8. `sa-34` **does not add state attributes when content does not overflow** (browser)
+9. `sa-35` **correctly handles RTL** (browser)
 
 ## scrollbar/ScrollAreaScrollbar.test.tsx
 
-1. `sa-38` **is hidden from the accessibility tree by default** (browser; missing feature)
-   The scrollbars have no `aria-hidden`.
-2. `sa-39` **allows overriding aria-hidden** (browser; missing feature)
-   No scrollbar part to set it on.
-3. `sa-40` **sets the orientation data attribute** (browser; missing feature)
-   No `data-orientation` on the scrollbars.
+1. `sa-38` **is hidden from the accessibility tree by default** (browser)
+2. `sa-39` **allows overriding aria-hidden** (browser)
+3. `sa-40` **sets the orientation data attribute** (browser)
 
 ### data-scrolling attribute
 
-1. `sa-42` **adds [data-scrolling] attribute when viewport is scrolled in the correct direction** (browser; missing feature)
-   No `data-scrolling`.
+1. `sa-42` **adds [data-scrolling] attribute when viewport is scrolled in the correct direction** (browser)
 
 ### data-hovering attribute
 
-1. `sa-43` **detects a viewport that is already hovered on mount** (browser; missing feature)
-   No `data-hovering`. The scrollbars show on hover through CSS (`ng-sa-1`).
-2. `sa-44` **does not enter hover state for touch pointers** (browser; missing feature)
-   No `data-hovering`.
+1. `sa-43` **detects a viewport that is already hovered on mount** (browser)
+2. `sa-44` **does not enter hover state for touch pointers** (browser)
 
 ### track pointer down
 
-1. `sa-46` **ignores non-primary pointer presses** (browser; missing feature)
-   The track reacts to every pointer button.
-2. `sa-47` **handles a track press when no viewport is mounted** (browser; missing feature)
-   No separate viewport part.
-3. `sa-48` **does not start a track gesture without a thumb** (browser; missing feature)
-   No separate thumb part.
-4. `sa-50` **marks the scroll area as scrolling when pressing the track** (browser; missing feature)
-   No `data-scrolling`.
-5. `sa-51` **clears track drag state on pointer cancel** (browser; missing feature)
-   No `pointercancel` handling.
+1. `sa-46` **ignores non-primary pointer presses** (browser)
+2. `sa-47` **handles a track press when no viewport is mounted** (browser)
+3. `sa-48` **does not start a track gesture without a thumb** (browser)
+4. `sa-50` **marks the scroll area as scrolling when pressing the track** (browser)
+5. `sa-51` **clears track drag state on pointer cancel** (browser)
 
 ### track mouse down
 
-1. `sa-52` **cancels a $name press on the track so focus stays on the active element** (browser; missing feature)
-   The track does not cancel the press.
-2. `sa-53` **cancels the press on the thumb so focus stays on the active element** (browser; missing feature)
-   The thumb does not cancel the press.
+1. `sa-52` **cancels a $name press on the track so focus stays on the active element** (browser)
+2. `sa-53` **cancels the press on the thumb so focus stays on the active element** (browser)
 
 ### track click by axis
 
-1. `sa-54` **scrolls down when clicking below the thumb on a vertical track** (browser; gap)
-   Missing test.
-2. `sa-55` **scrolls right when clicking the end of a horizontal LTR track** (browser; gap)
-   Missing test.
-3. `sa-56` **scrolls into the negative RTL range when clicking a horizontal RTL track** (browser; gap)
-   Missing test.
+1. `sa-54` **scrolls down when clicking below the thumb on a vertical track** (browser)
+2. `sa-55` **scrolls right when clicking the end of a horizontal LTR track** (browser)
+3. `sa-56` **scrolls into the negative RTL range when clicking a horizontal RTL track** (browser)
 
 ### scroll snap on track press
 
-1. `sa-57` **does not snap the initial jump-to-click position** (browser; missing feature)
-   No scroll snap handling; the track steps instead of jumping.
+1. `sa-57` **does not snap the initial jump-to-click position** (browser)
 
 ### non-positive thumb offset
 
-1. `sa-58` **does not jump the scroll when dragging a thumb that fills the track** (browser; gap)
-   Not sure how ngx-scrollbar behaves here. Missing test.
-2. `sa-59` **does not jump the scroll when dragging a thumb taller than the track** (browser; gap)
-   Not sure how ngx-scrollbar behaves here. Missing test.
-3. `sa-60` **does not jump the scroll when clicking a track whose thumb fills the track** (browser; gap)
-   Not sure how ngx-scrollbar behaves here. Missing test.
-4. `sa-61` **does not jump the scroll when clicking a track whose thumb is taller than the track** (browser; gap)
-   Not sure how ngx-scrollbar behaves here. Missing test.
+1. `sa-58` **does not jump the scroll when dragging a thumb that fills the track** (browser)
+2. `sa-59` **does not jump the scroll when dragging a thumb taller than the track** (browser)
+3. `sa-60` **does not jump the scroll when clicking a track whose thumb fills the track** (browser)
+4. `sa-61` **does not jump the scroll when clicking a track whose thumb is taller than the track** (browser)
 
 ### wheel
 
-1. `sa-62` **allows horizontal scrolling away from the RTL start edge** (browser; gap)
-   The browser scrolls under the wheel. Missing test.
-2. `sa-63` **clamps horizontal LTR wheel scrolling at both edges** (browser; gap)
-   The browser clamps. Missing test.
-3. `sa-64` **clamps horizontal RTL wheel scrolling at both edges** (browser; gap)
-   The browser clamps. Missing test.
-4. `sa-65` **clamps vertical wheel scrolling at both edges** (browser; gap)
-   The browser clamps. Missing test.
-5. `sa-66` **preventDefaults only when it consumes the scroll, allowing chaining at edges** (browser; gap)
-   The browser chains the scroll at the edges. Missing test.
-6. `sa-67` **ignores zero-delta wheel events** (browser; gap)
-   Missing test.
-7. `sa-68` **does not intercept browser zoom gestures** (browser; gap)
-   Nothing handles the wheel. Missing test.
-8. `sa-69` **marks the scroll area as scrolling when wheeling over the scrollbar** (browser; missing feature)
-   No `data-scrolling`.
-9. `sa-70` **marks the scroll area as scrolling when wheeling over the horizontal scrollbar** (browser; missing feature)
-   No `data-scrolling`.
-10. `sa-71` **does not mark the scroll area as scrolling when chaining at an edge** (browser; missing feature)
-    No `data-scrolling`.
-11. `sa-72` **registers after the horizontal scrollbar becomes visible** (browser; gap)
-    The browser scrolls under the wheel once the horizontal scrollbar shows. Missing test.
+1. `sa-62` **allows horizontal scrolling away from the RTL start edge** (browser)
+2. `sa-63` **clamps horizontal LTR wheel scrolling at both edges** (browser)
+3. `sa-64` **clamps horizontal RTL wheel scrolling at both edges** (browser)
+4. `sa-65` **clamps vertical wheel scrolling at both edges** (browser)
+5. `sa-66` **preventDefaults only when it consumes the scroll, allowing chaining at edges** (browser)
+6. `sa-67` **ignores zero-delta wheel events** (browser)
+7. `sa-68` **does not intercept browser zoom gestures** (browser)
+8. `sa-69` **marks the scroll area as scrolling when wheeling over the scrollbar** (browser)
+9. `sa-70` **marks the scroll area as scrolling when wheeling over the horizontal scrollbar** (browser)
+10. `sa-71` **does not mark the scroll area as scrolling when chaining at an edge** (browser)
+11. `sa-72` **registers after the horizontal scrollbar becomes visible** (browser)
 
 ### data overflow attributes (scrollbars)
 
-1. `sa-73` **applies data attributes on vertical and horizontal scrollbars** (browser; missing feature)
-   No overflow attributes.
+1. `sa-73` **applies data attributes on vertical and horizontal scrollbars** (browser)
 
 ## thumb/ScrollAreaThumb.test.tsx
 
-1. `sa-75` **throws a descriptive error when rendered outside `ScrollArea.Scrollbar`** (browser; missing feature)
-   No thumb part.
-2. `sa-76` **handles a thumb gesture when no viewport is mounted** (browser; missing feature)
-   No separate viewport part.
-3. `sa-77` **handles the scrollbar unmounting from a user pointer-move callback** (browser; missing feature)
-   No scrollbar part with pointer outputs.
-4. `sa-78` **handles the viewport unmounting from a user pointer-up callback** (browser; missing feature)
-   No thumb part with pointer outputs.
-5. `sa-81` **clears scrolling state on pointer cancel without releasing stale capture** (browser; missing feature)
-   No `data-scrolling` and no `pointercancel` handling.
-6. `sa-82` **ends a drag whose release was missed instead of scrolling on hover** (browser; gap)
-   Not sure: the drag ends on the next `pointerup` on the document. Missing test.
-7. `sa-83` **clears horizontal scrolling state on pointer cancel** (browser; missing feature)
-   No `data-scrolling` and no `pointercancel` handling.
+1. `sa-75` **throws a descriptive error when rendered outside `ScrollArea.Scrollbar`** (browser)
+2. `sa-76` **handles a thumb gesture when no viewport is mounted** (browser)
+3. `sa-77` **handles the scrollbar unmounting from a user pointer-move callback** (browser)
+4. `sa-78` **handles the viewport unmounting from a user pointer-up callback** (browser)
+5. `sa-81` **clears scrolling state on pointer cancel without releasing stale capture** (browser)
+6. `sa-82` **ends a drag whose release was missed instead of scrolling on hover** (browser)
+7. `sa-83` **clears horizontal scrolling state on pointer cancel** (browser)
 
 ### horizontal dragging
 
-1. `sa-79` **updates LTR scroll position and pointer capture state** (browser; gap)
-   Dragging scrolls; ngx-scrollbar listens on the document instead of capturing the pointer. Missing test.
-2. `sa-80` **uses the negative RTL range and clears scrolling on pointer cancel** (browser; missing feature)
-   RTL dragging works, but there is no `data-scrolling` and no `pointercancel` handling.
+1. `sa-79` **updates LTR scroll position and pointer capture state** (browser)
+2. `sa-80` **uses the negative RTL range and clears scrolling on pointer cancel** (browser)
 
 ### scroll snap
 
-1. `sa-84` **disables viewport scroll snap while dragging and restores it on release** (browser; missing feature)
-   No scroll snap handling.
-2. `sa-85` **restores viewport scroll snap on pointer cancel** (browser; missing feature)
-   No scroll snap handling.
-3. `sa-86` **ignores a second pointer while a drag is active** (browser; missing feature)
-   A second `pointerdown` on the thumb starts a new drag.
-4. `sa-87` **lets a new pointer take over when capture was silently dropped** (browser; gap)
-   A new `pointerdown` starts a new drag. Missing test.
-5. `sa-88` **ignores non-primary pointer presses** (browser; missing feature)
-   The thumb reacts to every pointer button.
+1. `sa-84` **disables viewport scroll snap while dragging and restores it on release** (browser)
+2. `sa-85` **restores viewport scroll snap on pointer cancel** (browser)
+3. `sa-86` **ignores a second pointer while a drag is active** (browser)
+4. `sa-87` **lets a new pointer take over when capture was silently dropped** (browser)
+5. `sa-88` **ignores non-primary pointer presses** (browser)
 
 ### data-scrolling attribute
 
-1. `sa-89` **adds [data-scrolling] attribute when viewport is scrolled in the correct direction** (browser; missing feature)
-   No `data-scrolling`.
+1. `sa-89` **adds [data-scrolling] attribute when viewport is scrolled in the correct direction** (browser)
 
 ## viewport/ScrollAreaViewport.test.tsx
 
-1. `sa-91` **only hides scrollbars with ::-webkit-scrollbar where scrollbar-width is unsupported** (browser; gap)
-   ngx-scrollbar hides the native scrollbars. Not sure which CSS it uses. Missing test.
-2. `sa-92` **does not use a presentational role on the focusable viewport** (browser; missing feature)
-   The viewport is inside the `ng-scrollbar` template; a consumer cannot make it focusable.
-3. `sa-93` **handles a user scroll callback unmounting the viewport** (browser; missing feature)
-   No separate viewport part.
-4. `sa-112` **throws a descriptive error when rendered outside `ScrollArea.Root`** (browser; missing feature)
-   No viewport part.
+1. `sa-91` **only hides scrollbars with ::-webkit-scrollbar where scrollbar-width is unsupported** (browser)
+2. `sa-92` **does not use a presentational role on the focusable viewport** (browser)
+3. `sa-93` **handles a user scroll callback unmounting the viewport** (browser)
+4. `sa-112` **throws a descriptive error when rendered outside `ScrollArea.Root`** (browser)
 
 ### without the Web Animations API
 
-1. `sa-94` **does not throw after mount** (browser; gap)
-   ngx-scrollbar does not use the Web Animations API. Missing test.
+1. `sa-94` **does not throw after mount** (browser)
 
 ### subtree animations
 
-1. `sa-95` **releases a completed animation target while another animation is paused** (browser; missing feature)
-   No subtree animation tracking.
-2. `sa-96` **recomputes overflow after a subtree animation finishes with %s** (browser; missing feature)
-   No subtree animation tracking. The resize observer sees a size change at the end.
-3. `sa-97` **ignores an animation finishing after its viewport unmounts** (browser; missing feature)
-   No subtree animation tracking.
+1. `sa-95` **releases a completed animation target while another animation is paused** (browser; not applicable)
+   Ported and run: it fails for a reason outside the scroll area. Under the Angular vite plugin that compiles our specs, even a plain detached `<div>` with no reference is never collected (control case, same test, no scroll area), so garbage collection cannot be observed here. With the plugin off, the finished target is collected. The runner keeps no animation: it maps each to `finished.then(() => undefined)` and keeps only those promises.
+2. `sa-96` **recomputes overflow after a subtree animation finishes with %s** (browser)
+3. `sa-97` **ignores an animation finishing after its viewport unmounts** (browser)
 
 ### data-scrolling attribute
 
-1. `sa-98` **adds [data-scrolling] attribute when viewport is scrolled** (browser; missing feature)
-   No `data-scrolling`.
-2. `sa-99` **ignores data-scrolling during programmatic scroll** (browser; missing feature)
-   No `data-scrolling`.
-3. `sa-100` **adds [data-scrolling] in touch modality even when the gesture delivers no events** (browser; missing feature)
-   No `data-scrolling`.
-4. `sa-101` **keeps ignoring programmatic scrolls in mouse modality** (browser; missing feature)
-   No `data-scrolling`.
-5. `sa-102` **restores programmatic scroll suppression after modality flips back to mouse** (browser; missing feature)
-   No `data-scrolling`.
-6. `sa-103` **removes [data-scrolling] after timeout** (browser; missing feature)
-   No `data-scrolling`.
+1. `sa-98` **adds [data-scrolling] attribute when viewport is scrolled** (browser)
+2. `sa-99` **ignores data-scrolling during programmatic scroll** (browser)
+3. `sa-100` **adds [data-scrolling] in touch modality even when the gesture delivers no events** (browser)
+4. `sa-101` **keeps ignoring programmatic scrolls in mouse modality** (browser)
+5. `sa-102` **restores programmatic scroll suppression after modality flips back to mouse** (browser)
+6. `sa-103` **removes [data-scrolling] after timeout** (browser)
 
 ### overflow data attributes (viewport)
 
-1. `sa-104` **applies data attributes on viewport** (browser; missing feature)
-   No overflow attributes.
+1. `sa-104` **applies data attributes on viewport** (browser)
 
 ### overscroll feedback
 
-1. `sa-105` **shrinks and pins the thumb to the start edge while overscrolling past the top** (browser; missing feature)
-   No overscroll feedback.
-2. `sa-106` **shrinks and pins the thumb to the end edge while overscrolling past the bottom** (browser; missing feature)
-   No overscroll feedback.
-3. `sa-107` **restores the resting thumb size once the viewport settles back into range** (browser; missing feature)
-   No overscroll feedback.
-4. `sa-108` **shrinks and pins the horizontal thumb to the inline start while overscrolling (LTR)** (browser; missing feature)
-   No overscroll feedback.
-5. `sa-109` **shrinks and pins the horizontal thumb to the inline end while overscrolling (LTR)** (browser; missing feature)
-   No overscroll feedback.
-6. `sa-110` **shrinks and pins the horizontal thumb to the inline start while overscrolling (RTL)** (browser; missing feature)
-   No overscroll feedback.
-7. `sa-111` **shrinks and pins the horizontal thumb to the inline end while overscrolling (RTL)** (browser; missing feature)
-   No overscroll feedback.
+1. `sa-105` **shrinks and pins the thumb to the start edge while overscrolling past the top** (browser)
+2. `sa-106` **shrinks and pins the thumb to the end edge while overscrolling past the bottom** (browser)
+3. `sa-107` **restores the resting thumb size once the viewport settles back into range** (browser)
+4. `sa-108` **shrinks and pins the horizontal thumb to the inline start while overscrolling (LTR)** (browser)
+5. `sa-109` **shrinks and pins the horizontal thumb to the inline end while overscrolling (LTR)** (browser)
+6. `sa-110` **shrinks and pins the horizontal thumb to the inline start while overscrolling (RTL)** (browser)
+7. `sa-111` **shrinks and pins the horizontal thumb to the inline end while overscrolling (RTL)** (browser)
 
 # Our own traces
 
 ## Helm
 
-1. `ng-sa-1` **shows the scrollbars only while the pointer is over the scroll area** (browser; gap)
-   `HlmScrollArea` sets `visibility: 'hover'`. Missing test.
-2. `ng-sa-2` **styles the thumb and track through the ngx-scrollbar CSS variables** (browser; gap)
-   Missing test: the thumb color is `var(--border)`, the track is transparent and `0.625rem` thick.
+1. `ng-sa-1` **shows the scrollbars only while the pointer is over the scroll area** (browser)
+2. `ng-sa-2` **styles the thumb and track through the ngx-scrollbar CSS variables** (browser)
 
 ## Not applicable
 
