@@ -2,7 +2,7 @@ import { Directive, ElementRef, type OnDestroy, computed, inject, input } from '
 import {
 	BrnPopover,
 	BrnPopoverArrow,
-	BrnPopoverPopup,
+	BrnPopoverPopupBase,
 	BrnPopoverPortal,
 	BrnPopoverViewport,
 	BrnPopoverViewportContent,
@@ -24,10 +24,10 @@ function injectTooltip(part: string): BrnPopover {
 }
 
 @Directive({
-	selector: '[brnTooltipContent]',
-	exportAs: 'brnTooltipContent',
+	selector: '[brnTooltipPopup]',
+	exportAs: 'brnTooltipPopup',
 	providers: [provideBrnPopoverFamily('brnTooltip')],
-	hostDirectives: [BrnPopoverPopup],
+	hostDirectives: [BrnPopoverPopupBase],
 	host: {
 		role: 'tooltip',
 		'[id]': '_popover.contentId()',
@@ -37,8 +37,8 @@ function injectTooltip(part: string): BrnPopover {
 		'(pointerleave)': 'onPointerLeave($event)',
 	},
 })
-export class BrnTooltipContent implements OnDestroy {
-	protected readonly _popover = injectTooltip('brnTooltipContent');
+export class BrnTooltipPopup implements OnDestroy {
+	protected readonly _popover = injectTooltip('brnTooltipPopup');
 	protected readonly _tooltip = brnTooltipOf(this._popover);
 	public readonly id = input<string | undefined>(undefined);
 	public readonly positionerClass = input<string>(injectBrnPopoverPositionerClass());

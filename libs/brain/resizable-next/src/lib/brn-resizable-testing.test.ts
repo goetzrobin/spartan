@@ -19,11 +19,11 @@ export function one(selector: string): HTMLElement {
 }
 
 export function sizes(): number[] {
-	return all('[data-slot="resizable-panel"]').map((panel) => Number(panel.getAttribute('data-panel-size')));
+	return all('[data-panel]').map((panel) => Number(panel.getAttribute('data-panel-size')));
 }
 
 export function handles(): HTMLElement[] {
-	return all('[data-slot="resizable-handle"]');
+	return all('[data-separator]');
 }
 
 export function handle(index = 0): HTMLElement {

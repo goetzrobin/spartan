@@ -9,12 +9,12 @@ import { find, get, isOpen, moveOver, pointer, settle, wait } from './brn-hover-
 	template: `
 		<div brnHoverCard style="display: block; margin: 100px">
 			<a brnHoverCardTrigger href="#outer" [delay]="0" [closeDelay]="30" data-testid="outer-trigger">Outer</a>
-			<div brnHoverCardContent *brnHoverCardPortal data-testid="outer">
+			<div brnHoverCardPopup *brnHoverCardPortal data-testid="outer">
 				<p>Outer content</p>
 				<div brnHoverCard [keepMounted]="keepInner()">
 					<a brnHoverCardTrigger href="#inner" [delay]="0" [closeDelay]="30" data-testid="inner-trigger">Inner</a>
 					@if (innerPortal()) {
-						<div brnHoverCardContent *brnHoverCardPortal data-testid="inner">Inner content</div>
+						<div brnHoverCardPopup *brnHoverCardPortal data-testid="inner">Inner content</div>
 					}
 				</div>
 			</div>

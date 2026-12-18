@@ -19,7 +19,7 @@ async function setup({ attributes = '', panel, properties = {} }: Bindings = {})
 		`
 		<brn-collapsible data-testid="root" ${attributes}>
 			<button brnCollapsibleTrigger data-testid="trigger">Trigger</button>
-			${panel ?? `<div *brnCollapsiblePresence brnCollapsibleContent data-testid="panel">${PANEL_CONTENT}</div>`}
+			${panel ?? `<div *brnCollapsiblePresence brnCollapsiblePanel data-testid="panel">${PANEL_CONTENT}</div>`}
 		</brn-collapsible>
 		`,
 		{ imports, componentProperties: properties },
@@ -28,7 +28,7 @@ async function setup({ attributes = '', panel, properties = {} }: Bindings = {})
 	return { view, user: userEvent.setup(), root: screen.getByTestId('root'), trigger: screen.getByTestId('trigger') };
 }
 
-const KEPT = `<div brnCollapsibleContent data-testid="panel">${PANEL_CONTENT}</div>`;
+const KEPT = `<div brnCollapsiblePanel data-testid="panel">${PANEL_CONTENT}</div>`;
 
 describe('BrnCollapsible', () => {
 	describe('ARIA attributes', () => {
@@ -45,7 +45,7 @@ describe('BrnCollapsible', () => {
 		it('references manual panel id in trigger aria-controls [col-38]', async () => {
 			const { trigger } = await setup({
 				attributes: 'defaultOpen',
-				panel: `<div brnCollapsibleContent id="custom-panel-id" data-testid="panel"></div>`,
+				panel: `<div brnCollapsiblePanel id="custom-panel-id" data-testid="panel"></div>`,
 			});
 			expect(trigger).toHaveAttribute('aria-controls', 'custom-panel-id');
 			expect(screen.getByTestId('panel')).toHaveAttribute('id', 'custom-panel-id');
@@ -62,7 +62,7 @@ describe('BrnCollapsible', () => {
 		it('unregisters and restores the generated panel id when the panel remounts [col-39]', async () => {
 			const { trigger, view } = await setup({
 				attributes: 'defaultOpen',
-				panel: `@if (mounted) { <div brnCollapsibleContent data-testid="panel"></div> }`,
+				panel: `@if (mounted) { <div brnCollapsiblePanel data-testid="panel"></div> }`,
 				properties: { mounted: true },
 			});
 			expect(trigger).toHaveAttribute('aria-controls', screen.getByTestId('panel').id);
@@ -133,16 +133,32 @@ describe('BrnCollapsible', () => {
 
 		it('should set data-open / data-closed on all parts [ngcol-25]', async () => {
 			const { root, trigger } = await setup({ attributes: 'defaultOpen', panel: KEPT });
+			expect(trigger).toHaveAttribute('data-panel-open');
+			expect(trigger).not.toHaveAttribute('data-open');
 			for (const part of [root, trigger, screen.getByTestId('panel')]) {
-				expect(part).toHaveAttribute('data-open');
 				expect(part).not.toHaveAttribute('data-closed');
-				expect(part).toHaveAttribute('data-state', 'open');
+				expect(part).not.toHaveAttribute('data-state');
 			}
+			for (const part of [root, screen.getByTestId('panel')]) {
+				expect(part).toHaveAttribute('data-open');
+			}
+		});
+
+		it('gives the trigger the data attributes of the Base UI trigger and no other, open and closed without motion', async () => {
+			const { user, trigger } = await setup({ panel: KEPT });
+			const names = () =>
+				trigger.getAttributeNames().filter((name) => name.startsWith('data-') && name !== 'data-testid');
+			expect(names()).toEqual([]);
+			await user.click(trigger);
+			expect(names()).toEqual(['data-panel-open']);
+			await user.click(trigger);
+			expect(names()).toEqual([]);
 		});
 
 		it('should reflect orientation on all parts [ngcol-26]', async () => {
 			const { root, trigger } = await setup({ attributes: 'orientation="horizontal"', panel: KEPT });
-			for (const part of [root, trigger, screen.getByTestId('panel')]) {
+			expect(trigger).not.toHaveAttribute('data-orientation');
+			for (const part of [root, screen.getByTestId('panel')]) {
 				expect(part).toHaveAttribute('data-orientation', 'horizontal');
 			}
 		});
@@ -207,7 +223,7 @@ describe('BrnCollapsible', () => {
 				template: `
 					<brn-collapsible [(open)]="expanded">
 						<button brnCollapsibleTrigger>trigger</button>
-						<div *brnCollapsiblePresence brnCollapsibleContent>This is panel content</div>
+						<div *brnCollapsiblePresence brnCollapsiblePanel>This is panel content</div>
 					</brn-collapsible>
 				`,
 			})
@@ -381,8 +397,8 @@ describe('BrnCollapsibleTrigger', () => {
 	it('throws when the content is rendered outside a collapsible [col-52]', async () => {
 		const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
 		try {
-			await expect(render(`<div brnCollapsibleContent></div>`, { imports })).rejects.toThrow(
-				'Collapsible content directive can only be used inside a brn-collapsible element.',
+			await expect(render(`<div brnCollapsiblePanel></div>`, { imports })).rejects.toThrow(
+				'Collapsible panel directive can only be used inside a brn-collapsible element.',
 			);
 		} finally {
 			error.mockRestore();
@@ -463,10 +479,10 @@ describe('BrnCollapsible, the 1.x behaviour', () => {
 					<button brnCollapsibleTrigger data-testid="trigger">Toggle</button>
 				</div>
 				<div>&#64;radix-ui/primitives</div>
-				<brn-collapsible-content data-testid="content">
+				<brn-collapsible-panel data-testid="content">
 					<div>&#64;radix-ui/colors</div>
 					<div>&#64;stitches/react</div>
-				</brn-collapsible-content>
+				</brn-collapsible-panel>
 			</brn-collapsible>
 			`,
 			{ imports },
@@ -479,10 +495,14 @@ describe('BrnCollapsible, the 1.x behaviour', () => {
 		const root = screen.getByTestId('root');
 		const trigger = screen.getByTestId('trigger');
 		const content = screen.getByTestId('content');
-		expect(root).toHaveAttribute('data-state', state);
-		expect(trigger).toHaveAttribute('data-state', state);
+		const other = state === 'open' ? 'closed' : 'open';
+		expect(root).toHaveAttribute(`data-${state}`, '');
+		expect(root).not.toHaveAttribute(`data-${other}`);
+		if (state === 'open') expect(trigger).toHaveAttribute('data-panel-open', '');
+		else expect(trigger).not.toHaveAttribute('data-panel-open');
 		expect(trigger).toHaveAttribute('aria-expanded', String(state === 'open'));
-		expect(content).toHaveAttribute('data-state', state);
+		expect(content).toHaveAttribute(`data-${state}`, '');
+		expect(content).not.toHaveAttribute(`data-${other}`);
 		expect(content).toBeInTheDocument();
 		expect(content.id).toContain('brn-collapsible-content');
 		expect(await axe(root)).toHaveNoViolations();
@@ -528,9 +548,19 @@ describe('BrnCollapsible, the 1.x behaviour', () => {
 		await validate('open');
 	});
 
+	it('sets no disabled attribute on the root when the bound input is true, only data-disabled', async () => {
+		await render(
+			`<div brnCollapsible [disabled]="true" data-testid="root"><button brnCollapsibleTrigger>Trigger</button></div>`,
+			{ imports: [...BrnCollapsibleImports] },
+		);
+		expect(screen.getByTestId('root')).toHaveAttribute('data-disabled');
+		expect(screen.getByTestId('root')).not.toHaveAttribute('disabled');
+		expect(screen.getByRole('button', { name: 'Trigger' })).toHaveAttribute('disabled');
+	});
+
 	it('disabled adds correct aria attributes and prevents toggle [old-col-10]', async () => {
 		const { user, view, trigger } = await legacy(true);
-		expect(screen.getByTestId('root')).toHaveAttribute('disabled');
+		expect(screen.getByTestId('root')).toHaveAttribute('data-disabled');
 		expect(trigger).toHaveAttribute('disabled');
 		await validate('closed');
 		await user.click(trigger);

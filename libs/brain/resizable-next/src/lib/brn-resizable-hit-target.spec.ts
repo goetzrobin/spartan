@@ -9,7 +9,7 @@ interface At {
 	readonly y: number;
 }
 
-function fire(type: string, at: At, target: Element = one('[data-slot="resizable-panel-group"]')): PointerEvent {
+function fire(type: string, at: At, target: Element = one('[data-panel-group]')): PointerEvent {
 	const event = new PointerEvent(type, {
 		bubbles: true,
 		cancelable: true,
@@ -24,7 +24,7 @@ function fire(type: string, at: At, target: Element = one('[data-slot="resizable
 }
 
 function hit(from: At, to: At): void {
-	const target = document.elementFromPoint(from.x, from.y) ?? one('[data-slot="resizable-panel-group"]');
+	const target = document.elementFromPoint(from.x, from.y) ?? one('[data-panel-group]');
 	fire('pointermove', from, target);
 	fire('pointerdown', from, target);
 	fire('pointermove', to, target);

@@ -28,7 +28,7 @@ export interface BrnFormControlRunTarget<Value> {
 function brnGovernChange<Value>(
 	governor: BrnFormControlGovernor<Value> | null,
 	value: Value,
-	cause: Event | null,
+	cause: Event,
 	settle: BrnFormControlSettle,
 ): void {
 	if (governor === null) settle(false);

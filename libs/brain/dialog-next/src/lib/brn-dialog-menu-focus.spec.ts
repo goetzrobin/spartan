@@ -50,7 +50,7 @@ class FocusOnInit implements OnInit {
 					>
 						Open popover
 					</button>
-					<div brnPopoverContent *brnPopoverPortal data-testid="popover">
+					<div brnPopoverPopup *brnPopoverPortal data-testid="popover">
 						<button brnDialogClose data-testid="close-all">Close all</button>
 					</div>
 				</div>
@@ -68,7 +68,7 @@ class DialogBody {
 	template: `
 		<div brnMenu>
 			<button brnMenuTrigger data-testid="menu-trigger">Open menu</button>
-			<div brnMenuContent *brnMenuPortal data-testid="menu">
+			<div brnMenuPopup *brnMenuPortal data-testid="menu">
 				@if (detached()) {
 					<button brnMenuItem brnDialogTrigger [handle]="handle" data-testid="item">Open dialog</button>
 				} @else {
@@ -78,13 +78,13 @@ class DialogBody {
 		</div>
 		@if (detached()) {
 			<div brnDialog [handle]="handle">
-				<div brnDialogContent *brnDialogPortal data-testid="dialog" style="position: fixed; top: 100px; left: 100px">
+				<div brnDialogPopup *brnDialogPortal data-testid="dialog" style="position: fixed; top: 100px; left: 100px">
 					<brn-test-dialog-body [content]="content()" />
 				</div>
 			</div>
 		} @else {
 			<div brnDialog [open]="open()" (openChange)="open.set($event)">
-				<div brnDialogContent *brnDialogPortal data-testid="dialog" style="position: fixed; top: 100px; left: 100px">
+				<div brnDialogPopup *brnDialogPortal data-testid="dialog" style="position: fixed; top: 100px; left: 100px">
 					<brn-test-dialog-body [content]="content()" />
 				</div>
 			</div>

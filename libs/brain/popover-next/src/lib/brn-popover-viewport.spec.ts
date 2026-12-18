@@ -2,8 +2,8 @@ import { ChangeDetectionStrategy, Component, ErrorHandler, signal } from '@angul
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import {
 	BrnPopover,
-	BrnPopoverContent,
 	BrnPopoverImports,
+	BrnPopoverPopup,
 	BrnPopoverPortal,
 	BrnPopoverTrigger,
 	BrnPopoverViewport,
@@ -35,7 +35,7 @@ import { brnChangeDetectionModes } from './brn-popover-test-modes';
 			Two
 		</button>
 		<div brnPopover [handle]="handle">
-			<div brnPopoverContent *brnPopoverPortal="let ctx; handle: handle" data-testid="content">
+			<div brnPopoverPopup *brnPopoverPortal="let ctx; handle: handle" data-testid="content">
 				<div brnPopoverViewport data-testid="viewport">
 					<span *brnPopoverViewportContent data-testid="text">Content {{ ctx.payload }}</span>
 				</div>
@@ -65,7 +65,7 @@ class Outside {}
 	template: `
 		<div brnPopover>
 			<button brnPopoverTrigger id="untemplated">Open</button>
-			<div brnPopoverContent *brnPopoverPortal>
+			<div brnPopoverPopup *brnPopoverPortal>
 				<div brnPopoverViewport>Content</div>
 			</div>
 		</div>
@@ -78,7 +78,7 @@ class Untemplated {}
 		BrnPopover,
 		BrnPopoverTrigger,
 		BrnPopoverPortal,
-		BrnPopoverContent,
+		BrnPopoverPopup,
 		BrnPopoverViewport,
 		BrnPopoverViewportContent,
 	],
@@ -86,7 +86,7 @@ class Untemplated {}
 	template: `
 		<div brnPopover>
 			<button brnPopoverTrigger id="bare">Open</button>
-			<div brnPopoverContent *brnPopoverPortal>
+			<div brnPopoverPopup *brnPopoverPortal>
 				<div brnPopoverViewport><span *brnPopoverViewportContent>Content</span></div>
 			</div>
 		</div>
@@ -107,7 +107,7 @@ class WithoutRoot {}
 				>
 					Open
 				</button>
-				<div brnPopoverContent *brnPopoverPortal style="width: 100px; height: 50px" data-testid="content">Content</div>
+				<div brnPopoverPopup *brnPopoverPortal style="width: 100px; height: 50px" data-testid="content">Content</div>
 			</div>
 		</div>
 	`,
@@ -196,7 +196,7 @@ describe.each(brnChangeDetectionModes)('BrnPopoverViewport (%s)', (_mode, provid
 	it('throws when it is not inside the popup content', () => {
 		expect(() => {
 			TestBed.createComponent(Outside).detectChanges();
-		}).toThrow('BrnPopover: brnPopoverViewport must be placed inside an element with brnPopoverContent.');
+		}).toThrow('BrnPopover: brnPopoverViewport must be placed inside an element with brnPopoverPopup.');
 	});
 
 	it('throws when its content is not in a brnPopoverViewportContent template', async () => {

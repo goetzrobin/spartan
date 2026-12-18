@@ -1,5 +1,5 @@
 import { booleanAttribute, computed, Directive, DOCUMENT, ElementRef, inject, input } from '@angular/core';
-import { BrnIds } from '@spartan-ng/brain/core';
+import { BrnIds, brnOptional } from '@spartan-ng/brain/core';
 import { brnReadingDirectionOf } from './brn-resizable-dom';
 import { BRN_RESIZABLE_GROUP, brnConsumed, type BrnResizableHandleRef } from './brn-resizable-token';
 import { brnSeparatorState } from './model/brn-resizable-derived';
@@ -39,7 +39,6 @@ function resizeKey(key: string): BrnResizeKey | null {
 		'[attr.data-panel-group-direction]': '_group.options().orientation',
 		'[attr.data-orientation]': '_group.options().orientation',
 		'[attr.data-disabled]': '_inert() ? "" : null',
-		'data-slot': 'resizable-handle',
 		'[style.flex-grow]': '0',
 		'[style.flex-shrink]': '0',
 		'[style.touch-action]': '"none"',
@@ -53,7 +52,7 @@ export class BrnResizableHandle implements BrnResizableHandleRef {
 	private readonly _document = inject(DOCUMENT);
 	private readonly _generatedId = inject(BrnIds).next('brn-resizable-handle-');
 
-	public readonly id = input<string | null>(null);
+	public readonly id = input<string | undefined, string | null | undefined>(undefined, { transform: brnOptional });
 	public readonly disabled = input<boolean, unknown>(false, { transform: booleanAttribute });
 	public readonly withHandle = input<boolean, unknown>(false, { transform: booleanAttribute });
 

@@ -17,7 +17,7 @@ import { get, settle } from './brn-hover-card-test-helpers';
 				>
 					Link
 				</a>
-				<div brnHoverCardContent *brnHoverCardPortal style="width: 100px; height: 50px" data-testid="content">
+				<div brnHoverCardPopup *brnHoverCardPortal style="width: 100px; height: 50px" data-testid="content">
 					Content
 				</div>
 			</div>

@@ -12,7 +12,7 @@ import { backdrops, find, get, settle } from './brn-dialog-testing';
 	template: `
 		<div brnDialog [open]="open()" (openChangeDetails)="request($event)">
 			<button brnDialogTrigger data-testid="trigger">Open</button>
-			<div brnDialogContent *brnDialogPortal data-testid="content" style="position: fixed; top: 100px; left: 100px">
+			<div brnDialogPopup *brnDialogPortal data-testid="content" style="position: fixed; top: 100px; left: 100px">
 				<button brnDialogClose>Close</button>
 			</div>
 		</div>

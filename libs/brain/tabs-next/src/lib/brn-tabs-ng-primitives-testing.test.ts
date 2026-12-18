@@ -31,9 +31,9 @@ export function threeTabs(rootAttrs = '', listAttrs = ''): string {
 				<button brnTabsTrigger value="features">Features</button>
 				<button brnTabsTrigger value="docs">Docs</button>
 			</div>
-			<div brnTabsContent value="overview">Overview content</div>
-			<div brnTabsContent value="features">Features content</div>
-			<div brnTabsContent value="docs">Docs content</div>
+			<div brnTabsPanel value="overview">Overview content</div>
+			<div brnTabsPanel value="features">Features content</div>
+			<div brnTabsPanel value="docs">Docs content</div>
 		</div>`;
 }
 

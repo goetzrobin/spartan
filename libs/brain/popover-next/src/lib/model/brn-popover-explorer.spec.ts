@@ -30,8 +30,8 @@ const T1 = toBrnTriggerId('t1');
 const T2 = toBrnTriggerId('t2');
 
 const events: readonly BrnPopoverEvent[] = [
-	{ type: 'trigger-press', trigger: T1, input: 'mouse' },
-	{ type: 'trigger-press', trigger: T2, input: 'keyboard' },
+	{ type: 'trigger-press', trigger: T1, input: 'mouse', action: 'activate' },
+	{ type: 'trigger-press', trigger: T2, input: 'keyboard', action: 'activate' },
 	{ type: 'area-press', input: 'touch' },
 	{ type: 'item-press' },
 	{ type: 'press-released-outside' },
@@ -280,13 +280,16 @@ function explore(context: BrnPopoverContext, limit = 20_000): { states: number; 
 const setups = [false, true].flatMap((controlled) =>
 	[false, true].flatMap((keepMounted) =>
 		[false, true, 'trap-focus' as const].flatMap((modal) =>
-			(['reposition', 'block', 'close'] as const).map((scrollBehavior): BrnPopoverContext => ({
-				...brnDefaultContext(controlled),
-				modal,
-				closePart: modal === true,
-				keepMounted,
-				scrollBehavior,
-			})),
+			(['reposition', 'block', 'close'] as const).flatMap((scrollBehavior) =>
+				(['immediate', 'cover-on-touch'] as const).map((modalScrollLock): BrnPopoverContext => ({
+					...brnDefaultContext(controlled),
+					modal,
+					modalScrollLock,
+					closePart: modal === true,
+					keepMounted,
+					scrollBehavior,
+				})),
+			),
 		),
 	),
 );

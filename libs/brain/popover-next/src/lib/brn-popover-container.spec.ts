@@ -13,7 +13,7 @@ const CONTAINER_ID = 'brn-popover-container';
 		<div data-testid="outside">Outside</div>
 		<div brnPopover [modal]="modal()" [defaultOpen]="true" (openChange)="changes.push($event)">
 			<div
-				brnPopoverContent
+				brnPopoverPopup
 				*brnPopoverPortal="let ctx; container: container()"
 				data-testid="content"
 				aria-describedby="given-description"
@@ -196,7 +196,7 @@ describe.each(brnChangeDetectionModes)('BrnPopover content outside <body> (%s)',
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
 		<div brnPopover [defaultOpen]="true">
-			<div brnPopoverContent *brnPopoverPortal data-testid="bound" [aria-describedby]="given()">
+			<div brnPopoverPopup *brnPopoverPortal data-testid="bound" [aria-describedby]="given()">
 				<p brnPopoverDescription id="own-description">Own description</p>
 			</div>
 		</div>
@@ -231,10 +231,10 @@ describe.each(brnChangeDetectionModes)('BrnPopover content with a bound aria-des
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
 		<div brnPopover [defaultOpen]="true">
-			<div brnPopoverContent *brnPopoverPortal="let ctx; container: container()" data-testid="parent">
+			<div brnPopoverPopup *brnPopoverPortal="let ctx; container: container()" data-testid="parent">
 				<div brnPopover>
 					<button brnPopoverTrigger data-testid="child-trigger">Open</button>
-					<div brnPopoverContent *brnPopoverPortal data-testid="child">Child</div>
+					<div brnPopoverPopup *brnPopoverPortal data-testid="child">Child</div>
 				</div>
 			</div>
 		</div>
@@ -267,7 +267,7 @@ describe.each(brnChangeDetectionModes)('BrnPopover nested in another popover (%s
 	template: `
 		<div brnPopover>
 			<button brnPopoverTrigger data-testid="trigger">Open</button>
-			<div brnPopoverContent *brnPopoverPortal data-testid="content">Content</div>
+			<div brnPopoverPopup *brnPopoverPortal data-testid="content">Content</div>
 		</div>
 	`,
 })

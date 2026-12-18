@@ -8,7 +8,7 @@ interface BrnPopoverFamily {
 
 export const BRN_POPOVER_FAMILY = new InjectionToken<BrnPopoverFamily>('BrnPopoverFamily');
 
-export function provideBrnPopoverFamily(name: string, popup = `${name}Content`): Provider {
+export function provideBrnPopoverFamily(name: string, popup = `${name}Popup`): Provider {
 	return { provide: BRN_POPOVER_FAMILY, useValue: { name, popup } };
 }
 
@@ -17,7 +17,7 @@ export function brnPopoverFamilyMessage(message: string): string {
 	if (family === null) return message;
 	const label = family.name.charAt(0).toUpperCase() + family.name.slice(1);
 	return message
-		.replaceAll('brnPopoverContent', family.popup)
+		.replaceAll('brnPopoverPopup', family.popup)
 		.replaceAll('brnPopover', family.name)
 		.replaceAll('BrnPopover', label);
 }

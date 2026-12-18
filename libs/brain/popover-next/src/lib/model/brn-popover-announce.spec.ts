@@ -21,7 +21,7 @@ const enter = (trigger = T1, delay = 300): BrnPopoverEvent => ({
 	warm: false,
 });
 const openTimer: BrnPopoverEvent = { type: 'timer-elapsed', timer: 'hover-open', trigger: T1 };
-const press: BrnPopoverEvent = { type: 'trigger-press', trigger: T1, input: 'mouse' };
+const press: BrnPopoverEvent = { type: 'trigger-press', trigger: T1, input: 'mouse', action: 'activate' };
 const escape: BrnPopoverEvent = { type: 'escape-key' };
 const exit: BrnPopoverEvent = { type: 'exit-finished' };
 

@@ -11,7 +11,7 @@ import { find, get, settle } from './brn-menu-testing';
 	template: `
 		<div brnMenu [modal]="false">
 			<button brnMenuTrigger data-testid="trigger">Open</button>
-			<div brnMenuContent *brnMenuPortal data-testid="menu">
+			<div brnMenuPopup *brnMenuPortal data-testid="menu">
 				<input aria-label="Name" data-testid="name" [value]="name()" (input)="name.set(field.value)" #field />
 				<div brnMenuItem data-testid="save" (activateDetails)="save($event)" (click)="events.push('click')">Save</div>
 			</div>

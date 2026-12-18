@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input, type OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, getDebugNode, input, type OnInit } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { provideBrnFieldConfig } from '@spartan-ng/brain/field-next';
 import { render, type RenderResult, screen } from '@testing-library/angular';
@@ -229,5 +229,91 @@ describe('HlmInput, inputs bound through the directive', () => {
 	it('disables the input through a bound disabled', async () => {
 		await render(`<input hlmInput [disabled]="true" />`, { imports: [HlmInput] });
 		expect(screen.getByRole('textbox')).toBeDisabled();
+	});
+});
+
+interface ForwardedHost {
+	readonly host: string;
+	readonly open: string;
+	readonly close: string;
+}
+
+const FORWARDED_HOSTS: readonly ForwardedHost[] = [
+	{ host: 'input', open: '<input hlmInput', close: ' />' },
+	{ host: 'textarea', open: '<textarea hlmInput', close: '></textarea>' },
+];
+
+describe.each(FORWARDED_HOSTS)('HlmInput, inputs and outputs forwarded on $host', ({ open, close }) => {
+	const control = () => screen.getByRole<HTMLInputElement | HTMLTextAreaElement>('textbox');
+	const renderControl = (bindings: string, componentProperties: Record<string, unknown>) =>
+		render(`${open} ${bindings}${close}`, { imports: [HlmInput], componentProperties });
+
+	it.each([
+		{ name: 'id', attribute: 'id' },
+		{ name: 'name', attribute: 'name' },
+		{ name: 'aria-labelledby', attribute: 'aria-labelledby' },
+		{ name: 'aria-describedby', attribute: 'aria-describedby' },
+	])('forwards $name and follows its changes', async ({ name, attribute }) => {
+		const { rerender } = await renderControl(`[${name}]="value"`, { value: 'first' });
+		expect(control()).toHaveAttribute(attribute, 'first');
+
+		await rerender({ componentProperties: { value: 'second' } });
+		expect(control()).toHaveAttribute(attribute, 'second');
+	});
+
+	it('forwards disabled and follows its changes', async () => {
+		const { rerender } = await renderControl('[disabled]="value"', { value: true });
+		expect(control()).toBeDisabled();
+		expect(control()).toHaveAttribute('data-disabled', '');
+
+		await rerender({ componentProperties: { value: false } });
+		expect(control()).toBeEnabled();
+		expect(control()).not.toHaveAttribute('data-disabled');
+	});
+
+	it('forwards aria-invalid without marking the field invalid', async () => {
+		const { rerender } = await renderControl('[aria-invalid]="value"', { value: true });
+		expect(control()).toHaveAttribute('aria-invalid', 'true');
+		expect(control()).not.toHaveAttribute('data-matches-spartan-invalid');
+
+		await rerender({ componentProperties: { value: false } });
+		expect(control()).not.toHaveAttribute('aria-invalid');
+	});
+
+	it('forwards forceInvalid and follows its changes', async () => {
+		const { rerender } = await renderControl('[forceInvalid]="value"', { value: true });
+		expect(control()).toHaveAttribute('aria-invalid', 'true');
+		expect(control()).toHaveAttribute('data-matches-spartan-invalid', 'true');
+
+		await rerender({ componentProperties: { value: false } });
+		expect(control()).not.toHaveAttribute('aria-invalid');
+		expect(control()).not.toHaveAttribute('data-matches-spartan-invalid');
+	});
+
+	it('forwards valueChange and valueChangeDetails', async () => {
+		const valueChange = vi.fn();
+		const valueChangeDetails = vi.fn();
+		await renderControl('(valueChange)="valueChange($event)" (valueChangeDetails)="valueChangeDetails($event)"', {
+			valueChange,
+			valueChangeDetails,
+		});
+
+		await userEvent.type(control(), 'a');
+
+		expect(valueChange).toHaveBeenCalledExactlyOnceWith('a');
+		expect(valueChangeDetails).toHaveBeenCalledExactlyOnceWith(
+			expect.objectContaining({ value: 'a', reason: 'none', event: expect.any(Event) }),
+		);
+	});
+
+	it('exposes the state of the control it composes through hlmInput', async () => {
+		await renderControl('#field="hlmInput" id="email" forceInvalid disabled', {});
+		const directive = getDebugNode(control())!.injector.get(HlmInput);
+
+		expect(directive.controlId()).toBe('email');
+		expect(directive.labelableId()).toBe('email');
+		expect(directive.invalid()).toBe(true);
+		expect(directive.disabled()).toBe(true);
+		expect(directive.control.focusTarget()).toBe(control());
 	});
 });

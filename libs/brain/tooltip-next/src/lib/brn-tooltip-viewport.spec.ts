@@ -46,7 +46,7 @@ const transitions = `
 			</button>
 		}
 		<span brnTooltip [handle]="handle" [keepMounted]="keep()" [defaultOpen]="defaultOpen()" defaultTriggerId="t1">
-			<span brnTooltipContent *brnTooltipPortal="let tip; handle: handle" data-testid="popup">
+			<span brnTooltipPopup *brnTooltipPortal="let tip; handle: handle" data-testid="popup">
 				<div brnTooltipViewport data-testid="viewport">
 					<ng-template brnTooltipViewportContent>
 						@if (images()) {
@@ -87,7 +87,7 @@ class Shared {
 				>
 					Trigger
 				</button>
-				<span brnTooltipContent *brnTooltipPortal data-testid="popup" positionerClass="brn-test-moving">
+				<span brnTooltipPopup *brnTooltipPortal data-testid="popup" positionerClass="brn-test-moving">
 					@if (viewport()) {
 						<div brnTooltipViewport data-testid="viewport">
 							<span *brnTooltipViewportContent style="display: block; width: 80px; height: 20px">Content</span>

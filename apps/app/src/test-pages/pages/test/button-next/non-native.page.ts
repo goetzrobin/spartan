@@ -16,8 +16,10 @@ export const routeMeta: RouteMeta = {
 	template: `
 		<spartan-test-shell>
 			<div class="flex flex-wrap items-center gap-3">
-				<span id="span-button" hlmBtn [nativeButton]="false" (click)="clicks = clicks + 1">Span button</span>
-				<a id="link-button" hlmBtn variant="outline" [nativeButton]="false" href="#link-button-target">Link button</a>
+				<span id="span-button" hlmButton [nativeButton]="false" (click)="clicks = clicks + 1">Span button</span>
+				<a id="link-button" hlmButton variant="outline" [nativeButton]="false" href="#link-button-target">
+					Link button
+				</a>
 			</div>
 			<p id="clicks">Clicks: {{ clicks }}</p>
 		</spartan-test-shell>

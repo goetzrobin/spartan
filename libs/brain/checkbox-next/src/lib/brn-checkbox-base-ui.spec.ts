@@ -353,7 +353,7 @@ describe('BrnCheckbox, Base UI CheckboxRoot', () => {
 			expect(checkbox).toHaveAttribute('data-indeterminate', '');
 			expect(checkbox).not.toHaveAttribute('data-checked');
 			expect(checkbox).not.toHaveAttribute('data-unchecked');
-			expect(checkbox).toHaveAttribute('data-state', 'indeterminate');
+			expect(checkbox).not.toHaveAttribute('data-state');
 			expect(screen.getByTestId('indicator')).toHaveAttribute('data-indeterminate', '');
 		});
 

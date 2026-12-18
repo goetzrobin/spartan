@@ -1,12 +1,12 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { BrnAccordionContent } from '@spartan-ng/brain/accordion-next';
+import { BrnAccordionPanel } from '@spartan-ng/brain/accordion-next';
 import { classes } from '@spartan-ng/helm/utils';
 
 @Component({
 	selector: 'hlm-accordion-content',
 	exportAs: 'hlmAccordionContent',
 	changeDetection: ChangeDetectionStrategy.OnPush,
-	hostDirectives: [{ directive: BrnAccordionContent, inputs: ['id', 'hiddenUntilFound'] }],
+	hostDirectives: [{ directive: BrnAccordionPanel, inputs: ['id', 'hiddenUntilFound'] }],
 	host: {
 		'data-slot': 'accordion-content',
 		'[style.--radix-accordion-content-height]': '"var(--accordion-panel-height)"',

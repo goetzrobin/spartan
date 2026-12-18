@@ -22,7 +22,10 @@ async function verifySetup(page: Page, id: string): Promise<void> {
 async function verify(page: Page, state: 'checked' | 'unchecked' | 'indeterminate'): Promise<void> {
 	const aria = { checked: 'true', unchecked: 'false', indeterminate: 'mixed' }[state];
 	await expect(checkbox(page)).toHaveAttribute('aria-checked', aria);
-	await expect(page.locator('hlm-checkbox').first()).toHaveAttribute('data-state', state);
+	for (const mark of ['checked', 'unchecked', 'indeterminate']) {
+		if (mark === state) await expect(page.locator('hlm-checkbox').first()).toHaveAttribute(`data-${mark}`, '');
+		else await expect(page.locator('hlm-checkbox').first()).not.toHaveAttribute(`data-${mark}`);
+	}
 	await expect(page.locator('[data-slot="checkbox-indicator"]')).toHaveCount(state === 'unchecked' ? 0 : 1);
 }
 

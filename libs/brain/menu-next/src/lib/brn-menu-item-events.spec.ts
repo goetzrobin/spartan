@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, signal, viewChild } from '@angular/core';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
+import type { BrnPopoverChangeDetails } from '@spartan-ng/brain/popover-next';
 import { userEvent } from 'vitest/browser';
 import { BrnMenuImports } from '../index';
 import {
@@ -15,7 +16,7 @@ import { find, focused, get, settle } from './brn-menu-testing';
 	template: `
 		<div brnMenu [modal]="false">
 			<button brnMenuTrigger data-testid="trigger">Open</button>
-			<div brnMenuContent *brnMenuPortal data-testid="menu">
+			<div brnMenuPopup *brnMenuPortal data-testid="menu">
 				<div
 					brnMenuCheckboxItem
 					data-testid="checkbox"
@@ -123,7 +124,7 @@ describe('BrnMenu change details', () => {
 	template: `
 		<div brnMenu [modal]="false" [open]="true" [highlightItemOnHover]="false">
 			<button brnMenuTrigger>Open</button>
-			<div brnMenuContent *brnMenuPortal>
+			<div brnMenuPopup *brnMenuPortal>
 				<input aria-label="Start" data-testid="start" />
 				<div
 					brnMenuItem
@@ -180,7 +181,7 @@ describe('BrnMenu item press', () => {
 	template: `
 		<div brnMenu [modal]="false" [finalFocus]="false">
 			<button brnMenuTrigger data-testid="trigger">Open</button>
-			<div brnMenuContent *brnMenuPortal data-testid="menu">
+			<div brnMenuPopup *brnMenuPortal data-testid="menu">
 				<div brnMenuItem data-testid="item" (click)="editor.focus()">Focus editor</div>
 			</div>
 		</div>
@@ -205,6 +206,43 @@ describe('BrnMenu item that moves focus', () => {
 		await settle(fixture);
 		expect(find('menu')).toBeNull();
 		expect(focused()).toBe('editor');
+		fixture.destroy();
+	});
+});
+
+@Component({
+	imports: [BrnMenuImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div brnMenu [modal]="false" (openChangeDetails)="changes.push($event)">
+			<button brnMenuTrigger data-testid="trigger">Open</button>
+			<div brnMenuPopup *brnMenuPortal data-testid="menu">
+				<div brnMenuItem data-testid="item" (click)="clicks.push($event)">Item</div>
+			</div>
+		</div>
+	`,
+})
+class ItemPressEventHost {
+	public readonly changes: BrnPopoverChangeDetails[] = [];
+	public readonly clicks: MouseEvent[] = [];
+}
+
+describe('BrnMenu change details event', () => {
+	it('carries the click of the item that closed the menu, as Base UI passes the native event', async () => {
+		const fixture = TestBed.createComponent(ItemPressEventHost);
+		await settle(fixture);
+		await userEvent.click(get('trigger'));
+		await settle(fixture);
+		await userEvent.click(get('item'));
+		await settle(fixture);
+		expect(find('menu')).toBeNull();
+		const host = fixture.componentInstance;
+		expect(host.changes.map(({ open, reason }) => `${open}:${reason}`)).toEqual([
+			'true:trigger-press',
+			'false:item-press',
+		]);
+		expect(host.clicks).toHaveLength(1);
+		expect(host.changes[1]?.event).toBe(host.clicks[0]);
 		fixture.destroy();
 	});
 });

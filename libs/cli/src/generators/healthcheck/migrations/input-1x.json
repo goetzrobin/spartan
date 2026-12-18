@@ -24,7 +24,27 @@
 			"from": "BrnInput from @spartan-ng/brain/input; HlmInput from @spartan-ng/helm/input",
 			"to": "BrnInput from @spartan-ng/brain/input-next; HlmInput from @spartan-ng/helm/input-next",
 			"by": "script",
-			"note": "BrnInput is BrnFieldControl of field-next as a host directive, as Base UI's Input is Field.Control. The selectors [brnInput] and [hlmInput] are unchanged."
+			"note": "BrnInput is BrnFieldControl of field-next as a host directive, as Base UI's Input is Field.Control. The attributes brnInput and hlmInput are unchanged."
+		},
+		{
+			"id": "host-directive-inputs",
+			"kind": "input",
+			"lib": "brain",
+			"from": "hostDirectives: [{ directive: BrnInput, inputs: ['id', 'forceInvalid', 'aria-invalid'] }]",
+			"to": "hostDirectives: [BrnInput]",
+			"by": "agent",
+			"note": "In 2.0 the inputs belong to BrnFieldControl, which BrnInput hosts, so Angular rejects a list of them on BrnInput: NG2017 from the compiler, NG0311 at runtime. They stay bindable on the host element under their own names. The health check reports each entry and leaves the import.",
+			"step": "Host BrnInput with no inputs and no outputs, then run the health check again to move the import. Where the entry renamed an input, bind the input under its own name."
+		},
+		{
+			"id": "undefined-id",
+			"kind": "input",
+			"lib": "both",
+			"from": "the id input accepts undefined",
+			"to": "the id input accepts null; null gives the generated id",
+			"by": "agent",
+			"note": "The health check cannot see the type of a binding. With strict templates the Angular compiler reports each place.",
+			"step": "Write [id]=\"maybeId ?? null\" where maybeId can be undefined."
 		},
 		{
 			"id": "generated-id",
@@ -55,12 +75,12 @@
 		},
 		{
 			"id": "force-invalid",
-			"kind": "input",
+			"kind": "behaviour",
 			"lib": "both",
-			"from": "forceInvalid and the aria-invalid override",
-			"to": "unchanged",
-			"by": "nothing",
-			"note": "No change needed."
+			"from": "forceInvalid sets aria-invalid and data-matches-spartan-invalid on the input only; a consumer aria-invalid wins over it",
+			"to": "forceInvalid also sets data-invalid on the input, and marks the field and its error part invalid (data-invalid); a consumer aria-invalid still wins over it, for aria-invalid only",
+			"by": "notice",
+			"note": "The aria-invalid override works as in 1.x: it changes aria-invalid on the input and nothing else. Styles on [data-invalid] of the field or the input now also apply when forceInvalid is set. To mark the input alone for assistive technology, set aria-invalid."
 		},
 		{
 			"id": "aria-labelledby",
@@ -81,13 +101,23 @@
 			"note": "No change needed: a consumer's aria-describedby is kept and the field's ids are added to it."
 		},
 		{
+			"id": "native-element",
+			"kind": "selector",
+			"lib": "both",
+			"from": "brnInput and hlmInput match any element",
+			"to": "brnInput matches a native input or textarea only: input[brnInput], textarea[brnInput]; hlmInput still matches any element, but works on a native input, textarea or select only",
+			"by": "agent",
+			"note": "On another element, a select included, brnInput does nothing. hlmInput works on a select. On an element that is not a native control it still adds its classes, but its field control cannot work: it binds disabled, which Angular reports as NG0303, and it reads a value the element does not have. The health check reports each attribute on the elements it does not work on, in external templates and in the inline template of a component.",
+			"step": "Put the attribute on a native <input> or <textarea>. A native <select> takes hlmInput, or brnFieldControl in place of brnInput. On any other element remove it, and copy the classes if you need the look."
+		},
+		{
 			"id": "error-state-matcher",
 			"kind": "behaviour",
 			"lib": "both",
-			"from": "an ErrorStateMatcher provider decides when the input is marked invalid",
-			"to": "inside a field the field's validationMode or showErrors decides; an ErrorStateMatcher provider still applies under reactive and template-driven forms",
-			"by": "nothing",
-			"note": "See field-1x:error-timing and field-1x:custom-matcher-to-show-errors."
+			"from": "an ErrorStateMatcher provider decides when the input is marked invalid, also when its control is valid",
+			"to": "inside a field the field's validationMode or showErrors decides; an ErrorStateMatcher provider still applies under reactive and template-driven forms, but it cannot mark a valid control invalid",
+			"by": "notice",
+			"note": "1.x marks the input invalid whenever the matcher returns true. In 2.0 the matcher decides when an error shows, not whether there is one: a valid control stays valid. To mark it invalid, set an error on the control, or use forceInvalid. See field-1x:custom-matcher, field-1x:error-timing and field-1x:custom-matcher-to-show-errors."
 		},
 		{
 			"id": "new-inputs",

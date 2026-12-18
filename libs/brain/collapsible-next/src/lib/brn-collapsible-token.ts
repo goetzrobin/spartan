@@ -29,7 +29,7 @@ export type BrnCollapsibleDataState = 'open' | 'closed';
 export interface BrnCollapsibleChangeDetails {
 	readonly open: boolean;
 	readonly reason: BrnCollapsibleChangeReason;
-	readonly event: Event | null;
+	readonly event: Event;
 	cancel(): void;
 }
 

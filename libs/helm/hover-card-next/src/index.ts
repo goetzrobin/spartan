@@ -3,6 +3,7 @@ import { HlmHoverCardContent, HlmHoverCardPortal, HlmHoverCardTrigger } from './
 
 export * from './lib/hlm-hover-card';
 export * from './lib/hlm-hover-card-parts';
+export * from './lib/hlm-hover-card.token';
 
 export const HlmHoverCardImports = [
 	HlmHoverCard,

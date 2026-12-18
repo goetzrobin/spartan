@@ -79,7 +79,9 @@ async function validate(checked: boolean, options: Options = {}): Promise<void> 
 	expect(host).not.toHaveAttribute('name');
 	expect(host.querySelector('input[type="checkbox"]')).toHaveAttribute('name', 'checkboxName');
 	for (const element of [host, button]) {
-		expect(element).toHaveAttribute('data-state', checked ? 'checked' : 'unchecked');
+		mark(element, 'data-checked', checked);
+		mark(element, 'data-unchecked', !checked);
+		expect(element).not.toHaveAttribute('data-state');
 		mark(element, 'data-disabled', options.disabled === true);
 		mark(element, 'data-focused', options.focus === true);
 		mark(element, 'data-focus-visible', options.focusVisible === true);

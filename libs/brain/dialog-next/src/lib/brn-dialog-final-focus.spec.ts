@@ -11,7 +11,7 @@ import { find, get, settle } from './brn-dialog-testing';
 		<input data-testid="initial-outside" #initial />
 		<div brnDialog [initialFocus]="initial" [finalFocus]="withFinal() ? final : true">
 			<button brnDialogTrigger data-testid="trigger">Open</button>
-			<div brnDialogContent *brnDialogPortal data-testid="popup" style="position: fixed; top: 100px; left: 100px">
+			<div brnDialogPopup *brnDialogPortal data-testid="popup" style="position: fixed; top: 100px; left: 100px">
 				<button brnDialogClose data-testid="close">Close</button>
 			</div>
 		</div>

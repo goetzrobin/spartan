@@ -4,7 +4,7 @@ import { toBrnTriggerId } from './brn-popover-model';
 import { initialBrnPopoverState, nextBrnPopoverState } from './brn-popover-transition';
 
 const T1 = toBrnTriggerId('t1');
-const press: BrnPopoverEvent = { type: 'trigger-press', trigger: T1, input: 'mouse' };
+const press: BrnPopoverEvent = { type: 'trigger-press', trigger: T1, input: 'mouse', action: 'activate' };
 const escape: BrnPopoverEvent = { type: 'escape-key' };
 
 function run(events: BrnPopoverEvent[], context: BrnPopoverContext = brnDefaultContext(false)): BrnPopoverStep[] {
@@ -54,7 +54,7 @@ describe('BrnPopover model, focus after close', () => {
 				target: 'trigger',
 				when: 'always',
 				trigger: T1,
-				source: { kind: 'trigger', gesture: { kind: 'press', input: 'mouse' } },
+				source: { kind: 'trigger', gesture: { kind: 'press', input: 'mouse', action: 'activate' } },
 			},
 		]);
 	});
@@ -78,7 +78,7 @@ describe('BrnPopover model, focus after close', () => {
 				target: 'trigger',
 				when: 'always',
 				trigger: T1,
-				source: { kind: 'trigger', gesture: { kind: 'press', input: 'mouse' } },
+				source: { kind: 'trigger', gesture: { kind: 'press', input: 'mouse', action: 'activate' } },
 			},
 		]);
 	});
@@ -93,7 +93,7 @@ describe('BrnPopover model, focus after close', () => {
 				target: 'trigger',
 				when: 'always',
 				trigger: T1,
-				source: { kind: 'trigger', gesture: { kind: 'press', input: 'mouse' } },
+				source: { kind: 'trigger', gesture: { kind: 'press', input: 'mouse', action: 'activate' } },
 			},
 		]);
 	});
@@ -107,7 +107,7 @@ describe('BrnPopover model, focus after close', () => {
 				target: 'trigger',
 				when: 'lost',
 				trigger: T1,
-				source: { kind: 'trigger', gesture: { kind: 'press', input: 'mouse' } },
+				source: { kind: 'trigger', gesture: { kind: 'press', input: 'mouse', action: 'activate' } },
 			},
 		]);
 		expect(focusOf(run([press, { type: 'trigger-removed', trigger: T1 }, escape], lost)[2])).toEqual([

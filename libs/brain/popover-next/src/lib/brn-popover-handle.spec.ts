@@ -21,7 +21,7 @@ import { brnChangeDetectionModes } from './brn-popover-test-modes';
 		</div>
 		@if (popover()) {
 			<div brnPopover [handle]="handle" (openChangeDetails)="details.push($event)">
-				<div brnPopoverContent *brnPopoverPortal data-testid="content" style="width: 100px">
+				<div brnPopoverPopup *brnPopoverPortal data-testid="content" style="width: 100px">
 					<button data-testid="inside">Inside</button>
 				</div>
 			</div>
@@ -214,6 +214,6 @@ describe.each(brnChangeDetectionModes)('BrnPopover handle and detached triggers 
 		byId('t2').focus();
 		byId('t2').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
 		await settle(fixture);
-		expect(fixture.componentInstance.details.at(-1)).toMatchObject({ open: false, trigger: 't2' });
+		expect(fixture.componentInstance.details.at(-1)).toMatchObject({ open: false, triggerId: 't2' });
 	});
 });

@@ -38,13 +38,13 @@ class Opener implements OnInit {
 				[modal]="false"
 				[open]="controlled() ? open() : undefined"
 				(openChange)="open.set($event)"
-				(openChangeDetails)="triggers.push($event.trigger)"
+				(openChangeDetails)="triggers.push($event.triggerId)"
 			>
 				@if (openOnInit()) {
 					<brn-test-opener />
 				}
 				<div
-					brnDialogContent
+					brnDialogPopup
 					*brnDialogPortal="let dialog; handle: handle"
 					data-testid="content"
 					style="position: fixed; top: 150px; left: 150px"
@@ -57,7 +57,7 @@ class Opener implements OnInit {
 		@if (showSecond()) {
 			<div brnDialog [handle]="handle" [modal]="false">
 				<div
-					brnDialogContent
+					brnDialogPopup
 					*brnDialogPortal
 					data-testid="second-content"
 					style="position: fixed; top: 250px; left: 250px"
@@ -276,9 +276,9 @@ describe('BrnDialog with detached triggers on a handle', () => {
 	imports: [BrnDialogImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<div brnDialog defaultOpen defaultTriggerId="nobody" (openChangeDetails)="triggers.push($event.trigger)">
+		<div brnDialog defaultOpen defaultTriggerId="nobody" (openChangeDetails)="triggers.push($event.triggerId)">
 			<button brnDialogTrigger id="somebody">Open</button>
-			<div brnDialogContent *brnDialogPortal data-testid="content">
+			<div brnDialogPopup *brnDialogPortal data-testid="content">
 				<button brnDialogClose data-testid="close">Close</button>
 			</div>
 		</div>

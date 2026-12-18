@@ -16,7 +16,7 @@ import { BrnTooltip, BrnTooltipImports, provideBrnTooltipConfig } from '../index
 			>
 				{{ label() }}
 			</button>
-			<span brnTooltipContent *brnTooltipPortal data-testid="content">
+			<span brnTooltipPopup *brnTooltipPortal data-testid="content">
 				{{ tip.payload() ?? tip.text() ?? 'Template content' }}
 			</span>
 		</span>

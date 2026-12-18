@@ -1220,11 +1220,11 @@ A family (`describe.for`, `it.each`) is one line.
    Missing: no menu test for this yet.
 2. `menu-431` **uses an aria-label instead of the trigger label** (browser; covered)
    popup: "uses an aria-label instead of the trigger label".
-   A static `aria-label` on `brnMenuContent` drops the trigger label. Not covered: a bound `[attr.aria-label]`;
+   A static `aria-label` on `brnMenuPopup` drops the trigger label. Not covered: a bound `[attr.aria-label]`;
    the content reads static attributes only.
 3. `menu-432` **uses aria-labelledby from a render element** (browser; covered)
    popup: "uses aria-labelledby from a render element".
-   A static `aria-labelledby` on `brnMenuContent` wins over the trigger label. Not covered: a bound
+   A static `aria-labelledby` on `brnMenuPopup` wins over the trigger label. Not covered: a bound
    `[attr.aria-labelledby]`; the content reads static attributes only.
 4. `menu-433` **stops toolbar navigation keys without blocking ordinary key events** (browser; gap)
    Missing: no menu test for this yet.

@@ -76,21 +76,21 @@ describe('BrnToggleGroup: 1.x', () => {
 		const secondButton = buttons[1];
 		if (!firstButton || !secondButton) throw new Error('missing button');
 
-		expect(buttons[0]).toHaveAttribute('data-state', 'off');
-		expect(buttons[1]).toHaveAttribute('data-state', 'off');
-		expect(buttons[2]).toHaveAttribute('data-state', 'off');
+		expect(buttons[0]).not.toHaveAttribute('data-pressed');
+		expect(buttons[1]).not.toHaveAttribute('data-pressed');
+		expect(buttons[2]).not.toHaveAttribute('data-pressed');
 
 		fireEvent.click(firstButton);
 		await fixture.whenStable();
-		expect(buttons[0]).toHaveAttribute('data-state', 'on');
-		expect(buttons[1]).toHaveAttribute('data-state', 'off');
-		expect(buttons[2]).toHaveAttribute('data-state', 'off');
+		expect(buttons[0]).toHaveAttribute('data-pressed', '');
+		expect(buttons[1]).not.toHaveAttribute('data-pressed');
+		expect(buttons[2]).not.toHaveAttribute('data-pressed');
 
 		fireEvent.click(secondButton);
 		await fixture.whenStable();
-		expect(buttons[0]).toHaveAttribute('data-state', 'off');
-		expect(buttons[1]).toHaveAttribute('data-state', 'on');
-		expect(buttons[2]).toHaveAttribute('data-state', 'off');
+		expect(buttons[0]).not.toHaveAttribute('data-pressed');
+		expect(buttons[1]).toHaveAttribute('data-pressed', '');
+		expect(buttons[2]).not.toHaveAttribute('data-pressed');
 	});
 
 	it('should allow multiple selected toggle buttons when type is multiple [old-tgg-2]', async () => {
@@ -100,21 +100,21 @@ describe('BrnToggleGroup: 1.x', () => {
 		const secondButton = buttons[1];
 		if (!firstButton || !secondButton) throw new Error('missing button');
 
-		expect(buttons[0]).toHaveAttribute('data-state', 'off');
-		expect(buttons[1]).toHaveAttribute('data-state', 'off');
-		expect(buttons[2]).toHaveAttribute('data-state', 'off');
+		expect(buttons[0]).not.toHaveAttribute('data-pressed');
+		expect(buttons[1]).not.toHaveAttribute('data-pressed');
+		expect(buttons[2]).not.toHaveAttribute('data-pressed');
 
 		fireEvent.click(firstButton);
 		await fixture.whenStable();
-		expect(buttons[0]).toHaveAttribute('data-state', 'on');
-		expect(buttons[1]).toHaveAttribute('data-state', 'off');
-		expect(buttons[2]).toHaveAttribute('data-state', 'off');
+		expect(buttons[0]).toHaveAttribute('data-pressed', '');
+		expect(buttons[1]).not.toHaveAttribute('data-pressed');
+		expect(buttons[2]).not.toHaveAttribute('data-pressed');
 
 		fireEvent.click(secondButton);
 		await fixture.whenStable();
-		expect(buttons[0]).toHaveAttribute('data-state', 'on');
-		expect(buttons[1]).toHaveAttribute('data-state', 'on');
-		expect(buttons[2]).toHaveAttribute('data-state', 'off');
+		expect(buttons[0]).toHaveAttribute('data-pressed', '');
+		expect(buttons[1]).toHaveAttribute('data-pressed', '');
+		expect(buttons[2]).not.toHaveAttribute('data-pressed');
 	});
 
 	it('should disable all toggle buttons when disabled is true [old-tgg-3]', async () => {
@@ -152,9 +152,9 @@ describe('BrnToggleGroup: 1.x', () => {
 		await fixture.whenStable();
 		const buttons = getAllByRole('button');
 
-		expect(buttons[0]).toHaveAttribute('data-state', 'off');
-		expect(buttons[1]).toHaveAttribute('data-state', 'on');
-		expect(buttons[2]).toHaveAttribute('data-state', 'off');
+		expect(buttons[0]).not.toHaveAttribute('data-pressed');
+		expect(buttons[1]).toHaveAttribute('data-pressed', '');
+		expect(buttons[2]).not.toHaveAttribute('data-pressed');
 	});
 
 	it('should initially select the buttons with the provided values (type = multiple) [old-tgg-6]', async () => {
@@ -164,9 +164,9 @@ describe('BrnToggleGroup: 1.x', () => {
 		await fixture.whenStable();
 		const buttons = getAllByRole('button');
 
-		expect(buttons[0]).toHaveAttribute('data-state', 'on');
-		expect(buttons[1]).toHaveAttribute('data-state', 'off');
-		expect(buttons[2]).toHaveAttribute('data-state', 'on');
+		expect(buttons[0]).toHaveAttribute('data-pressed', '');
+		expect(buttons[1]).not.toHaveAttribute('data-pressed');
+		expect(buttons[2]).toHaveAttribute('data-pressed', '');
 	});
 
 	it('should initially select the button with the provided value (type = single) using ngModel [old-tgg-7]', async () => {
@@ -176,9 +176,9 @@ describe('BrnToggleGroup: 1.x', () => {
 		await fixture.whenStable();
 		const buttons = getAllByRole('button');
 
-		expect(buttons[0]).toHaveAttribute('data-state', 'off');
-		expect(buttons[1]).toHaveAttribute('data-state', 'on');
-		expect(buttons[2]).toHaveAttribute('data-state', 'off');
+		expect(buttons[0]).not.toHaveAttribute('data-pressed');
+		expect(buttons[1]).toHaveAttribute('data-pressed', '');
+		expect(buttons[2]).not.toHaveAttribute('data-pressed');
 	});
 
 	it('should initially select the buttons with the provided values (type = multiple) using ngModel [old-tgg-8]', async () => {
@@ -188,9 +188,9 @@ describe('BrnToggleGroup: 1.x', () => {
 		await fixture.whenStable();
 		const buttons = getAllByRole('button');
 
-		expect(buttons[0]).toHaveAttribute('data-state', 'on');
-		expect(buttons[1]).toHaveAttribute('data-state', 'off');
-		expect(buttons[2]).toHaveAttribute('data-state', 'on');
+		expect(buttons[0]).toHaveAttribute('data-pressed', '');
+		expect(buttons[1]).not.toHaveAttribute('data-pressed');
+		expect(buttons[2]).toHaveAttribute('data-pressed', '');
 	});
 
 	it('should deselect a selected toggle when clicked again (type = single, nullable by default) [old-tgg-9]', async () => {
@@ -201,13 +201,13 @@ describe('BrnToggleGroup: 1.x', () => {
 
 		fireEvent.click(firstButton);
 		await fixture.whenStable();
-		expect(buttons[0]).toHaveAttribute('data-state', 'on');
+		expect(buttons[0]).toHaveAttribute('data-pressed', '');
 
 		fireEvent.click(firstButton);
 		await fixture.whenStable();
-		expect(buttons[0]).toHaveAttribute('data-state', 'off');
-		expect(buttons[1]).toHaveAttribute('data-state', 'off');
-		expect(buttons[2]).toHaveAttribute('data-state', 'off');
+		expect(buttons[0]).not.toHaveAttribute('data-pressed');
+		expect(buttons[1]).not.toHaveAttribute('data-pressed');
+		expect(buttons[2]).not.toHaveAttribute('data-pressed');
 	});
 
 	it('should deselect the last selected toggle when clicked again (type = multiple, nullable by default) [old-tgg-10]', async () => {
@@ -218,13 +218,13 @@ describe('BrnToggleGroup: 1.x', () => {
 
 		fireEvent.click(firstButton);
 		await fixture.whenStable();
-		expect(buttons[0]).toHaveAttribute('data-state', 'on');
+		expect(buttons[0]).toHaveAttribute('data-pressed', '');
 
 		fireEvent.click(firstButton);
 		await fixture.whenStable();
-		expect(buttons[0]).toHaveAttribute('data-state', 'off');
-		expect(buttons[1]).toHaveAttribute('data-state', 'off');
-		expect(buttons[2]).toHaveAttribute('data-state', 'off');
+		expect(buttons[0]).not.toHaveAttribute('data-pressed');
+		expect(buttons[1]).not.toHaveAttribute('data-pressed');
+		expect(buttons[2]).not.toHaveAttribute('data-pressed');
 	});
 
 	it('should not deselect a selected toggle when nullable is false (type = single) [old-tgg-11]', async () => {
@@ -235,13 +235,13 @@ describe('BrnToggleGroup: 1.x', () => {
 
 		fireEvent.click(firstButton);
 		await fixture.whenStable();
-		expect(buttons[0]).toHaveAttribute('data-state', 'on');
+		expect(buttons[0]).toHaveAttribute('data-pressed', '');
 
 		fireEvent.click(firstButton);
 		await fixture.whenStable();
-		expect(buttons[0]).toHaveAttribute('data-state', 'on');
-		expect(buttons[1]).toHaveAttribute('data-state', 'off');
-		expect(buttons[2]).toHaveAttribute('data-state', 'off');
+		expect(buttons[0]).toHaveAttribute('data-pressed', '');
+		expect(buttons[1]).not.toHaveAttribute('data-pressed');
+		expect(buttons[2]).not.toHaveAttribute('data-pressed');
 	});
 
 	it('should not deselect the last selected toggle when nullable is false (type = multiple) [old-tgg-12]', async () => {
@@ -252,13 +252,13 @@ describe('BrnToggleGroup: 1.x', () => {
 
 		fireEvent.click(firstButton);
 		await fixture.whenStable();
-		expect(buttons[0]).toHaveAttribute('data-state', 'on');
+		expect(buttons[0]).toHaveAttribute('data-pressed', '');
 
 		fireEvent.click(firstButton);
 		await fixture.whenStable();
-		expect(buttons[0]).toHaveAttribute('data-state', 'on');
-		expect(buttons[1]).toHaveAttribute('data-state', 'off');
-		expect(buttons[2]).toHaveAttribute('data-state', 'off');
+		expect(buttons[0]).toHaveAttribute('data-pressed', '');
+		expect(buttons[1]).not.toHaveAttribute('data-pressed');
+		expect(buttons[2]).not.toHaveAttribute('data-pressed');
 	});
 
 	it('a click writes the group value to the model as an array, also when it is not multiple', async () => {

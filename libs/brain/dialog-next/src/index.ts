@@ -1,8 +1,8 @@
 import {
 	BrnDialog,
 	BrnDialogClose,
-	BrnDialogContent,
 	BrnDialogDescription,
+	BrnDialogPopup,
 	BrnDialogPortal,
 	BrnDialogTitle,
 	BrnDialogTrigger,
@@ -16,8 +16,8 @@ export {
 export {
 	BrnDialog,
 	BrnDialogClose,
-	BrnDialogContent,
 	BrnDialogDescription,
+	BrnDialogPopup,
 	BrnDialogPortal,
 	BrnDialogTitle,
 	BrnDialogTrigger,
@@ -26,10 +26,10 @@ export {
 } from './lib/brn-dialog';
 export {
 	BRN_DIALOG_DEFAULTS,
-	injectBrnDialogConfig,
 	provideBrnDialogConfig,
 	type BrnDialogConfig,
 	type BrnDialogRole,
+	type BrnDialogSettings,
 	type BrnDialogTriggerRemoved,
 } from './lib/brn-dialog-config';
 export {
@@ -62,7 +62,7 @@ export const BrnDialogImports = [
 	BrnDialog,
 	BrnDialogTrigger,
 	BrnDialogPortal,
-	BrnDialogContent,
+	BrnDialogPopup,
 	BrnDialogClose,
 	BrnDialogTitle,
 	BrnDialogDescription,

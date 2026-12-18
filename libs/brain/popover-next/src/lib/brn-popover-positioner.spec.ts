@@ -18,7 +18,7 @@ class TestSurface {}
 			<div brnPopover [keepMounted]="keepMounted()">
 				<button brnPopoverTrigger id="trigger" style="display: block; width: 80px; height: 30px">Open</button>
 				<div
-					brnPopoverContent
+					brnPopoverPopup
 					*brnPopoverPortal="let ctx; container: container()"
 					class="positioned-popup"
 					data-testid="content"
@@ -30,7 +30,7 @@ class TestSurface {}
 					<span brnPopoverArrow data-testid="arrow" style="width: 10px; height: 10px; display: block"></span>
 					<div brnPopover brnTestSurface>
 						<button brnPopoverTrigger data-testid="open-dialog">Dialog</button>
-						<div brnPopoverContent *brnPopoverPortal data-testid="dialog" style="position: fixed; top: 0; left: 0">
+						<div brnPopoverPopup *brnPopoverPortal data-testid="dialog" style="position: fixed; top: 0; left: 0">
 							<button brnPopoverClose>Close</button>
 						</div>
 					</div>
@@ -53,7 +53,7 @@ class PositionerHost {
 			<div brnPopover>
 				<button brnPopoverTrigger id="inline-trigger" style="display: block; width: 80px; height: 30px">Open</button>
 				<span
-					brnPopoverContent
+					brnPopoverPopup
 					*brnPopoverPortal="let ctx; container: container"
 					data-testid="inline"
 					style="display: inline-flex; height: 16px; font-size: 12px; line-height: 16px"

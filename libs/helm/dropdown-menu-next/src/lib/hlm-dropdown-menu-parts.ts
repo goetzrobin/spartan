@@ -1,9 +1,9 @@
 import { Directive, booleanAttribute, input } from '@angular/core';
 import {
-	BrnMenuContent,
 	BrnMenuGroup,
 	BrnMenuGroupLabel,
 	BrnMenuItemShortcut,
+	BrnMenuPopup,
 	BrnMenuSeparator,
 	BrnMenuTrigger,
 } from '@spartan-ng/brain/menu-next';
@@ -41,7 +41,7 @@ export class HlmDropdownMenuPortal {}
 			'z-50 data-anchor-hidden:invisible data-anchor-hidden:transition-none data-anchor-hidden:**:transition-none',
 		),
 	],
-	hostDirectives: [{ directive: BrnMenuContent, inputs: ['id', 'positionerClass'] }],
+	hostDirectives: [{ directive: BrnMenuPopup, inputs: ['id', 'positionerClass'] }],
 	host: { 'data-slot': 'dropdown-menu-content' },
 })
 export class HlmDropdownMenuContent {
@@ -61,7 +61,7 @@ export class HlmDropdownMenuContent {
 			'z-50 data-anchor-hidden:invisible data-anchor-hidden:transition-none data-anchor-hidden:**:transition-none',
 		),
 	],
-	hostDirectives: [{ directive: BrnMenuContent, inputs: ['id', 'positionerClass'] }],
+	hostDirectives: [{ directive: BrnMenuPopup, inputs: ['id', 'positionerClass'] }],
 	host: { 'data-slot': 'dropdown-menu-sub-content' },
 })
 export class HlmDropdownMenuSubContent {

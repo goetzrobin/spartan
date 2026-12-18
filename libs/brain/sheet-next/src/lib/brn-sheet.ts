@@ -4,8 +4,8 @@ import {
 	BrnDialog,
 	type BrnDialogBackdropOptions,
 	BrnDialogClose,
-	BrnDialogContent,
 	BrnDialogDescription,
+	BrnDialogPopup,
 	BrnDialogTitle,
 	BrnDialogTrigger,
 	provideBrnDialogBackdrop,
@@ -36,6 +36,7 @@ export class BrnSheet {
 
 	public readonly api = this._dialog.api;
 	public readonly isOpen = this._dialog.isOpen;
+	public readonly settings = this._dialog.settings;
 }
 
 @Directive({
@@ -64,13 +65,13 @@ export class BrnSheetTrigger {}
 export class BrnSheetPortal {}
 
 @Directive({
-	selector: '[brnSheetContent]',
-	exportAs: 'brnSheetContent',
+	selector: '[brnSheetPopup]',
+	exportAs: 'brnSheetPopup',
 	providers: [family],
-	hostDirectives: [BrnDialogContent],
+	hostDirectives: [BrnDialogPopup],
 	host: { '[attr.data-side]': 'side()' },
 })
-export class BrnSheetContent {
+export class BrnSheetPopup {
 	public readonly side = input<BrnSide>('right');
 }
 

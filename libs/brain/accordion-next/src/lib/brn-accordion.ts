@@ -13,7 +13,13 @@ import {
 	type SimpleChanges,
 	untracked,
 } from '@angular/core';
-import { type BrnOrientation, brnProgram } from '@spartan-ng/brain/core';
+import {
+	brnBooleanOrTrue,
+	brnOptionalBoolean,
+	type BrnOrientation,
+	brnOwnEvent,
+	brnProgram,
+} from '@spartan-ng/brain/core';
 import { brnAccordionInDocumentOrder } from './brn-accordion-dom';
 import { type BrnAccordionRunTarget, brnRunAccordionCommand } from './brn-accordion-runner';
 import {
@@ -30,15 +36,10 @@ import {
 import { brnAccordionAnyOpen, brnAccordionValueOf } from './model/brn-accordion-derived';
 import {
 	type BrnAccordionContext,
-	type BrnAccordionType,
 	type BrnAccordionValue,
 	brnInitialAccordionState,
 } from './model/brn-accordion-model';
 import { nextBrnAccordionState } from './model/brn-accordion-steps';
-
-function optionalBoolean(value: unknown): boolean | undefined {
-	return value === undefined ? undefined : booleanAttribute(value);
-}
 
 const NO_VALUE: BrnAccordionValue = [];
 
@@ -47,7 +48,6 @@ const NO_VALUE: BrnAccordionValue = [];
 	exportAs: 'brnAccordion',
 	providers: [provideBrnAccordion(BrnAccordion)],
 	host: {
-		'[attr.data-state]': 'state()',
 		'[attr.data-orientation]': 'orientation()',
 		'[attr.data-disabled]': 'disabled() ? "" : null',
 	},
@@ -56,15 +56,15 @@ export class BrnAccordion implements OnChanges, OnInit {
 	private readonly _element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 	private readonly _destroyRef = inject(DestroyRef);
 
-	public readonly type = input<BrnAccordionType>('single');
+	public readonly multiple = input<boolean, unknown>(false, { transform: booleanAttribute });
 	public readonly orientation = input<BrnOrientation>('vertical');
 	public readonly disabled = input<boolean, unknown>(false, { transform: booleanAttribute });
-	public readonly collapsible = input<boolean, unknown>(true, { transform: booleanAttribute });
+	public readonly collapsible = input<boolean, unknown>(true, { transform: brnBooleanOrTrue });
 	public readonly arrowKeyNavigation = input<boolean, unknown>(false, { transform: booleanAttribute });
 	public readonly value = input<BrnAccordionValue | undefined>(undefined);
 	public readonly defaultValue = input<BrnAccordionValue>(NO_VALUE);
 	public readonly hiddenUntilFound = input<boolean, unknown>(false, { transform: booleanAttribute });
-	public readonly keepMounted = input<boolean | undefined, unknown>(undefined, { transform: optionalBoolean });
+	public readonly keepMounted = input<boolean | undefined, unknown>(undefined, { transform: brnOptionalBoolean });
 
 	public readonly valueChange = output<BrnAccordionValue>();
 	public readonly valueChangeDetails = output<BrnAccordionChangeDetails>();
@@ -100,7 +100,7 @@ export class BrnAccordion implements OnChanges, OnInit {
 	public readonly send: (event: BrnAccordionMessage) => BrnAccordionOutcome = this._program.send;
 
 	public readonly context = computed<BrnAccordionContext>(() => ({
-		multiple: this.type() === 'multiple',
+		multiple: this.multiple(),
 		collapsible: this.collapsible(),
 		disabled: this.disabled(),
 		controlled: this.value() !== undefined,
@@ -151,11 +151,11 @@ export class BrnAccordion implements OnChanges, OnInit {
 	}
 
 	public openAll(): void {
-		this._program.send({ type: 'all-open-requested', open: true });
+		this._program.send({ type: 'all-open-requested', open: true, source: brnOwnEvent() });
 	}
 
 	public closeAll(): void {
-		this._program.send({ type: 'all-open-requested', open: false });
+		this._program.send({ type: 'all-open-requested', open: false, source: brnOwnEvent() });
 	}
 
 	private _order(): void {

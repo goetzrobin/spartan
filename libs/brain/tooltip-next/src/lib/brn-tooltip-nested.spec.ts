@@ -26,15 +26,15 @@ import { BrnTooltip, BrnTooltipImports, provideBrnTooltipConfig } from '../index
 					<span data-testid="area">Outer area</span>
 					<span brnTooltip #inner="brnTooltip">
 						<button brnTooltipTrigger delay="0" [disabled]="innerDisabled()" data-testid="inner">Inner</button>
-						<span brnTooltipContent *brnTooltipPortal data-testid="inner-content">Inner tooltip</span>
+						<span brnTooltipPopup *brnTooltipPortal data-testid="inner-content">Inner tooltip</span>
 					</span>
 					<span brnTooltip>
 						<button brnTooltipTrigger delay="0" data-testid="sibling">Sibling</button>
-						<span brnTooltipContent *brnTooltipPortal data-testid="sibling-content">Sibling tooltip</span>
+						<span brnTooltipPopup *brnTooltipPortal data-testid="sibling-content">Sibling tooltip</span>
 					</span>
 					<button data-testid="plain">Plain</button>
 				</div>
-				<span brnTooltipContent *brnTooltipPortal data-testid="outer-content">Outer tooltip</span>
+				<span brnTooltipPopup *brnTooltipPortal data-testid="outer-content">Outer tooltip</span>
 			</span>
 		</div>
 		<button data-testid="after">After</button>
@@ -324,13 +324,13 @@ describe('BrnTooltip with a trigger inside another trigger', () => {
 						<div brnTooltipTrigger data-testid="two" style="display: inline-block; padding: 30px; border: 1px solid">
 							<span brnTooltip>
 								<button brnTooltipTrigger data-testid="three">Three</button>
-								<span brnTooltipContent *brnTooltipPortal data-testid="three-content">Third</span>
+								<span brnTooltipPopup *brnTooltipPortal data-testid="three-content">Third</span>
 							</span>
 						</div>
-						<span brnTooltipContent *brnTooltipPortal data-testid="two-content">Second</span>
+						<span brnTooltipPopup *brnTooltipPortal data-testid="two-content">Second</span>
 					</span>
 				</div>
-				<span brnTooltipContent *brnTooltipPortal data-testid="one-content">First</span>
+				<span brnTooltipPopup *brnTooltipPortal data-testid="one-content">First</span>
 			</span>
 		</div>
 		<button data-testid="after">After</button>

@@ -37,7 +37,7 @@ export class BrnPopoverScrollWatch {
 			const content = this._host.content();
 			if (content !== null && event.target instanceof Node && content.contains(event.target)) return;
 			this.stop();
-			this._host.emit({ type: 'scroll' });
+			this._host.emit({ type: 'scroll' }, event);
 		};
 		this._scrollFrame.run({ type: 'after-frame', token: onScroll });
 		this._unwatchScroll = () => {

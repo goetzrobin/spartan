@@ -1,7 +1,32 @@
 import { formatFiles, type Tree } from '@nx/devkit';
 import { helmImport } from '../../utils/import-alias';
 import { visitFiles } from '../../utils/visit-files';
+import { isRewriteReleased, usesOnlyBrain } from '../healthcheck/utils/rewrite-files';
 import type { MigrateDialogPortalGeneratorSchema } from './schema';
+
+const TEMPLATES = {
+	'alert-dialog': '*brnAlertDialogContent',
+	dialog: '*brnDialogContent',
+	popover: '*brnPopoverContent',
+	sheet: '*brnSheetContent',
+	'navigation-menu': '*brnNavigationMenuContent',
+} as const;
+
+/**
+ * Whether this migration moves the brain template of a library in a file to helm. On 2.0 the health check for the
+ * brain part names takes the overlays, because only their imports say whether a template is brain or helm.
+ */
+export function movesToHelm(tree: Tree, path: string, content: string, library: keyof typeof TEMPLATES): boolean {
+	if (!content.includes(TEMPLATES[library])) return false;
+	return library === 'navigation-menu' ? !usesOnlyBrain(tree, path, library) : !isRewriteReleased(tree);
+}
+
+/** Whether this migration has something to move in a file. */
+export function hasBrainTemplate(tree: Tree, path: string, content: string): boolean {
+	return (Object.keys(TEMPLATES) as (keyof typeof TEMPLATES)[]).some((library) =>
+		movesToHelm(tree, path, content, library),
+	);
+}
 
 export async function migrateDialogPortalGenerator(
 	tree: Tree,
@@ -31,19 +56,19 @@ function updateImports(tree: Tree, importAlias: string) {
 			return;
 		}
 
-		if (content.includes('*brnDialogContent')) {
+		if (movesToHelm(tree, path, content, 'dialog')) {
 			content = content
 				.replace("import { BrnDialogImports } from '@spartan-ng/brain/dialog';", '')
 				.replace(/BrnDialogImports,?\s?/, '');
 		}
 
-		if (content.includes('*brnAlertDialogContent')) {
+		if (movesToHelm(tree, path, content, 'alert-dialog')) {
 			content = content
 				.replace("import { BrnAlertDialogImports } from '@spartan-ng/brain/alert-dialog';", '')
 				.replace(/BrnAlertDialogImports,?\s?/, '');
 		}
 
-		if (content.includes('*brnPopoverContent')) {
+		if (movesToHelm(tree, path, content, 'popover')) {
 			const popoverImport = helmImport(importAlias, 'popover');
 			content = content
 				.replace("import { BrnPopoverImports } from '@spartan-ng/brain/popover';", '')
@@ -56,13 +81,13 @@ function updateImports(tree: Tree, importAlias: string) {
 				.replace(/BrnPopoverContent?\s?/, 'HlmPopoverImports');
 		}
 
-		if (content.includes('*brnSheetContent')) {
+		if (movesToHelm(tree, path, content, 'sheet')) {
 			content = content
 				.replace("import { BrnSheetImports } from '@spartan-ng/brain/sheet';", '')
 				.replace(/BrnSheetImports,?\s?/, '');
 		}
 
-		if (content.includes('*brnNavigationMenuContent')) {
+		if (movesToHelm(tree, path, content, 'navigation-menu')) {
 			content = content
 				.replace("import { BrnNavigationMenuImports } from '@spartan-ng/brain/navigation-menu';", '')
 				.replace(/BrnNavigationMenuImports,?\s?/, '');
@@ -86,27 +111,27 @@ function replaceSelector(tree: Tree) {
 		}
 
 		// dialog content
-		if (content.includes('*brnDialogContent')) {
+		if (movesToHelm(tree, path, content, 'dialog')) {
 			content = content.replace(/\*brnDialogContent/g, '*hlmDialogPortal');
 		}
 
 		// alert dialog content
-		if (content.includes('*brnAlertDialogContent')) {
+		if (movesToHelm(tree, path, content, 'alert-dialog')) {
 			content = content.replace(/\*brnAlertDialogContent/g, '*hlmAlertDialogPortal');
 		}
 
 		// popover content
-		if (content.includes('*brnPopoverContent')) {
+		if (movesToHelm(tree, path, content, 'popover')) {
 			content = content.replace(/\*brnPopoverContent/g, '*hlmPopoverPortal');
 		}
 
 		// sheet content
-		if (content.includes('*brnSheetContent')) {
+		if (movesToHelm(tree, path, content, 'sheet')) {
 			content = content.replace(/\*brnSheetContent/g, '*hlmSheetPortal');
 		}
 
 		// navigation-menu content
-		if (content.includes('*brnNavigationMenuContent')) {
+		if (movesToHelm(tree, path, content, 'navigation-menu')) {
 			content = content.replace(/\*brnNavigationMenuContent/g, '*hlmNavigationMenuPortal');
 		}
 

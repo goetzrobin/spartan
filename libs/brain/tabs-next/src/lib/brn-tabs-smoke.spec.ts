@@ -13,9 +13,9 @@ import { click, focus, get, mount, panels, press, selected, tabIndexes } from '.
 				<button brnTabsTrigger value="c" data-testid="tab-c" disabled>C</button>
 				<span brnTabsIndicator data-testid="indicator"></span>
 			</div>
-			<div brnTabsContent value="a" data-testid="panel-a">Panel A</div>
-			<div brnTabsContent value="b" data-testid="panel-b">Panel B</div>
-			<ng-template brnTabsPresence="c"><div brnTabsContent data-testid="panel-c">Panel C</div></ng-template>
+			<div brnTabsPanel value="a" data-testid="panel-a">Panel A</div>
+			<div brnTabsPanel value="b" data-testid="panel-b">Panel B</div>
+			<ng-template brnTabsPresence="c"><div brnTabsPanel data-testid="panel-c">Panel C</div></ng-template>
 		</div>
 	`,
 })

@@ -10,7 +10,7 @@ import { find, focused, get, settle } from './brn-menu-testing';
 	template: `
 		<div brnMenu [modal]="false" [open]="true" [disabled]="disabled()" (openChange)="opens.push($event)">
 			<button brnMenuTrigger data-testid="trigger">Edit</button>
-			<div brnMenuContent *brnMenuPortal data-testid="menu">
+			<div brnMenuPopup *brnMenuPortal data-testid="menu">
 				<div brnMenuItem data-testid="alpha" (click)="clicks.push('alpha')">Alpha</div>
 				<div brnMenuItem data-testid="beta" (click)="clicks.push('beta')">Beta</div>
 				<div brnMenuCheckboxItem data-testid="checkbox-item">Checkbox item</div>
@@ -19,7 +19,7 @@ import { find, focused, get, settle } from './brn-menu-testing';
 				</div>
 				<ng-container brnSubmenu>
 					<div brnSubmenuTrigger [openOnHover]="false" data-testid="submenu-trigger">Submenu</div>
-					<div brnMenuContent *brnMenuPortal data-testid="submenu-popup">
+					<div brnMenuPopup *brnMenuPortal data-testid="submenu-popup">
 						<div brnMenuItem>Nested item</div>
 					</div>
 				</ng-container>
@@ -92,7 +92,7 @@ describe('BrnMenu disabled', () => {
 	template: `
 		<div brnMenu [modal]="false" [open]="true">
 			<button brnMenuTrigger disabled data-testid="trigger">Edit</button>
-			<div brnMenuContent *brnMenuPortal data-testid="menu">
+			<div brnMenuPopup *brnMenuPortal data-testid="menu">
 				<div brnMenuGroup data-testid="group">
 					<div brnMenuGroupLabel data-testid="label">Test group</div>
 				</div>
@@ -126,7 +126,7 @@ describe('BrnMenu disabled', () => {
 				</div>
 				<ng-container brnSubmenu>
 					<div brnSubmenuTrigger disabled data-testid="submenu-trigger">Open submenu</div>
-					<div brnMenuContent *brnMenuPortal data-testid="submenu-popup">
+					<div brnMenuPopup *brnMenuPortal data-testid="submenu-popup">
 						<div brnMenuItem>2.1</div>
 					</div>
 				</ng-container>
@@ -219,7 +219,7 @@ describe('BrnMenu parts', () => {
 	template: `
 		<div brnMenu [modal]="false" [open]="true">
 			<button brnMenuTrigger>Open</button>
-			<div brnMenuContent *brnMenuPortal>
+			<div brnMenuPopup *brnMenuPortal>
 				<div brnMenuGroup data-testid="empty-id-group">
 					<div brnMenuGroupLabel [id]="emptyId()" data-testid="empty-id-label">Empty id</div>
 				</div>

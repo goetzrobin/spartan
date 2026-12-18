@@ -21,20 +21,15 @@ class ServiceContent {}
 	template: `
 		<div brnDialog>
 			<button brnDialogTrigger data-testid="open-lower">Open lower dialog</button>
-			<div brnDialogContent *brnDialogPortal data-testid="lower" style="position: fixed; top: 20px; left: 20px">
+			<div brnDialogPopup *brnDialogPortal data-testid="lower" style="position: fixed; top: 20px; left: 20px">
 				<h3 brnDialogTitle>Lower dialog</h3>
 				<div brnDialog>
 					<button brnDialogTrigger data-testid="open-top">Open top dialog</button>
-					<div brnDialogContent *brnDialogPortal data-testid="top" style="position: fixed; top: 80px; left: 80px">
+					<div brnDialogPopup *brnDialogPortal data-testid="top" style="position: fixed; top: 80px; left: 80px">
 						<h3 brnDialogTitle>Top dialog</h3>
 						<div brnPopover>
 							<button brnPopoverTrigger data-testid="pick">Pick a fruit</button>
-							<div
-								brnPopoverContent
-								*brnPopoverPortal
-								data-testid="list"
-								style="position: fixed; top: 160px; left: 80px"
-							>
+							<div brnPopoverPopup *brnPopoverPortal data-testid="list" style="position: fixed; top: 160px; left: 80px">
 								<button>Apple</button>
 							</div>
 						</div>

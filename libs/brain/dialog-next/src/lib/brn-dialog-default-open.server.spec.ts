@@ -10,7 +10,7 @@ import { BrnDialogImports } from '../index';
 	template: `
 		<div brnDialog defaultOpen>
 			<button brnDialogTrigger id="trigger">Open</button>
-			<div brnDialogContent *brnDialogPortal>dialog content</div>
+			<div brnDialogPopup *brnDialogPortal>dialog content</div>
 		</div>
 	`,
 })

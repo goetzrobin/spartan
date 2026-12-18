@@ -8,7 +8,7 @@ import { classes } from '@spartan-ng/helm/utils';
 	hostDirectives: [
 		{
 			directive: BrnTabs,
-			inputs: ['value', 'defaultValue', 'orientation', 'activationMode'],
+			inputs: ['value', 'defaultValue', 'orientation'],
 			outputs: ['valueChange', 'valueChangeDetails', 'tabActivated'],
 		},
 	],

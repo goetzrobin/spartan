@@ -11,12 +11,12 @@ import { focused, get, settle } from './brn-menubar-testing';
 		<div brnMenubar>
 			<div brnMenubarMenu skipDisabled [modal]="false">
 				<button brnMenubarTrigger data-testid="file">File</button>
-				<div brnMenuContent *brnMenuPortal>
+				<div brnMenuPopup *brnMenuPortal>
 					<div brnMenuItem data-testid="new">New</div>
 					<div brnMenuItem disabled data-testid="save">Save</div>
 					<ng-container brnSubmenu>
 						<div brnSubmenuTrigger data-testid="share">Share</div>
-						<div brnMenuContent *brnMenuPortal>
+						<div brnMenuPopup *brnMenuPortal>
 							<div brnMenuItem data-testid="email">Email</div>
 							<div brnMenuItem disabled data-testid="link">Copy link</div>
 							<div brnMenuItem data-testid="print">Print</div>
@@ -26,7 +26,7 @@ import { focused, get, settle } from './brn-menubar-testing';
 			</div>
 			<div brnMenubarMenu [modal]="false">
 				<button brnMenubarTrigger data-testid="edit">Edit</button>
-				<div brnMenuContent *brnMenuPortal>
+				<div brnMenuPopup *brnMenuPortal>
 					<div brnMenuItem data-testid="undo">Undo</div>
 					<div brnMenuItem disabled data-testid="redo">Redo</div>
 				</div>

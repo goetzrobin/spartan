@@ -69,7 +69,7 @@
 			"kind": "attribute",
 			"lib": "both",
 			"from": "data-checked=\"true\" or \"false\" on brn-radio, and the classes brn-radio, brn-radio-checked and brn-radio-disabled",
-			"to": "data-checked or data-unchecked is present (empty) on the radio host, its button and its indicator, with data-state=\"checked\" or \"unchecked\"; the classes are gone",
+			"to": "data-checked or data-unchecked is present (empty) on the radio host, its button and its indicator; the classes are gone",
 			"by": "notice",
 			"note": "As Base UI. A selector on [data-checked=true] becomes [data-checked]; one on [data-checked=false] becomes [data-unchecked]."
 		},
@@ -210,6 +210,16 @@
 			"to": "the same, plus defaultValue, readonly, id, form, orientation, compareWith and dir on the group and readonly, id and tabIndex on the radio",
 			"by": "nothing",
 			"note": "The 1.x names stay. Base UI calls readonly readOnly."
+		},
+		{
+			"id": "data-state",
+			"kind": "attribute",
+			"lib": "both",
+			"from": "data-state=\"checked\" or \"unchecked\" on the radio host, its button and its indicator",
+			"to": "no data-state: data-checked or data-unchecked is present (empty)",
+			"by": "agent",
+			"note": "As Base UI.",
+			"step": "Replace [data-state=checked] with [data-checked] and [data-state=unchecked] with [data-unchecked] (Tailwind: data-checked: and data-unchecked:)."
 		}
 	]
 }

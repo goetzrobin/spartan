@@ -23,10 +23,10 @@ const changeDetectionModes: [string, (Provider | EnvironmentProviders)[]][] = [
 		<dialog open #shared>
 			<div brnPopover>
 				<button brnPopoverTrigger data-testid="popover-trigger">Toggle</button>
-				<div brnPopoverContent *brnPopoverPortal="let ctx; container: shared" data-testid="popover-popup">
+				<div brnPopoverPopup *brnPopoverPortal="let ctx; container: shared" data-testid="popover-popup">
 					<div brnMenu>
 						<button brnMenuTrigger data-testid="menu-trigger">Open nested</button>
-						<div brnMenuContent *brnMenuPortal="let ctx; container: shared" data-testid="menu-popup">
+						<div brnMenuPopup *brnMenuPortal="let ctx; container: shared" data-testid="menu-popup">
 							<button brnMenuItem [closeOnClick]="false" data-testid="item">Item</button>
 						</div>
 					</div>

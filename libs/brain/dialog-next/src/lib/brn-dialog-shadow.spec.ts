@@ -20,11 +20,11 @@ const NESTED_COLOR = 'rgb(1, 2, 3)';
 				<div brnDialog>
 					<button brnDialogTrigger data-testid="open-nested">Open nested</button>
 					@if (container(); as given) {
-						<div brnDialogContent *brnDialogPortal="let ctx; container: given.at" data-testid="nested">
+						<div brnDialogPopup *brnDialogPortal="let ctx; container: given.at" data-testid="nested">
 							<button brnDialogClose data-testid="close-nested">Close</button>
 						</div>
 					} @else {
-						<div brnDialogContent *brnDialogPortal data-testid="nested">
+						<div brnDialogPopup *brnDialogPortal data-testid="nested">
 							<button brnDialogClose data-testid="close-nested">Close</button>
 						</div>
 					}
@@ -34,11 +34,11 @@ const NESTED_COLOR = 'rgb(1, 2, 3)';
 				<div brnDialog [modal]="false">
 					<button brnDialogTrigger data-testid="open-nested">Open nested</button>
 					@if (container(); as given) {
-						<div brnDialogContent *brnDialogPortal="let ctx; container: given.at" data-testid="nested">
+						<div brnDialogPopup *brnDialogPortal="let ctx; container: given.at" data-testid="nested">
 							<button brnDialogClose data-testid="close-nested">Close</button>
 						</div>
 					} @else {
-						<div brnDialogContent *brnDialogPortal data-testid="nested">
+						<div brnDialogPopup *brnDialogPortal data-testid="nested">
 							<button brnDialogClose data-testid="close-nested">Close</button>
 						</div>
 					}
@@ -48,11 +48,11 @@ const NESTED_COLOR = 'rgb(1, 2, 3)';
 				<div brnAlertDialog>
 					<button brnAlertDialogTrigger data-testid="open-nested">Open nested</button>
 					@if (container(); as given) {
-						<div brnAlertDialogContent *brnAlertDialogPortal="let ctx; container: given.at" data-testid="nested">
+						<div brnAlertDialogPopup *brnAlertDialogPortal="let ctx; container: given.at" data-testid="nested">
 							<button brnAlertDialogClose data-testid="close-nested">Close</button>
 						</div>
 					} @else {
-						<div brnAlertDialogContent *brnAlertDialogPortal data-testid="nested">
+						<div brnAlertDialogPopup *brnAlertDialogPortal data-testid="nested">
 							<button brnAlertDialogClose data-testid="close-nested">Close</button>
 						</div>
 					}
@@ -80,7 +80,7 @@ class ShadowNested {
 			[disablePointerDismissal]="false"
 		>
 			@if (resolve(outer()); as given) {
-				<div brnDialogContent *brnDialogPortal="let ctx; container: given.at" data-testid="outer">
+				<div brnDialogPopup *brnDialogPortal="let ctx; container: given.at" data-testid="outer">
 					<button data-testid="first-inside">First</button>
 					<button data-testid="second-inside">Second</button>
 					@if (nested(); as kind) {
@@ -88,7 +88,7 @@ class ShadowNested {
 					}
 				</div>
 			} @else {
-				<div brnDialogContent *brnDialogPortal data-testid="outer">
+				<div brnDialogPopup *brnDialogPortal data-testid="outer">
 					<button data-testid="first-inside">First</button>
 					<button data-testid="second-inside">Second</button>
 					@if (nested(); as kind) {

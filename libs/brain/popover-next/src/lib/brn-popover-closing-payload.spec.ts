@@ -16,7 +16,7 @@ interface Row {
 			<button brnPopoverTrigger [handle]="editor" [payload]="ada" id="ada">Ada</button>
 		}
 		<div brnPopover [handle]="editor">
-			<div brnPopoverContent *brnPopoverPortal="let ctx; handle: editor" class="slow-exit" data-testid="content">
+			<div brnPopoverPopup *brnPopoverPortal="let ctx; handle: editor" class="slow-exit" data-testid="content">
 				<span data-testid="name">{{ ctx.payload.name }}</span>
 				<button data-testid="delete" (click)="shown.set(false)">Delete</button>
 			</div>

@@ -19,13 +19,13 @@ import { find, focused, get, settle, until } from './brn-menu-testing';
 		<span id="commands-label">Commands</span>
 		<div brnMenu [open]="true" [modal]="false">
 			<button brnMenuTrigger data-testid="trigger">Actions</button>
-			<div brnMenuContent *brnMenuPortal aria-label="Commands" data-testid="labelled">
+			<div brnMenuPopup *brnMenuPortal aria-label="Commands" data-testid="labelled">
 				<div brnMenuItem>Item</div>
 			</div>
 		</div>
 		<div brnMenu [open]="true" [modal]="false">
 			<button brnMenuTrigger>Other</button>
-			<section brnMenuContent *brnMenuPortal aria-labelledby="commands-label" data-testid="labelled-by">
+			<section brnMenuPopup *brnMenuPortal aria-labelledby="commands-label" data-testid="labelled-by">
 				<div brnMenuItem>Item</div>
 			</section>
 		</div>
@@ -39,7 +39,7 @@ class LabelHost {}
 	template: `
 		<div brnMenu>
 			<button brnMenuTrigger data-testid="trigger">Open</button>
-			<div brnMenuContent *brnMenuPortal data-testid="menu">
+			<div brnMenuPopup *brnMenuPortal data-testid="menu">
 				<button type="button" data-testid="custom">Custom</button>
 				<a href="#profile" data-testid="profile">Profile</a>
 				<div brnMenuItem data-testid="one">One</div>
@@ -67,7 +67,7 @@ class TestAutofocus {
 	template: `
 		<div brnMenu>
 			<button brnMenuTrigger data-testid="other">Other</button>
-			<div brnMenuContent *brnMenuPortal>
+			<div brnMenuPopup *brnMenuPortal>
 				<div brnMenuItem data-testid="other-item">Item</div>
 			</div>
 		</div>
@@ -76,7 +76,7 @@ class TestAutofocus {
 		}
 		<div brnMenu (openChangeComplete)="completed($event)">
 			<button brnMenuTrigger data-testid="actions" [hidden]="renaming()">Actions</button>
-			<div brnMenuContent *brnMenuPortal>
+			<div brnMenuPopup *brnMenuPortal>
 				<div brnMenuItem data-testid="rename" (click)="renameRequested.set(true)">Rename</div>
 			</div>
 		</div>
@@ -99,11 +99,11 @@ class RenameHost {
 	template: `
 		<div brnMenu>
 			<button brnMenuTrigger data-testid="trigger">Open</button>
-			<div brnMenuContent *brnMenuPortal data-testid="popup">
+			<div brnMenuPopup *brnMenuPortal data-testid="popup">
 				<div brnMenuItem>Item</div>
 				<ng-container brnSubmenu>
 					<div brnSubmenuTrigger data-testid="submenu-trigger">More</div>
-					<div brnMenuContent *brnMenuPortal data-testid="submenu-popup">
+					<div brnMenuPopup *brnMenuPortal data-testid="submenu-popup">
 						<div brnMenuItem>Sub item</div>
 					</div>
 				</ng-container>

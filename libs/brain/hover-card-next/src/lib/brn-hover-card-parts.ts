@@ -2,7 +2,7 @@ import { Directive, ElementRef, type OnDestroy, computed, inject, input } from '
 import {
 	BrnPopover,
 	BrnPopoverArrow,
-	BrnPopoverPopup,
+	BrnPopoverPopupBase,
 	BrnPopoverPortal,
 	brnPopoverInstant,
 	brnPopoverPresent,
@@ -24,10 +24,10 @@ function injectHoverCard(part: string): BrnPopover {
 }
 
 @Directive({
-	selector: '[brnHoverCardContent]',
-	exportAs: 'brnHoverCardContent',
+	selector: '[brnHoverCardPopup]',
+	exportAs: 'brnHoverCardPopup',
 	providers: [provideBrnPopoverFamily('brnHoverCard')],
-	hostDirectives: [BrnPopoverPopup],
+	hostDirectives: [BrnPopoverPopupBase],
 	host: {
 		tabindex: '-1',
 		'[id]': '_popover.contentId()',
@@ -37,8 +37,8 @@ function injectHoverCard(part: string): BrnPopover {
 		'(focusout)': 'onFocusOut($event)',
 	},
 })
-export class BrnHoverCardContent implements OnDestroy {
-	protected readonly _popover = injectHoverCard('brnHoverCardContent');
+export class BrnHoverCardPopup implements OnDestroy {
+	protected readonly _popover = injectHoverCard('brnHoverCardPopup');
 	public readonly id = input<string | undefined>(undefined);
 	public readonly positionerClass = input<string>(injectBrnPopoverPositionerClass());
 	private readonly _rule = injectBrnPopoverInstantRule();

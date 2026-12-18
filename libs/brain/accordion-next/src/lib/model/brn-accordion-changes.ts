@@ -92,7 +92,7 @@ export function brnAccordionProposed<R extends BrnAccordionRefs>(
 	state: Live<R>,
 	value: BrnAccordionValue,
 	reason: BrnAccordionChangeReason,
-	source: R['source'] | null,
+	source: R['source'],
 	changes: readonly BrnAccordionItemChange<R>[],
 ): Step<R> {
 	switch (state.kind) {
@@ -158,7 +158,12 @@ export function brnAccordionValueAnnounced<R extends BrnAccordionRefs>(
 							({
 								type: 'panel-command',
 								item: change.item,
-								command: { type: 'emit-change', expanded: change.expanded },
+								command: {
+									type: 'emit-change',
+									expanded: change.expanded,
+									reason: accepted.reason,
+									source: accepted.source,
+								},
 							}) as const,
 					),
 			];
@@ -173,6 +178,7 @@ export function brnAccordionValueAnnounced<R extends BrnAccordionRefs>(
 export function brnAccordionAllRequested<R extends BrnAccordionRefs>(
 	state: Live<R>,
 	open: boolean,
+	source: R['source'],
 	context: BrnAccordionContext,
 ): Step<R> {
 	if (context.disabled) return brnAccordionKept(state);
@@ -190,7 +196,7 @@ export function brnAccordionAllRequested<R extends BrnAccordionRefs>(
 		state,
 		value,
 		'none',
-		null,
+		source,
 		moving.map((entry) => ({ item: entry.item, expanded: open })),
 	);
 }

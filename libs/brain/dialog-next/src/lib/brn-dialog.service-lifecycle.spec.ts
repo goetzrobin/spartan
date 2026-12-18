@@ -125,7 +125,7 @@ describe('BrnDialogService bookkeeping', () => {
 	});
 
 	it('gives the content the role from the options [ngdlg-3]', async () => {
-		const ref = service.open(Notice, { role: 'alertdialog' });
+		const ref = service.open(Notice, { dialogRole: 'alertdialog' });
 		await settle();
 		expect(document.querySelector('[role="alertdialog"]')?.getAttribute('aria-modal')).toBe('true');
 		ref.close();

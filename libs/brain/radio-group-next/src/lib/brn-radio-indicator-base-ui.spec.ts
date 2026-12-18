@@ -54,6 +54,57 @@ class Indicators {
 	public readonly ended: string[] = [];
 }
 
+@Component({
+	imports,
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div brnRadioGroup [value]="value()">
+			<brn-radio value="a">
+				<ng-template brnRadioIndicatorPresence [brnRadioIndicatorPresenceKeepMounted]="keepMounted()">
+					<span brnRadioIndicator data-testid="kept-a"></span>
+				</ng-template>
+			</brn-radio>
+			<brn-radio value="b">
+				<span *brnRadioIndicatorPresence="let _; keepMounted: true" brnRadioIndicator data-testid="kept-b"></span>
+			</brn-radio>
+		</div>
+	`,
+})
+class KeptIndicators {
+	public readonly value = signal('a');
+	public readonly keepMounted = signal(true);
+}
+
+describe('BrnRadioIndicatorPresence keepMounted', () => {
+	it('keeps the indicator of an unchecked radio in the DOM and marks it unchecked', async () => {
+		const view = await render(KeptIndicators);
+		const kept = screen.getByTestId('kept-b');
+		expect(kept).toHaveAttribute('data-unchecked', '');
+		view.fixture.componentInstance.value.set('b');
+		await waitFor(() => {
+			expect(screen.getByTestId('kept-a')).toHaveAttribute('data-unchecked', '');
+		});
+		expect(screen.getByTestId('kept-b')).toBe(kept);
+		expect(kept).toHaveAttribute('data-checked', '');
+	});
+
+	it('removes the indicator of an unchecked radio when keepMounted is turned off, and brings it back', async () => {
+		const view = await render(KeptIndicators);
+		view.fixture.componentInstance.value.set('b');
+		await waitFor(() => {
+			expect(screen.getByTestId('kept-a')).toHaveAttribute('data-unchecked', '');
+		});
+		view.fixture.componentInstance.keepMounted.set(false);
+		await waitFor(() => {
+			expect(screen.queryByTestId('kept-a')).toBeNull();
+		});
+		view.fixture.componentInstance.keepMounted.set(true);
+		await waitFor(() => {
+			expect(screen.getByTestId('kept-a')).toBeInTheDocument();
+		});
+	});
+});
+
 describe('BrnRadioIndicator, Base UI RadioIndicator', () => {
 	it('should remove the indicator when there is no exit animation defined [rdo-19]', async () => {
 		const view = await render(Indicators);

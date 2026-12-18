@@ -13,7 +13,7 @@ import { backdrops, find, get, settle, wait } from './brn-dialog-testing';
 		<button data-testid="open" (click)="open.set(true)">Open externally</button>
 		<div brnDialog [open]="open()" (openChange)="open.set($event)" (openChangeComplete)="completed.push($event)">
 			<div
-				brnDialogContent
+				brnDialogPopup
 				*brnDialogPortal
 				data-testid="popup"
 				[class]="'animated animation-' + variant()"
@@ -44,10 +44,10 @@ class Plain {}
 	template: `
 		<div brnDialog>
 			<button brnDialogTrigger data-testid="trigger">Open</button>
-			<div brnDialogContent *brnDialogPortal data-testid="dialog" style="position: fixed; top: 200px; left: 200px">
+			<div brnDialogPopup *brnDialogPortal data-testid="dialog" style="position: fixed; top: 200px; left: 200px">
 				<span brnTooltip>
 					<button brnTooltipTrigger [delay]="0" data-testid="tooltip-trigger">Hover</button>
-					<span brnTooltipContent *brnTooltipPortal data-testid="tooltip">Tip</span>
+					<span brnTooltipPopup *brnTooltipPortal data-testid="tooltip">Tip</span>
 				</span>
 			</div>
 		</div>

@@ -10,6 +10,9 @@ const COMPONENT = 'libs/my-lib/src/example.component.ts';
 const NEXT = `import { HlmTabsImports } from '@spartan-ng/helm/tabs-next';\n`;
 const ONE_X = `import { HlmTabsImports } from '@spartan-ng/helm/tabs';\n`;
 
+const BARE = '<hlm-tabs tab="a"><hlm-tabs-list></hlm-tabs-list></hlm-tabs>';
+const MIGRATED = '<hlm-tabs tab="a"><hlm-tabs-list activateOnFocus></hlm-tabs-list></hlm-tabs>';
+
 describe('tabs activation mode healthcheck', () => {
 	let tree: Tree;
 
@@ -34,63 +37,178 @@ describe('tabs activation mode healthcheck', () => {
 	it('reads its row from the migration map', () => {
 		const row = map.rows.find((candidate) => candidate.id === TABS_ACTIVATION_ROW);
 		expect(row?.by).toBe('script');
-		expect(row?.step).toContain('activationMode="automatic"');
+		expect(row?.step).toContain('write activateOnFocus to keep the 1.x behaviour');
 	});
 
-	describe('writes the 1.x activation mode on tabs that say nothing', () => {
+	describe('moves the activation mode of the tabs to their list', () => {
 		it.each([
-			['<hlm-tabs tab="account">', '<hlm-tabs activationMode="automatic" tab="account">'],
-			['<hlm-tabs>', '<hlm-tabs activationMode="automatic">'],
-			['<div hlmTabs [(tab)]="tab">', '<div hlmTabs activationMode="automatic" [(tab)]="tab">'],
-			['<div brnTabs="account" class="w-full">', '<div brnTabs="account" activationMode="automatic" class="w-full">'],
-			['<div [brnTabs]="tab()">', '<div [brnTabs]="tab()" activationMode="automatic">'],
-			['<section [(brnTabs)]="tab">', '<section [(brnTabs)]="tab" activationMode="automatic">'],
-			['<div brnTabs>', '<div brnTabs activationMode="automatic">'],
-		])('%s', async (before, after) => {
-			expect(await rewrite(`${before}<div brnTabsList></div>`)).toBe(`${after}<div brnTabsList></div>`);
+			['says nothing', '<hlm-tabs tab="a">', '<hlm-tabs tab="a">', ' activateOnFocus'],
+			['is automatic', '<hlm-tabs activationMode="automatic" tab="a">', '<hlm-tabs tab="a">', ' activateOnFocus'],
+			['is manual', '<hlm-tabs tab="a" activationMode="manual">', '<hlm-tabs tab="a">', ' [activateOnFocus]="false"'],
+			[
+				'binds a literal',
+				`<div brnTabs="a" [activationMode]="'manual'">`,
+				'<div brnTabs="a">',
+				' [activateOnFocus]="false"',
+			],
+			[
+				'spans lines',
+				'<div\n\thlmTabs\n\tactivationMode="automatic"\n\ttab="a"\n>',
+				'<div\n\thlmTabs\n\ttab="a"\n>',
+				' activateOnFocus',
+			],
+		])('when the root %s', async (_, root, after, says) => {
+			expect(await rewrite(`${root}<div brnTabsList class="x"></div>`)).toBe(
+				`${after}<div brnTabsList${says} class="x"></div>`,
+			);
 		});
 
-		it('in an inline template, on every tabs of the file, nested ones included', async () => {
+		it.each([
+			['<hlm-tabs-list class="x">', '<hlm-tabs-list activateOnFocus class="x">'],
+			['<hlm-paginated-tabs-list>', '<hlm-paginated-tabs-list activateOnFocus>'],
+			['<div hlmTabsList>', '<div hlmTabsList activateOnFocus>'],
+			['<div class="x" brnTabsPaginatedList>', '<div class="x" brnTabsPaginatedList activateOnFocus>'],
+		])('on %s', async (before, after) => {
+			expect(await rewrite(`<hlm-tabs tab="a">${before}</hlm-tabs>`)).toBe(`<hlm-tabs tab="a">${after}</hlm-tabs>`);
+		});
+
+		it('on both lists of tabs that switch between two', async () => {
+			expect(
+				await rewrite(
+					'<div brnTabs="a">@if (x()) {<div brnTabsList></div>} @else {<div brnTabsPaginatedList></div>}</div>',
+				),
+			).toBe(
+				'<div brnTabs="a">@if (x()) {<div brnTabsList activateOnFocus></div>} @else {<div brnTabsPaginatedList activateOnFocus></div>}</div>',
+			);
+		});
+
+		it('on each tabs of a file by its own mode, nested ones in an inline template included', async () => {
 			tree.write(
 				COMPONENT,
 				[
 					NEXT,
-					`@Component({`,
-					`	template: \``,
-					`		<hlm-tabs tab="a" orientation="vertical">`,
-					`			<hlm-tabs-list><button hlmTabsTrigger="a">A</button></hlm-tabs-list>`,
-					`			<div hlmTabsContent="a">`,
-					`				<div brnTabs="x"><div brnTabsList></div></div>`,
-					`			</div>`,
-					`		</hlm-tabs>`,
-					`	\`,`,
-					`})`,
+					`@Component({ template: \``,
+					`	<hlm-tabs tab="a" activationMode="manual">`,
+					`		<hlm-tabs-list></hlm-tabs-list>`,
+					`		<div hlmTabsContent="a"><div brnTabs="x"><div brnTabsList></div></div></div>`,
+					`	</hlm-tabs>`,
+					`\` })`,
 					`export class Example {}`,
 				].join('\n'),
 			);
 			const fixed = await fix(COMPONENT);
-			expect(fixed).toContain('<hlm-tabs activationMode="automatic" tab="a" orientation="vertical">');
-			expect(fixed).toContain('<div brnTabs="x" activationMode="automatic"><div brnTabsList></div></div>');
+			expect(fixed).toContain('<hlm-tabs tab="a">');
+			expect(fixed).toContain('<hlm-tabs-list [activateOnFocus]="false">');
+			expect(fixed).toContain('<div brnTabs="x"><div brnTabsList activateOnFocus></div></div>');
 		});
 
-		it('in an external template, when the opening tag spans lines', async () => {
-			expect(await rewrite(`<hlm-tabs\n\ttab="account"\n\tclass="w-full"\n>\n</hlm-tabs>`)).toBe(
-				`<hlm-tabs activationMode="automatic"\n\ttab="account"\n\tclass="w-full"\n>\n</hlm-tabs>`,
-			);
+		it.each([
+			[
+				'silent tabs around manual ones',
+				'<hlm-tabs><p><hlm-tabs activationMode="manual"><hlm-tabs-list /></hlm-tabs></p><hlm-tabs-list></hlm-tabs-list></hlm-tabs>',
+				'<hlm-tabs><p><hlm-tabs><hlm-tabs-list [activateOnFocus]="false" /></hlm-tabs></p><hlm-tabs-list activateOnFocus></hlm-tabs-list></hlm-tabs>',
+			],
+			[
+				'manual tabs around silent ones',
+				'<hlm-tabs activationMode="manual"><hlm-tabs><br /><hlm-tabs-list /></hlm-tabs><hlm-tabs-list /></hlm-tabs>',
+				'<hlm-tabs><hlm-tabs><br /><hlm-tabs-list activateOnFocus /></hlm-tabs><hlm-tabs-list [activateOnFocus]="false" /></hlm-tabs>',
+			],
+			[
+				'tabs after a commented opening',
+				'<hlm-tabs><!-- <hlm-tabs activationMode="manual"> --><hlm-tabs-list /></hlm-tabs>',
+				'<hlm-tabs><!-- <hlm-tabs activationMode="manual"> --><hlm-tabs-list activateOnFocus /></hlm-tabs>',
+			],
+			[
+				'elements that have no closing tag',
+				'<div brnTabs="a"><img src="a.png"><input [x]="1 > 0"><div brnTabsList></div></div>',
+				'<div brnTabs="a"><img src="a.png"><input [x]="1 > 0"><div brnTabsList activateOnFocus></div></div>',
+			],
+			[
+				'silent tabs with a list that has a value without quotes',
+				'<hlm-tabs><hlm-tabs-list id=a></hlm-tabs-list></hlm-tabs>',
+				'<hlm-tabs><hlm-tabs-list activateOnFocus id=a></hlm-tabs-list></hlm-tabs>',
+			],
+			[
+				'manual tabs with a list that has a value without quotes',
+				'<hlm-tabs activationMode="manual"><hlm-tabs-list id=a/><hlm-tabs-list /></hlm-tabs>',
+				'<hlm-tabs><hlm-tabs-list [activateOnFocus]="false" id=a/><hlm-tabs-list [activateOnFocus]="false" /></hlm-tabs>',
+			],
+			[
+				'tabs with a mode without quotes',
+				'<hlm-tabs tab=one activationMode=manual><div brnTabsList></div></hlm-tabs>',
+				'<hlm-tabs tab=one><div brnTabsList [activateOnFocus]="false"></div></hlm-tabs>',
+			],
+			[
+				'inner tabs with a value without quotes',
+				'<hlm-tabs><hlm-tabs tab=one activationMode="manual"><hlm-tabs-list /></hlm-tabs><hlm-tabs-list /></hlm-tabs>',
+				'<hlm-tabs><hlm-tabs tab=one><hlm-tabs-list [activateOnFocus]="false" /></hlm-tabs><hlm-tabs-list activateOnFocus /></hlm-tabs>',
+			],
+		])('of %s by the nesting of the elements', async (_, before, after) => {
+			expect(await rewrite(before)).toBe(after);
 		});
 
-		it('and leaves a file with nothing more to report', async () => {
-			tree.write(TEMPLATE, `<hlm-tabs tab="a"></hlm-tabs><div brnTabs="b"></div>`);
-			await fix();
+		it.each(['<hlm-tabs tab="one"activationMode="manual">', '<hlm-tabs tab="one"id="a">', '<div brnTabs="one"id="a">'])(
+			'and reports the list of inner tabs it cannot read: %s',
+			async (inner) => {
+				const template = (mode: string, says: string) =>
+					`<hlm-tabs${mode}>\n<p class=a><hlm-tabs-list${says} /></p>\n${inner}\n<hlm-tabs-list /></hlm-tabs>`;
+				tree.write(TEMPLATE, template(' activationMode="automatic"', ''));
+				expect(await fix()).toBe(template('', ' activateOnFocus'));
+				const report = await run();
+				expect(report.issues).toHaveLength(1);
+				expect(report.issues?.[0].details).toContain(`${TEMPLATE}:4 <hlm-tabs-list: `);
+			},
+		);
+
+		it('of no other template in the same file', async () => {
+			const file = (root: string, says: string) =>
+				`@Component({ template: '<hlm-tabs${root}><hlm-tabs-list${says} />' })\nclass A {}\n@Component({ template: '<hlm-tabs-list />' })\nclass B {}\n`;
+			tree.write(COMPONENT, file(' activationMode="manual"', ''));
+			expect(await fix(COMPONENT)).toBe(file('', ' [activateOnFocus]="false"'));
+			const report = await run();
+			expect(report.status).toBe(HealthcheckStatus.Failure);
+			expect(report.issues).toHaveLength(1);
+			expect(report.issues?.[0].details).toContain(`${COMPONENT}:3 <hlm-tabs-list: `);
+		});
+
+		it.each(['automatic', 'manual'])('and keeps what a list says, when the root is %s', async (mode) => {
+			expect(
+				await rewrite(
+					`<hlm-tabs activationMode="${mode}"><hlm-tabs-list [activateOnFocus]="x()"></hlm-tabs-list></hlm-tabs>`,
+				),
+			).toBe('<hlm-tabs><hlm-tabs-list [activateOnFocus]="x()"></hlm-tabs-list></hlm-tabs>');
+		});
+
+		it('and changes nothing in a second run', async () => {
+			const once = await rewrite(`${BARE}<div brnTabs="b" activationMode="manual"><div brnTabsList></div></div>`);
 			expect((await run()).status).toBe(HealthcheckStatus.Skipped);
-			expect(await fix()).toBe(
-				`<hlm-tabs activationMode="automatic" tab="a"></hlm-tabs><div brnTabs="b" activationMode="automatic"></div>`,
-			);
+			expect(findTabsActivationMigrations(TEMPLATE, once)).toEqual([]);
+			expect(await fix()).toBe(once);
 		});
 	});
 
+	it.each([
+		['a bound mode', '<div brnTabs="a" [activationMode]="mode()"><div brnTabsList></div></div>'],
+		['a mode without a list in the file', '<hlm-tabs tab="a" activationMode="manual"><app-list /></hlm-tabs>'],
+		['a list without its tabs in the file', '<hlm-tabs-list></hlm-tabs-list>'],
+		['a list after its tabs are closed', '<hlm-tabs><app-list /></hlm-tabs><hlm-tabs-list />'],
+		[
+			'a list in a template beside the tabs',
+			'<ng-template #list><div brnTabsList></div></ng-template><div brnTabs="a"></div>',
+		],
+	])('reports %s and holds the record back until it is changed', async (_, template) => {
+		tree.write(TEMPLATE, template);
+		const report = await run();
+		expect(report.status).toBe(HealthcheckStatus.Failure);
+		expect(report.issues).toHaveLength(1);
+		expect(report.issues?.[0].details).toContain('[activateOnFocus]="mode === \'automatic\'"');
+		expect(await fix()).toBe(template);
+		expect(tree.exists('components.json')).toBe(false);
+		expect((await run()).status).toBe(HealthcheckStatus.Failure);
+	});
+
 	it('reports each unmigrated tabs with the file, the line and what changed', async () => {
-		tree.write(TEMPLATE, `<section>\n  <hlm-tabs tab="a"></hlm-tabs>\n  <div [brnTabs]="tab()"></div>\n</section>`);
+		tree.write(TEMPLATE, `<section>\n  ${BARE}\n  <div [brnTabs]="tab()"><div brnTabsList></div></div>\n</section>`);
 
 		const report = await run();
 
@@ -105,45 +223,20 @@ describe('tabs activation mode healthcheck', () => {
 
 	describe('leaves alone', () => {
 		it.each([
-			['tabs that are automatic already', '<hlm-tabs tab="a" activationMode="automatic"></hlm-tabs>'],
-			['tabs that are manual', '<hlm-tabs tab="a" activationMode="manual"></hlm-tabs>'],
-			['brain tabs that are manual', '<div brnTabs="a" activationMode="manual"></div>'],
-			['a bound activation mode', '<div [brnTabs]="tab()" [activationMode]="mode()"></div>'],
+			['tabs whose list is automatic', '<hlm-tabs tab="a"><hlm-tabs-list activateOnFocus></hlm-tabs-list></hlm-tabs>'],
+			['tabs whose list is manual', '<div brnTabs="a"><div brnTabsList [activateOnFocus]="false"></div></div>'],
+			['tabs whose list is in another file', '<hlm-tabs tab="a"><app-list /></hlm-tabs>'],
+			['the other parts of the tabs', '<button brnTabsTrigger="a"></button><div brnTabsContent="a"></div>'],
+			['a commented list', '<!-- <hlm-tabs><hlm-tabs-list /></hlm-tabs> -->'],
 			[
-				'tabs whose list says activateOnFocus',
-				'<hlm-tabs tab="a"><hlm-tabs-list [activateOnFocus]="false"></hlm-tabs-list></hlm-tabs>',
-			],
-			[
-				'brain tabs whose paginated list says activateOnFocus',
-				'<div brnTabs="a"><div brnTabsPaginatedList activateOnFocus></div></div>',
-			],
-			[
-				'the parts of the tabs',
-				'<div brnTabsList><button brnTabsTrigger="a"></button></div><div brnTabsContent="a"></div>',
+				'a template reference with the name of a part',
+				'<div #hlmTabs activationMode="manual"><div #hlmTabsList></div></div>',
 			],
 			['another element with a tab input', '<my-panel tab="a" (brnTabsChange)="x()"></my-panel>'],
 		])('%s', async (_, template) => {
 			tree.write(TEMPLATE, template);
 			expect((await run()).status).toBe(HealthcheckStatus.Success);
 			expect(await fix()).toBe(template);
-		});
-
-		it('only the tabs that say it, when a file has both', () => {
-			const found = findTabsActivationMigrations(
-				[
-					`<hlm-tabs tab="a" activationMode="manual"><hlm-tabs-list></hlm-tabs-list></hlm-tabs>`,
-					`<hlm-tabs tab="b"><hlm-tabs-list></hlm-tabs-list></hlm-tabs>`,
-					`<hlm-tabs tab="c"><hlm-tabs-list activateOnFocus></hlm-tabs-list></hlm-tabs>`,
-				].join('\n'),
-			);
-			expect(found.map((finding) => [finding.line, finding.found])).toEqual([[2, '<hlm-tabs']]);
-		});
-
-		it('tabs whose own list says nothing, though the list of the next tabs says activateOnFocus', () => {
-			const found = findTabsActivationMigrations(
-				`<div brnTabs="a"></div>\n<div brnTabs="b"><div brnTabsList [activateOnFocus]="true"></div></div>`,
-			);
-			expect(found.map((finding) => finding.line)).toEqual([1]);
 		});
 	});
 
@@ -154,13 +247,13 @@ describe('tabs activation mode healthcheck', () => {
 				COMPONENT,
 				`${ONE_X}@Component({ templateUrl: './example.component.html' })\nexport class Example {}\n`,
 			);
-			tree.write(TEMPLATE, '<hlm-tabs tab="a"></hlm-tabs>');
+			tree.write(TEMPLATE, BARE);
 
 			const report = await run();
 
 			expect(report.status).toBe(HealthcheckStatus.Skipped);
 			expect(report.reason).toContain('select on focus by default');
-			expect(await fix()).toBe('<hlm-tabs tab="a"></hlm-tabs>');
+			expect(await fix()).toBe(BARE);
 		});
 
 		it('on 1.x, rewrites the template of a component that imports tabs-next and no other', async () => {
@@ -170,24 +263,23 @@ describe('tabs activation mode healthcheck', () => {
 				COMPONENT,
 				`${NEXT}@Component({ templateUrl: './example.component.html' })\nexport class Example {}\n`,
 			);
-			tree.write(TEMPLATE, '<hlm-tabs tab="a"></hlm-tabs>');
+			tree.write(TEMPLATE, BARE);
 			tree.write('libs/my-lib/src/other.component.ts', `${ONE_X}export class Other {}\n`);
-			tree.write(other, '<hlm-tabs tab="a"></hlm-tabs>');
+			tree.write(other, BARE);
 
 			expect((await run()).status).toBe(HealthcheckStatus.Failure);
-			expect(await fix()).toBe('<hlm-tabs activationMode="automatic" tab="a"></hlm-tabs>');
-			expect(tree.read(other, 'utf-8')).toBe('<hlm-tabs tab="a"></hlm-tabs>');
+			expect(await fix()).toBe(MIGRATED);
+			expect(tree.read(other, 'utf-8')).toBe(BARE);
 		});
 
 		it('runs on a 2.0 prerelease', async () => {
 			setBrainVersion('2.0.0-next.3');
-			tree.write(TEMPLATE, '<div brnTabs="a"></div>');
+			tree.write(TEMPLATE, BARE);
 
 			expect((await run()).status).toBe(HealthcheckStatus.Failure);
 		});
 	});
 	describe('runs once, for a workspace that comes from 1.x', () => {
-		const BARE = '<hlm-tabs tab="a"></hlm-tabs>';
 		const applied = () =>
 			tree.exists('components.json') ? readJson(tree, 'components.json').appliedMigrations : undefined;
 
@@ -200,7 +292,7 @@ describe('tabs activation mode healthcheck', () => {
 			expect(first.fixable).toBe(true);
 			expect(applied()).toBeUndefined();
 
-			expect(await fix()).toBe('<hlm-tabs activationMode="automatic" tab="a"></hlm-tabs>');
+			expect(await fix()).toBe(MIGRATED);
 			expect(applied()).toEqual(['tabs-activation']);
 			expect(readJson(tree, 'components.json').componentsPath).toBe('libs/ui');
 
@@ -235,14 +327,17 @@ describe('tabs activation mode healthcheck', () => {
 				startedOn: '2',
 			});
 			tree.write(TEMPLATE, BARE);
-			tree.write(COMPONENT, `${NEXT}@Component({ template: '<div brnTabs="a"></div>' })\nexport class Example {}\n`);
+			tree.write(
+				COMPONENT,
+				`${NEXT}@Component({ template: '<div brnTabs="a"><div brnTabsList></div></div>' })\nexport class Example {}\n`,
+			);
 
 			const report = await run();
 
 			expect(report.status).toBe(HealthcheckStatus.Skipped);
 			expect(report.issues).toBeUndefined();
 			expect(await fix()).toBe(BARE);
-			expect(tree.read(COMPONENT, 'utf-8')).toContain('<div brnTabs="a"></div>');
+			expect(tree.read(COMPONENT, 'utf-8')).toContain('<div brnTabs="a"><div brnTabsList></div></div>');
 		});
 
 		it('records nothing on 1.x, where only the files that import tabs-next are handled', async () => {
@@ -254,7 +349,7 @@ describe('tabs activation mode healthcheck', () => {
 			tree.write(TEMPLATE, BARE);
 
 			expect((await run()).status).toBe(HealthcheckStatus.Failure);
-			expect(await fix()).toBe('<hlm-tabs activationMode="automatic" tab="a"></hlm-tabs>');
+			expect(await fix()).toBe(MIGRATED);
 			expect(applied()).toBeUndefined();
 
 			setBrainVersion('^2.0.0');
@@ -262,7 +357,7 @@ describe('tabs activation mode healthcheck', () => {
 			tree.write(rest, BARE);
 			expect((await run()).status).toBe(HealthcheckStatus.Failure);
 			await fix();
-			expect(tree.read(rest, 'utf-8')).toBe('<hlm-tabs activationMode="automatic" tab="a"></hlm-tabs>');
+			expect(tree.read(rest, 'utf-8')).toBe(MIGRATED);
 			expect(applied()).toEqual(['tabs-activation']);
 		});
 	});

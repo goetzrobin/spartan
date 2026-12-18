@@ -5,7 +5,6 @@ import { injectBrnAccordionItem } from './brn-accordion-token';
 	selector: '[brnAccordionHeader]',
 	exportAs: 'brnAccordionHeader',
 	host: {
-		'[attr.data-state]': '_item.state()',
 		'[attr.data-open]': '_item.isOpen() ? "" : null',
 		'[attr.data-closed]': '_item.isOpen() ? null : ""',
 		'[attr.data-disabled]': '_item.isDisabled() ? "" : null',

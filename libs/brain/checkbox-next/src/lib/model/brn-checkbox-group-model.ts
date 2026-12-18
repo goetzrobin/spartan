@@ -48,10 +48,10 @@ export type BrnCheckboxGroupEvent<Member, Cause> =
 			readonly type: 'child-toggled';
 			readonly value: string;
 			readonly checked: boolean;
-			readonly cause: Cause | null;
+			readonly cause: Cause;
 			readonly settle: BrnFormControlSettle;
 	  }
-	| { readonly type: 'parent-toggled'; readonly cause: Cause | null; readonly settle: BrnFormControlSettle }
+	| { readonly type: 'parent-toggled'; readonly cause: Cause; readonly settle: BrnFormControlSettle }
 	| { readonly type: 'change-settled'; readonly id: number; readonly taken: boolean }
 	| { readonly type: 'display-changed' }
 	| { readonly type: 'disabled-changed'; readonly disabled: boolean }
@@ -72,7 +72,7 @@ export type BrnCheckboxGroupCommand<Member, Cause> =
 			readonly type: 'propose-change';
 			readonly id: number;
 			readonly value: readonly string[];
-			readonly cause: Cause | null;
+			readonly cause: Cause;
 			readonly settle: BrnFormControlSettle;
 	  }
 	| { readonly type: 'refuse-member'; readonly settle: BrnFormControlSettle }

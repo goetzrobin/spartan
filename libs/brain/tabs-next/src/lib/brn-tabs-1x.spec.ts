@@ -2,7 +2,6 @@ import { ChangeDetectionStrategy, Component, signal, viewChild } from '@angular/
 import { userEvent } from 'vitest/browser';
 import { BrnTabs, BrnTabsImports } from '../index';
 import { click, find, focus, get, mount, press, settle } from './brn-tabs-testing.test';
-import type { BrnTabsActivationMode } from './model/brn-tabs-model';
 
 @Component({
 	imports: [BrnTabsImports],
@@ -13,9 +12,12 @@ import type { BrnTabsActivationMode } from './model/brn-tabs-model';
 				@if (showTrigger()) {
 					<button brnTabsTrigger [value]="'tab1'" data-testid="trigger" [disabled]="disabled()">Tab Trigger</button>
 				}
+				@if (showSecond()) {
+					<button brnTabsTrigger value="tab2" data-testid="second">Second Trigger</button>
+				}
 			</div>
 			@if (showContent()) {
-				<div brnTabsContent [value]="'tab1'" data-testid="content">Tab Content</div>
+				<div brnTabsPanel [value]="'tab1'" data-testid="content">Tab Content</div>
 			}
 		</div>
 	`,
@@ -23,6 +25,7 @@ import type { BrnTabsActivationMode } from './model/brn-tabs-model';
 class Registry {
 	public readonly tabsDir = viewChild.required<BrnTabs<string>>('tabs');
 	public readonly showTrigger = signal(true);
+	public readonly showSecond = signal(false);
 	public readonly showContent = signal(true);
 	public readonly disabled = signal(false);
 	public readonly changes: unknown[] = [];
@@ -37,11 +40,11 @@ class Registry {
 				<button brnTabsTrigger value="tab1" data-testid="lazy-trigger1">Tab 1</button>
 				<button brnTabsTrigger value="tab2" data-testid="lazy-trigger2">Tab 2</button>
 			</div>
-			<div brnTabsContent value="tab1" data-testid="lazy-content1">
-				<ng-template brnTabsContentLazy><span data-testid="lazy-inner1">Lazy Content 1</span></ng-template>
+			<div brnTabsPanel value="tab1" data-testid="lazy-content1">
+				<ng-template brnTabsPanelLazy><span data-testid="lazy-inner1">Lazy Content 1</span></ng-template>
 			</div>
-			<div brnTabsContent value="tab2" data-testid="lazy-content2">
-				<ng-template brnTabsContentLazy><span data-testid="lazy-inner2">Lazy Content 2</span></ng-template>
+			<div brnTabsPanel value="tab2" data-testid="lazy-content2">
+				<ng-template brnTabsPanelLazy><span data-testid="lazy-inner2">Lazy Content 2</span></ng-template>
 			</div>
 		</div>
 	`,
@@ -54,9 +57,9 @@ class Lazy {
 	imports: [BrnTabsImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<div brnTabs [(value)]="active" (tabActivated)="activations.push($event)" [activationMode]="activationMode()">
+		<div brnTabs [(value)]="active" (tabActivated)="activations.push($event)">
 			@if (paginated()) {
-				<div brnTabsPaginatedList>
+				<div brnTabsPaginatedList [activateOnFocus]="activateOnFocus()">
 					<button brnTabsPaginator="before">Previous</button>
 					<div brnTabsPaginatedViewport>
 						<div brnTabsPaginatedTrack>
@@ -70,14 +73,14 @@ class Lazy {
 					<button brnTabsPaginator="after">Next</button>
 				</div>
 			} @else {
-				<div brnTabsList>
+				<div brnTabsList [activateOnFocus]="activateOnFocus()">
 					@for (key of keys(); track key) {
 						<button brnTabsTrigger [value]="key" [attr.data-testid]="'tab-' + key">Tab {{ key }}</button>
 					}
 				</div>
 			}
 			@for (key of keys(); track key) {
-				<div brnTabsContent [value]="key" [attr.data-testid]="'content-' + key">Panel {{ key }}</div>
+				<div brnTabsPanel [value]="key" [attr.data-testid]="'content-' + key">Panel {{ key }}</div>
 			}
 		</div>
 	`,
@@ -85,7 +88,7 @@ class Lazy {
 class Dynamic {
 	public readonly keys = signal(['A', 'B', 'C']);
 	public readonly paginated = signal(false);
-	public readonly activationMode = signal<BrnTabsActivationMode>('automatic');
+	public readonly activateOnFocus = signal(true);
 	public readonly active = signal<string | null | undefined>('A');
 	public readonly activations: string[] = [];
 }
@@ -145,6 +148,11 @@ describe('the 1.x tabs tests, on tabs-next', () => {
 			fixture.componentInstance.showTrigger.set(false);
 			await settle(fixture);
 			expect(fixture.componentInstance.changes).toEqual([]);
+
+			fixture.componentInstance.showSecond.set(true);
+			await settle(fixture);
+			await click(fixture, get('second'));
+			expect(fixture.componentInstance.changes).toEqual(['tab2']);
 		});
 
 		it('keeps a disabled trigger focusable, where 1.x gave it tabindex -1', async () => {
@@ -157,7 +165,7 @@ describe('the 1.x tabs tests, on tabs-next', () => {
 		});
 	});
 
-	describe('BrnTabsContentLazy', () => {
+	describe('BrnTabsPanelLazy', () => {
 		it('should render lazy content for the initially active tab [old-tab-8, ng-tab-1]', async () => {
 			await mount(Lazy);
 			expect(get('lazy-inner1')).toBeInTheDocument();
@@ -193,7 +201,7 @@ describe('the 1.x tabs tests, on tabs-next', () => {
 		});
 	});
 
-	describe('BrnTabsContentLazy with no default tab', () => {
+	describe('BrnTabsPanelLazy with no default tab', () => {
 		it('should not render any lazy content when no tab is active [old-tab-13]', async () => {
 			await mount(Lazy, (host) => host.initialTab.set(null));
 			expect(find('lazy-inner1')).toBeNull();
@@ -355,7 +363,7 @@ describe('the 1.x tabs tests, on tabs-next', () => {
 		it('should follow focus, not the selected tab, in manual activation mode [old-tab-28]', async () => {
 			const fixture = await mount(Dynamic, (host) => {
 				four(host);
-				host.activationMode.set('manual');
+				host.activateOnFocus.set(false);
 			});
 			await focus(fixture, get('tab-A'));
 			await press(fixture, 'ArrowRight');
@@ -390,7 +398,7 @@ describe('the 1.x tabs tests, on tabs-next', () => {
 		it('should continue from the focused tab after a programmatic first-tab selection [old-tab-30]', async () => {
 			const fixture = await mount(Dynamic, (host) => {
 				paginated(host);
-				host.activationMode.set('manual');
+				host.activateOnFocus.set(false);
 				host.active.set('C');
 			});
 			await focus(fixture, get('tab-C'));

@@ -21,11 +21,10 @@ async function verifySwitchSetup(page: Page, labelText: string | RegExp = LABEL)
 async function verifySwitch(page: Page, checked: boolean, labelText: string | RegExp = LABEL): Promise<void> {
 	await expect(theSwitch(page, labelText)).toHaveAttribute('aria-checked', String(checked));
 	await expect(theSwitch(page, labelText)).not.toHaveAttribute('value');
-	await expect(page.locator('hlm-switch').first()).toHaveAttribute('data-state', checked ? 'checked' : 'unchecked');
-	await expect(page.locator('hlm-switch-thumb').first()).toHaveAttribute(
-		'data-state',
-		checked ? 'checked' : 'unchecked',
-	);
+	for (const part of [page.locator('hlm-switch').first(), page.locator('hlm-switch-thumb').first()]) {
+		await expect(part).toHaveAttribute(checked ? 'data-checked' : 'data-unchecked', '');
+		await expect(part).not.toHaveAttribute(checked ? 'data-unchecked' : 'data-checked');
+	}
 }
 
 // The outermost pixel of a pill's rounded end is outside the button, and Playwright refuses to click there.

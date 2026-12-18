@@ -11,7 +11,7 @@ import { find, get, settle } from './brn-dialog-testing';
 	template: `
 		<div brnDialog [modal]="false" (openChangeDetails)="asked.push($event.reason); !$event.open && $event.cancel()">
 			<button brnDialogTrigger data-testid="trigger">Open</button>
-			<div brnDialogContent *brnDialogPortal data-testid="drawer" style="position: fixed; top: 20px; left: 20px">
+			<div brnDialogPopup *brnDialogPortal data-testid="drawer" style="position: fixed; top: 20px; left: 20px">
 				<button data-testid="inside">Inside</button>
 			</div>
 		</div>
@@ -27,14 +27,14 @@ class GuardedDrawerHost {
 	template: `
 		<div brnDialog (openChange)="changes.push('dialog:' + $event)">
 			<button brnDialogTrigger data-testid="open-dialog">Open</button>
-			<div brnDialogContent *brnDialogPortal data-testid="dialog" style="position: fixed; top: 200px; left: 200px">
+			<div brnDialogPopup *brnDialogPortal data-testid="dialog" style="position: fixed; top: 200px; left: 200px">
 				<div
 					brnPopover
 					(openChange)="changes.push('overlay:' + $event)"
 					(openChangeDetails)="!$event.open && $event.reason === 'outside-press' && $event.cancel()"
 				>
 					<button brnPopoverTrigger data-testid="open-overlay">Details</button>
-					<div brnPopoverContent *brnPopoverPortal data-testid="overlay">
+					<div brnPopoverPopup *brnPopoverPortal data-testid="overlay">
 						<button data-testid="overlay-button">Action</button>
 					</div>
 				</div>

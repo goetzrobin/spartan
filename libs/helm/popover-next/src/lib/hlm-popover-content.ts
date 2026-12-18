@@ -1,5 +1,5 @@
 import { Directive } from '@angular/core';
-import { BrnPopoverContent, provideBrnPopoverPositionerClass } from '@spartan-ng/brain/popover-next';
+import { BrnPopoverPopup, provideBrnPopoverPositionerClass } from '@spartan-ng/brain/popover-next';
 import { classes } from '@spartan-ng/helm/utils';
 
 @Directive({
@@ -10,7 +10,7 @@ import { classes } from '@spartan-ng/helm/utils';
 			'z-50 data-anchor-hidden:invisible data-anchor-hidden:transition-none data-anchor-hidden:**:transition-none',
 		),
 	],
-	hostDirectives: [{ directive: BrnPopoverContent, inputs: ['id', 'aria-describedby', 'positionerClass'] }],
+	hostDirectives: [{ directive: BrnPopoverPopup, inputs: ['id', 'aria-describedby', 'positionerClass'] }],
 	host: { 'data-slot': 'popover-content' },
 })
 export class HlmPopoverContent {

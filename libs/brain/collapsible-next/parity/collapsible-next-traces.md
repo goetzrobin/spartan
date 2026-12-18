@@ -13,7 +13,7 @@ This file is named `collapsible-next-traces.md`, not `collapsible-traces.md`, be
 inventory is found by its file name. The ids and titles are the same in both.
 
 The rewrite has four parts: `BrnCollapsible` (the root), `BrnCollapsibleTrigger` (only on a `button`),
-`BrnCollapsibleContent` (the panel element) and `BrnCollapsiblePresence` (`*brnCollapsiblePresence`, which
+`BrnCollapsiblePanel` (the panel element) and `BrnCollapsiblePresence` (`*brnCollapsiblePresence`, which
 renders the panel only while it is open or closing). The state is one model
 (`src/lib/model/brn-collapsible-model.ts`): `closed`, `opening`, `entering`, `settling`, `open`, `closing`,
 `leaving`, `ending`.
@@ -24,7 +24,7 @@ Where Base UI, ng-primitives and 1.x disagree, Base UI wins. These are the place
 not do what an upstream library does, each with the reason.
 
 1. **Unmounting is a second directive.** Base UI removes the panel while it is closed unless `keepMounted`
-   is set. An Angular directive cannot remove its own host element, so `brnCollapsibleContent` on an element
+   is set. An Angular directive cannot remove its own host element, so `brnCollapsiblePanel` on an element
    is always in the DOM (hidden with `hidden`): that form is `keepMounted`. Put it in
    `*brnCollapsiblePresence` to get Base UI's default. `*brnCollapsiblePresence="let x; keepMounted: true"`
    keeps the template rendered. Who it affects: nobody coming from 1.x, where the content was always in the
@@ -64,8 +64,12 @@ not do what an upstream library does, each with the reason.
 11. **A zero-size close ends at the measurement** (`col-8`), in the same paint, where Base UI ends it one
     commit later. An initially open panel does not wait for its animations (`col-12`); only an open that
     happened does.
-12. **`data-state` and the root's `disabled` attribute stay**, next to `data-open`, `data-closed` and
-    `data-disabled`, so 1.x selectors keep matching.
+12. **The root has `data-disabled` and no `disabled` attribute** (`old-col-10`, migration
+    `collapsible-1x:root-disabled`), as in Base UI. `data-state` is gone too (migration `collapsible-1x:data-state`).
+13. **The trigger has `data-panel-open`, `data-disabled`, `data-starting-style` and `data-ending-style`**
+    (`ngcol-25`, `ngcol-26`), as Base UI's `Collapsible.Trigger`. The source of the last two is
+    `CollapsibleTrigger.tsx`, whose state attributes include `transitionStatusMapping`; its
+    `CollapsibleTriggerDataAttributes.ts` does not list them. It has no `data-open`, `data-closed` or `data-orientation`. ng-primitives also sets its open, closed and orientation attributes on the trigger.
 
 Each note holds the layer and one status:
 
@@ -74,7 +78,7 @@ Each note holds the layer and one status:
 - **react-only** and **not applicable**: the reason follows; not in the total.
 
 Spec files, all in `libs/brain/collapsible-next/src/lib`: `root` is `brn-collapsible.spec.ts`, `content` is
-`brn-collapsible-content.spec.ts`, `transitions` is `brn-collapsible-transitions.spec.ts`, `animations` is
+`brn-collapsible-panel.spec.ts`, `transitions` is `brn-collapsible-transitions.spec.ts`, `animations` is
 `brn-collapsible-animations.spec.ts`, `found` is `brn-collapsible-found.spec.ts`. The model has its own table,
 `model/brn-collapsible-transition-table.spec.ts`: one outcome for every state kind and event type.
 
@@ -106,7 +110,7 @@ Spec files, all in `libs/brain/collapsible-next/src/lib`: `root` is `brn-collaps
 3. `col-8` **unmounts a zero-size panel without waiting for unrelated transitions** (browser)
    transitions. The close ends at the measurement, in the same paint, instead of one commit later.
 4. `col-10` **preserves inline alignment styles while measuring an opening panel** (browser)
-   transitions. The warning text names `BrnCollapsibleContent`. The inline styles come back with their own priority.
+   transitions. The warning text names `BrnCollapsiblePanel`. The inline styles come back with their own priority.
 5. `col-11` **keeps exit transitions working after a close is interrupted by reopening** (browser)
    transitions.
 6. `col-12` **keeps the measured size when an open animation finishes during a close commit** (browser)
@@ -262,9 +266,9 @@ Spec files, all in `libs/brain/collapsible-next/src/lib`: `root` is `brn-collaps
 ### data attributes
 
 1. `ngcol-25` **should set data-open / data-closed on all parts** (browser)
-   root. `data-state` is there as well, for 1.x selectors.
+   root. There is no `data-state`, as in Base UI. The trigger has `data-panel-open` instead. See "Differences" 13.
 2. `ngcol-26` **should reflect orientation on all parts** (browser)
-   root.
+   root. Not on the trigger; see "Differences" 13.
 
 ### content role
 

@@ -1,7 +1,7 @@
 import { Injectable, type Injector, afterNextRender, inject, signal } from '@angular/core';
 import { type BrnTextDirection, brnMs } from '@spartan-ng/brain/core';
 import { BrnPopover, type BrnReleaseTiming, type BrnSide } from '@spartan-ng/brain/popover-next';
-import { brnRevealInList } from './brn-menu-reveal';
+import { brnInDocumentOrder, brnRevealInList, brnVisible } from './brn-menu-reveal';
 import {
 	type BrnMenuEdge,
 	type BrnMenuItemFocusability,
@@ -18,7 +18,7 @@ export const BRN_SAFE_POLYGON_REST_MS = 100;
 
 export interface BrnSubmenuControl {
 	readonly state: BrnMenuState;
-	open(highlight: 'first' | null): void;
+	open(highlight: 'first' | null, cause: Event): void;
 	pointerRested(): void;
 }
 
@@ -42,14 +42,6 @@ interface BrnMenuGrace {
 	readonly polygon: readonly BrnPoint[];
 	readonly side: BrnSide;
 	timer: ReturnType<typeof setTimeout> | null;
-}
-
-function visible(element: HTMLElement): boolean {
-	return typeof element.checkVisibility !== 'function' || element.checkVisibility();
-}
-
-function inDocumentOrder(a: BrnMenuItemRef, b: BrnMenuItemRef): number {
-	return a.element.compareDocumentPosition(b.element) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1;
 }
 
 @Injectable()
@@ -125,7 +117,7 @@ export class BrnMenuState {
 	}
 
 	public items(): BrnMenuItemRef[] {
-		return this._items.filter((item) => visible(item.element)).sort(inDocumentOrder);
+		return this._items.filter((item) => brnVisible(item.element)).sort(brnInDocumentOrder);
 	}
 
 	public itemAt(node: EventTarget | null): BrnMenuItemRef | null {
@@ -225,10 +217,18 @@ export class BrnMenuState {
 		);
 	}
 
-	public closeTree(): void {
-		const root = this.root();
-		root.closeChildren();
-		root.popover.send({ type: 'close-press' });
+	public closeTree(cause: Event): void {
+		this.root()._close({ type: 'close-press' }, cause);
+	}
+
+	public pressItem(cause: Event): void {
+		this.root()._close({ type: 'item-press' }, cause);
+	}
+
+	private _close(event: { type: 'close-press' | 'item-press' | 'parent-item-press' }, cause: Event): void {
+		if (event.type === 'close-press') this.closeChildren();
+		else for (const child of this._children) child._close({ type: 'parent-item-press' }, cause);
+		this.popover.send(event, cause);
 	}
 
 	public closeChildren(): void {
@@ -240,9 +240,9 @@ export class BrnMenuState {
 		this.popover.send({ type: 'parent-released', timing });
 	}
 
-	public closeSelf(): void {
+	public closeSelf(cause: Event): void {
 		this.closeChildren();
-		this.popover.send({ type: 'close-press' });
+		this.popover.send({ type: 'close-press' }, cause);
 	}
 
 	public tabOut(backward: boolean): void {

@@ -2,11 +2,11 @@ import {
 	BrnMenuArrow,
 	BrnMenuCheckboxItem,
 	BrnMenuCheckboxItemIndicator,
-	BrnMenuContent,
 	BrnMenuGroup,
 	BrnMenuGroupLabel,
 	BrnMenuItem,
 	BrnMenuItemShortcut,
+	BrnMenuPopup,
 	BrnMenuPortal,
 	BrnMenuRadioGroup,
 	BrnMenuRadioItem,
@@ -20,6 +20,7 @@ import { BrnContextMenuTrigger } from './lib/brn-context-menu-trigger';
 
 export { BrnContextMenu, type BrnContextMenuPointerFocus } from './lib/brn-context-menu';
 export { BrnContextMenuTrigger } from './lib/brn-context-menu-trigger';
+export type { BrnContextMenuEvent, BrnContextMenuOpening } from './lib/model/brn-context-menu-guard';
 
 export const BrnContextMenuImports = [
 	BrnContextMenu,
@@ -27,7 +28,7 @@ export const BrnContextMenuImports = [
 	BrnSubmenu,
 	BrnSubmenuTrigger,
 	BrnMenuPortal,
-	BrnMenuContent,
+	BrnMenuPopup,
 	BrnMenuArrow,
 	BrnMenuItem,
 	BrnMenuItemShortcut,

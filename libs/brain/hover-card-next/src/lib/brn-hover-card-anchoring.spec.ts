@@ -10,7 +10,7 @@ import { BrnHoverCardImports } from '../index';
 		<div [attr.dir]="dir()">
 			<div brnHoverCard [open]="true" [side]="side()" sideCollision="none" alignCollision="none">
 				<a brnHoverCardTrigger href="#" style="position: fixed; top: 300px; left: 400px">Trigger</a>
-				<div brnHoverCardContent *brnHoverCardPortal data-testid="card">
+				<div brnHoverCardPopup *brnHoverCardPortal data-testid="card">
 					<div brnHoverCardViewport>
 						<span *brnHoverCardViewportContent style="display: block; width: 120px; height: 40px">Content</span>
 					</div>

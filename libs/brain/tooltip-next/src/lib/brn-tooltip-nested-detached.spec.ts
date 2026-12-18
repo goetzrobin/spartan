@@ -18,11 +18,11 @@ import { BrnTooltipImports, createBrnTooltipHandle, provideBrnTooltipConfig } fr
 			<span data-testid="area">Row</span>
 			<span brnTooltip>
 				<button brnTooltipTrigger delay="0" data-testid="inner">Inner</button>
-				<span brnTooltipContent *brnTooltipPortal data-testid="inner-content">Inner tooltip</span>
+				<span brnTooltipPopup *brnTooltipPortal data-testid="inner-content">Inner tooltip</span>
 			</span>
 		</div>
 		<span brnTooltip [handle]="row">
-			<span brnTooltipContent *brnTooltipPortal="let tip; handle: row" data-testid="outer-content">
+			<span brnTooltipPopup *brnTooltipPortal="let tip; handle: row" data-testid="outer-content">
 				{{ tip.payload }} tooltip
 			</span>
 		</span>
@@ -46,10 +46,10 @@ class DetachedHost {
 				Outer
 				<span brnTooltip>
 					<div brnTooltipTrigger [delay]="innerDelay()" data-testid="inner" style="display: inline-block">Inner</div>
-					<span brnTooltipContent *brnTooltipPortal data-testid="inner-content">Inner tooltip</span>
+					<span brnTooltipPopup *brnTooltipPortal data-testid="inner-content">Inner tooltip</span>
 				</span>
 			</span>
-			<span brnTooltipContent *brnTooltipPortal data-testid="outer-content">Outer tooltip</span>
+			<span brnTooltipPopup *brnTooltipPortal data-testid="outer-content">Outer tooltip</span>
 		</span>
 	`,
 })

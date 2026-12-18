@@ -71,7 +71,7 @@ class InvalidPointerFocusHost {}
 			<div brnContextMenuTrigger data-testid="toolbar" style="height: 60px">
 				<button data-testid="bold">Bold</button>
 			</div>
-			<div brnMenuContent *brnMenuPortal data-testid="menu" style="background: white">
+			<div brnMenuPopup *brnMenuPortal data-testid="menu" style="background: white">
 				<button brnMenuItem data-testid="cut">Cut</button>
 				<button brnMenuItem data-testid="copy">Copy</button>
 			</div>
@@ -170,6 +170,95 @@ describe('BrnContextMenu focus', () => {
 		await settle(fixture);
 		expect(find('menu')).toBeNull();
 		expect(document.activeElement).toBe(document.body);
+	});
+
+	function rightClickThroughBackdrop(id: string): void {
+		const backdrop = document.querySelector('[data-brn-popover-backdrop]');
+		if (backdrop === null) throw new Error('no backdrop over the page');
+		const box = get(id).getBoundingClientRect();
+		contextMenuAt(backdrop, box.left + 20, box.top + box.height / 2);
+	}
+
+	it('returns focus to the area a second right-click opened it from [ngctx-18]', async () => {
+		await openWithMouse('area');
+		rightClickThroughBackdrop('other-area');
+		await settle(fixture);
+		expect(get('menu').contains(document.activeElement)).toBe(true);
+		await userEvent.keyboard('{Escape}');
+		await settle(fixture);
+		expect(find('menu')).toBeNull();
+		expect(document.activeElement).toBe(get('other-area'));
+	});
+
+	it('returns no focus to the first area after a right-click on one that cannot take focus [ngctx-19]', async () => {
+		await openWithMouse('area');
+		rightClickThroughBackdrop('plain-area');
+		await settle(fixture);
+		expect(get('menu').contains(document.activeElement)).toBe(true);
+		await userEvent.click(get('copy'));
+		await settle(fixture);
+		expect(find('menu')).toBeNull();
+		expect(document.activeElement).toBe(document.body);
+	});
+
+	async function realRightClickThroughBackdrop(id: string): Promise<void> {
+		const backdrop = document.querySelector('[data-brn-popover-backdrop]');
+		if (backdrop === null) throw new Error('no backdrop over the page');
+		const area = get(id).getBoundingClientRect();
+		const box = backdrop.getBoundingClientRect();
+		await userEvent.click(backdrop, {
+			button: 'right',
+			position: { x: area.left + 20 - box.left, y: area.top + area.height / 2 - box.top },
+		});
+	}
+
+	it('returns focus to the area a second real right-click opened it from [ngctx-18]', async () => {
+		await openWithMouse('area');
+		await realRightClickThroughBackdrop('other-area');
+		await settle(fixture);
+		expect(get('menu').hasAttribute('data-open')).toBe(true);
+		expect(get('menu').contains(document.activeElement)).toBe(true);
+		await userEvent.keyboard('{Escape}');
+		await settle(fixture);
+		expect(find('menu')).toBeNull();
+		expect(document.activeElement).toBe(get('other-area'));
+	});
+
+	it('returns no focus to the first area after a real right-click on one that cannot take focus [ngctx-19]', async () => {
+		await openWithMouse('area');
+		await realRightClickThroughBackdrop('plain-area');
+		await settle(fixture);
+		expect(get('menu').hasAttribute('data-open')).toBe(true);
+		expect(get('menu').contains(document.activeElement)).toBe(true);
+		await userEvent.click(get('copy'));
+		await settle(fixture);
+		expect(find('menu')).toBeNull();
+		expect(document.activeElement).toBe(document.body);
+	});
+
+	it('keeps focus on the first item after a second real right-click when pointerInitialFocus is first-item', async () => {
+		fixture.componentInstance.pointerFocus.set('first-item');
+		await settle(fixture);
+		await openWithMouse('area');
+		expect(document.activeElement).toBe(get('cut'));
+		await realRightClickThroughBackdrop('other-area');
+		await settle(fixture);
+		expect(get('menu').hasAttribute('data-open')).toBe(true);
+		expect(document.activeElement).toBe(get('cut'));
+		await userEvent.keyboard('{Escape}');
+		await settle(fixture);
+		expect(document.activeElement).toBe(get('other-area'));
+	});
+
+	it('returns focus to the area a long press opened it from [ngctx-21]', async () => {
+		get('elsewhere').focus();
+		touchStart(get('area'), 50, 30);
+		await settle(fixture, 600);
+		expect(get('menu').hasAttribute('data-open')).toBe(true);
+		await userEvent.keyboard('{Escape}');
+		await settle(fixture);
+		expect(find('menu')).toBeNull();
+		expect(document.activeElement).toBe(get('area'));
 	});
 
 	it('leaves focus alone when finalFocus is false [ngctx-22]', async () => {

@@ -15,7 +15,7 @@ import { brnFocusStaysInside } from '@spartan-ng/brain/core';
 import {
 	type BrnHoverVia,
 	brnInlinePopup,
-	brnMilliseconds,
+	brnOptionalMilliseconds,
 	BrnPopover,
 	type BrnPopoverHandle,
 	BrnPopoverIds,
@@ -26,7 +26,7 @@ import {
 	brnUnregister,
 	toBrnTriggerId,
 } from '@spartan-ng/brain/popover-next';
-import { injectBrnHoverCardConfig } from './brn-hover-card-config';
+import { injectBrnHoverCardSettings } from './brn-hover-card-config';
 
 @Directive({
 	selector: '[brnHoverCardTrigger]',
@@ -44,14 +44,14 @@ import { injectBrnHoverCardConfig } from './brn-hover-card-config';
 })
 export class BrnHoverCardTrigger<Payload = unknown> implements OnChanges, OnInit, OnDestroy {
 	public readonly id = input<string | undefined>(undefined);
-	private readonly _config = injectBrnHoverCardConfig();
 	public readonly disabled = input<boolean, unknown>(false, { transform: booleanAttribute });
-	public readonly delay = input<number, unknown>(this._config.delay, {
-		transform: brnMilliseconds('delay', this._config.delay),
+	public readonly delay = input<number | undefined, unknown>(undefined, {
+		transform: brnOptionalMilliseconds('delay'),
 	});
-	public readonly closeDelay = input<number, unknown>(this._config.closeDelay, {
-		transform: brnMilliseconds('closeDelay', this._config.closeDelay),
+	public readonly closeDelay = input<number | undefined, unknown>(undefined, {
+		transform: brnOptionalMilliseconds('closeDelay'),
 	});
+	public readonly settings = injectBrnHoverCardSettings(this);
 	public readonly handle = input<BrnPopoverHandle<Payload> | undefined>(undefined);
 	public readonly payload = input<Payload | undefined>(undefined);
 
@@ -67,7 +67,7 @@ export class BrnHoverCardTrigger<Payload = unknown> implements OnChanges, OnInit
 		element: this._element,
 		disabled: () => this.disabled(),
 		payload: () => this.payload(),
-		closeDelay: () => this.closeDelay(),
+		closeDelay: () => this.settings.closeDelay(),
 		press: (): BrnTriggerPress => 'toggles',
 	};
 
@@ -131,7 +131,7 @@ export class BrnHoverCardTrigger<Payload = unknown> implements OnChanges, OnInit
 		const owner = this._owner();
 		if (trigger !== null && owner !== null && this._active()) {
 			queueMicrotask(() => {
-				if (!owner.triggers().has(trigger)) owner.target()?.send({ type: 'owner-gone', trigger });
+				if (!owner.triggers().has(trigger)) owner.target()?.send({ type: 'owner-gone', trigger }, null);
 			});
 		}
 		brnUnregister(this._registration());
@@ -147,7 +147,7 @@ export class BrnHoverCardTrigger<Payload = unknown> implements OnChanges, OnInit
 		const trigger = this._registered();
 		if (trigger === null || event.pointerType !== 'mouse') return;
 		this._aim(event);
-		this._popover()?.hover.triggerMoved(trigger, this.delay());
+		this._popover()?.hover.triggerMoved(trigger, this.settings.delay());
 	}
 
 	protected onPointerLeave(event: PointerEvent): void {
@@ -194,6 +194,7 @@ export class BrnHoverCardTrigger<Payload = unknown> implements OnChanges, OnInit
 
 	private _enter(via: BrnHoverVia): void {
 		const trigger = this._registered();
-		if (trigger !== null && !this.disabled()) this._popover()?.hover.triggerEntered(trigger, this.delay(), via, false);
+		if (trigger !== null && !this.disabled())
+			this._popover()?.hover.triggerEntered(trigger, this.settings.delay(), via, false);
 	}
 }

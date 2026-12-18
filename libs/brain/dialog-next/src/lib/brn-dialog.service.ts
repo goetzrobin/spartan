@@ -26,7 +26,7 @@ import {
 	type BrnPopoverContainer,
 } from '@spartan-ng/brain/popover-next';
 import { type Observable, Subject } from 'rxjs';
-import { BrnDialog, BrnDialogContent, BrnDialogPortal } from './brn-dialog';
+import { BrnDialog, BrnDialogPopup, BrnDialogPortal } from './brn-dialog';
 import { type BrnDialogRole, brnDialogConfigOf } from './brn-dialog-config';
 import { BRN_DIALOG_CONTEXT, type BrnDialogContext, BrnDialogRef } from './brn-dialog-ref';
 import { brnDialogTemplateInjector } from './brn-dialog-template-injector';
@@ -47,7 +47,7 @@ export interface BrnDialogServiceOptions<Context = unknown> {
 	disablePointerDismissal?: boolean;
 	closeOnEscape?: boolean;
 	closeOnNavigation?: boolean;
-	role?: BrnDialogRole;
+	dialogRole?: BrnDialogRole;
 	contentClass?: string;
 	container?: BrnPopoverContainer;
 	providers?: Provider[];
@@ -62,7 +62,7 @@ export interface BrnDialogHostData {
 	finalFocus: BrnFinalFocus;
 	closeOnEscape: boolean;
 	disablePointerDismissal: boolean;
-	role: BrnDialogRole;
+	dialogRole: BrnDialogRole;
 	container: BrnPopoverContainer;
 	options: BrnDialogServiceOptions;
 }
@@ -101,7 +101,7 @@ export class BrnDialogOutlet {
 
 @Component({
 	selector: 'brn-dialog-host',
-	imports: [BrnDialog, BrnDialogPortal, BrnDialogContent, BrnDialogOutlet],
+	imports: [BrnDialog, BrnDialogPortal, BrnDialogPopup, BrnDialogOutlet],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
 		<div
@@ -112,11 +112,11 @@ export class BrnDialogOutlet {
 			[initialFocus]="_data.options.initialFocus ?? true"
 			[disablePointerDismissal]="_data.disablePointerDismissal"
 			[closeOnEscape]="_data.closeOnEscape"
-			[dialogRole]="_data.role"
+			[dialogRole]="_data.dialogRole"
 			(openChange)="$event || _data.ref.close()"
 			(openChangeComplete)="$event || _data.ref.finish()"
 		>
-			<div brnDialogContent *brnDialogPortal="let ctx; container: _data.container" [class]="_data.options.contentClass">
+			<div brnDialogPopup *brnDialogPortal="let ctx; container: _data.container" [class]="_data.options.contentClass">
 				<ng-container brnDialogOutlet />
 			</div>
 		</div>
@@ -195,7 +195,7 @@ export class BrnDialogService {
 			finalFocus: options.finalFocus ?? this._returnFrom(focused),
 			closeOnEscape: options.closeOnEscape ?? config.closeOnEscape,
 			disablePointerDismissal: options.disablePointerDismissal ?? config.disablePointerDismissal,
-			role: options.role ?? config.role,
+			dialogRole: options.dialogRole ?? config.dialogRole,
 			container: options.container === undefined ? config.container : options.container,
 			options,
 		};

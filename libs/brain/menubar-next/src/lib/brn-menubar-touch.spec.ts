@@ -14,7 +14,7 @@ const MENU = 'display: block; background: white; border: 1px solid black';
 			<div brnMenubarMenu [keepMounted]="keepMounted()">
 				<button brnMenubarTrigger data-testid="file">File</button>
 				<div
-					brnMenuContent
+					brnMenuPopup
 					*brnMenuPortal
 					data-testid="file-menu"
 					style="${MENU}; box-sizing: border-box"
@@ -25,7 +25,7 @@ const MENU = 'display: block; background: white; border: 1px solid black';
 			</div>
 			<div brnMenubarMenu>
 				<button brnMenubarTrigger data-testid="edit">Edit</button>
-				<div brnMenuContent *brnMenuPortal data-testid="edit-menu" style="${MENU}; width: 240px">
+				<div brnMenuPopup *brnMenuPortal data-testid="edit-menu" style="${MENU}; width: 240px">
 					<div brnMenuItem>Copy</div>
 				</div>
 			</div>
@@ -44,7 +44,7 @@ class Host {
 		<button data-testid="outside" style="margin: 200px 0 0 200px">Outside</button>
 		<div brnMenubar>
 			<div brnMenubarMenu [modal]="false" [open]="open()" (openChange)="open.set($event)" [keepMounted]="true">
-				<div brnMenuContent *brnMenuPortal data-testid="triggerless-menu" style="${MENU}">
+				<div brnMenuPopup *brnMenuPortal data-testid="triggerless-menu" style="${MENU}">
 					<div brnMenuItem>Item</div>
 				</div>
 			</div>

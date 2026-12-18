@@ -21,7 +21,7 @@ import { type BrnTooltipChangeDetails, BrnTooltipImports } from '../index';
 			>
 				<button brnTooltipTrigger id="a" [delay]="delay()" payload="Alpha" data-testid="a">A</button>
 				<button brnTooltipTrigger id="b" [delay]="delay()" payload="Beta" data-testid="b">B</button>
-				<span brnTooltipContent *brnTooltipPortal data-testid="content">{{ tip.payload() ?? 'none' }}</span>
+				<span brnTooltipPopup *brnTooltipPortal data-testid="content">{{ tip.payload() ?? 'none' }}</span>
 			</span>
 		</div>
 		<button data-testid="after">After</button>
@@ -55,7 +55,7 @@ class Host {
 	template: `
 		<span brnTooltip [open]="open()" defaultOpen>
 			<button brnTooltipTrigger>Save</button>
-			<span brnTooltipContent *brnTooltipPortal data-testid="content">Save the file</span>
+			<span brnTooltipPopup *brnTooltipPortal data-testid="content">Save the file</span>
 		</span>
 	`,
 })

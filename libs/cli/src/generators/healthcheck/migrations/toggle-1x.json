@@ -60,9 +60,9 @@
 			"kind": "attribute",
 			"lib": "both",
 			"from": "data-state=\"on\" or \"off\"",
-			"to": "data-state=\"on\" or \"off\", and data-pressed while pressed",
+			"to": "data-pressed while pressed",
 			"by": "nothing",
-			"note": "data-state stays. data-pressed is added, as in Base UI."
+			"note": "data-pressed is added, as in Base UI. data-state is removed, see the data-state row."
 		},
 		{
 			"id": "disabled-attribute-values",
@@ -78,7 +78,7 @@
 			"kind": "input",
 			"lib": "both",
 			"from": "id = input<string>(generated)",
-			"to": "id = input<string | null>(null); toggleId() is the id in use",
+			"to": "id = input<string | undefined>(undefined); toggleId() is the id in use",
 			"by": "agent",
 			"note": "The input no longer holds the generated id.",
 			"step": "Code that read toggle.id() for the element id reads toggle.toggleId() instead."
@@ -109,6 +109,16 @@
 			"to": "disabled takes unknown and is read with booleanAttribute",
 			"by": "nothing",
 			"note": "The library no longer imports @angular/cdk."
+		},
+		{
+			"id": "data-state",
+			"kind": "attribute",
+			"lib": "both",
+			"from": "data-state=\"on\" or \"off\"",
+			"to": "no data-state: data-pressed is present (empty) while pressed, and absent otherwise",
+			"by": "agent",
+			"note": "As Base UI. aria-pressed follows the state as well.",
+			"step": "Replace [data-state=on] with [data-pressed] and [data-state=off] with :not([data-pressed]) (Tailwind: data-pressed: or aria-pressed:)."
 		}
 	]
 }

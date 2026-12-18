@@ -6,6 +6,7 @@ import type {
 	BrnInputSource,
 	BrnPendingOpen,
 	BrnPopoverOwner,
+	BrnPressAction,
 	BrnPressInput,
 	BrnTriggerGesture,
 	BrnTriggerId,
@@ -29,14 +30,14 @@ export function brnWithoutRequestFrom<State extends { readonly openRequested: Br
 	return brnWithoutRequest(state);
 }
 
-export function brnPressGesture(input: BrnPressInput): BrnTriggerGesture {
-	return { kind: 'press', input };
+export function brnPressGesture(input: BrnPressInput, action: BrnPressAction): BrnTriggerGesture {
+	return { kind: 'press', input, action };
 }
 
 export const BRN_BY_REQUEST: BrnCloseBy = { kind: 'request', press: null };
 
-export function brnPressSource(input: BrnPressInput): BrnInputSource {
-	return { kind: 'trigger', gesture: brnPressGesture(input) };
+export function brnPressSource(input: BrnPressInput, action: BrnPressAction): BrnInputSource {
+	return { kind: 'trigger', gesture: brnPressGesture(input, action) };
 }
 
 function pressByTouch(input: BrnPressInput): boolean {
@@ -96,8 +97,8 @@ export function brnAreaOwner(input: BrnPressInput): BrnPopoverOwner {
 	return { kind: 'area', trigger: null, input };
 }
 
-export function brnPressOwner(trigger: BrnTriggerId, input: BrnPressInput): BrnPopoverOwner {
-	return { kind: 'trigger', trigger, gesture: brnPressGesture(input) };
+export function brnPressOwner(trigger: BrnTriggerId, input: BrnPressInput, action: BrnPressAction): BrnPopoverOwner {
+	return { kind: 'trigger', trigger, gesture: brnPressGesture(input, action) };
 }
 
 export function brnHoverOwner(pending: BrnPendingOpen): BrnPopoverOwner {

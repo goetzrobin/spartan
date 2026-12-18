@@ -8,7 +8,6 @@ import { injectBrnProgress } from './brn-progress-token';
 		'[attr.data-indeterminate]': '_progress.attributes().indeterminate',
 		'[attr.data-progressing]': '_progress.attributes().progressing',
 		'[attr.data-complete]': '_progress.attributes().complete',
-		'[attr.data-state]': '_progress.state()',
 		'[attr.data-value]': '_progress.valueNow()',
 		'[attr.data-max]': '_progress.max()',
 		'[style.inset-inline-start]': '_progress.indicatorStyle().insetInlineStart',

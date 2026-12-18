@@ -11,6 +11,7 @@ function context(overrides: Partial<BrnPopoverContext> = {}): BrnPopoverContext 
 		controlled: false,
 		triggerId: null,
 		modal: false,
+		modalScrollLock: 'cover-on-touch',
 		closePart: false,
 		keepMounted: false,
 		scrollBehavior: 'reposition',
@@ -80,7 +81,7 @@ describe('BrnPopover model, hover', () => {
 	});
 
 	it('ignores hover on a popover that a press opened', () => {
-		const press: BrnPopoverEvent = { type: 'trigger-press', trigger: T1, input: 'mouse' };
+		const press: BrnPopoverEvent = { type: 'trigger-press', trigger: T1, input: 'mouse', action: 'activate' };
 		const { state, steps } = run([press, leave, closeTimer]);
 		expect(commandsOf(steps[1]).map((command) => command.type)).not.toContain('start-timer');
 		expect(state.kind).toBe('open');
@@ -259,7 +260,7 @@ describe('BrnPopover model, hover on a popup that no hover opened', () => {
 	});
 
 	it('a press-opened popup still ignores the pointer leaving its trigger', () => {
-		const press: BrnPopoverEvent = { type: 'trigger-press', trigger: T1, input: 'mouse' };
+		const press: BrnPopoverEvent = { type: 'trigger-press', trigger: T1, input: 'mouse', action: 'activate' };
 		expect(run([press, leaveTrigger, closeTimer]).state.kind).toBe('open');
 	});
 

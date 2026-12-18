@@ -95,9 +95,9 @@
 			"kind": "attribute",
 			"lib": "both",
 			"from": "data-state, data-value, data-max",
-			"to": "data-state, data-value, data-max",
+			"to": "data-value, data-max",
 			"by": "nothing",
-			"note": "Kept on the root and the indicator. Every part also has Base UI's data-indeterminate, data-progressing or data-complete. data-value is the clamped value."
+			"note": "Kept on the root and the indicator; data-state is removed, see the data-state row. Every part also has Base UI's data-indeterminate, data-progressing or data-complete. data-value is the clamped value."
 		},
 		{
 			"id": "aria-labelledby",
@@ -116,6 +116,16 @@
 			"to": "injectBrnProgress(): BrnProgressRef",
 			"by": "notice",
 			"note": "Returns the interface the parts read (progressId, status, attributes, state, percentage, valueNow, max, formattedValue) and throws a descriptive error outside a progress. state, percentage and max keep their 1.x meaning; inject BrnProgress itself for the inputs."
+		},
+		{
+			"id": "data-state",
+			"kind": "attribute",
+			"lib": "both",
+			"from": "data-state=\"indeterminate\", \"loading\" or \"complete\" on the root and the indicator",
+			"to": "no data-state: data-indeterminate, data-progressing or data-complete is present (empty)",
+			"by": "agent",
+			"note": "As Base UI. data-value and data-max stay.",
+			"step": "Replace [data-state=indeterminate] with [data-indeterminate], [data-state=loading] with [data-progressing] and [data-state=complete] with [data-complete]."
 		}
 	]
 }

@@ -55,7 +55,8 @@ A PR that raises a ratchet baseline is a HIGH finding. Baselines only come down.
 
 - **Names.** `inject…` only for functions that call `inject()`; `provide…` for providers; `create…` for
   plain objects. Public names carry `Brn` or `Hlm`. "Portal" is the structural directive (`*brnPopoverPortal`),
-  "content" is the visible box (`brnPopoverContent`), in brain and helm alike.
+  the visible box is "Popup" in brain (`brnPopoverPopup`; "Panel" for accordion, collapsible and tabs), as
+  Base UI, and "Content" in helm (`hlmPopoverContent`), as shadcn.
 - **State.** In rewritten (`*-next`) code, state lives in one union value. A pure transition takes an event
   and returns the next state and a list of commands; a runner carries the commands out. Settings are inputs,
   never written by the component. Controlled values are an input plus an output plus a `default…` input.

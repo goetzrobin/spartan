@@ -50,7 +50,9 @@ async function validateAttributes(shouldBeChecked: boolean, opts?: Options): Pro
 	expect(containerElement).toHaveAttribute('id', 'switchId-switch');
 	expect(containerElement).not.toHaveAttribute('name');
 	for (const element of [switchElement, containerElement]) {
-		expect(element).toHaveAttribute('data-state', shouldBeChecked ? 'checked' : 'unchecked');
+		expect(element.getAttribute('data-checked')).toBe(present(shouldBeChecked));
+		expect(element.getAttribute('data-unchecked')).toBe(present(!shouldBeChecked));
+		expect(element).not.toHaveAttribute('data-state');
 		expect(element.getAttribute('data-disabled')).toBe(present(opts?.disabled));
 		expect(element.getAttribute('data-focused')).toBe(present(opts?.focus));
 		expect(element.getAttribute('data-focus-visible')).toBe(present(opts?.focusVisible));
@@ -197,7 +199,7 @@ describe('BrnSwitch, 1.x brn-switch.spec', () => {
 		});
 	});
 
-	describe('thumb data-state', () => {
+	describe('thumb data-checked and data-unchecked', () => {
 		const renderThumb = (checked: boolean) =>
 			render(
 				`<brn-switch [checked]="${checked}" aria-label="switch"><brn-switch-thumb data-testid="thumb" /></brn-switch>`,
@@ -206,12 +208,14 @@ describe('BrnSwitch, 1.x brn-switch.spec', () => {
 
 		it('is unchecked by default [old-sw-28]', async () => {
 			await renderThumb(false);
-			expect(screen.getByTestId('thumb')).toHaveAttribute('data-state', 'unchecked');
+			expect(screen.getByTestId('thumb')).toHaveAttribute('data-unchecked', '');
+			expect(screen.getByTestId('thumb')).not.toHaveAttribute('data-checked');
 		});
 
 		it('reflects the checked state [old-sw-29]', async () => {
 			await renderThumb(true);
-			expect(screen.getByTestId('thumb')).toHaveAttribute('data-state', 'checked');
+			expect(screen.getByTestId('thumb')).toHaveAttribute('data-checked', '');
+			expect(screen.getByTestId('thumb')).not.toHaveAttribute('data-unchecked');
 		});
 	});
 });

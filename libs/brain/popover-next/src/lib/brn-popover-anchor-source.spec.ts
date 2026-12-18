@@ -23,7 +23,7 @@ class Anchored implements BrnPopoverAnchorSource {
 		<div style="display: flex; justify-content: space-between; padding: 40px">
 			<div brnTestAnchored [source]="sourceOn() ? source : null" [anchor]="inputOn() ? given : null">
 				<button brnPopoverTrigger id="trigger">Open</button>
-				<div brnPopoverContent *brnPopoverPortal data-testid="content" style="width: 80px">Popup</div>
+				<div brnPopoverPopup *brnPopoverPortal data-testid="content" style="width: 80px">Popup</div>
 			</div>
 			<div #given id="given" style="width: 60px; height: 30px; margin-top: 120px">Given</div>
 			<div #source id="source" style="width: 60px; height: 30px; margin-top: 240px">Source</div>

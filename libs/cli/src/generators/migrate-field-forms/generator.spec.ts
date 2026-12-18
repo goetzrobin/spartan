@@ -95,6 +95,28 @@ describe('migrate-field-forms generator', () => {
 		expect(readJson(tree, 'components.json').appliedMigrations).toEqual(['field-forms']);
 	});
 
+	it('moves the 1.x textarea and reports the one it has to leave', async () => {
+		const left = 'apps/app/src/app/message.directive.ts';
+		const hosted = `import { BrnTextarea } from '@spartan-ng/brain/textarea';\n@Directive({ hostDirectives: [{ directive: BrnTextarea, inputs: ['id'] }] })\nexport class Message {}\n`;
+		tree.write(
+			COMPONENT,
+			`import { HlmTextareaImports } from '@spartan-ng/helm/textarea';\nexport const a = HlmTextareaImports;\n`,
+		);
+		tree.write(left, hosted);
+
+		await migrateFieldFormsGenerator(tree, { skipFormat: true });
+
+		expect(tree.read(COMPONENT, 'utf-8')).toBe(
+			`import { HlmTextareaImports } from '@spartan-ng/helm/textarea-next';\nexport const a = HlmTextareaImports;\n`,
+		);
+		expect(tree.read(left, 'utf-8')).toBe(hosted);
+		expect(warn.mock.calls.map((call) => call[0])).toEqual([
+			expect.stringContaining(`${left}:1 import from`),
+			expect.stringMatching(/:2 hostDirectives entry of BrnTextarea.*\[textarea-1x:host-directive-inputs\]/),
+		]);
+		expect(tree.exists('components.json')).toBe(false);
+	});
+
 	it('writes it once: a second run changes nothing', async () => {
 		tree.write(COMPONENT, ONE_X);
 		tree.write(APP_CONFIG, CONFIG);

@@ -13,13 +13,13 @@ const MENU = 'display: block; min-width: 140px; background: white; border: 1px s
 		<div brnMenubar data-testid="bar" style="display: flex; gap: 8px; width: max-content; margin: 60px 200px">
 			<div brnMenubarMenu>
 				<button brnMenubarTrigger data-testid="file">File</button>
-				<div brnMenuContent *brnMenuPortal data-testid="file-menu" style="${MENU}">
+				<div brnMenuPopup *brnMenuPortal data-testid="file-menu" style="${MENU}">
 					<div brnMenuItem>Open</div>
 				</div>
 			</div>
 			<div brnMenubarMenu>
 				<button brnMenubarTrigger data-testid="edit">Edit</button>
-				<div brnMenuContent *brnMenuPortal data-testid="edit-menu" style="${MENU}">
+				<div brnMenuPopup *brnMenuPortal data-testid="edit-menu" style="${MENU}">
 					<div brnMenuItem>Undo</div>
 				</div>
 			</div>

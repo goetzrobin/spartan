@@ -12,12 +12,12 @@ import { backdrops, brnDialogChangeDetectionModes, find, get, settle } from './b
 	template: `
 		<div brnDialog [open]="open()" (openChangeDetails)="change($event)">
 			<button brnDialogTrigger data-testid="trigger">Tweet</button>
-			<div brnDialogContent *brnDialogPortal data-testid="dialog" style="position: fixed; top: 100px; left: 100px">
+			<div brnDialogPopup *brnDialogPortal data-testid="dialog" style="position: fixed; top: 100px; left: 100px">
 				<textarea data-testid="textarea" (input)="value.set(textarea.value)" #textarea></textarea>
 			</div>
 			<div brnDialog dialogRole="alertdialog" [open]="confirmationOpen()" (openChange)="confirmationOpen.set($event)">
 				<div
-					brnDialogContent
+					brnDialogPopup
 					*brnDialogPortal
 					data-testid="confirmation"
 					style="position: fixed; top: 300px; left: 100px"

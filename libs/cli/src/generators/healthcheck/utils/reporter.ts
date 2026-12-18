@@ -31,13 +31,16 @@ export function jsonReport(reports: readonly HealthcheckReport[], fixed: Readonl
 	}));
 }
 
+/** The start of a detail line, below the text of its issue. */
+const DETAIL_LINE = '\n\t\t ';
+
 export function printReport(report: HealthcheckReport): void {
 	logger.log(`${getStatus(report.status)} ${report.name}`);
 
 	// if this was a failure log the instructions
 	if (report.status === HealthcheckStatus.Failure) {
 		for (const issue of report.issues) {
-			logger.log(`\t\t ${getSeverity(issue.severity)} ${issue.details}`);
+			logger.log(`\t\t ${getSeverity(issue.severity)} ${issue.details.replaceAll('\n', DETAIL_LINE)}`);
 		}
 	}
 

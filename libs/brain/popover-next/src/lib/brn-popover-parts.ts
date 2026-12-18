@@ -1,28 +1,29 @@
 import {
+	booleanAttribute,
+	computed,
 	Directive,
 	ElementRef,
 	HostAttributeToken,
+	inject,
+	input,
 	NgZone,
 	type OnDestroy,
 	type OnInit,
-	booleanAttribute,
-	computed,
-	inject,
-	input,
 } from '@angular/core';
+import { brnOptional, type BrnUnset } from '@spartan-ng/brain/core';
 import { brnKeepFocusInside } from './brn-popover-focus-keeper';
 import { BrnPopoverIds } from './brn-popover-ids';
-import { injectBrnPopoverContentInstantRule } from './brn-popover-instant-rule';
+import { injectBrnPopoverPopupInstantRule } from './brn-popover-instant-rule';
 import { injectBrnPopoverParent } from './brn-popover-parent';
-import { BrnPopoverPopup } from './brn-popover-popup';
+import { BrnPopoverPopupBase } from './brn-popover-popup-base';
 import { injectBrnPopoverPositionerClass } from './brn-popover-positioner-class';
 import { brnTabbables } from './brn-popover-tabbables';
 import { brnPopoverInstant, brnPopoverLabelledBy } from './model/brn-popover-derived';
 
 @Directive({
-	selector: '[brnPopoverContent]',
-	exportAs: 'brnPopoverContent',
-	hostDirectives: [BrnPopoverPopup],
+	selector: '[brnPopoverPopup]',
+	exportAs: 'brnPopoverPopup',
+	hostDirectives: [BrnPopoverPopupBase],
 	host: {
 		role: 'dialog',
 		tabindex: '-1',
@@ -30,16 +31,16 @@ import { brnPopoverInstant, brnPopoverLabelledBy } from './model/brn-popover-der
 		'[id]': '_popover.contentId()',
 		'[attr.aria-labelledby]': '_labelledBy()',
 		'[attr.aria-describedby]': '_describedBy()',
-		'[attr.aria-modal]': '_popover.modal() === true ? "true" : null',
+		'[attr.aria-modal]': '_popover.activeModal() === true ? "true" : null',
 		'[attr.data-instant]': '_instant()',
 		'(keydown)': 'onKeyDown($event)',
 		'(pointerenter)': 'onPointerEnter($event)',
 		'(pointerleave)': 'onPointerLeave($event)',
-		'(pointerdown)': 'onPointerDown()',
+		'(pointerdown)': 'onPointerDown($event)',
 	},
 })
-export class BrnPopoverContent implements OnDestroy {
-	protected readonly _popover = injectBrnPopoverParent('brnPopoverContent');
+export class BrnPopoverPopup implements OnDestroy {
+	protected readonly _popover = injectBrnPopoverParent('brnPopoverPopup');
 	private readonly _element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 	public readonly id = input<string | undefined>(undefined);
 	public readonly positionerClass = input<string>(injectBrnPopoverPositionerClass());
@@ -55,17 +56,17 @@ export class BrnPopoverContent implements OnDestroy {
 					brnKeepFocusInside(
 						this._element,
 						() => this._popover.isOpen(),
-						() => this._popover.modal() !== false,
+						() => this._popover.activeModal() !== false,
 					),
 				);
 
-	public readonly ariaDescribedby = input<string | null>(
-		inject(new HostAttributeToken('aria-describedby'), { optional: true }),
-		{ alias: 'aria-describedby' },
+	public readonly ariaDescribedby = input<string | undefined, BrnUnset<string>>(
+		inject(new HostAttributeToken('aria-describedby'), { optional: true }) ?? undefined,
+		{ alias: 'aria-describedby', transform: brnOptional },
 	);
 	protected readonly _describedBy = computed(() => this.ariaDescribedby() ?? this._popover.parts.descriptionId());
 
-	private readonly _rule = injectBrnPopoverContentInstantRule();
+	private readonly _rule = injectBrnPopoverPopupInstantRule();
 	protected readonly _instant = computed(() => brnPopoverInstant(this._popover.api.state(), this._rule));
 
 	protected readonly _labelledBy = computed(() =>
@@ -81,8 +82,8 @@ export class BrnPopoverContent implements OnDestroy {
 		if (event.pointerType === 'mouse') this._popover.hover.popupEntered();
 	}
 
-	protected onPointerDown(): void {
-		this._popover.send({ type: 'popup-press' });
+	protected onPointerDown(event: PointerEvent): void {
+		this._popover.send({ type: 'popup-press' }, event);
 	}
 
 	protected onPointerLeave(event: PointerEvent): void {
@@ -109,7 +110,7 @@ export class BrnPopoverContent implements OnDestroy {
 		'[attr.disabled]': '_native && disabled() ? "" : null',
 		'[attr.aria-disabled]': 'disabled() ? "true" : null',
 		'[attr.data-disabled]': 'disabled() ? "" : null',
-		'(click)': 'close()',
+		'(click)': 'close($event)',
 	},
 })
 export class BrnPopoverClose implements OnInit, OnDestroy {
@@ -127,9 +128,9 @@ export class BrnPopoverClose implements OnInit, OnDestroy {
 		this._unregister?.();
 	}
 
-	protected close(): void {
+	protected close(event: MouseEvent): void {
 		if (this.disabled()) return;
-		this._popover.send({ type: 'close-press' });
+		this._popover.send({ type: 'close-press' }, event);
 	}
 }
 

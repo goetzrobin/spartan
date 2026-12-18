@@ -10,7 +10,7 @@ import { brnChangeDetectionModes } from './brn-popover-test-modes';
 		<div brnPopover>
 			<button brnPopoverTrigger id="one">One</button>
 			<button brnPopoverTrigger id="two">Two</button>
-			<div brnPopoverContent *brnPopoverPortal="let ctx" data-testid="content">
+			<div brnPopoverPopup *brnPopoverPortal="let ctx" data-testid="content">
 				<span data-testid="text">Content</span>
 			</div>
 		</div>

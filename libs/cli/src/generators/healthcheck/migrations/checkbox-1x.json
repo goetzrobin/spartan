@@ -28,6 +28,15 @@
 			"note": "As Base UI (checked / defaultChecked) and ng-primitives. [(checked)], ngModel, formControl and formField work unchanged. A [checked] bound to undefined is uncontrolled."
 		},
 		{
+			"id": "checked-null",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "checked set to null or undefined turns the checkbox off",
+			"to": "checked set to null or undefined means not set: the checkbox starts from defaultChecked, and later keeps its last value",
+			"by": "notice",
+			"note": "A binding such as options()?.on gives no value while options() is null. Bind false to turn the checkbox off. null from an Angular form, for example after reset(), still turns it off."
+		},
+		{
 			"id": "checked-signal",
 			"kind": "property",
 			"lib": "brain",
@@ -98,7 +107,7 @@
 			"from": "data-touched=\"true\" and data-dirty=\"true\", only with a form control; data-invalid=\"true\"",
 			"to": "data-touched, data-dirty and data-invalid are present (empty), also without a form",
 			"by": "notice",
-			"note": "As Base UI. data-matches-spartan-invalid=\"true\" is unchanged. data-checked, data-unchecked, data-indeterminate, data-readonly, data-required and data-filled are new; data-state is unchanged."
+			"note": "As Base UI. data-matches-spartan-invalid=\"true\" is unchanged. data-checked, data-unchecked, data-indeterminate, data-readonly, data-required and data-filled are new; data-state is removed, see the data-state row."
 		},
 		{
 			"id": "touched-on-blur",
@@ -154,6 +163,16 @@
 			"to": "the indeterminate checkbox shows a minus icon",
 			"by": "notice",
 			"note": "The indicator is a brnCheckboxIndicator inside a presence, mounted only while the checkbox is ticked or mixed, with data-starting-style and data-ending-style for transitions."
+		},
+		{
+			"id": "data-state",
+			"kind": "attribute",
+			"lib": "both",
+			"from": "data-state=\"checked\", \"unchecked\" or \"indeterminate\"",
+			"to": "no data-state: data-checked, data-unchecked or data-indeterminate is present (empty)",
+			"by": "agent",
+			"note": "As Base UI. While indeterminate, neither data-checked nor data-unchecked is present.",
+			"step": "Replace [data-state=checked] with [data-checked], [data-state=unchecked] with [data-unchecked] and [data-state=indeterminate] with [data-indeterminate] (Tailwind: data-checked:, data-unchecked:, data-indeterminate:)."
 		}
 	]
 }

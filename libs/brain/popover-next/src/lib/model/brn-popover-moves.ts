@@ -1,7 +1,7 @@
 import { requestClose, requestDismissOr, type BrnCloseStay } from './brn-popover-close-request';
+import type { BrnPressedControl } from './brn-popover-focus-model';
 import type {
 	BrnFocusScope,
-	BrnOutsidePressed,
 	BrnPopoverChange,
 	BrnPopoverCommand,
 	BrnPopoverContext,
@@ -191,7 +191,16 @@ export function brnTriggerIdInput(state: OpenState, target: BrnTriggerTarget): B
 	}
 }
 
-export function brnOutsidePressFocus(pressed: BrnOutsidePressed): BrnCloseFocus {
+export function brnAnchorPressed(state: OpenState, pressed: BrnPressedControl): BrnPopoverStep {
+	const commands: BrnPopoverCommand[] = [{ type: 'remember-pressed', pressed }];
+	if (state.mode.kind === 'pinned') {
+		const trigger = ownerTrigger(state.owner);
+		commands.push({ type: 'focus', target: 'popup-initial', when: 'lost', trigger, source: ownerSource(state.owner) });
+	}
+	return { state, commands, request: null };
+}
+
+export function brnOutsidePressFocus(pressed: BrnPressedControl): BrnCloseFocus {
 	switch (pressed.kind) {
 		case 'control': {
 			return { target: 'pressed-control', control: pressed.element };

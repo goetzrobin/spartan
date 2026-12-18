@@ -33,7 +33,6 @@ const PENDING = {
 	'libs/brain/field-next/src/lib/brn-field-label.ts NATIVE_MISMATCH': FIELD_LABEL,
 	'libs/brain/field-next/src/lib/brn-field-label.ts NON_NATIVE_MISMATCH': FIELD_LABEL,
 	'libs/cli/src/generators/healthcheck/healthchecks/accordion-2.ts describeAccordionFinding(file, finding)': MAP_ROW,
-	'libs/cli/src/generators/healthcheck/healthchecks/tabs-2.ts describeTabsFinding(file, finding)': MAP_ROW,
 };
 
 // Messages built at runtime, so their text cannot be read here, with where they are checked instead.
@@ -51,10 +50,14 @@ const DYNAMIC = {
 	'libs/cli/src/generators/healthcheck/healthchecks/field-2.ts describeFieldFinding(file, finding)': MAP_ROW,
 	'libs/cli/src/generators/healthcheck/healthchecks/helm-copies.ts text':
 		'describeHelmLibrary gives multi-step merge guidance (needs a decision)',
-	'libs/cli/src/generators/healthcheck/healthchecks/popover-2.ts describePopoverFinding(file, finding)': MAP_ROW,
+	'libs/cli/src/generators/healthcheck/healthchecks/hover-card-2.ts describeFinding(rows, file, finding)':
+		'describeFinding; migration-findings.test.mjs checks the text of every map row',
+	'libs/cli/src/generators/healthcheck/healthchecks/menus-2.ts describeFinding(rows, file, finding)':
+		'describeFinding; migration-findings.test.mjs checks the text of every map row',
+	'libs/cli/src/generators/healthcheck/healthchecks/popover-2.ts describePopoverFinding(file, finding)':
+		'describeFinding; migration-findings.test.mjs checks the text of every map row',
 	'libs/cli/src/generators/healthcheck/healthchecks/resizable-2.ts describeResizableFinding(file, finding)': MAP_ROW,
 	'libs/cli/src/generators/healthcheck/healthchecks/sheet-2.ts describeSheetFinding(file, finding)': MAP_ROW,
-	'libs/cli/src/generators/healthcheck/healthchecks/tabs-2.ts describeTabsWrapper(wrapper)': MAP_ROW,
 	'libs/cli/src/generators/migrate-field-forms/generator.ts report': 'the same findings as the field 2.0 health check',
 	'libs/cli/src/generators/migrate-resizable-sizes/generator.ts report':
 		'the same findings as the resizable 2.0 health check',

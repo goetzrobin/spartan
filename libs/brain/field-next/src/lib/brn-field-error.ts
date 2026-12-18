@@ -15,7 +15,7 @@ import {
 	type SimpleChanges,
 	untracked,
 } from '@angular/core';
-import { BrnIds, brnProgram, type BrnTimeEnded, BrnTimeExecutor } from '@spartan-ng/brain/core';
+import { BrnIds, brnOptional, brnProgram, type BrnTimeEnded, BrnTimeExecutor } from '@spartan-ng/brain/core';
 import { BRN_FIELD_PART_HOST, brnFieldPart } from './brn-field-part';
 import {
 	BRN_FIELD,
@@ -133,7 +133,7 @@ export class BrnFieldError implements OnChanges, OnInit {
 		this._presence.send({ type: 'destroyed' });
 	});
 
-	public readonly id = input<string | null>(null);
+	public readonly id = input<string | undefined, string | null | undefined>(undefined, { transform: brnOptional });
 	public readonly match = input<BrnFieldMatch, unknown>(false, { transform: matchOf });
 	public readonly validator = input<BrnFieldMatch, unknown>(false, { transform: matchOf });
 	public readonly forceShow = input<BrnFieldMatch, unknown>(false, { transform: matchOf });

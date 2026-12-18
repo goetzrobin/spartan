@@ -27,6 +27,7 @@ function host(template: string): Type<unknown> {
 const forms = [
 	{ form: 'span', host: host(`<span hlmPopover ${root}>${body}</span>`), node: 'SPAN' },
 	{ form: 'ng-container', host: host(`<ng-container hlmPopover ${root}>${body}</ng-container>`), node: '#comment' },
+	{ form: 'element', host: host(`<hlm-popover ${root}>${body}</hlm-popover>`), node: 'HLM-POPOVER' },
 ];
 
 interface Host {
@@ -95,7 +96,7 @@ describe.each(forms)('HlmPopover as $form', ({ host, node }) => {
 	});
 });
 
-it('does not match a <hlm-popover> element', () => {
+it('matches a <hlm-popover> element', () => {
 	@Component({
 		imports: [HlmPopoverImports],
 		changeDetection: ChangeDetectionStrategy.OnPush,
@@ -107,6 +108,38 @@ it('does not match a <hlm-popover> element', () => {
 	const fixture = TestBed.createComponent(ElementHost);
 	fixture.detectChanges();
 	const element = fixture.debugElement.query(By.css('hlm-popover'));
-	expect(element.injector.get(HlmPopover, null, { self: true })).toBeNull();
+	expect(element.injector.get(HlmPopover, null, { self: true })).toBeInstanceOf(HlmPopover);
 	fixture.destroy();
+});
+
+it('adds one element for <hlm-popover> and none for an ng-container', () => {
+	const childrenOf = (template: string) => {
+		const fixture = TestBed.createComponent(host(template));
+		fixture.detectChanges();
+		const children = Array.from((fixture.nativeElement as HTMLElement).children, (child) => child.localName);
+		fixture.destroy();
+		return children;
+	};
+	expect(
+		childrenOf(`<ng-container hlmPopover ${root}><button>One</button><button>Two</button></ng-container>`),
+	).toEqual(['button', 'button']);
+	expect(childrenOf(`<hlm-popover ${root}><button>One</button><button>Two</button></hlm-popover>`)).toEqual([
+		'hlm-popover',
+	]);
+});
+
+it('makes two flex items of two children only without the element', () => {
+	const gapOf = (template: string) => {
+		const fixture = TestBed.createComponent(host(`<div style="display: flex; gap: 40px">${template}</div>`));
+		fixture.detectChanges();
+		const [one, two] = fixture.debugElement
+			.queryAll(By.css('button'))
+			.map((button) => (button.nativeElement as HTMLElement).getBoundingClientRect());
+		const gap = Number(two?.left) - Number(one?.right);
+		fixture.destroy();
+		return gap;
+	};
+	const children = '<button>One</button><button>Two</button>';
+	expect(gapOf(`<ng-container hlmPopover ${root}>${children}</ng-container>`)).toBe(40);
+	expect(gapOf(`<hlm-popover ${root}>${children}</hlm-popover>`)).toBe(0);
 });

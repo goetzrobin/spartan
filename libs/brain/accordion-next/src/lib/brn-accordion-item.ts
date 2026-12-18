@@ -21,7 +21,7 @@ import {
 	type BrnCollapsibleTimeCommand,
 	brnCollapsibleTimeEnded,
 } from '@spartan-ng/brain/collapsible-next';
-import { BrnIds, BrnTimeExecutor } from '@spartan-ng/brain/core';
+import { BrnIds, brnOwnEvent, BrnTimeExecutor } from '@spartan-ng/brain/core';
 import {
 	BRN_ACCORDION_CLOSED_PANEL,
 	type BrnAccordionDataState,
@@ -45,7 +45,6 @@ import { brnAccordionPanelEventOf } from './model/brn-accordion-parts';
 	exportAs: 'brnAccordionItem',
 	providers: [provideBrnAccordionItem(BrnAccordionItem)],
 	host: {
-		'[attr.data-state]': 'state()',
 		'[attr.data-open]': 'isOpen() ? "" : null',
 		'[attr.data-closed]': 'isOpen() ? null : ""',
 		'[attr.data-disabled]': 'isDisabled() ? "" : null',
@@ -73,7 +72,6 @@ export class BrnAccordionItem implements BrnAccordionItemRef, OnChanges, OnInit 
 
 	public readonly value = input<unknown>(undefined);
 	public readonly disabled = input<boolean, unknown>(false, { transform: booleanAttribute });
-	public readonly isOpened = input<boolean, unknown>(false, { transform: booleanAttribute });
 
 	public readonly openChange = output<boolean>();
 	public readonly stateChange = output<BrnAccordionDataState>();
@@ -133,7 +131,6 @@ export class BrnAccordionItem implements BrnAccordionItemRef, OnChanges, OnInit 
 			item: this,
 			value: this._value(),
 			disabled: this.disabled(),
-			opened: this.isOpened(),
 		});
 	}
 
@@ -147,17 +144,15 @@ export class BrnAccordionItem implements BrnAccordionItemRef, OnChanges, OnInit 
 				disabled: this.disabled(),
 			});
 		}
-		if (changes.isOpened !== undefined && !changes.isOpened.firstChange) {
-			this.accordion.send({ type: 'item-opened-input-changed', item: this, opened: this.isOpened() });
-		}
 	}
 
-	public open(): void {
-		this.accordion.send({ type: 'item-open-requested', item: this, open: true });
-	}
-
-	public close(): void {
-		this.accordion.send({ type: 'item-open-requested', item: this, open: false });
+	public toggle(): void {
+		this.accordion.send({
+			type: 'item-open-requested',
+			item: this,
+			open: !untracked(() => this.isOpen()),
+			source: brnOwnEvent(),
+		});
 	}
 
 	private _value(): unknown {

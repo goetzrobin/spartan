@@ -10,10 +10,11 @@ import {
 	inject,
 	input,
 } from '@angular/core';
+import { brnBooleanOrTrue } from '@spartan-ng/brain/core';
 import {
 	BRN_POPOVER_FIXED_SIZE,
 	BrnPopoverArrow,
-	BrnPopoverContent,
+	BrnPopoverPopup,
 	BrnPopoverPortal,
 	brnTabbables,
 	provideBrnPopoverFamily,
@@ -36,11 +37,11 @@ export class BrnNavigationMenuPortal {}
 @Directive({
 	selector: '[brnNavigationMenuPopup]',
 	exportAs: 'brnNavigationMenuPopup',
-	providers: [provideBrnPopoverFamily('brnNavigationMenu', 'brnNavigationMenuPopup')],
-	hostDirectives: [{ directive: BrnPopoverContent, inputs: ['id', 'positionerClass'] }],
+	providers: [provideBrnPopoverFamily('brnNavigationMenu')],
+	hostDirectives: [{ directive: BrnPopoverPopup, inputs: ['id', 'positionerClass'] }],
 	host: {
 		'[attr.role]': '"group"',
-		'[attr.data-orientation]': '_menu.orientation()',
+		'[attr.data-orientation]': '_menu.settings.orientation()',
 		'[attr.data-activation-direction]': '_menu.activationDirection()',
 		'[attr.data-instant]': '_menu.instant() ? "" : null',
 		'[style.transition]': '_menu.popover.startingStyle() ? "none" : null',
@@ -86,7 +87,7 @@ export class BrnNavigationMenuPopup {
 	`,
 })
 export class BrnNavigationMenuViewport {
-	public readonly loopFocus = input<boolean, unknown>(true, { transform: booleanAttribute });
+	public readonly loopFocus = input<boolean, unknown>(true, { transform: brnBooleanOrTrue });
 
 	protected readonly _menu = brnNavigationMenuParent(
 		inject(BrnNavigationMenu, { optional: true }),
@@ -206,7 +207,7 @@ export class BrnNavigationMenuArrow {
 	exportAs: 'brnNavigationMenuLink',
 	host: {
 		'[attr.aria-current]': 'active() ? "page" : null',
-		'[attr.data-active]': 'active() ? "true" : null',
+		'[attr.data-active]': 'active() ? "" : null',
 		'[attr.aria-disabled]': 'disabled() ? "true" : null',
 		'[attr.data-disabled]': 'disabled() ? "" : null',
 		'(click)': 'onClick($event)',
@@ -243,6 +244,6 @@ export class BrnNavigationMenuLink {
 			event.preventDefault();
 			return;
 		}
-		if (this.closeOnClick()) this._menu.linkPressed();
+		if (this.closeOnClick()) this._menu.linkPressed(event);
 	}
 }

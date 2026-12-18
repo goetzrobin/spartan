@@ -12,16 +12,16 @@ const ALIGNMENT_PROPERTIES = ['justify-content', 'align-items', 'align-content',
 const STARTING_STYLE = 'data-starting-style';
 const INSTANT = '0s';
 const MIXED_MOTION =
-	'BrnCollapsibleContent: CSS transitions and CSS animations both detected on a collapsible panel. ' +
+	'BrnCollapsiblePanel: CSS transitions and CSS animations both detected on a collapsible panel. ' +
 	'The panel follows only its transitions, so the animation is cut off. ' +
 	'Fix: keep either the `transition` or the `animation` of the panel, not both.';
 export const BRN_COLLAPSIBLE_SECOND_PANEL =
-	'BrnCollapsible: a second content was ignored. A collapsible has one content, and the first element stays its panel. ' +
-	'Fix: remove the second `brnCollapsibleContent` from the collapsible.';
+	'BrnCollapsible: a second panel was ignored. A collapsible has one panel, and the first element stays. ' +
+	'Fix: remove the second `brnCollapsiblePanel` from the collapsible.';
 export const BRN_COLLAPSIBLE_KEPT_MOUNTED =
 	'BrnCollapsiblePresence: unmounting the closed panel is ignored. ' +
-	'Its content sets hiddenUntilFound, which keeps the panel in the DOM so the browser can find its text. ' +
-	'Fix: remove `hiddenUntilFound` from the content to unmount the panel while closed.';
+	'Its panel sets hiddenUntilFound, which keeps it in the DOM so the browser can find its text. ' +
+	'Fix: remove `hiddenUntilFound` from the panel to unmount it while closed.';
 
 function lasts(durations: string): boolean {
 	return durations.split(',').some((duration) => Number.parseFloat(duration) > 0);
@@ -94,7 +94,7 @@ export function brnRehideCollapsiblePanel(element: HTMLElement, startingStyle: b
 	element.setAttribute('hidden', 'until-found');
 }
 
-export function brnObserveCollapsibleContent(element: HTMLElement, destroyRef: DestroyRef, changed: () => void): void {
+export function brnObserveCollapsiblePanel(element: HTMLElement, destroyRef: DestroyRef, changed: () => void): void {
 	if (typeof ResizeObserver === 'undefined' || typeof MutationObserver === 'undefined') return;
 	const sizes = new ResizeObserver(changed);
 	const watch = (): void => {

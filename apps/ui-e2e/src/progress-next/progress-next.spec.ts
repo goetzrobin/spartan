@@ -10,7 +10,15 @@ async function width(locator: Locator): Promise<number> {
 	return bounds.width;
 }
 
-async function expectRange(page: Page, name: RegExp, labelledBy: string, state: string, value: string | null) {
+const STATUS = { loading: 'data-progressing', complete: 'data-complete', indeterminate: 'data-indeterminate' } as const;
+
+async function expectRange(
+	page: Page,
+	name: RegExp,
+	labelledBy: string,
+	state: keyof typeof STATUS,
+	value: string | null,
+) {
 	const bar = page.getByRole('progressbar', { name });
 	const indicator = bar.locator('hlm-progress-indicator');
 	await expect(bar).toHaveAttribute('aria-labelledby', labelledBy);
@@ -18,7 +26,11 @@ async function expectRange(page: Page, name: RegExp, labelledBy: string, state: 
 	await expect(bar).toHaveAttribute('aria-valuemin', '0');
 	for (const part of [bar, indicator]) {
 		await expect(part).toHaveAttribute('data-max', '100');
-		await expect(part).toHaveAttribute('data-state', state);
+		for (const [key, attribute] of Object.entries(STATUS)) {
+			if (key === state) await expect(part).toHaveAttribute(attribute, '');
+			else await expect(part).not.toHaveAttribute(attribute);
+		}
+		await expect(part).not.toHaveAttribute('data-state');
 		if (value === null) await expect(part).not.toHaveAttribute('data-value');
 		else await expect(part).toHaveAttribute('data-value', value);
 	}
@@ -29,7 +41,7 @@ async function expectRange(page: Page, name: RegExp, labelledBy: string, state: 
 
 test.describe('progress-next', () => {
 	test.describe('LoadingNotStarted', () => {
-		test(`${TITLE} [ng-prg-3, prg-3, old-prg-14]`, async ({ page }) => {
+		test(`${TITLE} [prg-3, old-prg-14]`, async ({ page }) => {
 			await gotoStory(page, 'progress-next--loading-not-started');
 			await checkA11y(page, STORY_ROOT, A11Y);
 			const { bar, indicator } = await expectRange(page, /loading \(not started\)/i, 'loading', 'loading', '0');
@@ -39,7 +51,7 @@ test.describe('progress-next', () => {
 	});
 
 	test.describe('LoadingStarted', () => {
-		test(`${TITLE} [ng-prg-3, prg-2, old-prg-15]`, async ({ page }) => {
+		test(`${TITLE} [prg-2, old-prg-15]`, async ({ page }) => {
 			await gotoStory(page, 'progress-next--loading-started');
 			await checkA11y(page, STORY_ROOT, A11Y);
 			const { bar, indicator, track } = await expectRange(page, /loading \(started\)/i, 'loading', 'loading', '30');
@@ -50,7 +62,7 @@ test.describe('progress-next', () => {
 	});
 
 	test.describe('Indeterminate', () => {
-		test(`${TITLE} [ng-prg-3, ng-prg-1, ngprg-38, old-prg-16]`, async ({ page }) => {
+		test(`${TITLE} [ng-prg-1, ngprg-38, old-prg-16]`, async ({ page }) => {
 			await gotoStory(page, 'progress-next--indeterminate');
 			await checkA11y(page, STORY_ROOT, A11Y);
 			const { bar, indicator, track } = await expectRange(
@@ -70,7 +82,7 @@ test.describe('progress-next', () => {
 	});
 
 	test.describe('Complete', () => {
-		test(`${TITLE} [ng-prg-3, old-prg-17]`, async ({ page }) => {
+		test(`${TITLE} [old-prg-17]`, async ({ page }) => {
 			await gotoStory(page, 'progress-next--complete');
 			await checkA11y(page, STORY_ROOT, A11Y);
 			const { bar, indicator, track } = await expectRange(page, /complete/i, 'complete', 'complete', '100');

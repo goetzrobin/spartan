@@ -1,5 +1,6 @@
 export * from './helpers/brn-class-value';
 export * from './helpers/brn-classes';
+export * from './helpers/brn-config';
 export * from './helpers/brn-ids';
 export * from './helpers/brn-program';
 export * from './helpers/brn-units';
@@ -18,7 +19,10 @@ export * from './helpers/inject-content-dimensions';
 export * from './helpers/inject-element-size';
 export * from './helpers/menu-align';
 export * from './helpers/native-button-type';
+export * from './helpers/optional';
+export * from './helpers/optional-boolean';
 export * from './helpers/orientation';
+export * from './helpers/own-event';
 export * from './helpers/pointer-type';
 export * from './helpers/resolve-value-label';
 export * from './helpers/sequence-move';

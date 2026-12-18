@@ -36,7 +36,7 @@ const LARGE: Payload = { name: 'large', width: 260, height: 110 };
 		</button>
 		<div brnPopover [handle]="handle" [keepMounted]="keepMounted()" [side]="side()" sideCollision="none">
 			<div
-				brnPopoverContent
+				brnPopoverPopup
 				*brnPopoverPortal="let ctx; handle: handle"
 				positionerClass="brn-test-sized-positioner"
 				class="brn-test-sized-popup"

@@ -26,7 +26,8 @@ test.describe('collapsible-next', () => {
 		await expect(trigger).toHaveAttribute('aria-controls', 'default-content');
 		await expect(content).toBeVisible();
 		await expect(content).toHaveAttribute('data-open', '');
-		await expect(page.locator('#default')).toHaveAttribute('data-state', 'open');
+		await expect(page.locator('#default')).toHaveAttribute('data-open', '');
+		await expect(page.locator('#default')).not.toHaveAttribute('data-closed');
 		await checkA11y(page, '#default');
 
 		await trigger.press('Enter');

@@ -1,6 +1,14 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
+import { ChangeDetectionStrategy, Component, Injectable } from '@angular/core';
+import {
+	type AbstractControl,
+	FormControl,
+	FormGroup,
+	FormsModule,
+	ReactiveFormsModule,
+	Validators,
+} from '@angular/forms';
 import { BrnFieldImports, provideBrnFieldConfig } from '@spartan-ng/brain/field-next';
+import { ErrorStateMatcher, provideErrorStateMatcher } from '@spartan-ng/brain/forms';
 import { fireEvent, render, screen } from '@testing-library/angular';
 import { BrnInput } from './brn-input';
 
@@ -168,6 +176,13 @@ class DefaultReactiveFormHost {
 })
 class StandaloneModelInFormHost {}
 
+@Injectable()
+class ServerErrorMatcher implements ErrorStateMatcher {
+	isInvalid(control: AbstractControl | null): boolean {
+		return control !== null && control.hasError('server');
+	}
+}
+
 function textbox(): HTMLInputElement {
 	return screen.getByRole<HTMLInputElement>('textbox');
 }
@@ -267,6 +282,26 @@ describe('BrnInput with Angular forms', () => {
 			expect(input).toHaveAttribute('aria-invalid', 'true');
 		});
 
+		it.each([
+			['without a field', DefaultModeHost],
+			['inside a field', OnBlurFieldHost],
+		])('asks a custom ErrorStateMatcher provider instead of the timing, %s [ng-inp-3]', async (_, host) => {
+			const { fixture } = await render(host, { providers: [provideErrorStateMatcher(ServerErrorMatcher)] });
+			const input = textbox();
+			const control = fixture.componentInstance.control;
+
+			control.markAsTouched();
+			control.markAsDirty();
+			await settle(fixture);
+			expect(control.invalid).toBe(true);
+			expect(input).not.toHaveAttribute('aria-invalid');
+
+			control.setErrors({ server: true });
+			await settle(fixture);
+			expect(input).toHaveAttribute('aria-invalid', 'true');
+			expect(input).toHaveAttribute('data-matches-spartan-invalid', 'true');
+		});
+
 		it('sets aria-invalid once a template-driven form is submitted [ng-inp-4]', async () => {
 			const { fixture } = await render(TemplateFormHost);
 			const input = textbox();
@@ -354,6 +389,7 @@ describe('BrnInput with Angular forms', () => {
 
 		it('sets aria-invalid when forceInvalid is set [ng-inp-7]', async () => {
 			await render(ForceInvalidHost);
+			expect(textbox()).toHaveAttribute('data-invalid', '');
 			expect(textbox()).toHaveAttribute('aria-invalid', 'true');
 			expect(textbox()).toHaveAttribute('data-matches-spartan-invalid', 'true');
 		});

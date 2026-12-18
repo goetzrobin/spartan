@@ -3075,63 +3075,63 @@
 			"route": "/test/tabs-next/automatic",
 			"source": "apps/ui-stories/stories/tabs-next.stories.ts",
 			"story": "Automatic",
-			"args": ["activationMode"]
+			"args": ["activateOnFocus"]
 		},
 		{
 			"id": "tabs-next--brn-only",
 			"route": "/test/tabs-next/brn-only",
 			"source": "apps/ui-stories/stories/tabs-next.stories.ts",
 			"story": "BrnOnly",
-			"args": ["activationMode"]
+			"args": ["activateOnFocus"]
 		},
 		{
 			"id": "tabs-next--default",
 			"route": "/test/tabs-next/default",
 			"source": "apps/ui-stories/stories/tabs-next.stories.ts",
 			"story": "Default",
-			"args": ["activationMode", "disabled"]
+			"args": ["activateOnFocus", "disabled"]
 		},
 		{
 			"id": "tabs-next--disabled",
 			"route": "/test/tabs-next/disabled",
 			"source": "apps/ui-stories/stories/tabs-next.stories.ts",
 			"story": "Disabled",
-			"args": ["activationMode", "disabled"]
+			"args": ["activateOnFocus", "disabled"]
 		},
 		{
 			"id": "tabs-next--indicator",
 			"route": "/test/tabs-next/indicator",
 			"source": "apps/ui-stories/stories/tabs-next.stories.ts",
 			"story": "Indicator",
-			"args": ["activationMode"]
+			"args": ["activateOnFocus"]
 		},
 		{
 			"id": "tabs-next--lazy-loading",
 			"route": "/test/tabs-next/lazy-loading",
 			"source": "apps/ui-stories/stories/tabs-next.stories.ts",
 			"story": "LazyLoading",
-			"args": ["activationMode"]
+			"args": ["activateOnFocus"]
 		},
 		{
 			"id": "tabs-next--paginated",
 			"route": "/test/tabs-next/paginated",
 			"source": "apps/ui-stories/stories/tabs-next.stories.ts",
 			"story": "Paginated",
-			"args": ["activationMode"]
+			"args": ["activateOnFocus"]
 		},
 		{
 			"id": "tabs-next--unmounted",
 			"route": "/test/tabs-next/unmounted",
 			"source": "apps/ui-stories/stories/tabs-next.stories.ts",
 			"story": "Unmounted",
-			"args": ["activationMode"]
+			"args": ["activateOnFocus"]
 		},
 		{
 			"id": "tabs-next--vertical",
 			"route": "/test/tabs-next/vertical",
 			"source": "apps/ui-stories/stories/tabs-next.stories.ts",
 			"story": "Vertical",
-			"args": ["activationMode"]
+			"args": ["activateOnFocus"]
 		},
 		{
 			"id": "textarea--default",
@@ -3172,6 +3172,48 @@
 			"id": "textarea--with-hint-and-error",
 			"route": "/test/textarea/with-hint-and-error",
 			"source": "apps/ui-stories/stories/textarea.stories.ts",
+			"story": "WithHintAndError",
+			"args": []
+		},
+		{
+			"id": "textarea-next--default",
+			"route": "/test/textarea-next/default",
+			"source": "apps/ui-stories/stories/textarea-next.stories.ts",
+			"story": "Default",
+			"args": []
+		},
+		{
+			"id": "textarea-next--disabled",
+			"route": "/test/textarea-next/disabled",
+			"source": "apps/ui-stories/stories/textarea-next.stories.ts",
+			"story": "Disabled",
+			"args": []
+		},
+		{
+			"id": "textarea-next--error",
+			"route": "/test/textarea-next/error",
+			"source": "apps/ui-stories/stories/textarea-next.stories.ts",
+			"story": "Error",
+			"args": []
+		},
+		{
+			"id": "textarea-next--required",
+			"route": "/test/textarea-next/required",
+			"source": "apps/ui-stories/stories/textarea-next.stories.ts",
+			"story": "Required",
+			"args": []
+		},
+		{
+			"id": "textarea-next--with-button",
+			"route": "/test/textarea-next/with-button",
+			"source": "apps/ui-stories/stories/textarea-next.stories.ts",
+			"story": "WithButton",
+			"args": []
+		},
+		{
+			"id": "textarea-next--with-hint-and-error",
+			"route": "/test/textarea-next/with-hint-and-error",
+			"source": "apps/ui-stories/stories/textarea-next.stories.ts",
 			"story": "WithHintAndError",
 			"args": []
 		},

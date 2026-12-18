@@ -71,7 +71,7 @@ export interface BrnTabsRootRef {
 	placements(): readonly BrnTabsPlacement<BrnTabsDomParts>[];
 }
 
-export type BrnTabsPart = 'list' | 'trigger' | 'content' | 'presence' | 'indicator' | 'paginated list';
+export type BrnTabsPart = 'list' | 'trigger' | 'panel' | 'presence' | 'indicator' | 'paginated list';
 
 export const BRN_TABS_ROOT = new InjectionToken<BrnTabsRootRef>('BrnTabs');
 export const BRN_TABS_LIST = new InjectionToken<BrnTabsListHost>('BrnTabsList');

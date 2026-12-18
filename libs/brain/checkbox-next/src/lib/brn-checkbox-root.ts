@@ -12,7 +12,7 @@ import {
 	type SimpleChanges,
 	untracked,
 } from '@angular/core';
-import { brnFocusStaysInside } from '@spartan-ng/brain/core';
+import { brnFocusStaysInside, brnOptional } from '@spartan-ng/brain/core';
 import {
 	BRN_CHECKED_CONTROL,
 	BRN_FORM_CONTROL_GOVERNOR,
@@ -69,7 +69,6 @@ const HOST_SUFFIX = '-checkbox';
 		'[attr.aria-label]': 'null',
 		'[attr.aria-labelledby]': 'null',
 		'[attr.aria-describedby]': 'null',
-		'[attr.data-state]': 'marks().state',
 		'[attr.data-checked]': 'marks().checked',
 		'[attr.data-unchecked]': 'marks().unchecked',
 		'[attr.data-indeterminate]': 'marks().indeterminate',
@@ -100,13 +99,24 @@ export class BrnCheckboxRoot implements BrnCheckboxRef, OnChanges, OnInit {
 		transform: booleanAttribute,
 	});
 	public readonly parent = input<boolean, unknown>(false, { transform: booleanAttribute });
-	public readonly value = input<string | null>(null);
-	public readonly uncheckedValue = input<string | null>(null);
+	public readonly value = input<string | undefined, string | null | undefined>(undefined, { transform: brnOptional });
+	public readonly uncheckedValue = input<string | undefined, string | null | undefined>(undefined, {
+		transform: brnOptional,
+	});
 	public readonly forceInvalid = input<boolean, unknown>(false, { transform: booleanAttribute });
 	public readonly tabIndex = input<number, unknown>(0, { transform: numberAttribute });
-	public readonly ariaLabel = input<string | null>(null, { alias: 'aria-label' });
-	public readonly ariaLabelledby = input<string | null>(null, { alias: 'aria-labelledby' });
-	public readonly ariaDescribedby = input<string | null>(null, { alias: 'aria-describedby' });
+	public readonly ariaLabel = input<string | undefined, string | null | undefined>(undefined, {
+		alias: 'aria-label',
+		transform: brnOptional,
+	});
+	public readonly ariaLabelledby = input<string | undefined, string | null | undefined>(undefined, {
+		alias: 'aria-labelledby',
+		transform: brnOptional,
+	});
+	public readonly ariaDescribedby = input<string | undefined, string | null | undefined>(undefined, {
+		alias: 'aria-describedby',
+		transform: brnOptional,
+	});
 
 	public readonly checked = this._control.value;
 	public readonly isChecked = this._control.value;
@@ -115,21 +125,21 @@ export class BrnCheckboxRoot implements BrnCheckboxRef, OnChanges, OnInit {
 	public readonly labelableId = this._control.controlId;
 	public readonly role = this._membership.role;
 	public readonly controls = this._membership.controls;
-	public readonly groupValue = computed(() => brnCheckboxGroupValue(this.value(), this._control.name()));
+	public readonly groupValue = computed(() => brnCheckboxGroupValue(this.value() ?? null, this._control.name()));
 	public readonly indeterminate = computed(() => this.indeterminateInput() || this._membership.mixed());
 	public readonly shown = computed(() => brnCheckboxShown(this.checked(), this.indeterminate()));
 	public readonly ariaChecked = computed(() => brnCheckboxAriaChecked(this.checked(), this.indeterminate()));
 	public readonly invalid = this._control.invalid;
 	public readonly spartanInvalid = this.invalid;
 	public readonly labelledBy = computed(() =>
-		brnLabelledBy(this.ariaLabel(), this.ariaLabelledby(), this._control.labelId()),
+		brnLabelledBy(this.ariaLabel() ?? null, this.ariaLabelledby() ?? null, this._control.labelId()),
 	);
 	public readonly describedBy = computed(() =>
-		brnMergeDescribedBy(this.ariaDescribedby(), this._control.fieldDescribedBy()),
+		brnMergeDescribedBy(this.ariaDescribedby() ?? null, this._control.fieldDescribedBy()),
 	);
 	public readonly buttonTabIndex = computed(() => brnCheckboxTabIndex(this._control.disabled(), this.tabIndex()));
 	public readonly inputValue = computed(() =>
-		brnCheckboxInputValue(this.value(), this._membership.grouped, this.checked()),
+		brnCheckboxInputValue(this.value() ?? null, this._membership.grouped, this.checked()),
 	);
 	public readonly marks = computed(() =>
 		brnCheckboxMarks({
@@ -153,7 +163,7 @@ export class BrnCheckboxRoot implements BrnCheckboxRef, OnChanges, OnInit {
 			role: this.role(),
 			grouped: this._membership.grouped,
 			name: this._control.name(),
-			uncheckedValue: this.uncheckedValue(),
+			uncheckedValue: this.uncheckedValue() ?? null,
 		}),
 	);
 	protected readonly _hostId = computed(() => `${this._control.controlId()}${HOST_SUFFIX}`);

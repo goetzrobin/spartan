@@ -124,7 +124,7 @@ A family (`it.each`) is one line.
 ### root tests
 
 1. `sw-30` **should place the style hooks on the root and the thumb** (browser; covered)
-   base-ui. On the host, the button and the thumb: `data-checked` / `data-unchecked`, `data-disabled`, `data-readonly`, `data-required`, and the 1.x `data-state`.
+   base-ui. On the host, the button and the thumb: `data-checked` / `data-unchecked`, `data-disabled`, `data-readonly`, `data-required`; the 1.x `data-state` is gone (migration `switch-1x:data-state`).
 2. `sw-31` **should set the name attribute only on the input** (browser; covered)
    base-ui. Breaking for 1.x, which put `name` on the button and on the host (`switch-1x:name-on-input`).
 3. `sw-32` **should not set the value attribute by default** (browser; covered)
@@ -231,7 +231,7 @@ The Field is `brnField` of `libs/brain/field-next`. Its `disabled` and `name` re
 ## switch-component.test.ts
 
 1. `ngsw-1` **renders with correct initial ARIA attributes** (browser; covered)
-   ngp.
+   ngp. An enabled switch has no `aria-disabled`, where ng-primitives writes `aria-disabled="false"`.
 2. `ngsw-2` **toggles aria-checked on click** (browser; covered)
    ngp.
 3. `ngsw-3` **mirrors the checked state onto the thumb** (browser; covered)

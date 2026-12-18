@@ -15,7 +15,7 @@ import {
 	type SimpleChanges,
 } from '@angular/core';
 import { NgControl } from '@angular/forms';
-import { BrnIds, brnMs } from '@spartan-ng/brain/core';
+import { BrnIds, brnMs, brnOptional, brnOptionalBoolean, type BrnUnset } from '@spartan-ng/brain/core';
 import { brnFieldCell, type BrnFieldCell } from './brn-field-cell';
 import { brnFormFieldPort } from './brn-field-form-port';
 import { BRN_FIELD_FORMS_ABOVE, BRN_FIELD_REPORTS } from './brn-field-reports';
@@ -56,7 +56,7 @@ function brnFieldRoot(): BrnFieldRoot {
 	const cell = brnFieldCell({
 		native: 'validated',
 		mode: 'onSubmit',
-		validate: () => untracked(injector.get(BrnField).validate),
+		validate: () => untracked(injector.get(BrnField).validate) ?? null,
 		renamed: (name) => {
 			form?.fieldRenamed(source, name);
 		},
@@ -67,10 +67,6 @@ function brnFieldRoot(): BrnFieldRoot {
 function brnFieldFormsAbove(): () => unknown {
 	const injector = inject(Injector);
 	return () => injector.get(NgControl, null, { optional: true });
-}
-
-function optionalBoolean(value: unknown): boolean | null {
-	return value === null || value === undefined ? null : booleanAttribute(value);
 }
 
 @Directive({
@@ -99,20 +95,36 @@ export class BrnField implements BrnFieldRef, OnChanges, OnInit {
 	private readonly _root = inject(BRN_FIELD_ROOT, { self: true });
 	private readonly _source = this._root.source;
 
-	public readonly nameInput = input<string | null>(null, { alias: 'name' });
+	public readonly nameInput = input<string | undefined, BrnUnset<string>>(undefined, {
+		alias: 'name',
+		transform: brnOptional,
+	});
 	public readonly disabledInput = input<boolean, unknown>(false, { alias: 'disabled', transform: booleanAttribute });
 	public readonly invalidInput = input<boolean, unknown>(false, { alias: 'invalid', transform: booleanAttribute });
 	public readonly forceInvalid = input<boolean, unknown>(false, { transform: booleanAttribute });
 	public readonly dataInvalid = input<boolean, unknown>(false, { alias: 'data-invalid', transform: booleanAttribute });
-	public readonly touchedInput = input<boolean | null, unknown>(null, { alias: 'touched', transform: optionalBoolean });
-	public readonly dirtyInput = input<boolean | null, unknown>(null, { alias: 'dirty', transform: optionalBoolean });
-	public readonly validate = input<BrnFieldValidateFn | null>(null);
-	public readonly validationMode = input<BrnFieldValidationMode | null>(null);
-	public readonly validationDebounceTime = input<number | null, unknown>(null, {
-		transform: (value) => (value === null || value === undefined ? null : Math.max(0, numberAttribute(value, 0))),
+	public readonly touchedInput = input<boolean | undefined, unknown>(undefined, {
+		alias: 'touched',
+		transform: brnOptionalBoolean,
+	});
+	public readonly dirtyInput = input<boolean | undefined, unknown>(undefined, {
+		alias: 'dirty',
+		transform: brnOptionalBoolean,
+	});
+	public readonly validate = input<BrnFieldValidateFn | undefined, BrnUnset<BrnFieldValidateFn>>(undefined, {
+		transform: brnOptional,
+	});
+	public readonly validationMode = input<BrnFieldValidationMode | undefined, BrnUnset<BrnFieldValidationMode>>(
+		undefined,
+		{ transform: brnOptional },
+	);
+	public readonly validationDebounceTime = input<number | undefined, unknown>(undefined, {
+		transform: (value) => (value === null || value === undefined ? undefined : Math.max(0, numberAttribute(value, 0))),
 	});
 
-	public readonly showErrors = input<BrnFieldShowErrors | null>(null);
+	public readonly showErrors = input<BrnFieldShowErrors | undefined, BrnUnset<BrnFieldShowErrors>>(undefined, {
+		transform: brnOptional,
+	});
 
 	private readonly _cell = this._root.cell;
 	private readonly _field = this._cell.ref;
@@ -139,7 +151,7 @@ export class BrnField implements BrnFieldRef, OnChanges, OnInit {
 
 	ngOnChanges(changes: SimpleChanges<BrnField>): void {
 		const program = this._cell.program;
-		if (changes.nameInput !== undefined) program.send({ type: 'name-input-changed', name: this.nameInput() });
+		if (changes.nameInput !== undefined) program.send({ type: 'name-input-changed', name: this.nameInput() ?? null });
 		if (changes.disabledInput !== undefined) {
 			program.send({ type: 'disabled-input-changed', disabled: this.disabledInput() });
 		}
@@ -150,18 +162,19 @@ export class BrnField implements BrnFieldRef, OnChanges, OnInit {
 			});
 		}
 		if (changes.touchedInput !== undefined) {
-			program.send({ type: 'touched-input-changed', touched: this.touchedInput() });
+			program.send({ type: 'touched-input-changed', touched: this.touchedInput() ?? null });
 		}
-		if (changes.dirtyInput !== undefined) program.send({ type: 'dirty-input-changed', dirty: this.dirtyInput() });
+		if (changes.dirtyInput !== undefined)
+			program.send({ type: 'dirty-input-changed', dirty: this.dirtyInput() ?? null });
 		if (changes.validationMode !== undefined) {
-			program.send({ type: 'validation-mode-input-changed', mode: this.validationMode() });
+			program.send({ type: 'validation-mode-input-changed', mode: this.validationMode() ?? null });
 		}
 		if (changes.showErrors !== undefined) {
-			program.send({ type: 'show-errors-input-changed', shows: this.showErrors() });
+			program.send({ type: 'show-errors-input-changed', shows: this.showErrors() ?? null });
 		}
 		if (changes.validationDebounceTime === undefined) return;
 		const debounce = this.validationDebounceTime();
-		program.send({ type: 'debounce-input-changed', debounce: debounce === null ? null : brnMs(debounce) });
+		program.send({ type: 'debounce-input-changed', debounce: debounce === undefined ? null : brnMs(debounce) });
 	}
 
 	ngOnInit(): void {

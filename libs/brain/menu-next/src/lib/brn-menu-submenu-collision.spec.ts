@@ -13,7 +13,7 @@ const HOVER_SETTLE_MS = 300;
 	template: `
 		<div brnMenu [open]="true" [modal]="false">
 			<button brnMenuTrigger style="position: fixed; top: 0; left: 0">Actions</button>
-			<div brnMenuContent *brnMenuPortal style="width: 80px">
+			<div brnMenuPopup *brnMenuPortal style="width: 80px">
 				<ng-container
 					brnSubmenu
 					[open]="submenuOpen()"
@@ -22,7 +22,7 @@ const HOVER_SETTLE_MS = 300;
 				>
 					<div brnSubmenuTrigger data-testid="submenu-trigger">More</div>
 					<div
-						brnMenuContent
+						brnMenuPopup
 						*brnMenuPortal
 						data-testid="submenu"
 						style="display: block; height: 24px"

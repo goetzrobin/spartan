@@ -10,7 +10,7 @@ import { get, hover, settle } from './brn-menu-testing';
 	template: `
 		<div brnMenu [modal]="false">
 			<button brnMenuTrigger data-testid="trigger">Edit</button>
-			<div brnMenuContent *brnMenuPortal data-testid="menu">
+			<div brnMenuPopup *brnMenuPortal data-testid="menu">
 				<button brnMenuItem data-testid="duplicate">
 					Duplicate
 					@if (showShortcut()) {
@@ -66,7 +66,7 @@ import { get, hover, settle } from './brn-menu-testing';
 				</div>
 				<ng-container brnSubmenu>
 					<button brnSubmenuTrigger data-testid="share">Share</button>
-					<div brnMenuContent *brnMenuPortal data-testid="submenu">
+					<div brnMenuPopup *brnMenuPortal data-testid="submenu">
 						<button brnMenuCheckboxItem data-testid="notify">
 							Notify me
 							<span brnMenuItemShortcut [keys]="notifyKeys()">⌘N</span>

@@ -16,7 +16,7 @@ const rows = ['a', 'b', 'c', 'd', 'e'];
 			</button>
 		}
 		<div brnPopover [handle]="editor" [triggerRenamed]="mode()">
-			<div brnPopoverContent *brnPopoverPortal="let ctx; handle: editor" data-testid="popup">Row {{ ctx.payload }}</div>
+			<div brnPopoverPopup *brnPopoverPortal="let ctx; handle: editor" data-testid="popup">Row {{ ctx.payload }}</div>
 		</div>
 	`,
 })

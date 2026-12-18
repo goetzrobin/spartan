@@ -4,7 +4,6 @@ import { injectBrnCheckbox } from './brn-checkbox-token';
 @Directive({
 	selector: '[brnCheckboxPart]',
 	host: {
-		'[attr.data-state]': '_checkbox.marks().state',
 		'[attr.data-checked]': '_checkbox.marks().checked',
 		'[attr.data-unchecked]': '_checkbox.marks().unchecked',
 		'[attr.data-indeterminate]': '_checkbox.marks().indeterminate',

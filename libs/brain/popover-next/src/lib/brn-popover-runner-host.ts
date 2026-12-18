@@ -29,7 +29,7 @@ export interface BrnPopoverRunnerHost {
 	stopPositioning(): void;
 	closesOnScroll(): boolean;
 	closesOnOutsidePress(): boolean;
-	emit(event: BrnPopoverEvent): BrnPopoverDecision;
+	emit(event: BrnPopoverEvent, cause: Event | null): BrnPopoverDecision;
 	completeChange(open: boolean): void;
 	announce(announcement: BrnPopoverAnnouncement): void;
 	readonly behavior: Pick<BrnPopoverBehaviors, 'ownerChanged' | 'hoverExit'>;

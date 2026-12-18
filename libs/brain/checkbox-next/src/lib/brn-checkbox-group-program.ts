@@ -85,7 +85,7 @@ export class BrnCheckboxGroupProgram implements BrnFormControlGovernor<readonly 
 		return brnFormControlMemberTarget(this.memberInputs(), form);
 	}
 
-	public propose(_value: readonly string[], _cause: Event | null, settle: BrnFormControlSettle): void {
+	public propose(_value: readonly string[], _cause: Event, settle: BrnFormControlSettle): void {
 		settle(false);
 	}
 

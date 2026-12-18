@@ -12,7 +12,7 @@ import { HlmNumberedPaginationQueryParams } from './hlm-numbered-pagination-quer
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
 		<hlm-numbered-pagination
-			[(currentPage)]="page"
+			[(page)]="page"
 			[(itemsPerPage)]="pageSize"
 			[totalItems]="totalItems()"
 			edgesAtLimit="removed"
@@ -32,7 +32,7 @@ class RemovedEdgesHost {
 	template: `
 		<hlm-numbered-pagination-query-params
 			link="/items"
-			[currentPage]="page()"
+			[page]="page()"
 			[(itemsPerPage)]="pageSize"
 			[totalItems]="100"
 			edgesAtLimit="removed"
@@ -59,7 +59,7 @@ class InvalidEdgesHost {}
 	imports: [HlmNumberedPaginationQueryParams],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<hlm-numbered-pagination-query-params link="/items" [currentPage]="1" [totalItems]="100" edgesAtLimit="hidden" />
+		<hlm-numbered-pagination-query-params link="/items" [page]="1" [totalItems]="100" edgesAtLimit="hidden" />
 	`,
 })
 class QueryParamsInvalidEdgesHost {}

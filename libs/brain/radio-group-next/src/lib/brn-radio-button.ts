@@ -51,7 +51,7 @@ export class BrnRadioButton implements BrnRadioButtonRef, OnInit {
 	protected readonly _tabIndex = computed(() => {
 		const composite = this._group === null ? null : this._composite;
 		return brnRadioTabIndex(
-			this._radio.tabIndex(),
+			this._radio.tabIndex() ?? null,
 			composite === null ? null : brnCompositeTabIndex(this._item.index(), composite.currentIndex(), composite.inert()),
 			this._radio.disabled(),
 		);

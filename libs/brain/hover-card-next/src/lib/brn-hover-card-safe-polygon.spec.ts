@@ -19,7 +19,7 @@ import { find, get, isOpen, settle, wait } from './brn-hover-card-test-helpers';
 				>
 					A
 				</a>
-				<div brnHoverCardContent *brnHoverCardPortal data-testid="content" style="width: 200px; height: 80px">Card</div>
+				<div brnHoverCardPopup *brnHoverCardPortal data-testid="content" style="width: 200px; height: 80px">Card</div>
 			</div>
 		</div>
 	`,

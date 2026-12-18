@@ -49,8 +49,8 @@ function firstRenderOf(value: unknown): PanelRender | undefined {
 				<button brnTabsTrigger [value]="0" [style.display]="display()">Tab 1</button>
 				<button brnTabsTrigger [value]="1" [style.display]="display()">Tab 2</button>
 			</div>
-			<div *brnTabsPresence="0" brnTabsContent [brnTestPanelRender]="0"></div>
-			<div *brnTabsPresence="1" brnTabsContent [brnTestPanelRender]="1"></div>
+			<div *brnTabsPresence="0" brnTabsPanel [brnTestPanelRender]="0"></div>
+			<div *brnTabsPresence="1" brnTabsPanel [brnTestPanelRender]="1"></div>
 		</div>
 	`,
 })
@@ -74,8 +74,8 @@ class Uncontrolled {
 				<button brnTabsTrigger [value]="0" [style.display]="display()">Tab 1</button>
 				<button brnTabsTrigger [value]="1" [style.display]="display()">Tab 2</button>
 			</div>
-			<div *brnTabsPresence="0" brnTabsContent [brnTestPanelRender]="0"></div>
-			<div *brnTabsPresence="1" brnTabsContent [brnTestPanelRender]="1"></div>
+			<div *brnTabsPresence="0" brnTabsPanel [brnTestPanelRender]="0"></div>
+			<div *brnTabsPresence="1" brnTabsPanel [brnTestPanelRender]="1"></div>
 		</div>
 	`,
 })
@@ -96,8 +96,8 @@ class Controlled {
 				<button brnTabsTrigger [value]="0" [disabled]="disableFirst()">Tab 0</button>
 				<button brnTabsTrigger [value]="1">Tab 1</button>
 			</div>
-			<div *brnTabsPresence="0" brnTabsContent>Panel 0</div>
-			<div *brnTabsPresence="1" brnTabsContent>Panel 1</div>
+			<div *brnTabsPresence="0" brnTabsPanel>Panel 0</div>
+			<div *brnTabsPresence="1" brnTabsPanel>Panel 1</div>
 		</div>
 	`,
 })
@@ -135,7 +135,7 @@ class Cleared {
 					}
 				</div>
 				@for (tab of tabs(); track tab) {
-					<div *brnTabsPresence="tab" brnTabsContent [brnTestPanelRender]="tab"></div>
+					<div *brnTabsPresence="tab" brnTabsPanel [brnTestPanelRender]="tab"></div>
 				}
 			</div>
 		</div>

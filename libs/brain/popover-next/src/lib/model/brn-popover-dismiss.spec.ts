@@ -15,7 +15,7 @@ const controlled: BrnPopoverContext = { ...plain, controlled: true };
 
 const enter: BrnPopoverEvent = { type: 'hover-enter', trigger: T1, delay: 300, via: 'hover', warm: false };
 const openTimer: BrnPopoverEvent = { type: 'timer-elapsed', timer: 'hover-open', trigger: T1 };
-const press: BrnPopoverEvent = { type: 'trigger-press', trigger: T1, input: 'mouse' };
+const press: BrnPopoverEvent = { type: 'trigger-press', trigger: T1, input: 'mouse', action: 'activate' };
 const dismiss: BrnPopoverEvent = {
 	type: 'hover-leave',
 	closeDelay: 0,
@@ -133,9 +133,9 @@ describe('dismiss', () => {
 	});
 
 	it('closes an open popover as dismissed when a sibling opened', () => {
-		const { state, steps } = run(plain, [enter, openTimer, { type: 'dismiss', reason: 'sibling-opened' }]);
-		expect(steps[2]?.request).toEqual({ open: false, reason: 'sibling-opened', trigger: T1 });
-		expect(state).toMatchObject({ kind: 'closing', reason: 'sibling-opened', cause: 'dismissed' });
+		const { state, steps } = run(plain, [enter, openTimer, { type: 'dismiss', reason: 'sibling-open' }]);
+		expect(steps[2]?.request).toEqual({ open: false, reason: 'sibling-open', trigger: T1 });
+		expect(state).toMatchObject({ kind: 'closing', reason: 'sibling-open', cause: 'dismissed' });
 	});
 
 	it('ends the exit of a closing popover at once when a sibling opened, forgetting a pending hover', () => {
@@ -143,7 +143,7 @@ describe('dismiss', () => {
 			press,
 			{ type: 'escape-key' },
 			enter,
-			{ type: 'dismiss', reason: 'sibling-opened' },
+			{ type: 'dismiss', reason: 'sibling-open' },
 		]);
 		expect(steps[3]?.commands.map((command) => command.type)).toEqual([
 			'cancel-timer',

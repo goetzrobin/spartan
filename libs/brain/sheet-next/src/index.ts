@@ -1,8 +1,8 @@
 import {
 	BrnSheet,
 	BrnSheetClose,
-	BrnSheetContent,
 	BrnSheetDescription,
+	BrnSheetPopup,
 	BrnSheetPortal,
 	BrnSheetTitle,
 	BrnSheetTrigger,
@@ -15,8 +15,8 @@ export {
 export {
 	BrnSheet,
 	BrnSheetClose,
-	BrnSheetContent,
 	BrnSheetDescription,
+	BrnSheetPopup,
 	BrnSheetPortal,
 	BrnSheetTitle,
 	BrnSheetTrigger,
@@ -27,7 +27,7 @@ export const BrnSheetImports = [
 	BrnSheet,
 	BrnSheetTrigger,
 	BrnSheetPortal,
-	BrnSheetContent,
+	BrnSheetPopup,
 	BrnSheetClose,
 	BrnSheetTitle,
 	BrnSheetDescription,

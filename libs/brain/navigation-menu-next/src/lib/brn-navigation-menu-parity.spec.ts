@@ -464,7 +464,7 @@ describe('BrnNavigationMenu without a viewport', () => {
 	template: `
 		<div brnPopover defaultOpen>
 			<button brnPopoverTrigger>Open</button>
-			<div *brnPopoverPortal brnPopoverContent>
+			<div *brnPopoverPortal brnPopoverPopup>
 				<nav brnNavigationMenu data-testid="nav">
 					<ul brnNavigationMenuList>
 						<li brnNavigationMenuItem>
@@ -510,7 +510,7 @@ describe('BrnNavigationMenu inside another popup', () => {
 							<div brnDialog>
 								<button brnDialogTrigger data-testid="dialog-trigger">Open dialog</button>
 								<div
-									brnDialogContent
+									brnDialogPopup
 									*brnDialogPortal
 									data-testid="dialog-popup"
 									style="position: fixed; top: 200px; left: 20px; z-index: 10"
@@ -520,7 +520,7 @@ describe('BrnNavigationMenu inside another popup', () => {
 							</div>
 							<div brnPopover>
 								<button brnPopoverTrigger data-testid="popover-trigger">Open popover</button>
-								<div brnPopoverContent *brnPopoverPortal data-testid="popover-popup">
+								<div brnPopoverPopup *brnPopoverPortal data-testid="popover-popup">
 									<button data-testid="popover-button">Popover button</button>
 								</div>
 							</div>

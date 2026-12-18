@@ -39,7 +39,7 @@ function dismissInstant(reason: BrnTooltipChangeReason): BrnTooltipInstant | nul
 		case 'trigger-press': {
 			return 'dismiss';
 		}
-		case 'sibling-opened':
+		case 'sibling-open':
 		case 'none': {
 			return 'delay';
 		}

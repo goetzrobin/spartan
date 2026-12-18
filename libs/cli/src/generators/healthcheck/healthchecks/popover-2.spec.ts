@@ -25,6 +25,14 @@ describe('popover 2.0 healthcheck', () => {
 		setBrainVersion('^2.0.0');
 	});
 
+	it.each([
+		['the content of a helm combobox', '<div *brnPopoverContent hlmComboboxContent></div>'],
+		['a class in the microsyntax', `<div *brnPopoverContent="let ctx; class: 'p-4'"></div>`],
+	])('reports %s and leaves it', (_, template) => {
+		const findings = findPopoverMigrations(template);
+		expect(findings.filter(({ row }) => row === 'content-structural').map(({ edits }) => edits)).toEqual([undefined]);
+	});
+
 	it('looks for every row of the map that is not "nothing", and for no row the map lacks', () => {
 		const toMigrate = map.rows.filter((row) => row.by !== 'nothing' && row.by !== 'notice').map((row) => row.id);
 		expect([...new Set(POPOVER_ROWS_COVERED)].sort()).toEqual(toMigrate.sort());
@@ -45,6 +53,14 @@ describe('popover 2.0 healthcheck', () => {
 		tree.write(FILE, `<brn-popover offsetX="4"></brn-popover>`);
 
 		expect((await run()).status).toBe(HealthcheckStatus.Failure);
+	});
+
+	it('reads and changes inputs whose value has no quotes', async () => {
+		tree.write(FILE, '<div #pop=brnPopover brnPopover id=a offsetX=8 state=open></div><p (click)="pop.open()"></p>');
+
+		expect(await fix()).toBe(
+			'<div #pop=brnPopover brnPopover id=a alignOffset=8 [open]="true"></div><p (click)="pop.api.open()"></p>',
+		);
 	});
 
 	it('names the file, the line, the row and what to do', async () => {
@@ -100,23 +116,34 @@ describe('popover 2.0 healthcheck', () => {
 		);
 		expect(fixed).toContain(`<button brnPopoverTrigger [attr.type]="kind" class="data-popup-open:bg-accent">`);
 		expect(fixed).toContain(
-			`<div *brnPopoverPortal="let ctx" brnPopoverContent class="data-open:animate-in data-closed:animate-out">`,
+			`<div *brnPopoverPortal="let ctx" brnPopoverPopup class="data-open:animate-in data-closed:animate-out">`,
 		);
 		expect(fixed).toContain(`(click)="pop.api.open()"`);
 		expect((await run()).status).toBe(HealthcheckStatus.Success);
 	});
 
 	it('uses the helm spelling for a helm popover', async () => {
-		tree.write(FILE, `<hlm-popover #pop><p>x</p></hlm-popover><button (click)="pop.open()"></button>`);
+		tree.write(FILE, `<hlm-popover #pop="hlmPopover"><p>x</p></hlm-popover><button (click)="pop.open()"></button>`);
 
 		const fixed = await fix();
 
-		expect(fixed).toContain(`<ng-container hlmPopover #pop="hlmPopover"><p>x</p></ng-container>`);
+		expect(fixed).toContain(`<hlm-popover #pop="hlmPopover"><p>x</p></hlm-popover>`);
 		expect(fixed).toContain(`(click)="pop.popover.open()"`);
 	});
 
+	it.each(['hlm-popover', 'brn-popover', 'div hlmPopover', 'div brnPopover'])(
+		'leaves the calls of a bare reference on <%s> alone: it is the element, in 1.x too',
+		async (root) => {
+			const template = `<${root} #pop></${root.split(' ')[0]}><button (click)="pop.open()"></button>`;
+			tree.write(FILE, template);
+
+			expect((await run()).status).toBe(HealthcheckStatus.Success);
+			expect(await fix()).toBe(template);
+		},
+	);
+
 	describe('the <hlm-popover> element', () => {
-		it('moves a root that only binds its inputs and outputs onto an ng-container', async () => {
+		it('keeps the element of a root and rewrites its inputs and outputs', async () => {
 			tree.write(
 				FILE,
 				`<hlm-popover side="top" [offsetX]="4" (stateChanged)="on($event === 'open')">
@@ -127,74 +154,48 @@ describe('popover 2.0 healthcheck', () => {
 
 			const fixed = await fix();
 
-			expect(fixed).toContain(`<ng-container hlmPopover side="top" [alignOffset]="4" (openChange)="on($event)">`);
-			expect(fixed).toContain(`</hlm-popover-content>\n\t\t\t\t</ng-container>`);
-			expect(fixed).not.toMatch(/<hlm-popover[\s>]/);
-			expect(fixed).not.toContain('</hlm-popover>');
+			expect(fixed).toContain(`<hlm-popover side="top" [alignOffset]="4" (openChange)="on($event)">`);
+			expect(fixed).toContain(`</hlm-popover-content>\n\t\t\t\t</hlm-popover>`);
 		});
 
 		it.each([
-			['a class', `<hlm-popover class="ms-auto"><button hlmPopoverTrigger></button></hlm-popover>`, 'class'],
-			[
-				'a style',
-				`<hlm-popover [style.width.px]="w"><button hlmPopoverTrigger></button></hlm-popover>`,
-				'[style.width.px]',
-			],
-			[
-				'a DOM listener',
-				`<hlm-popover (mouseleave)="x()"><button hlmPopoverTrigger></button></hlm-popover>`,
-				'(mouseleave)',
-			],
-			[
-				'several children',
-				`<hlm-popover><span>Name</span><button hlmPopoverTrigger></button></hlm-popover>`,
-				'several children',
-			],
-			[
-				'text beside the trigger',
-				`<hlm-popover>Name <button hlmPopoverTrigger></button></hlm-popover>`,
-				'several children',
-			],
-			[
-				'a control-flow block',
-				`<hlm-popover>@if (a) {<button hlmPopoverTrigger></button>}</hlm-popover>`,
-				'several children',
-			],
-		])('keeps a box on a span for %s, and says why', async (_, template, reason) => {
+			['a class', `<hlm-popover class="ms-auto"><button hlmPopoverTrigger></button></hlm-popover>`],
+			['a style', `<hlm-popover [style.width.px]="w"><button hlmPopoverTrigger></button></hlm-popover>`],
+			['a DOM listener', `<hlm-popover (mouseleave)="x()"><button hlmPopoverTrigger></button></hlm-popover>`],
+			['several children', `<hlm-popover><span>Name</span><button hlmPopoverTrigger></button></hlm-popover>`],
+			['text beside the trigger', `<hlm-popover>Name <button hlmPopoverTrigger></button></hlm-popover>`],
+			['a control-flow block', `<hlm-popover>@if (a) {<button hlmPopoverTrigger></button>}</hlm-popover>`],
+		])('leaves a root with %s alone', async (_, template) => {
 			tree.write(FILE, template);
 
-			const report = await run();
-			const fixed = await fix();
-
-			expect(report.issues?.[0].details).toContain(`a span keeps the box for ${reason}`);
-			expect(fixed).toMatch(/^<span hlmPopover[ >]/);
-			expect(fixed).toMatch(/<\/span>$/);
+			expect((await run()).status).toBe(HealthcheckStatus.Success);
+			expect(await fix()).toBe(template);
 		});
 
-		it('does not count the popover content, which renders elsewhere, as a child', async () => {
+		it('rewrites the content of a root and not the root', async () => {
 			tree.write(
 				FILE,
 				`<hlm-popover><button hlmPopoverTrigger></button><div *brnPopoverContent="let ctx">x</div><!-- note --></hlm-popover>`,
 			);
 
-			expect(await fix()).toMatch(/^<ng-container hlmPopover>/);
+			expect(await fix()).toMatch(/^<hlm-popover><button hlmPopoverTrigger>/);
 		});
 
-		it('matches nested roots to their own closing tags and leaves the content parts alone', async () => {
+		it('leaves nested roots alone', async () => {
 			tree.write(
 				FILE,
 				`<hlm-popover><hlm-popover-content *hlmPopoverPortal><hlm-popover><button hlmPopoverTrigger></button></hlm-popover></hlm-popover-content></hlm-popover>`,
 			);
 
 			expect(await fix()).toBe(
-				`<ng-container hlmPopover><hlm-popover-content *hlmPopoverPortal><ng-container hlmPopover><button hlmPopoverTrigger></button></ng-container></hlm-popover-content></ng-container>`,
+				`<hlm-popover><hlm-popover-content *hlmPopoverPortal><hlm-popover><button hlmPopoverTrigger></button></hlm-popover></hlm-popover-content></hlm-popover>`,
 			);
 		});
 
-		it('rewrites a self-closing root and leaves an attribute root alone', async () => {
+		it('leaves a self-closing root and an attribute root alone', async () => {
 			tree.write(FILE, `<hlm-popover sideOffset="4" /><div hlmPopover class="x"></div>`);
 
-			expect(await fix()).toBe(`<ng-container hlmPopover sideOffset="4" /><div hlmPopover class="x"></div>`);
+			expect(await fix()).toBe(`<hlm-popover sideOffset="4" /><div hlmPopover class="x"></div>`);
 		});
 	});
 
@@ -209,7 +210,7 @@ describe('popover 2.0 healthcheck', () => {
 
 	it('reports what needs a decision and does not touch it', async () => {
 		const template = `
-			<brn-popover #pop [state]="state()" (stateChanged)="changed($event)" (closed)="done($event)" autoFocus="false" role="menu">
+			<brn-popover #pop="brnPopover" [state]="state()" (stateChanged)="changed($event)" (closed)="done($event)" autoFocus="false" role="menu">
 				<ng-template brnPopoverContent [context]="data"></ng-template>
 				<div *brnPopoverContent="let ctx"><button (click)="ctx.close('saved')"></button></div>
 			</brn-popover>
@@ -241,9 +242,9 @@ describe('popover 2.0 healthcheck', () => {
 		const portal = `<div hlmPopover><hlm-popover-content *hlmPopoverPortal="let ctx"><input name="a" ngModel /></hlm-popover-content></div>`;
 		expect(rowsFound(`<form #f="ngForm">${portal}</form>`)).toEqual(['form-isolation']);
 		expect(rowsFound(`<form></form>${portal}`)).toEqual([]);
-		expect(rowsFound(`<form><ng-template brnPopoverPortal><div brnPopoverContent></div></ng-template></form>`)).toEqual(
-			['form-isolation'],
-		);
+		expect(rowsFound(`<form><ng-template brnPopoverPortal><div brnPopoverPopup></div></ng-template></form>`)).toEqual([
+			'form-isolation',
+		]);
 	});
 
 	it('leaves brain-only rows alone on a helm popover', () => {
@@ -257,7 +258,7 @@ describe('popover 2.0 healthcheck', () => {
 			<button [type]="kind" class="data-[state=open]:bg-accent"></button>
 			<brn-popover #pop [open]="isOpen()" (openChange)="isOpen.set($event)" [alignOffset]="4" [modal]="true">
 				<button brnPopoverTrigger type="submit" id="t" class="data-popup-open:bg-accent"></button>
-				<div *brnPopoverPortal="let ctx" brnPopoverContent id="c" class="data-open:animate-in">
+				<div *brnPopoverPortal="let ctx" brnPopoverPopup id="c" class="data-open:animate-in">
 					<button (click)="ctx.close(); pop.api.open()"></button>
 				</div>
 			</brn-popover>
@@ -283,12 +284,119 @@ describe('popover 2.0 healthcheck', () => {
 		const fixed = tree.read(file, 'utf-8') ?? '';
 
 		expect(fixed).toContain(
-			`import { type BrnAlign, type BrnPopoverSettings, provideBrnPopoverConfig, injectBrnPopoverConfig }`,
+			`import { type BrnAlign, type BrnPopoverConfig, provideBrnPopoverConfig, injectBrnPopoverConfig }`,
 		);
 		expect(fixed).toContain(`const align: BrnAlign = 'start';`);
 		expect(fixed).toContain(`provideBrnPopoverConfig({ align, alignOffset: 4 })`);
 		expect(fixed).toContain(`provideBrnPopoverConfig({ alignOffset: offsetX })`);
 		expect(rowsFound(fixed)).toEqual(['sym-inject-config']);
+	});
+
+	it('makes the type of a config variable partial, once', async () => {
+		const file = 'libs/my-lib/src/typed-config.ts';
+		tree.write(
+			file,
+			`import { type BrnPopoverConfig, provideBrnPopoverConfig } from '@spartan-ng/brain/popover';
+			const config: BrnPopoverConfig = { align: 'start', sideOffset: 4 };
+			export const read = (value: BrnPopoverConfig) => value.align;
+			export const a = provideBrnPopoverConfig(config);
+			`,
+		);
+
+		await fix();
+		await fix();
+		const fixed = tree.read(file, 'utf-8') ?? '';
+
+		expect(fixed).toContain(`const config: Partial<BrnPopoverConfig> = {`);
+		expect(fixed).toContain(`(value: BrnPopoverConfig) =>`);
+		expect(rowsFound(fixed)).toEqual(['sym-config-type']);
+	});
+
+	it('renames offsetX in a typed config object', async () => {
+		const file = 'libs/my-lib/src/typed-offset.ts';
+		tree.write(
+			file,
+			`import type { BrnPopoverConfig } from '@spartan-ng/brain/popover';
+			const offsetX = 1;
+			const a: BrnPopoverConfig = { align: 'start', offsetX: 4 };
+			const b: BrnPopoverConfig = { offsetX };
+			const other = { offsetX: 2 };
+			`,
+		);
+
+		await fix();
+		await fix();
+		const fixed = tree.read(file, 'utf-8') ?? '';
+
+		expect(fixed).toContain(`const a: Partial<BrnPopoverConfig> = { align: 'start', alignOffset: 4 };`);
+		expect(fixed).toContain(`const b: Partial<BrnPopoverConfig> = { alignOffset: offsetX };`);
+		expect(fixed).toContain(`const other = { offsetX: 2 };`);
+		expect(rowsFound(fixed)).toEqual([]);
+	});
+
+	it.each([
+		['an aliased import', `import { type BrnPopoverConfig as Config } from '@spartan-ng/brain/popover';`, ''],
+		['a type argument', '', `const map = new Map<string, BrnPopoverConfig>();`],
+		['a return type', '', `const make = (): BrnPopoverConfig => ({ align: 'start' });`],
+		['satisfies', '', `const config = { align: 'start' } satisfies BrnPopoverConfig;`],
+		['an array', '', `const configs: BrnPopoverConfig[] = [];`],
+		['a union', '', `let config: BrnPopoverConfig | null = null;`],
+		['a parameter', '', `const read = (value: BrnPopoverConfig) => value.align;`],
+		['a parameter with a default', '', `const read = (value: BrnPopoverConfig = {}) => value.align;`],
+		['a member of a type', '', `type Options = { name: string, config: BrnPopoverConfig, open: boolean };`],
+	])('reports the config type that it does not change: %s', async (_form, imports, code) => {
+		const file = 'libs/my-lib/src/reported-config.ts';
+		const source = `${imports || `import type { BrnPopoverConfig } from '@spartan-ng/brain/popover';`}\n${code}\n`;
+		tree.write(file, source);
+
+		expect(rowsFound(source)).toEqual(['sym-config-type']);
+		await fix();
+		expect(tree.read(file, 'utf-8')).toBe(source);
+	});
+
+	it.each([
+		['reads a removed key', `const read = (value: BrnPopoverConfig) => value.offsetX;`],
+		[
+			'is called with some of the keys',
+			`const read = (value: BrnPopoverConfig) => value.align;\nread({ align: 'start' });`,
+		],
+		['is optional', `function read(id: string, value?: BrnPopoverConfig) {}`],
+		['is a union', `const read = (value: BrnPopoverConfig | null) => value?.align;`],
+		['is in a constructor', `class Reader { constructor(private readonly config: BrnPopoverConfig) {} }`],
+		['has a default value', `const read = (value: BrnPopoverConfig = {}) => value.align;`],
+	])('fails for a parameter of the config type that %s', async (_form, code) => {
+		tree.write(
+			'libs/my-lib/src/parameter.ts',
+			`import type { BrnPopoverConfig } from '@spartan-ng/brain/popover';\n${code}\n`,
+		);
+
+		expect((await run()).status).toBe(HealthcheckStatus.Failure);
+	});
+
+	it('says that the config type changed, because its name did not', async () => {
+		tree.write(FILE, '');
+		tree.write(
+			'libs/my-lib/src/parameter.ts',
+			`import type { BrnPopoverConfig } from '@spartan-ng/brain/popover';\nconst read = (value: BrnPopoverConfig) => value.align;\n`,
+		);
+
+		const details = (await run()).issues?.map((issue) => issue.details).join('\n');
+
+		expect(details).toContain('libs/my-lib/src/parameter.ts:2 BrnPopoverConfig changed in 2.0.');
+	});
+
+	it('does not report a re-export of the config type', () => {
+		expect(rowsFound(`export type { BrnPopoverConfig } from '@spartan-ng/brain/popover';`)).toEqual([]);
+	});
+
+	it('does not report the plain import or a partial config type', () => {
+		expect(
+			rowsFound(`import {
+				type BrnPopoverConfig,
+			} from '@spartan-ng/brain/popover';
+			const config: Partial<BrnPopoverConfig> = {};
+			const configs: Array< Partial< BrnPopoverConfig > > = [];`),
+		).toEqual([]);
 	});
 
 	it('ignores the same names in a file that does not import the brain popover', () => {

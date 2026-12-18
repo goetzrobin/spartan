@@ -1,4 +1,4 @@
-import { BrnTabs, BrnTabsImports } from '@spartan-ng/brain/tabs-next';
+import { BrnTabsImports, BrnTabsList } from '@spartan-ng/brain/tabs-next';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmCardImports } from '@spartan-ng/helm/card';
 import { HlmInput } from '@spartan-ng/helm/input';
@@ -6,13 +6,13 @@ import { HlmLabel } from '@spartan-ng/helm/label';
 import { HlmTabsImports } from '@spartan-ng/helm/tabs-next';
 import { argsToTemplate, defineStories, type Story } from '../src/story';
 
-type Args = BrnTabs & { disabled: boolean };
+type Args = BrnTabsList & { disabled: boolean };
 
 export default defineStories<Args>({
 	title: 'Tabs Next',
-	component: BrnTabs,
+	component: BrnTabsList,
 	args: {
-		activationMode: 'manual',
+		activateOnFocus: false,
 	},
 	imports: [BrnTabsImports, HlmTabsImports, HlmCardImports, HlmLabel, HlmInput, HlmButton],
 });
@@ -20,8 +20,8 @@ export const Default: Story<Args> = {
 	render: ({ disabled, ...args }) => ({
 		props: { disabled, ...args },
 		template: /* HTML */ `
-			<hlm-tabs defaultValue="account" ${argsToTemplate(args)} class="mx-auto block max-w-3xl">
-				<hlm-tabs-list class="grid w-full grid-cols-2" aria-label="tabs example">
+			<hlm-tabs defaultValue="account" class="mx-auto block max-w-3xl">
+				<hlm-tabs-list ${argsToTemplate(args)} class="grid w-full grid-cols-2" aria-label="tabs example">
 					<button hlmTabsTrigger value="account">Account</button>
 					<button hlmTabsTrigger value="password">Password</button>
 				</hlm-tabs-list>
@@ -71,8 +71,8 @@ export const Default: Story<Args> = {
 export const Automatic: Story<Args> = {
 	render: () => ({
 		template: /* HTML */ `
-			<hlm-tabs defaultValue="account" activationMode="automatic" class="mx-auto block max-w-3xl">
-				<hlm-tabs-list class="grid w-full grid-cols-2" aria-label="tabs example">
+			<hlm-tabs defaultValue="account" class="mx-auto block max-w-3xl">
+				<hlm-tabs-list activateOnFocus class="grid w-full grid-cols-2" aria-label="tabs example">
 					<button hlmTabsTrigger value="account">Account</button>
 					<button hlmTabsTrigger value="password">Password</button>
 				</hlm-tabs-list>
@@ -279,8 +279,8 @@ export const BrnOnly: Story<Args> = {
 					<button brnTabsTrigger value="account">Account</button>
 					<button brnTabsTrigger value="password">Password</button>
 				</div>
-				<div brnTabsContent value="account">Account content</div>
-				<div brnTabsContent value="password">Password content</div>
+				<div brnTabsPanel value="account">Account content</div>
+				<div brnTabsPanel value="password">Password content</div>
 			</div>
 		`,
 	}),

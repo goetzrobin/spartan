@@ -18,9 +18,9 @@ of the 1.x tabs and an inventory is found by its file name.
 orientation, the activation mode, the activation direction, the registry of tabs, panels and presences,
 the mounted / starting / ending state of every panel, and the measured box of the indicator.
 `BrnTabsList` (`[brnTabsList]`) is the `tablist` and composes `BrnCompositeRoot` of composite-next for the
-roving focus. `BrnTabsTrigger` (`[brnTabsTrigger]`) composes `BrnCompositeItem`. `BrnTabsContent`
-(`[brnTabsContent]`) is the panel; `BrnTabsPresence` (`ng-template[brnTabsPresence]`) renders its panel
-only while its tab is selected; `BrnTabsContentLazy` renders once its tab was selected. `BrnTabsIndicator`
+roving focus. `BrnTabsTrigger` (`[brnTabsTrigger]`) composes `BrnCompositeItem`. `BrnTabsPanel`
+(`[brnTabsPanel]`) is the panel; `BrnTabsPresence` (`ng-template[brnTabsPresence]`) renders its panel
+only while its tab is selected; `BrnTabsPanelLazy` renders once its tab was selected. `BrnTabsIndicator`
 (`[brnTabsIndicator]`) carries the `--active-tab-*` variables. `BrnTabsPaginatedList`
 (`[brnTabsPaginatedList]`, with its own model for the scroll position) is the 1.x scrolling list.
 
@@ -29,19 +29,16 @@ only while its tab is selected; `BrnTabsContentLazy` renders once its tab was se
 Each is deliberate, and named again at the traces it touches.
 
 1. **A bare panel stays in the DOM.** Base UI: `Tabs.Panel` is unmounted while not selected unless
-   `keepMounted`. Ours: an Angular directive cannot remove its own host element, so `[brnTabsContent]`
+   `keepMounted`. Ours: an Angular directive cannot remove its own host element, so `[brnTabsPanel]`
    written bare is hidden with `hidden` (Base UI's `keepMounted`), as 1.x. The unmounting form is the
    structural `ng-template[brnTabsPresence]` (or `*brnTabsPresence`), with `brnTabsPresenceKeepMounted`.
    Who: users who rely on inactive content not being instantiated use the presence or the lazy template.
 2. **The indicator stays in the DOM without a selection.** Base UI renders none; ours is `hidden`, for
    the same reason. Who: CSS or tests that count indicator elements.
 3. **Names.** The value is the input `value` (1.x `brnTabs`, helm `tab`), the change output `valueChange` (1.x
-   `brnTabsChange`, helm `tabChange`), with `valueChangeDetails` for Base UI's `eventDetails`; `tabActivated` and
-   `activationMode` are kept from 1.x. Base UI: `value`, `onValueChange`, `activateOnFocus`. The root's
-   `activationMode` (`manual` by default, or `automatic`) is a second way to say what the list's
-   `activateOnFocus` says (unset by default, which is Base UI's `false`); the list wins when it is set.
-   It stays so that 1.x tabs can keep selecting on focus with one attribute, which the migration writes
-   (`activation-mode-default`).
+   `brnTabsChange`, helm `tabChange`), with `valueChangeDetails` for Base UI's `eventDetails`; `tabActivated` is
+   kept from 1.x. Base UI: `value`, `onValueChange`. The 1.x `activationMode` of the root is gone: the list has
+   `activateOnFocus`, false by default, as in Base UI. The migration writes it on the list (`activation-mode-default`).
 4. **A natively disabled tab** is `[attr.disabled]`, because a static `disabled` attribute is the
    `disabled` input in Angular and is removed from the element.
 5. **A trigger stamped from a template declared outside the list** (`ngTemplateOutlet`) needs the list's
@@ -147,7 +144,7 @@ pre-hydration script (**server**).
 ## TabsPanel.test.tsx
 
 1. `tab-45` **throws a descriptive error when rendered outside <Tabs.Root>** (browser)
-   Our error is thrown by `brnTabsParent`: "the tabs content must be placed inside an element with brnTabs".
+   Our error is thrown by `brnTabsParent`: "the tabs panel must be placed inside an element with brnTabs".
 2. `tab-46` **keeps the surviving registration when a shadowed panel unmounts** (browser)
 3. `tab-47` **sets the panel index data attribute** (browser)
 
@@ -198,7 +195,7 @@ pre-hydration script (**server**).
 8. `tab-77` **calls onValueChange with the selected value when the implicit default matches a later tab** (browser)
 9. `tab-78` **calls onValueChange when the implicit first tab is disabled** (browser)
 10. `tab-79` **does not cancel automatic value changes** (browser)
-    The synthetic event of an automatic change has the type `brn-tabs`, where Base UI's is `base-ui`.
+    The synthetic event of an automatic change has the type `brn`, as every event the library creates, where Base UI's is `base-ui`.
 11. `tab-80` **does not move an uncontrolled selection when a user-initiated change is canceled** (browser)
 12. `tab-81` **calls onValueChange with null when all tabs are initially disabled** (browser)
 13. `tab-82` **does not emit missing when an enabled tab appears after all tabs were disabled** (browser)
@@ -365,7 +362,7 @@ Every test here is a family over three tab lists: horizontal left to right, hori
 ### keyboard navigation
 
 1. `ngtab-37` **should move focus & activate with ArrowRight/ArrowLeft (horizontal)** (browser)
-   Recorded difference (Base UI wins): ng-primitives selects on focus by default; ours only moves focus, as Base UI's `activateOnFocus = false`. The test sets `activationMode="automatic"`, the mode the upstream test runs in.
+   Recorded difference (Base UI wins): ng-primitives selects on focus by default; ours only moves focus, as Base UI's `activateOnFocus = false`. The test sets `activateOnFocus`, the mode the upstream test runs in.
 2. `ngtab-38` **should move focus & activate with ArrowDown/ArrowUp (vertical)** (browser)
    As `ngtab-37`.
 3. `ngtab-39` **should jump to the first and last tabs with Home and End** (browser)
@@ -386,7 +383,7 @@ Every test here is a family over three tab lists: horizontal left to right, hori
 ### activation mode
 
 1. `ngtab-47` **should activate on focus by default (automatic activation)** (browser)
-   Recorded difference (Base UI wins): activation on focus is off by default. The test asserts that focus selects nothing by default, and selects with `activationMode="automatic"`.
+   Recorded difference (Base UI wins): activation on focus is off by default. The test asserts that focus selects nothing by default, and selects with `activateOnFocus`.
 2. `ngtab-48` **should not activate on focus in manual mode; click activates** (browser)
 3. `ngtab-49` **should rove focus without activating in manual mode** (browser)
 
@@ -395,7 +392,7 @@ Every test here is a family over three tab lists: horizontal left to right, hori
 1. `ngtab-50` **should expose disabled/data-disabled and block click selection** (browser)
    Recorded difference (Base UI wins): ng-primitives sets the native `disabled`; ours sets `aria-disabled="true"` and `data-disabled`.
 2. `ngtab-51` **should skip disabled tabs during keyboard navigation** (browser)
-   As `ngtab-12`. The arrow key that follows selects the next enabled tab because the test sets `activationMode="automatic"` (`ngtab-37`).
+   As `ngtab-12`. The arrow key that follows selects the next enabled tab because the test sets `activateOnFocus` (`ngtab-37`).
 3. `ngtab-52` **should default selection to the first non-disabled tab** (browser)
 
 ### direction (RTL)
@@ -438,7 +435,7 @@ Every test here is a family over three tab lists: horizontal left to right, hori
 ## Angular
 
 1. `ng-tab-1` **renders lazy content the first time its tab is selected, and keeps it** (browser)
-   The tests of `BrnTabsContentLazy` (old-tab-8 to old-tab-14).
+   The tests of `BrnTabsPanelLazy` (old-tab-8 to old-tab-14).
 2. `ng-tab-2` **keeps the registry of triggers and contents right as they come and go** (browser)
    The registry is `BrnTabs.machine()` (`tabs`, `panels`), not `$tabs` (tabs-1x:registry-api).
 3. `ng-tab-3` **the keyboard follows triggers added, removed or reordered after start** (browser)
@@ -454,7 +451,7 @@ Every test here is a family over three tab lists: horizontal left to right, hori
 These were listed as not applicable to the 1.x tabs. The rewrite has the feature, so they count.
 
 1. `tab-58` **syncs aria-controls to the mounted tab panel when keepMounted is false** (browser)
-   The panel that is not kept mounted is the presence form; a bare `brnTabsContent` is always in the DOM (Base UI `keepMounted`).
+   The panel that is not kept mounted is the presence form; a bare `brnTabsPanel` is always in the DOM (Base UI `keepMounted`).
 2. `tab-96` **does not add aria-orientation by default** (browser)
 3. `tab-137` **renders as an anchor and toggles selection when `nativeButton` is false** (browser)
    `[brnTabsTrigger]` goes on any element; Enter and Space activate a non-button.
@@ -488,7 +485,7 @@ These were listed as not applicable to the 1.x tabs. The rewrite has the feature
 
 Every 1.x test of the tabs, once, under its spec file, with its title word for word. Each is covered by a test of the rewrite that carries its id (`libs/brain/tabs-next/src/lib/brn-tabs-1x.spec.ts`, `libs/helm/tabs-next/src/lib/hlm-tabs.spec.ts`, `apps/ui-e2e/src/tabs-next/tabs-next.spec.ts`), or is an intended change with a row in `libs/cli/src/generators/healthcheck/migrations/tabs-1x.json`.
 
-The 1.x tabs selected on focus by default and the rewrite does not (`activation-mode-default`, which the `migrate-tabs-activation` generator applies). The 1.x fixtures in `brn-tabs.spec.ts` bind `activationMode` themselves, so their ports are unchanged; the stories that said nothing are the two breaking traces below, and `old-tab-39` runs on the story that says `automatic`.
+The 1.x tabs selected on focus by default and the rewrite does not (`activation-mode-default`, which the `migrate-tabs-activation` generator applies). The 1.x fixtures in `brn-tabs.spec.ts` bind `activationMode` themselves, so their ports bind `activateOnFocus` on the list; the stories that said nothing are the two breaking traces below, and `old-tab-39` runs on the story that says `automatic`.
 
 ### libs/brain/tabs/src/lib/brn-tabs.spec.ts
 
@@ -499,6 +496,7 @@ The 1.x tabs selected on focus by default and the rewrite does not (`activation-
 4. `old-tab-4` **should remove the entire tab entry when both trigger and content are gone** (browser)
 5. `old-tab-5` **should preserve active tab when trigger is destroyed** (browser)
 6. `old-tab-6` **should not emit brnTabsChange with undefined when trigger is destroyed** (browser)
+   The 2.x output is `valueChange` (tabs-1x:value-controlled). The test checks that it does not emit when the trigger is destroyed, and that a click does emit it.
 7. `old-tab-7` **should have tabindex -1 when it is disabled** (browser; breaking tabs-1x:disabled-tab-focusable)
    A disabled trigger keeps `tabindex="0"` when it is the tab stop, as Base UI. The port asserts that: "keeps a disabled trigger focusable, where 1.x gave it tabindex -1".
 8. `old-tab-8` **should render lazy content for the initially active tab** (browser)
@@ -548,7 +546,7 @@ The 1.x tabs selected on focus by default and the rewrite does not (`activation-
 1. `old-tab-34` **click interactions should render with first tab selected and change to second tab when second tab is clicked** (browser)
    One spec file, `apps/ui-e2e/src/tabs-next/tabs-next.spec.ts`. Ids are read from the elements (tabs-1x:generated-ids) and `aria-orientation` is absent when horizontal (tabs-1x:aria-orientation-vertical-only).
 2. `old-tab-35` **tab and arrow interactions should render with first tab selected and change to second tab when second tab is focused with arrow right, return to first tab with arrow left and do nothing on arrow up or down** (browser; breaking tabs-1x:activation-mode-default)
-   The story says nothing about activation, so the arrow keys only move focus now. The port asserts that: "the arrow keys move focus without selecting, Enter and Space select, and Tab moves into the content". The migration writes `activationMode="automatic"` on such tabs.
+   The story says nothing about activation, so the arrow keys only move focus now. The port asserts that: "the arrow keys move focus without selecting, Enter and Space select, and Tab moves into the content". The migration writes `activateOnFocus` on the list of such tabs.
 
 ### apps/ui-e2e/src/tabs/tabs--default--manual.spec.ts
 
@@ -560,7 +558,7 @@ The 1.x tabs selected on focus by default and the rewrite does not (`activation-
 
 1. `old-tab-38` **click interactions should render with first tab selected and change to second tab when second tab is clicked** (browser)
 2. `old-tab-39` **tab and arrow interactions should render with first tab selected and change to second tab when second tab is focused with arrow right, return to first tab with arrow left and do nothing on arrow up or down** (browser)
-   Runs on the `Automatic` story, which sets `activationMode="automatic"` as the migration writes it (tabs-1x:activation-mode-default); the default story no longer selects on focus.
+   Runs on the `Automatic` story, which sets `activateOnFocus` on the list as the migration writes it (tabs-1x:activation-mode-default); the default story no longer selects on focus.
 
 ### apps/ui-e2e/src/tabs/tabs--disabled.spec.ts
 

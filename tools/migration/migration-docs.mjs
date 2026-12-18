@@ -1,28 +1,36 @@
 #!/usr/bin/env node
 /**
- * Writes the data of the "Migrating to 2.0" docs page from the 1.x migration maps.
+ * Writes the data of the "Migrating to 2.0" docs page from the 1.x migration maps, and the code
+ * examples of the maps from the files that are compiled and tested.
  *
- *   node tools/migration/migration-docs.mjs           rewrite the data file
- *   node tools/migration/migration-docs.mjs --check   exit 1 when the committed file is stale
+ *   node tools/migration/migration-docs.mjs           rewrite the generated files
+ *   node tools/migration/migration-docs.mjs --check   exit 1 when a committed file is stale
  *
  * The maps are `libs/cli/src/generators/healthcheck/migrations/*-1x.json` (see the README next to
- * them). The page never copies a row by hand: it imports the file this script writes.
+ * them). The page never copies a row by hand: it imports the file this script writes. A row with an
+ * `example` shows `<name>.before.ts` and `<name>.after.ts` of `apps/app/src/migration-examples/<component>`;
+ * the health checks read the same text from `migrations/examples/<component>-1x.json`. A file of a pair
+ * without the other, an example no row names and a JSON file without examples are problems, too.
+ * The rows that the three menus share come from `menu-rows.json`, and this script writes them into the maps.
  */
-import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import prettier from 'prettier';
+import { menuMaps } from './menu-rows.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const SELF = 'tools/migration/migration-docs.mjs';
 export const MIGRATIONS_DIR = 'libs/cli/src/generators/healthcheck/migrations';
 export const HEALTHCHECKS_DIR = 'libs/cli/src/generators/healthcheck/healthchecks';
+export const EXAMPLES_DIR = 'apps/app/src/migration-examples';
+export const EXAMPLES_OUT = `${MIGRATIONS_DIR}/examples`;
 export const DATA_FILE = 'apps/app/src/app/pages/(documentation)/documentation/(ui)/migrating-to-2.data.ts';
 
 /** Who makes the change, in the order the page lists them. */
 export const BY = ['agent', 'script', 'notice', 'nothing'];
 const LIBS = ['brain', 'helm', 'both'];
-const ROW_KEYS = ['id', 'kind', 'lib', 'from', 'to', 'by', 'note', 'step', 'aliases', 'toAliases'];
+const ROW_KEYS = ['id', 'kind', 'lib', 'from', 'to', 'by', 'note', 'step', 'example', 'aliases', 'toAliases'];
 
 const isText = (value) => typeof value === 'string' && value.trim() !== '';
 const isTextOrNull = (value) => value === null || isText(value);
@@ -128,6 +136,9 @@ function rowProblems(row, where, seen) {
 	if (row.step !== undefined && !isText(row.step)) {
 		problems.push(problem(where, 'the row has an empty "step"', 'write the step, or remove `"step"`'));
 	}
+	if (row.example !== undefined && !isText(row.example)) {
+		problems.push(problem(where, 'the row has an empty "example"', 'name an example, or remove `"example"`'));
+	}
 	for (const key of ['aliases', 'toAliases']) {
 		if (row[key] !== undefined && !isTextList(row[key])) {
 			problems.push(
@@ -143,7 +154,7 @@ function rowProblems(row, where, seen) {
  * missing or mistyped field, a `by` it does not know, a duplicate id, or a field this script has never
  * seen (so a new field is added here on purpose instead of being dropped without a word).
  */
-export function toPrimitive(file, map, healthChecks = []) {
+export function toPrimitive(file, map, healthChecks = [], examples = {}) {
 	const problems = [];
 	if (!isText(map.component)) problems.push(problem(file, '"component" is missing', 'add `"component": "<name>"`'));
 	if (!Array.isArray(map.rows) || map.rows.length === 0) {
@@ -154,6 +165,17 @@ export function toPrimitive(file, map, healthChecks = []) {
 		const where = `${file}: row ${index + 1}${isText(row?.id) ? ` (${row.id})` : ''}`;
 		problems.push(...rowProblems(row, where, seen));
 		if (row === null || typeof row !== 'object') return row;
+		const example = isText(row.example) ? examples[row.example] : undefined;
+		if (isText(row.example) && example === undefined) {
+			const files = `${EXAMPLES_DIR}/${map.component}/${row.example}`;
+			problems.push(
+				problem(
+					where,
+					`the row names the example "${row.example}", which is not there`,
+					`add \`${files}.before.ts\` and \`${files}.after.ts\``,
+				),
+			);
+		}
 		return {
 			id: row.id,
 			kind: row.kind,
@@ -165,6 +187,7 @@ export function toPrimitive(file, map, healthChecks = []) {
 			by: row.by,
 			note: row.note,
 			...(row.step ? { step: row.step } : {}),
+			...(example ? { example } : {}),
 		};
 	});
 	const from = entryPoints(map.from, file, 'from', problems);
@@ -206,6 +229,75 @@ export function readHealthChecks(root = ROOT) {
 	return found;
 }
 
+/** The examples of a component, `{ 'own-message': { before, after } }`: a name with both files. */
+export function readExamples(component, root = ROOT) {
+	const dir = path.join(root, EXAMPLES_DIR, component);
+	if (!existsSync(dir)) return {};
+	const read = (name, side) => readFileSync(path.join(dir, `${name}.${side}.ts`), 'utf8');
+	return Object.fromEntries(
+		readdirSync(dir)
+			.filter(
+				(file) => file.endsWith('.before.ts') && existsSync(path.join(dir, file.replace(/before\.ts$/, 'after.ts'))),
+			)
+			.sort()
+			.map((file) => file.replace(/\.before\.ts$/, ''))
+			.map((name) => [name, { before: read(name, 'before'), after: read(name, 'after') }]),
+	);
+}
+
+const directories = (dir) =>
+	existsSync(dir)
+		? readdirSync(dir, { withFileTypes: true })
+				.filter((entry) => entry.isDirectory())
+				.map((entry) => entry.name)
+				.sort()
+		: [];
+
+/** A `before` or `after` file without the other one, and a generated examples file without a source. */
+function exampleFileProblems(root) {
+	const problems = [];
+	const components = directories(path.join(root, EXAMPLES_DIR));
+	for (const component of components) {
+		const files = readdirSync(path.join(root, EXAMPLES_DIR, component)).sort();
+		for (const file of files) {
+			const [, name, side] = file.match(/^(.+)\.(before|after)\.ts$/) ?? [];
+			if (name === undefined) continue;
+			const other = `${name}.${side === 'before' ? 'after' : 'before'}.ts`;
+			if (files.includes(other)) continue;
+			const where = `${EXAMPLES_DIR}/${component}`;
+			problems.push(problem(`${where}/${file}`, `\`${other}\` is missing`, `add \`${where}/${other}\``));
+		}
+	}
+	const out = path.join(root, EXAMPLES_OUT);
+	for (const file of existsSync(out) ? readdirSync(out).sort() : []) {
+		const component = file.replace(/-1x\.json$/, '');
+		if (file.endsWith('-1x.json') && components.includes(component)) continue;
+		problems.push(
+			problem(
+				`${EXAMPLES_OUT}/${file}`,
+				'the generated file has no examples',
+				`delete it, or add the examples to \`${EXAMPLES_DIR}/${component}\``,
+			),
+		);
+	}
+	return problems;
+}
+
+/** The examples that no row of their map names, given the names each component uses. */
+function unusedExampleProblems(used, root) {
+	return directories(path.join(root, EXAMPLES_DIR)).flatMap((component) =>
+		Object.keys(readExamples(component, root))
+			.filter((name) => !used.get(component)?.has(name))
+			.map((name) =>
+				problem(
+					`${EXAMPLES_DIR}/${component}/${name}`,
+					`no row of \`${component}-1x.json\` names the example "${name}"`,
+					`add \`"example": "${name}"\` to its row, or delete the example`,
+				),
+			),
+	);
+}
+
 /**
  * Every `*-1x.json` map under `root`, as the page shows it, by component name. Throws a
  * `MigrationMapError` listing the problems of every map, not only the first.
@@ -215,11 +307,15 @@ export function readPrimitives(root = ROOT) {
 	const healthChecks = readHealthChecks(root);
 	const problems = [];
 	const primitives = [];
+	const used = new Map();
 	for (const file of readdirSync(dir)
 		.filter((name) => name.endsWith('-1x.json'))
 		.sort()) {
 		try {
-			primitives.push(toPrimitive(file, JSON.parse(readFileSync(path.join(dir, file), 'utf8')), healthChecks[file]));
+			const map = JSON.parse(readFileSync(path.join(dir, file), 'utf8'));
+			const examples = isText(map.component) ? readExamples(map.component, root) : {};
+			primitives.push(toPrimitive(file, map, healthChecks[file], examples));
+			used.set(map.component, new Set(map.rows.map((row) => row.example)));
 		} catch (error) {
 			if (error instanceof MigrationMapError) problems.push(...error.problems);
 			else if (error instanceof SyntaxError) {
@@ -233,6 +329,8 @@ export function readPrimitives(root = ROOT) {
 			problem(MIGRATIONS_DIR, `two migration maps are for "${twice}"`, `merge them into one \`${twice}-1x.json\``),
 		);
 	}
+	if (problems.length === 0) problems.push(...unusedExampleProblems(used, root));
+	problems.push(...exampleFileProblems(root));
 	if (problems.length > 0) throw new MigrationMapError(problems);
 	return primitives.sort((a, b) => a.component.localeCompare(b.component));
 }
@@ -262,6 +360,8 @@ export function render(primitives) {
 		'	by: MigrationBy;',
 		'	note: string;',
 		'	step?: string;',
+		'	/** The same part in 1.x and in 2.0. Both files are compiled and tested. */',
+		'	example?: { before: string; after: string };',
 		'};',
 		'',
 		'export type MigrationPrimitive = {',
@@ -295,18 +395,60 @@ export async function generate(root = ROOT) {
 	return prettier.format(render(readPrimitives(root)), { ...config, filepath: absolute });
 }
 
-/** Writes the data file, or with `check` only compares it. Returns whether the file was (or is) stale. */
-export async function run({ root = ROOT, check = false } = {}) {
-	const content = await generate(root);
-	const absolute = path.join(root, DATA_FILE);
-	const stale = !existsSync(absolute) || readFileSync(absolute, 'utf8') !== content;
-	if (stale && !check) writeFileSync(absolute, content);
+/** Every generated file by path: the data of the page, and the examples a health check reads. */
+export async function generated(root = ROOT) {
+	const files = { [DATA_FILE]: await generate(root) };
+	const dir = path.join(root, EXAMPLES_DIR);
+	for (const component of existsSync(dir) ? readdirSync(dir).sort() : []) {
+		const file = `${EXAMPLES_OUT}/${component}-1x.json`;
+		const config = await prettier.resolveConfig(path.join(ROOT, file));
+		const text = JSON.stringify(readExamples(component, root));
+		files[file] = await prettier.format(text, { ...config, filepath: path.join(root, file) });
+	}
+	return files;
+}
+
+/** The maps that take shared rows, by path. */
+async function generatedMaps(root) {
+	const files = {};
+	for (const [file, map] of Object.entries(menuMaps(root, MIGRATIONS_DIR))) {
+		const config = await prettier.resolveConfig(path.join(ROOT, file));
+		files[file] = await prettier.format(JSON.stringify(map, null, '\t'), {
+			...config,
+			filepath: path.join(root, file),
+		});
+	}
+	return files;
+}
+
+/** Writes the stale generated files, or with `check` only finds them. Returns their paths. */
+export async function refresh({ root = ROOT, check = false } = {}) {
+	const stale = [];
+	const update = (files) => {
+		for (const [file, content] of Object.entries(files)) {
+			const absolute = path.join(root, file);
+			if (existsSync(absolute) && readFileSync(absolute, 'utf8') === content) continue;
+			stale.push(file);
+			if (check) continue;
+			mkdirSync(path.dirname(absolute), { recursive: true });
+			writeFileSync(absolute, content);
+		}
+	};
+	// The other files are made from the maps, so the maps come first.
+	update(await generatedMaps(root));
+	update(await generated(root));
 	return stale;
 }
 
-/** What `--check` prints when the data file is stale. */
-export function staleMessage() {
-	return `migration-docs: ${DATA_FILE} is stale. It is generated from the migration maps. Fix: run \`pnpm migration-docs\` and commit \`${DATA_FILE}\`.`;
+/** Writes the generated files, or with `check` only compares them. Returns whether one was (or is) stale. */
+export async function run(options = {}) {
+	return (await refresh(options)).length > 0;
+}
+
+/** What `--check` prints when a generated file is stale. */
+export function staleMessage(files = [DATA_FILE]) {
+	const names = files.join(' and ');
+	return `migration-docs: ${names} is stale. It is generated from the migration maps and their examples. Fix: run \`pnpm migration-docs\` and commit \`${names}\`.`;
 }
 
 async function main() {
@@ -319,12 +461,13 @@ async function main() {
 		process.exit(2);
 	}
 	const check = args.includes('--check');
-	const stale = await run({ check });
-	if (check && stale) {
-		console.error(staleMessage());
+	const stale = await refresh({ check });
+	if (check && stale.length > 0) {
+		console.error(staleMessage(stale));
 		process.exit(1);
 	}
-	console.log(check ? `${DATA_FILE} is up to date.` : stale ? `Wrote ${DATA_FILE}.` : `${DATA_FILE} is unchanged.`);
+	if (stale.length > 0) console.log(`Wrote ${stale.join(' and ')}.`);
+	else console.log(check ? 'The migration docs are up to date.' : 'The migration docs are unchanged.');
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

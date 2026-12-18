@@ -1,4 +1,5 @@
 import { Directive, booleanAttribute, computed, inject, input, output, signal } from '@angular/core';
+import { brnOptionalBoolean } from '@spartan-ng/brain/core';
 import { BrnMenuGroup } from './brn-menu-group';
 import { BrnMenuItem, type BrnMenuChangeReason } from './brn-menu-item';
 
@@ -32,7 +33,7 @@ export interface BrnMenuRadioGroupChangeDetails<Value> {
 export class BrnMenuCheckboxItem {
 	public readonly checkedInput = input<boolean | undefined, unknown>(undefined, {
 		alias: 'checked',
-		transform: (value: unknown) => (value === undefined ? undefined : booleanAttribute(value)),
+		transform: brnOptionalBoolean,
 	});
 	public readonly defaultChecked = input<boolean, unknown>(false, { transform: booleanAttribute });
 	public readonly checkedChangeDetails = output<BrnMenuCheckboxItemChangeDetails>();

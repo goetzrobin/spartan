@@ -7,7 +7,7 @@ import { find, get, isOpen, moveOver, pointer, settle } from './brn-hover-card-t
 interface Change {
 	open: boolean;
 	reason: string;
-	trigger: string | null;
+	triggerId: string | null;
 	cancel(): void;
 }
 
@@ -17,7 +17,7 @@ interface Change {
 	template: `
 		<div brnHoverCard defaultOpen (openChangeDetails)="changes.push($event)">
 			<a brnHoverCardTrigger href="#a" id="only" [delay]="0" [closeDelay]="30" data-testid="trigger">Link</a>
-			<div brnHoverCardContent *brnHoverCardPortal data-testid="content">Content</div>
+			<div brnHoverCardPopup *brnHoverCardPortal data-testid="content">Content</div>
 		</div>
 		<button data-testid="after">After</button>
 	`,
@@ -32,7 +32,7 @@ class DefaultOpenHost {
 	template: `
 		<div brnHoverCard [open]="open()" (openChange)="requests.push($event)">
 			<a brnHoverCardTrigger href="#a" [delay]="0" [closeDelay]="30" data-testid="trigger">Link</a>
-			<div brnHoverCardContent *brnHoverCardPortal data-testid="content">Content</div>
+			<div brnHoverCardPopup *brnHoverCardPortal data-testid="content">Content</div>
 		</div>
 		<button data-testid="after">After</button>
 	`,
@@ -49,7 +49,7 @@ class ControlledHost {
 		<a brnHoverCardTrigger href="#a" id="first" [handle]="handle" payload="First" data-testid="first">First</a>
 		<a brnHoverCardTrigger href="#b" id="second" [handle]="handle" payload="Second" data-testid="second">Second</a>
 		<div brnHoverCard [handle]="handle" [open]="open()" [triggerId]="triggerId()">
-			<div brnHoverCardContent *brnHoverCardPortal="let card; handle: handle" data-testid="content">
+			<div brnHoverCardPopup *brnHoverCardPortal="let card; handle: handle" data-testid="content">
 				{{ record(card.payload) }}
 			</div>
 		</div>
@@ -76,7 +76,7 @@ class ControlledTriggerHost {
 				<a brnHoverCardTrigger href="#a" id="first" payload="First" [delay]="0" data-testid="first">First</a>
 			}
 			<a brnHoverCardTrigger href="#b" id="second" payload="Second" [delay]="0" data-testid="second">Second</a>
-			<div brnHoverCardContent *brnHoverCardPortal="let card; handle: handle" data-testid="content">
+			<div brnHoverCardPopup *brnHoverCardPortal="let card; handle: handle" data-testid="content">
 				{{ card.payload }}
 			</div>
 		</div>
@@ -103,7 +103,7 @@ class RemovedTriggerHost {
 		}
 		<a brnHoverCardTrigger href="#b" id="second" [handle]="handle" [delay]="0" data-testid="second">Second</a>
 		<div brnHoverCard [handle]="handle" defaultOpen defaultTriggerId="first" (openChangeDetails)="changes.push($event)">
-			<div brnHoverCardContent *brnHoverCardPortal="let card; handle: handle" data-testid="content">Content</div>
+			<div brnHoverCardPopup *brnHoverCardPortal="let card; handle: handle" data-testid="content">Content</div>
 		</div>
 	`,
 })
@@ -119,7 +119,7 @@ class RemovedDetachedTriggerHost {
 	template: `
 		<div brnHoverCard (openChangeDetails)="$event.cancel()">
 			<a brnHoverCardTrigger href="#a" [delay]="0" data-testid="trigger">Link</a>
-			<div brnHoverCardContent *brnHoverCardPortal data-testid="content">Content</div>
+			<div brnHoverCardPopup *brnHoverCardPortal data-testid="content">Content</div>
 		</div>
 	`,
 })
@@ -131,7 +131,7 @@ class RefusingHost {}
 	template: `
 		<div brnHoverCard defaultOpen [open]="open">
 			<a brnHoverCardTrigger href="#a">Link</a>
-			<div brnHoverCardContent *brnHoverCardPortal data-testid="content">Content</div>
+			<div brnHoverCardPopup *brnHoverCardPortal data-testid="content">Content</div>
 		</div>
 	`,
 })
@@ -189,8 +189,8 @@ describe('BrnHoverCard opened without a hover', () => {
 			await userEvent.keyboard('{Escape}');
 			await settle(fixture);
 			expect(find('content')).toBeNull();
-			expect(componentInstance.changes.map(({ open, reason, trigger }) => ({ open, reason, trigger }))).toEqual([
-				{ open: false, reason: 'escape-key', trigger: 'only' },
+			expect(componentInstance.changes.map(({ open, reason, triggerId }) => ({ open, reason, triggerId }))).toEqual([
+				{ open: false, reason: 'escape-key', triggerId: 'only' },
 			]);
 		});
 
@@ -305,8 +305,8 @@ describe('BrnHoverCard opened without a hover', () => {
 			await settle(fixture);
 			expect(find('content')).toBeNull();
 			expect(get('second').hasAttribute('data-popup-open')).toBe(false);
-			expect(componentInstance.changes.map(({ open, reason, trigger }) => ({ open, reason, trigger }))).toEqual([
-				{ open: false, reason: 'none', trigger: null },
+			expect(componentInstance.changes.map(({ open, reason, triggerId }) => ({ open, reason, triggerId }))).toEqual([
+				{ open: false, reason: 'none', triggerId: null },
 			]);
 		});
 	});

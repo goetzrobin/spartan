@@ -6,6 +6,7 @@ import {
 	imports,
 	mockRuntimeLocale,
 	renderProgress,
+	status,
 	USD,
 } from './brn-progress-testing.test';
 
@@ -77,25 +78,26 @@ describe('BrnProgress', () => {
 			expect(indicator.style.width).toBe('');
 		});
 
-		it('keeps the 1.x data-state, data-value and data-max on the root and the indicator [ng-prg-3]', async () => {
+		it('mirrors the status, data-value and data-max of the root on the indicator, without data-state', async () => {
 			const { root, indicator, set } = await renderProgress({ value: 30 });
 			for (const part of [root, indicator]) {
-				expect(part).toHaveAttribute('data-state', 'loading');
+				expect(status(part)).toBe('data-progressing');
 				expect(part).toHaveAttribute('data-value', '30');
 				expect(part).toHaveAttribute('data-max', '100');
+				expect(part).not.toHaveAttribute('data-state');
 			}
 
 			await set({ value: 100 });
-			for (const part of [root, indicator]) expect(part).toHaveAttribute('data-state', 'complete');
+			for (const part of [root, indicator]) expect(status(part)).toBe('data-complete');
 
 			await set({ value: null });
 			for (const part of [root, indicator]) {
-				expect(part).toHaveAttribute('data-state', 'indeterminate');
+				expect(status(part)).toBe('data-indeterminate');
 				expect(part).not.toHaveAttribute('data-value');
 			}
 
 			await set({ value: undefined as never });
-			expect(root).toHaveAttribute('data-state', 'indeterminate');
+			expect(status(root)).toBe('data-indeterminate');
 		});
 	});
 

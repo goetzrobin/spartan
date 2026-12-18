@@ -10,7 +10,7 @@ import { brnChangeDetectionModes } from './brn-popover-test-modes';
 		<button data-testid="outside">Outside</button>
 		<div brnPopover [modal]="modal()">
 			<button brnPopoverTrigger data-testid="trigger">Open</button>
-			<div brnPopoverContent *brnPopoverPortal data-testid="content">
+			<div brnPopoverPopup *brnPopoverPortal data-testid="content">
 				@if (showChild()) {
 					<button data-testid="child" (pointerdown)="showChild.set(false)">Child</button>
 				}

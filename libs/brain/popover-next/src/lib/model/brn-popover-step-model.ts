@@ -1,6 +1,7 @@
 import type {
 	BrnFocusLeaveElsewhere,
 	BrnFocusWhen,
+	BrnModalScrollLock,
 	BrnOwnerRemoved,
 	BrnPopoverChangeReason,
 	BrnPopoverCommand,
@@ -28,6 +29,7 @@ export interface BrnPopoverContext {
 	triggerId: BrnTriggerId | null;
 	triggerRenamed: 'follow' | 'close';
 	modal: boolean | 'trap-focus';
+	modalScrollLock: BrnModalScrollLock;
 	closePart: boolean;
 	keepMounted: boolean;
 	scrollBehavior: BrnScrollBehavior;

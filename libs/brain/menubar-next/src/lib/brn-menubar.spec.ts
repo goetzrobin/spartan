@@ -23,12 +23,12 @@ const MENU = 'display: block; min-width: 140px; background: white; border: 1px s
 		>
 			<div brnMenubarMenu [modal]="modal()" (openChange)="log.push('file:' + $event)">
 				<button brnMenubarTrigger data-testid="file" [disabled]="fileDisabled()">File</button>
-				<div brnMenuContent *brnMenuPortal data-testid="file-menu" style="${MENU}">
+				<div brnMenuPopup *brnMenuPortal data-testid="file-menu" style="${MENU}">
 					<div brnMenuItem data-testid="open" (click)="log.push('open')">Open</div>
 					<div brnMenuItem data-testid="save">Save</div>
 					<ng-container brnSubmenu>
 						<div brnSubmenuTrigger data-testid="share">Share</div>
-						<div brnMenuContent *brnMenuPortal data-testid="share-menu" style="${MENU}">
+						<div brnMenuPopup *brnMenuPortal data-testid="share-menu" style="${MENU}">
 							<div brnMenuItem data-testid="email">Email</div>
 							<div brnMenuItem data-testid="print" [closeOnClick]="false">Print</div>
 						</div>
@@ -37,14 +37,14 @@ const MENU = 'display: block; min-width: 140px; background: white; border: 1px s
 			</div>
 			<div brnMenubarMenu [modal]="modal()" (openChange)="log.push('edit:' + $event)">
 				<button brnMenubarTrigger data-testid="edit">Edit</button>
-				<div brnMenuContent *brnMenuPortal data-testid="edit-menu" style="${MENU}">
+				<div brnMenuPopup *brnMenuPortal data-testid="edit-menu" style="${MENU}">
 					<div brnMenuItem data-testid="undo">Undo</div>
 					<div brnMenuItem data-testid="redo">Redo</div>
 				</div>
 			</div>
 			<div brnMenubarMenu [modal]="modal()" (openChange)="log.push('view:' + $event)">
 				<button brnMenubarTrigger data-testid="view">View</button>
-				<div brnMenuContent *brnMenuPortal data-testid="view-menu" style="${MENU}">
+				<div brnMenuPopup *brnMenuPortal data-testid="view-menu" style="${MENU}">
 					<div brnMenuItem data-testid="zoom">Zoom</div>
 				</div>
 			</div>

@@ -50,12 +50,13 @@ describe('BrnToggleGroup on the server', () => {
 
 		const one = tagOf(html, 'button', 'one');
 		expect(one).toContain('aria-pressed="false"');
-		expect(one).toContain('data-state="off"');
+		expect(one).not.toContain('data-pressed');
+		expect(one).not.toContain('data-state');
 		expect(one).toContain('aria-disabled="false"');
 		const two = tagOf(html, 'button', 'two');
 		expect(two).toContain('aria-pressed="true"');
 		expect(two).toContain('data-pressed=""');
-		expect(two).toContain('data-state="on"');
+		expect(two).not.toContain('data-state');
 
 		const multiple = tagOf(html, 'div', 'multiple');
 		expect(multiple).toContain('data-multiple=""');

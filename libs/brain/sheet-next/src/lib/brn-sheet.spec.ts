@@ -1,10 +1,10 @@
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal, viewChild } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
-import { BrnDialogImports } from '@spartan-ng/brain/dialog-next';
+import { BrnDialogImports, provideBrnDialogConfig } from '@spartan-ng/brain/dialog-next';
 import type { BrnSide } from '@spartan-ng/brain/popover-next';
 import { itemAt } from '@spartan-ng/brain/testing';
 import { userEvent } from 'vitest/browser';
-import { BrnSheetImports, createBrnSheetHandle } from '../index';
+import { BrnSheet, BrnSheetImports, createBrnSheetHandle } from '../index';
 
 const EXIT_MS = 200;
 const START_OFFSET = 40;
@@ -25,7 +25,7 @@ const START_OFFSET = 40;
 		>
 			<button brnSheetTrigger data-testid="trigger">Open</button>
 			<div
-				brnSheetContent
+				brnSheetPopup
 				*brnSheetPortal
 				[side]="side()"
 				data-testid="content"
@@ -58,7 +58,7 @@ class Host {
 	template: `
 		<button data-testid="open" (click)="open.set(true)">Open</button>
 		<div brnSheet [open]="open()" (openChange)="open.set($event)">
-			<div brnSheetContent *brnSheetPortal data-testid="content">Sheet</div>
+			<div brnSheetPopup *brnSheetPortal data-testid="content">Sheet</div>
 		</div>
 	`,
 })
@@ -74,7 +74,7 @@ class ControlledHost {
 			<button brnSheetTrigger [handle]="handle" payload="left" data-testid="open-left">Left</button>
 			<button brnSheetTrigger [handle]="handle" payload="bottom" data-testid="open-bottom">Bottom</button>
 			<div
-				brnSheetContent
+				brnSheetPopup
 				*brnSheetPortal="let sheet; handle: handle"
 				[side]="sheet.payload ?? 'right'"
 				data-testid="content"
@@ -96,7 +96,7 @@ class TriggerSideHost {
 		<div brnSheet>
 			<button brnSheetTrigger data-testid="trigger">Open</button>
 			<div
-				brnSheetContent
+				brnSheetPopup
 				*brnSheetPortal
 				side="left"
 				data-testid="outer"
@@ -105,7 +105,7 @@ class TriggerSideHost {
 				<div brnSheet>
 					<button brnSheetTrigger data-testid="open-inner">Inner sheet</button>
 					<div
-						brnSheetContent
+						brnSheetPopup
 						*brnSheetPortal
 						side="bottom"
 						data-testid="inner"
@@ -116,7 +116,7 @@ class TriggerSideHost {
 				</div>
 				<div brnDialog>
 					<button brnDialogTrigger data-testid="open-dialog">Dialog</button>
-					<div brnDialogContent *brnDialogPortal data-testid="dialog" style="position: fixed; top: 200px; left: 20px">
+					<div brnDialogPopup *brnDialogPortal data-testid="dialog" style="position: fixed; top: 200px; left: 20px">
 						<button brnDialogClose data-testid="close-dialog">Close</button>
 					</div>
 				</div>
@@ -124,10 +124,10 @@ class TriggerSideHost {
 		</div>
 		<div brnDialog>
 			<button brnDialogTrigger data-testid="dialog-trigger">Open dialog</button>
-			<div brnDialogContent *brnDialogPortal data-testid="lower-dialog" style="position: fixed; top: 200px; left: 20px">
+			<div brnDialogPopup *brnDialogPortal data-testid="lower-dialog" style="position: fixed; top: 200px; left: 20px">
 				<div brnSheet>
 					<button brnSheetTrigger data-testid="open-sheet">Sheet</button>
-					<div brnSheetContent *brnSheetPortal data-testid="upper-sheet" style="position: fixed; top: 0; right: 0">
+					<div brnSheetPopup *brnSheetPortal data-testid="upper-sheet" style="position: fixed; top: 0; right: 0">
 						<button brnSheetClose data-testid="close-sheet">Close</button>
 					</div>
 				</div>
@@ -145,7 +145,7 @@ class NestedHost {}
 			Detached
 		</button>
 		<div brnSheet [handle]="handle">
-			<div brnSheetContent *brnSheetPortal id="my-sheet" aria-describedby="elsewhere" data-testid="content">
+			<div brnSheetPopup *brnSheetPortal id="my-sheet" aria-describedby="elsewhere" data-testid="content">
 				<h2 brnSheetTitle id="my-title">Title</h2>
 			</div>
 		</div>
@@ -191,6 +191,30 @@ async function press(fixture: ComponentFixture<unknown>, id: string): Promise<vo
 	await userEvent.click(get(id));
 	await settle(fixture);
 }
+
+@Component({
+	imports: [BrnSheetImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div brnSheet [closeOnEscape]="closeOnEscape()"></div>
+	`,
+})
+class ConfigHost {
+	public readonly closeOnEscape = signal<boolean | undefined>(undefined);
+	public readonly sheet = viewChild.required(BrnSheet);
+}
+
+describe('BrnSheet configuration', () => {
+	it('takes the dialog configuration for an unset input, and the input over it', () => {
+		TestBed.configureTestingModule({ providers: [provideBrnDialogConfig({ closeOnEscape: false })] });
+		const fixture = TestBed.createComponent(ConfigHost);
+		fixture.detectChanges();
+		expect(fixture.componentInstance.sheet().settings.closeOnEscape()).toBe(false);
+		fixture.componentInstance.closeOnEscape.set(true);
+		fixture.detectChanges();
+		expect(fixture.componentInstance.sheet().settings.closeOnEscape()).toBe(true);
+	});
+});
 
 describe('BrnSheet', () => {
 	let fixture: ComponentFixture<Host>;

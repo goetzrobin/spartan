@@ -7,7 +7,12 @@ import { BrnContextMenuImports } from '../index';
 	imports: [BrnContextMenuImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<div brnContextMenu [alignOffset]="alignOffset()" (openChange)="changes.push($event)">
+		<div
+			brnContextMenu
+			[alignOffset]="alignOffset()"
+			(openChange)="changes.push($event)"
+			(openChangeDetails)="reasons.push($event.reason)"
+		>
 			@if (showArea()) {
 				<div
 					brnContextMenuTrigger
@@ -15,12 +20,16 @@ import { BrnContextMenuImports } from '../index';
 					style="position: absolute; left: 100px; top: 100px; width: 300px; height: 200px; background: #eee"
 				></div>
 			}
-			<div brnMenuContent *brnMenuPortal data-testid="menu" style="background: white">
+			<div brnMenuPopup *brnMenuPortal data-testid="menu" style="background: white">
 				<div brnMenuItem data-testid="cut" (click)="clicks.push('cut')">Cut</div>
 				<div brnMenuItem data-testid="copy" (click)="clicks.push('copy')">Copy</div>
-				<ng-container brnSubmenu (openChange)="submenuChanges.push($event)">
+				<ng-container
+					brnSubmenu
+					(openChange)="submenuChanges.push($event)"
+					(openChangeDetails)="submenuReasons.push($event.reason)"
+				>
 					<div brnSubmenuTrigger data-testid="more">More</div>
-					<div brnMenuContent *brnMenuPortal data-testid="more-menu" style="background: white; padding: 4px">
+					<div brnMenuPopup *brnMenuPortal data-testid="more-menu" style="background: white; padding: 4px">
 						<div brnMenuItem data-testid="deep" (click)="clicks.push('deep')">Deep</div>
 					</div>
 				</ng-container>
@@ -33,6 +42,8 @@ class Host {
 	public readonly showArea = signal(true);
 	public readonly changes: boolean[] = [];
 	public readonly submenuChanges: boolean[] = [];
+	public readonly reasons: string[] = [];
+	public readonly submenuReasons: string[] = [];
 	public readonly clicks: string[] = [];
 }
 
@@ -130,6 +141,24 @@ describe('BrnContextMenu release of the right click', () => {
 			expect(find('menu')).toBeNull();
 			expect(host.submenuChanges).toEqual([true, false]);
 			expect(host.changes).toEqual([true, false]);
+		});
+
+		it('closes nested submenus when releasing the context menu pointer over an item [ctx-1]', async () => {
+			await rightClick(200, 150);
+			await userEvent.hover(get('more'));
+			await settle(150);
+			expect(get('more-menu').hasAttribute('data-open')).toBe(true);
+
+			const deep = center(get('deep'));
+			mouseUp(get('deep'), deep.x, deep.y);
+			await settle(30);
+			expect(host.clicks).toEqual(['deep']);
+			expect(find('more-menu')).toBeNull();
+			expect(find('menu')).toBeNull();
+			expect(host.submenuChanges).toEqual([true, false]);
+			expect(host.submenuReasons.at(-1)).toBe('item-press');
+			expect(host.changes).toEqual([true, false]);
+			expect(host.reasons.at(-1)).toBe('item-press');
 		});
 
 		it('does not open a submenu trigger it is released over [ctx-2]', async () => {

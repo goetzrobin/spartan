@@ -9,10 +9,10 @@ import { get, settle } from './brn-menu-testing';
 	template: `
 		<div brnMenu [open]="true" [modal]="false">
 			<button brnMenuTrigger [id]="triggerId()" data-testid="trigger">Actions</button>
-			<div brnMenuContent *brnMenuPortal data-testid="menu">
+			<div brnMenuPopup *brnMenuPortal data-testid="menu">
 				<ng-container brnSubmenu [open]="true">
 					<div brnSubmenuTrigger [id]="submenuTriggerId()" data-testid="submenu-trigger">More</div>
-					<div brnMenuContent *brnMenuPortal data-testid="submenu">
+					<div brnMenuPopup *brnMenuPortal data-testid="submenu">
 						<div brnMenuItem>Nested</div>
 					</div>
 				</ng-container>

@@ -17,7 +17,6 @@ export interface BrnAccordionRefs {
 	readonly source: unknown;
 }
 
-export type BrnAccordionType = 'single' | 'multiple';
 export type BrnAccordionValue = readonly unknown[];
 export type BrnAccordionChangeReason = BrnCollapsibleChangeReason;
 export type BrnAccordionKey =
@@ -104,7 +103,7 @@ export interface BrnAccordionProposal<R extends BrnAccordionRefs> {
 	readonly id: number;
 	readonly value: BrnAccordionValue;
 	readonly reason: BrnAccordionChangeReason;
-	readonly source: R['source'] | null;
+	readonly source: R['source'];
 	readonly changes: readonly BrnAccordionItemChange<R>[];
 }
 
@@ -150,7 +149,6 @@ export type BrnAccordionEvent<R extends BrnAccordionRefs> =
 			readonly item: R['item'];
 			readonly value: unknown;
 			readonly disabled: boolean;
-			readonly opened: boolean;
 	  }
 	| {
 			readonly type: 'item-input-changed';
@@ -158,7 +156,6 @@ export type BrnAccordionEvent<R extends BrnAccordionRefs> =
 			readonly value: unknown;
 			readonly disabled: boolean;
 	  }
-	| { readonly type: 'item-opened-input-changed'; readonly item: R['item']; readonly opened: boolean }
 	| { readonly type: 'item-detached'; readonly item: R['item'] }
 	| { readonly type: 'items-ordered'; readonly items: readonly R['item'][] }
 	| {
@@ -217,8 +214,13 @@ export type BrnAccordionEvent<R extends BrnAccordionRefs> =
 	| { readonly type: 'lazy-attached'; readonly item: R['item']; readonly lazy: R['lazy'] }
 	| { readonly type: 'lazy-detached'; readonly item: R['item']; readonly lazy: R['lazy'] }
 	| { readonly type: 'panel-event'; readonly item: R['item']; readonly event: BrnAccordionPanelEvent<R> }
-	| { readonly type: 'item-open-requested'; readonly item: R['item']; readonly open: boolean }
-	| { readonly type: 'all-open-requested'; readonly open: boolean }
+	| {
+			readonly type: 'item-open-requested';
+			readonly item: R['item'];
+			readonly open: boolean;
+			readonly source: R['source'];
+	  }
+	| { readonly type: 'all-open-requested'; readonly open: boolean; readonly source: R['source'] }
 	| { readonly type: 'value-change-cancelled'; readonly proposal: number }
 	| { readonly type: 'value-change-announced'; readonly proposal: number }
 	| { readonly type: 'destroyed' };
@@ -233,7 +235,7 @@ export type BrnAccordionCommand<R extends BrnAccordionRefs> =
 			readonly proposal: number;
 			readonly value: BrnAccordionValue;
 			readonly reason: BrnAccordionChangeReason;
-			readonly source: R['source'] | null;
+			readonly source: R['source'];
 	  }
 	| { readonly type: 'emit-value-change'; readonly value: BrnAccordionValue }
 	| { readonly type: 'prevent-key-default'; readonly source: R['source'] }

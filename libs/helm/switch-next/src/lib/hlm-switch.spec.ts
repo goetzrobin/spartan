@@ -143,7 +143,8 @@ describe('HlmSwitch', () => {
 		expect(button).toHaveAttribute('data-size', 'sm');
 		expect(thumb).toHaveAttribute('data-slot', 'switch-thumb');
 		expect(thumb).toHaveClass('spartan-switch-thumb');
-		expect(thumb).toHaveAttribute('data-state', 'unchecked');
+		expect(thumb).toHaveAttribute('data-unchecked', '');
+		expect(thumb).not.toHaveAttribute('data-checked');
 		expect(button).toHaveAccessibleName('Airplane mode');
 	});
 

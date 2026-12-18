@@ -22,7 +22,7 @@ export type BrnTooltipGroupOutsideEvent = never;
 export type BrnTooltipGroupCommand<Member> =
 	| { type: 'start-timer'; timer: 'warm-window'; ms: BrnMs }
 	| { type: 'cancel-timer'; timer: 'warm-window' }
-	| { type: 'close-member'; member: Member; reason: 'sibling-opened' };
+	| { type: 'close-member'; member: Member; reason: 'sibling-open' };
 
 export interface BrnTooltipGroupContext {
 	readonly timeout: BrnMs;
@@ -42,7 +42,7 @@ function without<Member>(members: readonly Member[], member: Member): Member[] {
 }
 
 function closeAll<Member>(members: readonly Member[]): BrnTooltipGroupCommand<Member>[] {
-	return members.map((member) => ({ type: 'close-member', member, reason: 'sibling-opened' }));
+	return members.map((member) => ({ type: 'close-member', member, reason: 'sibling-open' }));
 }
 
 function closesSiblings(by: BrnPopoverOpenedBy): boolean {

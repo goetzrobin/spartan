@@ -2,7 +2,7 @@ import { BrnHoverCard } from './lib/brn-hover-card';
 import {
 	BrnHoverCardArrow,
 	BrnHoverCardBackdrop,
-	BrnHoverCardContent,
+	BrnHoverCardPopup,
 	BrnHoverCardPortal,
 } from './lib/brn-hover-card-parts';
 import { BrnHoverCardTrigger } from './lib/brn-hover-card-trigger';
@@ -16,14 +16,15 @@ export {
 export { BrnHoverCard } from './lib/brn-hover-card';
 export {
 	BRN_HOVER_CARD_DEFAULTS,
-	injectBrnHoverCardConfig,
 	provideBrnHoverCardConfig,
+	provideBrnHoverCardConfigLayer,
 	type BrnHoverCardConfig,
+	type BrnHoverCardSettings,
 } from './lib/brn-hover-card-config';
 export {
 	BrnHoverCardArrow,
 	BrnHoverCardBackdrop,
-	BrnHoverCardContent,
+	BrnHoverCardPopup,
 	BrnHoverCardPortal,
 } from './lib/brn-hover-card-parts';
 export { BrnHoverCardTrigger } from './lib/brn-hover-card-trigger';
@@ -33,7 +34,7 @@ export const BrnHoverCardImports = [
 	BrnHoverCard,
 	BrnHoverCardTrigger,
 	BrnHoverCardPortal,
-	BrnHoverCardContent,
+	BrnHoverCardPopup,
 	BrnHoverCardArrow,
 	BrnHoverCardBackdrop,
 	BrnHoverCardViewport,

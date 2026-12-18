@@ -15,7 +15,7 @@ export interface BrnHandleTarget {
 	readonly hover: BrnHoverGlue;
 	readonly parts: { readonly inline: BrnPopoverInline };
 	readonly contentId: Signal<string>;
-	send(event: BrnPopoverEvent): void;
+	send(event: BrnPopoverEvent, cause: Event | null): void;
 }
 
 export interface BrnHandleTrigger<Payload> {
@@ -68,7 +68,7 @@ export class BrnPopoverHandle<Payload = unknown> {
 		if (target === null) return;
 		if (triggerId === null) {
 			this._loose.update((loose) => ({ ...loose, program: null }));
-			target.send({ type: 'program-open', trigger: null });
+			target.send({ type: 'program-open', trigger: null }, null);
 			return;
 		}
 		const trigger = toBrnTriggerId(triggerId);
@@ -79,18 +79,18 @@ export class BrnPopoverHandle<Payload = unknown> {
 					'Fix: pass the `id` of a trigger of this popover, or call `open()` without one.',
 			);
 		}
-		target.send({ type: 'program-open', trigger });
+		target.send({ type: 'program-open', trigger }, null);
 	}
 
 	public openWithPayload(payload: Payload): void {
 		const target = this._targetFor('openWithPayload');
 		if (target === null) return;
 		this._loose.update((loose) => ({ ...loose, program: { target, payload } }));
-		target.send({ type: 'program-open', trigger: null });
+		target.send({ type: 'program-open', trigger: null }, null);
 	}
 
 	public close(): void {
-		this._targetFor('close')?.send({ type: 'program-close' });
+		this._targetFor('close')?.send({ type: 'program-close' }, null);
 	}
 
 	public attach(target: BrnHandleTarget): () => void {
@@ -102,7 +102,7 @@ export class BrnPopoverHandle<Payload = unknown> {
 
 	public registerTrigger(id: BrnTriggerId, trigger: BrnHandleTrigger<Payload>): BrnHandleRegistration {
 		this._triggers.update((triggers) => new Map(triggers).set(id, trigger));
-		this.target()?.send({ type: 'trigger-mounted', trigger: id });
+		this.target()?.send({ type: 'trigger-mounted', trigger: id }, null);
 		return this._registration(id, trigger);
 	}
 
@@ -110,7 +110,7 @@ export class BrnPopoverHandle<Payload = unknown> {
 		return {
 			rename: (to) => this._rename(id, to, trigger),
 			payloadChanged: () => {
-				if (this._triggers().get(id) === trigger) this.target()?.send({ type: 'payload-changed', trigger: id });
+				if (this._triggers().get(id) === trigger) this.target()?.send({ type: 'payload-changed', trigger: id }, null);
 			},
 			unregister: () => {
 				this._unregister(id, trigger);
@@ -127,7 +127,7 @@ export class BrnPopoverHandle<Payload = unknown> {
 			if (next.get(from) === trigger) next.delete(from);
 			return next.set(to, trigger);
 		});
-		this.target()?.send({ type: 'trigger-mounted', trigger: to });
+		this.target()?.send({ type: 'trigger-mounted', trigger: to }, null);
 		return this._registration(to, trigger);
 	}
 
@@ -153,11 +153,11 @@ export class BrnPopoverHandle<Payload = unknown> {
 		this._removals = 0;
 		if (active === null || to === undefined || to === active) return;
 		if (this._triggers().has(active)) {
-			this.target()?.send({ type: 'trigger-recycled', trigger: active, kept: true });
+			this.target()?.send({ type: 'trigger-recycled', trigger: active, kept: true }, null);
 		} else if (changes === 1) {
-			this.target()?.send({ type: 'trigger-renamed', from: active, to });
+			this.target()?.send({ type: 'trigger-renamed', from: active, to }, null);
 		} else {
-			this.target()?.send({ type: 'trigger-recycled', trigger: active, kept: false });
+			this.target()?.send({ type: 'trigger-recycled', trigger: active, kept: false }, null);
 		}
 	}
 
@@ -171,7 +171,7 @@ export class BrnPopoverHandle<Payload = unknown> {
 			next.delete(id);
 			return next;
 		});
-		this.target()?.send({ type: 'trigger-removed', trigger: id });
+		this.target()?.send({ type: 'trigger-removed', trigger: id }, null);
 	}
 
 	private _targetFor(action: string): BrnHandleTarget | null {
