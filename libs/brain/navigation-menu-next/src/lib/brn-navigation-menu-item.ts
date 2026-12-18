@@ -12,11 +12,20 @@ import {
 	computed,
 	inject,
 	input,
-	signal,
 } from '@angular/core';
+import { type BrnPointerType, brnProgram } from '@spartan-ng/brain/core';
 import { BrnPopoverIds, type BrnTriggerId, provideBrnPopoverFormIsolation } from '@spartan-ng/brain/popover-next';
 import { BrnNavigationMenu, type BrnNavigationMenuItemRef, brnNavigationMenuParent } from './brn-navigation-menu';
 import { BrnNavigationMenuKeptPanel } from './brn-navigation-menu-panel-view';
+import {
+	type BrnNavigationMenuItemEvent,
+	type BrnNavigationMenuItemState,
+	initialBrnNavigationMenuItem,
+	nextBrnNavigationMenuItem,
+} from './model/brn-navigation-menu-item-model';
+
+type BrnItemState = BrnNavigationMenuItemState<BrnTriggerId, BrnNavigationMenuContent>;
+export type BrnNavigationMenuItemSent = BrnNavigationMenuItemEvent<BrnTriggerId, BrnNavigationMenuContent>;
 
 @Directive({
 	selector: '[brnNavigationMenuItem]',
@@ -31,8 +40,17 @@ export class BrnNavigationMenuItem implements OnDestroy {
 		'brnNavigationMenu',
 	);
 	private readonly _generatedValue = inject(BrnPopoverIds).next('navigation-menu-item');
-	public readonly trigger = signal<BrnTriggerId | null>(null);
-	public readonly content = signal<BrnNavigationMenuContent | null>(null);
+	private readonly _program = brnProgram({
+		initial: initialBrnNavigationMenuItem<BrnTriggerId, BrnNavigationMenuContent>(),
+		update: (state: BrnItemState, event: BrnNavigationMenuItemSent) => ({
+			...nextBrnNavigationMenuItem(state, event),
+			result: null,
+		}),
+		run: () => undefined,
+	});
+	public readonly trigger = computed(() => this._program.state().trigger);
+	public readonly content = computed(() => this._program.state().content);
+	public readonly pointer = computed((): BrnPointerType => this._program.state().pointer);
 	public readonly ref: BrnNavigationMenuItemRef = {
 		element: inject<ElementRef<HTMLElement>>(ElementRef).nativeElement,
 		value: () => this.value() ?? this._generatedValue,
@@ -42,6 +60,10 @@ export class BrnNavigationMenuItem implements OnDestroy {
 	};
 	public readonly isActive = computed(() => this._menu.active() === this.ref);
 	private readonly _unregister = this._menu.registry.registerItem(this.ref);
+
+	public send(event: BrnNavigationMenuItemSent): void {
+		this._program.send(event);
+	}
 
 	ngOnDestroy(): void {
 		this._unregister();
@@ -77,7 +99,7 @@ export class BrnNavigationMenuContent implements OnChanges, OnDestroy {
 	private readonly _inline = computed(() => this._menu.registry.keptHost() === null);
 
 	constructor() {
-		this._item.content.set(this);
+		this._item.send({ type: 'content-attached', content: this });
 	}
 
 	ngOnChanges(changes: SimpleChanges<BrnNavigationMenuContent>): void {
@@ -95,7 +117,7 @@ export class BrnNavigationMenuContent implements OnChanges, OnDestroy {
 	}
 
 	ngOnDestroy(): void {
-		if (this._item.content() === this) this._item.content.set(null);
+		this._item.send({ type: 'content-detached', content: this });
 	}
 }
 

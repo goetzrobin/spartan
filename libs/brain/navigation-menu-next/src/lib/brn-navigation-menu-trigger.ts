@@ -1,8 +1,8 @@
 import {
+	DestroyRef,
 	Directive,
 	ElementRef,
 	HostAttributeToken,
-	type OnDestroy,
 	type OnInit,
 	booleanAttribute,
 	computed,
@@ -11,6 +11,7 @@ import {
 } from '@angular/core';
 import { type BrnPointerType } from '@spartan-ng/brain/core';
 import {
+	BrnPopover,
 	BrnPopoverIds,
 	type BrnTriggerId,
 	type BrnTriggerPress,
@@ -20,6 +21,11 @@ import {
 import { BrnNavigationMenu, brnNavigationMenuParent } from './brn-navigation-menu';
 import { BrnNavigationMenuItem, injectBrnNavigationMenuPanel } from './brn-navigation-menu-item';
 import { brnNavigationMenuOpenKey } from './model/brn-navigation-menu-keys';
+
+function pointerOf(event: PointerEvent): BrnPointerType {
+	if (event.pointerType === 'touch') return 'touch';
+	return event.pointerType === 'pen' ? 'pen' : 'mouse';
+}
 
 @Directive({
 	selector: '[brnNavigationMenuTrigger]',
@@ -43,7 +49,7 @@ import { brnNavigationMenuOpenKey } from './model/brn-navigation-menu-keys';
 		'(keydown)': 'onKeyDown($event)',
 	},
 })
-export class BrnNavigationMenuTrigger implements OnInit, OnDestroy {
+export class BrnNavigationMenuTrigger implements OnInit {
 	public readonly id = input<string | undefined>(undefined);
 	public readonly disabled = input<boolean, unknown>(false, { transform: booleanAttribute });
 
@@ -53,48 +59,49 @@ export class BrnNavigationMenuTrigger implements OnInit, OnDestroy {
 		'brnNavigationMenuItem',
 	);
 	protected readonly _menu = inject(BrnNavigationMenu);
+	private readonly _popover = inject(BrnPopover);
+	private readonly _destroyRef = inject(DestroyRef);
 	private readonly _element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 	private readonly _generatedId = inject(BrnPopoverIds).next('navigation-menu-trigger');
-	private _lastPointer: BrnPointerType = 'mouse';
-	private _unregister: (() => void) | null = null;
-	private readonly _leaveStops = this._menu.root().registry.registerStop({
-		element: this._element,
-		menu: this._menu,
-		item: this._item.ref,
-		place: 'list',
-		panel: injectBrnNavigationMenuPanel(),
-		disabled: () => this.disabled(),
-	});
 
 	protected readonly _native = this._element instanceof HTMLButtonElement;
 	protected readonly _type = inject(new HostAttributeToken('type'), { optional: true }) ?? 'button';
 	public readonly triggerId = computed(() => this._item.trigger() ?? this.id() ?? this._generatedId);
 	protected readonly _active = computed(() => this._item.isActive());
 
+	constructor() {
+		this._destroyRef.onDestroy(
+			this._menu.root().registry.registerStop({
+				element: this._element,
+				menu: this._menu,
+				item: this._item.ref,
+				place: 'list',
+				panel: injectBrnNavigationMenuPanel(),
+				disabled: () => this.disabled(),
+			}),
+		);
+	}
+
 	ngOnInit(): void {
 		const trigger = toBrnTriggerId(this.triggerId());
-		this._unregister = this._menu.popover.owner().registerTrigger(trigger, {
+		const unregister = this._menu.popover.owner().registerTrigger(trigger, {
 			element: this._element,
 			disabled: () => this.disabled(),
 			payload: () => undefined,
 			closeDelay: () => this._menu.settings.closeDelay(),
 			press: (): BrnTriggerPress => 'toggles',
 		}).unregister;
-		this._item.trigger.set(trigger);
-	}
-
-	ngOnDestroy(): void {
-		const trigger = this._item.trigger();
-		if (trigger !== null) this._menu.pointerLock.triggerRemoved(trigger);
-		this._unregister?.();
-		this._leaveStops();
-		this._item.trigger.set(null);
+		this._item.send({ type: 'trigger-attached', trigger });
+		this._destroyRef.onDestroy(() => {
+			this._menu.pointerLock.triggerRemoved(trigger);
+			unregister();
+			this._item.send({ type: 'trigger-detached', trigger });
+		});
 	}
 
 	protected onPointerDown(event: PointerEvent): void {
 		this._menu.pointerLock.triggerPressed();
-		if (event.pointerType === 'touch') this._lastPointer = 'touch';
-		else this._lastPointer = event.pointerType === 'pen' ? 'pen' : 'mouse';
+		this._item.send({ type: 'trigger-pointer-down', pointer: pointerOf(event) });
 	}
 
 	protected onPointerEnter(event: PointerEvent): void {
@@ -117,7 +124,7 @@ export class BrnNavigationMenuTrigger implements OnInit, OnDestroy {
 	}
 
 	protected onClick(event: MouseEvent): void {
-		this._press(event.detail === 0 ? 'keyboard' : this._lastPointer, event);
+		this._press(event.detail === 0 ? 'keyboard' : this._item.pointer(), event);
 	}
 
 	protected onKeyDown(event: KeyboardEvent): void {
@@ -152,7 +159,7 @@ export class BrnNavigationMenuTrigger implements OnInit, OnDestroy {
 		if (state.kind !== 'open') return;
 		if (state.mode.kind === 'hovering') return;
 		event.preventDefault();
-		if (event.shiftKey) this._menu.popover.send({ type: 'focus-guard', guard: 'before-trigger' });
+		if (event.shiftKey) this._popover.send({ type: 'focus-guard', guard: 'before-trigger' });
 		else this._enterPanel();
 	}
 
@@ -175,6 +182,6 @@ export class BrnNavigationMenuTrigger implements OnInit, OnDestroy {
 
 	private _press(input: BrnPointerType | 'keyboard', cause: Event): void {
 		const trigger = this._usable();
-		if (trigger !== null) this._menu.popover.send({ type: 'trigger-press', trigger, input, action: 'activate' }, cause);
+		if (trigger !== null) this._popover.send({ type: 'trigger-press', trigger, input, action: 'activate' }, cause);
 	}
 }

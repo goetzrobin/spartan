@@ -9,7 +9,6 @@ import {
 	inject,
 	input,
 	output,
-	signal,
 } from '@angular/core';
 import {
 	BRN_POPOVER_ADAPTIVE_ORIGIN,
@@ -33,6 +32,7 @@ import {
 	brnNavigationMenuFollows as follows,
 } from './brn-navigation-menu-placement';
 import { BrnNavigationMenuPointerLock } from './brn-navigation-menu-pointer-lock';
+import { brnNavigationMenuProgram } from './brn-navigation-menu-program';
 import type {
 	BrnNavigationMenuDirection,
 	BrnNavigationMenuItemRef,
@@ -49,7 +49,6 @@ import {
 	type BrnNavigationMenuEvent,
 	type BrnNavigationMenuPanelView,
 	brnNavigationMenuPanelView,
-	nextBrnNavigationMenu,
 	startBrnNavigationMenu,
 } from './model/brn-navigation-menu-state';
 
@@ -121,9 +120,15 @@ export class BrnNavigationMenu implements OnChanges, AfterContentInit {
 	public readonly registry = new BrnNavigationMenuRegistry();
 	public readonly pointerLock = new BrnNavigationMenuPointerLock(this.popover);
 	private readonly _start = startBrnNavigationMenu<BrnNavigationMenuItemRef>();
-	private readonly _state = signal(this._start.state);
-	public readonly leaving = computed(() => brnNavigationMenuLeavingPanels(this._state().panels));
-	public readonly instant = computed(() => brnNavigationMenuIsInstant(this._state().instant));
+	private readonly _program = brnNavigationMenuProgram(
+		this._start.state,
+		() => this.value() !== undefined,
+		(command) => {
+			this._run(command);
+		},
+	);
+	public readonly leaving = computed(() => brnNavigationMenuLeavingPanels(this._program.state().panels));
+	public readonly instant = computed(() => brnNavigationMenuIsInstant(this._program.state().instant));
 	private readonly _motion = new BrnNavigationMenuMotion<BrnNavigationMenuItemRef>(inject(Injector), {
 		send: (event) => {
 			this.send(event);
@@ -164,10 +169,8 @@ export class BrnNavigationMenu implements OnChanges, AfterContentInit {
 			ownerChanged: (change) => {
 				this.pointerLock.ownerChanged(change);
 				this.send({ type: 'shown-changed', to: this._itemOf(brnNavigationMenuShownTrigger(change)) });
+				this.send({ type: 'shown', value: this._activeValue() });
 			},
-		});
-		this.popover.openChange.subscribe(() => {
-			this.send({ type: 'shown', value: this._activeValue() });
 		});
 		for (const command of this._start.commands) this._run(command);
 	}
@@ -183,13 +186,11 @@ export class BrnNavigationMenu implements OnChanges, AfterContentInit {
 	}
 
 	public send(event: BrnNavigationMenuEvent<BrnNavigationMenuItemRef>): void {
-		const step = nextBrnNavigationMenu(this._state(), event, { controlled: this.value() !== undefined });
-		this._state.set(step.state);
-		for (const command of step.commands) this._run(command);
+		this._program.send(event);
 	}
 
 	public panelView(panel: BrnNavigationMenuItemRef): BrnNavigationMenuPanelView {
-		return brnNavigationMenuPanelView(this._state(), panel, this.active());
+		return brnNavigationMenuPanelView(this._program.state(), panel, this.active());
 	}
 
 	public listStops(): BrnNavigationMenuStop[] {
