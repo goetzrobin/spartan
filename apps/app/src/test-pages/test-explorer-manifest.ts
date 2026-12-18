@@ -490,15 +490,19 @@ export const TEST_EXPLORER_MANIFEST: ExplorerManifest = {
 			stories: [{ id: 'default', name: 'Default', args: [] }],
 		},
 		{
-			id: 'input-otp',
+			id: 'input-otp-next',
 			title: 'Input OTP',
-			source: 'apps/ui-stories/stories/input-otp.stories.ts',
-			group: 'other',
+			source: 'apps/ui-stories/stories/input-otp-next.stories.ts',
+			group: 'next',
 			docs: '/components/input-otp',
-			parity: 'input-otp',
+			parity: null,
 			stories: [
 				{ id: 'default', name: 'Default', args: [] },
+				{ id: 'separated', name: 'Separated', args: [] },
 				{ id: 'masked', name: 'Masked', args: [] },
+				{ id: 'alphanumeric', name: 'Alphanumeric', args: [] },
+				{ id: 'disabled', name: 'Disabled', args: [] },
+				{ id: 'form', name: 'Form', args: [] },
 			],
 		},
 		{
@@ -536,7 +540,7 @@ export const TEST_EXPLORER_MANIFEST: ExplorerManifest = {
 			source: 'apps/ui-stories/stories/label-next.stories.ts',
 			group: 'next',
 			docs: '/components/label',
-			parity: null,
+			parity: 'label',
 			stories: [
 				{ id: 'default', name: 'Default', args: [] },
 				{ id: 'input-required', name: 'Input Required', args: [] },
@@ -1497,6 +1501,18 @@ export const TEST_EXPLORER_MANIFEST: ExplorerManifest = {
 				{ id: 'error', name: 'Error', args: [] },
 				{ id: 'with-button', name: 'With Button', args: [] },
 				{ id: 'with-hint-and-error', name: 'With Hint And Error', args: [] },
+			],
+		},
+		{
+			id: 'input-otp',
+			title: 'Input OTP 1.x',
+			source: 'apps/ui-stories/stories/input-otp.stories.ts',
+			group: 'legacy',
+			docs: '/components/input-otp',
+			parity: 'input-otp',
+			stories: [
+				{ id: 'default', name: 'Default', args: [] },
+				{ id: 'masked', name: 'Masked', args: [] },
 			],
 		},
 		{

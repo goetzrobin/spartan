@@ -1549,6 +1549,48 @@
 			"args": []
 		},
 		{
+			"id": "input-otp-next--alphanumeric",
+			"route": "/test/input-otp-next/alphanumeric",
+			"source": "apps/ui-stories/stories/input-otp-next.stories.ts",
+			"story": "Alphanumeric",
+			"args": []
+		},
+		{
+			"id": "input-otp-next--default",
+			"route": "/test/input-otp-next/default",
+			"source": "apps/ui-stories/stories/input-otp-next.stories.ts",
+			"story": "Default",
+			"args": []
+		},
+		{
+			"id": "input-otp-next--disabled",
+			"route": "/test/input-otp-next/disabled",
+			"source": "apps/ui-stories/stories/input-otp-next.stories.ts",
+			"story": "Disabled",
+			"args": []
+		},
+		{
+			"id": "input-otp-next--form",
+			"route": "/test/input-otp-next/form",
+			"source": "apps/ui-stories/stories/input-otp-next.stories.ts",
+			"story": "Form",
+			"args": []
+		},
+		{
+			"id": "input-otp-next--masked",
+			"route": "/test/input-otp-next/masked",
+			"source": "apps/ui-stories/stories/input-otp-next.stories.ts",
+			"story": "Masked",
+			"args": []
+		},
+		{
+			"id": "input-otp-next--separated",
+			"route": "/test/input-otp-next/separated",
+			"source": "apps/ui-stories/stories/input-otp-next.stories.ts",
+			"story": "Separated",
+			"args": []
+		},
+		{
 			"id": "item--avatar",
 			"route": "/test/item/avatar",
 			"source": "apps/ui-stories/stories/item.stories.ts",
