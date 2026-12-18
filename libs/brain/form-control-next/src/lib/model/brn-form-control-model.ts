@@ -1,7 +1,8 @@
 import type { BrnDecision } from '@spartan-ng/brain/core';
 
 export type BrnFormControlDecision = BrnDecision;
-export type BrnFormControlChangeReason = 'none' | 'input-change' | 'input-clear' | 'input-paste' | 'keyboard';
+export type BrnFormControlChangeReason =
+	'none' | 'input-change' | 'input-clear' | 'input-paste' | 'keyboard' | 'track-press' | 'drag';
 
 export interface BrnFormControlBinding<Change, Touch> {
 	readonly listener: Change;

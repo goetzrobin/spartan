@@ -2,7 +2,10 @@ import type { BrnDecision, BrnTextDirection } from '@spartan-ng/brain/core';
 import type { BrnFormControlChangeReason } from '@spartan-ng/brain/form-control-next';
 import type { BrnInputOtpNormalize, BrnInputOtpValidationType } from './brn-input-otp-value';
 
-export type BrnInputOtpChangeReason = Exclude<BrnFormControlChangeReason, 'none'>;
+export type BrnInputOtpChangeReason = Extract<
+	BrnFormControlChangeReason,
+	'input-change' | 'input-clear' | 'input-paste' | 'keyboard'
+>;
 export type BrnInputOtpEntryReason = Extract<BrnInputOtpChangeReason, 'input-change' | 'input-paste'>;
 export type BrnInputOtpWarning = 'unreadable-clipboard' | 'invalid-length' | 'slot-count';
 
