@@ -192,6 +192,8 @@ export const columns = {
 	'scrolled/no-viewport': { type: 'scrolled', measurement: measurement(null) },
 	'gesture-scrolled': { type: 'gesture-scrolled', position: { x: brnPx(0), y: brnPx(50) } },
 	'gesture-scrolled/same': { type: 'gesture-scrolled', position: { x: brnPx(0), y: brnPx(0) } },
+	'viewport-mounted': { type: 'viewport-mounted', viewport: 'v' },
+	'viewport-mounted/replaced-viewport': { type: 'viewport-mounted', viewport: 'w' },
 	'hover-probed': { type: 'hover-probed', viewport: 'v', hovering: true },
 	'hover-probed/not-hovered': { type: 'hover-probed', viewport: 'v', hovering: false },
 	'hover-probed/replaced-viewport': { type: 'hover-probed', viewport: 'w', hovering: true },
