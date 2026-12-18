@@ -2166,22 +2166,22 @@ Called from MenuFilterRoot.test.tsx.
 
 ## menu-hover-bridge-sibling-triggers.test.ts
 
-1. `ngmenu-71` **does not open a sibling submenu-trigger while the pointer transits validly toward the open submenu** (browser; gap)
-   Missing: no menu test for this yet. The root opens on a click; the corridor is the submenu's.
+1. `ngmenu-71` **does not open a sibling submenu-trigger while the pointer transits validly toward the open submenu** (browser; covered)
+   brn-menu-bridge-siblings.spec.ts: "does not open a sibling submenu trigger while the pointer transits toward the open submenu".
 2. `ngmenu-72` **leaves the crossed sibling row itself inert while the corridor is active (real elementFromPoint hit-test)** (browser; gap)
    Missing: the root opens on a click. ng-primitives makes the crossed row inert; spartan holds a safe polygon, so this checks the row against `elementFromPoint`.
-3. `ngmenu-73` **does not open a sibling submenu when one fast sample jumps straight onto it** (browser; gap)
-   Missing: no menu test for this yet. The root opens on a click; the corridor is the submenu's.
-4. `ngmenu-74` **still opens the submenu the pointer actually landed on once the corridor ends** (browser; gap)
-   Missing: no menu test for this yet. The root opens on a click; the corridor is the submenu's.
+3. `ngmenu-73` **does not open a sibling submenu when one fast sample jumps straight onto it** (browser; covered)
+   brn-menu-bridge-siblings.spec.ts: "does not open a sibling submenu when one fast sample jumps straight onto it".
+4. `ngmenu-74` **still opens the submenu the pointer actually landed on once the corridor ends** (browser; covered)
+   brn-menu-bridge-siblings.spec.ts: "still opens the submenu the pointer landed on once the corridor ends".
 5. `ngmenu-75` **opens the sibling submenu-trigger normally once the corridor is abandoned** (browser; gap)
    Missing: no menu test for this yet. The root opens on a click; the corridor is the submenu's.
-6. `ngmenu-76` **keeps the open submenu trigger hit-testable inside the suppressed parent menu** (browser; gap)
-   Missing: the root opens on a click. ng-primitives makes the crossed row inert; spartan holds a safe polygon, so this checks the row against `elementFromPoint`.
-7. `ngmenu-77` **lets a press reach the exempted submenu trigger, which sits inside the inert panel** (browser; gap)
-   Missing: the root opens on a click. ng-primitives makes the crossed row inert; spartan holds a safe polygon, so this checks the row against `elementFromPoint`.
-8. `ngmenu-78` **does not suppress the open submenu panel itself, only the sibling row** (browser; gap)
-   Missing: the root opens on a click. ng-primitives makes the crossed row inert; spartan holds a safe polygon, so this checks the row against `elementFromPoint`.
+6. `ngmenu-76` **keeps the open submenu trigger hit-testable inside the suppressed parent menu** (browser; covered)
+   brn-menu-bridge-siblings.spec.ts: "keeps the open submenu trigger hit-testable inside the parent menu".
+7. `ngmenu-77` **lets a press reach the exempted submenu trigger, which sits inside the inert panel** (browser; covered)
+   brn-menu-bridge-siblings.spec.ts: "lets a press reach the open submenu trigger after the pointer left it".
+8. `ngmenu-78` **does not suppress the open submenu panel itself, only the sibling row** (browser; covered)
+   brn-menu-bridge-siblings.spec.ts: "keeps the open submenu itself usable while the sibling row is passed".
 
 ## menu-hover-bridge.test.ts
 
@@ -2205,12 +2205,12 @@ Called from MenuFilterRoot.test.tsx.
    Missing: no menu test for this yet. The root opens on a click; the corridor is the submenu's.
 10. `ngmenu-88` **closes the menu when the pointer reverses away while still inside the corridor** (browser; missing feature)
     No hover opening on the root menu trigger yet.
-11. `ngmenu-89` **closes the submenu once the pointer settles over a sibling row** (browser; gap)
-    Missing: no menu test for this yet. The root opens on a click; the corridor is the submenu's.
+11. `ngmenu-89` **closes the submenu once the pointer settles over a sibling row** (browser; covered)
+    brn-menu-bridge-corridor.spec.ts: "closes the submenu once the pointer settles over a sibling row".
 12. `ngmenu-90` **keeps the submenu open while the pointer crosses the sibling rows toward the panel** (browser; covered)
     submenu: "keeps the submenu open while the pointer crosses a sibling item on its way to the submenu".
-13. `ngmenu-91` **keeps the submenu open while the pointer rests on the padding beside a row** (browser; gap)
-    Missing: no menu test for this yet. The root opens on a click; the corridor is the submenu's.
+13. `ngmenu-91` **keeps the submenu open while the pointer rests on the padding beside a row** (browser; covered)
+    brn-menu-bridge-corridor.spec.ts: "keeps the submenu open while the pointer rests on the padding beside a row".
 14. `ngmenu-92` **closes once the pointer parks on the panel well clear of its rows** (browser; gap)
     Missing: no menu test for this yet. The root opens on a click; the corridor is the submenu's.
 
@@ -2581,19 +2581,19 @@ Called from MenuFilterRoot.test.tsx.
 
 ### config provided on the trigger element
 
-1. `ngmenu-225` **applies the configured placement** (browser; gap)
-   Missing: no menu test for this yet.
-2. `ngmenu-226` **closes the menu when a scrollable ancestor scrolls** (browser; gap)
-   Missing: no menu test for this yet.
-3. `ngmenu-227` **stays open when a scroll event fires inside the menu content** (browser; gap)
-   Missing: no menu test for this yet.
+1. `ngmenu-225` **applies the configured placement** (browser; covered)
+   brn-menu-options-trigger.spec.ts: "applies the configured placement".
+2. `ngmenu-226` **closes the menu when a scrollable ancestor scrolls** (browser; covered)
+   brn-menu-options-trigger.spec.ts: "closes the menu when a scrollable ancestor scrolls".
+3. `ngmenu-227` **stays open when a scroll event fires inside the menu content** (browser; covered)
+   brn-menu-options-trigger.spec.ts: "stays open when a scroll event fires inside the menu content".
 
 ### offset
 
-4. `ngmenu-228` **applies an object offset on both the main and cross axis** (browser; gap)
-   Missing: no menu test for this yet.
-5. `ngmenu-229` **applies a numeric submenu offset along the main axis** (browser; gap)
-   Missing: no menu test for this yet.
+4. `ngmenu-228` **applies an object offset on both the main and cross axis** (browser; covered)
+   brn-menu-options-trigger.spec.ts: "applies an offset on both the main and cross axis".
+5. `ngmenu-229` **applies a numeric submenu offset along the main axis** (browser; covered)
+   brn-menu-options-trigger.spec.ts: "applies a numeric submenu offset along the main axis".
 
 ### open triggers
 
@@ -2601,10 +2601,10 @@ Called from MenuFilterRoot.test.tsx.
    Missing: no menu test for this yet.
 7. `ngmenu-231` **does not open on click when only hover is enabled** (browser; gap)
    Missing: no menu test for this yet.
-8. `ngmenu-232` **opens on Down Arrow when the arrowkey trigger is enabled and focuses the first item** (browser; gap)
-   Missing: no menu test for this yet.
-9. `ngmenu-233` **toggles on Enter when the enter trigger is enabled** (browser; gap)
-   Missing: no menu test for this yet.
+8. `ngmenu-232` **opens on Down Arrow when the arrowkey trigger is enabled and focuses the first item** (browser; covered)
+   brn-menu-options-trigger.spec.ts: "opens on Down Arrow and focuses the first item, but not on Left Arrow".
+9. `ngmenu-233` **toggles on Enter when the enter trigger is enabled** (browser; covered)
+   brn-menu-options-trigger.spec.ts: "toggles on Enter".
 
 ## menu-trigger-programmatic.test.ts
 
@@ -2616,14 +2616,14 @@ Called from MenuFilterRoot.test.tsx.
    Missing: no menu test for this yet.
 4. `ngmenu-237` **reflects context updated while the menu is open** (browser; gap)
    Missing: no menu test for this yet.
-5. `ngmenu-238` **closes when content calls hide() on the injected trigger state** (browser; gap)
-   Missing: no menu test for this yet.
+5. `ngmenu-238` **closes when content calls hide() on the injected trigger state** (browser; covered)
+   brn-menu-options-programmatic.spec.ts: "closes when content calls close() on the injected menu".
 6. `ngmenu-239` **ignores clicks when no open triggers are enabled but still opens through show()** (browser; gap)
    Missing: no menu test for this yet.
 7. `ngmenu-240` **opens content supplied through setMenu()** (browser; gap)
    Missing: no menu test for this yet.
-8. `ngmenu-241` **exposes the flipped placement to content that injects the overlay** (browser; gap)
-   Missing: no menu test for this yet.
+8. `ngmenu-241` **exposes the flipped placement to content that injects the overlay** (browser; covered)
+   brn-menu-options-programmatic.spec.ts: "exposes the flipped placement to content that injects the menu".
 
 ## menu-trigger.test.ts
 
