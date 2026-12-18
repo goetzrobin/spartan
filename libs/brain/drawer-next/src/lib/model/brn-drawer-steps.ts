@@ -24,6 +24,7 @@ import { brnDrawerRelease } from './brn-drawer-release';
 import {
 	choose,
 	freed,
+	relisted,
 	remeasured,
 	reselected,
 	resetOnClose,
@@ -112,18 +113,18 @@ function release(state: Tracking, pointer: BrnDrawerPointerSample, context: BrnD
 		}
 		case 'settle': {
 			return {
-				state: rest(state, choose(state.snap, decision.snapPoint)),
+				state: rest(state, choose(state.snap, decision.snapPoint, context)),
 				commands: [freed(state), snapChange(decision.snapPoint, 'swipe')],
 			};
 		}
 		case 'dismiss': {
-			const restore = brnDrawerSelectedSnapPoint(state.snap, context);
+			const restore = brnDrawerSelectedSnapPoint(state.snap);
 			const cleared: readonly BrnDrawerCommand[] = snapPoints === null ? [] : [snapChange(null, 'swipe')];
 			return {
 				state: {
 					...shared(state),
 					kind: 'dismissing',
-					snap: snapPoints === null ? state.snap : choose(state.snap, null),
+					snap: snapPoints === null ? state.snap : choose(state.snap, null, context),
 					restore,
 					scalar: decision.scalar,
 				},
@@ -140,7 +141,10 @@ function answer(state: Dismissing, accepted: boolean, context: BrnDrawerContext)
 	if (context.snapPoints.length === 0) {
 		return { state: rest(state), commands: [] };
 	}
-	return { state: rest(state, choose(state.snap, state.restore)), commands: [snapChange(state.restore, 'swipe')] };
+	return {
+		state: rest(state, choose(state.snap, state.restore, context)),
+		commands: [snapChange(state.restore, 'swipe')],
+	};
 }
 
 export function nextBrnDrawerState(
@@ -171,7 +175,10 @@ function resting(state: BrnDrawerLive, event: BrnDrawerEvent, context: BrnDrawer
 			return remeasured(state, event);
 		}
 		case 'snap-point-input': {
-			return reselected(state, event);
+			return reselected(state, event, context);
+		}
+		case 'snap-points-input': {
+			return relisted(state, context);
 		}
 		case 'swipe-pressed': {
 			return press(state, event.pointer, context);
@@ -197,7 +204,10 @@ function tracking(state: Tracking, event: BrnDrawerEvent, context: BrnDrawerCont
 			return remeasured(state, event);
 		}
 		case 'snap-point-input': {
-			return reselected(state, event);
+			return reselected(state, event, context);
+		}
+		case 'snap-points-input': {
+			return relisted(state, context);
 		}
 		case 'swipe-moved': {
 			return state.kind === 'pressed' ? attribute(state, event.pointer, context) : drag(state, event.pointer);
@@ -227,7 +237,10 @@ function dismissing(state: Dismissing, event: BrnDrawerEvent, context: BrnDrawer
 			return remeasured(state, event);
 		}
 		case 'snap-point-input': {
-			return reselected(state, event);
+			return reselected(state, event, context);
+		}
+		case 'snap-points-input': {
+			return relisted(state, context);
 		}
 		case 'swipe-close-answered': {
 			return answer(state, event.accepted, context);
