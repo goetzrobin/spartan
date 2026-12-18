@@ -208,7 +208,7 @@ export class BrnSliderRoot implements BrnSliderRef, BrnFormControlMembers, OnCha
 	public readonly values = computed(() => brnSliderValuesOf(this.value(), this.settings.min(), this.settings.max()));
 	public readonly labelledBy = computed(() => {
 		const state = this.state();
-		const own = state.kind === 'live' && state.labelled ? this.labelId() : null;
+		const own = state.kind === 'live' && state.labelled ? (state.labelId ?? this.labelId()) : null;
 		return this.ariaLabelledby() ?? this._control.labelId() ?? own;
 	});
 	public readonly describedBy = computed(() =>

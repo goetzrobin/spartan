@@ -40,6 +40,7 @@ export type BrnSliderState =
 			readonly thumbs: readonly BrnSliderThumbEntry[];
 			readonly controlSize: BrnPx | null;
 			readonly labelled: boolean;
+			readonly labelId: string | null;
 			readonly direction: BrnTextDirection | null;
 			readonly active: number | null;
 			readonly lastUsed: number | null;
@@ -67,7 +68,7 @@ export interface BrnSliderPressedThumb {
 export type BrnSliderEvent<Cause> =
 	| { readonly type: 'thumb-registered'; readonly id: string; readonly position: number }
 	| { readonly type: 'thumb-unregistered'; readonly id: string }
-	| { readonly type: 'label-registered' }
+	| { readonly type: 'label-registered'; readonly id: string | null }
 	| { readonly type: 'label-unregistered' }
 	| { readonly type: 'label-clicked' }
 	| { readonly type: 'thumb-resized'; readonly id: string; readonly size: BrnPx }
@@ -172,6 +173,7 @@ export const BRN_SLIDER_INITIAL: BrnSliderState = {
 	thumbs: [],
 	controlSize: null,
 	labelled: false,
+	labelId: null,
 	direction: null,
 	active: null,
 	lastUsed: null,

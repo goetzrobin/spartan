@@ -101,6 +101,18 @@ describe('BrnSliderLabel (Base UI)', () => {
 		}
 	});
 
+	it('labels the thumb with the id of the label element [sld-28]', async () => {
+		await render(
+			`<div brnSliderRoot [defaultValue]="50">
+				<div brnSliderLabel id="custom">Volume</div>
+				<div brnSliderControl><div brnSliderThumb></div></div>
+			</div>`,
+			{ imports },
+		);
+		expect(screen.getByText('Volume')).toHaveAttribute('id', 'custom');
+		expect(screen.getByRole('slider')).toHaveAttribute('aria-labelledby', 'custom');
+	});
+
 	it('does nothing when a Field slider has no thumb to focus [sld-27]', async () => {
 		await render(
 			`<div brnField><div brnSliderRoot [defaultValue]="50">

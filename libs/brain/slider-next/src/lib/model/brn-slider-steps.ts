@@ -143,8 +143,9 @@ function live<Cause>(state: Live, event: BrnSliderEvent<Cause>, context: BrnSlid
 		case 'label-registered':
 		case 'label-unregistered': {
 			const labelled = event.type === 'label-registered';
-			if (state.labelled === labelled) return brnSliderIgnored(state);
-			return { state: { ...state, labelled }, commands: [], result: BRN_SLIDER_ACCEPTED };
+			const labelId = event.type === 'label-registered' ? event.id : null;
+			if (state.labelled === labelled && state.labelId === labelId) return brnSliderIgnored(state);
+			return { state: { ...state, labelled, labelId }, commands: [], result: BRN_SLIDER_ACCEPTED };
 		}
 		case 'label-clicked': {
 			if (state.thumbs.length !== 1) return brnSliderIgnored(state);

@@ -27,7 +27,7 @@ the aria attributes.
 ## The model
 
 `src/lib/model/`: the state is `live` (the thumbs in DOM order with their measured size, the control size, whether a
-label part is rendered, the active and the last used thumb, the gesture and the open question) or `destroyed`. The gesture is `idle` or
+label part is rendered and its custom id, the active and the last used thumb, the gesture and the open question) or `destroyed`. The gesture is `idle` or
 `pressed` (pointer id, thumb index, grab offset, inset size, the values at the press, the last applied value and its
 reason). The question is `quiet` or `asking` (the proposal that `valueChangeDetails` announced and whether it was
 canceled). The value itself is the form control's, passed in the context, so no fact is stored twice. Events are what the
@@ -127,7 +127,8 @@ A family (`it.each`, `describe.each`) is one line. The Base UI keyboard tests ru
    label. The rendered slider is moved into a detached element before the click.
 6. `sld-27` **does nothing when a Field slider has no thumb to focus** (browser; covered)
    label.
-7. `sld-28` **labels the thumb with the id of the render element** (react-only: render prop)
+7. `sld-28` **labels the thumb with the id of the render element** (browser; covered)
+   label. The label part takes an `id` input; React's render element is the host element.
 8. `sld-29` **does not reference a missing id when the render element removes it** (react-only: render prop)
 
 ## SliderRoot.test.tsx
