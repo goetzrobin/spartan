@@ -1,3 +1,4 @@
+import { brnPx } from '@spartan-ng/brain/core';
 import { type BrnBox, brnPointInPolygon, brnPointNearBox, brnSafePolygon, brnSideOf } from './brn-menu-safe-polygon';
 
 const trigger: BrnBox = { left: 0, top: 40, right: 100, bottom: 60 };
@@ -71,14 +72,14 @@ describe('brnSafePolygon', () => {
 
 describe('brnPointNearBox', () => {
 	it('holds inside the box and within the reach around it', () => {
-		expect(brnPointNearBox({ x: 50, y: 50 }, trigger, 8)).toBe(true);
-		expect(brnPointNearBox({ x: 50, y: 68 }, trigger, 8)).toBe(true);
-		expect(brnPointNearBox({ x: 108, y: 32 }, trigger, 8)).toBe(true);
+		expect(brnPointNearBox({ x: 50, y: 50 }, trigger, brnPx(8))).toBe(true);
+		expect(brnPointNearBox({ x: 50, y: 68 }, trigger, brnPx(8))).toBe(true);
+		expect(brnPointNearBox({ x: 108, y: 32 }, trigger, brnPx(8))).toBe(true);
 	});
 
 	it('does not hold past the reach on either axis', () => {
-		expect(brnPointNearBox({ x: 50, y: 69 }, trigger, 8)).toBe(false);
-		expect(brnPointNearBox({ x: 109, y: 50 }, trigger, 8)).toBe(false);
-		expect(brnPointNearBox({ x: 50, y: 31 }, trigger, 8)).toBe(false);
+		expect(brnPointNearBox({ x: 50, y: 69 }, trigger, brnPx(8))).toBe(false);
+		expect(brnPointNearBox({ x: 109, y: 50 }, trigger, brnPx(8))).toBe(false);
+		expect(brnPointNearBox({ x: 50, y: 31 }, trigger, brnPx(8))).toBe(false);
 	});
 });

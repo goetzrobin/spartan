@@ -18,7 +18,6 @@ import {
 	type BrnPressAction,
 	type BrnTriggerPress,
 	brnDecisionOpens,
-	brnMilliseconds,
 	brnMsInput,
 	brnPressInput,
 	toBrnTriggerId,
@@ -87,7 +86,7 @@ function submenuTriggerKind(): BrnMenuItemKind {
 export class BrnSubmenuTrigger implements OnChanges, OnInit, OnDestroy {
 	public readonly id = input<string | undefined>(undefined);
 	public readonly openOnHover = input<boolean, unknown>(true, { transform: brnBooleanOrTrue });
-	public readonly delay = input<number, unknown>(100, { transform: brnMilliseconds('delay', 100) });
+	public readonly delay = input<BrnMs, unknown>(brnMs(100), { transform: brnMsInput('delay', 100) });
 	public readonly closeDelay = input<BrnMs, unknown>(brnMs(0), { transform: brnMsInput('closeDelay', 0) });
 
 	private readonly _submenu = inject(BrnMenuStore);

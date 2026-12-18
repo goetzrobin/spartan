@@ -20,7 +20,6 @@ import {
 	type BrnTriggerId,
 	type BrnTriggerPress,
 	brnDecisionOpens,
-	brnMilliseconds,
 	brnMsInput,
 	brnPhysicalSide,
 	brnPressInput,
@@ -63,7 +62,7 @@ export class BrnMenuTrigger implements OnChanges, OnInit, OnDestroy {
 	public readonly disabled = input<boolean, unknown>(false, { transform: booleanAttribute });
 	public readonly type = input<BrnNativeButtonType>('button');
 	public readonly openOnHover = input<boolean, unknown>(false, { transform: booleanAttribute });
-	public readonly delay = input<number, unknown>(100, { transform: brnMilliseconds('delay', 100) });
+	public readonly delay = input<BrnMs, unknown>(brnMs(100), { transform: brnMsInput('delay', 100) });
 	public readonly closeDelay = input<BrnMs, unknown>(brnMs(0), { transform: brnMsInput('closeDelay', 0) });
 
 	private readonly _menu = inject(BrnMenuStore);
@@ -119,7 +118,7 @@ export class BrnMenuTrigger implements OnChanges, OnInit, OnDestroy {
 	}
 
 	private _hoverable(event: PointerEvent): BrnTriggerId | null {
-		if (!this.openOnHover() || this._disabled() || event.pointerType !== 'mouse') return null;
+		if (!this.openOnHover() || this._disabled() || event.pointerType === 'touch') return null;
 		return this._cell.id();
 	}
 

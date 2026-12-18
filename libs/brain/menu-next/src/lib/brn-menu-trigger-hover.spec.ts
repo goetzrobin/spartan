@@ -462,6 +462,20 @@ describe('BrnMenuTrigger openOnHover', () => {
 		fixture.destroy();
 	});
 
+	it.each([
+		['pen', true],
+		['touch', false],
+	] as const)('a %s pointer over the trigger opens the menu: %s', async (pointerType, opens) => {
+		const fixture = TestBed.createComponent(HoverHost);
+		await settle(fixture);
+
+		get('trigger').dispatchEvent(new PointerEvent('pointerenter', { pointerType }));
+		await settle(fixture, 100);
+
+		expect(find('menu') !== null).toBe(opens);
+		fixture.destroy();
+	});
+
 	it('does not open on hover when openOnHover is not set', async () => {
 		const fixture = TestBed.createComponent(HoverHost);
 		fixture.componentInstance.openOnHover.set(false);

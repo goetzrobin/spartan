@@ -75,7 +75,7 @@ export class BrnMenuPopup implements OnDestroy {
 	}
 
 	protected onPointerEnter(event: PointerEvent): void {
-		if (event.pointerType !== 'mouse') return;
+		if (event.pointerType === 'touch') return;
 		if (this._parent === null) this._popover.hover.popupEntered();
 		else this._parent.send({ type: 'submenu-pointer-entered' });
 	}
@@ -92,7 +92,7 @@ export class BrnMenuPopup implements OnDestroy {
 
 	protected onPointerLeave(event: PointerEvent): void {
 		this._menu.send({ type: 'popup-pointer-left' });
-		if (this._menu.parent !== null || event.pointerType !== 'mouse') return;
+		if (this._menu.parent !== null || event.pointerType === 'touch') return;
 		this._popover.hover.popupLeft(this._popover.parts.triggerElement(this._popover.hover.owner()), event);
 	}
 
