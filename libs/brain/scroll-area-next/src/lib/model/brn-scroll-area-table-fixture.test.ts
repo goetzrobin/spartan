@@ -1,0 +1,288 @@
+import { brnMs, brnPx } from '@spartan-ng/brain/core';
+import type {
+	BrnScrollAreaAxisProbe,
+	BrnScrollAreaContext,
+	BrnScrollAreaEvent,
+	BrnScrollAreaLive,
+	BrnScrollAreaMeasurement,
+	BrnScrollAreaPointer,
+	BrnScrollAreaState,
+	BrnScrollAreaViewportProbe,
+} from './brn-scroll-area-model';
+import { brnInitialScrollAreaState } from './brn-scroll-area-model';
+import { nextBrnScrollAreaState } from './brn-scroll-area-steps';
+
+type Part = string;
+type Source = string;
+export type TestState = BrnScrollAreaState<Part>;
+export type TestLive = BrnScrollAreaLive<Part>;
+export type TestEvent = BrnScrollAreaEvent<Part, Source>;
+
+export const context: BrnScrollAreaContext = {
+	threshold: { xStart: brnPx(0), xEnd: brnPx(0), yStart: brnPx(0), yEnd: brnPx(0) },
+	scrollTimeout: brnMs(500),
+	scrollEndDelay: brnMs(100),
+	minThumbSize: brnPx(16),
+};
+
+const AXIS: BrnScrollAreaAxisProbe = {
+	track: { size: brnPx(200), thickness: brnPx(10), padding: brnPx(0), start: brnPx(0) },
+	thumb: { size: brnPx(40), margin: brnPx(0) },
+};
+
+export function viewport(overrides: Partial<Record<keyof BrnScrollAreaViewportProbe, number>> = {}) {
+	const values = {
+		clientHeight: 200,
+		scrollHeight: 1000,
+		clientWidth: 200,
+		scrollWidth: 1000,
+		scrollTop: 0,
+		scrollLeft: 0,
+	};
+	const merged = { ...values, ...overrides };
+	return {
+		clientHeight: brnPx(merged.clientHeight),
+		scrollHeight: brnPx(merged.scrollHeight),
+		clientWidth: brnPx(merged.clientWidth),
+		scrollWidth: brnPx(merged.scrollWidth),
+		scrollTop: brnPx(merged.scrollTop),
+		scrollLeft: brnPx(merged.scrollLeft),
+		snapType: 'y mandatory',
+	} satisfies BrnScrollAreaViewportProbe;
+}
+
+export function measurement(
+	probe: BrnScrollAreaViewportProbe | null = viewport(),
+	axis: BrnScrollAreaAxisProbe | null = AXIS,
+): BrnScrollAreaMeasurement {
+	return { viewport: probe, direction: 'ltr', axes: { horizontal: axis, vertical: axis } };
+}
+
+export function pointer(overrides: Partial<BrnScrollAreaPointer> = {}): BrnScrollAreaPointer {
+	return { pointerId: 1, button: 0, buttons: 1, clientX: brnPx(100), clientY: brnPx(160), ...overrides };
+}
+
+export function run(state: TestState, events: readonly TestEvent[]): TestState {
+	return events.reduce((current, event) => nextBrnScrollAreaState(current, event, context).state, state);
+}
+
+const attached = run(brnInitialScrollAreaState<Part>(), [
+	{ type: 'part-attached', name: 'viewport', part: 'v' },
+	{ type: 'part-attached', name: 'corner', part: 'c' },
+	{ type: 'scrollbar-attached', orientation: 'vertical', part: 'sy', keepMounted: false },
+	{ type: 'scrollbar-attached', orientation: 'horizontal', part: 'sx', keepMounted: false },
+	{ type: 'thumb-attached', orientation: 'vertical', part: 'ty', scrollbar: 'sy' },
+	{ type: 'thumb-attached', orientation: 'horizontal', part: 'tx', scrollbar: 'sx' },
+]);
+
+const measured = run(attached, [{ type: 'measured', measurement: measurement() }]);
+
+function live(state: TestState): TestLive {
+	if (state.kind === 'destroyed') throw new Error('the fixture needs a live state');
+	return state;
+}
+
+export const starts = {
+	idle: attached,
+	'idle/measured': measured,
+	'idle/measured+user': {
+		...live(measured),
+		source: { kind: 'user' },
+		scrollEnd: { kind: 'pending', timer: 2 },
+		timers: 2,
+	},
+	'dragging/measured~snap': {
+		...live(measured),
+		kind: 'dragging',
+		pointerId: 1,
+		orientation: 'vertical',
+		startPointer: brnPx(0),
+		startScroll: brnPx(100),
+		captured: true,
+		snap: { kind: 'suspended', saved: 'y mandatory' },
+		activity: { horizontal: { kind: 'still' }, vertical: { kind: 'scrolling', timer: 3 } },
+		timers: 3,
+	},
+	destroyed: { kind: 'destroyed' },
+} satisfies Record<string, TestState>;
+
+export type Row = keyof typeof starts;
+
+export const columns = {
+	'part-attached/viewport': { type: 'part-attached', name: 'viewport', part: 'w' },
+	'part-attached/corner': { type: 'part-attached', name: 'corner', part: 'd' },
+	'part-detached/viewport': { type: 'part-detached', name: 'viewport', part: 'v' },
+	'part-detached/other': { type: 'part-detached', name: 'corner', part: 'x' },
+	'scrollbar-attached': { type: 'scrollbar-attached', orientation: 'vertical', part: 'sy', keepMounted: false },
+	'scrollbar-attached/keep-mounted': {
+		type: 'scrollbar-attached',
+		orientation: 'horizontal',
+		part: 'sx',
+		keepMounted: true,
+	},
+	'scrollbar-changed': { type: 'scrollbar-changed', orientation: 'horizontal', part: 'sy', keepMounted: true },
+	'scrollbar-changed/same': { type: 'scrollbar-changed', orientation: 'vertical', part: 'sy', keepMounted: true },
+	'scrollbar-changed/unknown': { type: 'scrollbar-changed', orientation: 'vertical', part: 'zz', keepMounted: true },
+	'scrollbar-detached': { type: 'scrollbar-detached', part: 'sy' },
+	'scrollbar-detached/unknown': { type: 'scrollbar-detached', part: 'zz' },
+	'thumb-attached': { type: 'thumb-attached', orientation: 'vertical', part: 'tz', scrollbar: 'sy' },
+	'thumb-detached': { type: 'thumb-detached', part: 'ty' },
+	'thumb-detached/unknown': { type: 'thumb-detached', part: 'zz' },
+	'capture-changed/lost': { type: 'capture-changed', pointerId: 1, captured: false },
+	'capture-changed/taken': { type: 'capture-changed', pointerId: 1, captured: true },
+	'capture-changed/other-pointer': { type: 'capture-changed', pointerId: 2, captured: false },
+	'animations-settled': { type: 'animations-settled', viewport: 'v' },
+	'animations-settled/stale': { type: 'animations-settled', viewport: 'w' },
+	'threshold-changed': { type: 'threshold-changed' },
+	measured: { type: 'measured', measurement: measurement(viewport({ scrollTop: 400, scrollLeft: 400 })) },
+	'measured/empty': { type: 'measured', measurement: measurement(viewport({ scrollHeight: 0 })) },
+	'measured/fits': { type: 'measured', measurement: measurement(viewport({ scrollHeight: 100, scrollWidth: 100 })) },
+	'measured/no-viewport': { type: 'measured', measurement: measurement(null) },
+	scrolled: { type: 'scrolled', measurement: measurement(viewport({ scrollTop: 10 })) },
+	'scrolled/no-viewport': { type: 'scrolled', measurement: measurement(null) },
+	'gesture-scrolled': { type: 'gesture-scrolled', position: { x: brnPx(0), y: brnPx(50) } },
+	'gesture-scrolled/same': { type: 'gesture-scrolled', position: { x: brnPx(0), y: brnPx(0) } },
+	'hover-detected': { type: 'hover-detected' },
+	'viewport-interacted': { type: 'viewport-interacted' },
+	'pointer-moved': { type: 'pointer-moved', pointerType: 'mouse', inside: true },
+	'pointer-moved/outside': { type: 'pointer-moved', pointerType: 'pen', inside: false },
+	'pointer-moved/touch': { type: 'pointer-moved', pointerType: 'touch', inside: true },
+	'pointer-pressed': { type: 'pointer-pressed', pointerType: 'mouse' },
+	'pointer-pressed/touch': { type: 'pointer-pressed', pointerType: 'touch' },
+	'pointer-left': { type: 'pointer-left' },
+	'track-pressed': {
+		type: 'track-pressed',
+		orientation: 'vertical',
+		pointer: pointer(),
+		onThumb: false,
+		measurement: measurement(),
+	},
+	'track-pressed/secondary': {
+		type: 'track-pressed',
+		orientation: 'vertical',
+		pointer: pointer({ button: 2 }),
+		onThumb: false,
+		measurement: measurement(),
+	},
+	'track-pressed/on-thumb': {
+		type: 'track-pressed',
+		orientation: 'vertical',
+		pointer: pointer(),
+		onThumb: true,
+		measurement: measurement(),
+	},
+	'track-pressed/no-thumb': {
+		type: 'track-pressed',
+		orientation: 'vertical',
+		pointer: pointer(),
+		onThumb: false,
+		measurement: measurement(viewport(), { ...AXIS, thumb: null }),
+	},
+	'track-pressed/full-track': {
+		type: 'track-pressed',
+		orientation: 'vertical',
+		pointer: pointer(),
+		onThumb: false,
+		measurement: measurement(viewport(), { ...AXIS, thumb: { size: brnPx(200), margin: brnPx(0) } }),
+	},
+	'track-pressed/second-pointer': {
+		type: 'track-pressed',
+		orientation: 'vertical',
+		pointer: pointer({ pointerId: 2 }),
+		onThumb: false,
+		measurement: measurement(),
+	},
+	'thumb-pressed': {
+		type: 'thumb-pressed',
+		orientation: 'horizontal',
+		pointer: pointer({ pointerId: 2 }),
+		measurement: measurement(),
+	},
+	'thumb-pressed/secondary': {
+		type: 'thumb-pressed',
+		orientation: 'horizontal',
+		pointer: pointer({ button: 1 }),
+		measurement: measurement(),
+	},
+	'thumb-pressed/second-pointer': {
+		type: 'thumb-pressed',
+		orientation: 'horizontal',
+		pointer: pointer({ pointerId: 2 }),
+		measurement: measurement(),
+	},
+	'thumb-moved': { type: 'thumb-moved', pointer: pointer(), measurement: measurement(), source: 'move' },
+	'thumb-moved/released': {
+		type: 'thumb-moved',
+		pointer: pointer({ buttons: 0 }),
+		measurement: measurement(),
+		source: 'move',
+	},
+	'thumb-moved/other-pointer': {
+		type: 'thumb-moved',
+		pointer: pointer({ pointerId: 2 }),
+		measurement: measurement(),
+		source: 'move',
+	},
+	'pointer-released': { type: 'pointer-released', pointerId: 1 },
+	'pointer-released/other': { type: 'pointer-released', pointerId: 2 },
+	'scrollbar-wheeled': {
+		type: 'scrollbar-wheeled',
+		orientation: 'vertical',
+		delta: 50,
+		ctrlKey: false,
+		measurement: measurement(),
+		source: 'wheel',
+	},
+	'scrollbar-wheeled/edge': {
+		type: 'scrollbar-wheeled',
+		orientation: 'vertical',
+		delta: -50,
+		ctrlKey: false,
+		measurement: measurement(),
+		source: 'wheel',
+	},
+	'scrollbar-wheeled/zoom': {
+		type: 'scrollbar-wheeled',
+		orientation: 'vertical',
+		delta: 50,
+		ctrlKey: true,
+		measurement: measurement(),
+		source: 'wheel',
+	},
+	'scrollbar-wheeled/zero': {
+		type: 'scrollbar-wheeled',
+		orientation: 'vertical',
+		delta: 0,
+		ctrlKey: false,
+		measurement: measurement(),
+		source: 'wheel',
+	},
+	'scrollbar-mouse-pressed': { type: 'scrollbar-mouse-pressed', source: 'mousedown' },
+	'wait-ended/scrolling': { type: 'wait-ended', wait: { kind: 'scrolling', orientation: 'vertical', timer: 3 } },
+	'wait-ended/scroll-end': { type: 'wait-ended', wait: { kind: 'scroll-end', timer: 2 } },
+	'wait-ended/stale': { type: 'wait-ended', wait: { kind: 'scrolling', orientation: 'vertical', timer: 99 } },
+	destroyed: { type: 'destroyed' },
+} satisfies Record<string, TestEvent>;
+
+export type ColumnName = keyof typeof columns;
+
+export function rowOf(state: TestState): string {
+	if (state.kind === 'destroyed') return 'destroyed';
+	const layout = state.layout === 'measured' ? '/measured' : '';
+	const user = state.source.kind === 'user' ? '+user' : '';
+	const snap = state.snap.kind === 'suspended' ? '~snap' : '';
+	return `${state.kind}${layout}${user}${snap}`;
+}
+
+function changes(before: TestState, after: TestState): Record<string, unknown> {
+	const old: Record<string, unknown> = { ...before };
+	return Object.fromEntries(
+		Object.entries(after).filter(([key, value]) => JSON.stringify(old[key]) !== JSON.stringify(value)),
+	);
+}
+
+export function outcomeOf(row: Row, column: ColumnName): string {
+	const before: TestState = starts[row];
+	const step = nextBrnScrollAreaState<Part, Source>(before, columns[column], context);
+	return [rowOf(step.state), JSON.stringify(changes(before, step.state)), JSON.stringify(step.commands)].join(' | ');
+}

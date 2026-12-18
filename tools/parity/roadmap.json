@@ -256,8 +256,8 @@
 	},
 	{
 		"primitive": "Scroll area",
-		"state": "not started",
-		"notes": "Inventoried from Base UI Scroll Area, the reference for a scroll-area-next. 1.x wraps ngx-scrollbar in helm and has no tests, so its column has no traces.",
+		"state": "rewritten (scroll-area-next), unmerged",
+		"notes": "Rewritten as scroll-area-next on the explicit-state model; the 1.x helm wrapper of ngx-scrollbar is untouched. Every Base UI trace is covered except six open ones: the five WebKit-only content tests need a WebKit runner, and the garbage-collection test needs an owner decision. 1.x has no tests, so its column has no traces.",
 		"inventory": "scroll-area",
 		"notApplicable": ["ng-primitives"]
 	},
