@@ -22,11 +22,9 @@ import {
 	type BrnMenuState,
 	brnInitialMenuState,
 	brnMenuDirection,
-	brnMenuHighlightMoved,
 	brnMenuHighlighted,
 	brnMenuIsTyping,
 	brnMenuItems,
-	brnMenuRestedOn,
 } from './model/brn-menu-model';
 import type { BrnMenuItemFocusability, BrnMenuOrientation } from './model/brn-menu-navigation';
 import { nextBrnMenuState } from './model/brn-menu-steps';
@@ -41,6 +39,7 @@ export interface BrnMenuItemRef {
 	label(): string | null;
 	submenu(): BrnMenuStore | null;
 	rested(): void;
+	unhighlighted(): void;
 }
 
 export interface BrnMenuOptions {
@@ -82,7 +81,6 @@ export class BrnMenuStore {
 		content: () => this.content(),
 		isOpen: () => this.popover.isOpen(),
 		entries: () => this.entries(),
-		restedOn: () => brnMenuRestedOn(this._program.state()),
 		send: (event) => {
 			this.send(event);
 		},
@@ -145,10 +143,6 @@ export class BrnMenuStore {
 
 	public itemAt(node: EventTarget | null): BrnMenuItemRef | null {
 		return brnMenuItemHolding(brnMenuItems(this._program.state()), node);
-	}
-
-	public highlightMoved(): boolean {
-		return brnMenuHighlightMoved(this._program.state());
 	}
 
 	public isTyping(at: number): boolean {
