@@ -1,7 +1,6 @@
-import type { BrnActivationDirection, BrnMs, BrnPx } from '@spartan-ng/brain/core';
+import { type BrnActivationDirection, type BrnMs, type BrnPx, brnPx } from '@spartan-ng/brain/core/pure';
 import type { BrnPopoverChangeDetails } from '@spartan-ng/brain/popover-next';
 import type { BrnDrawerPoint, BrnDrawerTrack } from './brn-drawer-gesture';
-import { BRN_DRAWER_ZERO, brnDrawerPixels } from './brn-drawer-pixels';
 import type { BrnDrawerSnapPoint } from './brn-drawer-snap-points';
 
 export type BrnDrawerSwipeDirection = BrnActivationDirection;
@@ -108,10 +107,10 @@ export interface BrnDrawerStep {
 }
 
 export const BRN_DRAWER_UNMEASURED: BrnDrawerLayout = {
-	popupHeight: BRN_DRAWER_ZERO,
-	popupWidth: BRN_DRAWER_ZERO,
-	viewportHeight: BRN_DRAWER_ZERO,
-	rootFontSize: brnDrawerPixels(16),
+	popupHeight: brnPx(0),
+	popupWidth: brnPx(0),
+	viewportHeight: brnPx(0),
+	rootFontSize: brnPx(16),
 };
 
 export function brnDrawerSnapFallback(snap: BrnDrawerSnapSelection, context: BrnDrawerContext): BrnDrawerSnapSelection {

@@ -1,3 +1,4 @@
+import { brnPx } from '@spartan-ng/brain/core/pure';
 import { type BrnDrawerSample, brnDrawerStartTrack } from './brn-drawer-gesture';
 import type {
 	BrnDrawerChangeReason,
@@ -12,7 +13,6 @@ import type {
 	BrnDrawerState,
 	BrnDrawerStep,
 } from './brn-drawer-model';
-import { brnDrawerPixels } from './brn-drawer-pixels';
 import type { BrnDrawerSnapPoint } from './brn-drawer-snap-points';
 
 export type Pressed = Extract<BrnDrawerLive, { readonly kind: 'pressed' }>;
@@ -76,7 +76,7 @@ export function relisted(live: BrnDrawerLive): BrnDrawerStep {
 
 export function sampleOf(origin: Tracking['origin'], pointer: BrnDrawerPointerSample): BrnDrawerSample {
 	return {
-		offset: { x: brnDrawerPixels(pointer.clientX - origin.x), y: brnDrawerPixels(pointer.clientY - origin.y) },
+		offset: { x: brnPx(pointer.clientX - origin.x), y: brnPx(pointer.clientY - origin.y) },
 		time: pointer.time,
 	};
 }

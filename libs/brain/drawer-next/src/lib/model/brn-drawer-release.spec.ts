@@ -1,4 +1,4 @@
-import { brnMs, brnPx } from '@spartan-ng/brain/core';
+import { brnMs, brnPx } from '@spartan-ng/brain/core/pure';
 import { describe, expect, it } from 'vitest';
 import { brnDrawerSwipeMovement } from './brn-drawer-derived';
 import type {

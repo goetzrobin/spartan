@@ -1,4 +1,4 @@
-import type { BrnActivationDirection, BrnPx } from '@spartan-ng/brain/core';
+import type { BrnActivationDirection, BrnPx } from '@spartan-ng/brain/core/pure';
 import { type BrnDrawerReleaseMotion, brnDrawerDisplacement } from './brn-drawer-gesture';
 import {
 	type BrnDrawerResolvedSnapPoint,

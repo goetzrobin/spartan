@@ -1,4 +1,4 @@
-import { brnMs, brnPx } from '@spartan-ng/brain/core';
+import { brnMs, brnPx } from '@spartan-ng/brain/core/pure';
 import { describe, expect, it } from 'vitest';
 import { brnDrawerSelectedSnapPoint } from './brn-drawer-derived';
 import type { BrnDrawerContext, BrnDrawerLayout } from './brn-drawer-model';

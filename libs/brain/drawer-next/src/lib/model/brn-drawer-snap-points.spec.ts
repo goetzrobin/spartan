@@ -1,4 +1,4 @@
-import { brnPx } from '@spartan-ng/brain/core';
+import { brnPx } from '@spartan-ng/brain/core/pure';
 import { describe, expect, it } from 'vitest';
 import {
 	type BrnDrawerSnapLayout,

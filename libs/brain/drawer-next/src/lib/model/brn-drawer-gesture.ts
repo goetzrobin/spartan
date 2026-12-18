@@ -1,4 +1,4 @@
-import type { BrnActivationDirection, BrnMs, BrnPx } from '@spartan-ng/brain/core';
+import type { BrnActivationDirection, BrnMs, BrnPx } from '@spartan-ng/brain/core/pure';
 
 export interface BrnDrawerPoint {
 	readonly x: BrnPx;

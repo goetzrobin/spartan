@@ -1,4 +1,4 @@
-import type { BrnPx } from '@spartan-ng/brain/core';
+import { type BrnPx, brnPx } from '@spartan-ng/brain/core/pure';
 import { type BrnDrawerPoint, brnDrawerDisplacement } from './brn-drawer-gesture';
 import type {
 	BrnDrawerContext,
@@ -8,7 +8,6 @@ import type {
 	BrnDrawerState,
 } from './brn-drawer-model';
 import { brnDrawerSnapFallback } from './brn-drawer-model';
-import { BRN_DRAWER_ZERO, brnDrawerPixels } from './brn-drawer-pixels';
 import {
 	type BrnDrawerResolvedSnapPoint,
 	type BrnDrawerSnapPoint,
@@ -17,7 +16,7 @@ import {
 	brnDrawerSnapPointSwipeMovement,
 } from './brn-drawer-snap-points';
 
-const STILL: BrnDrawerPoint = { x: BRN_DRAWER_ZERO, y: BRN_DRAWER_ZERO };
+const STILL: BrnDrawerPoint = { x: brnPx(0), y: brnPx(0) };
 
 export function brnDrawerSwipeSize(layout: BrnDrawerLayout, context: BrnDrawerContext): BrnPx {
 	return context.swipeDirection === 'left' || context.swipeDirection === 'right'
@@ -68,7 +67,7 @@ export function brnDrawerSwipeMovement(state: BrnDrawerState, context: BrnDrawer
 	}
 	const sign = context.swipeDirection === 'down' ? 1 : -1;
 	const movement = brnDrawerSnapPointSwipeMovement(active.offset, sign * state.offset.y);
-	return { x: state.offset.x, y: brnDrawerPixels(sign * movement) };
+	return { x: state.offset.x, y: brnPx(sign * movement) };
 }
 
 export function brnDrawerSwipeProgress(state: BrnDrawerState, context: BrnDrawerContext): number {
@@ -97,14 +96,14 @@ export function brnDrawerSignedSnapPointOffset(state: BrnDrawerState, context: B
 	const offset = brnDrawerSnapPointOffset(state, context);
 	switch (context.swipeDirection) {
 		case 'down': {
-			return offset ?? BRN_DRAWER_ZERO;
+			return offset ?? brnPx(0);
 		}
 		case 'up': {
-			return offset === null ? BRN_DRAWER_ZERO : brnDrawerPixels(-offset);
+			return offset === null ? brnPx(0) : brnPx(-offset);
 		}
 		case 'left':
 		case 'right': {
-			return BRN_DRAWER_ZERO;
+			return brnPx(0);
 		}
 	}
 }

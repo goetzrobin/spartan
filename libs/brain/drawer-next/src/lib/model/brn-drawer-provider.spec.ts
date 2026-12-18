@@ -1,4 +1,4 @@
-import { brnMs, brnPx } from '@spartan-ng/brain/core';
+import { brnMs, brnPx } from '@spartan-ng/brain/core/pure';
 import { describe, expect, it } from 'vitest';
 import type { BrnDrawerContext, BrnDrawerEvent, BrnDrawerState } from './brn-drawer-model';
 import { brnInitialDrawerState } from './brn-drawer-model';
