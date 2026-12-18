@@ -5,6 +5,7 @@ import {
 	brnDrawerFrontmostHeight,
 	brnDrawerNestedOpenCount,
 	brnDrawerNestedPresent,
+	brnDrawerNestedReport,
 	brnDrawerNestedSwiping,
 	brnInitialDrawerNestingState,
 	nextBrnDrawerNestingState,
@@ -138,5 +139,18 @@ describe('BrnDrawer nesting transition table', () => {
 			brnInitialDrawerNestingState<Child>(),
 		);
 		expect(state.present.map((entry) => entry.child)).toEqual(['b']);
+	});
+
+	it('binds a nested report to the one child it was attached for', () => {
+		const sent: BrnDrawerNestingEvent<Child>[] = [];
+		const report = brnDrawerNestedReport<Child>('a', (event) => sent.push(event));
+		report.opened();
+		report.closed();
+		report.hidden();
+		expect(sent).toEqual([
+			{ type: 'nested-drawer-opened', child: 'a' },
+			{ type: 'nested-drawer-closed', child: 'a' },
+			{ type: 'nested-drawer-hidden', child: 'a' },
+		]);
 	});
 });

@@ -13,6 +13,29 @@ export type BrnDrawerNestingEvent<Child> =
 
 export type BrnDrawerNestingOutsideEvent = never;
 
+export interface BrnDrawerNestedReport {
+	opened(): void;
+	closed(): void;
+	hidden(): void;
+}
+
+export function brnDrawerNestedReport<Child>(
+	child: Child,
+	send: (event: BrnDrawerNestingEvent<Child>) => void,
+): BrnDrawerNestedReport {
+	return {
+		opened: () => {
+			send({ type: 'nested-drawer-opened', child });
+		},
+		closed: () => {
+			send({ type: 'nested-drawer-closed', child });
+		},
+		hidden: () => {
+			send({ type: 'nested-drawer-hidden', child });
+		},
+	};
+}
+
 export interface BrnDrawerNestingStep<Child> {
 	readonly state: BrnDrawerNestingState<Child>;
 	readonly commands: readonly never[];

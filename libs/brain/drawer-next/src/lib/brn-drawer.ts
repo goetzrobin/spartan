@@ -41,11 +41,13 @@ import {
 	brnInitialDrawerState,
 } from './model/brn-drawer-model';
 import {
+	type BrnDrawerNestedReport,
 	type BrnDrawerNestingEvent,
 	type BrnDrawerNestingState,
 	brnDrawerFrontmostHeight,
 	brnDrawerNestedOpenCount,
 	brnDrawerNestedPresent,
+	brnDrawerNestedReport,
 	brnDrawerNestedSwiping,
 	brnInitialDrawerNestingState,
 	nextBrnDrawerNestingState,
@@ -99,6 +101,8 @@ export class BrnDrawer implements OnChanges, OnInit, OnDestroy, BrnDrawerRootRef
 		update: (state, event) => ({ ...nextBrnDrawerNestingState(state, event), result: null }),
 		run: () => undefined,
 	});
+	private readonly _parentReport = this._parent?.attachNestedDrawer(this) ?? null;
+	private readonly _providerReport = this._provider?.attachDrawer(this) ?? null;
 
 	public readonly swipeDirection = input<BrnDrawerSwipeDirection>('down');
 	public readonly snapPoints = input<readonly BrnDrawerSnapPoint[] | undefined>(undefined);
@@ -178,20 +182,20 @@ export class BrnDrawer implements OnChanges, OnInit, OnDestroy, BrnDrawerRootRef
 			announced: (announcement) => {
 				switch (announcement.type) {
 					case 'announce-opened': {
-						this._parent?.nestedDrawerChanged({ type: 'nested-drawer-opened', child: this });
-						this._provider?.drawerChanged({ type: 'nested-drawer-opened', child: this });
+						this._parentReport?.opened();
+						this._providerReport?.opened();
 						this.send({ type: 'opened' });
 						return;
 					}
 					case 'announce-closed': {
-						this._parent?.nestedDrawerChanged({ type: 'nested-drawer-closed', child: this });
-						this._provider?.drawerChanged({ type: 'nested-drawer-closed', child: this });
+						this._parentReport?.closed();
+						this._providerReport?.closed();
 						this.send({ type: 'closed', reason: this._popover.api.reason() ?? 'none' });
 						return;
 					}
 					case 'announce-hidden': {
-						this._parent?.nestedDrawerChanged({ type: 'nested-drawer-hidden', child: this });
-						this._provider?.drawerChanged({ type: 'nested-drawer-hidden', child: this });
+						this._parentReport?.hidden();
+						this._providerReport?.hidden();
 						this.send({ type: 'hidden' });
 						return;
 					}
@@ -219,8 +223,8 @@ export class BrnDrawer implements OnChanges, OnInit, OnDestroy, BrnDrawerRootRef
 		this._program.send(event);
 	}
 
-	nestedDrawerChanged(event: BrnDrawerNestingEvent<BrnDrawerRootRef>): void {
-		this._nesting.send(event);
+	attachNestedDrawer(child: BrnDrawerRootRef): BrnDrawerNestedReport {
+		return brnDrawerNestedReport(child, (event) => this._nesting.send(event));
 	}
 
 	setSnapPoint(value: BrnDrawerSnapPoint | null): void {

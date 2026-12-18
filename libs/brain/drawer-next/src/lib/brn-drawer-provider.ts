@@ -1,9 +1,11 @@
 import { Directive, InjectionToken, type Signal, computed, inject } from '@angular/core';
 import { brnProgram } from '@spartan-ng/brain/core';
 import {
+	type BrnDrawerNestedReport,
 	type BrnDrawerNestingEvent,
 	type BrnDrawerNestingState,
 	brnDrawerNestedOpen,
+	brnDrawerNestedReport,
 	brnInitialDrawerNestingState,
 	nextBrnDrawerNestingState,
 } from './model/brn-drawer-nesting';
@@ -16,7 +18,7 @@ export interface BrnDrawerVisualSource {
 export interface BrnDrawerProviderRef {
 	readonly active: Signal<boolean>;
 	readonly visual: Signal<BrnDrawerVisual>;
-	drawerChanged(event: BrnDrawerNestingEvent<BrnDrawerVisualSource>): void;
+	attachDrawer(drawer: BrnDrawerVisualSource): BrnDrawerNestedReport;
 }
 
 export const BRN_DRAWER_PROVIDER = new InjectionToken<BrnDrawerProviderRef>('BrnDrawerProvider');
@@ -43,8 +45,8 @@ export class BrnDrawerProvider implements BrnDrawerProviderRef {
 		brnDrawerCombinedVisual(brnDrawerNestedOpen(this._open.state()).map((drawer) => drawer.visual())),
 	);
 
-	drawerChanged(event: BrnDrawerNestingEvent<BrnDrawerVisualSource>): void {
-		this._open.send(event);
+	attachDrawer(drawer: BrnDrawerVisualSource): BrnDrawerNestedReport {
+		return brnDrawerNestedReport(drawer, (event) => this._open.send(event));
 	}
 }
 
