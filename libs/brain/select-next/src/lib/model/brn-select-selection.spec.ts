@@ -106,8 +106,9 @@ describe('select/item/SelectItem.tsx commitSelection', () => {
 			type: 'item-clicked',
 			key: 'c',
 			click: { kind: 'pointer', pointerType: 'touch' },
+			cause: 'click',
 		});
-		expect(describeCommands(result.commands)).toBe('propose cherry item-press');
+		expect(describeCommands(result.commands)).toBe('propose cherry item-press by=click');
 	});
 
 	it('a multiple select proposes the toggled list, names the toggled item and stays open', () => {
@@ -115,14 +116,15 @@ describe('select/item/SelectItem.tsx commitSelection', () => {
 			type: 'item-clicked',
 			key: 'c',
 			click: { kind: 'pointer', pointerType: 'touch' },
+			cause: 'click',
 		});
-		expect(describeCommands(result.commands)).toBe('propose [banana cherry] item-press toggled=c');
+		expect(describeCommands(result.commands)).toBe('propose [banana cherry] item-press toggled=c by=click');
 	});
 
 	it.each([{ disabled: true }, { readOnly: true }])('commits nothing while the root is %o', (context) => {
 		const result = step(
 			opened(single('banana')),
-			{ type: 'item-clicked', key: 'c', click: { kind: 'pointer', pointerType: 'touch' } },
+			{ type: 'item-clicked', key: 'c', click: { kind: 'pointer', pointerType: 'touch' }, cause: 'click' },
 			context,
 		);
 		expect(result.commands).toEqual([]);
@@ -145,17 +147,19 @@ describe('select/root/SelectRoot.tsx hidden input', () => {
 	});
 
 	it('autofill proposes the matching value with the none reason and mounts the items', () => {
-		const result = step(listed(single(null)), { type: 'autofilled', text: 'Cherry' });
-		expect(describeCommands(result.commands)).toBe('propose cherry none');
+		const result = step(listed(single(null)), { type: 'autofilled', text: 'Cherry', cause: 'change' });
+		expect(describeCommands(result.commands)).toBe('propose cherry none by=change');
 		expect(result.state).toMatchObject({ itemsWanted: true });
 	});
 
 	it.each([{ disabled: true }, { readOnly: true }])('autofill is ignored while the root is %o', (context) => {
-		expect(step(listed(single(null)), { type: 'autofilled', text: 'Cherry' }, context).commands).toEqual([]);
+		expect(
+			step(listed(single(null)), { type: 'autofilled', text: 'Cherry', cause: 'change' }, context).commands,
+		).toEqual([]);
 	});
 
 	it('autofill never writes a multiple select, because the browser fills one scalar value', () => {
-		expect(step(listed(multiple()), { type: 'autofilled', text: 'Cherry' }).commands).toEqual([]);
+		expect(step(listed(multiple()), { type: 'autofilled', text: 'Cherry', cause: 'change' }).commands).toEqual([]);
 	});
 });
 
