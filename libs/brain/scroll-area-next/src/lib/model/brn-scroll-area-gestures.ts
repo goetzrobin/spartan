@@ -1,4 +1,5 @@
 import type { BrnOrientation, BrnPx } from '@spartan-ng/brain/core';
+import { brnPx } from '@spartan-ng/brain/core/pure';
 import {
 	type BrnScrollAreaLiveStep,
 	brnScrollAreaStartScrolling,
@@ -14,7 +15,6 @@ import type {
 	BrnScrollAreaPosition,
 	BrnScrollAreaStartScroll,
 } from './brn-scroll-area-model';
-import { brnScrollAreaPixels } from './brn-scroll-area-pixels';
 import type {
 	BrnScrollAreaMeasurement,
 	BrnScrollAreaPointer,
@@ -65,7 +65,7 @@ export function brnScrollAreaPressed<Part, Source>(
 		kind: 'dragging',
 		pointerId: pointer.pointerId,
 		orientation,
-		startPointer: brnScrollAreaPixels(brnScrollAreaClient(pointer, orientation)),
+		startPointer: brnPx(brnScrollAreaClient(pointer, orientation)),
 		startScroll,
 		capture: thumb === null ? { kind: 'not-requested' } : { kind: 'requested' },
 	};
@@ -118,7 +118,7 @@ export function brnScrollAreaTrackPressed<Part, Source>(
 		type: 'scroll-viewport',
 		viewport: part,
 		orientation,
-		to: brnScrollAreaPixels(to),
+		to: brnPx(to),
 		report: true,
 	};
 	const pressed = brnScrollAreaPressed<Part, Source>(snapped.state, orientation, pointer, measurement, {
@@ -174,7 +174,7 @@ export function brnScrollAreaThumbMoved<Part, Source>(
 	const step: BrnScrollAreaLiveStep<Part, Source> = {
 		state,
 		commands: [
-			{ type: 'scroll-viewport', viewport: part, orientation, to: brnScrollAreaPixels(to), report: false },
+			{ type: 'scroll-viewport', viewport: part, orientation, to: brnPx(to), report: false },
 			{ type: 'prevent-default', source },
 		],
 	};
@@ -206,7 +206,7 @@ export function brnScrollAreaWheeled<Part, Source>(
 				type: 'scroll-viewport',
 				viewport: part,
 				orientation,
-				to: brnScrollAreaPixels(Math.min(top, Math.max(min, extent.scroll + delta))),
+				to: brnPx(Math.min(top, Math.max(min, extent.scroll + delta))),
 				report: true,
 			},
 		],
@@ -220,7 +220,7 @@ export function brnScrollAreaStartOf(
 	const viewport = measurement.viewport;
 	return {
 		kind: 'reported',
-		scroll: brnScrollAreaPixels(viewport === null ? 0 : brnScrollAreaExtent(viewport, orientation).scroll),
+		scroll: brnPx(viewport === null ? 0 : brnScrollAreaExtent(viewport, orientation).scroll),
 	};
 }
 

@@ -1,5 +1,5 @@
 import type { BrnMs, BrnOrientation, BrnPointerType, BrnPx } from '@spartan-ng/brain/core';
-import { BRN_SCROLL_AREA_ZERO } from './brn-scroll-area-pixels';
+import { brnPx } from '@spartan-ng/brain/core/pure';
 import type { BrnScrollAreaMeasurement, BrnScrollAreaPointer } from './brn-scroll-area-probe';
 
 export interface BrnScrollAreaPair<Value> {
@@ -240,7 +240,7 @@ export interface BrnScrollAreaStep<Part, Source> {
 export const BRN_SCROLL_AREA_NO_EDGES: BrnScrollAreaEdges = { xStart: false, xEnd: false, yStart: false, yEnd: false };
 
 export function brnInitialScrollAreaState<Part>(): BrnScrollAreaLive<Part> {
-	const zero: BrnScrollAreaSize = { width: BRN_SCROLL_AREA_ZERO, height: BRN_SCROLL_AREA_ZERO };
+	const zero: BrnScrollAreaSize = { width: brnPx(0), height: brnPx(0) };
 	return {
 		kind: 'idle',
 		parts: {
@@ -255,7 +255,7 @@ export function brnInitialScrollAreaState<Part>(): BrnScrollAreaLive<Part> {
 		cornerSize: zero,
 		overflow: { kind: 'unset' },
 		placements: { horizontal: { kind: 'unplaced' }, vertical: { kind: 'unplaced' } },
-		position: { x: BRN_SCROLL_AREA_ZERO, y: BRN_SCROLL_AREA_ZERO },
+		position: { x: brnPx(0), y: brnPx(0) },
 		hovering: false,
 		pointer: 'mouse',
 		source: { kind: 'programmatic' },
