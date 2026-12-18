@@ -1,11 +1,14 @@
+import { type BrnMs, brnMs } from '@spartan-ng/brain/core/pure';
 import type {
 	BrnFocusDestination,
+	BrnHoverReason,
 	BrnHoverSource,
 	BrnPendingOpen,
 	BrnPopoverContext,
 	BrnPopoverEvent,
 	BrnTriggerId,
 } from './brn-popover-model';
+import { brnHoverReason } from './brn-popover-owner';
 
 export function brnFocusLeaveDismisses(
 	event: Extract<BrnPopoverEvent, { type: 'hover-leave' }>,
@@ -47,13 +50,20 @@ export function brnUnhighlightsPending(pending: BrnPendingOpen | null, trigger: 
 	return pending === null || pending.trigger === trigger;
 }
 
-export function brnAbandonedLeave(
-	event: Extract<BrnPopoverEvent, { type: 'trigger-abandoned' }>,
-): Extract<BrnPopoverEvent, { type: 'hover-leave' }> {
+export interface BrnHoverEnd {
+	readonly from: BrnHoverSource;
+	readonly closeDelay: BrnMs;
+	readonly endReason: BrnHoverReason;
+}
+
+export function brnLeaveEnd(event: Extract<BrnPopoverEvent, { type: 'hover-leave' }>): BrnHoverEnd {
+	return { from: event.from, closeDelay: brnMs(event.closeDelay), endReason: brnHoverReason(event.via) };
+}
+
+export function brnAbandonedEnd(event: Extract<BrnPopoverEvent, { type: 'trigger-abandoned' }>): BrnHoverEnd {
 	return {
-		type: 'hover-leave',
-		closeDelay: event.closeDelay,
 		from: { kind: 'trigger', trigger: event.trigger },
-		via: 'hover',
+		closeDelay: event.closeDelay,
+		endReason: 'trigger-hover',
 	};
 }

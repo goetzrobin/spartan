@@ -1,4 +1,4 @@
-import { brnPx } from '@spartan-ng/brain/core';
+import { brnPx } from '@spartan-ng/brain/core/pure';
 import { describe, expect, it } from 'vitest';
 import { brnDrawerSelectedSnapPoint } from './brn-drawer-derived';
 import type { BrnDrawerContext, BrnDrawerLayout, BrnDrawerSnapInput, BrnDrawerState } from './brn-drawer-model';
@@ -18,6 +18,7 @@ const before: BrnDrawerContext = {
 	defaultSnapPoint: 0.25,
 	snapToSequentialPoints: false,
 	swipeEnabled: true,
+	nestedDrawerPresent: false,
 };
 
 const after: BrnDrawerContext = { ...before, snapPoints: [0.25, 1] };

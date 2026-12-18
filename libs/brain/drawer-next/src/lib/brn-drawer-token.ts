@@ -3,7 +3,9 @@ import type { BrnPx } from '@spartan-ng/brain/core';
 import type { BrnPopoverChangeDetails } from '@spartan-ng/brain/popover-next';
 import type { BrnDrawerPoint } from './model/brn-drawer-gesture';
 import type { BrnDrawerSwipeCloseAnswer, BrnDrawerSwipeDirection } from './model/brn-drawer-model';
+import type { BrnDrawerNestingEvent } from './model/brn-drawer-nesting';
 import type { BrnDrawerProgramEvent } from './model/brn-drawer-program';
+import type { BrnDrawerVisual } from './model/brn-drawer-provider';
 import type { BrnDrawerSnapPoint } from './model/brn-drawer-snap-points';
 
 export type BrnDrawerSnapPointChangeReason = BrnPopoverChangeDetails['reason'];
@@ -34,11 +36,15 @@ export interface BrnDrawerRootRef {
 	readonly swipeStrength: Signal<number>;
 	readonly nested: boolean;
 	readonly nestedCount: Signal<number>;
+	readonly nestedPresent: Signal<boolean>;
+	readonly nestedSwiping: Signal<boolean>;
+	readonly swipingWithProgress: Signal<boolean>;
+	readonly popupHeight: Signal<number>;
+	readonly frontmostHeight: Signal<number>;
+	readonly visual: Signal<BrnDrawerVisual>;
 	send(event: BrnDrawerProgramEvent): void;
-	nestedDrawerChanged(child: BrnDrawerRootRef, change: BrnDrawerNestedChange): void;
+	nestedDrawerChanged(event: BrnDrawerNestingEvent<BrnDrawerRootRef>): void;
 }
-
-export type BrnDrawerNestedChange = 'opened' | 'closed';
 
 export type BrnDrawerPart = 'Viewport' | 'Backdrop' | 'Popup' | 'Content';
 
