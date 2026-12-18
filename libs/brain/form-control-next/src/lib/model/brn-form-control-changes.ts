@@ -97,7 +97,11 @@ function announced<Value, Cause, Change, Touch>(
 			proposals: id,
 			pending: { kind: 'announcing', id, ...next, queued: queue.slice(index + 1) },
 		},
-		commands: [...before, ...dropped, { type: 'announce-change', id, value: next.value, cause: next.cause }],
+		commands: [
+			...before,
+			...dropped,
+			{ type: 'announce-change', id, value: next.value, reason: next.reason, cause: next.cause },
+		],
 		result: ACCEPTED,
 	};
 }
@@ -155,12 +159,12 @@ export function brnChangeAnnounced<Value, Cause, Change, Touch>(
 		}
 		case 'announcing': {
 			if (state.pending.id !== id) return { state, commands: [], result: IGNORED };
-			const { value, cause, settle, queued } = state.pending;
+			const { value, reason, cause, settle, queued } = state.pending;
 			switch (context.governance.kind) {
 				case 'governed': {
 					return {
-						state: { ...state, pending: { kind: 'governing', id, value, settle, queued } },
-						commands: [{ type: 'govern-change', id, value, cause }],
+						state: { ...state, pending: { kind: 'governing', id, value, reason, settle, queued } },
+						commands: [{ type: 'govern-change', id, value, reason, cause }],
 						result: ACCEPTED,
 					};
 				}
