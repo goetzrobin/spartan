@@ -37,8 +37,9 @@ function openFromClosed(
 	context: BrnPopoverContext,
 	request: BrnPopoverChange | null,
 	patience: BrnPatienceAtOpen,
+	entering = true,
 ): BrnPopoverStep {
-	const opened = openState(owner, true, context, patience, state.closes);
+	const opened = openState(owner, entering, context, patience, state.closes);
 	return {
 		state: opened,
 		commands: openingCommands(opened, state.kept ? 'show-view' : 'mount-view', context),
@@ -46,8 +47,13 @@ function openFromClosed(
 	};
 }
 
-function openRequested(state: ClosedState, owner: BrnPopoverOwner, context: BrnPopoverContext): BrnPopoverStep {
-	const step = openFromClosed(state, owner, context, null, 'impatient');
+function openRequested(
+	state: ClosedState,
+	owner: BrnPopoverOwner,
+	context: BrnPopoverContext,
+	entering = true,
+): BrnPopoverStep {
+	const step = openFromClosed(state, owner, context, null, 'impatient', entering);
 	if (state.pressed === null) return step;
 	return { ...step, commands: [...step.commands, { type: 'remember-pressed', pressed: state.pressed }] };
 }
@@ -229,9 +235,11 @@ export function fromClosed(state: ClosedState, event: BrnStateEvent, context: Br
 		case 'keep-mounted-input': {
 			return keepMountedWhileClosed(state, event.keep);
 		}
-		case 'parts-settled': {
+		case 'parts-settled':
+		case 'parts-settled-entering': {
 			if (context.controlled || state.openRequested === null) return unchanged(state);
-			return openRequested(state, brnSettledOwner(state.openRequested, event.trigger), context);
+			const owner = brnSettledOwner(state.openRequested, event.trigger);
+			return openRequested(state, owner, context, event.type === 'parts-settled-entering');
 		}
 		case 'content-removed':
 		case 'content-replaced': {
