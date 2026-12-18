@@ -318,6 +318,32 @@ describe('BrnSliderRoot commits (Base UI)', () => {
 			expect(host.changes).toHaveLength(1);
 		});
 
+		it('provides the change reason for input events [sld-92]', async () => {
+			const { host } = await renderSlider((h) => h.defaultValue.set(30));
+			const slider = inputs()[0] as HTMLInputElement;
+			slider.value = '35';
+			slider.dispatchEvent(new Event('input', { bubbles: true }));
+			expect(host.details).toHaveLength(1);
+			expect(host.details[0]?.reason).toBe('input-change');
+			expect(host.details[0]?.activeThumbIndex).toBe(0);
+		});
+
+		it('provides the change reason for keyboard interactions [sld-93]', async () => {
+			const { host } = await renderSlider((h) => h.defaultValue.set(40));
+			const slider = inputs()[0] as HTMLInputElement;
+			slider.focus();
+			key(slider, 'ArrowRight');
+			expect(host.details).toHaveLength(1);
+			expect(host.details[0]?.reason).toBe('keyboard');
+		});
+
+		it('provides the change reason for track presses [sld-95]', async () => {
+			const { host } = await renderSlider((h) => h.defaultValue.set(0));
+			pointer('pointerdown', byTestId('control'), x(80));
+			expect(host.details).toHaveLength(1);
+			expect(host.details[0]?.reason).toBe('track-press');
+		});
+
 		it('is not called when clicking on the thumb [sld-90]', async () => {
 			const { host } = await renderSlider((h) => h.defaultValue.set(50));
 			pointer('pointerdown', thumbs()[0] as HTMLElement, x(51));
@@ -344,6 +370,7 @@ describe('BrnSliderRoot commits (Base UI)', () => {
 			expect(last[0]).toBe(10);
 			expect(last[1]).toBe(40);
 			expect(last[2]).not.toBe(60);
+			expect(host.details.at(-1)?.activeThumbIndex).toBe(2);
 		});
 
 		it.each(['thumb drag', 'track press'])(
@@ -361,6 +388,7 @@ describe('BrnSliderRoot commits (Base UI)', () => {
 				pointer('pointermove', document.body, x(70), { pointerId: 1 });
 				expect(inputs()[1]).toHaveFocus();
 				expect(host.changes.at(-1)).toEqual([40, 70]);
+				expect(host.details.at(-1)?.activeThumbIndex).toBe(1);
 				pointer('pointerup', document.body, x(70), { pointerId: 1, buttons: 0 });
 				expect(host.commitDetails.at(-1)?.value).toEqual([40, 70]);
 				expect(host.commitDetails.at(-1)?.reason).toBe('drag');

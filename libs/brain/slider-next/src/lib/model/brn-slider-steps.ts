@@ -1,3 +1,4 @@
+import { brnSliderAnswered, brnSliderAsked, brnSliderCancelled } from './brn-slider-ask';
 import type {
 	BrnSliderCommand,
 	BrnSliderContext,
@@ -11,14 +12,8 @@ import {
 	brnSliderRoundToStep,
 	brnSliderStepped,
 } from './brn-slider-numbers';
-import {
-	BRN_SLIDER_ACCEPTED,
-	brnSliderIgnored,
-	brnSliderMoved,
-	brnSliderPointerSettled,
-	brnSliderPressed,
-	brnSliderReleased,
-} from './brn-slider-pointer';
+import { brnSliderMoved, brnSliderPointerSettled, brnSliderPressed, brnSliderReleased } from './brn-slider-pointer';
+import { BRN_SLIDER_ACCEPTED, brnSliderIgnored } from './brn-slider-results';
 
 type Live = Extract<BrnSliderState, { readonly kind: 'live' }>;
 type KeyPressed<Cause> = Extract<BrnSliderEvent<Cause>, { readonly type: 'thumb-key-pressed' }>;
@@ -61,36 +56,32 @@ function keyPressed<Cause>(state: Live, event: KeyPressed<Cause>, context: BrnSl
 	if (target === null) return { state, commands: [...stop, ...refocus, prevent], result: BRN_SLIDER_ACCEPTED };
 	const array = context.value !== null && typeof context.value !== 'number';
 	const value = brnSliderInputValue(target, event.index, context.min, context.max, array, context.values);
-	const propose: readonly BrnSliderCommand<Cause>[] = brnSliderKeepsDistance(
-		value,
-		context.step,
-		context.minStepsBetweenValues,
-	)
-		? [
-				{
-					type: 'propose-change',
-					value,
-					cause: event.cause,
-					origin: 'keyboard',
-					thumbIndex: event.index,
-					swapped: false,
-				},
-			]
-		: [];
-	return { state, commands: [...stop, ...refocus, ...propose, prevent], result: BRN_SLIDER_ACCEPTED };
+	const asked = brnSliderKeepsDistance(value, context.step, context.minStepsBetweenValues)
+		? brnSliderAsked(
+				state,
+				{ value, reason: 'keyboard', thumbIndex: event.index, swapped: false },
+				event.cause,
+				context,
+			)
+		: { state, commands: [] };
+	return {
+		state: asked.state,
+		commands: [...stop, ...refocus, ...asked.commands, prevent],
+		result: BRN_SLIDER_ACCEPTED,
+	};
 }
 
 function settled<Cause>(
 	state: Live,
 	event: Extract<BrnSliderEvent<Cause>, { readonly type: 'change-settled' }>,
 ): BrnSliderStep<Cause> {
-	switch (event.origin) {
+	switch (event.reason) {
 		case 'input-change':
 		case 'keyboard': {
 			if (!event.taken) return brnSliderIgnored(state);
 			return {
 				state,
-				commands: [{ type: 'commit-change', value: event.value, cause: event.cause, origin: event.origin }],
+				commands: [{ type: 'commit-change', value: event.value, cause: event.cause, reason: event.reason }],
 				result: BRN_SLIDER_ACCEPTED,
 			};
 		}
@@ -128,20 +119,10 @@ function inputChanged<Cause>(
 	const array = context.value !== null && typeof context.value !== 'number';
 	const value = brnSliderInputValue(event.value, event.index, context.min, context.max, array, context.values);
 	if (!brnSliderKeepsDistance(value, context.step, context.minStepsBetweenValues)) return brnSliderIgnored(state);
-	return {
-		state,
-		commands: [
-			{
-				type: 'propose-change',
-				value,
-				cause: event.cause,
-				origin: 'input-change',
-				thumbIndex: event.index,
-				swapped: false,
-			},
-		],
-		result: BRN_SLIDER_ACCEPTED,
-	};
+	const proposal = { value, reason: 'input-change', thumbIndex: event.index, swapped: false } as const;
+	const asked = brnSliderAsked(state, proposal, event.cause, context);
+	if (asked.commands.length === 0) return brnSliderIgnored(state);
+	return { state: asked.state, commands: asked.commands, result: BRN_SLIDER_ACCEPTED };
 }
 
 function live<Cause>(state: Live, event: BrnSliderEvent<Cause>, context: BrnSliderContext): BrnSliderStep<Cause> {
@@ -205,6 +186,12 @@ function live<Cause>(state: Live, event: BrnSliderEvent<Cause>, context: BrnSlid
 		case 'thumb-blurred': {
 			if (state.active === null) return brnSliderIgnored(state);
 			return { state: { ...state, active: null }, commands: [], result: BRN_SLIDER_ACCEPTED };
+		}
+		case 'change-cancelled': {
+			return brnSliderCancelled(state, event.ask);
+		}
+		case 'change-answered': {
+			return brnSliderAnswered(state, event.ask, event.cause);
 		}
 		case 'change-settled': {
 			return settled(state, event);

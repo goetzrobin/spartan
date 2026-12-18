@@ -1,16 +1,25 @@
 import type { OutputEmitterRef } from '@angular/core';
 import type { BrnFormControlRef } from '@spartan-ng/brain/form-control-next';
-import type { BrnSliderChangeOrigin, BrnSliderCommand, BrnSliderEvent } from './model/brn-slider-model';
+import type { BrnSliderChangeReason, BrnSliderCommand, BrnSliderEvent } from './model/brn-slider-model';
 import type { BrnSliderNumericValue } from './model/brn-slider-numbers';
+
+export interface BrnSliderChangeDetails {
+	readonly value: BrnSliderNumericValue;
+	readonly reason: BrnSliderChangeReason;
+	readonly event: Event;
+	readonly activeThumbIndex: number;
+	cancel(): void;
+}
 
 export interface BrnSliderCommitDetails {
 	readonly value: BrnSliderNumericValue;
-	readonly reason: BrnSliderChangeOrigin;
+	readonly reason: BrnSliderChangeReason;
 	readonly event: Event;
 }
 
 export interface BrnSliderRunnerContext {
 	readonly control: BrnFormControlRef<BrnSliderNumericValue | null>;
+	readonly valueChangeDetails: OutputEmitterRef<BrnSliderChangeDetails>;
 	readonly valueCommitted: OutputEmitterRef<BrnSliderNumericValue>;
 	readonly valueCommittedDetails: OutputEmitterRef<BrnSliderCommitDetails>;
 	readonly lookup: (id: string) => HTMLElement | null;
@@ -49,16 +58,33 @@ function capture(element: HTMLElement | null, pointerId: number): void {
 
 export function brnRunSliderCommand(command: BrnSliderCommand<Event>, context: BrnSliderRunnerContext): void {
 	switch (command.type) {
+		case 'ask-change': {
+			const { value, cause, reason, thumbIndex, ask } = command;
+			try {
+				context.valueChangeDetails.emit({
+					value,
+					reason,
+					event: cause,
+					activeThumbIndex: thumbIndex,
+					cancel: () => {
+						context.send({ type: 'change-cancelled', ask });
+					},
+				});
+			} finally {
+				context.send({ type: 'change-answered', cause, ask });
+			}
+			return;
+		}
 		case 'propose-change': {
-			const { value, cause, origin, thumbIndex, swapped } = command;
+			const { value, cause, reason, thumbIndex, swapped } = command;
 			context.control.propose(value, cause, (taken) => {
-				context.send({ type: 'change-settled', cause, taken, value, origin, thumbIndex, swapped });
+				context.send({ type: 'change-settled', cause, taken, value, reason, thumbIndex, swapped });
 			});
 			return;
 		}
 		case 'commit-change': {
 			context.valueCommitted.emit(command.value);
-			context.valueCommittedDetails.emit({ value: command.value, reason: command.origin, event: command.cause });
+			context.valueCommittedDetails.emit({ value: command.value, reason: command.reason, event: command.cause });
 			return;
 		}
 		case 'focus-thumb': {

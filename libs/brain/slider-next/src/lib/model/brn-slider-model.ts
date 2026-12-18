@@ -3,7 +3,18 @@ import type { BrnSliderThumbCollision } from './brn-slider-collision';
 import type { BrnSliderNumericValue } from './brn-slider-numbers';
 
 export type BrnSliderThumbAlignment = 'center' | 'edge' | 'edge-client-only';
-export type BrnSliderChangeOrigin = 'input-change' | 'track-press' | 'drag' | 'keyboard';
+export type BrnSliderChangeReason = 'input-change' | 'track-press' | 'drag' | 'keyboard';
+
+export interface BrnSliderProposal {
+	readonly value: BrnSliderNumericValue;
+	readonly reason: BrnSliderChangeReason;
+	readonly thumbIndex: number;
+	readonly swapped: boolean;
+}
+
+export type BrnSliderAsk =
+	| { readonly kind: 'quiet' }
+	| ({ readonly kind: 'asking'; readonly ask: number; readonly canceled: boolean } & BrnSliderProposal);
 
 export interface BrnSliderThumbEntry {
 	readonly id: string;
@@ -20,7 +31,7 @@ export type BrnSliderGesture =
 			readonly insetSize: BrnPx | null;
 			readonly pressedValues: readonly number[];
 			readonly applied: BrnSliderNumericValue | null;
-			readonly reason: BrnSliderChangeOrigin;
+			readonly reason: BrnSliderChangeReason;
 	  };
 
 export type BrnSliderState =
@@ -32,6 +43,8 @@ export type BrnSliderState =
 			readonly active: number | null;
 			readonly lastUsed: number | null;
 			readonly gesture: BrnSliderGesture;
+			readonly asks: number;
+			readonly ask: BrnSliderAsk;
 	  }
 	| { readonly kind: 'destroyed' };
 
@@ -94,33 +107,21 @@ export type BrnSliderEvent<Cause> =
 	| { readonly type: 'thumb-disabled-changed'; readonly index: number; readonly disabled: boolean }
 	| { readonly type: 'thumb-focused'; readonly index: number }
 	| { readonly type: 'thumb-blurred'; readonly index: number }
-	| {
-			readonly type: 'change-settled';
-			readonly cause: Cause;
-			readonly taken: boolean;
-			readonly value: BrnSliderNumericValue;
-			readonly origin: BrnSliderChangeOrigin;
-			readonly thumbIndex: number;
-			readonly swapped: boolean;
-	  }
+	| { readonly type: 'change-cancelled'; readonly ask: number }
+	| { readonly type: 'change-answered'; readonly cause: Cause; readonly ask: number }
+	| ({ readonly type: 'change-settled'; readonly cause: Cause; readonly taken: boolean } & BrnSliderProposal)
 	| { readonly type: 'destroyed' };
 
 export type BrnSliderOutsideEvent = never;
 
 export type BrnSliderCommand<Cause> =
-	| {
-			readonly type: 'propose-change';
-			readonly value: BrnSliderNumericValue;
-			readonly cause: Cause;
-			readonly origin: BrnSliderChangeOrigin;
-			readonly thumbIndex: number;
-			readonly swapped: boolean;
-	  }
+	| ({ readonly type: 'ask-change'; readonly cause: Cause; readonly ask: number } & BrnSliderProposal)
+	| ({ readonly type: 'propose-change'; readonly cause: Cause } & BrnSliderProposal)
 	| {
 			readonly type: 'commit-change';
 			readonly value: BrnSliderNumericValue;
 			readonly cause: Cause;
-			readonly origin: BrnSliderChangeOrigin;
+			readonly reason: BrnSliderChangeReason;
 	  }
 	| { readonly type: 'focus-thumb'; readonly index: number; readonly visible: boolean }
 	| { readonly type: 'refocus-thumb'; readonly index: number }
@@ -158,6 +159,8 @@ export interface BrnSliderContext {
 
 export const BRN_SLIDER_IDLE: BrnSliderGesture = { kind: 'idle' };
 
+export const BRN_SLIDER_QUIET: BrnSliderAsk = { kind: 'quiet' };
+
 export const BRN_SLIDER_INITIAL: BrnSliderState = {
 	kind: 'live',
 	thumbs: [],
@@ -166,4 +169,6 @@ export const BRN_SLIDER_INITIAL: BrnSliderState = {
 	active: null,
 	lastUsed: null,
 	gesture: BRN_SLIDER_IDLE,
+	asks: 0,
+	ask: BRN_SLIDER_QUIET,
 };

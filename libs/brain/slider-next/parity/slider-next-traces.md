@@ -16,9 +16,10 @@ The slider is `brnSliderRoot` with the parts `brnSliderLabel`, `brnSliderValue`,
 takes presses), `brnSliderTrack`, `brnSliderIndicator` and `brnSliderThumb`, the Base UI names. Each thumb renders a
 visually hidden `input type="range"`: it takes the focus and carries the slider role, `aria-valuenow`, `min`, `max`,
 `step`, `aria-valuetext`, `name` and `form`, so the slider submits and validates natively. The value is a number for one
-thumb and a number[] for a range (`value` controlled, `defaultValue` the start value), `valueChange` and
-`valueChangeDetails` (cancelable) come from the form control, `valueCommitted` and `valueCommittedDetails` (with the
-reason) end an interaction. Inputs: `min`, `max`, `step`, `largeStep`, `minStepsBetweenValues`, `orientation`,
+thumb and a number[] for a range (`value` controlled, `defaultValue` the start value), `valueChange` comes from
+the form control, `valueChangeDetails` (cancelable, with Base UI's `reason` and `activeThumbIndex`) asks before each change
+and reports the start of a drag (`track-press`, then `drag`), `valueCommitted` and `valueCommittedDetails` (with the
+reason) end an interaction. There are no `dragStart` / `dragEnd` outputs (owner decision). Inputs: `min`, `max`, `step`, `largeStep`, `minStepsBetweenValues`, `orientation`,
 `thumbAlignment`, `thumbCollisionBehavior`, `format`, `locale`, `dir`, `disabled`, `name`, `form`, `id`,
 `aria-labelledby` and `aria-describedby`; a thumb takes `disabled`, `tabIndex`, `getAriaLabel`, `getAriaValueText` and
 the aria attributes.
@@ -26,13 +27,15 @@ the aria attributes.
 ## The model
 
 `src/lib/model/`: the state is `live` (the thumbs in DOM order with their measured size, the control size, whether a
-label part is rendered, the active and the last used thumb, and the gesture) or `destroyed`. The gesture is `idle` or
+label part is rendered, the active and the last used thumb, the gesture and the open question) or `destroyed`. The gesture is `idle` or
 `pressed` (pointer id, thumb index, grab offset, inset size, the values at the press, the last applied value and its
-reason). The value itself is the form control's, passed in the context, so no fact is stored twice. Events are what the
+reason). The question is `quiet` or `asking` (the proposal that `valueChangeDetails` announced and whether it was
+canceled). The value itself is the form control's, passed in the context, so no fact is stored twice. Events are what the
 directives observe (`control-pressed`, `pointer-moved`, `pointer-released`, `pointer-cancelled`, `thumb-key-pressed`,
 `thumb-input-changed`, `thumb-focused`, `thumb-blurred`, `thumb-disabled-changed`, `thumb-registered`,
 `thumb-unregistered`, `thumb-resized`, `control-resized`, `label-registered`, `label-unregistered`, `label-clicked`,
-`change-settled`, `destroyed`); `BrnSliderOutsideEvent` is `never`. Commands propose a change to the form control,
+`change-cancelled`, `change-answered`, `change-settled`, `destroyed`); `BrnSliderOutsideEvent` is `never`. Commands ask
+before a change, propose a change to the form control,
 commit, focus or refocus a thumb, release the field focus, capture or release the pointer, and prevent a default or stop
 a propagation. `model/brn-slider-transition-table.spec.ts` has one outcome for every state and event pair, and
 `model/brn-slider-numbers.spec.ts` ports Base UI's rounding, push and collision helper tests.
@@ -285,18 +288,18 @@ A family (`it.each`, `describe.each`) is one line. The Base UI keyboard tests ru
    commit.
 3. `sld-91` **should not react to right clicks** (browser; covered)
    commit.
-4. `sld-92` **provides the change reason for input events** (browser; missing feature)
-   missing feature. Upstream asserts `details.reason` (`input-change`) and `activeThumbIndex` on `onValueChange`. The change details come from the shared form control (`BrnFormControlChangeDetails`, whose reason is always `none`). The reason is on `valueCommittedDetails`. Proposal: an engine change in form-control-next so a control can add its own reason and properties.
-5. `sld-93` **provides the change reason for keyboard interactions** (browser; missing feature)
-   missing feature, see sld-92 (reason `keyboard`).
+4. `sld-92` **provides the change reason for input events** (browser; covered)
+   commit. `valueChangeDetails` is the slider's own output: `reason` (`input-change`, `track-press`, `drag`, `keyboard`) and `activeThumbIndex`, cancelable, before the value goes to the form control.
+5. `sld-93` **provides the change reason for keyboard interactions** (browser; covered)
+   commit.
 6. `sld-94` **shows :focus-visible after keyboard interaction following a pointer press** (browser; covered)
    keyboard.
-7. `sld-95` **provides the change reason for track presses** (browser; missing feature)
-   missing feature, see sld-92 (reason `track-press`).
+7. `sld-95` **provides the change reason for track presses** (browser; covered)
+   commit.
 8. `sld-96` **drags the intended thumb when 3 thumbs are present** (browser; covered)
-   commit. Upstream also asserts `activeThumbIndex` (see sld-92); the port asserts the values.
+   commit.
 9. `sld-97` **keeps focus and the active index on the logical thumb after a swap from a %s** (browser; covered)
-   commit. Upstream also asserts `activeThumbIndex` (see sld-92); the port asserts the values and the focus.
+   commit.
 10. `sld-98` **keeps the original pressed thumb after a canceled swap and commits the next accepted move** (browser; covered)
     commit. Upstream also asserts `activeThumbIndex` (see sld-92).
 11. `sld-99` **should fire only when the value changes** (browser; covered)

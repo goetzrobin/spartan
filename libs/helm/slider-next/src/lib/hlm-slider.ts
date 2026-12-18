@@ -35,7 +35,7 @@ import { provideHlmSliderConfigLayer } from './hlm-slider.token';
 				'aria-labelledby',
 				'aria-describedby',
 			],
-			outputs: ['valueCommitted', 'valueCommittedDetails'],
+			outputs: ['valueChangeDetails', 'valueCommitted', 'valueCommittedDetails'],
 		},
 	],
 	host: {

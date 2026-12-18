@@ -50,7 +50,7 @@ import {
 	brnSliderOptionalNumber,
 } from './brn-slider-root-options';
 import { brnSliderContextOf, brnSliderProgram } from './brn-slider-root-program';
-import type { BrnSliderCommitDetails } from './brn-slider-runner';
+import type { BrnSliderChangeDetails, BrnSliderCommitDetails } from './brn-slider-runner';
 import { BRN_SLIDER, type BrnSliderMarks, type BrnSliderRef } from './brn-slider-token';
 import type { BrnSliderThumbCollision } from './model/brn-slider-collision';
 import type { BrnSliderContext, BrnSliderThumbAlignment } from './model/brn-slider-model';
@@ -77,7 +77,7 @@ import {
 		{
 			directive: BrnFormControl,
 			inputs: ['value', 'defaultValue', 'disabled', 'name', 'form'],
-			outputs: ['valueChange', 'valueChangeDetails', 'touched'],
+			outputs: ['valueChange', 'touched'],
 		},
 	],
 	host: {
@@ -145,6 +145,7 @@ export class BrnSliderRoot implements BrnSliderRef, BrnFormControlMembers, OnCha
 		transform: brnOptional,
 	});
 
+	public readonly valueChangeDetails = output<BrnSliderChangeDetails>();
 	public readonly valueCommitted = output<BrnSliderNumericValue>();
 	public readonly valueCommittedDetails = output<BrnSliderCommitDetails>();
 
@@ -163,6 +164,7 @@ export class BrnSliderRoot implements BrnSliderRef, BrnFormControlMembers, OnCha
 		context: () => this._context(),
 		runner: () => ({
 			control: this._control,
+			valueChangeDetails: this.valueChangeDetails,
 			valueCommitted: this.valueCommitted,
 			valueCommittedDetails: this.valueCommittedDetails,
 			lookup: (id) => this._lookup(id),

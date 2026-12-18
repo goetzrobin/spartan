@@ -21,20 +21,54 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'thumb-resized': 'live | accepted | []',
 		'control-resized': 'live | accepted | []',
 		'control-pressed':
-			'live/pressed | accepted | [{"type":"focus-thumb","index":1,"visible":false},{"type":"propose-change","cause":"down","origin":"track-press","value":[20,50],"thumbIndex":1,"swapped":false},{"type":"capture-pointer","pointerId":2}]',
+			'live/pressed/asking | accepted | [{"type":"focus-thumb","index":1,"visible":false},{"type":"ask-change","cause":"down","ask":1,"value":[20,50],"thumbIndex":1,"swapped":false,"reason":"track-press"},{"type":"capture-pointer","pointerId":2}]',
 		'pointer-moved': 'live | ignored | []',
 		'pointer-released': 'live | ignored | []',
 		'pointer-cancelled': 'live | ignored | []',
 		'thumb-key-pressed':
-			'live | accepted | [{"type":"stop-propagation","cause":"key"},{"type":"propose-change","value":[20,59],"cause":"key","origin":"keyboard","thumbIndex":1,"swapped":false},{"type":"prevent-default","cause":"key"}]',
+			'live/asking | accepted | [{"type":"stop-propagation","cause":"key"},{"type":"ask-change","cause":"key","ask":1,"value":[20,59],"reason":"keyboard","thumbIndex":1,"swapped":false},{"type":"prevent-default","cause":"key"}]',
 		'thumb-key-pressed/pointer-focus':
-			'live | accepted | [{"type":"stop-propagation","cause":"key"},{"type":"refocus-thumb","index":0},{"type":"propose-change","value":[60,60],"cause":"key","origin":"keyboard","thumbIndex":0,"swapped":false},{"type":"prevent-default","cause":"key"}]',
+			'live/asking | accepted | [{"type":"stop-propagation","cause":"key"},{"type":"refocus-thumb","index":0},{"type":"ask-change","cause":"key","ask":1,"value":[60,60],"reason":"keyboard","thumbIndex":0,"swapped":false},{"type":"prevent-default","cause":"key"}]',
 		'thumb-input-changed':
-			'live | accepted | [{"type":"propose-change","value":[25,60],"cause":"input","origin":"input-change","thumbIndex":0,"swapped":false}]',
+			'live/asking | accepted | [{"type":"ask-change","cause":"input","ask":1,"value":[25,60],"reason":"input-change","thumbIndex":0,"swapped":false}]',
 		'thumb-disabled-changed': 'live | ignored | []',
 		'thumb-focused': 'live | accepted | []',
 		'thumb-blurred': 'live | ignored | []',
+		'change-cancelled': 'live | ignored | []',
+		'change-cancelled/stale': 'live | ignored | []',
+		'change-answered': 'live | ignored | []',
+		'change-answered/stale': 'live | ignored | []',
 		'change-settled': 'live | ignored | []',
+		destroyed: 'destroyed | accepted | []',
+	},
+	'live/asking': {
+		'thumb-registered': 'live/asking | accepted | []',
+		'thumb-unregistered': 'live/asking | accepted | []',
+		'label-registered': 'live/asking | accepted | []',
+		'label-unregistered': 'live/asking | ignored | []',
+		'label-clicked': 'live/asking | ignored | []',
+		'thumb-resized': 'live/asking | accepted | []',
+		'control-resized': 'live/asking | accepted | []',
+		'control-pressed':
+			'live/pressed/asking | accepted | [{"type":"focus-thumb","index":1,"visible":false},{"type":"ask-change","cause":"down","ask":2,"value":[20,50],"thumbIndex":1,"swapped":false,"reason":"track-press"},{"type":"capture-pointer","pointerId":2}]',
+		'pointer-moved': 'live/asking | ignored | []',
+		'pointer-released': 'live/asking | ignored | []',
+		'pointer-cancelled': 'live/asking | ignored | []',
+		'thumb-key-pressed':
+			'live/asking | accepted | [{"type":"stop-propagation","cause":"key"},{"type":"ask-change","cause":"key","ask":2,"value":[20,59],"reason":"keyboard","thumbIndex":1,"swapped":false},{"type":"prevent-default","cause":"key"}]',
+		'thumb-key-pressed/pointer-focus':
+			'live/asking | accepted | [{"type":"stop-propagation","cause":"key"},{"type":"refocus-thumb","index":0},{"type":"ask-change","cause":"key","ask":2,"value":[60,60],"reason":"keyboard","thumbIndex":0,"swapped":false},{"type":"prevent-default","cause":"key"}]',
+		'thumb-input-changed':
+			'live/asking | accepted | [{"type":"ask-change","cause":"input","ask":2,"value":[25,60],"reason":"input-change","thumbIndex":0,"swapped":false}]',
+		'thumb-disabled-changed': 'live/asking | ignored | []',
+		'thumb-focused': 'live/asking | ignored | []',
+		'thumb-blurred': 'live/asking | accepted | []',
+		'change-cancelled': 'live/asking | accepted | []',
+		'change-cancelled/stale': 'live/asking | ignored | []',
+		'change-answered':
+			'live | accepted | [{"type":"propose-change","cause":"key","value":[20,59],"reason":"keyboard","thumbIndex":1,"swapped":false}]',
+		'change-answered/stale': 'live/asking | ignored | []',
+		'change-settled': 'live/asking | ignored | []',
 		destroyed: 'destroyed | accepted | []',
 	},
 	'live/pressed': {
@@ -46,22 +80,26 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'thumb-resized': 'live/pressed | accepted | []',
 		'control-resized': 'live/pressed | accepted | []',
 		'control-pressed':
-			'live/pressed | accepted | [{"type":"focus-thumb","index":1,"visible":false},{"type":"propose-change","cause":"down","origin":"track-press","value":[20,50],"thumbIndex":1,"swapped":false},{"type":"capture-pointer","pointerId":2}]',
+			'live/pressed/asking | accepted | [{"type":"focus-thumb","index":1,"visible":false},{"type":"ask-change","cause":"down","ask":1,"value":[20,50],"thumbIndex":1,"swapped":false,"reason":"track-press"},{"type":"capture-pointer","pointerId":2}]',
 		'pointer-moved':
-			'live/pressed | accepted | [{"type":"propose-change","cause":"move","origin":"drag","value":[40,60],"thumbIndex":0,"swapped":false}]',
+			'live/pressed/asking | accepted | [{"type":"ask-change","cause":"move","ask":1,"value":[40,60],"thumbIndex":0,"swapped":false,"reason":"drag"}]',
 		'pointer-released':
-			'live | accepted | [{"type":"commit-change","value":[30,60],"cause":"up","origin":"drag"},{"type":"release-pointer","pointerId":1}]',
+			'live | accepted | [{"type":"commit-change","value":[30,60],"cause":"up","reason":"drag"},{"type":"release-pointer","pointerId":1}]',
 		'pointer-cancelled':
-			'live | accepted | [{"type":"commit-change","value":[30,60],"cause":"cancel","origin":"drag"},{"type":"release-pointer","pointerId":1}]',
+			'live | accepted | [{"type":"commit-change","value":[30,60],"cause":"cancel","reason":"drag"},{"type":"release-pointer","pointerId":1}]',
 		'thumb-key-pressed':
-			'live/pressed | accepted | [{"type":"stop-propagation","cause":"key"},{"type":"propose-change","value":[20,59],"cause":"key","origin":"keyboard","thumbIndex":1,"swapped":false},{"type":"prevent-default","cause":"key"}]',
+			'live/pressed/asking | accepted | [{"type":"stop-propagation","cause":"key"},{"type":"ask-change","cause":"key","ask":1,"value":[20,59],"reason":"keyboard","thumbIndex":1,"swapped":false},{"type":"prevent-default","cause":"key"}]',
 		'thumb-key-pressed/pointer-focus':
-			'live/pressed | accepted | [{"type":"stop-propagation","cause":"key"},{"type":"refocus-thumb","index":0},{"type":"propose-change","value":[60,60],"cause":"key","origin":"keyboard","thumbIndex":0,"swapped":false},{"type":"prevent-default","cause":"key"}]',
+			'live/pressed/asking | accepted | [{"type":"stop-propagation","cause":"key"},{"type":"refocus-thumb","index":0},{"type":"ask-change","cause":"key","ask":1,"value":[60,60],"reason":"keyboard","thumbIndex":0,"swapped":false},{"type":"prevent-default","cause":"key"}]',
 		'thumb-input-changed':
-			'live/pressed | accepted | [{"type":"propose-change","value":[25,60],"cause":"input","origin":"input-change","thumbIndex":0,"swapped":false}]',
+			'live/pressed/asking | accepted | [{"type":"ask-change","cause":"input","ask":1,"value":[25,60],"reason":"input-change","thumbIndex":0,"swapped":false}]',
 		'thumb-disabled-changed': 'live/pressed | accepted | [{"type":"release-focus"}]',
 		'thumb-focused': 'live/pressed | accepted | []',
 		'thumb-blurred': 'live/pressed | accepted | []',
+		'change-cancelled': 'live/pressed | ignored | []',
+		'change-cancelled/stale': 'live/pressed | ignored | []',
+		'change-answered': 'live/pressed | ignored | []',
+		'change-answered/stale': 'live/pressed | ignored | []',
 		'change-settled': 'live/pressed | accepted | []',
 		destroyed: 'destroyed | accepted | []',
 	},
@@ -83,6 +121,10 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'thumb-disabled-changed': 'destroyed | ignored | []',
 		'thumb-focused': 'destroyed | ignored | []',
 		'thumb-blurred': 'destroyed | ignored | []',
+		'change-cancelled': 'destroyed | ignored | []',
+		'change-cancelled/stale': 'destroyed | ignored | []',
+		'change-answered': 'destroyed | ignored | []',
+		'change-answered/stale': 'destroyed | ignored | []',
 		'change-settled': 'destroyed | ignored | []',
 		destroyed: 'destroyed | ignored | []',
 	},
@@ -94,7 +136,9 @@ function rowOf(state: BrnSliderState): string {
 			return 'destroyed';
 		}
 		case 'live': {
-			return state.gesture.kind === 'pressed' ? 'live/pressed' : 'live';
+			const pressed = state.gesture.kind === 'pressed' ? ['pressed'] : [];
+			const asking = state.ask.kind === 'asking' ? ['asking'] : [];
+			return ['live', ...pressed, ...asking].join('/');
 		}
 	}
 }
@@ -132,20 +176,23 @@ describe('slider transition table', () => {
 	describe('coverage', () => {
 		let stateKinds: string[] = [];
 		let gestureKinds: string[] = [];
+		let askKinds: string[] = [];
 		let eventTypes: string[] = [];
 
 		it('reads the declared kinds and event types', async () => {
 			const source = await commands.readFile('slider-next/src/lib/model/brn-slider-model.ts');
 			stateKinds = declared(source, 'BrnSliderState', 'kind');
 			gestureKinds = declared(source, 'BrnSliderGesture', 'kind');
+			askKinds = declared(source, 'BrnSliderAsk', 'kind');
 			eventTypes = declared(source, 'BrnSliderEvent', 'type');
 			expect(eventTypes.length).toBeGreaterThan(0);
 		});
 
-		it('has a row for every state kind and every gesture kind', () => {
+		it('has a row for every state kind, every gesture kind and every ask kind', () => {
 			expect([...new Set(Object.keys(table).map(typeOf))].sort()).toEqual(stateKinds);
-			const gestures = Object.keys(table).filter((row) => row.startsWith('live')).length;
-			expect(gestures).toBe(gestureKinds.length);
+			const live = Object.keys(table).filter((row) => row.startsWith('live'));
+			expect(live.filter((row) => !row.includes('/asking'))).toHaveLength(gestureKinds.length);
+			expect(live.filter((row) => !row.includes('/pressed'))).toHaveLength(askKinds.length);
 			expect(Object.entries(BRN_SLIDER_TABLE_STARTS).map(([row, state]) => [row, rowOf(state)])).toEqual(
 				Object.keys(BRN_SLIDER_TABLE_STARTS).map((row) => [row, row]),
 			);
