@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
-import { brnSelectValueLabel } from './brn-select-labels';
+import { brnSelectValueLabel, brnSelectValueLabels } from './brn-select-labels';
 import { BRN_SELECT_OPTIONS, BrnSelectStore } from './brn-select-store';
 
 @Component({
@@ -23,6 +23,13 @@ export class BrnSelectValue {
 		if (this._select.placeholder() && placeholder !== undefined) {
 			const nullLabel = brnSelectValueLabel(null, this._options.items(), undefined);
 			return value === null && nullLabel !== '' ? nullLabel : placeholder;
+		}
+		if (this._select.multiple()) {
+			return brnSelectValueLabels(
+				this._select.selectedValues(),
+				this._options.items(),
+				this._options.itemToStringLabel(),
+			);
 		}
 		return brnSelectValueLabel(value, this._options.items(), this._options.itemToStringLabel());
 	});

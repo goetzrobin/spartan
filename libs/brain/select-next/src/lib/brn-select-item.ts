@@ -12,6 +12,7 @@ import {
 } from '@angular/core';
 import { type BrnPointerType, brnPx } from '@spartan-ng/brain/core';
 import { BrnPopover } from '@spartan-ng/brain/popover-next';
+import { brnSelectKeyHandled, brnSelectKeyPress } from './brn-select-keys';
 import type { BrnSelectItemRef } from './brn-select-runner';
 import { BrnSelectStore } from './brn-select-store';
 import type { BrnSelectClick } from './model/brn-select-model';
@@ -100,8 +101,13 @@ export class BrnSelectItem implements BrnSelectItemRef, OnInit, OnChanges, After
 	}
 
 	protected onMouseUp(event: MouseEvent): void {
-		const result = this._select.send({ type: 'item-released', key: this, pointerType: pointerTypeOf(event) });
-		if (result.closes) this._popover.send({ type: 'item-press' }, event);
+		const result = this._select.send({
+			type: 'item-released',
+			key: this,
+			pointerType: pointerTypeOf(event),
+			cause: event,
+		});
+		if (result.request === 'close') this._popover.send({ type: 'item-press' }, event);
 	}
 
 	protected onClick(event: MouseEvent): void {
@@ -109,34 +115,16 @@ export class BrnSelectItem implements BrnSelectItemRef, OnInit, OnChanges, After
 			event.detail === 0
 				? { kind: 'virtual', pointerData: event instanceof PointerEvent, highlighted: this.highlighted() }
 				: { kind: 'pointer', pointerType: pointerTypeOf(event) };
-		const result = this._select.send({ type: 'item-clicked', key: this, click });
-		if (result.closes) this._popover.send({ type: 'item-press' }, event);
+		const result = this._select.send({ type: 'item-clicked', key: this, click, cause: event });
+		if (result.request === 'close') this._popover.send({ type: 'item-press' }, event);
 	}
 
 	protected onKeyDown(event: KeyboardEvent): void {
-		if (event.key !== 'Enter' && event.key !== ' ') return;
-		if (event.key === ' ') {
-			const typed = this._select.send({
-				type: 'typed',
-				key: event.key,
-				at: event.timeStamp,
-				highlighted: this._select.highlighted(),
-			});
-			if (typed.handled) {
-				event.preventDefault();
-				event.stopPropagation();
-				return;
-			}
-		}
-		const result = this._select.send({
-			type: 'item-clicked',
-			key: this,
-			click: { kind: 'key', key: event.key, at: event.timeStamp },
-		});
-		if (!result.handled) return;
-		event.preventDefault();
-		event.stopPropagation();
-		if (result.closes) this._popover.send({ type: 'item-press' }, event);
+		if (event.target !== this.element) return;
+		const press = brnSelectKeyPress(event, { kind: 'item', key: this }, this._select.highlighted());
+		const result = this._select.send({ type: 'key-pressed', press, cause: event });
+		brnSelectKeyHandled(result, event);
+		if (result.request === 'click') this.element.click();
 	}
 }
 

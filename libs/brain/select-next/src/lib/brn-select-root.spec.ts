@@ -45,6 +45,7 @@ function objectOption(key: string, value: unknown, text: string): Option {
 			[itemToStringLabel]="itemToStringLabel()"
 			[itemToStringValue]="itemToStringValue()"
 			(valueChange)="onValueChange($event)"
+			(valueChangeDetails)="changeEvents.push($event.event)"
 			(openChange)="openChanges.push($event)"
 			(itemHighlighted)="highlights.push($event)"
 		>
@@ -80,6 +81,7 @@ class RootHost {
 	public readonly itemToStringValue = signal<BrnSelectItemToString | undefined>(undefined);
 	public readonly options = signal<readonly Option[]>([option('a'), option('b')]);
 	public readonly changes: unknown[] = [];
+	public readonly changeEvents: Event[] = [];
 	public readonly openChanges: boolean[] = [];
 	public readonly highlights: BrnSelectHighlightDetails[] = [];
 	public readonly clicks: string[] = [];
@@ -685,6 +687,23 @@ describe('<Select.Root />', () => {
 			await settle(fixture);
 
 			expect(a.hasAttribute('data-highlighted')).toBe(true);
+		});
+	});
+
+	describe('change event', () => {
+		it('reports the click that chose the item as the event of the change', async () => {
+			const fixture = await render();
+			await userEvent.click(get('trigger'));
+			await waitForListbox(fixture);
+
+			const chosen = item('b');
+			await userEvent.click(chosen);
+			await settle(fixture);
+
+			const [event] = fixture.componentInstance.changeEvents;
+			expect(event?.type).toBe('click');
+			expect(event?.target instanceof Node && chosen.contains(event.target)).toBe(true);
+			expect(event?.isTrusted).toBe(true);
 		});
 	});
 });
