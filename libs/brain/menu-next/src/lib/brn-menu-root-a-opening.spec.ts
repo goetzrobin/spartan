@@ -3,16 +3,8 @@ import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import type { BrnPopoverChangeDetails } from '@spartan-ng/brain/popover-next';
 import { userEvent } from 'vitest/browser';
 import { BrnMenuImports } from '../index';
+import { pressWithScreenReader } from './brn-menu-root-a-testing';
 import { focused, get, settle, until } from './brn-menu-testing';
-
-export function pressWithScreenReader(element: Element): void {
-	const init = { bubbles: true, cancelable: true, pointerType: 'mouse', width: 1, height: 1, pressure: 0 };
-	element.dispatchEvent(new PointerEvent('pointerdown', { ...init, detail: 0, buttons: 0 }));
-	element.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true, detail: 0 }));
-	element.dispatchEvent(new PointerEvent('pointerup', init));
-	element.dispatchEvent(new MouseEvent('mouseup', { bubbles: true, cancelable: true, detail: 0 }));
-	element.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 0 }));
-}
 
 @Component({
 	selector: 'brn-test-render-next-microtask',
