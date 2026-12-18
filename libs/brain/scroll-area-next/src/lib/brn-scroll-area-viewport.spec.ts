@@ -118,7 +118,7 @@ describe('BrnScrollAreaViewport', () => {
 		);
 	});
 
-	it('does not throw after mount without the Web Animations API [sa-94]', () => {
+	it('does not throw after mount without the Web Animations API [sa-94]', async () => {
 		vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
 		TestBed.configureTestingModule({
 			providers: [
@@ -127,7 +127,11 @@ describe('BrnScrollAreaViewport', () => {
 		});
 		const fixture = TestBed.createComponent(MockedViewportArea);
 		fixture.detectChanges();
-		expect(() => vi.runOnlyPendingTimers()).not.toThrow();
+		const root = fixture.debugElement.query(By.directive(BrnScrollArea)).injector.get(BrnScrollArea);
+		const measure = vi.spyOn(root, 'measure');
+		expect(errorsDuring(() => vi.runOnlyPendingTimers())).toEqual([]);
+		for (let microtask = 0; microtask < 5; microtask++) await Promise.resolve();
+		expect(measure).toHaveBeenCalled();
 	});
 });
 

@@ -5,6 +5,7 @@ import {
 	brnScrollAreaAnyScrolling,
 	brnScrollAreaCornerRendered,
 	brnScrollAreaFocusable,
+	brnScrollAreaHovering,
 	brnScrollAreaScrollbarRendered,
 } from './brn-scroll-area-derived';
 import { brnScrollAreaNormalizedOffset } from './brn-scroll-area-geometry';
@@ -1107,8 +1108,8 @@ describe('scroll area model', () => {
 		const touched = run(starts['idle/measured'], [{ type: 'pointer-pressed', pointerType: 'touch' }]);
 		const scrolled = run(touched, [{ type: 'scrolled', measurement: measurement(viewport({ scrollTop: 10 })) }]);
 		expect(brnScrollAreaAnyScrolling(scrolled)).toBe(true);
-		expect(rowOf(run(touched, [{ type: 'pointer-moved', pointerType: 'touch', inside: true }]))).toBe(
-			'idle/measured^touch',
+		expect(brnScrollAreaHovering(run(touched, [{ type: 'pointer-moved', pointerType: 'touch', inside: true }]))).toBe(
+			false,
 		);
 	});
 
