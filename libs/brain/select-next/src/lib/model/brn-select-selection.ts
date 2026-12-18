@@ -3,7 +3,7 @@ import type {
 	BrnSelectContext,
 	BrnSelectEntry,
 	BrnSelectLive,
-	BrnSelectValue,
+	BrnSelectedValue,
 } from './brn-select-model';
 
 type Entries<Key, Value> = readonly BrnSelectEntry<Key, Value>[];
@@ -18,7 +18,7 @@ export function brnSelectEqual<Value>(
 }
 
 export function brnSelectIsSelected<Value>(
-	value: BrnSelectValue<Value>,
+	value: BrnSelectedValue<Value>,
 	item: Value,
 	context: BrnSelectContext<Value>,
 ): boolean {
@@ -32,7 +32,7 @@ export function brnSelectIsSelected<Value>(
 	}
 }
 
-export function brnSelectHasValue<Value>(value: BrnSelectValue<Value>, context: BrnSelectContext<Value>): boolean {
+export function brnSelectHasValue<Value>(value: BrnSelectedValue<Value>, context: BrnSelectContext<Value>): boolean {
 	switch (value.kind) {
 		case 'single': {
 			return value.value !== null && context.itemToStringValue(value.value) !== '';
@@ -44,7 +44,7 @@ export function brnSelectHasValue<Value>(value: BrnSelectValue<Value>, context: 
 }
 
 export function brnSelectFormValues<Value>(
-	value: BrnSelectValue<Value>,
+	value: BrnSelectedValue<Value>,
 	context: BrnSelectContext<Value>,
 ): readonly string[] {
 	switch (value.kind) {
@@ -67,7 +67,7 @@ export function brnSelectHasItem<Key, Value>(
 
 export function brnSelectFirstSelected<Key, Value>(
 	entries: Entries<Key, Value>,
-	value: BrnSelectValue<Value>,
+	value: BrnSelectedValue<Value>,
 	context: BrnSelectContext<Value>,
 ): Key | null {
 	return entries.find((entry) => brnSelectIsSelected(value, entry.value, context))?.key ?? null;
@@ -96,10 +96,16 @@ export function brnSelectCommit<Key, Value>(
 		case 'single': {
 			return [
 				{ type: 'propose-change', value: { kind: 'single', value: entry.value }, cause: 'item-press', toggled: null },
-				{ type: 'report-item-press' },
 			];
 		}
 	}
+}
+
+export function brnSelectCommitCloses<Key, Value>(
+	state: BrnSelectLive<Key, Value>,
+	context: BrnSelectContext<Value>,
+): boolean {
+	return !context.disabled && !context.readOnly && state.value.kind === 'single';
 }
 
 export function brnSelectAutofillMatch<Key, Value>(
@@ -121,7 +127,7 @@ export function brnSelectOrphanRepair<Key, Value>(
 	entries: Entries<Key, Value>,
 	context: BrnSelectContext<Value>,
 ): readonly BrnSelectCommand<Key, Value>[] {
-	if (context.filterable || state.entries.length === 0 || entries.length === 0) return [];
+	if (state.kind !== 'open' || context.filterable || state.entries.length === 0 || entries.length === 0) return [];
 	switch (state.value.kind) {
 		case 'single': {
 			const current = state.value.value;

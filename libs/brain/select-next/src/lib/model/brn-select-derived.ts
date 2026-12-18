@@ -4,7 +4,7 @@ import type {
 	BrnSelectLive,
 	BrnSelectScrollDirection,
 	BrnSelectState,
-	BrnSelectValue,
+	BrnSelectedValue,
 } from './brn-select-model';
 import { brnSelectFirstSelected, brnSelectHasValue, brnSelectIsSelected } from './brn-select-selection';
 
@@ -16,7 +16,7 @@ export function brnSelectEntries<Key, Value>(state: BrnSelectState<Key, Value>):
 	return state.kind === 'destroyed' ? [] : state.entries;
 }
 
-export function brnSelectCurrentValue<Key, Value>(state: BrnSelectState<Key, Value>): BrnSelectValue<Value> | null {
+export function brnSelectCurrentValue<Key, Value>(state: BrnSelectState<Key, Value>): BrnSelectedValue<Value> | null {
 	return state.kind === 'destroyed' ? null : state.value;
 }
 

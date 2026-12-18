@@ -10,7 +10,7 @@ import {
 	brnSelectStepped,
 } from './brn-select-model';
 import { BRN_SELECT_NO_PX, brnSelectAddedPx } from './brn-select-scroll';
-import { brnSelectCommit, brnSelectIsSelected } from './brn-select-selection';
+import { brnSelectCommit, brnSelectCommitCloses, brnSelectIsSelected } from './brn-select-selection';
 
 export const BRN_SELECT_GUARDED: BrnSelectGuard = { selected: false, unselected: false };
 export const BRN_SELECT_UNGUARDED: BrnSelectGuard = { selected: true, unselected: true };
@@ -69,7 +69,12 @@ export function brnSelectItemClicked<Key, Value>(
 	const settled: Open<Key, Value> = { ...state, pressed: null };
 	if (entry === null || entry.disabled) return brnSelectStepped(settled);
 	if (!brnSelectClickCommits(state, key, click, context)) return brnSelectStepped(settled, [], click.kind === 'key');
-	return brnSelectStepped(settled, brnSelectCommit(settled, entry, context), true);
+	return brnSelectStepped(
+		settled,
+		brnSelectCommit(settled, entry, context),
+		true,
+		brnSelectCommitCloses(settled, context),
+	);
 }
 
 export function brnSelectItemReleased<Key, Value>(
@@ -86,5 +91,10 @@ export function brnSelectItemReleased<Key, Value>(
 	const selected = brnSelectIsSelected(state.value, entry.value, context);
 	if (!(selected ? state.guard.selected : state.guard.unselected)) return brnSelectStepped(rested);
 	const focus: readonly BrnSelectCommand<Key, Value>[] = context.filterable ? [] : [{ type: 'focus-item', key }];
-	return brnSelectStepped(rested, [...focus, ...brnSelectCommit(rested, entry, context)], true);
+	return brnSelectStepped(
+		rested,
+		[...focus, ...brnSelectCommit(rested, entry, context)],
+		true,
+		brnSelectCommitCloses(rested, context),
+	);
 }
