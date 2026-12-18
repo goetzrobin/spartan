@@ -38,6 +38,7 @@ import {
 	type BrnSelectRunTarget,
 	type BrnSelectTimeCommand,
 	brnRunSelectCommand,
+	brnSelectArrowHeight,
 	brnSelectEntryOf,
 	brnSelectInDocumentOrder,
 	brnSelectTimeEnded,
@@ -99,7 +100,7 @@ export class BrnSelectStore implements BrnFormControlGovernor<unknown> {
 		scroller: () => this.popover.parts.content(),
 		popup: () => this.popover.parts.content(),
 		trigger: () => this.popover.parts.triggerElements()[0] ?? null,
-		arrowHeight: () => 0,
+		arrowHeight: () => brnSelectArrowHeight(this.popover.parts.content(), untracked(this._program.state)),
 		items: () => this.items(),
 		propose: (value, cause) => {
 			this.control.propose(value.kind === 'single' ? value.value : value.values, cause);
@@ -187,7 +188,7 @@ export class BrnSelectStore implements BrnFormControlGovernor<unknown> {
 
 	public scrolled(scroller: HTMLElement): void {
 		this.send({
-			type: 'list-scrolled',
+			type: 'list-measured',
 			metrics: {
 				scrollTop: brnPx(scroller.scrollTop),
 				maxScrollTop: brnPx(Math.max(0, scroller.scrollHeight - scroller.clientHeight)),
@@ -244,10 +245,16 @@ export class BrnSelectStore implements BrnFormControlGovernor<unknown> {
 		this.send({ type: 'items-changed', entries: sorted.map(brnSelectEntryOf) });
 	}
 
+	private _measured(): void {
+		const scroller = this._target.scroller();
+		if (scroller !== null) this.scrolled(scroller);
+	}
+
 	private _announced(announcement: BrnPopoverAnnouncement): void {
 		switch (announcement.type) {
 			case 'announce-opened': {
 				this.send({ type: 'popup-opened' });
+				this._measured();
 				return;
 			}
 			case 'announce-closed': {

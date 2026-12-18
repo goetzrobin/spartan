@@ -19,7 +19,7 @@ const open = opened(single('banana'));
 const hover: Event = { type: 'arrow-hovered', direction: 'down', moved: true };
 const relit: Event = { type: 'item-hovered', key: 'c', pointerType: 'mouse', moved: true };
 const scrolled = (scrollTop: number): Event => ({
-	type: 'list-scrolled',
+	type: 'list-measured',
 	metrics: { scrollTop: px(scrollTop), maxScrollTop: px(60) },
 });
 

@@ -1,10 +1,12 @@
 import {
 	type AfterContentInit,
+	DestroyRef,
 	Directive,
 	ElementRef,
 	type OnChanges,
 	type OnDestroy,
 	type OnInit,
+	Renderer2,
 	booleanAttribute,
 	computed,
 	inject,
@@ -54,6 +56,15 @@ export class BrnSelectItem implements BrnSelectItemRef, OnInit, OnChanges, After
 	protected readonly _disabled = computed(() => this.disabledInput() || this._select.control.disabled());
 	public readonly selected = computed(() => this._select.selected(this));
 	public readonly highlighted = computed(() => this._select.highlighted() === this);
+
+	constructor() {
+		const block = (event: Event): void => {
+			if (!this._disabled()) return;
+			event.preventDefault();
+			event.stopImmediatePropagation();
+		};
+		inject(DestroyRef).onDestroy(inject(Renderer2).listen(this.element, 'click', block, { capture: true }));
+	}
 
 	public value(): unknown {
 		return this.itemValue();

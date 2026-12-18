@@ -68,7 +68,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'item-clicked/virtual-elsewhere': 'same | ignored | -',
 		'item-clicked/echo': 'same | ignored | -',
 		'item-clicked/read-only': 'same | ignored | -',
-		'list-scrolled': 'same | ignored | -',
+		'list-measured': 'same | ignored | -',
 		'arrow-hovered': 'same | ignored | -',
 		'arrow-hovered/still': 'same | ignored | -',
 		'arrow-left': 'same | ignored | -',
@@ -149,7 +149,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'item-clicked/virtual-elsewhere': 'same | - | -',
 		'item-clicked/echo': 'same | handled closes | propose cherry item-press by=click',
 		'item-clicked/read-only': 'same | handled | -',
-		'list-scrolled': 'open v=banana anchor=b [a b c d] wanted up down aligned lit=b anchored | - | -',
+		'list-measured': 'open v=banana anchor=b [a b c d] wanted up down aligned lit=b anchored | - | -',
 		'arrow-hovered':
 			'open v=banana anchor=b [a b c d] wanted aligned scrolling=down | - | lit none@-1 none, focus popup, start scroll-tick 40',
 		'arrow-hovered/still': 'same | ignored | -',
@@ -238,7 +238,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'item-clicked/virtual-elsewhere': 'same | - | -',
 		'item-clicked/echo': 'same | handled closes | propose cherry item-press by=click',
 		'item-clicked/read-only': 'same | handled | -',
-		'list-scrolled':
+		'list-measured':
 			'open v=banana anchor=b [a b c d] wanted up down aligned selected-ok unselected-ok lit=b anchored | - | -',
 		'arrow-hovered':
 			'open v=banana anchor=b [a b c d] wanted aligned selected-ok unselected-ok scrolling=down | - | lit none@-1 none, focus popup, start scroll-tick 40',
@@ -328,7 +328,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'item-clicked/virtual-elsewhere': 'same | - | -',
 		'item-clicked/echo': 'same | handled closes | propose cherry item-press by=click',
 		'item-clicked/read-only': 'same | handled | -',
-		'list-scrolled':
+		'list-measured':
 			'open v=banana anchor=b [a b c d] wanted up down aligned selected-ok unselected-ok scrolling=down | - | -',
 		'arrow-hovered': 'same | ignored | -',
 		'arrow-hovered/still': 'same | ignored | -',
@@ -414,7 +414,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'item-clicked/virtual-elsewhere': 'same | - | -',
 		'item-clicked/echo': 'same | handled | propose [banana cherry] item-press toggled=c by=click',
 		'item-clicked/read-only': 'same | handled | -',
-		'list-scrolled': 'open v=[banana] anchor=b [a b c d] wanted up down aligned lit=b anchored | - | -',
+		'list-measured': 'open v=[banana] anchor=b [a b c d] wanted up down aligned lit=b anchored | - | -',
 		'arrow-hovered':
 			'open v=[banana] anchor=b [a b c d] wanted aligned scrolling=down | - | lit none@-1 none, focus popup, start scroll-tick 40',
 		'arrow-hovered/still': 'same | ignored | -',
@@ -503,7 +503,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'item-clicked/virtual-elsewhere': 'same | - | -',
 		'item-clicked/echo': 'same | handled | -',
 		'item-clicked/read-only': 'same | handled | -',
-		'list-scrolled':
+		'list-measured':
 			'open v=[banana] anchor=b [a b c d] wanted up down aligned selected-ok unselected-ok lit=b anchored activating=c | - | -',
 		'arrow-hovered':
 			'open v=[banana] anchor=b [a b c d] wanted aligned selected-ok unselected-ok scrolling=down activating=c | - | lit none@-1 none, focus popup, start scroll-tick 40',
@@ -578,7 +578,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'item-clicked/virtual-elsewhere': 'same | ignored | -',
 		'item-clicked/echo': 'same | ignored | -',
 		'item-clicked/read-only': 'same | ignored | -',
-		'list-scrolled': 'same | ignored | -',
+		'list-measured': 'same | ignored | -',
 		'arrow-hovered': 'same | ignored | -',
 		'arrow-hovered/still': 'same | ignored | -',
 		'arrow-left': 'same | ignored | -',
@@ -648,7 +648,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'item-clicked/virtual-elsewhere': 'same | ignored | -',
 		'item-clicked/echo': 'same | ignored | -',
 		'item-clicked/read-only': 'same | ignored | -',
-		'list-scrolled': 'same | ignored | -',
+		'list-measured': 'same | ignored | -',
 		'arrow-hovered': 'same | ignored | -',
 		'arrow-hovered/still': 'same | ignored | -',
 		'arrow-left': 'same | ignored | -',

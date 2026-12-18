@@ -5,6 +5,7 @@ import type {
 	BrnSelectEntry,
 	BrnSelectEvent,
 	BrnSelectScrollMeasure,
+	BrnSelectState,
 	BrnSelectTimer,
 	BrnSelectedValue,
 } from './model/brn-select-model';
@@ -36,6 +37,11 @@ export interface BrnSelectRunTarget {
 	propose(value: BrnSelectedValue<unknown>, cause: Event | null): void;
 	highlighted(key: Item | null, index: number, reason: BrnHighlightReason): void;
 	send(event: BrnSelectProgramEvent): void;
+}
+
+export function brnSelectArrowHeight(popup: HTMLElement | null, state: BrnSelectState<Item, unknown>): number {
+	if (popup === null || state.kind !== 'open' || state.autoScroll === null) return 0;
+	return popup.querySelector<HTMLElement>(`[aria-hidden][data-direction="${state.autoScroll}"]`)?.offsetHeight ?? 0;
 }
 
 export function brnSelectScrollMeasure(target: BrnSelectRunTarget): BrnSelectScrollMeasure | null {

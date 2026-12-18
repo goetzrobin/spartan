@@ -225,7 +225,7 @@ function live<Key, Value, Cause>(
 		case 'item-clicked': {
 			return whenOpen(state, (open) => brnSelectItemClicked(open, event, context));
 		}
-		case 'list-scrolled':
+		case 'list-measured':
 		case 'arrow-hovered':
 		case 'arrow-left':
 		case 'popup-aligned':

@@ -189,7 +189,7 @@ export const columns = {
 	'item-clicked/read-only': sent(clicked('a', { kind: 'virtual', pointerData: true }), {
 		readOnly: true,
 	}),
-	'list-scrolled': sent({ type: 'list-scrolled', metrics: { scrollTop: px(20), maxScrollTop: px(60) } }),
+	'list-measured': sent({ type: 'list-measured', metrics: { scrollTop: px(20), maxScrollTop: px(60) } }),
 	'arrow-hovered': sent({ type: 'arrow-hovered', direction: 'down', moved: true }),
 	'arrow-hovered/still': sent({ type: 'arrow-hovered', direction: 'down', moved: false }),
 	'arrow-left': sent({ type: 'arrow-left' }),
@@ -257,7 +257,7 @@ export const columnsByType = {
 		'item-clicked/echo',
 		'item-clicked/read-only',
 	],
-	'list-scrolled': ['list-scrolled'],
+	'list-measured': ['list-measured'],
 	'arrow-hovered': ['arrow-hovered', 'arrow-hovered/still'],
 	'arrow-left': ['arrow-left'],
 	'scroll-tick-elapsed': ['scroll-tick-elapsed', 'scroll-tick-elapsed/edge', 'scroll-tick-elapsed/no-scroller'],

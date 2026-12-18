@@ -52,12 +52,12 @@ export function brnSelectPointed<Key, Value, Cause>(
 	state: Open<Key, Value>,
 	event: Extract<
 		BrnSelectEvent<Key, Value, Cause>,
-		{ readonly type: 'arrow-hovered' | 'arrow-left' | 'list-scrolled' | 'popup-aligned' | 'alignment-refused' }
+		{ readonly type: 'arrow-hovered' | 'arrow-left' | 'list-measured' | 'popup-aligned' | 'alignment-refused' }
 	>,
 	context: BrnSelectContext<Value>,
 ): BrnSelectStep<Key, Value, Cause> {
 	switch (event.type) {
-		case 'list-scrolled': {
+		case 'list-measured': {
 			return brnSelectStepped({ ...state, arrows: brnSelectArrowsOf(event.metrics, context.scrollEdgeTolerancePx) });
 		}
 		case 'arrow-hovered': {

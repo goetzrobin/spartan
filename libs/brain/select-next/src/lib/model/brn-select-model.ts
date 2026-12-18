@@ -154,7 +154,7 @@ export type BrnSelectEvent<Key, Value, Cause> =
 			readonly cause: Cause;
 	  }
 	| { readonly type: 'item-clicked'; readonly key: Key; readonly click: BrnSelectClick; readonly cause: Cause }
-	| { readonly type: 'list-scrolled'; readonly metrics: BrnSelectScrollMetrics }
+	| { readonly type: 'list-measured'; readonly metrics: BrnSelectScrollMetrics }
 	| { readonly type: 'arrow-hovered'; readonly direction: BrnSelectScrollDirection; readonly moved: boolean }
 	| { readonly type: 'arrow-left' }
 	| { readonly type: 'scroll-tick-elapsed'; readonly measure: BrnSelectScrollMeasure | null }
