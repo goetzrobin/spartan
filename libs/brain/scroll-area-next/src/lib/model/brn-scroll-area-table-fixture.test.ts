@@ -85,13 +85,14 @@ function live(state: TestState): TestLive {
 export const starts = {
 	idle: attached,
 	'idle/measured': measured,
-	'idle/measured+user': {
+	'idle/measured+user@pending': {
 		...live(measured),
 		source: { kind: 'user' },
 		scrollEnd: { kind: 'pending', wait: { kind: 'scroll-end', timer: 2 } },
 		timers: 2,
 	},
-	'dragging/measured~snap': {
+	'idle/measured^touch': { ...live(measured), pointer: 'touch' },
+	'dragging/measured~snap*scrolling': {
 		...live(measured),
 		kind: 'dragging',
 		pointerId: 1,
@@ -104,6 +105,15 @@ export const starts = {
 			vertical: { kind: 'scrolling', wait: { kind: 'scrolling', orientation: 'vertical', timer: 3 } },
 		},
 		timers: 3,
+	},
+	'dragging/measured~snap?awaiting': {
+		...live(measured),
+		kind: 'dragging',
+		pointerId: 1,
+		orientation: 'vertical',
+		startPointer: brnPx(160),
+		startScroll: { kind: 'awaiting-report' },
+		snap: { kind: 'suspended', saved: 'y mandatory' },
 	},
 	destroyed: { kind: 'destroyed' },
 } satisfies Record<string, TestState>;
@@ -281,8 +291,13 @@ export function rowOf(state: TestState): string {
 	if (state.kind === 'destroyed') return 'destroyed';
 	const layout = state.layout === 'measured' ? '/measured' : '';
 	const user = state.source.kind === 'user' ? '+user' : '';
+	const touch = state.pointer === 'touch' ? '^touch' : '';
 	const snap = state.snap.kind === 'suspended' ? '~snap' : '';
-	return `${state.kind}${layout}${user}${snap}`;
+	const scrolling =
+		state.activity.horizontal.kind === 'scrolling' || state.activity.vertical.kind === 'scrolling' ? '*scrolling' : '';
+	const pending = state.scrollEnd.kind === 'pending' ? '@pending' : '';
+	const awaiting = state.kind === 'dragging' && state.startScroll.kind === 'awaiting-report' ? '?awaiting' : '';
+	return `${state.kind}${layout}${user}${touch}${snap}${scrolling}${pending}${awaiting}`;
 }
 
 function changes(before: TestState, after: TestState): Record<string, unknown> {
