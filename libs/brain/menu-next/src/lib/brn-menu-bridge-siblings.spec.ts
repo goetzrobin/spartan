@@ -1,0 +1,179 @@
+import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { page, userEvent } from 'vitest/browser';
+import { BrnMenuImports } from '../index';
+import { find, focused, get, settle, until, wait } from './brn-menu-testing.test';
+
+interface Point {
+	readonly x: number;
+	readonly y: number;
+}
+
+@Component({
+	imports: [BrnMenuImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div brnMenu [modal]="false">
+			<button brnMenuTrigger data-testid="root-trigger" style="margin: 40px">Open Menu</button>
+			<div
+				brnMenuPopup
+				*brnMenuPortal
+				data-testid="root-menu"
+				style="display: flex; flex-direction: column; background: white"
+			>
+				<ng-container brnSubmenu [sideOffset]="60">
+					<div
+						brnSubmenuTrigger
+						[delay]="0"
+						data-testid="trigger-a"
+						style="width: 100px; height: 32px; padding: 0; margin: 0"
+					>
+						Trigger A
+					</div>
+					<div
+						brnMenuPopup
+						*brnMenuPortal
+						data-testid="submenu-a"
+						style="width: 140px; height: 80px; background: white"
+					>
+						<div brnMenuItem data-testid="submenu-a-item-1">A Item 1</div>
+					</div>
+				</ng-container>
+				<ng-container brnSubmenu>
+					<div
+						brnSubmenuTrigger
+						[delay]="0"
+						data-testid="trigger-b"
+						style="width: 100px; height: 32px; padding: 0; margin: 0"
+					>
+						Trigger B
+					</div>
+					<div
+						brnMenuPopup
+						*brnMenuPortal
+						data-testid="submenu-b"
+						style="width: 140px; height: 80px; background: white"
+					>
+						<div brnMenuItem data-testid="submenu-b-item-1">B Item 1</div>
+					</div>
+				</ng-container>
+			</div>
+		</div>
+	`,
+})
+class SiblingTriggersHost {}
+
+describe('BrnSubmenu bridge over sibling submenu triggers', () => {
+	let fixture: ComponentFixture<SiblingTriggersHost>;
+
+	beforeEach(async () => {
+		await page.viewport(1000, 700);
+		fixture = TestBed.createComponent(SiblingTriggersHost);
+		await settle(fixture);
+	});
+
+	afterEach(() => {
+		fixture.destroy();
+	});
+
+	async function moveTo(point: Point): Promise<void> {
+		const target = document.elementFromPoint(point.x, point.y) ?? document.body;
+		const box = target.getBoundingClientRect();
+		await userEvent.hover(target, { position: { x: point.x - box.left, y: point.y - box.top }, force: true });
+	}
+
+	async function openSubmenuA(): Promise<HTMLElement> {
+		await userEvent.click(get('root-trigger'));
+		await until(fixture, () => expect(find('trigger-a')).not.toBeNull());
+		const triggerA = get('trigger-a');
+		const box = triggerA.getBoundingClientRect();
+		await moveTo({ x: box.left + 10, y: box.top + 16 });
+		await until(fixture, () => expect(find('submenu-a')).not.toBeNull());
+		return triggerA;
+	}
+
+	it('does not open a sibling submenu trigger while the pointer transits toward the open submenu [ngmenu-71]', async () => {
+		const triggerA = await openSubmenuA();
+		const a = triggerA.getBoundingClientRect();
+		const b = get('trigger-b').getBoundingClientRect();
+		const submenu = get('submenu-a').getBoundingClientRect();
+
+		await moveTo({ x: a.left + 10, y: b.top + 2 });
+		await moveTo({ x: a.left + 50, y: b.top + b.height / 2 });
+		await moveTo({ x: submenu.left + 10, y: submenu.bottom - 10 });
+
+		expect(find('submenu-b')).toBeNull();
+		expect(find('submenu-a')).not.toBeNull();
+		await settle(fixture, 150);
+		expect(find('submenu-b')).toBeNull();
+		expect(get('submenu-a').hasAttribute('data-open')).toBe(true);
+	});
+
+	it('does not open a sibling submenu when one fast sample jumps straight onto it [ngmenu-73]', async () => {
+		await openSubmenuA();
+		const b = get('trigger-b').getBoundingClientRect();
+
+		await moveTo({ x: b.left + 50, y: b.top + 16 });
+		await wait(50);
+		await settle(fixture);
+
+		expect(find('submenu-b')).toBeNull();
+	});
+
+	it('still opens the submenu the pointer landed on once the corridor ends [ngmenu-74]', async () => {
+		await openSubmenuA();
+		const b = get('trigger-b').getBoundingClientRect();
+
+		await moveTo({ x: b.left + 50, y: b.top + 16 });
+
+		await until(fixture, () => expect(find('submenu-b')).not.toBeNull());
+		expect(find('submenu-a')).toBeNull();
+	});
+
+	it('keeps the open submenu trigger hit-testable inside the parent menu [ngmenu-76]', async () => {
+		const triggerA = await openSubmenuA();
+		const a = triggerA.getBoundingClientRect();
+		const exit = { x: a.right + 2, y: a.bottom + 2 };
+		const back = { x: a.left + 10, y: a.top + 10 };
+
+		await moveTo(exit);
+		await settle(fixture);
+		expect(document.elementFromPoint(back.x, back.y)).toBe(triggerA);
+
+		await moveTo(back);
+		await settle(fixture);
+		expect(find('submenu-a')).not.toBeNull();
+	});
+
+	it('lets a press reach the open submenu trigger after the pointer left it [ngmenu-77]', async () => {
+		const triggerA = await openSubmenuA();
+		const a = triggerA.getBoundingClientRect();
+		await moveTo({ x: a.right + 2, y: a.bottom + 2 });
+		await settle(fixture);
+
+		const clicks: Event[] = [];
+		triggerA.addEventListener('click', (event) => clicks.push(event));
+		const at = { clientX: a.left + 10, clientY: a.top + 10 };
+		const press = new PointerEvent('pointerdown', { ...at, pointerType: 'mouse', cancelable: true, bubbles: true });
+		triggerA.dispatchEvent(press);
+		triggerA.dispatchEvent(new MouseEvent('click', { ...at, detail: 1, cancelable: true, bubbles: true }));
+
+		expect(press.defaultPrevented).toBe(false);
+		expect(clicks).toHaveLength(1);
+	});
+
+	it('keeps the open submenu itself usable while the sibling row is passed [ngmenu-78]', async () => {
+		const triggerA = await openSubmenuA();
+		const a = triggerA.getBoundingClientRect();
+		const b = get('trigger-b').getBoundingClientRect();
+		const submenu = get('submenu-a').getBoundingClientRect();
+
+		await moveTo({ x: a.left + 10, y: b.top + 2 });
+		await moveTo({ x: submenu.left + 10, y: submenu.bottom - 10 });
+		await userEvent.hover(get('submenu-a-item-1'));
+
+		await until(fixture, () => expect(focused()).toBe('submenu-a-item-1'));
+		expect(find('submenu-a')).not.toBeNull();
+		expect(find('submenu-b')).toBeNull();
+	});
+});
