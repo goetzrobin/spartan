@@ -536,7 +536,7 @@ export const TEST_EXPLORER_MANIFEST: ExplorerManifest = {
 			source: 'apps/ui-stories/stories/label-next.stories.ts',
 			group: 'next',
 			docs: '/components/label',
-			parity: null,
+			parity: 'label',
 			stories: [
 				{ id: 'default', name: 'Default', args: [] },
 				{ id: 'input-required', name: 'Input Required', args: [] },
