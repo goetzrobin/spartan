@@ -36,6 +36,7 @@ export function brnSelectOpened<Key, Value, Cause>(
 				initial: state.initial,
 				typeahead: BRN_TYPEAHEAD_IDLE,
 				itemsWanted: true,
+				autofill: state.autofill,
 				opening: state.opening,
 				heldAnchor: brnSelectFirstSelected(state.entries, state.value, context),
 				modality: context.openInput === 'keyboard' ? 'keyboard' : 'pointer',
@@ -90,6 +91,7 @@ function closedOf<Key, Value>(state: Live<Key, Value>): Closed<Key, Value> {
 		initial: state.initial,
 		typeahead: state.typeahead,
 		itemsWanted: state.itemsWanted,
+		autofill: state.autofill,
 		opening: 'none',
 	};
 }

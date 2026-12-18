@@ -87,7 +87,28 @@ export function brnSelectShowsPlaceholder<Key, Value>(
 	return state.kind === 'destroyed' || !brnSelectHasValue(state.value, context);
 }
 
-export function brnSelectItemsMounted<Key, Value>(state: BrnSelectState<Key, Value>): boolean {
+export function brnSelectKeepsItemsMounted<Key, Value>(
+	state: BrnSelectState<Key, Value>,
+	context: BrnSelectContext<Value>,
+): boolean {
+	if (state.kind === 'destroyed') return false;
+	switch (context.itemsMounted) {
+		case 'always': {
+			return true;
+		}
+		case 'on-focus': {
+			return state.itemsWanted;
+		}
+		case 'on-open': {
+			return false;
+		}
+	}
+}
+
+export function brnSelectItemsMounted<Key, Value>(
+	state: BrnSelectState<Key, Value>,
+	context: BrnSelectContext<Value>,
+): boolean {
 	switch (state.kind) {
 		case 'destroyed': {
 			return false;
@@ -97,7 +118,7 @@ export function brnSelectItemsMounted<Key, Value>(state: BrnSelectState<Key, Val
 			return true;
 		}
 		case 'closed': {
-			return state.itemsWanted;
+			return brnSelectKeepsItemsMounted(state, context);
 		}
 	}
 }

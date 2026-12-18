@@ -146,10 +146,42 @@ describe('select/root/SelectRoot.tsx hidden input', () => {
 		expect(brnSelectAutofillMatch(entries, 'France', CONTEXT)).toBeNull();
 	});
 
-	it('autofill proposes the matching value with the none reason and mounts the items', () => {
-		const result = step(listed(single(null)), { type: 'autofilled', text: 'Cherry', cause: 'change' });
+	it('autofill proposes the matching value with the none reason once the items are mounted', () => {
+		const focused = after(listed(single(null)), [{ type: 'trigger-focused' }]);
+		const result = step(focused, { type: 'autofilled', text: 'Cherry', cause: 'change' });
 		expect(describeCommands(result.commands)).toBe('propose cherry none by=change');
-		expect(result.state).toMatchObject({ itemsWanted: true });
+		expect(result.state).toMatchObject({ itemsWanted: true, autofill: null });
+	});
+
+	it('autofill before the items were ever wanted mounts them first and proposes the match after that', () => {
+		const empty = listed(single(null), []);
+		const filled = step(empty, { type: 'autofilled', text: 'Cherry', cause: 'change' });
+		expect(filled.result.request).toBe('mount-items');
+		expect(filled.commands).toEqual([]);
+		expect(filled.state).toMatchObject({ itemsWanted: true, autofill: 'Cherry' });
+		const mounted = after(filled.state, [{ type: 'items-changed', entries: ENTRIES }]);
+		const result = step(mounted, { type: 'items-mounted' });
+		expect(describeCommands(result.commands)).toBe('propose cherry none');
+		expect(result.state).toMatchObject({ autofill: null });
+		expect(step(result.state, { type: 'items-mounted' }).commands).toEqual([]);
+	});
+
+	it('autofill that matches no mounted item proposes nothing and is forgotten', () => {
+		const filled = step(listed(single(null), []), { type: 'autofilled', text: 'Plum', cause: 'change' });
+		const result = step(after(filled.state, [{ type: 'items-changed', entries: ENTRIES }]), { type: 'items-mounted' });
+		expect(result.commands).toEqual([]);
+		expect(result.state).toMatchObject({ autofill: null });
+	});
+
+	it('autofill of a select that mounts its items only while open matches the items it has, and asks for none', () => {
+		const result = step(
+			listed(single(null), []),
+			{ type: 'autofilled', text: 'Cherry', cause: 'change' },
+			{ itemsMounted: 'on-open' },
+		);
+		expect(result.commands).toEqual([]);
+		expect(result.result.request).toBe('none');
+		expect(result.state).toMatchObject({ autofill: null });
 	});
 
 	it.each([{ disabled: true }, { readOnly: true }])('autofill is ignored while the root is %o', (context) => {
@@ -159,7 +191,11 @@ describe('select/root/SelectRoot.tsx hidden input', () => {
 	});
 
 	it('autofill never writes a multiple select, because the browser fills one scalar value', () => {
-		expect(step(listed(multiple()), { type: 'autofilled', text: 'Cherry', cause: 'change' }).commands).toEqual([]);
+		const result = step(listed(multiple()), { type: 'autofilled', text: 'Cherry', cause: 'change' });
+		expect(result.commands).toEqual([]);
+		expect(result.result.request).toBe('mount-items');
+		expect(result.state).toMatchObject({ autofill: null });
+		expect(step(result.state, { type: 'items-mounted' }).commands).toEqual([]);
 	});
 });
 

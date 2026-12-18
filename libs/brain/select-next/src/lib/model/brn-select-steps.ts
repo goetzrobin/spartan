@@ -9,10 +9,12 @@ import {
 } from './brn-select-highlight';
 import { brnSelectKeyPressed } from './brn-select-keys';
 import {
+	type BrnSelectCommand,
 	type BrnSelectContext,
 	type BrnSelectEvent,
 	type BrnSelectLive,
 	type BrnSelectOpen,
+	type BrnSelectRequest,
 	type BrnSelectState,
 	type BrnSelectStep,
 	brnSelectIgnored,
@@ -95,12 +97,38 @@ function autofilled<Key, Value, Cause>(
 ): BrnSelectStep<Key, Value, Cause> {
 	if (context.disabled || context.readOnly) return brnSelectIgnored(state);
 	const wanted: Live<Key, Value> = { ...state, itemsWanted: true };
-	const match = state.value.kind === 'multiple' ? null : brnSelectAutofillMatch(state.entries, event.text, context);
-	if (match === null) return brnSelectStepped(wanted);
+	const mounting = itemsNewlyWanted(state, context);
+	if (state.value.kind === 'multiple') return brnSelectStepped(wanted, [], false, mounting);
+	if (mounting === 'mount-items') return brnSelectStepped({ ...wanted, autofill: event.text }, [], false, mounting);
+	return brnSelectStepped(wanted, autofillMatched(wanted, event.text, event.cause, context));
+}
+
+function itemsNewlyWanted<Key, Value>(state: Live<Key, Value>, context: BrnSelectContext<Value>): BrnSelectRequest {
+	const mounts = state.kind === 'closed' && !state.itemsWanted && context.itemsMounted === 'on-focus';
+	return mounts ? 'mount-items' : 'none';
+}
+
+function autofillMatched<Key, Value, Cause>(
+	state: Live<Key, Value>,
+	text: string,
+	cause: Cause | null,
+	context: BrnSelectContext<Value>,
+): readonly BrnSelectCommand<Key, Value, Cause>[] {
+	const match = brnSelectAutofillMatch(state.entries, text, context);
+	if (match === null || state.value.kind === 'multiple' || context.disabled || context.readOnly) return [];
 	const value = { kind: 'single', value: match.value } as const;
-	return brnSelectStepped(wanted, [
-		{ type: 'propose-change', value, reason: 'none', cause: event.cause, toggled: null },
-	]);
+	return [{ type: 'propose-change', value, reason: 'none', cause, toggled: null }];
+}
+
+function itemsMounted<Key, Value, Cause>(
+	state: Live<Key, Value>,
+	context: BrnSelectContext<Value>,
+): BrnSelectStep<Key, Value, Cause> {
+	if (state.autofill === null) return brnSelectIgnored(state);
+	return brnSelectStepped(
+		{ ...state, autofill: null },
+		autofillMatched<Key, Value, Cause>(state, state.autofill, null, context),
+	);
 }
 
 function focusLeft<Key, Value, Cause>(state: Live<Key, Value>): BrnSelectStep<Key, Value, Cause> {
@@ -168,7 +196,7 @@ function live<Key, Value, Cause>(
 			return whenOpen(state, (open) => brnSelectStepped({ ...open, guard: BRN_SELECT_UNGUARDED }));
 		}
 		case 'trigger-focused': {
-			return brnSelectStepped({ ...state, itemsWanted: true });
+			return brnSelectStepped({ ...state, itemsWanted: true }, [], false, itemsNewlyWanted(state, context));
 		}
 		case 'focus-left': {
 			return focusLeft(state);
@@ -209,6 +237,9 @@ function live<Key, Value, Cause>(
 		}
 		case 'autofilled': {
 			return autofilled(state, event, context);
+		}
+		case 'items-mounted': {
+			return itemsMounted(state, context);
 		}
 		case 'hidden-input-focused': {
 			return brnSelectStepped(state, [{ type: 'focus-trigger' }], true);

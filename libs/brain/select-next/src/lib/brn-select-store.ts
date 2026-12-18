@@ -47,11 +47,13 @@ import {
 	brnSelectEntries,
 	brnSelectHighlightedKey,
 	brnSelectItemSelected,
+	brnSelectKeepsItemsMounted,
 	brnSelectShowsPlaceholder,
 } from './model/brn-select-derived';
 import {
 	BRN_SELECT_IGNORED,
 	type BrnSelectContext,
+	type BrnSelectItemsMounted,
 	type BrnSelectResult,
 	type BrnSelectScrollDirection,
 	type BrnSelectState,
@@ -61,6 +63,7 @@ import {
 import { nextBrnSelectState } from './model/brn-select-steps';
 
 export interface BrnSelectOptions {
+	itemsMounted(): BrnSelectItemsMounted;
 	autoComplete(): string | undefined;
 	multiple(): boolean;
 	highlightItemOnHover(): boolean;
@@ -134,6 +137,7 @@ export class BrnSelectStore implements BrnFormControlGovernor<unknown> {
 	constructor() {
 		this.popover.behavior.use({
 			announces: () => true,
+			keepsMounted: () => brnSelectKeepsItemsMounted(untracked(this._program.state), this.context()),
 			announced: (announcement) => {
 				this._announced(announcement);
 			},
@@ -156,6 +160,7 @@ export class BrnSelectStore implements BrnFormControlGovernor<unknown> {
 			filterable: false,
 			highlightItemOnHover: this._options.highlightItemOnHover(),
 			alignItemWithTrigger: false,
+			itemsMounted: this._options.itemsMounted(),
 			openInput: this.openInput(),
 			isItemEqualToValue: equal ?? Object.is,
 			itemToStringValue: (value) => brnSelectStringValue(value, this._options.itemToStringValue()),
@@ -212,6 +217,16 @@ export class BrnSelectStore implements BrnFormControlGovernor<unknown> {
 
 	public disabledChanged(): void {
 		this.itemsChanged();
+	}
+
+	public mountingChanged(): void {
+		this.popover.keepMountedChanged();
+	}
+
+	public requested(result: BrnSelectResult): void {
+		if (result.request !== 'mount-items') return;
+		this.popover.keepMountedChanged();
+		this.send({ type: 'items-mounted' });
 	}
 
 	public modeChanged(): void {

@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { userEvent } from 'vitest/browser';
 import { BrnSelectImports } from '../index';
-import { get, settle, until } from './brn-select-testing.test';
+import { accessible, get, settle, until } from './brn-select-testing.test';
 
 @Component({
 	imports: [BrnSelectImports],
@@ -71,7 +71,7 @@ function option(name: string): HTMLElement {
 }
 
 function listbox(): HTMLElement | null {
-	return document.querySelector<HTMLElement>('[role="listbox"]');
+	return accessible('listbox');
 }
 
 function hiddenInput(): HTMLInputElement {

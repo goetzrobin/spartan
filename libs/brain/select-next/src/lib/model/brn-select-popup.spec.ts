@@ -4,6 +4,7 @@ import {
 	brnSelectClosesOnTriggerFocus,
 	brnSelectClosesOnWindowResize,
 	brnSelectItemsMounted,
+	brnSelectKeepsItemsMounted,
 	brnSelectOpenAnchor,
 	brnSelectRequiresHiddenValue,
 	brnSelectSelectedIndex,
@@ -96,13 +97,45 @@ describe('select/trigger/SelectTrigger.tsx onFocus', () => {
 	});
 
 	it('forceMounted: mounts the items before the first open', () => {
-		expect(brnSelectItemsMounted(closed)).toBe(false);
-		expect(brnSelectItemsMounted(after(closed, [{ type: 'trigger-focused' }]))).toBe(true);
+		expect(brnSelectItemsMounted(closed, CONTEXT)).toBe(false);
+		expect(brnSelectItemsMounted(after(closed, [{ type: 'trigger-focused' }]), CONTEXT)).toBe(true);
 	});
 
 	it('forceMounted: the items stay mounted after the popup has closed', () => {
 		const reclosed = after(closed, [opening, { type: 'popup-closed' }, { type: 'popup-hidden' }]);
-		expect(brnSelectItemsMounted(reclosed)).toBe(true);
+		expect(brnSelectItemsMounted(reclosed, CONTEXT)).toBe(true);
+	});
+
+	it('itemsMounted on-focus: the first trigger focus asks the engine to keep the items, later ones do not', () => {
+		const focused = step(closed, { type: 'trigger-focused' });
+		expect(focused.result.request).toBe('mount-items');
+		expect(step(focused.state, { type: 'trigger-focused' }).result.request).toBe('none');
+	});
+
+	it('itemsMounted on-open: the items are mounted only while the popup is open or closing', () => {
+		const onOpen: Context = { ...CONTEXT, itemsMounted: 'on-open' };
+		const focused = step(closed, { type: 'trigger-focused' }, onOpen);
+		expect(focused.result.request).toBe('none');
+		expect(brnSelectItemsMounted(focused.state, onOpen)).toBe(false);
+		expect(brnSelectItemsMounted(open, onOpen)).toBe(true);
+		expect(brnSelectKeepsItemsMounted(open, onOpen)).toBe(false);
+		const reclosed = after(open, [{ type: 'popup-closed' }, { type: 'popup-hidden' }]);
+		expect(brnSelectItemsMounted(reclosed, onOpen)).toBe(false);
+	});
+
+	it('itemsMounted always: the items are mounted before anything happened and nothing has to be asked', () => {
+		const always: Context = { ...CONTEXT, itemsMounted: 'always' };
+		expect(brnSelectItemsMounted(closed, always)).toBe(true);
+		expect(brnSelectKeepsItemsMounted(closed, always)).toBe(true);
+		expect(step(closed, { type: 'trigger-focused' }, always).result.request).toBe('none');
+		expect(brnSelectKeepsItemsMounted({ kind: 'destroyed' }, always)).toBe(false);
+	});
+
+	it('itemsMounted on-focus: the engine keeps the items once they were wanted, also after a close', () => {
+		expect(brnSelectKeepsItemsMounted(closed, CONTEXT)).toBe(false);
+		expect(brnSelectKeepsItemsMounted(open, CONTEXT)).toBe(true);
+		const reclosed = after(open, [{ type: 'popup-closed' }, { type: 'popup-hidden' }]);
+		expect(brnSelectKeepsItemsMounted(reclosed, CONTEXT)).toBe(true);
 	});
 });
 

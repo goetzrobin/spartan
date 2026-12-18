@@ -18,9 +18,10 @@ export type BrnSelectedValue<Value> =
 	| { readonly kind: 'multiple'; readonly values: readonly Value[] };
 
 export type BrnSelectChangeReason = 'item-press' | 'none';
+export type BrnSelectItemsMounted = 'on-focus' | 'on-open' | 'always';
 export type BrnSelectScrollDirection = 'up' | 'down';
 export type BrnSelectTimer = 'selection-guard' | 'scroll-tick';
-export type BrnSelectRequest = 'none' | 'open' | 'close' | 'tab-forward' | 'tab-backward';
+export type BrnSelectRequest = 'none' | 'open' | 'close' | 'mount-items' | 'tab-forward' | 'tab-backward';
 
 export type BrnSelectKeyTarget<Key> =
 	{ readonly kind: 'trigger' } | { readonly kind: 'popup' } | { readonly kind: 'item'; readonly key: Key };
@@ -75,6 +76,7 @@ export interface BrnSelectContext<Value> {
 	readonly filterable: boolean;
 	readonly highlightItemOnHover: boolean;
 	readonly alignItemWithTrigger: boolean;
+	readonly itemsMounted: BrnSelectItemsMounted;
 	readonly openInput: BrnPressInput | null;
 	readonly isItemEqualToValue: (item: Value, value: Value) => boolean;
 	readonly itemToStringValue: (value: Value) => string;
@@ -92,6 +94,7 @@ export interface BrnSelectBase<Key, Value> {
 	readonly initial: Value | null;
 	readonly typeahead: BrnTypeaheadState;
 	readonly itemsWanted: boolean;
+	readonly autofill: string | null;
 	readonly opening: BrnOpenHighlight;
 }
 
@@ -158,6 +161,7 @@ export type BrnSelectEvent<Key, Value, Cause> =
 	| { readonly type: 'popup-aligned' }
 	| { readonly type: 'alignment-refused' }
 	| { readonly type: 'autofilled'; readonly text: string; readonly cause: Cause }
+	| { readonly type: 'items-mounted' }
 	| { readonly type: 'hidden-input-focused' }
 	| { readonly type: 'destroyed' };
 
@@ -208,6 +212,7 @@ export function brnInitialSelectState<Key, Value>(value: BrnSelectedValue<Value>
 		initial,
 		typeahead: BRN_TYPEAHEAD_IDLE,
 		itemsWanted: false,
+		autofill: null,
 		opening: 'none',
 	};
 }

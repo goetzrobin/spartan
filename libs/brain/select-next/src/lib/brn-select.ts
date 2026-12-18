@@ -17,6 +17,7 @@ import {
 	BrnFormControl,
 } from '@spartan-ng/brain/form-control-next';
 import { BRN_POPOVER_MODAL, BrnPopover, provideBrnPopoverInstantRule } from '@spartan-ng/brain/popover-next';
+import { injectBrnSelectConfig } from './brn-select-config';
 import { BrnSelectInputs } from './brn-select-inputs';
 import {
 	type BrnSelectItemEquality,
@@ -26,6 +27,7 @@ import {
 	brnSelectSameValue,
 } from './brn-select-labels';
 import { type BrnSelectOptions, BrnSelectStore, provideBrnSelectStore } from './brn-select-store';
+import type { BrnSelectItemsMounted } from './model/brn-select-model';
 
 export interface BrnSelectHighlightDetails {
 	readonly value: unknown;
@@ -35,7 +37,9 @@ export interface BrnSelectHighlightDetails {
 
 function brnSelectOptions(): BrnSelectOptions {
 	const select = inject(BrnSelect);
+	const config = injectBrnSelectConfig();
 	return {
+		itemsMounted: () => select.itemsMounted() ?? config.itemsMounted,
 		autoComplete: select.autoComplete,
 		multiple: select.multiple,
 		highlightItemOnHover: select.highlightItemOnHover,
@@ -101,6 +105,7 @@ export class BrnSelect implements OnChanges, OnInit {
 	public readonly itemToStringLabel = input<BrnSelectItemToString | undefined>(undefined);
 	public readonly itemToStringValue = input<BrnSelectItemToString | undefined>(undefined);
 	public readonly items = input<BrnSelectItems | undefined>(undefined);
+	public readonly itemsMounted = input<BrnSelectItemsMounted | undefined>(undefined);
 
 	public readonly itemHighlighted = output<BrnSelectHighlightDetails>();
 
@@ -112,6 +117,7 @@ export class BrnSelect implements OnChanges, OnInit {
 
 	ngOnChanges(changes: SimpleChanges<BrnSelect>): void {
 		if (changes.multiple !== undefined) this._injector.get(BrnSelectStore).modeChanged();
+		if (changes.itemsMounted?.firstChange === false) this._injector.get(BrnSelectStore).mountingChanged();
 	}
 
 	ngOnInit(): void {

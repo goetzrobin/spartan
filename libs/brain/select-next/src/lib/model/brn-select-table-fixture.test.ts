@@ -31,6 +31,7 @@ export const CONTEXT: Context = {
 	filterable: false,
 	highlightItemOnHover: true,
 	alignItemWithTrigger: true,
+	itemsMounted: 'on-focus',
 	openInput: 'mouse',
 	isItemEqualToValue: (item, value) => Object.is(item, value),
 	itemToStringValue: (value) => value,
@@ -198,6 +199,9 @@ export const columns = {
 	'popup-aligned': sent({ type: 'popup-aligned' }),
 	'alignment-refused': sent({ type: 'alignment-refused' }),
 	autofilled: sent({ type: 'autofilled', text: 'CHERRY', cause: 'change' }),
+	'autofilled/on-open': sent({ type: 'autofilled', text: 'CHERRY', cause: 'change' }, { itemsMounted: 'on-open' }),
+	'items-mounted': sent({ type: 'items-mounted' }),
+	'trigger-focused/on-open': sent({ type: 'trigger-focused' }, { itemsMounted: 'on-open' }),
 	'hidden-input-focused': sent({ type: 'hidden-input-focused' }),
 	destroyed: sent({ type: 'destroyed' }),
 } satisfies Record<string, Sent>;
@@ -213,7 +217,7 @@ export const columnsByType = {
 	'popup-closed': ['popup-closed'],
 	'popup-hidden': ['popup-hidden'],
 	'selection-guard-elapsed': ['selection-guard-elapsed'],
-	'trigger-focused': ['trigger-focused'],
+	'trigger-focused': ['trigger-focused', 'trigger-focused/on-open'],
 	'focus-left': ['focus-left'],
 	opening: ['opening', 'opening/none'],
 	'key-pressed': [
@@ -259,7 +263,8 @@ export const columnsByType = {
 	'scroll-tick-elapsed': ['scroll-tick-elapsed', 'scroll-tick-elapsed/edge', 'scroll-tick-elapsed/no-scroller'],
 	'popup-aligned': ['popup-aligned'],
 	'alignment-refused': ['alignment-refused'],
-	autofilled: ['autofilled'],
+	autofilled: ['autofilled', 'autofilled/on-open'],
+	'items-mounted': ['items-mounted'],
 	'hidden-input-focused': ['hidden-input-focused'],
 	destroyed: ['destroyed'],
 } satisfies { readonly [Type in Event['type']]: readonly ColumnName[] };
@@ -292,6 +297,7 @@ export function describeState(state: State, context: Context = CONTEXT): string 
 		`[${state.entries.map((item) => item.key).join(' ')}]`,
 		flags([
 			[state.itemsWanted, 'wanted'],
+			[state.autofill !== null, `autofill="${state.autofill ?? ''}"`],
 			[state.opening !== 'none', `opening=${state.opening}`],
 			[state.typeahead.text !== '', `typing="${state.typeahead.text}"`],
 		]),
@@ -374,6 +380,9 @@ function describeRequest(request: Step['result']['request']): string | null {
 		}
 		case 'close': {
 			return 'closes';
+		}
+		case 'mount-items': {
+			return 'mounts items';
 		}
 		case 'open':
 		case 'tab-forward':
