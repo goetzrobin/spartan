@@ -9,7 +9,7 @@ import type {
 	BrnTypeaheadStep,
 } from '@spartan-ng/brain/core';
 
-export type BrnSelectValue<Value> =
+export type BrnSelectedValue<Value> =
 	| { readonly kind: 'single'; readonly value: Value | null }
 	| { readonly kind: 'multiple'; readonly values: readonly Value[] };
 
@@ -86,7 +86,7 @@ export interface BrnSelectContext<Value> {
 
 export interface BrnSelectBase<Key, Value> {
 	readonly entries: readonly BrnSelectEntry<Key, Value>[];
-	readonly value: BrnSelectValue<Value>;
+	readonly value: BrnSelectedValue<Value>;
 	readonly initial: Value | null;
 	readonly typeahead: BrnTypeaheadState;
 	readonly itemsWanted: boolean;
@@ -117,7 +117,7 @@ export type BrnSelectLive<Key, Value> = Exclude<BrnSelectState<Key, Value>, { re
 
 export type BrnSelectEvent<Key, Value> =
 	| { readonly type: 'items-changed'; readonly entries: readonly BrnSelectEntry<Key, Value>[] }
-	| { readonly type: 'value-changed'; readonly value: BrnSelectValue<Value> }
+	| { readonly type: 'value-changed'; readonly value: BrnSelectedValue<Value> }
 	| { readonly type: 'popup-opened' }
 	| { readonly type: 'popup-closed' }
 	| { readonly type: 'popup-hidden' }
@@ -144,11 +144,10 @@ export type BrnSelectOutsideEvent = never;
 export type BrnSelectCommand<Key, Value> =
 	| {
 			readonly type: 'propose-change';
-			readonly value: BrnSelectValue<Value>;
+			readonly value: BrnSelectedValue<Value>;
 			readonly cause: BrnSelectChangeCause;
 			readonly toggled: Key | null;
 	  }
-	| { readonly type: 'report-item-press' }
 	| { readonly type: 'start-timer'; readonly timer: BrnSelectTimer; readonly ms: BrnMs }
 	| { readonly type: 'cancel-timer'; readonly timer: BrnSelectTimer }
 	| { readonly type: 'highlight-item'; readonly key: Key | null; readonly reason: BrnHighlightReason }
@@ -158,6 +157,7 @@ export type BrnSelectCommand<Key, Value> =
 
 export interface BrnSelectResult {
 	readonly handled: boolean;
+	readonly closes: boolean;
 	readonly decision: BrnDecision;
 }
 
@@ -168,7 +168,7 @@ export interface BrnSelectStep<Key, Value> {
 }
 
 export function brnInitialSelectState<Key, Value>(
-	value: BrnSelectValue<Value>,
+	value: BrnSelectedValue<Value>,
 	idle: BrnTypeaheadState,
 ): BrnSelectState<Key, Value> {
 	const initial = value.kind === 'single' ? value.value : null;
@@ -176,13 +176,14 @@ export function brnInitialSelectState<Key, Value>(
 }
 
 export function brnSelectIgnored<Key, Value>(state: BrnSelectState<Key, Value>): BrnSelectStep<Key, Value> {
-	return { state, commands: [], result: { handled: false, decision: 'ignored' } };
+	return { state, commands: [], result: { handled: false, closes: false, decision: 'ignored' } };
 }
 
 export function brnSelectStepped<Key, Value>(
 	state: BrnSelectState<Key, Value>,
 	commands: readonly BrnSelectCommand<Key, Value>[] = [],
 	handled = false,
+	closes = false,
 ): BrnSelectStep<Key, Value> {
-	return { state, commands, result: { handled, decision: 'accepted' } };
+	return { state, commands, result: { handled, closes, decision: 'accepted' } };
 }

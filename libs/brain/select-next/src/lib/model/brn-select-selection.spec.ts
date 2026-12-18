@@ -8,6 +8,7 @@ import {
 	brnSelectToggled,
 } from './brn-select-selection';
 import {
+	after,
 	CONTEXT,
 	type Context,
 	describeCommands,
@@ -106,7 +107,7 @@ describe('select/item/SelectItem.tsx commitSelection', () => {
 			key: 'c',
 			click: { kind: 'pointer', pointerType: 'touch' },
 		});
-		expect(describeCommands(result.commands)).toBe('propose cherry item-press, item press');
+		expect(describeCommands(result.commands)).toBe('propose cherry item-press');
 	});
 
 	it('a multiple select proposes the toggled list, names the toggled item and stays open', () => {
@@ -162,27 +163,34 @@ describe('select/positioner/SelectPositioner.tsx onMapChange', () => {
 	const remaining = [entry('a', 'Apple'), entry('c', 'Cherry')];
 
 	it('resets a single value whose item left to the initial value when that still has an item', () => {
-		const state = step(listed(single('apple')), { type: 'value-changed', value: single('banana') }).state;
+		const state = step(opened(single('apple')), { type: 'value-changed', value: single('banana') }).state;
 		const result = step(state, { type: 'items-changed', entries: remaining });
 		expect(describeCommands(result.commands)).toBe('propose apple none');
 	});
 
 	it('resets a single value whose item left to null when the initial value has no item either', () => {
-		const result = step(listed(single('banana')), { type: 'items-changed', entries: remaining });
+		const result = step(opened(single('banana')), { type: 'items-changed', entries: remaining });
 		expect(describeCommands(result.commands)).toBe('propose null none');
 	});
 
 	it('drops the values of a multiple select whose items left', () => {
-		const result = step(listed(multiple('banana', 'cherry')), { type: 'items-changed', entries: remaining });
+		const result = step(opened(multiple('banana', 'cherry')), { type: 'items-changed', entries: remaining });
 		expect(describeCommands(result.commands)).toBe('propose [cherry] none');
 	});
 
+	it('keeps the value when the items of a popup that is not open unmount', () => {
+		const closing = step(opened(single('banana')), { type: 'popup-closed' }).state;
+		expect(step(closing, { type: 'items-changed', entries: remaining }).commands).toEqual([]);
+		expect(step(listed(single('banana')), { type: 'items-changed', entries: remaining }).commands).toEqual([]);
+	});
+
 	it('keeps the value on the first registration of items', () => {
-		expect(step(listed(single('banana'), []), { type: 'items-changed', entries: remaining }).commands).toEqual([]);
+		const empty = after(listed(single('banana'), []), [{ type: 'popup-opened' }]);
+		expect(step(empty, { type: 'items-changed', entries: remaining }).commands).toEqual([]);
 	});
 
 	it('keeps the value of a filterable select, whose filter unmounts options', () => {
-		const result = step(listed(single('banana')), { type: 'items-changed', entries: remaining }, { filterable: true });
+		const result = step(opened(single('banana')), { type: 'items-changed', entries: remaining }, { filterable: true });
 		expect(result.commands).toEqual([]);
 	});
 

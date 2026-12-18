@@ -9,7 +9,7 @@ import {
 	type BrnSelectScrollMeasure,
 	type BrnSelectState,
 	type BrnSelectStep,
-	type BrnSelectValue,
+	type BrnSelectedValue,
 	brnInitialSelectState,
 } from './brn-select-model';
 import { nextBrnSelectState } from './brn-select-steps';
@@ -46,11 +46,11 @@ export function entry(key: Key, label: string | null, disabled = false): BrnSele
 	return { key, value: (label ?? key).toLowerCase(), label, disabled };
 }
 
-export function single(value: Value | null): BrnSelectValue<Value> {
+export function single(value: Value | null): BrnSelectedValue<Value> {
 	return { kind: 'single', value };
 }
 
-export function multiple(...values: Value[]): BrnSelectValue<Value> {
+export function multiple(...values: Value[]): BrnSelectedValue<Value> {
 	return { kind: 'multiple', values };
 }
 
@@ -75,13 +75,13 @@ export function after(state: State, events: readonly Event[], context: Partial<C
 	return events.reduce((current, event) => step(current, event, context).state, state);
 }
 
-export function listed(value: BrnSelectValue<Value>, entries = ENTRIES): State {
+export function listed(value: BrnSelectedValue<Value>, entries = ENTRIES): State {
 	return after(brnInitialSelectState<Key, Value>(value, BRN_SELECT_TYPEAHEAD.idle), [
 		{ type: 'items-changed', entries },
 	]);
 }
 
-export function opened(value: BrnSelectValue<Value>, context: Partial<Context> = {}): State {
+export function opened(value: BrnSelectedValue<Value>, context: Partial<Context> = {}): State {
 	return after(listed(value), [{ type: 'popup-opened' }], context);
 }
 
@@ -192,7 +192,7 @@ export const sentTypeIsEventType: [Event['type']] extends [SentType] ? true : ne
 export const stateKinds = ['closed', 'open', 'closing', 'destroyed'] as const satisfies readonly State['kind'][];
 export const everyKindIsListed: [State['kind']] extends [(typeof stateKinds)[number]] ? true : never = true;
 
-function valueOf(value: BrnSelectValue<Value>): string {
+function valueOf(value: BrnSelectedValue<Value>): string {
 	switch (value.kind) {
 		case 'single': {
 			return value.value ?? 'null';
@@ -243,9 +243,6 @@ export function describeCommand(command: BrnSelectCommand<Key, Value>): string {
 			const toggled = command.toggled === null ? '' : ` toggled=${command.toggled}`;
 			return `propose ${valueOf(command.value)} ${command.cause}${toggled}`;
 		}
-		case 'report-item-press': {
-			return 'item press';
-		}
 		case 'start-timer': {
 			return `start ${command.timer} ${command.ms}`;
 		}
@@ -280,6 +277,7 @@ export function rowOf(state: State): Row {
 
 export function describeResult(result: BrnSelectStep<Key, Value>['result']): string {
 	if (result.decision === 'ignored') return 'ignored';
+	if (result.closes) return 'handled closes';
 	return result.handled ? 'handled' : '-';
 }
 

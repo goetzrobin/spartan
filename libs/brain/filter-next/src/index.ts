@@ -1,3 +1,4 @@
+export * from './lib/brn-filter-program';
 export * from './lib/model/brn-filter-derived';
 export * from './lib/model/brn-filter-highlight';
 export * from './lib/model/brn-filter-keys';
