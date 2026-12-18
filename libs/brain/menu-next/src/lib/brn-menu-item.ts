@@ -29,6 +29,7 @@ export interface BrnMenuItemKind {
 	groupDisabled(): boolean;
 	rested(): void;
 	unhighlighted(): void;
+	abandoned(): void;
 }
 
 export const BRN_MENU_ITEM_KIND = new InjectionToken<BrnMenuItemKind>('BrnMenuItemKind');
@@ -40,6 +41,7 @@ export const BRN_MENU_PLAIN_ITEM: BrnMenuItemKind = {
 	groupDisabled: () => false,
 	rested: () => undefined,
 	unhighlighted: () => undefined,
+	abandoned: () => undefined,
 };
 
 export type BrnMenuChangeReason = 'item-press';
@@ -79,8 +81,8 @@ function staticAttribute(name: string): string | null {
 		'[attr.data-highlighted]': 'highlighted() ? "" : null',
 		'[attr.aria-describedby]': '_describedBy()',
 		'[attr.aria-keyshortcuts]': '_keyShortcuts()',
-		'(focus)': 'onFocus()',
-		'(blur)': 'onBlur()',
+		'(focusin)': 'onFocusIn()',
+		'(focusout)': 'onFocusOut($event)',
 		'(click)': 'onClick($event)',
 		'(keydown)': 'onKeyDown($event)',
 		'(keyup)': 'onKeyUp($event)',
@@ -119,11 +121,14 @@ export class BrnMenuItem implements OnDestroy {
 		focusability: () => this._focusability(),
 		label: () => this.label() ?? spokenText(this.element),
 		submenu: () => this._kind.submenu,
+		unhighlighted: () => {
+			this._kind.unhighlighted();
+		},
 		rested: () => {
 			this._kind.rested();
 		},
-		unhighlighted: () => {
-			this._kind.unhighlighted();
+		abandoned: () => {
+			this._kind.abandoned();
 		},
 	};
 	public readonly highlighted = computed(() => this.menu.highlighted() === this.ref);
@@ -157,11 +162,13 @@ export class BrnMenuItem implements OnDestroy {
 		this.menu.send({ type: 'item-unregistered', item: this.ref });
 	}
 
-	protected onFocus(): void {
+	protected onFocusIn(): void {
 		this.menu.send({ type: 'item-focused', item: this.ref });
 	}
 
-	protected onBlur(): void {
+	protected onFocusOut(event: FocusEvent): void {
+		const to = event.relatedTarget;
+		if (to instanceof Node && this.element.contains(to)) return;
 		this.menu.send({ type: 'item-blurred', item: this.ref });
 	}
 

@@ -55,6 +55,7 @@
 			"@spartan-ng/brain/composite-next": ["libs/brain/composite-next/src/index.ts"],
 			"@spartan-ng/brain/context-menu-next": ["libs/brain/context-menu-next/src/index.ts"],
 			"@spartan-ng/brain/core": ["libs/brain/core/src/index.ts"],
+			"@spartan-ng/brain/core/pure": ["libs/brain/core/pure/src/index.ts"],
 			"@spartan-ng/brain/date-picker": ["libs/brain/date-picker/src/index.ts"],
 			"@spartan-ng/brain/date-time": ["libs/brain/date-time/src/index.ts"],
 			"@spartan-ng/brain/date-time-luxon": ["libs/brain/date-time-luxon/src/index.ts"],

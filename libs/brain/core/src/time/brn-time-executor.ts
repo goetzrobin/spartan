@@ -1,5 +1,5 @@
 import type { DestroyRef, NgZone } from '@angular/core';
-import type { BrnMs } from '../helpers/brn-units';
+import type { BrnMs } from '@spartan-ng/brain/core/pure';
 import { brnFiniteAnimations } from './brn-finite-animations';
 import { type BrnTimeOutcome, type BrnTimeOutcomes, type BrnTimeSurface, brnTimeStart } from './brn-time';
 
