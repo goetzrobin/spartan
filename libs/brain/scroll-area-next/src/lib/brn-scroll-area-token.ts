@@ -17,6 +17,7 @@ export type BrnScrollAreaOutcome = BrnProgramOutcome<null>;
 
 export const BRN_SCROLL_AREA_SCROLL_TIMEOUT = brnMs(500);
 export const BRN_SCROLL_AREA_SCROLL_END_DELAY = brnMs(100);
+export const BRN_SCROLL_AREA_ANIMATIONS_DELAY = brnMs(0);
 export const BRN_SCROLL_AREA_MIN_THUMB_SIZE = brnPx(16);
 
 export interface BrnScrollAreaEdgeThreshold {

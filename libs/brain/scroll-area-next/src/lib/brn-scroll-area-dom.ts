@@ -1,10 +1,4 @@
-import {
-	brnIsFiniteAnimation,
-	type BrnOrientation,
-	type BrnPointerType,
-	brnPx,
-	type BrnTextDirection,
-} from '@spartan-ng/brain/core';
+import { type BrnOrientation, type BrnPointerType, brnPx, type BrnTextDirection } from '@spartan-ng/brain/core';
 import type { BrnScrollAreaMachine } from './brn-scroll-area-token';
 import { brnScrollAreaScrollbarRendered } from './model/brn-scroll-area-derived';
 import type {
@@ -135,14 +129,6 @@ export function brnScrollAreaPointerOf(event: PointerEvent): BrnScrollAreaPointe
 
 export function brnScrollAreaPointerTypeOf(event: PointerEvent): BrnPointerType {
 	return event.pointerType === 'touch' || event.pointerType === 'pen' ? event.pointerType : 'mouse';
-}
-
-export function brnScrollAreaFiniteSubtreeAnimations(viewport: HTMLElement): readonly Promise<void>[] {
-	if (typeof viewport.getAnimations !== 'function') return [];
-	return viewport
-		.getAnimations({ subtree: true })
-		.filter(brnIsFiniteAnimation)
-		.map((animation) => animation.finished.then(() => undefined));
 }
 
 export function brnScrollAreaPositionOf(viewport: HTMLElement): BrnScrollAreaPosition {

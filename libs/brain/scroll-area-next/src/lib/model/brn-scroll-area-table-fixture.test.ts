@@ -22,6 +22,7 @@ export const context: BrnScrollAreaContext = {
 	threshold: { xStart: brnPx(0), xEnd: brnPx(0), yStart: brnPx(0), yEnd: brnPx(0) },
 	scrollTimeout: brnMs(500),
 	scrollEndDelay: brnMs(100),
+	animationsDelay: brnMs(0),
 	minThumbSize: brnPx(16),
 };
 
@@ -88,7 +89,7 @@ export const starts = {
 	'idle/measured+user': {
 		...live(measured),
 		source: { kind: 'user' },
-		scrollEnd: { kind: 'pending', timer: 2 },
+		scrollEnd: { kind: 'pending', wait: { kind: 'scroll-end', timer: 2 } },
 		timers: 2,
 	},
 	'dragging/measured~snap': {
@@ -99,7 +100,10 @@ export const starts = {
 		startPointer: brnPx(0),
 		startScroll: brnPx(100),
 		snap: { kind: 'suspended', saved: 'y mandatory' },
-		activity: { horizontal: { kind: 'still' }, vertical: { kind: 'scrolling', timer: 3 } },
+		activity: {
+			horizontal: { kind: 'still' },
+			vertical: { kind: 'scrolling', wait: { kind: 'scrolling', orientation: 'vertical', timer: 3 } },
+		},
 		timers: 3,
 	},
 	destroyed: { kind: 'destroyed' },
@@ -127,8 +131,6 @@ export const columns = {
 	'thumb-attached': { type: 'thumb-attached', orientation: 'vertical', part: 'tz', scrollbar: 'sy' },
 	'thumb-detached': { type: 'thumb-detached', part: 'ty' },
 	'thumb-detached/unknown': { type: 'thumb-detached', part: 'zz' },
-	'animations-settled': { type: 'animations-settled', viewport: 'v' },
-	'animations-settled/stale': { type: 'animations-settled', viewport: 'w' },
 	'threshold-changed': { type: 'threshold-changed' },
 	measured: { type: 'measured', measurement: measurement(viewport({ scrollTop: 400, scrollLeft: 400 })) },
 	'measured/empty': { type: 'measured', measurement: measurement(viewport({ scrollHeight: 0 })) },
@@ -267,6 +269,9 @@ export const columns = {
 	'scrollbar-mouse-pressed': { type: 'scrollbar-mouse-pressed', source: 'mousedown' },
 	'wait-ended/scrolling': { type: 'wait-ended', wait: { kind: 'scrolling', orientation: 'vertical', timer: 3 } },
 	'wait-ended/scroll-end': { type: 'wait-ended', wait: { kind: 'scroll-end', timer: 2 } },
+	'wait-ended/animations-delay': { type: 'wait-ended', wait: { kind: 'animations-delay', viewport: 'v' } },
+	'wait-ended/animations': { type: 'wait-ended', wait: { kind: 'animations', viewport: 'v' } },
+	'wait-ended/animations-stale': { type: 'wait-ended', wait: { kind: 'animations', viewport: 'w' } },
 	'wait-ended/stale': { type: 'wait-ended', wait: { kind: 'scrolling', orientation: 'vertical', timer: 99 } },
 	destroyed: { type: 'destroyed' },
 } satisfies Record<string, TestEvent>;

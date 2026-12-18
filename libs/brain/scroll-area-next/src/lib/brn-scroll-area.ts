@@ -22,6 +22,7 @@ import {
 	brnScrollAreaTimeEnded,
 } from './brn-scroll-area-runner';
 import {
+	BRN_SCROLL_AREA_ANIMATIONS_DELAY,
 	BRN_SCROLL_AREA_MIN_THUMB_SIZE,
 	BRN_SCROLL_AREA_SCROLL_END_DELAY,
 	BRN_SCROLL_AREA_SCROLL_TIMEOUT,
@@ -167,6 +168,7 @@ export class BrnScrollArea implements OnChanges {
 			threshold: this._threshold(),
 			scrollTimeout: BRN_SCROLL_AREA_SCROLL_TIMEOUT,
 			scrollEndDelay: BRN_SCROLL_AREA_SCROLL_END_DELAY,
+			animationsDelay: BRN_SCROLL_AREA_ANIMATIONS_DELAY,
 			minThumbSize: BRN_SCROLL_AREA_MIN_THUMB_SIZE,
 		};
 	}

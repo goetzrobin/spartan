@@ -63,7 +63,7 @@ function live<Part, Source>(
 ): BrnScrollAreaLiveStep<Part, Source> {
 	switch (event.type) {
 		case 'part-attached': {
-			return brnScrollAreaPartAttached(state, event.name, event.part);
+			return brnScrollAreaPartAttached(state, event.name, event.part, context.animationsDelay);
 		}
 		case 'part-detached': {
 			return brnScrollAreaPartDetached(state, event.name, event.part);
@@ -82,10 +82,6 @@ function live<Part, Source>(
 		}
 		case 'thumb-detached': {
 			return brnScrollAreaThumbDetached(state, event.part);
-		}
-		case 'animations-settled': {
-			if (state.parts.viewport !== event.viewport) return brnScrollAreaUnchanged(state);
-			return { state, commands: [{ type: 'measure', timing: 'now' }] };
 		}
 		case 'threshold-changed': {
 			return { state, commands: [{ type: 'measure', timing: 'after-render' }] };

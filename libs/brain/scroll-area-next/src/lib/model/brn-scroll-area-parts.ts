@@ -1,4 +1,4 @@
-import type { BrnOrientation } from '@spartan-ng/brain/core';
+import type { BrnMs, BrnOrientation } from '@spartan-ng/brain/core';
 import { type BrnScrollAreaLiveStep, brnScrollAreaUnchanged } from './brn-scroll-area-activity';
 import type {
 	BrnScrollAreaLive,
@@ -18,6 +18,7 @@ export function brnScrollAreaPartAttached<Part, Source>(
 	state: BrnScrollAreaLive<Part>,
 	name: BrnScrollAreaPartName,
 	part: Part,
+	animationsDelay: BrnMs,
 ): BrnScrollAreaLiveStep<Part, Source> {
 	switch (name) {
 		case 'viewport': {
@@ -27,7 +28,7 @@ export function brnScrollAreaPartAttached<Part, Source>(
 				commands: [
 					...step.commands,
 					{ type: 'detect-hover', viewport: part },
-					{ type: 'await-animations', viewport: part },
+					{ type: 'start-timer', wait: { kind: 'animations-delay', viewport: part }, delay: animationsDelay },
 				],
 			};
 		}

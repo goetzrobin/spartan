@@ -66,11 +66,13 @@ export interface BrnScrollAreaParts<Part> {
 	readonly thumbs: BrnScrollAreaPair<BrnScrollAreaThumbSlot<Part> | null>;
 }
 
-export type BrnScrollAreaActivity = { readonly kind: 'still' } | { readonly kind: 'scrolling'; readonly timer: number };
+export type BrnScrollAreaActivity =
+	{ readonly kind: 'still' } | { readonly kind: 'scrolling'; readonly wait: BrnScrollAreaScrollingWait };
 
 export type BrnScrollAreaScrollSource = { readonly kind: 'programmatic' } | { readonly kind: 'user' };
 
-export type BrnScrollAreaScrollEnd = { readonly kind: 'none' } | { readonly kind: 'pending'; readonly timer: number };
+export type BrnScrollAreaScrollEnd =
+	{ readonly kind: 'none' } | { readonly kind: 'pending'; readonly wait: BrnScrollAreaScrollEndWait };
 
 export type BrnScrollAreaSnap = { readonly kind: 'kept' } | { readonly kind: 'suspended'; readonly saved: string };
 
@@ -112,6 +114,7 @@ export interface BrnScrollAreaContext {
 	readonly threshold: BrnScrollAreaThreshold;
 	readonly scrollTimeout: BrnMs;
 	readonly scrollEndDelay: BrnMs;
+	readonly animationsDelay: BrnMs;
 	readonly minThumbSize: BrnPx;
 }
 
@@ -158,9 +161,14 @@ export interface BrnScrollAreaPointer {
 
 export type BrnScrollAreaPartName = 'viewport' | 'corner';
 
-export type BrnScrollAreaWait =
+export type BrnScrollAreaWait<Part> =
 	| { readonly kind: 'scrolling'; readonly orientation: BrnOrientation; readonly timer: number }
-	| { readonly kind: 'scroll-end'; readonly timer: number };
+	| { readonly kind: 'scroll-end'; readonly timer: number }
+	| { readonly kind: 'animations-delay'; readonly viewport: Part }
+	| { readonly kind: 'animations'; readonly viewport: Part };
+
+export type BrnScrollAreaScrollingWait = Extract<BrnScrollAreaWait<never>, { readonly kind: 'scrolling' }>;
+export type BrnScrollAreaScrollEndWait = Extract<BrnScrollAreaWait<never>, { readonly kind: 'scroll-end' }>;
 
 export type BrnScrollAreaEvent<Part, Source> =
 	| { readonly type: 'part-attached'; readonly name: BrnScrollAreaPartName; readonly part: Part }
@@ -185,7 +193,6 @@ export type BrnScrollAreaEvent<Part, Source> =
 			readonly scrollbar: Part;
 	  }
 	| { readonly type: 'thumb-detached'; readonly part: Part }
-	| { readonly type: 'animations-settled'; readonly viewport: Part }
 	| { readonly type: 'threshold-changed' }
 	| { readonly type: 'measured'; readonly measurement: BrnScrollAreaMeasurement }
 	| { readonly type: 'scrolled'; readonly measurement: BrnScrollAreaMeasurement }
@@ -231,7 +238,7 @@ export type BrnScrollAreaEvent<Part, Source> =
 			readonly source: Source;
 	  }
 	| { readonly type: 'scrollbar-mouse-pressed'; readonly source: Source }
-	| { readonly type: 'wait-ended'; readonly wait: BrnScrollAreaWait }
+	| { readonly type: 'wait-ended'; readonly wait: BrnScrollAreaWait<Part> }
 	| { readonly type: 'destroyed' };
 
 export type BrnScrollAreaOutsideEvent = never;
@@ -241,8 +248,12 @@ export type BrnScrollAreaMeasureTiming = 'now' | 'after-render';
 export type BrnScrollAreaCommand<Part, Source> =
 	| { readonly type: 'measure'; readonly timing: BrnScrollAreaMeasureTiming }
 	| { readonly type: 'detect-hover'; readonly viewport: Part }
-	| { readonly type: 'await-animations'; readonly viewport: Part }
-	| { readonly type: 'start-timer'; readonly wait: BrnScrollAreaWait; readonly delay: BrnMs }
+	| {
+			readonly type: 'await-animations';
+			readonly wait: Extract<BrnScrollAreaWait<Part>, { readonly kind: 'animations' }>;
+	  }
+	| { readonly type: 'start-timer'; readonly wait: BrnScrollAreaWait<Part>; readonly delay: BrnMs }
+	| { readonly type: 'cancel-timer'; readonly wait: BrnScrollAreaWait<Part> }
 	| {
 			readonly type: 'scroll-viewport';
 			readonly viewport: Part;

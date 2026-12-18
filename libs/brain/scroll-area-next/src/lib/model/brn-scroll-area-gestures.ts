@@ -2,6 +2,7 @@ import type { BrnOrientation } from '@spartan-ng/brain/core';
 import {
 	type BrnScrollAreaLiveStep,
 	brnScrollAreaStartScrolling,
+	brnScrollAreaStopScrolling,
 	brnScrollAreaUnchanged,
 } from './brn-scroll-area-activity';
 import { brnScrollAreaClamp, brnScrollAreaIsRtl, brnScrollAreaShared } from './brn-scroll-area-geometry';
@@ -130,15 +131,11 @@ export function brnScrollAreaReleased<Part, Source>(
 	}
 	const thumb = state.parts.thumbs[orientation];
 	if (thumb !== null) commands.push({ type: 'release-pointer', thumb: thumb.part, pointerId });
-	return {
-		state: {
-			...brnScrollAreaShared(state),
-			kind: 'idle',
-			snap: { kind: 'kept' },
-			activity: { ...state.activity, [orientation]: { kind: 'still' } },
-		},
-		commands,
-	};
+	const stopped = brnScrollAreaStopScrolling<Part, Source>(
+		{ ...brnScrollAreaShared(state), kind: 'idle', snap: { kind: 'kept' } },
+		orientation,
+	);
+	return { state: stopped.state, commands: [...commands, ...stopped.commands] };
 }
 
 export function brnScrollAreaThumbMoved<Part, Source>(

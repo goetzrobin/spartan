@@ -27,7 +27,7 @@ import {
 const table: Record<Row, Record<ColumnName, string>> = {
 	idle: {
 		'part-attached/viewport':
-			'idle | {"parts":{"viewport":"w","corner":"c","scrollbars":{"horizontal":{"part":"sx","keepMounted":false},"vertical":{"part":"sy","keepMounted":false}},"thumbs":{"horizontal":{"part":"tx","scrollbar":"sx"},"vertical":{"part":"ty","scrollbar":"sy"}}}} | [{"type":"measure","timing":"after-render"},{"type":"detect-hover","viewport":"w"},{"type":"await-animations","viewport":"w"}]',
+			'idle | {"parts":{"viewport":"w","corner":"c","scrollbars":{"horizontal":{"part":"sx","keepMounted":false},"vertical":{"part":"sy","keepMounted":false}},"thumbs":{"horizontal":{"part":"tx","scrollbar":"sx"},"vertical":{"part":"ty","scrollbar":"sy"}}}} | [{"type":"measure","timing":"after-render"},{"type":"detect-hover","viewport":"w"},{"type":"start-timer","wait":{"kind":"animations-delay","viewport":"w"},"delay":0}]',
 		'part-attached/corner':
 			'idle | {"parts":{"viewport":"v","corner":"d","scrollbars":{"horizontal":{"part":"sx","keepMounted":false},"vertical":{"part":"sy","keepMounted":false}},"thumbs":{"horizontal":{"part":"tx","scrollbar":"sx"},"vertical":{"part":"ty","scrollbar":"sy"}}}} | [{"type":"measure","timing":"after-render"}]',
 		'part-detached/viewport':
@@ -49,8 +49,6 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'thumb-detached':
 			'idle | {"parts":{"viewport":"v","corner":"c","scrollbars":{"horizontal":{"part":"sx","keepMounted":false},"vertical":{"part":"sy","keepMounted":false}},"thumbs":{"horizontal":{"part":"tx","scrollbar":"sx"},"vertical":null}}} | []',
 		'thumb-detached/unknown': 'idle | {} | []',
-		'animations-settled': 'idle | {} | [{"type":"measure","timing":"now"}]',
-		'animations-settled/stale': 'idle | {} | []',
 		'threshold-changed': 'idle | {} | [{"type":"measure","timing":"after-render"}]',
 		measured:
 			'idle/measured | {"layout":"measured","hidden":{"horizontal":false,"vertical":false,"corner":false},"thumbSize":{"width":38,"height":38},"edges":{"xStart":true,"xEnd":true,"yStart":true,"yEnd":true},"overflow":{"kind":"set","xStart":400,"xEnd":400,"yStart":400,"yEnd":400},"placements":{"horizontal":{"kind":"placed","translate":81,"shrunk":null},"vertical":{"kind":"placed","translate":81,"shrunk":null}}} | [{"type":"measure","timing":"after-render"}]',
@@ -59,10 +57,10 @@ const table: Record<Row, Record<ColumnName, string>> = {
 			'idle/measured | {"layout":"measured","thumbSize":{"width":16,"height":16},"overflow":{"kind":"set","xStart":0,"xEnd":0,"yStart":0,"yEnd":0},"placements":{"horizontal":{"kind":"placed","translate":0,"shrunk":null},"vertical":{"kind":"placed","translate":0,"shrunk":null}}} | []',
 		'measured/no-viewport': 'idle | {} | []',
 		scrolled:
-			'idle/measured | {"layout":"measured","hidden":{"horizontal":false,"vertical":false,"corner":false},"thumbSize":{"width":38,"height":38},"edges":{"xStart":false,"xEnd":true,"yStart":true,"yEnd":true},"overflow":{"kind":"set","xStart":0,"xEnd":800,"yStart":10,"yEnd":790},"placements":{"horizontal":{"kind":"placed","translate":0,"shrunk":null},"vertical":{"kind":"placed","translate":2.025,"shrunk":null}},"scrollEnd":{"kind":"pending","timer":1},"timers":1} | [{"type":"measure","timing":"after-render"},{"type":"start-timer","wait":{"kind":"scroll-end","timer":1},"delay":100}]',
+			'idle/measured | {"layout":"measured","hidden":{"horizontal":false,"vertical":false,"corner":false},"thumbSize":{"width":38,"height":38},"edges":{"xStart":false,"xEnd":true,"yStart":true,"yEnd":true},"overflow":{"kind":"set","xStart":0,"xEnd":800,"yStart":10,"yEnd":790},"placements":{"horizontal":{"kind":"placed","translate":0,"shrunk":null},"vertical":{"kind":"placed","translate":2.025,"shrunk":null}},"scrollEnd":{"kind":"pending","wait":{"kind":"scroll-end","timer":1}},"timers":1} | [{"type":"measure","timing":"after-render"},{"type":"start-timer","wait":{"kind":"scroll-end","timer":1},"delay":100}]',
 		'scrolled/no-viewport': 'idle | {} | []',
 		'gesture-scrolled':
-			'idle | {"position":{"x":0,"y":50},"activity":{"horizontal":{"kind":"still"},"vertical":{"kind":"scrolling","timer":1}},"timers":1} | [{"type":"start-timer","wait":{"kind":"scrolling","orientation":"vertical","timer":1},"delay":500}]',
+			'idle | {"position":{"x":0,"y":50},"activity":{"horizontal":{"kind":"still"},"vertical":{"kind":"scrolling","wait":{"kind":"scrolling","orientation":"vertical","timer":1}}},"timers":1} | [{"type":"start-timer","wait":{"kind":"scrolling","orientation":"vertical","timer":1},"delay":500}]',
 		'gesture-scrolled/same': 'idle | {} | []',
 		'hover-detected': 'idle | {"hovering":true} | []',
 		'viewport-interacted': 'idle+user | {"source":{"kind":"user"}} | []',
@@ -100,12 +98,16 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'scrollbar-mouse-pressed': 'idle | {} | [{"type":"prevent-default","source":"mousedown"}]',
 		'wait-ended/scrolling': 'idle | {} | []',
 		'wait-ended/scroll-end': 'idle | {} | []',
+		'wait-ended/animations-delay':
+			'idle | {} | [{"type":"await-animations","wait":{"kind":"animations","viewport":"v"}}]',
+		'wait-ended/animations': 'idle | {} | [{"type":"measure","timing":"now"}]',
+		'wait-ended/animations-stale': 'idle | {} | []',
 		'wait-ended/stale': 'idle | {} | []',
 		destroyed: 'destroyed | {"kind":"destroyed"} | []',
 	},
 	'idle/measured': {
 		'part-attached/viewport':
-			'idle/measured | {"parts":{"viewport":"w","corner":"c","scrollbars":{"horizontal":{"part":"sx","keepMounted":false},"vertical":{"part":"sy","keepMounted":false}},"thumbs":{"horizontal":{"part":"tx","scrollbar":"sx"},"vertical":{"part":"ty","scrollbar":"sy"}}}} | [{"type":"measure","timing":"after-render"},{"type":"detect-hover","viewport":"w"},{"type":"await-animations","viewport":"w"}]',
+			'idle/measured | {"parts":{"viewport":"w","corner":"c","scrollbars":{"horizontal":{"part":"sx","keepMounted":false},"vertical":{"part":"sy","keepMounted":false}},"thumbs":{"horizontal":{"part":"tx","scrollbar":"sx"},"vertical":{"part":"ty","scrollbar":"sy"}}}} | [{"type":"measure","timing":"after-render"},{"type":"detect-hover","viewport":"w"},{"type":"start-timer","wait":{"kind":"animations-delay","viewport":"w"},"delay":0}]',
 		'part-attached/corner':
 			'idle/measured | {"parts":{"viewport":"v","corner":"d","scrollbars":{"horizontal":{"part":"sx","keepMounted":false},"vertical":{"part":"sy","keepMounted":false}},"thumbs":{"horizontal":{"part":"tx","scrollbar":"sx"},"vertical":{"part":"ty","scrollbar":"sy"}}}} | [{"type":"measure","timing":"after-render"}]',
 		'part-detached/viewport':
@@ -127,8 +129,6 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'thumb-detached':
 			'idle/measured | {"parts":{"viewport":"v","corner":"c","scrollbars":{"horizontal":{"part":"sx","keepMounted":false},"vertical":{"part":"sy","keepMounted":false}},"thumbs":{"horizontal":{"part":"tx","scrollbar":"sx"},"vertical":null}}} | []',
 		'thumb-detached/unknown': 'idle/measured | {} | []',
-		'animations-settled': 'idle/measured | {} | [{"type":"measure","timing":"now"}]',
-		'animations-settled/stale': 'idle/measured | {} | []',
 		'threshold-changed': 'idle/measured | {} | [{"type":"measure","timing":"after-render"}]',
 		measured:
 			'idle/measured | {"cornerSize":{"width":10,"height":10},"edges":{"xStart":true,"xEnd":true,"yStart":true,"yEnd":true},"overflow":{"kind":"set","xStart":400,"xEnd":400,"yStart":400,"yEnd":400},"placements":{"horizontal":{"kind":"placed","translate":81,"shrunk":null},"vertical":{"kind":"placed","translate":81,"shrunk":null}}} | []',
@@ -137,10 +137,10 @@ const table: Record<Row, Record<ColumnName, string>> = {
 			'idle/measured | {"hidden":{"horizontal":true,"vertical":true,"corner":true},"thumbSize":{"width":16,"height":16},"edges":{"xStart":false,"xEnd":false,"yStart":false,"yEnd":false},"overflow":{"kind":"set","xStart":0,"xEnd":0,"yStart":0,"yEnd":0}} | [{"type":"measure","timing":"after-render"}]',
 		'measured/no-viewport': 'idle/measured | {} | []',
 		scrolled:
-			'idle/measured | {"cornerSize":{"width":10,"height":10},"edges":{"xStart":false,"xEnd":true,"yStart":true,"yEnd":true},"overflow":{"kind":"set","xStart":0,"xEnd":800,"yStart":10,"yEnd":790},"placements":{"horizontal":{"kind":"placed","translate":0,"shrunk":null},"vertical":{"kind":"placed","translate":2.025,"shrunk":null}},"scrollEnd":{"kind":"pending","timer":1},"timers":1} | [{"type":"start-timer","wait":{"kind":"scroll-end","timer":1},"delay":100}]',
+			'idle/measured | {"cornerSize":{"width":10,"height":10},"edges":{"xStart":false,"xEnd":true,"yStart":true,"yEnd":true},"overflow":{"kind":"set","xStart":0,"xEnd":800,"yStart":10,"yEnd":790},"placements":{"horizontal":{"kind":"placed","translate":0,"shrunk":null},"vertical":{"kind":"placed","translate":2.025,"shrunk":null}},"scrollEnd":{"kind":"pending","wait":{"kind":"scroll-end","timer":1}},"timers":1} | [{"type":"start-timer","wait":{"kind":"scroll-end","timer":1},"delay":100}]',
 		'scrolled/no-viewport': 'idle/measured | {} | []',
 		'gesture-scrolled':
-			'idle/measured | {"position":{"x":0,"y":50},"activity":{"horizontal":{"kind":"still"},"vertical":{"kind":"scrolling","timer":1}},"timers":1} | [{"type":"start-timer","wait":{"kind":"scrolling","orientation":"vertical","timer":1},"delay":500}]',
+			'idle/measured | {"position":{"x":0,"y":50},"activity":{"horizontal":{"kind":"still"},"vertical":{"kind":"scrolling","wait":{"kind":"scrolling","orientation":"vertical","timer":1}}},"timers":1} | [{"type":"start-timer","wait":{"kind":"scrolling","orientation":"vertical","timer":1},"delay":500}]',
 		'gesture-scrolled/same': 'idle/measured | {} | []',
 		'hover-detected': 'idle/measured | {"hovering":true} | []',
 		'viewport-interacted': 'idle/measured+user | {"source":{"kind":"user"}} | []',
@@ -178,12 +178,16 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'scrollbar-mouse-pressed': 'idle/measured | {} | [{"type":"prevent-default","source":"mousedown"}]',
 		'wait-ended/scrolling': 'idle/measured | {} | []',
 		'wait-ended/scroll-end': 'idle/measured | {} | []',
+		'wait-ended/animations-delay':
+			'idle/measured | {} | [{"type":"await-animations","wait":{"kind":"animations","viewport":"v"}}]',
+		'wait-ended/animations': 'idle/measured | {} | [{"type":"measure","timing":"now"}]',
+		'wait-ended/animations-stale': 'idle/measured | {} | []',
 		'wait-ended/stale': 'idle/measured | {} | []',
 		destroyed: 'destroyed | {"kind":"destroyed"} | []',
 	},
 	'idle/measured+user': {
 		'part-attached/viewport':
-			'idle/measured+user | {"parts":{"viewport":"w","corner":"c","scrollbars":{"horizontal":{"part":"sx","keepMounted":false},"vertical":{"part":"sy","keepMounted":false}},"thumbs":{"horizontal":{"part":"tx","scrollbar":"sx"},"vertical":{"part":"ty","scrollbar":"sy"}}}} | [{"type":"measure","timing":"after-render"},{"type":"detect-hover","viewport":"w"},{"type":"await-animations","viewport":"w"}]',
+			'idle/measured+user | {"parts":{"viewport":"w","corner":"c","scrollbars":{"horizontal":{"part":"sx","keepMounted":false},"vertical":{"part":"sy","keepMounted":false}},"thumbs":{"horizontal":{"part":"tx","scrollbar":"sx"},"vertical":{"part":"ty","scrollbar":"sy"}}}} | [{"type":"measure","timing":"after-render"},{"type":"detect-hover","viewport":"w"},{"type":"start-timer","wait":{"kind":"animations-delay","viewport":"w"},"delay":0}]',
 		'part-attached/corner':
 			'idle/measured+user | {"parts":{"viewport":"v","corner":"d","scrollbars":{"horizontal":{"part":"sx","keepMounted":false},"vertical":{"part":"sy","keepMounted":false}},"thumbs":{"horizontal":{"part":"tx","scrollbar":"sx"},"vertical":{"part":"ty","scrollbar":"sy"}}}} | [{"type":"measure","timing":"after-render"}]',
 		'part-detached/viewport':
@@ -205,8 +209,6 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'thumb-detached':
 			'idle/measured+user | {"parts":{"viewport":"v","corner":"c","scrollbars":{"horizontal":{"part":"sx","keepMounted":false},"vertical":{"part":"sy","keepMounted":false}},"thumbs":{"horizontal":{"part":"tx","scrollbar":"sx"},"vertical":null}}} | []',
 		'thumb-detached/unknown': 'idle/measured+user | {} | []',
-		'animations-settled': 'idle/measured+user | {} | [{"type":"measure","timing":"now"}]',
-		'animations-settled/stale': 'idle/measured+user | {} | []',
 		'threshold-changed': 'idle/measured+user | {} | [{"type":"measure","timing":"after-render"}]',
 		measured:
 			'idle/measured+user | {"cornerSize":{"width":10,"height":10},"edges":{"xStart":true,"xEnd":true,"yStart":true,"yEnd":true},"overflow":{"kind":"set","xStart":400,"xEnd":400,"yStart":400,"yEnd":400},"placements":{"horizontal":{"kind":"placed","translate":81,"shrunk":null},"vertical":{"kind":"placed","translate":81,"shrunk":null}}} | []',
@@ -215,10 +217,10 @@ const table: Record<Row, Record<ColumnName, string>> = {
 			'idle/measured+user | {"hidden":{"horizontal":true,"vertical":true,"corner":true},"thumbSize":{"width":16,"height":16},"edges":{"xStart":false,"xEnd":false,"yStart":false,"yEnd":false},"overflow":{"kind":"set","xStart":0,"xEnd":0,"yStart":0,"yEnd":0}} | [{"type":"measure","timing":"after-render"}]',
 		'measured/no-viewport': 'idle/measured+user | {} | []',
 		scrolled:
-			'idle/measured+user | {"cornerSize":{"width":10,"height":10},"edges":{"xStart":false,"xEnd":true,"yStart":true,"yEnd":true},"overflow":{"kind":"set","xStart":0,"xEnd":800,"yStart":10,"yEnd":790},"placements":{"horizontal":{"kind":"placed","translate":0,"shrunk":null},"vertical":{"kind":"placed","translate":2.025,"shrunk":null}},"position":{"x":0,"y":10},"activity":{"horizontal":{"kind":"still"},"vertical":{"kind":"scrolling","timer":3}},"scrollEnd":{"kind":"pending","timer":4},"timers":4} | [{"type":"start-timer","wait":{"kind":"scrolling","orientation":"vertical","timer":3},"delay":500},{"type":"start-timer","wait":{"kind":"scroll-end","timer":4},"delay":100}]',
+			'idle/measured+user | {"cornerSize":{"width":10,"height":10},"edges":{"xStart":false,"xEnd":true,"yStart":true,"yEnd":true},"overflow":{"kind":"set","xStart":0,"xEnd":800,"yStart":10,"yEnd":790},"placements":{"horizontal":{"kind":"placed","translate":0,"shrunk":null},"vertical":{"kind":"placed","translate":2.025,"shrunk":null}},"position":{"x":0,"y":10},"activity":{"horizontal":{"kind":"still"},"vertical":{"kind":"scrolling","wait":{"kind":"scrolling","orientation":"vertical","timer":3}}},"scrollEnd":{"kind":"pending","wait":{"kind":"scroll-end","timer":4}},"timers":4} | [{"type":"start-timer","wait":{"kind":"scrolling","orientation":"vertical","timer":3},"delay":500},{"type":"cancel-timer","wait":{"kind":"scroll-end","timer":2}},{"type":"start-timer","wait":{"kind":"scroll-end","timer":4},"delay":100}]',
 		'scrolled/no-viewport': 'idle/measured+user | {} | []',
 		'gesture-scrolled':
-			'idle/measured+user | {"position":{"x":0,"y":50},"activity":{"horizontal":{"kind":"still"},"vertical":{"kind":"scrolling","timer":3}},"timers":3} | [{"type":"start-timer","wait":{"kind":"scrolling","orientation":"vertical","timer":3},"delay":500}]',
+			'idle/measured+user | {"position":{"x":0,"y":50},"activity":{"horizontal":{"kind":"still"},"vertical":{"kind":"scrolling","wait":{"kind":"scrolling","orientation":"vertical","timer":3}}},"timers":3} | [{"type":"start-timer","wait":{"kind":"scrolling","orientation":"vertical","timer":3},"delay":500}]',
 		'gesture-scrolled/same': 'idle/measured+user | {} | []',
 		'hover-detected': 'idle/measured+user | {"hovering":true} | []',
 		'viewport-interacted': 'idle/measured+user | {} | []',
@@ -256,12 +258,16 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'scrollbar-mouse-pressed': 'idle/measured+user | {} | [{"type":"prevent-default","source":"mousedown"}]',
 		'wait-ended/scrolling': 'idle/measured+user | {} | []',
 		'wait-ended/scroll-end': 'idle/measured | {"source":{"kind":"programmatic"},"scrollEnd":{"kind":"none"}} | []',
+		'wait-ended/animations-delay':
+			'idle/measured+user | {} | [{"type":"await-animations","wait":{"kind":"animations","viewport":"v"}}]',
+		'wait-ended/animations': 'idle/measured+user | {} | [{"type":"measure","timing":"now"}]',
+		'wait-ended/animations-stale': 'idle/measured+user | {} | []',
 		'wait-ended/stale': 'idle/measured+user | {} | []',
 		destroyed: 'destroyed | {"kind":"destroyed"} | []',
 	},
 	'dragging/measured~snap': {
 		'part-attached/viewport':
-			'dragging/measured~snap | {"parts":{"viewport":"w","corner":"c","scrollbars":{"horizontal":{"part":"sx","keepMounted":false},"vertical":{"part":"sy","keepMounted":false}},"thumbs":{"horizontal":{"part":"tx","scrollbar":"sx"},"vertical":{"part":"ty","scrollbar":"sy"}}}} | [{"type":"measure","timing":"after-render"},{"type":"detect-hover","viewport":"w"},{"type":"await-animations","viewport":"w"}]',
+			'dragging/measured~snap | {"parts":{"viewport":"w","corner":"c","scrollbars":{"horizontal":{"part":"sx","keepMounted":false},"vertical":{"part":"sy","keepMounted":false}},"thumbs":{"horizontal":{"part":"tx","scrollbar":"sx"},"vertical":{"part":"ty","scrollbar":"sy"}}}} | [{"type":"measure","timing":"after-render"},{"type":"detect-hover","viewport":"w"},{"type":"start-timer","wait":{"kind":"animations-delay","viewport":"w"},"delay":0}]',
 		'part-attached/corner':
 			'dragging/measured~snap | {"parts":{"viewport":"v","corner":"d","scrollbars":{"horizontal":{"part":"sx","keepMounted":false},"vertical":{"part":"sy","keepMounted":false}},"thumbs":{"horizontal":{"part":"tx","scrollbar":"sx"},"vertical":{"part":"ty","scrollbar":"sy"}}}} | [{"type":"measure","timing":"after-render"}]',
 		'part-detached/viewport':
@@ -283,8 +289,6 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'thumb-detached':
 			'dragging/measured~snap | {"parts":{"viewport":"v","corner":"c","scrollbars":{"horizontal":{"part":"sx","keepMounted":false},"vertical":{"part":"sy","keepMounted":false}},"thumbs":{"horizontal":{"part":"tx","scrollbar":"sx"},"vertical":null}}} | []',
 		'thumb-detached/unknown': 'dragging/measured~snap | {} | []',
-		'animations-settled': 'dragging/measured~snap | {} | [{"type":"measure","timing":"now"}]',
-		'animations-settled/stale': 'dragging/measured~snap | {} | []',
 		'threshold-changed': 'dragging/measured~snap | {} | [{"type":"measure","timing":"after-render"}]',
 		measured:
 			'dragging/measured~snap | {"cornerSize":{"width":10,"height":10},"edges":{"xStart":true,"xEnd":true,"yStart":true,"yEnd":true},"overflow":{"kind":"set","xStart":400,"xEnd":400,"yStart":400,"yEnd":400},"placements":{"horizontal":{"kind":"placed","translate":81,"shrunk":null},"vertical":{"kind":"placed","translate":81,"shrunk":null}}} | []',
@@ -293,10 +297,10 @@ const table: Record<Row, Record<ColumnName, string>> = {
 			'dragging/measured~snap | {"hidden":{"horizontal":true,"vertical":true,"corner":true},"thumbSize":{"width":16,"height":16},"edges":{"xStart":false,"xEnd":false,"yStart":false,"yEnd":false},"overflow":{"kind":"set","xStart":0,"xEnd":0,"yStart":0,"yEnd":0}} | [{"type":"measure","timing":"after-render"}]',
 		'measured/no-viewport': 'dragging/measured~snap | {} | []',
 		scrolled:
-			'dragging/measured~snap | {"cornerSize":{"width":10,"height":10},"edges":{"xStart":false,"xEnd":true,"yStart":true,"yEnd":true},"overflow":{"kind":"set","xStart":0,"xEnd":800,"yStart":10,"yEnd":790},"placements":{"horizontal":{"kind":"placed","translate":0,"shrunk":null},"vertical":{"kind":"placed","translate":2.025,"shrunk":null}},"scrollEnd":{"kind":"pending","timer":4},"timers":4} | [{"type":"start-timer","wait":{"kind":"scroll-end","timer":4},"delay":100}]',
+			'dragging/measured~snap | {"cornerSize":{"width":10,"height":10},"edges":{"xStart":false,"xEnd":true,"yStart":true,"yEnd":true},"overflow":{"kind":"set","xStart":0,"xEnd":800,"yStart":10,"yEnd":790},"placements":{"horizontal":{"kind":"placed","translate":0,"shrunk":null},"vertical":{"kind":"placed","translate":2.025,"shrunk":null}},"scrollEnd":{"kind":"pending","wait":{"kind":"scroll-end","timer":4}},"timers":4} | [{"type":"start-timer","wait":{"kind":"scroll-end","timer":4},"delay":100}]',
 		'scrolled/no-viewport': 'dragging/measured~snap | {} | []',
 		'gesture-scrolled':
-			'dragging/measured~snap | {"position":{"x":0,"y":50},"activity":{"horizontal":{"kind":"still"},"vertical":{"kind":"scrolling","timer":4}},"timers":4} | [{"type":"start-timer","wait":{"kind":"scrolling","orientation":"vertical","timer":4},"delay":500}]',
+			'dragging/measured~snap | {"position":{"x":0,"y":50},"activity":{"horizontal":{"kind":"still"},"vertical":{"kind":"scrolling","wait":{"kind":"scrolling","orientation":"vertical","timer":4}}},"timers":4} | [{"type":"cancel-timer","wait":{"kind":"scrolling","orientation":"vertical","timer":3}},{"type":"start-timer","wait":{"kind":"scrolling","orientation":"vertical","timer":4},"delay":500}]',
 		'gesture-scrolled/same': 'dragging/measured~snap | {} | []',
 		'hover-detected': 'dragging/measured~snap | {"hovering":true} | []',
 		'viewport-interacted': 'dragging/measured+user~snap | {"source":{"kind":"user"}} | []',
@@ -319,15 +323,15 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'thumb-pressed/secondary': 'dragging/measured~snap | {} | []',
 		'thumb-pressed/held-capture': 'dragging/measured~snap | {} | []',
 		'thumb-moved':
-			'dragging/measured~snap | {"activity":{"horizontal":{"kind":"still"},"vertical":{"kind":"scrolling","timer":4}},"timers":4} | [{"type":"scroll-viewport","viewport":"v","orientation":"vertical","to":900,"report":false},{"type":"prevent-default","source":"move"},{"type":"start-timer","wait":{"kind":"scrolling","orientation":"vertical","timer":4},"delay":500}]',
+			'dragging/measured~snap | {"activity":{"horizontal":{"kind":"still"},"vertical":{"kind":"scrolling","wait":{"kind":"scrolling","orientation":"vertical","timer":4}}},"timers":4} | [{"type":"scroll-viewport","viewport":"v","orientation":"vertical","to":900,"report":false},{"type":"prevent-default","source":"move"},{"type":"cancel-timer","wait":{"kind":"scrolling","orientation":"vertical","timer":3}},{"type":"start-timer","wait":{"kind":"scrolling","orientation":"vertical","timer":4},"delay":500}]',
 		'thumb-moved/released':
-			'idle/measured | {"activity":{"horizontal":{"kind":"still"},"vertical":{"kind":"still"}},"snap":{"kind":"kept"},"kind":"idle"} | [{"type":"set-snap","viewport":"v","value":"y mandatory"},{"type":"release-pointer","thumb":"ty","pointerId":1}]',
+			'idle/measured | {"activity":{"horizontal":{"kind":"still"},"vertical":{"kind":"still"}},"snap":{"kind":"kept"},"kind":"idle"} | [{"type":"set-snap","viewport":"v","value":"y mandatory"},{"type":"release-pointer","thumb":"ty","pointerId":1},{"type":"cancel-timer","wait":{"kind":"scrolling","orientation":"vertical","timer":3}}]',
 		'thumb-moved/other-pointer': 'dragging/measured~snap | {} | []',
 		'pointer-released':
-			'idle/measured | {"activity":{"horizontal":{"kind":"still"},"vertical":{"kind":"still"}},"snap":{"kind":"kept"},"kind":"idle"} | [{"type":"set-snap","viewport":"v","value":"y mandatory"},{"type":"release-pointer","thumb":"ty","pointerId":1}]',
+			'idle/measured | {"activity":{"horizontal":{"kind":"still"},"vertical":{"kind":"still"}},"snap":{"kind":"kept"},"kind":"idle"} | [{"type":"set-snap","viewport":"v","value":"y mandatory"},{"type":"release-pointer","thumb":"ty","pointerId":1},{"type":"cancel-timer","wait":{"kind":"scrolling","orientation":"vertical","timer":3}}]',
 		'pointer-released/other': 'dragging/measured~snap | {} | []',
 		'pointer-cancelled':
-			'idle/measured | {"activity":{"horizontal":{"kind":"still"},"vertical":{"kind":"still"}},"snap":{"kind":"kept"},"kind":"idle"} | [{"type":"set-snap","viewport":"v","value":"y mandatory"},{"type":"release-pointer","thumb":"ty","pointerId":1}]',
+			'idle/measured | {"activity":{"horizontal":{"kind":"still"},"vertical":{"kind":"still"}},"snap":{"kind":"kept"},"kind":"idle"} | [{"type":"set-snap","viewport":"v","value":"y mandatory"},{"type":"release-pointer","thumb":"ty","pointerId":1},{"type":"cancel-timer","wait":{"kind":"scrolling","orientation":"vertical","timer":3}}]',
 		'pointer-cancelled/other': 'dragging/measured~snap | {} | []',
 		'scrollbar-wheeled':
 			'dragging/measured~snap | {} | [{"type":"prevent-default","source":"wheel"},{"type":"scroll-viewport","viewport":"v","orientation":"vertical","to":50,"report":true}]',
@@ -338,6 +342,10 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'wait-ended/scrolling':
 			'dragging/measured~snap | {"activity":{"horizontal":{"kind":"still"},"vertical":{"kind":"still"}}} | []',
 		'wait-ended/scroll-end': 'dragging/measured~snap | {} | []',
+		'wait-ended/animations-delay':
+			'dragging/measured~snap | {} | [{"type":"await-animations","wait":{"kind":"animations","viewport":"v"}}]',
+		'wait-ended/animations': 'dragging/measured~snap | {} | [{"type":"measure","timing":"now"}]',
+		'wait-ended/animations-stale': 'dragging/measured~snap | {} | []',
 		'wait-ended/stale': 'dragging/measured~snap | {} | []',
 		destroyed: 'destroyed | {"kind":"destroyed"} | []',
 	},
@@ -356,8 +364,6 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'thumb-attached': 'destroyed | {} | []',
 		'thumb-detached': 'destroyed | {} | []',
 		'thumb-detached/unknown': 'destroyed | {} | []',
-		'animations-settled': 'destroyed | {} | []',
-		'animations-settled/stale': 'destroyed | {} | []',
 		'threshold-changed': 'destroyed | {} | []',
 		measured: 'destroyed | {} | []',
 		'measured/empty': 'destroyed | {} | []',
@@ -398,6 +404,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'scrollbar-mouse-pressed': 'destroyed | {} | []',
 		'wait-ended/scrolling': 'destroyed | {} | []',
 		'wait-ended/scroll-end': 'destroyed | {} | []',
+		'wait-ended/animations-delay': 'destroyed | {} | []',
+		'wait-ended/animations': 'destroyed | {} | []',
+		'wait-ended/animations-stale': 'destroyed | {} | []',
 		'wait-ended/stale': 'destroyed | {} | []',
 		destroyed: 'destroyed | {} | []',
 	},
@@ -442,7 +451,7 @@ describe('scroll area transition table', () => {
 			eventTypes = declared(source, 'BrnScrollAreaEvent', 'type');
 			waitKinds = declared(source, 'BrnScrollAreaWait', 'kind');
 			expect(phaseKinds).toEqual(['dragging', 'idle']);
-			expect(waitKinds).toEqual(['scroll-end', 'scrolling']);
+			expect(waitKinds).toEqual(['animations', 'animations-delay', 'scroll-end', 'scrolling']);
 		});
 
 		it('has a row for every state kind, both layouts, a user scroll source and a suspended snap', () => {
