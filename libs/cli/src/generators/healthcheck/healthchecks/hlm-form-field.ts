@@ -6,7 +6,6 @@ export const helmFormFieldHealthcheck: Healthcheck = {
 	name: 'Helm Form Field',
 	async detect(tree, failure, _, { importAlias }) {
 		visitNotIgnoredFiles(tree, '/', (file) => {
-			// if the file is a .ts or .htlm file, check for helm form field
 			if (!file.endsWith('.ts') && !file.endsWith('.html')) {
 				return;
 			}

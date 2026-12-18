@@ -55,7 +55,6 @@ function updateImports(tree: Tree) {
 function replaceSelector(tree: Tree) {
 	// if the element is `<brn-collapsible` then we need to replace it with `<hlm-collapsible`
 	visitFiles(tree, '.', (path) => {
-		// if this is not an html file or typescript file (inline templates) then skip
 		if (!path.endsWith('.html') && !path.endsWith('.ts')) {
 			return;
 		}

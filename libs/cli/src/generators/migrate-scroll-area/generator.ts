@@ -17,7 +17,6 @@ function replaceSelector(tree: Tree) {
 	// if the element is `<hlm-scroll-area` then we need to replace it with `<ng-scrollbar hlm`
 	// we also need to replace the closing tag `</hlm-scroll-area>` with `</ng-scrollbar>`
 	visitNotIgnoredFiles(tree, '.', (path) => {
-		// if this is not an html file or typescript file (inline templates) then skip
 		if (!path.endsWith('.html') && !path.endsWith('.ts')) {
 			return;
 		}
@@ -40,7 +39,6 @@ function replaceImports(tree: Tree) {
 	// if the import is `HlmScrollAreaModule` then we need to also import `NgScrollbarModule`,
 	// if the import is `HlmScrollAreaComponent` we need to rename it to `HlmScrollAreaDirective` and add the `NgScrollbarModule` import.
 	visitNotIgnoredFiles(tree, '.', (path) => {
-		// if the file is not a typescript file then skip
 		if (!path.endsWith('.ts')) {
 			return;
 		}
@@ -51,13 +49,11 @@ function replaceImports(tree: Tree) {
 			return;
 		}
 
-		// convert the content to an ast
 		const sourceFile = ts.createSourceFile(path, content, ts.ScriptTarget.Latest, true);
 
 		// find all imports of HlmScrollAreaModule or HlmScrollAreaComponent
 		const imports = findHlmScrollAreaImports(sourceFile);
 
-		// if no imports are found then skip
 		if (imports.length === 0) {
 			return;
 		}
@@ -83,7 +79,6 @@ function replaceImports(tree: Tree) {
 				});
 			}
 
-			// check if the NgScrollbarModule import is already present
 			if (!hasImport(content, 'NgScrollbarModule', 'ngx-scrollbar')) {
 				changes.push({
 					type: ChangeType.Insert,
@@ -95,7 +90,6 @@ function replaceImports(tree: Tree) {
 
 		content = applyChangesToString(content, changes);
 
-		// if there are any remaining uses of HlmScrollAreaComponent then replace them with HlmScrollAreaDirective
 		content = content.replace(/HlmScrollAreaComponent/g, 'HlmScrollAreaDirective');
 
 		tree.write(path, content);

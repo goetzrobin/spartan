@@ -14,7 +14,6 @@ export async function migrateToggleGenerator(tree: Tree, { skipFormat }: Migrate
 function replaceSelector(tree: Tree) {
 	// if the element is `<button brnToggle hlm` then we need to replace it with `<button hlmToggle`
 	visitFiles(tree, '.', (path) => {
-		// if this is not an html file or typescript file (inline templates) then skip
 		if (!path.endsWith('.html') && !path.endsWith('.ts')) {
 			return;
 		}
@@ -39,7 +38,6 @@ function replaceBrnToggle(input) {
 	return input
 		.split(/(?=<)/)
 		.map((tag) => {
-			// Skip if not a brnToggle tag
 			if (!tag.includes('brnToggle')) {
 				return tag;
 			}
@@ -69,7 +67,6 @@ function replaceBrnToggle(input) {
  */
 function updateImports(tree: Tree) {
 	visitFiles(tree, '/', (path) => {
-		// skip HlmToggle itself
 		if (path.endsWith('hlm-toggle.ts') || path.endsWith('hlm-toggle-item.ts')) {
 			return;
 		}

@@ -6,16 +6,13 @@ import { type Healthcheck, HealthcheckSeverity } from '../healthchecks';
 export const versionHealthcheck: Healthcheck = {
 	name: 'Spartan - Dependency Check',
 	async detect(tree, failure, skip) {
-		// If there is no package.json, skip this healthcheck
 		if (!tree.exists('package.json')) {
 			skip('No package.json found.');
 			return;
 		}
 
-		// read the package.json
 		const packageJson = readJson(tree, 'package.json');
 
-		// merge the dependencies and devDependencies
 		const dependencies = { ...packageJson.dependencies, ...packageJson.devDependencies };
 
 		const dependenciesToCheck = ['@spartan-ng/brain', '@spartan-ng/cli'];

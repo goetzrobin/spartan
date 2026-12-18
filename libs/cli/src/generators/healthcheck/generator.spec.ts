@@ -341,7 +341,6 @@ export class HlmButtonModule {}
 		expect(contents).not.toContain('@spartan-ng/ui-checkbox-brain');
 		expect(contents).toContain('@spartan-ng/brain/checkbox');
 
-		// check if package.json was updated
 		const packageJson = readJson(tree, 'package.json');
 		expect(packageJson.dependencies['@spartan-ng/ui-checkbox-brain']).toBeUndefined();
 	});

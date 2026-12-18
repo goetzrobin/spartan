@@ -45,7 +45,6 @@ export async function migrateDialogPortalGenerator(
  */
 function updateImports(tree: Tree, importAlias: string) {
 	visitFiles(tree, '/', (path) => {
-		// if this is not a typescript file then skip
 		if (!path.endsWith('.ts')) {
 			return;
 		}
@@ -99,7 +98,6 @@ function updateImports(tree: Tree, importAlias: string) {
 
 function replaceSelector(tree: Tree) {
 	visitFiles(tree, '.', (path) => {
-		// if this is not an html file or typescript file (inline templates) then skip
 		if (!path.endsWith('.html') && !path.endsWith('.ts')) {
 			return;
 		}
@@ -110,27 +108,22 @@ function replaceSelector(tree: Tree) {
 			return;
 		}
 
-		// dialog content
 		if (movesToHelm(tree, path, content, 'dialog')) {
 			content = content.replace(/\*brnDialogContent/g, '*hlmDialogPortal');
 		}
 
-		// alert dialog content
 		if (movesToHelm(tree, path, content, 'alert-dialog')) {
 			content = content.replace(/\*brnAlertDialogContent/g, '*hlmAlertDialogPortal');
 		}
 
-		// popover content
 		if (movesToHelm(tree, path, content, 'popover')) {
 			content = content.replace(/\*brnPopoverContent/g, '*hlmPopoverPortal');
 		}
 
-		// sheet content
 		if (movesToHelm(tree, path, content, 'sheet')) {
 			content = content.replace(/\*brnSheetContent/g, '*hlmSheetPortal');
 		}
 
-		// navigation-menu content
 		if (movesToHelm(tree, path, content, 'navigation-menu')) {
 			content = content.replace(/\*brnNavigationMenuContent/g, '*hlmNavigationMenuPortal');
 		}
