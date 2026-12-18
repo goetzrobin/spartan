@@ -6322,7 +6322,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "closeDelay",
             "required": false,
-            "type": "number",
+            "type": "BrnMs",
           },
           {
             "name": "disabled",
@@ -8991,7 +8991,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "closeDelay",
             "required": false,
-            "type": "number",
+            "type": "BrnMs",
           },
           {
             "name": "disabled",
@@ -11592,7 +11592,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "closeDelay",
             "required": false,
-            "type": "number",
+            "type": "BrnMs",
           },
           {
             "name": "disabled",
@@ -12281,7 +12281,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "closeDelay",
             "required": false,
-            "type": "number",
+            "type": "BrnMs",
           },
           {
             "name": "disabled",
@@ -13172,6 +13172,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "name": "brnNavigationMenuPortalContext",
             "required": false,
             "type": "TContext | undefined",
+          },
+          {
+            "name": "brnNavigationMenuPortalContainer",
+            "required": false,
+            "type": "BrnPopoverContainer",
           },
         ],
         "models": [],
