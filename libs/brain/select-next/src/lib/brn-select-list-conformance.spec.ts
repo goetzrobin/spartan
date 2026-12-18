@@ -44,7 +44,12 @@ function options(): HTMLElement[] {
 }
 
 function highlightedIndex(): number {
-	return options().findIndex((item) => item.hasAttribute('data-highlighted'));
+	const highlighted = options().filter((item) => item.hasAttribute('data-highlighted'));
+	if (highlighted.length > 1) {
+		throw new Error(`Popup list conformance: ${highlighted.length} items are highlighted.`);
+	}
+	const first = highlighted[0];
+	return first === undefined ? -1 : options().indexOf(first);
 }
 
 function focusOwner(): string {
@@ -310,6 +315,40 @@ describe('popupListConformanceTests: select', () => {
 			await userEvent.keyboard('{Enter}');
 			await waitForClosed(fixture);
 			expect(fixture.componentInstance.changes).toEqual([ITEMS[0]]);
+		});
+	});
+
+	describe('dismissal', () => {
+		it('closes on Tab without committing, and moves focus past the trigger [sel-500]', async () => {
+			const fixture = render();
+			const start = await openWithKeyboard(fixture);
+			await userEvent.keyboard('{ArrowDown}');
+			await expectHighlight(fixture, start + 1);
+
+			await userEvent.keyboard('{Tab}');
+
+			await waitForClosed(fixture);
+			await until(fixture, () => {
+				expect(document.activeElement).toBe(get('after'));
+			});
+			expect(fixture.componentInstance.activated).toEqual([]);
+			expect(fixture.componentInstance.changes).toEqual([]);
+		});
+
+		it('closes on Shift+Tab without committing, and moves focus to the element before the popup [sel-501]', async () => {
+			const fixture = render();
+			const start = await openWithKeyboard(fixture);
+			await userEvent.keyboard('{ArrowDown}');
+			await expectHighlight(fixture, start + 1);
+
+			await userEvent.keyboard('{Shift>}{Tab}{/Shift}');
+
+			await waitForClosed(fixture);
+			await until(fixture, () => {
+				expect(document.activeElement).toBe(get('trigger'));
+			});
+			expect(fixture.componentInstance.activated).toEqual([]);
+			expect(fixture.componentInstance.changes).toEqual([]);
 		});
 	});
 });

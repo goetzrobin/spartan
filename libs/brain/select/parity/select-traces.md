@@ -1214,7 +1214,7 @@ Called from SelectRoot.test.tsx with DOM focus, `selectable`, Home and End, type
    helm keyboard: "closes on Escape without committing". Focus never leaves the trigger.
 2. `sel-500` **closes on Tab without committing, and moves focus past the trigger** (browser; covered)
    helm keyboard: "closes without committing on Tab". The test does not check where focus goes; the trigger does not prevent the default of Tab.
-3. `sel-501` **closes on Shift+Tab without committing, and moves focus to the element before the popup** (browser; gap)
+3. `sel-501` **closes on Shift+Tab without committing, and moves focus to the element before the popup** (browser)
 4. `sel-502` **closes on an outside press without committing** (browser; covered)
    e2e manual: "click outside should close the content".
 5. `sel-503` **closes on a real outside click that the page underneath does not receive** (browser; gap)
