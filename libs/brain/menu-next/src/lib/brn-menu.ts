@@ -127,6 +127,7 @@ export class BrnSubmenu {
 			disabled: () => parent.disabled(),
 		});
 		inject(DestroyRef).onDestroy(this._state.attach(parent));
+		this._popover.behavior.use({ initialEntry: () => (parent.popover.startingStyle() ? 'with-parent' : 'still') });
 		injectBrnPopoverWithPosition(
 			{
 				side: () => 'inline-end',
