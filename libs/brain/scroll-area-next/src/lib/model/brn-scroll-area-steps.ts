@@ -134,6 +134,9 @@ function live<Part, Source>(
 		case 'pointer-released': {
 			return brnScrollAreaReleased(state, event.pointerId);
 		}
+		case 'pointer-cancelled': {
+			return brnScrollAreaReleased(state, event.pointerId);
+		}
 		case 'scrollbar-wheeled': {
 			return brnScrollAreaWheeled(
 				state,

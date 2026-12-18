@@ -55,7 +55,7 @@ import {
 		'(pointerdown)': '_pressed($event)',
 		'(mousedown)': '_mousePressed($event)',
 		'(pointerup)': '_released($event)',
-		'(pointercancel)': '_released($event)',
+		'(pointercancel)': '_cancelled($event)',
 		'(wheel)': '_wheeled($event)',
 	},
 })
@@ -123,6 +123,10 @@ export class BrnScrollAreaScrollbar implements OnInit, OnChanges {
 
 	protected _released(event: PointerEvent): void {
 		this._root.send({ type: 'pointer-released', pointerId: event.pointerId });
+	}
+
+	protected _cancelled(event: PointerEvent): void {
+		this._root.send({ type: 'pointer-cancelled', pointerId: event.pointerId });
 	}
 
 	protected _wheeled(event: WheelEvent): void {

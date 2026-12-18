@@ -221,6 +221,7 @@ export type BrnScrollAreaEvent<Part, Source> =
 			readonly source: Source;
 	  }
 	| { readonly type: 'pointer-released'; readonly pointerId: number }
+	| { readonly type: 'pointer-cancelled'; readonly pointerId: number }
 	| {
 			readonly type: 'scrollbar-wheeled';
 			readonly orientation: BrnOrientation;

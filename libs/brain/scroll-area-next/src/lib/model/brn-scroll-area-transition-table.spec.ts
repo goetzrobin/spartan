@@ -90,6 +90,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'thumb-moved/other-pointer': 'idle | {} | []',
 		'pointer-released': 'idle | {} | []',
 		'pointer-released/other': 'idle | {} | []',
+		'pointer-cancelled': 'idle | {} | []',
+		'pointer-cancelled/other': 'idle | {} | []',
 		'scrollbar-wheeled':
 			'idle | {} | [{"type":"prevent-default","source":"wheel"},{"type":"scroll-viewport","viewport":"v","orientation":"vertical","to":50,"report":true}]',
 		'scrollbar-wheeled/edge': 'idle | {} | []',
@@ -166,6 +168,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'thumb-moved/other-pointer': 'idle/measured | {} | []',
 		'pointer-released': 'idle/measured | {} | []',
 		'pointer-released/other': 'idle/measured | {} | []',
+		'pointer-cancelled': 'idle/measured | {} | []',
+		'pointer-cancelled/other': 'idle/measured | {} | []',
 		'scrollbar-wheeled':
 			'idle/measured | {} | [{"type":"prevent-default","source":"wheel"},{"type":"scroll-viewport","viewport":"v","orientation":"vertical","to":50,"report":true}]',
 		'scrollbar-wheeled/edge': 'idle/measured | {} | []',
@@ -242,6 +246,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'thumb-moved/other-pointer': 'idle/measured+user | {} | []',
 		'pointer-released': 'idle/measured+user | {} | []',
 		'pointer-released/other': 'idle/measured+user | {} | []',
+		'pointer-cancelled': 'idle/measured+user | {} | []',
+		'pointer-cancelled/other': 'idle/measured+user | {} | []',
 		'scrollbar-wheeled':
 			'idle/measured+user | {} | [{"type":"prevent-default","source":"wheel"},{"type":"scroll-viewport","viewport":"v","orientation":"vertical","to":50,"report":true}]',
 		'scrollbar-wheeled/edge': 'idle/measured+user | {} | []',
@@ -320,6 +326,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'pointer-released':
 			'idle/measured | {"activity":{"horizontal":{"kind":"still"},"vertical":{"kind":"still"}},"snap":{"kind":"kept"},"kind":"idle"} | [{"type":"set-snap","viewport":"v","value":"y mandatory"},{"type":"release-pointer","thumb":"ty","pointerId":1}]',
 		'pointer-released/other': 'dragging/measured~snap | {} | []',
+		'pointer-cancelled':
+			'idle/measured | {"activity":{"horizontal":{"kind":"still"},"vertical":{"kind":"still"}},"snap":{"kind":"kept"},"kind":"idle"} | [{"type":"set-snap","viewport":"v","value":"y mandatory"},{"type":"release-pointer","thumb":"ty","pointerId":1}]',
+		'pointer-cancelled/other': 'dragging/measured~snap | {} | []',
 		'scrollbar-wheeled':
 			'dragging/measured~snap | {} | [{"type":"prevent-default","source":"wheel"},{"type":"scroll-viewport","viewport":"v","orientation":"vertical","to":50,"report":true}]',
 		'scrollbar-wheeled/edge': 'dragging/measured~snap | {} | []',
@@ -380,6 +389,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'thumb-moved/other-pointer': 'destroyed | {} | []',
 		'pointer-released': 'destroyed | {} | []',
 		'pointer-released/other': 'destroyed | {} | []',
+		'pointer-cancelled': 'destroyed | {} | []',
+		'pointer-cancelled/other': 'destroyed | {} | []',
 		'scrollbar-wheeled': 'destroyed | {} | []',
 		'scrollbar-wheeled/edge': 'destroyed | {} | []',
 		'scrollbar-wheeled/zoom': 'destroyed | {} | []',

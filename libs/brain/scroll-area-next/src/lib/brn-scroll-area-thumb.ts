@@ -18,7 +18,7 @@ import { brnScrollAreaPlacement } from './model/brn-scroll-area-derived';
 		'(pointerdown)': '_pressed($event)',
 		'(pointermove)': '_moved($event)',
 		'(pointerup)': '_released($event)',
-		'(pointercancel)': '_released($event)',
+		'(pointercancel)': '_cancelled($event)',
 	},
 })
 export class BrnScrollAreaThumb implements OnInit {
@@ -77,5 +77,9 @@ export class BrnScrollAreaThumb implements OnInit {
 
 	protected _released(event: PointerEvent): void {
 		this._root.send({ type: 'pointer-released', pointerId: event.pointerId });
+	}
+
+	protected _cancelled(event: PointerEvent): void {
+		this._root.send({ type: 'pointer-cancelled', pointerId: event.pointerId });
 	}
 }

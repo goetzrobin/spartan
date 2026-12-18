@@ -230,6 +230,8 @@ export const columns = {
 	},
 	'pointer-released': { type: 'pointer-released', pointerId: 1 },
 	'pointer-released/other': { type: 'pointer-released', pointerId: 2 },
+	'pointer-cancelled': { type: 'pointer-cancelled', pointerId: 1 },
+	'pointer-cancelled/other': { type: 'pointer-cancelled', pointerId: 2 },
 	'scrollbar-wheeled': {
 		type: 'scrollbar-wheeled',
 		orientation: 'vertical',
