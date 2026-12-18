@@ -1,10 +1,11 @@
 import { brnDefaultContext } from './brn-popover-context';
-import { brnPopoverEntering } from './brn-popover-derived';
+import { brnPopoverEntering, brnPopoverInstant } from './brn-popover-derived';
 import { type BrnPopoverEvent, type BrnPopoverState, toBrnTriggerId } from './brn-popover-model';
 import { initialBrnPopoverState, nextBrnPopoverState } from './brn-popover-transition';
 
 const T1 = toBrnTriggerId('t1');
 const free = brnDefaultContext(false);
+const controlled = brnDefaultContext(true);
 
 function run(events: readonly BrnPopoverEvent[]): BrnPopoverState {
 	return events.reduce(
@@ -21,7 +22,7 @@ describe('the entry of a popover that is open from the start', () => {
 	});
 
 	it('plays the enter transition of a defaultOpen popover whose parts settle while its parent enters', () => {
-		const state = run([{ type: 'created-open' }, { type: 'parts-settled-entering', trigger: T1 }]);
+		const state = run([{ type: 'created-open' }, { type: 'parts-settled-entering', trigger: T1, instant: null }]);
 		expect(state.kind).toBe('open');
 		expect(brnPopoverEntering(state)).toBe(true);
 	});
@@ -39,6 +40,45 @@ describe('the entry of a popover that is open from the start', () => {
 	});
 
 	it('does not open on settled parts without a defaultOpen request', () => {
-		expect(run([{ type: 'parts-settled-entering', trigger: T1 }]).kind).toBe('closed');
+		expect(run([{ type: 'parts-settled-entering', trigger: T1, instant: null }]).kind).toBe('closed');
+	});
+
+	it('carries the instant its parent entered with from the settled parts until its own entry is finished', () => {
+		const entering = run([{ type: 'created-open' }, { type: 'parts-settled-entering', trigger: T1, instant: 'click' }]);
+		expect(brnPopoverInstant(entering, 'press-popup')).toBe('click');
+		const started = nextBrnPopoverState(entering, { type: 'enter-started' }, free).state;
+		expect(brnPopoverInstant(started, 'press-popup')).toBe('click');
+		const finished = nextBrnPopoverState(started, { type: 'enter-finished' }, free).state;
+		expect(brnPopoverInstant(finished, 'press-popup')).toBeNull();
+	});
+
+	it('inherits no instant when its parts settle while nothing enters', () => {
+		const state = run([{ type: 'created-open' }, { type: 'parts-settled', trigger: T1 }]);
+		expect(brnPopoverInstant(state, 'press-popup')).toBeNull();
+	});
+
+	it('takes the inherited instant on a popover the open input opened, while its first frame has not started', () => {
+		const opened = nextBrnPopoverState(
+			initialBrnPopoverState(false, controlled),
+			{ type: 'open-input', open: true },
+			controlled,
+		).state;
+		const settled = { type: 'parts-settled-entering', trigger: T1, instant: 'click' } as const;
+		expect(brnPopoverInstant(nextBrnPopoverState(opened, settled, controlled).state, 'press-popup')).toBe('click');
+
+		const started = nextBrnPopoverState(opened, { type: 'enter-started' }, controlled).state;
+		expect(brnPopoverInstant(nextBrnPopoverState(started, settled, controlled).state, 'press-popup')).toBeNull();
+	});
+
+	it('drops the inherited instant when the popover closes and opens again', () => {
+		const state = run([
+			{ type: 'created-open' },
+			{ type: 'parts-settled-entering', trigger: T1, instant: 'click' },
+			{ type: 'program-close' },
+			{ type: 'exit-finished' },
+			{ type: 'program-open', trigger: null },
+		]);
+		expect(state.kind).toBe('open');
+		expect(brnPopoverInstant(state, 'press-popup')).toBeNull();
 	});
 });

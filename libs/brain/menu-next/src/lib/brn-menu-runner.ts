@@ -5,18 +5,17 @@ import type { BrnMenuCommand, BrnMenuEntry, BrnMenuEvent } from './model/brn-men
 
 export interface BrnMenuRunItem {
 	readonly element: HTMLElement;
-	rested(): void;
 	unhighlighted(): void;
+	rested(): void;
+	abandoned(): void;
 }
 
-export interface BrnMenuRest<Item> {
-	readonly item: Item | null;
-}
+export type BrnMenuTimerStart<Item> = Extract<BrnMenuCommand<Item>, { type: 'start-timer' }>;
 
 export interface BrnMenuTimeCommand<Item> {
 	readonly type: 'after-delay';
 	readonly delay: BrnMs;
-	readonly token: BrnMenuRest<Item>;
+	readonly token: BrnMenuTimerStart<Item>;
 }
 
 export interface BrnMenuRunTarget<Item extends BrnMenuRunItem> {
@@ -51,12 +50,22 @@ function focusItem<Item extends BrnMenuRunItem>(
 	}
 }
 
-export function brnMenuRestEnded<Item extends BrnMenuRunItem>(
+export function brnMenuTimerEnded<Item extends BrnMenuRunItem>(
 	ended: BrnTimeEnded<BrnMenuTimeCommand<Item>>,
 	target: BrnMenuRunTarget<Item>,
 ): void {
-	const item = ended.token.item;
-	target.send({ type: 'rest-elapsed', item, hovered: item?.element.matches(':hover') ?? false });
+	const started = ended.token;
+	switch (started.timer) {
+		case 'grace-rest': {
+			const item = started.item;
+			target.send({ type: 'rest-elapsed', item, hovered: item?.element.matches(':hover') ?? false });
+			return;
+		}
+		case 'grace-idle': {
+			target.send({ type: 'idle-elapsed' });
+			return;
+		}
+	}
 }
 
 export function brnRunMenuCommand<Item extends BrnMenuRunItem>(
@@ -66,10 +75,6 @@ export function brnRunMenuCommand<Item extends BrnMenuRunItem>(
 	switch (command.type) {
 		case 'focus-item': {
 			focusItem(command, target);
-			return;
-		}
-		case 'item-rested': {
-			command.item.rested();
 			return;
 		}
 		case 'items-unhighlighted': {
@@ -92,8 +97,16 @@ export function brnRunMenuCommand<Item extends BrnMenuRunItem>(
 			);
 			return;
 		}
+		case 'item-rested': {
+			command.item.rested();
+			return;
+		}
+		case 'item-abandoned': {
+			command.item.abandoned();
+			return;
+		}
 		case 'start-timer': {
-			target.time.run({ type: 'after-delay', delay: command.ms, token: { item: command.item } });
+			target.time.run({ type: 'after-delay', delay: command.ms, token: command });
 			return;
 		}
 		case 'cancel-timer': {
