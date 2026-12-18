@@ -17,6 +17,7 @@ import { injectBrnPopoverPopupInstantRule } from './brn-popover-instant-rule';
 import { injectBrnPopoverParent } from './brn-popover-parent';
 import { BrnPopoverPopupBase } from './brn-popover-popup-base';
 import { injectBrnPopoverPositionerClass } from './brn-popover-positioner-class';
+import { brnPopupPressType } from './brn-popover-press-target';
 import { brnTabbables } from './brn-popover-tabbables';
 import { brnPopoverInstant, brnPopoverLabelledBy } from './model/brn-popover-derived';
 
@@ -83,7 +84,7 @@ export class BrnPopoverPopup implements OnDestroy {
 	}
 
 	protected onPointerDown(event: PointerEvent): void {
-		this._popover.send({ type: 'popup-press' }, event);
+		this._popover.send({ type: brnPopupPressType(event) }, event);
 	}
 
 	protected onPointerLeave(event: PointerEvent): void {

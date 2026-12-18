@@ -262,7 +262,8 @@ function fromOpen(state: OpenState, event: BrnStateEvent, context: BrnPopoverCon
 			return hoverWhileOpen(brnUntracked(state), event, context);
 		}
 		case 'timer-elapsed':
-		case 'popup-press': {
+		case 'popup-press':
+		case 'popup-opener-press': {
 			return hoverWhileOpen(state, event, context);
 		}
 		case 'dismiss': {

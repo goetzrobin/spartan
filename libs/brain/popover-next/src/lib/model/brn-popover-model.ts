@@ -46,13 +46,11 @@ export type BrnHoverTimer = 'hover-open' | 'hover-close' | 'patient-click' | 'ho
 
 export type BrnProgramPinRelease = 'owner-leave' | 'any-leave';
 
-export type BrnPopupPress = 'pins' | 'keeps-hover';
-
 export type BrnReleaseTiming = { kind: 'now' } | { kind: 'after-delay'; closeDelay: BrnMs };
 
-export type BrnHoverPhase = 'impatient' | 'held' | 'patient' | 'crossing' | 'leaving';
+export type BrnHoverPhase = 'impatient' | 'held' | 'patient' | 'crossing' | 'interacted' | 'leaving';
 
-export type BrnHoverPatience = Exclude<BrnHoverPhase, 'crossing' | 'leaving'>;
+export type BrnHoverPatience = Exclude<BrnHoverPhase, 'crossing' | 'interacted' | 'leaving'>;
 
 export type BrnHoverExitCommand = Extract<
 	BrnPopoverCommand,
@@ -140,6 +138,7 @@ export type BrnPopoverOwner =
 export type BrnPopoverMode =
 	| { kind: 'hovering'; phase: BrnHoverPatience }
 	| BrnCrossingMode
+	| { kind: 'hovering'; phase: 'interacted'; patience: BrnHoverPatience }
 	| { kind: 'hovering'; phase: 'leaving'; returnsTo: BrnLeavingReturn; endReason: BrnHoverEndReason }
 	| { kind: 'pinned'; since: BrnPinnedSince; pendingOpen: BrnPendingOpen | null; exit: BrnExitTracking };
 
@@ -224,6 +223,7 @@ export type BrnPopoverEvent =
 	| { type: 'hover-enter'; trigger: BrnTriggerId; delay: number; via: BrnHoverVia; warm: boolean }
 	| { type: 'hover-move'; trigger: BrnTriggerId; delay: number }
 	| { type: 'popup-press' }
+	| { type: 'popup-opener-press' }
 	| { type: 'hover-cross'; closeDelay: BrnMs; from: BrnHoverSource; exit: BrnAimPoint }
 	| { type: 'hover-aim'; zone: BrnCrossingAim; sample: BrnAimSample }
 	| ({ type: 'hover-leave'; closeDelay: number; from: BrnHoverSource } & (

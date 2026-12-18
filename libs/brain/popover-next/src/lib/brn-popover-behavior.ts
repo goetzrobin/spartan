@@ -5,6 +5,7 @@ import { brnCloseNumber } from './model/brn-popover-close-exit';
 import { BRN_FINAL_FOCUS_TRIGGER } from './model/brn-popover-context';
 import { type BrnPopoverDecision, type BrnRequestAnswer, brnPopoverDecision } from './model/brn-popover-decision';
 import type { BrnPopoverPositionerInstant } from './model/brn-popover-derived';
+import type { BrnPopupPress } from './model/brn-popover-interacted';
 import type {
 	BrnFocusLeaveElsewhere,
 	BrnHoverExitCommand,
@@ -14,7 +15,6 @@ import type {
 	BrnPopoverCommand,
 	BrnPopoverContext,
 	BrnPopoverStep,
-	BrnPopupPress,
 	BrnProgramPinRelease,
 	BrnTriggerPress,
 } from './model/brn-popover-model';
