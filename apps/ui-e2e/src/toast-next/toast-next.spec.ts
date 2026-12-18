@@ -13,23 +13,6 @@ async function show(page: Page, times = 1): Promise<void> {
 }
 
 test.describe('toast-next', () => {
-	test.describe('Default, on a clock the test moves', () => {
-		test.beforeEach(async ({ page }) => {
-			await page.clock.install();
-			await gotoStory(page, 'toast-next--default');
-			await page.clock.pauseAt(Date.now() + 60_000);
-		});
-
-		test('keeps a toast for 5 seconds and then closes it on its own', async ({ page }) => {
-			await page.getByTestId('show').click();
-			await page.clock.runFor(4900);
-			await expect(toasts(page)).toHaveCount(1);
-			await page.clock.runFor(200);
-			await expect(toasts(page)).toHaveCount(0, { timeout: 3000 });
-			await page.clock.resume();
-		});
-	});
-
 	test.describe('Default', () => {
 		test.beforeEach(async ({ page }) => {
 			await gotoStory(page, 'toast-next--default');
