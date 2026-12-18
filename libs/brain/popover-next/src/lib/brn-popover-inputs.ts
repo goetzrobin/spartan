@@ -154,8 +154,11 @@ export function brnPartsSettled(
 			return () => ({ type: 'parts-settled', trigger: brnInitialTrigger(popover) });
 		}
 		case 'with-parent': {
-			const instant = popover.behavior.inheritedInstant();
-			return () => ({ type: 'parts-settled-entering', trigger: brnInitialTrigger(popover), instant });
+			return () => ({
+				type: 'parts-settled-entering',
+				trigger: brnInitialTrigger(popover),
+				instant: popover.behavior.inheritedInstant(),
+			});
 		}
 	}
 }
