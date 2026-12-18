@@ -1,0 +1,160 @@
+import { brnMs } from '@spartan-ng/brain/core';
+import { describe, expect, it } from 'vitest';
+import { toastHarness } from './brn-toast-harness.test';
+
+describe('BrnToast timer pausing', () => {
+	it('re-pauses timers after the last toast is closed and a new one is added [toast-104]', () => {
+		const harness = toastHarness();
+		harness.add('a', { title: 'a', timeout: brnMs(100) });
+		harness.pause();
+		harness.close('a');
+		harness.add('b', { title: 'b', timeout: brnMs(100) });
+		harness.pause();
+		harness.advance(200);
+		expect(harness.ending('b')).toBe(false);
+	});
+
+	it('re-pauses timers after all toasts are closed and a new one is added [toast-105]', () => {
+		const harness = toastHarness();
+		harness.add('a', { title: 'a', timeout: brnMs(100) });
+		harness.add('b', { title: 'b', timeout: brnMs(100) });
+		harness.pause();
+		harness.close();
+		harness.add('c', { title: 'c', timeout: brnMs(100) });
+		harness.pause();
+		harness.advance(200);
+		expect(harness.ending('c')).toBe(false);
+	});
+
+	it('re-pauses timers after the last active toast closes while ending toasts remain [toast-106]', () => {
+		const harness = toastHarness();
+		harness.add('a', { title: 'a', timeout: brnMs(100) });
+		harness.add('b', { title: 'b', timeout: brnMs(100) });
+		harness.pause();
+		harness.close('b');
+		harness.close('a');
+		harness.add('c', { title: 'c', timeout: brnMs(100) });
+		harness.pause();
+		harness.advance(200);
+		expect(harness.ending('c')).toBe(false);
+	});
+
+	it('re-pauses timers after the last timed toast closes while untimed toasts remain [toast-107]', () => {
+		const harness = toastHarness();
+		harness.add('loading', { title: 'loading', type: 'loading' });
+		harness.add('timed', { title: 'timed', timeout: brnMs(100) });
+		harness.pause();
+		harness.close('timed');
+		harness.add('c', { title: 'c', timeout: brnMs(100) });
+		harness.pause();
+		harness.advance(200);
+		expect(harness.ending('c')).toBe(false);
+	});
+
+	it('keeps a rescheduled timer paused while expanded, and runs it once collapsed [toast-108]', () => {
+		const harness = toastHarness();
+		harness.add('a', { title: 'a', timeout: brnMs(100) });
+		harness.pause();
+		harness.update('a', { timeout: brnMs(100) });
+		harness.advance(200);
+		expect(harness.ending('a')).toBe(false);
+		harness.resume();
+		harness.advance(100);
+		expect(harness.ending('a')).toBe(true);
+	});
+
+	it('does not extend the remaining time across repeated pause/resume cycles [toast-109]', () => {
+		const harness = toastHarness();
+		harness.add('a', { title: 'a', timeout: brnMs(5000) });
+		[0, 1].forEach(() => {
+			harness.advance(1000);
+			harness.pause();
+			harness.advance(1000);
+			harness.resume();
+		});
+		harness.advance(2999);
+		expect(harness.ending('a')).toBe(false);
+		harness.advance(2);
+		expect(harness.ending('a')).toBe(true);
+	});
+
+	it('restarts the full delay when the clock jumped past the timeout before pausing [toast-110]', () => {
+		const harness = toastHarness();
+		harness.add('a', { title: 'a', timeout: brnMs(5000) });
+		harness.jump(60_000);
+		harness.pause();
+		harness.resume();
+		harness.advance(4999);
+		expect(harness.ending('a')).toBe(false);
+		harness.advance(1);
+		expect(harness.ending('a')).toBe(true);
+	});
+
+	it('re-pauses timers after the last timed toast becomes untimed [toast-111]', () => {
+		const harness = toastHarness();
+		harness.add('a', { title: 'a', timeout: brnMs(100) });
+		harness.pause();
+		harness.update('a', { timeout: brnMs(0) });
+		harness.add('b', { title: 'b', timeout: brnMs(100) });
+		harness.pause();
+		harness.advance(200);
+		expect(harness.ending('b')).toBe(false);
+	});
+
+	it('accumulates active time across hover cycles so the toast still dismisses [toast-113]', () => {
+		const harness = toastHarness();
+		harness.add('a', { title: 'a', timeout: brnMs(100) });
+		harness.advance(40);
+		harness.pause();
+		expect(harness.ending('a')).toBe(false);
+		harness.resume();
+		harness.advance(40);
+		harness.pause();
+		expect(harness.ending('a')).toBe(false);
+		harness.resume();
+		harness.advance(40);
+		expect(harness.ending('a')).toBe(true);
+	});
+
+	it('pauses on window blur and on focus inside the viewport, and resumes when both end', () => {
+		const harness = toastHarness();
+		harness.add('a', { timeout: brnMs(100) });
+		harness.send({ type: 'window-blurred', at: brnMs(harness.now()) });
+		harness.advance(200);
+		expect(harness.ending('a')).toBe(false);
+		harness.send({ type: 'viewport-focus-entered', at: brnMs(harness.now()) });
+		harness.send({ type: 'window-focused', at: brnMs(harness.now()) });
+		harness.advance(200);
+		expect(harness.ending('a')).toBe(false);
+		harness.send({ type: 'viewport-focus-left', at: brnMs(harness.now()) });
+		harness.advance(99);
+		expect(harness.ending('a')).toBe(false);
+		harness.advance(1);
+		expect(harness.ending('a')).toBe(true);
+	});
+
+	it('does not start a timer for a loading toast, and starts one when it settles', () => {
+		const harness = toastHarness({ timeout: 5000 });
+		harness.add('p', { type: 'loading' });
+		harness.advance(10_000);
+		expect(harness.ending('p')).toBe(false);
+		harness.send({ type: 'promise-settled', id: 'p', outcome: 'error', changes: {}, at: brnMs(harness.now()) });
+		harness.advance(4999);
+		expect(harness.ending('p')).toBe(false);
+		harness.advance(1);
+		expect(harness.ending('p')).toBe(true);
+	});
+});
+
+describe('BrnToast promise settlement', () => {
+	it('does not inherit a loading timeout when the settled options do not specify one', () => {
+		const harness = toastHarness({ timeout: 1000 });
+		harness.add('p', { type: 'loading', timeout: brnMs(20_000) });
+		harness.send({ type: 'promise-settled', id: 'p', outcome: 'success', changes: {}, at: brnMs(harness.now()) });
+		expect(harness.toast('p')?.content.timeout).toBe(null);
+		harness.advance(999);
+		expect(harness.ending('p')).toBe(false);
+		harness.advance(1);
+		expect(harness.ending('p')).toBe(true);
+	});
+});
