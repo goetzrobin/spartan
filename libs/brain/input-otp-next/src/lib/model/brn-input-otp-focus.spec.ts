@@ -1,5 +1,4 @@
 import type { BrnInputOtpContext, BrnInputOtpEvent, BrnInputOtpState } from './brn-input-otp-model';
-import { brnInitialInputOtpState } from './brn-input-otp-model';
 import { nextBrnInputOtpState } from './brn-input-otp-steps';
 
 const context: BrnInputOtpContext = {
@@ -26,7 +25,17 @@ function run(events: readonly BrnInputOtpEvent<string, string>[], start: BrnInpu
 }
 
 describe('input otp focus moves', () => {
-	const start: BrnInputOtpState<string> = { ...brnInitialInputOtpState<string>(), slots: ['s0', 's1', 's2', 's3'] };
+	const start: BrnInputOtpState<string> = {
+		kind: 'idle',
+		slots: ['s0', 's1', 's2', 's3'],
+		focus: { kind: 'blurred' },
+		composition: { kind: 'none' },
+		pending: { kind: 'none' },
+		refocus: { kind: 'none' },
+		hiddenInput: { kind: 'collapsed' },
+		hovered: false,
+		pressed: false,
+	};
 
 	it('selects nothing when the focus it commanded arrives after focus left again', () => {
 		const typed = run(
