@@ -1,4 +1,4 @@
-import { HlmDrawer, HlmDrawerPortal, HlmDrawerTrigger } from './lib/hlm-drawer';
+import { HlmDrawer, HlmDrawerPortal, HlmDrawerSwipeArea, HlmDrawerTrigger } from './lib/hlm-drawer';
 import { HlmDrawerContent, HlmDrawerOverlay, HlmDrawerPopup, HlmDrawerSwipeHandle } from './lib/hlm-drawer-content';
 import {
 	HlmDrawerClose,
@@ -15,6 +15,7 @@ export * from './lib/hlm-drawer-parts';
 export const HlmDrawerImports = [
 	HlmDrawer,
 	HlmDrawerTrigger,
+	HlmDrawerSwipeArea,
 	HlmDrawerPortal,
 	HlmDrawerContent,
 	HlmDrawerOverlay,

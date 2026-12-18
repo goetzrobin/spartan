@@ -5,6 +5,7 @@ import {
 	brnDrawerFrontmostHeight,
 	brnDrawerNestedOpenCount,
 	brnDrawerNestedPresent,
+	brnDrawerNestedReport,
 	brnDrawerNestedSwiping,
 	brnInitialDrawerNestingState,
 	nextBrnDrawerNestingState,
@@ -37,28 +38,28 @@ const columns: Record<Column, BrnDrawerNestingEvent<Child>> = {
 
 const table: Record<Row, Record<Column, string>> = {
 	'tracking/none': {
-		'nested-drawer-opened/a': 'open:a',
-		'nested-drawer-opened/b': 'open:b',
-		'nested-drawer-closed/a': '',
-		'nested-drawer-closed/b': '',
-		'nested-drawer-hidden/a': '',
-		'nested-drawer-hidden/b': '',
+		'nested-drawer-opened/a': 'open:a | nested-drawer-present',
+		'nested-drawer-opened/b': 'open:b | nested-drawer-present',
+		'nested-drawer-closed/a': ' | ',
+		'nested-drawer-closed/b': ' | ',
+		'nested-drawer-hidden/a': ' | ',
+		'nested-drawer-hidden/b': ' | ',
 	},
 	'tracking/a-open': {
-		'nested-drawer-opened/a': 'open:a',
-		'nested-drawer-opened/b': 'open:a open:b',
-		'nested-drawer-closed/a': 'closing:a',
-		'nested-drawer-closed/b': 'open:a',
-		'nested-drawer-hidden/a': '',
-		'nested-drawer-hidden/b': 'open:a',
+		'nested-drawer-opened/a': 'open:a | ',
+		'nested-drawer-opened/b': 'open:a open:b | ',
+		'nested-drawer-closed/a': 'closing:a | ',
+		'nested-drawer-closed/b': 'open:a | ',
+		'nested-drawer-hidden/a': ' | nested-drawer-absent',
+		'nested-drawer-hidden/b': 'open:a | ',
 	},
 	'tracking/a-closing': {
-		'nested-drawer-opened/a': 'open:a',
-		'nested-drawer-opened/b': 'closing:a open:b',
-		'nested-drawer-closed/a': 'closing:a',
-		'nested-drawer-closed/b': 'closing:a',
-		'nested-drawer-hidden/a': '',
-		'nested-drawer-hidden/b': 'closing:a',
+		'nested-drawer-opened/a': 'open:a | ',
+		'nested-drawer-opened/b': 'closing:a open:b | ',
+		'nested-drawer-closed/a': 'closing:a | ',
+		'nested-drawer-closed/b': 'closing:a | ',
+		'nested-drawer-hidden/a': ' | nested-drawer-absent',
+		'nested-drawer-hidden/b': 'closing:a | ',
 	},
 };
 
@@ -73,8 +74,8 @@ describe('BrnDrawer nesting transition table', () => {
 
 	it.each(pairs)('%s + %s has the decided outcome', (row, column) => {
 		const step = nextBrnDrawerNestingState(rows[row], columns[column]);
-		expect(described(step.state)).toBe(table[row][column]);
-		expect(step.commands).toEqual([]);
+		const commands = step.commands.map((command) => command.type).join(' ');
+		expect(`${described(step.state)} | ${commands}`).toBe(table[row][column]);
 	});
 
 	it('lists every state kind as a row and every event type as a column', () => {
@@ -121,9 +122,34 @@ describe('BrnDrawer nesting transition table', () => {
 	});
 
 	it('reports a nested swipe only from an open nested drawer', () => {
-		expect(brnDrawerNestedSwiping(rows['tracking/a-open'], () => true)).toBe(true);
-		expect(brnDrawerNestedSwiping(rows['tracking/a-open'], () => false)).toBe(false);
-		expect(brnDrawerNestedSwiping(rows['tracking/a-closing'], () => true)).toBe(false);
+		expect(
+			brnDrawerNestedSwiping(
+				rows['tracking/a-open'],
+				() => true,
+				() => false,
+			),
+		).toBe(true);
+		expect(
+			brnDrawerNestedSwiping(
+				rows['tracking/a-open'],
+				() => false,
+				() => true,
+			),
+		).toBe(true);
+		expect(
+			brnDrawerNestedSwiping(
+				rows['tracking/a-open'],
+				() => false,
+				() => false,
+			),
+		).toBe(false);
+		expect(
+			brnDrawerNestedSwiping(
+				rows['tracking/a-closing'],
+				() => true,
+				() => true,
+			),
+		).toBe(false);
 	});
 
 	it('releases closed drawers once they are removed [drw-51]', () => {
@@ -138,5 +164,18 @@ describe('BrnDrawer nesting transition table', () => {
 			brnInitialDrawerNestingState<Child>(),
 		);
 		expect(state.present.map((entry) => entry.child)).toEqual(['b']);
+	});
+
+	it('binds a nested report to the one child it was attached for', () => {
+		const sent: BrnDrawerNestingEvent<Child>[] = [];
+		const report = brnDrawerNestedReport<Child>('a', (event) => sent.push(event));
+		report.opened();
+		report.closed();
+		report.hidden();
+		expect(sent).toEqual([
+			{ type: 'nested-drawer-opened', child: 'a' },
+			{ type: 'nested-drawer-closed', child: 'a' },
+			{ type: 'nested-drawer-hidden', child: 'a' },
+		]);
 	});
 });

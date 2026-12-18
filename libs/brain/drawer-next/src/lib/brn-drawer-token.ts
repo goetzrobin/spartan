@@ -2,11 +2,13 @@ import { InjectionToken, type OutputEmitterRef, type Signal, inject } from '@ang
 import type { BrnPx } from '@spartan-ng/brain/core';
 import type { BrnPopoverChangeDetails } from '@spartan-ng/brain/popover-next';
 import type { BrnDrawerPoint } from './model/brn-drawer-gesture';
-import type { BrnDrawerSwipeCloseAnswer, BrnDrawerSwipeDirection } from './model/brn-drawer-model';
-import type { BrnDrawerNestingEvent } from './model/brn-drawer-nesting';
+import type { BrnDrawerState, BrnDrawerSwipeCloseAnswer, BrnDrawerSwipeDirection } from './model/brn-drawer-model';
+import type { BrnDrawerNestedReport } from './model/brn-drawer-nesting';
 import type { BrnDrawerProgramEvent } from './model/brn-drawer-program';
 import type { BrnDrawerVisual } from './model/brn-drawer-provider';
 import type { BrnDrawerSnapPoint } from './model/brn-drawer-snap-points';
+import type { BrnDrawerSwipeAreaEvent } from './model/brn-drawer-swipe-area';
+import type { BrnDrawerSwipeAreaVisual } from './model/brn-drawer-swipe-area-derived';
 
 export type BrnDrawerSnapPointChangeReason = BrnPopoverChangeDetails['reason'];
 
@@ -26,6 +28,7 @@ export interface BrnDrawerRunTarget {
 }
 
 export interface BrnDrawerRootRef {
+	readonly state: Signal<BrnDrawerState>;
 	readonly swipeDirection: Signal<BrnDrawerSwipeDirection>;
 	readonly activeSnapPoint: Signal<BrnDrawerSnapPoint | null>;
 	readonly swiping: Signal<boolean>;
@@ -42,11 +45,14 @@ export interface BrnDrawerRootRef {
 	readonly popupHeight: Signal<number>;
 	readonly frontmostHeight: Signal<number>;
 	readonly visual: Signal<BrnDrawerVisual>;
+	readonly areaSwiping: Signal<boolean>;
+	readonly areaVisual: Signal<BrnDrawerSwipeAreaVisual | null>;
 	send(event: BrnDrawerProgramEvent): void;
-	nestedDrawerChanged(event: BrnDrawerNestingEvent<BrnDrawerRootRef>): void;
+	sendSwipeArea(event: BrnDrawerSwipeAreaEvent): void;
+	attachNestedDrawer(child: BrnDrawerRootRef): BrnDrawerNestedReport;
 }
 
-export type BrnDrawerPart = 'Viewport' | 'Backdrop' | 'Popup' | 'Content';
+export type BrnDrawerPart = 'Viewport' | 'Backdrop' | 'Popup' | 'Content' | 'SwipeArea';
 
 export const BRN_DRAWER_ROOT = new InjectionToken<BrnDrawerRootRef>('BrnDrawer');
 

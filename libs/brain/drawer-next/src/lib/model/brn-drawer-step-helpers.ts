@@ -5,6 +5,7 @@ import type {
 	BrnDrawerCommand,
 	BrnDrawerContext,
 	BrnDrawerEvent,
+	BrnDrawerHeightMode,
 	BrnDrawerLive,
 	BrnDrawerPointerSample,
 	BrnDrawerShared,
@@ -29,11 +30,11 @@ export function unchanged(state: BrnDrawerState): BrnDrawerStep {
 }
 
 export function shared(live: BrnDrawerLive): BrnDrawerShared {
-	return { layout: live.layout, snap: live.snap };
+	return { layout: live.layout, height: live.height, snap: live.snap };
 }
 
 export function rest(live: BrnDrawerLive, snap: BrnDrawerSnapSelection = live.snap): BrnDrawerLive {
-	return { kind: 'resting', layout: live.layout, snap };
+	return { kind: 'resting', layout: live.layout, height: live.height, snap };
 }
 
 export function choose(snap: BrnDrawerSnapSelection, value: BrnDrawerSnapPoint | null): BrnDrawerSnapSelection {
@@ -86,11 +87,47 @@ function captured(source: BrnDrawerSwipeSource): readonly BrnDrawerCommand[] {
 export function remeasured(
 	live: BrnDrawerLive,
 	event: Extract<BrnDrawerEvent, { readonly type: 'measured' }>,
-	context: BrnDrawerContext,
 ): BrnDrawerStep {
-	const kept = context.nestedDrawerPresent && live.layout.popupHeight > 0;
-	const layout = kept ? { ...event.layout, popupHeight: live.layout.popupHeight } : event.layout;
-	return { state: { ...live, layout }, commands: [] };
+	switch (live.height.kind) {
+		case 'measured': {
+			return { state: { ...live, layout: event.layout }, commands: [] };
+		}
+		case 'pin-pending': {
+			const height: BrnDrawerHeightMode = event.layout.popupHeight > 0 ? { kind: 'pinned' } : { kind: 'pin-pending' };
+			return { state: { ...live, layout: event.layout, height }, commands: [] };
+		}
+		case 'pinned': {
+			return {
+				state: { ...live, layout: { ...event.layout, popupHeight: live.layout.popupHeight } },
+				commands: [],
+			};
+		}
+	}
+}
+
+export function nestedPresent(live: BrnDrawerLive): BrnDrawerStep {
+	switch (live.height.kind) {
+		case 'measured': {
+			const height: BrnDrawerHeightMode = live.layout.popupHeight > 0 ? { kind: 'pinned' } : { kind: 'pin-pending' };
+			return { state: { ...live, height }, commands: [] };
+		}
+		case 'pin-pending':
+		case 'pinned': {
+			return unchanged(live);
+		}
+	}
+}
+
+export function nestedAbsent(live: BrnDrawerLive): BrnDrawerStep {
+	switch (live.height.kind) {
+		case 'measured': {
+			return unchanged(live);
+		}
+		case 'pin-pending':
+		case 'pinned': {
+			return { state: { ...live, height: { kind: 'measured' } }, commands: [] };
+		}
+	}
 }
 
 export function reselected(
@@ -136,6 +173,7 @@ export function dismissedFrom(state: Dismissing | Awaiting, context: BrnDrawerCo
 		state: {
 			kind: 'dismissed',
 			layout: state.layout,
+			height: state.height,
 			snap: listed ? choose(state.snap, context.defaultSnapPoint) : state.snap,
 			offset: state.offset,
 			scalar: state.scalar,

@@ -26,7 +26,6 @@ const plain: BrnDrawerContext = {
 	defaultSnapPoint: null,
 	snapToSequentialPoints: false,
 	swipeEnabled: true,
-	nestedDrawerPresent: false,
 };
 
 const snapping: BrnDrawerContext = { ...plain, snapPoints: [0.5, 1], defaultSnapPoint: 0.5 };
@@ -113,6 +112,8 @@ type Column =
 	| 'closed'
 	| 'opened'
 	| 'hidden'
+	| 'nested-drawer-present'
+	| 'nested-drawer-absent'
 	| 'destroyed';
 
 const columns: Record<Column, BrnDrawerEvent> = {
@@ -138,6 +139,8 @@ const columns: Record<Column, BrnDrawerEvent> = {
 	closed: { type: 'closed', reason: 'escape-key' },
 	opened: { type: 'opened' },
 	hidden: { type: 'hidden' },
+	'nested-drawer-present': { type: 'nested-drawer-present' },
+	'nested-drawer-absent': { type: 'nested-drawer-absent' },
 	destroyed: { type: 'destroyed' },
 };
 
@@ -161,6 +164,8 @@ const table: Record<Row, Record<Column, string>> = {
 		closed: 'resting | emit-snap-point-change',
 		opened: 'resting | ',
 		hidden: 'resting | ',
+		'nested-drawer-present': 'resting | ',
+		'nested-drawer-absent': 'resting | ',
 		destroyed: 'destroyed | ',
 	},
 	pressed: {
@@ -182,6 +187,8 @@ const table: Record<Row, Record<Column, string>> = {
 		closed: 'resting | release-pointer emit-snap-point-change',
 		opened: 'pressed | ',
 		hidden: 'pressed | ',
+		'nested-drawer-present': 'pressed | ',
+		'nested-drawer-absent': 'pressed | ',
 		destroyed: 'destroyed | release-pointer',
 	},
 	swiping: {
@@ -203,6 +210,8 @@ const table: Record<Row, Record<Column, string>> = {
 		closed: 'resting | release-pointer emit-snap-point-change',
 		opened: 'swiping | ',
 		hidden: 'swiping | ',
+		'nested-drawer-present': 'swiping | ',
+		'nested-drawer-absent': 'swiping | ',
 		destroyed: 'destroyed | release-pointer',
 	},
 	dismissing: {
@@ -224,6 +233,8 @@ const table: Record<Row, Record<Column, string>> = {
 		closed: 'dismissed | emit-snap-point-change',
 		opened: 'dismissing | ',
 		hidden: 'dismissing | ',
+		'nested-drawer-present': 'dismissing | ',
+		'nested-drawer-absent': 'dismissing | ',
 		destroyed: 'destroyed | ',
 	},
 	'awaiting-close': {
@@ -245,6 +256,8 @@ const table: Record<Row, Record<Column, string>> = {
 		closed: 'dismissed | emit-snap-point-change',
 		opened: 'resting | emit-snap-point-change',
 		hidden: 'resting | emit-snap-point-change',
+		'nested-drawer-present': 'awaiting-close | ',
+		'nested-drawer-absent': 'awaiting-close | ',
 		destroyed: 'destroyed | ',
 	},
 	dismissed: {
@@ -266,6 +279,8 @@ const table: Record<Row, Record<Column, string>> = {
 		closed: 'dismissed | ',
 		opened: 'resting | ',
 		hidden: 'resting | ',
+		'nested-drawer-present': 'dismissed | ',
+		'nested-drawer-absent': 'dismissed | ',
 		destroyed: 'destroyed | ',
 	},
 	destroyed: {
@@ -287,6 +302,8 @@ const table: Record<Row, Record<Column, string>> = {
 		closed: 'destroyed | ',
 		opened: 'destroyed | ',
 		hidden: 'destroyed | ',
+		'nested-drawer-present': 'destroyed | ',
+		'nested-drawer-absent': 'destroyed | ',
 		destroyed: 'destroyed | ',
 	},
 };
@@ -313,6 +330,8 @@ describe('BrnDrawer transition table', () => {
 				'destroyed',
 				'hidden',
 				'measured',
+				'nested-drawer-absent',
+				'nested-drawer-present',
 				'opened',
 				'snap-point-input',
 				'snap-point-requested',

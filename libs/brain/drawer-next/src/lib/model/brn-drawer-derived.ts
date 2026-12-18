@@ -116,6 +116,21 @@ export function brnDrawerPopupHeight(state: BrnDrawerState): number {
 	return state.kind === 'destroyed' ? 0 : state.layout.popupHeight;
 }
 
-export function brnDrawerMeasuredHeight(popupHeight: number, nestedPresent: boolean, ending: boolean): number | null {
-	return popupHeight > 0 && (nestedPresent || ending) ? popupHeight : null;
+export function brnDrawerMeasuredHeight(state: BrnDrawerState, ending: boolean): number | null {
+	if (state.kind === 'destroyed' || state.layout.popupHeight <= 0) {
+		return null;
+	}
+	switch (state.height.kind) {
+		case 'measured': {
+			return ending ? state.layout.popupHeight : null;
+		}
+		case 'pin-pending':
+		case 'pinned': {
+			return state.layout.popupHeight;
+		}
+	}
+}
+
+export function brnDrawerSwipingWithProgress(state: BrnDrawerState, context: BrnDrawerContext): boolean {
+	return brnDrawerSwiping(state) && brnDrawerSwipeProgress(state, context) > 0;
 }

@@ -343,7 +343,12 @@
 		"drawer-next": {
 			"source": "apps/ui-stories/stories/drawer-next.stories.ts",
 			"title": "drawer-next",
-			"pages": ["drawer-next--default", "drawer-next--directions", "drawer-next--snap-points"],
+			"pages": [
+				"drawer-next--default",
+				"drawer-next--directions",
+				"drawer-next--snap-points",
+				"drawer-next--swipe-area"
+			],
 			"skipped": []
 		},
 		"dropdown-menu": {
@@ -1024,5 +1029,5 @@
 			"skipped": []
 		}
 	},
-	"totals": { "files": 99, "pages": 472, "skippedStories": 0, "skippedFiles": 0 }
+	"totals": { "files": 99, "pages": 473, "skippedStories": 0, "skippedFiles": 0 }
 }

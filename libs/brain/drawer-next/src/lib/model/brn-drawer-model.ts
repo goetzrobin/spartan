@@ -19,8 +19,12 @@ export type BrnDrawerSnapSelection =
 export type BrnDrawerSnapInput =
 	{ readonly kind: 'unset' } | { readonly kind: 'set'; readonly value: BrnDrawerSnapPoint | null };
 
+export type BrnDrawerHeightMode =
+	{ readonly kind: 'measured' } | { readonly kind: 'pin-pending' } | { readonly kind: 'pinned' };
+
 export interface BrnDrawerShared {
 	readonly layout: BrnDrawerLayout;
+	readonly height: BrnDrawerHeightMode;
 	readonly snap: BrnDrawerSnapSelection;
 }
 
@@ -61,7 +65,6 @@ export interface BrnDrawerContext {
 	readonly defaultSnapPoint: BrnDrawerSnapPoint | null;
 	readonly snapToSequentialPoints: boolean;
 	readonly swipeEnabled: boolean;
-	readonly nestedDrawerPresent: boolean;
 }
 
 export type BrnDrawerSwipeSource =
@@ -131,6 +134,8 @@ export type BrnDrawerEvent =
 	| { readonly type: 'closed'; readonly reason: BrnDrawerChangeReason }
 	| { readonly type: 'opened' }
 	| { readonly type: 'hidden' }
+	| { readonly type: 'nested-drawer-present' }
+	| { readonly type: 'nested-drawer-absent' }
 	| { readonly type: 'destroyed' };
 
 export type BrnDrawerOutsideEvent = never;
@@ -165,6 +170,7 @@ export function brnInitialDrawerState(input: BrnDrawerSnapInput, context: BrnDra
 	return {
 		kind: 'resting',
 		layout: BRN_DRAWER_UNMEASURED,
+		height: { kind: 'measured' },
 		snap:
 			input.kind === 'set'
 				? { kind: 'controlled', value: input.value }

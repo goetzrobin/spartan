@@ -57,6 +57,8 @@ describe('BrnScrollAreaCorner', () => {
 				width: style.getPropertyValue('--scroll-area-corner-width'),
 				height: style.getPropertyValue('--scroll-area-corner-height'),
 			}).toEqual({ width: '10px', height: '10px' });
+			const box = corner.getBoundingClientRect();
+			expect({ width: box.width, height: box.height }).toEqual({ width: 10, height: 10 });
 		});
 	});
 });
