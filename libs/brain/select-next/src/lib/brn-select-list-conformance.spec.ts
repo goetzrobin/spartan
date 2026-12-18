@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { userEvent } from 'vitest/browser';
 import { BrnSelectImports } from '../index';
-import { centre, find, get, pointer, settle, until } from './brn-select-testing.test';
+import { find, get, settle, until } from './brn-select-testing.test';
 
 const ITEMS = Array.from({ length: 12 }, (_, index) => `Item ${index}`);
 
@@ -26,7 +26,7 @@ const ITEMS = Array.from({ length: 12 }, (_, index) => `Item ${index}`);
 				}
 			</div>
 		</div>
-		<button data-testid="after">after</button>
+		<button data-testid="after" style="position: fixed; top: 300px; left: 200px">after</button>
 	`,
 })
 class ListHost {
@@ -119,13 +119,13 @@ describe('popupListConformanceTests: select', () => {
 			await expectFocusOnItem(fixture, 2);
 		});
 
-		it('clears the highlight when the pointer leaves the list without leaving focus on an item', async () => {
+		it('clears the highlight when the pointer leaves the list without leaving focus on an item [sel-460]', async () => {
 			const fixture = render();
 			await openWithMouse(fixture);
 			await userEvent.hover(options()[1] as HTMLElement);
 			await expectHighlight(fixture, 1);
 
-			pointer('pointerleave', options()[1] as HTMLElement, centre(get('after')), get('after'));
+			await userEvent.hover(get('after'), { force: true });
 
 			await expectHighlight(fixture, -1);
 			await until(fixture, () => {
@@ -159,6 +159,64 @@ describe('popupListConformanceTests: select', () => {
 
 			await waitForClosed(fixture);
 			expect(fixture.componentInstance.changes).toEqual([ITEMS[6]]);
+		});
+
+		it('keeps the highlight when a touch scroll starts on the highlighted item [sel-464]', async () => {
+			const fixture = render();
+			await openWithMouse(fixture);
+			await userEvent.hover(options()[2] as HTMLElement);
+			await expectHighlight(fixture, 2);
+
+			const touched = options()[2] as HTMLElement;
+			touched.dispatchEvent(new PointerEvent('pointerdown', { pointerType: 'touch', bubbles: true }));
+			touched.dispatchEvent(new PointerEvent('pointercancel', { pointerType: 'touch', bubbles: true }));
+			touched.dispatchEvent(new PointerEvent('pointerleave', { pointerType: 'touch', relatedTarget: get('after') }));
+			await settle(fixture);
+
+			expect(highlightedIndex()).toBe(2);
+		});
+
+		it('keeps the highlight when the pointer moves straight onto content inside another item [sel-465]', async () => {
+			const fixture = render();
+			await openWithMouse(fixture);
+			await userEvent.hover(options()[1] as HTMLElement);
+			await expectHighlight(fixture, 1);
+
+			const nextItemContent = options()[2]?.firstElementChild;
+			expect(nextItemContent).toBeInstanceOf(HTMLElement);
+			(options()[1] as HTMLElement).dispatchEvent(
+				new PointerEvent('pointerleave', { pointerType: 'mouse', relatedTarget: nextItemContent }),
+			);
+			await settle(fixture);
+
+			expect(highlightedIndex()).toBe(1);
+		});
+
+		it('clears the highlight when the pointer leaves an item to outside the document [sel-466]', async () => {
+			const fixture = render();
+			await openWithMouse(fixture);
+			await userEvent.hover(options()[1] as HTMLElement);
+			await expectHighlight(fixture, 1);
+
+			(options()[1] as HTMLElement).dispatchEvent(
+				new PointerEvent('pointerleave', { pointerType: 'mouse', relatedTarget: null }),
+			);
+			await settle(fixture);
+
+			expect(highlightedIndex()).toBe(-1);
+		});
+
+		it('keeps the keyboard highlight while the list scrolls under a resting pointer [sel-469]', async () => {
+			const fixture = render();
+			await openWithMouse(fixture);
+			await userEvent.hover(options()[1] as HTMLElement);
+			await expectHighlight(fixture, 1);
+
+			for (let moved = 1; moved < 9; moved++) await userEvent.keyboard('{ArrowDown}');
+			await expectHighlight(fixture, 9);
+			await settle(fixture);
+
+			expect(highlightedIndex()).toBe(9);
 		});
 	});
 
