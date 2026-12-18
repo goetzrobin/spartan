@@ -1594,8 +1594,8 @@ A family (`describe.for`, `it.each`) is one line.
 
 ### preventBaseUIHandler
 
-16. `menu-557` **prevents opening the menu with a mouse when `preventBaseUIHandler` is called in onMouseDown** (browser; gap)
-    Missing: no menu test for this yet.
+16. `menu-557` **prevents opening the menu with a mouse when `preventBaseUIHandler` is called in onMouseDown** (browser; covered)
+    brn-menu-open-reason.spec.ts: "does not open from a mouse click when the open is refused".
 17. `menu-558` **prevents opening the menu with keyboard when `preventBaseUIHandler` is called in onClick** (browser; covered)
     brn-menu-trigger-state.spec.ts: "does not open from the keyboard when a click handler refuses the open".
 
