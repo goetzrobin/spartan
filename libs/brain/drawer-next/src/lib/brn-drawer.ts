@@ -18,7 +18,6 @@ import { BRN_DRAWER_PROVIDER, type BrnDrawerVisualSource } from './brn-drawer-pr
 import { brnRunDrawerCommand } from './brn-drawer-runner';
 import {
 	BRN_DRAWER_ROOT,
-	type BrnDrawerNestedChange,
 	type BrnDrawerRootRef,
 	type BrnDrawerRunTarget,
 	type BrnDrawerSnapPointChangeDetails,
@@ -162,14 +161,14 @@ export class BrnDrawer implements OnChanges, OnInit, OnDestroy, BrnDrawerRootRef
 			announced: (announcement) => {
 				switch (announcement.type) {
 					case 'announce-opened': {
-						this._parent?.nestedDrawerChanged(this, 'opened');
-						this._provider?.drawerChanged(this, 'opened');
+						this._parent?.nestedDrawerChanged({ type: 'nested-drawer-opened', child: this });
+						this._provider?.drawerChanged({ type: 'nested-drawer-opened', child: this });
 						this.send({ type: 'opened' });
 						return;
 					}
 					case 'announce-closed': {
-						this._parent?.nestedDrawerChanged(this, 'closed');
-						this._provider?.drawerChanged(this, 'closed');
+						this._parent?.nestedDrawerChanged({ type: 'nested-drawer-closed', child: this });
+						this._provider?.drawerChanged({ type: 'nested-drawer-closed', child: this });
 						this.send({ type: 'closed', reason: this._popover.api.reason() ?? 'none' });
 						return;
 					}
@@ -201,17 +200,8 @@ export class BrnDrawer implements OnChanges, OnInit, OnDestroy, BrnDrawerRootRef
 		this._program.send(event);
 	}
 
-	nestedDrawerChanged(child: BrnDrawerRootRef, change: BrnDrawerNestedChange): void {
-		switch (change) {
-			case 'opened': {
-				this._nesting.send({ type: 'nested-drawer-opened', child });
-				return;
-			}
-			case 'closed': {
-				this._nesting.send({ type: 'nested-drawer-closed', child });
-				return;
-			}
-		}
+	nestedDrawerChanged(event: BrnDrawerNestingEvent<BrnDrawerRootRef>): void {
+		this._nesting.send(event);
 	}
 
 	setSnapPoint(value: BrnDrawerSnapPoint | null): void {

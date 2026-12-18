@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { BrnAlertDialogImports } from '@spartan-ng/brain/alert-dialog-next';
 import { BrnDialogImports } from '@spartan-ng/brain/dialog-next';
@@ -47,6 +47,29 @@ import { need, settle } from './brn-drawer-testing.test';
 })
 class NestedHost {}
 
+@Component({
+	imports: [BrnDrawerImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div brnDrawer [open]="true" [modal]="false">
+			<div brnDrawerViewport *brnDrawerPortal>
+				<div brnDrawerPopup data-testid="parent-popup" style="position: fixed; top: 0; left: 0">
+					@if (childShown()) {
+						<div brnDrawer [open]="true" [modal]="false">
+							<div brnDrawerViewport *brnDrawerPortal>
+								<div brnDrawerPopup data-testid="child-popup" style="position: fixed; top: 40px; left: 0">Child</div>
+							</div>
+						</div>
+					}
+				</div>
+			</div>
+		</div>
+	`,
+})
+class RemovedChildHost {
+	public readonly childShown = signal(true);
+}
+
 async function nestedCountsWhileOpening(trigger: string, popup: string): Promise<string[]> {
 	const fixture = TestBed.createComponent(NestedHost);
 	await settle(fixture);
@@ -81,5 +104,19 @@ describe('BrnDrawer nested drawers, from Base UI DrawerPopup.test.tsx', () => {
 
 	it('does not treat alert dialogs inside nested drawers as nested drawers [drw-66]', async () => {
 		expect(await nestedCountsWhileOpening('open-alert-dialog', 'alert-dialog-popup')).not.toContain('2');
+	});
+
+	it('forgets a nested drawer that is destroyed while open', async () => {
+		const fixture = TestBed.createComponent(RemovedChildHost);
+		await settle(fixture);
+		const parentPopup = need('parent-popup');
+		expect(parentPopup.style.getPropertyValue('--nested-drawers')).toBe('1');
+		expect(parentPopup).toHaveAttribute('data-nested-drawer-open', '');
+
+		fixture.componentInstance.childShown.set(false);
+		await settle(fixture);
+
+		expect(parentPopup.style.getPropertyValue('--nested-drawers')).toBe('0');
+		expect(parentPopup).not.toHaveAttribute('data-nested-drawer-open');
 	});
 });

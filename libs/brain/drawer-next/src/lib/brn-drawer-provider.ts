@@ -12,12 +12,10 @@ export interface BrnDrawerVisualSource {
 	readonly visual: Signal<BrnDrawerVisual>;
 }
 
-export type BrnDrawerOpenChange = 'opened' | 'closed';
-
 export interface BrnDrawerProviderRef {
 	readonly active: Signal<boolean>;
 	readonly visual: Signal<BrnDrawerVisual>;
-	drawerChanged(drawer: BrnDrawerVisualSource, change: BrnDrawerOpenChange): void;
+	drawerChanged(event: BrnDrawerNestingEvent<BrnDrawerVisualSource>): void;
 }
 
 export const BRN_DRAWER_PROVIDER = new InjectionToken<BrnDrawerProviderRef>('BrnDrawerProvider');
@@ -44,17 +42,8 @@ export class BrnDrawerProvider implements BrnDrawerProviderRef {
 		brnDrawerCombinedVisual(this._open.state().open.map((drawer) => drawer.visual())),
 	);
 
-	drawerChanged(drawer: BrnDrawerVisualSource, change: BrnDrawerOpenChange): void {
-		switch (change) {
-			case 'opened': {
-				this._open.send({ type: 'nested-drawer-opened', child: drawer });
-				return;
-			}
-			case 'closed': {
-				this._open.send({ type: 'nested-drawer-closed', child: drawer });
-				return;
-			}
-		}
+	drawerChanged(event: BrnDrawerNestingEvent<BrnDrawerVisualSource>): void {
+		this._open.send(event);
 	}
 }
 
