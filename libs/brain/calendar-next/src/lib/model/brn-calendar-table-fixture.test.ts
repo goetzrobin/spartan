@@ -1,5 +1,6 @@
 import type { BrnCalendarDates } from './brn-calendar-dates';
 import type { BrnCalendarContext, BrnCalendarEvent, BrnCalendarState } from './brn-calendar-model';
+import type { BrnCalendarSelection } from './brn-calendar-selection';
 import { nextBrnCalendarState } from './brn-calendar-steps';
 
 export function day(iso: string): Date {
@@ -77,6 +78,14 @@ function key(
 const press = { type: 'day-pressed', date: day('2026-05-20'), cause: 'click' } as const;
 const picked = { mode: 'single', value: day('2026-05-20'), required: false } as const;
 
+function many(value: readonly Date[]): Extract<BrnCalendarSelection<Date>, { mode: 'multiple' }> {
+	return { mode: 'multiple', value, min: 0, max: null };
+}
+
+function range(start: Date | null, end: Date | null): BrnCalendarSelection<Date> {
+	return { mode: 'range', value: { start, end } };
+}
+
 export const BRN_CALENDAR_TABLE_COLUMNS = {
 	'day-focused': { event: { type: 'day-focused', date: day('2026-05-20') }, context: {} },
 	'day-focused/same': { event: { type: 'day-focused', date: day('2026-05-15') }, context: {} },
@@ -110,6 +119,21 @@ export const BRN_CALENDAR_TABLE_COLUMNS = {
 	'day-pressed/read-only': { event: press, context: { readOnly: true } },
 	'day-pressed/selected': { event: press, context: { selection: picked } },
 	'day-pressed/required': { event: press, context: { selection: { ...picked, required: true } } },
+	'day-pressed/multiple': { event: press, context: { selection: many([day('2026-05-15')]) } },
+	'day-pressed/multiple-remove': {
+		event: press,
+		context: { selection: many([day('2026-05-15'), day('2026-05-20')]) },
+	},
+	'day-pressed/multiple-max': { event: press, context: { selection: { ...many([day('2026-05-15')]), max: 1 } } },
+	'day-pressed/multiple-min': { event: press, context: { selection: { ...many([day('2026-05-20')]), min: 1 } } },
+	'day-pressed/range-start': { event: press, context: { selection: range(null, null) } },
+	'day-pressed/range-end': { event: press, context: { selection: range(day('2026-05-15'), null) } },
+	'day-pressed/range-before': { event: press, context: { selection: range(day('2026-05-25'), null) } },
+	'day-pressed/range-same': { event: press, context: { selection: range(day('2026-05-20'), null) } },
+	'day-pressed/range-restart': {
+		event: press,
+		context: { selection: range(day('2026-05-15'), day('2026-05-25')) },
+	},
 	'previous-month-pressed': { event: { type: 'previous-month-pressed' }, context: {} },
 	'previous-month-pressed/blocked': { event: { type: 'previous-month-pressed' }, context: { min: day('2026-05-01') } },
 	'previous-month-pressed/disabled': { event: { type: 'previous-month-pressed' }, context: { disabled: true } },
