@@ -22557,6 +22557,184 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
       },
     },
   },
+  "toast-next": {
+    "brain": {
+      "BrnToastAction": {
+        "exportAs": "brnToastAction",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "button[brnToastAction]",
+      },
+      "BrnToastClose": {
+        "exportAs": "brnToastClose",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "button[brnToastClose]",
+      },
+      "BrnToastContent": {
+        "exportAs": "brnToastContent",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnToastContent],brn-toast-content",
+      },
+      "BrnToastDescription": {
+        "exportAs": "brnToastDescription",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnToastDescription],brn-toast-description",
+      },
+      "BrnToastPortal": {
+        "exportAs": "brnToastPortal",
+        "inputs": [
+          {
+            "name": "brnToastPortalContainer",
+            "required": false,
+            "type": "HTMLElement | null",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnToastPortal]",
+      },
+      "BrnToastProvider": {
+        "exportAs": "brnToastProvider",
+        "inputs": [
+          {
+            "name": "timeout",
+            "required": false,
+            "type": "unknown",
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "type": "unknown",
+          },
+          {
+            "name": "toastManager",
+            "required": false,
+            "type": "BrnToastManager<Data> | null",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnToastProvider],brn-toast-provider",
+      },
+      "BrnToastRoot": {
+        "exportAs": "brnToastRoot",
+        "inputs": [
+          {
+            "name": "toast",
+            "required": true,
+            "type": "BrnToastEntry<Data>",
+          },
+          {
+            "name": "swipeDirection",
+            "required": false,
+            "type": "BrnToastSwipeDirections",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnToastRoot],brn-toast-root",
+      },
+      "BrnToastTitle": {
+        "exportAs": "brnToastTitle",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnToastTitle],brn-toast-title",
+      },
+      "BrnToastViewport": {
+        "exportAs": "brnToastViewport",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnToastViewport],brn-toast-viewport",
+      },
+    },
+    "helm": {
+      "HlmToastAction": {
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "button[hlmToastAction]",
+      },
+      "HlmToastClose": {
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "button[hlmToastClose]",
+      },
+      "HlmToastContent": {
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmToastContent],hlm-toast-content",
+      },
+      "HlmToastDescription": {
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmToastDescription],hlm-toast-description",
+      },
+      "HlmToastRoot": {
+        "inputs": [
+          {
+            "name": "toast",
+            "required": true,
+            "type": "BrnToastEntry<Data>",
+          },
+          {
+            "name": "swipeDirection",
+            "required": false,
+            "type": "BrnToastSwipeDirections",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmToastRoot],hlm-toast-root",
+      },
+      "HlmToastTitle": {
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmToastTitle],hlm-toast-title",
+      },
+      "HlmToastViewport": {
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmToastViewport],hlm-toast-viewport",
+      },
+      "HlmToaster": {
+        "exportAs": "hlmToaster",
+        "inputs": [
+          {
+            "name": "timeout",
+            "required": false,
+            "type": "unknown",
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "type": "unknown",
+          },
+          {
+            "name": "toastManager",
+            "required": false,
+            "type": "BrnToastManager<Data> | null",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "hlm-toaster",
+      },
+    },
+  },
   "toggle": {
     "brain": {
       "BrnToggle": {
