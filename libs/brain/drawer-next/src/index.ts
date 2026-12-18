@@ -34,7 +34,6 @@ export {
 	BrnDrawerIndent,
 	BrnDrawerIndentBackground,
 	BrnDrawerProvider,
-	type BrnDrawerOpenChange,
 	type BrnDrawerProviderRef,
 	type BrnDrawerVisualSource,
 } from './lib/brn-drawer-provider';

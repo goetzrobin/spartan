@@ -101,3 +101,22 @@ export async function simulateTimedRightSwipe(
 		{ type: 'up', x: endX, y: 100, time: endTime },
 	]);
 }
+
+export function allowMotion(): () => void {
+	const guards = Array.from(document.head.querySelectorAll('style')).filter((style) =>
+		(style.textContent ?? '').includes('transition: none !important'),
+	);
+	for (const guard of guards) guard.disabled = true;
+	return () => {
+		for (const guard of guards) guard.disabled = false;
+	};
+}
+
+export function addStyles(css: string): () => void {
+	const style = document.createElement('style');
+	style.textContent = css;
+	document.head.appendChild(style);
+	return () => {
+		style.remove();
+	};
+}
