@@ -79,33 +79,54 @@ describe('menu handle transition table', () => {
 	});
 });
 
-type Opening = 'by-known-trigger' | 'by-unknown-trigger' | 'unowned/positioned' | 'unowned/nothing-to-position';
+type Opening =
+	| 'by-known-trigger'
+	| 'by-unknown-trigger'
+	| 'unowned/with-trigger'
+	| 'unowned/with-anchor'
+	| 'unowned/nothing-to-position'
+	| 'unowned/nothing-to-position/production'
+	| 'close';
+
+const unowned = { kind: 'unowned', triggerCount: 0, hasAnchor: false, devMode: true } as const;
 
 const openings: { readonly [Key in Opening]: BrnMenuHandleOpening } = {
 	'by-known-trigger': { kind: 'by-trigger', known: true },
 	'by-unknown-trigger': { kind: 'by-trigger', known: false },
-	'unowned/positioned': { kind: 'unowned', positioned: true },
-	'unowned/nothing-to-position': { kind: 'unowned', positioned: false },
+	'unowned/with-trigger': { ...unowned, triggerCount: 1 },
+	'unowned/with-anchor': { ...unowned, hasAnchor: true },
+	'unowned/nothing-to-position': unowned,
+	'unowned/nothing-to-position/production': { ...unowned, devMode: false },
+	close: { kind: 'close' },
 };
 
 const verdicts: { readonly [R in Row]: { readonly [O in Opening]: BrnMenuHandleVerdict } } = {
 	detached: {
 		'by-known-trigger': 'ignore',
 		'by-unknown-trigger': 'ignore',
-		'unowned/positioned': 'ignore',
+		'unowned/with-trigger': 'ignore',
+		'unowned/with-anchor': 'ignore',
 		'unowned/nothing-to-position': 'ignore',
+		'unowned/nothing-to-position/production': 'ignore',
+		close: 'ignore',
 	},
 	'attached/a': {
-		'by-known-trigger': 'open',
+		'by-known-trigger': 'go',
 		'by-unknown-trigger': 'unknown-trigger',
-		'unowned/positioned': 'open',
+		'unowned/with-trigger': 'go',
+		'unowned/with-anchor': 'go',
 		'unowned/nothing-to-position': 'nothing-to-position',
+		'unowned/nothing-to-position/production': 'go',
+		close: 'go',
 	},
 	'attached/a,b': {
-		'by-known-trigger': 'open',
+		'by-known-trigger': 'go',
 		'by-unknown-trigger': 'unknown-trigger',
-		'unowned/positioned': 'open',
+		'unowned/with-trigger': 'go',
+		'unowned/with-anchor': 'go',
 		'unowned/nothing-to-position': 'nothing-to-position',
+		'unowned/nothing-to-position/production': 'go',
+		close: 'go',
 	},
 };
 

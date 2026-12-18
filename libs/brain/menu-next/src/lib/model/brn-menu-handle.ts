@@ -59,9 +59,16 @@ export function brnMenuHandleRoot<Root>(state: BrnMenuHandleState<Root>): Root |
 }
 
 export type BrnMenuHandleOpening =
-	{ readonly kind: 'by-trigger'; readonly known: boolean } | { readonly kind: 'unowned'; readonly positioned: boolean };
+	| { readonly kind: 'by-trigger'; readonly known: boolean }
+	| {
+			readonly kind: 'unowned';
+			readonly triggerCount: number;
+			readonly hasAnchor: boolean;
+			readonly devMode: boolean;
+	  }
+	| { readonly kind: 'close' };
 
-export type BrnMenuHandleVerdict = 'open' | 'ignore' | 'unknown-trigger' | 'nothing-to-position';
+export type BrnMenuHandleVerdict = 'go' | 'ignore' | 'unknown-trigger' | 'nothing-to-position';
 
 export function brnMenuHandleVerdict(
 	state: BrnMenuHandleState<unknown>,
@@ -70,10 +77,14 @@ export function brnMenuHandleVerdict(
 	if (state.kind === 'detached') return 'ignore';
 	switch (opening.kind) {
 		case 'by-trigger': {
-			return opening.known ? 'open' : 'unknown-trigger';
+			return opening.known ? 'go' : 'unknown-trigger';
 		}
 		case 'unowned': {
-			return opening.positioned ? 'open' : 'nothing-to-position';
+			if (opening.hasAnchor || opening.triggerCount > 0 || !opening.devMode) return 'go';
+			return 'nothing-to-position';
+		}
+		case 'close': {
+			return 'go';
 		}
 	}
 }

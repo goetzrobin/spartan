@@ -64,11 +64,7 @@ export class BrnMenuHandle<Payload = unknown> {
 	}
 
 	public close(): void {
-		if (this.store() === null) {
-			if (isDevMode()) console.warn(detachedMessage('close'));
-			return;
-		}
-		this.popover.close();
+		if (this._allows('close', { kind: 'close' }, null)) this.popover.close();
 	}
 
 	public attach(store: BrnMenuStore): () => void {
@@ -79,13 +75,17 @@ export class BrnMenuHandle<Payload = unknown> {
 	}
 
 	private _unowned(): BrnMenuHandleOpening {
-		const anchored = this.store()?.popover.anchor() != null;
-		return { kind: 'unowned', positioned: anchored || this.popover.triggers().size > 0 };
+		return {
+			kind: 'unowned',
+			triggerCount: this.popover.triggers().size,
+			hasAnchor: this.store()?.popover.anchor() != null,
+			devMode: isDevMode(),
+		};
 	}
 
 	private _allows(action: string, opening: BrnMenuHandleOpening, triggerId: string | null): boolean {
 		switch (brnMenuHandleVerdict(this._roots.state(), opening)) {
-			case 'open': {
+			case 'go': {
 				return true;
 			}
 			case 'ignore': {
@@ -96,8 +96,7 @@ export class BrnMenuHandle<Payload = unknown> {
 				throw new Error(unknownTriggerMessage(triggerId ?? ''));
 			}
 			case 'nothing-to-position': {
-				if (isDevMode()) throw new Error(nothingToPositionMessage(action));
-				return true;
+				throw new Error(nothingToPositionMessage(action));
 			}
 		}
 	}
