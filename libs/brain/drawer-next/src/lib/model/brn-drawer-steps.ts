@@ -12,89 +12,31 @@ import {
 	type BrnDrawerSample,
 } from './brn-drawer-gesture';
 import type {
-	BrnDrawerChangeReason,
 	BrnDrawerCommand,
 	BrnDrawerContext,
 	BrnDrawerEvent,
 	BrnDrawerLive,
 	BrnDrawerPointerSample,
-	BrnDrawerShared,
-	BrnDrawerSnapInput,
-	BrnDrawerSnapSelection,
 	BrnDrawerState,
 	BrnDrawerStep,
 } from './brn-drawer-model';
-import { brnDrawerPixels } from './brn-drawer-pixels';
 import { brnDrawerRelease } from './brn-drawer-release';
-import type { BrnDrawerSnapPoint } from './brn-drawer-snap-points';
-
-type Pressed = Extract<BrnDrawerLive, { readonly kind: 'pressed' }>;
-type Swiping = Extract<BrnDrawerLive, { readonly kind: 'swiping' }>;
-type Dismissing = Extract<BrnDrawerLive, { readonly kind: 'dismissing' }>;
-type Tracking = Pressed | Swiping;
-
-function unchanged(state: BrnDrawerState): BrnDrawerStep {
-	return { state, commands: [] };
-}
-
-function shared(live: BrnDrawerLive): BrnDrawerShared {
-	return { layout: live.layout, snap: live.snap };
-}
-
-function rest(live: BrnDrawerLive, snap: BrnDrawerSnapSelection = live.snap): BrnDrawerLive {
-	return { kind: 'resting', layout: live.layout, snap };
-}
-
-function choose(snap: BrnDrawerSnapSelection, value: BrnDrawerSnapPoint | null): BrnDrawerSnapSelection {
-	return snap.kind === 'controlled' ? snap : { kind: 'uncontrolled', value };
-}
-
-function selectionFrom(snap: BrnDrawerSnapSelection, input: BrnDrawerSnapInput): BrnDrawerSnapSelection {
-	return input.kind === 'set'
-		? { kind: 'controlled', value: input.value }
-		: { kind: 'uncontrolled', value: snap.value };
-}
-
-function snapChange(value: BrnDrawerSnapPoint | null, reason: BrnDrawerChangeReason): BrnDrawerCommand {
-	return { type: 'emit-snap-point-change', value, reason };
-}
-
-function freed(state: Tracking): BrnDrawerCommand {
-	return { type: 'release-pointer', pointerId: state.pointerId };
-}
-
-function remeasured(live: BrnDrawerLive, event: Extract<BrnDrawerEvent, { readonly type: 'measured' }>): BrnDrawerStep {
-	return { state: { ...live, layout: event.layout }, commands: [] };
-}
-
-function reselected(
-	live: BrnDrawerLive,
-	event: Extract<BrnDrawerEvent, { readonly type: 'snap-point-input' }>,
-): BrnDrawerStep {
-	return { state: { ...live, snap: selectionFrom(live.snap, event.input) }, commands: [] };
-}
-
-function sampleOf(origin: Tracking['origin'], pointer: BrnDrawerPointerSample): BrnDrawerSample {
-	return {
-		offset: { x: brnDrawerPixels(pointer.clientX - origin.x), y: brnDrawerPixels(pointer.clientY - origin.y) },
-		time: pointer.time,
-	};
-}
-
-function resetOnClose(
-	live: BrnDrawerLive,
-	context: BrnDrawerContext,
-	release: readonly BrnDrawerCommand[],
-	reason: BrnDrawerChangeReason,
-): BrnDrawerStep {
-	if (context.snapPoints.length === 0) {
-		return { state: rest(live), commands: release };
-	}
-	return {
-		state: rest(live, choose(live.snap, context.defaultSnapPoint)),
-		commands: [...release, snapChange(context.defaultSnapPoint, reason)],
-	};
-}
+import {
+	choose,
+	freed,
+	remeasured,
+	reselected,
+	resetOnClose,
+	rest,
+	sampleOf,
+	shared,
+	snapChange,
+	unchanged,
+	type Dismissing,
+	type Pressed,
+	type Swiping,
+	type Tracking,
+} from './brn-drawer-step-helpers';
 
 function press(live: BrnDrawerLive, pointer: BrnDrawerPointerSample, context: BrnDrawerContext): BrnDrawerStep {
 	if (!context.swipeEnabled) {
