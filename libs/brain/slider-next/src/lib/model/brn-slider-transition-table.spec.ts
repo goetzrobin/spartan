@@ -15,6 +15,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 	live: {
 		'thumb-registered': 'live | accepted | []',
 		'thumb-unregistered': 'live | accepted | []',
+		'thumb-unregistered/first': 'live | accepted | []',
 		'label-registered': 'live | accepted | []',
 		'label-registered/custom-id': 'live | accepted | []',
 		'label-unregistered': 'live | ignored | []',
@@ -50,6 +51,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 	'live/asking': {
 		'thumb-registered': 'live/asking | accepted | []',
 		'thumb-unregistered': 'live/asking | accepted | []',
+		'thumb-unregistered/first': 'live/asking | accepted | []',
 		'label-registered': 'live/asking | accepted | []',
 		'label-registered/custom-id': 'live/asking | accepted | []',
 		'label-unregistered': 'live/asking | ignored | []',
@@ -86,6 +88,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 	'live/pressed': {
 		'thumb-registered': 'live/pressed | accepted | []',
 		'thumb-unregistered': 'live/pressed | accepted | []',
+		'thumb-unregistered/first': 'live/pressed | accepted | []',
 		'label-registered': 'live/pressed | ignored | []',
 		'label-registered/custom-id': 'live/pressed | accepted | []',
 		'label-unregistered': 'live/pressed | accepted | []',
@@ -124,6 +127,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 	destroyed: {
 		'thumb-registered': 'destroyed | ignored | []',
 		'thumb-unregistered': 'destroyed | ignored | []',
+		'thumb-unregistered/first': 'destroyed | ignored | []',
 		'label-registered': 'destroyed | ignored | []',
 		'label-registered/custom-id': 'destroyed | ignored | []',
 		'label-unregistered': 'destroyed | ignored | []',

@@ -106,10 +106,26 @@ function registered<Cause>(state: Live, id: string, position: number): BrnSlider
 	return { state: { ...state, thumbs }, commands: [], result: BRN_SLIDER_ACCEPTED };
 }
 
+function shifted(index: number | null, removed: number): number | null {
+	if (index === null || index < removed) return index;
+	return index === removed ? null : index - 1;
+}
+
 function unregistered<Cause>(state: Live, id: string): BrnSliderStep<Cause> {
-	if (!state.thumbs.some((thumb) => thumb.id === id)) return brnSliderIgnored(state);
+	const removed = state.thumbs.findIndex((thumb) => thumb.id === id);
+	if (removed === -1) return brnSliderIgnored(state);
+	const gesture =
+		state.gesture.kind === 'pressed' && state.gesture.thumbIndex > removed
+			? { ...state.gesture, thumbIndex: state.gesture.thumbIndex - 1 }
+			: state.gesture;
 	return {
-		state: { ...state, thumbs: state.thumbs.filter((thumb) => thumb.id !== id) },
+		state: {
+			...state,
+			thumbs: state.thumbs.filter((thumb) => thumb.id !== id),
+			active: shifted(state.active, removed),
+			lastUsed: shifted(state.lastUsed, removed),
+			gesture,
+		},
 		commands: [],
 		result: BRN_SLIDER_ACCEPTED,
 	};

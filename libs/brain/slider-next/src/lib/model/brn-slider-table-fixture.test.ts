@@ -87,6 +87,7 @@ const edges = { low: px(0), high: px(100) };
 export const BRN_SLIDER_TABLE_COLUMNS = {
 	'thumb-registered': { type: 'thumb-registered', id: 'c', position: 1 },
 	'thumb-unregistered': { type: 'thumb-unregistered', id: 'b' },
+	'thumb-unregistered/first': { type: 'thumb-unregistered', id: 'a' },
 	'label-registered': { type: 'label-registered', id: null },
 	'label-registered/custom-id': { type: 'label-registered', id: 'custom' },
 	'label-unregistered': { type: 'label-unregistered' },

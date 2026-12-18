@@ -1,3 +1,4 @@
+import { signal } from '@angular/core';
 import { BrnFieldImports } from '@spartan-ng/brain/field-next';
 import { fireEvent, render, screen } from '@testing-library/angular';
 import { userEvent } from 'vitest/browser';
@@ -269,6 +270,26 @@ describe('BrnSliderThumb (Base UI)', () => {
 			await userEvent.keyboard('{Tab}');
 			expect(document.body).toHaveFocus();
 		});
+	});
+
+	it('keeps the focused thumb on top after an earlier thumb is removed [ng-sld-15]', async () => {
+		const ids = signal(['a', 'b', 'c']);
+		const { fixture } = await render(
+			`<div brnSliderRoot [defaultValue]="[10, 40, 60]"><div brnSliderControl style="position: relative; display: block; width: 100px; height: 20px">
+				@for (id of ids(); track id) {<div brnSliderThumb [attr.data-testid]="id"></div>}
+			</div></div>`,
+			{ imports, componentProperties: { ids } },
+		);
+		const last = screen.getByTestId('c');
+		(last.querySelector('input') as HTMLInputElement).focus();
+		fixture.detectChanges();
+		await fixture.whenStable();
+		expect(last.style.zIndex).toBe('2');
+		ids.set(['b', 'c']);
+		fixture.detectChanges();
+		await fixture.whenStable();
+		expect(last.querySelector('input')).toHaveFocus();
+		expect(last.style.zIndex).toBe('2');
 	});
 
 	describe('prop: children', () => {

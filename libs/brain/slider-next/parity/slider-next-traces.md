@@ -1098,6 +1098,8 @@ We have no `dragStart` or `dragEnd` outputs.
 14. `ng-sld-14` **reads the direction of an rtl ancestor for both the layout and the pointer** (browser; covered)
     root. The direction is the `dir` input (also bound as the `dir` attribute), then `BRN_TEXT_DIRECTION`, then the
     direction measured on the root after the first render, then `ltr`; layout and interaction read the same one.
+15. `ng-sld-15` **keeps the focused thumb on top after an earlier thumb is removed** (browser; covered)
+    thumb. Removing a thumb shifts the stored active, last used and pressed thumb indexes.
 
 ## 1.x
 
