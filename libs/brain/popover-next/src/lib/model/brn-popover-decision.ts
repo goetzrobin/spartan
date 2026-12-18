@@ -87,6 +87,24 @@ export function brnDecisionCloses(decision: BrnPopoverDecision): boolean {
 	}
 }
 
+export type BrnBubbleCommand = Extract<BrnPopoverCommand, { type: 'bubble' }>;
+
+function bubbleCommands(commands: readonly BrnPopoverCommand[]): BrnBubbleCommand[] {
+	return commands.filter((command): command is BrnBubbleCommand => command.type === 'bubble');
+}
+
+export function brnDecisionBubbles(decision: BrnPopoverDecision): readonly BrnBubbleCommand[] {
+	switch (decision.kind) {
+		case 'no-request':
+		case 'granted': {
+			return bubbleCommands(decision.commands);
+		}
+		case 'refused': {
+			return decision.refusal.kind === 'step' ? bubbleCommands(decision.refusal.commands) : [];
+		}
+	}
+}
+
 export function brnEscapeDecision(decision: BrnPopoverDecision): BrnEscapeDecision {
 	switch (decision.kind) {
 		case 'no-request': {

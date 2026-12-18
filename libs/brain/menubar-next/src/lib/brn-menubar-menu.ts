@@ -1,6 +1,12 @@
 import { Directive, booleanAttribute, inject, input } from '@angular/core';
 import { brnBooleanOrTrue } from '@spartan-ng/brain/core';
-import { BrnMenuState } from '@spartan-ng/brain/menu-next';
+import {
+	BRN_MENU_KEY_RELAY,
+	type BrnMenuKeyRelay,
+	type BrnMenuOptions,
+	BrnMenuStore,
+	provideBrnMenuStore,
+} from '@spartan-ng/brain/menu-next';
 import {
 	BRN_POPOVER_MODAL,
 	BrnPopover,
@@ -11,6 +17,24 @@ import {
 } from '@spartan-ng/brain/popover-next';
 import { BrnMenubar } from './brn-menubar';
 
+function brnMenubarMenuOptions(): BrnMenuOptions {
+	const menu = inject(BrnMenubarMenu);
+	const menubar = inject(BrnMenubar, { optional: true });
+	return {
+		loopFocus: menu.loopFocus,
+		highlightItemOnHover: menu.highlightItemOnHover,
+		orientation: () => 'vertical',
+		disabled: () => menubar?.disabled() ?? false,
+		skipDisabled: menu.skipDisabled,
+	};
+}
+
+function brnMenubarKeyRelay(): BrnMenuKeyRelay {
+	const menubar = inject(BrnMenubar);
+	const menu = inject(BrnMenuStore);
+	return (event) => menubar.menuKey(menu, event);
+}
+
 @Directive({
 	selector: '[brnMenubarMenu],brn-menubar-menu',
 	exportAs: 'brnMenubarMenu',
@@ -18,7 +42,8 @@ import { BrnMenubar } from './brn-menubar';
 		provideBrnPopoverConfigLayer(() => ({ set: {}, defaults: { align: 'start' } })),
 		provideBrnPopoverInstantRule('menubar-popup'),
 		provideBrnPopoverPortalOwner('group'),
-		BrnMenuState,
+		provideBrnMenuStore(brnMenubarMenuOptions),
+		{ provide: BRN_MENU_KEY_RELAY, useFactory: brnMenubarKeyRelay },
 		{ provide: BRN_POPOVER_MODAL, useValue: true },
 	],
 	hostDirectives: [
@@ -46,7 +71,6 @@ export class BrnMenubarMenu {
 	public readonly skipDisabled = input<boolean, unknown>(false, { transform: booleanAttribute });
 
 	private readonly _popover = inject(BrnPopover);
-	private readonly _state = inject(BrnMenuState, { self: true });
 	private readonly _menubar = inject(BrnMenubar, { optional: true });
 	public readonly api = this._popover.api;
 	public readonly isOpen = this._popover.isOpen;
@@ -59,13 +83,6 @@ export class BrnMenubarMenu {
 					'It reads its state from that element. ' +
 					'Fix: wrap it in an element with `brnMenubar`.',
 			);
-		this._state.configure({
-			loopFocus: this.loopFocus,
-			highlightItemOnHover: this.highlightItemOnHover,
-			orientation: () => 'vertical',
-			disabled: () => menubar.disabled(),
-		});
-		this._state.skipDisabledFrom(this.skipDisabled);
 		this._popover.parts.cutout.set(menubar.element);
 		injectBrnPopoverWithPosition(
 			{ side: () => (menubar.orientation() === 'horizontal' ? 'bottom' : 'inline-end') },

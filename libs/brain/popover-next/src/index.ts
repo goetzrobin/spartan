@@ -105,6 +105,7 @@ export type { BrnPopoverAnnouncement, BrnPopoverBehavior, BrnPopoverOwnerChange 
 export { BrnPopoverIds } from './lib/brn-popover-ids';
 export { brnMilliseconds, brnMsInput, brnOptionalMilliseconds, brnPressInput } from './lib/brn-popover-inputs';
 export { injectBrnPopoverInstantRule, provideBrnPopoverInstantRule } from './lib/brn-popover-instant-rule';
+export { BRN_POPOVER_PARENT, type BrnNestedPopover } from './lib/brn-popover-nesting';
 export {
 	provideBrnPopoverObserver,
 	type BrnPopoverObserver,

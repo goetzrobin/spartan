@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { page, userEvent } from 'vitest/browser';
 import { BrnMenuImports } from '../index';
-import { BRN_SAFE_POLYGON_REST_MS } from './brn-menu-state';
+import { BRN_SAFE_POLYGON_REST_MS } from './brn-menu-store';
 import { find, focused, get, settle, until, wait } from './brn-menu-testing.test';
 
 interface Point {

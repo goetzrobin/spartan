@@ -113,7 +113,7 @@ describe('BrnMenu parts out of place', () => {
 	});
 
 	it('throws for an item outside a menu [menu-397]', () => {
-		expect(() => render(ItemHost)).toThrow(/BrnMenuState/);
+		expect(() => render(ItemHost)).toThrow(/BrnMenuStore/);
 	});
 
 	it('throws when rendered outside Menu.Group or Menu.RadioGroup [menu-385]', async () => {
@@ -145,6 +145,6 @@ describe('BrnMenu parts out of place', () => {
 	});
 
 	it('throws for a trigger outside a menu [menu-542]', () => {
-		expect(() => render(TriggerHost)).toThrow(/BrnMenuState/);
+		expect(() => render(TriggerHost)).toThrow(/BrnMenuStore/);
 	});
 });

@@ -1,8 +1,8 @@
-import type { BrnOrientation, BrnSequenceMove, BrnTextDirection } from '@spartan-ng/brain/core';
+import type { BrnHighlightReason, BrnOrientation, BrnSequenceMove, BrnTextDirection } from '@spartan-ng/brain/core';
 
 export type BrnFilterGroupKey = string;
 export type BrnFilterValueChangeReason = 'input-change' | 'input-clear' | 'clear-press' | 'popup-close';
-export type BrnFilterHighlightReason = 'keyboard' | 'pointer' | 'none';
+export type BrnFilterHighlightReason = BrnHighlightReason;
 export type BrnFilterModality = 'keyboard' | 'pointer';
 export type BrnFilterFocusSource = 'item' | 'elsewhere';
 export type BrnFilterKeyAction =

@@ -93,7 +93,7 @@ export class BrnPopoverPopup implements OnDestroy {
 	}
 
 	protected onKeyDown(event: KeyboardEvent): void {
-		if (event.key !== 'Tab') return;
+		if (event.key !== 'Tab' || event.defaultPrevented) return;
 		const inside = brnTabbables(this._element);
 		const edge = event.shiftKey ? inside[0] : inside.at(-1);
 		const active = this._element.ownerDocument.activeElement;
