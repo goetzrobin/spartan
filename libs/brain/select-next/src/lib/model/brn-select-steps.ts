@@ -1,3 +1,4 @@
+import type { BrnOpenHighlight } from '@spartan-ng/brain/core';
 import { brnSelectAlignsItemWithTrigger } from './brn-select-derived';
 import { brnSelectKeyPressed } from './brn-select-keys';
 import {
@@ -5,7 +6,6 @@ import {
 	type BrnSelectEvent,
 	type BrnSelectLive,
 	type BrnSelectOpen,
-	type BrnSelectOpening,
 	type BrnSelectState,
 	type BrnSelectStep,
 	brnSelectIgnored,
@@ -107,7 +107,7 @@ function highlightReported<Key, Value, Cause>(
 
 function opening<Key, Value, Cause>(
 	state: Live<Key, Value>,
-	highlight: BrnSelectOpening,
+	highlight: BrnOpenHighlight,
 ): BrnSelectStep<Key, Value, Cause> {
 	switch (state.kind) {
 		case 'open': {

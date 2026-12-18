@@ -3,6 +3,7 @@ import type {
 	BrnHighlightReason,
 	BrnModifierKey,
 	BrnMs,
+	BrnOpenHighlight,
 	BrnPointerType,
 	BrnPressInput,
 	BrnPx,
@@ -18,7 +19,6 @@ export type BrnSelectedValue<Value> =
 export type BrnSelectChangeReason = 'item-press' | 'none';
 export type BrnSelectScrollDirection = 'up' | 'down';
 export type BrnSelectTimer = 'selection-guard' | 'scroll-tick';
-export type BrnSelectOpening = 'first' | 'last' | 'none';
 export type BrnSelectRequest = 'none' | 'open' | 'close' | 'click' | 'tab-forward' | 'tab-backward';
 
 export type BrnSelectKeyTarget<Key> =
@@ -104,7 +104,7 @@ export interface BrnSelectBase<Key, Value> {
 	readonly initial: Value | null;
 	readonly typeahead: BrnTypeaheadState;
 	readonly itemsWanted: boolean;
-	readonly opening: BrnSelectOpening;
+	readonly opening: BrnOpenHighlight;
 }
 
 export interface BrnSelectOpenFields<Key, Value> extends BrnSelectBase<Key, Value> {
@@ -133,7 +133,7 @@ export type BrnSelectLive<Key, Value> = Exclude<BrnSelectState<Key, Value>, { re
 export type BrnSelectEvent<Key, Value, Cause> =
 	| { readonly type: 'items-changed'; readonly entries: readonly BrnSelectEntry<Key, Value>[] }
 	| { readonly type: 'value-changed'; readonly value: BrnSelectedValue<Value> }
-	| { readonly type: 'opening'; readonly highlight: BrnSelectOpening }
+	| { readonly type: 'opening'; readonly highlight: BrnOpenHighlight }
 	| { readonly type: 'popup-opened' }
 	| { readonly type: 'popup-closed' }
 	| { readonly type: 'popup-hidden' }
