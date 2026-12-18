@@ -2,6 +2,7 @@ import type {
 	BrnSelectContext,
 	BrnSelectEntry,
 	BrnSelectLive,
+	BrnSelectOpening,
 	BrnSelectScrollDirection,
 	BrnSelectState,
 	BrnSelectedValue,
@@ -37,6 +38,17 @@ export function brnSelectAnchor<Key, Value>(
 			return keeps ? held.key : first;
 		}
 	}
+}
+
+export type BrnSelectOpenAnchor<Key> =
+	{ readonly kind: 'item'; readonly key: Key } | { readonly kind: BrnSelectOpening };
+
+export function brnSelectOpenAnchor<Key, Value>(
+	state: BrnSelectLive<Key, Value>,
+	context: BrnSelectContext<Value>,
+): BrnSelectOpenAnchor<Key> {
+	const selected = brnSelectAnchor(state, context);
+	return selected === null ? { kind: state.opening } : { kind: 'item', key: selected };
 }
 
 export function brnSelectSelectedIndex<Key, Value>(
