@@ -263,11 +263,11 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 
 ## SelectItemIndicator.test.tsx
 
-1. `sel-87` **settles out of its transition state after the item is deselected** (browser; missing feature)
+1. `sel-87` **settles out of its transition state after the item is deselected** (browser; covered)
    The check icon of the styled item has no transition state attributes.
-2. `sel-88` **mounts only while selected when keepMounted is false** (browser; gap)
+2. `sel-88` **mounts only while selected when keepMounted is false** (browser; covered)
    The check icon of `hlm-select-item` is rendered only while the item is selected.
-3. `sel-89` **preserves the kept-mounted element across selection changes** (browser; missing feature)
+3. `sel-89` **preserves the kept-mounted element across selection changes** (browser; covered)
    No `keepMounted`: the content is destroyed when it closes.
 
 ## SelectItemText.test.tsx
