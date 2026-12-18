@@ -34,6 +34,7 @@ import { type BrnMenuEdge, brnMenuTriggerOpenEdge } from './model/brn-menu-navig
 		'[attr.aria-expanded]': '_active()',
 		'[attr.aria-controls]': '_active() ? _menu.popover.contentId() : null',
 		'[attr.data-popup-open]': '_active() ? "" : null',
+		'[attr.data-pressed]': '_active() ? "" : null',
 		'[attr.aria-disabled]': '_disabled() && !_native ? "true" : null',
 		'[attr.disabled]': '_disabled() && _native ? "" : null',
 		'[attr.data-disabled]': '_disabled() ? "" : null',
