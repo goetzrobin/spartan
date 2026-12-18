@@ -1,7 +1,11 @@
 import { afterNextRender, computed, Directive, ElementRef, inject, input } from '@angular/core';
 import { type BrnActivationDirection, brnPx } from '@spartan-ng/brain/core';
 import { injectBrnToastProvider } from './brn-toast-provider';
-import { BRN_TOAST_SWIPE_IGNORE_SELECTOR, brnToastElementTransform } from './brn-toast-swipe-dom';
+import {
+	BRN_TOAST_SWIPE_IGNORE_SELECTOR,
+	brnToastElementTransform,
+	brnToastNaturalHeight,
+} from './brn-toast-swipe-dom';
 import type { BrnToastPlacement } from './model/brn-toast-derived';
 import type { BrnToastEntry } from './model/brn-toast-model';
 import type { BrnToastSwipeEvent } from './model/brn-toast-swipe';
@@ -99,11 +103,7 @@ export class BrnToastRoot<Data = unknown> {
 	}
 
 	public measure(): void {
-		const previous = this._element.style.height;
-		this._element.style.height = 'auto';
-		const height = this._element.offsetHeight;
-		this._element.style.height = previous;
-		this._provider.send({ type: 'toast-measured', id: this._entry().id, height: brnPx(height) });
+		this._provider.send({ type: 'toast-measured', id: this._entry().id, height: brnToastNaturalHeight(this._element) });
 	}
 
 	protected _pointerDown(event: PointerEvent): void {

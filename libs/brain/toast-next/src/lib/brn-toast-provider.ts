@@ -63,6 +63,9 @@ export class BrnToastProvider<Data = unknown> implements OnInit {
 		entered: (id) => {
 			this.send({ type: 'enter-finished', id });
 		},
+		measured: (id, height) => {
+			this.send({ type: 'toast-measured', id, height });
+		},
 		exited: (id) => {
 			this.send({ type: 'exit-finished', id, at: this.now() });
 		},

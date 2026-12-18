@@ -1,5 +1,6 @@
 import type { DestroyRef, NgZone } from '@angular/core';
-import { type BrnTimeCommand, BrnTimeExecutor } from '@spartan-ng/brain/core';
+import { type BrnPx, type BrnTimeCommand, BrnTimeExecutor } from '@spartan-ng/brain/core';
+import { brnToastNaturalHeight } from './brn-toast-swipe-dom';
 import type { BrnToastCommand, BrnToastDerive, BrnToastDerivedUpdate } from './model/brn-toast-model';
 
 export interface BrnToastRunnerHost<Data> {
@@ -7,6 +8,7 @@ export interface BrnToastRunnerHost<Data> {
 	readonly zone: NgZone;
 	elapsed(token: number): void;
 	entered(id: string): void;
+	measured(id: string, height: BrnPx): void;
 	exited(id: string): void;
 	derived(id: string, basis: number, derive: BrnToastDerive<Data>, update: BrnToastDerivedUpdate<Data>): void;
 	rootElement(id: string): HTMLElement | null;
@@ -36,6 +38,8 @@ export class BrnToastRunner<Data> {
 		this._enters = new BrnTimeExecutor({
 			...base,
 			finished: (ended) => {
+				const element = _host.rootElement(ended.token);
+				if (element !== null) _host.measured(ended.token, brnToastNaturalHeight(element));
 				_host.entered(ended.token);
 			},
 		});

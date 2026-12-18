@@ -1,3 +1,4 @@
+import { type BrnPx, brnPx } from '@spartan-ng/brain/core';
 import type { BrnToastTransform } from './model/brn-toast-swipe';
 import { brnToastPoint } from './model/brn-toast-swipe-geometry';
 
@@ -13,4 +14,12 @@ export function brnToastElementTransform(element: HTMLElement): BrnToastTransfor
 		origin: brnToastPoint(matrix.m41, matrix.m42),
 		scale: matrix.is2D ? Math.hypot(matrix.m11, matrix.m12) : matrix.m11,
 	};
+}
+
+export function brnToastNaturalHeight(element: HTMLElement): BrnPx {
+	const previous = element.style.height;
+	element.style.height = 'auto';
+	const height = element.offsetHeight;
+	element.style.height = previous;
+	return brnPx(height);
 }
