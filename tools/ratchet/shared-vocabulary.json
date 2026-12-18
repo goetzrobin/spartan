@@ -67,5 +67,11 @@
 		"importFrom": "@spartan-ng/brain/core",
 		"home": "/libs/brain/core/src/helpers/press-input\\.ts$",
 		"members": ["mouse", "touch", "pen", "keyboard"]
+	},
+	{
+		"name": "BrnOpenHighlight",
+		"importFrom": "@spartan-ng/brain/core",
+		"home": "/libs/brain/core/src/helpers/open-highlight\\.ts$",
+		"members": ["first", "last", "none"]
 	}
 ]

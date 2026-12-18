@@ -1,5 +1,5 @@
 import { Directive, ElementRef, type OnDestroy, computed, inject, input } from '@angular/core';
-import { type BrnSequenceMove, brnFocusStaysInside } from '@spartan-ng/brain/core';
+import { brnFocusStaysInside } from '@spartan-ng/brain/core';
 import {
 	BrnPopover,
 	BrnPopoverPopupBase,
@@ -9,14 +9,8 @@ import {
 	injectBrnPopoverPositionerClass,
 	provideBrnPopoverFamily,
 } from '@spartan-ng/brain/popover-next';
+import { brnSelectKeyHandled, brnSelectKeyPress } from './brn-select-keys';
 import { BrnSelectStore } from './brn-select-store';
-
-const MOVES: Readonly<Record<string, BrnSequenceMove>> = {
-	ArrowDown: 'next',
-	ArrowUp: 'previous',
-	Home: 'first',
-	End: 'last',
-};
 
 @Directive({
 	selector: '[brnSelectPopup]',
@@ -55,27 +49,12 @@ export class BrnSelectPopup implements OnDestroy {
 
 	protected onKeyDown(event: KeyboardEvent): void {
 		if (event.defaultPrevented) return;
-		if (event.key === 'Tab') {
-			event.preventDefault();
-			this._popover.send({ type: 'popup-tab', backward: event.shiftKey }, event);
-			return;
+		const press = brnSelectKeyPress(event, { kind: 'popup' }, this._select.highlighted());
+		const result = this._select.send({ type: 'key-pressed', press, cause: event });
+		brnSelectKeyHandled(result, event);
+		if (result.request === 'tab-forward' || result.request === 'tab-backward') {
+			this._popover.send({ type: 'popup-tab', backward: result.request === 'tab-backward' }, event);
 		}
-		const move = MOVES[event.key];
-		if (move !== undefined) {
-			event.preventDefault();
-			this._select.list.move(move);
-			return;
-		}
-		if (event.key.length !== 1 || event.ctrlKey || event.metaKey || event.altKey) return;
-		const result = this._select.send({
-			type: 'typed',
-			key: event.key,
-			at: event.timeStamp,
-			highlighted: this._select.highlighted(),
-		});
-		if (!result.handled) return;
-		event.preventDefault();
-		event.stopPropagation();
 	}
 
 	protected onScroll(): void {
