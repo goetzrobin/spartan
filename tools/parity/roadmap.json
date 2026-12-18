@@ -40,7 +40,7 @@
 	{
 		"step": 3,
 		"primitive": "Drawer",
-		"state": "not started",
+		"state": "model started (drawer-next), no parts yet",
 		"inventory": "drawer",
 		"thirdParty": "vaul",
 		"notApplicable": ["ng-primitives"],

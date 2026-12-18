@@ -85,11 +85,11 @@ A close request from the browser's `CloseWatcher` (the Android back gesture) clo
 
 Base UI reads the resolved snap points from a hook. Resolving them is a pure step from heights to offsets, so these are model traces.
 
-1. `drw-44` **resolves supported units, filters invalid values, clamps heights, and keeps the last duplicate** (model; missing feature)
-2. `drw-45` **compares a height only with the later snap points that were kept** (model; missing feature)
-3. `drw-46` **uses fractional and pixel snap points and resolves null or invalid active values as closed** (model; missing feature)
-4. `drw-47` **produces no resolved snap point when the list is empty** (model; missing feature)
-5. `drw-48` **resolves a single snap point without a deduplication pass** (model; missing feature)
+1. `drw-44` **resolves supported units, filters invalid values, clamps heights, and keeps the last duplicate** (model)
+2. `drw-45` **compares a height only with the later snap points that were kept** (model)
+3. `drw-46` **uses fractional and pixel snap points and resolves null or invalid active values as closed** (model)
+4. `drw-47` **produces no resolved snap point when the list is empty** (model)
+5. `drw-48` **resolves a single snap point without a deduplication pass** (model)
 
 ## useDrawerSnapPoints.test.ts
 
@@ -97,14 +97,14 @@ The unit tests of the two snap point helpers: the damping of a drag past the ope
 
 ### getSnapPointSwipeMovement
 
-1. `drw-282` **returns the raw movement when the drag does not overshoot the open edge** (model; missing feature)
-2. `drw-283` **returns the raw movement at the open edge (nextOffset === 0)** (model; missing feature)
-3. `drw-284` **damps the movement with a square root once the drag overshoots the open edge** (model; missing feature)
+1. `drw-282` **returns the raw movement when the drag does not overshoot the open edge** (model)
+2. `drw-283` **returns the raw movement at the open edge (nextOffset === 0)** (model)
+3. `drw-284` **damps the movement with a square root once the drag overshoots the open edge** (model)
 
 ### closestSnapPointIndex
 
-1. `drw-285` **returns the closest value and keeps the first value on ties** (model; missing feature)
-2. `drw-286` **returns -1 when there are no values** (model; missing feature)
+1. `drw-285` **returns the closest value and keeps the first value on ties** (model)
+2. `drw-286` **returns -1 when there are no values** (model)
 
 ## DrawerProvider.test.tsx
 

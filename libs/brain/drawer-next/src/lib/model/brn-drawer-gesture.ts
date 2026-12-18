@@ -1,0 +1,139 @@
+import type { BrnActivationDirection, BrnMs, BrnPx } from '@spartan-ng/brain/core';
+
+export interface BrnDrawerPoint {
+	readonly x: BrnPx;
+	readonly y: BrnPx;
+}
+
+export interface BrnDrawerVelocity {
+	readonly x: number;
+	readonly y: number;
+}
+
+export interface BrnDrawerSample {
+	readonly offset: BrnDrawerPoint;
+	readonly time: BrnMs;
+}
+
+export interface BrnDrawerTrack {
+	readonly last: BrnDrawerSample;
+	readonly velocity: BrnDrawerVelocity;
+	readonly stationary: boolean;
+}
+
+export interface BrnDrawerReleaseMotion {
+	readonly delta: BrnDrawerVelocity;
+	readonly velocity: BrnDrawerVelocity;
+	readonly releaseVelocity: BrnDrawerVelocity;
+}
+
+export type BrnDrawerAttribution = 'unattributed' | 'drawer-axis' | 'cross-axis';
+
+export const BRN_DRAWER_AXIS_LOCK_SLOP = 6;
+export const BRN_DRAWER_AXIS_LOCK_BIAS = 2;
+export const BRN_DRAWER_MIN_VELOCITY_DURATION = 50;
+export const BRN_DRAWER_MIN_RELEASE_VELOCITY_DURATION = 4;
+export const BRN_DRAWER_MAX_RELEASE_VELOCITY_AGE = 80;
+export const BRN_DRAWER_MIN_VELOCITY_SAMPLE_DISTANCE = 1;
+
+const STILL: BrnDrawerVelocity = { x: 0, y: 0 };
+
+export function brnDrawerDisplacement(direction: BrnActivationDirection, x: number, y: number): number {
+	switch (direction) {
+		case 'down': {
+			return y;
+		}
+		case 'up': {
+			return -y;
+		}
+		case 'right': {
+			return x;
+		}
+		case 'left': {
+			return -x;
+		}
+	}
+}
+
+export function brnDrawerCrossDisplacement(direction: BrnActivationDirection, x: number, y: number): number {
+	switch (direction) {
+		case 'down':
+		case 'up': {
+			return x;
+		}
+		case 'left':
+		case 'right': {
+			return y;
+		}
+	}
+}
+
+export function brnDrawerAttribute(direction: BrnActivationDirection, x: number, y: number): BrnDrawerAttribution {
+	const along = Math.abs(brnDrawerDisplacement(direction, x, y));
+	const cross = Math.abs(brnDrawerCrossDisplacement(direction, x, y));
+	if (cross >= BRN_DRAWER_AXIS_LOCK_SLOP && cross > along + BRN_DRAWER_AXIS_LOCK_BIAS) {
+		return 'cross-axis';
+	}
+	return along >= BRN_DRAWER_AXIS_LOCK_SLOP ? 'drawer-axis' : 'unattributed';
+}
+
+function isStationary(from: BrnDrawerPoint, to: BrnDrawerPoint): boolean {
+	return (
+		Math.abs(to.x - from.x) < BRN_DRAWER_MIN_VELOCITY_SAMPLE_DISTANCE &&
+		Math.abs(to.y - from.y) < BRN_DRAWER_MIN_VELOCITY_SAMPLE_DISTANCE
+	);
+}
+
+export function brnDrawerStartTrack(sample: BrnDrawerSample): BrnDrawerTrack {
+	return { last: sample, velocity: STILL, stationary: false };
+}
+
+export function brnDrawerRecordSample(track: BrnDrawerTrack, sample: BrnDrawerSample): BrnDrawerTrack {
+	if (sample.time <= track.last.time) {
+		return { ...track, last: sample };
+	}
+	const stationary = isStationary(track.last.offset, sample.offset);
+	if (stationary && !track.stationary) {
+		return { ...track, stationary };
+	}
+	const duration = Math.max(sample.time - track.last.time, BRN_DRAWER_MIN_RELEASE_VELOCITY_DURATION);
+	return {
+		last: sample,
+		stationary,
+		velocity: {
+			x: (sample.offset.x - track.last.offset.x) / duration,
+			y: (sample.offset.y - track.last.offset.y) / duration,
+		},
+	};
+}
+
+function releaseVelocity(track: BrnDrawerTrack, end: BrnDrawerSample): BrnDrawerVelocity {
+	if (end.time < track.last.time) {
+		return track.velocity;
+	}
+	const age = end.time - track.last.time;
+	if (age > BRN_DRAWER_MAX_RELEASE_VELOCITY_AGE) {
+		return STILL;
+	}
+	const duration = Math.max(age, BRN_DRAWER_MIN_RELEASE_VELOCITY_DURATION);
+	const dx = end.offset.x - track.last.offset.x;
+	const dy = end.offset.y - track.last.offset.y;
+	return {
+		x: Math.abs(dx) >= BRN_DRAWER_MIN_VELOCITY_SAMPLE_DISTANCE ? dx / duration : track.velocity.x,
+		y: Math.abs(dy) >= BRN_DRAWER_MIN_VELOCITY_SAMPLE_DISTANCE ? dy / duration : track.velocity.y,
+	};
+}
+
+export function brnDrawerReleaseMotion(
+	startTime: BrnMs,
+	track: BrnDrawerTrack,
+	end: BrnDrawerSample,
+): BrnDrawerReleaseMotion {
+	const duration = end.time > startTime ? end.time - startTime : 0;
+	const velocityDuration = duration > 0 ? Math.max(duration, BRN_DRAWER_MIN_VELOCITY_DURATION) : 0;
+	return {
+		delta: { x: end.offset.x, y: end.offset.y },
+		velocity: velocityDuration > 0 ? { x: end.offset.x / velocityDuration, y: end.offset.y / velocityDuration } : STILL,
+		releaseVelocity: releaseVelocity(track, end),
+	};
+}
