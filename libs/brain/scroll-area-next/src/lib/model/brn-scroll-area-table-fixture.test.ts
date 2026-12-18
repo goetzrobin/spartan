@@ -151,6 +151,7 @@ export const starts = {
 		startPointer: brnPx(0),
 		startScroll: { kind: 'reported', scroll: brnPx(100) },
 		capture: { kind: 'not-requested' },
+		snap: { kind: 'kept' },
 	},
 	destroyed: { kind: 'destroyed' },
 } satisfies Record<string, TestState>;
@@ -329,7 +330,7 @@ export function rowOf(state: TestState): string {
 	if (state.kind === 'destroyed') return 'destroyed';
 	const layout = state.layout === 'measured' ? '/measured' : '';
 	const source = SOURCE_MARKERS[state.source.kind];
-	const snap = state.snap.kind === 'suspended' ? '~snap' : '';
+	const snap = state.kind === 'dragging' && state.snap.kind === 'suspended' ? '~snap' : '';
 	const scrolling =
 		state.activity.horizontal.kind === 'scrolling' || state.activity.vertical.kind === 'scrolling' ? '*scrolling' : '';
 	const pending = state.scrollEnd.kind === 'pending' ? '@pending' : '';

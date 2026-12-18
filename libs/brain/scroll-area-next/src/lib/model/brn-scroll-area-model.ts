@@ -97,7 +97,6 @@ export interface BrnScrollAreaShared<Part> {
 	readonly hovering: boolean;
 	readonly source: BrnScrollAreaScrollSource;
 	readonly activity: BrnScrollAreaPair<BrnScrollAreaActivity>;
-	readonly snap: BrnScrollAreaSnap;
 	readonly scrollEnd: BrnScrollAreaScrollEnd;
 	readonly timers: number;
 }
@@ -117,6 +116,7 @@ export interface BrnScrollAreaDrag {
 	readonly startPointer: BrnPx;
 	readonly startScroll: BrnScrollAreaStartScroll;
 	readonly capture: BrnScrollAreaCapture;
+	readonly snap: BrnScrollAreaSnap;
 }
 
 export type BrnScrollAreaPhase = { readonly kind: 'idle' } | ({ readonly kind: 'dragging' } & BrnScrollAreaDrag);
@@ -267,7 +267,6 @@ export function brnInitialScrollAreaState<Part>(): BrnScrollAreaLive<Part> {
 		hovering: false,
 		source: { kind: 'programmatic' },
 		activity: { horizontal: { kind: 'still' }, vertical: { kind: 'still' } },
-		snap: { kind: 'kept' },
 		scrollEnd: { kind: 'none' },
 		timers: 0,
 	};
