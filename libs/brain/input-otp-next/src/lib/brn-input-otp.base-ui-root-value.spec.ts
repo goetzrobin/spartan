@@ -346,4 +346,27 @@ describe('BrnInputOtp, Base UI OTPFieldRoot: value complete', () => {
 		expect(joinedValue()).toBe('654321');
 		expect(complete).not.toHaveBeenCalled();
 	});
+
+	it('does not move focus later for a stale controlled change [otp-114]', async () => {
+		const view = await render(ControlledOtp);
+		view.fixture.componentInstance.applied = '9';
+		const inputs = textboxes();
+		inputs[0].focus();
+		fireEvent.input(inputs[0], { target: { value: '1' } });
+		await view.fixture.whenStable();
+		fireEvent.click(screen.getByRole('button', { name: 'Apply value' }));
+		await view.fixture.whenStable();
+		expect(document.activeElement).toBe(inputs[0]);
+	});
+
+	it('moves focus after an asynchronously accepted controlled change [otp-115]', async () => {
+		const view = await render(ControlledOtp);
+		view.fixture.componentInstance.delay = 10;
+		const inputs = textboxes();
+		inputs[0].focus();
+		fireEvent.input(inputs[0], { target: { value: '1' } });
+		await vi.waitFor(() => expect(view.fixture.componentInstance.value()).toBe('1'));
+		await view.fixture.whenStable();
+		expect(document.activeElement).toBe(inputs[1]);
+	});
 });

@@ -180,4 +180,21 @@ describe('BrnInputOtp, Base UI OTPFieldRoot: root state and warnings', () => {
 			}
 		},
 	);
+
+	it('grows the unnamed hidden input from zero size to an on-screen 1px box when reported invalid [otp-55]', async () => {
+		const view = await renderOtp('required');
+		const input = view.container.querySelector<HTMLInputElement>('input[aria-hidden]');
+		expect(input).not.toBeNull();
+		if (input === null) return;
+		input.setCustomValidity('Invalid');
+		expect(input.validity.valid).toBe(false);
+		const rect = () => {
+			const { top, width, height } = input.getBoundingClientRect();
+			return { top, width, height };
+		};
+		expect(rect()).toEqual({ top: 0, width: 0, height: 0 });
+		input.reportValidity();
+		await view.fixture.whenStable();
+		expect(rect()).toEqual({ top: 0, width: 1, height: 1 });
+	});
 });
