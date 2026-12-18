@@ -4,6 +4,7 @@ import { lucideX } from '@ng-icons/lucide';
 import {
 	type BrnToastAddOptions,
 	BrnToastAnnouncer,
+	BrnToastFocusGuard,
 	BrnToastPortal,
 	type BrnToastPromiseOptions,
 	BrnToastProvider,
@@ -28,6 +29,7 @@ export interface HlmToastData {
 	exportAs: 'hlmToaster',
 	imports: [
 		BrnToastAnnouncer,
+		BrnToastFocusGuard,
 		BrnToastPortal,
 		NgIcon,
 		HlmToastViewport,
@@ -43,24 +45,29 @@ export interface HlmToastData {
 	hostDirectives: [{ directive: BrnToastProvider, inputs: ['timeout', 'limit', 'toastManager'] }],
 	template: `
 		<brn-toast-announcer />
-		<div hlmToastViewport *brnToastPortal>
-			@for (toast of _provider.toasts(); track toast.id) {
-				<div hlmToastRoot [toast]="toast">
-					<div hlmToastContent>
-						@if (toast.content.title !== null) {
-							<h2 hlmToastTitle>{{ toast.content.title }}</h2>
-						}
-						@if (toast.content.description !== null) {
-							<p hlmToastDescription>{{ toast.content.description }}</p>
-						}
-						@if (toast.content.data?.action; as action) {
-							<button hlmToastAction (click)="action.onClick()">{{ action.label }}</button>
-						}
+		<ng-container *brnToastPortal>
+			<span brnToastFocusGuard></span>
+			<div hlmToastViewport>
+				<span brnToastFocusGuard></span>
+				@for (toast of _provider.toasts(); track toast.id) {
+					<div hlmToastRoot [toast]="toast">
+						<div hlmToastContent>
+							@if (toast.content.title !== null) {
+								<h2 hlmToastTitle>{{ toast.content.title }}</h2>
+							}
+							@if (toast.content.description !== null) {
+								<p hlmToastDescription>{{ toast.content.description }}</p>
+							}
+							@if (toast.content.data?.action; as action) {
+								<button hlmToastAction (click)="action.onClick()">{{ action.label }}</button>
+							}
+						</div>
+						<button hlmToastClose aria-label="Close"><ng-icon name="lucideX" /></button>
 					</div>
-					<button hlmToastClose aria-label="Close"><ng-icon name="lucideX" /></button>
-				</div>
-			}
-		</div>
+				}
+				<span brnToastFocusGuard></span>
+			</div>
+		</ng-container>
 	`,
 })
 export class HlmToaster {

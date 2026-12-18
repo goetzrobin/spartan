@@ -8,7 +8,7 @@ import {
 
 const columns: Record<BrnToastFocusEvent<string>['type'], BrnToastFocusEvent<string>> = {
 	'entered-by-f6': { type: 'entered-by-f6', origin: 'button' },
-	'focus-left-viewport': { type: 'focus-left-viewport' },
+	'focus-restored': { type: 'focus-restored' },
 };
 
 describe('BrnToast focus transition table', () => {

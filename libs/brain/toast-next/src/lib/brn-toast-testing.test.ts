@@ -50,8 +50,11 @@ export class ToastTestList {
 			[limit]="limit()"
 			[toastManager]="manager()"
 		>
+			<span brnToastFocusGuard data-testid="outer-guard"></span>
 			<div brnToastViewport data-testid="viewport" style="position: fixed; top: 0; left: 0; width: 320px">
+				<span brnToastFocusGuard data-testid="leading-guard"></span>
 				<brn-toast-test-list [provider]="provider" [swipeDirection]="swipeDirection()" />
+				<span brnToastFocusGuard data-testid="trailing-guard"></span>
 			</div>
 			<brn-toast-announcer />
 		</div>

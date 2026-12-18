@@ -23242,6 +23242,13 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
         "outputs": [],
         "selector": "[brnToastDescription],brn-toast-description",
       },
+      "BrnToastFocusGuard": {
+        "exportAs": "brnToastFocusGuard",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnToastFocusGuard],brn-toast-focus-guard",
+      },
       "BrnToastPortal": {
         "exportAs": "brnToastPortal",
         "inputs": [
