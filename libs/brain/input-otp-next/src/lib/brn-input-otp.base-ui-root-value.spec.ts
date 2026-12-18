@@ -369,4 +369,21 @@ describe('BrnInputOtp, Base UI OTPFieldRoot: value complete', () => {
 		await view.fixture.whenStable();
 		expect(document.activeElement).toBe(inputs[1]);
 	});
+
+	it('reports a typed character once through valueChange, without the input-change reason of otp-73', async () => {
+		const change = vi.fn();
+		await renderOtp('(valueChange)="change($event)"', { change });
+		fireEvent.input(textboxes()[0], { target: { value: '1' } });
+		expect(change).toHaveBeenCalledTimes(1);
+		expect(change.mock.calls[0]?.[0]).toBe('1');
+	});
+
+	it('reports a pasted code once through valueChange, without the input-paste reason of otp-105', async () => {
+		const change = vi.fn();
+		await renderOtp('(valueChange)="change($event)"', { change });
+		pasteText(textboxes()[0], '123456');
+		expect(joinedValue()).toBe('123456');
+		expect(change).toHaveBeenCalledTimes(1);
+		expect(change.mock.calls[0]?.[0]).toBe('123456');
+	});
 });

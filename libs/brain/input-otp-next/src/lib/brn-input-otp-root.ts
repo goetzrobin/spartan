@@ -13,7 +13,7 @@ import {
 	type OnChanges,
 	type SimpleChanges,
 } from '@angular/core';
-import { brnFocusStaysInside, BrnIds, brnOptional, brnOptionalBoolean, type BrnUnset } from '@spartan-ng/brain/core';
+import { brnFocusStaysInside, brnOptional, brnOptionalBoolean, type BrnUnset } from '@spartan-ng/brain/core';
 import {
 	BRN_FORM_CONTROL_GOVERNOR,
 	BRN_FORM_CONTROL_MEMBERS,
@@ -41,10 +41,14 @@ import {
 	type BrnInputOtpNormalize,
 	type BrnInputOtpValidationType,
 } from './model/brn-input-otp-value';
-import { brnInputOtpRootMarks, brnInputOtpValidity, type BrnInputOtpFacts } from './model/brn-input-otp-views';
+import {
+	brnInputOtpHiddenInput,
+	brnInputOtpRootMarks,
+	brnInputOtpValidity,
+	type BrnInputOtpFacts,
+} from './model/brn-input-otp-views';
 
 const ID_PREFIX = 'brn-input-otp-';
-const HIDDEN_KEY_PREFIX = 'brn-input-otp-hidden-';
 
 function parseValue(raw: unknown): string {
 	if (raw === null || raw === undefined) return '';
@@ -98,8 +102,6 @@ function parseValue(raw: unknown): string {
 		'(mouseenter)': '_program.send({ type: "pointer-entered" })',
 		'(mouseleave)': '_program.send({ type: "pointer-left" })',
 		'(pointerdown)': '_program.send({ type: "pointer-pressed" })',
-		'(pointerup)': '_program.send({ type: "pointer-released" })',
-		'(pointercancel)': '_program.send({ type: "pointer-released" })',
 	},
 })
 export class BrnInputOtpRoot implements BrnInputOtpRef, OnChanges {
@@ -158,7 +160,6 @@ export class BrnInputOtpRoot implements BrnInputOtpRef, OnChanges {
 		mask: this.maskInput,
 	});
 
-	public readonly hiddenInputKey = inject(BrnIds).next(HIDDEN_KEY_PREFIX);
 	public readonly state = this._program.state;
 	public readonly controlId = this._control.controlId;
 	public readonly labelableId = this._control.controlId;
@@ -248,8 +249,7 @@ export class BrnInputOtpRoot implements BrnInputOtpRef, OnChanges {
 	}
 
 	public hiddenInput(): HTMLInputElement | null {
-		const owner = CSS.escape(this.hiddenInputKey);
-		return this.element.ownerDocument.querySelector<HTMLInputElement>(`input[data-brn-input-otp-hidden="${owner}"]`);
+		return brnInputOtpHiddenInput(untracked(this.state))?.element ?? null;
 	}
 
 	public focus(): void {

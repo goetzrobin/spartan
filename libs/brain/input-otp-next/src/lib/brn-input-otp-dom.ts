@@ -88,3 +88,16 @@ export function brnInputOtpFormOf(
 	const element = document.getElementById(formId);
 	return element instanceof HTMLFormElement ? element : fallback;
 }
+
+export function brnInputOtpWatchRelease(
+	document: Document,
+	released: (type: 'pointer-released' | 'pointer-cancelled') => void,
+): void {
+	const watch = new AbortController();
+	const end = (type: 'pointer-released' | 'pointer-cancelled') => () => {
+		watch.abort();
+		released(type);
+	};
+	document.addEventListener('pointerup', end('pointer-released'), { signal: watch.signal });
+	document.addEventListener('pointercancel', end('pointer-cancelled'), { signal: watch.signal });
+}

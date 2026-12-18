@@ -5,7 +5,10 @@ export type BrnInputOtpChangeReason = 'input-change' | 'input-clear' | 'input-pa
 export type BrnInputOtpEntryReason = 'input-change' | 'input-paste';
 export type BrnInputOtpWarning = 'unreadable-clipboard' | 'invalid-length' | 'slot-count';
 
-export type BrnInputOtpFocus<Slot> = { readonly kind: 'blurred' } | { readonly kind: 'focused'; readonly slot: Slot };
+export type BrnInputOtpFocus<Slot> =
+	| { readonly kind: 'blurred' }
+	| { readonly kind: 'moving'; readonly slot: Slot }
+	| { readonly kind: 'focused'; readonly slot: Slot };
 
 export type BrnInputOtpComposition<Slot> =
 	{ readonly kind: 'none' } | { readonly kind: 'composing'; readonly slot: Slot; readonly text: string };
@@ -21,6 +24,8 @@ export type BrnInputOtpPending =
 
 export type BrnInputOtpHiddenInputSize = { readonly kind: 'collapsed' } | { readonly kind: 'grown' };
 
+export type BrnInputOtpHidden<Slot> = { readonly kind: 'absent' } | { readonly kind: 'present'; readonly input: Slot };
+
 export type BrnInputOtpRefocus = { readonly kind: 'none' } | { readonly kind: 'awaiting-render' };
 
 export interface BrnInputOtpLive<Slot> {
@@ -30,6 +35,7 @@ export interface BrnInputOtpLive<Slot> {
 	readonly pending: BrnInputOtpPending;
 	readonly refocus: BrnInputOtpRefocus;
 	readonly hiddenInput: BrnInputOtpHiddenInputSize;
+	readonly hidden: BrnInputOtpHidden<Slot>;
 	readonly hovered: boolean;
 	readonly pressed: boolean;
 }
@@ -65,6 +71,8 @@ export type BrnInputOtpEvent<Slot, Cause> =
 	| { readonly type: 'slot-key-pressed'; readonly slot: Slot; readonly key: BrnInputOtpKey; readonly cause: Cause }
 	| { readonly type: 'composition-started'; readonly slot: Slot }
 	| { readonly type: 'composition-ended'; readonly slot: Slot; readonly text: string; readonly cause: Cause }
+	| { readonly type: 'hidden-input-added'; readonly input: Slot }
+	| { readonly type: 'hidden-input-removed'; readonly input: Slot }
 	| { readonly type: 'hidden-input-focused' }
 	| { readonly type: 'hidden-input-invalid' }
 	| { readonly type: 'hidden-input-typed'; readonly text: string; readonly prevented: boolean; readonly cause: Cause }
@@ -83,6 +91,7 @@ export type BrnInputOtpEvent<Slot, Cause> =
 	| { readonly type: 'pointer-left' }
 	| { readonly type: 'pointer-pressed' }
 	| { readonly type: 'pointer-released' }
+	| { readonly type: 'pointer-cancelled' }
 	| { readonly type: 'rendered' }
 	| { readonly type: 'focus-requested' }
 	| { readonly type: 'destroyed' };
@@ -111,6 +120,7 @@ export type BrnInputOtpCommand<Slot, Cause> =
 	| { readonly type: 'emit-complete'; readonly value: string; readonly reason: BrnInputOtpEntryReason }
 	| { readonly type: 'submit-form' }
 	| { readonly type: 'await-render' }
+	| { readonly type: 'watch-release' }
 	| { readonly type: 'report-focus-lost' }
 	| { readonly type: 'warn'; readonly warning: BrnInputOtpWarning; readonly length: number; readonly count: number };
 
@@ -148,6 +158,7 @@ export function brnInitialInputOtpState<Slot>(): BrnInputOtpState<Slot> {
 		pending: { kind: 'none' },
 		refocus: { kind: 'none' },
 		hiddenInput: { kind: 'collapsed' },
+		hidden: { kind: 'absent' },
 		hovered: false,
 		pressed: false,
 	};

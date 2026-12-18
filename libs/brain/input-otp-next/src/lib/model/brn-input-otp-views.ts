@@ -58,7 +58,7 @@ export function brnInputOtpFocused<Slot>(state: BrnInputOtpState<Slot>): Slot | 
 		}
 		case 'idle':
 		case 'rendered': {
-			return state.focus.kind === 'focused' ? state.focus.slot : null;
+			return state.focus.kind === 'blurred' ? null : state.focus.slot;
 		}
 	}
 }
@@ -169,6 +169,18 @@ export function brnInputOtpHiddenInputGrown<Slot>(state: BrnInputOtpState<Slot>)
 		case 'idle':
 		case 'rendered': {
 			return state.hiddenInput.kind === 'grown';
+		}
+	}
+}
+
+export function brnInputOtpHiddenInput<Slot>(state: BrnInputOtpState<Slot>): Slot | null {
+	switch (state.kind) {
+		case 'destroyed': {
+			return null;
+		}
+		case 'idle':
+		case 'rendered': {
+			return state.hidden.kind === 'present' ? state.hidden.input : null;
 		}
 	}
 }
