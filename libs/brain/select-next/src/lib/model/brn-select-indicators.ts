@@ -58,6 +58,9 @@ export function brnSelectSelectionNoticed<Key, Value, Cause>(
 ): BrnSelectStep<Key, Value, Cause> {
 	const after = step.state;
 	if (after.kind === 'destroyed') return step;
+	if (after.value === before.value && after.entries === before.entries && after.indicators === before.indicators) {
+		return step;
+	}
 	const notices = after.indicators.flatMap((slot) => {
 		const shown = brnSelectItemSelected(after, slot.key, context);
 		return shown === brnSelectItemSelected(before, slot.key, context) ? [] : [{ ...slot, shown }];
