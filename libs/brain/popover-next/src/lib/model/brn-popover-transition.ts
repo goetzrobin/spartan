@@ -208,9 +208,7 @@ function fromOpen(state: OpenState, event: BrnStateEvent, context: BrnPopoverCon
 			return { state, commands: [{ type: 'mount-view' }], request: null };
 		}
 		case 'open-input': {
-			if (event.open) {
-				return unchanged(state);
-			}
+			if (event.open) return unchanged(state);
 			const requested = state.closeRequested ?? brnUnaskedClose(state.owner);
 			return closeFrom(state, requested, context, null);
 		}
@@ -248,7 +246,8 @@ function fromOpen(state: OpenState, event: BrnStateEvent, context: BrnPopoverCon
 			return hoverWhileOpen(brnUntracked(state), event, context);
 		}
 		case 'timer-elapsed':
-		case 'popup-press': {
+		case 'popup-press':
+		case 'popup-opener-press': {
 			return hoverWhileOpen(state, event, context);
 		}
 		case 'dismiss': {
