@@ -55,7 +55,10 @@ function keyPressed<Cause>(state: Live, event: KeyPressed<Cause>, context: BrnSl
 		: [];
 	const target = keyTarget(event.key, event.shift, event.index, context);
 	const prevent: BrnSliderCommand<Cause> = { type: 'prevent-default', cause: event.cause };
-	if (target === null) return { state, commands: [...stop, prevent], result: BRN_SLIDER_ACCEPTED };
+	const refocus: readonly BrnSliderCommand<Cause>[] = event.focusVisible
+		? []
+		: [{ type: 'refocus-thumb', index: event.index }];
+	if (target === null) return { state, commands: [...stop, ...refocus, prevent], result: BRN_SLIDER_ACCEPTED };
 	const array = context.value !== null && typeof context.value !== 'number';
 	const value = brnSliderInputValue(target, event.index, context.min, context.max, array, context.values);
 	const propose: readonly BrnSliderCommand<Cause>[] = brnSliderKeepsDistance(
@@ -74,7 +77,7 @@ function keyPressed<Cause>(state: Live, event: KeyPressed<Cause>, context: BrnSl
 				},
 			]
 		: [];
-	return { state, commands: [...stop, ...propose, prevent], result: BRN_SLIDER_ACCEPTED };
+	return { state, commands: [...stop, ...refocus, ...propose, prevent], result: BRN_SLIDER_ACCEPTED };
 }
 
 function settled<Cause>(

@@ -24,6 +24,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'pointer-cancelled': 'live | ignored | []',
 		'thumb-key-pressed':
 			'live | accepted | [{"type":"stop-propagation","cause":"key"},{"type":"propose-change","value":[20,59],"cause":"key","origin":"keyboard","thumbIndex":1,"swapped":false},{"type":"prevent-default","cause":"key"}]',
+		'thumb-key-pressed/pointer-focus':
+			'live | accepted | [{"type":"stop-propagation","cause":"key"},{"type":"refocus-thumb","index":0},{"type":"propose-change","value":[60,60],"cause":"key","origin":"keyboard","thumbIndex":0,"swapped":false},{"type":"prevent-default","cause":"key"}]',
 		'thumb-input-changed':
 			'live | accepted | [{"type":"propose-change","value":[25,60],"cause":"input","origin":"input-change","thumbIndex":0,"swapped":false}]',
 		'thumb-focused': 'live | accepted | []',
@@ -45,6 +47,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 			'live | accepted | [{"type":"commit-change","value":[30,60],"cause":"cancel","origin":"drag"},{"type":"release-pointer","pointerId":1}]',
 		'thumb-key-pressed':
 			'live/pressed | accepted | [{"type":"stop-propagation","cause":"key"},{"type":"propose-change","value":[20,59],"cause":"key","origin":"keyboard","thumbIndex":1,"swapped":false},{"type":"prevent-default","cause":"key"}]',
+		'thumb-key-pressed/pointer-focus':
+			'live/pressed | accepted | [{"type":"stop-propagation","cause":"key"},{"type":"refocus-thumb","index":0},{"type":"propose-change","value":[60,60],"cause":"key","origin":"keyboard","thumbIndex":0,"swapped":false},{"type":"prevent-default","cause":"key"}]',
 		'thumb-input-changed':
 			'live/pressed | accepted | [{"type":"propose-change","value":[25,60],"cause":"input","origin":"input-change","thumbIndex":0,"swapped":false}]',
 		'thumb-focused': 'live/pressed | accepted | []',
@@ -62,6 +66,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'pointer-released': 'destroyed | ignored | []',
 		'pointer-cancelled': 'destroyed | ignored | []',
 		'thumb-key-pressed': 'destroyed | ignored | []',
+		'thumb-key-pressed/pointer-focus': 'destroyed | ignored | []',
 		'thumb-input-changed': 'destroyed | ignored | []',
 		'thumb-focused': 'destroyed | ignored | []',
 		'thumb-blurred': 'destroyed | ignored | []',

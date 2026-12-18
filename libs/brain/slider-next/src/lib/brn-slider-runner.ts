@@ -19,6 +19,26 @@ export interface BrnSliderRunnerContext {
 	readonly send: (event: BrnSliderEvent<Event>) => void;
 }
 
+interface BrnSliderFocusOptions extends FocusOptions {
+	readonly focusVisible: boolean;
+}
+
+const POINTER_FOCUS: BrnSliderFocusOptions = { preventScroll: true, focusVisible: false };
+const KEYBOARD_FOCUS: BrnSliderFocusOptions = { preventScroll: true, focusVisible: true };
+const FOCUS_EVENTS = ['blur', 'focusout', 'focus', 'focusin'] as const;
+
+function stop(event: Event): void {
+	event.stopPropagation();
+}
+
+function refocus(element: HTMLElement | null): void {
+	if (element === null) return;
+	for (const type of FOCUS_EVENTS) element.addEventListener(type, stop);
+	element.blur();
+	element.focus(KEYBOARD_FOCUS);
+	for (const type of FOCUS_EVENTS) element.removeEventListener(type, stop);
+}
+
 function capture(element: HTMLElement | null, pointerId: number): void {
 	try {
 		element?.setPointerCapture(pointerId);
@@ -43,7 +63,12 @@ export function brnRunSliderCommand(command: BrnSliderCommand<Event>, context: B
 		}
 		case 'focus-thumb': {
 			const id = context.inputId(command.index);
-			if (id !== null) context.lookup(id)?.focus({ preventScroll: true });
+			if (id !== null) context.lookup(id)?.focus(POINTER_FOCUS);
+			return;
+		}
+		case 'refocus-thumb': {
+			const id = context.inputId(command.index);
+			refocus(id === null ? null : context.lookup(id));
 			return;
 		}
 		case 'prevent-default': {

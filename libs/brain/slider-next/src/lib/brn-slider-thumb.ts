@@ -164,6 +164,7 @@ export class BrnSliderThumb implements OnInit {
 			key: event.key,
 			shift: event.shiftKey,
 			prevented: event.defaultPrevented,
+			focusVisible: event.target instanceof Element && event.target.matches(':focus-visible'),
 		});
 	}
 
