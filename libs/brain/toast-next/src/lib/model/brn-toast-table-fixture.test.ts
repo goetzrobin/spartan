@@ -1,5 +1,12 @@
 import { brnMs, brnPx } from '@spartan-ng/brain/core';
-import type { BrnToastContext, BrnToastEvent, BrnToastState, BrnToastStep, BrnToastTimer } from './brn-toast-model';
+import type {
+	BrnToastContext,
+	BrnToastEvent,
+	BrnToastPresence,
+	BrnToastState,
+	BrnToastStep,
+	BrnToastTimer,
+} from './brn-toast-model';
 import { brnInitialToastState } from './brn-toast-model';
 import { brnToastUpdate } from './brn-toast-steps';
 
@@ -19,6 +26,8 @@ export const rows = {
 	empty: () => seed([]),
 	running: () => seed([added]),
 	paused: () => seed([added, { type: 'viewport-pointer-entered', at: brnMs(400) }]),
+	released: () =>
+		seed([added, { type: 'viewport-pointer-entered', at: brnMs(400) }, { type: 'outside-touched', at: brnMs(600) }]),
 	open: () => seed([added, { type: 'enter-finished', id: 'a' }]),
 	blurred: () => seed([added, { type: 'window-blurred', at: brnMs(300) }]),
 	expired: () => seed([added, { type: 'window-blurred', at: brnMs(9000) }]),
@@ -64,12 +73,25 @@ function timerOf(timer: BrnToastTimer): string {
 	}
 }
 
+function presenceOf(presence: BrnToastPresence, letter: string): string {
+	switch (presence) {
+		case 'outside':
+			return '';
+		case 'inside':
+			return letter;
+		case 'inside-released':
+			return letter.toLowerCase();
+	}
+}
+
 export function describeState(state: BrnToastState<unknown>): string {
 	switch (state.kind) {
 		case 'destroyed':
 			return 'destroyed';
 		case 'live': {
-			const flags = [state.hovering ? 'H' : '', state.focused ? 'F' : '', state.windowFocused ? '' : 'B'].join('');
+			const flags = [presenceOf(state.pointer, 'H'), presenceOf(state.focus, 'F'), state.windowFocused ? '' : 'B'].join(
+				'',
+			);
 			const toasts = state.toasts.map(
 				(toast) => `${toast.id}:${toast.phase}:${timerOf(toast.timer)}:${toast.height}:u${toast.updateKey}`,
 			);

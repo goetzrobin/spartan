@@ -5,6 +5,7 @@ import {
 	type BrnToastDraft,
 	brnToastClearTimer,
 	brnToastFollowPause,
+	brnToastReleased,
 	brnToastScheduleTimer,
 	brnToastTimersPaused,
 } from './brn-toast-timers';
@@ -31,14 +32,14 @@ function timed(content: BrnToastEntry<unknown>['content'], context: BrnToastCont
 	return content.type !== 'loading' && durationOf(content, context) > 0;
 }
 
+function released<Data>(live: BrnToastLive<Data>): BrnToastLive<Data> {
+	return { ...live, pointer: brnToastReleased(live.pointer), focus: brnToastReleased(live.focus) };
+}
+
 function withoutInteractionWhenIdle<Data>(draft: BrnToastDraft<Data>, at: BrnMs): BrnToastDraft<Data> {
 	if (draft.live.toasts.some((toast) => toast.phase !== 'ending')) return draft;
 	const pausedBefore = brnToastTimersPaused(draft.live);
-	return brnToastFollowPause(
-		{ live: { ...draft.live, hovering: false, focused: false }, commands: draft.commands },
-		pausedBefore,
-		at,
-	);
+	return brnToastFollowPause({ live: released(draft.live), commands: draft.commands }, pausedBefore, at);
 }
 
 export function brnToastUpdated<Data>(
@@ -79,7 +80,7 @@ export function brnToastRemoved<Data>(
 		notify && callback !== null ? [...draft.commands, { type: 'notify', id, callback }] : draft.commands;
 	const live = { ...draft.live, toasts: draft.live.toasts.filter((toast) => toast.id !== id) };
 	if (live.toasts.length > 0) return { live, commands };
-	return { live: { ...live, hovering: false, focused: false }, commands };
+	return { live: released(live), commands };
 }
 
 export function brnToastAdded<Data>(

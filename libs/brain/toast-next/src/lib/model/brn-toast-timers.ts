@@ -1,5 +1,5 @@
 import type { BrnMs } from '@spartan-ng/brain/core';
-import type { BrnToastCommand, BrnToastEntry, BrnToastLive, BrnToastTimer } from './brn-toast-model';
+import type { BrnToastCommand, BrnToastEntry, BrnToastLive, BrnToastPresence, BrnToastTimer } from './brn-toast-model';
 import { brnToastMs } from './brn-toast-units';
 
 export interface BrnToastDraft<Data> {
@@ -7,8 +7,36 @@ export interface BrnToastDraft<Data> {
 	readonly commands: readonly BrnToastCommand[];
 }
 
+export function brnToastHolds(presence: BrnToastPresence): boolean {
+	switch (presence) {
+		case 'inside': {
+			return true;
+		}
+		case 'outside':
+		case 'inside-released': {
+			return false;
+		}
+	}
+}
+
+export function brnToastReleased(presence: BrnToastPresence): BrnToastPresence {
+	switch (presence) {
+		case 'inside':
+		case 'inside-released': {
+			return 'inside-released';
+		}
+		case 'outside': {
+			return 'outside';
+		}
+	}
+}
+
+export function brnToastExpandedBy(live: BrnToastLive<unknown>): boolean {
+	return brnToastHolds(live.pointer) || brnToastHolds(live.focus);
+}
+
 export function brnToastTimersPaused(live: BrnToastLive<unknown>): boolean {
-	return live.hovering || live.focused || !live.windowFocused;
+	return brnToastExpandedBy(live) || !live.windowFocused;
 }
 
 export function brnToastRemaining(timer: BrnToastTimer, at: BrnMs): BrnMs {

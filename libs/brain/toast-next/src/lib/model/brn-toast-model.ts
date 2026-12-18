@@ -40,10 +40,12 @@ export interface BrnToastEntry<Data> {
 	readonly timer: BrnToastTimer;
 }
 
+export type BrnToastPresence = 'outside' | 'inside' | 'inside-released';
+
 export interface BrnToastLive<Data> {
 	readonly toasts: readonly BrnToastEntry<Data>[];
-	readonly hovering: boolean;
-	readonly focused: boolean;
+	readonly pointer: BrnToastPresence;
+	readonly focus: BrnToastPresence;
 	readonly windowFocused: boolean;
 	readonly nextTimer: number;
 }
@@ -112,7 +114,7 @@ export interface BrnToastStep<Data> {
 }
 
 export function brnInitialToastState<Data>(windowFocused: boolean): BrnToastState<Data> {
-	return { kind: 'live', toasts: [], hovering: false, focused: false, windowFocused, nextTimer: 1 };
+	return { kind: 'live', toasts: [], pointer: 'outside', focus: 'outside', windowFocused, nextTimer: 1 };
 }
 
 export function brnToastContent<Data>(changes: BrnToastChanges<Data>): BrnToastContent<Data> {

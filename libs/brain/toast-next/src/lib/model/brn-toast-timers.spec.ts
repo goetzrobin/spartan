@@ -133,6 +133,37 @@ describe('BrnToast timer pausing', () => {
 		expect(harness.ending('a')).toBe(true);
 	});
 
+	it('keeps the pointer inside after the stack empties, releases its hold, and pauses again only on a new enter', () => {
+		const harness = toastHarness();
+		harness.add('a', { timeout: brnMs(100) });
+		harness.pause();
+		harness.close('a');
+		harness.remove('a');
+		const emptied = harness.state();
+		expect(emptied.kind === 'live' ? emptied.pointer : null).toBe('inside-released');
+		harness.add('b', { timeout: brnMs(100) });
+		harness.advance(50);
+		harness.pause();
+		harness.advance(200);
+		expect(harness.ending('b')).toBe(false);
+		harness.resume();
+		const left = harness.state();
+		expect(left.kind === 'live' ? left.pointer : null).toBe('outside');
+		harness.advance(50);
+		expect(harness.ending('b')).toBe(true);
+	});
+
+	it('releases the hold of a pointer still inside when a touch lands outside, without claiming it left', () => {
+		const harness = toastHarness();
+		harness.add('a', { timeout: brnMs(100) });
+		harness.pause();
+		harness.send({ type: 'outside-touched', at: brnMs(harness.now()) });
+		const touched = harness.state();
+		expect(touched.kind === 'live' ? touched.pointer : null).toBe('inside-released');
+		harness.advance(100);
+		expect(harness.ending('a')).toBe(true);
+	});
+
 	it('does not start a timer for a loading toast, and starts one when it settles', () => {
 		const harness = toastHarness({ timeout: 5000 });
 		harness.add('p', { type: 'loading' });

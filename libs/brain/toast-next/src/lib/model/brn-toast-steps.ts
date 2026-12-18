@@ -9,9 +9,9 @@ import type {
 	BrnToastState,
 	BrnToastStep,
 } from './brn-toast-model';
-import { type BrnToastDraft, brnToastFollowPause, brnToastTimersPaused } from './brn-toast-timers';
+import { type BrnToastDraft, brnToastFollowPause, brnToastReleased, brnToastTimersPaused } from './brn-toast-timers';
 
-type BrnToastInteraction = Pick<BrnToastLive<unknown>, 'hovering' | 'focused' | 'windowFocused'>;
+type BrnToastInteraction = Pick<BrnToastLive<unknown>, 'pointer' | 'focus' | 'windowFocused'>;
 
 function unchanged<Data>(state: BrnToastState<Data>): BrnToastStep<Data> {
 	return { state, commands: [] };
@@ -25,8 +25,8 @@ function stepOf<Data>(draft: BrnToastDraft<Data> | null, state: BrnToastLiveStat
 function liveOf<Data>(state: BrnToastLiveState<Data>): BrnToastLive<Data> {
 	return {
 		toasts: state.toasts,
-		hovering: state.hovering,
-		focused: state.focused,
+		pointer: state.pointer,
+		focus: state.focus,
 		windowFocused: state.windowFocused,
 		nextTimer: state.nextTimer,
 	};
@@ -39,7 +39,7 @@ function interact<Data>(
 ): BrnToastStep<Data> {
 	const live = liveOf(state);
 	const next = { ...live, ...change };
-	if (next.hovering === live.hovering && next.focused === live.focused && next.windowFocused === live.windowFocused) {
+	if (next.pointer === live.pointer && next.focus === live.focus && next.windowFocused === live.windowFocused) {
 		return unchanged(state);
 	}
 	return stepOf(brnToastFollowPause({ live: next, commands: [] }, brnToastTimersPaused(live), at), state);
@@ -134,16 +134,16 @@ function live<Data>(
 			);
 		}
 		case 'viewport-pointer-entered': {
-			return interact(state, { hovering: true }, event.at);
+			return interact(state, { pointer: 'inside' }, event.at);
 		}
 		case 'viewport-pointer-left': {
-			return interact(state, { hovering: false }, event.at);
+			return interact(state, { pointer: 'outside' }, event.at);
 		}
 		case 'viewport-focus-entered': {
-			return interact(state, { focused: true }, event.at);
+			return interact(state, { focus: 'inside' }, event.at);
 		}
 		case 'viewport-focus-left': {
-			return interact(state, { focused: false }, event.at);
+			return interact(state, { focus: 'outside' }, event.at);
 		}
 		case 'window-blurred': {
 			return interact(state, { windowFocused: false }, event.at);
@@ -152,7 +152,11 @@ function live<Data>(
 			return interact(state, { windowFocused: true }, event.at);
 		}
 		case 'outside-touched': {
-			return interact(state, { hovering: false, focused: false }, event.at);
+			return interact(
+				state,
+				{ pointer: brnToastReleased(state.pointer), focus: brnToastReleased(state.focus) },
+				event.at,
+			);
 		}
 		case 'timer-elapsed': {
 			return elapsed(state, event.token, event.at);
