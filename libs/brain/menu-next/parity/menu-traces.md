@@ -2834,6 +2834,98 @@ Called from MenuFilterRoot.test.tsx.
 1. `menu-726` **omits partial ids during SSR and wires relationships after hydration** (browser; gap)
    Missing: with Angular SSR, the menu ids and the relations between its parts should be wired after hydration; no test yet.
 
+## FilterDropdownRoot.test.tsx
+
+### <FilterDropdown.Root />
+
+1. `menu-760` **renders the expected markup and ARIA relationships** (browser; missing feature)
+   No filterable menu: no popup labelled by its trigger with a search input (`inputmode="search"`, no autocomplete or spellcheck) that controls the list.
+2. `menu-761` **keeps focus on the input when the list or popup background is clicked** (browser; missing feature)
+   No filterable menu: no filter input to keep focus on when the list or popup background is pressed.
+3. `menu-762` **focuses the input when the pointer enters or the popup itself receives focus** (browser; missing feature)
+   No filterable menu: no filter input to move focus to when the pointer enters the popup or the popup is focused.
+4. `menu-763` **does not focus a parent input when the pointer enters a portalled nested popup** (browser; missing feature)
+   No filterable menu: no parent filter input whose focus a portalled nested popup must leave alone.
+5. `menu-764` **does not focus a parent input when the pointer enters an inline nested popup** (browser; missing feature)
+   No filterable menu: no parent filter input whose focus an inline nested popup must leave alone.
+6. `menu-765` **updates relationships when id props change** (browser; missing feature)
+   No filterable menu: no input whose `aria-controls` follows a changed list id.
+7. `menu-766` **releases id overrides when their props are removed** (browser; missing feature)
+   No filterable menu: no popup and list that fall back to generated ids, and the input's `aria-controls` with them.
+8. `menu-767` **keeps the live region in sync with a changing Empty message** (browser; missing feature)
+   No filterable menu: no Empty part whose message a `status` live region announces as the query changes.
+
+### <FilterDropdown.Root /> › prop: filter with null
+
+9. `menu-768` **clears a stale highlight when the item set changes** (browser; missing feature)
+   No filterable menu and no `filter={null}` for server-side results: no highlight to clear when the items change.
+10. `menu-769` **keeps autoHighlight seeding the first item** (browser; missing feature)
+    No filterable menu and no `filter={null}` for server-side results: no `autoHighlight` of the first new item.
+
+### <FilterDropdown.Root />
+
+11. `menu-770` **clears a stale highlight when items change with an empty query** (browser; missing feature)
+    No filterable menu: no highlight to clear when the items change while the query is empty.
+12. `menu-771` **resets keyboard modality on reopen without flashing on close** (browser; missing feature)
+    No filterable menu: no filter input whose `data-highlighted` resets on reopen and stays off while closing.
+
+## FilterDropdownClear.test.tsx
+
+### <FilterDropdown.Clear />
+
+1. `menu-772` **describeConformance in FilterDropdownClear.test.tsx** (browser; missing feature)
+   No filterable menu: no Clear part (`Menu.Clear`); upstream checks its ref type and render prop.
+2. `menu-773` **does not render when the filter value is empty** (browser; missing feature)
+   No filterable menu: no Clear part that is absent while the query is empty.
+3. `menu-774` **clears the filter value and focuses the input when clicked** (browser; missing feature)
+   No filterable menu: no Clear part that empties the query and focuses the input.
+4. `menu-775` **does nothing when disabled** (browser; missing feature)
+   No filterable menu: no Clear part with a `disabled` input.
+5. `menu-776` **ignores a click on a disabled non-native button** (browser; missing feature)
+   No filterable menu: no Clear part to render as a disabled non-button host.
+
+## FilterDropdownInput.webkit.test.tsx
+
+### FilterDropdownInput (WebKit)
+
+1. `menu-777` **$name: passes focus through the popup when an arrow key returns to the input** (browser; missing feature)
+   No filterable menu: no filter input that drops `aria-activedescendant` and refocuses via the popup for VoiceOver in WebKit.
+
+## getFilterKeyAction.test.ts
+
+### getFilterKeyAction
+
+1. `menu-778` **vertical: %s** (model; missing feature)
+   No filterable menu: no pure function that maps a key in a vertical filter input to edit, navigate, enter the list or open a submenu.
+2. `menu-779` **vertical with a query (RTL: $rtl): $key with the caret at the $caret (submenu trigger: $submenu)** (model; missing feature)
+   No filterable menu: no key mapping that opens a submenu only with the caret at the end of a query, in either direction.
+3. `menu-780` **horizontal: %s** (model; missing feature)
+   No filterable menu: no key mapping for a horizontal filterable list.
+4. `menu-781` **vertical without caret info (select): %s** (model; missing feature)
+   No filterable menu: no key mapping for a filter input without caret information (the filterable select's case).
+
+## internals/filter.test.ts
+
+### getFilter
+
+1. `menu-782` **caches different locales separately** (model; missing feature)
+   No filterable menu: no locale-aware filter (`getFilter`) cached per locale.
+2. `menu-783` **caches equivalent locale inputs** (model; missing feature)
+   No filterable menu: no locale-aware filter that shares one cache entry for a locale string and its `Intl.Locale`.
+3. `menu-784` **matches locale-aware substrings without accent sensitivity** (model; missing feature)
+   No filterable menu: no accent-insensitive `contains` match ("Résumé" matches "resume").
+
+## internals/useItemRegistry.test.tsx
+
+### useItemRegistry
+
+1. `menu-785` **publishes one immutable snapshot for all registrations in a commit** (browser; missing feature)
+   No filterable menu: no item registry for the filter's items and groups that publishes one snapshot per render.
+2. `menu-786` **publishes every registration under StrictMode double effects** (browser; missing feature)
+   No filterable menu: no item registry for the filter; upstream checks it under React StrictMode.
+3. `menu-787` **publishes an empty snapshot once the last item unregisters** (browser; missing feature)
+   No filterable menu: no item registry for the filter that empties when the last item unregisters.
+
 ## Not applicable
 
 Base UI, React itself:
