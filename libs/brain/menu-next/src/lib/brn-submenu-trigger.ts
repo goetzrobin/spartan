@@ -71,6 +71,10 @@ export class BrnSubmenuTrigger implements OnChanges, OnInit, OnDestroy {
 
 	public readonly triggerId = computed(() => this._registered() ?? this.id() ?? this._generatedId);
 	protected readonly _open = computed(() => this._submenu.popover.isOpen());
+	private readonly _pressOpened = computed(() => {
+		const state = this._submenu.popover.api.state();
+		return state.kind === 'open' && state.owner.kind === 'trigger' && state.owner.gesture.kind !== 'hover';
+	});
 
 	constructor() {
 		this._item.closesByDefault = false;
@@ -134,17 +138,19 @@ export class BrnSubmenuTrigger implements OnChanges, OnInit, OnDestroy {
 	protected onClick(event: MouseEvent): void {
 		const trigger = this._registered();
 		if (trigger === null || this._item.isDisabled()) return;
-		if (event.detail === 0) {
+		const keyboard = event.detail === 0;
+		if (keyboard && !this._pressOpened()) {
 			this._openWithKeyboard('first', 'activate', event);
 			return;
 		}
-		const hovers = this._lastPointer !== 'touch' && this.openOnHover();
+		const hovers = !keyboard && this._lastPointer !== 'touch' && this.openOnHover();
 		if (this._open() && hovers) return;
 		if (hovers) {
 			this._submenu.popover.send({ type: 'hover-enter', trigger, delay: 0, via: 'hover', warm: false }, event);
 			return;
 		}
-		this._submenu.popover.send({ type: 'trigger-press', trigger, input: this._lastPointer, action: 'activate' }, event);
+		const input = keyboard ? 'keyboard' : this._lastPointer;
+		this._submenu.popover.send({ type: 'trigger-press', trigger, input, action: 'activate' }, event);
 	}
 
 	private _hover(): void {
