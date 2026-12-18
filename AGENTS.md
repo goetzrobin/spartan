@@ -29,13 +29,19 @@ reword it, delete a story or an example, loosen a tsconfig, or soften a CI step.
 
 ## Commit messages (Conventional Commits, enforced by commitlint with `failOnWarnings`)
 
+The hooks in `.githooks` (commit message, format, pre-push type check) are switched on by
+`pnpm install` (the `prepare` script sets `core.hooksPath`). In a clone where install has not run yet,
+run `git config core.hooksPath .githooks` before the first commit. Before pushing a branch, run
+`pnpm exec commitlint --from origin/main --to HEAD`: CI checks every commit of the pull request, merge
+commits with a custom message included (only the default `Merge X into Y` wording is skipped).
+
 See `commitlint.config.cjs` and `CONTRIBUTING.md`.
 
 - Format: `<type>(<scope>): <subject>` - the scope is OPTIONAL.
 - Allowed types: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`,
   `chore`, `revert`.
 - If you include a scope it MUST be one of the `scope-enum` values (the component names plus
-  `cli`, `nx`, `repo`, `trpc`, `typography`). NOTE: `app` is NOT a valid scope - omit the scope
+  `cli`, `core`, `nx`, `repo`, `trpc`, `typography`). NOTE: `app` is NOT a valid scope - omit the scope
   for docs-app changes rather than inventing one.
 - A blank line is required between the subject and the body, and before the footer.
 - No line in the message may exceed 100 characters.
