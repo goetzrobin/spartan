@@ -1,3 +1,4 @@
+import type { BrnPopupPress } from './brn-popover-interacted';
 import type {
 	BrnFocusLeaveElsewhere,
 	BrnFocusWhen,
@@ -6,7 +7,6 @@ import type {
 	BrnPopoverChangeReason,
 	BrnPopoverCommand,
 	BrnPopoverState,
-	BrnPopupPress,
 	BrnProgramPinRelease,
 	BrnScrollBehavior,
 	BrnTriggerId,
