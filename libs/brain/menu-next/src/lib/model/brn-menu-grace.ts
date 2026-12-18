@@ -78,6 +78,38 @@ export function brnMenuGraceEnded<Item>(grace: BrnMenuGrace<Item>): BrnMenuGrace
 	return ended(grace);
 }
 
+export function brnMenuGraceSubmenuEntered<Item>(grace: BrnMenuGrace<Item>, item: Item | null): BrnMenuGraceStep<Item> {
+	if (item === null) return { grace, commands: [], blocked: false };
+	switch (grace.kind) {
+		case 'none': {
+			return { grace, commands: [], blocked: false };
+		}
+		case 'armed':
+		case 'idling':
+		case 'resting': {
+			return grace.trigger === item ? ended(grace) : { grace, commands: [], blocked: false };
+		}
+	}
+}
+
+export function brnMenuGraceLeftItem<Item>(grace: BrnMenuGrace<Item>, item: Item): BrnMenuGraceStep<Item> {
+	switch (grace.kind) {
+		case 'none':
+		case 'armed':
+		case 'idling': {
+			return { grace, commands: [], blocked: false };
+		}
+		case 'resting': {
+			if (grace.item !== item) return { grace, commands: [], blocked: false };
+			return {
+				grace: { kind: 'armed', polygon: grace.polygon, trigger: grace.trigger },
+				commands: brnMenuGraceStopped(grace),
+				blocked: false,
+			};
+		}
+	}
+}
+
 export function brnMenuGraceLeftPopup<Item>(grace: BrnMenuGrace<Item>, idleMs: BrnMs): BrnMenuGraceStep<Item> {
 	switch (grace.kind) {
 		case 'none': {
@@ -162,11 +194,7 @@ export function brnMenuGraceSurfaceMoved<Item>(
 	}
 }
 
-export function brnMenuGraceRested<Item>(
-	grace: BrnMenuGrace<Item>,
-	item: Item | null,
-	hovered: boolean,
-): BrnMenuRest<Item> | null {
+export function brnMenuGraceRested<Item>(grace: BrnMenuGrace<Item>, item: Item | null): BrnMenuRest<Item> | null {
 	switch (grace.kind) {
 		case 'none':
 		case 'armed':
@@ -175,7 +203,7 @@ export function brnMenuGraceRested<Item>(
 		}
 		case 'resting': {
 			if (grace.item !== item) return null;
-			if (!hovered || item === null) return { grace: { kind: 'none' }, commands: [] };
+			if (item === null) return { grace: { kind: 'none' }, commands: [] };
 			return {
 				grace: { kind: 'none' },
 				commands: [

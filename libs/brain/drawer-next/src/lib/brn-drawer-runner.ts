@@ -1,13 +1,13 @@
 import { brnOwnEvent } from '@spartan-ng/brain/core';
-import { brnDrawerCapturablePointer } from './brn-drawer-dom';
 import type { BrnDrawerRunTarget } from './brn-drawer-token';
+import { brnDrawerSnapChangeReason } from './model/brn-drawer-model';
 import type { BrnDrawerProgramCommand } from './model/brn-drawer-program';
 
 export function brnRunDrawerCommand(command: BrnDrawerProgramCommand, target: BrnDrawerRunTarget): void {
 	switch (command.type) {
 		case 'capture-pointer': {
 			const popup = target.popup();
-			if (popup !== null && brnDrawerCapturablePointer(command.pointerId)) popup.setPointerCapture(command.pointerId);
+			popup?.setPointerCapture(command.pointerId);
 			return;
 		}
 		case 'release-pointer': {
@@ -21,8 +21,8 @@ export function brnRunDrawerCommand(command: BrnDrawerProgramCommand, target: Br
 		}
 		case 'ask-snap-point-change': {
 			target.snapPointChangeDetails.emit({
-				snapPoint: command.value,
-				reason: command.reason,
+				snapPoint: command.change.value,
+				reason: brnDrawerSnapChangeReason(command.change),
 				event: brnOwnEvent(),
 				cancel: () => {
 					target.send({ type: 'snap-change-cancelled', ask: command.ask });
@@ -32,7 +32,7 @@ export function brnRunDrawerCommand(command: BrnDrawerProgramCommand, target: Br
 			return;
 		}
 		case 'emit-snap-point-change': {
-			target.snapPointChange.emit(command.value);
+			target.snapPointChange.emit(command.change.value);
 			return;
 		}
 	}

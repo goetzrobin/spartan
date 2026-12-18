@@ -1,6 +1,7 @@
 import type { BrnMs, BrnPressInput } from '@spartan-ng/brain/core';
 import type { BrnAimPoint, BrnAimSample, BrnCrossingAim, BrnCrossingMode } from './brn-popover-aim';
 import type { BrnPopoverCommand } from './brn-popover-command';
+import type { BrnPopoverEntering } from './brn-popover-entering';
 import type { BrnCloseFocus, BrnPressedControl } from './brn-popover-focus-model';
 import type { BrnPopoverInstant } from './brn-popover-press-instant';
 
@@ -154,8 +155,7 @@ export type BrnPopoverState =
 			kind: 'open';
 			owner: BrnPopoverOwner;
 			closeRequested: BrnCloseRequest | null;
-			entering: boolean;
-			inheritedInstant: BrnPopoverInstant | null;
+			entering: BrnPopoverEntering;
 			switchedFrom: BrnTriggerId | null;
 			pendingTrigger: BrnTriggerId | null;
 			modality: BrnPopoverModality;
@@ -225,7 +225,7 @@ export type BrnPopoverEvent =
 	| { type: 'popup-opener-press' }
 	| { type: 'hover-cross'; closeDelay: BrnMs; from: BrnHoverSource; exit: BrnAimPoint }
 	| { type: 'hover-aim'; zone: BrnCrossingAim; sample: BrnAimSample }
-	| ({ type: 'hover-leave'; closeDelay: number; from: BrnHoverSource } & (
+	| ({ type: 'hover-leave'; closeDelay: BrnMs; from: BrnHoverSource } & (
 			{ via: 'hover' } | { via: 'focus'; to: BrnFocusDestination }
 	  ))
 	| { type: 'timer-elapsed'; timer: BrnHoverTimer; trigger: BrnTriggerId | null }

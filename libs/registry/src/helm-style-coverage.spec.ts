@@ -59,6 +59,7 @@ const STYLE_HOOKS: Readonly<Record<string, StyleHook>> = {
 		missingIn: ['lyra'],
 		reason: 'shadcn has no rule for the dialog footer in lyra',
 	},
+	'spartan-drawer-content-base': { missingIn: ALL_STYLES, reason: MARKER_ONLY },
 	'spartan-field-orientation-horizontal': { missingIn: ALL_STYLES, reason: MARKER_ONLY },
 	'spartan-field-orientation-responsive': { missingIn: ALL_STYLES, reason: MARKER_ONLY },
 	'spartan-field-orientation-vertical': { missingIn: ALL_STYLES, reason: MARKER_ONLY },

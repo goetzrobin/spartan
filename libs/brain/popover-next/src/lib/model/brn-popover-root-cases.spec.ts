@@ -1,3 +1,4 @@
+import { brnMs } from '@spartan-ng/brain/core';
 import { brnDefaultContext } from './brn-popover-context';
 import { brnPopoverActiveTrigger, brnPopoverTriggerStatus } from './brn-popover-derived';
 import type { BrnPopoverContext, BrnPopoverEvent, BrnPopoverState, BrnPopoverStep } from './brn-popover-model';
@@ -11,7 +12,12 @@ const controlled = brnDefaultContext(true);
 const press: BrnPopoverEvent = { type: 'trigger-press', trigger: T1, input: 'mouse', action: 'activate' };
 const hoverNow: BrnPopoverEvent = { type: 'hover-enter', trigger: T1, delay: 0, via: 'hover', warm: false };
 const popupEnter: BrnPopoverEvent = { type: 'hover-enter', trigger: T1, delay: 0, via: 'hover', warm: false };
-const popupLeave: BrnPopoverEvent = { type: 'hover-leave', closeDelay: 0, from: { kind: 'popup' }, via: 'hover' };
+const popupLeave: BrnPopoverEvent = {
+	type: 'hover-leave',
+	closeDelay: brnMs(0),
+	from: { kind: 'popup' },
+	via: 'hover',
+};
 const closeTimer: BrnPopoverEvent = { type: 'timer-elapsed', timer: 'hover-close', trigger: null };
 
 function run(context: BrnPopoverContext, events: readonly BrnPopoverEvent[], from?: BrnPopoverState) {

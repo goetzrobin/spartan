@@ -1,6 +1,12 @@
 import { brnMs } from '@spartan-ng/brain/core';
 import { describe, expect, it } from 'vitest';
-import { brnMenuGraceIdled, brnMenuGracePointer, brnMenuGraceRested, brnMenuGraceStarted } from './brn-menu-grace';
+import {
+	brnMenuGraceIdled,
+	brnMenuGraceLeftItem,
+	brnMenuGracePointer,
+	brnMenuGraceRested,
+	brnMenuGraceStarted,
+} from './brn-menu-grace';
 import { type BrnMenuGrace, brnMenuGraceActive } from './brn-menu-model';
 import { nextBrnMenuState } from './brn-menu-steps';
 import {
@@ -119,7 +125,7 @@ describe('grace outside', () => {
 
 describe('grace rest', () => {
 	it('focuses the hovered item without scrolling and tells it the pointer rested on it', () => {
-		const step = send(after(...browsing, started, inside), { type: 'rest-elapsed', item: 'a', hovered: true });
+		const step = send(after(...browsing, started, inside), { type: 'rest-elapsed', item: 'a' });
 		expect(step.commands).toEqual([
 			{ type: 'focus-item', item: 'a', scroll: 'none' },
 			{ type: 'item-rested', item: 'a' },
@@ -127,28 +133,44 @@ describe('grace rest', () => {
 		expect(brnMenuGraceActive(step.state)).toBe(false);
 	});
 
-	it('only ends the grace when the item is no longer hovered', () => {
-		const step = send(after(...browsing, started, inside), { type: 'rest-elapsed', item: 'a', hovered: false });
-		expect(step.commands).toEqual([]);
-		expect(brnMenuGraceActive(step.state)).toBe(false);
+	it('stops the rest when the pointer leaves the item it rests on and keeps the corridor', () => {
+		const left: TestEvent = { type: 'pointer-left-item', item: 'a', toItem: true, submenuOpen: false };
+		const step = send(after(...browsing, started, inside), left);
+		expect(step.commands).toEqual([restCancel]);
+		expect(step.state.kind === 'browsing' && step.state.grace.kind).toBe('armed');
+		expect(send(step.state, { type: 'rest-elapsed', item: 'a' }).commands).toEqual([]);
+		const next = send(step.state, { type: 'pointer-moved', point: INSIDE, item: 'b' });
+		expect(next.result).toEqual({ blocked: true });
+		expect(next.commands).toEqual([{ type: 'start-timer', timer: 'grace-rest', ms: 100, item: 'b' }]);
+	});
+
+	it('keeps the rest when the pointer leaves another item than the one it rests on', () => {
+		const resting = after(...browsing, started, inside);
+		const left: TestEvent = { type: 'pointer-left-item', item: 'b', toItem: true, submenuOpen: false };
+		expect(send(resting, left).commands).toEqual([]);
+		expect(brnMenuGraceLeftItem<Item>({ kind: 'none' }, 'a')).toEqual({
+			grace: { kind: 'none' },
+			commands: [],
+			blocked: false,
+		});
 	});
 
 	it('only ends the grace when the pointer rested on no item', () => {
 		const resting = after(...browsing, started, { type: 'pointer-moved', point: INSIDE, item: null });
-		const step = send(resting, { type: 'rest-elapsed', item: null, hovered: true });
+		const step = send(resting, { type: 'rest-elapsed', item: null });
 		expect(step.commands).toEqual([]);
 		expect(brnMenuGraceActive(step.state)).toBe(false);
 	});
 
 	it('ignores a rest for another item than the one the timer was started for', () => {
 		const resting = after(...browsing, started, inside);
-		expect(send(resting, { type: 'rest-elapsed', item: 'b', hovered: true }).state).toBe(resting);
-		expect(brnMenuGraceRested<Item>({ kind: 'none' }, 'a', true)).toBeNull();
+		expect(send(resting, { type: 'rest-elapsed', item: 'b' }).state).toBe(resting);
+		expect(brnMenuGraceRested<Item>({ kind: 'none' }, 'a')).toBeNull();
 	});
 
 	it('tells the item once: a second rest for the same item finds no grace and commands nothing', () => {
-		const rested = after(...browsing, started, inside, { type: 'rest-elapsed', item: 'a', hovered: true });
-		const again = send(rested, { type: 'rest-elapsed', item: 'a', hovered: true });
+		const rested = after(...browsing, started, inside, { type: 'rest-elapsed', item: 'a' });
+		const again = send(rested, { type: 'rest-elapsed', item: 'a' });
 		expect(again.state).toBe(rested);
 		expect(again.commands).toEqual([]);
 	});
@@ -168,10 +190,18 @@ describe('grace idle', () => {
 	});
 
 	it('ends the grace and the idle wait when the pointer enters the submenu', () => {
-		const step = send(after(...browsing, started), { type: 'submenu-pointer-entered' });
+		const step = send(after(...browsing, started), { type: 'submenu-pointer-entered', item: 'c' });
 		expect(step.commands).toEqual([idleCancel]);
 		expect(brnMenuGraceActive(step.state)).toBe(false);
 		expect(send(step.state, { type: 'idle-elapsed' }).commands).toEqual([]);
+	});
+
+	it('keeps the grace when the pointer enters the submenu of another item than its trigger', () => {
+		const idling = after(...browsing, started);
+		const step = send(idling, { type: 'submenu-pointer-entered', item: 'b' });
+		expect(step.commands).toEqual([]);
+		expect(brnMenuGraceActive(step.state)).toBe(true);
+		expect(send(step.state, { type: 'idle-elapsed' }).commands).toEqual([{ type: 'item-abandoned', item: 'c' }]);
 	});
 
 	it('holds no grace when the pointer leaves the trigger straight into the submenu', () => {

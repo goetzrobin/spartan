@@ -1,5 +1,4 @@
-import type { BrnPx } from '@spartan-ng/brain/core';
-import { brnDrawerPixels } from './brn-drawer-pixels';
+import { type BrnPx, brnPx } from '@spartan-ng/brain/core/pure';
 
 export type BrnDrawerSnapPoint = number | string;
 
@@ -57,7 +56,7 @@ export function brnDrawerSnapPointHeight(snapPoint: BrnDrawerSnapPoint, layout: 
 	if (value === null || !Number.isFinite(value)) {
 		return null;
 	}
-	return brnDrawerPixels(Math.min(Math.max(value, 0), Math.min(layout.popupHeight, layout.viewportHeight)));
+	return brnPx(Math.min(Math.max(value, 0), Math.min(layout.popupHeight, layout.viewportHeight)));
 }
 
 export function brnDrawerResolveSnapPoints(
@@ -73,7 +72,7 @@ export function brnDrawerResolveSnapPoints(
 			if (height === null || kept.some((point) => Math.abs(point.height - height) <= SAME_HEIGHT_TOLERANCE)) {
 				return kept;
 			}
-			return [...kept, { value, height, offset: brnDrawerPixels(layout.popupHeight - height) }];
+			return [...kept, { value, height, offset: brnPx(layout.popupHeight - height) }];
 		}, [])
 		.slice()
 		.reverse();

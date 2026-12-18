@@ -20,7 +20,7 @@ export interface BrnHoverHost {
 	content(): HTMLElement | null;
 	triggerElement(trigger: BrnTriggerId | null): HTMLElement | null;
 	activeTrigger(): BrnTriggerId | null;
-	closeDelayOf(trigger: BrnTriggerId | null): number;
+	closeDelayOf(trigger: BrnTriggerId | null): BrnMs;
 	triggerAt(node: EventTarget | null): BrnTriggerId | null;
 	send(event: BrnPopoverEvent): void;
 	holds?(node: Node): boolean;
@@ -29,7 +29,7 @@ export interface BrnHoverHost {
 export interface BrnHoverParts {
 	hoverArea(): HTMLElement | null;
 	triggerElement(trigger: BrnTriggerId | null): HTMLElement | null;
-	closeDelayOf(trigger: BrnTriggerId | null): number;
+	closeDelayOf(trigger: BrnTriggerId | null): BrnMs;
 	triggerAt(node: EventTarget | null): BrnTriggerId | null;
 }
 
@@ -64,7 +64,7 @@ export class BrnHoverGlue {
 		}
 		this._host.send({
 			type: 'hover-cross',
-			closeDelay: brnMs(closeDelay),
+			closeDelay,
 			from,
 			exit: { x: event.clientX, y: event.clientY },
 		});
@@ -117,7 +117,7 @@ export class BrnHoverGlue {
 		if (to instanceof Node && content !== null && this._inside(content, to)) {
 			this._host.send({
 				type: 'hover-cross',
-				closeDelay: brnMs(closeDelay),
+				closeDelay,
 				from: { kind: 'popup' },
 				exit: { x: event.clientX, y: event.clientY },
 			});
@@ -166,22 +166,22 @@ export class BrnHoverGlue {
 		return trigger === null ? { kind: 'elsewhere' } : { kind: 'trigger', trigger };
 	}
 
-	private _waitOf(trigger: BrnTriggerId, wait: BrnLeaveWait): number {
+	private _waitOf(trigger: BrnTriggerId, wait: BrnLeaveWait): BrnMs {
 		switch (wait) {
 			case 'close-delay': {
 				return this._host.closeDelayOf(trigger);
 			}
 			case 'none': {
-				return 0;
+				return brnMs(0);
 			}
 		}
 	}
 
-	private _leave(from: BrnHoverSource, closeDelay: number): void {
+	private _leave(from: BrnHoverSource, closeDelay: BrnMs): void {
 		this._host.send({ type: 'hover-leave', closeDelay, from, via: 'hover' });
 	}
 
-	private _blur(from: BrnHoverSource, closeDelay: number, to: BrnFocusDestination): void {
+	private _blur(from: BrnHoverSource, closeDelay: BrnMs, to: BrnFocusDestination): void {
 		this._host.send({ type: 'hover-leave', closeDelay, from, via: 'focus', to });
 	}
 
@@ -189,7 +189,7 @@ export class BrnHoverGlue {
 		from: BrnHoverSource,
 		content: HTMLElement,
 		trigger: HTMLElement | null,
-		closeDelay: number,
+		closeDelay: BrnMs,
 		exit: BrnAimPoint,
 	): void {
 		this._stopBridge?.();

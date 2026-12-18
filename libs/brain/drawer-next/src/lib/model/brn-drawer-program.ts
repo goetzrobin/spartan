@@ -1,13 +1,12 @@
 import { brnDrawerDecided, type BrnDrawerSnapAnswer } from './brn-drawer-decision';
 import type {
-	BrnDrawerChangeReason,
 	BrnDrawerCommand,
 	BrnDrawerContext,
 	BrnDrawerEvent,
+	BrnDrawerSnapChange,
 	BrnDrawerState,
 	BrnDrawerStep,
 } from './brn-drawer-model';
-import type { BrnDrawerSnapPoint } from './brn-drawer-snap-points';
 import { nextBrnDrawerState } from './brn-drawer-steps';
 
 export type BrnDrawerProgramState =
@@ -31,8 +30,7 @@ export type BrnDrawerProgramOutsideEvent = never;
 export type BrnDrawerSnapAsk = {
 	readonly type: 'ask-snap-point-change';
 	readonly ask: number;
-	readonly value: BrnDrawerSnapPoint | null;
-	readonly reason: BrnDrawerChangeReason;
+	readonly change: BrnDrawerSnapChange;
 };
 
 export type BrnDrawerProgramCommand = BrnDrawerCommand | BrnDrawerSnapAsk;
@@ -73,7 +71,7 @@ function advance(
 		const ask = asks + 1;
 		return {
 			state: { kind: 'asking', drawer, asks: ask, held: step, answer: 'allowed', waiting: later },
-			commands: [{ type: 'ask-snap-point-change', ask, value: change.value, reason: change.reason }],
+			commands: [{ type: 'ask-snap-point-change', ask, change: change.change }],
 		};
 	}
 	const next = advance(step.state, asks, later, context);

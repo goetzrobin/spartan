@@ -1,13 +1,16 @@
 import type { BrnTextDirection } from '@spartan-ng/brain/core';
 import {
 	type BrnMenuGraceStep,
+	type BrnMenuRest,
 	brnMenuGraceEnded,
 	brnMenuGraceIdled,
+	brnMenuGraceLeftItem,
 	brnMenuGraceLeftPopup,
 	brnMenuGracePointer,
 	brnMenuGraceRested,
 	brnMenuGraceStarted,
 	brnMenuGraceStopped,
+	brnMenuGraceSubmenuEntered,
 	brnMenuGraceSurfaceMoved,
 } from './brn-menu-grace';
 import {
@@ -184,14 +187,6 @@ function typed<Item>(
 	return stepOf({ ...state, typeahead: step.state }, focusAt(event.entries, step.match));
 }
 
-function leftItem<Item>(
-	state: BrnMenuLive<Item>,
-	event: Extract<BrnMenuEvent<Item>, { type: 'pointer-left-item' }>,
-): BrnMenuStep<Item> {
-	if (state.highlighted !== event.item || event.toItem || event.submenuOpen) return stepOf(state);
-	return stepOf(state, [{ type: 'focus-popup' }]);
-}
-
 function graced<Item>(
 	state: BrnMenuLive<Item>,
 	step: (grace: BrnMenuGrace<Item>) => BrnMenuGraceStep<Item>,
@@ -201,18 +196,23 @@ function graced<Item>(
 	return { state: { ...state, grace: next.grace }, commands: next.commands, result: { blocked: next.blocked } };
 }
 
-function rested<Item>(state: BrnMenuLive<Item>, item: Item | null, hovered: boolean): BrnMenuStep<Item> {
-	if (state.kind !== 'browsing') return stepOf(state);
-	const rest = brnMenuGraceRested(state.grace, item, hovered);
-	if (rest === null) return stepOf(state);
-	return stepOf({ ...state, grace: rest.grace }, rest.commands);
+function leftItem<Item>(
+	state: BrnMenuLive<Item>,
+	event: Extract<BrnMenuEvent<Item>, { type: 'pointer-left-item' }>,
+): BrnMenuStep<Item> {
+	const left = graced(state, (grace) => brnMenuGraceLeftItem(grace, event.item));
+	if (state.highlighted !== event.item || event.toItem || event.submenuOpen) return left;
+	return { ...left, commands: [...left.commands, { type: 'focus-popup' }] };
 }
 
-function idled<Item>(state: BrnMenuLive<Item>): BrnMenuStep<Item> {
+function timed<Item>(
+	state: BrnMenuLive<Item>,
+	elapsed: (grace: BrnMenuGrace<Item>) => BrnMenuRest<Item> | null,
+): BrnMenuStep<Item> {
 	if (state.kind !== 'browsing') return stepOf(state);
-	const idle = brnMenuGraceIdled(state.grace);
-	if (idle === null) return stepOf(state);
-	return stepOf({ ...state, grace: idle.grace }, idle.commands);
+	const rest = elapsed(state.grace);
+	if (rest === null) return stepOf(state);
+	return stepOf({ ...state, grace: rest.grace }, rest.commands);
 }
 
 function stepped<Item>(
@@ -269,15 +269,17 @@ function stepped<Item>(
 		case 'popup-pointer-left': {
 			return graced(state, (grace) => brnMenuGraceLeftPopup(grace, context.graceIdleMs));
 		}
-		case 'submenu-pointer-entered':
+		case 'submenu-pointer-entered': {
+			return graced(state, (grace) => brnMenuGraceSubmenuEntered(grace, event.item));
+		}
 		case 'popup-unmounted': {
 			return graced(state, brnMenuGraceEnded);
 		}
 		case 'rest-elapsed': {
-			return rested(state, event.item, event.hovered);
+			return timed(state, (grace) => brnMenuGraceRested(grace, event.item));
 		}
 		case 'idle-elapsed': {
-			return idled(state);
+			return timed(state, brnMenuGraceIdled);
 		}
 		case 'closed': {
 			return closed(state);

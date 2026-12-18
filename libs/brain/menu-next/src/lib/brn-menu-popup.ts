@@ -43,7 +43,6 @@ export class BrnMenuPopup implements OnDestroy {
 	public readonly positionerClass = input<string>(injectBrnPopoverPositionerClass());
 
 	protected readonly _menu = inject(BrnMenuStore);
-	private readonly _parent = inject(BRN_MENU_PARENT);
 	protected readonly _popover = inject(BrnPopover);
 	private readonly _relay = inject(BRN_MENU_KEY_RELAY, { optional: true });
 	private readonly _element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
@@ -76,8 +75,12 @@ export class BrnMenuPopup implements OnDestroy {
 
 	protected onPointerEnter(event: PointerEvent): void {
 		if (event.pointerType === 'touch') return;
-		if (this._parent === null) this._popover.hover.popupEntered();
-		else this._parent.send({ type: 'submenu-pointer-entered' });
+		const parent = this._menu.parent;
+		if (parent === null) {
+			this._popover.hover.popupEntered();
+			return;
+		}
+		parent.send({ type: 'submenu-pointer-entered', item: parent.itemOpening(this._menu) });
 	}
 
 	protected onPointerMove(event: PointerEvent): void {
@@ -92,7 +95,7 @@ export class BrnMenuPopup implements OnDestroy {
 
 	protected onPointerLeave(event: PointerEvent): void {
 		this._menu.send({ type: 'popup-pointer-left' });
-		if (this._parent !== null || event.pointerType === 'touch') return;
+		if (this._menu.parent !== null || event.pointerType === 'touch') return;
 		this._popover.hover.popupLeft(this._popover.parts.triggerElement(this._popover.hover.owner()), event);
 	}
 

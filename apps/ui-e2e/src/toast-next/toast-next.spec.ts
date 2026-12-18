@@ -7,45 +7,16 @@ function toasts(page: Page) {
 	return page.locator('[data-slot="toast"]');
 }
 
+function openToasts(page: Page) {
+	return page.locator('[data-slot="toast"]:not([data-ending-style])');
+}
+
 async function show(page: Page, times = 1): Promise<void> {
 	for (let index = 0; index < times; index++) await page.getByTestId('show').click();
 	await settle(page);
 }
 
 test.describe('toast-next', () => {
-	test.describe('Default, on a clock the test moves', () => {
-		test.beforeEach(async ({ page }) => {
-			await page.clock.install();
-			await gotoStory(page, 'toast-next--default');
-			await page.clock.pauseAt(Date.now() + 60_000);
-		});
-
-		test('keeps a toast for 5 seconds and then closes it on its own', async ({ page }) => {
-			await page.getByTestId('show').click();
-			await page.clock.runFor(4900);
-			await expect(toasts(page)).toHaveCount(1);
-			await page.clock.runFor(200);
-			await expect(toasts(page)).toHaveCount(0, { timeout: 3000 });
-			await page.clock.resume();
-		});
-
-		test('pauses the timers while the stack is hovered and resumes them once the pointer leaves', async ({ page }) => {
-			await page.getByTestId('show').click();
-			await page.clock.runFor(100);
-			await toasts(page).first().hover();
-			await page.clock.runFor(6000);
-			await expect(toasts(page)).toHaveCount(1);
-			await expect(toasts(page).first()).not.toHaveAttribute('data-ending-style');
-			await page.mouse.move(5, 5);
-			await page.clock.runFor(4700);
-			await expect(toasts(page)).toHaveCount(1);
-			await expect(toasts(page).first()).not.toHaveAttribute('data-ending-style');
-			await page.clock.runFor(400);
-			await expect(toasts(page)).toHaveCount(0, { timeout: 3000 });
-			await page.clock.resume();
-		});
-	});
-
 	test.describe('Default', () => {
 		test.beforeEach(async ({ page }) => {
 			await gotoStory(page, 'toast-next--default');
@@ -115,11 +86,57 @@ test.describe('toast-next', () => {
 		});
 	});
 
-	test.describe('WithAction, on a clock the test moves', () => {
+	test.describe('Default on a controlled clock', () => {
+		test.beforeEach(async ({ page }) => {
+			await page.clock.install();
+			await gotoStory(page, 'toast-next--default');
+			await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1000));
+		});
+
+		test.afterEach(async ({ page }) => {
+			await page.clock.resume();
+		});
+
+		test('closes a toast on its own after 5 seconds, not before', async ({ page }) => {
+			await page.getByTestId('show').click();
+			await page.clock.runFor(100);
+			await expect(toasts(page)).toHaveCount(1);
+			await page.clock.runFor(4800);
+			await expect(toasts(page)).toHaveCount(1);
+			await expect(toasts(page).first()).not.toHaveAttribute('data-ending-style');
+			await page.clock.runFor(200);
+			await expect(openToasts(page)).toHaveCount(0);
+			await page.clock.resume();
+			await expect(toasts(page)).toHaveCount(0);
+		});
+
+		test('pauses the timers while the stack is hovered and resumes them once the pointer leaves', async ({ page }) => {
+			await page.getByTestId('show').click();
+			await page.clock.runFor(100);
+			await toasts(page).first().hover();
+			await page.clock.runFor(6000);
+			await expect(toasts(page)).toHaveCount(1);
+			await expect(toasts(page).first()).not.toHaveAttribute('data-ending-style');
+			await page.mouse.move(5, 5);
+			await page.clock.runFor(4700);
+			await expect(toasts(page)).toHaveCount(1);
+			await expect(toasts(page).first()).not.toHaveAttribute('data-ending-style');
+			await page.clock.runFor(400);
+			await expect(openToasts(page)).toHaveCount(0);
+			await page.clock.resume();
+			await expect(toasts(page)).toHaveCount(0);
+		});
+	});
+
+	test.describe('WithAction on a controlled clock', () => {
 		test.beforeEach(async ({ page }) => {
 			await page.clock.install();
 			await gotoStory(page, 'toast-next--with-action');
-			await page.clock.pauseAt(Date.now() + 60_000);
+			await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1000));
+		});
+
+		test.afterEach(async ({ page }) => {
+			await page.clock.resume();
 		});
 
 		test('keeps a toast with timeout 0 open and closes it from its action', async ({ page }) => {
@@ -129,8 +146,9 @@ test.describe('toast-next', () => {
 			await expect(toasts(page).first()).not.toHaveAttribute('data-ending-style');
 			await page.getByRole('button', { name: 'Undo' }).click();
 			await page.clock.runFor(100);
-			await expect(toasts(page)).toHaveCount(0, { timeout: 3000 });
+			await expect(openToasts(page)).toHaveCount(0);
 			await page.clock.resume();
+			await expect(toasts(page)).toHaveCount(0);
 		});
 	});
 });
