@@ -169,7 +169,7 @@ export type BrnScrollAreaEvent<Part, Source> =
 	| { readonly type: 'measured'; readonly measurement: BrnScrollAreaMeasurement }
 	| { readonly type: 'scrolled'; readonly measurement: BrnScrollAreaMeasurement }
 	| { readonly type: 'gesture-scrolled'; readonly position: BrnScrollAreaPosition }
-	| { readonly type: 'hover-probed'; readonly hovering: boolean }
+	| { readonly type: 'hover-probed'; readonly viewport: Part; readonly hovering: boolean }
 	| { readonly type: 'viewport-interacted' }
 	| {
 			readonly type: 'pointer-moved';

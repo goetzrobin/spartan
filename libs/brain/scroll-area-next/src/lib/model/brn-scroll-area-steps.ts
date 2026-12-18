@@ -118,6 +118,7 @@ function live<Part, Source>(
 			);
 		}
 		case 'hover-probed': {
+			if (state.parts.viewport !== event.viewport) return brnScrollAreaUnchanged(state);
 			return hovered(state, event.hovering || state.hovering);
 		}
 		case 'viewport-interacted': {
