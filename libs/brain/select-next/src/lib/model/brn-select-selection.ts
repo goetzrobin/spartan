@@ -82,21 +82,21 @@ export function brnSelectToggled<Value>(
 	return selected ? values.filter((value) => !brnSelectEqual(item, value, context)) : [...values, item];
 }
 
-export function brnSelectCommit<Key, Value>(
+export function brnSelectCommit<Key, Value, Cause>(
 	state: BrnSelectLive<Key, Value>,
 	entry: BrnSelectEntry<Key, Value>,
+	cause: Cause,
 	context: BrnSelectContext<Value>,
-): readonly BrnSelectCommand<Key, Value>[] {
+): readonly BrnSelectCommand<Key, Value, Cause>[] {
 	if (context.disabled || context.readOnly) return [];
+	const reason = 'item-press';
 	switch (state.value.kind) {
 		case 'multiple': {
 			const values = brnSelectToggled(state.value.values, entry.value, context);
-			return [{ type: 'propose-change', value: { kind: 'multiple', values }, cause: 'item-press', toggled: entry.key }];
+			return [{ type: 'propose-change', value: { kind: 'multiple', values }, reason, cause, toggled: entry.key }];
 		}
 		case 'single': {
-			return [
-				{ type: 'propose-change', value: { kind: 'single', value: entry.value }, cause: 'item-press', toggled: null },
-			];
+			return [{ type: 'propose-change', value: { kind: 'single', value: entry.value }, reason, cause, toggled: null }];
 		}
 	}
 }
@@ -122,11 +122,11 @@ export function brnSelectAutofillMatch<Key, Value>(
 	return serialized ?? entries.find((entry) => entry.label?.toLowerCase() === wanted) ?? null;
 }
 
-export function brnSelectOrphanRepair<Key, Value>(
+export function brnSelectOrphanRepair<Key, Value, Cause>(
 	state: BrnSelectLive<Key, Value>,
 	entries: Entries<Key, Value>,
 	context: BrnSelectContext<Value>,
-): readonly BrnSelectCommand<Key, Value>[] {
+): readonly BrnSelectCommand<Key, Value, Cause>[] {
 	if (state.kind !== 'open' || context.filterable || state.entries.length === 0 || entries.length === 0) return [];
 	switch (state.value.kind) {
 		case 'single': {
@@ -134,12 +134,14 @@ export function brnSelectOrphanRepair<Key, Value>(
 			if (current === null || brnSelectHasItem(entries, current, context)) return [];
 			const { initial } = state;
 			const value = initial !== null && brnSelectHasItem(entries, initial, context) ? initial : null;
-			return [{ type: 'propose-change', value: { kind: 'single', value }, cause: 'none', toggled: null }];
+			return [{ type: 'propose-change', value: { kind: 'single', value }, reason: 'none', cause: null, toggled: null }];
 		}
 		case 'multiple': {
 			const values = state.value.values.filter((value) => brnSelectHasItem(entries, value, context));
 			if (values.length === state.value.values.length) return [];
-			return [{ type: 'propose-change', value: { kind: 'multiple', values }, cause: 'none', toggled: null }];
+			return [
+				{ type: 'propose-change', value: { kind: 'multiple', values }, reason: 'none', cause: null, toggled: null },
+			];
 		}
 	}
 }
