@@ -402,8 +402,7 @@ const table: Record<Row, Record<ColumnName, Outcome>> = {
 			'auto-resize': 'morphing#3(120x40 -> 0x0) | runs 3 | write(popup 120x40, positioner 0x0) | await-frame#3',
 			'fixed-size': 'kept(120x40) | runs 3 | write(popup 120x40, positioner 120x40)',
 		},
-		'content measured at the size it heads to':
-			'morphing#3(120x40 -> 120x40) | runs 3 | write(popup 120x40, positioner 120x40) | await-frame#3',
+		'content measured at the size it heads to': 'auto(120x40) | runs 3',
 		'content measured for a stale run': 'remeasuring#3(from 120x40, popup released) | runs 3',
 		'measure skipped': 'auto(120x40) | runs 3 | write(popup auto, positioner 120x40)',
 		'measure skipped for a stale run': 'remeasuring#3(from 120x40, popup released) | runs 3',
@@ -590,6 +589,32 @@ describe('brnPopoverSize model', () => {
 			'pinned#2(200x90) | runs 2 | write(popup 200x90, positioner 200x90) | await-frame#2',
 			'pinned#2(200x90) | runs 2 | await-animations#2',
 			'auto(200x90) | runs 2 | write(popup auto, positioner 200x90)',
+		]);
+	});
+
+	it('keeps a released popup auto when a re-measure right after opening finds the size it already has', () => {
+		const events: readonly BrnPopoverSizeEvent[] = [
+			{ type: 'viewport-registered', open: false },
+			{ type: 'popup-opened' },
+			measured(1, EMPTY, OLD),
+			{ type: 'content-mutated' },
+			measured(2, OLD, OLD),
+			{ type: 'popup-closing' },
+		];
+		const steps: string[] = [];
+		let state = initialBrnPopoverSizeState();
+		for (const event of events) {
+			const step = nextBrnPopoverSizeState(state, event, BRN_POPOVER_FIXED_SIZE);
+			steps.push(describeStep(step));
+			state = step.state;
+		}
+		expect(steps).toEqual([
+			'resting | runs 0',
+			'unmeasured#1(nothing shown) | runs 1 | measure#1',
+			'auto(120x40) | runs 1 | write(popup auto, positioner 120x40)',
+			'remeasuring#2(from 120x40, popup released) | runs 2 | measure#2',
+			'auto(120x40) | runs 2',
+			'held(120x40) | runs 2 | write(popup 120x40, positioner 120x40)',
 		]);
 	});
 
