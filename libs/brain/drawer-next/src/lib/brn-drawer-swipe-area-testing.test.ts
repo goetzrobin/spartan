@@ -28,6 +28,13 @@ export interface SwipeOptions {
 				[swipeDirection]="direction()"
 				style="position: fixed; bottom: 0; left: 0; width: 100%; height: 40px"
 			></div>
+			@if (withSibling()) {
+				<div
+					brnDrawerSwipeArea
+					data-testid="sibling-area"
+					style="position: fixed; top: 0; left: 0; width: 100%; height: 40px"
+				></div>
+			}
 			@if (withPopup()) {
 				<div brnDrawerViewport *brnDrawerPortal>
 					<div
@@ -46,6 +53,7 @@ export class SwipeAreaHost {
 	public readonly disabled = signal(false);
 	public readonly direction = signal<BrnDrawerSwipeDirection | undefined>(undefined);
 	public readonly withPopup = signal(false);
+	public readonly withSibling = signal(false);
 	public readonly modal = signal(true);
 	public readonly changes: boolean[] = [];
 }

@@ -161,4 +161,25 @@ describe('BrnDrawerSwipeArea dismissal guard, from Base UI DrawerSwipeArea.test.
 		expect(area).not.toHaveAttribute('data-swiping');
 		expect(host.changes).toEqual([true]);
 	});
+
+	it('keeps one area swiping and guarded when a sibling swipe area is destroyed mid-gesture', async () => {
+		host.withSibling.set(true);
+		await withPopup();
+		const area = need('swipe-area');
+		pointer(area, 'pointerdown', { x: 10, y: 120 }, 1, { buttons: 1 });
+		await step(fixture);
+		pointer(area, 'pointermove', { x: 10, y: 119 }, 17, { buttons: 1 });
+		await step(fixture);
+		pointer(area, 'pointermove', { x: 10, y: 80 }, 33, { buttons: 1 });
+		await settle(fixture);
+		expect(need('popup')).toHaveAttribute('data-open', '');
+		expect(need('sibling-area')).not.toHaveAttribute('data-swiping');
+
+		host.withSibling.set(false);
+		await settle(fixture);
+		expect(area).toHaveAttribute('data-swiping', '');
+		pressOutside();
+		await nextMacrotask(fixture);
+		expect(need('popup')).toHaveAttribute('data-open', '');
+	});
 });

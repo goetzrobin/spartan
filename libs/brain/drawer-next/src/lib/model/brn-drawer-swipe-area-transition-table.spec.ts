@@ -23,6 +23,7 @@ function at(x: number, y: number, time: number) {
 
 const pressed: BrnDrawerSwipeAreaEvent = {
 	type: 'area-pressed',
+	area: 'area',
 	trigger: toBrnTriggerId('area'),
 	source: mouse,
 	input: 'mouse',
@@ -47,7 +48,8 @@ type Column =
 	| 'area-released/other-source'
 	| 'area-cancelled'
 	| 'area-cancelled/other-source'
-	| 'area-disabled';
+	| 'area-disabled'
+	| 'area-disabled/other-area';
 
 const rows: Record<Row, BrnDrawerSwipeAreaState> = {
 	idle: brnInitialDrawerSwipeArea(),
@@ -65,7 +67,8 @@ const columns: Record<Column, BrnDrawerSwipeAreaEvent> = {
 	'area-released/other-source': { type: 'area-released', source: other, pointer: at(10, 150, 500) },
 	'area-cancelled': { type: 'area-cancelled', source: mouse },
 	'area-cancelled/other-source': { type: 'area-cancelled', source: other },
-	'area-disabled': { type: 'area-disabled' },
+	'area-disabled': { type: 'area-disabled', area: 'area' },
+	'area-disabled/other-area': { type: 'area-disabled', area: 'sibling' },
 };
 
 const table: Record<Row, Record<Column, string>> = {
@@ -79,6 +82,7 @@ const table: Record<Row, Record<Column, string>> = {
 		'area-cancelled': 'idle | ',
 		'area-cancelled/other-source': 'idle | ',
 		'area-disabled': 'idle | ',
+		'area-disabled/other-area': 'idle | ',
 	},
 	'swiping/unlocked': {
 		'area-pressed': 'swiping/unlocked | ',
@@ -90,6 +94,7 @@ const table: Record<Row, Record<Column, string>> = {
 		'area-cancelled': 'idle | guard-swipe-finished',
 		'area-cancelled/other-source': 'swiping/unlocked | ',
 		'area-disabled': 'idle | guard-swipe-finished',
+		'area-disabled/other-area': 'swiping/unlocked | ',
 	},
 	'swiping/open-axis': {
 		'area-pressed': 'swiping/open-axis | ',
@@ -101,6 +106,7 @@ const table: Record<Row, Record<Column, string>> = {
 		'area-cancelled': 'idle | guard-swipe-finished',
 		'area-cancelled/other-source': 'swiping/open-axis | ',
 		'area-disabled': 'idle | guard-swipe-finished',
+		'area-disabled/other-area': 'swiping/open-axis | ',
 	},
 	'swiping/cross-axis': {
 		'area-pressed': 'swiping/cross-axis | ',
@@ -112,6 +118,7 @@ const table: Record<Row, Record<Column, string>> = {
 		'area-cancelled': 'idle | guard-swipe-finished',
 		'area-cancelled/other-source': 'swiping/cross-axis | ',
 		'area-disabled': 'idle | guard-swipe-finished',
+		'area-disabled/other-area': 'swiping/cross-axis | ',
 	},
 };
 

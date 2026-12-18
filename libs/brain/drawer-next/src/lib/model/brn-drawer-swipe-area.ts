@@ -1,5 +1,5 @@
 import { type BrnMs, type BrnPressInput, type BrnPx, brnPx } from '@spartan-ng/brain/core/pure';
-import type { BrnTriggerId } from '@spartan-ng/brain/popover-next';
+import type { BrnPopoverSwipeGuardSource, BrnTriggerId } from '@spartan-ng/brain/popover-next';
 import {
 	type BrnDrawerPoint,
 	type BrnDrawerTrack,
@@ -18,7 +18,10 @@ export const BRN_DRAWER_SWIPE_OPEN_START = 1;
 
 export type BrnDrawerSwipeAreaAxis = 'unlocked' | 'open-axis' | 'cross-axis';
 
+export type BrnDrawerSwipeAreaKey = BrnPopoverSwipeGuardSource;
+
 export interface BrnDrawerSwipeAreaGesture {
+	readonly area: BrnDrawerSwipeAreaKey;
 	readonly trigger: BrnTriggerId;
 	readonly source: BrnDrawerSwipeSource;
 	readonly input: BrnPressInput;
@@ -37,6 +40,7 @@ export type BrnDrawerSwipeAreaState =
 export type BrnDrawerSwipeAreaEvent =
 	| {
 			readonly type: 'area-pressed';
+			readonly area: BrnDrawerSwipeAreaKey;
 			readonly trigger: BrnTriggerId;
 			readonly source: BrnDrawerSwipeSource;
 			readonly input: BrnPressInput;
@@ -50,7 +54,7 @@ export type BrnDrawerSwipeAreaEvent =
 			readonly pointer: BrnDrawerPointerSample;
 	  }
 	| { readonly type: 'area-cancelled'; readonly source: BrnDrawerSwipeSource }
-	| { readonly type: 'area-disabled' };
+	| { readonly type: 'area-disabled'; readonly area: BrnDrawerSwipeAreaKey };
 
 export type BrnDrawerSwipeAreaOutsideEvent = never;
 
@@ -72,8 +76,8 @@ export function brnDrawerSwipeAreaPopupSize(
 }
 
 export type BrnDrawerSwipeAreaCommand =
-	| { readonly type: 'guard-swipe-started' }
-	| { readonly type: 'guard-swipe-finished' }
+	| { readonly type: 'guard-swipe-started'; readonly area: BrnDrawerSwipeAreaKey }
+	| { readonly type: 'guard-swipe-finished'; readonly area: BrnDrawerSwipeAreaKey }
 	| { readonly type: 'open-drawer'; readonly trigger: BrnTriggerId; readonly input: BrnPressInput }
 	| { readonly type: 'close-drawer' };
 
@@ -128,6 +132,7 @@ function press(event: Extract<BrnDrawerSwipeAreaEvent, { readonly type: 'area-pr
 	return {
 		state: {
 			kind: 'swiping',
+			area: event.area,
 			trigger: event.trigger,
 			source: event.source,
 			input: event.input,
@@ -139,7 +144,7 @@ function press(event: Extract<BrnDrawerSwipeAreaEvent, { readonly type: 'area-pr
 			axis: 'unlocked',
 			opened: false,
 		},
-		commands: [{ type: 'guard-swipe-started' }],
+		commands: [{ type: 'guard-swipe-started', area: event.area }],
 	};
 }
 
@@ -203,11 +208,14 @@ function release(
 		displacement > 0 &&
 		(displacement >= brnDrawerSwipeOpenThreshold(brnDrawerSwipeAreaPopupSize(state.direction, context)) ||
 			velocity >= BRN_DRAWER_SWIPE_OPEN_VELOCITY);
-	return { state: IDLE, commands: [...releaseChange(opens, state, context), { type: 'guard-swipe-finished' }] };
+	return {
+		state: IDLE,
+		commands: [...releaseChange(opens, state, context), { type: 'guard-swipe-finished', area: state.area }],
+	};
 }
 
-function finished(): BrnDrawerSwipeAreaStep {
-	return { state: IDLE, commands: [{ type: 'guard-swipe-finished' }] };
+function finished(state: Swiping): BrnDrawerSwipeAreaStep {
+	return { state: IDLE, commands: [{ type: 'guard-swipe-finished', area: state.area }] };
 }
 
 function whileSwiping(
@@ -226,10 +234,10 @@ function whileSwiping(
 			return release(state, event.source, event.pointer, context);
 		}
 		case 'area-cancelled': {
-			return same(event.source, state.source) ? finished() : { state, commands: [] };
+			return same(event.source, state.source) ? finished(state) : { state, commands: [] };
 		}
 		case 'area-disabled': {
-			return finished();
+			return event.area === state.area ? finished(state) : { state, commands: [] };
 		}
 	}
 }

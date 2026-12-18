@@ -30,16 +30,16 @@ import {
 import { injectBrnDrawerRoot } from './brn-drawer-token';
 import type { BrnDrawerSwipeDirection } from './model/brn-drawer-model';
 import type { BrnDrawerSwipeAreaCommand } from './model/brn-drawer-swipe-area';
-import { brnDrawerOppositeDirection } from './model/brn-drawer-swipe-area-derived';
+import { brnDrawerOppositeDirection, brnDrawerSwipeAreaSwiping } from './model/brn-drawer-swipe-area-derived';
 
 export function brnRunDrawerSwipeAreaCommand(command: BrnDrawerSwipeAreaCommand, popover: BrnPopover): void {
 	switch (command.type) {
 		case 'guard-swipe-started': {
-			popover.behavior.guardSwipe({ type: 'swipe-started' });
+			popover.behavior.guardSwipe({ type: 'swipe-started', source: command.area });
 			return;
 		}
 		case 'guard-swipe-finished': {
-			popover.behavior.guardSwipe({ type: 'swipe-finished' });
+			popover.behavior.guardSwipe({ type: 'swipe-finished', source: command.area });
 			return;
 		}
 		case 'open-drawer': {
@@ -53,6 +53,22 @@ export function brnRunDrawerSwipeAreaCommand(command: BrnDrawerSwipeAreaCommand,
 	}
 }
 
+export function brnDrawerGuardReleaseClicks(popover: BrnPopover): void {
+	const view = inject(DOCUMENT).defaultView;
+	const pressed = () => {
+		popover.behavior.guardSwipe({ type: 'pointer-pressed' });
+	};
+	const clicked = (event: MouseEvent) => {
+		popover.behavior.guardSwipe({ type: 'clicked', release: brnDrawerReleaseClick(event) });
+	};
+	view?.addEventListener('pointerdown', pressed, true);
+	view?.addEventListener('click', clicked, true);
+	inject(DestroyRef).onDestroy(() => {
+		view?.removeEventListener('pointerdown', pressed, true);
+		view?.removeEventListener('click', clicked, true);
+	});
+}
+
 @Directive({
 	selector: '[brnDrawerSwipeArea]',
 	exportAs: 'brnDrawerSwipeArea',
@@ -62,7 +78,7 @@ export function brnRunDrawerSwipeAreaCommand(command: BrnDrawerSwipeAreaCommand,
 		'[attr.id]': '_triggerId()',
 		'[attr.data-open]': '_popover.isOpen() ? "" : null',
 		'[attr.data-closed]': '_popover.isOpen() ? null : ""',
-		'[attr.data-swiping]': '_drawer.areaSwiping() ? "" : null',
+		'[attr.data-swiping]': '_swiping() ? "" : null',
 		'[attr.data-swipe-direction]': '_direction()',
 		'[attr.data-disabled]': 'disabled() ? "" : null',
 		'[style.pointer-events]': '_enabled() ? null : "none"',
@@ -99,32 +115,17 @@ export class BrnDrawerSwipeArea implements OnChanges, OnInit, OnDestroy {
 		() => this.swipeDirection() ?? brnDrawerOppositeDirection(this._drawer.swipeDirection()),
 	);
 	protected readonly _horizontal = computed(() => this._direction() === 'left' || this._direction() === 'right');
-	protected readonly _enabled = computed(
-		() => !this.disabled() && (!this._popover.isOpen() || this._drawer.areaSwiping()),
+	protected readonly _swiping = computed(() =>
+		brnDrawerSwipeAreaSwiping(this._drawer.swipeAreaState(), this._generatedId),
 	);
-
-	constructor() {
-		const view = inject(DOCUMENT).defaultView;
-		const pressed = () => {
-			this._popover.behavior.guardSwipe({ type: 'pointer-pressed' });
-		};
-		const clicked = (event: MouseEvent) => {
-			this._popover.behavior.guardSwipe({ type: 'clicked', release: brnDrawerReleaseClick(event) });
-		};
-		view?.addEventListener('pointerdown', pressed, true);
-		view?.addEventListener('click', clicked, true);
-		inject(DestroyRef).onDestroy(() => {
-			view?.removeEventListener('pointerdown', pressed, true);
-			view?.removeEventListener('click', clicked, true);
-		});
-	}
+	protected readonly _enabled = computed(() => !this.disabled() && (!this._popover.isOpen() || this._swiping()));
 
 	ngOnChanges(changes: SimpleChanges<BrnDrawerSwipeArea>): void {
 		if (changes.id !== undefined && !changes.id.firstChange) {
 			this._cell.rename(toBrnTriggerId(this.id() ?? this._generatedId));
 		}
 		if (changes.disabled !== undefined && !changes.disabled.firstChange && this.disabled()) {
-			this._drawer.sendSwipeArea({ type: 'area-disabled' });
+			this._drawer.sendSwipeArea({ type: 'area-disabled', area: this._generatedId });
 		}
 	}
 
@@ -133,8 +134,8 @@ export class BrnDrawerSwipeArea implements OnChanges, OnInit, OnDestroy {
 	}
 
 	ngOnDestroy(): void {
-		this._drawer.sendSwipeArea({ type: 'area-disabled' });
-		this._popover.behavior.guardSwipe({ type: 'guard-removed' });
+		this._drawer.sendSwipeArea({ type: 'area-disabled', area: this._generatedId });
+		this._popover.behavior.guardSwipe({ type: 'guard-removed', source: this._generatedId });
 		this._cell.unregister();
 	}
 
@@ -175,6 +176,7 @@ export class BrnDrawerSwipeArea implements OnChanges, OnInit, OnDestroy {
 		if (trigger === null) return;
 		this._drawer.sendSwipeArea({
 			type: 'area-pressed',
+			area: this._generatedId,
 			trigger,
 			source: brnDrawerTouchSource(touch),
 			input: 'touch',
@@ -214,6 +216,7 @@ export class BrnDrawerSwipeArea implements OnChanges, OnInit, OnDestroy {
 		if (trigger === null) return;
 		this._drawer.sendSwipeArea({
 			type: 'area-pressed',
+			area: this._generatedId,
 			trigger,
 			source,
 			input,

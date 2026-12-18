@@ -16,7 +16,7 @@ import { BrnDialog } from '@spartan-ng/brain/dialog-next';
 import { BrnPopover } from '@spartan-ng/brain/popover-next';
 import { BRN_DRAWER_PROVIDER, type BrnDrawerVisualSource } from './brn-drawer-provider';
 import { brnRunDrawerCommand } from './brn-drawer-runner';
-import { brnRunDrawerSwipeAreaCommand } from './brn-drawer-swipe-area-part';
+import { brnDrawerGuardReleaseClicks, brnRunDrawerSwipeAreaCommand } from './brn-drawer-swipe-area-part';
 import {
 	BRN_DRAWER_ROOT,
 	type BrnDrawerRootRef,
@@ -193,7 +193,7 @@ export class BrnDrawer implements OnChanges, OnInit, OnDestroy, BrnDrawerRootRef
 			brnRunDrawerSwipeAreaCommand(command, this._popover);
 		},
 	});
-	public readonly areaSwiping = computed(() => this._swipeArea.state().kind === 'swiping');
+	public readonly swipeAreaState = this._swipeArea.state;
 	public readonly areaVisual = computed(() => brnDrawerSwipeAreaVisual(this._swipeArea.state(), this._areaContext()));
 	public readonly swipeMovement = computed(
 		() => this.areaVisual()?.movement ?? brnDrawerSwipeMovement(this.state(), this.context()),
@@ -215,6 +215,7 @@ export class BrnDrawer implements OnChanges, OnInit, OnDestroy, BrnDrawerRootRef
 	public readonly swipeStrength = computed(() => brnDrawerSwipeStrength(this.state()));
 
 	constructor() {
+		brnDrawerGuardReleaseClicks(this._popover);
 		this._popover.behavior.use({
 			announces: () => true,
 			announced: (announcement) => {

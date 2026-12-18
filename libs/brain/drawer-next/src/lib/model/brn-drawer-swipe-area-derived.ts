@@ -4,6 +4,7 @@ import { brnDrawerDisplacement } from './brn-drawer-gesture';
 import type { BrnDrawerState, BrnDrawerSwipeDirection } from './brn-drawer-model';
 import {
 	type BrnDrawerSwipeAreaContext,
+	type BrnDrawerSwipeAreaKey,
 	type BrnDrawerSwipeAreaState,
 	brnDrawerSwipeAreaPopupSize,
 	brnDrawerSwipeHorizontal,
@@ -13,6 +14,10 @@ export function brnDrawerSwipeAreaContextOf(state: BrnDrawerState, open: boolean
 	return state.kind === 'destroyed'
 		? { open, popupWidth: brnPx(0), popupHeight: brnPx(0) }
 		: { open, popupWidth: state.layout.popupWidth, popupHeight: state.layout.popupHeight };
+}
+
+export function brnDrawerSwipeAreaSwiping(state: BrnDrawerSwipeAreaState, area: BrnDrawerSwipeAreaKey): boolean {
+	return state.kind === 'swiping' && state.area === area;
 }
 
 export interface BrnDrawerSwipeAreaVisual {
