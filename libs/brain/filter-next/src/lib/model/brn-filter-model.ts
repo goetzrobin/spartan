@@ -2,6 +2,7 @@ import type {
 	BrnHighlightReason,
 	BrnModifierKey,
 	BrnOrientation,
+	BrnPointerType,
 	BrnSequenceMove,
 	BrnTextCaret,
 	BrnTextDirection,
@@ -11,6 +12,7 @@ export type BrnFilterGroupKey = string;
 export type BrnFilterValueChangeReason = 'input-change' | 'input-clear' | 'clear-press' | 'popup-close';
 export type BrnFilterModality = 'keyboard' | 'pointer';
 export type BrnFilterFocusSource = 'item' | 'elsewhere';
+export type BrnFilterPointerExit = 'another-item' | 'outside';
 export type BrnFilterKeyAction =
 	'edit' | 'navigate' | 'enter-list' | 'submenu' | 'activate' | 'block' | 'close' | 'ignore';
 
@@ -125,8 +127,13 @@ export type BrnFilterEvent<Key> =
 	| { readonly type: 'input-pressed' }
 	| { readonly type: 'input-hovered' }
 	| { readonly type: 'list-pointed' }
-	| { readonly type: 'item-hovered'; readonly key: Key }
-	| { readonly type: 'items-left' }
+	| {
+			readonly type: 'item-hovered';
+			readonly key: Key;
+			readonly pointerType: BrnPointerType;
+			readonly moved: boolean;
+	  }
+	| { readonly type: 'items-left'; readonly pointerType: BrnPointerType; readonly to: BrnFilterPointerExit }
 	| { readonly type: 'clear-pressed' }
 	| { readonly type: 'popup-opened'; readonly modality: BrnFilterModality; readonly anchor: BrnFilterAnchor<Key> }
 	| { readonly type: 'popup-closed' }
@@ -141,6 +148,8 @@ export type BrnFilterOutsideEvent<Key> = Extract<
 		readonly type:
 			| 'items-input-changed'
 			| 'key-pressed'
+			| 'item-hovered'
+			| 'items-left'
 			| 'popup-opened'
 			| 'popup-closed'
 			| 'popup-hidden'

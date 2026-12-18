@@ -1152,14 +1152,14 @@ Called from SelectRoot.test.tsx with DOM focus, `selectable`, Home and End, type
 3. `sel-461` **continues keyboard navigation from the hovered item** (browser)
 4. `sel-462` **activates the hovered item with Enter** (browser)
 5. `sel-463` **lets the pointer take the highlight back after keyboard navigation** (browser; gap)
-6. `sel-464` **keeps the highlight when a touch scroll starts on the highlighted item** (browser; gap)
-7. `sel-465` **keeps the highlight when the pointer moves straight onto content inside another item** (browser; gap)
-8. `sel-466` **clears the highlight when the pointer leaves an item to outside the document** (browser; gap)
+6. `sel-464` **keeps the highlight when a touch scroll starts on the highlighted item** (browser)
+7. `sel-465` **keeps the highlight when the pointer moves straight onto content inside another item** (browser)
+8. `sel-466` **clears the highlight when the pointer leaves an item to outside the document** (browser)
    Ours keeps the active option when the pointer leaves it.
 9. `sel-467` **does not activate a disabled item** (browser; covered)
    e2e: "should not be able to select a disabled option".
 10. `sel-468` **ignores right clicks on the trigger and on items** (browser; gap)
-11. `sel-469` **keeps the keyboard highlight while the list scrolls under a resting pointer** (browser; gap)
+11. `sel-469` **keeps the keyboard highlight while the list scrolls under a resting pointer** (browser)
 12. `sel-470` **does not scroll the list when hovering a partially visible item at either edge** (browser; gap)
 
 ### opening
