@@ -1,5 +1,6 @@
 import { type BrnPx, brnMs, brnPx } from '@spartan-ng/brain/core';
-import { BRN_TYPEAHEAD_IDLE, brnIsTyping, brnTypeahead } from '../../../../menu-next/src/lib/model/brn-menu-typeahead';
+import { BRN_SELECT_TYPEAHEAD } from '../brn-select-typeahead';
+import { brnSelectAlignsItemWithTrigger, brnSelectAnchor } from './brn-select-derived';
 import {
 	type BrnSelectCommand,
 	type BrnSelectContext,
@@ -20,22 +21,17 @@ export type Event = BrnSelectEvent<Key, Value>;
 export type Context = BrnSelectContext<Value>;
 export type Row = State['kind'] | 'open/ready' | 'open/scrolling' | 'open/multiple';
 
-export const BASE_UI_TYPEAHEAD_RESET_MS = 750;
-
 export const CONTEXT: Context = {
 	disabled: false,
 	readOnly: false,
 	filterable: false,
 	highlightItemOnHover: true,
 	alignItemWithTrigger: true,
+	openInput: 'mouse',
 	isItemEqualToValue: (item, value) => Object.is(item, value),
 	itemToStringValue: (value) => value,
 	itemToStringLabel: (value) => value,
-	typeahead: {
-		step: (previous, key, at, labels, active) =>
-			brnTypeahead(previous ?? BRN_TYPEAHEAD_IDLE, key, at, labels, active, BASE_UI_TYPEAHEAD_RESET_MS),
-		typing: (session, at) => brnIsTyping(session, at, BASE_UI_TYPEAHEAD_RESET_MS),
-	},
+	typeahead: BRN_SELECT_TYPEAHEAD,
 	selectionGuardMs: brnMs(400),
 	scrollTickMs: brnMs(40),
 	dragThresholdPx: brnPx(8),
@@ -80,32 +76,34 @@ export function after(state: State, events: readonly Event[], context: Partial<C
 }
 
 export function listed(value: BrnSelectValue<Value>, entries = ENTRIES): State {
-	return after(brnInitialSelectState<Key, Value>(value), [{ type: 'items-changed', entries }]);
+	return after(brnInitialSelectState<Key, Value>(value, BRN_SELECT_TYPEAHEAD.idle), [
+		{ type: 'items-changed', entries },
+	]);
 }
 
 export function opened(value: BrnSelectValue<Value>, context: Partial<Context> = {}): State {
-	return after(listed(value), [{ type: 'popup-opened', method: 'mouse', pressed: true }], context);
+	return after(listed(value), [{ type: 'popup-opened' }], context);
 }
 
 const open = opened(single('banana'));
-const ready = after(open, [{ type: 'selection-guard-elapsed' }, { type: 'press-released', over: 'trigger' }]);
+const ready = after(open, [{ type: 'selection-guard-elapsed' }]);
 
 export const starts: Record<Row, State> = {
 	closed: listed(single('banana')),
 	open,
 	'open/ready': ready,
 	'open/scrolling': after(ready, [{ type: 'arrow-hovered', direction: 'down', moved: true }]),
-	'open/multiple': after(opened(multiple('banana')), [{ type: 'selection-guard-elapsed' }]),
-	closing: after(open, [{ type: 'popup-closed', cause: 'other' }]),
+	'open/multiple': opened(multiple('banana')),
+	closing: after(open, [{ type: 'popup-closed' }]),
 	destroyed: { kind: 'destroyed' },
 };
 
-interface Sent {
-	readonly event: Event;
+interface Sent<Sending extends Event = Event> {
+	readonly event: Sending;
 	readonly context: Partial<Context>;
 }
 
-function sent(event: Event, context: Partial<Context> = {}): Sent {
+function sent<Sending extends Event>(event: Sending, context: Partial<Context> = {}): Sent<Sending> {
 	return { event, context };
 }
 
@@ -114,16 +112,12 @@ export const columns = {
 	'items-changed/orphaned': sent({ type: 'items-changed', entries: [entry('a', 'Apple'), entry('c', 'Cherry')] }),
 	'value-changed': sent({ type: 'value-changed', value: single('cherry') }),
 	'value-changed/cleared': sent({ type: 'value-changed', value: single(null) }),
-	'inputs-changed': sent({ type: 'inputs-changed' }),
-	'popup-opened': sent({ type: 'popup-opened', method: 'mouse', pressed: true }),
-	'popup-opened/touch': sent({ type: 'popup-opened', method: 'touch', pressed: false }),
-	'popup-opened/keyboard': sent({ type: 'popup-opened', method: 'keyboard', pressed: false }),
-	'popup-closed': sent({ type: 'popup-closed', cause: 'other' }),
-	'popup-closed/focus-out': sent({ type: 'popup-closed', cause: 'focus-out' }),
+	'value-changed/multiple': sent({ type: 'value-changed', value: multiple('cherry') }),
+	'popup-opened': sent({ type: 'popup-opened' }),
+	'popup-opened/touch': sent({ type: 'popup-opened' }, { openInput: 'touch' }),
+	'popup-closed': sent({ type: 'popup-closed' }),
 	'popup-hidden': sent({ type: 'popup-hidden' }),
 	'selection-guard-elapsed': sent({ type: 'selection-guard-elapsed' }),
-	'press-released': sent({ type: 'press-released', over: 'elsewhere' }),
-	'press-released/popup': sent({ type: 'press-released', over: 'popup' }),
 	'trigger-focused': sent({ type: 'trigger-focused' }),
 	'focus-left': sent({ type: 'focus-left' }),
 	typed: sent({ type: 'typed', key: 'c', at: 1000, highlighted: null }),
@@ -155,13 +149,48 @@ export const columns = {
 	'scroll-tick-elapsed/edge': sent({ type: 'scroll-tick-elapsed', measure: measure(59.5) }),
 	'popup-aligned': sent({ type: 'popup-aligned', highlighted: false }),
 	'alignment-refused': sent({ type: 'alignment-refused' }),
-	'window-resized': sent({ type: 'window-resized' }),
 	autofilled: sent({ type: 'autofilled', text: 'CHERRY' }),
 	'hidden-input-focused': sent({ type: 'hidden-input-focused' }),
 	destroyed: sent({ type: 'destroyed' }),
 } satisfies Record<string, Sent>;
 
 export type ColumnName = keyof typeof columns;
+export type SentType = (typeof columns)[ColumnName]['event']['type'];
+
+export const columnsByType = {
+	'items-changed': ['items-changed', 'items-changed/orphaned'],
+	'value-changed': ['value-changed', 'value-changed/cleared', 'value-changed/multiple'],
+	'popup-opened': ['popup-opened', 'popup-opened/touch'],
+	'popup-closed': ['popup-closed'],
+	'popup-hidden': ['popup-hidden'],
+	'selection-guard-elapsed': ['selection-guard-elapsed'],
+	'trigger-focused': ['trigger-focused'],
+	'focus-left': ['focus-left'],
+	typed: ['typed', 'typed/space', 'typed/read-only', 'typed/disabled'],
+	'item-pointer-down': ['item-pointer-down'],
+	'item-dragged': ['item-dragged'],
+	'item-released': ['item-released', 'item-released/selected', 'item-released/touch'],
+	'item-clicked': [
+		'item-clicked',
+		'item-clicked/touch',
+		'item-clicked/disabled-item',
+		'item-clicked/key',
+		'item-clicked/read-only',
+	],
+	'list-scrolled': ['list-scrolled'],
+	'arrow-hovered': ['arrow-hovered', 'arrow-hovered/still'],
+	'arrow-left': ['arrow-left'],
+	'scroll-tick-elapsed': ['scroll-tick-elapsed', 'scroll-tick-elapsed/edge'],
+	'popup-aligned': ['popup-aligned'],
+	'alignment-refused': ['alignment-refused'],
+	autofilled: ['autofilled'],
+	'hidden-input-focused': ['hidden-input-focused'],
+	destroyed: ['destroyed'],
+} satisfies { readonly [Type in Event['type']]: readonly ColumnName[] };
+
+export const sentTypeIsEventType: [Event['type']] extends [SentType] ? true : never = true;
+export const stateKinds = ['closed', 'open', 'closing', 'destroyed'] as const satisfies readonly State['kind'][];
+export const everyKindIsListed: [State['kind']] extends [(typeof stateKinds)[number]] ? true : never = true;
 
 function valueOf(value: BrnSelectValue<Value>): string {
 	switch (value.kind) {
@@ -178,39 +207,34 @@ function flags(pairs: readonly (readonly [boolean, string])[]): string {
 	return pairs.flatMap(([on, name]) => (on ? [name] : [])).join(' ');
 }
 
-export function describeState(state: State): string {
+export function describeState(state: State, context: Context = CONTEXT): string {
 	if (state.kind === 'destroyed') return 'destroyed';
 	const base = [
 		state.kind,
 		`v=${valueOf(state.value)}`,
-		`anchor=${state.anchor ?? '-'}`,
+		`anchor=${brnSelectAnchor(state, context) ?? '-'}`,
 		`[${state.entries.map((item) => item.key).join(' ')}]`,
 		flags([
 			[state.itemsWanted, 'wanted'],
-			[state.typeahead !== null && state.typeahead.text !== '', `typing="${state.typeahead?.text ?? ''}"`],
+			[state.typeahead.text !== '', `typing="${state.typeahead.text}"`],
 		]),
 	];
 	if (state.kind === 'closed') return base.filter((part) => part !== '').join(' ');
-	const popup = [
-		state.method ?? 'unknown',
-		flags([
-			[state.arrows.up, 'up'],
-			[state.arrows.down, 'down'],
-		]),
-	];
-	if (state.kind === 'closing') return [...base, ...popup].filter((part) => part !== '').join(' ');
-	const live = [
-		state.press,
-		`align=${state.alignment}`,
-		flags([
-			[state.guard.selected, 'selected-ok'],
-			[state.guard.unselected, 'unselected-ok'],
-			[state.pressed !== null, `pressed=${state.pressed ?? ''}`],
-			[state.dragPx !== 0, `drag=${state.dragPx}`],
-			[state.autoScroll !== null, `scrolling=${state.autoScroll ?? ''}`],
-		]),
-	];
-	return [...base, ...popup, ...live].filter((part) => part !== '').join(' ');
+	const arrows = flags([
+		[state.arrows.up, 'up'],
+		[state.arrows.down, 'down'],
+	]);
+	if (state.kind === 'closing') return [...base, arrows].filter((part) => part !== '').join(' ');
+	const live = flags([
+		[brnSelectAlignsItemWithTrigger(state, context), 'aligned'],
+		[state.alignmentRefused, 'refused'],
+		[state.guard.selected, 'selected-ok'],
+		[state.guard.unselected, 'unselected-ok'],
+		[state.pressed !== null, `pressed=${state.pressed ?? ''}`],
+		[state.dragPx !== 0, `drag=${state.dragPx}`],
+		[state.autoScroll !== null, `scrolling=${state.autoScroll ?? ''}`],
+	]);
+	return [...base, arrows, live].filter((part) => part !== '').join(' ');
 }
 
 export function describeCommand(command: BrnSelectCommand<Key, Value>): string {
@@ -219,8 +243,8 @@ export function describeCommand(command: BrnSelectCommand<Key, Value>): string {
 			const toggled = command.toggled === null ? '' : ` toggled=${command.toggled}`;
 			return `propose ${valueOf(command.value)} ${command.cause}${toggled}`;
 		}
-		case 'request-close': {
-			return `close ${command.reason}`;
+		case 'report-item-press': {
+			return 'item press';
 		}
 		case 'start-timer': {
 			return `start ${command.timer} ${command.ms}`;
@@ -240,9 +264,6 @@ export function describeCommand(command: BrnSelectCommand<Key, Value>): string {
 		case 'scroll-list': {
 			return `scroll ${command.top}`;
 		}
-		case 'mark-touched': {
-			return 'touched';
-		}
 	}
 }
 
@@ -257,11 +278,17 @@ export function rowOf(state: State): Row {
 	return state.guard.selected ? 'open/ready' : 'open';
 }
 
+export function describeResult(result: BrnSelectStep<Key, Value>['result']): string {
+	if (result.decision === 'ignored') return 'ignored';
+	return result.handled ? 'handled' : '-';
+}
+
 export function outcomeOf(row: Row, column: ColumnName): string {
 	const start = starts[row];
 	const { event, context } = columns[column];
+	const sentContext = { ...CONTEXT, ...context };
 	const result = step(start, event, context);
-	const state = describeState(result.state);
-	const shown = state === describeState(start) ? 'same' : state;
-	return `${shown} | ${result.result.handled ? 'handled' : '-'} | ${describeCommands(result.commands)}`;
+	const state = describeState(result.state, sentContext);
+	const shown = state === describeState(start, sentContext) ? 'same' : state;
+	return `${shown} | ${describeResult(result.result)} | ${describeCommands(result.commands)}`;
 }

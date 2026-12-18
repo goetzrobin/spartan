@@ -1,6 +1,15 @@
 import { describe, expect, it, test } from 'vitest';
 import { commands } from 'vitest/browser';
-import { type ColumnName, columns, outcomeOf, type Row, rowOf, starts } from './brn-select-table-fixture.test';
+import {
+	type ColumnName,
+	columns,
+	columnsByType,
+	outcomeOf,
+	type Row,
+	rowOf,
+	starts,
+	stateKinds,
+} from './brn-select-table-fixture.test';
 
 const table: Record<Row, Record<ColumnName, string>> = {
 	closed: {
@@ -8,366 +17,314 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'items-changed/orphaned': 'closed v=banana anchor=- [a c] | - | propose null none',
 		'value-changed': 'closed v=cherry anchor=c [a b c d] | - | -',
 		'value-changed/cleared': 'closed v=null anchor=- [a b c d] | - | -',
-		'inputs-changed': 'same | - | -',
-		'popup-opened': 'open v=banana anchor=b [a b c d] wanted mouse held align=item | - | start selection-guard 400',
-		'popup-opened/touch':
-			'open v=banana anchor=b [a b c d] wanted touch released align=trigger | - | start selection-guard 400',
-		'popup-opened/keyboard':
-			'open v=banana anchor=b [a b c d] wanted keyboard released align=item | - | start selection-guard 400',
-		'popup-closed': 'same | - | -',
-		'popup-closed/focus-out': 'same | - | -',
-		'popup-hidden': 'same | - | -',
-		'selection-guard-elapsed': 'same | - | -',
-		'press-released': 'same | - | -',
-		'press-released/popup': 'same | - | -',
+		'value-changed/multiple': 'same | ignored | -',
+		'popup-opened': 'open v=banana anchor=b [a b c d] wanted aligned | - | start selection-guard 400',
+		'popup-opened/touch': 'open v=banana anchor=b [a b c d] wanted | - | start selection-guard 400',
+		'popup-closed': 'same | ignored | -',
+		'popup-hidden': 'same | ignored | -',
+		'selection-guard-elapsed': 'same | ignored | -',
 		'trigger-focused': 'closed v=banana anchor=b [a b c d] wanted | - | -',
 		'focus-left': 'same | - | -',
 		typed: 'closed v=banana anchor=b [a b c d] typing="c" | - | propose cherry none',
 		'typed/space': 'same | - | -',
-		'typed/read-only': 'same | - | -',
-		'typed/disabled': 'same | - | -',
-		'item-pointer-down': 'same | - | -',
-		'item-dragged': 'same | - | -',
-		'item-released': 'same | - | -',
-		'item-released/selected': 'same | - | -',
-		'item-released/touch': 'same | - | -',
-		'item-clicked': 'same | - | -',
-		'item-clicked/touch': 'same | - | -',
-		'item-clicked/disabled-item': 'same | - | -',
-		'item-clicked/key': 'same | - | -',
-		'item-clicked/read-only': 'same | - | -',
-		'list-scrolled': 'same | - | -',
-		'arrow-hovered': 'same | - | -',
-		'arrow-hovered/still': 'same | - | -',
-		'arrow-left': 'same | - | -',
-		'scroll-tick-elapsed': 'same | - | -',
-		'scroll-tick-elapsed/edge': 'same | - | -',
-		'popup-aligned': 'same | - | -',
-		'alignment-refused': 'same | - | -',
-		'window-resized': 'same | - | -',
+		'typed/read-only': 'same | ignored | -',
+		'typed/disabled': 'same | ignored | -',
+		'item-pointer-down': 'same | ignored | -',
+		'item-dragged': 'same | ignored | -',
+		'item-released': 'same | ignored | -',
+		'item-released/selected': 'same | ignored | -',
+		'item-released/touch': 'same | ignored | -',
+		'item-clicked': 'same | ignored | -',
+		'item-clicked/touch': 'same | ignored | -',
+		'item-clicked/disabled-item': 'same | ignored | -',
+		'item-clicked/key': 'same | ignored | -',
+		'item-clicked/read-only': 'same | ignored | -',
+		'list-scrolled': 'same | ignored | -',
+		'arrow-hovered': 'same | ignored | -',
+		'arrow-hovered/still': 'same | ignored | -',
+		'arrow-left': 'same | ignored | -',
+		'scroll-tick-elapsed': 'same | ignored | -',
+		'scroll-tick-elapsed/edge': 'same | ignored | -',
+		'popup-aligned': 'same | ignored | -',
+		'alignment-refused': 'same | ignored | -',
 		autofilled: 'closed v=banana anchor=b [a b c d] wanted | - | propose cherry none',
 		'hidden-input-focused': 'same | handled | focus trigger',
 		destroyed: 'destroyed | - | -',
 	},
 	open: {
-		'items-changed': 'open v=banana anchor=b [a b c d e] wanted mouse held align=item | - | -',
-		'items-changed/orphaned': 'open v=banana anchor=- [a c] wanted mouse held align=item | - | propose null none',
-		'value-changed': 'open v=cherry anchor=b [a b c d] wanted mouse held align=item | - | -',
-		'value-changed/cleared': 'open v=null anchor=b [a b c d] wanted mouse held align=item | - | -',
-		'inputs-changed': 'same | - | -',
-		'popup-opened': 'same | - | -',
-		'popup-opened/touch': 'same | - | -',
-		'popup-opened/keyboard': 'same | - | -',
-		'popup-closed': 'closing v=banana anchor=b [a b c d] wanted mouse | - | cancel selection-guard',
-		'popup-closed/focus-out': 'closing v=banana anchor=b [a b c d] wanted mouse | - | cancel selection-guard, touched',
-		'popup-hidden': 'same | - | -',
-		'selection-guard-elapsed':
-			'open v=banana anchor=b [a b c d] wanted mouse held align=item selected-ok unselected-ok | - | -',
-		'press-released': 'open v=banana anchor=b [a b c d] wanted mouse released align=item | - | close cancel-open',
-		'press-released/popup': 'open v=banana anchor=b [a b c d] wanted mouse released align=item | - | -',
-		'trigger-focused': 'same | - | close none',
+		'items-changed': 'open v=banana anchor=b [a b c d e] wanted aligned | - | -',
+		'items-changed/orphaned': 'open v=banana anchor=- [a c] wanted aligned | - | propose null none',
+		'value-changed': 'open v=cherry anchor=b [a b c d] wanted aligned | - | -',
+		'value-changed/cleared': 'open v=null anchor=b [a b c d] wanted aligned | - | -',
+		'value-changed/multiple': 'same | ignored | -',
+		'popup-opened': 'same | ignored | -',
+		'popup-opened/touch': 'same | ignored | -',
+		'popup-closed': 'closing v=banana anchor=b [a b c d] wanted | - | cancel selection-guard',
+		'popup-hidden': 'closed v=banana anchor=b [a b c d] wanted | - | cancel selection-guard',
+		'selection-guard-elapsed': 'open v=banana anchor=b [a b c d] wanted aligned selected-ok unselected-ok | - | -',
+		'trigger-focused': 'same | - | -',
 		'focus-left': 'same | - | -',
-		typed: 'open v=banana anchor=b [a b c d] wanted typing="c" mouse held align=item | handled | highlight c keyboard',
+		typed: 'open v=banana anchor=b [a b c d] wanted typing="c" aligned | handled | highlight c keyboard',
 		'typed/space': 'same | - | -',
-		'typed/read-only':
-			'open v=banana anchor=b [a b c d] wanted typing="c" mouse held align=item | handled | highlight c keyboard',
-		'typed/disabled': 'same | - | -',
-		'item-pointer-down': 'open v=banana anchor=b [a b c d] wanted mouse held align=item pressed=a | - | -',
-		'item-dragged': 'open v=banana anchor=b [a b c d] wanted mouse held align=item unselected-ok drag=8 | - | -',
+		'typed/read-only': 'open v=banana anchor=b [a b c d] wanted typing="c" aligned | handled | highlight c keyboard',
+		'typed/disabled': 'same | ignored | -',
+		'item-pointer-down': 'open v=banana anchor=b [a b c d] wanted aligned pressed=a | - | -',
+		'item-dragged': 'open v=banana anchor=b [a b c d] wanted aligned unselected-ok drag=8 | - | -',
 		'item-released': 'same | - | -',
 		'item-released/selected': 'same | - | -',
 		'item-released/touch': 'same | - | -',
 		'item-clicked': 'same | - | -',
-		'item-clicked/touch': 'same | handled | propose apple item-press, close item-press',
+		'item-clicked/touch': 'same | handled | propose apple item-press, item press',
 		'item-clicked/disabled-item': 'same | - | -',
-		'item-clicked/key': 'same | handled | propose apple item-press, close item-press',
+		'item-clicked/key': 'same | handled | propose apple item-press, item press',
 		'item-clicked/read-only': 'same | handled | -',
-		'list-scrolled': 'open v=banana anchor=b [a b c d] wanted mouse up down held align=item | - | -',
+		'list-scrolled': 'open v=banana anchor=b [a b c d] wanted up down aligned | - | -',
 		'arrow-hovered':
-			'open v=banana anchor=b [a b c d] wanted mouse held align=item scrolling=down | - | highlight none none, start scroll-tick 40',
-		'arrow-hovered/still': 'same | - | -',
-		'arrow-left': 'same | - | -',
-		'scroll-tick-elapsed': 'same | - | -',
-		'scroll-tick-elapsed/edge': 'same | - | -',
+			'open v=banana anchor=b [a b c d] wanted aligned scrolling=down | - | highlight none none, start scroll-tick 40',
+		'arrow-hovered/still': 'same | ignored | -',
+		'arrow-left': 'same | ignored | -',
+		'scroll-tick-elapsed': 'same | ignored | -',
+		'scroll-tick-elapsed/edge': 'same | ignored | -',
 		'popup-aligned': 'same | - | -',
-		'alignment-refused': 'open v=banana anchor=b [a b c d] wanted mouse held align=trigger | - | -',
-		'window-resized': 'same | - | close window-resize',
+		'alignment-refused': 'open v=banana anchor=b [a b c d] wanted refused | - | -',
 		autofilled: 'same | - | propose cherry none',
 		'hidden-input-focused': 'same | handled | focus trigger',
 		destroyed: 'destroyed | - | cancel selection-guard',
 	},
 	'open/ready': {
-		'items-changed':
-			'open v=banana anchor=b [a b c d e] wanted mouse released align=item selected-ok unselected-ok | - | -',
+		'items-changed': 'open v=banana anchor=b [a b c d e] wanted aligned selected-ok unselected-ok | - | -',
 		'items-changed/orphaned':
-			'open v=banana anchor=- [a c] wanted mouse released align=item selected-ok unselected-ok | - | propose null none',
-		'value-changed':
-			'open v=cherry anchor=b [a b c d] wanted mouse released align=item selected-ok unselected-ok | - | -',
-		'value-changed/cleared':
-			'open v=null anchor=b [a b c d] wanted mouse released align=item selected-ok unselected-ok | - | -',
-		'inputs-changed': 'same | - | -',
-		'popup-opened': 'same | - | -',
-		'popup-opened/touch': 'same | - | -',
-		'popup-opened/keyboard': 'same | - | -',
-		'popup-closed': 'closing v=banana anchor=b [a b c d] wanted mouse | - | cancel selection-guard',
-		'popup-closed/focus-out': 'closing v=banana anchor=b [a b c d] wanted mouse | - | cancel selection-guard, touched',
-		'popup-hidden': 'same | - | -',
+			'open v=banana anchor=- [a c] wanted aligned selected-ok unselected-ok | - | propose null none',
+		'value-changed': 'open v=cherry anchor=b [a b c d] wanted aligned selected-ok unselected-ok | - | -',
+		'value-changed/cleared': 'open v=null anchor=b [a b c d] wanted aligned selected-ok unselected-ok | - | -',
+		'value-changed/multiple': 'same | ignored | -',
+		'popup-opened': 'same | ignored | -',
+		'popup-opened/touch': 'same | ignored | -',
+		'popup-closed': 'closing v=banana anchor=b [a b c d] wanted | - | cancel selection-guard',
+		'popup-hidden': 'closed v=banana anchor=b [a b c d] wanted | - | cancel selection-guard',
 		'selection-guard-elapsed': 'same | - | -',
-		'press-released': 'same | - | -',
-		'press-released/popup': 'same | - | -',
-		'trigger-focused': 'same | - | close none',
+		'trigger-focused': 'same | - | -',
 		'focus-left': 'same | - | -',
 		typed:
-			'open v=banana anchor=b [a b c d] wanted typing="c" mouse released align=item selected-ok unselected-ok | handled | highlight c keyboard',
+			'open v=banana anchor=b [a b c d] wanted typing="c" aligned selected-ok unselected-ok | handled | highlight c keyboard',
 		'typed/space': 'same | - | -',
 		'typed/read-only':
-			'open v=banana anchor=b [a b c d] wanted typing="c" mouse released align=item selected-ok unselected-ok | handled | highlight c keyboard',
-		'typed/disabled': 'same | - | -',
-		'item-pointer-down':
-			'open v=banana anchor=b [a b c d] wanted mouse released align=item selected-ok unselected-ok pressed=a | - | -',
-		'item-dragged':
-			'open v=banana anchor=b [a b c d] wanted mouse released align=item selected-ok unselected-ok drag=8 | - | -',
-		'item-released': 'same | handled | focus a, propose apple item-press, close item-press',
-		'item-released/selected': 'same | handled | focus b, propose banana item-press, close item-press',
+			'open v=banana anchor=b [a b c d] wanted typing="c" aligned selected-ok unselected-ok | handled | highlight c keyboard',
+		'typed/disabled': 'same | ignored | -',
+		'item-pointer-down': 'open v=banana anchor=b [a b c d] wanted aligned selected-ok unselected-ok pressed=a | - | -',
+		'item-dragged': 'open v=banana anchor=b [a b c d] wanted aligned selected-ok unselected-ok drag=8 | - | -',
+		'item-released': 'same | handled | focus a, propose apple item-press, item press',
+		'item-released/selected': 'same | handled | focus b, propose banana item-press, item press',
 		'item-released/touch': 'same | - | -',
 		'item-clicked': 'same | - | -',
-		'item-clicked/touch': 'same | handled | propose apple item-press, close item-press',
+		'item-clicked/touch': 'same | handled | propose apple item-press, item press',
 		'item-clicked/disabled-item': 'same | - | -',
-		'item-clicked/key': 'same | handled | propose apple item-press, close item-press',
+		'item-clicked/key': 'same | handled | propose apple item-press, item press',
 		'item-clicked/read-only': 'same | handled | -',
-		'list-scrolled':
-			'open v=banana anchor=b [a b c d] wanted mouse up down released align=item selected-ok unselected-ok | - | -',
+		'list-scrolled': 'open v=banana anchor=b [a b c d] wanted up down aligned selected-ok unselected-ok | - | -',
 		'arrow-hovered':
-			'open v=banana anchor=b [a b c d] wanted mouse released align=item selected-ok unselected-ok scrolling=down | - | highlight none none, start scroll-tick 40',
-		'arrow-hovered/still': 'same | - | -',
-		'arrow-left': 'same | - | -',
-		'scroll-tick-elapsed': 'same | - | -',
-		'scroll-tick-elapsed/edge': 'same | - | -',
+			'open v=banana anchor=b [a b c d] wanted aligned selected-ok unselected-ok scrolling=down | - | highlight none none, start scroll-tick 40',
+		'arrow-hovered/still': 'same | ignored | -',
+		'arrow-left': 'same | ignored | -',
+		'scroll-tick-elapsed': 'same | ignored | -',
+		'scroll-tick-elapsed/edge': 'same | ignored | -',
 		'popup-aligned': 'same | - | -',
-		'alignment-refused':
-			'open v=banana anchor=b [a b c d] wanted mouse released align=trigger selected-ok unselected-ok | - | -',
-		'window-resized': 'same | - | close window-resize',
+		'alignment-refused': 'open v=banana anchor=b [a b c d] wanted refused selected-ok unselected-ok | - | -',
 		autofilled: 'same | - | propose cherry none',
 		'hidden-input-focused': 'same | handled | focus trigger',
 		destroyed: 'destroyed | - | cancel selection-guard',
 	},
 	'open/scrolling': {
 		'items-changed':
-			'open v=banana anchor=b [a b c d e] wanted mouse released align=item selected-ok unselected-ok scrolling=down | - | -',
+			'open v=banana anchor=b [a b c d e] wanted aligned selected-ok unselected-ok scrolling=down | - | -',
 		'items-changed/orphaned':
-			'open v=banana anchor=- [a c] wanted mouse released align=item selected-ok unselected-ok scrolling=down | - | propose null none',
-		'value-changed':
-			'open v=cherry anchor=b [a b c d] wanted mouse released align=item selected-ok unselected-ok scrolling=down | - | -',
+			'open v=banana anchor=- [a c] wanted aligned selected-ok unselected-ok scrolling=down | - | propose null none',
+		'value-changed': 'open v=cherry anchor=b [a b c d] wanted aligned selected-ok unselected-ok scrolling=down | - | -',
 		'value-changed/cleared':
-			'open v=null anchor=b [a b c d] wanted mouse released align=item selected-ok unselected-ok scrolling=down | - | -',
-		'inputs-changed': 'same | - | -',
-		'popup-opened': 'same | - | -',
-		'popup-opened/touch': 'same | - | -',
-		'popup-opened/keyboard': 'same | - | -',
-		'popup-closed': 'closing v=banana anchor=b [a b c d] wanted mouse | - | cancel selection-guard, cancel scroll-tick',
-		'popup-closed/focus-out':
-			'closing v=banana anchor=b [a b c d] wanted mouse | - | cancel selection-guard, cancel scroll-tick, touched',
-		'popup-hidden': 'same | - | -',
+			'open v=null anchor=b [a b c d] wanted aligned selected-ok unselected-ok scrolling=down | - | -',
+		'value-changed/multiple': 'same | ignored | -',
+		'popup-opened': 'same | ignored | -',
+		'popup-opened/touch': 'same | ignored | -',
+		'popup-closed': 'closing v=banana anchor=b [a b c d] wanted | - | cancel selection-guard, cancel scroll-tick',
+		'popup-hidden': 'closed v=banana anchor=b [a b c d] wanted | - | cancel selection-guard, cancel scroll-tick',
 		'selection-guard-elapsed': 'same | - | -',
-		'press-released': 'same | - | -',
-		'press-released/popup': 'same | - | -',
-		'trigger-focused': 'same | - | close none',
+		'trigger-focused': 'same | - | -',
 		'focus-left': 'same | - | -',
 		typed:
-			'open v=banana anchor=b [a b c d] wanted typing="c" mouse released align=item selected-ok unselected-ok scrolling=down | handled | highlight c keyboard',
+			'open v=banana anchor=b [a b c d] wanted typing="c" aligned selected-ok unselected-ok scrolling=down | handled | highlight c keyboard',
 		'typed/space': 'same | - | -',
 		'typed/read-only':
-			'open v=banana anchor=b [a b c d] wanted typing="c" mouse released align=item selected-ok unselected-ok scrolling=down | handled | highlight c keyboard',
-		'typed/disabled': 'same | - | -',
+			'open v=banana anchor=b [a b c d] wanted typing="c" aligned selected-ok unselected-ok scrolling=down | handled | highlight c keyboard',
+		'typed/disabled': 'same | ignored | -',
 		'item-pointer-down':
-			'open v=banana anchor=b [a b c d] wanted mouse released align=item selected-ok unselected-ok pressed=a scrolling=down | - | -',
+			'open v=banana anchor=b [a b c d] wanted aligned selected-ok unselected-ok pressed=a scrolling=down | - | -',
 		'item-dragged':
-			'open v=banana anchor=b [a b c d] wanted mouse released align=item selected-ok unselected-ok drag=8 scrolling=down | - | -',
-		'item-released': 'same | handled | focus a, propose apple item-press, close item-press',
-		'item-released/selected': 'same | handled | focus b, propose banana item-press, close item-press',
+			'open v=banana anchor=b [a b c d] wanted aligned selected-ok unselected-ok drag=8 scrolling=down | - | -',
+		'item-released': 'same | handled | focus a, propose apple item-press, item press',
+		'item-released/selected': 'same | handled | focus b, propose banana item-press, item press',
 		'item-released/touch': 'same | - | -',
 		'item-clicked': 'same | - | -',
-		'item-clicked/touch': 'same | handled | propose apple item-press, close item-press',
+		'item-clicked/touch': 'same | handled | propose apple item-press, item press',
 		'item-clicked/disabled-item': 'same | - | -',
-		'item-clicked/key': 'same | handled | propose apple item-press, close item-press',
+		'item-clicked/key': 'same | handled | propose apple item-press, item press',
 		'item-clicked/read-only': 'same | handled | -',
 		'list-scrolled':
-			'open v=banana anchor=b [a b c d] wanted mouse up down released align=item selected-ok unselected-ok scrolling=down | - | -',
-		'arrow-hovered': 'same | - | -',
-		'arrow-hovered/still': 'same | - | -',
-		'arrow-left':
-			'open v=banana anchor=b [a b c d] wanted mouse released align=item selected-ok unselected-ok | - | cancel scroll-tick',
+			'open v=banana anchor=b [a b c d] wanted up down aligned selected-ok unselected-ok scrolling=down | - | -',
+		'arrow-hovered': 'same | ignored | -',
+		'arrow-hovered/still': 'same | ignored | -',
+		'arrow-left': 'open v=banana anchor=b [a b c d] wanted aligned selected-ok unselected-ok | - | cancel scroll-tick',
 		'scroll-tick-elapsed':
-			'open v=banana anchor=b [a b c d] wanted mouse up down released align=item selected-ok unselected-ok scrolling=down | - | highlight none none, scroll 40, start scroll-tick 40',
+			'open v=banana anchor=b [a b c d] wanted up down aligned selected-ok unselected-ok scrolling=down | - | highlight none none, scroll 40, start scroll-tick 40',
 		'scroll-tick-elapsed/edge':
-			'open v=banana anchor=b [a b c d] wanted mouse up released align=item selected-ok unselected-ok | - | highlight none none, scroll 60',
+			'open v=banana anchor=b [a b c d] wanted up aligned selected-ok unselected-ok | - | highlight none none, scroll 60',
 		'popup-aligned': 'same | - | -',
 		'alignment-refused':
-			'open v=banana anchor=b [a b c d] wanted mouse released align=trigger selected-ok unselected-ok scrolling=down | - | -',
-		'window-resized': 'same | - | close window-resize',
+			'open v=banana anchor=b [a b c d] wanted refused selected-ok unselected-ok scrolling=down | - | -',
 		autofilled: 'same | - | propose cherry none',
 		'hidden-input-focused': 'same | handled | focus trigger',
 		destroyed: 'destroyed | - | cancel selection-guard, cancel scroll-tick',
 	},
 	'open/multiple': {
-		'items-changed':
-			'open v=[banana] anchor=b [a b c d e] wanted mouse held align=item selected-ok unselected-ok | - | -',
-		'items-changed/orphaned':
-			'open v=[banana] anchor=- [a c] wanted mouse held align=item selected-ok unselected-ok | - | propose [] none',
-		'value-changed': 'open v=cherry anchor=b [a b c d] wanted mouse held align=item selected-ok unselected-ok | - | -',
-		'value-changed/cleared':
-			'open v=null anchor=b [a b c d] wanted mouse held align=item selected-ok unselected-ok | - | -',
-		'inputs-changed': 'same | - | -',
-		'popup-opened': 'same | - | -',
-		'popup-opened/touch': 'same | - | -',
-		'popup-opened/keyboard': 'same | - | -',
-		'popup-closed': 'closing v=[banana] anchor=b [a b c d] wanted mouse | - | cancel selection-guard',
-		'popup-closed/focus-out':
-			'closing v=[banana] anchor=b [a b c d] wanted mouse | - | cancel selection-guard, touched',
-		'popup-hidden': 'same | - | -',
-		'selection-guard-elapsed': 'same | - | -',
-		'press-released':
-			'open v=[banana] anchor=b [a b c d] wanted mouse released align=item selected-ok unselected-ok | - | close cancel-open',
-		'press-released/popup':
-			'open v=[banana] anchor=b [a b c d] wanted mouse released align=item selected-ok unselected-ok | - | -',
-		'trigger-focused': 'same | - | close none',
+		'items-changed': 'open v=[banana] anchor=b [a b c d e] wanted aligned | - | -',
+		'items-changed/orphaned': 'open v=[banana] anchor=- [a c] wanted aligned | - | propose [] none',
+		'value-changed': 'same | ignored | -',
+		'value-changed/cleared': 'same | ignored | -',
+		'value-changed/multiple': 'open v=[cherry] anchor=c [a b c d] wanted aligned | - | -',
+		'popup-opened': 'same | ignored | -',
+		'popup-opened/touch': 'same | ignored | -',
+		'popup-closed': 'closing v=[banana] anchor=b [a b c d] wanted | - | cancel selection-guard',
+		'popup-hidden': 'closed v=[banana] anchor=b [a b c d] wanted | - | cancel selection-guard',
+		'selection-guard-elapsed': 'open v=[banana] anchor=b [a b c d] wanted aligned selected-ok unselected-ok | - | -',
+		'trigger-focused': 'same | - | -',
 		'focus-left': 'same | - | -',
-		typed:
-			'open v=[banana] anchor=b [a b c d] wanted typing="c" mouse held align=item selected-ok unselected-ok | handled | highlight c keyboard',
+		typed: 'open v=[banana] anchor=b [a b c d] wanted typing="c" aligned | handled | highlight c keyboard',
 		'typed/space': 'same | - | -',
-		'typed/read-only':
-			'open v=[banana] anchor=b [a b c d] wanted typing="c" mouse held align=item selected-ok unselected-ok | handled | highlight c keyboard',
-		'typed/disabled': 'same | - | -',
-		'item-pointer-down':
-			'open v=[banana] anchor=b [a b c d] wanted mouse held align=item selected-ok unselected-ok pressed=a | - | -',
-		'item-dragged':
-			'open v=[banana] anchor=b [a b c d] wanted mouse held align=item selected-ok unselected-ok drag=8 | - | -',
-		'item-released': 'same | handled | focus a, propose [banana apple] item-press toggled=a',
-		'item-released/selected': 'same | handled | focus b, propose [] item-press toggled=b',
+		'typed/read-only': 'open v=[banana] anchor=b [a b c d] wanted typing="c" aligned | handled | highlight c keyboard',
+		'typed/disabled': 'same | ignored | -',
+		'item-pointer-down': 'open v=[banana] anchor=b [a b c d] wanted aligned pressed=a | - | -',
+		'item-dragged': 'open v=[banana] anchor=b [a b c d] wanted aligned unselected-ok drag=8 | - | -',
+		'item-released': 'same | - | -',
+		'item-released/selected': 'same | - | -',
 		'item-released/touch': 'same | - | -',
 		'item-clicked': 'same | - | -',
 		'item-clicked/touch': 'same | handled | propose [banana apple] item-press toggled=a',
 		'item-clicked/disabled-item': 'same | - | -',
 		'item-clicked/key': 'same | handled | propose [banana apple] item-press toggled=a',
 		'item-clicked/read-only': 'same | handled | -',
-		'list-scrolled':
-			'open v=[banana] anchor=b [a b c d] wanted mouse up down held align=item selected-ok unselected-ok | - | -',
+		'list-scrolled': 'open v=[banana] anchor=b [a b c d] wanted up down aligned | - | -',
 		'arrow-hovered':
-			'open v=[banana] anchor=b [a b c d] wanted mouse held align=item selected-ok unselected-ok scrolling=down | - | highlight none none, start scroll-tick 40',
-		'arrow-hovered/still': 'same | - | -',
-		'arrow-left': 'same | - | -',
-		'scroll-tick-elapsed': 'same | - | -',
-		'scroll-tick-elapsed/edge': 'same | - | -',
+			'open v=[banana] anchor=b [a b c d] wanted aligned scrolling=down | - | highlight none none, start scroll-tick 40',
+		'arrow-hovered/still': 'same | ignored | -',
+		'arrow-left': 'same | ignored | -',
+		'scroll-tick-elapsed': 'same | ignored | -',
+		'scroll-tick-elapsed/edge': 'same | ignored | -',
 		'popup-aligned': 'same | - | -',
-		'alignment-refused':
-			'open v=[banana] anchor=b [a b c d] wanted mouse held align=trigger selected-ok unselected-ok | - | -',
-		'window-resized': 'same | - | close window-resize',
+		'alignment-refused': 'open v=[banana] anchor=b [a b c d] wanted refused | - | -',
 		autofilled: 'same | - | -',
 		'hidden-input-focused': 'same | handled | focus trigger',
 		destroyed: 'destroyed | - | cancel selection-guard',
 	},
 	closing: {
-		'items-changed': 'closing v=banana anchor=b [a b c d e] wanted mouse | - | -',
-		'items-changed/orphaned': 'closing v=banana anchor=- [a c] wanted mouse | - | propose null none',
-		'value-changed': 'closing v=cherry anchor=c [a b c d] wanted mouse | - | -',
-		'value-changed/cleared': 'closing v=null anchor=- [a b c d] wanted mouse | - | -',
-		'inputs-changed': 'same | - | -',
-		'popup-opened': 'open v=banana anchor=b [a b c d] wanted mouse held align=item | - | start selection-guard 400',
-		'popup-opened/touch':
-			'open v=banana anchor=b [a b c d] wanted touch released align=trigger | - | start selection-guard 400',
-		'popup-opened/keyboard':
-			'open v=banana anchor=b [a b c d] wanted keyboard released align=item | - | start selection-guard 400',
-		'popup-closed': 'same | - | -',
-		'popup-closed/focus-out': 'same | - | -',
+		'items-changed': 'closing v=banana anchor=b [a b c d e] wanted | - | -',
+		'items-changed/orphaned': 'closing v=banana anchor=- [a c] wanted | - | propose null none',
+		'value-changed': 'closing v=cherry anchor=c [a b c d] wanted | - | -',
+		'value-changed/cleared': 'closing v=null anchor=- [a b c d] wanted | - | -',
+		'value-changed/multiple': 'same | ignored | -',
+		'popup-opened': 'open v=banana anchor=b [a b c d] wanted aligned | - | start selection-guard 400',
+		'popup-opened/touch': 'open v=banana anchor=b [a b c d] wanted | - | start selection-guard 400',
+		'popup-closed': 'same | ignored | -',
 		'popup-hidden': 'closed v=banana anchor=b [a b c d] wanted | - | -',
-		'selection-guard-elapsed': 'same | - | -',
-		'press-released': 'same | - | -',
-		'press-released/popup': 'same | - | -',
+		'selection-guard-elapsed': 'same | ignored | -',
 		'trigger-focused': 'same | - | -',
 		'focus-left': 'same | - | -',
-		typed: 'closing v=banana anchor=b [a b c d] wanted typing="c" mouse | - | propose cherry none',
+		typed: 'closing v=banana anchor=b [a b c d] wanted typing="c" | - | propose cherry none',
 		'typed/space': 'same | - | -',
-		'typed/read-only': 'same | - | -',
-		'typed/disabled': 'same | - | -',
-		'item-pointer-down': 'same | - | -',
-		'item-dragged': 'same | - | -',
-		'item-released': 'same | - | -',
-		'item-released/selected': 'same | - | -',
-		'item-released/touch': 'same | - | -',
-		'item-clicked': 'same | - | -',
-		'item-clicked/touch': 'same | - | -',
-		'item-clicked/disabled-item': 'same | - | -',
-		'item-clicked/key': 'same | - | -',
-		'item-clicked/read-only': 'same | - | -',
-		'list-scrolled': 'same | - | -',
-		'arrow-hovered': 'same | - | -',
-		'arrow-hovered/still': 'same | - | -',
-		'arrow-left': 'same | - | -',
-		'scroll-tick-elapsed': 'same | - | -',
-		'scroll-tick-elapsed/edge': 'same | - | -',
-		'popup-aligned': 'same | - | -',
-		'alignment-refused': 'same | - | -',
-		'window-resized': 'same | - | -',
+		'typed/read-only': 'same | ignored | -',
+		'typed/disabled': 'same | ignored | -',
+		'item-pointer-down': 'same | ignored | -',
+		'item-dragged': 'same | ignored | -',
+		'item-released': 'same | ignored | -',
+		'item-released/selected': 'same | ignored | -',
+		'item-released/touch': 'same | ignored | -',
+		'item-clicked': 'same | ignored | -',
+		'item-clicked/touch': 'same | ignored | -',
+		'item-clicked/disabled-item': 'same | ignored | -',
+		'item-clicked/key': 'same | ignored | -',
+		'item-clicked/read-only': 'same | ignored | -',
+		'list-scrolled': 'same | ignored | -',
+		'arrow-hovered': 'same | ignored | -',
+		'arrow-hovered/still': 'same | ignored | -',
+		'arrow-left': 'same | ignored | -',
+		'scroll-tick-elapsed': 'same | ignored | -',
+		'scroll-tick-elapsed/edge': 'same | ignored | -',
+		'popup-aligned': 'same | ignored | -',
+		'alignment-refused': 'same | ignored | -',
 		autofilled: 'same | - | propose cherry none',
 		'hidden-input-focused': 'same | handled | focus trigger',
 		destroyed: 'destroyed | - | -',
 	},
 	destroyed: {
-		'items-changed': 'same | - | -',
-		'items-changed/orphaned': 'same | - | -',
-		'value-changed': 'same | - | -',
-		'value-changed/cleared': 'same | - | -',
-		'inputs-changed': 'same | - | -',
-		'popup-opened': 'same | - | -',
-		'popup-opened/touch': 'same | - | -',
-		'popup-opened/keyboard': 'same | - | -',
-		'popup-closed': 'same | - | -',
-		'popup-closed/focus-out': 'same | - | -',
-		'popup-hidden': 'same | - | -',
-		'selection-guard-elapsed': 'same | - | -',
-		'press-released': 'same | - | -',
-		'press-released/popup': 'same | - | -',
-		'trigger-focused': 'same | - | -',
-		'focus-left': 'same | - | -',
-		typed: 'same | - | -',
-		'typed/space': 'same | - | -',
-		'typed/read-only': 'same | - | -',
-		'typed/disabled': 'same | - | -',
-		'item-pointer-down': 'same | - | -',
-		'item-dragged': 'same | - | -',
-		'item-released': 'same | - | -',
-		'item-released/selected': 'same | - | -',
-		'item-released/touch': 'same | - | -',
-		'item-clicked': 'same | - | -',
-		'item-clicked/touch': 'same | - | -',
-		'item-clicked/disabled-item': 'same | - | -',
-		'item-clicked/key': 'same | - | -',
-		'item-clicked/read-only': 'same | - | -',
-		'list-scrolled': 'same | - | -',
-		'arrow-hovered': 'same | - | -',
-		'arrow-hovered/still': 'same | - | -',
-		'arrow-left': 'same | - | -',
-		'scroll-tick-elapsed': 'same | - | -',
-		'scroll-tick-elapsed/edge': 'same | - | -',
-		'popup-aligned': 'same | - | -',
-		'alignment-refused': 'same | - | -',
-		'window-resized': 'same | - | -',
-		autofilled: 'same | - | -',
-		'hidden-input-focused': 'same | - | -',
-		destroyed: 'same | - | -',
+		'items-changed': 'same | ignored | -',
+		'items-changed/orphaned': 'same | ignored | -',
+		'value-changed': 'same | ignored | -',
+		'value-changed/cleared': 'same | ignored | -',
+		'value-changed/multiple': 'same | ignored | -',
+		'popup-opened': 'same | ignored | -',
+		'popup-opened/touch': 'same | ignored | -',
+		'popup-closed': 'same | ignored | -',
+		'popup-hidden': 'same | ignored | -',
+		'selection-guard-elapsed': 'same | ignored | -',
+		'trigger-focused': 'same | ignored | -',
+		'focus-left': 'same | ignored | -',
+		typed: 'same | ignored | -',
+		'typed/space': 'same | ignored | -',
+		'typed/read-only': 'same | ignored | -',
+		'typed/disabled': 'same | ignored | -',
+		'item-pointer-down': 'same | ignored | -',
+		'item-dragged': 'same | ignored | -',
+		'item-released': 'same | ignored | -',
+		'item-released/selected': 'same | ignored | -',
+		'item-released/touch': 'same | ignored | -',
+		'item-clicked': 'same | ignored | -',
+		'item-clicked/touch': 'same | ignored | -',
+		'item-clicked/disabled-item': 'same | ignored | -',
+		'item-clicked/key': 'same | ignored | -',
+		'item-clicked/read-only': 'same | ignored | -',
+		'list-scrolled': 'same | ignored | -',
+		'arrow-hovered': 'same | ignored | -',
+		'arrow-hovered/still': 'same | ignored | -',
+		'arrow-left': 'same | ignored | -',
+		'scroll-tick-elapsed': 'same | ignored | -',
+		'scroll-tick-elapsed/edge': 'same | ignored | -',
+		'popup-aligned': 'same | ignored | -',
+		'alignment-refused': 'same | ignored | -',
+		autofilled: 'same | ignored | -',
+		'hidden-input-focused': 'same | ignored | -',
+		destroyed: 'same | ignored | -',
 	},
 };
+
+const EXTRA_ROWS = ['open/ready', 'open/scrolling', 'open/multiple'];
 
 function declared(modelSource: string, typeName: string, discriminant: 'kind' | 'type'): string[] {
 	const start = modelSource.indexOf(`export type ${typeName}`);
 	const end = modelSource.indexOf('\n\n', start);
 	const block = modelSource.slice(start, end === -1 ? undefined : end);
-	const found = [...block.matchAll(new RegExp(`\\b${discriminant}: '([^']+)'`, 'g'))].map((match) => match[1] ?? '');
+	const unions = [...block.matchAll(new RegExp(`\\b${discriminant}: ((?:'[^']+'(?:\\s*\\|\\s*)?)+)`, 'g'))];
+	const found = unions.flatMap((match) =>
+		[...(match[1] ?? '').matchAll(/'([^']+)'/g)].map((literal) => literal[1] ?? ''),
+	);
 	return [...new Set(found)].sort();
 }
 
-function typeOf(column: string): string {
-	return column.split('/')[0] ?? column;
+function referenced(modelSource: string, typeName: string): string[] {
+	const start = modelSource.indexOf(`export type ${typeName}`);
+	const end = modelSource.indexOf('\n\n', start);
+	const block = modelSource.slice(start, end === -1 ? undefined : end);
+	return block
+		.split('\n')
+		.slice(1)
+		.filter((line) => /^\t\| /.test(line) && !/^\t\| \(?\{/.test(line));
 }
 
 describe('select transition table', () => {
@@ -382,21 +339,20 @@ describe('select transition table', () => {
 	}
 
 	describe('coverage', () => {
-		let stateKinds: string[] = [];
-		let eventTypes: string[] = [];
+		let source = '';
 
-		it('reads the declared kinds and event types', async () => {
-			const source = await commands.readFile('select-next/src/lib/model/brn-select-model.ts');
-			stateKinds = declared(source, 'BrnSelectState', 'kind');
-			eventTypes = declared(source, 'BrnSelectEvent', 'type');
-			expect(stateKinds.length).toBeGreaterThan(0);
-			expect(eventTypes.length).toBeGreaterThan(0);
+		it('reads the model source', async () => {
+			source = await commands.readFile('select-next/src/lib/model/brn-select-model.ts');
+			expect(source).toContain('export type BrnSelectEvent');
+		});
+
+		it('declares every event inline, so no event type hides behind an alias', () => {
+			expect(referenced(source, 'BrnSelectEvent')).toEqual([]);
 		});
 
 		it('has a row for every state kind, for an unguarded popup, for auto-scrolling and for multiple selection', () => {
-			expect(Object.keys(table).sort()).toEqual(
-				[...stateKinds, 'open/ready', 'open/scrolling', 'open/multiple'].sort(),
-			);
+			expect([...stateKinds].sort()).toEqual(declared(source, 'BrnSelectState', 'kind'));
+			expect(Object.keys(table).sort()).toEqual([...stateKinds, ...EXTRA_ROWS].sort());
 		});
 
 		it('has a representative state of the right kind for every row', () => {
@@ -405,11 +361,19 @@ describe('select transition table', () => {
 			);
 		});
 
-		it('has a column for every event type, and every row has every column', () => {
-			expect([...new Set(Object.keys(columns).map(typeOf))].sort()).toEqual(eventTypes);
-			expect(Object.entries(columns).map(([column, sent]) => [column, sent.event.type])).toEqual(
-				Object.keys(columns).map((column) => [column, typeOf(column)]),
-			);
+		it('lists every declared event type, including the members of a union discriminant', () => {
+			expect(Object.keys(columnsByType).sort()).toEqual(declared(source, 'BrnSelectEvent', 'type'));
+		});
+
+		it('has at least one column for every event type and sends that type in each of them', () => {
+			for (const [type, names] of Object.entries(columnsByType)) {
+				expect(names.length, type).toBeGreaterThan(0);
+				for (const name of names) expect(columns[name].event.type, name).toBe(type);
+			}
+		});
+
+		it('lists every column under its event type, and every row has every column', () => {
+			expect(Object.values(columnsByType).flat().sort()).toEqual(Object.keys(columns).sort());
 			for (const row of Object.keys(table) as Row[]) expect(Object.keys(table[row])).toEqual(Object.keys(columns));
 		});
 	});
