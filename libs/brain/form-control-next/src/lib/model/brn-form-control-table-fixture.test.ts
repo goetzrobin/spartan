@@ -121,7 +121,7 @@ export const starts = {
 	'ready/governing': {
 		...ready,
 		proposals: PENDING_ID,
-		pending: { kind: 'governing', id: PENDING_ID, value: true, reason: 'input-paste', settle: null, queued: [] },
+		pending: { kind: 'governing', id: PENDING_ID, value: true, settle: null, queued: [] },
 	},
 	'ready/governing/queued': {
 		...ready,
@@ -130,7 +130,6 @@ export const starts = {
 			kind: 'governing',
 			id: PENDING_ID,
 			value: true,
-			reason: 'input-paste',
 			settle: null,
 			queued: [{ value: false, reason: 'keyboard', cause: 'second', settle: null }],
 		},
@@ -139,7 +138,7 @@ export const starts = {
 		...ready,
 		owner: form,
 		proposals: PENDING_ID,
-		pending: { kind: 'governing', id: PENDING_ID, value: true, reason: 'input-paste', settle: null, queued: [] },
+		pending: { kind: 'governing', id: PENDING_ID, value: true, settle: null, queued: [] },
 	},
 	'ready/announcing/asked': {
 		...ready,
@@ -164,7 +163,6 @@ export const starts = {
 			kind: 'governing',
 			id: PENDING_ID,
 			value: true,
-			reason: 'input-paste',
 			settle: asked,
 			queued: [{ value: true, reason: 'keyboard', cause: 'second', settle: asked }],
 		},

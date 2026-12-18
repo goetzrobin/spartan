@@ -163,7 +163,7 @@ export function brnChangeAnnounced<Value, Cause, Change, Touch>(
 			switch (context.governance.kind) {
 				case 'governed': {
 					return {
-						state: { ...state, pending: { kind: 'governing', id, value, reason, settle, queued } },
+						state: { ...state, pending: { kind: 'governing', id, value, settle, queued } },
 						commands: [{ type: 'govern-change', id, value, reason, cause }],
 						result: ACCEPTED,
 					};

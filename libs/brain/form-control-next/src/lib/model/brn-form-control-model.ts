@@ -41,7 +41,6 @@ export type BrnFormControlPending<Value, Cause> =
 			readonly kind: 'governing';
 			readonly id: number;
 			readonly value: Value;
-			readonly reason: BrnFormControlChangeReason;
 			readonly settle: BrnFormControlSettle | null;
 			readonly queued: readonly BrnFormControlProposal<Value, Cause>[];
 	  };
