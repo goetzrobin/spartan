@@ -114,7 +114,7 @@ describe('popupListConformanceTests: select', () => {
 			await expectFocusOnItem(fixture, 2);
 		});
 
-		it('clears the highlight when the pointer leaves the list without leaving focus on an item [sel-460]', async () => {
+		it('clears the highlight when the pointer leaves the list without leaving focus on an item', async () => {
 			const fixture = render();
 			await openWithMouse(fixture);
 			await userEvent.hover(options()[1] as HTMLElement);
@@ -144,7 +144,7 @@ describe('popupListConformanceTests: select', () => {
 			await expectFocusOnItem(fixture, 5);
 		});
 
-		it('activates the hovered item with Enter [sel-462]', async () => {
+		it('activates the hovered item with Enter', async () => {
 			const fixture = render();
 			await openWithMouse(fixture);
 			await userEvent.hover(options()[6] as HTMLElement);
@@ -300,7 +300,7 @@ describe('popupListConformanceTests: select', () => {
 			await expectHighlight(fixture, ITEMS.length - 1);
 		});
 
-		it('keeps a single item reachable [sel-496]', async () => {
+		it('keeps a single item reachable', async () => {
 			const fixture = render((host) => host.items.set([ITEMS[0] ?? '']));
 			await openWithKeyboard(fixture);
 
