@@ -98,8 +98,8 @@ Where we differ from both on purpose:
 
 ## NavigationMenuPositioner.test.tsx
 
-1. `nav-17` **uses the layout viewport** (browser; missing feature)
-   Engine change needed in popover-next: Base UI passes `rootBoundary: 'layoutViewport'` to the shift middleware, and the engine's positioning (`brnFloatMiddleware`) takes no root boundary option.
+1. `nav-17` **uses the layout viewport** (browser; covered)
+   positioning-inputs: "uses the layout viewport": the menu provides `BRN_POPOVER_ROOT_BOUNDARY` as `'layoutViewport'`, and the engine hands it to the shift middleware as its root boundary (popover-next float: "hands the root boundary it is given to the shift middleware, the visual viewport by default").
 2. `nav-18` **throws a descriptive error when rendered outside <NavigationMenu.Portal>** (browser; covered)
    features: "a popup outside the portal throws an error that names both".
 
