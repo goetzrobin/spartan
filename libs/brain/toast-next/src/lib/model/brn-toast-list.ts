@@ -1,5 +1,6 @@
 import type { BrnMs } from '@spartan-ng/brain/core';
 import { brnPx } from '@spartan-ng/brain/core/pure';
+import { brnToastShownIds } from './brn-toast-derived';
 import { brnToastLifecycle } from './brn-toast-lifecycle';
 import type { BrnToastChanges, BrnToastCommand, BrnToastContext, BrnToastEntry, BrnToastLive } from './brn-toast-model';
 import { brnToastDetails } from './brn-toast-model';
@@ -132,10 +133,7 @@ function focusCandidates(
 	limit: number,
 ): readonly string[] {
 	if (id === null) return [];
-	const shown = toasts
-		.filter((toast) => toast.phase !== 'ending')
-		.slice(0, limit)
-		.map((toast) => toast.id);
+	const shown = brnToastShownIds(toasts, limit);
 	const index = toasts.findIndex((toast) => toast.id === id);
 	const order = [...toasts.slice(index + 1), ...toasts.slice(0, index).reverse()];
 	return order.filter((toast) => toast.id !== id && shown.includes(toast.id)).map((toast) => toast.id);

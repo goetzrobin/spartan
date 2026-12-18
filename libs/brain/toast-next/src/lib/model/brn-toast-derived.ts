@@ -22,11 +22,20 @@ export function brnToastList<Data>(state: BrnToastState<Data>): readonly BrnToas
 	}
 }
 
+export function brnToastShownIds(toasts: readonly BrnToastEntry<unknown>[], limit: number): readonly string[] {
+	return toasts
+		.filter((toast) => toast.phase !== 'ending')
+		.slice(0, limit)
+		.map((toast) => toast.id);
+}
+
 export function brnToastPlacements(
 	state: BrnToastState<unknown>,
 	context: BrnToastContext,
 ): readonly BrnToastPlacement[] {
-	return brnToastList(state).reduce<{
+	const toasts = brnToastList(state);
+	const shown = brnToastShownIds(toasts, context.limit);
+	return toasts.reduce<{
 		readonly placements: readonly BrnToastPlacement[];
 		readonly offset: BrnPx;
 		readonly visible: number;
@@ -38,7 +47,7 @@ export function brnToastPlacements(
 				domIndex,
 				visibleIndex: ending ? -1 : acc.visible,
 				offsetY: acc.offset,
-				limited: !ending && acc.visible >= context.limit,
+				limited: !ending && !shown.includes(toast.id),
 			};
 			return {
 				placements: [...acc.placements, placement],
