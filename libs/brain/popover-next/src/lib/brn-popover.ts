@@ -21,7 +21,7 @@ import { BrnPopoverAnimations } from './brn-popover-animations';
 import type { BrnFinalFocus, BrnPopoverApi, BrnPopoverChangeDetails } from './brn-popover-api';
 import { BrnPopoverBehaviors, brnCheckPopoverInputs, brnStepDecided } from './brn-popover-behavior';
 import { injectBrnPopoverFloatMethod } from './brn-popover-float-method';
-import { BrnPopoverHandle } from './brn-popover-handle';
+import type { BrnPopoverHandle } from './brn-popover-handle';
 import { injectBrnPopoverHoverGlue } from './brn-popover-hover';
 import { BrnPopoverIds } from './brn-popover-ids';
 import {
@@ -40,6 +40,7 @@ import { brnPopoverForeignOverrideMessage } from './brn-popover-messages';
 import { injectBrnPopoverReporter } from './brn-popover-observer';
 import { BRN_POPOVER_SURFACE, type BrnAnchor, BrnPopoverPositioning, injectBrnModal } from './brn-popover-positioning';
 import { BrnPopoverRegistry } from './brn-popover-registry';
+import { BrnPopoverRelations } from './brn-popover-relations';
 import { BrnPopoverRunner } from './brn-popover-runner';
 import { brnDefaultContext } from './model/brn-popover-context';
 import { type BrnPopoverDecision, brnTakeDecision } from './model/brn-popover-decision';
@@ -109,11 +110,10 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 	private readonly _config = injectBrnPopoverConfig();
 	private readonly _reporter = injectBrnPopoverReporter();
 	private readonly _overrides = signal<readonly BrnPopoverOverride[]>([]);
-	private readonly _handle = signal(new BrnPopoverHandle());
-	public readonly owner = this._handle.asReadonly();
-	private _detach: (() => void) | null = null;
+	private readonly _relations = new BrnPopoverRelations();
+	public readonly owner = this._relations.handle;
 	public readonly parts = new BrnPopoverRegistry(
-		() => this._handle(),
+		() => this.owner(),
 		(event) => {
 			this._runner.defer(event);
 		},
@@ -229,8 +229,7 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 
 	ngOnInit(): void {
 		this._settled = true;
-		this._handle.update((own) => this.handle() ?? own);
-		this._detach = this._handle().attach(this);
+		this._relations.link(this, this.handle());
 		if (this.open() === true) {
 			this._runner.defer(() => ({ type: 'open-input', open: this.open() === true }));
 		} else if (this.defaultOpen() && this.behavior.opensByDefault()) {
@@ -241,7 +240,7 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 	}
 
 	ngOnDestroy(): void {
-		this._detach?.();
+		this._relations.unlink();
 		this.send({ type: 'destroyed' });
 		this._runner.destroy();
 		this.hover.stop();
