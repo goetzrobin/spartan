@@ -1,0 +1,161 @@
+import type { BrnDecision, BrnPx, BrnTextDirection } from '@spartan-ng/brain/core';
+import type { BrnSliderThumbCollision } from './brn-slider-collision';
+import type { BrnSliderNumericValue } from './brn-slider-numbers';
+
+export type BrnSliderThumbAlignment = 'center' | 'edge' | 'edge-client-only';
+export type BrnSliderChangeOrigin = 'input-change' | 'track-press' | 'drag' | 'keyboard';
+
+export interface BrnSliderThumbEntry {
+	readonly id: string;
+	readonly size: BrnPx | null;
+}
+
+export type BrnSliderGesture =
+	| { readonly kind: 'idle' }
+	| {
+			readonly kind: 'pressed';
+			readonly pointerId: number;
+			readonly thumbIndex: number;
+			readonly grabOffset: BrnPx | null;
+			readonly insetSize: BrnPx | null;
+			readonly pressedValues: readonly number[];
+			readonly moves: number;
+			readonly applied: BrnSliderNumericValue | null;
+			readonly dragging: boolean;
+	  };
+
+export type BrnSliderState =
+	| {
+			readonly kind: 'live';
+			readonly thumbs: readonly BrnSliderThumbEntry[];
+			readonly controlSize: BrnPx | null;
+			readonly active: number | null;
+			readonly lastUsed: number | null;
+			readonly gesture: BrnSliderGesture;
+	  }
+	| { readonly kind: 'destroyed' };
+
+export interface BrnSliderEdges {
+	readonly low: BrnPx;
+	readonly high: BrnPx;
+}
+
+export interface BrnSliderThumbHit {
+	readonly midpoint: BrnPx;
+	readonly disabled: boolean;
+}
+
+export interface BrnSliderPressedThumb {
+	readonly index: number;
+	readonly offset: BrnPx;
+}
+
+export type BrnSliderEvent<Cause> =
+	| { readonly type: 'thumb-registered'; readonly id: string; readonly position: number }
+	| { readonly type: 'thumb-unregistered'; readonly id: string }
+	| { readonly type: 'thumb-resized'; readonly id: string; readonly size: BrnPx }
+	| { readonly type: 'control-resized'; readonly size: BrnPx }
+	| {
+			readonly type: 'control-pressed';
+			readonly cause: Cause;
+			readonly pointerId: number;
+			readonly button: number;
+			readonly prevented: boolean;
+			readonly point: BrnPx;
+			readonly edges: BrnSliderEdges;
+			readonly thumbs: readonly BrnSliderThumbHit[];
+			readonly pressedThumb: BrnSliderPressedThumb | null;
+			readonly pressedDisabledThumb: boolean;
+			readonly focusedThumb: number | null;
+	  }
+	| {
+			readonly type: 'pointer-moved';
+			readonly cause: Cause;
+			readonly pointerId: number;
+			readonly buttons: number;
+			readonly point: BrnPx;
+			readonly edges: BrnSliderEdges;
+	  }
+	| { readonly type: 'pointer-released'; readonly cause: Cause; readonly pointerId: number }
+	| { readonly type: 'pointer-cancelled'; readonly cause: Cause; readonly pointerId: number }
+	| {
+			readonly type: 'thumb-key-pressed';
+			readonly cause: Cause;
+			readonly index: number;
+			readonly key: string;
+			readonly shift: boolean;
+			readonly prevented: boolean;
+	  }
+	| { readonly type: 'thumb-input-changed'; readonly cause: Cause; readonly index: number; readonly value: number }
+	| { readonly type: 'thumb-focused'; readonly index: number }
+	| { readonly type: 'thumb-blurred'; readonly index: number }
+	| {
+			readonly type: 'change-settled';
+			readonly cause: Cause;
+			readonly taken: boolean;
+			readonly value: BrnSliderNumericValue;
+			readonly origin: BrnSliderChangeOrigin;
+			readonly thumbIndex: number;
+			readonly swapped: boolean;
+	  }
+	| { readonly type: 'destroyed' };
+
+export type BrnSliderOutsideEvent = never;
+
+export type BrnSliderCommand<Cause> =
+	| {
+			readonly type: 'propose-change';
+			readonly value: BrnSliderNumericValue;
+			readonly cause: Cause;
+			readonly origin: BrnSliderChangeOrigin;
+			readonly thumbIndex: number;
+			readonly swapped: boolean;
+	  }
+	| {
+			readonly type: 'commit-change';
+			readonly value: BrnSliderNumericValue;
+			readonly cause: Cause;
+			readonly origin: BrnSliderChangeOrigin;
+	  }
+	| { readonly type: 'focus-thumb'; readonly index: number }
+	| { readonly type: 'prevent-default'; readonly cause: Cause }
+	| { readonly type: 'stop-propagation'; readonly cause: Cause }
+	| { readonly type: 'capture-pointer'; readonly pointerId: number }
+	| { readonly type: 'release-pointer'; readonly pointerId: number };
+
+export type BrnSliderDecision = BrnDecision;
+
+export interface BrnSliderResult {
+	readonly decision: BrnSliderDecision;
+}
+
+export interface BrnSliderStep<Cause> {
+	readonly state: BrnSliderState;
+	readonly commands: readonly BrnSliderCommand<Cause>[];
+	readonly result: BrnSliderResult;
+}
+
+export interface BrnSliderContext {
+	readonly value: BrnSliderNumericValue | null;
+	readonly values: readonly number[];
+	readonly min: number;
+	readonly max: number;
+	readonly step: number;
+	readonly largeStep: number;
+	readonly minStepsBetweenValues: number;
+	readonly collision: BrnSliderThumbCollision;
+	readonly alignment: BrnSliderThumbAlignment;
+	readonly direction: BrnTextDirection;
+	readonly disabled: boolean;
+}
+
+export const BRN_SLIDER_IDLE: BrnSliderGesture = { kind: 'idle' };
+
+export const BRN_SLIDER_INITIAL: BrnSliderState = {
+	kind: 'live',
+	thumbs: [],
+	controlSize: null,
+	active: null,
+	lastUsed: null,
+	gesture: BRN_SLIDER_IDLE,
+};

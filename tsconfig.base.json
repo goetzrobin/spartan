@@ -94,6 +94,7 @@
 			"@spartan-ng/brain/sheet": ["libs/brain/sheet/src/index.ts"],
 			"@spartan-ng/brain/sheet-next": ["libs/brain/sheet-next/src/index.ts"],
 			"@spartan-ng/brain/slider": ["libs/brain/slider/src/index.ts"],
+			"@spartan-ng/brain/slider-next": ["libs/brain/slider-next/src/index.ts"],
 			"@spartan-ng/brain/sonner": ["libs/brain/sonner/src/index.ts"],
 			"@spartan-ng/brain/switch": ["libs/brain/switch/src/index.ts"],
 			"@spartan-ng/brain/switch-next": ["libs/brain/switch-next/src/index.ts"],
