@@ -5,8 +5,10 @@ import {
 	type BrnFilterContext,
 	type BrnFilterEntry,
 	type BrnFilterEvent,
+	type BrnFilterHighlight,
 	type BrnFilterKeyPress,
 	type BrnFilterKeyResult,
+	type BrnFilterMatching,
 	type BrnFilterState,
 	brnInitialFilterState,
 } from './brn-filter-model';
@@ -15,12 +17,13 @@ import { nextBrnFilterState } from './brn-filter-steps';
 export type Key = string;
 export type State = BrnFilterState<Key>;
 export type Event = BrnFilterEvent<Key>;
-export type Row = State['kind'] | 'open/pointed' | 'open/composing';
+export type Row = State['kind'] | 'open/pointed';
 
 export const COLLATOR = new Intl.Collator('en', { usage: 'search', sensitivity: 'base', ignorePunctuation: true });
 
+export const MATCHING: BrnFilterMatching = { kind: 'test', test: brnFilterContains(COLLATOR) };
+
 export const CONTEXT: BrnFilterContext = {
-	matching: { kind: 'test', test: brnFilterContains(COLLATOR) },
 	autoHighlight: false,
 	keepHighlight: false,
 	highlightItemOnHover: true,
@@ -38,12 +41,9 @@ export function entry(key: Key, text: string | null, rest: Partial<BrnFilterEntr
 export function press(key: string, rest: Partial<BrnFilterKeyPress> = {}): BrnFilterKeyPress {
 	return {
 		key,
-		shift: false,
-		ctrl: false,
-		alt: false,
-		meta: false,
+		modifiers: [],
 		composing: false,
-		caret: { kind: 'known', atStart: false, atEnd: true },
+		caret: { kind: 'field', start: 1, end: 1, length: 1 },
 		...rest,
 	};
 }
@@ -52,7 +52,8 @@ export function after(state: State, events: readonly Event[], context: BrnFilter
 	return events.reduce((current, event) => nextBrnFilterState(current, event, context).state, state);
 }
 
-const listed = after(brnInitialFilterState<Key>('a'), [
+const listed = after(brnInitialFilterState<Key>('a', MATCHING), [
+	{ type: 'group-registered', group: { key: 'fruit', parent: null } },
 	{ type: 'item-registered', entry: entry('a', 'Apple') },
 	{ type: 'item-registered', entry: entry('b', 'Banana') },
 	{ type: 'item-registered', entry: entry('c', 'Cherry') },
@@ -66,7 +67,6 @@ export const starts: Record<Row, State> = {
 	closed: listed,
 	open,
 	'open/pointed': after(open, [{ type: 'item-hovered', key: 'a' }]),
-	'open/composing': after(open, [{ type: 'composition-started' }]),
 	closing: after(open, [{ type: 'popup-closed' }]),
 	destroyed: { kind: 'destroyed' },
 };
@@ -90,11 +90,16 @@ export const columns = {
 	'item-removed/unknown': sent({ type: 'item-removed', key: 'z' }),
 	'items-ordered': sent({ type: 'items-ordered', keys: ['c', 'b', 'a'] }),
 	'items-input-changed': sent({ type: 'items-input-changed', entries: [entry('x', 'Papaya')], groups: [] }),
-	'group-registered': sent({ type: 'group-registered', group: { key: 'fruit', parent: null } }),
+	'group-registered': sent({ type: 'group-registered', group: { key: 'nuts', parent: 'fruit' } }),
+	'group-registered/known': sent({ type: 'group-registered', group: { key: 'fruit', parent: null } }),
 	'group-removed': sent({ type: 'group-removed', key: 'fruit' }),
-	'inputs-changed': sent({ type: 'inputs-changed' }),
-	'inputs-changed/filter-off': sent({ type: 'inputs-changed' }, { matching: { kind: 'off' } }),
-	'inputs-changed/auto-always': sent({ type: 'inputs-changed' }, { autoHighlight: 'always' }),
+	'group-removed/unknown': sent({ type: 'group-removed', key: 'nuts' }),
+	'matching-input-changed': sent({ type: 'matching-input-changed', matching: { kind: 'off' } }),
+	'matching-input-changed/same': sent({ type: 'matching-input-changed', matching: MATCHING }),
+	'matching-input-changed/auto': sent(
+		{ type: 'matching-input-changed', matching: { kind: 'test', test: (text) => text.startsWith('B') } },
+		{ autoHighlight: true },
+	),
 	'value-changed': sent({ type: 'value-changed', value: 'ch' }),
 	'value-changed/auto': sent({ type: 'value-changed', value: 'ch' }, { autoHighlight: true }),
 	'value-changed/cleared': sent({ type: 'value-changed', value: '' }),
@@ -104,9 +109,9 @@ export const columns = {
 		{ type: 'change-accepted', value: 'ch', reason: 'input-change' },
 		{ autoHighlight: true },
 	),
-	'input-edited': sent({ type: 'input-edited', value: 'ch' }),
-	'input-edited/empty': sent({ type: 'input-edited', value: '' }),
-	'composition-started': sent({ type: 'composition-started' }),
+	'input-edited': sent({ type: 'input-edited', value: 'ch', composing: false }),
+	'input-edited/empty': sent({ type: 'input-edited', value: '', composing: false }),
+	'input-edited/composing': sent({ type: 'input-edited', value: 'ch', composing: true }),
 	'composition-ended': sent({ type: 'composition-ended', value: 'ch' }),
 	'key-pressed': sent({ type: 'key-pressed', press: press('ArrowDown') }),
 	'key-pressed/wraps': sent({ type: 'key-pressed', press: press('ArrowDown') }, { autoHighlight: true }),
@@ -114,7 +119,7 @@ export const columns = {
 	'key-pressed/enter': sent({ type: 'key-pressed', press: press('Enter') }),
 	'key-pressed/character': sent({ type: 'key-pressed', press: press('x') }),
 	'key-pressed/escape': sent({ type: 'key-pressed', press: press('Escape') }),
-	'key-pressed/shift-tab': sent({ type: 'key-pressed', press: press('Tab', { shift: true }) }),
+	'key-pressed/shift-tab': sent({ type: 'key-pressed', press: press('Tab', { modifiers: ['Shift'] }) }),
 	'key-pressed/composing': sent({ type: 'key-pressed', press: press('Enter', { composing: true }) }),
 	'input-focused': sent({ type: 'input-focused', from: 'elsewhere', refocus: false }),
 	'input-focused/from-item': sent({ type: 'input-focused', from: 'item', refocus: false }),
@@ -145,11 +150,24 @@ export const columns = {
 
 export type ColumnName = keyof typeof columns;
 
-function listOf(state: Exclude<State, { kind: 'destroyed' }>, highlighted: Key | null): string {
+function shown(key: Key, highlight: BrnFilterHighlight<Key>): string {
+	if (highlight.kind === 'none' || highlight.key !== key) return key;
+	return `${key}*@${highlight.index}/${highlight.reason}`;
+}
+
+function listOf(state: Exclude<State, { kind: 'destroyed' }>, highlight: BrnFilterHighlight<Key>): string {
 	const visible = brnFilterVisibleKeys(state, null);
-	const shown = visible.map((key) => (key === highlighted ? `${key}*` : key));
 	const out = state.entries.filter((item) => !visible.includes(item.key)).map((item) => `~${item.key}`);
-	return `"${state.value}" [${[...shown, ...out].join(' ')}]`;
+	const groups = state.groups.map((group) => (group.parent === null ? group.key : `${group.parent}>${group.key}`));
+	const stray = highlight.kind === 'item' && !visible.includes(highlight.key) ? [`stray=${highlight.key}`] : [];
+	return [
+		`"${state.value}"`,
+		`[${[...visible.map((key) => shown(key, highlight)), ...out].join(' ')}]`,
+		state.result.kind,
+		`by=${state.matching.kind}`,
+		`groups=[${groups.join(' ')}]`,
+		...stray,
+	].join(' ');
 }
 
 export function describeState(state: State): string {
@@ -158,21 +176,18 @@ export function describeState(state: State): string {
 			return 'destroyed';
 		}
 		case 'closed': {
-			return `closed ${listOf(state, null)}`;
+			return `closed ${listOf(state, { kind: 'none' })}`;
 		}
 		case 'closing': {
-			const key = state.highlight.kind === 'item' ? state.highlight.key : null;
-			return `closing ${listOf(state, key)} held="${state.held}"`;
+			return `closing ${listOf(state, state.highlight)} held="${state.held}"`;
 		}
 		case 'open': {
-			const key = state.highlight.kind === 'item' ? state.highlight.key : null;
 			const flags = [
 				state.modality,
 				...(state.inputFocusVisible ? ['ring'] : []),
-				...(state.composing ? ['composing'] : []),
 				...(state.anchor.kind === 'none' ? [] : [`anchor=${state.anchor.kind}`]),
 			];
-			return `open ${listOf(state, key)} ${flags.join(' ')}`;
+			return `open ${listOf(state, state.highlight)} ${flags.join(' ')}`;
 		}
 	}
 }
@@ -208,7 +223,6 @@ function describeResult(result: BrnFilterKeyResult): string {
 
 export function rowOf(state: State): Row {
 	if (state.kind !== 'open') return state.kind;
-	if (state.composing) return 'open/composing';
 	return state.modality === 'pointer' ? 'open/pointed' : 'open';
 }
 
@@ -216,7 +230,10 @@ export function outcomeOf(row: Row, column: ColumnName): string {
 	const start = starts[row];
 	const { event, context } = columns[column];
 	const step = nextBrnFilterState(start, event, { ...CONTEXT, ...context });
-	const same = JSON.stringify(step.state) === JSON.stringify(start);
+	const same =
+		JSON.stringify(step.state) === JSON.stringify(start) &&
+		describeState(step.state) === describeState(start) &&
+		(step.state.kind === 'destroyed' || start.kind === 'destroyed' || step.state.matching === start.matching);
 	const commands = step.commands.map(describeCommand).join(', ') || '-';
 	return `${same ? 'same' : describeState(step.state)} | ${describeResult(step.result)} | ${commands}`;
 }
