@@ -42,6 +42,7 @@ export function brnSelectOpened<Key, Value, Cause>(
 				anchored: true,
 				highlight: BRN_LIST_NO_HIGHLIGHT,
 				activating: null,
+				echo: null,
 				guard: BRN_SELECT_GUARDED,
 				dragPx: BRN_SELECT_NO_PX,
 				pressed: null,

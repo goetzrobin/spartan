@@ -73,7 +73,9 @@ export function brnSelectItemClicked<Key, Value, Cause>(
 	const entry = entryOf(state, event.key);
 	const settled: Open<Key, Value> = { ...state, pressed: null };
 	if (entry === null || entry.disabled) return brnSelectStepped(settled);
-	if (event.click.kind === 'virtual' && state.activating === event.key) return brnSelectStepped(settled, [], true);
+	if (event.click.kind === 'virtual' && state.echo === event.key) {
+		return brnSelectStepped({ ...settled, echo: null }, [], true);
+	}
 	if (!brnSelectClickCommits(state, event.key, event.click, context)) return brnSelectStepped(settled);
 	return brnSelectStepped(
 		settled,

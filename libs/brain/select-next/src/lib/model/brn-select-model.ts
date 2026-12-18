@@ -112,6 +112,7 @@ export interface BrnSelectOpenFields<Key, Value> extends BrnSelectBase<Key, Valu
 	readonly anchored: boolean;
 	readonly highlight: BrnListHighlight<Key>;
 	readonly activating: Key | null;
+	readonly echo: Key | null;
 	readonly guard: BrnSelectGuard;
 	readonly dragPx: BrnPx;
 	readonly pressed: Key | null;
@@ -157,6 +158,7 @@ export type BrnSelectEvent<Key, Value, Cause> =
 	| { readonly type: 'focus-left' }
 	| { readonly type: 'key-pressed'; readonly press: BrnSelectKeyPress<Key>; readonly cause: Cause }
 	| { readonly type: 'key-released'; readonly key: string }
+	| { readonly type: 'echo-ended' }
 	| {
 			readonly type: 'item-hovered';
 			readonly key: Key;

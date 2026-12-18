@@ -68,7 +68,7 @@ function valueChanged<Key, Value, Cause>(
 function focusLeft<Key, Value, Cause>(state: Live<Key, Value>): BrnSelectStep<Key, Value, Cause> {
 	switch (state.kind) {
 		case 'open': {
-			return brnSelectStepped({ ...state, typeahead: BRN_TYPEAHEAD_IDLE, activating: null });
+			return brnSelectStepped({ ...state, typeahead: BRN_TYPEAHEAD_IDLE, activating: null, echo: null });
 		}
 		case 'closed':
 		case 'closing': {
@@ -142,6 +142,11 @@ function live<Key, Value, Cause>(
 		}
 		case 'key-released': {
 			return whenOpen(state, (open) => keyReleased(open, event.key));
+		}
+		case 'echo-ended': {
+			return whenOpen(state, (open) =>
+				open.echo === null ? brnSelectIgnored(open) : brnSelectStepped({ ...open, echo: null }),
+			);
 		}
 		case 'item-hovered': {
 			return whenOpen(state, (open) => brnSelectItemHovered(open, event, context));

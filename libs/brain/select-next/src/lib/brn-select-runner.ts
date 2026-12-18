@@ -98,6 +98,7 @@ export function brnRunSelectCommand(command: BrnSelectProgramCommand, target: Br
 		}
 		case 'click-item': {
 			command.key.element.click();
+			target.send({ type: 'echo-ended' });
 			return;
 		}
 		case 'focus-item': {

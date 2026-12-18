@@ -96,7 +96,7 @@ function itemKey<Key, Value, Cause>(
 			const entry = state.entries.find((candidate) => candidate.key === key);
 			if (entry === undefined || entry.disabled) return brnSelectIgnored(state);
 			if (state.activating !== null) return brnSelectStepped(state, [], true);
-			const activating = { ...state, activating: key };
+			const activating = { ...state, activating: key, echo: key };
 			return brnSelectStepped(
 				activating,
 				[...brnSelectCommit(activating, entry, cause, context), { type: 'click-item', key }],

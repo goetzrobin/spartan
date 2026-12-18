@@ -30,6 +30,7 @@ export type Row =
 	| 'open/ready'
 	| 'open/scrolling'
 	| 'open/multiple'
+	| 'open/echoing'
 	| 'open/activating';
 
 export const CONTEXT: Context = {
@@ -131,7 +132,7 @@ export function opened(value: BrnSelectedValue<Value>, context: Partial<Context>
 
 const open = opened(single('banana'));
 const ready = after(open, [{ type: 'selection-guard-elapsed' }]);
-const activating = after(opened(multiple('banana')), [
+const echoing = after(opened(multiple('banana')), [
 	{ type: 'selection-guard-elapsed' },
 	{
 		type: 'key-pressed',
@@ -148,7 +149,8 @@ export const starts: Record<Row, State> = {
 	'open/ready': ready,
 	'open/scrolling': after(ready, [{ type: 'arrow-hovered', direction: 'down', moved: true }]),
 	'open/multiple': opened(multiple('banana')),
-	'open/activating': activating,
+	'open/echoing': echoing,
+	'open/activating': after(echoing, [{ type: 'echo-ended' }]),
 	closing: after(open, [{ type: 'popup-closed' }]),
 	destroyed: { kind: 'destroyed' },
 };
@@ -213,6 +215,7 @@ export const columns = {
 	'key-released': sent({ type: 'key-released', key: 'Enter' }),
 	'key-released/space': sent({ type: 'key-released', key: ' ' }),
 	'key-released/other': sent({ type: 'key-released', key: 'c' }),
+	'echo-ended': sent({ type: 'echo-ended' }),
 	'item-hovered': sent({ type: 'item-hovered', key: 'c', pointerType: 'mouse', moved: true }),
 	'item-hovered/still': sent({ type: 'item-hovered', key: 'c', pointerType: 'mouse', moved: false }),
 	'item-hovered/disabled-item': sent({ type: 'item-hovered', key: 'd', pointerType: 'mouse', moved: true }),
@@ -292,6 +295,7 @@ export const columnsByType = {
 		'key-pressed/disabled-item',
 	],
 	'key-released': ['key-released', 'key-released/space', 'key-released/other'],
+	'echo-ended': ['echo-ended'],
 	'item-hovered': [
 		'item-hovered',
 		'item-hovered/still',
@@ -380,6 +384,7 @@ export function describeState(state: State, context: Context = CONTEXT): string 
 		[state.anchored, 'anchored'],
 		[state.modality === 'keyboard', 'keys'],
 		[state.activating !== null, `activating=${state.activating ?? ''}`],
+		[state.echo !== null, `echo=${state.echo ?? ''}`],
 	]);
 	return [...base, arrows, live].filter((part) => part !== '').join(' ');
 }
@@ -431,6 +436,7 @@ export function describeCommands(commands: readonly Command[]): string {
 export function rowOf(state: State): Row {
 	if (state.kind === 'closed') return state.items.kind === 'unwanted' ? 'closed' : `closed/${state.items.kind}`;
 	if (state.kind !== 'open') return state.kind;
+	if (state.echo !== null) return 'open/echoing';
 	if (state.activating !== null) return 'open/activating';
 	if (state.value.kind === 'multiple') return 'open/multiple';
 	if (state.autoScroll !== null) return 'open/scrolling';

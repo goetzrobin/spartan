@@ -371,4 +371,18 @@ describe('keyboard activation of an item', () => {
 
 		expect(fixture.componentInstance.changes).toEqual([['a'], []]);
 	});
+
+	it('lets a virtual click of assistive technology toggle the item while the key is still held down', async () => {
+		const fixture = await onFirstItem();
+
+		key('keydown', 'Enter');
+		await settle(fixture);
+		expect(fixture.componentInstance.changes).toEqual([['a']]);
+
+		option('a').click();
+		await settle(fixture);
+
+		expect(fixture.componentInstance.changes).toEqual([['a'], []]);
+		expect(option('a').getAttribute('aria-selected')).toBe('false');
+	});
 });
