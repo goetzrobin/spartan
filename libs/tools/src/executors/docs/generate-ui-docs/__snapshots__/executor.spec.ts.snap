@@ -20760,7 +20760,12 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "getAriaLabel",
             "required": false,
-            "type": "((index: number) => string) | undefined",
+            "type": "BrnSliderThumbLabelFn | undefined",
+          },
+          {
+            "name": "getAriaValueText",
+            "required": false,
+            "type": "BrnSliderThumbValueTextFn | undefined",
           },
           {
             "name": "id",
