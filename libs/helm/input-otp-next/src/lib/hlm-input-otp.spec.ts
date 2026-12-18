@@ -69,7 +69,7 @@ describe('HlmInputOtp (next)', () => {
 		const { container } = await render(`<hlm-input-otp length="6">${SIX}</hlm-input-otp>`, {
 			imports: [...HlmInputOtpImports],
 		});
-		expect(container.querySelector('input[data-brn-input-otp-hidden]')).toBeInTheDocument();
+		expect(container.querySelector('input[brnInputOtpHiddenField]')).toBeInTheDocument();
 		expect(container.querySelectorAll('hlm-input-otp-slot')).toHaveLength(6);
 		expect(slots()).toHaveLength(6);
 	});

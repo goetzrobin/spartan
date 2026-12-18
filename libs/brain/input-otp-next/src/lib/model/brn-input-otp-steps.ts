@@ -19,6 +19,7 @@ import type {
 import {
 	brnInputOtpChecks,
 	brnInputOtpEntryLocked,
+	brnInputOtpHiddenChanged,
 	brnInputOtpRenderPassed,
 	brnInputOtpSettled,
 	brnInputOtpSlotsChanged,
@@ -46,6 +47,7 @@ function focused<Slot, Cause>(state: Live<Slot>, slot: Slot, context: BrnInputOt
 	if (index > context.value.length) {
 		return moved(next, brnInputOtpFocusAt(next, Math.min(context.value.length, context.length - 1)));
 	}
+	if (state.focus.kind === 'moving' && state.focus.slot === slot) return moved(next);
 	return moved(next, [{ type: 'select-slot', slot }]);
 }
 
@@ -208,6 +210,10 @@ function live<Slot, Cause>(
 		case 'composition-ended': {
 			return compositionEnded(state, event.slot, event.text, event.cause, context);
 		}
+		case 'hidden-input-added':
+		case 'hidden-input-removed': {
+			return brnInputOtpHiddenChanged(state, event);
+		}
 		case 'hidden-input-focused': {
 			return { state, commands: brnInputOtpFocusAt(state, 0), result: BRN_INPUT_OTP_ACCEPTED };
 		}
@@ -244,9 +250,11 @@ function live<Slot, Cause>(
 			return flagged(state, 'hovered', false);
 		}
 		case 'pointer-pressed': {
-			return flagged(state, 'pressed', !context.disabled);
+			if (context.disabled || state.pressed) return brnInputOtpStay(state);
+			return moved({ ...state, pressed: true }, [{ type: 'watch-release' }]);
 		}
-		case 'pointer-released': {
+		case 'pointer-released':
+		case 'pointer-cancelled': {
 			return flagged(state, 'pressed', false);
 		}
 		case 'rendered': {
@@ -262,6 +270,15 @@ function live<Slot, Cause>(
 	}
 }
 
+function moving<Slot, Cause>(step: Step<Slot, Cause>): Step<Slot, Cause> {
+	const target = step.commands.reduce<Slot | null>(
+		(slot, command) => (command.type === 'focus-slot' ? command.slot : slot),
+		null,
+	);
+	if (target === null || step.state.kind === 'destroyed') return step;
+	return { ...step, state: { ...step.state, focus: { kind: 'moving', slot: target } } };
+}
+
 export function nextBrnInputOtpState<Slot, Cause>(
 	state: BrnInputOtpState<Slot>,
 	event: BrnInputOtpEvent<Slot, Cause>,
@@ -273,7 +290,7 @@ export function nextBrnInputOtpState<Slot, Cause>(
 		}
 		case 'idle':
 		case 'rendered': {
-			return live(state, event, context);
+			return moving(live(state, event, context));
 		}
 	}
 }

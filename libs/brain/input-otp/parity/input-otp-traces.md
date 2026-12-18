@@ -201,7 +201,7 @@ brn-input-otp.base-ui-root-value.spec.ts: "supports custom normalization when `v
 ### value handling › prop: onValueChange
 
 1. `otp-73` **fires `input-change` when typing** (browser; missing feature)
-   Typing and `valueChange` are tested: brn-input-otp.base-ui-input.spec.ts "moves focus to the next slot after typing", brn-input-otp.base-ui-root-value.spec.ts "updates the rendered value in controlled mode". The change reason is not tested: `valueChangeDetails` is the form-control-next output, whose `reason` is always `none`, so the OTP cannot report `input-change`. That needs an engine change in form-control-next (reported to the owner). The 1.x test "preserves the current value when length changes and applies it on the next edit" still carries this id, so the tool counts the trace done; the rewrite does not cover the reason.
+   The value part is tested without a tag: brn-input-otp.base-ui-root-value.spec.ts "reports a typed character once through valueChange, without the input-change reason of otp-73". The change reason is not tested: `valueChangeDetails` is the form-control-next output, whose `reason` is always `none`, so the OTP cannot report `input-change`. That needs an engine change in form-control-next (reported to the owner). The 1.x test "preserves the current value when length changes and applies it on the next edit" still carries this id, so the tool counts the trace done although no -next test carries it; it stays open in substance until the reason can be asserted, and the count can only drop once the 1.x spec is removed.
 2. `otp-74` **fires `input-clear` when clearing a slot by input** (browser; missing feature)
    Clearing a slot is tested: brn-input-otp.base-ui-input.spec.ts covers the value; The change reason is not tested: `valueChangeDetails` is the form-control-next output, whose `reason` is always `none`, so the OTP cannot report `input-clear`. That needs an engine change in form-control-next (reported to the owner).
 
@@ -298,7 +298,7 @@ brn-input-otp.base-ui-root-value.spec.ts: "supports custom normalization when `v
 ### interactions › pasting
 
 1. `otp-105` **fills consecutive slots when pasting a code** (browser; missing feature)
-   The paste is tested: brn-input-otp.base-ui-root-value.spec.ts "fires `input-paste` when pasting completes the OTP", brn-input-otp.ngp-primitive.spec.ts "fills every slot from a full pasted code". The change reason is not tested: `valueChangeDetails` is the form-control-next output, whose `reason` is always `none`, so the OTP cannot report `input-paste`. That needs an engine change in form-control-next (reported to the owner). The 1.x test "displays pasted content in slots" still carries this id, so the tool counts the trace done; the rewrite does not cover the reason.
+   The value part is tested without a tag: brn-input-otp.base-ui-root-value.spec.ts "reports a pasted code once through valueChange, without the input-paste reason of otp-105". The change reason is not tested: `valueChangeDetails` is the form-control-next output, whose `reason` is always `none`, so the OTP cannot report `input-paste`. That needs an engine change in form-control-next (reported to the owner). The 1.x test "displays pasted content in slots" still carries this id, so the tool counts the trace done although no -next test carries it; it stays open in substance until the reason can be asserted, and the count can only drop once the 1.x spec is removed.
 
 ### interactions › external value changes
 

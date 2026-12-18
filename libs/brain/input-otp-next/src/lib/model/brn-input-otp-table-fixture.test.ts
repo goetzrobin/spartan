@@ -34,6 +34,7 @@ const live: BrnInputOtpLive<string> = {
 	pending: { kind: 'none' },
 	refocus: { kind: 'none' },
 	hiddenInput: { kind: 'collapsed' },
+	hidden: { kind: 'absent' },
 	hovered: false,
 	pressed: false,
 };
@@ -54,6 +55,8 @@ export const otpStarts = {
 		focus: { kind: 'focused', slot: 's1' },
 		pending: { kind: 'awaiting', value: '12', focus: 2, complete: 'none' },
 	},
+	'rendered/moving': { kind: 'rendered', ...live, focus: { kind: 'moving', slot: 's2' } },
+	'rendered/hidden': { kind: 'rendered', ...live, hidden: { kind: 'present', input: 'h0' } },
 	'rendered/pointer': { kind: 'rendered', ...live, hovered: true, pressed: true },
 	'rendered/refocusing': {
 		kind: 'rendered',
@@ -81,6 +84,7 @@ export const otpColumns = {
 	},
 	'slot-focused': { event: { type: 'slot-focused', slot: 's0' } },
 	'slot-focused/later': { event: { type: 'slot-focused', slot: 's3' } },
+	'slot-focused/moved': { event: { type: 'slot-focused', slot: 's2' } },
 	'slot-focused/disabled': {
 		event: { type: 'slot-focused', slot: 's0' },
 		context: { disabled: true },
@@ -154,6 +158,8 @@ export const otpColumns = {
 		event: { type: 'composition-ended', slot: 's2', text: '34', cause: 'compose' },
 		context: { disabled: true },
 	},
+	'hidden-input-added': { event: { type: 'hidden-input-added', input: 'h0' } },
+	'hidden-input-removed': { event: { type: 'hidden-input-removed', input: 'h0' } },
 	'hidden-input-focused': { event: { type: 'hidden-input-focused' } },
 	'hidden-input-invalid': { event: { type: 'hidden-input-invalid' } },
 	'hidden-input-typed': { event: { type: 'hidden-input-typed', text: '1234', prevented: false, cause: 'autofill' } },
@@ -174,6 +180,7 @@ export const otpColumns = {
 	'pointer-left': { event: { type: 'pointer-left' } },
 	'pointer-pressed': { event: { type: 'pointer-pressed' } },
 	'pointer-released': { event: { type: 'pointer-released' } },
+	'pointer-cancelled': { event: { type: 'pointer-cancelled' } },
 	rendered: { event: { type: 'rendered' } },
 	'rendered/autofocus': { event: { type: 'rendered' }, context: { autofocus: true } },
 	'focus-requested': { event: { type: 'focus-requested' } },
@@ -190,7 +197,10 @@ function summary(state: BrnInputOtpState<string>): string {
 		}
 		case 'idle':
 		case 'rendered': {
-			const focus = state.focus.kind === 'focused' ? state.focus.slot : 'none';
+			const focus =
+				state.focus.kind === 'blurred'
+					? 'none'
+					: `${state.focus.kind === 'moving' ? 'moving to ' : ''}${state.focus.slot}`;
 			const composing =
 				state.composition.kind === 'composing' ? `${state.composition.slot}:${state.composition.text}` : 'none';
 			const pending =
@@ -200,7 +210,8 @@ function summary(state: BrnInputOtpState<string>): string {
 			const pointer = `${state.hovered ? 'hover' : '-'}${state.pressed ? ' press' : ''}`;
 			const refocus = state.refocus.kind === 'awaiting-render' ? ' | refocus after render' : '';
 			const grown = state.hiddenInput.kind === 'grown' ? ' | hidden input grown' : '';
-			return `${state.kind} | slots ${state.slots.join(',')} | focus ${focus} | composing ${composing} | pending ${pending} | ${pointer}${refocus}${grown}`;
+			const hidden = state.hidden.kind === 'present' ? ` | hidden ${state.hidden.input}` : '';
+			return `${state.kind} | slots ${state.slots.join(',')} | focus ${focus} | composing ${composing} | pending ${pending} | ${pointer}${refocus}${grown}${hidden}`;
 		}
 	}
 }
@@ -216,6 +227,8 @@ export function otpRowOf(state: BrnInputOtpState<string>): string {
 			if (state.composition.kind === 'composing') return 'rendered/composing';
 			if (state.pending.kind === 'awaiting') return 'rendered/awaiting';
 			if (state.hovered || state.pressed) return 'rendered/pointer';
+			if (state.focus.kind === 'moving') return 'rendered/moving';
+			if (state.hidden.kind === 'present') return 'rendered/hidden';
 			return state.focus.kind === 'focused' ? 'rendered/focused' : 'rendered';
 		}
 	}

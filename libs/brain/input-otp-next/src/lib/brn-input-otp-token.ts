@@ -41,7 +41,6 @@ export interface BrnInputOtpRef {
 	readonly value: Signal<string>;
 	readonly facts: Signal<BrnInputOtpFacts>;
 	readonly controlId: Signal<string>;
-	readonly hiddenInputKey: string;
 	readonly length: Signal<number>;
 	readonly autoComplete: Signal<string>;
 	readonly inputMode: Signal<BrnInputOtpInputMode | null>;
