@@ -86,9 +86,11 @@ A family (`it.each`, `describe.each`) is one line. The Base UI keyboard tests ru
    control.
 10. `sld-10` **degrades safely when a custom render function drops the control ref** (react-only: render function and ref)
 11. `sld-11` **handles touch interactions that originate on a text node** (browser; covered)
-    control.
+    control. Upstream fires `touchstart` / `touchmove` / `touchend`; the slider listens to pointer events only (browsers fire them for
+    touch too), so the port fires the same gesture as pointer events with `pointerType: 'touch'`.
 12. `sld-12` **ignores touch interactions when no thumbs are composed** (browser; covered)
-    control.
+    control. Upstream fires `touchstart` / `touchmove` / `touchend`; the slider listens to pointer events only (browsers fire them for
+    touch too), so the port fires the same gesture as pointer events with `pointerType: 'touch'`.
 13. `sld-13` **ignores %s from another finger during a touch drag** (browser; covered)
     control.
 14. `sld-14` **ends a cancelled %s drag after disabling and re-enabling during a touch drag** (browser; covered)
@@ -167,7 +169,8 @@ A family (`it.each`, `describe.each`) is one line. The Base UI keyboard tests ru
 5. `sld-42` **does not drag a thumb disabled via the `disabled` prop** (browser; covered)
    root.
 6. `sld-43` **does not drag a disabled thumb with touch events** (browser; covered)
-   root.
+   root. Upstream fires `touchstart` / `touchmove` / `touchend`; the slider listens to pointer events only (browsers fire them for
+   touch too), so the port fires the same gesture as pointer events with `pointerType: 'touch'`.
 7. `sld-44` **does not change a single disabled thumb when pressing the track** (browser; covered)
    root.
 8. `sld-45` **does not select a disabled thumb when pressing the track** (browser; covered)
@@ -179,7 +182,10 @@ A family (`it.each`, `describe.each`) is one line. The Base UI keyboard tests ru
    root.
 2. `sld-47` **sets the data-orientation attribute** (browser; covered)
    root.
-3. `sld-48` **does not set the orientation via appearance for WebKit browsers** (react-only: style of the hidden range input)
+3. `sld-48` **does not set the orientation via appearance for WebKit browsers** (browser; gap)
+   gap. Upstream root/SliderRoot.test.tsx:512 runs only in WebKit. The browser project runs Chromium only, where
+   `slider-vertical` is no longer a valid appearance, so a port could not fail. Our vertical input sets only `writing-mode`.
+   Proposal: a WebKit instance in the browser project, then port it.
 4. `sld-49` **should report the right position** (browser; covered)
    root.
 
@@ -259,18 +265,22 @@ A family (`it.each`, `describe.each`) is one line. The Base UI keyboard tests ru
 1. `sld-77` **should call handlers** (browser; covered)
    commit. Upstream also asserts `activeThumbIndex` on the change details; the shared form-control details have no such property (see sld-92).
 2. `sld-78` **should support touch events** (browser; covered)
-   commit.
+   commit. Upstream fires `touchstart` / `touchmove` / `touchend`; the slider listens to pointer events only (browsers fire them for
+   touch too), so the port fires the same gesture as pointer events with `pointerType: 'touch'`.
 3. `sld-79` **should only listen to changes from the same touchpoint** (browser; covered)
-   commit.
+   commit. Upstream fires `touchstart` / `touchmove` / `touchend`; the slider listens to pointer events only (browsers fire them for
+   touch too), so the port fires the same gesture as pointer events with `pointerType: 'touch'`.
 4. `sld-80` **does not call onValueCommitted on outside taps after a touch interaction** (browser; covered)
-   commit.
+   commit. Upstream fires `touchstart` / `touchmove` / `touchend`; the slider listens to pointer events only (browsers fire them for
+   touch too), so the port fires the same gesture as pointer events with `pointerType: 'touch'`.
 5. `sld-81` **removes the document touchend listener after a touch interaction** (browser; covered)
    commit. Ours listens to pointer events, also for touch: the document `pointerup` listener added at the press is removed
    (its abort signal fires) when the gesture ends.
 6. `sld-82` **should hedge against a dropped mouseup event** (browser; covered)
    commit.
 7. `sld-83` **should focus the slider when touching** (browser; covered)
-   commit.
+   commit. Upstream fires `touchstart` / `touchmove` / `touchend`; the slider listens to pointer events only (browsers fire them for
+   touch too), so the port fires the same gesture as pointer events with `pointerType: 'touch'`.
 8. `sld-84` **should focus the slider when dragging** (browser; covered)
    commit.
 9. `sld-85` **should not override the event.target on touch events** (react-only: React synthetic events)
