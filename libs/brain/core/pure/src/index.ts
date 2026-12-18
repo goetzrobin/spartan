@@ -1,6 +1,7 @@
 export * from './brn-units';
 export * from './decision';
 export * from './highlight-reason';
+export * from './list-highlight';
 export * from './modifier-key';
 export * from './native-button-type';
 export * from './open-highlight';
