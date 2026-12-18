@@ -61,6 +61,8 @@ export function toastHarness(options: { timeout?: number; limit?: number } = {})
 				box.notified.push(command.id);
 				return;
 			case 'manage-focus':
+			case 'await-enter':
+			case 'await-exit':
 				return;
 		}
 	};
@@ -88,7 +90,7 @@ export function toastHarness(options: { timeout?: number; limit?: number } = {})
 				at: at(),
 			}),
 		close: (id = null) => send({ type: 'toast-closed', id, at: at() }),
-		remove: (id) => send({ type: 'exit-finished', id }),
+		remove: (id) => send({ type: 'exit-finished', id, at: at() }),
 		measure: (id, height) => send({ type: 'toast-measured', id, height: brnPx(height) }),
 		pause: () => send({ type: 'viewport-pointer-entered', at: at() }),
 		resume: () => send({ type: 'viewport-pointer-left', at: at() }),

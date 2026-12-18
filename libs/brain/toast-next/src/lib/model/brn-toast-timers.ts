@@ -9,7 +9,8 @@ export interface BrnToastDraft<Data> {
 
 export function brnToastHolds(presence: BrnToastPresence): boolean {
 	switch (presence) {
-		case 'inside': {
+		case 'inside':
+		case 'leaving': {
 			return true;
 		}
 		case 'outside':
@@ -25,8 +26,26 @@ export function brnToastReleased(presence: BrnToastPresence): BrnToastPresence {
 		case 'inside-released': {
 			return 'inside-released';
 		}
-		case 'outside': {
+		case 'outside':
+		case 'leaving': {
 			return 'outside';
+		}
+	}
+}
+
+export function brnToastPointerLeft(live: BrnToastLive<unknown>): BrnToastPresence {
+	return live.toasts.some((toast) => toast.phase === 'ending') && brnToastHolds(live.pointer) ? 'leaving' : 'outside';
+}
+
+export function brnToastLeaveSettled(presence: BrnToastPresence, ending: boolean): BrnToastPresence {
+	switch (presence) {
+		case 'leaving': {
+			return ending ? 'leaving' : 'outside';
+		}
+		case 'outside':
+		case 'inside':
+		case 'inside-released': {
+			return presence;
 		}
 	}
 }

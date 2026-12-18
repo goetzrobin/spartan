@@ -45,7 +45,7 @@ export interface BrnToastEntry<Data> {
 	readonly timer: BrnToastTimer;
 }
 
-export type BrnToastPresence = 'outside' | 'inside' | 'inside-released';
+export type BrnToastPresence = 'outside' | 'inside' | 'inside-released' | 'leaving';
 
 export interface BrnToastLive<Data> {
 	readonly toasts: readonly BrnToastEntry<Data>[];
@@ -85,7 +85,7 @@ export type BrnToastEvent<Data> =
 			readonly at: BrnMs;
 	  }
 	| { readonly type: 'enter-finished'; readonly id: string }
-	| { readonly type: 'exit-finished'; readonly id: string }
+	| { readonly type: 'exit-finished'; readonly id: string; readonly at: BrnMs }
 	| { readonly type: 'toast-measured'; readonly id: string; readonly height: BrnPx }
 	| { readonly type: 'viewport-pointer-entered'; readonly at: BrnMs }
 	| { readonly type: 'viewport-pointer-left'; readonly at: BrnMs }
@@ -108,7 +108,9 @@ export type BrnToastCommand =
 	| { readonly type: 'start-timer'; readonly token: number; readonly delay: BrnMs }
 	| { readonly type: 'cancel-timer'; readonly token: number }
 	| { readonly type: 'notify'; readonly id: string; readonly callback: BrnToastCallback }
-	| { readonly type: 'manage-focus'; readonly closed: string | null };
+	| { readonly type: 'manage-focus'; readonly closed: string | null }
+	| { readonly type: 'await-enter'; readonly id: string }
+	| { readonly type: 'await-exit'; readonly id: string };
 
 export interface BrnToastContext {
 	readonly timeout: BrnMs;

@@ -11,7 +11,14 @@ import type {
 	BrnToastStep,
 	BrnToastTimeoutChange,
 } from './brn-toast-model';
-import { type BrnToastDraft, brnToastFollowPause, brnToastReleased, brnToastTimersPaused } from './brn-toast-timers';
+import {
+	type BrnToastDraft,
+	brnToastFollowPause,
+	brnToastLeaveSettled,
+	brnToastPointerLeft,
+	brnToastReleased,
+	brnToastTimersPaused,
+} from './brn-toast-timers';
 
 type BrnToastInteraction = Pick<BrnToastLive<unknown>, 'pointer' | 'focus' | 'windowFocused'>;
 
@@ -80,6 +87,21 @@ function elapsed<Data>(state: BrnToastLiveState<Data>, token: number, at: BrnMs)
 	return stepOf(brnToastClosed({ live: done, commands: [] }, entry.id, at), state);
 }
 
+function exited<Data>(state: BrnToastLiveState<Data>, id: string, at: BrnMs): BrnToastStep<Data> {
+	const entry = state.toasts.find((toast) => toast.id === id);
+	if (entry?.phase !== 'ending') return unchanged(state);
+	const removed = brnToastRemoved({ live: liveOf(state), commands: [] }, id, true);
+	if (removed === null) return unchanged(state);
+	const ending = removed.live.toasts.some((toast) => toast.phase === 'ending');
+	const pointer = brnToastLeaveSettled(removed.live.pointer, ending);
+	if (pointer === removed.live.pointer) return stepOf(removed, state);
+	const settled = { ...removed.live, pointer };
+	return stepOf(
+		brnToastFollowPause({ live: settled, commands: removed.commands }, brnToastTimersPaused(removed.live), at),
+		state,
+	);
+}
+
 function destroy<Data>(state: BrnToastLiveState<Data>): BrnToastStep<Data> {
 	return {
 		state: { kind: 'destroyed' },
@@ -142,7 +164,7 @@ function live<Data>(
 			return stepOf(brnToastClosed(draft, event.id, event.at), state);
 		}
 		case 'exit-finished': {
-			return stepOf(brnToastRemoved(draft, event.id, true), state);
+			return exited(state, event.id, event.at);
 		}
 		case 'enter-finished': {
 			return withEntry(state, event.id, (entry) => (entry.phase === 'starting' ? { ...entry, phase: 'open' } : null));
@@ -156,7 +178,7 @@ function live<Data>(
 			return interact(state, { pointer: 'inside' }, event.at);
 		}
 		case 'viewport-pointer-left': {
-			return interact(state, { pointer: 'outside' }, event.at);
+			return interact(state, { pointer: brnToastPointerLeft(state) }, event.at);
 		}
 		case 'viewport-focus-entered': {
 			return interact(state, { focus: 'inside' }, event.at);

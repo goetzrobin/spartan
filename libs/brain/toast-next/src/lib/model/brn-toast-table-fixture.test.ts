@@ -28,6 +28,14 @@ export const rows = {
 	paused: () => seed([added, { type: 'viewport-pointer-entered', at: brnMs(400) }]),
 	released: () =>
 		seed([added, { type: 'viewport-pointer-entered', at: brnMs(400) }, { type: 'outside-touched', at: brnMs(600) }]),
+	leaving: () =>
+		seed([
+			added,
+			{ type: 'toast-added', id: 'z', changes: { timeout: brnMs(5000) }, at: brnMs(100) },
+			{ type: 'viewport-pointer-entered', at: brnMs(400) },
+			{ type: 'toast-closed', id: 'z', at: brnMs(500) },
+			{ type: 'viewport-pointer-left', at: brnMs(600) },
+		]),
 	open: () => seed([added, { type: 'enter-finished', id: 'a' }]),
 	blurred: () => seed([added, { type: 'window-blurred', at: brnMs(300) }]),
 	expired: () => seed([added, { type: 'window-blurred', at: brnMs(9000) }]),
@@ -52,7 +60,7 @@ export const columns = {
 	'toast-closed/all': { type: 'toast-closed', id: null, at },
 	'promise-settled': { type: 'promise-settled', id: 'a', outcome: 'success', changes: {}, timeout: null, at },
 	'enter-finished': { type: 'enter-finished', id: 'a' },
-	'exit-finished': { type: 'exit-finished', id: 'a' },
+	'exit-finished': { type: 'exit-finished', id: 'a', at },
 	'toast-measured': { type: 'toast-measured', id: 'a', height: brnPx(48) },
 	'viewport-pointer-entered': { type: 'viewport-pointer-entered', at },
 	'viewport-pointer-left': { type: 'viewport-pointer-left', at },
@@ -88,6 +96,8 @@ function presenceOf(presence: BrnToastPresence, letter: string): string {
 			return letter;
 		case 'inside-released':
 			return letter.toLowerCase();
+		case 'leaving':
+			return `${letter}>`;
 	}
 }
 
@@ -118,6 +128,10 @@ export function describeStep(step: BrnToastStep<unknown>): string {
 				return `notify:${command.id}`;
 			case 'manage-focus':
 				return `focus:${command.closed ?? 'all'}`;
+			case 'await-enter':
+				return `enter:${command.id}`;
+			case 'await-exit':
+				return `exit:${command.id}`;
 		}
 	});
 	return `${describeState(step.state)} | [${commands.join(', ')}]`;

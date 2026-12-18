@@ -150,6 +150,7 @@ describe('BrnToast store', () => {
 	it('does not invoke onRemove for a toast that is no longer in the store [toast-102]', () => {
 		const onRemove = () => undefined;
 		const harness = seeded([{ id: 'a', onRemove }]);
+		harness.close('a');
 		harness.remove('a');
 		expect(harness.notified()).toEqual(['a']);
 		harness.remove('a');

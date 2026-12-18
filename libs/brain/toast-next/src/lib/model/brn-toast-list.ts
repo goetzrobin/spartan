@@ -110,7 +110,7 @@ export function brnToastAdded<Data>(
 	};
 	const added: BrnToastDraft<Data> = {
 		live: { ...base.live, toasts: [entry, ...base.live.toasts] },
-		commands: base.commands,
+		commands: [...base.commands, { type: 'await-enter', id }],
 	};
 	const lifecycle = brnToastLifecycle(entry.content, context);
 	switch (lifecycle.kind) {
@@ -140,6 +140,9 @@ export function brnToastClosed<Data>(
 			? [{ type: 'notify' as const, id: entry.id, callback: entry.content.onClose }]
 			: [],
 	);
+	const exits: BrnToastCommand[] = closing.flatMap((entry) =>
+		entry.phase === 'ending' ? [] : [{ type: 'await-exit' as const, id: entry.id }],
+	);
 	const ended: BrnToastDraft<Data> = {
 		live: {
 			...cleared.live,
@@ -147,7 +150,7 @@ export function brnToastClosed<Data>(
 				id === null || toast.id === id ? { ...toast, phase: 'ending', height: brnToastPx(0) } : toast,
 			),
 		},
-		commands: [...cleared.commands, ...notices, { type: 'manage-focus', closed: id }],
+		commands: [...cleared.commands, ...notices, ...exits, { type: 'manage-focus', closed: id }],
 	};
 	return withoutInteractionWhenIdle(ended, at);
 }
