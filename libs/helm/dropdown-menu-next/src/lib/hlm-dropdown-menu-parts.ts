@@ -14,7 +14,10 @@ import { classes } from '@spartan-ng/helm/utils';
 	selector: '[hlmDropdownMenuTrigger]',
 	exportAs: 'hlmDropdownMenuTrigger',
 	hostDirectives: [
-		{ directive: BrnMenuTrigger, inputs: ['id', 'disabled', 'type', 'openOnHover', 'delay', 'closeDelay'] },
+		{
+			directive: BrnMenuTrigger,
+			inputs: ['id', 'disabled', 'type', 'openOnHover', 'delay', 'closeDelay', 'handle', 'payload'],
+		},
 	],
 	host: { 'data-slot': 'dropdown-menu-trigger' },
 })
