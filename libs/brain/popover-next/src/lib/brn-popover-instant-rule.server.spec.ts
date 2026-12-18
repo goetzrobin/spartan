@@ -161,6 +161,7 @@ describe('the instant rule of every popover family', () => {
 			BrnMenu: 'press-popup',
 			BrnMenubarMenu: 'menubar-popup',
 			BrnNavigationMenu: 'none',
+			BrnSelect: 'press-popup',
 			BrnSubmenu: 'press-popup',
 			BrnTooltip: 'hover-popup',
 			HlmPopover: 'press-popup',
