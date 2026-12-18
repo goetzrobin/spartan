@@ -220,7 +220,8 @@ export type BrnSelectCommand<Key, Value, Cause> =
 	| { readonly type: 'focus-popup' }
 	| { readonly type: 'focus-trigger' }
 	| { readonly type: 'scroll-list'; readonly top: BrnPx }
-	| { readonly type: 'keep-items-mounted'; readonly keep: boolean };
+	| { readonly type: 'keep-items-mounted'; readonly keep: boolean }
+	| { readonly type: 'notify-selection'; readonly keys: readonly Key[] };
 
 export interface BrnSelectResult {
 	readonly handled: boolean;

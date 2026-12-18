@@ -14,6 +14,7 @@ export interface BrnSelectItemRef {
 	value(): unknown;
 	label(): string | null;
 	disabled(): boolean;
+	selectionChanged(): void;
 }
 
 export interface BrnSelectTimeCommand {
@@ -108,6 +109,10 @@ export function brnRunSelectCommand(command: BrnSelectProgramCommand, target: Br
 		case 'scroll-list': {
 			const scroller = target.scroller();
 			if (scroller !== null) scroller.scrollTop = command.top;
+			return;
+		}
+		case 'notify-selection': {
+			for (const key of command.keys) key.selectionChanged();
 			return;
 		}
 		case 'keep-items-mounted': {

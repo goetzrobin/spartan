@@ -183,6 +183,7 @@ export const columns = {
 	'item-changed': sent(changed(entry('c', 'Cranberry'))),
 	'item-changed/disabled': sent(changed(entry('b', 'Banana', true))),
 	'item-changed/unknown': sent(changed(entry('e', 'Elderberry'))),
+	'item-changed/selected': sent(changed({ key: 'c', value: 'banana', label: 'Cherry', disabled: false })),
 	'item-removed': sent(removed('a')),
 	'item-removed/selected': sent(removed('b')),
 	'item-removed/unknown': sent(removed('e')),
@@ -272,7 +273,7 @@ export type SentType = (typeof columns)[ColumnName]['event']['type'];
 
 export const columnsByType = {
 	'item-added': ['item-added', 'item-added/first'],
-	'item-changed': ['item-changed', 'item-changed/disabled', 'item-changed/unknown'],
+	'item-changed': ['item-changed', 'item-changed/disabled', 'item-changed/unknown', 'item-changed/selected'],
 	'item-removed': ['item-removed', 'item-removed/selected', 'item-removed/unknown'],
 	'value-changed': ['value-changed', 'value-changed/cleared', 'value-changed/multiple'],
 	'mode-changed': ['mode-changed', 'mode-changed/same-kind'],
@@ -439,6 +440,9 @@ export function describeCommand(command: Command): string {
 		}
 		case 'scroll-list': {
 			return `scroll ${command.top}`;
+		}
+		case 'notify-selection': {
+			return `selection ${command.keys.join(' ')}`;
 		}
 		case 'keep-items-mounted': {
 			return command.keep ? 'keep items mounted' : 'stop keeping items mounted';

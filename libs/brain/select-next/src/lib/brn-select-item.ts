@@ -9,11 +9,14 @@ import {
 	Renderer2,
 	booleanAttribute,
 	computed,
+	contentChildren,
 	inject,
 	input,
+	untracked,
 } from '@angular/core';
 import { type BrnPointerType, brnPx } from '@spartan-ng/brain/core';
 import { BrnPopover } from '@spartan-ng/brain/popover-next';
+import { BRN_SELECT_ITEM_INDICATOR_LISTENER } from './brn-select-item-indicator-token';
 import { brnSelectKeyHandled, brnSelectKeyPress } from './brn-select-keys';
 import type { BrnSelectItemRef } from './brn-select-runner';
 import { BrnSelectStore } from './brn-select-store';
@@ -56,6 +59,7 @@ export class BrnSelectItem implements BrnSelectItemRef, OnInit, OnChanges, After
 	protected readonly _disabled = computed(() => this._select.itemDisabled(this));
 	public readonly selected = computed(() => this._select.selected(this));
 	public readonly highlighted = computed(() => this._select.highlighted() === this);
+	private readonly _indicators = contentChildren(BRN_SELECT_ITEM_INDICATOR_LISTENER, { descendants: true });
 
 	constructor() {
 		const block = (event: Event): void => {
@@ -76,6 +80,10 @@ export class BrnSelectItem implements BrnSelectItemRef, OnInit, OnChanges, After
 
 	public disabled(): boolean {
 		return this.disabledInput();
+	}
+
+	public selectionChanged(): void {
+		for (const indicator of untracked(this._indicators)) indicator.displayChanged();
 	}
 
 	ngOnInit(): void {
@@ -153,15 +161,3 @@ export class BrnSelectItem implements BrnSelectItemRef, OnInit, OnChanges, After
 	exportAs: 'brnSelectItemText',
 })
 export class BrnSelectItemText {}
-
-@Directive({
-	selector: '[brnSelectItemIndicator]',
-	exportAs: 'brnSelectItemIndicator',
-	host: {
-		'aria-hidden': 'true',
-		'[attr.hidden]': '_item.selected() ? null : ""',
-	},
-})
-export class BrnSelectItemIndicator {
-	protected readonly _item = inject(BrnSelectItem);
-}

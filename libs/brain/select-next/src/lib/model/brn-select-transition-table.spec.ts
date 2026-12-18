@@ -18,14 +18,15 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'item-changed': 'same | - | -',
 		'item-changed/disabled': 'same | - | -',
 		'item-changed/unknown': 'same | ignored | -',
+		'item-changed/selected': 'same | - | selection c',
 		'item-removed': 'closed v=banana anchor=b [b c d] | - | -',
 		'item-removed/selected': 'closed v=banana anchor=- [a c d] | - | -',
 		'item-removed/unknown': 'same | ignored | -',
-		'value-changed': 'closed v=cherry anchor=c [a b c d] | - | -',
-		'value-changed/cleared': 'closed v=null anchor=- [a b c d] | - | -',
+		'value-changed': 'closed v=cherry anchor=c [a b c d] | - | selection b c',
+		'value-changed/cleared': 'closed v=null anchor=- [a b c d] | - | selection b',
 		'value-changed/multiple': 'same | ignored | -',
-		'mode-changed': 'closed v=[cherry] anchor=c [a b c d] | - | -',
-		'mode-changed/same-kind': 'closed v=cherry anchor=c [a b c d] | - | -',
+		'mode-changed': 'closed v=[cherry] anchor=c [a b c d] | - | selection b c',
+		'mode-changed/same-kind': 'closed v=cherry anchor=c [a b c d] | - | selection b c',
 		'popup-opened':
 			'open v=banana anchor=b [a b c d] wanted aligned lit=b anchored | - | start selection-guard 400, lit b@1 none, focus b',
 		'popup-opened/touch':
@@ -105,14 +106,15 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'item-changed': 'same | - | -',
 		'item-changed/disabled': 'same | - | -',
 		'item-changed/unknown': 'same | ignored | -',
+		'item-changed/selected': 'same | - | selection c',
 		'item-removed': 'closed v=banana anchor=b [b c d] mounting="Apple" | - | -',
 		'item-removed/selected': 'closed v=banana anchor=- [a c d] mounting="Apple" | - | -',
 		'item-removed/unknown': 'same | ignored | -',
-		'value-changed': 'closed v=cherry anchor=c [a b c d] mounting="Apple" | - | -',
-		'value-changed/cleared': 'closed v=null anchor=- [a b c d] mounting="Apple" | - | -',
+		'value-changed': 'closed v=cherry anchor=c [a b c d] mounting="Apple" | - | selection b c',
+		'value-changed/cleared': 'closed v=null anchor=- [a b c d] mounting="Apple" | - | selection b',
 		'value-changed/multiple': 'same | ignored | -',
-		'mode-changed': 'closed v=[cherry] anchor=c [a b c d] mounting="Apple" | - | -',
-		'mode-changed/same-kind': 'closed v=cherry anchor=c [a b c d] mounting="Apple" | - | -',
+		'mode-changed': 'closed v=[cherry] anchor=c [a b c d] mounting="Apple" | - | selection b c',
+		'mode-changed/same-kind': 'closed v=cherry anchor=c [a b c d] mounting="Apple" | - | selection b c',
 		'popup-opened':
 			'open v=banana anchor=b [a b c d] wanted aligned lit=b anchored | - | start selection-guard 400, lit b@1 none, focus b',
 		'popup-opened/touch':
@@ -192,14 +194,15 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'item-changed': 'same | - | -',
 		'item-changed/disabled': 'same | - | -',
 		'item-changed/unknown': 'same | ignored | -',
+		'item-changed/selected': 'same | - | selection c',
 		'item-removed': 'closed v=banana anchor=b [b c d] wanted | - | -',
 		'item-removed/selected': 'closed v=banana anchor=- [a c d] wanted | - | -',
 		'item-removed/unknown': 'same | ignored | -',
-		'value-changed': 'closed v=cherry anchor=c [a b c d] wanted | - | -',
-		'value-changed/cleared': 'closed v=null anchor=- [a b c d] wanted | - | -',
+		'value-changed': 'closed v=cherry anchor=c [a b c d] wanted | - | selection b c',
+		'value-changed/cleared': 'closed v=null anchor=- [a b c d] wanted | - | selection b',
 		'value-changed/multiple': 'same | ignored | -',
-		'mode-changed': 'closed v=[cherry] anchor=c [a b c d] wanted | - | -',
-		'mode-changed/same-kind': 'closed v=cherry anchor=c [a b c d] wanted | - | -',
+		'mode-changed': 'closed v=[cherry] anchor=c [a b c d] wanted | - | selection b c',
+		'mode-changed/same-kind': 'closed v=cherry anchor=c [a b c d] wanted | - | selection b c',
 		'popup-opened':
 			'open v=banana anchor=b [a b c d] wanted aligned lit=b anchored | - | start selection-guard 400, lit b@1 none, focus b',
 		'popup-opened/touch':
@@ -278,15 +281,16 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'item-changed': 'same | - | -',
 		'item-changed/disabled': 'same | - | -',
 		'item-changed/unknown': 'same | ignored | -',
+		'item-changed/selected': 'same | - | selection c',
 		'item-removed': 'open v=banana anchor=b [b c d] wanted aligned lit=b anchored | - | -',
 		'item-removed/selected':
 			'open v=banana anchor=- [a c d] wanted aligned anchored | - | propose null none, lit none@-1 none, focus popup',
 		'item-removed/unknown': 'same | ignored | -',
-		'value-changed': 'open v=cherry anchor=b [a b c d] wanted aligned lit=b anchored | - | -',
-		'value-changed/cleared': 'open v=null anchor=b [a b c d] wanted aligned lit=b anchored | - | -',
+		'value-changed': 'open v=cherry anchor=b [a b c d] wanted aligned lit=b anchored | - | selection b c',
+		'value-changed/cleared': 'open v=null anchor=b [a b c d] wanted aligned lit=b anchored | - | selection b',
 		'value-changed/multiple': 'same | ignored | -',
-		'mode-changed': 'open v=[cherry] anchor=c [a b c d] wanted aligned lit=b anchored | - | -',
-		'mode-changed/same-kind': 'open v=cherry anchor=b [a b c d] wanted aligned lit=b anchored | - | -',
+		'mode-changed': 'open v=[cherry] anchor=c [a b c d] wanted aligned lit=b anchored | - | selection b c',
+		'mode-changed/same-kind': 'open v=cherry anchor=b [a b c d] wanted aligned lit=b anchored | - | selection b c',
 		'popup-opened': 'same | ignored | -',
 		'popup-opened/touch': 'same | ignored | -',
 		'popup-closed': 'closing v=banana anchor=b [a b c d] wanted | - | cancel selection-guard, lit none@-1 none',
@@ -375,18 +379,20 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'item-changed': 'same | - | -',
 		'item-changed/disabled': 'same | - | -',
 		'item-changed/unknown': 'same | ignored | -',
+		'item-changed/selected': 'same | - | selection c',
 		'item-removed': 'open v=banana anchor=b [b c d] wanted aligned selected-ok unselected-ok lit=b anchored | - | -',
 		'item-removed/selected':
 			'open v=banana anchor=- [a c d] wanted aligned selected-ok unselected-ok anchored | - | propose null none, lit none@-1 none, focus popup',
 		'item-removed/unknown': 'same | ignored | -',
-		'value-changed': 'open v=cherry anchor=b [a b c d] wanted aligned selected-ok unselected-ok lit=b anchored | - | -',
+		'value-changed':
+			'open v=cherry anchor=b [a b c d] wanted aligned selected-ok unselected-ok lit=b anchored | - | selection b c',
 		'value-changed/cleared':
-			'open v=null anchor=b [a b c d] wanted aligned selected-ok unselected-ok lit=b anchored | - | -',
+			'open v=null anchor=b [a b c d] wanted aligned selected-ok unselected-ok lit=b anchored | - | selection b',
 		'value-changed/multiple': 'same | ignored | -',
 		'mode-changed':
-			'open v=[cherry] anchor=c [a b c d] wanted aligned selected-ok unselected-ok lit=b anchored | - | -',
+			'open v=[cherry] anchor=c [a b c d] wanted aligned selected-ok unselected-ok lit=b anchored | - | selection b c',
 		'mode-changed/same-kind':
-			'open v=cherry anchor=b [a b c d] wanted aligned selected-ok unselected-ok lit=b anchored | - | -',
+			'open v=cherry anchor=b [a b c d] wanted aligned selected-ok unselected-ok lit=b anchored | - | selection b c',
 		'popup-opened': 'same | ignored | -',
 		'popup-opened/touch': 'same | ignored | -',
 		'popup-closed': 'closing v=banana anchor=b [a b c d] wanted | - | cancel selection-guard, lit none@-1 none',
@@ -480,18 +486,20 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'item-changed': 'same | - | -',
 		'item-changed/disabled': 'same | - | -',
 		'item-changed/unknown': 'same | ignored | -',
+		'item-changed/selected': 'same | - | selection c',
 		'item-removed': 'open v=banana anchor=b [b c d] wanted aligned selected-ok unselected-ok scrolling=down | - | -',
 		'item-removed/selected':
 			'open v=banana anchor=- [a c d] wanted aligned selected-ok unselected-ok scrolling=down | - | propose null none',
 		'item-removed/unknown': 'same | ignored | -',
-		'value-changed': 'open v=cherry anchor=b [a b c d] wanted aligned selected-ok unselected-ok scrolling=down | - | -',
+		'value-changed':
+			'open v=cherry anchor=b [a b c d] wanted aligned selected-ok unselected-ok scrolling=down | - | selection b c',
 		'value-changed/cleared':
-			'open v=null anchor=b [a b c d] wanted aligned selected-ok unselected-ok scrolling=down | - | -',
+			'open v=null anchor=b [a b c d] wanted aligned selected-ok unselected-ok scrolling=down | - | selection b',
 		'value-changed/multiple': 'same | ignored | -',
 		'mode-changed':
-			'open v=[cherry] anchor=c [a b c d] wanted aligned selected-ok unselected-ok scrolling=down | - | -',
+			'open v=[cherry] anchor=c [a b c d] wanted aligned selected-ok unselected-ok scrolling=down | - | selection b c',
 		'mode-changed/same-kind':
-			'open v=cherry anchor=b [a b c d] wanted aligned selected-ok unselected-ok scrolling=down | - | -',
+			'open v=cherry anchor=b [a b c d] wanted aligned selected-ok unselected-ok scrolling=down | - | selection b c',
 		'popup-opened': 'same | ignored | -',
 		'popup-opened/touch': 'same | ignored | -',
 		'popup-closed': 'closing v=banana anchor=b [a b c d] wanted | - | cancel selection-guard, cancel scroll-tick',
@@ -585,15 +593,16 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'item-changed': 'same | - | -',
 		'item-changed/disabled': 'same | - | -',
 		'item-changed/unknown': 'same | ignored | -',
+		'item-changed/selected': 'same | - | selection c',
 		'item-removed': 'open v=[banana] anchor=b [b c d] wanted aligned lit=b anchored | - | -',
 		'item-removed/selected':
 			'open v=[banana] anchor=- [a c d] wanted aligned anchored | - | propose [] none, lit none@-1 none, focus popup',
 		'item-removed/unknown': 'same | ignored | -',
 		'value-changed': 'same | ignored | -',
 		'value-changed/cleared': 'same | ignored | -',
-		'value-changed/multiple': 'open v=[cherry] anchor=c [a b c d] wanted aligned lit=b anchored | - | -',
-		'mode-changed': 'open v=[cherry] anchor=c [a b c d] wanted aligned lit=b anchored | - | -',
-		'mode-changed/same-kind': 'open v=cherry anchor=b [a b c d] wanted aligned lit=b anchored | - | -',
+		'value-changed/multiple': 'open v=[cherry] anchor=c [a b c d] wanted aligned lit=b anchored | - | selection b c',
+		'mode-changed': 'open v=[cherry] anchor=c [a b c d] wanted aligned lit=b anchored | - | selection b c',
+		'mode-changed/same-kind': 'open v=cherry anchor=b [a b c d] wanted aligned lit=b anchored | - | selection b c',
 		'popup-opened': 'same | ignored | -',
 		'popup-opened/touch': 'same | ignored | -',
 		'popup-closed': 'closing v=[banana] anchor=b [a b c d] wanted | - | cancel selection-guard, lit none@-1 none',
@@ -683,6 +692,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'item-changed': 'same | - | -',
 		'item-changed/disabled': 'same | - | -',
 		'item-changed/unknown': 'same | ignored | -',
+		'item-changed/selected': 'same | - | selection c',
 		'item-removed':
 			'open v=[banana] anchor=b [b c d] wanted aligned selected-ok unselected-ok lit=b anchored activating=c echo=c | - | -',
 		'item-removed/selected':
@@ -691,11 +701,11 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'value-changed': 'same | ignored | -',
 		'value-changed/cleared': 'same | ignored | -',
 		'value-changed/multiple':
-			'open v=[cherry] anchor=c [a b c d] wanted aligned selected-ok unselected-ok lit=b anchored activating=c echo=c | - | -',
+			'open v=[cherry] anchor=c [a b c d] wanted aligned selected-ok unselected-ok lit=b anchored activating=c echo=c | - | selection b c',
 		'mode-changed':
-			'open v=[cherry] anchor=c [a b c d] wanted aligned selected-ok unselected-ok lit=b anchored activating=c echo=c | - | -',
+			'open v=[cherry] anchor=c [a b c d] wanted aligned selected-ok unselected-ok lit=b anchored activating=c echo=c | - | selection b c',
 		'mode-changed/same-kind':
-			'open v=cherry anchor=b [a b c d] wanted aligned selected-ok unselected-ok lit=b anchored activating=c echo=c | - | -',
+			'open v=cherry anchor=b [a b c d] wanted aligned selected-ok unselected-ok lit=b anchored activating=c echo=c | - | selection b c',
 		'popup-opened': 'same | ignored | -',
 		'popup-opened/touch': 'same | ignored | -',
 		'popup-closed': 'closing v=[banana] anchor=b [a b c d] wanted | - | cancel selection-guard, lit none@-1 none',
@@ -792,6 +802,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'item-changed': 'same | - | -',
 		'item-changed/disabled': 'same | - | -',
 		'item-changed/unknown': 'same | ignored | -',
+		'item-changed/selected': 'same | - | selection c',
 		'item-removed':
 			'open v=[banana] anchor=b [b c d] wanted aligned selected-ok unselected-ok lit=b anchored echo=c | - | -',
 		'item-removed/selected':
@@ -800,11 +811,11 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'value-changed': 'same | ignored | -',
 		'value-changed/cleared': 'same | ignored | -',
 		'value-changed/multiple':
-			'open v=[cherry] anchor=c [a b c d] wanted aligned selected-ok unselected-ok lit=b anchored echo=c | - | -',
+			'open v=[cherry] anchor=c [a b c d] wanted aligned selected-ok unselected-ok lit=b anchored echo=c | - | selection b c',
 		'mode-changed':
-			'open v=[cherry] anchor=c [a b c d] wanted aligned selected-ok unselected-ok lit=b anchored echo=c | - | -',
+			'open v=[cherry] anchor=c [a b c d] wanted aligned selected-ok unselected-ok lit=b anchored echo=c | - | selection b c',
 		'mode-changed/same-kind':
-			'open v=cherry anchor=b [a b c d] wanted aligned selected-ok unselected-ok lit=b anchored echo=c | - | -',
+			'open v=cherry anchor=b [a b c d] wanted aligned selected-ok unselected-ok lit=b anchored echo=c | - | selection b c',
 		'popup-opened': 'same | ignored | -',
 		'popup-opened/touch': 'same | ignored | -',
 		'popup-closed': 'closing v=[banana] anchor=b [a b c d] wanted | - | cancel selection-guard, lit none@-1 none',
@@ -900,6 +911,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'item-changed': 'same | - | -',
 		'item-changed/disabled': 'same | - | -',
 		'item-changed/unknown': 'same | ignored | -',
+		'item-changed/selected': 'same | - | selection c',
 		'item-removed':
 			'open v=[banana] anchor=b [b c d] wanted aligned selected-ok unselected-ok lit=b anchored activating=c | - | -',
 		'item-removed/selected':
@@ -908,11 +920,11 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'value-changed': 'same | ignored | -',
 		'value-changed/cleared': 'same | ignored | -',
 		'value-changed/multiple':
-			'open v=[cherry] anchor=c [a b c d] wanted aligned selected-ok unselected-ok lit=b anchored activating=c | - | -',
+			'open v=[cherry] anchor=c [a b c d] wanted aligned selected-ok unselected-ok lit=b anchored activating=c | - | selection b c',
 		'mode-changed':
-			'open v=[cherry] anchor=c [a b c d] wanted aligned selected-ok unselected-ok lit=b anchored activating=c | - | -',
+			'open v=[cherry] anchor=c [a b c d] wanted aligned selected-ok unselected-ok lit=b anchored activating=c | - | selection b c',
 		'mode-changed/same-kind':
-			'open v=cherry anchor=b [a b c d] wanted aligned selected-ok unselected-ok lit=b anchored activating=c | - | -',
+			'open v=cherry anchor=b [a b c d] wanted aligned selected-ok unselected-ok lit=b anchored activating=c | - | selection b c',
 		'popup-opened': 'same | ignored | -',
 		'popup-opened/touch': 'same | ignored | -',
 		'popup-closed': 'closing v=[banana] anchor=b [a b c d] wanted | - | cancel selection-guard, lit none@-1 none',
@@ -1005,14 +1017,15 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'item-changed': 'same | - | -',
 		'item-changed/disabled': 'same | - | -',
 		'item-changed/unknown': 'same | ignored | -',
+		'item-changed/selected': 'same | - | selection c',
 		'item-removed': 'closing v=banana anchor=b [b c d] wanted | - | -',
 		'item-removed/selected': 'closing v=banana anchor=- [a c d] wanted | - | -',
 		'item-removed/unknown': 'same | ignored | -',
-		'value-changed': 'closing v=cherry anchor=c [a b c d] wanted | - | -',
-		'value-changed/cleared': 'closing v=null anchor=- [a b c d] wanted | - | -',
+		'value-changed': 'closing v=cherry anchor=c [a b c d] wanted | - | selection b c',
+		'value-changed/cleared': 'closing v=null anchor=- [a b c d] wanted | - | selection b',
 		'value-changed/multiple': 'same | ignored | -',
-		'mode-changed': 'closing v=[cherry] anchor=c [a b c d] wanted | - | -',
-		'mode-changed/same-kind': 'closing v=cherry anchor=c [a b c d] wanted | - | -',
+		'mode-changed': 'closing v=[cherry] anchor=c [a b c d] wanted | - | selection b c',
+		'mode-changed/same-kind': 'closing v=cherry anchor=c [a b c d] wanted | - | selection b c',
 		'popup-opened':
 			'open v=banana anchor=b [a b c d] wanted aligned lit=b anchored | - | start selection-guard 400, lit b@1 none, focus b',
 		'popup-opened/touch':
@@ -1091,6 +1104,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'item-changed': 'same | ignored | -',
 		'item-changed/disabled': 'same | ignored | -',
 		'item-changed/unknown': 'same | ignored | -',
+		'item-changed/selected': 'same | ignored | -',
 		'item-removed': 'same | ignored | -',
 		'item-removed/selected': 'same | ignored | -',
 		'item-removed/unknown': 'same | ignored | -',

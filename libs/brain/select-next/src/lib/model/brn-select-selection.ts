@@ -145,3 +145,17 @@ export function brnSelectOrphanRepair<Key, Value, Cause>(
 		}
 	}
 }
+
+export function brnSelectSelectionNotice<Key, Value, Cause>(
+	entries: Entries<Key, Value>,
+	before: BrnSelectedValue<Value>,
+	after: BrnSelectedValue<Value>,
+	context: BrnSelectContext<Value>,
+): readonly BrnSelectCommand<Key, Value, Cause>[] {
+	const keys = entries
+		.filter(
+			(entry) => brnSelectIsSelected(before, entry.value, context) !== brnSelectIsSelected(after, entry.value, context),
+		)
+		.map((entry) => entry.key);
+	return keys.length === 0 ? [] : [{ type: 'notify-selection', keys }];
+}

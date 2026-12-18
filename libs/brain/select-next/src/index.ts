@@ -1,6 +1,7 @@
 import { BrnSelect } from './lib/brn-select';
 import { BrnSelectGroup, BrnSelectGroupLabel, BrnSelectSeparator } from './lib/brn-select-group';
-import { BrnSelectItem, BrnSelectItemIndicator, BrnSelectItemText } from './lib/brn-select-item';
+import { BrnSelectItem, BrnSelectItemText } from './lib/brn-select-item';
+import { BrnSelectItemIndicator, BrnSelectItemIndicatorPresence } from './lib/brn-select-item-indicator';
 import { BrnSelectPopup, BrnSelectPortal } from './lib/brn-select-popup';
 import { BrnSelectScrollDownArrow, BrnSelectScrollUpArrow } from './lib/brn-select-scroll-arrow';
 import { BrnSelectTrigger } from './lib/brn-select-trigger';
@@ -11,6 +12,8 @@ export * from './lib/brn-select-config';
 export * from './lib/brn-select-group';
 export * from './lib/brn-select-inputs';
 export * from './lib/brn-select-item';
+export * from './lib/brn-select-item-indicator';
+export * from './lib/brn-select-item-indicator-token';
 export * from './lib/brn-select-keys';
 export * from './lib/brn-select-labels';
 export * from './lib/brn-select-popup';
@@ -19,7 +22,10 @@ export * from './lib/brn-select-scroll-arrow';
 export * from './lib/brn-select-store';
 export * from './lib/brn-select-trigger';
 export * from './lib/brn-select-value';
+export * from './lib/model/brn-select-activation';
 export * from './lib/model/brn-select-derived';
+export * from './lib/model/brn-select-indicator-model';
+export * from './lib/model/brn-select-indicator-steps';
 export * from './lib/model/brn-select-keys';
 export * from './lib/model/brn-select-model';
 export * from './lib/model/brn-select-popup';
@@ -39,6 +45,7 @@ export const BrnSelectImports = [
 	BrnSelectItem,
 	BrnSelectItemText,
 	BrnSelectItemIndicator,
+	BrnSelectItemIndicatorPresence,
 	BrnSelectGroup,
 	BrnSelectGroupLabel,
 	BrnSelectSeparator,
