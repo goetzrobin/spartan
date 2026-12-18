@@ -16,6 +16,7 @@ import {
 	BrnPopoverTriggerCell,
 	type BrnPressAction,
 	type BrnTriggerPress,
+	brnDecisionOpens,
 	toBrnTriggerId,
 } from '@spartan-ng/brain/popover-next';
 import { BrnMenubar, type BrnMenubarEntry, type BrnMenubarInput } from './brn-menubar';
@@ -141,9 +142,9 @@ export class BrnMenubarTrigger implements OnInit, OnDestroy {
 		const trigger = this._registered();
 		if (trigger === null || this.isDisabled()) return;
 		this._menubar.setActive(this._entry);
-		const wasOpen = this._popover.isOpen();
+		const before = this._popover.api.state();
 		const decision = this._popover.send({ type: 'trigger-press', trigger, input: from, action }, cause);
-		if (wasOpen || decision.kind !== 'granted' || !decision.change.open) return;
+		if (!brnDecisionOpens(before, decision)) return;
 		this._menu.send({ type: 'opening', highlight: highlight ?? 'none', direction: brnTextDirectionOf(this._element) });
 	}
 }

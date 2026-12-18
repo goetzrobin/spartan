@@ -17,6 +17,7 @@ import {
 	BrnPopoverTriggerCell,
 	type BrnPressAction,
 	type BrnTriggerPress,
+	brnDecisionOpens,
 	brnMilliseconds,
 	brnMsInput,
 	brnPressInput,
@@ -201,8 +202,9 @@ export class BrnSubmenuTrigger implements OnChanges, OnInit, OnDestroy {
 			this._submenu.send({ type: 'key-moved', move: 'first', entries: this._submenu.entries() });
 			return;
 		}
+		const before = this._popover.api.state();
 		const decision = this._popover.send({ type: 'trigger-press', trigger, input: 'keyboard', action }, cause);
-		if (decision.kind !== 'granted' || !decision.change.open) return;
+		if (!brnDecisionOpens(before, decision)) return;
 		this._submenu.send({ type: 'opening', highlight: 'first', direction: brnTextDirectionOf(this._element) });
 	}
 }

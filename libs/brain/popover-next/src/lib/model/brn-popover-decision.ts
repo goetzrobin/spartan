@@ -87,6 +87,18 @@ export function brnDecisionCloses(decision: BrnPopoverDecision): boolean {
 	}
 }
 
+export function brnDecisionOpens(before: BrnPopoverState, decision: BrnPopoverDecision): boolean {
+	switch (decision.kind) {
+		case 'granted': {
+			return decision.change.open && before.kind !== 'open';
+		}
+		case 'no-request':
+		case 'refused': {
+			return false;
+		}
+	}
+}
+
 export type BrnBubbleCommand = Extract<BrnPopoverCommand, { type: 'bubble' }>;
 
 function bubbleCommands(commands: readonly BrnPopoverCommand[]): BrnBubbleCommand[] {

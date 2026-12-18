@@ -19,7 +19,7 @@ import {
 	brnTextDirectionOf,
 } from '@spartan-ng/brain/core';
 import { BrnMenuStore } from '@spartan-ng/brain/menu-next';
-import { BrnPopover, brnPointAnchor } from '@spartan-ng/brain/popover-next';
+import { BrnPopover, brnDecisionOpens, brnPointAnchor } from '@spartan-ng/brain/popover-next';
 import { BrnContextMenu } from './brn-context-menu';
 import {
 	BRN_RELEASE_OUTSIDE,
@@ -284,8 +284,9 @@ export class BrnContextMenuTrigger implements OnDestroy {
 				this._menu.send({ type: 'key-moved', move: highlight, entries: this._menu.entries() });
 			}
 		} else {
+			const before = this._popover.api.state();
 			const decision = this._popover.send({ type: 'program-open', trigger: null });
-			if (decision.kind === 'granted' && decision.change.open) {
+			if (brnDecisionOpens(before, decision)) {
 				this._menu.send({
 					type: 'opening',
 					highlight: highlight ?? 'none',
