@@ -6322,7 +6322,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "closeDelay",
             "required": false,
-            "type": "number",
+            "type": "BrnMs",
           },
           {
             "name": "disabled",
@@ -8991,7 +8991,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "closeDelay",
             "required": false,
-            "type": "number",
+            "type": "BrnMs",
           },
           {
             "name": "disabled",
@@ -10891,6 +10891,530 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
       },
     },
   },
+  "input-otp-next": {
+    "brain": {
+      "BrnInputOtp": {
+        "exportAs": "brnInputOtp",
+        "inputs": [
+          {
+            "name": "length",
+            "required": true,
+            "type": "number",
+          },
+          {
+            "name": "validationType",
+            "required": false,
+            "type": "BrnInputOtpValidationType | undefined",
+          },
+          {
+            "name": "normalizeValue",
+            "required": false,
+            "type": "BrnInputOtpNormalize | undefined",
+          },
+          {
+            "name": "inputMode",
+            "required": false,
+            "type": "BrnInputOtpInputMode | undefined",
+          },
+          {
+            "name": "autoComplete",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "autoSubmit",
+            "required": false,
+            "type": "boolean | undefined",
+          },
+          {
+            "name": "mask",
+            "required": false,
+            "type": "boolean | undefined",
+          },
+          {
+            "name": "placeholder",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "autofocus",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "forceInvalid",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "aria-labelledby",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "aria-describedby",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "value",
+            "required": false,
+            "type": "Value | undefined",
+          },
+          {
+            "name": "defaultValue",
+            "required": false,
+            "type": "Value",
+          },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "readonly",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "required",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "name",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "form",
+            "required": false,
+            "type": "string | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [
+          {
+            "name": "valueComplete",
+            "type": "string",
+          },
+          {
+            "name": "valueCompleteDetails",
+            "type": "BrnInputOtpCompleteDetails",
+          },
+          {
+            "name": "valueInvalid",
+            "type": "string",
+          },
+          {
+            "name": "valueInvalidDetails",
+            "type": "BrnInputOtpInvalidDetails",
+          },
+          {
+            "name": "valueChange",
+            "type": "Value",
+          },
+          {
+            "name": "valueChangeDetails",
+            "type": "BrnFormControlChangeDetails<Value>",
+          },
+          {
+            "name": "touched",
+            "type": "void",
+          },
+        ],
+        "selector": "brn-input-otp",
+      },
+      "BrnInputOtpHiddenField": {
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "input[brnInputOtpHiddenField]",
+      },
+      "BrnInputOtpHiddenInput": {
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "brn-input-otp-hidden-input",
+      },
+      "BrnInputOtpInput": {
+        "exportAs": "brnInputOtpInput",
+        "inputs": [
+          {
+            "name": "type",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "pattern",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "aria-label",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "aria-labelledby",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "aria-invalid",
+            "required": false,
+            "type": "boolean | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "input[brnInputOtpInput]",
+      },
+      "BrnInputOtpRoot": {
+        "exportAs": "brnInputOtpRoot",
+        "inputs": [
+          {
+            "name": "length",
+            "required": true,
+            "type": "number",
+          },
+          {
+            "name": "validationType",
+            "required": false,
+            "type": "BrnInputOtpValidationType | undefined",
+          },
+          {
+            "name": "normalizeValue",
+            "required": false,
+            "type": "BrnInputOtpNormalize | undefined",
+          },
+          {
+            "name": "inputMode",
+            "required": false,
+            "type": "BrnInputOtpInputMode | undefined",
+          },
+          {
+            "name": "autoComplete",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "autoSubmit",
+            "required": false,
+            "type": "boolean | undefined",
+          },
+          {
+            "name": "mask",
+            "required": false,
+            "type": "boolean | undefined",
+          },
+          {
+            "name": "placeholder",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "autofocus",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "forceInvalid",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "aria-labelledby",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "aria-describedby",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "value",
+            "required": false,
+            "type": "Value | undefined",
+          },
+          {
+            "name": "defaultValue",
+            "required": false,
+            "type": "Value",
+          },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "readonly",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "required",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "name",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "form",
+            "required": false,
+            "type": "string | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [
+          {
+            "name": "valueComplete",
+            "type": "string",
+          },
+          {
+            "name": "valueCompleteDetails",
+            "type": "BrnInputOtpCompleteDetails",
+          },
+          {
+            "name": "valueInvalid",
+            "type": "string",
+          },
+          {
+            "name": "valueInvalidDetails",
+            "type": "BrnInputOtpInvalidDetails",
+          },
+          {
+            "name": "valueChange",
+            "type": "Value",
+          },
+          {
+            "name": "valueChangeDetails",
+            "type": "BrnFormControlChangeDetails<Value>",
+          },
+          {
+            "name": "touched",
+            "type": "void",
+          },
+        ],
+        "selector": "[brnInputOtpRoot]",
+      },
+    },
+    "helm": {
+      "HlmInputOtp": {
+        "exportAs": "hlmInputOtp",
+        "inputs": [
+          {
+            "name": "length",
+            "required": true,
+            "type": "number",
+          },
+          {
+            "name": "validationType",
+            "required": false,
+            "type": "BrnInputOtpValidationType | undefined",
+          },
+          {
+            "name": "normalizeValue",
+            "required": false,
+            "type": "BrnInputOtpNormalize | undefined",
+          },
+          {
+            "name": "inputMode",
+            "required": false,
+            "type": "BrnInputOtpInputMode | undefined",
+          },
+          {
+            "name": "autoComplete",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "autoSubmit",
+            "required": false,
+            "type": "boolean | undefined",
+          },
+          {
+            "name": "mask",
+            "required": false,
+            "type": "boolean | undefined",
+          },
+          {
+            "name": "placeholder",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "autofocus",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "forceInvalid",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "aria-labelledby",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "aria-describedby",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "value",
+            "required": false,
+            "type": "Value | undefined",
+          },
+          {
+            "name": "defaultValue",
+            "required": false,
+            "type": "Value",
+          },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "readonly",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "required",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "name",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "form",
+            "required": false,
+            "type": "string | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [
+          {
+            "name": "valueComplete",
+            "type": "string",
+          },
+          {
+            "name": "valueCompleteDetails",
+            "type": "BrnInputOtpCompleteDetails",
+          },
+          {
+            "name": "valueInvalid",
+            "type": "string",
+          },
+          {
+            "name": "valueInvalidDetails",
+            "type": "BrnInputOtpInvalidDetails",
+          },
+          {
+            "name": "valueChange",
+            "type": "Value",
+          },
+          {
+            "name": "valueChangeDetails",
+            "type": "BrnFormControlChangeDetails<Value>",
+          },
+          {
+            "name": "touched",
+            "type": "void",
+          },
+        ],
+        "selector": "hlm-input-otp",
+      },
+      "HlmInputOtpGroup": {
+        "exportAs": "hlmInputOtpGroup",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmInputOtpGroup],hlm-input-otp-group",
+      },
+      "HlmInputOtpSeparator": {
+        "exportAs": "hlmInputOtpSeparator",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "hlm-input-otp-separator",
+      },
+      "HlmInputOtpSlot": {
+        "exportAs": "hlmInputOtpSlot",
+        "inputs": [
+          {
+            "name": "inputClass",
+            "required": false,
+            "type": "ClassValue",
+          },
+          {
+            "name": "type",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "pattern",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "forceInvalid",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "aria-invalid",
+            "required": false,
+            "type": "boolean | undefined",
+          },
+          {
+            "name": "aria-label",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "aria-labelledby",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "aria-describedby",
+            "required": false,
+            "type": "string | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "hlm-input-otp-slot",
+      },
+    },
+  },
   "item": {
     "helm": {
       "HlmItem": {
@@ -11592,7 +12116,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "closeDelay",
             "required": false,
-            "type": "number",
+            "type": "BrnMs",
           },
           {
             "name": "disabled",
@@ -12281,7 +12805,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "closeDelay",
             "required": false,
-            "type": "number",
+            "type": "BrnMs",
           },
           {
             "name": "disabled",
@@ -13172,6 +13696,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "name": "brnNavigationMenuPortalContext",
             "required": false,
             "type": "TContext | undefined",
+          },
+          {
+            "name": "brnNavigationMenuPortalContainer",
+            "required": false,
+            "type": "BrnPopoverContainer",
           },
         ],
         "models": [],
@@ -17602,6 +18131,108 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
       },
     },
   },
+  "scroll-area-next": {
+    "brain": {
+      "BrnScrollArea": {
+        "exportAs": "brnScrollArea",
+        "inputs": [
+          {
+            "name": "overflowEdgeThreshold",
+            "required": false,
+            "type": "BrnScrollAreaOverflowEdgeThreshold | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnScrollArea],brn-scroll-area",
+      },
+      "BrnScrollAreaContent": {
+        "exportAs": "brnScrollAreaContent",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnScrollAreaContent],brn-scroll-area-content",
+      },
+      "BrnScrollAreaCorner": {
+        "exportAs": "brnScrollAreaCorner",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnScrollAreaCorner],brn-scroll-area-corner",
+      },
+      "BrnScrollAreaScrollbar": {
+        "exportAs": "brnScrollAreaScrollbar",
+        "inputs": [
+          {
+            "name": "orientation",
+            "required": false,
+            "type": "BrnOrientation | undefined",
+          },
+          {
+            "name": "keepMounted",
+            "required": false,
+            "type": "boolean | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnScrollAreaScrollbar],brn-scroll-area-scrollbar",
+      },
+      "BrnScrollAreaThumb": {
+        "exportAs": "brnScrollAreaThumb",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnScrollAreaThumb],brn-scroll-area-thumb",
+      },
+      "BrnScrollAreaViewport": {
+        "exportAs": "brnScrollAreaViewport",
+        "inputs": [
+          {
+            "name": "tabindex",
+            "required": false,
+            "type": "number | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnScrollAreaViewport],brn-scroll-area-viewport",
+      },
+    },
+    "helm": {
+      "HlmScrollArea": {
+        "exportAs": "hlmScrollArea",
+        "inputs": [
+          {
+            "name": "overflowEdgeThreshold",
+            "required": false,
+            "type": "BrnScrollAreaOverflowEdgeThreshold | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "hlm-scroll-area, [hlmScrollArea]",
+      },
+      "HlmScrollBar": {
+        "exportAs": "hlmScrollBar",
+        "inputs": [
+          {
+            "name": "orientation",
+            "required": false,
+            "type": "BrnOrientation | undefined",
+          },
+          {
+            "name": "keepMounted",
+            "required": false,
+            "type": "boolean | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "hlm-scroll-bar, [hlmScrollBar]",
+      },
+    },
+  },
   "select": {
     "brain": {
       "BrnSelect": {
@@ -18132,6 +18763,266 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
         "models": [],
         "outputs": [],
         "selector": "[hlmSelectValuesContent],hlm-select-values-content",
+      },
+    },
+  },
+  "select-next": {
+    "brain": {
+      "BrnSelect": {
+        "exportAs": "brnSelect",
+        "inputs": [
+          {
+            "name": "highlightItemOnHover",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "isItemEqualToValue",
+            "required": false,
+            "type": "BrnSelectItemEquality | undefined",
+          },
+          {
+            "name": "itemToStringLabel",
+            "required": false,
+            "type": "BrnSelectItemToString | undefined",
+          },
+          {
+            "name": "itemToStringValue",
+            "required": false,
+            "type": "BrnSelectItemToString | undefined",
+          },
+          {
+            "name": "items",
+            "required": false,
+            "type": "BrnSelectItems | undefined",
+          },
+          {
+            "name": "value",
+            "required": false,
+            "type": "Value | undefined",
+          },
+          {
+            "name": "defaultValue",
+            "required": false,
+            "type": "Value",
+          },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "readOnly",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "required",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "name",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "form",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "open",
+            "required": false,
+            "type": "boolean | undefined",
+          },
+          {
+            "name": "defaultOpen",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "side",
+            "required": false,
+            "type": "Setting<'side'>",
+          },
+          {
+            "name": "align",
+            "required": false,
+            "type": "Setting<'align'>",
+          },
+          {
+            "name": "sideOffset",
+            "required": false,
+            "type": "Setting<'sideOffset'>",
+          },
+          {
+            "name": "alignOffset",
+            "required": false,
+            "type": "Setting<'alignOffset'>",
+          },
+          {
+            "name": "collisionPadding",
+            "required": false,
+            "type": "Setting<'collisionPadding'>",
+          },
+          {
+            "name": "modal",
+            "required": false,
+            "type": "boolean | 'trap-focus' | undefined",
+          },
+          {
+            "name": "keepMounted",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "finalFocus",
+            "required": false,
+            "type": "BrnFinalFocus",
+          },
+        ],
+        "models": [],
+        "outputs": [
+          {
+            "name": "itemHighlighted",
+            "type": "BrnSelectHighlightDetails",
+          },
+          {
+            "name": "valueChange",
+            "type": "Value",
+          },
+          {
+            "name": "valueChangeDetails",
+            "type": "BrnFormControlChangeDetails<Value>",
+          },
+          {
+            "name": "touched",
+            "type": "void",
+          },
+          {
+            "name": "openChange",
+            "type": "boolean",
+          },
+          {
+            "name": "openChangeDetails",
+            "type": "BrnPopoverChangeDetails",
+          },
+          {
+            "name": "openChangeComplete",
+            "type": "boolean",
+          },
+        ],
+        "selector": "[brnSelect],brn-select",
+      },
+      "BrnSelectItem": {
+        "exportAs": "brnSelectItem",
+        "inputs": [
+          {
+            "name": "value",
+            "required": false,
+            "type": "unknown",
+          },
+          {
+            "name": "label",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnSelectItem]",
+      },
+      "BrnSelectItemIndicator": {
+        "exportAs": "brnSelectItemIndicator",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnSelectItemIndicator]",
+      },
+      "BrnSelectItemText": {
+        "exportAs": "brnSelectItemText",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnSelectItemText]",
+      },
+      "BrnSelectPopup": {
+        "exportAs": "brnSelectPopup",
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "positionerClass",
+            "required": false,
+            "type": "string",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnSelectPopup]",
+      },
+      "BrnSelectPortal": {
+        "exportAs": "brnSelectPortal",
+        "inputs": [
+          {
+            "name": "brnSelectPortalContext",
+            "required": false,
+            "type": "TContext | undefined",
+          },
+          {
+            "name": "brnSelectPortalContainer",
+            "required": false,
+            "type": "BrnPopoverContainer",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnSelectPortal]",
+      },
+      "BrnSelectTrigger": {
+        "exportAs": "brnSelectTrigger",
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "button[brnSelectTrigger]",
+      },
+      "BrnSelectValue": {
+        "exportAs": "brnSelectValue",
+        "inputs": [
+          {
+            "name": "placeholder",
+            "required": false,
+            "type": "string | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "brn-select-value,[brnSelectValue]",
       },
     },
   },
@@ -19627,6 +20518,364 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           },
         ],
         "selector": "hlm-slider, brn-slider [hlm]",
+      },
+    },
+  },
+  "slider-next": {
+    "brain": {
+      "BrnSliderControl": {
+        "exportAs": "brnSliderControl",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnSliderControl]",
+      },
+      "BrnSliderIndicator": {
+        "exportAs": "brnSliderIndicator",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnSliderIndicator]",
+      },
+      "BrnSliderLabel": {
+        "exportAs": "brnSliderLabel",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnSliderLabel]",
+      },
+      "BrnSliderRoot": {
+        "exportAs": "brnSliderRoot",
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "min",
+            "required": false,
+            "type": "number | undefined",
+          },
+          {
+            "name": "max",
+            "required": false,
+            "type": "number | undefined",
+          },
+          {
+            "name": "step",
+            "required": false,
+            "type": "number | undefined",
+          },
+          {
+            "name": "largeStep",
+            "required": false,
+            "type": "number | undefined",
+          },
+          {
+            "name": "minStepsBetweenValues",
+            "required": false,
+            "type": "number | undefined",
+          },
+          {
+            "name": "orientation",
+            "required": false,
+            "type": "BrnOrientation | undefined",
+          },
+          {
+            "name": "thumbAlignment",
+            "required": false,
+            "type": "BrnSliderThumbAlignment | undefined",
+          },
+          {
+            "name": "thumbCollisionBehavior",
+            "required": false,
+            "type": "BrnSliderThumbCollision | undefined",
+          },
+          {
+            "name": "dir",
+            "required": false,
+            "type": "BrnTextDirection | undefined",
+          },
+          {
+            "name": "format",
+            "required": false,
+            "type": "Intl.NumberFormatOptions | undefined",
+          },
+          {
+            "name": "locale",
+            "required": false,
+            "type": "BrnLocale | undefined",
+          },
+          {
+            "name": "aria-labelledby",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "aria-describedby",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "value",
+            "required": false,
+            "type": "Value | undefined",
+          },
+          {
+            "name": "defaultValue",
+            "required": false,
+            "type": "Value",
+          },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "name",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "form",
+            "required": false,
+            "type": "string | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [
+          {
+            "name": "valueCommitted",
+            "type": "BrnSliderNumericValue",
+          },
+          {
+            "name": "valueCommittedDetails",
+            "type": "BrnSliderCommitDetails",
+          },
+          {
+            "name": "valueChange",
+            "type": "Value",
+          },
+          {
+            "name": "valueChangeDetails",
+            "type": "BrnFormControlChangeDetails<Value>",
+          },
+          {
+            "name": "touched",
+            "type": "void",
+          },
+        ],
+        "selector": "[brnSliderRoot]",
+      },
+      "BrnSliderThumb": {
+        "exportAs": "brnSliderThumb",
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "getAriaLabel",
+            "required": false,
+            "type": "BrnSliderThumbLabelFn | undefined",
+          },
+          {
+            "name": "getAriaValueText",
+            "required": false,
+            "type": "BrnSliderThumbValueTextFn | undefined",
+          },
+          {
+            "name": "aria-label",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "aria-labelledby",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "aria-describedby",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "aria-valuetext",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "tabIndex",
+            "required": false,
+            "type": "number | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnSliderThumb],brn-slider-thumb",
+      },
+      "BrnSliderTrack": {
+        "exportAs": "brnSliderTrack",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnSliderTrack]",
+      },
+      "BrnSliderValue": {
+        "exportAs": "brnSliderValue",
+        "inputs": [
+          {
+            "name": "aria-live",
+            "required": false,
+            "type": "string | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnSliderValue],brn-slider-value",
+      },
+    },
+    "helm": {
+      "HlmSlider": {
+        "exportAs": "hlmSlider",
+        "inputs": [
+          {
+            "name": "controlClass",
+            "required": false,
+            "type": "ClassValue",
+          },
+          {
+            "name": "getAriaLabel",
+            "required": false,
+            "type": "((index: number) => string) | undefined",
+          },
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "min",
+            "required": false,
+            "type": "number | undefined",
+          },
+          {
+            "name": "max",
+            "required": false,
+            "type": "number | undefined",
+          },
+          {
+            "name": "step",
+            "required": false,
+            "type": "number | undefined",
+          },
+          {
+            "name": "largeStep",
+            "required": false,
+            "type": "number | undefined",
+          },
+          {
+            "name": "minStepsBetweenValues",
+            "required": false,
+            "type": "number | undefined",
+          },
+          {
+            "name": "orientation",
+            "required": false,
+            "type": "BrnOrientation | undefined",
+          },
+          {
+            "name": "thumbAlignment",
+            "required": false,
+            "type": "BrnSliderThumbAlignment | undefined",
+          },
+          {
+            "name": "thumbCollisionBehavior",
+            "required": false,
+            "type": "BrnSliderThumbCollision | undefined",
+          },
+          {
+            "name": "format",
+            "required": false,
+            "type": "Intl.NumberFormatOptions | undefined",
+          },
+          {
+            "name": "locale",
+            "required": false,
+            "type": "BrnLocale | undefined",
+          },
+          {
+            "name": "dir",
+            "required": false,
+            "type": "BrnTextDirection | undefined",
+          },
+          {
+            "name": "aria-labelledby",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "aria-describedby",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "value",
+            "required": false,
+            "type": "Value | undefined",
+          },
+          {
+            "name": "defaultValue",
+            "required": false,
+            "type": "Value",
+          },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "name",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "form",
+            "required": false,
+            "type": "string | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [
+          {
+            "name": "valueCommitted",
+            "type": "BrnSliderNumericValue",
+          },
+          {
+            "name": "valueCommittedDetails",
+            "type": "BrnSliderCommitDetails",
+          },
+          {
+            "name": "valueChange",
+            "type": "Value",
+          },
+          {
+            "name": "valueChangeDetails",
+            "type": "BrnFormControlChangeDetails<Value>",
+          },
+          {
+            "name": "touched",
+            "type": "void",
+          },
+        ],
+        "selector": "hlm-slider",
       },
     },
   },
