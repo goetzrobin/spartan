@@ -73,7 +73,7 @@ describe('BrnMenu highlight origin', () => {
 		expect(sent).not.toHaveBeenCalled();
 	});
 
-	it('does not send a release to a submenu opened by program when the highlight of its parent moves', async () => {
+	it('releases and closes a submenu opened by program when the highlight of its parent moves to a sibling', async () => {
 		await userEvent.click(get('trigger'));
 		await until(fixture, () => expect(find('menu')).not.toBeNull());
 		getDebugNode(get('recent'))?.injector.get(BrnSubmenu).api.open();
@@ -81,11 +81,11 @@ describe('BrnMenu highlight origin', () => {
 		const sent = vi.spyOn(storeAt('recent').popover, 'send');
 
 		get('new').focus();
-		await settle(fixture, 50);
+		await until(fixture, () => expect(find('recent-menu')).toBeNull());
 		expect(focused()).toBe('new');
+		expect(get('menu').hasAttribute('data-open')).toBe(true);
 		const heard = sent.mock.calls.map(([event]) => event.type);
-		expect(heard).not.toContain('trigger-unhighlighted');
-		expect(heard).toContain('focus-out');
+		expect(heard).toContain('trigger-unhighlighted');
 	});
 
 	it('tells the menu model that the popover closed', async () => {
