@@ -5,6 +5,7 @@ import {
 	brnSelectClosesOnTriggerFocus,
 	brnSelectClosesOnWindowResize,
 	brnSelectItemsMounted,
+	brnSelectOpenAnchor,
 	brnSelectRequiresHiddenValue,
 	brnSelectSelectedIndex,
 } from './brn-select-derived';
@@ -209,5 +210,53 @@ describe('select model lifecycle', () => {
 		expect(describeCommands(step(scrolling, { type: 'destroyed' }).commands)).toBe(
 			'cancel selection-guard, cancel scroll-tick',
 		);
+	});
+});
+
+describe('select opening highlight', () => {
+	const empty = listed(single(null));
+	const anchorOf = (state: State) => (state.kind === 'destroyed' ? null : brnSelectOpenAnchor(state, CONTEXT));
+
+	it('opens on the last item after an ArrowUp opening when nothing is selected', () => {
+		expect(anchorOf(after(empty, [{ type: 'opening', highlight: 'last' }, opening]))).toEqual({ kind: 'last' });
+	});
+
+	it('opens on the first item after an ArrowDown opening when nothing is selected', () => {
+		expect(anchorOf(after(empty, [{ type: 'opening', highlight: 'first' }, opening]))).toEqual({ kind: 'first' });
+	});
+
+	it('opens without a highlight when no opening was sent', () => {
+		expect(anchorOf(after(empty, [opening]))).toEqual({ kind: 'none' });
+	});
+
+	it('lets the selected item win over the opening key', () => {
+		expect(anchorOf(after(closed, [{ type: 'opening', highlight: 'last' }, opening]))).toEqual({
+			kind: 'item',
+			key: 'b',
+		});
+	});
+
+	it('forgets the opening once the popup closes, so a later opening does not inherit it', () => {
+		const reopened = after(empty, [
+			{ type: 'opening', highlight: 'last' },
+			opening,
+			{ type: 'popup-closed' },
+			{ type: 'popup-hidden' },
+			opening,
+		]);
+		expect(anchorOf(reopened)).toEqual({ kind: 'none' });
+	});
+
+	it('takes the latest opening when the popup did not open in between', () => {
+		const pointer = after(empty, [
+			{ type: 'opening', highlight: 'last' },
+			{ type: 'opening', highlight: 'none' },
+			opening,
+		]);
+		expect(anchorOf(pointer)).toEqual({ kind: 'none' });
+	});
+
+	it('ignores an opening while the popup is open', () => {
+		expect(step(open, { type: 'opening', highlight: 'last' }).result.decision).toBe('ignored');
 	});
 });
