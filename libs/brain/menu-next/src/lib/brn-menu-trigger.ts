@@ -16,8 +16,8 @@ import type { BrnNativeButtonType, BrnPointerType } from '@spartan-ng/brain/core
 import { BrnPopoverIds, type BrnPressAction, type BrnTriggerId, brnPhysicalSide } from '@spartan-ng/brain/popover-next';
 import {
 	type BrnMenuTriggerRegistration,
-	brnMenuTriggerRegisteredId,
 	brnMenuPressInput,
+	brnMenuTriggerRegisteredId,
 	brnRegisterMenuTrigger,
 	brnRenameMenuTrigger,
 	brnUnregisterMenuTrigger,
