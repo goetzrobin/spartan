@@ -23,6 +23,7 @@ import type {
 import { brnDrawerRelease } from './brn-drawer-release';
 import {
 	choose,
+	dismissedFrom,
 	freed,
 	relisted,
 	remeasured,
@@ -34,6 +35,7 @@ import {
 	shared,
 	snapChange,
 	unchanged,
+	type Dismissed,
 	type Dismissing,
 	type Pressed,
 	type Swiping,
@@ -127,6 +129,7 @@ function release(state: Tracking, pointer: BrnDrawerPointerSample, context: BrnD
 					kind: 'dismissing',
 					snap: snapPoints === null ? state.snap : choose(state.snap, null, context),
 					restore,
+					offset: state.offset,
 					scalar: decision.scalar,
 				},
 				commands: [freed(state), ...cleared, { type: 'request-swipe-close' }],
@@ -137,7 +140,7 @@ function release(state: Tracking, pointer: BrnDrawerPointerSample, context: BrnD
 
 function answer(state: Dismissing, accepted: boolean, context: BrnDrawerContext): BrnDrawerStep {
 	if (accepted) {
-		return resetOnClose(state, context, [], 'swipe');
+		return dismissedFrom(state, context);
 	}
 	if (context.snapPoints.length === 0) {
 		return { state: rest(state), commands: [] };
@@ -166,6 +169,9 @@ export function nextBrnDrawerState(
 		}
 		case 'dismissing': {
 			return dismissing(state, event, context);
+		}
+		case 'dismissed': {
+			return dismissed(state, event, context);
 		}
 	}
 }
@@ -196,7 +202,9 @@ function resting(state: BrnDrawerLive, event: BrnDrawerEvent, context: BrnDrawer
 		case 'swipe-moved':
 		case 'swipe-released':
 		case 'swipe-cancelled':
-		case 'swipe-close-answered': {
+		case 'swipe-close-answered':
+		case 'opened':
+		case 'hidden': {
 			return unchanged(state);
 		}
 	}
@@ -232,7 +240,9 @@ function tracking(state: Tracking, event: BrnDrawerEvent, context: BrnDrawerCont
 			return { state: { kind: 'destroyed' }, commands: [freed(state)] };
 		}
 		case 'swipe-pressed':
-		case 'swipe-close-answered': {
+		case 'swipe-close-answered':
+		case 'opened':
+		case 'hidden': {
 			return unchanged(state);
 		}
 	}
@@ -255,11 +265,47 @@ function dismissing(state: Dismissing, event: BrnDrawerEvent, context: BrnDrawer
 		case 'destroyed': {
 			return { state: { kind: 'destroyed' }, commands: [] };
 		}
+		case 'closed': {
+			return dismissedFrom(state, context);
+		}
 		case 'snap-point-requested':
 		case 'swipe-pressed':
 		case 'swipe-moved':
 		case 'swipe-released':
 		case 'swipe-cancelled':
+		case 'opened':
+		case 'hidden': {
+			return unchanged(state);
+		}
+	}
+}
+
+function dismissed(state: Dismissed, event: BrnDrawerEvent, context: BrnDrawerContext): BrnDrawerStep {
+	switch (event.type) {
+		case 'measured': {
+			return remeasured(state, event);
+		}
+		case 'snap-point-input': {
+			return reselected(state, event, context);
+		}
+		case 'snap-points-input': {
+			return relisted(state, context);
+		}
+		case 'snap-point-requested': {
+			return requested(state, event.value, context);
+		}
+		case 'opened':
+		case 'hidden': {
+			return { state: rest(state), commands: [] };
+		}
+		case 'destroyed': {
+			return { state: { kind: 'destroyed' }, commands: [] };
+		}
+		case 'swipe-pressed':
+		case 'swipe-moved':
+		case 'swipe-released':
+		case 'swipe-cancelled':
+		case 'swipe-close-answered':
 		case 'closed': {
 			return unchanged(state);
 		}

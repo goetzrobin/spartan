@@ -54,7 +54,7 @@ export function brnDrawerSwiping(state: BrnDrawerState): boolean {
 }
 
 export function brnDrawerSwipeMovement(state: BrnDrawerState, context: BrnDrawerContext): BrnDrawerPoint {
-	if (state.kind !== 'swiping') {
+	if (state.kind !== 'swiping' && state.kind !== 'dismissing' && state.kind !== 'dismissed') {
 		return STILL;
 	}
 	const vertical = context.swipeDirection === 'down' || context.swipeDirection === 'up';
@@ -79,4 +79,28 @@ export function brnDrawerSwipeProgress(state: BrnDrawerState, context: BrnDrawer
 	const along = brnDrawerDisplacement(context.swipeDirection, movement.x, movement.y);
 	const base = brnDrawerActiveResolved(state, context)?.offset ?? 0;
 	return Math.min(Math.max((base + along) / size, 0), 1);
+}
+
+export function brnDrawerSwipeDismissed(state: BrnDrawerState): boolean {
+	return state.kind === 'dismissing' || state.kind === 'dismissed';
+}
+
+export function brnDrawerSwipeStrength(state: BrnDrawerState): number {
+	return state.kind === 'dismissing' || state.kind === 'dismissed' ? (state.scalar ?? 1) : 1;
+}
+
+export function brnDrawerSignedSnapPointOffset(state: BrnDrawerState, context: BrnDrawerContext): BrnPx {
+	const offset = brnDrawerSnapPointOffset(state, context);
+	switch (context.swipeDirection) {
+		case 'down': {
+			return offset ?? BRN_DRAWER_ZERO;
+		}
+		case 'up': {
+			return offset === null ? BRN_DRAWER_ZERO : brnDrawerPixels(-offset);
+		}
+		case 'left':
+		case 'right': {
+			return BRN_DRAWER_ZERO;
+		}
+	}
 }

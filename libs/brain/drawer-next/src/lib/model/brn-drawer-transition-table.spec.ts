@@ -34,7 +34,7 @@ function after(state: BrnDrawerState, events: readonly BrnDrawerEvent[], context
 	return events.reduce((current, event) => nextBrnDrawerState(current, event, context).state, state);
 }
 
-type Row = 'resting' | 'pressed' | 'swiping' | 'dismissing' | 'destroyed';
+type Row = 'resting' | 'pressed' | 'swiping' | 'dismissing' | 'dismissed' | 'destroyed';
 
 const rows: Record<Row, (context: BrnDrawerContext) => BrnDrawerState> = {
 	resting,
@@ -58,6 +58,17 @@ const rows: Record<Row, (context: BrnDrawerContext) => BrnDrawerState> = {
 			],
 			context,
 		),
+	dismissed: (context) =>
+		after(
+			resting(context),
+			[
+				{ type: 'swipe-pressed', pointer: pointer(0, 10) },
+				{ type: 'swipe-moved', pointer: pointer(200, 200) },
+				{ type: 'swipe-released', pointer: pointer(200, 210) },
+				{ type: 'swipe-close-answered', accepted: true },
+			],
+			context,
+		),
 	destroyed: (context) => after(resting(context), [{ type: 'destroyed' }], context),
 };
 
@@ -77,6 +88,8 @@ type Column =
 	| 'swipe-close-answered/accepted'
 	| 'swipe-close-answered/rejected'
 	| 'closed'
+	| 'opened'
+	| 'hidden'
 	| 'destroyed';
 
 const columns: Record<Column, BrnDrawerEvent> = {
@@ -98,6 +111,8 @@ const columns: Record<Column, BrnDrawerEvent> = {
 	'swipe-close-answered/accepted': { type: 'swipe-close-answered', accepted: true },
 	'swipe-close-answered/rejected': { type: 'swipe-close-answered', accepted: false },
 	closed: { type: 'closed' },
+	opened: { type: 'opened' },
+	hidden: { type: 'hidden' },
 	destroyed: { type: 'destroyed' },
 };
 
@@ -118,6 +133,8 @@ const table: Record<Row, Record<Column, string>> = {
 		'swipe-close-answered/accepted': 'resting | ',
 		'swipe-close-answered/rejected': 'resting | ',
 		closed: 'resting | emit-snap-point-change',
+		opened: 'resting | ',
+		hidden: 'resting | ',
 		destroyed: 'destroyed | ',
 	},
 	pressed: {
@@ -136,6 +153,8 @@ const table: Record<Row, Record<Column, string>> = {
 		'swipe-close-answered/accepted': 'pressed | ',
 		'swipe-close-answered/rejected': 'pressed | ',
 		closed: 'resting | release-pointer emit-snap-point-change',
+		opened: 'pressed | ',
+		hidden: 'pressed | ',
 		destroyed: 'destroyed | release-pointer',
 	},
 	swiping: {
@@ -154,6 +173,8 @@ const table: Record<Row, Record<Column, string>> = {
 		'swipe-close-answered/accepted': 'swiping | ',
 		'swipe-close-answered/rejected': 'swiping | ',
 		closed: 'resting | release-pointer emit-snap-point-change',
+		opened: 'swiping | ',
+		hidden: 'swiping | ',
 		destroyed: 'destroyed | release-pointer',
 	},
 	dismissing: {
@@ -169,9 +190,31 @@ const table: Record<Row, Record<Column, string>> = {
 		'swipe-released/other-pointer': 'dismissing | ',
 		'swipe-cancelled': 'dismissing | ',
 		'swipe-cancelled/other-pointer': 'dismissing | ',
-		'swipe-close-answered/accepted': 'resting | emit-snap-point-change',
+		'swipe-close-answered/accepted': 'dismissed | emit-snap-point-change',
 		'swipe-close-answered/rejected': 'resting | emit-snap-point-change',
-		closed: 'dismissing | ',
+		closed: 'dismissed | emit-snap-point-change',
+		opened: 'dismissing | ',
+		hidden: 'dismissing | ',
+		destroyed: 'destroyed | ',
+	},
+	dismissed: {
+		measured: 'dismissed | ',
+		'snap-point-input': 'dismissed | ',
+		'snap-points-input': 'dismissed | ',
+		'snap-point-requested': 'dismissed | emit-snap-point-change',
+		'swipe-pressed': 'dismissed | ',
+		'swipe-moved': 'dismissed | ',
+		'swipe-moved/cross-axis': 'dismissed | ',
+		'swipe-moved/other-pointer': 'dismissed | ',
+		'swipe-released': 'dismissed | ',
+		'swipe-released/other-pointer': 'dismissed | ',
+		'swipe-cancelled': 'dismissed | ',
+		'swipe-cancelled/other-pointer': 'dismissed | ',
+		'swipe-close-answered/accepted': 'dismissed | ',
+		'swipe-close-answered/rejected': 'dismissed | ',
+		closed: 'dismissed | ',
+		opened: 'resting | ',
+		hidden: 'resting | ',
 		destroyed: 'destroyed | ',
 	},
 	destroyed: {
@@ -190,6 +233,8 @@ const table: Record<Row, Record<Column, string>> = {
 		'swipe-close-answered/accepted': 'destroyed | ',
 		'swipe-close-answered/rejected': 'destroyed | ',
 		closed: 'destroyed | ',
+		opened: 'destroyed | ',
+		hidden: 'destroyed | ',
 		destroyed: 'destroyed | ',
 	},
 };
@@ -214,7 +259,9 @@ describe('BrnDrawer transition table', () => {
 			[
 				'closed',
 				'destroyed',
+				'hidden',
 				'measured',
+				'opened',
 				'snap-point-input',
 				'snap-point-requested',
 				'snap-points-input',
@@ -229,6 +276,6 @@ describe('BrnDrawer transition table', () => {
 
 	it('lists every state kind as a row', () => {
 		const kinds = new Set((Object.keys(rows) as Row[]).map((row) => rows[row](snapping).kind));
-		expect([...kinds].sort()).toEqual(['destroyed', 'dismissing', 'pressed', 'resting', 'swiping']);
+		expect([...kinds].sort()).toEqual(['destroyed', 'dismissed', 'dismissing', 'pressed', 'resting', 'swiping']);
 	});
 });

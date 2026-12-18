@@ -59,6 +59,8 @@ type Column =
 	| 'swipe-cancelled'
 	| 'swipe-close-answered'
 	| 'closed'
+	| 'opened'
+	| 'hidden'
 	| 'destroyed'
 	| 'snap-change-cancelled'
 	| 'snap-change-cancelled/stale'
@@ -76,6 +78,8 @@ const columns: Record<Column, BrnDrawerProgramEvent> = {
 	'swipe-cancelled': { type: 'swipe-cancelled', pointerId: 1 },
 	'swipe-close-answered': { type: 'swipe-close-answered', accepted: true },
 	closed: { type: 'closed' },
+	opened: { type: 'opened' },
+	hidden: { type: 'hidden' },
 	destroyed: { type: 'destroyed' },
 	'snap-change-cancelled': { type: 'snap-change-cancelled', ask: 1 },
 	'snap-change-cancelled/stale': { type: 'snap-change-cancelled', ask: 7 },
@@ -95,6 +99,8 @@ const table: Record<Row, Record<Column, string>> = {
 		'swipe-cancelled': 'settled resting | ',
 		'swipe-close-answered': 'settled resting | ',
 		closed: 'asking resting | ask-snap-point-change',
+		opened: 'settled resting | ',
+		hidden: 'settled resting | ',
 		destroyed: 'settled destroyed | ',
 		'snap-change-cancelled': 'settled resting | ',
 		'snap-change-cancelled/stale': 'settled resting | ',
@@ -112,6 +118,8 @@ const table: Record<Row, Record<Column, string>> = {
 		'swipe-cancelled': 'settled resting | emit-snap-point-change',
 		'swipe-close-answered': 'settled resting | emit-snap-point-change',
 		closed: 'asking resting | emit-snap-point-change ask-snap-point-change',
+		opened: 'settled resting | emit-snap-point-change',
+		hidden: 'settled resting | emit-snap-point-change',
 		destroyed: 'settled destroyed | emit-snap-point-change',
 		'snap-change-cancelled': 'asking resting | ',
 		'snap-change-cancelled/stale': 'asking resting | ',

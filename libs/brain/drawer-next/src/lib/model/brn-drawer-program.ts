@@ -109,6 +109,8 @@ function settled(
 		case 'swipe-cancelled':
 		case 'swipe-close-answered':
 		case 'closed':
+		case 'opened':
+		case 'hidden':
 		case 'destroyed': {
 			return advance(state.drawer, state.asks, event, context);
 		}
@@ -133,6 +135,8 @@ function asking(state: Asking, event: BrnDrawerProgramEvent, context: BrnDrawerC
 		case 'swipe-cancelled':
 		case 'swipe-close-answered':
 		case 'closed':
+		case 'opened':
+		case 'hidden':
 		case 'destroyed': {
 			return overtaken(state, event, context);
 		}

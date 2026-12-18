@@ -19,6 +19,7 @@ import type { BrnDrawerSnapPoint } from './brn-drawer-snap-points';
 export type Pressed = Extract<BrnDrawerLive, { readonly kind: 'pressed' }>;
 export type Swiping = Extract<BrnDrawerLive, { readonly kind: 'swiping' }>;
 export type Dismissing = Extract<BrnDrawerLive, { readonly kind: 'dismissing' }>;
+export type Dismissed = Extract<BrnDrawerLive, { readonly kind: 'dismissed' }>;
 export type Tracking = Pressed | Swiping;
 
 export function unchanged(state: BrnDrawerState): BrnDrawerStep {
@@ -105,5 +106,19 @@ export function resetOnClose(
 	return {
 		state: rest(live, choose(live.snap, context.defaultSnapPoint, context)),
 		commands: [...release, snapChange(context.defaultSnapPoint, reason)],
+	};
+}
+
+export function dismissedFrom(state: Dismissing, context: BrnDrawerContext): BrnDrawerStep {
+	const listed = context.snapPoints.length > 0;
+	return {
+		state: {
+			kind: 'dismissed',
+			layout: state.layout,
+			snap: listed ? choose(state.snap, context.defaultSnapPoint, context) : state.snap,
+			offset: state.offset,
+			scalar: state.scalar,
+		},
+		commands: listed ? [snapChange(context.defaultSnapPoint, 'swipe')] : [],
 	};
 }

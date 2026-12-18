@@ -34,6 +34,12 @@ export interface BrnDrawerSwipe {
 
 export interface BrnDrawerDismissal {
 	readonly restore: BrnDrawerSnapPoint | null;
+	readonly offset: BrnDrawerPoint;
+	readonly scalar: number | null;
+}
+
+export interface BrnDrawerDismissed {
+	readonly offset: BrnDrawerPoint;
 	readonly scalar: number | null;
 }
 
@@ -41,7 +47,8 @@ export type BrnDrawerPhase =
 	| { readonly kind: 'resting' }
 	| ({ readonly kind: 'pressed' } & BrnDrawerSwipe)
 	| ({ readonly kind: 'swiping' } & BrnDrawerSwipe)
-	| ({ readonly kind: 'dismissing' } & BrnDrawerDismissal);
+	| ({ readonly kind: 'dismissing' } & BrnDrawerDismissal)
+	| ({ readonly kind: 'dismissed' } & BrnDrawerDismissed);
 
 export type BrnDrawerLive = BrnDrawerPhase & BrnDrawerShared;
 
@@ -75,6 +82,8 @@ export type BrnDrawerEvent =
 	| { readonly type: 'swipe-cancelled'; readonly pointerId: number }
 	| { readonly type: 'swipe-close-answered'; readonly accepted: boolean }
 	| { readonly type: 'closed' }
+	| { readonly type: 'opened' }
+	| { readonly type: 'hidden' }
 	| { readonly type: 'destroyed' };
 
 export type BrnDrawerOutsideEvent = never;
