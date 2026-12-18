@@ -24,15 +24,8 @@ export function brnDrawerSwipeSize(layout: BrnDrawerLayout, context: BrnDrawerCo
 		: layout.popupHeight;
 }
 
-export function brnDrawerSelectedSnapPoint(
-	snap: BrnDrawerSnapSelection,
-	context: BrnDrawerContext,
-): BrnDrawerSnapPoint | null {
-	if (snap.kind === 'controlled' || context.snapPoints.length === 0) {
-		return snap.value;
-	}
-	const listed = snap.value !== null && context.snapPoints.some((point) => Object.is(point, snap.value));
-	return listed ? snap.value : context.defaultSnapPoint;
+export function brnDrawerSelectedSnapPoint(snap: BrnDrawerSnapSelection): BrnDrawerSnapPoint | null {
+	return snap.value;
 }
 
 export function brnDrawerResolvedSnapPoints(
@@ -49,7 +42,7 @@ export function brnDrawerActiveResolved(
 	const resolved = brnDrawerResolvedSnapPoints(live.layout, context);
 	return resolved === null
 		? null
-		: brnDrawerActiveSnapPoint(brnDrawerSelectedSnapPoint(live.snap, context), resolved, live.layout);
+		: brnDrawerActiveSnapPoint(brnDrawerSelectedSnapPoint(live.snap), resolved, live.layout);
 }
 
 export function brnDrawerSnapPointOffset(state: BrnDrawerState, context: BrnDrawerContext): BrnPx | null {
