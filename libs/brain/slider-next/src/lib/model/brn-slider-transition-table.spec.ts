@@ -15,10 +15,13 @@ const table: Record<Row, Record<ColumnName, string>> = {
 	live: {
 		'thumb-registered': 'live | accepted | []',
 		'thumb-unregistered': 'live | accepted | []',
+		'label-registered': 'live | accepted | []',
+		'label-unregistered': 'live | ignored | []',
+		'label-clicked': 'live | ignored | []',
 		'thumb-resized': 'live | accepted | []',
 		'control-resized': 'live | accepted | []',
 		'control-pressed':
-			'live/pressed | accepted | [{"type":"focus-thumb","index":1},{"type":"propose-change","cause":"down","origin":"track-press","value":[20,50],"thumbIndex":1,"swapped":false},{"type":"capture-pointer","pointerId":2}]',
+			'live/pressed | accepted | [{"type":"focus-thumb","index":1,"visible":false},{"type":"propose-change","cause":"down","origin":"track-press","value":[20,50],"thumbIndex":1,"swapped":false},{"type":"capture-pointer","pointerId":2}]',
 		'pointer-moved': 'live | ignored | []',
 		'pointer-released': 'live | ignored | []',
 		'pointer-cancelled': 'live | ignored | []',
@@ -28,6 +31,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 			'live | accepted | [{"type":"stop-propagation","cause":"key"},{"type":"refocus-thumb","index":0},{"type":"propose-change","value":[60,60],"cause":"key","origin":"keyboard","thumbIndex":0,"swapped":false},{"type":"prevent-default","cause":"key"}]',
 		'thumb-input-changed':
 			'live | accepted | [{"type":"propose-change","value":[25,60],"cause":"input","origin":"input-change","thumbIndex":0,"swapped":false}]',
+		'thumb-disabled-changed': 'live | ignored | []',
 		'thumb-focused': 'live | accepted | []',
 		'thumb-blurred': 'live | ignored | []',
 		'change-settled': 'live | ignored | []',
@@ -36,6 +40,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 	'live/pressed': {
 		'thumb-registered': 'live/pressed | accepted | []',
 		'thumb-unregistered': 'live/pressed | accepted | []',
+		'label-registered': 'live/pressed | ignored | []',
+		'label-unregistered': 'live/pressed | accepted | []',
+		'label-clicked': 'live/pressed | ignored | []',
 		'thumb-resized': 'live/pressed | accepted | []',
 		'control-resized': 'live/pressed | accepted | []',
 		'control-pressed': 'live/pressed | ignored | []',
@@ -51,6 +58,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 			'live/pressed | accepted | [{"type":"stop-propagation","cause":"key"},{"type":"refocus-thumb","index":0},{"type":"propose-change","value":[60,60],"cause":"key","origin":"keyboard","thumbIndex":0,"swapped":false},{"type":"prevent-default","cause":"key"}]',
 		'thumb-input-changed':
 			'live/pressed | accepted | [{"type":"propose-change","value":[25,60],"cause":"input","origin":"input-change","thumbIndex":0,"swapped":false}]',
+		'thumb-disabled-changed': 'live/pressed | accepted | [{"type":"release-focus"}]',
 		'thumb-focused': 'live/pressed | accepted | []',
 		'thumb-blurred': 'live/pressed | accepted | []',
 		'change-settled': 'live/pressed | accepted | []',
@@ -59,6 +67,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 	destroyed: {
 		'thumb-registered': 'destroyed | ignored | []',
 		'thumb-unregistered': 'destroyed | ignored | []',
+		'label-registered': 'destroyed | ignored | []',
+		'label-unregistered': 'destroyed | ignored | []',
+		'label-clicked': 'destroyed | ignored | []',
 		'thumb-resized': 'destroyed | ignored | []',
 		'control-resized': 'destroyed | ignored | []',
 		'control-pressed': 'destroyed | ignored | []',
@@ -68,6 +79,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'thumb-key-pressed': 'destroyed | ignored | []',
 		'thumb-key-pressed/pointer-focus': 'destroyed | ignored | []',
 		'thumb-input-changed': 'destroyed | ignored | []',
+		'thumb-disabled-changed': 'destroyed | ignored | []',
 		'thumb-focused': 'destroyed | ignored | []',
 		'thumb-blurred': 'destroyed | ignored | []',
 		'change-settled': 'destroyed | ignored | []',

@@ -152,6 +152,16 @@ function live<Cause>(state: Live, event: BrnSliderEvent<Cause>, context: BrnSlid
 		case 'thumb-unregistered': {
 			return unregistered(state, event.id);
 		}
+		case 'label-registered':
+		case 'label-unregistered': {
+			const labelled = event.type === 'label-registered';
+			if (state.labelled === labelled) return brnSliderIgnored(state);
+			return { state: { ...state, labelled }, commands: [], result: BRN_SLIDER_ACCEPTED };
+		}
+		case 'label-clicked': {
+			if (state.thumbs.length !== 1) return brnSliderIgnored(state);
+			return { state, commands: [{ type: 'focus-thumb', index: 0, visible: true }], result: BRN_SLIDER_ACCEPTED };
+		}
 		case 'thumb-input-changed': {
 			return inputChanged(state, event, context);
 		}
@@ -187,6 +197,10 @@ function live<Cause>(state: Live, event: BrnSliderEvent<Cause>, context: BrnSlid
 				commands: [],
 				result: BRN_SLIDER_ACCEPTED,
 			};
+		}
+		case 'thumb-disabled-changed': {
+			if (!event.disabled || state.active !== event.index) return brnSliderIgnored(state);
+			return { state: { ...state, active: null }, commands: [{ type: 'release-focus' }], result: BRN_SLIDER_ACCEPTED };
 		}
 		case 'thumb-blurred': {
 			if (state.active === null) return brnSliderIgnored(state);

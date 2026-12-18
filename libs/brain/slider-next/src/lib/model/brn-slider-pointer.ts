@@ -112,7 +112,7 @@ export function brnSliderPressed<Cause>(
 	const focus: BrnSliderCommand<Cause> =
 		event.focusedThumb === result.thumbIndex
 			? { type: 'prevent-default', cause: event.cause }
-			: { type: 'focus-thumb', index: result.thumbIndex };
+			: { type: 'focus-thumb', index: result.thumbIndex, visible: false };
 	const propose: readonly BrnSliderCommand<Cause>[] =
 		gesture.grabOffset === null
 			? [{ type: 'propose-change', cause: event.cause, origin: 'track-press', ...result }]
@@ -181,7 +181,7 @@ export function brnSliderPointerSettled<Cause>(
 	const applied = { ...gesture, applied: event.value, reason: event.origin };
 	const next: Pressed = event.swapped ? { ...applied, thumbIndex: event.thumbIndex } : applied;
 	const focus: readonly BrnSliderCommand<Cause>[] = event.swapped
-		? [{ type: 'focus-thumb', index: event.thumbIndex }]
+		? [{ type: 'focus-thumb', index: event.thumbIndex, visible: false }]
 		: [];
 	return { state: { ...state, gesture: next }, commands: focus, result: BRN_SLIDER_ACCEPTED };
 }

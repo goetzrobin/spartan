@@ -63,12 +63,16 @@ export function brnRunSliderCommand(command: BrnSliderCommand<Event>, context: B
 		}
 		case 'focus-thumb': {
 			const id = context.inputId(command.index);
-			if (id !== null) context.lookup(id)?.focus(POINTER_FOCUS);
+			if (id !== null) context.lookup(id)?.focus(command.visible ? KEYBOARD_FOCUS : POINTER_FOCUS);
 			return;
 		}
 		case 'refocus-thumb': {
 			const id = context.inputId(command.index);
 			refocus(id === null ? null : context.lookup(id));
+			return;
+		}
+		case 'release-focus': {
+			context.control.focusLost();
 			return;
 		}
 		case 'prevent-default': {

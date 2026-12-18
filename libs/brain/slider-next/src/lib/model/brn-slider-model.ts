@@ -30,6 +30,7 @@ export type BrnSliderState =
 			readonly kind: 'live';
 			readonly thumbs: readonly BrnSliderThumbEntry[];
 			readonly controlSize: BrnPx | null;
+			readonly labelled: boolean;
 			readonly active: number | null;
 			readonly lastUsed: number | null;
 			readonly gesture: BrnSliderGesture;
@@ -54,6 +55,9 @@ export interface BrnSliderPressedThumb {
 export type BrnSliderEvent<Cause> =
 	| { readonly type: 'thumb-registered'; readonly id: string; readonly position: number }
 	| { readonly type: 'thumb-unregistered'; readonly id: string }
+	| { readonly type: 'label-registered' }
+	| { readonly type: 'label-unregistered' }
+	| { readonly type: 'label-clicked' }
 	| { readonly type: 'thumb-resized'; readonly id: string; readonly size: BrnPx }
 	| { readonly type: 'control-resized'; readonly size: BrnPx }
 	| {
@@ -89,6 +93,7 @@ export type BrnSliderEvent<Cause> =
 			readonly focusVisible: boolean;
 	  }
 	| { readonly type: 'thumb-input-changed'; readonly cause: Cause; readonly index: number; readonly value: number }
+	| { readonly type: 'thumb-disabled-changed'; readonly index: number; readonly disabled: boolean }
 	| { readonly type: 'thumb-focused'; readonly index: number }
 	| { readonly type: 'thumb-blurred'; readonly index: number }
 	| {
@@ -119,8 +124,9 @@ export type BrnSliderCommand<Cause> =
 			readonly cause: Cause;
 			readonly origin: BrnSliderChangeOrigin;
 	  }
-	| { readonly type: 'focus-thumb'; readonly index: number }
+	| { readonly type: 'focus-thumb'; readonly index: number; readonly visible: boolean }
 	| { readonly type: 'refocus-thumb'; readonly index: number }
+	| { readonly type: 'release-focus' }
 	| { readonly type: 'prevent-default'; readonly cause: Cause }
 	| { readonly type: 'stop-propagation'; readonly cause: Cause }
 	| { readonly type: 'capture-pointer'; readonly pointerId: number }
@@ -158,6 +164,7 @@ export const BRN_SLIDER_INITIAL: BrnSliderState = {
 	kind: 'live',
 	thumbs: [],
 	controlSize: null,
+	labelled: false,
 	active: null,
 	lastUsed: null,
 	gesture: BRN_SLIDER_IDLE,

@@ -1,6 +1,7 @@
 export * from './lib/brn-slider-config';
 export * from './lib/brn-slider-control';
 export * from './lib/brn-slider-indicator';
+export * from './lib/brn-slider-label';
 export * from './lib/brn-slider-root';
 export * from './lib/brn-slider-runner';
 export * from './lib/brn-slider-thumb';
@@ -15,6 +16,7 @@ export * from './lib/model/brn-slider-views';
 
 import { BrnSliderControl } from './lib/brn-slider-control';
 import { BrnSliderIndicator } from './lib/brn-slider-indicator';
+import { BrnSliderLabel } from './lib/brn-slider-label';
 import { BrnSliderRoot } from './lib/brn-slider-root';
 import { BrnSliderThumb } from './lib/brn-slider-thumb';
 import { BrnSliderTrack } from './lib/brn-slider-track';
@@ -22,6 +24,7 @@ import { BrnSliderValue } from './lib/brn-slider-value';
 
 export const BrnSliderImports = [
 	BrnSliderRoot,
+	BrnSliderLabel,
 	BrnSliderControl,
 	BrnSliderTrack,
 	BrnSliderIndicator,

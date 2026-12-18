@@ -13,6 +13,7 @@ import {
 } from '@angular/core';
 import {
 	BRN_TEXT_DIRECTION,
+	BrnIds,
 	brnOptional,
 	type BrnOrientation,
 	brnProgram,
@@ -21,9 +22,13 @@ import {
 	type BrnUnset,
 } from '@spartan-ng/brain/core';
 import {
+	BRN_FORM_CONTROL_MEMBERS,
 	BrnFormControl,
+	type BrnFormControlMemberInput,
+	type BrnFormControlMembers,
+	brnFormControlMemberTarget,
 	type BrnFormControlOptions,
-	brnLabelledBy,
+	brnMergeDescribedBy,
 	provideBrnFormControl,
 } from '@spartan-ng/brain/form-control-next';
 import { brnFormatLocaleOf, type BrnLocale } from '@spartan-ng/brain/progress-next';
@@ -65,7 +70,7 @@ export const BRN_SLIDER_CONTROL_OPTIONS: BrnFormControlOptions<BrnSliderNumericV
 };
 
 const INPUT_SUFFIX = '-input';
-const ROOT_SUFFIX = '-root';
+const LABEL_SUFFIX = '-label';
 const CONTROL_MARK = 'data-brn-slider-control';
 
 function optionalNumber(raw: unknown): number | undefined {
@@ -78,11 +83,12 @@ function optionalNumber(raw: unknown): number | undefined {
 	providers: [
 		provideBrnFormControl(BRN_SLIDER_CONTROL_OPTIONS),
 		{ provide: BRN_SLIDER, useExisting: forwardRef(() => BrnSliderRoot) },
+		{ provide: BRN_FORM_CONTROL_MEMBERS, useExisting: forwardRef(() => BrnSliderRoot) },
 	],
 	hostDirectives: [
 		{
 			directive: BrnFormControl,
-			inputs: ['value', 'defaultValue', 'disabled', 'id', 'name', 'form'],
+			inputs: ['value', 'defaultValue', 'disabled', 'name', 'form'],
 			outputs: ['valueChange', 'valueChangeDetails', 'touched'],
 		},
 	],
@@ -92,6 +98,7 @@ function optionalNumber(raw: unknown): number | undefined {
 		'[attr.name]': 'null',
 		'[attr.disabled]': 'null',
 		'[attr.aria-labelledby]': 'labelledBy()',
+		'[attr.aria-describedby]': 'describedBy()',
 		'[attr.data-orientation]': 'marks().orientation',
 		'[attr.data-disabled]': 'marks().disabled',
 		'[attr.data-dragging]': 'marks().dragging',
@@ -103,12 +110,14 @@ function optionalNumber(raw: unknown): number | undefined {
 		'[attr.data-invalid]': 'marks().invalid',
 	},
 })
-export class BrnSliderRoot implements BrnSliderRef {
+export class BrnSliderRoot implements BrnSliderRef, BrnFormControlMembers {
 	private readonly _control = inject<BrnFormControl<BrnSliderNumericValue | null>>(BrnFormControl, { self: true });
 	private readonly _providedDirection = inject(BRN_TEXT_DIRECTION, { optional: true });
 	private readonly _server = isPlatformServer(inject(PLATFORM_ID));
+	private readonly _generatedId = inject(BrnIds).next('brn-slider-root-');
 	public readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 
+	public readonly id = input<string | undefined, BrnUnset<string>>(undefined, { transform: brnOptional });
 	public readonly min = input<number | undefined, unknown>(undefined, { transform: optionalNumber });
 	public readonly max = input<number | undefined, unknown>(undefined, { transform: optionalNumber });
 	public readonly stepInput = input<number | undefined, unknown>(undefined, {
@@ -139,6 +148,10 @@ export class BrnSliderRoot implements BrnSliderRef {
 	public readonly locale = input<BrnLocale | undefined, BrnUnset<BrnLocale>>(undefined, { transform: brnOptional });
 	public readonly ariaLabelledby = input<string | undefined, BrnUnset<string>>(undefined, {
 		alias: 'aria-labelledby',
+		transform: brnOptional,
+	});
+	public readonly ariaDescribedby = input<string | undefined, BrnUnset<string>>(undefined, {
+		alias: 'aria-describedby',
 		transform: brnOptional,
 	});
 
@@ -194,10 +207,16 @@ export class BrnSliderRoot implements BrnSliderRef {
 	public readonly required = this._control.required;
 	public readonly invalid = this._control.invalid;
 	public readonly controlId = this._control.controlId;
-	public readonly rootId = computed(() => `${this.controlId()}${ROOT_SUFFIX}`);
+	public readonly rootId = computed(() => this.id() ?? this._generatedId);
+	public readonly labelId = computed(() => `${this.rootId()}${LABEL_SUFFIX}`);
 	public readonly values = computed(() => brnSliderValuesOf(this.value(), this.settings.min(), this.settings.max()));
-	public readonly labelledBy = computed(() =>
-		brnLabelledBy(null, this.ariaLabelledby() ?? null, this._control.labelId()),
+	public readonly labelledBy = computed(() => {
+		const state = this.state();
+		const own = state.kind === 'live' && state.labelled ? this.labelId() : null;
+		return this.ariaLabelledby() ?? this._control.labelId() ?? own;
+	});
+	public readonly describedBy = computed(() =>
+		brnMergeDescribedBy(this.ariaDescribedby() ?? null, this._control.fieldDescribedBy()),
 	);
 	public readonly inputIds = computed(() => {
 		const state = this.state();
@@ -266,6 +285,21 @@ export class BrnSliderRoot implements BrnSliderRef {
 			const input = this._lookup(ids[index] ?? '');
 			return { thumb: this._lookup(thumb.id), input: input instanceof HTMLInputElement ? input : null };
 		});
+	}
+
+	public memberInputs(): readonly BrnFormControlMemberInput[] {
+		return this.thumbElements().flatMap(({ input }, index) =>
+			input === null ? [] : [{ key: String(index), input, target: input }],
+		);
+	}
+
+	public formValue(): unknown {
+		const [value, values] = untracked(() => [this.value(), this.values()] as const);
+		return value !== null && typeof value !== 'number' ? values : (values[0] ?? null);
+	}
+
+	public focusTarget(form: HTMLFormElement | null): HTMLElement | null {
+		return brnFormControlMemberTarget(this.memberInputs(), form);
 	}
 
 	private _renderDirection(): BrnTextDirection {

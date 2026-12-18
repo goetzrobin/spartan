@@ -23,11 +23,20 @@ const thumbs = [
 ];
 
 export const BRN_SLIDER_TABLE_STARTS = {
-	live: { kind: 'live', thumbs, controlSize: px(100), active: null, lastUsed: null, gesture: { kind: 'idle' } },
+	live: {
+		kind: 'live',
+		thumbs,
+		controlSize: px(100),
+		labelled: false,
+		active: null,
+		lastUsed: null,
+		gesture: { kind: 'idle' },
+	},
 	'live/pressed': {
 		kind: 'live',
 		thumbs,
 		controlSize: px(100),
+		labelled: true,
 		active: 0,
 		lastUsed: 0,
 		gesture: {
@@ -51,6 +60,9 @@ const edges = { low: px(0), high: px(100) };
 export const BRN_SLIDER_TABLE_COLUMNS = {
 	'thumb-registered': { type: 'thumb-registered', id: 'c', position: 1 },
 	'thumb-unregistered': { type: 'thumb-unregistered', id: 'b' },
+	'label-registered': { type: 'label-registered' },
+	'label-unregistered': { type: 'label-unregistered' },
+	'label-clicked': { type: 'label-clicked' },
 	'thumb-resized': { type: 'thumb-resized', id: 'a', size: px(12) },
 	'control-resized': { type: 'control-resized', size: px(120) },
 	'control-pressed': {
@@ -91,6 +103,7 @@ export const BRN_SLIDER_TABLE_COLUMNS = {
 		focusVisible: false,
 	},
 	'thumb-input-changed': { type: 'thumb-input-changed', cause: 'input', index: 0, value: 25 },
+	'thumb-disabled-changed': { type: 'thumb-disabled-changed', index: 0, disabled: true },
 	'thumb-focused': { type: 'thumb-focused', index: 1 },
 	'thumb-blurred': { type: 'thumb-blurred', index: 0 },
 	'change-settled': {

@@ -8,7 +8,9 @@ import {
 	ElementRef,
 	inject,
 	input,
+	type OnChanges,
 	type OnInit,
+	type SimpleChanges,
 	untracked,
 	viewChild,
 } from '@angular/core';
@@ -71,7 +73,7 @@ const NO_INDEX = -1;
 		/>
 	`,
 })
-export class BrnSliderThumb implements OnInit {
+export class BrnSliderThumb implements OnInit, OnChanges {
 	protected readonly _slider = injectBrnSlider('BrnSliderThumb');
 	private readonly _element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 	private readonly _destroyRef = inject(DestroyRef);
@@ -154,6 +156,11 @@ export class BrnSliderThumb implements OnInit {
 			position: brnSliderThumbPosition(this._slider.element, this._element),
 		});
 		this._destroyRef.onDestroy(() => this._slider.send({ type: 'thumb-unregistered', id }));
+	}
+
+	ngOnChanges(changes: SimpleChanges<BrnSliderThumb>): void {
+		if (changes.disabledInput === undefined || changes.disabledInput.firstChange) return;
+		this._slider.send({ type: 'thumb-disabled-changed', index: untracked(this.index), disabled: this.disabledInput() });
 	}
 
 	protected _keyPressed(event: KeyboardEvent): void {

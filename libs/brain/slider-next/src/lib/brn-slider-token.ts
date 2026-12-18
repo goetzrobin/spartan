@@ -28,6 +28,7 @@ export interface BrnSliderRef {
 	readonly required: Signal<boolean>;
 	readonly invalid: Signal<boolean>;
 	readonly labelledBy: Signal<string | null>;
+	readonly labelId: Signal<string>;
 	readonly controlId: Signal<string>;
 	readonly marks: Signal<BrnSliderMarks>;
 	readonly layout: Signal<BrnSliderLayout>;
