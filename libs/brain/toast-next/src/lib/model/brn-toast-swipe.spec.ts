@@ -38,15 +38,15 @@ describe('BrnToast swipe', () => {
 		expect(describeSwipe(run([press(), { type: 'pointer-cancelled', pointerId: 1 }]).state)).toBe('idle');
 	});
 
-	it('keeps the movement and direction of a dismissal until the toast restarts', () => {
+	it('keeps the movement and direction of a dismissal until a new press starts tracking', () => {
 		const dismissed = run([press(), move(0, 1, 0, 1), move(61, 1, 61, 0), release()]);
 		expect([brnToastSwipeDirection(dismissed.state), brnToastSwipeMovement(dismissed.state)]).toEqual([
 			'right',
 			{ x: 61, y: 0 },
 		]);
 		expect(brnToastSwipeTransform(dismissed.state)).toBe(null);
-		const restarted = run([press(), move(0, 1, 0, 1), move(61, 1, 61, 0), release(), { type: 'toast-restarted' }]);
-		expect(describeSwipe(restarted.state)).toBe('idle');
+		const pressedAgain = run([press(), move(0, 1, 0, 1), move(61, 1, 61, 0), release(), press(0, 0, 4)]);
+		expect(describeSwipe(pressedAgain.state)).toBe('tracking#4:pressed:0,0:-');
 	});
 
 	it('translates the toast by the drag while it tracks', () => {

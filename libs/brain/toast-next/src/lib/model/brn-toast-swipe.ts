@@ -1,9 +1,8 @@
-import type { BrnActivationDirection } from '@spartan-ng/brain/core';
+import type { BrnActivationDirection, BrnOrientation } from '@spartan-ng/brain/core';
 import {
 	BRN_TOAST_MIN_DRAG,
 	BRN_TOAST_SWIPE_THRESHOLD,
 	type BrnToastPoint,
-	type BrnToastSwipeAxis,
 	brnToastCancelBaseline,
 	brnToastCancelsReverse,
 	brnToastCandidate,
@@ -28,7 +27,7 @@ export interface BrnToastSwipeTracking {
 	readonly baseline: BrnToastPoint;
 	readonly initial: BrnToastTransform;
 	readonly drag: BrnToastPoint;
-	readonly locked: BrnToastSwipeAxis | null;
+	readonly locked: BrnOrientation | null;
 	readonly intended: BrnActivationDirection | null;
 	readonly maxDisplacement: number;
 	readonly cancelled: boolean;
@@ -54,8 +53,7 @@ export type BrnToastSwipeEvent =
 			readonly movement: BrnToastPoint;
 	  }
 	| { readonly type: 'pointer-released'; readonly pointerId: number }
-	| { readonly type: 'pointer-cancelled'; readonly pointerId: number }
-	| { readonly type: 'toast-restarted' };
+	| { readonly type: 'pointer-cancelled'; readonly pointerId: number };
 
 export type BrnToastSwipeOutsideEvent = never;
 
@@ -101,7 +99,7 @@ function aimed(
 	directions: readonly BrnActivationDirection[],
 	delta: BrnToastPoint,
 	cancelDelta: BrnToastPoint,
-	locked: BrnToastSwipeAxis | null,
+	locked: BrnOrientation | null,
 ): Pick<BrnToastSwipeTracking, 'intended' | 'maxDisplacement' | 'cancelled' | 'direction'> {
 	const kept = {
 		intended: tracking.intended,
@@ -138,7 +136,7 @@ function moved(
 	const horizontal = directions.includes('left') || directions.includes('right');
 	const vertical = directions.includes('up') || directions.includes('down');
 	const becomesReal = tracking.phase !== 'swiping' && Math.hypot(delta.x, delta.y) >= BRN_TOAST_MIN_DRAG;
-	const axis: BrnToastSwipeAxis = Math.abs(delta.x) > Math.abs(delta.y) ? 'horizontal' : 'vertical';
+	const axis: BrnOrientation = Math.abs(delta.x) > Math.abs(delta.y) ? 'horizontal' : 'vertical';
 	const locked = becomesReal && horizontal && vertical ? axis : tracking.locked;
 	const damped = brnToastDamped(delta.x, delta.y, directions);
 	const origin = tracking.initial.origin;
@@ -189,9 +187,6 @@ function tracked(
 		case 'pointer-cancelled': {
 			return event.pointerId === tracking.pointerId ? unchanged(BRN_TOAST_SWIPE_IDLE) : unchanged(tracking);
 		}
-		case 'toast-restarted': {
-			return unchanged(BRN_TOAST_SWIPE_IDLE);
-		}
 	}
 }
 
@@ -204,11 +199,9 @@ export function brnToastSwipeUpdate(
 		case 'tracking': {
 			return tracked(state, event, context);
 		}
-		case 'idle': {
-			return event.type === 'pointer-pressed' ? pressed(event) : unchanged(state);
-		}
+		case 'idle':
 		case 'dismissed': {
-			return event.type === 'toast-restarted' ? unchanged(BRN_TOAST_SWIPE_IDLE) : unchanged(state);
+			return event.type === 'pointer-pressed' ? pressed(event) : unchanged(state);
 		}
 	}
 }

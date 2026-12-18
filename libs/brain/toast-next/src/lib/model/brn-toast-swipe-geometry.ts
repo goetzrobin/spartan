@@ -1,12 +1,10 @@
-import type { BrnActivationDirection, BrnPx } from '@spartan-ng/brain/core';
+import type { BrnActivationDirection, BrnOrientation, BrnPx } from '@spartan-ng/brain/core';
 import { brnToastPx } from './brn-toast-units';
 
 export interface BrnToastPoint {
 	readonly x: BrnPx;
 	readonly y: BrnPx;
 }
-
-export type BrnToastSwipeAxis = 'horizontal' | 'vertical';
 
 export const BRN_TOAST_SWIPE_THRESHOLD = 40;
 export const BRN_TOAST_MIN_DRAG = 1;
@@ -72,7 +70,7 @@ export function brnToastDismissDirection(
 }
 
 export function brnToastCandidate(
-	locked: BrnToastSwipeAxis | null,
+	locked: BrnOrientation | null,
 	dx: number,
 	dy: number,
 ): BrnActivationDirection | null {

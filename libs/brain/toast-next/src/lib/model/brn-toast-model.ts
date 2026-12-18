@@ -4,7 +4,7 @@ export type BrnToastPriority = 'low' | 'high';
 
 export type BrnToastCallback = () => void;
 
-export interface BrnToastContent<Data> {
+export interface BrnToastDetails<Data> {
 	readonly title: string | null;
 	readonly description: string | null;
 	readonly type: string | null;
@@ -15,9 +15,9 @@ export interface BrnToastContent<Data> {
 	readonly onRemove: BrnToastCallback | null;
 }
 
-export type BrnToastChanges<Data> = Readonly<Partial<BrnToastContent<Data>>>;
+export type BrnToastChanges<Data> = Readonly<Partial<BrnToastDetails<Data>>>;
 
-export type BrnToastUpdateChanges<Data> = Readonly<Partial<Omit<BrnToastContent<Data>, 'timeout'>>>;
+export type BrnToastUpdateChanges<Data> = Readonly<Partial<Omit<BrnToastDetails<Data>, 'timeout'>>>;
 
 export type BrnToastTimeoutChange =
 	{ readonly kind: 'kept' } | { readonly kind: 'set'; readonly timeout: BrnMs | null };
@@ -38,7 +38,7 @@ export type BrnToastPhase = 'open' | BrnTransitionPhase;
 
 export interface BrnToastEntry<Data> {
 	readonly id: string;
-	readonly content: BrnToastContent<Data>;
+	readonly content: BrnToastDetails<Data>;
 	readonly phase: BrnToastPhase;
 	readonly height: BrnPx;
 	readonly updateKey: number;
@@ -126,7 +126,7 @@ export function brnInitialToastState<Data>(windowFocused: boolean): BrnToastStat
 	return { kind: 'live', toasts: [], pointer: 'outside', focus: 'outside', windowFocused, nextTimer: 1 };
 }
 
-export function brnToastContent<Data>(changes: BrnToastChanges<Data>): BrnToastContent<Data> {
+export function brnToastDetails<Data>(changes: BrnToastChanges<Data>): BrnToastDetails<Data> {
 	return {
 		title: null,
 		description: null,

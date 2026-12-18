@@ -18,7 +18,6 @@ const columns = {
 	'pointer-released/other': release(9),
 	'pointer-cancelled': { type: 'pointer-cancelled', pointerId: 1 },
 	'pointer-cancelled/other': { type: 'pointer-cancelled', pointerId: 9 },
-	'toast-restarted': { type: 'toast-restarted' },
 } satisfies Record<string, BrnToastSwipeEvent>;
 
 type Row = keyof typeof rows;
@@ -33,7 +32,6 @@ const table: Record<Row, Record<Column, string>> = {
 		'pointer-released/other': 'idle | []',
 		'pointer-cancelled': 'idle | []',
 		'pointer-cancelled/other': 'idle | []',
-		'toast-restarted': 'idle | []',
 	},
 	pressed: {
 		'pointer-pressed': 'tracking#3:pressed:0,0:- | []',
@@ -43,7 +41,6 @@ const table: Record<Row, Record<Column, string>> = {
 		'pointer-released/other': 'tracking#1:pressed:0,0:- | []',
 		'pointer-cancelled': 'idle | []',
 		'pointer-cancelled/other': 'tracking#1:pressed:0,0:- | []',
-		'toast-restarted': 'idle | []',
 	},
 	swiping: {
 		'pointer-pressed': 'tracking#3:pressed:0,0:- | []',
@@ -53,7 +50,6 @@ const table: Record<Row, Record<Column, string>> = {
 		'pointer-released/other': 'tracking#1:swiping:0,49:down | []',
 		'pointer-cancelled': 'idle | []',
 		'pointer-cancelled/other': 'tracking#1:swiping:0,49:down | []',
-		'toast-restarted': 'idle | []',
 	},
 	cancelled: {
 		'pointer-pressed': 'tracking#3:pressed:0,0:- | []',
@@ -63,17 +59,15 @@ const table: Record<Row, Record<Column, string>> = {
 		'pointer-released/other': 'tracking#1:swiping:0,37:down:cancelled | []',
 		'pointer-cancelled': 'idle | []',
 		'pointer-cancelled/other': 'tracking#1:swiping:0,37:down:cancelled | []',
-		'toast-restarted': 'idle | []',
 	},
 	dismissed: {
-		'pointer-pressed': 'dismissed:down:0,49 | []',
+		'pointer-pressed': 'tracking#3:pressed:0,0:- | []',
 		'pointer-moved': 'dismissed:down:0,49 | []',
 		'pointer-moved/other': 'dismissed:down:0,49 | []',
 		'pointer-released': 'dismissed:down:0,49 | []',
 		'pointer-released/other': 'dismissed:down:0,49 | []',
 		'pointer-cancelled': 'dismissed:down:0,49 | []',
 		'pointer-cancelled/other': 'dismissed:down:0,49 | []',
-		'toast-restarted': 'idle | []',
 	},
 };
 
@@ -89,7 +83,6 @@ describe('BrnToast swipe transition table', () => {
 			'pointer-moved',
 			'pointer-pressed',
 			'pointer-released',
-			'toast-restarted',
 		]);
 	});
 

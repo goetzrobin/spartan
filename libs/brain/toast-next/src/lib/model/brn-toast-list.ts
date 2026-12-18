@@ -1,7 +1,7 @@
 import type { BrnMs } from '@spartan-ng/brain/core';
 import { brnToastLifecycle } from './brn-toast-lifecycle';
 import type { BrnToastChanges, BrnToastCommand, BrnToastContext, BrnToastEntry, BrnToastLive } from './brn-toast-model';
-import { brnToastContent } from './brn-toast-model';
+import { brnToastDetails } from './brn-toast-model';
 import { type BrnToastTimerCause, brnToastTimerPlan } from './brn-toast-timer-plan';
 import {
 	type BrnToastDraft,
@@ -102,7 +102,7 @@ export function brnToastAdded<Data>(
 	const base = existing === null ? draft : (brnToastRemoved(draft, id, false) ?? draft);
 	const entry: BrnToastEntry<Data> = {
 		id,
-		content: brnToastContent(changes),
+		content: brnToastDetails(changes),
 		phase: 'starting',
 		height: brnToastPx(0),
 		updateKey: 0,
