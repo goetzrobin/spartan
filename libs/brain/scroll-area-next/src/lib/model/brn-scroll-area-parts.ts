@@ -18,24 +18,30 @@ export function brnScrollAreaPartAttached<Part, Source>(
 	state: BrnScrollAreaLive<Part>,
 	name: BrnScrollAreaPartName,
 	part: Part,
-	animationsDelay: BrnMs,
 ): BrnScrollAreaLiveStep<Part, Source> {
 	switch (name) {
 		case 'viewport': {
-			const step = withParts<Part, Source>(state, { ...state.parts, viewport: part });
-			return {
-				state: step.state,
-				commands: [
-					...step.commands,
-					{ type: 'probe-hover', viewport: part },
-					{ type: 'start-timer', wait: { kind: 'animations-delay', viewport: part }, delay: animationsDelay },
-				],
-			};
+			return withParts(state, { ...state.parts, viewport: part });
 		}
 		case 'corner': {
 			return withParts(state, { ...state.parts, corner: part });
 		}
 	}
+}
+
+export function brnScrollAreaViewportMounted<Part, Source>(
+	state: BrnScrollAreaLive<Part>,
+	viewport: Part,
+	animationsDelay: BrnMs,
+): BrnScrollAreaLiveStep<Part, Source> {
+	if (state.parts.viewport !== viewport) return brnScrollAreaUnchanged(state);
+	return {
+		state,
+		commands: [
+			{ type: 'probe-hover', viewport },
+			{ type: 'start-timer', wait: { kind: 'animations-delay', viewport }, delay: animationsDelay },
+		],
+	};
 }
 
 export function brnScrollAreaPartDetached<Part, Source>(

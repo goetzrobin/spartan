@@ -1,4 +1,5 @@
 import {
+	afterNextRender,
 	computed,
 	DestroyRef,
 	Directive,
@@ -74,6 +75,11 @@ export class BrnScrollAreaViewport implements OnInit {
 	});
 
 	constructor() {
+		afterNextRender({
+			mixedReadWrite: () => {
+				this._root.send({ type: 'viewport-mounted', viewport: this.element });
+			},
+		});
 		brnObserveScrollAreaResize(
 			this.element,
 			(stop) => this._destroyRef.onDestroy(stop),
