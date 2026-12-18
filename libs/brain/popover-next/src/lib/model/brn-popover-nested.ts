@@ -1,7 +1,13 @@
-import { requestClose } from './brn-popover-close-request';
+import { requestClose, requestCloseFor } from './brn-popover-close-request';
 import type { BrnBubbledEvent } from './brn-popover-command';
-import type { BrnPopoverContext, BrnPopoverEvent, BrnPopoverState, BrnPopoverStep } from './brn-popover-model';
-import { anchorTrigger, ownerTrigger } from './brn-popover-owner';
+import type {
+	BrnPopoverCommand,
+	BrnPopoverContext,
+	BrnPopoverEvent,
+	BrnPopoverState,
+	BrnPopoverStep,
+} from './brn-popover-model';
+import { BRN_BY_REQUEST, anchorTrigger, ownerTrigger } from './brn-popover-owner';
 import { releaseWhileOpen } from './brn-popover-release';
 import { unchanged } from './brn-popover-steps';
 
@@ -32,8 +38,22 @@ function popupTabWhileOpen(state: OpenState, backward: boolean, context: BrnPopo
 	if (context.bubbles.popupTab) {
 		return { state, commands: [{ type: 'bubble', event: { type: 'popup-tab', backward } }], request: null };
 	}
-	const forward = !backward && ownerTrigger(state.owner) !== null;
-	return requestClose(state, 'focus-out', forward ? 'after-trigger' : 'trigger', context);
+	const trigger = ownerTrigger(state.owner);
+	if (!backward && trigger !== null) return requestClose(state, 'focus-out', 'after-trigger', context);
+	const focus: BrnPopoverCommand = {
+		type: 'focus',
+		target: 'trigger',
+		when: 'always',
+		trigger,
+		source: { kind: 'tab' },
+	};
+	const step = requestCloseFor(
+		state,
+		{ reason: 'focus-out', focus: null, cause: 'dismissed', by: BRN_BY_REQUEST },
+		context,
+		{ state, commands: [focus] },
+	);
+	return { ...step, commands: [...step.commands, focus] };
 }
 
 function unhighlightedWhileOpen(

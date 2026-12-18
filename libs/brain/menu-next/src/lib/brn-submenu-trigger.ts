@@ -17,6 +17,7 @@ import {
 	BrnPopoverTriggerCell,
 	type BrnPressAction,
 	type BrnTriggerPress,
+	brnDecisionOpens,
 	brnMilliseconds,
 	brnMsInput,
 	brnPressInput,
@@ -53,6 +54,9 @@ function submenuTriggerKind(): BrnMenuItemKind {
 		rested: () => {
 			injector.get(BrnSubmenuTrigger).pointerRested();
 		},
+		unhighlighted: () => {
+			injector.get(BrnSubmenuTrigger).highlightLost();
+		},
 	};
 }
 
@@ -75,7 +79,6 @@ function submenuTriggerKind(): BrnMenuItemKind {
 		'(pointerleave)': 'onPointerLeave($event)',
 		'(click)': 'onClick($event)',
 		'(keydown)': 'onKeyDown($event)',
-		'(document:focusin)': 'onDocumentFocusIn($event)',
 	},
 })
 export class BrnSubmenuTrigger implements OnChanges, OnInit, OnDestroy {
@@ -105,6 +108,11 @@ export class BrnSubmenuTrigger implements OnChanges, OnInit, OnDestroy {
 		return state.kind === 'open' && state.owner.kind === 'trigger' && state.owner.gesture.kind !== 'hover';
 	});
 
+	private readonly _programOpened = computed(() => {
+		const state = this._popover.api.state();
+		return state.kind === 'open' && state.owner.kind !== 'trigger';
+	});
+
 	ngOnChanges(changes: SimpleChanges<BrnSubmenuTrigger>): void {
 		if (changes.id === undefined || changes.id.firstChange) return;
 		this._cell.rename(toBrnTriggerId(this.id() ?? this._generatedId));
@@ -116,6 +124,12 @@ export class BrnSubmenuTrigger implements OnChanges, OnInit, OnDestroy {
 
 	ngOnDestroy(): void {
 		this._cell.unregister();
+	}
+
+	public highlightLost(): void {
+		const trigger = this._cell.id();
+		if (trigger === null || this._programOpened()) return;
+		this._popover.send({ type: 'trigger-unhighlighted', trigger, closeDelay: this.closeDelay() });
 	}
 
 	public pointerRested(): void {
@@ -131,7 +145,7 @@ export class BrnSubmenuTrigger implements OnChanges, OnInit, OnDestroy {
 	protected onPointerEnter(event: PointerEvent): void {
 		if (event.pointerType === 'touch') return;
 		const moved = this._parent.send({
-			type: 'pointer-moved',
+			type: 'pointer-entered',
 			point: { x: event.clientX, y: event.clientY },
 			item: this._item.ref,
 		});
@@ -148,7 +162,7 @@ export class BrnSubmenuTrigger implements OnChanges, OnInit, OnDestroy {
 			return;
 		}
 		this._parent.send({
-			type: 'grace-started',
+			type: 'trigger-pointer-left',
 			exit: { x: event.clientX, y: event.clientY },
 			from: this._element.getBoundingClientRect(),
 			to: this._submenu.content()?.getBoundingClientRect() ?? null,
@@ -186,14 +200,6 @@ export class BrnSubmenuTrigger implements OnChanges, OnInit, OnDestroy {
 		this._openWithKeyboard('list-navigation', event);
 	}
 
-	protected onDocumentFocusIn(event: FocusEvent): void {
-		const trigger = this._cell.id();
-		const focused = this._parent.itemAt(event.target);
-		if (trigger === null || focused === null || focused === this._item.ref) return;
-		if (!this._parent.highlightMoved()) return;
-		this._popover.send({ type: 'trigger-unhighlighted', trigger, closeDelay: this.closeDelay() });
-	}
-
 	private _openWithKeyboard(action: BrnPressAction, cause: Event): void {
 		const trigger = this._cell.id();
 		if (trigger === null || this._item.isDisabled()) return;
@@ -201,8 +207,9 @@ export class BrnSubmenuTrigger implements OnChanges, OnInit, OnDestroy {
 			this._submenu.send({ type: 'key-moved', move: 'first', entries: this._submenu.entries() });
 			return;
 		}
+		const before = this._popover.api.state();
 		const decision = this._popover.send({ type: 'trigger-press', trigger, input: 'keyboard', action }, cause);
-		if (decision.kind !== 'granted' || !decision.change.open) return;
+		if (!brnDecisionOpens(before, decision)) return;
 		this._submenu.send({ type: 'opening', highlight: 'first', direction: brnTextDirectionOf(this._element) });
 	}
 }
