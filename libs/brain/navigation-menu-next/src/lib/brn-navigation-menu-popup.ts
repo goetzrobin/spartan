@@ -29,7 +29,13 @@ import { brnNavigationMenuContentKey, brnNavigationMenuTarget } from './model/br
 	selector: '[brnNavigationMenuPortal]',
 	exportAs: 'brnNavigationMenuPortal',
 	hostDirectives: [
-		{ directive: BrnPopoverPortal, inputs: ['brnPopoverPortalContext: brnNavigationMenuPortalContext'] },
+		{
+			directive: BrnPopoverPortal,
+			inputs: [
+				'brnPopoverPortalContext: brnNavigationMenuPortalContext',
+				'brnPopoverPortalContainer: brnNavigationMenuPortalContainer',
+			],
+		},
 	],
 })
 export class BrnNavigationMenuPortal {}
