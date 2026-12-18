@@ -1,12 +1,7 @@
 import type { BrnMs, BrnPointerType } from '@spartan-ng/brain/core';
 import type { BrnAimPoint, BrnAimSample, BrnCrossingAim, BrnCrossingMode } from './brn-popover-aim';
-import type {
-	BrnCloseFocus,
-	BrnPressedControl,
-	BrnPressedControlFocus,
-	BrnTargetFocus,
-} from './brn-popover-focus-model';
-import type { BrnPopoverOwnerChange } from './brn-popover-owner-change';
+import type { BrnPopoverCommand } from './brn-popover-command';
+import type { BrnCloseFocus, BrnPressedControl } from './brn-popover-focus-model';
 
 declare const brand: unique symbol;
 type Brand<T, Name extends string> = T & { readonly [brand]: Name };
@@ -232,6 +227,8 @@ export type BrnPopoverEvent =
 	| { type: 'timer-elapsed'; timer: BrnHoverTimer; trigger: BrnTriggerId | null }
 	| { type: 'dismiss'; reason: BrnDismissReason }
 	| { type: 'parent-released'; timing: BrnReleaseTiming }
+	| { type: 'trigger-unhighlighted'; trigger: BrnTriggerId; closeDelay: BrnMs }
+	| { type: 'popup-tab'; backward: boolean }
 	| { type: 'program-unmount' }
 	| { type: 'content-removed' }
 	| { type: 'content-replaced' }
@@ -256,42 +253,13 @@ export type BrnPopoverOutsideEvent = Extract<
 			| 'hover-move'
 			| 'hover-leave'
 			| 'program-open'
-			| 'program-close';
+			| 'program-close'
+			| 'trigger-unhighlighted'
+			| 'popup-tab';
 	}
 >;
 
-export type BrnPopoverCommand =
-	| { type: 'remember-focus' }
-	| { type: 'remember-pressed'; pressed: BrnPressedControl }
-	| { type: 'mount-view' }
-	| { type: 'show-view' }
-	| { type: 'hide-view' }
-	| { type: 'unmount-view' }
-	| { type: 'remount-view' }
-	| ({ type: 'focus' } & BrnTargetFocus)
-	| ({ type: 'focus' } & BrnPressedControlFocus)
-	| { type: 'focus-final'; reason: BrnPopoverChangeReason; trigger: BrnTriggerId | null }
-	| { type: 'lock-scroll'; when: BrnScrollLockTiming }
-	| { type: 'unlock-scroll' }
-	| { type: 'show-backdrop'; cutout: BrnTriggerId | null }
-	| { type: 'hide-backdrop' }
-	| { type: 'make-outside-inert' }
-	| { type: 'restore-outside' }
-	| { type: 'start-positioning'; anchor: BrnTriggerId | null }
-	| { type: 'stop-positioning' }
-	| { type: 'enter-tree' }
-	| { type: 'leave-tree' }
-	| { type: 'follow-origin' }
-	| { type: 'emit-change-complete'; open: boolean }
-	| { type: 'start-timer'; timer: BrnHoverTimer; ms: number; trigger: BrnTriggerId | null }
-	| { type: 'cancel-timer'; timer: BrnHoverTimer }
-	| { type: 'track-hover-exit'; closeDelay: BrnMs; from: BrnHoverSource; exit: BrnAimPoint }
-	| { type: 'stop-hover-exit-tracking' }
-	| { type: 'announce-opened'; by: BrnPopoverOpenedBy }
-	| { type: 'announce-closed' }
-	| { type: 'announce-hidden' }
-	| { type: 'owner-changed'; change: BrnPopoverOwnerChange }
-	| { type: 'payload-changed'; trigger: BrnTriggerId };
+export type { BrnPopoverCommand } from './brn-popover-command';
 
 export type { BrnPopoverChange, BrnPopoverContext, BrnPopoverRefusal, BrnPopoverStep } from './brn-popover-step-model';
 

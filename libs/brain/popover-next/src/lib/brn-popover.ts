@@ -16,12 +16,12 @@ import {
 	signal,
 } from '@angular/core';
 import { brnOptionalBoolean } from '@spartan-ng/brain/core';
-import { brnSourcedAnchor } from './brn-popover-anchor-source';
+import { brnSourcedAnchor, brnWithAnchorElement } from './brn-popover-anchor-source';
 import { BrnPopoverAnimations } from './brn-popover-animations';
 import type { BrnFinalFocus, BrnPopoverApi, BrnPopoverChangeDetails } from './brn-popover-api';
 import { BrnPopoverBehaviors, brnCheckPopoverInputs, brnStepDecided } from './brn-popover-behavior';
 import { injectBrnPopoverFloatMethod } from './brn-popover-float-method';
-import { BrnPopoverHandle } from './brn-popover-handle';
+import type { BrnPopoverHandle } from './brn-popover-handle';
 import { injectBrnPopoverHoverGlue } from './brn-popover-hover';
 import { BrnPopoverIds } from './brn-popover-ids';
 import {
@@ -37,9 +37,11 @@ import {
 	brnSideOffsetInput,
 } from './brn-popover-inputs';
 import { brnPopoverForeignOverrideMessage } from './brn-popover-messages';
+import { BRN_POPOVER_PARENT, BrnPopoverNesting } from './brn-popover-nesting';
 import { injectBrnPopoverReporter } from './brn-popover-observer';
 import { BRN_POPOVER_SURFACE, type BrnAnchor, BrnPopoverPositioning, injectBrnModal } from './brn-popover-positioning';
 import { BrnPopoverRegistry } from './brn-popover-registry';
+import { BrnPopoverRelations } from './brn-popover-relations';
 import { BrnPopoverRunner } from './brn-popover-runner';
 import { brnDefaultContext } from './model/brn-popover-context';
 import { type BrnPopoverDecision, brnTakeDecision } from './model/brn-popover-decision';
@@ -109,11 +111,11 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 	private readonly _config = injectBrnPopoverConfig();
 	private readonly _reporter = injectBrnPopoverReporter();
 	private readonly _overrides = signal<readonly BrnPopoverOverride[]>([]);
-	private readonly _handle = signal(new BrnPopoverHandle());
-	public readonly owner = this._handle.asReadonly();
-	private _detach: (() => void) | null = null;
+	private readonly _relations = new BrnPopoverRelations();
+	public readonly nesting = new BrnPopoverNesting(inject(BRN_POPOVER_PARENT, { self: true, optional: true }));
+	public readonly owner = this._relations.handle;
 	public readonly parts = new BrnPopoverRegistry(
-		() => this._handle(),
+		() => this.owner(),
 		(event) => {
 			this._runner.defer(event);
 		},
@@ -154,10 +156,7 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 		size: this.parts.size,
 		triggerElement: (trigger) => this.parts.triggerElement(trigger),
 		activeTrigger: () => brnPopoverActiveTrigger(this._state()),
-		triggerElements: () => {
-			const anchor = this.anchor();
-			return anchor instanceof HTMLElement ? [...this.parts.triggerElements(), anchor] : this.parts.triggerElements();
-		},
+		triggerElements: () => brnWithAnchorElement(this.parts.triggerElements(), this.anchor()),
 		cutout: () => this.parts.cutout(),
 		finalFocus: () => this.finalFocus(),
 		initialFocus: () => this.behavior.initialFocus(),
@@ -191,6 +190,7 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 		hoverExit: (command) => {
 			this.hover.exit(command);
 		},
+		nesting: this.nesting,
 	});
 
 	public readonly mounted = computed(() => brnPopoverMounted(this._state()));
@@ -229,8 +229,7 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 
 	ngOnInit(): void {
 		this._settled = true;
-		this._handle.update((own) => this.handle() ?? own);
-		this._detach = this._handle().attach(this);
+		this._relations.link(this, this.handle());
 		if (this.open() === true) {
 			this._runner.defer(() => ({ type: 'open-input', open: this.open() === true }));
 		} else if (this.defaultOpen() && this.behavior.opensByDefault()) {
@@ -241,7 +240,7 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 	}
 
 	ngOnDestroy(): void {
-		this._detach?.();
+		this._relations.unlink();
 		this.send({ type: 'destroyed' });
 		this._runner.destroy();
 		this.hover.stop();
@@ -294,6 +293,7 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 			finalFocus: brnFinalFocusMode(this.finalFocus(), this.behavior.finalFocus()),
 			...this.behavior.dismissal(),
 			ownerRemoved: this.triggerRemoved() ?? this.behavior.ownerRemoved(),
+			hasChildren: this.nesting.hasChildren(),
 		};
 	}
 }

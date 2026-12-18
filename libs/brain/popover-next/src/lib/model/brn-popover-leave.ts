@@ -4,6 +4,7 @@ import type {
 	BrnPendingOpen,
 	BrnPopoverContext,
 	BrnPopoverEvent,
+	BrnTriggerId,
 } from './brn-popover-model';
 
 export function brnFocusLeaveDismisses(
@@ -40,4 +41,8 @@ export function brnLeavesPending(pending: BrnPendingOpen | null, from: BrnHoverS
 			return pending === null || pending.trigger === from.trigger;
 		}
 	}
+}
+
+export function brnUnhighlightsPending(pending: BrnPendingOpen | null, trigger: BrnTriggerId): boolean {
+	return pending === null || pending.trigger === trigger;
 }
