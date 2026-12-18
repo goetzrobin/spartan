@@ -11,17 +11,17 @@ import { focused, get, settle, until } from './brn-menu-testing';
 	imports: [BrnMenuImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		@if (ready()) {
+		@if (_ready()) {
 			<div brnMenuItem data-testid="one">One</div>
 			<div brnMenuItem data-testid="two">Two</div>
 		}
 	`,
 })
 class RenderNextMicrotask implements OnInit {
-	protected readonly ready = signal(false);
+	protected readonly _ready = signal(false);
 
 	ngOnInit(): void {
-		queueMicrotask(() => this.ready.set(true));
+		queueMicrotask(() => this._ready.set(true));
 	}
 }
 
@@ -88,7 +88,9 @@ describe('BrnMenu root opening', () => {
 		const fixture = TestBed.createComponent(TestMenuHost);
 		await settle(fixture);
 		const trigger = get('trigger');
-		trigger.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'mouse', buttons: 0, ...init }));
+		trigger.dispatchEvent(
+			new PointerEvent('pointerdown', { bubbles: true, pointerType: 'mouse', buttons: 0, ...init }),
+		);
 		trigger.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, detail: 1 }));
 		trigger.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerType: 'mouse', ...init }));
 		trigger.dispatchEvent(new MouseEvent('mouseup', { bubbles: true, detail: 1 }));
