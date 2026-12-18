@@ -953,6 +953,18 @@ export const TEST_EXPLORER_MANIFEST: ExplorerManifest = {
 			],
 		},
 		{
+			id: 'toast-next',
+			title: 'Toast',
+			source: 'apps/ui-stories/stories/toast-next.stories.ts',
+			group: 'next',
+			docs: null,
+			parity: 'toast',
+			stories: [
+				{ id: 'default', name: 'Default', args: [] },
+				{ id: 'with-action', name: 'With Action', args: [] },
+			],
+		},
+		{
 			id: 'toggle-next',
 			title: 'Toggle',
 			source: 'apps/ui-stories/stories/toggle-next.stories.ts',

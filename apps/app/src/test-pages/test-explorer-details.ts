@@ -2064,6 +2064,24 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 		},
 		args: [],
 	},
+	'toast-next/default': {
+		description:
+			'A toast added from a button: it stacks, expands on hover or focus, and closes on its own after 5 seconds.',
+		notes: {
+			try: 'Press "Show toast" a few times. Hover the stack, press F6, swipe a toast down or right, or press its close button.',
+			expect:
+				'Toasts stack at the bottom right with the newest in front. Hovering or focusing expands the stack and pauses the timers. A swipe past 40px or the close button removes a toast; otherwise each closes after 5 seconds.',
+		},
+		args: [],
+	},
+	'toast-next/with-action': {
+		description: 'A toast that stays until it is closed, with an action button.',
+		notes: {
+			try: 'Press "Show toast", then press "Undo" or the close button.',
+			expect: 'The toast stays open until it is closed. "Undo" is a button inside the toast.',
+		},
+		args: [],
+	},
 	'toggle-group-next/cancelled': {
 		description: 'A group that refuses every change, and a group with one item that refuses its own.',
 		notes: {

@@ -204,6 +204,7 @@
 			"@spartan-ng/helm/tabs-next": ["libs/helm/tabs-next/src/index.ts"],
 			"@spartan-ng/helm/textarea": ["libs/helm/textarea/src/index.ts"],
 			"@spartan-ng/helm/textarea-next": ["libs/helm/textarea-next/src/index.ts"],
+			"@spartan-ng/helm/toast-next": ["libs/helm/toast-next/src/index.ts"],
 			"@spartan-ng/helm/toggle": ["libs/helm/toggle/src/index.ts"],
 			"@spartan-ng/helm/toggle-group-next": ["libs/helm/toggle-group-next/src/index.ts"],
 			"@spartan-ng/helm/toggle-next": ["libs/helm/toggle-next/src/index.ts"],
