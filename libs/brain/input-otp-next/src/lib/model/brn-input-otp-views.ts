@@ -160,3 +160,15 @@ export function brnInputOtpSlotTabIndex<Slot>(
 ): number {
 	return brnInputOtpActiveIndex(state, value, length) === brnInputOtpSlotIndex(state, slot) ? 0 : -1;
 }
+
+export function brnInputOtpHiddenInputGrown<Slot>(state: BrnInputOtpState<Slot>): boolean {
+	switch (state.kind) {
+		case 'destroyed': {
+			return false;
+		}
+		case 'idle':
+		case 'rendered': {
+			return state.hiddenInput.kind === 'grown';
+		}
+	}
+}

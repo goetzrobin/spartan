@@ -19,6 +19,8 @@ export type BrnInputOtpPending =
 			readonly complete: BrnInputOtpEntryReason | 'none';
 	  };
 
+export type BrnInputOtpHiddenInputSize = { readonly kind: 'collapsed' } | { readonly kind: 'grown' };
+
 export type BrnInputOtpRefocus = { readonly kind: 'none' } | { readonly kind: 'awaiting-render' };
 
 export interface BrnInputOtpLive<Slot> {
@@ -27,6 +29,7 @@ export interface BrnInputOtpLive<Slot> {
 	readonly composition: BrnInputOtpComposition<Slot>;
 	readonly pending: BrnInputOtpPending;
 	readonly refocus: BrnInputOtpRefocus;
+	readonly hiddenInput: BrnInputOtpHiddenInputSize;
 	readonly hovered: boolean;
 	readonly pressed: boolean;
 }
@@ -99,7 +102,6 @@ export type BrnInputOtpCommand<Slot, Cause> =
 	| { readonly type: 'select-slot'; readonly slot: Slot }
 	| { readonly type: 'restore-slot'; readonly slot: Slot }
 	| { readonly type: 'restore-hidden-input' }
-	| { readonly type: 'grow-hidden-input' }
 	| {
 			readonly type: 'emit-invalid';
 			readonly value: string;
@@ -145,6 +147,7 @@ export function brnInitialInputOtpState<Slot>(): BrnInputOtpState<Slot> {
 		composition: { kind: 'none' },
 		pending: { kind: 'none' },
 		refocus: { kind: 'none' },
+		hiddenInput: { kind: 'collapsed' },
 		hovered: false,
 		pressed: false,
 	};

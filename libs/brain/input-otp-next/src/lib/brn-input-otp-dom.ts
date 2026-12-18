@@ -5,6 +5,9 @@ const ANDROID = /android/i;
 
 export const BRN_INPUT_OTP_PINNED_INPUT =
 	'position: fixed; top: 0; left: 0; clip-path: inset(50%); overflow: hidden; white-space: nowrap; border: 0; padding: 0; margin: 0; width: 0; height: 0;';
+
+export const BRN_INPUT_OTP_GROWN_INPUT =
+	'position: fixed; top: 0; left: 0; clip-path: inset(50%); overflow: hidden; white-space: nowrap; border: 0; padding: 0; margin: 0; width: 1px; height: 1px;';
 const PLAIN_TEXT = 'text/plain';
 
 export const BRN_INPUT_OTP_ANDROID = new InjectionToken<boolean>('BrnInputOtpAndroid', {

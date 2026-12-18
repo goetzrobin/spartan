@@ -138,11 +138,6 @@ export class BrnInputOtpProgram implements BrnFormControlGovernor<string>, BrnFo
 				this._syncHidden();
 				return;
 			}
-			case 'grow-hidden-input': {
-				untracked(() => this._root().hiddenInput())?.style.setProperty('width', '1px');
-				untracked(() => this._root().hiddenInput())?.style.setProperty('height', '1px');
-				return;
-			}
 			case 'emit-invalid': {
 				this._root().invalidReported(command.value, command.reason, command.cause);
 				return;

@@ -33,6 +33,7 @@ const live: BrnInputOtpLive<string> = {
 	composition: { kind: 'none' },
 	pending: { kind: 'none' },
 	refocus: { kind: 'none' },
+	hiddenInput: { kind: 'collapsed' },
 	hovered: false,
 	pressed: false,
 };
@@ -198,7 +199,8 @@ function summary(state: BrnInputOtpState<string>): string {
 					: 'none';
 			const pointer = `${state.hovered ? 'hover' : '-'}${state.pressed ? ' press' : ''}`;
 			const refocus = state.refocus.kind === 'awaiting-render' ? ' | refocus after render' : '';
-			return `${state.kind} | slots ${state.slots.join(',')} | focus ${focus} | composing ${composing} | pending ${pending} | ${pointer}${refocus}`;
+			const grown = state.hiddenInput.kind === 'grown' ? ' | hidden input grown' : '';
+			return `${state.kind} | slots ${state.slots.join(',')} | focus ${focus} | composing ${composing} | pending ${pending} | ${pointer}${refocus}${grown}`;
 		}
 	}
 }

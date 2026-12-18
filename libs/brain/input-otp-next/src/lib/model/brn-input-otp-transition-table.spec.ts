@@ -81,7 +81,7 @@ const table: Record<OtpRow, Record<OtpColumnName, string>> = {
 		'hidden-input-focused':
 			'idle | slots s0,s1,s2,s3 | focus none | composing none | pending none | - | accepted | [{"type":"focus-slot","slot":"s0"}]',
 		'hidden-input-invalid':
-			'idle | slots s0,s1,s2,s3 | focus none | composing none | pending none | - | accepted | [{"type":"grow-hidden-input"}]',
+			'idle | slots s0,s1,s2,s3 | focus none | composing none | pending none | - | hidden input grown | accepted | []',
 		'hidden-input-typed':
 			'idle | slots s0,s1,s2,s3 | focus none | composing none | pending none | - | accepted | [{"type":"restore-hidden-input"},{"type":"propose-value","value":"1234","reason":"input-change","cause":"autofill","focus":3,"complete":"input-change"}]',
 		'hidden-input-typed/prevented':
@@ -185,7 +185,7 @@ const table: Record<OtpRow, Record<OtpColumnName, string>> = {
 		'hidden-input-focused':
 			'rendered | slots s0,s1,s2,s3 | focus none | composing none | pending none | - | accepted | [{"type":"focus-slot","slot":"s0"}]',
 		'hidden-input-invalid':
-			'rendered | slots s0,s1,s2,s3 | focus none | composing none | pending none | - | accepted | [{"type":"grow-hidden-input"}]',
+			'rendered | slots s0,s1,s2,s3 | focus none | composing none | pending none | - | hidden input grown | accepted | []',
 		'hidden-input-typed':
 			'rendered | slots s0,s1,s2,s3 | focus none | composing none | pending none | - | accepted | [{"type":"restore-hidden-input"},{"type":"propose-value","value":"1234","reason":"input-change","cause":"autofill","focus":3,"complete":"input-change"}]',
 		'hidden-input-typed/prevented':
@@ -291,7 +291,7 @@ const table: Record<OtpRow, Record<OtpColumnName, string>> = {
 		'hidden-input-focused':
 			'rendered | slots s0,s1,s2,s3 | focus s1 | composing none | pending none | - | accepted | [{"type":"focus-slot","slot":"s0"}]',
 		'hidden-input-invalid':
-			'rendered | slots s0,s1,s2,s3 | focus s1 | composing none | pending none | - | accepted | [{"type":"grow-hidden-input"}]',
+			'rendered | slots s0,s1,s2,s3 | focus s1 | composing none | pending none | - | hidden input grown | accepted | []',
 		'hidden-input-typed':
 			'rendered | slots s0,s1,s2,s3 | focus s1 | composing none | pending none | - | accepted | [{"type":"restore-hidden-input"},{"type":"propose-value","value":"1234","reason":"input-change","cause":"autofill","focus":3,"complete":"input-change"}]',
 		'hidden-input-typed/prevented':
@@ -389,7 +389,7 @@ const table: Record<OtpRow, Record<OtpColumnName, string>> = {
 		'hidden-input-focused':
 			'rendered | slots s0,s1,s2,s3 | focus s2 | composing s2: | pending none | - | accepted | [{"type":"focus-slot","slot":"s0"}]',
 		'hidden-input-invalid':
-			'rendered | slots s0,s1,s2,s3 | focus s2 | composing s2: | pending none | - | accepted | [{"type":"grow-hidden-input"}]',
+			'rendered | slots s0,s1,s2,s3 | focus s2 | composing s2: | pending none | - | hidden input grown | accepted | []',
 		'hidden-input-typed':
 			'rendered | slots s0,s1,s2,s3 | focus s2 | composing s2: | pending none | - | accepted | [{"type":"restore-hidden-input"},{"type":"propose-value","value":"1234","reason":"input-change","cause":"autofill","focus":3,"complete":"input-change"}]',
 		'hidden-input-typed/prevented':
@@ -499,7 +499,7 @@ const table: Record<OtpRow, Record<OtpColumnName, string>> = {
 		'hidden-input-focused':
 			'rendered | slots s0,s1,s2,s3 | focus s1 | composing none | pending 12>2:none | - | accepted | [{"type":"focus-slot","slot":"s0"}]',
 		'hidden-input-invalid':
-			'rendered | slots s0,s1,s2,s3 | focus s1 | composing none | pending 12>2:none | - | accepted | [{"type":"grow-hidden-input"}]',
+			'rendered | slots s0,s1,s2,s3 | focus s1 | composing none | pending 12>2:none | - | hidden input grown | accepted | []',
 		'hidden-input-typed':
 			'rendered | slots s0,s1,s2,s3 | focus s1 | composing none | pending 12>2:none | - | accepted | [{"type":"restore-hidden-input"},{"type":"propose-value","value":"1234","reason":"input-change","cause":"autofill","focus":3,"complete":"input-change"}]',
 		'hidden-input-typed/prevented':
@@ -615,7 +615,7 @@ const table: Record<OtpRow, Record<OtpColumnName, string>> = {
 		'hidden-input-focused':
 			'rendered | slots s0,s1,s2,s3 | focus none | composing none | pending none | hover press | accepted | [{"type":"focus-slot","slot":"s0"}]',
 		'hidden-input-invalid':
-			'rendered | slots s0,s1,s2,s3 | focus none | composing none | pending none | hover press | accepted | [{"type":"grow-hidden-input"}]',
+			'rendered | slots s0,s1,s2,s3 | focus none | composing none | pending none | hover press | hidden input grown | accepted | []',
 		'hidden-input-typed':
 			'rendered | slots s0,s1,s2,s3 | focus none | composing none | pending none | hover press | accepted | [{"type":"restore-hidden-input"},{"type":"propose-value","value":"1234","reason":"input-change","cause":"autofill","focus":3,"complete":"input-change"}]',
 		'hidden-input-typed/prevented':
@@ -732,7 +732,7 @@ const table: Record<OtpRow, Record<OtpColumnName, string>> = {
 		'hidden-input-focused':
 			'rendered | slots s0,s1,s2,s3 | focus s3 | composing none | pending none | - | refocus after render | accepted | [{"type":"focus-slot","slot":"s0"}]',
 		'hidden-input-invalid':
-			'rendered | slots s0,s1,s2,s3 | focus s3 | composing none | pending none | - | refocus after render | accepted | [{"type":"grow-hidden-input"}]',
+			'rendered | slots s0,s1,s2,s3 | focus s3 | composing none | pending none | - | refocus after render | hidden input grown | accepted | []',
 		'hidden-input-typed':
 			'rendered | slots s0,s1,s2,s3 | focus s3 | composing none | pending none | - | refocus after render | accepted | [{"type":"restore-hidden-input"},{"type":"propose-value","value":"1234","reason":"input-change","cause":"autofill","focus":3,"complete":"input-change"}]',
 		'hidden-input-typed/prevented':

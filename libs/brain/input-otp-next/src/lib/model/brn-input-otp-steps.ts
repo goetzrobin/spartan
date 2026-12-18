@@ -212,7 +212,9 @@ function live<Slot, Cause>(
 			return { state, commands: brnInputOtpFocusAt(state, 0), result: BRN_INPUT_OTP_ACCEPTED };
 		}
 		case 'hidden-input-invalid': {
-			return { state, commands: [{ type: 'grow-hidden-input' }], result: BRN_INPUT_OTP_ACCEPTED };
+			return state.hiddenInput.kind === 'grown'
+				? brnInputOtpStay(state)
+				: moved({ ...state, hiddenInput: { kind: 'grown' } });
 		}
 		case 'hidden-input-typed': {
 			return hiddenTyped(state, event.text, event.prevented, event.cause, context);

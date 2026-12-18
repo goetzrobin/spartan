@@ -13,7 +13,7 @@ import {
 	type OnChanges,
 	type SimpleChanges,
 } from '@angular/core';
-import { brnFocusStaysInside, brnOptional, brnOptionalBoolean, type BrnUnset } from '@spartan-ng/brain/core';
+import { brnFocusStaysInside, BrnIds, brnOptional, brnOptionalBoolean, type BrnUnset } from '@spartan-ng/brain/core';
 import {
 	BRN_FORM_CONTROL_GOVERNOR,
 	BRN_FORM_CONTROL_MEMBERS,
@@ -44,6 +44,7 @@ import {
 import { brnInputOtpRootMarks, brnInputOtpValidity, type BrnInputOtpFacts } from './model/brn-input-otp-views';
 
 const ID_PREFIX = 'brn-input-otp-';
+const HIDDEN_KEY_PREFIX = 'brn-input-otp-hidden-';
 
 function parseValue(raw: unknown): string {
 	if (raw === null || raw === undefined) return '';
@@ -157,6 +158,7 @@ export class BrnInputOtpRoot implements BrnInputOtpRef, OnChanges {
 		mask: this.maskInput,
 	});
 
+	public readonly hiddenInputKey = inject(BrnIds).next(HIDDEN_KEY_PREFIX);
 	public readonly state = this._program.state;
 	public readonly controlId = this._control.controlId;
 	public readonly labelableId = this._control.controlId;
@@ -246,7 +248,7 @@ export class BrnInputOtpRoot implements BrnInputOtpRef, OnChanges {
 	}
 
 	public hiddenInput(): HTMLInputElement | null {
-		const owner = CSS.escape(untracked(this.controlId));
+		const owner = CSS.escape(this.hiddenInputKey);
 		return this.element.ownerDocument.querySelector<HTMLInputElement>(`input[data-brn-input-otp-hidden="${owner}"]`);
 	}
 
