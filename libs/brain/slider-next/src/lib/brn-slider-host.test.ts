@@ -1,9 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import type { BrnOrientation, BrnTextDirection } from '@spartan-ng/brain/core';
-import type { BrnFormControlChangeDetails } from '@spartan-ng/brain/form-control-next';
 import { BrnSliderImports } from '../index';
-import type { BrnSliderCommitDetails } from './brn-slider-runner';
+import type { BrnSliderChangeDetails, BrnSliderCommitDetails } from './brn-slider-runner';
 import { settle } from './brn-slider-testing.test';
 import type { BrnSliderThumbCollision } from './model/brn-slider-collision';
 import type { BrnSliderThumbAlignment } from './model/brn-slider-model';
@@ -83,7 +82,7 @@ export class BrnTestSlider {
 	);
 	public readonly thumbIndexes = computed(() => Array.from({ length: this.thumbCount() }, (_, index) => index));
 	public readonly changes: Value[] = [];
-	public readonly details: BrnFormControlChangeDetails<Value>[] = [];
+	public readonly details: BrnSliderChangeDetails[] = [];
 	public readonly commits: BrnSliderNumericValue[] = [];
 	public readonly commitDetails: BrnSliderCommitDetails[] = [];
 
@@ -92,7 +91,7 @@ export class BrnTestSlider {
 		if (this.value() !== undefined && this.roundTrip()) this.value.set(value);
 	}
 
-	protected changeDetailed(details: BrnFormControlChangeDetails<Value>): void {
+	protected changeDetailed(details: BrnSliderChangeDetails): void {
 		this.details.push(details);
 		if (this.cancelWhen()?.(details.value) === true) details.cancel();
 	}

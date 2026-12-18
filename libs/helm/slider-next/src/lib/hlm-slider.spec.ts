@@ -11,7 +11,7 @@ describe('HlmSlider', () => {
 		const slider = screen.getByTestId('slider');
 		expect(slider).toHaveAttribute('data-slot', 'slider');
 		expect(slider).toHaveAttribute('role', 'group');
-		expect(slider).toHaveClass('data-horizontal:w-full', 'data-vertical:h-full');
+		expect(slider).toHaveClass('block', 'data-horizontal:w-full', 'data-vertical:h-full');
 		const control = slider.querySelector('[data-brn-slider-control]');
 		expect(control).toHaveClass(
 			'spartan-slider',
@@ -33,6 +33,19 @@ describe('HlmSlider', () => {
 		expect(thumbs).toHaveLength(2);
 		expect(thumbs[0]).toHaveClass('spartan-slider-thumb', 'block', 'shrink-0', 'select-none');
 		expect(screen.getAllByRole('slider').map((input) => input.getAttribute('aria-valuenow'))).toEqual(['20', '60']);
+	});
+
+	it('passes getAriaLabel and getAriaValueText to every thumb', async () => {
+		await render(`<hlm-slider [defaultValue]="[20, 60]" [getAriaLabel]="label" [getAriaValueText]="text" />`, {
+			imports,
+			componentProperties: {
+				label: (index: number) => `Thumb ${index}`,
+				text: (formatted: string, _value: number, index: number) => `${formatted} at ${index}`,
+			},
+		});
+		const inputs = screen.getAllByRole('slider');
+		expect(inputs.map((input) => input.getAttribute('aria-label'))).toEqual(['Thumb 0', 'Thumb 1']);
+		expect(inputs.map((input) => input.getAttribute('aria-valuetext'))).toEqual(['20 at 0', '60 at 1']);
 	});
 
 	it('aligns thumbs to the edges by default, as shadcn', async () => {

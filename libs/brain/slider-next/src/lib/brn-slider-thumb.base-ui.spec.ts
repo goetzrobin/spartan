@@ -1,3 +1,4 @@
+import { signal } from '@angular/core';
 import { BrnFieldImports } from '@spartan-ng/brain/field-next';
 import { fireEvent, render, screen } from '@testing-library/angular';
 import { userEvent } from 'vitest/browser';
@@ -197,6 +198,16 @@ describe('BrnSliderThumb (Base UI)', () => {
 	});
 
 	describe('change', () => {
+		it('handles change events [sld-178]', async () => {
+			const { host, update } = await renderSlider((h) => h.defaultValue.set(50));
+			const slider = thumbInput();
+			expect(slider).toHaveAttribute('aria-valuenow', '50');
+			changeInput(slider, '51');
+			await update();
+			expect(host.changes).toHaveLength(1);
+			expect(slider).toHaveAttribute('aria-valuenow', '51');
+		});
+
 		it('does not change the value beyond min and max [sld-179]', async () => {
 			const { host, update } = await renderSlider((h) => {
 				h.defaultValue.set(50);
@@ -240,6 +251,15 @@ describe('BrnSliderThumb (Base UI)', () => {
 	});
 
 	describe('prop: tabIndex', () => {
+		it('does not apply tabIndex to the thumb element by default [sld-181]', async () => {
+			await render(
+				`<div brnSliderRoot [defaultValue]="50"><div brnSliderControl><div brnSliderThumb data-testid="thumb"></div></div></div>`,
+				{ imports },
+			);
+			expect(screen.getByTestId('thumb')).not.toHaveAttribute('tabindex');
+			expect(screen.getByRole('slider')).toHaveProperty('tabIndex', 0);
+		});
+
 		it('can be removed from the tab sequence [sld-182]', async () => {
 			await render(
 				`<div brnSliderRoot [defaultValue]="50"><div brnSliderControl><div brnSliderThumb [tabIndex]="-1"></div></div></div>`,
@@ -249,6 +269,71 @@ describe('BrnSliderThumb (Base UI)', () => {
 			expect(document.body).toHaveFocus();
 			await userEvent.keyboard('{Tab}');
 			expect(document.body).toHaveFocus();
+		});
+	});
+
+	it('keeps the focused thumb on top after an earlier thumb is removed [ng-sld-15]', async () => {
+		const ids = signal(['a', 'b', 'c']);
+		const { fixture } = await render(
+			`<div brnSliderRoot [defaultValue]="[10, 40, 60]"><div brnSliderControl style="position: relative; display: block; width: 100px; height: 20px">
+				@for (id of ids(); track id) {<div brnSliderThumb [attr.data-testid]="id"></div>}
+			</div></div>`,
+			{ imports, componentProperties: { ids } },
+		);
+		const last = screen.getByTestId('c');
+		(last.querySelector('input') as HTMLInputElement).focus();
+		fixture.detectChanges();
+		await fixture.whenStable();
+		expect(last.style.zIndex).toBe('2');
+		ids.set(['b', 'c']);
+		fixture.detectChanges();
+		await fixture.whenStable();
+		expect(last.querySelector('input')).toHaveFocus();
+		expect(last.style.zIndex).toBe('2');
+	});
+
+	it('places an edge-aligned thumb by the size along the new orientation [ng-sld-16]', async () => {
+		const orientation = signal<'horizontal' | 'vertical'>('horizontal');
+		const { fixture } = await render(
+			`<div brnSliderRoot thumbAlignment="edge" [orientation]="orientation()" [defaultValue]="0">
+				<div brnSliderControl style="position: relative; display: block; width: 100px; height: 100px">
+					<div brnSliderThumb data-testid="thumb" style="display: block; width: 10px; height: 20px"></div>
+				</div>
+			</div>`,
+			{ imports, componentProperties: { orientation } },
+		);
+		const thumb = screen.getByTestId('thumb');
+		await until(() => expect(thumb.style.getPropertyValue('--position')).toBe('5%'));
+		orientation.set('vertical');
+		fixture.detectChanges();
+		await fixture.whenStable();
+		await until(() => expect(thumb.style.getPropertyValue('--position')).toBe('10%'));
+	});
+
+	describe('prop: children', () => {
+		it('renders the nested input as a sibling to children [sld-183]', async () => {
+			await render(
+				`<div brnSliderRoot [defaultValue]="50"><div brnSliderControl><div brnSliderThumb data-testid="thumb"><span data-testid="child"></span></div></div></div>`,
+				{ imports },
+			);
+			const thumb = screen.getByTestId('thumb');
+			const input = thumb.querySelector('input[type="range"]');
+			expect(input).toBe(screen.getByRole('slider'));
+			expect(thumb.querySelector('[data-testid="child"]')).toBe(screen.getByTestId('child'));
+			expect(input?.parentElement).toBe(screen.getByTestId('child').parentElement);
+		});
+	});
+
+	describe('prop: inputRef', () => {
+		it('can focus the input element [sld-186]', async () => {
+			await render(
+				`<div brnSliderRoot [defaultValue]="50"><div brnSliderControl><div brnSliderThumb #thumb="brnSliderThumb"></div></div></div>
+				<button type="button" (click)="thumb.input().nativeElement.focus()">Button</button>`,
+				{ imports },
+			);
+			expect(document.body).toHaveFocus();
+			await userEvent.click(screen.getByRole('button', { name: 'Button' }));
+			expect(screen.getByRole('slider')).toHaveFocus();
 		});
 	});
 

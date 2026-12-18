@@ -285,6 +285,38 @@ describe('BrnSliderRoot commits (Base UI)', () => {
 			expect(host.commits).toHaveLength(1);
 		});
 
+		it('removes the document pointerup listener after a touch interaction [sld-81]', async () => {
+			await renderSlider((h) => h.defaultValue.set(0));
+			const control = byTestId('control');
+			const added: { listener: EventListenerOrEventListenerObject; signal: AbortSignal | null }[] = [];
+			const removed: EventListenerOrEventListenerObject[] = [];
+			const add = document.addEventListener.bind(document);
+			const remove = document.removeEventListener.bind(document);
+			const addSpy = vi.spyOn(document, 'addEventListener').mockImplementation((type, listener, options) => {
+				if (type === 'pointerup' && listener !== null) {
+					added.push({ listener, signal: typeof options === 'object' ? (options.signal ?? null) : null });
+				}
+				add(type, listener, options);
+			});
+			const removeSpy = vi.spyOn(document, 'removeEventListener').mockImplementation((type, listener, options) => {
+				if (type === 'pointerup' && listener !== null) removed.push(listener);
+				remove(type, listener, options);
+			});
+			try {
+				const touch = { pointerId: 1, pointerType: 'touch' };
+				pointer('pointerdown', control, x(5), touch);
+				pointer('pointermove', document.body, x(10), touch);
+				pointer('pointerup', document.body, x(20), { ...touch, buttons: 0 });
+				expect(added.length).toBeGreaterThan(0);
+				expect(added.every(({ listener, signal }) => signal?.aborted === true || removed.includes(listener))).toBe(
+					true,
+				);
+			} finally {
+				addSpy.mockRestore();
+				removeSpy.mockRestore();
+			}
+		});
+
 		it('should hedge against a dropped mouseup event [sld-82]', async () => {
 			const { host } = await renderSlider((h) => h.value.set(0));
 			pointer('pointerdown', byTestId('control'), x(1));
@@ -318,6 +350,77 @@ describe('BrnSliderRoot commits (Base UI)', () => {
 			expect(host.changes).toHaveLength(1);
 		});
 
+		it('a second press during a drag commits the first drag and releases its pointer [ng-sld-12]', async () => {
+			const { host } = await renderSlider((h) => h.defaultValue.set(20));
+			const control = byTestId('control');
+			const released = vi.spyOn(control, 'hasPointerCapture');
+			pointer('pointerdown', control, x(40), { pointerId: 1, pointerType: 'touch' });
+			expect(host.commits).toEqual([]);
+			pointer('pointerdown', control, x(60), { pointerId: 2, pointerType: 'touch' });
+			expect(host.commits).toEqual([40]);
+			expect(host.commitDetails[0]?.reason).toBe('track-press');
+			expect(released).toHaveBeenCalledWith(1);
+			pointer('pointerup', control, x(60), { pointerId: 1, pointerType: 'touch' });
+			expect(host.commits).toEqual([40]);
+			pointer('pointerup', control, x(60), { pointerId: 2, pointerType: 'touch' });
+			expect(host.commits).toEqual([40, 60]);
+		});
+
+		it('a repeated press with the same pointer keeps one document watch [ng-sld-18]', async () => {
+			const { host } = await renderSlider((h) => h.defaultValue.set(20));
+			const control = byTestId('control');
+			const added = vi.spyOn(document, 'addEventListener');
+			pointer('pointerdown', control, x(40));
+			pointer('pointerdown', control, x(50));
+			expect(added.mock.calls.filter(([type]) => type === 'pointermove')).toHaveLength(1);
+			added.mockRestore();
+			pointer('pointermove', document.body, x(70));
+			pointer('pointerup', document.body, x(70), { buttons: 0 });
+			expect(host.commits).toEqual([40, 70]);
+		});
+
+		it('prevents the mousedown default only after a press the slider takes [ng-sld-13]', async () => {
+			const { host, update } = await renderSlider((h) => h.defaultValue.set(20));
+			const control = byTestId('control');
+			const mouse = (at: number) =>
+				control.dispatchEvent(
+					new MouseEvent('mousedown', { bubbles: true, cancelable: true, button: 0, clientX: x(at).x }),
+				);
+			pointer('pointerdown', control, x(40));
+			expect(mouse(40)).toBe(false);
+			pointer('pointerup', control, x(40), { buttons: 0 });
+			host.disabled.set(true);
+			await update();
+			pointer('pointerdown', control, x(60));
+			expect(mouse(60)).toBe(true);
+		});
+
+		it('provides the change reason for input events [sld-92]', async () => {
+			const { host } = await renderSlider((h) => h.defaultValue.set(30));
+			const slider = inputs()[0] as HTMLInputElement;
+			slider.value = '35';
+			slider.dispatchEvent(new Event('input', { bubbles: true }));
+			expect(host.details).toHaveLength(1);
+			expect(host.details[0]?.reason).toBe('input-change');
+			expect(host.details[0]?.activeThumbIndex).toBe(0);
+		});
+
+		it('provides the change reason for keyboard interactions [sld-93]', async () => {
+			const { host } = await renderSlider((h) => h.defaultValue.set(40));
+			const slider = inputs()[0] as HTMLInputElement;
+			slider.focus();
+			key(slider, 'ArrowRight');
+			expect(host.details).toHaveLength(1);
+			expect(host.details[0]?.reason).toBe('keyboard');
+		});
+
+		it('provides the change reason for track presses [sld-95]', async () => {
+			const { host } = await renderSlider((h) => h.defaultValue.set(0));
+			pointer('pointerdown', byTestId('control'), x(80));
+			expect(host.details).toHaveLength(1);
+			expect(host.details[0]?.reason).toBe('track-press');
+		});
+
 		it('is not called when clicking on the thumb [sld-90]', async () => {
 			const { host } = await renderSlider((h) => h.defaultValue.set(50));
 			pointer('pointerdown', thumbs()[0] as HTMLElement, x(51));
@@ -344,6 +447,7 @@ describe('BrnSliderRoot commits (Base UI)', () => {
 			expect(last[0]).toBe(10);
 			expect(last[1]).toBe(40);
 			expect(last[2]).not.toBe(60);
+			expect(host.details.at(-1)?.activeThumbIndex).toBe(2);
 		});
 
 		it.each(['thumb drag', 'track press'])(
@@ -361,6 +465,7 @@ describe('BrnSliderRoot commits (Base UI)', () => {
 				pointer('pointermove', document.body, x(70), { pointerId: 1 });
 				expect(inputs()[1]).toHaveFocus();
 				expect(host.changes.at(-1)).toEqual([40, 70]);
+				expect(host.details.at(-1)?.activeThumbIndex).toBe(1);
 				pointer('pointerup', document.body, x(70), { pointerId: 1, buttons: 0 });
 				expect(host.commitDetails.at(-1)?.value).toEqual([40, 70]);
 				expect(host.commitDetails.at(-1)?.reason).toBe('drag');

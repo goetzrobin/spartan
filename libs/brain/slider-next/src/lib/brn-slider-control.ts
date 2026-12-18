@@ -1,4 +1,15 @@
-import { afterNextRender, DestroyRef, Directive, ElementRef, inject, untracked } from '@angular/core';
+import { isPlatformServer } from '@angular/common';
+import {
+	type AfterContentInit,
+	afterNextRender,
+	CSP_NONCE,
+	DestroyRef,
+	Directive,
+	ElementRef,
+	inject,
+	PLATFORM_ID,
+	untracked,
+} from '@angular/core';
 import { brnPx } from '@spartan-ng/brain/core';
 import {
 	brnSliderActiveElement,
@@ -9,6 +20,7 @@ import {
 	brnSliderPressedThumbOf,
 	brnSliderThumbAt,
 } from './brn-slider-dom';
+import { brnSliderPrehydrate } from './brn-slider-prehydration';
 import { injectBrnSlider } from './brn-slider-token';
 
 @Directive({
@@ -27,18 +39,22 @@ import { injectBrnSlider } from './brn-slider-token';
 		'[attr.data-invalid]': '_slider.marks().invalid',
 		'(pointerdown)': '_pressed($event)',
 		'(mousedown)': '_mousePressed($event)',
-		'(document:pointermove)': '_moved($event)',
-		'(document:pointerup)': '_released($event)',
-		'(document:pointercancel)': '_cancelled($event)',
 	},
 })
-export class BrnSliderControl {
+export class BrnSliderControl implements AfterContentInit {
 	protected readonly _slider = injectBrnSlider('BrnSliderControl');
 	private readonly _element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 	private readonly _destroyRef = inject(DestroyRef);
+	private readonly _server = isPlatformServer(inject(PLATFORM_ID));
+	private readonly _nonce = inject(CSP_NONCE, { optional: true });
 	protected readonly _observed = afterNextRender(() => {
 		this._observe();
 	});
+
+	ngAfterContentInit(): void {
+		if (!this._server) return;
+		brnSliderPrehydrate(this._element, untracked(this._slider.settings.thumbAlignment), this._nonce);
+	}
 
 	private _axis(): BrnSliderAxis {
 		return { orientation: untracked(this._slider.settings.orientation), direction: this._slider.direction() };
@@ -66,33 +82,7 @@ export class BrnSliderControl {
 	}
 
 	protected _mousePressed(event: MouseEvent): void {
-		if (event.button === 0) event.preventDefault();
-	}
-
-	protected _moved(event: PointerEvent): void {
-		if (!this._pressing()) return;
-		const axis = this._axis();
-		this._slider.send({
-			type: 'pointer-moved',
-			cause: event,
-			pointerId: event.pointerId,
-			buttons: event.buttons,
-			point: brnSliderPointOf(event, axis),
-			edges: brnSliderEdgesOf(this._element, axis),
-		});
-	}
-
-	protected _released(event: PointerEvent): void {
-		this._slider.send({ type: 'pointer-released', cause: event, pointerId: event.pointerId });
-	}
-
-	protected _cancelled(event: PointerEvent): void {
-		this._slider.send({ type: 'pointer-cancelled', cause: event, pointerId: event.pointerId });
-	}
-
-	private _pressing(): boolean {
-		const state = untracked(this._slider.state);
-		return state.kind === 'live' && state.gesture.kind === 'pressed';
+		this._slider.send({ type: 'control-mouse-pressed', cause: event, button: event.button });
 	}
 
 	private _observe(): void {
@@ -100,8 +90,7 @@ export class BrnSliderControl {
 		if (view === null || typeof view.ResizeObserver !== 'function') return;
 		const measure = () => {
 			const rect = this._element.getBoundingClientRect();
-			const vertical = untracked(this._slider.settings.orientation) === 'vertical';
-			this._slider.send({ type: 'control-resized', size: brnPx(vertical ? rect.height : rect.width) });
+			this._slider.send({ type: 'control-resized', size: { width: brnPx(rect.width), height: brnPx(rect.height) } });
 		};
 		const observer = new view.ResizeObserver(measure);
 		observer.observe(this._element);

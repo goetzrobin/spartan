@@ -2,6 +2,7 @@ import { untracked } from '@angular/core';
 import { brnProgram, type BrnProgram, type BrnTextDirection } from '@spartan-ng/brain/core';
 import type { BrnSliderSettings } from './brn-slider-config';
 import { brnRunSliderCommand, type BrnSliderRunnerContext } from './brn-slider-runner';
+import { brnSliderWatchPointer, type BrnSliderWatchTarget } from './brn-slider-watch';
 import {
 	BRN_SLIDER_INITIAL,
 	type BrnSliderCommand,
@@ -12,10 +13,12 @@ import {
 } from './model/brn-slider-model';
 import type { BrnSliderNumericValue } from './model/brn-slider-numbers';
 import { nextBrnSliderState } from './model/brn-slider-steps';
+import { brnSliderPressedBy } from './model/brn-slider-views';
 
 export interface BrnSliderProgramSource {
+	readonly watch: Omit<BrnSliderWatchTarget, 'pressedBy' | 'send'>;
 	context(): BrnSliderContext;
-	runner(): Omit<BrnSliderRunnerContext, 'send'>;
+	runner(): Omit<BrnSliderRunnerContext, 'send' | 'watchPointer'>;
 }
 
 export function brnSliderProgram(
@@ -30,10 +33,15 @@ export function brnSliderProgram(
 		initial: BRN_SLIDER_INITIAL,
 		update: (state, event) => nextBrnSliderState(state, event, untracked(source.context)),
 		run: (command) => {
+			const send = (event: BrnSliderEvent<Event>) => {
+				program.send(event);
+			};
+			const pressedBy = (pointerId: number) => brnSliderPressedBy(untracked(program.state), pointerId);
 			brnRunSliderCommand(command, {
 				...source.runner(),
-				send: (event) => {
-					program.send(event);
+				send,
+				watchPointer: (pointerId) => {
+					brnSliderWatchPointer({ ...source.watch, pressedBy, send }, pointerId);
 				},
 			});
 		},
@@ -58,6 +66,7 @@ export function brnSliderContextOf(
 		minStepsBetweenValues: settings.minStepsBetweenValues(),
 		collision: settings.thumbCollisionBehavior(),
 		alignment: settings.thumbAlignment(),
+		orientation: settings.orientation(),
 		direction,
 		disabled,
 	};

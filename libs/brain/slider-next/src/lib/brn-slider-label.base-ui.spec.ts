@@ -1,5 +1,5 @@
 import { BrnFieldImports } from '@spartan-ng/brain/field-next';
-import { render, screen } from '@testing-library/angular';
+import { render, screen, within } from '@testing-library/angular';
 import { userEvent } from 'vitest/browser';
 import { BrnSliderImports } from '../index';
 import { inputs } from './brn-slider-testing.test';
@@ -72,6 +72,59 @@ describe('BrnSliderLabel (Base UI)', () => {
 		} finally {
 			host.remove();
 		}
+	});
+
+	it('does not throw when the label is clicked in a detached root [sld-26]', async () => {
+		const errors: unknown[] = [];
+		const handleError = (event: ErrorEvent) => {
+			event.preventDefault();
+			errors.push(event);
+		};
+		const logged = vi.spyOn(console, 'error').mockImplementation((...args: unknown[]) => errors.push(args));
+		const { fixture } = await render(
+			`<div brnField><div brnSliderRoot [defaultValue]="50">
+				<div brnSliderLabel data-testid="label">Volume</div>
+				<div brnSliderControl><div brnSliderThumb></div></div>
+			</div></div>`,
+			{ imports },
+		);
+		const container = document.createElement('div');
+		container.appendChild(fixture.nativeElement);
+		window.addEventListener('error', handleError);
+		try {
+			within(container).getByText('Volume').click();
+			await fixture.whenStable();
+			expect(errors).toHaveLength(0);
+		} finally {
+			window.removeEventListener('error', handleError);
+			logged.mockRestore();
+		}
+	});
+
+	it('labels the thumb with the id of the label element [sld-28]', async () => {
+		await render(
+			`<div brnSliderRoot [defaultValue]="50">
+				<div brnSliderLabel id="custom">Volume</div>
+				<div brnSliderControl><div brnSliderThumb></div></div>
+			</div>`,
+			{ imports },
+		);
+		expect(screen.getByText('Volume')).toHaveAttribute('id', 'custom');
+		expect(screen.getByRole('slider')).toHaveAttribute('aria-labelledby', 'custom');
+	});
+
+	it('follows a label id that changes after the first render [sld-28]', async () => {
+		const { rerender } = await render(
+			`<div brnSliderRoot [defaultValue]="50">
+				<div brnSliderLabel [id]="labelId">Volume</div>
+				<div brnSliderControl><div brnSliderThumb></div></div>
+			</div>`,
+			{ imports, componentProperties: { labelId: 'first' } },
+		);
+		expect(screen.getByRole('slider')).toHaveAttribute('aria-labelledby', 'first');
+		await rerender({ componentProperties: { labelId: 'second' } });
+		expect(screen.getByText('Volume')).toHaveAttribute('id', 'second');
+		expect(screen.getByRole('slider')).toHaveAttribute('aria-labelledby', 'second');
 	});
 
 	it('does nothing when a Field slider has no thumb to focus [sld-27]', async () => {
