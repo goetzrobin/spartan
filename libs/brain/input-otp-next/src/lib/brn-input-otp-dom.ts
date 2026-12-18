@@ -19,25 +19,31 @@ function inputs(count: number): string {
 	return count === 1 ? '1 input' : `${count} inputs`;
 }
 
-function message(warning: BrnInputOtpWarning, length: number, count: number): string {
-	switch (warning) {
-		case 'unreadable-clipboard': {
-			return 'BrnInputOtpInput could not read clipboard text during paste handling. The browser refused access to the clipboard data. Fix: allow clipboard access, or type the code.';
-		}
-		case 'invalid-length': {
-			return `BrnInputOtp \`length\` must be a positive integer. Received \`length=${String(length)}\`, so the OTP cannot count, clamp or complete a value. Fix: set \`length\` to the number of slots, for example \`length="6"\`.`;
-		}
-		case 'slot-count': {
-			return `BrnInputOtp \`length\` must match the number of rendered BrnInputOtpInput parts. Received \`length=${length}\` but rendered ${inputs(count)}, and the value is clamped and completed by \`length\`. Fix: render one \`input[brnInputOtpInput]\` per character, or change \`length\`.`;
-		}
-	}
-}
-
-export const BRN_INPUT_OTP_FIRST_LABEL =
+const BRN_INPUT_OTP_FIRST_LABEL =
 	'BrnInputOtpInput ignores `aria-label` on the first input. The first input is named by the label of the whole OTP field. Fix: use a `<label>` or a field label to name the OTP field.';
 
 export function brnInputOtpWarn(warning: BrnInputOtpWarning, length: number, count: number): void {
-	if (isDevMode()) console.warn(message(warning, length, count));
+	if (!isDevMode()) return;
+	switch (warning) {
+		case 'unreadable-clipboard': {
+			console.warn(
+				'BrnInputOtpInput could not read clipboard text during paste handling. The browser refused access to the clipboard data. Fix: allow clipboard access for the page, or type the code into `input[brnInputOtpInput]`.',
+			);
+			return;
+		}
+		case 'invalid-length': {
+			console.warn(
+				`BrnInputOtp \`length\` must be a positive integer. Received \`length=${String(length)}\`, so the OTP cannot count, clamp or complete a value. Fix: set \`length\` to the number of slots, for example \`length="6"\`.`,
+			);
+			return;
+		}
+		case 'slot-count': {
+			console.warn(
+				`BrnInputOtp \`length\` must match the number of rendered BrnInputOtpInput parts. Received \`length=${length}\` but rendered ${inputs(count)}, and the value is clamped and completed by \`length\`. Fix: render one \`input[brnInputOtpInput]\` per character, or change \`length\`.`,
+			);
+			return;
+		}
+	}
 }
 
 export function brnInputOtpWarnFirstLabel(): void {

@@ -51,7 +51,7 @@ export function brnRunSliderCommand(command: BrnSliderCommand<Event>, context: B
 	switch (command.type) {
 		case 'propose-change': {
 			const { value, cause, origin, thumbIndex, swapped } = command;
-			context.control.propose(value, cause, (taken) => {
+			context.control.propose(value, 'none', cause, (taken) => {
 				context.send({ type: 'change-settled', cause, taken, value, origin, thumbIndex, swapped });
 			});
 			return;

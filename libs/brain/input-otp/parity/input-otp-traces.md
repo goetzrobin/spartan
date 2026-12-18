@@ -12,7 +12,7 @@ Sources, each test listed once:
 
 The rewrite is `libs/brain/input-otp-next` and `libs/helm/input-otp-next`, on the explicit-state architecture; the 1.x input OTP (`libs/brain/input-otp`, `libs/helm/input-otp`) is unchanged. `libs/brain/input-otp/parity/specs.json` adds the specs of both new libraries to this inventory.
 
-Base UI has this primitive, as OTP Field, and decides names and behaviour. ng-primitives and the input-otp library that shadcn builds on lay one input over display-only slots; Base UI renders one native input per slot plus a hidden input for the name, native validation and autofill. The rewrite follows Base UI:
+Base UI has this primitive, as OTP Field, and decides names and behaviour. ng-primitives and the input-otp library that shadcn builds on lay one input over display-only slots; Base UI renders one native input per slot plus a hidden input for the name, native validation and autofill. The rewrite follows Base UI, as the owner decided ("base-ui", one input per character):
 
 - `BrnInputOtpRoot` (`[brnInputOtpRoot]`, also as the `brn-input-otp` element) is the root, `role="group"`. Its value, `disabled`, `readonly`, `required`, `name`, `form` and the forms integration come from form-control-next; `length` (required), `validationType` (default `numeric`), `normalizeValue`, `inputMode`, `autoComplete`, `autoSubmit`, `mask`, `placeholder`, `autofocus` and `forceInvalid` are its own. Outputs: `valueChange` and `valueChangeDetails` (cancelable), `valueComplete`/`valueCompleteDetails` and `valueInvalid`/`valueInvalidDetails`. It marks itself with `data-complete`, `data-filled`, `data-focused`, `data-disabled`, `data-readonly`, `data-required`, the field state and, from ng-primitives, `data-hover` and `data-press`.
 - `BrnInputOtpInput` (`input[brnInputOtpInput]`) is one slot. Its index is its DOM order (`data-slot-index`). Arrow keys, Home and End move between slots, focusing a slot selects its character, Backspace, Delete and paste edit from the focused slot, and an IME composition commits once. It marks itself with the root state plus `data-active` (focused), `data-caret` (focused and empty) and `data-placeholder`.
@@ -200,10 +200,10 @@ brn-input-otp.base-ui-root-value.spec.ts: "supports custom normalization when `v
 
 ### value handling › prop: onValueChange
 
-1. `otp-73` **fires `input-change` when typing** (browser; missing feature)
-   The value part is tested without a tag: brn-input-otp.base-ui-root-value.spec.ts "reports a typed character once through valueChange, without the input-change reason of otp-73". The change reason is not tested: `valueChangeDetails` is the form-control-next output, whose `reason` is always `none`, so the OTP cannot report `input-change`. That needs an engine change in form-control-next (reported to the owner). The 1.x test "preserves the current value when length changes and applies it on the next edit" still carries this id, so the tool counts the trace done although no -next test carries it; it stays open in substance until the reason can be asserted, and the count can only drop once the 1.x spec is removed.
-2. `otp-74` **fires `input-clear` when clearing a slot by input** (browser; missing feature)
-   Clearing a slot is tested: brn-input-otp.base-ui-input.spec.ts covers the value; The change reason is not tested: `valueChangeDetails` is the form-control-next output, whose `reason` is always `none`, so the OTP cannot report `input-clear`. That needs an engine change in form-control-next (reported to the owner).
+1. `otp-73` **fires `input-change` when typing** (browser; covered)
+   brn-input-otp.base-ui-root-value.spec.ts: "fires `input-change` when typing". `valueChangeDetails.reason` comes from form-control-next, which carries the change reason the OTP model computes.
+2. `otp-74` **fires `input-clear` when clearing a slot by input** (browser; covered)
+   brn-input-otp.base-ui-change-reason.spec.ts: "fires `input-clear` when clearing a slot by input". `valueChangeDetails.reason` comes from form-control-next, which carries the change reason the OTP model computes.
 
 ### value handling › prop: onValueInvalid
 
@@ -297,8 +297,8 @@ brn-input-otp.base-ui-root-value.spec.ts: "supports custom normalization when `v
 
 ### interactions › pasting
 
-1. `otp-105` **fills consecutive slots when pasting a code** (browser; missing feature)
-   The value part is tested without a tag: brn-input-otp.base-ui-root-value.spec.ts "reports a pasted code once through valueChange, without the input-paste reason of otp-105". The change reason is not tested: `valueChangeDetails` is the form-control-next output, whose `reason` is always `none`, so the OTP cannot report `input-paste`. That needs an engine change in form-control-next (reported to the owner). The 1.x test "displays pasted content in slots" still carries this id, so the tool counts the trace done although no -next test carries it; it stays open in substance until the reason can be asserted, and the count can only drop once the 1.x spec is removed.
+1. `otp-105` **fills consecutive slots when pasting a code** (browser; covered)
+   brn-input-otp.base-ui-root-value.spec.ts: "fills consecutive slots when pasting a code". `valueChangeDetails.reason` comes from form-control-next, which carries the change reason the OTP model computes.
 
 ### interactions › external value changes
 
@@ -315,8 +315,8 @@ brn-input-otp.base-ui-root-value.spec.ts: "supports custom normalization when `v
 
 ### interactions › keyboard
 
-1. `otp-111` **removes a character and moves focus to the previous slot with backspace** (browser; missing feature)
-   Backspace and the focus move are tested: brn-input-otp.base-ui-input-keyboard.spec.ts "deletes the current character and moves focus to the previous slot on backspace". The change reason is not tested: `valueChangeDetails` is the form-control-next output, whose `reason` is always `none`, so the OTP cannot report `keyboard`. That needs an engine change in form-control-next (reported to the owner).
+1. `otp-111` **removes a character and moves focus to the previous slot with backspace** (browser; covered)
+   brn-input-otp.base-ui-change-reason.spec.ts: "removes a character and moves focus to the previous slot with backspace". `valueChangeDetails.reason` comes from form-control-next, which carries the change reason the OTP model computes.
 2. `otp-112` **does not fire `onValueChange` for Delete on an empty slot** (browser; covered)
    brn-input-otp.base-ui-root.spec.ts: "does not change the value for Delete on an empty slot".
 3. `otp-113` **does not fire `onValueChange` for Backspace on an already-empty first slot** (browser; covered)
@@ -338,10 +338,10 @@ brn-input-otp.base-ui-root-value.spec.ts: "supports custom normalization when `v
    brn-input-otp.base-ui-form.spec.ts: "redirects hidden validation input focus to the first visible slot".
 5. `otp-120` **accepts valid hidden-input autofill and moves focus to the first slot when autofill is cleared** (browser; covered)
    brn-input-otp.base-ui-form.spec.ts: "accepts valid hidden-input autofill and moves focus to the first slot when autofill is cleared".
-6. `otp-121` **handles password manager autofill through the hidden input** (browser; missing feature)
-   Autofill through the hidden input is tested: brn-input-otp.base-ui-form.spec.ts "accepts valid hidden-input autofill and moves focus to the first slot when autofill is cleared", and the invalid and complete outputs with their reasons in brn-input-otp.base-ui-root-value.spec.ts. The change reason is not tested: `valueChangeDetails` is the form-control-next output, whose `reason` is always `none`, so the OTP cannot report `input-change`. That needs an engine change in form-control-next (reported to the owner).
-7. `otp-122` **composes validation and custom normalization during hidden input autofill** (browser; missing feature)
-   As otp-121: normalization during autofill is tested (brn-input-otp.base-ui-root-value.spec.ts "composes built-in validation and custom normalization for pasted values"); The change reason is not tested: `valueChangeDetails` is the form-control-next output, whose `reason` is always `none`, so the OTP cannot report `input-change`. That needs an engine change in form-control-next (reported to the owner).
+6. `otp-121` **handles password manager autofill through the hidden input** (browser; covered)
+   brn-input-otp.base-ui-change-reason.spec.ts: "handles password manager autofill through the hidden input". `valueChangeDetails.reason` comes from form-control-next, which carries the change reason the OTP model computes.
+7. `otp-122` **composes validation and custom normalization during hidden input autofill** (browser; covered)
+   brn-input-otp.base-ui-change-reason.spec.ts: "composes validation and custom normalization during hidden input autofill". `valueChangeDetails.reason` comes from form-control-next, which carries the change reason the OTP model computes.
 8. `otp-123` **ignores hidden-input autofill when $lockState inside Field** (browser; covered)
    brn-input-otp.base-ui-form.spec.ts: "ignores hidden-input autofill when %s inside a field". `BrnForm` with `errors` and `BrnField`. A family: one line.
 9. `otp-124` **ignores hidden-input autofill when $lockState outside Field** (browser; covered)

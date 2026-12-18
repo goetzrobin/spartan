@@ -37,7 +37,7 @@ export class BrnCheckboxProgram {
 	private _run(command: BrnCheckboxCommand<Event, BrnCheckboxIndicatorListener>): void {
 		switch (command.type) {
 			case 'propose-change': {
-				untracked(this._control).propose(command.checked, command.cause);
+				untracked(this._control).propose(command.checked, 'none', command.cause);
 				return;
 			}
 			case 'focus-button': {
