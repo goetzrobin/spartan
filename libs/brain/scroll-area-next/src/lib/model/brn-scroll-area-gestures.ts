@@ -56,6 +56,15 @@ function brnScrollAreaSnapOf<Part, Source>(
 	};
 }
 
+function brnScrollAreaReplaced<Part, Source>(
+	state: BrnScrollAreaLive<Part>,
+): readonly BrnScrollAreaCommand<Part, Source>[] {
+	if (state.kind !== 'dragging') return [];
+	const thumb = state.parts.thumbs[state.orientation];
+	if (thumb === null || state.capture.kind === 'not-requested') return [];
+	return [{ type: 'release-pointer', thumb: thumb.part, pointerId: state.pointerId }];
+}
+
 export function brnScrollAreaPressed<Part, Source>(
 	state: BrnScrollAreaLive<Part>,
 	orientation: BrnOrientation,
@@ -80,7 +89,10 @@ export function brnScrollAreaPressed<Part, Source>(
 	};
 	const capture: readonly BrnScrollAreaCommand<Part, Source>[] =
 		thumb === null ? [] : [{ type: 'capture-pointer', thumb: thumb.part, pointerId: pointer.pointerId }];
-	return { state: dragging, commands: [...snap.commands, ...jump, ...capture] };
+	return {
+		state: dragging,
+		commands: [...brnScrollAreaReplaced<Part, Source>(state), ...snap.commands, ...jump, ...capture],
+	};
 }
 
 export function brnScrollAreaCaptureChanged<Part, Source>(
