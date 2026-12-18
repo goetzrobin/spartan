@@ -282,7 +282,7 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
    Not applicable: the select keeps DOM focus on the trigger and marks the active option with `aria-activedescendant`; items never take focus.
 5. `sel-95` **should select item when Enter key is pressed** (browser; covered)
    helm keyboard: "commits the active value and closes on Enter".
-6. `sel-96` **should focus disabled items** (browser; gap)
+6. `sel-96` **should focus disabled items** (browser)
    Ours skips disabled options while navigating (`skipPredicate`), so a disabled option is never active.
 7. `sel-97` **should not select disabled item** (browser; covered)
    e2e: "should not be able to select a disabled option".
@@ -290,13 +290,13 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
    helm keyboard: "does not commit a disabled active option on Enter".
 9. `sel-99` **inherits the disabled state from the root** (browser; covered)
    brain: "ignores option clicks after disabling through its %s".
-10. `sel-100` **should call onClick exactly once for a regular click** (browser; gap)
-11. `sel-101` **should select an unhighlighted item with the mouse** (browser; gap)
-12. `sel-102` **should highlight a hovered item and commit it with a mouse click** (browser; gap)
-13. `sel-103` **should ignore an unhighlighted item with a generic virtual click** (browser; gap)
-14. `sel-104` **should focus the selected item upon opening the popup** (browser; gap)
+10. `sel-100` **should call onClick exactly once for a regular click** (browser)
+11. `sel-101` **should select an unhighlighted item with the mouse** (browser)
+12. `sel-102` **should highlight a hovered item and commit it with a mouse click** (browser)
+13. `sel-103` **should ignore an unhighlighted item with a generic virtual click** (browser)
+14. `sel-104` **should focus the selected item upon opening the popup** (browser)
     Ours makes the selected option active; focus stays on the trigger.
-15. `sel-105` **should allow pointer click after a typeahead sequence that ends with Space** (browser; gap)
+15. `sel-105` **should allow pointer click after a typeahead sequence that ends with Space** (browser)
 
 ### quick selection
 
@@ -329,8 +329,8 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 
 ### style hooks
 
-1. `sel-120` **should apply data-highlighted attribute when item is highlighted** (browser; gap)
-2. `sel-121` **should apply data-selected attribute when item is selected** (browser; missing feature)
+1. `sel-120` **should apply data-highlighted attribute when item is highlighted** (browser)
+2. `sel-121` **should apply data-selected attribute when item is selected** (browser)
    No `data-selected` attribute; the item sets `aria-selected`.
 
 ## SelectLabel.test.tsx
@@ -925,17 +925,17 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 
 1. `sel-376` **is removed from the tab order when disabled and not rendered as a button** (browser; not applicable)
    Not applicable: the trigger is always a native `button` (`button[brnSelectTrigger]`).
-2. `sel-377` **cannot be focused when disabled** (browser; gap)
+2. `sel-377` **cannot be focused when disabled** (browser)
 3. `sel-378` **does not toggle the popup when disabled** (browser; covered)
    e2e manual: "should not open if disabled".
 
 ### placeholder state
 
-1. `sel-379` **should have the data-placeholder attribute when provided `null` value** (browser; gap)
-2. `sel-380` **should have the data-placeholder attribute when provided custom property with `itemToStringValue`** (browser; gap)
+1. `sel-379` **should have the data-placeholder attribute when provided `null` value** (browser)
+2. `sel-380` **should have the data-placeholder attribute when provided custom property with `itemToStringValue`** (browser)
    Ours uses `isSingleValuePresent` for a custom empty value.
-3. `sel-381` **should have the data-placeholder attribute when provided { value: null }** (browser; gap)
-4. `sel-382` **should not have the data-placeholder attribute when provided a value** (browser; gap)
+3. `sel-381` **should have the data-placeholder attribute when provided { value: null }** (browser)
+4. `sel-382` **should not have the data-placeholder attribute when provided a value** (browser)
 5. `sel-383` **should not have the data-placeholder attribute when multiple mode has a default value** (browser; gap)
 
 ### style hooks
@@ -944,12 +944,12 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
    No `data-popup-side` attribute.
 2. `sel-385` **sets data-popup-side to the resolved side when alignItemWithTrigger is active** (browser; missing feature)
    No `alignItemWithTrigger`: the CDK overlay always places the content below or above the trigger.
-3. `sel-386` **should have the data-popup-open and data-pressed attributes when open** (browser; missing feature)
+3. `sel-386` **should have the data-popup-open and data-pressed attributes when open** (browser)
    No `data-popup-open` or `data-pressed` attribute on the trigger; it sets `aria-expanded`.
 
 ### prop: required
 
-1. `sel-387` **sets aria-required attribute when required** (browser; missing feature)
+1. `sel-387` **sets aria-required attribute when required** (browser)
    No `required` input: the trigger never gets `aria-required`.
 
 ## SelectValue.test.tsx
@@ -963,33 +963,33 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 
 ### prop: items (object format)
 
-1. `sel-390` **displays the label from items object when no children are provided** (browser; missing feature)
+1. `sel-390` **displays the label from items object when no children are provided** (browser)
    No `items` input on the root: labels come from `itemToString` or a value template.
-2. `sel-391` **updates the label when value changes with items object** (browser; missing feature)
+2. `sel-391` **updates the label when value changes with items object** (browser)
    No `items` input on the root: labels come from `itemToString` or a value template.
-3. `sel-392` **falls back to raw value when value is not in items object** (browser; missing feature)
+3. `sel-392` **falls back to raw value when value is not in items object** (browser)
    No `items` input on the root: labels come from `itemToString` or a value template.
 4. `sel-393` **supports ReactNode labels in items object** (browser; missing feature)
    No `items` input on the root: labels come from `itemToString` or a value template.
-5. `sel-394` **can lookup null value** (browser; missing feature)
+5. `sel-394` **can lookup null value** (browser)
    No `items` input on the root: labels come from `itemToString` or a value template.
 
 ### prop: items (array format)
 
-1. `sel-395` **displays the label from items array when no children are provided** (browser; missing feature)
+1. `sel-395` **displays the label from items array when no children are provided** (browser)
    No `items` input on the root: labels come from `itemToString` or a value template.
-2. `sel-396` **updates the label when value changes with items array** (browser; missing feature)
+2. `sel-396` **updates the label when value changes with items array** (browser)
    No `items` input on the root: labels come from `itemToString` or a value template.
-3. `sel-397` **falls back to raw value when value is not in items array** (browser; missing feature)
+3. `sel-397` **falls back to raw value when value is not in items array** (browser)
    No `items` input on the root: labels come from `itemToString` or a value template.
 4. `sel-398` **supports ReactNode labels in items array** (browser; missing feature)
    No `items` input on the root: labels come from `itemToString` or a value template.
-5. `sel-399` **is not stale after being updated** (browser; missing feature)
+5. `sel-399` **is not stale after being updated** (browser)
    No `items` input on the root: labels come from `itemToString` or a value template.
 
 ### prop: itemToStringLabel
 
-1. `sel-400` **uses custom itemToStringLabel function** (browser; gap)
+1. `sel-400` **uses custom itemToStringLabel function** (browser)
 2. `sel-401` **falls back to label/value properties when functions are not provided** (browser; gap)
    Ours reads `label`, then `value`, from an object (`stringifyAsLabel`).
 
@@ -1023,20 +1023,20 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 
 1. `sel-414` **displays placeholder when no value is selected** (browser; covered)
    helm placeholder: "shows the placeholder when the signal form value is an empty string". An empty string is no value (`isSingleValuePresent`).
-2. `sel-415` **displays placeholder when value is null** (browser; gap)
+2. `sel-415` **displays placeholder when value is null** (browser)
 3. `sel-416` **does not display placeholder when value is selected** (browser; covered)
    helm placeholder: "hides the placeholder once a value is selected".
 4. `sel-417` **children prop takes precedence over placeholder** (browser; gap)
    Ours renders a template (`brnSelectValueTemplate`) in place of the text.
 5. `sel-418` **children function takes precedence over placeholder** (browser; gap)
    Ours renders a template: `brnSelectValueTemplate` (single) or `brnSelectValues` (multiple). A template is cleared while there is no value, so the placeholder shows.
-6. `sel-419` **null item label in items takes precedence over placeholder** (browser; missing feature)
+6. `sel-419` **null item label in items takes precedence over placeholder** (browser)
    No `items` input on the root: labels come from `itemToString` or a value template.
-7. `sel-420` **uses placeholder when items have null value without label** (browser; missing feature)
+7. `sel-420` **uses placeholder when items have null value without label** (browser)
    No `items` input on the root: labels come from `itemToString` or a value template.
-8. `sel-421` **displays placeholder when object items do not have a null key** (browser; missing feature)
+8. `sel-421` **displays placeholder when object items do not have a null key** (browser)
    No `items` input on the root: labels come from `itemToString` or a value template.
-9. `sel-422` **null key label in object items takes precedence over placeholder** (browser; missing feature)
+9. `sel-422` **null key label in object items takes precedence over placeholder** (browser)
    No `items` input on the root: labels come from `itemToString` or a value template.
 10. `sel-423` **supports ReactNode as placeholder** (browser; gap)
     Ours projects any content in `brnSelectPlaceholder`.
