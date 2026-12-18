@@ -48,6 +48,7 @@ import {
 		'[attr.aria-label]': 'label()',
 		'[attr.aria-labelledby]': 'labelledBy()',
 		'[attr.aria-invalid]': 'ariaInvalidAttribute()',
+		'[attr.data-matches-spartan-invalid]': 'ariaInvalidAttribute()',
 		'[attr.data-slot-index]': 'index()',
 		'[attr.data-complete]': 'marks().complete',
 		'[attr.data-disabled]': 'marks().disabled',
