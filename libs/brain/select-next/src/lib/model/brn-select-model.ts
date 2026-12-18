@@ -1,10 +1,12 @@
 import type {
 	BrnDecision,
 	BrnHighlightReason,
+	BrnModifierKey,
 	BrnMs,
 	BrnPointerType,
 	BrnPressInput,
 	BrnPx,
+	BrnSequenceMove,
 	BrnTypeaheadState,
 	BrnTypeaheadStep,
 } from '@spartan-ng/brain/core';
@@ -13,10 +15,22 @@ export type BrnSelectedValue<Value> =
 	| { readonly kind: 'single'; readonly value: Value | null }
 	| { readonly kind: 'multiple'; readonly values: readonly Value[] };
 
-export type BrnSelectChangeCause = 'item-press' | 'none';
+export type BrnSelectChangeReason = 'item-press' | 'none';
 export type BrnSelectScrollDirection = 'up' | 'down';
 export type BrnSelectTimer = 'selection-guard' | 'scroll-tick';
 export type BrnSelectOpening = 'first' | 'last' | 'none';
+export type BrnSelectRequest = 'none' | 'open' | 'close' | 'click' | 'tab-forward' | 'tab-backward';
+
+export type BrnSelectKeyTarget<Key> =
+	{ readonly kind: 'trigger' } | { readonly kind: 'popup' } | { readonly kind: 'item'; readonly key: Key };
+
+export interface BrnSelectKeyPress<Key> {
+	readonly on: BrnSelectKeyTarget<Key>;
+	readonly key: string;
+	readonly modifiers: readonly BrnModifierKey[];
+	readonly at: number;
+	readonly highlighted: Key | null;
+}
 
 export interface BrnSelectEntry<Key, Value> {
 	readonly key: Key;
@@ -27,8 +41,7 @@ export interface BrnSelectEntry<Key, Value> {
 
 export type BrnSelectClick =
 	| { readonly kind: 'pointer'; readonly pointerType: BrnPointerType }
-	| { readonly kind: 'virtual'; readonly pointerData: boolean; readonly highlighted: boolean }
-	| { readonly kind: 'key'; readonly key: string; readonly at: number };
+	| { readonly kind: 'virtual'; readonly pointerData: boolean; readonly highlighted: boolean };
 
 export interface BrnSelectGuard {
 	readonly selected: boolean;
@@ -117,7 +130,7 @@ export type BrnSelectState<Key, Value> =
 export type BrnSelectOpen<Key, Value> = Extract<BrnSelectState<Key, Value>, { readonly kind: 'open' }>;
 export type BrnSelectLive<Key, Value> = Exclude<BrnSelectState<Key, Value>, { readonly kind: 'destroyed' }>;
 
-export type BrnSelectEvent<Key, Value> =
+export type BrnSelectEvent<Key, Value, Cause> =
 	| { readonly type: 'items-changed'; readonly entries: readonly BrnSelectEntry<Key, Value>[] }
 	| { readonly type: 'value-changed'; readonly value: BrnSelectedValue<Value> }
 	| { readonly type: 'opening'; readonly highlight: BrnSelectOpening }
@@ -127,46 +140,56 @@ export type BrnSelectEvent<Key, Value> =
 	| { readonly type: 'selection-guard-elapsed' }
 	| { readonly type: 'trigger-focused' }
 	| { readonly type: 'focus-left' }
-	| { readonly type: 'typed'; readonly key: string; readonly at: number; readonly highlighted: Key | null }
+	| { readonly type: 'key-pressed'; readonly press: BrnSelectKeyPress<Key>; readonly cause: Cause }
+	| { readonly type: 'highlight-reported'; readonly key: Key | null; readonly reason: BrnHighlightReason }
 	| { readonly type: 'item-pointer-down'; readonly key: Key }
 	| { readonly type: 'item-dragged'; readonly dy: BrnPx }
-	| { readonly type: 'item-released'; readonly key: Key; readonly pointerType: BrnPointerType }
-	| { readonly type: 'item-clicked'; readonly key: Key; readonly click: BrnSelectClick }
+	| {
+			readonly type: 'item-released';
+			readonly key: Key;
+			readonly pointerType: BrnPointerType;
+			readonly cause: Cause;
+	  }
+	| { readonly type: 'item-clicked'; readonly key: Key; readonly click: BrnSelectClick; readonly cause: Cause }
 	| { readonly type: 'list-scrolled'; readonly metrics: BrnSelectScrollMetrics }
 	| { readonly type: 'arrow-hovered'; readonly direction: BrnSelectScrollDirection; readonly moved: boolean }
 	| { readonly type: 'arrow-left' }
 	| { readonly type: 'scroll-tick-elapsed'; readonly measure: BrnSelectScrollMeasure | null }
 	| { readonly type: 'popup-aligned'; readonly highlighted: boolean }
 	| { readonly type: 'alignment-refused' }
-	| { readonly type: 'autofilled'; readonly text: string }
+	| { readonly type: 'autofilled'; readonly text: string; readonly cause: Cause }
 	| { readonly type: 'hidden-input-focused' }
 	| { readonly type: 'destroyed' };
 
 export type BrnSelectOutsideEvent = never;
 
-export type BrnSelectCommand<Key, Value> =
+export type BrnSelectCommand<Key, Value, Cause> =
 	| {
 			readonly type: 'propose-change';
 			readonly value: BrnSelectedValue<Value>;
-			readonly cause: BrnSelectChangeCause;
+			readonly reason: BrnSelectChangeReason;
+			readonly cause: Cause | null;
 			readonly toggled: Key | null;
 	  }
 	| { readonly type: 'start-timer'; readonly timer: BrnSelectTimer; readonly ms: BrnMs }
 	| { readonly type: 'cancel-timer'; readonly timer: BrnSelectTimer }
 	| { readonly type: 'highlight-item'; readonly key: Key | null; readonly reason: BrnHighlightReason }
-	| { readonly type: 'focus-item'; readonly key: Key }
+	| { readonly type: 'move-highlight'; readonly move: BrnSequenceMove }
+	| { readonly type: 'focus-item'; readonly key: Key; readonly preventScroll: boolean }
+	| { readonly type: 'focus-popup' }
 	| { readonly type: 'focus-trigger' }
 	| { readonly type: 'scroll-list'; readonly top: BrnPx };
 
 export interface BrnSelectResult {
 	readonly handled: boolean;
-	readonly closes: boolean;
+	readonly stops: boolean;
+	readonly request: BrnSelectRequest;
 	readonly decision: BrnDecision;
 }
 
-export interface BrnSelectStep<Key, Value> {
+export interface BrnSelectStep<Key, Value, Cause> {
 	readonly state: BrnSelectState<Key, Value>;
-	readonly commands: readonly BrnSelectCommand<Key, Value>[];
+	readonly commands: readonly BrnSelectCommand<Key, Value, Cause>[];
 	readonly result: BrnSelectResult;
 }
 
@@ -178,15 +201,25 @@ export function brnInitialSelectState<Key, Value>(
 	return { kind: 'closed', entries: [], value, initial, typeahead: idle, itemsWanted: false, opening: 'none' };
 }
 
-export function brnSelectIgnored<Key, Value>(state: BrnSelectState<Key, Value>): BrnSelectStep<Key, Value> {
-	return { state, commands: [], result: { handled: false, closes: false, decision: 'ignored' } };
+export const BRN_SELECT_IGNORED: BrnSelectResult = {
+	handled: false,
+	stops: false,
+	request: 'none',
+	decision: 'ignored',
+};
+
+export function brnSelectIgnored<Key, Value, Cause>(
+	state: BrnSelectState<Key, Value>,
+): BrnSelectStep<Key, Value, Cause> {
+	return { state, commands: [], result: BRN_SELECT_IGNORED };
 }
 
-export function brnSelectStepped<Key, Value>(
+export function brnSelectStepped<Key, Value, Cause>(
 	state: BrnSelectState<Key, Value>,
-	commands: readonly BrnSelectCommand<Key, Value>[] = [],
+	commands: readonly BrnSelectCommand<Key, Value, Cause>[] = [],
 	handled = false,
-	closes = false,
-): BrnSelectStep<Key, Value> {
-	return { state, commands, result: { handled, closes, decision: 'accepted' } };
+	request: BrnSelectRequest = 'none',
+	stops = false,
+): BrnSelectStep<Key, Value, Cause> {
+	return { state, commands, result: { handled, stops, request, decision: 'accepted' } };
 }

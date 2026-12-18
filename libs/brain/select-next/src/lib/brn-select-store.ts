@@ -33,6 +33,8 @@ import {
 } from './brn-select-labels';
 import {
 	type BrnSelectItemRef,
+	type BrnSelectProgramCommand,
+	type BrnSelectProgramEvent,
 	type BrnSelectRunTarget,
 	type BrnSelectTimeCommand,
 	brnRunSelectCommand,
@@ -48,10 +50,9 @@ import {
 	brnSelectShowsPlaceholder,
 } from './model/brn-select-derived';
 import {
-	type BrnSelectCommand,
+	BRN_SELECT_IGNORED,
 	type BrnSelectContext,
 	type BrnSelectEntry,
-	type BrnSelectEvent,
 	type BrnSelectResult,
 	type BrnSelectScrollDirection,
 	type BrnSelectState,
@@ -73,9 +74,8 @@ export const BRN_SELECT_OPTIONS = new InjectionToken<BrnSelectOptions>('BrnSelec
 
 type Item = BrnSelectItemRef;
 type State = BrnSelectState<Item, unknown>;
-type Event = BrnSelectEvent<Item, unknown>;
+type Event = BrnSelectProgramEvent;
 
-const NOT_STEPPED: BrnSelectResult = { handled: false, closes: false, decision: 'ignored' };
 const LIST_CONTEXT: Omit<BrnFilterContext, 'highlightItemOnHover'> = {
 	autoHighlight: false,
 	keepHighlight: false,
@@ -113,11 +113,14 @@ export class BrnSelectStore implements BrnFormControlGovernor<unknown> {
 		trigger: () => this.popover.parts.triggerElements()[0] ?? null,
 		arrowHeight: () => 0,
 		items: () => this.items(),
-		propose: (value) => {
-			this.control.propose(value.kind === 'single' ? value.value : value.values, null);
+		propose: (value, cause) => {
+			this.control.propose(value.kind === 'single' ? value.value : value.values, cause);
 		},
 		highlight: (key, reason) => {
 			this.list.highlight(key, reason);
+		},
+		move: (move) => {
+			this.list.move(move);
 		},
 		highlighted: (key, index, reason) => {
 			this._options.itemHighlighted(key?.value(), index, reason);
@@ -126,7 +129,7 @@ export class BrnSelectStore implements BrnFormControlGovernor<unknown> {
 			this.send(event);
 		},
 	};
-	private readonly _program = brnProgram<State, Event, BrnSelectCommand<Item, unknown>, BrnSelectResult>({
+	private readonly _program = brnProgram<State, Event, BrnSelectProgramCommand, BrnSelectResult>({
 		initial: brnInitialSelectState<Item, unknown>({ kind: 'single', value: null }, BRN_SELECT_TYPEAHEAD.idle),
 		update: (state, event) => nextBrnSelectState(state, event, this.context()),
 		run: (command) => {
@@ -169,7 +172,7 @@ export class BrnSelectStore implements BrnFormControlGovernor<unknown> {
 
 	public send(event: Event): BrnSelectResult {
 		const outcome = this._program.send(event);
-		return outcome.kind === 'stepped' ? outcome.result : NOT_STEPPED;
+		return outcome.kind === 'stepped' ? outcome.result : BRN_SELECT_IGNORED;
 	}
 
 	public context(): BrnSelectContext<unknown> {

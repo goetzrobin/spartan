@@ -1,11 +1,13 @@
-import { type BrnPx, brnMs, brnPx } from '@spartan-ng/brain/core';
+import { type BrnModifierKey, type BrnPx, brnMs, brnPx } from '@spartan-ng/brain/core';
 import { BRN_SELECT_TYPEAHEAD } from '../brn-select-typeahead';
 import { brnSelectAlignsItemWithTrigger, brnSelectAnchor } from './brn-select-derived';
 import {
+	type BrnSelectClick,
 	type BrnSelectCommand,
 	type BrnSelectContext,
 	type BrnSelectEntry,
 	type BrnSelectEvent,
+	type BrnSelectKeyTarget,
 	type BrnSelectScrollMeasure,
 	type BrnSelectState,
 	type BrnSelectStep,
@@ -17,7 +19,10 @@ import { nextBrnSelectState } from './brn-select-steps';
 export type Key = string;
 export type Value = string;
 export type State = BrnSelectState<Key, Value>;
-export type Event = BrnSelectEvent<Key, Value>;
+export type Cause = string;
+export type Event = BrnSelectEvent<Key, Value, Cause>;
+export type Step = BrnSelectStep<Key, Value, Cause>;
+export type Command = BrnSelectCommand<Key, Value, Cause>;
 export type Context = BrnSelectContext<Value>;
 export type Row = State['kind'] | 'open/ready' | 'open/scrolling' | 'open/multiple';
 
@@ -67,7 +72,7 @@ export function measure(scrollTop: number, rest: Partial<BrnSelectScrollMeasure>
 	};
 }
 
-export function step(state: State, event: Event, context: Partial<Context> = {}): BrnSelectStep<Key, Value> {
+export function step(state: State, event: Event, context: Partial<Context> = {}): Step {
 	return nextBrnSelectState(state, event, { ...CONTEXT, ...context });
 }
 
@@ -98,9 +103,20 @@ export const starts: Record<Row, State> = {
 	destroyed: { kind: 'destroyed' },
 };
 
+type KeyPressed = Extract<Event, { readonly type: 'key-pressed' }>;
+type Clicked = Extract<Event, { readonly type: 'item-clicked' }>;
+
 interface Sent<Sending extends Event = Event> {
 	readonly event: Sending;
 	readonly context: Partial<Context>;
+}
+
+function pressed(on: BrnSelectKeyTarget<Key>, key: string, modifiers: readonly BrnModifierKey[] = []): KeyPressed {
+	return { type: 'key-pressed', press: { on, key, modifiers, at: 1000, highlighted: null }, cause: 'keydown' };
+}
+
+function clicked(key: Key, click: BrnSelectClick): Clicked {
+	return { type: 'item-clicked', key, click, cause: 'click' };
 }
 
 function sent<Sending extends Event>(event: Sending, context: Partial<Context> = {}): Sent<Sending> {
@@ -122,27 +138,32 @@ export const columns = {
 	'focus-left': sent({ type: 'focus-left' }),
 	opening: sent({ type: 'opening', highlight: 'last' }),
 	'opening/none': sent({ type: 'opening', highlight: 'none' }),
-	typed: sent({ type: 'typed', key: 'c', at: 1000, highlighted: null }),
-	'typed/space': sent({ type: 'typed', key: ' ', at: 1000, highlighted: null }),
-	'typed/read-only': sent({ type: 'typed', key: 'c', at: 1000, highlighted: null }, { readOnly: true }),
-	'typed/disabled': sent({ type: 'typed', key: 'c', at: 1000, highlighted: null }, { disabled: true }),
+	'key-pressed': sent(pressed({ kind: 'trigger' }, 'c')),
+	'key-pressed/space': sent(pressed({ kind: 'trigger' }, ' ')),
+	'key-pressed/read-only': sent(pressed({ kind: 'trigger' }, 'c'), { readOnly: true }),
+	'key-pressed/disabled': sent(pressed({ kind: 'trigger' }, 'c'), { disabled: true }),
+	'key-pressed/modified': sent(pressed({ kind: 'trigger' }, 'c', ['Control'])),
+	'key-pressed/arrow-up': sent(pressed({ kind: 'trigger' }, 'ArrowUp')),
+	'key-pressed/popup-letter': sent(pressed({ kind: 'popup' }, 'c')),
+	'key-pressed/popup-end': sent(pressed({ kind: 'popup' }, 'End')),
+	'key-pressed/popup-shift-tab': sent(pressed({ kind: 'popup' }, 'Tab', ['Shift'])),
+	'key-pressed/item-enter': sent(pressed({ kind: 'item', key: 'a' }, 'Enter')),
+	'key-pressed/item-space': sent(pressed({ kind: 'item', key: 'a' }, ' ')),
+	'key-pressed/disabled-item': sent(pressed({ kind: 'item', key: 'd' }, 'Enter')),
+	'highlight-reported': sent({ type: 'highlight-reported', key: 'c', reason: 'pointer' }),
+	'highlight-reported/none': sent({ type: 'highlight-reported', key: null, reason: 'keyboard' }),
 	'item-pointer-down': sent({ type: 'item-pointer-down', key: 'a' }),
 	'item-dragged': sent({ type: 'item-dragged', dy: px(8) }),
-	'item-released': sent({ type: 'item-released', key: 'a', pointerType: 'mouse' }),
-	'item-released/selected': sent({ type: 'item-released', key: 'b', pointerType: 'mouse' }),
-	'item-released/touch': sent({ type: 'item-released', key: 'a', pointerType: 'touch' }),
-	'item-clicked': sent({ type: 'item-clicked', key: 'a', click: { kind: 'pointer', pointerType: 'mouse' } }),
-	'item-clicked/touch': sent({ type: 'item-clicked', key: 'a', click: { kind: 'pointer', pointerType: 'touch' } }),
-	'item-clicked/disabled-item': sent({
-		type: 'item-clicked',
-		key: 'd',
-		click: { kind: 'pointer', pointerType: 'touch' },
+	'item-released': sent({ type: 'item-released', key: 'a', pointerType: 'mouse', cause: 'mouseup' }),
+	'item-released/selected': sent({ type: 'item-released', key: 'b', pointerType: 'mouse', cause: 'mouseup' }),
+	'item-released/touch': sent({ type: 'item-released', key: 'a', pointerType: 'touch', cause: 'mouseup' }),
+	'item-clicked': sent(clicked('a', { kind: 'pointer', pointerType: 'mouse' })),
+	'item-clicked/touch': sent(clicked('a', { kind: 'pointer', pointerType: 'touch' })),
+	'item-clicked/disabled-item': sent(clicked('d', { kind: 'pointer', pointerType: 'touch' })),
+	'item-clicked/virtual': sent(clicked('a', { kind: 'virtual', pointerData: false, highlighted: true })),
+	'item-clicked/read-only': sent(clicked('a', { kind: 'virtual', pointerData: false, highlighted: true }), {
+		readOnly: true,
 	}),
-	'item-clicked/key': sent({ type: 'item-clicked', key: 'a', click: { kind: 'key', key: 'Enter', at: 1000 } }),
-	'item-clicked/read-only': sent(
-		{ type: 'item-clicked', key: 'a', click: { kind: 'key', key: 'Enter', at: 1000 } },
-		{ readOnly: true },
-	),
 	'list-scrolled': sent({ type: 'list-scrolled', metrics: { scrollTop: px(20), maxScrollTop: px(60) } }),
 	'arrow-hovered': sent({ type: 'arrow-hovered', direction: 'down', moved: true }),
 	'arrow-hovered/still': sent({ type: 'arrow-hovered', direction: 'down', moved: false }),
@@ -152,7 +173,7 @@ export const columns = {
 	'scroll-tick-elapsed/no-scroller': sent({ type: 'scroll-tick-elapsed', measure: null }),
 	'popup-aligned': sent({ type: 'popup-aligned', highlighted: false }),
 	'alignment-refused': sent({ type: 'alignment-refused' }),
-	autofilled: sent({ type: 'autofilled', text: 'CHERRY' }),
+	autofilled: sent({ type: 'autofilled', text: 'CHERRY', cause: 'change' }),
 	'hidden-input-focused': sent({ type: 'hidden-input-focused' }),
 	destroyed: sent({ type: 'destroyed' }),
 } satisfies Record<string, Sent>;
@@ -170,7 +191,21 @@ export const columnsByType = {
 	'trigger-focused': ['trigger-focused'],
 	'focus-left': ['focus-left'],
 	opening: ['opening', 'opening/none'],
-	typed: ['typed', 'typed/space', 'typed/read-only', 'typed/disabled'],
+	'key-pressed': [
+		'key-pressed',
+		'key-pressed/space',
+		'key-pressed/read-only',
+		'key-pressed/disabled',
+		'key-pressed/modified',
+		'key-pressed/arrow-up',
+		'key-pressed/popup-letter',
+		'key-pressed/popup-end',
+		'key-pressed/popup-shift-tab',
+		'key-pressed/item-enter',
+		'key-pressed/item-space',
+		'key-pressed/disabled-item',
+	],
+	'highlight-reported': ['highlight-reported', 'highlight-reported/none'],
 	'item-pointer-down': ['item-pointer-down'],
 	'item-dragged': ['item-dragged'],
 	'item-released': ['item-released', 'item-released/selected', 'item-released/touch'],
@@ -178,7 +213,7 @@ export const columnsByType = {
 		'item-clicked',
 		'item-clicked/touch',
 		'item-clicked/disabled-item',
-		'item-clicked/key',
+		'item-clicked/virtual',
 		'item-clicked/read-only',
 	],
 	'list-scrolled': ['list-scrolled'],
@@ -242,11 +277,18 @@ export function describeState(state: State, context: Context = CONTEXT): string 
 	return [...base, arrows, live].filter((part) => part !== '').join(' ');
 }
 
-export function describeCommand(command: BrnSelectCommand<Key, Value>): string {
+export function describeCommand(command: Command): string {
 	switch (command.type) {
 		case 'propose-change': {
 			const toggled = command.toggled === null ? '' : ` toggled=${command.toggled}`;
-			return `propose ${valueOf(command.value)} ${command.cause}${toggled}`;
+			const by = command.cause === null ? '' : ` by=${command.cause}`;
+			return `propose ${valueOf(command.value)} ${command.reason}${toggled}${by}`;
+		}
+		case 'move-highlight': {
+			return `move ${command.move}`;
+		}
+		case 'focus-popup': {
+			return 'focus popup';
 		}
 		case 'start-timer': {
 			return `start ${command.timer} ${command.ms}`;
@@ -258,7 +300,7 @@ export function describeCommand(command: BrnSelectCommand<Key, Value>): string {
 			return `highlight ${command.key ?? 'none'} ${command.reason}`;
 		}
 		case 'focus-item': {
-			return `focus ${command.key}`;
+			return `focus ${command.key}${command.preventScroll ? ' still' : ''}`;
 		}
 		case 'focus-trigger': {
 			return 'focus trigger';
@@ -269,7 +311,7 @@ export function describeCommand(command: BrnSelectCommand<Key, Value>): string {
 	}
 }
 
-export function describeCommands(commands: readonly BrnSelectCommand<Key, Value>[]): string {
+export function describeCommands(commands: readonly Command[]): string {
 	return commands.length === 0 ? '-' : commands.map(describeCommand).join(', ');
 }
 
@@ -280,10 +322,31 @@ export function rowOf(state: State): Row {
 	return state.guard.selected ? 'open/ready' : 'open';
 }
 
-export function describeResult(result: BrnSelectStep<Key, Value>['result']): string {
+function describeRequest(request: Step['result']['request']): string | null {
+	switch (request) {
+		case 'none': {
+			return null;
+		}
+		case 'close': {
+			return 'closes';
+		}
+		case 'open':
+		case 'click':
+		case 'tab-forward':
+		case 'tab-backward': {
+			return request;
+		}
+	}
+}
+
+export function describeResult(result: Step['result']): string {
 	if (result.decision === 'ignored') return 'ignored';
-	if (result.closes) return 'handled closes';
-	return result.handled ? 'handled' : '-';
+	const parts = [
+		result.handled ? 'handled' : null,
+		result.stops ? 'stops' : null,
+		describeRequest(result.request),
+	].filter((part) => part !== null);
+	return parts.length === 0 ? '-' : parts.join(' ');
 }
 
 export function outcomeOf(row: Row, column: ColumnName): string {
