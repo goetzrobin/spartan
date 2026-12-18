@@ -470,7 +470,9 @@ A family (`it.each`, `describe.each`) is one line. The Base UI keyboard tests ru
    thumb. Upstream title: "forwards $attr to the input"; aria-label, aria-labelledby, aria-describedby and aria-valuetext reach the input.
 2. `sld-166` **prefers getAriaValueText over a direct aria-valuetext prop** (browser; covered)
    thumb.
-3. `sld-167` **formats aria-valuetext with en-US until hydrated, then with the runtime locale** (react-only: React SSR hydration)
+3. `sld-167` **formats aria-valuetext with en-US until hydrated, then with the runtime locale** (server, browser; covered)
+   server, hydration (`brn-slider.hydration.spec.ts`). The server spec renders with the runtime locale set to `de-DE` and gets
+   `en-US`; the hydration spec hydrates that markup and gets `de-DE`.
 
 ### prop: onKeyDown
 
@@ -582,12 +584,17 @@ A family (`it.each`, `describe.each`) is one line. The Base UI keyboard tests ru
 
 ### server-side rendering
 
-1. `sld-209` **single thumb on the server** (server; covered)
+1. `sld-209` **single thumb on the server** (server, browser; covered)
+   server, hydration. Upstream reads the computed `left` (30px in a 100px control); the hydration spec reads it from the
+   served markup before Angular runs.
+2. `sld-210` **renders the inline pre-hydration script for edge-aligned thumbs** (server; covered)
+   server. On the server the control appends the script (with the `CSP_NONCE`) to its last thumb when the alignment is
+   `edge`; ng-sld-17 runs the served script in a browser.
+3. `sld-211` **renders a single pre-hydration script with the last thumb** (server; covered)
    server.
-2. `sld-210` **renders the inline pre-hydration script for edge-aligned thumbs** (react-only: React SSR script)
-3. `sld-211` **renders a single pre-hydration script with the last thumb** (react-only: React SSR script)
-4. `sld-212` **multiple thumbs on the server** (server; covered)
-   server.
+4. `sld-212` **multiple thumbs on the server** (server, browser; covered)
+   server, hydration. Upstream reads the computed `left` (30px in a 100px control); the hydration spec reads it from the
+   served markup before Angular runs.
 
 ## SliderTrack.test.tsx
 
@@ -609,7 +616,8 @@ A family (`it.each`, `describe.each`) is one line. The Base UI keyboard tests ru
 6. `sld-219` **recomputes the formatted output when the format option changes** (browser; covered)
    value.
 7. `sld-220` **accepts a render function** (react-only: render function)
-8. `sld-221` **hydrates directly inside Root without a mismatch, then uses the runtime locale** (react-only: React SSR hydration)
+8. `sld-221` **hydrates directly inside Root without a mismatch, then uses the runtime locale** (server, browser; covered)
+   server, hydration. The value part keeps its served node, Angular logs no error, and the text is in the runtime locale.
 9. `sld-222` **hydrates inside a Suspense boundary without a mismatch, then uses the runtime locale** (react-only: React Suspense)
 
 ## utils/getPushedThumbValues.test.ts
@@ -1156,6 +1164,9 @@ We have no `dragStart` or `dragEnd` outputs.
     thumb. Removing a thumb shifts the stored active, last used and pressed thumb indexes.
 16. `ng-sld-16` **places an edge-aligned thumb by the size along the new orientation** (browser; covered)
     thumb. The model keeps the measured width and height of the control and each thumb and picks one by the orientation.
+17. `ng-sld-17` **places and shows a served edge-aligned thumb before hydration** (browser; covered)
+    hydration. The served pre-hydration script gives the edge-aligned thumbs and the indicator their position and removes
+    `visibility: hidden` before Angular runs (review S6: `hlm-slider` is edge-aligned by default).
 
 ## 1.x
 

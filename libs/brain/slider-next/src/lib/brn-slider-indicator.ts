@@ -5,6 +5,7 @@ import { injectBrnSlider } from './brn-slider-token';
 	selector: '[brnSliderIndicator]',
 	exportAs: 'brnSliderIndicator',
 	host: {
+		'data-brn-slider-indicator': '',
 		'[style]': '_slider.indicatorStyle()',
 		'[attr.data-orientation]': '_slider.marks().orientation',
 		'[attr.data-disabled]': '_slider.marks().disabled',

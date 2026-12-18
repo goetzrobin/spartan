@@ -1,4 +1,15 @@
-import { afterNextRender, DestroyRef, Directive, ElementRef, inject, untracked } from '@angular/core';
+import { isPlatformServer } from '@angular/common';
+import {
+	type AfterContentInit,
+	afterNextRender,
+	CSP_NONCE,
+	DestroyRef,
+	Directive,
+	ElementRef,
+	inject,
+	PLATFORM_ID,
+	untracked,
+} from '@angular/core';
 import { brnPx } from '@spartan-ng/brain/core';
 import {
 	brnSliderActiveElement,
@@ -9,6 +20,7 @@ import {
 	brnSliderPressedThumbOf,
 	brnSliderThumbAt,
 } from './brn-slider-dom';
+import { brnSliderPrehydrate } from './brn-slider-prehydration';
 import { injectBrnSlider } from './brn-slider-token';
 
 @Directive({
@@ -29,13 +41,20 @@ import { injectBrnSlider } from './brn-slider-token';
 		'(mousedown)': '_mousePressed($event)',
 	},
 })
-export class BrnSliderControl {
+export class BrnSliderControl implements AfterContentInit {
 	protected readonly _slider = injectBrnSlider('BrnSliderControl');
 	private readonly _element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 	private readonly _destroyRef = inject(DestroyRef);
+	private readonly _server = isPlatformServer(inject(PLATFORM_ID));
+	private readonly _nonce = inject(CSP_NONCE, { optional: true });
 	protected readonly _observed = afterNextRender(() => {
 		this._observe();
 	});
+
+	ngAfterContentInit(): void {
+		if (!this._server) return;
+		brnSliderPrehydrate(this._element, untracked(this._slider.settings.thumbAlignment), this._nonce);
+	}
 
 	private _axis(): BrnSliderAxis {
 		return { orientation: untracked(this._slider.settings.orientation), direction: this._slider.direction() };
