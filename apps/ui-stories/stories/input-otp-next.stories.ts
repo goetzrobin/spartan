@@ -50,9 +50,9 @@ const SIX = `
 
 export default defineStories<BrnInputOtpRoot>({
 	title: 'Input OTP Next',
-	imports: [HlmInputOtpImports, InputOtpNextForm],
+	imports: [HlmInputOtpImports, HlmFieldImports, InputOtpNextForm],
 	render: () => ({
-		template: `<hlm-input-otp length="6" aria-label="One-time code">${SIX}</hlm-input-otp>`,
+		template: `<div hlmField><label hlmFieldLabel>One-time code</label><hlm-input-otp length="6">${SIX}</hlm-input-otp></div>`,
 	}),
 });
 
@@ -61,7 +61,9 @@ export const Default: Story<BrnInputOtpRoot> = {};
 export const Separated: Story<BrnInputOtpRoot> = {
 	render: () => ({
 		template: `
-			<hlm-input-otp length="6" aria-label="One-time code">
+			<div hlmField>
+			<label hlmFieldLabel>One-time code</label>
+			<hlm-input-otp length="6">
 				<hlm-input-otp-group>
 					<hlm-input-otp-slot />
 					<hlm-input-otp-slot />
@@ -77,25 +79,26 @@ export const Separated: Story<BrnInputOtpRoot> = {
 					<hlm-input-otp-slot />
 				</hlm-input-otp-group>
 			</hlm-input-otp>
+			</div>
 		`,
 	}),
 };
 
 export const Masked: Story<BrnInputOtpRoot> = {
 	render: () => ({
-		template: `<hlm-input-otp mask defaultValue="123456" length="6" aria-label="One-time code">${SIX}</hlm-input-otp>`,
+		template: `<div hlmField><label hlmFieldLabel>One-time code</label><hlm-input-otp mask defaultValue="123456" length="6">${SIX}</hlm-input-otp></div>`,
 	}),
 };
 
 export const Alphanumeric: Story<BrnInputOtpRoot> = {
 	render: () => ({
-		template: `<hlm-input-otp validationType="alphanumeric" length="6" aria-label="Recovery code">${SIX}</hlm-input-otp>`,
+		template: `<div hlmField><label hlmFieldLabel>Recovery code</label><hlm-input-otp validationType="alphanumeric" length="6">${SIX}</hlm-input-otp></div>`,
 	}),
 };
 
 export const Disabled: Story<BrnInputOtpRoot> = {
 	render: () => ({
-		template: `<hlm-input-otp disabled defaultValue="123" length="6" aria-label="One-time code">${SIX}</hlm-input-otp>`,
+		template: `<div hlmField><label hlmFieldLabel>One-time code</label><hlm-input-otp disabled defaultValue="123" length="6">${SIX}</hlm-input-otp></div>`,
 	}),
 };
 
