@@ -55,6 +55,7 @@ export class BrnToastViewport {
 
 	protected _focusLeft(event: FocusEvent): void {
 		if (brnFocusStaysInside(this._element, event)) return;
+		this._provider.focusLeftViewport();
 		this._provider.send({ type: 'viewport-focus-left', at: this._provider.now() });
 	}
 
@@ -63,7 +64,7 @@ export class BrnToastViewport {
 		const f6 = event.key === 'F6';
 		if (f6) event.stopPropagation();
 		const shiftTabOnViewport = event.key === 'Tab' && event.shiftKey && event.target === this._element;
-		if ((f6 || shiftTabOnViewport) && this._provider.focusOrigin() !== null && this._provider.restoreFocus()) {
+		if ((f6 || shiftTabOnViewport) && this._provider.restoreFocus()) {
 			event.preventDefault();
 		}
 	}

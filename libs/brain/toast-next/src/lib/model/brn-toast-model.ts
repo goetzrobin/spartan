@@ -77,6 +77,7 @@ export type BrnToastEvent<Data> =
 			readonly timeout: BrnToastTimeoutChange;
 			readonly at: BrnMs;
 	  }
+	| { readonly type: 'toast-update-requested'; readonly id: string; readonly derive: BrnToastDerive<Data> }
 	| { readonly type: 'toast-closed'; readonly id: string | null; readonly at: BrnMs }
 	| {
 			readonly type: 'promise-settled';
@@ -110,14 +111,29 @@ export type BrnToastEventType = BrnToastEvent<unknown>['type'];
 
 export type BrnToastOutsideEvent<Data> = Extract<
 	BrnToastEvent<Data>,
-	{ readonly type: 'toast-added' | 'toast-updated' | 'toast-closed' | 'promise-settled' }
+	{
+		readonly type: 'toast-added' | 'toast-updated' | 'toast-update-requested' | 'toast-closed' | 'promise-settled';
+	}
 >;
 
-export type BrnToastCommand =
+export interface BrnToastDerivedUpdate<Data> {
+	readonly changes: BrnToastUpdateChanges<Data>;
+	readonly timeout: BrnToastTimeoutChange;
+}
+
+export type BrnToastDerive<Data> = (toast: BrnToastEntry<Data>) => BrnToastDerivedUpdate<Data>;
+
+export type BrnToastCommand<Data = unknown> =
 	| { readonly type: 'start-timer'; readonly token: number; readonly delay: BrnMs }
 	| { readonly type: 'cancel-timer'; readonly token: number }
 	| { readonly type: 'notify'; readonly id: string; readonly callback: BrnToastCallback }
-	| { readonly type: 'manage-focus'; readonly closed: string | null }
+	| { readonly type: 'manage-focus'; readonly closed: string | null; readonly candidates: readonly string[] }
+	| {
+			readonly type: 'derive-update';
+			readonly id: string;
+			readonly toast: BrnToastEntry<Data>;
+			readonly derive: BrnToastDerive<Data>;
+	  }
 	| { readonly type: 'await-enter'; readonly id: string }
 	| { readonly type: 'await-exit'; readonly id: string };
 
@@ -128,7 +144,7 @@ export interface BrnToastContext {
 
 export interface BrnToastStep<Data> {
 	readonly state: BrnToastState<Data>;
-	readonly commands: readonly BrnToastCommand[];
+	readonly commands: readonly BrnToastCommand<Data>[];
 }
 
 export function brnInitialToastState<Data>(windowFocused: boolean): BrnToastState<Data> {

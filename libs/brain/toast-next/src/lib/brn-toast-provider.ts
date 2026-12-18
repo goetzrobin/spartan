@@ -54,7 +54,7 @@ export class BrnToastProvider<Data = unknown> implements OnInit {
 	public readonly ownerId = inject(BrnIds).next('brn-toast-provider-');
 	public readonly manager = brnCreateToastManager<Data>();
 
-	private readonly _runner = new BrnToastRunner({
+	private readonly _runner = new BrnToastRunner<Data>({
 		destroyRef: this._destroyRef,
 		zone: inject(NgZone),
 		elapsed: (token) => {
@@ -66,14 +66,16 @@ export class BrnToastProvider<Data = unknown> implements OnInit {
 		exited: (id) => {
 			this.send({ type: 'exit-finished', id, at: this.now() });
 		},
-		toasts: () => this.toasts(),
+		derived: (id, update) => {
+			this.send({ type: 'toast-updated', id, ...update, at: this.now() });
+		},
 		rootElement: (id) => this.rootElement(id),
 		viewportElement: () => this.viewportElement(),
 		activeElement: () => this._document.activeElement,
 		restoreFocus: () => this.restoreFocus(),
 	});
 
-	private readonly _program = brnProgram<BrnToastState<Data>, BrnToastEvent<Data>, BrnToastCommand, null>({
+	private readonly _program = brnProgram<BrnToastState<Data>, BrnToastEvent<Data>, BrnToastCommand<Data>, null>({
 		initial: brnInitialToastState<Data>(true),
 		update: (state, event) => ({ ...brnToastUpdate(state, event, this.context()), result: null }),
 		run: (command) => {
@@ -123,6 +125,10 @@ export class BrnToastProvider<Data = unknown> implements OnInit {
 		this._program.send(event);
 	}
 
+	public focusLeftViewport(): void {
+		this._focus.send({ type: 'focus-left-viewport' });
+	}
+
 	public add(options: BrnToastAddOptions<Data>): string {
 		return this.manager.add(options);
 	}
@@ -155,16 +161,14 @@ export class BrnToastProvider<Data = unknown> implements OnInit {
 
 	public restoreFocus(): boolean {
 		const origin = this.focusOrigin();
-		if (origin === null) return false;
+		if (!origin?.isConnected) return false;
 		const active = this._document.activeElement;
 		if (origin === this._document.body) {
 			if (active instanceof HTMLElement) active.blur();
 		} else {
 			origin.focus({ preventScroll: true });
 		}
-		const restored = !(this.viewportElement()?.contains(this._document.activeElement) ?? false);
-		if (restored) this._focus.send({ type: 'origin-restored' });
-		return restored;
+		return true;
 	}
 
 	private _apply(action: BrnToastManagerAction<Data>): void {
@@ -196,14 +200,22 @@ export class BrnToastProvider<Data = unknown> implements OnInit {
 	}
 
 	private _update(id: string, options: BrnToastUpdateOptions<Data> | BrnToastUpdater<Data>): void {
-		const toast = this.toasts().find((entry) => entry.id === id);
-		if (toast === undefined || toast.phase === 'ending') return;
-		const resolved = typeof options === 'function' ? options(toast) : options;
+		if (typeof options === 'function') {
+			this.send({
+				type: 'toast-update-requested',
+				id,
+				derive: (toast) => {
+					const resolved = options(toast);
+					return { changes: brnToastUpdateChanges(resolved), timeout: brnToastTimeoutChange(resolved) };
+				},
+			});
+			return;
+		}
 		this.send({
 			type: 'toast-updated',
 			id,
-			changes: brnToastUpdateChanges(resolved),
-			timeout: brnToastTimeoutChange(resolved),
+			changes: brnToastUpdateChanges(options),
+			timeout: brnToastTimeoutChange(options),
 			at: this.now(),
 		});
 	}

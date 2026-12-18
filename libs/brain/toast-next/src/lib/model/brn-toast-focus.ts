@@ -2,7 +2,7 @@ export type BrnToastFocusState<Origin> =
 	{ readonly kind: 'none' } | { readonly kind: 'visiting'; readonly origin: Origin };
 
 export type BrnToastFocusEvent<Origin> =
-	{ readonly type: 'entered-by-f6'; readonly origin: Origin } | { readonly type: 'origin-restored' };
+	{ readonly type: 'entered-by-f6'; readonly origin: Origin } | { readonly type: 'focus-left-viewport' };
 
 export type BrnToastFocusOutsideEvent = never;
 
@@ -16,7 +16,7 @@ export function brnToastFocusUpdate<Origin>(
 		case 'entered-by-f6': {
 			return { kind: 'visiting', origin: event.origin };
 		}
-		case 'origin-restored': {
+		case 'focus-left-viewport': {
 			return BRN_TOAST_FOCUS_NONE;
 		}
 	}

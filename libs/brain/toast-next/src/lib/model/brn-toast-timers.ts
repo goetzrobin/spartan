@@ -4,7 +4,7 @@ import { brnToastMs } from './brn-toast-units';
 
 export interface BrnToastDraft<Data> {
 	readonly live: BrnToastLive<Data>;
-	readonly commands: readonly BrnToastCommand[];
+	readonly commands: readonly BrnToastCommand<Data>[];
 }
 
 export function brnToastHolds(presence: BrnToastPresence): boolean {

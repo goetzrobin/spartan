@@ -60,6 +60,9 @@ export function toastHarness(options: { timeout?: number; limit?: number } = {})
 			case 'notify':
 				box.notified.push(command.id);
 				return;
+			case 'derive-update':
+				send({ type: 'toast-updated', id: command.id, ...command.derive(command.toast), at: at() });
+				return;
 			case 'manage-focus':
 			case 'await-enter':
 			case 'await-exit':

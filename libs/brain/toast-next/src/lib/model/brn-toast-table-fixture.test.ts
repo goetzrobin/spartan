@@ -64,6 +64,11 @@ export const columns = {
 		timeout: { kind: 'set', timeout: brnMs(2000) },
 		at,
 	},
+	'toast-update-requested': {
+		type: 'toast-update-requested',
+		id: 'a',
+		derive: () => ({ changes: { title: 'derived' }, timeout: { kind: 'kept' } }),
+	},
 	'toast-closed': { type: 'toast-closed', id: 'a', at },
 	'toast-closed/all': { type: 'toast-closed', id: null, at },
 	'promise-settled': { type: 'promise-settled', id: 'a', outcome: 'success', changes: {}, timeout: null, at },
@@ -142,7 +147,9 @@ export function describeStep(step: BrnToastStep<unknown>): string {
 			case 'notify':
 				return `notify:${command.id}`;
 			case 'manage-focus':
-				return `focus:${command.closed ?? 'all'}`;
+				return `focus:${command.closed ?? 'all'}${command.candidates.length > 0 ? `>${command.candidates.join('>')}` : ''}`;
+			case 'derive-update':
+				return `derive:${command.id}`;
 			case 'await-enter':
 				return `enter:${command.id}`;
 			case 'await-exit':

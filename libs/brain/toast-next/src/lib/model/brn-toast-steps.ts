@@ -77,7 +77,7 @@ function withEntry<Data>(
 	return unchanged({ ...state, toasts: state.toasts.map((toast) => (toast.id === id ? next : toast)) });
 }
 
-function elapsed<Data>(state: BrnToastLiveState<Data>, token: number, at: BrnMs): BrnToastStep<Data> {
+function elapsed<Data>(state: BrnToastLiveState<Data>, token: number, at: BrnMs, limit: number): BrnToastStep<Data> {
 	const entry = state.toasts.find((toast) => toast.timer.kind === 'running' && toast.timer.token === token);
 	if (entry === undefined) return unchanged(state);
 	const live = liveOf(state);
@@ -85,7 +85,7 @@ function elapsed<Data>(state: BrnToastLiveState<Data>, token: number, at: BrnMs)
 		...live,
 		toasts: live.toasts.map((toast) => (toast.id === entry.id ? { ...toast, timer: { kind: 'none' } } : toast)),
 	};
-	return stepOf(brnToastClosed({ live: done, commands: [] }, entry.id, at), state);
+	return stepOf(brnToastClosed({ live: done, commands: [] }, entry.id, at, limit), state);
 }
 
 function exited<Data>(state: BrnToastLiveState<Data>, id: string, at: BrnMs): BrnToastStep<Data> {
@@ -106,6 +106,7 @@ function exited<Data>(state: BrnToastLiveState<Data>, id: string, at: BrnMs): Br
 function swiped<Data>(
 	state: BrnToastLiveState<Data>,
 	event: Extract<BrnToastEvent<Data>, { type: 'toast-swiped' }>,
+	limit: number,
 ): BrnToastStep<Data> {
 	const entry = state.toasts.find((toast) => toast.id === event.id);
 	if (entry === undefined) return unchanged(state);
@@ -117,7 +118,7 @@ function swiped<Data>(
 	};
 	const dismissed = step.commands.length > 0;
 	if (!dismissed || entry.phase === 'ending') return stepOf({ live: moved, commands: [] }, state);
-	return stepOf(brnToastClosed({ live: moved, commands: [] }, entry.id, event.at), state);
+	return stepOf(brnToastClosed({ live: moved, commands: [] }, entry.id, event.at, limit), state);
 }
 
 function destroy<Data>(state: BrnToastLiveState<Data>): BrnToastStep<Data> {
@@ -178,8 +179,13 @@ function live<Data>(
 				state,
 			);
 		}
+		case 'toast-update-requested': {
+			const entry = state.toasts.find((toast) => toast.id === event.id);
+			if (entry === undefined || entry.phase === 'ending') return unchanged(state);
+			return { state, commands: [{ type: 'derive-update', id: entry.id, toast: entry, derive: event.derive }] };
+		}
 		case 'toast-closed': {
-			return stepOf(brnToastClosed(draft, event.id, event.at), state);
+			return stepOf(brnToastClosed(draft, event.id, event.at, context.limit), state);
 		}
 		case 'exit-finished': {
 			return exited(state, event.id, event.at);
@@ -188,7 +194,7 @@ function live<Data>(
 			return withEntry(state, event.id, (entry) => (entry.phase === 'starting' ? { ...entry, phase: 'open' } : null));
 		}
 		case 'toast-swiped': {
-			return swiped(state, event);
+			return swiped(state, event, context.limit);
 		}
 		case 'toast-measured': {
 			return withEntry(state, event.id, (entry) =>
@@ -221,7 +227,7 @@ function live<Data>(
 			);
 		}
 		case 'timer-elapsed': {
-			return elapsed(state, event.token, event.at);
+			return elapsed(state, event.token, event.at, context.limit);
 		}
 		case 'destroyed': {
 			return destroy(state);

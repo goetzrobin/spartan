@@ -82,7 +82,7 @@ export function brnToastRemoved<Data>(
 	const entry = find(draft.live, id);
 	if (entry === null) return null;
 	const callback = entry.content.onRemove;
-	const commands: readonly BrnToastCommand[] =
+	const commands: readonly BrnToastCommand<Data>[] =
 		notify && callback !== null ? [...draft.commands, { type: 'notify', id, callback }] : draft.commands;
 	const live = { ...draft.live, toasts: draft.live.toasts.filter((toast) => toast.id !== id) };
 	if (live.toasts.length > 0) return { live, commands };
@@ -126,10 +126,26 @@ export function brnToastAdded<Data>(
 	}
 }
 
+function focusCandidates(
+	toasts: readonly BrnToastEntry<unknown>[],
+	id: string | null,
+	limit: number,
+): readonly string[] {
+	if (id === null) return [];
+	const shown = toasts
+		.filter((toast) => toast.phase !== 'ending')
+		.slice(0, limit)
+		.map((toast) => toast.id);
+	const index = toasts.findIndex((toast) => toast.id === id);
+	const order = [...toasts.slice(index + 1), ...toasts.slice(0, index).reverse()];
+	return order.filter((toast) => toast.id !== id && shown.includes(toast.id)).map((toast) => toast.id);
+}
+
 export function brnToastClosed<Data>(
 	draft: BrnToastDraft<Data>,
 	id: string | null,
 	at: BrnMs,
+	limit: number,
 ): BrnToastDraft<Data> | null {
 	if (id !== null && find(draft.live, id) === null) return null;
 	const closing = draft.live.toasts.filter((toast) => id === null || toast.id === id);
@@ -137,12 +153,12 @@ export function brnToastClosed<Data>(
 		(next, entry) => brnToastClearTimer(next, entryIn(next, entry.id, entry)),
 		draft,
 	);
-	const notices: BrnToastCommand[] = closing.flatMap((entry) =>
+	const notices: BrnToastCommand<Data>[] = closing.flatMap((entry) =>
 		entry.phase !== 'ending' && entry.content.onClose !== null
 			? [{ type: 'notify' as const, id: entry.id, callback: entry.content.onClose }]
 			: [],
 	);
-	const exits: BrnToastCommand[] = closing.flatMap((entry) =>
+	const exits: BrnToastCommand<Data>[] = closing.flatMap((entry) =>
 		entry.phase === 'ending' ? [] : [{ type: 'await-exit' as const, id: entry.id }],
 	);
 	const ended: BrnToastDraft<Data> = {
@@ -152,7 +168,12 @@ export function brnToastClosed<Data>(
 				id === null || toast.id === id ? { ...toast, phase: 'ending', height: brnToastPx(0) } : toast,
 			),
 		},
-		commands: [...cleared.commands, ...notices, ...exits, { type: 'manage-focus', closed: id }],
+		commands: [
+			...cleared.commands,
+			...notices,
+			...exits,
+			{ type: 'manage-focus', closed: id, candidates: focusCandidates(draft.live.toasts, id, limit) },
+		],
 	};
 	return withoutInteractionWhenIdle(ended, at);
 }
