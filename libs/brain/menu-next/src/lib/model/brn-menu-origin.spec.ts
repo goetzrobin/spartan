@@ -6,7 +6,7 @@ import { ENTRIES, type TestEvent, after, context, starts } from './brn-menu-tabl
 const registered: TestEvent[] = ['a', 'b', 'c'].map((item) => ({ type: 'item-registered', item }));
 const keyboardOpen: TestEvent[] = [
 	...registered,
-	{ type: 'opening', highlight: 'first', direction: null },
+	{ type: 'opening', highlight: 'first' },
 	{ type: 'rendered', open: true, entries: ENTRIES },
 	{ type: 'item-focused', item: 'a' },
 ];
@@ -25,7 +25,7 @@ describe('where the menu highlight came from', () => {
 	it('counts the first highlight of a menu that opened without one as a move', () => {
 		const pointerOpen: TestEvent[] = [
 			...registered,
-			{ type: 'opening', highlight: 'none', direction: null },
+			{ type: 'opening', highlight: 'none' },
 			{ type: 'rendered', open: true, entries: ENTRIES },
 		];
 		expect(brnMenuHighlightMoved(after(...pointerOpen, { type: 'item-focused', item: 'b' }))).toBe(true);
