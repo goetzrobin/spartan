@@ -9,9 +9,11 @@ import {
 	input,
 } from '@angular/core';
 import {
+	BRN_POPOVER_PORTAL_OWNER,
 	BrnPopoverArrow,
 	BrnPopoverPopupBase,
 	BrnPopoverPortal,
+	type BrnPortalOwnerRole,
 	brnPopoverInstant,
 	injectBrnPopoverInstantRule,
 	injectBrnPopoverPositionerClass,
@@ -122,9 +124,15 @@ export class BrnMenuPopup implements OnDestroy {
 	}
 }
 
+function brnMenuPortalOwner(): BrnPortalOwnerRole {
+	if (inject(BrnMenuState).parent !== null) return 'group';
+	return inject(BRN_POPOVER_PORTAL_OWNER, { skipSelf: true });
+}
+
 @Directive({
 	selector: '[brnMenuPortal]',
 	exportAs: 'brnMenuPortal',
+	providers: [{ provide: BRN_POPOVER_PORTAL_OWNER, useFactory: brnMenuPortalOwner }],
 	hostDirectives: [
 		{
 			directive: BrnPopoverPortal,
