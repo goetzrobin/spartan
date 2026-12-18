@@ -44,6 +44,7 @@ export {
 export { BrnMenuTrigger } from './lib/brn-menu-trigger';
 export { BrnSubmenuTrigger } from './lib/brn-submenu-trigger';
 export { brnMenuNextIndex, type BrnMenuMove, type BrnMenuOrientation } from './lib/model/brn-menu-navigation';
+export { BRN_TYPEAHEAD_IDLE, brnIsTyping, brnTypeahead } from './lib/model/brn-menu-typeahead';
 
 export const BrnMenuImports = [
 	BrnMenu,

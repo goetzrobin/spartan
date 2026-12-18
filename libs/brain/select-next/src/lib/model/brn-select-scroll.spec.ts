@@ -3,6 +3,7 @@ import { brnSelectArrowVisible } from './brn-select-derived';
 import { brnSelectArrowsOf, brnSelectNormalizedScroll, brnSelectScrollTarget } from './brn-select-scroll';
 import {
 	after,
+	CONTEXT,
 	describeCommands,
 	type Event,
 	listed,
@@ -54,22 +55,19 @@ describe('select/root/SelectRoot.tsx handleScrollArrowVisibility', () => {
 describe('select/scroll-arrow/SelectScrollArrow.tsx', () => {
 	it('visible: follows the scroll position of the open popup', () => {
 		const state = after(open, [scrolled(30)]);
-		expect(brnSelectArrowVisible(state, 'up')).toBe(true);
-		expect(brnSelectArrowVisible(state, 'down')).toBe(true);
+		expect(brnSelectArrowVisible(state, 'up', CONTEXT)).toBe(true);
+		expect(brnSelectArrowVisible(state, 'down', CONTEXT)).toBe(true);
 	});
 
 	it('visible: never for a popup opened by touch, where an arrow cannot be hovered', () => {
-		const touch = after(listed(single('banana')), [
-			{ type: 'popup-opened', method: 'touch', pressed: false },
-			scrolled(30),
-		]);
-		expect(brnSelectArrowVisible(touch, 'up')).toBe(false);
+		const touch = after(listed(single('banana')), [{ type: 'popup-opened' }, scrolled(30)]);
+		expect(brnSelectArrowVisible(touch, 'up', { ...CONTEXT, openInput: 'touch' })).toBe(false);
 	});
 
 	it('prepareUnmount: stays visible while the popup animates out and hides once it is unmounted', () => {
-		const closing = after(open, [scrolled(30), { type: 'popup-closed', cause: 'other' }]);
-		expect(brnSelectArrowVisible(closing, 'up')).toBe(true);
-		expect(brnSelectArrowVisible(after(closing, [{ type: 'popup-hidden' }]), 'up')).toBe(false);
+		const closing = after(open, [scrolled(30), { type: 'popup-closed' }]);
+		expect(brnSelectArrowVisible(closing, 'up', CONTEXT)).toBe(true);
+		expect(brnSelectArrowVisible(after(closing, [{ type: 'popup-hidden' }]), 'up', CONTEXT)).toBe(false);
 	});
 
 	it('onMouseMove: clears the highlight and schedules the first scroll after 40 ms', () => {
