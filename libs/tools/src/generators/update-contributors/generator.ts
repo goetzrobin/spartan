@@ -71,7 +71,7 @@ export default async function updateContributorsGenerator(
 				.split('\n')
 				.filter(Boolean)
 				.forEach((username) => contributorsWithUsernames.add(username.trim()));
-			contributorsWithUsernames.delete('dependabot[bot]'); // ignore bot accounts
+			contributorsWithUsernames.delete('dependabot[bot]');
 			console.log('✓ Enhanced with GitHub API data');
 		} catch {
 			console.log('ℹ Using git history only (GitHub CLI not available - this is fine!)');
@@ -84,7 +84,6 @@ export default async function updateContributorsGenerator(
 
 		console.log(`Found ${contributorsWithUsernames.size} total unique username(s) from contributors + manual input`);
 
-		// Read the README
 		const readmePath = 'README.md';
 		let readmeContent = tree.read(readmePath, 'utf-8');
 		if (!readmeContent) {
@@ -92,7 +91,6 @@ export default async function updateContributorsGenerator(
 			return;
 		}
 
-		// Read the three-hundred.ts file
 		const threeHundredPath = 'apps/app/src/app/pages/(home)/components/three-hundred.ts';
 		let threeHundredContent = tree.read(threeHundredPath, 'utf-8');
 		if (!threeHundredContent) {
@@ -179,29 +177,23 @@ export default async function updateContributorsGenerator(
 		readmeContent =
 			readmeContent.slice(0, insertionIndex) + '\n' + newContributorsText + readmeContent.slice(insertionIndex);
 
-		// Update the README
 		tree.write(readmePath, readmeContent);
 
-		// Update the three-hundred.ts file if it exists
 		if (threeHundredContent) {
 			// Find the _contributors array
 			const arrayPattern = /(protected readonly _contributors = \[)([\s\S]*?)(\];)/;
 			const arrayMatch = arrayPattern.exec(threeHundredContent);
 
 			if (arrayMatch) {
-				// Get the existing contributors from the array
 				const existingTsContributors = arrayMatch[2]
 					.split(',')
 					.map((c) => c.trim().replace(/'/g, ''))
 					.filter(Boolean);
 
-				// Add new contributors to the array
 				const updatedContributors = [...existingTsContributors, ...newContributors];
 
-				// Format the array with proper indentation
 				const formattedContributors = updatedContributors.map((c) => `\t\t'${c}'`).join(',\n');
 
-				// Replace the array content
 				threeHundredContent = threeHundredContent.replace(arrayPattern, `$1\n${formattedContributors},\n\t$3`);
 
 				tree.write(threeHundredPath, threeHundredContent);

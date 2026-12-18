@@ -30,7 +30,7 @@ import {
 import type { BrnMenuItemFocusability, BrnMenuOrientation } from './model/brn-menu-navigation';
 import { nextBrnMenuState } from './model/brn-menu-steps';
 
-export const BRN_MENU_GRACE_REST = brnMs(100);
+export const BRN_SAFE_POLYGON_REST_MS = brnMs(100);
 
 export type { BrnMenuItemFocusability };
 
@@ -155,7 +155,7 @@ export class BrnMenuStore {
 			loopFocus: this._options.loopFocus(),
 			skipDisabled: this._options.skipDisabled(),
 			disabled: this._options.disabled(),
-			graceRestMs: BRN_MENU_GRACE_REST,
+			graceRestMs: BRN_SAFE_POLYGON_REST_MS,
 		};
 	}
 }

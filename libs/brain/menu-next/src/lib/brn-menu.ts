@@ -140,8 +140,10 @@ export class BrnSubmenu {
 	public readonly isOpen = this._popover.isOpen;
 
 	constructor() {
+		const parent = brnSubmenuParentPopover();
 		this._popover.behavior.use({
 			bubbles: () => ({ escapeKey: this.closeParentOnEsc(), itemPress: true, popupTab: true }),
+			initialEntry: () => (parent.startingStyle() ? 'with-parent' : 'still'),
 		});
 		injectBrnPopoverWithPosition(
 			{

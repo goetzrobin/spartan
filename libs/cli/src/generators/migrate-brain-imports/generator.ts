@@ -28,13 +28,11 @@ export async function migrateBrainImportsGenerator(tree: Tree, options: MigrateB
 }
 
 function ensureBrainPackageIsInstalled(tree: Tree) {
-	// read the root package.json
 	const packageJson = readJson<PackageJson>(tree, 'package.json');
 
 	// merge all dependencies so we easily search for the cli package
 	const deps = { ...packageJson.dependencies, ...packageJson.devDependencies };
 
-	// check if the brain package is installed
 	if (deps['@spartan-ng/brain']) {
 		return;
 	}

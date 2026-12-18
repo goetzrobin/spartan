@@ -15,7 +15,6 @@ export async function migrateSelectGenerator(tree: Tree, { skipFormat }: Migrate
 function replaceOpenChangeEvent(tree: Tree) {
 	// if the element is `<brn-select`, '<hlm-select' and it has an `(openedChange)` event, we need to replace it with `(openChange)`
 	visitFiles(tree, '.', (path) => {
-		// if this is not an html file or typescript file (inline templates) then skip
 		if (!path.endsWith('.html') && !path.endsWith('.ts')) {
 			return;
 		}
@@ -38,7 +37,6 @@ function replaceOpenChangeEvent(tree: Tree) {
 function replaceFocusClasses(tree: Tree) {
 	// update the hlm classes
 	visitFiles(tree, '.', (path) => {
-		// if this is not a typescript file then skip
 		if (!path.endsWith('.ts')) {
 			return;
 		}

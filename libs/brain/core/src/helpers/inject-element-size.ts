@@ -43,13 +43,11 @@ export function injectElementSize(
 
 		afterNextRender({
 			read: () => {
-				// Initial read
 				const rect = element.getBoundingClientRect();
 				const initial = { width: rect.width || element.offsetWidth, height: rect.height || element.offsetHeight };
 				size.set(initial);
 				options.onResize?.(initial);
 
-				// Register element in shared observer
 				observerMap.set(element, { element, size, onResize: options.onResize });
 				getSharedObserver().observe(element, { box: 'border-box' });
 
@@ -57,7 +55,6 @@ export function injectElementSize(
 					getSharedObserver().unobserve(element);
 					observerMap.delete(element);
 
-					// Disconnect global observer if no elements left
 					if (observerMap.size !== 0 || !sharedObserver) {
 						return;
 					}

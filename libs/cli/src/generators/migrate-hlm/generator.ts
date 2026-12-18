@@ -67,7 +67,6 @@ function replaceHlmImport(tree: Tree) {
 		const importRegex = /import\s*{\s*([^}]*)\s*}\s*from\s*['"]@spartan-ng\/brain\/core['"];?/g;
 
 		content = content.replace(importRegex, (match, imports) => {
-			// Split the import specifiers
 			const specifiers = imports
 				.split(',')
 				.map((s) => s.trim())
@@ -78,7 +77,6 @@ function replaceHlmImport(tree: Tree) {
 				return match;
 			}
 
-			// Remove hlm from the original import
 			const remaining = specifiers.filter((s) => s !== 'hlm');
 
 			let newImports = '';
