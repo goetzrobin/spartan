@@ -8452,6 +8452,20 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
         "outputs": [],
         "selector": "[brnDrawerDescription]",
       },
+      "BrnDrawerIndent": {
+        "exportAs": "brnDrawerIndent",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnDrawerIndent]",
+      },
+      "BrnDrawerIndentBackground": {
+        "exportAs": "brnDrawerIndentBackground",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnDrawerIndentBackground]",
+      },
       "BrnDrawerPopup": {
         "exportAs": "brnDrawerPopup",
         "inputs": [
@@ -8492,6 +8506,13 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
         "models": [],
         "outputs": [],
         "selector": "[brnDrawerPortal]",
+      },
+      "BrnDrawerProvider": {
+        "exportAs": "brnDrawerProvider",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnDrawerProvider],brn-drawer-provider",
       },
       "BrnDrawerTitle": {
         "exportAs": "brnDrawerTitle",
