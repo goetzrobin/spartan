@@ -3,7 +3,7 @@ import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import type { BrnPopoverChangeDetails } from '@spartan-ng/brain/popover-next';
 import { userEvent } from 'vitest/browser';
 import { BrnMenuImports } from '../index';
-import { find, get, settle, until } from './brn-menu-testing';
+import { find, get, settle, until } from './brn-menu-testing.test';
 
 @Component({
 	imports: [BrnMenuImports],

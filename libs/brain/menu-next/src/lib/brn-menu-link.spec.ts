@@ -3,7 +3,7 @@ import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router, RouterLink, provideRouter } from '@angular/router';
 import { userEvent } from 'vitest/browser';
 import { BrnMenuImports } from '../index';
-import { focused, get, settle } from './brn-menu-testing';
+import { focused, get, settle } from './brn-menu-testing.test';
 
 @Component({
 	changeDetection: ChangeDetectionStrategy.OnPush,

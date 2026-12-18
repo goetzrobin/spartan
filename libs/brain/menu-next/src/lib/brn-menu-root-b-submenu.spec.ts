@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, signal, viewChild } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { BrnMenuImports, BrnSubmenu } from '../index';
-import { find, focused, get, hover, pointer, settle, until, wait } from './brn-menu-testing';
+import { find, focused, get, hover, pointer, settle, until, wait } from './brn-menu-testing.test';
 
 @Component({
 	imports: [BrnMenuImports],

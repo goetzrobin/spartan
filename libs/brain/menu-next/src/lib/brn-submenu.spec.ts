@@ -4,7 +4,7 @@ import { By } from '@angular/platform-browser';
 import { page, userEvent } from 'vitest/browser';
 import { BrnMenu, BrnMenuImports } from '../index';
 import { BrnMenuState } from './brn-menu-state';
-import { find, focused, get, hover, pointer, settle } from './brn-menu-testing';
+import { find, focused, get, hover, pointer, settle } from './brn-menu-testing.test';
 
 @Component({
 	imports: [BrnMenuImports],

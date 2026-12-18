@@ -11,7 +11,7 @@ import {
 import { TestBed } from '@angular/core/testing';
 import { userEvent } from 'vitest/browser';
 import { BrnMenuImports } from '../index';
-import { get, settle, until } from './brn-menu-testing';
+import { get, settle, until } from './brn-menu-testing.test';
 
 @Component({
 	imports: [BrnMenuImports],

@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { userEvent } from 'vitest/browser';
 import { BrnNavigationMenuImports } from '../index';
-import { find, focused, get, settle } from './brn-navigation-menu-testing';
+import { find, focused, get, settle } from './brn-navigation-menu-testing.test';
 
 const rootStyle = 'display: block; width: max-content; margin: 40px 200px';
 const listStyle = 'display: flex; gap: 8px; list-style: none; margin: 0';

@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, input, signal } from '@angular/core
 import { TestBed } from '@angular/core/testing';
 import { userEvent } from 'vitest/browser';
 import { BrnMenuImports } from '../index';
-import { focused, get, settle } from './brn-menu-testing';
+import { focused, get, settle } from './brn-menu-testing.test';
 
 type PerfKind = 'item' | 'checkbox' | 'radio';
 

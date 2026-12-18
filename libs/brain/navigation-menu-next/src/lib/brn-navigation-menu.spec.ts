@@ -3,7 +3,7 @@ import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { itemAt } from '@spartan-ng/brain/testing';
 import { userEvent } from 'vitest/browser';
 import { BrnNavigationMenuImports } from '../index';
-import { find, focused, get, settle } from './brn-navigation-menu-testing';
+import { find, focused, get, settle } from './brn-navigation-menu-testing.test';
 
 @Component({
 	imports: [BrnNavigationMenuImports],

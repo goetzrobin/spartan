@@ -8,7 +8,7 @@ import {
 	BrnNavigationMenuImports,
 	provideBrnNavigationMenuConfig,
 } from '../index';
-import { find, focused, get, settle, visible } from './brn-navigation-menu-testing';
+import { find, focused, get, settle, visible } from './brn-navigation-menu-testing.test';
 
 @Component({
 	imports: [BrnNavigationMenuImports],

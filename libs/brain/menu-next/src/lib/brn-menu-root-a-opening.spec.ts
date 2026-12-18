@@ -3,8 +3,8 @@ import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import type { BrnPopoverChangeDetails } from '@spartan-ng/brain/popover-next';
 import { userEvent } from 'vitest/browser';
 import { BrnMenuImports } from '../index';
-import { pressWithScreenReader } from './brn-menu-root-a-testing';
-import { focused, get, settle, until } from './brn-menu-testing';
+import { pressWithScreenReader } from './brn-menu-root-a-testing.test';
+import { focused, get, settle, until } from './brn-menu-testing.test';
 
 @Component({
 	selector: 'brn-test-render-next-microtask',

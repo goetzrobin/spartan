@@ -3,7 +3,7 @@ import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { BrnTooltipImports } from '@spartan-ng/brain/tooltip-next';
 import { userEvent } from 'vitest/browser';
 import { BrnMenuImports } from '../index';
-import { find, get, settle, until } from './brn-menu-testing';
+import { find, get, settle, until } from './brn-menu-testing.test';
 
 function menus(): HTMLElement[] {
 	return Array.from(document.querySelectorAll<HTMLElement>('[data-testid="menu"]'));

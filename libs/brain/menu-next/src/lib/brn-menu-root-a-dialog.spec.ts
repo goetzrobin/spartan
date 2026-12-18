@@ -4,8 +4,8 @@ import { BrnAlertDialogImports } from '@spartan-ng/brain/alert-dialog-next';
 import { BrnDialogImports } from '@spartan-ng/brain/dialog-next';
 import { userEvent } from 'vitest/browser';
 import { BrnMenuImports } from '../index';
-import { pressWithScreenReader } from './brn-menu-root-a-testing';
-import { find, focused, get, settle, until } from './brn-menu-testing';
+import { pressWithScreenReader } from './brn-menu-root-a-testing.test';
+import { find, focused, get, settle, until } from './brn-menu-testing.test';
 
 @Component({
 	imports: [BrnMenuImports, BrnAlertDialogImports],

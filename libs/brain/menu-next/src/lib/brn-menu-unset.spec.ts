@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { userEvent } from 'vitest/browser';
 import { BrnMenuImports } from '../index';
-import { find, get, settle } from './brn-menu-testing';
+import { find, get, settle } from './brn-menu-testing.test';
 
 @Component({
 	imports: [BrnMenuImports],

@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { BrnMenuImports } from '../index';
-import { get, settle } from './brn-menu-testing';
+import { get, settle } from './brn-menu-testing.test';
 
 @Component({
 	selector: 'brn-test-keys',

@@ -4,7 +4,7 @@ import { type BrnPopoverChangeDetails, toBrnTriggerId } from '@spartan-ng/brain/
 import { page, userEvent } from 'vitest/browser';
 import { BrnMenuImports } from '../index';
 import { BrnMenuState } from './brn-menu-state';
-import { find, focused, get, hover, settle, until } from './brn-menu-testing';
+import { find, focused, get, hover, settle, until } from './brn-menu-testing.test';
 
 function pressWithScreenReader(target: Element): void {
 	const pointerInit = { bubbles: true, pointerType: 'mouse', width: 1, height: 1, pressure: 0 };

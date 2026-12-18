@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { userEvent } from 'vitest/browser';
 import { BrnNavigationMenuImports } from '../index';
-import { find, get, settle } from './brn-navigation-menu-testing';
+import { find, get, settle } from './brn-navigation-menu-testing.test';
 
 const HOVER_NEVER_OPENS = 600_000;
 const HOVER_DELAY = 50;

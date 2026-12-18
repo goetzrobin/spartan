@@ -3,7 +3,7 @@ import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import type { BrnSideSetting } from '@spartan-ng/brain/popover-next';
 import { userEvent } from 'vitest/browser';
 import { BrnNavigationMenuImports } from '../index';
-import { find, get, settle, visible } from './brn-navigation-menu-testing';
+import { find, get, settle, visible } from './brn-navigation-menu-testing.test';
 
 const fadingStyle = '.fading { transition: opacity 400ms !important } .fading[data-ending-style] { opacity: 0 }';
 

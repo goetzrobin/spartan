@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { userEvent } from 'vitest/browser';
 import { BrnMenuImports } from '../index';
-import { find, get, settle, until } from './brn-menu-testing';
+import { find, get, settle, until } from './brn-menu-testing.test';
 
 const exitCss = `
 	[data-testid='popup'][data-ending-style] { animation: brn-menu-root-a-exit 10s !important; }

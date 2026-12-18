@@ -4,7 +4,7 @@ import type { BrnPopoverChangeDetails } from '@spartan-ng/brain/popover-next';
 import { BrnPopoverImports } from '@spartan-ng/brain/popover-next';
 import { userEvent } from 'vitest/browser';
 import { BrnMenu, BrnMenuImports } from '../index';
-import { find, get, settle, until } from './brn-menu-testing';
+import { find, get, settle, until } from './brn-menu-testing.test';
 
 @Component({
 	imports: [BrnMenuImports],

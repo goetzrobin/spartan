@@ -4,7 +4,7 @@ import { BrnDialogImports } from '@spartan-ng/brain/dialog-next';
 import { type BrnPopoverChangeDetails, BrnPopoverImports } from '@spartan-ng/brain/popover-next';
 import { userEvent } from 'vitest/browser';
 import { BrnNavigationMenuImports } from '../index';
-import { find, focused, get, settle } from './brn-navigation-menu-testing';
+import { find, focused, get, settle } from './brn-navigation-menu-testing.test';
 
 @Component({
 	imports: [BrnNavigationMenuImports],

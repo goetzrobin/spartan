@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { userEvent } from 'vitest/browser';
 import { BrnMenuImports } from '../index';
-import { find, get, settle, until, wait } from './brn-menu-testing';
+import { find, get, settle, until, wait } from './brn-menu-testing.test';
 
 const DISMISS_SETTLE_MS = 100;
 const ANCHOR_TOLERANCE = 12;

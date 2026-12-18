@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import type { BrnPopoverChangeDetails } from '@spartan-ng/brain/popover-next';
 import { userEvent } from 'vitest/browser';
 import { BrnMenuImports } from '../index';
-import { find, focused, get, settle, until } from './brn-menu-testing';
+import { find, focused, get, settle, until } from './brn-menu-testing.test';
 
 function shown(element: HTMLElement | null): boolean {
 	return element !== null && element.isConnected && element.checkVisibility();

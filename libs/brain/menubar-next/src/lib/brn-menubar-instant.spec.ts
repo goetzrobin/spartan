@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { userEvent } from 'vitest/browser';
 import { BrnMenubarImports } from '../index';
-import { get, settle } from './brn-menubar-testing';
+import { get, settle } from './brn-menubar-testing.test';
 
 const MENU = 'display: block; min-width: 140px; background: white; border: 1px solid black';
 

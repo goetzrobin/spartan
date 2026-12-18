@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { page, userEvent } from 'vitest/browser';
 import { BrnMenuImports } from '../index';
-import { find, focused, get, settle, wait } from './brn-menu-testing';
+import { find, focused, get, settle, wait } from './brn-menu-testing.test';
 
 const EXIT_MS = 300;
 const PAST_EVERY_DELAY_MS = 300;
