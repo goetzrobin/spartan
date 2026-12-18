@@ -109,19 +109,20 @@ const REPOSITORY = 'https://github.com/spartan-ng/spartan';
 		<div class="flex-1"></div>
 
 		<ng-container hlmDropdownMenu side="right" align="end" [sideOffset]="8">
-			<button
-				hlmBtn
-				variant="ghost"
-				size="icon"
-				aria-label="Settings"
-				data-rail="settings"
-				hlmDropdownMenuTrigger
-				hlmTooltipTrigger
-				[handle]="_tips"
-				payload="Settings"
-			>
-				<ng-icon name="lucideSettings" />
-			</button>
+			<ng-container hlmTooltip side="right">
+				<button
+					hlmBtn
+					variant="ghost"
+					size="icon"
+					aria-label="Settings"
+					data-rail="settings"
+					hlmDropdownMenuTrigger
+					hlmTooltipTrigger
+				>
+					<ng-icon name="lucideSettings" />
+				</button>
+				<hlm-tooltip-content *hlmTooltipPortal>Settings</hlm-tooltip-content>
+			</ng-container>
 			<hlm-dropdown-menu-content class="w-56" *hlmDropdownMenuPortal>
 				<hlm-dropdown-menu-group>
 					<hlm-dropdown-menu-label>Explorer</hlm-dropdown-menu-label>
@@ -159,20 +160,21 @@ const REPOSITORY = 'https://github.com/spartan-ng/spartan';
 		<hlm-separator class="my-1 w-6" />
 
 		<ng-container hlmDropdownMenu side="right" align="end" [sideOffset]="8">
-			<button
-				class="focus-visible:ring-ring/50 rounded-full outline-none focus-visible:ring-[3px]"
-				aria-label="Links"
-				data-rail="account"
-				hlmDropdownMenuTrigger
-				hlmTooltipTrigger
-				[handle]="_tips"
-				payload="Links"
-			>
-				<hlm-avatar class="size-8">
-					<img hlmAvatarImage src="/assets/spartan.svg" alt="" />
-					<span hlmAvatarFallback class="text-xs">SP</span>
-				</hlm-avatar>
-			</button>
+			<ng-container hlmTooltip side="right">
+				<button
+					class="focus-visible:ring-ring/50 rounded-full outline-none focus-visible:ring-[3px]"
+					aria-label="Links"
+					data-rail="account"
+					hlmDropdownMenuTrigger
+					hlmTooltipTrigger
+				>
+					<hlm-avatar class="size-8">
+						<img hlmAvatarImage src="/assets/spartan.svg" alt="" />
+						<span hlmAvatarFallback class="text-xs">SP</span>
+					</hlm-avatar>
+				</button>
+				<hlm-tooltip-content *hlmTooltipPortal>Links</hlm-tooltip-content>
+			</ng-container>
 			<hlm-dropdown-menu-content class="w-60" *hlmDropdownMenuPortal>
 				<hlm-dropdown-menu-group>
 					<hlm-dropdown-menu-label>spartan/ui</hlm-dropdown-menu-label>

@@ -399,6 +399,8 @@ export const TEST_EXPLORER_MANIFEST: ExplorerManifest = {
 				{ id: 'nested-submenus', name: 'Nested Submenus', args: [] },
 				{ id: 'right-to-left', name: 'Right To Left', args: [] },
 				{ id: 'in-dialog', name: 'In Dialog', args: [] },
+				{ id: 'detached-trigger', name: 'Detached Trigger', args: [] },
+				{ id: 'triggers-with-payloads', name: 'Triggers With Payloads', args: [] },
 			],
 		},
 		{

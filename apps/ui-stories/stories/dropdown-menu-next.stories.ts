@@ -1,4 +1,4 @@
-import { type BrnMenu } from '@spartan-ng/brain/menu-next';
+import { type BrnMenu, createBrnMenuHandle } from '@spartan-ng/brain/menu-next';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmDialogImports } from '@spartan-ng/helm/dialog-next';
 import { HlmDropdownMenu, HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu-next';
@@ -195,6 +195,56 @@ export const InDialog: Story<BrnMenu> = {
             <button id='done' hlmDialogClose hlmBtn>Done</button>
           </hlm-dialog-footer>
         </hlm-dialog-content>
+      </ng-container>
+    </div>
+    `,
+	}),
+};
+
+/** A trigger outside the menu opens it through a handle. */
+export const DetachedTrigger: Story<BrnMenu> = {
+	notes: {
+		try: 'Press Edit document, which sits outside the menu, then pick an item or press Escape.',
+		expect: 'The menu opens below the detached trigger and Escape returns focus to it.',
+	},
+	render: () => ({
+		props: { handle: createBrnMenuHandle() },
+		template: `
+    <div class='flex justify-center py-40'>
+      <button id='detached-trigger' variant='outline' hlmDropdownMenuTrigger [handle]='handle' hlmBtn>Edit document</button>
+      <ng-container hlmDropdownMenu [handle]='handle'>
+        <hlm-dropdown-menu-content id='detached-menu' class='w-48' *hlmDropdownMenuPortal>
+          <button id='detached-cut' hlmDropdownMenuItem>Cut</button>
+          <button id='detached-copy' hlmDropdownMenuItem>Copy</button>
+          <button id='detached-paste' hlmDropdownMenuItem>Paste</button>
+        </hlm-dropdown-menu-content>
+      </ng-container>
+    </div>
+    `,
+	}),
+};
+
+/** Several triggers share one menu through a handle; each passes its own payload to the content. */
+export const TriggersWithPayloads: Story<BrnMenu> = {
+	notes: {
+		try: 'Press Alice, then Bob, then Carol while the menu is open.',
+		expect: 'One menu moves to the pressed trigger and its label names the person of that trigger.',
+	},
+	render: () => ({
+		props: { handle: createBrnMenuHandle<string>(), people: ['Alice', 'Bob', 'Carol'] },
+		template: `
+    <div class='flex justify-center gap-4 py-40'>
+      @for (person of people; track person) {
+        <button [id]="'person-' + person" variant='outline' hlmDropdownMenuTrigger [handle]='handle' [payload]='person' hlmBtn>{{ person }}</button>
+      }
+      <ng-container hlmDropdownMenu #menu="hlmDropdownMenu" [handle]='handle'>
+        <hlm-dropdown-menu-content id='people-menu' class='w-48' *hlmDropdownMenuPortal>
+          <hlm-dropdown-menu-group>
+            <hlm-dropdown-menu-label id='people-label'>{{ menu.payload() }}</hlm-dropdown-menu-label>
+            <button id='people-message' hlmDropdownMenuItem>Message</button>
+            <button id='people-remove' hlmDropdownMenuItem variant='destructive'>Remove</button>
+          </hlm-dropdown-menu-group>
+        </hlm-dropdown-menu-content>
       </ng-container>
     </div>
     `,
