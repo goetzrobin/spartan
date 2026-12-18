@@ -1,5 +1,5 @@
 import type { BrnMs, BrnPx, BrnTextDirection } from '@spartan-ng/brain/core';
-import { brnTabsPixels } from './brn-tabs-pixels';
+import { brnPx } from '@spartan-ng/brain/core/pure';
 
 export type BrnTabsScrollDirection = 'after' | 'before';
 export type BrnTabsPagingMode = 'disabled' | 'fitting' | 'paginated';
@@ -95,8 +95,8 @@ export const BRN_TABS_PAGING_VIEW_FRACTION = 3;
 export function brnInitialTabsPagingState(): BrnTabsPagingState {
 	return {
 		kind: 'resting',
-		distance: brnTabsPixels(0),
-		max: brnTabsPixels(0),
+		distance: brnPx(0),
+		max: brnPx(0),
 		mode: 'fitting',
 		direction: 'ltr',
 		holds: 0,

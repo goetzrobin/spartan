@@ -1,4 +1,5 @@
 import type { BrnOrientation, BrnSequenceMove } from '@spartan-ng/brain/core';
+import { brnNextEnabledIndex } from '@spartan-ng/brain/core/pure';
 
 export type BrnNavigationMenuMove = BrnSequenceMove;
 
@@ -43,17 +44,7 @@ export function brnNavigationMenuTarget(
 	move: BrnNavigationMenuMove,
 	loop: boolean,
 ): number {
-	const size = disabled.length;
-	if (move === 'first') return disabled.indexOf(false);
-	if (move === 'last') return disabled.lastIndexOf(false);
-	const step = move === 'next' ? 1 : -1;
-	for (let offset = 1; offset <= size; offset++) {
-		const raw = current + step * offset;
-		if (!loop && (raw < 0 || raw >= size)) return current;
-		const index = ((raw % size) + size) % size;
-		if (disabled[index] === false) return index;
-	}
-	return current;
+	return brnNextEnabledIndex(disabled, current, move, loop);
 }
 
 export interface BrnNavigationMenuTabEntry {
