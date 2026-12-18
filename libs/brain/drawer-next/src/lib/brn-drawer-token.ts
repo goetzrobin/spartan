@@ -35,7 +35,10 @@ export interface BrnDrawerRootRef {
 	readonly nested: boolean;
 	readonly nestedCount: Signal<number>;
 	send(event: BrnDrawerProgramEvent): void;
+	nestedDrawerChanged(child: BrnDrawerRootRef, change: BrnDrawerNestedChange): void;
 }
+
+export type BrnDrawerNestedChange = 'opened' | 'closed';
 
 export type BrnDrawerPart = 'Viewport' | 'Backdrop' | 'Popup' | 'Content';
 

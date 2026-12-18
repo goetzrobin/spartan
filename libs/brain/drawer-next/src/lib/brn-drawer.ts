@@ -12,11 +12,12 @@ import {
 	output,
 } from '@angular/core';
 import { brnProgram } from '@spartan-ng/brain/core';
-import { BrnDialog, BrnDialogNesting } from '@spartan-ng/brain/dialog-next';
+import { BrnDialog } from '@spartan-ng/brain/dialog-next';
 import { BrnPopover } from '@spartan-ng/brain/popover-next';
 import { brnRunDrawerCommand } from './brn-drawer-runner';
 import {
 	BRN_DRAWER_ROOT,
+	type BrnDrawerNestedChange,
 	type BrnDrawerRootRef,
 	type BrnDrawerRunTarget,
 	type BrnDrawerSnapPointChangeDetails,
@@ -38,6 +39,13 @@ import {
 	type BrnDrawerSwipeDirection,
 	brnInitialDrawerState,
 } from './model/brn-drawer-model';
+import {
+	type BrnDrawerNestingEvent,
+	type BrnDrawerNestingState,
+	brnDrawerNestedOpenCount,
+	brnInitialDrawerNestingState,
+	nextBrnDrawerNestingState,
+} from './model/brn-drawer-nesting';
 import {
 	type BrnDrawerProgramCommand,
 	type BrnDrawerProgramEvent,
@@ -73,7 +81,17 @@ function changedLater(change: SimpleChange | undefined): boolean {
 export class BrnDrawer implements OnChanges, OnInit, OnDestroy, BrnDrawerRootRef {
 	private readonly _dialog = inject(BrnDialog);
 	private readonly _popover = inject(BrnPopover);
-	private readonly _nesting = inject(BrnDialogNesting);
+	private readonly _parent = inject(BRN_DRAWER_ROOT, { skipSelf: true, optional: true });
+	private readonly _nesting = brnProgram<
+		BrnDrawerNestingState<BrnDrawerRootRef>,
+		BrnDrawerNestingEvent<BrnDrawerRootRef>,
+		never,
+		null
+	>({
+		initial: brnInitialDrawerNestingState(),
+		update: (state, event) => ({ ...nextBrnDrawerNestingState(state, event), result: null }),
+		run: () => undefined,
+	});
 
 	public readonly swipeDirection = input<BrnDrawerSwipeDirection>('down');
 	public readonly snapPoints = input<readonly BrnDrawerSnapPoint[] | undefined>(undefined);
@@ -87,8 +105,10 @@ export class BrnDrawer implements OnChanges, OnInit, OnDestroy, BrnDrawerRootRef
 	public readonly api = this._dialog.api;
 	public readonly isOpen = this._dialog.isOpen;
 	public readonly settings = this._dialog.settings;
-	public readonly nested = this._nesting.nested;
-	public readonly nestedCount = this._nesting.count;
+	public readonly nested = this._parent !== null;
+	public readonly nestedCount = computed(() =>
+		brnDrawerNestedOpenCount(this._nesting.state(), (child) => child.nestedCount()),
+	);
 
 	public readonly context = computed((): BrnDrawerContext => {
 		const snapPoints = this.snapPoints() ?? [];
@@ -98,7 +118,7 @@ export class BrnDrawer implements OnChanges, OnInit, OnDestroy, BrnDrawerRootRef
 			snapPoints,
 			defaultSnapPoint: fallback === undefined ? (snapPoints[0] ?? null) : fallback,
 			snapToSequentialPoints: this.snapToSequentialPoints(),
-			swipeEnabled: brnDrawerSwipeEnabled(this._popover.isOpen(), this._nesting.count()),
+			swipeEnabled: brnDrawerSwipeEnabled(this._popover.isOpen(), this.nestedCount()),
 		};
 	});
 
@@ -138,10 +158,12 @@ export class BrnDrawer implements OnChanges, OnInit, OnDestroy, BrnDrawerRootRef
 			announced: (announcement) => {
 				switch (announcement.type) {
 					case 'announce-opened': {
+						this._parent?.nestedDrawerChanged(this, 'opened');
 						this.send({ type: 'opened' });
 						return;
 					}
 					case 'announce-closed': {
+						this._parent?.nestedDrawerChanged(this, 'closed');
 						this.send({ type: 'closed', reason: this._popover.api.reason() ?? 'none' });
 						return;
 					}
@@ -166,11 +188,25 @@ export class BrnDrawer implements OnChanges, OnInit, OnDestroy, BrnDrawerRootRef
 	}
 
 	ngOnDestroy(): void {
+		this._parent?.nestedDrawerChanged(this, 'closed');
 		this.send({ type: 'destroyed' });
 	}
 
 	send(event: BrnDrawerProgramEvent): void {
 		this._program.send(event);
+	}
+
+	nestedDrawerChanged(child: BrnDrawerRootRef, change: BrnDrawerNestedChange): void {
+		switch (change) {
+			case 'opened': {
+				this._nesting.send({ type: 'nested-drawer-opened', child });
+				return;
+			}
+			case 'closed': {
+				this._nesting.send({ type: 'nested-drawer-closed', child });
+				return;
+			}
+		}
 	}
 
 	setSnapPoint(value: BrnDrawerSnapPoint | null): void {

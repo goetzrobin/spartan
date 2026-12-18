@@ -139,8 +139,8 @@ The provider tracks every open drawer so that `Drawer.Indent` and `Drawer.Indent
 4. `drw-63` **includes border size in frontmost height CSS variable for nested drawers** (browser; missing feature)
 5. `drw-64` **keeps the parent nested state when a closed handle-backed nested drawer mounts** (browser; missing feature)
    The drawer counts nested drawers only. The dialog trace dlg-66 is the same case for dialogs.
-6. `drw-65` **does not treat dialogs inside nested drawers as nested drawers** (browser; missing feature)
-7. `drw-66` **does not treat alert dialogs inside nested drawers as nested drawers** (browser; missing feature)
+6. `drw-65` **does not treat dialogs inside nested drawers as nested drawers** (browser)
+7. `drw-66` **does not treat alert dialogs inside nested drawers as nested drawers** (browser)
 8. `drw-67` **clears parent nested drawer state as soon as a nested drawer closes** (browser; missing feature)
 9. `drw-68` **clears parent nested drawer state when a nested drawer starts closing before unmount** (browser; missing feature)
 10. `drw-69` **keeps a fixed height applied while a nested drawer closes** (browser; missing feature)
