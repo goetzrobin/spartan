@@ -54,6 +54,11 @@ export interface BrnSelectArrows {
 	readonly down: boolean;
 }
 
+export interface BrnSelectAutoScroll {
+	readonly direction: BrnSelectScrollDirection;
+	readonly arrowHeight: BrnPx;
+}
+
 export interface BrnSelectScrollMetrics {
 	readonly scrollTop: BrnPx;
 	readonly maxScrollTop: BrnPx;
@@ -66,7 +71,6 @@ export interface BrnSelectItemSpan {
 
 export interface BrnSelectScrollMeasure extends BrnSelectScrollMetrics {
 	readonly clientHeight: BrnPx;
-	readonly arrowHeight: BrnPx;
 	readonly items: readonly BrnSelectItemSpan[];
 }
 
@@ -118,7 +122,7 @@ export interface BrnSelectOpenFields<Key, Value> extends BrnSelectBase<Key, Valu
 	readonly pressed: Key | null;
 	readonly alignmentRefused: boolean;
 	readonly arrows: BrnSelectArrows;
-	readonly autoScroll: BrnSelectScrollDirection | null;
+	readonly autoScroll: BrnSelectAutoScroll | null;
 }
 
 export interface BrnSelectClosingFields<Key, Value> extends BrnSelectBase<Key, Value> {
@@ -176,7 +180,12 @@ export type BrnSelectEvent<Key, Value, Cause> =
 	  }
 	| { readonly type: 'item-clicked'; readonly key: Key; readonly click: BrnSelectClick; readonly cause: Cause }
 	| { readonly type: 'list-measured'; readonly metrics: BrnSelectScrollMetrics }
-	| { readonly type: 'arrow-hovered'; readonly direction: BrnSelectScrollDirection; readonly moved: boolean }
+	| {
+			readonly type: 'arrow-hovered';
+			readonly direction: BrnSelectScrollDirection;
+			readonly moved: boolean;
+			readonly arrowHeight: BrnPx;
+	  }
 	| { readonly type: 'arrow-left' }
 	| { readonly type: 'scroll-tick-elapsed'; readonly measure: BrnSelectScrollMeasure | null }
 	| { readonly type: 'popup-aligned' }

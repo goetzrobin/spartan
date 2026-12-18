@@ -22,6 +22,7 @@ import {
 	listed,
 	multiple,
 	opened,
+	px,
 	removed,
 	single,
 	type State,
@@ -176,7 +177,7 @@ describe('selection mode', () => {
 
 describe('popup announcements out of order', () => {
 	it('popup-hidden without popup-closed still closes the model and stops its timers', () => {
-		const scrolling = after(open, [{ type: 'arrow-hovered', direction: 'down', moved: true }]);
+		const scrolling = after(open, [{ type: 'arrow-hovered', direction: 'down', moved: true, arrowHeight: px(10) }]);
 		const result = step(scrolling, { type: 'popup-hidden' });
 		expect(result.state).toMatchObject({ kind: 'closed' });
 		expect(describeCommands(result.commands)).toBe('cancel selection-guard, cancel scroll-tick');
@@ -241,7 +242,7 @@ describe('select model lifecycle', () => {
 	});
 
 	it('cancels the running timers when destroyed while auto-scrolling', () => {
-		const scrolling = after(open, [{ type: 'arrow-hovered', direction: 'down', moved: true }]);
+		const scrolling = after(open, [{ type: 'arrow-hovered', direction: 'down', moved: true, arrowHeight: px(10) }]);
 		expect(describeCommands(step(scrolling, { type: 'destroyed' }).commands)).toBe(
 			'cancel selection-guard, cancel scroll-tick',
 		);

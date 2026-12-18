@@ -16,7 +16,7 @@ import {
 
 const TOLERANCE = px(1);
 const open = opened(single('banana'));
-const hover: Event = { type: 'arrow-hovered', direction: 'down', moved: true };
+const hover: Event = { type: 'arrow-hovered', direction: 'down', moved: true, arrowHeight: px(10) };
 const relit: Event = { type: 'item-hovered', key: 'c', pointerType: 'mouse', moved: true };
 const scrolled = (scrollTop: number): Event => ({
 	type: 'list-measured',
@@ -95,7 +95,7 @@ describe('select/scroll-arrow/SelectScrollArrow.tsx', () => {
 	});
 
 	it('scrollNextItem: snaps a sub-pixel offset to the exact edge and then stops', () => {
-		const up = after(open, [{ type: 'arrow-hovered', direction: 'up', moved: true }, relit]);
+		const up = after(open, [{ type: 'arrow-hovered', direction: 'up', moved: true, arrowHeight: px(10) }, relit]);
 		const result = step(up, { type: 'scroll-tick-elapsed', measure: measure(0.5) });
 		expect(describeCommands(result.commands)).toBe('lit none@-1 none, focus popup, scroll 0');
 		expect(result.state).toMatchObject({ autoScroll: null, arrows: { up: false, down: true } });
@@ -132,7 +132,7 @@ describe('select/scroll-arrow/SelectScrollArrow.tsx getTargetScrollTop', () => {
 		[10, 40],
 		[40, 60],
 	])('down from %d reveals the next item below the arrow at %d', (from, to) => {
-		expect(brnSelectScrollTarget(measure(from), 'down', TOLERANCE)).toBe(to);
+		expect(brnSelectScrollTarget(measure(from), { direction: 'down', arrowHeight: px(10) }, TOLERANCE)).toBe(to);
 	});
 
 	it.each([
@@ -141,10 +141,25 @@ describe('select/scroll-arrow/SelectScrollArrow.tsx getTargetScrollTop', () => {
 		[20, 0],
 		[5, 0],
 	])('up from %d reveals the previous item under the arrow at %d', (from, to) => {
-		expect(brnSelectScrollTarget(measure(from), 'up', TOLERANCE)).toBe(to);
+		expect(brnSelectScrollTarget(measure(from), { direction: 'up', arrowHeight: px(10) }, TOLERANCE)).toBe(to);
 	});
 
 	it('down goes to the maximum when every item is already visible', () => {
-		expect(brnSelectScrollTarget(measure(0, { clientHeight: px(200) }), 'down', TOLERANCE)).toBe(60);
+		expect(
+			brnSelectScrollTarget(
+				measure(0, { clientHeight: px(200) }),
+				{ direction: 'down', arrowHeight: px(10) },
+				TOLERANCE,
+			),
+		).toBe(60);
+	});
+
+	it('takes the height of the arrow from the hover that started the scroll', () => {
+		const tall: Event = { type: 'arrow-hovered', direction: 'down', moved: true, arrowHeight: px(25) };
+		const tick: Event = { type: 'scroll-tick-elapsed', measure: measure(0) };
+		const scrolling = step(open, tall).state;
+		expect(scrolling).toMatchObject({ autoScroll: { direction: 'down', arrowHeight: 25 } });
+		expect(describeCommands(step(scrolling, tick).commands)).toContain('scroll 25');
+		expect(describeCommands(step(step(open, hover).state, tick).commands)).toContain('scroll 10');
 	});
 });

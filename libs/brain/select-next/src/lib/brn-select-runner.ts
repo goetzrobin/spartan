@@ -5,7 +5,6 @@ import type {
 	BrnSelectEntry,
 	BrnSelectEvent,
 	BrnSelectScrollMeasure,
-	BrnSelectState,
 	BrnSelectTimer,
 	BrnSelectedValue,
 } from './model/brn-select-model';
@@ -32,17 +31,11 @@ export interface BrnSelectRunTarget {
 	scroller(): HTMLElement | null;
 	popup(): HTMLElement | null;
 	trigger(): HTMLElement | null;
-	arrowHeight(): number;
 	keepMounted(keep: boolean): void;
 	items(): readonly Item[];
 	propose(value: BrnSelectedValue<unknown>, cause: Event | null): void;
 	highlighted(key: Item | null, index: number, reason: BrnHighlightReason): void;
 	send(event: BrnSelectProgramEvent): void;
-}
-
-export function brnSelectArrowHeight(popup: HTMLElement | null, state: BrnSelectState<Item, unknown>): number {
-	if (popup === null || state.kind !== 'open' || state.autoScroll === null) return 0;
-	return popup.querySelector<HTMLElement>(`[aria-hidden][data-direction="${state.autoScroll}"]`)?.offsetHeight ?? 0;
 }
 
 export function brnSelectScrollMeasure(target: BrnSelectRunTarget): BrnSelectScrollMeasure | null {
@@ -52,7 +45,6 @@ export function brnSelectScrollMeasure(target: BrnSelectRunTarget): BrnSelectScr
 		scrollTop: brnPx(scroller.scrollTop),
 		maxScrollTop: brnPx(Math.max(0, scroller.scrollHeight - scroller.clientHeight)),
 		clientHeight: brnPx(scroller.clientHeight),
-		arrowHeight: brnPx(target.arrowHeight()),
 		items: target.items().map((item) => ({
 			top: brnPx(item.element.offsetTop),
 			height: brnPx(item.element.offsetHeight),

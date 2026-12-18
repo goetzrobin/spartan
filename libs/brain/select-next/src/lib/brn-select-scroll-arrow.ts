@@ -1,4 +1,5 @@
-import { Directive, InjectionToken, booleanAttribute, computed, inject, input } from '@angular/core';
+import { Directive, ElementRef, InjectionToken, booleanAttribute, computed, inject, input } from '@angular/core';
+import { brnPx } from '@spartan-ng/brain/core';
 import { BrnPopover } from '@spartan-ng/brain/popover-next';
 import { BrnSelectStore } from './brn-select-store';
 import type { BrnSelectScrollDirection } from './model/brn-select-model';
@@ -23,6 +24,7 @@ export class BrnSelectScrollArrow {
 
 	private readonly _select = inject(BrnSelectStore);
 	private readonly _popover = inject(BrnPopover);
+	private readonly _element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 
 	public readonly visible = computed(() => this._select.arrowVisible(this.direction));
 	protected readonly _side = computed(() => this._popover.api.placement()?.physicalSide ?? null);
@@ -32,6 +34,7 @@ export class BrnSelectScrollArrow {
 			type: 'arrow-hovered',
 			direction: this.direction,
 			moved: event.movementX !== 0 || event.movementY !== 0,
+			arrowHeight: brnPx(this._element.offsetHeight),
 		});
 	}
 

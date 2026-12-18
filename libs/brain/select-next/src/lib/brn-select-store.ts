@@ -38,7 +38,6 @@ import {
 	type BrnSelectRunTarget,
 	type BrnSelectTimeCommand,
 	brnRunSelectCommand,
-	brnSelectArrowHeight,
 	brnSelectEntryOf,
 	brnSelectFollows,
 	brnSelectTimeEnded,
@@ -100,7 +99,6 @@ export class BrnSelectStore implements BrnFormControlGovernor<unknown> {
 		scroller: () => this.popover.parts.content(),
 		popup: () => this.popover.parts.content(),
 		trigger: () => this.popover.parts.triggerElements()[0] ?? null,
-		arrowHeight: () => brnSelectArrowHeight(this.popover.parts.content(), untracked(this._program.state)),
 		items: () => this.items(),
 		keepMounted: (keep) => {
 			this.popover.behaviorKeepChanged(keep);

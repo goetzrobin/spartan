@@ -34,7 +34,7 @@ export function brnSelectScrollTicked<Key, Value, Cause>(
 	const snap: Commands<Key, Value, Cause> = top === measure.scrollTop ? [] : [{ type: 'scroll-list', top }];
 	const dark = brnSelectUnhighlighted<Key, Value, Cause>(state, context);
 	const measured: Open<Key, Value> = { ...dark.state, arrows: brnSelectArrowsOf(measure, tolerance) };
-	if (brnSelectAtScrollEdge(measure, state.autoScroll, tolerance)) {
+	if (brnSelectAtScrollEdge(measure, state.autoScroll.direction, tolerance)) {
 		return brnSelectStepped({ ...measured, autoScroll: null }, [...dark.commands, ...snap]);
 	}
 	const scroll: Commands<Key, Value, Cause> =
@@ -63,7 +63,8 @@ export function brnSelectPointed<Key, Value, Cause>(
 		case 'arrow-hovered': {
 			if (!event.moved || state.autoScroll !== null) return brnSelectIgnored(state);
 			const dark = brnSelectUnhighlighted<Key, Value, Cause>(state, context);
-			return brnSelectStepped({ ...dark.state, autoScroll: event.direction }, [
+			const autoScroll = { direction: event.direction, arrowHeight: event.arrowHeight };
+			return brnSelectStepped({ ...dark.state, autoScroll }, [
 				...dark.commands,
 				{ type: 'start-timer', timer: 'scroll-tick', ms: context.scrollTickMs },
 			]);
