@@ -91,7 +91,7 @@ describe('BrnMenu root submenus', () => {
 			expect(focused()).not.toBe('submenu-trigger');
 		});
 
-		it('leaves focus outside the menu when a kept-mounted submenu reopens on hover [menu-125]', async () => {
+		it('leaves focus outside the menu when a kept-mounted submenu, opened and closed from code, reopens on hover', async () => {
 			host.highlightOnHover.set(false);
 			host.delay.set(0);
 			await settle(fixture);
