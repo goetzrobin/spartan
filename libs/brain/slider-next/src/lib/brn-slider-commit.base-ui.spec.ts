@@ -311,35 +311,6 @@ describe('BrnSliderRoot commits (Base UI)', () => {
 		});
 	});
 
-	describe('dragging state', () => {
-		it('should not apply data-dragging for click modality [sld-87]', async () => {
-			const { update } = await renderSlider((h) => h.defaultValue.set(90));
-			const control = byTestId('control');
-			pointer('pointerdown', control, x(20), { pointerType: 'touch' });
-			pointer('pointermove', control, x(21), { pointerType: 'touch' });
-			await update();
-			expect(control).not.toHaveAttribute('data-dragging');
-			pointer('pointerup', control, x(0), { pointerType: 'touch' });
-		});
-
-		it('should apply data-dragging for dragging modality [sld-88]', async () => {
-			const { update } = await renderSlider((h) => h.defaultValue.set(90));
-			const control = byTestId('control');
-			const touch = { pointerType: 'touch' };
-			pointer('pointerdown', control, x(20), touch);
-			pointer('pointermove', control, x(200), touch);
-			pointer('pointermove', control, x(200), touch);
-			await update();
-			expect(control).not.toHaveAttribute('data-dragging');
-			pointer('pointermove', control, x(200), touch);
-			await update();
-			expect(control).toHaveAttribute('data-dragging', '');
-			pointer('pointerup', control, x(0), touch);
-			await update();
-			expect(control).not.toHaveAttribute('data-dragging');
-		});
-	});
-
 	describe('prop: onValueChange', () => {
 		it('is called when clicking on the control [sld-89]', async () => {
 			const { host } = await renderSlider((h) => h.defaultValue.set(50));

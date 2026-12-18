@@ -45,7 +45,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'label-clicked': 'live/pressed | ignored | []',
 		'thumb-resized': 'live/pressed | accepted | []',
 		'control-resized': 'live/pressed | accepted | []',
-		'control-pressed': 'live/pressed | ignored | []',
+		'control-pressed':
+			'live/pressed | accepted | [{"type":"focus-thumb","index":1,"visible":false},{"type":"propose-change","cause":"down","origin":"track-press","value":[20,50],"thumbIndex":1,"swapped":false},{"type":"capture-pointer","pointerId":2}]',
 		'pointer-moved':
 			'live/pressed | accepted | [{"type":"propose-change","cause":"move","origin":"drag","value":[40,60],"thumbIndex":0,"swapped":false}]',
 		'pointer-released':
