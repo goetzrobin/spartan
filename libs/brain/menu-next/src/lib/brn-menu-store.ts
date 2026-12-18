@@ -102,6 +102,7 @@ export class BrnMenuStore {
 			announced: (announcement) => {
 				if (announcement.type === 'announce-closed') this.send({ type: 'closed' });
 			},
+			initialFocus: () => this.content(),
 		});
 		this._target.destroyRef.onDestroy(() => {
 			this.send({ type: 'destroyed' });
