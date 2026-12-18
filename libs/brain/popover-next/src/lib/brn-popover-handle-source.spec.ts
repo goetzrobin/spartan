@@ -6,7 +6,7 @@ import { type BrnPopoverHandle, createBrnPopoverHandle } from './brn-popover-han
 import { BRN_POPOVER_HANDLE_SOURCE } from './brn-popover-relations';
 
 @Directive({
-	selector: '[wrappingPopover]',
+	selector: '[brnWrappingPopover]',
 	providers: [
 		{
 			provide: BRN_POPOVER_HANDLE_SOURCE,
@@ -27,10 +27,10 @@ class WrappingPopover {
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
 		<button brnPopoverTrigger [handle]="wrapped.popover" id="outside">Outside</button>
-		<div wrappingPopover [given]="wrapped">
+		<div brnWrappingPopover [given]="wrapped">
 			<div brnPopoverPopup *brnPopoverPortal data-testid="content">Content</div>
 		</div>
-		<div wrappingPopover>
+		<div brnWrappingPopover>
 			<button brnPopoverTrigger id="inside">Inside</button>
 			<div brnPopoverPopup *brnPopoverPortal data-testid="own-content">Own</div>
 		</div>
