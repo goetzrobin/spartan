@@ -342,12 +342,12 @@ A family (`describe.for`, `it.each`) is one line.
 
 ### data-instant with a controlled `open` prop
 
-109. `menu-109` **keeps the instant type of a close request the parent accepts** (browser; missing feature)
-     No `data-instant` on the menu content.
-110. `menu-110` **drops the instant type of the open request when the prop closes the popup** (browser; missing feature)
-     No `data-instant` on the menu content.
-111. `menu-111` **drops the instant type of a dismissal when the prop reopens the popup** (browser; missing feature)
-     No `data-instant` on the menu content.
+109. `menu-109` **keeps the instant type of a close request the parent accepts** (browser; covered)
+     brn-menu-instant-controlled.spec.ts: "keeps the instant type of a close request the parent accepts".
+110. `menu-110` **drops the instant type of the open request when the prop closes the popup** (browser; covered)
+     brn-menu-instant-controlled.spec.ts: "drops the instant type of the open request when the input closes the popup".
+111. `menu-111` **drops the instant type of a dismissal when the prop reopens the popup** (browser; covered)
+     brn-menu-instant-controlled.spec.ts: "drops the instant type of a dismissal when the input reopens the popup".
 
 ### open change requests
 
