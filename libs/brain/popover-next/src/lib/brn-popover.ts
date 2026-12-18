@@ -44,7 +44,7 @@ import { BrnPopoverRegistry } from './brn-popover-registry';
 import { BrnPopoverRelations } from './brn-popover-relations';
 import { BrnPopoverRunner } from './brn-popover-runner';
 import { brnDefaultContext } from './model/brn-popover-context';
-import { type BrnPopoverDecision, brnTakeDecision } from './model/brn-popover-decision';
+import { type BrnPopoverDecision, brnDecisionBubbles, brnTakeDecision } from './model/brn-popover-decision';
 import {
 	brnClosesOnScroll,
 	brnPopoverActiveTrigger,
@@ -268,6 +268,7 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 				this._animations.watch(before, state);
 			},
 		});
+		for (const bubble of brnDecisionBubbles(decision)) this.nesting.run(bubble);
 		return decision;
 	}
 

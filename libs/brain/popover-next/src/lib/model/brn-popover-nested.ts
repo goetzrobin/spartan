@@ -1,17 +1,11 @@
 import { requestClose } from './brn-popover-close-request';
 import type { BrnBubbledEvent } from './brn-popover-command';
-import { BRN_NO_BUBBLES } from './brn-popover-context';
 import type { BrnPopoverContext, BrnPopoverEvent, BrnPopoverState, BrnPopoverStep } from './brn-popover-model';
 import { anchorTrigger, ownerTrigger } from './brn-popover-owner';
 import { releaseWhileOpen } from './brn-popover-release';
-import type { BrnPopoverBubbles } from './brn-popover-step-model';
 import { unchanged } from './brn-popover-steps';
 
 type OpenState = Extract<BrnPopoverState, { kind: 'open' }>;
-
-function bubbles(context: BrnPopoverContext): BrnPopoverBubbles {
-	return context.bubbles ?? BRN_NO_BUBBLES;
-}
 
 export type BrnNestedEvent = Extract<
 	BrnPopoverEvent,
@@ -26,16 +20,16 @@ function bubbling(step: BrnPopoverStep, event: BrnBubbledEvent): BrnPopoverStep 
 function escapeWhileOpen(state: OpenState, context: BrnPopoverContext): BrnPopoverStep {
 	if (!context.closeOnEscape) return unchanged(state);
 	const step = requestClose(state, 'escape-key', 'final', context);
-	return bubbles(context).escapeKey ? bubbling(step, { type: 'escape-key' }) : step;
+	return context.bubbles.escapeKey ? bubbling(step, { type: 'escape-key' }) : step;
 }
 
 function itemPressWhileOpen(state: OpenState, context: BrnPopoverContext): BrnPopoverStep {
-	if (!bubbles(context).itemPress) return requestClose(state, 'item-press', 'final', context);
+	if (!context.bubbles.itemPress) return requestClose(state, 'item-press', 'final', context);
 	return bubbling(requestClose(state, 'item-press', null, context), { type: 'item-press' });
 }
 
 function popupTabWhileOpen(state: OpenState, backward: boolean, context: BrnPopoverContext): BrnPopoverStep {
-	if (bubbles(context).popupTab) {
+	if (context.bubbles.popupTab) {
 		return { state, commands: [{ type: 'bubble', event: { type: 'popup-tab', backward } }], request: null };
 	}
 	const forward = !backward && ownerTrigger(state.owner) !== null;

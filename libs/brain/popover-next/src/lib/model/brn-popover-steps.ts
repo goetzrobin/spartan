@@ -243,7 +243,7 @@ function focusCommand(
 }
 
 function releaseChildren(reason: BrnPopoverChangeReason, context: BrnPopoverContext): BrnPopoverCommand[] {
-	if (context.hasChildren !== true) return [];
+	if (!context.hasChildren) return [];
 	return [{ type: 'release-children', as: reason === 'item-press' ? 'parent-item-press' : 'parent-closed' }];
 }
 

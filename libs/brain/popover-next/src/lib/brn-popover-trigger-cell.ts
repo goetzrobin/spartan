@@ -2,7 +2,7 @@ import { computed } from '@angular/core';
 import { brnProgram } from '@spartan-ng/brain/core';
 import type { BrnHandleRegistration, BrnHandleTrigger, BrnPopoverHandle } from './brn-popover-handle';
 import { brnPressInput } from './brn-popover-inputs';
-import type { BrnTriggerId } from './model/brn-popover-model';
+import type { BrnPressInput, BrnTriggerId } from './model/brn-popover-model';
 import {
 	type BrnTriggerCellCommand,
 	type BrnTriggerCellEvent,
@@ -55,7 +55,11 @@ export class BrnPopoverTriggerCell<Payload = unknown> {
 	}
 
 	public pointerDown(event: PointerEvent): void {
-		this._program.send({ type: 'pointer-down', input: brnPressInput(event) });
+		this.pressedWith(brnPressInput(event));
+	}
+
+	public pressedWith(input: BrnPressInput): void {
+		this._program.send({ type: 'pointer-down', input });
 	}
 
 	private _run(command: BrnTriggerCellCommand<Owner<Payload>, BrnHandleRegistration>): void {
