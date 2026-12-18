@@ -2,6 +2,7 @@ import { brnMs } from '@spartan-ng/brain/core';
 import { commands } from 'vitest/browser';
 import type { BrnAimSample, BrnCrossingAim } from './brn-popover-aim';
 import { BRN_NO_BUBBLES as NO_BUBBLES, brnDefaultContext } from './brn-popover-context';
+import type { BrnPopoverEntering } from './brn-popover-entering';
 import {
 	type BrnCloseCause,
 	type BrnCloseRequest,
@@ -20305,8 +20306,7 @@ const exitTable: { readonly [Key in ExitRow]: { readonly [Key in ExitColumn]: Ex
 				kind: 'open',
 				owner: { kind: 'trigger', trigger: T1, gesture: { kind: 'hover', via: 'hover', warm: false } },
 				closeRequested: null,
-				entering: true,
-				inheritedInstant: null,
+				entering: { kind: 'own' },
 				switchedFrom: null,
 				pendingTrigger: null,
 				modality: { focus: 'free', blocksPage: false, scrollLock: 'none' },
@@ -20334,8 +20334,7 @@ const exitTable: { readonly [Key in ExitRow]: { readonly [Key in ExitColumn]: Ex
 				kind: 'open',
 				owner: { kind: 'trigger', trigger: T1, gesture: { kind: 'hover', via: 'hover', warm: false } },
 				closeRequested: null,
-				entering: true,
-				inheritedInstant: null,
+				entering: { kind: 'own' },
 				switchedFrom: null,
 				pendingTrigger: null,
 				modality: { focus: 'free', blocksPage: false, scrollLock: 'none' },
@@ -20349,8 +20348,7 @@ const exitTable: { readonly [Key in ExitRow]: { readonly [Key in ExitColumn]: Ex
 				kind: 'open',
 				owner: { kind: 'trigger', trigger: T1, gesture: { kind: 'hover', via: 'hover', warm: false } },
 				closeRequested: null,
-				entering: true,
-				inheritedInstant: null,
+				entering: { kind: 'own' },
 				switchedFrom: null,
 				pendingTrigger: null,
 				modality: { focus: 'free', blocksPage: false, scrollLock: 'none' },
@@ -20368,8 +20366,7 @@ const exitTable: { readonly [Key in ExitRow]: { readonly [Key in ExitColumn]: Ex
 				kind: 'open',
 				owner: { kind: 'trigger', trigger: T1, gesture: { kind: 'hover', via: 'hover', warm: false } },
 				closeRequested: null,
-				entering: true,
-				inheritedInstant: null,
+				entering: { kind: 'own' },
 				switchedFrom: null,
 				pendingTrigger: null,
 				modality: { focus: 'free', blocksPage: false, scrollLock: 'none' },
@@ -20390,8 +20387,7 @@ const exitTable: { readonly [Key in ExitRow]: { readonly [Key in ExitColumn]: Ex
 				kind: 'open',
 				owner: { kind: 'trigger', trigger: T1, gesture: { kind: 'hover', via: 'hover', warm: false } },
 				closeRequested: null,
-				entering: true,
-				inheritedInstant: null,
+				entering: { kind: 'own' },
 				switchedFrom: null,
 				pendingTrigger: null,
 				modality: { focus: 'free', blocksPage: false, scrollLock: 'none' },
@@ -20443,8 +20439,7 @@ const exitTable: { readonly [Key in ExitRow]: { readonly [Key in ExitColumn]: Ex
 				kind: 'open',
 				owner: { kind: 'trigger', trigger: T1, gesture: { kind: 'hover', via: 'hover', warm: false } },
 				closeRequested: null,
-				entering: true,
-				inheritedInstant: null,
+				entering: { kind: 'own' },
 				switchedFrom: null,
 				pendingTrigger: null,
 				modality: { focus: 'free', blocksPage: false, scrollLock: 'none' },
@@ -20472,8 +20467,7 @@ const exitTable: { readonly [Key in ExitRow]: { readonly [Key in ExitColumn]: Ex
 				kind: 'open',
 				owner: { kind: 'trigger', trigger: T1, gesture: { kind: 'hover', via: 'hover', warm: false } },
 				closeRequested: null,
-				entering: true,
-				inheritedInstant: null,
+				entering: { kind: 'own' },
 				switchedFrom: null,
 				pendingTrigger: null,
 				modality: { focus: 'free', blocksPage: false, scrollLock: 'none' },
@@ -20487,8 +20481,7 @@ const exitTable: { readonly [Key in ExitRow]: { readonly [Key in ExitColumn]: Ex
 				kind: 'open',
 				owner: { kind: 'trigger', trigger: T1, gesture: { kind: 'hover', via: 'hover', warm: false } },
 				closeRequested: null,
-				entering: true,
-				inheritedInstant: null,
+				entering: { kind: 'own' },
 				switchedFrom: null,
 				pendingTrigger: null,
 				modality: { focus: 'free', blocksPage: false, scrollLock: 'none' },
@@ -20506,8 +20499,7 @@ const exitTable: { readonly [Key in ExitRow]: { readonly [Key in ExitColumn]: Ex
 				kind: 'open',
 				owner: { kind: 'trigger', trigger: T1, gesture: { kind: 'hover', via: 'hover', warm: false } },
 				closeRequested: null,
-				entering: true,
-				inheritedInstant: null,
+				entering: { kind: 'own' },
 				switchedFrom: null,
 				pendingTrigger: null,
 				modality: { focus: 'free', blocksPage: false, scrollLock: 'none' },
@@ -20528,8 +20520,7 @@ const exitTable: { readonly [Key in ExitRow]: { readonly [Key in ExitColumn]: Ex
 				kind: 'open',
 				owner: { kind: 'trigger', trigger: T1, gesture: { kind: 'hover', via: 'hover', warm: false } },
 				closeRequested: null,
-				entering: true,
-				inheritedInstant: null,
+				entering: { kind: 'own' },
 				switchedFrom: null,
 				pendingTrigger: null,
 				modality: { focus: 'free', blocksPage: false, scrollLock: 'none' },
@@ -20556,8 +20547,7 @@ const exitTable: { readonly [Key in ExitRow]: { readonly [Key in ExitColumn]: Ex
 					exit: 'unmount',
 					allowed: [1],
 				},
-				entering: true,
-				inheritedInstant: null,
+				entering: { kind: 'own' },
 				switchedFrom: null,
 				pendingTrigger: null,
 				modality: { focus: 'free', blocksPage: false, scrollLock: 'none' },
@@ -20580,8 +20570,7 @@ const exitTable: { readonly [Key in ExitRow]: { readonly [Key in ExitColumn]: Ex
 				kind: 'open',
 				owner: { kind: 'trigger', trigger: T1, gesture: { kind: 'hover', via: 'hover', warm: false } },
 				closeRequested: null,
-				entering: true,
-				inheritedInstant: null,
+				entering: { kind: 'own' },
 				switchedFrom: null,
 				pendingTrigger: null,
 				modality: { focus: 'free', blocksPage: false, scrollLock: 'none' },
@@ -20609,8 +20598,7 @@ const exitTable: { readonly [Key in ExitRow]: { readonly [Key in ExitColumn]: Ex
 				kind: 'open',
 				owner: { kind: 'trigger', trigger: T1, gesture: { kind: 'hover', via: 'hover', warm: false } },
 				closeRequested: null,
-				entering: true,
-				inheritedInstant: null,
+				entering: { kind: 'own' },
 				switchedFrom: null,
 				pendingTrigger: null,
 				modality: { focus: 'free', blocksPage: false, scrollLock: 'none' },
@@ -20624,8 +20612,7 @@ const exitTable: { readonly [Key in ExitRow]: { readonly [Key in ExitColumn]: Ex
 				kind: 'open',
 				owner: { kind: 'trigger', trigger: T1, gesture: { kind: 'hover', via: 'hover', warm: false } },
 				closeRequested: null,
-				entering: true,
-				inheritedInstant: null,
+				entering: { kind: 'own' },
 				switchedFrom: null,
 				pendingTrigger: null,
 				modality: { focus: 'free', blocksPage: false, scrollLock: 'none' },
@@ -20643,8 +20630,7 @@ const exitTable: { readonly [Key in ExitRow]: { readonly [Key in ExitColumn]: Ex
 				kind: 'open',
 				owner: { kind: 'trigger', trigger: T1, gesture: { kind: 'hover', via: 'hover', warm: false } },
 				closeRequested: null,
-				entering: true,
-				inheritedInstant: null,
+				entering: { kind: 'own' },
 				switchedFrom: null,
 				pendingTrigger: null,
 				modality: { focus: 'free', blocksPage: false, scrollLock: 'none' },
@@ -20665,8 +20651,7 @@ const exitTable: { readonly [Key in ExitRow]: { readonly [Key in ExitColumn]: Ex
 				kind: 'open',
 				owner: { kind: 'trigger', trigger: T1, gesture: { kind: 'hover', via: 'hover', warm: false } },
 				closeRequested: null,
-				entering: true,
-				inheritedInstant: null,
+				entering: { kind: 'own' },
 				switchedFrom: null,
 				pendingTrigger: null,
 				modality: { focus: 'free', blocksPage: false, scrollLock: 'none' },
@@ -20718,8 +20703,7 @@ const exitTable: { readonly [Key in ExitRow]: { readonly [Key in ExitColumn]: Ex
 				kind: 'open',
 				owner: { kind: 'trigger', trigger: T1, gesture: { kind: 'press', input: 'mouse', action: 'activate' } },
 				closeRequested: null,
-				entering: true,
-				inheritedInstant: null,
+				entering: { kind: 'own' },
 				switchedFrom: null,
 				pendingTrigger: null,
 				modality: { focus: 'free', blocksPage: false, scrollLock: 'none' },
@@ -20740,8 +20724,7 @@ const exitTable: { readonly [Key in ExitRow]: { readonly [Key in ExitColumn]: Ex
 				kind: 'open',
 				owner: { kind: 'trigger', trigger: T1, gesture: { kind: 'press', input: 'mouse', action: 'activate' } },
 				closeRequested: null,
-				entering: true,
-				inheritedInstant: null,
+				entering: { kind: 'own' },
 				switchedFrom: null,
 				pendingTrigger: null,
 				modality: { focus: 'free', blocksPage: false, scrollLock: 'none' },
@@ -20755,8 +20738,7 @@ const exitTable: { readonly [Key in ExitRow]: { readonly [Key in ExitColumn]: Ex
 				kind: 'open',
 				owner: { kind: 'trigger', trigger: T1, gesture: { kind: 'press', input: 'mouse', action: 'activate' } },
 				closeRequested: null,
-				entering: true,
-				inheritedInstant: null,
+				entering: { kind: 'own' },
 				switchedFrom: null,
 				pendingTrigger: null,
 				modality: { focus: 'free', blocksPage: false, scrollLock: 'none' },
@@ -20770,8 +20752,7 @@ const exitTable: { readonly [Key in ExitRow]: { readonly [Key in ExitColumn]: Ex
 				kind: 'open',
 				owner: { kind: 'trigger', trigger: T1, gesture: { kind: 'press', input: 'mouse', action: 'activate' } },
 				closeRequested: null,
-				entering: true,
-				inheritedInstant: null,
+				entering: { kind: 'own' },
 				switchedFrom: null,
 				pendingTrigger: null,
 				modality: { focus: 'free', blocksPage: false, scrollLock: 'none' },
@@ -20785,8 +20766,7 @@ const exitTable: { readonly [Key in ExitRow]: { readonly [Key in ExitColumn]: Ex
 				kind: 'open',
 				owner: { kind: 'trigger', trigger: T1, gesture: { kind: 'press', input: 'mouse', action: 'activate' } },
 				closeRequested: null,
-				entering: true,
-				inheritedInstant: null,
+				entering: { kind: 'own' },
 				switchedFrom: null,
 				pendingTrigger: null,
 				modality: { focus: 'free', blocksPage: false, scrollLock: 'none' },
@@ -20830,8 +20810,7 @@ const exitTable: { readonly [Key in ExitRow]: { readonly [Key in ExitColumn]: Ex
 				kind: 'open',
 				owner: { kind: 'trigger', trigger: T1, gesture: { kind: 'hover', via: 'hover', warm: false } },
 				closeRequested: null,
-				entering: true,
-				inheritedInstant: null,
+				entering: { kind: 'own' },
 				switchedFrom: null,
 				pendingTrigger: null,
 				modality: { focus: 'free', blocksPage: false, scrollLock: 'none' },
@@ -20852,8 +20831,7 @@ const exitTable: { readonly [Key in ExitRow]: { readonly [Key in ExitColumn]: Ex
 				kind: 'open',
 				owner: { kind: 'trigger', trigger: T1, gesture: { kind: 'hover', via: 'hover', warm: false } },
 				closeRequested: null,
-				entering: true,
-				inheritedInstant: null,
+				entering: { kind: 'own' },
 				switchedFrom: null,
 				pendingTrigger: null,
 				modality: { focus: 'free', blocksPage: false, scrollLock: 'none' },
@@ -20867,8 +20845,7 @@ const exitTable: { readonly [Key in ExitRow]: { readonly [Key in ExitColumn]: Ex
 				kind: 'open',
 				owner: { kind: 'trigger', trigger: T1, gesture: { kind: 'hover', via: 'hover', warm: false } },
 				closeRequested: null,
-				entering: true,
-				inheritedInstant: null,
+				entering: { kind: 'own' },
 				switchedFrom: null,
 				pendingTrigger: null,
 				modality: { focus: 'free', blocksPage: false, scrollLock: 'none' },
@@ -20882,8 +20859,7 @@ const exitTable: { readonly [Key in ExitRow]: { readonly [Key in ExitColumn]: Ex
 				kind: 'open',
 				owner: { kind: 'trigger', trigger: T1, gesture: { kind: 'hover', via: 'hover', warm: false } },
 				closeRequested: null,
-				entering: true,
-				inheritedInstant: null,
+				entering: { kind: 'own' },
 				switchedFrom: null,
 				pendingTrigger: null,
 				modality: { focus: 'free', blocksPage: false, scrollLock: 'none' },
@@ -20897,8 +20873,7 @@ const exitTable: { readonly [Key in ExitRow]: { readonly [Key in ExitColumn]: Ex
 				kind: 'open',
 				owner: { kind: 'trigger', trigger: T1, gesture: { kind: 'hover', via: 'hover', warm: false } },
 				closeRequested: null,
-				entering: true,
-				inheritedInstant: null,
+				entering: { kind: 'own' },
 				switchedFrom: null,
 				pendingTrigger: null,
 				modality: { focus: 'free', blocksPage: false, scrollLock: 'none' },
@@ -20942,8 +20917,7 @@ const exitTable: { readonly [Key in ExitRow]: { readonly [Key in ExitColumn]: Ex
 				kind: 'open',
 				owner: { kind: 'trigger', trigger: T1, gesture: { kind: 'hover', via: 'hover', warm: false } },
 				closeRequested: null,
-				entering: true,
-				inheritedInstant: null,
+				entering: { kind: 'own' },
 				switchedFrom: null,
 				pendingTrigger: null,
 				modality: { focus: 'free', blocksPage: false, scrollLock: 'none' },
@@ -20964,8 +20938,7 @@ const exitTable: { readonly [Key in ExitRow]: { readonly [Key in ExitColumn]: Ex
 				kind: 'open',
 				owner: { kind: 'trigger', trigger: T1, gesture: { kind: 'hover', via: 'hover', warm: false } },
 				closeRequested: null,
-				entering: true,
-				inheritedInstant: null,
+				entering: { kind: 'own' },
 				switchedFrom: null,
 				pendingTrigger: null,
 				modality: { focus: 'free', blocksPage: false, scrollLock: 'none' },
@@ -20979,8 +20952,7 @@ const exitTable: { readonly [Key in ExitRow]: { readonly [Key in ExitColumn]: Ex
 				kind: 'open',
 				owner: { kind: 'trigger', trigger: T1, gesture: { kind: 'hover', via: 'hover', warm: false } },
 				closeRequested: null,
-				entering: true,
-				inheritedInstant: null,
+				entering: { kind: 'own' },
 				switchedFrom: null,
 				pendingTrigger: null,
 				modality: { focus: 'free', blocksPage: false, scrollLock: 'none' },
@@ -20994,8 +20966,7 @@ const exitTable: { readonly [Key in ExitRow]: { readonly [Key in ExitColumn]: Ex
 				kind: 'open',
 				owner: { kind: 'trigger', trigger: T1, gesture: { kind: 'hover', via: 'hover', warm: false } },
 				closeRequested: null,
-				entering: true,
-				inheritedInstant: null,
+				entering: { kind: 'own' },
 				switchedFrom: null,
 				pendingTrigger: null,
 				modality: { focus: 'free', blocksPage: false, scrollLock: 'none' },
@@ -21009,8 +20980,7 @@ const exitTable: { readonly [Key in ExitRow]: { readonly [Key in ExitColumn]: Ex
 				kind: 'open',
 				owner: { kind: 'trigger', trigger: T1, gesture: { kind: 'hover', via: 'hover', warm: false } },
 				closeRequested: null,
-				entering: true,
-				inheritedInstant: null,
+				entering: { kind: 'own' },
 				switchedFrom: null,
 				pendingTrigger: null,
 				modality: { focus: 'free', blocksPage: false, scrollLock: 'none' },
@@ -21054,8 +21024,7 @@ const exitTable: { readonly [Key in ExitRow]: { readonly [Key in ExitColumn]: Ex
 				kind: 'open',
 				owner: { kind: 'program', trigger: T1, fallback: null, removed: null },
 				closeRequested: null,
-				entering: true,
-				inheritedInstant: null,
+				entering: { kind: 'own' },
 				switchedFrom: null,
 				pendingTrigger: null,
 				modality: { focus: 'free', blocksPage: false, scrollLock: 'none' },
@@ -21076,8 +21045,7 @@ const exitTable: { readonly [Key in ExitRow]: { readonly [Key in ExitColumn]: Ex
 				kind: 'open',
 				owner: { kind: 'program', trigger: T1, fallback: null, removed: null },
 				closeRequested: null,
-				entering: true,
-				inheritedInstant: null,
+				entering: { kind: 'own' },
 				switchedFrom: null,
 				pendingTrigger: null,
 				modality: { focus: 'free', blocksPage: false, scrollLock: 'none' },
@@ -21091,8 +21059,7 @@ const exitTable: { readonly [Key in ExitRow]: { readonly [Key in ExitColumn]: Ex
 				kind: 'open',
 				owner: { kind: 'program', trigger: T1, fallback: null, removed: null },
 				closeRequested: null,
-				entering: true,
-				inheritedInstant: null,
+				entering: { kind: 'own' },
 				switchedFrom: null,
 				pendingTrigger: null,
 				modality: { focus: 'free', blocksPage: false, scrollLock: 'none' },
@@ -21106,8 +21073,7 @@ const exitTable: { readonly [Key in ExitRow]: { readonly [Key in ExitColumn]: Ex
 				kind: 'open',
 				owner: { kind: 'program', trigger: T1, fallback: null, removed: null },
 				closeRequested: null,
-				entering: true,
-				inheritedInstant: null,
+				entering: { kind: 'own' },
 				switchedFrom: null,
 				pendingTrigger: null,
 				modality: { focus: 'free', blocksPage: false, scrollLock: 'none' },
@@ -21121,8 +21087,7 @@ const exitTable: { readonly [Key in ExitRow]: { readonly [Key in ExitColumn]: Ex
 				kind: 'open',
 				owner: { kind: 'program', trigger: T1, fallback: null, removed: null },
 				closeRequested: null,
-				entering: true,
-				inheritedInstant: null,
+				entering: { kind: 'own' },
 				switchedFrom: null,
 				pendingTrigger: null,
 				modality: { focus: 'free', blocksPage: false, scrollLock: 'none' },
@@ -21281,8 +21246,7 @@ const pendingTriggerStates: { readonly [Key in PendingTriggerRow]: BrnPopoverSta
 		kind: 'open',
 		owner: { kind: 'trigger', trigger: T1, gesture: { kind: 'hover', via: 'hover', warm: false } },
 		closeRequested: null,
-		entering: true,
-		inheritedInstant: null,
+		entering: { kind: 'own' },
 		switchedFrom: null,
 		pendingTrigger: T2,
 		modality: { focus: 'free', blocksPage: false, scrollLock: 'none' },
@@ -21293,8 +21257,7 @@ const pendingTriggerStates: { readonly [Key in PendingTriggerRow]: BrnPopoverSta
 		kind: 'open',
 		owner: { kind: 'program', trigger: T1, fallback: null, removed: null },
 		closeRequested: null,
-		entering: true,
-		inheritedInstant: null,
+		entering: { kind: 'own' },
 		switchedFrom: null,
 		pendingTrigger: T2,
 		modality: { focus: 'free', blocksPage: false, scrollLock: 'none' },
@@ -21325,8 +21288,7 @@ const pendingTriggerTable: {
 				kind: 'open',
 				owner: { kind: 'program', trigger: T2, fallback: null, removed: null },
 				closeRequested: null,
-				entering: true,
-				inheritedInstant: null,
+				entering: { kind: 'own' },
 				switchedFrom: T1,
 				pendingTrigger: null,
 				modality: { focus: 'free', blocksPage: false, scrollLock: 'none' },
@@ -21343,8 +21305,7 @@ const pendingTriggerTable: {
 				kind: 'open',
 				owner: { kind: 'trigger', trigger: T1, gesture: { kind: 'hover', via: 'hover', warm: false } },
 				closeRequested: null,
-				entering: true,
-				inheritedInstant: null,
+				entering: { kind: 'own' },
 				switchedFrom: null,
 				pendingTrigger: T2,
 				modality: { focus: 'free', blocksPage: false, scrollLock: 'none' },
@@ -21358,8 +21319,7 @@ const pendingTriggerTable: {
 				kind: 'open',
 				owner: { kind: 'program', trigger: null, fallback: null, removed: T1 },
 				closeRequested: null,
-				entering: true,
-				inheritedInstant: null,
+				entering: { kind: 'own' },
 				switchedFrom: null,
 				pendingTrigger: T2,
 				modality: { focus: 'free', blocksPage: false, scrollLock: 'none' },
@@ -21373,8 +21333,7 @@ const pendingTriggerTable: {
 				kind: 'open',
 				owner: { kind: 'program', trigger: null, fallback: null, removed: T1 },
 				closeRequested: null,
-				entering: true,
-				inheritedInstant: null,
+				entering: { kind: 'own' },
 				switchedFrom: null,
 				pendingTrigger: T2,
 				modality: { focus: 'free', blocksPage: false, scrollLock: 'none' },
@@ -21388,8 +21347,7 @@ const pendingTriggerTable: {
 				kind: 'open',
 				owner: { kind: 'program', trigger: T2, fallback: null, removed: null },
 				closeRequested: null,
-				entering: true,
-				inheritedInstant: null,
+				entering: { kind: 'own' },
 				switchedFrom: T1,
 				pendingTrigger: null,
 				modality: { focus: 'free', blocksPage: false, scrollLock: 'none' },
@@ -21406,8 +21364,7 @@ const pendingTriggerTable: {
 				kind: 'open',
 				owner: { kind: 'program', trigger: T3, fallback: null, removed: null },
 				closeRequested: null,
-				entering: true,
-				inheritedInstant: null,
+				entering: { kind: 'own' },
 				switchedFrom: T1,
 				pendingTrigger: null,
 				modality: { focus: 'free', blocksPage: false, scrollLock: 'none' },
@@ -21424,8 +21381,7 @@ const pendingTriggerTable: {
 				kind: 'open',
 				owner: { kind: 'trigger', trigger: T1, gesture: { kind: 'hover', via: 'hover', warm: false } },
 				closeRequested: null,
-				entering: true,
-				inheritedInstant: null,
+				entering: { kind: 'own' },
 				switchedFrom: null,
 				pendingTrigger: T2,
 				modality: { focus: 'free', blocksPage: false, scrollLock: 'none' },
@@ -21439,8 +21395,7 @@ const pendingTriggerTable: {
 				kind: 'open',
 				owner: { kind: 'trigger', trigger: T1, gesture: { kind: 'hover', via: 'hover', warm: false } },
 				closeRequested: null,
-				entering: true,
-				inheritedInstant: null,
+				entering: { kind: 'own' },
 				switchedFrom: null,
 				pendingTrigger: T3,
 				modality: { focus: 'free', blocksPage: false, scrollLock: 'none' },
@@ -21454,8 +21409,7 @@ const pendingTriggerTable: {
 				kind: 'open',
 				owner: { kind: 'program', trigger: null, fallback: null, removed: null },
 				closeRequested: null,
-				entering: true,
-				inheritedInstant: null,
+				entering: { kind: 'own' },
 				switchedFrom: T1,
 				pendingTrigger: null,
 				modality: { focus: 'free', blocksPage: false, scrollLock: 'none' },
@@ -21503,8 +21457,7 @@ const pendingTriggerTable: {
 				kind: 'open',
 				owner: { kind: 'program', trigger: T2, fallback: null, removed: null },
 				closeRequested: null,
-				entering: true,
-				inheritedInstant: null,
+				entering: { kind: 'own' },
 				switchedFrom: T1,
 				pendingTrigger: null,
 				modality: { focus: 'free', blocksPage: false, scrollLock: 'none' },
@@ -21521,8 +21474,7 @@ const pendingTriggerTable: {
 				kind: 'open',
 				owner: { kind: 'program', trigger: T1, fallback: null, removed: null },
 				closeRequested: null,
-				entering: true,
-				inheritedInstant: null,
+				entering: { kind: 'own' },
 				switchedFrom: null,
 				pendingTrigger: T2,
 				modality: { focus: 'free', blocksPage: false, scrollLock: 'none' },
@@ -21536,8 +21488,7 @@ const pendingTriggerTable: {
 				kind: 'open',
 				owner: { kind: 'program', trigger: null, fallback: null, removed: T1 },
 				closeRequested: null,
-				entering: true,
-				inheritedInstant: null,
+				entering: { kind: 'own' },
 				switchedFrom: null,
 				pendingTrigger: T2,
 				modality: { focus: 'free', blocksPage: false, scrollLock: 'none' },
@@ -21551,8 +21502,7 @@ const pendingTriggerTable: {
 				kind: 'open',
 				owner: { kind: 'program', trigger: null, fallback: null, removed: T1 },
 				closeRequested: null,
-				entering: true,
-				inheritedInstant: null,
+				entering: { kind: 'own' },
 				switchedFrom: null,
 				pendingTrigger: T2,
 				modality: { focus: 'free', blocksPage: false, scrollLock: 'none' },
@@ -21566,8 +21516,7 @@ const pendingTriggerTable: {
 				kind: 'open',
 				owner: { kind: 'program', trigger: T2, fallback: null, removed: null },
 				closeRequested: null,
-				entering: true,
-				inheritedInstant: null,
+				entering: { kind: 'own' },
 				switchedFrom: T1,
 				pendingTrigger: null,
 				modality: { focus: 'free', blocksPage: false, scrollLock: 'none' },
@@ -21584,8 +21533,7 @@ const pendingTriggerTable: {
 				kind: 'open',
 				owner: { kind: 'program', trigger: T3, fallback: null, removed: null },
 				closeRequested: null,
-				entering: true,
-				inheritedInstant: null,
+				entering: { kind: 'own' },
 				switchedFrom: T1,
 				pendingTrigger: null,
 				modality: { focus: 'free', blocksPage: false, scrollLock: 'none' },
@@ -21602,8 +21550,7 @@ const pendingTriggerTable: {
 				kind: 'open',
 				owner: { kind: 'program', trigger: T1, fallback: null, removed: null },
 				closeRequested: null,
-				entering: true,
-				inheritedInstant: null,
+				entering: { kind: 'own' },
 				switchedFrom: null,
 				pendingTrigger: T2,
 				modality: { focus: 'free', blocksPage: false, scrollLock: 'none' },
@@ -21617,8 +21564,7 @@ const pendingTriggerTable: {
 				kind: 'open',
 				owner: { kind: 'program', trigger: T1, fallback: null, removed: null },
 				closeRequested: null,
-				entering: true,
-				inheritedInstant: null,
+				entering: { kind: 'own' },
 				switchedFrom: null,
 				pendingTrigger: T3,
 				modality: { focus: 'free', blocksPage: false, scrollLock: 'none' },
@@ -21632,8 +21578,7 @@ const pendingTriggerTable: {
 				kind: 'open',
 				owner: { kind: 'program', trigger: null, fallback: null, removed: null },
 				closeRequested: null,
-				entering: true,
-				inheritedInstant: null,
+				entering: { kind: 'own' },
 				switchedFrom: T1,
 				pendingTrigger: null,
 				modality: { focus: 'free', blocksPage: false, scrollLock: 'none' },
@@ -22664,8 +22609,7 @@ const CLOSE_REQUESTED: OpenState = {
 	kind: 'open',
 	owner: NO_OWNER,
 	closeRequested: ESCAPE_REQUEST,
-	entering: false,
-	inheritedInstant: null,
+	entering: { kind: 'none' },
 	switchedFrom: null,
 	pendingTrigger: null,
 	modality: FREE,
@@ -22677,8 +22621,7 @@ const REOPENED: OpenState = {
 	kind: 'open',
 	owner: { kind: 'program', trigger: null, fallback: T1, removed: null },
 	closeRequested: null,
-	entering: false,
-	inheritedInstant: null,
+	entering: { kind: 'none' },
 	switchedFrom: null,
 	pendingTrigger: null,
 	modality: FREE,
@@ -22985,4 +22928,117 @@ describe('an unanswered close request against every event of the main table', ()
 	it('gives what the open popup it asks to close gives, still asking, except the listed columns', () => {
 		expect(differingColumns(requested, unasked, stillAsking(ESCAPE_REQUEST))).toEqual(['open-input', 'hold']);
 	});
+});
+
+type EnteringKind = BrnPopoverEntering['kind'];
+type EnteringRow = `open/entering/${EnteringKind}`;
+type EnteringColumn = Extract<
+	Column,
+	'enter-started' | 'enter-finished' | 'parts-settled-entering' | 'parts-settled-entering/instant'
+>;
+
+const enterStarted: BrnPopoverEvent = { type: 'enter-started' };
+const settledWithParent: BrnPopoverEvent = { type: 'parts-settled-entering', trigger: T1, instant: 'click' };
+const settledOwn: BrnPopoverEvent = { type: 'parts-settled-entering', trigger: T1, instant: null };
+const createdOpen: BrnPopoverEvent = { type: 'created-open' };
+
+const enteringStarts: { readonly [Key in EnteringRow]: Start } = {
+	'open/entering/own': after(free, createdOpen, settledOwn),
+	'open/entering/none': after(free, createdOpen, settledOwn, enterStarted),
+	'open/entering/with-parent': after(free, createdOpen, settledWithParent),
+	'open/entering/running-with-parent': after(free, createdOpen, settledWithParent, enterStarted),
+};
+
+function enteringLabel(state: BrnPopoverState): string {
+	if (state.kind !== 'open') return rowOf(state);
+	const entering = state.entering;
+	switch (entering.kind) {
+		case 'none':
+		case 'own': {
+			return `${rowOf(state)} entering=${entering.kind}`;
+		}
+		case 'with-parent':
+		case 'running-with-parent': {
+			return `${rowOf(state)} entering=${entering.kind}(${entering.instant})`;
+		}
+	}
+}
+
+const OPEN_BY_PROGRAM = 'open/pinned/program/free/none/untracked';
+
+const enteringTable: { readonly [Key in EnteringRow]: { readonly [Key in EnteringColumn]: string } } = {
+	'open/entering/own': {
+		'enter-started': `${OPEN_BY_PROGRAM} entering=none`,
+		'enter-finished': `${OPEN_BY_PROGRAM} entering=own`,
+		'parts-settled-entering': `${OPEN_BY_PROGRAM} entering=own`,
+		'parts-settled-entering/instant': `${OPEN_BY_PROGRAM} entering=with-parent(click)`,
+	},
+	'open/entering/none': {
+		'enter-started': `${OPEN_BY_PROGRAM} entering=none`,
+		'enter-finished': `${OPEN_BY_PROGRAM} entering=none`,
+		'parts-settled-entering': `${OPEN_BY_PROGRAM} entering=none`,
+		'parts-settled-entering/instant': `${OPEN_BY_PROGRAM} entering=none`,
+	},
+	'open/entering/with-parent': {
+		'enter-started': `${OPEN_BY_PROGRAM} entering=running-with-parent(click)`,
+		'enter-finished': `${OPEN_BY_PROGRAM} entering=own`,
+		'parts-settled-entering': `${OPEN_BY_PROGRAM} entering=own`,
+		'parts-settled-entering/instant': `${OPEN_BY_PROGRAM} entering=with-parent(click)`,
+	},
+	'open/entering/running-with-parent': {
+		'enter-started': `${OPEN_BY_PROGRAM} entering=running-with-parent(click)`,
+		'enter-finished': `${OPEN_BY_PROGRAM} entering=none`,
+		'parts-settled-entering': `${OPEN_BY_PROGRAM} entering=running-with-parent(click)`,
+		'parts-settled-entering/instant': `${OPEN_BY_PROGRAM} entering=running-with-parent(click)`,
+	},
+};
+
+function withEntering(entering: BrnPopoverEntering): (state: BrnPopoverState) => BrnPopoverState {
+	return (state) => (state.kind === 'open' ? { ...state, entering } : state);
+}
+
+const enteringTwins: { readonly [Key in Exclude<EnteringRow, 'open/entering/own'>]: readonly Column[] } = {
+	'open/entering/none': [],
+	'open/entering/with-parent': ['enter-started', 'enter-finished', 'parts-settled-entering'],
+	'open/entering/running-with-parent': ['enter-finished'],
+};
+
+describe('the entering state of an open popover, with the instant it takes from its parent', () => {
+	let enteringKinds: string[] = [];
+
+	beforeAll(async () => {
+		const enteringSource = await commands.readFile('popover-next/src/lib/model/brn-popover-entering.ts');
+		enteringKinds = declared(enteringSource, 'BrnPopoverEntering', 'kind');
+	});
+
+	it('has a row for every kind declared in BrnPopoverEntering, and no other row', () => {
+		expect(enteringKinds).toEqual(['none', 'own', 'running-with-parent', 'with-parent']);
+		expect(
+			Object.keys(enteringStarts)
+				.map((row) => row.split('/')[2])
+				.sort(),
+		).toEqual(enteringKinds);
+	});
+
+	describe.each(Object.keys(enteringStarts) as EnteringRow[])('from %s', (row) => {
+		it('starts at the listed entering kind', () => {
+			expect(enteringLabel(enteringStarts[row].state)).toBe(
+				`${OPEN_BY_PROGRAM} entering=${row.split('/')[2]}${row.includes('parent') ? '(click)' : ''}`,
+			);
+		});
+
+		it.each(Object.keys(enteringTable[row]) as EnteringColumn[])('%s gives the listed state and entering', (column) => {
+			expect(enteringLabel(fullOutcomeFrom(enteringStarts[row], column).state)).toBe(enteringTable[row][column]);
+		});
+	});
+
+	it.each(Object.keys(enteringTwins) as Exclude<EnteringRow, 'open/entering/own'>[])(
+		'%s keeps its entering and gives what the popover entering on its own gives in every column except the listed ones',
+		(row) => {
+			const own = enteringStarts['open/entering/own'];
+			const start = enteringStarts[row];
+			const entering = start.state.kind === 'open' ? start.state.entering : { kind: 'own' as const };
+			expect(differingColumns(start, own, withEntering(entering))).toEqual(enteringTwins[row]);
+		},
+	);
 });

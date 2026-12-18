@@ -530,7 +530,7 @@ describe('BrnPopover model', () => {
 
 		it('open from the start has no entry phase [backdrop-2-3]', () => {
 			const state = initialBrnPopoverState(true, context());
-			expect(state).toMatchObject({ kind: 'open', entering: false });
+			expect(state).toMatchObject({ kind: 'open', entering: { kind: 'none' } });
 		});
 
 		it('a kept view opens with one entry phase and is reused [transition-1]', () => {
@@ -539,15 +539,15 @@ describe('BrnPopover model', () => {
 				[press(), { type: 'enter-started' }, { type: 'escape-key' }, { type: 'exit-finished' }, press()],
 				ctx,
 			);
-			expect(itemAt(steps, 0, 'steps').state).toMatchObject({ entering: true });
-			expect(itemAt(steps, 1, 'steps').state).toMatchObject({ entering: false });
+			expect(itemAt(steps, 0, 'steps').state).toMatchObject({ entering: { kind: 'own' } });
+			expect(itemAt(steps, 1, 'steps').state).toMatchObject({ entering: { kind: 'none' } });
 			expect(brnPopoverMounted(itemAt(steps, 3, 'steps').state)).toBe(true);
 			expect(lastStep(steps).commands.map((command) => command.type)).toContain('show-view');
 		});
 
 		it('reopening during the exit animation shows it open again without an entry phase', () => {
 			const { state, commands } = run([press(), { type: 'escape-key' }, press()]);
-			expect(state).toMatchObject({ kind: 'open', entering: false });
+			expect(state).toMatchObject({ kind: 'open', entering: { kind: 'none' } });
 			expect(commands.filter((type) => type === 'mount-view')).toHaveLength(1);
 		});
 

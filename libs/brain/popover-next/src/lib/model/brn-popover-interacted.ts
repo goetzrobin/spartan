@@ -1,5 +1,5 @@
 import type {
-	BrnHoverVia,
+	BrnHoverReason,
 	BrnPopoverEvent,
 	BrnPopoverMode,
 	BrnPopoverState,
@@ -56,13 +56,13 @@ export function brnKeepHoverPress(state: OpenState, mode: HoveringMode, event: P
 	}
 }
 
-export function brnLeaveKeepsInteracted(mode: HoveringMode, via: BrnHoverVia): boolean {
+export function brnLeaveKeepsInteracted(mode: HoveringMode, endReason: BrnHoverReason): boolean {
 	if (mode.phase !== 'interacted') return false;
-	switch (via) {
-		case 'hover': {
+	switch (endReason) {
+		case 'trigger-hover': {
 			return true;
 		}
-		case 'focus': {
+		case 'trigger-focus': {
 			return false;
 		}
 	}
