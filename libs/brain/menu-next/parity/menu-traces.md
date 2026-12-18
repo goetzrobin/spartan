@@ -2162,7 +2162,7 @@ Called from MenuFilterRoot.test.tsx.
 ## menu-hover-bridge-nested-independence.test.ts
 
 1. `ngmenu-70` **a nested corridor suppresses its own sibling without leaving the root group inert** (browser; missing feature)
-   No hover opening on the root menu trigger yet.
+   The root menu trigger opens on hover (`openOnHover`); no menu test for this yet.
 
 ## menu-hover-bridge-sibling-triggers.test.ts
 
@@ -2186,15 +2186,15 @@ Called from MenuFilterRoot.test.tsx.
 ## menu-hover-bridge.test.ts
 
 1. `ngmenu-79` **keeps the menu open while the pointer stays inside the corridor and closes when it leaves** (browser; missing feature)
-   No hover opening on the root menu trigger yet.
-2. `ngmenu-80` **closes the menu when the pointer leaves the trigger and never reaches the panel** (browser; missing feature)
-   No hover opening on the root menu trigger yet.
+   The root menu trigger opens on hover (`openOnHover`); no menu test for this yet.
+2. `ngmenu-80` **closes the menu when the pointer leaves the trigger and never reaches the panel** (browser; covered)
+   brn-menu-trigger-hover.spec.ts: "closes the menu when the pointer leaves the trigger and never reaches the panel".
 3. `ngmenu-81` **keeps an open submenu open while the pointer crosses sibling items inside the corridor** (browser; covered)
    submenu: "keeps the submenu open while the pointer crosses a sibling item on its way to the submenu" and "closes the submenu when the pointer leaves the path to it".
 4. `ngmenu-82` **keeps the menu open once the pointer reaches the panel (FEII-580 crossing)** (browser; missing feature)
-   No hover opening on the root menu trigger yet.
-5. `ngmenu-83` **keeps the menu open and drops the bridge when the pointer returns to the trigger** (browser; missing feature)
-   No hover opening on the root menu trigger yet.
+   The root menu trigger opens on hover (`openOnHover`); no menu test for this yet.
+5. `ngmenu-83` **keeps the menu open and drops the bridge when the pointer returns to the trigger** (browser; covered)
+   brn-menu-trigger-hover.spec.ts: "keeps the menu open and drops the bridge when the pointer returns to the trigger".
 6. `ngmenu-84` **keeps the submenu open once the pointer reaches the submenu panel** (browser; covered)
    submenu: "keeps the submenu open while the pointer crosses a sibling item on its way to the submenu".
 7. `ngmenu-85` **closes the submenu on a sibling hover when no corridor is active** (browser; covered)
@@ -2204,7 +2204,7 @@ Called from MenuFilterRoot.test.tsx.
 9. `ngmenu-87` **closes the submenu on the next hover cycle after being closed with the pointer inside it** (browser; covered)
    brn-menu-bridge-corridor.spec.ts: "closes the submenu on the next hover cycle after being closed with the pointer inside it".
 10. `ngmenu-88` **closes the menu when the pointer reverses away while still inside the corridor** (browser; missing feature)
-    No hover opening on the root menu trigger yet.
+    The root menu trigger opens on hover (`openOnHover`); no menu test for this yet.
 11. `ngmenu-89` **closes the submenu once the pointer settles over a sibling row** (browser; covered)
     brn-menu-bridge-corridor.spec.ts: "closes the submenu once the pointer settles over a sibling row".
 12. `ngmenu-90` **keeps the submenu open while the pointer crosses the sibling rows toward the panel** (browser; covered)
@@ -2217,13 +2217,13 @@ Called from MenuFilterRoot.test.tsx.
 ## menu-hover-focus.test.ts
 
 1. `ngmenu-93` **leaves focus where it was when the pointer moves away** (browser; missing feature)
-   No hover opening on the root menu trigger yet.
+   The root menu trigger opens on hover (`openOnHover`); no menu test for this yet.
 2. `ngmenu-94` **does not focus the trigger when nothing had focus before the hover** (browser; missing feature)
-   No hover opening on the root menu trigger yet.
+   The root menu trigger opens on hover (`openOnHover`); no menu test for this yet.
 3. `ngmenu-95` **leaves focus where it was across a trigger group handoff** (browser; missing feature)
-   No hover opening on the root menu trigger yet.
+   The root menu trigger opens on hover (`openOnHover`); no menu test for this yet.
 4. `ngmenu-96` **leaves focus where it was when another menu replaces one that still holds focus** (browser; missing feature)
-   No hover opening on the root menu trigger yet.
+   The root menu trigger opens on hover (`openOnHover`); no menu test for this yet.
 
 ## menu-item-checkbox.test.ts
 

@@ -476,6 +476,38 @@ describe('BrnMenuTrigger openOnHover', () => {
 		fixture.destroy();
 	});
 
+	it('closes the menu when the pointer leaves the trigger and never reaches the panel [ngmenu-80]', async () => {
+		const fixture = TestBed.createComponent(GapHost);
+		await settle(fixture);
+		const trigger = get('trigger');
+		enterWithMouse(trigger);
+		await until(fixture, () => expect(find('popup')).not.toBeNull());
+		await settle(fixture);
+
+		const box = trigger.getBoundingClientRect();
+		pointer('pointerleave', trigger, { x: box.left + 5, y: box.top - 1 }, document.body);
+		pointer('pointermove', document.body, { x: box.left + 5, y: box.top - 30 });
+
+		await until(fixture, () => expect(find('popup')).toBeNull());
+		fixture.destroy();
+	});
+
+	it('keeps the menu open and drops the bridge when the pointer returns to the trigger [ngmenu-83]', async () => {
+		const fixture = TestBed.createComponent(HoverHost);
+		fixture.componentInstance.closeDelay.set(200);
+		await settle(fixture);
+		const trigger = get('trigger');
+		enterWithMouse(trigger);
+		await until(fixture, () => expect(find('menu')).not.toBeNull());
+
+		leaveWithMouse(trigger);
+		enterWithMouse(trigger);
+		await settle(fixture, 300);
+
+		expect(find('menu')).not.toBeNull();
+		fixture.destroy();
+	});
+
 	it('does not open on hover when openOnHover is not set', async () => {
 		const fixture = TestBed.createComponent(HoverHost);
 		fixture.componentInstance.openOnHover.set(false);
