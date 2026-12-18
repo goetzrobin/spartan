@@ -9093,6 +9093,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
         "exportAs": "hlmDropdownMenu",
         "inputs": [
           {
+            "name": "handle",
+            "required": false,
+            "type": "BrnMenuHandle | undefined",
+          },
+          {
             "name": "loopFocus",
             "required": false,
             "type": "boolean",
@@ -9667,6 +9672,16 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "name": "closeDelay",
             "required": false,
             "type": "BrnMs",
+          },
+          {
+            "name": "handle",
+            "required": false,
+            "type": "BrnMenuHandle<Payload> | undefined",
+          },
+          {
+            "name": "payload",
+            "required": false,
+            "type": "Payload | undefined",
           },
         ],
         "models": [],
