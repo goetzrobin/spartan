@@ -21,8 +21,8 @@ export function brnSliderPrehydrate(
 ): void {
 	if (alignment !== 'edge') return;
 	const thumbs = control.querySelectorAll<HTMLElement>(THUMB_SELECTOR);
+	if (thumbs.length === 0) return;
 	const last = thumbs.item(thumbs.length - 1);
-	if (last === null) return;
 	const script = control.ownerDocument.createElement('script');
 	if (nonce !== null) script.setAttribute('nonce', nonce);
 	script.textContent = BRN_SLIDER_PREHYDRATION_SCRIPT;

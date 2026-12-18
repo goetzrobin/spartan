@@ -1167,6 +1167,9 @@ We have no `dragStart` or `dragEnd` outputs.
 17. `ng-sld-17` **places and shows a served edge-aligned thumb before hydration** (browser; covered)
     hydration. The served pre-hydration script gives the edge-aligned thumbs and the indicator their position and removes
     `visibility: hidden` before Angular runs (review S6: `hlm-slider` is edge-aligned by default).
+18. `ng-sld-18` **a repeated press with the same pointer keeps one document watch** (browser; covered)
+    commit. A press by the pointer that already holds the gesture (a mouse after a lost `pointerup`) adds no second watch,
+    so each document event reaches the model once.
 
 ## 1.x
 

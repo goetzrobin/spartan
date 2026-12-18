@@ -1,4 +1,4 @@
-import { computed, DestroyRef, Directive, inject, input, type OnChanges, type OnInit } from '@angular/core';
+import { computed, DestroyRef, Directive, inject, input, type OnChanges, type OnInit, type SimpleChanges } from '@angular/core';
 import { brnOptional, type BrnUnset } from '@spartan-ng/brain/core';
 import { injectBrnSlider } from './brn-slider-token';
 
@@ -31,8 +31,9 @@ export class BrnSliderLabel implements OnInit, OnChanges {
 		this._destroyRef.onDestroy(() => this._slider.send({ type: 'label-unregistered' }));
 	}
 
-	ngOnChanges(): void {
-		this._slider.send({ type: 'label-registered', id: this.id() ?? null });
+	ngOnChanges(changes: SimpleChanges<BrnSliderLabel>): void {
+		if (changes.id === undefined || changes.id.firstChange) return;
+		this._slider.send({ type: 'label-id-changed', id: this.id() ?? null });
 	}
 
 	protected _clicked(): void {

@@ -164,6 +164,10 @@ function live<Cause>(state: Live, event: BrnSliderEvent<Cause>, context: BrnSlid
 			if (state.labelled === labelled && state.labelId === labelId) return brnSliderIgnored(state);
 			return { state: { ...state, labelled, labelId }, commands: [], result: BRN_SLIDER_ACCEPTED };
 		}
+		case 'label-id-changed': {
+			if (!state.labelled || state.labelId === event.id) return brnSliderIgnored(state);
+			return { state: { ...state, labelId: event.id }, commands: [], result: BRN_SLIDER_ACCEPTED };
+		}
 		case 'label-clicked': {
 			if (state.thumbs.length !== 1) return brnSliderIgnored(state);
 			return { state, commands: [{ type: 'focus-thumb', index: 0, visible: true }], result: BRN_SLIDER_ACCEPTED };

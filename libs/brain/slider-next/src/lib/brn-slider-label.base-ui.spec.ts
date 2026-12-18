@@ -113,6 +113,20 @@ describe('BrnSliderLabel (Base UI)', () => {
 		expect(screen.getByRole('slider')).toHaveAttribute('aria-labelledby', 'custom');
 	});
 
+	it('follows a label id that changes after the first render [sld-28]', async () => {
+		const { rerender } = await render(
+			`<div brnSliderRoot [defaultValue]="50">
+				<div brnSliderLabel [id]="labelId">Volume</div>
+				<div brnSliderControl><div brnSliderThumb></div></div>
+			</div>`,
+			{ imports, componentProperties: { labelId: 'first' } },
+		);
+		expect(screen.getByRole('slider')).toHaveAttribute('aria-labelledby', 'first');
+		await rerender({ componentProperties: { labelId: 'second' } });
+		expect(screen.getByText('Volume')).toHaveAttribute('id', 'second');
+		expect(screen.getByRole('slider')).toHaveAttribute('aria-labelledby', 'second');
+	});
+
 	it('does nothing when a Field slider has no thumb to focus [sld-27]', async () => {
 		await render(
 			`<div brnField><div brnSliderRoot [defaultValue]="50">

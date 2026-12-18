@@ -366,6 +366,19 @@ describe('BrnSliderRoot commits (Base UI)', () => {
 			expect(host.commits).toEqual([40, 60]);
 		});
 
+		it('a repeated press with the same pointer keeps one document watch [ng-sld-18]', async () => {
+			const { host } = await renderSlider((h) => h.defaultValue.set(20));
+			const control = byTestId('control');
+			const added = vi.spyOn(document, 'addEventListener');
+			pointer('pointerdown', control, x(40));
+			pointer('pointerdown', control, x(50));
+			expect(added.mock.calls.filter(([type]) => type === 'pointermove')).toHaveLength(1);
+			added.mockRestore();
+			pointer('pointermove', document.body, x(70));
+			pointer('pointerup', document.body, x(70), { buttons: 0 });
+			expect(host.commits).toEqual([40, 70]);
+		});
+
 		it('prevents the mousedown default only after a press the slider takes [ng-sld-13]', async () => {
 			const { host, update } = await renderSlider((h) => h.defaultValue.set(20));
 			const control = byTestId('control');

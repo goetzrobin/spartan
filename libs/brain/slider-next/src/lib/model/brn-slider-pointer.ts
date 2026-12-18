@@ -11,7 +11,7 @@ import type {
 	BrnSliderStep,
 	BrnSliderThumbHit,
 } from './brn-slider-model';
-import { BRN_SLIDER_IDLE, brnSliderLength } from './brn-slider-model';
+import { BRN_SLIDER_IDLE, BRN_SLIDER_QUIET, brnSliderLength } from './brn-slider-model';
 import { brnSliderClamp, brnSliderIsArray, brnSliderKeepsDistance, brnSliderRoundToStep } from './brn-slider-numbers';
 import { BRN_SLIDER_ACCEPTED, brnSliderIgnored } from './brn-slider-results';
 
@@ -108,6 +108,8 @@ export function brnSliderPressed<Cause>(
 	const prior: BrnSliderEnded<Cause> =
 		state.gesture.kind === 'pressed' ? ended(state, state.gesture, event.cause, context) : { state, commands: [] };
 	const pressed: Live = { ...prior.state, gesture };
+	const watched = state.gesture.kind === 'pressed' && state.gesture.pointerId === event.pointerId;
+	const watch: readonly BrnSliderCommand<Cause>[] = watched ? [] : [{ type: 'watch-pointer', pointerId: event.pointerId }];
 	const asked =
 		gesture.grabOffset === null
 			? brnSliderAsked(pressed, { ...result, reason: 'track-press' }, event.cause, context)
@@ -119,7 +121,7 @@ export function brnSliderPressed<Cause>(
 			focus,
 			...asked.commands,
 			{ type: 'capture-pointer', pointerId: event.pointerId },
-			{ type: 'watch-pointer', pointerId: event.pointerId },
+			...watch,
 		],
 		result: BRN_SLIDER_ACCEPTED,
 	};
@@ -192,13 +194,14 @@ export function brnSliderPointerSettled<Cause>(
 }
 
 export function brnSliderDisabled<Cause>(state: Live, disabled: boolean): BrnSliderStep<Cause> {
-	if (!disabled || (state.gesture.kind === 'idle' && state.active === null)) return brnSliderIgnored(state);
+	const quiet = state.gesture.kind === 'idle' && state.active === null && state.ask.kind === 'quiet';
+	if (!disabled || quiet) return brnSliderIgnored(state);
 	const release: readonly BrnSliderCommand<Cause>[] =
 		state.gesture.kind === 'pressed' ? [{ type: 'release-pointer', pointerId: state.gesture.pointerId }] : [];
 	const blur: readonly BrnSliderCommand<Cause>[] =
 		state.active === null ? [] : [{ type: 'blur-thumb', index: state.active }];
 	return {
-		state: { ...state, active: null, gesture: BRN_SLIDER_IDLE },
+		state: { ...state, active: null, gesture: BRN_SLIDER_IDLE, ask: BRN_SLIDER_QUIET },
 		commands: [...release, ...blur],
 		result: BRN_SLIDER_ACCEPTED,
 	};

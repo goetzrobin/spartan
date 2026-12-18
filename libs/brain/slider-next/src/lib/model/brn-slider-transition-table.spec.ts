@@ -18,6 +18,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'thumb-unregistered/first': 'live | accepted | []',
 		'label-registered': 'live | accepted | []',
 		'label-registered/custom-id': 'live | accepted | []',
+		'label-id-changed': 'live | ignored | []',
 		'label-unregistered': 'live | ignored | []',
 		'label-clicked': 'live | ignored | []',
 		'thumb-resized': 'live | accepted | []',
@@ -25,6 +26,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'direction-measured': 'live | accepted | []',
 		'control-pressed':
 			'live/pressed/asking | accepted | [{"type":"focus-thumb","index":1,"visible":false},{"type":"ask-change","cause":"down","ask":1,"value":[20,50],"thumbIndex":1,"swapped":false,"reason":"track-press"},{"type":"capture-pointer","pointerId":2},{"type":"watch-pointer","pointerId":2}]',
+		'control-pressed/same-pointer':
+			'live/pressed/asking | accepted | [{"type":"focus-thumb","index":1,"visible":false},{"type":"ask-change","cause":"down","ask":1,"value":[20,50],"thumbIndex":1,"swapped":false,"reason":"track-press"},{"type":"capture-pointer","pointerId":1},{"type":"watch-pointer","pointerId":1}]',
 		'pointer-moved': 'live | ignored | []',
 		'control-mouse-pressed': 'live | ignored | []',
 		'control-mouse-pressed/secondary': 'live | ignored | []',
@@ -54,6 +57,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'thumb-unregistered/first': 'live/asking | accepted | []',
 		'label-registered': 'live/asking | accepted | []',
 		'label-registered/custom-id': 'live/asking | accepted | []',
+		'label-id-changed': 'live/asking | ignored | []',
 		'label-unregistered': 'live/asking | ignored | []',
 		'label-clicked': 'live/asking | ignored | []',
 		'thumb-resized': 'live/asking | accepted | []',
@@ -61,6 +65,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'direction-measured': 'live/asking | accepted | []',
 		'control-pressed':
 			'live/pressed/asking | accepted | [{"type":"focus-thumb","index":1,"visible":false},{"type":"ask-change","cause":"down","ask":2,"value":[20,50],"thumbIndex":1,"swapped":false,"reason":"track-press"},{"type":"capture-pointer","pointerId":2},{"type":"watch-pointer","pointerId":2}]',
+		'control-pressed/same-pointer':
+			'live/pressed/asking | accepted | [{"type":"focus-thumb","index":1,"visible":false},{"type":"ask-change","cause":"down","ask":2,"value":[20,50],"thumbIndex":1,"swapped":false,"reason":"track-press"},{"type":"capture-pointer","pointerId":1},{"type":"watch-pointer","pointerId":1}]',
 		'pointer-moved': 'live/asking | ignored | []',
 		'control-mouse-pressed': 'live/asking | ignored | []',
 		'control-mouse-pressed/secondary': 'live/asking | ignored | []',
@@ -73,7 +79,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'thumb-input-changed':
 			'live/asking | accepted | [{"type":"ask-change","cause":"input","ask":2,"value":[25,60],"reason":"input-change","thumbIndex":0,"swapped":false}]',
 		'thumb-disabled-changed': 'live/asking | ignored | []',
-		'disabled-changed': 'live/asking | accepted | [{"type":"blur-thumb","index":1}]',
+		'disabled-changed': 'live | accepted | [{"type":"blur-thumb","index":1}]',
 		'disabled-changed/enabled': 'live/asking | ignored | []',
 		'thumb-focused': 'live/asking | ignored | []',
 		'thumb-blurred': 'live/asking | accepted | []',
@@ -91,6 +97,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'thumb-unregistered/first': 'live/pressed | accepted | []',
 		'label-registered': 'live/pressed | ignored | []',
 		'label-registered/custom-id': 'live/pressed | accepted | []',
+		'label-id-changed': 'live/pressed | accepted | []',
 		'label-unregistered': 'live/pressed | accepted | []',
 		'label-clicked': 'live/pressed | ignored | []',
 		'thumb-resized': 'live/pressed | accepted | []',
@@ -98,6 +105,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'direction-measured': 'live/pressed | accepted | []',
 		'control-pressed':
 			'live/pressed/asking | accepted | [{"type":"commit-change","value":[30,60],"cause":"down","reason":"drag"},{"type":"release-pointer","pointerId":1},{"type":"focus-thumb","index":1,"visible":false},{"type":"ask-change","cause":"down","ask":1,"value":[20,50],"thumbIndex":1,"swapped":false,"reason":"track-press"},{"type":"capture-pointer","pointerId":2},{"type":"watch-pointer","pointerId":2}]',
+		'control-pressed/same-pointer':
+			'live/pressed/asking | accepted | [{"type":"commit-change","value":[30,60],"cause":"down","reason":"drag"},{"type":"release-pointer","pointerId":1},{"type":"focus-thumb","index":1,"visible":false},{"type":"ask-change","cause":"down","ask":1,"value":[20,50],"thumbIndex":1,"swapped":false,"reason":"track-press"},{"type":"capture-pointer","pointerId":1}]',
 		'pointer-moved':
 			'live/pressed/asking | accepted | [{"type":"ask-change","cause":"move","ask":1,"value":[40,60],"thumbIndex":0,"swapped":false,"reason":"drag"}]',
 		'control-mouse-pressed': 'live/pressed | accepted | [{"type":"prevent-default","cause":"mouse"}]',
@@ -124,18 +133,63 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'change-settled': 'live/pressed | accepted | []',
 		destroyed: 'destroyed | accepted | []',
 	},
+	'live/pressed/asking': {
+		'thumb-registered': 'live/pressed/asking | accepted | []',
+		'thumb-unregistered': 'live/pressed/asking | accepted | []',
+		'thumb-unregistered/first': 'live/pressed/asking | accepted | []',
+		'label-registered': 'live/pressed/asking | ignored | []',
+		'label-registered/custom-id': 'live/pressed/asking | accepted | []',
+		'label-id-changed': 'live/pressed/asking | accepted | []',
+		'label-unregistered': 'live/pressed/asking | accepted | []',
+		'label-clicked': 'live/pressed/asking | ignored | []',
+		'thumb-resized': 'live/pressed/asking | accepted | []',
+		'control-resized': 'live/pressed/asking | accepted | []',
+		'direction-measured': 'live/pressed/asking | accepted | []',
+		'control-pressed':
+			'live/pressed/asking | accepted | [{"type":"commit-change","value":[30,60],"cause":"down","reason":"drag"},{"type":"release-pointer","pointerId":1},{"type":"focus-thumb","index":1,"visible":false},{"type":"ask-change","cause":"down","ask":2,"value":[20,50],"thumbIndex":1,"swapped":false,"reason":"track-press"},{"type":"capture-pointer","pointerId":2},{"type":"watch-pointer","pointerId":2}]',
+		'control-pressed/same-pointer':
+			'live/pressed/asking | accepted | [{"type":"commit-change","value":[30,60],"cause":"down","reason":"drag"},{"type":"release-pointer","pointerId":1},{"type":"focus-thumb","index":1,"visible":false},{"type":"ask-change","cause":"down","ask":2,"value":[20,50],"thumbIndex":1,"swapped":false,"reason":"track-press"},{"type":"capture-pointer","pointerId":1}]',
+		'pointer-moved':
+			'live/pressed/asking | accepted | [{"type":"ask-change","cause":"move","ask":2,"value":[40,60],"thumbIndex":0,"swapped":false,"reason":"drag"}]',
+		'control-mouse-pressed': 'live/pressed/asking | accepted | [{"type":"prevent-default","cause":"mouse"}]',
+		'control-mouse-pressed/secondary': 'live/pressed/asking | ignored | []',
+		'pointer-released':
+			'live/asking | accepted | [{"type":"commit-change","value":[30,60],"cause":"up","reason":"drag"},{"type":"release-pointer","pointerId":1}]',
+		'pointer-cancelled':
+			'live/asking | accepted | [{"type":"commit-change","value":[30,60],"cause":"cancel","reason":"drag"},{"type":"release-pointer","pointerId":1}]',
+		'thumb-key-pressed':
+			'live/pressed/asking | accepted | [{"type":"stop-propagation","cause":"key"},{"type":"ask-change","cause":"key","ask":2,"value":[20,59],"reason":"keyboard","thumbIndex":1,"swapped":false},{"type":"prevent-default","cause":"key"}]',
+		'thumb-key-pressed/pointer-focus':
+			'live/pressed/asking | accepted | [{"type":"stop-propagation","cause":"key"},{"type":"refocus-thumb","index":0},{"type":"ask-change","cause":"key","ask":2,"value":[60,60],"reason":"keyboard","thumbIndex":0,"swapped":false},{"type":"prevent-default","cause":"key"}]',
+		'thumb-input-changed':
+			'live/pressed/asking | accepted | [{"type":"ask-change","cause":"input","ask":2,"value":[25,60],"reason":"input-change","thumbIndex":0,"swapped":false}]',
+		'thumb-disabled-changed': 'live/pressed/asking | accepted | [{"type":"release-focus"}]',
+		'disabled-changed': 'live | accepted | [{"type":"release-pointer","pointerId":1},{"type":"blur-thumb","index":0}]',
+		'disabled-changed/enabled': 'live/pressed/asking | ignored | []',
+		'thumb-focused': 'live/pressed/asking | accepted | []',
+		'thumb-blurred': 'live/pressed/asking | accepted | []',
+		'change-cancelled': 'live/pressed/asking | accepted | []',
+		'change-cancelled/stale': 'live/pressed/asking | ignored | []',
+		'change-answered':
+			'live/pressed | accepted | [{"type":"propose-change","cause":"key","value":[40,60],"reason":"drag","thumbIndex":0,"swapped":false}]',
+		'change-answered/stale': 'live/pressed/asking | ignored | []',
+		'change-settled': 'live/pressed/asking | accepted | []',
+		destroyed: 'destroyed | accepted | []',
+	},
 	destroyed: {
 		'thumb-registered': 'destroyed | ignored | []',
 		'thumb-unregistered': 'destroyed | ignored | []',
 		'thumb-unregistered/first': 'destroyed | ignored | []',
 		'label-registered': 'destroyed | ignored | []',
 		'label-registered/custom-id': 'destroyed | ignored | []',
+		'label-id-changed': 'destroyed | ignored | []',
 		'label-unregistered': 'destroyed | ignored | []',
 		'label-clicked': 'destroyed | ignored | []',
 		'thumb-resized': 'destroyed | ignored | []',
 		'control-resized': 'destroyed | ignored | []',
 		'direction-measured': 'destroyed | ignored | []',
 		'control-pressed': 'destroyed | ignored | []',
+		'control-pressed/same-pointer': 'destroyed | ignored | []',
 		'pointer-moved': 'destroyed | ignored | []',
 		'control-mouse-pressed': 'destroyed | ignored | []',
 		'control-mouse-pressed/secondary': 'destroyed | ignored | []',
