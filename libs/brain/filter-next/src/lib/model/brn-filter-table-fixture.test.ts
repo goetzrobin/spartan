@@ -8,6 +8,7 @@ import {
 	type BrnFilterHighlight,
 	type BrnFilterKeyPress,
 	type BrnFilterKeyResult,
+	type BrnFilterMatching,
 	type BrnFilterState,
 	brnInitialFilterState,
 } from './brn-filter-model';
@@ -20,8 +21,9 @@ export type Row = State['kind'] | 'open/pointed';
 
 export const COLLATOR = new Intl.Collator('en', { usage: 'search', sensitivity: 'base', ignorePunctuation: true });
 
+export const MATCHING: BrnFilterMatching = { kind: 'test', test: brnFilterContains(COLLATOR) };
+
 export const CONTEXT: BrnFilterContext = {
-	matching: { kind: 'test', test: brnFilterContains(COLLATOR) },
 	autoHighlight: false,
 	keepHighlight: false,
 	highlightItemOnHover: true,
@@ -53,7 +55,7 @@ export function after(state: State, events: readonly Event[], context: BrnFilter
 	return events.reduce((current, event) => nextBrnFilterState(current, event, context).state, state);
 }
 
-const listed = after(brnInitialFilterState<Key>('a'), [
+const listed = after(brnInitialFilterState<Key>('a', MATCHING), [
 	{ type: 'group-registered', group: { key: 'fruit', parent: null } },
 	{ type: 'item-registered', entry: entry('a', 'Apple') },
 	{ type: 'item-registered', entry: entry('b', 'Banana') },
@@ -95,9 +97,12 @@ export const columns = {
 	'group-registered/known': sent({ type: 'group-registered', group: { key: 'fruit', parent: null } }),
 	'group-removed': sent({ type: 'group-removed', key: 'fruit' }),
 	'group-removed/unknown': sent({ type: 'group-removed', key: 'nuts' }),
-	'inputs-changed': sent({ type: 'inputs-changed' }),
-	'inputs-changed/filter-off': sent({ type: 'inputs-changed' }, { matching: { kind: 'off' } }),
-	'inputs-changed/auto-always': sent({ type: 'inputs-changed' }, { autoHighlight: 'always' }),
+	'matching-input-changed': sent({ type: 'matching-input-changed', matching: { kind: 'off' } }),
+	'matching-input-changed/same': sent({ type: 'matching-input-changed', matching: MATCHING }),
+	'matching-input-changed/auto': sent(
+		{ type: 'matching-input-changed', matching: { kind: 'test', test: (text) => text.startsWith('B') } },
+		{ autoHighlight: true },
+	),
 	'value-changed': sent({ type: 'value-changed', value: 'ch' }),
 	'value-changed/auto': sent({ type: 'value-changed', value: 'ch' }, { autoHighlight: true }),
 	'value-changed/cleared': sent({ type: 'value-changed', value: '' }),
@@ -162,7 +167,7 @@ function listOf(state: Exclude<State, { kind: 'destroyed' }>, highlight: BrnFilt
 		`"${state.value}"`,
 		`[${[...visible.map((key) => shown(key, highlight)), ...out].join(' ')}]`,
 		state.result.kind,
-		`was=${state.filteredQuery === null ? 'never' : `"${state.filteredQuery}"`}`,
+		`by=${state.matching.kind}`,
 		`groups=[${groups.join(' ')}]`,
 		...stray,
 	].join(' ');
@@ -229,7 +234,9 @@ export function outcomeOf(row: Row, column: ColumnName): string {
 	const { event, context } = columns[column];
 	const step = nextBrnFilterState(start, event, { ...CONTEXT, ...context });
 	const same =
-		JSON.stringify(step.state) === JSON.stringify(start) && describeState(step.state) === describeState(start);
+		JSON.stringify(step.state) === JSON.stringify(start) &&
+		describeState(step.state) === describeState(start) &&
+		(step.state.kind === 'destroyed' || start.kind === 'destroyed' || step.state.matching === start.matching);
 	const commands = step.commands.map(describeCommand).join(', ') || '-';
 	return `${same ? 'same' : describeState(step.state)} | ${describeResult(step.result)} | ${commands}`;
 }

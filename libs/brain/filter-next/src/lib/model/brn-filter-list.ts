@@ -11,7 +11,7 @@ export type BrnFilterListEvent<Key> = Extract<
 			| 'items-input-changed'
 			| 'group-registered'
 			| 'group-removed'
-			| 'inputs-changed'
+			| 'matching-input-changed'
 			| 'value-changed';
 	}
 >;
@@ -58,8 +58,8 @@ export function brnFilterListAfter<Key>(state: BrnFilterLive<Key>, event: BrnFil
 		case 'group-removed': {
 			return { ...state, groups: state.groups.filter((group) => group.key !== event.key) };
 		}
-		case 'inputs-changed': {
-			return state;
+		case 'matching-input-changed': {
+			return { ...state, matching: event.matching };
 		}
 		case 'value-changed': {
 			return { ...state, value: event.value };

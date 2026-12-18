@@ -63,7 +63,6 @@ export interface BrnFilterKeyPress {
 }
 
 export interface BrnFilterContext {
-	readonly matching: BrnFilterMatching;
 	readonly autoHighlight: boolean | 'always';
 	readonly keepHighlight: boolean;
 	readonly highlightItemOnHover: boolean;
@@ -78,8 +77,8 @@ export interface BrnFilterList<Key> {
 	readonly entries: readonly BrnFilterEntry<Key>[];
 	readonly groups: readonly BrnFilterGroup[];
 	readonly value: string;
+	readonly matching: BrnFilterMatching;
 	readonly result: BrnFilterResult<Key>;
-	readonly filteredQuery: string | null;
 }
 
 export interface BrnFilterOpenFields<Key> extends BrnFilterList<Key> {
@@ -115,7 +114,7 @@ export type BrnFilterEvent<Key> =
 	  }
 	| { readonly type: 'group-registered'; readonly group: BrnFilterGroup }
 	| { readonly type: 'group-removed'; readonly key: BrnFilterGroupKey }
-	| { readonly type: 'inputs-changed' }
+	| { readonly type: 'matching-input-changed'; readonly matching: BrnFilterMatching }
 	| { readonly type: 'value-changed'; readonly value: string }
 	| { readonly type: 'change-accepted'; readonly value: string; readonly reason: BrnFilterValueChangeReason }
 	| { readonly type: 'input-edited'; readonly value: string; readonly composing: boolean }
@@ -175,6 +174,21 @@ export interface BrnFilterStep<Key> {
 	readonly result: BrnFilterKeyResult;
 }
 
-export function brnInitialFilterState<Key>(value: string): BrnFilterState<Key> {
-	return { kind: 'closed', entries: [], groups: [], value, result: { kind: 'unfiltered' }, filteredQuery: null };
+export function brnInitialFilterState<Key>(value: string, matching: BrnFilterMatching): BrnFilterState<Key> {
+	return { kind: 'closed', entries: [], groups: [], value, matching, result: { kind: 'unfiltered' } };
+}
+
+export function brnInlineFilterState<Key>(value: string, matching: BrnFilterMatching): BrnFilterState<Key> {
+	return {
+		kind: 'open',
+		entries: [],
+		groups: [],
+		value,
+		matching,
+		result: { kind: 'unfiltered' },
+		modality: 'keyboard',
+		inputFocusVisible: false,
+		anchor: { kind: 'none' },
+		highlight: { kind: 'none' },
+	};
 }

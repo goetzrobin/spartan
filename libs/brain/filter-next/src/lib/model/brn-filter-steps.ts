@@ -1,5 +1,5 @@
 import type { BrnSequenceMove } from '@spartan-ng/brain/core';
-import { brnFilterVisibleEntries } from './brn-filter-derived';
+import { brnFilterQuery, brnFilterVisibleEntries } from './brn-filter-derived';
 import {
 	BRN_FILTER_NO_HIGHLIGHT,
 	brnFilterHighlightAt,
@@ -163,9 +163,13 @@ function live<Key>(
 		case 'items-input-changed':
 		case 'group-registered':
 		case 'group-removed':
-		case 'inputs-changed':
+		case 'matching-input-changed': {
+			return brnFilterSettled(state, brnFilterListAfter(state, event), context, 'list', []);
+		}
 		case 'value-changed': {
-			return brnFilterSettled(state, brnFilterListAfter(state, event), context, []);
+			const changed = brnFilterListAfter(state, event);
+			const cause = brnFilterQuery(changed) === brnFilterQuery(state) ? 'list' : 'query';
+			return brnFilterSettled(state, changed, context, cause, []);
 		}
 		case 'change-accepted': {
 			return whenOpen(state, (open) => accepted(open, event.reason, context));
@@ -230,7 +234,7 @@ function live<Key>(
 			return brnFilterPopupOpened(state, event, context);
 		}
 		case 'popup-closed': {
-			return brnFilterPopupClosed(state, context);
+			return brnFilterPopupClosed(state);
 		}
 		case 'popup-hidden': {
 			return brnFilterPopupHidden(state, context);

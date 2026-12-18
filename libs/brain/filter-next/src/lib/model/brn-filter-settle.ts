@@ -71,43 +71,66 @@ export function brnFilterHighlightCommands<Key>(
 	}
 }
 
-interface Refiltered<Key> {
-	readonly result: BrnFilterResult<Key>;
-	readonly waiting: boolean;
-	readonly queryChanged: boolean;
+export type BrnFilterCause = 'opened' | 'query' | 'list';
+
+function invalidated<Key>(previous: BrnFilterResult<Key>, keys: readonly Key[]): boolean {
+	const fresh = keys.some((key) => !brnFilterMatched(previous, key)) || previous.kind === 'unfiltered';
+	return fresh || (previous.kind === 'matched' && previous.keys.length !== keys.length);
 }
 
-function refiltered<Key>(state: BrnFilterLive<Key>, context: BrnFilterContext): Refiltered<Key> {
-	const query = brnFilterQuery(state);
-	const queryChanged = state.filteredQuery !== null && state.filteredQuery !== query;
-	const next = brnFilterMatches(state.entries, query, context.matching);
-	const waiting = next.kind === 'matched' && state.result.kind === 'unfiltered' && state.entries.length === 0;
-	return { result: waiting ? state.result : next, waiting, queryChanged };
-}
-
-function afterResult<Key>(
+function afterQuery<Key>(
 	previous: BrnFilterResult<Key>,
-	next: Refiltered<Key>,
+	next: BrnFilterResult<Key>,
+	query: string,
+	highlight: BrnFilterHighlight<Key>,
+): BrnFilterHighlight<Key> {
+	switch (next.kind) {
+		case 'unfiltered': {
+			return query === '' ? BRN_FILTER_NO_HIGHLIGHT : highlight;
+		}
+		case 'matched': {
+			return invalidated(previous, next.keys) ? BRN_FILTER_NO_HIGHLIGHT : highlight;
+		}
+	}
+}
+
+function afterList<Key>(
+	previous: BrnFilterResult<Key>,
+	next: BrnFilterResult<Key>,
+	highlight: BrnFilterHighlight<Key>,
+	first: BrnFilterHighlight<Key>,
+	auto: boolean,
+): BrnFilterHighlight<Key> {
+	switch (next.kind) {
+		case 'unfiltered': {
+			return auto && highlight.kind === 'none' ? first : highlight;
+		}
+		case 'matched': {
+			if (!invalidated(previous, next.keys)) return highlight;
+			if (auto && next.keys.length > 0) return first;
+			return previous.kind === 'matched' ? BRN_FILTER_NO_HIGHLIGHT : highlight;
+		}
+	}
+}
+
+function afterCause<Key>(
+	cause: BrnFilterCause,
+	previous: BrnFilterResult<Key>,
+	next: BrnFilterResult<Key>,
 	query: string,
 	highlight: BrnFilterHighlight<Key>,
 	first: BrnFilterHighlight<Key>,
 	auto: boolean,
 ): BrnFilterHighlight<Key> {
-	if (next.waiting) return highlight;
-	switch (next.result.kind) {
-		case 'unfiltered': {
-			if (auto && first.kind === 'item') return next.queryChanged || highlight.kind === 'none' ? first : highlight;
-			return query === '' && next.queryChanged ? BRN_FILTER_NO_HIGHLIGHT : highlight;
+	switch (cause) {
+		case 'opened': {
+			return auto ? first : BRN_FILTER_NO_HIGHLIGHT;
 		}
-		case 'matched': {
-			const keys = next.result.keys;
-			const fresh = keys.some((key) => !brnFilterMatched(previous, key)) || previous.kind === 'unfiltered';
-			const resized = previous.kind === 'matched' && previous.keys.length !== keys.length;
-			if (fresh || resized) {
-				if (auto && keys.length > 0) return first;
-				return previous.kind === 'matched' || next.queryChanged ? BRN_FILTER_NO_HIGHLIGHT : highlight;
-			}
-			return auto && next.queryChanged && keys.length > 0 ? first : highlight;
+		case 'query': {
+			return auto ? first : afterQuery(previous, next, query, highlight);
+		}
+		case 'list': {
+			return afterList(previous, next, highlight, first, auto);
 		}
 	}
 }
@@ -153,16 +176,17 @@ export function brnFilterSettled<Key>(
 	before: BrnFilterLive<Key>,
 	changed: BrnFilterLive<Key>,
 	context: BrnFilterContext,
+	cause: BrnFilterCause,
 	commands: readonly BrnFilterCommand<Key>[],
 ): BrnFilterStep<Key> {
 	const query = brnFilterQuery(changed);
-	const next = refiltered(changed, context);
-	const listed: BrnFilterLive<Key> = { ...changed, result: next.result, filteredQuery: query };
+	const result = brnFilterMatches(changed.entries, query, changed.matching);
+	const listed: BrnFilterLive<Key> = { ...changed, result };
 	const rendered = brnFilterRendered(listed.entries, listed.result, context.limit);
 	const renderedBefore = brnFilterRendered(before.entries, before.result, context.limit);
 	const auto = brnFilterAutoHighlights(listed, context);
 	const first = brnFilterFirstHighlight(rendered, context);
-	const filtered = afterResult(changed.result, next, query, highlightOf(changed), first, auto);
+	const filtered = afterCause(cause, changed.result, result, query, highlightOf(changed), first, auto);
 	const unmoved = sameOrder(renderedBefore, rendered) || brnFilterHighlightHolds(rendered, filtered);
 	const fallback = auto ? first : BRN_FILTER_NO_HIGHLIGHT;
 	const kept = unmoved ? filtered : fallback;
@@ -173,7 +197,7 @@ export function brnFilterSettled<Key>(
 		state: withHighlight(listed, highlight),
 		commands: [
 			...commands,
-			...released(before, next.result),
+			...released(before, result),
 			...brnFilterHighlightCommands(highlightOf(before), highlight, 'none'),
 		],
 		result: BRN_FILTER_NO_KEY_RESULT,

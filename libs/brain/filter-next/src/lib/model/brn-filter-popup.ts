@@ -36,19 +36,19 @@ export function brnFilterPopupOpened<Key>(
 				groups: state.groups,
 				value: state.value,
 				result: state.result,
-				filteredQuery: state.filteredQuery,
+				matching: state.matching,
 				modality: event.modality,
 				inputFocusVisible: event.modality === 'keyboard',
 				anchor: event.anchor,
 				highlight: BRN_FILTER_NO_HIGHLIGHT,
 			};
 			const reset = state.kind === 'closing' && state.value !== '';
-			return brnFilterSettled(state, next, context, reset ? [brnFilterProposal('', 'popup-close')] : []);
+			return brnFilterSettled(state, next, context, 'opened', reset ? [brnFilterProposal('', 'popup-close')] : []);
 		}
 	}
 }
 
-export function brnFilterPopupClosed<Key>(state: BrnFilterLive<Key>, context: BrnFilterContext): BrnFilterStep<Key> {
+export function brnFilterPopupClosed<Key>(state: BrnFilterLive<Key>): BrnFilterStep<Key> {
 	switch (state.kind) {
 		case 'closed': {
 			return brnFilterUnchanged(state);
@@ -59,15 +59,10 @@ export function brnFilterPopupClosed<Key>(state: BrnFilterLive<Key>, context: Br
 				groups: state.groups,
 				value: state.value,
 				result: state.result,
-				filteredQuery: state.filteredQuery,
+				matching: state.matching,
 			};
 			if (state.value !== '') {
-				return brnFilterSettled(
-					state,
-					{ kind: 'closing', ...list, held: state.value, highlight: state.highlight },
-					context,
-					[],
-				);
+				return brnFilterUnchanged({ kind: 'closing', ...list, held: state.value, highlight: state.highlight });
 			}
 			return {
 				state: { kind: 'closed', ...list },
@@ -94,9 +89,10 @@ export function brnFilterPopupHidden<Key>(state: BrnFilterLive<Key>, context: Br
 				groups: state.groups,
 				value: state.value,
 				result: state.result,
-				filteredQuery: state.filteredQuery,
+				matching: state.matching,
 			};
-			return brnFilterSettled(state, next, context, state.value === '' ? [] : [brnFilterProposal('', 'popup-close')]);
+			const reset = state.value === '' ? [] : [brnFilterProposal<Key>('', 'popup-close')];
+			return brnFilterSettled(state, next, context, 'list', reset);
 		}
 	}
 }
