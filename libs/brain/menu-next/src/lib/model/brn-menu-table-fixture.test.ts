@@ -48,7 +48,7 @@ const registered: TestEvent[] = ['a', 'b', 'c'].map((item) => ({ type: 'item-reg
 const rendered: TestEvent = { type: 'rendered', open: true, entries: ENTRIES };
 const browsing: TestEvent[] = [
 	...registered,
-	{ type: 'opening', highlight: 'first', direction: null },
+	{ type: 'opening', highlight: 'first' },
 	rendered,
 	{ type: 'item-focused', item: 'c' },
 ];
@@ -60,8 +60,8 @@ const resting: TestEvent[] = [...armed, { type: 'pointer-moved', point: INSIDE, 
 
 export const starts = {
 	idle: after(...registered),
-	'opening/first': after(...registered, { type: 'opening', highlight: 'first', direction: null }),
-	'opening/last': after(...registered, { type: 'opening', highlight: 'last', direction: null }),
+	'opening/first': after(...registered, { type: 'opening', highlight: 'first' }),
+	'opening/last': after(...registered, { type: 'opening', highlight: 'last' }),
 	'opening/none': after(...registered, { type: 'popup-mounted', direction: null }),
 	'opening/none/highlighted': after(
 		...registered,
@@ -88,8 +88,8 @@ export const columns = {
 	'item-unregistered': sent({ type: 'item-unregistered', item: 'c' }),
 	'item-unregistered/other': sent({ type: 'item-unregistered', item: 'b' }),
 	'item-unregistered/rested': sent({ type: 'item-unregistered', item: 'a' }),
-	opening: sent({ type: 'opening', highlight: 'first', direction: 'rtl' }),
-	'opening/none': sent({ type: 'opening', highlight: 'none', direction: null }),
+	opening: sent({ type: 'opening', highlight: 'first' }),
+	'opening/none': sent({ type: 'opening', highlight: 'none' }),
 	'popup-mounted': sent({ type: 'popup-mounted', direction: 'rtl' }),
 	'popup-mounted/no-direction': sent({ type: 'popup-mounted', direction: null }),
 	rendered: sent(rendered),
