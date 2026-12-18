@@ -152,12 +152,21 @@ export function brnScrollAreaReleased<Part, Source>(
 export function brnScrollAreaThumbMoved<Part, Source>(
 	state: BrnScrollAreaLive<Part>,
 	pointer: BrnScrollAreaPointer,
+	source: Source,
+): BrnScrollAreaLiveStep<Part, Source> {
+	if (state.kind !== 'dragging' || state.pointerId !== pointer.pointerId) return brnScrollAreaUnchanged(state);
+	if (pointer.buttons % 2 === 0) return brnScrollAreaReleased(state, pointer.pointerId);
+	return { state, commands: [{ type: 'measure-drag', pointer, source }] };
+}
+
+export function brnScrollAreaDragMeasured<Part, Source>(
+	state: BrnScrollAreaLive<Part>,
+	pointer: BrnScrollAreaPointer,
 	measurement: BrnScrollAreaMeasurement,
 	source: Source,
 	context: BrnScrollAreaContext,
 ): BrnScrollAreaLiveStep<Part, Source> {
 	if (state.kind !== 'dragging' || state.pointerId !== pointer.pointerId) return brnScrollAreaUnchanged(state);
-	if (pointer.buttons % 2 === 0) return brnScrollAreaReleased(state, pointer.pointerId);
 	const { orientation } = state;
 	const viewport = measurement.viewport;
 	const part = state.parts.viewport;

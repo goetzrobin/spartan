@@ -9,6 +9,7 @@ import {
 import { brnScrollAreaMeasured, brnScrollAreaSameHidden, brnScrollAreaUserScrolling } from './brn-scroll-area-geometry';
 import {
 	brnScrollAreaCaptureChanged,
+	brnScrollAreaDragMeasured,
 	brnScrollAreaJumpReported,
 	brnScrollAreaPressed,
 	brnScrollAreaReleased,
@@ -140,7 +141,10 @@ function live<Part, Source>(
 			);
 		}
 		case 'thumb-moved': {
-			return brnScrollAreaThumbMoved(state, event.pointer, event.measurement, event.source, context);
+			return brnScrollAreaThumbMoved(state, event.pointer, event.source);
+		}
+		case 'drag-measured': {
+			return brnScrollAreaDragMeasured(state, event.pointer, event.measurement, event.source, context);
 		}
 		case 'capture-gained': {
 			return brnScrollAreaCaptureChanged(state, event.thumb, event.pointerId, { kind: 'held' });

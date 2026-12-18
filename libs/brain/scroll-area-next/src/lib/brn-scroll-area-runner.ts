@@ -51,6 +51,15 @@ export function brnRunScrollAreaCommand(command: BrnScrollAreaEffect, target: Br
 				});
 			return;
 		}
+		case 'measure-drag': {
+			target.send({
+				type: 'drag-measured',
+				pointer: command.pointer,
+				measurement: target.measure(),
+				source: command.source,
+			});
+			return;
+		}
 		case 'probe-hover': {
 			rendered(target, () => {
 				if (!command.viewport.isConnected) return;

@@ -185,8 +185,9 @@ export type BrnScrollAreaEvent<Part, Source> =
 			readonly pointer: BrnScrollAreaPointer;
 			readonly measurement: BrnScrollAreaMeasurement;
 	  }
+	| { readonly type: 'thumb-moved'; readonly pointer: BrnScrollAreaPointer; readonly source: Source }
 	| {
-			readonly type: 'thumb-moved';
+			readonly type: 'drag-measured';
 			readonly pointer: BrnScrollAreaPointer;
 			readonly measurement: BrnScrollAreaMeasurement;
 			readonly source: Source;
@@ -213,6 +214,7 @@ export type BrnScrollAreaMeasureTiming = 'now' | 'after-render';
 
 export type BrnScrollAreaCommand<Part, Source> =
 	| { readonly type: 'measure'; readonly timing: BrnScrollAreaMeasureTiming }
+	| { readonly type: 'measure-drag'; readonly pointer: BrnScrollAreaPointer; readonly source: Source }
 	| { readonly type: 'probe-hover'; readonly viewport: Part }
 	| {
 			readonly type: 'await-animations';

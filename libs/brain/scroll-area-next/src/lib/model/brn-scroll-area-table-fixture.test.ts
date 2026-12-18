@@ -239,17 +239,20 @@ export const columns = {
 		pointer: pointer({ button: 1 }),
 		measurement: measurement(),
 	},
-	'thumb-moved': { type: 'thumb-moved', pointer: pointer(), measurement: measurement(), source: 'move' },
-	'thumb-moved/released': {
-		type: 'thumb-moved',
-		pointer: pointer({ buttons: 0 }),
+	'thumb-moved': { type: 'thumb-moved', pointer: pointer(), source: 'move' },
+	'thumb-moved/released': { type: 'thumb-moved', pointer: pointer({ buttons: 0 }), source: 'move' },
+	'thumb-moved/other-pointer': { type: 'thumb-moved', pointer: pointer({ pointerId: 2 }), source: 'move' },
+	'drag-measured': { type: 'drag-measured', pointer: pointer(), measurement: measurement(), source: 'move' },
+	'drag-measured/other-pointer': {
+		type: 'drag-measured',
+		pointer: pointer({ pointerId: 2 }),
 		measurement: measurement(),
 		source: 'move',
 	},
-	'thumb-moved/other-pointer': {
-		type: 'thumb-moved',
-		pointer: pointer({ pointerId: 2 }),
-		measurement: measurement(),
+	'drag-measured/no-viewport': {
+		type: 'drag-measured',
+		pointer: pointer(),
+		measurement: measurement(null),
 		source: 'move',
 	},
 	'capture-gained': { type: 'capture-gained', thumb: 'ty', pointerId: 1 },

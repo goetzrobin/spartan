@@ -68,13 +68,7 @@ export class BrnScrollAreaThumb implements OnInit {
 	}
 
 	protected _moved(event: PointerEvent): void {
-		if (untracked(() => this._root.machine()).kind !== 'dragging') return;
-		this._root.send({
-			type: 'thumb-moved',
-			pointer: brnScrollAreaPointerOf(event),
-			measurement: this._root.measure(),
-			source: event,
-		});
+		this._root.send({ type: 'thumb-moved', pointer: brnScrollAreaPointerOf(event), source: event });
 	}
 
 	protected _released(event: PointerEvent): void {

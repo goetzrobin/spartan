@@ -85,6 +85,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'thumb-moved': 'idle | {} | []',
 		'thumb-moved/released': 'idle | {} | []',
 		'thumb-moved/other-pointer': 'idle | {} | []',
+		'drag-measured': 'idle | {} | []',
+		'drag-measured/other-pointer': 'idle | {} | []',
+		'drag-measured/no-viewport': 'idle | {} | []',
 		'capture-gained': 'idle | {} | []',
 		'capture-gained/other-pointer': 'idle | {} | []',
 		'capture-gained/other-thumb': 'idle | {} | []',
@@ -167,6 +170,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'thumb-moved': 'idle/measured | {} | []',
 		'thumb-moved/released': 'idle/measured | {} | []',
 		'thumb-moved/other-pointer': 'idle/measured | {} | []',
+		'drag-measured': 'idle/measured | {} | []',
+		'drag-measured/other-pointer': 'idle/measured | {} | []',
+		'drag-measured/no-viewport': 'idle/measured | {} | []',
 		'capture-gained': 'idle/measured | {} | []',
 		'capture-gained/other-pointer': 'idle/measured | {} | []',
 		'capture-gained/other-thumb': 'idle/measured | {} | []',
@@ -249,6 +255,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'thumb-moved': 'idle/measured+user@pending | {} | []',
 		'thumb-moved/released': 'idle/measured+user@pending | {} | []',
 		'thumb-moved/other-pointer': 'idle/measured+user@pending | {} | []',
+		'drag-measured': 'idle/measured+user@pending | {} | []',
+		'drag-measured/other-pointer': 'idle/measured+user@pending | {} | []',
+		'drag-measured/no-viewport': 'idle/measured+user@pending | {} | []',
 		'capture-gained': 'idle/measured+user@pending | {} | []',
 		'capture-gained/other-pointer': 'idle/measured+user@pending | {} | []',
 		'capture-gained/other-thumb': 'idle/measured+user@pending | {} | []',
@@ -331,6 +340,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'thumb-moved': 'idle/measured^touch | {} | []',
 		'thumb-moved/released': 'idle/measured^touch | {} | []',
 		'thumb-moved/other-pointer': 'idle/measured^touch | {} | []',
+		'drag-measured': 'idle/measured^touch | {} | []',
+		'drag-measured/other-pointer': 'idle/measured^touch | {} | []',
+		'drag-measured/no-viewport': 'idle/measured^touch | {} | []',
 		'capture-gained': 'idle/measured^touch | {} | []',
 		'capture-gained/other-pointer': 'idle/measured^touch | {} | []',
 		'capture-gained/other-thumb': 'idle/measured^touch | {} | []',
@@ -411,10 +423,14 @@ const table: Record<Row, Record<ColumnName, string>> = {
 			'dragging/measured~snap*scrolling | {"pointerId":2,"orientation":"horizontal","startPointer":100,"startScroll":{"kind":"reported","scroll":0}} | [{"type":"capture-pointer","thumb":"tx","pointerId":2}]',
 		'thumb-pressed/secondary': 'dragging/measured~snap*scrolling | {} | []',
 		'thumb-moved':
-			'dragging/measured~snap*scrolling | {"activity":{"horizontal":{"kind":"still"},"vertical":{"kind":"scrolling","wait":{"kind":"scrolling","orientation":"vertical","timer":4}}},"timers":4} | [{"type":"scroll-viewport","viewport":"v","orientation":"vertical","to":900,"report":false},{"type":"prevent-default","source":"move"},{"type":"cancel-timer","wait":{"kind":"scrolling","orientation":"vertical","timer":3}},{"type":"start-timer","wait":{"kind":"scrolling","orientation":"vertical","timer":4},"delay":500}]',
+			'dragging/measured~snap*scrolling | {} | [{"type":"measure-drag","pointer":{"pointerId":1,"button":0,"buttons":1,"clientX":100,"clientY":160},"source":"move"}]',
 		'thumb-moved/released':
 			'idle/measured | {"activity":{"horizontal":{"kind":"still"},"vertical":{"kind":"still"}},"snap":{"kind":"kept"},"kind":"idle"} | [{"type":"set-snap","viewport":"v","value":"y mandatory"},{"type":"cancel-timer","wait":{"kind":"scrolling","orientation":"vertical","timer":3}}]',
 		'thumb-moved/other-pointer': 'dragging/measured~snap*scrolling | {} | []',
+		'drag-measured':
+			'dragging/measured~snap*scrolling | {"activity":{"horizontal":{"kind":"still"},"vertical":{"kind":"scrolling","wait":{"kind":"scrolling","orientation":"vertical","timer":4}}},"timers":4} | [{"type":"scroll-viewport","viewport":"v","orientation":"vertical","to":900,"report":false},{"type":"prevent-default","source":"move"},{"type":"cancel-timer","wait":{"kind":"scrolling","orientation":"vertical","timer":3}},{"type":"start-timer","wait":{"kind":"scrolling","orientation":"vertical","timer":4},"delay":500}]',
+		'drag-measured/other-pointer': 'dragging/measured~snap*scrolling | {} | []',
+		'drag-measured/no-viewport': 'dragging/measured~snap*scrolling | {} | []',
 		'capture-gained': 'dragging/measured~snap*scrolling!held | {"capture":{"kind":"held"}} | []',
 		'capture-gained/other-pointer': 'dragging/measured~snap*scrolling | {} | []',
 		'capture-gained/other-thumb': 'dragging/measured~snap*scrolling | {} | []',
@@ -499,10 +515,14 @@ const table: Record<Row, Record<ColumnName, string>> = {
 			'dragging/measured~snap | {"pointerId":2,"orientation":"horizontal","startPointer":100,"startScroll":{"kind":"reported","scroll":0}} | [{"type":"capture-pointer","thumb":"tx","pointerId":2}]',
 		'thumb-pressed/secondary': 'dragging/measured~snap?awaiting | {} | []',
 		'thumb-moved':
-			'dragging/measured~snap*scrolling?awaiting | {"activity":{"horizontal":{"kind":"still"},"vertical":{"kind":"scrolling","wait":{"kind":"scrolling","orientation":"vertical","timer":1}}},"timers":1} | [{"type":"scroll-viewport","viewport":"v","orientation":"vertical","to":0,"report":false},{"type":"prevent-default","source":"move"},{"type":"start-timer","wait":{"kind":"scrolling","orientation":"vertical","timer":1},"delay":500}]',
+			'dragging/measured~snap?awaiting | {} | [{"type":"measure-drag","pointer":{"pointerId":1,"button":0,"buttons":1,"clientX":100,"clientY":160},"source":"move"}]',
 		'thumb-moved/released':
 			'idle/measured | {"snap":{"kind":"kept"},"kind":"idle"} | [{"type":"set-snap","viewport":"v","value":"y mandatory"}]',
 		'thumb-moved/other-pointer': 'dragging/measured~snap?awaiting | {} | []',
+		'drag-measured':
+			'dragging/measured~snap*scrolling?awaiting | {"activity":{"horizontal":{"kind":"still"},"vertical":{"kind":"scrolling","wait":{"kind":"scrolling","orientation":"vertical","timer":1}}},"timers":1} | [{"type":"scroll-viewport","viewport":"v","orientation":"vertical","to":0,"report":false},{"type":"prevent-default","source":"move"},{"type":"start-timer","wait":{"kind":"scrolling","orientation":"vertical","timer":1},"delay":500}]',
+		'drag-measured/other-pointer': 'dragging/measured~snap?awaiting | {} | []',
+		'drag-measured/no-viewport': 'dragging/measured~snap?awaiting | {} | []',
 		'capture-gained': 'dragging/measured~snap?awaiting!held | {"capture":{"kind":"held"}} | []',
 		'capture-gained/other-pointer': 'dragging/measured~snap?awaiting | {} | []',
 		'capture-gained/other-thumb': 'dragging/measured~snap?awaiting | {} | []',
@@ -585,10 +605,14 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'thumb-pressed': 'dragging/measured~snap!held | {} | []',
 		'thumb-pressed/secondary': 'dragging/measured~snap!held | {} | []',
 		'thumb-moved':
-			'dragging/measured~snap*scrolling!held | {"activity":{"horizontal":{"kind":"still"},"vertical":{"kind":"scrolling","wait":{"kind":"scrolling","orientation":"vertical","timer":1}}},"timers":1} | [{"type":"scroll-viewport","viewport":"v","orientation":"vertical","to":900,"report":false},{"type":"prevent-default","source":"move"},{"type":"start-timer","wait":{"kind":"scrolling","orientation":"vertical","timer":1},"delay":500}]',
+			'dragging/measured~snap!held | {} | [{"type":"measure-drag","pointer":{"pointerId":1,"button":0,"buttons":1,"clientX":100,"clientY":160},"source":"move"}]',
 		'thumb-moved/released':
 			'idle/measured | {"snap":{"kind":"kept"},"kind":"idle"} | [{"type":"set-snap","viewport":"v","value":"y mandatory"},{"type":"release-pointer","thumb":"ty","pointerId":1}]',
 		'thumb-moved/other-pointer': 'dragging/measured~snap!held | {} | []',
+		'drag-measured':
+			'dragging/measured~snap*scrolling!held | {"activity":{"horizontal":{"kind":"still"},"vertical":{"kind":"scrolling","wait":{"kind":"scrolling","orientation":"vertical","timer":1}}},"timers":1} | [{"type":"scroll-viewport","viewport":"v","orientation":"vertical","to":900,"report":false},{"type":"prevent-default","source":"move"},{"type":"start-timer","wait":{"kind":"scrolling","orientation":"vertical","timer":1},"delay":500}]',
+		'drag-measured/other-pointer': 'dragging/measured~snap!held | {} | []',
+		'drag-measured/no-viewport': 'dragging/measured~snap!held | {} | []',
 		'capture-gained': 'dragging/measured~snap!held | {} | []',
 		'capture-gained/other-pointer': 'dragging/measured~snap!held | {} | []',
 		'capture-gained/other-thumb': 'dragging/measured~snap!held | {} | []',
@@ -671,10 +695,14 @@ const table: Record<Row, Record<ColumnName, string>> = {
 			'dragging/measured~snap | {"pointerId":2,"orientation":"horizontal","startPointer":100,"startScroll":{"kind":"reported","scroll":0},"capture":{"kind":"requested"}} | [{"type":"capture-pointer","thumb":"tx","pointerId":2}]',
 		'thumb-pressed/secondary': 'dragging/measured~snap!lost | {} | []',
 		'thumb-moved':
-			'dragging/measured~snap*scrolling!lost | {"activity":{"horizontal":{"kind":"still"},"vertical":{"kind":"scrolling","wait":{"kind":"scrolling","orientation":"vertical","timer":1}}},"timers":1} | [{"type":"scroll-viewport","viewport":"v","orientation":"vertical","to":900,"report":false},{"type":"prevent-default","source":"move"},{"type":"start-timer","wait":{"kind":"scrolling","orientation":"vertical","timer":1},"delay":500}]',
+			'dragging/measured~snap!lost | {} | [{"type":"measure-drag","pointer":{"pointerId":1,"button":0,"buttons":1,"clientX":100,"clientY":160},"source":"move"}]',
 		'thumb-moved/released':
 			'idle/measured | {"snap":{"kind":"kept"},"kind":"idle"} | [{"type":"set-snap","viewport":"v","value":"y mandatory"}]',
 		'thumb-moved/other-pointer': 'dragging/measured~snap!lost | {} | []',
+		'drag-measured':
+			'dragging/measured~snap*scrolling!lost | {"activity":{"horizontal":{"kind":"still"},"vertical":{"kind":"scrolling","wait":{"kind":"scrolling","orientation":"vertical","timer":1}}},"timers":1} | [{"type":"scroll-viewport","viewport":"v","orientation":"vertical","to":900,"report":false},{"type":"prevent-default","source":"move"},{"type":"start-timer","wait":{"kind":"scrolling","orientation":"vertical","timer":1},"delay":500}]',
+		'drag-measured/other-pointer': 'dragging/measured~snap!lost | {} | []',
+		'drag-measured/no-viewport': 'dragging/measured~snap!lost | {} | []',
 		'capture-gained': 'dragging/measured~snap!held | {"capture":{"kind":"held"}} | []',
 		'capture-gained/other-pointer': 'dragging/measured~snap!lost | {} | []',
 		'capture-gained/other-thumb': 'dragging/measured~snap!lost | {} | []',
@@ -757,9 +785,13 @@ const table: Record<Row, Record<ColumnName, string>> = {
 			'dragging/measured^touch~snap | {"snap":{"kind":"suspended","saved":"y mandatory"},"pointerId":2,"orientation":"horizontal","startPointer":100,"startScroll":{"kind":"reported","scroll":0},"capture":{"kind":"requested"}} | [{"type":"set-snap","viewport":"v","value":"none"},{"type":"capture-pointer","thumb":"tx","pointerId":2}]',
 		'thumb-pressed/secondary': 'dragging/measured^touch!none | {} | []',
 		'thumb-moved':
-			'dragging/measured^touch*scrolling!none | {"activity":{"horizontal":{"kind":"still"},"vertical":{"kind":"scrolling","wait":{"kind":"scrolling","orientation":"vertical","timer":1}}},"timers":1} | [{"type":"scroll-viewport","viewport":"v","orientation":"vertical","to":900,"report":false},{"type":"prevent-default","source":"move"},{"type":"start-timer","wait":{"kind":"scrolling","orientation":"vertical","timer":1},"delay":500}]',
+			'dragging/measured^touch!none | {} | [{"type":"measure-drag","pointer":{"pointerId":1,"button":0,"buttons":1,"clientX":100,"clientY":160},"source":"move"}]',
 		'thumb-moved/released': 'idle/measured^touch | {"kind":"idle"} | []',
 		'thumb-moved/other-pointer': 'dragging/measured^touch!none | {} | []',
+		'drag-measured':
+			'dragging/measured^touch*scrolling!none | {"activity":{"horizontal":{"kind":"still"},"vertical":{"kind":"scrolling","wait":{"kind":"scrolling","orientation":"vertical","timer":1}}},"timers":1} | [{"type":"scroll-viewport","viewport":"v","orientation":"vertical","to":900,"report":false},{"type":"prevent-default","source":"move"},{"type":"start-timer","wait":{"kind":"scrolling","orientation":"vertical","timer":1},"delay":500}]',
+		'drag-measured/other-pointer': 'dragging/measured^touch!none | {} | []',
+		'drag-measured/no-viewport': 'dragging/measured^touch!none | {} | []',
 		'capture-gained': 'dragging/measured^touch!held | {"capture":{"kind":"held"}} | []',
 		'capture-gained/other-pointer': 'dragging/measured^touch!none | {} | []',
 		'capture-gained/other-thumb': 'dragging/measured^touch!none | {} | []',
@@ -827,6 +859,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'thumb-moved': 'destroyed | {} | []',
 		'thumb-moved/released': 'destroyed | {} | []',
 		'thumb-moved/other-pointer': 'destroyed | {} | []',
+		'drag-measured': 'destroyed | {} | []',
+		'drag-measured/other-pointer': 'destroyed | {} | []',
+		'drag-measured/no-viewport': 'destroyed | {} | []',
 		'capture-gained': 'destroyed | {} | []',
 		'capture-gained/other-pointer': 'destroyed | {} | []',
 		'capture-gained/other-thumb': 'destroyed | {} | []',
@@ -1002,7 +1037,7 @@ describe('scroll area model', () => {
 		]);
 		const released = nextBrnScrollAreaState(
 			dragging,
-			{ type: 'thumb-moved', pointer: pointer({ buttons: 0 }), measurement: measurement(), source: 'move' },
+			{ type: 'thumb-moved', pointer: pointer({ buttons: 0 }), source: 'move' },
 			context,
 		);
 		expect(rowOf(released.state)).toBe('idle/measured');
@@ -1037,7 +1072,7 @@ describe('scroll area model', () => {
 		]);
 		const moved = nextBrnScrollAreaState(
 			pressed,
-			{ type: 'thumb-moved', pointer: pointer(), measurement: measurement(), source: 'move' },
+			{ type: 'drag-measured', pointer: pointer(), measurement: measurement(), source: 'move' },
 			context,
 		);
 		expect(moved.commands[0]).toEqual({
