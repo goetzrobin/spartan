@@ -18,7 +18,13 @@ import {
 	type BrnFormControlRef,
 	type BrnFormControlSettle,
 } from '@spartan-ng/brain/form-control-next';
-import { BRN_INPUT_OTP_ANDROID, brnInputOtpFormOf, brnInputOtpSubmit, brnInputOtpWarn } from './brn-input-otp-dom';
+import {
+	BRN_INPUT_OTP_ANDROID,
+	brnInputOtpFormOf,
+	brnInputOtpSubmit,
+	brnInputOtpWarn,
+	brnInputOtpWatchRelease,
+} from './brn-input-otp-dom';
 import {
 	BRN_INPUT_OTP,
 	type BrnInputOtpProgramCommand,
@@ -154,6 +160,10 @@ export class BrnInputOtpProgram implements BrnFormControlGovernor<string>, BrnFo
 			}
 			case 'warn': {
 				brnInputOtpWarn(command.warning, command.length, command.count);
+				return;
+			}
+			case 'watch-release': {
+				brnInputOtpWatchRelease(this._document, (type) => this._program.send({ type }));
 				return;
 			}
 			case 'await-render': {

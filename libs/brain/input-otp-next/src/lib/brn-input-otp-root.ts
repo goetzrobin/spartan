@@ -98,8 +98,6 @@ function parseValue(raw: unknown): string {
 		'(mouseenter)': '_program.send({ type: "pointer-entered" })',
 		'(mouseleave)': '_program.send({ type: "pointer-left" })',
 		'(pointerdown)': '_program.send({ type: "pointer-pressed" })',
-		'(pointerup)': '_program.send({ type: "pointer-released" })',
-		'(pointercancel)': '_program.send({ type: "pointer-cancelled" })',
 	},
 })
 export class BrnInputOtpRoot implements BrnInputOtpRef, OnChanges {

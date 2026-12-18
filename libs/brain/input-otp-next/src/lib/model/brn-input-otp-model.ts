@@ -115,6 +115,7 @@ export type BrnInputOtpCommand<Slot, Cause> =
 	| { readonly type: 'emit-complete'; readonly value: string; readonly reason: BrnInputOtpEntryReason }
 	| { readonly type: 'submit-form' }
 	| { readonly type: 'await-render' }
+	| { readonly type: 'watch-release' }
 	| { readonly type: 'report-focus-lost' }
 	| { readonly type: 'warn'; readonly warning: BrnInputOtpWarning; readonly length: number; readonly count: number };
 

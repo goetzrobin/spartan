@@ -245,7 +245,8 @@ function live<Slot, Cause>(
 			return flagged(state, 'hovered', false);
 		}
 		case 'pointer-pressed': {
-			return flagged(state, 'pressed', !context.disabled);
+			if (context.disabled || state.pressed) return brnInputOtpStay(state);
+			return moved({ ...state, pressed: true }, [{ type: 'watch-release' }]);
 		}
 		case 'pointer-released':
 		case 'pointer-cancelled': {
