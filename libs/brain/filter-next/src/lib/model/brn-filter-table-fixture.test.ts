@@ -5,6 +5,7 @@ import {
 	type BrnFilterContext,
 	type BrnFilterEntry,
 	type BrnFilterEvent,
+	type BrnFilterHighlight,
 	type BrnFilterKeyPress,
 	type BrnFilterKeyResult,
 	type BrnFilterState,
@@ -53,6 +54,7 @@ export function after(state: State, events: readonly Event[], context: BrnFilter
 }
 
 const listed = after(brnInitialFilterState<Key>('a'), [
+	{ type: 'group-registered', group: { key: 'fruit', parent: null } },
 	{ type: 'item-registered', entry: entry('a', 'Apple') },
 	{ type: 'item-registered', entry: entry('b', 'Banana') },
 	{ type: 'item-registered', entry: entry('c', 'Cherry') },
@@ -90,8 +92,10 @@ export const columns = {
 	'item-removed/unknown': sent({ type: 'item-removed', key: 'z' }),
 	'items-ordered': sent({ type: 'items-ordered', keys: ['c', 'b', 'a'] }),
 	'items-input-changed': sent({ type: 'items-input-changed', entries: [entry('x', 'Papaya')], groups: [] }),
-	'group-registered': sent({ type: 'group-registered', group: { key: 'fruit', parent: null } }),
+	'group-registered': sent({ type: 'group-registered', group: { key: 'nuts', parent: 'fruit' } }),
+	'group-registered/known': sent({ type: 'group-registered', group: { key: 'fruit', parent: null } }),
 	'group-removed': sent({ type: 'group-removed', key: 'fruit' }),
+	'group-removed/unknown': sent({ type: 'group-removed', key: 'nuts' }),
 	'inputs-changed': sent({ type: 'inputs-changed' }),
 	'inputs-changed/filter-off': sent({ type: 'inputs-changed' }, { matching: { kind: 'off' } }),
 	'inputs-changed/auto-always': sent({ type: 'inputs-changed' }, { autoHighlight: 'always' }),
@@ -145,11 +149,24 @@ export const columns = {
 
 export type ColumnName = keyof typeof columns;
 
-function listOf(state: Exclude<State, { kind: 'destroyed' }>, highlighted: Key | null): string {
+function shown(key: Key, highlight: BrnFilterHighlight<Key>): string {
+	if (highlight.kind === 'none' || highlight.key !== key) return key;
+	return `${key}*@${highlight.index}/${highlight.reason}`;
+}
+
+function listOf(state: Exclude<State, { kind: 'destroyed' }>, highlight: BrnFilterHighlight<Key>): string {
 	const visible = brnFilterVisibleKeys(state, null);
-	const shown = visible.map((key) => (key === highlighted ? `${key}*` : key));
 	const out = state.entries.filter((item) => !visible.includes(item.key)).map((item) => `~${item.key}`);
-	return `"${state.value}" [${[...shown, ...out].join(' ')}]`;
+	const groups = state.groups.map((group) => (group.parent === null ? group.key : `${group.parent}>${group.key}`));
+	const stray = highlight.kind === 'item' && !visible.includes(highlight.key) ? [`stray=${highlight.key}`] : [];
+	return [
+		`"${state.value}"`,
+		`[${[...visible.map((key) => shown(key, highlight)), ...out].join(' ')}]`,
+		state.result.kind,
+		`was=${state.filteredQuery === null ? 'never' : `"${state.filteredQuery}"`}`,
+		`groups=[${groups.join(' ')}]`,
+		...stray,
+	].join(' ');
 }
 
 export function describeState(state: State): string {
@@ -158,21 +175,19 @@ export function describeState(state: State): string {
 			return 'destroyed';
 		}
 		case 'closed': {
-			return `closed ${listOf(state, null)}`;
+			return `closed ${listOf(state, { kind: 'none' })}`;
 		}
 		case 'closing': {
-			const key = state.highlight.kind === 'item' ? state.highlight.key : null;
-			return `closing ${listOf(state, key)} held="${state.held}"`;
+			return `closing ${listOf(state, state.highlight)} held="${state.held}"`;
 		}
 		case 'open': {
-			const key = state.highlight.kind === 'item' ? state.highlight.key : null;
 			const flags = [
 				state.modality,
 				...(state.inputFocusVisible ? ['ring'] : []),
 				...(state.composing ? ['composing'] : []),
 				...(state.anchor.kind === 'none' ? [] : [`anchor=${state.anchor.kind}`]),
 			];
-			return `open ${listOf(state, key)} ${flags.join(' ')}`;
+			return `open ${listOf(state, state.highlight)} ${flags.join(' ')}`;
 		}
 	}
 }
@@ -216,7 +231,8 @@ export function outcomeOf(row: Row, column: ColumnName): string {
 	const start = starts[row];
 	const { event, context } = columns[column];
 	const step = nextBrnFilterState(start, event, { ...CONTEXT, ...context });
-	const same = JSON.stringify(step.state) === JSON.stringify(start);
+	const same =
+		JSON.stringify(step.state) === JSON.stringify(start) && describeState(step.state) === describeState(start);
 	const commands = step.commands.map(describeCommand).join(', ') || '-';
 	return `${same ? 'same' : describeState(step.state)} | ${describeResult(step.result)} | ${commands}`;
 }
