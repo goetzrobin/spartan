@@ -320,6 +320,7 @@ describe('BrnSlider (ng-primitives range slider)', () => {
 
 	it('range: should prevent mousedown default to preserve thumb focus after track click [ngsld-53]', async () => {
 		await range();
+		pointer('pointerdown', byTestId('control'), x(30));
 		const event = new MouseEvent('mousedown', { bubbles: true, cancelable: true, button: 0 });
 		byTestId('control').dispatchEvent(event);
 		expect(event.defaultPrevented).toBe(true);

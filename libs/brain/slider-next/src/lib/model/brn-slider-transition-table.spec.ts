@@ -23,6 +23,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'control-pressed':
 			'live/pressed/asking | accepted | [{"type":"focus-thumb","index":1,"visible":false},{"type":"ask-change","cause":"down","ask":1,"value":[20,50],"thumbIndex":1,"swapped":false,"reason":"track-press"},{"type":"capture-pointer","pointerId":2},{"type":"watch-pointer","pointerId":2}]',
 		'pointer-moved': 'live | ignored | []',
+		'control-mouse-pressed': 'live | ignored | []',
+		'control-mouse-pressed/secondary': 'live | ignored | []',
 		'pointer-released': 'live | ignored | []',
 		'pointer-cancelled': 'live | ignored | []',
 		'thumb-key-pressed':
@@ -54,6 +56,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'control-pressed':
 			'live/pressed/asking | accepted | [{"type":"focus-thumb","index":1,"visible":false},{"type":"ask-change","cause":"down","ask":2,"value":[20,50],"thumbIndex":1,"swapped":false,"reason":"track-press"},{"type":"capture-pointer","pointerId":2},{"type":"watch-pointer","pointerId":2}]',
 		'pointer-moved': 'live/asking | ignored | []',
+		'control-mouse-pressed': 'live/asking | ignored | []',
+		'control-mouse-pressed/secondary': 'live/asking | ignored | []',
 		'pointer-released': 'live/asking | ignored | []',
 		'pointer-cancelled': 'live/asking | ignored | []',
 		'thumb-key-pressed':
@@ -87,6 +91,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 			'live/pressed/asking | accepted | [{"type":"commit-change","value":[30,60],"cause":"down","reason":"drag"},{"type":"release-pointer","pointerId":1},{"type":"focus-thumb","index":1,"visible":false},{"type":"ask-change","cause":"down","ask":1,"value":[20,50],"thumbIndex":1,"swapped":false,"reason":"track-press"},{"type":"capture-pointer","pointerId":2},{"type":"watch-pointer","pointerId":2}]',
 		'pointer-moved':
 			'live/pressed/asking | accepted | [{"type":"ask-change","cause":"move","ask":1,"value":[40,60],"thumbIndex":0,"swapped":false,"reason":"drag"}]',
+		'control-mouse-pressed': 'live/pressed | accepted | [{"type":"prevent-default","cause":"mouse"}]',
+		'control-mouse-pressed/secondary': 'live/pressed | ignored | []',
 		'pointer-released':
 			'live | accepted | [{"type":"commit-change","value":[30,60],"cause":"up","reason":"drag"},{"type":"release-pointer","pointerId":1}]',
 		'pointer-cancelled':
@@ -119,6 +125,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'control-resized': 'destroyed | ignored | []',
 		'control-pressed': 'destroyed | ignored | []',
 		'pointer-moved': 'destroyed | ignored | []',
+		'control-mouse-pressed': 'destroyed | ignored | []',
+		'control-mouse-pressed/secondary': 'destroyed | ignored | []',
 		'pointer-released': 'destroyed | ignored | []',
 		'pointer-cancelled': 'destroyed | ignored | []',
 		'thumb-key-pressed': 'destroyed | ignored | []',

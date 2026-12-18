@@ -743,7 +743,8 @@ A family (`it.each`, `describe.each`) is one line. The Base UI keyboard tests ru
 5. `ngsld-52` **range: should use touch focus origin when track is tapped** (browser; missing feature)
    missing feature. No focus origin: slider-next has no `@angular/cdk` FocusMonitor; a press focuses the thumb without focus-visible for every pointer type. Base UI has no focus origin either.
 6. `ngsld-53` **range: should prevent mousedown default to preserve thumb focus after track click** (browser; covered)
-   ngp range.
+   ngp range. The port presses the track before the `mousedown`, as a real click does: ours prevents it only after a press the
+   slider took (ng-sld-13); ng-primitives prevents every primary `mousedown`.
 7. `ngsld-54` **should respect step value when setting low value via pointer** (browser; covered)
    ngp range.
 8. `ngsld-55` **should respect step value when setting high value via pointer** (browser; covered)
@@ -958,7 +959,7 @@ We have no `dragStart` or `dragEnd` outputs.
 11. `ngsld-138` **should allow arrow key interaction after clicking the track** (browser; covered)
     ngp.
 12. `ngsld-139` **should prevent mousedown default to preserve thumb focus after track click** (browser; covered)
-    ngp.
+    ngp. The port presses the track first, see ngsld-53.
 13. `ngsld-140` **should not focus the thumb when clicking the track while disabled** (browser; covered)
     ngp.
 14. `ngsld-141` **should respect step value when setting value via pointer** (browser; covered)
@@ -1091,6 +1092,8 @@ We have no `dragStart` or `dragEnd` outputs.
     open. A 1.x feature Base UI does not have (migration slider-1x:ticks). Owner decides.
 12. `ng-sld-12` **a second press during a drag commits the first drag and releases its pointer** (browser; covered)
     commit. Base UI starts the new press over the old one; ours ends the old gesture first, as `pointercancel` does.
+13. `ng-sld-13` **prevents the mousedown default only after a press the slider takes** (browser; covered)
+    commit. The control keeps the focus on the thumb by preventing `mousedown`, but only while the model holds a press.
 
 ## 1.x
 

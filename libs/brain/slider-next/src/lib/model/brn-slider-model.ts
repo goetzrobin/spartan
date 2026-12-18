@@ -92,6 +92,7 @@ export type BrnSliderEvent<Cause> =
 			readonly point: BrnPx;
 			readonly edges: BrnSliderEdges;
 	  }
+	| { readonly type: 'control-mouse-pressed'; readonly cause: Cause; readonly button: number }
 	| { readonly type: 'pointer-released'; readonly cause: Cause; readonly pointerId: number }
 	| { readonly type: 'pointer-cancelled'; readonly cause: Cause; readonly pointerId: number }
 	| {

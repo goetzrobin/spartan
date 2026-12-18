@@ -203,3 +203,8 @@ export function brnSliderDisabled<Cause>(state: Live, disabled: boolean): BrnSli
 		result: BRN_SLIDER_ACCEPTED,
 	};
 }
+
+export function brnSliderMousePressed<Cause>(state: Live, cause: Cause, button: number): BrnSliderStep<Cause> {
+	if (state.gesture.kind === 'idle' || button !== PRIMARY_BUTTON) return brnSliderIgnored(state);
+	return { state, commands: [{ type: 'prevent-default', cause }], result: BRN_SLIDER_ACCEPTED };
+}

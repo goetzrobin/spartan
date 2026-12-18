@@ -14,6 +14,7 @@ import {
 } from './brn-slider-numbers';
 import {
 	brnSliderDisabled,
+	brnSliderMousePressed,
 	brnSliderMoved,
 	brnSliderPointerSettled,
 	brnSliderPressed,
@@ -164,6 +165,9 @@ function live<Cause>(state: Live, event: BrnSliderEvent<Cause>, context: BrnSlid
 		}
 		case 'control-pressed': {
 			return brnSliderPressed(state, event, context);
+		}
+		case 'control-mouse-pressed': {
+			return brnSliderMousePressed(state, event.cause, event.button);
 		}
 		case 'pointer-moved': {
 			return brnSliderMoved(state, event, context);

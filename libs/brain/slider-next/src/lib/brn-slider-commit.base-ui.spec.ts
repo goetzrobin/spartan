@@ -366,6 +366,22 @@ describe('BrnSliderRoot commits (Base UI)', () => {
 			expect(host.commits).toEqual([40, 60]);
 		});
 
+		it('prevents the mousedown default only after a press the slider takes [ng-sld-13]', async () => {
+			const { host, update } = await renderSlider((h) => h.defaultValue.set(20));
+			const control = byTestId('control');
+			const mouse = (at: number) =>
+				control.dispatchEvent(
+					new MouseEvent('mousedown', { bubbles: true, cancelable: true, button: 0, clientX: x(at).x }),
+				);
+			pointer('pointerdown', control, x(40));
+			expect(mouse(40)).toBe(false);
+			pointer('pointerup', control, x(40), { buttons: 0 });
+			host.disabled.set(true);
+			await update();
+			pointer('pointerdown', control, x(60));
+			expect(mouse(60)).toBe(true);
+		});
+
 		it('provides the change reason for input events [sld-92]', async () => {
 			const { host } = await renderSlider((h) => h.defaultValue.set(30));
 			const slider = inputs()[0] as HTMLInputElement;

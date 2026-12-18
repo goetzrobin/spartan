@@ -103,6 +103,8 @@ export const BRN_SLIDER_TABLE_COLUMNS = {
 		focusedThumb: null,
 	},
 	'pointer-moved': { type: 'pointer-moved', cause: 'move', pointerId: 1, buttons: 1, point: px(40), edges },
+	'control-mouse-pressed': { type: 'control-mouse-pressed', cause: 'mouse', button: 0 },
+	'control-mouse-pressed/secondary': { type: 'control-mouse-pressed', cause: 'mouse', button: 2 },
 	'pointer-released': { type: 'pointer-released', cause: 'up', pointerId: 1 },
 	'pointer-cancelled': { type: 'pointer-cancelled', cause: 'cancel', pointerId: 1 },
 	'thumb-key-pressed': {

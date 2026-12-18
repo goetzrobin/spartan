@@ -63,7 +63,7 @@ export class BrnSliderControl {
 	}
 
 	protected _mousePressed(event: MouseEvent): void {
-		if (event.button === 0) event.preventDefault();
+		this._slider.send({ type: 'control-mouse-pressed', cause: event, button: event.button });
 	}
 
 	private _observe(): void {
