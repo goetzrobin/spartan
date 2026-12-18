@@ -234,10 +234,6 @@ test.describe('select-next scroll arrows', () => {
 	});
 
 	test('the arrows stay at the edges of the popup while the list scrolls', async ({ page }) => {
-		test.fail(
-			true,
-			'known: brnSelectPopup is the scroller and brain positions the arrows absolutely inside it, and shadcn makes the popup `relative`, so the arrows scroll away with the items',
-		);
 		const list = page.locator('#zone-list');
 		await hoverScrollDown(page);
 		const listBox = await list.boundingBox();
