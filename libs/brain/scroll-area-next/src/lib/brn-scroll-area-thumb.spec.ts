@@ -42,9 +42,7 @@ function captureMock(thumb: HTMLElement) {
 	});
 	return {
 		dropCapture: () => {
-			const pointerId = captured ?? 1;
 			captured = null;
-			thumb.dispatchEvent(new PointerEvent('lostpointercapture', { pointerId }));
 		},
 	};
 }

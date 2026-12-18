@@ -106,11 +106,6 @@ export function brnRunScrollAreaCommand(command: BrnScrollAreaEffect, target: Br
 		}
 		case 'capture-pointer': {
 			capture(command.thumb, command.pointerId);
-			target.send({
-				type: 'capture-changed',
-				pointerId: command.pointerId,
-				captured: command.thumb.hasPointerCapture(command.pointerId),
-			});
 			return;
 		}
 		case 'release-pointer': {

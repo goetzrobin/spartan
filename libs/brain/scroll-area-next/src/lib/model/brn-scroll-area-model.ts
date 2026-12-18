@@ -100,7 +100,6 @@ export interface BrnScrollAreaDrag {
 	readonly orientation: BrnOrientation;
 	readonly startPointer: BrnPx;
 	readonly startScroll: BrnPx;
-	readonly captured: boolean;
 }
 
 export type BrnScrollAreaPhase = { readonly kind: 'idle' } | ({ readonly kind: 'dragging' } & BrnScrollAreaDrag);
@@ -186,7 +185,6 @@ export type BrnScrollAreaEvent<Part, Source> =
 			readonly scrollbar: Part;
 	  }
 	| { readonly type: 'thumb-detached'; readonly part: Part }
-	| { readonly type: 'capture-changed'; readonly pointerId: number; readonly captured: boolean }
 	| { readonly type: 'animations-settled'; readonly viewport: Part }
 	| { readonly type: 'threshold-changed' }
 	| { readonly type: 'measured'; readonly measurement: BrnScrollAreaMeasurement }
@@ -206,12 +204,14 @@ export type BrnScrollAreaEvent<Part, Source> =
 			readonly orientation: BrnOrientation;
 			readonly pointer: BrnScrollAreaPointer;
 			readonly onThumb: boolean;
+			readonly holdsCapture: boolean;
 			readonly measurement: BrnScrollAreaMeasurement;
 	  }
 	| {
 			readonly type: 'thumb-pressed';
 			readonly orientation: BrnOrientation;
 			readonly pointer: BrnScrollAreaPointer;
+			readonly holdsCapture: boolean;
 			readonly measurement: BrnScrollAreaMeasurement;
 	  }
 	| {

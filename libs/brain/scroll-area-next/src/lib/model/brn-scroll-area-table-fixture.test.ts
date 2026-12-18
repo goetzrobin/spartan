@@ -98,7 +98,6 @@ export const starts = {
 		orientation: 'vertical',
 		startPointer: brnPx(0),
 		startScroll: brnPx(100),
-		captured: true,
 		snap: { kind: 'suspended', saved: 'y mandatory' },
 		activity: { horizontal: { kind: 'still' }, vertical: { kind: 'scrolling', timer: 3 } },
 		timers: 3,
@@ -128,9 +127,6 @@ export const columns = {
 	'thumb-attached': { type: 'thumb-attached', orientation: 'vertical', part: 'tz', scrollbar: 'sy' },
 	'thumb-detached': { type: 'thumb-detached', part: 'ty' },
 	'thumb-detached/unknown': { type: 'thumb-detached', part: 'zz' },
-	'capture-changed/lost': { type: 'capture-changed', pointerId: 1, captured: false },
-	'capture-changed/taken': { type: 'capture-changed', pointerId: 1, captured: true },
-	'capture-changed/other-pointer': { type: 'capture-changed', pointerId: 2, captured: false },
 	'animations-settled': { type: 'animations-settled', viewport: 'v' },
 	'animations-settled/stale': { type: 'animations-settled', viewport: 'w' },
 	'threshold-changed': { type: 'threshold-changed' },
@@ -155,6 +151,7 @@ export const columns = {
 		orientation: 'vertical',
 		pointer: pointer(),
 		onThumb: false,
+		holdsCapture: false,
 		measurement: measurement(),
 	},
 	'track-pressed/secondary': {
@@ -162,6 +159,7 @@ export const columns = {
 		orientation: 'vertical',
 		pointer: pointer({ button: 2 }),
 		onThumb: false,
+		holdsCapture: false,
 		measurement: measurement(),
 	},
 	'track-pressed/on-thumb': {
@@ -169,6 +167,7 @@ export const columns = {
 		orientation: 'vertical',
 		pointer: pointer(),
 		onThumb: true,
+		holdsCapture: false,
 		measurement: measurement(),
 	},
 	'track-pressed/no-thumb': {
@@ -176,6 +175,7 @@ export const columns = {
 		orientation: 'vertical',
 		pointer: pointer(),
 		onThumb: false,
+		holdsCapture: false,
 		measurement: measurement(viewport(), { ...AXIS, thumb: null }),
 	},
 	'track-pressed/full-track': {
@@ -183,31 +183,36 @@ export const columns = {
 		orientation: 'vertical',
 		pointer: pointer(),
 		onThumb: false,
+		holdsCapture: false,
 		measurement: measurement(viewport(), { ...AXIS, thumb: { size: brnPx(200), margin: brnPx(0) } }),
 	},
-	'track-pressed/second-pointer': {
+	'track-pressed/held-capture': {
 		type: 'track-pressed',
 		orientation: 'vertical',
 		pointer: pointer({ pointerId: 2 }),
 		onThumb: false,
+		holdsCapture: true,
 		measurement: measurement(),
 	},
 	'thumb-pressed': {
 		type: 'thumb-pressed',
 		orientation: 'horizontal',
 		pointer: pointer({ pointerId: 2 }),
+		holdsCapture: false,
 		measurement: measurement(),
 	},
 	'thumb-pressed/secondary': {
 		type: 'thumb-pressed',
 		orientation: 'horizontal',
 		pointer: pointer({ button: 1 }),
+		holdsCapture: false,
 		measurement: measurement(),
 	},
-	'thumb-pressed/second-pointer': {
+	'thumb-pressed/held-capture': {
 		type: 'thumb-pressed',
 		orientation: 'horizontal',
 		pointer: pointer({ pointerId: 2 }),
+		holdsCapture: true,
 		measurement: measurement(),
 	},
 	'thumb-moved': { type: 'thumb-moved', pointer: pointer(), measurement: measurement(), source: 'move' },

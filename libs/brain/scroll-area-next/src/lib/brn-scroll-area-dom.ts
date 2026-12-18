@@ -164,3 +164,9 @@ export function brnObserveScrollAreaResize(
 		observer.disconnect();
 	});
 }
+
+export function brnScrollAreaHoldsCapture(state: BrnScrollAreaMachine): boolean {
+	if (state.kind !== 'dragging') return false;
+	const thumb = state.parts.thumbs[state.orientation]?.part ?? null;
+	return thumb?.hasPointerCapture(state.pointerId) === true;
+}

@@ -7,7 +7,6 @@ import {
 } from './brn-scroll-area-activity';
 import { brnScrollAreaMeasured, brnScrollAreaSameHidden } from './brn-scroll-area-geometry';
 import {
-	brnScrollAreaCaptureChanged,
 	brnScrollAreaPressed,
 	brnScrollAreaReleased,
 	brnScrollAreaThumbMoved,
@@ -84,9 +83,6 @@ function live<Part, Source>(
 		case 'thumb-detached': {
 			return brnScrollAreaThumbDetached(state, event.part);
 		}
-		case 'capture-changed': {
-			return brnScrollAreaCaptureChanged(state, event.pointerId, event.captured);
-		}
 		case 'animations-settled': {
 			if (state.parts.viewport !== event.viewport) return brnScrollAreaUnchanged(state);
 			return { state, commands: [{ type: 'measure', timing: 'now' }] };
@@ -120,10 +116,17 @@ function live<Part, Source>(
 			return { state: { ...state, hovering: false }, commands: [] };
 		}
 		case 'track-pressed': {
-			return brnScrollAreaTrackPressed(state, event.orientation, event.pointer, event.onThumb, event.measurement);
+			return brnScrollAreaTrackPressed(
+				state,
+				event.orientation,
+				event.pointer,
+				event.onThumb,
+				event.holdsCapture,
+				event.measurement,
+			);
 		}
 		case 'thumb-pressed': {
-			return brnScrollAreaPressed(state, event.orientation, event.pointer, event.measurement, null);
+			return brnScrollAreaPressed(state, event.orientation, event.pointer, event.holdsCapture, event.measurement, null);
 		}
 		case 'thumb-moved': {
 			return brnScrollAreaThumbMoved(state, event.pointer, event.measurement, event.source, context);
