@@ -176,7 +176,8 @@ function derived<Data>(
 	context: BrnToastContext,
 ): BrnToastStep<Data> {
 	const entry = state.toasts.find((toast) => toast.id === event.id);
-	if (entry === undefined || entry.updateKey === event.basis) return updated(state, event, context);
+	if (entry === undefined || entry.phase === 'ending') return unchanged(state);
+	if (entry.updateKey === event.basis) return updated(state, event, context);
 	return deriveFrom(state, event.id, event.derive);
 }
 
