@@ -91,6 +91,15 @@ describe('<Select.Root />', () => {
 		});
 	});
 
+	it('renders the separator as a presentational element, so the listbox owns only options and groups', async () => {
+		const fixture = await render(InitiallyOpenHost);
+
+		await until(fixture, () => {
+			expect(get('separator').getAttribute('role')).toBe('presentation');
+		});
+		expect(get('separator').hasAttribute('aria-orientation')).toBe(false);
+	});
+
 	describe('prop: value', () => {
 		it('selects the controlled value when the popup is mounted on the initial render [sel-186]', async () => {
 			const fixture = await render(InitiallyOpenHost);

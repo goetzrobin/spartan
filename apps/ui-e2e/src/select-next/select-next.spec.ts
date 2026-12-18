@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { checkA11y, expect, gotoStory, test } from '../support';
+import { checkA11y, expect, gotoStory, settle, test } from '../support';
 
 const a11yRules = {
 	rules: {
@@ -121,7 +121,9 @@ test.describe('select-next parts', () => {
 		await expect(page.locator('#fruits')).toHaveRole('group');
 		await expect(page.locator('#fruits')).toHaveAttribute('aria-labelledby', 'fruits-label');
 		await expect(page.locator('#vegetables')).toHaveAttribute('aria-labelledby', 'vegetables-label');
-		await expect(page.locator('#separator')).toHaveRole('separator');
+		await expect(page.locator('#separator')).toHaveAttribute('role', 'presentation');
+		await settle(page);
+		await checkA11y(page, undefined, a11yRules);
 
 		await page.locator('#food').press('Escape');
 		await page.locator('#food').focus();

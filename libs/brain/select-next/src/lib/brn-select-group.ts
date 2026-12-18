@@ -54,8 +54,7 @@ export class BrnSelectGroup {
 	selector: '[brnSelectSeparator]',
 	exportAs: 'brnSelectSeparator',
 	host: {
-		role: 'separator',
-		'[attr.aria-orientation]': 'orientation()',
+		role: 'presentation',
 		'[attr.data-orientation]': 'orientation()',
 	},
 })
