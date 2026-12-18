@@ -1,3 +1,4 @@
+import { brnPx } from '@spartan-ng/brain/core/pure';
 import { type BrnDrawerSample, brnDrawerStartTrack } from './brn-drawer-gesture';
 import type {
 	BrnDrawerChangeReason,
@@ -7,12 +8,13 @@ import type {
 	BrnDrawerLive,
 	BrnDrawerPointerSample,
 	BrnDrawerShared,
+	BrnDrawerSnapChange,
 	BrnDrawerSnapInput,
 	BrnDrawerSnapSelection,
 	BrnDrawerState,
 	BrnDrawerStep,
+	BrnDrawerSwipeSource,
 } from './brn-drawer-model';
-import { brnDrawerPixels } from './brn-drawer-pixels';
 import type { BrnDrawerSnapPoint } from './brn-drawer-snap-points';
 
 export type Pressed = Extract<BrnDrawerLive, { readonly kind: 'pressed' }>;
@@ -44,19 +46,51 @@ function selectionFrom(snap: BrnDrawerSnapSelection, input: BrnDrawerSnapInput):
 		: { kind: 'uncontrolled', value: snap.value };
 }
 
-export function snapChange(value: BrnDrawerSnapPoint | null, reason: BrnDrawerChangeReason): BrnDrawerCommand {
-	return { type: 'emit-snap-point-change', value, reason };
+export function snapChange(change: BrnDrawerSnapChange): BrnDrawerCommand {
+	return { type: 'emit-snap-point-change', change };
 }
 
-export function freed(state: Tracking): BrnDrawerCommand {
-	return { type: 'release-pointer', pointerId: state.pointerId };
+export function brnDrawerSameSource(a: BrnDrawerSwipeSource, b: BrnDrawerSwipeSource): boolean {
+	switch (a.kind) {
+		case 'pointer': {
+			return b.kind === 'pointer' && a.pointerId === b.pointerId;
+		}
+		case 'touch': {
+			return b.kind === 'touch' && a.touchId === b.touchId;
+		}
+	}
+}
+
+export function freed(state: Tracking): readonly BrnDrawerCommand[] {
+	switch (state.source.kind) {
+		case 'pointer': {
+			return [{ type: 'release-pointer', pointerId: state.source.pointerId }];
+		}
+		case 'touch': {
+			return [];
+		}
+	}
+}
+
+function captured(source: BrnDrawerSwipeSource): readonly BrnDrawerCommand[] {
+	switch (source.kind) {
+		case 'pointer': {
+			return [{ type: 'capture-pointer', pointerId: source.pointerId }];
+		}
+		case 'touch': {
+			return [];
+		}
+	}
 }
 
 export function remeasured(
 	live: BrnDrawerLive,
 	event: Extract<BrnDrawerEvent, { readonly type: 'measured' }>,
+	context: BrnDrawerContext,
 ): BrnDrawerStep {
-	return { state: { ...live, layout: event.layout }, commands: [] };
+	const kept = context.nestedDrawerPresent && live.layout.popupHeight > 0;
+	const layout = kept ? { ...event.layout, popupHeight: live.layout.popupHeight } : event.layout;
+	return { state: { ...live, layout }, commands: [] };
 }
 
 export function reselected(
@@ -67,7 +101,7 @@ export function reselected(
 }
 
 export function requested(live: BrnDrawerLive, value: BrnDrawerSnapPoint | null): BrnDrawerStep {
-	return { state: { ...live, snap: choose(live.snap, value) }, commands: [snapChange(value, 'none')] };
+	return { state: { ...live, snap: choose(live.snap, value) }, commands: [snapChange({ kind: 'requested', value })] };
 }
 
 export function relisted(live: BrnDrawerLive): BrnDrawerStep {
@@ -76,7 +110,7 @@ export function relisted(live: BrnDrawerLive): BrnDrawerStep {
 
 export function sampleOf(origin: Tracking['origin'], pointer: BrnDrawerPointerSample): BrnDrawerSample {
 	return {
-		offset: { x: brnDrawerPixels(pointer.clientX - origin.x), y: brnDrawerPixels(pointer.clientY - origin.y) },
+		offset: { x: brnPx(pointer.clientX - origin.x), y: brnPx(pointer.clientY - origin.y) },
 		time: pointer.time,
 	};
 }
@@ -92,7 +126,7 @@ export function resetOnClose(
 	}
 	return {
 		state: rest(live, choose(live.snap, context.defaultSnapPoint)),
-		commands: [...release, snapChange(context.defaultSnapPoint, reason)],
+		commands: [...release, snapChange({ kind: 'drawer-closed', value: context.defaultSnapPoint, reason })],
 	};
 }
 
@@ -106,7 +140,7 @@ export function dismissedFrom(state: Dismissing | Awaiting, context: BrnDrawerCo
 			offset: state.offset,
 			scalar: state.scalar,
 		},
-		commands: listed ? [snapChange(context.defaultSnapPoint, 'swipe')] : [],
+		commands: listed ? [snapChange({ kind: 'swipe-closed', value: context.defaultSnapPoint })] : [],
 	};
 }
 
@@ -116,11 +150,16 @@ export function restored(state: Dismissing | Awaiting, context: BrnDrawerContext
 	}
 	return {
 		state: rest(state, choose(state.snap, state.restore)),
-		commands: [snapChange(state.restore, 'swipe')],
+		commands: [snapChange({ kind: 'swipe-refused', value: state.restore })],
 	};
 }
 
-export function press(live: BrnDrawerLive, pointer: BrnDrawerPointerSample, context: BrnDrawerContext): BrnDrawerStep {
+export function press(
+	live: BrnDrawerLive,
+	source: BrnDrawerSwipeSource,
+	pointer: BrnDrawerPointerSample,
+	context: BrnDrawerContext,
+): BrnDrawerStep {
 	if (!context.swipeEnabled) {
 		return unchanged(live);
 	}
@@ -130,12 +169,12 @@ export function press(live: BrnDrawerLive, pointer: BrnDrawerPointerSample, cont
 		state: {
 			...shared(live),
 			kind: 'pressed',
-			pointerId: pointer.pointerId,
+			source,
 			origin,
 			startTime: pointer.time,
 			offset: start.offset,
 			track: brnDrawerStartTrack(start),
 		},
-		commands: [{ type: 'capture-pointer', pointerId: pointer.pointerId }],
+		commands: captured(source),
 	};
 }

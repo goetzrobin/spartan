@@ -4,9 +4,10 @@ import { BrnPopover, brnDecisionAwaitsOpenInput, brnDecisionCloses } from '@spar
 import {
 	brnDrawerClearsSelection,
 	brnDrawerPointerSample,
+	brnDrawerPointerSource,
 	brnDrawerPointerStartsSwipe,
-	brnDrawerTouchPointerId,
 	brnDrawerTouchSample,
+	brnDrawerTouchSource,
 	brnDrawerTouchStartsSwipe,
 } from './brn-drawer-dom';
 import { injectBrnDrawerRoot } from './brn-drawer-token';
@@ -39,22 +40,34 @@ export class BrnDrawerSwipeEvents {
 		if (event.pointerType === 'touch' || popup === null) return;
 		if (!brnDrawerPointerStartsSwipe(event, popup, this._drawer.swipeDirection())) return;
 		brnDrawerClearsSelection(popup);
-		this._drawer.send({ type: 'swipe-pressed', pointer: brnDrawerPointerSample(event) });
+		this._drawer.send({
+			type: 'swipe-pressed',
+			source: brnDrawerPointerSource(event),
+			pointer: brnDrawerPointerSample(event),
+		});
 	}
 
 	protected _pointerMove(event: PointerEvent): void {
 		if (event.pointerType === 'touch') return;
-		this._drawer.send({ type: 'swipe-moved', pointer: brnDrawerPointerSample(event) });
+		this._drawer.send({
+			type: 'swipe-moved',
+			source: brnDrawerPointerSource(event),
+			pointer: brnDrawerPointerSample(event),
+		});
 	}
 
 	protected _pointerUp(event: PointerEvent): void {
 		if (event.pointerType === 'touch') return;
-		this._drawer.send({ type: 'swipe-released', pointer: brnDrawerPointerSample(event) });
+		this._drawer.send({
+			type: 'swipe-released',
+			source: brnDrawerPointerSource(event),
+			pointer: brnDrawerPointerSample(event),
+		});
 	}
 
 	protected _pointerCancel(event: PointerEvent): void {
 		if (event.pointerType === 'touch') return;
-		this._drawer.send({ type: 'swipe-cancelled', pointerId: event.pointerId });
+		this._drawer.send({ type: 'swipe-cancelled', source: brnDrawerPointerSource(event) });
 	}
 
 	protected _touchStart(event: TouchEvent): void {
@@ -62,26 +75,38 @@ export class BrnDrawerSwipeEvents {
 		const touch = event.touches.item(0);
 		if (popup === null || touch === null || event.touches.length > 1) return;
 		if (!brnDrawerTouchStartsSwipe(event, touch, popup, this._drawer.swipeDirection())) return;
-		this._drawer.send({ type: 'swipe-pressed', pointer: brnDrawerTouchSample(touch, event) });
+		this._drawer.send({
+			type: 'swipe-pressed',
+			source: brnDrawerTouchSource(touch),
+			pointer: brnDrawerTouchSample(touch, event),
+		});
 	}
 
 	protected _touchMove(event: TouchEvent): void {
 		const touch = event.touches.item(0);
 		if (touch === null || event.touches.length > 1) return;
-		this._drawer.send({ type: 'swipe-moved', pointer: brnDrawerTouchSample(touch, event) });
+		this._drawer.send({
+			type: 'swipe-moved',
+			source: brnDrawerTouchSource(touch),
+			pointer: brnDrawerTouchSample(touch, event),
+		});
 		if (this._drawer.swiping() && event.cancelable) event.preventDefault();
 	}
 
 	protected _touchEnd(event: TouchEvent): void {
 		const touch = event.changedTouches.item(0);
 		if (touch === null) return;
-		this._drawer.send({ type: 'swipe-released', pointer: brnDrawerTouchSample(touch, event) });
+		this._drawer.send({
+			type: 'swipe-released',
+			source: brnDrawerTouchSource(touch),
+			pointer: brnDrawerTouchSample(touch, event),
+		});
 	}
 
 	protected _touchCancel(event: TouchEvent): void {
 		const touch = event.changedTouches.item(0);
 		if (touch === null) return;
-		this._drawer.send({ type: 'swipe-cancelled', pointerId: brnDrawerTouchPointerId(touch.identifier) });
+		this._drawer.send({ type: 'swipe-cancelled', source: brnDrawerTouchSource(touch) });
 	}
 }
 

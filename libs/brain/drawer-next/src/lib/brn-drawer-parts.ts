@@ -24,6 +24,7 @@ import {
 import { brnDrawerMeasured, brnDrawerRegisterSwipeProperties } from './brn-drawer-dom';
 import { injectBrnDrawerRoot } from './brn-drawer-token';
 import { BrnDrawerViewport } from './brn-drawer-viewport';
+import { brnDrawerMeasuredHeight } from './model/brn-drawer-derived';
 
 const family = provideBrnPopoverFamily('brnDrawer');
 
@@ -63,6 +64,7 @@ export class BrnDrawerPortal {}
 		'[style.user-select]': '"none"',
 		'[style.--drawer-swipe-progress]': '_drawer.swipeProgress()',
 		'[style.--drawer-swipe-strength]': '_drawer.swipeStrength()',
+		'[style.--drawer-height.px]': '_drawer.visual().frontmostHeight > 0 ? _drawer.visual().frontmostHeight : null',
 		'[attr.data-open]': '_popover.isOpen() ? "" : null',
 		'[attr.data-closed]': '_popover.isOpen() ? null : ""',
 		'[attr.data-starting-style]': '_popover.startingStyle() ? "" : null',
@@ -96,10 +98,17 @@ export class BrnDrawerBackdrop {
 		'[attr.data-swipe-dismiss]': '_drawer.swipeDismissed() ? "" : null',
 		'[attr.data-expanded]': '_drawer.activeSnapPoint() === 1 ? "" : null',
 		'[attr.data-nested-drawer-open]': '_drawer.nestedCount() > 0 ? "" : null',
+		'[attr.data-nested-drawer-swiping]': '_drawer.nestedSwiping() ? "" : null',
+		'[style.--drawer-height.px]': '_drawerHeight()',
+		'[style.--drawer-frontmost-height.px]': '_drawer.frontmostHeight() > 0 ? _drawer.frontmostHeight() : null',
 	},
 })
 export class BrnDrawerPopup {
 	protected readonly _drawer = injectBrnDrawerRoot('Popup');
+	private readonly _popover = inject(BrnPopover);
+	protected readonly _drawerHeight = computed(() =>
+		brnDrawerMeasuredHeight(this._drawer.popupHeight(), this._drawer.nestedPresent(), this._popover.endingStyle()),
+	);
 	private readonly _viewport = inject(BrnDrawerViewport, { optional: true });
 	private readonly _element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 	private readonly _destroyRef = inject(DestroyRef);
