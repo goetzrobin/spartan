@@ -177,7 +177,6 @@ export function brnScrollAreaShared<Part>(state: BrnScrollAreaLive<Part>): BrnSc
 		hovering: state.hovering,
 		source: state.source,
 		activity: state.activity,
-		snap: state.snap,
 		scrollEnd: state.scrollEnd,
 		timers: state.timers,
 	};
