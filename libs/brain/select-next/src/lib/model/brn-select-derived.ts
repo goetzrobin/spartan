@@ -21,6 +21,16 @@ export function brnSelectCurrentValue<Key, Value>(state: BrnSelectState<Key, Val
 	return state.kind === 'destroyed' ? null : state.value;
 }
 
+export function brnSelectHighlightedKey<Key, Value>(state: BrnSelectState<Key, Value>): Key | null {
+	if (state.kind !== 'open') return null;
+	return state.highlight.kind === 'item' ? state.highlight.key : null;
+}
+
+export function brnSelectHighlightedIndex<Key, Value>(state: BrnSelectState<Key, Value>): number {
+	if (state.kind !== 'open') return -1;
+	return state.highlight.kind === 'item' ? state.highlight.index : -1;
+}
+
 export function brnSelectAnchor<Key, Value>(
 	state: BrnSelectLive<Key, Value>,
 	context: BrnSelectContext<Value>,
@@ -70,6 +80,23 @@ export function brnSelectItemSelected<Key, Value>(
 	return entry !== undefined && brnSelectIsSelected(state.value, entry.value, context);
 }
 
+export function brnSelectEntryDisabled<Key, Value>(
+	entry: BrnSelectEntry<Key, Value>,
+	context: BrnSelectContext<Value>,
+): boolean {
+	return context.disabled || entry.disabled;
+}
+
+export function brnSelectItemDisabled<Key, Value>(
+	state: BrnSelectState<Key, Value>,
+	key: Key,
+	context: BrnSelectContext<Value>,
+): boolean {
+	if (state.kind === 'destroyed') return false;
+	const entry = state.entries.find((candidate) => candidate.key === key);
+	return entry !== undefined && brnSelectEntryDisabled(entry, context);
+}
+
 export function brnSelectShowsPlaceholder<Key, Value>(
 	state: BrnSelectState<Key, Value>,
 	context: BrnSelectContext<Value>,
@@ -77,7 +104,28 @@ export function brnSelectShowsPlaceholder<Key, Value>(
 	return state.kind === 'destroyed' || !brnSelectHasValue(state.value, context);
 }
 
-export function brnSelectItemsMounted<Key, Value>(state: BrnSelectState<Key, Value>): boolean {
+export function brnSelectKeepsItemsMounted<Key, Value>(
+	state: BrnSelectState<Key, Value>,
+	context: BrnSelectContext<Value>,
+): boolean {
+	if (state.kind === 'destroyed') return false;
+	switch (context.itemsMounted) {
+		case 'always': {
+			return true;
+		}
+		case 'on-focus': {
+			return state.kind !== 'closed' || state.items.kind !== 'unwanted';
+		}
+		case 'on-open': {
+			return false;
+		}
+	}
+}
+
+export function brnSelectItemsMounted<Key, Value>(
+	state: BrnSelectState<Key, Value>,
+	context: BrnSelectContext<Value>,
+): boolean {
 	switch (state.kind) {
 		case 'destroyed': {
 			return false;
@@ -87,7 +135,7 @@ export function brnSelectItemsMounted<Key, Value>(state: BrnSelectState<Key, Val
 			return true;
 		}
 		case 'closed': {
-			return state.itemsWanted;
+			return brnSelectKeepsItemsMounted(state, context);
 		}
 	}
 }

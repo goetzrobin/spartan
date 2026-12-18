@@ -8,7 +8,9 @@ import {
 	brnSelectToggled,
 } from './brn-select-selection';
 import {
+	added,
 	after,
+	changed,
 	CONTEXT,
 	type Context,
 	describeCommands,
@@ -18,6 +20,8 @@ import {
 	multiple,
 	opened,
 	px,
+	relisting,
+	removed,
 	single,
 	step,
 } from './brn-select-table-fixture.test';
@@ -84,13 +88,13 @@ describe('select/root/SelectRoot.tsx syncSelectedIndex', () => {
 describe('internals/itemEquality.ts resolveSelectedIndex', () => {
 	it('keeps the anchor of an open multiple select while it stays selected, also when an earlier item joins', () => {
 		const open = step(opened(multiple('banana')), { type: 'value-changed', value: multiple('banana', 'apple') }).state;
-		const relisted = step(open, { type: 'items-changed', entries: ENTRIES }).state;
+		const relisted = step(open, changed(entry('a', 'Apple'))).state;
 		expect(brnSelectSelectedIndex(relisted, CONTEXT)).toBe(1);
 	});
 
 	it('re-elects the first selected item once the anchor stops being selected', () => {
 		const open = step(opened(multiple('banana', 'cherry')), { type: 'value-changed', value: multiple('cherry') }).state;
-		const relisted = step(open, { type: 'items-changed', entries: ENTRIES }).state;
+		const relisted = step(open, changed(entry('a', 'Apple'))).state;
 		expect(brnSelectSelectedIndex(relisted, CONTEXT)).toBe(2);
 	});
 });
@@ -146,10 +150,40 @@ describe('select/root/SelectRoot.tsx hidden input', () => {
 		expect(brnSelectAutofillMatch(entries, 'France', CONTEXT)).toBeNull();
 	});
 
-	it('autofill proposes the matching value with the none reason and mounts the items', () => {
-		const result = step(listed(single(null)), { type: 'autofilled', text: 'Cherry', cause: 'change' });
+	it('autofill proposes the matching value with the none reason once the items are mounted', () => {
+		const focused = after(listed(single(null)), [{ type: 'trigger-focused' }]);
+		const result = step(focused, { type: 'autofilled', text: 'Cherry', cause: 'change' }, { popupMounted: true });
 		expect(describeCommands(result.commands)).toBe('propose cherry none by=change');
-		expect(result.state).toMatchObject({ itemsWanted: true });
+		expect(result.state).toMatchObject({ items: { kind: 'wanted' } });
+	});
+
+	it('autofill before the items were ever wanted mounts them first and proposes the match after that', () => {
+		const empty = listed(single(null), []);
+		const filled = step(empty, { type: 'autofilled', text: 'Cherry', cause: 'change' });
+		expect(describeCommands(filled.commands)).toBe('keep items mounted');
+		expect(filled.state).toMatchObject({ items: { kind: 'mounting', autofill: 'Cherry' } });
+		const mounted = after(filled.state, relisting(filled.state, ENTRIES));
+		const result = step(mounted, { type: 'popup-mounted' });
+		expect(describeCommands(result.commands)).toBe('propose cherry none');
+		expect(result.state).toMatchObject({ items: { kind: 'wanted' } });
+		expect(step(result.state, { type: 'popup-mounted' }).commands).toEqual([]);
+	});
+
+	it('autofill that matches no mounted item proposes nothing and is forgotten', () => {
+		const filled = step(listed(single(null), []), { type: 'autofilled', text: 'Plum', cause: 'change' });
+		const result = step(after(filled.state, relisting(filled.state, ENTRIES)), { type: 'popup-mounted' });
+		expect(result.commands).toEqual([]);
+		expect(result.state).toMatchObject({ items: { kind: 'wanted' } });
+	});
+
+	it('autofill of a select that mounts its items only while open matches the items it has, and asks for none', () => {
+		const result = step(
+			listed(single(null), []),
+			{ type: 'autofilled', text: 'Cherry', cause: 'change' },
+			{ itemsMounted: 'on-open' },
+		);
+		expect(result.commands).toEqual([]);
+		expect(result.state).toMatchObject({ items: { kind: 'wanted' } });
 	});
 
 	it.each([{ disabled: true }, { readOnly: true }])('autofill is ignored while the root is %o', (context) => {
@@ -159,51 +193,107 @@ describe('select/root/SelectRoot.tsx hidden input', () => {
 	});
 
 	it('autofill never writes a multiple select, because the browser fills one scalar value', () => {
-		expect(step(listed(multiple()), { type: 'autofilled', text: 'Cherry', cause: 'change' }).commands).toEqual([]);
+		const result = step(listed(multiple()), { type: 'autofilled', text: 'Cherry', cause: 'change' });
+		expect(describeCommands(result.commands)).toBe('keep items mounted');
+		expect(result.state).toMatchObject({ items: { kind: 'wanted' } });
+		expect(step(result.state, { type: 'popup-mounted' }).commands).toEqual([]);
+	});
+
+	it('autofill of a select whose popup is already mounted matches at once, without waiting for a mount', () => {
+		const result = step(
+			listed(single(null)),
+			{ type: 'autofilled', text: 'Cherry', cause: 'change' },
+			{ popupMounted: true },
+		);
+		expect(describeCommands(result.commands)).toBe('keep items mounted, propose cherry none by=change');
+		expect(result.state).toMatchObject({ items: { kind: 'wanted' } });
+	});
+
+	it('a second autofill before the mount replaces the first, and the mount resolves only the last', () => {
+		const first = step(listed(single(null)), { type: 'autofilled', text: 'Cherry', cause: 'change' });
+		const second = step(first.state, { type: 'autofilled', text: 'Apple', cause: 'change' });
+		expect(second.commands).toEqual([]);
+		expect(describeCommands(step(second.state, { type: 'popup-mounted' }).commands)).toBe('propose apple none');
+	});
+
+	it('an autofill that still waits is forgotten when the itemsMounted input stops keeping the items', () => {
+		const waiting = step(listed(single(null)), { type: 'autofilled', text: 'Cherry', cause: 'change' });
+		const changed = step(waiting.state, { type: 'items-mounted-input' }, { itemsMounted: 'on-open' });
+		expect(describeCommands(changed.commands)).toBe('stop keeping items mounted');
+		expect(changed.state).toMatchObject({ items: { kind: 'wanted' } });
+		expect(step(changed.state, { type: 'popup-mounted' }).commands).toEqual([]);
+	});
+
+	it('an autofill that still waits is dropped when the popup opens before any mount was announced', () => {
+		const waiting = step(listed(single(null)), { type: 'autofilled', text: 'Cherry', cause: 'change' });
+		const opened = step(waiting.state, { type: 'popup-opened' });
+		expect(opened.state.kind).toBe('open');
+		expect(step(opened.state, { type: 'popup-mounted' }).result.decision).toBe('ignored');
+	});
+
+	it('tells the popover to keep the items mounted only when that changes', () => {
+		const closed = listed(single(null));
+		const focused = step(closed, { type: 'trigger-focused' });
+		expect(describeCommands(focused.commands)).toBe('keep items mounted');
+		expect(step(focused.state, { type: 'trigger-focused' }).commands).toEqual([]);
+		expect(step(closed, { type: 'trigger-focused' }, { itemsMounted: 'always' }).commands).toEqual([]);
+		expect(step(closed, { type: 'trigger-focused' }, { itemsMounted: 'on-open' }).commands).toEqual([]);
+	});
+
+	it('tells the popover what to keep whenever the itemsMounted input changes', () => {
+		const closed = listed(single(null));
+		const focused = after(closed, [{ type: 'trigger-focused' }]);
+		const changed = { type: 'items-mounted-input' } as const;
+		expect(describeCommands(step(closed, changed).commands)).toBe('stop keeping items mounted');
+		expect(describeCommands(step(focused, changed).commands)).toBe('keep items mounted');
+		expect(describeCommands(step(focused, changed, { itemsMounted: 'on-open' }).commands)).toBe(
+			'stop keeping items mounted',
+		);
+		expect(describeCommands(step(closed, changed, { itemsMounted: 'always' }).commands)).toBe('keep items mounted');
 	});
 });
 
 describe('select/positioner/SelectPositioner.tsx onMapChange', () => {
-	const remaining = [entry('a', 'Apple'), entry('c', 'Cherry')];
+	const left = [removed('b'), removed('d')] as const;
 
 	it('resets a single value whose item left to the initial value when that still has an item', () => {
 		const state = step(opened(single('apple')), { type: 'value-changed', value: single('banana') }).state;
-		const result = step(state, { type: 'items-changed', entries: remaining });
+		const result = step(state, left[0]);
 		expect(describeCommands(result.commands)).toBe('propose apple none');
 	});
 
 	it('resets a single value whose item left to null when the initial value has no item either', () => {
-		const result = step(opened(single('banana')), { type: 'items-changed', entries: remaining });
-		expect(describeCommands(result.commands)).toBe('propose null none');
+		const result = step(opened(single('banana')), left[0]);
+		expect(describeCommands(result.commands)).toBe('propose null none, lit none@-1 none, focus popup');
 	});
 
 	it('drops the values of a multiple select whose items left', () => {
-		const result = step(opened(multiple('banana', 'cherry')), { type: 'items-changed', entries: remaining });
-		expect(describeCommands(result.commands)).toBe('propose [cherry] none');
+		const result = step(opened(multiple('banana', 'cherry')), left[0]);
+		expect(describeCommands(result.commands)).toBe('propose [cherry] none, lit c@1 none, focus c');
 	});
 
 	it('keeps the value when the items of a popup that is not open unmount', () => {
 		const closing = step(opened(single('banana')), { type: 'popup-closed' }).state;
-		expect(step(closing, { type: 'items-changed', entries: remaining }).commands).toEqual([]);
-		expect(step(listed(single('banana')), { type: 'items-changed', entries: remaining }).commands).toEqual([]);
+		expect(step(closing, left[0]).commands).toEqual([]);
+		expect(step(listed(single('banana')), left[0]).commands).toEqual([]);
 	});
 
 	it('keeps the value on the first registration of items', () => {
 		const empty = after(listed(single('banana'), []), [{ type: 'popup-opened' }]);
-		expect(step(empty, { type: 'items-changed', entries: remaining }).commands).toEqual([]);
+		expect(step(empty, added(entry('a', 'Apple'))).commands).toEqual([]);
 	});
 
 	it('keeps the value of a filterable select, whose filter unmounts options', () => {
-		const result = step(opened(single('banana')), { type: 'items-changed', entries: remaining }, { filterable: true });
-		expect(result.commands).toEqual([]);
+		const result = step(opened(single('banana')), left[0], { filterable: true });
+		expect(describeCommands(result.commands)).toBe('lit none@-1 none');
 	});
 
 	it('hides both scroll arrows of an item-aligned popup until it is measured again', () => {
 		const scrolled = step(opened(single('banana')), {
-			type: 'list-scrolled',
+			type: 'list-measured',
 			metrics: { scrollTop: px(20), maxScrollTop: px(60) },
 		}).state;
-		expect(step(scrolled, { type: 'items-changed', entries: ENTRIES }).state).toMatchObject({
+		expect(step(scrolled, changed(entry('a', 'Apple'))).state).toMatchObject({
 			arrows: { up: false, down: false },
 		});
 	});

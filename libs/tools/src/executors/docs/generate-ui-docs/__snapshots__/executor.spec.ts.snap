@@ -18246,6 +18246,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "type": "BrnSelectItems | undefined",
           },
           {
+            "name": "itemsMounted",
+            "required": false,
+            "type": "BrnSelectItemsMounted | undefined",
+          },
+          {
             "name": "value",
             "required": false,
             "type": "Value | undefined",
@@ -18472,6 +18477,43 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
         "models": [],
         "outputs": [],
         "selector": "[brnSelectPortal]",
+      },
+      "BrnSelectScrollArrow": {
+        "inputs": [
+          {
+            "name": "keepMounted",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+      },
+      "BrnSelectScrollDownArrow": {
+        "exportAs": "brnSelectScrollDownArrow",
+        "inputs": [
+          {
+            "name": "keepMounted",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnSelectScrollDownArrow]",
+      },
+      "BrnSelectScrollUpArrow": {
+        "exportAs": "brnSelectScrollUpArrow",
+        "inputs": [
+          {
+            "name": "keepMounted",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnSelectScrollUpArrow]",
       },
       "BrnSelectSeparator": {
         "exportAs": "brnSelectSeparator",

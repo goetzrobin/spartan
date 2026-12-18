@@ -91,7 +91,7 @@ export class BrnSelectTrigger implements OnInit, OnDestroy {
 	}
 
 	protected onKeyDown(event: KeyboardEvent): void {
-		const press = brnSelectKeyPress(event, { kind: 'trigger' }, null);
+		const press = brnSelectKeyPress(event, { kind: 'trigger' });
 		const result = this._select.send({ type: 'key-pressed', press, cause: event });
 		brnSelectKeyHandled(result, event);
 		if (result.request === 'open') this._press('keyboard', 'list-navigation', event, null);

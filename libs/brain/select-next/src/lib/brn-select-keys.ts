@@ -12,14 +12,12 @@ const MODIFIERS: readonly (readonly [BrnModifierKey, (event: KeyboardEvent) => b
 export function brnSelectKeyPress(
 	event: KeyboardEvent,
 	on: BrnSelectKeyTarget<BrnSelectItemRef>,
-	highlighted: BrnSelectItemRef | null,
 ): BrnSelectKeyPress<BrnSelectItemRef> {
 	return {
 		on,
 		key: event.key,
 		modifiers: MODIFIERS.filter(([, held]) => held(event)).map(([modifier]) => modifier),
 		at: event.timeStamp,
-		highlighted,
 	};
 }
 
