@@ -602,6 +602,50 @@ A family (`it.each`, `describe.each`) is one line. The Base UI keyboard tests ru
 8. `sld-221` **hydrates directly inside Root without a mismatch, then uses the runtime locale** (react-only: React SSR hydration)
 9. `sld-222` **hydrates inside a Suspense boundary without a mismatch, then uses the runtime locale** (react-only: React Suspense)
 
+## utils/getPushedThumbValues.test.ts
+
+Model helper `brnSliderPushed`, spec `model/brn-slider-numbers.spec.ts`.
+
+1. `sld-223` **pushes the next thumb forward when moving past it** (model; covered)
+2. `sld-224` **ensures minimum distance between thumbs while pushing forward** (model; covered)
+3. `sld-225` **pushes previous thumbs backward when moving before them** (model; covered)
+4. `sld-226` **pushes multiple thumbs in sequence** (model; covered)
+5. `sld-227` **allows fractional minimum distances** (model; covered)
+6. `sld-228` **restores pushed thumbs towards their initial value when space allows** (model; covered)
+
+## utils/getSliderValue.test.ts
+
+Model helper `brnSliderInputValue`, spec `model/brn-slider-numbers.spec.ts`.
+
+1. `sld-229` **clamps a single value to the min/max range** (model; covered)
+2. `sld-230` **does not let a thumb cross a neighbour whose value is 0** (model; covered)
+3. `sld-231` **bounds a thumb between its real neighbours** (model; covered)
+4. `sld-232` **leaves the outer edges unbounded by missing neighbours** (model; covered)
+
+## utils/resolveThumbCollision.test.ts
+
+Model helper `brnSliderCollision`, spec `model/brn-slider-numbers.spec.ts`.
+
+1. `sld-233` **prevents thumbs from passing each other when behavior is "none"** (model; covered)
+2. `sld-234` **pushes thumbs forward without cling when behavior is "push"** (model; covered)
+3. `sld-235` **keeps pushed thumbs in place when moving backward in push mode** (model; covered)
+4. `sld-236` **swaps thumbs when behavior is "swap"** (model; covered)
+5. `sld-237` **maintains swap continuity with minimum steps when provided current and initial values** (model; covered)
+6. `sld-238` **does not swap before reaching neighbour value with minimum steps** (model; covered)
+7. `sld-239` **swaps once reaching the neighbour value with minimum steps** (model; covered)
+8. `sld-240` **does not swap backward before reaching neighbour value with minimum steps** (model; covered)
+9. `sld-241` **swaps backward once reaching the neighbour value with minimum steps** (model; covered)
+10. `sld-242` **does not move the clamped neighbour when swapping across with minimum steps** (model; covered)
+11. `sld-243` **uses current values when a controlled range grows during a swap interaction** (model; covered)
+12. `sld-244` **returns a scalar when the live values shrink to one item during an interaction** (model; covered)
+
+## utils/roundValueToStep.test.ts
+
+Model helper `brnSliderRoundToStep`, spec `model/brn-slider-numbers.spec.ts`.
+
+1. `sld-245` **preserves precision from the step origin** (model; covered)
+2. `sld-246` **preserves decimal precision for steps greater than one** (model; covered)
+
 # ng-primitives slider tests
 
 `ngpSlider` has one value and `ngpRangeSlider` has `low` and `high`; ours is one slider whose value is a number or an array. Where Base UI and ng-primitives disagree, Base UI wins and the note records it. The range tests run with `thumbCollisionBehavior="swap"`, which gives ng-primitives' hand-off between thumbs.
