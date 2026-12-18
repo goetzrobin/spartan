@@ -17607,6 +17607,108 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
       },
     },
   },
+  "scroll-area-next": {
+    "brain": {
+      "BrnScrollArea": {
+        "exportAs": "brnScrollArea",
+        "inputs": [
+          {
+            "name": "overflowEdgeThreshold",
+            "required": false,
+            "type": "BrnScrollAreaOverflowEdgeThreshold | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnScrollArea],brn-scroll-area",
+      },
+      "BrnScrollAreaContent": {
+        "exportAs": "brnScrollAreaContent",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnScrollAreaContent],brn-scroll-area-content",
+      },
+      "BrnScrollAreaCorner": {
+        "exportAs": "brnScrollAreaCorner",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnScrollAreaCorner],brn-scroll-area-corner",
+      },
+      "BrnScrollAreaScrollbar": {
+        "exportAs": "brnScrollAreaScrollbar",
+        "inputs": [
+          {
+            "name": "orientation",
+            "required": false,
+            "type": "BrnOrientation | undefined",
+          },
+          {
+            "name": "keepMounted",
+            "required": false,
+            "type": "boolean | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnScrollAreaScrollbar],brn-scroll-area-scrollbar",
+      },
+      "BrnScrollAreaThumb": {
+        "exportAs": "brnScrollAreaThumb",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnScrollAreaThumb],brn-scroll-area-thumb",
+      },
+      "BrnScrollAreaViewport": {
+        "exportAs": "brnScrollAreaViewport",
+        "inputs": [
+          {
+            "name": "tabindex",
+            "required": false,
+            "type": "number | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnScrollAreaViewport],brn-scroll-area-viewport",
+      },
+    },
+    "helm": {
+      "HlmScrollArea": {
+        "exportAs": "hlmScrollArea",
+        "inputs": [
+          {
+            "name": "overflowEdgeThreshold",
+            "required": false,
+            "type": "BrnScrollAreaOverflowEdgeThreshold | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "hlm-scroll-area, [hlmScrollArea]",
+      },
+      "HlmScrollBar": {
+        "exportAs": "hlmScrollBar",
+        "inputs": [
+          {
+            "name": "orientation",
+            "required": false,
+            "type": "BrnOrientation | undefined",
+          },
+          {
+            "name": "keepMounted",
+            "required": false,
+            "type": "boolean | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "hlm-scroll-bar, [hlmScrollBar]",
+      },
+    },
+  },
   "select": {
     "brain": {
       "BrnSelect": {
