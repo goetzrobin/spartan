@@ -1,5 +1,5 @@
 import { type SimpleChange } from '@angular/core';
-import { brnOptionalBoolean, type BrnPx, brnPx } from '@spartan-ng/brain/core';
+import { type BrnMs, brnMs, brnOptionalBoolean, type BrnPx, brnPx } from '@spartan-ng/brain/core';
 import type { BrnFinalFocus } from './brn-popover-api';
 import { type BrnPressInput, type BrnTriggerId, toBrnTriggerId } from './model/brn-popover-model';
 import type { BrnPopoverFinalFocus } from './model/brn-popover-step-model';
@@ -80,6 +80,11 @@ export function brnMilliseconds(name: string, fallback: number): (value: unknown
 		}
 		return number;
 	};
+}
+
+export function brnMsInput(name: string, fallback: number): (value: unknown) => BrnMs {
+	const read = brnMilliseconds(name, fallback);
+	return (value) => brnMs(read(value));
 }
 
 export function brnOptionalMilliseconds(name: string): (value: unknown) => number | undefined {
