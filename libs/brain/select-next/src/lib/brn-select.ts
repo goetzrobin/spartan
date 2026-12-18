@@ -1,4 +1,4 @@
-import { Directive, inject, input, output } from '@angular/core';
+import { Directive, Injector, type OnInit, ViewContainerRef, inject, input, output } from '@angular/core';
 import { type BrnHighlightReason, brnBooleanOrTrue } from '@spartan-ng/brain/core';
 import {
 	BRN_FORM_CONTROL_GOVERNOR,
@@ -6,6 +6,7 @@ import {
 	BrnFormControl,
 } from '@spartan-ng/brain/form-control-next';
 import { BRN_POPOVER_MODAL, BrnPopover, provideBrnPopoverInstantRule } from '@spartan-ng/brain/popover-next';
+import { BrnSelectInputs } from './brn-select-inputs';
 import type { BrnSelectItemEquality, BrnSelectItemToString, BrnSelectItems } from './brn-select-labels';
 import { type BrnSelectOptions, BrnSelectStore, provideBrnSelectStore } from './brn-select-store';
 
@@ -18,6 +19,7 @@ export interface BrnSelectHighlightDetails {
 function brnSelectOptions(): BrnSelectOptions {
 	const select = inject(BrnSelect);
 	return {
+		autoComplete: select.autoComplete,
 		highlightItemOnHover: select.highlightItemOnHover,
 		isItemEqualToValue: select.isItemEqualToValue,
 		itemToStringLabel: select.itemToStringLabel,
@@ -72,7 +74,8 @@ function brnSelectOptions(): BrnSelectOptions {
 		},
 	],
 })
-export class BrnSelect {
+export class BrnSelect implements OnInit {
+	public readonly autoComplete = input<string | undefined>(undefined);
 	public readonly highlightItemOnHover = input<boolean, unknown>(true, { transform: brnBooleanOrTrue });
 	public readonly isItemEqualToValue = input<BrnSelectItemEquality | undefined>(undefined);
 	public readonly itemToStringLabel = input<BrnSelectItemToString | undefined>(undefined);
@@ -84,4 +87,10 @@ export class BrnSelect {
 	private readonly _popover = inject(BrnPopover);
 	public readonly api = this._popover.api;
 	public readonly isOpen = this._popover.isOpen;
+	private readonly _container = inject(ViewContainerRef);
+	private readonly _injector = inject(Injector);
+
+	ngOnInit(): void {
+		this._container.createComponent(BrnSelectInputs, { injector: this._injector });
+	}
 }

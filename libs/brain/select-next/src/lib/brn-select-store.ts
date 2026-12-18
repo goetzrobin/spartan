@@ -62,6 +62,7 @@ import {
 import { nextBrnSelectState } from './model/brn-select-steps';
 
 export interface BrnSelectOptions {
+	autoComplete(): string | undefined;
 	highlightItemOnHover(): boolean;
 	isItemEqualToValue(): BrnSelectItemEquality | undefined;
 	itemToStringLabel(): BrnSelectItemToString | undefined;
@@ -150,6 +151,9 @@ export class BrnSelectStore implements BrnFormControlGovernor<unknown> {
 		const list = this.list.state();
 		return list.kind === 'open' && list.highlight.kind === 'item' ? list.highlight.key : null;
 	});
+	public readonly serializedValue = computed(() =>
+		brnSelectStringValue(this.control.value(), this._options.itemToStringValue()),
+	);
 	public readonly placeholder = computed(() => brnSelectShowsPlaceholder(this._program.state(), this.context()));
 	public readonly openInput = computed<BrnPressInput | null>(() => {
 		const state = this.popover.api.state();
