@@ -57,7 +57,17 @@ export class BrnPopoverBehaviors implements BrnPopoverBehavior {
 	private _source: Partial<BrnPopoverBehavior> = {};
 
 	public use(source: Partial<BrnPopoverBehavior>): void {
+		const earlier = this._source.announced;
+		const later = source.announced;
 		this._source = { ...this._source, ...source };
+		if (earlier === undefined || later === undefined) return;
+		this._source = {
+			...this._source,
+			announced: (announcement) => {
+				earlier(announcement);
+				later(announcement);
+			},
+		};
 	}
 
 	public closeOnEscape(): boolean {
