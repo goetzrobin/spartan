@@ -97,11 +97,11 @@ describe.each(brnChangeDetectionModes)('BrnPopover keepMounted (%s)', (_mode, pr
 			host.popover().behavior.use({ keepsMounted: () => host.wanted() });
 			expect(content()).toBeNull();
 			host.wanted.set(true);
-			host.popover().send({ type: 'behavior-keep-changed', keep: true });
+			host.popover().behaviorKeepChanged(true);
 			await settle(fixture);
 			expect(content()?.checkVisibility()).toBe(false);
 			host.wanted.set(false);
-			host.popover().send({ type: 'behavior-keep-changed', keep: false });
+			host.popover().behaviorKeepChanged(false);
 			await settle(fixture);
 			expect(content()).toBeNull();
 		} finally {

@@ -216,6 +216,7 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 		},
 		unmount: () => this.send({ type: 'program-unmount' }),
 	};
+	public readonly behaviorKeepChanged = (keep: boolean) => this.send({ type: 'behavior-keep-changed', keep });
 
 	ngOnChanges(changes: SimpleChanges<BrnPopover>): void {
 		brnCheckPopoverInputs(changes.handle);
