@@ -19,9 +19,10 @@ function settings(state: Live): BrnSelectIndicatorLive {
 function detached(state: BrnSelectIndicatorState, event: BrnSelectIndicatorEvent): BrnSelectIndicatorStep {
 	switch (event.type) {
 		case 'attached': {
-			const live = { keepMounted: event.keepMounted, change: 0 };
-			if (event.shown) return { state: { kind: 'shown', ...live }, commands: [{ type: 'mount' }] };
-			return { state: { kind: 'hidden', ...live }, commands: event.keepMounted ? [{ type: 'mount' }] : [] };
+			return {
+				state: { kind: 'attached', keepMounted: event.keepMounted, change: 0 },
+				commands: event.keepMounted ? [{ type: 'mount' }] : [],
+			};
 		}
 		case 'destroyed': {
 			return { state: { kind: 'destroyed' }, commands: [] };
@@ -39,6 +40,13 @@ function displayChanged(state: Live, shown: boolean): BrnSelectIndicatorStep {
 	const change = state.change + 1;
 	const next = { keepMounted: state.keepMounted, change };
 	switch (state.kind) {
+		case 'attached': {
+			if (!shown) return { state: { kind: 'hidden', ...settings(state) }, commands: [] };
+			return {
+				state: { kind: 'shown', ...settings(state) },
+				commands: state.keepMounted ? [] : [{ type: 'mount' }],
+			};
+		}
 		case 'hidden': {
 			if (!shown) return stay(state);
 			return {
@@ -62,6 +70,7 @@ function keepMountedChanged(state: Live, keepMounted: boolean): BrnSelectIndicat
 	if (state.keepMounted === keepMounted) return stay(state);
 	const next: Live = { ...state, keepMounted };
 	switch (state.kind) {
+		case 'attached':
 		case 'hidden': {
 			return { state: next, commands: [{ type: keepMounted ? 'mount' : 'unmount' }] };
 		}
@@ -112,6 +121,7 @@ export function nextBrnSelectIndicatorState(
 		case 'detached': {
 			return detached(state, event);
 		}
+		case 'attached':
 		case 'hidden':
 		case 'starting':
 		case 'shown':
@@ -124,6 +134,7 @@ export function nextBrnSelectIndicatorState(
 export function brnSelectIndicatorHidden(state: BrnSelectIndicatorState): boolean {
 	switch (state.kind) {
 		case 'detached':
+		case 'attached':
 		case 'hidden':
 		case 'destroyed': {
 			return true;

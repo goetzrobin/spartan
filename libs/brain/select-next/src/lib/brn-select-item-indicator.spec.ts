@@ -1,7 +1,7 @@
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { ApplicationRef, ChangeDetectionStrategy, ChangeDetectorRef, Component, inject, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { BrnSelectImports } from '../index';
-import { find, get, settle, until } from './brn-select-testing.test';
+import { find, get, hover, settle, until } from './brn-select-testing.test';
 
 @Component({
 	imports: [BrnSelectImports],
@@ -77,6 +77,43 @@ class Compared {
 	public readonly apple = APPLE;
 	public readonly pear = PEAR;
 	public readonly equal = signal<(item: Fruit, value: Fruit) => boolean>((item, value) => item.id === value.id);
+}
+
+@Component({
+	imports: [BrnSelectImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div brnSelect multiple defaultOpen [value]="value()" (itemHighlighted)="selectAndReveal()">
+			<button brnSelectTrigger>Pick</button>
+			<div brnSelectPopup *brnSelectPortal>
+				<div brnSelectItem value="a" data-testid="option-a">
+					a
+					@if (revealed()) {
+						<span brnSelectItemIndicator data-testid="late-indicator"></span>
+					}
+				</div>
+			</div>
+		</div>
+	`,
+})
+class Revealed {
+	private readonly _changes = inject(ChangeDetectorRef);
+	private readonly _application = inject(ApplicationRef);
+	public readonly value = signal<readonly string[]>([]);
+	public readonly revealed = signal(false);
+
+	public selectAndReveal(): void {
+		if (this.revealed()) return;
+		this.value.set(['a']);
+		this._render();
+		this.revealed.set(true);
+		this._render();
+	}
+
+	private _render(): void {
+		this._changes.detectChanges();
+		this._application.tick();
+	}
 }
 
 async function render<Host>(host: new () => Host, setup: (instance: Host) => void = () => undefined) {
@@ -205,6 +242,18 @@ describe('<Select.ItemIndicator />', () => {
 		await until(fixture, () => {
 			expect(find('mounted-indicator')).toBe(null);
 			expect(get('kept-indicator').hasAttribute('hidden')).toBe(true);
+		});
+	});
+
+	it('an indicator rendered while a value change waits behind the event in flight shows the new selection', async () => {
+		const fixture = await render(Revealed);
+
+		hover(get('option-a'));
+
+		expect(get('late-indicator').parentElement).toBe(get('option-a'));
+		await until(fixture, () => {
+			expect(get('option-a').getAttribute('aria-selected')).toBe('true');
+			expect(get('late-indicator').hasAttribute('hidden')).toBe(false);
 		});
 	});
 });

@@ -8,7 +8,6 @@ import {
 	NgZone,
 	type Signal,
 	type TemplateRef,
-	untracked,
 	type ViewContainerRef,
 } from '@angular/core';
 import { brnProgram, type BrnTimeEnded, BrnTimeExecutor } from '@spartan-ng/brain/core';
@@ -110,7 +109,7 @@ export function brnSelectItemIndicatorProgram(
 	return {
 		state: program.state,
 		attached: (keepMounted) => {
-			program.send({ type: 'attached', shown: untracked(() => item.selected()), keepMounted });
+			program.send({ type: 'attached', keepMounted });
 			select.send({ type: 'indicator-added', key: item, indicator });
 		},
 		keepMountedChanged: (keepMounted) => {

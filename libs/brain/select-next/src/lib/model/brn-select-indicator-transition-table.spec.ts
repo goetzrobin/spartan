@@ -13,6 +13,8 @@ const STALE = 1;
 
 const starts = {
 	detached: { kind: 'detached' },
+	attached: { kind: 'attached', keepMounted: false, change: CHANGE },
+	'attached/kept': { kind: 'attached', keepMounted: true, change: CHANGE },
 	hidden: { kind: 'hidden', keepMounted: false, change: CHANGE },
 	'hidden/kept': { kind: 'hidden', keepMounted: true, change: CHANGE },
 	starting: { kind: 'starting', keepMounted: false, change: CHANGE },
@@ -25,9 +27,8 @@ const starts = {
 } satisfies Record<string, BrnSelectIndicatorState>;
 
 const columns = {
-	attached: { type: 'attached', shown: true, keepMounted: false },
-	'attached/hidden': { type: 'attached', shown: false, keepMounted: false },
-	'attached/hidden-kept': { type: 'attached', shown: false, keepMounted: true },
+	attached: { type: 'attached', keepMounted: false },
+	'attached/kept': { type: 'attached', keepMounted: true },
 	'keep-mounted-input-changed': { type: 'keep-mounted-input-changed', keepMounted: true },
 	'keep-mounted-input-changed/off': { type: 'keep-mounted-input-changed', keepMounted: false },
 	'display-changed': { type: 'display-changed', shown: true },
@@ -46,9 +47,8 @@ const SAME = 'same | []';
 
 const table: Record<Row, Record<ColumnName, string>> = {
 	detached: {
-		attached: 'shown#0 | [{"type":"mount"}]',
-		'attached/hidden': 'hidden#0 | []',
-		'attached/hidden-kept': 'hidden/kept#0 | [{"type":"mount"}]',
+		attached: 'attached#0 | []',
+		'attached/kept': 'attached/kept#0 | [{"type":"mount"}]',
 		'keep-mounted-input-changed': SAME,
 		'keep-mounted-input-changed/off': SAME,
 		'display-changed': SAME,
@@ -59,10 +59,35 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'animations-finished/stale': SAME,
 		destroyed: 'destroyed | []',
 	},
+	attached: {
+		attached: SAME,
+		'attached/kept': SAME,
+		'keep-mounted-input-changed': 'attached/kept#3 | [{"type":"mount"}]',
+		'keep-mounted-input-changed/off': SAME,
+		'display-changed': 'shown#3 | [{"type":"mount"}]',
+		'display-changed/hidden': 'hidden#3 | []',
+		'frame-passed': SAME,
+		'frame-passed/stale': SAME,
+		'animations-finished': SAME,
+		'animations-finished/stale': SAME,
+		destroyed: 'destroyed | []',
+	},
+	'attached/kept': {
+		attached: SAME,
+		'attached/kept': SAME,
+		'keep-mounted-input-changed': SAME,
+		'keep-mounted-input-changed/off': 'attached#3 | [{"type":"unmount"}]',
+		'display-changed': 'shown/kept#3 | []',
+		'display-changed/hidden': 'hidden/kept#3 | []',
+		'frame-passed': SAME,
+		'frame-passed/stale': SAME,
+		'animations-finished': SAME,
+		'animations-finished/stale': SAME,
+		destroyed: 'destroyed | []',
+	},
 	hidden: {
 		attached: SAME,
-		'attached/hidden': SAME,
-		'attached/hidden-kept': SAME,
+		'attached/kept': SAME,
 		'keep-mounted-input-changed': 'hidden/kept#3 | [{"type":"mount"}]',
 		'keep-mounted-input-changed/off': SAME,
 		'display-changed': 'starting#4 | [{"type":"mount"},{"type":"await-frame","change":4}]',
@@ -75,8 +100,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 	},
 	'hidden/kept': {
 		attached: SAME,
-		'attached/hidden': SAME,
-		'attached/hidden-kept': SAME,
+		'attached/kept': SAME,
 		'keep-mounted-input-changed': SAME,
 		'keep-mounted-input-changed/off': 'hidden#3 | [{"type":"unmount"}]',
 		'display-changed': 'starting/kept#4 | [{"type":"await-frame","change":4}]',
@@ -89,8 +113,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 	},
 	starting: {
 		attached: SAME,
-		'attached/hidden': SAME,
-		'attached/hidden-kept': SAME,
+		'attached/kept': SAME,
 		'keep-mounted-input-changed': 'starting/kept#3 | []',
 		'keep-mounted-input-changed/off': SAME,
 		'display-changed': SAME,
@@ -103,8 +126,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 	},
 	'starting/kept': {
 		attached: SAME,
-		'attached/hidden': SAME,
-		'attached/hidden-kept': SAME,
+		'attached/kept': SAME,
 		'keep-mounted-input-changed': SAME,
 		'keep-mounted-input-changed/off': 'starting#3 | []',
 		'display-changed': SAME,
@@ -117,8 +139,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 	},
 	shown: {
 		attached: SAME,
-		'attached/hidden': SAME,
-		'attached/hidden-kept': SAME,
+		'attached/kept': SAME,
 		'keep-mounted-input-changed': 'shown/kept#3 | []',
 		'keep-mounted-input-changed/off': SAME,
 		'display-changed': SAME,
@@ -131,8 +152,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 	},
 	'shown/kept': {
 		attached: SAME,
-		'attached/hidden': SAME,
-		'attached/hidden-kept': SAME,
+		'attached/kept': SAME,
 		'keep-mounted-input-changed': SAME,
 		'keep-mounted-input-changed/off': 'shown#3 | []',
 		'display-changed': SAME,
@@ -145,8 +165,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 	},
 	ending: {
 		attached: SAME,
-		'attached/hidden': SAME,
-		'attached/hidden-kept': SAME,
+		'attached/kept': SAME,
 		'keep-mounted-input-changed': 'ending/kept#3 | []',
 		'keep-mounted-input-changed/off': SAME,
 		'display-changed': 'starting#4 | [{"type":"await-frame","change":4}]',
@@ -159,8 +178,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 	},
 	'ending/kept': {
 		attached: SAME,
-		'attached/hidden': SAME,
-		'attached/hidden-kept': SAME,
+		'attached/kept': SAME,
 		'keep-mounted-input-changed': SAME,
 		'keep-mounted-input-changed/off': 'ending#3 | []',
 		'display-changed': 'starting/kept#4 | [{"type":"await-frame","change":4}]',
@@ -173,8 +191,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 	},
 	destroyed: {
 		attached: SAME,
-		'attached/hidden': SAME,
-		'attached/hidden-kept': SAME,
+		'attached/kept': SAME,
 		'keep-mounted-input-changed': SAME,
 		'keep-mounted-input-changed/off': SAME,
 		'display-changed': SAME,
@@ -193,6 +210,7 @@ function rowOf(state: BrnSelectIndicatorState): string {
 		case 'destroyed': {
 			return state.kind;
 		}
+		case 'attached':
 		case 'hidden':
 		case 'starting':
 		case 'shown':
@@ -208,6 +226,7 @@ function labelOf(state: BrnSelectIndicatorState): string {
 		case 'destroyed': {
 			return state.kind;
 		}
+		case 'attached':
 		case 'hidden':
 		case 'starting':
 		case 'shown':

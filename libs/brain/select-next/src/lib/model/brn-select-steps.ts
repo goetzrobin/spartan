@@ -122,7 +122,7 @@ function live<Key, Value, Cause>(
 			return brnSelectListed(state, event, context);
 		}
 		case 'indicator-added': {
-			return brnSelectIndicatorAdded(state, event.key, event.indicator);
+			return brnSelectIndicatorAdded(state, event.key, event.indicator, context);
 		}
 		case 'indicator-removed': {
 			return brnSelectIndicatorRemoved(state, event.indicator);

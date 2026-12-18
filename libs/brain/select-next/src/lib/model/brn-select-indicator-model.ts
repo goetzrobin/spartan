@@ -5,6 +5,7 @@ export interface BrnSelectIndicatorLive {
 
 export type BrnSelectIndicatorState =
 	| { readonly kind: 'detached' }
+	| ({ readonly kind: 'attached' } & BrnSelectIndicatorLive)
 	| ({ readonly kind: 'hidden' } & BrnSelectIndicatorLive)
 	| ({ readonly kind: 'starting' } & BrnSelectIndicatorLive)
 	| ({ readonly kind: 'shown' } & BrnSelectIndicatorLive)
@@ -12,7 +13,7 @@ export type BrnSelectIndicatorState =
 	| { readonly kind: 'destroyed' };
 
 export type BrnSelectIndicatorEvent =
-	| { readonly type: 'attached'; readonly shown: boolean; readonly keepMounted: boolean }
+	| { readonly type: 'attached'; readonly keepMounted: boolean }
 	| { readonly type: 'keep-mounted-input-changed'; readonly keepMounted: boolean }
 	| { readonly type: 'display-changed'; readonly shown: boolean }
 	| { readonly type: 'frame-passed'; readonly change: number }

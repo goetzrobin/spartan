@@ -22,7 +22,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'item-removed': 'closed v=banana anchor=b [b c d] | - | -',
 		'item-removed/selected': 'closed v=banana anchor=- [a c d] | - | -',
 		'item-removed/unknown': 'same | ignored | -',
-		'indicator-added': 'closed v=banana anchor=b [a b c d] marks=a,b,b,c,d | - | -',
+		'indicator-added': 'closed v=banana anchor=b [a b c d] marks=a,b,b,c,d | - | selection +b',
 		'indicator-added/known': 'same | ignored | -',
 		'indicator-removed': 'closed v=banana anchor=b [a b c d] marks=a,b,d | - | -',
 		'indicator-removed/unknown': 'same | ignored | -',
@@ -121,7 +121,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'item-removed': 'closed v=banana anchor=b [b c d] mounting="Apple" | - | -',
 		'item-removed/selected': 'closed v=banana anchor=- [a c d] mounting="Apple" | - | -',
 		'item-removed/unknown': 'same | ignored | -',
-		'indicator-added': 'closed v=banana anchor=b [a b c d] marks=a,b,b,c,d mounting="Apple" | - | -',
+		'indicator-added': 'closed v=banana anchor=b [a b c d] marks=a,b,b,c,d mounting="Apple" | - | selection +b',
 		'indicator-added/known': 'same | ignored | -',
 		'indicator-removed': 'closed v=banana anchor=b [a b c d] marks=a,b,d mounting="Apple" | - | -',
 		'indicator-removed/unknown': 'same | ignored | -',
@@ -220,7 +220,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'item-removed': 'closed v=banana anchor=b [b c d] wanted | - | -',
 		'item-removed/selected': 'closed v=banana anchor=- [a c d] wanted | - | -',
 		'item-removed/unknown': 'same | ignored | -',
-		'indicator-added': 'closed v=banana anchor=b [a b c d] marks=a,b,b,c,d wanted | - | -',
+		'indicator-added': 'closed v=banana anchor=b [a b c d] marks=a,b,b,c,d wanted | - | selection +b',
 		'indicator-added/known': 'same | ignored | -',
 		'indicator-removed': 'closed v=banana anchor=b [a b c d] marks=a,b,d wanted | - | -',
 		'indicator-removed/unknown': 'same | ignored | -',
@@ -319,7 +319,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'item-removed/selected':
 			'open v=banana anchor=- [a c d] wanted aligned anchored | - | propose null none, lit none@-1 none, focus popup',
 		'item-removed/unknown': 'same | ignored | -',
-		'indicator-added': 'open v=banana anchor=b [a b c d] marks=a,b,b,c,d wanted aligned lit=b anchored | - | -',
+		'indicator-added':
+			'open v=banana anchor=b [a b c d] marks=a,b,b,c,d wanted aligned lit=b anchored | - | selection +b',
 		'indicator-added/known': 'same | ignored | -',
 		'indicator-removed': 'open v=banana anchor=b [a b c d] marks=a,b,d wanted aligned lit=b anchored | - | -',
 		'indicator-removed/unknown': 'same | ignored | -',
@@ -430,7 +431,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 			'open v=banana anchor=- [a c d] wanted aligned selected-ok unselected-ok anchored | - | propose null none, lit none@-1 none, focus popup',
 		'item-removed/unknown': 'same | ignored | -',
 		'indicator-added':
-			'open v=banana anchor=b [a b c d] marks=a,b,b,c,d wanted aligned selected-ok unselected-ok lit=b anchored | - | -',
+			'open v=banana anchor=b [a b c d] marks=a,b,b,c,d wanted aligned selected-ok unselected-ok lit=b anchored | - | selection +b',
 		'indicator-added/known': 'same | ignored | -',
 		'indicator-removed':
 			'open v=banana anchor=b [a b c d] marks=a,b,d wanted aligned selected-ok unselected-ok lit=b anchored | - | -',
@@ -555,7 +556,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 			'open v=banana anchor=- [a c d] wanted aligned selected-ok unselected-ok pointer=touch anchored | - | propose null none, lit none@-1 none, focus popup',
 		'item-removed/unknown': 'same | ignored | -',
 		'indicator-added':
-			'open v=banana anchor=b [a b c d] marks=a,b,b,c,d wanted aligned selected-ok unselected-ok pointer=touch lit=b anchored | - | -',
+			'open v=banana anchor=b [a b c d] marks=a,b,b,c,d wanted aligned selected-ok unselected-ok pointer=touch lit=b anchored | - | selection +b',
 		'indicator-added/known': 'same | ignored | -',
 		'indicator-removed':
 			'open v=banana anchor=b [a b c d] marks=a,b,d wanted aligned selected-ok unselected-ok pointer=touch lit=b anchored | - | -',
@@ -677,7 +678,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 			'open v=banana anchor=- [a c d] wanted aligned selected-ok unselected-ok scrolling=down | - | propose null none',
 		'item-removed/unknown': 'same | ignored | -',
 		'indicator-added':
-			'open v=banana anchor=b [a b c d] marks=a,b,b,c,d wanted aligned selected-ok unselected-ok scrolling=down | - | -',
+			'open v=banana anchor=b [a b c d] marks=a,b,b,c,d wanted aligned selected-ok unselected-ok scrolling=down | - | selection +b',
 		'indicator-added/known': 'same | ignored | -',
 		'indicator-removed':
 			'open v=banana anchor=b [a b c d] marks=a,b,d wanted aligned selected-ok unselected-ok scrolling=down | - | -',
@@ -800,7 +801,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'item-removed/selected':
 			'open v=[banana] anchor=- [a c d] wanted aligned anchored | - | propose [] none, lit none@-1 none, focus popup',
 		'item-removed/unknown': 'same | ignored | -',
-		'indicator-added': 'open v=[banana] anchor=b [a b c d] marks=a,b,b,c,d wanted aligned lit=b anchored | - | -',
+		'indicator-added':
+			'open v=[banana] anchor=b [a b c d] marks=a,b,b,c,d wanted aligned lit=b anchored | - | selection +b',
 		'indicator-added/known': 'same | ignored | -',
 		'indicator-removed': 'open v=[banana] anchor=b [a b c d] marks=a,b,d wanted aligned lit=b anchored | - | -',
 		'indicator-removed/unknown': 'same | ignored | -',
@@ -913,7 +915,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 			'open v=[banana] anchor=- [a c d] wanted aligned selected-ok unselected-ok anchored activating=c echo=c | - | propose [] none, lit none@-1 none, focus popup',
 		'item-removed/unknown': 'same | ignored | -',
 		'indicator-added':
-			'open v=[banana] anchor=b [a b c d] marks=a,b,b,c,d wanted aligned selected-ok unselected-ok lit=b anchored activating=c echo=c | - | -',
+			'open v=[banana] anchor=b [a b c d] marks=a,b,b,c,d wanted aligned selected-ok unselected-ok lit=b anchored activating=c echo=c | - | selection +b',
 		'indicator-added/known': 'same | ignored | -',
 		'indicator-removed':
 			'open v=[banana] anchor=b [a b c d] marks=a,b,d wanted aligned selected-ok unselected-ok lit=b anchored activating=c echo=c | - | -',
@@ -1039,7 +1041,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 			'open v=[banana] anchor=- [a c d] wanted aligned selected-ok unselected-ok anchored echo=c | - | propose [] none, lit none@-1 none, focus popup',
 		'item-removed/unknown': 'same | ignored | -',
 		'indicator-added':
-			'open v=[banana] anchor=b [a b c d] marks=a,b,b,c,d wanted aligned selected-ok unselected-ok lit=b anchored echo=c | - | -',
+			'open v=[banana] anchor=b [a b c d] marks=a,b,b,c,d wanted aligned selected-ok unselected-ok lit=b anchored echo=c | - | selection +b',
 		'indicator-added/known': 'same | ignored | -',
 		'indicator-removed':
 			'open v=[banana] anchor=b [a b c d] marks=a,b,d wanted aligned selected-ok unselected-ok lit=b anchored echo=c | - | -',
@@ -1164,7 +1166,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 			'open v=[banana] anchor=- [a c d] wanted aligned selected-ok unselected-ok anchored activating=c | - | propose [] none, lit none@-1 none, focus popup',
 		'item-removed/unknown': 'same | ignored | -',
 		'indicator-added':
-			'open v=[banana] anchor=b [a b c d] marks=a,b,b,c,d wanted aligned selected-ok unselected-ok lit=b anchored activating=c | - | -',
+			'open v=[banana] anchor=b [a b c d] marks=a,b,b,c,d wanted aligned selected-ok unselected-ok lit=b anchored activating=c | - | selection +b',
 		'indicator-added/known': 'same | ignored | -',
 		'indicator-removed':
 			'open v=[banana] anchor=b [a b c d] marks=a,b,d wanted aligned selected-ok unselected-ok lit=b anchored activating=c | - | -',
@@ -1283,7 +1285,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'item-removed': 'closing v=banana anchor=b [b c d] wanted | - | -',
 		'item-removed/selected': 'closing v=banana anchor=- [a c d] wanted | - | -',
 		'item-removed/unknown': 'same | ignored | -',
-		'indicator-added': 'closing v=banana anchor=b [a b c d] marks=a,b,b,c,d wanted | - | -',
+		'indicator-added': 'closing v=banana anchor=b [a b c d] marks=a,b,b,c,d wanted | - | selection +b',
 		'indicator-added/known': 'same | ignored | -',
 		'indicator-removed': 'closing v=banana anchor=b [a b c d] marks=a,b,d wanted | - | -',
 		'indicator-removed/unknown': 'same | ignored | -',

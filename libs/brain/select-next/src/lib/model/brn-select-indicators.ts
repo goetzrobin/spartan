@@ -22,9 +22,14 @@ export function brnSelectIndicatorAdded<Key, Value, Cause>(
 	state: Live<Key, Value>,
 	key: Key,
 	indicator: BrnSelectIndicatorRef,
+	context: BrnSelectContext<Value>,
 ): BrnSelectStep<Key, Value, Cause> {
 	if (state.indicators.some((slot) => slot.indicator === indicator)) return brnSelectIgnored(state);
-	return brnSelectStepped({ ...state, indicators: [...state.indicators, { key, indicator }] });
+	const shown = brnSelectItemSelected(state, key, context);
+	return brnSelectStepped(
+		{ ...state, indicators: [...state.indicators, { key, indicator }] },
+		notified([{ key, indicator, shown }]),
+	);
 }
 
 export function brnSelectIndicatorRemoved<Key, Value, Cause>(
