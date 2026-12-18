@@ -98,7 +98,7 @@ describe('BrnScrollArea sizing', () => {
 		host.visible.set(true);
 		const thumb = byTestId('thumb-vertical');
 		await waitFor(fixture, () => {
-			expect(getComputedStyle(thumb).getPropertyValue('--scroll-area-thumb-height')).not.toBe('0px');
+			expect(parseFloat(getComputedStyle(thumb).getPropertyValue('--scroll-area-thumb-height'))).toBeGreaterThan(0);
 		});
 	});
 
@@ -181,8 +181,8 @@ describe('BrnScrollArea sizing', () => {
 			await waitFor(fixture, () => expect(root).toHaveAttribute('data-has-overflow-x'));
 			await waitFor(fixture, () => expect(root).toHaveAttribute('data-has-overflow-y'));
 			expect(corner).not.toHaveAttribute('hidden');
-			expect(viewport.style.getPropertyValue('--scroll-area-overflow-x-end')).not.toBe('0px');
-			expect(viewport.style.getPropertyValue('--scroll-area-overflow-y-end')).not.toBe('0px');
+			expect(parseFloat(viewport.style.getPropertyValue('--scroll-area-overflow-x-end'))).toBeGreaterThan(0);
+			expect(parseFloat(viewport.style.getPropertyValue('--scroll-area-overflow-y-end'))).toBeGreaterThan(0);
 
 			host.contentWidth.set(VIEWPORT_SIZE / 2);
 			host.contentHeight.set(VIEWPORT_SIZE / 2);
@@ -230,6 +230,19 @@ describe('BrnScrollArea sizing', () => {
 		expect(style.paddingLeft).toBe('0px');
 		expect(style.paddingRight).toBe('0px');
 		expect(style.paddingBottom).toBe('0px');
+	});
+
+	it('does not pad BrnScrollAreaContent for overlay scrollbars', async () => {
+		const { fixture } = createHost((h) => {
+			h.content.set('wrapped');
+			h.scrollbars.set([
+				{ orientation: 'vertical', thumb: false, style: `width: ${SCROLLBAR_WIDTH}px; height: 100%` },
+				{ orientation: 'horizontal', thumb: false, style: `height: ${SCROLLBAR_HEIGHT}px; width: 100%` },
+			]);
+		});
+		await settle(fixture);
+		const style = getComputedStyle(byTestId('content'));
+		expect([style.paddingLeft, style.paddingRight, style.paddingBottom]).toEqual(['0px', '0px', '0px']);
 	});
 
 	async function expectThumbs(size: number, verticalStyle: string, horizontalStyle: string, thumb = false) {
@@ -443,8 +456,7 @@ describe('BrnScrollArea overflow data attributes', () => {
 		await waitFor(fixture, () => expect(viewport).toHaveAttribute('data-overflow-x-start'));
 		expect(viewport.style.getPropertyValue('--scroll-area-overflow-x-start')).toBe('35px');
 		const horizontalEnd = viewport.style.getPropertyValue('--scroll-area-overflow-x-end');
-		expect(horizontalEnd).not.toBe('');
-		expect(horizontalEnd).not.toBe('0px');
+		expect(parseFloat(horizontalEnd)).toBeGreaterThan(0);
 	});
 
 	it('applies numeric overflowEdgeThreshold to every edge [sa-32]', async () => {
