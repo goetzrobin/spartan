@@ -3,6 +3,7 @@ export * from './lib/brn-slider-control';
 export * from './lib/brn-slider-indicator';
 export * from './lib/brn-slider-label';
 export * from './lib/brn-slider-root';
+export * from './lib/brn-slider-root-options';
 export * from './lib/brn-slider-runner';
 export * from './lib/brn-slider-thumb';
 export * from './lib/brn-slider-token';

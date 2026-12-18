@@ -1,5 +1,5 @@
 import { renderSlider } from './brn-slider-host.test';
-import { BRN_SLIDER_EMPTY_RANGE } from './brn-slider-root';
+import { BRN_SLIDER_EMPTY_RANGE } from './brn-slider-root-options';
 import { byTestId, inputs } from './brn-slider-testing.test';
 
 describe('BrnSliderValue (Base UI)', () => {

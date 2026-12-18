@@ -1,5 +1,5 @@
 import { computed, type Provider, type Signal } from '@angular/core';
-import { brnConfig, type BrnOrientation } from '@spartan-ng/brain/core';
+import { type BrnConfigLayer, brnLayeredConfig, type BrnOrientation } from '@spartan-ng/brain/core';
 import type { BrnSliderThumbCollision } from './model/brn-slider-collision';
 import type { BrnSliderThumbAlignment } from './model/brn-slider-model';
 
@@ -25,10 +25,14 @@ export const BRN_SLIDER_DEFAULTS: BrnSliderConfig = {
 	thumbCollisionBehavior: 'push',
 };
 
-const sliderConfig = brnConfig<BrnSliderConfig>('BrnSliderConfig', BRN_SLIDER_DEFAULTS);
+const sliderConfig = brnLayeredConfig<BrnSliderConfig>('BrnSliderConfig', BRN_SLIDER_DEFAULTS);
 
 export function provideBrnSliderConfig(config: Partial<BrnSliderConfig>): Provider {
 	return sliderConfig.provide(config);
+}
+
+export function provideBrnSliderConfigLayer(layer: () => BrnConfigLayer<BrnSliderConfig>): Provider {
+	return sliderConfig.provideLayer(layer);
 }
 
 export function injectBrnSliderConfig(): BrnSliderConfig {

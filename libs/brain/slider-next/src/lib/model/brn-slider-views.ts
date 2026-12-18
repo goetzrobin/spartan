@@ -1,6 +1,11 @@
 import type { BrnOrientation, BrnPx, BrnTextDirection } from '@spartan-ng/brain/core';
-import type { BrnSliderGesture, BrnSliderThumbAlignment, BrnSliderThumbEntry } from './brn-slider-model';
-import { brnSliderPercent } from './brn-slider-numbers';
+import type {
+	BrnSliderGesture,
+	BrnSliderState,
+	BrnSliderThumbAlignment,
+	BrnSliderThumbEntry,
+} from './brn-slider-model';
+import { type BrnSliderNumericValue, brnSliderPercent } from './brn-slider-numbers';
 
 export type BrnSliderStyle = Readonly<Record<string, string | null>>;
 
@@ -123,4 +128,59 @@ export function brnSliderDefaultValueText(
 
 export function brnSliderMark(present: boolean): '' | null {
 	return present ? '' : null;
+}
+
+export interface BrnSliderMarkFacts {
+	readonly orientation: BrnOrientation;
+	readonly disabled: boolean;
+	readonly dragging: boolean;
+	readonly touched: boolean;
+	readonly dirty: boolean;
+	readonly filled: boolean;
+	readonly focused: boolean;
+	readonly valid: boolean;
+	readonly invalid: boolean;
+}
+
+export function brnSliderMarksOf(facts: BrnSliderMarkFacts) {
+	return {
+		orientation: facts.orientation,
+		disabled: brnSliderMark(facts.disabled),
+		dragging: brnSliderMark(facts.dragging),
+		touched: brnSliderMark(facts.touched),
+		dirty: brnSliderMark(facts.dirty),
+		filled: brnSliderMark(facts.filled),
+		focused: brnSliderMark(facts.focused),
+		valid: brnSliderMark(facts.valid),
+		invalid: brnSliderMark(facts.invalid),
+	} as const;
+}
+
+export function brnSliderFormValue(
+	value: BrnSliderNumericValue | null,
+	values: readonly number[],
+): BrnSliderNumericValue | null {
+	return value !== null && typeof value !== 'number' ? values : (values[0] ?? null);
+}
+
+export function brnSliderLayoutOf(
+	state: BrnSliderState,
+	settings: Omit<BrnSliderLayout, 'thumbs' | 'controlSize'>,
+): BrnSliderLayout {
+	return {
+		...settings,
+		thumbs: state.kind === 'live' ? state.thumbs : [],
+		controlSize: state.kind === 'live' ? state.controlSize : null,
+	};
+}
+
+export function brnSliderInputIds(
+	state: BrnSliderState,
+	valueCount: number,
+	controlId: string,
+	suffix: string,
+): readonly string[] {
+	const thumbs = state.kind === 'live' ? state.thumbs : [];
+	if (thumbs.length <= 1 && valueCount <= 1) return [controlId];
+	return thumbs.map((thumb) => `${thumb.id}${suffix}`);
 }

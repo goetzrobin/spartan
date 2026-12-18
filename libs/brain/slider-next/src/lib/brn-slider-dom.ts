@@ -1,5 +1,11 @@
 import { type BrnOrientation, brnPx, type BrnPx, type BrnTextDirection } from '@spartan-ng/brain/core';
-import type { BrnSliderEdges, BrnSliderPressedThumb, BrnSliderThumbHit } from './model/brn-slider-model';
+import type { BrnFormControlMemberInput } from '@spartan-ng/brain/form-control-next';
+import type {
+	BrnSliderEdges,
+	BrnSliderPressedThumb,
+	BrnSliderThumbEntry,
+	BrnSliderThumbHit,
+} from './model/brn-slider-model';
 
 export interface BrnSliderAxis {
 	readonly orientation: BrnOrientation;
@@ -75,4 +81,24 @@ export function brnSliderPressedThumbOf(
 export function brnSliderActiveElement(element: HTMLElement): Element | null {
 	const root = element.getRootNode();
 	return root instanceof Document || root instanceof ShadowRoot ? root.activeElement : null;
+}
+
+export function brnSliderLookup(element: HTMLElement, id: string): HTMLElement | null {
+	const root = element.getRootNode();
+	return root instanceof Document || root instanceof ShadowRoot ? root.getElementById(id) : null;
+}
+
+export function brnSliderThumbElementsOf(
+	element: HTMLElement,
+	thumbs: readonly BrnSliderThumbEntry[],
+	inputIds: readonly string[],
+): readonly BrnSliderThumbElements[] {
+	return thumbs.map((thumb, index) => {
+		const input = brnSliderLookup(element, inputIds[index] ?? '');
+		return { thumb: brnSliderLookup(element, thumb.id), input: input instanceof HTMLInputElement ? input : null };
+	});
+}
+
+export function brnSliderMemberInputs(thumbs: readonly BrnSliderThumbElements[]): readonly BrnFormControlMemberInput[] {
+	return thumbs.flatMap(({ input }, index) => (input === null ? [] : [{ key: String(index), input, target: input }]));
 }
