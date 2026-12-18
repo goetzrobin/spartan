@@ -32,8 +32,8 @@ A family (`describe.for`, `it.each`) is one line.
 
 ### hover opening
 
-3. `menu-3` **stays open while the pointer crosses the gap from the trigger to the popup** (browser; missing feature)
-   No `openOnHover` on the root menu trigger yet (the menubar needs it).
+3. `menu-3` **stays open while the pointer crosses the gap from the trigger to the popup** (browser; covered)
+   brn-menu-trigger-hover.spec.ts: "stays open while the pointer crosses the gap from the trigger to the popup".
 
 ### opening
 
@@ -170,8 +170,8 @@ A family (`describe.for`, `it.each`) is one line.
 
 ### contained and detached triggers › hover close
 
-55. `menu-55` **does not close after hovering out of a popup opened without trigger hover** (browser; missing feature)
-    No `openOnHover` on the root menu trigger yet (the menubar needs it).
+55. `menu-55` **does not close after hovering out of a popup opened without trigger hover** (browser; covered)
+    brn-menu-trigger-hover.spec.ts: "does not close after hovering out of a popup opened without trigger hover".
 
 ### contained and detached triggers › controlled open interactions
 
@@ -179,8 +179,8 @@ A family (`describe.for`, `it.each`) is one line.
     Missing: no menu test for this yet.
 57. `menu-57` **does not close after hovering out of a popup opened externally** (browser; covered)
     brn-menu-root-a-controlled.spec.ts: "does not close after hovering out of a popup opened externally".
-58. `menu-58` **closes after hovering out of a popup opened by its trigger** (browser; gap)
-    Missing: no menu test for this yet.
+58. `menu-58` **closes after hovering out of a popup opened by its trigger** (browser; covered)
+    brn-menu-trigger-hover.spec.ts: "closes after hovering out of a popup opened by its trigger".
 59. `menu-59` **keeps the trigger that reopens the menu before its exit animation completes** (browser; covered)
     brn-menu-root-a-controlled.spec.ts: "keeps the trigger that reopens the menu before its exit animation completes".
 60. `menu-60` **clears the active trigger when a controlled close completes without a reopen** (browser; covered)
@@ -207,38 +207,38 @@ A family (`describe.for`, `it.each`) is one line.
 
 ### contained and detached triggers › prop: openOnHover
 
-66. `menu-66` **keeps a hover-opened menu open while the pointer moves into its open submenu** (browser; gap)
-    Missing: no menu test for this yet.
-67. `menu-67` **opens when the trigger is hovered and closes when it is no longer hovered** (browser; missing feature)
-    No `openOnHover` on the root menu trigger yet (the menubar needs it).
-68. `menu-68` **cancels a pending hover open when the `close` action is called** (browser; missing feature)
-    No `openOnHover` on the root menu trigger yet (the menubar needs it).
+66. `menu-66` **keeps a hover-opened menu open while the pointer moves into its open submenu** (browser; covered)
+    brn-menu-trigger-hover.spec.ts: "keeps a hover-opened menu open while the pointer moves into its open submenu".
+67. `menu-67` **opens when the trigger is hovered and closes when it is no longer hovered** (browser; covered)
+    brn-menu-trigger-hover.spec.ts: "opens when the trigger is hovered and closes when it is no longer hovered".
+68. `menu-68` **cancels a pending hover open when the `close` action is called** (browser; covered)
+    brn-menu-trigger-hover.spec.ts: "cancels a pending hover open when the `close` action is called".
 69. `menu-69` **opens the submenu on hover with zero delay** (browser; covered)
     submenu: "opens at once on hover when the delay is zero".
 70. `menu-70` **does not clear body pointer-events styles when closing a scoped submenu** (browser; covered)
     brn-menu-root-a-hover.spec.ts: "does not clear body pointer-events styles when closing a scoped submenu".
 71. `menu-71` **scopes submenu safePolygon pointer events to the parent menu with keepMounted portal** (browser; gap)
     Missing: no menu test for this yet.
-72. `menu-72` **should not close when submenu is hovered after root menu is hovered** (browser; missing feature)
-    The root opens on hover (`openOnHover` on the trigger); no `openOnHover` on the root menu trigger yet.
+72. `menu-72` **should not close when submenu is hovered after root menu is hovered** (browser; covered)
+    brn-menu-trigger-hover.spec.ts: "should not close when submenu is hovered after root menu is hovered".
 73. `menu-73` **keeps the parent submenu open after a third-level submenu closes due to sibling hover** (browser; covered)
     submenu: "closes a third level on a sibling hover and keeps the second level open".
 
 ### contained and detached triggers › prop: openOnHover › modal behavior
 
-74. `menu-74` **reopens on hover after an impatient click closes via item press** (browser; missing feature)
-    No `openOnHover` on the root menu trigger yet (the menubar needs it).
-75. `menu-75` **treats hover-opened menus as modal after a click** (browser; missing feature)
-    No `openOnHover` on the root menu trigger yet (the menubar needs it).
+74. `menu-74` **reopens on hover after an impatient click closes via item press** (browser; covered)
+    brn-menu-trigger-hover.spec.ts: "reopens on hover after an impatient click closes via item press".
+75. `menu-75` **treats hover-opened menus as modal after a click** (browser; covered)
+    brn-menu-trigger-hover.spec.ts: "treats hover-opened menus as modal after a click".
 
 ### contained and detached triggers › prop: closeDelay
 
-76. `menu-76` **should close after delay** (browser; missing feature)
-    No `openOnHover` on the root menu trigger yet (the menubar needs it).
+76. `menu-76` **should close after delay** (browser; covered)
+    brn-menu-trigger-hover.spec.ts: "should close after delay".
 77. `menu-77` **should close submenu after delay when hovering a sibling item** (browser; covered)
     submenu: "closes the submenu when the pointer moves on to a sibling item".
-78. `menu-78` **should not restart closeDelay on repeated mousemove over sibling items** (browser; missing feature)
-    No `openOnHover` on the root menu trigger yet (the menubar needs it).
+78. `menu-78` **should not restart closeDelay on repeated mousemove over sibling items** (browser; covered)
+    brn-menu-trigger-hover.spec.ts: "should not restart closeDelay on repeated mousemove over sibling items".
 
 ### contained and detached triggers › submenu hover open
 
@@ -353,8 +353,8 @@ A family (`describe.for`, `it.each`) is one line.
 
 112. `menu-112` **reports a close after the parent declined a hover open without canceling it** (browser; gap)
      Missing: no menu test for this yet.
-113. `menu-113` **does not report a close after the parent canceled a hover open** (browser; gap)
-     Missing: no menu test for this yet.
+113. `menu-113` **does not report a close after the parent canceled a hover open** (browser; covered)
+     brn-menu-trigger-hover.spec.ts: "does not report a close after the parent canceled a hover open".
 114. `menu-114` **reports two identical requests made in one tick twice** (browser; gap)
      Missing: no menu test for this yet.
 115. `menu-115` **ignores a request made before the root has mounted** (browser; gap)
@@ -1578,19 +1578,19 @@ A family (`describe.for`, `it.each`) is one line.
 
 ### impatient clicks with `openOnHover=true`
 
-10. `menu-551` **does not close the menu if the user clicks too quickly** (browser; missing feature)
-    No `openOnHover` on the root menu trigger yet (the menubar needs it).
-11. `menu-552` **closes the menu if the user clicks patiently** (browser; missing feature)
-    No `openOnHover` on the root menu trigger yet (the menubar needs it).
-12. `menu-553` **sticks if the user clicks impatiently** (browser; missing feature)
-    No `openOnHover` on the root menu trigger yet (the menubar needs it).
-13. `menu-554` **sticks when clicked before the hover delay completes** (browser; missing feature)
-    No `openOnHover` on the root menu trigger yet (the menubar needs it).
-14. `menu-555` **should keep the menu open when re-hovered and clicked within the patient threshold** (browser; missing feature)
-    No `openOnHover` on the root menu trigger yet (the menubar needs it).
+10. `menu-551` **does not close the menu if the user clicks too quickly** (browser; covered)
+    brn-menu-trigger-hover.spec.ts: "does not close the menu if the user clicks too quickly".
+11. `menu-552` **closes the menu if the user clicks patiently** (browser; covered)
+    brn-menu-trigger-hover.spec.ts: "closes the menu if the user clicks patiently".
+12. `menu-553` **sticks if the user clicks impatiently** (browser; covered)
+    brn-menu-trigger-hover.spec.ts: "sticks if the user clicks impatiently".
+13. `menu-554` **sticks when clicked before the hover delay completes** (browser; covered)
+    brn-menu-trigger-hover.spec.ts: "sticks when clicked before the hover delay completes".
+14. `menu-555` **should keep the menu open when re-hovered and clicked within the patient threshold** (browser; covered)
+    brn-menu-trigger-hover.spec.ts: "should keep the menu open when re-hovered and clicked within the patient threshold".
 
-15. `menu-556` **keeps a hover-opened menu open when mouseup lands outside the trigger DOM but within its bounds** (browser; gap)
-    Missing: no menu test for this yet.
+15. `menu-556` **keeps a hover-opened menu open when mouseup lands outside the trigger DOM but within its bounds** (browser; covered)
+    brn-menu-trigger-hover.spec.ts: "keeps a hover-opened menu open when mouseup lands outside the trigger DOM but within its bounds".
 
 ### preventBaseUIHandler
 
@@ -1641,10 +1641,10 @@ Called from MenuRoot.test.tsx with click triggers and `role="menu"`.
     As for the hover card: the engine has no such option.
 15. `menu-575` **reopens a popup that is still mounted once the hover delay ends without a `close` action** (browser; missing feature)
     As for the hover card: the engine has no such option.
-16. `menu-576` **is not called when the pointer leaves the trigger before the hover delay ends** (browser; missing feature)
-    No `openOnHover` on the root menu trigger yet.
-17. `menu-577` **opens once the hover delay ends without a `close` action** (browser; missing feature)
-    No `openOnHover` on the root menu trigger yet.
+16. `menu-576` **is not called when the pointer leaves the trigger before the hover delay ends** (browser; covered)
+    brn-menu-trigger-hover.spec.ts: "is not called when the pointer leaves the trigger before the hover delay ends".
+17. `menu-577` **opens once the hover delay ends without a `close` action** (browser; covered)
+    brn-menu-trigger-hover.spec.ts: "opens once the hover delay ends without a `close` action".
 18. `menu-578` **closes normally after a canceled close that asked to keep the popup mounted** (browser; covered)
     popup conformance: "closes normally after a canceled close that asked to keep the popup mounted".
 19. `menu-579` **keeps a controlled popup from finishing its close when it prevents unmounting after an await, with $name** (browser; covered)

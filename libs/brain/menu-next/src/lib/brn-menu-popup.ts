@@ -33,7 +33,8 @@ import { brnIsTypeaheadKey } from './model/brn-menu-typeahead';
 		'[attr.data-nested]': '_menu.parent === null ? null : ""',
 		'[attr.data-instant]': '_instant()',
 		'(keydown)': 'onKeyDown($event)',
-		'(pointerleave)': 'onPointerLeave()',
+		'(pointerenter)': 'onPointerEnter($event)',
+		'(pointerleave)': 'onPointerLeave($event)',
 	},
 })
 export class BrnMenuPopup implements OnDestroy {
@@ -71,8 +72,14 @@ export class BrnMenuPopup implements OnDestroy {
 		this._menu.send({ type: 'popup-unmounted' });
 	}
 
-	protected onPointerLeave(): void {
+	protected onPointerEnter(event: PointerEvent): void {
+		if (this._menu.parent === null && event.pointerType === 'mouse') this._popover.hover.popupEntered();
+	}
+
+	protected onPointerLeave(event: PointerEvent): void {
 		this._menu.send({ type: 'popup-pointer-left' });
+		if (this._menu.parent !== null || event.pointerType !== 'mouse') return;
+		this._popover.hover.popupLeft(this._popover.parts.triggerElement(this._popover.hover.owner()), event);
 	}
 
 	protected onKeyDown(event: KeyboardEvent): void {
