@@ -2,9 +2,17 @@ import { brnMs, brnPx } from '@spartan-ng/brain/core/pure';
 import { describe, expect, it } from 'vitest';
 import { brnDrawerAsksSnapChange, brnDrawerDecided } from './brn-drawer-decision';
 import { brnDrawerSelectedSnapPoint } from './brn-drawer-derived';
-import type { BrnDrawerContext, BrnDrawerEvent, BrnDrawerLayout, BrnDrawerState } from './brn-drawer-model';
+import type {
+	BrnDrawerContext,
+	BrnDrawerEvent,
+	BrnDrawerLayout,
+	BrnDrawerState,
+	BrnDrawerSwipeSource,
+} from './brn-drawer-model';
 import { brnInitialDrawerState } from './brn-drawer-model';
 import { nextBrnDrawerState } from './brn-drawer-steps';
+
+const mouse: BrnDrawerSwipeSource = { kind: 'pointer', pointerId: 1 };
 
 const layout: BrnDrawerLayout = {
 	popupHeight: brnPx(400),
@@ -22,7 +30,7 @@ const context: BrnDrawerContext = {
 };
 
 function pointer(y: number, time: number) {
-	return { pointerId: 1, clientX: brnPx(0), clientY: brnPx(y), time: brnMs(time) };
+	return { clientX: brnPx(0), clientY: brnPx(y), time: brnMs(time) };
 }
 
 function after(events: readonly BrnDrawerEvent[]): BrnDrawerState {
@@ -38,10 +46,10 @@ function selected(state: BrnDrawerState): unknown {
 }
 
 const pressedAndDragged = after([
-	{ type: 'swipe-pressed', pointer: pointer(0, 10) },
-	{ type: 'swipe-moved', pointer: pointer(100, 400) },
+	{ type: 'swipe-pressed', source: mouse, pointer: pointer(0, 10) },
+	{ type: 'swipe-moved', source: mouse, pointer: pointer(100, 400) },
 ]);
-const released: BrnDrawerEvent = { type: 'swipe-released', pointer: pointer(200, 2000) };
+const released: BrnDrawerEvent = { type: 'swipe-released', source: mouse, pointer: pointer(200, 2000) };
 
 describe('BrnDrawer snap point change, answered by the parent', () => {
 	it('asks to change the snap point when a swipe settles on another point', () => {
@@ -84,10 +92,10 @@ describe('BrnDrawer snap point change, answered by the parent', () => {
 	});
 
 	it('rejects the dismissal when the change to no snap point is cancelled', () => {
-		const flicked: BrnDrawerEvent = { type: 'swipe-released', pointer: pointer(380, 420) };
+		const flicked: BrnDrawerEvent = { type: 'swipe-released', source: mouse, pointer: pointer(380, 420) };
 		const dragged = after([
-			{ type: 'swipe-pressed', pointer: pointer(0, 10) },
-			{ type: 'swipe-moved', pointer: pointer(300, 400) },
+			{ type: 'swipe-pressed', source: mouse, pointer: pointer(0, 10) },
+			{ type: 'swipe-moved', source: mouse, pointer: pointer(300, 400) },
 		]);
 		const step = nextBrnDrawerState(dragged, flicked, context);
 		expect(step.state.kind).toBe('dismissing');

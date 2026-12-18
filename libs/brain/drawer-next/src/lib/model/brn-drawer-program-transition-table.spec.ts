@@ -1,7 +1,7 @@
 import { brnMs, brnPx } from '@spartan-ng/brain/core/pure';
 import { describe, expect, it } from 'vitest';
 import { brnDrawerSelectedSnapPoint } from './brn-drawer-derived';
-import type { BrnDrawerContext, BrnDrawerLayout } from './brn-drawer-model';
+import type { BrnDrawerContext, BrnDrawerLayout, BrnDrawerSwipeSource } from './brn-drawer-model';
 import { brnInitialDrawerState } from './brn-drawer-model';
 import {
 	type BrnDrawerProgramEvent,
@@ -9,6 +9,8 @@ import {
 	brnInitialDrawerProgramState,
 	nextBrnDrawerProgramState,
 } from './brn-drawer-program';
+
+const mouse: BrnDrawerSwipeSource = { kind: 'pointer', pointerId: 1 };
 
 const layout: BrnDrawerLayout = {
 	popupHeight: brnPx(400),
@@ -26,7 +28,7 @@ const context: BrnDrawerContext = {
 };
 
 function pointer(y: number, time: number) {
-	return { pointerId: 1, clientX: brnPx(0), clientY: brnPx(y), time: brnMs(time) };
+	return { clientX: brnPx(0), clientY: brnPx(y), time: brnMs(time) };
 }
 
 function after(events: readonly BrnDrawerProgramEvent[]): BrnDrawerProgramState {
@@ -76,10 +78,10 @@ const columns: Record<Column, BrnDrawerProgramEvent> = {
 	'snap-point-input': { type: 'snap-point-input', input: { kind: 'set', value: 1 } },
 	'snap-points-input': { type: 'snap-points-input' },
 	'snap-point-requested': { type: 'snap-point-requested', value: 1 },
-	'swipe-pressed': { type: 'swipe-pressed', pointer: pointer(0, 10) },
-	'swipe-moved': { type: 'swipe-moved', pointer: pointer(30, 50) },
-	'swipe-released': { type: 'swipe-released', pointer: pointer(20, 2000) },
-	'swipe-cancelled': { type: 'swipe-cancelled', pointerId: 1 },
+	'swipe-pressed': { type: 'swipe-pressed', source: mouse, pointer: pointer(0, 10) },
+	'swipe-moved': { type: 'swipe-moved', source: mouse, pointer: pointer(30, 50) },
+	'swipe-released': { type: 'swipe-released', source: mouse, pointer: pointer(20, 2000) },
+	'swipe-cancelled': { type: 'swipe-cancelled', source: mouse },
 	'swipe-close-answered': { type: 'swipe-close-answered', answer: 'closing' },
 	closed: { type: 'closed', reason: 'escape-key' },
 	opened: { type: 'opened' },

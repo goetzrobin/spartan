@@ -1,9 +1,17 @@
 import { brnMs, brnPx } from '@spartan-ng/brain/core/pure';
 import { describe, expect, it } from 'vitest';
 import { brnDrawerSwipeDismissed, brnDrawerSwipeEnabled, brnDrawerSwipeMovement } from './brn-drawer-derived';
-import type { BrnDrawerContext, BrnDrawerEvent, BrnDrawerLayout, BrnDrawerState } from './brn-drawer-model';
+import type {
+	BrnDrawerContext,
+	BrnDrawerEvent,
+	BrnDrawerLayout,
+	BrnDrawerState,
+	BrnDrawerSwipeSource,
+} from './brn-drawer-model';
 import { brnInitialDrawerState } from './brn-drawer-model';
 import { nextBrnDrawerState } from './brn-drawer-steps';
+
+const mouse: BrnDrawerSwipeSource = { kind: 'pointer', pointerId: 1 };
 
 const layout: BrnDrawerLayout = {
 	popupHeight: brnPx(300),
@@ -21,7 +29,7 @@ const context: BrnDrawerContext = {
 };
 
 function pointer(y: number, time: number) {
-	return { pointerId: 1, clientX: brnPx(0), clientY: brnPx(y), time: brnMs(time) };
+	return { clientX: brnPx(0), clientY: brnPx(y), time: brnMs(time) };
 }
 
 function after(events: readonly BrnDrawerEvent[]): BrnDrawerState {
@@ -33,9 +41,9 @@ function after(events: readonly BrnDrawerEvent[]): BrnDrawerState {
 }
 
 const waiting = after([
-	{ type: 'swipe-pressed', pointer: pointer(0, 10) },
-	{ type: 'swipe-moved', pointer: pointer(200, 200) },
-	{ type: 'swipe-released', pointer: pointer(200, 210) },
+	{ type: 'swipe-pressed', source: mouse, pointer: pointer(0, 10) },
+	{ type: 'swipe-moved', source: mouse, pointer: pointer(200, 200) },
+	{ type: 'swipe-released', source: mouse, pointer: pointer(200, 210) },
 	{ type: 'swipe-close-answered', answer: 'waiting' },
 ]);
 
@@ -51,7 +59,11 @@ describe('BrnDrawer close', () => {
 	});
 
 	it('restores the snap point of a waiting drawer on the next press, and starts that swipe', () => {
-		const step = nextBrnDrawerState(waiting, { type: 'swipe-pressed', pointer: pointer(0, 900) }, context);
+		const step = nextBrnDrawerState(
+			waiting,
+			{ type: 'swipe-pressed', source: mouse, pointer: pointer(0, 900) },
+			context,
+		);
 		expect(step.state.kind).toBe('pressed');
 		expect(step.commands[0]).toEqual({ type: 'emit-snap-point-change', value: 0.5, reason: 'swipe' });
 	});

@@ -12,6 +12,7 @@ import type {
 	BrnDrawerSnapSelection,
 	BrnDrawerState,
 	BrnDrawerStep,
+	BrnDrawerSwipeSource,
 } from './brn-drawer-model';
 import type { BrnDrawerSnapPoint } from './brn-drawer-snap-points';
 
@@ -48,8 +49,37 @@ export function snapChange(value: BrnDrawerSnapPoint | null, reason: BrnDrawerCh
 	return { type: 'emit-snap-point-change', value, reason };
 }
 
-export function freed(state: Tracking): BrnDrawerCommand {
-	return { type: 'release-pointer', pointerId: state.pointerId };
+export function brnDrawerSameSource(a: BrnDrawerSwipeSource, b: BrnDrawerSwipeSource): boolean {
+	switch (a.kind) {
+		case 'pointer': {
+			return b.kind === 'pointer' && a.pointerId === b.pointerId;
+		}
+		case 'touch': {
+			return b.kind === 'touch' && a.touchId === b.touchId;
+		}
+	}
+}
+
+export function freed(state: Tracking): readonly BrnDrawerCommand[] {
+	switch (state.source.kind) {
+		case 'pointer': {
+			return [{ type: 'release-pointer', pointerId: state.source.pointerId }];
+		}
+		case 'touch': {
+			return [];
+		}
+	}
+}
+
+function captured(source: BrnDrawerSwipeSource): readonly BrnDrawerCommand[] {
+	switch (source.kind) {
+		case 'pointer': {
+			return [{ type: 'capture-pointer', pointerId: source.pointerId }];
+		}
+		case 'touch': {
+			return [];
+		}
+	}
 }
 
 export function remeasured(
@@ -120,7 +150,12 @@ export function restored(state: Dismissing | Awaiting, context: BrnDrawerContext
 	};
 }
 
-export function press(live: BrnDrawerLive, pointer: BrnDrawerPointerSample, context: BrnDrawerContext): BrnDrawerStep {
+export function press(
+	live: BrnDrawerLive,
+	source: BrnDrawerSwipeSource,
+	pointer: BrnDrawerPointerSample,
+	context: BrnDrawerContext,
+): BrnDrawerStep {
 	if (!context.swipeEnabled) {
 		return unchanged(live);
 	}
@@ -130,12 +165,12 @@ export function press(live: BrnDrawerLive, pointer: BrnDrawerPointerSample, cont
 		state: {
 			...shared(live),
 			kind: 'pressed',
-			pointerId: pointer.pointerId,
+			source,
 			origin,
 			startTime: pointer.time,
 			offset: start.offset,
 			track: brnDrawerStartTrack(start),
 		},
-		commands: [{ type: 'capture-pointer', pointerId: pointer.pointerId }],
+		commands: captured(source),
 	};
 }

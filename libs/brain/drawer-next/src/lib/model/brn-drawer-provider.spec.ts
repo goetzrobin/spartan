@@ -1,9 +1,11 @@
 import { brnMs, brnPx } from '@spartan-ng/brain/core/pure';
 import { describe, expect, it } from 'vitest';
-import type { BrnDrawerContext, BrnDrawerEvent, BrnDrawerState } from './brn-drawer-model';
+import type { BrnDrawerContext, BrnDrawerEvent, BrnDrawerState, BrnDrawerSwipeSource } from './brn-drawer-model';
 import { brnInitialDrawerState } from './brn-drawer-model';
 import { BRN_DRAWER_NO_VISUAL, brnDrawerCombinedVisual, brnDrawerOwnVisual } from './brn-drawer-provider';
 import { nextBrnDrawerState } from './brn-drawer-steps';
+
+const mouse: BrnDrawerSwipeSource = { kind: 'pointer', pointerId: 1 };
 
 const context: BrnDrawerContext = {
 	swipeDirection: 'down',
@@ -14,7 +16,7 @@ const context: BrnDrawerContext = {
 };
 
 function pointer(y: number, time: number) {
-	return { pointerId: 1, clientX: brnPx(0), clientY: brnPx(y), time: brnMs(time) };
+	return { clientX: brnPx(0), clientY: brnPx(y), time: brnMs(time) };
 }
 
 const events: readonly BrnDrawerEvent[] = [
@@ -22,8 +24,8 @@ const events: readonly BrnDrawerEvent[] = [
 		type: 'measured',
 		layout: { popupHeight: brnPx(200), popupWidth: brnPx(300), viewportHeight: brnPx(400), rootFontSize: brnPx(16) },
 	},
-	{ type: 'swipe-pressed', pointer: pointer(0, 10) },
-	{ type: 'swipe-moved', pointer: pointer(50, 100) },
+	{ type: 'swipe-pressed', source: mouse, pointer: pointer(0, 10) },
+	{ type: 'swipe-moved', source: mouse, pointer: pointer(50, 100) },
 ];
 
 const swiping = events.reduce<BrnDrawerState>(
@@ -37,7 +39,7 @@ describe('BrnDrawer visual state for the provider', () => {
 	});
 
 	it('reports nothing for a nested drawer, a resting drawer or a destroyed one', () => {
-		const resting = nextBrnDrawerState(swiping, { type: 'swipe-cancelled', pointerId: 1 }, context).state;
+		const resting = nextBrnDrawerState(swiping, { type: 'swipe-cancelled', source: mouse }, context).state;
 		expect(brnDrawerOwnVisual(swiping, context, true)).toEqual(BRN_DRAWER_NO_VISUAL);
 		expect(brnDrawerOwnVisual(resting, context, false)).toEqual(BRN_DRAWER_NO_VISUAL);
 		expect(brnDrawerOwnVisual({ kind: 'destroyed' }, context, false)).toEqual(BRN_DRAWER_NO_VISUAL);

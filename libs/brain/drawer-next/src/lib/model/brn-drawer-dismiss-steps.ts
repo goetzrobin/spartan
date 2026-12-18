@@ -4,6 +4,7 @@ import type {
 	BrnDrawerPointerSample,
 	BrnDrawerStep,
 	BrnDrawerSwipeCloseAnswer,
+	BrnDrawerSwipeSource,
 } from './brn-drawer-model';
 import {
 	dismissedFrom,
@@ -36,6 +37,7 @@ function answer(state: Dismissing, answered: BrnDrawerSwipeCloseAnswer, context:
 
 function pressedAfterRestore(
 	state: Awaiting,
+	source: BrnDrawerSwipeSource,
 	pointer: BrnDrawerPointerSample,
 	context: BrnDrawerContext,
 ): BrnDrawerStep {
@@ -43,7 +45,7 @@ function pressedAfterRestore(
 	if (back.state.kind === 'destroyed') {
 		return back;
 	}
-	const pressed = press(back.state, pointer, context);
+	const pressed = press(back.state, source, pointer, context);
 	return { state: pressed.state, commands: [...back.commands, ...pressed.commands] };
 }
 
@@ -62,7 +64,7 @@ export function awaiting(state: Awaiting, event: BrnDrawerEvent, context: BrnDra
 			return requested(rest(state), event.value);
 		}
 		case 'swipe-pressed': {
-			return pressedAfterRestore(state, event.pointer, context);
+			return pressedAfterRestore(state, event.source, event.pointer, context);
 		}
 		case 'closed': {
 			return dismissedFrom(state, context);

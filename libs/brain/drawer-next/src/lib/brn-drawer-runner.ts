@@ -1,5 +1,4 @@
 import { brnOwnEvent } from '@spartan-ng/brain/core';
-import { brnDrawerCapturablePointer } from './brn-drawer-dom';
 import type { BrnDrawerRunTarget } from './brn-drawer-token';
 import type { BrnDrawerProgramCommand } from './model/brn-drawer-program';
 
@@ -7,7 +6,7 @@ export function brnRunDrawerCommand(command: BrnDrawerProgramCommand, target: Br
 	switch (command.type) {
 		case 'capture-pointer': {
 			const popup = target.popup();
-			if (popup !== null && brnDrawerCapturablePointer(command.pointerId)) popup.setPointerCapture(command.pointerId);
+			popup?.setPointerCapture(command.pointerId);
 			return;
 		}
 		case 'release-pointer': {

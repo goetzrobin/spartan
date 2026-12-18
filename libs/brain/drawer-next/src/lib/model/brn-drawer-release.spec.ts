@@ -7,11 +7,14 @@ import type {
 	BrnDrawerEvent,
 	BrnDrawerLayout,
 	BrnDrawerState,
+	BrnDrawerSwipeSource,
 } from './brn-drawer-model';
 import { brnInitialDrawerState } from './brn-drawer-model';
 import { brnDrawerReleaseScalar } from './brn-drawer-release';
 import type { BrnDrawerSnapPoint } from './brn-drawer-snap-points';
 import { nextBrnDrawerState } from './brn-drawer-steps';
+
+const mouse: BrnDrawerSwipeSource = { kind: 'pointer', pointerId: 1 };
 
 type Step = { readonly type: 'down' | 'move' | 'up'; readonly x: number; readonly y: number; readonly time: number };
 
@@ -42,14 +45,14 @@ function measured(popupHeight: number, popupWidth: number, viewportHeight: numbe
 }
 
 function eventOf(step: Step): BrnDrawerEvent {
-	const pointer = { pointerId: 1, clientX: brnPx(step.x), clientY: brnPx(step.y), time: brnMs(step.time) };
+	const pointer = { clientX: brnPx(step.x), clientY: brnPx(step.y), time: brnMs(step.time) };
 	switch (step.type) {
 		case 'down':
-			return { type: 'swipe-pressed', pointer };
+			return { type: 'swipe-pressed', source: mouse, pointer };
 		case 'move':
-			return { type: 'swipe-moved', pointer };
+			return { type: 'swipe-moved', source: mouse, pointer };
 		case 'up':
-			return { type: 'swipe-released', pointer };
+			return { type: 'swipe-released', source: mouse, pointer };
 	}
 }
 

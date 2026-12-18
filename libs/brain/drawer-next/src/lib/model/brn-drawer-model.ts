@@ -25,7 +25,7 @@ export interface BrnDrawerShared {
 }
 
 export interface BrnDrawerSwipe {
-	readonly pointerId: number;
+	readonly source: BrnDrawerSwipeSource;
 	readonly origin: BrnDrawerPoint;
 	readonly startTime: BrnMs;
 	readonly offset: BrnDrawerPoint;
@@ -63,8 +63,10 @@ export interface BrnDrawerContext {
 	readonly swipeEnabled: boolean;
 }
 
+export type BrnDrawerSwipeSource =
+	{ readonly kind: 'pointer'; readonly pointerId: number } | { readonly kind: 'touch'; readonly touchId: number };
+
 export interface BrnDrawerPointerSample {
-	readonly pointerId: number;
 	readonly clientX: BrnPx;
 	readonly clientY: BrnPx;
 	readonly time: BrnMs;
@@ -79,10 +81,22 @@ export type BrnDrawerEvent =
 	| { readonly type: 'snap-point-input'; readonly input: BrnDrawerSnapInput }
 	| { readonly type: 'snap-points-input' }
 	| { readonly type: 'snap-point-requested'; readonly value: BrnDrawerSnapPoint | null }
-	| { readonly type: 'swipe-pressed'; readonly pointer: BrnDrawerPointerSample }
-	| { readonly type: 'swipe-moved'; readonly pointer: BrnDrawerPointerSample }
-	| { readonly type: 'swipe-released'; readonly pointer: BrnDrawerPointerSample }
-	| { readonly type: 'swipe-cancelled'; readonly pointerId: number }
+	| {
+			readonly type: 'swipe-pressed';
+			readonly source: BrnDrawerSwipeSource;
+			readonly pointer: BrnDrawerPointerSample;
+	  }
+	| {
+			readonly type: 'swipe-moved';
+			readonly source: BrnDrawerSwipeSource;
+			readonly pointer: BrnDrawerPointerSample;
+	  }
+	| {
+			readonly type: 'swipe-released';
+			readonly source: BrnDrawerSwipeSource;
+			readonly pointer: BrnDrawerPointerSample;
+	  }
+	| { readonly type: 'swipe-cancelled'; readonly source: BrnDrawerSwipeSource }
 	| { readonly type: 'swipe-close-answered'; readonly answer: BrnDrawerSwipeCloseAnswer }
 	| { readonly type: 'closed'; readonly reason: BrnDrawerChangeReason }
 	| { readonly type: 'opened' }
