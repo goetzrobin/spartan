@@ -79,7 +79,7 @@ export class BrnMenuPopup implements OnDestroy {
 		if (event.defaultPrevented) return;
 		if (event.key === 'Tab') {
 			event.preventDefault();
-			this._tabOut(event.shiftKey);
+			this._popover.send({ type: 'popup-tab', backward: event.shiftKey });
 			return;
 		}
 		if (this._menu.disabled()) return;
@@ -98,14 +98,6 @@ export class BrnMenuPopup implements OnDestroy {
 		else if (action !== 'open-submenu') {
 			this._menu.send({ type: 'key-moved', move: action, entries: this._menu.entries() });
 		}
-	}
-
-	private _tabOut(backward: boolean): void {
-		const towardNext = !backward && this._popover.parts.triggerElements().length > 0;
-		if (this._menu.parent === null && !towardNext) {
-			this._popover.send({ type: 'focus-guard', guard: 'before-popup' });
-		}
-		this._popover.send({ type: 'popup-tab', backward });
 	}
 
 	private _type(event: KeyboardEvent): boolean {
