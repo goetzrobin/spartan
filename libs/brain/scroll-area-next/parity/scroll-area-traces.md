@@ -56,7 +56,10 @@ Where Base UI and 1.x disagree, Base UI wins. These are the places where the rew
    `lostpointercapture` is not seen here (the pointer events specification always fires it).
 9. **Helm.** The helm area follows shadcn's Base UI scroll area: the scrollbars are always visible while their
    axis overflows (1.x showed them on hover, `ng-sa-1`; the brain test builds that on `data-hovering`), and the
-   thumb and track take shadcn's classes instead of ngx-scrollbar's CSS variables (`ng-sa-2`).
+   thumb and track take shadcn's classes instead of ngx-scrollbar's CSS variables (`ng-sa-2`). The
+   `hlm-scroll-area` element selector renders an inline host (shadcn's root is a block `div`), so a height
+   set on the element does not apply; the helm spec shows it. Whether to drop the element selector or keep
+   it is open for the owner; `<div hlmScrollArea>` is the form the migration row names.
 
 # Base UI scroll area tests
 
@@ -224,7 +227,7 @@ Where Base UI and 1.x disagree, Base UI wins. These are the places where the rew
 ### subtree animations
 
 1. `sa-95` **releases a completed animation target while another animation is paused** (browser; gap)
-   Open, a question for the owner. Upstream (`viewport/ScrollAreaViewport.test.tsx:107-158`) animates two children, finishes one, removes it, forces garbage collection over CDP (`:155`) and asserts the removed target is collected (`:157`) and the other animation is still paused (`:158`). It cannot be observed here: under the Angular vite plugin that compiles our specs, even a plain detached `<div>` with no reference is never collected (control case, no scroll area); with the plugin off the target is collected. Faithful substitute to decide on: a spec compiled without the Angular plugin that runs only the runner's animation wait (`brnScrollAreaFiniteSubtreeAnimations` and the `Promise.allSettled` continuation) against real animations and checks collection, or an assertion that the runner keeps no `Animation` reference.
+   Open, a question for the owner. Upstream (`viewport/ScrollAreaViewport.test.tsx:107-158`) animates two children, finishes one, removes it, forces garbage collection over CDP (`:155`) and asserts the removed target is collected (`:157`) and the other animation is still paused (`:158`). It cannot be observed here: under the Angular vite plugin that compiles our specs, even a plain detached `<div>` with no reference is never collected (control case, no scroll area); with the plugin off the target is collected. Faithful substitute to decide on: a spec compiled without the Angular plugin that runs only the animation wait (the `after-animations` command of the core time executor: `brnFiniteAnimations` with `subtree` and the `Promise.all` continuation in `libs/brain/core/src/time/brn-time-executor.ts`) against real animations and checks collection, or an assertion that the executor keeps no `Animation` reference.
 2. `sa-96` **recomputes overflow after a subtree animation finishes with %s** (browser)
 3. `sa-97` **ignores an animation finishing after its viewport unmounts** (browser)
 
