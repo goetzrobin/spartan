@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, getDebugNode, signal } from '@angul
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { page, userEvent } from 'vitest/browser';
-import { BrnMenu, BrnMenuImports } from '../index';
+import { BrnMenu, BrnMenuImports, BrnSubmenu } from '../index';
 import { BrnMenuStore } from './brn-menu-store';
 import { find, focused, get, hover, pointer, settle } from './brn-menu-testing.test';
 
@@ -431,11 +431,13 @@ describe('BrnSubmenu', () => {
 			expect(host.changes).toEqual(['social:false', 'share:false', 'root:false']);
 		});
 
-		it('closes an open child once when a sibling is highlighted', async () => {
+		it('closes an open child at once when its children are closed and a sibling is highlighted in the same task', async () => {
 			await openRoot();
 			await hoverOpen('share');
 			host.changes.length = 0;
+			getDebugNode(get('share'))?.injector.get(BrnSubmenu).api.close();
 			get('new').focus();
+			expect(host.changes).toEqual(['share:false']);
 			await settle(fixture, 30);
 			expect(find('share-menu')).toBeNull();
 			expect(host.changes).toEqual(['share:false']);
