@@ -39,6 +39,7 @@ export const BRN_SLIDER_TABLE_STARTS = {
 			pressedValues: [20, 60],
 			moves: 0,
 			applied: [30, 60],
+			reason: 'drag',
 			dragging: false,
 		},
 	},

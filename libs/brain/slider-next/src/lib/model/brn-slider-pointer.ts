@@ -11,13 +11,7 @@ import type {
 	BrnSliderThumbHit,
 } from './brn-slider-model';
 import { BRN_SLIDER_IDLE } from './brn-slider-model';
-import {
-	brnSliderClamp,
-	brnSliderIsArray,
-	brnSliderKeepsDistance,
-	brnSliderRoundToStep,
-	brnSliderValuesEqual,
-} from './brn-slider-numbers';
+import { brnSliderClamp, brnSliderIsArray, brnSliderKeepsDistance, brnSliderRoundToStep } from './brn-slider-numbers';
 
 type Live = Extract<BrnSliderState, { readonly kind: 'live' }>;
 type Pressed = Extract<BrnSliderGesture, { readonly kind: 'pressed' }>;
@@ -110,6 +104,7 @@ export function brnSliderPressed<Cause>(
 		pressedValues: context.values,
 		moves: 0,
 		applied: null,
+		reason: 'track-press',
 		dragging: false,
 	};
 	const result = finger(gesture, context, event.point, event.edges);
@@ -140,7 +135,7 @@ export function brnSliderReleased<Cause>(
 	const applied = gesture.applied;
 	const complete = applied !== null && (typeof applied === 'number' || applied.length === context.values.length);
 	const commit: readonly BrnSliderCommand<Cause>[] =
-		applied !== null && complete ? [{ type: 'commit-change', value: applied, cause, origin: 'drag' }] : [];
+		applied !== null && complete ? [{ type: 'commit-change', value: applied, cause, origin: gesture.reason }] : [];
 	return {
 		state: { ...state, active: null, gesture: BRN_SLIDER_IDLE },
 		commands: [...commit, { type: 'release-pointer', pointerId }],
@@ -183,10 +178,8 @@ export function brnSliderPointerSettled<Cause>(
 ): BrnSliderStep<Cause> {
 	const gesture = state.gesture;
 	if (gesture.kind === 'idle' || !event.taken) return brnSliderIgnored(state);
-	if (brnSliderValuesEqual(gesture.applied, event.value) && !event.swapped) return brnSliderIgnored(state);
-	const next: Pressed = event.swapped
-		? { ...gesture, applied: event.value, thumbIndex: event.thumbIndex }
-		: { ...gesture, applied: event.value };
+	const applied = { ...gesture, applied: event.value, reason: event.origin };
+	const next: Pressed = event.swapped ? { ...applied, thumbIndex: event.thumbIndex } : applied;
 	const focus: readonly BrnSliderCommand<Cause>[] = event.swapped
 		? [{ type: 'focus-thumb', index: event.thumbIndex }]
 		: [];

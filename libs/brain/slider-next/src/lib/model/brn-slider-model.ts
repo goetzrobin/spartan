@@ -21,6 +21,7 @@ export type BrnSliderGesture =
 			readonly pressedValues: readonly number[];
 			readonly moves: number;
 			readonly applied: BrnSliderNumericValue | null;
+			readonly reason: BrnSliderChangeOrigin;
 			readonly dragging: boolean;
 	  };
 
