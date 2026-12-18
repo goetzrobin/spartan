@@ -65,6 +65,7 @@ type Column =
 	| 'measured'
 	| 'snap-point-input'
 	| 'snap-points-input'
+	| 'snap-point-requested'
 	| 'swipe-pressed'
 	| 'swipe-moved'
 	| 'swipe-moved/cross-axis'
@@ -82,6 +83,7 @@ const columns: Record<Column, BrnDrawerEvent> = {
 	measured: { type: 'measured', layout: { ...layout, popupHeight: brnPx(320) } },
 	'snap-point-input': { type: 'snap-point-input', input: { kind: 'set', value: 1 } },
 	'snap-points-input': { type: 'snap-points-input' },
+	'snap-point-requested': { type: 'snap-point-requested', value: 1 },
 	'swipe-pressed': { type: 'swipe-pressed', pointer: pointer(5, 40) },
 	'swipe-moved': { type: 'swipe-moved', pointer: pointer(30, 50) },
 	'swipe-moved/cross-axis': {
@@ -104,6 +106,7 @@ const table: Record<Row, Record<Column, string>> = {
 		measured: 'resting | ',
 		'snap-point-input': 'resting | ',
 		'snap-points-input': 'resting | ',
+		'snap-point-requested': 'resting | emit-snap-point-change',
 		'swipe-pressed': 'pressed | capture-pointer',
 		'swipe-moved': 'resting | ',
 		'swipe-moved/cross-axis': 'resting | ',
@@ -121,6 +124,7 @@ const table: Record<Row, Record<Column, string>> = {
 		measured: 'pressed | ',
 		'snap-point-input': 'pressed | ',
 		'snap-points-input': 'pressed | ',
+		'snap-point-requested': 'pressed | emit-snap-point-change',
 		'swipe-pressed': 'pressed | ',
 		'swipe-moved': 'swiping | ',
 		'swipe-moved/cross-axis': 'resting | release-pointer',
@@ -138,6 +142,7 @@ const table: Record<Row, Record<Column, string>> = {
 		measured: 'swiping | ',
 		'snap-point-input': 'swiping | ',
 		'snap-points-input': 'swiping | ',
+		'snap-point-requested': 'swiping | emit-snap-point-change',
 		'swipe-pressed': 'swiping | ',
 		'swipe-moved': 'swiping | ',
 		'swipe-moved/cross-axis': 'swiping | ',
@@ -155,6 +160,7 @@ const table: Record<Row, Record<Column, string>> = {
 		measured: 'dismissing | ',
 		'snap-point-input': 'dismissing | ',
 		'snap-points-input': 'dismissing | ',
+		'snap-point-requested': 'dismissing | ',
 		'swipe-pressed': 'dismissing | ',
 		'swipe-moved': 'dismissing | ',
 		'swipe-moved/cross-axis': 'dismissing | ',
@@ -172,6 +178,7 @@ const table: Record<Row, Record<Column, string>> = {
 		measured: 'destroyed | ',
 		'snap-point-input': 'destroyed | ',
 		'snap-points-input': 'destroyed | ',
+		'snap-point-requested': 'destroyed | ',
 		'swipe-pressed': 'destroyed | ',
 		'swipe-moved': 'destroyed | ',
 		'swipe-moved/cross-axis': 'destroyed | ',
@@ -209,6 +216,7 @@ describe('BrnDrawer transition table', () => {
 				'destroyed',
 				'measured',
 				'snap-point-input',
+				'snap-point-requested',
 				'snap-points-input',
 				'swipe-cancelled',
 				'swipe-close-answered',

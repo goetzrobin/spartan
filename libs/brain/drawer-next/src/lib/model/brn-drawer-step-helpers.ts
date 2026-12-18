@@ -74,6 +74,14 @@ export function reselected(
 	return { state: { ...live, snap: selectionFrom(live.snap, event.input, context) }, commands: [] };
 }
 
+export function requested(
+	live: BrnDrawerLive,
+	value: BrnDrawerSnapPoint | null,
+	context: BrnDrawerContext,
+): BrnDrawerStep {
+	return { state: { ...live, snap: choose(live.snap, value, context) }, commands: [snapChange(value, 'none')] };
+}
+
 export function relisted(live: BrnDrawerLive, context: BrnDrawerContext): BrnDrawerStep {
 	return { state: { ...live, snap: brnDrawerSnapFallback(live.snap, context) }, commands: [] };
 }

@@ -68,6 +68,7 @@ export type BrnDrawerEvent =
 	| { readonly type: 'measured'; readonly layout: BrnDrawerLayout }
 	| { readonly type: 'snap-point-input'; readonly input: BrnDrawerSnapInput }
 	| { readonly type: 'snap-points-input' }
+	| { readonly type: 'snap-point-requested'; readonly value: BrnDrawerSnapPoint | null }
 	| { readonly type: 'swipe-pressed'; readonly pointer: BrnDrawerPointerSample }
 	| { readonly type: 'swipe-moved'; readonly pointer: BrnDrawerPointerSample }
 	| { readonly type: 'swipe-released'; readonly pointer: BrnDrawerPointerSample }

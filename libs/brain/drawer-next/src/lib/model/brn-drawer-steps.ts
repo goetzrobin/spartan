@@ -26,6 +26,7 @@ import {
 	freed,
 	relisted,
 	remeasured,
+	requested,
 	reselected,
 	resetOnClose,
 	rest,
@@ -180,6 +181,9 @@ function resting(state: BrnDrawerLive, event: BrnDrawerEvent, context: BrnDrawer
 		case 'snap-points-input': {
 			return relisted(state, context);
 		}
+		case 'snap-point-requested': {
+			return requested(state, event.value, context);
+		}
 		case 'swipe-pressed': {
 			return press(state, event.pointer, context);
 		}
@@ -208,6 +212,9 @@ function tracking(state: Tracking, event: BrnDrawerEvent, context: BrnDrawerCont
 		}
 		case 'snap-points-input': {
 			return relisted(state, context);
+		}
+		case 'snap-point-requested': {
+			return requested(state, event.value, context);
 		}
 		case 'swipe-moved': {
 			return state.kind === 'pressed' ? attribute(state, event.pointer, context) : drag(state, event.pointer);
@@ -248,6 +255,7 @@ function dismissing(state: Dismissing, event: BrnDrawerEvent, context: BrnDrawer
 		case 'destroyed': {
 			return { state: { kind: 'destroyed' }, commands: [] };
 		}
+		case 'snap-point-requested':
 		case 'swipe-pressed':
 		case 'swipe-moved':
 		case 'swipe-released':

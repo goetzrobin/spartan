@@ -18,6 +18,12 @@ export function brnDrawerDecided(
 	if (answer === 'allowed' || before.kind === 'destroyed' || step.state.kind === 'destroyed') {
 		return step;
 	}
+	if (step.state.kind === 'dismissing') {
+		return {
+			state: { kind: 'resting', layout: step.state.layout, snap: before.snap },
+			commands: step.commands.filter((command) => command.type === 'release-pointer'),
+		};
+	}
 	return {
 		state: { ...step.state, snap: before.snap },
 		commands: step.commands.filter((command) => !isSnapChange(command)),
