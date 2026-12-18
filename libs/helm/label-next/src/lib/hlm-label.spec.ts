@@ -19,7 +19,7 @@ describe('HlmLabel', () => {
 		expect(label.id).toBeTruthy();
 	});
 
-	it('keeps a consumer id and for, and focuses the control it names when clicked', async () => {
+	it('keeps a consumer id and for, and focuses the control it names when clicked [ng-lbl-2, ng-lbl-4]', async () => {
 		await render(`<label hlmLabel id="name-label" for="name">Name</label><input id="name" />`, {
 			imports: [HlmLabel],
 			...zoneless,
@@ -44,6 +44,22 @@ describe('HlmLabel', () => {
 		await expect.element(label).toHaveAttribute('for', input.id);
 		await expect.element(input).toHaveAttribute('aria-labelledby', label.id);
 		expect(input).toHaveAccessibleName('Email');
+	});
+
+	it("keeps its for inside a field instead of the id of the field's control [ng-lbl-3]", async () => {
+		await render(
+			`<div hlmField>
+				<label hlmLabel for="other">Email</label>
+				<input hlmInput />
+			</div>
+			<input id="other" aria-label="Other" />`,
+			{ imports: [HlmLabel, HlmField, HlmInput], ...zoneless },
+		);
+		const label = screen.getByText('Email');
+		const other = screen.getByRole('textbox', { name: 'Other' });
+		await expect.element(label).toHaveAttribute('for', 'other');
+		await userEvent.click(label);
+		expect(other).toHaveFocus();
 	});
 
 	it('follows the disabled state of its field', async () => {
