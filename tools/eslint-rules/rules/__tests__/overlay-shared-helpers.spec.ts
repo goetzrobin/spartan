@@ -42,6 +42,46 @@ run(RULE_NAME, rule, {
 			options,
 			filename: radio,
 		},
+		{
+			code: "import { brnOptionalId } from '@spartan-ng/brain/core'; const id = brnOptionalId(value);",
+			options,
+			filename: radio,
+		},
+		{
+			code: "function brnOptionalId(value) { return value === null || value === '' ? undefined : value; }",
+			options,
+			filename: '/repo/libs/brain/core/src/helpers/optional.ts',
+		},
+		{
+			code: "const id = value === null || value === '' ? undefined : other;",
+			options,
+			filename: radio,
+		},
+		{
+			code: "const id = value === null || other === '' ? undefined : value;",
+			options,
+			filename: radio,
+		},
+		{
+			code: 'const id = value === null || value === undefined ? undefined : value;',
+			options,
+			filename: radio,
+		},
+		{
+			code: "const id = value === null || value === '' ? null : value;",
+			options,
+			filename: radio,
+		},
+		{
+			code: "const id = value === null && value === '' ? undefined : value;",
+			options,
+			filename: radio,
+		},
+		{
+			code: "const tabIndex = value === null || value === '' ? undefined : numberAttribute(value, -1);",
+			options,
+			filename: radio,
+		},
 	],
 	invalid: [
 		{
@@ -61,6 +101,24 @@ run(RULE_NAME, rule, {
 			options,
 			filename: radio,
 			errors: [{ messageId: 'focusStaysInside' }],
+		},
+		{
+			code: "function optionalId(value) { return value === null || value === '' ? undefined : value; }",
+			options,
+			filename: '/repo/libs/brain/collapsible-next/src/lib/brn-collapsible-panel.ts',
+			errors: [{ messageId: 'optionalId' }],
+		},
+		{
+			code: "const id = '' === value || value === null ? undefined : value;",
+			options,
+			filename: radio,
+			errors: [{ messageId: 'optionalId' }],
+		},
+		{
+			code: "const id = raw.id === undefined || raw.id === null || raw.id === '' ? undefined : raw.id;",
+			options,
+			filename: radio,
+			errors: [{ messageId: 'optionalId' }],
 		},
 	],
 });

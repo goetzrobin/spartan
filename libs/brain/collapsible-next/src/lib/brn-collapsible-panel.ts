@@ -11,6 +11,7 @@ import {
 	type OnInit,
 	type SimpleChanges,
 } from '@angular/core';
+import { brnOptionalId } from '@spartan-ng/brain/core';
 import { brnObserveCollapsiblePanel } from './brn-collapsible-dom';
 import { brnCollapsibleParent, type BrnCollapsiblePanelRef } from './brn-collapsible-token';
 import {
@@ -24,10 +25,6 @@ import {
 	brnCollapsiblePanelWidth,
 	brnCollapsibleStartingStyle,
 } from './model/brn-collapsible-derived';
-
-function optionalId(value: string | null | undefined): string | undefined {
-	return value === null || value === '' ? undefined : value;
-}
 
 @Directive({
 	selector: '[brnCollapsiblePanel],brn-collapsible-panel',
@@ -55,7 +52,7 @@ export class BrnCollapsiblePanel implements BrnCollapsiblePanelRef, OnChanges, O
 	public readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 	private readonly _destroyRef = inject(DestroyRef);
 
-	public readonly id = input<string | undefined, string | null | undefined>(undefined, { transform: optionalId });
+	public readonly id = input<string | undefined, string | null | undefined>(undefined, { transform: brnOptionalId });
 	public readonly hiddenUntilFound = input<boolean, unknown>(false, { transform: booleanAttribute });
 
 	protected readonly _hidden = computed(() => brnCollapsibleHidden(this._collapsible.machine()));
