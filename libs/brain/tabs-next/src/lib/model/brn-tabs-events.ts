@@ -1,5 +1,4 @@
 import type {
-	BrnTabsActivationMode,
 	BrnTabsBox,
 	BrnTabsOrientation,
 	BrnTabsPanelValue,
@@ -22,8 +21,7 @@ export type BrnTabsEvent<P extends BrnTabsParts> =
 	| { readonly type: 'default-value-input-changed'; readonly value: P['value'] | null }
 	| { readonly type: 'default-value-input-unbound' }
 	| { readonly type: 'orientation-input-changed'; readonly orientation: BrnTabsOrientation }
-	| { readonly type: 'activation-mode-input-changed'; readonly mode: BrnTabsActivationMode }
-	| { readonly type: 'activate-on-focus-input-changed'; readonly value: boolean | null }
+	| { readonly type: 'activate-on-focus-input-changed'; readonly value: boolean }
 	| { readonly type: 'list-added'; readonly list: P['list'] }
 	| { readonly type: 'list-removed'; readonly list: P['list'] }
 	| {

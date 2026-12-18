@@ -8,7 +8,7 @@ import { HlmAccordionImports } from '../index';
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
 		<hlm-accordion
-			[type]="type()"
+			[multiple]="multiple()"
 			[disabled]="disabled()"
 			[collapsible]="collapsible()"
 			[arrowKeyNavigation]="arrowKeyNavigation()"
@@ -34,7 +34,7 @@ import { HlmAccordionImports } from '../index';
 	`,
 })
 class Host {
-	public readonly type = signal<'single' | 'multiple'>('single');
+	public readonly multiple = signal(false);
 	public readonly disabled = signal(false);
 	public readonly collapsible = signal(true);
 	public readonly arrowKeyNavigation = signal(false);
@@ -179,7 +179,7 @@ describe('HlmAccordion (next)', () => {
 
 	it('keeps several items open when multiple', async () => {
 		const { fixture, host, triggers } = await setup();
-		host.type.set('multiple');
+		host.multiple.set(true);
 		await settle(fixture);
 		triggers[0].click();
 		await settle(fixture);

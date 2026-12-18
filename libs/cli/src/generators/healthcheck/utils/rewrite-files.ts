@@ -105,3 +105,27 @@ export function settleRewrite(tree: Tree, { migration }: Rewrite, remaining: num
 export const REWRITE_APPLIED_REASON =
 	'components.json says the workspace started on 2.0 (startedOn), or records this rewrite as applied ' +
 	'because it was migrated before.';
+
+/**
+ * Visits every `.ts` and `.html` file that uses the rewritten primitive: all files on 2.0 or later, and
+ * before that the files whose component imports the `<primitive>-next` entry point. For a 1.x name that
+ * 2.0 does not have, so finding it is enough and the rewrite needs no record. Returns false when nothing
+ * applies. Helm copies the `Helm copies` check owns are not visited.
+ */
+export function visitRewrittenFiles(
+	tree: Tree,
+	primitive: string,
+	visit: (file: string, contents: string) => void,
+): boolean {
+	const released = isRewriteReleased(tree);
+	const owned = ownedHelmCopies(tree);
+	let visited = released;
+	visitNotIgnoredFiles(tree, '/', (file) => {
+		if ((!file.endsWith('.ts') && !file.endsWith('.html')) || owned(file)) return;
+		if (!released && !importsRewrite(tree, file, primitive)) return;
+		const contents = tree.read(file, 'utf-8');
+		visited = true;
+		if (contents) visit(file, contents);
+	});
+	return visited;
+}

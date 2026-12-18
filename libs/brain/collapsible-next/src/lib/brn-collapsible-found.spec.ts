@@ -350,7 +350,7 @@ describe('BrnCollapsiblePanel hiddenUntilFound', () => {
 			view.fixture.detectChanges();
 			expect(details).toHaveBeenCalledOnce();
 			expect((details.mock.calls[0] as [BrnCollapsibleChangeDetails])[0].reason).toBe('none');
-			expect((details.mock.calls[0] as [BrnCollapsibleChangeDetails])[0].event?.type).toBe('beforematch');
+			expect((details.mock.calls[0] as [BrnCollapsibleChangeDetails])[0].event.type).toBe('beforematch');
 			expect(change).toHaveBeenCalledWith(true);
 			expect(panel).toHaveAttribute('data-open');
 			expect(panel).not.toHaveAttribute('hidden');

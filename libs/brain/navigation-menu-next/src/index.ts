@@ -24,7 +24,9 @@ export {
 export {
 	BRN_NAVIGATION_MENU_DEFAULTS,
 	provideBrnNavigationMenuConfig,
+	provideBrnNavigationMenuConfigLayer,
 	type BrnNavigationMenuConfig,
+	type BrnNavigationMenuSettings,
 } from './lib/brn-navigation-menu-config';
 export { BrnNavigationMenuContentElement } from './lib/brn-navigation-menu-content-element';
 export {

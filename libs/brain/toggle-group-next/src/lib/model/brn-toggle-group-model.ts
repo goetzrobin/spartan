@@ -34,7 +34,7 @@ export type BrnToggleGroupEvent<Value, Cause, Member> =
 			readonly type: 'item-toggled';
 			readonly value: Value;
 			readonly pressed: boolean;
-			readonly cause: Cause | null;
+			readonly cause: Cause;
 			readonly settle: BrnToggleGroupSettle | null;
 	  }
 	| { readonly type: 'valueless-item-added' }
@@ -50,7 +50,7 @@ export type BrnToggleGroupCommand<Value, Cause, Member> =
 	| {
 			readonly type: 'propose-value';
 			readonly value: readonly Value[];
-			readonly cause: Cause | null;
+			readonly cause: Cause;
 			readonly settle: BrnToggleGroupSettle | null;
 	  }
 	| { readonly type: 'settle-item'; readonly settle: BrnToggleGroupSettle }

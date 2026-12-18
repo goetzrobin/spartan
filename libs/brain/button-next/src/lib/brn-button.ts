@@ -15,7 +15,7 @@ import {
 	type SimpleChanges,
 	untracked,
 } from '@angular/core';
-import { BrnIds, brnProgram } from '@spartan-ng/brain/core';
+import { BrnIds, brnOptional, brnOptionalBoolean, brnProgram, type BrnUnset } from '@spartan-ng/brain/core';
 import { BrnButtonAnnouncer } from './brn-button-announcer';
 import { brnApplyAction, brnDispatchClick, brnIsLink } from './brn-button-dom';
 import { brnActiveSources } from './brn-button-sources';
@@ -52,8 +52,8 @@ const ARIA_DISABLED_KINDS: readonly BrnButtonSourceKind[] = ['announced', 'annou
 const DISABLED_KINDS: readonly BrnButtonSourceKind[] = ['disabled'];
 const INVALID_TAB_INDEX = 0;
 
-function tabIndexAttribute(value: unknown): number | null {
-	return value === null || value === undefined || value === '' ? null : numberAttribute(value, INVALID_TAB_INDEX);
+function tabIndexAttribute(value: unknown): number | undefined {
+	return value === null || value === undefined || value === '' ? undefined : numberAttribute(value, INVALID_TAB_INDEX);
 }
 
 @Directive({
@@ -91,18 +91,23 @@ export class BrnButton implements OnChanges, AfterViewChecked {
 
 	public readonly disabled = input<boolean, unknown>(false, { transform: booleanAttribute });
 	public readonly focusableWhenDisabled = input<boolean, unknown>(false, { transform: booleanAttribute });
-	public readonly nativeButton = input<boolean, unknown>(brnButtonNativeByDefault(this._tagName), {
-		transform: booleanAttribute,
-	});
+	public readonly nativeButton = input<boolean | undefined, unknown>(undefined, { transform: brnOptionalBoolean });
 	public readonly pending = input<boolean, unknown>(false, { transform: booleanAttribute });
 	public readonly type = input<BrnButtonType>('button');
-	public readonly tabIndex = input<number | null, unknown>(null, { alias: 'tabindex', transform: tabIndexAttribute });
-	public readonly id = input<string | null>(null);
+	public readonly tabIndex = input<number | undefined, unknown>(undefined, {
+		alias: 'tabindex',
+		transform: tabIndexAttribute,
+	});
+	public readonly id = input<string | undefined, BrnUnset<string>>(undefined, { transform: brnOptional });
 
 	public readonly state = this._program.state;
 	public readonly buttonId = computed(() => this.id() ?? this._initialId ?? this._generatedId);
 	public readonly host = computed(() =>
-		brnButtonHost(this._tagName, this.nativeButton(), brnButtonHasHref(this.state())),
+		brnButtonHost(
+			this._tagName,
+			this.nativeButton() ?? brnButtonNativeByDefault(this._tagName),
+			brnButtonHasHref(this.state()),
+		),
 	);
 	public readonly isPending = computed(() => brnButtonPending(this.state()));
 	public readonly availability = computed(() => this._context().availability);
@@ -113,7 +118,7 @@ export class BrnButton implements OnChanges, AfterViewChecked {
 		brnButtonMarks(this.state(), this._context(), {
 			host: this.host(),
 			type: this.type(),
-			tabIndex: this.tabIndex(),
+			tabIndex: this.tabIndex() ?? null,
 		}),
 	);
 

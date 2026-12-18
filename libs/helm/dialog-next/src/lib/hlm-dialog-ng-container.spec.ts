@@ -28,6 +28,7 @@ function host(template: string): Type<unknown> {
 const forms = [
 	{ form: 'span', host: host(`<span hlmDialog ${root}>${body}</span>`), node: 'SPAN' },
 	{ form: 'ng-container', host: host(`<ng-container hlmDialog ${root}>${body}</ng-container>`), node: '#comment' },
+	{ form: 'element', host: host(`<hlm-dialog ${root}>${body}</hlm-dialog>`), node: 'HLM-DIALOG' },
 ];
 
 interface Host {
@@ -96,7 +97,7 @@ describe.each(forms)('HlmDialog as $form', ({ host, node }) => {
 	});
 });
 
-it('does not match a <hlm-dialog> element', () => {
+it('matches a <hlm-dialog> element', () => {
 	@Component({
 		imports: [HlmDialogImports],
 		changeDetection: ChangeDetectionStrategy.OnPush,
@@ -108,6 +109,38 @@ it('does not match a <hlm-dialog> element', () => {
 	const fixture = TestBed.createComponent(ElementHost);
 	fixture.detectChanges();
 	const element = fixture.debugElement.query(By.css('hlm-dialog'));
-	expect(element.injector.get(HlmDialog, null, { self: true })).toBeNull();
+	expect(element.injector.get(HlmDialog, null, { self: true })).toBeInstanceOf(HlmDialog);
 	fixture.destroy();
+});
+
+it('adds one element for <hlm-dialog> and none for an ng-container', () => {
+	const childrenOf = (template: string) => {
+		const fixture = TestBed.createComponent(host(template));
+		fixture.detectChanges();
+		const children = Array.from((fixture.nativeElement as HTMLElement).children, (child) => child.localName);
+		fixture.destroy();
+		return children;
+	};
+	expect(childrenOf(`<ng-container hlmDialog ${root}><button>One</button><button>Two</button></ng-container>`)).toEqual(
+		['button', 'button'],
+	);
+	expect(childrenOf(`<hlm-dialog ${root}><button>One</button><button>Two</button></hlm-dialog>`)).toEqual([
+		'hlm-dialog',
+	]);
+});
+
+it('makes two flex items of two children only without the element', () => {
+	const gapOf = (template: string) => {
+		const fixture = TestBed.createComponent(host(`<div style="display: flex; gap: 40px">${template}</div>`));
+		fixture.detectChanges();
+		const [one, two] = fixture.debugElement
+			.queryAll(By.css('button'))
+			.map((button) => (button.nativeElement as HTMLElement).getBoundingClientRect());
+		const gap = Number(two?.left) - Number(one?.right);
+		fixture.destroy();
+		return gap;
+	};
+	const children = '<button>One</button><button>Two</button>';
+	expect(gapOf(`<ng-container hlmDialog ${root}>${children}</ng-container>`)).toBe(40);
+	expect(gapOf(`<hlm-dialog ${root}>${children}</hlm-dialog>`)).toBe(0);
 });

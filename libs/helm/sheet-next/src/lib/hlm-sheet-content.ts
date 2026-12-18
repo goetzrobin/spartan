@@ -1,6 +1,7 @@
-import { booleanAttribute, ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideX } from '@ng-icons/lucide';
+import { brnBooleanOrTrue } from '@spartan-ng/brain/core';
 import { BrnSheetPopup } from '@spartan-ng/brain/sheet-next';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { classes } from '@spartan-ng/helm/utils';
@@ -26,7 +27,7 @@ import { HlmSheetClose } from './hlm-sheet-parts';
 	`,
 })
 export class HlmSheetContent {
-	public readonly showCloseButton = input<boolean, unknown>(true, { transform: booleanAttribute });
+	public readonly showCloseButton = input<boolean, unknown>(true, { transform: brnBooleanOrTrue });
 	public readonly closeLabel = input('Close');
 
 	constructor() {

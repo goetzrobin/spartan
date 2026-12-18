@@ -33,10 +33,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 			'unbound | {"value":null,"initial":{"kind":"explicit-held","value":null},"change":1} | []',
 		'default-value-input-unbound': 'unbound | {} | []',
 		'orientation-input-changed': 'unbound | {"orientation":"vertical"} | []',
-		'activation-mode-input-changed/automatic': 'unbound | {"activationMode":"automatic"} | []',
-		'activation-mode-input-changed/manual': 'unbound | {} | []',
 		'activate-on-focus-input-changed/true': 'unbound | {"activateOnFocus":true} | []',
-		'activate-on-focus-input-changed/null': 'unbound | {} | []',
+		'activate-on-focus-input-changed/false': 'unbound | {} | []',
 		'list-added': 'unbound | {"list":"other-list"} | []',
 		'list-removed': 'unbound | {} | []',
 		'list-removed/other': 'unbound | {} | []',
@@ -135,10 +133,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'default-value-input-changed/null': 'unbound | {"initial":{"kind":"explicit-held","value":null}} | []',
 		'default-value-input-unbound': 'unbound | {} | []',
 		'orientation-input-changed': 'unbound | {"orientation":"vertical"} | []',
-		'activation-mode-input-changed/automatic': 'unbound | {"activationMode":"automatic"} | []',
-		'activation-mode-input-changed/manual': 'unbound | {} | []',
 		'activate-on-focus-input-changed/true': 'unbound | {"activateOnFocus":true} | []',
-		'activate-on-focus-input-changed/null': 'unbound | {} | []',
+		'activate-on-focus-input-changed/false': 'unbound | {} | []',
 		'list-added': 'unbound | {"list":"other-list"} | []',
 		'list-removed': 'unbound | {} | []',
 		'list-removed/other': 'unbound | {} | []',
@@ -239,10 +235,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 			'unbound | {"value":null,"initial":{"kind":"explicit-held","value":null},"change":1} | []',
 		'default-value-input-unbound': 'unbound | {} | []',
 		'orientation-input-changed': 'unbound | {"orientation":"vertical"} | []',
-		'activation-mode-input-changed/automatic': 'unbound | {"activationMode":"automatic"} | []',
-		'activation-mode-input-changed/manual': 'unbound | {} | []',
 		'activate-on-focus-input-changed/true': 'unbound | {"activateOnFocus":true} | []',
-		'activate-on-focus-input-changed/null': 'unbound | {} | []',
+		'activate-on-focus-input-changed/false': 'unbound | {} | []',
 		'list-added': 'unbound | {"list":"other-list"} | []',
 		'list-removed': 'unbound | {} | []',
 		'list-removed/other': 'unbound | {} | []',
@@ -344,12 +338,11 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'default-value-input-changed/null': 'resting | {} | [{"type":"warn-default-value-changed"}]',
 		'default-value-input-unbound': 'resting | {} | [{"type":"warn-default-value-changed"}]',
 		'orientation-input-changed': 'resting | {"orientation":"vertical"} | []',
-		'activation-mode-input-changed/automatic': 'resting | {} | []',
-		'activation-mode-input-changed/manual': 'resting | {"activationMode":"manual"} | []',
-		'activate-on-focus-input-changed/true': 'resting | {"activateOnFocus":true} | []',
-		'activate-on-focus-input-changed/null': 'resting | {} | []',
-		'list-added': 'resting | {"list":"other-list"} | [{"type":"measure-indicator","tab":"tab-a","list":"other-list"}]',
-		'list-removed': 'resting | {"list":null,"box":null} | []',
+		'activate-on-focus-input-changed/true': 'resting | {} | []',
+		'activate-on-focus-input-changed/false': 'resting | {"activateOnFocus":false} | []',
+		'list-added':
+			'resting | {"activateOnFocus":false,"list":"other-list"} | [{"type":"measure-indicator","tab":"tab-a","list":"other-list"}]',
+		'list-removed': 'resting | {"activateOnFocus":false,"list":null,"box":null} | []',
 		'list-removed/other': 'resting | {} | []',
 		'tab-added':
 			'resting | {"tabs":[{"tab":"tab-a","value":"a","disabled":false,"id":"id-a"},{"tab":"tab-b","value":"b","disabled":true,"id":"id-b"},{"tab":"tab-c","value":"c","disabled":false,"id":"id-c"},{"tab":"tab-d","value":"d","disabled":false,"id":"id-d"}],"settled":false} | [{"type":"settle-after-render"}]',
@@ -467,12 +460,11 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'default-value-input-changed/null': 'resting | {} | []',
 		'default-value-input-unbound': 'resting | {} | []',
 		'orientation-input-changed': 'resting | {"orientation":"vertical"} | []',
-		'activation-mode-input-changed/automatic': 'resting | {} | []',
-		'activation-mode-input-changed/manual': 'resting | {"activationMode":"manual"} | []',
-		'activate-on-focus-input-changed/true': 'resting | {"activateOnFocus":true} | []',
-		'activate-on-focus-input-changed/null': 'resting | {} | []',
-		'list-added': 'resting | {"list":"other-list"} | [{"type":"measure-indicator","tab":"tab-a","list":"other-list"}]',
-		'list-removed': 'resting | {"list":null,"box":null} | []',
+		'activate-on-focus-input-changed/true': 'resting | {} | []',
+		'activate-on-focus-input-changed/false': 'resting | {"activateOnFocus":false} | []',
+		'list-added':
+			'resting | {"activateOnFocus":false,"list":"other-list"} | [{"type":"measure-indicator","tab":"tab-a","list":"other-list"}]',
+		'list-removed': 'resting | {"activateOnFocus":false,"list":null,"box":null} | []',
 		'list-removed/other': 'resting | {} | []',
 		'tab-added':
 			'resting | {"tabs":[{"tab":"tab-a","value":"a","disabled":false,"id":"id-a"},{"tab":"tab-b","value":"b","disabled":true,"id":"id-b"},{"tab":"tab-c","value":"c","disabled":false,"id":"id-c"},{"tab":"tab-d","value":"d","disabled":false,"id":"id-d"}],"settled":false} | [{"type":"settle-after-render"}]',
@@ -592,12 +584,10 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'default-value-input-changed/null': 'resting | {} | []',
 		'default-value-input-unbound': 'resting | {} | []',
 		'orientation-input-changed': 'resting | {"orientation":"vertical"} | []',
-		'activation-mode-input-changed/automatic': 'resting | {} | []',
-		'activation-mode-input-changed/manual': 'resting | {"activationMode":"manual"} | []',
-		'activate-on-focus-input-changed/true': 'resting | {"activateOnFocus":true} | []',
-		'activate-on-focus-input-changed/null': 'resting | {} | []',
-		'list-added': 'resting | {"list":"other-list"} | []',
-		'list-removed': 'resting | {"list":null} | []',
+		'activate-on-focus-input-changed/true': 'resting | {} | []',
+		'activate-on-focus-input-changed/false': 'resting | {"activateOnFocus":false} | []',
+		'list-added': 'resting | {"activateOnFocus":false,"list":"other-list"} | []',
+		'list-removed': 'resting | {"activateOnFocus":false,"list":null} | []',
 		'list-removed/other': 'resting | {} | []',
 		'tab-added':
 			'resting | {"tabs":[{"tab":"tab-a","value":"a","disabled":false,"id":"id-a"},{"tab":"tab-b","value":"b","disabled":false,"id":"id-b"},{"tab":"tab-c","value":"c","disabled":false,"id":"id-c"},{"tab":"tab-d","value":"d","disabled":false,"id":"id-d"}],"settled":false} | [{"type":"settle-after-render"}]',
@@ -716,12 +706,11 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'default-value-input-changed/null': 'resting | {} | [{"type":"warn-default-value-changed"}]',
 		'default-value-input-unbound': 'resting | {} | [{"type":"warn-default-value-changed"}]',
 		'orientation-input-changed': 'resting | {"orientation":"vertical"} | []',
-		'activation-mode-input-changed/automatic': 'resting | {} | []',
-		'activation-mode-input-changed/manual': 'resting | {"activationMode":"manual"} | []',
-		'activate-on-focus-input-changed/true': 'resting | {"activateOnFocus":true} | []',
-		'activate-on-focus-input-changed/null': 'resting | {} | []',
-		'list-added': 'resting | {"list":"other-list"} | [{"type":"measure-indicator","tab":"tab-a","list":"other-list"}]',
-		'list-removed': 'resting | {"list":null,"box":null} | []',
+		'activate-on-focus-input-changed/true': 'resting | {} | []',
+		'activate-on-focus-input-changed/false': 'resting | {"activateOnFocus":false} | []',
+		'list-added':
+			'resting | {"activateOnFocus":false,"list":"other-list"} | [{"type":"measure-indicator","tab":"tab-a","list":"other-list"}]',
+		'list-removed': 'resting | {"activateOnFocus":false,"list":null,"box":null} | []',
 		'list-removed/other': 'resting | {} | []',
 		'tab-added':
 			'resting | {"tabs":[{"tab":"tab-a","value":"a","disabled":false,"id":"id-a"},{"tab":"tab-b","value":"b","disabled":true,"id":"id-b"},{"tab":"tab-c","value":"c","disabled":false,"id":"id-c"},{"tab":"tab-d","value":"d","disabled":false,"id":"id-d"}]} | []',
@@ -839,133 +828,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'default-value-input-changed/null': 'resting | {} | [{"type":"warn-default-value-changed"}]',
 		'default-value-input-unbound': 'resting | {} | [{"type":"warn-default-value-changed"}]',
 		'orientation-input-changed': 'resting | {"orientation":"vertical"} | []',
-		'activation-mode-input-changed/automatic': 'resting | {} | []',
-		'activation-mode-input-changed/manual': 'resting | {"activationMode":"manual"} | []',
 		'activate-on-focus-input-changed/true': 'resting | {"activateOnFocus":true} | []',
-		'activate-on-focus-input-changed/null': 'resting | {"activateOnFocus":null} | []',
-		'list-added':
-			'resting | {"activateOnFocus":null,"list":"other-list"} | [{"type":"measure-indicator","tab":"tab-a","list":"other-list"}]',
-		'list-removed': 'resting | {"activateOnFocus":null,"list":null,"box":null} | []',
-		'list-removed/other': 'resting | {} | []',
-		'tab-added':
-			'resting | {"tabs":[{"tab":"tab-a","value":"a","disabled":false,"id":"id-a"},{"tab":"tab-b","value":"b","disabled":true,"id":"id-b"},{"tab":"tab-c","value":"c","disabled":false,"id":"id-c"},{"tab":"tab-d","value":"d","disabled":false,"id":"id-d"}],"settled":false} | [{"type":"settle-after-render"}]',
-		'tab-added/awaited':
-			'resting | {"tabs":[{"tab":"tab-a","value":"a","disabled":false,"id":"id-a"},{"tab":"tab-b","value":"b","disabled":true,"id":"id-b"},{"tab":"tab-c","value":"c","disabled":false,"id":"id-c"},{"tab":"tab-z","value":"z","disabled":false,"id":"id-z"}],"settled":false} | [{"type":"settle-after-render"}]',
-		'tab-added/selected':
-			'resting | {"tabs":[{"tab":"tab-a","value":"a","disabled":false,"id":"id-a"},{"tab":"tab-b","value":"b","disabled":true,"id":"id-b"},{"tab":"tab-c","value":"c","disabled":false,"id":"id-c"},{"tab":"tab-a2","value":"a","disabled":false,"id":"id-a2"}],"settled":false} | [{"type":"mark-active","tab":"tab-a2","active":true},{"type":"reveal-tab","tab":"tab-a2","list":"list"},{"type":"settle-after-render"}]',
-		'tab-input-changed/disabled':
-			'resting | {"tabs":[{"tab":"tab-a","value":"a","disabled":true,"id":"id-a"},{"tab":"tab-b","value":"b","disabled":true,"id":"id-b"},{"tab":"tab-c","value":"c","disabled":false,"id":"id-c"}],"settled":false} | [{"type":"mark-active","tab":"tab-a","active":false},{"type":"settle-after-render"}]',
-		'tab-input-changed/enabled':
-			'resting | {"tabs":[{"tab":"tab-a","value":"a","disabled":false,"id":"id-a"},{"tab":"tab-b","value":"b","disabled":false,"id":"id-b"},{"tab":"tab-c","value":"c","disabled":false,"id":"id-c"}],"settled":false} | [{"type":"settle-after-render"}]',
-		'tab-added/selected-disabled':
-			'resting | {"tabs":[{"tab":"tab-a","value":"a","disabled":false,"id":"id-a"},{"tab":"tab-b","value":"b","disabled":true,"id":"id-b"},{"tab":"tab-c","value":"c","disabled":false,"id":"id-c"},{"tab":"tab-a2","value":"a","disabled":true,"id":"id-a2"}],"settled":false} | [{"type":"settle-after-render"}]',
-		'tab-input-changed/value':
-			'resting | {"tabs":[{"tab":"tab-a","value":"x","disabled":false,"id":"id-a"},{"tab":"tab-b","value":"b","disabled":true,"id":"id-b"},{"tab":"tab-c","value":"c","disabled":false,"id":"id-c"}],"settled":false} | [{"type":"mark-active","tab":"tab-a","active":false},{"type":"settle-after-render"}]',
-		'tab-removed':
-			'resting | {"tabs":[{"tab":"tab-b","value":"b","disabled":true,"id":"id-b"},{"tab":"tab-c","value":"c","disabled":false,"id":"id-c"}],"settled":false} | [{"type":"settle-after-render"}]',
-		'tab-removed/unknown': 'resting | {} | []',
-		'parts-moved': 'resting | {"settled":false} | [{"type":"settle-after-render"}]',
-		'parts-settled':
-			'resting | {"panels":[{"panel":"panel-b","value":"b","id":"pid-b","link":{"kind":"own","slot":{"kind":"closed"}}},{"panel":"panel-a","value":"a","id":"pid-a","link":{"kind":"own","slot":{"kind":"open"}}}]} | [{"type":"measure-indicator","tab":"tab-a","list":"list"}]',
-		'tab-pointer-down':
-			'resting | {"press":{"kind":"primary-down","tab":"tab-c"},"presses":1} | [{"type":"watch-pointer-end","press":1}]',
-		'tab-pointer-down/other':
-			'resting | {"press":{"kind":"primary-down","tab":"tab-a"},"presses":1} | [{"type":"watch-pointer-end","press":1}]',
-		'tab-pointer-down/secondary':
-			'resting | {"press":{"kind":"secondary-down","tab":"tab-c"},"presses":1} | [{"type":"watch-pointer-end","press":1}]',
-		'pointer-ended': 'resting | {} | []',
-		'pointer-ended/stale': 'resting | {} | []',
-		'tab-focused': 'resting | {} | []',
-		'tab-focused/disabled': 'resting | {} | []',
-		'tab-focused/selected': 'resting | {} | []',
-		'tab-pressed':
-			'asking | {"asks":1,"proposal":{"value":"c","tab":"tab-c","direction":"right","source":"click"}} | [{"type":"ask-change","ask":1,"value":"c","direction":"right","source":"click"}]',
-		'tab-pressed/key':
-			'asking | {"asks":1,"proposal":{"value":"c","tab":"tab-c","direction":"right","source":"key"}} | [{"type":"announce-key-activation","list":"list","index":2},{"type":"ask-change","ask":1,"value":"c","direction":"right","source":"key"}]',
-		'tab-pressed/key-modified':
-			'asking | {"asks":1,"proposal":{"value":"c","tab":"tab-c","direction":"right","source":"key"}} | [{"type":"ask-change","ask":1,"value":"c","direction":"right","source":"key"}]',
-		'tab-pressed/key-disabled': 'resting | {} | []',
-		'tab-pressed/key-selected': 'resting | {} | [{"type":"emit-activated","value":"a"}]',
-		'tab-pressed/script':
-			'asking | {"asks":1,"proposal":{"value":"c","tab":"tab-c","direction":"right","source":"click"}} | [{"type":"ask-change","ask":1,"value":"c","direction":"right","source":"click"}]',
-		'tab-pressed/disabled': 'resting | {} | []',
-		'tab-pressed/selected': 'resting | {} | [{"type":"emit-activated","value":"a"}]',
-		'program-select':
-			'asking | {"asks":1,"proposal":{"value":"c","tab":null,"direction":"right","source":null}} | [{"type":"ask-change","ask":1,"value":"c","direction":"right","source":null}]',
-		'program-select/disabled': 'resting | {} | []',
-		'program-select/unknown': 'resting | {} | []',
-		'program-select/same': 'resting | {} | []',
-		'change-cancelled': 'resting | {} | []',
-		'change-cancelled/stale': 'resting | {} | []',
-		'change-answered': 'resting | {} | []',
-		'change-answered/stale': 'resting | {} | []',
-		'panel-added':
-			'resting | {"settled":false,"panels":[{"panel":"panel-a","value":"a","id":"pid-a","link":{"kind":"own","slot":{"kind":"open"}}},{"panel":"panel-b","value":"b","id":"pid-b","link":{"kind":"own","slot":{"kind":"closed"}}},{"panel":"panel-c2","value":"c","id":"pid-c2","link":{"kind":"presence","presence":"presence-c"}}]} | [{"type":"settle-after-render"}]',
-		'panel-added/own-differs':
-			'resting | {"settled":false,"panels":[{"panel":"panel-a","value":"a","id":"pid-a","link":{"kind":"own","slot":{"kind":"open"}}},{"panel":"panel-b","value":"b","id":"pid-b","link":{"kind":"own","slot":{"kind":"closed"}}},{"panel":"panel-c4","value":"c","id":"pid-c4","link":{"kind":"presence","presence":"presence-c"}}]} | [{"type":"settle-after-render"}]',
-		'panel-added/inherited':
-			'resting | {"settled":false,"panels":[{"panel":"panel-a","value":"a","id":"pid-a","link":{"kind":"own","slot":{"kind":"open"}}},{"panel":"panel-b","value":"b","id":"pid-b","link":{"kind":"own","slot":{"kind":"closed"}}},{"panel":"panel-c3","value":"c","id":"pid-c3","link":{"kind":"presence","presence":"presence-c"}}]} | [{"type":"settle-after-render"}]',
-		'panel-added/inherited-unknown': 'resting | {} | []',
-		'panel-added/bare-selected':
-			'resting | {"settled":false,"panels":[{"panel":"panel-a","value":"a","id":"pid-a","link":{"kind":"own","slot":{"kind":"open"}}},{"panel":"panel-b","value":"b","id":"pid-b","link":{"kind":"own","slot":{"kind":"closed"}}},{"panel":"panel-a2","value":"a","id":"pid-a2","link":{"kind":"own","slot":{"kind":"open"}}}]} | [{"type":"settle-after-render"}]',
-		'panel-input-changed':
-			'resting | {"panels":[{"panel":"panel-a","value":"a","id":"pid-a","link":{"kind":"own","slot":{"kind":"open"}}},{"panel":"panel-b","value":"a","id":"pid-b2","link":{"kind":"own","slot":{"kind":"open"}}}]} | []',
-		'panel-input-changed/inherited': 'resting | {} | []',
-		'panel-input-changed/own-in-presence': 'resting | {} | []',
-		'panel-input-changed/unknown': 'resting | {} | []',
-		'panel-removed':
-			'resting | {"panels":[{"panel":"panel-b","value":"b","id":"pid-b","link":{"kind":"own","slot":{"kind":"closed"}}}]} | []',
-		'presence-added':
-			'resting | {"presences":[{"policy":"while-selected","presence":"presence-c","value":"c","slot":{"kind":"closed"}},{"policy":"while-selected","presence":"presence-a","value":"a","slot":{"kind":"open"}}]} | [{"type":"mount-presence","presence":"presence-a"}]',
-		'presence-added/always':
-			'resting | {"presences":[{"policy":"while-selected","presence":"presence-c","value":"c","slot":{"kind":"closed"}},{"policy":"always","presence":"presence-b","value":"b","slot":{"kind":"closed"}}]} | [{"type":"mount-presence","presence":"presence-b"}]',
-		'lazy-added':
-			'resting | {"presences":[{"policy":"while-selected","presence":"presence-c","value":"c","slot":{"kind":"closed"}},{"policy":"once-selected","presence":"lazy-b2","panel":"panel-b","rendered":false}]} | []',
-		'lazy-added/selected':
-			'resting | {"presences":[{"policy":"while-selected","presence":"presence-c","value":"c","slot":{"kind":"closed"}},{"policy":"once-selected","presence":"lazy-a","panel":"panel-a","rendered":true}]} | [{"type":"mount-presence","presence":"lazy-a"}]',
-		'lazy-added/unknown-panel': 'resting | {} | []',
-		'presence-input-changed':
-			'resting | {"presences":[{"policy":"always","presence":"presence-c","value":"c","slot":{"kind":"closed"}}]} | [{"type":"mount-presence","presence":"presence-c"}]',
-		'presence-input-changed/value':
-			'resting | {"presences":[{"policy":"always","presence":"presence-c","value":"a","slot":{"kind":"open"}}]} | [{"type":"mount-presence","presence":"presence-c"}]',
-		'presence-input-changed/lazy': 'resting | {} | []',
-		'presence-removed': 'resting | {"presences":[]} | []',
-		'wait-ended/frame': 'resting | {} | []',
-		'wait-ended/paint': 'resting | {} | []',
-		'wait-ended/animations': 'resting | {} | []',
-		'wait-ended/animations-stale': 'resting | {} | []',
-		'wait-ended/animations-panel': 'resting | {} | []',
-		'wait-ended/frame-presence': 'resting | {} | []',
-		'wait-ended/lazy': 'resting | {} | []',
-		'wait-ended/frame-stale': 'resting | {} | []',
-		'indicator-added': 'resting | {"indicators":2} | [{"type":"measure-indicator","tab":"tab-a","list":"list"}]',
-		'indicator-removed': 'resting | {"indicators":0,"box":null} | []',
-		'layout-changed': 'resting | {} | [{"type":"measure-indicator","tab":"tab-a","list":"list"}]',
-		'indicator-measured': 'resting | {"box":{"left":100,"right":100,"top":0,"bottom":0,"width":100,"height":40}} | []',
-		'indicator-measured/same': 'resting | {} | []',
-		'indicator-measured/none': 'resting | {"box":null} | []',
-		'indicator-measured/stale': 'resting | {} | []',
-		'indicator-measured/other-list': 'resting | {} | []',
-		destroyed: 'destroyed | {} | []',
-	},
-	'resting/manual': {
-		'inputs-bound': 'resting | {} | []',
-		'value-input-changed/c':
-			'resting | {"value":"c","control":"controlled","direction":"right","panels":[{"panel":"panel-a","value":"a","id":"pid-a","link":{"kind":"own","slot":{"kind":"ending","since":1}}},{"panel":"panel-b","value":"b","id":"pid-b","link":{"kind":"own","slot":{"kind":"closed"}}}],"presences":[{"policy":"while-selected","presence":"presence-c","value":"c","slot":{"kind":"starting","since":1,"painted":false}}],"change":1} | [{"type":"mark-active","tab":"tab-a","active":false},{"type":"mark-active","tab":"tab-c","active":true},{"type":"reveal-tab","tab":"tab-c","list":"list"},{"type":"mount-presence","presence":"presence-c"},{"type":"await-frame","wait":{"kind":"starting-paint","change":1,"owner":{"kind":"presence","presence":"presence-c"}}},{"type":"await-animations","wait":{"kind":"ending-animations","change":1,"owner":{"kind":"panel","panel":"panel-a"}},"panel":"panel-a"},{"type":"measure-indicator","tab":"tab-c","list":"list"}]',
-		'value-input-changed/unknown':
-			'resting | {"value":"z","control":"controlled","direction":"right","basis":{"kind":"awaiting-tab","from":"a"},"panels":[{"panel":"panel-a","value":"a","id":"pid-a","link":{"kind":"own","slot":{"kind":"ending","since":1}}},{"panel":"panel-b","value":"b","id":"pid-b","link":{"kind":"own","slot":{"kind":"closed"}}}],"box":null,"change":1} | [{"type":"mark-active","tab":"tab-a","active":false},{"type":"await-animations","wait":{"kind":"ending-animations","change":1,"owner":{"kind":"panel","panel":"panel-a"}},"panel":"panel-a"}]',
-		'value-input-changed/origin': 'resting | {"control":"controlled"} | []',
-		'value-input-changed/null':
-			'resting | {"value":null,"control":"controlled","panels":[{"panel":"panel-a","value":"a","id":"pid-a","link":{"kind":"own","slot":{"kind":"ending","since":1}}},{"panel":"panel-b","value":"b","id":"pid-b","link":{"kind":"own","slot":{"kind":"closed"}}}],"box":null,"change":1} | [{"type":"mark-active","tab":"tab-a","active":false},{"type":"await-animations","wait":{"kind":"ending-animations","change":1,"owner":{"kind":"panel","panel":"panel-a"}},"panel":"panel-a"}]',
-		'value-input-unbound': 'resting | {} | []',
-		'default-value-input-changed/c': 'resting | {} | [{"type":"warn-default-value-changed"}]',
-		'default-value-input-changed/null': 'resting | {} | [{"type":"warn-default-value-changed"}]',
-		'default-value-input-unbound': 'resting | {} | [{"type":"warn-default-value-changed"}]',
-		'orientation-input-changed': 'resting | {"orientation":"vertical"} | []',
-		'activation-mode-input-changed/automatic': 'resting | {"activationMode":"automatic"} | []',
-		'activation-mode-input-changed/manual': 'resting | {} | []',
-		'activate-on-focus-input-changed/true': 'resting | {"activateOnFocus":true} | []',
-		'activate-on-focus-input-changed/null': 'resting | {} | []',
+		'activate-on-focus-input-changed/false': 'resting | {} | []',
 		'list-added': 'resting | {"list":"other-list"} | [{"type":"measure-indicator","tab":"tab-a","list":"other-list"}]',
 		'list-removed': 'resting | {"list":null,"box":null} | []',
 		'list-removed/other': 'resting | {} | []',
@@ -1085,12 +949,11 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'default-value-input-changed/null': 'resting | {} | [{"type":"warn-default-value-changed"}]',
 		'default-value-input-unbound': 'resting | {} | [{"type":"warn-default-value-changed"}]',
 		'orientation-input-changed': 'resting | {"orientation":"vertical"} | []',
-		'activation-mode-input-changed/automatic': 'resting | {} | []',
-		'activation-mode-input-changed/manual': 'resting | {"activationMode":"manual"} | []',
-		'activate-on-focus-input-changed/true': 'resting | {"activateOnFocus":true} | []',
-		'activate-on-focus-input-changed/null': 'resting | {} | []',
-		'list-added': 'resting | {"list":"other-list"} | [{"type":"measure-indicator","tab":"tab-a","list":"other-list"}]',
-		'list-removed': 'resting | {"list":null,"box":null} | []',
+		'activate-on-focus-input-changed/true': 'resting | {} | []',
+		'activate-on-focus-input-changed/false': 'resting | {"activateOnFocus":false} | []',
+		'list-added':
+			'resting | {"activateOnFocus":false,"list":"other-list"} | [{"type":"measure-indicator","tab":"tab-a","list":"other-list"}]',
+		'list-removed': 'resting | {"activateOnFocus":false,"list":null,"box":null} | []',
 		'list-removed/other': 'resting | {} | []',
 		'tab-added':
 			'resting | {"tabs":[{"tab":"tab-a","value":"a","disabled":false,"id":"id-a"},{"tab":"tab-b","value":"b","disabled":true,"id":"id-b"},{"tab":"tab-c","value":"c","disabled":false,"id":"id-c"},{"tab":"tab-d","value":"d","disabled":false,"id":"id-d"}],"settled":false} | [{"type":"settle-after-render"}]',
@@ -1209,12 +1072,10 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'default-value-input-changed/null': 'resting | {} | [{"type":"warn-default-value-changed"}]',
 		'default-value-input-unbound': 'resting | {} | [{"type":"warn-default-value-changed"}]',
 		'orientation-input-changed': 'resting | {"orientation":"vertical"} | []',
-		'activation-mode-input-changed/automatic': 'resting | {} | []',
-		'activation-mode-input-changed/manual': 'resting | {"activationMode":"manual"} | []',
-		'activate-on-focus-input-changed/true': 'resting | {"activateOnFocus":true} | []',
-		'activate-on-focus-input-changed/null': 'resting | {} | []',
-		'list-added': 'resting | {"list":"other-list"} | []',
-		'list-removed': 'resting | {"list":null} | []',
+		'activate-on-focus-input-changed/true': 'resting | {} | []',
+		'activate-on-focus-input-changed/false': 'resting | {"activateOnFocus":false} | []',
+		'list-added': 'resting | {"activateOnFocus":false,"list":"other-list"} | []',
+		'list-removed': 'resting | {"activateOnFocus":false,"list":null} | []',
 		'list-removed/other': 'resting | {} | []',
 		'tab-added':
 			'resting | {"tabs":[{"tab":"tab-a","value":"a","disabled":false,"id":"id-a"},{"tab":"tab-b","value":"b","disabled":true,"id":"id-b"},{"tab":"tab-c","value":"c","disabled":false,"id":"id-c"},{"tab":"tab-d","value":"d","disabled":false,"id":"id-d"}]} | []',
@@ -1333,12 +1194,11 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'default-value-input-changed/null': 'resting | {} | [{"type":"warn-default-value-changed"}]',
 		'default-value-input-unbound': 'resting | {} | [{"type":"warn-default-value-changed"}]',
 		'orientation-input-changed': 'resting | {"orientation":"vertical"} | []',
-		'activation-mode-input-changed/automatic': 'resting | {} | []',
-		'activation-mode-input-changed/manual': 'resting | {"activationMode":"manual"} | []',
-		'activate-on-focus-input-changed/true': 'resting | {"activateOnFocus":true} | []',
-		'activate-on-focus-input-changed/null': 'resting | {} | []',
-		'list-added': 'resting | {"list":"other-list"} | [{"type":"measure-indicator","tab":"tab-b","list":"other-list"}]',
-		'list-removed': 'resting | {"list":null,"box":null} | []',
+		'activate-on-focus-input-changed/true': 'resting | {} | []',
+		'activate-on-focus-input-changed/false': 'resting | {"activateOnFocus":false} | []',
+		'list-added':
+			'resting | {"activateOnFocus":false,"list":"other-list"} | [{"type":"measure-indicator","tab":"tab-b","list":"other-list"}]',
+		'list-removed': 'resting | {"activateOnFocus":false,"list":null,"box":null} | []',
 		'list-removed/other': 'resting | {} | []',
 		'tab-added':
 			'resting | {"tabs":[{"tab":"tab-a","value":"a","disabled":false,"id":"id-a"},{"tab":"tab-b","value":"b","disabled":true,"id":"id-b"},{"tab":"tab-c","value":"c","disabled":false,"id":"id-c"},{"tab":"tab-d","value":"d","disabled":false,"id":"id-d"}],"settled":false} | [{"type":"settle-after-render"}]',
@@ -1460,12 +1320,11 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'default-value-input-changed/null': 'resting | {} | [{"type":"warn-default-value-changed"}]',
 		'default-value-input-unbound': 'resting | {} | [{"type":"warn-default-value-changed"}]',
 		'orientation-input-changed': 'resting | {"orientation":"vertical"} | []',
-		'activation-mode-input-changed/automatic': 'resting | {} | []',
-		'activation-mode-input-changed/manual': 'resting | {"activationMode":"manual"} | []',
-		'activate-on-focus-input-changed/true': 'resting | {"activateOnFocus":true} | []',
-		'activate-on-focus-input-changed/null': 'resting | {} | []',
-		'list-added': 'resting | {"list":"other-list"} | [{"type":"measure-indicator","tab":"tab-a","list":"other-list"}]',
-		'list-removed': 'resting | {"list":null,"box":null} | []',
+		'activate-on-focus-input-changed/true': 'resting | {} | []',
+		'activate-on-focus-input-changed/false': 'resting | {"activateOnFocus":false} | []',
+		'list-added':
+			'resting | {"activateOnFocus":false,"list":"other-list"} | [{"type":"measure-indicator","tab":"tab-a","list":"other-list"}]',
+		'list-removed': 'resting | {"activateOnFocus":false,"list":null,"box":null} | []',
 		'list-removed/other': 'resting | {} | []',
 		'tab-added':
 			'resting | {"tabs":[{"tab":"tab-a","value":"a","disabled":false,"id":"id-a"},{"tab":"tab-b","value":"b","disabled":true,"id":"id-b"},{"tab":"tab-c","value":"c","disabled":false,"id":"id-c"},{"tab":"tab-d","value":"d","disabled":false,"id":"id-d"}],"settled":false} | [{"type":"settle-after-render"}]',
@@ -1583,12 +1442,11 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'default-value-input-changed/null': 'resting | {} | [{"type":"warn-default-value-changed"}]',
 		'default-value-input-unbound': 'resting | {} | [{"type":"warn-default-value-changed"}]',
 		'orientation-input-changed': 'resting | {"orientation":"vertical"} | []',
-		'activation-mode-input-changed/automatic': 'resting | {} | []',
-		'activation-mode-input-changed/manual': 'resting | {"activationMode":"manual"} | []',
-		'activate-on-focus-input-changed/true': 'resting | {"activateOnFocus":true} | []',
-		'activate-on-focus-input-changed/null': 'resting | {} | []',
-		'list-added': 'resting | {"list":"other-list"} | [{"type":"measure-indicator","tab":"tab-a","list":"other-list"}]',
-		'list-removed': 'resting | {"list":null,"box":null} | []',
+		'activate-on-focus-input-changed/true': 'resting | {} | []',
+		'activate-on-focus-input-changed/false': 'resting | {"activateOnFocus":false} | []',
+		'list-added':
+			'resting | {"activateOnFocus":false,"list":"other-list"} | [{"type":"measure-indicator","tab":"tab-a","list":"other-list"}]',
+		'list-removed': 'resting | {"activateOnFocus":false,"list":null,"box":null} | []',
 		'list-removed/other': 'resting | {} | []',
 		'tab-added':
 			'resting | {"tabs":[{"tab":"tab-a","value":"a","disabled":false,"id":"id-a"},{"tab":"tab-b","value":"b","disabled":true,"id":"id-b"},{"tab":"tab-c","value":"c","disabled":false,"id":"id-c"},{"tab":"tab-d","value":"d","disabled":false,"id":"id-d"}],"settled":false} | [{"type":"settle-after-render"}]',
@@ -1705,12 +1563,11 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'default-value-input-changed/null': 'resting | {} | [{"type":"warn-default-value-changed"}]',
 		'default-value-input-unbound': 'resting | {} | [{"type":"warn-default-value-changed"}]',
 		'orientation-input-changed': 'resting | {"orientation":"vertical"} | []',
-		'activation-mode-input-changed/automatic': 'resting | {} | []',
-		'activation-mode-input-changed/manual': 'resting | {"activationMode":"manual"} | []',
-		'activate-on-focus-input-changed/true': 'resting | {"activateOnFocus":true} | []',
-		'activate-on-focus-input-changed/null': 'resting | {} | []',
-		'list-added': 'resting | {"list":"other-list"} | [{"type":"measure-indicator","tab":"tab-a","list":"other-list"}]',
-		'list-removed': 'resting | {"list":null,"box":null} | []',
+		'activate-on-focus-input-changed/true': 'resting | {} | []',
+		'activate-on-focus-input-changed/false': 'resting | {"activateOnFocus":false} | []',
+		'list-added':
+			'resting | {"activateOnFocus":false,"list":"other-list"} | [{"type":"measure-indicator","tab":"tab-a","list":"other-list"}]',
+		'list-removed': 'resting | {"activateOnFocus":false,"list":null,"box":null} | []',
 		'list-removed/other': 'resting | {} | []',
 		'tab-added':
 			'resting | {"tabs":[{"tab":"tab-a","value":"a","disabled":false,"id":"id-a"},{"tab":"tab-b","value":"b","disabled":true,"id":"id-b"},{"tab":"tab-c","value":"c","disabled":false,"id":"id-c"},{"tab":"tab-d","value":"d","disabled":false,"id":"id-d"}],"settled":false} | [{"type":"settle-after-render"}]',
@@ -1828,12 +1685,11 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'default-value-input-changed/null': 'resting | {} | [{"type":"warn-default-value-changed"}]',
 		'default-value-input-unbound': 'resting | {} | [{"type":"warn-default-value-changed"}]',
 		'orientation-input-changed': 'resting | {"orientation":"vertical"} | []',
-		'activation-mode-input-changed/automatic': 'resting | {} | []',
-		'activation-mode-input-changed/manual': 'resting | {"activationMode":"manual"} | []',
-		'activate-on-focus-input-changed/true': 'resting | {"activateOnFocus":true} | []',
-		'activate-on-focus-input-changed/null': 'resting | {} | []',
-		'list-added': 'resting | {"list":"other-list"} | [{"type":"measure-indicator","tab":"tab-a","list":"other-list"}]',
-		'list-removed': 'resting | {"list":null,"box":null} | []',
+		'activate-on-focus-input-changed/true': 'resting | {} | []',
+		'activate-on-focus-input-changed/false': 'resting | {"activateOnFocus":false} | []',
+		'list-added':
+			'resting | {"activateOnFocus":false,"list":"other-list"} | [{"type":"measure-indicator","tab":"tab-a","list":"other-list"}]',
+		'list-removed': 'resting | {"activateOnFocus":false,"list":null,"box":null} | []',
 		'list-removed/other': 'resting | {} | []',
 		'tab-added':
 			'resting | {"tabs":[{"tab":"tab-a","value":"a","disabled":false,"id":"id-a"},{"tab":"tab-b","value":"b","disabled":true,"id":"id-b"},{"tab":"tab-c","value":"c","disabled":false,"id":"id-c"},{"tab":"tab-d","value":"d","disabled":false,"id":"id-d"}],"settled":false} | [{"type":"settle-after-render"}]',
@@ -1949,12 +1805,11 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'default-value-input-changed/null': 'resting | {} | []',
 		'default-value-input-unbound': 'resting | {} | []',
 		'orientation-input-changed': 'resting | {"orientation":"vertical"} | []',
-		'activation-mode-input-changed/automatic': 'resting | {} | []',
-		'activation-mode-input-changed/manual': 'resting | {"activationMode":"manual"} | []',
-		'activate-on-focus-input-changed/true': 'resting | {"activateOnFocus":true} | []',
-		'activate-on-focus-input-changed/null': 'resting | {} | []',
-		'list-added': 'resting | {"list":"other-list"} | [{"type":"measure-indicator","tab":"tab-a","list":"other-list"}]',
-		'list-removed': 'resting | {"list":null,"box":null} | []',
+		'activate-on-focus-input-changed/true': 'resting | {} | []',
+		'activate-on-focus-input-changed/false': 'resting | {"activateOnFocus":false} | []',
+		'list-added':
+			'resting | {"activateOnFocus":false,"list":"other-list"} | [{"type":"measure-indicator","tab":"tab-a","list":"other-list"}]',
+		'list-removed': 'resting | {"activateOnFocus":false,"list":null,"box":null} | []',
 		'list-removed/other': 'resting | {} | []',
 		'tab-added':
 			'resting | {"tabs":[{"tab":"tab-a","value":"a","disabled":false,"id":"id-a"},{"tab":"tab-b","value":"b","disabled":true,"id":"id-b"},{"tab":"tab-c","value":"c","disabled":false,"id":"id-c"},{"tab":"tab-d","value":"d","disabled":false,"id":"id-d"}],"settled":false} | [{"type":"settle-after-render"}]',
@@ -2072,12 +1927,11 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'default-value-input-changed/null': 'resting | {} | [{"type":"warn-default-value-changed"}]',
 		'default-value-input-unbound': 'resting | {} | [{"type":"warn-default-value-changed"}]',
 		'orientation-input-changed': 'resting | {"orientation":"vertical"} | []',
-		'activation-mode-input-changed/automatic': 'resting | {} | []',
-		'activation-mode-input-changed/manual': 'resting | {"activationMode":"manual"} | []',
-		'activate-on-focus-input-changed/true': 'resting | {"activateOnFocus":true} | []',
-		'activate-on-focus-input-changed/null': 'resting | {} | []',
-		'list-added': 'resting | {"list":"other-list"} | [{"type":"measure-indicator","tab":"tab-c","list":"other-list"}]',
-		'list-removed': 'resting | {"list":null,"box":null} | []',
+		'activate-on-focus-input-changed/true': 'resting | {} | []',
+		'activate-on-focus-input-changed/false': 'resting | {"activateOnFocus":false} | []',
+		'list-added':
+			'resting | {"activateOnFocus":false,"list":"other-list"} | [{"type":"measure-indicator","tab":"tab-c","list":"other-list"}]',
+		'list-removed': 'resting | {"activateOnFocus":false,"list":null,"box":null} | []',
 		'list-removed/other': 'resting | {} | []',
 		'tab-added':
 			'resting | {"tabs":[{"tab":"tab-a","value":"a","disabled":false,"id":"id-a"},{"tab":"tab-b","value":"b","disabled":true,"id":"id-b"},{"tab":"tab-c","value":"c","disabled":false,"id":"id-c"},{"tab":"tab-d","value":"d","disabled":false,"id":"id-d"}],"settled":false} | [{"type":"settle-after-render"}]',
@@ -2195,12 +2049,10 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'default-value-input-changed/null': 'resting | {} | []',
 		'default-value-input-unbound': 'resting | {} | []',
 		'orientation-input-changed': 'resting | {"orientation":"vertical"} | []',
-		'activation-mode-input-changed/automatic': 'resting | {} | []',
-		'activation-mode-input-changed/manual': 'resting | {"activationMode":"manual"} | []',
-		'activate-on-focus-input-changed/true': 'resting | {"activateOnFocus":true} | []',
-		'activate-on-focus-input-changed/null': 'resting | {} | []',
-		'list-added': 'resting | {"list":"other-list"} | []',
-		'list-removed': 'resting | {"list":null} | []',
+		'activate-on-focus-input-changed/true': 'resting | {} | []',
+		'activate-on-focus-input-changed/false': 'resting | {"activateOnFocus":false} | []',
+		'list-added': 'resting | {"activateOnFocus":false,"list":"other-list"} | []',
+		'list-removed': 'resting | {"activateOnFocus":false,"list":null} | []',
 		'list-removed/other': 'resting | {} | []',
 		'tab-added':
 			'resting | {"tabs":[{"tab":"tab-a","value":"a","disabled":false,"id":"id-a"},{"tab":"tab-b","value":"b","disabled":true,"id":"id-b"},{"tab":"tab-c","value":"c","disabled":false,"id":"id-c"},{"tab":"tab-d","value":"d","disabled":false,"id":"id-d"}],"settled":false} | [{"type":"settle-after-render"}]',
@@ -2322,12 +2174,11 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'default-value-input-changed/null': 'resting | {} | [{"type":"warn-default-value-changed"}]',
 		'default-value-input-unbound': 'resting | {} | [{"type":"warn-default-value-changed"}]',
 		'orientation-input-changed': 'resting | {"orientation":"vertical"} | []',
-		'activation-mode-input-changed/automatic': 'resting | {} | []',
-		'activation-mode-input-changed/manual': 'resting | {"activationMode":"manual"} | []',
-		'activate-on-focus-input-changed/true': 'resting | {"activateOnFocus":true} | []',
-		'activate-on-focus-input-changed/null': 'resting | {} | []',
-		'list-added': 'resting | {"list":"other-list"} | [{"type":"measure-indicator","tab":"tab-a","list":"other-list"}]',
-		'list-removed': 'resting | {"list":null,"box":null} | []',
+		'activate-on-focus-input-changed/true': 'resting | {} | []',
+		'activate-on-focus-input-changed/false': 'resting | {"activateOnFocus":false} | []',
+		'list-added':
+			'resting | {"activateOnFocus":false,"list":"other-list"} | [{"type":"measure-indicator","tab":"tab-a","list":"other-list"}]',
+		'list-removed': 'resting | {"activateOnFocus":false,"list":null,"box":null} | []',
 		'list-removed/other': 'resting | {} | []',
 		'tab-added':
 			'resting | {"tabs":[{"tab":"tab-a","value":"a","disabled":false,"id":"id-a"},{"tab":"tab-b","value":"b","disabled":true,"id":"id-b"},{"tab":"tab-c","value":"c","disabled":false,"id":"id-c"},{"tab":"tab-d","value":"d","disabled":false,"id":"id-d"}],"settled":false} | [{"type":"settle-after-render"}]',
@@ -2446,12 +2297,11 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'default-value-input-changed/null': 'resting | {} | []',
 		'default-value-input-unbound': 'resting | {} | []',
 		'orientation-input-changed': 'resting | {"orientation":"vertical"} | []',
-		'activation-mode-input-changed/automatic': 'resting | {} | []',
-		'activation-mode-input-changed/manual': 'resting | {"activationMode":"manual"} | []',
-		'activate-on-focus-input-changed/true': 'resting | {"activateOnFocus":true} | []',
-		'activate-on-focus-input-changed/null': 'resting | {} | []',
-		'list-added': 'resting | {"list":"other-list"} | [{"type":"measure-indicator","tab":"tab-c","list":"other-list"}]',
-		'list-removed': 'resting | {"list":null,"box":null} | []',
+		'activate-on-focus-input-changed/true': 'resting | {} | []',
+		'activate-on-focus-input-changed/false': 'resting | {"activateOnFocus":false} | []',
+		'list-added':
+			'resting | {"activateOnFocus":false,"list":"other-list"} | [{"type":"measure-indicator","tab":"tab-c","list":"other-list"}]',
+		'list-removed': 'resting | {"activateOnFocus":false,"list":null,"box":null} | []',
 		'list-removed/other': 'resting | {} | []',
 		'tab-added':
 			'resting | {"tabs":[{"tab":"tab-a","value":"a","disabled":false,"id":"id-a"},{"tab":"tab-b","value":"b","disabled":true,"id":"id-b"},{"tab":"tab-c","value":"c","disabled":false,"id":"id-c"},{"tab":"tab-d","value":"d","disabled":false,"id":"id-d"}],"settled":false} | [{"type":"settle-after-render"}]',
@@ -2570,12 +2420,11 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'default-value-input-changed/null': 'resting | {} | []',
 		'default-value-input-unbound': 'resting | {} | []',
 		'orientation-input-changed': 'resting | {"orientation":"vertical"} | []',
-		'activation-mode-input-changed/automatic': 'resting | {} | []',
-		'activation-mode-input-changed/manual': 'resting | {"activationMode":"manual"} | []',
-		'activate-on-focus-input-changed/true': 'resting | {"activateOnFocus":true} | []',
-		'activate-on-focus-input-changed/null': 'resting | {} | []',
-		'list-added': 'resting | {"list":"other-list"} | [{"type":"measure-indicator","tab":"tab-a","list":"other-list"}]',
-		'list-removed': 'resting | {"list":null,"box":null} | []',
+		'activate-on-focus-input-changed/true': 'resting | {} | []',
+		'activate-on-focus-input-changed/false': 'resting | {"activateOnFocus":false} | []',
+		'list-added':
+			'resting | {"activateOnFocus":false,"list":"other-list"} | [{"type":"measure-indicator","tab":"tab-a","list":"other-list"}]',
+		'list-removed': 'resting | {"activateOnFocus":false,"list":null,"box":null} | []',
 		'list-removed/other': 'resting | {} | []',
 		'tab-added':
 			'resting | {"tabs":[{"tab":"tab-a","value":"a","disabled":false,"id":"id-a"},{"tab":"tab-b","value":"b","disabled":true,"id":"id-b"},{"tab":"tab-c","value":"c","disabled":false,"id":"id-c"},{"tab":"tab-d","value":"d","disabled":false,"id":"id-d"}],"settled":false} | [{"type":"settle-after-render"}]',
@@ -2696,12 +2545,11 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'default-value-input-changed/null': 'resting | {} | []',
 		'default-value-input-unbound': 'resting | {} | []',
 		'orientation-input-changed': 'resting | {"orientation":"vertical"} | []',
-		'activation-mode-input-changed/automatic': 'resting | {} | []',
-		'activation-mode-input-changed/manual': 'resting | {"activationMode":"manual"} | []',
-		'activate-on-focus-input-changed/true': 'resting | {"activateOnFocus":true} | []',
-		'activate-on-focus-input-changed/null': 'resting | {} | []',
-		'list-added': 'resting | {"list":"other-list"} | [{"type":"measure-indicator","tab":"tab-a","list":"other-list"}]',
-		'list-removed': 'resting | {"list":null,"box":null} | []',
+		'activate-on-focus-input-changed/true': 'resting | {} | []',
+		'activate-on-focus-input-changed/false': 'resting | {"activateOnFocus":false} | []',
+		'list-added':
+			'resting | {"activateOnFocus":false,"list":"other-list"} | [{"type":"measure-indicator","tab":"tab-a","list":"other-list"}]',
+		'list-removed': 'resting | {"activateOnFocus":false,"list":null,"box":null} | []',
 		'list-removed/other': 'resting | {} | []',
 		'tab-added':
 			'resting | {"tabs":[{"tab":"tab-a","value":"a","disabled":false,"id":"id-a"},{"tab":"tab-b","value":"b","disabled":true,"id":"id-b"},{"tab":"tab-c","value":"c","disabled":false,"id":"id-c"},{"tab":"tab-d","value":"d","disabled":false,"id":"id-d"}],"settled":false} | [{"type":"settle-after-render"}]',
@@ -2822,12 +2670,10 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'default-value-input-changed/null': 'resting | {} | [{"type":"warn-default-value-changed"}]',
 		'default-value-input-unbound': 'resting | {} | [{"type":"warn-default-value-changed"}]',
 		'orientation-input-changed': 'resting | {"orientation":"vertical"} | []',
-		'activation-mode-input-changed/automatic': 'resting | {} | []',
-		'activation-mode-input-changed/manual': 'resting | {"activationMode":"manual"} | []',
-		'activate-on-focus-input-changed/true': 'resting | {"activateOnFocus":true} | []',
-		'activate-on-focus-input-changed/null': 'resting | {} | []',
-		'list-added': 'resting | {"list":"other-list"} | []',
-		'list-removed': 'resting | {"list":null} | []',
+		'activate-on-focus-input-changed/true': 'resting | {} | []',
+		'activate-on-focus-input-changed/false': 'resting | {"activateOnFocus":false} | []',
+		'list-added': 'resting | {"activateOnFocus":false,"list":"other-list"} | []',
+		'list-removed': 'resting | {"activateOnFocus":false,"list":null} | []',
 		'list-removed/other': 'resting | {} | []',
 		'tab-added':
 			'resting | {"tabs":[{"tab":"tab-d","value":"d","disabled":false,"id":"id-d"}],"settled":false} | [{"type":"settle-after-render"}]',
@@ -2928,12 +2774,11 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'default-value-input-changed/null': 'asking | {} | [{"type":"warn-default-value-changed"}]',
 		'default-value-input-unbound': 'asking | {} | [{"type":"warn-default-value-changed"}]',
 		'orientation-input-changed': 'asking | {"orientation":"vertical"} | []',
-		'activation-mode-input-changed/automatic': 'asking | {} | []',
-		'activation-mode-input-changed/manual': 'asking | {"activationMode":"manual"} | []',
-		'activate-on-focus-input-changed/true': 'asking | {"activateOnFocus":true} | []',
-		'activate-on-focus-input-changed/null': 'asking | {} | []',
-		'list-added': 'asking | {"list":"other-list"} | [{"type":"measure-indicator","tab":"tab-a","list":"other-list"}]',
-		'list-removed': 'asking | {"list":null,"box":null} | []',
+		'activate-on-focus-input-changed/true': 'asking | {} | []',
+		'activate-on-focus-input-changed/false': 'asking | {"activateOnFocus":false} | []',
+		'list-added':
+			'asking | {"activateOnFocus":false,"list":"other-list"} | [{"type":"measure-indicator","tab":"tab-a","list":"other-list"}]',
+		'list-removed': 'asking | {"activateOnFocus":false,"list":null,"box":null} | []',
 		'list-removed/other': 'asking | {} | []',
 		'tab-added':
 			'asking | {"tabs":[{"tab":"tab-a","value":"a","disabled":false,"id":"id-a"},{"tab":"tab-b","value":"b","disabled":true,"id":"id-b"},{"tab":"tab-c","value":"c","disabled":false,"id":"id-c"},{"tab":"tab-d","value":"d","disabled":false,"id":"id-d"}],"settled":false} | [{"type":"settle-after-render"}]',
@@ -3046,12 +2891,11 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'default-value-input-changed/null': 'asking | {} | []',
 		'default-value-input-unbound': 'asking | {} | []',
 		'orientation-input-changed': 'asking | {"orientation":"vertical"} | []',
-		'activation-mode-input-changed/automatic': 'asking | {} | []',
-		'activation-mode-input-changed/manual': 'asking | {"activationMode":"manual"} | []',
-		'activate-on-focus-input-changed/true': 'asking | {"activateOnFocus":true} | []',
-		'activate-on-focus-input-changed/null': 'asking | {} | []',
-		'list-added': 'asking | {"list":"other-list"} | [{"type":"measure-indicator","tab":"tab-a","list":"other-list"}]',
-		'list-removed': 'asking | {"list":null,"box":null} | []',
+		'activate-on-focus-input-changed/true': 'asking | {} | []',
+		'activate-on-focus-input-changed/false': 'asking | {"activateOnFocus":false} | []',
+		'list-added':
+			'asking | {"activateOnFocus":false,"list":"other-list"} | [{"type":"measure-indicator","tab":"tab-a","list":"other-list"}]',
+		'list-removed': 'asking | {"activateOnFocus":false,"list":null,"box":null} | []',
 		'list-removed/other': 'asking | {} | []',
 		'tab-added':
 			'asking | {"tabs":[{"tab":"tab-a","value":"a","disabled":false,"id":"id-a"},{"tab":"tab-b","value":"b","disabled":true,"id":"id-b"},{"tab":"tab-c","value":"c","disabled":false,"id":"id-c"},{"tab":"tab-d","value":"d","disabled":false,"id":"id-d"}],"settled":false} | [{"type":"settle-after-render"}]',
@@ -3164,12 +3008,11 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'default-value-input-changed/null': 'asking | {} | [{"type":"warn-default-value-changed"}]',
 		'default-value-input-unbound': 'asking | {} | [{"type":"warn-default-value-changed"}]',
 		'orientation-input-changed': 'asking | {"orientation":"vertical"} | []',
-		'activation-mode-input-changed/automatic': 'asking | {} | []',
-		'activation-mode-input-changed/manual': 'asking | {"activationMode":"manual"} | []',
-		'activate-on-focus-input-changed/true': 'asking | {"activateOnFocus":true} | []',
-		'activate-on-focus-input-changed/null': 'asking | {} | []',
-		'list-added': 'asking | {"list":"other-list"} | [{"type":"measure-indicator","tab":"tab-a","list":"other-list"}]',
-		'list-removed': 'asking | {"list":null,"box":null} | []',
+		'activate-on-focus-input-changed/true': 'asking | {} | []',
+		'activate-on-focus-input-changed/false': 'asking | {"activateOnFocus":false} | []',
+		'list-added':
+			'asking | {"activateOnFocus":false,"list":"other-list"} | [{"type":"measure-indicator","tab":"tab-a","list":"other-list"}]',
+		'list-removed': 'asking | {"activateOnFocus":false,"list":null,"box":null} | []',
 		'list-removed/other': 'asking | {} | []',
 		'tab-added':
 			'asking | {"tabs":[{"tab":"tab-a","value":"a","disabled":false,"id":"id-a"},{"tab":"tab-b","value":"b","disabled":true,"id":"id-b"},{"tab":"tab-c","value":"c","disabled":false,"id":"id-c"},{"tab":"tab-d","value":"d","disabled":false,"id":"id-d"}],"settled":false} | [{"type":"settle-after-render"}]',
@@ -3279,10 +3122,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'default-value-input-changed/null': 'destroyed | {} | []',
 		'default-value-input-unbound': 'destroyed | {} | []',
 		'orientation-input-changed': 'destroyed | {} | []',
-		'activation-mode-input-changed/automatic': 'destroyed | {} | []',
-		'activation-mode-input-changed/manual': 'destroyed | {} | []',
 		'activate-on-focus-input-changed/true': 'destroyed | {} | []',
-		'activate-on-focus-input-changed/null': 'destroyed | {} | []',
+		'activate-on-focus-input-changed/false': 'destroyed | {} | []',
 		'list-added': 'destroyed | {} | []',
 		'list-removed': 'destroyed | {} | []',
 		'list-removed/other': 'destroyed | {} | []',
@@ -3374,7 +3215,6 @@ const EVENT_TYPES: Record<BrnTabsEvent<Parts>['type'], true> = {
 	'default-value-input-changed': true,
 	'default-value-input-unbound': true,
 	'orientation-input-changed': true,
-	'activation-mode-input-changed': true,
 	'activate-on-focus-input-changed': true,
 	'list-added': true,
 	'list-removed': true,
@@ -3681,7 +3521,7 @@ describe('a key that activates a tab', () => {
 			{ type: 'announce-key-activation', list: 'list', index: 2 },
 		]);
 		expect(announced('resting/controlled', 'tab-pressed/key')).toHaveLength(1);
-		expect(announced('resting/manual', 'tab-pressed/key')).toHaveLength(1);
+		expect(announced('resting/list-manual', 'tab-pressed/key')).toHaveLength(1);
 	});
 
 	it('is not announced for the selected tab, a disabled tab, a pointer, a scripted click, a modifier or during an ask', () => {
@@ -3788,37 +3628,32 @@ describe('the first automatic selection', () => {
 });
 
 describe('what a list says about activation on focus', () => {
-	it('is off by default: focus selects only once the root is automatic or the list says so', () => {
+	it('is off by default: focus selects only once the list says so', () => {
 		const initial = brnInitialTabsState<Parts>(0);
-		expect(initial.activationMode).toBe('manual');
-		expect(initial.activateOnFocus).toBeNull();
+		expect(initial.activateOnFocus).toBe(false);
 
-		const byDefault: BrnTabsState<Parts> = { ...rows.resting, activationMode: initial.activationMode };
+		const byDefault: BrnTabsState<Parts> = { ...rows.resting, activateOnFocus: initial.activateOnFocus };
 		expect(nextBrnTabsState<Parts>(byDefault, columns['tab-focused'])).toEqual({ state: byDefault, commands: [] });
 
-		const automatic = nextBrnTabsState<Parts>(byDefault, columns['activation-mode-input-changed/automatic']).state;
-		expect(nextBrnTabsState<Parts>(automatic, columns['tab-focused']).state.kind).toBe('asking');
-
 		const listSays = nextBrnTabsState<Parts>(byDefault, columns['activate-on-focus-input-changed/true']).state;
-		expect(listSays.activationMode).toBe('manual');
 		expect(nextBrnTabsState<Parts>(listSays, columns['tab-focused']).state.kind).toBe('asking');
 	});
 
-	it('ends with that list, so the next list starts from the activation mode of the root', () => {
-		const manual = rows['resting/list-manual'];
-		expect(nextBrnTabsState<Parts>(manual, columns['tab-focused']).state.kind).toBe('resting');
-		const removed = nextBrnTabsState<Parts>(manual, columns['list-removed']).state;
-		expect(removed.activateOnFocus).toBeNull();
+	it('ends with that list, so the next list starts from the default', () => {
+		const automatic = rows.resting;
+		expect(nextBrnTabsState<Parts>(automatic, columns['tab-focused']).state.kind).toBe('asking');
+		const removed = nextBrnTabsState<Parts>(automatic, columns['list-removed']).state;
+		expect(removed.activateOnFocus).toBe(false);
 		const swapped = nextBrnTabsState<Parts>(removed, columns['list-added']).state;
-		expect(swapped.activateOnFocus).toBeNull();
-		expect(nextBrnTabsState<Parts>(swapped, columns['tab-focused']).state.kind).toBe('asking');
+		expect(swapped.activateOnFocus).toBe(false);
+		expect(nextBrnTabsState<Parts>(swapped, columns['tab-focused']).state.kind).toBe('resting');
 
-		const replaced = nextBrnTabsState<Parts>(manual, columns['list-added']).state;
-		expect(replaced.activateOnFocus).toBeNull();
+		const replaced = nextBrnTabsState<Parts>(automatic, columns['list-added']).state;
+		expect(replaced.activateOnFocus).toBe(false);
 		const late = nextBrnTabsState<Parts>(replaced, columns['list-removed']).state;
 		expect(late.list).toBe('other-list');
-		const bound = nextBrnTabsState<Parts>(replaced, { type: 'activate-on-focus-input-changed', value: false }).state;
-		expect(nextBrnTabsState<Parts>(bound, columns['list-removed']).state.activateOnFocus).toBe(false);
+		const bound = nextBrnTabsState<Parts>(replaced, { type: 'activate-on-focus-input-changed', value: true }).state;
+		expect(nextBrnTabsState<Parts>(bound, columns['list-removed']).state.activateOnFocus).toBe(true);
 	});
 });
 

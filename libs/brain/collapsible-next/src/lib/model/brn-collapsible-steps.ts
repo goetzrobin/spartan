@@ -48,10 +48,10 @@ function stepped<P, R, S>(
 			return brnCollapsibleToggled(state, 'trigger-press', event.source, event.triggerDisabled, context);
 		}
 		case 'program-toggle': {
-			return brnCollapsibleToggled(state, 'none', null, false, context);
+			return brnCollapsibleToggled(state, 'none', event.source, false, context);
 		}
 		case 'trigger-toggle': {
-			return brnCollapsibleToggled(state, 'none', null, event.triggerDisabled, context);
+			return brnCollapsibleToggled(state, 'none', event.source, event.triggerDisabled, context);
 		}
 		case 'match-found': {
 			return brnCollapsibleMatchFound(state, event.panel, event.source, context);

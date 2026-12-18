@@ -5,26 +5,24 @@ import {
 	Injector,
 	type OnChanges,
 	type SimpleChanges,
-	type TemplateRef,
 	computed,
 	inject,
 	input,
 	output,
 	signal,
 } from '@angular/core';
-import type { BrnActivationDirection } from '@spartan-ng/brain/core';
 import {
 	BRN_POPOVER_ADAPTIVE_ORIGIN,
 	BRN_POPOVER_MODAL,
 	BrnPopover,
 	type BrnTriggerId,
-	brnMilliseconds,
-	injectBrnPopover,
+	brnOptionalMilliseconds,
+	injectBrnPopoverWithPosition,
 	provideBrnPopoverInstantRule,
 } from '@spartan-ng/brain/popover-next';
 import {
 	type BrnNavigationMenuOrientation,
-	injectBrnNavigationMenuConfig,
+	injectBrnNavigationMenuSettings,
 	brnNavigationMenuOrientation as orientationInput,
 } from './brn-navigation-menu-config';
 import { BrnNavigationMenuMotion } from './brn-navigation-menu-motion';
@@ -35,6 +33,11 @@ import {
 	brnNavigationMenuFollows as follows,
 } from './brn-navigation-menu-placement';
 import { BrnNavigationMenuPointerLock } from './brn-navigation-menu-pointer-lock';
+import type {
+	BrnNavigationMenuDirection,
+	BrnNavigationMenuItemRef,
+	BrnNavigationMenuStop,
+} from './brn-navigation-menu-refs';
 import { BrnNavigationMenuRegistry } from './brn-navigation-menu-registry';
 import { BRN_NAVIGATION_MENU_FINAL_FOCUS } from './model/brn-navigation-menu-final-focus';
 import { brnNavigationMenuIsInstant } from './model/brn-navigation-menu-instant';
@@ -53,29 +56,13 @@ import {
 export type { BrnNavigationMenuOrientation } from './brn-navigation-menu-config';
 export { brnNavigationMenuParent } from './brn-navigation-menu-messages';
 export type { BrnNavigationMenuLandmark, BrnNavigationMenuLevel } from './brn-navigation-menu-placement';
-
-export type BrnNavigationMenuDirection = BrnActivationDirection;
-
-export interface BrnNavigationMenuStop {
-	readonly element: HTMLElement;
-	readonly menu: BrnNavigationMenu;
-	readonly item: BrnNavigationMenuItemRef | null;
-	readonly place: BrnNavigationMenuStopPlace;
-	readonly panel: BrnNavigationMenuItemRef | null;
-	disabled(): boolean;
-}
-
-export type BrnNavigationMenuStopPlace = 'list' | 'panel';
-
-export interface BrnNavigationMenuItemRef {
-	readonly element: HTMLElement;
-	value(): unknown;
-	trigger(): BrnTriggerId | null;
-	template(): TemplateRef<unknown> | null;
-	keepMounted(): boolean;
-}
-
-export type BrnNavigationMenuViewportRef = object;
+export type {
+	BrnNavigationMenuDirection,
+	BrnNavigationMenuItemRef,
+	BrnNavigationMenuStop,
+	BrnNavigationMenuStopPlace,
+	BrnNavigationMenuViewportRef,
+} from './brn-navigation-menu-refs';
 
 @Directive({
 	selector: '[brnNavigationMenu],brn-navigation-menu',
@@ -88,26 +75,38 @@ export type BrnNavigationMenuViewportRef = object;
 	hostDirectives: [
 		{
 			directive: BrnPopover,
-			inputs: ['side', 'align', 'sideOffset', 'alignOffset', 'collisionPadding', 'keepMounted'],
+			inputs: [
+				'side',
+				'align',
+				'sideOffset',
+				'alignOffset',
+				'collisionPadding',
+				'sideCollision',
+				'alignCollision',
+				'fallbackAxisSide',
+				'arrowPadding',
+				'trackPosition',
+				'keepMounted',
+			],
 			outputs: ['openChange', 'openChangeDetails', 'openChangeComplete'],
 		},
 	],
 	host: {
 		'[attr.role]': 'landmark === "own" ? "navigation" : null',
-		'[attr.data-orientation]': 'orientation()',
+		'[attr.data-orientation]': 'settings.orientation()',
 	},
 })
 export class BrnNavigationMenu implements OnChanges, AfterContentInit {
-	private readonly _config = injectBrnNavigationMenuConfig();
-	public readonly orientation = input<BrnNavigationMenuOrientation, unknown>(this._config.orientation, {
+	public readonly orientation = input<BrnNavigationMenuOrientation | undefined, unknown>(undefined, {
 		transform: orientationInput,
 	});
-	public readonly delay = input<number, unknown>(this._config.delay, {
-		transform: brnMilliseconds('delay', this._config.delay),
+	public readonly delay = input<number | undefined, unknown>(undefined, {
+		transform: brnOptionalMilliseconds('delay'),
 	});
-	public readonly closeDelay = input<number, unknown>(this._config.closeDelay, {
-		transform: brnMilliseconds('closeDelay', this._config.closeDelay),
+	public readonly closeDelay = input<number | undefined, unknown>(undefined, {
+		transform: brnOptionalMilliseconds('closeDelay'),
 	});
+	public readonly settings = injectBrnNavigationMenuSettings(this);
 	public readonly value = input<unknown>(undefined);
 	public readonly defaultValue = input<unknown>(null);
 	public readonly valueChange = output<unknown>();
@@ -150,9 +149,9 @@ export class BrnNavigationMenu implements OnChanges, AfterContentInit {
 	});
 
 	constructor() {
-		injectBrnPopover(
-			{ side: () => (this.orientation() === 'vertical' ? 'right' : 'bottom'), align: () => 'center' },
-			{ name: 'brnNavigationMenu' },
+		injectBrnPopoverWithPosition(
+			{ side: () => (this.settings.orientation() === 'vertical' ? 'right' : 'bottom') },
+			'brnNavigationMenu',
 		);
 		this.popover.behavior.use({
 			initialFocus: () => (input) => input !== null && input !== 'keyboard',
@@ -289,7 +288,7 @@ export class BrnNavigationMenu implements OnChanges, AfterContentInit {
 	}
 
 	private _towards(forward: boolean): BrnNavigationMenuDirection {
-		if (this.orientation() === 'vertical') return forward ? 'down' : 'up';
+		if (this.settings.orientation() === 'vertical') return forward ? 'down' : 'up';
 		const rtl = getComputedStyle(this.element).direction === 'rtl';
 		return forward === rtl ? 'left' : 'right';
 	}

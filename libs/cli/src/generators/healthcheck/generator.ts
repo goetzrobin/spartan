@@ -3,6 +3,7 @@ import { prompt } from 'enquirer';
 import { getImportAlias } from '../../utils/config';
 import { type Healthcheck, type HealthcheckReport, HealthcheckStatus, isHealthcheckFixable } from './healthchecks';
 import { accordion2Healthcheck } from './healthchecks/accordion-2';
+import { accordionMultipleHealthcheck } from './healthchecks/accordion-multiple';
 import { brainImportsHealthcheck } from './healthchecks/brain-imports';
 import { brainParts2Healthcheck } from './healthchecks/brain-parts-2';
 import { brainAccordionTriggerHealthcheck } from './healthchecks/brn-accordion-trigger';
@@ -19,6 +20,8 @@ import { brainToggleGroup2Healthcheck } from './healthchecks/brn-toggle-group-2'
 import { cnHealthcheck } from './healthchecks/cn';
 import { coreImportsHealthcheck } from './healthchecks/core-imports';
 import { dataState2Healthcheck } from './healthchecks/data-state-2';
+import { dialogRefHealthcheck } from './healthchecks/dialog-ref';
+import { dialogRoleHealthcheck } from './healthchecks/dialog-role';
 import { field2Healthcheck } from './healthchecks/field-2';
 import { helmCopiesHealthcheck } from './healthchecks/helm-copies';
 import { helmImportsHealthcheck } from './healthchecks/helm-imports';
@@ -35,8 +38,11 @@ import { helmMenuHealthcheck } from './healthchecks/hlm-menu';
 import { progressHealthcheck } from './healthchecks/hlm-progress';
 import { scrollAreaHealthcheck } from './healthchecks/hlm-scroll-area';
 import { selectHealthcheck } from './healthchecks/hlm-select';
+import { hoverCard2Healthcheck } from './healthchecks/hover-card-2';
+import { menus2Healthcheck } from './healthchecks/menus-2';
 import { moduleImportsHealthcheck } from './healthchecks/module-imports';
 import { namingConventionHealthcheck } from './healthchecks/naming-conventions';
+import { paginationPageHealthcheck } from './healthchecks/pagination-page';
 import { popover2Healthcheck } from './healthchecks/popover-2';
 import { resizable2Healthcheck } from './healthchecks/resizable-2';
 import { scaffoldIntegrityHealthcheck } from './healthchecks/scaffold-integrity';
@@ -86,11 +92,17 @@ export async function healthcheckGenerator(tree: Tree, options: HealthcheckGener
 		inputOtpHealthcheck,
 		cnHealthcheck,
 		popover2Healthcheck,
+		hoverCard2Healthcheck,
+		menus2Healthcheck,
 		resizable2Healthcheck,
 		tabs2Healthcheck,
 		field2Healthcheck,
 		sheet2Healthcheck,
 		accordion2Healthcheck,
+		accordionMultipleHealthcheck,
+		dialogRoleHealthcheck,
+		dialogRefHealthcheck,
+		paginationPageHealthcheck,
 		dataState2Healthcheck,
 		helmCopiesHealthcheck,
 		scaffoldIntegrityHealthcheck,

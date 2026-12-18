@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { BrnFieldImports } from '@spartan-ng/brain/field-next';
-import { render, screen } from '@testing-library/angular';
+import { render, screen, waitFor } from '@testing-library/angular';
+import userEvent from '@testing-library/user-event';
 import { BrnCheckboxImports } from '../index';
 
 @Component({
@@ -37,5 +38,26 @@ describe('a checkbox the application marks invalid inside a field', () => {
 		expect(checkbox).not.toHaveAttribute('data-invalid');
 		expect(field).not.toHaveAttribute('data-invalid');
 		expect(error).not.toHaveAttribute('data-invalid');
+	});
+
+	it('is not marked valid while the application marks it invalid', async () => {
+		const { rerender } = await render(
+			`<div brnField validationMode="onChange" [validate]="validate"><brn-checkbox [forceInvalid]="forced" /></div>`,
+			{
+				imports: [...BrnFieldImports, ...BrnCheckboxImports],
+				componentProperties: { validate: () => null, forced: false },
+			},
+		);
+		const checkbox = screen.getByRole('checkbox');
+		await userEvent.setup().click(checkbox);
+		await waitFor(() => {
+			expect(checkbox).toHaveAttribute('data-valid');
+		});
+
+		await rerender({ componentProperties: { forced: true }, partialUpdate: true });
+		await waitFor(() => {
+			expect(checkbox).toHaveAttribute('data-invalid');
+		});
+		expect(checkbox).not.toHaveAttribute('data-valid');
 	});
 });

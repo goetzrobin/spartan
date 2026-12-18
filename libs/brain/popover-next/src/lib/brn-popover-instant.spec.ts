@@ -44,7 +44,7 @@ class LateCloseHost {
 			this.closeRequests++;
 			return;
 		}
-		this.active.set(details.trigger);
+		this.active.set(details.triggerId);
 		this.open.set(true);
 	}
 }

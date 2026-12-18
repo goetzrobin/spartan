@@ -198,7 +198,7 @@ describe('BrnAccordionPanel', () => {
 				`),
 			);
 			const view = await render(
-				`<div brnAccordion [defaultValue]="[0]" type="single">
+				`<div brnAccordion [defaultValue]="[0]">
 					<div brnAccordionItem [value]="0">
 						<h3 brnAccordionHeader><button brnAccordionTrigger>Trigger 1</button></h3>
 						<div brnAccordionPanel class="transition-test-panel" data-testid="panel-1">First panel</div>
@@ -273,11 +273,7 @@ describe('BrnAccordionTrigger', () => {
 
 	it('does not render the root value as data-value [acc-50]', async () => {
 		await setup(
-			accordionOf(
-				`[value]="['a', 'b']" type="multiple"`,
-				itemOf(1, { item: 'value="a"' }),
-				itemOf(2, { item: 'value="b"' }),
-			),
+			accordionOf(`[value]="['a', 'b']" multiple`, itemOf(1, { item: 'value="a"' }), itemOf(2, { item: 'value="b"' })),
 		);
 		const elements = [
 			screen.getByTestId('root'),

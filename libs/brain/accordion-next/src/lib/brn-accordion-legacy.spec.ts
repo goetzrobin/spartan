@@ -263,7 +263,7 @@ describe('BrnAccordion during change detection', () => {
 describe('BrnAccordionItem, the 1.x API', () => {
 	const isNotFirst = (open: unknown) => open !== 'first';
 	const TEMPLATE = `
-		<div brnAccordion #accordion="brnAccordion" [type]="type" [(value)]="value" data-testid="root">
+		<div brnAccordion #accordion="brnAccordion" [multiple]="multiple" [(value)]="value" data-testid="root">
 			<div brnAccordionItem #first="brnAccordionItem" value="first" (openChange)="openChange($event)" (stateChange)="stateChange($event)" data-testid="first">
 				<h3><button brnAccordionTrigger>One</button></h3>
 				<div brnAccordionPanel>One</div>
@@ -282,12 +282,12 @@ describe('BrnAccordionItem, the 1.x API', () => {
 		<button (click)="accordion.openAll()">open all</button>
 		<button (click)="accordion.closeAll()">close all</button>`;
 
-	const setup = async (type: 'single' | 'multiple' = 'single') => {
+	const setup = async (multiple = false) => {
 		const openChange = vi.fn();
 		const stateChange = vi.fn();
 		const view = await render(TEMPLATE, {
 			imports,
-			componentProperties: { type, value: [] as readonly unknown[], isNotFirst, openChange, stateChange },
+			componentProperties: { multiple, value: [] as readonly unknown[], isNotFirst, openChange, stateChange },
 		});
 		await settle(view.fixture);
 		const press = async (name: string) => {
@@ -338,7 +338,7 @@ describe('BrnAccordionItem, the 1.x API', () => {
 	});
 
 	it('opens every enabled item through openAll() and closes them through closeAll() when multiple', async () => {
-		const { press, states, openChange } = await setup('multiple');
+		const { press, states, openChange } = await setup(true);
 		await press('open all');
 		expect(states()).toEqual(['open', 'closed', 'open']);
 		expect(openChange.mock.calls).toEqual([[true]]);
@@ -374,9 +374,9 @@ describe('BrnAccordionItem, the 1.x API', () => {
 			await press('open all');
 			expect(states()).toEqual(['closed', 'closed', 'closed']);
 			expect(warn).toHaveBeenCalledWith(
-				'BrnAccordion: openAll() is only available with type="multiple". ' +
-					'An accordion of type "single" keeps at most one item open. ' +
-					'Fix: set `type="multiple"` on the accordion.',
+				'BrnAccordion: openAll() is only available with `multiple`. ' +
+					'An accordion without it keeps at most one item open. ' +
+					'Fix: set `multiple` on the accordion.',
 			);
 		} finally {
 			warn.mockRestore();

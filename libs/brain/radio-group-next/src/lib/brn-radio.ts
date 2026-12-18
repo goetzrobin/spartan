@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, type ElementRef, inject, input, viewChild } from '@angular/core';
+import { brnOptional } from '@spartan-ng/brain/core';
 import { BrnRadioButton } from './brn-radio-button';
 import { BrnRadioInput } from './brn-radio-input';
 import { BrnRadioRoot } from './brn-radio-root';
@@ -37,7 +38,7 @@ import { BrnRadioRoot } from './brn-radio-root';
 export class BrnRadio<T = unknown> {
 	protected readonly _root = inject<BrnRadioRoot<T>>(BrnRadioRoot, { self: true });
 
-	public readonly class = input<string | null>(null);
+	public readonly class = input<string | undefined, string | null | undefined>(undefined, { transform: brnOptional });
 	public readonly hostStyles = input<string>('display: contents');
 
 	public readonly radio = viewChild.required<ElementRef<HTMLButtonElement>>('radio');

@@ -70,7 +70,7 @@ export class BrnRadioGroupProgram implements BrnFormControlGovernor<unknown>, Br
 		return radio === null ? null : this._document.getElementById(untracked(radio.buttonId));
 	}
 
-	public propose(_value: unknown, _cause: Event | null, settle: BrnFormControlSettle): void {
+	public propose(_value: unknown, _cause: Event, settle: BrnFormControlSettle): void {
 		settle(false);
 	}
 

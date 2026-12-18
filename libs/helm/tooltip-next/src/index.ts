@@ -3,6 +3,7 @@ import { HlmTooltipArrow, HlmTooltipContent, HlmTooltipPortal, HlmTooltipTrigger
 
 export * from './lib/hlm-tooltip';
 export * from './lib/hlm-tooltip-parts';
+export * from './lib/hlm-tooltip.token';
 
 export const HlmTooltipImports = [
 	HlmTooltip,

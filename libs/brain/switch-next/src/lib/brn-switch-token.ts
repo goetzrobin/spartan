@@ -1,29 +1,16 @@
-import { inject, InjectionToken, type Provider, type Signal } from '@angular/core';
+import { inject, InjectionToken, type Signal } from '@angular/core';
 import type { BrnProgramOutcome } from '@spartan-ng/brain/core';
-import { BRN_SWITCH_TOGGLE_ON_ENTER, type BrnSwitchResult, type BrnSwitchSize } from './model/brn-switch-model';
+import type { BrnSwitchResult, BrnSwitchSize } from './model/brn-switch-model';
 import type { BrnSwitchMarks, BrnSwitchSubmission } from './model/brn-switch-views';
-
-export interface BrnSwitchConfig {
-	readonly toggleOnEnter: boolean;
-}
-
-export const BRN_SWITCH_CONFIG = new InjectionToken<BrnSwitchConfig>('BrnSwitchConfig', {
-	providedIn: 'root',
-	factory: () => ({ toggleOnEnter: BRN_SWITCH_TOGGLE_ON_ENTER }),
-});
-
-export function provideBrnSwitchConfig(config: BrnSwitchConfig): Provider {
-	return { provide: BRN_SWITCH_CONFIG, useValue: config };
-}
 
 export interface BrnSwitchRef {
 	readonly checked: Signal<boolean>;
 	readonly marks: Signal<BrnSwitchMarks>;
 	readonly submission: Signal<BrnSwitchSubmission>;
 	readonly size: Signal<BrnSwitchSize>;
-	readonly value: Signal<string | null>;
+	readonly value: Signal<string | undefined>;
 	readonly invalid: Signal<boolean>;
-	readonly ariaLabel: Signal<string | null>;
+	readonly ariaLabel: Signal<string | undefined>;
 	readonly labelledBy: Signal<string | null>;
 	readonly describedBy: Signal<string | null>;
 	readonly buttonTabIndex: Signal<number>;

@@ -1,0 +1,472 @@
+{
+	"component": "menubar",
+	"from": {
+		"version": "1.x",
+		"brain": null,
+		"helm": "@spartan-ng/helm/menubar"
+	},
+	"to": {
+		"version": "2.0",
+		"brain": "@spartan-ng/brain/menubar-next",
+		"helm": "@spartan-ng/helm/menubar-next"
+	},
+	"by": {
+		"nothing": "Works unchanged.",
+		"script": "A mechanical rewrite; a codemod can do it.",
+		"agent": "Needs a decision or a rewrite; follow the step.",
+		"notice": "Compiles unchanged, but the behaviour changes on purpose to match Base UI. Read the note."
+	},
+	"rows": [
+		{
+			"id": "trigger-template",
+			"kind": "input",
+			"lib": "helm",
+			"from": "hlmMenubarTrigger",
+			"to": null,
+			"by": "agent",
+			"note": "The trigger takes no template any more. A menu is a root, a trigger and content in a portal, as in Base UI and shadcn. hlmMenubarTrigger stays as the attribute of the trigger.",
+			"step": "Wrap the trigger in <ng-container hlmMenubarMenu>. Write hlmMenubarTrigger without a value. Move the hlm-dropdown-menu of the template beside the trigger as <hlm-menubar-content *hlmMenubarPortal>, and delete the ng-template. A template that several triggers use becomes content of each menu, or a component of its own inside each content.",
+			"example": "template-to-parts"
+		},
+		{
+			"id": "trigger-data",
+			"kind": "input",
+			"lib": "helm",
+			"from": "hlmMenubarTriggerData",
+			"to": "hlmMenubarPortalContext",
+			"by": "agent",
+			"note": "The data of the template is the context of the portal. All of it is in one variable, so the $implicit level goes away.",
+			"step": "Write *hlmMenubarPortal=\"let ctx; context: { name: file }\" for [hlmMenubarTriggerData]=\"{ $implicit: { name: file } }\" with let-ctx. A variable let-x=\"name\" becomes ctx.name."
+		},
+		{
+			"id": "trigger-disabled",
+			"kind": "input",
+			"lib": "helm",
+			"from": "disabled",
+			"to": "disabled",
+			"by": "nothing",
+			"note": "Same name, on the trigger."
+		},
+		{
+			"id": "trigger-side",
+			"kind": "input",
+			"lib": "helm",
+			"from": "side",
+			"to": "side",
+			"by": "agent",
+			"note": "Same name and values, but on the root.",
+			"step": "Move the input from the trigger to the element with hlmMenubarMenu."
+		},
+		{
+			"id": "trigger-align",
+			"kind": "input",
+			"lib": "helm",
+			"from": "align",
+			"to": "align",
+			"by": "agent",
+			"note": "Same name and values, but on the root.",
+			"step": "Move the input from the trigger to the element with hlmMenubarMenu."
+		},
+		{
+			"id": "root-opened",
+			"kind": "output",
+			"lib": "helm",
+			"from": "hlmDropdownMenuOpened",
+			"to": "openChange",
+			"by": "agent",
+			"note": "One output on the root says both: true when the menu opens, false when it closes.",
+			"step": "Listen to (openChange) on the element with hlmMenubarMenu and act when the value is true."
+		},
+		{
+			"id": "root-closed",
+			"kind": "output",
+			"lib": "helm",
+			"from": "hlmDropdownMenuClosed",
+			"to": "openChange",
+			"by": "agent",
+			"note": "One output on the root says both: true when the menu opens, false when it closes.",
+			"step": "Listen to (openChange) on the element with hlmMenubarMenu and act when the value is false. Use (openChangeComplete) to wait for the exit animation."
+		},
+		{
+			"id": "trigger-selector",
+			"kind": "selector",
+			"lib": "helm",
+			"from": "hlmMenubarTrigger",
+			"to": "hlmMenubarTrigger",
+			"by": "nothing",
+			"note": "The trigger was a button. It now works on any element."
+		},
+		{
+			"id": "part-content",
+			"kind": "selector",
+			"lib": "helm",
+			"from": "hlmDropdownMenu",
+			"to": "hlmMenubarContent",
+			"by": "agent",
+			"note": "The content has the name of its own menu, as in shadcn. In 2.0 hlmDropdownMenu, with the class HlmDropdownMenu, is the root of a dropdown menu.",
+			"step": "Change the name when you move the content of the template into the menu. Delete the sideOffset of the content, see content-side-offset.",
+			"aliases": ["hlm-dropdown-menu"],
+			"toAliases": ["hlm-menubar-content"]
+		},
+		{
+			"id": "part-sub-content",
+			"kind": "selector",
+			"lib": "helm",
+			"from": "hlmDropdownMenuSub",
+			"to": "hlmMenubarSubContent",
+			"by": "agent",
+			"note": "The content of a submenu. In 2.0 the name without Content, hlmMenubarSub, is the root of a submenu.",
+			"step": "Change the name when you move the content of the template into the menu.",
+			"aliases": ["hlm-dropdown-menu-sub"],
+			"toAliases": ["hlm-menubar-sub-content"]
+		},
+		{
+			"id": "part-sub-trigger",
+			"kind": "selector",
+			"lib": "helm",
+			"from": "hlmDropdownMenuSubTrigger",
+			"to": "hlmMenubarSubTrigger",
+			"by": "agent",
+			"note": "A submenu is a root, a trigger and content, too. The trigger takes no template.",
+			"step": "Wrap the trigger in <ng-container hlmMenubarSub>. Replace hlmDropdownMenuItem and [hlmDropdownMenuSubTrigger]=\"template\" with hlmMenubarSubTrigger. Move the hlm-dropdown-menu-sub of the template beside it as <hlm-menubar-sub-content *hlmMenubarPortal>.",
+			"toAliases": ["hlm-menubar-sub-trigger"]
+		},
+		{
+			"id": "part-item",
+			"kind": "selector",
+			"lib": "helm",
+			"from": "hlmDropdownMenuItem",
+			"to": "hlmMenubarItem",
+			"by": "agent",
+			"note": "The part of an item.",
+			"step": "Change the name when you move the content of the template into the menu.",
+			"aliases": ["hlm-dropdown-menu-item"],
+			"toAliases": ["hlm-menubar-item"]
+		},
+		{
+			"id": "part-checkbox",
+			"kind": "selector",
+			"lib": "helm",
+			"from": "hlmDropdownMenuCheckbox",
+			"to": "hlmMenubarCheckboxItem",
+			"by": "agent",
+			"note": "Renamed. It is an item of the menu, as Menu.CheckboxItem in Base UI.",
+			"step": "Change the name when you move the content of the template into the menu.",
+			"aliases": ["hlmDropdownMenuCheckboxItem"],
+			"toAliases": ["hlm-menubar-checkbox-item"]
+		},
+		{
+			"id": "part-checkbox-indicator",
+			"kind": "selector",
+			"lib": "helm",
+			"from": "hlm-dropdown-menu-checkbox-indicator",
+			"to": "hlm-menubar-checkbox-item-indicator",
+			"by": "agent",
+			"note": "Renamed. It is the indicator of a checkbox item, as Menu.CheckboxItemIndicator in Base UI.",
+			"step": "Change the name when you move the content of the template into the menu."
+		},
+		{
+			"id": "part-radio",
+			"kind": "selector",
+			"lib": "helm",
+			"from": "hlmDropdownMenuRadio",
+			"to": "hlmMenubarRadioItem",
+			"by": "agent",
+			"note": "Radio items need a group. The group holds the value, and each item names its own.",
+			"step": "Wrap the items in <hlm-menubar-radio-group>. Give each item a value. Replace [checked] on the items with [value] or defaultValue on the group.",
+			"toAliases": ["hlm-menubar-radio-item"]
+		},
+		{
+			"id": "part-radio-indicator",
+			"kind": "selector",
+			"lib": "helm",
+			"from": "hlm-dropdown-menu-radio-indicator",
+			"to": "hlm-menubar-radio-item-indicator",
+			"by": "agent",
+			"note": "Renamed. It is the indicator of a radio item, as Menu.RadioItemIndicator in Base UI.",
+			"step": "Change the name when you move the content of the template into the menu."
+		},
+		{
+			"id": "part-sub-indicator",
+			"kind": "selector",
+			"lib": "helm",
+			"from": "hlm-dropdown-menu-item-sub-indicator",
+			"to": "hlm-menubar-sub-trigger-indicator",
+			"by": "agent",
+			"note": "Renamed. It is the indicator of a submenu trigger, not of an item.",
+			"step": "Change the name when you move the content of the template into the menu."
+		},
+		{
+			"id": "part-group",
+			"kind": "selector",
+			"lib": "helm",
+			"from": "hlmDropdownMenuGroup",
+			"to": "hlmMenubarGroup",
+			"by": "agent",
+			"note": "Renamed. The part has the name of its own menu.",
+			"step": "Change the name when you move the content of the template into the menu.",
+			"aliases": ["hlm-dropdown-menu-group"],
+			"toAliases": ["hlm-menubar-group"]
+		},
+		{
+			"id": "part-label",
+			"kind": "selector",
+			"lib": "helm",
+			"from": "hlmDropdownMenuLabel",
+			"to": "hlmMenubarLabel",
+			"by": "agent",
+			"note": "Renamed. A screen reader gets a label as the name of the group that holds it.",
+			"step": "Change the name when you move the content of the template into the menu.",
+			"aliases": ["hlm-dropdown-menu-label"],
+			"toAliases": ["hlm-menubar-label"]
+		},
+		{
+			"id": "part-separator",
+			"kind": "selector",
+			"lib": "helm",
+			"from": "hlmDropdownMenuSeparator",
+			"to": "hlmMenubarSeparator",
+			"by": "agent",
+			"note": "Renamed. The part has the name of its own menu.",
+			"step": "Change the name when you move the content of the template into the menu.",
+			"aliases": ["hlm-dropdown-menu-separator"],
+			"toAliases": ["hlm-menubar-separator"]
+		},
+		{
+			"id": "part-shortcut",
+			"kind": "selector",
+			"lib": "helm",
+			"from": "hlmDropdownMenuShortcut",
+			"to": "hlmMenubarShortcut",
+			"by": "agent",
+			"note": "Renamed. The part has the name of its own menu.",
+			"step": "Change the name when you move the content of the template into the menu.",
+			"aliases": ["hlm-dropdown-menu-shortcut"],
+			"toAliases": ["hlm-menubar-shortcut"]
+		},
+		{
+			"id": "content-side-offset",
+			"kind": "input",
+			"lib": "helm",
+			"from": "sideOffset",
+			"to": "sideOffset",
+			"by": "agent",
+			"note": "In 1.x sideOffset was on the content and counted spacing steps of 4px. In 2.0 it is on the root and counts pixels.",
+			"step": "Move it to the element with hlmMenubarMenu and multiply it by 4: sideOffset=\"2\" becomes sideOffset=\"8\"."
+		},
+		{
+			"id": "attr-data-state",
+			"kind": "attribute",
+			"lib": "helm",
+			"from": "data-state=\"open\" | \"closed\"",
+			"to": "data-open / data-closed",
+			"by": "agent",
+			"note": "The content and the submenu content no longer carry data-state. They have data-open or data-closed. A trigger and a submenu trigger have data-popup-open while their menu is open.",
+			"step": "In classes on a content, change data-[state=open]: to data-open: and data-[state=closed]: to data-closed:. On a submenu trigger, change aria-expanded: to data-popup-open:."
+		},
+		{
+			"id": "attr-data-slot",
+			"kind": "attribute",
+			"lib": "helm",
+			"from": "data-slot=\"dropdown-menu\", \"dropdown-menu-item\" and so on, on the parts of the menu",
+			"to": "data-slot=\"menubar-content\", \"menubar-item\" and so on",
+			"by": "agent",
+			"note": "Each part has the data-slot of its own menu, as in shadcn.",
+			"step": "In CSS and tests, use the new names: menubar-content, menubar-sub-content, menubar-item, menubar-checkbox-item, menubar-radio-item, menubar-group, menubar-label, menubar-separator, menubar-shortcut and menubar-sub-trigger."
+		},
+		{
+			"id": "sym-provide-config",
+			"kind": "symbol",
+			"lib": "helm",
+			"from": "provideHlmMenubarConfig",
+			"to": "provideHlmMenubarConfig",
+			"by": "nothing",
+			"note": "Same name. align and side stay, and it takes every other position setting of a popover too."
+		},
+		{
+			"id": "sym-config-type",
+			"kind": "symbol",
+			"lib": "helm",
+			"from": "HlmMenubarConfig",
+			"to": "HlmMenubarConfig",
+			"by": "agent",
+			"note": "The type is now Partial<BrnPopoverConfig>, so align and side are optional.",
+			"step": "Where code reads align or side from an object of this type, handle undefined."
+		},
+		{
+			"id": "sym-inject-config",
+			"kind": "symbol",
+			"lib": "helm",
+			"from": "injectHlmMenubarConfig",
+			"to": null,
+			"by": "agent",
+			"note": "Removed. The inputs of a menu can change what the config sets, so the menu has the values that apply.",
+			"step": "Inside a menu, read the values that apply from injectBrnPopover().settings."
+		},
+		{
+			"id": "sym-imports",
+			"kind": "symbol",
+			"lib": "helm",
+			"from": "HlmMenubarImports",
+			"to": "HlmMenubarImports",
+			"by": "nothing",
+			"note": "Same name. The list now holds every part of the menu, so the component does not need HlmDropdownMenuImports for it."
+		},
+		{
+			"id": "nested-config",
+			"kind": "behaviour",
+			"lib": "helm",
+			"from": "a nested config resets the keys that it does not set to the defaults",
+			"to": "a nested config changes only the keys that it sets",
+			"by": "notice",
+			"note": "Below a config with side 'top', an inner config with only align 'end' keeps 'top'. In 1.x the side was 'bottom' again. Set side: 'bottom' in the inner config to keep that."
+		},
+		{
+			"id": "default-gap",
+			"kind": "behaviour",
+			"lib": "helm",
+			"from": "the gap between the trigger and the menu is 4px, and the menu starts at the start edge of the trigger",
+			"to": "the gap is 8px, and the menu starts 4px before the start edge of the trigger",
+			"by": "notice",
+			"note": "As in shadcn. Set sideOffset to 4 and alignOffset to 0 to keep the 1.x position."
+		},
+		{
+			"id": "initial-focus",
+			"kind": "behaviour",
+			"lib": "helm",
+			"from": "a menu that opens with the mouse focuses its first item",
+			"to": "a menu that opens with the mouse focuses the menu itself, with no item highlighted",
+			"by": "notice",
+			"note": "As in Base UI. A menu that opens with the keyboard still focuses its first item."
+		},
+		{
+			"id": "modal",
+			"kind": "behaviour",
+			"lib": "helm",
+			"from": "the page scrolls while the menu is open, and a press outside also reaches what is below the pointer",
+			"to": "the page does not scroll while the menu is open, and a press outside only closes the menu",
+			"by": "notice",
+			"note": "As in Base UI, where a menu is modal. Set [modal]=\"false\" on the element with hlmMenubarMenu to keep the 1.x behaviour."
+		},
+		{
+			"id": "submenu-position",
+			"kind": "behaviour",
+			"lib": "helm",
+			"from": "a submenu took side and align from provideHlmDropdownMenuConfig, or bottom and start without a config",
+			"to": "a submenu opens beside its item, whatever provideHlmDropdownMenuConfig sets",
+			"by": "agent",
+			"note": "The config of a menu no longer moves its submenus.",
+			"step": "Delete side=\"right\" and align=\"start\" from the submenu trigger: a submenu opens there. For another side, set side and align on the element with hlmMenubarSub."
+		},
+		{
+			"id": "item-disabled",
+			"kind": "behaviour",
+			"lib": "helm",
+			"from": "a disabled item gets the native disabled attribute and cannot take focus",
+			"to": "a disabled item gets aria-disabled and stays focusable",
+			"by": "notice",
+			"note": "As in Base UI (focusableWhenDisabled). Keyboard users can reach a disabled item and hear that it is disabled; it still cannot be chosen."
+		},
+		{
+			"id": "rtl-sides",
+			"kind": "behaviour",
+			"lib": "helm",
+			"from": "In a right-to-left page, left and right are mirrored: right opens on the physical left",
+			"to": "left and right are physical sides in every direction",
+			"by": "notice",
+			"note": "As in Base UI, where left and right are physical and inline-start and inline-end follow the text direction. Write inline-start for left and inline-end for right to keep the 1.x side of the menu in both directions."
+		},
+		{
+			"id": "form-isolation",
+			"kind": "behaviour",
+			"lib": "helm",
+			"from": "content written inside a <form> joined that form: a named ngModel registered on it and formControlName resolved against it",
+			"to": "content never sees a form outside it; a <form> or [formGroup] inside the content still works",
+			"by": "agent",
+			"note": "Every overlay portal provides a null ControlContainer, as ng-primitives does, so the content is isolated from the forms around the place it is written. Rejoin explicitly with [formGroup] or *brnJoinForm.",
+			"step": "Only for a portal written inside a <form> in the same template. Reactive fields in the content (formControlName, formGroupName, formArrayName): wrap them in <ng-container [formGroup]=\"...\"> with the form's own [formGroup] expression. A named ngModel or ngModelGroup in the content: add #f=\"ngForm\" to the <form> if it has no reference, import BrnJoinForm from @spartan-ng/brain/popover-next and wrap the fields in <ng-container *brnJoinForm=\"f\">. Leave an unnamed ngModel and an ngModel inside a reactive form (both threw in 1.x), [formControl] and [formField] bindings, and a portal whose form is in a parent component (it never joined that form)."
+		},
+		{
+			"id": "escape-propagation",
+			"kind": "behaviour",
+			"lib": "helm",
+			"from": "an Escape that closes the overlay goes on to listeners on window",
+			"to": "an Escape that asks an open overlay to close stops at the document, even when the close is cancelled",
+			"by": "notice",
+			"note": "As in Base UI, every -next overlay stops the propagation of the Escape it handles. Call allowPropagation() on the close details (reason 'escape-key') in (openChangeDetails) to let it go on to window listeners; listeners on the document still see it, except for an overlay inside a shadow root: the tree handles that Escape on the ShadowRoot it was registered with and stops it there, so document listeners miss it too."
+		},
+		{
+			"id": "sub-trigger-data",
+			"kind": "input",
+			"lib": "helm",
+			"from": "hlmDropdownMenuTriggerData",
+			"to": "hlmMenubarPortalContext",
+			"by": "agent",
+			"note": "The data of a submenu goes the same way as the data of the menu, see trigger-data.",
+			"step": "Write it as the context of the portal of the submenu: *hlmMenubarPortal=\"let ctx; context: { name: file }\"."
+		},
+		{
+			"id": "sub-opened",
+			"kind": "output",
+			"lib": "helm",
+			"from": "hlmDropdownMenuSubOpened",
+			"to": "openChange",
+			"by": "agent",
+			"note": "One output on the root of the submenu says both: true when it opens, false when it closes.",
+			"step": "Listen to (openChange) on the element with hlmMenubarSub and act when the value is true."
+		},
+		{
+			"id": "sub-closed",
+			"kind": "output",
+			"lib": "helm",
+			"from": "hlmDropdownMenuSubClosed",
+			"to": "openChange",
+			"by": "agent",
+			"note": "One output on the root of the submenu says both: true when it opens, false when it closes.",
+			"step": "Listen to (openChange) on the element with hlmMenubarSub and act when the value is false."
+		},
+		{
+			"id": "item-inputs",
+			"kind": "input",
+			"lib": "helm",
+			"from": "variant",
+			"to": "variant",
+			"by": "nothing",
+			"note": "Same names, on the same parts.",
+			"aliases": ["inset", "disabled"],
+			"toAliases": ["inset", "disabled"]
+		},
+		{
+			"id": "item-triggered",
+			"kind": "output",
+			"lib": "helm",
+			"from": "triggered",
+			"to": "activateDetails",
+			"by": "agent",
+			"note": "An item has activateDetails. A checkbox item has checkedChange and a radio group has valueChange, and both send the new value.",
+			"step": "On an item, rename (triggered) to (activateDetails), or use (click). On a checkbox item, use (checkedChange). For radio items, use (valueChange) on their group.",
+			"toAliases": ["checkedChange", "valueChange"]
+		},
+		{
+			"id": "check-checked",
+			"kind": "input",
+			"lib": "helm",
+			"from": "checked",
+			"to": "defaultChecked",
+			"by": "agent",
+			"note": "In 1.x checked was a start value: a click on a checkbox item changed it in the menu. In 2.0 [checked] is what the menu shows until you change it, and defaultChecked is the start value.",
+			"step": "On a checkbox item without (triggered), write defaultChecked. With (triggered), keep [checked] and set your value in (checkedChange). For radio items, see part-radio.",
+			"toAliases": ["checked"]
+		},
+		{
+			"id": "check-keep-open",
+			"kind": "input",
+			"lib": "helm",
+			"from": "keepOpen",
+			"to": "closeOnClick",
+			"by": "agent",
+			"note": "Renamed, with the opposite value. A checkbox or radio item still leaves the menu open by default.",
+			"step": "Delete keepOpen when it is true. Replace [keepOpen]=\"false\" with closeOnClick."
+		}
+	]
+}

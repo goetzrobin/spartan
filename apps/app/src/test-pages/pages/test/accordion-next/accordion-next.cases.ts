@@ -12,7 +12,7 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 		class: 'max-w-lg h-[320px] flex flex-col justify-between',
 	},
 	template: `
-		<hlm-accordion type="multiple" class="pb-4" [(value)]="_value">
+		<hlm-accordion multiple class="pb-4" [(value)]="_value">
 			<hlm-accordion-item value="accessible">
 				<hlm-accordion-trigger>Is it accessible?</hlm-accordion-trigger>
 				<hlm-accordion-content>Yes. It adheres to the WAI-ARIA design pattern.</hlm-accordion-content>
@@ -48,7 +48,7 @@ export class ButtonStateSyncStory {
 	selector: 'accordion-next-controlled',
 	imports: [HlmButtonImports, HlmAccordionImports],
 	template: `
-		<hlm-accordion id="controlled" type="multiple" [(value)]="_value">
+		<hlm-accordion id="controlled" multiple [(value)]="_value">
 			<hlm-accordion-item value="shipping">
 				<hlm-accordion-trigger>Shipping</hlm-accordion-trigger>
 				<hlm-accordion-content>Two to four working days.</hlm-accordion-content>

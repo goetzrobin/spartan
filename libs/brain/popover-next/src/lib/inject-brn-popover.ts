@@ -1,7 +1,12 @@
 import { ElementRef, Injector, inject, runInInjectionContext } from '@angular/core';
 import type { BrnPopoverApi } from './brn-popover-api';
 import { injectBrnPopoverParent } from './brn-popover-parent';
-import type { BrnPopoverOptions, BrnPopoverSetting } from './settings/brn-popover-settings';
+import {
+	type BrnPopoverConfig,
+	type BrnPopoverOptions,
+	type BrnPopoverSetting,
+	injectBrnPopoverOwnConfig,
+} from './settings/brn-popover-settings';
 
 export interface InjectBrnPopoverConfig {
 	readonly overridable?: readonly BrnPopoverSetting[];
@@ -22,12 +27,16 @@ function currentInjector(): Injector {
 }
 
 export function injectBrnPopover(options?: BrnPopoverOptions, config: InjectBrnPopoverConfig = {}): BrnPopoverApi {
+	return injectOverridden(options, config);
+}
+
+function injectOverridden(options: BrnPopoverOptions | undefined, config: InjectBrnPopoverConfig): BrnPopoverApi {
 	const injector = config.injector ?? currentInjector();
 	return runInInjectionContext(injector, () => {
 		const popover = injectBrnPopoverParent('injectBrnPopover()');
 		if (options === undefined && config.overridable === undefined) return popover.api;
 		const element = inject<ElementRef<HTMLElement | Comment>>(ElementRef).nativeElement;
-		popover.addLayer(
+		popover.addOverride(
 			{
 				options: options ?? {},
 				overridable: config.overridable === undefined ? 'all' : new Set(config.overridable),
@@ -39,4 +48,29 @@ export function injectBrnPopover(options?: BrnPopoverOptions, config: InjectBrnP
 		);
 		return popover.api;
 	});
+}
+
+export type BrnPopoverPositionKey = 'side' | 'align' | 'sideOffset' | 'alignOffset' | 'fallbackAxisSide';
+
+export type BrnPopoverPosition<Key extends BrnPopoverPositionKey> = {
+	readonly [Name in Key]: () => BrnPopoverConfig[Name];
+};
+
+export function injectBrnPopoverWithPosition<Key extends BrnPopoverPositionKey>(
+	position: BrnPopoverPosition<Key>,
+	name: string,
+): BrnPopoverApi {
+	const { side, align, sideOffset, alignOffset, fallbackAxisSide }: Partial<BrnPopoverPosition<BrnPopoverPositionKey>> =
+		position;
+	const own = injectBrnPopoverOwnConfig();
+	return injectOverridden(
+		{
+			...(side && { side: () => own.side ?? side() }),
+			...(align && { align: () => own.align ?? align() }),
+			...(sideOffset && { sideOffset: () => own.sideOffset ?? sideOffset() }),
+			...(alignOffset && { alignOffset: () => own.alignOffset ?? alignOffset() }),
+			...(fallbackAxisSide && { fallbackAxisSide: () => own.fallbackAxisSide ?? fallbackAxisSide() }),
+		},
+		{ name },
+	);
 }

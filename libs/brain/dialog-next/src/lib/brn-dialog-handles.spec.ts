@@ -38,7 +38,7 @@ class Opener implements OnInit {
 				[modal]="false"
 				[open]="controlled() ? open() : undefined"
 				(openChange)="open.set($event)"
-				(openChangeDetails)="triggers.push($event.trigger)"
+				(openChangeDetails)="triggers.push($event.triggerId)"
 			>
 				@if (openOnInit()) {
 					<brn-test-opener />
@@ -276,7 +276,7 @@ describe('BrnDialog with detached triggers on a handle', () => {
 	imports: [BrnDialogImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<div brnDialog defaultOpen defaultTriggerId="nobody" (openChangeDetails)="triggers.push($event.trigger)">
+		<div brnDialog defaultOpen defaultTriggerId="nobody" (openChangeDetails)="triggers.push($event.triggerId)">
 			<button brnDialogTrigger id="somebody">Open</button>
 			<div brnDialogPopup *brnDialogPortal data-testid="content">
 				<button brnDialogClose data-testid="close">Close</button>

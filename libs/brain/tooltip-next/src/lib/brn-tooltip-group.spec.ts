@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, Directive, signal } from '@angular/core';
+import {
+	ChangeDetectionStrategy,
+	Component,
+	Directive,
+	EnvironmentInjector,
+	createEnvironmentInjector,
+	signal,
+} from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import {
@@ -8,7 +15,7 @@ import {
 	BrnTooltipImports,
 	provideBrnTooltipConfig,
 } from '../index';
-import { BrnTooltipGroup, injectBrnTooltipConfig } from './brn-tooltip.token';
+import { BrnTooltipGroup, injectBrnTooltipConfig, provideBrnTooltipGroup } from './brn-tooltip.token';
 
 @Directive({ selector: '[brnTestGroup]', providers: [provideBrnTooltipConfig({ timeout: 300 })] })
 class Group {}
@@ -268,6 +275,38 @@ describe('BrnTooltip configuration', () => {
 			group.send({ type: 'member-closed', member });
 			expect(group.warm()).toBe(false);
 		}
+	});
+
+	it.each([
+		{ layer: { set: {}, defaults: {} }, config: {}, warm: true, rule: 'takes 400ms without any timeout' },
+		{ layer: { set: {}, defaults: { timeout: 0 } }, config: {}, warm: false, rule: 'takes the default of the layer' },
+		{
+			layer: { set: {}, defaults: { timeout: 0 } },
+			config: { timeout: 900 },
+			warm: true,
+			rule: 'puts the brain config over the default of the layer',
+		},
+		{
+			layer: { set: { timeout: 0 }, defaults: {} },
+			config: { timeout: 900 },
+			warm: false,
+			rule: 'puts the set key of the layer over the brain config',
+		},
+	])('group timeout: $rule, also below a nearer brain provider', ({ layer, config, warm }) => {
+		TestBed.configureTestingModule({
+			providers: [provideBrnTooltipConfig(config), provideBrnTooltipGroup(() => layer)],
+		});
+		const nearer = createEnvironmentInjector(
+			[provideBrnTooltipConfig({ delay: 5 })],
+			TestBed.inject(EnvironmentInjector),
+		);
+		const member = { closeForSibling: () => undefined };
+		for (const group of [TestBed.inject(BrnTooltipGroup), nearer.get(BrnTooltipGroup)]) {
+			group.send({ type: 'member-opened', member, by: 'hover' });
+			group.send({ type: 'member-closed', member });
+			expect(group.warm()).toBe(warm);
+		}
+		nearer.destroy();
 	});
 
 	it('lets the tooltip be hovered by default, and gives a configuration without a timeout 400ms [ngtt-81, ngtt-82]', () => {

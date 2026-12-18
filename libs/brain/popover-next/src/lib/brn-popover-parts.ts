@@ -1,15 +1,16 @@
 import {
+	booleanAttribute,
+	computed,
 	Directive,
 	ElementRef,
 	HostAttributeToken,
+	inject,
+	input,
 	NgZone,
 	type OnDestroy,
 	type OnInit,
-	booleanAttribute,
-	computed,
-	inject,
-	input,
 } from '@angular/core';
+import { brnOptional, type BrnUnset } from '@spartan-ng/brain/core';
 import { brnKeepFocusInside } from './brn-popover-focus-keeper';
 import { BrnPopoverIds } from './brn-popover-ids';
 import { injectBrnPopoverPopupInstantRule } from './brn-popover-instant-rule';
@@ -30,7 +31,7 @@ import { brnPopoverInstant, brnPopoverLabelledBy } from './model/brn-popover-der
 		'[id]': '_popover.contentId()',
 		'[attr.aria-labelledby]': '_labelledBy()',
 		'[attr.aria-describedby]': '_describedBy()',
-		'[attr.aria-modal]': '_popover.modal() === true ? "true" : null',
+		'[attr.aria-modal]': '_popover.activeModal() === true ? "true" : null',
 		'[attr.data-instant]': '_instant()',
 		'(keydown)': 'onKeyDown($event)',
 		'(pointerenter)': 'onPointerEnter($event)',
@@ -55,13 +56,13 @@ export class BrnPopoverPopup implements OnDestroy {
 					brnKeepFocusInside(
 						this._element,
 						() => this._popover.isOpen(),
-						() => this._popover.modal() !== false,
+						() => this._popover.activeModal() !== false,
 					),
 				);
 
-	public readonly ariaDescribedby = input<string | null>(
-		inject(new HostAttributeToken('aria-describedby'), { optional: true }),
-		{ alias: 'aria-describedby' },
+	public readonly ariaDescribedby = input<string | undefined, BrnUnset<string>>(
+		inject(new HostAttributeToken('aria-describedby'), { optional: true }) ?? undefined,
+		{ alias: 'aria-describedby', transform: brnOptional },
 	);
 	protected readonly _describedBy = computed(() => this.ariaDescribedby() ?? this._popover.parts.descriptionId());
 

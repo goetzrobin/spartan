@@ -1,6 +1,6 @@
 import { computed, DestroyRef, Directive, inject, input, type OnInit, untracked } from '@angular/core';
 import { BrnCompositeItem } from '@spartan-ng/brain/composite-next';
-import { type BrnNativeButtonType, brnProgram } from '@spartan-ng/brain/core';
+import { type BrnNativeButtonType, brnOptional, brnProgram, type BrnUnset } from '@spartan-ng/brain/core';
 import {
 	BRN_CHECKED_CONTROL,
 	BRN_FORM_CONTROL_GOVERNOR,
@@ -82,7 +82,10 @@ export class BrnToggle<T = unknown> implements BrnToggleGroupMember, OnInit {
 
 	public readonly value = input<T | undefined>(undefined);
 	public readonly type = input<BrnToggleType>('button');
-	public readonly ariaLabel = input<string | null>(null, { alias: 'aria-label' });
+	public readonly ariaLabel = input<string | undefined, BrnUnset<string>>(undefined, {
+		alias: 'aria-label',
+		transform: brnOptional,
+	});
 
 	public readonly pressedChange = this._control.valueChange;
 	public readonly pressedChangeDetails = this._control.valueChangeDetails;
@@ -126,7 +129,7 @@ export class BrnToggle<T = unknown> implements BrnToggleGroupMember, OnInit {
 		return { pressed: group.pressed(value), releasable: group.releasable(value) };
 	}
 
-	private _proposeToGroup(pressed: boolean, cause: Event | null, settle: BrnFormControlSettle): void {
+	private _proposeToGroup(pressed: boolean, cause: Event, settle: BrnFormControlSettle): void {
 		const group = this._group;
 		if (group === null) settle(false);
 		else

@@ -1,5 +1,5 @@
 import { computed, DestroyRef, Directive, ElementRef, inject, input, type OnChanges, type OnInit } from '@angular/core';
-import { BrnIds } from '@spartan-ng/brain/core';
+import { BrnIds, brnOptional } from '@spartan-ng/brain/core';
 import { BrnTabsPresence } from './brn-tabs-presence';
 import { brnTabsParent, type BrnTabsDomParts, type BrnTabsPanelRef, type BrnTabsRootRef } from './brn-tabs-token';
 import {
@@ -46,7 +46,7 @@ export class BrnTabsPanel<T = unknown> implements BrnTabsPanelRef, OnChanges, On
 	public readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 
 	public readonly value = input<T | undefined, T | undefined | ''>(undefined, { transform: optionalValue });
-	public readonly id = input<string | null>(null);
+	public readonly id = input<string | undefined, string | null | undefined>(undefined, { transform: brnOptional });
 
 	public readonly panelId = computed(() => this.id() ?? this._generatedId);
 	public readonly open = computed(() => brnTabsPanelOpen(this._root.machine(), this));

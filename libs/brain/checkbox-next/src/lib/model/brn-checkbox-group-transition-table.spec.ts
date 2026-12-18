@@ -100,7 +100,7 @@ const columns = {
 		disabled: false,
 	},
 	'parent-toggled': { event: { type: 'parent-toggled', cause: 'click', settle: asked }, value: ['a'], disabled: false },
-	'parent-toggled/none': { event: { type: 'parent-toggled', cause: null, settle: asked }, value: [], disabled: false },
+	'parent-toggled/none': { event: { type: 'parent-toggled', cause: 'key', settle: asked }, value: [], disabled: false },
 	'change-settled': {
 		event: { type: 'change-settled', id: PENDING_ID, taken: true },
 		value: ['a', 'b'],
@@ -155,7 +155,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'parent-toggled':
 			'live/pending | {"pending":{"kind":"asked","id":1,"cycle":"on","snapshot":["a"],"waiting":[]},"proposals":1} | [{"type":"propose-change","id":1,"value":["a","b"],"cause":"click"}]',
 		'parent-toggled/none':
-			'live/pending | {"pending":{"kind":"asked","id":1,"cycle":"mixed","snapshot":[],"waiting":[]},"proposals":1} | [{"type":"propose-change","id":1,"value":["a","b"],"cause":null}]',
+			'live/pending | {"pending":{"kind":"asked","id":1,"cycle":"mixed","snapshot":[],"waiting":[]},"proposals":1} | [{"type":"propose-change","id":1,"value":["a","b"],"cause":"key"}]',
 		'change-settled': 'same | []',
 		'change-settled/refused': 'same | []',
 		'change-settled/stale': 'same | []',
@@ -181,7 +181,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'parent-toggled':
 			'live/pending | {"pending":{"kind":"asked","id":1,"cycle":"on","snapshot":["a"],"waiting":[]},"proposals":1} | [{"type":"propose-change","id":1,"value":["a","b"],"cause":"click"}]',
 		'parent-toggled/none':
-			'live/pending | {"pending":{"kind":"asked","id":1,"cycle":"on","snapshot":["a"],"waiting":[]},"proposals":1} | [{"type":"propose-change","id":1,"value":["a","b"],"cause":null}]',
+			'live/pending | {"pending":{"kind":"asked","id":1,"cycle":"on","snapshot":["a"],"waiting":[]},"proposals":1} | [{"type":"propose-change","id":1,"value":["a","b"],"cause":"key"}]',
 		'change-settled': 'same | []',
 		'change-settled/refused': 'same | []',
 		'change-settled/stale': 'same | []',
@@ -207,7 +207,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'parent-toggled':
 			'live/pending | {"pending":{"kind":"asked","id":1,"cycle":"off","snapshot":["a"],"waiting":[]},"proposals":1} | [{"type":"propose-change","id":1,"value":[],"cause":"click"}]',
 		'parent-toggled/none':
-			'live/pending | {"pending":{"kind":"asked","id":1,"cycle":"off","snapshot":["a"],"waiting":[]},"proposals":1} | [{"type":"propose-change","id":1,"value":[],"cause":null}]',
+			'live/pending | {"pending":{"kind":"asked","id":1,"cycle":"off","snapshot":["a"],"waiting":[]},"proposals":1} | [{"type":"propose-change","id":1,"value":[],"cause":"key"}]',
 		'change-settled': 'same | []',
 		'change-settled/refused': 'same | []',
 		'change-settled/stale': 'same | []',
@@ -233,7 +233,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'parent-toggled':
 			'live/pending | {"pending":{"kind":"asked","id":1,"cycle":"mixed","snapshot":["a"],"waiting":[]},"proposals":1} | [{"type":"propose-change","id":1,"value":["a"],"cause":"click"}]',
 		'parent-toggled/none':
-			'live/pending | {"pending":{"kind":"asked","id":1,"cycle":"mixed","snapshot":["a"],"waiting":[]},"proposals":1} | [{"type":"propose-change","id":1,"value":["a"],"cause":null}]',
+			'live/pending | {"pending":{"kind":"asked","id":1,"cycle":"mixed","snapshot":["a"],"waiting":[]},"proposals":1} | [{"type":"propose-change","id":1,"value":["a"],"cause":"key"}]',
 		'change-settled': 'same | []',
 		'change-settled/refused': 'same | []',
 		'change-settled/stale': 'same | []',
@@ -260,7 +260,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'parent-toggled':
 			'live/pending/waiting | {"pending":{"kind":"asked","id":1,"cycle":"on","snapshot":["a"],"waiting":[{"type":"parent-toggled","cause":"click"}]}} | []',
 		'parent-toggled/none':
-			'live/pending/waiting | {"pending":{"kind":"asked","id":1,"cycle":"on","snapshot":["a"],"waiting":[{"type":"parent-toggled","cause":null}]}} | []',
+			'live/pending/waiting | {"pending":{"kind":"asked","id":1,"cycle":"on","snapshot":["a"],"waiting":[{"type":"parent-toggled","cause":"key"}]}} | []',
 		'change-settled': 'live/on | {"cycle":"on","snapshot":{"kind":"set","value":["a"]},"pending":{"kind":"none"}} | []',
 		'change-settled/refused': 'live | {"pending":{"kind":"none"}} | []',
 		'change-settled/stale': 'same | []',
@@ -287,7 +287,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'parent-toggled':
 			'live/pending/waiting | {"pending":{"kind":"asked","id":1,"cycle":"on","snapshot":["a"],"waiting":[{"type":"child-toggled","value":"a","checked":true,"cause":"key"},{"type":"parent-toggled","cause":"key"},{"type":"child-toggled","value":"b","checked":true,"cause":"key"},{"type":"parent-toggled","cause":"click"}]}} | []',
 		'parent-toggled/none':
-			'live/pending/waiting | {"pending":{"kind":"asked","id":1,"cycle":"on","snapshot":["a"],"waiting":[{"type":"child-toggled","value":"a","checked":true,"cause":"key"},{"type":"parent-toggled","cause":"key"},{"type":"child-toggled","value":"b","checked":true,"cause":"key"},{"type":"parent-toggled","cause":null}]}} | []',
+			'live/pending/waiting | {"pending":{"kind":"asked","id":1,"cycle":"on","snapshot":["a"],"waiting":[{"type":"child-toggled","value":"a","checked":true,"cause":"key"},{"type":"parent-toggled","cause":"key"},{"type":"child-toggled","value":"b","checked":true,"cause":"key"},{"type":"parent-toggled","cause":"key"}]}} | []',
 		'change-settled':
 			'live/pending/waiting | {"cycle":"on","snapshot":{"kind":"set","value":["a"]},"pending":{"kind":"asked","id":2,"cycle":"off","snapshot":["a"],"waiting":[{"type":"child-toggled","value":"b","checked":true,"cause":"key"}]},"proposals":2} | [{"type":"refuse-member"},{"type":"propose-change","id":2,"value":[],"cause":"key"}]',
 		'change-settled/refused':
@@ -317,7 +317,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'parent-toggled':
 			'live/pending | {"pending":{"kind":"asked","id":1,"cycle":"on","snapshot":["a"],"waiting":[]},"proposals":1} | [{"type":"propose-change","id":1,"value":["a","b","c"],"cause":"click"}]',
 		'parent-toggled/none':
-			'live/pending | {"pending":{"kind":"asked","id":1,"cycle":"mixed","snapshot":[],"waiting":[]},"proposals":1} | [{"type":"propose-change","id":1,"value":["a","b","c"],"cause":null}]',
+			'live/pending | {"pending":{"kind":"asked","id":1,"cycle":"mixed","snapshot":[],"waiting":[]},"proposals":1} | [{"type":"propose-change","id":1,"value":["a","b","c"],"cause":"key"}]',
 		'change-settled': 'same | []',
 		'change-settled/refused': 'same | []',
 		'change-settled/stale': 'same | []',
@@ -343,7 +343,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'parent-toggled':
 			'live/pending | {"pending":{"kind":"asked","id":1,"cycle":"on","snapshot":["a"],"waiting":[]},"proposals":1} | [{"type":"propose-change","id":1,"value":["a","b"],"cause":"click"}]',
 		'parent-toggled/none':
-			'live/pending | {"pending":{"kind":"asked","id":1,"cycle":"mixed","snapshot":[],"waiting":[]},"proposals":1} | [{"type":"propose-change","id":1,"value":["a","b"],"cause":null}]',
+			'live/pending | {"pending":{"kind":"asked","id":1,"cycle":"mixed","snapshot":[],"waiting":[]},"proposals":1} | [{"type":"propose-change","id":1,"value":["a","b"],"cause":"key"}]',
 		'change-settled': 'same | []',
 		'change-settled/refused': 'same | []',
 		'change-settled/stale': 'same | []',
@@ -449,10 +449,10 @@ describe('checkbox group transition table', () => {
 	it('a parent press with every enabled value on turns the group off, keeping what is disabled and on', () => {
 		const step = nextBrnCheckboxGroupState(
 			starts.live,
-			{ type: 'parent-toggled', cause: null, settle: asked },
+			{ type: 'parent-toggled', cause: 'key', settle: asked },
 			contextOf(['a', 'b', 'c']),
 		);
-		expect(step.commands).toEqual([{ type: 'propose-change', id: 1, value: ['c'], cause: null, settle: asked }]);
+		expect(step.commands).toEqual([{ type: 'propose-change', id: 1, value: ['c'], cause: 'key', settle: asked }]);
 	});
 
 	describe('one answer per proposal', () => {

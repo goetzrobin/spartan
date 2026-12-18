@@ -2,10 +2,12 @@ import { Directive } from '@angular/core';
 import { BrnHoverCardPopup, BrnHoverCardTrigger } from '@spartan-ng/brain/hover-card-next';
 import { BrnPopoverPortal, provideBrnPopoverPositionerClass } from '@spartan-ng/brain/popover-next';
 import { classes } from '@spartan-ng/helm/utils';
+import { provideHlmHoverCardTriggerConfigLayer } from './hlm-hover-card.token';
 
 @Directive({
 	selector: '[hlmHoverCardTrigger]',
 	exportAs: 'hlmHoverCardTrigger',
+	providers: [provideHlmHoverCardTriggerConfigLayer()],
 	hostDirectives: [
 		{ directive: BrnHoverCardTrigger, inputs: ['id', 'disabled', 'delay', 'closeDelay', 'handle', 'payload'] },
 	],

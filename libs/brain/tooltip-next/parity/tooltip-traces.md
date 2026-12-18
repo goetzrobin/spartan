@@ -783,7 +783,7 @@ One button is a tooltip trigger and also opens a dialog, a popover or a menu. Wh
 
 ## tooltip-wrapper.test.ts
 
-A wrapper directive that has the trigger as a host directive and configures it in its constructor. `hlm-tooltip` does that with `injectBrnPopover({ sideOffset: () => 4 })`.
+A wrapper directive that has the trigger as a host directive and configures it in its constructor. `hlm-tooltip` gives its 4px offset as a default of its config layer (`provideHlmTooltipConfigLayer`), so a set config wins over it.
 
 1. `ngtt-95` **should keep positioning set through the state in the wrapper constructor** (browser; covered)
    helm: "opens on hover with the slots, the inputs of the brain tooltip, an arrow and a 4px gap". It checks the side passed through the wrapper and the gap the wrapper sets.

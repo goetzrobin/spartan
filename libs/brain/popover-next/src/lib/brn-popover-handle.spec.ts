@@ -214,6 +214,6 @@ describe.each(brnChangeDetectionModes)('BrnPopover handle and detached triggers 
 		byId('t2').focus();
 		byId('t2').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
 		await settle(fixture);
-		expect(fixture.componentInstance.details.at(-1)).toMatchObject({ open: false, trigger: 't2' });
+		expect(fixture.componentInstance.details.at(-1)).toMatchObject({ open: false, triggerId: 't2' });
 	});
 });

@@ -15,6 +15,7 @@ import {
 	output,
 	signal,
 } from '@angular/core';
+import { brnOptionalBoolean } from '@spartan-ng/brain/core';
 import { brnSourcedAnchor } from './brn-popover-anchor-source';
 import { BrnPopoverAnimations } from './brn-popover-animations';
 import type { BrnFinalFocus, BrnPopoverApi, BrnPopoverChangeDetails } from './brn-popover-api';
@@ -31,14 +32,13 @@ import {
 	brnFinalFocusMode,
 	brnInitialTrigger,
 	brnModalInput,
-	brnOptionalBoolean,
 	brnPositivePixels,
 	brnSideInput,
 	brnSideOffsetInput,
 } from './brn-popover-inputs';
-import { brnPopoverForeignLayerMessage } from './brn-popover-messages';
+import { brnPopoverForeignOverrideMessage } from './brn-popover-messages';
 import { injectBrnPopoverReporter } from './brn-popover-observer';
-import { BRN_POPOVER_SURFACE, type BrnAnchor, BrnPopoverPositioning, brnModal } from './brn-popover-positioning';
+import { BRN_POPOVER_SURFACE, type BrnAnchor, BrnPopoverPositioning, injectBrnModal } from './brn-popover-positioning';
 import { BrnPopoverRegistry } from './brn-popover-registry';
 import { BrnPopoverRunner } from './brn-popover-runner';
 import { brnDefaultContext } from './model/brn-popover-context';
@@ -54,14 +54,12 @@ import { brnPopoverEntering, initialBrnPopoverState, nextBrnPopoverState } from 
 import { BrnOverlayTree } from './overlay-tree/brn-overlay-tree';
 import { brnSettingSignals } from './settings/brn-popover-setting-signals';
 import {
-	type BrnPopoverLayer,
-	type BrnPopoverSettings,
+	type BrnPopoverOverride,
 	type BrnScrollBehavior,
-	brnCheckLayer,
+	type BrnPopoverSettingInput as Setting,
+	brnCheckOverride,
 	injectBrnPopoverConfig,
 } from './settings/brn-popover-settings';
-
-type Setting<Key extends keyof BrnPopoverSettings> = BrnPopoverSettings[Key] | undefined;
 
 @Directive({
 	selector: '[brnPopover],brn-popover',
@@ -87,7 +85,8 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 		transform: brnPositivePixels('arrowPadding'),
 	});
 	public readonly trackPosition = input<boolean | undefined, unknown>(undefined, { transform: brnOptionalBoolean });
-	public readonly modal = input<boolean | 'trap-focus', unknown>(brnModal(), { transform: brnModalInput });
+	public readonly modal = input<boolean | 'trap-focus' | undefined, unknown>(undefined, { transform: brnModalInput });
+	public readonly activeModal = injectBrnModal(this.modal);
 	public readonly keepMounted = input<boolean, unknown>(false, { transform: booleanAttribute });
 	public readonly finalFocus = input<BrnFinalFocus>(true);
 	public readonly scrollBehavior = input<BrnScrollBehavior | undefined>(undefined);
@@ -109,7 +108,7 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 	private readonly _zone = inject(NgZone);
 	private readonly _config = injectBrnPopoverConfig();
 	private readonly _reporter = injectBrnPopoverReporter();
-	private readonly _layers = signal<readonly BrnPopoverLayer[]>([]);
+	private readonly _overrides = signal<readonly BrnPopoverOverride[]>([]);
 	private readonly _handle = signal(new BrnPopoverHandle());
 	public readonly owner = this._handle.asReadonly();
 	private _detach: (() => void) | null = null;
@@ -125,7 +124,7 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 	private _settled = false;
 	public readonly behavior = new BrnPopoverBehaviors();
 
-	private readonly _settings = brnSettingSignals(this._config, this._layers, this);
+	private readonly _settings = brnSettingSignals(this._config, this._overrides, this);
 
 	private readonly _animations = new BrnPopoverAnimations({
 		injector: this._injector,
@@ -162,7 +161,7 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 		cutout: () => this.parts.cutout(),
 		finalFocus: () => this.finalFocus(),
 		initialFocus: () => this.behavior.initialFocus(),
-		holdsFocus: () => this.modal() !== false,
+		holdsFocus: () => this.activeModal() !== false,
 		kind: () => (this.surface === null ? 'popup' : 'dialog'),
 		mountView: () => {
 			this.parts.portal()?.mount(() => {
@@ -273,12 +272,12 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 		return decision;
 	}
 
-	addLayer(layer: BrnPopoverLayer, from: HTMLElement | Comment): void {
+	addOverride(override: BrnPopoverOverride, from: HTMLElement | Comment): void {
 		if (from !== this.element || this._settled) {
-			throw new Error(brnPopoverForeignLayerMessage(layer.name));
+			throw new Error(brnPopoverForeignOverrideMessage(override.name));
 		}
-		brnCheckLayer(this._layers(), layer);
-		this._layers.update((layers) => [...layers, layer]);
+		brnCheckOverride(this._overrides(), override);
+		this._overrides.update((overrides) => [...overrides, override]);
 	}
 
 	private _context(): BrnPopoverContext {
@@ -286,7 +285,7 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 			...brnDefaultContext(this.open() !== undefined),
 			triggerId: brnControlledTrigger(this),
 			triggerRenamed: this.triggerRenamed(),
-			modal: this.modal(),
+			modal: this.activeModal(),
 			modalScrollLock: this.behavior.modalScrollLock(),
 			closePart: this.surface !== null || this.parts.hasClosePart(),
 			keepMounted: this.keepMounted(),

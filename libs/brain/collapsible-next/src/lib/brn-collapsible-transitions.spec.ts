@@ -293,3 +293,36 @@ describe('BrnCollapsiblePanel CSS transitions', () => {
 		expect(screen.getByText(PANEL_CONTENT)).toBe(panel);
 	});
 });
+
+describe('the trigger of a collapsible that animates', () => {
+	it('has the starting and the ending style while the root has them, as the Base UI trigger', async () => {
+		const { view, trigger, restore } = await setup(
+			'data-testid="root"',
+			'<div brnCollapsiblePanel class="transition-test-panel">Panel</div>',
+			TRANSITION,
+		);
+		const root = screen.getByTestId('root');
+		const records: MutationRecord[] = [];
+		const observer = new MutationObserver((seen) => {
+			records.push(...seen);
+		});
+		const changesOf = (part: Element) =>
+			records.filter(({ target }) => target === part).map(({ attributeName }) => attributeName);
+		try {
+			observer.observe(root, {
+				attributes: true,
+				subtree: true,
+				attributeFilter: ['data-starting-style', 'data-ending-style'],
+			});
+			fireEvent.click(trigger);
+			await waitFor(() => expect(changesOf(root)).toEqual(['data-starting-style', 'data-starting-style']));
+			fireEvent.click(trigger);
+			await waitFor(() => expect(changesOf(root).slice(2)).toEqual(['data-ending-style', 'data-ending-style']));
+			await settle(view.fixture);
+			expect(changesOf(trigger)).toEqual(changesOf(root));
+		} finally {
+			observer.disconnect();
+			restore();
+		}
+	});
+});

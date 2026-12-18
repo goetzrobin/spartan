@@ -157,10 +157,14 @@ describe.each(brnChangeDetectionModes)('BrnPopover focus return (%s)', (_mode, p
 		expect(find('content')).not.toBeNull();
 		await click(fixture, 'page');
 		await until(fixture, () => find('content') === null);
-		const changes = fixture.componentInstance.changes.map(({ open, reason, trigger }) => ({ open, reason, trigger }));
+		const changes = fixture.componentInstance.changes.map(({ open, reason, triggerId }) => ({
+			open,
+			reason,
+			triggerId,
+		}));
 		expect(changes).toEqual([
-			{ open: true, reason: 'trigger-press', trigger: 'trigger-b' },
-			{ open: false, reason: 'outside-press', trigger: 'trigger-b' },
+			{ open: true, reason: 'trigger-press', triggerId: 'trigger-b' },
+			{ open: false, reason: 'outside-press', triggerId: 'trigger-b' },
 		]);
 		fixture.destroy();
 	});

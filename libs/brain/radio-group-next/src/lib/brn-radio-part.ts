@@ -14,6 +14,7 @@ import { injectBrnRadio } from './brn-radio-group-token';
 		'[attr.data-filled]': '_radio.marks().filled',
 		'[attr.data-focused]': '_radio.marks().focused',
 		'[attr.data-focus-visible]': '_radio.marks().focusVisible',
+		'[attr.data-valid]': '_radio.marks().valid',
 		'[attr.data-invalid]': '_radio.marks().invalid',
 		'[attr.data-matches-spartan-invalid]': '_radio.marks().spartanInvalid',
 	},

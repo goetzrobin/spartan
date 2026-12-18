@@ -11,11 +11,13 @@
  * `example` shows `<name>.before.ts` and `<name>.after.ts` of `apps/app/src/migration-examples/<component>`;
  * the health checks read the same text from `migrations/examples/<component>-1x.json`. A file of a pair
  * without the other, an example no row names and a JSON file without examples are problems, too.
+ * The rows that the three menus share come from `menu-rows.json`, and this script writes them into the maps.
  */
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import prettier from 'prettier';
+import { menuMaps } from './menu-rows.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const SELF = 'tools/migration/migration-docs.mjs';
@@ -406,17 +408,35 @@ export async function generated(root = ROOT) {
 	return files;
 }
 
+/** The maps that take shared rows, by path. */
+async function generatedMaps(root) {
+	const files = {};
+	for (const [file, map] of Object.entries(menuMaps(root, MIGRATIONS_DIR))) {
+		const config = await prettier.resolveConfig(path.join(ROOT, file));
+		files[file] = await prettier.format(JSON.stringify(map, null, '\t'), {
+			...config,
+			filepath: path.join(root, file),
+		});
+	}
+	return files;
+}
+
 /** Writes the stale generated files, or with `check` only finds them. Returns their paths. */
 export async function refresh({ root = ROOT, check = false } = {}) {
 	const stale = [];
-	for (const [file, content] of Object.entries(await generated(root))) {
-		const absolute = path.join(root, file);
-		if (existsSync(absolute) && readFileSync(absolute, 'utf8') === content) continue;
-		stale.push(file);
-		if (check) continue;
-		mkdirSync(path.dirname(absolute), { recursive: true });
-		writeFileSync(absolute, content);
-	}
+	const update = (files) => {
+		for (const [file, content] of Object.entries(files)) {
+			const absolute = path.join(root, file);
+			if (existsSync(absolute) && readFileSync(absolute, 'utf8') === content) continue;
+			stale.push(file);
+			if (check) continue;
+			mkdirSync(path.dirname(absolute), { recursive: true });
+			writeFileSync(absolute, content);
+		}
+	};
+	// The other files are made from the maps, so the maps come first.
+	update(await generatedMaps(root));
+	update(await generated(root));
 	return stale;
 }
 

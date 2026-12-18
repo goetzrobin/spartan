@@ -11,7 +11,7 @@ import { applyBrainParts, BRAIN_PART_ROWS, BRAIN_PARTS, brainParts2Healthcheck, 
 const ALL = [...new Set(BRAIN_PARTS.map((part) => part.library))];
 const FILE = 'libs/my-lib/src/example.component.ts';
 const TEMPLATE = 'libs/my-lib/src/example.component.html';
-const EXAMPLES = ['accordion', 'collapsible', 'dialog', 'popover', 'sheet', 'tabs'];
+const EXAMPLES = ['accordion', 'collapsible', 'dialog', 'hover-card', 'popover', 'sheet', 'tabs'];
 
 const migrated = (text: string, typescript = false) => applyBrainParts(text, findBrainParts(text, ALL, typescript));
 const examplePath = (component: string, which: 'before' | 'after') =>

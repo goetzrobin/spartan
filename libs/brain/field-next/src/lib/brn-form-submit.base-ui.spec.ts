@@ -237,6 +237,24 @@ describe('BrnForm, a (submit) listener beside the directive', () => {
 		await user.click(screen.getByRole('button', { name: 'Submit' }));
 		expect(order).toEqual(['formSubmit', 'submit:true']);
 	});
+
+	it.each([
+		['preventsDefault="false"', false],
+		['preventsDefault', true],
+	])('reads %s as a boolean attribute', async (attribute, prevented) => {
+		const user = userEvent.setup();
+		const seen: boolean[] = [];
+		const onSubmit = (event: Event) => {
+			seen.push(event.defaultPrevented);
+			event.preventDefault();
+		};
+		await render(
+			`<form brnForm ${attribute} (submit)="onSubmit($event)"><button type="submit">Submit</button></form>`,
+			{ imports, componentProperties: { onSubmit } },
+		);
+		await user.click(screen.getByRole('button', { name: 'Submit' }));
+		expect(seen).toEqual([prevented]);
+	});
 });
 
 describe('BrnForm with a disabled field the application marks invalid', () => {

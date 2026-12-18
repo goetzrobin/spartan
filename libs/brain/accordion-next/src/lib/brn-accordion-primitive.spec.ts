@@ -9,7 +9,7 @@ const TEMPLATE = `
 	<div
 		data-testid="accordion"
 		brnAccordion
-		[type]="type"
+		[multiple]="multiple"
 		[orientation]="orientation"
 		[collapsible]="collapsible"
 		[disabled]="accordionDisabled"
@@ -31,7 +31,7 @@ async function renderTemplate(properties: Record<string, unknown> = {}) {
 	const view = await render(TEMPLATE, {
 		imports,
 		componentProperties: {
-			type: 'single',
+			multiple: false,
 			collapsible: true,
 			orientation: 'vertical',
 			accordionDisabled: false,
@@ -130,7 +130,7 @@ describe('BrnAccordion, the ng-primitives behaviour', () => {
 	});
 
 	it('should expand multiple items when the type is multiple [ngacc-15]', async () => {
-		const { triggers, view } = await renderTemplate({ type: 'multiple' });
+		const { triggers, view } = await renderTemplate({ multiple: true });
 		fireEvent.click(triggers[0]);
 		fireEvent.click(triggers[1]);
 		view.fixture.detectChanges();
@@ -139,7 +139,7 @@ describe('BrnAccordion, the ng-primitives behaviour', () => {
 	});
 
 	it('should collapse multiple items when the type is multiple [ngacc-16]', async () => {
-		const { triggers, view } = await renderTemplate({ type: 'multiple', value: ['item-1', 'item-2'] });
+		const { triggers, view } = await renderTemplate({ multiple: true, value: ['item-1', 'item-2'] });
 		fireEvent.click(triggers[0]);
 		fireEvent.click(triggers[1]);
 		view.fixture.detectChanges();
@@ -197,8 +197,8 @@ describe('BrnAccordion, the ng-primitives behaviour', () => {
 	});
 
 	it.each([
-		['the accordion is collapsible', { type: 'single', collapsible: true, value: ['item-1'] }],
-		['the type is multiple', { type: 'multiple', collapsible: false, value: ['item-1'] }],
+		['the accordion is collapsible', { multiple: false, collapsible: true, value: ['item-1'] }],
+		['the type is multiple', { multiple: true, collapsible: false, value: ['item-1'] }],
 	])('should not set aria-disabled on the open trigger when %s [ngacc-25]', async (_, properties) => {
 		const { triggers } = await renderTemplate(properties);
 		expect(triggers[0]).not.toHaveAttribute('aria-disabled');
@@ -251,7 +251,7 @@ describe('BrnAccordion, the ng-primitives behaviour', () => {
 	});
 
 	it('should set the aria-controls attribute on the trigger elements [ngacc-36]', async () => {
-		const { content, triggers } = await renderTemplate({ type: 'multiple', value: ['item-1', 'item-2'] });
+		const { content, triggers } = await renderTemplate({ multiple: true, value: ['item-1', 'item-2'] });
 		expect(triggers[0].getAttribute('aria-controls')).toBe(content[0].id);
 		expect(triggers[1].getAttribute('aria-controls')).toBe(content[1].id);
 	});

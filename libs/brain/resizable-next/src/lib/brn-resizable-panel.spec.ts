@@ -249,3 +249,24 @@ describe('panel api', () => {
 		expect(host.left().getSize().asPercentage).toBe(30);
 	});
 });
+
+describe('resizable parts without helm', () => {
+	it('set no data-slot: the styled parts name their own slots', async () => {
+		@Component({
+			imports: [BrnResizableImports],
+			changeDetection: ChangeDetectionStrategy.OnPush,
+			template: `
+				<brn-resizable-group>
+					<brn-resizable-panel />
+					<brn-resizable-handle />
+					<brn-resizable-panel />
+				</brn-resizable-group>
+			`,
+		})
+		class Bare {}
+		const fixture = TestBed.createComponent(Bare);
+		await settle(fixture);
+		expect(all('[data-panel-group], [data-panel], [data-separator]').length).toBe(4);
+		expect(all('[data-slot]')).toEqual([]);
+	});
+});

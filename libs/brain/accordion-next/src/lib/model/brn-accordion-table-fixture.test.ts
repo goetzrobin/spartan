@@ -286,13 +286,17 @@ export const columns = {
 	},
 	'panel-event/trigger-pressed-unknown': { event: { type: 'panel-event', item: 'z', event: press } },
 	'panel-event/program-toggle': {
-		event: { type: 'panel-event', item: 'b', event: { type: 'program-toggle' } },
+		event: { type: 'panel-event', item: 'b', event: { type: 'program-toggle', source: 'code' } },
 	},
 	'panel-event/trigger-toggle': {
-		event: { type: 'panel-event', item: 'b', event: { type: 'trigger-toggle', triggerDisabled: false } },
+		event: {
+			type: 'panel-event',
+			item: 'b',
+			event: { type: 'trigger-toggle', source: 'code', triggerDisabled: false },
+		},
 	},
 	'panel-event/trigger-toggle-trigger-disabled': {
-		event: { type: 'panel-event', item: 'b', event: { type: 'trigger-toggle', triggerDisabled: true } },
+		event: { type: 'panel-event', item: 'b', event: { type: 'trigger-toggle', source: 'code', triggerDisabled: true } },
 	},
 	'panel-event/change-announced-already-open': {
 		event: { type: 'panel-event', item: 'a', event: { type: 'change-announced', proposal: PROPOSAL } },
@@ -332,21 +336,27 @@ export const columns = {
 	'panel-event/content-changed': {
 		event: { type: 'panel-event', item: 'b', event: { type: 'content-changed', panel: 'pb' } },
 	},
-	'item-open-requested': { event: { type: 'item-open-requested', item: 'b', open: false } },
-	'item-open-requested/same': { event: { type: 'item-open-requested', item: 'b', open: true } },
+	'item-open-requested': { event: { type: 'item-open-requested', item: 'b', open: false, source: 'code' } },
+	'item-open-requested/same': { event: { type: 'item-open-requested', item: 'b', open: true, source: 'code' } },
 	'item-open-requested/disabled': {
-		event: { type: 'item-open-requested', item: 'b', open: false },
+		event: { type: 'item-open-requested', item: 'b', open: false, source: 'code' },
 		context: { disabled: true },
 	},
-	'item-open-requested/unknown': { event: { type: 'item-open-requested', item: 'z', open: true } },
-	'all-open-requested': { event: { type: 'all-open-requested', open: true } },
-	'all-open-requested/multiple': { event: { type: 'all-open-requested', open: true }, context: { multiple: true } },
-	'all-open-requested/close': { event: { type: 'all-open-requested', open: false } },
+	'item-open-requested/unknown': { event: { type: 'item-open-requested', item: 'z', open: true, source: 'code' } },
+	'all-open-requested': { event: { type: 'all-open-requested', open: true, source: 'code' } },
+	'all-open-requested/multiple': {
+		event: { type: 'all-open-requested', open: true, source: 'code' },
+		context: { multiple: true },
+	},
+	'all-open-requested/close': { event: { type: 'all-open-requested', open: false, source: 'code' } },
 	'all-open-requested/close-locked': {
-		event: { type: 'all-open-requested', open: false },
+		event: { type: 'all-open-requested', open: false, source: 'code' },
 		context: { collapsible: false },
 	},
-	'all-open-requested/disabled': { event: { type: 'all-open-requested', open: false }, context: { disabled: true } },
+	'all-open-requested/disabled': {
+		event: { type: 'all-open-requested', open: false, source: 'code' },
+		context: { disabled: true },
+	},
 	'value-change-cancelled': { event: { type: 'value-change-cancelled', proposal: PROPOSAL } },
 	'value-change-cancelled/stale': { event: { type: 'value-change-cancelled', proposal: STALE } },
 	'value-change-announced': { event: { type: 'value-change-announced', proposal: PROPOSAL } },

@@ -130,6 +130,15 @@
 			"note": "Selectors and styles that targeted data-slot=resizable-group or the group class need the new slot or data-orientation=vertical. data-panel-group-direction is still written."
 		},
 		{
+			"id": "brain-slot",
+			"kind": "attribute",
+			"lib": "brain",
+			"from": "data-slot=\"resizable-panel-group\" on brnResizableGroup and data-slot=\"resizable-panel\" on brnResizablePanel",
+			"to": "no data-slot on the brain parts; the helm parts write data-slot=\"resizable-panel-group\", \"resizable-panel\" and \"resizable-handle\"",
+			"by": "notice",
+			"note": "Select a brain part by data-panel-group, data-panel or data-separator. Nothing changes for the helm parts."
+		},
+		{
 			"id": "readonly-layout-outputs",
 			"kind": "output",
 			"lib": "both",

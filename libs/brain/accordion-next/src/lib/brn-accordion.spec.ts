@@ -425,7 +425,7 @@ describe('BrnAccordion', () => {
 		it('onValueChange cancel() prevents opening while multiple [acc-37]', async () => {
 			const details = cancelValue();
 			const { view } = await setup(
-				accordionOf('type="multiple" (valueChangeDetails)="details($event)"', itemOf(1, { item: '[value]="0"' })),
+				accordionOf('multiple (valueChangeDetails)="details($event)"', itemOf(1, { item: '[value]="0"' })),
 				{ details },
 			);
 			const trigger = screen.getByRole('button');
@@ -440,7 +440,7 @@ describe('BrnAccordion', () => {
 			const details = cancelValue();
 			const { view } = await setup(
 				accordionOf(
-					'[defaultValue]="[0]" type="multiple" (valueChangeDetails)="details($event)"',
+					'[defaultValue]="[0]" multiple (valueChangeDetails)="details($event)"',
 					itemOf(1, { item: '[value]="0"' }),
 				),
 				{ details },
@@ -457,7 +457,7 @@ describe('BrnAccordion', () => {
 			const itemValue = ['section', 'details'];
 			const valueChange = vi.fn();
 			const { view } = await setup(
-				accordionOf('type="multiple" (valueChange)="valueChange($event)"', itemOf(1, { item: '[value]="itemValue"' })),
+				accordionOf('multiple (valueChange)="valueChange($event)"', itemOf(1, { item: '[value]="itemValue"' })),
 				{ valueChange, itemValue },
 			);
 			const trigger = screen.getByRole('button');
@@ -471,7 +471,7 @@ describe('BrnAccordion', () => {
 
 	describe('prop: multiple', () => {
 		it('multiple items can be open when `multiple = true` [acc-40]', async () => {
-			const { user, view } = await setup(accordionOf('type="multiple"', itemOf(1), itemOf(2)));
+			const { user, view } = await setup(accordionOf('multiple', itemOf(1), itemOf(2)));
 			const [trigger1, trigger2] = two(screen.getAllByRole('button'));
 			expect(trigger1).not.toHaveAttribute('data-panel-open');
 			expect(trigger2).not.toHaveAttribute('data-panel-open');
@@ -495,7 +495,7 @@ describe('BrnAccordion', () => {
 		});
 
 		it('when false only one item can be open [acc-41]', async () => {
-			const { user, view } = await setup(accordionOf('type="single"', itemOf(1), itemOf(2)));
+			const { user, view } = await setup(accordionOf('', itemOf(1), itemOf(2)));
 			const [trigger1, trigger2] = two(screen.getAllByRole('button'));
 			expect(screen.queryByText(PANEL_CONTENT_1)).toBe(null);
 			expect(screen.queryByText(PANEL_CONTENT_2)).toBe(null);
@@ -520,7 +520,7 @@ describe('BrnAccordion', () => {
 			const valueChange = vi.fn();
 			const { user, view } = await setup(
 				accordionOf(
-					'type="multiple" (valueChangeDetails)="details($event)" (valueChange)="valueChange($event)"',
+					'multiple (valueChangeDetails)="details($event)" (valueChange)="valueChange($event)"',
 					itemOf(1, { item: '[value]="0"' }),
 					itemOf(2, { item: '[value]="1"' }),
 				),
@@ -550,7 +550,7 @@ describe('BrnAccordion', () => {
 			const valueChange = vi.fn();
 			const { user } = await setup(
 				accordionOf(
-					'type="multiple" (valueChange)="valueChange($event)"',
+					'multiple (valueChange)="valueChange($event)"',
 					itemOf(1, { item: 'value="one"' }),
 					itemOf(2, { item: 'value="two"' }),
 				),

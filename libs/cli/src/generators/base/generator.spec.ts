@@ -14,8 +14,11 @@ import * as prettier from 'prettier';
 import { helmDigest } from '../../utils/helm-files';
 import { HealthcheckStatus } from '../healthcheck/healthchecks';
 import { accordion2Healthcheck } from '../healthcheck/healthchecks/accordion-2';
+import { accordionMultipleHealthcheck } from '../healthcheck/healthchecks/accordion-multiple';
 import { brainToggleGroup2Healthcheck } from '../healthcheck/healthchecks/brn-toggle-group-2';
+import { dialogRoleHealthcheck } from '../healthcheck/healthchecks/dialog-role';
 import { helmCopiesHealthcheck } from '../healthcheck/healthchecks/helm-copies';
+import { paginationPageHealthcheck } from '../healthcheck/healthchecks/pagination-page';
 import { popover2Healthcheck } from '../healthcheck/healthchecks/popover-2';
 import { resizable2Healthcheck } from '../healthcheck/healthchecks/resizable-2';
 import { sheet2Healthcheck } from '../healthcheck/healthchecks/sheet-2';
@@ -181,6 +184,9 @@ describe('hlmBaseGenerator', () => {
 			sheet2Healthcheck,
 			tabs2Healthcheck,
 			accordion2Healthcheck,
+			accordionMultipleHealthcheck,
+			dialogRoleHealthcheck,
+			paginationPageHealthcheck,
 			popover2Healthcheck,
 			resizable2Healthcheck,
 			brainToggleGroup2Healthcheck,

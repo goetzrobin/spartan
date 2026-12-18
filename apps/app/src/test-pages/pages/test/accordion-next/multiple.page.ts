@@ -17,10 +17,10 @@ export const routeMeta: RouteMeta = {
 	imports: [SpartanTestShell, HlmAccordionImports, HlmButtonImports, HlmInput],
 	template: `
 		<spartan-test-shell>
-			<hlm-accordion type="multiple">
+			<hlm-accordion multiple>
 				<hlm-accordion-item>
 					<hlm-accordion-trigger>Can multiple panels be open?</hlm-accordion-trigger>
-					<hlm-accordion-content>Yes. Set type="multiple" to allow multiple panels open.</hlm-accordion-content>
+					<hlm-accordion-content>Yes. Set multiple to allow multiple panels open.</hlm-accordion-content>
 				</hlm-accordion-item>
 
 				<hlm-accordion-item>

@@ -1,10 +1,10 @@
 import type { Signal } from '@angular/core';
 import type { BrnPopoverChangeReason, BrnPopoverInput, BrnPopoverState, BrnTriggerId } from './model/brn-popover-model';
 import type { BrnPlacement } from './positioning/brn-placement';
-import type { BrnPopoverSettings } from './settings/brn-popover-settings';
+import type { BrnPopoverConfig } from './settings/brn-popover-settings';
 
 export type BrnPopoverSettingSignals = {
-	readonly [Key in keyof BrnPopoverSettings]: Signal<BrnPopoverSettings[Key]>;
+	readonly [Key in keyof BrnPopoverConfig]: Signal<BrnPopoverConfig[Key]>;
 };
 
 export interface BrnPopoverApi {
@@ -28,7 +28,7 @@ export interface BrnPopoverChangeDetails {
 	readonly open: boolean;
 	readonly reason: BrnPopoverChangeReason;
 	readonly event: Event;
-	readonly trigger: BrnTriggerId | null;
+	readonly triggerId: BrnTriggerId | null;
 	cancel(): void;
 	allowPropagation(): void;
 	preventUnmountOnClose(): void;

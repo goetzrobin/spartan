@@ -133,16 +133,32 @@ describe('BrnCollapsible', () => {
 
 		it('should set data-open / data-closed on all parts [ngcol-25]', async () => {
 			const { root, trigger } = await setup({ attributes: 'defaultOpen', panel: KEPT });
+			expect(trigger).toHaveAttribute('data-panel-open');
+			expect(trigger).not.toHaveAttribute('data-open');
 			for (const part of [root, trigger, screen.getByTestId('panel')]) {
-				expect(part).toHaveAttribute('data-open');
 				expect(part).not.toHaveAttribute('data-closed');
 				expect(part).not.toHaveAttribute('data-state');
 			}
+			for (const part of [root, screen.getByTestId('panel')]) {
+				expect(part).toHaveAttribute('data-open');
+			}
+		});
+
+		it('gives the trigger the data attributes of the Base UI trigger and no other, open and closed without motion', async () => {
+			const { user, trigger } = await setup({ panel: KEPT });
+			const names = () =>
+				trigger.getAttributeNames().filter((name) => name.startsWith('data-') && name !== 'data-testid');
+			expect(names()).toEqual([]);
+			await user.click(trigger);
+			expect(names()).toEqual(['data-panel-open']);
+			await user.click(trigger);
+			expect(names()).toEqual([]);
 		});
 
 		it('should reflect orientation on all parts [ngcol-26]', async () => {
 			const { root, trigger } = await setup({ attributes: 'orientation="horizontal"', panel: KEPT });
-			for (const part of [root, trigger, screen.getByTestId('panel')]) {
+			expect(trigger).not.toHaveAttribute('data-orientation');
+			for (const part of [root, screen.getByTestId('panel')]) {
 				expect(part).toHaveAttribute('data-orientation', 'horizontal');
 			}
 		});
@@ -532,9 +548,19 @@ describe('BrnCollapsible, the 1.x behaviour', () => {
 		await validate('open');
 	});
 
+	it('sets no disabled attribute on the root when the bound input is true, only data-disabled', async () => {
+		await render(
+			`<div brnCollapsible [disabled]="true" data-testid="root"><button brnCollapsibleTrigger>Trigger</button></div>`,
+			{ imports: [...BrnCollapsibleImports] },
+		);
+		expect(screen.getByTestId('root')).toHaveAttribute('data-disabled');
+		expect(screen.getByTestId('root')).not.toHaveAttribute('disabled');
+		expect(screen.getByRole('button', { name: 'Trigger' })).toHaveAttribute('disabled');
+	});
+
 	it('disabled adds correct aria attributes and prevents toggle [old-col-10]', async () => {
 		const { user, view, trigger } = await legacy(true);
-		expect(screen.getByTestId('root')).toHaveAttribute('disabled');
+		expect(screen.getByTestId('root')).toHaveAttribute('data-disabled');
 		expect(trigger).toHaveAttribute('disabled');
 		await validate('closed');
 		await user.click(trigger);

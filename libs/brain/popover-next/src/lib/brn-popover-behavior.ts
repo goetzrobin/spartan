@@ -194,7 +194,7 @@ function brnRequestAnswered(
 		open: request.open,
 		reason: request.reason,
 		event: cause ?? brnOwnEvent(),
-		trigger: request.trigger,
+		triggerId: request.trigger,
 		cancel: () => {
 			if (asking.phase === 'asking') {
 				asking = { phase: 'asking', answer: { kind: 'refused', propagation: asking.answer.propagation } };

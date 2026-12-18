@@ -38,7 +38,13 @@ export {
 	BrnPopoverViewportContent,
 	type BrnPopoverViewportNodes,
 } from './lib/brn-popover-viewport';
-export { injectBrnPopover, type InjectBrnPopoverConfig } from './lib/inject-brn-popover';
+export {
+	injectBrnPopover,
+	injectBrnPopoverWithPosition,
+	type BrnPopoverPosition,
+	type BrnPopoverPositionKey,
+	type InjectBrnPopoverConfig,
+} from './lib/inject-brn-popover';
 export type { BrnFocusable, BrnPopupFocus, BrnPressedControl } from './lib/model/brn-popover-focus-model';
 export type {
 	BrnDismissReason,
@@ -72,9 +78,10 @@ export type {
 export {
 	BRN_POPOVER_DEFAULTS,
 	provideBrnPopoverConfig,
+	provideBrnPopoverConfigLayer,
+	type BrnPopoverConfig,
 	type BrnPopoverOptions,
 	type BrnPopoverSetting,
-	type BrnPopoverSettings,
 	type BrnScrollBehavior,
 } from './lib/settings/brn-popover-settings';
 
@@ -95,7 +102,7 @@ export const BrnPopoverImports = [
 export { BRN_POPOVER_ANCHOR_SOURCE, type BrnPopoverAnchorSource } from './lib/brn-popover-anchor-source';
 export type { BrnPopoverAnnouncement, BrnPopoverBehavior, BrnPopoverOwnerChange } from './lib/brn-popover-behavior';
 export { BrnPopoverIds } from './lib/brn-popover-ids';
-export { brnMilliseconds, brnPressInput } from './lib/brn-popover-inputs';
+export { brnMilliseconds, brnOptionalMilliseconds, brnPressInput } from './lib/brn-popover-inputs';
 export { injectBrnPopoverInstantRule, provideBrnPopoverInstantRule } from './lib/brn-popover-instant-rule';
 export {
 	provideBrnPopoverObserver,

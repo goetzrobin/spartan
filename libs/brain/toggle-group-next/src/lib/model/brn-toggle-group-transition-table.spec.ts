@@ -48,7 +48,7 @@ const release = (value: string): Column['event'] => ({
 	type: 'item-toggled',
 	value,
 	pressed: false,
-	cause: null,
+	cause: 'key',
 	settle: null,
 });
 
@@ -80,8 +80,8 @@ type ColumnName = keyof typeof columns;
 const PRESS_ONE = '[{"type":"propose-value","value":["one"],"cause":"click","settle":null}]';
 const PRESS_TWO_ALONE = '[{"type":"propose-value","value":["two"],"cause":"click","settle":null}]';
 const PRESS_TWO_TOO = '[{"type":"propose-value","value":["one","two"],"cause":"click","settle":null}]';
-const RELEASE_ALL = '[{"type":"propose-value","value":[],"cause":null,"settle":null}]';
-const RELEASE_TO_TWO = '[{"type":"propose-value","value":["two"],"cause":null,"settle":null}]';
+const RELEASE_ALL = '[{"type":"propose-value","value":[],"cause":"key","settle":null}]';
+const RELEASE_TO_TWO = '[{"type":"propose-value","value":["two"],"cause":"key","settle":null}]';
 const WARN = '[{"type":"warn-valueless-item"}]';
 const TELL_OTHER = '[{"type":"notify-members-disabled","members":["b"],"disabled":true}]';
 const TELL_DISABLED = '[{"type":"notify-members-disabled","members":["a"],"disabled":true}]';
@@ -317,13 +317,13 @@ describe('toggle group transition table', () => {
 		test('hears no at once when the group refuses or ignores its change', () => {
 			const ignored = nextBrnToggleGroupState(
 				starts.live,
-				{ type: 'item-toggled', value: 'one', pressed: true, cause: null, settle },
+				{ type: 'item-toggled', value: 'one', pressed: true, cause: 'key', settle },
 				ONE,
 			);
 			expect(ignored.commands).toEqual([{ type: 'settle-item', settle }]);
 			const blocked = nextBrnToggleGroupState(
 				starts['live/fixed'],
-				{ type: 'item-toggled', value: 'one', pressed: false, cause: null, settle },
+				{ type: 'item-toggled', value: 'one', pressed: false, cause: 'key', settle },
 				ONE,
 			);
 			expect(blocked.commands).toEqual([{ type: 'settle-item', settle }]);
@@ -332,7 +332,7 @@ describe('toggle group transition table', () => {
 		test('hears no from a group that was destroyed', () => {
 			const step = nextBrnToggleGroupState<string, string, string>(
 				starts.destroyed,
-				{ type: 'item-toggled', value: 'one', pressed: true, cause: null, settle },
+				{ type: 'item-toggled', value: 'one', pressed: true, cause: 'key', settle },
 				NONE,
 			);
 			expect(step.commands).toEqual([{ type: 'settle-item', settle }]);
@@ -341,10 +341,10 @@ describe('toggle group transition table', () => {
 		test('is carried along with the value the group proposes', () => {
 			const step = nextBrnToggleGroupState(
 				starts.live,
-				{ type: 'item-toggled', value: 'one', pressed: true, cause: null, settle },
+				{ type: 'item-toggled', value: 'one', pressed: true, cause: 'key', settle },
 				NONE,
 			);
-			expect(step.commands).toEqual([{ type: 'propose-value', value: ['one'], cause: null, settle }]);
+			expect(step.commands).toEqual([{ type: 'propose-value', value: ['one'], cause: 'key', settle }]);
 		});
 	});
 
@@ -359,7 +359,7 @@ describe('toggle group transition table', () => {
 		test('pressing another instance of a held value changes nothing', () => {
 			const step = nextBrnToggleGroupState(
 				starts['live/multiple'],
-				{ type: 'item-toggled', value: { id: 1 }, pressed: true, cause: null, settle: null },
+				{ type: 'item-toggled', value: { id: 1 }, pressed: true, cause: 'key', settle: null },
 				byId,
 			);
 			expect(step.result.decision).toBe('ignored');
@@ -368,10 +368,10 @@ describe('toggle group transition table', () => {
 		test('releasing another instance of a held value removes it', () => {
 			const step = nextBrnToggleGroupState(
 				starts['live/multiple'],
-				{ type: 'item-toggled', value: { id: 1 }, pressed: false, cause: null, settle: null },
+				{ type: 'item-toggled', value: { id: 1 }, pressed: false, cause: 'key', settle: null },
 				byId,
 			);
-			expect(step.commands).toEqual([{ type: 'propose-value', value: [], cause: null, settle: null }]);
+			expect(step.commands).toEqual([{ type: 'propose-value', value: [], cause: 'key', settle: null }]);
 		});
 	});
 });

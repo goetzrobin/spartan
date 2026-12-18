@@ -1,11 +1,24 @@
 import { lineOf } from '../utils/template-tags';
 
-/** The input of the tabs root that sets the activation mode. */
-export const TABS_ACTIVATION_INPUT = 'activationMode';
-/** The classes that are the tabs root itself. */
-export const TABS_ROOT_CLASSES = ['BrnTabs', 'HlmTabs'];
+/** The 1.x input of the tabs root that sets the activation mode. 2.0 does not have it. */
+export const TABS_MODE_INPUT = 'activationMode';
+/** The 2.0 input of the tabs list that selects a tab on focus. */
+export const TABS_FOCUS_INPUT = 'activateOnFocus';
 
-/** A component or directive that applies the tabs root (or another wrapper) through `hostDirectives`. */
+/** A part of the tabs: its own classes, and the input that says whether focus selects. */
+export interface TabsPart {
+	classes: string[];
+	input: string;
+}
+
+export const TABS_ROOT: TabsPart = { classes: ['BrnTabs', 'HlmTabs'], input: TABS_MODE_INPUT };
+export const TABS_LIST: TabsPart = {
+	classes: ['BrnTabsList', 'HlmTabsList', 'BrnTabsPaginatedList', 'HlmTabsPaginatedList'],
+	input: TABS_FOCUS_INPUT,
+};
+const PART_CLASSES = [...TABS_ROOT.classes, ...TABS_LIST.classes];
+
+/** A component or directive that applies a part of the tabs (or another wrapper) through `hostDirectives`. */
 export interface TabsWrapper {
 	file: string;
 	line: number;
@@ -84,7 +97,7 @@ function importedFrom(text: string, name: string): string | null {
 
 /**
  * Lists the decorators of a TypeScript file whose `hostDirectives` name one of `classes`, as a bare
- * class or as `{ directive: X, inputs: [...] }`. A tabs root class counts only when the file imports
+ * class or as `{ directive: X, inputs: [...] }`. A class of the tabs counts only when the file imports
  * it, and before 2.0 only from a `tabs-next` entry point (`nextOnly`). It reads text, not types.
  */
 export function findTabsWrappers(file: string, text: string, classes: string[], nextOnly: boolean): TabsWrapper[] {
@@ -102,7 +115,7 @@ export function findTabsWrappers(file: string, text: string, classes: string[], 
 		for (const entry of entries) {
 			const hosts = /^\w+$/.exec(entry)?.[0] ?? /\bdirective\s*:\s*(\w+)/.exec(entry)?.[1];
 			if (!hosts || !classes.includes(hosts)) continue;
-			if (TABS_ROOT_CLASSES.includes(hosts)) {
+			if (PART_CLASSES.includes(hosts)) {
 				const from = importedFrom(text, hosts);
 				if (from === null || (nextOnly && !from.endsWith('tabs-next'))) continue;
 			}
@@ -120,19 +133,23 @@ export function findTabsWrappers(file: string, text: string, classes: string[], 
 	return wrappers;
 }
 
-/** A selector of a wrapper, with the name its usages set the activation mode by; null when it exposes none. */
-export interface TabsWrapperRoot {
+/** A selector of a wrapper, with the name its usages set the input of the part by; null when it exposes none. */
+export interface TabsWrapperPart {
 	wrapper: TabsWrapper;
 	input: string | null;
 }
 
 /**
- * Resolves, for every wrapper, the input name its usages can set the activation mode by. A wrapper
+ * Resolves, for every wrapper, the input name its usages can set the input of the part by. A wrapper
  * of a wrapper is followed as far as the class names lead, each alias on the way included.
  */
-export function resolveTabsWrappers(sources: { file: string; text: string }[], nextOnly: boolean): TabsWrapperRoot[] {
-	const inputs = new Map<string, string | null>(TABS_ROOT_CLASSES.map((name) => [name, TABS_ACTIVATION_INPUT]));
-	const roots = new Map<string, TabsWrapperRoot>();
+export function resolveTabsWrappers(
+	sources: { file: string; text: string }[],
+	part: TabsPart,
+	nextOnly: boolean,
+): TabsWrapperPart[] {
+	const inputs = new Map<string, string | null>(part.classes.map((name) => [name, part.input]));
+	const parts = new Map<string, TabsWrapperPart>();
 	for (let round = 0, grew = true; grew && round < 8; round++) {
 		grew = false;
 		for (const { file, text } of sources) {
@@ -140,12 +157,12 @@ export function resolveTabsWrappers(sources: { file: string; text: string }[], n
 				const key = `${wrapper.file}:${wrapper.line}:${wrapper.hosts}`;
 				const inner = inputs.get(wrapper.hosts) ?? null;
 				const input = inner === null ? null : (wrapper.exposed[inner] ?? null);
-				if (roots.get(key)?.input === input && roots.has(key)) continue;
-				roots.set(key, { wrapper, input });
+				if (parts.get(key)?.input === input && parts.has(key)) continue;
+				parts.set(key, { wrapper, input });
 				if (wrapper.className !== null) inputs.set(wrapper.className, input);
 				grew = true;
 			}
 		}
 	}
-	return [...roots.values()];
+	return [...parts.values()];
 }

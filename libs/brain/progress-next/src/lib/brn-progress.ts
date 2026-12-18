@@ -1,5 +1,5 @@
 import { computed, Directive, forwardRef, inject, input, numberAttribute } from '@angular/core';
-import { BrnIds, brnProgram } from '@spartan-ng/brain/core';
+import { BrnIds, brnOptional, brnProgram } from '@spartan-ng/brain/core';
 import {
 	brnFormatRangeText,
 	type BrnLocale,
@@ -63,16 +63,32 @@ export class BrnProgress implements BrnProgressRef {
 		run: () => undefined,
 	});
 
-	public readonly id = input<string | null>(null);
+	public readonly id = input<string | undefined, string | null | undefined>(undefined, { transform: brnOptional });
 	public readonly value = input<number | null, unknown>(null, { transform: brnOptionalNumber });
 	public readonly min = input<number, unknown>(BRN_RANGE_DEFAULT_MIN, { transform: numberAttribute });
 	public readonly max = input<number, unknown>(BRN_RANGE_DEFAULT_MAX, { transform: numberAttribute });
-	public readonly format = input<BrnRangeNumberFormat | null>(null);
-	public readonly locale = input<BrnLocale | null>(null);
-	public readonly getAriaValueText = input<BrnProgressAriaValueTextFn | null>(null);
-	public readonly getValueLabel = input<BrnProgressLabelFn | null>(null);
-	public readonly ariaLabelledby = input<string | null>(null, { alias: 'aria-labelledby' });
-	public readonly ariaValuetext = input<string | null>(null, { alias: 'aria-valuetext' });
+	public readonly format = input<BrnRangeNumberFormat | undefined, BrnRangeNumberFormat | null | undefined>(undefined, {
+		transform: brnOptional,
+	});
+	public readonly locale = input<BrnLocale | undefined, BrnLocale | null | undefined>(undefined, {
+		transform: brnOptional,
+	});
+	public readonly getAriaValueText = input<
+		BrnProgressAriaValueTextFn | undefined,
+		BrnProgressAriaValueTextFn | null | undefined
+	>(undefined, { transform: brnOptional });
+	public readonly getValueLabel = input<BrnProgressLabelFn | undefined, BrnProgressLabelFn | null | undefined>(
+		undefined,
+		{ transform: brnOptional },
+	);
+	public readonly ariaLabelledby = input<string | undefined, string | null | undefined>(undefined, {
+		alias: 'aria-labelledby',
+		transform: brnOptional,
+	});
+	public readonly ariaValuetext = input<string | undefined, string | null | undefined>(undefined, {
+		alias: 'aria-valuetext',
+		transform: brnOptional,
+	});
 
 	private readonly _progress = computed(() => brnProgressOf({ value: this.value(), min: this.min(), max: this.max() }));
 	private readonly _range = computed(() => brnProgressRange(this._progress()));
@@ -85,7 +101,10 @@ export class BrnProgress implements BrnProgressRef {
 	public readonly percentage = computed(() => this._range()?.percentage ?? null);
 	public readonly indicatorStyle = computed(() => brnIndicatorStyle(this._range()));
 	public readonly formattedValue = computed(() =>
-		brnFormatRangeText(brnRangeTextOf(this._range(), this.format()), brnFormatLocaleOf(this.locale(), this._platform)),
+		brnFormatRangeText(
+			brnRangeTextOf(this._range(), this.format() ?? null),
+			brnFormatLocaleOf(this.locale() ?? null, this._platform),
+		),
 	);
 	public readonly spokenValue = computed(() =>
 		brnProgressAriaValueText({
@@ -95,13 +114,13 @@ export class BrnProgress implements BrnProgressRef {
 			min: this.min(),
 			max: this.max(),
 			source: brnValueTextSourceOf({
-				explicit: this.ariaValuetext(),
-				getAriaValueText: this.getAriaValueText(),
-				getValueLabel: this.getValueLabel(),
+				explicit: this.ariaValuetext() ?? null,
+				getAriaValueText: this.getAriaValueText() ?? null,
+				getValueLabel: this.getValueLabel() ?? null,
 			}),
 		}),
 	);
-	public readonly labelledBy = computed(() => brnLabelledBy(this._labels.state(), this.ariaLabelledby()));
+	public readonly labelledBy = computed(() => brnLabelledBy(this._labels.state(), this.ariaLabelledby() ?? null));
 
 	public send(event: BrnProgressLabelEvent): void {
 		this._labels.send(event);

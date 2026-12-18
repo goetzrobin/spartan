@@ -9,7 +9,7 @@ export interface BrnToggleGroupRef {
 	memberRemoved(member: BrnToggleGroupMember): void;
 	pressed(value: unknown): boolean;
 	releasable(value: unknown): boolean;
-	propose(value: unknown, pressed: boolean, cause: Event | null, settle: (taken: boolean) => void): void;
+	propose(value: unknown, pressed: boolean, cause: Event, settle: (taken: boolean) => void): void;
 	valuelessItemAdded(): void;
 }
 

@@ -18,6 +18,36 @@
 	},
 	"rows": [
 		{
+			"id": "root-element",
+			"kind": "selector",
+			"lib": "helm",
+			"from": "<hlm-dialog> and <hlm-alert-dialog>",
+			"to": "hlmDialog and hlmAlertDialog are directives, on the same elements, on any element or on an <ng-container>",
+			"by": "nothing",
+			"note": "Use <ng-container hlmDialog>. It adds no element to the page. <hlm-dialog> works too, but it adds one extra element around its content. That element can change a flex or grid layout. The same is true for hlmAlertDialog and <hlm-alert-dialog>."
+		},
+		{
+			"id": "root-ref",
+			"kind": "api",
+			"lib": "both",
+			"from": "#ref on <hlm-dialog> or <hlm-alert-dialog>, with ref.open() and ref.close()",
+			"to": "#ref=\"brnDialog\" or #ref=\"brnAlertDialog\", with ref.api.open() and ref.api.close()",
+			"by": "script",
+			"note": "The helm root is a directive without members now, so #ref alone is the element. The brain directive on the same element has the api.",
+			"step": "Name the brain directive in the reference and call open and close on its api. The health check makes this change when the template only calls ref.open() and ref.close(). It reports the other places, for example a reference that viewChild reads or a close with a result.",
+			"example": "root-ref"
+		},
+		{
+			"id": "role-input",
+			"kind": "input",
+			"lib": "both",
+			"from": "role on the root of a dialog or a sheet, and role in provideBrnDialogDefaultOptions and in the options of the dialog service",
+			"to": "dialogRole",
+			"by": "script",
+			"note": "dialogRole names the role of the popup, so a native role on the root element keeps its meaning.",
+			"step": "Rename role to dialogRole where the object is an option of a dialog. Remove it from an alert dialog: its role is always alertdialog. The health check does not read templates in stories and in test render(...) calls: change them by hand."
+		},
+		{
 			"id": "description-newest",
 			"kind": "behaviour",
 			"lib": "both",
@@ -94,6 +124,55 @@
 			"note": "The structural directive is now the portal, and the element it sits on is the popup, as Dialog.Portal and Dialog.Popup in Base UI. Helm keeps hlm-dialog-content and hlm-alert-dialog-content.",
 			"step": "Rename *brnDialogContent to *brnDialogPortal and add the brnDialogPopup attribute to the same element (alert dialog: *brnAlertDialogPortal and brnAlertDialogPopup). Replace the class BrnDialogContent with BrnDialogPopup and BrnDialogPortal. Write a class input of the template on the element itself.",
 			"example": "brain-parts"
+		},
+		{
+			"id": "show-close-button-null",
+			"kind": "behaviour",
+			"lib": "helm",
+			"from": "showCloseButton set to null or undefined means false",
+			"to": "showCloseButton set to null or undefined means not set, so the close button shows",
+			"by": "notice",
+			"note": "A binding such as options()?.showCloseButton gives no value while options() is null. Bind false to hide the close button."
+		},
+		{
+			"id": "sym-provide-default-options",
+			"kind": "symbol",
+			"lib": "brain",
+			"from": "provideBrnDialogDefaultOptions",
+			"to": "provideBrnDialogConfig",
+			"by": "agent",
+			"note": "Renamed, and the keys differ. A nested config changes only the keys that it sets; in 1.x it reset the others to the defaults. provideBrnDialogConfig also reaches the helm dialog, which had its own default options in 1.x.",
+			"step": "Write role as dialogRole. Write disableClose: true as closeOnEscape: false and disablePointerDismissal: true. Write closeOnOutsidePointerEvents: false as disablePointerDismissal: true. The other 1.x keys are not in the config: set them on each dialog, for example the focus with the initialFocus and finalFocus inputs."
+		},
+		{
+			"id": "sym-default-options-type",
+			"kind": "symbol",
+			"lib": "brain",
+			"from": "BrnDialogDefaultOptions",
+			"to": "BrnDialogConfig",
+			"by": "agent",
+			"note": "Renamed, and the keys differ.",
+			"step": "Use Partial<BrnDialogConfig> for an object that sets only some of the keys, and change the keys as for provideBrnDialogDefaultOptions."
+		},
+		{
+			"id": "sym-default-options-value",
+			"kind": "symbol",
+			"lib": "brain",
+			"from": "defaultOptions",
+			"to": "BRN_DIALOG_DEFAULTS",
+			"by": "agent",
+			"note": "Renamed, and the keys differ.",
+			"step": "Import BRN_DIALOG_DEFAULTS and read the 2.0 keys."
+		},
+		{
+			"id": "sym-inject-default-options",
+			"kind": "symbol",
+			"lib": "brain",
+			"from": "injectBrnDialogDefaultOptions",
+			"to": null,
+			"by": "agent",
+			"note": "Removed.",
+			"step": "Read the values that apply from the settings of BrnDialog, for example inject(BrnDialog).settings.closeOnEscape()."
 		}
 	]
 }

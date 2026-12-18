@@ -16,7 +16,7 @@ export type BrnCompositeField = HTMLInputElement | HTMLTextAreaElement;
 export interface BrnCompositeItemRef {
 	readonly element: HTMLElement;
 	readonly label: Signal<string | null | undefined>;
-	readonly labelElement: Signal<HTMLElement | null>;
+	readonly labelElement: Signal<HTMLElement | undefined>;
 	readonly metadata: Signal<unknown>;
 	readonly index: Signal<number>;
 	readonly highlighted: Signal<boolean>;

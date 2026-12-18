@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, type ElementRef, inject, input, viewChild } from '@angular/core';
+import { brnOptional, type BrnUnset } from '@spartan-ng/brain/core';
 import { BrnSwitchButton } from './brn-switch-button';
 import { BrnSwitchInputs } from './brn-switch-inputs';
 import { BrnSwitchRoot } from './brn-switch-root';
@@ -37,7 +38,7 @@ import { BrnSwitchRoot } from './brn-switch-root';
 export class BrnSwitch {
 	private readonly _root = inject(BrnSwitchRoot, { self: true });
 
-	public readonly class = input<string | null>(null);
+	public readonly class = input<string | undefined, BrnUnset<string>>(undefined, { transform: brnOptional });
 	public readonly hostStyles = input<string>('display: contents');
 
 	public readonly switch = viewChild.required<ElementRef<HTMLButtonElement>>('switch');

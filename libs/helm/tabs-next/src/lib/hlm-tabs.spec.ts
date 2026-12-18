@@ -7,7 +7,7 @@ import { HlmTabsImports } from '../index';
 	imports: [HlmTabsImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<hlm-tabs [(value)]="active" activationMode="manual" (tabActivated)="activations.push($event)">
+		<hlm-tabs [(value)]="active" (tabActivated)="activations.push($event)">
 			<hlm-paginated-tabs-list [activateOnFocus]="activateOnFocus()" (selectFocusedIndex)="focusedIndexes.push($event)">
 				@for (key of keys; track key) {
 					<button hlmTabsTrigger [value]="key" [attr.data-testid]="'trigger-' + key">Tab {{ key }}</button>
@@ -56,8 +56,8 @@ class Styled {}
 				<button hlmTabsTrigger value="B" data-testid="default-B">B</button>
 			</hlm-tabs-list>
 		</hlm-tabs>
-		<hlm-tabs defaultValue="A" activationMode="automatic">
-			<hlm-tabs-list>
+		<hlm-tabs defaultValue="A">
+			<hlm-tabs-list activateOnFocus>
 				<button hlmTabsTrigger value="A" data-testid="automatic-A">A</button>
 				<button hlmTabsTrigger value="B" data-testid="automatic-B">B</button>
 			</hlm-tabs-list>

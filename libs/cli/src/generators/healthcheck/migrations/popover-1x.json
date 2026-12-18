@@ -219,18 +219,17 @@
 			"from": "toggle()",
 			"to": null,
 			"by": "agent",
-			"note": "Removed.",
+			"note": "Removed. The popover has only open and close, so the code says which one it wants.",
 			"step": "Brain: ref.isOpen() ? ref.api.close() : ref.api.open(). Helm: ref.popover.isOpen() ? ref.popover.close() : ref.popover.open()."
 		},
 		{
 			"id": "root-element",
 			"kind": "selector",
 			"lib": "helm",
-			"from": "hlm-popover",
-			"to": "[hlmPopover]",
-			"by": "script",
-			"note": "The root is an attribute now; <hlm-popover> matches nothing. It renders no box of its own, so it goes on an ng-container. A root that needs a box (a class, a style, an attribute that is not an input, a DOM listener, a bare #ref, or several children laid out in place) goes on a span, which lays out like the old inline element.",
-			"step": "Check each root moved to a span: if the box does nothing, write <ng-container hlmPopover> instead."
+			"from": "<hlm-popover>",
+			"to": "hlmPopover is a directive, on <hlm-popover>, on any element or on <ng-container hlmPopover>",
+			"by": "nothing",
+			"note": "Use <ng-container hlmPopover>. It adds no element to the page. <hlm-popover> works too, but it adds one extra element around its content. That element can change a flex or grid layout."
 		},
 		{
 			"id": "trigger-selector",
@@ -260,7 +259,7 @@
 			"to": "handle",
 			"by": "agent",
 			"note": "Removed with BrnOverlay.",
-			"step": "Same as trigger-for."
+			"step": "Create a handle with createBrnPopoverHandle() in the component, then bind [handle] on the trigger and on the popover (or `handle:` on the portal)."
 		},
 		{
 			"id": "trigger-type",
@@ -320,7 +319,7 @@
 			"to": "ctx.close()",
 			"by": "agent",
 			"note": "Still closes the popover. A result passed to it is ignored.",
-			"step": "If a result was passed, see root-closed."
+			"step": "If a result was passed, keep it in your own state before you call close()."
 		},
 		{
 			"id": "attr-data-state",
@@ -355,9 +354,9 @@
 			"kind": "symbol",
 			"lib": "brain",
 			"from": "BrnPopoverConfig",
-			"to": "BrnPopoverSettings",
+			"to": "BrnPopoverConfig",
 			"by": "script",
-			"note": "Renamed type. It has the 1.x keys with offsetX renamed to alignOffset, plus the new settings."
+			"note": "The type had 3 keys and now has 11, all required. An object that sets only some of them is a Partial<BrnPopoverConfig>. The script changes the type of a variable that gets a value, and renames offsetX to alignOffset in its object. It reports every other use: make the type partial where the object sets only some keys."
 		},
 		{
 			"id": "sym-provide-config",
@@ -366,7 +365,7 @@
 			"from": "provideBrnPopoverConfig",
 			"to": "provideBrnPopoverConfig",
 			"by": "script",
-			"note": "Same function name. The key offsetX is now alignOffset, and more settings are accepted."
+			"note": "Same function name. The key offsetX is now alignOffset, and more settings are accepted. Nested providers now inherit every key that the inner one does not set. A key set to undefined counts as not set."
 		},
 		{
 			"id": "sym-inject-config",
@@ -395,8 +394,8 @@
 			"from": "injectBrnPopoverDefaultOptions",
 			"to": null,
 			"by": "agent",
-			"note": "Removed.",
-			"step": "Same as sym-default-options."
+			"note": "Removed with BrnOverlay's options object.",
+			"step": "Move each option to its 2.0 form using the row for the input of the same name. Placement defaults go to provideBrnPopoverConfig."
 		},
 		{
 			"id": "sym-overlay-defaults",
@@ -406,7 +405,7 @@
 			"to": "BRN_POPOVER_DEFAULTS",
 			"by": "agent",
 			"note": "The new constant holds placement and scroll settings only.",
-			"step": "Same as sym-default-options."
+			"step": "Move each option to its 2.0 form using the row for the input of the same name. Placement defaults go to provideBrnPopoverConfig."
 		},
 		{
 			"id": "sym-dialog-defaults",
@@ -416,7 +415,7 @@
 			"to": "BRN_POPOVER_DEFAULTS",
 			"by": "agent",
 			"note": "Already deprecated in 1.x.",
-			"step": "Same as sym-default-options."
+			"step": "Move each option to its 2.0 form using the row for the input of the same name. Placement defaults go to provideBrnPopoverConfig."
 		},
 		{
 			"id": "sym-imports",
@@ -464,6 +463,15 @@
 			"to": "an Escape that asks an open overlay to close stops at the document, even when the close is cancelled",
 			"by": "notice",
 			"note": "As in Base UI, every -next overlay stops the propagation of the Escape it handles. Call allowPropagation() on the close details (reason 'escape-key') in (openChangeDetails) to let it go on to window listeners; listeners on the document still see it, except for an overlay inside a shadow root: the tree handles that Escape on the ShadowRoot it was registered with and stops it there, so document listeners miss it too."
+		},
+		{
+			"id": "nested-config",
+			"kind": "behaviour",
+			"lib": "brain",
+			"from": "a nested provideBrnPopoverConfig resets the keys that it does not set to the defaults",
+			"to": "a nested provideBrnPopoverConfig changes only the keys that it sets",
+			"by": "notice",
+			"note": "Below a config with align 'start', an inner config with only sideOffset keeps 'start'. In 1.x the alignment was the default again. Set align in the inner config to keep that."
 		}
 	]
 }

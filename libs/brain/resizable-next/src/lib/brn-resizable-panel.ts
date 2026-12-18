@@ -12,7 +12,7 @@ import {
 	output,
 	type SimpleChanges,
 } from '@angular/core';
-import { BrnIds } from '@spartan-ng/brain/core';
+import { BrnIds, brnOptional } from '@spartan-ng/brain/core';
 import { brnPanelMetricsOf } from './brn-resizable-dom';
 import { brnWarnPanelStyle } from './brn-resizable-style-warning';
 import { BRN_RESIZABLE_GROUP, type BrnResizablePanelRef } from './brn-resizable-token';
@@ -30,10 +30,6 @@ export interface BrnPanelResize {
 const NO_SIZE = '0%';
 const FULL_SIZE = '100%';
 
-function panelSize(value: BrnPanelSize | null | undefined): BrnPanelSize | null {
-	return value ?? null;
-}
-
 @Directive({
 	selector: 'brn-resizable-panel, [brnResizablePanel]',
 	exportAs: 'brnResizablePanel',
@@ -44,7 +40,6 @@ function panelSize(value: BrnPanelSize | null | undefined): BrnPanelSize | null 
 		'[attr.data-testid]': 'panelId()',
 		'[attr.data-panel-group-id]': '_group.groupId()',
 		'[attr.data-panel-size]': 'size()',
-		'data-slot': 'resizable-panel',
 		'[style.flex-grow]': 'size()',
 		'[style.flex-shrink]': '1',
 		'[style.flex-basis]': '"0px"',
@@ -62,9 +57,9 @@ export class BrnResizablePanel implements BrnResizablePanelRef, OnChanges {
 	private readonly _document = inject(DOCUMENT);
 	private readonly _generatedId = inject(BrnIds).next('brn-resizable-panel-');
 
-	public readonly id = input<string | null>(null);
-	public readonly defaultSize = input<BrnPanelSize | null, BrnPanelSize | null | undefined>(null, {
-		transform: panelSize,
+	public readonly id = input<string | undefined, string | null | undefined>(undefined, { transform: brnOptional });
+	public readonly defaultSize = input<BrnPanelSize | undefined, BrnPanelSize | null | undefined>(undefined, {
+		transform: brnOptional,
 	});
 	public readonly minSize = input<BrnPanelSize>(NO_SIZE);
 	public readonly maxSize = input<BrnPanelSize>(FULL_SIZE);
@@ -74,11 +69,11 @@ export class BrnResizablePanel implements BrnResizablePanelRef, OnChanges {
 	public readonly resized = output<BrnPanelResize>();
 
 	public readonly panelId = computed(() => this.id() ?? this._generatedId);
-	public readonly explicitId = computed(() => this.id() !== null);
+	public readonly explicitId = computed(() => this.id() !== undefined);
 	public readonly inputs = computed<BrnPanelInputs>(() => ({
 		panelId: this.panelId(),
 		collapsible: this.collapsible(),
-		defaultSize: this.defaultSize(),
+		defaultSize: this.defaultSize() ?? null,
 		minSize: this.minSize(),
 		maxSize: this.maxSize(),
 		collapsedSize: this.collapsedSize(),

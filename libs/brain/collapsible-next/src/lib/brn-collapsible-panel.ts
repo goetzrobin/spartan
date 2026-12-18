@@ -25,8 +25,8 @@ import {
 	brnCollapsibleStartingStyle,
 } from './model/brn-collapsible-derived';
 
-function optionalId(value: string | null | undefined): string | null {
-	return value === undefined || value === '' ? null : value;
+function optionalId(value: string | null | undefined): string | undefined {
+	return value === null || value === '' ? undefined : value;
 }
 
 @Directive({
@@ -55,7 +55,7 @@ export class BrnCollapsiblePanel implements BrnCollapsiblePanelRef, OnChanges, O
 	public readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 	private readonly _destroyRef = inject(DestroyRef);
 
-	public readonly id = input<string | null, string | null | undefined>(null, { transform: optionalId });
+	public readonly id = input<string | undefined, string | null | undefined>(undefined, { transform: optionalId });
 	public readonly hiddenUntilFound = input<boolean, unknown>(false, { transform: booleanAttribute });
 
 	protected readonly _hidden = computed(() => brnCollapsibleHidden(this._collapsible.machine()));
@@ -83,7 +83,7 @@ export class BrnCollapsiblePanel implements BrnCollapsiblePanelRef, OnChanges, O
 		this._collapsible.send({
 			type: 'panel-attached',
 			panel: this,
-			id: this.id(),
+			id: this.id() ?? null,
 			hiddenUntilFound: this.hiddenUntilFound(),
 		});
 	}
@@ -93,7 +93,7 @@ export class BrnCollapsiblePanel implements BrnCollapsiblePanelRef, OnChanges, O
 		this._collapsible.send({
 			type: 'panel-input-changed',
 			panel: this,
-			id: this.id(),
+			id: this.id() ?? null,
 			hiddenUntilFound: this.hiddenUntilFound(),
 		});
 	}

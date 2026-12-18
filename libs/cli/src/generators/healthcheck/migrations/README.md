@@ -29,11 +29,33 @@ row, or when a row points at a name 2.0 does not have. It reads the API data in
 The health check in `../healthchecks/popover-2.ts` reads this file. Its spec fails when a `script` or
 `agent` row has no detection, so a new row needs one.
 
+## Hover card, dropdown menu, context menu and menubar
+
+`hover-card-1x.json`, `dropdown-menu-1x.json`, `context-menu-1x.json` and `menubar-1x.json` are full maps too.
+`tools/migration/__tests__/overlays-1x.test.mjs` checks them as `popover-1x.test.mjs` checks the popover.
+
+`../healthchecks/hover-card-2.ts` renames the delays, moves `align` and `sideOffset` from the trigger to its
+hover card, and renames the config where it holds only delays. It reports the rest with its step. An input
+stays on the trigger when the hover card has several triggers, has the input already, or when a bound value
+can read a variable that the template declares between the two.
+
+`../healthchecks/menus-2.ts` only reports. A 1.x menu is a trigger and a `<ng-template>` with dropdown menu
+parts, and all of it moves at once: see the `template-to-parts` examples. The check follows the template
+reference of the trigger and of each submenu trigger, so it knows which of the three menus a part is in.
+A `<hlm-dropdown-menu>` or `<hlm-dropdown-menu-sub>` that no trigger of its file opens is reported one time,
+with the names of all three menus, because the file does not say which menu opens it. The attributes
+`hlmDropdownMenu` and `hlmDropdownMenuSub` are not reported there: they are the roots of 2.0 too.
+
+The three menus had the same parts in 1.x, so they share most rows. The text of a shared row is in
+`tools/migration/menu-rows.json`, with `%Name%`, `%menu%` and `%root%` for the names of each menu.
+`pnpm migration-docs` writes it into the three maps. Change a shared row there: a change in a map is
+overwritten, and `pnpm migration-docs --check` fails. A row that one menu has for itself stays in its map.
+
 ## The other overlay primitives
 
-`tooltip-1x.json`, `dialog-1x.json`, `dropdown-menu-1x.json` and `navigation-menu-1x.json` hold only
+`tooltip-1x.json`, `dialog-1x.json` and `navigation-menu-1x.json` hold
 the intended changes that a 1.x test points at (`breaking <file>:<row>` in the rewrite's parity
-inventory, see `tools/parity/README.md`). They are not full maps of the 1.x API yet, and no health
+inventory, see `tools/parity/README.md`) and the changes of their config providers. They are not full maps of the 1.x API yet, and no health
 check reads them.
 
 `resizable-1x.json` is different: it lists every intended change from 1.x to resizable-next. Four
@@ -89,8 +111,8 @@ before that in the files that import the `-next` entry point of the library. In 
 alert dialog, sheet and hover card content was a template (`*brnDialogContent`): it becomes the portal with
 the popup on one element. A `<ng-template brnDialogContent>` and a `class:` in the microsyntax are
 reported, because they need an element or a class of your own. It also moves the value of a tabs trigger and
-content to `value`. Its rows are `content-structural` (popover), `content-part` (dialog, accordion,
-collapsible, tabs), `brain-content-portal` (sheet) and `trigger-value` (tabs). The hover card has no map.
+content to `value`. Its rows are `content-structural` (popover, hover card), `content-part` (dialog, accordion,
+collapsible, tabs), `brain-content-portal` (sheet) and `trigger-value` (tabs).
 A `*brnSheetContent` that becomes a popup also gets the side the sheet had in 1.x.
 A content on its helm part (`hlmPopoverContent`, and for the popover also the autocomplete, combobox and select
 content) gets `*hlmXPortal`, and its component the helm import. On 2.0 the older `*brnXContent` to `*hlmXPortal`
@@ -173,10 +195,13 @@ test is closed by, and where a ported 1.x test asserts a changed attribute or ne
 the trace names the row (`libs/brain/tabs-next/parity/tabs-next-traces.md`).
 The health check in `../healthchecks/tabs-2.ts` (and the `migrate-tabs-activation` generator) reads its
 `activation-mode-default` row: the new tabs select on Enter or Space, as Base UI, where 1.x selected
-the tab that received focus. It writes `activationMode="automatic"` on every `brnTabs`, `hlmTabs` and
-`hlm-tabs` that says nothing about activation, in inline and external templates, so migrated tabs
-behave as before. Tabs that set `activationMode`, or whose list sets `activateOnFocus`, are left
-alone. Like the resizable one it runs once `@spartan-ng/brain` is 2.0 or later, and before that only
+the tab that received focus. The 2.0 input is
+`activateOnFocus` on the list. It writes `activateOnFocus` on every list whose tabs are automatic (the 1.x
+default), `[activateOnFocus]="false"` where they are manual, and removes `activationMode` from the tabs, in
+inline and external templates. A list that sets `activateOnFocus` keeps it. The tabs of a list are the
+nearest ones it is written in, in the same template. A bound mode, a mode without a list and a list that is not
+inside its tabs in the same template are reported. Templates in stories and in test `render(...)` calls are not
+read. Like the resizable one it runs once `@spartan-ng/brain` is 2.0 or later, and before that only
 on files that import `tabs-next`. The check for the brain part names reads `content-part` and `trigger-value`.
 `radio-group-1x.json` lists every intended change from the 1.x radio group to radio-group-next. No 1.x
 test is closed by a row alone: each 1.x test has a port in the rewrite, and where a port asserts a
@@ -184,9 +209,9 @@ changed behaviour the trace names the row
 (`libs/brain/radio-group-next/parity/radio-group-next-traces.md`). No health check reads it yet.
 alone. Like the resizable one it runs once per workspace, see "Rewrites that run once" below. No
 alone. A component or directive that applies `BrnTabs` or `HlmTabs` through `hostDirectives`
-(`healthchecks/tabs-wrappers.ts`) is a tabs root too: when the entry exposes `activationMode`, under
-its own name or an alias, the wrapper's selector is rewritten wherever it is used, with the exposed
-name; when it does not, the wrapper is reported with row `activation-mode-host-directive`, which
+(`healthchecks/tabs-wrappers.ts`) is a tabs root too, and one that applies a tabs list is a list: its
+usages get the name the entry exposes `activateOnFocus` under. An entry that exposes `activationMode`, or
+a list entry that hides `activateOnFocus`, is reported with row `activation-mode-host-directive`, which
 needs a manual step, and the record below is held back while such a wrapper is left. Wrappers are
 found by reading the decorator's text and followed by class name, a wrapper of a wrapper included. Like the resizable one it runs once per workspace, see "Rewrites that run once" below. No
 health check covers the other rows yet.

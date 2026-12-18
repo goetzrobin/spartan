@@ -51,6 +51,7 @@ function record(name: string): { readonly values: string[]; stop(): void } {
 			brnNavigationMenu
 			[value]="value()"
 			[keepMounted]="keepPopup()"
+			[closeDelay]="closeDelay()"
 			[side]="side()"
 			[attr.dir]="dir()"
 			style="display: block; width: max-content; margin: 40px 400px"
@@ -88,6 +89,7 @@ function record(name: string): { readonly values: string[]; stop(): void } {
 	`,
 })
 class SizeHost {
+	public readonly closeDelay = signal<number | undefined>(undefined);
 	public readonly value = signal<unknown>(undefined);
 	public readonly keepPopup = signal(false);
 	public readonly keepContent = signal(false);
@@ -107,6 +109,8 @@ function addStyle(text: string): void {
 function removeStyles(): void {
 	for (const style of document.head.querySelectorAll('style[data-test-style]')) style.remove();
 }
+
+const OPEN_FOR_ANY_POINTER_SPEED = 60_000;
 
 describe('BrnNavigationMenu popup size', () => {
 	let fixture: ComponentFixture<SizeHost>;
@@ -263,22 +267,30 @@ describe('BrnNavigationMenu popup size', () => {
 	});
 
 	it('does not apply the size of a previously hovered trigger after a later switch [nav-127]', async () => {
+		host.closeDelay.set(OPEN_FOR_ANY_POINTER_SPEED);
+		await settle(fixture);
 		await userEvent.hover(get('product'));
 		await settle(fixture, 150);
 		expect(size()).toEqual([300, 100, 300, 100]);
+		const popup = get('popup-root');
 		const widths = record('--popup-width');
 		await userEvent.hover(get('learn'));
 		await settle(fixture, 150);
 		await settle(fixture, 150);
 		widths.stop();
 		expect(size()).toEqual([200, 50, 200, 50]);
+		expect(get('popup-root')).toBe(popup);
+		expect(widths.values).toContain('200px');
 		expect(widths.values.slice(widths.values.indexOf('200px') + 1)).toEqual(['auto']);
 	});
 
 	it('does not apply the size of a content change of the previous trigger after a later switch [nav-128]', async () => {
+		host.closeDelay.set(OPEN_FOR_ANY_POINTER_SPEED);
+		await settle(fixture);
 		await userEvent.hover(get('product'));
 		await settle(fixture, 150);
 		expect(size()).toEqual([300, 100, 300, 100]);
+		const popup = get('popup-root');
 		const heights = record('--popup-height');
 		host.extra.set(true);
 		fixture.detectChanges();
@@ -287,6 +299,8 @@ describe('BrnNavigationMenu popup size', () => {
 		await settle(fixture, 150);
 		heights.stop();
 		expect(size()).toEqual([200, 50, 200, 50]);
+		expect(get('popup-root')).toBe(popup);
+		expect(heights.values).toContain('50px');
 		expect(heights.values.slice(heights.values.indexOf('50px') + 1)).toEqual(['auto']);
 	});
 });

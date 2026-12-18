@@ -229,7 +229,7 @@ describe('BrnAccordion arrow key navigation', () => {
 			<div brnAccordionItem><h4 brnAccordionHeader><button brnAccordionTrigger>Inner 2</button></h4></div>
 		</div>`;
 		const { user } = await setup(
-			accordion('arrowKeyNavigation [defaultValue]="[0, 1]" type="multiple"', [
+			accordion('arrowKeyNavigation [defaultValue]="[0, 1]" multiple', [
 				{ item: '[value]="0"', content: '<input aria-label="Name" value="abc" /><button>Inside</button>' },
 				{ item: '[value]="1"', content: inner },
 				{},

@@ -1,19 +1,17 @@
-import { InjectionToken, type ValueProvider, inject } from '@angular/core';
+import type { Provider } from '@angular/core';
+import { brnConfig } from '@spartan-ng/brain/core';
+import { type BrnPopoverConfig, provideBrnPopoverConfigLayer } from '@spartan-ng/brain/popover-next';
 
-export type HlmPopoverConfig = {
-	sideOffset: number;
-};
+export type HlmPopoverConfig = Partial<BrnPopoverConfig>;
 
-const defaultConfig: HlmPopoverConfig = {
-	sideOffset: 4,
-};
+const HLM_POPOVER_DEFAULTS: HlmPopoverConfig = { sideOffset: 4 };
 
-const HlmPopoverConfigToken = new InjectionToken<HlmPopoverConfig>('HlmPopoverConfig');
+const popoverConfig = brnConfig<HlmPopoverConfig>('HlmPopoverConfig', HLM_POPOVER_DEFAULTS);
 
-export function provideHlmPopoverConfig(config: Partial<HlmPopoverConfig>): ValueProvider {
-	return { provide: HlmPopoverConfigToken, useValue: { ...defaultConfig, ...config } };
+export function provideHlmPopoverConfig(config: HlmPopoverConfig): Provider {
+	return popoverConfig.provide(config);
 }
 
-export function injectHlmPopoverConfig(): HlmPopoverConfig {
-	return inject(HlmPopoverConfigToken, { optional: true }) ?? defaultConfig;
+export function provideHlmPopoverConfigLayer(): Provider {
+	return provideBrnPopoverConfigLayer(popoverConfig.injectLayer);
 }

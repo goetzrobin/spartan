@@ -548,7 +548,7 @@ The parent checkbox is a `brn-checkbox parent` inside a group with `allValues`. 
 ## checkbox-component.test.ts
 
 1. `ngcb-1` **renders with correct initial ARIA attributes** (browser; covered)
-   ngp.
+   ngp. An enabled checkbox has no `aria-disabled`, where ng-primitives writes `aria-disabled="false"` (difference 9 below).
 2. `ngcb-2` **is focusable via Tab** (browser; covered)
    ngp.
 3. `ngcb-3` **toggles aria-checked on click** (browser; covered)
@@ -775,6 +775,9 @@ is not Base UI's, or where a Base UI choice changes what 1.x did.
    `BrnFormControl` for its id, label, focus, touched and hidden input, and that control is told its value is
    held by a governor (`BRN_FORM_CONTROL_GOVERNOR` in form-control-next). Do not bind `ngModel` or `formControl` to a
    checkbox inside a group; bind the group.
+9. **An enabled checkbox has no `aria-disabled`** (one assertion of `ngcb-1`). Base UI writes `aria-disabled` only
+   while the control is disabled; ng-primitives also writes `aria-disabled="false"`. Base UI wins, and our radio
+   does the same. Affected: CSS or tests that read `aria-disabled="false"`. 1.x did not write the attribute.
 
 ## 1.x
 

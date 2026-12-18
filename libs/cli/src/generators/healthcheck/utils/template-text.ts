@@ -4,17 +4,13 @@ const HTML_COMMENT = /<!--[\s\S]*?(?:-->|$)/g;
 
 const blank = (text: string) => text.replace(/[^\r\n]/g, ' ');
 
-/**
- * The template text of a file, at the offsets it has in the file; everything else is blank. In a
- * `.html` file that is all of it, in a TypeScript file the literals of `template` in a `@Component`
- * decorator. HTML comments are blank too.
- */
-export function templateTextOf(file: string, text: string): string {
-	const withoutComments = (part: string) => part.replace(HTML_COMMENT, blank);
-	if (!file.endsWith('.ts')) return withoutComments(text);
+const withoutComments = (text: string) => text.replace(HTML_COMMENT, blank);
+
+/** The text of a file with everything outside the literals blank, and the HTML comments in them too. */
+function onlyLiterals(text: string, literals: ts.Expression[]): string {
 	const parts: string[] = [];
 	let end = 0;
-	for (const literal of templateLiterals(ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true))) {
+	for (const literal of literals) {
 		const start = literal.getStart() + 1;
 		parts.push(blank(text.slice(end, start)), withoutComments(text.slice(start, literal.end - 1)));
 		end = literal.end - 1;
@@ -22,17 +18,38 @@ export function templateTextOf(file: string, text: string): string {
 	return [...parts, blank(text.slice(end))].join('');
 }
 
-function templateLiterals(source: ts.SourceFile): ts.Expression[] {
-	const literals: ts.Expression[] = [];
-	const collect = (node: ts.Node) => {
-		if (ts.isStringLiteralLike(node) || ts.isTemplateExpression(node)) literals.push(node);
-		else ts.forEachChild(node, collect);
-	};
+/**
+ * The template text of a file, at the offsets it has in the file; everything else is blank. In a
+ * `.html` file that is all of it, in a TypeScript file the literals of `template` in a `@Component`
+ * decorator. HTML comments are blank too.
+ */
+export function templateTextOf(file: string, text: string): string {
+	return file.endsWith('.ts') ? onlyLiterals(text, componentTemplates(file, text).flat()) : withoutComments(text);
+}
+
+/** As `templateTextOf`, with one text for each `@Component` of the file, so that no element reaches into another. */
+export function templateTextsOf(file: string, text: string): string[] {
+	if (!file.endsWith('.ts')) return [withoutComments(text)];
+	return componentTemplates(file, text).map((literals) => onlyLiterals(text, literals));
+}
+
+/** The literals of each component template in a TypeScript file. */
+function componentTemplates(file: string, text: string): ts.Expression[][] {
+	const templates: ts.Expression[][] = [];
 	const walk = (node: ts.Node) => {
-		if (isComponentTemplate(node)) collect(node.initializer);
+		if (isComponentTemplate(node)) templates.push(literalsOf(node.initializer));
 		else ts.forEachChild(node, walk);
 	};
-	walk(source);
+	walk(ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true));
+	return templates;
+}
+
+function literalsOf(node: ts.Node): ts.Expression[] {
+	if (ts.isStringLiteralLike(node) || ts.isTemplateExpression(node)) return [node];
+	const literals: ts.Expression[] = [];
+	ts.forEachChild(node, (child) => {
+		literals.push(...literalsOf(child));
+	});
 	return literals;
 }
 

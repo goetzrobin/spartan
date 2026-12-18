@@ -5,6 +5,7 @@ import { type Healthcheck, HealthcheckSeverity } from '../healthchecks';
 import accordionMap from '../migrations/accordion-1x.json';
 import collapsibleMap from '../migrations/collapsible-1x.json';
 import dialogMap from '../migrations/dialog-1x.json';
+import hoverCardMap from '../migrations/hover-card-1x.json';
 import popoverMap from '../migrations/popover-1x.json';
 import sheetMap from '../migrations/sheet-1x.json';
 import tabsMap from '../migrations/tabs-1x.json';
@@ -22,12 +23,13 @@ import { applySheetEdits, findSheetSideMigrations } from './sheet-2';
 
 export { BRAIN_PARTS } from '../utils/brain-parts';
 
-/** The map row of each library. The hover card has no 1.x map. */
+/** The map row of each library. */
 export const BRAIN_PART_ROWS: Readonly<Record<string, { map: { rows: { id: string; by?: string }[] }; row: string }>> =
 	{
 		popover: { map: popoverMap, row: 'content-structural' },
 		dialog: { map: dialogMap, row: 'content-part' },
 		'alert-dialog': { map: dialogMap, row: 'content-part' },
+		'hover-card': { map: hoverCardMap, row: 'content-structural' },
 		sheet: { map: sheetMap, row: 'brain-content-portal' },
 		accordion: { map: accordionMap, row: 'content-part' },
 		collapsible: { map: collapsibleMap, row: 'content-part' },
@@ -213,17 +215,20 @@ function takesValue(tag: TemplateTag, attribute: TemplateAttribute): boolean {
 	return bound && !tag.attributes.some(({ name, kind }) => name === 'value' && (kind === 'plain' || kind === 'input'));
 }
 
-/** An attribute without quotes, which the template scanner does not read. */
+/** An attribute without quotes, in a tag that the template scanner does not read. */
 function unquotedParts(text: string, parts: readonly BrainPart[]): BrainPartFinding[] {
+	const read = new Set(scanTemplateTags(text).map((tag) => tag.start));
 	return parts.flatMap((part) =>
-		[...text.matchAll(new RegExp(`<[^<>]*\\s(brn${part.from}=[^\\s"'\`<>]+)`, 'g'))].map((match) => ({
-			start: match.index + match[0].length - match[1].length,
-			found: match[1],
-			what: 'has a value without quotes',
-			why: 'The health check reads only quoted values',
-			step: 'write the value in quotes, and run the health check again',
-			edits: [],
-		})),
+		[...text.matchAll(new RegExp(`<[^<>]*\\s(brn${part.from}=[^\\s"'\`<>]+)`, 'g'))]
+			.filter((match) => !read.has(match.index))
+			.map((match) => ({
+				start: match.index + match[0].length - match[1].length,
+				found: match[1],
+				what: 'has a value without quotes',
+				why: 'The health check cannot read this tag',
+				step: 'write white space between the attributes and the value in quotes, and run the health check again',
+				edits: [],
+			})),
 	);
 }
 

@@ -40,7 +40,7 @@ function proposed<P, R, S>(
 	expanded: boolean,
 	reason: BrnCollapsibleChangeReason,
 	origin: BrnCollapsibleProposalOrigin,
-	source: S | null,
+	source: S,
 ): Step<P, R, S> {
 	const id = state.announced;
 	return {
@@ -56,7 +56,7 @@ function proposed<P, R, S>(
 export function brnCollapsibleToggled<P, R, S>(
 	state: Live<P, R, S>,
 	reason: BrnCollapsibleChangeReason,
-	source: S | null,
+	source: S,
 	triggerDisabled: boolean,
 	context: BrnCollapsibleContext,
 ): Step<P, R, S> {
@@ -125,7 +125,8 @@ export function brnCollapsibleChangeAnnounced<P, R, S>(
 ): Step<P, R, S> {
 	const pending = state.proposal;
 	if (pending.kind !== 'pending' || pending.id !== proposal) return brnCollapsibleKept(state);
-	const emitted: Command<P, R, S> = { type: 'emit-change', expanded: pending.expanded };
+	const { expanded, reason, source } = pending;
+	const emitted: Command<P, R, S> = { type: 'emit-change', expanded, reason, source };
 	const settled: Live<P, R, S> = { ...state, proposal: { kind: 'none' } };
 	switch (pending.origin) {
 		case 'press': {

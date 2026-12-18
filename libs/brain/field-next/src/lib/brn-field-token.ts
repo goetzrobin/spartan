@@ -1,5 +1,4 @@
-import { InjectionToken, type Provider, type Signal } from '@angular/core';
-import type { BrnMs } from '@spartan-ng/brain/core';
+import { InjectionToken, type Signal } from '@angular/core';
 import type {
 	BrnFieldCommand,
 	BrnFieldContext,
@@ -93,7 +92,7 @@ export interface BrnFieldsetRef {
 export interface BrnFormRef {
 	readonly element: HTMLFormElement;
 	readonly validationMode: Signal<BrnFieldValidationMode | null>;
-	readonly showErrors: Signal<BrnFieldShowErrors | null>;
+	readonly showErrors: Signal<BrnFieldShowErrors | undefined>;
 	readonly trigger: Signal<BrnFieldTrigger | null>;
 	snapshotOf(name: string): BrnFieldSnapshot | null;
 	readonly errors: Signal<BrnFormErrors>;
@@ -102,20 +101,8 @@ export interface BrnFormRef {
 	clearError(name: string): void;
 }
 
-export interface BrnFieldConfig {
-	readonly validationMode: BrnFieldValidationMode | null;
-	readonly showErrors: BrnFieldShowErrors | null;
-	readonly showErrorsFactory: (() => BrnFieldShowErrors) | null;
-	readonly validationDebounceTime: BrnMs;
-}
-
 export const BRN_FIELD = new InjectionToken<BrnFieldRef>('BrnField');
 export const BRN_LABELABLE = new InjectionToken<BrnLabelableRef>('BrnLabelable');
 export const BRN_FIELD_ITEM = new InjectionToken<BrnFieldItemRef>('BrnFieldItem');
 export const BRN_FIELDSET = new InjectionToken<BrnFieldsetRef>('BrnFieldset');
 export const BRN_FORM = new InjectionToken<BrnFormRef>('BrnForm');
-export const BRN_FIELD_CONFIG = new InjectionToken<Partial<BrnFieldConfig>>('BrnFieldConfig');
-
-export function provideBrnFieldConfig(config: Partial<BrnFieldConfig>): Provider {
-	return { provide: BRN_FIELD_CONFIG, useValue: config };
-}

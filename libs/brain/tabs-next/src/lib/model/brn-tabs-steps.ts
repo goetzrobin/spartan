@@ -140,18 +140,15 @@ function live<P extends BrnTabsParts>(state: Live<P>, event: BrnTabsEvent<P>): B
 		case 'orientation-input-changed': {
 			return brnTabsPatched(state, { orientation: event.orientation });
 		}
-		case 'activation-mode-input-changed': {
-			return brnTabsPatched(state, { activationMode: event.mode });
-		}
 		case 'activate-on-focus-input-changed': {
 			return brnTabsPatched(state, { activateOnFocus: event.value });
 		}
 		case 'list-added': {
-			return draftStep(state, brnTabsMeasured({ ...shared, list: event.list, activateOnFocus: null }));
+			return draftStep(state, brnTabsMeasured({ ...shared, list: event.list, activateOnFocus: false }));
 		}
 		case 'list-removed': {
 			return shared.list === event.list
-				? brnTabsPatched(state, { list: null, box: null, activateOnFocus: null })
+				? brnTabsPatched(state, { list: null, box: null, activateOnFocus: false })
 				: brnTabsUnchanged(state);
 		}
 		case 'tab-added': {
