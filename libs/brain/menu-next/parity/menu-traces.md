@@ -1303,17 +1303,17 @@ A family (`describe.for`, `it.each`) is one line.
 
 ## MenuPositioner.test.tsx
 
-1. `menu-461` **throws when rendered outside Menu.Portal** (browser; gap)
-   Missing: no menu test for this yet.
+1. `menu-461` **throws when rendered outside Menu.Portal** (browser; covered)
+   brn-menu-position-outlet.spec.ts: "throws when rendered outside Menu.Portal".
 2. `menu-462` **enables lazy flipping for a filter menu** (browser; gap)
    Missing: no menu test for this yet.
 
 ### collision avoidance
 
-3. `menu-463` **uses the dropdown default for a context menu** (browser; gap)
-   Missing: no menu test for this yet.
-4. `menu-464` **uses the dropdown default for a menubar menu** (browser; gap)
-   Missing: no menu test for this yet.
+3. `menu-463` **uses the dropdown default for a context menu** (browser; covered)
+   brn-menu-position-collision.spec.ts: "uses the dropdown default for a context menu".
+4. `menu-464` **uses the dropdown default for a menubar menu** (browser; covered)
+   brn-menu-position-collision.spec.ts: "uses the dropdown default for a menubar menu".
 5. `menu-465` **uses the popup default for a submenu** (browser; covered)
    submenu collision: "uses the popup default for a submenu".
    Base UI spies on its positioning hook; the menu test checks the effect: a submenu too wide for both
@@ -1323,8 +1323,8 @@ A family (`describe.for`, `it.each`) is one line.
    `sideCollision`, `alignCollision` and `fallbackAxisSide` are inputs of `brnMenu` and `brnSubmenu`:
    Base UI's `collisionAvoidance` object, split as in the popover.
 
-7. `menu-467` **leaves lazy flipping off for a plain menu** (browser; gap)
-   Missing: no menu test for this yet.
+7. `menu-467` **leaves lazy flipping off for a plain menu** (browser; covered)
+   brn-menu-position-collision.spec.ts: "leaves lazy flipping off for a plain menu".
 
 ### layout viewport
 
@@ -1332,8 +1332,8 @@ A family (`describe.for`, `it.each`) is one line.
    Missing: no menu test for this yet.
 9. `menu-469` **disables cross-axis shifting when side collision avoidance is flip** (browser; gap)
    Missing: no menu test for this yet.
-10. `menu-470` **preserves explicit context-menu placement and offsets** (browser; gap)
-    Missing: no menu test for this yet.
+10. `menu-470` **preserves explicit context-menu placement and offsets** (browser; covered)
+    brn-menu-position-collision.spec.ts: "preserves explicit context-menu placement and offsets".
 11. `menu-471` **uses the visual viewport for a context menu submenu** (browser; gap)
     Missing: no menu test for this yet.
 
@@ -1364,8 +1364,8 @@ A family (`describe.for`, `it.each`) is one line.
 
 ### Menubar parent
 
-21. `menu-481` **uses bottom as the default side when the menubar is horizontal** (browser; gap)
-    Missing: no menu test for this yet.
+21. `menu-481` **uses bottom as the default side when the menubar is horizontal** (browser; covered)
+    brn-menu-position-collision.spec.ts: "uses bottom as the default side when the menubar is horizontal".
 22. `menu-482` **uses inline-end as the default side when the menubar is vertical** (browser; shared menubar:mb-38)
     The menu of a vertical menubar asks the engine for `inline-end`, as Base UI's `MenuPositioner` does, and reports `data-side="inline-end"`; submenus default to it too. menubar: "opens a menu of a vertical $dir bar with $openKey, beside its trigger, and closes it with the opposite key" checks the side and that the menu is on the right in LTR and on the left in RTL.
 
@@ -2430,18 +2430,18 @@ Called from MenuFilterRoot.test.tsx.
 
 ## menu-positioning.test.ts
 
-1. `ngmenu-180` **should position the [ngpMenu] element for template-based menus** (browser; gap)
-   Missing: no menu test for this yet.
-2. `ngmenu-181` **should position the host element for hostDirective-based menus** (browser; gap)
-   Missing: no menu test for this yet.
-3. `ngmenu-182` **should position the inner [ngpMenu] element for wrapped component menus** (browser; gap)
-   Missing: no menu test for this yet.
-4. `ngmenu-183` **should position the inner [ngpMenu] element when a component class is passed directly** (browser; gap)
-   Missing: no menu test for this yet.
-5. `ngmenu-184` **should set data-placement on the [ngpMenu] element for wrapped menus** (browser; gap)
-   Missing: no menu test for this yet.
-6. `ngmenu-185` **should update transform origin from the flipped placement** (browser; gap)
-   Missing: no menu test for this yet.
+1. `ngmenu-180` **should position the [ngpMenu] element for template-based menus** (browser; covered)
+   brn-menu-position-outlet.spec.ts: "should position the [ngpMenu] element for template-based menus".
+2. `ngmenu-181` **should position the host element for hostDirective-based menus** (browser; covered)
+   brn-menu-position-outlet.spec.ts: "should position the host element for hostDirective-based menus".
+3. `ngmenu-182` **should position the inner [ngpMenu] element for wrapped component menus** (browser; covered)
+   brn-menu-position-outlet.spec.ts: "should position the inner [ngpMenu] element for wrapped component menus".
+4. `ngmenu-183` **should position the inner [ngpMenu] element when a component class is passed directly** (browser; covered)
+   brn-menu-position-outlet.spec.ts: "should position the inner [ngpMenu] element when a component class is passed directly".
+5. `ngmenu-184` **should set data-placement on the [ngpMenu] element for wrapped menus** (browser; covered)
+   brn-menu-position-outlet.spec.ts: "should set data-placement on the [ngpMenu] element for wrapped menus".
+6. `ngmenu-185` **should update transform origin from the flipped placement** (browser; covered)
+   brn-menu-position-outlet.spec.ts: "should update transform origin from the flipped placement".
 
 ## menu-primitive.test.ts
 
@@ -2716,53 +2716,53 @@ Called from MenuFilterRoot.test.tsx.
 
 ### NgpSubmenuTrigger viewport awareness › flip configuration
 
-2. `ngmenu-275` **should pass flip=true to the submenu overlay when flip is enabled by default** (browser; gap)
-   Missing: no menu test for this yet.
-3. `ngmenu-276` **should pass flip=false to the submenu overlay when flip is disabled** (browser; gap)
-   Missing: no menu test for this yet.
+2. `ngmenu-275` **should pass flip=true to the submenu overlay when flip is enabled by default** (browser; covered)
+   brn-menu-position-submenu.spec.ts: "should flip submenu placement before shift when positioned near viewport edge".
+3. `ngmenu-276` **should pass flip=false to the submenu overlay when flip is disabled** (browser; covered)
+   brn-menu-position-submenu.spec.ts: "should not flip when flip is disabled even near viewport edge".
 
 ### NgpSubmenuTrigger viewport awareness › viewport-aware flip behavior
 
-4. `ngmenu-277` **should flip submenu placement before shift when positioned near viewport edge** (browser; gap)
-   Missing: no menu test for this yet.
-5. `ngmenu-278` **should not flip when flip is disabled even near viewport edge** (browser; gap)
-   Missing: no menu test for this yet.
+4. `ngmenu-277` **should flip submenu placement before shift when positioned near viewport edge** (browser; covered)
+   brn-menu-position-submenu.spec.ts: "should flip submenu placement before shift when positioned near viewport edge".
+5. `ngmenu-278` **should not flip when flip is disabled even near viewport edge** (browser; covered)
+   brn-menu-position-submenu.spec.ts: "should not flip when flip is disabled even near viewport edge".
 
 ### NgpSubmenuTrigger viewport awareness › custom placement
 
-6. `ngmenu-279` **should use left-start placement when specified** (browser; gap)
-   Missing: no menu test for this yet.
-7. `ngmenu-280` **should apply custom placement when specified** (browser; gap)
-   Missing: no menu test for this yet.
+6. `ngmenu-279` **should use left-start placement when specified** (browser; covered)
+   brn-menu-position-submenu.spec.ts: "should use left-start placement when specified".
+7. `ngmenu-280` **should apply custom placement when specified** (browser; covered)
+   brn-menu-position-submenu.spec.ts: "should apply custom placement when specified".
 
 ### NgpSubmenuTrigger viewport awareness › container
 
-8. `ngmenu-281` **should attach the submenu to a custom container when provided via the input (fixes #792)** (browser; missing feature)
-   The portal always renders into the body.
+8. `ngmenu-281` **should attach the submenu to a custom container when provided via the input (fixes #792)** (browser; covered)
+   brn-menu-position-submenu.spec.ts: "should attach the submenu to a custom container when provided via the input (fixes #792)".
 9. `ngmenu-282` **should expose container on the injected state so it can be set programmatically (fixes #792)** (browser; missing feature)
    The portal always renders into the body.
-10. `ngmenu-283` **should render submenu into updated container when [ngpSubmenuTriggerContainer] changes between opens** (browser; missing feature)
-    The portal always renders into the body.
+10. `ngmenu-283` **should render submenu into updated container when [ngpSubmenuTriggerContainer] changes between opens** (browser; covered)
+    brn-menu-position-submenu.spec.ts: "should render submenu into updated container when [ngpSubmenuTriggerContainer] changes between opens".
 
 ### NgpSubmenuTrigger dynamic content
 
-11. `ngmenu-284` **should swap the open submenu when the reference changes** (browser; gap)
-    Missing: no menu test for this yet.
+11. `ngmenu-284` **should swap the open submenu when the reference changes** (browser; covered)
+    brn-menu-position-submenu.spec.ts: "should swap the open submenu when the reference changes".
 
 ### NgpSubmenuTrigger click activation
 
-12. `ngmenu-285` **should keep a hover-opened submenu open when its trigger is clicked with a mouse** (browser; gap)
-    Missing: no menu test for this yet.
-13. `ngmenu-286` **should open the submenu on a mouse click and keep it open on a second click** (browser; gap)
-    Missing: no menu test for this yet.
-14. `ngmenu-287` **should open the submenu on a touch tap and close it on a second tap** (browser; gap)
-    Missing: no menu test for this yet.
+12. `ngmenu-285` **should keep a hover-opened submenu open when its trigger is clicked with a mouse** (browser; covered)
+    brn-menu-position-click.spec.ts: "should keep a hover-opened submenu open when its trigger is clicked with a mouse".
+13. `ngmenu-286` **should open the submenu on a mouse click and keep it open on a second click** (browser; covered)
+    brn-menu-position-click.spec.ts: "should open the submenu on a mouse click and keep it open on a second click".
+14. `ngmenu-287` **should open the submenu on a touch tap and close it on a second tap** (browser; covered)
+    brn-menu-position-click.spec.ts: "should open the submenu on a touch tap and close it on a second tap".
 15. `ngmenu-288` **should toggle on a click without a pointerdown after a mouse press that %s** (browser; gap)
     Missing: no menu test for this yet.
 16. `ngmenu-289` **should toggle on a click after a secondary-button press** (browser; gap)
     Missing: no menu test for this yet.
-17. `ngmenu-290` **should still toggle the submenu on keyboard activation** (browser; gap)
-    Missing: no menu test for this yet.
+17. `ngmenu-290` **should still toggle the submenu on keyboard activation** (browser; covered)
+    brn-menu-position-click.spec.ts: "should still toggle the submenu on keyboard activation".
 
 ### NgpSubmenuTrigger focus after a click on a hover-opened submenu, %s listening first
 
@@ -2772,8 +2772,8 @@ Called from MenuFilterRoot.test.tsx.
     Missing: no menu test for this yet.
 20. `ngmenu-293` **should move focus into the open submenu on ArrowRight** (browser; covered)
     submenu: "moves focus into a submenu the pointer opened with ArrowRight".
-21. `ngmenu-294` **should move focus into the open submenu on ArrowLeft in RTL** (browser; gap)
-    Missing: no menu test for this yet.
+21. `ngmenu-294` **should move focus into the open submenu on ArrowLeft in RTL** (browser; covered)
+    brn-menu-position-click.spec.ts: "should move focus into the open submenu on ArrowLeft in RTL".
 
 ## MenuRoot.test.tsx
 
