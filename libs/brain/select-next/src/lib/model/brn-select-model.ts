@@ -9,8 +9,8 @@ import type {
 	BrnPx,
 	BrnSequenceMove,
 	BrnTypeaheadState,
-	BrnTypeaheadStep,
 } from '@spartan-ng/brain/core';
+import { BRN_TYPEAHEAD_IDLE } from '@spartan-ng/brain/core/pure';
 
 export type BrnSelectedValue<Value> =
 	| { readonly kind: 'single'; readonly value: Value | null }
@@ -69,18 +69,6 @@ export interface BrnSelectScrollMeasure extends BrnSelectScrollMetrics {
 	readonly items: readonly BrnSelectItemSpan[];
 }
 
-export interface BrnSelectTypeahead {
-	readonly idle: BrnTypeaheadState;
-	readonly step: (
-		previous: BrnTypeaheadState,
-		key: string,
-		at: number,
-		labels: readonly (string | null)[],
-		active: number,
-	) => BrnTypeaheadStep;
-	readonly typing: (session: BrnTypeaheadState, at: number) => boolean;
-}
-
 export interface BrnSelectContext<Value> {
 	readonly disabled: boolean;
 	readonly readOnly: boolean;
@@ -91,7 +79,7 @@ export interface BrnSelectContext<Value> {
 	readonly isItemEqualToValue: (item: Value, value: Value) => boolean;
 	readonly itemToStringValue: (value: Value) => string;
 	readonly itemToStringLabel: (value: Value) => string;
-	readonly typeahead: BrnSelectTypeahead;
+	readonly typeaheadResetMs: BrnMs;
 	readonly selectionGuardMs: BrnMs;
 	readonly scrollTickMs: BrnMs;
 	readonly dragThresholdPx: BrnPx;
@@ -194,12 +182,17 @@ export interface BrnSelectStep<Key, Value, Cause> {
 	readonly result: BrnSelectResult;
 }
 
-export function brnInitialSelectState<Key, Value>(
-	value: BrnSelectedValue<Value>,
-	idle: BrnTypeaheadState,
-): BrnSelectState<Key, Value> {
+export function brnInitialSelectState<Key, Value>(value: BrnSelectedValue<Value>): BrnSelectState<Key, Value> {
 	const initial = value.kind === 'single' ? value.value : null;
-	return { kind: 'closed', entries: [], value, initial, typeahead: idle, itemsWanted: false, opening: 'none' };
+	return {
+		kind: 'closed',
+		entries: [],
+		value,
+		initial,
+		typeahead: BRN_TYPEAHEAD_IDLE,
+		itemsWanted: false,
+		opening: 'none',
+	};
 }
 
 export const BRN_SELECT_IGNORED: BrnSelectResult = {

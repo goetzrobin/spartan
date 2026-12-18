@@ -1,7 +1,8 @@
+import { BRN_TYPEAHEAD_IDLE } from '@spartan-ng/brain/core/pure';
 import { describe, expect, it } from 'vitest';
-import { BRN_SELECT_TYPEAHEAD, BRN_SELECT_TYPEAHEAD_RESET_MS } from '../brn-select-typeahead';
 import {
 	after,
+	CONTEXT,
 	type Context,
 	describeCommands,
 	entry,
@@ -106,8 +107,8 @@ describe('utils/popups/interactions/useTypeahead.ts', () => {
 
 	it('a session ends 750 ms after its last key', () => {
 		const typing = after(listed(single(null)), [typed('c', 0)]);
-		expect(step(typing, typed(' ', BRN_SELECT_TYPEAHEAD_RESET_MS)).result.handled).toBe(true);
-		expect(step(typing, typed(' ', BRN_SELECT_TYPEAHEAD_RESET_MS + 1)).result.handled).toBe(false);
+		expect(step(typing, typed(' ', CONTEXT.typeaheadResetMs)).result.handled).toBe(true);
+		expect(step(typing, typed(' ', CONTEXT.typeaheadResetMs + 1)).result.handled).toBe(false);
 	});
 
 	it('onBlur: a session ends when focus leaves the trigger and the popup', () => {
@@ -117,7 +118,7 @@ describe('utils/popups/interactions/useTypeahead.ts', () => {
 
 	it('resets when the popup opens', () => {
 		const typing = after(listed(single(null)), [typed('c', 0), { type: 'popup-opened' }]);
-		expect(typing).toMatchObject({ typeahead: BRN_SELECT_TYPEAHEAD.idle });
+		expect(typing).toMatchObject({ typeahead: BRN_TYPEAHEAD_IDLE });
 	});
 
 	it('keeps the closed session while a value is selected, so a second letter narrows the match', () => {
@@ -136,7 +137,7 @@ describe('utils/popups/interactions/useTypeahead.ts', () => {
 			{ type: 'value-changed', value: single('clementine') },
 			{ type: 'value-changed', value: single(null) },
 		]);
-		expect(committed).toMatchObject({ typeahead: BRN_SELECT_TYPEAHEAD.idle });
+		expect(committed).toMatchObject({ typeahead: BRN_TYPEAHEAD_IDLE });
 		expect(commandsOf(committed, typed('c', 200))).toBe('propose cherry none by=keydown');
 	});
 });
@@ -187,7 +188,7 @@ describe('select/item/SelectItem.tsx onKeyDown and internals/use-button/useButto
 
 	it('Space clicks the item once the session is over', () => {
 		const typing = after(opened(single('banana')), [typed('a', 0)]);
-		expect(step(typing, onItem(' ', BRN_SELECT_TYPEAHEAD_RESET_MS + 1)).result.request).toBe('click');
+		expect(step(typing, onItem(' ', CONTEXT.typeaheadResetMs + 1)).result.request).toBe('click');
 	});
 
 	it('Enter clicks the item during a typeahead session, and leaves the commit to the click', () => {

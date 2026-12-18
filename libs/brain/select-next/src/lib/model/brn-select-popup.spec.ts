@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { BRN_SELECT_TYPEAHEAD } from '../brn-select-typeahead';
 import {
 	brnSelectAlignsItemWithTrigger,
 	brnSelectClosesOnTriggerFocus,
@@ -78,12 +77,7 @@ describe('select/popup/SelectPopup.tsx', () => {
 		['an item is selected', opened(single('banana')), {}, false],
 		['an item is highlighted', opened(single(null)), {}, true],
 		['highlightItemOnHover is off', opened(single(null)), { highlightItemOnHover: false }, false],
-		[
-			'there are no items',
-			after(brnInitialSelectState<string, string>(single(null), BRN_SELECT_TYPEAHEAD.idle), [opening]),
-			{},
-			false,
-		],
+		['there are no items', after(brnInitialSelectState<string, string>(single(null)), [opening]), {}, false],
 	] as const)('highlights nothing once aligned when %s', (_name, state: State, context, highlighted) => {
 		expect(step(state, { type: 'popup-aligned', highlighted }, context).commands).toEqual([]);
 	});

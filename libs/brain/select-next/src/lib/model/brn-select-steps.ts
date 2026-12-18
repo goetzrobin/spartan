@@ -1,4 +1,5 @@
 import type { BrnOpenHighlight } from '@spartan-ng/brain/core';
+import { BRN_TYPEAHEAD_IDLE } from '@spartan-ng/brain/core/pure';
 import { brnSelectAlignsItemWithTrigger } from './brn-select-derived';
 import { brnSelectKeyPressed } from './brn-select-keys';
 import {
@@ -156,7 +157,7 @@ function live<Key, Value, Cause>(
 			return brnSelectStepped({ ...state, itemsWanted: true });
 		}
 		case 'focus-left': {
-			return brnSelectStepped({ ...state, typeahead: context.typeahead.idle });
+			return brnSelectStepped({ ...state, typeahead: BRN_TYPEAHEAD_IDLE });
 		}
 		case 'key-pressed': {
 			return brnSelectKeyPressed(state, event, context);

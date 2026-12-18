@@ -15,7 +15,6 @@ export * from './lib/brn-select-popup';
 export * from './lib/brn-select-runner';
 export * from './lib/brn-select-store';
 export * from './lib/brn-select-trigger';
-export * from './lib/brn-select-typeahead';
 export * from './lib/brn-select-value';
 export * from './lib/model/brn-select-derived';
 export * from './lib/model/brn-select-keys';

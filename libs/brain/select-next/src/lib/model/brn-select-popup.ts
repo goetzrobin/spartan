@@ -1,3 +1,4 @@
+import { BRN_TYPEAHEAD_IDLE } from '@spartan-ng/brain/core/pure';
 import {
 	type BrnSelectCommand,
 	type BrnSelectContext,
@@ -32,7 +33,7 @@ export function brnSelectOpened<Key, Value, Cause>(
 				entries: state.entries,
 				value: state.value,
 				initial: state.initial,
-				typeahead: context.typeahead.idle,
+				typeahead: BRN_TYPEAHEAD_IDLE,
 				itemsWanted: true,
 				opening: state.opening,
 				heldAnchor: brnSelectFirstSelected(state.entries, state.value, context),

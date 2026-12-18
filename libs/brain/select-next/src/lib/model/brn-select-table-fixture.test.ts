@@ -1,5 +1,4 @@
 import { type BrnModifierKey, type BrnPx, brnMs, brnPx } from '@spartan-ng/brain/core';
-import { BRN_SELECT_TYPEAHEAD } from '../brn-select-typeahead';
 import { brnSelectAlignsItemWithTrigger, brnSelectAnchor } from './brn-select-derived';
 import {
 	type BrnSelectClick,
@@ -36,7 +35,7 @@ export const CONTEXT: Context = {
 	isItemEqualToValue: (item, value) => Object.is(item, value),
 	itemToStringValue: (value) => value,
 	itemToStringLabel: (value) => value,
-	typeahead: BRN_SELECT_TYPEAHEAD,
+	typeaheadResetMs: brnMs(750),
 	selectionGuardMs: brnMs(400),
 	scrollTickMs: brnMs(40),
 	dragThresholdPx: brnPx(8),
@@ -81,9 +80,7 @@ export function after(state: State, events: readonly Event[], context: Partial<C
 }
 
 export function listed(value: BrnSelectedValue<Value>, entries = ENTRIES): State {
-	return after(brnInitialSelectState<Key, Value>(value, BRN_SELECT_TYPEAHEAD.idle), [
-		{ type: 'items-changed', entries },
-	]);
+	return after(brnInitialSelectState<Key, Value>(value), [{ type: 'items-changed', entries }]);
 }
 
 export function opened(value: BrnSelectedValue<Value>, context: Partial<Context> = {}): State {

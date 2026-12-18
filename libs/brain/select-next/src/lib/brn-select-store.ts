@@ -44,7 +44,6 @@ import {
 	brnSelectInDocumentOrder,
 	brnSelectTimeEnded,
 } from './brn-select-runner';
-import { BRN_SELECT_TYPEAHEAD } from './brn-select-typeahead';
 import {
 	brnSelectArrowVisible,
 	brnSelectEntries,
@@ -73,6 +72,8 @@ export interface BrnSelectOptions {
 	items(): BrnSelectItems | undefined;
 	itemHighlighted(value: unknown, index: number, reason: BrnHighlightReason): void;
 }
+
+export const BRN_SELECT_TYPEAHEAD_RESET_MS = brnMs(750);
 
 export const BRN_SELECT_OPTIONS = new InjectionToken<BrnSelectOptions>('BrnSelectOptions');
 
@@ -126,7 +127,7 @@ export class BrnSelectStore implements BrnFormControlGovernor<unknown> {
 		},
 	};
 	private readonly _program = brnProgram<State, Event, BrnSelectProgramCommand, BrnSelectResult>({
-		initial: brnInitialSelectState<Item, unknown>({ kind: 'single', value: null }, BRN_SELECT_TYPEAHEAD.idle),
+		initial: brnInitialSelectState<Item, unknown>({ kind: 'single', value: null }),
 		update: (state, event) => nextBrnSelectState(state, event, this.context()),
 		run: (command) => {
 			brnRunSelectCommand(command, this._target);
@@ -188,7 +189,7 @@ export class BrnSelectStore implements BrnFormControlGovernor<unknown> {
 			isItemEqualToValue: equal ?? Object.is,
 			itemToStringValue: (value) => brnSelectStringValue(value, this._options.itemToStringValue()),
 			itemToStringLabel: (value) => brnSelectStringLabel(value, this._options.itemToStringLabel()),
-			typeahead: BRN_SELECT_TYPEAHEAD,
+			typeaheadResetMs: BRN_SELECT_TYPEAHEAD_RESET_MS,
 			selectionGuardMs: brnMs(400),
 			scrollTickMs: brnMs(40),
 			dragThresholdPx: brnPx(8),
