@@ -26,13 +26,10 @@ import {
 import {
 	BRN_FORM_CONTROL_GOVERNOR,
 	BRN_FORM_CONTROL_MEMBERS,
-	BRN_FORM_CONTROL_OWN,
 	BrnFormControl,
-	type BrnFormControlGovernor,
 	type BrnFormControlMemberInput,
 	type BrnFormControlMembers,
 	brnFormControlMemberTarget,
-	type BrnFormControlSettle,
 	brnMergeDescribedBy,
 	provideBrnFormControl,
 } from '@spartan-ng/brain/form-control-next';
@@ -44,6 +41,7 @@ import {
 	type BrnSliderThumbElements,
 	brnSliderThumbElementsOf,
 } from './brn-slider-dom';
+import { BrnSliderGovernor } from './brn-slider-governor';
 import {
 	BRN_SLIDER_CONTROL_MARK,
 	BRN_SLIDER_CONTROL_OPTIONS,
@@ -76,7 +74,8 @@ import {
 		provideBrnFormControl(BRN_SLIDER_CONTROL_OPTIONS),
 		{ provide: BRN_SLIDER, useExisting: forwardRef(() => BrnSliderRoot) },
 		{ provide: BRN_FORM_CONTROL_MEMBERS, useExisting: forwardRef(() => BrnSliderRoot) },
-		{ provide: BRN_FORM_CONTROL_GOVERNOR, useExisting: forwardRef(() => BrnSliderRoot) },
+		BrnSliderGovernor,
+		{ provide: BRN_FORM_CONTROL_GOVERNOR, useExisting: BrnSliderGovernor },
 	],
 	hostDirectives: [
 		{
@@ -103,9 +102,7 @@ import {
 		'[attr.data-invalid]': 'marks().invalid',
 	},
 })
-export class BrnSliderRoot
-	implements BrnSliderRef, BrnFormControlMembers, BrnFormControlGovernor<BrnSliderNumericValue | null>, OnChanges
-{
+export class BrnSliderRoot implements BrnSliderRef, BrnFormControlMembers, OnChanges {
 	private readonly _control = inject<BrnFormControl<BrnSliderNumericValue | null>>(BrnFormControl, { self: true });
 	private readonly _providedDirection = inject(BRN_TEXT_DIRECTION, { optional: true });
 	private readonly _server = isPlatformServer(inject(PLATFORM_ID));
@@ -167,7 +164,14 @@ export class BrnSliderRoot
 		thumbCollisionBehavior: this.thumbCollisionBehavior,
 	});
 
+	private readonly _alive = new AbortController();
 	private readonly _program = brnSliderProgram({
+		watch: {
+			document: this.element.ownerDocument,
+			alive: this._alive.signal,
+			control: () => this._controlElement(),
+			axis: () => ({ orientation: untracked(this.settings.orientation), direction: this.direction() }),
+		},
 		context: () => this._context(),
 		runner: () => ({
 			control: this._control,
@@ -176,13 +180,15 @@ export class BrnSliderRoot
 			valueCommittedDetails: this.valueCommittedDetails,
 			lookup: (id) => this._lookup(id),
 			inputId: (index) => untracked(this.inputIds)[index] ?? null,
-			controlElement: () => this.element.querySelector<HTMLElement>(`[${BRN_SLIDER_CONTROL_MARK}]`),
+			controlElement: () => this._controlElement(),
 		}),
 	});
 
-	protected readonly _teardown = inject(DestroyRef).onDestroy(() => this._program.send({ type: 'destroyed' }));
+	protected readonly _teardown = inject(DestroyRef).onDestroy(() => {
+		this._alive.abort();
+		this._program.send({ type: 'destroyed' });
+	});
 
-	public readonly governance = computed(() => BRN_FORM_CONTROL_OWN);
 	public readonly state = this._program.state;
 	public readonly send = this._program.send;
 	public readonly value = this._control.value;
@@ -240,18 +246,6 @@ export class BrnSliderRoot
 		if (isDevMode() && this.settings.max() <= this.settings.min()) console.warn(BRN_SLIDER_EMPTY_RANGE);
 	}
 
-	public propose(_value: BrnSliderNumericValue | null, _cause: Event, settle: BrnFormControlSettle): void {
-		settle(false);
-	}
-
-	public valueChanged(): void {
-		return;
-	}
-
-	public disabledChanged(disabled: boolean): void {
-		this._program.send({ type: 'disabled-changed', disabled });
-	}
-
 	public direction(): BrnTextDirection {
 		return this.dir() ?? this._providedDirection?.() ?? brnTextDirectionOf(this.element);
 	}
@@ -287,6 +281,10 @@ export class BrnSliderRoot
 
 	private _renderDirection(): BrnTextDirection {
 		return this.dir() ?? this._providedDirection?.() ?? 'ltr';
+	}
+
+	private _controlElement(): HTMLElement | null {
+		return this.element.querySelector<HTMLElement>(`[${BRN_SLIDER_CONTROL_MARK}]`);
 	}
 
 	private _lookup(id: string): HTMLElement | null {

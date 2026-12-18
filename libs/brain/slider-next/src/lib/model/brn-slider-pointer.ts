@@ -114,7 +114,13 @@ export function brnSliderPressed<Cause>(
 			: { state: pressed, commands: [] };
 	return {
 		state: asked.state,
-		commands: [...prior.commands, focus, ...asked.commands, { type: 'capture-pointer', pointerId: event.pointerId }],
+		commands: [
+			...prior.commands,
+			focus,
+			...asked.commands,
+			{ type: 'capture-pointer', pointerId: event.pointerId },
+			{ type: 'watch-pointer', pointerId: event.pointerId },
+		],
 		result: BRN_SLIDER_ACCEPTED,
 	};
 }

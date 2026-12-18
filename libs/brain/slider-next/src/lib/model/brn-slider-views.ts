@@ -115,6 +115,10 @@ export function brnSliderDragging(gesture: BrnSliderGesture): boolean {
 	return gesture.kind === 'pressed';
 }
 
+export function brnSliderPressedBy(state: BrnSliderState, pointerId: number): boolean {
+	return state.kind === 'live' && state.gesture.kind === 'pressed' && state.gesture.pointerId === pointerId;
+}
+
 export function brnSliderDefaultValueText(
 	values: readonly number[],
 	index: number,

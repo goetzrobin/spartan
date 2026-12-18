@@ -27,9 +27,6 @@ import { injectBrnSlider } from './brn-slider-token';
 		'[attr.data-invalid]': '_slider.marks().invalid',
 		'(pointerdown)': '_pressed($event)',
 		'(mousedown)': '_mousePressed($event)',
-		'(document:pointermove)': '_moved($event)',
-		'(document:pointerup)': '_released($event)',
-		'(document:pointercancel)': '_cancelled($event)',
 	},
 })
 export class BrnSliderControl {
@@ -67,32 +64,6 @@ export class BrnSliderControl {
 
 	protected _mousePressed(event: MouseEvent): void {
 		if (event.button === 0) event.preventDefault();
-	}
-
-	protected _moved(event: PointerEvent): void {
-		if (!this._pressing()) return;
-		const axis = this._axis();
-		this._slider.send({
-			type: 'pointer-moved',
-			cause: event,
-			pointerId: event.pointerId,
-			buttons: event.buttons,
-			point: brnSliderPointOf(event, axis),
-			edges: brnSliderEdgesOf(this._element, axis),
-		});
-	}
-
-	protected _released(event: PointerEvent): void {
-		this._slider.send({ type: 'pointer-released', cause: event, pointerId: event.pointerId });
-	}
-
-	protected _cancelled(event: PointerEvent): void {
-		this._slider.send({ type: 'pointer-cancelled', cause: event, pointerId: event.pointerId });
-	}
-
-	private _pressing(): boolean {
-		const state = untracked(this._slider.state);
-		return state.kind === 'live' && state.gesture.kind === 'pressed';
 	}
 
 	private _observe(): void {

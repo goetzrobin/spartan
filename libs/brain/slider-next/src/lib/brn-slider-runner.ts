@@ -25,6 +25,7 @@ export interface BrnSliderRunnerContext {
 	readonly lookup: (id: string) => HTMLElement | null;
 	readonly inputId: (index: number) => string | null;
 	readonly controlElement: () => HTMLElement | null;
+	readonly watchPointer: (pointerId: number) => void;
 	readonly send: (event: BrnSliderEvent<Event>) => void;
 }
 
@@ -116,6 +117,10 @@ export function brnRunSliderCommand(command: BrnSliderCommand<Event>, context: B
 		}
 		case 'capture-pointer': {
 			capture(context.controlElement(), command.pointerId);
+			return;
+		}
+		case 'watch-pointer': {
+			context.watchPointer(command.pointerId);
 			return;
 		}
 		case 'release-pointer': {

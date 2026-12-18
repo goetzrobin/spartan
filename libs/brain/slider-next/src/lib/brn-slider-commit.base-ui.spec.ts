@@ -285,6 +285,38 @@ describe('BrnSliderRoot commits (Base UI)', () => {
 			expect(host.commits).toHaveLength(1);
 		});
 
+		it('removes the document pointerup listener after a touch interaction [sld-81]', async () => {
+			await renderSlider((h) => h.defaultValue.set(0));
+			const control = byTestId('control');
+			const added: { listener: EventListenerOrEventListenerObject; signal: AbortSignal | null }[] = [];
+			const removed: EventListenerOrEventListenerObject[] = [];
+			const add = document.addEventListener.bind(document);
+			const remove = document.removeEventListener.bind(document);
+			const addSpy = vi.spyOn(document, 'addEventListener').mockImplementation((type, listener, options) => {
+				if (type === 'pointerup' && listener !== null) {
+					added.push({ listener, signal: typeof options === 'object' ? (options.signal ?? null) : null });
+				}
+				add(type, listener, options);
+			});
+			const removeSpy = vi.spyOn(document, 'removeEventListener').mockImplementation((type, listener, options) => {
+				if (type === 'pointerup' && listener !== null) removed.push(listener);
+				remove(type, listener, options);
+			});
+			try {
+				const touch = { pointerId: 1, pointerType: 'touch' };
+				pointer('pointerdown', control, x(5), touch);
+				pointer('pointermove', document.body, x(10), touch);
+				pointer('pointerup', document.body, x(20), { ...touch, buttons: 0 });
+				expect(added.length).toBeGreaterThan(0);
+				expect(added.every(({ listener, signal }) => signal?.aborted === true || removed.includes(listener))).toBe(
+					true,
+				);
+			} finally {
+				addSpy.mockRestore();
+				removeSpy.mockRestore();
+			}
+		});
+
 		it('should hedge against a dropped mouseup event [sld-82]', async () => {
 			const { host } = await renderSlider((h) => h.value.set(0));
 			pointer('pointerdown', byTestId('control'), x(1));

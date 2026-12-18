@@ -131,6 +131,7 @@ export type BrnSliderCommand<Cause> =
 	| { readonly type: 'prevent-default'; readonly cause: Cause }
 	| { readonly type: 'stop-propagation'; readonly cause: Cause }
 	| { readonly type: 'capture-pointer'; readonly pointerId: number }
+	| { readonly type: 'watch-pointer'; readonly pointerId: number }
 	| { readonly type: 'release-pointer'; readonly pointerId: number };
 
 export type BrnSliderDecision = BrnDecision;

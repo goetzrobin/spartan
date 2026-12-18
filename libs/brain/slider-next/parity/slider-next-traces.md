@@ -37,7 +37,7 @@ directives observe (`control-pressed`, `pointer-moved`, `pointer-released`, `poi
 `disabled-changed` (the form control's disabled relay: the slider root is its governor), `change-cancelled`,
 `change-answered`, `change-settled`, `destroyed`); `BrnSliderOutsideEvent` is `never`. Commands ask
 before a change, propose a change to the form control,
-commit, focus, refocus or blur a thumb, release the field focus, capture or release the pointer, and prevent a default or stop
+commit, focus, refocus or blur a thumb, release the field focus, capture or release the pointer, watch the pressed pointer on the document (listeners that end with the gesture), and prevent a default or stop
 a propagation. `model/brn-slider-transition-table.spec.ts` has one outcome for every state and event pair, and
 `model/brn-slider-numbers.spec.ts` ports Base UI's rounding, push and collision helper tests.
 
@@ -263,8 +263,9 @@ A family (`it.each`, `describe.each`) is one line. The Base UI keyboard tests ru
    commit.
 4. `sld-80` **does not call onValueCommitted on outside taps after a touch interaction** (browser; covered)
    commit.
-5. `sld-81` **removes the document touchend listener after a touch interaction** (browser; not applicable)
-   Ours adds no document listener; pointer capture keeps the drag on the thumb or track.
+5. `sld-81` **removes the document touchend listener after a touch interaction** (browser; covered)
+   commit. Ours listens to pointer events, also for touch: the document `pointerup` listener added at the press is removed
+   (its abort signal fires) when the gesture ends.
 6. `sld-82` **should hedge against a dropped mouseup event** (browser; covered)
    commit.
 7. `sld-83` **should focus the slider when touching** (browser; covered)
