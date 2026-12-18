@@ -25,6 +25,7 @@ export * from './helpers/optional-boolean';
 export * from './helpers/orientation';
 export * from './helpers/own-event';
 export * from './helpers/pointer-type';
+export * from './helpers/press-input';
 export * from './helpers/resolve-value-label';
 export * from './helpers/sequence-move';
 export * from './helpers/skip-delay';

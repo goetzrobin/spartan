@@ -1,4 +1,4 @@
-import type { BrnMs, BrnPointerType } from '@spartan-ng/brain/core';
+import type { BrnMs, BrnPressInput } from '@spartan-ng/brain/core';
 import type { BrnAimPoint, BrnAimSample, BrnCrossingAim, BrnCrossingMode } from './brn-popover-aim';
 import type { BrnPopoverCommand } from './brn-popover-command';
 import type { BrnCloseFocus, BrnPressedControl } from './brn-popover-focus-model';
@@ -8,7 +8,7 @@ type Brand<T, Name extends string> = T & { readonly [brand]: Name };
 
 export type BrnTriggerId = Brand<string, 'BrnTriggerId'>;
 
-export type BrnPressInput = BrnPointerType | 'keyboard';
+export type { BrnPressInput };
 
 export type BrnHoverVia = 'hover' | 'focus';
 

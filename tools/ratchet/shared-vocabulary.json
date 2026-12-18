@@ -55,5 +55,11 @@
 		"importFrom": "@spartan-ng/brain/core",
 		"home": "/libs/brain/core/src/helpers/highlight-reason\\.ts$",
 		"members": ["keyboard", "pointer", "none"]
+	},
+	{
+		"name": "BrnPressInput",
+		"importFrom": "@spartan-ng/brain/core",
+		"home": "/libs/brain/core/src/helpers/press-input\\.ts$",
+		"members": ["mouse", "touch", "pen", "keyboard"]
 	}
 ]
