@@ -1,3 +1,4 @@
+export * from './lib/brn-select-typeahead';
 export * from './lib/model/brn-select-derived';
 export * from './lib/model/brn-select-model';
 export * from './lib/model/brn-select-popup';

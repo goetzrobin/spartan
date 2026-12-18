@@ -272,6 +272,7 @@ export function fromClosed(state: ClosedState, event: BrnStateEvent, context: Br
 		case 'exit-finished':
 		case 'close-parts-changed':
 		case 'popup-press':
+		case 'popup-opener-press':
 		case 'item-press':
 		case 'popup-tab':
 		case 'press-released-outside':

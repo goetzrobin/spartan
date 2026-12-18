@@ -26,11 +26,7 @@ function commandsOf(state: State, event: Event, context: Partial<Context> = {}):
 
 describe('select/trigger/SelectTrigger.tsx SELECTED_DELAY', () => {
 	it('starts the 400 ms guard when the popup opens', () => {
-		const result = step(after(open, [{ type: 'popup-closed', cause: 'other' }]), {
-			type: 'popup-opened',
-			method: 'mouse',
-			pressed: true,
-		});
+		const result = step(after(open, [{ type: 'popup-closed' }]), { type: 'popup-opened' });
 		expect(describeCommands(result.commands)).toBe('start selection-guard 400');
 	});
 
@@ -41,15 +37,15 @@ describe('select/trigger/SelectTrigger.tsx SELECTED_DELAY', () => {
 
 	it('lets a release select both a selected and an unselected item after the guard', () => {
 		const ready = after(open, [{ type: 'selection-guard-elapsed' }]);
-		expect(commandsOf(ready, release('a'))).toBe('focus a, propose apple item-press, close item-press');
-		expect(commandsOf(ready, release('b'))).toBe('focus b, propose banana item-press, close item-press');
+		expect(commandsOf(ready, release('a'))).toBe('focus a, propose apple item-press, item press');
+		expect(commandsOf(ready, release('b'))).toBe('focus b, propose banana item-press, item press');
 	});
 
 	it('guards again after the popup closes and reopens', () => {
 		const reopened = after(open, [
 			{ type: 'selection-guard-elapsed' },
-			{ type: 'popup-closed', cause: 'other' },
-			{ type: 'popup-opened', method: 'mouse', pressed: true },
+			{ type: 'popup-closed' },
+			{ type: 'popup-opened' },
 		]);
 		expect(commandsOf(reopened, release('a'))).toBe('-');
 	});
@@ -60,7 +56,7 @@ describe('select/item/SelectItem.tsx drag selection', () => {
 		const short = after(open, [{ type: 'item-dragged', dy: px(7) }]);
 		const long = after(short, [{ type: 'item-dragged', dy: px(1) }]);
 		expect(commandsOf(short, release('a'))).toBe('-');
-		expect(commandsOf(long, release('a'))).toBe('focus a, propose apple item-press, close item-press');
+		expect(commandsOf(long, release('a'))).toBe('focus a, propose apple item-press, item press');
 	});
 
 	it('onPointerMove: drag upwards counts the same as drag downwards', () => {
@@ -81,9 +77,7 @@ describe('select/item/SelectItem.tsx drag selection', () => {
 	it('onMouseUp: leaves a press that started on the item to its click', () => {
 		const ready = after(open, [{ type: 'selection-guard-elapsed' }, { type: 'item-pointer-down', key: 'a' }]);
 		expect(commandsOf(ready, release('a'))).toBe('-');
-		expect(commandsOf(after(ready, [release('a')]), mouseClick('a'))).toBe(
-			'propose apple item-press, close item-press',
-		);
+		expect(commandsOf(after(ready, [release('a')]), mouseClick('a'))).toBe('propose apple item-press, item press');
 	});
 
 	it('onMouseUp: ignores touch and disabled items', () => {
@@ -94,7 +88,7 @@ describe('select/item/SelectItem.tsx drag selection', () => {
 
 	it('onMouseUp: a filterable select commits without moving focus to the item', () => {
 		const ready = after(open, [{ type: 'selection-guard-elapsed' }]);
-		expect(commandsOf(ready, release('a'), { filterable: true })).toBe('propose apple item-press, close item-press');
+		expect(commandsOf(ready, release('a'), { filterable: true })).toBe('propose apple item-press, item press');
 	});
 });
 
@@ -102,7 +96,7 @@ describe('select/item/SelectItem.tsx onClick', () => {
 	it('a mouse click must start on the item, because an aligned popup opens under the cursor', () => {
 		expect(commandsOf(open, mouseClick('a'))).toBe('-');
 		const pressed = after(open, [{ type: 'item-pointer-down', key: 'a' }]);
-		expect(commandsOf(pressed, mouseClick('a'))).toBe('propose apple item-press, close item-press');
+		expect(commandsOf(pressed, mouseClick('a'))).toBe('propose apple item-press, item press');
 		expect(commandsOf(pressed, mouseClick('c'))).toBe('-');
 	});
 
@@ -113,7 +107,7 @@ describe('select/item/SelectItem.tsx onClick', () => {
 
 	it('a touch click commits without a pointer down on the item', () => {
 		const touch: Event = { type: 'item-clicked', key: 'a', click: { kind: 'pointer', pointerType: 'touch' } };
-		expect(commandsOf(open, touch)).toBe('propose apple item-press, close item-press');
+		expect(commandsOf(open, touch)).toBe('propose apple item-press, item press');
 	});
 
 	it.each([
@@ -130,35 +124,11 @@ describe('select/item/SelectItem.tsx onClick', () => {
 	});
 
 	it('a filterable popup never covers the trigger, so every mouse click commits', () => {
-		expect(commandsOf(open, mouseClick('a'), { filterable: true })).toBe('propose apple item-press, close item-press');
+		expect(commandsOf(open, mouseClick('a'), { filterable: true })).toBe('propose apple item-press, item press');
 	});
 
 	it('a disabled item commits nothing', () => {
 		const pressed = after(open, [{ type: 'item-pointer-down', key: 'd' }]);
 		expect(commandsOf(pressed, mouseClick('d'))).toBe('-');
-	});
-});
-
-describe('select/trigger/SelectTrigger.tsx onMouseDown', () => {
-	const released = (over: 'trigger' | 'popup' | 'elsewhere'): Event => ({ type: 'press-released', over });
-
-	it('closes with cancel-open when the opening press is released outside the trigger and the popup', () => {
-		expect(commandsOf(open, released('elsewhere'))).toBe('close cancel-open');
-	});
-
-	it.each(['trigger', 'popup'] as const)('stays open when the opening press is released over the %s', (over) => {
-		expect(commandsOf(open, released(over))).toBe('-');
-	});
-
-	it('listens once: a second release elsewhere changes nothing', () => {
-		expect(commandsOf(after(open, [released('popup')]), released('elsewhere'))).toBe('-');
-	});
-
-	it('does not listen when the popup was not opened by a press on the trigger', () => {
-		const keyboard = after(open, [
-			{ type: 'popup-closed', cause: 'other' },
-			{ type: 'popup-opened', method: 'keyboard', pressed: false },
-		]);
-		expect(commandsOf(keyboard, released('elsewhere'))).toBe('-');
 	});
 });

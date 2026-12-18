@@ -1,14 +1,21 @@
 import { describe, expect, it } from 'vitest';
+import { BRN_SELECT_TYPEAHEAD } from '../brn-select-typeahead';
 import {
 	brnSelectAlignsItemWithTrigger,
+	brnSelectClosesOnTriggerFocus,
+	brnSelectClosesOnWindowResize,
 	brnSelectItemsMounted,
 	brnSelectRequiresHiddenValue,
+	brnSelectSelectedIndex,
 } from './brn-select-derived';
 import { brnInitialSelectState } from './brn-select-model';
 import {
 	after,
 	CONTEXT,
+	type Context,
 	describeCommands,
+	describeResult,
+	ENTRIES,
 	type Event,
 	listed,
 	multiple,
@@ -19,55 +26,46 @@ import {
 } from './brn-select-table-fixture.test';
 
 const closed = listed(single('banana'));
-const openedBy = (method: 'mouse' | 'touch' | 'pen' | 'keyboard' | null): Event => ({
-	type: 'popup-opened',
-	method,
-	pressed: false,
-});
+const open = opened(single('banana'));
+const opening: Event = { type: 'popup-opened' };
+const withInput = (openInput: Context['openInput']): Context => ({ ...CONTEXT, openInput });
 
 describe('select/positioner/SelectPositioner.tsx alignItemWithTriggerActive', () => {
-	it.each(['mouse', 'pen', 'keyboard', null] as const)(
-		'aligns the selected item for a popup opened by %s',
-		(method) => {
-			expect(brnSelectAlignsItemWithTrigger(after(closed, [openedBy(method)]))).toBe(true);
-		},
-	);
+	it.each(['mouse', 'pen', 'keyboard', null] as const)('aligns the selected item for a popup opened by %s', (input) => {
+		expect(brnSelectAlignsItemWithTrigger(open, withInput(input))).toBe(true);
+	});
 
 	it('never aligns a popup opened by touch', () => {
-		expect(brnSelectAlignsItemWithTrigger(after(closed, [openedBy('touch')]))).toBe(false);
+		expect(brnSelectAlignsItemWithTrigger(open, withInput('touch'))).toBe(false);
 	});
 
 	it('never aligns a filterable select', () => {
-		expect(brnSelectAlignsItemWithTrigger(after(closed, [openedBy('mouse')], { filterable: true }))).toBe(false);
+		expect(brnSelectAlignsItemWithTrigger(open, { ...CONTEXT, filterable: true })).toBe(false);
 	});
 
 	it('is off when alignItemWithTrigger is off', () => {
-		const state = after(closed, [openedBy('mouse')], { alignItemWithTrigger: false });
-		expect(brnSelectAlignsItemWithTrigger(state)).toBe(false);
+		expect(brnSelectAlignsItemWithTrigger(open, { ...CONTEXT, alignItemWithTrigger: false })).toBe(false);
 	});
 
 	it('is false while the popup is not open', () => {
-		expect(brnSelectAlignsItemWithTrigger(closed)).toBe(false);
+		expect(brnSelectAlignsItemWithTrigger(closed, CONTEXT)).toBe(false);
+		expect(brnSelectAlignsItemWithTrigger(after(open, [{ type: 'popup-closed' }]), CONTEXT)).toBe(false);
 	});
 });
 
 describe('select/popup/SelectPopup.tsx', () => {
-	const open = opened(single('banana'));
-
 	it('fallbackToAlignPopupToTrigger: stays off until the popup closes and is tried again on the next open', () => {
 		const refused = after(open, [{ type: 'alignment-refused' }]);
-		expect(brnSelectAlignsItemWithTrigger(refused)).toBe(false);
-		const reopened = after(refused, [{ type: 'popup-closed', cause: 'other' }, openedBy('mouse')]);
-		expect(brnSelectAlignsItemWithTrigger(reopened)).toBe(true);
+		expect(brnSelectAlignsItemWithTrigger(refused, CONTEXT)).toBe(false);
+		const reopened = after(refused, [{ type: 'popup-closed' }, opening]);
+		expect(brnSelectAlignsItemWithTrigger(reopened, CONTEXT)).toBe(true);
 	});
 
-	it('handleResize: an aligned popup closes with the window-resize reason', () => {
-		expect(describeCommands(step(open, { type: 'window-resized' }).commands)).toBe('close window-resize');
-	});
-
-	it('handleResize: a popup that is not aligned stays open', () => {
-		const refused = after(open, [{ type: 'alignment-refused' }]);
-		expect(step(refused, { type: 'window-resized' }).commands).toEqual([]);
+	it('handleResize: the engine is asked to close on a window resize only while the item is aligned', () => {
+		expect(brnSelectClosesOnWindowResize(open, CONTEXT)).toBe(true);
+		expect(brnSelectClosesOnWindowResize(after(open, [{ type: 'alignment-refused' }]), CONTEXT)).toBe(false);
+		expect(brnSelectClosesOnWindowResize(open, withInput('touch'))).toBe(false);
+		expect(brnSelectClosesOnWindowResize(closed, CONTEXT)).toBe(false);
 	});
 
 	it('highlights the first item once aligned when nothing is selected or highlighted', () => {
@@ -79,20 +77,26 @@ describe('select/popup/SelectPopup.tsx', () => {
 		['an item is selected', opened(single('banana')), {}, false],
 		['an item is highlighted', opened(single(null)), {}, true],
 		['highlightItemOnHover is off', opened(single(null)), { highlightItemOnHover: false }, false],
-		['there are no items', after(brnInitialSelectState<string, string>(single(null)), [openedBy('mouse')]), {}, false],
+		[
+			'there are no items',
+			after(brnInitialSelectState<string, string>(single(null), BRN_SELECT_TYPEAHEAD.idle), [opening]),
+			{},
+			false,
+		],
 	] as const)('highlights nothing once aligned when %s', (_name, state: State, context, highlighted) => {
 		expect(step(state, { type: 'popup-aligned', highlighted }, context).commands).toEqual([]);
 	});
 });
 
 describe('select/trigger/SelectTrigger.tsx onFocus', () => {
-	it('closes an aligned popup that would cover the focused trigger, with the none reason', () => {
-		expect(describeCommands(step(opened(single('banana')), { type: 'trigger-focused' }).commands)).toBe('close none');
+	it('the engine is asked to close on trigger focus only while the popup would cover the trigger', () => {
+		expect(brnSelectClosesOnTriggerFocus(open, CONTEXT)).toBe(true);
+		expect(brnSelectClosesOnTriggerFocus(open, withInput('touch'))).toBe(false);
+		expect(brnSelectClosesOnTriggerFocus(closed, CONTEXT)).toBe(false);
 	});
 
-	it('leaves a popup that is not aligned open', () => {
-		const state = after(closed, [openedBy('touch')]);
-		expect(step(state, { type: 'trigger-focused' }).commands).toEqual([]);
+	it('the model itself commands no close on trigger focus', () => {
+		expect(step(open, { type: 'trigger-focused' }).commands).toEqual([]);
 	});
 
 	it('forceMounted: mounts the items before the first open', () => {
@@ -101,24 +105,68 @@ describe('select/trigger/SelectTrigger.tsx onFocus', () => {
 	});
 
 	it('forceMounted: the items stay mounted after the popup has closed', () => {
-		const reclosed = after(closed, [
-			openedBy('mouse'),
-			{ type: 'popup-closed', cause: 'other' },
-			{ type: 'popup-hidden' },
-		]);
+		const reclosed = after(closed, [opening, { type: 'popup-closed' }, { type: 'popup-hidden' }]);
 		expect(brnSelectItemsMounted(reclosed)).toBe(true);
 	});
 });
 
-describe('select/root/SelectRoot.tsx handleOpenChange', () => {
-	it.each(['focus-out', 'outside-press'] as const)('marks the field touched when the popup closes by %s', (cause) => {
-		const result = step(opened(single('banana')), { type: 'popup-closed', cause });
-		expect(describeCommands(result.commands)).toBe('cancel selection-guard, touched');
+describe('select/root/SelectRoot.tsx syncSelectedIndex while open', () => {
+	const cherry: Event = { type: 'value-changed', value: single('cherry') };
+	const relisted: Event = { type: 'items-changed', entries: ENTRIES };
+
+	it('gives the same selected index for the same events in any order', () => {
+		const one = after(open, [cherry, relisted, { type: 'trigger-focused' }]);
+		const other = after(open, [relisted, { type: 'trigger-focused' }, cherry]);
+		expect(brnSelectSelectedIndex(one, CONTEXT)).toBe(1);
+		expect(brnSelectSelectedIndex(other, CONTEXT)).toBe(1);
 	});
 
-	it('does not mark the field touched for any other close', () => {
-		const result = step(opened(single('banana')), { type: 'popup-closed', cause: 'other' });
-		expect(describeCommands(result.commands)).toBe('cancel selection-guard');
+	it('elects the first selected item when the held item leaves the list', () => {
+		const left = after(open, [cherry, { type: 'items-changed', entries: ENTRIES.filter((item) => item.key !== 'b') }]);
+		expect(brnSelectSelectedIndex(left, CONTEXT)).toBe(1);
+	});
+
+	it('holds nothing for a popup opened without a selection and follows the first value set while open', () => {
+		const state = after(opened(single(null)), [cherry]);
+		expect(brnSelectSelectedIndex(state, CONTEXT)).toBe(2);
+	});
+});
+
+describe('selection mode', () => {
+	it('ignores a value of the other mode, so a select never changes mode in place', () => {
+		const result = step(closed, { type: 'value-changed', value: multiple('cherry') });
+		expect(describeResult(result.result)).toBe('ignored');
+		expect(result.state).toBe(closed);
+		expect(describeResult(step(opened(multiple()), { type: 'value-changed', value: single('cherry') }).result)).toBe(
+			'ignored',
+		);
+	});
+});
+
+describe('popup announcements out of order', () => {
+	it('popup-hidden without popup-closed still closes the model and stops its timers', () => {
+		const scrolling = after(open, [{ type: 'arrow-hovered', direction: 'down', moved: true }]);
+		const result = step(scrolling, { type: 'popup-hidden' });
+		expect(result.state).toMatchObject({ kind: 'closed' });
+		expect(describeCommands(result.commands)).toBe('cancel selection-guard, cancel scroll-tick');
+	});
+
+	it.each([
+		['popup-closed', closed],
+		['popup-closed', after(open, [{ type: 'popup-closed' }])],
+		['popup-hidden', closed],
+		['popup-opened', open],
+	] as const)('reports %s as ignored when the model is already there', (type, state: State) => {
+		const result = step(state, { type });
+		expect(describeResult(result.result)).toBe('ignored');
+		expect(result.state).toBe(state);
+	});
+});
+
+describe('select/item/SelectItem.tsx commitSelection and the engine', () => {
+	it('reports the item press to the engine, the only close the model asks for', () => {
+		const result = step(open, { type: 'item-clicked', key: 'a', click: { kind: 'pointer', pointerType: 'touch' } });
+		expect(result.commands.map((command) => command.type)).toEqual(['propose-change', 'report-item-press']);
 	});
 });
 
@@ -137,16 +185,16 @@ describe('select/root/SelectRoot.tsx hidden input', () => {
 
 describe('select model lifecycle', () => {
 	it('ignores every event once destroyed', () => {
-		const destroyed = after(opened(single('banana')), [{ type: 'destroyed' }]);
-		expect(step(destroyed, openedBy('mouse'))).toEqual({
+		const destroyed = after(open, [{ type: 'destroyed' }]);
+		expect(step(destroyed, opening)).toEqual({
 			state: { kind: 'destroyed' },
 			commands: [],
-			result: { handled: false },
+			result: { handled: false, decision: 'ignored' },
 		});
 	});
 
 	it('cancels the running timers when destroyed while auto-scrolling', () => {
-		const scrolling = after(opened(single('banana')), [{ type: 'arrow-hovered', direction: 'down', moved: true }]);
+		const scrolling = after(open, [{ type: 'arrow-hovered', direction: 'down', moved: true }]);
 		expect(describeCommands(step(scrolling, { type: 'destroyed' }).commands)).toBe(
 			'cancel selection-guard, cancel scroll-tick',
 		);

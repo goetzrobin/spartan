@@ -61,5 +61,11 @@
 		"importFrom": "@spartan-ng/brain/core",
 		"home": "/libs/brain/core/src/helpers/modifier-key\\.ts$",
 		"members": ["Shift", "Control", "Alt", "Meta"]
+	},
+	{
+		"name": "BrnPressInput",
+		"importFrom": "@spartan-ng/brain/core",
+		"home": "/libs/brain/core/src/helpers/press-input\\.ts$",
+		"members": ["mouse", "touch", "pen", "keyboard"]
 	}
 ]

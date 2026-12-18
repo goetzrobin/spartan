@@ -68,7 +68,34 @@ describe('BrnOverlayTree focus on an ancestor', () => {
 		expect(log).toEqual(['child focus-out']);
 	});
 
-	it('still reports focus on an element inside the parent popup', () => {
+	it('does not report focus that moves into the parent popup from outside the nested popover', () => {
+		const log: string[] = [];
+		const parent = open(tree, log, 'parent', document.body);
+		open(tree, log, 'child', parent.popup);
+		parent.trigger.focus();
+		element('button', parent.popup).focus();
+		expect(log).toEqual([]);
+	});
+
+	it('reports focus that moves from the nested popup into the parent popup', () => {
+		const log: string[] = [];
+		const parent = open(tree, log, 'parent', document.body);
+		const child = open(tree, log, 'child', parent.popup);
+		element('button', child.popup).focus();
+		element('button', parent.popup).focus();
+		expect(log).toEqual(['child focus-out']);
+	});
+
+	it('reports focus that moves from outside to an element outside every popover', () => {
+		const log: string[] = [];
+		const parent = open(tree, log, 'parent', document.body);
+		open(tree, log, 'child', parent.popup);
+		element('button', document.body).focus();
+		element('button', document.body).focus();
+		expect(log).toEqual(['child focus-out', 'parent focus-out', 'child focus-out', 'parent focus-out']);
+	});
+
+	it('still reports focus on an element inside the parent popup when it comes from nowhere', () => {
 		const log: string[] = [];
 		const parent = open(tree, log, 'parent', document.body);
 		open(tree, log, 'child', parent.popup);
