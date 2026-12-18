@@ -87,6 +87,18 @@ export function brnDecisionCloses(decision: BrnPopoverDecision): boolean {
 	}
 }
 
+export function brnDecisionAwaitsOpenInput(decision: BrnPopoverDecision): boolean {
+	switch (decision.kind) {
+		case 'granted': {
+			return !decision.change.open && decision.state.kind === 'open';
+		}
+		case 'no-request':
+		case 'refused': {
+			return false;
+		}
+	}
+}
+
 export function brnDecisionOpens(before: BrnPopoverState, decision: BrnPopoverDecision): boolean {
 	switch (decision.kind) {
 		case 'granted': {
