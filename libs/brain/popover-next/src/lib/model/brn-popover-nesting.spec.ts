@@ -127,6 +127,25 @@ describe('a Tab out of the popup', () => {
 		expect(of(closed.commands, 'focus')).toMatchObject([{ target: 'trigger', trigger: null }]);
 	});
 
+	it('moves focus to the trigger going backward when the close is taken and when it is refused', () => {
+		const focus = { type: 'focus', target: 'trigger', when: 'always', trigger: T1, source: { kind: 'tab' } };
+		const closed = step(plain, after(plain, press), { type: 'popup-tab', backward: true });
+		expect(closed.state.kind).toBe('closing');
+		expect(of(closed.commands, 'focus')).toEqual([focus]);
+		expect(closed.request === null ? null : closed.refused).toMatchObject({ kind: 'step', commands: [focus] });
+	});
+
+	it('moves focus to the trigger going backward while a controlled root still decides on the close', () => {
+		const controlled: BrnPopoverContext = { ...plain, controlled: true };
+		const open = initialBrnPopoverState(true, controlled);
+		const asked = step(controlled, open, { type: 'popup-tab', backward: true });
+		expect(asked.state.kind).toBe('open');
+		expect(asked.request).toMatchObject({ open: false, reason: 'focus-out' });
+		expect(asked.commands).toEqual([
+			{ type: 'focus', target: 'trigger', when: 'always', trigger: null, source: { kind: 'tab' } },
+		]);
+	});
+
 	it('closes even when the popup traps focus', () => {
 		const trapping: BrnPopoverContext = { ...plain, modal: 'trap-focus' };
 		const closed = step(trapping, after(trapping, press), { type: 'popup-tab', backward: false });

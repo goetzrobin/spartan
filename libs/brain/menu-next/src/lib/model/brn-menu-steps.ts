@@ -9,7 +9,6 @@ import {
 } from './brn-menu-grace';
 import {
 	BRN_MENU_NOT_BLOCKED,
-	type BrnMenuBrowsing,
 	type BrnMenuCommand,
 	type BrnMenuContext,
 	type BrnMenuEntry,
@@ -37,28 +36,23 @@ function focusAt<Item>(entries: readonly BrnMenuEntry<Item>[], index: number): r
 	return entry === undefined ? [] : [{ type: 'focus-item', item: entry.item, scroll: 'browser' }];
 }
 
-function restedAfter<Item>(state: BrnMenuLive<Item>, kept: (rested: Item) => boolean): BrnMenuLive<Item> {
-	if (state.kind !== 'browsing' || state.restedOn === null || kept(state.restedOn)) return state;
-	return { ...state, restedOn: null };
-}
-
 function unregistered<Item>(state: BrnMenuLive<Item>, item: Item): BrnMenuLive<Item> {
-	return restedAfter(
-		{
-			...state,
-			items: state.items.filter((other) => other !== item),
-			highlighted: state.highlighted === item ? null : state.highlighted,
-			entry: state.entry === item ? null : state.entry,
-		},
-		(rested) => rested !== item,
-	);
+	return {
+		...state,
+		items: state.items.filter((other) => other !== item),
+		highlighted: state.highlighted === item ? null : state.highlighted,
+		entry: state.entry === item ? null : state.entry,
+	};
 }
 
-function focused<Item>(state: BrnMenuLive<Item>, item: Item): BrnMenuLive<Item> {
-	const placedByOpen = state.highlightedBy !== 'move' && state.entry === item;
-	return restedAfter(
-		{ ...state, highlighted: item, highlightedBy: placedByOpen ? 'open' : 'move' },
-		(rested) => rested === item,
+function focused<Item>(state: BrnMenuLive<Item>, item: Item): BrnMenuStep<Item> {
+	if (state.highlightedBy !== 'move' && state.entry === item) {
+		return stepOf({ ...state, highlighted: item, highlightedBy: 'open' });
+	}
+	const others = state.items.filter((other) => other !== item);
+	return stepOf(
+		{ ...state, highlighted: item, highlightedBy: 'move' },
+		others.length === 0 ? [] : [{ type: 'items-unhighlighted', items: others }],
 	);
 }
 
@@ -77,10 +71,7 @@ function closed<Item>(state: BrnMenuLive<Item>): BrnMenuStep<Item> {
 }
 
 function blurred<Item>(state: BrnMenuLive<Item>, item: Item): BrnMenuLive<Item> {
-	return restedAfter(
-		{ ...state, highlighted: state.highlighted === item ? null : state.highlighted },
-		(rested) => rested !== item,
-	);
+	return { ...state, highlighted: state.highlighted === item ? null : state.highlighted };
 }
 
 function opened<Item>(
@@ -204,8 +195,7 @@ function rested<Item>(state: BrnMenuLive<Item>, item: Item | null, hovered: bool
 	if (state.kind !== 'browsing') return stepOf(state);
 	const rest = brnMenuGraceRested(state.grace, item, hovered);
 	if (rest === null) return stepOf(state);
-	const next: BrnMenuBrowsing<Item> = { ...state, grace: rest.grace, restedOn: rest.rested ?? state.restedOn };
-	return stepOf(next, rest.commands);
+	return stepOf({ ...state, grace: rest.grace }, rest.commands);
 }
 
 function stepped<Item>(
@@ -236,7 +226,7 @@ function stepped<Item>(
 			return typed(state, event, context);
 		}
 		case 'item-focused': {
-			return stepOf(focused(state, event.item));
+			return focused(state, event.item);
 		}
 		case 'item-blurred': {
 			return stepOf(blurred(state, event.item));
@@ -244,13 +234,15 @@ function stepped<Item>(
 		case 'pointer-left-item': {
 			return leftItem(state, event);
 		}
-		case 'grace-started': {
+		case 'trigger-pointer-left': {
 			return graced(state, (grace) => brnMenuGraceStarted(grace, event.exit, event.from, event.to));
 		}
+		case 'pointer-entered':
 		case 'pointer-moved': {
 			return graced(state, (grace) => brnMenuGracePointer(grace, event.point, event.item, context.graceRestMs));
 		}
-		case 'grace-ended': {
+		case 'popup-pointer-left':
+		case 'popup-unmounted': {
 			return graced(state, brnMenuGraceEnded);
 		}
 		case 'rest-elapsed': {
