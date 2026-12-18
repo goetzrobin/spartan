@@ -154,6 +154,7 @@ export const otpColumns = {
 		context: { disabled: true },
 	},
 	'hidden-input-focused': { event: { type: 'hidden-input-focused' } },
+	'hidden-input-invalid': { event: { type: 'hidden-input-invalid' } },
 	'hidden-input-typed': { event: { type: 'hidden-input-typed', text: '1234', prevented: false, cause: 'autofill' } },
 	'hidden-input-typed/prevented': {
 		event: { type: 'hidden-input-typed', text: '1234', prevented: true, cause: 'autofill' },

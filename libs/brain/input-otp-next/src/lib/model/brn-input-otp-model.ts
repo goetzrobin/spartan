@@ -63,6 +63,7 @@ export type BrnInputOtpEvent<Slot, Cause> =
 	| { readonly type: 'composition-started'; readonly slot: Slot }
 	| { readonly type: 'composition-ended'; readonly slot: Slot; readonly text: string; readonly cause: Cause }
 	| { readonly type: 'hidden-input-focused' }
+	| { readonly type: 'hidden-input-invalid' }
 	| { readonly type: 'hidden-input-typed'; readonly text: string; readonly prevented: boolean; readonly cause: Cause }
 	| {
 			readonly type: 'proposal-settled';
@@ -98,6 +99,7 @@ export type BrnInputOtpCommand<Slot, Cause> =
 	| { readonly type: 'select-slot'; readonly slot: Slot }
 	| { readonly type: 'restore-slot'; readonly slot: Slot }
 	| { readonly type: 'restore-hidden-input' }
+	| { readonly type: 'grow-hidden-input' }
 	| {
 			readonly type: 'emit-invalid';
 			readonly value: string;

@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed } from '@angular/core';
 import { BRN_VISUALLY_HIDDEN_INPUT } from '@spartan-ng/brain/form-control-next';
+import { BRN_INPUT_OTP_PINNED_INPUT } from './brn-input-otp-dom';
 import { injectBrnInputOtp } from './brn-input-otp-token';
 import { brnInputOtpValidLength } from './model/brn-input-otp-rules';
 
@@ -28,8 +29,9 @@ import { brnInputOtpValidLength } from './model/brn-input-otp-rules';
 				[disabled]="_root.disabled()"
 				[readOnly]="_root.readonly()"
 				[required]="_root.required()"
-				[style]="_style"
+				[style]="_root.name() === null ? _pinned : _style"
 				(focus)="_root.send({ type: 'hidden-input-focused' })"
+				(invalid)="_root.send({ type: 'hidden-input-invalid' })"
 				(input)="_typed($event)"
 			/>
 		}
@@ -38,6 +40,7 @@ import { brnInputOtpValidLength } from './model/brn-input-otp-rules';
 export class BrnInputOtpHiddenInput {
 	protected readonly _root = injectBrnInputOtp('BrnInputOtpHiddenInput');
 	protected readonly _style = BRN_VISUALLY_HIDDEN_INPUT;
+	protected readonly _pinned = BRN_INPUT_OTP_PINNED_INPUT;
 	protected readonly _valid = computed(() => brnInputOtpValidLength(this._root.length()));
 
 	protected _typed(event: Event): void {
