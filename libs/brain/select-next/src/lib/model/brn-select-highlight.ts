@@ -17,6 +17,7 @@ import {
 	type BrnSelectLive,
 	type BrnSelectOpen,
 	type BrnSelectStep,
+	brnSelectIgnored,
 	brnSelectStepped,
 } from './brn-select-model';
 
@@ -126,6 +127,17 @@ export function brnSelectItemHovered<Key, Value, Cause>(
 	if (target.kind === 'none') return brnSelectStepped(pointed);
 	const hovered = brnSelectHighlightTo<Key, Value, Cause>(pointed, target, 'pointer', context);
 	return brnSelectStepped(hovered.state, hovered.commands);
+}
+
+export function brnSelectItemFocused<Key, Value, Cause>(
+	state: Open<Key, Value>,
+	key: Key,
+): BrnSelectStep<Key, Value, Cause> {
+	const target = brnListHighlightOf(state.entries, key, 'none');
+	if (target.kind === 'none' || brnListSameHighlight(state.highlight, target)) return brnSelectIgnored(state);
+	return brnSelectStepped({ ...state, highlight: target, anchored: false }, [
+		{ type: 'report-highlight', key: target.key, index: target.index, reason: target.reason },
+	]);
 }
 
 export function brnSelectItemsLeft<Key, Value, Cause>(

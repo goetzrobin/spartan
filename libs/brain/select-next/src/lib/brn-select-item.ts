@@ -36,6 +36,7 @@ function pointerTypeOf(event: MouseEvent): BrnPointerType {
 		'[attr.data-highlighted]': 'highlighted() ? "" : null',
 		'[attr.data-disabled]': '_disabled() ? "" : null',
 		'[attr.tabindex]': 'highlighted() ? "0" : "-1"',
+		'(focus)': 'onFocus()',
 		'(pointerenter)': 'onPointerEnter($event)',
 		'(pointerdown)': 'onPointerDown($event)',
 		'(pointermove)': 'onPointerMove($event)',
@@ -93,6 +94,10 @@ export class BrnSelectItem implements BrnSelectItemRef, OnInit, OnChanges, After
 
 	ngOnDestroy(): void {
 		this._select.itemRemoved(this);
+	}
+
+	protected onFocus(): void {
+		this._select.send({ type: 'item-focused', key: this });
 	}
 
 	protected onPointerEnter(event: PointerEvent): void {

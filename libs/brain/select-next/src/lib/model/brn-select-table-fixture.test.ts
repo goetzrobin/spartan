@@ -263,6 +263,9 @@ export const columns = {
 	'items-left': sent({ type: 'items-left', pointerType: 'mouse', to: 'outside' }),
 	'items-left/another-item': sent({ type: 'items-left', pointerType: 'mouse', to: 'another-item' }),
 	'items-left/touch': sent({ type: 'items-left', pointerType: 'touch', to: 'outside' }),
+	'item-focused': sent({ type: 'item-focused', key: 'c' }),
+	'item-focused/highlighted': sent({ type: 'item-focused', key: 'b' }),
+	'item-focused/unknown': sent({ type: 'item-focused', key: 'e' }),
 	'item-entered': sent({ type: 'item-entered', key: 'a', pointerType: 'mouse' }),
 	'item-entered/touch': sent({ type: 'item-entered', key: 'a', pointerType: 'touch' }),
 	'item-pointer-down': sent({ type: 'item-pointer-down', key: 'a', pointerType: 'mouse' }),
@@ -348,6 +351,7 @@ export const columnsByType = {
 		'item-hovered/no-hover-highlight',
 	],
 	'items-left': ['items-left', 'items-left/another-item', 'items-left/touch'],
+	'item-focused': ['item-focused', 'item-focused/highlighted', 'item-focused/unknown'],
 	'item-entered': ['item-entered', 'item-entered/touch'],
 	'item-pointer-down': [
 		'item-pointer-down',

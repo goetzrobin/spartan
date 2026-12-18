@@ -21,6 +21,7 @@ function option(value: string, label = value, disabled = false): Option {
 		<div
 			brnSelect
 			[defaultValue]="initial()"
+			[multiple]="multiple()"
 			[highlightItemOnHover]="highlightItemOnHover()"
 			(valueChange)="changes.push($event)"
 		>
@@ -40,6 +41,7 @@ function option(value: string, label = value, disabled = false): Option {
 class QuickHost {
 	public readonly initial = signal<string | null>(null);
 	public readonly highlightItemOnHover = signal(true);
+	public readonly multiple = signal(false);
 	public readonly options = signal<readonly Option[]>([option('one'), option('two')]);
 	public readonly changes: unknown[] = [];
 	public readonly clicks: string[] = [];
@@ -179,6 +181,33 @@ describe('<Select.Item /> quick selection', () => {
 
 		expect(fixture.componentInstance.changes).toEqual([]);
 		expect(value()).toBe('Select font');
+	});
+
+	it('focuses the selected item after drag-to-select so arrow navigation continues from it [sel-115]', async () => {
+		const fixture = await render((host) => {
+			host.multiple.set(true);
+			host.highlightItemOnHover.set(false);
+			host.options.set([option('one'), option('two'), option('three')]);
+		});
+
+		await pressTrigger(fixture);
+		const two = item('two');
+		pointer('pointerenter', two, 'mouse');
+		drag(two, 8);
+
+		expect(document.activeElement).not.toBe(two);
+
+		await after(fixture, 500);
+		release(two);
+		await settle(fixture);
+
+		expect(two.getAttribute('aria-selected')).toBe('true');
+		expect(document.activeElement).toBe(two);
+
+		two.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true }));
+		await until(fixture, () => {
+			expect(document.activeElement).toBe(item('three'));
+		});
 	});
 
 	it('should accumulate drag-to-select movement across items [sel-113]', async () => {

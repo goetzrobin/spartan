@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { userEvent } from 'vitest/browser';
 import { BrnSelectImports } from '../index';
 import { get, settle, until } from './brn-select-testing.test';
 
@@ -82,6 +83,42 @@ class ComparatorHost {
 	}
 }
 
+@Component({
+	imports: [BrnSelectImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div
+			brnSelect
+			[multiple]="multiple()"
+			[open]="true"
+			[modal]="false"
+			[value]="value()"
+			(valueChange)="changes.push($event)"
+		>
+			<button brnSelectTrigger><brn-select-value /></button>
+			<div brnSelectPopup *brnSelectPortal>
+				@for (name of options(); track name) {
+					<div brnSelectItem [value]="name">{{ name }}</div>
+				}
+			</div>
+		</div>
+		<button data-testid="update" (click)="update()">Update options and value</button>
+		<output data-testid="value">{{ value() }}</output>
+	`,
+})
+class RemovingHost {
+	public readonly multiple = signal(false);
+	public readonly value = signal<string | readonly string[]>('dave');
+	public readonly next = signal<string | readonly string[]>('bob');
+	public readonly options = signal<readonly string[]>(['alice', 'bob', 'carol', 'dave']);
+	public readonly changes: unknown[] = [];
+
+	public update(): void {
+		this.options.set(['alice', 'bob']);
+		this.value.set(this.next());
+	}
+}
+
 describe('<Select.Root />', () => {
 	it('exposes the orientation attribute rendered by Separator [sel-171]', async () => {
 		const fixture = await render(InitiallyOpenHost);
@@ -109,6 +146,42 @@ describe('<Select.Root />', () => {
 			});
 			expect(item('a').hasAttribute('data-selected')).toBe(false);
 		});
+
+		it.each([
+			{ name: 'single', multiple: false, initialValue: 'dave', nextValue: 'bob' },
+			{ name: 'multiple', multiple: true, initialValue: ['dave'], nextValue: ['bob'] },
+		])(
+			'keeps a new controlled value and focus in $name mode when the previous item is removed in the same update [sel-188]',
+			async ({ multiple, initialValue, nextValue }) => {
+				const fixture = TestBed.createComponent(RemovingHost);
+				fixture.componentInstance.multiple.set(multiple);
+				fixture.componentInstance.value.set(initialValue);
+				fixture.componentInstance.next.set(nextValue);
+				await settle(fixture);
+				await until(fixture, () => {
+					expect(item('dave').getAttribute('data-selected')).toBe('');
+				});
+				const alice = item('alice');
+				alice.focus();
+				await settle(fixture);
+				expect(document.activeElement).toBe(alice);
+				expect(alice.getAttribute('data-highlighted')).toBe('');
+
+				get('update').click();
+				await settle(fixture);
+
+				expect(fixture.componentInstance.value()).toEqual(nextValue);
+				expect(item('bob').getAttribute('data-selected')).toBe('');
+				expect(fixture.componentInstance.changes).toEqual([]);
+				expect(document.activeElement).toBe(alice);
+				expect(alice.getAttribute('data-highlighted')).toBe('');
+
+				await userEvent.keyboard('{ArrowDown}');
+				await until(fixture, () => {
+					expect(document.activeElement).toBe(item('bob'));
+				});
+			},
+		);
 
 		it('uses the current comparator when options and value change together [sel-190]', async () => {
 			const fixture = await render(ComparatorHost);

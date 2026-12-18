@@ -188,6 +188,7 @@ export type BrnSelectEvent<Key, Value, Cause> =
 			readonly moved: boolean;
 	  }
 	| { readonly type: 'items-left'; readonly pointerType: BrnPointerType; readonly to: BrnFilterPointerExit }
+	| { readonly type: 'item-focused'; readonly key: Key }
 	| { readonly type: 'item-entered'; readonly key: Key; readonly pointerType: BrnPointerType }
 	| { readonly type: 'item-pointer-down'; readonly key: Key; readonly pointerType: BrnPointerType }
 	| { readonly type: 'item-dragged'; readonly dy: BrnPx }

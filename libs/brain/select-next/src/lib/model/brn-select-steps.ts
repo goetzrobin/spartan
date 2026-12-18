@@ -7,7 +7,7 @@ import {
 	brnSelectEchoEnded,
 	brnSelectEchoedKey,
 } from './brn-select-activation';
-import { brnSelectItemHovered, brnSelectItemsLeft } from './brn-select-highlight';
+import { brnSelectItemFocused, brnSelectItemHovered, brnSelectItemsLeft } from './brn-select-highlight';
 import {
 	brnSelectIndicatorAdded,
 	brnSelectIndicatorRemoved,
@@ -177,6 +177,9 @@ function live<Key, Value, Cause>(
 		}
 		case 'items-left': {
 			return whenOpen(state, (open) => brnSelectItemsLeft(open, event, context));
+		}
+		case 'item-focused': {
+			return whenOpen(state, (open) => brnSelectItemFocused(open, event.key));
 		}
 		case 'item-entered': {
 			return whenOpen(state, (open) => brnSelectStepped({ ...open, itemPointer: event.pointerType }));
