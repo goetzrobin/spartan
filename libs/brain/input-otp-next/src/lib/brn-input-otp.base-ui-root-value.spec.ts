@@ -370,20 +370,28 @@ describe('BrnInputOtp, Base UI OTPFieldRoot: value complete', () => {
 		expect(document.activeElement).toBe(inputs[1]);
 	});
 
-	it('reports a typed character once through valueChange, without the input-change reason of otp-73', async () => {
+	it('fires `input-change` when typing [otp-73]', async () => {
 		const change = vi.fn();
-		await renderOtp('(valueChange)="change($event)"', { change });
+		const details = vi.fn();
+		await renderOtp('(valueChange)="change($event)" (valueChangeDetails)="details($event)"', { change, details });
 		fireEvent.input(textboxes()[0], { target: { value: '1' } });
 		expect(change).toHaveBeenCalledTimes(1);
 		expect(change.mock.calls[0]?.[0]).toBe('1');
+		expect(details).toHaveBeenCalledTimes(1);
+		expect(details.mock.calls[0]?.[0].value).toBe('1');
+		expect(details.mock.calls[0]?.[0].reason).toBe('input-change');
 	});
 
-	it('reports a pasted code once through valueChange, without the input-paste reason of otp-105', async () => {
+	it('fills consecutive slots when pasting a code [otp-105]', async () => {
 		const change = vi.fn();
-		await renderOtp('(valueChange)="change($event)"', { change });
+		const details = vi.fn();
+		await renderOtp('(valueChange)="change($event)" (valueChangeDetails)="details($event)"', { change, details });
 		pasteText(textboxes()[0], '123456');
 		expect(joinedValue()).toBe('123456');
 		expect(change).toHaveBeenCalledTimes(1);
 		expect(change.mock.calls[0]?.[0]).toBe('123456');
+		expect(details).toHaveBeenCalledTimes(1);
+		expect(details.mock.calls[0]?.[0].value).toBe('123456');
+		expect(details.mock.calls[0]?.[0].reason).toBe('input-paste');
 	});
 });
