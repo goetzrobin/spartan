@@ -16,6 +16,7 @@ import { BrnDialog } from '@spartan-ng/brain/dialog-next';
 import { BrnPopover } from '@spartan-ng/brain/popover-next';
 import { BRN_DRAWER_PROVIDER, type BrnDrawerVisualSource } from './brn-drawer-provider';
 import { brnRunDrawerCommand } from './brn-drawer-runner';
+import { brnRunDrawerSwipeAreaCommand } from './brn-drawer-swipe-area-part';
 import {
 	BRN_DRAWER_ROOT,
 	type BrnDrawerRootRef,
@@ -63,6 +64,15 @@ import {
 } from './model/brn-drawer-program';
 import { brnDrawerOwnVisual } from './model/brn-drawer-provider';
 import type { BrnDrawerSnapPoint } from './model/brn-drawer-snap-points';
+import {
+	type BrnDrawerSwipeAreaCommand,
+	type BrnDrawerSwipeAreaContext,
+	type BrnDrawerSwipeAreaEvent,
+	type BrnDrawerSwipeAreaState,
+	brnInitialDrawerSwipeArea,
+	nextBrnDrawerSwipeArea,
+} from './model/brn-drawer-swipe-area';
+import { brnDrawerSwipeAreaContextOf, brnDrawerSwipeAreaVisual } from './model/brn-drawer-swipe-area-derived';
 
 const BRN_DRAWER_UNSET_CONTEXT: BrnDrawerContext = {
 	swipeDirection: 'down',
@@ -168,9 +178,31 @@ export class BrnDrawer implements OnChanges, OnInit, OnDestroy, BrnDrawerRootRef
 		return state.kind === 'destroyed' ? null : brnDrawerSelectedSnapPoint(state.snap, this.context());
 	});
 	public readonly swiping = computed(() => brnDrawerSwiping(this.state()));
-	public readonly swipeMovement = computed(() => brnDrawerSwipeMovement(this.state(), this.context()));
+	private readonly _areaContext = computed((): BrnDrawerSwipeAreaContext =>
+		brnDrawerSwipeAreaContextOf(this.state(), this._popover.isOpen()),
+	);
+	private readonly _swipeArea = brnProgram<
+		BrnDrawerSwipeAreaState,
+		BrnDrawerSwipeAreaEvent,
+		BrnDrawerSwipeAreaCommand,
+		null
+	>({
+		initial: brnInitialDrawerSwipeArea(),
+		update: (state, event) => ({ ...nextBrnDrawerSwipeArea(state, event, this._areaContext()), result: null }),
+		run: (command) => {
+			brnRunDrawerSwipeAreaCommand(command, this._popover);
+		},
+	});
+	public readonly areaSwiping = computed(() => this._swipeArea.state().kind === 'swiping');
+	public readonly areaVisual = computed(() => brnDrawerSwipeAreaVisual(this._swipeArea.state(), this._areaContext()));
+	public readonly swipeMovement = computed(
+		() => this.areaVisual()?.movement ?? brnDrawerSwipeMovement(this.state(), this.context()),
+	);
 	public readonly snapPointOffset = computed(() => brnDrawerSignedSnapPointOffset(this.state(), this.context()));
-	public readonly swipeProgress = computed(() => brnDrawerSwipeProgress(this.state(), this.context()));
+	public readonly swipeProgress = computed(() => {
+		const area = this.areaVisual();
+		return area === null ? brnDrawerSwipeProgress(this.state(), this.context()) : 1 - area.progress;
+	});
 	public readonly swipeDismissed = computed(() => brnDrawerSwipeDismissed(this.state()));
 	public readonly popupHeight = computed(() => brnDrawerPopupHeight(this.state()));
 	public readonly frontmostHeight = computed(() =>
@@ -178,7 +210,7 @@ export class BrnDrawer implements OnChanges, OnInit, OnDestroy, BrnDrawerRootRef
 	);
 	public readonly swipingWithProgress = computed(() => brnDrawerSwipingWithProgress(this.state(), this.context()));
 	public readonly visual = computed(() =>
-		brnDrawerOwnVisual(this.state(), this.context(), this.nested, this.frontmostHeight()),
+		brnDrawerOwnVisual(this.state(), this.context(), this.nested, this.frontmostHeight(), this.areaVisual()),
 	);
 	public readonly swipeStrength = computed(() => brnDrawerSwipeStrength(this.state()));
 
@@ -227,6 +259,10 @@ export class BrnDrawer implements OnChanges, OnInit, OnDestroy, BrnDrawerRootRef
 
 	send(event: BrnDrawerProgramEvent): void {
 		this._program.send(event);
+	}
+
+	sendSwipeArea(event: BrnDrawerSwipeAreaEvent): void {
+		this._swipeArea.send(event);
 	}
 
 	attachNestedDrawer(child: BrnDrawerRootRef): BrnDrawerNestedReport {

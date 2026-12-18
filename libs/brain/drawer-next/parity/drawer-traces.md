@@ -7,7 +7,7 @@ Sources, each test listed once:
 - shadcn's drawer is built on vaul. Vaul is not checked out, so its tests are not listed here.
 - 1.x tests of the drawer, commit 1018df53. Ids `old-drw-<n>`, in the last part.
 
-The `-next` drawer lives in `libs/brain/drawer-next`, with its styled form in `libs/helm/drawer-next` and its browser tests in `apps/ui-e2e/src/drawer-next`. It has the root, Trigger, Portal, Backdrop, Viewport, Popup, Content, Title, Description, Close, Provider, Indent and Indent Background parts, and a nested drawer reports its height and its swipe to its parent. It has no swipe area or virtual keyboard provider yet. The legacy drawer (`libs/brain/drawer`, `libs/helm/drawer`) will be replaced, so its tests carry no tags. The legacy drawer has a `direction` input and a handle that closes on a drag; it has no snap points.
+The `-next` drawer lives in `libs/brain/drawer-next`, with its styled form in `libs/helm/drawer-next` and its browser tests in `apps/ui-e2e/src/drawer-next`. It has the root, Trigger, Portal, Backdrop, Viewport, Popup, Content, Title, Description, Close, Provider, Indent and Indent Background parts, and a nested drawer reports its height and its swipe to its parent. It has a swipe area; it has no virtual keyboard provider yet. The legacy drawer (`libs/brain/drawer`, `libs/helm/drawer`) will be replaced, so its tests carry no tags. The legacy drawer has a `direction` input and a handle that closes on a drag; it has no snap points.
 
 Base UI's drawer is its dialog plus swipes: it runs on the dialog store, with the same trigger, handle, Close, Title, Description, Backdrop and Portal parts. Each note holds the layer and one status:
 
@@ -163,38 +163,38 @@ The provider tracks every open drawer so that `Drawer.Indent` and `Drawer.Indent
 
 The swipe area is an element at the edge of the page that opens the drawer when swiped.
 
-1. `drw-74` **opens the drawer when swiped in the open direction** (browser; missing feature)
-2. `drw-75` **does not open when the swipe direction never locks to the open direction** (browser; missing feature)
-3. `drw-76` **prevents default pointer down for non-touch swipes** (browser; missing feature)
-4. `drw-77` **does not open the drawer when disabled** (browser; missing feature)
-5. `drw-78` **respects custom swipeDirection** (browser; missing feature)
+1. `drw-74` **opens the drawer when swiped in the open direction** (browser)
+2. `drw-75` **does not open when the swipe direction never locks to the open direction** (browser)
+3. `drw-76` **prevents default pointer down for non-touch swipes** (browser)
+4. `drw-77` **does not open the drawer when disabled** (browser)
+5. `drw-78` **respects custom swipeDirection** (browser)
 6. `drw-79` **synchronizes overshoot styles across the popup, backdrop, and provider indent** (browser; missing feature)
 7. `drw-80` **opens from the rendered transform distance in either horizontal direction** (browser; missing feature)
 8. `drw-81` **omits frontmost height when an opening drawer has no measured height** (browser; missing feature)
 9. `drw-82` **does not apply or close swipe state when a controlled parent rejects opening** (browser; missing feature)
 10. `drw-83` **cancels an active opening gesture when the swipe area becomes disabled** (browser; missing feature)
 11. `drw-84` **keeps the drawer open when the release click follows a mid-gesture disable** (browser; missing feature)
-12. `drw-85` **does not prevent a non-cancelable pointer start** (browser; missing feature)
-13. `drw-86` **ignores compatibility touch pointer gestures with real displacement** (browser; missing feature)
+12. `drw-85` **does not prevent a non-cancelable pointer start** (browser)
+13. `drw-86` **ignores compatibility touch pointer gestures with real displacement** (browser)
 14. `drw-87` **follows a swipe area id change** (browser; missing feature)
-15. `drw-88` **opens the drawer when swiped with touch events** (browser; missing feature)
-16. `drw-89` **applies data-swiping during an active swipe gesture** (browser; missing feature)
-17. `drw-90` **re-enables outside press dismissal after opening by swipe** (browser; missing feature)
-18. `drw-91` **re-enables outside press dismissal for a touch outside press after opening by swipe** (browser; missing feature)
-19. `drw-92` **does not dismiss from the $pointerType/$input click synthesized by the swipe-open release** (browser; missing feature)
+15. `drw-88` **opens the drawer when swiped with touch events** (browser)
+16. `drw-89` **applies data-swiping during an active swipe gesture** (browser)
+17. `drw-90` **re-enables outside press dismissal after opening by swipe** (browser)
+18. `drw-91` **re-enables outside press dismissal for a touch outside press after opening by swipe** (browser)
+19. `drw-92` **does not dismiss from the $pointerType/$input click synthesized by the swipe-open release** (browser)
     Three variants: mouse, pen and touch.
 20. `drw-93` **suppresses a trusted release click that arrives without a preceding pointerdown** (browser; missing feature)
-21. `drw-94` **allows a later click-only activation to dismiss after a swipe** (browser; missing feature)
-22. `drw-95` **allows a later pointerless virtual click to dismiss when the release has no click** (browser; missing feature)
-23. `drw-96` **re-enables outside press dismissal after an interrupted swipe-open gesture** (browser; missing feature)
+21. `drw-94` **allows a later click-only activation to dismiss after a swipe** (browser)
+22. `drw-95` **allows a later pointerless virtual click to dismiss when the release has no click** (browser)
+23. `drw-96` **re-enables outside press dismissal after an interrupted swipe-open gesture** (browser)
 24. `drw-97` **re-enables outside press dismissal after a context menu interrupts swipe-open** (browser; missing feature)
-25. `drw-98` **uses a size-based swipe threshold by default** (browser; missing feature)
+25. `drw-98` **uses a size-based swipe threshold by default** (browser)
 26. `drw-99` **keeps the swipe-area movement on the popup when re-grabbed during close** (browser; missing feature)
-27. `drw-100` **opens on a quick flick whose only move is already released (buttons: 0)** (browser; missing feature)
-28. `drw-101` **commits a released-move quick flick exactly once when a real pointerup trails it** (browser; missing feature)
-29. `drw-102` **opens on a quick flick that lands its whole travel in a single touch move** (browser; missing feature)
-30. `drw-103` **does not open on an in-place press-release without movement** (browser; missing feature)
-31. `drw-104` **does not open a horizontal drawer on a stationary pointer move** (browser; missing feature)
+27. `drw-100` **opens on a quick flick whose only move is already released (buttons: 0)** (browser)
+28. `drw-101` **commits a released-move quick flick exactly once when a real pointerup trails it** (browser)
+29. `drw-102` **opens on a quick flick that lands its whole travel in a single touch move** (browser)
+30. `drw-103` **does not open on an in-place press-release without movement** (browser)
+31. `drw-104` **does not open a horizontal drawer on a stationary pointer move** (browser)
 
 ## DrawerViewport.test.tsx
 

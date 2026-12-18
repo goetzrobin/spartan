@@ -1,0 +1,64 @@
+import { brnPx } from '@spartan-ng/brain/core/pure';
+import type { BrnDrawerPoint } from './brn-drawer-gesture';
+import { brnDrawerDisplacement } from './brn-drawer-gesture';
+import type { BrnDrawerState, BrnDrawerSwipeDirection } from './brn-drawer-model';
+import {
+	type BrnDrawerSwipeAreaContext,
+	type BrnDrawerSwipeAreaState,
+	brnDrawerSwipeAreaPopupSize,
+	brnDrawerSwipeHorizontal,
+} from './brn-drawer-swipe-area';
+
+export function brnDrawerSwipeAreaContextOf(state: BrnDrawerState, open: boolean): BrnDrawerSwipeAreaContext {
+	return state.kind === 'destroyed'
+		? { open, popupWidth: brnPx(0), popupHeight: brnPx(0) }
+		: { open, popupWidth: state.layout.popupWidth, popupHeight: state.layout.popupHeight };
+}
+
+export interface BrnDrawerSwipeAreaVisual {
+	readonly movement: BrnDrawerPoint;
+	readonly progress: number;
+}
+
+export function brnDrawerOppositeDirection(direction: BrnDrawerSwipeDirection): BrnDrawerSwipeDirection {
+	switch (direction) {
+		case 'up': {
+			return 'down';
+		}
+		case 'down': {
+			return 'up';
+		}
+		case 'left': {
+			return 'right';
+		}
+		case 'right': {
+			return 'left';
+		}
+	}
+}
+
+function towardDismissal(direction: BrnDrawerSwipeDirection): number {
+	return direction === 'down' || direction === 'right' ? -1 : 1;
+}
+
+export function brnDrawerSwipeAreaVisual(
+	state: BrnDrawerSwipeAreaState,
+	context: BrnDrawerSwipeAreaContext,
+): BrnDrawerSwipeAreaVisual | null {
+	if (state.kind === 'idle' || !context.open || state.axis !== 'open-axis') {
+		return null;
+	}
+	const closedOffset = brnDrawerSwipeAreaPopupSize(state.direction, context);
+	if (closedOffset <= 0) {
+		return null;
+	}
+	const displacement = Math.max(0, brnDrawerDisplacement(state.direction, state.offset.x, state.offset.y));
+	const damped = displacement > closedOffset ? closedOffset + Math.sqrt(displacement - closedOffset) : displacement;
+	const along = (closedOffset - damped) * towardDismissal(state.direction);
+	return {
+		movement: brnDrawerSwipeHorizontal(state.direction)
+			? { x: brnPx(along), y: brnPx(0) }
+			: { x: brnPx(0), y: brnPx(along) },
+		progress: Math.min(Math.max(displacement / closedOffset, 0), 1),
+	};
+}
