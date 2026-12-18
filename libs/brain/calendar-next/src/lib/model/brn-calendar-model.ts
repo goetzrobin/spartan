@@ -1,0 +1,60 @@
+import type { BrnDecision, BrnModifierKey, BrnTextDirection } from '@spartan-ng/brain/core';
+import type { BrnCalendarLimits } from './brn-calendar-availability';
+import type { BrnCalendarSelection } from './brn-calendar-selection';
+
+export type BrnCalendarState<D> =
+	| { readonly kind: 'pristine' }
+	| { readonly kind: 'resting'; readonly focused: D; readonly month: D }
+	| { readonly kind: 'active'; readonly focused: D; readonly month: D };
+
+export type BrnCalendarChangeReason = 'day-press' | 'keyboard';
+
+export type BrnCalendarEvent<D, Cause> =
+	| { readonly type: 'day-focused'; readonly date: D }
+	| { readonly type: 'days-blurred' }
+	| {
+			readonly type: 'key-pressed';
+			readonly key: string;
+			readonly modifiers: readonly BrnModifierKey[];
+			readonly date: D;
+			readonly cause: Cause;
+	  }
+	| { readonly type: 'day-pressed'; readonly date: D; readonly cause: Cause }
+	| { readonly type: 'previous-month-pressed' }
+	| { readonly type: 'next-month-pressed' }
+	| { readonly type: 'month-picked'; readonly month: number; readonly position: number }
+	| { readonly type: 'year-picked'; readonly year: number; readonly position: number };
+
+export type BrnCalendarOutsideEvent<D, Cause> = Extract<
+	BrnCalendarEvent<D, Cause>,
+	{ type: 'month-picked' | 'year-picked' }
+>;
+
+export type BrnCalendarCommand<D, Cause> =
+	| { readonly type: 'focus-day'; readonly date: D }
+	| {
+			readonly type: 'propose-change';
+			readonly selection: BrnCalendarSelection<D>;
+			readonly reason: BrnCalendarChangeReason;
+			readonly cause: Cause;
+	  }
+	| { readonly type: 'prevent-default'; readonly cause: Cause };
+
+export interface BrnCalendarContext<D> extends BrnCalendarLimits<D> {
+	readonly today: D;
+	readonly defaultFocused: D | null;
+	readonly weekStartsOn: number;
+	readonly numberOfMonths: number;
+	readonly direction: BrnTextDirection;
+	readonly disabled: boolean;
+	readonly readOnly: boolean;
+	readonly selection: BrnCalendarSelection<D>;
+}
+
+export interface BrnCalendarStep<D, Cause> {
+	readonly state: BrnCalendarState<D>;
+	readonly commands: readonly BrnCalendarCommand<D, Cause>[];
+	readonly result: BrnDecision;
+}
+
+export const BRN_CALENDAR_INITIAL: BrnCalendarState<never> = { kind: 'pristine' };
