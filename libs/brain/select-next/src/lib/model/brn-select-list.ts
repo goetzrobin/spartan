@@ -10,7 +10,7 @@ import {
 	brnSelectStepped,
 } from './brn-select-model';
 import { BRN_SELECT_NO_ARROWS } from './brn-select-scroll';
-import { brnSelectIsSelected, brnSelectOrphanRepair } from './brn-select-selection';
+import { brnSelectOrphanRepair } from './brn-select-selection';
 
 type Live<Key, Value> = BrnSelectLive<Key, Value>;
 type Entries<Key, Value> = readonly BrnSelectEntry<Key, Value>[];
@@ -63,22 +63,13 @@ export function brnSelectListed<Key, Value, Cause>(
 		case 'item-changed': {
 			const known = state.entries.find((entry) => entry.key === event.entry.key);
 			if (known === undefined) return brnSelectIgnored(state);
-			const step = relisted<Key, Value, Cause>(
-				state,
-				brnSelectPlaced(state.entries, event.entry, event.follows),
-				context,
-			);
-			const flipped =
-				brnSelectIsSelected(state.value, known.value, context) !==
-				brnSelectIsSelected(state.value, event.entry.value, context);
-			if (!flipped) return step;
-			return { ...step, commands: [...step.commands, { type: 'notify-selection', keys: [event.entry.key] }] };
+			return relisted(state, brnSelectPlaced(state.entries, event.entry, event.follows), context);
 		}
 		case 'item-removed': {
 			const known = state.entries.some((entry) => entry.key === event.key);
 			if (!known) return brnSelectIgnored(state);
 			return relisted(
-				state,
+				{ ...state, indicators: state.indicators.filter((slot) => slot.key !== event.key) },
 				state.entries.filter((entry) => entry.key !== event.key),
 				context,
 			);

@@ -14,7 +14,6 @@ export interface BrnSelectItemRef {
 	value(): unknown;
 	label(): string | null;
 	disabled(): boolean;
-	selectionChanged(): void;
 }
 
 export interface BrnSelectTimeCommand {
@@ -112,7 +111,7 @@ export function brnRunSelectCommand(command: BrnSelectProgramCommand, target: Br
 			return;
 		}
 		case 'notify-selection': {
-			for (const key of command.keys) key.selectionChanged();
+			for (const notice of command.notices) notice.indicator.displayChanged(notice.shown);
 			return;
 		}
 		case 'keep-items-mounted': {

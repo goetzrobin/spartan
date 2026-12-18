@@ -46,6 +46,39 @@ class Controlled {
 })
 class Multiple {}
 
+interface Fruit {
+	readonly id: string;
+	readonly family: string;
+}
+
+const APPLE: Fruit = { id: 'apple', family: 'pome' };
+const PEAR: Fruit = { id: 'pear', family: 'pome' };
+
+@Component({
+	imports: [BrnSelectImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div brnSelect [value]="apple" [open]="true" [isItemEqualToValue]="equal()">
+			<button brnSelectTrigger>Pick</button>
+			<div brnSelectPopup *brnSelectPortal>
+				<div brnSelectItem [value]="apple">apple</div>
+				<div brnSelectItem [value]="pear" data-testid="pear">
+					pear
+					<ng-template brnSelectItemIndicatorPresence>
+						<span brnSelectItemIndicator data-testid="mounted-indicator"></span>
+					</ng-template>
+					<span brnSelectItemIndicator data-testid="kept-indicator"></span>
+				</div>
+			</div>
+		</div>
+	`,
+})
+class Compared {
+	public readonly apple = APPLE;
+	public readonly pear = PEAR;
+	public readonly equal = signal<(item: Fruit, value: Fruit) => boolean>((item, value) => item.id === value.id);
+}
+
 async function render<Host>(host: new () => Host, setup: (instance: Host) => void = () => undefined) {
 	const fixture: ComponentFixture<Host> = TestBed.createComponent(host);
 	setup(fixture.componentInstance);
@@ -148,5 +181,30 @@ describe('<Select.ItemIndicator />', () => {
 		expect(get('indicator')).toBe(indicator);
 		expect(indicator.hasAttribute('hidden')).toBe(false);
 		expect(indicator.hasAttribute('data-selected')).toBe(true);
+	});
+
+	it('follows the selection when isItemEqualToValue changes while the popup is open', async () => {
+		const fixture = await render(Compared);
+		expect(get('pear').getAttribute('aria-selected')).toBe('false');
+		expect(find('mounted-indicator')).toBe(null);
+		expect(get('kept-indicator').hasAttribute('hidden')).toBe(true);
+
+		fixture.componentInstance.equal.set((item, value) => item.family === value.family);
+		await until(fixture, () => {
+			expect(get('pear').getAttribute('aria-selected')).toBe('true');
+		});
+
+		await until(fixture, () => {
+			expect(get('mounted-indicator').hasAttribute('data-selected')).toBe(true);
+			expect(get('mounted-indicator').hasAttribute('data-starting-style')).toBe(false);
+		});
+		expect(get('kept-indicator').hasAttribute('hidden')).toBe(false);
+
+		fixture.componentInstance.equal.set((item, value) => item.id === value.id);
+
+		await until(fixture, () => {
+			expect(find('mounted-indicator')).toBe(null);
+			expect(get('kept-indicator').hasAttribute('hidden')).toBe(true);
+		});
 	});
 });

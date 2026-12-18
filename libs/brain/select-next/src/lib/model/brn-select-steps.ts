@@ -8,6 +8,12 @@ import {
 	brnSelectEchoedKey,
 } from './brn-select-activation';
 import { brnSelectItemHovered, brnSelectItemsLeft } from './brn-select-highlight';
+import {
+	brnSelectIndicatorAdded,
+	brnSelectIndicatorRemoved,
+	brnSelectItemEqualityChanged,
+	brnSelectSelectionNoticed,
+} from './brn-select-indicators';
 import { brnSelectKeyPressed } from './brn-select-keys';
 import { brnSelectListed } from './brn-select-list';
 import {
@@ -35,7 +41,6 @@ import {
 	brnSelectItemReleased,
 } from './brn-select-press';
 import { brnSelectPointed, brnSelectScrollTicked } from './brn-select-scroll-steps';
-import { brnSelectSelectionNotice } from './brn-select-selection';
 import { brnSelectTypeaheadWithoutSelection } from './brn-select-typing';
 
 type Live<Key, Value> = BrnSelectLive<Key, Value>;
@@ -62,14 +67,13 @@ function valueChanged<Key, Value, Cause>(
 	context: BrnSelectContext<Value>,
 ): BrnSelectStep<Key, Value, Cause> {
 	if (event.value.kind !== state.value.kind) return brnSelectIgnored(state);
-	const notice = brnSelectSelectionNotice<Key, Value, Cause>(state.entries, state.value, event.value, context);
 	switch (state.kind) {
 		case 'open': {
-			return brnSelectStepped({ ...state, value: event.value }, notice);
+			return brnSelectStepped({ ...state, value: event.value });
 		}
 		case 'closed':
 		case 'closing': {
-			return brnSelectStepped(brnSelectTypeaheadWithoutSelection({ ...state, value: event.value }, context), notice);
+			return brnSelectStepped(brnSelectTypeaheadWithoutSelection({ ...state, value: event.value }, context));
 		}
 	}
 }
@@ -117,16 +121,22 @@ function live<Key, Value, Cause>(
 		case 'item-removed': {
 			return brnSelectListed(state, event, context);
 		}
+		case 'indicator-added': {
+			return brnSelectIndicatorAdded(state, event.key, event.indicator);
+		}
+		case 'indicator-removed': {
+			return brnSelectIndicatorRemoved(state, event.indicator);
+		}
+		case 'item-equality-input': {
+			return brnSelectItemEqualityChanged(state, context);
+		}
 		case 'value-changed': {
 			return valueChanged(state, event, context);
 		}
 		case 'mode-changed': {
 			if (event.value.kind === state.value.kind)
 				return valueChanged(state, { ...event, type: 'value-changed' }, context);
-			return brnSelectStepped(
-				brnSelectTypeaheadWithoutSelection({ ...state, value: event.value }, context),
-				brnSelectSelectionNotice(state.entries, state.value, event.value, context),
-			);
+			return brnSelectStepped(brnSelectTypeaheadWithoutSelection({ ...state, value: event.value }, context));
 		}
 		case 'opening': {
 			return opening(state, event.highlight);
@@ -220,7 +230,7 @@ export function nextBrnSelectState<Key, Value, Cause>(
 		case 'closed':
 		case 'open':
 		case 'closing': {
-			return live(state, event, context);
+			return brnSelectSelectionNoticed(state, live(state, event, context), context);
 		}
 	}
 }

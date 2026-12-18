@@ -75,6 +75,19 @@ export interface BrnSelectScrollMeasure extends BrnSelectScrollMetrics {
 	readonly items: readonly BrnSelectItemSpan[];
 }
 
+export interface BrnSelectIndicatorRef {
+	readonly displayChanged: (shown: boolean) => void;
+}
+
+export interface BrnSelectIndicatorSlot<Key> {
+	readonly key: Key;
+	readonly indicator: BrnSelectIndicatorRef;
+}
+
+export interface BrnSelectIndicatorNotice<Key> extends BrnSelectIndicatorSlot<Key> {
+	readonly shown: boolean;
+}
+
 export interface BrnSelectContext<Value> {
 	readonly disabled: boolean;
 	readonly readOnly: boolean;
@@ -96,6 +109,7 @@ export interface BrnSelectContext<Value> {
 
 export interface BrnSelectBase<Key, Value> {
 	readonly entries: readonly BrnSelectEntry<Key, Value>[];
+	readonly indicators: readonly BrnSelectIndicatorSlot<Key>[];
 	readonly value: BrnSelectedValue<Value>;
 	readonly initial: Value | null;
 	readonly typeahead: BrnTypeaheadState;
@@ -151,6 +165,9 @@ export type BrnSelectEvent<Key, Value, Cause> =
 			readonly follows: (other: Key) => boolean;
 	  }
 	| { readonly type: 'item-removed'; readonly key: Key }
+	| { readonly type: 'indicator-added'; readonly key: Key; readonly indicator: BrnSelectIndicatorRef }
+	| { readonly type: 'indicator-removed'; readonly indicator: BrnSelectIndicatorRef }
+	| { readonly type: 'item-equality-input' }
 	| { readonly type: 'value-changed'; readonly value: BrnSelectedValue<Value> }
 	| { readonly type: 'mode-changed'; readonly value: BrnSelectedValue<Value> }
 	| { readonly type: 'opening'; readonly highlight: BrnOpenHighlight }
@@ -221,7 +238,7 @@ export type BrnSelectCommand<Key, Value, Cause> =
 	| { readonly type: 'focus-trigger' }
 	| { readonly type: 'scroll-list'; readonly top: BrnPx }
 	| { readonly type: 'keep-items-mounted'; readonly keep: boolean }
-	| { readonly type: 'notify-selection'; readonly keys: readonly Key[] };
+	| { readonly type: 'notify-selection'; readonly notices: readonly BrnSelectIndicatorNotice<Key>[] };
 
 export interface BrnSelectResult {
 	readonly handled: boolean;
@@ -241,6 +258,7 @@ export function brnInitialSelectState<Key, Value>(value: BrnSelectedValue<Value>
 	return {
 		kind: 'closed',
 		entries: [],
+		indicators: [],
 		value,
 		initial,
 		typeahead: BRN_TYPEAHEAD_IDLE,

@@ -34,6 +34,7 @@ export function brnSelectOpened<Key, Value, Cause>(
 			const dark: Open<Key, Value> = {
 				kind: 'open',
 				entries: state.entries,
+				indicators: state.indicators,
 				value: state.value,
 				initial: state.initial,
 				typeahead: BRN_TYPEAHEAD_IDLE,
@@ -86,6 +87,7 @@ function unlit<Key, Value, Cause>(state: Open<Key, Value>): Commands<Key, Value,
 function baseOf<Key, Value>(state: Live<Key, Value>): BrnSelectBase<Key, Value> {
 	return {
 		entries: state.entries,
+		indicators: state.indicators,
 		value: state.value,
 		initial: state.initial,
 		typeahead: state.typeahead,

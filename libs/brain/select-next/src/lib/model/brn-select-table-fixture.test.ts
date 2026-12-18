@@ -7,6 +7,7 @@ import {
 	type BrnSelectContext,
 	type BrnSelectEntry,
 	type BrnSelectEvent,
+	type BrnSelectIndicatorRef,
 	type BrnSelectKeyTarget,
 	type BrnSelectScrollMeasure,
 	type BrnSelectState,
@@ -131,9 +132,31 @@ export function opened(value: BrnSelectedValue<Value>, context: Partial<Context>
 	return after(listed(value), [{ type: 'popup-opened' }], context);
 }
 
-const open = opened(single('banana'));
+function indicator(): BrnSelectIndicatorRef {
+	return { displayChanged: () => undefined };
+}
+
+export const MARKS: Readonly<Record<Key, BrnSelectIndicatorRef>> = {
+	a: indicator(),
+	b: indicator(),
+	c: indicator(),
+	d: indicator(),
+};
+const UNKNOWN_MARK = indicator();
+
+export function marked(state: State): State {
+	const events = Object.entries(MARKS).map(([key, mark]): Event => ({ type: 'indicator-added', key, indicator: mark }));
+	return after(state, events);
+}
+
+function markedAndOpened(value: BrnSelectedValue<Value>): State {
+	return after(marked(listed(value)), [{ type: 'popup-opened' }]);
+}
+
+const closed = marked(listed(single('banana')));
+const open = markedAndOpened(single('banana'));
 const ready = after(open, [{ type: 'selection-guard-elapsed' }]);
-const echoing = after(opened(multiple('banana')), [
+const echoing = after(markedAndOpened(multiple('banana')), [
 	{ type: 'selection-guard-elapsed' },
 	{
 		type: 'key-pressed',
@@ -143,13 +166,13 @@ const echoing = after(opened(multiple('banana')), [
 ]);
 
 export const starts: Record<Row, State> = {
-	closed: listed(single('banana')),
-	'closed/mounting': after(listed(single('banana')), [{ type: 'autofilled', text: 'Apple', cause: 'change' }]),
-	'closed/wanted': after(listed(single('banana')), [{ type: 'trigger-focused' }]),
+	closed,
+	'closed/mounting': after(closed, [{ type: 'autofilled', text: 'Apple', cause: 'change' }]),
+	'closed/wanted': after(closed, [{ type: 'trigger-focused' }]),
 	open,
 	'open/ready': ready,
 	'open/scrolling': after(ready, [{ type: 'arrow-hovered', direction: 'down', moved: true, arrowHeight: px(10) }]),
-	'open/multiple': opened(multiple('banana')),
+	'open/multiple': markedAndOpened(multiple('banana')),
 	'open/echoing': echoing,
 	'open/echoing-released': after(echoing, [{ type: 'key-released', key: 'Enter' }]),
 	'open/activating': after(echoing, [{ type: 'echo-ended' }]),
@@ -187,6 +210,15 @@ export const columns = {
 	'item-removed': sent(removed('a')),
 	'item-removed/selected': sent(removed('b')),
 	'item-removed/unknown': sent(removed('e')),
+	'indicator-added': sent({ type: 'indicator-added', key: 'b', indicator: UNKNOWN_MARK }),
+	'indicator-added/known': sent({ type: 'indicator-added', key: 'b', indicator: MARKS['b'] ?? UNKNOWN_MARK }),
+	'indicator-removed': sent({ type: 'indicator-removed', indicator: MARKS['c'] ?? UNKNOWN_MARK }),
+	'indicator-removed/unknown': sent({ type: 'indicator-removed', indicator: UNKNOWN_MARK }),
+	'item-equality-input': sent({ type: 'item-equality-input' }),
+	'item-equality-input/by-length': sent(
+		{ type: 'item-equality-input' },
+		{ isItemEqualToValue: (item, value) => item.length === value.length },
+	),
 	'value-changed': sent({ type: 'value-changed', value: single('cherry') }),
 	'value-changed/cleared': sent({ type: 'value-changed', value: single(null) }),
 	'value-changed/multiple': sent({ type: 'value-changed', value: multiple('cherry') }),
@@ -275,6 +307,9 @@ export const columnsByType = {
 	'item-added': ['item-added', 'item-added/first'],
 	'item-changed': ['item-changed', 'item-changed/disabled', 'item-changed/unknown', 'item-changed/selected'],
 	'item-removed': ['item-removed', 'item-removed/selected', 'item-removed/unknown'],
+	'indicator-added': ['indicator-added', 'indicator-added/known'],
+	'indicator-removed': ['indicator-removed', 'indicator-removed/unknown'],
+	'item-equality-input': ['item-equality-input', 'item-equality-input/by-length'],
 	'value-changed': ['value-changed', 'value-changed/cleared', 'value-changed/multiple'],
 	'mode-changed': ['mode-changed', 'mode-changed/same-kind'],
 	'popup-opened': ['popup-opened', 'popup-opened/touch'],
@@ -363,6 +398,12 @@ function pendingAutofill(state: State): string {
 	return state.kind === 'closed' && state.items.kind === 'mounting' ? state.items.autofill : '';
 }
 
+function marks(state: Exclude<State, { readonly kind: 'destroyed' }>): string {
+	const expected = state.entries.filter((item) => item.key in MARKS).map((item) => item.key);
+	const actual = state.indicators.map((slot) => slot.key).sort();
+	return actual.join(' ') === expected.join(' ') ? '' : `marks=${actual.join(',')}`;
+}
+
 function activationKey(activation: BrnSelectActivation<Key>): string {
 	return activation.kind === 'idle' ? '' : activation.key;
 }
@@ -374,6 +415,7 @@ export function describeState(state: State, context: Context = CONTEXT): string 
 		`v=${valueOf(state.value)}`,
 		`anchor=${brnSelectAnchor(state, context) ?? '-'}`,
 		`[${state.entries.map((item) => item.key).join(' ')}]`,
+		marks(state),
 		flags([
 			[state.kind !== 'closed' || state.items.kind === 'wanted', 'wanted'],
 			[state.kind === 'closed' && state.items.kind === 'mounting', `mounting="${pendingAutofill(state)}"`],
@@ -442,7 +484,7 @@ export function describeCommand(command: Command): string {
 			return `scroll ${command.top}`;
 		}
 		case 'notify-selection': {
-			return `selection ${command.keys.join(' ')}`;
+			return `selection ${command.notices.map((notice) => `${notice.shown ? '+' : '-'}${notice.key}`).join(' ')}`;
 		}
 		case 'keep-items-mounted': {
 			return command.keep ? 'keep items mounted' : 'stop keeping items mounted';

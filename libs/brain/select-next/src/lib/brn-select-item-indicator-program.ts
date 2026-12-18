@@ -13,7 +13,7 @@ import {
 } from '@angular/core';
 import { brnProgram, type BrnTimeEnded, BrnTimeExecutor } from '@spartan-ng/brain/core';
 import { BrnSelectItem } from './brn-select-item';
-import type { BrnSelectItemIndicatorListener } from './brn-select-item-indicator-token';
+import { BrnSelectStore } from './brn-select-store';
 import {
 	BRN_INITIAL_SELECT_INDICATOR_STATE,
 	type BrnSelectIndicatorCommand,
@@ -21,6 +21,7 @@ import {
 	type BrnSelectIndicatorState,
 } from './model/brn-select-indicator-model';
 import { brnSelectIndicatorWaitEnded, nextBrnSelectIndicatorState } from './model/brn-select-indicator-steps';
+import type { BrnSelectIndicatorRef } from './model/brn-select-model';
 
 type BrnSelectIndicatorTimeCommand =
 	| { readonly type: 'after-frame'; readonly token: number }
@@ -31,10 +32,10 @@ export interface BrnSelectItemIndicatorSlot {
 	readonly container: ViewContainerRef;
 }
 
-export interface BrnSelectItemIndicatorProgram extends BrnSelectItemIndicatorListener {
+export interface BrnSelectItemIndicatorProgram {
 	readonly state: Signal<BrnSelectIndicatorState>;
-	selected(): boolean;
-	send(event: BrnSelectIndicatorEvent): void;
+	attached(keepMounted: boolean): void;
+	keepMountedChanged(keepMounted: boolean): void;
 }
 
 function elementOf(container: ViewContainerRef): HTMLElement | null {
@@ -95,19 +96,25 @@ export function brnSelectItemIndicatorProgram(
 		update: (state, event) => ({ ...nextBrnSelectIndicatorState(state, event), result: null }),
 		run,
 	});
-	const selected = (): boolean => untracked(() => item.selected());
+	const select = inject(BrnSelectStore);
+	const indicator: BrnSelectIndicatorRef = {
+		displayChanged: (shown) => {
+			program.send({ type: 'display-changed', shown });
+			changes.markForCheck();
+		},
+	};
 	destroyRef.onDestroy(() => {
+		select.send({ type: 'indicator-removed', indicator });
 		program.send({ type: 'destroyed' });
 	});
 	return {
 		state: program.state,
-		selected,
-		send: (event) => {
-			program.send(event);
+		attached: (keepMounted) => {
+			program.send({ type: 'attached', shown: untracked(() => item.selected()), keepMounted });
+			select.send({ type: 'indicator-added', key: item, indicator });
 		},
-		displayChanged: () => {
-			program.send({ type: 'display-changed', shown: selected() });
-			changes.markForCheck();
+		keepMountedChanged: (keepMounted) => {
+			program.send({ type: 'keep-mounted-input-changed', keepMounted });
 		},
 	};
 }

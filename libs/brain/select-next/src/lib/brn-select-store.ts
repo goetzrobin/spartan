@@ -234,6 +234,10 @@ export class BrnSelectStore implements BrnFormControlGovernor<unknown> {
 		return undefined;
 	}
 
+	public itemEqualityChanged(): void {
+		this.send({ type: 'item-equality-input' });
+	}
+
 	public itemsMountedChanged(): void {
 		this.send({ type: 'items-mounted-input' });
 	}

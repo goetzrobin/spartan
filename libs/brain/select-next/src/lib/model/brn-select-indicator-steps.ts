@@ -121,6 +121,21 @@ export function nextBrnSelectIndicatorState(
 	}
 }
 
+export function brnSelectIndicatorHidden(state: BrnSelectIndicatorState): boolean {
+	switch (state.kind) {
+		case 'detached':
+		case 'hidden':
+		case 'destroyed': {
+			return true;
+		}
+		case 'starting':
+		case 'shown':
+		case 'ending': {
+			return false;
+		}
+	}
+}
+
 export function brnSelectIndicatorStarting(state: BrnSelectIndicatorState): boolean {
 	return state.kind === 'starting';
 }
