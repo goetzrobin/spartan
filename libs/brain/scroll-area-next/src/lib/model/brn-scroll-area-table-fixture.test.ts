@@ -97,7 +97,7 @@ export const starts = {
 		pointerId: 1,
 		orientation: 'vertical',
 		startPointer: brnPx(0),
-		startScroll: brnPx(100),
+		startScroll: { kind: 'reported', scroll: brnPx(100) },
 		snap: { kind: 'suspended', saved: 'y mandatory' },
 		activity: {
 			horizontal: { kind: 'still' },

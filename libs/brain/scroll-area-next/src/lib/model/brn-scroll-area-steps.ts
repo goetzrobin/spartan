@@ -8,8 +8,10 @@ import {
 } from './brn-scroll-area-activity';
 import { brnScrollAreaMeasured, brnScrollAreaSameHidden, brnScrollAreaUserScrolling } from './brn-scroll-area-geometry';
 import {
+	brnScrollAreaJumpReported,
 	brnScrollAreaPressed,
 	brnScrollAreaReleased,
+	brnScrollAreaStartOf,
 	brnScrollAreaThumbMoved,
 	brnScrollAreaTrackPressed,
 	brnScrollAreaWheeled,
@@ -101,7 +103,11 @@ function live<Part, Source>(
 			return scrolled(state, event.measurement, context);
 		}
 		case 'gesture-scrolled': {
-			return brnScrollAreaPositionReached({ state, commands: [] }, event.position, context);
+			return brnScrollAreaPositionReached(
+				{ state: brnScrollAreaJumpReported(state, event.position), commands: [] },
+				event.position,
+				context,
+			);
 		}
 		case 'hover-probed': {
 			return hovered(state, event.hovering || state.hovering);
@@ -131,7 +137,14 @@ function live<Part, Source>(
 			);
 		}
 		case 'thumb-pressed': {
-			return brnScrollAreaPressed(state, event.orientation, event.pointer, event.holdsCapture, event.measurement, null);
+			return brnScrollAreaPressed(
+				state,
+				event.orientation,
+				event.pointer,
+				event.holdsCapture,
+				event.measurement,
+				brnScrollAreaStartOf(event.measurement, event.orientation),
+			);
 		}
 		case 'thumb-moved': {
 			return brnScrollAreaThumbMoved(state, event.pointer, event.measurement, event.source, context);

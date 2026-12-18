@@ -95,11 +95,14 @@ export interface BrnScrollAreaShared<Part> {
 	readonly timers: number;
 }
 
+export type BrnScrollAreaStartScroll =
+	{ readonly kind: 'awaiting-report' } | { readonly kind: 'reported'; readonly scroll: BrnPx };
+
 export interface BrnScrollAreaDrag {
 	readonly pointerId: number;
 	readonly orientation: BrnOrientation;
 	readonly startPointer: BrnPx;
-	readonly startScroll: BrnPx;
+	readonly startScroll: BrnScrollAreaStartScroll;
 }
 
 export type BrnScrollAreaPhase = { readonly kind: 'idle' } | ({ readonly kind: 'dragging' } & BrnScrollAreaDrag);
