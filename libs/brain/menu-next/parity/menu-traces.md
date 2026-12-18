@@ -1436,12 +1436,12 @@ A family (`describe.for`, `it.each`) is one line.
 
 ### multiple detached triggers
 
-1. `menu-503` **does not apply the trigger-change instant to a hover close after switching triggers** (browser; missing feature)
-   Menu triggers sit inside the menu; no handle for triggers outside it yet.
-2. `menu-504` **does not restore the trigger-change instant when a controlled close commits late** (browser; missing feature)
-   Menu triggers sit inside the menu; no handle for triggers outside it yet.
-3. `menu-505` **does not restore the trigger-change instant after a hover close has started** (browser; missing feature)
-   Menu triggers sit inside the menu; no handle for triggers outside it yet.
+1. `menu-503` **does not apply the trigger-change instant to a hover close after switching triggers** (browser; covered)
+   brn-menu-handle-instant.spec.ts: "does not apply the trigger-change instant to a hover close after switching triggers".
+2. `menu-504` **does not restore the trigger-change instant when a controlled close commits late** (browser; covered)
+   brn-menu-handle-instant.spec.ts: "does not restore the trigger-change instant when a controlled close commits late".
+3. `menu-505` **does not restore the trigger-change instant after a hover close has started** (browser; covered)
+   brn-menu-handle-instant.spec.ts: "does not restore the trigger-change instant after a hover close has started".
 
 ### nested menus › with $mode triggers
 
