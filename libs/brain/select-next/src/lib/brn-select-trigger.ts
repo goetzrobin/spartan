@@ -11,7 +11,6 @@ import {
 import { brnFocusStaysInside } from '@spartan-ng/brain/core';
 import {
 	BrnPopover,
-	BrnPopoverIds,
 	BrnPopoverTriggerCell,
 	type BrnPressAction,
 	type BrnPressInput,
@@ -60,7 +59,6 @@ export class BrnSelectTrigger implements OnInit, OnDestroy {
 	protected readonly _select = inject(BrnSelectStore);
 	protected readonly _popover = inject(BrnPopover);
 	private readonly _element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
-	private readonly _generatedId = inject(BrnPopoverIds).next('select-trigger');
 	private readonly _cell = new BrnPopoverTriggerCell({
 		element: this._element,
 		disabled: () => this._disabled(),
@@ -70,10 +68,11 @@ export class BrnSelectTrigger implements OnInit, OnDestroy {
 	});
 
 	protected readonly _disabled = computed(() => this.disabled() || this._select.control.disabled());
-	public readonly triggerId = computed(() => this._cell.id() ?? this.id() ?? this._generatedId);
+	private readonly _ownId = computed(() => this.id() ?? this._select.control.controlId());
+	public readonly triggerId = computed(() => this._cell.id() ?? this._ownId());
 
 	ngOnInit(): void {
-		this._cell.register(this._popover.owner(), toBrnTriggerId(this.id() ?? this._generatedId));
+		this._cell.register(this._popover.owner(), toBrnTriggerId(this._ownId()));
 	}
 
 	ngOnDestroy(): void {
