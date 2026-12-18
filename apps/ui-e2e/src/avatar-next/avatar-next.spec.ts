@@ -33,6 +33,7 @@ test.describe('avatar-next', () => {
 	test('supports the size input on the styled avatar [old-av-44]', async ({ page }) => {
 		await gotoStory(page, 'avatar-next--default', { args: 'size:lg' });
 		await expect(page.locator('#avatar')).toHaveAttribute('data-size', 'lg');
+		await expect(page.getByRole('img', { name: 'Profile picture' })).toBeVisible();
 	});
 
 	test('keeps the fallback and hides the picture from everyone when it cannot be loaded [av-3, av-21, av-32, ngav-17]', async ({

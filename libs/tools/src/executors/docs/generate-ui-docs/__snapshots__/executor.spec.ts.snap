@@ -8285,6 +8285,560 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
       },
     },
   },
+  "drawer-next": {
+    "brain": {
+      "BrnDrawer": {
+        "exportAs": "brnDrawer",
+        "inputs": [
+          {
+            "name": "swipeDirection",
+            "required": false,
+            "type": "BrnDrawerSwipeDirection",
+          },
+          {
+            "name": "snapPoints",
+            "required": false,
+            "type": "readonly BrnDrawerSnapPoint[] | undefined",
+          },
+          {
+            "name": "snapPoint",
+            "required": false,
+            "type": "BrnDrawerSnapPoint | null | undefined",
+          },
+          {
+            "name": "defaultSnapPoint",
+            "required": false,
+            "type": "BrnDrawerSnapPoint | null | undefined",
+          },
+          {
+            "name": "snapToSequentialPoints",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "disablePointerDismissal",
+            "required": false,
+            "type": "boolean | undefined",
+          },
+          {
+            "name": "closeOnEscape",
+            "required": false,
+            "type": "boolean | undefined",
+          },
+          {
+            "name": "initialFocus",
+            "required": false,
+            "type": "BrnInitialFocus",
+          },
+          {
+            "name": "dialogRole",
+            "required": false,
+            "type": "BrnDialogRole | undefined",
+          },
+          {
+            "name": "triggerRemoved",
+            "required": false,
+            "type": "BrnDialogTriggerRemoved | undefined",
+          },
+          {
+            "name": "open",
+            "required": false,
+            "type": "boolean | undefined",
+          },
+          {
+            "name": "defaultOpen",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "triggerId",
+            "required": false,
+            "type": "string | null | undefined",
+          },
+          {
+            "name": "defaultTriggerId",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "modal",
+            "required": false,
+            "type": "boolean | 'trap-focus' | undefined",
+          },
+          {
+            "name": "keepMounted",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "finalFocus",
+            "required": false,
+            "type": "BrnFinalFocus",
+          },
+          {
+            "name": "handle",
+            "required": false,
+            "type": "BrnPopoverHandle | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [
+          {
+            "name": "snapPointChange",
+            "type": "BrnDrawerSnapPoint | null",
+          },
+          {
+            "name": "snapPointChangeDetails",
+            "type": "BrnDrawerSnapPointChangeDetails",
+          },
+          {
+            "name": "openChange",
+            "type": "boolean",
+          },
+          {
+            "name": "openChangeDetails",
+            "type": "BrnPopoverChangeDetails",
+          },
+          {
+            "name": "openChangeComplete",
+            "type": "boolean",
+          },
+        ],
+        "selector": "[brnDrawer],brn-drawer",
+      },
+      "BrnDrawerBackdrop": {
+        "exportAs": "brnDrawerBackdrop",
+        "inputs": [
+          {
+            "name": "forceRender",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnDrawerBackdrop]",
+      },
+      "BrnDrawerClose": {
+        "exportAs": "brnDrawerClose",
+        "inputs": [
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnDrawerClose]",
+      },
+      "BrnDrawerContent": {
+        "exportAs": "brnDrawerContent",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnDrawerContent]",
+      },
+      "BrnDrawerDescription": {
+        "exportAs": "brnDrawerDescription",
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnDrawerDescription]",
+      },
+      "BrnDrawerIndent": {
+        "exportAs": "brnDrawerIndent",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnDrawerIndent]",
+      },
+      "BrnDrawerIndentBackground": {
+        "exportAs": "brnDrawerIndentBackground",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnDrawerIndentBackground]",
+      },
+      "BrnDrawerPopup": {
+        "exportAs": "brnDrawerPopup",
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "aria-describedby",
+            "required": false,
+            "type": "string | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnDrawerPopup]",
+      },
+      "BrnDrawerPortal": {
+        "exportAs": "brnDrawerPortal",
+        "inputs": [
+          {
+            "name": "brnDrawerPortalContext",
+            "required": false,
+            "type": "TContext | undefined",
+          },
+          {
+            "name": "brnDrawerPortalHandle",
+            "required": false,
+            "type": "BrnPopoverHandle<TPayload> | undefined",
+          },
+          {
+            "name": "brnDrawerPortalContainer",
+            "required": false,
+            "type": "BrnPopoverContainer",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnDrawerPortal]",
+      },
+      "BrnDrawerProvider": {
+        "exportAs": "brnDrawerProvider",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnDrawerProvider],brn-drawer-provider",
+      },
+      "BrnDrawerTitle": {
+        "exportAs": "brnDrawerTitle",
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnDrawerTitle]",
+      },
+      "BrnDrawerTrigger": {
+        "exportAs": "brnDrawerTrigger",
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "handle",
+            "required": false,
+            "type": "BrnPopoverHandle<Payload> | undefined",
+          },
+          {
+            "name": "payload",
+            "required": false,
+            "type": "Payload | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnDrawerTrigger]",
+      },
+      "BrnDrawerViewport": {
+        "exportAs": "brnDrawerViewport",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnDrawerViewport]",
+      },
+    },
+    "helm": {
+      "HlmDrawer": {
+        "exportAs": "hlmDrawer",
+        "inputs": [
+          {
+            "name": "showSwipeHandle",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "swipeDirection",
+            "required": false,
+            "type": "BrnDrawerSwipeDirection",
+          },
+          {
+            "name": "snapPoints",
+            "required": false,
+            "type": "readonly BrnDrawerSnapPoint[] | undefined",
+          },
+          {
+            "name": "snapPoint",
+            "required": false,
+            "type": "BrnDrawerSnapPoint | null | undefined",
+          },
+          {
+            "name": "defaultSnapPoint",
+            "required": false,
+            "type": "BrnDrawerSnapPoint | null | undefined",
+          },
+          {
+            "name": "snapToSequentialPoints",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "disablePointerDismissal",
+            "required": false,
+            "type": "boolean | undefined",
+          },
+          {
+            "name": "closeOnEscape",
+            "required": false,
+            "type": "boolean | undefined",
+          },
+          {
+            "name": "initialFocus",
+            "required": false,
+            "type": "BrnInitialFocus",
+          },
+          {
+            "name": "dialogRole",
+            "required": false,
+            "type": "BrnDialogRole | undefined",
+          },
+          {
+            "name": "triggerRemoved",
+            "required": false,
+            "type": "BrnDialogTriggerRemoved | undefined",
+          },
+          {
+            "name": "open",
+            "required": false,
+            "type": "boolean | undefined",
+          },
+          {
+            "name": "defaultOpen",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "triggerId",
+            "required": false,
+            "type": "string | null | undefined",
+          },
+          {
+            "name": "defaultTriggerId",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "modal",
+            "required": false,
+            "type": "boolean | 'trap-focus' | undefined",
+          },
+          {
+            "name": "keepMounted",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "finalFocus",
+            "required": false,
+            "type": "BrnFinalFocus",
+          },
+          {
+            "name": "handle",
+            "required": false,
+            "type": "BrnPopoverHandle | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [
+          {
+            "name": "snapPointChange",
+            "type": "BrnDrawerSnapPoint | null",
+          },
+          {
+            "name": "snapPointChangeDetails",
+            "type": "BrnDrawerSnapPointChangeDetails",
+          },
+          {
+            "name": "openChange",
+            "type": "boolean",
+          },
+          {
+            "name": "openChangeDetails",
+            "type": "BrnPopoverChangeDetails",
+          },
+          {
+            "name": "openChangeComplete",
+            "type": "boolean",
+          },
+        ],
+        "selector": "[hlmDrawer],hlm-drawer",
+      },
+      "HlmDrawerClose": {
+        "exportAs": "hlmDrawerClose",
+        "inputs": [
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmDrawerClose]",
+      },
+      "HlmDrawerContent": {
+        "exportAs": "hlmDrawerContent",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "hlm-drawer-content",
+      },
+      "HlmDrawerDescription": {
+        "exportAs": "hlmDrawerDescription",
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmDrawerDescription]",
+      },
+      "HlmDrawerFooter": {
+        "exportAs": "hlmDrawerFooter",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmDrawerFooter],hlm-drawer-footer",
+      },
+      "HlmDrawerHeader": {
+        "exportAs": "hlmDrawerHeader",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmDrawerHeader],hlm-drawer-header",
+      },
+      "HlmDrawerOverlay": {
+        "exportAs": "hlmDrawerOverlay",
+        "inputs": [
+          {
+            "name": "forceRender",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "hlm-drawer-overlay",
+      },
+      "HlmDrawerPopup": {
+        "exportAs": "hlmDrawerPopup",
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "aria-describedby",
+            "required": false,
+            "type": "string | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "hlm-drawer-popup",
+      },
+      "HlmDrawerPortal": {
+        "exportAs": "hlmDrawerPortal",
+        "inputs": [
+          {
+            "name": "hlmDrawerPortalContext",
+            "required": false,
+            "type": "TContext | undefined",
+          },
+          {
+            "name": "hlmDrawerPortalHandle",
+            "required": false,
+            "type": "BrnPopoverHandle<TPayload> | undefined",
+          },
+          {
+            "name": "hlmDrawerPortalContainer",
+            "required": false,
+            "type": "BrnPopoverContainer",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmDrawerPortal]",
+      },
+      "HlmDrawerSwipeHandle": {
+        "exportAs": "hlmDrawerSwipeHandle",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "hlm-drawer-swipe-handle",
+      },
+      "HlmDrawerTitle": {
+        "exportAs": "hlmDrawerTitle",
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmDrawerTitle]",
+      },
+      "HlmDrawerTrigger": {
+        "exportAs": "hlmDrawerTrigger",
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "handle",
+            "required": false,
+            "type": "BrnPopoverHandle<Payload> | undefined",
+          },
+          {
+            "name": "payload",
+            "required": false,
+            "type": "Payload | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmDrawerTrigger]",
+      },
+    },
+  },
   "dropdown-menu": {
     "helm": {
       "HlmDropdownMenu": {
