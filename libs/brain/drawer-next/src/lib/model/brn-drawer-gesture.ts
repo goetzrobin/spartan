@@ -15,10 +15,12 @@ export interface BrnDrawerSample {
 	readonly time: BrnMs;
 }
 
+export type BrnDrawerTrackKind = 'moving' | 'stationary';
+
 export interface BrnDrawerTrack {
+	readonly kind: BrnDrawerTrackKind;
 	readonly last: BrnDrawerSample;
 	readonly velocity: BrnDrawerVelocity;
-	readonly stationary: boolean;
 }
 
 export interface BrnDrawerReleaseMotion {
@@ -77,29 +79,29 @@ export function brnDrawerAttribute(direction: BrnActivationDirection, x: number,
 	return along >= BRN_DRAWER_AXIS_LOCK_SLOP ? 'drawer-axis' : 'unattributed';
 }
 
-function isStationary(from: BrnDrawerPoint, to: BrnDrawerPoint): boolean {
-	return (
-		Math.abs(to.x - from.x) < BRN_DRAWER_MIN_VELOCITY_SAMPLE_DISTANCE &&
+function trackKind(from: BrnDrawerPoint, to: BrnDrawerPoint): BrnDrawerTrackKind {
+	return Math.abs(to.x - from.x) < BRN_DRAWER_MIN_VELOCITY_SAMPLE_DISTANCE &&
 		Math.abs(to.y - from.y) < BRN_DRAWER_MIN_VELOCITY_SAMPLE_DISTANCE
-	);
+		? 'stationary'
+		: 'moving';
 }
 
 export function brnDrawerStartTrack(sample: BrnDrawerSample): BrnDrawerTrack {
-	return { last: sample, velocity: STILL, stationary: false };
+	return { kind: 'moving', last: sample, velocity: STILL };
 }
 
 export function brnDrawerRecordSample(track: BrnDrawerTrack, sample: BrnDrawerSample): BrnDrawerTrack {
 	if (sample.time <= track.last.time) {
 		return { ...track, last: sample };
 	}
-	const stationary = isStationary(track.last.offset, sample.offset);
-	if (stationary && !track.stationary) {
-		return { ...track, stationary };
+	const kind = trackKind(track.last.offset, sample.offset);
+	if (kind === 'stationary' && track.kind === 'moving') {
+		return { ...track, kind };
 	}
 	const duration = Math.max(sample.time - track.last.time, BRN_DRAWER_MIN_RELEASE_VELOCITY_DURATION);
 	return {
+		kind,
 		last: sample,
-		stationary,
 		velocity: {
 			x: (sample.offset.x - track.last.offset.x) / duration,
 			y: (sample.offset.y - track.last.offset.y) / duration,

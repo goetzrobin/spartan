@@ -92,6 +92,7 @@ export type BrnPopoverChangeReason =
 	| 'outside-press'
 	| 'escape-key'
 	| 'close-press'
+	| 'swipe'
 	| 'focus-out'
 	| 'imperative-action'
 	| 'disabled'
@@ -195,6 +196,7 @@ export type BrnPopoverEvent =
 	| { type: 'outside-press'; pressed: BrnPressedControl }
 	| { type: 'escape-key' }
 	| { type: 'close-press' }
+	| { type: 'swipe-dismiss' }
 	| { type: 'focus-out' }
 	| { type: 'focus-guard'; guard: BrnFocusGuard }
 	| { type: 'scroll' }
@@ -245,6 +247,7 @@ export type BrnPopoverOutsideEvent = Extract<
 		type:
 			| 'trigger-press'
 			| 'close-press'
+			| 'swipe-dismiss'
 			| 'item-press'
 			| 'parent-item-press'
 			| 'anchor-pressed'
