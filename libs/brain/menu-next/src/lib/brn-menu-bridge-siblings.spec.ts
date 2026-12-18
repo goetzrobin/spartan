@@ -130,6 +130,17 @@ describe('BrnSubmenu bridge over sibling submenu triggers', () => {
 		expect(find('submenu-a')).toBeNull();
 	});
 
+	it('opens the sibling submenu trigger normally once the corridor is abandoned [ngmenu-75]', async () => {
+		await openSubmenuA();
+		const b = get('trigger-b').getBoundingClientRect();
+
+		await moveTo({ x: b.left, y: b.bottom + 400 });
+		await until(fixture, () => expect(find('submenu-a')).toBeNull());
+
+		await moveTo({ x: b.left + 10, y: b.top + 16 });
+		await until(fixture, () => expect(find('submenu-b')).not.toBeNull());
+	});
+
 	it('keeps the open submenu trigger hit-testable inside the parent menu [ngmenu-76]', async () => {
 		const triggerA = await openSubmenuA();
 		const a = triggerA.getBoundingClientRect();

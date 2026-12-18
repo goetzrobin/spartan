@@ -4,6 +4,8 @@ import { TIMER_FUNCTIONS } from './overlay-no-raw-timers';
 // NOTE: The rule will be available in ESLint configs as "@nx/workspace-overlay-pure-model"
 export const RULE_NAME = 'overlay-pure-model';
 
+export const PURE_ENTRY_POINT = '@spartan-ng/brain/core/pure';
+
 const AMBIENT_GLOBALS = [
 	'document',
 	'window',
@@ -83,14 +85,14 @@ export const rule = ESLintUtils.RuleCreator(() => __filename)({
 		type: 'problem',
 		docs: {
 			description:
-				'Keep model files pure: no Angular, no DOM, no clocks, no timers, and no value imports from outside the model directory',
+				'Keep model files pure: no Angular, no DOM, no clocks, no timers, and no value imports from outside the model directory except from @spartan-ng/brain/core/pure',
 		},
 		schema: [],
 		messages: {
 			angularImport:
 				'A model imports "{{source}}". A model is plain data and pure functions, testable without Angular. Fix: remove the import of `{{source}}` and pass what the model needs in the event or the context.',
 			outsideImport:
-				'A model imports a value from "{{source}}". A model may only import values from its own model directory. Fix: move the value into the `model/` directory, or use `import type` for a type.',
+				'A model imports a value from "{{source}}". A model may only import values from its own model directory and from `@spartan-ng/brain/core/pure`. Fix: move the value into the `model/` directory or, when several models need it, into `libs/brain/core/pure`, or use `import type` for a type.',
 			ambient:
 				'A model reads "{{name}}". A pure model depends only on its inputs. Fix: pass `{{name}}` in the event or the context.',
 			clock:
@@ -121,7 +123,7 @@ export const rule = ESLintUtils.RuleCreator(() => __filename)({
 				context.report({ node, messageId: 'angularImport', data: { source } });
 				return;
 			}
-			const local = source.startsWith('./') && !source.slice(2).includes('/');
+			const local = (source.startsWith('./') && !source.slice(2).includes('/')) || source === PURE_ENTRY_POINT;
 			if (!local && !typeOnly) context.report({ node, messageId: 'outsideImport', data: { source } });
 		}
 

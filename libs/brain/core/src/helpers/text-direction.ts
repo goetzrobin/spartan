@@ -1,6 +1,5 @@
 import { computed, InjectionToken, type Provider, type Signal } from '@angular/core';
-
-export type BrnTextDirection = 'ltr' | 'rtl';
+import type { BrnTextDirection } from '@spartan-ng/brain/core/pure';
 
 export const BRN_TEXT_DIRECTION = new InjectionToken<Signal<BrnTextDirection>>('BrnTextDirection');
 

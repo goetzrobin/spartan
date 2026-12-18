@@ -1,4 +1,5 @@
 import type { BrnPx, BrnTextDirection } from '@spartan-ng/brain/core';
+import { brnPx } from '@spartan-ng/brain/core/pure';
 import type { BrnCompositeOrientation } from './brn-composite-model';
 
 export interface BrnCompositeAxisMeasure {
@@ -23,24 +24,14 @@ export interface BrnCompositeScrollPosition {
 	readonly top: BrnPx;
 }
 
-function pixels(value: number): BrnPx {
-	if (!Number.isFinite(value))
-		throw new RangeError(
-			`BrnComposite: a scroll position must be a finite number, got ${value}. ` +
-				'A position that is not finite cannot be scrolled to. ' +
-				'Fix: measure the scroll position from a rendered element, such as `element.scrollTop`.',
-		);
-	return value as BrnPx;
-}
-
 export function brnCompositeAxisScroll(axis: BrnCompositeAxisMeasure, enabled: boolean, preferEnd: boolean): BrnPx {
 	if (!enabled || axis.clientSize >= axis.scrollSize) return axis.scroll;
 	const startEdge = axis.itemStart - axis.marginStart;
 	const endEdge = axis.itemStart + axis.itemSize + axis.marginEnd;
 	const overflowsStart = startEdge < axis.scroll + axis.paddingStart;
 	const overflowsEnd = endEdge > axis.scroll + axis.clientSize - axis.paddingEnd;
-	if (overflowsEnd && (preferEnd || !overflowsStart)) return pixels(endEdge - axis.clientSize + axis.paddingEnd);
-	return overflowsStart ? pixels(startEdge - axis.paddingStart) : axis.scroll;
+	if (overflowsEnd && (preferEnd || !overflowsStart)) return brnPx(endEdge - axis.clientSize + axis.paddingEnd);
+	return overflowsStart ? brnPx(startEdge - axis.paddingStart) : axis.scroll;
 }
 
 export function brnCompositeScrollPosition(

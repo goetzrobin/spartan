@@ -93,4 +93,44 @@ describe('BrnSubmenu corridor', () => {
 
 		expect(find('submenu')).not.toBeNull();
 	});
+
+	it('closes once the pointer parks on the panel well clear of its rows [ngmenu-92]', async () => {
+		const trigger = await leaveDownward();
+		const row = get('item-1').getBoundingClientRect();
+
+		await moveTo({ x: trigger.left + 140, y: row.bottom + 38 });
+
+		await until(fixture, () => expect(find('submenu')).toBeNull());
+		expect(find('root-menu')).not.toBeNull();
+	});
+
+	it('closes the submenu via the idle fallback when the pointer leaves and stops [ngmenu-86]', async () => {
+		const trigger = await openSubmenu();
+		const gap = { x: trigger.right + 2, y: trigger.top + trigger.height / 2 };
+		const under = document.elementFromPoint(gap.x, gap.y);
+		expect(get('root-menu').contains(under)).toBe(false);
+		expect(get('submenu').contains(under)).toBe(false);
+
+		await moveTo(gap);
+		await settle(fixture);
+		expect(find('submenu')).not.toBeNull();
+
+		await until(fixture, () => expect(find('submenu')).toBeNull());
+		expect(find('root-menu')).not.toBeNull();
+	});
+
+	it('closes the submenu on the next hover cycle after being closed with the pointer inside it [ngmenu-87]', async () => {
+		await openSubmenu();
+		await userEvent.hover(get('submenu-item-1'));
+		await settle(fixture, BRN_SAFE_POLYGON_REST_MS * 2);
+		expect(find('submenu')).not.toBeNull();
+
+		await userEvent.hover(get('item-1'));
+		await until(fixture, () => expect(find('submenu')).toBeNull());
+
+		const trigger = await openSubmenu();
+		await moveTo({ x: trigger.right + 2, y: trigger.top + trigger.height / 2 });
+
+		await until(fixture, () => expect(find('submenu')).toBeNull());
+	});
 });

@@ -1,3 +1,5 @@
+import type { BrnPx } from '@spartan-ng/brain/core';
+
 export interface BrnPoint {
 	readonly x: number;
 	readonly y: number;
@@ -65,6 +67,11 @@ export function brnSafePolygon(
 			];
 		}
 	}
+}
+
+export function brnPointNearBox(point: BrnPoint, box: BrnBox, reach: BrnPx): boolean {
+	const insideX = point.x >= box.left - reach && point.x <= box.right + reach;
+	return insideX && point.y >= box.top - reach && point.y <= box.bottom + reach;
 }
 
 export function brnPointInPolygon(point: BrnPoint, polygon: readonly BrnPoint[]): boolean {

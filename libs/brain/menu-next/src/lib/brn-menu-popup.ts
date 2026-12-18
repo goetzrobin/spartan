@@ -33,7 +33,9 @@ import { brnIsTypeaheadKey } from './model/brn-menu-typeahead';
 		'[attr.data-nested]': '_menu.parent === null ? null : ""',
 		'[attr.data-instant]': '_instant()',
 		'(keydown)': 'onKeyDown($event)',
-		'(pointerleave)': 'onPointerLeave()',
+		'(pointerenter)': 'onPointerEnter($event)',
+		'(pointermove)': 'onPointerMove($event)',
+		'(pointerleave)': 'onPointerLeave($event)',
 	},
 })
 export class BrnMenuPopup implements OnDestroy {
@@ -41,6 +43,7 @@ export class BrnMenuPopup implements OnDestroy {
 	public readonly positionerClass = input<string>(injectBrnPopoverPositionerClass());
 
 	protected readonly _menu = inject(BrnMenuStore);
+	private readonly _parent = inject(BRN_MENU_PARENT);
 	protected readonly _popover = inject(BrnPopover);
 	private readonly _relay = inject(BRN_MENU_KEY_RELAY, { optional: true });
 	private readonly _element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
@@ -71,8 +74,26 @@ export class BrnMenuPopup implements OnDestroy {
 		this._menu.send({ type: 'popup-unmounted' });
 	}
 
-	protected onPointerLeave(): void {
+	protected onPointerEnter(event: PointerEvent): void {
+		if (event.pointerType === 'touch') return;
+		if (this._parent === null) this._popover.hover.popupEntered();
+		else this._parent.send({ type: 'submenu-pointer-entered' });
+	}
+
+	protected onPointerMove(event: PointerEvent): void {
+		if (event.pointerType === 'touch' || !this._menu.graceActive()) return;
+		if (this._menu.itemAt(event.target) !== null) return;
+		this._menu.send({
+			type: 'popup-pointer-moved',
+			point: { x: event.clientX, y: event.clientY },
+			rows: this._menu.items().map((item) => item.element.getBoundingClientRect()),
+		});
+	}
+
+	protected onPointerLeave(event: PointerEvent): void {
 		this._menu.send({ type: 'popup-pointer-left' });
+		if (this._parent !== null || event.pointerType === 'touch') return;
+		this._popover.hover.popupLeft(this._popover.parts.triggerElement(this._popover.hover.owner()), event);
 	}
 
 	protected onKeyDown(event: KeyboardEvent): void {
