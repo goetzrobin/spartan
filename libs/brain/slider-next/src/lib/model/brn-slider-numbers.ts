@@ -3,7 +3,7 @@ export type BrnSliderNumericValue = number | readonly number[];
 const FIXED_DIGITS = 12;
 
 export function brnSliderClamp(value: number, min: number, max: number): number {
-	return Math.min(Math.max(value, min), max);
+	return Math.max(min, Math.min(value, max));
 }
 
 export function brnSliderFixed(value: number): number {

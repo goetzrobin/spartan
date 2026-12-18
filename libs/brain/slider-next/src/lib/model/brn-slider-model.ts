@@ -19,10 +19,8 @@ export type BrnSliderGesture =
 			readonly grabOffset: BrnPx | null;
 			readonly insetSize: BrnPx | null;
 			readonly pressedValues: readonly number[];
-			readonly moves: number;
 			readonly applied: BrnSliderNumericValue | null;
 			readonly reason: BrnSliderChangeOrigin;
-			readonly dragging: boolean;
 	  };
 
 export type BrnSliderState =

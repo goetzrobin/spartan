@@ -107,7 +107,7 @@ export function brnSliderIndicatorStyle(layout: BrnSliderLayout): BrnSliderStyle
 }
 
 export function brnSliderDragging(gesture: BrnSliderGesture): boolean {
-	return gesture.kind === 'pressed' && gesture.dragging;
+	return gesture.kind === 'pressed';
 }
 
 export function brnSliderDefaultValueText(
