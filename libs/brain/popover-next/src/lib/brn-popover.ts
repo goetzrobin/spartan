@@ -16,7 +16,7 @@ import {
 	signal,
 } from '@angular/core';
 import { brnOptionalBoolean } from '@spartan-ng/brain/core';
-import { brnSourcedAnchor } from './brn-popover-anchor-source';
+import { brnSourcedAnchor, brnWithAnchorElement } from './brn-popover-anchor-source';
 import { BrnPopoverAnimations } from './brn-popover-animations';
 import type { BrnFinalFocus, BrnPopoverApi, BrnPopoverChangeDetails } from './brn-popover-api';
 import { BrnPopoverBehaviors, brnCheckPopoverInputs, brnStepDecided } from './brn-popover-behavior';
@@ -156,10 +156,7 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 		size: this.parts.size,
 		triggerElement: (trigger) => this.parts.triggerElement(trigger),
 		activeTrigger: () => brnPopoverActiveTrigger(this._state()),
-		triggerElements: () => {
-			const anchor = this.anchor();
-			return anchor instanceof HTMLElement ? [...this.parts.triggerElements(), anchor] : this.parts.triggerElements();
-		},
+		triggerElements: () => brnWithAnchorElement(this.parts.triggerElements(), this.anchor()),
 		cutout: () => this.parts.cutout(),
 		finalFocus: () => this.finalFocus(),
 		initialFocus: () => this.behavior.initialFocus(),
