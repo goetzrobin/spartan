@@ -33,7 +33,6 @@ export type BrnMenuState<Item> =
 			readonly kind: 'browsing';
 			readonly typeahead: BrnTypeaheadState;
 			readonly grace: BrnMenuGrace<Item>;
-			readonly restedOn: Item | null;
 	  } & BrnMenuBase<Item>)
 	| { readonly kind: 'destroyed' };
 
@@ -57,9 +56,16 @@ export type BrnMenuEvent<Item> =
 	| { readonly type: 'item-focused'; readonly item: Item }
 	| { readonly type: 'item-blurred'; readonly item: Item }
 	| { readonly type: 'pointer-left-item'; readonly item: Item; readonly toItem: boolean; readonly submenuOpen: boolean }
-	| { readonly type: 'grace-started'; readonly exit: BrnPoint; readonly from: BrnBox; readonly to: BrnBox | null }
+	| {
+			readonly type: 'trigger-pointer-left';
+			readonly exit: BrnPoint;
+			readonly from: BrnBox;
+			readonly to: BrnBox | null;
+	  }
+	| { readonly type: 'pointer-entered'; readonly point: BrnPoint; readonly item: Item | null }
 	| { readonly type: 'pointer-moved'; readonly point: BrnPoint; readonly item: Item | null }
-	| { readonly type: 'grace-ended' }
+	| { readonly type: 'popup-pointer-left' }
+	| { readonly type: 'popup-unmounted' }
 	| { readonly type: 'rest-elapsed'; readonly item: Item | null; readonly hovered: boolean }
 	| { readonly type: 'closed' }
 	| { readonly type: 'destroyed' };
@@ -70,6 +76,8 @@ export type BrnMenuFocusScroll = 'browser' | 'reveal' | 'none';
 
 export type BrnMenuCommand<Item> =
 	| { readonly type: 'focus-item'; readonly item: Item; readonly scroll: BrnMenuFocusScroll }
+	| { readonly type: 'item-rested'; readonly item: Item }
+	| { readonly type: 'items-unhighlighted'; readonly items: readonly Item[] }
 	| { readonly type: 'focus-popup' }
 	| { readonly type: 'await-render' }
 	| { readonly type: 'start-timer'; readonly timer: 'grace-rest'; readonly ms: BrnMs; readonly item: Item | null }
@@ -108,7 +116,6 @@ export function brnMenuBrowsing<Item>(base: BrnMenuBase<Item>): BrnMenuBrowsing<
 		highlightedBy: base.highlightedBy,
 		typeahead: BRN_TYPEAHEAD_IDLE,
 		grace: { kind: 'none' },
-		restedOn: null,
 	};
 }
 
@@ -134,10 +141,6 @@ export function brnMenuPending<Item>(state: BrnMenuState<Item>): BrnMenuPending 
 
 export function brnMenuGraceActive<Item>(state: BrnMenuState<Item>): boolean {
 	return state.kind === 'browsing' && state.grace.kind !== 'none';
-}
-
-export function brnMenuRestedOn<Item>(state: BrnMenuState<Item>): Item | null {
-	return state.kind === 'browsing' ? state.restedOn : null;
 }
 
 export function brnMenuIsTyping<Item>(state: BrnMenuState<Item>, at: number): boolean {

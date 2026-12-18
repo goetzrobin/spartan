@@ -52,7 +52,10 @@ const browsing: TestEvent[] = [
 	rendered,
 	{ type: 'item-focused', item: 'c' },
 ];
-const armed: TestEvent[] = [...browsing, { type: 'grace-started', exit: EXIT, from: TRIGGER_BOX, to: SUBMENU_BOX }];
+const armed: TestEvent[] = [
+	...browsing,
+	{ type: 'trigger-pointer-left', exit: EXIT, from: TRIGGER_BOX, to: SUBMENU_BOX },
+];
 const resting: TestEvent[] = [...armed, { type: 'pointer-moved', point: INSIDE, item: 'a' }];
 
 export const starts = {
@@ -68,11 +71,6 @@ export const starts = {
 	'browsing/none': after(...browsing),
 	'browsing/armed': after(...armed),
 	'browsing/resting': after(...resting),
-	'browsing/none/rested': after(
-		...resting,
-		{ type: 'rest-elapsed', item: 'a', hovered: true },
-		{ type: 'item-focused', item: 'a' },
-	),
 	destroyed: after(...registered, { type: 'destroyed' }),
 } as const satisfies Record<string, TestState>;
 
@@ -110,11 +108,14 @@ export const columns = {
 	'pointer-left-item': sent({ type: 'pointer-left-item', item: 'c', toItem: false, submenuOpen: false }),
 	'pointer-left-item/to-item': sent({ type: 'pointer-left-item', item: 'c', toItem: true, submenuOpen: false }),
 	'pointer-left-item/submenu-open': sent({ type: 'pointer-left-item', item: 'c', toItem: false, submenuOpen: true }),
-	'grace-started': sent({ type: 'grace-started', exit: EXIT, from: TRIGGER_BOX, to: SUBMENU_BOX }),
-	'grace-started/no-popup': sent({ type: 'grace-started', exit: EXIT, from: TRIGGER_BOX, to: null }),
+	'trigger-pointer-left': sent({ type: 'trigger-pointer-left', exit: EXIT, from: TRIGGER_BOX, to: SUBMENU_BOX }),
+	'trigger-pointer-left/no-popup': sent({ type: 'trigger-pointer-left', exit: EXIT, from: TRIGGER_BOX, to: null }),
+	'pointer-entered': sent({ type: 'pointer-entered', point: INSIDE, item: 'b' }),
+	'pointer-entered/outside': sent({ type: 'pointer-entered', point: OUTSIDE, item: 'b' }),
 	'pointer-moved': sent({ type: 'pointer-moved', point: INSIDE, item: 'b' }),
 	'pointer-moved/outside': sent({ type: 'pointer-moved', point: OUTSIDE, item: 'b' }),
-	'grace-ended': sent({ type: 'grace-ended' }),
+	'popup-pointer-left': sent({ type: 'popup-pointer-left' }),
+	'popup-unmounted': sent({ type: 'popup-unmounted' }),
 	'rest-elapsed': sent({ type: 'rest-elapsed', item: 'a', hovered: true }),
 	'rest-elapsed/not-hovered': sent({ type: 'rest-elapsed', item: 'a', hovered: false }),
 	'rest-elapsed/other-item': sent({ type: 'rest-elapsed', item: 'b', hovered: true }),
@@ -135,7 +136,7 @@ export function rowOf(state: TestState): string {
 			return `opening/${state.pending}${highlighted}`;
 		}
 		case 'browsing': {
-			return `browsing/${state.grace.kind}${state.restedOn === null ? '' : '/rested'}`;
+			return `browsing/${state.grace.kind}`;
 		}
 	}
 }
@@ -150,6 +151,12 @@ function label(command: BrnMenuCommand<Item>): string {
 		}
 		case 'cancel-timer': {
 			return `cancel-timer(${command.timer})`;
+		}
+		case 'item-rested': {
+			return `item-rested(${command.item})`;
+		}
+		case 'items-unhighlighted': {
+			return `items-unhighlighted(${command.items.join('')})`;
 		}
 		case 'focus-popup':
 		case 'await-render': {
