@@ -131,7 +131,8 @@ export class BrnSubmenuTrigger implements OnChanges, OnInit, OnDestroy {
 
 	public pointerGone(): void {
 		const trigger = this._cell.id();
-		if (trigger !== null) this._popover.hover.triggerLeftNow(trigger, 'close-delay');
+		if (trigger === null) return;
+		this._popover.send({ type: 'trigger-abandoned', trigger, closeDelay: this.closeDelay() });
 	}
 
 	private _inSubmenu(node: EventTarget | null): boolean {
