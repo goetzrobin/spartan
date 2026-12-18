@@ -19,6 +19,7 @@ import { brnPopoverAnchorTrigger } from './model/brn-popover-derived';
 import type { BrnPopoverState, BrnTriggerId } from './model/brn-popover-model';
 import {
 	type BrnFloatMethod,
+	type BrnFloatRootBoundary,
 	type BrnFloatSettings,
 	brnApplyFloat,
 	brnFloatIsRtl,
@@ -47,6 +48,8 @@ export interface BrnPopoverSurface {
 export const BRN_POPOVER_SURFACE = new InjectionToken<BrnPopoverSurface>('BrnPopoverSurface');
 
 export const BRN_POPOVER_ADAPTIVE_ORIGIN = new InjectionToken<boolean>('BrnPopoverAdaptiveOrigin');
+
+export const BRN_POPOVER_ROOT_BOUNDARY = new InjectionToken<BrnFloatRootBoundary>('BrnPopoverRootBoundary');
 
 export type BrnPopoverModal = boolean | 'trap-focus';
 
@@ -81,6 +84,7 @@ export class BrnPopoverPositioning {
 	private readonly _browser: boolean;
 	private readonly _zone: NgZone;
 	private readonly _surface: boolean;
+	private readonly _rootBoundary: BrnFloatRootBoundary;
 
 	public readonly placement: Signal<BrnPlacement | null> = this._placement.asReadonly();
 
@@ -96,6 +100,7 @@ export class BrnPopoverPositioning {
 		this._browser = isPlatformBrowser(injector.get(PLATFORM_ID));
 		this._zone = injector.get(NgZone);
 		this._surface = injector.get(BRN_POPOVER_SURFACE, null, { self: true }) !== null;
+		this._rootBoundary = injector.get(BRN_POPOVER_ROOT_BOUNDARY, null, { self: true }) ?? 'viewport';
 		afterRenderEffect(
 			{
 				write: (onCleanup) => {
@@ -187,7 +192,7 @@ export class BrnPopoverPositioning {
 			void computePosition(placed, positioner, {
 				strategy: 'fixed',
 				placement: brnFloatPlacement(options),
-				middleware: brnFloatMiddleware(options, arrow, method),
+				middleware: brnFloatMiddleware(options, arrow, method, this._rootBoundary),
 				platform: brnFloatPlatform(reference),
 			}).then((result) => {
 				if (!active()) return;
