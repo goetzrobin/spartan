@@ -19,14 +19,13 @@ export function brnToastRemaining(timer: BrnToastTimer, at: BrnMs): BrnMs {
 		case 'stopped': {
 			return timer.remaining;
 		}
+		case 'expired-while-stopped': {
+			return brnToastMs(0);
+		}
 		case 'running': {
 			return brnToastMs(Math.max(timer.remaining - (at - timer.startedAt), 0));
 		}
 	}
-}
-
-export function brnToastStartedRemaining(timer: Extract<BrnToastTimer, { readonly kind: 'stopped' }>): BrnMs {
-	return timer.remaining > 0 ? timer.remaining : timer.delay;
 }
 
 function replaceEntry<Data>(draft: BrnToastDraft<Data>, entry: BrnToastEntry<Data>): BrnToastLive<Data> {
@@ -78,17 +77,30 @@ function startWith<Data>(
 
 function stopEntry<Data>(draft: BrnToastDraft<Data>, entry: BrnToastEntry<Data>, at: BrnMs): BrnToastDraft<Data> {
 	if (entry.timer.kind !== 'running') return draft;
-	const stopped = brnToastWithTimer(draft, entry, {
-		kind: 'stopped',
-		delay: entry.timer.delay,
-		remaining: brnToastRemaining(entry.timer, at),
-	});
+	const remaining = brnToastRemaining(entry.timer, at);
+	const stopped = brnToastWithTimer(
+		draft,
+		entry,
+		remaining > 0
+			? { kind: 'stopped', delay: entry.timer.delay, remaining }
+			: { kind: 'expired-while-stopped', delay: entry.timer.delay },
+	);
 	return { live: stopped.live, commands: [...stopped.commands, { type: 'cancel-timer', token: entry.timer.token }] };
 }
 
 function resumeEntry<Data>(draft: BrnToastDraft<Data>, entry: BrnToastEntry<Data>, at: BrnMs): BrnToastDraft<Data> {
-	if (entry.timer.kind !== 'stopped') return draft;
-	return startWith(draft, entry, entry.timer.delay, brnToastStartedRemaining(entry.timer), at);
+	switch (entry.timer.kind) {
+		case 'none':
+		case 'running': {
+			return draft;
+		}
+		case 'stopped': {
+			return startWith(draft, entry, entry.timer.delay, entry.timer.remaining, at);
+		}
+		case 'expired-while-stopped': {
+			return startWith(draft, entry, entry.timer.delay, entry.timer.delay, at);
+		}
+	}
 }
 
 export function brnToastFollowPause<Data>(

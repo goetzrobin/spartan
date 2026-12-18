@@ -626,11 +626,11 @@ toast-next has no 1.x: the 1.x toast is the sonner port, whose 1.x tests stay in
 ### toastTimer
 
 1. `ngtoast-87` **should call callback after duration** (model)
-   Candidate for react-only or not applicable, for the owner to decide. The sonner inventory had: not applicable. The ng-primitives timer helper; ours has no timer of its own. Its behaviour is in `ngtoast-82` to `ngtoast-86`.
+   Ported to the toast timer of the model (`brn-toast-timer-rules.spec.ts`); the sonner inventory had marked it not applicable.
 2. `ngtoast-88` **should not call callback before duration** (model)
-   Candidate for react-only or not applicable, for the owner to decide. The sonner inventory had: not applicable. As `ngtoast-87`.
+   Ported to the toast timer of the model (`brn-toast-timer-rules.spec.ts`); the sonner inventory had marked it not applicable.
 3. `ngtoast-89` **should pause and resume timer** (model)
-   Candidate for react-only or not applicable, for the owner to decide. The sonner inventory had: not applicable. As `ngtoast-87`.
+   Ported to the toast timer of the model (`brn-toast-timer-rules.spec.ts`); the sonner inventory had marked it not applicable.
 4. `ngtoast-90` **should stop and reset timer** (model)
    Candidate for react-only or not applicable, for the owner to decide. The sonner inventory had: not applicable. As `ngtoast-87`.
 5. `ngtoast-91` **should not start if already running** (model)
@@ -638,21 +638,21 @@ toast-next has no 1.x: the 1.x toast is the sonner port, whose 1.x tests stay in
 6. `ngtoast-92` **should not pause if not running** (model)
    Candidate for react-only or not applicable, for the owner to decide. The sonner inventory had: not applicable. As `ngtoast-87`.
 7. `ngtoast-93` **should handle multiple pause/resume cycles** (model)
-   Candidate for react-only or not applicable, for the owner to decide. The sonner inventory had: not applicable. As `ngtoast-87`.
+   Ported to the toast timer of the model (`brn-toast-timer-rules.spec.ts`); the sonner inventory had marked it not applicable.
 8. `ngtoast-94` **should report the time remaining, frozen while paused** (model)
-   Candidate for react-only or not applicable, for the owner to decide. The sonner inventory had: not applicable. As `ngtoast-87`.
+   Ported to the toast timer of the model (`brn-toast-timer-rules.spec.ts`); the sonner inventory had marked it not applicable.
 9. `ngtoast-95` **should not report negative time when paused after the deadline** (model)
-   Candidate for react-only or not applicable, for the owner to decide. The sonner inventory had: not applicable. As `ngtoast-87`.
+   Ported to the toast timer of the model (`brn-toast-timer-rules.spec.ts`); the sonner inventory had marked it not applicable.
 10. `ngtoast-96` **should not call callback when persistent** (model)
-    Candidate for react-only or not applicable, for the owner to decide. The sonner inventory had: not applicable. As `ngtoast-87`.
+    Ported to the toast timer of the model (`brn-toast-timer-rules.spec.ts`); the sonner inventory had marked it not applicable.
 11. `ngtoast-97` **should remain inert across pause/start cycles when persistent** (model)
-    Candidate for react-only or not applicable, for the owner to decide. The sonner inventory had: not applicable. As `ngtoast-87`.
+    Ported to the toast timer of the model (`brn-toast-timer-rules.spec.ts`); the sonner inventory had marked it not applicable.
 12. `ngtoast-98` **should not call callback after stop when persistent** (model)
     Candidate for react-only or not applicable, for the owner to decide. The sonner inventory had: not applicable. As `ngtoast-87`.
 13. `ngtoast-99` **should run the new duration in full after reset** (model)
-    Candidate for react-only or not applicable, for the owner to decide. The sonner inventory had: not applicable. As `ngtoast-87`.
+    Ported to the toast timer of the model (`brn-toast-timer-rules.spec.ts`); the sonner inventory had marked it not applicable.
 14. `ngtoast-100` **should become inert after a reset to persistent, and run again after a reset back** (model)
-    Candidate for react-only or not applicable, for the owner to decide. The sonner inventory had: not applicable. As `ngtoast-87`.
+    Ported to the toast timer of the model (`brn-toast-timer-rules.spec.ts`); the sonner inventory had marked it not applicable.
 
 ## toast-update.test.ts
 

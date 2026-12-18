@@ -19,6 +19,9 @@ export const rows = {
 	empty: () => seed([]),
 	running: () => seed([added]),
 	paused: () => seed([added, { type: 'viewport-pointer-entered', at: brnMs(400) }]),
+	open: () => seed([added, { type: 'enter-finished', id: 'a' }]),
+	blurred: () => seed([added, { type: 'window-blurred', at: brnMs(300) }]),
+	expired: () => seed([added, { type: 'window-blurred', at: brnMs(9000) }]),
 	ending: () => seed([added, { type: 'toast-closed', id: 'a', at: brnMs(500) }]),
 	destroyed: () => seed([added, { type: 'destroyed' }]),
 } satisfies Record<string, () => BrnToastState<unknown>>;
@@ -56,6 +59,8 @@ function timerOf(timer: BrnToastTimer): string {
 			return `run#${timer.token}:${timer.remaining}`;
 		case 'stopped':
 			return `stop:${timer.remaining}`;
+		case 'expired-while-stopped':
+			return `expired:${timer.delay}`;
 	}
 }
 

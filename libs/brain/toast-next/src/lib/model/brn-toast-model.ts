@@ -26,7 +26,8 @@ export type BrnToastTimer =
 			readonly remaining: BrnMs;
 			readonly startedAt: BrnMs;
 	  }
-	| { readonly kind: 'stopped'; readonly delay: BrnMs; readonly remaining: BrnMs };
+	| { readonly kind: 'stopped'; readonly delay: BrnMs; readonly remaining: BrnMs }
+	| { readonly kind: 'expired-while-stopped'; readonly delay: BrnMs };
 
 export type BrnToastPhase = 'open' | BrnTransitionPhase;
 
