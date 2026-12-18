@@ -19,6 +19,7 @@ export class BrnToastAction {
 	host: {
 		type: 'button',
 		'[attr.data-type]': '_root.type()',
+		'[attr.aria-hidden]': '_root.expanded() ? null : "true"',
 		'(click)': '_root.close()',
 	},
 })
