@@ -27,8 +27,8 @@ A family (`describe.for`, `it.each`) is one line.
 
 1. `menu-1` **returns focus on Escape after a controlled root ignores a Shift+Tab close** (browser; covered)
    brn-menu-root-a-focus.spec.ts: "returns focus on Escape after a controlled root ignores a Shift+Tab close".
-2. `menu-2` **keeps focus in the menu when a Shift+Tab close is canceled** (browser; gap)
-   Missing: no menu test for this yet.
+2. `menu-2` **keeps focus in the menu when a Shift+Tab close is canceled** (browser; covered)
+   brn-menu-root-a-focus.spec.ts: "keeps focus in the menu when a Shift+Tab close is canceled".
 
 ### hover opening
 
