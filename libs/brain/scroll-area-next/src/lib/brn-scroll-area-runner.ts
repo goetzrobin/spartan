@@ -61,10 +61,8 @@ export function brnRunScrollAreaCommand(command: BrnScrollAreaEffect, target: Br
 			return;
 		}
 		case 'probe-hover': {
-			rendered(target, () => {
-				const viewport = command.viewport;
-				target.send({ type: 'hover-probed', viewport, hovering: viewport.matches(':hover') });
-			});
+			const viewport = command.viewport;
+			target.send({ type: 'hover-probed', viewport, hovering: viewport.matches(':hover') });
 			return;
 		}
 		case 'await-animations': {

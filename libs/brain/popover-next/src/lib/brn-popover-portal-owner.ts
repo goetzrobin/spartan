@@ -1,6 +1,6 @@
 import { InjectionToken, type Provider } from '@angular/core';
 
-export type BrnPortalOwnerRole = 'none' | 'group';
+export type BrnPortalOwnerRole = 'none' | 'plain' | 'group';
 
 export const BRN_POPOVER_PORTAL_OWNER = new InjectionToken<BrnPortalOwnerRole>('BrnPopoverPortalOwner', {
 	factory: () => 'none',
@@ -24,16 +24,28 @@ export function brnPlacePortalOwner(
 		case 'none': {
 			return null;
 		}
+		case 'plain': {
+			return brnInsertOwner(anchor, portal, portalId, null);
+		}
 		case 'group': {
-			const parent = anchor.parentNode;
-			if (parent === null || anchor.ownerDocument === null) return null;
-			portal.id = portalId();
-			const owner = anchor.ownerDocument.createElement('span');
-			owner.setAttribute('role', role);
-			owner.setAttribute('aria-owns', portal.id);
-			owner.setAttribute('style', BRN_OWNER_HIDDEN);
-			parent.insertBefore(owner, anchor.nextSibling);
-			return owner;
+			return brnInsertOwner(anchor, portal, portalId, role);
 		}
 	}
+}
+
+function brnInsertOwner(
+	anchor: Node,
+	portal: HTMLElement,
+	portalId: () => string,
+	role: string | null,
+): HTMLElement | null {
+	const parent = anchor.parentNode;
+	if (parent === null || anchor.ownerDocument === null) return null;
+	portal.id = portalId();
+	const owner = anchor.ownerDocument.createElement('span');
+	if (role !== null) owner.setAttribute('role', role);
+	owner.setAttribute('aria-owns', portal.id);
+	owner.setAttribute('style', BRN_OWNER_HIDDEN);
+	parent.insertBefore(owner, anchor.nextSibling);
+	return owner;
 }
