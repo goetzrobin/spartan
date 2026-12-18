@@ -75,7 +75,7 @@ export class BrnSelectItem implements BrnSelectItemRef, OnInit, OnChanges, After
 	}
 
 	public disabled(): boolean {
-		return this._disabled();
+		return this.disabledInput();
 	}
 
 	ngOnInit(): void {
@@ -83,11 +83,11 @@ export class BrnSelectItem implements BrnSelectItemRef, OnInit, OnChanges, After
 	}
 
 	ngOnChanges(): void {
-		this._select.itemsChanged();
+		this._select.itemChanged(this);
 	}
 
 	ngAfterContentInit(): void {
-		this._select.itemsChanged();
+		this._select.itemChanged(this);
 	}
 
 	ngOnDestroy(): void {

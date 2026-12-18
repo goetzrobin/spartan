@@ -80,8 +80,41 @@ export function after(state: State, events: readonly Event[], context: Partial<C
 	return events.reduce((current, event) => step(current, event, context).state, state);
 }
 
+function follows(key: Key, order: readonly Key[]): (other: Key) => boolean {
+	return (other) => {
+		const [mine, theirs] = [order.indexOf(key), order.indexOf(other)];
+		return mine === -1 || theirs === -1 ? other < key : theirs < mine;
+	};
+}
+
+function keysOf(entries: readonly BrnSelectEntry<Key, Value>[]): Key[] {
+	return entries.map((item) => item.key);
+}
+
+export function added(item: BrnSelectEntry<Key, Value>, order: readonly Key[] = []): Event {
+	return { type: 'item-added', entry: item, follows: follows(item.key, order) };
+}
+
+export function changed(item: BrnSelectEntry<Key, Value>, order: readonly Key[] = []): Event {
+	return { type: 'item-changed', entry: item, follows: follows(item.key, order) };
+}
+
+export function removed(key: Key): Event {
+	return { type: 'item-removed', key };
+}
+
+export function relisting(state: State, entries: readonly BrnSelectEntry<Key, Value>[]): Event[] {
+	const before = state.kind === 'destroyed' ? [] : keysOf(state.entries);
+	const order = keysOf(entries);
+	return [
+		...before.filter((key) => !order.includes(key)).map(removed),
+		...entries.filter((item) => !before.includes(item.key)).map((item) => added(item, order)),
+	];
+}
+
 export function listed(value: BrnSelectedValue<Value>, entries = ENTRIES): State {
-	return after(brnInitialSelectState<Key, Value>(value), [{ type: 'items-changed', entries }]);
+	const empty = brnInitialSelectState<Key, Value>(value);
+	return after(empty, relisting(empty, entries));
 }
 
 export function opened(value: BrnSelectedValue<Value>, context: Partial<Context> = {}): State {
@@ -131,8 +164,14 @@ function sent<Sending extends Event>(event: Sending, context: Partial<Context> =
 }
 
 export const columns = {
-	'items-changed': sent({ type: 'items-changed', entries: [...ENTRIES, entry('e', 'Elderberry')] }),
-	'items-changed/orphaned': sent({ type: 'items-changed', entries: [entry('a', 'Apple'), entry('c', 'Cherry')] }),
+	'item-added': sent(added(entry('e', 'Elderberry'))),
+	'item-added/first': sent(added(entry('0', 'Zero'))),
+	'item-changed': sent(changed(entry('c', 'Cranberry'))),
+	'item-changed/disabled': sent(changed(entry('b', 'Banana', true))),
+	'item-changed/unknown': sent(changed(entry('e', 'Elderberry'))),
+	'item-removed': sent(removed('a')),
+	'item-removed/selected': sent(removed('b')),
+	'item-removed/unknown': sent(removed('e')),
 	'value-changed': sent({ type: 'value-changed', value: single('cherry') }),
 	'value-changed/cleared': sent({ type: 'value-changed', value: single(null) }),
 	'value-changed/multiple': sent({ type: 'value-changed', value: multiple('cherry') }),
@@ -200,7 +239,9 @@ export const columns = {
 	'alignment-refused': sent({ type: 'alignment-refused' }),
 	autofilled: sent({ type: 'autofilled', text: 'CHERRY', cause: 'change' }),
 	'autofilled/on-open': sent({ type: 'autofilled', text: 'CHERRY', cause: 'change' }, { itemsMounted: 'on-open' }),
-	'items-mounted': sent({ type: 'items-mounted' }),
+	'popup-mounted': sent({ type: 'popup-mounted' }),
+	'items-mounted-input': sent({ type: 'items-mounted-input' }),
+	'items-mounted-input/always': sent({ type: 'items-mounted-input' }, { itemsMounted: 'always' }),
 	'trigger-focused/on-open': sent({ type: 'trigger-focused' }, { itemsMounted: 'on-open' }),
 	'hidden-input-focused': sent({ type: 'hidden-input-focused' }),
 	destroyed: sent({ type: 'destroyed' }),
@@ -210,7 +251,9 @@ export type ColumnName = keyof typeof columns;
 export type SentType = (typeof columns)[ColumnName]['event']['type'];
 
 export const columnsByType = {
-	'items-changed': ['items-changed', 'items-changed/orphaned'],
+	'item-added': ['item-added', 'item-added/first'],
+	'item-changed': ['item-changed', 'item-changed/disabled', 'item-changed/unknown'],
+	'item-removed': ['item-removed', 'item-removed/selected', 'item-removed/unknown'],
 	'value-changed': ['value-changed', 'value-changed/cleared', 'value-changed/multiple'],
 	'mode-changed': ['mode-changed', 'mode-changed/same-kind'],
 	'popup-opened': ['popup-opened', 'popup-opened/touch'],
@@ -264,7 +307,8 @@ export const columnsByType = {
 	'popup-aligned': ['popup-aligned'],
 	'alignment-refused': ['alignment-refused'],
 	autofilled: ['autofilled', 'autofilled/on-open'],
-	'items-mounted': ['items-mounted'],
+	'popup-mounted': ['popup-mounted'],
+	'items-mounted-input': ['items-mounted-input', 'items-mounted-input/always'],
 	'hidden-input-focused': ['hidden-input-focused'],
 	destroyed: ['destroyed'],
 } satisfies { readonly [Type in Event['type']]: readonly ColumnName[] };
@@ -358,6 +402,9 @@ export function describeCommand(command: Command): string {
 		case 'scroll-list': {
 			return `scroll ${command.top}`;
 		}
+		case 'keep-items-mounted': {
+			return command.keep ? 'keep items mounted' : 'stop keeping items mounted';
+		}
 	}
 }
 
@@ -380,9 +427,6 @@ function describeRequest(request: Step['result']['request']): string | null {
 		}
 		case 'close': {
 			return 'closes';
-		}
-		case 'mount-items': {
-			return 'mounts items';
 		}
 		case 'open':
 		case 'tab-forward':

@@ -2,6 +2,7 @@ import { BRN_TYPEAHEAD_IDLE } from '@spartan-ng/brain/core/pure';
 import { describe, expect, it } from 'vitest';
 import {
 	after,
+	changed,
 	CONTEXT,
 	type Context,
 	describeCommands,
@@ -10,6 +11,7 @@ import {
 	listed,
 	multiple,
 	opened,
+	removed,
 	single,
 	type State,
 	step,
@@ -170,9 +172,9 @@ describe('utils/popups/interactions/useTypeahead.ts reset by event', () => {
 		expect(session(after(typing, [{ type: 'value-changed', value: single(null) }]))).toBe('c');
 	});
 
-	it('items-changed never ends the session, whatever the selection is', () => {
+	it('a change of the items never ends the session, whatever the selection is', () => {
 		const typing = after(listed(single(null)), [typed('c', 0)]);
-		expect(session(after(typing, [{ type: 'items-changed', entries: [entry('c', 'Cherry')] }]))).toBe('c');
+		expect(session(after(typing, [removed('a'), removed('b'), removed('d'), changed(entry('c', 'Cherry'))]))).toBe('c');
 	});
 });
 

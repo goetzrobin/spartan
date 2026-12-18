@@ -12,15 +12,17 @@ import {
 import { brnInitialSelectState } from './brn-select-model';
 import {
 	after,
+	changed,
 	CONTEXT,
 	type Context,
 	describeCommands,
 	describeResult,
-	ENTRIES,
+	entry,
 	type Event,
 	listed,
 	multiple,
 	opened,
+	removed,
 	single,
 	type State,
 	step,
@@ -108,14 +110,14 @@ describe('select/trigger/SelectTrigger.tsx onFocus', () => {
 
 	it('itemsMounted on-focus: the first trigger focus asks the engine to keep the items, later ones do not', () => {
 		const focused = step(closed, { type: 'trigger-focused' });
-		expect(focused.result.request).toBe('mount-items');
-		expect(step(focused.state, { type: 'trigger-focused' }).result.request).toBe('none');
+		expect(describeCommands(focused.commands)).toBe('keep items mounted');
+		expect(step(focused.state, { type: 'trigger-focused' }).commands).toEqual([]);
 	});
 
 	it('itemsMounted on-open: the items are mounted only while the popup is open or closing', () => {
 		const onOpen: Context = { ...CONTEXT, itemsMounted: 'on-open' };
 		const focused = step(closed, { type: 'trigger-focused' }, onOpen);
-		expect(focused.result.request).toBe('none');
+		expect(focused.commands).toEqual([]);
 		expect(brnSelectItemsMounted(focused.state, onOpen)).toBe(false);
 		expect(brnSelectItemsMounted(open, onOpen)).toBe(true);
 		expect(brnSelectKeepsItemsMounted(open, onOpen)).toBe(false);
@@ -127,7 +129,7 @@ describe('select/trigger/SelectTrigger.tsx onFocus', () => {
 		const always: Context = { ...CONTEXT, itemsMounted: 'always' };
 		expect(brnSelectItemsMounted(closed, always)).toBe(true);
 		expect(brnSelectKeepsItemsMounted(closed, always)).toBe(true);
-		expect(step(closed, { type: 'trigger-focused' }, always).result.request).toBe('none');
+		expect(step(closed, { type: 'trigger-focused' }, always).commands).toEqual([]);
 		expect(brnSelectKeepsItemsMounted({ kind: 'destroyed' }, always)).toBe(false);
 	});
 
@@ -141,7 +143,7 @@ describe('select/trigger/SelectTrigger.tsx onFocus', () => {
 
 describe('select/root/SelectRoot.tsx syncSelectedIndex while open', () => {
 	const cherry: Event = { type: 'value-changed', value: single('cherry') };
-	const relisted: Event = { type: 'items-changed', entries: ENTRIES };
+	const relisted: Event = changed(entry('a', 'Apple'));
 
 	it('gives the same selected index for the same events in any order', () => {
 		const one = after(open, [cherry, relisted, { type: 'trigger-focused' }]);
@@ -151,7 +153,7 @@ describe('select/root/SelectRoot.tsx syncSelectedIndex while open', () => {
 	});
 
 	it('elects the first selected item when the held item leaves the list', () => {
-		const left = after(open, [cherry, { type: 'items-changed', entries: ENTRIES.filter((item) => item.key !== 'b') }]);
+		const left = after(open, [cherry, removed('b')]);
 		expect(brnSelectSelectedIndex(left, CONTEXT)).toBe(1);
 	});
 

@@ -21,7 +21,7 @@ export type BrnSelectChangeReason = 'item-press' | 'none';
 export type BrnSelectItemsMounted = 'on-focus' | 'on-open' | 'always';
 export type BrnSelectScrollDirection = 'up' | 'down';
 export type BrnSelectTimer = 'selection-guard' | 'scroll-tick';
-export type BrnSelectRequest = 'none' | 'open' | 'close' | 'mount-items' | 'tab-forward' | 'tab-backward';
+export type BrnSelectRequest = 'none' | 'open' | 'close' | 'tab-forward' | 'tab-backward';
 
 export type BrnSelectKeyTarget<Key> =
 	{ readonly kind: 'trigger' } | { readonly kind: 'popup' } | { readonly kind: 'item'; readonly key: Key };
@@ -126,7 +126,17 @@ export type BrnSelectOpen<Key, Value> = Extract<BrnSelectState<Key, Value>, { re
 export type BrnSelectLive<Key, Value> = Exclude<BrnSelectState<Key, Value>, { readonly kind: 'destroyed' }>;
 
 export type BrnSelectEvent<Key, Value, Cause> =
-	| { readonly type: 'items-changed'; readonly entries: readonly BrnSelectEntry<Key, Value>[] }
+	| {
+			readonly type: 'item-added';
+			readonly entry: BrnSelectEntry<Key, Value>;
+			readonly follows: (other: Key) => boolean;
+	  }
+	| {
+			readonly type: 'item-changed';
+			readonly entry: BrnSelectEntry<Key, Value>;
+			readonly follows: (other: Key) => boolean;
+	  }
+	| { readonly type: 'item-removed'; readonly key: Key }
 	| { readonly type: 'value-changed'; readonly value: BrnSelectedValue<Value> }
 	| { readonly type: 'mode-changed'; readonly value: BrnSelectedValue<Value> }
 	| { readonly type: 'opening'; readonly highlight: BrnOpenHighlight }
@@ -161,7 +171,8 @@ export type BrnSelectEvent<Key, Value, Cause> =
 	| { readonly type: 'popup-aligned' }
 	| { readonly type: 'alignment-refused' }
 	| { readonly type: 'autofilled'; readonly text: string; readonly cause: Cause }
-	| { readonly type: 'items-mounted' }
+	| { readonly type: 'popup-mounted' }
+	| { readonly type: 'items-mounted-input' }
 	| { readonly type: 'hidden-input-focused' }
 	| { readonly type: 'destroyed' };
 
@@ -188,7 +199,8 @@ export type BrnSelectCommand<Key, Value, Cause> =
 	| { readonly type: 'focus-item'; readonly key: Key; readonly preventScroll: boolean }
 	| { readonly type: 'focus-popup' }
 	| { readonly type: 'focus-trigger' }
-	| { readonly type: 'scroll-list'; readonly top: BrnPx };
+	| { readonly type: 'scroll-list'; readonly top: BrnPx }
+	| { readonly type: 'keep-items-mounted'; readonly keep: boolean };
 
 export interface BrnSelectResult {
 	readonly handled: boolean;

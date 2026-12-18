@@ -40,7 +40,7 @@ import {
 	brnRunSelectCommand,
 	brnSelectArrowHeight,
 	brnSelectEntryOf,
-	brnSelectInDocumentOrder,
+	brnSelectFollows,
 	brnSelectTimeEnded,
 } from './brn-select-runner';
 import {
@@ -102,6 +102,9 @@ export class BrnSelectStore implements BrnFormControlGovernor<unknown> {
 		trigger: () => this.popover.parts.triggerElements()[0] ?? null,
 		arrowHeight: () => brnSelectArrowHeight(this.popover.parts.content(), untracked(this._program.state)),
 		items: () => this.items(),
+		keepMounted: (keep) => {
+			this.popover.send({ type: 'behavior-keep-changed', keep });
+		},
 		propose: (value, cause) => {
 			this.control.propose(value.kind === 'single' ? value.value : value.values, cause);
 		},
@@ -143,7 +146,7 @@ export class BrnSelectStore implements BrnFormControlGovernor<unknown> {
 				this._announced(announcement);
 			},
 			mounted: () => {
-				this.send({ type: 'items-mounted' });
+				this.send({ type: 'popup-mounted' });
 			},
 		});
 		this._destroyRef.onDestroy(() => {
@@ -200,15 +203,19 @@ export class BrnSelectStore implements BrnFormControlGovernor<unknown> {
 	}
 
 	public itemAdded(item: Item): void {
-		this._listed([...this.items().filter((other) => other !== item), item]);
+		this.send({ type: 'item-added', entry: brnSelectEntryOf(item), follows: (other) => brnSelectFollows(item, other) });
+	}
+
+	public itemChanged(item: Item): void {
+		this.send({
+			type: 'item-changed',
+			entry: brnSelectEntryOf(item),
+			follows: (other) => brnSelectFollows(item, other),
+		});
 	}
 
 	public itemRemoved(item: Item): void {
-		this._listed(this.items().filter((other) => other !== item));
-	}
-
-	public itemsChanged(): void {
-		this._listed(this.items());
+		this.send({ type: 'item-removed', key: item });
 	}
 
 	public propose(_value: unknown, _cause: globalThis.Event, settle: BrnFormControlSettle): void {
@@ -219,16 +226,12 @@ export class BrnSelectStore implements BrnFormControlGovernor<unknown> {
 		this.send({ type: 'value-changed', value: this._valueOf(value, untracked(this.multiple)) });
 	}
 
-	public disabledChanged(): void {
-		this.itemsChanged();
+	public disabledChanged(): undefined {
+		return undefined;
 	}
 
-	public mountingChanged(): void {
-		this._keepChanged();
-	}
-
-	public requested(result: BrnSelectResult): void {
-		if (result.request === 'mount-items') this._keepChanged();
+	public itemsMountedChanged(): void {
+		this.send({ type: 'items-mounted-input' });
 	}
 
 	public modeChanged(): void {
@@ -236,19 +239,9 @@ export class BrnSelectStore implements BrnFormControlGovernor<unknown> {
 		this.send({ type: 'mode-changed', value: this._valueOf(value, untracked(this._options.multiple)) });
 	}
 
-	private _keepChanged(): void {
-		const keep = brnSelectKeepsItemsMounted(untracked(this._program.state), this.context());
-		this.popover.send({ type: 'behavior-keep-changed', keep });
-	}
-
 	private _valueOf(value: unknown, multiple: boolean): BrnSelectedValue<unknown> {
 		if (multiple) return { kind: 'multiple', values: brnSelectValues(value) };
 		return { kind: 'single', value: value ?? null };
-	}
-
-	private _listed(items: readonly Item[]): void {
-		const sorted = [...items].sort(brnSelectInDocumentOrder);
-		this.send({ type: 'items-changed', entries: sorted.map(brnSelectEntryOf) });
 	}
 
 	private _measured(): void {

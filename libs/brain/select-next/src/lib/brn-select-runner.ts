@@ -33,6 +33,7 @@ export interface BrnSelectRunTarget {
 	popup(): HTMLElement | null;
 	trigger(): HTMLElement | null;
 	arrowHeight(): number;
+	keepMounted(keep: boolean): void;
 	items(): readonly Item[];
 	propose(value: BrnSelectedValue<unknown>, cause: Event | null): void;
 	highlighted(key: Item | null, index: number, reason: BrnHighlightReason): void;
@@ -116,11 +117,15 @@ export function brnRunSelectCommand(command: BrnSelectProgramCommand, target: Br
 			if (scroller !== null) scroller.scrollTop = command.top;
 			return;
 		}
+		case 'keep-items-mounted': {
+			target.keepMounted(command.keep);
+			return;
+		}
 	}
 }
 
-export function brnSelectInDocumentOrder(a: Item, b: Item): number {
-	return a.element.compareDocumentPosition(b.element) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1;
+export function brnSelectFollows(item: Item, other: Item): boolean {
+	return (other.element.compareDocumentPosition(item.element) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
 }
 
 export function brnSelectEntryOf(item: Item): BrnSelectEntry<Item, unknown> {

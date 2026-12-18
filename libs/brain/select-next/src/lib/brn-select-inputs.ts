@@ -72,6 +72,6 @@ export class BrnSelectInputs {
 
 	protected _changed(event: Event): void {
 		if (event.defaultPrevented || !(event.target instanceof HTMLInputElement)) return;
-		this._select.requested(this._select.send({ type: 'autofilled', text: event.target.value, cause: event }));
+		this._select.send({ type: 'autofilled', text: event.target.value, cause: event });
 	}
 }
