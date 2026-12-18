@@ -303,8 +303,8 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 
 ### quick selection
 
-1. `sel-106` **calls onClick once for a click made after the opening delay** (browser; gap)
-2. `sel-107` **should not select an item on quick mouseup when showing a placeholder (no null item)** (browser; missing feature)
+1. `sel-106` **calls onClick once for a click made after the opening delay** (browser; covered)
+2. `sel-107` **should not select an item on quick mouseup when showing a placeholder (no null item)** (browser; covered)
    No drag-to-select: a press that starts on the trigger and ends on an item does not select it; the select opens and selects on `click`.
 3. `sel-108` **should not select an unselected item within the selected delay when aligned with the trigger** (browser; missing feature)
    No `alignItemWithTrigger`: the CDK overlay always places the content below or above the trigger.
@@ -312,21 +312,21 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
    No drag-to-select: a press that starts on the trigger and ends on an item does not select it; the select opens and selects on `click`.
 5. `sel-110` **does not fire click handlers on a disabled item during drag-to-select** (browser; missing feature)
    No drag-to-select: a press that starts on the trigger and ends on an item does not select it; the select opens and selects on `click`.
-6. `sel-111` **should not select a disabled item via drag-to-select** (browser; missing feature)
+6. `sel-111` **should not select a disabled item via drag-to-select** (browser; covered)
    No drag-to-select: a press that starts on the trigger and ends on an item does not select it; the select opens and selects on `click`.
-7. `sel-112` **should not select on mouseup that follows a touch interaction** (browser; missing feature)
+7. `sel-112` **should not select on mouseup that follows a touch interaction** (browser; covered)
    No drag-to-select: a press that starts on the trigger and ends on an item does not select it; the select opens and selects on `click`.
-8. `sel-113` **should accumulate drag-to-select movement across items** (browser; missing feature)
+8. `sel-113` **should accumulate drag-to-select movement across items** (browser; covered)
    No drag-to-select: a press that starts on the trigger and ends on an item does not select it; the select opens and selects on `click`.
-9. `sel-114` **should select via drag-to-select when hover highlighting is disabled** (browser; missing feature)
+9. `sel-114` **should select via drag-to-select when hover highlighting is disabled** (browser; covered)
    No drag-to-select: a press that starts on the trigger and ends on an item does not select it; the select opens and selects on `click`.
 10. `sel-115` **focuses the selected item after drag-to-select so arrow navigation continues from it** (browser; missing feature)
     No drag-to-select: a press that starts on the trigger and ends on an item does not select it; the select opens and selects on `click`.
-11. `sel-116` **should not treat small pointer movement as drag-to-select** (browser; missing feature)
+11. `sel-116` **should not treat small pointer movement as drag-to-select** (browser; covered)
     No drag-to-select: a press that starts on the trigger and ends on an item does not select it; the select opens and selects on `click`.
-12. `sel-117` **should allow small pointer movement to select after the opening delay** (browser; missing feature)
+12. `sel-117` **should allow small pointer movement to select after the opening delay** (browser; covered)
     No drag-to-select: a press that starts on the trigger and ends on an item does not select it; the select opens and selects on `click`.
-13. `sel-118` **should ignore an opening click that did not start on the item** (browser; missing feature)
+13. `sel-118` **should ignore an opening click that did not start on the item** (browser; covered)
     No drag-to-select: a press that starts on the trigger and ends on an item does not select it; the select opens and selects on `click`.
 14. `sel-119` **should not select item when onClick calls preventBaseUIHandler during drag-to-select** (react-only: `event.preventBaseUIHandler`)
 
