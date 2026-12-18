@@ -1,4 +1,4 @@
-import { Directive, booleanAttribute, inject, input } from '@angular/core';
+import { DestroyRef, Directive, booleanAttribute, inject, input } from '@angular/core';
 import { brnBooleanOrTrue } from '@spartan-ng/brain/core';
 import {
 	BRN_MENU_KEY_RELAY,
@@ -84,6 +84,16 @@ export class BrnMenubarMenu {
 					'Fix: wrap it in an element with `brnMenubar`.',
 			);
 		this._popover.parts.cutout.set(menubar.element);
+		const membership = menubar.group.join(this._popover);
+		this._popover.behavior.use({
+			announces: () => true,
+			announced: (announcement) => {
+				membership.announced(announcement);
+			},
+		});
+		inject(DestroyRef).onDestroy(() => {
+			membership.leave();
+		});
 		injectBrnPopoverWithPosition(
 			{ side: () => (menubar.orientation() === 'horizontal' ? 'bottom' : 'inline-end') },
 			'brnMenubarMenu',
