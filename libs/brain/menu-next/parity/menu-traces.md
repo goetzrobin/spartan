@@ -2895,13 +2895,13 @@ Called from MenuFilterRoot.test.tsx.
 
 ### getFilterKeyAction
 
-1. `menu-778` **vertical: %s** (model; missing feature)
+1. `menu-778` **vertical: %s** (model)
    No filterable menu: no pure function that maps a key in a vertical filter input to edit, navigate, enter the list or open a submenu.
-2. `menu-779` **vertical with a query (RTL: $rtl): $key with the caret at the $caret (submenu trigger: $submenu)** (model; missing feature)
+2. `menu-779` **vertical with a query (RTL: $rtl): $key with the caret at the $caret (submenu trigger: $submenu)** (model)
    No filterable menu: no key mapping that opens a submenu only with the caret at the end of a query, in either direction.
-3. `menu-780` **horizontal: %s** (model; missing feature)
+3. `menu-780` **horizontal: %s** (model)
    No filterable menu: no key mapping for a horizontal filterable list.
-4. `menu-781` **vertical without caret info (select): %s** (model; missing feature)
+4. `menu-781` **vertical without caret info (select): %s** (model)
    No filterable menu: no key mapping for a filter input without caret information (the filterable select's case).
 
 ## internals/filter.test.ts
@@ -2912,7 +2912,7 @@ Called from MenuFilterRoot.test.tsx.
    No filterable menu: no locale-aware filter (`getFilter`) cached per locale.
 2. `menu-783` **caches equivalent locale inputs** (model; missing feature)
    No filterable menu: no locale-aware filter that shares one cache entry for a locale string and its `Intl.Locale`.
-3. `menu-784` **matches locale-aware substrings without accent sensitivity** (model; missing feature)
+3. `menu-784` **matches locale-aware substrings without accent sensitivity** (model)
    No filterable menu: no accent-insensitive `contains` match ("Résumé" matches "resume").
 
 ## internals/useItemRegistry.test.tsx
