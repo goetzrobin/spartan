@@ -43,7 +43,7 @@ export type BrnMenuBrowsing<Item> = Extract<BrnMenuState<Item>, { readonly kind:
 export type BrnMenuEvent<Item> =
 	| { readonly type: 'item-registered'; readonly item: Item }
 	| { readonly type: 'item-unregistered'; readonly item: Item }
-	| { readonly type: 'opening'; readonly highlight: BrnMenuPending; readonly direction: BrnTextDirection | null }
+	| { readonly type: 'opening'; readonly highlight: BrnMenuPending }
 	| { readonly type: 'popup-mounted'; readonly direction: BrnTextDirection | null }
 	| { readonly type: 'rendered'; readonly open: boolean; readonly entries: readonly BrnMenuEntry<Item>[] }
 	| { readonly type: 'key-moved'; readonly move: BrnMenuMove; readonly entries: readonly BrnMenuEntry<Item>[] }
