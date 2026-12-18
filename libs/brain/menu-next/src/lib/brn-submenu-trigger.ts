@@ -10,7 +10,7 @@ import {
 	inject,
 	input,
 } from '@angular/core';
-import { type BrnMs, brnBooleanOrTrue, brnMs, brnTextDirectionOf } from '@spartan-ng/brain/core';
+import { type BrnMs, brnBooleanOrTrue, brnMs } from '@spartan-ng/brain/core';
 import {
 	BrnPopover,
 	BrnPopoverIds,
@@ -210,6 +210,6 @@ export class BrnSubmenuTrigger implements OnChanges, OnInit, OnDestroy {
 		const before = this._popover.api.state();
 		const decision = this._popover.send({ type: 'trigger-press', trigger, input: 'keyboard', action }, cause);
 		if (!brnDecisionOpens(before, decision)) return;
-		this._submenu.send({ type: 'opening', highlight: 'first', direction: brnTextDirectionOf(this._element) });
+		this._submenu.send({ type: 'opening', highlight: 'first' });
 	}
 }

@@ -211,7 +211,7 @@ function stepped<Item>(
 			return stepOf(unregistered(state, event.item));
 		}
 		case 'opening': {
-			return opened(state, event.highlight, event.direction);
+			return opened(state, event.highlight, null);
 		}
 		case 'popup-mounted': {
 			return opened(state, state.kind === 'opening' ? state.pending : 'none', event.direction);
