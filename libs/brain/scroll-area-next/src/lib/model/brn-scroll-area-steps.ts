@@ -33,6 +33,7 @@ import {
 	brnScrollAreaScrollbarDetached,
 	brnScrollAreaThumbAttached,
 	brnScrollAreaThumbDetached,
+	brnScrollAreaViewportMounted,
 } from './brn-scroll-area-parts';
 import type { BrnScrollAreaMeasurement } from './brn-scroll-area-probe';
 import {
@@ -84,7 +85,7 @@ function live<Part, Source>(
 ): BrnScrollAreaLiveStep<Part, Source> {
 	switch (event.type) {
 		case 'part-attached': {
-			return brnScrollAreaPartAttached(state, event.name, event.part, context.animationsDelay);
+			return brnScrollAreaPartAttached(state, event.name, event.part);
 		}
 		case 'part-detached': {
 			return brnScrollAreaPartDetached(state, event.name, event.part);
@@ -116,6 +117,9 @@ function live<Part, Source>(
 				event.position,
 				context,
 			);
+		}
+		case 'viewport-mounted': {
+			return brnScrollAreaViewportMounted(state, event.viewport, context.animationsDelay);
 		}
 		case 'hover-probed': {
 			if (state.parts.viewport !== event.viewport) return brnScrollAreaUnchanged(state);

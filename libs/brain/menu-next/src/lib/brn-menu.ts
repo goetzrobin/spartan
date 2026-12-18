@@ -20,6 +20,7 @@ import {
 	injectBrnPopoverInstantRule,
 	injectBrnPopoverWithPosition,
 	provideBrnPopoverInstantRule,
+	provideBrnPopoverPortalOwner,
 } from '@spartan-ng/brain/popover-next';
 import type { BrnMenuHandle } from './brn-menu-handle';
 import { type BrnMenuOptions, BrnMenuStore, provideBrnMenuStore, provideBrnSubmenuStore } from './brn-menu-store';
@@ -87,6 +88,7 @@ function brnSubmenuParentPopover(): BrnPopover {
 	exportAs: 'brnMenu',
 	providers: [
 		provideBrnPopoverInstantRule('press-popup'),
+		provideBrnPopoverPortalOwner('plain'),
 		provideBrnMenuStore(brnMenuOptions),
 		{ provide: BRN_POPOVER_MODAL, useValue: true },
 		{ provide: BRN_POPOVER_HANDLE_SOURCE, useFactory: brnMenuHandleSource },
