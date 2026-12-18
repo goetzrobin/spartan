@@ -5,6 +5,7 @@ import type { BrnDrawerPoint } from './model/brn-drawer-gesture';
 import type { BrnDrawerSwipeCloseAnswer, BrnDrawerSwipeDirection } from './model/brn-drawer-model';
 import type { BrnDrawerNestingEvent } from './model/brn-drawer-nesting';
 import type { BrnDrawerProgramEvent } from './model/brn-drawer-program';
+import type { BrnDrawerVisual } from './model/brn-drawer-provider';
 import type { BrnDrawerSnapPoint } from './model/brn-drawer-snap-points';
 
 export type BrnDrawerSnapPointChangeReason = BrnPopoverChangeDetails['reason'];
@@ -40,6 +41,7 @@ export interface BrnDrawerRootRef {
 	readonly swipingWithProgress: Signal<boolean>;
 	readonly popupHeight: Signal<number>;
 	readonly frontmostHeight: Signal<number>;
+	readonly visual: Signal<BrnDrawerVisual>;
 	send(event: BrnDrawerProgramEvent): void;
 	nestedDrawerChanged(event: BrnDrawerNestingEvent<BrnDrawerRootRef>): void;
 }
