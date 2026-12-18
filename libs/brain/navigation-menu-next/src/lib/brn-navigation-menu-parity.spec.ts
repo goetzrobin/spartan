@@ -560,6 +560,7 @@ describe('BrnNavigationMenu with popups in its content', () => {
 		await settle(fixture, 150);
 		expect(find('popup')).not.toBeNull();
 		await click('dialog-trigger');
+		await settle(fixture, 100);
 		expect(find('dialog-popup')).not.toBeNull();
 		expect(find('popup')).not.toBeNull();
 		expect(get('trigger').getAttribute('aria-expanded')).toBe('true');
