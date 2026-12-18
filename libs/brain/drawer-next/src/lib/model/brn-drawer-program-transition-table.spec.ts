@@ -202,7 +202,7 @@ describe('BrnDrawer program transition table', () => {
 		expect(step.commands.map((command) => command.type)).toEqual(['ask-snap-point-change']);
 		expect(selected(step.state)).toBe(1);
 		const second = nextBrnDrawerProgramState(step.state, { type: 'snap-change-answered', ask: 2 }, context);
-		expect(second.commands).toEqual([{ type: 'emit-snap-point-change', value: 1, reason: 'none' }]);
+		expect(second.commands).toEqual([{ type: 'emit-snap-point-change', change: { kind: 'requested', value: 1 } }]);
 	});
 
 	it('lists every state kind and answer as a row and every event type as a column', () => {

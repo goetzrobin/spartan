@@ -74,6 +74,35 @@ export interface BrnDrawerPointerSample {
 
 export type BrnDrawerChangeReason = BrnPopoverChangeDetails['reason'];
 
+export type BrnDrawerSnapChange =
+	| { readonly kind: 'swipe-settled'; readonly value: BrnDrawerSnapPoint }
+	| { readonly kind: 'swipe-dismissed'; readonly value: null }
+	| { readonly kind: 'swipe-refused'; readonly value: BrnDrawerSnapPoint | null }
+	| { readonly kind: 'swipe-closed'; readonly value: BrnDrawerSnapPoint | null }
+	| { readonly kind: 'requested'; readonly value: BrnDrawerSnapPoint | null }
+	| {
+			readonly kind: 'drawer-closed';
+			readonly value: BrnDrawerSnapPoint | null;
+			readonly reason: BrnDrawerChangeReason;
+	  };
+
+export function brnDrawerSnapChangeReason(change: BrnDrawerSnapChange): BrnDrawerChangeReason {
+	switch (change.kind) {
+		case 'swipe-settled':
+		case 'swipe-dismissed':
+		case 'swipe-refused':
+		case 'swipe-closed': {
+			return 'swipe';
+		}
+		case 'requested': {
+			return 'none';
+		}
+		case 'drawer-closed': {
+			return change.reason;
+		}
+	}
+}
+
 export type BrnDrawerSwipeCloseAnswer = 'closing' | 'refused' | 'waiting';
 
 export type BrnDrawerEvent =
@@ -109,11 +138,7 @@ export type BrnDrawerCommand =
 	| { readonly type: 'capture-pointer'; readonly pointerId: number }
 	| { readonly type: 'release-pointer'; readonly pointerId: number }
 	| { readonly type: 'request-swipe-close' }
-	| {
-			readonly type: 'emit-snap-point-change';
-			readonly value: BrnDrawerSnapPoint | null;
-			readonly reason: BrnDrawerChangeReason;
-	  };
+	| { readonly type: 'emit-snap-point-change'; readonly change: BrnDrawerSnapChange };
 
 export interface BrnDrawerStep {
 	readonly state: BrnDrawerState;

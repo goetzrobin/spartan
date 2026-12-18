@@ -8,6 +8,7 @@ import type {
 	BrnDrawerLive,
 	BrnDrawerPointerSample,
 	BrnDrawerShared,
+	BrnDrawerSnapChange,
 	BrnDrawerSnapInput,
 	BrnDrawerSnapSelection,
 	BrnDrawerState,
@@ -45,8 +46,8 @@ function selectionFrom(snap: BrnDrawerSnapSelection, input: BrnDrawerSnapInput):
 		: { kind: 'uncontrolled', value: snap.value };
 }
 
-export function snapChange(value: BrnDrawerSnapPoint | null, reason: BrnDrawerChangeReason): BrnDrawerCommand {
-	return { type: 'emit-snap-point-change', value, reason };
+export function snapChange(change: BrnDrawerSnapChange): BrnDrawerCommand {
+	return { type: 'emit-snap-point-change', change };
 }
 
 export function brnDrawerSameSource(a: BrnDrawerSwipeSource, b: BrnDrawerSwipeSource): boolean {
@@ -97,7 +98,7 @@ export function reselected(
 }
 
 export function requested(live: BrnDrawerLive, value: BrnDrawerSnapPoint | null): BrnDrawerStep {
-	return { state: { ...live, snap: choose(live.snap, value) }, commands: [snapChange(value, 'none')] };
+	return { state: { ...live, snap: choose(live.snap, value) }, commands: [snapChange({ kind: 'requested', value })] };
 }
 
 export function relisted(live: BrnDrawerLive): BrnDrawerStep {
@@ -122,7 +123,7 @@ export function resetOnClose(
 	}
 	return {
 		state: rest(live, choose(live.snap, context.defaultSnapPoint)),
-		commands: [...release, snapChange(context.defaultSnapPoint, reason)],
+		commands: [...release, snapChange({ kind: 'drawer-closed', value: context.defaultSnapPoint, reason })],
 	};
 }
 
@@ -136,7 +137,7 @@ export function dismissedFrom(state: Dismissing | Awaiting, context: BrnDrawerCo
 			offset: state.offset,
 			scalar: state.scalar,
 		},
-		commands: listed ? [snapChange(context.defaultSnapPoint, 'swipe')] : [],
+		commands: listed ? [snapChange({ kind: 'swipe-closed', value: context.defaultSnapPoint })] : [],
 	};
 }
 
@@ -146,7 +147,7 @@ export function restored(state: Dismissing | Awaiting, context: BrnDrawerContext
 	}
 	return {
 		state: rest(state, choose(state.snap, state.restore)),
-		commands: [snapChange(state.restore, 'swipe')],
+		commands: [snapChange({ kind: 'swipe-refused', value: state.restore })],
 	};
 }
 

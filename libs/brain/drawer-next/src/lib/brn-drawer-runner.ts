@@ -1,5 +1,6 @@
 import { brnOwnEvent } from '@spartan-ng/brain/core';
 import type { BrnDrawerRunTarget } from './brn-drawer-token';
+import { brnDrawerSnapChangeReason } from './model/brn-drawer-model';
 import type { BrnDrawerProgramCommand } from './model/brn-drawer-program';
 
 export function brnRunDrawerCommand(command: BrnDrawerProgramCommand, target: BrnDrawerRunTarget): void {
@@ -20,8 +21,8 @@ export function brnRunDrawerCommand(command: BrnDrawerProgramCommand, target: Br
 		}
 		case 'ask-snap-point-change': {
 			target.snapPointChangeDetails.emit({
-				snapPoint: command.value,
-				reason: command.reason,
+				snapPoint: command.change.value,
+				reason: brnDrawerSnapChangeReason(command.change),
 				event: brnOwnEvent(),
 				cancel: () => {
 					target.send({ type: 'snap-change-cancelled', ask: command.ask });
@@ -31,7 +32,7 @@ export function brnRunDrawerCommand(command: BrnDrawerProgramCommand, target: Br
 			return;
 		}
 		case 'emit-snap-point-change': {
-			target.snapPointChange.emit(command.value);
+			target.snapPointChange.emit(command.change.value);
 			return;
 		}
 	}

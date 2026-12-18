@@ -107,12 +107,13 @@ function release(
 		case 'settle': {
 			return {
 				state: rest(state, choose(state.snap, decision.snapPoint)),
-				commands: [...freed(state), snapChange(decision.snapPoint, 'swipe')],
+				commands: [...freed(state), snapChange({ kind: 'swipe-settled', value: decision.snapPoint })],
 			};
 		}
 		case 'dismiss': {
 			const restore = brnDrawerSelectedSnapPoint(state.snap, context);
-			const cleared: readonly BrnDrawerCommand[] = snapPoints === null ? [] : [snapChange(null, 'swipe')];
+			const cleared: readonly BrnDrawerCommand[] =
+				snapPoints === null ? [] : [snapChange({ kind: 'swipe-dismissed', value: null })];
 			return {
 				state: {
 					...shared(state),

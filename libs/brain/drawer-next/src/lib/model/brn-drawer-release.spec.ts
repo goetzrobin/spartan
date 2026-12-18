@@ -74,8 +74,8 @@ function timedRightSwipe(startX: number, endX: number, start: number, move: numb
 }
 
 function settledOn(run: Run): BrnDrawerSnapPoint | null | 'no change' {
-	const change = run.commands.filter((command) => command.type === 'emit-snap-point-change').at(-1);
-	return change === undefined ? 'no change' : change.value;
+	const last = run.commands.filter((command) => command.type === 'emit-snap-point-change').at(-1);
+	return last?.type === 'emit-snap-point-change' ? last.change.value : 'no change';
 }
 
 function dismissed(run: Run): boolean {
