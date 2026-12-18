@@ -42,3 +42,46 @@ describe('a kept-mounted popup before its first open', () => {
 		expect(step.commands).toEqual([{ type: 'mount-view' }, { type: 'hide-view' }]);
 	});
 });
+
+describe('a popup that a behavior keeps mounted', () => {
+	const keeps: BrnPopoverEvent = { type: 'behavior-keep-changed', keep: true };
+	const releases: BrnPopoverEvent = { type: 'behavior-keep-changed', keep: false };
+	const behaviorKeeps = { ...brnDefaultContext(false), behaviorKeepsMounted: true };
+	const inputKeeps = { ...brnDefaultContext(false), keepMounted: true };
+
+	it('mounts the view hidden when the behavior starts to keep it, without the keepMounted input', () => {
+		const step = nextBrnPopoverState(closed, keeps, behaviorKeeps);
+		expect(step.state).toMatchObject({ kind: 'closed', kept: true });
+		expect(step.commands).toEqual([{ type: 'mount-view' }, { type: 'hide-view' }]);
+	});
+
+	it('unmounts the view when the behavior stops keeping it and the input does not keep it', () => {
+		const kept = nextBrnPopoverState(closed, keeps, behaviorKeeps).state;
+		const step = nextBrnPopoverState(kept, releases, brnDefaultContext(false));
+		expect(step.state).toMatchObject({ kind: 'closed', kept: false });
+		expect(step.commands).toEqual([{ type: 'unmount-view' }]);
+	});
+
+	it('keeps the view when the behavior stops but the keepMounted input still keeps it', () => {
+		const kept = nextBrnPopoverState(closed, keeps, behaviorKeeps).state;
+		const step = nextBrnPopoverState(kept, releases, inputKeeps);
+		expect(step.state).toBe(kept);
+		expect(step.commands).toEqual([]);
+	});
+
+	it('keeps the view when the keepMounted input turns off but the behavior still keeps it', () => {
+		const kept = nextBrnPopoverState(closed, keeps, behaviorKeeps).state;
+		const step = nextBrnPopoverState(kept, { type: 'keep-mounted-input', keep: false }, behaviorKeeps);
+		expect(step.state).toBe(kept);
+		expect(step.commands).toEqual([]);
+	});
+
+	it('hides the view instead of unmounting it when a popup the behavior keeps finishes closing', () => {
+		const opened = nextBrnPopoverState(closed, { type: 'program-open', trigger: null }, behaviorKeeps).state;
+		const closing = nextBrnPopoverState(opened, { type: 'program-close' }, behaviorKeeps).state;
+		const done = nextBrnPopoverState(closing, { type: 'exit-finished' }, behaviorKeeps);
+		expect(done.state).toMatchObject({ kind: 'closed', kept: true });
+		expect(done.commands.map((command) => command.type)).toContain('hide-view');
+		expect(done.commands.map((command) => command.type)).not.toContain('unmount-view');
+	});
+});

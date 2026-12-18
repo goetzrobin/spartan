@@ -1,5 +1,7 @@
 import type {
 	BrnHighlightReason,
+	BrnListAnchor,
+	BrnListHighlight,
 	BrnModifierKey,
 	BrnOrientation,
 	BrnPointerType,
@@ -47,15 +49,9 @@ export type BrnFilterResult<Key> =
 	| { readonly kind: 'unfiltered' }
 	| { readonly kind: 'matched'; readonly keys: readonly Key[]; readonly sorted: boolean };
 
-export type BrnFilterHighlight<Key> =
-	| { readonly kind: 'none' }
-	| { readonly kind: 'item'; readonly key: Key; readonly index: number; readonly reason: BrnHighlightReason };
+export type BrnFilterHighlight<Key> = BrnListHighlight<Key>;
 
-export type BrnFilterAnchor<Key> =
-	| { readonly kind: 'none' }
-	| { readonly kind: 'first' }
-	| { readonly kind: 'last' }
-	| { readonly kind: 'item'; readonly key: Key };
+export type BrnFilterAnchor<Key> = BrnListAnchor<Key>;
 
 export interface BrnFilterKeyPress {
 	readonly key: string;

@@ -1,5 +1,5 @@
 import { computed, DestroyRef, Directive, ElementRef, inject, type OnInit, untracked } from '@angular/core';
-import { brnScrollAreaHoldsCapture, brnScrollAreaPointerOf } from './brn-scroll-area-dom';
+import { brnScrollAreaPointerOf } from './brn-scroll-area-dom';
 import { injectBrnScrollArea, injectBrnScrollAreaScrollbar } from './brn-scroll-area-token';
 import { brnScrollAreaPlacement } from './model/brn-scroll-area-derived';
 
@@ -17,8 +17,8 @@ import { brnScrollAreaPlacement } from './model/brn-scroll-area-derived';
 		'[style.transform]': '_transform()',
 		'(pointerdown)': '_pressed($event)',
 		'(pointermove)': '_moved($event)',
-		'(pointerup)': '_released($event)',
-		'(pointercancel)': '_cancelled($event)',
+		'(gotpointercapture)': '_captureGained($event)',
+		'(lostpointercapture)': '_captureLost($event)',
 	},
 })
 export class BrnScrollAreaThumb implements OnInit {
@@ -61,26 +61,19 @@ export class BrnScrollAreaThumb implements OnInit {
 			type: 'thumb-pressed',
 			orientation: untracked(() => this._scrollbar.settings.orientation()),
 			pointer: brnScrollAreaPointerOf(event),
-			holdsCapture: brnScrollAreaHoldsCapture(untracked(() => this._root.machine())),
 			measurement: this._root.measure(),
 		});
 	}
 
 	protected _moved(event: PointerEvent): void {
-		if (untracked(() => this._root.machine()).kind !== 'dragging') return;
-		this._root.send({
-			type: 'thumb-moved',
-			pointer: brnScrollAreaPointerOf(event),
-			measurement: this._root.measure(),
-			source: event,
-		});
+		this._root.send({ type: 'thumb-moved', pointer: brnScrollAreaPointerOf(event), source: event });
 	}
 
-	protected _released(event: PointerEvent): void {
-		this._root.send({ type: 'pointer-released', pointerId: event.pointerId });
+	protected _captureGained(event: PointerEvent): void {
+		this._root.send({ type: 'capture-gained', thumb: this.element, pointerId: event.pointerId });
 	}
 
-	protected _cancelled(event: PointerEvent): void {
-		this._root.send({ type: 'pointer-cancelled', pointerId: event.pointerId });
+	protected _captureLost(event: PointerEvent): void {
+		this._root.send({ type: 'capture-lost', thumb: this.element, pointerId: event.pointerId });
 	}
 }

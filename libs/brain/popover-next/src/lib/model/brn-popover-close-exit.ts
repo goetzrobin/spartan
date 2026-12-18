@@ -64,7 +64,7 @@ export function finishClose(state: ClosingState, context: BrnPopoverContext, for
 	if (state.exit === 'hold' && !force) {
 		return { state, commands: [], request: null };
 	}
-	const keep = context.keepMounted && !force;
+	const keep = (context.keepMounted || context.behaviorKeepsMounted) && !force;
 	return {
 		state: {
 			kind: 'closed',

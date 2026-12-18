@@ -242,6 +242,7 @@ export type BrnPopoverEvent =
 	| { type: 'parts-settled'; trigger: BrnTriggerId | null }
 	| { type: 'parts-settled-entering'; trigger: BrnTriggerId | null; instant: BrnPopoverInstant | null }
 	| { type: 'keep-mounted-input'; keep: boolean }
+	| { type: 'behavior-keep-changed'; keep: boolean }
 	| { type: 'destroyed' };
 
 export type BrnPopoverOutsideEvent = Extract<
@@ -263,7 +264,8 @@ export type BrnPopoverOutsideEvent = Extract<
 			| 'program-close'
 			| 'trigger-unhighlighted'
 			| 'trigger-abandoned'
-			| 'popup-tab';
+			| 'popup-tab'
+			| 'behavior-keep-changed';
 	}
 >;
 

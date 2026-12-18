@@ -1,4 +1,6 @@
 import type { BrnSequenceMove } from '@spartan-ng/brain/core';
+import { brnSelectEntryDisabled } from './brn-select-derived';
+import { brnSelectHighlightMoved } from './brn-select-highlight';
 import {
 	type BrnSelectContext,
 	type BrnSelectEvent,
@@ -8,6 +10,7 @@ import {
 	brnSelectIgnored,
 	brnSelectStepped,
 } from './brn-select-model';
+import { brnSelectCommit, brnSelectCommitCloses } from './brn-select-selection';
 import { brnSelectTyped, brnSelectTypingAt } from './brn-select-typing';
 
 type Live<Key, Value> = BrnSelectLive<Key, Value>;
@@ -68,7 +71,8 @@ function popupKey<Key, Value, Cause>(
 	switch (state.kind) {
 		case 'open': {
 			if (move === undefined) return typeaheadKey(state, press, cause, context);
-			return brnSelectStepped(state, [{ type: 'move-highlight', move }], true);
+			const moved = brnSelectHighlightMoved<Key, Value, Cause>(state, move, context);
+			return brnSelectStepped(moved.state, moved.commands, true);
 		}
 		case 'closed':
 		case 'closing': {
@@ -91,8 +95,15 @@ function itemKey<Key, Value, Cause>(
 				return brnSelectTyped(state, press, cause, context);
 			}
 			const entry = state.entries.find((candidate) => candidate.key === key);
-			if (entry === undefined || entry.disabled) return brnSelectIgnored(state);
-			return brnSelectStepped(state, [], true, 'click');
+			if (entry === undefined || brnSelectEntryDisabled(entry, context)) return brnSelectIgnored(state);
+			if (state.activating !== null) return brnSelectStepped(state, [], true);
+			const activating = { ...state, activating: key, echo: key };
+			return brnSelectStepped(
+				activating,
+				[...brnSelectCommit(activating, entry, cause, context), { type: 'click-item', key }],
+				true,
+				brnSelectCommitCloses(activating, context) ? 'close' : 'none',
+			);
 		}
 		case 'closed':
 		case 'closing': {

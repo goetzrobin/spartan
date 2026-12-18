@@ -1,8 +1,10 @@
 import { InjectionToken } from '@angular/core';
 import { type BrnHighlightReason } from '@spartan-ng/brain/core';
 import { type BrnSelectItemEquality, type BrnSelectItemToString, type BrnSelectItems } from './brn-select-labels';
+import type { BrnSelectItemsMounted } from './model/brn-select-model';
 
 export interface BrnSelectOptions {
+	itemsMounted(): BrnSelectItemsMounted;
 	autoComplete(): string | undefined;
 	multiple(): boolean;
 	highlightItemOnHover(): boolean;
