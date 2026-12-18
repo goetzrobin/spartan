@@ -11,6 +11,7 @@ export * from './lib/brn-select-inputs';
 export * from './lib/brn-select-item';
 export * from './lib/brn-select-keys';
 export * from './lib/brn-select-labels';
+export * from './lib/brn-select-options';
 export * from './lib/brn-select-popup';
 export * from './lib/brn-select-runner';
 export * from './lib/brn-select-store';

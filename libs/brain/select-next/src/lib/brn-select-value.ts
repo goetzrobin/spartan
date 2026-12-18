@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { brnSelectValueLabel, brnSelectValueLabels } from './brn-select-labels';
-import { BRN_SELECT_OPTIONS, BrnSelectStore } from './brn-select-store';
+import { BRN_SELECT_OPTIONS } from './brn-select-options';
+import { BrnSelectStore } from './brn-select-store';
 
 @Component({
 	selector: 'brn-select-value,[brnSelectValue]',
