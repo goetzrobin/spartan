@@ -1477,8 +1477,8 @@ A family (`describe.for`, `it.each`) is one line.
    brn-menu-triggerless.spec.ts: "opens at an external anchor, closes from a nested item and opens again, with keepMounted %s".
 3. `menu-515` **closes a sibling submenu without closing the root on %s** (browser; gap)
    Missing: a menu opened with `[open]` and an `[anchor]`, without a trigger.
-4. `menu-516` **keeps an initially open submenu attached to the root** (browser; gap)
-   Missing: a menu opened with `[open]` and an `[anchor]`, without a trigger.
+4. `menu-516` **keeps an initially open submenu attached to the root** (browser; covered)
+   brn-menu-triggerless.spec.ts: "keeps an initially open submenu attached to the root".
 5. `menu-517` **keeps one tree node for the menu when a real trigger renders $name** (browser; gap)
    Missing: a menu opened with `[open]` and an `[anchor]`, without a trigger.
 
