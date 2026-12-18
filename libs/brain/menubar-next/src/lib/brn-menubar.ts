@@ -1,8 +1,9 @@
-import { Directive, ElementRef, booleanAttribute, computed, inject, input, signal } from '@angular/core';
+import { Directive, ElementRef, booleanAttribute, computed, inject, input } from '@angular/core';
 import type { BrnPointerType } from '@spartan-ng/brain/core';
-import { brnBooleanOrTrue } from '@spartan-ng/brain/core';
+import { brnBooleanOrTrue, brnProgram } from '@spartan-ng/brain/core';
 import type { BrnMenuMove, BrnMenuOrientation, BrnMenuRelayed, BrnMenuStore } from '@spartan-ng/brain/menu-next';
 import { brnMenubarMenuAction, brnMenubarTarget } from './model/brn-menubar-keys';
+import { type BrnMenubarEvent, brnMenubarInitial, nextBrnMenubarState } from './model/brn-menubar-model';
 
 export type BrnMenubarInput = BrnPointerType | 'keyboard';
 
@@ -43,8 +44,13 @@ export class BrnMenubar {
 	public readonly disabled = input<boolean, unknown>(false, { transform: booleanAttribute });
 
 	public readonly element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
-	private readonly _entries = signal<readonly BrnMenubarEntry[]>([]);
-	private readonly _active = signal<BrnMenubarEntry | null>(null);
+	private readonly _program = brnProgram({
+		initial: brnMenubarInitial<BrnMenubarEntry>(),
+		update: nextBrnMenubarState<BrnMenubarEntry>,
+		run: () => undefined,
+	});
+	private readonly _entries = computed(() => this._program.state().entries);
+	private readonly _active = computed(() => this._program.state().active);
 
 	public readonly hasSubmenuOpen = computed(() => this._entries().some((entry) => entry.menu.popover.isOpen()));
 	public readonly tabStop = computed(() => {
@@ -54,16 +60,8 @@ export class BrnMenubar {
 		return [...usable].sort(inDocumentOrder)[0] ?? null;
 	});
 
-	public register(entry: BrnMenubarEntry): () => void {
-		this._entries.update((entries) => [...entries, entry]);
-		return () => {
-			this._entries.update((entries) => entries.filter((other) => other !== entry));
-			if (this._active() === entry) this._active.set(null);
-		};
-	}
-
-	public setActive(entry: BrnMenubarEntry): void {
-		this._active.set(entry);
+	public send(event: BrnMenubarEvent<BrnMenubarEntry>): void {
+		this._program.send(event);
 	}
 
 	public rtl(): boolean {

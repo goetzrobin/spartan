@@ -76,19 +76,19 @@ export class BrnMenubarTrigger implements OnInit, OnDestroy {
 		},
 	};
 	protected readonly _tabStop = computed(() => this._menubar.tabStop() === this._entry);
-	private readonly _unregister = this._menubar.register(this._entry);
 
 	ngOnInit(): void {
+		this._menubar.send({ type: 'trigger-registered', entry: this._entry });
 		this._cell.register(this._popover.owner(), toBrnTriggerId(this.triggerId()));
 	}
 
 	ngOnDestroy(): void {
 		this._cell.unregister();
-		this._unregister();
+		this._menubar.send({ type: 'trigger-removed', entry: this._entry });
 	}
 
 	protected onFocus(): void {
-		this._menubar.setActive(this._entry);
+		this._menubar.send({ type: 'trigger-focused', entry: this._entry });
 	}
 
 	protected onPointerDown(event: PointerEvent): void {
@@ -140,7 +140,7 @@ export class BrnMenubarTrigger implements OnInit, OnDestroy {
 	): void {
 		const trigger = this._registered();
 		if (trigger === null || this.isDisabled()) return;
-		this._menubar.setActive(this._entry);
+		this._menubar.send({ type: 'trigger-pressed', entry: this._entry });
 		const wasOpen = this._popover.isOpen();
 		const decision = this._popover.send({ type: 'trigger-press', trigger, input: from, action }, cause);
 		if (wasOpen || decision.kind !== 'granted' || !decision.change.open) return;
