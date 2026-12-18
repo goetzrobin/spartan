@@ -36,12 +36,12 @@ export function brnSliderPosition(layout: BrnSliderLayout, index: number): numbe
 	const value = layout.values[index];
 	if (value === undefined) return null;
 	const percent = brnSliderPercent(value, layout.min, layout.max);
-	if (layout.alignment === 'center') return Number.isFinite(percent) ? percent : null;
+	if (!Number.isFinite(percent)) return null;
+	if (layout.alignment === 'center') return percent;
 	const size = layout.thumbs[index]?.size ?? null;
 	const control = layout.controlSize;
 	if (size === null || control === null || control === 0) return null;
-	const position =
-		((size / HALF + ((control - size) * (Number.isFinite(percent) ? percent : 0)) / HUNDRED) / control) * HUNDRED;
+	const position = ((size / HALF + ((control - size) * percent) / HUNDRED) / control) * HUNDRED;
 	return Number.isFinite(position) ? position : null;
 }
 

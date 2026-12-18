@@ -30,6 +30,7 @@ const NO_INDEX = -1;
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	host: {
 		'data-brn-slider-thumb': '',
+		'(keydown)': '_keyPressed($event)',
 		'[attr.id]': 'thumbId()',
 		'[attr.data-index]': 'index()',
 		'[style]': '_style()',
@@ -66,7 +67,6 @@ const NO_INDEX = -1;
 			[required]="_slider.required()"
 			[value]="value() ?? ''"
 			[style]="_inputStyle()"
-			(keydown)="_keyPressed($event)"
 			(input)="_changed($event)"
 			(focus)="_focused()"
 			(blur)="_blurred()"
@@ -164,6 +164,7 @@ export class BrnSliderThumb implements OnInit, OnChanges {
 	}
 
 	protected _keyPressed(event: KeyboardEvent): void {
+		if (event.target !== untracked(this.input).nativeElement) return;
 		this._slider.send({
 			type: 'thumb-key-pressed',
 			cause: event,
