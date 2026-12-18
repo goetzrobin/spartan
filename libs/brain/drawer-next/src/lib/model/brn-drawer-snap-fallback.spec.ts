@@ -22,8 +22,8 @@ const before: BrnDrawerContext = {
 
 const after: BrnDrawerContext = { ...before, snapPoints: [0.25, 1] };
 
-function selected(state: BrnDrawerState): unknown {
-	return state.kind === 'destroyed' ? 'destroyed' : brnDrawerSelectedSnapPoint(state.snap);
+function selected(state: BrnDrawerState, context: BrnDrawerContext): unknown {
+	return state.kind === 'destroyed' ? 'destroyed' : brnDrawerSelectedSnapPoint(state.snap, context);
 }
 
 function at(value: number, input: BrnDrawerSnapInput['kind']): BrnDrawerState {
@@ -35,29 +35,37 @@ function at(value: number, input: BrnDrawerSnapInput['kind']): BrnDrawerState {
 }
 
 describe('BrnDrawer snap points input', () => {
-	it('resets an uncontrolled snap point that the new list no longer holds to the default, without emitting', () => {
+	it('reads an uncontrolled snap point that the new list no longer holds as the default, without emitting', () => {
 		const step = nextBrnDrawerState(at(0.5, 'unset'), { type: 'snap-points-input' }, after);
-		expect(selected(step.state)).toBe(0.25);
+		expect(selected(step.state, after)).toBe(0.25);
 		expect(step.commands).toEqual([]);
+	});
+
+	it('derives the fallback on read and leaves the stored snap point as it was', () => {
+		const held = at(0.5, 'unset');
+		const step = nextBrnDrawerState(held, { type: 'snap-points-input' }, after);
+		expect(step.state).toBe(held);
+		expect(selected(held, after)).toBe(0.25);
+		expect(selected(held, before)).toBe(0.5);
 	});
 
 	it('keeps an uncontrolled snap point that the new list still holds', () => {
 		const step = nextBrnDrawerState(at(1, 'unset'), { type: 'snap-points-input' }, after);
-		expect(selected(step.state)).toBe(1);
+		expect(selected(step.state, after)).toBe(1);
 	});
 
-	it('keeps the default once reset, when the old value comes back into the list', () => {
-		const reset = nextBrnDrawerState(at(0.5, 'unset'), { type: 'snap-points-input' }, after).state;
-		expect(selected(nextBrnDrawerState(reset, { type: 'snap-points-input' }, before).state)).toBe(0.25);
+	it('reads the old value again when it comes back into the list, as Base UI does', () => {
+		const shrunk = nextBrnDrawerState(at(0.5, 'unset'), { type: 'snap-points-input' }, after).state;
+		expect(selected(nextBrnDrawerState(shrunk, { type: 'snap-points-input' }, before).state, before)).toBe(0.5);
 	});
 
 	it('never touches a controlled snap point', () => {
 		const step = nextBrnDrawerState(at(0.5, 'set'), { type: 'snap-points-input' }, after);
-		expect(selected(step.state)).toBe(0.5);
+		expect(selected(step.state, after)).toBe(0.5);
 	});
 
 	it('starts an uncontrolled drawer on the default even when the list does not hold it', () => {
 		const unlisted: BrnDrawerContext = { ...before, defaultSnapPoint: 0.75 };
-		expect(selected(brnInitialDrawerState({ kind: 'unset' }, unlisted))).toBe(0.75);
+		expect(selected(brnInitialDrawerState({ kind: 'unset' }, unlisted), unlisted)).toBe(0.75);
 	});
 });

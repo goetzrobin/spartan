@@ -4,11 +4,11 @@ import {
 	brnDrawerSelectedSnapPoint,
 	brnDrawerSwipeSize,
 } from './brn-drawer-derived';
+import { awaiting, dismissed, dismissing } from './brn-drawer-dismiss-steps';
 import {
 	brnDrawerAttribute,
 	brnDrawerRecordSample,
 	brnDrawerReleaseMotion,
-	brnDrawerStartTrack,
 	type BrnDrawerSample,
 } from './brn-drawer-gesture';
 import type {
@@ -24,8 +24,10 @@ import { brnDrawerRelease } from './brn-drawer-release';
 import {
 	choose,
 	freed,
+	press,
 	relisted,
 	remeasured,
+	requested,
 	reselected,
 	resetOnClose,
 	rest,
@@ -33,31 +35,10 @@ import {
 	shared,
 	snapChange,
 	unchanged,
-	type Dismissing,
 	type Pressed,
 	type Swiping,
 	type Tracking,
 } from './brn-drawer-step-helpers';
-
-function press(live: BrnDrawerLive, pointer: BrnDrawerPointerSample, context: BrnDrawerContext): BrnDrawerStep {
-	if (!context.swipeEnabled) {
-		return unchanged(live);
-	}
-	const origin = { x: pointer.clientX, y: pointer.clientY };
-	const start = sampleOf(origin, pointer);
-	return {
-		state: {
-			...shared(live),
-			kind: 'pressed',
-			pointerId: pointer.pointerId,
-			origin,
-			startTime: pointer.time,
-			offset: start.offset,
-			track: brnDrawerStartTrack(start),
-		},
-		commands: [{ type: 'capture-pointer', pointerId: pointer.pointerId }],
-	};
-}
 
 function tracked(state: Tracking, sample: BrnDrawerSample, kind: Tracking['kind']): BrnDrawerLive {
 	return { ...state, kind, offset: sample.offset, track: brnDrawerRecordSample(state.track, sample) };
@@ -113,38 +94,26 @@ function release(state: Tracking, pointer: BrnDrawerPointerSample, context: BrnD
 		}
 		case 'settle': {
 			return {
-				state: rest(state, choose(state.snap, decision.snapPoint, context)),
+				state: rest(state, choose(state.snap, decision.snapPoint)),
 				commands: [freed(state), snapChange(decision.snapPoint, 'swipe')],
 			};
 		}
 		case 'dismiss': {
-			const restore = brnDrawerSelectedSnapPoint(state.snap);
+			const restore = brnDrawerSelectedSnapPoint(state.snap, context);
 			const cleared: readonly BrnDrawerCommand[] = snapPoints === null ? [] : [snapChange(null, 'swipe')];
 			return {
 				state: {
 					...shared(state),
 					kind: 'dismissing',
-					snap: snapPoints === null ? state.snap : choose(state.snap, null, context),
+					snap: snapPoints === null ? state.snap : choose(state.snap, null),
 					restore,
+					offset: state.offset,
 					scalar: decision.scalar,
 				},
 				commands: [freed(state), ...cleared, { type: 'request-swipe-close' }],
 			};
 		}
 	}
-}
-
-function answer(state: Dismissing, accepted: boolean, context: BrnDrawerContext): BrnDrawerStep {
-	if (accepted) {
-		return resetOnClose(state, context, [], 'swipe');
-	}
-	if (context.snapPoints.length === 0) {
-		return { state: rest(state), commands: [] };
-	}
-	return {
-		state: rest(state, choose(state.snap, state.restore, context)),
-		commands: [snapChange(state.restore, 'swipe')],
-	};
 }
 
 export function nextBrnDrawerState(
@@ -166,6 +135,12 @@ export function nextBrnDrawerState(
 		case 'dismissing': {
 			return dismissing(state, event, context);
 		}
+		case 'awaiting-close': {
+			return awaiting(state, event, context);
+		}
+		case 'dismissed': {
+			return dismissed(state, event);
+		}
 	}
 }
 
@@ -175,16 +150,19 @@ function resting(state: BrnDrawerLive, event: BrnDrawerEvent, context: BrnDrawer
 			return remeasured(state, event);
 		}
 		case 'snap-point-input': {
-			return reselected(state, event, context);
+			return reselected(state, event);
 		}
 		case 'snap-points-input': {
-			return relisted(state, context);
+			return relisted(state);
+		}
+		case 'snap-point-requested': {
+			return requested(state, event.value);
 		}
 		case 'swipe-pressed': {
 			return press(state, event.pointer, context);
 		}
 		case 'closed': {
-			return resetOnClose(state, context, [], 'close');
+			return resetOnClose(state, context, [], event.reason);
 		}
 		case 'destroyed': {
 			return { state: { kind: 'destroyed' }, commands: [] };
@@ -192,7 +170,9 @@ function resting(state: BrnDrawerLive, event: BrnDrawerEvent, context: BrnDrawer
 		case 'swipe-moved':
 		case 'swipe-released':
 		case 'swipe-cancelled':
-		case 'swipe-close-answered': {
+		case 'swipe-close-answered':
+		case 'opened':
+		case 'hidden': {
 			return unchanged(state);
 		}
 	}
@@ -204,10 +184,13 @@ function tracking(state: Tracking, event: BrnDrawerEvent, context: BrnDrawerCont
 			return remeasured(state, event);
 		}
 		case 'snap-point-input': {
-			return reselected(state, event, context);
+			return reselected(state, event);
 		}
 		case 'snap-points-input': {
-			return relisted(state, context);
+			return relisted(state);
+		}
+		case 'snap-point-requested': {
+			return requested(state, event.value);
 		}
 		case 'swipe-moved': {
 			return state.kind === 'pressed' ? attribute(state, event.pointer, context) : drag(state, event.pointer);
@@ -219,40 +202,15 @@ function tracking(state: Tracking, event: BrnDrawerEvent, context: BrnDrawerCont
 			return cancel(state, event.pointerId);
 		}
 		case 'closed': {
-			return resetOnClose(state, context, [freed(state)], 'close');
+			return resetOnClose(state, context, [freed(state)], event.reason);
 		}
 		case 'destroyed': {
 			return { state: { kind: 'destroyed' }, commands: [freed(state)] };
 		}
 		case 'swipe-pressed':
-		case 'swipe-close-answered': {
-			return unchanged(state);
-		}
-	}
-}
-
-function dismissing(state: Dismissing, event: BrnDrawerEvent, context: BrnDrawerContext): BrnDrawerStep {
-	switch (event.type) {
-		case 'measured': {
-			return remeasured(state, event);
-		}
-		case 'snap-point-input': {
-			return reselected(state, event, context);
-		}
-		case 'snap-points-input': {
-			return relisted(state, context);
-		}
-		case 'swipe-close-answered': {
-			return answer(state, event.accepted, context);
-		}
-		case 'destroyed': {
-			return { state: { kind: 'destroyed' }, commands: [] };
-		}
-		case 'swipe-pressed':
-		case 'swipe-moved':
-		case 'swipe-released':
-		case 'swipe-cancelled':
-		case 'closed': {
+		case 'swipe-close-answered':
+		case 'opened':
+		case 'hidden': {
 			return unchanged(state);
 		}
 	}

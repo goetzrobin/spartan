@@ -386,6 +386,19 @@ export const TEST_EXPLORER_MANIFEST: ExplorerManifest = {
 			],
 		},
 		{
+			id: 'drawer-next',
+			title: 'Drawer',
+			source: 'apps/ui-stories/stories/drawer-next.stories.ts',
+			group: 'next',
+			docs: '/components/drawer',
+			parity: 'drawer',
+			stories: [
+				{ id: 'default', name: 'Default', args: [] },
+				{ id: 'directions', name: 'Directions', args: [] },
+				{ id: 'snap-points', name: 'Snap Points', args: [] },
+			],
+		},
+		{
 			id: 'dropdown-menu-next',
 			title: 'Dropdown Menu',
 			source: 'apps/ui-stories/stories/dropdown-menu-next.stories.ts',
