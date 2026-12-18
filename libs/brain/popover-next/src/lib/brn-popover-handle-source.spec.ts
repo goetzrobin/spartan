@@ -4,6 +4,7 @@ import { BrnPopoverImports } from '../index';
 import { BrnPopover } from './brn-popover';
 import { type BrnPopoverHandle, createBrnPopoverHandle } from './brn-popover-handle';
 import { BRN_POPOVER_HANDLE_SOURCE } from './brn-popover-relations';
+import { brnChangeDetectionModes } from './brn-popover-test-modes';
 
 @Directive({
 	selector: '[brnWrappingPopover]',
@@ -55,7 +56,11 @@ function byId(id: string): HTMLElement {
 
 const find = (testId: string) => document.querySelector(`[data-testid="${testId}"]`);
 
-describe('BrnPopover handle from a primitive that hosts it', () => {
+describe.each(brnChangeDetectionModes)('BrnPopover handle from a primitive that hosts it (%s)', (_mode, providers) => {
+	beforeEach(() => {
+		TestBed.configureTestingModule({ providers });
+	});
+
 	it('links the popover to the handle the primitive gives, so a trigger outside it opens it', async () => {
 		const fixture = TestBed.createComponent(SourceHost);
 		await settle(fixture);

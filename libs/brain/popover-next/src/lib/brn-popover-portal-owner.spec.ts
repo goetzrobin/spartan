@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { BrnPopoverImports, type BrnPortalOwnerRole, provideBrnPopoverPortalOwner } from '../index';
+import { brnChangeDetectionModes } from './brn-popover-test-modes';
 
 @Component({
 	selector: 'brn-portal-owner-test',
@@ -30,7 +31,11 @@ function positionerId(): string {
 	return document.querySelector('[data-testid="content"]')?.closest('[data-brn-popover-positioner]')?.id ?? '';
 }
 
-describe('BrnPopoverPortal owner', () => {
+describe.each(brnChangeDetectionModes)('BrnPopoverPortal owner (%s)', (_mode, providers) => {
+	beforeEach(() => {
+		TestBed.configureTestingModule({ providers });
+	});
+
 	it('places no owner by default', async () => {
 		const fixture = await render(null);
 		expect(document.querySelector('span[aria-owns]')).toBeNull();
