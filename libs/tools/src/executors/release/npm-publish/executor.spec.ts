@@ -4,9 +4,8 @@ import * as process from 'node:process';
 import * as projectHelpers from '../helpers/projects.helpers';
 import executor from './executor';
 
-// Mock the entire child_process module
 vi.mock('node:child_process', () => ({
-	execFileSync: vi.fn(), // Mock execFileSync function
+	execFileSync: vi.fn(),
 }));
 
 describe('NpmPublish Executor', () => {
@@ -14,13 +13,10 @@ describe('NpmPublish Executor', () => {
 		const mockRoot = 'libs/my-domain/foo';
 		const context = {} as unknown as ExecutorContext;
 
-		// Mock the getRoot helper
 		vi.spyOn(projectHelpers, 'getRoot').mockReturnValue(mockRoot);
 
-		// Set the environment variable for TAG
 		process.env.TAG = 'next';
 
-		// Call the executor
 		const output = await executor({}, context);
 
 		// Check if execFileSync was called without a shell, passing the tag as an argument

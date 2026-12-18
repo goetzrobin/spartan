@@ -14,7 +14,6 @@ import { writePerComponentData } from '../../../write-per-component-data';
 import type { GenerateUiDocsExecutorSchema } from './schema';
 
 export default async function runExecutor(options: GenerateUiDocsExecutorSchema, context: ExecutorContext) {
-	// Convert relative paths to absolute paths using workspace root
 	const brainDir = path.join(context.root, options.brainDir);
 	const helmDir = path.join(context.root, options.helmDir);
 	const outputDir = path.join(context.root, options.outputDir);
@@ -54,14 +53,12 @@ export function extractInputsOutputs(project: Project, workspaceRoot: string) {
 	const inputsOutputs: NestedStructure = {};
 
 	project.getSourceFiles().forEach((sourceFile) => {
-		// if the source file is a .spec.ts file then skip
 		if (sourceFile.getFilePath().endsWith('.spec.ts')) {
 			return;
 		}
 
 		sourceFile.getClasses().forEach((cls) => {
 			const className = cls.getName();
-			// Get the full file path and make it relative to workspace root
 			const fullPath = sourceFile.getFilePath();
 			const relativeFilePath = path.relative(workspaceRoot, fullPath);
 			const componentInfo: ComponentInfo = {
@@ -354,10 +351,8 @@ function addToNestedStructure(
 ) {
 	if (!className) return;
 
-	// Split path and remove 'src' and 'lib' segments
 	const pathSegments = relativeFilePath.split(path.sep).filter((segment) => segment !== 'src' && segment !== 'lib');
 
-	// Remove 'libs' prefix if present
 	if (pathSegments[0] === 'libs') {
 		pathSegments.shift();
 	}
@@ -368,7 +363,6 @@ function addToNestedStructure(
 	// Extract library type (e.g., 'brain', 'ui')
 	const libraryType = pathSegments[0];
 
-	// Create the nested structure
 	if (!rootObject[componentType]) {
 		rootObject[componentType] = {};
 	}
@@ -377,6 +371,5 @@ function addToNestedStructure(
 		rootObject[componentType][libraryType] = {};
 	}
 
-	// Add the component to the structure
 	rootObject[componentType][libraryType][className] = componentInfo;
 }

@@ -8,7 +8,6 @@ describe('generateHlmComponentManualInstallation (Angular)', () => {
 	beforeEach(() => {
 		tree = createTreeWithEmptyWorkspace();
 
-		// Fake Angular component files
 		tree.write(
 			'libs/cli/src/generators/ui/libs/button/files/lib/button.component.ts',
 			`
@@ -35,7 +34,6 @@ export class ButtonGroupComponent {}
     `,
 		);
 
-		// Fake style file
 		tree.write('libs/registry/src/styles/style-vega.css', '/* fake css */');
 
 		// Create the components base directory (Nx Tree expects it)
@@ -51,12 +49,10 @@ export class ButtonGroupComponent {}
 		const raw = tree.read(outputPath, 'utf-8');
 		const data = JSON.parse(raw);
 
-		// Check imports are merged correctly
 		expect(data.button['vega']).toContain(
 			"import forwardRef, { ChangeDetectionStrategy, Component, type Input } from '@angular/core'",
 		);
 
-		// Check both component classes are included
 		expect(data.button['vega']).toContain('export class ButtonComponent');
 		expect(data.button['vega']).toContain('export class ButtonGroupComponent');
 	});
