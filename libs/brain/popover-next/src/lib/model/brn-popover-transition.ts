@@ -5,8 +5,8 @@ import { fromClosing } from './brn-popover-closing';
 import { brnAimWhileOpen, brnCrossWhileOpen, brnUntracked, brnUntrackedByPointer } from './brn-popover-crossing';
 import { brnClosesOnScroll } from './brn-popover-derived';
 import { brnEnterFinished, brnEnterStarted, brnEnteringWithParent } from './brn-popover-entering';
-import { hoverWhileOpen } from './brn-popover-hover';
-import { brnAbandonedLeave, brnFocusLeaveDismisses } from './brn-popover-leave';
+import { brnHoverEnded, hoverWhileOpen } from './brn-popover-hover';
+import { brnAbandonedEnd, brnFocusLeaveDismisses } from './brn-popover-leave';
 import type {
 	BrnInputSource,
 	BrnPopoverContext,
@@ -178,7 +178,7 @@ function fromOpen(state: OpenState, event: BrnStateEvent, context: BrnPopoverCon
 		}
 		case 'trigger-abandoned': {
 			if (anchorTrigger(state.owner) !== event.trigger) return unchanged(state);
-			return hoverWhileOpen(brnUntrackedByPointer(state, 'hover'), brnAbandonedLeave(event), context);
+			return brnHoverEnded(brnUntrackedByPointer(state, 'hover'), brnAbandonedEnd(event), context);
 		}
 		case 'parent-item-press': {
 			return requestClose(state, 'item-press', null, context);
