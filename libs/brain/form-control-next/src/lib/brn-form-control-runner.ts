@@ -6,7 +6,7 @@ import type {
 	BrnFormControlProgramCommand,
 	BrnFormControlProgramEvent,
 } from './brn-form-control-token';
-import type { BrnFormControlSettle } from './model/brn-form-control-model';
+import type { BrnFormControlChangeReason, BrnFormControlSettle } from './model/brn-form-control-model';
 
 export interface BrnFormControlRunTarget<Value> {
 	readonly host: HTMLElement;
@@ -28,11 +28,12 @@ export interface BrnFormControlRunTarget<Value> {
 function brnGovernChange<Value>(
 	governor: BrnFormControlGovernor<Value> | null,
 	value: Value,
+	reason: BrnFormControlChangeReason,
 	cause: Event,
 	settle: BrnFormControlSettle,
 ): void {
 	if (governor === null) settle(false);
-	else governor.propose(value, cause, settle);
+	else governor.propose(value, reason, cause, settle);
 }
 
 export function brnRunFormControlCommand<Value>(
@@ -45,7 +46,7 @@ export function brnRunFormControlCommand<Value>(
 				target.valueChangeDetails.emit({
 					value: command.value,
 					event: command.cause,
-					reason: 'none',
+					reason: command.reason,
 					cancel: () => {
 						target.send({ type: 'change-canceled', id: command.id });
 					},
@@ -60,7 +61,7 @@ export function brnRunFormControlCommand<Value>(
 			return;
 		}
 		case 'govern-change': {
-			brnGovernChange(target.governor(), command.value, command.cause, (taken) => {
+			brnGovernChange(target.governor(), command.value, command.reason, command.cause, (taken) => {
 				target.send({ type: 'change-governed', id: command.id, taken });
 			});
 			return;
