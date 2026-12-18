@@ -25,7 +25,7 @@ A family (`it.each`, `describe.for`) is one line.
 
 Swipes and snap points are Base UI drawer features that no spartan primitive has. The handle and trigger tests are the dialog's, so they point at the dialog trace.
 
-1. `drw-1` **exposes the attributes rendered by borrowed trigger and close parts** (browser; missing feature)
+1. `drw-1` **exposes the attributes rendered by borrowed trigger and close parts** (browser)
    A disabled trigger and a disabled Close part get `data-disabled`; an open trigger gets `data-popup-open`. The dialog parts set the same attributes, but no drawer test can claim it until the drawer has parts.
 2. `drw-2` **uses a size-based swipe threshold** (browser)
    A swipe closes the drawer once it passes a distance that depends on the popup size.
@@ -48,13 +48,13 @@ Swipes and snap points are Base UI drawer features that no spartan primitive has
 2. `drw-16` **does not dismiss a controlled drawer via swipe when open is always true** (browser)
 3. `drw-17` **does not restore snap point when a controlled swipe close is accepted by the parent** (browser)
 4. `drw-18` **restores snap point and swipe offsets when swipe close is canceled** (browser)
-5. `drw-19` **damps active snap point overshoot after the swipe direction is established** (browser; missing feature)
+5. `drw-19` **damps active snap point overshoot after the swipe direction is established** (browser)
 6. `drw-20` **allows dragging past a snap point when snapToSequentialPoints is enabled** (browser; missing feature)
 7. `drw-21` **advances on a short flick with a trailing stationary sample: %s** (browser; missing feature)
    Two variants.
 8. `drw-22` **stays on the current snap point after repeated stationary samples** (browser; missing feature)
 9. `drw-23` **advances to the next snap point on fast flicks when snapToSequentialPoints is enabled** (browser; missing feature)
-10. `drw-24` **keeps the drawer open on low-velocity swipes near a snap point** (browser; missing feature)
+10. `drw-24` **keeps the drawer open on low-velocity swipes near a snap point** (browser)
 11. `drw-25` **keeps the drawer open when the release velocity reverses during an upward swipe** (browser; missing feature)
 12. `drw-26` **chooses the nearest sequential snap point on a slow drag** (browser; missing feature)
 13. `drw-27` **advances a sequential snap point toward dismissal** (browser; missing feature)
@@ -133,7 +133,7 @@ The provider tracks every open drawer so that `Drawer.Indent` and `Drawer.Indent
 
 ### size and nested drawers
 
-1. `drw-60` **applies a negative snap point offset to upward drawers** (browser; missing feature)
+1. `drw-60` **applies a negative snap point offset to upward drawers** (browser)
 2. `drw-61` **keeps the last measured popup height while nested content stretches it** (browser; missing feature)
 3. `drw-62` **ignores a queued measurement after the popup unmounts** (browser; missing feature)
 4. `drw-63` **includes border size in frontmost height CSS variable for nested drawers** (browser; missing feature)
@@ -148,7 +148,7 @@ The provider tracks every open drawer so that `Drawer.Indent` and `Drawer.Indent
 
 ## DrawerContent.test.tsx
 
-1. `drw-71` **does not add public swipe-ignore attributes** (browser; missing feature)
+1. `drw-71` **does not add public swipe-ignore attributes** (browser)
    `Drawer.Content` marks text that a mouse can select without starting a swipe, without the public ignore attribute.
 
 ## DrawerIndent.test.tsx
