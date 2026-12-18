@@ -103,7 +103,7 @@ export class BrnSelectStore implements BrnFormControlGovernor<unknown> {
 		arrowHeight: () => brnSelectArrowHeight(this.popover.parts.content(), untracked(this._program.state)),
 		items: () => this.items(),
 		keepMounted: (keep) => {
-			this.popover.send({ type: 'behavior-keep-changed', keep });
+			this.popover.behaviorKeepChanged(keep);
 		},
 		propose: (value, cause) => {
 			this.control.propose(value.kind === 'single' ? value.value : value.values, cause);
