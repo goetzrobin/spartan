@@ -160,4 +160,18 @@ export class BrnSelectItem implements BrnSelectItemRef, OnInit, OnChanges, After
 	selector: '[brnSelectItemText]',
 	exportAs: 'brnSelectItemText',
 })
-export class BrnSelectItemText {}
+export class BrnSelectItemText {
+	public readonly item = brnRequiredSelectItem();
+}
+
+function brnRequiredSelectItem(): BrnSelectItem {
+	const item = inject(BrnSelectItem, { optional: true });
+	if (item === null) {
+		throw new Error(
+			'BrnSelect: brnSelectItemText must be placed inside an element with brnSelectItem. ' +
+				'The text is the label of the item it is placed in. ' +
+				'Fix: move it into an element with `brnSelectItem`.',
+		);
+	}
+	return item;
+}
