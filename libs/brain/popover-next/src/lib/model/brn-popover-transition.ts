@@ -168,6 +168,9 @@ function fromOpen(state: OpenState, event: BrnStateEvent, context: BrnPopoverCon
 		case 'close-press': {
 			return requestClose(state, 'close-press', 'final', context);
 		}
+		case 'swipe-dismiss': {
+			return requestClose(state, 'swipe', 'final', context);
+		}
 		case 'escape-key':
 		case 'item-press':
 		case 'popup-tab':

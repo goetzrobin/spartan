@@ -67,6 +67,7 @@ export type BrnDrawerChangeReason = 'swipe' | 'close' | 'none';
 export type BrnDrawerEvent =
 	| { readonly type: 'measured'; readonly layout: BrnDrawerLayout }
 	| { readonly type: 'snap-point-input'; readonly input: BrnDrawerSnapInput }
+	| { readonly type: 'snap-points-input' }
 	| { readonly type: 'swipe-pressed'; readonly pointer: BrnDrawerPointerSample }
 	| { readonly type: 'swipe-moved'; readonly pointer: BrnDrawerPointerSample }
 	| { readonly type: 'swipe-released'; readonly pointer: BrnDrawerPointerSample }
@@ -99,6 +100,14 @@ export const BRN_DRAWER_UNMEASURED: BrnDrawerLayout = {
 	rootFontSize: brnDrawerPixels(16),
 };
 
+export function brnDrawerSnapFallback(snap: BrnDrawerSnapSelection, context: BrnDrawerContext): BrnDrawerSnapSelection {
+	if (snap.kind === 'controlled' || context.snapPoints.length === 0) {
+		return snap;
+	}
+	const listed = snap.value !== null && context.snapPoints.some((point) => Object.is(point, snap.value));
+	return listed ? snap : { kind: 'uncontrolled', value: context.defaultSnapPoint };
+}
+
 export function brnInitialDrawerState(input: BrnDrawerSnapInput, context: BrnDrawerContext): BrnDrawerLive {
 	return {
 		kind: 'resting',
@@ -106,6 +115,6 @@ export function brnInitialDrawerState(input: BrnDrawerSnapInput, context: BrnDra
 		snap:
 			input.kind === 'set'
 				? { kind: 'controlled', value: input.value }
-				: { kind: 'uncontrolled', value: context.defaultSnapPoint },
+				: brnDrawerSnapFallback({ kind: 'uncontrolled', value: context.defaultSnapPoint }, context),
 	};
 }
