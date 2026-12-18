@@ -135,7 +135,7 @@ export type BrnSelectEvent<Key, Value> =
 	| { readonly type: 'list-scrolled'; readonly metrics: BrnSelectScrollMetrics }
 	| { readonly type: 'arrow-hovered'; readonly direction: BrnSelectScrollDirection; readonly moved: boolean }
 	| { readonly type: 'arrow-left' }
-	| { readonly type: 'scroll-tick-elapsed'; readonly measure: BrnSelectScrollMeasure }
+	| { readonly type: 'scroll-tick-elapsed'; readonly measure: BrnSelectScrollMeasure | null }
 	| { readonly type: 'popup-aligned'; readonly highlighted: boolean }
 	| { readonly type: 'alignment-refused' }
 	| { readonly type: 'autofilled'; readonly text: string }
