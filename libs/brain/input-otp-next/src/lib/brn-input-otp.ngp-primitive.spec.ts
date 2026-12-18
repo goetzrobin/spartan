@@ -357,6 +357,15 @@ describe('BrnInputOtp, ng-primitives NgpInputOtp', () => {
 			expect(container).not.toHaveAttribute('data-hover');
 		});
 
+		it('removes data-press when the browser cancels the press', async () => {
+			await renderNgp(1);
+			const container = screen.getByTestId('input-otp');
+			fireEvent.pointerDown(container);
+			expect(container).toHaveAttribute('data-press');
+			fireEvent.pointerCancel(container);
+			expect(container).not.toHaveAttribute('data-press');
+		});
+
 		it('toggles data-press on pointer down/up [ngotp-66]', async () => {
 			await renderNgp(1);
 			const container = screen.getByTestId('input-otp');

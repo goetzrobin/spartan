@@ -83,6 +83,7 @@ export type BrnInputOtpEvent<Slot, Cause> =
 	| { readonly type: 'pointer-left' }
 	| { readonly type: 'pointer-pressed' }
 	| { readonly type: 'pointer-released' }
+	| { readonly type: 'pointer-cancelled' }
 	| { readonly type: 'rendered' }
 	| { readonly type: 'focus-requested' }
 	| { readonly type: 'destroyed' };

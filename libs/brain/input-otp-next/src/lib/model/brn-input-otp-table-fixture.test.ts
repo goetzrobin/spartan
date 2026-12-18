@@ -174,6 +174,7 @@ export const otpColumns = {
 	'pointer-left': { event: { type: 'pointer-left' } },
 	'pointer-pressed': { event: { type: 'pointer-pressed' } },
 	'pointer-released': { event: { type: 'pointer-released' } },
+	'pointer-cancelled': { event: { type: 'pointer-cancelled' } },
 	rendered: { event: { type: 'rendered' } },
 	'rendered/autofocus': { event: { type: 'rendered' }, context: { autofocus: true } },
 	'focus-requested': { event: { type: 'focus-requested' } },

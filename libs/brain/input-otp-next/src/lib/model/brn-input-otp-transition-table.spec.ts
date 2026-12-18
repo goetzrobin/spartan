@@ -102,6 +102,7 @@ const table: Record<OtpRow, Record<OtpColumnName, string>> = {
 		'pointer-pressed':
 			'idle | slots s0,s1,s2,s3 | focus none | composing none | pending none | - press | accepted | []',
 		'pointer-released': 'idle | slots s0,s1,s2,s3 | focus none | composing none | pending none | - | ignored | []',
+		'pointer-cancelled': 'idle | slots s0,s1,s2,s3 | focus none | composing none | pending none | - | ignored | []',
 		rendered: 'rendered | slots s0,s1,s2,s3 | focus none | composing none | pending none | - | accepted | []',
 		'rendered/autofocus':
 			'rendered | slots s0,s1,s2,s3 | focus none | composing none | pending none | - | accepted | [{"type":"focus-slot","slot":"s2"}]',
@@ -209,6 +210,7 @@ const table: Record<OtpRow, Record<OtpColumnName, string>> = {
 		'pointer-pressed':
 			'rendered | slots s0,s1,s2,s3 | focus none | composing none | pending none | - press | accepted | []',
 		'pointer-released': 'rendered | slots s0,s1,s2,s3 | focus none | composing none | pending none | - | ignored | []',
+		'pointer-cancelled': 'rendered | slots s0,s1,s2,s3 | focus none | composing none | pending none | - | ignored | []',
 		rendered: 'rendered | slots s0,s1,s2,s3 | focus none | composing none | pending none | - | ignored | []',
 		'rendered/autofocus':
 			'rendered | slots s0,s1,s2,s3 | focus none | composing none | pending none | - | ignored | []',
@@ -315,6 +317,7 @@ const table: Record<OtpRow, Record<OtpColumnName, string>> = {
 		'pointer-pressed':
 			'rendered | slots s0,s1,s2,s3 | focus s1 | composing none | pending none | - press | accepted | []',
 		'pointer-released': 'rendered | slots s0,s1,s2,s3 | focus s1 | composing none | pending none | - | ignored | []',
+		'pointer-cancelled': 'rendered | slots s0,s1,s2,s3 | focus s1 | composing none | pending none | - | ignored | []',
 		rendered: 'rendered | slots s0,s1,s2,s3 | focus s1 | composing none | pending none | - | ignored | []',
 		'rendered/autofocus': 'rendered | slots s0,s1,s2,s3 | focus s1 | composing none | pending none | - | ignored | []',
 		'focus-requested':
@@ -412,6 +415,7 @@ const table: Record<OtpRow, Record<OtpColumnName, string>> = {
 		'pointer-pressed':
 			'rendered | slots s0,s1,s2,s3 | focus s2 | composing s2: | pending none | - press | accepted | []',
 		'pointer-released': 'rendered | slots s0,s1,s2,s3 | focus s2 | composing s2: | pending none | - | ignored | []',
+		'pointer-cancelled': 'rendered | slots s0,s1,s2,s3 | focus s2 | composing s2: | pending none | - | ignored | []',
 		rendered: 'rendered | slots s0,s1,s2,s3 | focus s2 | composing s2: | pending none | - | ignored | []',
 		'rendered/autofocus': 'rendered | slots s0,s1,s2,s3 | focus s2 | composing s2: | pending none | - | ignored | []',
 		'focus-requested':
@@ -525,6 +529,8 @@ const table: Record<OtpRow, Record<OtpColumnName, string>> = {
 		'pointer-pressed':
 			'rendered | slots s0,s1,s2,s3 | focus s1 | composing none | pending 12>2:none | - press | accepted | []',
 		'pointer-released':
+			'rendered | slots s0,s1,s2,s3 | focus s1 | composing none | pending 12>2:none | - | ignored | []',
+		'pointer-cancelled':
 			'rendered | slots s0,s1,s2,s3 | focus s1 | composing none | pending 12>2:none | - | ignored | []',
 		rendered: 'rendered | slots s0,s1,s2,s3 | focus s1 | composing none | pending 12>2:none | - | ignored | []',
 		'rendered/autofocus':
@@ -642,6 +648,8 @@ const table: Record<OtpRow, Record<OtpColumnName, string>> = {
 		'pointer-pressed':
 			'rendered | slots s0,s1,s2,s3 | focus none | composing none | pending none | hover press | ignored | []',
 		'pointer-released':
+			'rendered | slots s0,s1,s2,s3 | focus none | composing none | pending none | hover | accepted | []',
+		'pointer-cancelled':
 			'rendered | slots s0,s1,s2,s3 | focus none | composing none | pending none | hover | accepted | []',
 		rendered: 'rendered | slots s0,s1,s2,s3 | focus none | composing none | pending none | hover press | ignored | []',
 		'rendered/autofocus':
@@ -761,6 +769,8 @@ const table: Record<OtpRow, Record<OtpColumnName, string>> = {
 			'rendered | slots s0,s1,s2,s3 | focus s3 | composing none | pending none | - press | refocus after render | accepted | []',
 		'pointer-released':
 			'rendered | slots s0,s1,s2,s3 | focus s3 | composing none | pending none | - | refocus after render | ignored | []',
+		'pointer-cancelled':
+			'rendered | slots s0,s1,s2,s3 | focus s3 | composing none | pending none | - | refocus after render | ignored | []',
 		rendered:
 			'rendered | slots s0,s1,s2,s3 | focus s3 | composing none | pending none | - | refocus after render | ignored | []',
 		'rendered/autofocus':
@@ -825,6 +835,7 @@ const table: Record<OtpRow, Record<OtpColumnName, string>> = {
 		'pointer-left': 'destroyed | ignored | []',
 		'pointer-pressed': 'destroyed | ignored | []',
 		'pointer-released': 'destroyed | ignored | []',
+		'pointer-cancelled': 'destroyed | ignored | []',
 		rendered: 'destroyed | ignored | []',
 		'rendered/autofocus': 'destroyed | ignored | []',
 		'focus-requested': 'destroyed | ignored | []',

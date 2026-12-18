@@ -246,7 +246,8 @@ function live<Slot, Cause>(
 		case 'pointer-pressed': {
 			return flagged(state, 'pressed', !context.disabled);
 		}
-		case 'pointer-released': {
+		case 'pointer-released':
+		case 'pointer-cancelled': {
 			return flagged(state, 'pressed', false);
 		}
 		case 'rendered': {
