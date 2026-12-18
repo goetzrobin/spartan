@@ -9,7 +9,7 @@ Source: Base UI `packages/react/src/popover`, commit 315eba7. Each Base UI test 
 
 Ids by source, read by `tools/parity` to split the score by library (any other prefix, such as `ng-<n>`, is our own):
 
-- Base UI: ids `root-<n>`, `detached-<n>`, `trigger-<n>`, `popup-<n>`, `close-<n>`, `backdrop-<n>`, `title-<n>`, `transition-<n>`, `positioner-<n>`, `conformance-<n>`, `detached-conformance-<n>`, `viewport-conformance-<n>`.
+- Base UI: ids `root-<n>`, `detached-<n>`, `trigger-<n>`, `popup-<n>`, `close-<n>`, `backdrop-<n>`, `title-<n>`, `transition-<n>`, `positioner-<n>`, `conformance-<n>`, `detached-conformance-<n>`, `viewport-conformance-<n>`, and from `packages/react/src/utils/popups/focus` (commit c89b313) `ffm-<n>`.
 - ng-primitives: ids `ngp-<n>`.
 - 1.x tests of the popover, commit 2e76e127. Ids `old-pop-<n>`.
 
@@ -421,6 +421,13 @@ Base UI's Positioner is a plain block `div`. Ours is `display: grid` while the p
 6. `positioner-7` **stays anchored to the trigger while closing from a tooltip-trigger Close part** (browser; waits for the tooltip rewrite)
 7. `positioner-8-22` **`--transform-origin`** (browser): center, start and end alignment, start and end in right-to-left, horizontal sides, side offset (bottom and top), align offset, a narrow anchor with a virtual arrow, a flipped alignment, a 1 px shift, shifts on the cross axis (start, end, horizontal), with an arrow, and a popup shifted over the anchor. 15 tests.
    Table-driven against `brn-float` (`brn-float-origin.spec.ts`), with Base UI's sizes. As in Base UI, an aligned arrowless popup grows from its aligned edge until a shift of more than 1 px; otherwise from a virtual arrow (no padding, so it cannot displace the popup); the side coordinate is `calc(100% + offset)` on top and left. `sideCollision: 'shift'` is added for the last case. Direction: Base UI reads the floating element's direction; the positioner here is portalled to the body, so a right-to-left anchor also counts.
+
+## FloatingFocusManager.test.tsx
+
+Base UI `packages/react/src/utils/popups/focus/FloatingFocusManager.test.tsx`, commit c89b313. Only the focus-out rule the overlay tree implements: an overlay is told about focus that leaves an element it holds (its popup, its triggers, the overlays opened from inside its popup) for one it does not hold and that is not an ancestor's popup or trigger. An overlay that never held focus is not told.
+
+1. `ffm-1` **focus leaving the reference closes the floating element while it is open** (tree)
+   prop: closeOnFocusOut. Reference focused, Tab to the next button: `onOpenChange(false, 'focus-out')` once.
 
 ## Shared suite: popupConformanceTests (run for the popover with click triggers)
 
