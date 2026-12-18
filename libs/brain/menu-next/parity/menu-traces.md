@@ -1445,12 +1445,12 @@ A family (`describe.for`, `it.each`) is one line.
 
 ### nested menus › with $mode triggers
 
-4. `menu-506` **supports keyboard navigation regardless of which trigger opened the menu** (browser; missing feature)
-   Menu triggers sit inside the menu; no handle for triggers outside it yet.
-5. `menu-507` **opens a submenu on click when hover is disabled** (browser; missing feature)
-   Menu triggers sit inside the menu; no handle for triggers outside it yet.
-6. `menu-508` **closes every level when clicking outside the deepest submenu** (browser; missing feature)
-   Menu triggers sit inside the menu; no handle for triggers outside it yet.
+4. `menu-506` **supports keyboard navigation regardless of which trigger opened the menu** (browser; covered)
+   brn-menu-handle-nested.spec.ts: "supports keyboard navigation regardless of which trigger opened the menu", for contained and detached triggers.
+5. `menu-507` **opens a submenu on click when hover is disabled** (browser; covered)
+   brn-menu-handle-nested.spec.ts: "opens a submenu on click when hover is disabled", for contained and detached triggers.
+6. `menu-508` **closes every level when clicking outside the deepest submenu** (browser; covered)
+   brn-menu-handle-nested.spec.ts: "closes every level when clicking outside the deepest submenu", for contained and detached triggers.
 7. `menu-509` **selects nested items with click, drag, release** (browser; missing feature)
    Menu triggers sit inside the menu; no handle for triggers outside it yet.
 
