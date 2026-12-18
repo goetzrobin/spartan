@@ -1,0 +1,28 @@
+import { InjectionToken, type Signal } from '@angular/core';
+import type { BrnDecision, BrnProgramOutcome } from '@spartan-ng/brain/core';
+import type { BrnCalendarContext, BrnCalendarEvent, BrnCalendarState } from './model/brn-calendar-model';
+import type { BrnCalendarDayMarks, BrnCalendarPlace } from './model/brn-calendar-views';
+
+export interface BrnCalendarRef<D> {
+	readonly state: Signal<BrnCalendarState<D>>;
+	readonly context: Signal<BrnCalendarContext<D>>;
+	readonly place: Signal<BrnCalendarPlace<D>>;
+	readonly months: Signal<readonly D[]>;
+	readonly disabled: Signal<boolean>;
+	readonly previousDisabled: Signal<boolean>;
+	readonly nextDisabled: Signal<boolean>;
+	send(event: BrnCalendarEvent<D, Event>): BrnProgramOutcome<BrnDecision>;
+	key(date: D): string;
+	labelId(month: D): string;
+	marks(month: D, date: D): BrnCalendarDayMarks;
+	holdsDay(target: EventTarget | null): boolean;
+}
+
+export interface BrnCalendarGridRef<D> {
+	readonly month: Signal<D>;
+}
+
+export const BRN_CALENDAR = new InjectionToken<BrnCalendarRef<unknown>>('BrnCalendar');
+export const BRN_CALENDAR_GRID = new InjectionToken<BrnCalendarGridRef<unknown>>('BrnCalendarGrid');
+
+export const BRN_CALENDAR_DAY_MARK = 'data-brn-calendar-day';

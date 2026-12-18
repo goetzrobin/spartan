@@ -78,3 +78,7 @@ export function brnCalendarWeekStart<D>(dates: BrnCalendarDates<D>, date: D, wee
 export function brnCalendarWeekEnd<D>(dates: BrnCalendarDates<D>, date: D, weekStartsOn: number): D {
 	return brnCalendarShiftDays(dates, brnCalendarWeekStart(dates, date, weekStartsOn), BRN_CALENDAR_DAYS_PER_WEEK - 1);
 }
+
+export function brnCalendarDayKey<D>(dates: BrnCalendarDates<D>, date: D): string {
+	return `${dates.getYear(date)}-${dates.getMonth(date)}-${dates.getDate(date)}`;
+}

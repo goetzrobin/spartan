@@ -71,21 +71,21 @@ export function brnCalendarNearestEnabledInMonth<D>(limits: BrnCalendarLimits<D>
 export function brnCalendarSettle<D>(limits: BrnCalendarLimits<D>, date: D): D {
 	const day = limits.dates.startOfDay(date);
 	if (!brnCalendarUnavailable(limits, day)) return day;
-	return (
-		brnCalendarNearestEnabledInMonth(limits, day, limits.dates.getDate(day)) ??
-		brnCalendarFindEnabled(limits, day, 1) ??
-		brnCalendarFindEnabled(limits, day, -1) ??
-		day
-	);
-}
-
-function clamped<D>(limits: BrnCalendarLimits<D>, day: D): D {
-	if (limits.min !== null && brnCalendarBeforeMin(limits, day)) return limits.dates.startOfDay(limits.min);
-	if (limits.max !== null && brnCalendarAfterMax(limits, day)) return limits.dates.startOfDay(limits.max);
-	return day;
+	return brnCalendarFindEnabled(limits, day, 1) ?? brnCalendarFindEnabled(limits, day, -1) ?? day;
 }
 
 export function brnCalendarResolve<D>(limits: BrnCalendarLimits<D>, target: D, step: BrnCalendarSearchStep): D | null {
-	const start = clamped(limits, limits.dates.startOfDay(target));
-	return brnCalendarFindEnabled(limits, start, step) ?? brnCalendarFindEnabled(limits, start, step === 1 ? -1 : 1);
+	const day = limits.dates.startOfDay(target);
+	if (limits.min !== null && brnCalendarBeforeMin(limits, day)) return brnCalendarFindEnabled(limits, limits.min, 1);
+	if (limits.max !== null && brnCalendarAfterMax(limits, day)) return brnCalendarFindEnabled(limits, limits.max, -1);
+	return brnCalendarFindEnabled(limits, day, step);
+}
+
+export function brnCalendarWithin<D>(limits: BrnCalendarLimits<D>, first: D, last: D): BrnCalendarLimits<D> {
+	const { dates } = limits;
+	return {
+		...limits,
+		min: limits.min !== null && brnCalendarCompareDays(dates, limits.min, first) > 0 ? limits.min : first,
+		max: limits.max !== null && brnCalendarCompareDays(dates, limits.max, last) < 0 ? limits.max : last,
+	};
 }

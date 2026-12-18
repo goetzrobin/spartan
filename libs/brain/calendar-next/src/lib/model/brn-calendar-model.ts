@@ -38,7 +38,9 @@ export type BrnCalendarCommand<D, Cause> =
 			readonly reason: BrnCalendarChangeReason;
 			readonly cause: Cause;
 	  }
-	| { readonly type: 'prevent-default'; readonly cause: Cause };
+	| { readonly type: 'prevent-default'; readonly cause: Cause }
+	| { readonly type: 'emit-focused-change'; readonly date: D }
+	| { readonly type: 'emit-month-change'; readonly month: D };
 
 export interface BrnCalendarContext<D> extends BrnCalendarLimits<D> {
 	readonly today: D;

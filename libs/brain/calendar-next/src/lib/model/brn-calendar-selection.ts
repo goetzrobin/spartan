@@ -12,6 +12,15 @@ export type BrnCalendarSelection<D> =
 
 export type BrnCalendarMode = BrnCalendarSelection<unknown>['mode'];
 
+export type BrnCalendarValue<D> = D | readonly D[] | BrnCalendarRange<D> | null;
+
+export interface BrnCalendarSelectionRules {
+	readonly mode: BrnCalendarMode;
+	readonly required: boolean;
+	readonly min: number;
+	readonly max: number | null;
+}
+
 export interface BrnCalendarDaySelection {
 	readonly selected: boolean;
 	readonly rangeStart: boolean;
@@ -93,4 +102,58 @@ export function brnCalendarDaySelection<D>(
 			return { selected: rangeStart || rangeEnd, rangeStart, rangeEnd, rangeMiddle };
 		}
 	}
+}
+
+function isRange<D>(value: BrnCalendarValue<D>): value is BrnCalendarRange<D> {
+	return typeof value === 'object' && value !== null && !Array.isArray(value) && 'start' in value && 'end' in value;
+}
+
+function isList<D>(value: BrnCalendarValue<D>): value is readonly D[] {
+	return Array.isArray(value);
+}
+
+export function brnCalendarSelectionOf<D>(
+	rules: BrnCalendarSelectionRules,
+	value: BrnCalendarValue<D>,
+): BrnCalendarSelection<D> {
+	switch (rules.mode) {
+		case 'single': {
+			return { mode: 'single', value: isList(value) || isRange(value) ? null : value, required: rules.required };
+		}
+		case 'multiple': {
+			return { mode: 'multiple', value: isList(value) ? value : [], min: rules.min, max: rules.max };
+		}
+		case 'range': {
+			return { mode: 'range', value: isRange(value) ? value : BRN_CALENDAR_EMPTY_RANGE };
+		}
+	}
+}
+
+export function brnCalendarValueFilled<D>(value: BrnCalendarValue<D>): boolean {
+	if (isList(value)) return value.length > 0;
+	if (isRange(value)) return value.start !== null || value.end !== null;
+	return value !== null;
+}
+
+function sameOrBothNull<D>(dates: BrnCalendarDates<D>, a: D | null, b: D | null): boolean {
+	return a === null || b === null ? a === b : brnCalendarSameDay(dates, a, b);
+}
+
+export function brnCalendarValuesEqual<D>(
+	dates: BrnCalendarDates<D>,
+	a: BrnCalendarValue<D>,
+	b: BrnCalendarValue<D>,
+): boolean {
+	if (isList(a) || isList(b)) {
+		return (
+			isList(a) &&
+			isList(b) &&
+			a.length === b.length &&
+			a.every((entry, index) => sameOrBothNull(dates, entry, b[index] ?? null))
+		);
+	}
+	if (isRange(a) || isRange(b)) {
+		return isRange(a) && isRange(b) && sameOrBothNull(dates, a.start, b.start) && sameOrBothNull(dates, a.end, b.end);
+	}
+	return sameOrBothNull(dates, a, b);
 }
