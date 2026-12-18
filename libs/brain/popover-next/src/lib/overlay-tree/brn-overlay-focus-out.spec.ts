@@ -87,7 +87,7 @@ describe('BrnOverlayTree focus leaving an overlay', () => {
 		expect(log).toEqual(['child focus-out']);
 	});
 
-	it('reports focus that moves from outside to an element outside every popover', () => {
+	it('does not report focus moving between elements outside overlays that never held focus', () => {
 		const log: string[] = [];
 		const parent = open(tree, log, 'parent', document.body);
 		open(tree, log, 'child', parent.popup);
@@ -102,6 +102,32 @@ describe('BrnOverlayTree focus leaving an overlay', () => {
 		open(tree, log, 'child', parent.popup);
 		element('button', parent.popup).focus();
 		expect(log).toEqual([]);
+	});
+
+	it('reports focus that leaves a trigger inside a shadow root for the light DOM (own test, no upstream trace)', () => {
+		const log: string[] = [];
+		const host = element('div', document.body);
+		const trigger = document.createElement('button');
+		host.attachShadow({ mode: 'open' }).append(trigger);
+		const popup = element('div', document.body);
+		tree.register({
+			elements: () => [popup, trigger],
+			popup: () => popup,
+			opener: () => trigger,
+			roots: () => [],
+			origin: () => null,
+			holdsFocus: () => false,
+			kind: () => 'popup',
+			takesOutsidePress: () => true,
+			onOutsidePress: () => undefined,
+			onEscape: () => ({ dismissed: false, propagation: 'allowed' }),
+			onFocusOut: () => {
+				log.push('shadow focus-out');
+			},
+		});
+		trigger.focus();
+		element('button', document.body).focus();
+		expect(log).toEqual(['shadow focus-out']);
 	});
 
 	it('focus leaving the reference closes the floating element while it is open [ffm-1]', () => {

@@ -32,6 +32,13 @@ function holds(family: readonly BrnOverlayRegistration[], nodes: readonly Elemen
 	return family.some((member) => brnOverlayContains(member, nodes));
 }
 
+function hostedIn(family: readonly BrnOverlayRegistration[], host: Element | undefined): boolean {
+	if (host === undefined) return false;
+	return family.some((member) =>
+		member.elements().some((element) => !host.contains(element) && composedAncestors(element).includes(host)),
+	);
+}
+
 export function brnFocusLeft(
 	overlays: readonly BrnOverlayRegistration[],
 	path: readonly Element[],
@@ -40,7 +47,7 @@ export function brnFocusLeft(
 	const left = composedAncestors(from);
 	return overlays.filter((_, index) => {
 		const family = overlays.slice(index);
-		if (!holds(family, left) || holds(family, path)) return false;
+		if (!(holds(family, left) || hostedIn(family, left[0])) || holds(family, path)) return false;
 		return !focusedOnAncestor(ancestorsOf(overlays, index), path[0]);
 	});
 }
