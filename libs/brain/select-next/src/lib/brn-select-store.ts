@@ -30,6 +30,7 @@ import {
 	type BrnSelectItems,
 	brnSelectStringLabel,
 	brnSelectStringValue,
+	brnSelectValues,
 } from './brn-select-labels';
 import {
 	type BrnSelectItemRef,
@@ -39,6 +40,8 @@ import {
 	type BrnSelectTimeCommand,
 	brnRunSelectCommand,
 	brnRunSelectListCommand,
+	brnSelectEntryOf,
+	brnSelectInDocumentOrder,
 	brnSelectTimeEnded,
 } from './brn-select-runner';
 import { BRN_SELECT_TYPEAHEAD } from './brn-select-typeahead';
@@ -52,7 +55,6 @@ import {
 import {
 	BRN_SELECT_IGNORED,
 	type BrnSelectContext,
-	type BrnSelectEntry,
 	type BrnSelectResult,
 	type BrnSelectScrollDirection,
 	type BrnSelectState,
@@ -63,6 +65,7 @@ import { nextBrnSelectState } from './model/brn-select-steps';
 
 export interface BrnSelectOptions {
 	autoComplete(): string | undefined;
+	multiple(): boolean;
 	highlightItemOnHover(): boolean;
 	isItemEqualToValue(): BrnSelectItemEquality | undefined;
 	itemToStringLabel(): BrnSelectItemToString | undefined;
@@ -86,14 +89,6 @@ const LIST_CONTEXT: Omit<BrnFilterContext, 'highlightItemOnHover'> = {
 	direction: 'ltr',
 	limit: null,
 };
-
-function inDocumentOrder(a: Item, b: Item): number {
-	return a.element.compareDocumentPosition(b.element) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1;
-}
-
-function entryOf(item: Item): BrnSelectEntry<Item, unknown> {
-	return { key: item, value: item.value(), label: item.label(), disabled: item.disabled() };
-}
 
 @Injectable()
 export class BrnSelectStore implements BrnFormControlGovernor<unknown> {
@@ -151,9 +146,7 @@ export class BrnSelectStore implements BrnFormControlGovernor<unknown> {
 		const list = this.list.state();
 		return list.kind === 'open' && list.highlight.kind === 'item' ? list.highlight.key : null;
 	});
-	public readonly serializedValue = computed(() =>
-		brnSelectStringValue(this.control.value(), this._options.itemToStringValue()),
-	);
+	public readonly selectedValues = computed(() => brnSelectValues(this.control.value()));
 	public readonly placeholder = computed(() => brnSelectShowsPlaceholder(this._program.state(), this.context()));
 	public readonly openInput = computed<BrnPressInput | null>(() => {
 		const state = this.popover.api.state();
@@ -245,13 +238,18 @@ export class BrnSelectStore implements BrnFormControlGovernor<unknown> {
 		this.itemsChanged();
 	}
 
+	public modeChanged(): void {
+		this.send({ type: 'mode-changed', value: this._valueOf(untracked(this.control.value)) });
+	}
+
 	private _valueOf(value: unknown): BrnSelectedValue<unknown> {
+		if (untracked(this._options.multiple)) return { kind: 'multiple', values: brnSelectValues(value) };
 		return { kind: 'single', value: value ?? null };
 	}
 
 	private _listed(items: readonly Item[]): void {
-		const sorted = [...items].sort(inDocumentOrder);
-		this.send({ type: 'items-changed', entries: sorted.map(entryOf) });
+		const sorted = [...items].sort(brnSelectInDocumentOrder);
+		this.send({ type: 'items-changed', entries: sorted.map(brnSelectEntryOf) });
 		this.list.listed(
 			sorted.map((item) => ({
 				key: item,

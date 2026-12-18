@@ -132,6 +132,11 @@ function live<Key, Value, Cause>(
 		case 'value-changed': {
 			return valueChanged(state, event, context);
 		}
+		case 'mode-changed': {
+			if (event.value.kind === state.value.kind)
+				return valueChanged(state, { ...event, type: 'value-changed' }, context);
+			return brnSelectStepped(brnSelectTypeaheadWithoutSelection({ ...state, value: event.value }, context));
+		}
 		case 'opening': {
 			return opening(state, event.highlight);
 		}

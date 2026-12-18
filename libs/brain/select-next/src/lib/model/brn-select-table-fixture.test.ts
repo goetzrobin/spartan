@@ -129,6 +129,8 @@ export const columns = {
 	'value-changed': sent({ type: 'value-changed', value: single('cherry') }),
 	'value-changed/cleared': sent({ type: 'value-changed', value: single(null) }),
 	'value-changed/multiple': sent({ type: 'value-changed', value: multiple('cherry') }),
+	'mode-changed': sent({ type: 'mode-changed', value: multiple('cherry') }),
+	'mode-changed/same-kind': sent({ type: 'mode-changed', value: single('cherry') }),
 	'popup-opened': sent({ type: 'popup-opened' }),
 	'popup-opened/touch': sent({ type: 'popup-opened' }, { openInput: 'touch' }),
 	'popup-closed': sent({ type: 'popup-closed' }),
@@ -184,6 +186,7 @@ export type SentType = (typeof columns)[ColumnName]['event']['type'];
 export const columnsByType = {
 	'items-changed': ['items-changed', 'items-changed/orphaned'],
 	'value-changed': ['value-changed', 'value-changed/cleared', 'value-changed/multiple'],
+	'mode-changed': ['mode-changed', 'mode-changed/same-kind'],
 	'popup-opened': ['popup-opened', 'popup-opened/touch'],
 	'popup-closed': ['popup-closed'],
 	'popup-hidden': ['popup-hidden'],

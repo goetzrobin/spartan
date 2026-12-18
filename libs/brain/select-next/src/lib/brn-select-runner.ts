@@ -3,6 +3,7 @@ import { brnPx } from '@spartan-ng/brain/core';
 import type { BrnFilterCommand } from '@spartan-ng/brain/filter-next';
 import type {
 	BrnSelectCommand,
+	BrnSelectEntry,
 	BrnSelectEvent,
 	BrnSelectScrollMeasure,
 	BrnSelectTimer,
@@ -129,4 +130,12 @@ export function brnRunSelectListCommand(command: BrnFilterCommand<Item>, target:
 			return;
 		}
 	}
+}
+
+export function brnSelectInDocumentOrder(a: Item, b: Item): number {
+	return a.element.compareDocumentPosition(b.element) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1;
+}
+
+export function brnSelectEntryOf(item: Item): BrnSelectEntry<Item, unknown> {
+	return { key: item, value: item.value(), label: item.label(), disabled: item.disabled() };
 }

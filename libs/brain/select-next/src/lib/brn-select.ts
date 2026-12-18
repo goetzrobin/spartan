@@ -1,4 +1,15 @@
-import { Directive, Injector, type OnInit, ViewContainerRef, inject, input, output } from '@angular/core';
+import {
+	Directive,
+	Injector,
+	type OnChanges,
+	type OnInit,
+	type SimpleChanges,
+	ViewContainerRef,
+	booleanAttribute,
+	inject,
+	input,
+	output,
+} from '@angular/core';
 import { type BrnHighlightReason, brnBooleanOrTrue } from '@spartan-ng/brain/core';
 import {
 	BRN_FORM_CONTROL_GOVERNOR,
@@ -7,7 +18,13 @@ import {
 } from '@spartan-ng/brain/form-control-next';
 import { BRN_POPOVER_MODAL, BrnPopover, provideBrnPopoverInstantRule } from '@spartan-ng/brain/popover-next';
 import { BrnSelectInputs } from './brn-select-inputs';
-import type { BrnSelectItemEquality, BrnSelectItemToString, BrnSelectItems } from './brn-select-labels';
+import {
+	type BrnSelectItemEquality,
+	type BrnSelectItemToString,
+	type BrnSelectItems,
+	brnSelectFilled,
+	brnSelectSameValue,
+} from './brn-select-labels';
 import { type BrnSelectOptions, BrnSelectStore, provideBrnSelectStore } from './brn-select-store';
 
 export interface BrnSelectHighlightDetails {
@@ -20,6 +37,7 @@ function brnSelectOptions(): BrnSelectOptions {
 	const select = inject(BrnSelect);
 	return {
 		autoComplete: select.autoComplete,
+		multiple: select.multiple,
 		highlightItemOnHover: select.highlightItemOnHover,
 		isItemEqualToValue: select.isItemEqualToValue,
 		itemToStringLabel: select.itemToStringLabel,
@@ -43,7 +61,8 @@ function brnSelectOptions(): BrnSelectOptions {
 				empty: null,
 				labelTarget: false,
 				parse: (raw: unknown) => raw ?? null,
-				equal: (a: unknown, b: unknown) => Object.is(a, b),
+				equal: brnSelectSameValue,
+				filled: brnSelectFilled,
 			},
 		},
 		provideBrnSelectStore(brnSelectOptions),
@@ -74,8 +93,9 @@ function brnSelectOptions(): BrnSelectOptions {
 		},
 	],
 })
-export class BrnSelect implements OnInit {
+export class BrnSelect implements OnChanges, OnInit {
 	public readonly autoComplete = input<string | undefined>(undefined);
+	public readonly multiple = input<boolean, unknown>(false, { transform: booleanAttribute });
 	public readonly highlightItemOnHover = input<boolean, unknown>(true, { transform: brnBooleanOrTrue });
 	public readonly isItemEqualToValue = input<BrnSelectItemEquality | undefined>(undefined);
 	public readonly itemToStringLabel = input<BrnSelectItemToString | undefined>(undefined);
@@ -89,6 +109,10 @@ export class BrnSelect implements OnInit {
 	public readonly isOpen = this._popover.isOpen;
 	private readonly _container = inject(ViewContainerRef);
 	private readonly _injector = inject(Injector);
+
+	ngOnChanges(changes: SimpleChanges<BrnSelect>): void {
+		if (changes.multiple !== undefined) this._injector.get(BrnSelectStore).modeChanged();
+	}
 
 	ngOnInit(): void {
 		this._container.createComponent(BrnSelectInputs, { injector: this._injector });

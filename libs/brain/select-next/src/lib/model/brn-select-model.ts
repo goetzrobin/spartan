@@ -133,6 +133,7 @@ export type BrnSelectLive<Key, Value> = Exclude<BrnSelectState<Key, Value>, { re
 export type BrnSelectEvent<Key, Value, Cause> =
 	| { readonly type: 'items-changed'; readonly entries: readonly BrnSelectEntry<Key, Value>[] }
 	| { readonly type: 'value-changed'; readonly value: BrnSelectedValue<Value> }
+	| { readonly type: 'mode-changed'; readonly value: BrnSelectedValue<Value> }
 	| { readonly type: 'opening'; readonly highlight: BrnOpenHighlight }
 	| { readonly type: 'popup-opened' }
 	| { readonly type: 'popup-closed' }
