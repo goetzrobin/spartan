@@ -48,6 +48,7 @@ export interface BrnPopoverBehavior {
 	hoverExit(command: BrnHoverExitCommand): void;
 	positionerInstant(): BrnPopoverPositionerInstant;
 	bubbles(): BrnPopoverBubbles;
+	keepsMounted(): boolean;
 }
 
 export type { BrnPopoverOwnerChange } from './model/brn-popover-owner-change';
@@ -143,6 +144,10 @@ export class BrnPopoverBehaviors implements BrnPopoverBehavior {
 		return this._source.bubbles?.() ?? BRN_NO_BUBBLES;
 	}
 
+	public keepsMounted(): boolean {
+		return this._source.keepsMounted?.() ?? false;
+	}
+
 	public positionerInstant(): BrnPopoverPositionerInstant {
 		return this._source.positionerInstant?.() ?? { kind: 'engine' };
 	}
@@ -181,6 +186,15 @@ export class BrnPopoverBehaviors implements BrnPopoverBehavior {
 			bubbles: this.bubbles(),
 		};
 	}
+}
+
+export interface BrnPopoverKeeper {
+	keepMounted(): boolean;
+	readonly behavior: BrnPopoverBehavior;
+}
+
+export function brnKeepInput(popover: BrnPopoverKeeper): { type: 'keep-mounted-input'; keep: boolean } {
+	return { type: 'keep-mounted-input', keep: popover.keepMounted() || popover.behavior.keepsMounted() };
 }
 
 export function brnCheckPopoverInputs(handle: SimpleChange | undefined): void {
