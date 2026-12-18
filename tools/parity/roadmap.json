@@ -137,10 +137,10 @@
 	},
 	{
 		"primitive": "Input OTP",
-		"state": "existing tests only",
+		"state": "rewritten (input-otp-next), unmerged",
 		"inventory": "input-otp",
 		"thirdParty": "input-otp",
-		"notes": "Scored against Base UI and ng-primitives as before, and against the input-otp library 1.5.0 (`iotp-<n>`) as the third-party reference."
+		"notes": "Rewritten as input-otp-next on the explicit-state model after Base UI's OTP Field: one native input per slot and a hidden input for the name, validation and autofill; value and forms through form-control-next; the 1.x input OTP is untouched. ng-primitives and the input-otp library 1.5.0 (`iotp-<n>`) lay one input over display-only slots; their tests run on the slots, and the differences are recorded. Four Base UI traces stay open: the change reason (`input-clear`, `keyboard`, `input-change` on autofill) needs form-control-next to report a reason."
 	},
 	{
 		"primitive": "Resizable",
