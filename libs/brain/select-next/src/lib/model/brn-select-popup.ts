@@ -34,6 +34,7 @@ export function brnSelectOpened<Key, Value>(
 				initial: state.initial,
 				typeahead: context.typeahead.idle,
 				itemsWanted: true,
+				opening: state.opening,
 				heldAnchor: brnSelectFirstSelected(state.entries, state.value, context),
 				guard: BRN_SELECT_GUARDED,
 				dragPx: BRN_SELECT_NO_PX,
@@ -68,6 +69,7 @@ function closedOf<Key, Value>(state: Live<Key, Value>): Closed<Key, Value> {
 		initial: state.initial,
 		typeahead: state.typeahead,
 		itemsWanted: state.itemsWanted,
+		opening: 'none',
 	};
 }
 

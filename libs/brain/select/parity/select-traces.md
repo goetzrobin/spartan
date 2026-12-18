@@ -282,7 +282,7 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
    Not applicable: the select keeps DOM focus on the trigger and marks the active option with `aria-activedescendant`; items never take focus.
 5. `sel-95` **should select item when Enter key is pressed** (browser; covered)
    helm keyboard: "commits the active value and closes on Enter".
-6. `sel-96` **should focus disabled items** (browser; gap)
+6. `sel-96` **should focus disabled items** (browser)
    Ours skips disabled options while navigating (`skipPredicate`), so a disabled option is never active.
 7. `sel-97` **should not select disabled item** (browser; covered)
    e2e: "should not be able to select a disabled option".
@@ -290,13 +290,13 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
    helm keyboard: "does not commit a disabled active option on Enter".
 9. `sel-99` **inherits the disabled state from the root** (browser; covered)
    brain: "ignores option clicks after disabling through its %s".
-10. `sel-100` **should call onClick exactly once for a regular click** (browser; gap)
-11. `sel-101` **should select an unhighlighted item with the mouse** (browser; gap)
-12. `sel-102` **should highlight a hovered item and commit it with a mouse click** (browser; gap)
-13. `sel-103` **should ignore an unhighlighted item with a generic virtual click** (browser; gap)
-14. `sel-104` **should focus the selected item upon opening the popup** (browser; gap)
+10. `sel-100` **should call onClick exactly once for a regular click** (browser)
+11. `sel-101` **should select an unhighlighted item with the mouse** (browser)
+12. `sel-102` **should highlight a hovered item and commit it with a mouse click** (browser)
+13. `sel-103` **should ignore an unhighlighted item with a generic virtual click** (browser)
+14. `sel-104` **should focus the selected item upon opening the popup** (browser)
     Ours makes the selected option active; focus stays on the trigger.
-15. `sel-105` **should allow pointer click after a typeahead sequence that ends with Space** (browser; gap)
+15. `sel-105` **should allow pointer click after a typeahead sequence that ends with Space** (browser)
 
 ### quick selection
 
@@ -329,8 +329,8 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 
 ### style hooks
 
-1. `sel-120` **should apply data-highlighted attribute when item is highlighted** (browser; gap)
-2. `sel-121` **should apply data-selected attribute when item is selected** (browser; missing feature)
+1. `sel-120` **should apply data-highlighted attribute when item is highlighted** (browser)
+2. `sel-121` **should apply data-selected attribute when item is selected** (browser)
    No `data-selected` attribute; the item sets `aria-selected`.
 
 ## SelectLabel.test.tsx
@@ -489,21 +489,21 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 
 ### prop: defaultValue
 
-1. `sel-184` **should select the item by default** (browser; gap)
+1. `sel-184` **should select the item by default** (browser)
    Ours takes an initial `value`.
 
 ### prop: value
 
-1. `sel-185` **should select the item specified by the value prop** (browser; gap)
+1. `sel-185` **should select the item specified by the value prop** (browser)
 2. `sel-186` **selects the controlled value when the popup is mounted on the initial render** (browser; gap)
-3. `sel-187` **should update the selected item when the value prop changes** (browser; gap)
+3. `sel-187` **should update the selected item when the value prop changes** (browser)
 4. `sel-188` **keeps a new controlled value and focus in $name mode when the previous item is removed in the same update** (browser; gap)
 5. `sel-189` **uses the current multiple setting when options and value change together** (browser; not applicable)
    Not applicable: single and multiple are two directives (`hlm-select` and `hlm-select-multiple`), chosen in the template, so `multiple` cannot change at run time.
 6. `sel-190` **uses the current comparator when options and value change together** (browser; gap)
-7. `sel-191` **should not update the internal value if the controlled value prop does not change** (browser; missing feature)
+7. `sel-191` **should not update the internal value if the controlled value prop does not change** (browser)
    `value` is a `model()`: a selection updates it even when the parent does not take the change.
-8. `sel-192` **updates <Select.Value /> label when the value prop changes before the popup opens** (browser; gap)
+8. `sel-192` **updates <Select.Value /> label when the value prop changes before the popup opens** (browser)
 
 ### prop: itemToStringValue
 
@@ -516,21 +516,21 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 
 ### prop: itemToStringLabel
 
-1. `sel-196` **uses itemToStringLabel for trigger text when value is object** (browser; gap)
-2. `sel-197` **updates trigger text with itemToStringLabel after selecting object item** (browser; gap)
+1. `sel-196` **uses itemToStringLabel for trigger text when value is object** (browser)
+2. `sel-197` **updates trigger text with itemToStringLabel after selecting object item** (browser)
 
 ### prop: onValueChange
 
-1. `sel-198` **should call onValueChange when an item is selected** (browser; gap)
+1. `sel-198` **should call onValueChange when an item is selected** (browser)
    Ours reports it through `valueChange` (the `model()`) and `ControlValueAccessor`.
-2. `sel-199` **is not called twice on select** (browser; gap)
+2. `sel-199` **is not called twice on select** (browser)
    Ours reports it through `valueChange` (the `model()`) and `ControlValueAccessor`.
 
 ### prop: defaultOpen
 
-1. `sel-200` **should open the select by default** (browser; gap)
+1. `sel-200` **should open the select by default** (browser)
    Ours opens initially with `state="open"` on the popover.
-2. `sel-201` **should select an item and close when clicked while opened by default** (browser; gap)
+2. `sel-201` **should select an item and close when clicked while opened by default** (browser)
    Ours opens initially with `state="open"` on the popover.
 
 3. `sel-202` **does not dismiss when pressing portalled content inside the popup but outside the list** (browser; gap)
@@ -624,31 +624,31 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 
 ### prop: disabled
 
-1. `sel-240` **sets the disabled state** (browser; gap)
-2. `sel-241` **updates the disabled state when the disabled prop changes** (browser; gap)
+1. `sel-240` **sets the disabled state** (browser)
+2. `sel-241` **updates the disabled state when the disabled prop changes** (browser)
 
 ### prop: readOnly
 
-1. `sel-242` **sets the readOnly state** (browser; missing feature)
+1. `sel-242` **sets the readOnly state** (browser)
    No `readOnly` input.
-2. `sel-243` **opens the popup when clicked** (browser; missing feature)
+2. `sel-243` **opens the popup when clicked** (browser)
    No `readOnly` input.
 3. `sel-244` **marks the listbox as readonly when rendered with Select.List** (browser; missing feature)
    No `readOnly` input.
 4. `sel-245` **opens the popup with $name** (browser; missing feature)
    No `readOnly` input.
-5. `sel-246` **does not commit a value when an item is clicked in a popup the user opened** (browser; missing feature)
+5. `sel-246` **does not commit a value when an item is clicked in a popup the user opened** (browser)
    No `readOnly` input.
-6. `sel-247` **does not commit a value with Enter on a highlighted item** (browser; missing feature)
+6. `sel-247` **does not commit a value with Enter on a highlighted item** (browser)
    No `readOnly` input.
 7. `sel-248` **does not commit a value with typeahead on a closed trigger** (browser; missing feature)
    No `readOnly` input.
-8. `sel-249` **moves the highlight with typeahead while the popup is open** (browser; missing feature)
+8. `sel-249` **moves the highlight with typeahead while the popup is open** (browser)
    No `readOnly` input.
 
 ### prop: id
 
-1. `sel-250` **sets the id on the trigger** (browser; gap)
+1. `sel-250` **sets the id on the trigger** (browser)
    Ours takes `id` on the trigger.
 2. `sel-251` **sets a hidden input id when name is not provided** (browser; missing feature)
    No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
@@ -772,7 +772,7 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 
 ### typeahead
 
-1. `sel-303` **matches an item by its label when the rendered text differs** (browser; gap)
+1. `sel-303` **matches an item by its label when the rendered text differs** (browser)
 2. `sel-304` **starts a new search after focus leaves the select** (browser; gap)
 3. `sel-305` **does not trigger selection when Space is pressed during text navigation** (browser; covered)
    helm keyboard: "extends type-ahead with Space so "In P" highlights In Prüfung". helm keyboard: "does not toggle when Space extends type-ahead in a multiple select".
@@ -784,7 +784,7 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
    Typing on a closed trigger moves the active option of the key manager but never selects it.
 7. `sel-309` **does not let a disabled double-letter item block rapid cycling among enabled matches** (browser; gap)
    Ours skips disabled options while navigating (`skipPredicate`), so a disabled option is never active.
-8. `sel-310` **skips disabled items when highlighting via typeahead on an open popup** (browser; gap)
+8. `sel-310` **skips disabled items when highlighting via typeahead on an open popup** (browser)
 9. `sel-311` **starts from the first match after value reset (closed)** (browser; missing feature)
    Typing on a closed trigger moves the active option of the key manager but never selects it.
 10. `sel-312` **does not jump matches after a closed-state value reset** (browser; missing feature)
@@ -832,7 +832,7 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 
 ### prop: isItemEqualToValue
 
-1. `sel-339` **matches object values using the provided comparator** (browser; gap)
+1. `sel-339` **matches object values using the provided comparator** (browser)
 2. `sel-340` **matches object values when the popup is mounted on the initial render** (browser; gap)
 3. `sel-341` **passes item as the first comparator argument in multiple mode** (browser; gap)
 
@@ -840,17 +840,17 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 
 1. `sel-342` **reports the highlighted value and index with the reason for each change** (browser; missing feature)
    No `onItemHighlighted` output.
-2. `sel-343` **reports a typeahead match as a keyboard highlight** (browser; missing feature)
+2. `sel-343` **reports a typeahead match as a keyboard highlight** (browser)
    No `onItemHighlighted` output.
 
 ### prop: highlightItemOnHover
 
-1. `sel-344` **highlights an item on mouse move by default** (browser; gap)
+1. `sel-344` **highlights an item on mouse move by default** (browser)
 2. `sel-345` **highlights the first item after opening when alignItemWithTrigger is active and no value is selected** (browser; missing feature)
    No `alignItemWithTrigger`: the CDK overlay always places the content below or above the trigger.
-3. `sel-346` **does not highlight items from mouse movement when disabled** (browser; missing feature)
+3. `sel-346` **does not highlight items from mouse movement when disabled** (browser)
    No `highlightItemOnHover` option: hovering an item always highlights it.
-4. `sel-347` **does not remove highlight when mousing out of popup when disabled** (browser; missing feature)
+4. `sel-347` **does not remove highlight when mousing out of popup when disabled** (browser)
    No `highlightItemOnHover` option: hovering an item always highlights it.
 
 ### groups
@@ -866,7 +866,7 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 
 ### opening
 
-1. `sel-351` **does not carry an ArrowUp opening over to a later pointer opening** (browser; gap)
+1. `sel-351` **does not carry an ArrowUp opening over to a later pointer opening** (browser)
 
 ### closing
 
@@ -925,17 +925,17 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 
 1. `sel-376` **is removed from the tab order when disabled and not rendered as a button** (browser; not applicable)
    Not applicable: the trigger is always a native `button` (`button[brnSelectTrigger]`).
-2. `sel-377` **cannot be focused when disabled** (browser; gap)
+2. `sel-377` **cannot be focused when disabled** (browser)
 3. `sel-378` **does not toggle the popup when disabled** (browser; covered)
    e2e manual: "should not open if disabled".
 
 ### placeholder state
 
-1. `sel-379` **should have the data-placeholder attribute when provided `null` value** (browser; gap)
-2. `sel-380` **should have the data-placeholder attribute when provided custom property with `itemToStringValue`** (browser; gap)
+1. `sel-379` **should have the data-placeholder attribute when provided `null` value** (browser)
+2. `sel-380` **should have the data-placeholder attribute when provided custom property with `itemToStringValue`** (browser)
    Ours uses `isSingleValuePresent` for a custom empty value.
-3. `sel-381` **should have the data-placeholder attribute when provided { value: null }** (browser; gap)
-4. `sel-382` **should not have the data-placeholder attribute when provided a value** (browser; gap)
+3. `sel-381` **should have the data-placeholder attribute when provided { value: null }** (browser)
+4. `sel-382` **should not have the data-placeholder attribute when provided a value** (browser)
 5. `sel-383` **should not have the data-placeholder attribute when multiple mode has a default value** (browser; gap)
 
 ### style hooks
@@ -944,12 +944,12 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
    No `data-popup-side` attribute.
 2. `sel-385` **sets data-popup-side to the resolved side when alignItemWithTrigger is active** (browser; missing feature)
    No `alignItemWithTrigger`: the CDK overlay always places the content below or above the trigger.
-3. `sel-386` **should have the data-popup-open and data-pressed attributes when open** (browser; missing feature)
+3. `sel-386` **should have the data-popup-open and data-pressed attributes when open** (browser)
    No `data-popup-open` or `data-pressed` attribute on the trigger; it sets `aria-expanded`.
 
 ### prop: required
 
-1. `sel-387` **sets aria-required attribute when required** (browser; missing feature)
+1. `sel-387` **sets aria-required attribute when required** (browser)
    No `required` input: the trigger never gets `aria-required`.
 
 ## SelectValue.test.tsx
@@ -963,33 +963,33 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 
 ### prop: items (object format)
 
-1. `sel-390` **displays the label from items object when no children are provided** (browser; missing feature)
+1. `sel-390` **displays the label from items object when no children are provided** (browser)
    No `items` input on the root: labels come from `itemToString` or a value template.
-2. `sel-391` **updates the label when value changes with items object** (browser; missing feature)
+2. `sel-391` **updates the label when value changes with items object** (browser)
    No `items` input on the root: labels come from `itemToString` or a value template.
-3. `sel-392` **falls back to raw value when value is not in items object** (browser; missing feature)
+3. `sel-392` **falls back to raw value when value is not in items object** (browser)
    No `items` input on the root: labels come from `itemToString` or a value template.
 4. `sel-393` **supports ReactNode labels in items object** (browser; missing feature)
    No `items` input on the root: labels come from `itemToString` or a value template.
-5. `sel-394` **can lookup null value** (browser; missing feature)
+5. `sel-394` **can lookup null value** (browser)
    No `items` input on the root: labels come from `itemToString` or a value template.
 
 ### prop: items (array format)
 
-1. `sel-395` **displays the label from items array when no children are provided** (browser; missing feature)
+1. `sel-395` **displays the label from items array when no children are provided** (browser)
    No `items` input on the root: labels come from `itemToString` or a value template.
-2. `sel-396` **updates the label when value changes with items array** (browser; missing feature)
+2. `sel-396` **updates the label when value changes with items array** (browser)
    No `items` input on the root: labels come from `itemToString` or a value template.
-3. `sel-397` **falls back to raw value when value is not in items array** (browser; missing feature)
+3. `sel-397` **falls back to raw value when value is not in items array** (browser)
    No `items` input on the root: labels come from `itemToString` or a value template.
 4. `sel-398` **supports ReactNode labels in items array** (browser; missing feature)
    No `items` input on the root: labels come from `itemToString` or a value template.
-5. `sel-399` **is not stale after being updated** (browser; missing feature)
+5. `sel-399` **is not stale after being updated** (browser)
    No `items` input on the root: labels come from `itemToString` or a value template.
 
 ### prop: itemToStringLabel
 
-1. `sel-400` **uses custom itemToStringLabel function** (browser; gap)
+1. `sel-400` **uses custom itemToStringLabel function** (browser)
 2. `sel-401` **falls back to label/value properties when functions are not provided** (browser; gap)
    Ours reads `label`, then `value`, from an object (`stringifyAsLabel`).
 
@@ -1023,20 +1023,20 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 
 1. `sel-414` **displays placeholder when no value is selected** (browser; covered)
    helm placeholder: "shows the placeholder when the signal form value is an empty string". An empty string is no value (`isSingleValuePresent`).
-2. `sel-415` **displays placeholder when value is null** (browser; gap)
+2. `sel-415` **displays placeholder when value is null** (browser)
 3. `sel-416` **does not display placeholder when value is selected** (browser; covered)
    helm placeholder: "hides the placeholder once a value is selected".
 4. `sel-417` **children prop takes precedence over placeholder** (browser; gap)
    Ours renders a template (`brnSelectValueTemplate`) in place of the text.
 5. `sel-418` **children function takes precedence over placeholder** (browser; gap)
    Ours renders a template: `brnSelectValueTemplate` (single) or `brnSelectValues` (multiple). A template is cleared while there is no value, so the placeholder shows.
-6. `sel-419` **null item label in items takes precedence over placeholder** (browser; missing feature)
+6. `sel-419` **null item label in items takes precedence over placeholder** (browser)
    No `items` input on the root: labels come from `itemToString` or a value template.
-7. `sel-420` **uses placeholder when items have null value without label** (browser; missing feature)
+7. `sel-420` **uses placeholder when items have null value without label** (browser)
    No `items` input on the root: labels come from `itemToString` or a value template.
-8. `sel-421` **displays placeholder when object items do not have a null key** (browser; missing feature)
+8. `sel-421` **displays placeholder when object items do not have a null key** (browser)
    No `items` input on the root: labels come from `itemToString` or a value template.
-9. `sel-422` **null key label in object items takes precedence over placeholder** (browser; missing feature)
+9. `sel-422` **null key label in object items takes precedence over placeholder** (browser)
    No `items` input on the root: labels come from `itemToString` or a value template.
 10. `sel-423` **supports ReactNode as placeholder** (browser; gap)
     Ours projects any content in `brnSelectPlaceholder`.
@@ -1167,9 +1167,9 @@ Called from SelectRoot.test.tsx with DOM focus, `selectable`, Home and End, type
 1. `sel-471` **starts without a highlight after a pointer opening** (browser)
    Ours makes the first option active on every opening when nothing is selected.
 2. `sel-472` **opens on the first item with ArrowDown** (browser)
-3. `sel-473` **opens on the last item with ArrowUp** (browser; gap)
+3. `sel-473` **opens on the last item with ArrowUp** (browser)
    Reading: ours makes the first option active on opening, then ArrowUp moves on from there.
-4. `sel-474` **scrolls the last item into view when opening with ArrowUp** (browser; gap)
+4. `sel-474` **scrolls the last item into view when opening with ArrowUp** (browser)
 5. `sel-475` **opens past a disabled first item** (browser; gap)
 6. `sel-476` **opens with %s without activating an item** (browser; gap)
 7. `sel-477` **starts fresh when reopened after Escape** (browser)
@@ -1200,7 +1200,7 @@ Called from SelectRoot.test.tsx with DOM focus, `selectable`, Home and End, type
 
 1. `sel-493` **stops past the first item** (browser)
    Ours wraps from the last option to the first (`withWrap()`).
-2. `sel-494` **stops past the last item** (browser; gap)
+2. `sel-494` **stops past the last item** (browser)
    Ours wraps from the last option to the first (`withWrap()`).
 3. `sel-495` **scrolls the first item into view when wrapping past the last item** (browser; not applicable)
    Not applicable: the suite runs this only for a list that wraps; Base UI's select stops at the ends.

@@ -5,7 +5,7 @@ export type BrnSelectItemEquality = (item: never, value: never) => boolean;
 
 export interface BrnSelectLabelledItem {
 	readonly value: unknown;
-	readonly label: string;
+	readonly label: string | null;
 }
 
 export type BrnSelectItems = Readonly<Record<string, string>> | readonly BrnSelectLabelledItem[];
