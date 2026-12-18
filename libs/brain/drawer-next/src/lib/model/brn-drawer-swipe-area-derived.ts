@@ -1,4 +1,4 @@
-import { brnPx } from '@spartan-ng/brain/core/pure';
+import { type BrnPointerType, brnPx } from '@spartan-ng/brain/core/pure';
 import type { BrnDrawerPoint } from './brn-drawer-gesture';
 import { brnDrawerDisplacement } from './brn-drawer-gesture';
 import type { BrnDrawerState, BrnDrawerSwipeDirection } from './brn-drawer-model';
@@ -18,6 +18,16 @@ export function brnDrawerSwipeAreaContextOf(state: BrnDrawerState, open: boolean
 
 export function brnDrawerSwipeAreaSwiping(state: BrnDrawerSwipeAreaState, area: BrnDrawerSwipeAreaKey): boolean {
 	return state.kind === 'swiping' && state.area === area;
+}
+
+export function brnDrawerSwipeAreaEnabled(disabled: boolean, open: boolean, swiping: boolean): boolean {
+	return !disabled && (!open || swiping);
+}
+
+export type BrnDrawerPointerInput = Exclude<BrnPointerType, 'touch'>;
+
+export function brnDrawerPointerInput(pointerType: string): BrnDrawerPointerInput {
+	return pointerType === 'pen' ? 'pen' : 'mouse';
 }
 
 export interface BrnDrawerSwipeAreaVisual {

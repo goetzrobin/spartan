@@ -53,6 +53,12 @@ export type BrnDrawerSwipeAreaEvent =
 			readonly source: BrnDrawerSwipeSource;
 			readonly pointer: BrnDrawerPointerSample;
 	  }
+	| {
+			readonly type: 'area-moved-unpressed';
+			readonly source: BrnDrawerSwipeSource;
+			readonly pointer: BrnDrawerPointerSample;
+	  }
+	| { readonly type: 'area-moved-other-button'; readonly source: BrnDrawerSwipeSource }
 	| { readonly type: 'area-cancelled'; readonly source: BrnDrawerSwipeSource }
 	| { readonly type: 'area-disabled'; readonly area: BrnDrawerSwipeAreaKey };
 
@@ -230,10 +236,12 @@ function whileSwiping(
 		case 'area-moved': {
 			return move(state, event.source, event.pointer, context);
 		}
-		case 'area-released': {
+		case 'area-released':
+		case 'area-moved-unpressed': {
 			return release(state, event.source, event.pointer, context);
 		}
-		case 'area-cancelled': {
+		case 'area-cancelled':
+		case 'area-moved-other-button': {
 			return same(event.source, state.source) ? finished(state) : { state, commands: [] };
 		}
 		case 'area-disabled': {
@@ -249,7 +257,9 @@ function whileIdle(event: BrnDrawerSwipeAreaEvent, context: BrnDrawerSwipeAreaCo
 		}
 		case 'area-moved':
 		case 'area-released':
+		case 'area-moved-unpressed':
 		case 'area-cancelled':
+		case 'area-moved-other-button':
 		case 'area-disabled': {
 			return { state: IDLE, commands: [] };
 		}

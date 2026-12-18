@@ -28,9 +28,15 @@ import {
 	brnDrawerTouchSource,
 } from './brn-drawer-dom';
 import { injectBrnDrawerRoot } from './brn-drawer-token';
-import type { BrnDrawerSwipeDirection } from './model/brn-drawer-model';
+import type { BrnDrawerSwipeDirection, BrnDrawerSwipeSource } from './model/brn-drawer-model';
 import type { BrnDrawerSwipeAreaCommand } from './model/brn-drawer-swipe-area';
-import { brnDrawerOppositeDirection, brnDrawerSwipeAreaSwiping } from './model/brn-drawer-swipe-area-derived';
+import {
+	type BrnDrawerPointerInput,
+	brnDrawerOppositeDirection,
+	brnDrawerPointerInput,
+	brnDrawerSwipeAreaEnabled,
+	brnDrawerSwipeAreaSwiping,
+} from './model/brn-drawer-swipe-area-derived';
 
 export function brnRunDrawerSwipeAreaCommand(command: BrnDrawerSwipeAreaCommand, popover: BrnPopover): void {
 	switch (command.type) {
@@ -118,7 +124,9 @@ export class BrnDrawerSwipeArea implements OnChanges, OnInit, OnDestroy {
 	protected readonly _swiping = computed(() =>
 		brnDrawerSwipeAreaSwiping(this._drawer.swipeAreaState(), this._generatedId),
 	);
-	protected readonly _enabled = computed(() => !this.disabled() && (!this._popover.isOpen() || this._swiping()));
+	protected readonly _enabled = computed(() =>
+		brnDrawerSwipeAreaEnabled(this.disabled(), this._popover.isOpen(), this._swiping()),
+	);
 
 	ngOnChanges(changes: SimpleChanges<BrnDrawerSwipeArea>): void {
 		if (changes.id !== undefined && !changes.id.firstChange) {
@@ -142,17 +150,20 @@ export class BrnDrawerSwipeArea implements OnChanges, OnInit, OnDestroy {
 	protected _pointerDown(event: PointerEvent): void {
 		if (event.pointerType === 'touch' || event.button !== 0 || !this._enabled()) return;
 		if (event.cancelable) event.preventDefault();
-		this._press(brnDrawerPointerSource(event), event.pointerType === 'pen' ? 'pen' : 'mouse', event);
+		this._press(brnDrawerPointerSource(event), brnDrawerPointerInput(event.pointerType), event);
 		brnDrawerCapturePointer(this._element, event.pointerId);
 	}
 
 	protected _pointerMove(event: PointerEvent): void {
 		if (event.pointerType === 'touch') return;
-		this._drawer.sendSwipeArea({
-			type: event.buttons % 2 === 0 ? 'area-released' : 'area-moved',
-			source: brnDrawerPointerSource(event),
-			pointer: brnDrawerPointerSample(event),
-		});
+		const source = brnDrawerPointerSource(event);
+		if (event.buttons === 0) {
+			this._drawer.sendSwipeArea({ type: 'area-moved-unpressed', source, pointer: brnDrawerPointerSample(event) });
+		} else if (event.buttons % 2 === 0) {
+			this._drawer.sendSwipeArea({ type: 'area-moved-other-button', source });
+		} else {
+			this._drawer.sendSwipeArea({ type: 'area-moved', source, pointer: brnDrawerPointerSample(event) });
+		}
 	}
 
 	protected _pointerUp(event: PointerEvent): void {
@@ -211,7 +222,7 @@ export class BrnDrawerSwipeArea implements OnChanges, OnInit, OnDestroy {
 		this._drawer.sendSwipeArea({ type: 'area-cancelled', source: brnDrawerTouchSource(touch) });
 	}
 
-	private _press(source: ReturnType<typeof brnDrawerPointerSource>, input: 'mouse' | 'pen', event: PointerEvent) {
+	private _press(source: BrnDrawerSwipeSource, input: BrnDrawerPointerInput, event: PointerEvent) {
 		const trigger = this._cell.id();
 		if (trigger === null) return;
 		this._drawer.sendSwipeArea({
