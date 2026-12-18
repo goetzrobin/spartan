@@ -28,7 +28,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'change-accepted/auto': 'same | - | -',
 		'input-edited': 'same | - | -',
 		'input-edited/empty': 'same | - | -',
-		'composition-started': 'same | - | -',
+		'input-edited/composing': 'same | - | -',
 		'composition-ended': 'same | - | -',
 		'key-pressed': 'same | - | -',
 		'key-pressed/wraps': 'same | - | -',
@@ -90,9 +90,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'change-accepted/auto': 'same | - | -',
 		'input-edited': 'same | - | propose "ch" input-change',
 		'input-edited/empty': 'same | - | propose "" input-clear',
-		'composition-started':
-			'open "a" [a b*@1/keyboard ~c] matched was="a" groups=[fruit] keyboard ring composing | - | -',
-		'composition-ended': 'same | - | -',
+		'input-edited/composing': 'same | - | -',
+		'composition-ended': 'same | - | propose "ch" input-change',
 		'key-pressed':
 			'open "a" [a b ~c] matched was="a" groups=[fruit] keyboard ring | navigate+prevent+stop | report none@-1 keyboard',
 		'key-pressed/wraps':
@@ -158,8 +157,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'change-accepted/auto': 'same | - | -',
 		'input-edited': 'same | - | propose "ch" input-change',
 		'input-edited/empty': 'same | - | propose "" input-clear',
-		'composition-started': 'open "a" [a*@0/pointer b ~c] matched was="a" groups=[fruit] pointer ring composing | - | -',
-		'composition-ended': 'same | - | -',
+		'input-edited/composing': 'same | - | -',
+		'composition-ended': 'same | - | propose "ch" input-change',
 		'key-pressed':
 			'open "a" [a b*@1/keyboard ~c] matched was="a" groups=[fruit] keyboard ring | navigate+prevent+stop | report b@1 keyboard, scroll b',
 		'key-pressed/wraps':
@@ -199,87 +198,6 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'move-requested': 'open "a" [a*@0/keyboard b ~c] matched was="a" groups=[fruit] pointer ring | - | -',
 		destroyed: 'destroyed | - | -',
 	},
-	'open/composing': {
-		'item-registered':
-			'open "a" [a b d ~c] matched was="a" groups=[fruit] keyboard ring composing | - | report none@-1 none',
-		'item-registered/unmatched':
-			'open "a" [a b*@1/keyboard ~c ~e] matched was="a" groups=[fruit] keyboard ring composing | - | -',
-		'item-registered/known':
-			'open "a" [a b c] matched was="a" groups=[fruit] keyboard ring composing | - | report none@-1 none',
-		'item-changed':
-			'open "a" [a ~b ~c] matched was="a" groups=[fruit] keyboard ring composing | - | report none@-1 none',
-		'item-changed/unknown': 'same | - | -',
-		'item-removed': 'open "a" [b ~c] matched was="a" groups=[fruit] keyboard ring composing | - | report none@-1 none',
-		'item-removed/unknown': 'same | - | -',
-		'items-ordered':
-			'open "a" [b a ~c] matched was="a" groups=[fruit] keyboard ring composing | - | report none@-1 none',
-		'items-input-changed': 'open "a" [x] matched was="a" groups=[] keyboard ring composing | - | report none@-1 none',
-		'group-registered':
-			'open "a" [a b*@1/keyboard ~c] matched was="a" groups=[fruit fruit>nuts] keyboard ring composing | - | -',
-		'group-registered/known': 'same | - | -',
-		'group-removed': 'open "a" [a b*@1/keyboard ~c] matched was="a" groups=[] keyboard ring composing | - | -',
-		'group-removed/unknown': 'same | - | -',
-		'inputs-changed': 'same | - | -',
-		'inputs-changed/filter-off':
-			'open "a" [a b*@1/keyboard c] unfiltered was="a" groups=[fruit] keyboard ring composing | - | -',
-		'inputs-changed/auto-always': 'same | - | -',
-		'value-changed':
-			'open "ch" [c ~a ~b] matched was="ch" groups=[fruit] keyboard ring composing | - | report none@-1 none',
-		'value-changed/auto':
-			'open "ch" [c*@0/none ~a ~b] matched was="ch" groups=[fruit] keyboard ring composing | - | report c@0 none',
-		'value-changed/cleared':
-			'open "" [a b c] unfiltered was="" groups=[fruit] keyboard ring composing | - | report none@-1 none',
-		'value-changed/no-match':
-			'open "zzz" [~a ~b ~c] matched was="zzz" groups=[fruit] keyboard ring composing | - | report none@-1 none',
-		'change-accepted':
-			'open "a" [a b ~c] matched was="a" groups=[fruit] keyboard ring composing | - | report none@-1 none',
-		'change-accepted/auto': 'same | - | -',
-		'input-edited': 'same | - | -',
-		'input-edited/empty': 'same | - | -',
-		'composition-started': 'same | - | -',
-		'composition-ended':
-			'open "a" [a b*@1/keyboard ~c] matched was="a" groups=[fruit] keyboard ring | - | propose "ch" input-change',
-		'key-pressed':
-			'open "a" [a b ~c] matched was="a" groups=[fruit] keyboard ring composing | navigate+prevent+stop | report none@-1 keyboard',
-		'key-pressed/wraps':
-			'open "a" [a*@0/keyboard b ~c] matched was="a" groups=[fruit] keyboard ring composing | navigate+prevent+stop | report a@0 keyboard, scroll a',
-		'key-pressed/up':
-			'open "a" [a*@0/keyboard b ~c] matched was="a" groups=[fruit] keyboard ring composing | navigate+prevent+stop | report a@0 keyboard, scroll a',
-		'key-pressed/enter': 'same | activate+prevent | activate b',
-		'key-pressed/character': 'same | edit+stop | -',
-		'key-pressed/escape': 'same | navigate | -',
-		'key-pressed/shift-tab': 'same | close+prevent+stop | -',
-		'key-pressed/composing': 'same | ignore | -',
-		'input-focused': 'same | - | -',
-		'input-focused/from-item':
-			'open "a" [a b ~c] matched was="a" groups=[fruit] keyboard ring composing | - | report none@-1 none',
-		'input-focused/refocus': 'same | - | -',
-		'input-blurred': 'open "a" [a b*@1/keyboard ~c] matched was="a" groups=[fruit] keyboard composing | - | -',
-		'input-pressed': 'open "a" [a b*@1/keyboard ~c] matched was="a" groups=[fruit] pointer ring composing | - | -',
-		'input-hovered':
-			'open "a" [a b*@1/keyboard ~c] matched was="a" groups=[fruit] pointer ring composing | - | focus input',
-		'list-pointed': 'open "a" [a b*@1/keyboard ~c] matched was="a" groups=[fruit] pointer ring composing | - | -',
-		'item-hovered':
-			'open "a" [a*@0/pointer b ~c] matched was="a" groups=[fruit] pointer ring composing | - | report a@0 pointer',
-		'item-hovered/hidden':
-			'open "a" [a b*@1/keyboard ~c] matched was="a" groups=[fruit] pointer ring composing | - | -',
-		'item-hovered/off': 'open "a" [a b*@1/keyboard ~c] matched was="a" groups=[fruit] pointer ring composing | - | -',
-		'items-left': 'same | - | -',
-		'items-left/keep': 'same | - | -',
-		'clear-pressed': 'same | - | propose "" clear-press, focus input',
-		'popup-opened': 'same | - | -',
-		'popup-opened/pointer': 'same | - | -',
-		'popup-opened/auto': 'same | - | -',
-		'popup-closed': 'closing "a" [a b*@1/keyboard ~c] matched was="a" groups=[fruit] held="a" | - | -',
-		'popup-hidden': 'same | - | -',
-		'highlight-requested':
-			'open "a" [a*@0/none b ~c] matched was="a" groups=[fruit] keyboard ring composing | - | report a@0 none',
-		'highlight-requested/none':
-			'open "a" [a b ~c] matched was="a" groups=[fruit] keyboard ring composing | - | report none@-1 none',
-		'move-requested':
-			'open "a" [a*@0/keyboard b ~c] matched was="a" groups=[fruit] keyboard ring composing | - | report a@0 keyboard, scroll a',
-		destroyed: 'destroyed | - | -',
-	},
 	closing: {
 		'item-registered': 'closing "a" [a b d ~c] matched was="a" groups=[fruit] held="a" | - | report none@-1 none',
 		'item-registered/unmatched': 'closing "a" [a b*@1/keyboard ~c ~e] matched was="a" groups=[fruit] held="a" | - | -',
@@ -305,7 +223,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'change-accepted/auto': 'same | - | -',
 		'input-edited': 'same | - | -',
 		'input-edited/empty': 'same | - | -',
-		'composition-started': 'same | - | -',
+		'input-edited/composing': 'same | - | -',
 		'composition-ended': 'same | - | -',
 		'key-pressed': 'same | - | -',
 		'key-pressed/wraps': 'same | - | -',
@@ -367,7 +285,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'change-accepted/auto': 'same | - | -',
 		'input-edited': 'same | - | -',
 		'input-edited/empty': 'same | - | -',
-		'composition-started': 'same | - | -',
+		'input-edited/composing': 'same | - | -',
 		'composition-ended': 'same | - | -',
 		'key-pressed': 'same | - | -',
 		'key-pressed/wraps': 'same | - | -',
@@ -441,8 +359,8 @@ describe('filter transition table', () => {
 			expect(eventTypes.length).toBeGreaterThan(0);
 		});
 
-		it('has a row for every state kind, for a pointer highlight and for a composition in progress', () => {
-			expect(Object.keys(table).sort()).toEqual([...stateKinds, 'open/pointed', 'open/composing'].sort());
+		it('has a row for every state kind, and for a pointer highlight', () => {
+			expect(Object.keys(table).sort()).toEqual([...stateKinds, 'open/pointed'].sort());
 		});
 
 		it('has a representative state of the right kind for every row', () => {

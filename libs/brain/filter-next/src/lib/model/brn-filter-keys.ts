@@ -1,5 +1,5 @@
 import type { BrnOrientation, BrnSequenceMove } from '@spartan-ng/brain/core';
-import type { BrnFilterCaret, BrnFilterKeyAction, BrnFilterKeyPress } from './brn-filter-model';
+import type { BrnFilterKeyAction, BrnFilterKeyPress } from './brn-filter-model';
 
 export interface BrnFilterKeyContext {
 	readonly orientation: BrnOrientation;
@@ -7,7 +7,6 @@ export interface BrnFilterKeyContext {
 	readonly hasActiveItem: boolean;
 	readonly activeItemOpensSubmenu: boolean;
 	readonly hasValue: boolean;
-	readonly caret: BrnFilterCaret;
 }
 
 export function brnFilterIsArrowKey(key: string): boolean {
@@ -56,7 +55,8 @@ export function brnFilterIsTypingKey(press: BrnFilterKeyPress): boolean {
 }
 
 function crossAxisAction(press: BrnFilterKeyPress, context: BrnFilterKeyContext): BrnFilterKeyAction {
-	const { orientation, rtl, hasActiveItem, activeItemOpensSubmenu, hasValue, caret } = context;
+	const { orientation, rtl, hasActiveItem, activeItemOpensSubmenu, hasValue } = context;
+	const { caret } = press;
 	switch (caret.kind) {
 		case 'known': {
 			if (orientation === 'vertical') {

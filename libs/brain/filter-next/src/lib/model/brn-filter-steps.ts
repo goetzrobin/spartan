@@ -99,7 +99,6 @@ function keyPressed<Key>(state: Open<Key>, press: BrnFilterKeyPress, context: Br
 		hasActiveItem: active !== undefined,
 		activeItemOpensSubmenu: active?.opensSubmenu ?? false,
 		hasValue: typed.value !== '',
-		caret: press.caret,
 	});
 	const plain = (preventDefault: boolean, stopPropagation: boolean): BrnFilterStep<Key> => ({
 		state: typed,
@@ -173,18 +172,11 @@ function live<Key>(
 		}
 		case 'input-edited': {
 			return whenOpen(state, (open) =>
-				open.composing ? brnFilterUnchanged(open) : { ...brnFilterUnchanged(open), commands: [edited(event.value)] },
+				event.composing ? brnFilterUnchanged(open) : { ...brnFilterUnchanged(open), commands: [edited(event.value)] },
 			);
-		}
-		case 'composition-started': {
-			return whenOpen(state, (open) => brnFilterUnchanged({ ...open, composing: true }));
 		}
 		case 'composition-ended': {
-			return whenOpen(state, (open) =>
-				open.composing
-					? { ...brnFilterUnchanged({ ...open, composing: false }), commands: [edited(event.value)] }
-					: brnFilterUnchanged(open),
-			);
+			return whenOpen(state, (open) => ({ ...brnFilterUnchanged(open), commands: [edited(event.value)] }));
 		}
 		case 'key-pressed': {
 			return whenOpen(state, (open) => keyPressed(open, event.press, context));

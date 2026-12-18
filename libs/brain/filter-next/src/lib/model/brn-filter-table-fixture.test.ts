@@ -16,7 +16,7 @@ import { nextBrnFilterState } from './brn-filter-steps';
 export type Key = string;
 export type State = BrnFilterState<Key>;
 export type Event = BrnFilterEvent<Key>;
-export type Row = State['kind'] | 'open/pointed' | 'open/composing';
+export type Row = State['kind'] | 'open/pointed';
 
 export const COLLATOR = new Intl.Collator('en', { usage: 'search', sensitivity: 'base', ignorePunctuation: true });
 
@@ -68,7 +68,6 @@ export const starts: Record<Row, State> = {
 	closed: listed,
 	open,
 	'open/pointed': after(open, [{ type: 'item-hovered', key: 'a' }]),
-	'open/composing': after(open, [{ type: 'composition-started' }]),
 	closing: after(open, [{ type: 'popup-closed' }]),
 	destroyed: { kind: 'destroyed' },
 };
@@ -108,9 +107,9 @@ export const columns = {
 		{ type: 'change-accepted', value: 'ch', reason: 'input-change' },
 		{ autoHighlight: true },
 	),
-	'input-edited': sent({ type: 'input-edited', value: 'ch' }),
-	'input-edited/empty': sent({ type: 'input-edited', value: '' }),
-	'composition-started': sent({ type: 'composition-started' }),
+	'input-edited': sent({ type: 'input-edited', value: 'ch', composing: false }),
+	'input-edited/empty': sent({ type: 'input-edited', value: '', composing: false }),
+	'input-edited/composing': sent({ type: 'input-edited', value: 'ch', composing: true }),
 	'composition-ended': sent({ type: 'composition-ended', value: 'ch' }),
 	'key-pressed': sent({ type: 'key-pressed', press: press('ArrowDown') }),
 	'key-pressed/wraps': sent({ type: 'key-pressed', press: press('ArrowDown') }, { autoHighlight: true }),
@@ -184,7 +183,6 @@ export function describeState(state: State): string {
 			const flags = [
 				state.modality,
 				...(state.inputFocusVisible ? ['ring'] : []),
-				...(state.composing ? ['composing'] : []),
 				...(state.anchor.kind === 'none' ? [] : [`anchor=${state.anchor.kind}`]),
 			];
 			return `open ${listOf(state, state.highlight)} ${flags.join(' ')}`;
@@ -223,7 +221,6 @@ function describeResult(result: BrnFilterKeyResult): string {
 
 export function rowOf(state: State): Row {
 	if (state.kind !== 'open') return state.kind;
-	if (state.composing) return 'open/composing';
 	return state.modality === 'pointer' ? 'open/pointed' : 'open';
 }
 

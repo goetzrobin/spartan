@@ -261,7 +261,7 @@ describe('closing with a query', () => {
 	});
 
 	it('ignores an edit made while the popup closes', () => {
-		expect(commandsOf(closing, { type: 'input-edited', value: 'x' })).toEqual([]);
+		expect(commandsOf(closing, { type: 'input-edited', value: 'x', composing: false })).toEqual([]);
 		expect(commandsOf(closing, { type: 'key-pressed', press: press('ArrowDown') })).toEqual([]);
 	});
 
@@ -302,21 +302,26 @@ describe('closing with a query', () => {
 });
 
 describe('IME composition', () => {
-	const open = start('', opened(), ...registered(FRUIT));
+	const open = start('', opened('first', 'keyboard'), ...registered(FRUIT));
 
-	it('proposes nothing while composing and the composed text when the composition ends', () => {
-		const composing = after(open, [{ type: 'composition-started' }]);
-		expect(commandsOf(composing, { type: 'input-edited', value: 'あ' })).toEqual([]);
-		expect(commandsOf(composing, { type: 'composition-ended', value: '亜' })).toEqual([
+	it('proposes nothing for an edit that belongs to a composition, and the composed text when it ends', () => {
+		expect(commandsOf(open, { type: 'input-edited', value: 'あ', composing: true })).toEqual([]);
+		expect(commandsOf(open, { type: 'composition-ended', value: '亜' })).toEqual([
 			{ type: 'propose-value', value: '亜', reason: 'input-change' },
 		]);
 	});
 
-	it('proposes every edit when no composition was reported, as on Android', () => {
-		expect(commandsOf(open, { type: 'input-edited', value: 'a' })).toEqual([
+	it('proposes an edit that belongs to no composition', () => {
+		expect(commandsOf(open, { type: 'input-edited', value: 'a', composing: false })).toEqual([
 			{ type: 'propose-value', value: 'a', reason: 'input-change' },
 		]);
-		expect(commandsOf(open, { type: 'composition-ended', value: 'a' })).toEqual([]);
+	});
+
+	it('leaves the Enter that commits a composition to the input, with an item highlighted', () => {
+		const step = nextBrnFilterState(open, { type: 'key-pressed', press: press('Enter', { composing: true }) }, CONTEXT);
+		expect(brnFilterHighlighted(open)).toBe('a');
+		expect(step.commands).toEqual([]);
+		expect(step.result).toEqual({ action: 'ignore', preventDefault: false, stopPropagation: false });
 	});
 });
 

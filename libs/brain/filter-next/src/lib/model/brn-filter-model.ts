@@ -85,7 +85,6 @@ export interface BrnFilterList<Key> {
 export interface BrnFilterOpenFields<Key> extends BrnFilterList<Key> {
 	readonly modality: BrnFilterModality;
 	readonly inputFocusVisible: boolean;
-	readonly composing: boolean;
 	readonly anchor: BrnFilterAnchor<Key>;
 	readonly highlight: BrnFilterHighlight<Key>;
 }
@@ -119,8 +118,7 @@ export type BrnFilterEvent<Key> =
 	| { readonly type: 'inputs-changed' }
 	| { readonly type: 'value-changed'; readonly value: string }
 	| { readonly type: 'change-accepted'; readonly value: string; readonly reason: BrnFilterValueChangeReason }
-	| { readonly type: 'input-edited'; readonly value: string }
-	| { readonly type: 'composition-started' }
+	| { readonly type: 'input-edited'; readonly value: string; readonly composing: boolean }
 	| { readonly type: 'composition-ended'; readonly value: string }
 	| { readonly type: 'key-pressed'; readonly press: BrnFilterKeyPress }
 	| { readonly type: 'input-focused'; readonly from: BrnFilterFocusSource; readonly refocus: boolean }

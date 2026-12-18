@@ -39,7 +39,6 @@ export function brnFilterPopupOpened<Key>(
 				filteredQuery: state.filteredQuery,
 				modality: event.modality,
 				inputFocusVisible: event.modality === 'keyboard',
-				composing: false,
 				anchor: event.anchor,
 				highlight: BRN_FILTER_NO_HIGHLIGHT,
 			};

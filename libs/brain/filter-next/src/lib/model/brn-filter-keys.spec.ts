@@ -2,7 +2,11 @@ import { describe, expect, it } from 'vitest';
 import { brnFilterIsTypingKey, brnFilterKeyAction, brnFilterKeyMove } from './brn-filter-keys';
 import type { BrnFilterCaret, BrnFilterKeyAction, BrnFilterKeyPress } from './brn-filter-model';
 
-function key(value: string, init: Partial<BrnFilterKeyPress> = {}): BrnFilterKeyPress {
+function key(
+	value: string,
+	init: Partial<BrnFilterKeyPress> = {},
+	caret: BrnFilterCaret = { kind: 'unknown' },
+): BrnFilterKeyPress {
 	return {
 		key: value,
 		shift: false,
@@ -10,7 +14,7 @@ function key(value: string, init: Partial<BrnFilterKeyPress> = {}): BrnFilterKey
 		alt: false,
 		meta: false,
 		composing: false,
-		caret: { kind: 'unknown' },
+		caret,
 		...init,
 	};
 }
@@ -49,14 +53,10 @@ describe('brnFilterKeyAction', () => {
 		['Escape', key('Escape'), true, true, 'navigate'],
 	])('vertical: %s [menu-778]', (_, press, hasActiveItem, hasValue, expected, activeItemOpensSubmenu = false) => {
 		expect(
-			brnFilterKeyAction(press, {
-				orientation: 'vertical',
-				rtl: false,
-				hasActiveItem,
-				activeItemOpensSubmenu,
-				hasValue,
-				caret: caretOf(!hasValue, !hasValue),
-			}),
+			brnFilterKeyAction(
+				{ ...press, caret: caretOf(!hasValue, !hasValue) },
+				{ orientation: 'vertical', rtl: false, hasActiveItem, activeItemOpensSubmenu, hasValue },
+			),
 		).toBe(expected);
 	});
 
@@ -87,13 +87,12 @@ describe('brnFilterKeyAction', () => {
 		'vertical with a query (RTL: $rtl): $key with the caret at the $caret (submenu trigger: $submenu) [menu-779]',
 		({ key: value, rtl, caret, submenu, expected }) => {
 			expect(
-				brnFilterKeyAction(key(value), {
+				brnFilterKeyAction(key(value, {}, caretOf(caret === 'start', caret === 'end')), {
 					orientation: 'vertical',
 					rtl,
 					hasActiveItem: true,
 					activeItemOpensSubmenu: submenu,
 					hasValue: true,
-					caret: caretOf(caret === 'start', caret === 'end'),
 				}),
 			).toBe(expected);
 		},
@@ -109,14 +108,10 @@ describe('brnFilterKeyAction', () => {
 		['ArrowRight on a highlight', key('ArrowRight'), true, true, 'navigate'],
 	])('horizontal: %s [menu-780]', (_, press, hasActiveItem, hasValue, expected, activeItemOpensSubmenu = false) => {
 		expect(
-			brnFilterKeyAction(press, {
-				orientation: 'horizontal',
-				rtl: false,
-				hasActiveItem,
-				activeItemOpensSubmenu,
-				hasValue,
-				caret: caretOf(!hasValue, !hasValue),
-			}),
+			brnFilterKeyAction(
+				{ ...press, caret: caretOf(!hasValue, !hasValue) },
+				{ orientation: 'horizontal', rtl: false, hasActiveItem, activeItemOpensSubmenu, hasValue },
+			),
 		).toBe(expected);
 	});
 
@@ -136,7 +131,6 @@ describe('brnFilterKeyAction', () => {
 				hasActiveItem,
 				activeItemOpensSubmenu: false,
 				hasValue,
-				caret: { kind: 'unknown' },
 			}),
 		).toBe(expected);
 	});
