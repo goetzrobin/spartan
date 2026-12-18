@@ -120,6 +120,8 @@ export const columns = {
 	'selection-guard-elapsed': sent({ type: 'selection-guard-elapsed' }),
 	'trigger-focused': sent({ type: 'trigger-focused' }),
 	'focus-left': sent({ type: 'focus-left' }),
+	opening: sent({ type: 'opening', highlight: 'last' }),
+	'opening/none': sent({ type: 'opening', highlight: 'none' }),
 	typed: sent({ type: 'typed', key: 'c', at: 1000, highlighted: null }),
 	'typed/space': sent({ type: 'typed', key: ' ', at: 1000, highlighted: null }),
 	'typed/read-only': sent({ type: 'typed', key: 'c', at: 1000, highlighted: null }, { readOnly: true }),
@@ -166,6 +168,7 @@ export const columnsByType = {
 	'selection-guard-elapsed': ['selection-guard-elapsed'],
 	'trigger-focused': ['trigger-focused'],
 	'focus-left': ['focus-left'],
+	opening: ['opening', 'opening/none'],
 	typed: ['typed', 'typed/space', 'typed/read-only', 'typed/disabled'],
 	'item-pointer-down': ['item-pointer-down'],
 	'item-dragged': ['item-dragged'],
@@ -216,6 +219,7 @@ export function describeState(state: State, context: Context = CONTEXT): string 
 		`[${state.entries.map((item) => item.key).join(' ')}]`,
 		flags([
 			[state.itemsWanted, 'wanted'],
+			[state.opening !== 'none', `opening=${state.opening}`],
 			[state.typeahead.text !== '', `typing="${state.typeahead.text}"`],
 		]),
 	];

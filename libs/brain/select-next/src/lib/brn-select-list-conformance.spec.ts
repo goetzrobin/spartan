@@ -114,7 +114,7 @@ describe('popupListConformanceTests: select', () => {
 			await expectFocusOnItem(fixture, 2);
 		});
 
-		it('clears the highlight when the pointer leaves the list without leaving focus on an item [sel-460]', async () => {
+		it('clears the highlight when the pointer leaves the list without leaving focus on an item', async () => {
 			const fixture = render();
 			await openWithMouse(fixture);
 			await userEvent.hover(options()[1] as HTMLElement);
@@ -144,7 +144,7 @@ describe('popupListConformanceTests: select', () => {
 			await expectFocusOnItem(fixture, 5);
 		});
 
-		it('activates the hovered item with Enter [sel-462]', async () => {
+		it('activates the hovered item with Enter', async () => {
 			const fixture = render();
 			await openWithMouse(fixture);
 			await userEvent.hover(options()[6] as HTMLElement);
@@ -179,6 +179,31 @@ describe('popupListConformanceTests: select', () => {
 
 			await expectHighlight(fixture, 0);
 			await expectFocusOnItem(fixture, 0);
+		});
+
+		it('opens on the last item with ArrowUp [sel-473]', async () => {
+			const fixture = render();
+			get('trigger').focus();
+
+			await userEvent.keyboard('{ArrowUp}');
+			await waitForOpen(fixture);
+
+			await expectHighlight(fixture, ITEMS.length - 1);
+			await expectFocusOnItem(fixture, ITEMS.length - 1);
+		});
+
+		it('scrolls the last item into view when opening with ArrowUp [sel-474]', async () => {
+			const fixture = render();
+			get('trigger').focus();
+
+			await userEvent.keyboard('{ArrowUp}');
+			await waitForOpen(fixture);
+
+			await until(fixture, () => {
+				const itemRect = (options()[ITEMS.length - 1] as HTMLElement).getBoundingClientRect();
+				const scrollerRect = get('popup').getBoundingClientRect();
+				expect(itemRect.top >= scrollerRect.top - 1 && itemRect.bottom <= scrollerRect.bottom + 1).toBe(true);
+			});
 		});
 
 		it('starts fresh when reopened after Escape [sel-477]', async () => {
@@ -262,7 +287,20 @@ describe('popupListConformanceTests: select', () => {
 			await expectHighlight(fixture, 0);
 		});
 
-		it('keeps a single item reachable [sel-496]', async () => {
+		it('stops past the last item [sel-494]', async () => {
+			const fixture = render();
+			get('trigger').focus();
+			await userEvent.keyboard('{ArrowUp}');
+			await waitForOpen(fixture);
+			await expectHighlight(fixture, ITEMS.length - 1);
+
+			await userEvent.keyboard('{ArrowDown}');
+			await settle(fixture);
+
+			await expectHighlight(fixture, ITEMS.length - 1);
+		});
+
+		it('keeps a single item reachable', async () => {
 			const fixture = render((host) => host.items.set([ITEMS[0] ?? '']));
 			await openWithKeyboard(fixture);
 

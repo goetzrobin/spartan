@@ -41,10 +41,10 @@ import {
 } from './brn-select-runner';
 import { BRN_SELECT_TYPEAHEAD } from './brn-select-typeahead';
 import {
-	brnSelectAnchor,
 	brnSelectArrowVisible,
 	brnSelectEntries,
 	brnSelectItemSelected,
+	brnSelectOpenAnchor,
 	brnSelectShowsPlaceholder,
 } from './model/brn-select-derived';
 import {
@@ -268,11 +268,9 @@ export class BrnSelectStore implements BrnFormControlGovernor<unknown> {
 			case 'announce-opened': {
 				this.send({ type: 'popup-opened' });
 				const state = untracked(this._program.state);
-				const anchor = state.kind === 'destroyed' ? null : brnSelectAnchor(state, this.context());
-				const keyboard = untracked(this.openInput) === 'keyboard';
 				this.list.opened(
-					keyboard ? 'keyboard' : 'pointer',
-					anchor === null ? { kind: keyboard ? 'first' : 'none' } : { kind: 'item', key: anchor },
+					untracked(this.openInput) === 'keyboard' ? 'keyboard' : 'pointer',
+					state.kind === 'destroyed' ? { kind: 'none' } : brnSelectOpenAnchor(state, this.context()),
 				);
 				return;
 			}
