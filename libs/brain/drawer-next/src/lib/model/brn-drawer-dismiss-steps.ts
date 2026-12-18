@@ -1,29 +1,86 @@
-import type { BrnDrawerContext, BrnDrawerEvent, BrnDrawerStep } from './brn-drawer-model';
+import type {
+	BrnDrawerContext,
+	BrnDrawerEvent,
+	BrnDrawerPointerSample,
+	BrnDrawerStep,
+	BrnDrawerSwipeCloseAnswer,
+} from './brn-drawer-model';
 import {
-	choose,
 	dismissedFrom,
+	press,
 	relisted,
 	remeasured,
 	requested,
 	reselected,
 	rest,
-	snapChange,
+	restored,
 	unchanged,
+	type Awaiting,
 	type Dismissed,
 	type Dismissing,
 } from './brn-drawer-step-helpers';
 
-function answer(state: Dismissing, accepted: boolean, context: BrnDrawerContext): BrnDrawerStep {
-	if (accepted) {
-		return dismissedFrom(state, context);
+function answer(state: Dismissing, answered: BrnDrawerSwipeCloseAnswer, context: BrnDrawerContext): BrnDrawerStep {
+	switch (answered) {
+		case 'closing': {
+			return dismissedFrom(state, context);
+		}
+		case 'refused': {
+			return restored(state, context);
+		}
+		case 'waiting': {
+			return { state: { ...state, kind: 'awaiting-close' }, commands: [] };
+		}
 	}
-	if (context.snapPoints.length === 0) {
-		return { state: rest(state), commands: [] };
+}
+
+function pressedAfterRestore(
+	state: Awaiting,
+	pointer: BrnDrawerPointerSample,
+	context: BrnDrawerContext,
+): BrnDrawerStep {
+	const back = restored(state, context);
+	if (back.state.kind === 'destroyed') {
+		return back;
 	}
-	return {
-		state: rest(state, choose(state.snap, state.restore)),
-		commands: [snapChange(state.restore, 'swipe')],
-	};
+	const pressed = press(back.state, pointer, context);
+	return { state: pressed.state, commands: [...back.commands, ...pressed.commands] };
+}
+
+export function awaiting(state: Awaiting, event: BrnDrawerEvent, context: BrnDrawerContext): BrnDrawerStep {
+	switch (event.type) {
+		case 'measured': {
+			return remeasured(state, event);
+		}
+		case 'snap-point-input': {
+			return reselected(state, event);
+		}
+		case 'snap-points-input': {
+			return relisted(state);
+		}
+		case 'snap-point-requested': {
+			return requested(rest(state), event.value);
+		}
+		case 'swipe-pressed': {
+			return pressedAfterRestore(state, event.pointer, context);
+		}
+		case 'closed': {
+			return dismissedFrom(state, context);
+		}
+		case 'opened':
+		case 'hidden': {
+			return restored(state, context);
+		}
+		case 'destroyed': {
+			return { state: { kind: 'destroyed' }, commands: [] };
+		}
+		case 'swipe-moved':
+		case 'swipe-released':
+		case 'swipe-cancelled':
+		case 'swipe-close-answered': {
+			return unchanged(state);
+		}
+	}
 }
 
 export function dismissing(state: Dismissing, event: BrnDrawerEvent, context: BrnDrawerContext): BrnDrawerStep {
@@ -38,7 +95,7 @@ export function dismissing(state: Dismissing, event: BrnDrawerEvent, context: Br
 			return relisted(state);
 		}
 		case 'swipe-close-answered': {
-			return answer(state, event.accepted, context);
+			return answer(state, event.answer, context);
 		}
 		case 'destroyed': {
 			return { state: { kind: 'destroyed' }, commands: [] };

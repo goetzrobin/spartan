@@ -1,4 +1,4 @@
-import type { BrnDrawerSample } from './brn-drawer-gesture';
+import { type BrnDrawerSample, brnDrawerStartTrack } from './brn-drawer-gesture';
 import type {
 	BrnDrawerChangeReason,
 	BrnDrawerCommand,
@@ -18,6 +18,7 @@ import type { BrnDrawerSnapPoint } from './brn-drawer-snap-points';
 export type Pressed = Extract<BrnDrawerLive, { readonly kind: 'pressed' }>;
 export type Swiping = Extract<BrnDrawerLive, { readonly kind: 'swiping' }>;
 export type Dismissing = Extract<BrnDrawerLive, { readonly kind: 'dismissing' }>;
+export type Awaiting = Extract<BrnDrawerLive, { readonly kind: 'awaiting-close' }>;
 export type Dismissed = Extract<BrnDrawerLive, { readonly kind: 'dismissed' }>;
 export type Tracking = Pressed | Swiping;
 
@@ -95,7 +96,7 @@ export function resetOnClose(
 	};
 }
 
-export function dismissedFrom(state: Dismissing, context: BrnDrawerContext): BrnDrawerStep {
+export function dismissedFrom(state: Dismissing | Awaiting, context: BrnDrawerContext): BrnDrawerStep {
 	const listed = context.snapPoints.length > 0;
 	return {
 		state: {
@@ -106,5 +107,35 @@ export function dismissedFrom(state: Dismissing, context: BrnDrawerContext): Brn
 			scalar: state.scalar,
 		},
 		commands: listed ? [snapChange(context.defaultSnapPoint, 'swipe')] : [],
+	};
+}
+
+export function restored(state: Dismissing | Awaiting, context: BrnDrawerContext): BrnDrawerStep {
+	if (context.snapPoints.length === 0) {
+		return { state: rest(state), commands: [] };
+	}
+	return {
+		state: rest(state, choose(state.snap, state.restore)),
+		commands: [snapChange(state.restore, 'swipe')],
+	};
+}
+
+export function press(live: BrnDrawerLive, pointer: BrnDrawerPointerSample, context: BrnDrawerContext): BrnDrawerStep {
+	if (!context.swipeEnabled) {
+		return unchanged(live);
+	}
+	const origin = { x: pointer.clientX, y: pointer.clientY };
+	const start = sampleOf(origin, pointer);
+	return {
+		state: {
+			...shared(live),
+			kind: 'pressed',
+			pointerId: pointer.pointerId,
+			origin,
+			startTime: pointer.time,
+			offset: start.offset,
+			track: brnDrawerStartTrack(start),
+		},
+		commands: [{ type: 'capture-pointer', pointerId: pointer.pointerId }],
 	};
 }

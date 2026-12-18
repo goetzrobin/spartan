@@ -1,6 +1,6 @@
 import { Directive, ElementRef, inject } from '@angular/core';
 import { BrnDialogViewport } from '@spartan-ng/brain/dialog-next';
-import { BrnPopover, brnDecisionCloses } from '@spartan-ng/brain/popover-next';
+import { BrnPopover, brnDecisionAwaitsOpenInput, brnDecisionCloses } from '@spartan-ng/brain/popover-next';
 import {
 	brnDrawerClearsSelection,
 	brnDrawerPointerSample,
@@ -9,12 +9,13 @@ import {
 	brnDrawerTouchSample,
 	brnDrawerTouchStartsSwipe,
 } from './brn-drawer-dom';
-import { type BrnDrawerSwipeCloseAnswer, injectBrnDrawerRoot } from './brn-drawer-token';
+import { injectBrnDrawerRoot } from './brn-drawer-token';
+import type { BrnDrawerSwipeCloseAnswer } from './model/brn-drawer-model';
 
 export function brnDrawerSwipeDismiss(popover: BrnPopover): BrnDrawerSwipeCloseAnswer {
 	const decision = popover.send({ type: 'swipe-dismiss' });
 	if (!brnDecisionCloses(decision)) return 'refused';
-	return popover.isOpen() ? 'waits-for-parent' : 'closing';
+	return brnDecisionAwaitsOpenInput(decision) ? 'waiting' : 'closing';
 }
 
 @Directive({

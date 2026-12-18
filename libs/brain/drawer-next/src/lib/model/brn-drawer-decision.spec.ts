@@ -72,7 +72,7 @@ describe('BrnDrawer snap point change, answered by the parent', () => {
 			nextBrnDrawerState(pressedAndDragged, released, context),
 			'allowed',
 		).state;
-		const step = nextBrnDrawerState(settled, { type: 'closed' }, context);
+		const step = nextBrnDrawerState(settled, { type: 'closed', reason: 'escape-key' }, context);
 		expect(selected(step.state)).toBe(1);
 		expect(selected(brnDrawerDecided(settled, step, 'cancelled').state)).toBe(0.5);
 	});

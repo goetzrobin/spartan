@@ -108,3 +108,7 @@ export function brnDrawerSignedSnapPointOffset(state: BrnDrawerState, context: B
 		}
 	}
 }
+
+export function brnDrawerSwipeEnabled(open: boolean, nestedOpenCount: number): boolean {
+	return open && nestedOpenCount === 0;
+}

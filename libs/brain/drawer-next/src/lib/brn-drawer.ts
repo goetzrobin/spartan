@@ -1,12 +1,10 @@
 import {
 	Directive,
-	Injector,
 	type OnChanges,
 	type OnDestroy,
 	type OnInit,
 	type SimpleChange,
 	type SimpleChanges,
-	afterNextRender,
 	booleanAttribute,
 	computed,
 	inject,
@@ -28,6 +26,7 @@ import {
 	brnDrawerSelectedSnapPoint,
 	brnDrawerSignedSnapPointOffset,
 	brnDrawerSwipeDismissed,
+	brnDrawerSwipeEnabled,
 	brnDrawerSwipeMovement,
 	brnDrawerSwipeProgress,
 	brnDrawerSwipeStrength,
@@ -75,7 +74,6 @@ export class BrnDrawer implements OnChanges, OnInit, OnDestroy, BrnDrawerRootRef
 	private readonly _dialog = inject(BrnDialog);
 	private readonly _popover = inject(BrnPopover);
 	private readonly _nesting = inject(BrnDialogNesting);
-	private readonly _injector = inject(Injector);
 
 	public readonly swipeDirection = input<BrnDrawerSwipeDirection>('down');
 	public readonly snapPoints = input<readonly BrnDrawerSnapPoint[] | undefined>(undefined);
@@ -100,7 +98,7 @@ export class BrnDrawer implements OnChanges, OnInit, OnDestroy, BrnDrawerRootRef
 			snapPoints,
 			defaultSnapPoint: fallback === undefined ? (snapPoints[0] ?? null) : fallback,
 			snapToSequentialPoints: this.snapToSequentialPoints(),
-			swipeEnabled: this._popover.isOpen() && this._nesting.count() === 0,
+			swipeEnabled: brnDrawerSwipeEnabled(this._popover.isOpen(), this._nesting.count()),
 		};
 	});
 
@@ -108,12 +106,7 @@ export class BrnDrawer implements OnChanges, OnInit, OnDestroy, BrnDrawerRootRef
 		snapPointChange: this.snapPointChange,
 		snapPointChangeDetails: this.snapPointChangeDetails,
 		popup: () => this._popover.parts.content(),
-		closeReason: () => this._popover.api.reason() ?? 'none',
 		requestSwipeClose: () => brnDrawerSwipeDismiss(this._popover),
-		afterRender: (then) => {
-			afterNextRender({ read: then }, { injector: this._injector });
-		},
-		stillOpen: () => this._popover.isOpen(),
 		send: (event) => {
 			this.send(event);
 		},
@@ -149,7 +142,7 @@ export class BrnDrawer implements OnChanges, OnInit, OnDestroy, BrnDrawerRootRef
 						return;
 					}
 					case 'announce-closed': {
-						this.send({ type: 'closed' });
+						this.send({ type: 'closed', reason: this._popover.api.reason() ?? 'none' });
 						return;
 					}
 					case 'announce-hidden': {

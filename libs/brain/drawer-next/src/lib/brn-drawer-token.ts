@@ -2,7 +2,7 @@ import { InjectionToken, type OutputEmitterRef, type Signal, inject } from '@ang
 import type { BrnPx } from '@spartan-ng/brain/core';
 import type { BrnPopoverChangeDetails } from '@spartan-ng/brain/popover-next';
 import type { BrnDrawerPoint } from './model/brn-drawer-gesture';
-import type { BrnDrawerSwipeDirection } from './model/brn-drawer-model';
+import type { BrnDrawerSwipeCloseAnswer, BrnDrawerSwipeDirection } from './model/brn-drawer-model';
 import type { BrnDrawerProgramEvent } from './model/brn-drawer-program';
 import type { BrnDrawerSnapPoint } from './model/brn-drawer-snap-points';
 
@@ -19,14 +19,9 @@ export interface BrnDrawerRunTarget {
 	readonly snapPointChange: OutputEmitterRef<BrnDrawerSnapPoint | null>;
 	readonly snapPointChangeDetails: OutputEmitterRef<BrnDrawerSnapPointChangeDetails>;
 	popup(): HTMLElement | null;
-	closeReason(): BrnDrawerSnapPointChangeReason;
 	requestSwipeClose(): BrnDrawerSwipeCloseAnswer;
-	afterRender(then: () => void): void;
-	stillOpen(): boolean;
 	send(event: BrnDrawerProgramEvent): void;
 }
-
-export type BrnDrawerSwipeCloseAnswer = 'closing' | 'refused' | 'waits-for-parent';
 
 export interface BrnDrawerRootRef {
 	readonly swipeDirection: Signal<BrnDrawerSwipeDirection>;

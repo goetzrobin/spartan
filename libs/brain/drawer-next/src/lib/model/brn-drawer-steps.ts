@@ -4,12 +4,11 @@ import {
 	brnDrawerSelectedSnapPoint,
 	brnDrawerSwipeSize,
 } from './brn-drawer-derived';
-import { dismissed, dismissing } from './brn-drawer-dismiss-steps';
+import { awaiting, dismissed, dismissing } from './brn-drawer-dismiss-steps';
 import {
 	brnDrawerAttribute,
 	brnDrawerRecordSample,
 	brnDrawerReleaseMotion,
-	brnDrawerStartTrack,
 	type BrnDrawerSample,
 } from './brn-drawer-gesture';
 import type {
@@ -25,6 +24,7 @@ import { brnDrawerRelease } from './brn-drawer-release';
 import {
 	choose,
 	freed,
+	press,
 	relisted,
 	remeasured,
 	requested,
@@ -39,26 +39,6 @@ import {
 	type Swiping,
 	type Tracking,
 } from './brn-drawer-step-helpers';
-
-function press(live: BrnDrawerLive, pointer: BrnDrawerPointerSample, context: BrnDrawerContext): BrnDrawerStep {
-	if (!context.swipeEnabled) {
-		return unchanged(live);
-	}
-	const origin = { x: pointer.clientX, y: pointer.clientY };
-	const start = sampleOf(origin, pointer);
-	return {
-		state: {
-			...shared(live),
-			kind: 'pressed',
-			pointerId: pointer.pointerId,
-			origin,
-			startTime: pointer.time,
-			offset: start.offset,
-			track: brnDrawerStartTrack(start),
-		},
-		commands: [{ type: 'capture-pointer', pointerId: pointer.pointerId }],
-	};
-}
 
 function tracked(state: Tracking, sample: BrnDrawerSample, kind: Tracking['kind']): BrnDrawerLive {
 	return { ...state, kind, offset: sample.offset, track: brnDrawerRecordSample(state.track, sample) };
@@ -155,6 +135,9 @@ export function nextBrnDrawerState(
 		case 'dismissing': {
 			return dismissing(state, event, context);
 		}
+		case 'awaiting-close': {
+			return awaiting(state, event, context);
+		}
 		case 'dismissed': {
 			return dismissed(state, event);
 		}
@@ -179,7 +162,7 @@ function resting(state: BrnDrawerLive, event: BrnDrawerEvent, context: BrnDrawer
 			return press(state, event.pointer, context);
 		}
 		case 'closed': {
-			return resetOnClose(state, context, [], 'close');
+			return resetOnClose(state, context, [], event.reason);
 		}
 		case 'destroyed': {
 			return { state: { kind: 'destroyed' }, commands: [] };
@@ -219,7 +202,7 @@ function tracking(state: Tracking, event: BrnDrawerEvent, context: BrnDrawerCont
 			return cancel(state, event.pointerId);
 		}
 		case 'closed': {
-			return resetOnClose(state, context, [freed(state)], 'close');
+			return resetOnClose(state, context, [freed(state)], event.reason);
 		}
 		case 'destroyed': {
 			return { state: { kind: 'destroyed' }, commands: [freed(state)] };

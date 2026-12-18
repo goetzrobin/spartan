@@ -18,6 +18,7 @@ export type BrnDrawerProgramState =
 			readonly asks: number;
 			readonly held: BrnDrawerStep;
 			readonly answer: BrnDrawerSnapAnswer;
+			readonly waiting: readonly BrnDrawerEvent[];
 	  };
 
 export type BrnDrawerProgramEvent =
@@ -59,34 +60,34 @@ function asked(step: BrnDrawerStep): SnapChange | null {
 function advance(
 	drawer: BrnDrawerState,
 	asks: number,
-	event: BrnDrawerEvent,
+	events: readonly BrnDrawerEvent[],
 	context: BrnDrawerContext,
 ): BrnDrawerProgramStep {
+	const [event, ...later] = events;
+	if (event === undefined) {
+		return { state: { kind: 'settled', drawer, asks }, commands: [] };
+	}
 	const step = nextBrnDrawerState(drawer, event, context);
 	const change = asked(step);
-	if (change === null) {
-		return { state: { kind: 'settled', drawer: step.state, asks }, commands: step.commands };
+	if (change !== null) {
+		const ask = asks + 1;
+		return {
+			state: { kind: 'asking', drawer, asks: ask, held: step, answer: 'allowed', waiting: later },
+			commands: [{ type: 'ask-snap-point-change', ask, value: change.value, reason: change.reason }],
+		};
 	}
-	const ask = asks + 1;
-	return {
-		state: { kind: 'asking', drawer, asks: ask, held: step, answer: 'allowed' },
-		commands: [{ type: 'ask-snap-point-change', ask, value: change.value, reason: change.reason }],
-	};
+	const next = advance(step.state, asks, later, context);
+	return { state: next.state, commands: [...step.commands, ...next.commands] };
 }
 
-function committed(state: Asking): BrnDrawerStep {
-	return brnDrawerDecided(state.drawer, state.held, state.answer);
-}
-
-function answered(state: Asking): BrnDrawerProgramStep {
-	const decided = committed(state);
-	return { state: { kind: 'settled', drawer: decided.state, asks: state.asks }, commands: decided.commands };
-}
-
-function overtaken(state: Asking, event: BrnDrawerEvent, context: BrnDrawerContext): BrnDrawerProgramStep {
-	const decided = committed(state);
-	const next = advance(decided.state, state.asks, event, context);
+function answered(state: Asking, context: BrnDrawerContext): BrnDrawerProgramStep {
+	const decided = brnDrawerDecided(state.drawer, state.held, state.answer);
+	const next = advance(decided.state, state.asks, state.waiting, context);
 	return { state: next.state, commands: [...decided.commands, ...next.commands] };
+}
+
+function deferred(state: Asking, event: BrnDrawerEvent): BrnDrawerProgramStep {
+	return unchanged({ ...state, waiting: [...state.waiting, event] });
 }
 
 function settled(
@@ -112,7 +113,7 @@ function settled(
 		case 'opened':
 		case 'hidden':
 		case 'destroyed': {
-			return advance(state.drawer, state.asks, event, context);
+			return advance(state.drawer, state.asks, [event], context);
 		}
 	}
 }
@@ -123,7 +124,7 @@ function asking(state: Asking, event: BrnDrawerProgramEvent, context: BrnDrawerC
 			return event.ask === state.asks ? unchanged({ ...state, answer: 'cancelled' }) : unchanged(state);
 		}
 		case 'snap-change-answered': {
-			return event.ask === state.asks ? answered(state) : unchanged(state);
+			return event.ask === state.asks ? answered(state, context) : unchanged(state);
 		}
 		case 'measured':
 		case 'snap-point-input':
@@ -138,7 +139,7 @@ function asking(state: Asking, event: BrnDrawerProgramEvent, context: BrnDrawerC
 		case 'opened':
 		case 'hidden':
 		case 'destroyed': {
-			return overtaken(state, event, context);
+			return deferred(state, event);
 		}
 	}
 }

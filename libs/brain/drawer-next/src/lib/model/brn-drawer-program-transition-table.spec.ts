@@ -41,11 +41,15 @@ function selected(state: BrnDrawerProgramState): unknown {
 	return state.drawer.kind === 'destroyed' ? 'destroyed' : brnDrawerSelectedSnapPoint(state.drawer.snap, context);
 }
 
-type Row = 'settled' | 'asking';
+type Row = 'settled' | 'asking' | 'asking/cancelled';
 
 const rows: Record<Row, BrnDrawerProgramState> = {
 	settled: after([]),
 	asking: after([{ type: 'snap-point-requested', value: 0.5 }]),
+	'asking/cancelled': after([
+		{ type: 'snap-point-requested', value: 0.5 },
+		{ type: 'snap-change-cancelled', ask: 1 },
+	]),
 };
 
 type Column =
@@ -76,8 +80,8 @@ const columns: Record<Column, BrnDrawerProgramEvent> = {
 	'swipe-moved': { type: 'swipe-moved', pointer: pointer(30, 50) },
 	'swipe-released': { type: 'swipe-released', pointer: pointer(20, 2000) },
 	'swipe-cancelled': { type: 'swipe-cancelled', pointerId: 1 },
-	'swipe-close-answered': { type: 'swipe-close-answered', accepted: true },
-	closed: { type: 'closed' },
+	'swipe-close-answered': { type: 'swipe-close-answered', answer: 'closing' },
+	closed: { type: 'closed', reason: 'escape-key' },
 	opened: { type: 'opened' },
 	hidden: { type: 'hidden' },
 	destroyed: { type: 'destroyed' },
@@ -108,22 +112,41 @@ const table: Record<Row, Record<Column, string>> = {
 		'snap-change-answered/stale': 'settled resting | ',
 	},
 	asking: {
-		measured: 'settled resting | emit-snap-point-change',
-		'snap-point-input': 'settled resting | emit-snap-point-change',
-		'snap-points-input': 'settled resting | emit-snap-point-change',
-		'snap-point-requested': 'asking resting | emit-snap-point-change ask-snap-point-change',
-		'swipe-pressed': 'settled pressed | emit-snap-point-change capture-pointer',
-		'swipe-moved': 'settled resting | emit-snap-point-change',
-		'swipe-released': 'settled resting | emit-snap-point-change',
-		'swipe-cancelled': 'settled resting | emit-snap-point-change',
-		'swipe-close-answered': 'settled resting | emit-snap-point-change',
-		closed: 'asking resting | emit-snap-point-change ask-snap-point-change',
-		opened: 'settled resting | emit-snap-point-change',
-		hidden: 'settled resting | emit-snap-point-change',
-		destroyed: 'settled destroyed | emit-snap-point-change',
+		measured: 'asking resting | ',
+		'snap-point-input': 'asking resting | ',
+		'snap-points-input': 'asking resting | ',
+		'snap-point-requested': 'asking resting | ',
+		'swipe-pressed': 'asking resting | ',
+		'swipe-moved': 'asking resting | ',
+		'swipe-released': 'asking resting | ',
+		'swipe-cancelled': 'asking resting | ',
+		'swipe-close-answered': 'asking resting | ',
+		closed: 'asking resting | ',
+		opened: 'asking resting | ',
+		hidden: 'asking resting | ',
+		destroyed: 'asking resting | ',
 		'snap-change-cancelled': 'asking resting | ',
 		'snap-change-cancelled/stale': 'asking resting | ',
 		'snap-change-answered': 'settled resting | emit-snap-point-change',
+		'snap-change-answered/stale': 'asking resting | ',
+	},
+	'asking/cancelled': {
+		measured: 'asking resting | ',
+		'snap-point-input': 'asking resting | ',
+		'snap-points-input': 'asking resting | ',
+		'snap-point-requested': 'asking resting | ',
+		'swipe-pressed': 'asking resting | ',
+		'swipe-moved': 'asking resting | ',
+		'swipe-released': 'asking resting | ',
+		'swipe-cancelled': 'asking resting | ',
+		'swipe-close-answered': 'asking resting | ',
+		closed: 'asking resting | ',
+		opened: 'asking resting | ',
+		hidden: 'asking resting | ',
+		destroyed: 'asking resting | ',
+		'snap-change-cancelled': 'asking resting | ',
+		'snap-change-cancelled/stale': 'asking resting | ',
+		'snap-change-answered': 'settled resting | ',
 		'snap-change-answered/stale': 'asking resting | ',
 	},
 };
@@ -161,11 +184,47 @@ describe('BrnDrawer program transition table', () => {
 		expect(selected(late.state)).toBe(0.5);
 	});
 
-	it('numbers each ask, so an answer to an earlier ask does not settle a later one', () => {
-		const second = nextBrnDrawerProgramState(rows.asking, { type: 'snap-point-requested', value: 1 }, context);
-		expect(second.state.asks).toBe(2);
-		expect(nextBrnDrawerProgramState(second.state, { type: 'snap-change-answered', ask: 1 }, context).state.kind).toBe(
-			'asking',
+	it('keeps events that arrive while asking, in order, until the ask is answered', () => {
+		const queued = nextBrnDrawerProgramState(rows.asking, { type: 'snap-point-requested', value: 1 }, context);
+		expect(queued.commands).toEqual([]);
+		const step = nextBrnDrawerProgramState(queued.state, { type: 'snap-change-answered', ask: 1 }, context);
+		expect(step.state.kind).toBe('asking');
+		expect(step.state.asks).toBe(2);
+		expect(step.commands.map((command) => command.type)).toEqual(['emit-snap-point-change', 'ask-snap-point-change']);
+	});
+
+	it('honours a cancel that follows a snap point set from the same handler', () => {
+		const requested = nextBrnDrawerProgramState(rows.asking, { type: 'snap-point-requested', value: 1 }, context).state;
+		const cancelled = nextBrnDrawerProgramState(requested, { type: 'snap-change-cancelled', ask: 1 }, context).state;
+		const step = nextBrnDrawerProgramState(cancelled, { type: 'snap-change-answered', ask: 1 }, context);
+		expect(step.commands.map((command) => command.type)).toEqual(['ask-snap-point-change']);
+		expect(selected(step.state)).toBe(1);
+		const second = nextBrnDrawerProgramState(step.state, { type: 'snap-change-answered', ask: 2 }, context);
+		expect(second.commands).toEqual([{ type: 'emit-snap-point-change', value: 1, reason: 'none' }]);
+	});
+
+	it('lists every state kind and answer as a row and every event type as a column', () => {
+		expect(
+			Object.values(rows).map((state) => (state.kind === 'asking' ? `asking/${state.answer}` : state.kind)),
+		).toEqual(['settled', 'asking/allowed', 'asking/cancelled']);
+		expect([...new Set(Object.values(columns).map((event) => event.type))].sort()).toEqual(
+			[
+				'closed',
+				'destroyed',
+				'hidden',
+				'measured',
+				'opened',
+				'snap-change-answered',
+				'snap-change-cancelled',
+				'snap-point-input',
+				'snap-point-requested',
+				'snap-points-input',
+				'swipe-cancelled',
+				'swipe-close-answered',
+				'swipe-moved',
+				'swipe-pressed',
+				'swipe-released',
+			].sort(),
 		);
 	});
 });

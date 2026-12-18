@@ -1,4 +1,5 @@
 import type { BrnActivationDirection, BrnMs, BrnPx } from '@spartan-ng/brain/core';
+import type { BrnPopoverChangeDetails } from '@spartan-ng/brain/popover-next';
 import type { BrnDrawerPoint, BrnDrawerTrack } from './brn-drawer-gesture';
 import { BRN_DRAWER_ZERO, brnDrawerPixels } from './brn-drawer-pixels';
 import type { BrnDrawerSnapPoint } from './brn-drawer-snap-points';
@@ -48,6 +49,7 @@ export type BrnDrawerPhase =
 	| ({ readonly kind: 'pressed' } & BrnDrawerSwipe)
 	| ({ readonly kind: 'swiping' } & BrnDrawerSwipe)
 	| ({ readonly kind: 'dismissing' } & BrnDrawerDismissal)
+	| ({ readonly kind: 'awaiting-close' } & BrnDrawerDismissal)
 	| ({ readonly kind: 'dismissed' } & BrnDrawerDismissed);
 
 export type BrnDrawerLive = BrnDrawerPhase & BrnDrawerShared;
@@ -69,7 +71,9 @@ export interface BrnDrawerPointerSample {
 	readonly time: BrnMs;
 }
 
-export type BrnDrawerChangeReason = 'swipe' | 'close' | 'none';
+export type BrnDrawerChangeReason = BrnPopoverChangeDetails['reason'];
+
+export type BrnDrawerSwipeCloseAnswer = 'closing' | 'refused' | 'waiting';
 
 export type BrnDrawerEvent =
 	| { readonly type: 'measured'; readonly layout: BrnDrawerLayout }
@@ -80,8 +84,8 @@ export type BrnDrawerEvent =
 	| { readonly type: 'swipe-moved'; readonly pointer: BrnDrawerPointerSample }
 	| { readonly type: 'swipe-released'; readonly pointer: BrnDrawerPointerSample }
 	| { readonly type: 'swipe-cancelled'; readonly pointerId: number }
-	| { readonly type: 'swipe-close-answered'; readonly accepted: boolean }
-	| { readonly type: 'closed' }
+	| { readonly type: 'swipe-close-answered'; readonly answer: BrnDrawerSwipeCloseAnswer }
+	| { readonly type: 'closed'; readonly reason: BrnDrawerChangeReason }
 	| { readonly type: 'opened' }
 	| { readonly type: 'hidden' }
 	| { readonly type: 'destroyed' };

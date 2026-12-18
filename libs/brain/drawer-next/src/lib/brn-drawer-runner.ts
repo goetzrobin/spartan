@@ -1,41 +1,7 @@
 import { brnOwnEvent } from '@spartan-ng/brain/core';
 import { brnDrawerCapturablePointer } from './brn-drawer-dom';
-import type { BrnDrawerRunTarget, BrnDrawerSnapPointChangeReason } from './brn-drawer-token';
-import type { BrnDrawerChangeReason } from './model/brn-drawer-model';
+import type { BrnDrawerRunTarget } from './brn-drawer-token';
 import type { BrnDrawerProgramCommand } from './model/brn-drawer-program';
-
-function reasonOf(reason: BrnDrawerChangeReason, target: BrnDrawerRunTarget): BrnDrawerSnapPointChangeReason {
-	switch (reason) {
-		case 'swipe': {
-			return 'swipe';
-		}
-		case 'close': {
-			return target.closeReason();
-		}
-		case 'none': {
-			return 'none';
-		}
-	}
-}
-
-function answerSwipeClose(target: BrnDrawerRunTarget): void {
-	switch (target.requestSwipeClose()) {
-		case 'closing': {
-			target.send({ type: 'swipe-close-answered', accepted: true });
-			return;
-		}
-		case 'refused': {
-			target.send({ type: 'swipe-close-answered', accepted: false });
-			return;
-		}
-		case 'waits-for-parent': {
-			target.afterRender(() => {
-				target.send({ type: 'swipe-close-answered', accepted: !target.stillOpen() });
-			});
-			return;
-		}
-	}
-}
 
 export function brnRunDrawerCommand(command: BrnDrawerProgramCommand, target: BrnDrawerRunTarget): void {
 	switch (command.type) {
@@ -50,13 +16,13 @@ export function brnRunDrawerCommand(command: BrnDrawerProgramCommand, target: Br
 			return;
 		}
 		case 'request-swipe-close': {
-			answerSwipeClose(target);
+			target.send({ type: 'swipe-close-answered', answer: target.requestSwipeClose() });
 			return;
 		}
 		case 'ask-snap-point-change': {
 			target.snapPointChangeDetails.emit({
 				snapPoint: command.value,
-				reason: reasonOf(command.reason, target),
+				reason: command.reason,
 				event: brnOwnEvent(),
 				cancel: () => {
 					target.send({ type: 'snap-change-cancelled', ask: command.ask });
