@@ -76,9 +76,9 @@ export type BrnMenuEvent<Item> =
 	| { readonly type: 'pointer-moved'; readonly point: BrnPoint; readonly item: Item | null }
 	| { readonly type: 'popup-pointer-moved'; readonly point: BrnPoint; readonly rows: readonly BrnBox[] }
 	| { readonly type: 'popup-pointer-left' }
-	| { readonly type: 'submenu-pointer-entered' }
+	| { readonly type: 'submenu-pointer-entered'; readonly item: Item }
 	| { readonly type: 'popup-unmounted' }
-	| { readonly type: 'rest-elapsed'; readonly item: Item | null; readonly hovered: boolean }
+	| { readonly type: 'rest-elapsed'; readonly item: Item | null }
 	| { readonly type: 'idle-elapsed' }
 	| { readonly type: 'closed' }
 	| { readonly type: 'destroyed' };

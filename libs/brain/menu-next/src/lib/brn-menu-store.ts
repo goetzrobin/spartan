@@ -163,6 +163,10 @@ export class BrnMenuStore {
 		return brnMenuItemHolding(brnMenuItems(this._program.state()), node);
 	}
 
+	public itemOpening(submenu: BrnMenuStore): BrnMenuItemRef | null {
+		return brnMenuItems(this._program.state()).find((item) => item.submenu() === submenu) ?? null;
+	}
+
 	public isTyping(at: number): boolean {
 		return brnMenuIsTyping(this._program.state(), at);
 	}
