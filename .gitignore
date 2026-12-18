@@ -71,3 +71,4 @@ apps/app/src/public/data/manual-install-snippets/
 # Vitest browser-mode failure screenshots (debug artifacts, written on test failure)
 **/__screenshots__/
 .vitest-attachments/
+libs/brain/test-results

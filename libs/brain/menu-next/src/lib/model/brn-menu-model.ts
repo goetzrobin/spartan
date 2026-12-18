@@ -1,4 +1,4 @@
-import type { BrnMs, BrnOpenHighlight, BrnTextDirection } from '@spartan-ng/brain/core';
+import type { BrnMs, BrnOpenHighlight, BrnPx, BrnTextDirection } from '@spartan-ng/brain/core';
 import type { BrnMenuItemFocusability, BrnMenuMove } from './brn-menu-navigation';
 import type { BrnBox, BrnPoint } from './brn-menu-safe-polygon';
 import { BRN_TYPEAHEAD_IDLE, type BrnTypeaheadState, brnIsTyping } from './brn-menu-typeahead';
@@ -13,8 +13,16 @@ export type BrnMenuPending = BrnOpenHighlight;
 
 export type BrnMenuGrace<Item> =
 	| { readonly kind: 'none' }
-	| { readonly kind: 'armed'; readonly polygon: readonly BrnPoint[] }
-	| { readonly kind: 'resting'; readonly polygon: readonly BrnPoint[]; readonly item: Item | null };
+	| { readonly kind: 'armed'; readonly polygon: readonly BrnPoint[]; readonly trigger: Item }
+	| { readonly kind: 'idling'; readonly polygon: readonly BrnPoint[]; readonly trigger: Item }
+	| {
+			readonly kind: 'resting';
+			readonly polygon: readonly BrnPoint[];
+			readonly trigger: Item;
+			readonly item: Item | null;
+	  };
+
+export type BrnMenuCorridor<Item> = Exclude<BrnMenuGrace<Item>, { readonly kind: 'none' }>;
 
 export type BrnMenuHighlightOrigin = 'none' | 'open' | 'move';
 
@@ -58,15 +66,20 @@ export type BrnMenuEvent<Item> =
 	| { readonly type: 'pointer-left-item'; readonly item: Item; readonly toItem: boolean; readonly submenuOpen: boolean }
 	| {
 			readonly type: 'trigger-pointer-left';
+			readonly item: Item;
+			readonly toSubmenu: boolean;
 			readonly exit: BrnPoint;
 			readonly from: BrnBox;
 			readonly to: BrnBox | null;
 	  }
 	| { readonly type: 'pointer-entered'; readonly point: BrnPoint; readonly item: Item | null }
 	| { readonly type: 'pointer-moved'; readonly point: BrnPoint; readonly item: Item | null }
+	| { readonly type: 'popup-pointer-moved'; readonly point: BrnPoint; readonly rows: readonly BrnBox[] }
 	| { readonly type: 'popup-pointer-left' }
+	| { readonly type: 'submenu-pointer-entered' }
 	| { readonly type: 'popup-unmounted' }
 	| { readonly type: 'rest-elapsed'; readonly item: Item | null; readonly hovered: boolean }
+	| { readonly type: 'idle-elapsed' }
 	| { readonly type: 'closed' }
 	| { readonly type: 'destroyed' };
 
@@ -76,18 +89,24 @@ export type BrnMenuFocusScroll = 'browser' | 'reveal' | 'none';
 
 export type BrnMenuCommand<Item> =
 	| { readonly type: 'focus-item'; readonly item: Item; readonly scroll: BrnMenuFocusScroll }
-	| { readonly type: 'item-rested'; readonly item: Item }
 	| { readonly type: 'items-unhighlighted'; readonly items: readonly Item[] }
 	| { readonly type: 'focus-popup' }
 	| { readonly type: 'await-render' }
+	| { readonly type: 'item-rested'; readonly item: Item }
+	| { readonly type: 'item-abandoned'; readonly item: Item }
 	| { readonly type: 'start-timer'; readonly timer: 'grace-rest'; readonly ms: BrnMs; readonly item: Item | null }
-	| { readonly type: 'cancel-timer'; readonly timer: 'grace-rest' };
+	| { readonly type: 'start-timer'; readonly timer: 'grace-idle'; readonly ms: BrnMs; readonly item: Item }
+	| { readonly type: 'cancel-timer'; readonly timer: BrnMenuTimer };
+
+export type BrnMenuTimer = 'grace-rest' | 'grace-idle';
 
 export interface BrnMenuContext {
 	readonly loopFocus: boolean;
 	readonly skipDisabled: boolean;
 	readonly disabled: boolean;
 	readonly graceRestMs: BrnMs;
+	readonly graceIdleMs: BrnMs;
+	readonly graceRowReach: BrnPx;
 }
 
 export interface BrnMenuResult {

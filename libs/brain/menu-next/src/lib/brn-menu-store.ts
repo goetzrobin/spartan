@@ -9,10 +9,22 @@ import {
 	computed,
 	inject,
 } from '@angular/core';
-import { type BrnTextDirection, BrnTimeExecutor, brnMs, brnProgram, brnTextDirectionOf } from '@spartan-ng/brain/core';
+import {
+	type BrnTextDirection,
+	BrnTimeExecutor,
+	brnMs,
+	brnProgram,
+	brnPx,
+	brnTextDirectionOf,
+} from '@spartan-ng/brain/core';
 import { BrnPopover } from '@spartan-ng/brain/popover-next';
 import { brnMenuEntries, brnMenuItemHolding, brnMenuVisibleItems } from './brn-menu-dom';
-import { type BrnMenuRunTarget, type BrnMenuTimeCommand, brnMenuRestEnded, brnRunMenuCommand } from './brn-menu-runner';
+import {
+	type BrnMenuRunTarget,
+	type BrnMenuTimeCommand,
+	brnMenuTimerEnded,
+	brnRunMenuCommand,
+} from './brn-menu-runner';
 import {
 	type BrnMenuCommand,
 	type BrnMenuContext,
@@ -22,6 +34,7 @@ import {
 	type BrnMenuState,
 	brnInitialMenuState,
 	brnMenuDirection,
+	brnMenuGraceActive,
 	brnMenuHighlighted,
 	brnMenuIsTyping,
 	brnMenuItems,
@@ -30,6 +43,8 @@ import type { BrnMenuItemFocusability, BrnMenuOrientation } from './model/brn-me
 import { nextBrnMenuState } from './model/brn-menu-steps';
 
 export const BRN_SAFE_POLYGON_REST_MS = brnMs(100);
+export const BRN_SAFE_POLYGON_IDLE_MS = brnMs(150);
+export const BRN_SAFE_POLYGON_ROW_REACH = brnPx(8);
 
 export type { BrnMenuItemFocusability };
 
@@ -38,8 +53,9 @@ export interface BrnMenuItemRef {
 	focusability(): BrnMenuItemFocusability;
 	label(): string | null;
 	submenu(): BrnMenuStore | null;
-	rested(): void;
 	unhighlighted(): void;
+	rested(): void;
+	abandoned(): void;
 }
 
 export interface BrnMenuOptions {
@@ -75,7 +91,7 @@ export class BrnMenuStore {
 			destroyRef: inject(DestroyRef),
 			zone: inject(NgZone),
 			finished: (ended) => {
-				brnMenuRestEnded(ended, this._target);
+				brnMenuTimerEnded(ended, this._target);
 			},
 		}),
 		content: () => this.content(),
@@ -95,6 +111,7 @@ export class BrnMenuStore {
 
 	public readonly highlighted = computed(() => brnMenuHighlighted(this._program.state()));
 	public readonly direction = computed<BrnTextDirection>(() => brnMenuDirection(this._program.state()));
+	public readonly graceActive = computed(() => brnMenuGraceActive(this._program.state()));
 
 	constructor() {
 		this.popover.behavior.use({
@@ -164,6 +181,8 @@ export class BrnMenuStore {
 			skipDisabled: this._options.skipDisabled(),
 			disabled: this._options.disabled(),
 			graceRestMs: BRN_SAFE_POLYGON_REST_MS,
+			graceIdleMs: BRN_SAFE_POLYGON_IDLE_MS,
+			graceRowReach: BRN_SAFE_POLYGON_ROW_REACH,
 		};
 	}
 }

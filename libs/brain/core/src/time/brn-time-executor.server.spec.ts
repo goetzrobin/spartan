@@ -1,5 +1,5 @@
 import { type DestroyRef, ɵNoopNgZone as NoopNgZone } from '@angular/core';
-import { brnMs } from '../helpers/brn-units';
+import { brnMs } from '@spartan-ng/brain/core/pure';
 import { type BrnTimeCommand, BrnTimeExecutor } from './brn-time-executor';
 
 type Command = BrnTimeCommand<string>;

@@ -99,7 +99,12 @@ Applies to every `libs/brain/*-next` entry point, overlay or not. `pnpm ratchet 
   module-level `Map` / `Set` / `WeakMap` / `WeakSet` / `let`, no `setTimeout` / `setInterval` /
   `requestAnimationFrame`. Time is a `start-timer` command the runner executes.
 - Model files are pure: no `@angular/*`, no DOM types or globals, no clocks, value imports only from
-  the same `model/` directory.
+  the same `model/` directory and from `@spartan-ng/brain/core/pure`.
+- `@spartan-ng/brain/core/pure` (`libs/brain/core/pure`) is the one entry point a model may import
+  values from: `brnMs`, `brnPx`, typeahead matching, the next-index helpers and the shared unions.
+  Every file in it is held to the same pure rule (bucket `core-pure` of the ratchet, which stays
+  at 0), and `@spartan-ng/brain/core` re-exports it. Pure code two models need goes there, not into a
+  copy per model.
 - State types have no optional fields. A `switch` over `.kind` or `.type` lists every case and has no
   `default:`.
 - Never wrap, mute or cancel the engine's outputs: no `.cancel()` on an open change, no `.subscribe(`
@@ -117,7 +122,7 @@ Applies to every `libs/brain/*-next` entry point, overlay or not. `pnpm ratchet 
   mutable field) and `effect` / `afterRenderEffect` (a parent signal replayed as sends by child
   effects is a hidden command channel) are counted per component as `overlay-no-linked-signal`,
   `overlay-no-signal-fields` and `overlay-no-effect`.
-- Durations and pixel offsets are branded. `BrnMs` and `BrnPx` live in `@spartan-ng/brain/core`;
+- Durations and pixel offsets are branded. `BrnMs` and `BrnPx` live in `@spartan-ng/brain/core/pure`;
   build them only with `brnMs(n)` (finite, `>= 0`) and `brnPx(n)` (finite), which throw a
   `RangeError` otherwise. `overlay-branded-units` counts model type properties named `*Delay`,
   `*Timeout`, `*Duration`, `*Offset`, `*Ms` or `*Px` (or `delay`, `ms`, ...) that are still a raw
