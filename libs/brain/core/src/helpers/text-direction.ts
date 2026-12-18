@@ -10,3 +10,9 @@ export function provideBrnTextDirection(direction: BrnTextDirection | Signal<Brn
 		useValue: typeof direction === 'function' ? direction : computed(() => direction),
 	};
 }
+
+export function brnTextDirectionOf(element: Element): BrnTextDirection {
+	const view = element.ownerDocument.defaultView;
+	if (view === null || typeof view.getComputedStyle !== 'function') return 'ltr';
+	return view.getComputedStyle(element).direction === 'rtl' ? 'rtl' : 'ltr';
+}
