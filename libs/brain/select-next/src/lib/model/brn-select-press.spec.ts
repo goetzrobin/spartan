@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
+import { brnSelectItemDisabled } from './brn-select-derived';
 import { brnSelectDragPassed } from './brn-select-press';
 import {
 	after,
+	CONTEXT,
 	type Context,
 	describeCommands,
 	type Event,
@@ -191,5 +193,29 @@ describe('the click that a key activation echoes', () => {
 	it('a repeat of the held key does nothing, also after the echo was consumed', () => {
 		const held = after(ready, [enter, virtualClick('c'), { type: 'echo-ended' }]);
 		expect(step(held, enter).commands).toEqual([]);
+	});
+});
+
+describe('whether an item is disabled', () => {
+	const ready = after(open, [{ type: 'selection-guard-elapsed' }, { type: 'item-pointer-down', key: 'a' }]);
+	const enterOn = (key: string): Event => ({
+		type: 'key-pressed',
+		press: { on: { kind: 'item', key }, key: 'Enter', modifiers: [], at: 1000 },
+		cause: 'keydown',
+	});
+
+	it('is one answer, from the entry of the item and from the select', () => {
+		expect(brnSelectItemDisabled(open, 'a', CONTEXT)).toBe(false);
+		expect(brnSelectItemDisabled(open, 'd', CONTEXT)).toBe(true);
+		expect(brnSelectItemDisabled(open, 'a', { ...CONTEXT, disabled: true })).toBe(true);
+		expect(brnSelectItemDisabled(open, 'unlisted', CONTEXT)).toBe(false);
+		expect(brnSelectItemDisabled({ kind: 'destroyed' }, 'a', CONTEXT)).toBe(false);
+	});
+
+	it('an item of a disabled select takes no click, no release and no activation key', () => {
+		expect(commandsOf(ready, mouseClick('a'))).toBe('propose apple item-press by=click');
+		expect(commandsOf(ready, mouseClick('a'), { disabled: true })).toBe('-');
+		expect(commandsOf(after(open, [{ type: 'selection-guard-elapsed' }]), release('a'), { disabled: true })).toBe('-');
+		expect(step(ready, enterOn('a'), { disabled: true }).result.decision).toBe('ignored');
 	});
 });

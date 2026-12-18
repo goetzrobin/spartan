@@ -53,7 +53,7 @@ export class BrnSelectItem implements BrnSelectItemRef, OnInit, OnChanges, After
 	private readonly _select = inject(BrnSelectStore);
 	private readonly _popover = inject(BrnPopover);
 
-	protected readonly _disabled = computed(() => this.disabledInput() || this._select.control.disabled());
+	protected readonly _disabled = computed(() => this._select.itemDisabled(this));
 	public readonly selected = computed(() => this._select.selected(this));
 	public readonly highlighted = computed(() => this._select.highlighted() === this);
 

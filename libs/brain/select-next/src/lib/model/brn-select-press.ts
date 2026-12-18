@@ -1,5 +1,5 @@
 import type { BrnPx } from '@spartan-ng/brain/core';
-import { brnSelectHighlightedKey } from './brn-select-derived';
+import { brnSelectEntryDisabled, brnSelectHighlightedKey } from './brn-select-derived';
 import {
 	type BrnSelectClick,
 	type BrnSelectCommand,
@@ -72,7 +72,7 @@ export function brnSelectItemClicked<Key, Value, Cause>(
 ): BrnSelectStep<Key, Value, Cause> {
 	const entry = entryOf(state, event.key);
 	const settled: Open<Key, Value> = { ...state, pressed: null };
-	if (entry === null || entry.disabled) return brnSelectStepped(settled);
+	if (entry === null || brnSelectEntryDisabled(entry, context)) return brnSelectStepped(settled);
 	if (event.click.kind === 'virtual' && state.echo === event.key) {
 		return brnSelectStepped({ ...settled, echo: null }, [], true);
 	}
@@ -93,7 +93,8 @@ export function brnSelectItemReleased<Key, Value, Cause>(
 	const { key, pointerType } = event;
 	const entry = entryOf(state, key);
 	const rested: Open<Key, Value> = { ...state, dragPx: BRN_SELECT_NO_PX };
-	if (entry === null || entry.disabled || pointerType === 'touch' || state.pressed === key) {
+	const inert = entry === null || brnSelectEntryDisabled(entry, context) || pointerType === 'touch';
+	if (entry === null || inert || state.pressed === key) {
 		return brnSelectStepped(rested);
 	}
 	const selected = brnSelectIsSelected(state.value, entry.value, context);

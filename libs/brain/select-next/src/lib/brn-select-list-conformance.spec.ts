@@ -245,6 +245,31 @@ describe('popupListConformanceTests: select', () => {
 			expect(host.activated).toEqual([ITEMS[2]]);
 			expect(host.changes).toEqual([ITEMS[2]]);
 		});
+
+		it('stops the click of an item that is disabled after it rendered, and takes it again once enabled', async () => {
+			const fixture = render();
+			const host = fixture.componentInstance;
+			await openWithMouse(fixture);
+			expect(options()[1]?.hasAttribute('aria-disabled')).toBe(false);
+
+			host.disabledItems.set([ITEMS[1] as string]);
+			await settle(fixture);
+			expect(options()[1]?.getAttribute('aria-disabled')).toBe('true');
+			expect(options()[1]?.hasAttribute('data-disabled')).toBe(true);
+
+			await userEvent.click(options()[1] as HTMLElement, { force: true });
+			await settle(fixture);
+			expect(host.activated).toEqual([]);
+			expect(host.changes).toEqual([]);
+
+			host.disabledItems.set([]);
+			await settle(fixture);
+			expect(options()[1]?.hasAttribute('aria-disabled')).toBe(false);
+
+			await userEvent.click(options()[1] as HTMLElement);
+			expect(host.activated).toEqual([ITEMS[1]]);
+			expect(host.changes).toEqual([ITEMS[1]]);
+		});
 	});
 
 	describe('opening', () => {

@@ -46,6 +46,7 @@ import {
 	brnSelectArrowVisible,
 	brnSelectEntries,
 	brnSelectHighlightedKey,
+	brnSelectItemDisabled,
 	brnSelectItemSelected,
 	brnSelectKeepsItemsMounted,
 	brnSelectShowsPlaceholder,
@@ -185,6 +186,10 @@ export class BrnSelectStore implements BrnFormControlGovernor<unknown> {
 
 	public selected(item: Item): boolean {
 		return brnSelectItemSelected(this._program.state(), item, this.context());
+	}
+
+	public itemDisabled(item: Item): boolean {
+		return brnSelectItemDisabled(this._program.state(), item, this.context());
 	}
 
 	public arrowVisible(direction: BrnSelectScrollDirection): boolean {

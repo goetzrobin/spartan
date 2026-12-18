@@ -80,6 +80,23 @@ export function brnSelectItemSelected<Key, Value>(
 	return entry !== undefined && brnSelectIsSelected(state.value, entry.value, context);
 }
 
+export function brnSelectEntryDisabled<Key, Value>(
+	entry: BrnSelectEntry<Key, Value>,
+	context: BrnSelectContext<Value>,
+): boolean {
+	return context.disabled || entry.disabled;
+}
+
+export function brnSelectItemDisabled<Key, Value>(
+	state: BrnSelectState<Key, Value>,
+	key: Key,
+	context: BrnSelectContext<Value>,
+): boolean {
+	if (state.kind === 'destroyed') return false;
+	const entry = state.entries.find((candidate) => candidate.key === key);
+	return entry !== undefined && brnSelectEntryDisabled(entry, context);
+}
+
 export function brnSelectShowsPlaceholder<Key, Value>(
 	state: BrnSelectState<Key, Value>,
 	context: BrnSelectContext<Value>,
