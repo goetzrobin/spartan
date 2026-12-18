@@ -370,6 +370,20 @@ describe('scored filtering', () => {
 	});
 });
 
+describe('the order the items report', () => {
+	const open = start('', opened(), ...registered(FRUIT));
+
+	it('lists every item once when the reported order repeats a key', () => {
+		const state = after(open, [{ type: 'items-ordered', keys: ['a', 'a', 'c'] }]);
+		expect(brnFilterVisibleKeys(state, null)).toEqual(['a', 'c', 'b']);
+	});
+
+	it('keeps an item the reported order does not name, after the named ones, and ignores an unknown key', () => {
+		const state = after(open, [{ type: 'items-ordered', keys: ['z', 'c'] }]);
+		expect(brnFilterVisibleKeys(state, null)).toEqual(['c', 'a', 'b']);
+	});
+});
+
 describe('items given as data', () => {
 	it('filters a replaced list and applies the limit to what is shown', () => {
 		const open = start('a', opened(), { type: 'items-input-changed', entries: FRUIT, groups: [] });

@@ -24,7 +24,9 @@ function replaced<Key>(
 }
 
 function ordered<Key>(entries: readonly BrnFilterEntry<Key>[], keys: readonly Key[]): readonly BrnFilterEntry<Key>[] {
-	const listed = keys.flatMap((key) => entries.filter((entry) => entry.key === key));
+	const listed = keys
+		.filter((key, index) => keys.indexOf(key) === index)
+		.flatMap((key) => entries.filter((entry) => entry.key === key));
 	return [...listed, ...entries.filter((entry) => !keys.includes(entry.key))];
 }
 
