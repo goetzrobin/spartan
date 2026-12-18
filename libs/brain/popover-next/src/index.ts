@@ -122,6 +122,7 @@ export {
 export {
 	BRN_POPOVER_ADAPTIVE_ORIGIN,
 	BRN_POPOVER_MODAL,
+	BRN_POPOVER_ROOT_BOUNDARY,
 	BRN_POPOVER_SURFACE,
 	type BrnPopoverSurface,
 } from './lib/brn-popover-positioning';
@@ -129,6 +130,7 @@ export { BrnPopoverRoot } from './lib/brn-popover-root';
 export type { BrnPopoverSizedViewport, BrnPopoverSizer } from './lib/brn-popover-sizer';
 export { brnTabbables } from './lib/brn-popover-tabbables';
 export { brnPointAnchor, type BrnAnchor, type BrnVirtualAnchor } from './lib/brn-popover-virtual-anchor';
+export { brnDecisionCloses, brnDecisionOpens } from './lib/model/brn-popover-decision';
 export { brnPopoverInstant, brnPopoverPresent, type BrnPopoverInstant } from './lib/model/brn-popover-derived';
 export { brnInlinePopup, type BrnInlinePopup } from './lib/model/brn-popover-inline';
 export {

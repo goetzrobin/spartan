@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, viewChild } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { BrnPopover } from '@spartan-ng/brain/popover-next';
+import { By } from '@angular/platform-browser';
+import { BRN_POPOVER_ROOT_BOUNDARY, BrnPopover } from '@spartan-ng/brain/popover-next';
 import { BrnNavigationMenu } from './brn-navigation-menu';
 
 @Component({
@@ -40,6 +41,13 @@ describe('BrnNavigationMenu positioning inputs', () => {
 		expect(popover.fallbackAxisSide()).toBe('end');
 		expect(popover.arrowPadding()).toBe(7);
 		expect(popover.trackPosition()).toBe(true);
+	});
+
+	it('uses the layout viewport [nav-17]', () => {
+		const fixture = TestBed.createComponent(Positioned);
+		fixture.detectChanges();
+		const menu = fixture.debugElement.query(By.directive(BrnNavigationMenu));
+		expect(menu.injector.get(BRN_POPOVER_ROOT_BOUNDARY, null, { self: true })).toBe('layoutViewport');
 	});
 
 	it('reads null as not set', () => {
