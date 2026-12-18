@@ -71,6 +71,8 @@ export function toastHarness(options: { timeout?: number; limit?: number } = {})
 				});
 				return;
 			case 'manage-focus':
+			case 'focus-toast':
+			case 'restore-origin':
 			case 'await-enter':
 			case 'await-exit':
 				return;

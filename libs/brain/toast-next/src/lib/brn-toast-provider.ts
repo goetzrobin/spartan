@@ -126,15 +126,6 @@ export class BrnToastProvider<Data = unknown> implements OnInit {
 		this._program.send(event);
 	}
 
-	public focusGuardEntered(fromViewport: boolean): void {
-		const first = fromViewport
-			? this.placements().find((placement) => placement.visibleIndex >= 0 && !placement.limited)
-			: undefined;
-		const element = first === undefined ? null : this.rootElement(first.id);
-		if (element === null) this.restoreFocus();
-		else element.focus();
-	}
-
 	public add(options: BrnToastAddOptions<Data>): string {
 		return this.manager.add(options);
 	}
