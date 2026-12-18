@@ -269,7 +269,7 @@ function live<Data>(
 		case 'viewport-touch-started': {
 			return touched(state, 'pressing', event.at);
 		}
-		case 'viewport-touch-ended': {
+		case 'touch-released': {
 			return touched(state, 'idle', event.at);
 		}
 		case 'window-blurred': {

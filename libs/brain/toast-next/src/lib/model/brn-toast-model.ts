@@ -116,7 +116,7 @@ export type BrnToastEvent<Data> =
 	| { readonly type: 'viewport-focus-entered'; readonly at: BrnMs }
 	| { readonly type: 'viewport-focus-left'; readonly at: BrnMs }
 	| { readonly type: 'viewport-touch-started'; readonly at: BrnMs }
-	| { readonly type: 'viewport-touch-ended'; readonly at: BrnMs }
+	| { readonly type: 'touch-released'; readonly at: BrnMs }
 	| { readonly type: 'window-blurred'; readonly at: BrnMs }
 	| { readonly type: 'window-focused'; readonly at: BrnMs }
 	| { readonly type: 'outside-touched'; readonly at: BrnMs }

@@ -105,7 +105,7 @@ export const columns = {
 	'viewport-focus-entered': { type: 'viewport-focus-entered', at },
 	'viewport-focus-left': { type: 'viewport-focus-left', at },
 	'viewport-touch-started': { type: 'viewport-touch-started', at },
-	'viewport-touch-ended': { type: 'viewport-touch-ended', at },
+	'touch-released': { type: 'touch-released', at },
 	'window-blurred': { type: 'window-blurred', at },
 	'window-focused': { type: 'window-focused', at },
 	'outside-touched': { type: 'outside-touched', at },

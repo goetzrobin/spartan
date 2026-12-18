@@ -17,6 +17,10 @@ function touchDown(target: Element, pointerType: 'touch' | 'mouse' = 'touch'): v
 	target.dispatchEvent(new PointerEvent('pointerdown', { pointerType, pointerId: 1, bubbles: true }));
 }
 
+function touchUp(target: Element, type: 'pointerup' | 'pointercancel' = 'pointerup'): void {
+	target.dispatchEvent(new PointerEvent(type, { pointerType: 'touch', pointerId: 1, bubbles: true }));
+}
+
 async function dismissedAfter(test: ToastTest, ms: number): Promise<boolean> {
 	await test.tick(ms);
 	await test.tick(FRAME);
@@ -122,5 +126,61 @@ describe('BrnToast viewport timers', () => {
 		expect(await dismissedAfter(test, 5001)).toBe(false);
 		windowEvent('focus');
 		expect(await dismissedAfter(test, 5001)).toBe(true);
+	});
+});
+
+describe('BrnToast viewport touch release', () => {
+	beforeEach(() => {
+		useToastClock();
+	});
+
+	afterEach(() => {
+		vi.useRealTimers();
+	});
+
+	async function hoveredAndTouched(): Promise<ToastTest> {
+		const test = await renderToastHost();
+		test.provider.add({ title: 'title' });
+		await test.settle();
+		const root = test.byTestId('root');
+		if (root === null) throw new Error('no root');
+		viewport(test).dispatchEvent(new MouseEvent('mouseenter'));
+		touchDown(root);
+		viewport(test).dispatchEvent(new MouseEvent('mouseleave'));
+		await test.settle();
+		return test;
+	}
+
+	it('keeps the stack expanded after mouseleave while a touch is still pressed', async () => {
+		const test = await hoveredAndTouched();
+		expect(viewport(test)).toHaveAttribute('data-expanded');
+		expect(await dismissedAfter(test, 5001)).toBe(false);
+	});
+
+	it('collapses a deferred mouseleave once the touch is released outside the viewport', async () => {
+		const test = await hoveredAndTouched();
+		touchUp(document.body);
+		await test.settle();
+		expect(viewport(test)).not.toHaveAttribute('data-expanded');
+		expect(await dismissedAfter(test, 5001)).toBe(true);
+	});
+
+	it('collapses a deferred mouseleave once the touch is cancelled', async () => {
+		const test = await hoveredAndTouched();
+		touchUp(document.body, 'pointercancel');
+		await test.settle();
+		expect(viewport(test)).not.toHaveAttribute('data-expanded');
+	});
+
+	it('reports a touch released on a toast once', async () => {
+		const test = await hoveredAndTouched();
+		const root = test.byTestId('root');
+		if (root === null) throw new Error('no root');
+		const send = vi.spyOn(test.provider, 'send');
+		touchUp(root);
+		await test.settle();
+		const released = send.mock.calls.filter(([event]) => event.type === 'touch-released');
+		expect(released).toHaveLength(1);
+		expect(viewport(test)).not.toHaveAttribute('data-expanded');
 	});
 });
