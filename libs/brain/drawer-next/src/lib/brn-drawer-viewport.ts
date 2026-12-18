@@ -18,9 +18,6 @@ export function brnDrawerSwipeDismiss(popover: BrnPopover): BrnDrawerSwipeCloseA
 }
 
 @Directive({
-	selector: '[brnDrawerViewport]',
-	exportAs: 'brnDrawerViewport',
-	hostDirectives: [BrnDialogViewport],
 	host: {
 		'(pointerdown)': '_pointerDown($event)',
 		'(pointermove)': '_pointerMove($event)',
@@ -32,10 +29,9 @@ export function brnDrawerSwipeDismiss(popover: BrnPopover): BrnDrawerSwipeCloseA
 		'(touchcancel)': '_touchCancel($event)',
 	},
 })
-export class BrnDrawerViewport {
+export class BrnDrawerSwipeEvents {
 	private readonly _drawer = injectBrnDrawerRoot('Viewport');
 	private readonly _popover = inject(BrnPopover);
-	public readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 
 	protected _pointerDown(event: PointerEvent): void {
 		const popup = this._popover.parts.content();
@@ -86,4 +82,13 @@ export class BrnDrawerViewport {
 		if (touch === null) return;
 		this._drawer.send({ type: 'swipe-cancelled', pointerId: brnDrawerTouchPointerId(touch.identifier) });
 	}
+}
+
+@Directive({
+	selector: '[brnDrawerViewport]',
+	exportAs: 'brnDrawerViewport',
+	hostDirectives: [BrnDialogViewport, BrnDrawerSwipeEvents],
+})
+export class BrnDrawerViewport {
+	public readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 }

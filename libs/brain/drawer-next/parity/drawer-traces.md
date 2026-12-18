@@ -7,7 +7,7 @@ Sources, each test listed once:
 - shadcn's drawer is built on vaul. Vaul is not checked out, so its tests are not listed here.
 - 1.x tests of the drawer, commit 1018df53. Ids `old-drw-<n>`, in the last part.
 
-There is no `-next` drawer yet. It will live in `libs/brain/drawer-next`, with its styled form in `libs/helm/drawer-next` and its browser tests in `apps/ui-e2e/src/drawer-next`. The legacy drawer (`libs/brain/drawer`, `libs/helm/drawer`) will be replaced, so its tests carry no tags. The legacy drawer has a `direction` input and a handle that closes on a drag; it has no snap points, swipe area, provider, indent or virtual keyboard provider.
+The `-next` drawer lives in `libs/brain/drawer-next`, with its styled form in `libs/helm/drawer-next` and its browser tests in `apps/ui-e2e/src/drawer-next`. It has the root, Trigger, Portal, Backdrop, Viewport, Popup, Content, Title, Description and Close parts. It has no swipe area, provider, indent or virtual keyboard provider yet, and a nested drawer does not report its height or swipe to its parent. The legacy drawer (`libs/brain/drawer`, `libs/helm/drawer`) will be replaced, so its tests carry no tags. The legacy drawer has a `direction` input and a handle that closes on a drag; it has no snap points.
 
 Base UI's drawer is its dialog plus swipes: it runs on the dialog store, with the same trigger, handle, Close, Title, Description, Backdrop and Portal parts. Each note holds the layer and one status:
 

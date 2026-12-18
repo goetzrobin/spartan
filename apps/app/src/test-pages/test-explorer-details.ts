@@ -521,6 +521,33 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 		},
 		args: [],
 	},
+	'drawer-next/default': {
+		description: 'A drawer that slides up from the bottom edge, with a title, a description and a footer.',
+		notes: {
+			try: 'Press Open drawer. Drag the handle at its top down a little and let go, then drag it down past the middle of the drawer and let go. On a touch screen, swipe anywhere on the drawer.',
+			expect:
+				'It slides up against the bottom edge over a backdrop. A short drag springs back. A drag past the middle, or a quick flick down, slides it away and focus returns to Open drawer. Escape, the backdrop and Cancel close it too.',
+		},
+		args: [],
+	},
+	'drawer-next/directions': {
+		description: 'One drawer per edge of the page; each is swiped away toward its edge.',
+		notes: {
+			try: 'Press down, up, left and right in turn; drag each drawer by its handle toward its edge, or close it with Escape.',
+			expect:
+				'Each drawer slides in from the edge its swipe direction points at: down from the bottom, up from the top, left and right from the sides. Top and bottom are as wide as the page, left and right as tall as the page.',
+		},
+		args: [],
+	},
+	'drawer-next/snap-points': {
+		description: 'A drawer that rests at two heights: a peek of 240 pixels and its full height.',
+		notes: {
+			try: 'Press Open, drag the handle up, then down again, then down once more.',
+			expect:
+				'It opens showing 240 pixels. Dragging up settles it at its full height, dragging down settles it back at 240 pixels, and dragging down from there closes it.',
+		},
+		args: [],
+	},
 	'dropdown-menu-next/checkbox-and-radio': {
 		description: 'Checkbox items keep the menu open and toggle. Radio items pick one value of their group.',
 		notes: {

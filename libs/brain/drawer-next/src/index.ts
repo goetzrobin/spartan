@@ -34,7 +34,7 @@ export {
 	type BrnDrawerSnapPointChangeDetails,
 	type BrnDrawerSnapPointChangeReason,
 } from './lib/brn-drawer-token';
-export { BrnDrawerViewport } from './lib/brn-drawer-viewport';
+export { BrnDrawerSwipeEvents, BrnDrawerViewport } from './lib/brn-drawer-viewport';
 export * from './lib/model/brn-drawer-decision';
 export * from './lib/model/brn-drawer-derived';
 export * from './lib/model/brn-drawer-gesture';

@@ -74,10 +74,10 @@
 			"helm": 281
 		},
 		"classesOnlyInShadcn": {
-			"helm": 321
+			"helm": 307
 		},
 		"partsMissingInHelm": {
-			"helm": 56
+			"helm": 51
 		}
 	},
 	"dependencies": {
