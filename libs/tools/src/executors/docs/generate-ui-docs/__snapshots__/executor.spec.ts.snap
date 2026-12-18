@@ -18400,6 +18400,19 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
         "outputs": [],
         "selector": "[brnSelectItemIndicator]",
       },
+      "BrnSelectItemIndicatorPresence": {
+        "exportAs": "brnSelectItemIndicatorPresence",
+        "inputs": [
+          {
+            "name": "brnSelectItemIndicatorPresenceKeepMounted",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "ng-template[brnSelectItemIndicatorPresence]",
+      },
       "BrnSelectItemText": {
         "exportAs": "brnSelectItemText",
         "inputs": [],
