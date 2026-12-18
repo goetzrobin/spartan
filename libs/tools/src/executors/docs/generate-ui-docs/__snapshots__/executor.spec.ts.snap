@@ -23215,6 +23215,12 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
         "outputs": [],
         "selector": "button[brnToastAction]",
       },
+      "BrnToastAnnouncer": {
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "brn-toast-announcer",
+      },
       "BrnToastClose": {
         "exportAs": "brnToastClose",
         "inputs": [],
