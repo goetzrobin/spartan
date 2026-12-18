@@ -4,7 +4,7 @@ import type { BrnInitialFocus, BrnPopoverChangeDetails } from './brn-popover-api
 import { brnCloseNumber } from './model/brn-popover-close-exit';
 import { BRN_FINAL_FOCUS_TRIGGER, BRN_NO_BUBBLES } from './model/brn-popover-context';
 import { type BrnPopoverDecision, type BrnRequestAnswer, brnPopoverDecision } from './model/brn-popover-decision';
-import type { BrnPopoverPositionerInstant } from './model/brn-popover-derived';
+import type { BrnPopoverInstant, BrnPopoverPositionerInstant } from './model/brn-popover-derived';
 import type { BrnPopupPress } from './model/brn-popover-interacted';
 import type {
 	BrnFocusLeaveElsewhere,
@@ -35,6 +35,7 @@ export interface BrnPopoverBehavior {
 	modalScrollLock(): BrnModalScrollLock;
 	opensByDefault(): boolean;
 	initialEntry(): BrnInitialEntry;
+	inheritedInstant(): BrnPopoverInstant | null;
 	ownerRemoved(): BrnOwnerRemoved;
 	unlistedTriggerPress(): BrnTriggerPress;
 	focusLeaveElsewhere(): BrnFocusLeaveElsewhere;
@@ -100,6 +101,10 @@ export class BrnPopoverBehaviors implements BrnPopoverBehavior {
 
 	public initialEntry(): BrnInitialEntry {
 		return this._source.initialEntry?.() ?? 'still';
+	}
+
+	public inheritedInstant(): BrnPopoverInstant | null {
+		return this._source.inheritedInstant?.() ?? null;
 	}
 
 	public ownerRemoved(): BrnOwnerRemoved {

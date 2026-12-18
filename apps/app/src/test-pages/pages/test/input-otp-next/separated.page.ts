@@ -2,6 +2,7 @@
 // Do not edit. Change the story and re-run the tool.
 import type { RouteMeta } from '@analogjs/router';
 import { Component } from '@angular/core';
+import { HlmFieldImports } from '@spartan-ng/helm/field-next';
 import { HlmInputOtpImports } from '@spartan-ng/helm/input-otp-next';
 import { SpartanTestShell } from '../../../../app/shared/test/test-shell';
 import { InputOtpNextForm } from './input-otp-next.cases';
@@ -13,25 +14,28 @@ export const routeMeta: RouteMeta = {
 
 @Component({
 	selector: 'spartan-test-input-otp-next-separated',
-	imports: [SpartanTestShell, HlmInputOtpImports, InputOtpNextForm],
+	imports: [SpartanTestShell, HlmInputOtpImports, HlmFieldImports, InputOtpNextForm],
 	template: `
 		<spartan-test-shell>
-			<hlm-input-otp length="6" aria-label="One-time code">
-				<hlm-input-otp-group>
-					<hlm-input-otp-slot />
-					<hlm-input-otp-slot />
-				</hlm-input-otp-group>
-				<hlm-input-otp-separator />
-				<hlm-input-otp-group>
-					<hlm-input-otp-slot />
-					<hlm-input-otp-slot />
-				</hlm-input-otp-group>
-				<hlm-input-otp-separator />
-				<hlm-input-otp-group>
-					<hlm-input-otp-slot />
-					<hlm-input-otp-slot />
-				</hlm-input-otp-group>
-			</hlm-input-otp>
+			<div hlmField>
+				<label hlmFieldLabel>One-time code</label>
+				<hlm-input-otp length="6">
+					<hlm-input-otp-group>
+						<hlm-input-otp-slot />
+						<hlm-input-otp-slot />
+					</hlm-input-otp-group>
+					<hlm-input-otp-separator />
+					<hlm-input-otp-group>
+						<hlm-input-otp-slot />
+						<hlm-input-otp-slot />
+					</hlm-input-otp-group>
+					<hlm-input-otp-separator />
+					<hlm-input-otp-group>
+						<hlm-input-otp-slot />
+						<hlm-input-otp-slot />
+					</hlm-input-otp-group>
+				</hlm-input-otp>
+			</div>
 		</spartan-test-shell>
 	`,
 })

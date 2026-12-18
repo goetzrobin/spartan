@@ -18,7 +18,6 @@ import {
 	type BrnPressAction,
 	type BrnTriggerPress,
 	brnDecisionOpens,
-	brnMilliseconds,
 	brnMsInput,
 	brnPressInput,
 	toBrnTriggerId,
@@ -57,6 +56,9 @@ function submenuTriggerKind(): BrnMenuItemKind {
 		unhighlighted: () => {
 			injector.get(BrnSubmenuTrigger).highlightLost();
 		},
+		abandoned: () => {
+			injector.get(BrnSubmenuTrigger).pointerGone();
+		},
 	};
 }
 
@@ -84,7 +86,7 @@ function submenuTriggerKind(): BrnMenuItemKind {
 export class BrnSubmenuTrigger implements OnChanges, OnInit, OnDestroy {
 	public readonly id = input<string | undefined>(undefined);
 	public readonly openOnHover = input<boolean, unknown>(true, { transform: brnBooleanOrTrue });
-	public readonly delay = input<number, unknown>(100, { transform: brnMilliseconds('delay', 100) });
+	public readonly delay = input<BrnMs, unknown>(brnMs(100), { transform: brnMsInput('delay', 100) });
 	public readonly closeDelay = input<BrnMs, unknown>(brnMs(0), { transform: brnMsInput('closeDelay', 0) });
 
 	private readonly _submenu = inject(BrnMenuStore);
@@ -127,6 +129,16 @@ export class BrnSubmenuTrigger implements OnChanges, OnInit, OnDestroy {
 		this._popover.send({ type: 'trigger-unhighlighted', trigger, closeDelay: this.closeDelay() });
 	}
 
+	public pointerGone(): void {
+		const trigger = this._cell.id();
+		if (trigger === null) return;
+		this._popover.send({ type: 'trigger-abandoned', trigger, closeDelay: this.closeDelay() });
+	}
+
+	private _inSubmenu(node: EventTarget | null): boolean {
+		return node instanceof Node && this._submenu.content()?.contains(node) === true;
+	}
+
 	public pointerRested(): void {
 		const trigger = this._cell.id();
 		if (trigger === null || !this.openOnHover() || this._item.isDisabled()) return;
@@ -158,6 +170,8 @@ export class BrnSubmenuTrigger implements OnChanges, OnInit, OnDestroy {
 		}
 		this._parent.send({
 			type: 'trigger-pointer-left',
+			item: this._item.ref,
+			toSubmenu: this._inSubmenu(event.relatedTarget),
 			exit: { x: event.clientX, y: event.clientY },
 			from: this._element.getBoundingClientRect(),
 			to: this._submenu.content()?.getBoundingClientRect() ?? null,

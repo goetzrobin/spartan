@@ -10,15 +10,17 @@ import {
 	inject,
 	input,
 } from '@angular/core';
-import { type BrnNativeButtonType, brnTextDirectionOf } from '@spartan-ng/brain/core';
+import { type BrnMs, type BrnNativeButtonType, brnMs, brnTextDirectionOf } from '@spartan-ng/brain/core';
 import {
 	BrnPopover,
 	BrnPopoverIds,
 	BrnPopoverTriggerCell,
 	type BrnPressAction,
 	type BrnPressInput,
+	type BrnTriggerId,
 	type BrnTriggerPress,
 	brnDecisionOpens,
+	brnMsInput,
 	brnPhysicalSide,
 	brnPressInput,
 	toBrnTriggerId,
@@ -48,6 +50,9 @@ export function brnMenuPressInput(event: PointerEvent): BrnPressInput {
 		'[attr.type]': '_native ? type() : null',
 		'[attr.tabindex]': '_native ? null : _disabled() ? "-1" : "0"',
 		'(pointerdown)': 'onPointerDown($event)',
+		'(pointerenter)': 'onPointerEnter($event)',
+		'(pointermove)': 'onPointerMove($event)',
+		'(pointerleave)': 'onPointerLeave($event)',
 		'(click)': 'onClick($event)',
 		'(keydown)': 'onKeyDown($event)',
 	},
@@ -56,6 +61,9 @@ export class BrnMenuTrigger implements OnChanges, OnInit, OnDestroy {
 	public readonly id = input<string | undefined>(undefined);
 	public readonly disabled = input<boolean, unknown>(false, { transform: booleanAttribute });
 	public readonly type = input<BrnNativeButtonType>('button');
+	public readonly openOnHover = input<boolean, unknown>(false, { transform: booleanAttribute });
+	public readonly delay = input<BrnMs, unknown>(brnMs(100), { transform: brnMsInput('delay', 100) });
+	public readonly closeDelay = input<BrnMs, unknown>(brnMs(0), { transform: brnMsInput('closeDelay', 0) });
 
 	private readonly _menu = inject(BrnMenuStore);
 	protected readonly _popover = inject(BrnPopover);
@@ -65,7 +73,7 @@ export class BrnMenuTrigger implements OnChanges, OnInit, OnDestroy {
 		element: this._element,
 		disabled: () => this._disabled(),
 		payload: () => undefined,
-		closeDelay: () => 0,
+		closeDelay: () => this.closeDelay(),
 		press: (): BrnTriggerPress => 'toggles',
 	});
 
@@ -92,6 +100,26 @@ export class BrnMenuTrigger implements OnChanges, OnInit, OnDestroy {
 
 	protected onPointerDown(event: PointerEvent): void {
 		this._cell.pressedWith(brnMenuPressInput(event));
+	}
+
+	protected onPointerEnter(event: PointerEvent): void {
+		const trigger = this._hoverable(event);
+		if (trigger !== null) this._popover.hover.triggerEntered(trigger, this.delay(), 'hover', false);
+	}
+
+	protected onPointerMove(event: PointerEvent): void {
+		const trigger = this._hoverable(event);
+		if (trigger !== null) this._popover.hover.triggerMoved(trigger, this.delay());
+	}
+
+	protected onPointerLeave(event: PointerEvent): void {
+		const trigger = this._hoverable(event);
+		if (trigger !== null) this._popover.hover.triggerLeft(trigger, this._element, event);
+	}
+
+	private _hoverable(event: PointerEvent): BrnTriggerId | null {
+		if (!this.openOnHover() || this._disabled() || event.pointerType === 'touch') return null;
+		return this._cell.id();
 	}
 
 	protected onClick(event: MouseEvent): void {

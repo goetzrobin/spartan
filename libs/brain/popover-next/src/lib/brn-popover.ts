@@ -230,12 +230,10 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 	ngOnInit(): void {
 		this._settled = true;
 		this._relations.link(this, this.handle());
-		if (this.open() === true) {
-			this._runner.defer(() => ({ type: 'open-input', open: this.open() === true }));
-		} else if (this.defaultOpen() && this.behavior.opensByDefault()) {
-			this.send({ type: 'created-open' });
-			this._runner.defer(brnPartsSettled(this));
-		}
+		const opensByDefault = this.defaultOpen() && this.behavior.opensByDefault();
+		if (this.open() === true) this._runner.defer(() => ({ type: 'open-input', open: this.open() === true }));
+		else if (opensByDefault) this.send({ type: 'created-open' });
+		if (this.open() === true || opensByDefault) this._runner.defer(brnPartsSettled(this));
 		this._runner.defer(() => ({ type: 'keep-mounted-input', keep: this.keepMounted() }));
 	}
 
