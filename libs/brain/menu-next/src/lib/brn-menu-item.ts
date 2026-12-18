@@ -58,7 +58,7 @@ function staticAttribute(name: string): string | null {
 	exportAs: 'brnMenuItem',
 	host: {
 		'[attr.role]': 'role()',
-		'[attr.tabindex]': 'highlighted() ? "0" : "-1"',
+		'[attr.tabindex]': '_tabbable() ? "0" : "-1"',
 		'[attr.disabled]': '_focusability() === "native-disabled" ? "" : null',
 		'[attr.aria-disabled]': '_focusability() === "enabled" ? null : "true"',
 		'[attr.data-disabled]': '_focusability() === "enabled" ? null : ""',
@@ -108,6 +108,7 @@ export class BrnMenuItem implements OnDestroy {
 		submenu: () => this.submenu,
 	};
 	public readonly highlighted = computed(() => this.menu.highlighted() === this.ref);
+	protected readonly _tabbable = computed(() => this.highlighted() || (this.submenu?.state.popover.isOpen() ?? false));
 	private readonly _shortcuts = contentChildren(BrnMenuItemShortcut, { descendants: true });
 	protected readonly _describedBy = computed(() =>
 		brnMenuMergeTokens(
