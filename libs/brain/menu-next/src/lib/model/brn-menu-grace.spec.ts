@@ -1,7 +1,7 @@
 import { brnMs } from '@spartan-ng/brain/core';
 import { describe, expect, it } from 'vitest';
 import { brnMenuGracePointer, brnMenuGraceRested, brnMenuGraceStarted } from './brn-menu-grace';
-import { type BrnMenuGrace, brnMenuGraceActive, brnMenuRestedOn } from './brn-menu-model';
+import { type BrnMenuGrace, brnMenuGraceActive } from './brn-menu-model';
 import { nextBrnMenuState } from './brn-menu-steps';
 import {
 	after,
@@ -23,7 +23,7 @@ const browsing: TestEvent[] = [
 	{ type: 'rendered', open: true, entries: ENTRIES },
 	{ type: 'item-focused', item: 'c' },
 ];
-const started: TestEvent = { type: 'grace-started', exit: EXIT, from: TRIGGER_BOX, to: SUBMENU_BOX };
+const started: TestEvent = { type: 'trigger-pointer-left', exit: EXIT, from: TRIGGER_BOX, to: SUBMENU_BOX };
 const inside: TestEvent = { type: 'pointer-moved', point: INSIDE, item: 'a' };
 const send = (state: TestState, event: TestEvent) => nextBrnMenuState(state, event, context);
 const REST = brnMs(100);
@@ -90,25 +90,32 @@ describe('grace outside', () => {
 		expect(send(after(...browsing), inside).result).toEqual({ blocked: false });
 	});
 
-	it('ends on grace-ended and cancels a pending rest', () => {
-		const step = send(after(...browsing, started, inside), { type: 'grace-ended' });
+	it.each(['popup-pointer-left', 'popup-unmounted'] as const)('ends on %s and cancels a pending rest', (type) => {
+		const step = send(after(...browsing, started, inside), { type });
 		expect(brnMenuGraceActive(step.state)).toBe(false);
 		expect(step.commands).toEqual([{ type: 'cancel-timer', timer: 'grace-rest' }]);
 	});
+
+	it('blocks a pointer that enters an item inside the polygon and starts the rest for it', () => {
+		const step = send(after(...browsing, started), { type: 'pointer-entered', point: INSIDE, item: 'a' });
+		expect(step.result).toEqual({ blocked: true });
+		expect(step.commands).toEqual([{ type: 'start-timer', timer: 'grace-rest', ms: 100, item: 'a' }]);
+	});
 });
 
-describe('grace rest and restedOn', () => {
-	it('focuses the hovered item without scrolling and records restedOn', () => {
+describe('grace rest', () => {
+	it('focuses the hovered item without scrolling and tells it the pointer rested on it', () => {
 		const step = send(after(...browsing, started, inside), { type: 'rest-elapsed', item: 'a', hovered: true });
-		expect(step.commands).toEqual([{ type: 'focus-item', item: 'a', scroll: 'none' }]);
-		expect(brnMenuRestedOn(step.state)).toBe('a');
+		expect(step.commands).toEqual([
+			{ type: 'focus-item', item: 'a', scroll: 'none' },
+			{ type: 'item-rested', item: 'a' },
+		]);
 		expect(brnMenuGraceActive(step.state)).toBe(false);
 	});
 
 	it('only ends the grace when the item is no longer hovered', () => {
 		const step = send(after(...browsing, started, inside), { type: 'rest-elapsed', item: 'a', hovered: false });
 		expect(step.commands).toEqual([]);
-		expect(brnMenuRestedOn(step.state)).toBeNull();
 		expect(brnMenuGraceActive(step.state)).toBe(false);
 	});
 
@@ -125,13 +132,11 @@ describe('grace rest and restedOn', () => {
 		expect(brnMenuGraceRested<Item>({ kind: 'none' }, 'a', true)).toBeNull();
 	});
 
-	it('keeps restedOn while the rested item takes focus and clears it when it loses the highlight', () => {
+	it('tells the item once: a second rest for the same item finds no grace and commands nothing', () => {
 		const rested = after(...browsing, started, inside, { type: 'rest-elapsed', item: 'a', hovered: true });
-		const focused = send(rested, { type: 'item-focused', item: 'a' }).state;
-		expect(brnMenuRestedOn(focused)).toBe('a');
-		expect(brnMenuRestedOn(send(focused, { type: 'item-blurred', item: 'a' }).state)).toBeNull();
-		expect(brnMenuRestedOn(send(focused, { type: 'item-focused', item: 'b' }).state)).toBeNull();
-		expect(brnMenuRestedOn(send(focused, { type: 'item-unregistered', item: 'a' }).state)).toBeNull();
+		const again = send(rested, { type: 'rest-elapsed', item: 'a', hovered: true });
+		expect(again.state).toBe(rested);
+		expect(again.commands).toEqual([]);
 	});
 
 	it('cancels a pending rest when the menu is destroyed', () => {

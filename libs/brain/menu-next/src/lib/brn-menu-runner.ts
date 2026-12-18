@@ -6,6 +6,7 @@ import type { BrnMenuCommand, BrnMenuEntry, BrnMenuEvent } from './model/brn-men
 export interface BrnMenuRunItem {
 	readonly element: HTMLElement;
 	rested(): void;
+	unhighlighted(): void;
 }
 
 export interface BrnMenuRest<Item> {
@@ -25,7 +26,6 @@ export interface BrnMenuRunTarget<Item extends BrnMenuRunItem> {
 	content(): HTMLElement | null;
 	isOpen(): boolean;
 	entries(): readonly BrnMenuEntry<Item>[];
-	restedOn(): Item | null;
 	send(event: BrnMenuEvent<Item>): void;
 }
 
@@ -56,9 +56,7 @@ export function brnMenuRestEnded<Item extends BrnMenuRunItem>(
 	target: BrnMenuRunTarget<Item>,
 ): void {
 	const item = ended.token.item;
-	const hovered = item?.element.matches(':hover') ?? false;
-	target.send({ type: 'rest-elapsed', item, hovered });
-	if (item !== null && hovered && target.restedOn() === item) item.rested();
+	target.send({ type: 'rest-elapsed', item, hovered: item?.element.matches(':hover') ?? false });
 }
 
 export function brnRunMenuCommand<Item extends BrnMenuRunItem>(
@@ -68,6 +66,14 @@ export function brnRunMenuCommand<Item extends BrnMenuRunItem>(
 	switch (command.type) {
 		case 'focus-item': {
 			focusItem(command, target);
+			return;
+		}
+		case 'item-rested': {
+			command.item.rested();
+			return;
+		}
+		case 'items-unhighlighted': {
+			for (const item of command.items) item.unhighlighted();
 			return;
 		}
 		case 'focus-popup': {
