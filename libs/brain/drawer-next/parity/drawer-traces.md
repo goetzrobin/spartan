@@ -7,7 +7,7 @@ Sources, each test listed once:
 - shadcn's drawer is built on vaul. Vaul is not checked out, so its tests are not listed here.
 - 1.x tests of the drawer, commit 1018df53. Ids `old-drw-<n>`, in the last part.
 
-There is no `-next` drawer yet. It will live in `libs/brain/drawer-next`, with its styled form in `libs/helm/drawer-next` and its browser tests in `apps/ui-e2e/src/drawer-next`. The legacy drawer (`libs/brain/drawer`, `libs/helm/drawer`) will be replaced, so its tests carry no tags. The legacy drawer has a `direction` input and a handle that closes on a drag; it has no snap points, swipe area, provider, indent or virtual keyboard provider.
+The `-next` drawer lives in `libs/brain/drawer-next`, with its styled form in `libs/helm/drawer-next` and its browser tests in `apps/ui-e2e/src/drawer-next`. It has the root, Trigger, Portal, Backdrop, Viewport, Popup, Content, Title, Description and Close parts. It has no swipe area, provider, indent or virtual keyboard provider yet, and a nested drawer does not report its height or swipe to its parent. The legacy drawer (`libs/brain/drawer`, `libs/helm/drawer`) will be replaced, so its tests carry no tags. The legacy drawer has a `direction` input and a handle that closes on a drag; it has no snap points.
 
 Base UI's drawer is its dialog plus swipes: it runs on the dialog store, with the same trigger, handle, Close, Title, Description, Backdrop and Portal parts. Each note holds the layer and one status:
 
@@ -25,36 +25,36 @@ A family (`it.each`, `describe.for`) is one line.
 
 Swipes and snap points are Base UI drawer features that no spartan primitive has. The handle and trigger tests are the dialog's, so they point at the dialog trace.
 
-1. `drw-1` **exposes the attributes rendered by borrowed trigger and close parts** (browser; missing feature)
+1. `drw-1` **exposes the attributes rendered by borrowed trigger and close parts** (browser)
    A disabled trigger and a disabled Close part get `data-disabled`; an open trigger gets `data-popup-open`. The dialog parts set the same attributes, but no drawer test can claim it until the drawer has parts.
-2. `drw-2` **uses a size-based swipe threshold** (browser; missing feature)
+2. `drw-2` **uses a size-based swipe threshold** (browser)
    A swipe closes the drawer once it passes a distance that depends on the popup size.
 3. `drw-3` **supports detached triggers with handles** (browser; missing feature; same as dialog dlg-147)
 4. `drw-4` **does not re-render inactive detached triggers when the popup opens and closes** (browser; missing feature; same as dialog dlg-60)
 5. `drw-5` **supports imperative actions with handles** (browser; missing feature; same as dialog dlg-156)
 6. `drw-6` **attaches fresh root state when a handle-backed root remounts** (browser; missing feature; same as dialog dlg-77)
 7. `drw-7` **synchronizes trigger aria-controls with the popup id** (browser; missing feature; same as dialog dlg-135)
-8. `drw-8` **resets the active snap point when closing** (browser; missing feature)
-9. `drw-9` **resets to the default snap point when provided** (browser; missing feature)
-10. `drw-10` **provides event details when snap point changes** (browser; missing feature)
-11. `drw-11` **does not reset snap point when a close is canceled** (browser; missing feature)
-12. `drw-12` **honors canceled snap point changes and falls back from invalid uncontrolled values** (browser; missing feature)
+8. `drw-8` **resets the active snap point when closing** (browser)
+9. `drw-9` **resets to the default snap point when provided** (browser)
+10. `drw-10` **provides event details when snap point changes** (browser)
+11. `drw-11` **does not reset snap point when a close is canceled** (browser)
+12. `drw-12` **honors canceled snap point changes and falls back from invalid uncontrolled values** (browser)
 13. `drw-13` **normalizes invalid nested swipe progress without notifying for duplicate values** (browser; missing feature)
-14. `drw-14` **throws a descriptive error when the root context is missing** (browser; missing feature; same as dialog dlg-87)
+14. `drw-14` **throws a descriptive error when the root context is missing** (browser; same as dialog dlg-87)
 
 ### swipe to dismiss and snap points
 
-1. `drw-15` **clears swipe-dismiss styles when swipe close is canceled** (browser; missing feature)
-2. `drw-16` **does not dismiss a controlled drawer via swipe when open is always true** (browser; missing feature)
-3. `drw-17` **does not restore snap point when a controlled swipe close is accepted by the parent** (browser; missing feature)
-4. `drw-18` **restores snap point and swipe offsets when swipe close is canceled** (browser; missing feature)
-5. `drw-19` **damps active snap point overshoot after the swipe direction is established** (browser; missing feature)
+1. `drw-15` **clears swipe-dismiss styles when swipe close is canceled** (browser)
+2. `drw-16` **does not dismiss a controlled drawer via swipe when open is always true** (browser)
+3. `drw-17` **does not restore snap point when a controlled swipe close is accepted by the parent** (browser)
+4. `drw-18` **restores snap point and swipe offsets when swipe close is canceled** (browser)
+5. `drw-19` **damps active snap point overshoot after the swipe direction is established** (browser)
 6. `drw-20` **allows dragging past a snap point when snapToSequentialPoints is enabled** (browser; missing feature)
 7. `drw-21` **advances on a short flick with a trailing stationary sample: %s** (browser; missing feature)
    Two variants.
 8. `drw-22` **stays on the current snap point after repeated stationary samples** (browser; missing feature)
 9. `drw-23` **advances to the next snap point on fast flicks when snapToSequentialPoints is enabled** (browser; missing feature)
-10. `drw-24` **keeps the drawer open on low-velocity swipes near a snap point** (browser; missing feature)
+10. `drw-24` **keeps the drawer open on low-velocity swipes near a snap point** (browser)
 11. `drw-25` **keeps the drawer open when the release velocity reverses during an upward swipe** (browser; missing feature)
 12. `drw-26` **chooses the nearest sequential snap point on a slow drag** (browser; missing feature)
 13. `drw-27` **advances a sequential snap point toward dismissal** (browser; missing feature)
@@ -110,12 +110,12 @@ The unit tests of the two snap point helpers: the damping of a drag past the ope
 
 The provider tracks every open drawer so that `Drawer.Indent` and `Drawer.IndentBackground` can scale the page behind them. Spartan has none of the three parts.
 
-1. `drw-49` **stays active until every open drawer is closed or removed** (browser; missing feature)
-2. `drw-50` **ignores redundant registry updates without disturbing active state** (browser; missing feature)
+1. `drw-49` **stays active until every open drawer is closed or removed** (browser)
+2. `drw-50` **ignores redundant registry updates without disturbing active state** (browser)
 3. `drw-51` **releases closed drawers once they are removed** (browser; missing feature)
    Base UI forces garbage collection, so it runs only in jsdom. The Angular counterpart is that the provider keeps no reference to a removed drawer.
-4. `drw-52` **synchronizes and restores visual state on Drawer.Indent** (browser; missing feature)
-5. `drw-53` **allows indent parts to render without a provider** (browser; missing feature)
+4. `drw-52` **synchronizes and restores visual state on Drawer.Indent** (browser)
+5. `drw-53` **allows indent parts to render without a provider** (browser)
 
 ## DrawerPopup.test.tsx
 
@@ -133,14 +133,14 @@ The provider tracks every open drawer so that `Drawer.Indent` and `Drawer.Indent
 
 ### size and nested drawers
 
-1. `drw-60` **applies a negative snap point offset to upward drawers** (browser; missing feature)
+1. `drw-60` **applies a negative snap point offset to upward drawers** (browser)
 2. `drw-61` **keeps the last measured popup height while nested content stretches it** (browser; missing feature)
 3. `drw-62` **ignores a queued measurement after the popup unmounts** (browser; missing feature)
 4. `drw-63` **includes border size in frontmost height CSS variable for nested drawers** (browser; missing feature)
 5. `drw-64` **keeps the parent nested state when a closed handle-backed nested drawer mounts** (browser; missing feature)
    The drawer counts nested drawers only. The dialog trace dlg-66 is the same case for dialogs.
-6. `drw-65` **does not treat dialogs inside nested drawers as nested drawers** (browser; missing feature)
-7. `drw-66` **does not treat alert dialogs inside nested drawers as nested drawers** (browser; missing feature)
+6. `drw-65` **does not treat dialogs inside nested drawers as nested drawers** (browser)
+7. `drw-66` **does not treat alert dialogs inside nested drawers as nested drawers** (browser)
 8. `drw-67` **clears parent nested drawer state as soon as a nested drawer closes** (browser; missing feature)
 9. `drw-68` **clears parent nested drawer state when a nested drawer starts closing before unmount** (browser; missing feature)
 10. `drw-69` **keeps a fixed height applied while a nested drawer closes** (browser; missing feature)
@@ -148,16 +148,16 @@ The provider tracks every open drawer so that `Drawer.Indent` and `Drawer.Indent
 
 ## DrawerContent.test.tsx
 
-1. `drw-71` **does not add public swipe-ignore attributes** (browser; missing feature)
+1. `drw-71` **does not add public swipe-ignore attributes** (browser)
    `Drawer.Content` marks text that a mouse can select without starting a swipe, without the public ignore attribute.
 
 ## DrawerIndent.test.tsx
 
-1. `drw-72` **sets data-active when any drawer is open** (browser; missing feature)
+1. `drw-72` **sets data-active when any drawer is open** (browser)
 
 ## DrawerIndentBackground.test.tsx
 
-1. `drw-73` **sets data-active when any drawer is open** (browser; missing feature)
+1. `drw-73` **sets data-active when any drawer is open** (browser)
 
 ## DrawerSwipeArea.test.tsx
 

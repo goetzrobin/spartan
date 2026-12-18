@@ -34,7 +34,7 @@ function after(state: BrnDrawerState, events: readonly BrnDrawerEvent[], context
 	return events.reduce((current, event) => nextBrnDrawerState(current, event, context).state, state);
 }
 
-type Row = 'resting' | 'pressed' | 'swiping' | 'dismissing' | 'destroyed';
+type Row = 'resting' | 'pressed' | 'swiping' | 'dismissing' | 'awaiting-close' | 'dismissed' | 'destroyed';
 
 const rows: Record<Row, (context: BrnDrawerContext) => BrnDrawerState> = {
 	resting,
@@ -58,6 +58,28 @@ const rows: Record<Row, (context: BrnDrawerContext) => BrnDrawerState> = {
 			],
 			context,
 		),
+	'awaiting-close': (context) =>
+		after(
+			resting(context),
+			[
+				{ type: 'swipe-pressed', pointer: pointer(0, 10) },
+				{ type: 'swipe-moved', pointer: pointer(200, 200) },
+				{ type: 'swipe-released', pointer: pointer(200, 210) },
+				{ type: 'swipe-close-answered', answer: 'waiting' },
+			],
+			context,
+		),
+	dismissed: (context) =>
+		after(
+			resting(context),
+			[
+				{ type: 'swipe-pressed', pointer: pointer(0, 10) },
+				{ type: 'swipe-moved', pointer: pointer(200, 200) },
+				{ type: 'swipe-released', pointer: pointer(200, 210) },
+				{ type: 'swipe-close-answered', answer: 'closing' },
+			],
+			context,
+		),
 	destroyed: (context) => after(resting(context), [{ type: 'destroyed' }], context),
 };
 
@@ -65,6 +87,7 @@ type Column =
 	| 'measured'
 	| 'snap-point-input'
 	| 'snap-points-input'
+	| 'snap-point-requested'
 	| 'swipe-pressed'
 	| 'swipe-moved'
 	| 'swipe-moved/cross-axis'
@@ -73,15 +96,19 @@ type Column =
 	| 'swipe-released/other-pointer'
 	| 'swipe-cancelled'
 	| 'swipe-cancelled/other-pointer'
-	| 'swipe-close-answered/accepted'
-	| 'swipe-close-answered/rejected'
+	| 'swipe-close-answered/closing'
+	| 'swipe-close-answered/refused'
+	| 'swipe-close-answered/waiting'
 	| 'closed'
+	| 'opened'
+	| 'hidden'
 	| 'destroyed';
 
 const columns: Record<Column, BrnDrawerEvent> = {
 	measured: { type: 'measured', layout: { ...layout, popupHeight: brnPx(320) } },
 	'snap-point-input': { type: 'snap-point-input', input: { kind: 'set', value: 1 } },
 	'snap-points-input': { type: 'snap-points-input' },
+	'snap-point-requested': { type: 'snap-point-requested', value: 1 },
 	'swipe-pressed': { type: 'swipe-pressed', pointer: pointer(5, 40) },
 	'swipe-moved': { type: 'swipe-moved', pointer: pointer(30, 50) },
 	'swipe-moved/cross-axis': {
@@ -93,9 +120,12 @@ const columns: Record<Column, BrnDrawerEvent> = {
 	'swipe-released/other-pointer': { type: 'swipe-released', pointer: pointer(20, 2000, 2) },
 	'swipe-cancelled': { type: 'swipe-cancelled', pointerId: 1 },
 	'swipe-cancelled/other-pointer': { type: 'swipe-cancelled', pointerId: 2 },
-	'swipe-close-answered/accepted': { type: 'swipe-close-answered', accepted: true },
-	'swipe-close-answered/rejected': { type: 'swipe-close-answered', accepted: false },
-	closed: { type: 'closed' },
+	'swipe-close-answered/closing': { type: 'swipe-close-answered', answer: 'closing' },
+	'swipe-close-answered/refused': { type: 'swipe-close-answered', answer: 'refused' },
+	'swipe-close-answered/waiting': { type: 'swipe-close-answered', answer: 'waiting' },
+	closed: { type: 'closed', reason: 'escape-key' },
+	opened: { type: 'opened' },
+	hidden: { type: 'hidden' },
 	destroyed: { type: 'destroyed' },
 };
 
@@ -104,6 +134,7 @@ const table: Record<Row, Record<Column, string>> = {
 		measured: 'resting | ',
 		'snap-point-input': 'resting | ',
 		'snap-points-input': 'resting | ',
+		'snap-point-requested': 'resting | emit-snap-point-change',
 		'swipe-pressed': 'pressed | capture-pointer',
 		'swipe-moved': 'resting | ',
 		'swipe-moved/cross-axis': 'resting | ',
@@ -112,15 +143,19 @@ const table: Record<Row, Record<Column, string>> = {
 		'swipe-released/other-pointer': 'resting | ',
 		'swipe-cancelled': 'resting | ',
 		'swipe-cancelled/other-pointer': 'resting | ',
-		'swipe-close-answered/accepted': 'resting | ',
-		'swipe-close-answered/rejected': 'resting | ',
+		'swipe-close-answered/closing': 'resting | ',
+		'swipe-close-answered/refused': 'resting | ',
+		'swipe-close-answered/waiting': 'resting | ',
 		closed: 'resting | emit-snap-point-change',
+		opened: 'resting | ',
+		hidden: 'resting | ',
 		destroyed: 'destroyed | ',
 	},
 	pressed: {
 		measured: 'pressed | ',
 		'snap-point-input': 'pressed | ',
 		'snap-points-input': 'pressed | ',
+		'snap-point-requested': 'pressed | emit-snap-point-change',
 		'swipe-pressed': 'pressed | ',
 		'swipe-moved': 'swiping | ',
 		'swipe-moved/cross-axis': 'resting | release-pointer',
@@ -129,15 +164,19 @@ const table: Record<Row, Record<Column, string>> = {
 		'swipe-released/other-pointer': 'pressed | ',
 		'swipe-cancelled': 'resting | release-pointer',
 		'swipe-cancelled/other-pointer': 'pressed | ',
-		'swipe-close-answered/accepted': 'pressed | ',
-		'swipe-close-answered/rejected': 'pressed | ',
+		'swipe-close-answered/closing': 'pressed | ',
+		'swipe-close-answered/refused': 'pressed | ',
+		'swipe-close-answered/waiting': 'pressed | ',
 		closed: 'resting | release-pointer emit-snap-point-change',
+		opened: 'pressed | ',
+		hidden: 'pressed | ',
 		destroyed: 'destroyed | release-pointer',
 	},
 	swiping: {
 		measured: 'swiping | ',
 		'snap-point-input': 'swiping | ',
 		'snap-points-input': 'swiping | ',
+		'snap-point-requested': 'swiping | emit-snap-point-change',
 		'swipe-pressed': 'swiping | ',
 		'swipe-moved': 'swiping | ',
 		'swipe-moved/cross-axis': 'swiping | ',
@@ -146,15 +185,19 @@ const table: Record<Row, Record<Column, string>> = {
 		'swipe-released/other-pointer': 'swiping | ',
 		'swipe-cancelled': 'resting | release-pointer',
 		'swipe-cancelled/other-pointer': 'swiping | ',
-		'swipe-close-answered/accepted': 'swiping | ',
-		'swipe-close-answered/rejected': 'swiping | ',
+		'swipe-close-answered/closing': 'swiping | ',
+		'swipe-close-answered/refused': 'swiping | ',
+		'swipe-close-answered/waiting': 'swiping | ',
 		closed: 'resting | release-pointer emit-snap-point-change',
+		opened: 'swiping | ',
+		hidden: 'swiping | ',
 		destroyed: 'destroyed | release-pointer',
 	},
 	dismissing: {
 		measured: 'dismissing | ',
 		'snap-point-input': 'dismissing | ',
 		'snap-points-input': 'dismissing | ',
+		'snap-point-requested': 'dismissing | ',
 		'swipe-pressed': 'dismissing | ',
 		'swipe-moved': 'dismissing | ',
 		'swipe-moved/cross-axis': 'dismissing | ',
@@ -163,15 +206,61 @@ const table: Record<Row, Record<Column, string>> = {
 		'swipe-released/other-pointer': 'dismissing | ',
 		'swipe-cancelled': 'dismissing | ',
 		'swipe-cancelled/other-pointer': 'dismissing | ',
-		'swipe-close-answered/accepted': 'resting | emit-snap-point-change',
-		'swipe-close-answered/rejected': 'resting | emit-snap-point-change',
-		closed: 'dismissing | ',
+		'swipe-close-answered/closing': 'dismissed | emit-snap-point-change',
+		'swipe-close-answered/refused': 'resting | emit-snap-point-change',
+		'swipe-close-answered/waiting': 'awaiting-close | ',
+		closed: 'dismissed | emit-snap-point-change',
+		opened: 'dismissing | ',
+		hidden: 'dismissing | ',
+		destroyed: 'destroyed | ',
+	},
+	'awaiting-close': {
+		measured: 'awaiting-close | ',
+		'snap-point-input': 'awaiting-close | ',
+		'snap-points-input': 'awaiting-close | ',
+		'snap-point-requested': 'resting | emit-snap-point-change',
+		'swipe-pressed': 'pressed | emit-snap-point-change capture-pointer',
+		'swipe-moved': 'awaiting-close | ',
+		'swipe-moved/cross-axis': 'awaiting-close | ',
+		'swipe-moved/other-pointer': 'awaiting-close | ',
+		'swipe-released': 'awaiting-close | ',
+		'swipe-released/other-pointer': 'awaiting-close | ',
+		'swipe-cancelled': 'awaiting-close | ',
+		'swipe-cancelled/other-pointer': 'awaiting-close | ',
+		'swipe-close-answered/closing': 'awaiting-close | ',
+		'swipe-close-answered/refused': 'awaiting-close | ',
+		'swipe-close-answered/waiting': 'awaiting-close | ',
+		closed: 'dismissed | emit-snap-point-change',
+		opened: 'resting | emit-snap-point-change',
+		hidden: 'resting | emit-snap-point-change',
+		destroyed: 'destroyed | ',
+	},
+	dismissed: {
+		measured: 'dismissed | ',
+		'snap-point-input': 'dismissed | ',
+		'snap-points-input': 'dismissed | ',
+		'snap-point-requested': 'dismissed | emit-snap-point-change',
+		'swipe-pressed': 'dismissed | ',
+		'swipe-moved': 'dismissed | ',
+		'swipe-moved/cross-axis': 'dismissed | ',
+		'swipe-moved/other-pointer': 'dismissed | ',
+		'swipe-released': 'dismissed | ',
+		'swipe-released/other-pointer': 'dismissed | ',
+		'swipe-cancelled': 'dismissed | ',
+		'swipe-cancelled/other-pointer': 'dismissed | ',
+		'swipe-close-answered/closing': 'dismissed | ',
+		'swipe-close-answered/refused': 'dismissed | ',
+		'swipe-close-answered/waiting': 'dismissed | ',
+		closed: 'dismissed | ',
+		opened: 'resting | ',
+		hidden: 'resting | ',
 		destroyed: 'destroyed | ',
 	},
 	destroyed: {
 		measured: 'destroyed | ',
 		'snap-point-input': 'destroyed | ',
 		'snap-points-input': 'destroyed | ',
+		'snap-point-requested': 'destroyed | ',
 		'swipe-pressed': 'destroyed | ',
 		'swipe-moved': 'destroyed | ',
 		'swipe-moved/cross-axis': 'destroyed | ',
@@ -180,9 +269,12 @@ const table: Record<Row, Record<Column, string>> = {
 		'swipe-released/other-pointer': 'destroyed | ',
 		'swipe-cancelled': 'destroyed | ',
 		'swipe-cancelled/other-pointer': 'destroyed | ',
-		'swipe-close-answered/accepted': 'destroyed | ',
-		'swipe-close-answered/rejected': 'destroyed | ',
+		'swipe-close-answered/closing': 'destroyed | ',
+		'swipe-close-answered/refused': 'destroyed | ',
+		'swipe-close-answered/waiting': 'destroyed | ',
 		closed: 'destroyed | ',
+		opened: 'destroyed | ',
+		hidden: 'destroyed | ',
 		destroyed: 'destroyed | ',
 	},
 };
@@ -207,8 +299,11 @@ describe('BrnDrawer transition table', () => {
 			[
 				'closed',
 				'destroyed',
+				'hidden',
 				'measured',
+				'opened',
 				'snap-point-input',
+				'snap-point-requested',
 				'snap-points-input',
 				'swipe-cancelled',
 				'swipe-close-answered',
@@ -221,6 +316,14 @@ describe('BrnDrawer transition table', () => {
 
 	it('lists every state kind as a row', () => {
 		const kinds = new Set((Object.keys(rows) as Row[]).map((row) => rows[row](snapping).kind));
-		expect([...kinds].sort()).toEqual(['destroyed', 'dismissing', 'pressed', 'resting', 'swiping']);
+		expect([...kinds].sort()).toEqual([
+			'awaiting-close',
+			'destroyed',
+			'dismissed',
+			'dismissing',
+			'pressed',
+			'resting',
+			'swiping',
+		]);
 	});
 });

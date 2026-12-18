@@ -34,7 +34,7 @@ function after(events: readonly BrnDrawerEvent[]): BrnDrawerState {
 }
 
 function selected(state: BrnDrawerState): unknown {
-	return state.kind === 'destroyed' ? 'destroyed' : brnDrawerSelectedSnapPoint(state.snap);
+	return state.kind === 'destroyed' ? 'destroyed' : brnDrawerSelectedSnapPoint(state.snap, context);
 }
 
 const pressedAndDragged = after([
@@ -72,7 +72,7 @@ describe('BrnDrawer snap point change, answered by the parent', () => {
 			nextBrnDrawerState(pressedAndDragged, released, context),
 			'allowed',
 		).state;
-		const step = nextBrnDrawerState(settled, { type: 'closed' }, context);
+		const step = nextBrnDrawerState(settled, { type: 'closed', reason: 'escape-key' }, context);
 		expect(selected(step.state)).toBe(1);
 		expect(selected(brnDrawerDecided(settled, step, 'cancelled').state)).toBe(0.5);
 	});
@@ -81,5 +81,24 @@ describe('BrnDrawer snap point change, answered by the parent', () => {
 		const step = nextBrnDrawerState(after([]), { type: 'measured', layout }, context);
 		expect(brnDrawerAsksSnapChange(step)).toBe(false);
 		expect(brnDrawerDecided(after([]), step, 'cancelled').state).toEqual(step.state);
+	});
+
+	it('rejects the dismissal when the change to no snap point is cancelled', () => {
+		const flicked: BrnDrawerEvent = { type: 'swipe-released', pointer: pointer(380, 420) };
+		const dragged = after([
+			{ type: 'swipe-pressed', pointer: pointer(0, 10) },
+			{ type: 'swipe-moved', pointer: pointer(300, 400) },
+		]);
+		const step = nextBrnDrawerState(dragged, flicked, context);
+		expect(step.state.kind).toBe('dismissing');
+		const cancelled = brnDrawerDecided(dragged, step, 'cancelled');
+		expect(cancelled.state.kind).toBe('resting');
+		expect(selected(cancelled.state)).toBe(1);
+		expect(cancelled.commands.map((command) => command.type)).toEqual(['release-pointer']);
+		expect(brnDrawerDecided(dragged, step, 'allowed').commands.map((command) => command.type)).toEqual([
+			'release-pointer',
+			'emit-snap-point-change',
+			'request-swipe-close',
+		]);
 	});
 });

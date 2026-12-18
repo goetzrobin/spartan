@@ -1,4 +1,5 @@
 import type { BrnActivationDirection, BrnMs, BrnPx } from '@spartan-ng/brain/core';
+import type { BrnPopoverChangeDetails } from '@spartan-ng/brain/popover-next';
 import type { BrnDrawerPoint, BrnDrawerTrack } from './brn-drawer-gesture';
 import { BRN_DRAWER_ZERO, brnDrawerPixels } from './brn-drawer-pixels';
 import type { BrnDrawerSnapPoint } from './brn-drawer-snap-points';
@@ -34,6 +35,12 @@ export interface BrnDrawerSwipe {
 
 export interface BrnDrawerDismissal {
 	readonly restore: BrnDrawerSnapPoint | null;
+	readonly offset: BrnDrawerPoint;
+	readonly scalar: number | null;
+}
+
+export interface BrnDrawerDismissed {
+	readonly offset: BrnDrawerPoint;
 	readonly scalar: number | null;
 }
 
@@ -41,7 +48,9 @@ export type BrnDrawerPhase =
 	| { readonly kind: 'resting' }
 	| ({ readonly kind: 'pressed' } & BrnDrawerSwipe)
 	| ({ readonly kind: 'swiping' } & BrnDrawerSwipe)
-	| ({ readonly kind: 'dismissing' } & BrnDrawerDismissal);
+	| ({ readonly kind: 'dismissing' } & BrnDrawerDismissal)
+	| ({ readonly kind: 'awaiting-close' } & BrnDrawerDismissal)
+	| ({ readonly kind: 'dismissed' } & BrnDrawerDismissed);
 
 export type BrnDrawerLive = BrnDrawerPhase & BrnDrawerShared;
 
@@ -62,18 +71,23 @@ export interface BrnDrawerPointerSample {
 	readonly time: BrnMs;
 }
 
-export type BrnDrawerChangeReason = 'swipe' | 'close' | 'none';
+export type BrnDrawerChangeReason = BrnPopoverChangeDetails['reason'];
+
+export type BrnDrawerSwipeCloseAnswer = 'closing' | 'refused' | 'waiting';
 
 export type BrnDrawerEvent =
 	| { readonly type: 'measured'; readonly layout: BrnDrawerLayout }
 	| { readonly type: 'snap-point-input'; readonly input: BrnDrawerSnapInput }
 	| { readonly type: 'snap-points-input' }
+	| { readonly type: 'snap-point-requested'; readonly value: BrnDrawerSnapPoint | null }
 	| { readonly type: 'swipe-pressed'; readonly pointer: BrnDrawerPointerSample }
 	| { readonly type: 'swipe-moved'; readonly pointer: BrnDrawerPointerSample }
 	| { readonly type: 'swipe-released'; readonly pointer: BrnDrawerPointerSample }
 	| { readonly type: 'swipe-cancelled'; readonly pointerId: number }
-	| { readonly type: 'swipe-close-answered'; readonly accepted: boolean }
-	| { readonly type: 'closed' }
+	| { readonly type: 'swipe-close-answered'; readonly answer: BrnDrawerSwipeCloseAnswer }
+	| { readonly type: 'closed'; readonly reason: BrnDrawerChangeReason }
+	| { readonly type: 'opened' }
+	| { readonly type: 'hidden' }
 	| { readonly type: 'destroyed' };
 
 export type BrnDrawerOutsideEvent = never;
@@ -115,6 +129,6 @@ export function brnInitialDrawerState(input: BrnDrawerSnapInput, context: BrnDra
 		snap:
 			input.kind === 'set'
 				? { kind: 'controlled', value: input.value }
-				: brnDrawerSnapFallback({ kind: 'uncontrolled', value: context.defaultSnapPoint }, context),
+				: { kind: 'uncontrolled', value: context.defaultSnapPoint },
 	};
 }
