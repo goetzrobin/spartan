@@ -43,4 +43,13 @@ describe('brnFiniteAnimations', () => {
 		element.remove();
 		style.remove();
 	});
+
+	it('includes the animations of descendants only when asked for the subtree', () => {
+		const element = animatedElement();
+		const child = document.createElement('span');
+		element.append(child);
+		const fade = child.animate(KEYFRAMES, 200);
+		expect([brnFiniteAnimations(element), brnFiniteAnimations(element, { subtree: true })]).toEqual([[], [fade]]);
+		element.remove();
+	});
 });

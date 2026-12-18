@@ -15,6 +15,17 @@ import { HlmScrollAreaImports } from '../index';
 })
 class Host {}
 
+@Component({
+	imports: [HlmScrollAreaImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<hlm-scroll-area style="width: 200px; height: 200px">
+			<div style="width: 1000px; height: 1000px">content</div>
+		</hlm-scroll-area>
+	`,
+})
+class ElementHost {}
+
 async function settle(fixture: ComponentFixture<unknown>): Promise<void> {
 	for (let pass = 0; pass < 3; pass++) {
 		fixture.detectChanges();
@@ -53,7 +64,7 @@ describe('HlmScrollArea', () => {
 		}
 	});
 
-	it('styles the thumb and track through the shadcn classes [ng-sa-2]', async () => {
+	it('styles the thumb and track through the shadcn classes', async () => {
 		const fixture = TestBed.createComponent(Host);
 		await settle(fixture);
 		const [vertical] = slot('scroll-area-scrollbar');
@@ -75,5 +86,18 @@ describe('HlmScrollArea', () => {
 		expect(vertical?.style.getPropertyValue('--scroll-area-thumb-height')).not.toBe('0px');
 		expect(horizontal?.style.getPropertyValue('--scroll-area-thumb-width')).not.toBe('0px');
 		expect(slot('scroll-area')[0]).toHaveAttribute('data-has-overflow-y');
+	});
+
+	it('as an element it is inline with the shadcn classes, so its height does not apply and nothing overflows', async () => {
+		const sizeFull = document.createElement('style');
+		sizeFull.textContent = '.size-full{width:100%;height:100%}';
+		document.head.append(sizeFull);
+		onTestFinished(() => sizeFull.remove());
+		const fixture = TestBed.createComponent(ElementHost);
+		await settle(fixture);
+		const [root] = slot('scroll-area');
+		expect(root?.tagName).toBe('HLM-SCROLL-AREA');
+		expect(root ? getComputedStyle(root).display : null).toBe('inline');
+		expect(root).not.toHaveAttribute('data-has-overflow-y');
 	});
 });

@@ -42,9 +42,7 @@ function captureMock(thumb: HTMLElement) {
 	});
 	return {
 		dropCapture: () => {
-			const pointerId = captured ?? 1;
 			captured = null;
-			thumb.dispatchEvent(new PointerEvent('lostpointercapture', { pointerId }));
 		},
 	};
 }
@@ -370,5 +368,20 @@ describe('BrnScrollAreaThumb data-scrolling', () => {
 		fixture.detectChanges();
 		expect(vertical).not.toHaveAttribute('data-scrolling');
 		expect(horizontal).not.toHaveAttribute('data-scrolling');
+	});
+});
+
+describe('BrnScrollAreaThumb pointer moves', () => {
+	it('does not measure on a pointer move over the thumb while no drag is active', async () => {
+		const { fixture } = createHost((h) => h.scrollbars.set([{ orientation: 'vertical', thumbTestId: 'thumb' }]));
+		await settle(fixture);
+		const thumb = byTestId('thumb');
+		const rect = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect');
+		try {
+			pointer('pointermove', thumb, { clientY: 20, pointerId: 1, buttons: 0 });
+			expect(rect).not.toHaveBeenCalled();
+		} finally {
+			rect.mockRestore();
+		}
 	});
 });

@@ -17,13 +17,14 @@ export type BrnScrollAreaOutcome = BrnProgramOutcome<null>;
 
 export const BRN_SCROLL_AREA_SCROLL_TIMEOUT = brnMs(500);
 export const BRN_SCROLL_AREA_SCROLL_END_DELAY = brnMs(100);
+export const BRN_SCROLL_AREA_ANIMATIONS_DELAY = brnMs(0);
 export const BRN_SCROLL_AREA_MIN_THUMB_SIZE = brnPx(16);
 
 export interface BrnScrollAreaEdgeThreshold {
-	readonly xStart?: number;
-	readonly xEnd?: number;
-	readonly yStart?: number;
-	readonly yEnd?: number;
+	readonly xStart?: number | undefined;
+	readonly xEnd?: number | undefined;
+	readonly yStart?: number | undefined;
+	readonly yEnd?: number | undefined;
 }
 
 export type BrnScrollAreaOverflowEdgeThreshold = number | BrnScrollAreaEdgeThreshold;
@@ -54,7 +55,7 @@ function edge(value: number | undefined, name: string): number {
 	if (value === undefined) return 0;
 	if (!Number.isFinite(value)) {
 		throw new RangeError(
-			`BrnScrollArea: overflowEdgeThreshold.${name} must be a finite number of pixels, got ${value}. ` +
+			`BrnScrollArea: overflowEdgeThreshold.${name} must be a finite number of pixels, got ${String(value)}. ` +
 				'The overflow edge attributes compare the scroll distance with it. ' +
 				'Fix: pass a finite number such as `20`, or leave the edge out for 0.',
 		);
@@ -75,11 +76,34 @@ export function brnScrollAreaThreshold(threshold: BrnScrollAreaOverflowEdgeThres
 	};
 }
 
+function edgeOf(value: object, name: keyof BrnScrollAreaEdgeThreshold): number | undefined {
+	const raw: unknown = Reflect.get(value, name);
+	if (raw === undefined || raw === null) return undefined;
+	if (typeof raw === 'number') return raw;
+	throw new TypeError(
+		`BrnScrollArea: overflowEdgeThreshold.${name} must be a number of pixels, got "${String(raw)}". ` +
+			'The overflow edge attributes compare the scroll distance with it. ' +
+			'Fix: pass a number such as `20`, or leave the edge out for 0.',
+	);
+}
+
+function validated(threshold: BrnScrollAreaOverflowEdgeThreshold): BrnScrollAreaOverflowEdgeThreshold {
+	brnScrollAreaThreshold(threshold);
+	return threshold;
+}
+
 export function brnScrollAreaOverflowEdgeThreshold(value: unknown): BrnScrollAreaOverflowEdgeThreshold | undefined {
 	if (value === undefined || value === null) return undefined;
-	if (typeof value === 'number') return value;
-	if (typeof value === 'string' && value.trim() !== '') return Number(value);
-	if (typeof value === 'object') return value;
+	if (typeof value === 'number') return validated(value);
+	if (typeof value === 'string' && value.trim() !== '') return validated(Number(value));
+	if (typeof value === 'object') {
+		return validated({
+			xStart: edgeOf(value, 'xStart'),
+			xEnd: edgeOf(value, 'xEnd'),
+			yStart: edgeOf(value, 'yStart'),
+			yEnd: edgeOf(value, 'yEnd'),
+		});
+	}
 	throw new TypeError(
 		`BrnScrollArea: overflowEdgeThreshold must be a number or an object with xStart, xEnd, yStart and yEnd, got "${String(value)}". ` +
 			'It sets how far the viewport must scroll before an overflow edge attribute appears. ' +

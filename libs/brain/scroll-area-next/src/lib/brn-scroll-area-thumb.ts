@@ -1,5 +1,5 @@
 import { computed, DestroyRef, Directive, ElementRef, inject, type OnInit, untracked } from '@angular/core';
-import { brnScrollAreaPointerOf } from './brn-scroll-area-dom';
+import { brnScrollAreaHoldsCapture, brnScrollAreaPointerOf } from './brn-scroll-area-dom';
 import { injectBrnScrollArea, injectBrnScrollAreaScrollbar } from './brn-scroll-area-token';
 import { brnScrollAreaPlacement } from './model/brn-scroll-area-derived';
 
@@ -18,9 +18,7 @@ import { brnScrollAreaPlacement } from './model/brn-scroll-area-derived';
 		'(pointerdown)': '_pressed($event)',
 		'(pointermove)': '_moved($event)',
 		'(pointerup)': '_released($event)',
-		'(pointercancel)': '_released($event)',
-		'(gotpointercapture)': '_captureChanged($event, true)',
-		'(lostpointercapture)': '_captureChanged($event, false)',
+		'(pointercancel)': '_cancelled($event)',
 	},
 })
 export class BrnScrollAreaThumb implements OnInit {
@@ -63,11 +61,13 @@ export class BrnScrollAreaThumb implements OnInit {
 			type: 'thumb-pressed',
 			orientation: untracked(() => this._scrollbar.settings.orientation()),
 			pointer: brnScrollAreaPointerOf(event),
+			holdsCapture: brnScrollAreaHoldsCapture(untracked(() => this._root.machine())),
 			measurement: this._root.measure(),
 		});
 	}
 
 	protected _moved(event: PointerEvent): void {
+		if (untracked(() => this._root.machine()).kind !== 'dragging') return;
 		this._root.send({
 			type: 'thumb-moved',
 			pointer: brnScrollAreaPointerOf(event),
@@ -80,7 +80,7 @@ export class BrnScrollAreaThumb implements OnInit {
 		this._root.send({ type: 'pointer-released', pointerId: event.pointerId });
 	}
 
-	protected _captureChanged(event: PointerEvent, captured: boolean): void {
-		this._root.send({ type: 'capture-changed', pointerId: event.pointerId, captured });
+	protected _cancelled(event: PointerEvent): void {
+		this._root.send({ type: 'pointer-cancelled', pointerId: event.pointerId });
 	}
 }

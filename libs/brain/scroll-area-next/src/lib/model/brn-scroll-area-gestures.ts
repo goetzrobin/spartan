@@ -1,16 +1,19 @@
-import type { BrnOrientation } from '@spartan-ng/brain/core';
+import type { BrnOrientation, BrnPx } from '@spartan-ng/brain/core';
 import {
 	type BrnScrollAreaLiveStep,
 	brnScrollAreaStartScrolling,
+	brnScrollAreaStopScrolling,
 	brnScrollAreaUnchanged,
 } from './brn-scroll-area-activity';
-import { brnScrollAreaClamp, brnScrollAreaIsRtl, brnScrollAreaShared } from './brn-scroll-area-geometry';
+import { brnScrollAreaIsRtl, brnScrollAreaShared } from './brn-scroll-area-geometry';
 import type {
 	BrnScrollAreaCommand,
 	BrnScrollAreaContext,
 	BrnScrollAreaLive,
 	BrnScrollAreaMeasurement,
 	BrnScrollAreaPointer,
+	BrnScrollAreaPosition,
+	BrnScrollAreaStartScroll,
 	BrnScrollAreaViewportProbe,
 } from './brn-scroll-area-model';
 import { brnScrollAreaPixels } from './brn-scroll-area-pixels';
@@ -47,21 +50,20 @@ export function brnScrollAreaPressed<Part, Source>(
 	state: BrnScrollAreaLive<Part>,
 	orientation: BrnOrientation,
 	pointer: BrnScrollAreaPointer,
+	holdsCapture: boolean,
 	measurement: BrnScrollAreaMeasurement,
-	scrolledTo: number | null,
+	startScroll: BrnScrollAreaStartScroll,
 ): BrnScrollAreaLiveStep<Part, Source> {
 	if (pointer.button !== 0) return brnScrollAreaUnchanged(state);
-	if (state.kind === 'dragging' && state.captured) return brnScrollAreaUnchanged(state);
+	if (state.kind === 'dragging' && holdsCapture) return brnScrollAreaUnchanged(state);
 	const viewport = measurement.viewport;
-	const startScroll = viewport === null ? 0 : (scrolledTo ?? brnScrollAreaExtent(viewport, orientation).scroll);
 	const dragging: BrnScrollAreaLive<Part> = {
 		...state,
 		kind: 'dragging',
 		pointerId: pointer.pointerId,
 		orientation,
 		startPointer: brnScrollAreaPixels(brnScrollAreaClient(pointer, orientation)),
-		startScroll: brnScrollAreaPixels(startScroll),
-		captured: false,
+		startScroll,
 	};
 	const step: BrnScrollAreaLiveStep<Part, Source> = { state: dragging, commands: [] };
 	const snapped = viewport === null ? step : brnScrollAreaSnapSuspended(step, viewport);
@@ -78,6 +80,7 @@ export function brnScrollAreaTrackPressed<Part, Source>(
 	orientation: BrnOrientation,
 	pointer: BrnScrollAreaPointer,
 	onThumb: boolean,
+	holdsCapture: boolean,
 	measurement: BrnScrollAreaMeasurement,
 ): BrnScrollAreaLiveStep<Part, Source> {
 	const viewport = measurement.viewport;
@@ -96,7 +99,6 @@ export function brnScrollAreaTrackPressed<Part, Source>(
 	const distance = extent.scrollSize - extent.clientSize;
 	const rtl = orientation === 'horizontal' && brnScrollAreaIsRtl(measurement.direction);
 	const to = rtl ? -(1 - ratio) * distance : ratio * distance;
-	const landed = rtl ? brnScrollAreaClamp(to, -distance, 0) : brnScrollAreaClamp(to, 0, distance);
 	const snapped = brnScrollAreaSnapSuspended<Part, Source>({ state, commands: [] }, viewport);
 	const jump: BrnScrollAreaCommand<Part, Source> = {
 		type: 'scroll-viewport',
@@ -105,7 +107,9 @@ export function brnScrollAreaTrackPressed<Part, Source>(
 		to: brnScrollAreaPixels(to),
 		report: true,
 	};
-	const pressed = brnScrollAreaPressed<Part, Source>(snapped.state, orientation, pointer, measurement, landed);
+	const pressed = brnScrollAreaPressed<Part, Source>(snapped.state, orientation, pointer, holdsCapture, measurement, {
+		kind: 'awaiting-report',
+	});
 	return { state: pressed.state, commands: [...snapped.commands, jump, ...pressed.commands] };
 }
 
@@ -121,16 +125,12 @@ export function brnScrollAreaReleased<Part, Source>(
 		commands.push({ type: 'set-snap', viewport, value: state.snap.saved });
 	}
 	const thumb = state.parts.thumbs[orientation];
-	if (thumb !== null && state.captured) commands.push({ type: 'release-pointer', thumb: thumb.part, pointerId });
-	return {
-		state: {
-			...brnScrollAreaShared(state),
-			kind: 'idle',
-			snap: { kind: 'kept' },
-			activity: { ...state.activity, [orientation]: { kind: 'still' } },
-		},
-		commands,
-	};
+	if (thumb !== null) commands.push({ type: 'release-pointer', thumb: thumb.part, pointerId });
+	const stopped = brnScrollAreaStopScrolling<Part, Source>(
+		{ ...brnScrollAreaShared(state), kind: 'idle', snap: { kind: 'kept' } },
+		orientation,
+	);
+	return { state: stopped.state, commands: [...commands, ...stopped.commands] };
 }
 
 export function brnScrollAreaThumbMoved<Part, Source>(
@@ -153,7 +153,8 @@ export function brnScrollAreaThumbMoved<Part, Source>(
 	const delta = brnScrollAreaClient(pointer, orientation) - state.startPointer;
 	const ratio = maxThumbOffset <= 0 ? 0 : delta / maxThumbOffset;
 	const extent = brnScrollAreaExtent(viewport, orientation);
-	const to = state.startScroll + ratio * (extent.scrollSize - extent.clientSize);
+	const start = state.startScroll.kind === 'reported' ? state.startScroll.scroll : extent.scroll;
+	const to = start + ratio * (extent.scrollSize - extent.clientSize);
 	const step: BrnScrollAreaLiveStep<Part, Source> = {
 		state,
 		commands: [
@@ -167,7 +168,7 @@ export function brnScrollAreaThumbMoved<Part, Source>(
 export function brnScrollAreaWheeled<Part, Source>(
 	state: BrnScrollAreaLive<Part>,
 	orientation: BrnOrientation,
-	delta: number,
+	delta: BrnPx,
 	ctrlKey: boolean,
 	measurement: BrnScrollAreaMeasurement,
 	source: Source,
@@ -196,13 +197,22 @@ export function brnScrollAreaWheeled<Part, Source>(
 	};
 }
 
-export function brnScrollAreaCaptureChanged<Part, Source>(
+export function brnScrollAreaStartOf(
+	measurement: BrnScrollAreaMeasurement,
+	orientation: BrnOrientation,
+): BrnScrollAreaStartScroll {
+	const viewport = measurement.viewport;
+	return {
+		kind: 'reported',
+		scroll: brnScrollAreaPixels(viewport === null ? 0 : brnScrollAreaExtent(viewport, orientation).scroll),
+	};
+}
+
+export function brnScrollAreaJumpReported<Part>(
 	state: BrnScrollAreaLive<Part>,
-	pointerId: number,
-	captured: boolean,
-): BrnScrollAreaLiveStep<Part, Source> {
-	if (state.kind !== 'dragging' || state.pointerId !== pointerId || state.captured === captured) {
-		return brnScrollAreaUnchanged(state);
-	}
-	return { state: { ...state, captured }, commands: [] };
+	position: BrnScrollAreaPosition,
+): BrnScrollAreaLive<Part> {
+	if (state.kind !== 'dragging' || state.startScroll.kind === 'reported') return state;
+	const scroll = state.orientation === 'vertical' ? position.y : position.x;
+	return { ...state, startScroll: { kind: 'reported', scroll } };
 }

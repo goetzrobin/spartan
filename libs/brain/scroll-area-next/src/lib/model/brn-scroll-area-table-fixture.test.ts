@@ -19,9 +19,9 @@ export type TestLive = BrnScrollAreaLive<Part>;
 export type TestEvent = BrnScrollAreaEvent<Part, Source>;
 
 export const context: BrnScrollAreaContext = {
-	threshold: { xStart: brnPx(0), xEnd: brnPx(0), yStart: brnPx(0), yEnd: brnPx(0) },
 	scrollTimeout: brnMs(500),
 	scrollEndDelay: brnMs(100),
+	animationsDelay: brnMs(0),
 	minThumbSize: brnPx(16),
 };
 
@@ -85,23 +85,35 @@ function live(state: TestState): TestLive {
 export const starts = {
 	idle: attached,
 	'idle/measured': measured,
-	'idle/measured+user': {
+	'idle/measured+user@pending': {
 		...live(measured),
 		source: { kind: 'user' },
-		scrollEnd: { kind: 'pending', timer: 2 },
+		scrollEnd: { kind: 'pending', wait: { kind: 'scroll-end', timer: 2 } },
 		timers: 2,
 	},
-	'dragging/measured~snap': {
+	'idle/measured^touch': { ...live(measured), pointer: 'touch' },
+	'dragging/measured~snap*scrolling': {
 		...live(measured),
 		kind: 'dragging',
 		pointerId: 1,
 		orientation: 'vertical',
 		startPointer: brnPx(0),
-		startScroll: brnPx(100),
-		captured: true,
+		startScroll: { kind: 'reported', scroll: brnPx(100) },
 		snap: { kind: 'suspended', saved: 'y mandatory' },
-		activity: { horizontal: { kind: 'still' }, vertical: { kind: 'scrolling', timer: 3 } },
+		activity: {
+			horizontal: { kind: 'still' },
+			vertical: { kind: 'scrolling', wait: { kind: 'scrolling', orientation: 'vertical', timer: 3 } },
+		},
 		timers: 3,
+	},
+	'dragging/measured~snap?awaiting': {
+		...live(measured),
+		kind: 'dragging',
+		pointerId: 1,
+		orientation: 'vertical',
+		startPointer: brnPx(160),
+		startScroll: { kind: 'awaiting-report' },
+		snap: { kind: 'suspended', saved: 'y mandatory' },
 	},
 	destroyed: { kind: 'destroyed' },
 } satisfies Record<string, TestState>;
@@ -128,12 +140,6 @@ export const columns = {
 	'thumb-attached': { type: 'thumb-attached', orientation: 'vertical', part: 'tz', scrollbar: 'sy' },
 	'thumb-detached': { type: 'thumb-detached', part: 'ty' },
 	'thumb-detached/unknown': { type: 'thumb-detached', part: 'zz' },
-	'capture-changed/lost': { type: 'capture-changed', pointerId: 1, captured: false },
-	'capture-changed/taken': { type: 'capture-changed', pointerId: 1, captured: true },
-	'capture-changed/other-pointer': { type: 'capture-changed', pointerId: 2, captured: false },
-	'animations-settled': { type: 'animations-settled', viewport: 'v' },
-	'animations-settled/stale': { type: 'animations-settled', viewport: 'w' },
-	'threshold-changed': { type: 'threshold-changed' },
 	measured: { type: 'measured', measurement: measurement(viewport({ scrollTop: 400, scrollLeft: 400 })) },
 	'measured/empty': { type: 'measured', measurement: measurement(viewport({ scrollHeight: 0 })) },
 	'measured/fits': { type: 'measured', measurement: measurement(viewport({ scrollHeight: 100, scrollWidth: 100 })) },
@@ -142,7 +148,8 @@ export const columns = {
 	'scrolled/no-viewport': { type: 'scrolled', measurement: measurement(null) },
 	'gesture-scrolled': { type: 'gesture-scrolled', position: { x: brnPx(0), y: brnPx(50) } },
 	'gesture-scrolled/same': { type: 'gesture-scrolled', position: { x: brnPx(0), y: brnPx(0) } },
-	'hover-detected': { type: 'hover-detected' },
+	'hover-probed': { type: 'hover-probed', hovering: true },
+	'hover-probed/not-hovered': { type: 'hover-probed', hovering: false },
 	'viewport-interacted': { type: 'viewport-interacted' },
 	'pointer-moved': { type: 'pointer-moved', pointerType: 'mouse', inside: true },
 	'pointer-moved/outside': { type: 'pointer-moved', pointerType: 'pen', inside: false },
@@ -155,6 +162,7 @@ export const columns = {
 		orientation: 'vertical',
 		pointer: pointer(),
 		onThumb: false,
+		holdsCapture: false,
 		measurement: measurement(),
 	},
 	'track-pressed/secondary': {
@@ -162,6 +170,7 @@ export const columns = {
 		orientation: 'vertical',
 		pointer: pointer({ button: 2 }),
 		onThumb: false,
+		holdsCapture: false,
 		measurement: measurement(),
 	},
 	'track-pressed/on-thumb': {
@@ -169,6 +178,7 @@ export const columns = {
 		orientation: 'vertical',
 		pointer: pointer(),
 		onThumb: true,
+		holdsCapture: false,
 		measurement: measurement(),
 	},
 	'track-pressed/no-thumb': {
@@ -176,6 +186,7 @@ export const columns = {
 		orientation: 'vertical',
 		pointer: pointer(),
 		onThumb: false,
+		holdsCapture: false,
 		measurement: measurement(viewport(), { ...AXIS, thumb: null }),
 	},
 	'track-pressed/full-track': {
@@ -183,31 +194,36 @@ export const columns = {
 		orientation: 'vertical',
 		pointer: pointer(),
 		onThumb: false,
+		holdsCapture: false,
 		measurement: measurement(viewport(), { ...AXIS, thumb: { size: brnPx(200), margin: brnPx(0) } }),
 	},
-	'track-pressed/second-pointer': {
+	'track-pressed/held-capture': {
 		type: 'track-pressed',
 		orientation: 'vertical',
 		pointer: pointer({ pointerId: 2 }),
 		onThumb: false,
+		holdsCapture: true,
 		measurement: measurement(),
 	},
 	'thumb-pressed': {
 		type: 'thumb-pressed',
 		orientation: 'horizontal',
 		pointer: pointer({ pointerId: 2 }),
+		holdsCapture: false,
 		measurement: measurement(),
 	},
 	'thumb-pressed/secondary': {
 		type: 'thumb-pressed',
 		orientation: 'horizontal',
 		pointer: pointer({ button: 1 }),
+		holdsCapture: false,
 		measurement: measurement(),
 	},
-	'thumb-pressed/second-pointer': {
+	'thumb-pressed/held-capture': {
 		type: 'thumb-pressed',
 		orientation: 'horizontal',
 		pointer: pointer({ pointerId: 2 }),
+		holdsCapture: true,
 		measurement: measurement(),
 	},
 	'thumb-moved': { type: 'thumb-moved', pointer: pointer(), measurement: measurement(), source: 'move' },
@@ -225,10 +241,12 @@ export const columns = {
 	},
 	'pointer-released': { type: 'pointer-released', pointerId: 1 },
 	'pointer-released/other': { type: 'pointer-released', pointerId: 2 },
+	'pointer-cancelled': { type: 'pointer-cancelled', pointerId: 1 },
+	'pointer-cancelled/other': { type: 'pointer-cancelled', pointerId: 2 },
 	'scrollbar-wheeled': {
 		type: 'scrollbar-wheeled',
 		orientation: 'vertical',
-		delta: 50,
+		delta: brnPx(50),
 		ctrlKey: false,
 		measurement: measurement(),
 		source: 'wheel',
@@ -236,7 +254,7 @@ export const columns = {
 	'scrollbar-wheeled/edge': {
 		type: 'scrollbar-wheeled',
 		orientation: 'vertical',
-		delta: -50,
+		delta: brnPx(-50),
 		ctrlKey: false,
 		measurement: measurement(),
 		source: 'wheel',
@@ -244,7 +262,7 @@ export const columns = {
 	'scrollbar-wheeled/zoom': {
 		type: 'scrollbar-wheeled',
 		orientation: 'vertical',
-		delta: 50,
+		delta: brnPx(50),
 		ctrlKey: true,
 		measurement: measurement(),
 		source: 'wheel',
@@ -252,7 +270,7 @@ export const columns = {
 	'scrollbar-wheeled/zero': {
 		type: 'scrollbar-wheeled',
 		orientation: 'vertical',
-		delta: 0,
+		delta: brnPx(0),
 		ctrlKey: false,
 		measurement: measurement(),
 		source: 'wheel',
@@ -260,6 +278,9 @@ export const columns = {
 	'scrollbar-mouse-pressed': { type: 'scrollbar-mouse-pressed', source: 'mousedown' },
 	'wait-ended/scrolling': { type: 'wait-ended', wait: { kind: 'scrolling', orientation: 'vertical', timer: 3 } },
 	'wait-ended/scroll-end': { type: 'wait-ended', wait: { kind: 'scroll-end', timer: 2 } },
+	'wait-ended/animations-delay': { type: 'wait-ended', wait: { kind: 'animations-delay', viewport: 'v' } },
+	'wait-ended/animations': { type: 'wait-ended', wait: { kind: 'animations', viewport: 'v' } },
+	'wait-ended/animations-stale': { type: 'wait-ended', wait: { kind: 'animations', viewport: 'w' } },
 	'wait-ended/stale': { type: 'wait-ended', wait: { kind: 'scrolling', orientation: 'vertical', timer: 99 } },
 	destroyed: { type: 'destroyed' },
 } satisfies Record<string, TestEvent>;
@@ -270,8 +291,13 @@ export function rowOf(state: TestState): string {
 	if (state.kind === 'destroyed') return 'destroyed';
 	const layout = state.layout === 'measured' ? '/measured' : '';
 	const user = state.source.kind === 'user' ? '+user' : '';
+	const touch = state.pointer === 'touch' ? '^touch' : '';
 	const snap = state.snap.kind === 'suspended' ? '~snap' : '';
-	return `${state.kind}${layout}${user}${snap}`;
+	const scrolling =
+		state.activity.horizontal.kind === 'scrolling' || state.activity.vertical.kind === 'scrolling' ? '*scrolling' : '';
+	const pending = state.scrollEnd.kind === 'pending' ? '@pending' : '';
+	const awaiting = state.kind === 'dragging' && state.startScroll.kind === 'awaiting-report' ? '?awaiting' : '';
+	return `${state.kind}${layout}${user}${touch}${snap}${scrolling}${pending}${awaiting}`;
 }
 
 function changes(before: TestState, after: TestState): Record<string, unknown> {
