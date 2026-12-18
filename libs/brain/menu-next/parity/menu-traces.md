@@ -1260,14 +1260,14 @@ A family (`describe.for`, `it.each`) is one line.
 
 ## MenuPopupEnterTransition.test.tsx
 
-1. `menu-445` **plays the enter transition for a submenu that is open when its parent opens** (browser; gap)
-   Missing: a menu with CSS transitions or animations; the engine side is the popover's.
+1. `menu-445` **plays the enter transition for a submenu that is open when its parent opens** (browser; covered)
+   brn-menu-initial-open.spec.ts: "plays the enter transition for a submenu that is open when its parent opens". The overlay tree no longer reports focus that lands on an ancestor's popup or trigger as a focus-out (Base UI's FloatingFocusManager ancestor check), and the submenu's popover opens with `parts-settled-entering` while its parent enters.
 2. `menu-446` **plays the enter transition for a controlled-open submenu when its parent opens** (browser; covered)
    brn-menu-transition-enter.spec.ts: "plays the enter transition for a controlled-open submenu when its parent opens".
-3. `menu-447` **does not play the enter transition for a menu that is open on the first render** (browser; gap)
-   Missing: a menu with CSS transitions or animations; the engine side is the popover's.
-4. `menu-448` **does not play the enter transition for a submenu inside a menu that is open on the first render** (browser; gap)
-   Missing: a menu with CSS transitions or animations; the engine side is the popover's.
+3. `menu-447` **does not play the enter transition for a menu that is open on the first render** (browser; covered)
+   brn-menu-initial-open.spec.ts: "does not play the enter transition for a menu that is open on the first render". A defaultOpen popover opens on `parts-settled` without entering, as Base UI's `useTransitionStatus` starts with `mounted = open`.
+4. `menu-448` **does not play the enter transition for a submenu inside a menu that is open on the first render** (browser; covered)
+   brn-menu-initial-open.spec.ts: "does not play the enter transition for a submenu inside a menu that is open on the first render".
 5. `menu-449` **does not play the enter transition for a submenu when the parent popup is kept mounted** (browser; gap)
    Missing: a menu with CSS transitions or animations; the engine side is the popover's.
 6. `menu-450` **plays the enter transition for a submenu opened by the user** (browser; covered)
