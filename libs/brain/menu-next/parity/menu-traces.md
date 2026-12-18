@@ -369,8 +369,8 @@ A family (`describe.for`, `it.each`) is one line.
      brn-menu-root-b-requests.spec.ts: "drops a request made after the menu was removed".
 120. `menu-120` **reports the committed active trigger for a close that carries no trigger** (browser; covered)
      brn-menu-root-b-requests.spec.ts: "reports the trigger that opened the menu for a close that names no trigger".
-121. `menu-121` **resets allowMouseEnter once the menu unmounts after closing** (browser; gap)
-     Missing: no menu test for this yet.
+121. `menu-121` **resets allowMouseEnter once the menu unmounts after closing** (react-only: MenuRoot.test.tsx:4792, sets and reads a store field)
+     Two readers agree: the test sets `allowMouseEnter` with `store.set` and reads the field after unmount; it asserts no DOM, focus or event. The menu has no such flag (`brnPointerMoved` runs on each pointer event). What the flag does for a user, a delayed submenu trigger that waits for pointer movement, belongs to the hover traces.
 122. `menu-122` **marks a close without a reason as a dismissal** (browser; gap)
      Missing: no menu test for this yet.
 123. `menu-123` **commits a hover open after the hover event has been dispatched** (browser; gap)
@@ -1216,8 +1216,8 @@ A family (`describe.for`, `it.each`) is one line.
 
 ## MenuPopup.test.tsx
 
-1. `menu-430` **throws when rendered outside Menu.Positioner** (browser; gap)
-   Missing: no menu test for this yet.
+1. `menu-430` **throws when rendered outside Menu.Positioner** (browser; covered)
+   brn-menu-transition-popup.spec.ts: "throws when rendered outside its portal".
 2. `menu-431` **uses an aria-label instead of the trigger label** (browser; covered)
    popup: "uses an aria-label instead of the trigger label".
    A static `aria-label` on `brnMenuPopup` drops the trigger label. Not covered: a bound `[attr.aria-label]`;
@@ -1234,8 +1234,8 @@ A family (`describe.for`, `it.each`) is one line.
    popup: "moves focus into the items when the boundary item is already highlighted".
 7. `menu-436` **moves focus into the items when the last item is already highlighted** (browser; covered)
    popup: "moves focus into the items when the last item is already highlighted".
-8. `menu-437` **does not move focus behind a modal dialog to $name when an item hides the menu trigger** (browser; gap)
-   Missing: no menu test for this yet.
+8. `menu-437` **does not move focus behind a modal dialog to $name when an item hides the menu trigger** (browser; covered)
+   brn-menu-transition-popup.spec.ts: "does not move focus behind a modal dialog to its trigger (live region %s) when an item hides the menu trigger".
 9. `menu-438` **keeps focus on an input that autofocuses when the trigger is hidden as the menu closes** (browser; covered)
    popup: "keeps focus on an input that autofocuses when the trigger is hidden as the menu closes".
 
@@ -1262,30 +1262,30 @@ A family (`describe.for`, `it.each`) is one line.
 
 1. `menu-445` **plays the enter transition for a submenu that is open when its parent opens** (browser; gap)
    Missing: a menu with CSS transitions or animations; the engine side is the popover's.
-2. `menu-446` **plays the enter transition for a controlled-open submenu when its parent opens** (browser; gap)
-   Missing: a menu with CSS transitions or animations; the engine side is the popover's.
+2. `menu-446` **plays the enter transition for a controlled-open submenu when its parent opens** (browser; covered)
+   brn-menu-transition-enter.spec.ts: "plays the enter transition for a controlled-open submenu when its parent opens".
 3. `menu-447` **does not play the enter transition for a menu that is open on the first render** (browser; gap)
    Missing: a menu with CSS transitions or animations; the engine side is the popover's.
 4. `menu-448` **does not play the enter transition for a submenu inside a menu that is open on the first render** (browser; gap)
    Missing: a menu with CSS transitions or animations; the engine side is the popover's.
 5. `menu-449` **does not play the enter transition for a submenu when the parent popup is kept mounted** (browser; gap)
    Missing: a menu with CSS transitions or animations; the engine side is the popover's.
-6. `menu-450` **plays the enter transition for a submenu opened by the user** (browser; gap)
-   Missing: a menu with CSS transitions or animations; the engine side is the popover's.
+6. `menu-450` **plays the enter transition for a submenu opened by the user** (browser; covered)
+   brn-menu-transition-enter.spec.ts: "plays the enter transition for a submenu opened by the user".
 7. `menu-451` **plays the enter transition for a submenu whose parent opened instantly** (browser; gap)
    Missing: a menu with CSS transitions or animations; the engine side is the popover's.
 8. `menu-452` **marks an initially open submenu as instant when its parent opened instantly** (browser; gap)
    Missing: a menu with CSS transitions or animations; the engine side is the popover's.
 9. `menu-453` **marks a submenu that mounts with `open` set as instant when its parent opened instantly** (browser; gap)
    Missing: a menu with CSS transitions or animations; the engine side is the popover's.
-10. `menu-454` **clears the inherited instant type after the initial open** (browser; gap)
-    Missing: a menu with CSS transitions or animations; the engine side is the popover's.
-11. `menu-455` **clears the inherited instant type when a controlled close interrupts the entry** (browser; gap)
-    Missing: a menu with CSS transitions or animations; the engine side is the popover's.
+10. `menu-454` **clears the inherited instant type after the initial open** (browser; covered)
+    brn-menu-transition-enter.spec.ts: "clears the inherited instant type after the initial open". The submenu does not inherit the instant type yet (`menu-453`, open), so today this guards only against a stale `data-instant` on reopen.
+11. `menu-455` **clears the inherited instant type when a controlled close interrupts the entry** (browser; covered)
+    brn-menu-transition-enter.spec.ts: "clears the inherited instant type when a controlled close interrupts the entry".
 12. `menu-456` **clears the inherited instant type when the popup is not initially rendered** (browser; gap)
     Missing: a menu with CSS transitions or animations; the engine side is the popover's.
-13. `menu-457` **does not mark a closed submenu as instant when it is later opened programmatically** (browser; gap)
-    Missing: a menu with CSS transitions or animations; the engine side is the popover's.
+13. `menu-457` **does not mark a closed submenu as instant when it is later opened programmatically** (browser; covered)
+    brn-menu-transition-enter.spec.ts: "does not mark a closed submenu as instant when it is later opened programmatically".
 
 ## MenuPopupTransitionState.test.tsx
 
@@ -1303,17 +1303,17 @@ A family (`describe.for`, `it.each`) is one line.
 
 ## MenuPositioner.test.tsx
 
-1. `menu-461` **throws when rendered outside Menu.Portal** (browser; gap)
-   Missing: no menu test for this yet.
+1. `menu-461` **throws when rendered outside Menu.Portal** (browser; covered)
+   brn-menu-position-outlet.spec.ts: "throws when rendered outside Menu.Portal".
 2. `menu-462` **enables lazy flipping for a filter menu** (browser; gap)
    Missing: no menu test for this yet.
 
 ### collision avoidance
 
-3. `menu-463` **uses the dropdown default for a context menu** (browser; gap)
-   Missing: no menu test for this yet.
-4. `menu-464` **uses the dropdown default for a menubar menu** (browser; gap)
-   Missing: no menu test for this yet.
+3. `menu-463` **uses the dropdown default for a context menu** (browser; covered)
+   brn-menu-position-collision.spec.ts: "uses the dropdown default for a context menu".
+4. `menu-464` **uses the dropdown default for a menubar menu** (browser; covered)
+   brn-menu-position-collision.spec.ts: "uses the dropdown default for a menubar menu".
 5. `menu-465` **uses the popup default for a submenu** (browser; covered)
    submenu collision: "uses the popup default for a submenu".
    Base UI spies on its positioning hook; the menu test checks the effect: a submenu too wide for both
@@ -1323,8 +1323,8 @@ A family (`describe.for`, `it.each`) is one line.
    `sideCollision`, `alignCollision` and `fallbackAxisSide` are inputs of `brnMenu` and `brnSubmenu`:
    Base UI's `collisionAvoidance` object, split as in the popover.
 
-7. `menu-467` **leaves lazy flipping off for a plain menu** (browser; gap)
-   Missing: no menu test for this yet.
+7. `menu-467` **leaves lazy flipping off for a plain menu** (browser; covered)
+   brn-menu-position-collision.spec.ts: "leaves lazy flipping off for a plain menu".
 
 ### layout viewport
 
@@ -1332,8 +1332,8 @@ A family (`describe.for`, `it.each`) is one line.
    Missing: no menu test for this yet.
 9. `menu-469` **disables cross-axis shifting when side collision avoidance is flip** (browser; gap)
    Missing: no menu test for this yet.
-10. `menu-470` **preserves explicit context-menu placement and offsets** (browser; gap)
-    Missing: no menu test for this yet.
+10. `menu-470` **preserves explicit context-menu placement and offsets** (browser; covered)
+    brn-menu-position-collision.spec.ts: "preserves explicit context-menu placement and offsets".
 11. `menu-471` **uses the visual viewport for a context menu submenu** (browser; gap)
     Missing: no menu test for this yet.
 
@@ -1364,8 +1364,8 @@ A family (`describe.for`, `it.each`) is one line.
 
 ### Menubar parent
 
-21. `menu-481` **uses bottom as the default side when the menubar is horizontal** (browser; gap)
-    Missing: no menu test for this yet.
+21. `menu-481` **uses bottom as the default side when the menubar is horizontal** (browser; covered)
+    brn-menu-position-collision.spec.ts: "uses bottom as the default side when the menubar is horizontal".
 22. `menu-482` **uses inline-end as the default side when the menubar is vertical** (browser; shared menubar:mb-38)
     The menu of a vertical menubar asks the engine for `inline-end`, as Base UI's `MenuPositioner` does, and reports `data-side="inline-end"`; submenus default to it too. menubar: "opens a menu of a vertical $dir bar with $openKey, beside its trigger, and closes it with the opposite key" checks the side and that the menu is on the right in LTR and on the left in RTL.
 
@@ -1594,8 +1594,8 @@ A family (`describe.for`, `it.each`) is one line.
 
 ### preventBaseUIHandler
 
-16. `menu-557` **prevents opening the menu with a mouse when `preventBaseUIHandler` is called in onMouseDown** (browser; gap)
-    Missing: no menu test for this yet.
+16. `menu-557` **prevents opening the menu with a mouse when `preventBaseUIHandler` is called in onMouseDown** (browser; covered)
+    brn-menu-open-reason.spec.ts: "does not open from a mouse click when the open is refused".
 17. `menu-558` **prevents opening the menu with keyboard when `preventBaseUIHandler` is called in onClick** (browser; covered)
     brn-menu-trigger-state.spec.ts: "does not open from the keyboard when a click handler refuses the open".
 
@@ -2123,8 +2123,8 @@ Called from MenuFilterRoot.test.tsx.
    brain: "gives items, groups and separators their roles".
 3. `ngmenu-56` **exposes aria-haspopup and reflects aria-expanded on the trigger** (browser; covered)
    brain: "marks the trigger as a menu button and points it at the open menu".
-4. `ngmenu-57` **traps focus in the menu per WAI-ARIA** (browser; gap)
-   Missing: no menu test for this yet.
+4. `ngmenu-57` **traps focus in the menu per WAI-ARIA** (browser; not applicable)
+   Not applicable: on 2026-12-18 the person confirmed that the ruling for `ngmenu-186` and `ngmenu-187` covers this case: menu-next does not build ng-primitives' `data-focus-trap` marker attribute. The menu has no focus trap: brn-menu.spec.ts: "closes on Tab and moves focus to the element after the trigger".
 5. `ngmenu-58` **closes the menu when an item is selected** (browser; covered)
    brain: "runs the click handler, closes and returns focus to the trigger on a click".
 6. `ngmenu-59` **closes the menu on Escape** (browser; covered)
@@ -2166,22 +2166,22 @@ Called from MenuFilterRoot.test.tsx.
 
 ## menu-hover-bridge-sibling-triggers.test.ts
 
-1. `ngmenu-71` **does not open a sibling submenu-trigger while the pointer transits validly toward the open submenu** (browser; gap)
-   Missing: no menu test for this yet. The root opens on a click; the corridor is the submenu's.
+1. `ngmenu-71` **does not open a sibling submenu-trigger while the pointer transits validly toward the open submenu** (browser; covered)
+   brn-menu-bridge-siblings.spec.ts: "does not open a sibling submenu trigger while the pointer transits toward the open submenu".
 2. `ngmenu-72` **leaves the crossed sibling row itself inert while the corridor is active (real elementFromPoint hit-test)** (browser; gap)
    Missing: the root opens on a click. ng-primitives makes the crossed row inert; spartan holds a safe polygon, so this checks the row against `elementFromPoint`.
-3. `ngmenu-73` **does not open a sibling submenu when one fast sample jumps straight onto it** (browser; gap)
-   Missing: no menu test for this yet. The root opens on a click; the corridor is the submenu's.
-4. `ngmenu-74` **still opens the submenu the pointer actually landed on once the corridor ends** (browser; gap)
-   Missing: no menu test for this yet. The root opens on a click; the corridor is the submenu's.
+3. `ngmenu-73` **does not open a sibling submenu when one fast sample jumps straight onto it** (browser; covered)
+   brn-menu-bridge-siblings.spec.ts: "does not open a sibling submenu when one fast sample jumps straight onto it".
+4. `ngmenu-74` **still opens the submenu the pointer actually landed on once the corridor ends** (browser; covered)
+   brn-menu-bridge-siblings.spec.ts: "still opens the submenu the pointer landed on once the corridor ends".
 5. `ngmenu-75` **opens the sibling submenu-trigger normally once the corridor is abandoned** (browser; gap)
    Missing: no menu test for this yet. The root opens on a click; the corridor is the submenu's.
-6. `ngmenu-76` **keeps the open submenu trigger hit-testable inside the suppressed parent menu** (browser; gap)
-   Missing: the root opens on a click. ng-primitives makes the crossed row inert; spartan holds a safe polygon, so this checks the row against `elementFromPoint`.
-7. `ngmenu-77` **lets a press reach the exempted submenu trigger, which sits inside the inert panel** (browser; gap)
-   Missing: the root opens on a click. ng-primitives makes the crossed row inert; spartan holds a safe polygon, so this checks the row against `elementFromPoint`.
-8. `ngmenu-78` **does not suppress the open submenu panel itself, only the sibling row** (browser; gap)
-   Missing: the root opens on a click. ng-primitives makes the crossed row inert; spartan holds a safe polygon, so this checks the row against `elementFromPoint`.
+6. `ngmenu-76` **keeps the open submenu trigger hit-testable inside the suppressed parent menu** (browser; covered)
+   brn-menu-bridge-siblings.spec.ts: "keeps the open submenu trigger hit-testable inside the parent menu".
+7. `ngmenu-77` **lets a press reach the exempted submenu trigger, which sits inside the inert panel** (browser; covered)
+   brn-menu-bridge-siblings.spec.ts: "lets a press reach the open submenu trigger after the pointer left it".
+8. `ngmenu-78` **does not suppress the open submenu panel itself, only the sibling row** (browser; covered)
+   brn-menu-bridge-siblings.spec.ts: "keeps the open submenu itself usable while the sibling row is passed".
 
 ## menu-hover-bridge.test.ts
 
@@ -2205,12 +2205,12 @@ Called from MenuFilterRoot.test.tsx.
    Missing: no menu test for this yet. The root opens on a click; the corridor is the submenu's.
 10. `ngmenu-88` **closes the menu when the pointer reverses away while still inside the corridor** (browser; missing feature)
     No hover opening on the root menu trigger yet.
-11. `ngmenu-89` **closes the submenu once the pointer settles over a sibling row** (browser; gap)
-    Missing: no menu test for this yet. The root opens on a click; the corridor is the submenu's.
+11. `ngmenu-89` **closes the submenu once the pointer settles over a sibling row** (browser; covered)
+    brn-menu-bridge-corridor.spec.ts: "closes the submenu once the pointer settles over a sibling row".
 12. `ngmenu-90` **keeps the submenu open while the pointer crosses the sibling rows toward the panel** (browser; covered)
     submenu: "keeps the submenu open while the pointer crosses a sibling item on its way to the submenu".
-13. `ngmenu-91` **keeps the submenu open while the pointer rests on the padding beside a row** (browser; gap)
-    Missing: no menu test for this yet. The root opens on a click; the corridor is the submenu's.
+13. `ngmenu-91` **keeps the submenu open while the pointer rests on the padding beside a row** (browser; covered)
+    brn-menu-bridge-corridor.spec.ts: "keeps the submenu open while the pointer rests on the padding beside a row".
 14. `ngmenu-92` **closes once the pointer parks on the panel well clear of its rows** (browser; gap)
     Missing: no menu test for this yet. The root opens on a click; the corridor is the submenu's.
 
@@ -2430,18 +2430,18 @@ Called from MenuFilterRoot.test.tsx.
 
 ## menu-positioning.test.ts
 
-1. `ngmenu-180` **should position the [ngpMenu] element for template-based menus** (browser; gap)
-   Missing: no menu test for this yet.
-2. `ngmenu-181` **should position the host element for hostDirective-based menus** (browser; gap)
-   Missing: no menu test for this yet.
-3. `ngmenu-182` **should position the inner [ngpMenu] element for wrapped component menus** (browser; gap)
-   Missing: no menu test for this yet.
-4. `ngmenu-183` **should position the inner [ngpMenu] element when a component class is passed directly** (browser; gap)
-   Missing: no menu test for this yet.
-5. `ngmenu-184` **should set data-placement on the [ngpMenu] element for wrapped menus** (browser; gap)
-   Missing: no menu test for this yet.
-6. `ngmenu-185` **should update transform origin from the flipped placement** (browser; gap)
-   Missing: no menu test for this yet.
+1. `ngmenu-180` **should position the [ngpMenu] element for template-based menus** (browser; covered)
+   brn-menu-position-outlet.spec.ts: "should position the [ngpMenu] element for template-based menus".
+2. `ngmenu-181` **should position the host element for hostDirective-based menus** (browser; covered)
+   brn-menu-position-outlet.spec.ts: "should position the host element for hostDirective-based menus".
+3. `ngmenu-182` **should position the inner [ngpMenu] element for wrapped component menus** (browser; covered)
+   brn-menu-position-outlet.spec.ts: "should position the inner [ngpMenu] element for wrapped component menus".
+4. `ngmenu-183` **should position the inner [ngpMenu] element when a component class is passed directly** (browser; covered)
+   brn-menu-position-outlet.spec.ts: "should position the inner [ngpMenu] element when a component class is passed directly".
+5. `ngmenu-184` **should set data-placement on the [ngpMenu] element for wrapped menus** (browser; covered)
+   brn-menu-position-outlet.spec.ts: "should set data-placement on the [ngpMenu] element for wrapped menus".
+6. `ngmenu-185` **should update transform origin from the flipped placement** (browser; covered)
+   brn-menu-position-outlet.spec.ts: "should update transform origin from the flipped placement".
 
 ## menu-primitive.test.ts
 
@@ -2581,19 +2581,19 @@ Called from MenuFilterRoot.test.tsx.
 
 ### config provided on the trigger element
 
-1. `ngmenu-225` **applies the configured placement** (browser; gap)
-   Missing: no menu test for this yet.
-2. `ngmenu-226` **closes the menu when a scrollable ancestor scrolls** (browser; gap)
-   Missing: no menu test for this yet.
-3. `ngmenu-227` **stays open when a scroll event fires inside the menu content** (browser; gap)
-   Missing: no menu test for this yet.
+1. `ngmenu-225` **applies the configured placement** (browser; covered)
+   brn-menu-options-trigger.spec.ts: "applies the configured placement".
+2. `ngmenu-226` **closes the menu when a scrollable ancestor scrolls** (browser; covered)
+   brn-menu-options-trigger.spec.ts: "closes the menu when a scrollable ancestor scrolls".
+3. `ngmenu-227` **stays open when a scroll event fires inside the menu content** (browser; covered)
+   brn-menu-options-trigger.spec.ts: "stays open when a scroll event fires inside the menu content".
 
 ### offset
 
-4. `ngmenu-228` **applies an object offset on both the main and cross axis** (browser; gap)
-   Missing: no menu test for this yet.
-5. `ngmenu-229` **applies a numeric submenu offset along the main axis** (browser; gap)
-   Missing: no menu test for this yet.
+4. `ngmenu-228` **applies an object offset on both the main and cross axis** (browser; covered)
+   brn-menu-options-trigger.spec.ts: "applies an offset on both the main and cross axis".
+5. `ngmenu-229` **applies a numeric submenu offset along the main axis** (browser; covered)
+   brn-menu-options-trigger.spec.ts: "applies a numeric submenu offset along the main axis".
 
 ### open triggers
 
@@ -2601,10 +2601,10 @@ Called from MenuFilterRoot.test.tsx.
    Missing: no menu test for this yet.
 7. `ngmenu-231` **does not open on click when only hover is enabled** (browser; gap)
    Missing: no menu test for this yet.
-8. `ngmenu-232` **opens on Down Arrow when the arrowkey trigger is enabled and focuses the first item** (browser; gap)
-   Missing: no menu test for this yet.
-9. `ngmenu-233` **toggles on Enter when the enter trigger is enabled** (browser; gap)
-   Missing: no menu test for this yet.
+8. `ngmenu-232` **opens on Down Arrow when the arrowkey trigger is enabled and focuses the first item** (browser; covered)
+   brn-menu-options-trigger.spec.ts: "opens on Down Arrow and focuses the first item, but not on Left Arrow".
+9. `ngmenu-233` **toggles on Enter when the enter trigger is enabled** (browser; covered)
+   brn-menu-options-trigger.spec.ts: "toggles on Enter".
 
 ## menu-trigger-programmatic.test.ts
 
@@ -2616,14 +2616,14 @@ Called from MenuFilterRoot.test.tsx.
    Missing: no menu test for this yet.
 4. `ngmenu-237` **reflects context updated while the menu is open** (browser; gap)
    Missing: no menu test for this yet.
-5. `ngmenu-238` **closes when content calls hide() on the injected trigger state** (browser; gap)
-   Missing: no menu test for this yet.
+5. `ngmenu-238` **closes when content calls hide() on the injected trigger state** (browser; covered)
+   brn-menu-options-programmatic.spec.ts: "closes when content calls close() on the injected menu".
 6. `ngmenu-239` **ignores clicks when no open triggers are enabled but still opens through show()** (browser; gap)
    Missing: no menu test for this yet.
 7. `ngmenu-240` **opens content supplied through setMenu()** (browser; gap)
    Missing: no menu test for this yet.
-8. `ngmenu-241` **exposes the flipped placement to content that injects the overlay** (browser; gap)
-   Missing: no menu test for this yet.
+8. `ngmenu-241` **exposes the flipped placement to content that injects the overlay** (browser; covered)
+   brn-menu-options-programmatic.spec.ts: "exposes the flipped placement to content that injects the menu".
 
 ## menu-trigger.test.ts
 
@@ -2716,53 +2716,53 @@ Called from MenuFilterRoot.test.tsx.
 
 ### NgpSubmenuTrigger viewport awareness › flip configuration
 
-2. `ngmenu-275` **should pass flip=true to the submenu overlay when flip is enabled by default** (browser; gap)
-   Missing: no menu test for this yet.
-3. `ngmenu-276` **should pass flip=false to the submenu overlay when flip is disabled** (browser; gap)
-   Missing: no menu test for this yet.
+2. `ngmenu-275` **should pass flip=true to the submenu overlay when flip is enabled by default** (browser; covered)
+   brn-menu-position-submenu.spec.ts: "should flip submenu placement before shift when positioned near viewport edge".
+3. `ngmenu-276` **should pass flip=false to the submenu overlay when flip is disabled** (browser; covered)
+   brn-menu-position-submenu.spec.ts: "should not flip when flip is disabled even near viewport edge".
 
 ### NgpSubmenuTrigger viewport awareness › viewport-aware flip behavior
 
-4. `ngmenu-277` **should flip submenu placement before shift when positioned near viewport edge** (browser; gap)
-   Missing: no menu test for this yet.
-5. `ngmenu-278` **should not flip when flip is disabled even near viewport edge** (browser; gap)
-   Missing: no menu test for this yet.
+4. `ngmenu-277` **should flip submenu placement before shift when positioned near viewport edge** (browser; covered)
+   brn-menu-position-submenu.spec.ts: "should flip submenu placement before shift when positioned near viewport edge".
+5. `ngmenu-278` **should not flip when flip is disabled even near viewport edge** (browser; covered)
+   brn-menu-position-submenu.spec.ts: "should not flip when flip is disabled even near viewport edge".
 
 ### NgpSubmenuTrigger viewport awareness › custom placement
 
-6. `ngmenu-279` **should use left-start placement when specified** (browser; gap)
-   Missing: no menu test for this yet.
-7. `ngmenu-280` **should apply custom placement when specified** (browser; gap)
-   Missing: no menu test for this yet.
+6. `ngmenu-279` **should use left-start placement when specified** (browser; covered)
+   brn-menu-position-submenu.spec.ts: "should use left-start placement when specified".
+7. `ngmenu-280` **should apply custom placement when specified** (browser; covered)
+   brn-menu-position-submenu.spec.ts: "should apply custom placement when specified".
 
 ### NgpSubmenuTrigger viewport awareness › container
 
-8. `ngmenu-281` **should attach the submenu to a custom container when provided via the input (fixes #792)** (browser; missing feature)
-   The portal always renders into the body.
+8. `ngmenu-281` **should attach the submenu to a custom container when provided via the input (fixes #792)** (browser; covered)
+   brn-menu-position-submenu.spec.ts: "should attach the submenu to a custom container when provided via the input (fixes #792)".
 9. `ngmenu-282` **should expose container on the injected state so it can be set programmatically (fixes #792)** (browser; missing feature)
    The portal always renders into the body.
-10. `ngmenu-283` **should render submenu into updated container when [ngpSubmenuTriggerContainer] changes between opens** (browser; missing feature)
-    The portal always renders into the body.
+10. `ngmenu-283` **should render submenu into updated container when [ngpSubmenuTriggerContainer] changes between opens** (browser; covered)
+    brn-menu-position-submenu.spec.ts: "should render submenu into updated container when [ngpSubmenuTriggerContainer] changes between opens".
 
 ### NgpSubmenuTrigger dynamic content
 
-11. `ngmenu-284` **should swap the open submenu when the reference changes** (browser; gap)
-    Missing: no menu test for this yet.
+11. `ngmenu-284` **should swap the open submenu when the reference changes** (browser; covered)
+    brn-menu-position-submenu.spec.ts: "should swap the open submenu when the reference changes".
 
 ### NgpSubmenuTrigger click activation
 
-12. `ngmenu-285` **should keep a hover-opened submenu open when its trigger is clicked with a mouse** (browser; gap)
-    Missing: no menu test for this yet.
-13. `ngmenu-286` **should open the submenu on a mouse click and keep it open on a second click** (browser; gap)
-    Missing: no menu test for this yet.
-14. `ngmenu-287` **should open the submenu on a touch tap and close it on a second tap** (browser; gap)
-    Missing: no menu test for this yet.
+12. `ngmenu-285` **should keep a hover-opened submenu open when its trigger is clicked with a mouse** (browser; covered)
+    brn-menu-position-click.spec.ts: "should keep a hover-opened submenu open when its trigger is clicked with a mouse".
+13. `ngmenu-286` **should open the submenu on a mouse click and keep it open on a second click** (browser; covered)
+    brn-menu-position-click.spec.ts: "should open the submenu on a mouse click and keep it open on a second click".
+14. `ngmenu-287` **should open the submenu on a touch tap and close it on a second tap** (browser; covered)
+    brn-menu-position-click.spec.ts: "should open the submenu on a touch tap and close it on a second tap".
 15. `ngmenu-288` **should toggle on a click without a pointerdown after a mouse press that %s** (browser; gap)
     Missing: no menu test for this yet.
 16. `ngmenu-289` **should toggle on a click after a secondary-button press** (browser; gap)
     Missing: no menu test for this yet.
-17. `ngmenu-290` **should still toggle the submenu on keyboard activation** (browser; gap)
-    Missing: no menu test for this yet.
+17. `ngmenu-290` **should still toggle the submenu on keyboard activation** (browser; covered)
+    brn-menu-position-click.spec.ts: "should still toggle the submenu on keyboard activation".
 
 ### NgpSubmenuTrigger focus after a click on a hover-opened submenu, %s listening first
 
@@ -2772,8 +2772,8 @@ Called from MenuFilterRoot.test.tsx.
     Missing: no menu test for this yet.
 20. `ngmenu-293` **should move focus into the open submenu on ArrowRight** (browser; covered)
     submenu: "moves focus into a submenu the pointer opened with ArrowRight".
-21. `ngmenu-294` **should move focus into the open submenu on ArrowLeft in RTL** (browser; gap)
-    Missing: no menu test for this yet.
+21. `ngmenu-294` **should move focus into the open submenu on ArrowLeft in RTL** (browser; covered)
+    brn-menu-position-click.spec.ts: "should move focus into the open submenu on ArrowLeft in RTL".
 
 ## MenuRoot.test.tsx
 
@@ -2794,8 +2794,8 @@ Called from MenuFilterRoot.test.tsx.
    Missing: the popover keeps the reason of the click that opened the menu when a hover open follows (`api.reason()`); no menu test yet.
 2. `menu-741` **clears the event when the menu closes** (browser; gap)
    Missing: the popover clears the open reason when the menu closes; no menu test yet.
-3. `menu-742` **records the event of the latest open change** (browser; gap)
-   Missing: the popover reports the reason of the latest open change; no menu test yet.
+3. `menu-742` **records the event of the latest open change** (react-only: MenuStore.test.ts:51, internal store field)
+   Two readers agree: `lastOpenChangeEvent` is a store field nothing public reports; `api.reason()` keeps the reason of the open, which is `menu-740`. Its one upstream use, the outside press of a context menu, belongs to a context-menu trace.
 4. `menu-748` **places a submenu in its parent menu's tree and follows that tree** (browser; covered)
    brn-submenu-trigger-tree.spec.ts: "counts a press inside the submenu as inside the popover and the menu, and an outside press closes all three".
 5. `menu-744` **moves the same node to the active trigger's location and back when the trigger is gone** (browser; missing feature)
@@ -2822,10 +2822,10 @@ Called from MenuFilterRoot.test.tsx.
 
 ### Moved from Not applicable
 
-1. `menu-755` **returns the same events for the same popup tree** (browser; gap)
-   Missing: the menus of one popover tree should share one channel for their tree events; no test yet.
-2. `menu-756` **keeps the events of different popup trees apart** (browser; gap)
-   Missing: the events of two separate menu trees should stay apart; no test yet.
+1. `menu-755` **returns the same events for the same popup tree** (react-only: menuTreeEvents.test.ts:6, internal emitter)
+   Two readers agree: the test reads the event bus Base UI keeps per tree in a `WeakMap`; a consumer cannot reach it.
+2. `menu-756` **keeps the events of different popup trees apart** (react-only: menuTreeEvents.test.ts:16, internal emitter)
+   Two readers agree: the same internal emitter as `menu-755`. What a user sees, a press on an item of one menu leaves a separate open menu open, belongs to a trace of its own.
 
 ## MenuFilterRoot.react17.test.tsx
 
@@ -2833,6 +2833,98 @@ Called from MenuFilterRoot.test.tsx.
 
 1. `menu-726` **omits partial ids during SSR and wires relationships after hydration** (browser; gap)
    Missing: with Angular SSR, the menu ids and the relations between its parts should be wired after hydration; no test yet.
+
+## FilterDropdownRoot.test.tsx
+
+### <FilterDropdown.Root />
+
+1. `menu-760` **renders the expected markup and ARIA relationships** (browser; missing feature)
+   No filterable menu: no popup labelled by its trigger with a search input (`inputmode="search"`, no autocomplete or spellcheck) that controls the list.
+2. `menu-761` **keeps focus on the input when the list or popup background is clicked** (browser; missing feature)
+   No filterable menu: no filter input to keep focus on when the list or popup background is pressed.
+3. `menu-762` **focuses the input when the pointer enters or the popup itself receives focus** (browser; missing feature)
+   No filterable menu: no filter input to move focus to when the pointer enters the popup or the popup is focused.
+4. `menu-763` **does not focus a parent input when the pointer enters a portalled nested popup** (browser; missing feature)
+   No filterable menu: no parent filter input whose focus a portalled nested popup must leave alone.
+5. `menu-764` **does not focus a parent input when the pointer enters an inline nested popup** (browser; missing feature)
+   No filterable menu: no parent filter input whose focus an inline nested popup must leave alone.
+6. `menu-765` **updates relationships when id props change** (browser; missing feature)
+   No filterable menu: no input whose `aria-controls` follows a changed list id.
+7. `menu-766` **releases id overrides when their props are removed** (browser; missing feature)
+   No filterable menu: no popup and list that fall back to generated ids, and the input's `aria-controls` with them.
+8. `menu-767` **keeps the live region in sync with a changing Empty message** (browser; missing feature)
+   No filterable menu: no Empty part whose message a `status` live region announces as the query changes.
+
+### <FilterDropdown.Root /> › prop: filter with null
+
+9. `menu-768` **clears a stale highlight when the item set changes** (browser; missing feature)
+   No filterable menu and no `filter={null}` for server-side results: no highlight to clear when the items change.
+10. `menu-769` **keeps autoHighlight seeding the first item** (browser; missing feature)
+    No filterable menu and no `filter={null}` for server-side results: no `autoHighlight` of the first new item.
+
+### <FilterDropdown.Root />
+
+11. `menu-770` **clears a stale highlight when items change with an empty query** (browser; missing feature)
+    No filterable menu: no highlight to clear when the items change while the query is empty.
+12. `menu-771` **resets keyboard modality on reopen without flashing on close** (browser; missing feature)
+    No filterable menu: no filter input whose `data-highlighted` resets on reopen and stays off while closing.
+
+## FilterDropdownClear.test.tsx
+
+### <FilterDropdown.Clear />
+
+1. `menu-772` **describeConformance in FilterDropdownClear.test.tsx** (browser; missing feature)
+   No filterable menu: no Clear part (`Menu.Clear`); upstream checks its ref type and render prop.
+2. `menu-773` **does not render when the filter value is empty** (browser; missing feature)
+   No filterable menu: no Clear part that is absent while the query is empty.
+3. `menu-774` **clears the filter value and focuses the input when clicked** (browser; missing feature)
+   No filterable menu: no Clear part that empties the query and focuses the input.
+4. `menu-775` **does nothing when disabled** (browser; missing feature)
+   No filterable menu: no Clear part with a `disabled` input.
+5. `menu-776` **ignores a click on a disabled non-native button** (browser; missing feature)
+   No filterable menu: no Clear part to render as a disabled non-button host.
+
+## FilterDropdownInput.webkit.test.tsx
+
+### FilterDropdownInput (WebKit)
+
+1. `menu-777` **$name: passes focus through the popup when an arrow key returns to the input** (browser; missing feature)
+   No filterable menu: no filter input that drops `aria-activedescendant` and refocuses via the popup for VoiceOver in WebKit.
+
+## getFilterKeyAction.test.ts
+
+### getFilterKeyAction
+
+1. `menu-778` **vertical: %s** (model)
+   No filterable menu: no pure function that maps a key in a vertical filter input to edit, navigate, enter the list or open a submenu.
+2. `menu-779` **vertical with a query (RTL: $rtl): $key with the caret at the $caret (submenu trigger: $submenu)** (model)
+   No filterable menu: no key mapping that opens a submenu only with the caret at the end of a query, in either direction.
+3. `menu-780` **horizontal: %s** (model)
+   No filterable menu: no key mapping for a horizontal filterable list.
+4. `menu-781` **vertical without caret info (select): %s** (model)
+   No filterable menu: no key mapping for a filter input without caret information (the filterable select's case).
+
+## internals/filter.test.ts
+
+### getFilter
+
+1. `menu-782` **caches different locales separately** (model; missing feature)
+   No filterable menu: no locale-aware filter (`getFilter`) cached per locale.
+2. `menu-783` **caches equivalent locale inputs** (model; missing feature)
+   No filterable menu: no locale-aware filter that shares one cache entry for a locale string and its `Intl.Locale`.
+3. `menu-784` **matches locale-aware substrings without accent sensitivity** (model)
+   No filterable menu: no accent-insensitive `contains` match ("Résumé" matches "resume").
+
+## internals/useItemRegistry.test.tsx
+
+### useItemRegistry
+
+1. `menu-785` **publishes one immutable snapshot for all registrations in a commit** (browser; missing feature)
+   No filterable menu: no item registry for the filter's items and groups that publishes one snapshot per render.
+2. `menu-786` **publishes every registration under StrictMode double effects** (browser; missing feature)
+   No filterable menu: no item registry for the filter; upstream checks it under React StrictMode.
+3. `menu-787` **publishes an empty snapshot once the last item unregisters** (browser; missing feature)
+   No filterable menu: no item registry for the filter that empties when the last item unregisters.
 
 ## Not applicable
 

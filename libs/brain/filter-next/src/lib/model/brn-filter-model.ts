@@ -1,0 +1,182 @@
+import type { BrnOrientation, BrnSequenceMove, BrnTextDirection } from '@spartan-ng/brain/core';
+
+export type BrnFilterGroupKey = string;
+export type BrnFilterValueChangeReason = 'input-change' | 'input-clear' | 'clear-press' | 'popup-close';
+export type BrnFilterHighlightReason = 'keyboard' | 'pointer' | 'none';
+export type BrnFilterModality = 'keyboard' | 'pointer';
+export type BrnFilterFocusSource = 'item' | 'elsewhere';
+export type BrnFilterKeyAction =
+	'edit' | 'navigate' | 'enter-list' | 'submenu' | 'activate' | 'block' | 'close' | 'ignore';
+
+export interface BrnFilterCollator {
+	compare(a: string, b: string): number;
+}
+
+export type BrnFilterTest = (text: string, query: string) => boolean;
+export type BrnFilterScore = (text: string, query: string, keywords: readonly string[]) => number;
+
+export type BrnFilterMatching =
+	| { readonly kind: 'off' }
+	| { readonly kind: 'test'; readonly test: BrnFilterTest }
+	| { readonly kind: 'score'; readonly score: BrnFilterScore };
+
+export interface BrnFilterEntry<Key> {
+	readonly key: Key;
+	readonly text: string | null;
+	readonly keywords: readonly string[];
+	readonly group: BrnFilterGroupKey | null;
+	readonly disabled: boolean;
+	readonly retained: boolean;
+	readonly opensSubmenu: boolean;
+}
+
+export interface BrnFilterGroup {
+	readonly key: BrnFilterGroupKey;
+	readonly parent: BrnFilterGroupKey | null;
+}
+
+export type BrnFilterResult<Key> =
+	| { readonly kind: 'unfiltered' }
+	| { readonly kind: 'matched'; readonly keys: readonly Key[]; readonly sorted: boolean };
+
+export type BrnFilterHighlight<Key> =
+	| { readonly kind: 'none' }
+	| { readonly kind: 'item'; readonly key: Key; readonly index: number; readonly reason: BrnFilterHighlightReason };
+
+export type BrnFilterAnchor<Key> =
+	| { readonly kind: 'none' }
+	| { readonly kind: 'first' }
+	| { readonly kind: 'last' }
+	| { readonly kind: 'item'; readonly key: Key };
+
+export type BrnFilterCaret =
+	{ readonly kind: 'unknown' } | { readonly kind: 'known'; readonly atStart: boolean; readonly atEnd: boolean };
+
+export interface BrnFilterKeyPress {
+	readonly key: string;
+	readonly shift: boolean;
+	readonly ctrl: boolean;
+	readonly alt: boolean;
+	readonly meta: boolean;
+	readonly composing: boolean;
+	readonly caret: BrnFilterCaret;
+}
+
+export interface BrnFilterContext {
+	readonly matching: BrnFilterMatching;
+	readonly autoHighlight: boolean | 'always';
+	readonly keepHighlight: boolean;
+	readonly highlightItemOnHover: boolean;
+	readonly loopFocus: boolean;
+	readonly skipDisabled: boolean;
+	readonly orientation: BrnOrientation;
+	readonly direction: BrnTextDirection;
+	readonly limit: number | null;
+}
+
+export interface BrnFilterList<Key> {
+	readonly entries: readonly BrnFilterEntry<Key>[];
+	readonly groups: readonly BrnFilterGroup[];
+	readonly value: string;
+	readonly result: BrnFilterResult<Key>;
+	readonly filteredQuery: string | null;
+}
+
+export interface BrnFilterOpenFields<Key> extends BrnFilterList<Key> {
+	readonly modality: BrnFilterModality;
+	readonly inputFocusVisible: boolean;
+	readonly composing: boolean;
+	readonly anchor: BrnFilterAnchor<Key>;
+	readonly highlight: BrnFilterHighlight<Key>;
+}
+
+export interface BrnFilterClosingFields<Key> extends BrnFilterList<Key> {
+	readonly held: string;
+	readonly highlight: BrnFilterHighlight<Key>;
+}
+
+export type BrnFilterState<Key> =
+	| ({ readonly kind: 'closed' } & BrnFilterList<Key>)
+	| ({ readonly kind: 'open' } & BrnFilterOpenFields<Key>)
+	| ({ readonly kind: 'closing' } & BrnFilterClosingFields<Key>)
+	| { readonly kind: 'destroyed' };
+
+export type BrnFilterOpen<Key> = Extract<BrnFilterState<Key>, { readonly kind: 'open' }>;
+export type BrnFilterLive<Key> = Exclude<BrnFilterState<Key>, { readonly kind: 'destroyed' }>;
+
+export type BrnFilterEvent<Key> =
+	| { readonly type: 'item-registered'; readonly entry: BrnFilterEntry<Key> }
+	| { readonly type: 'item-changed'; readonly entry: BrnFilterEntry<Key> }
+	| { readonly type: 'item-removed'; readonly key: Key }
+	| { readonly type: 'items-ordered'; readonly keys: readonly Key[] }
+	| {
+			readonly type: 'items-input-changed';
+			readonly entries: readonly BrnFilterEntry<Key>[];
+			readonly groups: readonly BrnFilterGroup[];
+	  }
+	| { readonly type: 'group-registered'; readonly group: BrnFilterGroup }
+	| { readonly type: 'group-removed'; readonly key: BrnFilterGroupKey }
+	| { readonly type: 'inputs-changed' }
+	| { readonly type: 'value-changed'; readonly value: string }
+	| { readonly type: 'change-accepted'; readonly value: string; readonly reason: BrnFilterValueChangeReason }
+	| { readonly type: 'input-edited'; readonly value: string }
+	| { readonly type: 'composition-started' }
+	| { readonly type: 'composition-ended'; readonly value: string }
+	| { readonly type: 'key-pressed'; readonly press: BrnFilterKeyPress }
+	| { readonly type: 'input-focused'; readonly from: BrnFilterFocusSource; readonly refocus: boolean }
+	| { readonly type: 'input-blurred' }
+	| { readonly type: 'input-pressed' }
+	| { readonly type: 'input-hovered' }
+	| { readonly type: 'list-pointed' }
+	| { readonly type: 'item-hovered'; readonly key: Key }
+	| { readonly type: 'items-left' }
+	| { readonly type: 'clear-pressed' }
+	| { readonly type: 'popup-opened'; readonly modality: BrnFilterModality; readonly anchor: BrnFilterAnchor<Key> }
+	| { readonly type: 'popup-closed' }
+	| { readonly type: 'popup-hidden' }
+	| { readonly type: 'highlight-requested'; readonly key: Key | null; readonly reason: BrnFilterHighlightReason }
+	| { readonly type: 'move-requested'; readonly move: BrnSequenceMove }
+	| { readonly type: 'destroyed' };
+
+export type BrnFilterOutsideEvent<Key> = Extract<
+	BrnFilterEvent<Key>,
+	{
+		readonly type:
+			| 'items-input-changed'
+			| 'key-pressed'
+			| 'popup-opened'
+			| 'popup-closed'
+			| 'popup-hidden'
+			| 'highlight-requested'
+			| 'move-requested';
+	}
+>;
+
+export type BrnFilterCommand<Key> =
+	| { readonly type: 'propose-value'; readonly value: string; readonly reason: BrnFilterValueChangeReason }
+	| {
+			readonly type: 'report-highlight';
+			readonly key: Key | null;
+			readonly index: number;
+			readonly reason: BrnFilterHighlightReason;
+	  }
+	| { readonly type: 'scroll-into-view'; readonly key: Key }
+	| { readonly type: 'focus-input' }
+	| { readonly type: 'activate-item'; readonly key: Key }
+	| { readonly type: 'release-item'; readonly key: Key };
+
+export interface BrnFilterKeyResult {
+	readonly action: BrnFilterKeyAction | null;
+	readonly preventDefault: boolean;
+	readonly stopPropagation: boolean;
+}
+
+export interface BrnFilterStep<Key> {
+	readonly state: BrnFilterState<Key>;
+	readonly commands: readonly BrnFilterCommand<Key>[];
+	readonly result: BrnFilterKeyResult;
+}
+
+export function brnInitialFilterState<Key>(value: string): BrnFilterState<Key> {
+	return { kind: 'closed', entries: [], groups: [], value, result: { kind: 'unfiltered' }, filteredQuery: null };
+}

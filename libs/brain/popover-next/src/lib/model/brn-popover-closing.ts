@@ -1,5 +1,5 @@
 import { brnHeldClosing, finishClose } from './brn-popover-close-exit';
-import { brnLeavesPending } from './brn-popover-leave';
+import { brnLeavesPending, brnUnhighlightsPending } from './brn-popover-leave';
 import type {
 	BrnDismissReason,
 	BrnPatienceAtOpen,
@@ -231,6 +231,9 @@ export function fromClosing(state: ClosingState, event: BrnStateEvent, context: 
 		case 'parent-item-press': {
 			return forgetPendingHover(state);
 		}
+		case 'trigger-unhighlighted': {
+			return brnUnhighlightsPending(state.pendingOpen, event.trigger) ? forgetPendingHover(state) : unchanged(state);
+		}
 		case 'trigger-removed':
 		case 'trigger-disabled': {
 			const forgotten = brnWithoutRequestFrom(state, event.trigger);
@@ -280,6 +283,7 @@ export function fromClosing(state: ClosingState, event: BrnStateEvent, context: 
 		case 'popup-press':
 		case 'popup-opener-press':
 		case 'item-press':
+		case 'popup-tab':
 		case 'press-released-outside':
 		case 'portal-registered':
 		case 'trigger-mounted':

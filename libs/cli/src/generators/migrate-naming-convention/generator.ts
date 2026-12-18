@@ -112,7 +112,6 @@ function updateHelmIdentifiers(tree: Tree) {
 			}
 		}
 
-		// replace all identifiers in the content
 		for (const oldIdentifier of identifiersToReplace) {
 			const newIdentifier = renamedIdentifiers[oldIdentifier] || oldIdentifier.replace(/(Directive|Component)$/, '');
 

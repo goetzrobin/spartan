@@ -88,13 +88,11 @@ function shouldSkipNode(node: ts.Node, sourceFile: ts.SourceFile): boolean {
 function extractCleanCodeFromSourceFile(sourceFile: ts.SourceFile): string {
 	let cleanContent = '';
 
-	// Use AST to properly traverse and filter nodes
 	ts.forEachChild(sourceFile, (node) => {
 		if (shouldSkipNode(node, sourceFile)) {
 			return; // Skip this node - it's an export we don't want
 		}
 
-		// Keep this node - add its text to our clean content
 		cleanContent += node.getFullText(sourceFile);
 	});
 
@@ -109,7 +107,7 @@ function getComponentDirectories(tree: Tree, basePath: string): string[] {
 
 	return tree.children(basePath).filter((name) => {
 		const fullPath = joinPathFragments(basePath, name);
-		return tree.isFile(fullPath) === false; // Only directories
+		return tree.isFile(fullPath) === false;
 	});
 }
 
@@ -133,7 +131,6 @@ function processExampleFile(
 		return null;
 	}
 
-	// Use AST to extract clean code
 	const cleanCode = extractCleanCodeFromSourceFile(sourceFile);
 
 	if (!cleanCode || !cleanCode.includes('@Component')) {
@@ -144,7 +141,6 @@ function processExampleFile(
 	// Bundle any sibling files this example imports relatively (e.g. data-table's helpers).
 	collectSiblingFiles(tree, primitiveDir, fileName, sourceFile, siblingFiles);
 
-	// Determine variable name based on filename
 	const variableName = getVariableNameFromFilename(fileName, primitiveNameClean);
 
 	return {
@@ -170,7 +166,6 @@ function processPrimitive(
 
 	const codeSnippets: Array<{ name: string; code: string }> = [];
 
-	// Process each example file using AST
 	for (const fileName of exampleFiles) {
 		const snippet = processExampleFile(tree, primitiveDir, fileName, primitiveNameClean, siblingFiles);
 		if (snippet) {
@@ -207,7 +202,6 @@ export async function extractPrimitiveCodeGenerator(tree: Tree): Promise<void> {
 	// writes each to src/app/<basename>.ts when an example imports it.
 	const siblingFiles: Record<string, string> = {};
 
-	// Process each primitive directory
 	for (const primitiveName of componentDirs) {
 		try {
 			const snippets = processPrimitive(tree, componentsDir, primitiveName, siblingFiles);

@@ -21,7 +21,6 @@ export async function helmSecondaryEntrypointGenerator(tree: Tree, options: Helm
 	// empty the index.ts file
 	tree.write(joinPathFragments(sourceRoot, 'index.ts'), `export const Hlm${className}Imports = [] as const;`);
 
-	// create the generator files
 	const generatorPath = joinPathFragments(
 		'libs',
 		'cli',

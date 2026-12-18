@@ -199,6 +199,11 @@ export class BrnPopoverRunner {
 				this._leave();
 				return;
 			}
+			case 'release-children':
+			case 'bubble': {
+				this._host.nesting.run(command);
+				return;
+			}
 			case 'follow-origin': {
 				this._followOrigin();
 				return;

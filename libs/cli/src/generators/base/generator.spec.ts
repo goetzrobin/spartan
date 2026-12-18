@@ -28,13 +28,11 @@ import { dedupeEntrypointGlobs, hlmBaseGenerator } from './generator';
 import { helmLibraryNames, renderHelmLibrary } from './lib/render-helm';
 import { singleLibName } from './lib/single-lib-name';
 
-// Mock buildDependencyArray and buildDevDependencyArray
 vi.mock('./lib/build-dependency-array', () => ({
 	buildDependencyArray: vi.fn().mockReturnValue({ '@angular/core': '^17.0.0' }),
 	buildDevDependencyArray: vi.fn().mockReturnValue({ '@types/node': '^20.0.0' }),
 }));
 
-// Mock devkit and angular/generators
 vi.mock('enquirer');
 vi.mock('@nx/devkit', async (importOriginal) => {
 	const original = await importOriginal<typeof import('@nx/devkit')>();

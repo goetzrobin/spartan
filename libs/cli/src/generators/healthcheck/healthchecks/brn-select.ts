@@ -6,12 +6,10 @@ export const brnSelectHealthcheck: Healthcheck = {
 	name: 'Brain Select',
 	async detect(tree, failure, _, { importAlias }) {
 		visitNotIgnoredFiles(tree, '/', (file) => {
-			// if the file is a .ts or .htlm file, check for helm menu
 			if (!file.endsWith('.ts') && !file.endsWith('.html')) {
 				return;
 			}
 
-			// skip hlm select files itself
 			if (file.match(/hlm-select(-.*)?\.ts$/)) {
 				return;
 			}

@@ -24,6 +24,12 @@ export type BrnPopoverFinalFocus =
 	| { kind: 'custom' }
 	| { kind: 'trigger'; when: BrnFocusWhen; blockedBy: readonly BrnPopoverChangeReason[] };
 
+export interface BrnPopoverBubbles {
+	escapeKey: boolean;
+	itemPress: boolean;
+	popupTab: boolean;
+}
+
 export interface BrnPopoverContext {
 	controlled: boolean;
 	triggerId: BrnTriggerId | null;
@@ -45,6 +51,8 @@ export interface BrnPopoverContext {
 	closeOnFocusOut: boolean;
 	programPinReleasedBy: BrnProgramPinRelease;
 	popupPress: BrnPopupPress;
+	hasChildren?: boolean;
+	bubbles?: BrnPopoverBubbles;
 }
 
 export type BrnPopoverStep =

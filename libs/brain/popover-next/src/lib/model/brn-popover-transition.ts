@@ -27,6 +27,7 @@ import {
 	brnTriggerMounted,
 	brnTriggerRemoved,
 } from './brn-popover-moves';
+import { brnNestedWhileOpen } from './brn-popover-nested';
 import { brnWithOwnerChange } from './brn-popover-owner-change';
 import { brnPressWhileOpen } from './brn-popover-press';
 import { dismissWhileOpen, focusOutWhileOpen, releaseWhileOpen } from './brn-popover-release';
@@ -175,9 +176,6 @@ function fromOpen(state: OpenState, event: BrnStateEvent, context: BrnPopoverCon
 		case 'trigger-press': {
 			return brnPressWhileOpen(state, event, context);
 		}
-		case 'escape-key': {
-			return context.closeOnEscape ? requestClose(state, 'escape-key', 'final', context) : unchanged(state);
-		}
 		case 'outside-press': {
 			if (!context.closeOnOutsidePress) return unchanged(state);
 			return requestClose(state, 'outside-press', brnOutsidePressFocus(event.pressed), context);
@@ -185,8 +183,11 @@ function fromOpen(state: OpenState, event: BrnStateEvent, context: BrnPopoverCon
 		case 'close-press': {
 			return requestClose(state, 'close-press', 'final', context);
 		}
-		case 'item-press': {
-			return requestClose(state, 'item-press', 'final', context);
+		case 'escape-key':
+		case 'item-press':
+		case 'popup-tab':
+		case 'trigger-unhighlighted': {
+			return brnNestedWhileOpen(state, event, context);
 		}
 		case 'parent-item-press': {
 			return requestClose(state, 'item-press', null, context);
