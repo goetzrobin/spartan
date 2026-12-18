@@ -1,5 +1,12 @@
 import type { BrnOpenHighlight } from '@spartan-ng/brain/core';
 import { BRN_TYPEAHEAD_IDLE } from '@spartan-ng/brain/core/pure';
+import {
+	BRN_SELECT_NOT_ACTIVATING,
+	brnSelectActivationHeld,
+	brnSelectActivationReleased,
+	brnSelectEchoEnded,
+	brnSelectEchoedKey,
+} from './brn-select-activation';
 import { brnSelectItemHovered, brnSelectItemsLeft } from './brn-select-highlight';
 import { brnSelectKeyPressed } from './brn-select-keys';
 import { brnSelectListed } from './brn-select-list';
@@ -68,7 +75,7 @@ function valueChanged<Key, Value, Cause>(
 function focusLeft<Key, Value, Cause>(state: Live<Key, Value>): BrnSelectStep<Key, Value, Cause> {
 	switch (state.kind) {
 		case 'open': {
-			return brnSelectStepped({ ...state, typeahead: BRN_TYPEAHEAD_IDLE, activating: null, echo: null });
+			return brnSelectStepped({ ...state, typeahead: BRN_TYPEAHEAD_IDLE, activation: BRN_SELECT_NOT_ACTIVATING });
 		}
 		case 'closed':
 		case 'closing': {
@@ -78,8 +85,8 @@ function focusLeft<Key, Value, Cause>(state: Live<Key, Value>): BrnSelectStep<Ke
 }
 
 function keyReleased<Key, Value, Cause>(state: Open<Key, Value>, key: string): BrnSelectStep<Key, Value, Cause> {
-	if (state.activating === null || (key !== 'Enter' && key !== ' ')) return brnSelectIgnored(state);
-	return brnSelectStepped({ ...state, activating: null });
+	if (!brnSelectActivationHeld(state.activation) || (key !== 'Enter' && key !== ' ')) return brnSelectIgnored(state);
+	return brnSelectStepped({ ...state, activation: brnSelectActivationReleased(state.activation) });
 }
 
 function opening<Key, Value, Cause>(
@@ -145,7 +152,9 @@ function live<Key, Value, Cause>(
 		}
 		case 'echo-ended': {
 			return whenOpen(state, (open) =>
-				open.echo === null ? brnSelectIgnored(open) : brnSelectStepped({ ...open, echo: null }),
+				brnSelectEchoedKey(open.activation) === null
+					? brnSelectIgnored(open)
+					: brnSelectStepped({ ...open, activation: brnSelectEchoEnded(open.activation) }),
 			);
 		}
 		case 'item-hovered': {

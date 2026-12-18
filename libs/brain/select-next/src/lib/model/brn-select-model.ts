@@ -12,6 +12,7 @@ import type {
 } from '@spartan-ng/brain/core';
 import { BRN_TYPEAHEAD_IDLE } from '@spartan-ng/brain/core/pure';
 import type { BrnFilterModality, BrnFilterPointerExit } from '@spartan-ng/brain/filter-next';
+import type { BrnSelectActivation } from './brn-select-activation';
 
 export type BrnSelectedValue<Value> =
 	| { readonly kind: 'single'; readonly value: Value | null }
@@ -115,8 +116,7 @@ export interface BrnSelectOpenFields<Key, Value> extends BrnSelectBase<Key, Valu
 	readonly modality: BrnFilterModality;
 	readonly anchored: boolean;
 	readonly highlight: BrnListHighlight<Key>;
-	readonly activating: Key | null;
-	readonly echo: Key | null;
+	readonly activation: BrnSelectActivation<Key>;
 	readonly guard: BrnSelectGuard;
 	readonly dragPx: BrnPx;
 	readonly pressed: Key | null;

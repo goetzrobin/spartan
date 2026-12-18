@@ -1,4 +1,5 @@
 import type { BrnSequenceMove } from '@spartan-ng/brain/core';
+import { brnSelectActivationHeld } from './brn-select-activation';
 import { brnSelectEntryDisabled } from './brn-select-derived';
 import { brnSelectHighlightMoved } from './brn-select-highlight';
 import {
@@ -6,6 +7,7 @@ import {
 	type BrnSelectEvent,
 	type BrnSelectKeyPress,
 	type BrnSelectLive,
+	type BrnSelectOpen,
 	type BrnSelectStep,
 	brnSelectIgnored,
 	brnSelectStepped,
@@ -96,8 +98,8 @@ function itemKey<Key, Value, Cause>(
 			}
 			const entry = state.entries.find((candidate) => candidate.key === key);
 			if (entry === undefined || brnSelectEntryDisabled(entry, context)) return brnSelectIgnored(state);
-			if (state.activating !== null) return brnSelectStepped(state, [], true);
-			const activating = { ...state, activating: key, echo: key };
+			if (brnSelectActivationHeld(state.activation)) return brnSelectStepped(state, [], true);
+			const activating: BrnSelectOpen<Key, Value> = { ...state, activation: { kind: 'echoing', key } };
 			return brnSelectStepped(
 				activating,
 				[...brnSelectCommit(activating, entry, cause, context), { type: 'click-item', key }],

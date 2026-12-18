@@ -1,4 +1,5 @@
 import { BRN_LIST_NO_HIGHLIGHT, BRN_TYPEAHEAD_IDLE } from '@spartan-ng/brain/core/pure';
+import { BRN_SELECT_NOT_ACTIVATING } from './brn-select-activation';
 import { brnSelectAnchoredHighlight, brnSelectHighlightCommands } from './brn-select-highlight';
 import {
 	type BrnSelectBase,
@@ -41,8 +42,7 @@ export function brnSelectOpened<Key, Value, Cause>(
 				modality: context.openInput === 'keyboard' ? 'keyboard' : 'pointer',
 				anchored: true,
 				highlight: BRN_LIST_NO_HIGHLIGHT,
-				activating: null,
-				echo: null,
+				activation: BRN_SELECT_NOT_ACTIVATING,
 				guard: BRN_SELECT_GUARDED,
 				dragPx: BRN_SELECT_NO_PX,
 				pressed: null,

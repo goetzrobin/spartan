@@ -161,25 +161,25 @@ describe('the click that a key activation echoes', () => {
 	it('a key activation commits, clicks the item and expects that one click back', () => {
 		const pressed = step(ready, enter);
 		expect(describeCommands(pressed.commands)).toBe('propose [banana cherry] item-press toggled=c by=keydown, click c');
-		expect(pressed.state).toMatchObject({ activating: 'c', echo: 'c' });
+		expect(pressed.state).toMatchObject({ activation: { kind: 'echoing', key: 'c' } });
 	});
 
 	it('the echoed click commits nothing and is consumed, while the key still counts as held', () => {
 		const echoed = step(step(ready, enter).state, virtualClick('c'));
 		expect(echoed.commands).toEqual([]);
 		expect(echoed.result.handled).toBe(true);
-		expect(echoed.state).toMatchObject({ activating: 'c', echo: null });
+		expect(echoed.state).toMatchObject({ activation: { kind: 'held', key: 'c' } });
 	});
 
 	it('a real virtual click on the same item while the key is held is not swallowed', () => {
 		const held = after(ready, [enter, virtualClick('c'), { type: 'echo-ended' }]);
-		expect(held).toMatchObject({ activating: 'c', echo: null });
+		expect(held).toMatchObject({ activation: { kind: 'held', key: 'c' } });
 		expect(commandsOf(held, virtualClick('c'))).toBe('propose [banana cherry] item-press toggled=c by=click');
 	});
 
 	it('a click that never came back stops being expected when the runner has clicked', () => {
 		const ended = step(step(ready, enter).state, { type: 'echo-ended' });
-		expect(ended.state).toMatchObject({ activating: 'c', echo: null });
+		expect(ended.state).toMatchObject({ activation: { kind: 'held', key: 'c' } });
 		expect(commandsOf(ended.state, virtualClick('c'))).toBe('propose [banana cherry] item-press toggled=c by=click');
 		expect(step(ended.state, { type: 'echo-ended' }).result.decision).toBe('ignored');
 	});

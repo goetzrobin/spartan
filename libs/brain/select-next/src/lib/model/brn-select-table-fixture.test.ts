@@ -1,4 +1,5 @@
 import { type BrnModifierKey, type BrnPx, brnMs, brnPx } from '@spartan-ng/brain/core';
+import { type BrnSelectActivation, brnSelectEchoedKey } from './brn-select-activation';
 import { brnSelectAlignsItemWithTrigger, brnSelectAnchor, brnSelectHighlightedKey } from './brn-select-derived';
 import {
 	type BrnSelectClick,
@@ -31,6 +32,7 @@ export type Row =
 	| 'open/scrolling'
 	| 'open/multiple'
 	| 'open/echoing'
+	| 'open/echoing-released'
 	| 'open/activating';
 
 export const CONTEXT: Context = {
@@ -149,6 +151,7 @@ export const starts: Record<Row, State> = {
 	'open/scrolling': after(ready, [{ type: 'arrow-hovered', direction: 'down', moved: true, arrowHeight: px(10) }]),
 	'open/multiple': opened(multiple('banana')),
 	'open/echoing': echoing,
+	'open/echoing-released': after(echoing, [{ type: 'key-released', key: 'Enter' }]),
 	'open/activating': after(echoing, [{ type: 'echo-ended' }]),
 	closing: after(open, [{ type: 'popup-closed' }]),
 	destroyed: { kind: 'destroyed' },
@@ -359,6 +362,10 @@ function pendingAutofill(state: State): string {
 	return state.kind === 'closed' && state.items.kind === 'mounting' ? state.items.autofill : '';
 }
 
+function activationKey(activation: BrnSelectActivation<Key>): string {
+	return activation.kind === 'idle' ? '' : activation.key;
+}
+
 export function describeState(state: State, context: Context = CONTEXT): string {
 	if (state.kind === 'destroyed') return 'destroyed';
 	const base = [
@@ -390,8 +397,11 @@ export function describeState(state: State, context: Context = CONTEXT): string 
 		[state.highlight.kind === 'item', `lit=${brnSelectHighlightedKey(state) ?? ''}`],
 		[state.anchored, 'anchored'],
 		[state.modality === 'keyboard', 'keys'],
-		[state.activating !== null, `activating=${state.activating ?? ''}`],
-		[state.echo !== null, `echo=${state.echo ?? ''}`],
+		[
+			state.activation.kind === 'echoing' || state.activation.kind === 'held',
+			`activating=${activationKey(state.activation)}`,
+		],
+		[brnSelectEchoedKey(state.activation) !== null, `echo=${activationKey(state.activation)}`],
 	]);
 	return [...base, arrows, live].filter((part) => part !== '').join(' ');
 }
@@ -443,8 +453,9 @@ export function describeCommands(commands: readonly Command[]): string {
 export function rowOf(state: State): Row {
 	if (state.kind === 'closed') return state.items.kind === 'unwanted' ? 'closed' : `closed/${state.items.kind}`;
 	if (state.kind !== 'open') return state.kind;
-	if (state.echo !== null) return 'open/echoing';
-	if (state.activating !== null) return 'open/activating';
+	if (state.activation.kind === 'echoing-released') return 'open/echoing-released';
+	if (state.activation.kind === 'echoing') return 'open/echoing';
+	if (state.activation.kind === 'held') return 'open/activating';
 	if (state.value.kind === 'multiple') return 'open/multiple';
 	if (state.autoScroll !== null) return 'open/scrolling';
 	return state.guard.selected ? 'open/ready' : 'open';
