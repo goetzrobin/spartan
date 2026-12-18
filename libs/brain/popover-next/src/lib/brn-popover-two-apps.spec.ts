@@ -26,11 +26,11 @@ class StaysOnFocusOut {
 	template: `
 		<div brnPopover brnTestStaysOnFocusOut #popover="brnPopover">
 			<button brnPopoverTrigger id="a-trigger">A</button>
-			<div brnPopoverContent *brnPopoverPortal data-testid="a-popup">
+			<div brnPopoverPopup *brnPopoverPortal data-testid="a-popup">
 				A
 				<div brnPopover brnTestStaysOnFocusOut #popover="brnPopover">
 					<button brnPopoverTrigger id="a-inner-trigger">A inner</button>
-					<div brnPopoverContent *brnPopoverPortal data-testid="a-inner-popup">A inner</div>
+					<div brnPopoverPopup *brnPopoverPortal data-testid="a-inner-popup">A inner</div>
 				</div>
 			</div>
 		</div>
@@ -47,7 +47,7 @@ class AppA {
 	template: `
 		<div brnPopover brnTestStaysOnFocusOut #popover="brnPopover">
 			<button brnPopoverTrigger id="b-trigger">B</button>
-			<div brnPopoverContent *brnPopoverPortal data-testid="b-popup">B</div>
+			<div brnPopoverPopup *brnPopoverPortal data-testid="b-popup">B</div>
 		</div>
 	`,
 })

@@ -20,7 +20,7 @@ import { find, focused, get, hover, pointer, settle } from './brn-menu-testing';
 			(openChangeDetails)="reasons.push($event.reason)"
 		>
 			<button brnMenuTrigger data-testid="trigger" [disabled]="triggerDisabled()">Fruit</button>
-			<div brnMenuContent *brnMenuPortal data-testid="menu">
+			<div brnMenuPopup *brnMenuPortal data-testid="menu">
 				<div brnMenuItem data-testid="apple" (click)="clicks.push('apple')">Apple</div>
 				<div brnMenuItem data-testid="banana" disabled (click)="clicks.push('banana')">Banana</div>
 				<div brnMenuSeparator data-testid="separator"></div>
@@ -473,7 +473,7 @@ describe('BrnMenu', () => {
 	template: `
 		<div brnMenu [modal]="false">
 			<button brnMenuTrigger data-testid="trigger">View</button>
-			<div brnMenuContent *brnMenuPortal data-testid="menu">
+			<div brnMenuPopup *brnMenuPortal data-testid="menu">
 				<div
 					brnMenuCheckboxItem
 					data-testid="grid"
@@ -623,7 +623,7 @@ class Surface {}
 		<div brnTestSurface style="padding: 150px">
 			<div brnMenu side="bottom" align="start">
 				<button brnMenuTrigger data-testid="trigger">Actions</button>
-				<div brnMenuContent *brnMenuPortal data-testid="menu" style="width: 120px">
+				<div brnMenuPopup *brnMenuPortal data-testid="menu" style="width: 120px">
 					<button brnMenuItem data-testid="rename">Rename</button>
 					<button brnMenuItem disabled data-testid="archive">Archive</button>
 				</div>
@@ -673,7 +673,7 @@ describe('BrnMenu inside a dialog', () => {
 	template: `
 		<div brnMenu keepMounted [open]="open()" [side]="side()" (openChange)="open.set($event)" style="padding: 150px">
 			<button brnMenuTrigger data-testid="trigger">Actions</button>
-			<div brnMenuContent *brnMenuPortal data-testid="menu" style="width: 120px">
+			<div brnMenuPopup *brnMenuPortal data-testid="menu" style="width: 120px">
 				<div brnMenuItem data-testid="rename">Rename</div>
 				<div brnMenuItem data-testid="archive">Archive</div>
 			</div>
@@ -752,7 +752,7 @@ describe('BrnMenu kept mounted and controlled', () => {
 	template: `
 		<div brnMenu keepMounted [modal]="false" style="padding: 150px">
 			<button brnMenuTrigger data-testid="trigger">View</button>
-			<div brnMenuContent *brnMenuPortal data-testid="menu" style="width: 120px">
+			<div brnMenuPopup *brnMenuPortal data-testid="menu" style="width: 120px">
 				<div brnMenuCheckboxItem data-testid="wrap">Wrap</div>
 				<div brnMenuCheckboxItem defaultChecked data-testid="minimap">Minimap</div>
 				<div brnMenuRadioGroup defaultValue="a" (valueChange)="values.push($event)">

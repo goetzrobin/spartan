@@ -13,9 +13,9 @@ This file is named `accordion-next-traces.md`, not `accordion-traces.md`, becaus
 inventory is found by its file name. The ids and titles of the upstream and 1.x tests are the same in both.
 
 The rewrite has seven parts: `BrnAccordion` (the root), `BrnAccordionItem`, `BrnAccordionHeader`,
-`BrnAccordionTrigger` (only on a `button`), `BrnAccordionContent` (the panel, a `region`),
+`BrnAccordionTrigger` (only on a `button`), `BrnAccordionPanel` (the panel, a `region`),
 `BrnAccordionPresence` (`*brnAccordionPresence`, which renders the panel only while its item is open or
-closing) and `BrnAccordionContentLazy` (a template rendered the first time its item opens, and kept).
+closing) and `BrnAccordionPanelLazy` (a template rendered the first time its item opens, and kept).
 
 The state is one model (`src/lib/model/brn-accordion-model.ts`), `settled`, `proposing` or `destroyed`. It
 holds the values of the open items, the accordion's defaults and one entry per item; each entry holds the
@@ -52,7 +52,7 @@ not do what an upstream library or 1.x does, each with the reason.
    nothing, where 1.x moved focus away from it to a trigger (1.x left only fields and ARIA widgets alone).
 2. **Unmounting is a second directive** (`acc-9`, `acc-22`). Base UI removes a panel while it is closed
    unless `keepMounted` is set. An Angular directive cannot remove its own host element, so
-   `brnAccordionContent` on an element is always in the DOM (hidden with `hidden`): that form is `keepMounted`,
+   `brnAccordionPanel` on an element is always in the DOM (hidden with `hidden`): that form is `keepMounted`,
    and it is what 1.x did. Put it in `*brnAccordionPresence` to get Base UI's default.
    `*brnAccordionPresence="let panel; keepMounted: true"` keeps the template rendered, and `keepMounted` on the
    accordion is the default for every presence that does not say. Who it affects: nobody coming from 1.x;
@@ -63,20 +63,25 @@ not do what an upstream library or 1.x does, each with the reason.
    explicit `keepMounted: false` the warning and the "stays mounted" start at the first open. `hiddenUntilFound`
    on the accordion is known from the start: it keeps every presence that does not say `keepMounted: false`
    rendered while closed, and the accordion's own warning (`acc-14`) comes at once.
-4. **Names.** `type` (`single` or `multiple`) stays for Base UI's `multiple`; `isOpened`, `openedChange` and
-   `stateChange` stay on the item; `openAll()` and `closeAll()` stay. Base UI's `value`, `defaultValue`,
-   `disabled`, `orientation`, `hiddenUntilFound` and `keepMounted` are inputs of the same name. Its one
-   callback is two outputs, the cancellable one first: `valueChangeDetails` then `valueChange` on the
-   accordion, `openedChangeDetails` then `openedChange` on the item (Base UI's `onValueChange` and
-   `onOpenChange`). The item's details come before the accordion's, as in Base UI; the plain outputs emit only
-   once neither was cancelled.
-5. **Change details.** They hold the value (`value` or `opened`), `reason` (`trigger-press` or `none`),
+4. **Names.** The 1.x `type` is gone; `multiple` is Base UI's input (migration `accordion-1x:type-input`). `stateChange` stays
+   on the item and `openedChange` is `openChange`, as on the collapsible; `isOpened` is gone (note 6);
+   `open()` and `close()` are one `toggle()`, as on the collapsible; `openAll()` and `closeAll()` stay. Base
+   UI's `value`, `defaultValue`, `disabled`, `orientation`, `hiddenUntilFound` and `keepMounted` are inputs of
+   the same name. Its one callback is two outputs, the cancellable one first:
+   `valueChangeDetails` then `valueChange` on the accordion, `openChangeDetails` then `openChange` on the item
+   (Base UI's `onValueChange` and `onOpenChange`). The item's details come before the accordion's, as in
+   Base UI; the plain outputs emit only once neither was cancelled.
+5. **Change details.** They hold the value (`value` or `open`), `reason` (`trigger-press` or `none`),
    `event` and `cancel()`. There is no `isCanceled` (the model holds the proposal, `cancel()` is an event to
    it) and no `allowPropagation`. The item and the accordion get separate details objects with the same
    reason and event.
-6. **`isOpened` on an item** (`old-acc-29`). Base UI has no per-item open input; its accordion is driven by
-   `value` alone. `isOpened` is kept from 1.x: it adds or removes the item's value, without asking and without
-   emitting, as 1.x did. With `value` bound on the accordion the value decides and `isOpened` is ignored.
+6. **No open input on an item** (`old-acc-29`). Base UI's item has no open prop; its accordion is driven by
+   `value` alone, and so is this one. 1.x's `isOpened` is gone: `[(value)]` or `defaultValue` on the accordion,
+   with the item's `value`, opens an item from outside, without asking and without emitting on the item. A
+   press emits `openChange` on the item and `valueChange` on the accordion, so a bound value follows it, a
+   sibling closed by the press included. `toggle()` asks and emits like a press, and an item that may not
+   collapse stays open. The accordion's `value` is not held by that lock: on the last open item of an
+   accordion with `collapsible` false, a bound value set to `[]` closes it.
 7. **`collapsible`** (`ngacc-5`, `ngacc-14`, `ngacc-24` to `ngacc-28`). ng-primitives can keep one item of a
    single accordion open (`collapsible="false"`); Base UI cannot. It is built, with ng-primitives' default
    turned around: `collapsible` is `true` unless set, which is Base UI's only behaviour and 1.x's. The open
@@ -90,7 +95,8 @@ not do what an upstream library or 1.x does, each with the reason.
    the migration row `aria-controls-while-open`.
 10. **`data-panel-open` on the trigger** (`acc-52`, `ngacc-18`). ng-primitives puts `data-open` on the trigger;
     Base UI puts `data-panel-open` there and its test rules `data-open` out. Base UI wins. Items, headers and
-    contents have `data-open` and `data-closed`; every part keeps `data-state`, so 1.x selectors keep matching.
+    contents have `data-open` and `data-closed`. `data-state` is gone from every part, as in Base UI (migration
+    `accordion-1x:data-state`).
 11. **`hidden="until-found"` is opt-in** (`ngacc-48`). ng-primitives always hides a collapsed panel this way.
     Base UI does it with `hiddenUntilFound`, and so do we.
 12. **Disabled blocks a find-in-page reveal** (`ngacc-50`, `ngacc-51`). As in the collapsible: ng-primitives
@@ -113,18 +119,18 @@ not do what an upstream library or 1.x does, each with the reason.
 17. **The value is kept as given.** As in Base UI, the value can hold values that no item has (an item
     that was removed, or whose `value` changed), and they stay in it and in the next `valueChange`. A single
     accordion that is handed several values shows them all open until a press: opening an item then leaves
-    only that one, closing one leaves none. Changing `type`, `collapsible` or `disabled` moves nothing by
+    only that one, closing one leaves none. Changing `multiple`, `collapsible` or `disabled` moves nothing by
     itself; the model reads them at the next event.
 18. **Each panel is a collapsible state inside the accordion's state.** The open values are the truth
-    (`data-state`, `aria-expanded`); each entry's panel state holds the phase of that panel (`hidden`, the
+    (`data-open`, `data-closed`, `aria-expanded`); each entry's panel state holds the phase of that panel (`hidden`, the
     style hooks, the sizes). The accordion's `update` keeps them in step by sending the panel the
     collapsible's own `expanded-input-changed`, `panel-input-changed` and `presence-input-changed`: to the
     panel, the accordion is the owner whose inputs changed. A presence that did not say `keepMounted` is told
     the truth: kept while its panel is hidden until found. `closeAll()` leaves a locked item (difference 7)
     open, as `close()` on it does. `openAll()` and `closeAll()` are one change of the accordion, so they
-    announce `valueChangeDetails` once and no `openedChangeDetails`; each item that changed emits
-    `openedChange`.
-19. **Lazy content stays** (`old-acc-1` to `old-acc-7`). `brnAccordionContentLazy` is 1.x's, with no Base UI
+    announce `valueChangeDetails` once and no `openChangeDetails`; each item that changed emits
+    `openChange`.
+19. **Lazy content stays** (`old-acc-1` to `old-acc-7`). `brnAccordionPanelLazy` is 1.x's, with no Base UI
     counterpart: its template renders the first time the item is open and then stays, where a presence renders
     and removes the whole panel.
 
@@ -250,7 +256,7 @@ Spec files: `root` is `libs/brain/accordion-next/src/lib/brn-accordion.spec.ts`,
 ### prop: multiple
 
 1. `acc-40` **multiple items can be open when `multiple = true`** (browser)
-   root: `type="multiple"`.
+   root: `multiple`.
 2. `acc-41` **when false only one item can be open** (browser)
    root.
 

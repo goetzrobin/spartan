@@ -33,7 +33,10 @@ const EVENTS: Record<BrnContextMenuGestureEvent['type'], BrnContextMenuGestureEv
 
 type Outcome = readonly [kind: BrnContextMenuGesture['kind'], commands: readonly BrnContextMenuGestureCommand[]];
 
-const RIGHT_PRESS: Outcome = ['right-pressed', [{ type: 'open-at-point', point: { x: 200, y: 150 }, size: 0 }]];
+const RIGHT_PRESS: Outcome = [
+	'right-pressed',
+	[{ type: 'open-at-point', point: { x: 200, y: 150 }, size: 0, by: 'right-click' }],
+];
 const KEY_OPEN: Outcome = ['key-opened', [{ type: 'open-at-target' }]];
 const TOUCH: Outcome = ['touch-pending', [{ type: 'start-long-press', at: 1200, ms: brnMs(500) }]];
 
@@ -64,7 +67,7 @@ const TABLE: Record<BrnContextMenuGesture['kind'], Record<BrnContextMenuGestureE
 		'touch-start': TOUCH,
 		'touch-move': ['touch-pending', []],
 		'touch-end': ['idle', []],
-		'long-press-elapsed': ['idle', [{ type: 'open-at-point', point: POINT, size: 10 }]],
+		'long-press-elapsed': ['idle', [{ type: 'open-at-point', point: POINT, size: 10, by: 'long-press' }]],
 		'mouse-up': ['touch-pending', []],
 		destroyed: ['idle', []],
 	},

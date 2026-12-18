@@ -12,7 +12,7 @@ import { find, get, settle } from './brn-dialog-testing';
 	template: `
 		<div brnMenu>
 			<button brnMenuTrigger data-testid="menu-trigger">Menu</button>
-			<div brnMenuContent *brnMenuPortal data-testid="menu">
+			<div brnMenuPopup *brnMenuPortal data-testid="menu">
 				<button brnMenuItem brnDialogTrigger [handle]="handle" data-testid="item">Delete</button>
 				<button brnMenuItem brnDialogTrigger [handle]="handle" [closeOnClick]="false" data-testid="kept-item">
 					Rename
@@ -20,10 +20,10 @@ import { find, get, settle } from './brn-dialog-testing';
 			</div>
 		</div>
 		<div brnDialog [handle]="handle">
-			<div brnDialogContent *brnDialogPortal data-testid="dialog" style="position: fixed; top: 100px; left: 100px">
+			<div brnDialogPopup *brnDialogPortal data-testid="dialog" style="position: fixed; top: 100px; left: 100px">
 				<div brnPopover>
 					<button brnPopoverTrigger data-testid="popover-trigger">Open popover</button>
-					<div brnPopoverContent *brnPopoverPortal data-testid="popover">
+					<div brnPopoverPopup *brnPopoverPortal data-testid="popover">
 						<button brnDialogClose data-testid="close-all">Close all</button>
 					</div>
 				</div>

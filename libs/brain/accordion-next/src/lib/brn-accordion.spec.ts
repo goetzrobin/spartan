@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { BrnAccordionImports } from '../index';
 import { BRN_ACCORDION_ROOT_KEPT_MOUNTED } from './brn-accordion-dom';
 import { accordionOf, itemOf, PANEL_CONTENT_1, PANEL_CONTENT_2, settle, two } from './brn-accordion-testing.test';
-import type { BrnAccordionItemChangeDetails, BrnAccordionValueChangeDetails } from './brn-accordion-token';
+import type { BrnAccordionChangeDetails, BrnAccordionItemChangeDetails } from './brn-accordion-token';
 
 const imports = [...BrnAccordionImports];
 
@@ -14,7 +14,7 @@ async function setup(template: string, properties: Record<string, unknown> = {})
 }
 
 const cancelOpening = (details: BrnAccordionItemChangeDetails) => {
-	if (details.opened) details.cancel();
+	if (details.open) details.cancel();
 };
 
 describe('BrnAccordion', () => {
@@ -23,7 +23,7 @@ describe('BrnAccordion', () => {
 		try {
 			await setup(
 				`<div brnAccordion hiddenUntilFound [keepMounted]="false">
-					<div brnAccordionItem><div *brnAccordionPresence brnAccordionContent>Panel</div></div>
+					<div brnAccordionItem><div *brnAccordionPresence brnAccordionPanel>Panel</div></div>
 				</div>`,
 			);
 			expect(warn).toHaveBeenCalledWith(BRN_ACCORDION_ROOT_KEPT_MOUNTED);
@@ -106,7 +106,7 @@ describe('BrnAccordion', () => {
 							}
 						</h3>
 						@if (parts !== 'trigger') {
-							<div brnAccordionContent>${PANEL_CONTENT_1}</div>
+							<div brnAccordionPanel>${PANEL_CONTENT_1}</div>
 						}
 					</div>
 				</div>`,
@@ -247,17 +247,17 @@ describe('BrnAccordion', () => {
 
 		const ignores = async (disabledPart: 'root' | 'item') => {
 			const valueChange = vi.fn();
-			const openedChange = vi.fn();
+			const openChange = vi.fn();
 			const { user, view } = await setup(
 				accordionOf(
 					'[disabled]="rootDisabled" (valueChange)="valueChange($event)" (valueChangeDetails)="valueChange($event)"',
 					itemOf(1, {
-						item: '[value]="0" [disabled]="itemDisabled" (openedChange)="openedChange($event)" (openedChangeDetails)="openedChange($event)"',
+						item: '[value]="0" [disabled]="itemDisabled" (openChange)="openChange($event)" (openChangeDetails)="openChange($event)"',
 						trigger: '[disabled]="false"',
 					}),
-					itemOf(2, { item: '[value]="1" (openedChange)="openedChange($event)"', trigger: '[disabled]="false"' }),
+					itemOf(2, { item: '[value]="1" (openChange)="openChange($event)"', trigger: '[disabled]="false"' }),
 				),
-				{ valueChange, openedChange, rootDisabled: disabledPart === 'root', itemDisabled: disabledPart === 'item' },
+				{ valueChange, openChange, rootDisabled: disabledPart === 'root', itemDisabled: disabledPart === 'item' },
 			);
 			const [trigger1] = two(screen.getAllByRole('button'));
 			await user.click(trigger1);
@@ -270,7 +270,7 @@ describe('BrnAccordion', () => {
 			expect(trigger1).toHaveAttribute('aria-expanded', 'false');
 			expect(screen.queryByText(PANEL_CONTENT_1)).toBe(null);
 			expect(valueChange).not.toHaveBeenCalled();
-			expect(openedChange).not.toHaveBeenCalled();
+			expect(openChange).not.toHaveBeenCalled();
 		};
 		it('does not toggle or fire callbacks when the root is disabled [acc-28]', () => ignores('root'));
 		it('does not toggle or fire callbacks when the item is disabled [acc-28]', () => ignores('item'));
@@ -301,11 +301,10 @@ describe('BrnAccordion', () => {
 		it('key: Space toggles the Accordion open state with interactive triggers [acc-30]', () => toggles('Space'));
 
 		it('opens and closes on Space keyup when rendering interactive triggers [acc-31]', async () => {
-			const openedChange = vi.fn();
-			const { user, view } = await setup(
-				accordionOf('', itemOf(1, { item: '(openedChange)="openedChange($event)"' })),
-				{ openedChange },
-			);
+			const openChange = vi.fn();
+			const { user, view } = await setup(accordionOf('', itemOf(1, { item: '(openChange)="openChange($event)"' })), {
+				openChange,
+			});
 			const trigger = screen.getByRole('button');
 			await user.keyboard('[Tab]');
 			expect(trigger).toHaveFocus();
@@ -314,38 +313,38 @@ describe('BrnAccordion', () => {
 			await settle(view.fixture);
 			expect(trigger).toHaveAttribute('aria-expanded', 'false');
 			expect(screen.queryByText(PANEL_CONTENT_1)).not.toBeInTheDocument();
-			expect(openedChange).not.toHaveBeenCalled();
+			expect(openChange).not.toHaveBeenCalled();
 
 			await user.keyboard('[/Space]');
 			await settle(view.fixture);
 			expect(trigger).toHaveAttribute('aria-expanded', 'true');
 			expect(screen.getByText(PANEL_CONTENT_1)).toBeInTheDocument();
-			expect(openedChange).toHaveBeenCalledTimes(1);
-			expect(openedChange).toHaveBeenLastCalledWith(true);
+			expect(openChange).toHaveBeenCalledTimes(1);
+			expect(openChange).toHaveBeenLastCalledWith(true);
 
 			await user.keyboard('[Space>]');
 			await settle(view.fixture);
 			expect(trigger).toHaveAttribute('aria-expanded', 'true');
-			expect(openedChange).toHaveBeenCalledTimes(1);
+			expect(openChange).toHaveBeenCalledTimes(1);
 
 			await user.keyboard('[/Space]');
 			await settle(view.fixture);
 			expect(trigger).toHaveAttribute('aria-expanded', 'false');
 			expect(screen.queryByText(PANEL_CONTENT_1)).not.toBeInTheDocument();
-			expect(openedChange).toHaveBeenCalledTimes(2);
-			expect(openedChange).toHaveBeenLastCalledWith(false);
+			expect(openChange).toHaveBeenCalledTimes(2);
+			expect(openChange).toHaveBeenLastCalledWith(false);
 		});
 	});
 
 	describe('change details', () => {
-		const cancelValue = () => vi.fn((details: BrnAccordionValueChangeDetails) => details.cancel());
+		const cancelValue = () => vi.fn((details: BrnAccordionChangeDetails) => details.cancel());
 
 		it('onOpenChange cancel() prevents opening while uncontrolled [acc-32]', async () => {
 			const valueChange = vi.fn();
 			const { view } = await setup(
 				accordionOf(
 					'(valueChange)="valueChange($event)" (valueChangeDetails)="valueChange($event)"',
-					itemOf(1, { item: '[value]="0" (openedChangeDetails)="cancelOpening($event)"' }),
+					itemOf(1, { item: '[value]="0" (openChangeDetails)="cancelOpening($event)"' }),
 				),
 				{ valueChange, cancelOpening },
 			);
@@ -396,7 +395,7 @@ describe('BrnAccordion', () => {
 			const { view } = await setup(
 				accordionOf(
 					'[value]="[]" (valueChange)="valueChange($event)" (valueChangeDetails)="valueChange($event)"',
-					itemOf(1, { item: '[value]="0" (openedChangeDetails)="cancelOpening($event)"' }),
+					itemOf(1, { item: '[value]="0" (openChangeDetails)="cancelOpening($event)"' }),
 				),
 				{ valueChange, cancelOpening },
 			);
@@ -426,7 +425,7 @@ describe('BrnAccordion', () => {
 		it('onValueChange cancel() prevents opening while multiple [acc-37]', async () => {
 			const details = cancelValue();
 			const { view } = await setup(
-				accordionOf('type="multiple" (valueChangeDetails)="details($event)"', itemOf(1, { item: '[value]="0"' })),
+				accordionOf('multiple (valueChangeDetails)="details($event)"', itemOf(1, { item: '[value]="0"' })),
 				{ details },
 			);
 			const trigger = screen.getByRole('button');
@@ -441,7 +440,7 @@ describe('BrnAccordion', () => {
 			const details = cancelValue();
 			const { view } = await setup(
 				accordionOf(
-					'[defaultValue]="[0]" type="multiple" (valueChangeDetails)="details($event)"',
+					'[defaultValue]="[0]" multiple (valueChangeDetails)="details($event)"',
 					itemOf(1, { item: '[value]="0"' }),
 				),
 				{ details },
@@ -458,7 +457,7 @@ describe('BrnAccordion', () => {
 			const itemValue = ['section', 'details'];
 			const valueChange = vi.fn();
 			const { view } = await setup(
-				accordionOf('type="multiple" (valueChange)="valueChange($event)"', itemOf(1, { item: '[value]="itemValue"' })),
+				accordionOf('multiple (valueChange)="valueChange($event)"', itemOf(1, { item: '[value]="itemValue"' })),
 				{ valueChange, itemValue },
 			);
 			const trigger = screen.getByRole('button');
@@ -472,7 +471,7 @@ describe('BrnAccordion', () => {
 
 	describe('prop: multiple', () => {
 		it('multiple items can be open when `multiple = true` [acc-40]', async () => {
-			const { user, view } = await setup(accordionOf('type="multiple"', itemOf(1), itemOf(2)));
+			const { user, view } = await setup(accordionOf('multiple', itemOf(1), itemOf(2)));
 			const [trigger1, trigger2] = two(screen.getAllByRole('button'));
 			expect(trigger1).not.toHaveAttribute('data-panel-open');
 			expect(trigger2).not.toHaveAttribute('data-panel-open');
@@ -496,7 +495,7 @@ describe('BrnAccordion', () => {
 		});
 
 		it('when false only one item can be open [acc-41]', async () => {
-			const { user, view } = await setup(accordionOf('type="single"', itemOf(1), itemOf(2)));
+			const { user, view } = await setup(accordionOf('', itemOf(1), itemOf(2)));
 			const [trigger1, trigger2] = two(screen.getAllByRole('button'));
 			expect(screen.queryByText(PANEL_CONTENT_1)).toBe(null);
 			expect(screen.queryByText(PANEL_CONTENT_2)).toBe(null);
@@ -521,7 +520,7 @@ describe('BrnAccordion', () => {
 			const valueChange = vi.fn();
 			const { user, view } = await setup(
 				accordionOf(
-					'type="multiple" (valueChangeDetails)="details($event)" (valueChange)="valueChange($event)"',
+					'multiple (valueChangeDetails)="details($event)" (valueChange)="valueChange($event)"',
 					itemOf(1, { item: '[value]="0"' }),
 					itemOf(2, { item: '[value]="1"' }),
 				),
@@ -551,7 +550,7 @@ describe('BrnAccordion', () => {
 			const valueChange = vi.fn();
 			const { user } = await setup(
 				accordionOf(
-					'type="multiple" (valueChange)="valueChange($event)"',
+					'multiple (valueChange)="valueChange($event)"',
 					itemOf(1, { item: 'value="one"' }),
 					itemOf(2, { item: 'value="two"' }),
 				),

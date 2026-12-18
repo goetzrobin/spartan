@@ -22,7 +22,7 @@ class Content {}
 	template: `
 		<div brnDialog>
 			<button brnDialogTrigger data-testid="trigger">Open</button>
-			<div brnDialogContent *brnDialogPortal="let ctx; container: container()" data-testid="dialog">Dialog content</div>
+			<div brnDialogPopup *brnDialogPortal="let ctx; container: container()" data-testid="dialog">Dialog content</div>
 		</div>
 	`,
 })
@@ -36,7 +36,7 @@ class InputHost {
 	template: `
 		<div brnDialog>
 			<button brnDialogTrigger data-testid="trigger">Open</button>
-			<div brnDialogContent *brnDialogPortal data-testid="dialog">Dialog content</div>
+			<div brnDialogPopup *brnDialogPortal data-testid="dialog">Dialog content</div>
 		</div>
 	`,
 })
@@ -49,7 +49,7 @@ class UnboundHost {}
 	template: `
 		<div brnDialog>
 			<button brnDialogTrigger data-testid="trigger">Open</button>
-			<div brnDialogContent *brnDialogPortal data-testid="dialog">Dialog content</div>
+			<div brnDialogPopup *brnDialogPortal data-testid="dialog">Dialog content</div>
 		</div>
 	`,
 })

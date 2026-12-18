@@ -1,22 +1,44 @@
-import { InjectionToken, type ValueProvider, inject } from '@angular/core';
+import { computed, type Provider, type Signal } from '@angular/core';
+import { brnConfig } from '@spartan-ng/brain/core';
 import type { ButtonVariants } from './hlm-button';
 
-export interface BrnButtonConfig {
-	variant: ButtonVariants['variant'];
-	size: ButtonVariants['size'];
+export interface HlmButtonConfig {
+	readonly variant: ButtonVariants['variant'];
+	readonly size: ButtonVariants['size'];
 }
 
-const defaultConfig: BrnButtonConfig = {
-	variant: 'default',
-	size: 'default',
-};
+const HLM_BUTTON_DEFAULTS: HlmButtonConfig = { variant: 'default', size: 'default' };
 
-const BrnButtonConfigToken = new InjectionToken<BrnButtonConfig>('BrnButtonConfig');
+const buttonConfig = brnConfig<HlmButtonConfig>('HlmButtonConfig', HLM_BUTTON_DEFAULTS);
 
-export function provideBrnButtonConfig(config: Partial<BrnButtonConfig>): ValueProvider {
-	return { provide: BrnButtonConfigToken, useValue: { ...defaultConfig, ...config } };
+export function provideHlmButtonConfig(config: Partial<HlmButtonConfig>): Provider {
+	return buttonConfig.provide(config);
 }
 
-export function injectBrnButtonConfig(): BrnButtonConfig {
-	return inject(BrnButtonConfigToken, { optional: true }) ?? defaultConfig;
+export function injectHlmButtonConfig(): HlmButtonConfig {
+	return buttonConfig.inject();
+}
+
+export interface HlmButtonInputs {
+	variant(): ButtonVariants['variant'];
+	size(): ButtonVariants['size'];
+}
+
+export interface HlmButtonSettings {
+	readonly variant: Signal<ButtonVariants['variant']>;
+	readonly size: Signal<ButtonVariants['size']>;
+}
+
+export function injectHlmButtonSettings(inputs: HlmButtonInputs): HlmButtonSettings {
+	const config = injectHlmButtonConfig();
+	return {
+		variant: computed(() => {
+			const variant = inputs.variant();
+			return variant === undefined ? config.variant : variant;
+		}),
+		size: computed(() => {
+			const size = inputs.size();
+			return size === undefined ? config.size : size;
+		}),
+	};
 }

@@ -1,8 +1,22 @@
 import { formatFiles, type Tree } from '@nx/devkit';
 import { visitFiles } from '../../utils/visit-files';
+import { usesOnlyBrain } from '../healthcheck/utils/rewrite-files';
 import type { MigrateDialogGeneratorSchema } from './schema';
 
 export const ignoreFiles = ['hlm-alert-dialog-trigger.ts', 'hlm-dialog-trigger.ts', 'hlm-popover-trigger.ts'];
+
+const BRAIN_PARTS = [
+	{ library: 'alert-dialog', from: 'brnAlertDialogTrigger', to: 'hlmAlertDialogTrigger' },
+	{ library: 'dialog', from: 'brnDialogTrigger', to: 'hlmDialogTrigger' },
+	{ library: 'popover', from: 'brnPopoverTrigger', to: 'hlmPopoverTrigger' },
+	{ library: 'popover', from: 'brn-popover', to: 'hlm-popover' },
+	{ library: 'sheet', from: 'brnSheetTrigger', to: 'hlmSheetTrigger' },
+];
+
+/** The brain parts of a file that this migration moves to helm. */
+export function brainPartsToMove(tree: Tree, path: string, content: string) {
+	return BRAIN_PARTS.filter(({ library, from }) => content.includes(from) && !usesOnlyBrain(tree, path, library));
+}
 
 export async function migrateDialogGenerator(tree: Tree, { skipFormat }: MigrateDialogGeneratorSchema) {
 	replaceSelector(tree);
@@ -23,44 +37,18 @@ function replaceSelector(tree: Tree) {
 			return;
 		}
 
-		let content = tree.read(path, 'utf-8');
+		const content = tree.read(path, 'utf-8');
 
 		if (!content) {
 			return;
 		}
 
-		// alert-dialog trigger
-		if (content.includes('brnAlertDialogTrigger')) {
-			content = content
-				.replace(/brnAlertDialogTrigger/g, 'hlmAlertDialogTrigger')
-				.replace(/brnAlertDialogTriggerFor/g, 'hlmAlertDialogTriggerFor');
-		}
+		const updated = brainPartsToMove(tree, path, content).reduce(
+			(text, { from, to }) => text.replaceAll(from, to),
+			content,
+		);
 
-		// dialog trigger
-		if (content.includes('brnDialogTrigger')) {
-			content = content
-				.replace(/brnDialogTrigger/g, 'hlmDialogTrigger')
-				.replace(/brnDialogTriggerFor/g, 'hlmDialogTriggerFor');
-		}
-
-		// popover trigger
-		if (content.includes('brnPopoverTrigger')) {
-			content = content
-				.replace(/brnPopoverTrigger/g, 'hlmPopoverTrigger')
-				.replace(/brnPopoverTriggerFor/g, 'hlmPopoverTriggerFor');
-		}
-
-		// popover
-		if (content.includes('brn-popover')) {
-			content = content.replace(/brn-popover/g, 'hlm-popover');
-		}
-
-		// sheet trigger
-		if (content.includes('brnSheetTrigger')) {
-			content = content.replace(/brnSheetTrigger/g, 'hlmSheetTrigger');
-		}
-
-		tree.write(path, content);
+		tree.write(path, updated);
 	});
 }
 

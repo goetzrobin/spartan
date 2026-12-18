@@ -10,7 +10,7 @@ import {
 	type OnInit,
 	type SimpleChanges,
 } from '@angular/core';
-import { BrnIds } from '@spartan-ng/brain/core';
+import { BrnIds, brnOptional } from '@spartan-ng/brain/core';
 import { injectBrnMeter } from './brn-meter-token';
 
 @Directive({
@@ -46,7 +46,7 @@ export class BrnMeterLabel implements OnInit, OnChanges {
 	private readonly _meter = injectBrnMeter();
 	private readonly _generatedId = inject(BrnIds).next('brn-meter-label-');
 
-	public readonly id = input<string | null>(null);
+	public readonly id = input<string | undefined, string | null | undefined>(undefined, { transform: brnOptional });
 	public readonly labelId = computed(() => this.id() ?? this._generatedId);
 
 	constructor() {

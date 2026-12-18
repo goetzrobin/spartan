@@ -31,7 +31,7 @@ A family (`describe.for`, `it.each`) is one line. Base UI runs the `uncontrolled
 ### data-instant
 
 2. `pc-2` **is focus when the card opens from trigger focus** (browser; covered)
-   features: "is "focus" when focus on the trigger opens the card, and the reason is trigger-focus, also for the close on blur". `brnHoverCardContent` renders `data-instant`; a focus open and the close that follows a blur report `trigger-focus`.
+   features: "is "focus" when focus on the trigger opens the card, and the reason is trigger-focus, also for the close on blur". `brnHoverCardPopup` renders `data-instant`; a focus open and the close that follows a blur report `trigger-focus`.
 3. `pc-3` **is dismiss when Escape closes the card** (browser; covered)
    features: "is "dismiss" after Escape closed the card".
 
@@ -177,7 +177,7 @@ Base UI counts React renders of a third trigger. The Angular counterpart is that
 ## PreviewCardViewport.test.tsx
 
 1. `pc-48` **throws a descriptive error when rendered outside <PreviewCard.Positioner>** (browser; covered)
-   viewport: "throws when it is not inside brnHoverCardContent". The portal creates the positioner around the content; the content is the popup.
+   viewport: "throws when it is not inside brnHoverCardPopup". The portal creates the positioner around the content; the content is the popup.
 
 ## PreviewCardPositioner.test.tsx
 

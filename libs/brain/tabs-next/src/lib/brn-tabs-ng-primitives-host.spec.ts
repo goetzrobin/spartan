@@ -49,7 +49,7 @@ class InjectorOf {
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
 		<ng-template #button>
-			<button [brnTabsTrigger]="value()" [disabled]="disabled()" brnTestTabStopProbe>{{ value() }}</button>
+			<button brnTabsTrigger [value]="value()" [disabled]="disabled()" brnTestTabStopProbe>{{ value() }}</button>
 			<span [attr.data-testid]="value() + '-action'" tabindex="-1" brnTestForwardKeys>Action</span>
 		</ng-template>
 	`,
@@ -64,14 +64,14 @@ class TestTab {
 	selector: 'brn-test-tabs',
 	imports: [BrnTabsImports, NgTemplateOutlet, InjectorOf],
 	changeDetection: ChangeDetectionStrategy.OnPush,
-	hostDirectives: [{ directive: BrnTabs, inputs: ['orientation'], outputs: ['brnTabsChange'] }],
+	hostDirectives: [{ directive: BrnTabs, inputs: ['orientation'], outputs: ['valueChange'] }],
 	template: `
 		<div brnTabsList [activateOnFocus]="false" brnTestInjector #listInjector="brnTestInjector">
 			@for (tab of tabs(); track tab.value()) {
 				<ng-container [ngTemplateOutlet]="tab.button()" [ngTemplateOutletInjector]="listInjector.injector" />
 			}
 		</div>
-		<div [brnTabsContent]="selected()">Panel {{ selected() }}</div>
+		<div brnTabsPanel [value]="selected()">Panel {{ selected() }}</div>
 	`,
 })
 class TestTabs {
@@ -84,7 +84,7 @@ class TestTabs {
 	imports: [TestTabs, TestTab],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<brn-test-tabs [orientation]="orientation()" (brnTabsChange)="changes.push($event)">
+		<brn-test-tabs [orientation]="orientation()" (valueChange)="changes.push($event)">
 			<brn-test-tab value="one" />
 			<brn-test-tab [disabled]="twoDisabled()" value="two" />
 			<brn-test-tab value="three" />

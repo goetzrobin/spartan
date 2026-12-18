@@ -41,7 +41,7 @@ class Autofocus {
 		>
 			<button brnDialogTrigger data-testid="trigger">Open</button>
 			<div
-				brnDialogContent
+				brnDialogPopup
 				*brnDialogPortal
 				data-testid="content"
 				[class]="contentClass()"
@@ -64,7 +64,7 @@ class Autofocus {
 		</div>
 		<div brnDialog>
 			<button brnDialogTrigger data-testid="other-trigger">Open other</button>
-			<div brnDialogContent *brnDialogPortal data-testid="other-content" style="position: fixed; top: 10px; left: 10px">
+			<div brnDialogPopup *brnDialogPortal data-testid="other-content" style="position: fixed; top: 10px; left: 10px">
 				<h2 brnDialogTitle>Other</h2>
 				<p brnDialogDescription>Other description</p>
 				<button brnDialogClose data-testid="other-close">Close</button>
@@ -303,7 +303,7 @@ describe('BrnDialog open and close requests', () => {
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
 		<div brnDialog [open]="open" defaultOpen>
-			<div brnDialogContent *brnDialogPortal data-testid="both-content"></div>
+			<div brnDialogPopup *brnDialogPortal data-testid="both-content"></div>
 		</div>
 	`,
 })

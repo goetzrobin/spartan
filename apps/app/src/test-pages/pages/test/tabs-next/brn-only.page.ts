@@ -9,7 +9,7 @@ import { HlmInput } from '@spartan-ng/helm/input';
 import { HlmLabel } from '@spartan-ng/helm/label';
 import { HlmTabsImports } from '@spartan-ng/helm/tabs-next';
 import type { StoryArgs } from '../../../../app/shared/test/story-args';
-import { applyTestArgs, oneOf } from '../../../../app/shared/test/test-args';
+import { applyTestArgs, booleanArg } from '../../../../app/shared/test/test-args';
 import { SpartanTestShell } from '../../../../app/shared/test/test-shell';
 import { Args } from './tabs-next.cases';
 
@@ -25,21 +25,21 @@ export const routeMeta: RouteMeta = {
 		<spartan-test-shell>
 			<div brnTabs defaultValue="account" class="mx-auto block max-w-3xl">
 				<div brnTabsList class="grid w-full grid-cols-2" [attr.aria-label]="'tabs example'">
-					<button brnTabsTrigger="account">Account</button>
-					<button brnTabsTrigger="password">Password</button>
+					<button brnTabsTrigger value="account">Account</button>
+					<button brnTabsTrigger value="password">Password</button>
 				</div>
-				<div brnTabsContent="account">Account content</div>
-				<div brnTabsContent="password">Password content</div>
+				<div brnTabsPanel value="account">Account content</div>
+				<div brnTabsPanel value="password">Password content</div>
 			</div>
 		</spartan-test-shell>
 	`,
 })
 export default class TabsNextBrnOnlyTestPage {
-	public activationMode: StoryArgs<Args>['activationMode'] = 'manual';
+	public activateOnFocus: StoryArgs<Args>['activateOnFocus'] = false;
 
 	constructor() {
 		applyTestArgs<TabsNextBrnOnlyTestPage>(this, {
-			activationMode: oneOf('automatic', 'manual'),
+			activateOnFocus: booleanArg,
 		});
 	}
 }

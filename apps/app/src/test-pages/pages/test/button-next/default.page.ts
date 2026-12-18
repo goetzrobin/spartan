@@ -16,14 +16,14 @@ export const routeMeta: RouteMeta = {
 	template: `
 		<spartan-test-shell>
 			<div class="flex flex-wrap items-center gap-3">
-				<button id="default" hlmBtn>Default</button>
-				<button id="destructive" hlmBtn variant="destructive">Destructive</button>
-				<button id="outline" hlmBtn variant="outline">Outline</button>
-				<button id="secondary" hlmBtn variant="secondary">Secondary</button>
-				<button id="ghost" hlmBtn variant="ghost">Ghost</button>
-				<button id="link" hlmBtn variant="link">Link</button>
-				<button id="small" hlmBtn size="sm">Small</button>
-				<button id="large" hlmBtn size="lg">Large</button>
+				<button id="default" hlmButton>Default</button>
+				<button id="destructive" hlmButton variant="destructive">Destructive</button>
+				<button id="outline" hlmButton variant="outline">Outline</button>
+				<button id="secondary" hlmButton variant="secondary">Secondary</button>
+				<button id="ghost" hlmButton variant="ghost">Ghost</button>
+				<button id="link" hlmButton variant="link">Link</button>
+				<button id="small" hlmButton size="sm">Small</button>
+				<button id="large" hlmButton size="lg">Large</button>
 			</div>
 		</spartan-test-shell>
 	`,

@@ -90,7 +90,7 @@ const FAMILY = FUNCTIONS.flatMap(({ prop }) => CASES.map((test) => ({ ...test, p
 				>
 					Link
 				</a>
-				<div brnHoverCardContent *brnHoverCardPortal data-testid="card">
+				<div brnHoverCardPopup *brnHoverCardPortal data-testid="card">
 					<div brnHoverCardViewport>
 						<span
 							*brnHoverCardViewportContent

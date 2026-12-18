@@ -24,7 +24,7 @@ const OPEN_ONLY = `${SLIDE_DOWN}
 async function setup(panel: string, css: string) {
 	const cleanup = [allowMotion(), addStyles(css)];
 	const view = await render(
-		`<brn-collapsible defaultExpanded>
+		`<brn-collapsible defaultOpen>
 			<button brnCollapsibleTrigger>Trigger</button>
 			${panel}
 		</brn-collapsible>`,
@@ -41,9 +41,9 @@ async function setup(panel: string, css: string) {
 	};
 }
 
-const KEPT = `<div brnCollapsibleContent class="animation-test-panel" data-testid="panel">${PANEL_CONTENT}</div>`;
+const KEPT = `<div brnCollapsiblePanel class="animation-test-panel" data-testid="panel">${PANEL_CONTENT}</div>`;
 
-describe('BrnCollapsibleContent CSS animations', () => {
+describe('BrnCollapsiblePanel CSS animations', () => {
 	const restores: (() => void)[] = [];
 	afterEach(() => {
 		for (const restore of restores.splice(0)) restore();
@@ -60,7 +60,7 @@ describe('BrnCollapsibleContent CSS animations', () => {
 
 	it('animates on reopen after an initially open panel is removed by the render function [col-15]', async () => {
 		const { user, trigger, restore } = await setup(
-			`<div *brnCollapsiblePresence brnCollapsibleContent class="removable-animation-panel" data-testid="panel">
+			`<div *brnCollapsiblePresence brnCollapsiblePanel class="removable-animation-panel" data-testid="panel">
 				${PANEL_CONTENT}
 			</div>`,
 			`@keyframes removable-panel-open { from { opacity: 0; } to { opacity: 1; } }
@@ -109,7 +109,7 @@ describe('BrnCollapsibleContent CSS animations', () => {
 
 	it('restores measured dimensions before applying a closing keyframe animation [col-17]', async () => {
 		const { user, trigger, restore } = await setup(
-			`<div brnCollapsibleContent class="closing-animation-panel" data-testid="panel">${PANEL_CONTENT}</div>`,
+			`<div brnCollapsiblePanel class="closing-animation-panel" data-testid="panel">${PANEL_CONTENT}</div>`,
 			`${SLIDE_UP}
 			.closing-animation-panel[data-closed] { overflow: hidden; animation: panel-slide-up 100ms linear; }`,
 		);

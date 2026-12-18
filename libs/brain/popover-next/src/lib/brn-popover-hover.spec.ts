@@ -14,7 +14,7 @@ import { type BrnPopoverEvent, type BrnTriggerId, toBrnTriggerId } from './model
 	template: `
 		<div brnPopover style="display: block; padding: 40px 0 0 150px">
 			<button brnPopoverTrigger openOnHover [delay]="50" [closeDelay]="0" data-testid="trigger">Profile</button>
-			<div brnPopoverContent *brnPopoverPortal data-testid="content" style="width: 120px; height: 60px">
+			<div brnPopoverPopup *brnPopoverPortal data-testid="content" style="width: 120px; height: 60px">
 				<button data-testid="inside">Follow</button>
 			</div>
 		</div>

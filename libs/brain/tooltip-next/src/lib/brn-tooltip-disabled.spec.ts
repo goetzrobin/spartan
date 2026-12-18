@@ -11,7 +11,7 @@ import { BrnTooltip, BrnTooltipImports } from '../index';
 		<div style="margin: 150px">
 			<span brnTooltip #tip="brnTooltip" [disabled]="disabled()" (openChange)="changes.push($event)">
 				<button brnTooltipTrigger delay="0" [disabled]="triggerDisabled()" data-testid="trigger">Save</button>
-				<span brnTooltipContent *brnTooltipPortal data-testid="content">Save the file</span>
+				<span brnTooltipPopup *brnTooltipPortal data-testid="content">Save the file</span>
 			</span>
 		</div>
 		<button data-testid="after">After</button>

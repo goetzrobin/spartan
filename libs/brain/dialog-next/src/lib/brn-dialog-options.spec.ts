@@ -23,7 +23,7 @@ import { backdrops, find, get, settle, wait } from './brn-dialog-testing';
 			(openChangeDetails)="reasons.push($event.reason)"
 		>
 			<button brnDialogTrigger data-testid="trigger" [disabled]="triggerDisabled()">Open</button>
-			<div brnDialogContent *brnDialogPortal data-testid="content" style="position: fixed; top: 100px; left: 100px">
+			<div brnDialogPopup *brnDialogPortal data-testid="content" style="position: fixed; top: 100px; left: 100px">
 				<input data-testid="first" />
 				<input data-testid="second" />
 				<button brnDialogClose data-testid="close" [disabled]="closeDisabled()">Close</button>
@@ -278,7 +278,7 @@ describe('BrnDialog options', () => {
 	template: `
 		<button data-testid="opener" (pointerdown)="open.set(true)">Open on pointer down</button>
 		<div brnDialog [open]="open()" [modal]="false" (openChange)="open.set($event)">
-			<div brnDialogContent *brnDialogPortal data-testid="content" style="position: fixed; top: 100px; left: 100px">
+			<div brnDialogPopup *brnDialogPortal data-testid="content" style="position: fixed; top: 100px; left: 100px">
 				<button brnDialogClose>Close</button>
 			</div>
 		</div>
@@ -323,7 +323,7 @@ const handle = createBrnDialogHandle();
 	template: `
 		<div brnDialog defaultOpen [handle]="handle" (openChangeComplete)="completed.push($event)">
 			<brn-test-closer />
-			<div brnDialogContent *brnDialogPortal data-testid="content">
+			<div brnDialogPopup *brnDialogPortal data-testid="content">
 				<button brnDialogClose>Close</button>
 			</div>
 		</div>
@@ -348,7 +348,7 @@ describe('BrnDialog with defaultOpen', () => {
 	imports: [BrnDialogImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<div brnDialogContent></div>
+		<div brnDialogPopup></div>
 	`,
 })
 class OrphanContent {}
@@ -376,7 +376,7 @@ class OrphanCloseInPopover {}
 describe('BrnDialog parts outside a dialog', () => {
 	it('name the dialog part and the dialog in the error', () => {
 		expect(() => TestBed.createComponent(OrphanContent)).toThrowError(
-			'BrnDialog: brnDialogContent must be placed inside an element with brnDialog.',
+			'BrnDialog: brnDialogPopup must be placed inside an element with brnDialog.',
 		);
 		expect(() => {
 			TestBed.createComponent(OrphanTrigger).detectChanges();

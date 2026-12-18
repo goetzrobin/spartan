@@ -12,7 +12,12 @@ function after(state: BrnPopoverState, event: BrnPopoverEvent): BrnPopoverState 
 
 describe('brnPopoverPresent', () => {
 	it('is true while the popup is open or closing, and false once closed, kept or not', () => {
-		const open = after(initialBrnPopoverState(false, keeping), { type: 'trigger-press', trigger: T1, input: 'mouse' });
+		const open = after(initialBrnPopoverState(false, keeping), {
+			type: 'trigger-press',
+			trigger: T1,
+			input: 'mouse',
+			action: 'activate',
+		});
 		const closing = after(open, { type: 'escape-key' });
 		const kept = after(closing, { type: 'exit-finished' });
 		expect([open, closing, kept].map((state) => [state.kind, brnPopoverPresent(state)])).toEqual([

@@ -154,7 +154,7 @@ export const routeMeta: RouteMeta = {
 
 			<spartan-page-bottom-nav>
 				<spartan-page-bottom-nav-link href="rtl" label="RTL" />
-				<spartan-page-bottom-nav-link direction="previous" href="dark-mode" label="Dark Mode" />
+				<spartan-page-bottom-nav-link direction="previous" href="configuration" label="Configuration" />
 			</spartan-page-bottom-nav>
 		</section>
 

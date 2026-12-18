@@ -102,8 +102,11 @@ test.describe('pagination-next', () => {
 		await expect(nav(page).getByText('More pages')).toHaveCount(2);
 
 		await pageButton(page, '10').click();
+		await expect(readout).toHaveText('Page 10, 10 per page');
 		await control(page, 'Go to previous page').focus();
 		await page.keyboard.press('Enter');
+		await expect(readout).toHaveText('Page 9, 10 per page');
+		await expect(control(page, 'Go to next page')).toBeEnabled();
 		await control(page, 'Go to next page').focus();
 		await page.keyboard.press('Enter');
 		await expect(readout).toHaveText('Page 10, 10 per page');

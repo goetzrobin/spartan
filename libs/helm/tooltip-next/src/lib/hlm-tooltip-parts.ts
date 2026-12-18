@@ -1,11 +1,13 @@
 import { Directive } from '@angular/core';
 import { BrnPopoverPortal, provideBrnPopoverPositionerClass } from '@spartan-ng/brain/popover-next';
-import { BrnTooltipArrow, BrnTooltipContent, BrnTooltipTrigger } from '@spartan-ng/brain/tooltip-next';
+import { BrnTooltipArrow, BrnTooltipPopup, BrnTooltipTrigger } from '@spartan-ng/brain/tooltip-next';
 import { classes } from '@spartan-ng/helm/utils';
+import { provideHlmTooltipTriggerConfigLayer } from './hlm-tooltip.token';
 
 @Directive({
 	selector: '[hlmTooltipTrigger]',
 	exportAs: 'hlmTooltipTrigger',
+	providers: [provideHlmTooltipTriggerConfigLayer()],
 	hostDirectives: [
 		{
 			directive: BrnTooltipTrigger,
@@ -50,7 +52,7 @@ export class HlmTooltipPortal {}
 			'z-50 data-anchor-hidden:invisible data-anchor-hidden:transition-none data-anchor-hidden:**:transition-none',
 		),
 	],
-	hostDirectives: [{ directive: BrnTooltipContent, inputs: ['id', 'positionerClass'] }],
+	hostDirectives: [{ directive: BrnTooltipPopup, inputs: ['id', 'positionerClass'] }],
 	host: { 'data-slot': 'tooltip-content' },
 })
 export class HlmTooltipContent {

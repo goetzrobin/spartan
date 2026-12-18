@@ -10,10 +10,10 @@ import { backdrops, brnDialogChangeDetectionModes, find, get, settle } from './b
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
 		<div brnDialog defaultOpen>
-			<div brnDialogContent *brnDialogPortal data-testid="parent" style="position: fixed; top: 20px; left: 20px">
+			<div brnDialogPopup *brnDialogPortal data-testid="parent" style="position: fixed; top: 20px; left: 20px">
 				<button brnDialogTrigger [handle]="child" data-testid="open-child">Open child</button>
 				<div brnDialog [handle]="child">
-					<div brnDialogContent *brnDialogPortal data-testid="child" style="position: fixed; top: 80px; left: 80px">
+					<div brnDialogPopup *brnDialogPortal data-testid="child" style="position: fixed; top: 80px; left: 80px">
 						<button brnDialogClose data-testid="close-child">Close child</button>
 					</div>
 				</div>
@@ -30,11 +30,9 @@ class ChildHandleHost {
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
 		<div brnDialog [handle]="help">
-			<div brnDialogContent *brnDialogPortal data-testid="help" style="position: fixed; top: 20px; left: 20px">
-				Help
-			</div>
+			<div brnDialogPopup *brnDialogPortal data-testid="help" style="position: fixed; top: 20px; left: 20px">Help</div>
 			<div brnDialog [handle]="section">
-				<div brnDialogContent *brnDialogPortal data-testid="section" style="position: fixed; top: 80px; left: 80px">
+				<div brnDialogPopup *brnDialogPortal data-testid="section" style="position: fixed; top: 80px; left: 80px">
 					Section
 				</div>
 			</div>
@@ -51,14 +49,14 @@ class HelpSectionHost {
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
 		<div brnDialog defaultOpen (openChangeDetails)="parentChanges.push($event)">
-			<div brnDialogContent *brnDialogPortal data-testid="parent" style="position: fixed; top: 20px; left: 20px">
+			<div brnDialogPopup *brnDialogPortal data-testid="parent" style="position: fixed; top: 20px; left: 20px">
 				<div brnDialog defaultOpen>
-					<div brnDialogContent *brnDialogPortal data-testid="nested" style="position: fixed; top: 80px; left: 80px">
+					<div brnDialogPopup *brnDialogPortal data-testid="nested" style="position: fixed; top: 80px; left: 80px">
 						Nested
 					</div>
 				</div>
 				<div brnDialog [handle]="handle">
-					<div brnDialogContent *brnDialogPortal data-testid="closed">Closed</div>
+					<div brnDialogPopup *brnDialogPortal data-testid="closed">Closed</div>
 				</div>
 			</div>
 		</div>

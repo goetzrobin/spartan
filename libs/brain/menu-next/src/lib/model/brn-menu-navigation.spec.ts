@@ -150,14 +150,17 @@ describe('brnMenuReachable', () => {
 	it.each([
 		['enabled', 'entry', true],
 		['enabled', 'arrow', true],
+		['enabled', 'arrow-skipping-disabled', true],
 		['enabled', 'typeahead', true],
 		['enabled', 'pointer', true],
 		['aria-disabled', 'entry', false],
 		['aria-disabled', 'arrow', true],
+		['aria-disabled', 'arrow-skipping-disabled', false],
 		['aria-disabled', 'typeahead', true],
 		['aria-disabled', 'pointer', true],
 		['native-disabled', 'entry', false],
 		['native-disabled', 'arrow', false],
+		['native-disabled', 'arrow-skipping-disabled', false],
 		['native-disabled', 'typeahead', false],
 		['native-disabled', 'pointer', false],
 	] as const)('an %s item is reachable by %s: %s', (focusability, via, reachable) => {

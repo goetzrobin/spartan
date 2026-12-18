@@ -16,7 +16,7 @@ class LoneTrigger {}
 	imports: [BrnPopoverImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<div brnPopoverContent>Popup</div>
+		<div brnPopoverPopup>Popup</div>
 	`,
 })
 class LoneContent {}
@@ -27,7 +27,7 @@ class LoneContent {}
 	template: `
 		<div brnPopover>
 			<button brnPopoverTrigger>Open</button>
-			<div brnPopoverContent>Popup</div>
+			<div brnPopoverPopup>Popup</div>
 		</div>
 	`,
 })
@@ -39,10 +39,10 @@ class ContentWithoutPortal {}
 	template: `
 		<div brnPopover>
 			<button brnPopoverTrigger data-testid="outer">Open</button>
-			<div brnPopoverContent *brnPopoverPortal>
+			<div brnPopoverPopup *brnPopoverPortal>
 				<div brnPopover>
 					<button brnPopoverTrigger>Inner</button>
-					<div brnPopoverContent>Stray</div>
+					<div brnPopoverPopup>Stray</div>
 				</div>
 			</div>
 		</div>
@@ -65,7 +65,7 @@ class LoneClose {}
 	template: `
 		<div brnPopover [defaultOpen]="true">
 			<button brnPopoverTrigger>Open</button>
-			<div brnPopoverContent *brnPopoverPortal data-testid="content">
+			<div brnPopoverPopup *brnPopoverPortal data-testid="content">
 				<p data-testid="child">Hello</p>
 				<button brnPopoverClose>Close</button>
 			</div>
@@ -90,13 +90,13 @@ describe.each(brnChangeDetectionModes)('BrnPopover parts outside a popover (%s)'
 
 	it('content without a popover throws a clear error [popup-2]', () => {
 		expect(() => TestBed.createComponent(LoneContent)).toThrow(
-			'BrnPopover: brnPopoverContent must be placed inside an element with brnPopover.',
+			'BrnPopover: brnPopoverPopup must be placed inside an element with brnPopover.',
 		);
 	});
 
 	it('content inside its popover but outside its portal throws [positioner-1]', () => {
 		expect(() => TestBed.createComponent(ContentWithoutPortal)).toThrow(
-			'BrnPopover: brnPopoverContent must be placed inside an element with *brnPopoverPortal.',
+			'BrnPopover: brnPopoverPopup must be placed inside an element with *brnPopoverPortal.',
 		);
 	});
 
@@ -113,9 +113,9 @@ describe.each(brnChangeDetectionModes)('BrnPopover parts outside a popover (%s)'
 		fixture.detectChanges();
 		await fixture.whenStable();
 		expect(errors.map((error) => (error instanceof Error ? error.message : String(error)))).toContain(
-			'BrnPopover: brnPopoverContent must be placed inside an element with *brnPopoverPortal. ' +
-				'The portal renders the content in the overlay. ' +
-				'Fix: put `brnPopoverContent` on the top-level element of the `*brnPopoverPortal` template.',
+			'BrnPopover: brnPopoverPopup must be placed inside an element with *brnPopoverPortal. ' +
+				'The portal renders the popup in the overlay. ' +
+				'Fix: put `brnPopoverPopup` on the top-level element of the `*brnPopoverPortal` template.',
 		);
 		fixture.destroy();
 	});

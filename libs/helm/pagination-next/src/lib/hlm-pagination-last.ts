@@ -7,7 +7,7 @@ import type { ButtonVariants } from '@spartan-ng/helm/button';
 import { hlm } from '@spartan-ng/helm/utils';
 import type { ClassValue } from 'cn';
 import { HlmPaginationLink } from './hlm-pagination-link';
-import { injectHlmPaginationConfig } from './hlm-pagination.token';
+import { injectHlmPaginationSettings } from './hlm-pagination.token';
 
 @Component({
 	selector: 'hlm-pagination-last',
@@ -24,9 +24,9 @@ import { injectHlmPaginationConfig } from './hlm-pagination.token';
 				[class]="_computedClass()"
 				[size]="_size()"
 				[disabled]="disabled()"
-				[attr.aria-label]="ariaLabel()"
+				[attr.aria-label]="settings.lastAriaLabel()"
 			>
-				<span [class]="_labelClass()">{{ text() }}</span>
+				<span [class]="_labelClass()">{{ settings.lastLabel() }}</span>
 				<ng-icon name="lucideChevronsRight" class="spartan-rtl-flip" />
 			</button>
 		} @else {
@@ -39,16 +39,15 @@ import { injectHlmPaginationConfig } from './hlm-pagination.token';
 				[queryParamsHandling]="queryParamsHandling()"
 				[size]="_size()"
 				[disabled]="disabled()"
-				[attr.aria-label]="ariaLabel()"
+				[attr.aria-label]="settings.lastAriaLabel()"
 			>
-				<span [class]="_labelClass()">{{ text() }}</span>
+				<span [class]="_labelClass()">{{ settings.lastLabel() }}</span>
 				<ng-icon name="lucideChevronsRight" class="spartan-rtl-flip" />
 			</a>
 		}
 	`,
 })
 export class HlmPaginationLast {
-	private readonly _config = injectHlmPaginationConfig();
 	private readonly _pagination = inject(BRN_PAGINATION);
 
 	public readonly userClass = input<ClassValue>('', { alias: 'class' });
@@ -62,11 +61,16 @@ export class HlmPaginationLast {
 	public readonly disabled = input<boolean, unknown>(false, { transform: booleanAttribute });
 
 	/** The accessible name of the control. */
-	public readonly ariaLabel = input<string>(this._config.lastAriaLabel, { alias: 'aria-label' });
+	public readonly ariaLabel = input<string | undefined>(undefined, { alias: 'aria-label' });
 	/** The visible text of the control. */
-	public readonly text = input<string>(this._config.lastLabel);
+	public readonly text = input<string | undefined>(undefined);
 	/** Whether the control shows only its icon. */
 	public readonly iconOnly = input<boolean, unknown>(false, { transform: booleanAttribute });
+	/** The label and the accessible name that apply: the input, or the config. */
+	public readonly settings = injectHlmPaginationSettings({
+		lastLabel: this.text,
+		lastAriaLabel: this.ariaLabel,
+	});
 
 	protected readonly _labelClass = computed(() => (this.iconOnly() ? 'sr-only' : 'hidden sm:block'));
 	protected readonly _size = computed<ButtonVariants['size']>(() => (this.iconOnly() ? 'icon' : 'default'));

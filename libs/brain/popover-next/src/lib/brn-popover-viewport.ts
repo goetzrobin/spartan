@@ -155,9 +155,9 @@ export class BrnPopoverViewport implements AfterContentInit {
 		if (this._popover.parts.content() === null) {
 			throw new Error(
 				brnPopoverFamilyMessage(
-					'BrnPopover: brnPopoverViewport must be placed inside an element with brnPopoverContent. ' +
-						'The viewport sizes the content it is placed in. ' +
-						'Fix: move `brnPopoverViewport` inside the element with `brnPopoverContent`.',
+					'BrnPopover: brnPopoverViewport must be placed inside an element with brnPopoverPopup. ' +
+						'The viewport sizes the popup it is placed in. ' +
+						'Fix: move `brnPopoverViewport` inside the element with `brnPopoverPopup`.',
 				),
 			);
 		}

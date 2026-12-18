@@ -41,7 +41,7 @@ export class HlmPaginationNextPagesStory {
 	selector: 'hlm-pagination-next-numbered-story',
 	imports: [HlmPaginationImports],
 	template: `
-		<hlm-numbered-pagination [(currentPage)]="page" [(itemsPerPage)]="pageSize" [totalItems]="totalItems" />
+		<hlm-numbered-pagination [(page)]="page" [(itemsPerPage)]="pageSize" [totalItems]="totalItems" />
 		<p class="${hlmP}" data-testid="page">Page {{ page() }}, {{ pageSize() }} per page</p>
 	`,
 })
@@ -55,7 +55,7 @@ export class HlmPaginationNextNumberedStory {
 	selector: 'hlm-pagination-next-query-params-story',
 	imports: [HlmPaginationImports],
 	template: `
-		<hlm-numbered-pagination-query-params [currentPage]="page()" [(itemsPerPage)]="pageSize" [totalItems]="50" />
+		<hlm-numbered-pagination-query-params [page]="page()" [(itemsPerPage)]="pageSize" [totalItems]="50" />
 		<p class="${hlmP}" data-testid="page">Page {{ page() }}</p>
 	`,
 })

@@ -20,7 +20,7 @@ import { BrnAlertDialogImports, createBrnAlertDialogHandle } from '../index';
 			>
 				<button brnAlertDialogTrigger data-testid="trigger">Delete</button>
 				<div
-					brnAlertDialogContent
+					brnAlertDialogPopup
 					*brnAlertDialogPortal
 					data-testid="content"
 					style="position: fixed; top: 100px; left: 100px; width: 240px"
@@ -31,16 +31,11 @@ import { BrnAlertDialogImports, createBrnAlertDialogHandle } from '../index';
 					<button data-testid="confirm">Delete</button>
 					<div brnDialog>
 						<button brnDialogTrigger data-testid="open-details">Details</button>
-						<div
-							brnDialogContent
-							*brnDialogPortal
-							data-testid="details"
-							style="position: fixed; top: 200px; left: 200px"
-						>
+						<div brnDialogPopup *brnDialogPortal data-testid="details" style="position: fixed; top: 200px; left: 200px">
 							<div brnAlertDialog>
 								<button brnAlertDialogTrigger data-testid="open-inner">Really?</button>
 								<div
-									brnAlertDialogContent
+									brnAlertDialogPopup
 									*brnAlertDialogPortal
 									data-testid="inner"
 									style="position: fixed; top: 260px; left: 260px"
@@ -71,7 +66,7 @@ class Host {
 		<div brnAlertDialog [defaultOpen]="true">
 			<div brnAlertDialogViewport *brnAlertDialogPortal data-testid="alert-viewport" style="position: fixed; inset: 0">
 				<div
-					brnAlertDialogContent
+					brnAlertDialogPopup
 					data-testid="alert-popup"
 					style="position: fixed; top: 100px; left: 100px; width: 200px"
 				>
@@ -255,14 +250,14 @@ describe('BrnAlertDialog', () => {
 			template: `
 				<div brnAlertDialog defaultOpen>
 					<div
-						brnAlertDialogContent
+						brnAlertDialogPopup
 						*brnAlertDialogPortal
 						data-testid="alert"
 						style="position: fixed; top: 100px; left: 100px"
 					>
 						<div brnPopover>
 							<button brnPopoverTrigger data-testid="open-popover">More</button>
-							<div brnPopoverContent *brnPopoverPortal data-testid="popover">
+							<div brnPopoverPopup *brnPopoverPortal data-testid="popover">
 								<button brnAlertDialogClose data-testid="close-all">Cancel</button>
 							</div>
 						</div>
@@ -289,12 +284,12 @@ describe('BrnAlertDialog', () => {
 			imports: [BrnAlertDialogImports],
 			changeDetection: ChangeDetectionStrategy.OnPush,
 			template: `
-				<div brnAlertDialogContent></div>
+				<div brnAlertDialogPopup></div>
 			`,
 		})
 		class Orphan {}
 		expect(() => TestBed.createComponent(Orphan)).toThrowError(
-			'BrnAlertDialog: brnAlertDialogContent must be placed inside an element with brnAlertDialog.',
+			'BrnAlertDialog: brnAlertDialogPopup must be placed inside an element with brnAlertDialog.',
 		);
 	});
 });

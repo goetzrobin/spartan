@@ -1,11 +1,11 @@
 import { Directive } from '@angular/core';
 import { BrnPopover, injectBrnPopover, provideBrnPopoverInstantRule } from '@spartan-ng/brain/popover-next';
-import { injectHlmPopoverConfig } from './hlm-popover.token';
+import { provideHlmPopoverConfigLayer } from './hlm-popover.token';
 
 @Directive({
-	selector: '[hlmPopover]',
+	selector: '[hlmPopover],hlm-popover',
 	exportAs: 'hlmPopover',
-	providers: [provideBrnPopoverInstantRule('press-popup')],
+	providers: [provideBrnPopoverInstantRule('press-popup'), provideHlmPopoverConfigLayer()],
 	hostDirectives: [
 		{
 			directive: BrnPopover,
@@ -17,6 +17,11 @@ import { injectHlmPopoverConfig } from './hlm-popover.token';
 				'sideOffset',
 				'alignOffset',
 				'collisionPadding',
+				'sideCollision',
+				'alignCollision',
+				'fallbackAxisSide',
+				'arrowPadding',
+				'trackPosition',
 				'modal',
 				'keepMounted',
 				'scrollBehavior',
@@ -26,6 +31,7 @@ import { injectHlmPopoverConfig } from './hlm-popover.token';
 				'anchor',
 				'disableAnchorTracking',
 				'triggerRenamed',
+				'triggerRemoved',
 				'finalFocus',
 			],
 			outputs: ['openChange', 'openChangeDetails', 'openChangeComplete'],
@@ -33,6 +39,5 @@ import { injectHlmPopoverConfig } from './hlm-popover.token';
 	],
 })
 export class HlmPopover {
-	private readonly _config = injectHlmPopoverConfig();
-	public readonly popover = injectBrnPopover({ sideOffset: () => this._config.sideOffset }, { name: 'HlmPopover' });
+	public readonly popover = injectBrnPopover();
 }

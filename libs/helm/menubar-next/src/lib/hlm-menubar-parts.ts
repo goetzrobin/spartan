@@ -1,9 +1,9 @@
 import { Directive, booleanAttribute, input } from '@angular/core';
 import {
-	BrnMenuContent,
 	BrnMenuGroup,
 	BrnMenuGroupLabel,
 	BrnMenuItemShortcut,
+	BrnMenuPopup,
 	BrnMenuSeparator,
 } from '@spartan-ng/brain/menu-next';
 import { BrnMenubarTrigger } from '@spartan-ng/brain/menubar-next';
@@ -28,7 +28,15 @@ export class HlmMenubarTrigger {
 @Directive({
 	selector: '[hlmMenubarPortal]',
 	exportAs: 'hlmMenubarPortal',
-	hostDirectives: [{ directive: BrnPopoverPortal, inputs: ['brnPopoverPortalContext: hlmMenubarPortalContext'] }],
+	hostDirectives: [
+		{
+			directive: BrnPopoverPortal,
+			inputs: [
+				'brnPopoverPortalContext: hlmMenubarPortalContext',
+				'brnPopoverPortalContainer: hlmMenubarPortalContainer',
+			],
+		},
+	],
 })
 export class HlmMenubarPortal {}
 
@@ -40,7 +48,7 @@ export class HlmMenubarPortal {}
 			'z-50 data-anchor-hidden:invisible data-anchor-hidden:transition-none data-anchor-hidden:**:transition-none',
 		),
 	],
-	hostDirectives: [{ directive: BrnMenuContent, inputs: ['id', 'positionerClass'] }],
+	hostDirectives: [{ directive: BrnMenuPopup, inputs: ['id', 'positionerClass'] }],
 	host: { 'data-slot': 'menubar-content' },
 })
 export class HlmMenubarContent {
@@ -60,7 +68,7 @@ export class HlmMenubarContent {
 			'z-50 data-anchor-hidden:invisible data-anchor-hidden:transition-none data-anchor-hidden:**:transition-none',
 		),
 	],
-	hostDirectives: [{ directive: BrnMenuContent, inputs: ['id', 'positionerClass'] }],
+	hostDirectives: [{ directive: BrnMenuPopup, inputs: ['id', 'positionerClass'] }],
 	host: { 'data-slot': 'menubar-sub-content' },
 })
 export class HlmMenubarSubContent {
@@ -87,7 +95,7 @@ export class HlmMenubarGroup {
 @Directive({
 	selector: '[hlmMenubarLabel],hlm-menubar-label',
 	exportAs: 'hlmMenubarLabel',
-	hostDirectives: [{ directive: BrnMenuGroupLabel, inputs: ['id'] }],
+	hostDirectives: [{ directive: BrnMenuGroupLabel, inputs: ['id', 'aria-hidden'] }],
 	host: {
 		'data-slot': 'menubar-label',
 		'[attr.data-inset]': 'inset() ? "" : null',
@@ -104,7 +112,7 @@ export class HlmMenubarLabel {
 @Directive({
 	selector: '[hlmMenubarSeparator],hlm-menubar-separator',
 	exportAs: 'hlmMenubarSeparator',
-	hostDirectives: [BrnMenuSeparator],
+	hostDirectives: [{ directive: BrnMenuSeparator, inputs: ['orientation'] }],
 	host: { 'data-slot': 'menubar-separator' },
 })
 export class HlmMenubarSeparator {
@@ -116,7 +124,7 @@ export class HlmMenubarSeparator {
 @Directive({
 	selector: '[hlmMenubarShortcut],hlm-menubar-shortcut',
 	exportAs: 'hlmMenubarShortcut',
-	hostDirectives: [{ directive: BrnMenuItemShortcut, inputs: ['id', 'brnMenuItemShortcutKeys: keys'] }],
+	hostDirectives: [{ directive: BrnMenuItemShortcut, inputs: ['id', 'keys'] }],
 	host: { 'data-slot': 'menubar-shortcut' },
 })
 export class HlmMenubarShortcut {

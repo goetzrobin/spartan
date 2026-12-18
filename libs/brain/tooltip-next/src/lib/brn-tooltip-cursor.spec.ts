@@ -28,12 +28,7 @@ const TOLERANCE = 2;
 				>
 					Trigger
 				</button>
-				<span
-					brnTooltipContent
-					*brnTooltipPortal
-					data-testid="content"
-					style="display: block; width: 40px; height: 20px"
-				>
+				<span brnTooltipPopup *brnTooltipPortal data-testid="content" style="display: block; width: 40px; height: 20px">
 					Tooltip
 				</span>
 			</span>
@@ -57,7 +52,7 @@ class AxisHost {
 			<button brnTooltipTrigger [handle]="handle" id="trigger-1" data-testid="trigger-1">Trigger 1</button>
 			<button brnTooltipTrigger [handle]="handle" id="trigger-2" data-testid="trigger-2">Trigger 2</button>
 			<span brnTooltip [handle]="handle" trackCursorAxis="both">
-				<span brnTooltipContent *brnTooltipPortal data-testid="content">Content</span>
+				<span brnTooltipPopup *brnTooltipPortal data-testid="content">Content</span>
 			</span>
 		</div>
 	`,
@@ -75,7 +70,7 @@ class DetachedHost {
 			<button brnTooltipTrigger [handle]="handle" id="lower" data-testid="lower" delay="0">Lower</button>
 		</div>
 		<span brnTooltip [handle]="handle" side="bottom" trackCursorAxis="x">
-			<span brnTooltipContent *brnTooltipPortal data-testid="content">Content</span>
+			<span brnTooltipPopup *brnTooltipPortal data-testid="content">Content</span>
 		</span>
 	`,
 })

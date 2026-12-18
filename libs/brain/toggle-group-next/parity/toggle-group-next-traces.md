@@ -35,8 +35,8 @@ API follows Base UI:
   Base UI sets both on a native button inside a composite.
 
 Kept from 1.x, with no counterpart in Base UI: `nullable` (false: the last pressed item cannot be
-released; ng-primitives calls it `allowDeselection`), the `brn-toggle-group` element selector, and
-`data-state="on|off"` on the items. Added from ng-primitives: `compareWith` for values that are not
+released; ng-primitives calls it `allowDeselection`) and the `brn-toggle-group` element selector. The items'
+`data-state="on|off"` is gone; `data-pressed` replaces it (migration `toggle-group-1x:data-state`). Added from ng-primitives: `compareWith` for values that are not
 compared by identity, and a config token (`provideBrnToggleGroupConfig`).
 
 Its state is a model (`src/lib/model`): `live` (with `multiple`, `nullable` and whether the missing-value

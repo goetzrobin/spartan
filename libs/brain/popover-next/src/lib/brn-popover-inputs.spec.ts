@@ -29,6 +29,11 @@ describe('BrnPopover input checks', () => {
 		expect(brnFinalFocusMode(true, rule)).toBe(rule);
 	});
 
+	it('reads an undefined modal as not set', () => {
+		expect(brnModalInput(undefined)).toBeUndefined();
+		expect([true, false, 'trap-focus'].map(brnModalInput)).toEqual([true, false, 'trap-focus']);
+	});
+
 	it('names the allowed values for an unknown side, align or modal [ng-16]', () => {
 		expect(() => brnSideInput('up')).toThrow(
 			'side must be one of top, right, bottom, left, inline-start, inline-end, got "up"',

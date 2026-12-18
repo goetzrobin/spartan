@@ -246,11 +246,11 @@ const table: Record<ContextName, Partial<Record<Row, Partial<Record<ColumnName, 
 			'change-proposed':
 				'ready/queued | accepted | {"pending":{"kind":"announcing","id":1,"value":true,"cause":"first","settle":null,"queued":[{"value":true,"cause":"click","settle":null}]}} | []',
 			'change-proposed/same':
-				'ready/queued | accepted | {"pending":{"kind":"announcing","id":1,"value":true,"cause":"first","settle":null,"queued":[{"value":false,"cause":null,"settle":null}]}} | []',
+				'ready/queued | accepted | {"pending":{"kind":"announcing","id":1,"value":true,"cause":"first","settle":null,"queued":[{"value":false,"cause":"program","settle":null}]}} | []',
 			'change-proposed/asked':
 				'ready/queued | accepted | {"pending":{"kind":"announcing","id":1,"value":true,"cause":"first","settle":null,"queued":[{"value":true,"cause":"click"}]}} | []',
 			'change-proposed/same/asked':
-				'ready/queued | accepted | {"pending":{"kind":"announcing","id":1,"value":true,"cause":"first","settle":null,"queued":[{"value":false,"cause":null}]}} | []',
+				'ready/queued | accepted | {"pending":{"kind":"announcing","id":1,"value":true,"cause":"first","settle":null,"queued":[{"value":false,"cause":"program"}]}} | []',
 			'change-canceled': 'ready | accepted | {"pending":{"kind":"none"}} | []',
 			'change-canceled/stale': 'ready/announcing | ignored | {} | []',
 			'change-announced':
@@ -303,11 +303,11 @@ const table: Record<ContextName, Partial<Record<Row, Partial<Record<ColumnName, 
 			'change-proposed':
 				'ready/queued | accepted | {"pending":{"kind":"announcing","id":1,"value":true,"cause":"first","settle":null,"queued":[{"value":true,"cause":"second","settle":null},{"value":false,"cause":"third","settle":null},{"value":true,"cause":"click","settle":null}]}} | []',
 			'change-proposed/same':
-				'ready/queued | accepted | {"pending":{"kind":"announcing","id":1,"value":true,"cause":"first","settle":null,"queued":[{"value":true,"cause":"second","settle":null},{"value":false,"cause":"third","settle":null},{"value":false,"cause":null,"settle":null}]}} | []',
+				'ready/queued | accepted | {"pending":{"kind":"announcing","id":1,"value":true,"cause":"first","settle":null,"queued":[{"value":true,"cause":"second","settle":null},{"value":false,"cause":"third","settle":null},{"value":false,"cause":"program","settle":null}]}} | []',
 			'change-proposed/asked':
 				'ready/queued | accepted | {"pending":{"kind":"announcing","id":1,"value":true,"cause":"first","settle":null,"queued":[{"value":true,"cause":"second","settle":null},{"value":false,"cause":"third","settle":null},{"value":true,"cause":"click"}]}} | []',
 			'change-proposed/same/asked':
-				'ready/queued | accepted | {"pending":{"kind":"announcing","id":1,"value":true,"cause":"first","settle":null,"queued":[{"value":true,"cause":"second","settle":null},{"value":false,"cause":"third","settle":null},{"value":false,"cause":null}]}} | []',
+				'ready/queued | accepted | {"pending":{"kind":"announcing","id":1,"value":true,"cause":"first","settle":null,"queued":[{"value":true,"cause":"second","settle":null},{"value":false,"cause":"third","settle":null},{"value":false,"cause":"program"}]}} | []',
 			'change-canceled':
 				'ready/queued | accepted | {"pending":{"kind":"announcing","id":2,"value":true,"cause":"second","settle":null,"queued":[{"value":false,"cause":"third","settle":null}]},"proposals":2} | [{"type":"announce-change","id":2,"value":true,"cause":"second"}]',
 			'change-canceled/stale': 'ready/queued | ignored | {} | []',
@@ -361,11 +361,11 @@ const table: Record<ContextName, Partial<Record<Row, Partial<Record<ColumnName, 
 			'change-proposed':
 				'ready/governing/queued | accepted | {"pending":{"kind":"governing","id":1,"value":true,"settle":null,"queued":[{"value":true,"cause":"click","settle":null}]}} | []',
 			'change-proposed/same':
-				'ready/governing/queued | accepted | {"pending":{"kind":"governing","id":1,"value":true,"settle":null,"queued":[{"value":false,"cause":null,"settle":null}]}} | []',
+				'ready/governing/queued | accepted | {"pending":{"kind":"governing","id":1,"value":true,"settle":null,"queued":[{"value":false,"cause":"program","settle":null}]}} | []',
 			'change-proposed/asked':
 				'ready/governing/queued | accepted | {"pending":{"kind":"governing","id":1,"value":true,"settle":null,"queued":[{"value":true,"cause":"click"}]}} | []',
 			'change-proposed/same/asked':
-				'ready/governing/queued | accepted | {"pending":{"kind":"governing","id":1,"value":true,"settle":null,"queued":[{"value":false,"cause":null}]}} | []',
+				'ready/governing/queued | accepted | {"pending":{"kind":"governing","id":1,"value":true,"settle":null,"queued":[{"value":false,"cause":"program"}]}} | []',
 			'change-canceled': 'ready/governing | ignored | {} | []',
 			'change-canceled/stale': 'ready/governing | ignored | {} | []',
 			'change-announced': 'ready/governing | ignored | {} | []',
@@ -418,11 +418,11 @@ const table: Record<ContextName, Partial<Record<Row, Partial<Record<ColumnName, 
 			'change-proposed':
 				'ready/governing/queued | accepted | {"pending":{"kind":"governing","id":1,"value":true,"settle":null,"queued":[{"value":false,"cause":"second","settle":null},{"value":true,"cause":"click","settle":null}]}} | []',
 			'change-proposed/same':
-				'ready/governing/queued | accepted | {"pending":{"kind":"governing","id":1,"value":true,"settle":null,"queued":[{"value":false,"cause":"second","settle":null},{"value":false,"cause":null,"settle":null}]}} | []',
+				'ready/governing/queued | accepted | {"pending":{"kind":"governing","id":1,"value":true,"settle":null,"queued":[{"value":false,"cause":"second","settle":null},{"value":false,"cause":"program","settle":null}]}} | []',
 			'change-proposed/asked':
 				'ready/governing/queued | accepted | {"pending":{"kind":"governing","id":1,"value":true,"settle":null,"queued":[{"value":false,"cause":"second","settle":null},{"value":true,"cause":"click"}]}} | []',
 			'change-proposed/same/asked':
-				'ready/governing/queued | accepted | {"pending":{"kind":"governing","id":1,"value":true,"settle":null,"queued":[{"value":false,"cause":"second","settle":null},{"value":false,"cause":null}]}} | []',
+				'ready/governing/queued | accepted | {"pending":{"kind":"governing","id":1,"value":true,"settle":null,"queued":[{"value":false,"cause":"second","settle":null},{"value":false,"cause":"program"}]}} | []',
 			'change-canceled': 'ready/governing/queued | ignored | {} | []',
 			'change-canceled/stale': 'ready/governing/queued | ignored | {} | []',
 			'change-announced': 'ready/governing/queued | ignored | {} | []',
@@ -475,11 +475,11 @@ const table: Record<ContextName, Partial<Record<Row, Partial<Record<ColumnName, 
 			'change-proposed':
 				'ready/form/governing/queued | accepted | {"pending":{"kind":"governing","id":1,"value":true,"settle":null,"queued":[{"value":true,"cause":"click","settle":null}]}} | []',
 			'change-proposed/same':
-				'ready/form/governing/queued | accepted | {"pending":{"kind":"governing","id":1,"value":true,"settle":null,"queued":[{"value":false,"cause":null,"settle":null}]}} | []',
+				'ready/form/governing/queued | accepted | {"pending":{"kind":"governing","id":1,"value":true,"settle":null,"queued":[{"value":false,"cause":"program","settle":null}]}} | []',
 			'change-proposed/asked':
 				'ready/form/governing/queued | accepted | {"pending":{"kind":"governing","id":1,"value":true,"settle":null,"queued":[{"value":true,"cause":"click"}]}} | []',
 			'change-proposed/same/asked':
-				'ready/form/governing/queued | accepted | {"pending":{"kind":"governing","id":1,"value":true,"settle":null,"queued":[{"value":false,"cause":null}]}} | []',
+				'ready/form/governing/queued | accepted | {"pending":{"kind":"governing","id":1,"value":true,"settle":null,"queued":[{"value":false,"cause":"program"}]}} | []',
 			'change-canceled': 'ready/form/governing | ignored | {} | []',
 			'change-canceled/stale': 'ready/form/governing | ignored | {} | []',
 			'change-announced': 'ready/form/governing | ignored | {} | []',
@@ -533,11 +533,11 @@ const table: Record<ContextName, Partial<Record<Row, Partial<Record<ColumnName, 
 			'change-proposed':
 				'ready/announcing/asked | accepted | {"pending":{"kind":"announcing","id":1,"value":true,"cause":"first","queued":[{"value":true,"cause":"second"},{"value":false,"cause":"third"},{"value":true,"cause":"click","settle":null}]}} | []',
 			'change-proposed/same':
-				'ready/announcing/asked | accepted | {"pending":{"kind":"announcing","id":1,"value":true,"cause":"first","queued":[{"value":true,"cause":"second"},{"value":false,"cause":"third"},{"value":false,"cause":null,"settle":null}]}} | []',
+				'ready/announcing/asked | accepted | {"pending":{"kind":"announcing","id":1,"value":true,"cause":"first","queued":[{"value":true,"cause":"second"},{"value":false,"cause":"third"},{"value":false,"cause":"program","settle":null}]}} | []',
 			'change-proposed/asked':
 				'ready/announcing/asked | accepted | {"pending":{"kind":"announcing","id":1,"value":true,"cause":"first","queued":[{"value":true,"cause":"second"},{"value":false,"cause":"third"},{"value":true,"cause":"click"}]}} | []',
 			'change-proposed/same/asked':
-				'ready/announcing/asked | accepted | {"pending":{"kind":"announcing","id":1,"value":true,"cause":"first","queued":[{"value":true,"cause":"second"},{"value":false,"cause":"third"},{"value":false,"cause":null}]}} | []',
+				'ready/announcing/asked | accepted | {"pending":{"kind":"announcing","id":1,"value":true,"cause":"first","queued":[{"value":true,"cause":"second"},{"value":false,"cause":"third"},{"value":false,"cause":"program"}]}} | []',
 			'change-canceled':
 				'ready/announcing/asked | accepted | {"pending":{"kind":"announcing","id":2,"value":true,"cause":"second","queued":[{"value":false,"cause":"third"}]},"proposals":2} | [{"type":"settle-proposal","taken":false},{"type":"announce-change","id":2,"value":true,"cause":"second"}]',
 			'change-canceled/stale': 'ready/announcing/asked | ignored | {} | []',
@@ -592,11 +592,11 @@ const table: Record<ContextName, Partial<Record<Row, Partial<Record<ColumnName, 
 			'change-proposed':
 				'ready/governing/asked | accepted | {"pending":{"kind":"governing","id":1,"value":true,"queued":[{"value":true,"cause":"second"},{"value":true,"cause":"click","settle":null}]}} | []',
 			'change-proposed/same':
-				'ready/governing/asked | accepted | {"pending":{"kind":"governing","id":1,"value":true,"queued":[{"value":true,"cause":"second"},{"value":false,"cause":null,"settle":null}]}} | []',
+				'ready/governing/asked | accepted | {"pending":{"kind":"governing","id":1,"value":true,"queued":[{"value":true,"cause":"second"},{"value":false,"cause":"program","settle":null}]}} | []',
 			'change-proposed/asked':
 				'ready/governing/asked | accepted | {"pending":{"kind":"governing","id":1,"value":true,"queued":[{"value":true,"cause":"second"},{"value":true,"cause":"click"}]}} | []',
 			'change-proposed/same/asked':
-				'ready/governing/asked | accepted | {"pending":{"kind":"governing","id":1,"value":true,"queued":[{"value":true,"cause":"second"},{"value":false,"cause":null}]}} | []',
+				'ready/governing/asked | accepted | {"pending":{"kind":"governing","id":1,"value":true,"queued":[{"value":true,"cause":"second"},{"value":false,"cause":"program"}]}} | []',
 			'change-canceled': 'ready/governing/asked | ignored | {} | []',
 			'change-canceled/stale': 'ready/governing/asked | ignored | {} | []',
 			'change-announced': 'ready/governing/asked | ignored | {} | []',
@@ -739,7 +739,7 @@ const table: Record<ContextName, Partial<Record<Row, Partial<Record<ColumnName, 
 		ready: {
 			'change-proposed': 'ready | ignored | {} | []',
 			'change-proposed/same':
-				'ready/announcing | accepted | {"pending":{"kind":"announcing","id":1,"value":false,"cause":null,"settle":null,"queued":[]},"proposals":1} | [{"type":"announce-change","id":1,"value":false,"cause":null}]',
+				'ready/announcing | accepted | {"pending":{"kind":"announcing","id":1,"value":false,"cause":"program","settle":null,"queued":[]},"proposals":1} | [{"type":"announce-change","id":1,"value":false,"cause":"program"}]',
 			'change-proposed/asked': 'ready | ignored | {} | [{"type":"settle-proposal","taken":false}]',
 			'change-canceled': 'ready | ignored | {} | []',
 			'change-announced': 'ready | ignored | {} | []',
@@ -749,7 +749,7 @@ const table: Record<ContextName, Partial<Record<Row, Partial<Record<ColumnName, 
 		'ready/form': {
 			'change-proposed': 'ready/form | ignored | {} | []',
 			'change-proposed/same':
-				'ready/form/announcing | accepted | {"pending":{"kind":"announcing","id":1,"value":false,"cause":null,"settle":null,"queued":[]},"proposals":1} | [{"type":"announce-change","id":1,"value":false,"cause":null}]',
+				'ready/form/announcing | accepted | {"pending":{"kind":"announcing","id":1,"value":false,"cause":"program","settle":null,"queued":[]},"proposals":1} | [{"type":"announce-change","id":1,"value":false,"cause":"program"}]',
 			'change-proposed/asked': 'ready/form | ignored | {} | [{"type":"settle-proposal","taken":false}]',
 			'change-canceled': 'ready/form | ignored | {} | []',
 			'change-announced': 'ready/form | ignored | {} | []',
@@ -760,7 +760,7 @@ const table: Record<ContextName, Partial<Record<Row, Partial<Record<ColumnName, 
 			'change-proposed':
 				'ready/queued | accepted | {"pending":{"kind":"announcing","id":1,"value":true,"cause":"first","settle":null,"queued":[{"value":true,"cause":"click","settle":null}]}} | []',
 			'change-proposed/same':
-				'ready/queued | accepted | {"pending":{"kind":"announcing","id":1,"value":true,"cause":"first","settle":null,"queued":[{"value":false,"cause":null,"settle":null}]}} | []',
+				'ready/queued | accepted | {"pending":{"kind":"announcing","id":1,"value":true,"cause":"first","settle":null,"queued":[{"value":false,"cause":"program","settle":null}]}} | []',
 			'change-proposed/asked':
 				'ready/queued | accepted | {"pending":{"kind":"announcing","id":1,"value":true,"cause":"first","settle":null,"queued":[{"value":true,"cause":"click"}]}} | []',
 			'change-canceled': 'ready | accepted | {"pending":{"kind":"none"}} | []',
@@ -773,7 +773,7 @@ const table: Record<ContextName, Partial<Record<Row, Partial<Record<ColumnName, 
 			'change-proposed':
 				'ready/queued | accepted | {"pending":{"kind":"announcing","id":1,"value":true,"cause":"first","settle":null,"queued":[{"value":true,"cause":"second","settle":null},{"value":false,"cause":"third","settle":null},{"value":true,"cause":"click","settle":null}]}} | []',
 			'change-proposed/same':
-				'ready/queued | accepted | {"pending":{"kind":"announcing","id":1,"value":true,"cause":"first","settle":null,"queued":[{"value":true,"cause":"second","settle":null},{"value":false,"cause":"third","settle":null},{"value":false,"cause":null,"settle":null}]}} | []',
+				'ready/queued | accepted | {"pending":{"kind":"announcing","id":1,"value":true,"cause":"first","settle":null,"queued":[{"value":true,"cause":"second","settle":null},{"value":false,"cause":"third","settle":null},{"value":false,"cause":"program","settle":null}]}} | []',
 			'change-proposed/asked':
 				'ready/queued | accepted | {"pending":{"kind":"announcing","id":1,"value":true,"cause":"first","settle":null,"queued":[{"value":true,"cause":"second","settle":null},{"value":false,"cause":"third","settle":null},{"value":true,"cause":"click"}]}} | []',
 			'change-canceled':
@@ -787,7 +787,7 @@ const table: Record<ContextName, Partial<Record<Row, Partial<Record<ColumnName, 
 			'change-proposed':
 				'ready/governing/queued | accepted | {"pending":{"kind":"governing","id":1,"value":true,"settle":null,"queued":[{"value":true,"cause":"click","settle":null}]}} | []',
 			'change-proposed/same':
-				'ready/governing/queued | accepted | {"pending":{"kind":"governing","id":1,"value":true,"settle":null,"queued":[{"value":false,"cause":null,"settle":null}]}} | []',
+				'ready/governing/queued | accepted | {"pending":{"kind":"governing","id":1,"value":true,"settle":null,"queued":[{"value":false,"cause":"program","settle":null}]}} | []',
 			'change-proposed/asked':
 				'ready/governing/queued | accepted | {"pending":{"kind":"governing","id":1,"value":true,"settle":null,"queued":[{"value":true,"cause":"click"}]}} | []',
 			'change-canceled': 'ready/governing | ignored | {} | []',
@@ -799,7 +799,7 @@ const table: Record<ContextName, Partial<Record<Row, Partial<Record<ColumnName, 
 			'change-proposed':
 				'ready/governing/queued | accepted | {"pending":{"kind":"governing","id":1,"value":true,"settle":null,"queued":[{"value":false,"cause":"second","settle":null},{"value":true,"cause":"click","settle":null}]}} | []',
 			'change-proposed/same':
-				'ready/governing/queued | accepted | {"pending":{"kind":"governing","id":1,"value":true,"settle":null,"queued":[{"value":false,"cause":"second","settle":null},{"value":false,"cause":null,"settle":null}]}} | []',
+				'ready/governing/queued | accepted | {"pending":{"kind":"governing","id":1,"value":true,"settle":null,"queued":[{"value":false,"cause":"second","settle":null},{"value":false,"cause":"program","settle":null}]}} | []',
 			'change-proposed/asked':
 				'ready/governing/queued | accepted | {"pending":{"kind":"governing","id":1,"value":true,"settle":null,"queued":[{"value":false,"cause":"second","settle":null},{"value":true,"cause":"click"}]}} | []',
 			'change-canceled': 'ready/governing/queued | ignored | {} | []',
@@ -813,7 +813,7 @@ const table: Record<ContextName, Partial<Record<Row, Partial<Record<ColumnName, 
 			'change-proposed':
 				'ready/form/governing/queued | accepted | {"pending":{"kind":"governing","id":1,"value":true,"settle":null,"queued":[{"value":true,"cause":"click","settle":null}]}} | []',
 			'change-proposed/same':
-				'ready/form/governing/queued | accepted | {"pending":{"kind":"governing","id":1,"value":true,"settle":null,"queued":[{"value":false,"cause":null,"settle":null}]}} | []',
+				'ready/form/governing/queued | accepted | {"pending":{"kind":"governing","id":1,"value":true,"settle":null,"queued":[{"value":false,"cause":"program","settle":null}]}} | []',
 			'change-proposed/asked':
 				'ready/form/governing/queued | accepted | {"pending":{"kind":"governing","id":1,"value":true,"settle":null,"queued":[{"value":true,"cause":"click"}]}} | []',
 			'change-canceled': 'ready/form/governing | ignored | {} | []',
@@ -826,7 +826,7 @@ const table: Record<ContextName, Partial<Record<Row, Partial<Record<ColumnName, 
 			'change-proposed':
 				'ready/announcing/asked | accepted | {"pending":{"kind":"announcing","id":1,"value":true,"cause":"first","queued":[{"value":true,"cause":"second"},{"value":false,"cause":"third"},{"value":true,"cause":"click","settle":null}]}} | []',
 			'change-proposed/same':
-				'ready/announcing/asked | accepted | {"pending":{"kind":"announcing","id":1,"value":true,"cause":"first","queued":[{"value":true,"cause":"second"},{"value":false,"cause":"third"},{"value":false,"cause":null,"settle":null}]}} | []',
+				'ready/announcing/asked | accepted | {"pending":{"kind":"announcing","id":1,"value":true,"cause":"first","queued":[{"value":true,"cause":"second"},{"value":false,"cause":"third"},{"value":false,"cause":"program","settle":null}]}} | []',
 			'change-proposed/asked':
 				'ready/announcing/asked | accepted | {"pending":{"kind":"announcing","id":1,"value":true,"cause":"first","queued":[{"value":true,"cause":"second"},{"value":false,"cause":"third"},{"value":true,"cause":"click"}]}} | []',
 			'change-canceled':
@@ -840,7 +840,7 @@ const table: Record<ContextName, Partial<Record<Row, Partial<Record<ColumnName, 
 			'change-proposed':
 				'ready/governing/asked | accepted | {"pending":{"kind":"governing","id":1,"value":true,"queued":[{"value":true,"cause":"second"},{"value":true,"cause":"click","settle":null}]}} | []',
 			'change-proposed/same':
-				'ready/governing/asked | accepted | {"pending":{"kind":"governing","id":1,"value":true,"queued":[{"value":true,"cause":"second"},{"value":false,"cause":null,"settle":null}]}} | []',
+				'ready/governing/asked | accepted | {"pending":{"kind":"governing","id":1,"value":true,"queued":[{"value":true,"cause":"second"},{"value":false,"cause":"program","settle":null}]}} | []',
 			'change-proposed/asked':
 				'ready/governing/asked | accepted | {"pending":{"kind":"governing","id":1,"value":true,"queued":[{"value":true,"cause":"second"},{"value":true,"cause":"click"}]}} | []',
 			'change-canceled': 'ready/governing/asked | ignored | {} | []',

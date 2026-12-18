@@ -182,7 +182,7 @@ describe('BrnNavigationMenu', () => {
 			host.aboutActive.set(true);
 			await settle(fixture);
 			expect(get('about').getAttribute('aria-current')).toBe('page');
-			expect(get('about').hasAttribute('data-active')).toBe(true);
+			expect(get('about').getAttribute('data-active')).toBe('');
 		});
 
 		it('a part outside the part it needs throws an error that names both [nav-8, nav-14]', () => {

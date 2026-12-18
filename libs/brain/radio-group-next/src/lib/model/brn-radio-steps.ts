@@ -9,7 +9,7 @@ import {
 	disabledChanged,
 	initialised,
 	moved,
-	shows,
+	presencesSynced,
 	stay,
 	synced,
 	uncheckedChanged,
@@ -45,6 +45,18 @@ function itemDisabledChanged<Indicator, Presence, Button>(
 	const [was, now] = [brnRadioDisabled(state), brnRadioDisabled(next)];
 	if (state.kind === 'configuring' || was === now) return moved(next);
 	return moved(next, [...synced(next), ...disabledChanged<Indicator, Presence, Button>(now)]);
+}
+
+function keepMountedChanged<Indicator, Presence, Button>(
+	state: Live<Indicator, Presence, Button>,
+	presence: Presence,
+	keepMounted: boolean,
+): Step<Indicator, Presence, Button> {
+	const known = state.presences.find((entry) => entry.presence === presence);
+	if (known === undefined || known.keepMounted === keepMounted) return stay(state);
+	const presences = state.presences.map((entry) => (entry === known ? { presence, keepMounted } : entry));
+	const next: Live<Indicator, Presence, Button> = { ...state, presences };
+	return moved(next, presencesSynced(state, next));
 }
 
 function live<Indicator, Presence, Button>(
@@ -87,15 +99,20 @@ function live<Indicator, Presence, Button>(
 			return moved({ ...state, indicators: state.indicators.filter((indicator) => indicator !== event.indicator) });
 		}
 		case 'presence-attached': {
-			if (state.presences.includes(event.presence)) return stay(state);
-			return moved(
-				{ ...state, presences: [...state.presences, event.presence] },
-				shows(state) ? [{ type: 'mount-indicator', presence: event.presence }] : [],
-			);
+			if (state.presences.some((entry) => entry.presence === event.presence)) return stay(state);
+			const { presence, keepMounted } = event;
+			const next: Live<Indicator, Presence, Button> = {
+				...state,
+				presences: [...state.presences, { presence, keepMounted }],
+			};
+			return moved(next, presencesSynced(state, next));
+		}
+		case 'keep-mounted-input-changed': {
+			return keepMountedChanged(state, event.presence, event.keepMounted);
 		}
 		case 'presence-detached': {
-			if (!state.presences.includes(event.presence)) return stay(state);
-			return moved({ ...state, presences: state.presences.filter((presence) => presence !== event.presence) });
+			if (!state.presences.some((entry) => entry.presence === event.presence)) return stay(state);
+			return moved({ ...state, presences: state.presences.filter((entry) => entry.presence !== event.presence) });
 		}
 		case 'wait-ended': {
 			return waitEnded(state, event.wait);

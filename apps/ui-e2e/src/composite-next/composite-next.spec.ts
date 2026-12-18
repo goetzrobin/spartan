@@ -59,7 +59,7 @@ test.describe('composite-next', () => {
 		await expect(page.locator('#before')).toBeFocused();
 
 		await page.locator('#copy').click();
-		expect(await tabStops(page, '#toolbar')).toEqual(['copy']);
+		await expect.poll(() => tabStops(page, '#toolbar')).toEqual(['copy']);
 	});
 
 	test('uses the keys of its axis and of its text direction [ng-cmp-30]', async ({ page }) => {

@@ -1,14 +1,14 @@
 import { type Injector, afterNextRender } from '@angular/core';
 import type { BrnFinalFocus, BrnInitialFocus } from './brn-popover-api';
 import { brnTabbables } from './brn-popover-tabbables';
+import type { BrnFocusable, BrnPressedControl } from './model/brn-popover-focus-model';
 import type {
-	BrnFocusable,
 	BrnFocusTarget,
 	BrnFocusWhen,
 	BrnInputSource,
+	BrnPopoverChangeReason,
 	BrnPopoverCommand,
 	BrnPopoverInput,
-	BrnPopoverReason,
 	BrnTriggerGesture,
 	BrnTriggerId,
 } from './model/brn-popover-model';
@@ -81,6 +81,17 @@ export class BrnFocusMover {
 		this._beforeOpen = (lostToBody ? this._host.heldFocus() : null) ?? (active instanceof HTMLElement ? active : null);
 	}
 
+	public rememberPressed(pressed: BrnPressedControl): void {
+		if (pressed.kind === 'control') {
+			this._beforeOpen = pressed.element instanceof HTMLElement ? pressed.element : null;
+			return;
+		}
+		const body = this._host.document.body;
+		const active = this._activeElement();
+		const outside = active instanceof HTMLElement && active !== body && this._host.content()?.contains(active) !== true;
+		this._beforeOpen = outside ? active : body;
+	}
+
 	public beforeOpen(): HTMLElement | null {
 		return this._beforeOpen;
 	}
@@ -116,7 +127,7 @@ export class BrnFocusMover {
 		);
 	}
 
-	moveFinal(reason: BrnPopoverReason, trigger: BrnTriggerId | null): void {
+	moveFinal(reason: BrnPopoverChangeReason, trigger: BrnTriggerId | null): void {
 		const value = this._host.finalFocus();
 		const picked = typeof value === 'function' ? value(reason) : value;
 		const target = typeof value === 'function' && picked === null ? true : picked;

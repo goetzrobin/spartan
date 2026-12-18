@@ -9,7 +9,7 @@ import {
 	type OnInit,
 	type SimpleChanges,
 } from '@angular/core';
-import { BrnIds } from '@spartan-ng/brain/core';
+import { BrnIds, brnOptional } from '@spartan-ng/brain/core';
 import { injectBrnProgress } from './brn-progress-token';
 
 const LABEL_TAG = 'LABEL';
@@ -31,7 +31,7 @@ export class BrnProgressLabel implements OnInit, OnChanges {
 	protected readonly _onLabelElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement.tagName === LABEL_TAG;
 	private readonly _generatedId = inject(BrnIds).next('brn-progress-label-');
 
-	public readonly id = input<string | null>(null);
+	public readonly id = input<string | undefined, string | null | undefined>(undefined, { transform: brnOptional });
 	public readonly labelId = computed(() => this.id() ?? this._generatedId);
 
 	constructor() {

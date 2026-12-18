@@ -1,8 +1,8 @@
 import {
 	BrnSheet,
 	BrnSheetClose,
-	BrnSheetContent,
 	BrnSheetDescription,
+	BrnSheetPopup,
 	BrnSheetPortal,
 	BrnSheetTitle,
 	BrnSheetTrigger,
@@ -15,8 +15,8 @@ export {
 export {
 	BrnSheet,
 	BrnSheetClose,
-	BrnSheetContent,
 	BrnSheetDescription,
+	BrnSheetPopup,
 	BrnSheetPortal,
 	BrnSheetTitle,
 	BrnSheetTrigger,
@@ -27,8 +27,10 @@ export const BrnSheetImports = [
 	BrnSheet,
 	BrnSheetTrigger,
 	BrnSheetPortal,
-	BrnSheetContent,
+	BrnSheetPopup,
 	BrnSheetClose,
 	BrnSheetTitle,
 	BrnSheetDescription,
 ] as const;
+
+export type { BrnPopoverChangeDetails as BrnSheetChangeDetails } from '@spartan-ng/brain/popover-next';

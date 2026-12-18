@@ -20,7 +20,7 @@ const LONG = 'This is a very long text that will definitely overflow the button 
 			>
 				{{ text() }}
 			</button>
-			<span brnTooltipContent *brnTooltipPortal data-testid="content">Tooltip content</span>
+			<span brnTooltipPopup *brnTooltipPortal data-testid="content">Tooltip content</span>
 		</span>
 	`,
 })
@@ -47,7 +47,7 @@ const COUNT = 200;
 				>
 					A label long enough that it cannot fit inside the button it is rendered in
 				</button>
-				<span brnTooltipContent *brnTooltipPortal>Tooltip content</span>
+				<span brnTooltipPopup *brnTooltipPortal>Tooltip content</span>
 			</span>
 		}
 	`,

@@ -26,7 +26,8 @@ export interface Rewrite {
  */
 export type RewriteVisit = 'visited' | 'applied' | 'unused';
 
-function componentOf(tree: Tree, file: string): string | null {
+/** The TypeScript file of a `.ts` file or of a template beside its component. */
+export function componentOf(tree: Tree, file: string): string | null {
 	if (file.endsWith('.ts')) return tree.read(file, 'utf-8');
 	const component = file.replace(/\.html$/, '.ts');
 	return tree.exists(component) ? tree.read(component, 'utf-8') : null;
@@ -36,6 +37,19 @@ function componentOf(tree: Tree, file: string): string | null {
 export function importsRewrite(tree: Tree, file: string, primitive: string): boolean {
 	return new RegExp(`from\\s+['"][^'"]*/${primitive}-next['"]`).test(componentOf(tree, file) ?? '');
 }
+
+/**
+ * Whether the component a file belongs to uses the brain parts of a library without its helm parts, on 2.0.
+ * The migrations from brain to helm leave such a file alone: they would write helm names it does not import.
+ */
+export function usesOnlyBrain(tree: Tree, file: string, library: string): boolean {
+	if (!isRewriteReleased(tree)) return false;
+	const component = componentOf(tree, file) ?? '';
+	const importsBrain = new RegExp(`from\\s+['"]@spartan-ng/brain/${library}(-next)?['"]`).test(component);
+	return importsBrain && !component.includes(`Hlm${pascalCase(library)}`);
+}
+
+const pascalCase = (name: string) => name.replace(/(^|-)(\w)/g, (_, __, letter: string) => letter.toUpperCase());
 
 export function isRewriteReleased(tree: Tree): boolean {
 	return (majorOfBrain(tree) ?? 0) >= REWRITE_MAJOR;
@@ -91,3 +105,27 @@ export function settleRewrite(tree: Tree, { migration }: Rewrite, remaining: num
 export const REWRITE_APPLIED_REASON =
 	'components.json says the workspace started on 2.0 (startedOn), or records this rewrite as applied ' +
 	'because it was migrated before.';
+
+/**
+ * Visits every `.ts` and `.html` file that uses the rewritten primitive: all files on 2.0 or later, and
+ * before that the files whose component imports the `<primitive>-next` entry point. For a 1.x name that
+ * 2.0 does not have, so finding it is enough and the rewrite needs no record. Returns false when nothing
+ * applies. Helm copies the `Helm copies` check owns are not visited.
+ */
+export function visitRewrittenFiles(
+	tree: Tree,
+	primitive: string,
+	visit: (file: string, contents: string) => void,
+): boolean {
+	const released = isRewriteReleased(tree);
+	const owned = ownedHelmCopies(tree);
+	let visited = released;
+	visitNotIgnoredFiles(tree, '/', (file) => {
+		if ((!file.endsWith('.ts') && !file.endsWith('.html')) || owned(file)) return;
+		if (!released && !importsRewrite(tree, file, primitive)) return;
+		const contents = tree.read(file, 'utf-8');
+		visited = true;
+		if (contents) visit(file, contents);
+	});
+	return visited;
+}

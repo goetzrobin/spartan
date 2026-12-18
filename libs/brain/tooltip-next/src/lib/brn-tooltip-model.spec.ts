@@ -1,12 +1,13 @@
-import type { BrnPopoverReason, BrnPopoverState } from '@spartan-ng/brain/popover-next';
+import type { BrnPopoverChangeReason, BrnPopoverState } from '@spartan-ng/brain/popover-next';
 import { brnTooltipInstant } from './brn-tooltip-model';
 
 type ClosingState = Extract<BrnPopoverState, { kind: 'closing' }>;
 
-const closing = (cause: ClosingState['cause'], reason: BrnPopoverReason): ClosingState => ({
+const closing = (cause: ClosingState['cause'], reason: BrnPopoverChangeReason): ClosingState => ({
 	kind: 'closing',
 	owner: { kind: 'program', trigger: null, fallback: null, removed: null },
 	openRequested: null,
+	pressed: null,
 	reason,
 	cause,
 	by: { kind: 'request', press: null },
@@ -23,7 +24,7 @@ describe('brnTooltipInstant while closing', () => {
 	});
 
 	it('closes a dismissed tooltip without delay when a sibling opened or its owner went away', () => {
-		expect(brnTooltipInstant(closing('dismissed', 'sibling-opened'))).toBe('delay');
+		expect(brnTooltipInstant(closing('dismissed', 'sibling-open'))).toBe('delay');
 		expect(brnTooltipInstant(closing('dismissed', 'none'))).toBe('delay');
 	});
 

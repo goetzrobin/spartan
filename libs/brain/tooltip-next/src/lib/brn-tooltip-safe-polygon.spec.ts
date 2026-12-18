@@ -17,7 +17,7 @@ import { BrnTooltipImports } from '../index';
 				>
 					T
 				</button>
-				<div brnTooltipContent *brnTooltipPortal data-testid="content" style="width: 200px; height: 40px">
+				<div brnTooltipPopup *brnTooltipPortal data-testid="content" style="width: 200px; height: 40px">
 					Tooltip content
 				</div>
 			</span>

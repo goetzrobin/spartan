@@ -11,7 +11,7 @@ import { brnChangeDetectionModes } from './brn-popover-test-modes';
 		<div brnPopover style="display: block; padding-left: 150px" (openChangeDetails)="onDetails($event)">
 			<button brnPopoverTrigger data-testid="first">First</button>
 			<button brnPopoverTrigger data-testid="second" style="margin-left: 40px">Second</button>
-			<div brnPopoverContent *brnPopoverPortal class="panel" data-testid="content" style="width: 100px">Shared</div>
+			<div brnPopoverPopup *brnPopoverPortal class="panel" data-testid="content" style="width: 100px">Shared</div>
 		</div>
 	`,
 })

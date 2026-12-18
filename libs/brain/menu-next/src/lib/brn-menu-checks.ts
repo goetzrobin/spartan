@@ -1,19 +1,18 @@
 import { Directive, booleanAttribute, computed, inject, input, output, signal } from '@angular/core';
+import { brnOptionalBoolean } from '@spartan-ng/brain/core';
 import { BrnMenuGroup } from './brn-menu-group';
-import { BrnMenuItem } from './brn-menu-item';
+import { BrnMenuItem, type BrnMenuChangeReason } from './brn-menu-item';
 
 const ITEM_INPUTS = ['disabled', 'closeOnClick', 'label', 'aria-describedby', 'aria-keyshortcuts'];
 
-export type BrnMenuChangeReason = 'item-press';
-
-export interface BrnMenuCheckedChangeDetails {
+export interface BrnMenuCheckboxItemChangeDetails {
 	readonly checked: boolean;
 	readonly reason: BrnMenuChangeReason;
 	readonly event: Event;
 	cancel(): void;
 }
 
-export interface BrnMenuRadioValueChangeDetails<Value> {
+export interface BrnMenuRadioGroupChangeDetails<Value> {
 	readonly value: Value;
 	readonly reason: BrnMenuChangeReason;
 	readonly event: Event;
@@ -34,10 +33,10 @@ export interface BrnMenuRadioValueChangeDetails<Value> {
 export class BrnMenuCheckboxItem {
 	public readonly checkedInput = input<boolean | undefined, unknown>(undefined, {
 		alias: 'checked',
-		transform: (value: unknown) => (value === undefined ? undefined : booleanAttribute(value)),
+		transform: brnOptionalBoolean,
 	});
 	public readonly defaultChecked = input<boolean, unknown>(false, { transform: booleanAttribute });
-	public readonly checkedChangeDetails = output<BrnMenuCheckedChangeDetails>();
+	public readonly checkedChangeDetails = output<BrnMenuCheckboxItemChangeDetails>();
 	public readonly checkedChange = output<boolean>();
 
 	private readonly _item = inject(BrnMenuItem);
@@ -98,7 +97,7 @@ export class BrnMenuRadioGroup<Value = unknown> {
 	public readonly valueInput = input<Value | undefined>(undefined, { alias: 'value' });
 	public readonly defaultValue = input<Value | undefined>(undefined);
 	public readonly disabled = input<boolean, unknown>(false, { transform: booleanAttribute });
-	public readonly valueChangeDetails = output<BrnMenuRadioValueChangeDetails<Value>>();
+	public readonly valueChangeDetails = output<BrnMenuRadioGroupChangeDetails<Value>>();
 	public readonly valueChange = output<Value>();
 
 	private readonly _own = signal<{ readonly value: Value } | null>(null);
@@ -109,7 +108,13 @@ export class BrnMenuRadioGroup<Value = unknown> {
 		return own === null ? this.defaultValue() : own.value;
 	});
 
-	public select(value: Value, event: Event): void {
+	public select(value: Value): void {
+		if (this.disabled() || Object.is(this.value(), value)) return;
+		this._own.set({ value });
+		this.valueChange.emit(value);
+	}
+
+	public selectFrom(value: Value, event: Event): void {
 		if (this.disabled() || Object.is(this.value(), value)) return;
 		const decision = new AbortController();
 		this.valueChangeDetails.emit({
@@ -121,8 +126,7 @@ export class BrnMenuRadioGroup<Value = unknown> {
 			},
 		});
 		if (decision.signal.aborted) return;
-		this._own.set({ value });
-		this.valueChange.emit(value);
+		this.select(value);
 	}
 }
 
@@ -153,7 +157,7 @@ export class BrnMenuRadioItem<Value = unknown> {
 	}
 
 	protected onClick(event: MouseEvent): void {
-		if (!this._item.isDisabled()) this._group.select(this.value(), event);
+		if (!this._item.isDisabled()) this._group.selectFrom(this.value(), event);
 	}
 }
 

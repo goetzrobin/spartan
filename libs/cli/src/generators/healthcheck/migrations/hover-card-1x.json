@@ -1,0 +1,319 @@
+{
+	"component": "hover-card",
+	"from": {
+		"version": "1.x",
+		"brain": "@spartan-ng/brain/hover-card",
+		"helm": "@spartan-ng/helm/hover-card"
+	},
+	"to": {
+		"version": "2.0",
+		"brain": "@spartan-ng/brain/hover-card-next",
+		"helm": "@spartan-ng/helm/hover-card-next"
+	},
+	"by": {
+		"nothing": "Works unchanged.",
+		"script": "A mechanical rewrite; a codemod can do it.",
+		"agent": "Needs a decision or a rewrite; follow the step.",
+		"notice": "Compiles unchanged, but the behaviour changes on purpose to match Base UI. Read the note."
+	},
+	"rows": [
+		{
+			"id": "root-element",
+			"kind": "selector",
+			"lib": "helm",
+			"from": "hlm-hover-card",
+			"to": "hlm-hover-card",
+			"toAliases": ["hlmHoverCard"],
+			"by": "nothing",
+			"note": "Use <ng-container hlmHoverCard>. It adds no element to the page. <hlm-hover-card> works too, but it adds one extra element around its content. That element can change a flex or grid layout."
+		},
+		{
+			"id": "trigger-show-delay",
+			"kind": "input",
+			"lib": "both",
+			"from": "showDelay",
+			"to": "delay",
+			"by": "script",
+			"note": "Renamed, still milliseconds, on the trigger."
+		},
+		{
+			"id": "trigger-hide-delay",
+			"kind": "input",
+			"lib": "both",
+			"from": "hideDelay",
+			"to": "closeDelay",
+			"by": "script",
+			"note": "Renamed, still milliseconds, on the trigger."
+		},
+		{
+			"id": "trigger-animation-delay",
+			"kind": "input",
+			"lib": "both",
+			"from": "animationDelay",
+			"to": null,
+			"by": "script",
+			"note": "Removed. The hover card stays in the page until its exit animation ends, so it needs no time for it."
+		},
+		{
+			"id": "trigger-align",
+			"kind": "input",
+			"lib": "both",
+			"from": "align",
+			"to": "side",
+			"by": "script",
+			"note": "In 1.x, align on the trigger took a side: top, bottom, left or right. In 2.0 that is side on the root, and align on the root is start, center or end.",
+			"step": "Move the input from the trigger to the hover card that it opens, and write it as side."
+		},
+		{
+			"id": "trigger-side-offset",
+			"kind": "input",
+			"lib": "both",
+			"from": "sideOffset",
+			"to": "sideOffset",
+			"by": "script",
+			"note": "Same name, still pixels, but on the root.",
+			"step": "Move the input from the trigger to the hover card that it opens."
+		},
+		{
+			"id": "trigger-for",
+			"kind": "input",
+			"lib": "both",
+			"from": "brnHoverCardTriggerFor",
+			"to": "handle",
+			"by": "agent",
+			"note": "Removed, with its selector. A trigger outside the hover card connects through a handle. Helm name: hlmHoverCardTriggerFor.",
+			"step": "Create a handle with createBrnHoverCardHandle() in the component, then bind [handle] on the trigger and on the hover card. Put the content of the template in that hover card.",
+			"aliases": ["hlmHoverCardTriggerFor"]
+		},
+		{
+			"id": "content-structural",
+			"kind": "template",
+			"lib": "brain",
+			"from": "*brnHoverCardContent, class BrnHoverCardContent",
+			"to": "*brnHoverCardPortal with brnHoverCardPopup, classes BrnHoverCardPortal and BrnHoverCardPopup",
+			"by": "script",
+			"note": "The structural directive is now the portal. The element it sits on is the popup and needs the brnHoverCardPopup attribute, as PreviewCard.Portal and PreviewCard.Popup in Base UI. Helm keeps hlmHoverCardContent and *hlmHoverCardPortal.",
+			"step": "Rename *brnHoverCardContent to *brnHoverCardPortal and add the brnHoverCardPopup attribute to the same element. Replace the class BrnHoverCardContent with BrnHoverCardPopup and BrnHoverCardPortal.",
+			"example": "brain-parts"
+		},
+		{
+			"id": "attr-data-state",
+			"kind": "attribute",
+			"lib": "helm",
+			"from": "data-state=\"open\" | \"closed\"",
+			"to": "data-open / data-closed",
+			"by": "script",
+			"note": "The content no longer carries data-state. It has data-open or data-closed. The trigger has data-popup-open while its hover card is open. Animations use data-starting-style and data-ending-style.",
+			"step": "In classes on the content, change data-[state=open]: to data-open: and data-[state=closed]: to data-closed:."
+		},
+		{
+			"id": "attr-data-slot",
+			"kind": "attribute",
+			"lib": "helm",
+			"from": "data-slot=\"hover-card\" on the root",
+			"to": null,
+			"by": "agent",
+			"note": "Removed. The helm root sets no attribute of its own.",
+			"step": "In CSS and tests that match the root, match a class of your own or data-slot=\"hover-card-trigger\"."
+		},
+		{
+			"id": "sym-content",
+			"kind": "symbol",
+			"lib": "brain",
+			"from": "BrnHoverCardContent",
+			"to": "BrnHoverCardPopup",
+			"by": "script",
+			"note": "The 1.x class was the template. BrnHoverCardPopup is the element in 2.0, and BrnHoverCardPortal is the template."
+		},
+		{
+			"id": "sym-provide-default-options",
+			"kind": "symbol",
+			"lib": "brain",
+			"from": "provideBrnHoverCardDefaultOptions",
+			"to": "provideBrnHoverCardConfig",
+			"by": "script",
+			"note": "The config has delay and closeDelay. showDelay and hideDelay are the old names. animationDelay is gone. align and sideOffset are settings of the position: helm takes all of them in provideHlmHoverCardConfig, as side and sideOffset.",
+			"step": "Rename the call, showDelay to delay and hideDelay to closeDelay, and remove animationDelay. For the helm hover card, use provideHlmHoverCardConfig and write align as side. For the brain hover card, set side and sideOffset on each root; provideBrnPopoverConfig also sets them, but for every popover."
+		},
+		{
+			"id": "sym-inject-default-options",
+			"kind": "symbol",
+			"lib": "brain",
+			"from": "injectBrnHoverCardDefaultOptions",
+			"to": null,
+			"by": "agent",
+			"note": "Removed, together with provideBrnHoverCardDefaultOptions.",
+			"step": "Read the values that apply from the hover card: inject(BrnHoverCardTrigger).settings for the delays, and injectBrnPopover().settings for the position."
+		},
+		{
+			"id": "sym-default-options-type",
+			"kind": "symbol",
+			"lib": "brain",
+			"from": "BrnHoverCardDefaultOptions",
+			"to": "BrnHoverCardConfig",
+			"by": "agent",
+			"note": "The type has only delay and closeDelay.",
+			"step": "Rename the type, showDelay to delay and hideDelay to closeDelay, and remove animationDelay."
+		},
+		{
+			"id": "sym-default-options",
+			"kind": "symbol",
+			"lib": "brain",
+			"from": "defaultOptions",
+			"to": "BRN_HOVER_CARD_DEFAULTS",
+			"by": "agent",
+			"note": "The constant has only delay and closeDelay, with the new defaults.",
+			"step": "Read delay and closeDelay from BRN_HOVER_CARD_DEFAULTS."
+		},
+		{
+			"id": "sym-options-type",
+			"kind": "symbol",
+			"lib": "brain",
+			"from": "BrnHoverCardOptions",
+			"to": null,
+			"by": "agent",
+			"note": "Removed. It held the options of the CDK overlay.",
+			"step": "Set the position on the root: side, align, sideOffset, alignOffset, collisionPadding, sideCollision, alignCollision, fallbackAxisSide, arrowPadding and trackPosition. A custom position list or CDK strategy has no equivalent."
+		},
+		{
+			"id": "sym-content-service",
+			"kind": "symbol",
+			"lib": "brain",
+			"from": "BrnHoverCardContentService",
+			"to": null,
+			"by": "agent",
+			"note": "Removed. The root holds the state.",
+			"step": "Inside a hover card, use injectBrnPopover(): isOpen() for state, open() and close() for setState() with show() and hide(). Outside of it, bind [open] and (openChange) on the root."
+		},
+		{
+			"id": "members-trigger",
+			"kind": "method",
+			"lib": "brain",
+			"from": "hovered$, focused$, showing$ and mutableBrnHoverCardTriggerFor of the trigger",
+			"to": null,
+			"by": "agent",
+			"note": "Removed. The trigger has no observables.",
+			"step": "Listen to (openChangeDetails) on the root: details.open and details.reason say when and why the card opens or closes (trigger-hover, trigger-focus, escape-key, outside-press)."
+		},
+		{
+			"id": "members-content",
+			"kind": "method",
+			"lib": "both",
+			"from": "state() and side() of the content",
+			"to": null,
+			"by": "agent",
+			"note": "Removed from the content.",
+			"step": "Read isOpen() of the root, or data-open and data-side in CSS."
+		},
+		{
+			"id": "sym-imports",
+			"kind": "symbol",
+			"lib": "both",
+			"from": "BrnHoverCardImports",
+			"to": "BrnHoverCardImports",
+			"by": "nothing",
+			"note": "Same names. The brain list now also holds the portal, arrow, backdrop and viewport parts.",
+			"aliases": ["HlmHoverCardImports"]
+		},
+		{
+			"id": "default-delays",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "opens after 300 ms and closes after 500 ms",
+			"to": "opens after 600 ms and closes after 300 ms",
+			"by": "notice",
+			"note": "As in Base UI. Provide { delay: 300, closeDelay: 500 } to keep the 1.x times."
+		},
+		{
+			"id": "default-gap",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "the gap between the trigger and the card is 5px",
+			"to": "the gap is 4px in helm and 0 in brain",
+			"by": "notice",
+			"note": "Helm has the gap of the shadcn hover card on Base UI. Set sideOffset to 5 to keep the 1.x gap."
+		},
+		{
+			"id": "focus-visible",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "every focus on the trigger opens the card, also a focus by code or after a press",
+			"to": "only a focus that shows a focus ring (:focus-visible) opens the card",
+			"by": "notice",
+			"note": "As in Base UI. Keyboard users open the card as before."
+		},
+		{
+			"id": "trigger-click",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "a click on the trigger closes the card",
+			"to": "a click on the trigger leaves the card open",
+			"by": "notice",
+			"note": "As in Base UI, where the trigger has no click behaviour. Close the card with [open] or injectBrnPopover().close() if a click must close it."
+		},
+		{
+			"id": "touch",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "a tap opens the card, through the mouse events that a browser sends after a touch",
+			"to": "a touch does not open the card",
+			"by": "notice",
+			"note": "As in Base UI. Do not put content in a hover card that a touch user cannot reach in another way."
+		},
+		{
+			"id": "dismiss",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "Escape and a press outside do not close the card",
+			"to": "Escape and a press outside close the card",
+			"by": "notice",
+			"note": "As in Base UI. To keep it open, listen to (openChangeDetails) and call cancel() when details.reason is 'escape-key' or 'outside-press'."
+		},
+		{
+			"id": "side-fallback",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "a card on the left or right that does not fit goes to the opposite side, then to the bottom, then to the top",
+			"to": "a card that does not fit goes only to the opposite side",
+			"by": "notice",
+			"note": "As the other 2.0 popups. Set fallbackAxisSide on the root, or in provideHlmHoverCardConfig or provideBrnPopoverConfig, to try the other axis too."
+		},
+		{
+			"id": "rtl-sides",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "In a right-to-left page, left and right are mirrored: right opens on the physical left",
+			"to": "left and right are physical sides in every direction",
+			"by": "notice",
+			"note": "As in Base UI, where left and right are physical and inline-start and inline-end follow the text direction. Write inline-start for left and inline-end for right to keep the 1.x side of the hover card in both directions."
+		},
+		{
+			"id": "nested-config",
+			"kind": "behaviour",
+			"lib": "brain",
+			"from": "a nested provideBrnHoverCardDefaultOptions resets the keys that it does not set to the defaults",
+			"to": "a nested provideBrnHoverCardConfig changes only the keys that it sets",
+			"by": "notice",
+			"note": "Below a config with delay 100, an inner config with only closeDelay keeps 100. In 1.x the delay was the default again. Set delay in the inner config to keep that."
+		},
+		{
+			"id": "form-isolation",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "content written inside a <form> joined that form: a named ngModel registered on it and formControlName resolved against it",
+			"to": "content never sees a form outside it; a <form> or [formGroup] inside the content still works",
+			"by": "agent",
+			"note": "Every overlay portal provides a null ControlContainer, as ng-primitives does, so the content is isolated from the forms around the place it is written. Rejoin explicitly with [formGroup] or *brnJoinForm.",
+			"step": "Only for a portal written inside a <form> in the same template. Reactive fields in the content (formControlName, formGroupName, formArrayName): wrap them in <ng-container [formGroup]=\"...\"> with the form's own [formGroup] expression. A named ngModel or ngModelGroup in the content: add #f=\"ngForm\" to the <form> if it has no reference, import BrnJoinForm from @spartan-ng/brain/popover-next and wrap the fields in <ng-container *brnJoinForm=\"f\">. Leave an unnamed ngModel and an ngModel inside a reactive form (both threw in 1.x), [formControl] and [formField] bindings, and a portal whose form is in a parent component (it never joined that form)."
+		},
+		{
+			"id": "escape-propagation",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "an Escape while the overlay is open goes on to listeners on window",
+			"to": "an Escape that asks an open overlay to close stops at the document, even when the close is cancelled",
+			"by": "notice",
+			"note": "As in Base UI, every -next overlay stops the propagation of the Escape it handles. Call allowPropagation() on the close details (reason 'escape-key') in (openChangeDetails) to let it go on to window listeners; listeners on the document still see it, except for an overlay inside a shadow root: the tree handles that Escape on the ShadowRoot it was registered with and stops it there, so document listeners miss it too."
+		}
+	]
+}

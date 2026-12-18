@@ -2,8 +2,10 @@ import {
 	Directive,
 	ElementRef,
 	Injector,
+	type OnChanges,
 	type OnDestroy,
 	type OnInit,
+	type SimpleChanges,
 	booleanAttribute,
 	computed,
 	inject,
@@ -11,8 +13,15 @@ import {
 	signal,
 } from '@angular/core';
 import type { BrnNativeButtonType, BrnPointerType } from '@spartan-ng/brain/core';
-import { BrnPopoverIds, type BrnTriggerId, brnPhysicalSide } from '@spartan-ng/brain/popover-next';
-import { type BrnMenuTriggerEntry, brnPointerInput, brnRegisterMenuTrigger } from './brn-menu-registration';
+import { BrnPopoverIds, type BrnPressAction, type BrnTriggerId, brnPhysicalSide } from '@spartan-ng/brain/popover-next';
+import {
+	type BrnMenuTriggerRegistration,
+	brnMenuTriggerRegisteredId,
+	brnPointerInput,
+	brnRegisterMenuTrigger,
+	brnRenameMenuTrigger,
+	brnUnregisterMenuTrigger,
+} from './brn-menu-registration';
 import { BrnMenuState } from './brn-menu-state';
 import { type BrnMenuEdge, brnMenuTriggerOpenEdge } from './model/brn-menu-navigation';
 
@@ -36,7 +45,7 @@ import { type BrnMenuEdge, brnMenuTriggerOpenEdge } from './model/brn-menu-navig
 		'(keydown)': 'onKeyDown($event)',
 	},
 })
-export class BrnMenuTrigger implements OnInit, OnDestroy {
+export class BrnMenuTrigger implements OnChanges, OnInit, OnDestroy {
 	public readonly id = input<string | undefined>(undefined);
 	public readonly disabled = input<boolean, unknown>(false, { transform: booleanAttribute });
 	public readonly type = input<BrnNativeButtonType>('button');
@@ -45,8 +54,8 @@ export class BrnMenuTrigger implements OnInit, OnDestroy {
 	private readonly _element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 	private readonly _injector = inject(Injector);
 	private readonly _generatedId = inject(BrnPopoverIds).next('menu-trigger');
-	private readonly _registered = signal<BrnTriggerId | null>(null);
-	private _entry: BrnMenuTriggerEntry | null = null;
+	private readonly _registration = signal<BrnMenuTriggerRegistration>({ kind: 'unregistered' });
+	private readonly _registered = computed<BrnTriggerId | null>(() => brnMenuTriggerRegisteredId(this._registration()));
 	private _lastPointer: BrnPointerType = 'mouse';
 
 	protected readonly _native = this._element instanceof HTMLButtonElement;
@@ -57,13 +66,20 @@ export class BrnMenuTrigger implements OnInit, OnDestroy {
 		return state.kind === 'open' && state.owner.trigger === this._registered();
 	});
 
+	ngOnChanges(changes: SimpleChanges<BrnMenuTrigger>): void {
+		if (changes.id === undefined || changes.id.firstChange) return;
+		this._registration.set(brnRenameMenuTrigger(this._registration(), this.id() ?? this._generatedId));
+	}
+
 	ngOnInit(): void {
-		this._entry = brnRegisterMenuTrigger(this._menu.popover, this._element, this.triggerId(), () => this._disabled());
-		this._registered.set(this._entry.id);
+		this._registration.set({
+			kind: 'registered',
+			entry: brnRegisterMenuTrigger(this._menu.popover, this._element, this.triggerId(), () => this._disabled()),
+		});
 	}
 
 	ngOnDestroy(): void {
-		this._entry?.unregister();
+		brnUnregisterMenuTrigger(this._registration());
 	}
 
 	protected onPointerDown(event: PointerEvent): void {
@@ -71,8 +87,8 @@ export class BrnMenuTrigger implements OnInit, OnDestroy {
 	}
 
 	protected onClick(event: MouseEvent): void {
-		if (event.detail === 0) this._press('keyboard', 'first');
-		else this._press(this._lastPointer, null);
+		if (event.detail === 0) this._press('keyboard', 'first', 'activate', event);
+		else this._press(this._lastPointer, null, 'activate', event);
 	}
 
 	protected onKeyDown(event: KeyboardEvent): void {
@@ -86,20 +102,25 @@ export class BrnMenuTrigger implements OnInit, OnDestroy {
 		if (edge !== null) {
 			event.preventDefault();
 			if (this._menu.popover.isOpen()) this._menu.move(edge);
-			else this._press('keyboard', edge);
+			else this._press('keyboard', edge, 'list-navigation', event);
 			return;
 		}
 		if (this._native || (event.key !== 'Enter' && event.key !== ' ')) return;
 		event.preventDefault();
-		this._press('keyboard', 'first');
+		this._press('keyboard', 'first', 'activate', event);
 	}
 
-	private _press(input: BrnPointerType | 'keyboard', highlight: BrnMenuEdge | null): void {
+	private _press(
+		input: BrnPointerType | 'keyboard',
+		highlight: BrnMenuEdge | null,
+		action: BrnPressAction,
+		cause: Event,
+	): void {
 		const trigger = this._registered();
 		if (trigger === null || this._disabled()) return;
 		this._menu.highlightOnOpen(this._menu.popover.isOpen() ? null : highlight);
 		this._menu.readDirection();
-		this._menu.popover.send({ type: 'trigger-press', trigger, input });
+		this._menu.popover.send({ type: 'trigger-press', trigger, input, action }, cause);
 		this._menu.highlightAfterRender(this._injector);
 	}
 }

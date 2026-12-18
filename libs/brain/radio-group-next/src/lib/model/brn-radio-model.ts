@@ -7,12 +7,17 @@ export interface BrnRadioWait {
 	readonly change: number;
 }
 
+export interface BrnRadioPresence<Presence> {
+	readonly presence: Presence;
+	readonly keepMounted: boolean;
+}
+
 export interface BrnRadioParts<Indicator, Presence, Button> {
 	readonly change: number;
 	readonly disabled: boolean;
 	readonly itemDisabled: boolean;
 	readonly indicators: readonly Indicator[];
-	readonly presences: readonly Presence[];
+	readonly presences: readonly BrnRadioPresence<Presence>[];
 	readonly buttons: readonly Button[];
 }
 
@@ -31,7 +36,8 @@ export type BrnRadioEvent<Indicator, Presence, Button> =
 	| { readonly type: 'button-detached'; readonly button: Button }
 	| { readonly type: 'indicator-attached'; readonly indicator: Indicator }
 	| { readonly type: 'indicator-detached'; readonly indicator: Indicator }
-	| { readonly type: 'presence-attached'; readonly presence: Presence }
+	| { readonly type: 'presence-attached'; readonly presence: Presence; readonly keepMounted: boolean }
+	| { readonly type: 'keep-mounted-input-changed'; readonly presence: Presence; readonly keepMounted: boolean }
 	| { readonly type: 'presence-detached'; readonly presence: Presence }
 	| { readonly type: 'wait-ended'; readonly wait: BrnRadioWait }
 	| { readonly type: 'id-changed' }

@@ -77,7 +77,7 @@ export class BrnNavigationMenuTrigger implements OnInit, OnDestroy {
 			element: this._element,
 			disabled: () => this.disabled(),
 			payload: () => undefined,
-			closeDelay: () => this._menu.closeDelay(),
+			closeDelay: () => this._menu.settings.closeDelay(),
 			press: (): BrnTriggerPress => 'toggles',
 		}).unregister;
 		this._item.trigger.set(trigger);
@@ -100,14 +100,14 @@ export class BrnNavigationMenuTrigger implements OnInit, OnDestroy {
 	protected onPointerEnter(event: PointerEvent): void {
 		const trigger = this._usable();
 		if (trigger === null || event.pointerType !== 'mouse') return;
-		this._menu.popover.hover.triggerEntered(trigger, this._menu.delay(), 'hover', false);
+		this._menu.popover.hover.triggerEntered(trigger, this._menu.settings.delay(), 'hover', false);
 		this._menu.pointerLock.pointerOnTrigger(trigger, this._element);
 	}
 
 	protected onPointerMove(event: PointerEvent): void {
 		const trigger = this._usable();
 		if (trigger === null || event.pointerType !== 'mouse') return;
-		this._menu.popover.hover.triggerMoved(trigger, this._menu.delay());
+		this._menu.popover.hover.triggerMoved(trigger, this._menu.settings.delay());
 		this._menu.pointerLock.pointerOnTrigger(trigger, this._element);
 	}
 
@@ -117,7 +117,7 @@ export class BrnNavigationMenuTrigger implements OnInit, OnDestroy {
 	}
 
 	protected onClick(event: MouseEvent): void {
-		this._press(event.detail === 0 ? 'keyboard' : this._lastPointer);
+		this._press(event.detail === 0 ? 'keyboard' : this._lastPointer, event);
 	}
 
 	protected onKeyDown(event: KeyboardEvent): void {
@@ -130,17 +130,17 @@ export class BrnNavigationMenuTrigger implements OnInit, OnDestroy {
 		const rtl = getComputedStyle(this._element).direction === 'rtl';
 		if (
 			this._menu.level === 'root' &&
-			brnNavigationMenuOpenKey(event.key, { orientation: this._menu.orientation(), rtl })
+			brnNavigationMenuOpenKey(event.key, { orientation: this._menu.settings.orientation(), rtl })
 		) {
 			event.preventDefault();
 			event.stopPropagation();
 			if (this._active()) this._enterPanel();
-			else this._press('keyboard');
+			else this._press('keyboard', event);
 			return;
 		}
 		if (this._native || (event.key !== 'Enter' && event.key !== ' ')) return;
 		event.preventDefault();
-		this._press('keyboard');
+		this._press('keyboard', event);
 	}
 
 	private _tab(event: KeyboardEvent): void {
@@ -173,8 +173,8 @@ export class BrnNavigationMenuTrigger implements OnInit, OnDestroy {
 		return this.disabled() ? null : this._item.trigger();
 	}
 
-	private _press(input: BrnPointerType | 'keyboard'): void {
+	private _press(input: BrnPointerType | 'keyboard', cause: Event): void {
 		const trigger = this._usable();
-		if (trigger !== null) this._menu.popover.send({ type: 'trigger-press', trigger, input });
+		if (trigger !== null) this._menu.popover.send({ type: 'trigger-press', trigger, input, action: 'activate' }, cause);
 	}
 }

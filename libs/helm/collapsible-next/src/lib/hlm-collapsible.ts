@@ -7,8 +7,8 @@ import { BrnCollapsible } from '@spartan-ng/brain/collapsible-next';
 	hostDirectives: [
 		{
 			directive: BrnCollapsible,
-			inputs: ['expanded', 'defaultExpanded', 'disabled', 'orientation'],
-			outputs: ['expandedChange', 'expandedChangeDetails'],
+			inputs: ['open', 'defaultOpen', 'disabled', 'orientation'],
+			outputs: ['openChange', 'openChangeDetails'],
 		},
 	],
 	host: { 'data-slot': 'collapsible' },

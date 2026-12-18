@@ -1,0 +1,6 @@
+{
+	"brain-parts": {
+		"before": "import { ChangeDetectionStrategy, Component } from '@angular/core';\nimport { BrnPopover, BrnPopoverContent, BrnPopoverTrigger } from '@spartan-ng/brain/popover';\n\n@Component({\n\tselector: 'spartan-popover-parts',\n\timports: [BrnPopover, BrnPopoverContent, BrnPopoverTrigger],\n\tchangeDetection: ChangeDetectionStrategy.OnPush,\n\ttemplate: `\n\t\t<div brnPopover>\n\t\t\t<button brnPopoverTrigger>Open</button>\n\t\t\t<div *brnPopoverContent=\"let ctx\" class=\"p-4\">Details</div>\n\t\t</div>\n\t`,\n})\nexport class PopoverParts {}\n",
+		"after": "import { ChangeDetectionStrategy, Component } from '@angular/core';\nimport { BrnPopover, BrnPopoverPopup, BrnPopoverPortal, BrnPopoverTrigger } from '@spartan-ng/brain/popover-next';\n\n@Component({\n\tselector: 'spartan-popover-parts',\n\timports: [BrnPopover, BrnPopoverPopup, BrnPopoverPortal, BrnPopoverTrigger],\n\tchangeDetection: ChangeDetectionStrategy.OnPush,\n\ttemplate: `\n\t\t<div brnPopover>\n\t\t\t<button brnPopoverTrigger>Open</button>\n\t\t\t<div brnPopoverPopup *brnPopoverPortal=\"let ctx\" class=\"p-4\">Details</div>\n\t\t</div>\n\t`,\n})\nexport class PopoverParts {}\n"
+	}
+}

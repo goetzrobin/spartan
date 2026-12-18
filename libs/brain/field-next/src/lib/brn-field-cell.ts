@@ -1,14 +1,13 @@
 import { afterNextRender, computed, DestroyRef, inject, Injector, NgZone, type Signal, untracked } from '@angular/core';
 import { brnMs, type BrnProgram, brnProgram, type BrnTimeCommand, BrnTimeExecutor } from '@spartan-ng/brain/core';
 import { brnFieldBinders } from './brn-field-binders';
+import { injectBrnFieldSettings } from './brn-field-config';
 import { brnFieldDisplayListeners } from './brn-field-display-listeners';
 import { brnFieldInspectCustomValidity, brnFieldReadNative, brnFieldSetCustomValidity } from './brn-field-dom';
 import { type BrnFieldReports, brnFieldReports } from './brn-field-reports';
 import {
-	BRN_FIELD_CONFIG,
 	BRN_FIELDSET,
 	BRN_FORM,
-	type BrnFieldConfig,
 	type BrnFieldProgramCommand,
 	type BrnFieldProgramEvent,
 	type BrnFieldProgramState,
@@ -23,7 +22,6 @@ import {
 	type BrnFieldContext,
 	type BrnFieldNativeValidation,
 	type BrnFieldResult,
-	type BrnFieldTrigger,
 	type BrnFieldValidationMode,
 } from './model/brn-field-model';
 import { brnFieldControlOf, brnFieldFormErrorsOf, brnFieldHandleOf, brnFieldNameOf } from './model/brn-field-reads';
@@ -49,15 +47,6 @@ export interface BrnFieldCell {
 	readonly reports: BrnFieldReports;
 }
 
-function brnFieldConfiguredTrigger(
-	config: Partial<BrnFieldConfig> | null,
-	fallback: BrnFieldValidationMode,
-): BrnFieldTrigger {
-	const shows = config?.showErrorsFactory?.() ?? config?.showErrors ?? null;
-	if (shows !== null) return { kind: 'rule', shows };
-	return { kind: 'mode', mode: config?.validationMode ?? fallback };
-}
-
 function errorsOf(result: BrnFieldValidateResult): readonly string[] {
 	if (result === null || result === undefined) return [];
 	return (typeof result === 'string' ? [result] : result).filter((message) => message.length > 0);
@@ -70,17 +59,14 @@ function deferred(result: unknown): result is Promise<BrnFieldValidateResult> {
 export function brnFieldCell(options: BrnFieldCellOptions): BrnFieldCell {
 	const form = inject(BRN_FORM, { optional: true });
 	const fieldset = inject(BRN_FIELDSET, { optional: true });
-	const config = inject(BRN_FIELD_CONFIG, { optional: true });
 	const destroyRef = inject(DestroyRef);
 	const injector = inject(Injector);
 
-	const configured = brnFieldConfiguredTrigger(config, options.mode);
 	const name: Signal<string | null> = computed(() => brnFieldNameOf(program.state()));
 	const formErrors = computed(() => brnFieldFormErrorsOf(program.state()));
 	const fixed: BrnFieldContext = {
 		native: options.native,
-		trigger: configured,
-		debounce: config?.validationDebounceTime ?? NO_DEBOUNCE,
+		...injectBrnFieldSettings(options.mode),
 	};
 	const context = computed<BrnFieldContext>(() => fixed);
 	const disabledWatchers = brnFieldWatchers();

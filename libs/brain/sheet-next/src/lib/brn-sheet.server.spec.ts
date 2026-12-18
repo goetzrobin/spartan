@@ -10,11 +10,11 @@ import { BrnSheetImports } from '../index';
 	template: `
 		<ng-container brnSheet>
 			<button brnSheetTrigger id="closed-trigger">Open</button>
-			<div brnSheetContent *brnSheetPortal side="left">closed content</div>
+			<div brnSheetPopup *brnSheetPortal side="left">closed content</div>
 		</ng-container>
 		<div brnSheet defaultOpen>
 			<button brnSheetTrigger id="open-trigger">Open</button>
-			<div brnSheetContent *brnSheetPortal side="left">open content</div>
+			<div brnSheetPopup *brnSheetPortal side="left">open content</div>
 		</div>
 	`,
 })

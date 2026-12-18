@@ -8,7 +8,7 @@ export function brnScrollLock(context: BrnPopoverContext): BrnScrollLock {
 		}
 		case 'reposition':
 		case 'close': {
-			return context.modal === true ? 'cover-on-touch' : 'none';
+			return context.modal === true ? context.modalScrollLock : 'none';
 		}
 	}
 }
@@ -25,4 +25,10 @@ export function brnLockCommands(scroll: BrnScrollLock, source: BrnInputSource | 
 			return [{ type: 'lock-scroll', when: brnByTouch(source) ? 'when-covering' : 'immediate' }];
 		}
 	}
+}
+
+export const BRN_COVERING_GUTTER_PX = 20;
+
+export function brnCoversViewport(popupWidth: number, viewportWidth: number): boolean {
+	return viewportWidth > 0 && popupWidth > 0 && popupWidth >= viewportWidth - BRN_COVERING_GUTTER_PX;
 }

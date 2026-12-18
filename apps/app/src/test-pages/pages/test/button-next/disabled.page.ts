@@ -16,11 +16,11 @@ export const routeMeta: RouteMeta = {
 	template: `
 		<spartan-test-shell>
 			<div class="flex flex-wrap items-center gap-3">
-				<button id="before" hlmBtn variant="outline">Before</button>
-				<button id="disabled" hlmBtn disabled (click)="clicks = clicks + 1">Disabled</button>
-				<button id="focusable" hlmBtn disabled focusableWhenDisabled (click)="clicks = clicks + 1">Focusable</button>
-				<a id="disabled-link" hlmBtn variant="link" href="#followed" disabled>Disabled link</a>
-				<button id="after" hlmBtn variant="outline">After</button>
+				<button id="before" hlmButton variant="outline">Before</button>
+				<button id="disabled" hlmButton disabled (click)="clicks = clicks + 1">Disabled</button>
+				<button id="focusable" hlmButton disabled focusableWhenDisabled (click)="clicks = clicks + 1">Focusable</button>
+				<a id="disabled-link" hlmButton variant="link" href="#followed" disabled>Disabled link</a>
+				<button id="after" hlmButton variant="outline">After</button>
 			</div>
 			<p id="clicks">Clicks: {{ clicks }}</p>
 		</spartan-test-shell>

@@ -20,7 +20,7 @@ import { BrnHoverCardImports, createBrnHoverCardHandle } from '../index';
 					&#64;spartan
 				</a>
 			}
-			<div brnHoverCardContent *brnHoverCardPortal data-testid="content">
+			<div brnHoverCardPopup *brnHoverCardPortal data-testid="content">
 				<a href="#inside" data-testid="inside">Profile</a>
 			</div>
 		</div>
@@ -40,7 +40,7 @@ class Host {
 		<a brnHoverCardTrigger href="#a" [handle]="handle" [payload]="'Ada'" [delay]="0" data-testid="ada">Ada</a>
 		<a brnHoverCardTrigger href="#b" [handle]="handle" [payload]="'Bo'" [delay]="0" data-testid="bo">Bo</a>
 		<div brnHoverCard [handle]="handle">
-			<div brnHoverCardContent *brnHoverCardPortal="let card; handle: handle" data-testid="content">
+			<div brnHoverCardPopup *brnHoverCardPortal="let card; handle: handle" data-testid="content">
 				{{ card.payload }}
 			</div>
 		</div>

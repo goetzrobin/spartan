@@ -1,3 +1,4 @@
+import type { BrnFormControlChangeDetails } from '@spartan-ng/brain/form-control-next';
 export * from './lib/brn-radio';
 export * from './lib/brn-radio-button';
 export * from './lib/brn-radio-group';
@@ -30,3 +31,5 @@ export const BrnRadioGroupImports = [
 	BrnRadioIndicator,
 	BrnRadioIndicatorPresence,
 ] as const;
+
+export type BrnRadioGroupChangeDetails<T> = BrnFormControlChangeDetails<T | undefined>;

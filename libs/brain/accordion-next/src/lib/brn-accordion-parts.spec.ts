@@ -45,15 +45,15 @@ describe('BrnAccordionItem', () => {
 
 	it.each([
 		['a trigger', `<button brnAccordionTrigger></button>`],
-		['a content', `<div brnAccordionContent></div>`],
+		['a content', `<div brnAccordionPanel></div>`],
 		['a presence', `<div *brnAccordionPresence></div>`],
-		['lazy content', `<ng-template brnAccordionContentLazy></ng-template>`],
+		['lazy content', `<ng-template brnAccordionPanelLazy></ng-template>`],
 	])('throws for %s outside an item', (_, part) =>
 		rejects(`<div brnAccordion>${part}</div>`, BRN_ACCORDION_ITEM_MISSING),
 	);
 });
 
-describe('BrnAccordionContent', () => {
+describe('BrnAccordionPanel', () => {
 	it('warns when a panel enables hiddenUntilFound and disables keepMounted [acc-7]', async () => {
 		const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
 		try {
@@ -62,7 +62,7 @@ describe('BrnAccordionContent', () => {
 					'[defaultValue]="[0]"',
 					`<div brnAccordionItem [value]="0">
 						<button brnAccordionTrigger>Trigger</button>
-						<div *brnAccordionPresence="let panel; keepMounted: false" brnAccordionContent hiddenUntilFound>
+						<div *brnAccordionPresence="let panel; keepMounted: false" brnAccordionPanel hiddenUntilFound>
 							${PANEL_CONTENT_1}
 						</div>
 					</div>`,
@@ -122,7 +122,7 @@ describe('BrnAccordionContent', () => {
 						<button brnAccordionTrigger>Trigger 2</button>
 						<div
 							*brnAccordionPresence="let panel; keepMounted: false"
-							brnAccordionContent
+							brnAccordionPanel
 							[hiddenUntilFound]="false"
 						>
 							Overridden panel
@@ -198,14 +198,14 @@ describe('BrnAccordionContent', () => {
 				`),
 			);
 			const view = await render(
-				`<div brnAccordion [defaultValue]="[0]" type="single">
+				`<div brnAccordion [defaultValue]="[0]">
 					<div brnAccordionItem [value]="0">
 						<h3 brnAccordionHeader><button brnAccordionTrigger>Trigger 1</button></h3>
-						<div brnAccordionContent class="transition-test-panel" data-testid="panel-1">First panel</div>
+						<div brnAccordionPanel class="transition-test-panel" data-testid="panel-1">First panel</div>
 					</div>
 					<div brnAccordionItem [value]="1">
 						<h3 brnAccordionHeader><button brnAccordionTrigger>Trigger 2</button></h3>
-						<div brnAccordionContent class="transition-test-panel" data-testid="panel-2">Second panel</div>
+						<div brnAccordionPanel class="transition-test-panel" data-testid="panel-2">Second panel</div>
 					</div>
 				</div>`,
 				{ imports },
@@ -273,11 +273,7 @@ describe('BrnAccordionTrigger', () => {
 
 	it('does not render the root value as data-value [acc-50]', async () => {
 		await setup(
-			accordionOf(
-				`[value]="['a', 'b']" type="multiple"`,
-				itemOf(1, { item: 'value="a"' }),
-				itemOf(2, { item: 'value="b"' }),
-			),
+			accordionOf(`[value]="['a', 'b']" multiple`, itemOf(1, { item: 'value="a"' }), itemOf(2, { item: 'value="b"' })),
 		);
 		const elements = [
 			screen.getByTestId('root'),

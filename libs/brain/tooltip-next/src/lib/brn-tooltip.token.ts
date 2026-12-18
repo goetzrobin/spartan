@@ -5,11 +5,12 @@ import {
 	NgZone,
 	type OnDestroy,
 	type Provider,
+	type Signal,
 	computed,
 	inject,
 	signal,
 } from '@angular/core';
-import { brnMs } from '@spartan-ng/brain/core';
+import { type BrnConfigLayer, brnLayeredConfig, brnMs } from '@spartan-ng/brain/core';
 import {
 	type BrnTooltipGroupCommand,
 	type BrnTooltipGroupContext,
@@ -41,22 +42,27 @@ const BRN_HAND_BACK_MS = 500;
 const BRN_TAB_MS = 100;
 const BRN_DISMISS_KEYS: ReadonlySet<string> = new Set(['Escape', 'Enter', ' ']);
 
-const BRN_TOOLTIP_CONFIG = new InjectionToken<BrnTooltipConfig>('BrnTooltipConfig', {
-	providedIn: 'root',
-	factory: () => BRN_TOOLTIP_DEFAULTS,
-});
+const tooltipConfig = brnLayeredConfig<BrnTooltipConfig>('BrnTooltipConfig', BRN_TOOLTIP_DEFAULTS);
+
+const TOOLTIP_GROUP_LAYER = new InjectionToken<BrnConfigLayer<BrnTooltipConfig>>('BrnTooltipGroupLayer');
 
 export interface BrnTooltipGroupMember {
-	closeForSibling(reason: 'sibling-opened'): void;
+	closeForSibling(reason: 'sibling-open'): void;
 }
 
 type BrnTooltipGroupTimer = Extract<BrnTooltipGroupCommand<BrnTooltipGroupMember>, { type: 'start-timer' }>['timer'];
+
+function injectGroupTimeout(): number {
+	const layer = inject(TOOLTIP_GROUP_LAYER, { optional: true });
+	const provided = tooltipConfig.injectLayer().set;
+	return layer?.set.timeout ?? provided.timeout ?? layer?.defaults.timeout ?? BRN_TOOLTIP_GROUP_TIMEOUT;
+}
 
 @Injectable()
 export class BrnTooltipGroup implements OnDestroy {
 	private readonly _state = signal<BrnTooltipGroupState<BrnTooltipGroupMember>>(brnTooltipGroupCold());
 	private readonly _timers = new Map<BrnTooltipGroupTimer, ReturnType<typeof setTimeout>>();
-	private readonly _config = injectBrnTooltipConfig();
+	private readonly _timeout = injectGroupTimeout();
 	private readonly _zone = inject(NgZone);
 	public readonly warm = computed(() => brnTooltipGroupWarm(this._state(), this._context()));
 
@@ -71,7 +77,7 @@ export class BrnTooltipGroup implements OnDestroy {
 	}
 
 	private _context(): BrnTooltipGroupContext {
-		const timeout = this._config.timeout;
+		const timeout = this._timeout;
 		return { timeout: brnMs(Number.isFinite(timeout) && timeout > 0 ? timeout : 0) };
 	}
 
@@ -108,22 +114,55 @@ export class BrnTooltipGroup implements OnDestroy {
 	}
 }
 
+export function provideBrnTooltipConfigLayer(layer: () => BrnConfigLayer<BrnTooltipConfig>): Provider {
+	return tooltipConfig.provideLayer(layer);
+}
+
+const TOOLTIP_GROUP: readonly Provider[] = [
+	provideBrnTooltipConfigLayer(() => ({ set: {}, defaults: { timeout: BRN_TOOLTIP_GROUP_TIMEOUT } })),
+	BrnTooltipGroup,
+];
+
+export function provideBrnTooltipGroup(layer: () => BrnConfigLayer<BrnTooltipConfig>): Provider {
+	return [{ provide: TOOLTIP_GROUP_LAYER, useFactory: layer }, TOOLTIP_GROUP];
+}
+
 export function provideBrnTooltipConfig(config: Partial<BrnTooltipConfig>): Provider {
-	return [
-		{
-			provide: BRN_TOOLTIP_CONFIG,
-			useFactory: () => {
-				const outer = inject(BRN_TOOLTIP_CONFIG, { skipSelf: true, optional: true }) ?? BRN_TOOLTIP_DEFAULTS;
-				const timeout = outer === BRN_TOOLTIP_DEFAULTS ? BRN_TOOLTIP_GROUP_TIMEOUT : outer.timeout;
-				return { ...outer, timeout, ...config };
-			},
-		},
-		BrnTooltipGroup,
-	];
+	return [tooltipConfig.provide(config), TOOLTIP_GROUP];
 }
 
 export function injectBrnTooltipConfig(): BrnTooltipConfig {
-	return inject(BRN_TOOLTIP_CONFIG);
+	return tooltipConfig.inject();
+}
+
+export interface BrnTooltipSettings {
+	readonly disableHoverablePopup: Signal<boolean>;
+}
+
+export function injectBrnTooltipSettings(inputs: { disableHoverablePopup(): boolean | undefined }): BrnTooltipSettings {
+	const config = injectBrnTooltipConfig();
+	return { disableHoverablePopup: computed(() => inputs.disableHoverablePopup() ?? config.disableHoverablePopup) };
+}
+
+export interface BrnTooltipTriggerInputs {
+	delay(): number | undefined;
+	closeDelay(): number | undefined;
+	useTextContent(): boolean | undefined;
+}
+
+export interface BrnTooltipTriggerSettings {
+	readonly delay: Signal<number>;
+	readonly closeDelay: Signal<number>;
+	readonly useTextContent: Signal<boolean>;
+}
+
+export function injectBrnTooltipTriggerSettings(inputs: BrnTooltipTriggerInputs): BrnTooltipTriggerSettings {
+	const config = injectBrnTooltipConfig();
+	return {
+		delay: computed(() => inputs.delay() ?? config.delay),
+		closeDelay: computed(() => inputs.closeDelay() ?? config.closeDelay),
+		useTextContent: computed(() => inputs.useTextContent() ?? config.useTextContent),
+	};
 }
 
 @Injectable({ providedIn: 'root' })

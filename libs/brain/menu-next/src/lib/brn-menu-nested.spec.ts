@@ -17,24 +17,19 @@ const exitCss = `
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
 		<div style="padding: 40px">
-			<div brnMenu [modal]="false">
+			<div brnMenu [modal]="false" (openChangeDetails)="record('root', $event)">
 				<button brnMenuTrigger data-testid="root-trigger">Open Menu</button>
-				<div brnMenuContent *brnMenuPortal data-testid="root-menu" style="min-width: 140px; background: white">
+				<div brnMenuPopup *brnMenuPortal data-testid="root-menu" style="min-width: 140px; background: white">
 					<button brnMenuItem data-testid="root-item">Root item</button>
-					<ng-container brnSubmenu closeParentOnEsc>
+					<ng-container brnSubmenu closeParentOnEsc (openChangeDetails)="record('level1', $event)">
 						<button brnSubmenuTrigger [delay]="0" data-testid="level1-trigger">Level 1</button>
-						<div brnMenuContent *brnMenuPortal data-testid="level1-menu" style="min-width: 140px; background: white">
+						<div brnMenuPopup *brnMenuPortal data-testid="level1-menu" style="min-width: 140px; background: white">
 							<button brnMenuItem data-testid="level1-item">Sub Item</button>
 							<button brnMenuItem [closeOnClick]="false" data-testid="keep-open">Keep open</button>
 							<div brnMenuCheckboxItem data-testid="submenu-checkbox">Show grid</div>
-							<ng-container brnSubmenu closeParentOnEsc>
+							<ng-container brnSubmenu closeParentOnEsc (openChangeDetails)="record('level2', $event)">
 								<button brnSubmenuTrigger [delay]="0" data-testid="level2-trigger">Level 2</button>
-								<div
-									brnMenuContent
-									*brnMenuPortal
-									data-testid="level2-menu"
-									style="min-width: 140px; background: white"
-								>
+								<div brnMenuPopup *brnMenuPortal data-testid="level2-menu" style="min-width: 140px; background: white">
 									<button brnMenuItem data-testid="nested-item">Nested Item</button>
 									<button brnMenuItem data-testid="nested-other">Other Item</button>
 								</div>
@@ -46,7 +41,13 @@ const exitCss = `
 		</div>
 	`,
 })
-class NestedHost {}
+class NestedHost {
+	public readonly closes: string[] = [];
+
+	public record(menu: string, details: { open: boolean; reason: string }): void {
+		if (!details.open) this.closes.push(`${menu}:${details.reason}`);
+	}
+}
 
 describe('BrnMenu nested submenus', () => {
 	let fixture: ComponentFixture<NestedHost>;
@@ -109,6 +110,28 @@ describe('BrnMenu nested submenus', () => {
 		await settle(fixture, PAST_EVERY_DELAY_MS);
 		expect(find('level1-menu')).not.toBeNull();
 		expect(find('root-menu')).not.toBeNull();
+	});
+
+	it('closes every open menu with the item-press reason when a nested item is clicked', async () => {
+		await openLevelTwo();
+		await userEvent.click(get('nested-item'));
+		await settle(fixture);
+		expect(allClosed()).toBe(true);
+		expect([...fixture.componentInstance.closes].sort()).toEqual([
+			'level1:item-press',
+			'level2:item-press',
+			'root:item-press',
+		]);
+		expect(focused()).toBe('root-trigger');
+	});
+
+	it('closes the root menu with the item-press reason when a root item is clicked', async () => {
+		await userEvent.click(get('root-trigger'));
+		await settle(fixture);
+		await userEvent.click(get('root-item'));
+		await settle(fixture);
+		expect(find('root-menu')).toBeNull();
+		expect(fixture.componentInstance.closes).toEqual(['root:item-press']);
 	});
 
 	it('closes the whole chain when Escape is pressed inside the nested submenu [ngmenu-271]', async () => {

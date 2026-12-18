@@ -19,7 +19,7 @@ class Page {}
 	template: `
 		<div brnMenu [modal]="false" [open]="true">
 			<button brnMenuTrigger>Open</button>
-			<div brnMenuContent *brnMenuPortal>
+			<div brnMenuPopup *brnMenuPortal>
 				<a brnMenuItem routerLink="/" data-testid="one">Item One</a>
 				<a brnMenuItem routerLink="/two" data-testid="two">Item Two</a>
 			</div>

@@ -13,7 +13,14 @@ import {
 	type SimpleChanges,
 	untracked,
 } from '@angular/core';
-import { BrnIds, type BrnOrientation, brnProgram, BrnTimeExecutor } from '@spartan-ng/brain/core';
+import {
+	BrnIds,
+	brnOptionalBoolean,
+	type BrnOrientation,
+	brnOwnEvent,
+	brnProgram,
+	BrnTimeExecutor,
+} from '@spartan-ng/brain/core';
 import {
 	type BrnCollapsibleRunTarget,
 	type BrnCollapsibleTimeCommand,
@@ -40,20 +47,14 @@ import {
 import { type BrnCollapsibleContext, brnInitialCollapsibleState } from './model/brn-collapsible-model';
 import { nextBrnCollapsibleState } from './model/brn-collapsible-steps';
 
-function optionalBoolean(value: unknown): boolean | undefined {
-	return value === undefined ? undefined : booleanAttribute(value);
-}
-
 @Directive({
 	selector: '[brnCollapsible],brn-collapsible',
 	exportAs: 'brnCollapsible',
 	providers: [provideBrnCollapsible(BrnCollapsible)],
 	host: {
-		'[attr.data-state]': 'state()',
-		'[attr.data-open]': 'isExpanded() ? "" : null',
-		'[attr.data-closed]': 'isExpanded() ? null : ""',
+		'[attr.data-open]': 'isOpen() ? "" : null',
+		'[attr.data-closed]': 'isOpen() ? null : ""',
 		'[attr.data-disabled]': 'disabled() ? "" : null',
-		'[attr.disabled]': 'disabled() ? true : undefined',
 		'[attr.data-orientation]': 'orientation()',
 		'[attr.data-starting-style]': 'startingStyle() ? "" : null',
 		'[attr.data-ending-style]': 'endingStyle() ? "" : null',
@@ -72,13 +73,13 @@ export class BrnCollapsible implements OnChanges, OnInit {
 	});
 	public readonly generatedContentId = inject(BrnIds).next('brn-collapsible-content-');
 
-	public readonly expanded = input<boolean | undefined, unknown>(undefined, { transform: optionalBoolean });
-	public readonly defaultExpanded = input<boolean, unknown>(false, { transform: booleanAttribute });
+	public readonly open = input<boolean | undefined, unknown>(undefined, { transform: brnOptionalBoolean });
+	public readonly defaultOpen = input<boolean, unknown>(false, { transform: booleanAttribute });
 	public readonly disabled = input<boolean, unknown>(false, { transform: booleanAttribute });
 	public readonly orientation = input<BrnOrientation>('vertical');
 
-	public readonly expandedChange = output<boolean>();
-	public readonly expandedChangeDetails = output<BrnCollapsibleChangeDetails>();
+	public readonly openChange = output<boolean>();
+	public readonly openChangeDetails = output<BrnCollapsibleChangeDetails>();
 
 	private readonly _program = brnProgram<BrnCollapsibleMachine, BrnCollapsibleMessage, BrnCollapsibleEffect, null>({
 		initial: brnInitialCollapsibleState(),
@@ -109,15 +110,15 @@ export class BrnCollapsible implements OnChanges, OnInit {
 			this._program.send(event);
 		},
 		announce: (details) => {
-			this.expandedChangeDetails.emit(details);
+			this.openChangeDetails.emit(details);
 		},
 		emit: (expanded) => {
-			this.expandedChange.emit(expanded);
+			this.openChange.emit(expanded);
 		},
 	};
 
-	public readonly isExpanded = computed(() => brnCollapsibleExpanded(this.machine()));
-	public readonly state = computed<BrnCollapsibleDataState>(() => (this.isExpanded() ? 'open' : 'closed'));
+	public readonly isOpen = computed(() => brnCollapsibleExpanded(this.machine()));
+	public readonly state = computed<BrnCollapsibleDataState>(() => (this.isOpen() ? 'open' : 'closed'));
 	public readonly transitionStatus = computed(() => brnCollapsibleStatus(this.machine()));
 	public readonly startingStyle = computed(() => brnCollapsibleStartingStyle(this.machine()));
 	public readonly endingStyle = computed(() => brnCollapsibleEndingStyle(this.machine()));
@@ -130,23 +131,23 @@ export class BrnCollapsible implements OnChanges, OnInit {
 	public readonly controls = computed(() => brnCollapsibleControls(this.machine(), this.generatedContentId));
 
 	ngOnChanges(changes: SimpleChanges<BrnCollapsible>): void {
-		if (changes.expanded !== undefined && !changes.expanded.firstChange) {
-			this._program.send({ type: 'expanded-input-changed', expanded: this.expanded() });
+		if (changes.open !== undefined && !changes.open.firstChange) {
+			this._program.send({ type: 'expanded-input-changed', expanded: this.open() });
 		}
 	}
 
 	ngOnInit(): void {
-		this._program.send({ type: 'initialized', expanded: this.expanded() ?? this.defaultExpanded() });
+		this._program.send({ type: 'initialized', expanded: this.open() ?? this.defaultOpen() });
 	}
 
 	public toggle(): void {
-		this._program.send({ type: 'program-toggle' });
+		this._program.send({ type: 'program-toggle', source: brnOwnEvent() });
 	}
 
 	private _context(): BrnCollapsibleContext {
 		return {
 			disabled: this.disabled(),
-			controlled: this.expanded() !== undefined,
+			controlled: this.open() !== undefined,
 			revealDecisionDelay: BRN_COLLAPSIBLE_REVEAL_DECISION_DELAY,
 		};
 	}

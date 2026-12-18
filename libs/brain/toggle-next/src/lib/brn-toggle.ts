@@ -1,6 +1,6 @@
 import { computed, DestroyRef, Directive, inject, input, type OnInit, untracked } from '@angular/core';
 import { BrnCompositeItem } from '@spartan-ng/brain/composite-next';
-import { type BrnNativeButtonType, brnProgram } from '@spartan-ng/brain/core';
+import { type BrnNativeButtonType, brnOptional, brnProgram, type BrnUnset } from '@spartan-ng/brain/core';
 import {
 	BRN_CHECKED_CONTROL,
 	BRN_FORM_CONTROL_GOVERNOR,
@@ -21,7 +21,6 @@ import {
 } from './model/brn-toggle-model';
 import { nextBrnToggleState } from './model/brn-toggle-update';
 import {
-	brnToggleDataState,
 	brnToggleGovernance,
 	brnToggleGroupedDisabled,
 	brnToggleGroupValue,
@@ -56,7 +55,6 @@ const ID_PREFIX = 'brn-toggle-';
 		'[attr.aria-disabled]': '_ariaDisabled()',
 		'[attr.data-disabled]': 'isDisabled() ? "" : null',
 		'[attr.data-pressed]': 'isPressed() ? "" : null',
-		'[attr.data-state]': '_dataState()',
 		'[attr.aria-pressed]': 'isPressed()',
 		'[attr.aria-label]': 'ariaLabel()',
 		'(click)': '_clicked($event)',
@@ -84,7 +82,10 @@ export class BrnToggle<T = unknown> implements BrnToggleGroupMember, OnInit {
 
 	public readonly value = input<T | undefined>(undefined);
 	public readonly type = input<BrnToggleType>('button');
-	public readonly ariaLabel = input<string | null>(null, { alias: 'aria-label' });
+	public readonly ariaLabel = input<string | undefined, BrnUnset<string>>(undefined, {
+		alias: 'aria-label',
+		transform: brnOptional,
+	});
 
 	public readonly pressedChange = this._control.valueChange;
 	public readonly pressedChangeDetails = this._control.valueChangeDetails;
@@ -102,7 +103,6 @@ export class BrnToggle<T = unknown> implements BrnToggleGroupMember, OnInit {
 		valueChanged: () => undefined,
 		disabledChanged: () => undefined,
 	};
-	protected readonly _dataState = computed(() => brnToggleDataState(this.isPressed()));
 	protected readonly _ariaDisabled = computed(() => brnToggleGroupedDisabled(this._group !== null, this.isDisabled()));
 
 	ngOnInit(): void {
@@ -129,7 +129,7 @@ export class BrnToggle<T = unknown> implements BrnToggleGroupMember, OnInit {
 		return { pressed: group.pressed(value), releasable: group.releasable(value) };
 	}
 
-	private _proposeToGroup(pressed: boolean, cause: Event | null, settle: BrnFormControlSettle): void {
+	private _proposeToGroup(pressed: boolean, cause: Event, settle: BrnFormControlSettle): void {
 		const group = this._group;
 		if (group === null) settle(false);
 		else

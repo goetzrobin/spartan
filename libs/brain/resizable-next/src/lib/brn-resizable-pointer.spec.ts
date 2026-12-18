@@ -71,7 +71,7 @@ async function three() {
 }
 
 function available(): number {
-	return all('[data-slot="resizable-panel"]').reduce((total, panel) => total + panel.getBoundingClientRect().width, 0);
+	return all('[data-panel]').reduce((total, panel) => total + panel.getBoundingClientRect().width, 0);
 }
 
 describe('pointer interactions', () => {
@@ -145,7 +145,7 @@ describe('pointer interactions', () => {
 
 	it('a vertical group resizes with a vertical drag', async () => {
 		const { fixture, separator } = await setup((host) => host.orientation.set('vertical'));
-		const step = all('[data-slot="resizable-panel"]').reduce((total, panel) => total + panel.offsetHeight, 0) / 10;
+		const step = all('[data-panel]').reduce((total, panel) => total + panel.offsetHeight, 0) / 10;
 		drag(separator, 300, 300 + step, 'x');
 		await settle(fixture);
 		expect(sizes()).toEqual([30, 70]);
@@ -257,7 +257,7 @@ describe('pointer interactions', () => {
 		await settle(fixture);
 		expect(separator.getAttribute('data-separator')).toBe('active');
 		pointer('pointerup', separator, { x: 300 });
-		pointer('pointerleave', one('[data-slot="resizable-panel-group"]'));
+		pointer('pointerleave', one('[data-panel-group]'));
 		await settle(fixture);
 		expect(separator.getAttribute('data-separator')).toBe('inactive');
 	});

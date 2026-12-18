@@ -9,11 +9,11 @@ import { brnChangeDetectionModes } from './brn-popover-test-modes';
 	template: `
 		<div brnPopover [modal]="modal()">
 			<button brnPopoverTrigger data-testid="trigger">Open</button>
-			<div brnPopoverContent *brnPopoverPortal data-testid="content" [style.width]="wide() ? '100vw' : '200px'">
+			<div brnPopoverPopup *brnPopoverPortal data-testid="content" [style.width]="wide() ? '100vw' : '200px'">
 				<input data-testid="first" />
 				<div brnPopover>
 					<button brnPopoverTrigger data-testid="child-trigger">More</button>
-					<div brnPopoverContent *brnPopoverPortal data-testid="child-content">
+					<div brnPopoverPopup *brnPopoverPortal data-testid="child-content">
 						<button data-testid="child-button">Inner</button>
 					</div>
 				</div>
@@ -142,7 +142,7 @@ describe.each(brnChangeDetectionModes)('BrnPopover modal (%s)', (_mode, provider
 		{ wide: true, locked: true },
 		{ wide: false, locked: false },
 	])(
-		'a touch open locks scroll only when the popup is as wide as the page: wide $wide [root-65-66, root-67-68]',
+		'a touch open locks scroll only when the popup is at most 20px narrower than the page: wide $wide [root-65-66, root-67-68]',
 		async ({ wide, locked }) => {
 			const fixture = TestBed.createComponent(ModalHost);
 			fixture.componentInstance.closePart.set(false);

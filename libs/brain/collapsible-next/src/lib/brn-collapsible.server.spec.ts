@@ -16,9 +16,9 @@ const STYLES = `
 	imports: [BrnCollapsibleImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<brn-collapsible defaultExpanded>
+		<brn-collapsible defaultOpen>
 			<button brnCollapsibleTrigger>Trigger</button>
-			<div brnCollapsibleContent class="animation-test-panel" data-testid="panel">This is panel content</div>
+			<div brnCollapsiblePanel class="animation-test-panel" data-testid="panel">This is panel content</div>
 		</brn-collapsible>
 	`,
 })
@@ -29,10 +29,10 @@ class ClassApp {}
 	imports: [BrnCollapsibleImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<brn-collapsible defaultExpanded>
+		<brn-collapsible defaultOpen>
 			<button brnCollapsibleTrigger>Trigger</button>
 			<div
-				brnCollapsibleContent
+				brnCollapsiblePanel
 				data-testid="panel"
 				style="animation-duration: 100ms; animation-name: panel-slide-down; animation-timing-function: linear"
 			>
@@ -50,11 +50,11 @@ class InlineApp {}
 	template: `
 		<brn-collapsible>
 			<button brnCollapsibleTrigger>Trigger</button>
-			<div brnCollapsibleContent data-testid="kept">kept</div>
+			<div brnCollapsiblePanel data-testid="kept">kept</div>
 		</brn-collapsible>
 		<brn-collapsible>
 			<button brnCollapsibleTrigger>Trigger</button>
-			<div *brnCollapsiblePresence brnCollapsibleContent data-testid="lazy">lazy</div>
+			<div *brnCollapsiblePresence brnCollapsiblePanel data-testid="lazy">lazy</div>
 		</brn-collapsible>
 	`,
 })

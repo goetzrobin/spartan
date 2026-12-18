@@ -30,6 +30,7 @@ const CORE_OWNED = [
 	'BrnDecision',
 	'BrnNativeButtonType',
 	'BrnSequenceMove',
+	'brnFocusStaysInside',
 	'BrnCheckedState',
 ];
 const ENGINE_FILES = ['/libs/brain/popover-next/src/'];
@@ -42,6 +43,7 @@ const everywhere = {
 	'@nx/workspace-overlay-no-output-veto': 'error',
 	'@nx/workspace-overlay-true-events': ['error', { untyped: { home: ENGINE_FILES } }],
 	'@nx/workspace-overlay-shared-vocabulary': ['error', { vocabularies }],
+	'@nx/workspace-overlay-shared-helpers': ['error', { home: CORE }],
 	'@nx/workspace-overlay-no-effect': 'error',
 	'@nx/workspace-overlay-core-owned': [
 		'error',

@@ -1,13 +1,16 @@
 import { Directive } from '@angular/core';
 import { BrnDialog, BrnDialogTrigger, provideBrnDialogBackdrop } from '@spartan-ng/brain/dialog-next';
-import { BrnPopoverPortal } from '@spartan-ng/brain/popover-next';
+import { BrnPopoverPortal, provideBrnPopoverFamily } from '@spartan-ng/brain/popover-next';
 
 @Directive({
-	selector: '[hlmDialog]',
+	selector: '[hlmDialog],hlm-dialog',
 	exportAs: 'hlmDialog',
 	providers: [provideBrnDialogBackdrop('spartan-dialog-overlay fixed inset-0 isolate z-50')],
 	hostDirectives: [
-		{ directive: BrnDialog, inputs: ['disablePointerDismissal', 'closeOnEscape', 'initialFocus', 'dialogRole'] },
+		{
+			directive: BrnDialog,
+			inputs: ['disablePointerDismissal', 'closeOnEscape', 'initialFocus', 'dialogRole', 'triggerRemoved'],
+		},
 	],
 })
 export class HlmDialog {}
@@ -23,6 +26,7 @@ export class HlmDialogTrigger {}
 @Directive({
 	selector: '[hlmDialogPortal]',
 	exportAs: 'hlmDialogPortal',
+	providers: [provideBrnPopoverFamily('brnDialog')],
 	hostDirectives: [
 		{
 			directive: BrnPopoverPortal,

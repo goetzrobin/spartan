@@ -30,6 +30,7 @@ const press = (trigger = T1, input: 'mouse' | 'keyboard' = 'mouse'): BrnPopoverE
 	type: 'trigger-press',
 	trigger,
 	input,
+	action: 'activate',
 });
 const leave: BrnPopoverEvent = { type: 'hover-leave', closeDelay: 50, from: { kind: 'popup' }, via: 'hover' };
 const leaveTrigger: BrnPopoverEvent = {
@@ -223,7 +224,7 @@ describe('BrnPopover model, switching between hover and pinned', () => {
 		]);
 		expect(state).toMatchObject({
 			kind: 'open',
-			owner: { kind: 'trigger', trigger: T2, gesture: { kind: 'press', input: 'keyboard' } },
+			owner: { kind: 'trigger', trigger: T2, gesture: { kind: 'press', input: 'keyboard', action: 'activate' } },
 			mode: { kind: 'pinned', since: 'trigger-press' },
 		});
 		expect(brnPopoverTriggerStatus(state, T2)).toBe('pressed');

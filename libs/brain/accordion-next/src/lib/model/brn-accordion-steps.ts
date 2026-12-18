@@ -11,7 +11,6 @@ import {
 	brnAccordionItemAttached,
 	brnAccordionItemDetached,
 	brnAccordionItemInputChanged,
-	brnAccordionItemOpenedInputChanged,
 	brnAccordionItemOpenRequested,
 	brnAccordionItemsOrdered,
 	brnAccordionLazyAttached,
@@ -82,13 +81,10 @@ function stepped<R extends BrnAccordionRefs>(
 			return { state: moved.state, commands: [...defaults.commands, ...moved.commands] };
 		}
 		case 'item-attached': {
-			return brnAccordionItemAttached(state, event.item, event.value, event.disabled, event.opened, context, panels);
+			return brnAccordionItemAttached(state, event.item, event.value, event.disabled, context, panels);
 		}
 		case 'item-input-changed': {
 			return brnAccordionItemInputChanged(state, event.item, event.value, event.disabled, context, panels);
-		}
-		case 'item-opened-input-changed': {
-			return brnAccordionItemOpenedInputChanged(state, event.item, event.opened, context, panels);
 		}
 		case 'item-detached': {
 			return brnAccordionItemDetached(state, event.item);
@@ -150,10 +146,10 @@ function stepped<R extends BrnAccordionRefs>(
 			);
 		}
 		case 'item-open-requested': {
-			return brnAccordionItemOpenRequested(state, event.item, event.open, context, panels);
+			return brnAccordionItemOpenRequested(state, event.item, event.open, event.source, context, panels);
 		}
 		case 'all-open-requested': {
-			return brnAccordionAllRequested(state, event.open, context);
+			return brnAccordionAllRequested(state, event.open, event.source, context);
 		}
 		case 'value-change-cancelled': {
 			return brnAccordionValueCancelled(state, event.proposal);

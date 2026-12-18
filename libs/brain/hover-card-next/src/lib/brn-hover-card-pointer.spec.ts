@@ -10,7 +10,7 @@ import { find, get, isOpen, pointer, settle } from './brn-hover-card-test-helper
 		<div brnHoverCard style="display: block; margin: 200px 300px" [sideOffset]="20" [keepMounted]="keep()">
 			<a brnHoverCardTrigger href="#a" [delay]="delay()" [closeDelay]="closeDelay()" data-testid="trigger">Link</a>
 			<div
-				brnHoverCardContent
+				brnHoverCardPopup
 				*brnHoverCardPortal
 				style="width: 300px; height: 80px; background: silver"
 				data-testid="content"

@@ -10,7 +10,7 @@ import { brnChangeDetectionModes } from './brn-popover-test-modes';
 	template: `
 		<div brnPopover #popover="brnPopover" (openChangeDetails)="details($event)">
 			<button brnPopoverTrigger id="trigger">Open</button>
-			<div brnPopoverContent *brnPopoverPortal data-testid="content">Content</div>
+			<div brnPopoverPopup *brnPopoverPortal data-testid="content">Content</div>
 		</div>
 	`,
 })

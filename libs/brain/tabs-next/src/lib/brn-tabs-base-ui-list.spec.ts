@@ -20,9 +20,9 @@ function tabAt(index: number): HTMLElement {
 	template: `
 		<div brnTabs [defaultValue]="1">
 			<div brnTabsList>
-				<button [brnTabsTrigger]="1">Tab 1</button>
-				<button [brnTabsTrigger]="2">Tab 2</button>
-				<button [brnTabsTrigger]="3">Tab 3</button>
+				<button brnTabsTrigger [value]="1">Tab 1</button>
+				<button brnTabsTrigger [value]="2">Tab 2</button>
+				<button brnTabsTrigger [value]="3">Tab 3</button>
 			</div>
 		</div>
 	`,
@@ -33,11 +33,11 @@ class Selected {}
 	imports: [BrnTabsImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<div [brnTabs]="value()">
+		<div brnTabs [value]="value()">
 			<div brnTabsList [loopFocus]="false">
-				<button [brnTabsTrigger]="0">Tab 0</button>
-				<button [brnTabsTrigger]="1">Tab 1</button>
-				<button [brnTabsTrigger]="2">Tab 2</button>
+				<button brnTabsTrigger [value]="0">Tab 0</button>
+				<button brnTabsTrigger [value]="1">Tab 1</button>
+				<button brnTabsTrigger [value]="2">Tab 2</button>
 			</div>
 		</div>
 	`,
@@ -50,11 +50,11 @@ class NoLoop {
 	imports: [BrnTabsImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<div [brnTabs]="0">
+		<div brnTabs [value]="0">
 			<div brnTabsList>
-				<button [brnTabsTrigger]="0">Tab 0</button>
-				<button [brnTabsTrigger]="1" disabled>Tab 1</button>
-				<button [brnTabsTrigger]="2">Tab 2</button>
+				<button brnTabsTrigger [value]="0">Tab 0</button>
+				<button brnTabsTrigger [value]="1" disabled>Tab 1</button>
+				<button brnTabsTrigger [value]="2">Tab 2</button>
 			</div>
 		</div>
 	`,
@@ -65,11 +65,11 @@ class DisabledProp {}
 	imports: [BrnTabsImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<div [brnTabs]="0">
+		<div brnTabs [value]="0">
 			<div brnTabsList>
-				<button [brnTabsTrigger]="0">Tab 0</button>
-				<button [brnTabsTrigger]="1" [attr.disabled]="''">Tab 1</button>
-				<button [brnTabsTrigger]="2">Tab 2</button>
+				<button brnTabsTrigger [value]="0">Tab 0</button>
+				<button brnTabsTrigger [value]="1" [attr.disabled]="''">Tab 1</button>
+				<button brnTabsTrigger [value]="2">Tab 2</button>
 			</div>
 		</div>
 	`,
@@ -82,12 +82,12 @@ class NativelyDisabled {}
 	template: `
 		<div brnTabs [defaultValue]="0">
 			<div brnTabsList>
-				<button [brnTabsTrigger]="0">Tab 0</button>
+				<button brnTabsTrigger [value]="0">Tab 0</button>
 				@if (showMiddleTab()) {
-					<button [brnTabsTrigger]="1">Tab 1</button>
+					<button brnTabsTrigger [value]="1">Tab 1</button>
 				}
-				<button [brnTabsTrigger]="2" hidden>Tab 2</button>
-				<button [brnTabsTrigger]="3">Tab 3</button>
+				<button brnTabsTrigger [value]="2" hidden>Tab 2</button>
+				<button brnTabsTrigger [value]="3">Tab 3</button>
 			</div>
 		</div>
 	`,
@@ -100,12 +100,12 @@ class HiddenSuccessor {
 	imports: [BrnTabsImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<div [brnTabs]="2">
+		<div brnTabs [value]="2">
 			<div brnTabsList>
-				<button [brnTabsTrigger]="0" disabled>Tab 0</button>
-				<button [brnTabsTrigger]="1">Tab 1</button>
+				<button brnTabsTrigger [value]="0" disabled>Tab 0</button>
+				<button brnTabsTrigger [value]="1">Tab 1</button>
 				@if (showSelectedTab()) {
-					<button [brnTabsTrigger]="2">Tab 2</button>
+					<button brnTabsTrigger [value]="2">Tab 2</button>
 				}
 			</div>
 		</div>
@@ -119,13 +119,13 @@ class DisabledFallback {
 	imports: [BrnTabsImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<div [brnTabs]="2">
+		<div brnTabs [value]="2">
 			<div brnTabsList>
 				@if (showFirstTab()) {
-					<button [brnTabsTrigger]="0">Tab 0</button>
+					<button brnTabsTrigger [value]="0">Tab 0</button>
 				}
-				<button [brnTabsTrigger]="1">Tab 1</button>
-				<button [brnTabsTrigger]="2">Tab 2</button>
+				<button brnTabsTrigger [value]="1">Tab 1</button>
+				<button brnTabsTrigger [value]="2">Tab 2</button>
 			</div>
 		</div>
 	`,
@@ -138,16 +138,16 @@ class FocusInside {
 	imports: [BrnTabsImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<div [brnTabs]="1">
+		<div brnTabs [value]="1">
 			<div brnTabsList>
 				@if (showFirstTab()) {
-					<button [brnTabsTrigger]="0">Tab 0</button>
+					<button brnTabsTrigger [value]="0">Tab 0</button>
 				}
 				@if (showSelectedTab()) {
-					<button [brnTabsTrigger]="1">Tab 1</button>
+					<button brnTabsTrigger [value]="1">Tab 1</button>
 				}
-				<button [brnTabsTrigger]="2">Tab 2</button>
-				<button [brnTabsTrigger]="3">Tab 3</button>
+				<button brnTabsTrigger [value]="2">Tab 2</button>
+				<button brnTabsTrigger [value]="3">Tab 3</button>
 			</div>
 		</div>
 	`,
@@ -163,7 +163,7 @@ class Successor {
 	template: `
 		<div brnTabs [defaultValue]="0">
 			<div brnTabsList aria-label="string label">
-				<button [brnTabsTrigger]="0">Tab 0</button>
+				<button brnTabsTrigger [value]="0">Tab 0</button>
 			</div>
 		</div>
 	`,
@@ -177,7 +177,7 @@ class AriaLabel {}
 		<h3 id="label-id">complex name</h3>
 		<div brnTabs [defaultValue]="0">
 			<div brnTabsList aria-labelledby="label-id">
-				<button [brnTabsTrigger]="0">Tab 0</button>
+				<button brnTabsTrigger [value]="0">Tab 0</button>
 			</div>
 		</div>
 	`,

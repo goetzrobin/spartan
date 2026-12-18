@@ -2,7 +2,6 @@ import type { BrnActivationDirection, BrnOrientation, BrnPx, BrnTransitionPhase 
 
 export type BrnTabsOrientation = BrnOrientation;
 export type BrnTabsActivationDirection = BrnActivationDirection | 'none';
-export type BrnTabsActivationMode = 'automatic' | 'manual';
 export type BrnTabsControl = 'controlled' | 'uncontrolled';
 export type BrnTabsChangeReason = 'none' | 'initial' | 'disabled' | 'missing';
 export type BrnTabsPanelStatus = BrnTransitionPhase | 'idle';
@@ -105,8 +104,7 @@ export interface BrnTabsShared<P extends BrnTabsParts> {
 	readonly control: BrnTabsControl;
 	readonly initial: BrnTabsInitial<P>;
 	readonly orientation: BrnTabsOrientation;
-	readonly activationMode: BrnTabsActivationMode;
-	readonly activateOnFocus: boolean | null;
+	readonly activateOnFocus: boolean;
 	readonly list: P['list'] | null;
 	readonly direction: BrnTabsActivationDirection;
 	readonly basis: BrnTabsDirectionBasis<P>;
@@ -195,8 +193,7 @@ export function brnInitialTabsState<P extends BrnTabsParts>(implicit: P['value']
 		control: 'uncontrolled',
 		initial: { kind: 'implicit-pending' },
 		orientation: 'horizontal',
-		activationMode: 'manual',
-		activateOnFocus: null,
+		activateOnFocus: false,
 		list: null,
 		direction: 'none',
 		basis: { kind: 'settled' },

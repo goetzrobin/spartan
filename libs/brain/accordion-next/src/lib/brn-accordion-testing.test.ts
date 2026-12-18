@@ -59,7 +59,7 @@ export function itemOf(index: 1 | 2, parts: ItemParts = {}): string {
 			<h3 brnAccordionHeader ${parts.header ?? ''}>
 				<button brnAccordionTrigger ${parts.trigger ?? ''}>Trigger ${index}</button>
 			</h3>
-			<div ${presence} brnAccordionContent data-testid="panel${index}" ${parts.panel ?? ''}>${content}</div>
+			<div ${presence} brnAccordionPanel data-testid="panel${index}" ${parts.panel ?? ''}>${content}</div>
 		</div>`;
 }
 

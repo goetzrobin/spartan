@@ -49,7 +49,7 @@ const CARD_HEIGHT = 40;
 						{{ _text }}
 					</a>
 				</p>
-				<div brnHoverCardContent *brnHoverCardPortal data-testid="card" class="inline-card">Preview</div>
+				<div brnHoverCardPopup *brnHoverCardPortal data-testid="card" class="inline-card">Preview</div>
 			</div>
 		</div>
 		<div style="height: 2000px"></div>
@@ -127,7 +127,7 @@ function lastLine(id: string): DOMRect {
 				Trigger
 			</a>
 			<div
-				brnHoverCardContent
+				brnHoverCardPopup
 				*brnHoverCardPortal="let card; container: '#inline-portal-container'"
 				data-testid="anchored-card"
 				style="width: 80px; height: 40px"

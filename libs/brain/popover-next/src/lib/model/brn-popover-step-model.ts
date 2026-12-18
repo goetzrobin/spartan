@@ -1,9 +1,10 @@
 import type {
 	BrnFocusLeaveElsewhere,
 	BrnFocusWhen,
+	BrnModalScrollLock,
 	BrnOwnerRemoved,
+	BrnPopoverChangeReason,
 	BrnPopoverCommand,
-	BrnPopoverReason,
 	BrnPopoverState,
 	BrnPopupPress,
 	BrnProgramPinRelease,
@@ -14,20 +15,21 @@ import type {
 
 export interface BrnPopoverChange {
 	open: boolean;
-	reason: BrnPopoverReason;
+	reason: BrnPopoverChangeReason;
 	trigger: BrnTriggerId | null;
 }
 
 export type BrnPopoverFinalFocus =
 	| { kind: 'none' }
 	| { kind: 'custom' }
-	| { kind: 'trigger'; when: BrnFocusWhen; blockedBy: readonly BrnPopoverReason[] };
+	| { kind: 'trigger'; when: BrnFocusWhen; blockedBy: readonly BrnPopoverChangeReason[] };
 
 export interface BrnPopoverContext {
 	controlled: boolean;
 	triggerId: BrnTriggerId | null;
 	triggerRenamed: 'follow' | 'close';
 	modal: boolean | 'trap-focus';
+	modalScrollLock: BrnModalScrollLock;
 	closePart: boolean;
 	keepMounted: boolean;
 	scrollBehavior: BrnScrollBehavior;

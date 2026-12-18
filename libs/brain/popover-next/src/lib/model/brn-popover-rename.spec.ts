@@ -7,7 +7,12 @@ import { initialBrnPopoverState, nextBrnPopoverState } from './brn-popover-trans
 const A = toBrnTriggerId('edit-a');
 const B = toBrnTriggerId('edit-b');
 const C = toBrnTriggerId('edit-c');
-const press = (trigger = A): BrnPopoverEvent => ({ type: 'trigger-press', trigger, input: 'mouse' });
+const press = (trigger = A): BrnPopoverEvent => ({
+	type: 'trigger-press',
+	trigger,
+	input: 'mouse',
+	action: 'activate',
+});
 const rename = (from = A, to = B): BrnPopoverEvent => ({ type: 'trigger-renamed', from, to });
 const recycle = (kept: boolean, trigger = A): BrnPopoverEvent => ({ type: 'trigger-recycled', trigger, kept });
 

@@ -24,7 +24,9 @@ export {
 export {
 	BRN_NAVIGATION_MENU_DEFAULTS,
 	provideBrnNavigationMenuConfig,
+	provideBrnNavigationMenuConfigLayer,
 	type BrnNavigationMenuConfig,
+	type BrnNavigationMenuSettings,
 } from './lib/brn-navigation-menu-config';
 export { BrnNavigationMenuContentElement } from './lib/brn-navigation-menu-content-element';
 export {
@@ -59,3 +61,5 @@ export const BrnNavigationMenuImports = [
 	BrnNavigationMenuArrow,
 	BrnNavigationMenuLink,
 ] as const;
+
+export type { BrnPopoverChangeDetails as BrnNavigationMenuChangeDetails } from '@spartan-ng/brain/popover-next';

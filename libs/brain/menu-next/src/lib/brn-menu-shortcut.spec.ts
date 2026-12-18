@@ -10,11 +10,11 @@ import { get, hover, settle } from './brn-menu-testing';
 	template: `
 		<div brnMenu [modal]="false">
 			<button brnMenuTrigger data-testid="trigger">Edit</button>
-			<div brnMenuContent *brnMenuPortal data-testid="menu">
+			<div brnMenuPopup *brnMenuPortal data-testid="menu">
 				<button brnMenuItem data-testid="duplicate">
 					Duplicate
 					@if (showShortcut()) {
-						<span brnMenuItemShortcut [brnMenuItemShortcutKeys]="keys()" data-testid="duplicate-keys">⌘D</span>
+						<span brnMenuItemShortcut [keys]="keys()" data-testid="duplicate-keys">⌘D</span>
 					}
 				</button>
 				<button brnMenuItem aria-describedby="archive-hint" data-testid="archive">
@@ -24,7 +24,7 @@ import { get, hover, settle } from './brn-menu-testing';
 				<span id="archive-hint">Moves it out of the list</span>
 				<button brnMenuItem aria-keyshortcuts="Meta+S" data-testid="save">
 					Save
-					<span brnMenuItemShortcut [brnMenuItemShortcutKeys]="saveKeys()">⌘S</span>
+					<span brnMenuItemShortcut [keys]="saveKeys()">⌘S</span>
 				</button>
 				<button brnMenuItem aria-keyshortcuts="Meta+P" data-testid="print">
 					Print
@@ -43,20 +43,20 @@ import { get, hover, settle } from './brn-menu-testing';
 				<button brnMenuItem data-testid="copy">
 					Copy
 					@if (showFirstCopyShortcut()) {
-						<span brnMenuItemShortcut brnMenuItemShortcutKeys="Meta+C">⌘C</span>
+						<span brnMenuItemShortcut keys="Meta+C">⌘C</span>
 					}
-					<span brnMenuItemShortcut brnMenuItemShortcutKeys="Meta+C">⌘C</span>
+					<span brnMenuItemShortcut keys="Meta+C">⌘C</span>
 				</button>
 				<button brnMenuItem data-testid="find">
 					Find
 					@if (showFirstFindShortcut()) {
-						<span brnMenuItemShortcut brnMenuItemShortcutKeys="Control+F">Ctrl+F</span>
+						<span brnMenuItemShortcut keys="Control+F">Ctrl+F</span>
 					}
-					<span brnMenuItemShortcut brnMenuItemShortcutKeys="F3">F3</span>
+					<span brnMenuItemShortcut keys="F3">F3</span>
 				</button>
 				<button brnMenuCheckboxItem data-testid="wrap">
 					Wrap lines
-					<span brnMenuItemShortcut brnMenuItemShortcutKeys="Alt+Z">⌥Z</span>
+					<span brnMenuItemShortcut keys="Alt+Z">⌥Z</span>
 				</button>
 				<div brnMenuRadioGroup>
 					<button brnMenuRadioItem value="list" data-testid="list">
@@ -66,15 +66,15 @@ import { get, hover, settle } from './brn-menu-testing';
 				</div>
 				<ng-container brnSubmenu>
 					<button brnSubmenuTrigger data-testid="share">Share</button>
-					<div brnMenuContent *brnMenuPortal data-testid="submenu">
+					<div brnMenuPopup *brnMenuPortal data-testid="submenu">
 						<button brnMenuCheckboxItem data-testid="notify">
 							Notify me
-							<span brnMenuItemShortcut [brnMenuItemShortcutKeys]="notifyKeys()">⌘N</span>
+							<span brnMenuItemShortcut [keys]="notifyKeys()">⌘N</span>
 						</button>
 						<button brnMenuCheckboxItem data-testid="mute">Mute</button>
 						<button brnMenuItem data-testid="email">
 							Email
-							<span brnMenuItemShortcut [brnMenuItemShortcutKeys]="emailKeys()">⌘M</span>
+							<span brnMenuItemShortcut [keys]="emailKeys()">⌘M</span>
 						</button>
 						<button brnMenuItem data-testid="link">
 							Copy link
@@ -97,66 +97,6 @@ class ShortcutHost {
 	public readonly hintKeys = signal<string | null>('Meta+Backspace');
 	public readonly notifyKeys = signal<string | undefined>(undefined);
 }
-
-@Component({
-	selector: 'brn-test-keys',
-	imports: [BrnMenuImports],
-	changeDetection: ChangeDetectionStrategy.OnPush,
-	template: `
-		<span brnMenuItemShortcut id="inner-keys">⌘I</span>
-	`,
-})
-class KeysInTemplate {}
-
-@Component({
-	imports: [BrnMenuImports, KeysInTemplate],
-	changeDetection: ChangeDetectionStrategy.OnPush,
-	template: `
-		<div brnMenu [modal]="false">
-			<button brnMenuTrigger data-testid="trigger">Edit</button>
-			<div brnMenuContent *brnMenuPortal data-testid="menu">
-				<button brnMenuItem data-testid="undo">
-					Undo
-					<span brnMenuItemShortcut id="">⌘Z</span>
-				</button>
-				<button brnMenuItem data-testid="redo">
-					Redo
-					<span brnMenuItemShortcut id="">⇧⌘Z</span>
-					<span brnMenuItemShortcut id="redo-keys">⇧⌘Z</span>
-				</button>
-				<button brnMenuItem data-testid="on-host">
-					Italic
-					<brn-test-keys brnMenuItemShortcut id="host-keys" />
-				</button>
-			</div>
-		</div>
-	`,
-})
-class IdlessShortcutHost {}
-
-describe('BrnMenuItemShortcut without an id or inside a component', () => {
-	let fixture: ComponentFixture<IdlessShortcutHost>;
-
-	beforeEach(async () => {
-		fixture = TestBed.createComponent(IdlessShortcutHost);
-		await settle(fixture);
-		get('trigger').click();
-		await settle(fixture);
-	});
-
-	afterEach(() => {
-		fixture.destroy();
-	});
-
-	it('describes nothing without an id [ngmenu-136]', () => {
-		expect(get('undo').hasAttribute('aria-describedby')).toBe(false);
-		expect(get('redo').getAttribute('aria-describedby')).toBe('redo-keys');
-	});
-
-	it('sees a shortcut on a component host but not one inside its template', () => {
-		expect(get('on-host').getAttribute('aria-describedby')).toBe('host-keys');
-	});
-});
 
 describe('BrnMenuItemShortcut', () => {
 	let fixture: ComponentFixture<ShortcutHost>;

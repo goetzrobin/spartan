@@ -1,5 +1,7 @@
+import { By } from '@angular/platform-browser';
 import { render } from '@testing-library/angular';
-import { formatPercent, imports, renderProgress } from './brn-progress-testing.test';
+import { BrnProgress } from './brn-progress';
+import { formatPercent, imports, renderProgress, status } from './brn-progress-testing.test';
 
 describe('BrnProgress parts', () => {
 	describe('BrnProgressValue', () => {
@@ -78,18 +80,19 @@ describe('BrnProgress parts', () => {
 
 		it('should set state to "complete" when value equals max [old-prg-4]', async () => {
 			const { root } = await renderProgress({ value: 100, max: 100 });
-			expect(root).toHaveAttribute('data-state', 'complete');
+			expect(status(root)).toBe('data-complete');
 		});
 
 		it('should set state to "loading" when value is within bounds and not equal to max [old-prg-5]', async () => {
-			const { root } = await renderProgress({ value: 50, max: 100 });
-			expect(root).toHaveAttribute('data-state', 'loading');
+			const { root, debugElement } = await renderProgress({ value: 50, max: 100 });
+			expect(debugElement.query(By.directive(BrnProgress)).injector.get(BrnProgress).state()).toBe('loading');
+			expect(status(root)).toBe('data-progressing');
 		});
 
 		it('should reflect state, value, and max in BrnProgressIndicatorComponent [old-prg-8]', async () => {
 			const { indicator } = await renderProgress({ value: 30, max: 100 });
 
-			expect(indicator).toHaveAttribute('data-state', 'loading');
+			expect(status(indicator)).toBe('data-progressing');
 			expect(indicator).toHaveAttribute('data-value', '30');
 			expect(indicator).toHaveAttribute('data-max', '100');
 		});

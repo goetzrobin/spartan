@@ -63,14 +63,14 @@ describe('HlmToggleGroup', () => {
 		);
 		const item1 = getByTestId('item-1');
 		const item2 = getByTestId('item-2');
-		expect(item1).toHaveAttribute('data-state', 'on');
+		expect(item1).toHaveAttribute('data-pressed', '');
 		fireEvent.click(item1);
 		await fixture.whenStable();
-		expect(item1).toHaveAttribute('data-state', 'on');
+		expect(item1).toHaveAttribute('data-pressed', '');
 		fireEvent.click(item2);
 		fireEvent.click(item1);
 		await fixture.whenStable();
-		expect(item1).toHaveAttribute('data-state', 'off');
-		expect(item2).toHaveAttribute('data-state', 'on');
+		expect(item1).not.toHaveAttribute('data-pressed');
+		expect(item2).toHaveAttribute('data-pressed', '');
 	});
 });

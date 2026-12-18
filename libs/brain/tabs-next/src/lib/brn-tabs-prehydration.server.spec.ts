@@ -18,9 +18,9 @@ import { BRN_TABS_PREHYDRATION_SCRIPT } from './brn-tabs-prehydration';
 	imports: [BrnTabsImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<div [brnTabs]="1">
+		<div brnTabs [value]="1">
 			<div brnTabsList>
-				<button [brnTabsTrigger]="1">One</button>
+				<button brnTabsTrigger [value]="1">One</button>
 				<span brnTabsIndicator renderBeforeHydration data-testid="bubble"></span>
 			</div>
 		</div>
@@ -33,9 +33,9 @@ class BeforeHydrationApp {}
 	imports: [BrnTabsImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<div [brnTabs]="1">
+		<div brnTabs [value]="1">
 			<div brnTabsList>
-				<button [brnTabsTrigger]="1">One</button>
+				<button brnTabsTrigger [value]="1">One</button>
 				<span brnTabsIndicator data-testid="bubble"></span>
 			</div>
 		</div>

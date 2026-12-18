@@ -9,7 +9,7 @@ import { brnChangeDetectionModes } from './brn-popover-test-modes';
 	template: `
 		<div brnPopover keepMounted>
 			<button brnPopoverTrigger id="trigger">Open</button>
-			<div brnPopoverContent *brnPopoverPortal data-testid="content">Content</div>
+			<div brnPopoverPopup *brnPopoverPortal data-testid="content">Content</div>
 		</div>
 	`,
 })
@@ -21,7 +21,7 @@ class KeptHost {}
 	template: `
 		<div brnPopover [keepMounted]="keep()">
 			<button brnPopoverTrigger id="trigger">Open</button>
-			<div brnPopoverContent *brnPopoverPortal data-testid="content">Content</div>
+			<div brnPopoverPopup *brnPopoverPortal data-testid="content">Content</div>
 		</div>
 	`,
 })

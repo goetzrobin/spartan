@@ -15,7 +15,7 @@ import {
 	untracked,
 } from '@angular/core';
 import { type BrnPx } from '@spartan-ng/brain/core';
-import { BrnTabsList, brnTabsOptionalBoolean } from './brn-tabs-list';
+import { BrnTabsList } from './brn-tabs-list';
 import { brnObserveTabsPaging, brnTabsLabelAt, brnTabsPagingElementsOf } from './brn-tabs-paging-dom';
 import { brnCreateTabsPaging } from './brn-tabs-paging-program';
 import { BRN_TABS_PAGING, BRN_TABS_PAGING_OUTPUTS, type BrnTabsPagingOutputs, brnTabsParent } from './brn-tabs-token';
@@ -37,7 +37,7 @@ const UNREGISTERED = -1;
 		{ provide: BRN_TABS_PAGING, useFactory: brnCreateTabsPaging },
 		{ provide: BRN_TABS_PAGING_OUTPUTS, useExisting: forwardRef(() => BrnTabsPaginatedList) },
 	],
-	hostDirectives: [BrnTabsList],
+	hostDirectives: [{ directive: BrnTabsList, inputs: ['activateOnFocus', 'loopFocus'] }],
 	host: {
 		'(mouseleave)': '_pointerLeft()',
 		'(focusin)': '_focusedIn($event)',
@@ -48,10 +48,7 @@ export class BrnTabsPaginatedList implements BrnTabsPagingOutputs, OnChanges {
 	private readonly _paging = inject(BRN_TABS_PAGING, { self: true });
 	private readonly _element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 
-	private readonly _list = inject(BrnTabsList, { self: true });
-
 	public readonly disablePagination = input<boolean, unknown>(false, { transform: booleanAttribute });
-	public readonly activateOnFocus = input<boolean | null, unknown>(null, { transform: brnTabsOptionalBoolean });
 
 	public readonly selectFocusedIndex = output<number>();
 	public readonly indexFocused = output<number>();
@@ -77,7 +74,6 @@ export class BrnTabsPaginatedList implements BrnTabsPagingOutputs, OnChanges {
 	}
 
 	ngOnChanges(changes: SimpleChanges<BrnTabsPaginatedList>): void {
-		if (changes.activateOnFocus !== undefined) this._list.changeInputs({ activateOnFocus: this.activateOnFocus() });
 		if (changes.disablePagination !== undefined) {
 			this._paging.send({ type: 'disabled-input-changed', disabled: this.disablePagination() });
 		}

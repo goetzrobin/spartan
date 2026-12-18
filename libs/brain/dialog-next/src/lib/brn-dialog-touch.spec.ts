@@ -24,7 +24,7 @@ interface TouchPoint {
 			(openChange)="opens.push($event)"
 			(openChangeDetails)="reasons.push($event.reason)"
 		>
-			<div brnDialogContent *brnDialogPortal data-testid="dialog" style="position: fixed; top: 300px; left: 300px">
+			<div brnDialogPopup *brnDialogPortal data-testid="dialog" style="position: fixed; top: 300px; left: 300px">
 				Dialog
 			</div>
 		</div>

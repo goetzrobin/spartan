@@ -9,7 +9,7 @@ const TEMPLATE = `
 	<div
 		data-testid="accordion"
 		brnAccordion
-		[type]="type"
+		[multiple]="multiple"
 		[orientation]="orientation"
 		[collapsible]="collapsible"
 		[disabled]="accordionDisabled"
@@ -19,11 +19,11 @@ const TEMPLATE = `
 	>
 		<div data-testid="accordion-item" brnAccordionItem value="item-1" [disabled]="itemDisabled">
 			<button data-testid="accordion-trigger" brnAccordionTrigger>Header 1</button>
-			<div data-testid="accordion-content" brnAccordionContent>Content 1</div>
+			<div data-testid="accordion-content" brnAccordionPanel>Content 1</div>
 		</div>
 		<div data-testid="accordion-item" brnAccordionItem value="item-2">
 			<button data-testid="accordion-trigger" brnAccordionTrigger>Header 2</button>
-			<div data-testid="accordion-content" brnAccordionContent>Content 2</div>
+			<div data-testid="accordion-content" brnAccordionPanel>Content 2</div>
 		</div>
 	</div>`;
 
@@ -31,7 +31,7 @@ async function renderTemplate(properties: Record<string, unknown> = {}) {
 	const view = await render(TEMPLATE, {
 		imports,
 		componentProperties: {
-			type: 'single',
+			multiple: false,
 			collapsible: true,
 			orientation: 'vertical',
 			accordionDisabled: false,
@@ -130,7 +130,7 @@ describe('BrnAccordion, the ng-primitives behaviour', () => {
 	});
 
 	it('should expand multiple items when the type is multiple [ngacc-15]', async () => {
-		const { triggers, view } = await renderTemplate({ type: 'multiple' });
+		const { triggers, view } = await renderTemplate({ multiple: true });
 		fireEvent.click(triggers[0]);
 		fireEvent.click(triggers[1]);
 		view.fixture.detectChanges();
@@ -139,7 +139,7 @@ describe('BrnAccordion, the ng-primitives behaviour', () => {
 	});
 
 	it('should collapse multiple items when the type is multiple [ngacc-16]', async () => {
-		const { triggers, view } = await renderTemplate({ type: 'multiple', value: ['item-1', 'item-2'] });
+		const { triggers, view } = await renderTemplate({ multiple: true, value: ['item-1', 'item-2'] });
 		fireEvent.click(triggers[0]);
 		fireEvent.click(triggers[1]);
 		view.fixture.detectChanges();
@@ -157,15 +157,15 @@ describe('BrnAccordion, the ng-primitives behaviour', () => {
 	it('should set the data-open attributes on the trigger elements [ngacc-18]', async () => {
 		const { triggers } = await renderTemplate({ value: ['item-1'] });
 		expect(triggers[0]).toHaveAttribute('data-panel-open');
-		expect(triggers[0]).toHaveAttribute('data-state', 'open');
+		expect(triggers[0]).not.toHaveAttribute('data-state');
 		expect(triggers[1]).not.toHaveAttribute('data-panel-open');
-		expect(triggers[1]).toHaveAttribute('data-state', 'closed');
+		expect(triggers[1]).not.toHaveAttribute('data-state');
 	});
 
 	it('should set the data-open attributes on the item elements [ngacc-19]', async () => {
 		const { items } = await renderTemplate({ value: ['item-1'] });
 		expect(items[0]).toHaveAttribute('data-open');
-		expect(items[0]).toHaveAttribute('data-state', 'open');
+		expect(items[0]).not.toHaveAttribute('data-closed');
 		expect(items[1]).not.toHaveAttribute('data-open');
 		expect(items[1]).toHaveAttribute('data-closed');
 	});
@@ -173,7 +173,7 @@ describe('BrnAccordion, the ng-primitives behaviour', () => {
 	it('should set the data-open attributes on the content elements [ngacc-20]', async () => {
 		const { content } = await renderTemplate({ value: ['item-1'] });
 		expect(content[0]).toHaveAttribute('data-open');
-		expect(content[0]).toHaveAttribute('data-state', 'open');
+		expect(content[0]).not.toHaveAttribute('data-closed');
 		expect(content[1]).not.toHaveAttribute('data-open');
 		expect(content[1]).toHaveAttribute('data-closed');
 	});
@@ -197,8 +197,8 @@ describe('BrnAccordion, the ng-primitives behaviour', () => {
 	});
 
 	it.each([
-		['the accordion is collapsible', { type: 'single', collapsible: true, value: ['item-1'] }],
-		['the type is multiple', { type: 'multiple', collapsible: false, value: ['item-1'] }],
+		['the accordion is collapsible', { multiple: false, collapsible: true, value: ['item-1'] }],
+		['the type is multiple', { multiple: true, collapsible: false, value: ['item-1'] }],
 	])('should not set aria-disabled on the open trigger when %s [ngacc-25]', async (_, properties) => {
 		const { triggers } = await renderTemplate(properties);
 		expect(triggers[0]).not.toHaveAttribute('aria-disabled');
@@ -251,7 +251,7 @@ describe('BrnAccordion, the ng-primitives behaviour', () => {
 	});
 
 	it('should set the aria-controls attribute on the trigger elements [ngacc-36]', async () => {
-		const { content, triggers } = await renderTemplate({ type: 'multiple', value: ['item-1', 'item-2'] });
+		const { content, triggers } = await renderTemplate({ multiple: true, value: ['item-1', 'item-2'] });
 		expect(triggers[0].getAttribute('aria-controls')).toBe(content[0].id);
 		expect(triggers[1].getAttribute('aria-controls')).toBe(content[1].id);
 	});
@@ -290,8 +290,8 @@ describe('BrnAccordion, the ng-primitives behaviour', () => {
 			restores.push(
 				allowMotion(),
 				addStyles(`
-					[brnAccordionContent] { overflow: hidden; height: var(--accordion-panel-height); transition: height 100ms linear; }
-					[brnAccordionContent][data-starting-style], [brnAccordionContent][data-ending-style] { height: 0; }
+					[brnAccordionPanel] { overflow: hidden; height: var(--accordion-panel-height); transition: height 100ms linear; }
+					[brnAccordionPanel][data-starting-style], [brnAccordionPanel][data-ending-style] { height: 0; }
 				`),
 			);
 			const { content, triggers, view } = await renderTemplate({ value: ['item-1'] });
@@ -327,7 +327,7 @@ describe('BrnAccordion, the ng-primitives behaviour', () => {
 					<div brnAccordion [value]="['item-1']">
 						<div brnAccordionItem value="item-1">
 							<button brnAccordionTrigger>Header 1</button>
-							<div data-testid="accordion-content" brnAccordionContent>Content 1</div>
+							<div data-testid="accordion-content" brnAccordionPanel>Content 1</div>
 						</div>
 					</div>
 				</div>`,
@@ -422,7 +422,7 @@ describe('BrnAccordion, the ng-primitives behaviour', () => {
 				`<div brnAccordion>
 					<div brnAccordionItem value="item-1">
 						<button data-testid="trigger-1" brnAccordionTrigger>Header 1</button>
-						<div brnAccordionContent>Content 1</div>
+						<div brnAccordionPanel>Content 1</div>
 					</div>
 				</div>`,
 				{ imports },

@@ -12,18 +12,18 @@ import { find, get, settle } from './brn-dialog-testing';
 	template: `
 		<div brnMenu>
 			<button brnMenuTrigger data-testid="menu-trigger">Menu</button>
-			<div brnMenuContent *brnMenuPortal data-testid="menu">
+			<div brnMenuPopup *brnMenuPortal data-testid="menu">
 				<button brnMenuItem brnDialogTrigger [handle]="handle" data-testid="item">Delete...</button>
 				<ng-container brnSubmenu>
 					<button brnSubmenuTrigger data-testid="submenu-trigger">More</button>
-					<div brnMenuContent *brnMenuPortal data-testid="submenu">
+					<div brnMenuPopup *brnMenuPortal data-testid="submenu">
 						<button brnMenuItem brnDialogTrigger [handle]="handle" data-testid="submenu-item">Archive...</button>
 					</div>
 				</ng-container>
 			</div>
 		</div>
 		<div brnDialog [handle]="handle">
-			<div brnDialogContent *brnDialogPortal data-testid="dialog">
+			<div brnDialogPopup *brnDialogPortal data-testid="dialog">
 				<button brnDialogClose data-testid="close">Close</button>
 			</div>
 		</div>
@@ -39,7 +39,7 @@ class MenuDialogHost {
 	template: `
 		<div brnMenu>
 			<button brnMenuTrigger data-testid="menu-trigger">Menu</button>
-			<div brnMenuContent *brnMenuPortal data-testid="menu">
+			<div brnMenuPopup *brnMenuPortal data-testid="menu">
 				<button brnMenuItem data-testid="item" (click)="openDialog()">Delete...</button>
 			</div>
 		</div>
@@ -65,12 +65,12 @@ class MenuServiceDialogHost {
 	template: `
 		<div brnPopover [open]="popoverOpen()" (openChange)="popoverOpen.set($event)">
 			<button brnPopoverTrigger data-testid="popover-trigger">Popover</button>
-			<div brnPopoverContent *brnPopoverPortal data-testid="popover">
+			<div brnPopoverPopup *brnPopoverPortal data-testid="popover">
 				<button brnDialogTrigger [handle]="handle" data-testid="item">Open</button>
 			</div>
 		</div>
 		<div brnDialog [handle]="handle">
-			<div brnDialogContent *brnDialogPortal data-testid="dialog">
+			<div brnDialogPopup *brnDialogPortal data-testid="dialog">
 				<button brnDialogClose data-testid="close">Close</button>
 			</div>
 		</div>

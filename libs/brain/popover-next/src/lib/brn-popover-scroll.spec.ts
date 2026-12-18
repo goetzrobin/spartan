@@ -12,7 +12,7 @@ import { type BrnScrollBehavior, provideBrnPopoverConfig } from './settings/brn-
 		<div style="height: 3000px">
 			<div brnPopover [scrollBehavior]="scrollBehavior()" (openChangeDetails)="changes.push($event)">
 				<button brnPopoverTrigger data-testid="trigger">Open</button>
-				<div brnPopoverContent *brnPopoverPortal data-testid="content">
+				<div brnPopoverPopup *brnPopoverPortal data-testid="content">
 					<div data-testid="list" style="height: 60px; overflow: auto">
 						<div style="height: 400px">Long list</div>
 					</div>

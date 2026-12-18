@@ -1,11 +1,11 @@
 import { BrnCollapsible } from './lib/brn-collapsible';
-import { BrnCollapsibleContent } from './lib/brn-collapsible-content';
+import { BrnCollapsiblePanel } from './lib/brn-collapsible-panel';
 import { BrnCollapsiblePresence } from './lib/brn-collapsible-presence';
 import { BrnCollapsibleTrigger } from './lib/brn-collapsible-trigger';
 
 export * from './lib/brn-collapsible';
-export * from './lib/brn-collapsible-content';
-export { brnObserveCollapsibleContent } from './lib/brn-collapsible-dom';
+export { brnObserveCollapsiblePanel } from './lib/brn-collapsible-dom';
+export * from './lib/brn-collapsible-panel';
 export * from './lib/brn-collapsible-presence';
 export * from './lib/brn-collapsible-runner';
 export * from './lib/brn-collapsible-token';
@@ -18,6 +18,6 @@ export * from './lib/model/brn-collapsible-steps';
 export const BrnCollapsibleImports = [
 	BrnCollapsible,
 	BrnCollapsibleTrigger,
-	BrnCollapsibleContent,
+	BrnCollapsiblePanel,
 	BrnCollapsiblePresence,
 ] as const;

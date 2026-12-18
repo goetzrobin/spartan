@@ -5,7 +5,7 @@ import type { BrnRangeText } from './model/brn-progress-text';
 
 export type BrnLocale = Intl.LocalesArgument;
 
-export function injectBrnRenderPlatform(): BrnRenderPlatform {
+export function injectBrnProgressRenderPlatform(): BrnRenderPlatform {
 	return isPlatformServer(inject(PLATFORM_ID)) ? 'server' : 'browser';
 }
 

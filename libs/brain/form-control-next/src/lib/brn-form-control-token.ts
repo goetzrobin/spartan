@@ -1,4 +1,5 @@
 import { booleanAttribute, InjectionToken, type Provider, type Signal } from '@angular/core';
+import { brnOptionalBoolean } from '@spartan-ng/brain/core';
 import type {
 	BrnFormControlChangeReason,
 	BrnFormControlCommand,
@@ -32,8 +33,8 @@ export type BrnFormControlProgramCommand<Value> = BrnFormControlCommand<
 
 export interface BrnFormControlChangeDetails<Value> {
 	readonly value: Value;
-	readonly event: Event | null;
 	readonly reason: BrnFormControlChangeReason;
+	readonly event: Event;
 	cancel(): void;
 }
 
@@ -52,6 +53,7 @@ export interface BrnFormControlOptions<Value> {
 	readonly labelTarget?: boolean;
 	filled?(value: Value): boolean;
 	parse(raw: unknown): Value;
+	parseInput?(raw: unknown): Value | undefined;
 	equal(a: Value, b: Value): boolean;
 }
 
@@ -60,7 +62,7 @@ export interface BrnFormControlRef<Value> {
 	readonly value: Signal<Value>;
 	readonly controlId: Signal<string>;
 	readonly name: Signal<string | null>;
-	readonly form: Signal<string | null>;
+	readonly form: Signal<string | undefined>;
 	readonly disabled: Signal<boolean>;
 	readonly readonly: Signal<boolean>;
 	readonly required: Signal<boolean>;
@@ -82,7 +84,7 @@ export interface BrnFormControlRef<Value> {
 
 export interface BrnFormControlGovernor<Value> {
 	readonly governance: Signal<BrnFormControlGovernance<Value>>;
-	propose(value: Value, cause: Event | null, settle: BrnFormControlSettle): void;
+	propose(value: Value, cause: Event, settle: BrnFormControlSettle): void;
 	valueChanged(value: Value): void;
 	disabledChanged(disabled: boolean): void;
 }
@@ -118,8 +120,17 @@ export function brnParseChecked(raw: unknown): boolean {
 export const BRN_CHECKED_CONTROL: Omit<BrnFormControlOptions<boolean>, 'idPrefix'> = {
 	empty: false,
 	parse: brnParseChecked,
+	parseInput: brnOptionalBoolean,
 	equal: (a, b) => a === b,
 };
+
+export function brnFormControlInputValue<Value>(
+	options: BrnFormControlOptions<Value>,
+	raw: unknown,
+): Value | undefined {
+	if (options.parseInput !== undefined) return options.parseInput(raw);
+	return raw === undefined ? undefined : options.parse(raw);
+}
 
 const NO_VALUES: readonly string[] = [];
 

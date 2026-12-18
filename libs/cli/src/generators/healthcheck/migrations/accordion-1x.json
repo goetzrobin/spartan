@@ -28,13 +28,23 @@
 			"step": "Write arrowKeyNavigation on brnAccordion / hlmAccordion / hlm-accordion to keep the 1.x arrow keys, or leave it out to take the new default on purpose."
 		},
 		{
+			"id": "type-input",
+			"kind": "input",
+			"lib": "both",
+			"from": "type=\"single\" (the default) or type=\"multiple\" on the accordion",
+			"to": "multiple, a true/false input that is false by default",
+			"by": "script",
+			"note": "As Base UI's Accordion.Root, and as multiple on the toggle group.",
+			"step": "Replace a bound [type]=\"x\" with [multiple]=\"x === 'multiple'\". The health check does not read templates in stories and in test render(...) calls: change them by hand."
+		},
+		{
 			"id": "content-hidden",
 			"kind": "behaviour",
 			"lib": "both",
 			"from": "closed content is inert, has data-state=\"closed\" and is shrunk to height 0 by the helm classes",
 			"to": "closed content has the hidden attribute (hidden=\"until-found\" with hiddenUntilFound); it is not inert",
 			"by": "notice",
-			"note": "As Base UI. Nothing inside a closed panel can take focus, as before. data-state stays, and is closed while the panel animates out as well, so a rule like [data-state=closed]{display:none} cuts the exit animation: style [hidden] instead, or nothing."
+			"note": "As Base UI. Nothing inside a closed panel can take focus, as before. data-closed is there while the panel animates out as well, so a rule like [data-closed]{display:none} cuts the exit animation: style [hidden] instead, or nothing."
 		},
 		{
 			"id": "content-unmounted",
@@ -126,34 +136,76 @@
 			"to": "openValue() on BrnAccordion; value, defaultValue and valueChange hold the values of the open items",
 			"by": "agent",
 			"note": "Items are named by their value input (any value; a generated string when unset), not by a number. registerTrigger(), unregisterTrigger() and setActiveItem() are gone with the key manager.",
-			"step": "Give each item a value and bind [(value)] on the accordion, or call open() and close() on the item."
+			"step": "Give each item a value and bind [(value)] or set defaultValue on the accordion, or call toggle() on an item."
 		},
 		{
-			"id": "is-opened-with-value",
-			"kind": "behaviour",
+			"id": "is-opened",
+			"kind": "input",
 			"lib": "both",
-			"from": "isOpened on an item opens and closes it whenever the input changes",
-			"to": "the same while the accordion has no bound value; with [value] or [(value)] on the accordion the value decides and isOpened is ignored",
-			"by": "nothing",
-			"note": "isOpened, openedChange and stateChange keep their names and meaning. Base UI has no per-item open input; the accordion's value is its way. openedChangeDetails on the item and valueChangeDetails on the accordion are new and can cancel a change."
+			"from": "isOpened on the item (brnAccordionItem, hlm-accordion-item), static or bound",
+			"to": "no open input on the item, as Base UI's Accordion.Item: the accordion's value is the one source of truth. A static isOpened is defaultValue on the accordion holding the item's value; a bound [isOpened]=\"x\" is [(value)] on the accordion",
+			"by": "agent",
+			"note": "A 1.x item had no value input; give the item one so the accordion's value can name it. A change of the accordion's bound value opens and closes the item without emitting on the item, as a change of isOpened did. 1.x ignored isOpened on a disabled item; the accordion's value opens and closes a disabled item too. No health check rewrites it.",
+			"step": "Remove isOpened / [isOpened] from brnAccordionItem and hlm-accordion-item. Give the item a value; put that value in defaultValue on the accordion for a static isOpened, or bind [(value)] on the accordion to a signal of the open item values for a bound [isOpened]."
+		},
+		{
+			"id": "item-open-close",
+			"kind": "method",
+			"lib": "brain",
+			"from": "open() and close() on BrnAccordionItem",
+			"to": "set the accordion's bound value, or call toggle() on BrnAccordionItem: it asks through openChangeDetails (cancellable), then emits openChange and stateChange; it does nothing on a disabled item, as open() and close() did, and leaves open the open item of an accordion with collapsible=\"false\"",
+			"by": "agent",
+			"note": "collapsible is new in 2.0: 1.x close() closed the item whatever else was open, since BrnAccordion.closeItem() removed its id without a check. toggle() flips the item from its current state; open() on an open item or close() on a closed one did nothing, so call toggle() only when the item is in the other state.",
+			"step": "Add or remove the item's value in the accordion's bound [(value)], or call toggle() on the item where open() or close() was called on an item in the other state."
+		},
+		{
+			"id": "opened-change",
+			"kind": "output",
+			"lib": "both",
+			"from": "openedChange on the item (brnAccordionItem, hlm-accordion-item)",
+			"to": "openChange on the item, or valueChange on the accordion with the values of the open items; the new openChangeDetails carries { open, reason, event, cancel() }",
+			"by": "agent",
+			"note": "As onOpenChange of Base UI's Accordion.Item and openChange of the collapsible. Where (openedChange) only wrote a value bound to isOpened back, bind [(value)] on the accordion instead (see is-opened). stateChange keeps its name.",
+			"step": "Rename (openedChange) to (openChange) on brnAccordionItem and hlm-accordion-item, or listen to (valueChange) on the accordion."
 		},
 		{
 			"id": "open-all-emits-once",
 			"kind": "behaviour",
 			"lib": "brain",
 			"from": "openAll() and closeAll() call open() or close() on every item",
-			"to": "they change the value once: one valueChange with every enabled item added or removed, then openedChange on each item that changed",
+			"to": "they change the value once: one valueChange with every enabled item added or removed, then openChange on each item that changed",
 			"by": "notice",
-			"note": "Disabled items are left as they are, as before. openAll() still warns and does nothing with type=\"single\"."
+			"note": "Disabled items are left as they are, as before. openAll() still warns and does nothing without multiple."
 		},
 		{
 			"id": "data-attributes",
 			"kind": "behaviour",
 			"lib": "both",
-			"from": "data-state (open or closed) on the accordion, the items, triggers and contents; data-orientation on the accordion, headers and triggers",
-			"to": "the same, plus Base UI's data-open and data-closed on items, headers and contents, data-panel-open on triggers, data-disabled, data-index and data-orientation on every part",
+			"from": "data-orientation on the accordion, headers and triggers",
+			"to": "Base UI's data-open and data-closed on items, headers and contents, data-panel-open on triggers, data-disabled, data-index and data-orientation on every part",
 			"by": "nothing",
-			"note": "1.x selectors keep matching."
+			"note": "data-state is removed, see the data-state row."
+		},
+		{
+			"id": "data-state",
+			"kind": "attribute",
+			"lib": "both",
+			"from": "data-state=\"open\" or \"closed\" on the accordion, the items, headers, triggers and contents",
+			"to": "no data-state. Items, headers and contents have data-open or data-closed; a trigger has data-panel-open while its panel is open; the accordion itself has no open or closed attribute",
+			"by": "agent",
+			"note": "As Base UI, whose Accordion.Root has no open or closed attribute either.",
+			"step": "Replace [data-state=open] with [data-open] and [data-state=closed] with [data-closed] on items, headers and contents (Tailwind: data-open: and data-closed:); on a trigger use [data-panel-open] and :not([data-panel-open]). A rule on the accordion's own data-state reads whether one of its items has [data-open], for example :has(> [data-open])."
+		},
+		{
+			"id": "content-part",
+			"kind": "selector",
+			"lib": "brain",
+			"from": "brnAccordionContent and brnAccordionContentLazy, <brn-accordion-content>, with their classes",
+			"to": "brnAccordionPanel and brnAccordionPanelLazy, <brn-accordion-panel>, with their classes",
+			"by": "script",
+			"note": "As Accordion.Panel in Base UI. Helm keeps its Content names, and the generated ids and the CSS variables keep theirs.",
+			"step": "Rename brnAccordionContent to brnAccordionPanel in templates and classes, and brnAccordionContentLazy to brnAccordionPanelLazy.",
+			"example": "brain-parts"
 		}
 	]
 }

@@ -6,12 +6,14 @@ import { BrnTabsImports } from '../../index';
 	imports: [BrnTabsImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<div [brnTabs]="1">
+		<div brnTabs [value]="1">
 			<div brnTabsList id="list" style="display: flex; position: relative; width: 300px">
-				<button [brnTabsTrigger]="0" id="tab-zero" style="width: 100px; height: 40px; padding: 0; border: 0">
+				<button brnTabsTrigger [value]="0" id="tab-zero" style="width: 100px; height: 40px; padding: 0; border: 0">
 					Zero
 				</button>
-				<button [brnTabsTrigger]="1" id="tab-one" style="width: 100px; height: 40px; padding: 0; border: 0">One</button>
+				<button brnTabsTrigger [value]="1" id="tab-one" style="width: 100px; height: 40px; padding: 0; border: 0">
+					One
+				</button>
 				<span brnTabsIndicator renderBeforeHydration id="indicator"></span>
 				<span id="after">after</span>
 			</div>

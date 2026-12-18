@@ -10,6 +10,7 @@ import {
 	brnRadioStandaloneChecked,
 	brnRadioStartingStyle,
 	brnRadioTabIndex,
+	brnRadioValidity,
 } from './brn-radio-views';
 
 const NONE: BrnRadioControlFacts = {
@@ -21,7 +22,7 @@ const NONE: BrnRadioControlFacts = {
 	filled: false,
 	focused: false,
 	focusVisible: false,
-	invalid: false,
+	validity: 'none',
 };
 const ALL: BrnRadioControlFacts = {
 	disabled: true,
@@ -32,7 +33,7 @@ const ALL: BrnRadioControlFacts = {
 	filled: true,
 	focused: true,
 	focusVisible: true,
-	invalid: true,
+	validity: 'invalid',
 };
 
 function phase(
@@ -64,6 +65,25 @@ describe('radio views', () => {
 	it('marks a radio checked or unchecked, never both', () => {
 		expect(brnRadioMarks(true, NONE)).toMatchObject({ state: 'checked', checked: '', unchecked: null });
 		expect(brnRadioMarks(false, NONE)).toMatchObject({ state: 'unchecked', checked: null, unchecked: '' });
+	});
+
+	it('marks a radio valid or invalid, never both', () => {
+		const marksOf = (validity: BrnRadioControlFacts['validity']) => {
+			const { valid, invalid, spartanInvalid } = brnRadioMarks(true, { ...NONE, validity });
+			return [valid, invalid, spartanInvalid];
+		};
+		expect(marksOf('none')).toEqual([null, null, null]);
+		expect(marksOf('valid')).toEqual(['', null, null]);
+		expect(marksOf('invalid')).toEqual([null, '', 'true']);
+	});
+
+	it('is invalid before it is valid, and shows no validity before a validation', () => {
+		expect([null, true, false].map((valid) => brnRadioValidity(valid, false))).toEqual(['none', 'valid', 'none']);
+		expect([null, true, false].map((valid) => brnRadioValidity(valid, true))).toEqual([
+			'invalid',
+			'invalid',
+			'invalid',
+		]);
 	});
 
 	it('counts a group as filled unless its value is null or undefined', () => {

@@ -1,3 +1,4 @@
+import type { BrnFormControlChangeDetails } from '@spartan-ng/brain/form-control-next';
 export * from './lib/brn-checkbox';
 export * from './lib/brn-checkbox-button';
 export * from './lib/brn-checkbox-group';
@@ -33,3 +34,6 @@ export const BrnCheckboxImports = [
 	BrnCheckboxIndicatorPresence,
 	BrnCheckboxGroup,
 ] as const;
+
+export type BrnCheckboxChangeDetails = BrnFormControlChangeDetails<boolean>;
+export type BrnCheckboxGroupChangeDetails = BrnFormControlChangeDetails<readonly string[]>;

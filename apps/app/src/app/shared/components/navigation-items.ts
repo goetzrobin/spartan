@@ -119,6 +119,7 @@ export const sidenavItems: NavItem[] = [
 			{ label: 'Theming', url: '/theming' },
 			{ label: 'Styles', url: '/styles' },
 			{ label: 'Dark Mode', url: '/dark-mode' },
+			{ label: 'Configuration', url: '/configuration', new: true },
 			{ label: 'CLI', url: '/cli' },
 			{ label: 'RTL', url: '/rtl' },
 			{ label: 'Typography', url: '/typography' },

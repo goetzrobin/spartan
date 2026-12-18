@@ -241,7 +241,7 @@ describe('BrnToggle', () => {
 			expect(button).toHaveAttribute('type', 'button');
 			expect(button).toHaveAttribute('aria-pressed', 'false');
 			expect(button).not.toHaveAttribute('data-pressed');
-			expect(button).toHaveAttribute('data-state', 'off');
+			expect(button).not.toHaveAttribute('data-state');
 			expect(button).not.toHaveAttribute('data-disabled');
 		});
 
@@ -253,7 +253,7 @@ describe('BrnToggle', () => {
 		it('should apply the correct data-pressed attribute [ngtgl-12]', async () => {
 			await render(`<button brnToggle [pressed]="true">Toggle</button>`, { imports: [BrnToggle] });
 			expect(screen.getByRole('button')).toHaveAttribute('data-pressed', '');
-			expect(screen.getByRole('button')).toHaveAttribute('data-state', 'on');
+			expect(screen.getByRole('button')).not.toHaveAttribute('data-state');
 		});
 
 		it('should apply the correct data-disabled attribute [ngtgl-13]', async () => {
@@ -472,15 +472,15 @@ describe('BrnToggle', () => {
 			expect(toggle).not.toHaveAttribute('disabled');
 
 			container.detectChanges();
-			expect(toggle).toHaveAttribute('data-state', 'off');
+			expect(toggle).not.toHaveAttribute('data-pressed');
 
 			await user.click(toggle);
 			container.detectChanges();
-			expect(toggle).toHaveAttribute('data-state', 'on');
+			expect(toggle).toHaveAttribute('data-pressed', '');
 
 			await user.click(toggle);
 			container.detectChanges();
-			expect(toggle).toHaveAttribute('data-state', 'off');
+			expect(toggle).not.toHaveAttribute('data-pressed');
 		});
 
 		it('should be toggled off by default and then toggle between on and off on for enter [old-tgl-2, ng-tgl-1]', async () => {
@@ -489,15 +489,15 @@ describe('BrnToggle', () => {
 			expect(toggle).not.toHaveAttribute('disabled');
 
 			container.detectChanges();
-			expect(toggle).toHaveAttribute('data-state', 'off');
+			expect(toggle).not.toHaveAttribute('data-pressed');
 
 			await user.keyboard('[Tab][Enter]');
 			container.detectChanges();
-			expect(toggle).toHaveAttribute('data-state', 'on');
+			expect(toggle).toHaveAttribute('data-pressed', '');
 
 			await user.keyboard('[Enter]');
 			container.detectChanges();
-			expect(toggle).toHaveAttribute('data-state', 'off');
+			expect(toggle).not.toHaveAttribute('data-pressed');
 		});
 
 		it('should be toggled off by default and then toggle between on and off on for space [old-tgl-3, ng-tgl-1]', async () => {
@@ -506,35 +506,35 @@ describe('BrnToggle', () => {
 			expect(toggle).not.toHaveAttribute('disabled');
 
 			container.detectChanges();
-			expect(toggle).toHaveAttribute('data-state', 'off');
+			expect(toggle).not.toHaveAttribute('data-pressed');
 
 			await user.keyboard('[Tab][Space]');
 			container.detectChanges();
-			expect(toggle).toHaveAttribute('data-state', 'on');
+			expect(toggle).toHaveAttribute('data-pressed', '');
 
 			await user.keyboard('[Space]');
 			container.detectChanges();
-			expect(toggle).toHaveAttribute('data-state', 'off');
+			expect(toggle).not.toHaveAttribute('data-pressed');
 		});
 
 		it('should add correct id, aria and disabled toggling when disabled [old-tgl-4, ng-tgl-2]', async () => {
 			const { toggle, container, user } = await setup(true);
-			expect(toggle).toHaveAttribute('data-state', 'off');
+			expect(toggle).not.toHaveAttribute('data-pressed');
 			expect(toggle).toHaveAttribute('id', expect.stringMatching(/^brn-toggle-\w+-\d+$/));
 			expect(toggle).toHaveAttribute('data-disabled');
 			expect(toggle).toHaveAttribute('disabled');
 
 			await user.keyboard('[Tab][Space]');
 			container.detectChanges();
-			expect(toggle).toHaveAttribute('data-state', 'off');
+			expect(toggle).not.toHaveAttribute('data-pressed');
 
 			await user.click(toggle);
 			container.detectChanges();
-			expect(toggle).toHaveAttribute('data-state', 'off');
+			expect(toggle).not.toHaveAttribute('data-pressed');
 
 			await user.keyboard('[Enter]');
 			container.detectChanges();
-			expect(toggle).toHaveAttribute('data-state', 'off');
+			expect(toggle).not.toHaveAttribute('data-pressed');
 		});
 	});
 

@@ -8,17 +8,17 @@ import {
 	brnWarnAccordion,
 } from './brn-accordion-dom';
 import type {
+	BrnAccordionChangeDetails,
 	BrnAccordionEffect,
 	BrnAccordionItemRef,
 	BrnAccordionMessage,
 	BrnAccordionParts,
-	BrnAccordionValueChangeDetails,
 } from './brn-accordion-token';
 import type { BrnAccordionInnerCommand, BrnAccordionValue } from './model/brn-accordion-model';
 
 export interface BrnAccordionRunTarget {
 	send(event: BrnAccordionMessage): void;
-	announce(details: BrnAccordionValueChangeDetails): void;
+	announce(details: BrnAccordionChangeDetails): void;
 	emit(value: BrnAccordionValue): void;
 }
 

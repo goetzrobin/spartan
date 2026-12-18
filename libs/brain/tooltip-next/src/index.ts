@@ -1,7 +1,7 @@
 import { BrnTooltip } from './lib/brn-tooltip';
 import {
 	BrnTooltipArrow,
-	BrnTooltipContent,
+	BrnTooltipPopup,
 	BrnTooltipPortal,
 	BrnTooltipViewport,
 	BrnTooltipViewportContent,
@@ -14,22 +14,30 @@ export {
 } from '@spartan-ng/brain/popover-next';
 export { BrnTooltip } from './lib/brn-tooltip';
 export type { BrnTooltipCursorAxis } from './lib/brn-tooltip-cursor';
-export type { BrnTooltipChangeDetails, BrnTooltipInstant, BrnTooltipReason } from './lib/brn-tooltip-model';
+export type { BrnTooltipChangeDetails, BrnTooltipChangeReason, BrnTooltipInstant } from './lib/brn-tooltip-model';
 export {
 	BrnTooltipArrow,
-	BrnTooltipContent,
+	BrnTooltipPopup,
 	BrnTooltipPortal,
 	BrnTooltipViewport,
 	BrnTooltipViewportContent,
 } from './lib/brn-tooltip-parts';
 export { BrnTooltipTrigger } from './lib/brn-tooltip-trigger';
-export { BRN_TOOLTIP_DEFAULTS, provideBrnTooltipConfig, type BrnTooltipConfig } from './lib/brn-tooltip.token';
+export {
+	BRN_TOOLTIP_DEFAULTS,
+	provideBrnTooltipConfig,
+	provideBrnTooltipConfigLayer,
+	provideBrnTooltipGroup,
+	type BrnTooltipConfig,
+	type BrnTooltipSettings,
+	type BrnTooltipTriggerSettings,
+} from './lib/brn-tooltip.token';
 
 export const BrnTooltipImports = [
 	BrnTooltip,
 	BrnTooltipTrigger,
 	BrnTooltipPortal,
-	BrnTooltipContent,
+	BrnTooltipPopup,
 	BrnTooltipArrow,
 	BrnTooltipViewport,
 	BrnTooltipViewportContent,

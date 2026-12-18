@@ -8,7 +8,7 @@ const template = (tabindex: string) => `
 		<button data-testid="before">Before</button>
 		<div brnPopover>
 			<button brnPopoverTrigger openOnHover [delay]="0" ${tabindex} data-testid="trigger">Toggle</button>
-			<div brnPopoverContent *brnPopoverPortal class="slow-exit" data-testid="content">
+			<div brnPopoverPopup *brnPopoverPortal class="slow-exit" data-testid="content">
 				<button>Inside</button>
 			</div>
 		</div>

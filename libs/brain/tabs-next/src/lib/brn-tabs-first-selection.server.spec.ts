@@ -10,11 +10,11 @@ import { BrnTabsImports } from '../index';
 	template: `
 		<div brnTabs>
 			<div brnTabsList>
-				<button brnTabsTrigger="one" data-testid="tab-one">One</button>
-				<button brnTabsTrigger="two" data-testid="tab-two">Two</button>
+				<button brnTabsTrigger value="one" data-testid="tab-one">One</button>
+				<button brnTabsTrigger value="two" data-testid="tab-two">Two</button>
 			</div>
-			<div brnTabsContent="one" data-testid="panel-one">Panel one</div>
-			<div brnTabsContent="two" data-testid="panel-two">Panel two</div>
+			<div brnTabsPanel value="one" data-testid="panel-one">Panel one</div>
+			<div brnTabsPanel value="two" data-testid="panel-two">Panel two</div>
 		</div>
 	`,
 })
@@ -27,14 +27,14 @@ class BarePanelsApp {}
 	template: `
 		<div brnTabs>
 			<div brnTabsList>
-				<button brnTabsTrigger="one" data-testid="tab-one">One</button>
-				<button brnTabsTrigger="two" data-testid="tab-two">Two</button>
+				<button brnTabsTrigger value="one" data-testid="tab-one">One</button>
+				<button brnTabsTrigger value="two" data-testid="tab-two">Two</button>
 			</div>
 			<ng-template brnTabsPresence="one">
-				<div brnTabsContent data-testid="panel-one">Panel one</div>
+				<div brnTabsPanel data-testid="panel-one">Panel one</div>
 			</ng-template>
 			<ng-template brnTabsPresence="two">
-				<div brnTabsContent data-testid="panel-two">Panel two</div>
+				<div brnTabsPanel data-testid="panel-two">Panel two</div>
 			</ng-template>
 		</div>
 	`,
@@ -48,12 +48,12 @@ class PresencePanelsApp {}
 	template: `
 		<div brnTabs defaultValue="gone">
 			<div brnTabsList>
-				<button brnTabsTrigger="one" data-testid="tab-one">One</button>
-				<button brnTabsTrigger="two" data-testid="tab-two">Two</button>
+				<button brnTabsTrigger value="one" data-testid="tab-one">One</button>
+				<button brnTabsTrigger value="two" data-testid="tab-two">Two</button>
 			</div>
-			<div brnTabsContent="one" data-testid="panel-one">Panel one</div>
+			<div brnTabsPanel value="one" data-testid="panel-one">Panel one</div>
 			<ng-template brnTabsPresence="two">
-				<div brnTabsContent data-testid="panel-two">Panel two</div>
+				<div brnTabsPanel data-testid="panel-two">Panel two</div>
 			</ng-template>
 		</div>
 	`,
@@ -71,8 +71,8 @@ class MissingDefaultApp {}
 				<div brnTabsPaginatedViewport>
 					<div brnTabsPaginatedTrack data-testid="track">
 						<div brnTabsPaginatedContent>
-							<button brnTabsTrigger="one" data-testid="tab-one">One</button>
-							<button brnTabsTrigger="two" data-testid="tab-two">Two</button>
+							<button brnTabsTrigger value="one" data-testid="tab-one">One</button>
+							<button brnTabsTrigger value="two" data-testid="tab-two">Two</button>
 						</div>
 					</div>
 				</div>

@@ -18,13 +18,13 @@ import { BrnContextMenuImports } from '../index';
 			>
 				<button data-testid="inner" style="margin: 80px">Inner</button>
 			</div>
-			<div brnMenuContent *brnMenuPortal aria-label="Actions" data-testid="menu" style="background: white">
+			<div brnMenuPopup *brnMenuPortal aria-label="Actions" data-testid="menu" style="background: white">
 				<div brnMenuItem data-testid="cut" (click)="clicks.push('cut')">Cut</div>
 				<div brnMenuItem data-testid="copy">Copy</div>
 				<div brnMenuCheckboxItem data-testid="wrap">Wrap</div>
 				<ng-container brnSubmenu>
 					<div brnSubmenuTrigger data-testid="more">More</div>
-					<div brnMenuContent *brnMenuPortal data-testid="more-menu">
+					<div brnMenuPopup *brnMenuPortal data-testid="more-menu">
 						<div brnMenuItem data-testid="deep" (click)="clicks.push('deep')">Deep</div>
 					</div>
 				</ng-container>
@@ -216,6 +216,23 @@ describe('BrnContextMenu', () => {
 			{ x: 220, y: 160 },
 		]);
 		await settle(fixture, 560);
+		expect(find('menu')).toBeNull();
+	});
+
+	it('delays outside-press dismissal after opening from a long press [ctx-32]', async () => {
+		touch('touchstart', get('area'), [{ x: 180, y: 160 }]);
+		await settle(fixture, 560);
+		touch('touchend', get('area'), []);
+		expect(get('menu').hasAttribute('data-open')).toBe(true);
+		const backdrop = document.querySelector<HTMLElement>('[data-brn-popover-backdrop]');
+		if (backdrop === null) throw new Error('no backdrop over the page');
+		await userEvent.click(backdrop, { position: { x: 600, y: 500 } });
+		await settle(fixture);
+		expect(get('menu').hasAttribute('data-open')).toBe(true);
+
+		await settle(fixture, 500);
+		await userEvent.click(backdrop, { position: { x: 600, y: 500 } });
+		await settle(fixture);
 		expect(find('menu')).toBeNull();
 	});
 

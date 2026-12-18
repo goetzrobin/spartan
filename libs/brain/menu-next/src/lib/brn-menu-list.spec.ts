@@ -16,7 +16,7 @@ const ITEMS = Array.from({ length: 12 }, (_, index) => `Item ${index}`);
 			<div brnMenu>
 				<button brnMenuTrigger data-testid="trigger">Open menu</button>
 				<div
-					brnMenuContent
+					brnMenuPopup
 					*brnMenuPortal
 					data-testid="menu"
 					style="height: 100px; overflow-y: auto; padding: 0; width: 160px"
@@ -334,11 +334,11 @@ describe('BrnMenu as a popup list', () => {
 		<form (submit)="$event.preventDefault(); submits.push(true)">
 			<div brnMenu>
 				<button brnMenuTrigger data-testid="plain">Plain</button>
-				<div brnMenuContent *brnMenuPortal><div brnMenuItem>One</div></div>
+				<div brnMenuPopup *brnMenuPortal><div brnMenuItem>One</div></div>
 			</div>
 			<div brnMenu>
 				<button brnMenuTrigger type="submit" data-testid="submit">Submit</button>
-				<div brnMenuContent *brnMenuPortal><div brnMenuItem>Two</div></div>
+				<div brnMenuPopup *brnMenuPortal><div brnMenuItem>Two</div></div>
 			</div>
 		</form>
 	`,
@@ -366,7 +366,7 @@ describe('BrnMenu trigger type', () => {
 	template: `
 		<div brnMenu>
 			<button brnMenuTrigger data-testid="trigger">Fruit</button>
-			<div brnMenuContent *brnMenuPortal data-testid="menu">
+			<div brnMenuPopup *brnMenuPortal data-testid="menu">
 				<button brnMenuItem data-testid="apple">Apple</button>
 				<button brnMenuItem disabled [focusableWhenDisabled]="false" data-testid="banana">Banana</button>
 				<button brnMenuItem data-testid="blueberry">Blueberry</button>

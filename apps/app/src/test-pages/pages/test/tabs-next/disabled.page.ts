@@ -9,7 +9,7 @@ import { HlmInput } from '@spartan-ng/helm/input';
 import { HlmLabel } from '@spartan-ng/helm/label';
 import { HlmTabsImports } from '@spartan-ng/helm/tabs-next';
 import type { StoryArgs } from '../../../../app/shared/test/story-args';
-import { applyTestArgs, booleanArg, oneOf } from '../../../../app/shared/test/test-args';
+import { applyTestArgs, booleanArg } from '../../../../app/shared/test/test-args';
 import { SpartanTestShell } from '../../../../app/shared/test/test-shell';
 import { Args } from './tabs-next.cases';
 
@@ -25,8 +25,8 @@ export const routeMeta: RouteMeta = {
 		<spartan-test-shell>
 			<hlm-tabs defaultValue="account" class="mx-auto block max-w-3xl">
 				<hlm-tabs-list class="grid w-full grid-cols-2" aria-label="tabs example">
-					<button [disabled]="isDisabled" hlmTabsTrigger="account">Account</button>
-					<button [disabled]="isDisabled" hlmTabsTrigger="password">Password</button>
+					<button [disabled]="isDisabled" hlmTabsTrigger value="account">Account</button>
+					<button [disabled]="isDisabled" hlmTabsTrigger value="password">Password</button>
 				</hlm-tabs-list>
 			</hlm-tabs>
 
@@ -45,7 +45,7 @@ export const routeMeta: RouteMeta = {
 	`,
 })
 export default class TabsNextDisabledTestPage {
-	public activationMode: StoryArgs<Args>['activationMode'] = 'manual';
+	public activateOnFocus: StoryArgs<Args>['activateOnFocus'] = false;
 	public disabled: StoryArgs<Args>['disabled'] = true;
 	private readonly _props = this._render(this);
 	protected isDisabled = this._props.isDisabled;
@@ -53,7 +53,7 @@ export default class TabsNextDisabledTestPage {
 	/** The story's render function. It runs after the URL has set the args. */
 	private _render(page: TabsNextDisabledTestPage) {
 		applyTestArgs<TabsNextDisabledTestPage>(page, {
-			activationMode: oneOf('automatic', 'manual'),
+			activateOnFocus: booleanArg,
 			disabled: booleanArg,
 		});
 		const { disabled } = page;

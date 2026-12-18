@@ -26,12 +26,12 @@ function isInert(element: Element): boolean {
 		<div data-testid="empty" style="height: 40px"></div>
 		<div brnMenu [modal]="modal()" [open]="open()" (openChange)="open.set($event)">
 			<button brnMenuTrigger data-testid="trigger">Open</button>
-			<div brnMenuContent *brnMenuPortal data-testid="menu">
+			<div brnMenuPopup *brnMenuPortal data-testid="menu">
 				<p data-testid="menu-label">Actions</p>
 				<button brnMenuItem data-testid="item">Item</button>
 				<ng-container brnSubmenu>
 					<button brnSubmenuTrigger [delay]="0" data-testid="submenu-trigger">More</button>
-					<div brnMenuContent *brnMenuPortal data-testid="submenu">
+					<div brnMenuPopup *brnMenuPortal data-testid="submenu">
 						<button brnMenuItem data-testid="submenu-item" (click)="subClicks.set(subClicks() + 1)">Sub item</button>
 					</div>
 				</ng-container>
@@ -225,13 +225,13 @@ describe('BrnMenu focus on close', () => {
 		<div style="display: flex; gap: 200px">
 			<div brnMenu [modal]="false">
 				<button brnMenuTrigger data-testid="trigger-a">A</button>
-				<div brnMenuContent *brnMenuPortal data-testid="menu-a">
+				<div brnMenuPopup *brnMenuPortal data-testid="menu-a">
 					<button brnMenuItem>A item</button>
 				</div>
 			</div>
 			<div brnMenu [modal]="false">
 				<button brnMenuTrigger data-testid="trigger-b">B</button>
-				<div brnMenuContent *brnMenuPortal data-testid="menu-b">
+				<div brnMenuPopup *brnMenuPortal data-testid="menu-b">
 					<button brnMenuItem data-testid="b-item">B item</button>
 				</div>
 			</div>

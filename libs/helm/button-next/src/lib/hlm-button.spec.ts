@@ -1,58 +1,22 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { fireEvent, render, screen } from '@testing-library/angular';
+import { render, screen } from '@testing-library/angular';
 import { HlmButton } from './hlm-button';
-import { provideBrnButtonConfig } from './hlm-button.token';
+import { provideHlmButtonConfig } from './hlm-button.token';
 
 @Component({
 	imports: [HlmButton],
-	providers: [provideBrnButtonConfig({ variant: 'outline', size: 'sm' })],
+	providers: [provideHlmButtonConfig({ variant: 'outline', size: 'sm' })],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<button hlmBtn data-testid="configured">Configured</button>
-		<button hlmBtn data-testid="overridden" variant="ghost" size="lg">Overridden</button>
+		<button hlmButton data-testid="configured">Configured</button>
+		<button hlmButton data-testid="overridden" variant="ghost" size="lg">Overridden</button>
 	`,
 })
 class ConfiguredHost {}
 
 describe('HlmButton (next)', () => {
-	describe('the reusable component', () => {
-		it('adds data-hover on pointer enter and removes it on pointer leave [ngbtn-1]', async () => {
-			await render(`<button hlmBtn>Click me</button>`, { imports: [HlmButton] });
-			const button = screen.getByRole('button');
-			expect(button).not.toHaveAttribute('data-hover');
-			fireEvent.pointerEnter(button);
-			expect(button).toHaveAttribute('data-hover');
-			fireEvent.pointerLeave(button);
-			expect(button).not.toHaveAttribute('data-hover');
-		});
-
-		it('adds data-press on pointer down and removes it on pointer up [ngbtn-2]', async () => {
-			await render(`<button hlmBtn>Click me</button>`, { imports: [HlmButton] });
-			const button = screen.getByRole('button');
-			expect(button).not.toHaveAttribute('data-press');
-			fireEvent.pointerDown(button);
-			expect(button).toHaveAttribute('data-press');
-			fireEvent.pointerUp(button);
-			expect(button).not.toHaveAttribute('data-press');
-		});
-
-		it('does not add data-hover when disabled [ngbtn-3]', async () => {
-			await render(`<button hlmBtn disabled>Click me</button>`, { imports: [HlmButton] });
-			const button = screen.getByRole('button');
-			fireEvent.pointerEnter(button);
-			expect(button).not.toHaveAttribute('data-hover');
-		});
-
-		it('does not add data-press when disabled [ngbtn-4]', async () => {
-			await render(`<button hlmBtn disabled>Click me</button>`, { imports: [HlmButton] });
-			const button = screen.getByRole('button');
-			fireEvent.pointerDown(button);
-			expect(button).not.toHaveAttribute('data-press');
-		});
-	});
-
 	it('forwards disabled from HlmButton to BrnButton [ng-btn-5]', async () => {
-		await render(`<button hlmBtn disabled>Save</button>`, { imports: [HlmButton] });
+		await render(`<button hlmButton disabled>Save</button>`, { imports: [HlmButton] });
 		const button = screen.getByRole('button');
 		expect(button).toBeDisabled();
 		expect(button).toHaveAttribute('data-disabled', '');
@@ -74,8 +38,8 @@ describe('HlmButton (next)', () => {
 
 	it('forwards focusableWhenDisabled, nativeButton, pending and type', async () => {
 		await render(
-			`<span hlmBtn [nativeButton]="false" disabled focusableWhenDisabled>Span</span>
-			<button hlmBtn pending type="submit">Pending</button>`,
+			`<span hlmButton [nativeButton]="false" disabled focusableWhenDisabled>Span</span>
+			<button hlmButton pending type="submit">Pending</button>`,
 			{ imports: [HlmButton] },
 		);
 		const span = screen.getByRole('button', { name: 'Span' });
@@ -89,8 +53,8 @@ describe('HlmButton (next)', () => {
 
 	it('forwards tabindex and id through the host directive', async () => {
 		await render(
-			`<button hlmBtn tabindex="-1" id="save-button">Save</button>
-			<span hlmBtn [nativeButton]="false" [tabindex]="3">Span</span>`,
+			`<button hlmButton tabindex="-1" id="save-button">Save</button>
+			<span hlmButton [nativeButton]="false" [tabindex]="3">Span</span>`,
 			{ imports: [HlmButton] },
 		);
 		const save = screen.getByRole('button', { name: 'Save' });
@@ -101,9 +65,9 @@ describe('HlmButton (next)', () => {
 
 	it('dims a disabled link and a focusable disabled button without taking their pointer events (helm-disabled-styles)', async () => {
 		await render(
-			`<button hlmBtn disabled>Native</button>
-			<button hlmBtn disabled focusableWhenDisabled>Focusable</button>
-			<a hlmBtn href="#" disabled>Link</a>`,
+			`<button hlmButton disabled>Native</button>
+			<button hlmButton disabled focusableWhenDisabled>Focusable</button>
+			<a hlmButton href="#" disabled>Link</a>`,
 			{ imports: [HlmButton] },
 		);
 		const native = screen.getByRole('button', { name: 'Native' });
@@ -121,8 +85,26 @@ describe('HlmButton (next)', () => {
 	});
 
 	it('defaults the type of a native button to button', async () => {
-		await render(`<button hlmBtn>Plain</button><a hlmBtn href="#">Link</a>`, { imports: [HlmButton] });
+		await render(`<button hlmButton>Plain</button><a hlmButton href="#">Link</a>`, { imports: [HlmButton] });
 		expect(screen.getByRole('button')).toHaveAttribute('type', 'button');
 		expect(screen.getByRole('link')).not.toHaveAttribute('type');
+	});
+
+	it('styles a button under the hlmButton selector and under its 1.x alias hlmBtn', async () => {
+		await render(
+			`<button hlmButton variant="outline" #named="hlmButton">Named {{ named.variant() }}</button>
+			<button hlmBtn variant="outline" #alias="hlmBtn">Alias {{ alias.variant() }}</button>
+			<button>Plain</button>`,
+			{ imports: [HlmButton] },
+		);
+		for (const name of ['Named outline', 'Alias outline']) {
+			const button = screen.getByRole('button', { name });
+			expect(button).toHaveAttribute('data-slot', 'button');
+			expect(button).toHaveClass('spartan-button', 'spartan-button-variant-outline');
+			expect(button).toHaveAttribute('type', 'button');
+		}
+		const plain = screen.getByRole('button', { name: 'Plain' });
+		expect(plain).not.toHaveAttribute('data-slot');
+		expect(plain).not.toHaveClass('spartan-button');
 	});
 });

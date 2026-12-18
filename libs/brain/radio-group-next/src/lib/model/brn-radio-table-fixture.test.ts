@@ -67,9 +67,11 @@ const parts = {
 	disabled: false,
 	itemDisabled: false,
 	indicators: [INDICATOR],
-	presences: [PRESENCE],
+	presences: [{ presence: PRESENCE, keepMounted: false }],
 	buttons: [BUTTON],
 };
+
+const kept = { ...parts, presences: [{ presence: PRESENCE, keepMounted: true }] };
 
 export const radioStarts = {
 	configuring: {
@@ -82,9 +84,13 @@ export const radioStarts = {
 		buttons: [],
 	},
 	'configuring/parts': { ...parts, kind: 'configuring' },
+	'configuring/keep-mounted': { ...kept, kind: 'configuring' },
 	unchecked: { ...parts, kind: 'unchecked' },
+	'unchecked/keep-mounted': { ...kept, kind: 'unchecked' },
 	entering: { ...parts, kind: 'entering' },
+	'entering/keep-mounted': { ...kept, kind: 'entering' },
 	checked: { ...parts, kind: 'checked' },
+	'checked/keep-mounted': { ...kept, kind: 'checked' },
 	'checked/bare': {
 		kind: 'checked',
 		change: CHANGE,
@@ -97,6 +103,7 @@ export const radioStarts = {
 	'checked/disabled': { ...parts, kind: 'checked', disabled: true },
 	'checked/item-disabled': { ...parts, kind: 'checked', itemDisabled: true },
 	leaving: { ...parts, kind: 'leaving' },
+	'leaving/keep-mounted': { ...kept, kind: 'leaving' },
 	destroyed: { kind: 'destroyed' },
 } satisfies Record<string, TestRadioState>;
 
@@ -114,10 +121,18 @@ export const radioColumns = {
 	'indicator-attached/known': { type: 'indicator-attached', indicator: INDICATOR },
 	'indicator-detached': { type: 'indicator-detached', indicator: INDICATOR },
 	'indicator-detached/unknown': { type: 'indicator-detached', indicator: 'ring' },
-	'presence-attached': { type: 'presence-attached', presence: 'other-slot' },
-	'presence-attached/known': { type: 'presence-attached', presence: PRESENCE },
+	'presence-attached': { type: 'presence-attached', presence: 'other-slot', keepMounted: false },
+	'presence-attached/known': { type: 'presence-attached', presence: PRESENCE, keepMounted: false },
+	'presence-attached/keep-mounted': { type: 'presence-attached', presence: 'other-slot', keepMounted: true },
 	'presence-detached': { type: 'presence-detached', presence: PRESENCE },
 	'presence-detached/unknown': { type: 'presence-detached', presence: 'other-slot' },
+	'keep-mounted-input-changed': { type: 'keep-mounted-input-changed', presence: PRESENCE, keepMounted: true },
+	'keep-mounted-input-changed/off': { type: 'keep-mounted-input-changed', presence: PRESENCE, keepMounted: false },
+	'keep-mounted-input-changed/unknown': {
+		type: 'keep-mounted-input-changed',
+		presence: 'other-slot',
+		keepMounted: true,
+	},
 	'wait-ended/frame': { type: 'wait-ended', wait: { kind: 'frame', change: CHANGE } },
 	'wait-ended/animations': { type: 'wait-ended', wait: { kind: 'animations', change: CHANGE } },
 	'wait-ended/stale': { type: 'wait-ended', wait: { kind: 'animations', change: STALE_CHANGE } },

@@ -22,9 +22,9 @@
 			"kind": "selector",
 			"lib": "both",
 			"from": "a[brnButton], button[brnButton]; button[hlmBtn], a[hlmBtn]",
-			"to": "[brnButton]; [hlmBtn]",
+			"to": "[brnButton]; [hlmButton], with [hlmBtn] kept as an alias",
 			"by": "nothing",
-			"note": "Any element can be a button now. An element that is not a button or a link needs [nativeButton]=\"false\" to get role=\"button\", a tab stop and Enter and Space, as Base UI's nativeButton."
+			"note": "Any element can be a button now. An element that is not a button or a link needs [nativeButton]=\"false\" to get role=\"button\", a tab stop and Enter and Space, as Base UI's nativeButton. hlmButton is the 2.x name, the same word as the class HlmButton and the brain selector brnButton; hlmBtn and exportAs hlmBtn keep working, so 1.x templates need no change."
 		},
 		{
 			"id": "type-button",
@@ -34,7 +34,7 @@
 			"to": "a button gets type=\"button\" unless its type input says otherwise",
 			"by": "agent",
 			"note": "As Base UI's Button. A button inside a form that relied on the default to submit the form no longer submits it.",
-			"step": "Add type=\"submit\" to every brnButton or hlmBtn button inside a form that should submit it and has no type."
+			"step": "Add type=\"submit\" to every brnButton or hlmButton button inside a form that should submit it and has no type."
 		},
 		{
 			"id": "data-disabled-empty",
@@ -79,7 +79,7 @@
 			"from": "no id unless the template sets one",
 			"to": "every button has an id: the id input, else the id attribute, else a generated brn-button-<app>-<n>",
 			"by": "notice",
-			"note": "The pending announcement labels itself by the button's id. An id from a binding or an attribute is kept; hlmBtn forwards id to the brain directive."
+			"note": "The pending announcement labels itself by the button's id. An id from a binding or an attribute is kept; hlmButton forwards id to the brain directive."
 		},
 		{
 			"id": "focusable-when-disabled",
@@ -95,7 +95,7 @@
 			"kind": "input",
 			"lib": "both",
 			"from": null,
-			"to": "nativeButton = input<boolean>(true on a button or a link, false on any other element)",
+			"to": "nativeButton = input<boolean | undefined>(undefined); not set means true on a button or a link, and false on any other element",
 			"by": "nothing",
 			"note": "New, as Base UI. With nativeButton false the host gets role=\"button\", a tab stop, Enter on keydown and Space on keyup as clicks; a link with nativeButton false becomes a button for assistive technology, as in Base UI."
 		},
@@ -113,9 +113,9 @@
 			"kind": "attribute",
 			"lib": "both",
 			"from": null,
-			"to": "data-hover, data-press and data-focus-visible on the button",
+			"to": "data-focus-visible on the button",
 			"by": "nothing",
-			"note": "New, as ng-primitives' interactions. Not shown while the button is disabled or pending (focus-visible is kept for a focusable disabled or pending button)."
+			"note": "New, as ng-primitives' focus-visible interaction. Not shown while the button is fully disabled; a focusable disabled button and a pending button keep it. There is no data-hover or data-press: style hover and press with CSS :hover and :active (Tailwind hover: and active:), as in 1.x."
 		},
 		{
 			"id": "disabled-sources",
@@ -152,6 +152,45 @@
 			"to": "disabled takes unknown and is read with booleanAttribute",
 			"by": "nothing",
 			"note": "The library no longer imports @angular/cdk."
+		},
+		{
+			"id": "sym-config-type",
+			"kind": "symbol",
+			"lib": "helm",
+			"from": "BrnButtonConfig from @spartan-ng/helm/button",
+			"to": "HlmButtonConfig from @spartan-ng/helm/button-next",
+			"by": "agent",
+			"note": "Renamed. A separate token: the 1.x config does not reach the 2.0 button.",
+			"step": "Import HlmButtonConfig from @spartan-ng/helm/button-next and use it instead of BrnButtonConfig."
+		},
+		{
+			"id": "sym-provide-config",
+			"kind": "symbol",
+			"lib": "helm",
+			"from": "provideBrnButtonConfig from @spartan-ng/helm/button",
+			"to": "provideHlmButtonConfig from @spartan-ng/helm/button-next",
+			"by": "agent",
+			"note": "Renamed. A separate token: the 1.x config does not reach the 2.0 button.",
+			"step": "Import provideHlmButtonConfig from @spartan-ng/helm/button-next and use it instead of provideBrnButtonConfig."
+		},
+		{
+			"id": "sym-inject-config",
+			"kind": "symbol",
+			"lib": "helm",
+			"from": "injectBrnButtonConfig from @spartan-ng/helm/button",
+			"to": "injectHlmButtonConfig from @spartan-ng/helm/button-next",
+			"by": "agent",
+			"note": "Renamed. A separate token: the 1.x config does not reach the 2.0 button.",
+			"step": "Import injectHlmButtonConfig from @spartan-ng/helm/button-next and use it instead of injectBrnButtonConfig."
+		},
+		{
+			"id": "nested-config",
+			"kind": "behaviour",
+			"lib": "helm",
+			"from": "a nested config resets the keys that it does not set to the defaults",
+			"to": "a nested config changes only the keys that it sets",
+			"by": "notice",
+			"note": "Below a config with size 'lg', an inner config with only variant 'outline' gives a large outline button. In 1.x its size was 'default'. Set size: 'default' in the inner config to keep that."
 		}
 	]
 }

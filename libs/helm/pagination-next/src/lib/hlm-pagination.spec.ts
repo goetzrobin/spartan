@@ -23,7 +23,7 @@ const SIGNAL_START = { page: 2 };
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
 		<hlm-numbered-pagination
-			[(currentPage)]="page"
+			[(page)]="page"
 			[(itemsPerPage)]="pageSize"
 			[totalItems]="totalItems()"
 			[maxSize]="maxSize()"
@@ -47,7 +47,7 @@ class NumberedHost {
 	template: `
 		<hlm-numbered-pagination-query-params
 			link="/items"
-			[currentPage]="2"
+			[page]="2"
 			[(itemsPerPage)]="pageSize"
 			[totalItems]="100"
 			[disabled]="disabled()"

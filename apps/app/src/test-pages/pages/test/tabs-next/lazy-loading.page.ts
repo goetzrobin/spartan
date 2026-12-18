@@ -9,7 +9,7 @@ import { HlmInput } from '@spartan-ng/helm/input';
 import { HlmLabel } from '@spartan-ng/helm/label';
 import { HlmTabsImports } from '@spartan-ng/helm/tabs-next';
 import type { StoryArgs } from '../../../../app/shared/test/story-args';
-import { applyTestArgs, oneOf } from '../../../../app/shared/test/test-args';
+import { applyTestArgs, booleanArg } from '../../../../app/shared/test/test-args';
 import { SpartanTestShell } from '../../../../app/shared/test/test-shell';
 import { Args } from './tabs-next.cases';
 
@@ -25,10 +25,10 @@ export const routeMeta: RouteMeta = {
 		<spartan-test-shell>
 			<hlm-tabs defaultValue="account" class="mx-auto block max-w-3xl">
 				<hlm-tabs-list class="grid w-full grid-cols-2" aria-label="lazy loading tabs example">
-					<button hlmTabsTrigger="account">Account</button>
-					<button hlmTabsTrigger="password">Password</button>
+					<button hlmTabsTrigger value="account">Account</button>
+					<button hlmTabsTrigger value="password">Password</button>
 				</hlm-tabs-list>
-				<div hlmTabsContent="account">
+				<div hlmTabsContent value="account">
 					<ng-template hlmTabsContentLazy>
 						<section hlmCard>
 							<div hlmCardHeader>
@@ -49,7 +49,7 @@ export const routeMeta: RouteMeta = {
 						</section>
 					</ng-template>
 				</div>
-				<div hlmTabsContent="password">
+				<div hlmTabsContent value="password">
 					<ng-template hlmTabsContentLazy>
 						<section hlmCard>
 							<div hlmCardHeader>
@@ -78,13 +78,13 @@ export const routeMeta: RouteMeta = {
 	`,
 })
 export default class TabsNextLazyLoadingTestPage {
-	public activationMode: StoryArgs<Args>['activationMode'] = 'manual';
+	public activateOnFocus: StoryArgs<Args>['activateOnFocus'] = false;
 	protected readonly accountLoadedAt = null as string | null;
 	protected readonly passwordLoadedAt = null as string | null;
 
 	constructor() {
 		applyTestArgs<TabsNextLazyLoadingTestPage>(this, {
-			activationMode: oneOf('automatic', 'manual'),
+			activateOnFocus: booleanArg,
 		});
 	}
 }

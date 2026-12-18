@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, Directive, signal } from '@angular/core';
+import {
+	ChangeDetectionStrategy,
+	Component,
+	Directive,
+	EnvironmentInjector,
+	createEnvironmentInjector,
+	signal,
+} from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import {
@@ -8,7 +15,7 @@ import {
 	BrnTooltipImports,
 	provideBrnTooltipConfig,
 } from '../index';
-import { BrnTooltipGroup, injectBrnTooltipConfig } from './brn-tooltip.token';
+import { BrnTooltipGroup, injectBrnTooltipConfig, provideBrnTooltipGroup } from './brn-tooltip.token';
 
 @Directive({ selector: '[brnTestGroup]', providers: [provideBrnTooltipConfig({ timeout: 300 })] })
 class Group {}
@@ -26,18 +33,18 @@ class Inner {
 			<span [brnTestGroup]>
 				<span brnTooltip (openChangeDetails)="first.push(($event.open ? 'open ' : 'close ') + $event.reason)">
 					<button brnTooltipTrigger [delay]="delay()" [closeDelay]="closeDelay()" data-testid="one">One</button>
-					<span brnTooltipContent *brnTooltipPortal class="fading" data-testid="one-content">First</span>
+					<span brnTooltipPopup *brnTooltipPortal class="fading" data-testid="one-content">First</span>
 				</span>
 				<span brnTooltip>
 					<button brnTooltipTrigger [delay]="delay()" data-testid="two">Two</button>
-					<span brnTooltipContent *brnTooltipPortal data-testid="two-content">Second</span>
+					<span brnTooltipPopup *brnTooltipPortal data-testid="two-content">Second</span>
 				</span>
 				<span brnTestInner #inner="inner">{{ record(inner.config) }}</span>
 			</span>
 			<span [brnTestGroup]>
 				<span brnTooltip>
 					<button brnTooltipTrigger [delay]="delay()" data-testid="three">Three</button>
-					<span brnTooltipContent *brnTooltipPortal data-testid="three-content">Third</span>
+					<span brnTooltipPopup *brnTooltipPortal data-testid="three-content">Third</span>
 				</span>
 			</span>
 		</div>
@@ -63,15 +70,15 @@ class Host {
 		<div style="margin: 150px; display: flex; gap: 32px">
 			<span brnTooltip [disableHoverablePopup]="hoverOff()">
 				<button brnTooltipTrigger [delay]="delay()" data-testid="one">One</button>
-				<span brnTooltipContent *brnTooltipPortal data-testid="one-content">First</span>
+				<span brnTooltipPopup *brnTooltipPortal data-testid="one-content">First</span>
 			</span>
 			<span brnTooltip>
 				<button brnTooltipTrigger [delay]="delay()" data-testid="two">Two</button>
-				<span brnTooltipContent *brnTooltipPortal data-testid="two-content">Second</span>
+				<span brnTooltipPopup *brnTooltipPortal data-testid="two-content">Second</span>
 			</span>
 			<span brnTooltip>
 				<button brnTooltipTrigger data-testid="plain">Plain</button>
-				<span brnTooltipContent *brnTooltipPortal data-testid="plain-content">Plain</span>
+				<span brnTooltipPopup *brnTooltipPortal data-testid="plain-content">Plain</span>
 			</span>
 		</div>
 		<button data-testid="after">After</button>
@@ -143,7 +150,7 @@ describe('BrnTooltip groups', () => {
 		await settle(fixture, 20);
 		expect(find('one-content')).toBeNull();
 		expect(isOpen('two-content')).toBe(true);
-		expect(host.first).toEqual(['open trigger-hover', 'close sibling-opened']);
+		expect(host.first).toEqual(['open trigger-hover', 'close sibling-open']);
 	});
 
 	it('removes a tooltip in its exit animation at once when another one in its group opens [tt-18]', async () => {
@@ -268,6 +275,38 @@ describe('BrnTooltip configuration', () => {
 			group.send({ type: 'member-closed', member });
 			expect(group.warm()).toBe(false);
 		}
+	});
+
+	it.each([
+		{ layer: { set: {}, defaults: {} }, config: {}, warm: true, rule: 'takes 400ms without any timeout' },
+		{ layer: { set: {}, defaults: { timeout: 0 } }, config: {}, warm: false, rule: 'takes the default of the layer' },
+		{
+			layer: { set: {}, defaults: { timeout: 0 } },
+			config: { timeout: 900 },
+			warm: true,
+			rule: 'puts the brain config over the default of the layer',
+		},
+		{
+			layer: { set: { timeout: 0 }, defaults: {} },
+			config: { timeout: 900 },
+			warm: false,
+			rule: 'puts the set key of the layer over the brain config',
+		},
+	])('group timeout: $rule, also below a nearer brain provider', ({ layer, config, warm }) => {
+		TestBed.configureTestingModule({
+			providers: [provideBrnTooltipConfig(config), provideBrnTooltipGroup(() => layer)],
+		});
+		const nearer = createEnvironmentInjector(
+			[provideBrnTooltipConfig({ delay: 5 })],
+			TestBed.inject(EnvironmentInjector),
+		);
+		const member = { closeForSibling: () => undefined };
+		for (const group of [TestBed.inject(BrnTooltipGroup), nearer.get(BrnTooltipGroup)]) {
+			group.send({ type: 'member-opened', member, by: 'hover' });
+			group.send({ type: 'member-closed', member });
+			expect(group.warm()).toBe(warm);
+		}
+		nearer.destroy();
 	});
 
 	it('lets the tooltip be hovered by default, and gives a configuration without a timeout 400ms [ngtt-81, ngtt-82]', () => {

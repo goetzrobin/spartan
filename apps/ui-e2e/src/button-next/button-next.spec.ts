@@ -4,6 +4,8 @@ import { STORY_ROOT, checkA11y, expect, gotoStory, test } from '../support';
 // counts it (see "Known shadcn contrast failures" in tools/ratchet/README.md).
 const shadcnColours = { rules: { 'color-contrast': { enabled: false } } };
 
+const TRANSPARENT = 'rgba(0, 0, 0, 0)';
+
 test.describe('button-next', () => {
 	test('every variant renders, and the keyboard focus is shown [ngbtn-20]', async ({ page }) => {
 		await gotoStory(page, 'button-next--default');
@@ -16,8 +18,10 @@ test.describe('button-next', () => {
 		await expect(page.locator('#destructive')).toBeFocused();
 		await expect(page.locator('#destructive')).toHaveAttribute('data-focus-visible', '');
 
-		await page.locator('#ghost').hover();
-		await expect(page.locator('#ghost')).toHaveAttribute('data-hover', '');
+		const ghost = page.locator('#ghost');
+		await expect(ghost).toHaveCSS('background-color', TRANSPARENT);
+		await ghost.hover();
+		await expect(ghost).not.toHaveCSS('background-color', TRANSPARENT);
 	});
 
 	test('a disabled button cannot be focused or clicked [btn-5]', async ({ page }) => {

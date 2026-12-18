@@ -13,7 +13,7 @@ import { injectBrnCheckbox } from './brn-checkbox-token';
 		type: 'button',
 		'[id]': '_control.controlId()',
 		'[attr.aria-checked]': '_checkbox.ariaChecked()',
-		'[attr.aria-disabled]': '_control.disabled()',
+		'[attr.aria-disabled]': '_control.disabled() ? "true" : null',
 		'[attr.aria-readonly]': '_control.readonly() ? "true" : null',
 		'[attr.aria-required]': '_control.required() ? "true" : null',
 		'[attr.aria-invalid]': '_checkbox.invalid() ? "true" : null',

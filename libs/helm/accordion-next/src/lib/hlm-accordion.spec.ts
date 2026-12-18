@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
-import type { BrnAccordionItemChangeDetails, BrnAccordionValueChangeDetails } from '@spartan-ng/brain/accordion-next';
+import type { BrnAccordionChangeDetails, BrnAccordionItemChangeDetails } from '@spartan-ng/brain/accordion-next';
 import { HlmAccordionImports } from '../index';
 
 @Component({
@@ -8,7 +8,7 @@ import { HlmAccordionImports } from '../index';
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
 		<hlm-accordion
-			[type]="type()"
+			[multiple]="multiple()"
 			[disabled]="disabled()"
 			[collapsible]="collapsible()"
 			[arrowKeyNavigation]="arrowKeyNavigation()"
@@ -16,7 +16,7 @@ import { HlmAccordionImports } from '../index';
 			[(value)]="value"
 			(valueChangeDetails)="details.push($event)"
 		>
-			<hlm-accordion-item value="one" (openedChange)="opened.push($event)" (openedChangeDetails)="asked.push($event)">
+			<hlm-accordion-item value="one" (openChange)="opened.push($event)" (openChangeDetails)="asked.push($event)">
 				<hlm-accordion-trigger triggerId="first-trigger" triggerClass="custom-trigger">One</hlm-accordion-trigger>
 				<hlm-accordion-content id="first-panel">First</hlm-accordion-content>
 			</hlm-accordion-item>
@@ -34,14 +34,14 @@ import { HlmAccordionImports } from '../index';
 	`,
 })
 class Host {
-	public readonly type = signal<'single' | 'multiple'>('single');
+	public readonly multiple = signal(false);
 	public readonly disabled = signal(false);
 	public readonly collapsible = signal(true);
 	public readonly arrowKeyNavigation = signal(false);
 	public readonly itemDisabled = signal(false);
 	public readonly triggerDisabled = signal(false);
 	public readonly value = signal<readonly unknown[]>([]);
-	public readonly details: BrnAccordionValueChangeDetails[] = [];
+	public readonly details: BrnAccordionChangeDetails[] = [];
 	public readonly opened: boolean[] = [];
 	public readonly asked: BrnAccordionItemChangeDetails[] = [];
 }
@@ -121,14 +121,15 @@ describe('HlmAccordion (next)', () => {
 		await settle(fixture);
 		expect(host.value()).toEqual(['one']);
 		expect(host.opened).toEqual([true]);
-		expect(host.asked.map((details) => details.opened)).toEqual([true]);
+		expect(host.asked.map((details) => details.open)).toEqual([true]);
 		expect(host.details.map((details) => details.value)).toEqual([['one']]);
 		expect(host.details.map((details) => details.reason)).toEqual(['trigger-press']);
 
 		triggers[1].click();
 		await settle(fixture);
 		expect(host.value()).toEqual(['two']);
-		expect(one(fixture, 'hlm-accordion-item')).toHaveAttribute('data-state', 'closed');
+		expect(one(fixture, 'hlm-accordion-item')).toHaveAttribute('data-closed', '');
+		expect(one(fixture, 'hlm-accordion-item')).not.toHaveAttribute('data-open');
 		expect(all(fixture, 'hlm-accordion-content')).toHaveLength(3);
 
 		host.value.set([]);
@@ -178,7 +179,7 @@ describe('HlmAccordion (next)', () => {
 
 	it('keeps several items open when multiple', async () => {
 		const { fixture, host, triggers } = await setup();
-		host.type.set('multiple');
+		host.multiple.set(true);
 		await settle(fixture);
 		triggers[0].click();
 		await settle(fixture);

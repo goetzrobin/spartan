@@ -11,6 +11,7 @@ import {
 } from './lib/hlm-navigation-menu';
 
 export * from './lib/hlm-navigation-menu';
+export * from './lib/hlm-navigation-menu.token';
 
 export const HlmNavigationMenuImports = [
 	HlmNavigationMenu,

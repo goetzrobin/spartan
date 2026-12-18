@@ -1,4 +1,5 @@
 import type { OutputEmitterRef, SimpleChange } from '@angular/core';
+import { brnOwnEvent } from '@spartan-ng/brain/core';
 import type { BrnInitialFocus, BrnPopoverChangeDetails } from './brn-popover-api';
 import { brnCloseNumber } from './model/brn-popover-close-exit';
 import { BRN_FINAL_FOCUS_TRIGGER } from './model/brn-popover-context';
@@ -7,6 +8,7 @@ import type { BrnPopoverPositionerInstant } from './model/brn-popover-derived';
 import type {
 	BrnFocusLeaveElsewhere,
 	BrnHoverExitCommand,
+	BrnModalScrollLock,
 	BrnOwnerRemoved,
 	BrnPopoverChange,
 	BrnPopoverCommand,
@@ -30,6 +32,7 @@ export interface BrnPopoverBehavior {
 	closeOnFocusOut(): boolean;
 	programPinReleasedBy(): BrnProgramPinRelease;
 	popupPress(): BrnPopupPress;
+	modalScrollLock(): BrnModalScrollLock;
 	opensByDefault(): boolean;
 	ownerRemoved(): BrnOwnerRemoved;
 	unlistedTriggerPress(): BrnTriggerPress;
@@ -71,6 +74,10 @@ export class BrnPopoverBehaviors implements BrnPopoverBehavior {
 
 	public popupPress(): BrnPopupPress {
 		return this._source.popupPress?.() ?? 'pins';
+	}
+
+	public modalScrollLock(): BrnModalScrollLock {
+		return this._source.modalScrollLock?.() ?? 'cover-on-touch';
 	}
 
 	public opensByDefault(): boolean {
@@ -178,12 +185,16 @@ function brnHoldAnswer(answer: BrnRequestAnswer): BrnRequestAnswer {
 function brnRequestAnswered(
 	details: OutputEmitterRef<BrnPopoverChangeDetails>,
 	request: BrnPopoverChange,
+	cause: Event | null,
 	close: number | null,
 	holdLater: (close: number) => void,
 ): BrnRequestAnswer {
 	let asking: BrnRequestAsking = { phase: 'asking', answer: BRN_ALLOWED };
 	details.emit({
-		...request,
+		open: request.open,
+		reason: request.reason,
+		event: cause ?? brnOwnEvent(),
+		triggerId: request.trigger,
 		cancel: () => {
 			if (asking.phase === 'asking') {
 				asking = { phase: 'asking', answer: { kind: 'refused', propagation: asking.answer.propagation } };
@@ -204,8 +215,9 @@ function brnRequestAnswered(
 export function brnStepDecided(
 	details: OutputEmitterRef<BrnPopoverChangeDetails>,
 	step: BrnPopoverStep,
+	cause: Event | null,
 	holdLater: (close: number) => void,
 ): BrnPopoverDecision {
 	const close = step.request?.open === false ? brnCloseNumber(step.state) : null;
-	return brnPopoverDecision(step, (request) => brnRequestAnswered(details, request, close, holdLater));
+	return brnPopoverDecision(step, (request) => brnRequestAnswered(details, request, cause, close, holdLater));
 }

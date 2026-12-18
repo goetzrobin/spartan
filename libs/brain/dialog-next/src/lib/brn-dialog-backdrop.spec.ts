@@ -50,13 +50,13 @@ class ForcedDialog {
 	template: `
 		@if (forced()) {
 			<div brnTestForcedDialog>
-				<div brnDialogContent *brnDialogPortal data-testid="level-1">
+				<div brnDialogPopup *brnDialogPortal data-testid="level-1">
 					Level 1 dialog
 					<div brnTestForcedDialog>
-						<div brnDialogContent *brnDialogPortal data-testid="level-2">
+						<div brnDialogPopup *brnDialogPortal data-testid="level-2">
 							Level 2 dialog
 							<div brnTestForcedDialog>
-								<div brnDialogContent *brnDialogPortal data-testid="level-3">Level 3 dialog</div>
+								<div brnDialogPopup *brnDialogPortal data-testid="level-3">Level 3 dialog</div>
 							</div>
 						</div>
 					</div>
@@ -64,13 +64,13 @@ class ForcedDialog {
 			</div>
 		} @else {
 			<div brnTestDialog>
-				<div brnDialogContent *brnDialogPortal data-testid="level-1">
+				<div brnDialogPopup *brnDialogPortal data-testid="level-1">
 					Level 1 dialog
 					<div brnTestDialog>
-						<div brnDialogContent *brnDialogPortal data-testid="level-2">
+						<div brnDialogPopup *brnDialogPortal data-testid="level-2">
 							Level 2 dialog
 							<div brnTestDialog>
-								<div brnDialogContent *brnDialogPortal data-testid="level-3">Level 3 dialog</div>
+								<div brnDialogPopup *brnDialogPortal data-testid="level-3">Level 3 dialog</div>
 							</div>
 						</div>
 					</div>

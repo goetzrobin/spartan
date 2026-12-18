@@ -22,7 +22,6 @@ export function brnTabsSharedOf<P extends BrnTabsParts>(state: BrnTabsState<P>):
 		control: state.control,
 		initial: state.initial,
 		orientation: state.orientation,
-		activationMode: state.activationMode,
 		activateOnFocus: state.activateOnFocus,
 		list: state.list,
 		direction: state.direction,
@@ -145,7 +144,7 @@ export function brnTabsActivationDirection<P extends BrnTabsParts>(
 }
 
 export function brnTabsActivatesOnFocus<P extends BrnTabsParts>(shared: BrnTabsShared<P>): boolean {
-	return shared.activateOnFocus ?? shared.activationMode === 'automatic';
+	return shared.activateOnFocus;
 }
 
 export function brnTabsSlotPresence<P extends BrnTabsParts>(

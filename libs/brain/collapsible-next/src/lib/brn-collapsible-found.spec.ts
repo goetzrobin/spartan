@@ -41,7 +41,7 @@ const KEYFRAMES = `
 	.animation-test-panel[data-open] { animation-name: panel-slide-down; }
 	.animation-test-panel[data-closed] { animation-name: panel-slide-up; }
 `;
-const INLINE = `<div brnCollapsibleContent hiddenUntilFound class="transition-test-panel" data-testid="panel"
+const INLINE = `<div brnCollapsiblePanel hiddenUntilFound class="transition-test-panel" data-testid="panel"
 	style="transition-duration: 123ms">${PANEL_CONTENT}</div>`;
 
 async function setup(root: string, panel: string, css: string, properties: Record<string, unknown> = {}) {
@@ -73,10 +73,10 @@ async function frames(count: number): Promise<void> {
 	imports,
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<brn-collapsible [expanded]="expanded()" (expandedChangeDetails)="changed($event)">
+		<brn-collapsible [open]="expanded()" (openChangeDetails)="changed($event)">
 			<button brnCollapsibleTrigger>Trigger</button>
 			<div
-				brnCollapsibleContent
+				brnCollapsiblePanel
 				hiddenUntilFound
 				[class]="panelClass"
 				data-testid="panel"
@@ -95,11 +95,11 @@ class IgnoresReveals {
 	public duration: string | null = '123ms';
 
 	public changed(details: BrnCollapsibleChangeDetails): void {
-		if (details.reason !== 'none') this.expanded.set(details.expanded);
+		if (details.reason !== 'none') this.expanded.set(details.open);
 	}
 }
 
-describe('BrnCollapsibleContent hiddenUntilFound', () => {
+describe('BrnCollapsiblePanel hiddenUntilFound', () => {
 	const restores: (() => void)[] = [];
 	afterEach(() => {
 		for (const restore of restores.splice(0)) restore();
@@ -109,7 +109,7 @@ describe('BrnCollapsibleContent hiddenUntilFound', () => {
 		it('keeps the temporary zero animation duration until the panel closes [col-26]', async () => {
 			const { panel, trigger, user, restore } = await setup(
 				'',
-				`<div brnCollapsibleContent hiddenUntilFound class="animation-test-panel" data-testid="panel">
+				`<div brnCollapsiblePanel hiddenUntilFound class="animation-test-panel" data-testid="panel">
 					${PANEL_CONTENT}
 				</div>`,
 				KEYFRAMES,
@@ -151,7 +151,7 @@ describe('BrnCollapsibleContent hiddenUntilFound', () => {
 		it('does not suppress a later animated open after a no-motion beforematch open [col-28]', async () => {
 			const { panel, trigger, user, view, restore } = await setup(
 				'',
-				`<div brnCollapsibleContent hiddenUntilFound [class]="panelClass" data-testid="panel"
+				`<div brnCollapsiblePanel hiddenUntilFound [class]="panelClass" data-testid="panel"
 					[style.transition-duration]="duration">${PANEL_CONTENT}</div>`,
 				TRANSITION,
 				{ panelClass: '', duration: null },
@@ -195,7 +195,7 @@ describe('BrnCollapsibleContent hiddenUntilFound', () => {
 		it('does not keep a hidden transition running after a hiddenUntilFound panel closes [col-30]', async () => {
 			const { panel, trigger, user, restore } = await setup(
 				'',
-				`<div brnCollapsibleContent hiddenUntilFound class="fading-panel" data-testid="panel">${PANEL_CONTENT}</div>`,
+				`<div brnCollapsiblePanel hiddenUntilFound class="fading-panel" data-testid="panel">${PANEL_CONTENT}</div>`,
 				`.fading-panel {
 					overflow: hidden;
 					height: var(--collapsible-panel-height);
@@ -224,7 +224,7 @@ describe('BrnCollapsibleContent hiddenUntilFound', () => {
 				if (sent.reason === 'none') sent.cancel();
 			});
 			const { panel, trigger, user, view, restore } = await setup(
-				'(expandedChangeDetails)="details($event)"',
+				'(openChangeDetails)="details($event)"',
 				INLINE,
 				TRANSITION,
 				{ details },
@@ -251,7 +251,7 @@ describe('BrnCollapsibleContent hiddenUntilFound', () => {
 		it('expands the panel while beforematch is being dispatched [col-32]', async () => {
 			const { panel, restore } = await setup(
 				'',
-				`<div brnCollapsibleContent hiddenUntilFound class="transition-test-panel" data-testid="panel">
+				`<div brnCollapsiblePanel hiddenUntilFound class="transition-test-panel" data-testid="panel">
 					${PANEL_CONTENT}
 				</div>`,
 				TRANSITION,
@@ -338,8 +338,8 @@ describe('BrnCollapsibleContent hiddenUntilFound', () => {
 			const details = vi.fn();
 			const change = vi.fn();
 			const { panel, view, restore } = await setup(
-				'data-testid="root" (expandedChangeDetails)="details($event)" (expandedChange)="change($event)"',
-				`<div brnCollapsibleContent hiddenUntilFound data-testid="panel">${PANEL_CONTENT}</div>`,
+				'data-testid="root" (openChangeDetails)="details($event)" (openChange)="change($event)"',
+				`<div brnCollapsiblePanel hiddenUntilFound data-testid="panel">${PANEL_CONTENT}</div>`,
 				'',
 				{ details, change },
 			);
@@ -350,7 +350,7 @@ describe('BrnCollapsibleContent hiddenUntilFound', () => {
 			view.fixture.detectChanges();
 			expect(details).toHaveBeenCalledOnce();
 			expect((details.mock.calls[0] as [BrnCollapsibleChangeDetails])[0].reason).toBe('none');
-			expect((details.mock.calls[0] as [BrnCollapsibleChangeDetails])[0].event?.type).toBe('beforematch');
+			expect((details.mock.calls[0] as [BrnCollapsibleChangeDetails])[0].event.type).toBe('beforematch');
 			expect(change).toHaveBeenCalledWith(true);
 			expect(panel).toHaveAttribute('data-open');
 			expect(panel).not.toHaveAttribute('hidden');
@@ -361,10 +361,10 @@ describe('BrnCollapsibleContent hiddenUntilFound', () => {
 			const outer = vi.fn();
 			const inner = vi.fn();
 			const view = await render(
-				`<brn-collapsible defaultExpanded (expandedChangeDetails)="outer($event)">
-					<div brnCollapsibleContent hiddenUntilFound data-testid="outer">
-						<brn-collapsible (expandedChangeDetails)="inner($event)">
-							<div brnCollapsibleContent hiddenUntilFound data-testid="inner">nested</div>
+				`<brn-collapsible defaultOpen (openChangeDetails)="outer($event)">
+					<div brnCollapsiblePanel hiddenUntilFound data-testid="outer">
+						<brn-collapsible (openChangeDetails)="inner($event)">
+							<div brnCollapsiblePanel hiddenUntilFound data-testid="inner">nested</div>
 						</brn-collapsible>
 					</div>
 				</brn-collapsible>`,
@@ -381,8 +381,8 @@ describe('BrnCollapsibleContent hiddenUntilFound', () => {
 		it('should not open on beforematch when disabled [ngcol-30]', async () => {
 			const change = vi.fn();
 			const { panel, view, restore } = await setup(
-				'disabled data-testid="root" (expandedChangeDetails)="change($event)" (expandedChange)="change($event)"',
-				`<div brnCollapsibleContent hiddenUntilFound data-testid="panel">${PANEL_CONTENT}</div>`,
+				'disabled data-testid="root" (openChangeDetails)="change($event)" (openChange)="change($event)"',
+				`<div brnCollapsiblePanel hiddenUntilFound data-testid="panel">${PANEL_CONTENT}</div>`,
 				'',
 				{ change },
 			);

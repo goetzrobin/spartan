@@ -14,7 +14,7 @@ import { brnSwitchBlocked, injectBrnSwitch } from './brn-switch-token';
 		'[id]': '_control.controlId()',
 		'[attr.data-size]': '_switch.size()',
 		'[attr.aria-checked]': '_switch.checked()',
-		'[attr.aria-disabled]': '_control.disabled()',
+		'[attr.aria-disabled]': '_control.disabled() ? "true" : null',
 		'[attr.aria-readonly]': '_control.readonly() ? "true" : null',
 		'[attr.aria-required]': '_control.required() ? "true" : null',
 		'[attr.aria-invalid]': '_switch.invalid() ? "true" : null',

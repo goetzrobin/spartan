@@ -348,7 +348,7 @@ Base UI's Provider is a component around a group of tooltips. Ours is `provideBr
 
 ## TooltipPositioner.test.tsx
 
-The portal creates the positioner (`[data-brn-popover-positioner]`) around `brnTooltipContent` and places it; `side` is an input of `brnTooltip`, as there is no Positioner part to put it on.
+The portal creates the positioner (`[data-brn-popover-positioner]`) around `brnTooltipPopup` and places it; `side` is an input of `brnTooltip`, as there is no Positioner part to put it on.
 
 1. `tt-107` **uses the side prop over the default** (browser; covered)
    helm: "opens on hover with the slots, the inputs of the brain tooltip, an arrow and a 4px gap". e2e: "opens on the ${side} with its arrow pointing at the trigger".
@@ -783,7 +783,7 @@ One button is a tooltip trigger and also opens a dialog, a popover or a menu. Wh
 
 ## tooltip-wrapper.test.ts
 
-A wrapper directive that has the trigger as a host directive and configures it in its constructor. `hlm-tooltip` does that with `injectBrnPopover({ sideOffset: () => 4 })`.
+A wrapper directive that has the trigger as a host directive and configures it in its constructor. `hlm-tooltip` gives its 4px offset as a default of its config layer (`provideHlmTooltipConfigLayer`), so a set config wins over it.
 
 1. `ngtt-95` **should keep positioning set through the state in the wrapper constructor** (browser; covered)
    helm: "opens on hover with the slots, the inputs of the brain tooltip, an arrow and a 4px gap". It checks the side passed through the wrapper and the gap the wrapper sets.

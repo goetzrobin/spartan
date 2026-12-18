@@ -1,4 +1,4 @@
-import { BrnTabs, BrnTabsImports } from '@spartan-ng/brain/tabs-next';
+import { BrnTabsImports, BrnTabsList } from '@spartan-ng/brain/tabs-next';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmCardImports } from '@spartan-ng/helm/card';
 import { HlmInput } from '@spartan-ng/helm/input';
@@ -6,13 +6,13 @@ import { HlmLabel } from '@spartan-ng/helm/label';
 import { HlmTabsImports } from '@spartan-ng/helm/tabs-next';
 import { argsToTemplate, defineStories, type Story } from '../src/story';
 
-type Args = BrnTabs & { disabled: boolean };
+type Args = BrnTabsList & { disabled: boolean };
 
 export default defineStories<Args>({
 	title: 'Tabs Next',
-	component: BrnTabs,
+	component: BrnTabsList,
 	args: {
-		activationMode: 'manual',
+		activateOnFocus: false,
 	},
 	imports: [BrnTabsImports, HlmTabsImports, HlmCardImports, HlmLabel, HlmInput, HlmButton],
 });
@@ -20,12 +20,12 @@ export const Default: Story<Args> = {
 	render: ({ disabled, ...args }) => ({
 		props: { disabled, ...args },
 		template: /* HTML */ `
-			<hlm-tabs defaultValue="account" ${argsToTemplate(args)} class="mx-auto block max-w-3xl">
-				<hlm-tabs-list class="grid w-full grid-cols-2" aria-label="tabs example">
-					<button hlmTabsTrigger="account">Account</button>
-					<button hlmTabsTrigger="password">Password</button>
+			<hlm-tabs defaultValue="account" class="mx-auto block max-w-3xl">
+				<hlm-tabs-list ${argsToTemplate(args)} class="grid w-full grid-cols-2" aria-label="tabs example">
+					<button hlmTabsTrigger value="account">Account</button>
+					<button hlmTabsTrigger value="password">Password</button>
 				</hlm-tabs-list>
-				<div hlmTabsContent="account">
+				<div hlmTabsContent value="account">
 					<section hlmCard>
 						<div hlmCardHeader>
 							<h3 hlmCardTitle>Account</h3>
@@ -44,7 +44,7 @@ export const Default: Story<Args> = {
 						<div hlmCardFooter><button hlmBtn>Save Changes</button></div>
 					</section>
 				</div>
-				<div hlmTabsContent="password">
+				<div hlmTabsContent value="password">
 					<section hlmCard>
 						<div hlmCardHeader>
 							<h3 hlmCardTitle>Password</h3>
@@ -71,12 +71,12 @@ export const Default: Story<Args> = {
 export const Automatic: Story<Args> = {
 	render: () => ({
 		template: /* HTML */ `
-			<hlm-tabs defaultValue="account" activationMode="automatic" class="mx-auto block max-w-3xl">
-				<hlm-tabs-list class="grid w-full grid-cols-2" aria-label="tabs example">
-					<button hlmTabsTrigger="account">Account</button>
-					<button hlmTabsTrigger="password">Password</button>
+			<hlm-tabs defaultValue="account" class="mx-auto block max-w-3xl">
+				<hlm-tabs-list activateOnFocus class="grid w-full grid-cols-2" aria-label="tabs example">
+					<button hlmTabsTrigger value="account">Account</button>
+					<button hlmTabsTrigger value="password">Password</button>
 				</hlm-tabs-list>
-				<div hlmTabsContent="account">
+				<div hlmTabsContent value="account">
 					<section hlmCard>
 						<div hlmCardHeader>
 							<h3 hlmCardTitle>Account</h3>
@@ -84,7 +84,7 @@ export const Automatic: Story<Args> = {
 						</div>
 					</section>
 				</div>
-				<div hlmTabsContent="password">
+				<div hlmTabsContent value="password">
 					<section hlmCard>
 						<div hlmCardHeader>
 							<h3 hlmCardTitle>Password</h3>
@@ -102,11 +102,11 @@ export const Vertical: Story<Args> = {
 		template: /* HTML */ `
 			<hlm-tabs defaultValue="account" class="mx-auto flex max-w-3xl flex-row space-x-2" orientation="vertical">
 				<hlm-tabs-list aria-label="tabs example">
-					<button class="w-full" hlmTabsTrigger="account">Account</button>
-					<button class="w-full" hlmTabsTrigger="password">Password</button>
-					<button class="w-full" hlmTabsTrigger="danger">Danger Zone</button>
+					<button class="w-full" hlmTabsTrigger value="account">Account</button>
+					<button class="w-full" hlmTabsTrigger value="password">Password</button>
+					<button class="w-full" hlmTabsTrigger value="danger">Danger Zone</button>
 				</hlm-tabs-list>
-				<div hlmTabsContent="account">
+				<div hlmTabsContent value="account">
 					<section hlmCard>
 						<div hlmCardHeader>
 							<h3 hlmCardTitle>Account</h3>
@@ -125,7 +125,7 @@ export const Vertical: Story<Args> = {
 						<div hlmCardFooter><button hlmBtn>Save Changes</button></div>
 					</section>
 				</div>
-				<div hlmTabsContent="password">
+				<div hlmTabsContent value="password">
 					<section hlmCard>
 						<div hlmCardHeader>
 							<h3 hlmCardTitle>Password</h3>
@@ -144,7 +144,7 @@ export const Vertical: Story<Args> = {
 						<div hlmCardFooter><button hlmBtn>Save Password</button></div>
 					</section>
 				</div>
-				<div hlmTabsContent="danger">
+				<div hlmTabsContent value="danger">
 					<section hlmCard>
 						<div hlmCardHeader>
 							<h3 hlmCardTitle>Delete Account</h3>
@@ -163,47 +163,47 @@ export const Paginated: Story<Args> = {
 		template: /* HTML */ `
 			<hlm-tabs defaultValue="1" class="mx-auto block max-w-3xl">
 				<hlm-paginated-tabs-list>
-					<button hlmTabsTrigger="1">Tab 1</button>
-					<button hlmTabsTrigger="2">Tab 2</button>
-					<button hlmTabsTrigger="3">Tab 3</button>
-					<button hlmTabsTrigger="4">Tab 4</button>
-					<button hlmTabsTrigger="5">Tab 5</button>
-					<button hlmTabsTrigger="6">Tab 6</button>
-					<button hlmTabsTrigger="7">Tab 7</button>
-					<button hlmTabsTrigger="8">Tab 8</button>
-					<button hlmTabsTrigger="9">Tab 9</button>
-					<button hlmTabsTrigger="10">Tab 10</button>
-					<button hlmTabsTrigger="11">Tab 11</button>
-					<button hlmTabsTrigger="12">Tab 12</button>
-					<button hlmTabsTrigger="13">Tab 13</button>
-					<button hlmTabsTrigger="14">Tab 14</button>
-					<button hlmTabsTrigger="15">Tab 15</button>
-					<button hlmTabsTrigger="16">Tab 16</button>
-					<button hlmTabsTrigger="17">Tab 17</button>
-					<button hlmTabsTrigger="18">Tab 18</button>
-					<button hlmTabsTrigger="19">Tab 19</button>
-					<button hlmTabsTrigger="20">Tab 20</button>
+					<button hlmTabsTrigger value="1">Tab 1</button>
+					<button hlmTabsTrigger value="2">Tab 2</button>
+					<button hlmTabsTrigger value="3">Tab 3</button>
+					<button hlmTabsTrigger value="4">Tab 4</button>
+					<button hlmTabsTrigger value="5">Tab 5</button>
+					<button hlmTabsTrigger value="6">Tab 6</button>
+					<button hlmTabsTrigger value="7">Tab 7</button>
+					<button hlmTabsTrigger value="8">Tab 8</button>
+					<button hlmTabsTrigger value="9">Tab 9</button>
+					<button hlmTabsTrigger value="10">Tab 10</button>
+					<button hlmTabsTrigger value="11">Tab 11</button>
+					<button hlmTabsTrigger value="12">Tab 12</button>
+					<button hlmTabsTrigger value="13">Tab 13</button>
+					<button hlmTabsTrigger value="14">Tab 14</button>
+					<button hlmTabsTrigger value="15">Tab 15</button>
+					<button hlmTabsTrigger value="16">Tab 16</button>
+					<button hlmTabsTrigger value="17">Tab 17</button>
+					<button hlmTabsTrigger value="18">Tab 18</button>
+					<button hlmTabsTrigger value="19">Tab 19</button>
+					<button hlmTabsTrigger value="20">Tab 20</button>
 				</hlm-paginated-tabs-list>
-				<div hlmTabsContent="1">Tab 1</div>
-				<div hlmTabsContent="2">Tab 2</div>
-				<div hlmTabsContent="3">Tab 3</div>
-				<div hlmTabsContent="4">Tab 4</div>
-				<div hlmTabsContent="5">Tab 5</div>
-				<div hlmTabsContent="6">Tab 6</div>
-				<div hlmTabsContent="7">Tab 7</div>
-				<div hlmTabsContent="8">Tab 8</div>
-				<div hlmTabsContent="9">Tab 9</div>
-				<div hlmTabsContent="10">Tab 10</div>
-				<div hlmTabsContent="11">Tab 11</div>
-				<div hlmTabsContent="12">Tab 12</div>
-				<div hlmTabsContent="13">Tab 13</div>
-				<div hlmTabsContent="14">Tab 14</div>
-				<div hlmTabsContent="15">Tab 15</div>
-				<div hlmTabsContent="16">Tab 16</div>
-				<div hlmTabsContent="17">Tab 17</div>
-				<div hlmTabsContent="18">Tab 18</div>
-				<div hlmTabsContent="19">Tab 19</div>
-				<div hlmTabsContent="20">Tab 20</div>
+				<div hlmTabsContent value="1">Tab 1</div>
+				<div hlmTabsContent value="2">Tab 2</div>
+				<div hlmTabsContent value="3">Tab 3</div>
+				<div hlmTabsContent value="4">Tab 4</div>
+				<div hlmTabsContent value="5">Tab 5</div>
+				<div hlmTabsContent value="6">Tab 6</div>
+				<div hlmTabsContent value="7">Tab 7</div>
+				<div hlmTabsContent value="8">Tab 8</div>
+				<div hlmTabsContent value="9">Tab 9</div>
+				<div hlmTabsContent value="10">Tab 10</div>
+				<div hlmTabsContent value="11">Tab 11</div>
+				<div hlmTabsContent value="12">Tab 12</div>
+				<div hlmTabsContent value="13">Tab 13</div>
+				<div hlmTabsContent value="14">Tab 14</div>
+				<div hlmTabsContent value="15">Tab 15</div>
+				<div hlmTabsContent value="16">Tab 16</div>
+				<div hlmTabsContent value="17">Tab 17</div>
+				<div hlmTabsContent value="18">Tab 18</div>
+				<div hlmTabsContent value="19">Tab 19</div>
+				<div hlmTabsContent value="20">Tab 20</div>
 			</hlm-tabs>
 		`,
 	}),
@@ -218,10 +218,10 @@ export const LazyLoading: Story<Args> = {
 		template: /* HTML */ `
 			<hlm-tabs defaultValue="account" class="mx-auto block max-w-3xl">
 				<hlm-tabs-list class="grid w-full grid-cols-2" aria-label="lazy loading tabs example">
-					<button hlmTabsTrigger="account">Account</button>
-					<button hlmTabsTrigger="password">Password</button>
+					<button hlmTabsTrigger value="account">Account</button>
+					<button hlmTabsTrigger value="password">Password</button>
 				</hlm-tabs-list>
-				<div hlmTabsContent="account">
+				<div hlmTabsContent value="account">
 					<ng-template hlmTabsContentLazy>
 						<section hlmCard>
 							<div hlmCardHeader>
@@ -242,7 +242,7 @@ export const LazyLoading: Story<Args> = {
 						</section>
 					</ng-template>
 				</div>
-				<div hlmTabsContent="password">
+				<div hlmTabsContent value="password">
 					<ng-template hlmTabsContentLazy>
 						<section hlmCard>
 							<div hlmCardHeader>
@@ -276,11 +276,11 @@ export const BrnOnly: Story<Args> = {
 		template: /* HTML */ `
 			<div brnTabs defaultValue="account" class="mx-auto block max-w-3xl">
 				<div brnTabsList class="grid w-full grid-cols-2" [attr.aria-label]="'tabs example'">
-					<button brnTabsTrigger="account">Account</button>
-					<button brnTabsTrigger="password">Password</button>
+					<button brnTabsTrigger value="account">Account</button>
+					<button brnTabsTrigger value="password">Password</button>
 				</div>
-				<div brnTabsContent="account">Account content</div>
-				<div brnTabsContent="password">Password content</div>
+				<div brnTabsPanel value="account">Account content</div>
+				<div brnTabsPanel value="password">Password content</div>
 			</div>
 		`,
 	}),
@@ -297,8 +297,8 @@ export const Disabled: Story<Args> = {
 		template: /* HTML */ `
 			<hlm-tabs defaultValue="account" class="mx-auto block max-w-3xl">
 				<hlm-tabs-list class="grid w-full grid-cols-2" aria-label="tabs example">
-					<button [disabled]="isDisabled" hlmTabsTrigger="account">Account</button>
-					<button [disabled]="isDisabled" hlmTabsTrigger="password">Password</button>
+					<button [disabled]="isDisabled" hlmTabsTrigger value="account">Account</button>
+					<button [disabled]="isDisabled" hlmTabsTrigger value="password">Password</button>
 				</hlm-tabs-list>
 			</hlm-tabs>
 
@@ -322,14 +322,14 @@ export const Indicator: Story<Args> = {
 		template: /* HTML */ `
 			<hlm-tabs defaultValue="overview" class="mx-auto block max-w-3xl">
 				<hlm-tabs-list variant="line" aria-label="tabs with an indicator">
-					<button hlmTabsTrigger="overview">Overview</button>
-					<button hlmTabsTrigger="projects">Projects and teams</button>
-					<button hlmTabsTrigger="account">Account</button>
+					<button hlmTabsTrigger value="overview">Overview</button>
+					<button hlmTabsTrigger value="projects">Projects and teams</button>
+					<button hlmTabsTrigger value="account">Account</button>
 					<hlm-tabs-indicator />
 				</hlm-tabs-list>
-				<div hlmTabsContent="overview">Overview content</div>
-				<div hlmTabsContent="projects">Projects content</div>
-				<div hlmTabsContent="account">Account content</div>
+				<div hlmTabsContent value="overview">Overview content</div>
+				<div hlmTabsContent value="projects">Projects content</div>
+				<div hlmTabsContent value="account">Account content</div>
 			</hlm-tabs>
 		`,
 	}),
@@ -340,8 +340,8 @@ export const Unmounted: Story<Args> = {
 		template: /* HTML */ `
 			<hlm-tabs defaultValue="account" class="mx-auto block max-w-3xl">
 				<hlm-tabs-list class="grid w-full grid-cols-2" aria-label="tabs with unmounted panels">
-					<button hlmTabsTrigger="account">Account</button>
-					<button hlmTabsTrigger="password">Password</button>
+					<button hlmTabsTrigger value="account">Account</button>
+					<button hlmTabsTrigger value="password">Password</button>
 				</hlm-tabs-list>
 				<ng-template hlmTabsPresence="account">
 					<div hlmTabsContent id="account-panel">Account content</div>

@@ -49,7 +49,7 @@ class FruitSelect {
 	template: `
 		<div brnPopover>
 			<button brnPopoverTrigger data-testid="popover-trigger">Settings</button>
-			<div brnPopoverContent *brnPopoverPortal data-testid="popover-popup">
+			<div brnPopoverPopup *brnPopoverPortal data-testid="popover-popup">
 				<hlm-test-fruit-select />
 			</div>
 		</div>

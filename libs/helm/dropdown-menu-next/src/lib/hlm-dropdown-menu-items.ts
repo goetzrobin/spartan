@@ -16,7 +16,11 @@ export type HlmDropdownMenuItemVariant = 'default' | 'destructive';
 	selector: '[hlmDropdownMenuItem],hlm-dropdown-menu-item',
 	exportAs: 'hlmDropdownMenuItem',
 	hostDirectives: [
-		{ directive: BrnMenuItem, inputs: ['disabled', 'closeOnClick', 'label', 'aria-describedby', 'aria-keyshortcuts'] },
+		{
+			directive: BrnMenuItem,
+			inputs: ['disabled', 'focusableWhenDisabled', 'closeOnClick', 'label', 'aria-describedby', 'aria-keyshortcuts'],
+			outputs: ['activateDetails'],
+		},
 	],
 	host: {
 		'data-slot': 'dropdown-menu-item',

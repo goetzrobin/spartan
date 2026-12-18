@@ -8,6 +8,7 @@ import { HlmFieldImports } from '@spartan-ng/helm/field-next';
 import { HlmInputImports } from '@spartan-ng/helm/input-next';
 import { HlmRadioGroupImports } from '@spartan-ng/helm/radio-group-next';
 import { HlmSwitch } from '@spartan-ng/helm/switch-next';
+import { HlmTextarea } from '@spartan-ng/helm/textarea-next';
 import { SpartanTestShell } from '../../../../app/shared/test/test-shell';
 import {
 	FieldNextDisabledFieldsetStory,
@@ -30,6 +31,7 @@ export const routeMeta: RouteMeta = {
 		HlmInputImports,
 		HlmCheckbox,
 		HlmSwitch,
+		HlmTextarea,
 		HlmButton,
 		HlmRadioGroupImports,
 		FieldNextNativeValidationStory,
@@ -88,7 +90,7 @@ export const routeMeta: RouteMeta = {
 							<div hlmFieldGroup>
 								<div hlmField>
 									<label hlmFieldLabel for="field-complex-comments">Comments</label>
-									<textarea hlmInput class="min-h-16 resize-none py-2" id="field-complex-comments" rows="4"></textarea>
+									<textarea hlmTextarea class="resize-none" id="field-complex-comments" rows="4"></textarea>
 								</div>
 							</div>
 						</fieldset>

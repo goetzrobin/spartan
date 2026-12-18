@@ -39,7 +39,7 @@ class OpenOnInit implements OnInit {
 				<span data-testid="payload">{{ handle.payload() ?? 'No payload' }}</span>
 				<brn-test-open-on-init [handle]="handle" [how]="how()" />
 				<div
-					brnDialogContent
+					brnDialogPopup
 					*brnDialogPortal="let dialog; handle: handle"
 					data-testid="content"
 					style="position: fixed; top: 150px; left: 150px"
@@ -66,7 +66,7 @@ class NumberHost {
 		}
 		<div brnDialog [handle]="handle" [open]="controlled() ? open() : undefined" (openChange)="$event && open.set(true)">
 			<div
-				brnDialogContent
+				brnDialogPopup
 				*brnDialogPortal="let dialog; handle: handle"
 				data-testid="content"
 				style="position: fixed; top: 150px; left: 150px"
@@ -91,7 +91,7 @@ class StringHost {
 		<button brnDialogTrigger id="trigger-2" [handle]="handle" [payload]="2">Trigger 2</button>
 		<div brnDialog [handle]="handle">
 			<div
-				brnDialogContent
+				brnDialogPopup
 				*brnDialogPortal="let dialog; handle: handle"
 				data-testid="content"
 				style="position: fixed; top: 150px; left: 150px"

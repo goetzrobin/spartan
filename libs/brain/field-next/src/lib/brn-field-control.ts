@@ -13,7 +13,7 @@ import {
 	type SimpleChanges,
 	untracked,
 } from '@angular/core';
-import { BrnIds, brnProgram } from '@spartan-ng/brain/core';
+import { BrnIds, brnOptional, brnOptionalBoolean, brnProgram, type BrnUnset } from '@spartan-ng/brain/core';
 import { BrnFieldBinding } from './brn-field-binding';
 import { BRN_FIELD_PORT } from './brn-field-reports';
 import {
@@ -40,10 +40,12 @@ const INPUT_TAG = 'INPUT';
 const EMPTY = '';
 const ENTRY_KEY = '';
 
+export type BrnFieldControlChangeReason = 'none';
+
 export interface BrnFieldControlChangeDetails {
 	readonly value: string;
+	readonly reason: BrnFieldControlChangeReason;
 	readonly event: Event;
-	readonly reason: 'none';
 	cancel(): void;
 }
 
@@ -104,15 +106,24 @@ export class BrnFieldControl implements BrnFieldControlHandle, AfterViewInit, Do
 		this._labelable?.send({ type: 'control-id-unregistered', source: this._source });
 	});
 
-	public readonly id = input<string | null>(null);
-	public readonly nameInput = input<string | null>(null, { alias: 'name' });
+	public readonly id = input<string | undefined, string | null | undefined>(undefined, { transform: brnOptional });
+	public readonly nameInput = input<string | undefined, BrnUnset<string>>(undefined, {
+		alias: 'name',
+		transform: brnOptional,
+	});
 	public readonly disabledInput = input<boolean, unknown>(false, { alias: 'disabled', transform: booleanAttribute });
-	public readonly ariaLabelledby = input<string | null>(null, { alias: 'aria-labelledby' });
-	public readonly ariaDescribedby = input<string | null>(null, { alias: 'aria-describedby' });
+	public readonly ariaLabelledby = input<string | undefined, BrnUnset<string>>(undefined, {
+		alias: 'aria-labelledby',
+		transform: brnOptional,
+	});
+	public readonly ariaDescribedby = input<string | undefined, BrnUnset<string>>(undefined, {
+		alias: 'aria-describedby',
+		transform: brnOptional,
+	});
 	public readonly forceInvalid = input<boolean, unknown>(false, { transform: booleanAttribute });
-	public readonly ariaInvalidInput = input<boolean | null, unknown>(null, {
+	public readonly ariaInvalidInput = input<boolean | undefined, unknown>(undefined, {
 		alias: 'aria-invalid',
-		transform: (value) => (value === '' || value === null || value === undefined ? null : booleanAttribute(value)),
+		transform: (value) => (value === '' ? undefined : brnOptionalBoolean(value)),
 	});
 
 	public readonly valueChange = output<string>();
@@ -120,14 +131,14 @@ export class BrnFieldControl implements BrnFieldControlHandle, AfterViewInit, Do
 
 	public readonly field = this._binding.field;
 	public readonly controlId = computed(() => this.id() ?? this._generatedId);
-	public readonly name = computed(() => this._binding.controlName() ?? this.nameInput());
+	public readonly name = computed(() => this._binding.controlName() ?? this.nameInput() ?? null);
 	public readonly facts = computed(() => this._binding.control().facts);
 	public readonly disabled = computed(() => this.facts().disabled);
 	public readonly marks = computed(() => brnFieldMarks(this.facts()));
 	public readonly invalid = computed(() => this._binding.control().invalid);
 	public readonly ariaInvalid = computed(() => this.ariaInvalidInput() ?? this.invalid());
 	public readonly labelledBy = computed(() => this.ariaLabelledby() ?? this._binding.labelId());
-	public readonly describedBy = computed(() => this._binding.describedBy(this.ariaDescribedby()));
+	public readonly describedBy = computed(() => this._binding.describedBy(this.ariaDescribedby() ?? null));
 
 	ngOnChanges(changes: SimpleChanges<BrnFieldControl>): void {
 		if (changes.id !== undefined && !changes.id.firstChange) this._registerId();
@@ -138,7 +149,7 @@ export class BrnFieldControl implements BrnFieldControlHandle, AfterViewInit, Do
 			this._binding.send({ type: 'control-invalid-changed', source: this._source, invalid: this.forceInvalid() });
 		}
 		if (changes.nameInput !== undefined && !changes.nameInput.firstChange) {
-			this._binding.send({ type: 'control-renamed', source: this._source, name: this.nameInput() });
+			this._binding.send({ type: 'control-renamed', source: this._source, name: this.nameInput() ?? null });
 		}
 	}
 
@@ -186,7 +197,7 @@ export class BrnFieldControl implements BrnFieldControlHandle, AfterViewInit, Do
 			source: this._source,
 			formsBy: untracked(this._binding.formsOwner),
 			role: ROLE,
-			name: this.nameInput(),
+			name: this.nameInput() ?? null,
 			value: this.value(),
 			filled: this.filled(),
 			disabled: this.disabledInput(),

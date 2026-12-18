@@ -14,7 +14,7 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 		args: [],
 	},
 	'accordion-next/button-state-sync': {
-		description: 'The 1.x way to open an item from outside: its isOpened input, kept in step through openedChange.',
+		description: "Opening an item from outside: the accordion's value, bound two ways with the open item values.",
 		notes: {
 			try: 'Press the headers, then the button below them.',
 			expect: 'The first item starts open. The button opens and closes the third item, whatever opened it last.',
@@ -1964,13 +1964,13 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 		args: [],
 	},
 	'switch/form-true': { description: null, notes: null, args: [{ key: 'switchValue', value: 'true' }] },
-	'tabs-next/automatic': { description: null, notes: null, args: [{ key: 'activationMode', value: "'manual'" }] },
-	'tabs-next/brn-only': { description: null, notes: null, args: [{ key: 'activationMode', value: "'manual'" }] },
+	'tabs-next/automatic': { description: null, notes: null, args: [{ key: 'activateOnFocus', value: 'false' }] },
+	'tabs-next/brn-only': { description: null, notes: null, args: [{ key: 'activateOnFocus', value: 'false' }] },
 	'tabs-next/default': {
 		description: null,
 		notes: null,
 		args: [
-			{ key: 'activationMode', value: "'manual'" },
+			{ key: 'activateOnFocus', value: 'false' },
 			{ key: 'disabled', value: 'undefined' },
 		],
 	},
@@ -1978,15 +1978,15 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 		description: null,
 		notes: null,
 		args: [
-			{ key: 'activationMode', value: "'manual'" },
+			{ key: 'activateOnFocus', value: 'false' },
 			{ key: 'disabled', value: 'true' },
 		],
 	},
-	'tabs-next/indicator': { description: null, notes: null, args: [{ key: 'activationMode', value: "'manual'" }] },
-	'tabs-next/lazy-loading': { description: null, notes: null, args: [{ key: 'activationMode', value: "'manual'" }] },
-	'tabs-next/paginated': { description: null, notes: null, args: [{ key: 'activationMode', value: "'manual'" }] },
-	'tabs-next/unmounted': { description: null, notes: null, args: [{ key: 'activationMode', value: "'manual'" }] },
-	'tabs-next/vertical': { description: null, notes: null, args: [{ key: 'activationMode', value: "'manual'" }] },
+	'tabs-next/indicator': { description: null, notes: null, args: [{ key: 'activateOnFocus', value: 'false' }] },
+	'tabs-next/lazy-loading': { description: null, notes: null, args: [{ key: 'activateOnFocus', value: 'false' }] },
+	'tabs-next/paginated': { description: null, notes: null, args: [{ key: 'activateOnFocus', value: 'false' }] },
+	'tabs-next/unmounted': { description: null, notes: null, args: [{ key: 'activateOnFocus', value: 'false' }] },
+	'tabs-next/vertical': { description: null, notes: null, args: [{ key: 'activateOnFocus', value: 'false' }] },
 	'tabs/default': {
 		description: null,
 		notes: null,
@@ -2006,6 +2006,14 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 	'tabs/lazy-loading': { description: null, notes: null, args: [{ key: 'activationMode', value: "'automatic'" }] },
 	'tabs/paginated': { description: null, notes: null, args: [{ key: 'activationMode', value: "'automatic'" }] },
 	'tabs/vertical': { description: null, notes: null, args: [{ key: 'activationMode', value: "'automatic'" }] },
+	'textarea-next/with-hint-and-error': {
+		description: null,
+		notes: {
+			try: 'Focus the message field, Tab away, then press Validate.',
+			expect: 'The error shows once the field was left, and Reset hides it again.',
+		},
+		args: [],
+	},
 	'toggle-group-next/cancelled': {
 		description: 'A group that refuses every change, and a group with one item that refuses its own.',
 		notes: {

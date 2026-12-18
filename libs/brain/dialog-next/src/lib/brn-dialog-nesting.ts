@@ -103,7 +103,7 @@ export function provideBrnDialogPopover(): Provider {
 	return { provide: BrnPopover, useFactory: () => inject(BrnDialogNesting, { optional: true })?.popover ?? null };
 }
 
-export function provideBrnNestedBackdrop(backdropClass: string, options: BrnDialogBackdropOptions): Provider {
+export function provideBrnDialogNestedBackdrop(backdropClass: string, options: BrnDialogBackdropOptions): Provider {
 	return {
 		provide: BRN_POPOVER_SURFACE,
 		useFactory: (): BrnPopoverSurface => {

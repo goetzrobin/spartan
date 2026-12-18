@@ -10,7 +10,7 @@ import { get, pointer, settle } from './brn-hover-card-test-helpers';
 		<div brnHoverCard>
 			<a brnHoverCardTrigger href="#a" [delay]="0" [closeDelay]="0" data-testid="trigger">Open</a>
 			<div brnHoverCardBackdrop data-testid="backdrop" style="position: fixed; inset: 0"></div>
-			<div brnHoverCardContent *brnHoverCardPortal data-testid="content">Content</div>
+			<div brnHoverCardPopup *brnHoverCardPortal data-testid="content">Content</div>
 		</div>
 		<button data-testid="after">After</button>
 	`,

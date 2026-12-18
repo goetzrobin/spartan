@@ -12,24 +12,24 @@ const EXIT_MS = 300;
 	template: `
 		<button data-testid="beside">Beside</button>
 		<div brnPopover [defaultOpen]="true" (openChangeDetails)="refuse($event)">
-			<div brnPopoverContent *brnPopoverPortal data-testid="page-popup">On the page</div>
+			<div brnPopoverPopup *brnPopoverPortal data-testid="page-popup">On the page</div>
 		</div>
 		@if (showFirst()) {
 			<div brnPopover [open]="firstOpen()" [keepMounted]="true">
-				<div brnPopoverContent *brnPopoverPortal="let ctx; container: root()" class="panel" data-testid="first">
+				<div brnPopoverPopup *brnPopoverPortal="let ctx; container: root()" class="panel" data-testid="first">
 					<button data-testid="first-inside">Inside</button>
 				</div>
 			</div>
 		}
 		@if (showThird()) {
 			<div brnPopover [defaultOpen]="true" (openChange)="thirdChanges.push($event)">
-				<div brnPopoverContent *brnPopoverPortal="let ctx; container: root()" data-testid="third">
+				<div brnPopoverPopup *brnPopoverPortal="let ctx; container: root()" data-testid="third">
 					<button data-testid="third-inside">Inside</button>
 				</div>
 			</div>
 		}
 		<div brnPopover [open]="secondOpen()" [keepMounted]="true" (openChange)="secondChanges.push($event)">
-			<div brnPopoverContent *brnPopoverPortal="let ctx; container: root()" data-testid="second">
+			<div brnPopoverPopup *brnPopoverPortal="let ctx; container: root()" data-testid="second">
 				<button data-testid="second-a">A</button>
 				<button data-testid="second-b">B</button>
 			</div>

@@ -5,6 +5,7 @@ import type {
 	BrnCompositeKey,
 	BrnCompositeMeasure,
 	BrnCompositeModifierKey,
+	BrnCompositeObservation,
 } from './model/brn-composite-model';
 import type { BrnCompositeAxisMeasure, BrnCompositeScrollMeasure } from './model/brn-composite-scroll';
 
@@ -80,6 +81,12 @@ export function brnCompositeInDocumentOrder<Item extends Part>(items: readonly I
 	return [...connected.sort(byDocumentPosition), ...detached];
 }
 
+export function brnCompositeObserved<Item extends Part>(
+	items: readonly Item[],
+): readonly BrnCompositeObservation<Item>[] {
+	return brnCompositeInDocumentOrder(items).map((item) => ({ item, measure: brnCompositeMeasureOf(item.element) }));
+}
+
 export function brnCompositeItemAt<Item extends Part>(items: readonly Item[], target: EventTarget | null): Item | null {
 	if (!(target instanceof Node)) return null;
 	const holders = items.filter((item) => item.element.contains(target));
@@ -147,7 +154,7 @@ export function brnCompositeScrollMeasureOf(
 export function brnCompositeLabelOf(item: {
 	readonly element: HTMLElement;
 	label(): string | null | undefined;
-	labelElement(): HTMLElement | null;
+	labelElement(): HTMLElement | undefined;
 }): string | null {
 	const label = item.label();
 	if (label !== undefined) return label;

@@ -2,21 +2,19 @@ import { Directive, type Provider, inject, input } from '@angular/core';
 import {
 	BRN_DIALOG_BACKDROP_DEFAULTS,
 	type BrnDialogBackdropOptions,
+	BrnDialogClose,
+	BrnDialogDescription,
 	BrnDialogNesting,
-	BrnDialogNestingHooks,
+	BrnDialogPopup,
+	BrnDialogTitle,
+	BrnDialogTrigger,
 	BrnDialogViewport,
-	provideBrnDialogPopover,
-	provideBrnNestedBackdrop,
+	provideBrnDialogNestedBackdrop,
 } from '@spartan-ng/brain/dialog-next';
 import {
 	type BrnInitialFocus,
 	BrnPopover,
-	BrnPopoverClose,
-	BrnPopoverContent,
-	BrnPopoverDescription,
 	BrnPopoverPortal,
-	BrnPopoverTitle,
-	BrnPopoverTrigger,
 	provideBrnPopoverFamily,
 	provideBrnPopoverInstantRule,
 } from '@spartan-ng/brain/popover-next';
@@ -25,7 +23,7 @@ export function provideBrnAlertDialogBackdrop(
 	backdropClass: string,
 	options: BrnDialogBackdropOptions = BRN_DIALOG_BACKDROP_DEFAULTS,
 ): Provider {
-	return provideBrnNestedBackdrop(backdropClass, options);
+	return provideBrnDialogNestedBackdrop(backdropClass, options);
 }
 
 const family = provideBrnPopoverFamily('brnAlertDialog');
@@ -56,6 +54,7 @@ export class BrnAlertDialog {
 			closeOnFocusOut: () => false,
 			initialFocus: () => this.initialFocus(),
 			role: () => 'alertdialog',
+			modalScrollLock: () => 'immediate',
 		});
 	}
 }
@@ -64,12 +63,13 @@ export class BrnAlertDialog {
 	selector: '[brnAlertDialogTrigger]',
 	exportAs: 'brnAlertDialogTrigger',
 	providers: [family],
-	hostDirectives: [{ directive: BrnPopoverTrigger, inputs: ['id', 'disabled', 'handle', 'payload'] }],
+	hostDirectives: [BrnDialogTrigger],
 })
 export class BrnAlertDialogTrigger {}
 
 @Directive({
 	selector: '[brnAlertDialogPortal]',
+	exportAs: 'brnAlertDialogPortal',
 	providers: [family],
 	hostDirectives: [
 		{
@@ -85,18 +85,18 @@ export class BrnAlertDialogTrigger {}
 export class BrnAlertDialogPortal {}
 
 @Directive({
-	selector: '[brnAlertDialogContent]',
-	exportAs: 'brnAlertDialogContent',
+	selector: '[brnAlertDialogPopup]',
+	exportAs: 'brnAlertDialogPopup',
 	providers: [family],
-	hostDirectives: [{ directive: BrnPopoverContent, inputs: ['id', 'aria-describedby'] }, BrnDialogNestingHooks],
+	hostDirectives: [BrnDialogPopup],
 })
-export class BrnAlertDialogContent {}
+export class BrnAlertDialogPopup {}
 
 @Directive({
 	selector: '[brnAlertDialogClose]',
 	exportAs: 'brnAlertDialogClose',
-	providers: [family, provideBrnDialogPopover()],
-	hostDirectives: [{ directive: BrnPopoverClose, inputs: ['disabled'] }],
+	providers: [family],
+	hostDirectives: [BrnDialogClose],
 })
 export class BrnAlertDialogClose {}
 
@@ -104,7 +104,7 @@ export class BrnAlertDialogClose {}
 	selector: '[brnAlertDialogTitle]',
 	exportAs: 'brnAlertDialogTitle',
 	providers: [family],
-	hostDirectives: [{ directive: BrnPopoverTitle, inputs: ['id'] }],
+	hostDirectives: [BrnDialogTitle],
 })
 export class BrnAlertDialogTitle {}
 
@@ -112,7 +112,7 @@ export class BrnAlertDialogTitle {}
 	selector: '[brnAlertDialogDescription]',
 	exportAs: 'brnAlertDialogDescription',
 	providers: [family],
-	hostDirectives: [{ directive: BrnPopoverDescription, inputs: ['id'] }],
+	hostDirectives: [BrnDialogDescription],
 })
 export class BrnAlertDialogDescription {}
 

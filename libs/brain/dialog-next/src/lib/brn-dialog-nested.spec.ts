@@ -11,15 +11,15 @@ import { find, get, settle } from './brn-dialog-testing';
 	template: `
 		<div brnDialog>
 			<button brnDialogTrigger data-testid="open-parent">Open</button>
-			<div brnDialogContent *brnDialogPortal data-testid="parent" style="position: fixed; top: 20px; left: 20px">
+			<div brnDialogPopup *brnDialogPortal data-testid="parent" style="position: fixed; top: 20px; left: 20px">
 				@if (showChild()) {
 					<div brnDialog [keepMounted]="keepChild()">
 						<button brnDialogTrigger data-testid="open-child">Open child</button>
-						<div brnDialogContent *brnDialogPortal data-testid="child" style="position: fixed; top: 80px; left: 80px">
+						<div brnDialogPopup *brnDialogPortal data-testid="child" style="position: fixed; top: 80px; left: 80px">
 							<div brnDialog>
 								<button brnDialogTrigger data-testid="open-grandchild">Open grandchild</button>
 								<div
-									brnDialogContent
+									brnDialogPopup
 									*brnDialogPortal
 									data-testid="grandchild"
 									style="position: fixed; top: 140px; left: 140px"
@@ -149,7 +149,7 @@ class TestSheetContent {}
 		<div brnTestSheet>
 			<button brnPopoverTrigger data-testid="open-sheet">Open</button>
 			<div
-				brnPopoverContent
+				brnPopoverPopup
 				brnTestSheetContent
 				*brnPopoverPortal
 				data-testid="sheet"
@@ -157,11 +157,11 @@ class TestSheetContent {}
 			>
 				<div brnDialog>
 					<button brnDialogTrigger data-testid="open-dialog">Open dialog</button>
-					<div brnDialogContent *brnDialogPortal data-testid="dialog" style="position: fixed; top: 80px; left: 80px">
+					<div brnDialogPopup *brnDialogPortal data-testid="dialog" style="position: fixed; top: 80px; left: 80px">
 						<div brnTestSheet>
 							<button brnPopoverTrigger data-testid="open-inner">Open inner</button>
 							<div
-								brnPopoverContent
+								brnPopoverPopup
 								brnTestSheetContent
 								*brnPopoverPortal
 								data-testid="inner"

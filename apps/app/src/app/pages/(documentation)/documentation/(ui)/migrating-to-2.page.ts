@@ -1,6 +1,7 @@
 import type { RouteMeta } from '@analogjs/router';
-import { Component, computed, signal } from '@angular/core';
+import { Component, computed, effect, signal, viewChildren } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { Code } from '@spartan-ng/app/app/shared/code/code';
 import { MainSection } from '@spartan-ng/app/app/shared/layout/main-section';
 import { PageBottomNav } from '@spartan-ng/app/app/shared/layout/page-bottom-nav/page-bottom-nav';
 import { PageBottomNavLink } from '@spartan-ng/app/app/shared/layout/page-bottom-nav/page-bottom-nav-link';
@@ -46,6 +47,7 @@ const LIB_LABEL = { brain: 'brain', helm: 'helm', both: 'brain, helm' } as const
 @Component({
 	selector: 'spartan-migrating-to-2',
 	imports: [
+		Code,
 		MainSection,
 		SectionIntro,
 		PageBottomNav,
@@ -113,6 +115,16 @@ const LIB_LABEL = { brain: 'brain', helm: 'helm', both: 'brain, helm' } as const
 				entry point, shown with each primitive. The entry points change when the new primitive takes over the 1.x name.
 			</p>
 
+			<p class="${hlmP}">
+				Your 1.x helm copies of
+				<code class="${hlmCode}">HlmInputGroupInput</code>
+				and
+				<code class="${hlmCode}">HlmInputGroupTextarea</code>
+				do not connect to a field from
+				<code class="${hlmCode}">field-next</code>
+				, because they host the 1.x input and textarea.
+			</p>
+
 			<spartan-section-sub-heading id="who-acts">Who acts</spartan-section-sub-heading>
 
 			<p class="${hlmP}">Each row says how the change gets made:</p>
@@ -142,6 +154,103 @@ const LIB_LABEL = { brain: 'brain', helm: 'helm', both: 'brain, helm' } as const
 			<p class="${hlmP}">
 				In each table the behaviour changes that somebody has to read or act on come first, then the remaining rows in
 				the order above.
+			</p>
+
+			<spartan-section-sub-heading id="defaults">Defaults for a whole app</spartan-section-sub-heading>
+
+			<p class="${hlmP}">
+				What you set wins over a default. If you set it in more than one place, the most specific place wins: the
+				element, then helm, then brain. A config inside another config changes only what it names. The
+				<a routerLink="/documentation/configuration" class="${hlmCode} underline">configuration page</a>
+				shows this with one example, says which config to use, and explains why.
+			</p>
+
+			<p class="${hlmP}">
+				To change a default in your own helm files, edit one line, for example in
+				<code class="${hlmCode}">hlm-popover.token.ts</code>
+				:
+				<code class="${hlmCode}">{{ _helmDefaultExample }}</code>
+				. For a component of your own,
+				<code class="${hlmCode}">brnConfig(name, defaults)</code>
+				from
+				<code class="${hlmCode}">@spartan-ng/brain/core</code>
+				gives you the same behavior:
+				<code class="${hlmCode}">provide</code>
+				makes the provider,
+				<code class="${hlmCode}">inject</code>
+				reads the config, and
+				<code class="${hlmCode}">injectLayer</code>
+				passes it on to a brain primitive.
+			</p>
+
+			<p class="${hlmP}">
+				A delay that is
+				<code class="${hlmCode}">null</code>
+				or
+				<code class="${hlmCode}">undefined</code>
+				on a tooltip trigger, a hover card trigger or a navigation menu means not set, so the config applies.
+			</p>
+
+			<p class="${hlmP}">
+				<code class="${hlmCode}">provideHlmDropdownMenuConfig</code>
+				,
+				<code class="${hlmCode}">provideHlmContextMenuConfig</code>
+				and
+				<code class="${hlmCode}">provideHlmMenubarConfig</code>
+				do not reach submenus. The inputs of a submenu move it, and so do the submenu defaults in your own helm files.
+			</p>
+
+			<p class="${hlmP}">
+				Some menus have their own position, so a general popover setting from
+				<code class="${hlmCode}">provideBrnPopoverConfig</code>
+				does not move them. A submenu opens beside its item, and a context menu opens at the pointer. A navigation menu
+				and a menubar take only their side from their orientation; the alignment and the offsets of the general setting
+				apply to them. For a context menu, a navigation menu or a menubar, its own helm config or a default in your helm
+				file does win over that position.
+			</p>
+
+			<p class="${hlmP}">
+				The dialog and the sheet have no helm config. Set their defaults with
+				<code class="${hlmCode}">provideBrnDialogConfig</code>
+				, for example for
+				<code class="${hlmCode}">closeOnEscape</code>
+				. A dialog that you open with the service takes them too.
+			</p>
+
+			<p class="${hlmP}">
+				The options that a directive passes to
+				<code class="${hlmCode}">injectBrnPopover</code>
+				win over every config, and only the input wins over them. Use them for a value that your component always needs.
+				Put a value that an app may change into a config instead.
+			</p>
+
+			<spartan-section-sub-heading id="element-or-ng-container">Element or ng-container</spartan-section-sub-heading>
+
+			<p class="${hlmP}">
+				Use
+				<code class="${hlmCode}">&lt;ng-container hlmPopover&gt;</code>
+				. It adds no element to the page.
+				<code class="${hlmCode}">&lt;hlm-popover&gt;</code>
+				works too, but it adds one extra element around its content. That element can change a flex or grid layout: two
+				buttons in
+				<code class="${hlmCode}">&lt;hlm-popover&gt;</code>
+				are one flex item, so the
+				<code class="${hlmCode}">gap</code>
+				of the flex container does not apply between them.
+			</p>
+
+			<p class="${hlmP}">
+				The same is true for the dialog, the alert dialog, the sheet and the hover card. Your 1.x templates with
+				<code class="${hlmCode}">&lt;hlm-dialog&gt;</code>
+				,
+				<code class="${hlmCode}">&lt;hlm-alert-dialog&gt;</code>
+				,
+				<code class="${hlmCode}">&lt;hlm-sheet&gt;</code>
+				,
+				<code class="${hlmCode}">&lt;hlm-popover&gt;</code>
+				and
+				<code class="${hlmCode}">&lt;hlm-hover-card&gt;</code>
+				keep the element that they have now.
 			</p>
 
 			<spartan-section-sub-heading id="primitives">Changes by primitive</spartan-section-sub-heading>
@@ -258,6 +367,23 @@ const LIB_LABEL = { brain: 'brain', helm: 'helm', both: 'brain, helm' } as const
 											<span class="text-muted-foreground block text-xs">{{ _libLabel[row.lib] }}</span>
 										</td>
 									</tr>
+									@if (row.example; as example) {
+										<tr hlmTr [attr.data-by]="row.by">
+											<td hlmTd colspan="4" class="whitespace-normal">
+												<details
+													class="scroll-mt-28"
+													[id]="primitive.component + '-' + row.id"
+													[attr.data-example]="row.id"
+												>
+													<summary class="cursor-pointer font-medium">Code: {{ row.from }}</summary>
+													<p class="my-2">1.x</p>
+													<spartan-code [code]="example.before" />
+													<p class="my-2">2.0</p>
+													<spartan-code [code]="example.after" />
+												</details>
+											</td>
+										</tr>
+									}
 								}
 							</tbody>
 						</table>
@@ -284,6 +410,7 @@ export default class MigratingTo2Page {
 	protected readonly _libLabel = LIB_LABEL;
 
 	protected readonly _names = MIGRATION_PRIMITIVES.map((primitive) => primitive.label).join(', ');
+	protected readonly _helmDefaultExample = 'const HLM_POPOVER_DEFAULTS: HlmPopoverConfig = { sideOffset: 4 };';
 	protected readonly _total = MIGRATION_PRIMITIVES.reduce((sum, primitive) => sum + primitive.rows.length, 0);
 	protected readonly _counts = Object.fromEntries(
 		MIGRATION_BY.map((by) => [
@@ -291,6 +418,8 @@ export default class MigratingTo2Page {
 			MIGRATION_PRIMITIVES.reduce((sum, primitive) => sum + primitive.rows.filter((row) => row.by === by).length, 0),
 		]),
 	) as Record<MigrationBy, number>;
+
+	private readonly _codes = viewChildren(Code);
 
 	/** Which rows the tables show, by who acts. */
 	public readonly filter = signal<Filter>('all');
@@ -307,4 +436,11 @@ export default class MigratingTo2Page {
 			visible: filter === 'all' ? primitive.rows : primitive.rows.filter((row) => row.by === filter),
 		}));
 	});
+
+	constructor() {
+		// The examples are parts, not demos: there is nothing to open in StackBlitz.
+		effect(() => {
+			for (const code of this._codes()) code.suppressStackblitzButton();
+		});
+	}
 }

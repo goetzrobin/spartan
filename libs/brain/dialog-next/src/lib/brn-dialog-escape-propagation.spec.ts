@@ -10,7 +10,7 @@ import { find, settle } from './brn-dialog-testing';
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
 		<div brnDialog defaultOpen (openChangeDetails)="details($event)">
-			<div brnDialogContent *brnDialogPortal data-testid="content">
+			<div brnDialogPopup *brnDialogPortal data-testid="content">
 				<button>Inside</button>
 			</div>
 		</div>

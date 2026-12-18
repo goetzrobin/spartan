@@ -40,7 +40,7 @@ export class HlmPopoverDescription {
 @Directive({
 	selector: '[hlmPopoverClose]',
 	exportAs: 'hlmPopoverClose',
-	hostDirectives: [BrnPopoverClose],
+	hostDirectives: [{ directive: BrnPopoverClose, inputs: ['disabled'] }],
 	host: { 'data-slot': 'popover-close' },
 })
 export class HlmPopoverClose {}

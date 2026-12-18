@@ -15,7 +15,7 @@ import {
 	isDevMode,
 } from '@angular/core';
 import type { BrnPopoverContainer, BrnPopoverPortalContext } from './brn-popover-api';
-import { provideBrnFormIsolation } from './brn-popover-forms';
+import { provideBrnPopoverFormIsolation } from './brn-popover-forms';
 import type { BrnPopoverHandle } from './brn-popover-handle';
 import { BrnPopoverIds } from './brn-popover-ids';
 import { injectBrnPopoverParent } from './brn-popover-parent';
@@ -35,7 +35,7 @@ function brnMisplacedPortalInput(root: Element | undefined): string | null {
 	if (key === undefined) return null;
 	const value = root.getAttribute(key) ?? '';
 	return (
-		`BrnPopover: ${key}="${value}" landed on the content, not on *brnPopoverPortal. ` +
+		`BrnPopover: ${key}="${value}" landed on the popup, not on *brnPopoverPortal. ` +
 		'The portal reads its inputs only from its own microsyntax. ' +
 		`Fix: write \`*brnPopoverPortal="let ctx; ${key}: '${value}'"\`.`
 	);
@@ -92,7 +92,11 @@ function brnDestroyMount<TContext>(mount: BrnPortalMount<TContext>): void {
 	}
 }
 
-@Directive({ selector: '[brnPopoverPortal]', providers: [provideBrnFormIsolation()] })
+@Directive({
+	selector: '[brnPopoverPortal]',
+	exportAs: 'brnPopoverPortal',
+	providers: [provideBrnPopoverFormIsolation()],
+})
 export class BrnPopoverPortal<TContext extends object = object, TPayload = unknown>
 	implements OnInit, OnDestroy, BrnPopoverPortalRef
 {
@@ -181,9 +185,9 @@ export class BrnPopoverPortal<TContext extends object = object, TPayload = unkno
 		if (isDevMode() && roots.length > 1) {
 			this.unmount();
 			throw new Error(
-				'BrnPopover: the *brnPopoverPortal template must have one top-level element, the content. ' +
+				'BrnPopover: the *brnPopoverPortal template must have one top-level element, the popup. ' +
 					'The portal moves that one element into the overlay. ' +
-					'Fix: wrap the template in one element with `brnPopoverContent`.',
+					'Fix: wrap the template in one element with `brnPopoverPopup`.',
 			);
 		}
 		const misplaced = isDevMode() ? brnMisplacedPortalInput(roots[0]) : null;

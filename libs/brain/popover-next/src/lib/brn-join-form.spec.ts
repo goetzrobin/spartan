@@ -12,7 +12,7 @@ import { brnChangeDetectionModes } from './brn-popover-test-modes';
 			<input name="outerField" ngModel />
 			<div brnPopover [open]="open()">
 				<button brnPopoverTrigger>Open</button>
-				<div brnPopoverContent *brnPopoverPortal>
+				<div brnPopoverPopup *brnPopoverPortal>
 					<div *brnJoinForm="outer">
 						<input data-testid="joined" name="joined" [ngModel]="'yes'" />
 						<div ngModelGroup="g">
@@ -42,7 +42,7 @@ class JoinHost {
 		<form #second="ngForm"></form>
 		<div brnPopover [open]="true">
 			<button brnPopoverTrigger>Open</button>
-			<div brnPopoverContent *brnPopoverPortal>
+			<div brnPopoverPopup *brnPopoverPortal>
 				<div *brnJoinForm="useSecond() ? second : first"><input name="field" ngModel /></div>
 			</div>
 		</div>

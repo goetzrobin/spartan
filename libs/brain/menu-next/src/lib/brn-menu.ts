@@ -1,8 +1,9 @@
 import { DestroyRef, Directive, booleanAttribute, inject, input } from '@angular/core';
+import { brnBooleanOrTrue } from '@spartan-ng/brain/core';
 import {
 	BRN_POPOVER_MODAL,
 	BrnPopover,
-	injectBrnPopover,
+	injectBrnPopoverWithPosition,
 	provideBrnPopoverInstantRule,
 } from '@spartan-ng/brain/popover-next';
 import { BrnMenuState } from './brn-menu-state';
@@ -36,6 +37,9 @@ function orientationInput(value: unknown): BrnMenuOrientation {
 				'sideOffset',
 				'alignOffset',
 				'collisionPadding',
+				'sideCollision',
+				'alignCollision',
+				'fallbackAxisSide',
 				'modal',
 				'keepMounted',
 				'finalFocus',
@@ -46,10 +50,11 @@ function orientationInput(value: unknown): BrnMenuOrientation {
 	],
 })
 export class BrnMenu {
-	public readonly loopFocus = input<boolean, unknown>(true, { transform: booleanAttribute });
+	public readonly loopFocus = input<boolean, unknown>(true, { transform: brnBooleanOrTrue });
 	public readonly orientation = input<BrnMenuOrientation, unknown>('vertical', { transform: orientationInput });
-	public readonly highlightItemOnHover = input<boolean, unknown>(true, { transform: booleanAttribute });
+	public readonly highlightItemOnHover = input<boolean, unknown>(true, { transform: brnBooleanOrTrue });
 	public readonly disabled = input<boolean, unknown>(false, { transform: booleanAttribute });
+	public readonly skipDisabled = input<boolean, unknown>(false, { transform: booleanAttribute });
 
 	private readonly _popover = inject(BrnPopover);
 	private readonly _state = inject(BrnMenuState, { self: true });
@@ -63,6 +68,7 @@ export class BrnMenu {
 			highlightItemOnHover: this.highlightItemOnHover,
 			disabled: this.disabled,
 		});
+		this._state.skipDisabledFrom(this.skipDisabled);
 	}
 }
 
@@ -77,15 +83,27 @@ export class BrnMenu {
 	hostDirectives: [
 		{
 			directive: BrnPopover,
-			inputs: ['open', 'defaultOpen', 'side', 'align', 'sideOffset', 'alignOffset', 'collisionPadding', 'keepMounted'],
+			inputs: [
+				'open',
+				'defaultOpen',
+				'side',
+				'align',
+				'sideOffset',
+				'alignOffset',
+				'collisionPadding',
+				'sideCollision',
+				'alignCollision',
+				'fallbackAxisSide',
+				'keepMounted',
+			],
 			outputs: ['openChange', 'openChangeDetails', 'openChangeComplete'],
 		},
 	],
 })
 export class BrnSubmenu {
-	public readonly loopFocus = input<boolean, unknown>(true, { transform: booleanAttribute });
+	public readonly loopFocus = input<boolean, unknown>(true, { transform: brnBooleanOrTrue });
 	public readonly orientation = input<BrnMenuOrientation, unknown>('vertical', { transform: orientationInput });
-	public readonly highlightItemOnHover = input<boolean, unknown>(true, { transform: booleanAttribute });
+	public readonly highlightItemOnHover = input<boolean, unknown>(true, { transform: brnBooleanOrTrue });
 	public readonly closeParentOnEsc = input<boolean, unknown>(false, { transform: booleanAttribute });
 
 	private readonly _popover = inject(BrnPopover);
@@ -97,9 +115,9 @@ export class BrnSubmenu {
 		const parent = inject(BrnMenuState, { skipSelf: true, optional: true });
 		if (parent === null) {
 			throw new Error(
-				'BrnMenu: brnSubmenu must be placed inside the content of a menu. ' +
+				'BrnMenu: brnSubmenu must be placed inside the popup of a menu. ' +
 					'A submenu opens from an item of its parent menu. ' +
-					'Fix: move `brnSubmenu` into the content of a `brnMenu`.',
+					'Fix: move `brnSubmenu` into the popup of a `brnMenu`.',
 			);
 		}
 		this._state.configure({
@@ -109,7 +127,16 @@ export class BrnSubmenu {
 			disabled: () => parent.disabled(),
 		});
 		inject(DestroyRef).onDestroy(this._state.attach(parent));
-		injectBrnPopover({ side: () => 'inline-end', align: () => 'start' }, { name: 'brnSubmenu' });
+		injectBrnPopoverWithPosition(
+			{
+				side: () => 'inline-end',
+				align: () => 'start',
+				sideOffset: () => 0,
+				alignOffset: () => 0,
+				fallbackAxisSide: () => 'end',
+			},
+			'brnSubmenu',
+		);
 		this._popover.openChangeDetails.subscribe((change) => {
 			if (change.open || change.reason !== 'escape-key' || !this.closeParentOnEsc()) return;
 			queueMicrotask(() => {

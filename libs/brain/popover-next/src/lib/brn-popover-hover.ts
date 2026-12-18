@@ -237,7 +237,7 @@ export class BrnHoverGlue {
 	}
 }
 
-export function injectBrnHoverGlue(
+export function injectBrnPopoverHoverGlue(
 	parts: BrnHoverParts,
 	state: Signal<BrnPopoverState>,
 	send: (event: BrnPopoverEvent) => void,

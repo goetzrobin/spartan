@@ -58,36 +58,36 @@ const families = [
 				@case ('popover') {
 					<div brnPopover [open]="true">
 						<button brnPopoverTrigger>Open</button>
-						<div brnPopoverContent *brnPopoverPortal><input data-testid="field" name="leak" ngModel /></div>
+						<div brnPopoverPopup *brnPopoverPortal><input data-testid="field" name="leak" ngModel /></div>
 					</div>
 				}
 				@case ('dialog') {
 					<div brnDialog [open]="true" [modal]="false">
-						<div brnDialogContent *brnDialogPortal><input data-testid="field" name="leak" ngModel /></div>
+						<div brnDialogPopup *brnDialogPortal><input data-testid="field" name="leak" ngModel /></div>
 					</div>
 				}
 				@case ('alert dialog') {
 					<div brnAlertDialog [defaultOpen]="true">
-						<div brnAlertDialogContent *brnAlertDialogPortal><input data-testid="field" name="leak" ngModel /></div>
+						<div brnAlertDialogPopup *brnAlertDialogPortal><input data-testid="field" name="leak" ngModel /></div>
 					</div>
 				}
 				@case ('menu') {
 					<div brnMenu [open]="true" [modal]="false">
 						<button brnMenuTrigger>Edit</button>
-						<div brnMenuContent *brnMenuPortal><input data-testid="field" name="leak" ngModel /></div>
+						<div brnMenuPopup *brnMenuPortal><input data-testid="field" name="leak" ngModel /></div>
 					</div>
 				}
 				@case ('context menu') {
 					<div brnContextMenu [open]="true" [modal]="false">
 						<div brnContextMenuTrigger>Area</div>
-						<div brnMenuContent *brnMenuPortal><input data-testid="field" name="leak" ngModel /></div>
+						<div brnMenuPopup *brnMenuPortal><input data-testid="field" name="leak" ngModel /></div>
 					</div>
 				}
 				@case ('menubar') {
 					<div brnMenubar>
 						<div brnMenubarMenu [open]="true" [modal]="false">
 							<button brnMenubarTrigger>File</button>
-							<div brnMenuContent *brnMenuPortal><input data-testid="field" name="leak" ngModel /></div>
+							<div brnMenuPopup *brnMenuPortal><input data-testid="field" name="leak" ngModel /></div>
 						</div>
 					</div>
 				}
@@ -105,13 +105,13 @@ const families = [
 				@case ('tooltip') {
 					<div brnTooltip [open]="true">
 						<button brnTooltipTrigger>Hint</button>
-						<div brnTooltipContent *brnTooltipPortal><input data-testid="field" name="leak" ngModel /></div>
+						<div brnTooltipPopup *brnTooltipPortal><input data-testid="field" name="leak" ngModel /></div>
 					</div>
 				}
 				@case ('hover card') {
 					<div brnHoverCard [open]="true">
 						<a brnHoverCardTrigger href="#card">Card</a>
-						<div brnHoverCardContent *brnHoverCardPortal><input data-testid="field" name="leak" ngModel /></div>
+						<div brnHoverCardPopup *brnHoverCardPortal><input data-testid="field" name="leak" ngModel /></div>
 					</div>
 				}
 			}

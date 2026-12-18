@@ -10,8 +10,8 @@ import { HlmCollapsibleImports } from '../index';
 		<hlm-collapsible
 			[disabled]="disabled()"
 			orientation="horizontal"
-			(expandedChange)="changes.push($event)"
-			(expandedChangeDetails)="details.push($event)"
+			(openChange)="changes.push($event)"
+			(openChangeDetails)="details.push($event)"
 		>
 			<button hlmCollapsibleTrigger>Toggle</button>
 			<div *hlmCollapsiblePresence hlmCollapsibleContent>lazy</div>
@@ -31,7 +31,7 @@ class Host {
 	imports: [HlmCollapsibleImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<div hlmCollapsible [(expanded)]="expanded">
+		<div hlmCollapsible [(open)]="expanded">
 			<button hlmCollapsibleTrigger type="submit" [disabled]="off()">Toggle</button>
 			<div *hlmCollapsiblePresence="let none; keepMounted: true" hlmCollapsibleContent>kept lazily</div>
 		</div>

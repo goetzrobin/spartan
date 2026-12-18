@@ -22,7 +22,7 @@ import { listVariants } from './hlm-tabs-list';
 	hostDirectives: [
 		{
 			directive: BrnTabsPaginatedList,
-			inputs: ['disablePagination', 'activateOnFocus'],
+			inputs: ['disablePagination'],
 			outputs: ['selectFocusedIndex', 'indexFocused'],
 		},
 	],

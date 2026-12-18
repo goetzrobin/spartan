@@ -1,6 +1,4 @@
-import type { BrnDecision, BrnPointerType } from '@spartan-ng/brain/core';
-
-export type BrnButtonPointer = 'away' | 'over' | 'pressed';
+import type { BrnDecision } from '@spartan-ng/brain/core';
 
 export type BrnButtonFocus = 'blurred' | 'focused' | 'focus-visible';
 
@@ -21,7 +19,6 @@ export type BrnButtonState =
 	| {
 			readonly kind: 'live';
 			readonly pending: boolean;
-			readonly pointer: BrnButtonPointer;
 			readonly focus: BrnButtonFocus;
 			readonly href: boolean;
 			readonly sources: readonly BrnButtonSourceRegistration[];
@@ -32,10 +29,6 @@ export type BrnButtonLive = Extract<BrnButtonState, { readonly kind: 'live' }>;
 
 export type BrnButtonEvent =
 	| { readonly type: 'pending-changed'; readonly pending: boolean }
-	| { readonly type: 'pointer-entered'; readonly pointerType: BrnPointerType }
-	| { readonly type: 'pointer-left' }
-	| { readonly type: 'pointer-pressed' }
-	| { readonly type: 'pointer-released'; readonly pointerType: BrnPointerType }
 	| { readonly type: 'focused'; readonly visible: boolean }
 	| { readonly type: 'blurred' }
 	| { readonly type: 'href-changed'; readonly href: boolean }
@@ -73,7 +66,6 @@ export interface BrnButtonStep {
 export const BRN_BUTTON_INITIAL_STATE: BrnButtonLive = {
 	kind: 'live',
 	pending: false,
-	pointer: 'away',
 	focus: 'blurred',
 	href: false,
 	sources: [],

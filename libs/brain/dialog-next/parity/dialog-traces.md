@@ -45,7 +45,7 @@ The file also calls `popupConformanceTests` and `dialogRootSharedTests`, listed 
 ### prop: onOpenChange
 
 6. `dlg-6` **reports no trigger when closing with an initial trigger id that is not mounted** (browser; covered)
-   brn-dialog-handles.spec.ts: "reports the id it was given when it closes". `openChangeDetails.trigger` is the id passed to `handle.open(id)`.
+   brn-dialog-handles.spec.ts: "reports the id it was given when it closes". `openChangeDetails.triggerId` is the id passed to `handle.open(id)`.
 7. `dlg-7` **calls onOpenChange with the reason for change when user clicks backdrop while the modal dialog is open** (browser; covered)
    brain: "closes on a press on the backdrop".
 8. `dlg-8` **calls onOpenChange with the reason for change when user clicks outside while the non-modal dialog is open** (browser; covered)
@@ -273,7 +273,7 @@ Base UI counts React renders of a third trigger. The Angular counterpart is that
 The file also calls `popupFocusPropsTests` twice, modal and non-modal, listed further down.
 
 1. `dlg-87` **throws a descriptive error when rendered outside <Dialog.Root>** (browser; shared popup-2)
-   The same check through `hostDirectives`, so the message names `brnPopoverContent` and `brnPopover`, not the dialog parts.
+   The same check through `hostDirectives`, so the message names `brnPopoverPopup` and `brnPopover`, not the dialog parts.
 
 ### prop: keepMounted
 
@@ -547,7 +547,7 @@ ng-primitives opens every dialog through `NgpDialogManager`; its trigger opens a
 2. `ngdlg-2` **should set role="alertdialog" via the ngpDialogRole input** (browser; covered)
    brn-dialog-options.spec.ts: "takes the role alertdialog from dialogRole and stays a dialog that a press outside closes". The input is `dialogRole`. It only changes the role; `libs/brain/alert-dialog-next` is the primitive that also refuses outside presses.
 3. `ngdlg-3` **should honour the config.role option passed to open()** (browser; covered)
-   brn-dialog.service-lifecycle.spec.ts: "gives the content the role from the options". The option is `role`.
+   brn-dialog.service-lifecycle.spec.ts: "gives the content the role from the options". The option is `dialogRole`.
 4. `ngdlg-4` **should set aria-modal="true" by default** (browser; covered)
    helm: "opens a labelled modal dialog with a styled backdrop and its own close button". service: "opens the component in a modal dialog that its title and description label". helm sets no `modal` input; the service passes its default.
 5. `ngdlg-5` **should set tabindex="-1" on the dialog** (browser; covered)

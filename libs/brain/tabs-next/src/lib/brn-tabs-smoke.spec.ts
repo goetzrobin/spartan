@@ -6,16 +6,16 @@ import { click, focus, get, mount, panels, press, selected, tabIndexes } from '.
 	imports: [BrnTabsImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<div brnTabs data-testid="root" (brnTabsChange)="changes.push($event)" [orientation]="orientation()">
+		<div brnTabs data-testid="root" (valueChange)="changes.push($event)" [orientation]="orientation()">
 			<div brnTabsList data-testid="list">
-				<button brnTabsTrigger="a" data-testid="tab-a">A</button>
-				<button brnTabsTrigger="b" data-testid="tab-b">B</button>
-				<button brnTabsTrigger="c" data-testid="tab-c" disabled>C</button>
+				<button brnTabsTrigger value="a" data-testid="tab-a">A</button>
+				<button brnTabsTrigger value="b" data-testid="tab-b">B</button>
+				<button brnTabsTrigger value="c" data-testid="tab-c" disabled>C</button>
 				<span brnTabsIndicator data-testid="indicator"></span>
 			</div>
-			<div brnTabsContent="a" data-testid="panel-a">Panel A</div>
-			<div brnTabsContent="b" data-testid="panel-b">Panel B</div>
-			<ng-template brnTabsPresence="c"><div brnTabsContent data-testid="panel-c">Panel C</div></ng-template>
+			<div brnTabsPanel value="a" data-testid="panel-a">Panel A</div>
+			<div brnTabsPanel value="b" data-testid="panel-b">Panel B</div>
+			<ng-template brnTabsPresence="c"><div brnTabsPanel data-testid="panel-c">Panel C</div></ng-template>
 		</div>
 	`,
 })
@@ -53,5 +53,11 @@ describe('tabs-next smoke', () => {
 		expect(get('tab-c')).toHaveFocus();
 		expect(selected()).toEqual(['true', 'false', 'false']);
 		expect(fixture.componentInstance.changes).toEqual(['a', 'b', 'a']);
+	});
+
+	it('keeps a trigger written with a value attribute a plain button that submits nothing', async () => {
+		await mount(Smoke);
+		expect(get('tab-a')).toHaveAttribute('type', 'button');
+		expect(get('tab-a')).not.toHaveAttribute('name');
 	});
 });

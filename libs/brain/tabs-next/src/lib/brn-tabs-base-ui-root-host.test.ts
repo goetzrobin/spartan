@@ -33,16 +33,18 @@ export function panel(value: unknown, options: Partial<Omit<RootPanel, 'value'>>
 		<button type="button" data-testid="before">Before</button>
 		<div
 			data-testid="root"
-			[brnTabs]="value()"
+			brnTabs
+			[value]="value()"
 			[defaultValue]="defaultValue()"
-			(brnTabsChange)="changes.push($event)"
+			(valueChange)="changes.push($event)"
 			(valueChangeDetails)="record($event)"
 		>
 			@for (key of [listKey()]; track key) {
 				<div brnTabsList [activateOnFocus]="activateOnFocus()">
 					@for (tab of tabs(); track tab.key) {
 						<button
-							[brnTabsTrigger]="tab.value"
+							brnTabsTrigger
+							[value]="tab.value"
 							[disabled]="tab.disabled"
 							[id]="tab.id"
 							(pointerdown)="pointerDowns.push(tab.value)"
@@ -54,10 +56,10 @@ export function panel(value: unknown, options: Partial<Omit<RootPanel, 'value'>>
 			}
 			@for (panel of panels(); track panel.key) {
 				@if (panel.keepMounted) {
-					<div [brnTabsContent]="panel.value">{{ panel.label }}</div>
+					<div brnTabsPanel [value]="panel.value">{{ panel.label }}</div>
 				} @else {
 					<ng-template [brnTabsPresence]="panel.value">
-						<div brnTabsContent>{{ panel.label }}</div>
+						<div brnTabsPanel>{{ panel.label }}</div>
 					</ng-template>
 				}
 			}

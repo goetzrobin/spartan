@@ -12,20 +12,20 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 		class: 'max-w-lg h-[320px] flex flex-col justify-between',
 	},
 	template: `
-		<hlm-accordion type="multiple" class="pb-4">
-			<hlm-accordion-item [isOpened]="true">
+		<hlm-accordion multiple class="pb-4" [(value)]="_value">
+			<hlm-accordion-item value="accessible">
 				<hlm-accordion-trigger>Is it accessible?</hlm-accordion-trigger>
 				<hlm-accordion-content>Yes. It adheres to the WAI-ARIA design pattern.</hlm-accordion-content>
 			</hlm-accordion-item>
 
-			<hlm-accordion-item>
+			<hlm-accordion-item value="styled">
 				<hlm-accordion-trigger>Is it styled?</hlm-accordion-trigger>
 				<hlm-accordion-content>
 					Yes. It comes with default styles that match the other components' aesthetics.
 				</hlm-accordion-content>
 			</hlm-accordion-item>
 
-			<hlm-accordion-item (openedChange)="_thirdOpened.set($event)" [isOpened]="_thirdOpened()">
+			<hlm-accordion-item value="animated">
 				<hlm-accordion-trigger>Is it animated?</hlm-accordion-trigger>
 				<hlm-accordion-content>
 					Yes. It's animated by default, but you can disable it if you prefer.
@@ -36,9 +36,11 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 	`,
 })
 export class ButtonStateSyncStory {
-	protected readonly _thirdOpened = signal(false);
+	protected readonly _value = signal<readonly unknown[]>(['accessible']);
 	toggleThird() {
-		this._thirdOpened.set(!this._thirdOpened());
+		this._value.update((value) =>
+			value.includes('animated') ? value.filter((open) => open !== 'animated') : [...value, 'animated'],
+		);
 	}
 }
 
@@ -46,7 +48,7 @@ export class ButtonStateSyncStory {
 	selector: 'accordion-next-controlled',
 	imports: [HlmButtonImports, HlmAccordionImports],
 	template: `
-		<hlm-accordion id="controlled" type="multiple" [(value)]="_value">
+		<hlm-accordion id="controlled" multiple [(value)]="_value">
 			<hlm-accordion-item value="shipping">
 				<hlm-accordion-trigger>Shipping</hlm-accordion-trigger>
 				<hlm-accordion-content>Two to four working days.</hlm-accordion-content>

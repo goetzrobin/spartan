@@ -11,11 +11,11 @@ import { brnChangeDetectionModes } from './brn-popover-test-modes';
 		<button data-testid="before">Before</button>
 		<div brnPopover [modal]="modal()" (openChangeDetails)="onDetails($event)">
 			<button brnPopoverTrigger data-testid="trigger">Open</button>
-			<div brnPopoverContent *brnPopoverPortal data-testid="content">
+			<div brnPopoverPopup *brnPopoverPortal data-testid="content">
 				<input data-testid="first" />
 				<div brnPopover>
 					<button brnPopoverTrigger data-testid="child-trigger">More</button>
-					<div brnPopoverContent *brnPopoverPortal data-testid="child-content">
+					<div brnPopoverPopup *brnPopoverPortal data-testid="child-content">
 						<button data-testid="child-button">Inner</button>
 					</div>
 				</div>

@@ -11,13 +11,13 @@ import {
 } from '@angular/core';
 import { ControlContainer, type NgForm } from '@angular/forms';
 
-export function provideBrnFormIsolation(): Provider {
+export function provideBrnPopoverFormIsolation(): Provider {
 	return { provide: ControlContainer, useValue: null };
 }
 
 @Directive({
 	selector: '[brnIsolateForm]',
-	providers: [provideBrnFormIsolation()],
+	providers: [provideBrnPopoverFormIsolation()],
 })
 export class BrnIsolateForm {}
 
@@ -35,8 +35,8 @@ export class BrnJoinForm implements OnChanges {
 		if (changes.form?.firstChange !== true) {
 			throw new Error(
 				'brnJoinForm: the joined form cannot change. ' +
-					'The content joins the form once, when it is created. ' +
-					'Fix: destroy the content and create it again, for example with `@if`, to join another form.',
+					'The popup joins the form once, when it is created. ' +
+					'Fix: destroy the popup and create it again, for example with `@if`, to join another form.',
 			);
 		}
 		this._viewContainer.createEmbeddedView(this._template);

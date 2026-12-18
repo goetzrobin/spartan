@@ -31,20 +31,30 @@
 			"kind": "behaviour",
 			"lib": "both",
 			"from": "expanded is a model: a press changes it, also under a one-way [expanded] binding",
-			"to": "a bound expanded is controlled: a press emits expandedChange and the collapsible changes only when the bound value does",
+			"to": "the input is open: a bound open is controlled, a press emits openChange and the collapsible changes only when the bound value does",
 			"by": "notice",
-			"note": "As Base UI's open prop. [(expanded)] works as before. For a collapsible that starts open and then manages itself, use defaultExpanded instead of [expanded]=\"true\". [expanded]=\"undefined\" is uncontrolled.",
-			"step": "Replace a one-way [expanded] binding that only sets the start value with defaultExpanded, or make it two-way."
+			"note": "As Base UI's open and defaultOpen props. The inputs and outputs are renamed (see open-inputs). For a collapsible that starts open and then manages itself, use defaultOpen instead of [open]=\"true\". [open]=\"undefined\" is uncontrolled.",
+			"step": "Replace a one-way [expanded] binding that only sets the start value with defaultOpen, or make it a two-way [(open)]."
+		},
+		{
+			"id": "open-inputs",
+			"kind": "input",
+			"lib": "both",
+			"from": "the state is expanded, a model, with its output expandedChange: [(expanded)], [expanded] and (expandedChange) on brnCollapsible and hlm-collapsible",
+			"to": "the state is the input open with the outputs openChange and openChangeDetails, and the start value is defaultOpen: [(open)], [open], defaultOpen and (openChange); the details field is open",
+			"by": "agent",
+			"note": "As Base UI's open, defaultOpen and onOpenChange props. The selectors stay. The 2.0 names of the start value and the cancellable change are defaultOpen and openChangeDetails, not defaultExpanded and expandedChangeDetails.",
+			"step": "Rename [(expanded)] to [(open)], [expanded] to [open] and (expandedChange) to (openChange) on the same element. A one-way [expanded] that only sets the start value becomes defaultOpen (see expanded-controlled)."
 		},
 		{
 			"id": "expanded-signal",
 			"kind": "property",
 			"lib": "brain",
 			"from": "expanded()",
-			"to": "isExpanded()",
+			"to": "isOpen()",
 			"by": "agent",
-			"note": "expanded() is now the bound input and is undefined when nothing is bound. isExpanded() is the current state. expanded.set() and expanded.update() are gone.",
-			"step": "Read isExpanded(). To change the state from code, bind expanded or call toggle()."
+			"note": "open() is now the bound input and is undefined when nothing is bound. isOpen() is the current state. expanded.set() and expanded.update() are gone.",
+			"step": "Read isOpen(). To change the state from code, bind open or call toggle()."
 		},
 		{
 			"id": "content-hidden",
@@ -53,7 +63,7 @@
 			"from": "closed content is inert and has data-state=\"closed\"; the helm content adds data-[state=closed]:hidden",
 			"to": "closed content has the hidden attribute (hidden=\"until-found\" with hiddenUntilFound); it is not inert, and the helm content adds no hiding class",
 			"by": "notice",
-			"note": "As Base UI. data-state stays, and is closed while the panel animates out as well, so a rule like [data-state=closed]{display:none} cuts the exit animation: style [hidden] instead, or nothing (the browser hides [hidden] unless a display rule of yours overrides it)."
+			"note": "As Base UI. data-closed is there while the panel animates out as well, so a rule like [data-closed]{display:none} cuts the exit animation: style [hidden] instead, or nothing (the browser hides [hidden] unless a display rule of yours overrides it)."
 		},
 		{
 			"id": "content-size-while-open",
@@ -82,6 +92,37 @@
 			"by": "agent",
 			"note": "The content registers its id itself.",
 			"step": "Set the id on the content element instead of calling contentId.set()."
+		},
+		{
+			"id": "data-state",
+			"kind": "attribute",
+			"lib": "both",
+			"from": "data-state=\"open\" or \"closed\" on the collapsible, the trigger and the content",
+			"to": "no data-state. The collapsible and the content have data-open or data-closed; the trigger has data-panel-open while the panel is open",
+			"by": "agent",
+			"note": "As Base UI.",
+			"step": "On the collapsible and the content, replace [data-state=open] with [data-open] and [data-state=closed] with [data-closed] (Tailwind: data-open: and data-closed:). On the trigger, replace [data-state=open] with [data-panel-open] and [data-state=closed] with :not([data-panel-open]) (Tailwind: data-panel-open: and not-data-panel-open:)."
+		},
+		{
+			"id": "root-disabled",
+			"kind": "attribute",
+			"lib": "both",
+			"from": "a disabled collapsible has the disabled attribute on its root element",
+			"to": "the root element has data-disabled; only the trigger, a button, has disabled",
+			"by": "agent",
+			"note": "As Base UI. The root is usually a div, where disabled has no meaning in HTML. The disabled input stays. A disabled that is written in the template without a binding is still in the DOM, because Angular renders it.",
+			"step": "In CSS, tests and selectors that match the root, replace [disabled] with [data-disabled] (Tailwind: disabled: with data-disabled:)."
+		},
+		{
+			"id": "content-part",
+			"kind": "selector",
+			"lib": "brain",
+			"from": "brnCollapsibleContent, <brn-collapsible-content>, with their classes",
+			"to": "brnCollapsiblePanel, <brn-collapsible-panel>, with their classes",
+			"by": "script",
+			"note": "As Collapsible.Panel in Base UI. Helm keeps its Content names, and the generated ids and the CSS variables keep theirs.",
+			"step": "Rename brnCollapsibleContent to brnCollapsiblePanel in templates and classes.",
+			"example": "brain-parts"
 		}
 	]
 }

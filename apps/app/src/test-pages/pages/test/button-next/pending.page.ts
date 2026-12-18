@@ -16,8 +16,8 @@ export const routeMeta: RouteMeta = {
 	template: `
 		<spartan-test-shell>
 			<div class="flex flex-wrap items-center gap-3">
-				<button id="save" hlmBtn [pending]="pending" (click)="saves = saves + 1; pending = true">Save</button>
-				<button id="done" hlmBtn variant="outline" (click)="pending = false">Done</button>
+				<button id="save" hlmButton [pending]="pending" (click)="saves = saves + 1; pending = true">Save</button>
+				<button id="done" hlmButton variant="outline" (click)="pending = false">Done</button>
 			</div>
 			<p id="saves">Saves: {{ saves }}</p>
 		</spartan-test-shell>

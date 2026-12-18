@@ -17,7 +17,7 @@ export class BrnMenuGroupLabel {
 
 	private readonly _generatedId = inject(BrnPopoverIds).next('menu-group-label');
 	public readonly group = brnRequiredGroup();
-	public readonly labelId = computed(() => this.id() ?? this._generatedId);
+	public readonly labelId = computed(() => this.id() || this._generatedId);
 }
 
 function brnRequiredGroup(): BrnMenuGroup {

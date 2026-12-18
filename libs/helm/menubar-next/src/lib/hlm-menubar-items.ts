@@ -16,7 +16,11 @@ export type HlmMenubarItemVariant = 'default' | 'destructive';
 	selector: '[hlmMenubarItem],hlm-menubar-item',
 	exportAs: 'hlmMenubarItem',
 	hostDirectives: [
-		{ directive: BrnMenuItem, inputs: ['disabled', 'closeOnClick', 'label', 'aria-describedby', 'aria-keyshortcuts'] },
+		{
+			directive: BrnMenuItem,
+			inputs: ['disabled', 'focusableWhenDisabled', 'closeOnClick', 'label', 'aria-describedby', 'aria-keyshortcuts'],
+			outputs: ['activateDetails'],
+		},
 	],
 	host: {
 		'data-slot': 'menubar-item',
@@ -43,7 +47,7 @@ export class HlmMenubarItem {
 		{
 			directive: BrnMenuCheckboxItem,
 			inputs: ['checked', 'defaultChecked'],
-			outputs: ['checkedChange'],
+			outputs: ['checkedChange', 'checkedChangeDetails'],
 		},
 	],
 	host: {
@@ -86,7 +90,11 @@ export class HlmMenubarCheckboxItemIndicator {
 	selector: '[hlmMenubarRadioGroup],hlm-menubar-radio-group',
 	exportAs: 'hlmMenubarRadioGroup',
 	hostDirectives: [
-		{ directive: BrnMenuRadioGroup, inputs: ['value', 'defaultValue', 'disabled'], outputs: ['valueChange'] },
+		{
+			directive: BrnMenuRadioGroup,
+			inputs: ['value', 'defaultValue', 'disabled'],
+			outputs: ['valueChange', 'valueChangeDetails'],
+		},
 	],
 	host: { 'data-slot': 'menubar-radio-group' },
 })

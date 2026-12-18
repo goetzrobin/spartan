@@ -9,7 +9,7 @@ import { HlmInput } from '@spartan-ng/helm/input';
 import { HlmLabel } from '@spartan-ng/helm/label';
 import { HlmTabsImports } from '@spartan-ng/helm/tabs-next';
 import type { StoryArgs } from '../../../../app/shared/test/story-args';
-import { applyTestArgs, oneOf } from '../../../../app/shared/test/test-args';
+import { applyTestArgs, booleanArg } from '../../../../app/shared/test/test-args';
 import { SpartanTestShell } from '../../../../app/shared/test/test-shell';
 import { Args } from './tabs-next.cases';
 
@@ -25,24 +25,24 @@ export const routeMeta: RouteMeta = {
 		<spartan-test-shell>
 			<hlm-tabs defaultValue="overview" class="mx-auto block max-w-3xl">
 				<hlm-tabs-list variant="line" aria-label="tabs with an indicator">
-					<button hlmTabsTrigger="overview">Overview</button>
-					<button hlmTabsTrigger="projects">Projects and teams</button>
-					<button hlmTabsTrigger="account">Account</button>
+					<button hlmTabsTrigger value="overview">Overview</button>
+					<button hlmTabsTrigger value="projects">Projects and teams</button>
+					<button hlmTabsTrigger value="account">Account</button>
 					<hlm-tabs-indicator />
 				</hlm-tabs-list>
-				<div hlmTabsContent="overview">Overview content</div>
-				<div hlmTabsContent="projects">Projects content</div>
-				<div hlmTabsContent="account">Account content</div>
+				<div hlmTabsContent value="overview">Overview content</div>
+				<div hlmTabsContent value="projects">Projects content</div>
+				<div hlmTabsContent value="account">Account content</div>
 			</hlm-tabs>
 		</spartan-test-shell>
 	`,
 })
 export default class TabsNextIndicatorTestPage {
-	public activationMode: StoryArgs<Args>['activationMode'] = 'manual';
+	public activateOnFocus: StoryArgs<Args>['activateOnFocus'] = false;
 
 	constructor() {
 		applyTestArgs<TabsNextIndicatorTestPage>(this, {
-			activationMode: oneOf('automatic', 'manual'),
+			activateOnFocus: booleanArg,
 		});
 	}
 }

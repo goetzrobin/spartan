@@ -15,9 +15,9 @@ import {
 	type SimpleChanges,
 	untracked,
 } from '@angular/core';
-import { BrnIds, brnProgram } from '@spartan-ng/brain/core';
+import { BrnIds, brnOptional, brnOptionalBoolean, brnProgram, type BrnUnset } from '@spartan-ng/brain/core';
 import { BrnButtonAnnouncer } from './brn-button-announcer';
-import { brnApplyAction, brnDispatchClick, brnIsLink, brnPointerTypeOf } from './brn-button-dom';
+import { brnApplyAction, brnDispatchClick, brnIsLink } from './brn-button-dom';
 import { brnActiveSources } from './brn-button-sources';
 import {
 	brnButtonBlocked,
@@ -50,11 +50,10 @@ import { brnButtonHost, brnButtonMarks, brnButtonNativeByDefault, type BrnButton
 const ID_PREFIX = 'brn-button-';
 const ARIA_DISABLED_KINDS: readonly BrnButtonSourceKind[] = ['announced', 'announced-and-styled'];
 const DISABLED_KINDS: readonly BrnButtonSourceKind[] = ['disabled'];
-const MAIN_POINTER_BUTTON = 0;
 const INVALID_TAB_INDEX = 0;
 
-function tabIndexAttribute(value: unknown): number | null {
-	return value === null || value === undefined || value === '' ? null : numberAttribute(value, INVALID_TAB_INDEX);
+function tabIndexAttribute(value: unknown): number | undefined {
+	return value === null || value === undefined || value === '' ? undefined : numberAttribute(value, INVALID_TAB_INDEX);
 }
 
 @Directive({
@@ -69,13 +68,7 @@ function tabIndexAttribute(value: unknown): number | null {
 		'[attr.aria-disabled]': '_marks().ariaDisabled',
 		'[attr.data-disabled]': '_marks().dataDisabled',
 		'[attr.data-pending]': '_marks().pending',
-		'[attr.data-hover]': '_marks().hover',
-		'[attr.data-press]': '_marks().press',
 		'[attr.data-focus-visible]': '_marks().focusVisible',
-		'(pointerenter)': '_pointerEntered($event)',
-		'(pointerleave)': '_send({ type: "pointer-left" })',
-		'(pointerup)': '_pointerReleased($event)',
-		'(pointercancel)': '_pointerReleased($event)',
 		'(focus)': '_focused($event)',
 		'(blur)': '_send({ type: "blurred" })',
 		'(keydown)': '_keyDown($event)',
@@ -90,7 +83,7 @@ export class BrnButton implements OnChanges, AfterViewChecked {
 	private readonly _announcer = inject(BrnButtonAnnouncer);
 	private readonly _program = brnProgram<BrnButtonState, BrnButtonEvent, BrnButtonCommand, BrnButtonDecision>({
 		initial: { ...BRN_BUTTON_INITIAL_STATE, href: brnIsLink(this._element) },
-		update: (state, event) => nextBrnButtonState(state, event, untracked(this._context)),
+		update: nextBrnButtonState,
 		run: () => {
 			this._announcer.announceName(untracked(this.buttonId));
 		},
@@ -98,18 +91,23 @@ export class BrnButton implements OnChanges, AfterViewChecked {
 
 	public readonly disabled = input<boolean, unknown>(false, { transform: booleanAttribute });
 	public readonly focusableWhenDisabled = input<boolean, unknown>(false, { transform: booleanAttribute });
-	public readonly nativeButton = input<boolean, unknown>(brnButtonNativeByDefault(this._tagName), {
-		transform: booleanAttribute,
-	});
+	public readonly nativeButton = input<boolean | undefined, unknown>(undefined, { transform: brnOptionalBoolean });
 	public readonly pending = input<boolean, unknown>(false, { transform: booleanAttribute });
 	public readonly type = input<BrnButtonType>('button');
-	public readonly tabIndex = input<number | null, unknown>(null, { alias: 'tabindex', transform: tabIndexAttribute });
-	public readonly id = input<string | null>(null);
+	public readonly tabIndex = input<number | undefined, unknown>(undefined, {
+		alias: 'tabindex',
+		transform: tabIndexAttribute,
+	});
+	public readonly id = input<string | undefined, BrnUnset<string>>(undefined, { transform: brnOptional });
 
 	public readonly state = this._program.state;
 	public readonly buttonId = computed(() => this.id() ?? this._initialId ?? this._generatedId);
 	public readonly host = computed(() =>
-		brnButtonHost(this._tagName, this.nativeButton(), brnButtonHasHref(this.state())),
+		brnButtonHost(
+			this._tagName,
+			this.nativeButton() ?? brnButtonNativeByDefault(this._tagName),
+			brnButtonHasHref(this.state()),
+		),
 	);
 	public readonly isPending = computed(() => brnButtonPending(this.state()));
 	public readonly availability = computed(() => this._context().availability);
@@ -120,7 +118,7 @@ export class BrnButton implements OnChanges, AfterViewChecked {
 		brnButtonMarks(this.state(), this._context(), {
 			host: this.host(),
 			type: this.type(),
-			tabIndex: this.tabIndex(),
+			tabIndex: this.tabIndex() ?? null,
 		}),
 	);
 
@@ -153,7 +151,7 @@ export class BrnButton implements OnChanges, AfterViewChecked {
 				this._element,
 				'pointerdown',
 				(event: PointerEvent) => {
-					this._pointerPressed(event);
+					brnApplyAction(brnButtonPointerDown(this._blocked()), event);
 				},
 				capture,
 			),
@@ -192,14 +190,6 @@ export class BrnButton implements OnChanges, AfterViewChecked {
 		this._program.send(event);
 	}
 
-	protected _pointerEntered(event: PointerEvent): void {
-		this._send({ type: 'pointer-entered', pointerType: brnPointerTypeOf(event) });
-	}
-
-	protected _pointerReleased(event: PointerEvent): void {
-		this._send({ type: 'pointer-released', pointerType: brnPointerTypeOf(event) });
-	}
-
 	protected _focused(event: FocusEvent): void {
 		this._send({ type: 'focused', visible: event.target instanceof Element && event.target.matches(':focus-visible') });
 	}
@@ -216,11 +206,6 @@ export class BrnButton implements OnChanges, AfterViewChecked {
 		const host = this._keyHost();
 		if (host.blocked !== capturing) return;
 		if (brnApplyAction(decide(host, this._keyOf(event)), event)) brnDispatchClick(this._element, event);
-	}
-
-	private _pointerPressed(event: PointerEvent): void {
-		brnApplyAction(brnButtonPointerDown(this._blocked()), event);
-		if (event.button === MAIN_POINTER_BUTTON) this._send({ type: 'pointer-pressed' });
 	}
 
 	private _blocked(): boolean {

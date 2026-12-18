@@ -10,7 +10,7 @@ import { BrnTooltipImports } from '../index';
 		<div id="tooltip-host-two" data-testid="two"></div>
 		<span brnTooltip>
 			<button brnTooltipTrigger delay="0" data-testid="trigger">Save</button>
-			<span brnTooltipContent *brnTooltipPortal="let tip; container: container()" data-testid="content">
+			<span brnTooltipPopup *brnTooltipPortal="let tip; container: container()" data-testid="content">
 				Save the file
 			</span>
 		</span>

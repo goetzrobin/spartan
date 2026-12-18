@@ -1,15 +1,9 @@
-import type { BrnPointerType } from '@spartan-ng/brain/core';
 import type { BrnButtonKeyAction } from './model/brn-button-keys';
 
 const REGION_MARKER = 'data-brn-button-announcer';
 const REGION_STYLE =
 	'position: fixed; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;';
 const LABEL_SEPARATOR = /\s+/;
-const POINTER_TYPES: Readonly<Record<string, BrnPointerType>> = { touch: 'touch', pen: 'pen' };
-
-export function brnPointerTypeOf(event: PointerEvent): BrnPointerType {
-	return POINTER_TYPES[event.pointerType] ?? 'mouse';
-}
 
 export function brnIsLink(element: HTMLElement): boolean {
 	return element instanceof HTMLAnchorElement && element.hasAttribute('href');

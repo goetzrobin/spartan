@@ -15,10 +15,12 @@ import {
 import { BrnPopoverPortal, injectBrnPopover, provideBrnPopoverPositionerClass } from '@spartan-ng/brain/popover-next';
 import { classes, hlm } from '@spartan-ng/helm/utils';
 import type { ClassValue } from 'cn';
+import { provideHlmNavigationMenuConfigLayer } from './hlm-navigation-menu.token';
 
 @Directive({
 	selector: '[hlmNavigationMenu],hlm-navigation-menu',
 	exportAs: 'hlmNavigationMenu',
+	providers: [provideHlmNavigationMenuConfigLayer()],
 	hostDirectives: [
 		{
 			directive: BrnNavigationMenu,
@@ -29,7 +31,7 @@ import type { ClassValue } from 'cn';
 	host: { 'data-slot': 'navigation-menu' },
 })
 export class HlmNavigationMenu {
-	public readonly menu = injectBrnPopover({ sideOffset: () => 6, align: () => 'start' }, { name: 'HlmNavigationMenu' });
+	public readonly menu = injectBrnPopover();
 
 	constructor() {
 		classes(
@@ -121,7 +123,13 @@ export class HlmNavigationMenuContent {
 	selector: '[hlmNavigationMenuPortal]',
 	exportAs: 'hlmNavigationMenuPortal',
 	hostDirectives: [
-		{ directive: BrnPopoverPortal, inputs: ['brnPopoverPortalContext: hlmNavigationMenuPortalContext'] },
+		{
+			directive: BrnPopoverPortal,
+			inputs: [
+				'brnPopoverPortalContext: hlmNavigationMenuPortalContext',
+				'brnPopoverPortalContainer: hlmNavigationMenuPortalContainer',
+			],
+		},
 	],
 })
 export class HlmNavigationMenuPortal {}
@@ -157,7 +165,7 @@ export class HlmNavigationMenuPopup {
 @Directive({
 	selector: '[hlmNavigationMenuLink]',
 	exportAs: 'hlmNavigationMenuLink',
-	hostDirectives: [{ directive: BrnNavigationMenuLink, inputs: ['active', 'closeOnClick'] }],
+	hostDirectives: [{ directive: BrnNavigationMenuLink, inputs: ['active', 'closeOnClick', 'disabled'] }],
 	host: { 'data-slot': 'navigation-menu-link' },
 })
 export class HlmNavigationMenuLink {

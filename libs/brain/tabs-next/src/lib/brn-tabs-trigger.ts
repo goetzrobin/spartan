@@ -11,7 +11,7 @@ import {
 	type SimpleChanges,
 } from '@angular/core';
 import { BrnCompositeItem } from '@spartan-ng/brain/composite-next';
-import { BrnIds } from '@spartan-ng/brain/core';
+import { BrnIds, brnOptional } from '@spartan-ng/brain/core';
 import { brnTabsDropNativeDisabled, brnTabsNativeButton, brnTabsNativeClickKeys } from './brn-tabs-dom';
 import { brnTabsListParent, brnTabsParent, type BrnTabsTabRef } from './brn-tabs-token';
 import { brnTabsPanelIdOfTab, brnTabsTabSelected } from './model/brn-tabs-derived';
@@ -33,7 +33,6 @@ const SPACE = ' ';
 		'[attr.aria-disabled]': 'disabled() ? "true" : null',
 		'[attr.data-disabled]': 'disabled() ? "" : null',
 		'[attr.data-active]': 'selected() ? "" : null',
-		'[attr.data-state]': 'selected() ? "active" : "inactive"',
 		'[attr.data-orientation]': '_orientation()',
 		'[attr.data-activation-direction]': '_direction()',
 		'(click)': '_clicked($event)',
@@ -51,9 +50,9 @@ export class BrnTabsTrigger<T = unknown> implements BrnTabsTabRef, OnChanges, On
 	public readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 	protected readonly _native = brnTabsNativeButton(this.element);
 
-	public readonly value = input.required<T>({ alias: 'brnTabsTrigger' });
+	public readonly value = input.required<T>();
 	public readonly disabled = input<boolean, unknown>(false, { transform: booleanAttribute });
-	public readonly id = input<string | null>(null);
+	public readonly id = input<string | undefined, string | null | undefined>(undefined, { transform: brnOptional });
 
 	public readonly tabId = computed(() => this.id() ?? this._generatedId);
 	public readonly selected = computed(() => brnTabsTabSelected(this._root.machine(), this));

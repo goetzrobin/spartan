@@ -143,15 +143,15 @@ A family (`it.each`) is one line.
 2. `cb-26` **should not change its state when clicked** (browser; covered)
    base-ui. `indeterminate` is an input the application owns: a click proposes the other checked value and the mixed mark stays until the input changes. 1.x cleared it on a click: migration `checkbox-1x:indeterminate-stays`.
 3. `cb-27` **should not have the aria attribute when `indeterminate` is not set** (browser; covered)
-   base-ui. `data-indeterminate` replaces `data-checked` / `data-unchecked`; `data-state="indeterminate"` is kept from 1.x.
+   base-ui. `data-indeterminate` replaces `data-checked` / `data-unchecked`; the 1.x `data-state` is gone (migration `checkbox-1x:data-state`).
 4. `cb-28` **should not be overridden by `checked` prop** (browser; covered)
-   base-ui. `data-indeterminate` replaces `data-checked` / `data-unchecked`; `data-state="indeterminate"` is kept from 1.x.
+   base-ui. `data-indeterminate` replaces `data-checked` / `data-unchecked`; the 1.x `data-state` is gone (migration `checkbox-1x:data-state`).
 5. `cb-29` **sets the native input state when indeterminate** (browser; covered)
-   base-ui. `data-indeterminate` replaces `data-checked` / `data-unchecked`; `data-state="indeterminate"` is kept from 1.x.
+   base-ui. `data-indeterminate` replaces `data-checked` / `data-unchecked`; the 1.x `data-state` is gone (migration `checkbox-1x:data-state`).
 6. `cb-30` **keeps the native input state when checked changes while indeterminate remains** (browser; covered)
-   base-ui. `data-indeterminate` replaces `data-checked` / `data-unchecked`; `data-state="indeterminate"` is kept from 1.x.
+   base-ui. `data-indeterminate` replaces `data-checked` / `data-unchecked`; the 1.x `data-state` is gone (migration `checkbox-1x:data-state`).
 7. `cb-31` **sets indeterminate style hooks on the root and indicator** (browser; covered)
-   base-ui. `data-indeterminate` replaces `data-checked` / `data-unchecked`; `data-state="indeterminate"` is kept from 1.x.
+   base-ui. `data-indeterminate` replaces `data-checked` / `data-unchecked`; the 1.x `data-state` is gone (migration `checkbox-1x:data-state`).
 8. `cb-32` **sets grouped parent aria when manually indeterminate** (browser; covered)
    base-ui.
 9. `cb-33` **sets grouped parent native input state when manually indeterminate** (browser; covered)
@@ -305,15 +305,15 @@ The indicator is `[brnCheckboxIndicator]`, mounted by `*brnCheckboxIndicatorPres
 2. `cb-98` **throws a descriptive error when rendered outside Checkbox.Root** (browser; covered)
    indicator. `brnCheckboxIndicator` and `*brnCheckboxIndicatorPresence` both throw "BrnCheckbox is missing".
 3. `cb-99` **should not render indicator by default** (browser; covered)
-   indicator. The indicator is `[brnCheckboxIndicator]`; `*brnCheckboxIndicatorPresence` mounts it while the checkbox is ticked or mixed, and `keepMounted` on the presence keeps it in the DOM.
+   indicator. The indicator is `[brnCheckboxIndicator]`; `*brnCheckboxIndicatorPresence` mounts it while the checkbox is ticked or mixed, and `brnCheckboxIndicatorPresenceKeepMounted` on the presence keeps it in the DOM.
 4. `cb-100` **should render indicator when checked** (browser; covered)
-   indicator. The indicator is `[brnCheckboxIndicator]`; `*brnCheckboxIndicatorPresence` mounts it while the checkbox is ticked or mixed, and `keepMounted` on the presence keeps it in the DOM.
+   indicator. The indicator is `[brnCheckboxIndicator]`; `*brnCheckboxIndicatorPresence` mounts it while the checkbox is ticked or mixed, and `brnCheckboxIndicatorPresenceKeepMounted` on the presence keeps it in the DOM.
 5. `cb-101` **should keep indicator mounted when unchecked** (browser; covered)
-   indicator. The indicator is `[brnCheckboxIndicator]`; `*brnCheckboxIndicatorPresence` mounts it while the checkbox is ticked or mixed, and `keepMounted` on the presence keeps it in the DOM.
+   indicator. The indicator is `[brnCheckboxIndicator]`; `*brnCheckboxIndicatorPresence` mounts it while the checkbox is ticked or mixed, and `brnCheckboxIndicatorPresenceKeepMounted` on the presence keeps it in the DOM.
 6. `cb-102` **should keep indicator mounted when checked** (browser; covered)
-   indicator. The indicator is `[brnCheckboxIndicator]`; `*brnCheckboxIndicatorPresence` mounts it while the checkbox is ticked or mixed, and `keepMounted` on the presence keeps it in the DOM.
+   indicator. The indicator is `[brnCheckboxIndicator]`; `*brnCheckboxIndicatorPresence` mounts it while the checkbox is ticked or mixed, and `brnCheckboxIndicatorPresenceKeepMounted` on the presence keeps it in the DOM.
 7. `cb-103` **should keep indicator mounted when indeterminate** (browser; covered)
-   indicator. The indicator is `[brnCheckboxIndicator]`; `*brnCheckboxIndicatorPresence` mounts it while the checkbox is ticked or mixed, and `keepMounted` on the presence keeps it in the DOM.
+   indicator. The indicator is `[brnCheckboxIndicator]`; `*brnCheckboxIndicatorPresence` mounts it while the checkbox is ticked or mixed, and `brnCheckboxIndicatorPresenceKeepMounted` on the presence keeps it in the DOM.
 8. `cb-104` **should remove the indicator when there is no exit animation defined** (browser; covered)
    indicator. `data-starting-style` for one frame after it shows, `data-ending-style` until its animations end.
 9. `cb-105` **should remove the indicator when the animation finishes** (browser; covered)
@@ -548,7 +548,7 @@ The parent checkbox is a `brn-checkbox parent` inside a group with `allValues`. 
 ## checkbox-component.test.ts
 
 1. `ngcb-1` **renders with correct initial ARIA attributes** (browser; covered)
-   ngp.
+   ngp. An enabled checkbox has no `aria-disabled`, where ng-primitives writes `aria-disabled="false"` (difference 9 below).
 2. `ngcb-2` **is focusable via Tab** (browser; covered)
    ngp.
 3. `ngcb-3` **toggles aria-checked on click** (browser; covered)
@@ -775,6 +775,9 @@ is not Base UI's, or where a Base UI choice changes what 1.x did.
    `BrnFormControl` for its id, label, focus, touched and hidden input, and that control is told its value is
    held by a governor (`BRN_FORM_CONTROL_GOVERNOR` in form-control-next). Do not bind `ngModel` or `formControl` to a
    checkbox inside a group; bind the group.
+9. **An enabled checkbox has no `aria-disabled`** (one assertion of `ngcb-1`). Base UI writes `aria-disabled` only
+   while the control is disabled; ng-primitives also writes `aria-disabled="false"`. Base UI wins, and our radio
+   does the same. Affected: CSS or tests that read `aria-disabled="false"`. 1.x did not write the attribute.
 
 ## 1.x
 

@@ -5,7 +5,7 @@ import { Component } from '@angular/core';
 import { type BrnSeparator } from '@spartan-ng/brain/separator-next';
 import { HlmSeparator } from '@spartan-ng/helm/separator-next';
 import type { StoryArgs } from '../../../../app/shared/test/story-args';
-import { applyTestArgs, booleanArg, oneOf } from '../../../../app/shared/test/test-args';
+import { applyTestArgs, booleanArg, oneOf, optional } from '../../../../app/shared/test/test-args';
 import { SpartanTestShell } from '../../../../app/shared/test/test-shell';
 
 export const routeMeta: RouteMeta = {
@@ -34,7 +34,7 @@ export default class SeparatorNextSemanticTestPage {
 
 	constructor() {
 		applyTestArgs<SeparatorNextSemanticTestPage>(this, {
-			orientation: oneOf('horizontal', 'vertical'),
+			orientation: optional(oneOf('horizontal', 'vertical')),
 			decorative: booleanArg,
 		});
 	}

@@ -13,20 +13,20 @@ import { find, focus, get, mount, press, settle, tabs } from './brn-tabs-testing
 	template: `
 		<div brnTabs defaultValue="outer-1">
 			<div brnTabsList data-testid="outer-list">
-				<button brnTabsTrigger="outer-1">Outer 1</button>
-				<button brnTabsTrigger="outer-2">Outer 2</button>
+				<button brnTabsTrigger value="outer-1">Outer 1</button>
+				<button brnTabsTrigger value="outer-2">Outer 2</button>
 			</div>
-			<div *brnTabsPresence="'outer-1'" brnTabsContent data-testid="outer-panel-1">
+			<div *brnTabsPresence="'outer-1'" brnTabsPanel data-testid="outer-panel-1">
 				<div brnTabs defaultValue="inner-1">
 					<div brnTabsList data-testid="inner-list">
-						<button brnTabsTrigger="inner-1">Inner 1</button>
-						<button brnTabsTrigger="inner-2">Inner 2</button>
+						<button brnTabsTrigger value="inner-1">Inner 1</button>
+						<button brnTabsTrigger value="inner-2">Inner 2</button>
 					</div>
-					<div *brnTabsPresence="'inner-1'" brnTabsContent data-testid="inner-panel-1">Inner panel 1</div>
-					<div *brnTabsPresence="'inner-2'" brnTabsContent data-testid="inner-panel-2">Inner panel 2</div>
+					<div *brnTabsPresence="'inner-1'" brnTabsPanel data-testid="inner-panel-1">Inner panel 1</div>
+					<div *brnTabsPresence="'inner-2'" brnTabsPanel data-testid="inner-panel-2">Inner panel 2</div>
 				</div>
 			</div>
-			<div *brnTabsPresence="'outer-2'" brnTabsContent data-testid="outer-panel-2">Outer panel 2</div>
+			<div *brnTabsPresence="'outer-2'" brnTabsPanel data-testid="outer-panel-2">Outer panel 2</div>
 		</div>
 	`,
 })
@@ -38,16 +38,16 @@ class Nested {}
 	template: `
 		<div brnPopover>
 			<button brnPopoverTrigger data-testid="trigger">Open</button>
-			<div brnPopoverContent *brnPopoverPortal data-testid="popup">
+			<div brnPopoverPopup *brnPopoverPortal data-testid="popup">
 				<div brnTabs defaultValue="overview">
 					<div brnTabsList>
-						<button brnTabsTrigger="overview" data-testid="overview">Overview</button>
-						<button brnTabsTrigger="projects" data-testid="projects">Projects</button>
-						<button brnTabsTrigger="account" data-testid="account">Account</button>
+						<button brnTabsTrigger value="overview" data-testid="overview">Overview</button>
+						<button brnTabsTrigger value="projects" data-testid="projects">Projects</button>
+						<button brnTabsTrigger value="account" data-testid="account">Account</button>
 					</div>
-					<div *brnTabsPresence="'overview'" brnTabsContent></div>
-					<div *brnTabsPresence="'projects'" brnTabsContent></div>
-					<div *brnTabsPresence="'account'" brnTabsContent></div>
+					<div *brnTabsPresence="'overview'" brnTabsPanel></div>
+					<div *brnTabsPresence="'projects'" brnTabsPanel></div>
+					<div *brnTabsPresence="'account'" brnTabsPanel></div>
 				</div>
 			</div>
 		</div>
@@ -61,16 +61,16 @@ class InPopover {}
 	template: `
 		<div brnDialog>
 			<button brnDialogTrigger data-testid="trigger">Open</button>
-			<div brnDialogContent *brnDialogPortal data-testid="popup">
+			<div brnDialogPopup *brnDialogPortal data-testid="popup">
 				<div brnTabs defaultValue="overview">
 					<div brnTabsList>
-						<button brnTabsTrigger="overview" data-testid="overview">Overview</button>
-						<button brnTabsTrigger="projects" data-testid="projects">Projects</button>
-						<button brnTabsTrigger="account" data-testid="account">Account</button>
+						<button brnTabsTrigger value="overview" data-testid="overview">Overview</button>
+						<button brnTabsTrigger value="projects" data-testid="projects">Projects</button>
+						<button brnTabsTrigger value="account" data-testid="account">Account</button>
 					</div>
-					<div *brnTabsPresence="'overview'" brnTabsContent></div>
-					<div *brnTabsPresence="'projects'" brnTabsContent></div>
-					<div *brnTabsPresence="'account'" brnTabsContent></div>
+					<div *brnTabsPresence="'overview'" brnTabsPanel></div>
+					<div *brnTabsPresence="'projects'" brnTabsPanel></div>
+					<div *brnTabsPresence="'account'" brnTabsPanel></div>
 				</div>
 			</div>
 		</div>
@@ -82,11 +82,11 @@ class InDialog {}
 	imports: [BrnTabsImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<div [brnTabs]="value()" (brnTabsChange)="changed($event)">
+		<div brnTabs [value]="value()" (valueChange)="changed($event)">
 			<div brnTabsList [activateOnFocus]="activateOnFocus()">
-				<button [brnTabsTrigger]="0">First</button>
-				<button [brnTabsTrigger]="1" disabled>Disabled</button>
-				<button [brnTabsTrigger]="2">Third</button>
+				<button brnTabsTrigger [value]="0">First</button>
+				<button brnTabsTrigger [value]="1" disabled>Disabled</button>
+				<button brnTabsTrigger [value]="2">Third</button>
 			</div>
 		</div>
 	`,
@@ -108,11 +108,11 @@ class AsyncControlled {
 	imports: [BrnTabsImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<div [brnTabs]="value()">
+		<div brnTabs [value]="value()">
 			<div brnTabsList>
-				<button [brnTabsTrigger]="0">Tab 1</button>
-				<button [brnTabsTrigger]="1">Tab 2</button>
-				<button [brnTabsTrigger]="2">Tab 3</button>
+				<button brnTabsTrigger [value]="0">Tab 1</button>
+				<button brnTabsTrigger [value]="1">Tab 2</button>
+				<button brnTabsTrigger [value]="2">Tab 3</button>
 			</div>
 		</div>
 	`,

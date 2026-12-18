@@ -9,6 +9,8 @@ import { fenceProblems } from '../../fence/fence-message.mjs';
 import {
 	BY,
 	DATA_FILE,
+	EXAMPLES_DIR,
+	EXAMPLES_OUT,
 	generate,
 	HEALTHCHECKS_DIR,
 	labelOf,
@@ -215,6 +217,86 @@ describe('migration docs: files', () => {
 
 			writeFileSync(file, written.replace("id: 'a'", "id: 'edited'"));
 			assert.equal(await run({ root, check: true }), true, 'a hand edit makes the file stale');
+		} finally {
+			rmSync(root, { recursive: true, force: true });
+		}
+	});
+
+	it('shows the files of an example, writes them for the health checks, and sees a changed one', async () => {
+		const root = workspace({ 'field-1x.json': map([row('a', 'method', 'agent', { example: 'part' })], 'field') });
+		const dir = path.join(root, EXAMPLES_DIR, 'field');
+		try {
+			assert.throws(
+				() => readPrimitives(root),
+				(error) => {
+					assert.match(error.message, /the row names the example "part", which is not there/);
+					assert.deepEqual(error.problems.flatMap(fenceProblems), []);
+					return true;
+				},
+			);
+			mkdirSync(dir, { recursive: true });
+			writeFileSync(path.join(dir, 'part.before.ts'), 'old();\n');
+			writeFileSync(path.join(dir, 'part.after.ts'), 'next();\n');
+			assert.deepEqual(readPrimitives(root)[0].rows[0].example, { before: 'old();\n', after: 'next();\n' });
+
+			await run({ root });
+			const written = JSON.parse(readFileSync(path.join(root, EXAMPLES_OUT, 'field-1x.json'), 'utf8'));
+			assert.deepEqual(written, { part: { before: 'old();\n', after: 'next();\n' } });
+			assert.equal(await run({ root, check: true }), false);
+
+			writeFileSync(path.join(dir, 'part.after.ts'), 'other();\n');
+			assert.equal(await run({ root, check: true }), true);
+		} finally {
+			rmSync(root, { recursive: true, force: true });
+		}
+	});
+
+	it('refuses half an example, an example no row names, and a JSON example without a source', () => {
+		const root = workspace({ 'field-1x.json': map([row('a', 'method', 'agent', { example: 'part' })], 'field') });
+		const source = (file) => {
+			const absolute = path.join(root, EXAMPLES_DIR, file);
+			mkdirSync(path.dirname(absolute), { recursive: true });
+			writeFileSync(absolute, 'code();\n');
+			return absolute;
+		};
+		const problems = () => {
+			try {
+				readPrimitives(root);
+				return [];
+			} catch (error) {
+				assert.deepEqual(error.problems.flatMap(fenceProblems), []);
+				return error.problems;
+			}
+		};
+		try {
+			source('field/part.before.ts');
+			source('field/part.after.ts');
+			source('field/examples.spec.ts');
+			assert.deepEqual(problems(), []);
+
+			for (const [side, other] of [
+				['before', 'after'],
+				['after', 'before'],
+			]) {
+				const half = source(`field/half.${side}.ts`);
+				assert.equal(problems().length, 1);
+				assert.match(problems()[0], new RegExp(`field/half\\.${side}\\.ts: \`half\\.${other}\\.ts\` is missing`));
+				rmSync(half);
+			}
+
+			const unnamed = ['field/stray', 'popover/stray'].flatMap((name) => [
+				source(`${name}.before.ts`),
+				source(`${name}.after.ts`),
+			]);
+			assert.equal(problems().length, 2);
+			assert.match(problems()[0], /no row of `field-1x\.json` names the example "stray"/);
+			assert.match(problems()[1], /no row of `popover-1x\.json` names the example "stray"/);
+			for (const file of unnamed) rmSync(file);
+
+			mkdirSync(path.join(root, EXAMPLES_OUT), { recursive: true });
+			writeFileSync(path.join(root, EXAMPLES_OUT, 'tabs-1x.json'), '{}');
+			assert.equal(problems().length, 1);
+			assert.match(problems()[0], /examples\/tabs-1x\.json: the generated file has no examples/);
 		} finally {
 			rmSync(root, { recursive: true, force: true });
 		}

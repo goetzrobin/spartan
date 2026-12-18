@@ -10,7 +10,7 @@ import { click, focus, get, mount, press, settle } from './brn-tabs-testing.test
 	imports: [BrnTabsImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<button [brnTabsTrigger]="value()">{{ label() }}</button>
+		<button brnTabsTrigger [value]="value()">{{ label() }}</button>
 	`,
 })
 class TestTabButton {
@@ -21,11 +21,11 @@ class TestTabButton {
 function tabsWithPanelContent(content: string): string {
 	return `<div brnTabs>
 			<div brnTabsList>
-				<button brnTabsTrigger="overview">Overview</button>
-				<button brnTabsTrigger="features">Features</button>
+				<button brnTabsTrigger value="overview">Overview</button>
+				<button brnTabsTrigger value="features">Features</button>
 			</div>
-			<div brnTabsContent="overview">${content}</div>
-			<div brnTabsContent="features">Features content</div>
+			<div brnTabsPanel value="overview">${content}</div>
+			<div brnTabsPanel value="features">Features content</div>
 		</div>`;
 }
 
@@ -47,20 +47,20 @@ describe('tabs-next: ng-primitives tabs-primitive.test.ts, nesting', () => {
 			const fixture = await mount(
 				hostOf(`<div brnTabs>
 					<div brnTabsList>
-						<button brnTabsTrigger="outer-1">Outer 1</button>
-						<button brnTabsTrigger="outer-2">Outer 2</button>
+						<button brnTabsTrigger value="outer-1">Outer 1</button>
+						<button brnTabsTrigger value="outer-2">Outer 2</button>
 					</div>
-					<div brnTabsContent="outer-1">
+					<div brnTabsPanel value="outer-1">
 						<div brnTabs>
 							<div brnTabsList>
-								<button brnTabsTrigger="inner-1">Inner 1</button>
-								<button brnTabsTrigger="inner-2">Inner 2</button>
+								<button brnTabsTrigger value="inner-1">Inner 1</button>
+								<button brnTabsTrigger value="inner-2">Inner 2</button>
 							</div>
-							<div brnTabsContent="inner-1">Inner 1 content</div>
-							<div brnTabsContent="inner-2">Inner 2 content</div>
+							<div brnTabsPanel value="inner-1">Inner 1 content</div>
+							<div brnTabsPanel value="inner-2">Inner 2 content</div>
 						</div>
 					</div>
-					<div brnTabsContent="outer-2">Outer 2 content</div>
+					<div brnTabsPanel value="outer-2">Outer 2 content</div>
 				</div>`),
 			);
 
@@ -222,11 +222,11 @@ describe('tabs-next: ng-primitives tabs-primitive.test.ts, nesting', () => {
 				hostOf(
 					tabsWithPanelContent(`<div brnTabs>
 						<div brnTabsList>
-							<button brnTabsTrigger="daily">Daily</button>
-							<button brnTabsTrigger="weekly">Weekly</button>
+							<button brnTabsTrigger value="daily">Daily</button>
+							<button brnTabsTrigger value="weekly">Weekly</button>
 						</div>
-						<div brnTabsContent="daily">Daily content</div>
-						<div brnTabsContent="weekly">Weekly content</div>
+						<div brnTabsPanel value="daily">Daily content</div>
+						<div brnTabsPanel value="weekly">Weekly content</div>
 					</div>`),
 				),
 			);
@@ -265,10 +265,10 @@ describe('tabs-next: ng-primitives tabs-primitive.test.ts, nesting', () => {
 					`<div brnTabs>
 						<div brnTabsList>
 							<brn-test-tab-button value="overview" label="Overview" />
-							<button brnTabsTrigger="features">Features</button>
+							<button brnTabsTrigger value="features">Features</button>
 						</div>
-						<div brnTabsContent="overview">Overview content</div>
-						<div brnTabsContent="features">Features content</div>
+						<div brnTabsPanel value="overview">Overview content</div>
+						<div brnTabsPanel value="features">Features content</div>
 					</div>`,
 					[TestTabButton],
 				),

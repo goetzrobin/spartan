@@ -1,5 +1,4 @@
 import {
-	booleanAttribute,
 	ChangeDetectorRef,
 	DestroyRef,
 	Directive,
@@ -12,11 +11,8 @@ import {
 	ViewContainerRef,
 } from '@angular/core';
 import type { BrnCollapsiblePresenceRef } from '@spartan-ng/brain/collapsible-next';
+import { brnOptionalBoolean } from '@spartan-ng/brain/core';
 import { injectBrnAccordion, injectBrnAccordionItem } from './brn-accordion-token';
-
-function optionalBoolean(value: unknown): boolean | null {
-	return value === undefined || value === null ? null : booleanAttribute(value);
-}
 
 @Directive({
 	selector: 'ng-template[brnAccordionPresence]',
@@ -29,9 +25,9 @@ export class BrnAccordionPresence implements BrnCollapsiblePresenceRef, OnChange
 	private readonly _viewContainer = inject(ViewContainerRef);
 	private readonly _changes = inject(ChangeDetectorRef);
 
-	public readonly keepMounted = input<boolean | null, unknown>(null, {
+	public readonly keepMounted = input<boolean | undefined, unknown>(undefined, {
 		alias: 'brnAccordionPresenceKeepMounted',
-		transform: optionalBoolean,
+		transform: brnOptionalBoolean,
 	});
 
 	constructor() {
@@ -45,7 +41,7 @@ export class BrnAccordionPresence implements BrnCollapsiblePresenceRef, OnChange
 			type: 'presence-attached',
 			item: this._item,
 			presence: this,
-			keepMounted: this.keepMounted(),
+			keepMounted: this.keepMounted() ?? null,
 		});
 	}
 
@@ -55,7 +51,7 @@ export class BrnAccordionPresence implements BrnCollapsiblePresenceRef, OnChange
 			type: 'presence-input-changed',
 			item: this._item,
 			presence: this,
-			keepMounted: this.keepMounted(),
+			keepMounted: this.keepMounted() ?? null,
 		});
 	}
 

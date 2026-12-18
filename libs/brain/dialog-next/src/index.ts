@@ -1,8 +1,8 @@
 import {
 	BrnDialog,
 	BrnDialogClose,
-	BrnDialogContent,
 	BrnDialogDescription,
+	BrnDialogPopup,
 	BrnDialogPortal,
 	BrnDialogTitle,
 	BrnDialogTrigger,
@@ -16,8 +16,8 @@ export {
 export {
 	BrnDialog,
 	BrnDialogClose,
-	BrnDialogContent,
 	BrnDialogDescription,
+	BrnDialogPopup,
 	BrnDialogPortal,
 	BrnDialogTitle,
 	BrnDialogTrigger,
@@ -26,18 +26,18 @@ export {
 } from './lib/brn-dialog';
 export {
 	BRN_DIALOG_DEFAULTS,
-	injectBrnDialogConfig,
 	provideBrnDialogConfig,
 	type BrnDialogConfig,
 	type BrnDialogRole,
+	type BrnDialogSettings,
 	type BrnDialogTriggerRemoved,
 } from './lib/brn-dialog-config';
 export {
 	BRN_DIALOG_BACKDROP_DEFAULTS,
 	BrnDialogNesting,
 	BrnDialogNestingHooks,
+	provideBrnDialogNestedBackdrop,
 	provideBrnDialogPopover,
-	provideBrnNestedBackdrop,
 	type BrnDialogBackdropOptions,
 } from './lib/brn-dialog-nesting';
 
@@ -62,9 +62,11 @@ export const BrnDialogImports = [
 	BrnDialog,
 	BrnDialogTrigger,
 	BrnDialogPortal,
-	BrnDialogContent,
+	BrnDialogPopup,
 	BrnDialogClose,
 	BrnDialogTitle,
 	BrnDialogDescription,
 	BrnDialogViewport,
 ] as const;
+
+export type { BrnPopoverChangeDetails as BrnDialogChangeDetails } from '@spartan-ng/brain/popover-next';

@@ -39,7 +39,7 @@ export const SHEET_DEFAULT_SIDE_ATTRIBUTE = 'side="top"';
 const ROOT_TAGS = ['hlm-sheet', 'brn-sheet'];
 const ROOT_ATTRIBUTES = ['brnSheet', 'hlmSheet'];
 const CONTENT_TAG = 'hlm-sheet-content';
-const CONTENT_ATTRIBUTE = 'brnSheetContent';
+const CONTENT_ATTRIBUTES = ['brnSheetPopup', 'brnSheetContent'];
 const TRIGGER_ATTRIBUTES = ['brnSheetTrigger', 'hlmSheetTrigger'];
 const SIDE = 'side';
 const SKIP_REASON =
@@ -52,7 +52,7 @@ const isRoot = (tag: TemplateTag) =>
 	tag.attributes.some((attribute) => ROOT_ATTRIBUTES.includes(attribute.name) && attribute.kind !== 'ref');
 const isContent = (tag: TemplateTag) =>
 	tag.name === CONTENT_TAG ||
-	tag.attributes.some((attribute) => attribute.name === CONTENT_ATTRIBUTE && attribute.kind === 'plain');
+	tag.attributes.some((attribute) => CONTENT_ATTRIBUTES.includes(attribute.name) && attribute.kind === 'plain');
 const sideOf = (tag: TemplateTag) =>
 	tag.attributes.find(
 		(attribute) => attribute.name === SIDE && (attribute.kind === 'plain' || attribute.kind === 'input'),
@@ -89,7 +89,7 @@ function removal(text: string, attribute: TemplateAttribute): SheetEdit {
 }
 
 function insertion(tag: TemplateTag, written: string): SheetEdit {
-	const marker = tag.attributes.find((attribute) => attribute.name === CONTENT_ATTRIBUTE);
+	const marker = tag.attributes.find((attribute) => CONTENT_ATTRIBUTES.includes(attribute.name));
 	const at = tag.name === CONTENT_TAG || marker === undefined ? tag.start + 1 + tag.name.length : marker.end;
 	return { start: at, end: at, text: ` ${written}` };
 }

@@ -21,7 +21,7 @@ const TALL_POPUP_WIDTH = 100;
 					T
 				</button>
 				<span
-					brnTooltipContent
+					brnTooltipPopup
 					*brnTooltipPortal
 					data-testid="content"
 					[style.width.px]="popupWidth"
@@ -50,7 +50,7 @@ class ArrowHost {
 			<span brnTooltip defaultOpen side="bottom" [fallbackAxisSide]="fallbackAxisSide()">
 				<button brnTooltipTrigger>trigger</button>
 				<span
-					brnTooltipContent
+					brnTooltipPopup
 					*brnTooltipPortal
 					data-testid="content"
 					[style.width.px]="popupWidth"

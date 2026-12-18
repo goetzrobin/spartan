@@ -4,7 +4,7 @@ export interface TemplateAttribute {
 	/** The name without binding syntax, for example `offsetX`. */
 	name: string;
 	kind: 'plain' | 'input' | 'output' | 'two-way' | 'star' | 'ref';
-	/** The value without its quotes, or null when the attribute has none. */
+	/** The value without its quotes, if it has quotes, or null when the attribute has no value. */
 	value: string | null;
 	/** Offsets into the scanned text. */
 	start: number;
@@ -19,8 +19,26 @@ export interface TemplateTag {
 	attributes: TemplateAttribute[];
 }
 
-const TAG = /<([A-Za-z][\w-]*)((?:\s+[^\s"'<>/=]+(?:\s*=\s*(?:"[^"]*"|'[^']*'))?)*)\s*\/?>/g;
-const ATTRIBUTE = /([^\s"'<>/=]+)(?:(\s*=\s*)("[^"]*"|'[^']*'))?/g;
+/** The elements that have no closing tag. */
+export const VOID_ELEMENTS = new Set([
+	'area',
+	'base',
+	'br',
+	'col',
+	'embed',
+	'hr',
+	'img',
+	'input',
+	'link',
+	'meta',
+	'source',
+	'track',
+	'wbr',
+]);
+
+// A value without quotes ends where it ends for Angular: at white space, a quote or one of < > / =.
+const TAG = /<([A-Za-z][\w-]*)((?:\s+[^\s"'<>/=]+(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'<>/=]+))?)*)\s*\/?>/g;
+const ATTRIBUTE = /([^\s"'<>/=]+)(?:(\s*=\s*)("[^"]*"|'[^']*'|[^\s"'<>/=]+))?/g;
 
 /**
  * Lists the opening tags in a template, or in a TypeScript file with inline templates. It reads
@@ -34,22 +52,28 @@ export function scanTemplateTags(text: string): TemplateTag[] {
 		for (const attribute of tag[2].matchAll(ATTRIBUTE)) {
 			const raw = attribute[1];
 			const start = attributesStart + attribute.index;
-			const quoted = attribute[3] ?? null;
+			const written = attribute[3] ?? null;
+			const quote = written !== null && /^["']/.test(written) ? 1 : 0;
 			const nameEnd = start + raw.length;
 			attributes.push({
 				raw,
 				name: raw.replace(/^(\[\(|\[|\(|\*|#|bind-|on-)/, '').replace(/(\)\]|\]|\))$/, ''),
 				kind: attributeKind(raw),
-				value: quoted === null ? null : quoted.slice(1, -1),
+				value: written === null ? null : written.slice(quote, written.length - quote),
 				start,
 				end: start + attribute[0].length,
 				nameEnd,
-				valueStart: quoted === null ? nameEnd : nameEnd + attribute[2].length + 1,
+				valueStart: written === null ? nameEnd : nameEnd + attribute[2].length + quote,
 			});
 		}
 		tags.push({ name: tag[1].toLowerCase(), start: tag.index, attributes });
 	}
 	return tags;
+}
+
+/** Whether an attribute can apply a directive or set one of its inputs. A template reference only has its own name. */
+export function bindsInput({ kind }: TemplateAttribute): boolean {
+	return kind === 'plain' || kind === 'input' || kind === 'two-way';
 }
 
 function attributeKind(raw: string): TemplateAttribute['kind'] {

@@ -23,6 +23,7 @@ import {
 export * from './lib/hlm-dropdown-menu';
 export * from './lib/hlm-dropdown-menu-items';
 export * from './lib/hlm-dropdown-menu-parts';
+export * from './lib/hlm-dropdown-menu.token';
 
 export const HlmDropdownMenuImports = [
 	HlmDropdownMenu,

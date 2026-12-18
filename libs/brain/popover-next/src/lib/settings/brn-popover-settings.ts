@@ -1,5 +1,5 @@
-import { InjectionToken, type Provider, inject } from '@angular/core';
-import { type BrnPx, brnPx } from '@spartan-ng/brain/core';
+import type { Provider } from '@angular/core';
+import { type BrnConfigLayer, type BrnPx, brnLayeredConfig, brnPx } from '@spartan-ng/brain/core';
 import type { BrnScrollBehavior } from '../model/brn-popover-model';
 import type {
 	BrnAlign,
@@ -12,7 +12,7 @@ import type {
 
 export type { BrnScrollBehavior } from '../model/brn-popover-model';
 
-export interface BrnPopoverSettings {
+export interface BrnPopoverConfig {
 	readonly side: BrnSideSetting;
 	readonly align: BrnAlign;
 	readonly sideOffset: BrnOffset;
@@ -26,10 +26,12 @@ export interface BrnPopoverSettings {
 	readonly scrollBehavior: BrnScrollBehavior;
 }
 
-export type BrnPopoverSetting = keyof BrnPopoverSettings;
+export type BrnPopoverSetting = keyof BrnPopoverConfig;
+
+export type BrnPopoverSettingInput<Key extends BrnPopoverSetting> = BrnPopoverConfig[Key] | undefined;
 
 export type BrnPopoverOptions = {
-	readonly [Key in BrnPopoverSetting]?: (below: BrnPopoverSettings[Key]) => BrnPopoverSettings[Key];
+	readonly [Key in BrnPopoverSetting]?: (below: BrnPopoverConfig[Key]) => BrnPopoverConfig[Key];
 };
 
 export const BRN_POPOVER_SETTINGS: readonly BrnPopoverSetting[] = [
@@ -46,7 +48,7 @@ export const BRN_POPOVER_SETTINGS: readonly BrnPopoverSetting[] = [
 	'scrollBehavior',
 ];
 
-export const BRN_POPOVER_DEFAULTS: BrnPopoverSettings = {
+export const BRN_POPOVER_DEFAULTS: BrnPopoverConfig = {
 	side: 'bottom',
 	align: 'center',
 	sideOffset: 0,
@@ -60,26 +62,25 @@ export const BRN_POPOVER_DEFAULTS: BrnPopoverSettings = {
 	scrollBehavior: 'reposition',
 };
 
-const BRN_POPOVER_CONFIG = new InjectionToken<BrnPopoverSettings>('BrnPopoverConfig', {
-	providedIn: 'root',
-	factory: () => BRN_POPOVER_DEFAULTS,
-});
+const popoverConfig = brnLayeredConfig<BrnPopoverConfig>('BrnPopoverConfig', BRN_POPOVER_DEFAULTS);
 
-export function provideBrnPopoverConfig(config: Partial<BrnPopoverSettings>): Provider {
-	return {
-		provide: BRN_POPOVER_CONFIG,
-		useFactory: () => ({
-			...(inject(BRN_POPOVER_CONFIG, { skipSelf: true, optional: true }) ?? BRN_POPOVER_DEFAULTS),
-			...config,
-		}),
-	};
+export function provideBrnPopoverConfig(config: Partial<BrnPopoverConfig>): Provider {
+	return popoverConfig.provide(config);
 }
 
-export function injectBrnPopoverConfig(): BrnPopoverSettings {
-	return inject(BRN_POPOVER_CONFIG);
+export function provideBrnPopoverConfigLayer(layer: () => BrnConfigLayer<BrnPopoverConfig>): Provider {
+	return popoverConfig.provideLayer(layer);
 }
 
-export interface BrnPopoverLayer {
+export function injectBrnPopoverOwnConfig(): Partial<BrnPopoverConfig> {
+	return popoverConfig.injectOwn();
+}
+
+export function injectBrnPopoverConfig(): BrnPopoverConfig {
+	return popoverConfig.inject();
+}
+
+export interface BrnPopoverOverride {
 	readonly options: BrnPopoverOptions;
 	readonly overridable: ReadonlySet<BrnPopoverSetting> | 'all';
 	readonly name: string;
@@ -90,22 +91,22 @@ interface BrnPopoverLock {
 	readonly by: string;
 }
 
-function lockOf(layers: readonly BrnPopoverLayer[]): BrnPopoverLock | null {
+function lockOf(overrides: readonly BrnPopoverOverride[]): BrnPopoverLock | null {
 	let lock: BrnPopoverLock | null = null;
-	for (const layer of layers) {
-		if (layer.overridable === 'all') continue;
+	for (const override of overrides) {
+		if (override.overridable === 'all') continue;
 		const previous: ReadonlySet<BrnPopoverSetting> | undefined = lock?.allowed;
-		const allows = layer.overridable;
+		const allows = override.overridable;
 		const allowed: ReadonlySet<BrnPopoverSetting> = new Set(
 			BRN_POPOVER_SETTINGS.filter((key) => allows.has(key) && (previous === undefined || previous.has(key))),
 		);
-		lock = { allowed, by: layer.name };
+		lock = { allowed, by: override.name };
 	}
 	return lock;
 }
 
-export function brnCheckLayer(layers: readonly BrnPopoverLayer[], next: BrnPopoverLayer): void {
-	const lock = lockOf(layers);
+export function brnCheckOverride(overrides: readonly BrnPopoverOverride[], next: BrnPopoverOverride): void {
+	const lock = lockOf(overrides);
 	if (lock === null) return;
 	for (const key of BRN_POPOVER_SETTINGS) {
 		if (next.options[key] !== undefined && !lock.allowed.has(key)) {
@@ -120,14 +121,14 @@ export function brnCheckLayer(layers: readonly BrnPopoverLayer[], next: BrnPopov
 
 export function brnResolveSetting<Key extends BrnPopoverSetting>(
 	key: Key,
-	config: BrnPopoverSettings,
-	layers: readonly BrnPopoverLayer[],
-	fromTemplate: BrnPopoverSettings[Key] | undefined,
-): BrnPopoverSettings[Key] {
+	config: BrnPopoverConfig,
+	overrides: readonly BrnPopoverOverride[],
+	fromTemplate: BrnPopoverConfig[Key] | undefined,
+): BrnPopoverConfig[Key] {
 	if (fromTemplate !== undefined) return fromTemplate;
 	let value = config[key];
-	for (const layer of layers) {
-		const change = layer.options[key];
+	for (const override of overrides) {
+		const change = override.options[key];
 		if (change !== undefined) value = change(value);
 	}
 	return value;

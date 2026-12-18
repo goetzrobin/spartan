@@ -49,7 +49,7 @@ export function run(state: TestState, events: readonly TestEvent[], around: BrnA
 
 function part(item: string): readonly TestEvent[] {
 	return [
-		{ type: 'item-attached', item, value: item, disabled: false, opened: false },
+		{ type: 'item-attached', item, value: item, disabled: false },
 		{ type: 'trigger-attached', item, trigger: `t${item}`, id: null, disabled: false },
 		{ type: 'presence-attached', item, presence: `r${item}`, keepMounted: null },
 		{ type: 'panel-attached', item, panel: `p${item}`, id: null, hiddenUntilFound: null },
@@ -119,23 +119,11 @@ export const columns = {
 	'defaults-input-changed/keep-mounted-ignored': {
 		event: { type: 'defaults-input-changed', hiddenUntilFound: true, keepMounted: false },
 	},
-	'item-attached': { event: { type: 'item-attached', item: 'c', value: 'c', disabled: false, opened: false } },
-	'item-attached/opened': { event: { type: 'item-attached', item: 'c', value: 'c', disabled: false, opened: true } },
-	'item-attached/opened-controlled': {
-		event: { type: 'item-attached', item: 'c', value: 'c', disabled: false, opened: true },
-		context: { controlled: true },
-	},
-	'item-attached/again': { event: { type: 'item-attached', item: 'a', value: 'a', disabled: false, opened: true } },
+	'item-attached': { event: { type: 'item-attached', item: 'c', value: 'c', disabled: false } },
+	'item-attached/again': { event: { type: 'item-attached', item: 'a', value: 'a', disabled: false } },
 	'item-input-changed': { event: { type: 'item-input-changed', item: 'a', value: 'a', disabled: true } },
 	'item-input-changed/value': { event: { type: 'item-input-changed', item: 'b', value: 'z', disabled: false } },
 	'item-input-changed/unknown': { event: { type: 'item-input-changed', item: 'z', value: 'z', disabled: true } },
-	'item-opened-input-changed': { event: { type: 'item-opened-input-changed', item: 'a', opened: true } },
-	'item-opened-input-changed/closed': { event: { type: 'item-opened-input-changed', item: 'b', opened: false } },
-	'item-opened-input-changed/controlled': {
-		event: { type: 'item-opened-input-changed', item: 'a', opened: true },
-		context: { controlled: true },
-	},
-	'item-opened-input-changed/unknown': { event: { type: 'item-opened-input-changed', item: 'z', opened: true } },
 	'item-detached': { event: { type: 'item-detached', item: 'b' } },
 	'item-detached/closed': { event: { type: 'item-detached', item: 'a' } },
 	'item-detached/unknown': { event: { type: 'item-detached', item: 'z' } },
@@ -298,13 +286,17 @@ export const columns = {
 	},
 	'panel-event/trigger-pressed-unknown': { event: { type: 'panel-event', item: 'z', event: press } },
 	'panel-event/program-toggle': {
-		event: { type: 'panel-event', item: 'b', event: { type: 'program-toggle' } },
+		event: { type: 'panel-event', item: 'b', event: { type: 'program-toggle', source: 'code' } },
 	},
 	'panel-event/trigger-toggle': {
-		event: { type: 'panel-event', item: 'b', event: { type: 'trigger-toggle', triggerDisabled: false } },
+		event: {
+			type: 'panel-event',
+			item: 'b',
+			event: { type: 'trigger-toggle', source: 'code', triggerDisabled: false },
+		},
 	},
 	'panel-event/trigger-toggle-trigger-disabled': {
-		event: { type: 'panel-event', item: 'b', event: { type: 'trigger-toggle', triggerDisabled: true } },
+		event: { type: 'panel-event', item: 'b', event: { type: 'trigger-toggle', source: 'code', triggerDisabled: true } },
 	},
 	'panel-event/change-announced-already-open': {
 		event: { type: 'panel-event', item: 'a', event: { type: 'change-announced', proposal: PROPOSAL } },
@@ -344,21 +336,27 @@ export const columns = {
 	'panel-event/content-changed': {
 		event: { type: 'panel-event', item: 'b', event: { type: 'content-changed', panel: 'pb' } },
 	},
-	'item-open-requested': { event: { type: 'item-open-requested', item: 'b', open: false } },
-	'item-open-requested/same': { event: { type: 'item-open-requested', item: 'b', open: true } },
+	'item-open-requested': { event: { type: 'item-open-requested', item: 'b', open: false, source: 'code' } },
+	'item-open-requested/same': { event: { type: 'item-open-requested', item: 'b', open: true, source: 'code' } },
 	'item-open-requested/disabled': {
-		event: { type: 'item-open-requested', item: 'b', open: false },
+		event: { type: 'item-open-requested', item: 'b', open: false, source: 'code' },
 		context: { disabled: true },
 	},
-	'item-open-requested/unknown': { event: { type: 'item-open-requested', item: 'z', open: true } },
-	'all-open-requested': { event: { type: 'all-open-requested', open: true } },
-	'all-open-requested/multiple': { event: { type: 'all-open-requested', open: true }, context: { multiple: true } },
-	'all-open-requested/close': { event: { type: 'all-open-requested', open: false } },
+	'item-open-requested/unknown': { event: { type: 'item-open-requested', item: 'z', open: true, source: 'code' } },
+	'all-open-requested': { event: { type: 'all-open-requested', open: true, source: 'code' } },
+	'all-open-requested/multiple': {
+		event: { type: 'all-open-requested', open: true, source: 'code' },
+		context: { multiple: true },
+	},
+	'all-open-requested/close': { event: { type: 'all-open-requested', open: false, source: 'code' } },
 	'all-open-requested/close-locked': {
-		event: { type: 'all-open-requested', open: false },
+		event: { type: 'all-open-requested', open: false, source: 'code' },
 		context: { collapsible: false },
 	},
-	'all-open-requested/disabled': { event: { type: 'all-open-requested', open: false }, context: { disabled: true } },
+	'all-open-requested/disabled': {
+		event: { type: 'all-open-requested', open: false, source: 'code' },
+		context: { disabled: true },
+	},
 	'value-change-cancelled': { event: { type: 'value-change-cancelled', proposal: PROPOSAL } },
 	'value-change-cancelled/stale': { event: { type: 'value-change-cancelled', proposal: STALE } },
 	'value-change-announced': { event: { type: 'value-change-announced', proposal: PROPOSAL } },

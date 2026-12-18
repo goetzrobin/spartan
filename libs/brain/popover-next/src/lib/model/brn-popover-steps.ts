@@ -7,13 +7,13 @@ import type {
 	BrnPatienceAtOpen,
 	BrnPinnedSince,
 	BrnPopoverChange,
+	BrnPopoverChangeReason,
 	BrnPopoverCommand,
 	BrnPopoverContext,
 	BrnPopoverEvent,
 	BrnPopoverModality,
 	BrnPopoverMode,
 	BrnPopoverOwner,
-	BrnPopoverReason,
 	BrnPopoverRefusal,
 	BrnPopoverState,
 	BrnPopoverStep,
@@ -191,7 +191,11 @@ export function openingCommands(
 	}
 }
 
-function finalFocus(owner: BrnPopoverOwner, reason: BrnPopoverReason, context: BrnPopoverContext): BrnPopoverCommand[] {
+function finalFocus(
+	owner: BrnPopoverOwner,
+	reason: BrnPopoverChangeReason,
+	context: BrnPopoverContext,
+): BrnPopoverCommand[] {
 	const rule = context.finalFocus;
 	switch (rule.kind) {
 		case 'none': {
@@ -223,7 +227,7 @@ function returnFocus(owner: BrnPopoverOwner, when: BrnFocusWhen): BrnPopoverComm
 function focusCommand(
 	owner: BrnPopoverOwner,
 	focus: BrnCloseFocus,
-	reason: BrnPopoverReason,
+	reason: BrnPopoverChangeReason,
 	context: BrnPopoverContext,
 ): BrnPopoverCommand[] {
 	if (focus === null) {
@@ -251,6 +255,7 @@ export function closeFrom(
 			kind: 'closing',
 			owner: state.owner,
 			openRequested: null,
+			pressed: null,
 			reason: close.reason,
 			cause: close.cause,
 			by: close.by,

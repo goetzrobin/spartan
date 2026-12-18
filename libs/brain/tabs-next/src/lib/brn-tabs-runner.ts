@@ -6,7 +6,7 @@ import {
 	isDevMode,
 	type OutputEmitterRef,
 } from '@angular/core';
-import type { BrnTimeEnded, BrnTimeExecutor } from '@spartan-ng/brain/core';
+import { brnOwnEvent, type BrnTimeEnded, type BrnTimeExecutor } from '@spartan-ng/brain/core';
 import { brnMeasureTabsIndicator, brnWatchTabsPointerEnd } from './brn-tabs-dom';
 import type { BrnTabsChangeDetails, BrnTabsDomParts, BrnTabsEffect, BrnTabsMessage } from './brn-tabs-token';
 import type { BrnTabsWait } from './model/brn-tabs-model';
@@ -49,11 +49,10 @@ function ignored(): void {
 	return undefined;
 }
 
-export const BRN_TABS_OWN_EVENT = 'brn-tabs';
 export const BRN_TABS_DEFAULT_VALUE_CHANGED =
 	'BrnTabs: the defaultValue of uncontrolled tabs changed after they were initialized. ' +
 	'The default value is read once, when the tabs are created. ' +
-	'Fix: bind `[brnTabs]` to control the selected tab.';
+	'Fix: bind `[value]` to control the selected tab.';
 
 export function brnTabsTimeEnded(ended: BrnTimeEnded<BrnTabsTimeCommand>, target: BrnTabsRunTarget): void {
 	target.send(brnTabsWaitEndEvent(ended.token, ended.outcome));
@@ -67,7 +66,7 @@ export function brnRunTabsCommand(command: BrnTabsEffect, target: BrnTabsRunTarg
 					value: command.value,
 					reason: 'none',
 					activationDirection: command.direction,
-					event: command.source ?? new Event(BRN_TABS_OWN_EVENT),
+					event: command.source ?? brnOwnEvent(),
 					cancel: () => {
 						target.send({ type: 'change-cancelled', ask: command.ask });
 					},
@@ -82,7 +81,7 @@ export function brnRunTabsCommand(command: BrnTabsEffect, target: BrnTabsRunTarg
 					value: command.value,
 					reason: command.reason,
 					activationDirection: 'none',
-					event: new Event(BRN_TABS_OWN_EVENT),
+					event: brnOwnEvent(),
 					cancel: ignored,
 				});
 			});

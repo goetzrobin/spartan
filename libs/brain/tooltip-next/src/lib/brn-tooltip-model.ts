@@ -1,7 +1,7 @@
-import type { BrnPopoverChangeDetails, BrnPopoverReason, BrnPopoverState } from '@spartan-ng/brain/popover-next';
+import type { BrnPopoverChangeDetails, BrnPopoverChangeReason, BrnPopoverState } from '@spartan-ng/brain/popover-next';
 import type { BrnTooltipOpenedVia } from './model/brn-tooltip-cursor-model';
 
-export type BrnTooltipReason = BrnPopoverReason;
+export type BrnTooltipChangeReason = BrnPopoverChangeReason;
 export type BrnTooltipInstant = 'delay' | 'focus' | 'dismiss';
 export type BrnTooltipChangeDetails = BrnPopoverChangeDetails;
 
@@ -33,13 +33,13 @@ function openInstant(state: OpenState): BrnTooltipInstant | null {
 	return owner.gesture.warm ? 'delay' : null;
 }
 
-function dismissInstant(reason: BrnTooltipReason): BrnTooltipInstant | null {
+function dismissInstant(reason: BrnTooltipChangeReason): BrnTooltipInstant | null {
 	switch (reason) {
 		case 'escape-key':
 		case 'trigger-press': {
 			return 'dismiss';
 		}
-		case 'sibling-opened':
+		case 'sibling-open':
 		case 'none': {
 			return 'delay';
 		}
