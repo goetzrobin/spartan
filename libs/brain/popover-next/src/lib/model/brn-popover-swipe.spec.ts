@@ -60,3 +60,37 @@ describe('swipe-dismiss', () => {
 		expect([waiting, closing].map(brnDecisionCloses)).toEqual([true, true]);
 	});
 });
+
+describe('swipe-open', () => {
+	const listed = (context: BrnPopoverContext): BrnPopoverContext => ({
+		...context,
+		triggerPress: new Map([[T1, 'ignored']]),
+	});
+	const swipeOpen: BrnPopoverEvent = { type: 'swipe-open', trigger: T1, input: 'touch' };
+
+	it('opens a closed popup from a registered trigger with the reason swipe', () => {
+		const step = nextBrnPopoverState(initialBrnPopoverState(false, listed(dialog)), swipeOpen, listed(dialog));
+		expect(step.request).toEqual({ open: true, reason: 'swipe', trigger: T1 });
+		expect(step.state).toMatchObject({ kind: 'open', owner: { kind: 'trigger', trigger: T1 } });
+	});
+
+	it('ignores a trigger that is not registered or is disabled', () => {
+		const unlisted = nextBrnPopoverState(initialBrnPopoverState(false, dialog), swipeOpen, dialog);
+		expect(unlisted.state.kind).toBe('closed');
+		const disabled: BrnPopoverContext = { ...listed(dialog), disabledTriggers: new Set([T1]) };
+		expect(nextBrnPopoverState(initialBrnPopoverState(false, disabled), swipeOpen, disabled).state.kind).toBe('closed');
+	});
+
+	it('only asks to open while controlled', () => {
+		const step = nextBrnPopoverState(initialBrnPopoverState(false, listed(controlled)), swipeOpen, listed(controlled));
+		expect(step.request).toEqual({ open: true, reason: 'swipe', trigger: T1 });
+		expect(step.state.kind).toBe('closed');
+	});
+
+	it('reopens a closing popup with the reason swipe', () => {
+		const closing = nextBrnPopoverState(opened(listed(dialog)), swipe, listed(dialog)).state;
+		const step = nextBrnPopoverState(closing, swipeOpen, listed(dialog));
+		expect(step.request).toEqual({ open: true, reason: 'swipe', trigger: T1 });
+		expect(step.state.kind).toBe('open');
+	});
+});

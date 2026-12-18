@@ -148,5 +148,13 @@ export type {
 	BrnPopoverSizeEvent,
 	BrnPopoverSizeOutsideEvent,
 } from './lib/model/brn-popover-size';
+export {
+	brnInitialSwipeGuard,
+	brnSwipeGuardAllowsOutsidePress,
+	nextBrnSwipeGuard,
+	type BrnPopoverSwipeGuardEvent,
+	type BrnPopoverSwipeGuardOutsideEvent,
+	type BrnPopoverSwipeGuardState,
+} from './lib/model/brn-popover-swipe-guard';
 export type { BrnOverlayOrigin } from './lib/overlay-tree/brn-overlay-registration';
 export { BrnOverlayTree } from './lib/overlay-tree/brn-overlay-tree';

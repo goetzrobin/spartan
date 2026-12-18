@@ -396,6 +396,7 @@ export const TEST_EXPLORER_MANIFEST: ExplorerManifest = {
 				{ id: 'default', name: 'Default', args: [] },
 				{ id: 'directions', name: 'Directions', args: [] },
 				{ id: 'snap-points', name: 'Snap Points', args: [] },
+				{ id: 'swipe-area', name: 'Swipe Area', args: [] },
 			],
 		},
 		{

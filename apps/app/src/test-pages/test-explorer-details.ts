@@ -548,6 +548,15 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 		},
 		args: [],
 	},
+	'drawer-next/swipe-area': {
+		description: 'An area along the bottom edge that opens the drawer when swiped up.',
+		notes: {
+			try: 'Press on the shaded strip at the bottom of the page and drag up past the middle of the drawer, then let go. Drag up only a little and let go. Press outside the open drawer.',
+			expect:
+				'The drawer follows the drag up from the bottom edge. Past the middle, or with a quick flick, it stays open and the release does not close it; a short drag slides it back down. A press outside closes it.',
+		},
+		args: [],
+	},
 	'dropdown-menu-next/checkbox-and-radio': {
 		description: 'Checkbox items keep the menu open and toggle. Radio items pick one value of their group.',
 		notes: {

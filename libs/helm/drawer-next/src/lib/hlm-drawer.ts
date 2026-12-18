@@ -1,5 +1,5 @@
 import { Directive, booleanAttribute, input } from '@angular/core';
-import { BrnDrawer, BrnDrawerTrigger } from '@spartan-ng/brain/drawer-next';
+import { BrnDrawer, BrnDrawerSwipeArea, BrnDrawerTrigger } from '@spartan-ng/brain/drawer-next';
 import { BrnPopoverPortal, provideBrnPopoverFamily } from '@spartan-ng/brain/popover-next';
 
 @Directive({
@@ -24,6 +24,14 @@ export class HlmDrawer {
 	host: { 'data-slot': 'drawer-trigger' },
 })
 export class HlmDrawerTrigger {}
+
+@Directive({
+	selector: '[hlmDrawerSwipeArea]',
+	exportAs: 'hlmDrawerSwipeArea',
+	hostDirectives: [{ directive: BrnDrawerSwipeArea, inputs: ['id', 'disabled', 'swipeDirection'] }],
+	host: { 'data-slot': 'drawer-swipe-area' },
+})
+export class HlmDrawerSwipeArea {}
 
 @Directive({
 	selector: '[hlmDrawerPortal]',

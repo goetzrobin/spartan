@@ -61,6 +61,10 @@ export function brnPressOf(context: BrnPopoverContext, trigger: BrnTriggerId): B
 	return context.triggerPress.get(trigger) ?? context.unlistedTriggerPress;
 }
 
+export function brnSwipeOpens(context: BrnPopoverContext, trigger: BrnTriggerId): boolean {
+	return context.triggerPress.has(trigger) && !context.disabledTriggers.has(trigger);
+}
+
 export function unchanged(state: BrnPopoverState): BrnPopoverStep {
 	return { state, commands: [], request: null };
 }

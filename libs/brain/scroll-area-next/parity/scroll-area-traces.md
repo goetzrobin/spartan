@@ -50,8 +50,9 @@ Where Base UI and 1.x disagree, Base UI wins. These are the places where the rew
 8. **Pointer capture is model state** (`sa-79`, `sa-86`, `sa-87`). Base UI asks the thumb's
    `hasPointerCapture` at every press and release. Here the `dragging` state carries `capture`
    (`not-requested`, `requested`, `held`, `lost`), set by the `gotpointercapture` and `lostpointercapture`
-   events of the thumb. A second pointer is ignored only while the capture is `held`, and `release-pointer`
-   is sent only then. `sa-87` stays open (see its note). `sa-79` and `sa-86` mock `setPointerCapture`, so no browser confirms the
+   events of the thumb. A second pointer is ignored only while the capture is `held`, and a release sends
+   `release-pointer` only then; a press that replaces a drag whose capture is `requested` or `lost` sends it
+   for the old pointer first. `sa-87` stays open (see its note). `sa-79` and `sa-86` mock `setPointerCapture`, so no browser confirms the
    capture; their ports dispatch the `gotpointercapture` a browser sends after a granted capture, where
    upstream mocks `hasPointerCapture`. A capture the browser confirms and then drops without
    `lostpointercapture` is not seen here (the pointer events specification always fires it).

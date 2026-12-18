@@ -10,6 +10,7 @@ import {
 	BrnDrawerTrigger,
 } from './lib/brn-drawer-parts';
 import { BrnDrawerIndent, BrnDrawerIndentBackground, BrnDrawerProvider } from './lib/brn-drawer-provider';
+import { BrnDrawerSwipeArea } from './lib/brn-drawer-swipe-area-part';
 import { BrnDrawerViewport } from './lib/brn-drawer-viewport';
 
 export {
@@ -37,6 +38,7 @@ export {
 	type BrnDrawerProviderRef,
 	type BrnDrawerVisualSource,
 } from './lib/brn-drawer-provider';
+export { BrnDrawerSwipeArea } from './lib/brn-drawer-swipe-area-part';
 export {
 	BRN_DRAWER_ROOT,
 	type BrnDrawerRootRef,
@@ -54,6 +56,8 @@ export * from './lib/model/brn-drawer-provider';
 export * from './lib/model/brn-drawer-release';
 export * from './lib/model/brn-drawer-snap-points';
 export * from './lib/model/brn-drawer-steps';
+export * from './lib/model/brn-drawer-swipe-area';
+export * from './lib/model/brn-drawer-swipe-area-derived';
 
 export const BrnDrawerImports = [
 	BrnDrawer,
@@ -69,4 +73,5 @@ export const BrnDrawerImports = [
 	BrnDrawerProvider,
 	BrnDrawerIndent,
 	BrnDrawerIndentBackground,
+	BrnDrawerSwipeArea,
 ] as const;
