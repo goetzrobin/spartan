@@ -1,0 +1,250 @@
+import type { Page } from '@playwright/test';
+import { checkA11y, expect, gotoStory, test } from '../support';
+
+const a11yRules = {
+	rules: {
+		'page-has-heading-one': { enabled: false },
+		'landmark-one-main': { enabled: false },
+		region: { enabled: false },
+	},
+};
+
+test.describe('select-next', () => {
+	test.beforeEach(async ({ page }) => {
+		await gotoStory(page, 'select-next--default');
+	});
+
+	test('opens on click below the trigger, as wide as the trigger, with the listbox roles', async ({ page }) => {
+		const trigger = page.locator('#fruit');
+		const list = page.locator('#fruit-list');
+		await expect(trigger).toHaveRole('combobox');
+		await expect(trigger).toHaveAccessibleName('Fruit');
+		await expect(trigger).toHaveAttribute('aria-haspopup', 'listbox');
+		await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+		await expect(trigger).toHaveText('Select a fruit');
+		await checkA11y(page, undefined, a11yRules);
+
+		await trigger.click();
+		await expect(list).toBeVisible();
+		await expect(list).not.toHaveAttribute('data-starting-style');
+		await expect(list).toHaveRole('listbox');
+		await expect(list).toHaveAttribute('data-side', 'bottom');
+		await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+		await expect(trigger).toHaveAttribute('aria-controls', 'fruit-list');
+		await expect(page.locator('#apple')).toHaveRole('option');
+		await expect(page.getByRole('option')).toHaveCount(5);
+		await checkA11y(page, undefined, a11yRules);
+
+		const triggerBox = await trigger.boundingBox();
+		const box = await list.boundingBox();
+		if (!triggerBox || !box) throw new Error('No box');
+		expect(Math.abs(box.x - triggerBox.x)).toBeLessThanOrEqual(1);
+		expect(Math.abs(box.width - triggerBox.width)).toBeLessThanOrEqual(1);
+		expect(Math.abs(box.y - (triggerBox.y + triggerBox.height) - 4)).toBeLessThanOrEqual(1);
+	});
+
+	test('opens with the keyboard, moves with the arrow keys and selects with Enter', async ({ page }) => {
+		const trigger = page.locator('#fruit');
+		const list = page.locator('#fruit-list');
+		await trigger.focus();
+		await page.keyboard.press('Enter');
+		await expect(list).toBeVisible();
+		await expect(page.locator('#apple')).toHaveAttribute('data-highlighted', '');
+		await expect(page.locator('#apple')).toBeFocused();
+		await page.keyboard.press('ArrowDown');
+		await expect(page.locator('#banana')).toBeFocused();
+		await page.keyboard.press('End');
+		await expect(page.locator('#pineapple')).toBeFocused();
+		await page.keyboard.press('Home');
+		await expect(page.locator('#apple')).toBeFocused();
+		await page.keyboard.press('g');
+		await expect(page.locator('#grapes')).toBeFocused();
+		await page.keyboard.press('Enter');
+		await expect(list).toBeHidden();
+		await expect(trigger).toHaveText('Grapes');
+		await expect(trigger).toBeFocused();
+		await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+
+		await page.keyboard.press('ArrowDown');
+		await expect(list).toBeVisible();
+		await expect(page.locator('#grapes')).toHaveAttribute('aria-selected', 'true');
+		await expect(page.locator('#grapes')).toBeFocused();
+	});
+
+	test('closes on Escape without changing the value and returns focus to the trigger', async ({ page }) => {
+		const trigger = page.locator('#fruit');
+		const list = page.locator('#fruit-list');
+		await trigger.click();
+		await expect(list).toBeVisible();
+		await page.keyboard.press('ArrowDown');
+		await page.keyboard.press('Escape');
+		await expect(list).toBeHidden();
+		await expect(trigger).toHaveText('Select a fruit');
+		await expect(trigger).toHaveAttribute('data-placeholder', '');
+		await expect(trigger).toBeFocused();
+	});
+
+	test('selects an item on click, shows its label in the trigger and ticks it in the list', async ({ page }) => {
+		const trigger = page.locator('#fruit');
+		const list = page.locator('#fruit-list');
+		await trigger.click();
+		await page.locator('#banana').hover();
+		await expect(page.locator('#banana')).toHaveAttribute('data-highlighted', '');
+		await page.locator('#banana').click();
+		await expect(list).toBeHidden();
+		await expect(trigger).toHaveText('Banana');
+		await expect(trigger).not.toHaveAttribute('data-placeholder');
+
+		await trigger.click();
+		await expect(list).toBeVisible();
+		await expect(page.locator('#banana')).toHaveAttribute('aria-selected', 'true');
+		await expect(page.locator('#banana [data-slot="select-item-indicator"]')).toBeVisible();
+		await expect(page.locator('#apple [data-slot="select-item-indicator"]')).toBeHidden();
+		await checkA11y(page, undefined, a11yRules);
+	});
+
+	test('a press outside closes the list', async ({ page }) => {
+		const list = page.locator('#fruit-list');
+		await page.locator('#fruit').click();
+		await expect(list).toBeVisible();
+		await page.mouse.click(10, 10);
+		await expect(list).toBeHidden();
+	});
+});
+
+test.describe('select-next parts', () => {
+	test('groups are named by their labels and divided by a separator', async ({ page }) => {
+		await gotoStory(page, 'select-next--groups');
+		await checkA11y(page, undefined, a11yRules);
+		await page.locator('#food').click();
+		await expect(page.locator('#food-list')).toBeVisible();
+		await expect(page.locator('#fruits')).toHaveRole('group');
+		await expect(page.locator('#fruits')).toHaveAttribute('aria-labelledby', 'fruits-label');
+		await expect(page.locator('#vegetables')).toHaveAttribute('aria-labelledby', 'vegetables-label');
+		await expect(page.locator('#separator')).toHaveRole('separator');
+
+		await page.locator('#food').press('Escape');
+		await page.locator('#food').focus();
+		await page.keyboard.press('ArrowDown');
+		await expect(page.locator('#apple')).toBeFocused();
+		await page.keyboard.press('ArrowDown');
+		await page.keyboard.press('ArrowDown');
+		await expect(page.locator('#carrot')).toBeFocused();
+		await page.keyboard.press('Enter');
+		await expect(page.locator('#food')).toHaveText('Carrot');
+	});
+
+	test('a disabled item is not selected by a click or by Enter', async ({ page }) => {
+		await gotoStory(page, 'select-next--disabled-item');
+		const trigger = page.locator('#fruit');
+		const list = page.locator('#fruit-list');
+		await trigger.click();
+		await expect(list).toBeVisible();
+		await expect(page.locator('#banana')).toHaveAttribute('aria-disabled', 'true');
+		await expect(page.locator('#banana')).toHaveAttribute('data-disabled', '');
+		await page.locator('#banana').click({ force: true });
+		await expect(list).toBeVisible();
+		await expect(trigger).toHaveText('Select a fruit');
+		await checkA11y(page, undefined, a11yRules);
+	});
+
+	test('a multiple select stays open, toggles each item and lists the chosen labels', async ({ page }) => {
+		await gotoStory(page, 'select-next--multiple');
+		const trigger = page.locator('#fruit');
+		const list = page.locator('#fruit-list');
+		await trigger.click();
+		await expect(list).toBeVisible();
+		await page.locator('#apple').click();
+		await page.locator('#grapes').click();
+		await expect(list).toBeVisible();
+		await expect(trigger).toHaveText('Apple, Grapes');
+		await expect(page.locator('#apple [data-slot="select-item-indicator"]')).toBeVisible();
+		await expect(page.locator('#banana [data-slot="select-item-indicator"]')).toBeHidden();
+		await checkA11y(page, undefined, a11yRules);
+		await page.locator('#apple').click();
+		await expect(trigger).toHaveText('Grapes');
+		await page.keyboard.press('Escape');
+		await expect(list).toBeHidden();
+		await expect(trigger).toHaveText('Grapes');
+	});
+
+	test('a required select in a form is invalid until an item is chosen', async ({ page }) => {
+		await gotoStory(page, 'select-next--in-form');
+		const trigger = page.locator('#form-fruit');
+		await expect(trigger).toHaveAccessibleName('Favourite fruit');
+		await expect(page.getByTestId('status')).toHaveText('INVALID');
+		await page.locator('#submit').click();
+		await expect(page.getByTestId('submitted')).toHaveText('invalid');
+		await checkA11y(page, undefined, a11yRules);
+
+		await trigger.click();
+		await page.locator('#form-banana').click();
+		await expect(page.getByTestId('status')).toHaveText('VALID');
+		await expect(page.getByTestId('value')).toHaveText('banana');
+		await page.locator('#submit').click();
+		await expect(page.getByTestId('submitted')).toHaveText('submitted banana');
+
+		await page.locator('#reset').click();
+		await expect(trigger).toHaveText('Select a fruit');
+		await expect(page.getByTestId('status')).toHaveText('INVALID');
+	});
+});
+
+async function hoverScrollDown(page: Page): Promise<void> {
+	const down = page.locator('#zone-list [data-slot="select-scroll-down-button"]');
+	const box = await down.boundingBox();
+	if (!box) throw new Error('No box for the scroll down button');
+	await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2 - 1);
+	await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 2 });
+	await page.clock.runFor(400);
+}
+
+test.describe('select-next scroll arrows', () => {
+	test.beforeEach(async ({ page }) => {
+		await page.clock.install();
+		await gotoStory(page, 'select-next--scrollable');
+		await page.locator('#zone').click();
+		await page.clock.runFor(500);
+		await expect(page.locator('#zone-list')).toBeVisible();
+	});
+
+	test.afterEach(async ({ page }) => {
+		await page.clock.resume();
+	});
+
+	test('the arrow at the bottom shows while there is more below and scrolls the list while hovered', async ({
+		page,
+	}) => {
+		const list = page.locator('#zone-list');
+		const up = list.locator('[data-slot="select-scroll-up-button"]');
+		const down = list.locator('[data-slot="select-scroll-down-button"]');
+		await expect(down).toBeVisible();
+		await expect(down).toHaveAttribute('data-visible', '');
+		await expect(up).toBeHidden();
+		const listBox = await list.boundingBox();
+		const downBox = await down.boundingBox();
+		if (!listBox || !downBox) throw new Error('No box');
+		expect(Math.abs(downBox.y + downBox.height - (listBox.y + listBox.height))).toBeLessThanOrEqual(1);
+		expect(Math.abs(downBox.width - listBox.width)).toBeLessThanOrEqual(1);
+
+		await hoverScrollDown(page);
+		expect(await list.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
+		await expect(up).toHaveAttribute('data-visible', '');
+		await expect(up).not.toHaveAttribute('hidden');
+	});
+
+	test('the arrows stay at the edges of the popup while the list scrolls', async ({ page }) => {
+		test.fail(
+			true,
+			'known: brnSelectPopup is the scroller and brain positions the arrows absolutely inside it, and shadcn makes the popup `relative`, so the arrows scroll away with the items',
+		);
+		const list = page.locator('#zone-list');
+		await hoverScrollDown(page);
+		const listBox = await list.boundingBox();
+		const upBox = await list.locator('[data-slot="select-scroll-up-button"]').boundingBox();
+		const downBox = await list.locator('[data-slot="select-scroll-down-button"]').boundingBox();
+		if (!listBox || !upBox || !downBox) throw new Error('No box');
+		expect(Math.abs(upBox.y - listBox.y)).toBeLessThanOrEqual(1);
+		expect(Math.abs(downBox.y + downBox.height - (listBox.y + listBox.height))).toBeLessThanOrEqual(1);
+	});
+});
