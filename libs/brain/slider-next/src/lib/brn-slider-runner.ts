@@ -1,5 +1,5 @@
 import type { OutputEmitterRef } from '@angular/core';
-import type { BrnFormControlChangeReason, BrnFormControlRef } from '@spartan-ng/brain/form-control-next';
+import type { BrnFormControlRef } from '@spartan-ng/brain/form-control-next';
 import type { BrnSliderChangeReason, BrnSliderCommand, BrnSliderEvent } from './model/brn-slider-model';
 import type { BrnSliderNumericValue } from './model/brn-slider-numbers';
 
@@ -57,18 +57,6 @@ function capture(element: HTMLElement | null, pointerId: number): void {
 	}
 }
 
-function controlReason(reason: BrnSliderChangeReason): BrnFormControlChangeReason {
-	switch (reason) {
-		case 'input-change':
-			return 'input-change';
-		case 'keyboard':
-			return 'keyboard';
-		case 'track-press':
-		case 'drag':
-			return 'none';
-	}
-}
-
 export function brnRunSliderCommand(command: BrnSliderCommand<Event>, context: BrnSliderRunnerContext): void {
 	switch (command.type) {
 		case 'ask-change': {
@@ -90,7 +78,7 @@ export function brnRunSliderCommand(command: BrnSliderCommand<Event>, context: B
 		}
 		case 'propose-change': {
 			const { value, cause, reason, thumbIndex, swapped } = command;
-			context.control.propose(value, controlReason(reason), cause, (taken) => {
+			context.control.propose(value, reason, cause, (taken) => {
 				context.send({ type: 'change-settled', cause, taken, value, reason, thumbIndex, swapped });
 			});
 			return;

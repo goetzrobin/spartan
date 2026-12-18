@@ -1,3 +1,6 @@
+import { By } from '@angular/platform-browser';
+import { BrnFormControl } from '@spartan-ng/brain/form-control-next';
+import { BrnSliderRoot } from '../index';
 import { renderSlider } from './brn-slider-host.test';
 import { byTestId, inputs, key, pointer, thumbInput, thumbs, x } from './brn-slider-testing.test';
 
@@ -393,6 +396,25 @@ describe('BrnSliderRoot commits (Base UI)', () => {
 			await update();
 			pointer('pointerdown', control, x(60));
 			expect(mouse(60)).toBe(true);
+		});
+
+		it('proposes each change to the form control with its reason [sld-92, sld-93, sld-95]', async () => {
+			const { fixture } = await renderSlider((h) => h.defaultValue.set(20));
+			const control = fixture.debugElement.query(By.directive(BrnSliderRoot)).injector.get(BrnFormControl);
+			const propose = vi.spyOn(control, 'propose');
+			pointer('pointerdown', byTestId('control'), x(40));
+			pointer('pointermove', document.body, x(60));
+			pointer('pointerup', document.body, x(60), { buttons: 0 });
+			key(inputs()[0] as HTMLInputElement, 'ArrowRight');
+			const slider = inputs()[0] as HTMLInputElement;
+			slider.value = '10';
+			slider.dispatchEvent(new Event('input', { bubbles: true }));
+			expect(propose.mock.calls.map(([, reason]) => reason)).toEqual([
+				'track-press',
+				'drag',
+				'keyboard',
+				'input-change',
+			]);
 		});
 
 		it('provides the change reason for input events [sld-92]', async () => {
