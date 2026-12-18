@@ -92,7 +92,7 @@ export class BrnMenuPopup implements OnDestroy {
 
 	protected onPointerLeave(event: PointerEvent): void {
 		this._menu.send({ type: 'popup-pointer-left' });
-		if (this._menu.parent !== null || event.pointerType === 'touch') return;
+		if (this._parent !== null || event.pointerType === 'touch') return;
 		this._popover.hover.popupLeft(this._popover.parts.triggerElement(this._popover.hover.owner()), event);
 	}
 
