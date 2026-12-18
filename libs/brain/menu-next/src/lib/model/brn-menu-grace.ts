@@ -11,7 +11,6 @@ export interface BrnMenuGraceStep<Item> {
 export interface BrnMenuRest<Item> {
 	readonly grace: BrnMenuGrace<Item>;
 	readonly commands: readonly BrnMenuCommand<Item>[];
-	readonly rested: Item | null;
 }
 
 export function brnMenuGraceStopped<Item>(grace: BrnMenuGrace<Item>): readonly BrnMenuCommand<Item>[] {
@@ -87,8 +86,14 @@ export function brnMenuGraceRested<Item>(
 		}
 		case 'resting': {
 			if (grace.item !== item) return null;
-			if (!hovered || item === null) return { grace: { kind: 'none' }, commands: [], rested: null };
-			return { grace: { kind: 'none' }, commands: [{ type: 'focus-item', item, scroll: 'none' }], rested: item };
+			if (!hovered || item === null) return { grace: { kind: 'none' }, commands: [] };
+			return {
+				grace: { kind: 'none' },
+				commands: [
+					{ type: 'focus-item', item, scroll: 'none' },
+					{ type: 'item-rested', item },
+				],
+			};
 		}
 	}
 }
