@@ -17,6 +17,11 @@ export interface BrnToastContent<Data> {
 
 export type BrnToastChanges<Data> = Readonly<Partial<BrnToastContent<Data>>>;
 
+export type BrnToastUpdateChanges<Data> = Readonly<Partial<Omit<BrnToastContent<Data>, 'timeout'>>>;
+
+export type BrnToastTimeoutChange =
+	{ readonly kind: 'kept' } | { readonly kind: 'set'; readonly timeout: BrnMs | null };
+
 export type BrnToastTimer =
 	| { readonly kind: 'none' }
 	| {
@@ -66,7 +71,8 @@ export type BrnToastEvent<Data> =
 	| {
 			readonly type: 'toast-updated';
 			readonly id: string;
-			readonly changes: BrnToastChanges<Data>;
+			readonly changes: BrnToastUpdateChanges<Data>;
+			readonly timeout: BrnToastTimeoutChange;
 			readonly at: BrnMs;
 	  }
 	| { readonly type: 'toast-closed'; readonly id: string | null; readonly at: BrnMs }
@@ -74,7 +80,8 @@ export type BrnToastEvent<Data> =
 			readonly type: 'promise-settled';
 			readonly id: string;
 			readonly outcome: BrnToastSettlement;
-			readonly changes: BrnToastChanges<Data>;
+			readonly changes: BrnToastUpdateChanges<Data>;
+			readonly timeout: BrnMs | null;
 			readonly at: BrnMs;
 	  }
 	| { readonly type: 'enter-finished'; readonly id: string }

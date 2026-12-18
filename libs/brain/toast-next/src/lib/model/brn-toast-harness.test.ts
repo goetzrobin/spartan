@@ -79,7 +79,14 @@ export function toastHarness(options: { timeout?: number; limit?: number } = {})
 		notified: () => box.notified,
 		send,
 		add: (id, changes = {}) => send({ type: 'toast-added', id, changes, at: at() }),
-		update: (id, changes) => send({ type: 'toast-updated', id, changes, at: at() }),
+		update: (id, { timeout, ...changes }) =>
+			send({
+				type: 'toast-updated',
+				id,
+				changes,
+				timeout: timeout === undefined ? { kind: 'kept' } : { kind: 'set', timeout },
+				at: at(),
+			}),
 		close: (id = null) => send({ type: 'toast-closed', id, at: at() }),
 		remove: (id) => send({ type: 'exit-finished', id }),
 		measure: (id, height) => send({ type: 'toast-measured', id, height: brnPx(height) }),

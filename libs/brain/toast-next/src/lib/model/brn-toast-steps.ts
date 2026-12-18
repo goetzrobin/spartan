@@ -1,6 +1,7 @@
 import type { BrnMs } from '@spartan-ng/brain/core';
 import { brnToastAdded, brnToastClosed, brnToastRemoved, brnToastUpdated } from './brn-toast-list';
 import type {
+	BrnToastChanges,
 	BrnToastContext,
 	BrnToastEntry,
 	BrnToastEvent,
@@ -8,10 +9,22 @@ import type {
 	BrnToastLiveState,
 	BrnToastState,
 	BrnToastStep,
+	BrnToastTimeoutChange,
 } from './brn-toast-model';
 import { type BrnToastDraft, brnToastFollowPause, brnToastReleased, brnToastTimersPaused } from './brn-toast-timers';
 
 type BrnToastInteraction = Pick<BrnToastLive<unknown>, 'pointer' | 'focus' | 'windowFocused'>;
+
+function timeoutOf<Data>(change: BrnToastTimeoutChange): BrnToastChanges<Data> {
+	switch (change.kind) {
+		case 'kept': {
+			return {};
+		}
+		case 'set': {
+			return { timeout: change.timeout };
+		}
+	}
+}
 
 function unchanged<Data>(state: BrnToastState<Data>): BrnToastStep<Data> {
 	return { state, commands: [] };
@@ -103,7 +116,13 @@ function live<Data>(
 		}
 		case 'toast-updated': {
 			return stepOf(
-				brnToastUpdated(draft, event.id, event.changes, { resetTimer: false, at: event.at }, context),
+				brnToastUpdated(
+					draft,
+					event.id,
+					{ ...event.changes, ...timeoutOf(event.timeout) },
+					{ cause: { kind: 'updated', timeout: event.timeout.kind }, at: event.at },
+					context,
+				),
 				state,
 			);
 		}
@@ -112,8 +131,8 @@ function live<Data>(
 				brnToastUpdated(
 					draft,
 					event.id,
-					{ ...event.changes, type: event.outcome, timeout: event.changes.timeout ?? null },
-					{ resetTimer: false, at: event.at },
+					{ ...event.changes, type: event.outcome, timeout: event.timeout },
+					{ cause: { kind: 'settled' }, at: event.at },
 					context,
 				),
 				state,

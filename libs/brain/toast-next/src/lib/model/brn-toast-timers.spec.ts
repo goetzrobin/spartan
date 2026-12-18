@@ -169,7 +169,14 @@ describe('BrnToast timer pausing', () => {
 		harness.add('p', { type: 'loading' });
 		harness.advance(10_000);
 		expect(harness.ending('p')).toBe(false);
-		harness.send({ type: 'promise-settled', id: 'p', outcome: 'error', changes: {}, at: brnMs(harness.now()) });
+		harness.send({
+			type: 'promise-settled',
+			id: 'p',
+			outcome: 'error',
+			changes: {},
+			timeout: null,
+			at: brnMs(harness.now()),
+		});
 		harness.advance(4999);
 		expect(harness.ending('p')).toBe(false);
 		harness.advance(1);
@@ -181,7 +188,14 @@ describe('BrnToast promise settlement', () => {
 	it('does not inherit a loading timeout when the settled options do not specify one', () => {
 		const harness = toastHarness({ timeout: 1000 });
 		harness.add('p', { type: 'loading', timeout: brnMs(20_000) });
-		harness.send({ type: 'promise-settled', id: 'p', outcome: 'success', changes: {}, at: brnMs(harness.now()) });
+		harness.send({
+			type: 'promise-settled',
+			id: 'p',
+			outcome: 'success',
+			changes: {},
+			timeout: null,
+			at: brnMs(harness.now()),
+		});
 		expect(harness.toast('p')?.content.timeout).toBe(null);
 		harness.advance(999);
 		expect(harness.ending('p')).toBe(false);
