@@ -89,10 +89,7 @@ export function brnMenuGraceRested<Item>(
 			if (!hovered || item === null) return { grace: { kind: 'none' }, commands: [] };
 			return {
 				grace: { kind: 'none' },
-				commands: [
-					{ type: 'focus-item', item, scroll: 'none' },
-					{ type: 'item-rested', item },
-				],
+				commands: [{ type: 'focus-item', item, scroll: 'none' }],
 			};
 		}
 	}

@@ -104,12 +104,9 @@ describe('grace outside', () => {
 });
 
 describe('grace rest', () => {
-	it('focuses the hovered item without scrolling and tells it the pointer rested on it', () => {
+	it('focuses the hovered item without scrolling', () => {
 		const step = send(after(...browsing, started, inside), { type: 'rest-elapsed', item: 'a', hovered: true });
-		expect(step.commands).toEqual([
-			{ type: 'focus-item', item: 'a', scroll: 'none' },
-			{ type: 'item-rested', item: 'a' },
-		]);
+		expect(step.commands).toEqual([{ type: 'focus-item', item: 'a', scroll: 'none' }]);
 		expect(brnMenuGraceActive(step.state)).toBe(false);
 	});
 
@@ -132,7 +129,7 @@ describe('grace rest', () => {
 		expect(brnMenuGraceRested<Item>({ kind: 'none' }, 'a', true)).toBeNull();
 	});
 
-	it('tells the item once: a second rest for the same item finds no grace and commands nothing', () => {
+	it('focuses the item once: a second rest for the same item finds no grace and commands nothing', () => {
 		const rested = after(...browsing, started, inside, { type: 'rest-elapsed', item: 'a', hovered: true });
 		const again = send(rested, { type: 'rest-elapsed', item: 'a', hovered: true });
 		expect(again.state).toBe(rested);

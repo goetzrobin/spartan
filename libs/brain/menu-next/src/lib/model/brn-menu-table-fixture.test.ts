@@ -154,9 +154,6 @@ function label(command: BrnMenuCommand<Item>): string {
 		case 'cancel-timer': {
 			return `cancel-timer(${command.timer})`;
 		}
-		case 'item-rested': {
-			return `item-rested(${command.item})`;
-		}
 		case 'items-unhighlighted': {
 			return `items-unhighlighted(${command.items.join('')})`;
 		}

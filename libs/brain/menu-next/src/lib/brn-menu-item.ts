@@ -27,7 +27,6 @@ export interface BrnMenuItemKind {
 	readonly closesByDefault: boolean;
 	readonly submenu: BrnMenuStore | null;
 	groupDisabled(): boolean;
-	rested(): void;
 	unhighlighted(): void;
 }
 
@@ -38,7 +37,6 @@ export const BRN_MENU_PLAIN_ITEM: BrnMenuItemKind = {
 	closesByDefault: true,
 	submenu: null,
 	groupDisabled: () => false,
-	rested: () => undefined,
 	unhighlighted: () => undefined,
 };
 
@@ -119,9 +117,6 @@ export class BrnMenuItem implements OnDestroy {
 		focusability: () => this._focusability(),
 		label: () => this.label() ?? spokenText(this.element),
 		submenu: () => this._kind.submenu,
-		rested: () => {
-			this._kind.rested();
-		},
 		unhighlighted: () => {
 			this._kind.unhighlighted();
 		},

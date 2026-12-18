@@ -360,7 +360,7 @@ const table: { readonly [R in Row]: { readonly [C in Column]: string } } = {
 		'pointer-moved/outside': 'browsing/none items=abc hl=c dir=ltr | cancel-timer(grace-rest)',
 		'popup-pointer-left': 'browsing/none items=abc hl=c dir=ltr | cancel-timer(grace-rest)',
 		'popup-unmounted': 'browsing/none items=abc hl=c dir=ltr | cancel-timer(grace-rest)',
-		'rest-elapsed': 'browsing/none items=abc hl=c dir=ltr | focus-item(a,none), item-rested(a)',
+		'rest-elapsed': 'browsing/none items=abc hl=c dir=ltr | focus-item(a,none)',
 		'rest-elapsed/not-hovered': 'browsing/none items=abc hl=c dir=ltr | ',
 		'rest-elapsed/other-item': 'browsing/resting items=abc hl=c dir=ltr | ',
 		closed: 'idle items=abc hl=c dir=ltr | cancel-timer(grace-rest)',

@@ -22,6 +22,7 @@ import {
 	type BrnMenuState,
 	brnInitialMenuState,
 	brnMenuDirection,
+	brnMenuGraceActive,
 	brnMenuHighlighted,
 	brnMenuIsTyping,
 	brnMenuItems,
@@ -38,7 +39,6 @@ export interface BrnMenuItemRef {
 	focusability(): BrnMenuItemFocusability;
 	label(): string | null;
 	submenu(): BrnMenuStore | null;
-	rested(): void;
 	unhighlighted(): void;
 }
 
@@ -95,6 +95,7 @@ export class BrnMenuStore {
 
 	public readonly highlighted = computed(() => brnMenuHighlighted(this._program.state()));
 	public readonly direction = computed<BrnTextDirection>(() => brnMenuDirection(this._program.state()));
+	public readonly graceActive = computed(() => brnMenuGraceActive(this._program.state()));
 
 	constructor() {
 		this.popover.behavior.use({

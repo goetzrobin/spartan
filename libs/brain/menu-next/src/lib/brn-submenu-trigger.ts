@@ -16,6 +16,7 @@ import {
 	BrnPopoverIds,
 	BrnPopoverTriggerCell,
 	type BrnPressAction,
+	type BrnTriggerId,
 	type BrnTriggerPress,
 	brnDecisionOpens,
 	brnMilliseconds,
@@ -30,7 +31,7 @@ import {
 	BrnMenuItem,
 	type BrnMenuItemKind,
 } from './brn-menu-item';
-import { BRN_MENU_PARENT, BrnMenuStore } from './brn-menu-store';
+import { BRN_MENU_PARENT, BRN_SAFE_POLYGON_REST_MS, BrnMenuStore } from './brn-menu-store';
 import { brnMenuKeyAction } from './model/brn-menu-navigation';
 
 function parentMenu(): BrnMenuStore {
@@ -51,9 +52,6 @@ function submenuTriggerKind(): BrnMenuItemKind {
 		...BRN_MENU_PLAIN_ITEM,
 		closesByDefault: false,
 		submenu: inject(BrnMenuStore),
-		rested: () => {
-			injector.get(BrnSubmenuTrigger).pointerRested();
-		},
 		unhighlighted: () => {
 			injector.get(BrnSubmenuTrigger).highlightLost();
 		},
@@ -76,6 +74,7 @@ function submenuTriggerKind(): BrnMenuItemKind {
 		'[attr.data-popup-open]': '_open() ? "" : null',
 		'(pointerdown)': 'onPointerDown($event)',
 		'(pointerenter)': 'onPointerEnter($event)',
+		'(pointermove)': 'onPointerMove($event)',
 		'(pointerleave)': 'onPointerLeave($event)',
 		'(click)': 'onClick($event)',
 		'(keydown)': 'onKeyDown($event)',
@@ -127,10 +126,9 @@ export class BrnSubmenuTrigger implements OnChanges, OnInit, OnDestroy {
 		this._popover.send({ type: 'trigger-unhighlighted', trigger, closeDelay: this.closeDelay() });
 	}
 
-	public pointerRested(): void {
-		const trigger = this._cell.id();
-		if (trigger === null || !this.openOnHover() || this._item.isDisabled()) return;
-		this._popover.send({ type: 'hover-enter', trigger, delay: this.delay(), via: 'hover', warm: false });
+	private _hoverable(event: PointerEvent): BrnTriggerId | null {
+		if (event.pointerType === 'touch' || !this.openOnHover() || this._item.isDisabled()) return null;
+		return this._cell.id();
 	}
 
 	protected onPointerDown(event: PointerEvent): void {
@@ -144,7 +142,16 @@ export class BrnSubmenuTrigger implements OnChanges, OnInit, OnDestroy {
 			point: { x: event.clientX, y: event.clientY },
 			item: this._item.ref,
 		});
-		if (!moved.blocked) this.pointerRested();
+		const trigger = this._hoverable(event);
+		if (trigger === null) return;
+		const delay = moved.blocked ? this.delay() + BRN_SAFE_POLYGON_REST_MS : this.delay();
+		this._popover.send({ type: 'hover-enter', trigger, delay, via: 'hover', warm: false });
+	}
+
+	protected onPointerMove(event: PointerEvent): void {
+		const trigger = this._hoverable(event);
+		if (trigger === null || !this._parent.graceActive()) return;
+		this._popover.send({ type: 'hover-move', trigger, delay: this.delay() + BRN_SAFE_POLYGON_REST_MS });
 	}
 
 	protected onPointerLeave(event: PointerEvent): void {
