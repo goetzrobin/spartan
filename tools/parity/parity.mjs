@@ -21,6 +21,9 @@ const BREAKING = /^breaking ([a-z0-9-]+):([a-z0-9-]+)$/;
 const ID_SOURCE = /^- (Base UI|ng-primitives|1\.x|shadcn third-party lib)(?=[\s:,]).*?\bids\b(.*)$/i;
 const ID_PATTERN = /`([a-z-]+)-<n>`/g;
 const DECLARED = { covered: 'covered', gap: 'gap', 'missing feature': 'missing' };
+/** The upstream libraries whose traces only a test of the rewrite can cover. */
+const UPSTREAM = new Set(['Base UI', 'ng-primitives']);
+const REWRITE_TEST = /(?:^|\/)(?:(?:libs\/(?:brain|helm)|apps\/ui-e2e\/src)\/[a-z0-9-]+-next|libs\/brain\/core)\//;
 
 /** Every problem parity found, one fence message per line. */
 export class ParityError extends Error {
@@ -155,6 +158,19 @@ export function collectTags(files, read = (file) => readFileSync(file, 'utf8')) 
 	return tags;
 }
 
+/**
+ * Whether a spec file is a test of a rewrite: it lives in a `-next` library (brain, helm or e2e), or in
+ * `libs/brain/core`, which only the rewrites use. Every other spec file is a 1.x test.
+ */
+export function isRewriteTest(file) {
+	return REWRITE_TEST.test(file.split(path.sep).join('/'));
+}
+
+/** Whether a trace comes from Base UI or ng-primitives, so that only a test of the rewrite covers it. */
+function upstream(id, prefixes) {
+	return UPSTREAM.has(libraryOf(id, prefixes));
+}
+
 function satisfies(required, covered) {
 	if (required === 'unit') return covered.size > 0;
 	return covered.has(required);
@@ -162,9 +178,11 @@ function satisfies(required, covered) {
 
 /**
  * Scores one inventory. `sharedDone(trace)` says whether the trace a `shared` note points to is done in
- * its own component; without it a shared trace stays open.
+ * its own component; without it a shared trace stays open. `prefixes` names the library of each id: a
+ * Base UI or ng-primitives trace counts only the tags of tests of the rewrite (`isRewriteTest`), so a
+ * 1.x test that carries its id covers nothing.
  */
-export function score(traces, tags, sharedDone = () => false) {
+export function score(traces, tags, sharedDone = () => false, prefixes = {}) {
 	const known = new Set(traces.map((trace) => trace.id));
 	const unknown = tags.filter((tag) => !known.has(tag.id));
 	if (unknown.length > 0) {
@@ -178,7 +196,9 @@ export function score(traces, tags, sharedDone = () => false) {
 		);
 	}
 	return traces.map((trace) => {
-		const covered = new Set(tags.filter((tag) => tag.id === trace.id).map((tag) => tag.layer));
+		const strict = upstream(trace.id, prefixes);
+		const counted = tags.filter((tag) => tag.id === trace.id && (!strict || isRewriteTest(tag.file)));
+		const covered = new Set(counted.map((tag) => tag.layer));
 		if (trace.status === 'shared') {
 			return { ...trace, covered: [...covered], result: sharedDone(trace) ? 'done' : 'open' };
 		}
@@ -220,15 +240,38 @@ function ownerOf(inventories, from, { component, id }) {
 }
 
 /**
+ * Whether the trace `id` of component `name` is covered by that component's own tests of the rewrite:
+ * a trace that needs tests (no `shared`, `breaking`, waits or out note), that is not a 1.x trace, and
+ * whose tags from tests of the rewrite meet every layer it needs.
+ */
+function coveredByOwnTests(inventories, name, id) {
+	const { traces, tags, prefixes = {} } = inventories[name];
+	const trace = traces.find((candidate) => candidate.id === id);
+	if (trace.status !== 'open' || libraryOf(id, prefixes) === '1.x') return false;
+	const own = tags.filter((tag) => tag.id === id && isRewriteTest(tag.file));
+	return score([trace], own, () => false, prefixes)[0].result === 'done';
+}
+
+/**
  * Scores every inventory together, so a `shared` trace can follow its pointer into another component.
- * `inventories` is `{ name: { traces, tags } }`; the result is `{ name: results }`.
+ * `inventories` is `{ name: { traces, tags, prefixes } }`; the result is `{ name: results }`.
+ *
+ * A Base UI or ng-primitives trace follows its pointer one step only: it is done when the trace it points
+ * to is covered by its own component's tests of the rewrite (`coveredByOwnTests`). It is not done through
+ * a 1.x trace, a `breaking` note, or a further pointer. Any other trace is done when the trace it points
+ * to is done, however that one is done.
  */
 export function scoreAll(inventories) {
 	const done = new Map();
 	const problems = new Set();
 	const follow = (key, shared, path) => {
 		try {
-			return isDone(ownerOf(inventories, key, shared.shared), shared.shared.id, path);
+			const owner = ownerOf(inventories, key, shared.shared);
+			const [name] = key.split(':');
+			if (upstream(shared.id, inventories[name].prefixes)) {
+				return coveredByOwnTests(inventories, owner, shared.shared.id);
+			}
+			return isDone(owner, shared.shared.id, path);
 		} catch (error) {
 			if (!(error instanceof ParityError)) throw error;
 			for (const problem of error.problems) problems.add(problem);
@@ -239,20 +282,21 @@ export function scoreAll(inventories) {
 		const key = `${name}:${id}`;
 		if (done.has(key)) return done.get(key);
 		if (path.includes(key)) return false;
-		const { traces, tags } = inventories[name];
+		const { traces, tags, prefixes } = inventories[name];
 		const trace = traces.find((candidate) => candidate.id === id);
 		const [result] = score(
 			[trace],
 			tags.filter((tag) => tag.id === id),
 			(shared) => follow(key, shared, [...path, key]),
+			prefixes,
 		);
 		done.set(key, result.result === 'done');
 		return done.get(key);
 	};
 	const results = Object.fromEntries(
-		Object.entries(inventories).map(([name, { traces, tags }]) => [
+		Object.entries(inventories).map(([name, { traces, tags, prefixes }]) => [
 			name,
-			score(traces, tags, (trace) => isDone(name, trace.id, [])),
+			score(traces, tags, (trace) => isDone(name, trace.id, []), prefixes),
 		]),
 	);
 	if (problems.size > 0) throw new ParityError([...problems]);
@@ -514,7 +558,7 @@ export function load(root = ROOT) {
 		if (traces === undefined) continue;
 		const tags = collectTags(files).map((tag) => ({ ...tag, file: path.relative(root, tag.file) }));
 		collect(problems, name, () => score(traces, tags));
-		inventories[name] = { traces, tags };
+		inventories[name] = { traces, tags, prefixes: prefixes[name] };
 	}
 	if (problems.length > 0) throw new ParityError(problems);
 	const results = scoreAll(inventories);

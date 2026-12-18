@@ -47,6 +47,19 @@ wins, otherwise write `shared <component>:<id>`. An id that exists nowhere fails
 and `missing feature` do not change the score, the tags do; when a note and the tags disagree the tool
 prints a warning (`drift` in `--json`).
 
+## Only a test of the rewrite covers an upstream trace
+
+A Base UI or ng-primitives trace is done only when a test of the rewrite carries its id. A test of the
+rewrite is a spec file in a `-next` library (`libs/brain/<name>-next`, `libs/helm/<name>-next`,
+`apps/ui-e2e/src/<name>-next`) or in `libs/brain/core`; every other spec file is a 1.x test, and its tags
+score nothing for these traces, even when the inventory's test directories include it. Our own, 1.x and
+third-party traces still count every tagged test.
+
+A `shared` note on a Base UI or ng-primitives trace follows one step: the trace is done when the trace it
+points to is covered by its own component's tests of the rewrite. It is not done when that trace is a
+1.x trace, is closed by a `breaking` note, is itself `shared`, or is tagged only by 1.x tests. A `shared`
+note on any other trace is done when the trace it points to is done, however that one is done.
+
 ## By upstream library
 
 The score is also split by where a trace comes from, read from the id prefix. A traces file declares its
