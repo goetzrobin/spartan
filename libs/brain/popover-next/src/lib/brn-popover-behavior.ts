@@ -5,6 +5,7 @@ import { brnCloseNumber } from './model/brn-popover-close-exit';
 import { BRN_FINAL_FOCUS_TRIGGER, BRN_NO_BUBBLES } from './model/brn-popover-context';
 import { type BrnPopoverDecision, type BrnRequestAnswer, brnPopoverDecision } from './model/brn-popover-decision';
 import type { BrnPopoverPositionerInstant } from './model/brn-popover-derived';
+import type { BrnPopupPress } from './model/brn-popover-interacted';
 import type {
 	BrnFocusLeaveElsewhere,
 	BrnHoverExitCommand,
@@ -14,7 +15,6 @@ import type {
 	BrnPopoverCommand,
 	BrnPopoverContext,
 	BrnPopoverStep,
-	BrnPopupPress,
 	BrnProgramPinRelease,
 	BrnTriggerPress,
 } from './model/brn-popover-model';
@@ -57,7 +57,17 @@ export class BrnPopoverBehaviors implements BrnPopoverBehavior {
 	private _source: Partial<BrnPopoverBehavior> = {};
 
 	public use(source: Partial<BrnPopoverBehavior>): void {
+		const earlier = this._source.announced;
+		const later = source.announced;
 		this._source = { ...this._source, ...source };
+		if (earlier === undefined || later === undefined) return;
+		this._source = {
+			...this._source,
+			announced: (announcement) => {
+				earlier(announcement);
+				later(announcement);
+			},
+		};
 	}
 
 	public closeOnEscape(): boolean {

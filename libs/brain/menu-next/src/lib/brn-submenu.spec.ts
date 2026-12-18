@@ -527,6 +527,7 @@ describe('BrnSubmenu removed from its menu', () => {
 		get('save').focus();
 		await settle(fixture);
 		expect(closed).not.toHaveBeenCalledWith(expect.objectContaining({ type: 'trigger-unhighlighted' }));
+		expect(state.parent?.popover.nesting.hasChildren()).toBe(false);
 		fixture.destroy();
 	});
 });

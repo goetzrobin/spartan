@@ -118,6 +118,7 @@ export const columns = {
 	'rest-elapsed': sent({ type: 'rest-elapsed', item: 'a', hovered: true }),
 	'rest-elapsed/not-hovered': sent({ type: 'rest-elapsed', item: 'a', hovered: false }),
 	'rest-elapsed/other-item': sent({ type: 'rest-elapsed', item: 'b', hovered: true }),
+	closed: sent({ type: 'closed' }),
 	destroyed: sent({ type: 'destroyed' }),
 } as const satisfies Record<string, Sent>;
 

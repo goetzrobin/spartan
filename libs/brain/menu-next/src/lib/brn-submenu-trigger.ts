@@ -190,6 +190,7 @@ export class BrnSubmenuTrigger implements OnChanges, OnInit, OnDestroy {
 		const trigger = this._cell.id();
 		const focused = this._parent.itemAt(event.target);
 		if (trigger === null || focused === null || focused === this._item.ref) return;
+		if (!this._parent.highlightMoved()) return;
 		this._popover.send({ type: 'trigger-unhighlighted', trigger, closeDelay: this.closeDelay() });
 	}
 

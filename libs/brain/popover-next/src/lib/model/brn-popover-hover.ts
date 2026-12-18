@@ -1,4 +1,5 @@
 import { requestHoverClose } from './brn-popover-close-request';
+import { brnKeepHoverPress, brnLeaveKeepsInteracted } from './brn-popover-interacted';
 import type {
 	BrnHoverEndReason,
 	BrnLeavingReturn,
@@ -119,7 +120,8 @@ function enterOwnTrigger(state: OpenState): BrnPopoverStep {
 				}
 				case 'impatient':
 				case 'held':
-				case 'patient': {
+				case 'patient':
+				case 'interacted': {
 					return unchanged(state);
 				}
 			}
@@ -192,6 +194,7 @@ function leaveWhileOpen(state: OpenState, event: LeaveEvent, context: BrnPopover
 			return leavePinned(state, mode, event, context);
 		}
 		case 'hovering': {
+			if (brnLeaveKeepsInteracted(mode, event.via)) return unchanged(state);
 			return leaveHovering(state, mode, event.closeDelay, brnHoverReason(event.via));
 		}
 	}
@@ -210,7 +213,8 @@ export function leaveHovering(
 		case 'impatient':
 		case 'held':
 		case 'patient':
-		case 'crossing': {
+		case 'crossing':
+		case 'interacted': {
 			return step(
 				{ ...state, mode: { kind: 'hovering', phase: 'leaving', returnsTo: 'following', endReason } },
 				cancelSwitch,
@@ -267,7 +271,8 @@ function timerWhileOpen(state: OpenState, event: TimerEvent, context: BrnPopover
 
 export function hoverWhileOpen(
 	state: OpenState,
-	event: EnterEvent | LeaveEvent | TimerEvent | Extract<BrnPopoverEvent, { type: 'popup-press' }>,
+	event:
+		EnterEvent | LeaveEvent | TimerEvent | Extract<BrnPopoverEvent, { type: 'popup-press' | 'popup-opener-press' }>,
 	context: BrnPopoverContext,
 ): BrnPopoverStep {
 	switch (event.type) {
@@ -282,15 +287,11 @@ export function hoverWhileOpen(
 		case 'timer-elapsed': {
 			return timerWhileOpen(state, event, context);
 		}
-		case 'popup-press': {
-			switch (state.mode.kind) {
-				case 'hovering': {
-					return context.popupPress === 'pins' ? brnStick(state, null, 'popup-press') : unchanged(state);
-				}
-				case 'pinned': {
-					return unchanged(state);
-				}
-			}
+		case 'popup-press':
+		case 'popup-opener-press': {
+			if (state.mode.kind === 'pinned') return unchanged(state);
+			if (context.popupPress === 'pins') return brnStick(state, null, 'popup-press');
+			return brnKeepHoverPress(state, state.mode, event);
 		}
 	}
 }

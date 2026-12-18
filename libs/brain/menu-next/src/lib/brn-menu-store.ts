@@ -22,6 +22,7 @@ import {
 	type BrnMenuState,
 	brnInitialMenuState,
 	brnMenuDirection,
+	brnMenuHighlightMoved,
 	brnMenuHighlighted,
 	brnMenuIsTyping,
 	brnMenuItems,
@@ -98,6 +99,12 @@ export class BrnMenuStore {
 	public readonly direction = computed<BrnTextDirection>(() => brnMenuDirection(this._program.state()));
 
 	constructor() {
+		this.popover.behavior.use({
+			announces: () => true,
+			announced: (announcement) => {
+				if (announcement.type === 'announce-closed') this.send({ type: 'closed' });
+			},
+		});
 		this._target.destroyRef.onDestroy(() => {
 			this.send({ type: 'destroyed' });
 		});
@@ -138,6 +145,10 @@ export class BrnMenuStore {
 
 	public itemAt(node: EventTarget | null): BrnMenuItemRef | null {
 		return brnMenuItemHolding(brnMenuItems(this._program.state()), node);
+	}
+
+	public highlightMoved(): boolean {
+		return brnMenuHighlightMoved(this._program.state());
 	}
 
 	public isTyping(at: number): boolean {

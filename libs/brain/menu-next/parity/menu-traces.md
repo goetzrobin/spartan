@@ -1268,8 +1268,8 @@ A family (`describe.for`, `it.each`) is one line.
    brn-menu-initial-open.spec.ts: "does not play the enter transition for a menu that is open on the first render". A defaultOpen popover opens on `parts-settled` without entering, as Base UI's `useTransitionStatus` starts with `mounted = open`.
 4. `menu-448` **does not play the enter transition for a submenu inside a menu that is open on the first render** (browser; covered)
    brn-menu-initial-open.spec.ts: "does not play the enter transition for a submenu inside a menu that is open on the first render".
-5. `menu-449` **does not play the enter transition for a submenu when the parent popup is kept mounted** (browser; gap)
-   Missing: a menu with CSS transitions or animations; the engine side is the popover's.
+5. `menu-449` **does not play the enter transition for a submenu when the parent popup is kept mounted** (browser; covered)
+   brn-menu-initial-open.spec.ts: "does not play the enter transition for a submenu when the parent popup is kept mounted". As in Base UI the submenu is open from page load; its trigger has no box, so the positioner gets `data-anchor-hidden`, as in Base UI (its hide middleware treats an all-zero anchor rect as hidden; floating-ui's `hide()` already does for it here). The submenu opens without entering because its parent is not entering when it is created. The unstyled popup still sits at (0,0); the test hides `[data-anchor-hidden]` as the helm layer does, because its click hit-tests where user-event does not.
 6. `menu-450` **plays the enter transition for a submenu opened by the user** (browser; covered)
    brn-menu-transition-enter.spec.ts: "plays the enter transition for a submenu opened by the user".
 7. `menu-451` **plays the enter transition for a submenu whose parent opened instantly** (browser; gap)
