@@ -89,6 +89,7 @@
 			"@spartan-ng/brain/resizable": ["libs/brain/resizable/src/index.ts"],
 			"@spartan-ng/brain/resizable-next": ["libs/brain/resizable-next/src/index.ts"],
 			"@spartan-ng/brain/select": ["libs/brain/select/src/index.ts"],
+			"@spartan-ng/brain/select-next": ["libs/brain/select-next/src/index.ts"],
 			"@spartan-ng/brain/separator": ["libs/brain/separator/src/index.ts"],
 			"@spartan-ng/brain/separator-next": ["libs/brain/separator-next/src/index.ts"],
 			"@spartan-ng/brain/sheet": ["libs/brain/sheet/src/index.ts"],
