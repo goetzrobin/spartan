@@ -1280,6 +1280,24 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 		},
 		args: [],
 	},
+	'scroll-area-next/default': {
+		description: 'A vertical list of tags taller than its box.',
+		notes: {
+			try: 'Scroll the list with the wheel, drag the thumb, click the track above and below the thumb, then tab into the list and scroll it with the arrow keys.',
+			expect:
+				'The thumb follows the scroll position and is as tall as the visible part of the list. Clicking the track jumps there. The list takes focus with a ring and scrolls with the keyboard.',
+		},
+		args: [],
+	},
+	'scroll-area-next/horizontal': {
+		description: 'A row of cards wider than its box, with a horizontal scrollbar projected next to the vertical one.',
+		notes: {
+			try: 'Scroll the row sideways with a trackpad or shift and the wheel, and drag the horizontal thumb.',
+			expect:
+				'Only the horizontal scrollbar shows, because the row does not overflow vertically. The thumb moves with the row and dragging it scrolls the row.',
+		},
+		args: [],
+	},
 	'scroll-area/default': {
 		description: null,
 		notes: null,

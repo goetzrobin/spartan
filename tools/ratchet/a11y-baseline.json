@@ -327,6 +327,8 @@
 	"resizable-next--with-handle": 0,
 	"scroll-area--default": 1,
 	"scroll-area--vertical": 1,
+	"scroll-area-next--default": 0,
+	"scroll-area-next--horizontal": 0,
 	"select--custom-placeholder": 0,
 	"select--default": 0,
 	"select--disabled-option": 0,

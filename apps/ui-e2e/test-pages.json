@@ -2298,6 +2298,20 @@
 			"args": ["orientation", "visibility"]
 		},
 		{
+			"id": "scroll-area-next--default",
+			"route": "/test/scroll-area-next/default",
+			"source": "apps/ui-stories/stories/scroll-area-next.stories.ts",
+			"story": "Default",
+			"args": []
+		},
+		{
+			"id": "scroll-area-next--horizontal",
+			"route": "/test/scroll-area-next/horizontal",
+			"source": "apps/ui-stories/stories/scroll-area-next.stories.ts",
+			"story": "Horizontal",
+			"args": []
+		},
+		{
 			"id": "select--custom-placeholder",
 			"route": "/test/select/custom-placeholder",
 			"source": "apps/ui-stories/stories/select.stories.ts",

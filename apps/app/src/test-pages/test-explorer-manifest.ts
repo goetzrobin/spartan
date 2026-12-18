@@ -738,15 +738,15 @@ export const TEST_EXPLORER_MANIFEST: ExplorerManifest = {
 			],
 		},
 		{
-			id: 'scroll-area',
+			id: 'scroll-area-next',
 			title: 'Scroll Area',
-			source: 'apps/ui-stories/stories/scroll-area.stories.ts',
-			group: 'other',
+			source: 'apps/ui-stories/stories/scroll-area-next.stories.ts',
+			group: 'next',
 			docs: '/components/scroll-area',
-			parity: null,
+			parity: 'scroll-area',
 			stories: [
-				{ id: 'default', name: 'Default', args: ['orientation', 'visibility'] },
-				{ id: 'vertical', name: 'Vertical', args: ['orientation', 'visibility'] },
+				{ id: 'default', name: 'Default', args: [] },
+				{ id: 'horizontal', name: 'Horizontal', args: [] },
 			],
 		},
 		{
@@ -1596,6 +1596,18 @@ export const TEST_EXPLORER_MANIFEST: ExplorerManifest = {
 			stories: [
 				{ id: 'default', name: 'Default', args: [] },
 				{ id: 'dynamic-panels', name: 'Dynamic Panels', args: [] },
+			],
+		},
+		{
+			id: 'scroll-area',
+			title: 'Scroll Area 1.x',
+			source: 'apps/ui-stories/stories/scroll-area.stories.ts',
+			group: 'legacy',
+			docs: '/components/scroll-area',
+			parity: null,
+			stories: [
+				{ id: 'default', name: 'Default', args: ['orientation', 'visibility'] },
+				{ id: 'vertical', name: 'Vertical', args: ['orientation', 'visibility'] },
 			],
 		},
 		{
