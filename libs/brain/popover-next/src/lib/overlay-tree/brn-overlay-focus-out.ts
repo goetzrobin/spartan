@@ -28,27 +28,19 @@ function focusedOnAncestor(ancestors: readonly BrnOverlayRegistration[], focused
 	return ancestors.some((ancestor) => ancestor.popup?.() === focused || ancestor.elements().includes(focused));
 }
 
-function enteredAncestorFromOutside(
-	overlays: readonly BrnOverlayRegistration[],
-	index: number,
-	ancestors: readonly BrnOverlayRegistration[],
-	path: readonly Element[],
-	from: EventTarget | null,
-): boolean {
-	const left = composedAncestors(from);
-	if (left.length === 0 || overlays.slice(index).some((member) => brnOverlayContains(member, left))) return false;
-	return ancestors.some((ancestor) => {
-		const popup = ancestor.popup?.() ?? null;
-		return popup !== null && path.includes(popup);
-	});
+function holds(family: readonly BrnOverlayRegistration[], nodes: readonly Element[]): boolean {
+	return family.some((member) => brnOverlayContains(member, nodes));
 }
 
-export function brnFocusMovedWithinAncestors(
+export function brnFocusLeft(
 	overlays: readonly BrnOverlayRegistration[],
-	index: number,
 	path: readonly Element[],
 	from: EventTarget | null,
-): boolean {
-	const ancestors = ancestorsOf(overlays, index);
-	return focusedOnAncestor(ancestors, path[0]) || enteredAncestorFromOutside(overlays, index, ancestors, path, from);
+): BrnOverlayRegistration[] {
+	const left = composedAncestors(from);
+	return overlays.filter((_, index) => {
+		const family = overlays.slice(index);
+		if (!holds(family, left) || holds(family, path)) return false;
+		return !focusedOnAncestor(ancestorsOf(overlays, index), path[0]);
+	});
 }
