@@ -1045,6 +1045,27 @@
 			"args": []
 		},
 		{
+			"id": "drawer-next--default",
+			"route": "/test/drawer-next/default",
+			"source": "apps/ui-stories/stories/drawer-next.stories.ts",
+			"story": "Default",
+			"args": []
+		},
+		{
+			"id": "drawer-next--directions",
+			"route": "/test/drawer-next/directions",
+			"source": "apps/ui-stories/stories/drawer-next.stories.ts",
+			"story": "Directions",
+			"args": []
+		},
+		{
+			"id": "drawer-next--snap-points",
+			"route": "/test/drawer-next/snap-points",
+			"source": "apps/ui-stories/stories/drawer-next.stories.ts",
+			"story": "SnapPoints",
+			"args": []
+		},
+		{
 			"id": "dropdown-menu--default",
 			"route": "/test/dropdown-menu/default",
 			"source": "apps/ui-stories/stories/dropdown-menu.stories.ts",

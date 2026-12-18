@@ -340,6 +340,12 @@
 			],
 			"skipped": []
 		},
+		"drawer-next": {
+			"source": "apps/ui-stories/stories/drawer-next.stories.ts",
+			"title": "drawer-next",
+			"pages": ["drawer-next--default", "drawer-next--directions", "drawer-next--snap-points"],
+			"skipped": []
+		},
 		"dropdown-menu": {
 			"source": "apps/ui-stories/stories/dropdown-menu.stories.ts",
 			"title": "dropdown-menu",
@@ -1024,5 +1030,5 @@
 			"skipped": []
 		}
 	},
-	"totals": { "files": 99, "pages": 473, "skippedStories": 0, "skippedFiles": 0 }
+	"totals": { "files": 100, "pages": 476, "skippedStories": 0, "skippedFiles": 0 }
 }

@@ -1,5 +1,5 @@
 import { brnDefaultContext } from './brn-popover-context';
-import { brnDecisionCloses, brnPopoverDecision } from './brn-popover-decision';
+import { brnDecisionAwaitsOpenInput, brnDecisionCloses, brnPopoverDecision } from './brn-popover-decision';
 import { brnPopoverReason } from './brn-popover-derived';
 import type { BrnPopoverContext, BrnPopoverEvent, BrnPopoverState } from './brn-popover-model';
 import { toBrnTriggerId } from './brn-popover-model';
@@ -45,5 +45,18 @@ describe('swipe-dismiss', () => {
 		expect(brnDecisionCloses(brnPopoverDecision(step, () => ({ kind: 'refused', propagation: 'allowed' })))).toBe(
 			false,
 		);
+	});
+
+	it('tells a granted close that waits for the open input from one that closes now and from a refused one', () => {
+		const allowed = () => ({ kind: 'allowed', exit: 'unmount', propagation: 'allowed' }) as const;
+		const waiting = brnPopoverDecision(nextBrnPopoverState(opened(controlled), swipe, controlled), allowed);
+		const closing = brnPopoverDecision(nextBrnPopoverState(opened(dialog), swipe, dialog), allowed);
+		const refused = brnPopoverDecision(nextBrnPopoverState(opened(controlled), swipe, controlled), () => ({
+			kind: 'refused',
+			propagation: 'allowed',
+		}));
+		const idle = brnPopoverDecision(nextBrnPopoverState(initialBrnPopoverState(false, dialog), swipe, dialog), allowed);
+		expect([waiting, closing, refused, idle].map(brnDecisionAwaitsOpenInput)).toEqual([true, false, false, false]);
+		expect([waiting, closing].map(brnDecisionCloses)).toEqual([true, true]);
 	});
 });

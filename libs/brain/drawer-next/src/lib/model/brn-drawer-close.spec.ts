@@ -1,0 +1,72 @@
+import { brnMs, brnPx } from '@spartan-ng/brain/core';
+import { describe, expect, it } from 'vitest';
+import { brnDrawerSwipeDismissed, brnDrawerSwipeEnabled, brnDrawerSwipeMovement } from './brn-drawer-derived';
+import type { BrnDrawerContext, BrnDrawerEvent, BrnDrawerLayout, BrnDrawerState } from './brn-drawer-model';
+import { brnInitialDrawerState } from './brn-drawer-model';
+import { nextBrnDrawerState } from './brn-drawer-steps';
+
+const layout: BrnDrawerLayout = {
+	popupHeight: brnPx(300),
+	popupWidth: brnPx(200),
+	viewportHeight: brnPx(400),
+	rootFontSize: brnPx(16),
+};
+
+const context: BrnDrawerContext = {
+	swipeDirection: 'down',
+	snapPoints: [0.5, 1],
+	defaultSnapPoint: 0.5,
+	snapToSequentialPoints: false,
+	swipeEnabled: true,
+};
+
+function pointer(y: number, time: number) {
+	return { pointerId: 1, clientX: brnPx(0), clientY: brnPx(y), time: brnMs(time) };
+}
+
+function after(events: readonly BrnDrawerEvent[]): BrnDrawerState {
+	const initial = brnInitialDrawerState({ kind: 'unset' }, context);
+	return [{ type: 'measured', layout } as const, ...events].reduce<BrnDrawerState>(
+		(state, event) => nextBrnDrawerState(state, event, context).state,
+		initial,
+	);
+}
+
+const waiting = after([
+	{ type: 'swipe-pressed', pointer: pointer(0, 10) },
+	{ type: 'swipe-moved', pointer: pointer(200, 200) },
+	{ type: 'swipe-released', pointer: pointer(200, 210) },
+	{ type: 'swipe-close-answered', answer: 'waiting' },
+]);
+
+describe('BrnDrawer close', () => {
+	it('carries the reason of the close into the snap point reset it asks for', () => {
+		const step = nextBrnDrawerState(after([]), { type: 'closed', reason: 'close-press' }, context);
+		expect(step.commands).toEqual([{ type: 'emit-snap-point-change', value: 0.5, reason: 'close-press' }]);
+	});
+
+	it('renders a drawer that waits for its parent to close it as resting', () => {
+		expect(waiting.kind).toBe('awaiting-close');
+		expect([brnDrawerSwipeDismissed(waiting), brnDrawerSwipeMovement(waiting, context).y]).toEqual([false, 0]);
+	});
+
+	it('restores the snap point of a waiting drawer on the next press, and starts that swipe', () => {
+		const step = nextBrnDrawerState(waiting, { type: 'swipe-pressed', pointer: pointer(0, 900) }, context);
+		expect(step.state.kind).toBe('pressed');
+		expect(step.commands[0]).toEqual({ type: 'emit-snap-point-change', value: 0.5, reason: 'swipe' });
+	});
+
+	it('resets a waiting drawer to the default snap point once its parent closes it', () => {
+		const step = nextBrnDrawerState(waiting, { type: 'closed', reason: 'swipe' }, context);
+		expect(step.state.kind).toBe('dismissed');
+		expect(step.commands).toEqual([{ type: 'emit-snap-point-change', value: 0.5, reason: 'swipe' }]);
+	});
+
+	it('lets a swipe start only on an open drawer with no nested drawer open', () => {
+		expect([brnDrawerSwipeEnabled(true, 0), brnDrawerSwipeEnabled(true, 1), brnDrawerSwipeEnabled(false, 0)]).toEqual([
+			true,
+			false,
+			false,
+		]);
+	});
+});
