@@ -155,7 +155,8 @@ export function a11ySection(tests, a11y) {
 export function buildComment({ tests, compared, baseName, imageBase, unselected, proofUrl, a11y = null }) {
 	const count = (status) => tests.filter((test) => test.status === status).length;
 	const failed = tests.filter((test) => test.status === 'failed');
-	const changed = compared.filter((item) => item.state === 'changed');
+	const pagesLast = (item) => (item.test.component === '_pages' ? 1 : 0);
+	const changed = compared.filter((item) => item.state === 'changed').sort((a, b) => pagesLast(a) - pagesLast(b));
 	const fresh = compared.filter((item) => item.state === 'new');
 	const withShot = compared.filter((item) => item.state !== 'none');
 	const hasBaseline = withShot.some((item) => item.state !== 'new');

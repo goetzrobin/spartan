@@ -56,6 +56,22 @@ describe('decision', () => {
 		assert.match(buildComment({ ...args, compared: without }), new RegExp(`${screenshotId('changed')}\\.gif`));
 	});
 
+	it('shows the changed stories of components before the changed page-level tests', () => {
+		const page = testWith(run, 'explorer', halfBlack, { component: '_pages', title: 'explorer page' });
+		writeFileSync(path.join(baseline, `${screenshotId('explorer')}.png`), white);
+		const story = { ...changed, title: 'badge story' };
+		const compared = [page, story].map((test) => ({ test, ...classify(test, baseline), recording: false, sheets: 0 }));
+		const comment = buildComment({
+			tests: [page, story],
+			compared,
+			baseName: 'main',
+			imageBase: 'https://images',
+			unselected: 0,
+		});
+		assert.ok(comment.indexOf('badge story') > -1);
+		assert.ok(comment.indexOf('badge story') < comment.indexOf('explorer page'));
+	});
+
 	it('shows only what changed or failed above the fold', () => {
 		const failed = {
 			...testWith(run, 'broken', white),
