@@ -26,6 +26,18 @@ export function brnInputOtpStay<Slot, Cause>(state: BrnInputOtpState<Slot>): Brn
 	return { state, commands: [], result: BRN_INPUT_OTP_IGNORED };
 }
 
+export function brnInputOtpFocusedSlot<Slot>(state: BrnInputOtpLiveState<Slot>): Slot | null {
+	switch (state.focus.kind) {
+		case 'blurred': {
+			return null;
+		}
+		case 'moving':
+		case 'focused': {
+			return state.focus.slot;
+		}
+	}
+}
+
 export function brnInputOtpSlotAt<Slot>(state: BrnInputOtpLiveState<Slot>, index: number): Slot | null {
 	const last = Math.max(state.slots.length - 1, 0);
 	return state.slots[Math.min(Math.max(index, 0), last)] ?? null;
@@ -98,6 +110,7 @@ function invalid<Slot, Cause>(
 }
 
 function emptied<Slot, Cause>(
+	state: BrnInputOtpLiveState<Slot>,
 	slot: Slot,
 	index: number,
 	raw: string,
@@ -113,7 +126,8 @@ function emptied<Slot, Cause>(
 			if (raw === '') {
 				return brnInputOtpProposed(brnInputOtpRemove(context.value, index), 'input-clear', cause, null, context);
 			}
-			return brnInputOtpCharAt(context.value, index) === '' ? [] : [{ type: 'select-slot', slot }];
+			const selectable = brnInputOtpCharAt(context.value, index) !== '' && brnInputOtpFocusedSlot(state) === slot;
+			return selectable ? [{ type: 'select-slot', slot }] : [];
 		}
 	}
 }
@@ -137,7 +151,7 @@ export function brnInputOtpEntered<Slot, Cause>(
 	const reported = invalid<Slot, Cause>(raw, rejected, reason, cause);
 	const changed =
 		value === ''
-			? emptied<Slot, Cause>(slot, index, raw, reason, cause, context)
+			? emptied<Slot, Cause>(state, slot, index, raw, reason, cause, context)
 			: brnInputOtpProposed<Slot, Cause>(
 					brnInputOtpReplace(context.value, index, value, context.length, context.validationType, context.normalize),
 					reason,

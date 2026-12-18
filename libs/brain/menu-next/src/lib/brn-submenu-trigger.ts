@@ -108,11 +108,6 @@ export class BrnSubmenuTrigger implements OnChanges, OnInit, OnDestroy {
 		return state.kind === 'open' && state.owner.kind === 'trigger' && state.owner.gesture.kind !== 'hover';
 	});
 
-	private readonly _programOpened = computed(() => {
-		const state = this._popover.api.state();
-		return state.kind === 'open' && state.owner.kind !== 'trigger';
-	});
-
 	ngOnChanges(changes: SimpleChanges<BrnSubmenuTrigger>): void {
 		if (changes.id === undefined || changes.id.firstChange) return;
 		this._cell.rename(toBrnTriggerId(this.id() ?? this._generatedId));
@@ -128,7 +123,7 @@ export class BrnSubmenuTrigger implements OnChanges, OnInit, OnDestroy {
 
 	public highlightLost(): void {
 		const trigger = this._cell.id();
-		if (trigger === null || this._programOpened()) return;
+		if (trigger === null) return;
 		this._popover.send({ type: 'trigger-unhighlighted', trigger, closeDelay: this.closeDelay() });
 	}
 

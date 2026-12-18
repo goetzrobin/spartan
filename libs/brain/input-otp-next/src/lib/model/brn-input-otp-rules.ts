@@ -2,6 +2,7 @@ import {
 	BRN_INPUT_OTP_ACCEPTED,
 	brnInputOtpCompleted,
 	brnInputOtpFocusAt,
+	brnInputOtpFocusedSlot,
 	type BrnInputOtpLiveState,
 	brnInputOtpStay,
 } from './brn-input-otp-entry';
@@ -33,6 +34,7 @@ function focusOf<Slot>(state: Live<Slot>): number {
 		case 'blurred': {
 			return -1;
 		}
+		case 'moving':
 		case 'focused': {
 			return state.slots.indexOf(state.focus.slot);
 		}
@@ -87,7 +89,7 @@ export function brnInputOtpSlotsChanged<Slot, Cause>(
 		case 'slot-removed': {
 			if (!state.slots.includes(event.slot)) return brnInputOtpStay(state);
 			const slots = state.slots.filter((slot) => slot !== event.slot);
-			const lost = state.focus.kind === 'focused' && state.focus.slot === event.slot;
+			const lost = brnInputOtpFocusedSlot(state) === event.slot;
 			const composing = state.composition.kind === 'composing' && state.composition.slot === event.slot;
 			const reported: readonly Command<Slot, Cause>[] = lost ? [{ type: 'report-focus-lost' }] : [];
 			return {
@@ -100,6 +102,32 @@ export function brnInputOtpSlotsChanged<Slot, Cause>(
 				commands: reported,
 				result: BRN_INPUT_OTP_ACCEPTED,
 			};
+		}
+	}
+}
+
+type HiddenEvent<Slot, Cause> = Extract<
+	BrnInputOtpEvent<Slot, Cause>,
+	{ readonly type: 'hidden-input-added' | 'hidden-input-removed' }
+>;
+
+export function brnInputOtpHiddenChanged<Slot, Cause>(
+	state: Live<Slot>,
+	event: HiddenEvent<Slot, Cause>,
+): BrnInputOtpStep<Slot, Cause> {
+	const current = state.hidden.kind === 'present' && state.hidden.input === event.input;
+	switch (event.type) {
+		case 'hidden-input-added': {
+			if (current) return brnInputOtpStay(state);
+			return {
+				state: { ...state, hidden: { kind: 'present', input: event.input } },
+				commands: [],
+				result: BRN_INPUT_OTP_ACCEPTED,
+			};
+		}
+		case 'hidden-input-removed': {
+			if (!current) return brnInputOtpStay(state);
+			return { state: { ...state, hidden: { kind: 'absent' } }, commands: [], result: BRN_INPUT_OTP_ACCEPTED };
 		}
 	}
 }
