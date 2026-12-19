@@ -67,16 +67,25 @@ describe('BrnDrawer close', () => {
 			context,
 		);
 		expect(step.state.kind).toBe('pressed');
-		expect(step.commands[0]).toEqual({
-			type: 'emit-snap-point-change',
-			change: { kind: 'swipe-refused', value: 0.5 },
-		});
+		expect(step.commands.slice(0, 2)).toEqual([
+			{ type: 'cancel-open-input-frame' },
+			{ type: 'emit-snap-point-change', change: { kind: 'swipe-refused', value: 0.5 } },
+		]);
 	});
 
 	it('resets a waiting drawer to the default snap point once its parent closes it', () => {
 		const step = nextBrnDrawerState(waiting, { type: 'closed', reason: 'swipe' }, context);
 		expect(step.state.kind).toBe('dismissed');
-		expect(step.commands).toEqual([{ type: 'emit-snap-point-change', change: { kind: 'swipe-closed', value: 0.5 } }]);
+		expect(step.commands).toEqual([
+			{ type: 'cancel-open-input-frame' },
+			{ type: 'emit-snap-point-change', change: { kind: 'swipe-closed', value: 0.5 } },
+		]);
+	});
+
+	it('restores a waiting drawer when no frame can be waited for, and leaves no wait to cancel', () => {
+		const step = nextBrnDrawerState(waiting, { type: 'open-input-frame-ended', outcome: 'refused' }, context);
+		expect(step.state.kind).toBe('resting');
+		expect(step.commands).toEqual([{ type: 'emit-snap-point-change', change: { kind: 'swipe-refused', value: 0.5 } }]);
 	});
 
 	it('lets a swipe start only on an open drawer with no nested drawer open', () => {

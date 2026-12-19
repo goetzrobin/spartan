@@ -24,6 +24,10 @@ export function brnRunDrawerCommand(command: BrnDrawerProgramCommand, target: Br
 			target.time.run({ type: 'after-frame', token: 'open-input' });
 			return;
 		}
+		case 'cancel-open-input-frame': {
+			target.time.cancel('open-input');
+			return;
+		}
 		case 'ask-snap-point-change': {
 			target.snapPointChangeDetails.emit({
 				snapPoint: command.change.value,

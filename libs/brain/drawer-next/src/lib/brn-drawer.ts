@@ -164,8 +164,8 @@ export class BrnDrawer implements OnChanges, OnInit, OnDestroy, BrnDrawerRootRef
 		time: new BrnTimeExecutor<BrnDrawerTimeCommand>({
 			destroyRef: inject(DestroyRef),
 			zone: inject(NgZone),
-			finished: () => {
-				this.send({ type: 'open-input-frame-ended' });
+			finished: (ended) => {
+				this.send({ type: 'open-input-frame-ended', outcome: ended.outcome });
 			},
 		}),
 		snapPointChange: this.snapPointChange,

@@ -65,7 +65,8 @@ type Column =
 	| 'swipe-cancelled'
 	| 'swipe-moved-other-button'
 	| 'swipe-close-answered'
-	| 'open-input-frame-ended'
+	| 'open-input-frame-ended/completed'
+	| 'open-input-frame-ended/refused'
 	| 'closed'
 	| 'opened'
 	| 'hidden'
@@ -88,7 +89,8 @@ const columns: Record<Column, BrnDrawerProgramEvent> = {
 	'swipe-cancelled': { type: 'swipe-cancelled', source: mouse },
 	'swipe-moved-other-button': { type: 'swipe-moved-other-button', source: mouse },
 	'swipe-close-answered': { type: 'swipe-close-answered', answer: 'closing' },
-	'open-input-frame-ended': { type: 'open-input-frame-ended' },
+	'open-input-frame-ended/completed': { type: 'open-input-frame-ended', outcome: 'completed' },
+	'open-input-frame-ended/refused': { type: 'open-input-frame-ended', outcome: 'refused' },
 	closed: { type: 'closed', reason: 'escape-key' },
 	opened: { type: 'opened' },
 	hidden: { type: 'hidden' },
@@ -113,7 +115,8 @@ const table: Record<Row, Record<Column, string>> = {
 		'swipe-cancelled': 'settled resting | ',
 		'swipe-moved-other-button': 'settled resting | ',
 		'swipe-close-answered': 'settled resting | ',
-		'open-input-frame-ended': 'settled resting | ',
+		'open-input-frame-ended/completed': 'settled resting | ',
+		'open-input-frame-ended/refused': 'settled resting | ',
 		closed: 'asking resting | ask-snap-point-change',
 		opened: 'settled resting | ',
 		hidden: 'settled resting | ',
@@ -136,7 +139,8 @@ const table: Record<Row, Record<Column, string>> = {
 		'swipe-cancelled': 'asking resting | ',
 		'swipe-moved-other-button': 'asking resting | ',
 		'swipe-close-answered': 'asking resting | ',
-		'open-input-frame-ended': 'asking resting | ',
+		'open-input-frame-ended/completed': 'asking resting | ',
+		'open-input-frame-ended/refused': 'asking resting | ',
 		closed: 'asking resting | ',
 		opened: 'asking resting | ',
 		hidden: 'asking resting | ',
@@ -159,7 +163,8 @@ const table: Record<Row, Record<Column, string>> = {
 		'swipe-cancelled': 'asking resting | ',
 		'swipe-moved-other-button': 'asking resting | ',
 		'swipe-close-answered': 'asking resting | ',
-		'open-input-frame-ended': 'asking resting | ',
+		'open-input-frame-ended/completed': 'asking resting | ',
+		'open-input-frame-ended/refused': 'asking resting | ',
 		closed: 'asking resting | ',
 		opened: 'asking resting | ',
 		hidden: 'asking resting | ',
