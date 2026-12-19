@@ -239,29 +239,4 @@ describe('HlmCalendar (react-day-picker selection examples)', () => {
 			});
 		});
 	});
-
-	describe('DisabledSelectedDate', () => {
-		const today = new Date(2025, 2, 8);
-		const selectedDays = [today, new Date(2025, 2, 9), new Date(2025, 2, 10), new Date(2025, 2, 11)];
-		const disabled = (): Promise<unknown> =>
-			render(`<hlm-calendar mode="range" disabled [today]="today" [defaultValue]="range" />`, {
-				imports,
-				componentProperties: { today, range: { start: today, end: new Date(2025, 2, 11) } },
-			});
-
-		it.each(selectedDays)('renders %s with the selected modifier [rdp-458]', async (day) => {
-			await disabled();
-			expect(dateButton(day)).toBeDisabled();
-			expect(gridcell(day)).toHaveAttribute('aria-selected', 'true');
-		});
-
-		it.each([new Date(2025, 2, 7), new Date(2025, 2, 12)])(
-			'does not render %s with the selected modifier [rdp-460]',
-			async (day) => {
-				await disabled();
-				expect(dateButton(day)).toBeDisabled();
-				expect(gridcell(day)).not.toHaveAttribute('aria-selected', 'true');
-			},
-		);
-	});
 });

@@ -1897,33 +1897,33 @@ Maps onto components: the ControlledSelection example renders DayPicker, which i
 
 ### when a range is selected
 
-426. `rdp-426` **the first day appears selected** (browser; gap)
-     Reading: brnCalendarRange marks the start with aria-selected and data-range-start. The range e2e test only checks the trigger placeholder.
-427. `rdp-427` **a middle day appears selected** (browser; missing feature)
-     Middle days of a range get data-range-middle but not aria-selected; isSelected is true only for start and end.
-428. `rdp-428` **the day before the range end appears selected** (browser; missing feature)
-     As rdp-427: middle days are not aria-selected.
-429. `rdp-429` **the last day appears selected** (browser; gap)
-     Reading: the end gets aria-selected and data-range-end. No test.
-430. `rdp-430` **the following day does not appear selected** (browser; gap)
-     Reading: days after the end are not selected. No test.
+426. `rdp-426` **the first day appears selected** (browser; covered)
+     hlm-calendar-range-examples.react-day-picker.spec.ts: "the first day appears selected".
+427. `rdp-427` **a middle day appears selected** (browser; covered)
+     hlm-calendar-range-examples.react-day-picker.spec.ts: "a middle day appears selected".
+428. `rdp-428` **the day before the range end appears selected** (browser; covered)
+     hlm-calendar-range-examples.react-day-picker.spec.ts: "the day before the range end appears selected".
+429. `rdp-429` **the last day appears selected** (browser; covered)
+     hlm-calendar-range-examples.react-day-picker.spec.ts: "the last day appears selected".
+430. `rdp-430` **the following day does not appear selected** (browser; covered)
+     hlm-calendar-range-examples.react-day-picker.spec.ts: "the following day does not appear selected".
 
 ### when a third date is clicked
 
 431. `rdp-431` **logs the reset** (browser; not applicable)
      The console log comes from the example's own onSelect handler.
-432. `rdp-432` **the original first day does not appear selected** (browser; gap)
-     Reading: BrnCalendarRange.selectDate starts a new range on a third click and clears the end. No test.
-433. `rdp-433` **the original middle day does not appear selected** (browser; gap)
-     Reading: BrnCalendarRange.selectDate starts a new range on a third click and clears the end. No test.
-434. `rdp-434` **the day before the original range end does not appear selected** (browser; gap)
-     Reading: BrnCalendarRange.selectDate starts a new range on a third click and clears the end. No test.
-435. `rdp-435` **the original last day does not appear selected** (browser; gap)
-     Reading: BrnCalendarRange.selectDate starts a new range on a third click and clears the end. No test.
-436. `rdp-436` **the reset day appears selected** (browser; gap)
-     Reading: the third click becomes the new startDate. No test.
-437. `rdp-437` **the following day does not appear selected** (browser; gap)
-     Reading: endDate is cleared, so the next day is not selected. No test.
+432. `rdp-432` **the original first day does not appear selected** (browser; covered)
+     hlm-calendar-range-examples.react-day-picker.spec.ts: "the original first day does not appear selected". A press on a complete range restarts it without a handler.
+433. `rdp-433` **the original middle day does not appear selected** (browser; covered)
+     hlm-calendar-range-examples.react-day-picker.spec.ts: "the original middle day does not appear selected". A press on a complete range restarts it without a handler.
+434. `rdp-434` **the day before the original range end does not appear selected** (browser; covered)
+     hlm-calendar-range-examples.react-day-picker.spec.ts: "the day before the original range end does not appear selected". A press on a complete range restarts it without a handler.
+435. `rdp-435` **the original last day does not appear selected** (browser; covered)
+     hlm-calendar-range-examples.react-day-picker.spec.ts: "the original last day does not appear selected". A press on a complete range restarts it without a handler.
+436. `rdp-436` **the reset day appears selected** (browser; covered)
+     hlm-calendar-range-examples.react-day-picker.spec.ts: "the reset day appears selected". A press on a complete range restarts it without a handler.
+437. `rdp-437` **the following day does not appear selected** (browser; covered)
+     hlm-calendar-range-examples.react-day-picker.spec.ts: "the following day does not appear selected". A press on a complete range restarts it without a handler.
 
 ## examples/CustomDayButton.test.tsx
 
@@ -2028,14 +2028,14 @@ Maps onto components: the DisabledSelectedDate example renders DayPicker, which 
 ### selected disabled days
 
 458. `rdp-458` **renders %s with the selected modifier** (browser; covered)
-     hlm-calendar-selection.react-day-picker.spec.ts: "renders %s with the selected modifier". The selected modifier is aria-selected on the cell; the whole calendar is disabled.
+     hlm-calendar-range-examples.react-day-picker.spec.ts: "renders %s with the selected modifier". The selected modifier is aria-selected on the cell; the whole calendar is disabled.
 459. `rdp-459` **renders %s with the selected style** (browser; gap)
      calendar-next: no modifiersStyles input; the look of a selected day comes from the Tailwind classes of hlm-calendar, which the specs do not load. Open.
 
 ### unselected disabled days
 
 460. `rdp-460` **does not render %s with the selected modifier** (browser; covered)
-     hlm-calendar-selection.react-day-picker.spec.ts: "does not render %s with the selected modifier". The selected modifier is aria-selected on the cell; the whole calendar is disabled.
+     hlm-calendar-range-examples.react-day-picker.spec.ts: "does not render %s with the selected modifier". The selected modifier is aria-selected on the cell; the whole calendar is disabled.
 461. `rdp-461` **does not render %s with the selected style** (browser; gap)
      calendar-next: no modifiersStyles input; the look of a selected day comes from the Tailwind classes of hlm-calendar, which the specs do not load. Open.
 
@@ -2130,22 +2130,22 @@ Maps onto components: the FocusedDisabledNav example renders DayPicker, which is
 
 ### FocusedDisabledNav › when navigation receives focus
 
-480. `rdp-480` **focuses the previous button** (browser; gap)
-     Reading: the previous button is first in tab order. No test.
+480. `rdp-480` **focuses the previous button** (browser; covered)
+     hlm-calendar-navigation-cases.react-day-picker.spec.ts: "focuses the previous button".
 
 ### FocusedDisabledNav › when tabbing through navigation
 
-481. `rdp-481` **does not focus the aria-disabled navigation button** (browser; gap)
-     Reading: a disabled next button is natively disabled, so Tab skips it. No test.
-482. `rdp-482` **focuses today's date after the previous button** (browser; gap)
-     Reading: Tab goes from the previous button to the focusable day. No test.
+481. `rdp-481` **does not focus the aria-disabled navigation button** (browser; covered)
+     hlm-calendar-navigation-cases.react-day-picker.spec.ts: "does not focus the aria-disabled navigation button". min and max are our startMonth and endMonth.
+482. `rdp-482` **focuses today's date after the previous button** (browser; covered)
+     hlm-calendar-navigation-cases.react-day-picker.spec.ts: "focuses today's date after the previous button".
 
 ### FocusedDisabledNav › when pressing the disabled navigation button
 
 483. `rdp-483` **keeps focus on the disabled navigation button** (browser; missing feature)
      Our disabled nav button uses the native disabled property, so it cannot keep focus.
-484. `rdp-484` **marks the disabled navigation button as aria-disabled** (browser; gap)
-     Reading: the nav button sets aria-disabled when disabled. The tests check the disabled property only.
+484. `rdp-484` **marks the disabled navigation button as aria-disabled** (browser; covered)
+     hlm-calendar-navigation-cases.react-day-picker.spec.ts: "marks the disabled navigation button as aria-disabled". Asserted without the Enter presses: ours cannot focus the disabled button (rdp-483).
 485. `rdp-485` **does not disable the navigation button element** (browser; missing feature)
      Our nav button is natively disabled, upstream keeps it enabled with aria-disabled only.
 486. `rdp-486` **does not focus today's date** (browser; missing feature)
@@ -2465,10 +2465,10 @@ Maps onto components: the today marker on cells and a day-click event.
 
 ### when rendering a month that contains today
 
-563. `rdp-563` **it should add the default class name for today** (browser; gap)
-     Reading: the cell sets data-today (only when not selected). No test.
-564. `rdp-564` **it should have exactly one ".day_today" class** (browser; gap)
-     Reading: data-today is set from isSameDay with now(). No test that exactly one cell has it.
+563. `rdp-563` **it should add the default class name for today** (browser; covered)
+     hlm-calendar-navigation-cases.react-day-picker.spec.ts: "it should add the default class name for today". The today mark is data-today on the cell.
+564. `rdp-564` **it should have exactly one ".day_today" class** (browser; covered)
+     hlm-calendar-navigation-cases.react-day-picker.spec.ts: "it should have exactly one ".day_today" class". The today mark is data-today on the cell.
 
 ### when the today date is clicked
 
@@ -2746,13 +2746,13 @@ Maps onto components: RTL direction and localized nav labels.
 
 ### when clicking the next month button
 
-625. `rdp-625` **should display the next month** (browser; gap)
-     Reading: next button aria-label and header text come from i18n labelNext/formatHeader; RTL keys are tested, an RTL localized calendar navigating is not. No test.
+625. `rdp-625` **should display the next month** (browser; covered)
+     hlm-calendar-navigation-cases.react-day-picker.spec.ts: "should display the next month". The Arabic labels come from the labels input and the caption from locale ar-EG-u-nu-latn; there are no bundled locale objects.
 
 ### when clicking the previous month button
 
-626. `rdp-626` **should display the previous month** (browser; gap)
-     Reading: previous button aria-label and header text come from i18n labelPrevious/formatHeader. No test in an RTL localized calendar.
+626. `rdp-626` **should display the previous month** (browser; covered)
+     hlm-calendar-navigation-cases.react-day-picker.spec.ts: "should display the previous month". The Arabic labels come from the labels input and the caption from locale ar-EG-u-nu-latn; there are no bundled locale objects.
 
 ## examples/ScopedReactAlias.test.tsx
 
