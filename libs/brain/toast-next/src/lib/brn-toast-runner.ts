@@ -1,6 +1,7 @@
 import type { DestroyRef, NgZone } from '@angular/core';
 import { type BrnPx, type BrnTimeCommand, BrnTimeExecutor } from '@spartan-ng/brain/core';
 import { brnToastNaturalHeight } from './brn-toast-swipe-dom';
+import type { BrnToastCloseObservation } from './model/brn-toast-focus';
 import type { BrnToastCommand, BrnToastDerive, BrnToastDerivedUpdate } from './model/brn-toast-model';
 
 export interface BrnToastRunnerHost<Data> {
@@ -15,7 +16,7 @@ export interface BrnToastRunnerHost<Data> {
 	viewportElement(): HTMLElement | null;
 	activeElement(): Element | null;
 	restoreFocus(): boolean;
-	restorePointerOrigin(): void;
+	closeFocus(observation: BrnToastCloseObservation, next: () => void): void;
 }
 
 function focusVisible(element: Element | null): boolean {
@@ -115,12 +116,25 @@ export class BrnToastRunner<Data> {
 	private _manageFocus(closed: string | null, candidates: readonly string[]): void {
 		const viewport = this._host.viewportElement();
 		const active = this._host.activeElement();
-		if (!(viewport?.contains(active) ?? false)) return;
-		if (!focusVisible(active)) {
-			const closing = closed === null ? viewport : this._host.rootElement(closed);
-			if (closing?.contains(active) ?? false) this._host.restorePointerOrigin();
-			return;
-		}
+		this._host.closeFocus(this._observe(viewport, active, closed), () => {
+			this._focusNext(closed, candidates);
+		});
+	}
+
+	private _observe(
+		viewport: HTMLElement | null,
+		active: Element | null,
+		closed: string | null,
+	): BrnToastCloseObservation {
+		if (!(viewport?.contains(active) ?? false)) return { kind: 'focus-elsewhere' };
+		if (focusVisible(active)) return { kind: 'visible-focus' };
+		const closing = closed === null ? viewport : this._host.rootElement(closed);
+		return (closing?.contains(active) ?? false)
+			? { kind: 'pointer-focus-in-closing' }
+			: { kind: 'pointer-focus-in-other' };
+	}
+
+	private _focusNext(closed: string | null, candidates: readonly string[]): void {
 		const next =
 			closed === null ? null : candidates.map((id) => this._host.rootElement(id)).find((element) => element !== null);
 		if (next === null || next === undefined) this._host.restoreFocus();

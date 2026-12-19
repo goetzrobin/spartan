@@ -25,12 +25,13 @@ import { BrnToastRunner } from './brn-toast-runner';
 import { brnToastExpanded, brnToastFocused, brnToastList, brnToastPlacements } from './model/brn-toast-derived';
 import {
 	BRN_TOAST_FOCUS_NONE,
+	type BrnToastCloseObservation,
 	type BrnToastFocusEvent,
 	type BrnToastFocusState,
 	type BrnToastPressFocus,
+	brnToastCloseFocusTarget,
 	brnToastFocusOrigin,
 	brnToastFocusUpdate,
-	brnToastPointerOrigin,
 } from './model/brn-toast-focus';
 import {
 	type BrnToastCommand,
@@ -78,8 +79,8 @@ export class BrnToastProvider<Data = unknown> implements OnInit {
 		viewportElement: () => this.viewportElement(),
 		activeElement: () => this._document.activeElement,
 		restoreFocus: () => this.restoreFocus(),
-		restorePointerOrigin: () => {
-			this._restorePointerOrigin();
+		closeFocus: (observation, next) => {
+			this._closeFocus(observation, next);
 		},
 	});
 
@@ -177,11 +178,26 @@ export class BrnToastProvider<Data = unknown> implements OnInit {
 		return restored;
 	}
 
-	private _restorePointerOrigin(): void {
-		const origin = brnToastPointerOrigin(this._focus.state());
-		this._focus.send({ type: 'pointer-origin-taken' });
-		if (origin === null) this.restoreFocus();
-		else this._returnFocusTo(origin);
+	private _closeFocus(observation: BrnToastCloseObservation, next: () => void): void {
+		const target = brnToastCloseFocusTarget(this._focus.state(), observation);
+		switch (target.kind) {
+			case 'stay': {
+				return;
+			}
+			case 'next-toast': {
+				next();
+				return;
+			}
+			case 'pointer-origin': {
+				this._focus.send({ type: 'pointer-origin-taken' });
+				this._returnFocusTo(target.origin);
+				return;
+			}
+			case 'f6-origin': {
+				this.restoreFocus();
+				return;
+			}
+		}
 	}
 
 	private _returnFocusTo(origin: HTMLElement): void {

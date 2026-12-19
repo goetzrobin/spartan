@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
 	BRN_TOAST_FOCUS_NONE,
+	type BrnToastCloseObservation,
 	type BrnToastFocusEvent,
 	type BrnToastFocusState,
 	type BrnToastPressFocus,
+	brnToastCloseFocusTarget,
 	brnToastFocusOrigin,
 	brnToastFocusUpdate,
 	brnToastPointerOrigin,
@@ -78,6 +80,27 @@ describe('BrnToast focus transition table', () => {
 			['link', null, null, null],
 			['link', null, null, 'select'],
 			['link', null, null, 'select'],
+		]);
+	});
+
+	it('decides where focus goes when a toast closes, for every observation and pair of origins', () => {
+		const observations: Record<BrnToastCloseObservation['kind'], BrnToastCloseObservation> = {
+			'focus-elsewhere': { kind: 'focus-elsewhere' },
+			'visible-focus': { kind: 'visible-focus' },
+			'pointer-focus-in-closing': { kind: 'pointer-focus-in-closing' },
+			'pointer-focus-in-other': { kind: 'pointer-focus-in-other' },
+		};
+		const table = rows.map((state) =>
+			Object.values(observations).map((observation) => {
+				const target = brnToastCloseFocusTarget(state, observation);
+				return target.kind === 'pointer-origin' ? `pointer:${target.origin}` : target.kind;
+			}),
+		);
+		expect(table).toEqual([
+			['stay', 'next-toast', 'f6-origin', 'stay'],
+			['stay', 'next-toast', 'f6-origin', 'stay'],
+			['stay', 'next-toast', 'pointer:select', 'stay'],
+			['stay', 'next-toast', 'pointer:select', 'stay'],
 		]);
 	});
 });

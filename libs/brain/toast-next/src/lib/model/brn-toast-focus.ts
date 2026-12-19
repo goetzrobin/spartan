@@ -84,3 +84,40 @@ export function brnToastPointerOrigin<Origin>(state: BrnToastFocusState<Origin>)
 		}
 	}
 }
+
+export type BrnToastCloseObservation =
+	| { readonly kind: 'focus-elsewhere' }
+	| { readonly kind: 'visible-focus' }
+	| { readonly kind: 'pointer-focus-in-closing' }
+	| { readonly kind: 'pointer-focus-in-other' };
+
+export type BrnToastCloseFocusTarget<Origin> =
+	| { readonly kind: 'stay' }
+	| { readonly kind: 'next-toast' }
+	| { readonly kind: 'pointer-origin'; readonly origin: Origin }
+	| { readonly kind: 'f6-origin' };
+
+export function brnToastCloseFocusTarget<Origin>(
+	state: BrnToastFocusState<Origin>,
+	observation: BrnToastCloseObservation,
+): BrnToastCloseFocusTarget<Origin> {
+	switch (observation.kind) {
+		case 'focus-elsewhere':
+		case 'pointer-focus-in-other': {
+			return { kind: 'stay' };
+		}
+		case 'visible-focus': {
+			return { kind: 'next-toast' };
+		}
+		case 'pointer-focus-in-closing': {
+			switch (state.pointer.kind) {
+				case 'none': {
+					return { kind: 'f6-origin' };
+				}
+				case 'pressed': {
+					return { kind: 'pointer-origin', origin: state.pointer.origin };
+				}
+			}
+		}
+	}
+}
