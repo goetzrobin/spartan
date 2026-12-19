@@ -248,3 +248,23 @@ test.describe('select-next scroll arrows', () => {
 		expect(Math.abs(downBox.y + downBox.height - (listBox.y + listBox.height))).toBeLessThanOrEqual(1);
 	});
 });
+
+test.describe('select-next trigger name', () => {
+	test('is named by the label that targets it in a form [old-sel-27]', async ({ page }) => {
+		await gotoStory(page, 'select-next--in-form');
+
+		await expect(page.locator('#form-fruit')).toHaveAccessibleName('Favourite fruit');
+	});
+
+	test('is named by the label of the default story [old-sel-29]', async ({ page }) => {
+		await gotoStory(page, 'select-next--default');
+
+		await expect(page.locator('#fruit')).toHaveAccessibleName('Fruit');
+	});
+
+	test('is named in the multiple select [old-sel-30]', async ({ page }) => {
+		await gotoStory(page, 'select-next--multiple');
+
+		await expect(page.locator('#fruit')).toHaveAccessibleName('Fruits');
+	});
+});

@@ -8,7 +8,14 @@ import {
 	inject,
 	input,
 } from '@angular/core';
-import { type BrnOpenHighlight, brnFocusStaysInside } from '@spartan-ng/brain/core';
+import {
+	type BrnOpenHighlight,
+	type BrnUnset,
+	brnFocusStaysInside,
+	brnOptional,
+	brnOptionalBoolean,
+} from '@spartan-ng/brain/core';
+import { brnLabelledBy, brnMergeDescribedBy } from '@spartan-ng/brain/form-control-next';
 import {
 	BrnPopover,
 	BrnPopoverTriggerCell,
@@ -33,6 +40,10 @@ import { BrnSelectStore } from './brn-select-store';
 		'[attr.aria-controls]': '_popover.isOpen() ? _popover.contentId() : null',
 		'[attr.aria-readonly]': '_select.control.readonly() ? "true" : null',
 		'[attr.aria-required]': '_select.control.required() ? "true" : null',
+		'[attr.aria-invalid]': 'invalid() ? "true" : null',
+		'[attr.aria-label]': 'ariaLabel()',
+		'[attr.aria-labelledby]': 'labelledBy()',
+		'[attr.aria-describedby]': 'describedBy()',
 		'[attr.data-popup-open]': '_popover.isOpen() ? "" : null',
 		'[attr.data-pressed]': '_popover.isOpen() ? "" : null',
 		'[attr.data-placeholder]': '_select.placeholder() ? "" : null',
@@ -52,6 +63,22 @@ import { BrnSelectStore } from './brn-select-store';
 export class BrnSelectTrigger implements OnInit, OnDestroy {
 	public readonly id = input<string | undefined>(undefined);
 	public readonly disabled = input<boolean, unknown>(false, { transform: booleanAttribute });
+	public readonly ariaLabel = input<string | undefined, BrnUnset<string>>(undefined, {
+		alias: 'aria-label',
+		transform: brnOptional,
+	});
+	public readonly ariaLabelledby = input<string | undefined, BrnUnset<string>>(undefined, {
+		alias: 'aria-labelledby',
+		transform: brnOptional,
+	});
+	public readonly ariaDescribedby = input<string | undefined, BrnUnset<string>>(undefined, {
+		alias: 'aria-describedby',
+		transform: brnOptional,
+	});
+	public readonly ariaInvalid = input<boolean | undefined, unknown>(undefined, {
+		alias: 'aria-invalid',
+		transform: (value) => (value === '' ? undefined : brnOptionalBoolean(value)),
+	});
 
 	protected readonly _select = inject(BrnSelectStore);
 	protected readonly _popover = inject(BrnPopover);
@@ -67,6 +94,13 @@ export class BrnSelectTrigger implements OnInit, OnDestroy {
 	protected readonly _disabled = computed(() => this.disabled() || this._select.control.disabled());
 	private readonly _ownId = computed(() => this.id() ?? this._select.control.controlId());
 	public readonly triggerId = computed(() => this._cell.id() ?? this._ownId());
+	public readonly invalid = computed(() => this.ariaInvalid() ?? this._select.control.invalid());
+	public readonly labelledBy = computed(() =>
+		brnLabelledBy(this.ariaLabel() ?? null, this.ariaLabelledby() ?? null, this._select.control.labelId()),
+	);
+	public readonly describedBy = computed(() =>
+		brnMergeDescribedBy(this.ariaDescribedby() ?? null, this._select.control.fieldDescribedBy()),
+	);
 
 	ngOnInit(): void {
 		this._cell.register(this._popover.owner(), toBrnTriggerId(this._ownId()));

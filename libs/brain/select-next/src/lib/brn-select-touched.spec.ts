@@ -13,7 +13,7 @@ const OPTIONS = ['Apple', 'Banana'];
 	imports: [BrnSelectImports, BrnFieldImports, ReactiveFormsModule],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<div brnField data-testid="field">
+		<div brnField validationMode="onBlur" data-testid="field">
 			<div brnSelect [formControl]="control" (touched)="touches.push('touched')">
 				<button brnSelectTrigger data-testid="trigger">
 					<brn-select-value placeholder="Select an option" data-testid="value" />
@@ -111,6 +111,21 @@ describe('a select marks its form control touched', () => {
 		expect(control.touched).toBe(true);
 		expect(touches).toEqual(['touched']);
 		expect(get('field').getAttribute('data-touched')).toBe('');
+	});
+
+	it('validates when the popup is blurred [sel-276]', async () => {
+		const fixture = await render(ReactiveHost);
+
+		get('trigger').focus();
+		await openWithFocusInPopup(fixture);
+		expect(get('trigger').hasAttribute('aria-invalid')).toBe(false);
+		await pressOutside(fixture);
+
+		await until(fixture, () => {
+			expect(get('field').getAttribute('data-touched')).toBe('');
+		});
+		expect(get('field').getAttribute('data-invalid')).toBe('');
+		expect(get('trigger').getAttribute('aria-invalid')).toBe('true');
 	});
 
 	it('marks the field as touched on blur [ngsel-164]', async () => {

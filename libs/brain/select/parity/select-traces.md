@@ -723,7 +723,7 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 1. `sel-275` **does not mark as touched when focus moves into the popup** (browser; covered)
    rewrite brn-select-touched.spec.ts: "does not mark as touched when focus moves into the popup". The control and its field stay untouched and the field stays focused while focus is in the popup; the trigger has no `data-touched` / `data-focused` of its own (see old-sel-41).
 2. `sel-276` **validates when the popup is blurred** (browser; covered)
-   e2e: "should have form validation classes and reflect control status". `aria-invalid` appears once the content closes. Ours marks the control touched when the content closes; the form control validates.
+   rewrite brn-select-touched.spec.ts: "validates when the popup is blurred". The field is touched and invalid and the trigger has `aria-invalid` once an outside press closes the popup.
 3. `sel-277` **prop: validate** (browser; not applicable)
    Not applicable: Base UI Field validation (`validate`, `validationMode`); in Angular the form control runs its validators, and spartan only reflects its state.
 4. `sel-278` **passes raw value to validate when itemToStringValue is provided** (browser; not applicable)
@@ -737,7 +737,7 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 8. `sel-282` **prop: validationMode=onBlur** (browser; not applicable)
    Not applicable: Base UI Field validation (`validate`, `validationMode`); in Angular the form control runs its validators, and spartan only reflects its state.
 9. `sel-283` **Field.Label** (browser; covered)
-   e2e name: "is named by the label of the field it sits in".
+   rewrite brn-select-field.spec.ts: "Field.Label".
 10. `sel-284` **Select.Label** (browser; covered)
     e2e name: "is named by the label that targets it in a form".
 11. `sel-285` **does not set fallback aria-labelledby when no label is rendered** (browser; gap)
@@ -746,7 +746,7 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 14. `sel-288` **Field.Label links to trigger and focuses it** (browser; gap)
 15. `sel-289` **Field.Label links to trigger when trigger has an explicit id** (browser; gap)
 16. `sel-290` **Field.Description** (browser; covered)
-    helm form: "assigns description/error ids to the trigger".
+    rewrite brn-select-field.spec.ts: "Field.Description".
 
 ### dynamic items
 

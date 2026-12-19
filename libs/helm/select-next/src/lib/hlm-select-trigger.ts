@@ -9,7 +9,12 @@ export type HlmSelectTriggerSize = 'default' | 'sm';
 @Directive({
 	selector: '[hlmSelectTrigger]',
 	exportAs: 'hlmSelectTrigger',
-	hostDirectives: [{ directive: BrnSelectTrigger, inputs: ['id', 'disabled'] }],
+	hostDirectives: [
+		{
+			directive: BrnSelectTrigger,
+			inputs: ['id', 'disabled', 'aria-label', 'aria-labelledby', 'aria-describedby', 'aria-invalid'],
+		},
+	],
 	host: {
 		'data-slot': 'select-trigger',
 		'[attr.data-size]': 'size()',
