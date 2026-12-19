@@ -76,6 +76,6 @@ export class BrnComboboxTrigger implements OnInit, OnDestroy {
 		if (trigger === null || this._disabled()) return;
 		const input = event.detail === 0 ? 'keyboard' : this._cell.lastInput();
 		this._popover.send({ type: 'trigger-press', trigger, input, action: 'activate' }, event);
-		this._store.input()?.focus();
+		this._store.send({ type: 'trigger-pressed', cause: event });
 	}
 }

@@ -48,6 +48,8 @@ export const AWAITING_ROWS: Record<'open/awaiting-items', Record<ColumnName, str
 		'input-pressed': 'open "Banana" value=Banana [] pointer awaiting-items=none | - | -',
 		'input-pressed/no-click-open': 'open "Banana" value=Banana [] pointer awaiting-items=none | - | -',
 		'input-pressed/disabled': 'same | - | -',
+		'trigger-pressed': 'same | - | focus input',
+		'trigger-pressed/read-only': 'same | - | -',
 		'item-hovered': 'open "Banana" value=Banana [] pointer awaiting-items=none | - | -',
 		'item-hovered/still': 'same | - | -',
 		'item-hovered/off': 'open "Banana" value=Banana [] pointer awaiting-items=none | - | -',

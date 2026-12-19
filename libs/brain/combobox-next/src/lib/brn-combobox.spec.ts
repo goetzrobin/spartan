@@ -138,6 +138,13 @@ describe('BrnCombobox', () => {
 		});
 	});
 
+	it('moves the focus to the input when the trigger is pressed', async () => {
+		await userEvent.click(get('trigger'));
+		await until(fixture, () => {
+			expect(document.activeElement).toBe(input());
+		});
+	});
+
 	it('keeps several values in multiple mode and stays open after a pick', async () => {
 		fixture.componentInstance.multiple.set(true);
 		fixture.componentInstance.value.set([]);

@@ -86,6 +86,8 @@ export const columns = {
 	'input-pressed': sent({ type: 'input-pressed', cause: 'click' }),
 	'input-pressed/no-click-open': sent({ type: 'input-pressed', cause: 'click' }, { openOnInputClick: false }),
 	'input-pressed/disabled': sent({ type: 'input-pressed', cause: 'click' }, { disabled: true }),
+	'trigger-pressed': sent({ type: 'trigger-pressed', cause: 'click' }),
+	'trigger-pressed/read-only': sent({ type: 'trigger-pressed', cause: 'click' }, { readOnly: true }),
 	'item-hovered': sent({ type: 'item-hovered', key: 'c', pointerType: 'mouse', moved: true }),
 	'item-hovered/still': sent({ type: 'item-hovered', key: 'c', pointerType: 'mouse', moved: false }),
 	'item-hovered/off': sent(

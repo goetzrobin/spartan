@@ -134,6 +134,7 @@ export type BrnComboboxEvent<Key, Value, Cause> =
 	| { readonly type: 'composition-ended'; readonly value: string; readonly cause: Cause }
 	| { readonly type: 'key-pressed'; readonly press: BrnFilterKeyPress; readonly cause: Cause }
 	| { readonly type: 'input-pressed'; readonly cause: Cause }
+	| { readonly type: 'trigger-pressed'; readonly cause: Cause }
 	| {
 			readonly type: 'item-hovered';
 			readonly key: Key;

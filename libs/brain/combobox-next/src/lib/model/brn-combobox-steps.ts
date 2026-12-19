@@ -172,6 +172,10 @@ function live<Key, Value, Cause>(
 		case 'input-pressed': {
 			return inputPressed<Key, Value, Cause>(state, context);
 		}
+		case 'trigger-pressed': {
+			if (context.disabled || context.readOnly) return brnComboboxUnchanged(state);
+			return brnComboboxStepped(state, [{ type: 'focus-input' }]);
+		}
 		case 'item-hovered': {
 			return whenOpen(state, (open) => hovered(open, event, context));
 		}
@@ -220,6 +224,7 @@ function brnComboboxKeepsOpening<Key, Value, Cause>(event: BrnComboboxEvent<Key,
 		case 'composition-ended':
 		case 'key-pressed':
 		case 'input-pressed':
+		case 'trigger-pressed':
 		case 'item-hovered':
 		case 'items-left':
 		case 'item-pressed':
