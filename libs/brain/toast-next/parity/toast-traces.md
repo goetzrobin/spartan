@@ -13,6 +13,19 @@ A trace the sonner inventory marked react-only or not applicable is open here, w
 
 toast-next has no 1.x: the 1.x toast is the sonner port, whose 1.x tests stay in the sonner inventory.
 
+## Differences
+
+Where Base UI and toast-next disagree, Base UI wins. These are the places where toast-next cannot do what
+Base UI does, each with the reason.
+
+1. **An empty part stays in the DOM, hidden** (`toast-165`). Base UI renders nothing for a Title or
+   Description without content. Angular cannot remove an element it has already created from inside the
+   part, so `brn-toast-title` and `brn-toast-description` stay in the DOM with `hidden`, no `id`, and do not
+   register with the root: the root gets no `aria-labelledby` / `aria-describedby`, as in Base UI. The
+   elements render the toast's own title and description when nothing is projected, and projected content
+   wins, as in Base UI. The attribute forms (`[brnToastTitle]`, `[brnToastDescription]`) always label the
+   root: their content is the consumer's.
+
 # Base UI toast tests
 
 ## ToastAction.test.tsx
@@ -341,6 +354,7 @@ toast-next has no 1.x: the 1.x toast is the sonner port, whose 1.x tests stay in
 2. `toast-163` **renders the toast ${field} by default** (browser)
 3. `toast-164` **adds ${attribute} to the root element** (browser)
 4. `toast-165` **does not render if it has no children** (browser)
+   The part is hidden instead of removed, see difference 1.
 5. `toast-166` **renders a numeric zero child** (browser)
    Candidate for react-only or not applicable, for the owner to decide. The sonner inventory had: not applicable. A React numeric node; ours takes a text or a component.
 

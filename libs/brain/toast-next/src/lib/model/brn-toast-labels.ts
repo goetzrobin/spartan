@@ -1,30 +1,52 @@
 export type BrnToastLabelPart = 'title' | 'description';
 
+export type BrnToastLabelSource = 'projected' | 'fallback';
+
+export interface BrnToastLabelParts {
+	readonly projected: number;
+	readonly fallback: number;
+}
+
 export interface BrnToastLabelsState {
-	readonly title: number;
-	readonly description: number;
+	readonly title: BrnToastLabelParts;
+	readonly description: BrnToastLabelParts;
 }
 
 export type BrnToastLabelsEvent =
-	| { readonly type: 'part-mounted'; readonly part: BrnToastLabelPart }
-	| { readonly type: 'part-unmounted'; readonly part: BrnToastLabelPart };
+	| { readonly type: 'part-mounted'; readonly part: BrnToastLabelPart; readonly source: BrnToastLabelSource }
+	| { readonly type: 'part-unmounted'; readonly part: BrnToastLabelPart; readonly source: BrnToastLabelSource };
 
 export type BrnToastLabelsOutsideEvent = never;
 
-export const BRN_TOAST_NO_LABELS: BrnToastLabelsState = { title: 0, description: 0 };
+const NO_PARTS: BrnToastLabelParts = { projected: 0, fallback: 0 };
+
+export const BRN_TOAST_NO_LABELS: BrnToastLabelsState = { title: NO_PARTS, description: NO_PARTS };
 
 export function brnToastLabelsUpdate(state: BrnToastLabelsState, event: BrnToastLabelsEvent): BrnToastLabelsState {
-	const mounted = state[event.part];
+	const parts = state[event.part];
+	const mounted = parts[event.source];
 	switch (event.type) {
 		case 'part-mounted': {
-			return { ...state, [event.part]: mounted + 1 };
+			return { ...state, [event.part]: { ...parts, [event.source]: mounted + 1 } };
 		}
 		case 'part-unmounted': {
-			return mounted === 0 ? state : { ...state, [event.part]: mounted - 1 };
+			return mounted === 0 ? state : { ...state, [event.part]: { ...parts, [event.source]: mounted - 1 } };
 		}
 	}
 }
 
-export function brnToastLabelled(state: BrnToastLabelsState, part: BrnToastLabelPart): boolean {
-	return state[part] > 0;
+export function brnToastLabelRendered(source: BrnToastLabelSource, text: string | null): boolean {
+	switch (source) {
+		case 'projected': {
+			return true;
+		}
+		case 'fallback': {
+			return text !== null && text !== '';
+		}
+	}
+}
+
+export function brnToastLabelled(state: BrnToastLabelsState, part: BrnToastLabelPart, text: string | null): boolean {
+	const parts = state[part];
+	return parts.projected > 0 || (parts.fallback > 0 && brnToastLabelRendered('fallback', text));
 }

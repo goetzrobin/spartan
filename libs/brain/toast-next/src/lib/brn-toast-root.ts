@@ -117,7 +117,11 @@ export class BrnToastRoot<Data = unknown> {
 	}
 
 	private _labelId(part: BrnToastLabelPart): string | null {
-		return brnToastLabelled(this._labels.state(), part) ? `${this.baseId()}-${part}` : null;
+		return brnToastLabelled(this._labels.state(), part, this.labelText(part)) ? `${this.baseId()}-${part}` : null;
+	}
+
+	public labelText(part: BrnToastLabelPart): string | null {
+		return this._entry().content[part];
 	}
 
 	public close(): void {
