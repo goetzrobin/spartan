@@ -165,3 +165,29 @@ describe('the next day an arrow key lands on (react-day-picker getNextFocus)', (
 		expect(moved({ isDateDisabled: (date) => sameDay(date, new Date(2020, 0, 2)) })).toEqual(new Date(2020, 0, 3));
 	});
 });
+
+describe('a disabled day (react-day-picker dateMatchModifiers)', () => {
+	const testDay = new Date(2023, 5, 15);
+	const month = new Date(2023, 5, 1);
+
+	describe('when matching the date after', () => {
+		it('should return true [rdp-340]', () => {
+			expect(marks(month, testDay, { max: adapter.subtract(testDay, { days: 1 }) }).disabled).toBe(true);
+			expect(marks(month, testDay, { max: testDay }).disabled).toBe(false);
+		});
+	});
+
+	describe('when matching the date before', () => {
+		it('should return true [rdp-341]', () => {
+			expect(marks(month, testDay, { min: adapter.add(testDay, { days: 1 }) }).disabled).toBe(true);
+			expect(marks(month, testDay, { min: testDay }).disabled).toBe(false);
+		});
+	});
+
+	describe('when the matcher is a function', () => {
+		it('should return the result of the function [rdp-342]', () => {
+			expect(marks(month, testDay, { isDateDisabled: () => true }).disabled).toBe(true);
+			expect(marks(month, testDay, { isDateDisabled: () => false }).disabled).toBe(false);
+		});
+	});
+});
