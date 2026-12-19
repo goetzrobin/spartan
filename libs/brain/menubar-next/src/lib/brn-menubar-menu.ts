@@ -88,7 +88,7 @@ export class BrnMenubarMenu {
 		this._popover.behavior.use({
 			announces: () => true,
 			announced: (announcement) => {
-				membership.announced(announcement);
+				membership.announced(announcement, menubar.cooldownOf(this._popover));
 			},
 		});
 		inject(DestroyRef).onDestroy(() => {
