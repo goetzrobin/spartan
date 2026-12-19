@@ -26,20 +26,16 @@ function topInViewport(view: Awaited<ReturnType<typeof upstream>>, id: string): 
 	template: `
 		<div brnMessageScrollerProvider>
 			<div brnMessageScrollerViewport>
-				<div
-					brnMessageScrollerContent
-					data-testid="content"
-					role="list"
-					aria-busy="true"
-					aria-relevant="additions text"
-				>
+				<div brnMessageScrollerContent data-testid="content" role="list" aria-busy="true" [aria-relevant]="_relevant">
 					<div>message-1</div>
 				</div>
 			</div>
 		</div>
 	`,
 })
-class LiveRegionHost {}
+class LiveRegionHost {
+	protected readonly _relevant = 'additions text';
+}
 
 describe('BrnMessageScroller against the shadcn message scroller', () => {
 	it('exposes derived state, a labelled viewport, and button state [msc-18]', async () => {
