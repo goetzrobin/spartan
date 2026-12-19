@@ -1,5 +1,6 @@
-import { InjectionToken, type Provider, inject } from '@angular/core';
-import type { BrnInstantRule } from './model/brn-popover-model';
+import { InjectionToken, type Provider, type Signal, computed, inject } from '@angular/core';
+import { type BrnPopoverInstant, brnPopoverInstant } from './model/brn-popover-derived';
+import type { BrnInstantRule, BrnPopoverState } from './model/brn-popover-model';
 
 export const BRN_POPOVER_INSTANT_RULE = new InjectionToken<BrnInstantRule>('BrnPopoverInstantRule');
 
@@ -26,4 +27,9 @@ export const BRN_BARE_POPOVER_INSTANT_RULE: BrnInstantRule = 'press-popup';
 
 export function injectBrnPopoverPopupInstantRule(): BrnInstantRule {
 	return inject(BRN_POPOVER_INSTANT_RULE, { optional: true }) ?? BRN_BARE_POPOVER_INSTANT_RULE;
+}
+
+export function injectBrnPopoverInstant(state: Signal<BrnPopoverState>): Signal<BrnPopoverInstant | null> {
+	const rule = injectBrnPopoverPopupInstantRule();
+	return computed(() => brnPopoverInstant(state(), rule));
 }

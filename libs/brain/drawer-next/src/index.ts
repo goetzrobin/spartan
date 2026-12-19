@@ -53,6 +53,7 @@ export * from './lib/model/brn-drawer-model';
 export * from './lib/model/brn-drawer-nesting';
 export * from './lib/model/brn-drawer-program';
 export * from './lib/model/brn-drawer-provider';
+export * from './lib/model/brn-drawer-registry';
 export * from './lib/model/brn-drawer-release';
 export * from './lib/model/brn-drawer-snap-points';
 export * from './lib/model/brn-drawer-steps';

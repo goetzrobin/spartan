@@ -111,7 +111,7 @@ export function brnDrawerSnapChangeReason(change: BrnDrawerSnapChange): BrnDrawe
 	}
 }
 
-export type BrnDrawerSwipeUnclaimedReason = 'unattributed' | 'yielded-to-scroll' | 'scroller-in-control';
+export type BrnDrawerSwipeUnclaimedReason = 'unattributed' | 'yielded-to-scroll';
 
 export type BrnDrawerSwipeCloseAnswer = 'closing' | 'refused' | 'waiting';
 

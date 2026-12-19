@@ -179,7 +179,15 @@ export function resetOnClose(
 	};
 }
 
-export function dismissedFrom(state: Dismissing | Awaiting, context: BrnDrawerContext): BrnDrawerStep {
+function closedChange(value: BrnDrawerSnapPoint | null, reason: BrnDrawerChangeReason): BrnDrawerSnapChange {
+	return reason === 'swipe' ? { kind: 'swipe-closed', value } : { kind: 'drawer-closed', value, reason };
+}
+
+export function dismissedFrom(
+	state: Dismissing | Awaiting,
+	context: BrnDrawerContext,
+	reason: BrnDrawerChangeReason,
+): BrnDrawerStep {
 	const listed = context.snapPoints.length > 0;
 	return {
 		state: {
@@ -191,7 +199,7 @@ export function dismissedFrom(state: Dismissing | Awaiting, context: BrnDrawerCo
 			offset: state.offset,
 			scalar: state.scalar,
 		},
-		commands: listed ? [snapChange({ kind: 'swipe-closed', value: context.defaultSnapPoint })] : [],
+		commands: listed ? [snapChange(closedChange(context.defaultSnapPoint, reason))] : [],
 	};
 }
 

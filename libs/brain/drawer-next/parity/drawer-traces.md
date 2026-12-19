@@ -2,7 +2,7 @@
 
 Sources, each test listed once:
 
-- Base UI `packages/react/src/drawer`, commit c89b313. Ids `drw-<n>`. The drawer tests call no shared suite; `describeConformance` is one line per file, under Not applicable.
+- Base UI `packages/react/src/drawer`, commit 37df60d (v1.10.0), with the shared suite its tests call (`packages/react/test`). Ids `drw-<n>`. Since v1.10.0 DrawerPopup.test.tsx calls `dialogPopupKeyTests`, listed under DrawerPopup.test.tsx; `describeConformance` is one line per file, under Not applicable.
 - ng-primitives, commit 9c4c57d, has no drawer and nothing drawer-like. Its only swipe is the toast's swipe to dismiss, which is a toast trace. No ids.
 - shadcn's drawer is built on vaul. Vaul is not checked out, so its tests are not listed here.
 - 1.x tests of the drawer, commit 1018df53. Ids `old-drw-<n>`, in the last part.
@@ -125,6 +125,17 @@ The provider tracks every open drawer so that `Drawer.Indent` and `Drawer.Indent
 3. `drw-56` **leaves focus on the trigger when initial focus is disabled** (browser; same as dialog dlg-170)
 4. `drw-57` **stops composite navigation keys from escaping the popup** (browser; missing feature)
    An arrow key pressed in a field inside the popup does not reach a listener outside it; other keys do.
+   Removed upstream in v1.10.0 (64e6cdf, #6426). Its successor is dialogPopupKeyTests "lets document listeners receive navigation keys when $name", which asserts the opposite: the arrow keys now reach document listeners. That is `drw-287`.
+
+### composite key propagation (dialogPopupKeyTests), added in v1.10.0
+
+Added upstream in v1.10.0 (64e6cdf, #6426): `packages/react/test/dialogPopupKeyTests.tsx`, called from DrawerPopup.test.tsx and DialogPopup.test.tsx.
+
+1. `drw-287` **lets document listeners receive navigation keys when $name** (browser)
+   Two variants: standalone, and under a Menu.Root with no open menu (menu-next's `brnMenu`).
+2. `drw-288` **keeps focus in a popup portaled $name the toolbar** (browser; gap)
+   Two variants: portaled outside and inside a Toolbar.Root. Base UI's `useDialogPopupKeyDown` stops the composite keys when the popup sits inside a composite root's DOM; that is the dialog popup's behaviour (`BrnDialogPopup`), and there is no toolbar-next to port the test against.
+3. `drw-289` **keeps the parent submenu open when ArrowLeft is pressed in the popup** (browser)
 
 ### prop: id
 
@@ -135,9 +146,10 @@ The provider tracks every open drawer so that `Drawer.Indent` and `Drawer.Indent
 
 1. `drw-60` **applies a negative snap point offset to upward drawers** (browser)
 2. `drw-61` **keeps the last measured popup height while nested content stretches it** (browser)
-3. `drw-62` **ignores a queued measurement after the popup unmounts** (browser; missing feature)
+3. `drw-62` **ignores a queued measurement after the popup unmounts** (browser)
+   A measurement queued before the popup unmounted is ignored, so the drawer keeps the popup unmounted; Base UI checks only that it does not throw.
 4. `drw-63` **includes border size in frontmost height CSS variable for nested drawers** (browser)
-5. `drw-64` **keeps the parent nested state when a closed handle-backed nested drawer mounts** (browser; missing feature)
+5. `drw-64` **keeps the parent nested state when a closed handle-backed nested drawer mounts** (browser)
    The drawer counts nested drawers only. The dialog trace dlg-66 is the same case for dialogs.
 6. `drw-65` **does not treat dialogs inside nested drawers as nested drawers** (browser)
 7. `drw-66` **does not treat alert dialogs inside nested drawers as nested drawers** (browser)
@@ -196,6 +208,15 @@ The swipe area is an element at the edge of the page that opens the drawer when 
 30. `drw-103` **does not open on an in-place press-release without movement** (browser)
 31. `drw-104` **does not open a horizontal drawer on a stationary pointer move** (browser)
 
+### added in v1.10.0
+
+1. `drw-290` **opens on a single $name touch move flick inside a cross-axis scroll container** (browser)
+   Two variants: cancelable and non-cancelable. Added upstream in v1.10.0 (7f8b45f, #6461).
+2. `drw-291` **keeps the velocity of a single touch move flick inside $name** (browser)
+   Two variants: a cross-axis scroll container and a scroll container at its edge. Added upstream in v1.10.0 (6dbf158, #6548).
+3. `drw-292` **$name on a flick in a scroll container with dir="$dir"** (browser)
+   Eleven variants: right-to-left, fractional and reversed-row scroll edges. Added upstream in v1.10.0 (b6f173d, #6559). A touch on a swipe-axis scroller opens only once a move toward the open direction finds the scroller at its start edge; the edge test is shared with the viewport.
+
 ## DrawerViewport.test.tsx
 
 The viewport takes the pointer and touch input of a swipe to dismiss: where a swipe may start, when it yields to scrolling, and what it leaves behind. `data-base-ui-swipe-ignore` is Base UI's attribute; ours would have its own name.
@@ -209,9 +230,10 @@ The viewport takes the pointer and touch input of a swipe to dismiss: where a sw
 4. `drw-108` **does not clear text selection on touch swipe start** (browser)
 5. `drw-109` **starts touch swipes from interactive elements** (browser; missing feature)
 6. `drw-110` **uses shadow-root hit testing for touch swipe targets** (browser; missing feature)
-7. `drw-111` **starts a swipe inside a shadow root using real hit testing** (browser; missing feature)
+   The shadow-root hit test is in (drw-111). The test also expects `data-swiping` on the backdrop right after the touchstart, before any move; ours sets it once the drag is attributed, the same gap as `drw-112`.
+7. `drw-111` **starts a swipe inside a shadow root using real hit testing** (browser)
 8. `drw-112` **clears the backdrop data-swiping attribute when the drawer unmounts mid-swipe** (browser; missing feature)
-9. `drw-113` **uses the event target for non-keyboard touch scroll arbitration** (browser; missing feature)
+9. `drw-113` **uses the event target for non-keyboard touch scroll arbitration** (browser)
 10. `drw-114` **scrolls instead of swiping when a touch drag starts on an SVG inside scrolled content** (browser)
 11. `drw-115` **does not start a mouse drag swipe from an SVG inside scrollable content** (browser)
 12. `drw-116` **dismisses with a touch swipe down that starts on an SVG inside a top-edge scroll container** (browser)
@@ -232,7 +254,8 @@ The viewport takes the pointer and touch input of a swipe to dismiss: where a sw
 
 ### scrolling and swiping
 
-1. `drw-124` **does not prevent native touch scrolling in portaled descendants** (browser; missing feature)
+1. `drw-124` **does not prevent native touch scrolling in portaled descendants** (browser)
+   Ours portals a popover-next popup out of the drawer content. A DOM portal keeps its touches away from the viewport, where Base UI's React portal bubbles them to it and checks the target; with the popup rendered inline the move is prevented and the test fails.
 2. `drw-125` **allows touch gestures on a portaled combobox popup without starting drawer swipe** (browser; missing feature)
 3. `drw-126` **does not start non-touch swipes from Drawer.Content** (browser)
 4. `drw-127` **does not jump when touch starts outside the popup and then enters it** (browser; missing feature)
@@ -242,8 +265,8 @@ The viewport takes the pointer and touch input of a swipe to dismiss: where a sw
 8. `drw-131` **clears nested swiping when a nested drawer swipe is reversed before release** (browser)
 9. `drw-132` **prevents touchmove at scroll top when swiping down on scrollable content** (browser)
 10. `drw-133` **prevents touchmove at scroll bottom when swiping up on scrollable content** (browser)
-11. `drw-134` **prevents touchmove when a scrollable ancestor wraps the popup at the top** (browser; missing feature)
-12. `drw-135` **starts a swipe away from the page scroll edge when the body is a scroll container** (browser; missing feature)
+11. `drw-134` **prevents touchmove when a scrollable ancestor wraps the popup at the top** (browser)
+12. `drw-135` **starts a swipe away from the page scroll edge when the body is a scroll container** (browser)
 13. `drw-136` **prevents touchmove when there is no scroll container** (browser)
 14. `drw-137` **does not block touchmove on native range inputs** (browser)
 15. `drw-138` **does not block touchmove on slider thumb range inputs** (browser; missing feature)
@@ -260,8 +283,8 @@ The viewport takes the pointer and touch input of a swipe to dismiss: where a sw
 26. `drw-149` **dismisses from a bottom-edge scroll container with a touch swipe up** (browser)
 27. `drw-150` **dismisses from a left-edge horizontal scroll container with a touch swipe right** (browser)
 28. `drw-151` **dismisses from a right-edge horizontal scroll container with a touch swipe left** (browser)
-29. `drw-152` **expands a collapsed sheet when the first move from a %s leaves the popup** (browser; missing feature)
-    Two variants: an HTML and an SVG scroller.
+29. `drw-152` **expands a collapsed sheet when the first move from a %s leaves the popup** (browser)
+    Three variants at v1.10.0: an HTML scroller, an SVG scroller and a cross-axis ignore marker.
 30. `drw-153` **allows horizontal swipe dismiss from a vertical scroll container** (browser)
 31. `drw-154` **does not prevent a sub-slop first touchmove over cross-axis scrollable content** (browser)
 32. `drw-155` **claims the gesture once the drawer axis passes the slop over cross-axis scrollable content** (browser)
@@ -308,6 +331,15 @@ The viewport takes the pointer and touch input of a swipe to dismiss: where a sw
 11. `drw-190` **prevents page scrolling for a non-overflowing touch scroll container** (browser)
 12. `drw-191` **keeps a claimed scroll-edge swipe moving through non-cancelable events** (browser)
 13. `drw-192` **does not claim a stationary touch in overflowing content** (browser)
+
+### added in v1.10.0
+
+1. `drw-293` **does not start a $pointerType swipe when dragging from a portaled descendant onto the drawer** (browser)
+   Two variants: mouse and pen. Added upstream in v1.10.0 (c696101, #6450). As in `drw-124`, ours portals a popover-next popup out of the drawer content: a DOM portal keeps its pointerdown away from the viewport, where Base UI's React portal bubbles it there. With the popup moved inside the drawer popup the swipe starts and the test fails.
+2. `drw-294` **does not ignore a touch swipe on the drawer after a pen pointerdown in a portaled descendant** (browser; missing feature)
+   Added upstream in v1.10.0 (c696101, #6450). The test expects `data-swiping` on the backdrop right after the touchstart, before any move; ours sets it once the drag is attributed, the same gap as `drw-110` and `drw-112`.
+3. `drw-295` **dismisses from a top-edge scroll container on a fast flick after a held press** (browser)
+   Added upstream in v1.10.0 (6dbf158, #6548).
 
 ## DrawerVirtualKeyboardProvider.test.tsx
 

@@ -652,21 +652,21 @@ Called from PopoverRoot.test.tsx since v1.10.0 (#6488 moved these tests out of `
 
 ### Escape key
 
-1. `dismiss-conformance-1` **prevents the default action of the Escape key that closes it** (browser; gap)
+1. `dismiss-conformance-1` **prevents the default action of the Escape key that closes it** (browser; covered)
    New for the popover in v1.10.0.
-2. `dismiss-conformance-2` **passes the Escape keydown to onOpenChange** (browser; gap)
+2. `dismiss-conformance-2` **passes the Escape keydown to onOpenChange** (browser; covered)
    New for the popover in v1.10.0.
-3. `dismiss-conformance-3` **keeps the default action of an Escape key whose close is canceled** (browser; gap)
+3. `dismiss-conformance-3` **keeps the default action of an Escape key whose close is canceled** (browser; covered)
    New for the popover in v1.10.0.
 
-4. `dismiss-conformance-4` **closes only the later of two instances opened in $order on Escape, and the earlier on the next** (browser; gap)
+4. `dismiss-conformance-4` **closes only the later of two instances opened in $order on Escape, and the earlier on the next** (browser; covered)
    New for the popover in v1.10.0.
 
 ### IME composition
 
 1. `conformance-1` **Escape still closes after a composition ended without `compositionend`** (tree)
    Moved upstream in v1.10.0 (#6488) from popupConformanceTests › IME dismissal to popupDismissConformanceTests › IME composition.
-2. `dismiss-conformance-5` **dismisses on an Escape after the composition ends** (browser; gap)
+2. `dismiss-conformance-5` **dismisses on an Escape after the composition ends** (browser; covered)
    New for the popover in v1.10.0.
 3. `conformance-2-3` **an IME Escape (`isComposing`, or keyCode 229) does not close** (tree): the tree drops these before they become `escape`.
    Moved upstream in v1.10.0 (#6488) from popupConformanceTests › IME dismissal to popupDismissConformanceTests › IME composition.
@@ -675,11 +675,11 @@ Called from PopoverRoot.test.tsx since v1.10.0 (#6488 moved these tests out of `
 
 ### outside press
 
-1. `dismiss-conformance-7` **closes on an outside click** (browser; gap)
+1. `dismiss-conformance-7` **closes on an outside click** (browser; covered)
    New for the popover in v1.10.0.
-2. `dismiss-conformance-8` **stays open on a click inside the popup** (browser; gap)
+2. `dismiss-conformance-8` **stays open on a click inside the popup** (browser; covered)
    New for the popover in v1.10.0.
-3. `dismiss-conformance-9` **closes on an outside press that a listener on its target stops** (browser; gap)
+3. `dismiss-conformance-9` **closes on an outside press that a listener on its target stops** (browser; covered)
    New for the popover in v1.10.0.
 4. `dismiss-conformance-10` **stays open on a click inside after an outside click is stopped before its target** (browser; gap)
    New for the popover in v1.10.0.
@@ -689,11 +689,11 @@ Called from PopoverRoot.test.tsx since v1.10.0 (#6488 moved these tests out of `
    New for the popover in v1.10.0.
 7. `dismiss-conformance-13` **registers its document touch listeners as passive** (browser; gap)
    New for the popover in v1.10.0.
-8. `dismiss-conformance-14` **does not cancel the default action of an outside touchmove** (browser; gap)
+8. `dismiss-conformance-14` **does not cancel the default action of an outside touchmove** (browser; covered)
    New for the popover in v1.10.0.
 9. `dismiss-conformance-15` **stays open on a click on an element added to the page while open** (browser; gap)
    New for the popover in v1.10.0.
-10. `dismiss-conformance-16` **$name on a press inside the $pressed of two instances opened in $order** (browser; gap)
+10. `dismiss-conformance-16` **$name on a press inside the $pressed of two instances opened in $order** (browser; covered)
     New for the popover in v1.10.0.
 
 ### outside press › touch ownership in a shared portal container
@@ -703,35 +703,35 @@ Called from PopoverRoot.test.tsx since v1.10.0 (#6488 moved these tests out of `
 
 ### outside press
 
-1. `dismiss-conformance-18` **closes on the click of an outside $pointerType press, not on the press** (browser; gap)
+1. `dismiss-conformance-18` **closes on the click of an outside $pointerType press, not on the press** (browser; covered)
    New for the popover in v1.10.0.
-2. `dismiss-conformance-19` **stays open when a press starts inside and is released outside** (browser; gap)
+2. `dismiss-conformance-19` **stays open when a press starts inside and is released outside** (browser; covered)
    New for the popover in v1.10.0.
 3. `dismiss-conformance-20` **stays open when a press starts outside and is released inside** (browser; gap)
    New for the popover in v1.10.0.
 4. `dismiss-conformance-21` **ignores only the first outside click after a press is dragged out** (browser; gap)
    New for the popover in v1.10.0.
-5. `dismiss-conformance-22` **closes on an outside click after a right-click inside the popup** (browser; gap)
+5. `dismiss-conformance-22` **closes on an outside click after a right-click inside the popup** (browser; covered)
    New for the popover in v1.10.0.
 6. `dismiss-conformance-23` **stays open on the rest of the press that opened it** (browser; gap)
    New for the popover in v1.10.0.
-7. `dismiss-conformance-24` **closes on $name outside click without a press** (browser; gap)
+7. `dismiss-conformance-24` **closes on $name outside click without a press** (browser; covered)
    New for the popover in v1.10.0.
-8. `dismiss-conformance-25` **closes on an outside click whose press had only a pointerdown** (browser; gap)
+8. `dismiss-conformance-25` **closes on an outside click whose press had only a pointerdown** (browser; covered)
    New for the popover in v1.10.0.
 
 ### outside press › after a press inside whose default is prevented
 
 1. `dismiss-conformance-26` **ignores only an outside click right after the press is $name outside** (browser; gap)
    New for the popover in v1.10.0.
-2. `dismiss-conformance-27` **closes on the next outside click when no click follows the release** (browser; gap)
+2. `dismiss-conformance-27` **closes on the next outside click when no click follows the release** (browser; covered)
    New for the popover in v1.10.0.
 
 ### outside press
 
 1. `dismiss-conformance-28` **stays open on an outside click after $name while open** (browser; gap)
    New for the popover in v1.10.0.
-2. `dismiss-conformance-29` **closes as soon as an outside touch moves more than 10px** (browser; gap)
+2. `dismiss-conformance-29` **closes as soon as an outside touch moves more than 10px** (browser; covered)
    New for the popover in v1.10.0.
 3. `dismiss-conformance-30` **$name when an outside touch that moved $distance px ends** (browser; gap)
    New for the popover in v1.10.0.
@@ -753,7 +753,7 @@ Called from PopoverPopup.test.tsx for a non-modal and a modal popover (`focusTra
 
 ### prop: initialFocus
 
-1. `focus-conformance-2` **focuses the first focusable element by default** (browser; gap)
+1. `focus-conformance-2` **focuses the first focusable element by default** (browser; covered)
    New for the popover in v1.10.0.
 2. `focus-conformance-3` **focuses the checked radio of a named group by default** (browser; gap)
    New for the popover in v1.10.0.
@@ -780,7 +780,7 @@ Called from PopoverPopup.test.tsx for a non-modal and a modal popover (`focusTra
    New for the popover in v1.10.0.
 2. `focus-conformance-13` **clears the keyboard close type before a programmatic close in the next keepMounted session** (browser; gap)
    New for the popover in v1.10.0.
-3. `focus-conformance-14` **focuses the trigger by default** (browser; gap)
+3. `focus-conformance-14` **focuses the trigger by default** (browser; covered)
    New for the popover in v1.10.0.
 4. `focus-conformance-15` **focuses the element of a ref** (browser; gap)
    New for the popover in v1.10.0.
@@ -805,21 +805,21 @@ Called from PopoverPopup.test.tsx for a non-modal and a modal popover (`focusTra
 
 ### Tab order
 
-1. `focus-conformance-25` **wraps focus within the popup on Tab and Shift+Tab** (browser; gap)
+1. `focus-conformance-25` **wraps focus within the popup on Tab and Shift+Tab** (browser; covered)
    New for the popover in v1.10.0.
-2. `focus-conformance-26` **hides the content outside the popup from assistive technology while open** (browser; gap)
+2. `focus-conformance-26` **hides the content outside the popup from assistive technology while open** (browser; covered)
    New for the popover in v1.10.0.
-3. `focus-conformance-27` **keeps live regions outside the popup exposed to assistive technology while open** (browser; gap)
+3. `focus-conformance-27` **keeps live regions outside the popup exposed to assistive technology while open** (browser; covered)
    New for the popover in v1.10.0.
 4. `focus-conformance-28` **keeps the content outside the popup exposed to assistive technology while open** (browser; gap)
    New for the popover in v1.10.0.
 5. `focus-conformance-29` **keeps the popup content exposed to assistive technology while open** (browser; gap)
    New for the popover in v1.10.0.
-6. `focus-conformance-30` **moves focus from the trigger into the popup on Tab** (browser; gap)
+6. `focus-conformance-30` **moves focus from the trigger into the popup on Tab** (browser; covered)
    New for the popover in v1.10.0.
-7. `focus-conformance-31` **moves focus from the start of the popup back to the trigger on Shift+Tab** (browser; gap)
+7. `focus-conformance-31` **moves focus from the start of the popup back to the trigger on Shift+Tab** (browser; covered)
    New for the popover in v1.10.0.
-8. `focus-conformance-32` **closes and moves focus from the end of the popup to the element after the trigger on Tab** (browser; gap)
+8. `focus-conformance-32` **closes and moves focus from the end of the popup to the element after the trigger on Tab** (browser; covered)
    New for the popover in v1.10.0.
 
 ### focus recovery
