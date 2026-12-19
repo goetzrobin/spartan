@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideFlaskConical, lucideHouse } from '@ng-icons/lucide';
-import { HlmCommandImports } from '@spartan-ng/helm/command';
+import { HlmCommandImports } from '@spartan-ng/helm/command-next';
 import { HlmDialogImports } from '@spartan-ng/helm/dialog-next';
 import { explorerStoryPath, explorerTextMatches } from './explorer-selection';
 import { ExplorerStore } from './explorer-store';
@@ -29,10 +29,10 @@ import { ExplorerStore } from './explorer-store';
 				<hlm-command class="rounded-none border-0" [filter]="_matches">
 					<hlm-command-input placeholder="Search stories…" />
 					<hlm-command-list class="max-h-[min(60vh,28rem)]">
-						<div *hlmCommandEmptyState hlmCommandEmpty>No story found.</div>
+						<hlm-command-empty>No story found.</hlm-command-empty>
 						<hlm-command-group>
 							<hlm-command-group-label>Explorer</hlm-command-group-label>
-							<button hlm-command-item value="overview home" (selected)="_store.home()">
+							<button hlmCommandItem value="overview home" (selected)="_store.home()">
 								<ng-icon name="lucideHouse" />
 								Overview
 							</button>
@@ -42,7 +42,7 @@ import { ExplorerStore } from './explorer-store';
 								<hlm-command-group-label>{{ component.title }}</hlm-command-group-label>
 								@for (story of component.stories; track story.id) {
 									<button
-										hlm-command-item
+										hlmCommandItem
 										[value]="_path(component, story) + ' ' + component.title + ' ' + story.name"
 										[attr.data-story]="_path(component, story)"
 										(selected)="_store.choose(component, story)"
