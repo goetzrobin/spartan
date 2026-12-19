@@ -551,11 +551,11 @@ Called from TooltipRoot.test.tsx since v1.10.0 (#6488 moved these tests out of `
 
 ### Escape key
 
-1. `tt-212` **prevents the default action of the Escape key that closes it** (browser; gap)
+1. `tt-212` **prevents the default action of the Escape key that closes it** (browser; covered)
    New for the tooltip in v1.10.0.
-2. `tt-213` **passes the Escape keydown to onOpenChange** (browser; gap)
+2. `tt-213` **passes the Escape keydown to onOpenChange** (browser; covered)
    New for the tooltip in v1.10.0.
-3. `tt-214` **keeps the default action of an Escape key whose close is canceled** (browser; gap)
+3. `tt-214` **keeps the default action of an Escape key whose close is canceled** (browser; covered)
    New for the tooltip in v1.10.0.
 
 4. `tt-215` **closes only the later of two instances opened in $order on Escape, and the earlier on the next** (browser; gap)
@@ -565,7 +565,7 @@ Called from TooltipRoot.test.tsx since v1.10.0 (#6488 moved these tests out of `
 
 1. `tt-116` **dismisses after a composition is dropped without compositionend** (tree; shared conformance-1)
    Moved upstream in v1.10.0 (#6488) from popupConformanceTests › IME dismissal to popupDismissConformanceTests › IME composition.
-2. `tt-216` **dismisses on an Escape after the composition ends** (browser; gap)
+2. `tt-216` **dismisses on an Escape after the composition ends** (browser; covered)
    New for the tooltip in v1.10.0.
 3. `tt-117` **preserves the popup for an IME Escape identified by isComposing or keyCode 229** (tree; shared conformance-2-3)
    Moved upstream in v1.10.0 (#6488) from popupConformanceTests › IME dismissal to popupDismissConformanceTests › IME composition.
@@ -574,11 +574,11 @@ Called from TooltipRoot.test.tsx since v1.10.0 (#6488 moved these tests out of `
 
 ### outside press
 
-1. `tt-218` **closes on an outside click** (browser; gap)
+1. `tt-218` **closes on an outside click** (browser; covered)
    New for the tooltip in v1.10.0.
-2. `tt-219` **stays open on a click inside the popup** (browser; gap)
+2. `tt-219` **stays open on a click inside the popup** (browser; covered)
    New for the tooltip in v1.10.0.
-3. `tt-220` **closes on an outside press that a listener on its target stops** (browser; gap)
+3. `tt-220` **closes on an outside press that a listener on its target stops** (browser; covered)
    New for the tooltip in v1.10.0.
 4. `tt-221` **stays open on a click inside after an outside click is stopped before its target** (browser; gap)
    New for the tooltip in v1.10.0. Upstream skips it for the tooltip (`skipIf(mouse !== 'intentional')`): a not-applicable candidate for the owner, in the total until then.
@@ -588,7 +588,7 @@ Called from TooltipRoot.test.tsx since v1.10.0 (#6488 moved these tests out of `
    New for the tooltip in v1.10.0.
 7. `tt-224` **registers its document touch listeners as passive** (browser; gap)
    New for the tooltip in v1.10.0.
-8. `tt-225` **does not cancel the default action of an outside touchmove** (browser; gap)
+8. `tt-225` **does not cancel the default action of an outside touchmove** (browser; covered)
    New for the tooltip in v1.10.0.
 9. `tt-226` **stays open on a click on an element added to the page while open** (browser; gap)
    New for the tooltip in v1.10.0. Upstream skips it for the tooltip (`skipIf(!ignoresElementsAddedWhileOpen)`): a not-applicable candidate for the owner, in the total until then.
@@ -604,17 +604,17 @@ Called from TooltipRoot.test.tsx since v1.10.0 (#6488 moved these tests out of `
 
 1. `tt-229` **closes on the outside $pointerType press, before its click** (browser; gap)
    New for the tooltip in v1.10.0.
-2. `tt-230` **closes as soon as an outside touch moves more than 10px** (browser; gap)
+2. `tt-230` **closes as soon as an outside touch moves more than 10px** (browser; covered)
    New for the tooltip in v1.10.0.
 3. `tt-231` **$name when an outside touch that moved $distance px ends** (browser; gap)
    New for the tooltip in v1.10.0.
-4. `tt-232` **ignores a touch that began before the popup reopened and moves $distance px** (browser; gap)
+4. `tt-232` **ignores a touch that began before the popup reopened and moves $distance px** (browser; covered)
    New for the tooltip in v1.10.0.
 5. `tt-233` **closes on the mouse event that follows an outside tap, not on its pointerdown** (browser; gap)
    New for the tooltip in v1.10.0.
 6. `tt-234` **$name on a mouse event $heldFor ms into an outside touch that has not ended** (browser; gap)
    New for the tooltip in v1.10.0.
-7. `tt-235` **stays open when a touch that starts inside the popup moves away** (browser; gap)
+7. `tt-235` **stays open when a touch that starts inside the popup moves away** (browser; covered)
    New for the tooltip in v1.10.0.
 
 ## Shared suite: portalConformanceTests
@@ -623,15 +623,15 @@ Called from TooltipPortal.test.tsx since v1.10.0 (#6488), with `exhaustive: true
 
 ### prop: container
 
-1. `tt-236` **renders the popup inside an element** (browser; gap)
+1. `tt-236` **renders the popup inside an element** (browser; covered)
    New for the tooltip in v1.10.0.
-2. `tt-237` **renders the popup inside the element of a ref** (browser; gap)
+2. `tt-237` **renders the popup inside the element of a ref** (browser; covered)
    New for the tooltip in v1.10.0.
-3. `tt-238` **renders the popup inside a container that is set after the first render** (browser; gap)
+3. `tt-238` **renders the popup inside a container that is set after the first render** (browser; covered)
    New for the tooltip in v1.10.0.
 4. `tt-239` **moves the popup when the container changes** (browser; gap)
    New for the tooltip in v1.10.0.
-5. `tt-240` **mounts only inside the ref of $name attached in the same commit (strict: $strict)** (browser; gap)
+5. `tt-240` **mounts only inside the ref of $name attached in the same commit (strict: $strict)** (browser; covered)
    New for the tooltip in v1.10.0.
 
 ### event propagation
@@ -640,7 +640,7 @@ Called from TooltipPortal.test.tsx since v1.10.0 (#6488), with `exhaustive: true
    New for the tooltip in v1.10.0.
 2. `tt-242` **dispatches a bubbling event from the popup to React ancestors once** (browser; gap)
    New for the tooltip in v1.10.0.
-3. `tt-243` **dispatches a bubbling event from the popup to the portal element once** (browser; gap)
+3. `tt-243` **dispatches a bubbling event from the popup to the portal element once** (browser; covered)
    New for the tooltip in v1.10.0.
 
 ### container resolution
