@@ -100,7 +100,7 @@ export class BrnDrawerBackdrop {
 		'[style.--drawer-swipe-movement-y.px]': '_drawer.swipeMovement().y',
 		'[style.--drawer-snap-point-offset.px]': '_drawer.snapPointOffset()',
 		'[style.--drawer-swipe-strength]': '_drawer.swipeStrength()',
-		'[style.--drawer-swipe-progress]': '"0"',
+		'[style.--drawer-swipe-progress]': '_drawer.nestedSwipeProgress()',
 		'[attr.data-swipe-direction]': '_drawer.swipeDirection()',
 		'[attr.data-swiping]': '_swiping() ? "" : null',
 		'[style.transition]': '_holdsTransition() ? "none" : null',

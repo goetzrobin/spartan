@@ -1,8 +1,6 @@
 import { DOCUMENT } from '@angular/common';
 import {
-	DestroyRef,
 	Directive,
-	NgZone,
 	type OnChanges,
 	type OnDestroy,
 	type OnInit,
@@ -13,23 +11,22 @@ import {
 	input,
 	output,
 } from '@angular/core';
-import { BrnTimeExecutor, brnProgram } from '@spartan-ng/brain/core';
+import { brnProgram } from '@spartan-ng/brain/core';
 import { BrnDialog } from '@spartan-ng/brain/dialog-next';
 import { BrnPopover } from '@spartan-ng/brain/popover-next';
 import { BRN_DRAWER_PROVIDER, type BrnDrawerVisualSource } from './brn-drawer-provider';
-import { BRN_DRAWER_UNSET_CONTEXT, brnDrawerChangedLater, brnRunDrawerCommand } from './brn-drawer-runner';
-import { brnDrawerGuardReleaseClicks, brnRunDrawerSwipeAreaCommand } from './brn-drawer-swipe-area-part';
 import {
-	BRN_DRAWER_ROOT,
-	type BrnDrawerRootRef,
-	type BrnDrawerRunTarget,
-	type BrnDrawerSnapPointChangeDetails,
-	type BrnDrawerTimeCommand,
-} from './brn-drawer-token';
+	BRN_DRAWER_UNSET_CONTEXT,
+	brnDrawerChangedLater,
+	brnDrawerRunTarget,
+	brnRunDrawerCommand,
+} from './brn-drawer-runner';
+import { brnDrawerGuardReleaseClicks, brnRunDrawerSwipeAreaCommand } from './brn-drawer-swipe-area-part';
+import { BRN_DRAWER_ROOT, type BrnDrawerRootRef, type BrnDrawerSnapPointChangeDetails } from './brn-drawer-token';
 import { BrnDrawerTouchArbiter } from './brn-drawer-touch-part';
-import { brnDrawerSwipeDismiss } from './brn-drawer-viewport';
 import {
 	brnDrawerPopupHeight,
+	brnDrawerRelayedSwipeProgress,
 	brnDrawerSelectedSnapPoint,
 	brnDrawerSignedSnapPointOffset,
 	brnDrawerSwipeDismissed,
@@ -53,6 +50,7 @@ import {
 	brnDrawerNestedOpenCount,
 	brnDrawerNestedPresent,
 	brnDrawerNestedReport,
+	brnDrawerNestedSwipeProgress,
 	brnDrawerNestedSwiping,
 	brnInitialDrawerNestingState,
 	nextBrnDrawerNestingState,
@@ -126,6 +124,7 @@ export class BrnDrawer implements OnChanges, OnInit, OnDestroy, BrnDrawerRootRef
 	public readonly isOpen = this._dialog.isOpen;
 	public readonly settings = this._dialog.settings;
 	public readonly nested = this._parent !== null;
+	private readonly _active = computed(() => this._popover.isOpen() && !this.nested);
 	public readonly nestedCount = computed(() =>
 		brnDrawerNestedOpenCount(this._nesting.state(), (child) => child.nestedCount()),
 	);
@@ -136,6 +135,9 @@ export class BrnDrawer implements OnChanges, OnInit, OnDestroy, BrnDrawerRootRef
 			(child) => child.swipingWithProgress(),
 			(child) => child.nestedSwiping(),
 		),
+	);
+	public readonly nestedSwipeProgress = computed(() =>
+		brnDrawerNestedSwipeProgress(this._nesting.state(), (child) => child.relayedSwipeProgress()),
 	);
 
 	public readonly context = computed((): BrnDrawerContext => {
@@ -159,23 +161,7 @@ export class BrnDrawer implements OnChanges, OnInit, OnDestroy, BrnDrawerRootRef
 		},
 	});
 
-	private readonly _target: BrnDrawerRunTarget = {
-		time: new BrnTimeExecutor<BrnDrawerTimeCommand>({
-			destroyRef: inject(DestroyRef),
-			zone: inject(NgZone),
-			finished: (ended) => {
-				this.send({ type: 'open-input-frame-ended', outcome: ended.outcome });
-			},
-		}),
-		snapPointChange: this.snapPointChange,
-		snapPointChangeDetails: this.snapPointChangeDetails,
-		popup: () => this._popover.parts.content(),
-		requestSwipeClose: () => brnDrawerSwipeDismiss(this._popover),
-		touch: this._touch,
-		send: (event) => {
-			this.send(event);
-		},
-	};
+	private readonly _target = brnDrawerRunTarget(this, this._popover, this._touch);
 
 	private readonly _program = brnProgram<BrnDrawerProgramState, BrnDrawerProgramEvent, BrnDrawerProgramCommand, null>({
 		initial: brnInitialDrawerProgramState(brnInitialDrawerState({ kind: 'unset' }, BRN_DRAWER_UNSET_CONTEXT)),
@@ -215,7 +201,10 @@ export class BrnDrawer implements OnChanges, OnInit, OnDestroy, BrnDrawerRootRef
 	);
 	public readonly snapPointOffset = computed(() => brnDrawerSignedSnapPointOffset(this.state(), this.context()));
 	public readonly swipeProgress = computed(() =>
-		brnDrawerDriverBackdropProgress(this.swipeDriver(), this.state(), this.context()),
+		brnDrawerDriverBackdropProgress(this.swipeDriver(), this.state(), this.context(), this._active()),
+	);
+	public readonly relayedSwipeProgress = computed(() =>
+		brnDrawerRelayedSwipeProgress(this.state(), this.context(), this.nestedSwipeProgress()),
 	);
 	public readonly swipeDismissed = computed(() => brnDrawerSwipeDismissed(this.state()));
 	public readonly popupHeight = computed(() => brnDrawerPopupHeight(this.state()));
@@ -224,7 +213,7 @@ export class BrnDrawer implements OnChanges, OnInit, OnDestroy, BrnDrawerRootRef
 	);
 	public readonly swipingWithProgress = computed(() => brnDrawerSwipingWithProgress(this.state(), this.context()));
 	public readonly visual = computed(() =>
-		brnDrawerOwnVisual(this.state(), this.context(), this.nested, this.frontmostHeight(), this.swipeDriver()),
+		brnDrawerOwnVisual(this.state(), this.context(), !this._active(), this.frontmostHeight(), this.swipeDriver()),
 	);
 	public readonly swipeStrength = computed(() => brnDrawerSwipeStrength(this.state()));
 
