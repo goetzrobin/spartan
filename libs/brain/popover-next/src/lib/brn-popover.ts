@@ -19,7 +19,7 @@ import { brnOptionalBoolean } from '@spartan-ng/brain/core';
 import { brnSourcedAnchor, brnWithAnchorElement } from './brn-popover-anchor-source';
 import { BrnPopoverAnimations } from './brn-popover-animations';
 import type { BrnFinalFocus, BrnPopoverApi, BrnPopoverChangeDetails } from './brn-popover-api';
-import { BrnPopoverBehaviors, brnCheckPopoverInputs, brnStepDecided } from './brn-popover-behavior';
+import { BrnPopoverBehaviors, brnCheckPopoverInputs, brnKeepInput, brnStepDecided } from './brn-popover-behavior';
 import { injectBrnPopoverFloatMethod } from './brn-popover-float-method';
 import type { BrnPopoverHandle } from './brn-popover-handle';
 import { injectBrnPopoverHoverGlue } from './brn-popover-hover';
@@ -218,6 +218,7 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 		},
 		unmount: () => this.send({ type: 'program-unmount' }),
 	};
+	public readonly behaviorKeepChanged = (keep: boolean) => this.send({ type: 'behavior-keep-changed', keep });
 
 	ngOnChanges(changes: SimpleChanges<BrnPopover>): void {
 		brnCheckPopoverInputs(changes.handle);
@@ -226,7 +227,7 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 		if (brnChangedLater(changes.triggerId)) {
 			this.send({ type: 'trigger-id-input', target: this.parts.triggerTarget(brnControlledTrigger(this)) });
 		}
-		if (brnChangedLater(changes.keepMounted)) this.send({ type: 'keep-mounted-input', keep: this.keepMounted() });
+		if (brnChangedLater(changes.keepMounted)) this.send(brnKeepInput(this));
 	}
 
 	ngOnInit(): void {
@@ -236,7 +237,7 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 		if (this.open() === true) this._runner.defer(() => ({ type: 'open-input', open: this.open() === true }));
 		else if (opensByDefault) this.send({ type: 'created-open' });
 		if (this.open() === true || opensByDefault) this._runner.defer(brnPartsSettled(this));
-		this._runner.defer(() => ({ type: 'keep-mounted-input', keep: this.keepMounted() }));
+		this._runner.defer(() => brnKeepInput(this));
 	}
 
 	ngOnDestroy(): void {
@@ -273,9 +274,7 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 	}
 
 	addOverride(override: BrnPopoverOverride, from: HTMLElement | Comment): void {
-		if (from !== this.element || this._settled) {
-			throw new Error(brnPopoverForeignOverrideMessage(override.name));
-		}
+		if (from !== this.element || this._settled) throw new Error(brnPopoverForeignOverrideMessage(override.name));
 		brnCheckOverride(this._overrides(), override);
 		this._overrides.update((overrides) => [...overrides, override]);
 	}
@@ -289,6 +288,7 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 			modalScrollLock: this.behavior.modalScrollLock(),
 			closePart: this.surface !== null || this.parts.hasClosePart(),
 			keepMounted: this.keepMounted(),
+			behaviorKeepsMounted: this.behavior.keepsMounted(),
 			scrollBehavior: this._settings.scrollBehavior(),
 			...this.parts.triggerSettings(),
 			finalFocus: brnFinalFocusMode(this.finalFocus(), this.behavior.finalFocus()),

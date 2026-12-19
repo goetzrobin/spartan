@@ -69,7 +69,8 @@ type Variant =
 	| 'hover-aim/triangle'
 	| 'hover-aim/triangle/slow'
 	| 'payload-changed/other-trigger'
-	| 'keep-mounted-input/off';
+	| 'keep-mounted-input/off'
+	| 'behavior-keep-changed/off';
 type Column = EventType | Variant;
 type CommandType =
 	Exclude<BrnPopoverCommand['type'], 'owner-changed'> | `owner-changed/${BrnPopoverOwnerChange['kind']}`;
@@ -410,6 +411,11 @@ const columns: { readonly [Key in Column]: Sent } = {
 	},
 	'keep-mounted-input': { event: { type: 'keep-mounted-input', keep: true }, context: { keepMounted: true } },
 	'keep-mounted-input/off': { event: { type: 'keep-mounted-input', keep: false }, context: {} },
+	'behavior-keep-changed': {
+		event: { type: 'behavior-keep-changed', keep: true },
+		context: { behaviorKeepsMounted: true },
+	},
+	'behavior-keep-changed/off': { event: { type: 'behavior-keep-changed', keep: false }, context: {} },
 	destroyed: { event: { type: 'destroyed' }, context: {} },
 };
 
@@ -516,6 +522,8 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parts-settled-entering/instant': ['closed'],
 		'keep-mounted-input': ['closed', 'mount-view', 'hide-view'],
 		'keep-mounted-input/off': ['closed'],
+		'behavior-keep-changed': ['closed', 'mount-view', 'hide-view'],
+		'behavior-keep-changed/off': ['closed'],
 		destroyed: ['destroyed'],
 		'hover-aim': ['closed'],
 		'hover-aim/triangle': ['closed'],
@@ -782,6 +790,8 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parts-settled-entering/instant': ['open/hovering/impatient'],
 		'keep-mounted-input': ['open/hovering/impatient'],
 		'keep-mounted-input/off': ['open/hovering/impatient'],
+		'behavior-keep-changed': ['open/hovering/impatient'],
+		'behavior-keep-changed/off': ['open/hovering/impatient'],
 		destroyed: [
 			'destroyed',
 			'leave-tree',
@@ -942,6 +952,8 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parts-settled-entering/instant': ['open/hovering/held'],
 		'keep-mounted-input': ['open/hovering/held'],
 		'keep-mounted-input/off': ['open/hovering/held'],
+		'behavior-keep-changed': ['open/hovering/held'],
+		'behavior-keep-changed/off': ['open/hovering/held'],
 		destroyed: [
 			'destroyed',
 			'leave-tree',
@@ -1218,6 +1230,8 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parts-settled-entering/instant': ['open/hovering/patient'],
 		'keep-mounted-input': ['open/hovering/patient'],
 		'keep-mounted-input/off': ['open/hovering/patient'],
+		'behavior-keep-changed': ['open/hovering/patient'],
+		'behavior-keep-changed/off': ['open/hovering/patient'],
 		destroyed: [
 			'destroyed',
 			'leave-tree',
@@ -1577,6 +1591,8 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parts-settled-entering/instant': ['open/hovering/crossing/impatient/trough'],
 		'keep-mounted-input': ['open/hovering/crossing/impatient/trough'],
 		'keep-mounted-input/off': ['open/hovering/crossing/impatient/trough'],
+		'behavior-keep-changed': ['open/hovering/crossing/impatient/trough'],
+		'behavior-keep-changed/off': ['open/hovering/crossing/impatient/trough'],
 		destroyed: [
 			'destroyed',
 			'leave-tree',
@@ -2007,6 +2023,8 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parts-settled-entering/instant': ['open/hovering/crossing/impatient/triangle'],
 		'keep-mounted-input': ['open/hovering/crossing/impatient/triangle'],
 		'keep-mounted-input/off': ['open/hovering/crossing/impatient/triangle'],
+		'behavior-keep-changed': ['open/hovering/crossing/impatient/triangle'],
+		'behavior-keep-changed/off': ['open/hovering/crossing/impatient/triangle'],
 		destroyed: [
 			'destroyed',
 			'leave-tree',
@@ -2206,6 +2224,8 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parts-settled-entering/instant': ['open/hovering/crossing/held/trough'],
 		'keep-mounted-input': ['open/hovering/crossing/held/trough'],
 		'keep-mounted-input/off': ['open/hovering/crossing/held/trough'],
+		'behavior-keep-changed': ['open/hovering/crossing/held/trough'],
+		'behavior-keep-changed/off': ['open/hovering/crossing/held/trough'],
 		destroyed: [
 			'destroyed',
 			'leave-tree',
@@ -2389,6 +2409,8 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parts-settled-entering/instant': ['open/hovering/crossing/held/triangle'],
 		'keep-mounted-input': ['open/hovering/crossing/held/triangle'],
 		'keep-mounted-input/off': ['open/hovering/crossing/held/triangle'],
+		'behavior-keep-changed': ['open/hovering/crossing/held/triangle'],
+		'behavior-keep-changed/off': ['open/hovering/crossing/held/triangle'],
 		destroyed: [
 			'destroyed',
 			'leave-tree',
@@ -2719,6 +2741,8 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parts-settled-entering/instant': ['open/hovering/crossing/patient/trough'],
 		'keep-mounted-input': ['open/hovering/crossing/patient/trough'],
 		'keep-mounted-input/off': ['open/hovering/crossing/patient/trough'],
+		'behavior-keep-changed': ['open/hovering/crossing/patient/trough'],
+		'behavior-keep-changed/off': ['open/hovering/crossing/patient/trough'],
 		destroyed: [
 			'destroyed',
 			'leave-tree',
@@ -3147,6 +3171,8 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parts-settled-entering/instant': ['open/hovering/crossing/patient/triangle'],
 		'keep-mounted-input': ['open/hovering/crossing/patient/triangle'],
 		'keep-mounted-input/off': ['open/hovering/crossing/patient/triangle'],
+		'behavior-keep-changed': ['open/hovering/crossing/patient/triangle'],
+		'behavior-keep-changed/off': ['open/hovering/crossing/patient/triangle'],
 		destroyed: [
 			'destroyed',
 			'leave-tree',
@@ -3474,6 +3500,8 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parts-settled': ['open/hovering/interacted/impatient'],
 		'keep-mounted-input': ['open/hovering/interacted/impatient'],
 		'keep-mounted-input/off': ['open/hovering/interacted/impatient'],
+		'behavior-keep-changed': ['open/hovering/interacted/impatient'],
+		'behavior-keep-changed/off': ['open/hovering/interacted/impatient'],
 		destroyed: [
 			'destroyed',
 			'leave-tree',
@@ -3622,6 +3650,8 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parts-settled': ['open/hovering/interacted/held'],
 		'keep-mounted-input': ['open/hovering/interacted/held'],
 		'keep-mounted-input/off': ['open/hovering/interacted/held'],
+		'behavior-keep-changed': ['open/hovering/interacted/held'],
+		'behavior-keep-changed/off': ['open/hovering/interacted/held'],
 		destroyed: [
 			'destroyed',
 			'leave-tree',
@@ -3886,6 +3916,8 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parts-settled': ['open/hovering/interacted/patient'],
 		'keep-mounted-input': ['open/hovering/interacted/patient'],
 		'keep-mounted-input/off': ['open/hovering/interacted/patient'],
+		'behavior-keep-changed': ['open/hovering/interacted/patient'],
+		'behavior-keep-changed/off': ['open/hovering/interacted/patient'],
 		destroyed: [
 			'destroyed',
 			'leave-tree',
@@ -4197,6 +4229,8 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parts-settled-entering/instant': ['open/hovering/leaving/following'],
 		'keep-mounted-input': ['open/hovering/leaving/following'],
 		'keep-mounted-input/off': ['open/hovering/leaving/following'],
+		'behavior-keep-changed': ['open/hovering/leaving/following'],
+		'behavior-keep-changed/off': ['open/hovering/leaving/following'],
 		destroyed: [
 			'destroyed',
 			'leave-tree',
@@ -4516,6 +4550,8 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parts-settled-entering/instant': ['open/hovering/leaving/pinned-by-program'],
 		'keep-mounted-input': ['open/hovering/leaving/pinned-by-program'],
 		'keep-mounted-input/off': ['open/hovering/leaving/pinned-by-program'],
+		'behavior-keep-changed': ['open/hovering/leaving/pinned-by-program'],
+		'behavior-keep-changed/off': ['open/hovering/leaving/pinned-by-program'],
 		destroyed: [
 			'destroyed',
 			'leave-tree',
@@ -4664,6 +4700,8 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parts-settled-entering/instant': ['open/pinned/trigger-press/free/none/untracked'],
 		'keep-mounted-input': ['open/pinned/trigger-press/free/none/untracked'],
 		'keep-mounted-input/off': ['open/pinned/trigger-press/free/none/untracked'],
+		'behavior-keep-changed': ['open/pinned/trigger-press/free/none/untracked'],
+		'behavior-keep-changed/off': ['open/pinned/trigger-press/free/none/untracked'],
 		destroyed: ['destroyed', 'leave-tree', 'stop-positioning', 'unmount-view', 'owner-changed/closed'],
 		'hover-aim': ['open/pinned/trigger-press/free/none/untracked'],
 		'hover-aim/triangle': ['open/pinned/trigger-press/free/none/untracked'],
@@ -4905,6 +4943,8 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parts-settled-entering/instant': ['open/pinned/trigger-press/trapped/none/untracked'],
 		'keep-mounted-input': ['open/pinned/trigger-press/trapped/none/untracked'],
 		'keep-mounted-input/off': ['open/pinned/trigger-press/trapped/none/untracked'],
+		'behavior-keep-changed': ['open/pinned/trigger-press/trapped/none/untracked'],
+		'behavior-keep-changed/off': ['open/pinned/trigger-press/trapped/none/untracked'],
 		destroyed: [
 			'destroyed',
 			'leave-tree',
@@ -5189,6 +5229,8 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parts-settled-entering/instant': ['open/pinned/trigger-press/free/immediate/untracked'],
 		'keep-mounted-input': ['open/pinned/trigger-press/free/immediate/untracked'],
 		'keep-mounted-input/off': ['open/pinned/trigger-press/free/immediate/untracked'],
+		'behavior-keep-changed': ['open/pinned/trigger-press/free/immediate/untracked'],
+		'behavior-keep-changed/off': ['open/pinned/trigger-press/free/immediate/untracked'],
 		destroyed: ['destroyed', 'leave-tree', 'unlock-scroll', 'stop-positioning', 'unmount-view', 'owner-changed/closed'],
 		'hover-aim': ['open/pinned/trigger-press/free/immediate/untracked'],
 		'hover-aim/triangle': ['open/pinned/trigger-press/free/immediate/untracked'],
@@ -5493,6 +5535,8 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parts-settled-entering/instant': ['open/pinned/trigger-press/trapped/immediate/untracked'],
 		'keep-mounted-input': ['open/pinned/trigger-press/trapped/immediate/untracked'],
 		'keep-mounted-input/off': ['open/pinned/trigger-press/trapped/immediate/untracked'],
+		'behavior-keep-changed': ['open/pinned/trigger-press/trapped/immediate/untracked'],
+		'behavior-keep-changed/off': ['open/pinned/trigger-press/trapped/immediate/untracked'],
 		destroyed: [
 			'destroyed',
 			'leave-tree',
@@ -5826,6 +5870,8 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parts-settled-entering/instant': ['open/pinned/trigger-press/free/cover-on-touch/untracked'],
 		'keep-mounted-input': ['open/pinned/trigger-press/free/cover-on-touch/untracked'],
 		'keep-mounted-input/off': ['open/pinned/trigger-press/free/cover-on-touch/untracked'],
+		'behavior-keep-changed': ['open/pinned/trigger-press/free/cover-on-touch/untracked'],
+		'behavior-keep-changed/off': ['open/pinned/trigger-press/free/cover-on-touch/untracked'],
 		destroyed: [
 			'destroyed',
 			'leave-tree',
@@ -6176,6 +6222,8 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parts-settled-entering/instant': ['open/pinned/trigger-press/trapped/cover-on-touch/untracked'],
 		'keep-mounted-input': ['open/pinned/trigger-press/trapped/cover-on-touch/untracked'],
 		'keep-mounted-input/off': ['open/pinned/trigger-press/trapped/cover-on-touch/untracked'],
+		'behavior-keep-changed': ['open/pinned/trigger-press/trapped/cover-on-touch/untracked'],
+		'behavior-keep-changed/off': ['open/pinned/trigger-press/trapped/cover-on-touch/untracked'],
 		destroyed: [
 			'destroyed',
 			'leave-tree',
@@ -6338,6 +6386,8 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parts-settled-entering/instant': ['open/pinned/early-click/free/none/untracked'],
 		'keep-mounted-input': ['open/pinned/early-click/free/none/untracked'],
 		'keep-mounted-input/off': ['open/pinned/early-click/free/none/untracked'],
+		'behavior-keep-changed': ['open/pinned/early-click/free/none/untracked'],
+		'behavior-keep-changed/off': ['open/pinned/early-click/free/none/untracked'],
 		destroyed: ['destroyed', 'leave-tree', 'stop-positioning', 'unmount-view', 'owner-changed/closed'],
 		'hover-aim': ['open/pinned/early-click/free/none/untracked'],
 		'hover-aim/triangle': ['open/pinned/early-click/free/none/untracked'],
@@ -6575,6 +6625,8 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parts-settled-entering/instant': ['open/pinned/early-click/trapped/none/untracked'],
 		'keep-mounted-input': ['open/pinned/early-click/trapped/none/untracked'],
 		'keep-mounted-input/off': ['open/pinned/early-click/trapped/none/untracked'],
+		'behavior-keep-changed': ['open/pinned/early-click/trapped/none/untracked'],
+		'behavior-keep-changed/off': ['open/pinned/early-click/trapped/none/untracked'],
 		destroyed: [
 			'destroyed',
 			'leave-tree',
@@ -6859,6 +6911,8 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parts-settled-entering/instant': ['open/pinned/early-click/free/immediate/untracked'],
 		'keep-mounted-input': ['open/pinned/early-click/free/immediate/untracked'],
 		'keep-mounted-input/off': ['open/pinned/early-click/free/immediate/untracked'],
+		'behavior-keep-changed': ['open/pinned/early-click/free/immediate/untracked'],
+		'behavior-keep-changed/off': ['open/pinned/early-click/free/immediate/untracked'],
 		destroyed: ['destroyed', 'leave-tree', 'unlock-scroll', 'stop-positioning', 'unmount-view', 'owner-changed/closed'],
 		'hover-aim': ['open/pinned/early-click/free/immediate/untracked'],
 		'hover-aim/triangle': ['open/pinned/early-click/free/immediate/untracked'],
@@ -7163,6 +7217,8 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parts-settled-entering/instant': ['open/pinned/early-click/trapped/immediate/untracked'],
 		'keep-mounted-input': ['open/pinned/early-click/trapped/immediate/untracked'],
 		'keep-mounted-input/off': ['open/pinned/early-click/trapped/immediate/untracked'],
+		'behavior-keep-changed': ['open/pinned/early-click/trapped/immediate/untracked'],
+		'behavior-keep-changed/off': ['open/pinned/early-click/trapped/immediate/untracked'],
 		destroyed: [
 			'destroyed',
 			'leave-tree',
@@ -7496,6 +7552,8 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parts-settled-entering/instant': ['open/pinned/early-click/free/cover-on-touch/untracked'],
 		'keep-mounted-input': ['open/pinned/early-click/free/cover-on-touch/untracked'],
 		'keep-mounted-input/off': ['open/pinned/early-click/free/cover-on-touch/untracked'],
+		'behavior-keep-changed': ['open/pinned/early-click/free/cover-on-touch/untracked'],
+		'behavior-keep-changed/off': ['open/pinned/early-click/free/cover-on-touch/untracked'],
 		destroyed: [
 			'destroyed',
 			'leave-tree',
@@ -7843,6 +7901,8 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parts-settled-entering/instant': ['open/pinned/early-click/trapped/cover-on-touch/untracked'],
 		'keep-mounted-input': ['open/pinned/early-click/trapped/cover-on-touch/untracked'],
 		'keep-mounted-input/off': ['open/pinned/early-click/trapped/cover-on-touch/untracked'],
+		'behavior-keep-changed': ['open/pinned/early-click/trapped/cover-on-touch/untracked'],
+		'behavior-keep-changed/off': ['open/pinned/early-click/trapped/cover-on-touch/untracked'],
 		destroyed: [
 			'destroyed',
 			'leave-tree',
@@ -8005,6 +8065,8 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parts-settled-entering/instant': ['open/pinned/popup-press/free/none/untracked'],
 		'keep-mounted-input': ['open/pinned/popup-press/free/none/untracked'],
 		'keep-mounted-input/off': ['open/pinned/popup-press/free/none/untracked'],
+		'behavior-keep-changed': ['open/pinned/popup-press/free/none/untracked'],
+		'behavior-keep-changed/off': ['open/pinned/popup-press/free/none/untracked'],
 		destroyed: ['destroyed', 'leave-tree', 'stop-positioning', 'unmount-view', 'owner-changed/closed'],
 		'hover-aim': ['open/pinned/popup-press/free/none/untracked'],
 		'hover-aim/triangle': ['open/pinned/popup-press/free/none/untracked'],
@@ -8242,6 +8304,8 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parts-settled-entering/instant': ['open/pinned/popup-press/trapped/none/untracked'],
 		'keep-mounted-input': ['open/pinned/popup-press/trapped/none/untracked'],
 		'keep-mounted-input/off': ['open/pinned/popup-press/trapped/none/untracked'],
+		'behavior-keep-changed': ['open/pinned/popup-press/trapped/none/untracked'],
+		'behavior-keep-changed/off': ['open/pinned/popup-press/trapped/none/untracked'],
 		destroyed: [
 			'destroyed',
 			'leave-tree',
@@ -8526,6 +8590,8 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parts-settled-entering/instant': ['open/pinned/popup-press/free/immediate/untracked'],
 		'keep-mounted-input': ['open/pinned/popup-press/free/immediate/untracked'],
 		'keep-mounted-input/off': ['open/pinned/popup-press/free/immediate/untracked'],
+		'behavior-keep-changed': ['open/pinned/popup-press/free/immediate/untracked'],
+		'behavior-keep-changed/off': ['open/pinned/popup-press/free/immediate/untracked'],
 		destroyed: ['destroyed', 'leave-tree', 'unlock-scroll', 'stop-positioning', 'unmount-view', 'owner-changed/closed'],
 		'hover-aim': ['open/pinned/popup-press/free/immediate/untracked'],
 		'hover-aim/triangle': ['open/pinned/popup-press/free/immediate/untracked'],
@@ -8830,6 +8896,8 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parts-settled-entering/instant': ['open/pinned/popup-press/trapped/immediate/untracked'],
 		'keep-mounted-input': ['open/pinned/popup-press/trapped/immediate/untracked'],
 		'keep-mounted-input/off': ['open/pinned/popup-press/trapped/immediate/untracked'],
+		'behavior-keep-changed': ['open/pinned/popup-press/trapped/immediate/untracked'],
+		'behavior-keep-changed/off': ['open/pinned/popup-press/trapped/immediate/untracked'],
 		destroyed: [
 			'destroyed',
 			'leave-tree',
@@ -9163,6 +9231,8 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parts-settled-entering/instant': ['open/pinned/popup-press/free/cover-on-touch/untracked'],
 		'keep-mounted-input': ['open/pinned/popup-press/free/cover-on-touch/untracked'],
 		'keep-mounted-input/off': ['open/pinned/popup-press/free/cover-on-touch/untracked'],
+		'behavior-keep-changed': ['open/pinned/popup-press/free/cover-on-touch/untracked'],
+		'behavior-keep-changed/off': ['open/pinned/popup-press/free/cover-on-touch/untracked'],
 		destroyed: [
 			'destroyed',
 			'leave-tree',
@@ -9510,6 +9580,8 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parts-settled-entering/instant': ['open/pinned/popup-press/trapped/cover-on-touch/untracked'],
 		'keep-mounted-input': ['open/pinned/popup-press/trapped/cover-on-touch/untracked'],
 		'keep-mounted-input/off': ['open/pinned/popup-press/trapped/cover-on-touch/untracked'],
+		'behavior-keep-changed': ['open/pinned/popup-press/trapped/cover-on-touch/untracked'],
+		'behavior-keep-changed/off': ['open/pinned/popup-press/trapped/cover-on-touch/untracked'],
 		destroyed: [
 			'destroyed',
 			'leave-tree',
@@ -9672,6 +9744,8 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parts-settled-entering/instant': ['open/pinned/program/free/none/untracked'],
 		'keep-mounted-input': ['open/pinned/program/free/none/untracked'],
 		'keep-mounted-input/off': ['open/pinned/program/free/none/untracked'],
+		'behavior-keep-changed': ['open/pinned/program/free/none/untracked'],
+		'behavior-keep-changed/off': ['open/pinned/program/free/none/untracked'],
 		destroyed: ['destroyed', 'leave-tree', 'stop-positioning', 'unmount-view', 'owner-changed/closed'],
 		'hover-aim': ['open/pinned/program/free/none/untracked'],
 		'hover-aim/triangle': ['open/pinned/program/free/none/untracked'],
@@ -9919,6 +9993,8 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parts-settled-entering/instant': ['open/pinned/program/trapped/none/untracked'],
 		'keep-mounted-input': ['open/pinned/program/trapped/none/untracked'],
 		'keep-mounted-input/off': ['open/pinned/program/trapped/none/untracked'],
+		'behavior-keep-changed': ['open/pinned/program/trapped/none/untracked'],
+		'behavior-keep-changed/off': ['open/pinned/program/trapped/none/untracked'],
 		destroyed: [
 			'destroyed',
 			'leave-tree',
@@ -10209,6 +10285,8 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parts-settled-entering/instant': ['open/pinned/program/free/immediate/untracked'],
 		'keep-mounted-input': ['open/pinned/program/free/immediate/untracked'],
 		'keep-mounted-input/off': ['open/pinned/program/free/immediate/untracked'],
+		'behavior-keep-changed': ['open/pinned/program/free/immediate/untracked'],
+		'behavior-keep-changed/off': ['open/pinned/program/free/immediate/untracked'],
 		destroyed: ['destroyed', 'leave-tree', 'unlock-scroll', 'stop-positioning', 'unmount-view', 'owner-changed/closed'],
 		'hover-aim': ['open/pinned/program/free/immediate/untracked'],
 		'hover-aim/triangle': ['open/pinned/program/free/immediate/untracked'],
@@ -10527,6 +10605,8 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parts-settled-entering/instant': ['open/pinned/program/trapped/immediate/untracked'],
 		'keep-mounted-input': ['open/pinned/program/trapped/immediate/untracked'],
 		'keep-mounted-input/off': ['open/pinned/program/trapped/immediate/untracked'],
+		'behavior-keep-changed': ['open/pinned/program/trapped/immediate/untracked'],
+		'behavior-keep-changed/off': ['open/pinned/program/trapped/immediate/untracked'],
 		destroyed: [
 			'destroyed',
 			'leave-tree',
@@ -10884,6 +10964,8 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parts-settled-entering/instant': ['open/pinned/program/free/cover-on-touch/untracked'],
 		'keep-mounted-input': ['open/pinned/program/free/cover-on-touch/untracked'],
 		'keep-mounted-input/off': ['open/pinned/program/free/cover-on-touch/untracked'],
+		'behavior-keep-changed': ['open/pinned/program/free/cover-on-touch/untracked'],
+		'behavior-keep-changed/off': ['open/pinned/program/free/cover-on-touch/untracked'],
 		destroyed: [
 			'destroyed',
 			'leave-tree',
@@ -11255,6 +11337,8 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parts-settled-entering/instant': ['open/pinned/program/trapped/cover-on-touch/untracked'],
 		'keep-mounted-input': ['open/pinned/program/trapped/cover-on-touch/untracked'],
 		'keep-mounted-input/off': ['open/pinned/program/trapped/cover-on-touch/untracked'],
+		'behavior-keep-changed': ['open/pinned/program/trapped/cover-on-touch/untracked'],
+		'behavior-keep-changed/off': ['open/pinned/program/trapped/cover-on-touch/untracked'],
 		destroyed: [
 			'destroyed',
 			'leave-tree',
@@ -11574,6 +11658,8 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parts-settled-entering/instant': ['open/pinned/trigger-press/free/none/tracked'],
 		'keep-mounted-input': ['open/pinned/trigger-press/free/none/tracked'],
 		'keep-mounted-input/off': ['open/pinned/trigger-press/free/none/tracked'],
+		'behavior-keep-changed': ['open/pinned/trigger-press/free/none/tracked'],
+		'behavior-keep-changed/off': ['open/pinned/trigger-press/free/none/tracked'],
 		destroyed: [
 			'destroyed',
 			'leave-tree',
@@ -11886,6 +11972,8 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parts-settled-entering/instant': ['open/pinned/trigger-press/trapped/none/tracked'],
 		'keep-mounted-input': ['open/pinned/trigger-press/trapped/none/tracked'],
 		'keep-mounted-input/off': ['open/pinned/trigger-press/trapped/none/tracked'],
+		'behavior-keep-changed': ['open/pinned/trigger-press/trapped/none/tracked'],
+		'behavior-keep-changed/off': ['open/pinned/trigger-press/trapped/none/tracked'],
 		destroyed: [
 			'destroyed',
 			'leave-tree',
@@ -12228,6 +12316,8 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parts-settled-entering/instant': ['open/pinned/trigger-press/free/immediate/tracked'],
 		'keep-mounted-input': ['open/pinned/trigger-press/free/immediate/tracked'],
 		'keep-mounted-input/off': ['open/pinned/trigger-press/free/immediate/tracked'],
+		'behavior-keep-changed': ['open/pinned/trigger-press/free/immediate/tracked'],
+		'behavior-keep-changed/off': ['open/pinned/trigger-press/free/immediate/tracked'],
 		destroyed: [
 			'destroyed',
 			'leave-tree',
@@ -12581,6 +12671,8 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parts-settled-entering/instant': ['open/pinned/trigger-press/trapped/immediate/tracked'],
 		'keep-mounted-input': ['open/pinned/trigger-press/trapped/immediate/tracked'],
 		'keep-mounted-input/off': ['open/pinned/trigger-press/trapped/immediate/tracked'],
+		'behavior-keep-changed': ['open/pinned/trigger-press/trapped/immediate/tracked'],
+		'behavior-keep-changed/off': ['open/pinned/trigger-press/trapped/immediate/tracked'],
 		destroyed: [
 			'destroyed',
 			'leave-tree',
@@ -12958,6 +13050,8 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parts-settled-entering/instant': ['open/pinned/trigger-press/free/cover-on-touch/tracked'],
 		'keep-mounted-input': ['open/pinned/trigger-press/free/cover-on-touch/tracked'],
 		'keep-mounted-input/off': ['open/pinned/trigger-press/free/cover-on-touch/tracked'],
+		'behavior-keep-changed': ['open/pinned/trigger-press/free/cover-on-touch/tracked'],
+		'behavior-keep-changed/off': ['open/pinned/trigger-press/free/cover-on-touch/tracked'],
 		destroyed: [
 			'destroyed',
 			'leave-tree',
@@ -13343,6 +13437,8 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parts-settled-entering/instant': ['open/pinned/trigger-press/trapped/cover-on-touch/tracked'],
 		'keep-mounted-input': ['open/pinned/trigger-press/trapped/cover-on-touch/tracked'],
 		'keep-mounted-input/off': ['open/pinned/trigger-press/trapped/cover-on-touch/tracked'],
+		'behavior-keep-changed': ['open/pinned/trigger-press/trapped/cover-on-touch/tracked'],
+		'behavior-keep-changed/off': ['open/pinned/trigger-press/trapped/cover-on-touch/tracked'],
 		destroyed: [
 			'destroyed',
 			'leave-tree',
@@ -13666,6 +13762,8 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parts-settled-entering/instant': ['open/pinned/early-click/free/none/tracked'],
 		'keep-mounted-input': ['open/pinned/early-click/free/none/tracked'],
 		'keep-mounted-input/off': ['open/pinned/early-click/free/none/tracked'],
+		'behavior-keep-changed': ['open/pinned/early-click/free/none/tracked'],
+		'behavior-keep-changed/off': ['open/pinned/early-click/free/none/tracked'],
 		destroyed: [
 			'destroyed',
 			'leave-tree',
@@ -13973,6 +14071,8 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parts-settled-entering/instant': ['open/pinned/early-click/trapped/none/tracked'],
 		'keep-mounted-input': ['open/pinned/early-click/trapped/none/tracked'],
 		'keep-mounted-input/off': ['open/pinned/early-click/trapped/none/tracked'],
+		'behavior-keep-changed': ['open/pinned/early-click/trapped/none/tracked'],
+		'behavior-keep-changed/off': ['open/pinned/early-click/trapped/none/tracked'],
 		destroyed: [
 			'destroyed',
 			'leave-tree',
@@ -14307,6 +14407,8 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parts-settled-entering/instant': ['open/pinned/early-click/free/immediate/tracked'],
 		'keep-mounted-input': ['open/pinned/early-click/free/immediate/tracked'],
 		'keep-mounted-input/off': ['open/pinned/early-click/free/immediate/tracked'],
+		'behavior-keep-changed': ['open/pinned/early-click/free/immediate/tracked'],
+		'behavior-keep-changed/off': ['open/pinned/early-click/free/immediate/tracked'],
 		destroyed: [
 			'destroyed',
 			'leave-tree',
@@ -14656,6 +14758,8 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parts-settled-entering/instant': ['open/pinned/early-click/trapped/immediate/tracked'],
 		'keep-mounted-input': ['open/pinned/early-click/trapped/immediate/tracked'],
 		'keep-mounted-input/off': ['open/pinned/early-click/trapped/immediate/tracked'],
+		'behavior-keep-changed': ['open/pinned/early-click/trapped/immediate/tracked'],
+		'behavior-keep-changed/off': ['open/pinned/early-click/trapped/immediate/tracked'],
 		destroyed: [
 			'destroyed',
 			'leave-tree',
@@ -15033,6 +15137,8 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parts-settled-entering/instant': ['open/pinned/early-click/free/cover-on-touch/tracked'],
 		'keep-mounted-input': ['open/pinned/early-click/free/cover-on-touch/tracked'],
 		'keep-mounted-input/off': ['open/pinned/early-click/free/cover-on-touch/tracked'],
+		'behavior-keep-changed': ['open/pinned/early-click/free/cover-on-touch/tracked'],
+		'behavior-keep-changed/off': ['open/pinned/early-click/free/cover-on-touch/tracked'],
 		destroyed: [
 			'destroyed',
 			'leave-tree',
@@ -15415,6 +15521,8 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parts-settled-entering/instant': ['open/pinned/early-click/trapped/cover-on-touch/tracked'],
 		'keep-mounted-input': ['open/pinned/early-click/trapped/cover-on-touch/tracked'],
 		'keep-mounted-input/off': ['open/pinned/early-click/trapped/cover-on-touch/tracked'],
+		'behavior-keep-changed': ['open/pinned/early-click/trapped/cover-on-touch/tracked'],
+		'behavior-keep-changed/off': ['open/pinned/early-click/trapped/cover-on-touch/tracked'],
 		destroyed: [
 			'destroyed',
 			'leave-tree',
@@ -15738,6 +15846,8 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parts-settled-entering/instant': ['open/pinned/popup-press/free/none/tracked'],
 		'keep-mounted-input': ['open/pinned/popup-press/free/none/tracked'],
 		'keep-mounted-input/off': ['open/pinned/popup-press/free/none/tracked'],
+		'behavior-keep-changed': ['open/pinned/popup-press/free/none/tracked'],
+		'behavior-keep-changed/off': ['open/pinned/popup-press/free/none/tracked'],
 		destroyed: [
 			'destroyed',
 			'leave-tree',
@@ -16045,6 +16155,8 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parts-settled-entering/instant': ['open/pinned/popup-press/trapped/none/tracked'],
 		'keep-mounted-input': ['open/pinned/popup-press/trapped/none/tracked'],
 		'keep-mounted-input/off': ['open/pinned/popup-press/trapped/none/tracked'],
+		'behavior-keep-changed': ['open/pinned/popup-press/trapped/none/tracked'],
+		'behavior-keep-changed/off': ['open/pinned/popup-press/trapped/none/tracked'],
 		destroyed: [
 			'destroyed',
 			'leave-tree',
@@ -16379,6 +16491,8 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parts-settled-entering/instant': ['open/pinned/popup-press/free/immediate/tracked'],
 		'keep-mounted-input': ['open/pinned/popup-press/free/immediate/tracked'],
 		'keep-mounted-input/off': ['open/pinned/popup-press/free/immediate/tracked'],
+		'behavior-keep-changed': ['open/pinned/popup-press/free/immediate/tracked'],
+		'behavior-keep-changed/off': ['open/pinned/popup-press/free/immediate/tracked'],
 		destroyed: [
 			'destroyed',
 			'leave-tree',
@@ -16728,6 +16842,8 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parts-settled-entering/instant': ['open/pinned/popup-press/trapped/immediate/tracked'],
 		'keep-mounted-input': ['open/pinned/popup-press/trapped/immediate/tracked'],
 		'keep-mounted-input/off': ['open/pinned/popup-press/trapped/immediate/tracked'],
+		'behavior-keep-changed': ['open/pinned/popup-press/trapped/immediate/tracked'],
+		'behavior-keep-changed/off': ['open/pinned/popup-press/trapped/immediate/tracked'],
 		destroyed: [
 			'destroyed',
 			'leave-tree',
@@ -17105,6 +17221,8 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parts-settled-entering/instant': ['open/pinned/popup-press/free/cover-on-touch/tracked'],
 		'keep-mounted-input': ['open/pinned/popup-press/free/cover-on-touch/tracked'],
 		'keep-mounted-input/off': ['open/pinned/popup-press/free/cover-on-touch/tracked'],
+		'behavior-keep-changed': ['open/pinned/popup-press/free/cover-on-touch/tracked'],
+		'behavior-keep-changed/off': ['open/pinned/popup-press/free/cover-on-touch/tracked'],
 		destroyed: [
 			'destroyed',
 			'leave-tree',
@@ -17487,6 +17605,8 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parts-settled-entering/instant': ['open/pinned/popup-press/trapped/cover-on-touch/tracked'],
 		'keep-mounted-input': ['open/pinned/popup-press/trapped/cover-on-touch/tracked'],
 		'keep-mounted-input/off': ['open/pinned/popup-press/trapped/cover-on-touch/tracked'],
+		'behavior-keep-changed': ['open/pinned/popup-press/trapped/cover-on-touch/tracked'],
+		'behavior-keep-changed/off': ['open/pinned/popup-press/trapped/cover-on-touch/tracked'],
 		destroyed: [
 			'destroyed',
 			'leave-tree',
@@ -17825,6 +17945,8 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parts-settled-entering/instant': ['open/pinned/program/free/none/tracked'],
 		'keep-mounted-input': ['open/pinned/program/free/none/tracked'],
 		'keep-mounted-input/off': ['open/pinned/program/free/none/tracked'],
+		'behavior-keep-changed': ['open/pinned/program/free/none/tracked'],
+		'behavior-keep-changed/off': ['open/pinned/program/free/none/tracked'],
 		destroyed: [
 			'destroyed',
 			'leave-tree',
@@ -18155,6 +18277,8 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parts-settled-entering/instant': ['open/pinned/program/trapped/none/tracked'],
 		'keep-mounted-input': ['open/pinned/program/trapped/none/tracked'],
 		'keep-mounted-input/off': ['open/pinned/program/trapped/none/tracked'],
+		'behavior-keep-changed': ['open/pinned/program/trapped/none/tracked'],
+		'behavior-keep-changed/off': ['open/pinned/program/trapped/none/tracked'],
 		destroyed: [
 			'destroyed',
 			'leave-tree',
@@ -18508,6 +18632,8 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parts-settled-entering/instant': ['open/pinned/program/free/immediate/tracked'],
 		'keep-mounted-input': ['open/pinned/program/free/immediate/tracked'],
 		'keep-mounted-input/off': ['open/pinned/program/free/immediate/tracked'],
+		'behavior-keep-changed': ['open/pinned/program/free/immediate/tracked'],
+		'behavior-keep-changed/off': ['open/pinned/program/free/immediate/tracked'],
 		destroyed: [
 			'destroyed',
 			'leave-tree',
@@ -18871,6 +18997,8 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parts-settled-entering/instant': ['open/pinned/program/trapped/immediate/tracked'],
 		'keep-mounted-input': ['open/pinned/program/trapped/immediate/tracked'],
 		'keep-mounted-input/off': ['open/pinned/program/trapped/immediate/tracked'],
+		'behavior-keep-changed': ['open/pinned/program/trapped/immediate/tracked'],
+		'behavior-keep-changed/off': ['open/pinned/program/trapped/immediate/tracked'],
 		destroyed: [
 			'destroyed',
 			'leave-tree',
@@ -19264,6 +19392,8 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parts-settled-entering/instant': ['open/pinned/program/free/cover-on-touch/tracked'],
 		'keep-mounted-input': ['open/pinned/program/free/cover-on-touch/tracked'],
 		'keep-mounted-input/off': ['open/pinned/program/free/cover-on-touch/tracked'],
+		'behavior-keep-changed': ['open/pinned/program/free/cover-on-touch/tracked'],
+		'behavior-keep-changed/off': ['open/pinned/program/free/cover-on-touch/tracked'],
 		destroyed: [
 			'destroyed',
 			'leave-tree',
@@ -19669,6 +19799,8 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parts-settled-entering/instant': ['open/pinned/program/trapped/cover-on-touch/tracked'],
 		'keep-mounted-input': ['open/pinned/program/trapped/cover-on-touch/tracked'],
 		'keep-mounted-input/off': ['open/pinned/program/trapped/cover-on-touch/tracked'],
+		'behavior-keep-changed': ['open/pinned/program/trapped/cover-on-touch/tracked'],
+		'behavior-keep-changed/off': ['open/pinned/program/trapped/cover-on-touch/tracked'],
 		destroyed: [
 			'destroyed',
 			'leave-tree',
@@ -19856,6 +19988,8 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parts-settled-entering/instant': ['closing/hover-ended'],
 		'keep-mounted-input': ['closing/hover-ended'],
 		'keep-mounted-input/off': ['closing/hover-ended'],
+		'behavior-keep-changed': ['closing/hover-ended'],
+		'behavior-keep-changed/off': ['closing/hover-ended'],
 		destroyed: ['destroyed', 'stop-positioning', 'unmount-view', 'owner-changed/closed'],
 		'hover-aim': ['closing/hover-ended'],
 		'hover-aim/triangle': ['closing/hover-ended'],
@@ -19965,6 +20099,8 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parts-settled-entering/instant': ['closing/dismissed'],
 		'keep-mounted-input': ['closing/dismissed'],
 		'keep-mounted-input/off': ['closing/dismissed'],
+		'behavior-keep-changed': ['closing/dismissed'],
+		'behavior-keep-changed/off': ['closing/dismissed'],
 		destroyed: ['destroyed', 'stop-positioning', 'unmount-view', 'owner-changed/closed'],
 		'hover-aim': ['closing/dismissed'],
 		'hover-aim/triangle': ['closing/dismissed'],
@@ -20050,6 +20186,8 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parts-settled-entering/instant': ['destroyed'],
 		'keep-mounted-input': ['destroyed'],
 		'keep-mounted-input/off': ['destroyed'],
+		'behavior-keep-changed': ['destroyed'],
+		'behavior-keep-changed/off': ['destroyed'],
 		destroyed: ['destroyed'],
 		'hover-aim': ['destroyed'],
 		'hover-aim/triangle': ['destroyed'],
@@ -21777,6 +21915,8 @@ const areaTable: { readonly [Key in AreaRow]: { readonly [Key in Column]: Outcom
 		'parts-settled-entering/instant': ['open/pinned/trigger-press/free/none/untracked'],
 		'keep-mounted-input': ['open/pinned/trigger-press/free/none/untracked'],
 		'keep-mounted-input/off': ['open/pinned/trigger-press/free/none/untracked'],
+		'behavior-keep-changed': ['open/pinned/trigger-press/free/none/untracked'],
+		'behavior-keep-changed/off': ['open/pinned/trigger-press/free/none/untracked'],
 		destroyed: ['destroyed', 'leave-tree', 'stop-positioning', 'unmount-view', 'owner-changed/closed'],
 		'hover-aim': ['open/pinned/trigger-press/free/none/untracked'],
 		'hover-aim/triangle': ['open/pinned/trigger-press/free/none/untracked'],
@@ -21996,6 +22136,8 @@ const areaTable: { readonly [Key in AreaRow]: { readonly [Key in Column]: Outcom
 		'parts-settled-entering/instant': ['open/pinned/trigger-press/trapped/none/untracked'],
 		'keep-mounted-input': ['open/pinned/trigger-press/trapped/none/untracked'],
 		'keep-mounted-input/off': ['open/pinned/trigger-press/trapped/none/untracked'],
+		'behavior-keep-changed': ['open/pinned/trigger-press/trapped/none/untracked'],
+		'behavior-keep-changed/off': ['open/pinned/trigger-press/trapped/none/untracked'],
 		destroyed: [
 			'destroyed',
 			'leave-tree',
@@ -22154,6 +22296,8 @@ const areaTable: { readonly [Key in AreaRow]: { readonly [Key in Column]: Outcom
 		'parts-settled-entering/instant': ['closing/dismissed'],
 		'keep-mounted-input': ['closing/dismissed'],
 		'keep-mounted-input/off': ['closing/dismissed'],
+		'behavior-keep-changed': ['closing/dismissed'],
+		'behavior-keep-changed/off': ['closing/dismissed'],
 		destroyed: ['destroyed', 'stop-positioning', 'unmount-view', 'owner-changed/closed'],
 		'hover-aim': ['closing/dismissed'],
 		'hover-aim/triangle': ['closing/dismissed'],
@@ -22284,6 +22428,8 @@ const requestTable: { readonly [Key in RequestRow]: { readonly [Key in Column]: 
 		'parts-settled-entering/instant': ['closed +requested'],
 		'keep-mounted-input': ['closed +requested'],
 		'keep-mounted-input/off': ['closed +requested'],
+		'behavior-keep-changed': ['closed +requested'],
+		'behavior-keep-changed/off': ['closed +requested'],
 		destroyed: ['destroyed'],
 		'hover-aim': ['closed +requested'],
 		'hover-aim/triangle': ['closed +requested'],
@@ -22399,6 +22545,8 @@ const requestTable: { readonly [Key in RequestRow]: { readonly [Key in Column]: 
 		'parts-settled-entering/instant': ['closing/dismissed +requested'],
 		'keep-mounted-input': ['closing/dismissed +requested'],
 		'keep-mounted-input/off': ['closing/dismissed +requested'],
+		'behavior-keep-changed': ['closing/dismissed +requested'],
+		'behavior-keep-changed/off': ['closing/dismissed +requested'],
 		destroyed: ['destroyed', 'stop-positioning', 'unmount-view', 'owner-changed/closed'],
 		'hover-aim': ['closing/dismissed +requested'],
 		'hover-aim/triangle': ['closing/dismissed +requested'],
@@ -22541,6 +22689,8 @@ const requestTable: { readonly [Key in RequestRow]: { readonly [Key in Column]: 
 		],
 		'keep-mounted-input': ['closed +requested'],
 		'keep-mounted-input/off': ['closed +requested'],
+		'behavior-keep-changed': ['closed +requested'],
+		'behavior-keep-changed/off': ['closed +requested'],
 		destroyed: ['destroyed'],
 		'hover-aim': ['closed +requested'],
 		'hover-aim/triangle': ['closed +requested'],
@@ -22860,7 +23010,14 @@ describe('a held close against every event of the main table', () => {
 });
 
 type KeptRow = 'closed' | 'closed/kept';
-type KeptColumn = 'parts-settled' | 'keep-mounted-input' | 'keep-mounted-input/off';
+type KeptColumn =
+	| 'parts-settled'
+	| 'keep-mounted-input'
+	| 'keep-mounted-input/off'
+	| 'keep-mounted-input/off/behavior-keeps'
+	| 'behavior-keep-changed'
+	| 'behavior-keep-changed/off'
+	| 'behavior-keep-changed/off/input-keeps';
 
 const keepMounted: BrnPopoverContext = { ...free, keepMounted: true };
 const keptStarts: { readonly [Key in KeptRow]: Start } = {
@@ -22871,6 +23028,22 @@ const keptColumns: { readonly [Key in KeptColumn]: Sent } = {
 	'parts-settled': { event: { type: 'parts-settled', trigger: null }, context: {} },
 	'keep-mounted-input': { event: { type: 'keep-mounted-input', keep: true }, context: { keepMounted: true } },
 	'keep-mounted-input/off': { event: { type: 'keep-mounted-input', keep: false }, context: { keepMounted: false } },
+	'keep-mounted-input/off/behavior-keeps': {
+		event: { type: 'keep-mounted-input', keep: false },
+		context: { keepMounted: false, behaviorKeepsMounted: true },
+	},
+	'behavior-keep-changed': {
+		event: { type: 'behavior-keep-changed', keep: true },
+		context: { keepMounted: false, behaviorKeepsMounted: true },
+	},
+	'behavior-keep-changed/off': {
+		event: { type: 'behavior-keep-changed', keep: false },
+		context: { keepMounted: false, behaviorKeepsMounted: false },
+	},
+	'behavior-keep-changed/off/input-keeps': {
+		event: { type: 'behavior-keep-changed', keep: false },
+		context: { keepMounted: true, behaviorKeepsMounted: false },
+	},
 };
 
 const UNMOUNTED: ClosedState = {
@@ -22885,22 +23058,32 @@ const UNMOUNTED: ClosedState = {
 };
 const KEPT: ClosedState = { ...UNMOUNTED, kept: true };
 
+const MOUNTS_KEPT: FullOutcome = { state: KEPT, commands: [{ type: 'mount-view' }, { type: 'hide-view' }] };
+
 const keptStates: { readonly [Key in KeptRow]: BrnPopoverState } = { closed: UNMOUNTED, 'closed/kept': KEPT };
 
 const keptTable: { readonly [Key in KeptRow]: { readonly [Key in KeptColumn]: FullOutcome } } = {
 	closed: {
 		'parts-settled': stays(UNMOUNTED),
-		'keep-mounted-input': { state: KEPT, commands: [{ type: 'mount-view' }, { type: 'hide-view' }] },
+		'keep-mounted-input': MOUNTS_KEPT,
 		'keep-mounted-input/off': stays(UNMOUNTED),
+		'keep-mounted-input/off/behavior-keeps': MOUNTS_KEPT,
+		'behavior-keep-changed': MOUNTS_KEPT,
+		'behavior-keep-changed/off': stays(UNMOUNTED),
+		'behavior-keep-changed/off/input-keeps': MOUNTS_KEPT,
 	},
 	'closed/kept': {
 		'parts-settled': stays(KEPT),
 		'keep-mounted-input': stays(KEPT),
 		'keep-mounted-input/off': { state: UNMOUNTED, commands: [{ type: 'unmount-view' }] },
+		'keep-mounted-input/off/behavior-keeps': stays(KEPT),
+		'behavior-keep-changed': stays(KEPT),
+		'behavior-keep-changed/off': { state: UNMOUNTED, commands: [{ type: 'unmount-view' }] },
+		'behavior-keep-changed/off/input-keeps': stays(KEPT),
 	},
 };
 
-describe('a popover that keeps its popup mounted while closed, as its keepMounted input says', () => {
+describe('a popover that keeps its popup mounted while closed, as its keepMounted input or its behavior says', () => {
 	describe.each(Object.keys(keptStarts) as KeptRow[])('from %s', (row) => {
 		it('starts at the listed state', () => {
 			expect(keptStarts[row].state).toEqual(keptStates[row]);
@@ -22930,6 +23113,7 @@ describe('a kept closed popup against every event of the main table', () => {
 			'content-replaced',
 			'keep-mounted-input',
 			'keep-mounted-input/off',
+			'behavior-keep-changed',
 			'destroyed',
 		]);
 	});

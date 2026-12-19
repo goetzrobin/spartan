@@ -1,0 +1,189 @@
+import type { BrnOpenHighlight } from '@spartan-ng/brain/core';
+import type {
+	BrnSelectContext,
+	BrnSelectEntry,
+	BrnSelectLive,
+	BrnSelectScrollDirection,
+	BrnSelectState,
+	BrnSelectedValue,
+} from './brn-select-model';
+import { brnSelectFirstSelected, brnSelectHasValue, brnSelectIsSelected } from './brn-select-selection';
+
+export function brnSelectIsOpen<Key, Value>(state: BrnSelectState<Key, Value>): boolean {
+	return state.kind === 'open';
+}
+
+export function brnSelectEntries<Key, Value>(state: BrnSelectState<Key, Value>): readonly BrnSelectEntry<Key, Value>[] {
+	return state.kind === 'destroyed' ? [] : state.entries;
+}
+
+export function brnSelectCurrentValue<Key, Value>(state: BrnSelectState<Key, Value>): BrnSelectedValue<Value> | null {
+	return state.kind === 'destroyed' ? null : state.value;
+}
+
+export function brnSelectHighlightedKey<Key, Value>(state: BrnSelectState<Key, Value>): Key | null {
+	if (state.kind !== 'open') return null;
+	return state.highlight.kind === 'item' ? state.highlight.key : null;
+}
+
+export function brnSelectHighlightedIndex<Key, Value>(state: BrnSelectState<Key, Value>): number {
+	if (state.kind !== 'open') return -1;
+	return state.highlight.kind === 'item' ? state.highlight.index : -1;
+}
+
+export function brnSelectAnchor<Key, Value>(
+	state: BrnSelectLive<Key, Value>,
+	context: BrnSelectContext<Value>,
+): Key | null {
+	const first = brnSelectFirstSelected(state.entries, state.value, context);
+	switch (state.kind) {
+		case 'closed':
+		case 'closing': {
+			return first;
+		}
+		case 'open': {
+			const held = state.entries.find((entry) => entry.key === state.heldAnchor);
+			if (held === undefined) return first;
+			const keeps = state.value.kind === 'single' || brnSelectIsSelected(state.value, held.value, context);
+			return keeps ? held.key : first;
+		}
+	}
+}
+
+export type BrnSelectOpenAnchor<Key> =
+	{ readonly kind: 'item'; readonly key: Key } | { readonly kind: BrnOpenHighlight };
+
+export function brnSelectOpenAnchor<Key, Value>(
+	state: BrnSelectLive<Key, Value>,
+	context: BrnSelectContext<Value>,
+): BrnSelectOpenAnchor<Key> {
+	const selected = brnSelectAnchor(state, context);
+	return selected === null ? { kind: state.opening } : { kind: 'item', key: selected };
+}
+
+export function brnSelectSelectedIndex<Key, Value>(
+	state: BrnSelectState<Key, Value>,
+	context: BrnSelectContext<Value>,
+): number {
+	if (state.kind === 'destroyed') return -1;
+	const anchor = brnSelectAnchor(state, context);
+	return anchor === null ? -1 : state.entries.findIndex((entry) => entry.key === anchor);
+}
+
+export function brnSelectItemSelected<Key, Value>(
+	state: BrnSelectState<Key, Value>,
+	key: Key,
+	context: BrnSelectContext<Value>,
+): boolean {
+	if (state.kind === 'destroyed') return false;
+	const entry = state.entries.find((candidate) => candidate.key === key);
+	return entry !== undefined && brnSelectIsSelected(state.value, entry.value, context);
+}
+
+export function brnSelectEntryDisabled<Key, Value>(
+	entry: BrnSelectEntry<Key, Value>,
+	context: BrnSelectContext<Value>,
+): boolean {
+	return context.disabled || entry.disabled;
+}
+
+export function brnSelectItemDisabled<Key, Value>(
+	state: BrnSelectState<Key, Value>,
+	key: Key,
+	context: BrnSelectContext<Value>,
+): boolean {
+	if (state.kind === 'destroyed') return false;
+	const entry = state.entries.find((candidate) => candidate.key === key);
+	return entry !== undefined && brnSelectEntryDisabled(entry, context);
+}
+
+export function brnSelectShowsPlaceholder<Key, Value>(
+	state: BrnSelectState<Key, Value>,
+	context: BrnSelectContext<Value>,
+): boolean {
+	return state.kind === 'destroyed' || !brnSelectHasValue(state.value, context);
+}
+
+export function brnSelectKeepsItemsMounted<Key, Value>(
+	state: BrnSelectState<Key, Value>,
+	context: BrnSelectContext<Value>,
+): boolean {
+	if (state.kind === 'destroyed') return false;
+	switch (context.itemsMounted) {
+		case 'always': {
+			return true;
+		}
+		case 'on-focus': {
+			return state.kind !== 'closed' || state.items.kind !== 'unwanted';
+		}
+		case 'on-open': {
+			return false;
+		}
+	}
+}
+
+export function brnSelectItemsMounted<Key, Value>(
+	state: BrnSelectState<Key, Value>,
+	context: BrnSelectContext<Value>,
+): boolean {
+	switch (state.kind) {
+		case 'destroyed': {
+			return false;
+		}
+		case 'open':
+		case 'closing': {
+			return true;
+		}
+		case 'closed': {
+			return brnSelectKeepsItemsMounted(state, context);
+		}
+	}
+}
+
+export function brnSelectArrowVisible<Key, Value>(
+	state: BrnSelectState<Key, Value>,
+	direction: BrnSelectScrollDirection,
+	context: BrnSelectContext<Value>,
+): boolean {
+	switch (state.kind) {
+		case 'closed':
+		case 'destroyed': {
+			return false;
+		}
+		case 'open':
+		case 'closing': {
+			return context.openInput !== 'touch' && state.arrows[direction];
+		}
+	}
+}
+
+export function brnSelectAlignsItemWithTrigger<Key, Value>(
+	state: BrnSelectState<Key, Value>,
+	context: BrnSelectContext<Value>,
+): boolean {
+	if (state.kind !== 'open' || state.alignmentRefused) return false;
+	return context.alignItemWithTrigger && !context.filterable && context.openInput !== 'touch';
+}
+
+export function brnSelectClosesOnWindowResize<Key, Value>(
+	state: BrnSelectState<Key, Value>,
+	context: BrnSelectContext<Value>,
+): boolean {
+	return brnSelectAlignsItemWithTrigger(state, context);
+}
+
+export function brnSelectClosesOnTriggerFocus<Key, Value>(
+	state: BrnSelectState<Key, Value>,
+	context: BrnSelectContext<Value>,
+): boolean {
+	return brnSelectAlignsItemWithTrigger(state, context);
+}
+
+export function brnSelectRequiresHiddenValue<Key, Value>(
+	state: BrnSelectState<Key, Value>,
+	required: boolean,
+	context: BrnSelectContext<Value>,
+): boolean {
+	if (state.kind === 'destroyed') return false;
+	return required && !(state.value.kind === 'multiple' && brnSelectHasValue(state.value, context));
+}

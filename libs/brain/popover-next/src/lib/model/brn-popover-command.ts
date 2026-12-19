@@ -45,6 +45,7 @@ export type BrnPopoverCommand =
 	| { type: 'cancel-timer'; timer: BrnHoverTimer }
 	| { type: 'track-hover-exit'; closeDelay: BrnMs; from: BrnHoverSource; exit: BrnAimPoint }
 	| { type: 'stop-hover-exit-tracking' }
+	| { type: 'announce-mounted' }
 	| { type: 'announce-opened'; by: BrnPopoverOpenedBy }
 	| { type: 'announce-closed' }
 	| { type: 'announce-hidden' }

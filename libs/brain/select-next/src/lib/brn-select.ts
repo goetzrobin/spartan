@@ -1,0 +1,126 @@
+import {
+	Directive,
+	Injector,
+	type OnChanges,
+	type OnInit,
+	type SimpleChanges,
+	ViewContainerRef,
+	booleanAttribute,
+	inject,
+	input,
+	output,
+} from '@angular/core';
+import { type BrnHighlightReason, brnBooleanOrTrue } from '@spartan-ng/brain/core';
+import {
+	BRN_FORM_CONTROL_GOVERNOR,
+	BRN_FORM_CONTROL_OPTIONS,
+	BrnFormControl,
+} from '@spartan-ng/brain/form-control-next';
+import { BRN_POPOVER_MODAL, BrnPopover, provideBrnPopoverInstantRule } from '@spartan-ng/brain/popover-next';
+import { injectBrnSelectConfig } from './brn-select-config';
+import { BrnSelectInputs } from './brn-select-inputs';
+import {
+	type BrnSelectItemEquality,
+	type BrnSelectItemToString,
+	type BrnSelectItems,
+	brnSelectFilled,
+	brnSelectSameValue,
+} from './brn-select-labels';
+import { type BrnSelectOptions, BrnSelectStore, provideBrnSelectStore } from './brn-select-store';
+import type { BrnSelectItemsMounted } from './model/brn-select-model';
+
+export interface BrnSelectHighlightDetails {
+	readonly value: unknown;
+	readonly index: number;
+	readonly reason: BrnHighlightReason;
+}
+
+function brnSelectOptions(): BrnSelectOptions {
+	const select = inject(BrnSelect);
+	const config = injectBrnSelectConfig();
+	return {
+		itemsMounted: () => select.itemsMounted() ?? config.itemsMounted,
+		autoComplete: select.autoComplete,
+		multiple: select.multiple,
+		highlightItemOnHover: select.highlightItemOnHover,
+		isItemEqualToValue: select.isItemEqualToValue,
+		itemToStringLabel: select.itemToStringLabel,
+		itemToStringValue: select.itemToStringValue,
+		items: select.items,
+		itemHighlighted: (value, index, reason) => {
+			select.itemHighlighted.emit({ value, index, reason });
+		},
+	};
+}
+
+@Directive({
+	selector: '[brnSelect],brn-select',
+	exportAs: 'brnSelect',
+	providers: [
+		provideBrnPopoverInstantRule('press-popup'),
+		{
+			provide: BRN_FORM_CONTROL_OPTIONS,
+			useValue: {
+				idPrefix: 'brn-select-',
+				empty: null,
+				labelTarget: false,
+				parse: (raw: unknown) => raw ?? null,
+				equal: brnSelectSameValue,
+				filled: brnSelectFilled,
+			},
+		},
+		provideBrnSelectStore(brnSelectOptions),
+		{ provide: BRN_FORM_CONTROL_GOVERNOR, useExisting: BrnSelectStore },
+		{ provide: BRN_POPOVER_MODAL, useValue: true },
+	],
+	hostDirectives: [
+		{
+			directive: BrnFormControl,
+			inputs: ['value', 'defaultValue', 'disabled', 'readonly: readOnly', 'required', 'id', 'name', 'form'],
+			outputs: ['valueChange', 'valueChangeDetails', 'touched'],
+		},
+		{
+			directive: BrnPopover,
+			inputs: [
+				'open',
+				'defaultOpen',
+				'side',
+				'align',
+				'sideOffset',
+				'alignOffset',
+				'collisionPadding',
+				'modal',
+				'keepMounted',
+				'finalFocus',
+			],
+			outputs: ['openChange', 'openChangeDetails', 'openChangeComplete'],
+		},
+	],
+})
+export class BrnSelect implements OnChanges, OnInit {
+	public readonly autoComplete = input<string | undefined>(undefined);
+	public readonly multiple = input<boolean, unknown>(false, { transform: booleanAttribute });
+	public readonly highlightItemOnHover = input<boolean, unknown>(true, { transform: brnBooleanOrTrue });
+	public readonly isItemEqualToValue = input<BrnSelectItemEquality | undefined>(undefined);
+	public readonly itemToStringLabel = input<BrnSelectItemToString | undefined>(undefined);
+	public readonly itemToStringValue = input<BrnSelectItemToString | undefined>(undefined);
+	public readonly items = input<BrnSelectItems | undefined>(undefined);
+	public readonly itemsMounted = input<BrnSelectItemsMounted | undefined>(undefined);
+
+	public readonly itemHighlighted = output<BrnSelectHighlightDetails>();
+
+	private readonly _popover = inject(BrnPopover);
+	public readonly api = this._popover.api;
+	public readonly isOpen = this._popover.isOpen;
+	private readonly _container = inject(ViewContainerRef);
+	private readonly _injector = inject(Injector);
+
+	ngOnChanges(changes: SimpleChanges<BrnSelect>): void {
+		if (changes.multiple !== undefined) this._injector.get(BrnSelectStore).modeChanged();
+		if (changes.itemsMounted?.firstChange === false) this._injector.get(BrnSelectStore).itemsMountedChanged();
+	}
+
+	ngOnInit(): void {
+		this._container.createComponent(BrnSelectInputs, { injector: this._injector });
+	}
+}

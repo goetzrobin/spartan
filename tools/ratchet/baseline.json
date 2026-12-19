@@ -128,6 +128,7 @@
 			"input-next": 0,
 			"textarea-next": 0,
 			"filter-next": 0,
+			"select-next": 0,
 			"core-pure": 0
 		},
 		"@nx/workspace-overlay-no-closure-state": {
@@ -162,6 +163,7 @@
 			"input-next": 0,
 			"textarea-next": 0,
 			"filter-next": 0,
+			"select-next": 0,
 			"core-pure": 0
 		},
 		"@nx/workspace-overlay-no-module-state": {
@@ -196,6 +198,7 @@
 			"input-next": 0,
 			"textarea-next": 0,
 			"filter-next": 0,
+			"select-next": 0,
 			"core-pure": 0
 		},
 		"@nx/workspace-overlay-no-raw-timers": {
@@ -230,6 +233,7 @@
 			"input-next": 0,
 			"textarea-next": 0,
 			"filter-next": 0,
+			"select-next": 0,
 			"core-pure": 0
 		},
 		"@nx/workspace-overlay-no-output-veto": {
@@ -264,6 +268,7 @@
 			"input-next": 0,
 			"textarea-next": 0,
 			"filter-next": 0,
+			"select-next": 0,
 			"core-pure": 0
 		},
 		"@nx/workspace-overlay-true-events": {
@@ -298,6 +303,7 @@
 			"input-next": 0,
 			"textarea-next": 0,
 			"filter-next": 0,
+			"select-next": 0,
 			"core-pure": 0
 		},
 		"@nx/workspace-overlay-pure-model": {
@@ -332,6 +338,7 @@
 			"input-next": 0,
 			"textarea-next": 0,
 			"filter-next": 0,
+			"select-next": 0,
 			"core-pure": 0
 		},
 		"@nx/workspace-overlay-no-default-case": {
@@ -366,6 +373,7 @@
 			"input-next": 0,
 			"textarea-next": 0,
 			"filter-next": 0,
+			"select-next": 0,
 			"core-pure": 0
 		},
 		"@nx/workspace-overlay-explicit-state-types": {
@@ -400,6 +408,7 @@
 			"input-next": 0,
 			"textarea-next": 0,
 			"filter-next": 0,
+			"select-next": 0,
 			"core-pure": 0
 		},
 		"@typescript-eslint/switch-exhaustiveness-check": {
@@ -434,6 +443,7 @@
 			"input-next": 0,
 			"textarea-next": 0,
 			"filter-next": 0,
+			"select-next": 0,
 			"core-pure": 0
 		},
 		"componentsWithoutModel": {
@@ -466,7 +476,8 @@
 			"field-next": 0,
 			"input-next": 0,
 			"textarea-next": 0,
-			"filter-next": 0
+			"filter-next": 0,
+			"select-next": 0
 		},
 		"@nx/workspace-overlay-shared-vocabulary": {
 			"alert-dialog-next": 0,
@@ -500,6 +511,7 @@
 			"input-next": 0,
 			"textarea-next": 0,
 			"filter-next": 0,
+			"select-next": 0,
 			"core-pure": 0
 		},
 		"@nx/workspace-overlay-no-effect": {
@@ -534,6 +546,7 @@
 			"input-next": 0,
 			"textarea-next": 0,
 			"filter-next": 0,
+			"select-next": 0,
 			"core-pure": 0
 		},
 		"@nx/workspace-overlay-no-linked-signal": {
@@ -568,6 +581,7 @@
 			"input-next": 0,
 			"textarea-next": 0,
 			"filter-next": 0,
+			"select-next": 0,
 			"core-pure": 0
 		},
 		"@nx/workspace-overlay-no-signal-fields": {
@@ -602,6 +616,7 @@
 			"input-next": 0,
 			"textarea-next": 0,
 			"filter-next": 0,
+			"select-next": 0,
 			"core-pure": 0
 		},
 		"@nx/workspace-overlay-branded-units": {
@@ -636,6 +651,7 @@
 			"input-next": 0,
 			"textarea-next": 0,
 			"filter-next": 0,
+			"select-next": 0,
 			"core-pure": 0
 		},
 		"@nx/workspace-overlay-core-owned": {
@@ -670,6 +686,7 @@
 			"input-next": 0,
 			"textarea-next": 0,
 			"filter-next": 0,
+			"select-next": 0,
 			"core-pure": 0
 		},
 		"@nx/workspace-overlay-shared-helpers": {
@@ -704,6 +721,7 @@
 			"tooltip-next": 0,
 			"textarea-next": 0,
 			"filter-next": 0,
+			"select-next": 0,
 			"core-pure": 0
 		}
 	}

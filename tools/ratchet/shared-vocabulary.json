@@ -64,5 +64,17 @@
 		"importFrom": "@spartan-ng/brain/core",
 		"home": "/libs/brain/core/pure/src/modifier-key\\.ts$",
 		"members": ["Shift", "Control", "Alt", "Meta"]
+	},
+	{
+		"name": "BrnPressInput",
+		"importFrom": "@spartan-ng/brain/core",
+		"home": "/libs/brain/core/pure/src/press-input\\.ts$",
+		"members": ["mouse", "touch", "pen", "keyboard"]
+	},
+	{
+		"name": "BrnOpenHighlight",
+		"importFrom": "@spartan-ng/brain/core",
+		"home": "/libs/brain/core/pure/src/open-highlight\\.ts$",
+		"members": ["first", "last", "none"]
 	}
 ]

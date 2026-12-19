@@ -1,0 +1,111 @@
+import type { BrnPx } from '@spartan-ng/brain/core';
+import { brnSelectEntryDisabled, brnSelectHighlightedKey } from './brn-select-derived';
+import {
+	type BrnSelectClick,
+	type BrnSelectCommand,
+	type BrnSelectContext,
+	type BrnSelectEntry,
+	type BrnSelectEvent,
+	type BrnSelectGuard,
+	type BrnSelectOpen,
+	type BrnSelectRequest,
+	type BrnSelectStep,
+	brnSelectStepped,
+} from './brn-select-model';
+import { BRN_SELECT_NO_PX, brnSelectAddedPx } from './brn-select-scroll';
+import { brnSelectCommit, brnSelectCommitCloses, brnSelectIsSelected } from './brn-select-selection';
+
+export const BRN_SELECT_GUARDED: BrnSelectGuard = { selected: false, unselected: false };
+export const BRN_SELECT_UNGUARDED: BrnSelectGuard = { selected: true, unselected: true };
+
+type Open<Key, Value> = BrnSelectOpen<Key, Value>;
+
+function entryOf<Key, Value>(state: Open<Key, Value>, key: Key): BrnSelectEntry<Key, Value> | null {
+	return state.entries.find((entry) => entry.key === key) ?? null;
+}
+
+export function brnSelectDragPassed(dragPx: BrnPx, thresholdPx: BrnPx): boolean {
+	return dragPx ** 2 >= thresholdPx ** 2;
+}
+
+export function brnSelectClickCommits<Key, Value>(
+	state: Open<Key, Value>,
+	key: Key,
+	click: BrnSelectClick,
+	context: BrnSelectContext<Value>,
+): boolean {
+	switch (click.kind) {
+		case 'virtual': {
+			return context.filterable || click.pointerData || brnSelectHighlightedKey(state) === key;
+		}
+		case 'pointer': {
+			return click.pointerType === 'touch' || context.filterable || state.pressed === key;
+		}
+	}
+}
+
+export function brnSelectItemPointerDown<Key, Value, Cause>(
+	state: Open<Key, Value>,
+	key: Key,
+): BrnSelectStep<Key, Value, Cause> {
+	return brnSelectStepped({ ...state, pressed: key, dragPx: BRN_SELECT_NO_PX });
+}
+
+export function brnSelectItemDragged<Key, Value, Cause>(
+	state: Open<Key, Value>,
+	dy: BrnPx,
+	context: BrnSelectContext<Value>,
+): BrnSelectStep<Key, Value, Cause> {
+	const dragPx = brnSelectAddedPx(state.dragPx, dy);
+	const unselected = state.guard.unselected || brnSelectDragPassed(dragPx, context.dragThresholdPx);
+	return brnSelectStepped({ ...state, dragPx, guard: { ...state.guard, unselected } });
+}
+
+function committed<Key, Value>(state: Open<Key, Value>, context: BrnSelectContext<Value>): BrnSelectRequest {
+	return brnSelectCommitCloses(state, context) ? 'close' : 'none';
+}
+
+export function brnSelectItemClicked<Key, Value, Cause>(
+	state: Open<Key, Value>,
+	event: Extract<BrnSelectEvent<Key, Value, Cause>, { readonly type: 'item-clicked' }>,
+	context: BrnSelectContext<Value>,
+): BrnSelectStep<Key, Value, Cause> {
+	const entry = entryOf(state, event.key);
+	const settled: Open<Key, Value> = { ...state, pressed: null };
+	if (entry === null || brnSelectEntryDisabled(entry, context)) return brnSelectStepped(settled);
+	if (event.click.kind === 'virtual' && state.echo === event.key) {
+		return brnSelectStepped({ ...settled, echo: null }, [], true);
+	}
+	if (!brnSelectClickCommits(state, event.key, event.click, context)) return brnSelectStepped(settled);
+	return brnSelectStepped(
+		settled,
+		brnSelectCommit(settled, entry, event.cause, context),
+		true,
+		committed(settled, context),
+	);
+}
+
+export function brnSelectItemReleased<Key, Value, Cause>(
+	state: Open<Key, Value>,
+	event: Extract<BrnSelectEvent<Key, Value, Cause>, { readonly type: 'item-released' }>,
+	context: BrnSelectContext<Value>,
+): BrnSelectStep<Key, Value, Cause> {
+	const { key, pointerType } = event;
+	const entry = entryOf(state, key);
+	const rested: Open<Key, Value> = { ...state, dragPx: BRN_SELECT_NO_PX };
+	const inert = entry === null || brnSelectEntryDisabled(entry, context) || pointerType === 'touch';
+	if (entry === null || inert || state.pressed === key) {
+		return brnSelectStepped(rested);
+	}
+	const selected = brnSelectIsSelected(state.value, entry.value, context);
+	if (!(selected ? state.guard.selected : state.guard.unselected)) return brnSelectStepped(rested);
+	const focus: readonly BrnSelectCommand<Key, Value, Cause>[] = context.filterable
+		? []
+		: [{ type: 'focus-item', key, preventScroll: true }];
+	return brnSelectStepped(
+		rested,
+		[...focus, ...brnSelectCommit(rested, entry, event.cause, context)],
+		true,
+		committed(rested, context),
+	);
+}

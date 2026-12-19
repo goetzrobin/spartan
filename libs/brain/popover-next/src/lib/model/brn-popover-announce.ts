@@ -1,3 +1,4 @@
+import { brnPopoverMounted } from './brn-popover-derived';
 import type { BrnPopoverCommand, BrnPopoverOpenedBy, BrnPopoverState, BrnPopoverStep } from './brn-popover-model';
 import { ownerTrigger } from './brn-popover-owner';
 
@@ -51,6 +52,8 @@ export function brnAnnounced<M extends Pick<BrnPopoverStep, 'state' | 'commands'
 	const closed: BrnPopoverCommand[] =
 		before.kind === 'open' && after.kind !== 'open' ? [{ type: 'announce-closed' }] : [];
 	const hidden: BrnPopoverCommand[] = shows(before) && !shows(after) ? [{ type: 'announce-hidden' }] : [];
-	const announced = [...opened(before, after), ...closed, ...hidden];
+	const mounted: BrnPopoverCommand[] =
+		!brnPopoverMounted(before) && brnPopoverMounted(after) ? [{ type: 'announce-mounted' }] : [];
+	const announced = [...mounted, ...opened(before, after), ...closed, ...hidden];
 	return announced.length === 0 ? step : { ...step, commands: [...step.commands, ...announced] };
 }

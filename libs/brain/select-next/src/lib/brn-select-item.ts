@@ -1,0 +1,167 @@
+import {
+	type AfterContentInit,
+	DestroyRef,
+	Directive,
+	ElementRef,
+	type OnChanges,
+	type OnDestroy,
+	type OnInit,
+	Renderer2,
+	booleanAttribute,
+	computed,
+	inject,
+	input,
+} from '@angular/core';
+import { type BrnPointerType, brnPx } from '@spartan-ng/brain/core';
+import { BrnPopover } from '@spartan-ng/brain/popover-next';
+import { brnSelectKeyHandled, brnSelectKeyPress } from './brn-select-keys';
+import type { BrnSelectItemRef } from './brn-select-runner';
+import { BrnSelectStore } from './brn-select-store';
+import type { BrnSelectClick } from './model/brn-select-model';
+
+function pointerTypeOf(event: MouseEvent): BrnPointerType {
+	if (!(event instanceof PointerEvent)) return 'mouse';
+	if (event.pointerType === 'touch') return 'touch';
+	return event.pointerType === 'pen' ? 'pen' : 'mouse';
+}
+
+@Directive({
+	selector: '[brnSelectItem]',
+	exportAs: 'brnSelectItem',
+	host: {
+		role: 'option',
+		'[attr.aria-selected]': 'selected()',
+		'[attr.aria-disabled]': '_disabled() ? "true" : null',
+		'[attr.data-selected]': 'selected() ? "" : null',
+		'[attr.data-highlighted]': 'highlighted() ? "" : null',
+		'[attr.data-disabled]': '_disabled() ? "" : null',
+		'[attr.tabindex]': 'highlighted() ? "0" : "-1"',
+		'(pointerdown)': 'onPointerDown()',
+		'(pointermove)': 'onPointerMove($event)',
+		'(pointerleave)': 'onPointerLeave($event)',
+		'(mouseup)': 'onMouseUp($event)',
+		'(click)': 'onClick($event)',
+		'(keydown)': 'onKeyDown($event)',
+	},
+})
+export class BrnSelectItem implements BrnSelectItemRef, OnInit, OnChanges, AfterContentInit, OnDestroy {
+	public readonly itemValue = input<unknown>(null, { alias: 'value' });
+	public readonly labelInput = input<string | undefined>(undefined, { alias: 'label' });
+	public readonly disabledInput = input<boolean, unknown>(false, { alias: 'disabled', transform: booleanAttribute });
+
+	public readonly element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+	private readonly _select = inject(BrnSelectStore);
+	private readonly _popover = inject(BrnPopover);
+
+	protected readonly _disabled = computed(() => this._select.itemDisabled(this));
+	public readonly selected = computed(() => this._select.selected(this));
+	public readonly highlighted = computed(() => this._select.highlighted() === this);
+
+	constructor() {
+		const block = (event: Event): void => {
+			if (!this._disabled()) return;
+			event.preventDefault();
+			event.stopImmediatePropagation();
+		};
+		inject(DestroyRef).onDestroy(inject(Renderer2).listen(this.element, 'click', block, { capture: true }));
+	}
+
+	public value(): unknown {
+		return this.itemValue();
+	}
+
+	public label(): string | null {
+		return (this.labelInput() ?? this.element.textContent).trim();
+	}
+
+	public disabled(): boolean {
+		return this.disabledInput();
+	}
+
+	ngOnInit(): void {
+		this._select.itemAdded(this);
+	}
+
+	ngOnChanges(): void {
+		this._select.itemChanged(this);
+	}
+
+	ngAfterContentInit(): void {
+		this._select.itemChanged(this);
+	}
+
+	ngOnDestroy(): void {
+		this._select.itemRemoved(this);
+	}
+
+	protected onPointerDown(): void {
+		this._select.send({ type: 'item-pointer-down', key: this });
+	}
+
+	protected onPointerMove(event: PointerEvent): void {
+		if (event.pointerType === 'mouse' && event.buttons === 1) {
+			this._select.send({ type: 'item-dragged', dy: brnPx(event.movementY) });
+		}
+		this._select.send({
+			type: 'item-hovered',
+			key: this,
+			pointerType: pointerTypeOf(event),
+			moved: event.movementX !== 0 || event.movementY !== 0,
+		});
+	}
+
+	protected onPointerLeave(event: PointerEvent): void {
+		const next = event.relatedTarget;
+		const onItem = next instanceof Node && this._select.items().some((item) => item.element.contains(next));
+		this._select.send({
+			type: 'items-left',
+			pointerType: pointerTypeOf(event),
+			to: onItem ? 'another-item' : 'outside',
+		});
+	}
+
+	protected onMouseUp(event: MouseEvent): void {
+		const result = this._select.send({
+			type: 'item-released',
+			key: this,
+			pointerType: pointerTypeOf(event),
+			cause: event,
+		});
+		if (result.request === 'close') this._popover.send({ type: 'item-press' }, event);
+	}
+
+	protected onClick(event: MouseEvent): void {
+		const click: BrnSelectClick =
+			event.detail === 0
+				? { kind: 'virtual', pointerData: event instanceof PointerEvent }
+				: { kind: 'pointer', pointerType: pointerTypeOf(event) };
+		const result = this._select.send({ type: 'item-clicked', key: this, click, cause: event });
+		if (result.request === 'close') this._popover.send({ type: 'item-press' }, event);
+	}
+
+	protected onKeyDown(event: KeyboardEvent): void {
+		if (event.target !== this.element) return;
+		const press = brnSelectKeyPress(event, { kind: 'item', key: this });
+		const result = this._select.send({ type: 'key-pressed', press, cause: event });
+		brnSelectKeyHandled(result, event);
+		if (result.request === 'close') this._popover.send({ type: 'item-press' }, event);
+	}
+}
+
+@Directive({
+	selector: '[brnSelectItemText]',
+	exportAs: 'brnSelectItemText',
+})
+export class BrnSelectItemText {}
+
+@Directive({
+	selector: '[brnSelectItemIndicator]',
+	exportAs: 'brnSelectItemIndicator',
+	host: {
+		'aria-hidden': 'true',
+		'[attr.hidden]': '_item.selected() ? null : ""',
+	},
+})
+export class BrnSelectItemIndicator {
+	protected readonly _item = inject(BrnSelectItem);
+}

@@ -41,6 +41,7 @@ export interface BrnPopoverBehavior {
 	focusLeaveElsewhere(): BrnFocusLeaveElsewhere;
 	announces(): boolean;
 	announced(announcement: BrnPopoverAnnouncement): void;
+	mounted(): void;
 	initialFocus(): BrnInitialFocus;
 	finalFocus(): BrnPopoverFinalFocus;
 	role(): 'dialog' | 'alertdialog';
@@ -48,6 +49,7 @@ export interface BrnPopoverBehavior {
 	hoverExit(command: BrnHoverExitCommand): void;
 	positionerInstant(): BrnPopoverPositionerInstant;
 	bubbles(): BrnPopoverBubbles;
+	keepsMounted(): boolean;
 }
 
 export type { BrnPopoverOwnerChange } from './model/brn-popover-owner-change';
@@ -127,6 +129,10 @@ export class BrnPopoverBehaviors implements BrnPopoverBehavior {
 		this._source.announced?.(announcement);
 	}
 
+	public mounted(): void {
+		this._source.mounted?.();
+	}
+
 	public initialFocus(): BrnInitialFocus {
 		return this._source.initialFocus?.() ?? true;
 	}
@@ -141,6 +147,10 @@ export class BrnPopoverBehaviors implements BrnPopoverBehavior {
 
 	public bubbles(): BrnPopoverBubbles {
 		return this._source.bubbles?.() ?? BRN_NO_BUBBLES;
+	}
+
+	public keepsMounted(): boolean {
+		return this._source.keepsMounted?.() ?? false;
 	}
 
 	public positionerInstant(): BrnPopoverPositionerInstant {
@@ -181,6 +191,14 @@ export class BrnPopoverBehaviors implements BrnPopoverBehavior {
 			bubbles: this.bubbles(),
 		};
 	}
+}
+
+export interface BrnPopoverKeeper {
+	keepMounted(): boolean;
+}
+
+export function brnKeepInput(popover: BrnPopoverKeeper): { type: 'keep-mounted-input'; keep: boolean } {
+	return { type: 'keep-mounted-input', keep: popover.keepMounted() };
 }
 
 export function brnCheckPopoverInputs(handle: SimpleChange | undefined): void {

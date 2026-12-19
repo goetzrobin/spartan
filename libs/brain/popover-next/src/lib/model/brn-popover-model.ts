@@ -1,4 +1,4 @@
-import type { BrnMs, BrnPointerType } from '@spartan-ng/brain/core';
+import type { BrnMs, BrnPressInput } from '@spartan-ng/brain/core';
 import type { BrnAimPoint, BrnAimSample, BrnCrossingAim, BrnCrossingMode } from './brn-popover-aim';
 import type { BrnPopoverCommand } from './brn-popover-command';
 import type { BrnPopoverEntering } from './brn-popover-entering';
@@ -10,7 +10,7 @@ type Brand<T, Name extends string> = T & { readonly [brand]: Name };
 
 export type BrnTriggerId = Brand<string, 'BrnTriggerId'>;
 
-export type BrnPressInput = BrnPointerType | 'keyboard';
+export type { BrnPressInput };
 
 export type BrnHoverVia = 'hover' | 'focus';
 
@@ -240,6 +240,7 @@ export type BrnPopoverEvent =
 	| { type: 'parts-settled'; trigger: BrnTriggerId | null }
 	| { type: 'parts-settled-entering'; trigger: BrnTriggerId | null; instant: BrnPopoverInstant | null }
 	| { type: 'keep-mounted-input'; keep: boolean }
+	| { type: 'behavior-keep-changed'; keep: boolean }
 	| { type: 'destroyed' };
 
 export type BrnPopoverOutsideEvent = Extract<
@@ -260,7 +261,8 @@ export type BrnPopoverOutsideEvent = Extract<
 			| 'program-close'
 			| 'trigger-unhighlighted'
 			| 'trigger-abandoned'
-			| 'popup-tab';
+			| 'popup-tab'
+			| 'behavior-keep-changed';
 	}
 >;
 

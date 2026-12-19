@@ -1,0 +1,221 @@
+import { describe, expect, it } from 'vitest';
+import { brnSelectItemDisabled } from './brn-select-derived';
+import { brnSelectDragPassed } from './brn-select-press';
+import {
+	after,
+	CONTEXT,
+	type Context,
+	describeCommands,
+	type Event,
+	multiple,
+	opened,
+	px,
+	single,
+	type State,
+	step,
+} from './brn-select-table-fixture.test';
+
+const open = opened(single('banana'));
+const release = (key: string): Event => ({ type: 'item-released', key, pointerType: 'mouse', cause: 'mouseup' });
+const mouseClick = (key: string): Event => ({
+	type: 'item-clicked',
+	key,
+	click: { kind: 'pointer', pointerType: 'mouse' },
+	cause: 'click',
+});
+
+function commandsOf(state: State, event: Event, context: Partial<Context> = {}): string {
+	return describeCommands(step(state, event, context).commands);
+}
+
+describe('select/trigger/SelectTrigger.tsx SELECTED_DELAY', () => {
+	it('starts the 400 ms guard when the popup opens', () => {
+		const result = step(after(open, [{ type: 'popup-closed' }]), { type: 'popup-opened' });
+		expect(describeCommands(result.commands)).toBe('start selection-guard 400, lit b@1 none, focus b');
+	});
+
+	it('ignores a mouse release over an item until the guard has elapsed', () => {
+		expect(commandsOf(open, release('a'))).toBe('-');
+		expect(commandsOf(open, release('b'))).toBe('-');
+	});
+
+	it('lets a release select both a selected and an unselected item after the guard', () => {
+		const ready = after(open, [{ type: 'selection-guard-elapsed' }]);
+		expect(commandsOf(ready, release('a'))).toBe('focus a still, propose apple item-press by=mouseup');
+		expect(commandsOf(ready, release('b'))).toBe('focus b still, propose banana item-press by=mouseup');
+	});
+
+	it('guards again after the popup closes and reopens', () => {
+		const reopened = after(open, [
+			{ type: 'selection-guard-elapsed' },
+			{ type: 'popup-closed' },
+			{ type: 'popup-opened' },
+		]);
+		expect(commandsOf(reopened, release('a'))).toBe('-');
+	});
+});
+
+describe('select/item/SelectItem.tsx drag selection', () => {
+	it('onPointerMove: 8 px of vertical drag allow a release on an unselected item before the guard', () => {
+		const short = after(open, [{ type: 'item-dragged', dy: px(7) }]);
+		const long = after(short, [{ type: 'item-dragged', dy: px(1) }]);
+		expect(commandsOf(short, release('a'))).toBe('-');
+		expect(commandsOf(long, release('a'))).toBe('focus a still, propose apple item-press by=mouseup');
+	});
+
+	it('onPointerMove: drag upwards counts the same as drag downwards', () => {
+		expect(brnSelectDragPassed(px(-8), px(8))).toBe(true);
+		expect(brnSelectDragPassed(px(-7.9), px(8))).toBe(false);
+	});
+
+	it('onPointerMove: a drag never allows a release on the selected item', () => {
+		const dragged = after(open, [{ type: 'item-dragged', dy: px(40) }]);
+		expect(commandsOf(dragged, release('b'))).toBe('-');
+	});
+
+	it('onMouseUp: a release resets the drag distance', () => {
+		const released = after(open, [{ type: 'item-dragged', dy: px(5) }, release('a')]);
+		expect(released).toMatchObject({ dragPx: 0 });
+	});
+
+	it('onMouseUp: leaves a press that started on the item to its click', () => {
+		const ready = after(open, [{ type: 'selection-guard-elapsed' }, { type: 'item-pointer-down', key: 'a' }]);
+		expect(commandsOf(ready, release('a'))).toBe('-');
+		expect(commandsOf(after(ready, [release('a')]), mouseClick('a'))).toBe('propose apple item-press by=click');
+	});
+
+	it('onMouseUp: ignores touch and disabled items', () => {
+		const ready = after(open, [{ type: 'selection-guard-elapsed' }]);
+		expect(commandsOf(ready, { type: 'item-released', key: 'a', pointerType: 'touch', cause: 'mouseup' })).toBe('-');
+		expect(commandsOf(ready, release('d'))).toBe('-');
+	});
+
+	it('onMouseUp: a filterable select commits without moving focus to the item', () => {
+		const ready = after(open, [{ type: 'selection-guard-elapsed' }]);
+		expect(commandsOf(ready, release('a'), { filterable: true })).toBe('propose apple item-press by=mouseup');
+	});
+});
+
+describe('select/item/SelectItem.tsx onClick', () => {
+	it('a mouse click must start on the item, because an aligned popup opens under the cursor', () => {
+		expect(commandsOf(open, mouseClick('a'))).toBe('-');
+		const pressed = after(open, [{ type: 'item-pointer-down', key: 'a' }]);
+		expect(commandsOf(pressed, mouseClick('a'))).toBe('propose apple item-press by=click');
+		expect(commandsOf(pressed, mouseClick('c'))).toBe('-');
+	});
+
+	it('a click consumes the press, so the next click needs its own pointer down', () => {
+		const clicked = after(open, [{ type: 'item-pointer-down', key: 'a' }, mouseClick('a')]);
+		expect(commandsOf(clicked, mouseClick('a'))).toBe('-');
+	});
+
+	it('a touch click commits without a pointer down on the item', () => {
+		const touch: Event = {
+			type: 'item-clicked',
+			key: 'a',
+			click: { kind: 'pointer', pointerType: 'touch' },
+			cause: 'click',
+		};
+		expect(commandsOf(open, touch)).toBe('propose apple item-press by=click');
+	});
+
+	it.each([
+		{ pointerData: true, highlighted: false, commits: true },
+		{ pointerData: false, highlighted: true, commits: true },
+		{ pointerData: false, highlighted: false, commits: false },
+	])('a virtual click with pointerData $pointerData on a highlighted $highlighted item commits $commits', (c) => {
+		const click: Event = {
+			type: 'item-clicked',
+			key: 'a',
+			click: { kind: 'virtual', pointerData: c.pointerData },
+			cause: 'click',
+		};
+		const hover: Event = { type: 'item-hovered', key: c.highlighted ? 'a' : 'c', pointerType: 'mouse', moved: true };
+		expect(step(after(open, [hover]), click).commands.length > 0).toBe(c.commits);
+	});
+
+	it('a filterable popup never covers the trigger, so every mouse click commits', () => {
+		expect(commandsOf(open, mouseClick('a'), { filterable: true })).toBe('propose apple item-press by=click');
+	});
+
+	it('a disabled item commits nothing', () => {
+		const pressed = after(open, [{ type: 'item-pointer-down', key: 'd' }]);
+		expect(commandsOf(pressed, mouseClick('d'))).toBe('-');
+	});
+});
+
+describe('the click that a key activation echoes', () => {
+	const enter: Event = {
+		type: 'key-pressed',
+		press: { on: { kind: 'item', key: 'c' }, key: 'Enter', modifiers: [], at: 1000 },
+		cause: 'keydown',
+	};
+	const virtualClick = (key: string): Event => ({
+		type: 'item-clicked',
+		key,
+		click: { kind: 'virtual', pointerData: true },
+		cause: 'click',
+	});
+	const ready = after(opened(multiple('banana')), [{ type: 'selection-guard-elapsed' }]);
+
+	it('a key activation commits, clicks the item and expects that one click back', () => {
+		const pressed = step(ready, enter);
+		expect(describeCommands(pressed.commands)).toBe('propose [banana cherry] item-press toggled=c by=keydown, click c');
+		expect(pressed.state).toMatchObject({ activating: 'c', echo: 'c' });
+	});
+
+	it('the echoed click commits nothing and is consumed, while the key still counts as held', () => {
+		const echoed = step(step(ready, enter).state, virtualClick('c'));
+		expect(echoed.commands).toEqual([]);
+		expect(echoed.result.handled).toBe(true);
+		expect(echoed.state).toMatchObject({ activating: 'c', echo: null });
+	});
+
+	it('a real virtual click on the same item while the key is held is not swallowed', () => {
+		const held = after(ready, [enter, virtualClick('c'), { type: 'echo-ended' }]);
+		expect(held).toMatchObject({ activating: 'c', echo: null });
+		expect(commandsOf(held, virtualClick('c'))).toBe('propose [banana cherry] item-press toggled=c by=click');
+	});
+
+	it('a click that never came back stops being expected when the runner has clicked', () => {
+		const ended = step(step(ready, enter).state, { type: 'echo-ended' });
+		expect(ended.state).toMatchObject({ activating: 'c', echo: null });
+		expect(commandsOf(ended.state, virtualClick('c'))).toBe('propose [banana cherry] item-press toggled=c by=click');
+		expect(step(ended.state, { type: 'echo-ended' }).result.decision).toBe('ignored');
+	});
+
+	it('a virtual click on another item is never taken for the echo', () => {
+		expect(commandsOf(step(ready, enter).state, virtualClick('a'))).toBe(
+			'propose [banana apple] item-press toggled=a by=click',
+		);
+	});
+
+	it('a repeat of the held key does nothing, also after the echo was consumed', () => {
+		const held = after(ready, [enter, virtualClick('c'), { type: 'echo-ended' }]);
+		expect(step(held, enter).commands).toEqual([]);
+	});
+});
+
+describe('whether an item is disabled', () => {
+	const ready = after(open, [{ type: 'selection-guard-elapsed' }, { type: 'item-pointer-down', key: 'a' }]);
+	const enterOn = (key: string): Event => ({
+		type: 'key-pressed',
+		press: { on: { kind: 'item', key }, key: 'Enter', modifiers: [], at: 1000 },
+		cause: 'keydown',
+	});
+
+	it('is one answer, from the entry of the item and from the select', () => {
+		expect(brnSelectItemDisabled(open, 'a', CONTEXT)).toBe(false);
+		expect(brnSelectItemDisabled(open, 'd', CONTEXT)).toBe(true);
+		expect(brnSelectItemDisabled(open, 'a', { ...CONTEXT, disabled: true })).toBe(true);
+		expect(brnSelectItemDisabled(open, 'unlisted', CONTEXT)).toBe(false);
+		expect(brnSelectItemDisabled({ kind: 'destroyed' }, 'a', CONTEXT)).toBe(false);
+	});
+
+	it('an item of a disabled select takes no click, no release and no activation key', () => {
+		expect(commandsOf(ready, mouseClick('a'))).toBe('propose apple item-press by=click');
+		expect(commandsOf(ready, mouseClick('a'), { disabled: true })).toBe('-');
+		expect(commandsOf(after(open, [{ type: 'selection-guard-elapsed' }]), release('a'), { disabled: true })).toBe('-');
+		expect(step(ready, enterOn('a'), { disabled: true }).result.decision).toBe('ignored');
+	});
+});
