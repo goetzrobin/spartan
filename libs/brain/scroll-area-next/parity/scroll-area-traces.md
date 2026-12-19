@@ -2,7 +2,7 @@
 
 Sources, each test listed once:
 
-- Base UI `packages/react/src/scroll-area`, commit c89b313. Ids `sa-<n>`. Each `describeConformance` call is one line, under Not applicable.
+- Base UI `packages/react/src/scroll-area`, commit 37df60d (v1.10.0). Ids `sa-<n>`. Each `describeConformance` call is one line, under Not applicable.
 - ng-primitives has no scroll area, so no ng-primitives tests are listed.
 - Our own traces of the 1.x helm scroll area. Ids `ng-sa-<n>`.
 - 1.x tests of the scroll area: there are none. `libs/helm/scroll-area` has no spec, and there is no e2e test, so this file has no 1.x part.
@@ -20,9 +20,10 @@ scrolling activity of each axis, who scrolls (`programmatic`, `user`, `touch`, `
 test here is a **browser** test, and every trace below without a status has a tagged test. `brn-scroll-area.server.spec.ts`
 carries no trace: it proves that a server render measures nothing and starts no wait. The viewport's hover probe and its
 animation wait start on `viewport-mounted`, which the viewport sends after its first browser render, where Base UI uses a
-layout effect that never runs on the server. Nine traces are open (`gap`):
-`sa-4` to `sa-8` need a WebKit runner, `sa-95` and `sa-87` need an owner decision, and `ng-sa-1` and
-`ng-sa-2` are intended changes recorded in `scroll-area-1x.json`.
+layout effect that never runs on the server. Ten traces are open (`gap`):
+`sa-4` to `sa-8` need a WebKit runner, `sa-95` and `sa-87` need an owner decision, `sa-114` is new in
+v1.10.0 and has no test yet, and `ng-sa-1` and `ng-sa-2` are intended changes recorded in
+`scroll-area-1x.json`.
 
 ## Differences
 
@@ -226,10 +227,12 @@ Where Base UI and 1.x disagree, Base UI wins. These are the places where the rew
 
 ## viewport/ScrollAreaViewport.test.tsx
 
-1. `sa-91` **only hides scrollbars with ::-webkit-scrollbar where scrollbar-width is unsupported** (browser)
-2. `sa-92` **does not use a presentational role on the focusable viewport** (browser)
-3. `sa-93` **handles a user scroll callback unmounting the viewport** (browser)
-4. `sa-112` **throws a descriptive error when rendered outside `ScrollArea.Root`** (browser)
+1. `sa-113` **registers its CSS properties before layout effects in the same commit run** (browser)
+   New in v1.10.0 (Base UI #6486). Upstream (`viewport/ScrollAreaViewport.test.tsx:32-64`) loads a fresh module with `CSS.registerProperty` stubbed and asserts the four overflow properties are registered before a sibling's layout effect runs. `brn-scroll-area-register.spec.ts` is its own file, so its document has no scroll area style yet (the fresh module), stubs `CSS.registerProperty`, and reads the count from a sibling's `afterNextRender` in the `earlyRead` phase, the first render hook a sibling has: 4. It fails when the root registers in its own `afterNextRender` instead of its constructor.
+2. `sa-91` **only hides scrollbars with ::-webkit-scrollbar where scrollbar-width is unsupported** (browser)
+3. `sa-92` **does not use a presentational role on the focusable viewport** (browser)
+4. `sa-93` **handles a user scroll callback unmounting the viewport** (browser)
+5. `sa-112` **throws a descriptive error when rendered outside `ScrollArea.Root`** (browser)
 
 ### without the Web Animations API
 
@@ -238,7 +241,7 @@ Where Base UI and 1.x disagree, Base UI wins. These are the places where the rew
 ### subtree animations
 
 1. `sa-95` **releases a completed animation target while another animation is paused** (browser; gap)
-   Open, a question for the owner. Upstream (`viewport/ScrollAreaViewport.test.tsx:107-158`) animates two children, finishes one, removes it, forces garbage collection over CDP (`:155`) and asserts the removed target is collected (`:157`) and the other animation is still paused (`:158`). It cannot be observed here: under the Angular vite plugin that compiles our specs, even a plain detached `<div>` with no reference is never collected (control case, no scroll area); with the plugin off the target is collected. Faithful substitute to decide on: a spec compiled without the Angular plugin that runs only the animation wait (the `after-animations` command of the core time executor: `brnFiniteAnimations` with `subtree` and the `Promise.all` continuation in `libs/brain/core/src/time/brn-time-executor.ts`) against real animations and checks collection, or an assertion that the executor keeps no `Animation` reference.
+   Open, a question for the owner. Upstream (`viewport/ScrollAreaViewport.test.tsx:150-201`) animates two children, finishes one, removes it, forces garbage collection over CDP (`:198`) and asserts the removed target is collected (`:200`) and the other animation is still paused (`:201`). It cannot be observed here: under the Angular vite plugin that compiles our specs, even a plain detached `<div>` with no reference is never collected (control case, no scroll area); with the plugin off the target is collected. Faithful substitute to decide on: a spec compiled without the Angular plugin that runs only the animation wait (the `after-animations` command of the core time executor: `brnFiniteAnimations` with `subtree` and the `Promise.all` continuation in `libs/brain/core/src/time/brn-time-executor.ts`) against real animations and checks collection, or an assertion that the executor keeps no `Animation` reference.
 2. `sa-96` **recomputes overflow after a subtree animation finishes with %s** (browser)
 3. `sa-97` **ignores an animation finishing after its viewport unmounts** (browser)
 
@@ -254,6 +257,11 @@ Where Base UI and 1.x disagree, Base UI wins. These are the places where the rew
 ### overflow data attributes (viewport)
 
 1. `sa-104` **applies data attributes on viewport** (browser)
+
+### viewport hidden at mount
+
+1. `sa-114` **reads no viewport layout inside a content-visibility: hidden parent and measures once it is revealed** (browser; gap)
+   Open, new in v1.10.0 (Base UI #6485). Upstream (`viewport/ScrollAreaViewport.test.tsx:516-553`) mounts the scroll area inside a `content-visibility: hidden` parent, asserts no `scrollHeight` / `clientHeight` read of the viewport and no scrollbar, then reveals the parent and asserts the overflow attribute and a visible scrollbar. No test of the rewrite covers it yet.
 
 ### overscroll feedback
 
