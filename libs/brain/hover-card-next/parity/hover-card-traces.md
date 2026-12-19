@@ -363,21 +363,21 @@ Called from PreviewCardRoot.test.tsx since v1.10.0 (#6488 moved these tests out 
 
 ### Escape key
 
-1. `pc-144` **prevents the default action of the Escape key that closes it** (browser; gap)
+1. `pc-144` **prevents the default action of the Escape key that closes it** (browser; covered)
    New for the hover card in v1.10.0.
-2. `pc-145` **passes the Escape keydown to onOpenChange** (browser; gap)
+2. `pc-145` **passes the Escape keydown to onOpenChange** (browser; covered)
    New for the hover card in v1.10.0.
-3. `pc-146` **keeps the default action of an Escape key whose close is canceled** (browser; gap)
+3. `pc-146` **keeps the default action of an Escape key whose close is canceled** (browser; covered)
    New for the hover card in v1.10.0.
 
-4. `pc-147` **closes only the later of two instances opened in $order on Escape, and the earlier on the next** (browser; gap)
+4. `pc-147` **closes only the later of two instances opened in $order on Escape, and the earlier on the next** (browser; covered)
    New for the hover card in v1.10.0.
 
 ### IME composition
 
 1. `pc-60` **dismisses after a composition is dropped without compositionend** (tree; shared conformance-1)
    Moved upstream in v1.10.0 (#6488) from popupConformanceTests › IME dismissal to popupDismissConformanceTests › IME composition.
-2. `pc-148` **dismisses on an Escape after the composition ends** (browser; gap)
+2. `pc-148` **dismisses on an Escape after the composition ends** (browser; covered)
    New for the hover card in v1.10.0.
 3. `pc-61` **preserves the popup for an IME Escape identified by isComposing or keyCode 229** (tree; shared conformance-2-3)
    Moved upstream in v1.10.0 (#6488) from popupConformanceTests › IME dismissal to popupDismissConformanceTests › IME composition.
@@ -386,11 +386,11 @@ Called from PreviewCardRoot.test.tsx since v1.10.0 (#6488 moved these tests out 
 
 ### outside press
 
-1. `pc-150` **closes on an outside click** (browser; gap)
+1. `pc-150` **closes on an outside click** (browser; covered)
    New for the hover card in v1.10.0.
-2. `pc-151` **stays open on a click inside the popup** (browser; gap)
+2. `pc-151` **stays open on a click inside the popup** (browser; covered)
    New for the hover card in v1.10.0.
-3. `pc-152` **closes on an outside press that a listener on its target stops** (browser; gap)
+3. `pc-152` **closes on an outside press that a listener on its target stops** (browser; covered)
    New for the hover card in v1.10.0.
 4. `pc-153` **stays open on a click inside after an outside click is stopped before its target** (browser; gap)
    New for the hover card in v1.10.0. Upstream skips it for the hover card (`skipIf(mouse !== 'intentional')`): a not-applicable candidate for the owner, in the total until then.
@@ -400,11 +400,11 @@ Called from PreviewCardRoot.test.tsx since v1.10.0 (#6488 moved these tests out 
    New for the hover card in v1.10.0.
 7. `pc-156` **registers its document touch listeners as passive** (browser; gap)
    New for the hover card in v1.10.0.
-8. `pc-157` **does not cancel the default action of an outside touchmove** (browser; gap)
+8. `pc-157` **does not cancel the default action of an outside touchmove** (browser; covered)
    New for the hover card in v1.10.0.
 9. `pc-158` **stays open on a click on an element added to the page while open** (browser; gap)
    New for the hover card in v1.10.0. Upstream skips it for the hover card (`skipIf(!ignoresElementsAddedWhileOpen)`): a not-applicable candidate for the owner, in the total until then.
-10. `pc-159` **$name on a press inside the $pressed of two instances opened in $order** (browser; gap)
+10. `pc-159` **$name on a press inside the $pressed of two instances opened in $order** (browser; covered)
     New for the hover card in v1.10.0.
 
 ### outside press › touch ownership in a shared portal container
@@ -416,17 +416,17 @@ Called from PreviewCardRoot.test.tsx since v1.10.0 (#6488 moved these tests out 
 
 1. `pc-161` **closes on the outside $pointerType press, before its click** (browser; gap)
    New for the hover card in v1.10.0.
-2. `pc-162` **closes as soon as an outside touch moves more than 10px** (browser; gap)
+2. `pc-162` **closes as soon as an outside touch moves more than 10px** (browser; covered)
    New for the hover card in v1.10.0.
 3. `pc-163` **$name when an outside touch that moved $distance px ends** (browser; gap)
    New for the hover card in v1.10.0.
-4. `pc-164` **ignores a touch that began before the popup reopened and moves $distance px** (browser; gap)
+4. `pc-164` **ignores a touch that began before the popup reopened and moves $distance px** (browser; covered)
    New for the hover card in v1.10.0.
 5. `pc-165` **closes on the mouse event that follows an outside tap, not on its pointerdown** (browser; gap)
    New for the hover card in v1.10.0.
 6. `pc-166` **$name on a mouse event $heldFor ms into an outside touch that has not ended** (browser; gap)
    New for the hover card in v1.10.0.
-7. `pc-167` **stays open when a touch that starts inside the popup moves away** (browser; gap)
+7. `pc-167` **stays open when a touch that starts inside the popup moves away** (browser; covered)
    New for the hover card in v1.10.0.
 
 ## Shared suite: portalConformanceTests
@@ -435,15 +435,15 @@ Called from PreviewCardPortal.test.tsx since v1.10.0 (#6488), without `exhaustiv
 
 ### prop: container
 
-1. `pc-168` **renders the popup inside an element** (browser; gap)
+1. `pc-168` **renders the popup inside an element** (browser; covered)
    New for the hover card in v1.10.0.
-2. `pc-169` **renders the popup inside the element of a ref** (browser; gap)
+2. `pc-169` **renders the popup inside the element of a ref** (browser; covered)
    New for the hover card in v1.10.0.
-3. `pc-170` **renders the popup inside a container that is set after the first render** (browser; gap)
+3. `pc-170` **renders the popup inside a container that is set after the first render** (browser; covered)
    New for the hover card in v1.10.0.
-4. `pc-171` **moves the popup when the container changes** (browser; gap)
+4. `pc-171` **moves the popup when the container changes** (browser; covered)
    New for the hover card in v1.10.0.
-5. `pc-172` **mounts only inside the ref of $name attached in the same commit (strict: $strict)** (browser; gap)
+5. `pc-172` **mounts only inside the ref of $name attached in the same commit (strict: $strict)** (browser; covered)
    New for the hover card in v1.10.0.
 
 ### event propagation
@@ -452,7 +452,7 @@ Called from PreviewCardPortal.test.tsx since v1.10.0 (#6488), without `exhaustiv
    New for the hover card in v1.10.0.
 2. `pc-174` **dispatches a bubbling event from the popup to React ancestors once** (browser; gap)
    New for the hover card in v1.10.0.
-3. `pc-175` **dispatches a bubbling event from the popup to the portal element once** (browser; gap)
+3. `pc-175` **dispatches a bubbling event from the popup to the portal element once** (browser; covered)
    New for the hover card in v1.10.0.
 
 # ng-primitives preview card tests
