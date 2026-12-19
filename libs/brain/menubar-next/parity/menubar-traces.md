@@ -2,7 +2,7 @@
 
 Sources, each test listed once:
 
-- Base UI `packages/react/src/menubar`, commit c89b313. Ids `mb-<n>`.
+- Base UI `packages/react/src/menubar`, commit 37df60d (v1.10.0). Ids `mb-<n>`.
 
 ng-primitives (commit 9c4c57d) has no menubar: `packages/ng-primitives` holds a menu, a context menu and a navigation menu, and the only mentions of a menubar are comments in the navigation menu. There is nothing to list for it.
 
@@ -32,6 +32,7 @@ Where we differ from Base UI on purpose:
 
 1. `mb-1` **throws when the menubar context is missing** (browser; covered)
    brain: "throws when a menu is placed outside a menubar".
+   Removed upstream in v1.10.0 by a56f1c5 (#6550), with no successor: `MenubarContext` became an optional provider value and nothing throws for a missing one. Our test still proves our own throw.
 2. `mb-2` **ignores a delayed touch click immediately after focus opens another menu** (browser; not applicable)
    The person decided on 2026-12-12 that focus alone opens no menu, so no guard against a late touch click is necessary.
 3. `mb-3` **keeps a controlled menu open on a delayed touch click it ignores, until the cooldown ends** (browser; not applicable)
