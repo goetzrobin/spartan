@@ -140,6 +140,7 @@ export class BrnDrawerPopup {
 	}
 
 	private _measure(): void {
+		if (!this._element.isConnected) return;
 		this._drawer.send({ type: 'measured', layout: brnDrawerMeasured(this._element, this._viewport?.element ?? null) });
 	}
 }

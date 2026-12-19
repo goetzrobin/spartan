@@ -146,7 +146,8 @@ Added upstream in v1.10.0 (64e6cdf, #6426): `packages/react/test/dialogPopupKeyT
 
 1. `drw-60` **applies a negative snap point offset to upward drawers** (browser)
 2. `drw-61` **keeps the last measured popup height while nested content stretches it** (browser)
-3. `drw-62` **ignores a queued measurement after the popup unmounts** (browser; missing feature)
+3. `drw-62` **ignores a queued measurement after the popup unmounts** (browser)
+   A measurement queued before the popup unmounted is ignored, so the drawer keeps the popup unmounted; Base UI checks only that it does not throw.
 4. `drw-63` **includes border size in frontmost height CSS variable for nested drawers** (browser)
 5. `drw-64` **keeps the parent nested state when a closed handle-backed nested drawer mounts** (browser; missing feature)
    The drawer counts nested drawers only. The dialog trace dlg-66 is the same case for dialogs.
