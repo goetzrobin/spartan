@@ -30,6 +30,7 @@ export type Row =
 	| 'closed/mounting'
 	| 'closed/wanted'
 	| 'open/ready'
+	| 'open/listed'
 	| 'open/touched'
 	| 'open/scrolling'
 	| 'open/multiple'
@@ -172,6 +173,7 @@ export const starts: Record<Row, State> = {
 	'closed/wanted': after(closed, [{ type: 'trigger-focused' }]),
 	open,
 	'open/ready': ready,
+	'open/listed': after(ready, [{ type: 'list-added', id: 'list-1' }]),
 	'open/touched': after(ready, [{ type: 'item-entered', key: 'a', pointerType: 'touch' }]),
 	'open/scrolling': after(ready, [{ type: 'arrow-hovered', direction: 'down', moved: true, arrowHeight: px(10) }]),
 	'open/multiple': markedAndOpened(multiple('banana')),
@@ -286,6 +288,9 @@ export const columns = {
 	'item-clicked/read-only': sent(clicked('a', { kind: 'virtual', pointerData: true }), {
 		readOnly: true,
 	}),
+	'list-added': sent({ type: 'list-added', id: 'list-1' }),
+	'list-added/renamed': sent({ type: 'list-added', id: 'list-2' }),
+	'list-removed': sent({ type: 'list-removed' }),
 	'list-measured': sent({ type: 'list-measured', metrics: { scrollTop: px(20), maxScrollTop: px(60) } }),
 	'arrow-hovered': sent({ type: 'arrow-hovered', direction: 'down', moved: true, arrowHeight: px(10) }),
 	'arrow-hovered/still': sent({ type: 'arrow-hovered', direction: 'down', moved: false, arrowHeight: px(10) }),
@@ -372,6 +377,8 @@ export const columnsByType = {
 		'item-clicked/echo',
 		'item-clicked/read-only',
 	],
+	'list-added': ['list-added', 'list-added/renamed'],
+	'list-removed': ['list-removed'],
 	'list-measured': ['list-measured'],
 	'arrow-hovered': ['arrow-hovered', 'arrow-hovered/still'],
 	'arrow-left': ['arrow-left'],
@@ -430,6 +437,7 @@ export function describeState(state: State, context: Context = CONTEXT): string 
 			[state.kind !== 'closed' || state.items.kind === 'wanted', 'wanted'],
 			[state.kind === 'closed' && state.items.kind === 'mounting', `mounting="${pendingAutofill(state)}"`],
 			[state.opening !== 'none', `opening=${state.opening}`],
+			[state.list.kind === 'present', `list=${state.list.kind === 'present' ? state.list.id : ''}`],
 			[state.typeahead.text !== '', `typing="${state.typeahead.text}"`],
 		]),
 	];
@@ -510,6 +518,7 @@ export function describeCommands(commands: readonly Command[]): string {
 export function rowOf(state: State): Row {
 	if (state.kind === 'closed') return state.items.kind === 'unwanted' ? 'closed' : `closed/${state.items.kind}`;
 	if (state.kind !== 'open') return state.kind;
+	if (state.list.kind === 'present') return 'open/listed';
 	if (state.activation.kind === 'echoing-released') return 'open/echoing-released';
 	if (state.activation.kind === 'echoing') return 'open/echoing';
 	if (state.activation.kind === 'held') return 'open/activating';

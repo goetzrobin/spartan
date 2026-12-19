@@ -15,7 +15,7 @@ import {
 	brnSelectSelectionNoticed,
 } from './brn-select-indicators';
 import { brnSelectKeyPressed } from './brn-select-keys';
-import { brnSelectListed } from './brn-select-list';
+import { brnSelectListPartChanged, brnSelectListed } from './brn-select-list';
 import {
 	type BrnSelectContext,
 	type BrnSelectEvent,
@@ -195,6 +195,10 @@ function live<Key, Value, Cause>(
 		}
 		case 'item-clicked': {
 			return whenOpen(state, (open) => brnSelectItemClicked(open, event, context));
+		}
+		case 'list-added':
+		case 'list-removed': {
+			return brnSelectListPartChanged(state, event);
 		}
 		case 'list-measured':
 		case 'arrow-hovered':

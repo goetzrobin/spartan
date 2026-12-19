@@ -187,3 +187,23 @@ export function brnSelectRequiresHiddenValue<Key, Value>(
 	if (state.kind === 'destroyed') return false;
 	return required && !(state.value.kind === 'multiple' && brnSelectHasValue(state.value, context));
 }
+
+export function brnSelectListId<Key, Value>(state: BrnSelectState<Key, Value>): string | null {
+	switch (state.kind) {
+		case 'destroyed': {
+			return null;
+		}
+		case 'closed':
+		case 'open':
+		case 'closing': {
+			switch (state.list.kind) {
+				case 'none': {
+					return null;
+				}
+				case 'present': {
+					return state.list.id;
+				}
+			}
+		}
+	}
+}

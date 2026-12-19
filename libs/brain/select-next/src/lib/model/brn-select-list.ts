@@ -14,6 +14,10 @@ import { brnSelectOrphanRepair } from './brn-select-selection';
 
 type Live<Key, Value> = BrnSelectLive<Key, Value>;
 type Entries<Key, Value> = readonly BrnSelectEntry<Key, Value>[];
+type ListPartChange<Key, Value, Cause> = Extract<
+	BrnSelectEvent<Key, Value, Cause>,
+	{ readonly type: 'list-added' | 'list-removed' }
+>;
 type Listing<Key, Value, Cause> = Extract<
 	BrnSelectEvent<Key, Value, Cause>,
 	{ readonly type: 'item-added' | 'item-changed' | 'item-removed' }
@@ -73,6 +77,22 @@ export function brnSelectListed<Key, Value, Cause>(
 				state.entries.filter((entry) => entry.key !== event.key),
 				context,
 			);
+		}
+	}
+}
+
+export function brnSelectListPartChanged<Key, Value, Cause>(
+	state: Live<Key, Value>,
+	event: ListPartChange<Key, Value, Cause>,
+): BrnSelectStep<Key, Value, Cause> {
+	switch (event.type) {
+		case 'list-added': {
+			if (state.list.kind === 'present' && state.list.id === event.id) return brnSelectIgnored(state);
+			return brnSelectStepped({ ...state, list: { kind: 'present', id: event.id } });
+		}
+		case 'list-removed': {
+			if (state.list.kind === 'none') return brnSelectIgnored(state);
+			return brnSelectStepped({ ...state, list: { kind: 'none' } });
 		}
 	}
 }

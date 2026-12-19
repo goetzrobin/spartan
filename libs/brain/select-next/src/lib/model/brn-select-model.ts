@@ -107,8 +107,11 @@ export interface BrnSelectContext<Value> {
 	readonly scrollEdgeTolerancePx: BrnPx;
 }
 
+export type BrnSelectListPart = { readonly kind: 'none' } | { readonly kind: 'present'; readonly id: string };
+
 export interface BrnSelectBase<Key, Value> {
 	readonly entries: readonly BrnSelectEntry<Key, Value>[];
+	readonly list: BrnSelectListPart;
 	readonly indicators: readonly BrnSelectIndicatorSlot<Key>[];
 	readonly value: BrnSelectedValue<Value>;
 	readonly initial: Value | null;
@@ -194,6 +197,8 @@ export type BrnSelectEvent<Key, Value, Cause> =
 	| { readonly type: 'item-dragged'; readonly dy: BrnPx }
 	| { readonly type: 'item-released'; readonly key: Key; readonly cause: Cause }
 	| { readonly type: 'item-clicked'; readonly key: Key; readonly click: BrnSelectClick; readonly cause: Cause }
+	| { readonly type: 'list-added'; readonly id: string }
+	| { readonly type: 'list-removed' }
 	| { readonly type: 'list-measured'; readonly metrics: BrnSelectScrollMetrics }
 	| {
 			readonly type: 'arrow-hovered';
@@ -256,6 +261,7 @@ export function brnInitialSelectState<Key, Value>(value: BrnSelectedValue<Value>
 	return {
 		kind: 'closed',
 		entries: [],
+		list: { kind: 'none' },
 		indicators: [],
 		value,
 		initial,
