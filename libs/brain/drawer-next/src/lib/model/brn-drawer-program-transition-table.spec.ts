@@ -56,6 +56,7 @@ const rows: Record<Row, BrnDrawerProgramState> = {
 
 type Column =
 	| 'measured'
+	| 'popup-unmounted'
 	| 'snap-point-input'
 	| 'snap-points-input'
 	| 'snap-point-requested'
@@ -80,6 +81,7 @@ type Column =
 
 const columns: Record<Column, BrnDrawerProgramEvent> = {
 	measured: { type: 'measured', layout },
+	'popup-unmounted': { type: 'popup-unmounted' },
 	'snap-point-input': { type: 'snap-point-input', input: { kind: 'set', value: 1 } },
 	'snap-points-input': { type: 'snap-points-input' },
 	'snap-point-requested': { type: 'snap-point-requested', value: 1 },
@@ -106,6 +108,7 @@ const columns: Record<Column, BrnDrawerProgramEvent> = {
 const table: Record<Row, Record<Column, string>> = {
 	settled: {
 		measured: 'settled resting | ',
+		'popup-unmounted': 'settled resting | ',
 		'snap-point-input': 'settled resting | ',
 		'snap-points-input': 'settled resting | ',
 		'snap-point-requested': 'asking resting | ask-snap-point-change',
@@ -130,6 +133,7 @@ const table: Record<Row, Record<Column, string>> = {
 	},
 	asking: {
 		measured: 'asking resting | ',
+		'popup-unmounted': 'asking resting | ',
 		'snap-point-input': 'asking resting | ',
 		'snap-points-input': 'asking resting | ',
 		'snap-point-requested': 'asking resting | ',
@@ -154,6 +158,7 @@ const table: Record<Row, Record<Column, string>> = {
 	},
 	'asking/cancelled': {
 		measured: 'asking resting | ',
+		'popup-unmounted': 'asking resting | ',
 		'snap-point-input': 'asking resting | ',
 		'snap-points-input': 'asking resting | ',
 		'snap-point-requested': 'asking resting | ',
@@ -240,6 +245,7 @@ describe('BrnDrawer program transition table', () => {
 				'destroyed',
 				'hidden',
 				'measured',
+				'popup-unmounted',
 				'nested-drawer-absent',
 				'nested-drawer-present',
 				'open-input-frame-ended',

@@ -30,11 +30,11 @@ export function unchanged(state: BrnDrawerState): BrnDrawerStep {
 }
 
 export function shared(live: BrnDrawerLive): BrnDrawerShared {
-	return { layout: live.layout, height: live.height, snap: live.snap };
+	return { popup: live.popup, layout: live.layout, height: live.height, snap: live.snap };
 }
 
 export function rest(live: BrnDrawerLive, snap: BrnDrawerSnapSelection = live.snap): BrnDrawerLive {
-	return { kind: 'resting', layout: live.layout, height: live.height, snap };
+	return { kind: 'resting', popup: live.popup, layout: live.layout, height: live.height, snap };
 }
 
 export function choose(snap: BrnDrawerSnapSelection, value: BrnDrawerSnapPoint | null): BrnDrawerSnapSelection {
@@ -90,19 +90,23 @@ export function remeasured(
 ): BrnDrawerStep {
 	switch (live.height.kind) {
 		case 'measured': {
-			return { state: { ...live, layout: event.layout }, commands: [] };
+			return { state: { ...live, popup: 'mounted', layout: event.layout }, commands: [] };
 		}
 		case 'pin-pending': {
 			const height: BrnDrawerHeightMode = event.layout.popupHeight > 0 ? { kind: 'pinned' } : { kind: 'pin-pending' };
-			return { state: { ...live, layout: event.layout, height }, commands: [] };
+			return { state: { ...live, popup: 'mounted', layout: event.layout, height }, commands: [] };
 		}
 		case 'pinned': {
 			return {
-				state: { ...live, layout: { ...event.layout, popupHeight: live.layout.popupHeight } },
+				state: { ...live, popup: 'mounted', layout: { ...event.layout, popupHeight: live.layout.popupHeight } },
 				commands: [],
 			};
 		}
 	}
+}
+
+export function popupUnmounted(live: BrnDrawerLive): BrnDrawerStep {
+	return { state: { ...live, popup: 'unmounted' }, commands: [] };
 }
 
 export function nestedPresent(live: BrnDrawerLive): BrnDrawerStep {
@@ -172,6 +176,7 @@ export function dismissedFrom(state: Dismissing | Awaiting, context: BrnDrawerCo
 	return {
 		state: {
 			kind: 'dismissed',
+			popup: state.popup,
 			layout: state.layout,
 			height: state.height,
 			snap: listed ? choose(state.snap, context.defaultSnapPoint) : state.snap,
