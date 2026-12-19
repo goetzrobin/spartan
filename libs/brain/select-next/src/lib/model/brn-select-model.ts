@@ -229,7 +229,6 @@ export type BrnSelectEvent<Key, Value, List, Cause> =
 	| { readonly type: 'autofilled'; readonly text: string; readonly cause: Cause }
 	| { readonly type: 'popup-mounted' }
 	| { readonly type: 'items-mounted-input' }
-	| { readonly type: 'alignment-input' }
 	| { readonly type: 'hidden-input-focused' }
 	| { readonly type: 'destroyed' };
 

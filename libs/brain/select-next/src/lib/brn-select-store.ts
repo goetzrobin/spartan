@@ -233,10 +233,6 @@ export class BrnSelectStore implements BrnFormControlGovernor<unknown> {
 		this.send({ type: 'items-mounted-input' });
 	}
 
-	public alignmentChanged(): void {
-		this.send({ type: 'alignment-input' });
-	}
-
 	public modeChanged(): void {
 		const value = untracked(this.control.value);
 		this.send({ type: 'mode-changed', value: this._valueOf(value, untracked(this._options.multiple)) });

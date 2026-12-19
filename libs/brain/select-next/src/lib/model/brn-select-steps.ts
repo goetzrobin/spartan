@@ -116,20 +116,6 @@ function opening<Key, Value, List, Cause>(
 	}
 }
 
-function alignmentInput<Key, Value, List, Cause>(
-	state: Live<Key, Value, List>,
-): BrnSelectStep<Key, Value, List, Cause> {
-	switch (state.kind) {
-		case 'closed': {
-			return brnSelectStepped(state);
-		}
-		case 'open':
-		case 'closing': {
-			return brnSelectIgnored(state);
-		}
-	}
-}
-
 function live<Key, Value, List, Cause>(
 	state: Live<Key, Value, List>,
 	event: BrnSelectEvent<Key, Value, List, Cause>,
@@ -255,9 +241,6 @@ function live<Key, Value, List, Cause>(
 		}
 		case 'items-mounted-input': {
 			return brnSelectItemsMountedInput(state, context);
-		}
-		case 'alignment-input': {
-			return alignmentInput(state);
 		}
 		case 'hidden-input-focused': {
 			return brnSelectStepped(state, [{ type: 'focus-trigger' }], true);

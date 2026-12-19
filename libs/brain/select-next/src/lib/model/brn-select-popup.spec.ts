@@ -66,16 +66,13 @@ describe('select/positioner/SelectPositioner.tsx alignItemWithTriggerActive', ()
 
 	it('keeps what the open decided when alignItemWithTrigger changes while the popup is mounted', () => {
 		const off: Partial<Context> = { alignItemWithTrigger: false };
-		const flipped = step(open, { type: 'alignment-input' }, off);
-		expect(describeResult(flipped.result)).toBe('ignored');
-		expect(brnSelectAlignsItemWithTrigger(flipped.state)).toBe(true);
-		expect(brnSelectOwnsPlacement(flipped.state, { ...CONTEXT, ...off })).toBe(true);
-		const positioned = step(flipped.state, { type: 'popup-positioned' }, off);
+		expect(brnSelectAlignsItemWithTrigger(open)).toBe(true);
+		expect(brnSelectOwnsPlacement(open, { ...CONTEXT, ...off })).toBe(true);
+		const positioned = step(open, { type: 'popup-positioned' }, off);
 		expect(describeCommands(positioned.commands)).toBe('reset popup origin, measure alignment text=none value=none');
-		const closing = after(flipped.state, [{ type: 'popup-closed' }], off);
+		const closing = after(open, [{ type: 'popup-closed' }], off);
 		expect(brnSelectOwnsPlacement(closing, { ...CONTEXT, ...off })).toBe(true);
 		const unaligned = openedWith(off);
-		expect(describeResult(step(unaligned, { type: 'alignment-input' }).result)).toBe('ignored');
 		expect(brnSelectOwnsPlacement(unaligned, CONTEXT)).toBe(false);
 		expect(step(unaligned, { type: 'popup-positioned' }).commands).toEqual([]);
 	});

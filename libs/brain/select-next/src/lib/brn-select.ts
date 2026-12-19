@@ -1,16 +1,16 @@
 import {
+	booleanAttribute,
 	Directive,
+	inject,
 	Injector,
+	input,
 	type OnChanges,
 	type OnInit,
+	output,
 	type SimpleChanges,
 	ViewContainerRef,
-	booleanAttribute,
-	inject,
-	input,
-	output,
 } from '@angular/core';
-import { type BrnHighlightReason, brnBooleanOrTrue } from '@spartan-ng/brain/core';
+import { brnBooleanOrTrue, type BrnHighlightReason } from '@spartan-ng/brain/core';
 import {
 	BRN_FORM_CONTROL_GOVERNOR,
 	BRN_FORM_CONTROL_OPTIONS,
@@ -20,10 +20,10 @@ import { BRN_POPOVER_MODAL, BrnPopover, provideBrnPopoverInstantRule } from '@sp
 import { injectBrnSelectConfig } from './brn-select-config';
 import { BrnSelectInputs } from './brn-select-inputs';
 import {
-	type BrnSelectItemEquality,
-	type BrnSelectItemToString,
-	type BrnSelectItems,
 	brnSelectFilled,
+	type BrnSelectItemEquality,
+	type BrnSelectItems,
+	type BrnSelectItemToString,
 	brnSelectSameValue,
 } from './brn-select-labels';
 import { type BrnSelectOptions, BrnSelectStore, provideBrnSelectStore } from './brn-select-store';
@@ -121,7 +121,6 @@ export class BrnSelect implements OnChanges, OnInit {
 		if (changes.multiple !== undefined) this._injector.get(BrnSelectStore).modeChanged();
 		if (changes.isItemEqualToValue?.firstChange === false) this._injector.get(BrnSelectStore).itemEqualityChanged();
 		if (changes.itemsMounted?.firstChange === false) this._injector.get(BrnSelectStore).itemsMountedChanged();
-		if (changes.alignItemWithTrigger?.firstChange === false) this._injector.get(BrnSelectStore).alignmentChanged();
 	}
 
 	ngOnInit(): void {

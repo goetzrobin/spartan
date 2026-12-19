@@ -424,8 +424,6 @@ export const columns = {
 	'items-mounted-input': sent({ type: 'items-mounted-input' }),
 	'items-mounted-input/always': sent({ type: 'items-mounted-input' }, { itemsMounted: 'always' }),
 	'items-mounted-input/on-open': sent({ type: 'items-mounted-input' }, { itemsMounted: 'on-open' }),
-	'alignment-input': sent({ type: 'alignment-input' }, UNALIGNED),
-	'alignment-input/on': sent({ type: 'alignment-input' }),
 	'trigger-focused/on-open': sent({ type: 'trigger-focused' }, { itemsMounted: 'on-open' }),
 	'hidden-input-focused': sent({ type: 'hidden-input-focused' }),
 	destroyed: sent({ type: 'destroyed' }),
@@ -517,7 +515,6 @@ export const columnsByType = {
 	autofilled: ['autofilled', 'autofilled/mounted', 'autofilled/on-open'],
 	'popup-mounted': ['popup-mounted'],
 	'items-mounted-input': ['items-mounted-input', 'items-mounted-input/always', 'items-mounted-input/on-open'],
-	'alignment-input': ['alignment-input', 'alignment-input/on'],
 	'hidden-input-focused': ['hidden-input-focused'],
 	destroyed: ['destroyed'],
 } satisfies { readonly [Type in Event['type']]: readonly ColumnName[] };
