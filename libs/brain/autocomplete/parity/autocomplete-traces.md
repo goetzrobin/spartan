@@ -2,7 +2,7 @@
 
 Sources, each test listed once:
 
-- Base UI `packages/react/src/autocomplete`, commit c89b313. Ids `ac-<n>`. Base UI builds the autocomplete on its combobox, so the combobox behaviour it shares sits in `libs/brain/combobox/parity/combobox-traces.md`; these are the tests of the autocomplete parts.
+- Base UI `packages/react/src/autocomplete`, commit 37df60d (v1.10.0). Ids `ac-<n>`. Base UI builds the autocomplete on its combobox, so the combobox behaviour it shares sits in `libs/brain/combobox/parity/combobox-traces.md`; these are the tests of the autocomplete parts.
 - ng-primitives has no autocomplete, so no ids come from it.
 - Our own Angular cases: ids `acng-<n>`.
 - 1.x tests of the autocomplete, commit 1018df53. Ids `old-ac-<n>`, in the last part.
@@ -72,6 +72,8 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 1. `ac-17` **closes popup on Tab after selecting with Enter and typing again** (browser; gap)
 2. `ac-18` **fills the input with the highlighted item on Space while the input is empty** (browser; missing feature)
    Reading: Space types a space; it never fills the input with the highlighted item.
+3. `ac-108` **does not fill the input with the highlighted item on an Enter that commits IME text** (browser; gap)
+   Reading: the input selects the active option on every Enter; nothing checks `isComposing` or keyCode 229. Missing test: brain, an Enter keydown with keyCode 229 while an option is active leaves the input and the value unchanged.
 
 ### input inside popup composition
 
@@ -81,8 +83,9 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
    Ours puts the input inside the content with `brnAutocompleteSearch`.
 
 3. `ac-21` **should handle browser autofill** (browser; gap)
-4. `ac-22` **ignores hidden-input autofill when readOnly** (browser; missing feature)
-   No `readOnly` input.
+   Removed upstream in v1.10.0 (a887eb1).
+4. `ac-22` **ignores hidden-input autofill when $name** (browser; missing feature)
+   No `readOnly` input. Title changed upstream in v1.10.0 (a887eb1): the readOnly test became an `it.each` over readOnly and disabled.
 5. `ac-23` **opens the list with the arrow keys but does not commit on item press when readOnly** (browser; missing feature)
    No `readOnly` input.
 6. `ac-24` **does not fill the input with the highlighted item when readOnly** (browser; missing feature)
@@ -92,10 +95,14 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 8. `ac-26` **exposes aria-autocomplete="none" when readOnly** (browser; missing feature)
    No `readOnly` input.
 9. `ac-27` **ignores hidden-input autofill when disabled** (browser; missing feature)
-   No `name`, hidden input or native form submission: the value reaches a form through `ControlValueAccessor` only.
+   No `name`, hidden input or native form submission: the value reaches a form through `ControlValueAccessor` only. Removed upstream in v1.10.0 (a887eb1): folded into the `$name` family of `ac-22`.
 10. `ac-28` **should pass autoComplete to the visible input** (browser; covered)
     helm accessibility: "exposes the active option and names the listbox". The test checks `autocomplete="postal-code"` on the input. Ours takes `autocomplete` on the input; it defaults to `off`.
 11. `ac-29` **does not expose data-placeholder on Trigger or InputGroup** (browser; gap)
+12. `ac-109` **applies hidden-input autofill to the popup input value** (browser; missing feature)
+    No `name`, hidden input or native form submission: the value reaches a form through `ControlValueAccessor` only.
+13. `ac-110` **ignores hidden-input autofill when the visible input owns the form value** (browser; missing feature)
+    No `name`, hidden input or native form submission: the value reaches a form through `ControlValueAccessor` only.
 
 ### prop: onItemHighlighted
 
@@ -271,6 +278,19 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 8. `ac-102` **Field.Label** (browser; gap)
    Reading: `hlm-field` labels the input through `provideBrnLabelable`.
 9. `ac-103` **Field.Description** (browser; gap)
+
+### highlight when items change
+
+1. `ac-111` **preserves the typed input when a hovered item moves in $mode mode (keepHighlight=$keepHighlight)** (browser; missing feature)
+   No `mode` input: ours never fills the input inline, and the consumer filters the items.
+2. `ac-112` **updates the $mode keyboard completion when a moved item changes its label** (browser; missing feature)
+   No `mode` input: ours never fills the input inline, and the consumer filters the items.
+3. `ac-113` **accepts the first async result with $name** (browser; missing feature)
+   `autoHighlight` is a boolean: no `'always'` mode. The family's other case (`autoHighlight` after typing) is behaviour ours has.
+4. `ac-114` **resets a keyboard highlight when typing restarts autoHighlight under the same trimmed query** (browser; gap)
+   Missing test: brain, with `autoHighlight`, a keystroke that keeps the trimmed query makes the first option active again, and reordered items keep the first option active.
+5. `ac-115` **$name when refreshed results reorder the matches** (browser; missing feature)
+   No `mode` input: ours never fills the input inline, and the consumer filters the items.
 
 ## AutocompleteValue.test.tsx
 
