@@ -3,7 +3,7 @@ import type { BrnDismissReason } from './brn-popover-model';
 
 export type BrnPopoverGroupState<Member> =
 	| { readonly kind: 'empty' }
-	| { readonly kind: 'held'; readonly member: Member; readonly cooldown: BrnMs }
+	| { readonly kind: 'held'; readonly member: Member; readonly cooldown: BrnMs; readonly leaving: Member | null }
 	| { readonly kind: 'cooling'; readonly exiting: Member | null };
 
 export type BrnPopoverGroupEvent<Member> =
@@ -19,6 +19,7 @@ export type BrnPopoverGroupTimer = 'cooldown';
 
 export type BrnPopoverGroupCommand<Member> =
 	| { readonly type: 'hand-over'; readonly from: Member; readonly reason: Extract<BrnDismissReason, 'sibling-open'> }
+	| { readonly type: 'drop-exit'; readonly from: Member; readonly reason: Extract<BrnDismissReason, 'sibling-open'> }
 	| { readonly type: 'start-timer'; readonly timer: BrnPopoverGroupTimer; readonly ms: BrnMs }
 	| { readonly type: 'cancel-timer'; readonly timer: BrnPopoverGroupTimer };
 
@@ -35,13 +36,15 @@ export function brnPopoverGroupEmpty<Member>(): BrnPopoverGroupState<Member> {
 	return { kind: 'empty' };
 }
 
-export function brnPopoverGroupOpensAtOnce<Member>(state: BrnPopoverGroupState<Member>, cooldown: BrnMs): boolean {
+export function brnPopoverGroupHoverOpens<Member>(state: BrnPopoverGroupState<Member>, cooldown: BrnMs): boolean {
 	switch (state.kind) {
+		case 'held': {
+			return true;
+		}
 		case 'cooling': {
 			return cooldown > 0;
 		}
-		case 'empty':
-		case 'held': {
+		case 'empty': {
 			return false;
 		}
 	}
@@ -58,6 +61,10 @@ function handOver<Member>(from: Member): BrnPopoverGroupCommand<Member> {
 	return { type: 'hand-over', from, reason: 'sibling-open' };
 }
 
+function dropExit<Member>(from: Member): BrnPopoverGroupCommand<Member> {
+	return { type: 'drop-exit', from, reason: 'sibling-open' };
+}
+
 const CANCEL_COOLDOWN = { type: 'cancel-timer', timer: 'cooldown' } as const;
 
 function fromEmpty<Member>(
@@ -66,7 +73,7 @@ function fromEmpty<Member>(
 ): BrnPopoverGroupStep<Member> {
 	switch (event.type) {
 		case 'member-opened': {
-			return stepTo({ kind: 'held', member: event.member, cooldown: event.cooldown });
+			return stepTo({ kind: 'held', member: event.member, cooldown: event.cooldown, leaving: null });
 		}
 		case 'member-closed':
 		case 'member-hidden':
@@ -82,20 +89,34 @@ function holderClosed<Member>(cooldown: BrnMs, member: Member): BrnPopoverGroupS
 	return stepTo({ kind: 'cooling', exiting: member }, [{ type: 'start-timer', timer: 'cooldown', ms: cooldown }]);
 }
 
+function leavingClosed<Member>(state: HeldState<Member>, member: Member): BrnPopoverGroupStep<Member> {
+	const held: HeldState<Member> = { ...state, leaving: null };
+	return state.cooldown === 0 ? stepTo(held) : stepTo(held, [dropExit(member)]);
+}
+
 function fromHeld<Member>(state: HeldState<Member>, event: BrnPopoverGroupEvent<Member>): BrnPopoverGroupStep<Member> {
 	switch (event.type) {
 		case 'member-opened': {
-			const held: HeldState<Member> = { kind: 'held', member: event.member, cooldown: event.cooldown };
-			return state.member === event.member ? stepTo(held) : stepTo(held, [handOver(state.member)]);
+			if (state.member === event.member) return stepTo({ ...state, cooldown: event.cooldown });
+			const held: HeldState<Member> = {
+				kind: 'held',
+				member: event.member,
+				cooldown: event.cooldown,
+				leaving: state.member,
+			};
+			return stepTo(held, [handOver(state.member)]);
 		}
 		case 'member-closed': {
 			if (state.member === event.member) return holderClosed(event.cooldown, event.member);
-			return state.cooldown === 0 ? stepTo(state) : stepTo(state, [handOver(event.member)]);
+			return state.leaving === event.member ? leavingClosed(state, event.member) : stepTo(state);
 		}
 		case 'member-left': {
-			return stepTo(state.member === event.member ? { kind: 'empty' } : state);
+			if (state.member === event.member) return stepTo({ kind: 'empty' });
+			return stepTo(state.leaving === event.member ? { ...state, leaving: null } : state);
 		}
-		case 'member-hidden':
+		case 'member-hidden': {
+			return stepTo(state.leaving === event.member ? { ...state, leaving: null } : state);
+		}
 		case 'window-elapsed': {
 			return stepTo(state);
 		}
@@ -108,12 +129,12 @@ function fromCooling<Member>(
 ): BrnPopoverGroupStep<Member> {
 	switch (event.type) {
 		case 'member-opened': {
-			const held: HeldState<Member> = { kind: 'held', member: event.member, cooldown: event.cooldown };
+			const held: HeldState<Member> = { kind: 'held', member: event.member, cooldown: event.cooldown, leaving: null };
 			const exiting = state.exiting;
 			if (exiting === null || exiting === event.member || event.cooldown === 0) {
 				return stepTo(held, [CANCEL_COOLDOWN]);
 			}
-			return stepTo(held, [CANCEL_COOLDOWN, handOver(exiting)]);
+			return stepTo(held, [CANCEL_COOLDOWN, dropExit(exiting)]);
 		}
 		case 'member-hidden':
 		case 'member-left': {

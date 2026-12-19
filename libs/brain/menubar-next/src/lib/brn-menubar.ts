@@ -87,8 +87,7 @@ export class BrnMenubar {
 	}
 
 	public switchTo(target: BrnMenubarEntry, input: BrnMenubarInput): void {
-		const opens = this.hasSubmenuOpen() || this.group.opensAtOnce(target.cooldown());
-		if (!opens || target.menu.popover.isOpen() || target.disabled()) return;
+		if (!this.group.hoverOpens(target.cooldown()) || target.menu.popover.isOpen() || target.disabled()) return;
 		target.open(null, input);
 	}
 

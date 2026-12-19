@@ -2,7 +2,7 @@ import { brnMs } from '@spartan-ng/brain/core';
 import { describe, expect, it, test } from 'vitest';
 import { commands } from 'vitest/browser';
 import type { BrnPopoverGroupEvent, BrnPopoverGroupState } from './brn-popover-group';
-import { brnPopoverGroupOpensAtOnce, nextBrnPopoverGroupState } from './brn-popover-group';
+import { brnPopoverGroupHoverOpens, nextBrnPopoverGroupState } from './brn-popover-group';
 
 type Member = 'A' | 'B';
 
@@ -11,8 +11,10 @@ const ON = brnMs(300);
 
 const starts = {
 	empty: { kind: 'empty' },
-	held: { kind: 'held', member: 'A', cooldown: OFF },
-	'held/cooldown': { kind: 'held', member: 'A', cooldown: ON },
+	held: { kind: 'held', member: 'A', cooldown: OFF, leaving: null },
+	'held/cooldown': { kind: 'held', member: 'A', cooldown: ON, leaving: null },
+	'held/leaving': { kind: 'held', member: 'A', cooldown: OFF, leaving: 'B' },
+	'held/leaving-cooldown': { kind: 'held', member: 'A', cooldown: ON, leaving: 'B' },
 	cooling: { kind: 'cooling', exiting: 'A' },
 	'cooling/exited': { kind: 'cooling', exiting: null },
 } satisfies Record<string, BrnPopoverGroupState<Member>>;
@@ -36,16 +38,17 @@ type Row = keyof typeof starts;
 type ColumnName = keyof typeof columns;
 
 const HAND_OVER_A = '{"type":"hand-over","from":"A","reason":"sibling-open"}';
-const HAND_OVER_B = '{"type":"hand-over","from":"B","reason":"sibling-open"}';
+const DROP_A = '{"type":"drop-exit","from":"A","reason":"sibling-open"}';
+const DROP_B = '{"type":"drop-exit","from":"B","reason":"sibling-open"}';
 const START = '{"type":"start-timer","timer":"cooldown","ms":300}';
 const CANCEL = '{"type":"cancel-timer","timer":"cooldown"}';
 
 const table: Record<Row, Record<ColumnName, string>> = {
 	empty: {
-		'member-opened': 'held A 0 | []',
-		'member-opened/cooldown': 'held A 300 | []',
-		'member-opened/sibling': 'held B 0 | []',
-		'member-opened/sibling-cooldown': 'held B 300 | []',
+		'member-opened': 'held A 0 - | []',
+		'member-opened/cooldown': 'held A 300 - | []',
+		'member-opened/sibling': 'held B 0 - | []',
+		'member-opened/sibling-cooldown': 'held B 300 - | []',
 		'member-closed': 'empty | []',
 		'member-closed/cooldown': 'empty | []',
 		'member-closed/sibling': 'empty | []',
@@ -56,38 +59,66 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'window-elapsed': 'empty | []',
 	},
 	held: {
-		'member-opened': 'held A 0 | []',
-		'member-opened/cooldown': 'held A 300 | []',
-		'member-opened/sibling': `held B 0 | [${HAND_OVER_A}]`,
-		'member-opened/sibling-cooldown': `held B 300 | [${HAND_OVER_A}]`,
+		'member-opened': 'held A 0 - | []',
+		'member-opened/cooldown': 'held A 300 - | []',
+		'member-opened/sibling': `held B 0 A | [${HAND_OVER_A}]`,
+		'member-opened/sibling-cooldown': `held B 300 A | [${HAND_OVER_A}]`,
 		'member-closed': 'empty | []',
 		'member-closed/cooldown': `cooling A | [${START}]`,
-		'member-closed/sibling': 'held A 0 | []',
-		'member-hidden': 'held A 0 | []',
-		'member-hidden/sibling': 'held A 0 | []',
+		'member-closed/sibling': 'held A 0 - | []',
+		'member-hidden': 'held A 0 - | []',
+		'member-hidden/sibling': 'held A 0 - | []',
 		'member-left': 'empty | []',
-		'member-left/sibling': 'held A 0 | []',
-		'window-elapsed': 'held A 0 | []',
+		'member-left/sibling': 'held A 0 - | []',
+		'window-elapsed': 'held A 0 - | []',
 	},
 	'held/cooldown': {
-		'member-opened': 'held A 0 | []',
-		'member-opened/cooldown': 'held A 300 | []',
-		'member-opened/sibling': `held B 0 | [${HAND_OVER_A}]`,
-		'member-opened/sibling-cooldown': `held B 300 | [${HAND_OVER_A}]`,
+		'member-opened': 'held A 0 - | []',
+		'member-opened/cooldown': 'held A 300 - | []',
+		'member-opened/sibling': `held B 0 A | [${HAND_OVER_A}]`,
+		'member-opened/sibling-cooldown': `held B 300 A | [${HAND_OVER_A}]`,
 		'member-closed': 'empty | []',
 		'member-closed/cooldown': `cooling A | [${START}]`,
-		'member-closed/sibling': `held A 300 | [${HAND_OVER_B}]`,
-		'member-hidden': 'held A 300 | []',
-		'member-hidden/sibling': 'held A 300 | []',
+		'member-closed/sibling': 'held A 300 - | []',
+		'member-hidden': 'held A 300 - | []',
+		'member-hidden/sibling': 'held A 300 - | []',
 		'member-left': 'empty | []',
-		'member-left/sibling': 'held A 300 | []',
-		'window-elapsed': 'held A 300 | []',
+		'member-left/sibling': 'held A 300 - | []',
+		'window-elapsed': 'held A 300 - | []',
+	},
+	'held/leaving': {
+		'member-opened': 'held A 0 B | []',
+		'member-opened/cooldown': 'held A 300 B | []',
+		'member-opened/sibling': `held B 0 A | [${HAND_OVER_A}]`,
+		'member-opened/sibling-cooldown': `held B 300 A | [${HAND_OVER_A}]`,
+		'member-closed': 'empty | []',
+		'member-closed/cooldown': `cooling A | [${START}]`,
+		'member-closed/sibling': 'held A 0 - | []',
+		'member-hidden': 'held A 0 B | []',
+		'member-hidden/sibling': 'held A 0 - | []',
+		'member-left': 'empty | []',
+		'member-left/sibling': 'held A 0 - | []',
+		'window-elapsed': 'held A 0 B | []',
+	},
+	'held/leaving-cooldown': {
+		'member-opened': 'held A 0 B | []',
+		'member-opened/cooldown': 'held A 300 B | []',
+		'member-opened/sibling': `held B 0 A | [${HAND_OVER_A}]`,
+		'member-opened/sibling-cooldown': `held B 300 A | [${HAND_OVER_A}]`,
+		'member-closed': 'empty | []',
+		'member-closed/cooldown': `cooling A | [${START}]`,
+		'member-closed/sibling': `held A 300 - | [${DROP_B}]`,
+		'member-hidden': 'held A 300 B | []',
+		'member-hidden/sibling': 'held A 300 - | []',
+		'member-left': 'empty | []',
+		'member-left/sibling': 'held A 300 - | []',
+		'window-elapsed': 'held A 300 B | []',
 	},
 	cooling: {
-		'member-opened': `held A 0 | [${CANCEL}]`,
-		'member-opened/cooldown': `held A 300 | [${CANCEL}]`,
-		'member-opened/sibling': `held B 0 | [${CANCEL}]`,
-		'member-opened/sibling-cooldown': `held B 300 | [${CANCEL},${HAND_OVER_A}]`,
+		'member-opened': `held A 0 - | [${CANCEL}]`,
+		'member-opened/cooldown': `held A 300 - | [${CANCEL}]`,
+		'member-opened/sibling': `held B 0 - | [${CANCEL}]`,
+		'member-opened/sibling-cooldown': `held B 300 - | [${CANCEL},${DROP_A}]`,
 		'member-closed': 'cooling A | []',
 		'member-closed/cooldown': 'cooling A | []',
 		'member-closed/sibling': 'cooling A | []',
@@ -98,10 +129,10 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'window-elapsed': 'empty | []',
 	},
 	'cooling/exited': {
-		'member-opened': `held A 0 | [${CANCEL}]`,
-		'member-opened/cooldown': `held A 300 | [${CANCEL}]`,
-		'member-opened/sibling': `held B 0 | [${CANCEL}]`,
-		'member-opened/sibling-cooldown': `held B 300 | [${CANCEL}]`,
+		'member-opened': `held A 0 - | [${CANCEL}]`,
+		'member-opened/cooldown': `held A 300 - | [${CANCEL}]`,
+		'member-opened/sibling': `held B 0 - | [${CANCEL}]`,
+		'member-opened/sibling-cooldown': `held B 300 - | [${CANCEL}]`,
 		'member-closed': 'cooling none | []',
 		'member-closed/cooldown': 'cooling none | []',
 		'member-closed/sibling': 'cooling none | []',
@@ -119,7 +150,7 @@ function describeState(state: BrnPopoverGroupState<Member>): string {
 			return 'empty';
 		}
 		case 'held': {
-			return `held ${state.member} ${state.cooldown}`;
+			return `held ${state.member} ${state.cooldown} ${state.leaving ?? '-'}`;
 		}
 		case 'cooling': {
 			return `cooling ${state.exiting ?? 'none'}`;
@@ -183,18 +214,20 @@ describe('popover group transition table', () => {
 	});
 });
 
-describe('a hovered member opens at once', () => {
-	const opensAtOnce: Record<Row, readonly [boolean, boolean]> = {
+describe('a hovered member opens', () => {
+	const hoverOpens: Record<Row, readonly [boolean, boolean]> = {
 		empty: [false, false],
-		held: [false, false],
-		'held/cooldown': [false, false],
+		held: [true, true],
+		'held/cooldown': [true, true],
+		'held/leaving': [true, true],
+		'held/leaving-cooldown': [true, true],
 		cooling: [false, true],
 		'cooling/exited': [false, true],
 	};
-	for (const row of Object.keys(opensAtOnce) as Row[]) {
-		test(`${row}: only with its own cooldown, and only while the group cools`, () => {
-			expect([brnPopoverGroupOpensAtOnce(starts[row], OFF), brnPopoverGroupOpensAtOnce(starts[row], ON)]).toEqual(
-				opensAtOnce[row],
+	for (const row of Object.keys(hoverOpens) as Row[]) {
+		test(`${row}: while a member is open, or with its own cooldown while the group cools`, () => {
+			expect([brnPopoverGroupHoverOpens(starts[row], OFF), brnPopoverGroupHoverOpens(starts[row], ON)]).toEqual(
+				hoverOpens[row],
 			);
 		});
 	}

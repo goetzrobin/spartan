@@ -6,7 +6,7 @@ import {
 	type BrnPopoverGroupEvent,
 	type BrnPopoverGroupTimer,
 	brnPopoverGroupEmpty,
-	brnPopoverGroupOpensAtOnce,
+	brnPopoverGroupHoverOpens,
 	nextBrnPopoverGroupState,
 } from './model/brn-popover-group';
 import type { BrnPopoverEvent } from './model/brn-popover-model';
@@ -20,7 +20,9 @@ export interface BrnPopoverGroupMembership {
 	leave(): void;
 }
 
-function handOver(command: Extract<BrnPopoverGroupCommand<BrnPopoverGroupMember>, { type: 'hand-over' }>): void {
+function handOver(
+	command: Extract<BrnPopoverGroupCommand<BrnPopoverGroupMember>, { type: 'hand-over' | 'drop-exit' }>,
+): void {
 	const sibling = command.from;
 	sibling.send({ type: 'dismiss', reason: command.reason }, null);
 }
@@ -59,8 +61,8 @@ export class BrnPopoverGroup {
 		},
 	});
 
-	public opensAtOnce(cooldown: BrnMs): boolean {
-		return brnPopoverGroupOpensAtOnce(this._program.state(), cooldown);
+	public hoverOpens(cooldown: BrnMs): boolean {
+		return brnPopoverGroupHoverOpens(this._program.state(), cooldown);
 	}
 
 	public join(member: BrnPopoverGroupMember): BrnPopoverGroupMembership {
@@ -76,7 +78,8 @@ export class BrnPopoverGroup {
 
 	private _run(command: BrnPopoverGroupCommand<BrnPopoverGroupMember>): void {
 		switch (command.type) {
-			case 'hand-over': {
+			case 'hand-over':
+			case 'drop-exit': {
 				handOver(command);
 				return;
 			}
