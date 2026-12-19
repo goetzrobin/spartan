@@ -49,6 +49,7 @@ export type Row =
 	| 'open/placed-fixed'
 	| 'open/refused'
 	| 'open/anchored'
+	| 'open/dragged'
 	| 'closing/placed'
 	| 'open/touched'
 	| 'open/scrolling'
@@ -260,6 +261,7 @@ export const starts: Record<Row, State> = {
 	'open/placed': placed,
 	'open/placed-fixed': after(measuring({ ...MEASURE, maxPopupHeight: px(100) }), [SIZED]),
 	'open/refused': after(measuring({ ...MEASURE, pinchZoomed: true }), [SIZED]),
+	'open/dragged': after(open, [{ type: 'item-dragged', dy: px(8) }]),
 	'open/anchored': after(closed, [{ type: 'popup-opened' }, { type: 'selection-guard-elapsed' }], UNALIGNED),
 	'closing/placed': after(placed, [{ type: 'popup-closed' }]),
 	'open/touched': after(ready, [{ type: 'item-entered', key: 'a', pointerType: 'touch' }]),
@@ -740,6 +742,7 @@ export function rowOf(state: State): Row {
 		return state.alignment.growth.kind === 'fixed' ? 'open/placed-fixed' : 'open/placed';
 	if (state.alignment.kind === 'refused') return 'open/refused';
 	if (state.alignment.kind === 'anchored') return 'open/anchored';
+	if (state.guard === 'dragged') return 'open/dragged';
 	return state.guard === 'unguarded' ? 'open/ready' : 'open';
 }
 
