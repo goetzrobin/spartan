@@ -97,13 +97,15 @@ export function brnInputOtpFormOf(
 
 export function brnInputOtpWatchRelease(
 	document: Document,
+	alive: AbortSignal,
 	released: (type: 'pointer-released' | 'pointer-cancelled') => void,
 ): void {
 	const watch = new AbortController();
+	const signal = AbortSignal.any([watch.signal, alive]);
 	const end = (type: 'pointer-released' | 'pointer-cancelled') => () => {
 		watch.abort();
 		released(type);
 	};
-	document.addEventListener('pointerup', end('pointer-released'), { signal: watch.signal });
-	document.addEventListener('pointercancel', end('pointer-cancelled'), { signal: watch.signal });
+	document.addEventListener('pointerup', end('pointer-released'), { signal });
+	document.addEventListener('pointercancel', end('pointer-cancelled'), { signal });
 }

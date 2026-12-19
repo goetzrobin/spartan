@@ -63,7 +63,11 @@ export class BrnInputOtpProgram implements BrnFormControlGovernor<string>, BrnFo
 			this._run(command);
 		},
 	});
-	protected readonly _teardown = inject(DestroyRef).onDestroy(() => this._program.send({ type: 'destroyed' }));
+	private readonly _alive = new AbortController();
+	protected readonly _teardown = inject(DestroyRef).onDestroy(() => {
+		this._alive.abort();
+		this._program.send({ type: 'destroyed' });
+	});
 
 	public readonly governance = computed(() => BRN_FORM_CONTROL_OWN);
 	public readonly state = this._program.state;
@@ -169,7 +173,7 @@ export class BrnInputOtpProgram implements BrnFormControlGovernor<string>, BrnFo
 				return;
 			}
 			case 'watch-release': {
-				brnInputOtpWatchRelease(this._document, (type) => this._program.send({ type }));
+				brnInputOtpWatchRelease(this._document, this._alive.signal, (type) => this._program.send({ type }));
 				return;
 			}
 			case 'await-render': {
