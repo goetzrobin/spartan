@@ -100,6 +100,7 @@ export type BrnComboboxEvent<Key, Value, Cause> =
 	| { readonly type: 'item-removed'; readonly key: Key }
 	| { readonly type: 'matching-changed' }
 	| { readonly type: 'value-changed'; readonly value: BrnSelectedValue<Value> }
+	| { readonly type: 'mode-changed'; readonly value: BrnSelectedValue<Value> }
 	| { readonly type: 'value-settled'; readonly taken: boolean }
 	| { readonly type: 'input-value-changed'; readonly value: string; readonly reason: BrnComboboxChangeReason }
 	| { readonly type: 'input-value-input-changed'; readonly value: string }
@@ -122,6 +123,7 @@ export type BrnComboboxEvent<Key, Value, Cause> =
 	| { readonly type: 'items-left'; readonly pointerType: BrnPointerType; readonly to: BrnFilterPointerExit }
 	| { readonly type: 'item-pressed'; readonly key: Key; readonly cause: Cause }
 	| { readonly type: 'clear-pressed'; readonly cause: Cause }
+	| { readonly type: 'chip-remove-pressed'; readonly index: number; readonly cause: Cause }
 	| { readonly type: 'popup-opened' }
 	| { readonly type: 'popup-closed' }
 	| { readonly type: 'popup-hidden' }

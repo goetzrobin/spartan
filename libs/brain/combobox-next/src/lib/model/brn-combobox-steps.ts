@@ -20,6 +20,7 @@ import {
 import { brnComboboxPopupClosed, brnComboboxPopupHidden, brnComboboxPopupOpened } from './brn-combobox-popup';
 import { brnComboboxLabelOf, brnComboboxRendered } from './brn-combobox-query';
 import {
+	brnComboboxChipRemovePressed,
 	brnComboboxClearPressed,
 	brnComboboxItemPressed,
 	brnComboboxValueChanged,
@@ -130,6 +131,9 @@ function live<Key, Value, Cause>(
 			if (event.value.kind !== state.value.kind) return brnComboboxUnchanged(state);
 			return brnComboboxValueChanged(state, event.value, context);
 		}
+		case 'mode-changed': {
+			return brnComboboxValueChanged({ ...state, pending: { kind: 'none' } }, event.value, context);
+		}
 		case 'value-settled': {
 			return brnComboboxValueSettled(state, event.taken, context);
 		}
@@ -164,6 +168,9 @@ function live<Key, Value, Cause>(
 		}
 		case 'clear-pressed': {
 			return brnComboboxClearPressed(state, event.cause, context);
+		}
+		case 'chip-remove-pressed': {
+			return brnComboboxChipRemovePressed(state, event.index, event.cause, context);
 		}
 		case 'popup-opened': {
 			return brnComboboxPopupOpened(state, context);

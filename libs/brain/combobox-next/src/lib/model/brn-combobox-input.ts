@@ -21,7 +21,7 @@ import {
 	brnComboboxUnchanged,
 } from './brn-combobox-model';
 import { brnComboboxRendered } from './brn-combobox-query';
-import { brnComboboxEscapedClosed, brnComboboxProposed } from './brn-combobox-selection';
+import { brnComboboxBackspaced, brnComboboxEscapedClosed, brnComboboxProposed } from './brn-combobox-selection';
 
 type Live<Key, Value> = BrnComboboxLive<Key, Value>;
 type Open<Key, Value> = BrnComboboxOpen<Key, Value>;
@@ -172,6 +172,7 @@ export function brnComboboxKeyPressed<Key, Value, Cause>(
 			context.readOnly && press.key === 'Enter' && state.kind === 'open' && state.highlight.kind === 'item';
 		return blocks ? brnComboboxStepped(state, [], BRN_COMBOBOX_CONSUMED) : brnComboboxUnchanged(state);
 	}
+	if (press.key === 'Backspace') return brnComboboxBackspaced(state, cause) ?? brnComboboxUnchanged(state);
 	if (press.key === 'Home' || press.key === 'End') {
 		return brnComboboxStepped(
 			state,

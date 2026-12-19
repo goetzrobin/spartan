@@ -44,14 +44,22 @@ function committed<Key, Value, Cause>(
 	context: BrnComboboxContext<Key, Value>,
 ): BrnComboboxStep<Key, Value, Cause> {
 	const changed: Live<Key, Value> = { ...before, value, pending: { kind: 'none' } };
-	const closes: Commands<Key, Value, Cause> =
-		reason === 'item-press' && changed.kind === 'open' && value.kind === 'single'
-			? [{ type: 'request-close', reason: 'item-press', cause: null }]
-			: [];
+	const picked = reason === 'item-press' && changed.kind === 'open' ? picks<Key, Value, Cause>(changed, context) : [];
 	return brnComboboxSettled(before, changed, context, BRN_COMBOBOX_LIST_SETTLE, [
 		...filled<Key, Value, Cause>(changed, reason, context),
-		...closes,
+		...picked,
 	]);
+}
+
+function picks<Key, Value, Cause>(
+	state: Live<Key, Value>,
+	context: BrnComboboxContext<Key, Value>,
+): Commands<Key, Value, Cause> {
+	const close: Commands<Key, Value, Cause> = [{ type: 'request-close', reason: 'item-press', cause: null }];
+	if (state.value.kind === 'single') return close;
+	if (context.normalizeQuery(state.inputValue) === '') return [];
+	if (!context.inputInsidePopup) return close;
+	return [{ type: 'propose-input-value', value: '', reason: 'input-clear', cause: null }];
 }
 
 export function brnComboboxValueChanged<Key, Value, Cause>(
@@ -159,4 +167,38 @@ export function brnComboboxEscapedClosed<Key, Value, Cause>(
 		{ type: 'propose-input-value', value: '', reason: 'escape-key', cause },
 	]);
 	return { ...proposed, result: empty ? BRN_COMBOBOX_PASSED : { ...BRN_COMBOBOX_CONSUMED, preventDefault: false } };
+}
+
+export function brnComboboxChipRemovePressed<Key, Value, Cause>(
+	state: Live<Key, Value>,
+	index: number,
+	cause: Cause,
+	context: BrnComboboxContext<Key, Value>,
+): BrnComboboxStep<Key, Value, Cause> {
+	if (context.disabled || context.readOnly || state.value.kind !== 'multiple') return brnComboboxUnchanged(state);
+	if (index < 0 || index >= state.value.values.length) return brnComboboxUnchanged(state);
+	const values = state.value.values.filter((_, at) => at !== index);
+	return brnComboboxProposed(
+		state,
+		{ kind: 'multiple', values },
+		'chip-remove-press',
+		cause,
+		[],
+		[{ type: 'focus-input' }],
+	);
+}
+
+export function brnComboboxBackspaced<Key, Value, Cause>(
+	state: Live<Key, Value>,
+	cause: Cause,
+): BrnComboboxStep<Key, Value, Cause> | null {
+	if (state.value.kind !== 'multiple' || state.inputValue !== '' || state.value.values.length === 0) return null;
+	const cleared: Live<Key, Value> = state.kind === 'open' ? { ...state, highlight: BRN_LIST_NO_HIGHLIGHT } : state;
+	const highlight = brnComboboxHighlightCommands<Key, Value, Cause>(
+		brnComboboxHighlightOf(state),
+		brnComboboxHighlightOf(cleared),
+		'keyboard',
+	);
+	const values = state.value.values.slice(0, -1);
+	return brnComboboxProposed(cleared, { kind: 'multiple', values }, 'none', cause, highlight);
 }

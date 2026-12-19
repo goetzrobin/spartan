@@ -67,16 +67,23 @@ export function brnComboboxPopupClosed<Key, Value, Cause>(
 			return brnComboboxUnchanged(state);
 		}
 		case 'open': {
-			return brnComboboxStepped({
-				kind: 'closing',
-				entries: state.entries,
-				value: state.value,
-				inputValue: state.inputValue,
-				result: state.result,
-				pending: state.pending,
-				highlight: state.highlight,
-				closeQuery: brnComboboxFilterQuery(state, context),
-			});
+			const clears = state.value.kind === 'multiple' && !context.inputInsidePopup && state.inputValue !== '';
+			const cleared: readonly BrnComboboxCommand<Key, Value, Cause>[] = clears
+				? [{ type: 'propose-input-value', value: '', reason: 'input-clear', cause: null }]
+				: [];
+			return brnComboboxStepped(
+				{
+					kind: 'closing',
+					entries: state.entries,
+					value: state.value,
+					inputValue: state.inputValue,
+					result: state.result,
+					pending: state.pending,
+					highlight: state.highlight,
+					closeQuery: brnComboboxFilterQuery(state, context),
+				},
+				cleared,
+			);
 		}
 	}
 }

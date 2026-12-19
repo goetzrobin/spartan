@@ -22,7 +22,7 @@ export type Step = BrnComboboxStep<Key, Value, Cause>;
 export type Command = BrnComboboxCommand<Key, Value, Cause>;
 export type Context = BrnComboboxContext<Key, Value>;
 export type Entry = BrnComboboxEntry<Key, Value>;
-export type Row = State['kind'] | 'open/typed' | 'closed/proposing';
+export type Row = State['kind'] | 'open/typed' | 'closed/proposing' | 'open/multiple' | 'open/multiple-picking';
 
 function contains(entries: readonly Entry[], query: string): BrnFilterResult<Key> {
 	const lower = query.toLocaleLowerCase();
@@ -93,12 +93,18 @@ export function opened(value: BrnSelectedValue<Value>, context: Partial<Context>
 }
 
 const open = opened(single('Banana'));
+const openMultiple = opened(multiple('Banana', 'Cherry'));
 
 export const starts: Record<Row, State> = {
 	closed: listed(single('Banana')),
 	'closed/proposing': after(listed(single('Banana')), [{ type: 'clear-pressed', cause: 'click' }]),
 	open,
 	'open/typed': after(open, [{ type: 'input-value-changed', value: 'an', reason: 'input-change' }]),
+	'open/multiple': openMultiple,
+	'open/multiple-picking': after(openMultiple, [
+		{ type: 'input-value-changed', value: 'a', reason: 'input-change' },
+		{ type: 'item-pressed', key: 'a', cause: 'click' },
+	]),
 	closing: after(open, [{ type: 'popup-closed' }]),
 	destroyed: { kind: 'destroyed' },
 };
@@ -131,6 +137,9 @@ export const columns = {
 	'value-changed': sent({ type: 'value-changed', value: single('Cherry') }),
 	'value-changed/given': sent({ type: 'value-changed', value: single('Cherry') }, { inputValueGiven: true }),
 	'value-changed/other-mode': sent({ type: 'value-changed', value: multiple('Cherry') }),
+	'value-changed/multiple': sent({ type: 'value-changed', value: multiple('Apple', 'Banana', 'Cherry') }),
+	'mode-changed': sent({ type: 'mode-changed', value: multiple('Banana') }),
+	'mode-changed/single': sent({ type: 'mode-changed', value: single('Cherry') }),
 	'value-settled': sent({ type: 'value-settled', taken: true }),
 	'value-settled/refused': sent({ type: 'value-settled', taken: false }),
 	'input-value-changed': sent({ type: 'input-value-changed', value: 'ch', reason: 'input-change' }),
@@ -159,6 +168,7 @@ export const columns = {
 	'key-pressed/enter': sent(pressed('Enter')),
 	'key-pressed/space': sent(pressed(' ')),
 	'key-pressed/escape': sent(pressed('Escape')),
+	'key-pressed/backspace': sent(pressed('Backspace')),
 	'key-pressed/home': sent(pressed('Home')),
 	'key-pressed/end': sent(pressed('End')),
 	'key-pressed/character': sent(pressed('x')),
@@ -181,6 +191,9 @@ export const columns = {
 	'item-pressed/read-only': sent({ type: 'item-pressed', key: 'c', cause: 'click' }, { readOnly: true }),
 	'clear-pressed': sent({ type: 'clear-pressed', cause: 'click' }),
 	'clear-pressed/disabled': sent({ type: 'clear-pressed', cause: 'click' }, { disabled: true }),
+	'chip-remove-pressed': sent({ type: 'chip-remove-pressed', index: 0, cause: 'click' }),
+	'chip-remove-pressed/missing': sent({ type: 'chip-remove-pressed', index: 5, cause: 'click' }),
+	'chip-remove-pressed/read-only': sent({ type: 'chip-remove-pressed', index: 0, cause: 'click' }, { readOnly: true }),
 	'popup-opened': sent({ type: 'popup-opened' }),
 	'popup-closed': sent({ type: 'popup-closed' }),
 	'popup-hidden': sent({ type: 'popup-hidden' }),
@@ -263,6 +276,9 @@ function describeResult(result: Step['result']): string {
 }
 
 export function rowOf(state: State): Row {
+	if (state.kind === 'open' && state.value.kind === 'multiple') {
+		return state.pending.kind === 'proposed' ? 'open/multiple-picking' : 'open/multiple';
+	}
 	if (state.kind === 'open' && state.queryChanged) return 'open/typed';
 	if (state.kind === 'closed' && state.pending.kind === 'proposed') return 'closed/proposing';
 	return state.kind;
