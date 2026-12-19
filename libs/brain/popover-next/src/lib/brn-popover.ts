@@ -274,9 +274,7 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 	}
 
 	addOverride(override: BrnPopoverOverride, from: HTMLElement | Comment): void {
-		if (from !== this.element || this._settled) {
-			throw new Error(brnPopoverForeignOverrideMessage(override.name));
-		}
+		if (from !== this.element || this._settled) throw new Error(brnPopoverForeignOverrideMessage(override.name));
 		brnCheckOverride(this._overrides(), override);
 		this._overrides.update((overrides) => [...overrides, override]);
 	}
