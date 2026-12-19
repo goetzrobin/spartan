@@ -1,3 +1,5 @@
+import { effect } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderToastHost, type ToastTest, useToastClock } from './brn-toast-testing.test';
 
@@ -153,5 +155,29 @@ describe('BrnToast update, after the ng-primitives toast update tests', () => {
 		test.provider.update(id, { title: 'B' });
 		await test.settle();
 		expect(test.provider.toasts()[0]?.content.title).toBe('A');
+	});
+
+	it('does not make an effect that calls show() follow the context of the toast [ngtoast-114]', async () => {
+		const test = await renderToastHost();
+		let id: string | null = null;
+		let runs = 0;
+		TestBed.runInInjectionContext(() => {
+			effect(() => {
+				runs++;
+				id = test.provider.add({ title: 'First', timeout: 0 });
+			});
+		});
+		TestBed.tick();
+		await test.settle();
+		expect(test.allByTestId('root').length).toBe(1);
+		if (id === null) throw new Error('the effect did not add a toast');
+
+		test.provider.update(id, { title: 'Second' });
+		TestBed.tick();
+		await test.settle();
+
+		expect(element(test, 'title')).toHaveTextContent('Second');
+		expect(runs).toBe(1);
+		expect(test.allByTestId('root').length).toBe(1);
 	});
 });
