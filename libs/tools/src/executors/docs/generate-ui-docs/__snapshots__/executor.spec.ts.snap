@@ -3563,6 +3563,176 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
       },
     },
   },
+  "carousel-next": {
+    "helm": {
+      "HlmCarousel": {
+        "exportAs": "hlmCarousel",
+        "inputs": [
+          {
+            "name": "orientation",
+            "required": false,
+            "type": "BrnOrientation",
+          },
+          {
+            "name": "opts",
+            "required": false,
+            "type": "HlmCarouselOptions | undefined",
+          },
+          {
+            "name": "plugins",
+            "required": false,
+            "type": "HlmCarouselPlugin[] | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [
+          {
+            "name": "setApi",
+            "type": "HlmCarouselApi",
+          },
+        ],
+        "selector": "hlm-carousel",
+      },
+      "HlmCarouselContent": {
+        "exportAs": "hlmCarouselContent",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmCarouselContent],hlm-carousel-content",
+      },
+      "HlmCarouselItem": {
+        "exportAs": "hlmCarouselItem",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmCarouselItem],hlm-carousel-item",
+      },
+      "HlmCarouselNext": {
+        "exportAs": "hlmCarouselNext",
+        "inputs": [
+          {
+            "name": "variant",
+            "required": false,
+            "type": "ButtonVariants['variant']",
+          },
+          {
+            "name": "size",
+            "required": false,
+            "type": "ButtonVariants['size']",
+          },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "focusableWhenDisabled",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "nativeButton",
+            "required": false,
+            "type": "boolean | undefined",
+          },
+          {
+            "name": "pending",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "type",
+            "required": false,
+            "type": "BrnButtonType",
+          },
+          {
+            "name": "tabindex",
+            "required": false,
+            "type": "number | undefined",
+          },
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "button[hlmCarouselNext],button[hlm-carousel-next]",
+      },
+      "HlmCarouselPrevious": {
+        "exportAs": "hlmCarouselPrevious",
+        "inputs": [
+          {
+            "name": "variant",
+            "required": false,
+            "type": "ButtonVariants['variant']",
+          },
+          {
+            "name": "size",
+            "required": false,
+            "type": "ButtonVariants['size']",
+          },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "focusableWhenDisabled",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "nativeButton",
+            "required": false,
+            "type": "boolean | undefined",
+          },
+          {
+            "name": "pending",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "type",
+            "required": false,
+            "type": "BrnButtonType",
+          },
+          {
+            "name": "tabindex",
+            "required": false,
+            "type": "number | undefined",
+          },
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "button[hlmCarouselPrevious],button[hlm-carousel-previous]",
+      },
+      "HlmCarouselSlideDisplay": {
+        "exportAs": "hlmCarouselSlideDisplay",
+        "inputs": [
+          {
+            "name": "slideClass",
+            "required": false,
+            "type": "ClassValue",
+          },
+          {
+            "name": "label",
+            "required": false,
+            "type": "string",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "hlm-carousel-slide-display",
+      },
+    },
+  },
   "chart": {
     "helm": {
       "HlmChart": {
