@@ -1,4 +1,5 @@
 import { Directive, ElementRef, inject } from '@angular/core';
+import { brnPrimaryButtonHeld } from '@spartan-ng/brain/core';
 import { BrnDialogViewport } from '@spartan-ng/brain/dialog-next';
 import { BrnPopover, brnDecisionAwaitsOpenInput, brnDecisionCloses } from '@spartan-ng/brain/popover-next';
 import {
@@ -49,7 +50,7 @@ export class BrnDrawerSwipeEvents {
 
 	protected _pointerMove(event: PointerEvent): void {
 		if (event.pointerType === 'touch') return;
-		if (event.buttons !== 0 && event.buttons % 2 === 0) {
+		if (event.buttons !== 0 && !brnPrimaryButtonHeld(event.buttons)) {
 			this._drawer.send({ type: 'swipe-moved-other-button', source: brnDrawerPointerSource(event) });
 			return;
 		}

@@ -12,12 +12,18 @@ export type BrnDrawerTouchState =
 	| { readonly kind: 'idle' }
 	| {
 			readonly kind: 'pending-slop';
+			readonly source: BrnDrawerSwipeSource;
 			readonly origin: BrnDrawerPoint;
 			readonly last: BrnDrawerPoint;
 			readonly scroll: Exclude<BrnDrawerTouchScroll, 'scroller-yielded'>;
 	  }
-	| { readonly kind: 'on-drawer-axis'; readonly last: BrnDrawerPoint; readonly scroll: BrnDrawerTouchScroll }
-	| { readonly kind: 'yielded-to-scroll' };
+	| {
+			readonly kind: 'on-drawer-axis';
+			readonly source: BrnDrawerSwipeSource;
+			readonly last: BrnDrawerPoint;
+			readonly scroll: BrnDrawerTouchScroll;
+	  }
+	| { readonly kind: 'yielded-to-scroll'; readonly source: BrnDrawerSwipeSource };
 
 export type BrnDrawerTouchTarget =
 	| { readonly kind: 'ignored' }
@@ -108,6 +114,7 @@ function stay(state: BrnDrawerTouchState, result: BrnDrawerTouchResult): BrnDraw
 }
 
 function tracked(
+	source: BrnDrawerSwipeSource,
 	point: BrnDrawerPoint,
 	target: BrnDrawerTouchTarget,
 	context: BrnDrawerTouchContext,
@@ -115,18 +122,33 @@ function tracked(
 	if (target.kind === 'ignored' || !target.pressesPopup || !context.swipeEnabled) return { kind: 'idle' };
 	const scroll = target.scroller ? 'scroller-in-control' : 'no-scroller';
 	return target.crossAxisTarget
-		? { kind: 'pending-slop', origin: point, last: point, scroll }
-		: { kind: 'on-drawer-axis', last: point, scroll };
+		? { kind: 'pending-slop', source, origin: point, last: point, scroll }
+		: { kind: 'on-drawer-axis', source, last: point, scroll };
+}
+
+function abandoned(state: BrnDrawerTouchState): readonly BrnDrawerTouchCommand[] {
+	switch (state.kind) {
+		case 'idle': {
+			return [];
+		}
+		case 'pending-slop':
+		case 'on-drawer-axis':
+		case 'yielded-to-scroll': {
+			return [{ type: 'cancel-swipe', source: state.source }];
+		}
+	}
 }
 
 function started(
+	state: BrnDrawerTouchState,
 	event: Extract<BrnDrawerTouchEvent, { readonly type: 'touch-started' }>,
 	context: BrnDrawerTouchContext,
-) {
-	const next = tracked(pointOf(event.sample), event.target, context);
-	if (next.kind === 'idle') return stay(next, NONE);
+): BrnDrawerTouchStep {
+	const next = tracked(event.source, pointOf(event.sample), event.target, context);
+	const ended = abandoned(state);
+	if (next.kind === 'idle') return { state: next, commands: ended, result: NONE };
 	const pressed: BrnDrawerTouchCommand = { type: 'press-swipe', source: event.source, pointer: event.sample };
-	return { state: next, commands: [pressed], result: NONE };
+	return { state: next, commands: [...ended, pressed], result: NONE };
 }
 
 function driven(state: BrnDrawerTouchState, move: BrnDrawerTouchMove, prevent: boolean): BrnDrawerTouchStep {
@@ -149,17 +171,21 @@ function scrolled(state: OnDrawerAxis, move: BrnDrawerTouchMove, context: BrnDra
 }
 
 function arbitrated(state: PendingSlop, move: BrnDrawerTouchMove, context: BrnDrawerTouchContext): BrnDrawerTouchStep {
-	if (!move.cancelable) return stay({ kind: 'yielded-to-scroll' }, LEAVE);
+	if (!move.cancelable) return stay({ kind: 'yielded-to-scroll', source: state.source }, LEAVE);
 	const point = pointOf(move.sample);
 	switch (brnDrawerAttribute(context.swipeDirection, point.x - state.origin.x, point.y - state.origin.y)) {
 		case 'cross-axis': {
-			return stay({ kind: 'yielded-to-scroll' }, LEAVE);
+			return stay({ kind: 'yielded-to-scroll', source: state.source }, LEAVE);
 		}
 		case 'unattributed': {
 			return stay({ ...state, last: point }, LEAVE);
 		}
 		case 'drawer-axis': {
-			return scrolled({ kind: 'on-drawer-axis', last: state.last, scroll: state.scroll }, move, context);
+			return scrolled(
+				{ kind: 'on-drawer-axis', source: state.source, last: state.last, scroll: state.scroll },
+				move,
+				context,
+			);
 		}
 	}
 }
@@ -225,7 +251,7 @@ export function nextBrnDrawerTouchState(
 ): BrnDrawerTouchStep {
 	switch (event.type) {
 		case 'touch-started': {
-			return started(event, context);
+			return started(state, event, context);
 		}
 		case 'touch-moved': {
 			return moved(state, event, context);
