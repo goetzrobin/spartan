@@ -24,6 +24,7 @@ import {
 } from './brn-select-runner';
 import {
 	brnSelectArrowVisible,
+	brnSelectAsksForPlacement,
 	brnSelectEntries,
 	brnSelectHighlightedKey,
 	brnSelectItemDisabled,
@@ -80,6 +81,9 @@ export class BrnSelectStore implements BrnFormControlGovernor<unknown> {
 		keepMounted: (keep) => {
 			this.popover.behaviorKeepChanged(keep);
 		},
+		releasePlacement: () => {
+			this.popover.behaviorPlacementChanged(false);
+		},
 		measure: (source) => {
 			this.scrolled(source);
 		},
@@ -130,11 +134,7 @@ export class BrnSelectStore implements BrnFormControlGovernor<unknown> {
 			mounted: () => {
 				this.send({ type: 'popup-mounted' });
 			},
-			ownsPlacement: () => this.aligned(),
-			positioned: () => {
-				this.send({ type: 'popup-positioned' });
-				return untracked(this.aligned) ? 'kept' : 'released';
-			},
+			ownsPlacement: () => brnSelectAsksForPlacement(this.context()),
 		});
 		this._destroyRef.onDestroy(() => {
 			this.send({ type: 'destroyed' });
@@ -262,6 +262,10 @@ export class BrnSelectStore implements BrnFormControlGovernor<unknown> {
 			}
 			case 'announce-hidden': {
 				this.send({ type: 'popup-hidden' });
+				return;
+			}
+			case 'announce-positioned': {
+				this.send({ type: 'popup-positioned' });
 				return;
 			}
 		}

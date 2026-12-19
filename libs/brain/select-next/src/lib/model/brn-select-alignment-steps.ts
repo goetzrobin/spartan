@@ -107,6 +107,7 @@ function sized<Key, Value, List, Cause>(
 		case 'refused': {
 			return brnSelectStepped({ ...state, alignment: { kind: 'refused' } }, [
 				{ type: 'clear-alignment', source, overflow: event.overflow },
+				{ type: 'release-placement' },
 				{ type: 'measure-list', source },
 			]);
 		}
@@ -197,6 +198,7 @@ export function brnSelectAligning<Key, Value, List, Cause>(
 			if (!measuring) return brnSelectIgnored(state);
 			return brnSelectStepped({ ...state, alignment: { kind: 'refused' } }, [
 				...brnSelectAlignmentCleared<Key, Value, List, Cause>(state),
+				{ type: 'release-placement' },
 				{ type: 'measure-list', source: brnSelectListSourceOf(state.list) },
 			]);
 		}

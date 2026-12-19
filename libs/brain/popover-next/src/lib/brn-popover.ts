@@ -146,7 +146,7 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 		computed(() => brnSourcedAnchor(this._injector, this.anchor())),
 		this._state,
 		this.disableAnchorTracking,
-		injectBrnPopoverFloating(() => this.parts.viewport(), this.behavior),
+		injectBrnPopoverFloating(this.parts, this._state, (event) => this.send(event)),
 	);
 
 	private readonly _runner = new BrnPopoverRunner({
@@ -182,9 +182,6 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 		completeChange: (open) => {
 			this.openChangeComplete.emit(open);
 		},
-		announce: (announcement) => {
-			this.behavior.announced(announcement);
-		},
 		behavior: this.behavior,
 		viewport: () => this.parts.viewport(),
 		hoverExit: (command) => {
@@ -219,6 +216,8 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 		unmount: () => this.send({ type: 'program-unmount' }),
 	};
 	public readonly behaviorKeepChanged = (keep: boolean) => this.send({ type: 'behavior-keep-changed', keep });
+	public readonly behaviorPlacementChanged = (owned: boolean) =>
+		this.send({ type: 'behavior-placement-changed', owned });
 
 	ngOnChanges(changes: SimpleChanges<BrnPopover>): void {
 		brnCheckPopoverInputs(changes.handle);

@@ -73,6 +73,8 @@ export interface BrnPendingOpen {
 
 export type BrnCloseExit = 'unmount' | 'hold';
 
+export type BrnPopoverPlacedBy = 'engine' | 'behavior';
+
 export type BrnScrollBehavior = 'reposition' | 'block' | 'close';
 
 export type BrnScrollLock = 'none' | 'immediate' | 'cover-on-touch';
@@ -160,6 +162,7 @@ export type BrnPopoverState =
 			pendingTrigger: BrnTriggerId | null;
 			modality: BrnPopoverModality;
 			mode: BrnPopoverMode;
+			placedBy: BrnPopoverPlacedBy;
 			closes: number;
 	  }
 	| {
@@ -171,6 +174,7 @@ export type BrnPopoverState =
 			cause: BrnCloseCause;
 			by: BrnCloseBy;
 			exit: BrnCloseExit;
+			placedBy: BrnPopoverPlacedBy;
 			closes: number;
 			allowed: readonly number[];
 			pendingOpen: BrnPendingOpen | null;
@@ -244,6 +248,8 @@ export type BrnPopoverEvent =
 	| { type: 'parts-settled-entering'; trigger: BrnTriggerId | null; instant: BrnPopoverInstant | null }
 	| { type: 'keep-mounted-input'; keep: boolean }
 	| { type: 'behavior-keep-changed'; keep: boolean }
+	| { type: 'behavior-placement-changed'; owned: boolean }
+	| { type: 'positioned' }
 	| { type: 'destroyed' };
 
 export type BrnPopoverOutsideEvent = Extract<
@@ -267,7 +273,8 @@ export type BrnPopoverOutsideEvent = Extract<
 			| 'popup-tab'
 			| 'window-resize'
 			| 'covered-trigger-focus'
-			| 'behavior-keep-changed';
+			| 'behavior-keep-changed'
+			| 'behavior-placement-changed';
 	}
 >;
 

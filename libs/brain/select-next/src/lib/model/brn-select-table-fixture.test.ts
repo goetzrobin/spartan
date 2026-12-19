@@ -688,6 +688,9 @@ export function describeCommand(command: Command): string {
 		case 'reset-popup-origin': {
 			return 'reset popup origin';
 		}
+		case 'release-placement': {
+			return 'release placement';
+		}
 		case 'measure-alignment': {
 			const value = command.value === null ? ' value=none' : '';
 			return `measure alignment text=${command.text?.key ?? 'none'}${value}`;

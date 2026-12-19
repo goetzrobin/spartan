@@ -57,6 +57,7 @@ export interface BrnSelectRunTarget {
 	popup(): HTMLElement | null;
 	trigger(): HTMLElement | null;
 	keepMounted(keep: boolean): void;
+	releasePlacement(): void;
 	measure(source: BrnSelectListSource<List>): void;
 	items(): readonly Item[];
 	propose(value: BrnSelectedValue<unknown>, cause: Event | null): void;
@@ -248,6 +249,10 @@ export function brnRunSelectCommand(command: BrnSelectProgramCommand, target: Br
 		}
 		case 'keep-items-mounted': {
 			target.keepMounted(command.keep);
+			return;
+		}
+		case 'release-placement': {
+			target.releasePlacement();
 			return;
 		}
 	}

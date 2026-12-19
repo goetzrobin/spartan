@@ -168,8 +168,12 @@ export function brnSelectArrowVisible<Key, Value, List>(
 	}
 }
 
+export function brnSelectAsksForPlacement<Value>(context: BrnSelectContext<Value>): boolean {
+	return context.alignItemWithTrigger && !context.filterable;
+}
+
 export function brnSelectAlignmentOfNextOpen<Value>(context: BrnSelectContext<Value>): BrnSelectAlignment {
-	const aligns = context.alignItemWithTrigger && !context.filterable && context.openInput !== 'touch';
+	const aligns = brnSelectAsksForPlacement(context) && context.openInput !== 'touch';
 	return aligns ? BRN_SELECT_ALIGNMENT_PENDING : BRN_SELECT_ALIGNMENT_ANCHORED;
 }
 

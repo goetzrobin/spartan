@@ -44,7 +44,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'popup-opened':
 			'open v=banana anchor=b [a b c d] wanted aligned lit=b anchored | - | start selection-guard 400, lit b@1 none, focus b',
 		'popup-opened/touch':
-			'open v=banana anchor=b [a b c d] wanted lit=b anchored | - | start selection-guard 400, lit b@1 none, focus b',
+			'open v=banana anchor=b [a b c d] wanted lit=b anchored | - | release placement, start selection-guard 400, lit b@1 none, focus b',
 		'popup-closed': 'same | ignored | -',
 		'popup-hidden': 'same | ignored | -',
 		'selection-guard-elapsed': 'same | ignored | -',
@@ -168,7 +168,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'popup-opened':
 			'open v=banana anchor=b [a b c d] wanted aligned lit=b anchored | - | start selection-guard 400, lit b@1 none, focus b',
 		'popup-opened/touch':
-			'open v=banana anchor=b [a b c d] wanted lit=b anchored | - | start selection-guard 400, lit b@1 none, focus b',
+			'open v=banana anchor=b [a b c d] wanted lit=b anchored | - | release placement, start selection-guard 400, lit b@1 none, focus b',
 		'popup-closed': 'same | ignored | -',
 		'popup-hidden': 'same | ignored | -',
 		'selection-guard-elapsed': 'same | ignored | -',
@@ -292,7 +292,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'popup-opened':
 			'open v=banana anchor=b [a b c d] wanted aligned lit=b anchored | - | start selection-guard 400, lit b@1 none, focus b',
 		'popup-opened/touch':
-			'open v=banana anchor=b [a b c d] wanted lit=b anchored | - | start selection-guard 400, lit b@1 none, focus b',
+			'open v=banana anchor=b [a b c d] wanted lit=b anchored | - | release placement, start selection-guard 400, lit b@1 none, focus b',
 		'popup-closed': 'same | ignored | -',
 		'popup-hidden': 'same | ignored | -',
 		'selection-guard-elapsed': 'same | ignored | -',
@@ -504,7 +504,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'alignment-measured':
 			'open v=banana anchor=b [a b c d] wanted aligned sizing lit=b anchored | - | size left 10 height 410 margins 10 10',
 		'alignment-sized': 'same | ignored | -',
-		'alignment-unmeasurable': 'open v=banana anchor=b [a b c d] wanted refused lit=b anchored | - | measure popup',
+		'alignment-unmeasurable':
+			'open v=banana anchor=b [a b c d] wanted refused lit=b anchored | - | release placement, measure popup',
 		'aligned-scroll-measured': 'same | ignored | -',
 		'aligned-list-settled': 'open v=banana anchor=b [a b c d] wanted up down aligned lit=b anchored | - | -',
 		autofilled: 'same | - | propose cherry none by=change',
@@ -660,7 +661,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 			'open v=banana anchor=b [a b c d] wanted aligned sizing selected-ok unselected-ok lit=b anchored | - | size left 10 height 410 margins 10 10',
 		'alignment-sized': 'same | ignored | -',
 		'alignment-unmeasurable':
-			'open v=banana anchor=b [a b c d] wanted refused selected-ok unselected-ok lit=b anchored | - | measure popup',
+			'open v=banana anchor=b [a b c d] wanted refused selected-ok unselected-ok lit=b anchored | - | release placement, measure popup',
 		'aligned-scroll-measured': 'same | ignored | -',
 		'aligned-list-settled':
 			'open v=banana anchor=b [a b c d] wanted up down aligned selected-ok unselected-ok lit=b anchored | - | -',
@@ -819,7 +820,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 			'open v=banana anchor=b [a b c d] wanted list=list-1 aligned sizing selected-ok unselected-ok lit=b anchored | - | size left 10 height 410 margins 10 10',
 		'alignment-sized': 'same | ignored | -',
 		'alignment-unmeasurable':
-			'open v=banana anchor=b [a b c d] wanted list=list-1 refused selected-ok unselected-ok lit=b anchored | - | measure first',
+			'open v=banana anchor=b [a b c d] wanted list=list-1 refused selected-ok unselected-ok lit=b anchored | - | release placement, measure first',
 		'aligned-scroll-measured': 'same | ignored | -',
 		'aligned-list-settled': 'same | ignored | -',
 		autofilled: 'same | - | propose cherry none by=change',
@@ -976,7 +977,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'alignment-sized':
 			'open v=banana anchor=b [a b c d] wanted aligned placed=bottom+grows selected-ok unselected-ok lit=b anchored | - | place popup bottom scroll 0 origin 7.5',
 		'alignment-unmeasurable':
-			'open v=banana anchor=b [a b c d] wanted refused selected-ok unselected-ok lit=b anchored | - | clear alignment popup overflow=none, measure popup',
+			'open v=banana anchor=b [a b c d] wanted refused selected-ok unselected-ok lit=b anchored | - | clear alignment popup overflow=none, release placement, measure popup',
 		'aligned-scroll-measured': 'same | ignored | -',
 		'aligned-list-settled':
 			'open v=banana anchor=b [a b c d] wanted up down aligned sizing selected-ok unselected-ok lit=b anchored | - | -',
@@ -1288,7 +1289,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 			'open v=banana anchor=b [a b c d] wanted aligned sizing selected-ok unselected-ok pointer=touch lit=b anchored | - | size left 10 height 410 margins 10 10',
 		'alignment-sized': 'same | ignored | -',
 		'alignment-unmeasurable':
-			'open v=banana anchor=b [a b c d] wanted refused selected-ok unselected-ok pointer=touch lit=b anchored | - | measure popup',
+			'open v=banana anchor=b [a b c d] wanted refused selected-ok unselected-ok pointer=touch lit=b anchored | - | release placement, measure popup',
 		'aligned-scroll-measured': 'same | ignored | -',
 		'aligned-list-settled':
 			'open v=banana anchor=b [a b c d] wanted up down aligned selected-ok unselected-ok pointer=touch lit=b anchored | - | -',
@@ -1447,7 +1448,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 			'open v=banana anchor=b [a b c d] wanted aligned sizing selected-ok unselected-ok scrolling=down | - | size left 10 height 410 margins 10 10',
 		'alignment-sized': 'same | ignored | -',
 		'alignment-unmeasurable':
-			'open v=banana anchor=b [a b c d] wanted refused selected-ok unselected-ok scrolling=down | - | measure popup',
+			'open v=banana anchor=b [a b c d] wanted refused selected-ok unselected-ok scrolling=down | - | release placement, measure popup',
 		'aligned-scroll-measured': 'same | ignored | -',
 		'aligned-list-settled':
 			'open v=banana anchor=b [a b c d] wanted up down aligned selected-ok unselected-ok scrolling=down | - | -',
@@ -1585,7 +1586,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'alignment-measured':
 			'open v=[banana] anchor=b [a b c d] wanted aligned sizing lit=b anchored | - | size left 10 height 410 margins 10 10',
 		'alignment-sized': 'same | ignored | -',
-		'alignment-unmeasurable': 'open v=[banana] anchor=b [a b c d] wanted refused lit=b anchored | - | measure popup',
+		'alignment-unmeasurable':
+			'open v=[banana] anchor=b [a b c d] wanted refused lit=b anchored | - | release placement, measure popup',
 		'aligned-scroll-measured': 'same | ignored | -',
 		'aligned-list-settled': 'open v=[banana] anchor=b [a b c d] wanted up down aligned lit=b anchored | - | -',
 		autofilled: 'same | - | -',
@@ -1742,7 +1744,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 			'open v=[banana] anchor=b [a b c d] wanted aligned sizing selected-ok unselected-ok lit=b anchored activating=c echo=c | - | size left 10 height 410 margins 10 10',
 		'alignment-sized': 'same | ignored | -',
 		'alignment-unmeasurable':
-			'open v=[banana] anchor=b [a b c d] wanted refused selected-ok unselected-ok lit=b anchored activating=c echo=c | - | measure popup',
+			'open v=[banana] anchor=b [a b c d] wanted refused selected-ok unselected-ok lit=b anchored activating=c echo=c | - | release placement, measure popup',
 		'aligned-scroll-measured': 'same | ignored | -',
 		'aligned-list-settled':
 			'open v=[banana] anchor=b [a b c d] wanted up down aligned selected-ok unselected-ok lit=b anchored activating=c echo=c | - | -',
@@ -1899,7 +1901,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 			'open v=[banana] anchor=b [a b c d] wanted aligned sizing selected-ok unselected-ok lit=b anchored echo=c | - | size left 10 height 410 margins 10 10',
 		'alignment-sized': 'same | ignored | -',
 		'alignment-unmeasurable':
-			'open v=[banana] anchor=b [a b c d] wanted refused selected-ok unselected-ok lit=b anchored echo=c | - | measure popup',
+			'open v=[banana] anchor=b [a b c d] wanted refused selected-ok unselected-ok lit=b anchored echo=c | - | release placement, measure popup',
 		'aligned-scroll-measured': 'same | ignored | -',
 		'aligned-list-settled':
 			'open v=[banana] anchor=b [a b c d] wanted up down aligned selected-ok unselected-ok lit=b anchored echo=c | - | -',
@@ -2055,7 +2057,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 			'open v=[banana] anchor=b [a b c d] wanted aligned sizing selected-ok unselected-ok lit=b anchored activating=c | - | size left 10 height 410 margins 10 10',
 		'alignment-sized': 'same | ignored | -',
 		'alignment-unmeasurable':
-			'open v=[banana] anchor=b [a b c d] wanted refused selected-ok unselected-ok lit=b anchored activating=c | - | measure popup',
+			'open v=[banana] anchor=b [a b c d] wanted refused selected-ok unselected-ok lit=b anchored activating=c | - | release placement, measure popup',
 		'aligned-scroll-measured': 'same | ignored | -',
 		'aligned-list-settled':
 			'open v=[banana] anchor=b [a b c d] wanted up down aligned selected-ok unselected-ok lit=b anchored activating=c | - | -',
@@ -2104,7 +2106,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'popup-opened':
 			'open v=banana anchor=b [a b c d] wanted aligned lit=b anchored | - | start selection-guard 400, lit b@1 none, focus b',
 		'popup-opened/touch':
-			'open v=banana anchor=b [a b c d] wanted lit=b anchored | - | start selection-guard 400, lit b@1 none, focus b',
+			'open v=banana anchor=b [a b c d] wanted lit=b anchored | - | release placement, start selection-guard 400, lit b@1 none, focus b',
 		'popup-closed': 'same | ignored | -',
 		'popup-hidden': 'closed v=banana anchor=b [a b c d] wanted | - | -',
 		'selection-guard-elapsed': 'same | ignored | -',
@@ -2661,7 +2663,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'popup-opened':
 			'open v=banana anchor=b [a b c d] wanted aligned lit=b anchored | - | clear alignment popup overflow=xy, start selection-guard 400, lit b@1 none, focus b',
 		'popup-opened/touch':
-			'open v=banana anchor=b [a b c d] wanted lit=b anchored | - | clear alignment popup overflow=xy, start selection-guard 400, lit b@1 none, focus b',
+			'open v=banana anchor=b [a b c d] wanted lit=b anchored | - | clear alignment popup overflow=xy, release placement, start selection-guard 400, lit b@1 none, focus b',
 		'popup-closed': 'same | ignored | -',
 		'popup-hidden': 'closed v=banana anchor=b [a b c d] wanted | - | clear alignment popup overflow=xy',
 		'selection-guard-elapsed': 'same | ignored | -',
@@ -3043,7 +3045,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 			'open v=banana anchor=b [a b c d] wanted aligned sizing unselected-ok drag=8 lit=b anchored | - | size left 10 height 410 margins 10 10',
 		'alignment-sized': 'same | ignored | -',
 		'alignment-unmeasurable':
-			'open v=banana anchor=b [a b c d] wanted refused unselected-ok drag=8 lit=b anchored | - | measure popup',
+			'open v=banana anchor=b [a b c d] wanted refused unselected-ok drag=8 lit=b anchored | - | release placement, measure popup',
 		'aligned-scroll-measured': 'same | ignored | -',
 		'aligned-list-settled':
 			'open v=banana anchor=b [a b c d] wanted up down aligned unselected-ok drag=8 lit=b anchored | - | -',

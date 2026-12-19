@@ -5,26 +5,29 @@ import { brnChangeDetectionModes } from './brn-popover-test-modes';
 
 @Directive({ selector: '[brnTestOwnsPlacement]', exportAs: 'brnTestOwnsPlacement' })
 class TestOwnsPlacement {
-	public readonly owns = signal(true);
+	private readonly _popover = inject(BrnPopover);
 	public readonly passes = signal(0);
 	public readonly givesBack = signal(false);
 	public readonly afterGivingBack: string[] = [];
 
 	constructor() {
-		const popover = inject(BrnPopover);
-		popover.behavior.use({
-			ownsPlacement: () => this.owns(),
-			positioned: () => {
+		this._popover.behavior.use({
+			ownsPlacement: () => true,
+			announced: (announcement) => {
+				if (announcement.type !== 'announce-positioned') return;
 				this.passes.update((count) => count + 1);
-				if (!this.givesBack()) return 'kept';
-				this.owns.set(false);
+				if (!this.givesBack()) return;
+				this.giveBack();
 				queueMicrotask(() => {
-					const placed = popover.parts.positioner();
+					const placed = this._popover.parts.positioner();
 					this.afterGivingBack.push(placed?.style.transform ?? '', placed?.getAttribute('data-side') ?? '');
 				});
-				return 'released';
 			},
 		});
+	}
+
+	public giveBack(): void {
+		this._popover.behaviorPlacementChanged(false);
 	}
 }
 
@@ -109,7 +112,7 @@ describe.each(brnChangeDetectionModes)('BrnPopover placement owned by a behavior
 		expect(positioner().style.transform).toBe('');
 
 		const owner = fixture.debugElement.query((node) => node.providerTokens.includes(TestOwnsPlacement));
-		owner.injector.get(TestOwnsPlacement).owns.set(false);
+		owner.injector.get(TestOwnsPlacement).giveBack();
 		await settle(fixture);
 
 		expect(positioner().style.left).toBe('0px');

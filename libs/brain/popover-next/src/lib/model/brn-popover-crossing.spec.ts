@@ -19,6 +19,7 @@ const context: BrnPopoverContext = {
 	closePart: false,
 	keepMounted: false,
 	behaviorKeepsMounted: false,
+	behaviorOwnsPlacement: false,
 	scrollBehavior: 'reposition',
 	disabledTriggers: new Set(),
 	triggerPress: new Map(),

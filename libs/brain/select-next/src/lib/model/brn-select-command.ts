@@ -67,4 +67,5 @@ export type BrnSelectCommand<Key, Value, List, Cause> =
 	  }
 	| { readonly type: 'report-second-list'; readonly held: List; readonly rejected: List }
 	| { readonly type: 'keep-items-mounted'; readonly keep: boolean }
+	| { readonly type: 'release-placement' }
 	| { readonly type: 'notify-selection'; readonly notices: readonly BrnSelectIndicatorNotice<Key>[] };

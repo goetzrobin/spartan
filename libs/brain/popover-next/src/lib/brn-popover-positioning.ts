@@ -209,7 +209,10 @@ export class BrnPopoverPositioning {
 				}
 				this._shownFor = trigger;
 				if (method !== 'owned') return;
-				const next = this._zone.run(() => this._floating.positioned());
+				this._zone.run(() => {
+					this._floating.positioned();
+				});
+				const next = untracked(this._floating.method);
 				if (next === 'owned') return;
 				this._setPlacement(brnApplyFloat(positioner, result, options.naming, arrow, popup, next));
 			});

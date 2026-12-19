@@ -31,7 +31,7 @@ export type PinnedMode = Extract<BrnPopoverMode, { kind: 'pinned' }>;
 
 export type BrnStateEvent = Exclude<
 	BrnPopoverEvent,
-	{ type: 'trigger-renamed' | 'trigger-recycled' | 'payload-changed' }
+	{ type: 'trigger-renamed' | 'trigger-recycled' | 'payload-changed' | 'behavior-placement-changed' | 'positioned' }
 >;
 
 export type { BrnCloseFocus } from './brn-popover-model';
@@ -121,6 +121,7 @@ export function openState(
 		pendingTrigger: null,
 		modality: brnModality(context),
 		mode,
+		placedBy: context.behaviorOwnsPlacement ? 'behavior' : 'engine',
 		closes,
 	};
 }
@@ -270,6 +271,7 @@ export function closeFrom(
 			cause: close.cause,
 			by: close.by,
 			exit: close.exit,
+			placedBy: state.placedBy,
 			closes: state.closes,
 			allowed: close.allowed,
 			pendingOpen: null,

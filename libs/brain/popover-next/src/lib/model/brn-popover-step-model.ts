@@ -39,6 +39,7 @@ export interface BrnPopoverContext {
 	closePart: boolean;
 	keepMounted: boolean;
 	behaviorKeepsMounted: boolean;
+	behaviorOwnsPlacement: boolean;
 	scrollBehavior: BrnScrollBehavior;
 	disabledTriggers: ReadonlySet<BrnTriggerId>;
 	triggerPress: ReadonlyMap<BrnTriggerId, BrnTriggerPress>;
