@@ -1,6 +1,6 @@
 import type { OutputEmitterRef } from '@angular/core';
 import type { BrnFormControlRef } from '@spartan-ng/brain/form-control-next';
-import { BRN_CALENDAR_DAY_MARK } from './brn-calendar-token';
+import { BRN_CALENDAR_DAY_MARK, BRN_CALENDAR_MONTH_MARK } from './brn-calendar-token';
 import type { BrnCalendarCommand } from './model/brn-calendar-model';
 import type { BrnCalendarValue } from './model/brn-calendar-selection';
 
@@ -10,12 +10,8 @@ export interface BrnCalendarRunnerContext<D> {
 	readonly focusedDateChange: OutputEmitterRef<D>;
 	readonly monthChange: OutputEmitterRef<D>;
 	readonly key: (date: D) => string;
+	readonly monthKey: (month: D) => string;
 	readonly afterRender: (callback: () => void) => void;
-}
-
-function focusDay(element: HTMLElement, key: string): void {
-	const days = Array.from(element.querySelectorAll<HTMLElement>(`[${BRN_CALENDAR_DAY_MARK}="${key}"]`));
-	(days.find((day) => !day.hasAttribute('data-outside')) ?? days[0])?.focus();
 }
 
 export function brnRunCalendarCommand<D>(
@@ -24,9 +20,10 @@ export function brnRunCalendarCommand<D>(
 ): void {
 	switch (command.type) {
 		case 'focus-day': {
-			const key = context.key(command.date);
+			const day = `[${BRN_CALENDAR_DAY_MARK}="${context.key(command.date)}"]`;
+			const month = `[${BRN_CALENDAR_MONTH_MARK}="${context.monthKey(command.month)}"]`;
 			context.afterRender(() => {
-				focusDay(context.element, key);
+				context.element.querySelector<HTMLElement>(`${day}${month}`)?.focus();
 			});
 			return;
 		}

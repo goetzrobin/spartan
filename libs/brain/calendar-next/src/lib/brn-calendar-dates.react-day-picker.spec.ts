@@ -17,7 +17,6 @@ function context(overrides: Partial<BrnCalendarContext<Date>> = {}): BrnCalendar
 		isDateDisabled: () => false,
 		weekStartsOn: 0,
 		numberOfMonths: 1,
-		direction: 'ltr',
 		disabled: false,
 		readOnly: false,
 		selection: { mode: 'single', value: null, required: false },
@@ -37,7 +36,7 @@ function moved(
 	const settings = context(overrides);
 	const step = nextBrnCalendarState<Date, string>(
 		BRN_CALENDAR_INITIAL,
-		{ type: 'key-pressed', key, modifiers, date: from, cause: 'key' },
+		{ type: 'key-pressed', key, modifiers, direction: 'ltr', date: from, cause: 'key' },
 		settings,
 	);
 	return brnCalendarPlace(step.state, settings).focused;

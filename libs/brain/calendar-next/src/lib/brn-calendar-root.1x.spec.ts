@@ -139,6 +139,15 @@ describe('BrnCalendarRoot (1.x BrnCalendarRange numberOfMonths)', () => {
 		expect(focusable[0]?.closest('[brnCalendarGrid]')).toBe(grid(1));
 	});
 
+	it('moves keyboard focus to the day in its own month, not to its copy outside the month before', async () => {
+		const { update } = await months(at(2026, 11, 30));
+		dayButton(30, grid(0)).focus();
+		press(dayButton(30, grid(0)), 'ArrowRight');
+		await update();
+		expect(document.activeElement).toBe(dayButton(1, grid(1)));
+		expect(grid(0).contains(document.activeElement)).toBe(false);
+	});
+
 	it('labels each grid by the header of its month [old-cal-24]', async () => {
 		await months(at(2026, 11, 10));
 		expect(grids().map((table) => table.getAttribute('aria-labelledby'))).toEqual(labels().map((entry) => entry.id));

@@ -16,6 +16,7 @@ export type BrnCalendarEvent<D, Cause> =
 			readonly type: 'key-pressed';
 			readonly key: string;
 			readonly modifiers: readonly BrnModifierKey[];
+			readonly direction: BrnTextDirection;
 			readonly date: D;
 			readonly cause: Cause;
 	  }
@@ -31,7 +32,7 @@ export type BrnCalendarOutsideEvent<D, Cause> = Extract<
 >;
 
 export type BrnCalendarCommand<D, Cause> =
-	| { readonly type: 'focus-day'; readonly date: D }
+	| { readonly type: 'focus-day'; readonly date: D; readonly month: D }
 	| {
 			readonly type: 'propose-change';
 			readonly selection: BrnCalendarSelection<D>;
@@ -47,7 +48,6 @@ export interface BrnCalendarContext<D> extends BrnCalendarLimits<D> {
 	readonly defaultFocused: D | null;
 	readonly weekStartsOn: number;
 	readonly numberOfMonths: number;
-	readonly direction: BrnTextDirection;
 	readonly disabled: boolean;
 	readonly readOnly: boolean;
 	readonly selection: BrnCalendarSelection<D>;

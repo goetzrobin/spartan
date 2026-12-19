@@ -146,8 +146,7 @@ export class BrnCalendarRoot<D> implements BrnCalendarRef<D> {
 		BrnDecision
 	>({
 		initial: BRN_CALENDAR_INITIAL,
-		update: (state, event) =>
-			nextBrnCalendarState(state, event, { ...untracked(this.context), direction: this.direction() }),
+		update: (state, event) => nextBrnCalendarState(state, event, untracked(this.context)),
 		run: (command) => {
 			brnRunCalendarCommand(command, {
 				element: this.element,
@@ -155,6 +154,7 @@ export class BrnCalendarRoot<D> implements BrnCalendarRef<D> {
 				focusedDateChange: this.focusedDateChange,
 				monthChange: this.monthChange,
 				key: (date) => this.key(date),
+				monthKey: (month) => this.monthKey(month),
 				afterRender: (callback) => {
 					afterNextRender(callback, { injector: this._injector });
 				},
@@ -177,7 +177,6 @@ export class BrnCalendarRoot<D> implements BrnCalendarRef<D> {
 		isDateDisabled: this.dateDisabled() ?? NEVER_DISABLED,
 		weekStartsOn: this.settings.weekStartsOn(),
 		numberOfMonths: this.settings.numberOfMonths(),
-		direction: this.dir() ?? this._providedDirection?.() ?? 'ltr',
 		disabled: this.disabled(),
 		readOnly: this.readOnly(),
 		selection: brnCalendarSelectionOf(
@@ -204,8 +203,12 @@ export class BrnCalendarRoot<D> implements BrnCalendarRef<D> {
 		return brnCalendarDayKey(this._adapter, date);
 	}
 
+	public monthKey(month: D): string {
+		return this.key(this._adapter.startOfMonth(month));
+	}
+
 	public labelId(month: D): string {
-		return `${this.rootId()}-label-${this.key(this._adapter.startOfMonth(month))}`;
+		return `${this.rootId()}-label-${this.monthKey(month)}`;
 	}
 
 	public marks(month: D, date: D): BrnCalendarDayMarks {

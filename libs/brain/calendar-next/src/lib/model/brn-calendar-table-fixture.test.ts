@@ -45,7 +45,6 @@ export const BRN_CALENDAR_TABLE_CONTEXT: BrnCalendarContext<Date> = {
 	isDateDisabled: () => false,
 	weekStartsOn: 0,
 	numberOfMonths: 1,
-	direction: 'ltr',
 	disabled: false,
 	readOnly: false,
 	selection: { mode: 'single', value: null, required: false },
@@ -72,7 +71,14 @@ function key(
 	name: string,
 	modifiers: Column['event'] extends infer E ? (E extends { modifiers: infer M } ? M : never) : never = [],
 ) {
-	return { type: 'key-pressed', key: name, modifiers, date: day('2026-05-15'), cause: 'key' } as const;
+	return {
+		type: 'key-pressed',
+		key: name,
+		modifiers,
+		direction: 'ltr',
+		date: day('2026-05-15'),
+		cause: 'key',
+	} as const;
 }
 
 const press = { type: 'day-pressed', date: day('2026-05-20'), cause: 'click' } as const;
@@ -92,7 +98,7 @@ export const BRN_CALENDAR_TABLE_COLUMNS = {
 	'day-focused/other-month': { event: { type: 'day-focused', date: day('2026-06-02') }, context: {} },
 	'days-blurred': { event: { type: 'days-blurred' }, context: {} },
 	'key-pressed': { event: key('ArrowRight'), context: {} },
-	'key-pressed/rtl': { event: key('ArrowRight'), context: { direction: 'rtl' } },
+	'key-pressed/rtl': { event: { ...key('ArrowRight'), direction: 'rtl' }, context: {} },
 	'key-pressed/left': { event: key('ArrowLeft'), context: {} },
 	'key-pressed/up': { event: key('ArrowUp'), context: {} },
 	'key-pressed/down': { event: key('ArrowDown'), context: {} },

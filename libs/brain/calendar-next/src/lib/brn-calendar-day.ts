@@ -17,6 +17,7 @@ function modifiersOf(event: KeyboardEvent): readonly BrnModifierKey[] {
 	host: {
 		type: 'button',
 		'[attr.data-brn-calendar-day]': '_key()',
+		'[attr.data-brn-calendar-month]': '_monthKey()',
 		'[attr.tabindex]': 'marks().tabStop ? 0 : -1',
 		'[disabled]': 'marks().disabled',
 		'[attr.data-selected]': 'marks().selected ? "" : null',
@@ -40,6 +41,7 @@ export class BrnCalendarDay<D> {
 
 	public readonly marks = computed(() => this._calendar.marks(this._grid.month(), this.date()));
 	protected readonly _key = computed(() => this._calendar.key(this.date()));
+	protected readonly _monthKey = computed(() => this._calendar.monthKey(this._grid.month()));
 
 	protected _pressed(event: MouseEvent): void {
 		this._calendar.send({ type: 'day-pressed', date: this.date(), cause: event });
@@ -50,6 +52,7 @@ export class BrnCalendarDay<D> {
 			type: 'key-pressed',
 			key: event.key,
 			modifiers: modifiersOf(event),
+			direction: this._calendar.direction(),
 			date: this.date(),
 			cause: event,
 		});
