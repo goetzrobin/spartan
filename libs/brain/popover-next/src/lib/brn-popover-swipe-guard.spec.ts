@@ -50,12 +50,12 @@ describe.each(brnChangeDetectionModes)('BrnPopover swipe guard (%s)', (_mode, pr
 	});
 
 	it('ignores outside presses while a swipe is guarded and until a press that is not the release click', async () => {
-		popover.behavior.guardSwipe({ type: 'swipe-started' });
+		popover.behavior.guardSwipe({ type: 'swipe-started', source: 'area' });
 		await userEvent.click(document.body, { position: { x: 1, y: 1 } });
 		await settle(fixture);
 		expect(popover.isOpen()).toBe(true);
 
-		popover.behavior.guardSwipe({ type: 'swipe-finished' });
+		popover.behavior.guardSwipe({ type: 'swipe-finished', source: 'area' });
 		popover.behavior.guardSwipe({ type: 'clicked', release: true });
 		await userEvent.click(document.body, { position: { x: 1, y: 1 } });
 		await settle(fixture);
@@ -68,10 +68,18 @@ describe.each(brnChangeDetectionModes)('BrnPopover swipe guard (%s)', (_mode, pr
 	});
 
 	it('lets an outside press dismiss once the guard is removed', async () => {
-		popover.behavior.guardSwipe({ type: 'swipe-started' });
-		popover.behavior.guardSwipe({ type: 'guard-removed' });
+		popover.behavior.guardSwipe({ type: 'swipe-started', source: 'area' });
+		popover.behavior.guardSwipe({ type: 'guard-removed', source: 'area' });
 		await userEvent.click(document.body, { position: { x: 1, y: 1 } });
 		await settle(fixture);
 		expect(popover.isOpen()).toBe(false);
+	});
+
+	it('keeps ignoring outside presses when the guard of another source is removed', async () => {
+		popover.behavior.guardSwipe({ type: 'swipe-started', source: 'area' });
+		popover.behavior.guardSwipe({ type: 'guard-removed', source: 'sibling' });
+		await userEvent.click(document.body, { position: { x: 1, y: 1 } });
+		await settle(fixture);
+		expect(popover.isOpen()).toBe(true);
 	});
 });

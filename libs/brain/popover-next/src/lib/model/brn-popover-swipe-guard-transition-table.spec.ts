@@ -7,51 +7,76 @@ import {
 	nextBrnSwipeGuard,
 } from './brn-popover-swipe-guard';
 
-type Row = BrnPopoverSwipeGuardState['kind'];
+type Row = 'idle' | 'swiping/a' | 'awaiting-release-click/a';
+type Outcome = Row | 'swiping/b';
 type Column =
-	'swipe-started' | 'swipe-finished' | 'pointer-pressed' | 'clicked/release' | 'clicked/other' | 'guard-removed';
+	| 'swipe-started/a'
+	| 'swipe-started/b'
+	| 'swipe-finished/a'
+	| 'swipe-finished/b'
+	| 'pointer-pressed'
+	| 'clicked/release'
+	| 'clicked/other'
+	| 'guard-removed/a'
+	| 'guard-removed/b';
 
 const rows: Record<Row, BrnPopoverSwipeGuardState> = {
 	idle: brnInitialSwipeGuard(),
-	swiping: { kind: 'swiping' },
-	'awaiting-release-click': { kind: 'awaiting-release-click' },
+	'swiping/a': { kind: 'swiping', source: 'a' },
+	'awaiting-release-click/a': { kind: 'awaiting-release-click', source: 'a' },
 };
 
 const columns: Record<Column, BrnPopoverSwipeGuardEvent> = {
-	'swipe-started': { type: 'swipe-started' },
-	'swipe-finished': { type: 'swipe-finished' },
+	'swipe-started/a': { type: 'swipe-started', source: 'a' },
+	'swipe-started/b': { type: 'swipe-started', source: 'b' },
+	'swipe-finished/a': { type: 'swipe-finished', source: 'a' },
+	'swipe-finished/b': { type: 'swipe-finished', source: 'b' },
 	'pointer-pressed': { type: 'pointer-pressed' },
 	'clicked/release': { type: 'clicked', release: true },
 	'clicked/other': { type: 'clicked', release: false },
-	'guard-removed': { type: 'guard-removed' },
+	'guard-removed/a': { type: 'guard-removed', source: 'a' },
+	'guard-removed/b': { type: 'guard-removed', source: 'b' },
 };
 
-const table: Record<Row, Record<Column, Row>> = {
+const table: Record<Row, Record<Column, Outcome>> = {
 	idle: {
-		'swipe-started': 'swiping',
-		'swipe-finished': 'idle',
+		'swipe-started/a': 'swiping/a',
+		'swipe-started/b': 'swiping/b',
+		'swipe-finished/a': 'idle',
+		'swipe-finished/b': 'idle',
 		'pointer-pressed': 'idle',
 		'clicked/release': 'idle',
 		'clicked/other': 'idle',
-		'guard-removed': 'idle',
+		'guard-removed/a': 'idle',
+		'guard-removed/b': 'idle',
 	},
-	swiping: {
-		'swipe-started': 'swiping',
-		'swipe-finished': 'awaiting-release-click',
-		'pointer-pressed': 'swiping',
-		'clicked/release': 'swiping',
-		'clicked/other': 'swiping',
-		'guard-removed': 'idle',
+	'swiping/a': {
+		'swipe-started/a': 'swiping/a',
+		'swipe-started/b': 'swiping/b',
+		'swipe-finished/a': 'awaiting-release-click/a',
+		'swipe-finished/b': 'swiping/a',
+		'pointer-pressed': 'swiping/a',
+		'clicked/release': 'swiping/a',
+		'clicked/other': 'swiping/a',
+		'guard-removed/a': 'idle',
+		'guard-removed/b': 'swiping/a',
 	},
-	'awaiting-release-click': {
-		'swipe-started': 'swiping',
-		'swipe-finished': 'awaiting-release-click',
+	'awaiting-release-click/a': {
+		'swipe-started/a': 'swiping/a',
+		'swipe-started/b': 'swiping/b',
+		'swipe-finished/a': 'awaiting-release-click/a',
+		'swipe-finished/b': 'awaiting-release-click/a',
 		'pointer-pressed': 'idle',
-		'clicked/release': 'awaiting-release-click',
+		'clicked/release': 'awaiting-release-click/a',
 		'clicked/other': 'idle',
-		'guard-removed': 'idle',
+		'guard-removed/a': 'idle',
+		'guard-removed/b': 'awaiting-release-click/a',
 	},
 };
+
+function outcomeOf(state: BrnPopoverSwipeGuardState): string {
+	return state.kind === 'idle' ? state.kind : `${state.kind}/${state.source}`;
+}
 
 describe('BrnPopover swipe guard transition table', () => {
 	const pairs = (Object.keys(table) as Row[]).flatMap((row) =>
@@ -60,7 +85,7 @@ describe('BrnPopover swipe guard transition table', () => {
 
 	it.each(pairs)('%s + %s has the decided outcome', (row, column) => {
 		const step = nextBrnSwipeGuard(rows[row], columns[column]);
-		expect(step.state.kind).toBe(table[row][column]);
+		expect(outcomeOf(step.state)).toBe(table[row][column]);
 		expect(step.commands).toEqual([]);
 	});
 
@@ -77,7 +102,13 @@ describe('BrnPopover swipe guard transition table', () => {
 
 	it('lets an outside press dismiss only while no swipe is guarded', () => {
 		expect(brnSwipeGuardAllowsOutsidePress(rows.idle)).toBe(true);
-		expect(brnSwipeGuardAllowsOutsidePress(rows.swiping)).toBe(false);
-		expect(brnSwipeGuardAllowsOutsidePress(rows['awaiting-release-click'])).toBe(false);
+		expect(brnSwipeGuardAllowsOutsidePress(rows['swiping/a'])).toBe(false);
+		expect(brnSwipeGuardAllowsOutsidePress(rows['awaiting-release-click/a'])).toBe(false);
+	});
+
+	it('keeps guarding one source while a second source is removed', () => {
+		const started = nextBrnSwipeGuard(brnInitialSwipeGuard(), { type: 'swipe-started', source: 'a' });
+		const sibling = nextBrnSwipeGuard(started.state, { type: 'guard-removed', source: 'b' });
+		expect(brnSwipeGuardAllowsOutsidePress(sibling.state)).toBe(false);
 	});
 });
