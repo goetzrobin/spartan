@@ -24534,6 +24534,13 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
         "outputs": [],
         "selector": "brn-toast-announcer",
       },
+      "BrnToastArrow": {
+        "exportAs": "brnToastArrow",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnToastArrow],brn-toast-arrow",
+      },
       "BrnToastClose": {
         "exportAs": "brnToastClose",
         "inputs": [],
@@ -24581,6 +24588,74 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
         "models": [],
         "outputs": [],
         "selector": "[brnToastPortal]",
+      },
+      "BrnToastPositioner": {
+        "exportAs": "brnToastPositioner",
+        "inputs": [
+          {
+            "name": "toast",
+            "required": true,
+            "type": "BrnToastEntry<Data>",
+          },
+          {
+            "name": "anchor",
+            "required": false,
+            "type": "BrnAnchor | null | undefined",
+          },
+          {
+            "name": "side",
+            "required": false,
+            "type": "BrnSideSetting | undefined",
+          },
+          {
+            "name": "align",
+            "required": false,
+            "type": "BrnAlign | undefined",
+          },
+          {
+            "name": "sideOffset",
+            "required": false,
+            "type": "BrnOffset | undefined",
+          },
+          {
+            "name": "alignOffset",
+            "required": false,
+            "type": "BrnOffset | undefined",
+          },
+          {
+            "name": "collisionPadding",
+            "required": false,
+            "type": "number | undefined",
+          },
+          {
+            "name": "arrowPadding",
+            "required": false,
+            "type": "number | undefined",
+          },
+          {
+            "name": "sideCollision",
+            "required": false,
+            "type": "BrnSideCollision | undefined",
+          },
+          {
+            "name": "alignCollision",
+            "required": false,
+            "type": "BrnAlignCollision | undefined",
+          },
+          {
+            "name": "fallbackAxisSide",
+            "required": false,
+            "type": "BrnFallbackAxisSide | undefined",
+          },
+          {
+            "name": "disableAnchorTracking",
+            "required": false,
+            "type": "boolean | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnToastPositioner],brn-toast-positioner",
       },
       "BrnToastProvider": {
         "exportAs": "brnToastProvider",

@@ -1,12 +1,13 @@
 import { afterNextRender, computed, Directive, ElementRef, inject, input } from '@angular/core';
-import { type BrnActivationDirection, brnProgram, brnPx } from '@spartan-ng/brain/core';
+import { type BrnActivationDirection, brnProgram } from '@spartan-ng/brain/core';
 import { injectBrnToastProvider } from './brn-toast-provider';
 import {
 	BRN_TOAST_SWIPE_IGNORE_SELECTOR,
 	brnToastElementTransform,
 	brnToastNaturalHeight,
 } from './brn-toast-swipe-dom';
-import { brnToastCloseHidden, type BrnToastPlacement } from './model/brn-toast-derived';
+import { brnToastAnchored } from './model/brn-toast-anchoring';
+import { brnToastCloseHidden, brnToastPlacementOf, brnToastStackIndex } from './model/brn-toast-derived';
 import {
 	BRN_TOAST_NO_LABELS,
 	brnToastLabelled,
@@ -75,16 +76,7 @@ export class BrnToastRoot<Data = unknown> {
 	protected readonly _entry = computed(
 		() => this._provider.toasts().find((entry) => entry.id === this.toast().id) ?? this.toast(),
 	);
-	protected readonly _placement = computed<BrnToastPlacement>(
-		() =>
-			this._provider.placements().find((placement) => placement.id === this._entry().id) ?? {
-				id: this._entry().id,
-				domIndex: -1,
-				visibleIndex: -1,
-				offsetY: brnPx(0),
-				limited: false,
-			},
-	);
+	protected readonly _placement = computed(() => brnToastPlacementOf(this._provider.placements(), this._entry().id));
 	public readonly expanded = this._provider.expanded;
 	public readonly id = computed(() => this._entry().id);
 	public readonly closeHidden = computed(() => brnToastCloseHidden(this.expanded(), this._entry()));
@@ -95,6 +87,7 @@ export class BrnToastRoot<Data = unknown> {
 	public readonly type = computed(() => this._entry().content.type);
 	public readonly actionProps = computed(() => this._entry().content.actionProps);
 	public readonly directions = computed<readonly BrnActivationDirection[]>(() => {
+		if (brnToastAnchored(this._entry().content.positionerProps)) return [];
 		const directions = this.swipeDirection();
 		return typeof directions === 'string' ? [directions] : directions;
 	});
@@ -103,9 +96,7 @@ export class BrnToastRoot<Data = unknown> {
 	protected readonly _swipeDirection = computed(() => brnToastSwipeDirection(this._swipeState()));
 	protected readonly _swipeTransform = computed(() => brnToastSwipeTransform(this._swipeState()));
 	protected readonly _movement = computed(() => brnToastSwipeMovement(this._swipeState()));
-	protected readonly _index = computed(() =>
-		this._entry().phase === 'ending' ? this._placement().domIndex : this._placement().visibleIndex,
-	);
+	protected readonly _index = computed(() => brnToastStackIndex(this._entry(), this._placement()));
 
 	constructor() {
 		afterNextRender(() => {
