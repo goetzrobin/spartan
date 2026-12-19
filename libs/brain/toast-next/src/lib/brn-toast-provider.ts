@@ -27,8 +27,10 @@ import {
 	BRN_TOAST_FOCUS_NONE,
 	type BrnToastFocusEvent,
 	type BrnToastFocusState,
+	type BrnToastPressFocus,
 	brnToastFocusOrigin,
 	brnToastFocusUpdate,
+	brnToastPointerOrigin,
 } from './model/brn-toast-focus';
 import {
 	type BrnToastCommand,
@@ -76,6 +78,9 @@ export class BrnToastProvider<Data = unknown> implements OnInit {
 		viewportElement: () => this.viewportElement(),
 		activeElement: () => this._document.activeElement,
 		restoreFocus: () => this.restoreFocus(),
+		restorePointerOrigin: () => {
+			this._restorePointerOrigin();
+		},
 	});
 
 	private readonly _program = brnProgram<BrnToastState<Data>, BrnToastEvent<Data>, BrnToastCommand<Data>, null>({
@@ -149,6 +154,10 @@ export class BrnToastProvider<Data = unknown> implements OnInit {
 		this._focus.send({ type: 'entered-by-f6', origin });
 	}
 
+	public viewportPressed(focus: BrnToastPressFocus<HTMLElement>): void {
+		this._focus.send({ type: 'viewport-pressed', focus });
+	}
+
 	public rootElement(id: string): HTMLElement | null {
 		return this._document.querySelector<HTMLElement>(
 			`[data-brn-toast-owner="${CSS.escape(this.ownerId)}"][data-brn-toast-id="${CSS.escape(id)}"]`,
@@ -162,15 +171,26 @@ export class BrnToastProvider<Data = unknown> implements OnInit {
 	public restoreFocus(): boolean {
 		const origin = this.focusOrigin();
 		if (!origin?.isConnected) return false;
+		this._returnFocusTo(origin);
+		const restored = !(this.viewportElement()?.contains(this._document.activeElement) ?? false);
+		if (restored) this._focus.send({ type: 'focus-restored' });
+		return restored;
+	}
+
+	private _restorePointerOrigin(): void {
+		const origin = brnToastPointerOrigin(this._focus.state());
+		this._focus.send({ type: 'pointer-origin-taken' });
+		if (origin === null) this.restoreFocus();
+		else this._returnFocusTo(origin);
+	}
+
+	private _returnFocusTo(origin: HTMLElement): void {
 		const active = this._document.activeElement;
 		if (origin === this._document.body) {
 			if (active instanceof HTMLElement) active.blur();
 		} else {
 			origin.focus({ preventScroll: true });
 		}
-		const restored = !(this.viewportElement()?.contains(this._document.activeElement) ?? false);
-		if (restored) this._focus.send({ type: 'focus-restored' });
-		return restored;
 	}
 
 	private _apply(action: BrnToastManagerAction<Data>): void {

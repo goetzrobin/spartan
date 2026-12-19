@@ -1,6 +1,7 @@
 import { computed, Directive, ElementRef, inject } from '@angular/core';
 import { brnFocusStaysInside } from '@spartan-ng/brain/core';
 import { injectBrnToastProvider } from './brn-toast-provider';
+import type { BrnToastPressFocus } from './model/brn-toast-focus';
 
 @Directive({
 	selector: '[brnToastViewport],brn-toast-viewport',
@@ -62,8 +63,17 @@ export class BrnToastViewport {
 	}
 
 	protected _pointerPressed(event: PointerEvent): void {
+		this._provider.viewportPressed(this._pressFocus());
 		if (event.pointerType !== 'touch') return;
 		this._provider.send({ type: 'viewport-touch-started', at: this._provider.now() });
+	}
+
+	private _pressFocus(): BrnToastPressFocus<HTMLElement> {
+		const active = this._element.ownerDocument.activeElement;
+		if (this._element.contains(active)) {
+			return (active?.matches(':focus-visible') ?? false) ? { kind: 'inside-visible' } : { kind: 'inside-pointer' };
+		}
+		return active instanceof HTMLElement ? { kind: 'outside', origin: active } : { kind: 'nowhere' };
 	}
 
 	protected _documentPointerReleased(event: PointerEvent): void {

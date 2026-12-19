@@ -15,6 +15,7 @@ export interface BrnToastRunnerHost<Data> {
 	viewportElement(): HTMLElement | null;
 	activeElement(): Element | null;
 	restoreFocus(): boolean;
+	restorePointerOrigin(): void;
 }
 
 function focusVisible(element: Element | null): boolean {
@@ -114,7 +115,12 @@ export class BrnToastRunner<Data> {
 	private _manageFocus(closed: string | null, candidates: readonly string[]): void {
 		const viewport = this._host.viewportElement();
 		const active = this._host.activeElement();
-		if (viewport === null || !viewport.contains(active) || !focusVisible(active)) return;
+		if (!(viewport?.contains(active) ?? false)) return;
+		if (!focusVisible(active)) {
+			const closing = closed === null ? viewport : this._host.rootElement(closed);
+			if (closing?.contains(active) ?? false) this._host.restorePointerOrigin();
+			return;
+		}
 		const next =
 			closed === null ? null : candidates.map((id) => this._host.rootElement(id)).find((element) => element !== null);
 		if (next === null || next === undefined) this._host.restoreFocus();

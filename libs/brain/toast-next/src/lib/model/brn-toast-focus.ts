@@ -1,34 +1,86 @@
-export type BrnToastFocusState<Origin> =
+export type BrnToastF6Origin<Origin> =
 	{ readonly kind: 'none' } | { readonly kind: 'visiting'; readonly origin: Origin };
 
+export type BrnToastPointerOrigin<Origin> =
+	{ readonly kind: 'none' } | { readonly kind: 'pressed'; readonly origin: Origin };
+
+export interface BrnToastFocusState<Origin> {
+	readonly f6: BrnToastF6Origin<Origin>;
+	readonly pointer: BrnToastPointerOrigin<Origin>;
+}
+
+export type BrnToastPressFocus<Origin> =
+	| { readonly kind: 'outside'; readonly origin: Origin }
+	| { readonly kind: 'nowhere' }
+	| { readonly kind: 'inside-visible' }
+	| { readonly kind: 'inside-pointer' };
+
 export type BrnToastFocusEvent<Origin> =
-	{ readonly type: 'entered-by-f6'; readonly origin: Origin } | { readonly type: 'focus-restored' };
+	| { readonly type: 'entered-by-f6'; readonly origin: Origin }
+	| { readonly type: 'focus-restored' }
+	| { readonly type: 'viewport-pressed'; readonly focus: BrnToastPressFocus<Origin> }
+	| { readonly type: 'pointer-origin-taken' };
 
 export type BrnToastFocusOutsideEvent = never;
 
-export const BRN_TOAST_FOCUS_NONE: BrnToastFocusState<never> = { kind: 'none' };
+export const BRN_TOAST_FOCUS_NONE: BrnToastFocusState<never> = { f6: { kind: 'none' }, pointer: { kind: 'none' } };
+
+function pressed<Origin>(
+	pointer: BrnToastPointerOrigin<Origin>,
+	focus: BrnToastPressFocus<Origin>,
+): BrnToastPointerOrigin<Origin> {
+	switch (focus.kind) {
+		case 'outside': {
+			return { kind: 'pressed', origin: focus.origin };
+		}
+		case 'nowhere':
+		case 'inside-visible': {
+			return { kind: 'none' };
+		}
+		case 'inside-pointer': {
+			return pointer;
+		}
+	}
+}
 
 export function brnToastFocusUpdate<Origin>(
-	_state: BrnToastFocusState<Origin>,
+	state: BrnToastFocusState<Origin>,
 	event: BrnToastFocusEvent<Origin>,
 ): BrnToastFocusState<Origin> {
 	switch (event.type) {
 		case 'entered-by-f6': {
-			return { kind: 'visiting', origin: event.origin };
+			return { ...state, f6: { kind: 'visiting', origin: event.origin } };
 		}
 		case 'focus-restored': {
-			return BRN_TOAST_FOCUS_NONE;
+			return { ...state, f6: { kind: 'none' } };
+		}
+		case 'viewport-pressed': {
+			return { ...state, pointer: pressed(state.pointer, event.focus) };
+		}
+		case 'pointer-origin-taken': {
+			return { ...state, pointer: { kind: 'none' } };
 		}
 	}
 }
 
 export function brnToastFocusOrigin<Origin>(state: BrnToastFocusState<Origin>): Origin | null {
-	switch (state.kind) {
+	switch (state.f6.kind) {
 		case 'none': {
 			return null;
 		}
 		case 'visiting': {
-			return state.origin;
+			return state.f6.origin;
+		}
+	}
+}
+
+export function brnToastPointerOrigin<Origin>(state: BrnToastFocusState<Origin>): Origin | null {
+	switch (state.pointer.kind) {
+		case 'none': {
+			return null;
+		}
+		case 'pressed': {
+			return state.pointer.origin;
 		}
 	}
 }
