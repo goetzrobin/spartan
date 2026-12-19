@@ -195,18 +195,17 @@ export const TEST_EXPLORER_MANIFEST: ExplorerManifest = {
 			],
 		},
 		{
-			id: 'carousel',
+			id: 'carousel-next',
 			title: 'Carousel',
-			source: 'apps/ui-stories/stories/carousel.stories.ts',
-			group: 'other',
+			source: 'apps/ui-stories/stories/carousel-next.stories.ts',
+			group: 'next',
 			docs: '/components/carousel',
 			parity: 'carousel',
 			stories: [
 				{ id: 'default', name: 'Default', args: [] },
-				{ id: 'sizes', name: 'Sizes', args: [] },
-				{ id: 'spacing', name: 'Spacing', args: [] },
 				{ id: 'orientation', name: 'Orientation', args: [] },
-				{ id: 'plugins', name: 'Plugins', args: [] },
+				{ id: 'loop', name: 'Loop', args: [] },
+				{ id: 'rtl', name: 'Rtl', args: [] },
 			],
 		},
 		{
@@ -1113,6 +1112,21 @@ export const TEST_EXPLORER_MANIFEST: ExplorerManifest = {
 			stories: [
 				{ id: 'default', name: 'Default', args: [] },
 				{ id: 'range-multiple-months', name: 'Range Multiple Months', args: [] },
+			],
+		},
+		{
+			id: 'carousel',
+			title: 'Carousel 1.x',
+			source: 'apps/ui-stories/stories/carousel.stories.ts',
+			group: 'legacy',
+			docs: '/components/carousel',
+			parity: 'carousel',
+			stories: [
+				{ id: 'default', name: 'Default', args: [] },
+				{ id: 'sizes', name: 'Sizes', args: [] },
+				{ id: 'spacing', name: 'Spacing', args: [] },
+				{ id: 'orientation', name: 'Orientation', args: [] },
+				{ id: 'plugins', name: 'Plugins', args: [] },
 			],
 		},
 		{

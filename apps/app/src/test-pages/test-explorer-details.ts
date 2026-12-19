@@ -284,6 +284,39 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 		},
 		args: [],
 	},
+	'carousel-next/default': {
+		description: 'Five square cards, one at a time, with the previous and next buttons beside them.',
+		notes: {
+			try: 'Click next and previous, drag the cards sideways with the pointer, then focus a button and press ArrowRight and ArrowLeft.',
+			expect:
+				'Each click, drag or arrow key moves one card. Previous is disabled on the first card and next on the last.',
+		},
+		args: [],
+	},
+	'carousel-next/loop': {
+		description: "A looping carousel (Embla's loop option) with the slide count under it.",
+		notes: {
+			try: 'Click previous on the first card, then next on the last.',
+			expect: 'Both buttons stay enabled; the carousel wraps around. The count below reads the current card.',
+		},
+		args: [],
+	},
+	'carousel-next/orientation': {
+		description: 'The same cards stacked on the y axis, the buttons above and below.',
+		notes: {
+			try: 'Click the buttons above and below, and drag the cards up and down.',
+			expect: 'The cards move vertically, one per click or drag. The buttons are disabled at the two ends.',
+		},
+		args: [],
+	},
+	'carousel-next/rtl': {
+		description: 'Right to left: Embla follows the dir attribute around the carousel.',
+		notes: {
+			try: 'Click next and drag the cards.',
+			expect: 'Card 2 comes in from the left, as text flows right to left.',
+		},
+		args: [],
+	},
 	'checkbox-next/controlled': {
 		description: null,
 		notes: {

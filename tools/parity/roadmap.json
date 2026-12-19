@@ -157,11 +157,11 @@
 	},
 	{
 		"primitive": "Carousel",
-		"state": "existing tests only",
+		"state": "rewritten (carousel-next), unmerged",
 		"inventory": "carousel",
 		"thirdParty": "embla-carousel",
 		"notApplicable": ["Base UI", "ng-primitives"],
-		"notes": "Our own traces only; embla-carousel is not inventoried."
+		"notes": "Helm only, by the owner's decision: carousel-next is a styled wrapper around embla-carousel with shadcn's parts and classes, and no brain library; the 1.x carousel is untouched. Our own traces only; embla-carousel is not inventoried."
 	},
 	{
 		"primitive": "Checkbox",

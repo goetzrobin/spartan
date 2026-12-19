@@ -53,6 +53,7 @@ export default defineConfig(({ mode }) => {
 				'@angular/cdk/observers',
 				'@angular/cdk/listbox',
 				'@angular/cdk/collections',
+				'embla-carousel',
 				'embla-carousel-autoplay',
 				'embla-carousel-angular',
 				'@angular/cdk/clipboard',
