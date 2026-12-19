@@ -7,12 +7,21 @@ import { brnChangeDetectionModes } from './brn-popover-test-modes';
 class TestOwnsPlacement {
 	public readonly owns = signal(true);
 	public readonly passes = signal(0);
+	public readonly givesBack = signal(false);
+	public readonly afterGivingBack: string[] = [];
 
 	constructor() {
-		inject(BrnPopover).behavior.use({
+		const popover = inject(BrnPopover);
+		popover.behavior.use({
 			ownsPlacement: () => this.owns(),
 			positioned: () => {
 				this.passes.update((count) => count + 1);
+				if (!this.givesBack()) return;
+				this.owns.set(false);
+				queueMicrotask(() => {
+					const placed = popover.parts.positioner();
+					this.afterGivingBack.push(placed?.style.transform ?? '', placed?.getAttribute('data-side') ?? '');
+				});
 			},
 		});
 	}
@@ -70,6 +79,20 @@ describe.each(brnChangeDetectionModes)('BrnPopover placement owned by a behavior
 		expect(positioner().getAttribute('data-side')).toBe('none');
 		expect(get('popup').getAttribute('data-side')).toBe('none');
 		expect(get('popup').textContent).not.toContain('Passes 0');
+		fixture.destroy();
+	});
+
+	it('places the positioner in the same pass in which the behavior gives the placement back', async () => {
+		const fixture = TestBed.createComponent(OwnedPlacementHost);
+		const owner = fixture.debugElement.query((node) => node.providerTokens.includes(TestOwnsPlacement));
+		const behavior = owner.injector.get(TestOwnsPlacement);
+		behavior.givesBack.set(true);
+		await settle(fixture);
+		get('trigger').click();
+		await settle(fixture);
+
+		expect(behavior.afterGivingBack[0]).toContain('translate(');
+		expect(behavior.afterGivingBack[1]).toBe('bottom');
 		fixture.destroy();
 	});
 
