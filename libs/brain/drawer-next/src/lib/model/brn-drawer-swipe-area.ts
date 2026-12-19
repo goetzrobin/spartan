@@ -13,6 +13,8 @@ import type { BrnDrawerPointerSample, BrnDrawerSwipeDirection, BrnDrawerSwipeSou
 import { brnDrawerSameSource } from './brn-drawer-step-helpers';
 import {
 	type BrnDrawerSwipeAreaScroll,
+	type BrnDrawerSwipeAreaScrollEdgeReading,
+	type BrnDrawerSwipeAreaScrollerReading,
 	brnDrawerSwipeAreaScrollAfterMove,
 	brnDrawerSwipeAreaStartScroll,
 } from './brn-drawer-swipe-area-scroll';
@@ -53,13 +55,13 @@ export type BrnDrawerSwipeAreaEvent =
 			readonly input: BrnPressInput;
 			readonly direction: BrnDrawerSwipeDirection;
 			readonly pointer: BrnDrawerPointerSample;
-			readonly scroller: boolean;
+			readonly scroller: BrnDrawerSwipeAreaScrollerReading;
 	  }
 	| {
 			readonly type: 'area-moved';
 			readonly source: BrnDrawerSwipeSource;
 			readonly pointer: BrnDrawerPointerSample;
-			readonly atScrollEdge: boolean;
+			readonly scrollEdge: BrnDrawerSwipeAreaScrollEdgeReading;
 	  }
 	| {
 			readonly type: 'area-released';
@@ -118,9 +120,7 @@ function offsetOf(origin: BrnDrawerPoint, pointer: BrnDrawerPointerSample): BrnD
 }
 
 function locked(axis: BrnDrawerSwipeAreaAxis, direction: BrnDrawerSwipeDirection, offset: BrnDrawerPoint) {
-	if (axis !== 'unlocked') {
-		return axis;
-	}
+	if (axis !== 'unlocked') return axis;
 	switch (brnDrawerAttribute(direction, offset.x, offset.y)) {
 		case 'drawer-axis': {
 			return 'open-axis';
@@ -174,7 +174,7 @@ function move(
 		crossAxis: axis === 'cross-axis',
 		previous: state.offset,
 		offset,
-		atScrollEdge: event.atScrollEdge,
+		scrollEdge: event.scrollEdge,
 	});
 	if (scroll === 'scroller-in-control') {
 		return { state: { ...state, offset, axis }, commands: [] };

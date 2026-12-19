@@ -64,7 +64,7 @@ describe('BrnDrawer touch arbitration', () => {
 		expect([...started.commands, ...moved.commands, ...ended.commands]).toEqual([
 			{ type: 'press-swipe', source: finger, pointer: sample(100) },
 			{ type: 'drive-swipe', source: finger, pointer: sample(130) },
-			{ type: 'release-swipe', source: finger, pointer: sample(140) },
+			{ type: 'release-swipe', cause: 'tracked-touch-ended', source: finger, pointer: sample(140) },
 		]);
 	});
 
@@ -110,6 +110,7 @@ describe('BrnDrawer touch arbitration', () => {
 			[
 				{
 					type: 'release-swipe',
+					cause: 'other-touch-ended',
 					source: finger,
 					pointer: { clientX: brnPx(100), clientY: brnPx(130), time: brnMs(150) },
 				},
