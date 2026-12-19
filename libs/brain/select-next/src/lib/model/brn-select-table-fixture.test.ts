@@ -329,6 +329,7 @@ export const columns = {
 	'popup-hidden': sent({ type: 'popup-hidden' }),
 	'selection-guard-elapsed': sent({ type: 'selection-guard-elapsed' }),
 	'trigger-focused': sent({ type: 'trigger-focused' }),
+	'window-resized': sent({ type: 'window-resized' }),
 	'focus-left': sent({ type: 'focus-left' }),
 	opening: sent({ type: 'opening', highlight: 'last' }),
 	'opening/none': sent({ type: 'opening', highlight: 'none' }),
@@ -448,6 +449,7 @@ export const columnsByType = {
 	'popup-hidden': ['popup-hidden'],
 	'selection-guard-elapsed': ['selection-guard-elapsed'],
 	'trigger-focused': ['trigger-focused', 'trigger-focused/on-open'],
+	'window-resized': ['window-resized'],
 	'focus-left': ['focus-left'],
 	opening: ['opening', 'opening/none'],
 	'key-pressed': [

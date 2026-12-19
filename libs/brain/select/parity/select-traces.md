@@ -321,8 +321,8 @@ Added upstream in v1.10.0.
 1. `sel-106` **calls onClick once for a click made after the opening delay** (browser; covered)
 2. `sel-107` **should not select an item on quick mouseup when showing a placeholder (no null item)** (browser; covered)
    No drag-to-select: a press that starts on the trigger and ends on an item does not select it; the select opens and selects on `click`.
-3. `sel-108` **should not select an unselected item within the selected delay when aligned with the trigger** (browser; missing feature)
-   No `alignItemWithTrigger`: the CDK overlay always places the content below or above the trigger.
+3. `sel-108` **should not select an unselected item within the selected delay when aligned with the trigger** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-quick-selection-aligned.spec.ts`: "should not select an unselected item within the selected delay when aligned with the trigger".
 4. `sel-109` **should call onClick when selecting via drag-to-select (mousedown on trigger, mouseup on item)** (browser; missing feature)
    No drag-to-select: a press that starts on the trigger and ends on an item does not select it; the select opens and selects on `click`.
 5. `sel-110` **does not fire click handlers on a disabled item during drag-to-select** (browser; missing feature)
@@ -430,8 +430,8 @@ Added upstream in v1.10.0.
     `libs/brain/select-next/src/lib/brn-select-align-scroll.spec.ts`: "ignores scroll events bubbling to the popup while a Select.List owns scrolling".
 14. `sel-155` **grows the popup when it is itself the scroll container** (browser; covered)
     `libs/brain/select-next/src/lib/brn-select-align-scroll.spec.ts`: "grows the popup when it is itself the scroll container".
-15. `sel-156` **closes the aligned popup when the window is resized** (browser; missing feature)
-    No `alignItemWithTrigger`: the CDK overlay always places the content below or above the trigger.
+15. `sel-156` **closes the aligned popup when the window is resized** (browser; covered)
+    `libs/brain/select-next/src/lib/brn-select-align-close.spec.ts`: "closes the aligned popup when the window is resized". The close reason is `window-resize`.
 
 16. `sel-157` **passes the keyboard close type of an item press to a finalFocus function** (browser; missing feature)
     No `finalFocus` input.
@@ -993,10 +993,10 @@ A describe block added upstream in v1.10.0.
 
 1. `sel-369` **throws a descriptive error when rendered outside <Select.Root>** (browser; missing feature)
    No descriptive error: a part used outside its parent fails with Angular's own injector error, or renders without one.
-2. `sel-370` **closes an aligned popup when focus lands on the trigger so it is not obscured** (browser; missing feature)
-   No `alignItemWithTrigger`: the CDK overlay always places the content below or above the trigger.
-3. `sel-371` **keeps a non-aligned popup open when focus lands on the trigger** (browser; missing feature)
-   No `alignItemWithTrigger`: the CDK overlay always places the content below or above the trigger.
+2. `sel-370` **closes an aligned popup when focus lands on the trigger so it is not obscured** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-align-close.spec.ts`: "closes an aligned popup when focus lands on the trigger so it is not obscured". The close reason is `none`. The focus the opening press gives the trigger arrives while the popup is still entering and does not close it; Base UI gets the same from its not yet rendered `open`.
+3. `sel-371` **keeps a non-aligned popup open when focus lands on the trigger** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-align-close.spec.ts`: "keeps a non-aligned popup open when focus lands on the trigger".
 
 ### releasing the opening press
 

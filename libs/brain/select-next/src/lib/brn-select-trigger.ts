@@ -51,7 +51,7 @@ import type { BrnSelectOpening } from './model/brn-select-popup';
 		'(mousedown)': 'onMouseDown($event)',
 		'(click)': 'onClick($event)',
 		'(keydown)': 'onKeyDown($event)',
-		'(focus)': 'onFocus()',
+		'(focus)': 'onFocus($event)',
 		'(blur)': 'onBlur($event)',
 	},
 })
@@ -126,8 +126,9 @@ export class BrnSelectTrigger implements OnInit, OnDestroy {
 		if (result.request === 'open') this._press('keyboard', 'list-navigation', event, { kind: 'set-by-key' });
 	}
 
-	protected onFocus(): void {
-		this._select.send({ type: 'trigger-focused' });
+	protected onFocus(event: FocusEvent): void {
+		const result = this._select.send({ type: 'trigger-focused' });
+		if (result.request === 'close') this._popover.send({ type: 'covered-trigger-focus' }, event);
 	}
 
 	protected onBlur(event: FocusEvent): void {

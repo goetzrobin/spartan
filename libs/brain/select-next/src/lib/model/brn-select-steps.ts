@@ -8,6 +8,7 @@ import {
 	brnSelectEchoedKey,
 } from './brn-select-activation';
 import { brnSelectAligning } from './brn-select-alignment-steps';
+import { brnSelectClosesOnWindowResize } from './brn-select-derived';
 import { brnSelectItemFocused, brnSelectItemHovered, brnSelectItemsLeft } from './brn-select-highlight';
 import {
 	brnSelectIndicatorAdded,
@@ -180,6 +181,10 @@ function live<Key, Value, List, Cause>(
 		}
 		case 'trigger-focused': {
 			return brnSelectTriggerFocused(state, context);
+		}
+		case 'window-resized': {
+			if (!brnSelectClosesOnWindowResize(state)) return brnSelectIgnored(state);
+			return brnSelectStepped(state, [], false, 'close');
 		}
 		case 'focus-left': {
 			return focusLeft(state);

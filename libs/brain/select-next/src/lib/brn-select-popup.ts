@@ -31,6 +31,7 @@ import { BrnSelectStore } from './brn-select-store';
 		'(keydown)': 'onKeyDown($event)',
 		'(keyup)': 'onKeyUp($event)',
 		'(scroll)': 'onScroll()',
+		'(window:resize)': 'onWindowResize($event)',
 		'(focusout)': 'onFocusOut($event)',
 	},
 })
@@ -67,6 +68,11 @@ export class BrnSelectPopup implements OnDestroy {
 
 	protected onKeyUp(event: KeyboardEvent): void {
 		this._select.send({ type: 'key-released', key: event.key });
+	}
+
+	protected onWindowResize(event: UIEvent): void {
+		const result = this._select.send({ type: 'window-resized' });
+		if (result.request === 'close') this._popover.send({ type: 'window-resize' }, event);
 	}
 
 	protected onScroll(): void {

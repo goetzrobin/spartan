@@ -177,6 +177,7 @@ export type BrnSelectEvent<Key, Value, List, Cause> =
 	| { readonly type: 'popup-hidden' }
 	| { readonly type: 'selection-guard-elapsed' }
 	| { readonly type: 'trigger-focused' }
+	| { readonly type: 'window-resized' }
 	| { readonly type: 'focus-left' }
 	| { readonly type: 'key-pressed'; readonly press: BrnSelectKeyPress<Key>; readonly cause: Cause }
 	| { readonly type: 'key-released'; readonly key: string }

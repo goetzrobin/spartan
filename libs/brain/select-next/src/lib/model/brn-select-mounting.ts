@@ -1,4 +1,4 @@
-import { brnSelectKeepsItemsMounted } from './brn-select-derived';
+import { brnSelectClosesOnTriggerFocus, brnSelectKeepsItemsMounted } from './brn-select-derived';
 import {
 	type BrnSelectClosed,
 	type BrnSelectCommand,
@@ -81,6 +81,7 @@ export function brnSelectTriggerFocused<Key, Value, List, Cause>(
 	state: Live<Key, Value, List>,
 	context: BrnSelectContext<Value>,
 ): BrnSelectStep<Key, Value, List, Cause> {
+	if (brnSelectClosesOnTriggerFocus(state)) return brnSelectStepped(state, [], false, 'close');
 	if (state.kind !== 'closed' || state.items.kind !== 'unwanted') return brnSelectStepped(state);
 	const wanted: Closed<Key, Value, List> = { ...state, items: { kind: 'wanted' } };
 	return brnSelectStepped(wanted, keepChanged<Key, Value, List, Cause>(state, wanted, context));

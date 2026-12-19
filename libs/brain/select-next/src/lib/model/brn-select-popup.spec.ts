@@ -106,6 +106,17 @@ describe('select/popup/SelectPopup.tsx', () => {
 		expect(brnSelectClosesOnWindowResize(closed)).toBe(false);
 	});
 
+	it('handleResize: asks to close on a window resize only while the item is aligned', () => {
+		const resized: Event = { type: 'window-resized' };
+		expect(describeResult(step(open, resized).result)).toBe('closes');
+		expect(step(open, resized).commands).toEqual([]);
+		expect(describeResult(step(refusedOpen, resized).result)).toBe('ignored');
+		expect(describeResult(step(openedWith({ alignItemWithTrigger: false }), resized).result)).toBe('ignored');
+		expect(describeResult(step(openedWith({ openInput: 'touch' }), resized).result)).toBe('ignored');
+		expect(describeResult(step(after(open, [{ type: 'popup-closed' }]), resized).result)).toBe('ignored');
+		expect(describeResult(step(closed, resized).result)).toBe('ignored');
+	});
+
 	it('highlights the first item once aligned when nothing is selected or highlighted', () => {
 		const result = step(measuring(opened(single(null))), sized);
 		expect(describeCommands(result.commands)).toBe(`${PLACED}, lit a@0 none, focus a`);
@@ -126,6 +137,16 @@ describe('select/trigger/SelectTrigger.tsx onFocus', () => {
 		expect(brnSelectClosesOnTriggerFocus(open)).toBe(true);
 		expect(brnSelectClosesOnTriggerFocus(openedWith({ openInput: 'touch' }))).toBe(false);
 		expect(brnSelectClosesOnTriggerFocus(closed)).toBe(false);
+	});
+
+	it('asks to close when focus lands on the trigger that the popup covers', () => {
+		const focused: Event = { type: 'trigger-focused' };
+		expect(describeResult(step(open, focused).result)).toBe('closes');
+		expect(describeResult(step(refusedOpen, focused).result)).toBe('-');
+		expect(describeResult(step(openedWith({ alignItemWithTrigger: false }), focused).result)).toBe('-');
+		expect(describeResult(step(openedWith({ openInput: 'touch' }), focused).result)).toBe('-');
+		expect(describeResult(step(after(open, [{ type: 'popup-closed' }]), focused).result)).toBe('-');
+		expect(describeResult(step(closed, focused).result)).toBe('-');
 	});
 
 	it('the model itself commands no close on trigger focus', () => {
