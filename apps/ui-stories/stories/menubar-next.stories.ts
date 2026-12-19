@@ -150,3 +150,38 @@ export const RightToLeft: Story<BrnMenubar> = {
     `,
 	}),
 };
+
+/** With a cooldown, a trigger hovered just after its sibling's menu closed opens its menu at once. */
+export const Cooldown: Story<BrnMenubar> = {
+	notes: {
+		try: 'Open File, press Escape, then hover Edit within a third of a second. Then close it, wait, and hover View.',
+		expect:
+			'Inside the 300 ms window Edit opens on hover alone, without its animation. After the window has passed, hovering View opens nothing until it is pressed.',
+	},
+	render: () => ({
+		template: `
+    <div class='flex justify-center py-40'>
+      <hlm-menubar id='bar'>
+        <ng-container hlmMenubarMenu>
+          <button id='file' hlmMenubarTrigger cooldown='300'>File</button>
+          <hlm-menubar-content id='file-menu' class='w-48' *hlmMenubarPortal>
+            <button id='new-tab' hlmMenubarItem>New tab</button>
+          </hlm-menubar-content>
+        </ng-container>
+        <ng-container hlmMenubarMenu>
+          <button id='edit' hlmMenubarTrigger cooldown='300'>Edit</button>
+          <hlm-menubar-content id='edit-menu' class='w-48' *hlmMenubarPortal>
+            <button id='undo' hlmMenubarItem>Undo</button>
+          </hlm-menubar-content>
+        </ng-container>
+        <ng-container hlmMenubarMenu>
+          <button id='view' hlmMenubarTrigger cooldown='300'>View</button>
+          <hlm-menubar-content id='view-menu' class='w-48' *hlmMenubarPortal>
+            <button id='full-urls' hlmMenubarItem>Full URLs</button>
+          </hlm-menubar-content>
+        </ng-container>
+      </hlm-menubar>
+    </div>
+    `,
+	}),
+};
