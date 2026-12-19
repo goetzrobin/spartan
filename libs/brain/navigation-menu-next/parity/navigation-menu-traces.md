@@ -2,7 +2,7 @@
 
 Sources, each test listed once:
 
-- Base UI `packages/react/src/navigation-menu`, commit c89b313. Ids `nav-<n>`.
+- Base UI `packages/react/src/navigation-menu`, commit 37df60d (v1.10.0). Ids `nav-<n>`.
 - Base UI source, commit c89b313: behaviour of `NavigationMenuContent`, `NavigationMenuPositioner` and `useTransitionStatus` that no Base UI test asserts. Ids `navsrc-<n>`, in their own part after the tests.
 - ng-primitives `packages/ng-primitives/navigation-menu`, commit 9c4c57d. Ids `ngnav-<n>`.
 - 1.x tests of the navigation menu, commit 2e76e127. Ids `old-nav-<n>`.
@@ -59,6 +59,8 @@ Where we differ from both on purpose:
    brain: "keeps one popup and renders the content of the open item inside it when the trigger changes".
 6. `nav-7` **keeps content mounted inside the popup when closed if the portal is kept mounted** (browser; covered)
    features: "keeps kept content hidden inside the popup after it closes when the popup is kept mounted".
+7. `nav-144` **does not move focus to the next trigger with arrow keys pressed inside the content** (browser; gap)
+   New upstream in v1.10.0. With a single link in the content, ArrowRight on that link leaves focus on it and does not reach the list's triggers. No test of the rewrite presses an arrow key on the only link of a content.
 
 ## NavigationMenuIcon.test.tsx
 
@@ -95,6 +97,17 @@ Where we differ from both on purpose:
 
 3. `nav-16` **navigates from the focused trigger after an earlier item is removed** (browser; covered)
    parity: "moves from the focused trigger after an earlier item is removed".
+
+## NavigationMenuPopup.test.tsx
+
+### size transitions
+
+1. `nav-145` **transitions from the previous panel size when switching items by hover** (browser; gap)
+   New upstream in v1.10.0. After a hover switch from a wide to a narrow item, the first `--popup-width` written is the wide size, then `auto`. size: "does not apply the size of a previously hovered trigger after a later switch" asserts the new size and the release to `auto`, not that the first write is the previous size.
+2. `nav-146` **transitions from the previous panel size when the controlled value switches** (browser; gap)
+   New upstream in v1.10.0. The same as `nav-145`, with the switch made by the controlled value. No test of the rewrite reads the first width written after a value switch.
+3. `nav-147` **does not start from the closed panel size when reopening a kept-mounted popup** (browser; gap)
+   New upstream in v1.10.0. Closing a kept-mounted popup by value and opening another item by value never writes the size of the item open before the close. size: "keeps the last size of a kept-mounted popup after it closes instead of collapsing to zero" covers the close, not the reopen.
 
 ## NavigationMenuPositioner.test.tsx
 
