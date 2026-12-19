@@ -137,6 +137,7 @@
 			"@spartan-ng/helm/calendar": ["libs/helm/calendar/src/index.ts"],
 			"@spartan-ng/helm/card": ["libs/helm/card/src/index.ts"],
 			"@spartan-ng/helm/carousel": ["libs/helm/carousel/src/index.ts"],
+			"@spartan-ng/helm/carousel-next": ["libs/helm/carousel-next/src/index.ts"],
 			"@spartan-ng/helm/chart": ["libs/helm/chart/src/index.ts"],
 			"@spartan-ng/helm/checkbox": ["libs/helm/checkbox/src/index.ts"],
 			"@spartan-ng/helm/checkbox-next": ["libs/helm/checkbox-next/src/index.ts"],
