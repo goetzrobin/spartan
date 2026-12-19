@@ -685,7 +685,7 @@ Called from PopoverRoot.test.tsx since v1.10.0 (#6488 moved these tests out of `
    New for the popover in v1.10.0.
 5. `dismiss-conformance-11` **$name on a press on $on of a scrolling outside element** (browser; gap)
    New for the popover in v1.10.0.
-6. `dismiss-conformance-12` **closes on a press on $name when rendered in a shadow root** (browser; gap)
+6. `dismiss-conformance-12` **closes on a press on $name when rendered in a shadow root** (browser; covered)
    New for the popover in v1.10.0.
 7. `dismiss-conformance-13` **registers its document touch listeners as passive** (browser; gap)
    New for the popover in v1.10.0.
@@ -713,7 +713,7 @@ Called from PopoverRoot.test.tsx since v1.10.0 (#6488 moved these tests out of `
    New for the popover in v1.10.0.
 5. `dismiss-conformance-22` **closes on an outside click after a right-click inside the popup** (browser; covered)
    New for the popover in v1.10.0.
-6. `dismiss-conformance-23` **stays open on the rest of the press that opened it** (browser; gap)
+6. `dismiss-conformance-23` **stays open on the rest of the press that opened it** (browser; covered)
    New for the popover in v1.10.0.
 7. `dismiss-conformance-24` **closes on $name outside click without a press** (browser; covered)
    New for the popover in v1.10.0.
@@ -735,7 +735,7 @@ Called from PopoverRoot.test.tsx since v1.10.0 (#6488 moved these tests out of `
    New for the popover in v1.10.0.
 3. `dismiss-conformance-30` **$name when an outside touch that moved $distance px ends** (browser; gap)
    New for the popover in v1.10.0.
-4. `dismiss-conformance-31` **ignores a touch that began before the popup reopened and moves $distance px** (browser; gap)
+4. `dismiss-conformance-31` **ignores a touch that began before the popup reopened and moves $distance px** (browser; covered)
    New for the popover in v1.10.0.
 5. `dismiss-conformance-32` **closes on the mouse event that follows an outside tap, not on its pointerdown** (browser; gap)
    New for the popover in v1.10.0.
@@ -835,15 +835,15 @@ Called from PopoverPortal.test.tsx since v1.10.0 (#6488), without `exhaustive`.
 
 ### prop: container
 
-1. `portal-conformance-1` **renders the popup inside an element** (browser; gap)
+1. `portal-conformance-1` **renders the popup inside an element** (browser; covered)
    New for the popover in v1.10.0.
-2. `portal-conformance-2` **renders the popup inside the element of a ref** (browser; gap)
+2. `portal-conformance-2` **renders the popup inside the element of a ref** (browser; covered)
    New for the popover in v1.10.0.
-3. `portal-conformance-3` **renders the popup inside a container that is set after the first render** (browser; gap)
+3. `portal-conformance-3` **renders the popup inside a container that is set after the first render** (browser; covered)
    New for the popover in v1.10.0.
-4. `portal-conformance-4` **moves the popup when the container changes** (browser; gap)
+4. `portal-conformance-4` **moves the popup when the container changes** (browser; covered)
    New for the popover in v1.10.0.
-5. `portal-conformance-5` **mounts only inside the ref of $name attached in the same commit (strict: $strict)** (browser; gap)
+5. `portal-conformance-5` **mounts only inside the ref of $name attached in the same commit (strict: $strict)** (browser; covered)
    New for the popover in v1.10.0.
 
 ### event propagation
@@ -852,7 +852,7 @@ Called from PopoverPortal.test.tsx since v1.10.0 (#6488), without `exhaustive`.
    New for the popover in v1.10.0.
 2. `portal-conformance-7` **dispatches a bubbling event from the popup to React ancestors once** (browser; gap)
    New for the popover in v1.10.0.
-3. `portal-conformance-8` **dispatches a bubbling event from the popup to the portal element once** (browser; gap)
+3. `portal-conformance-8` **dispatches a bubbling event from the popup to the portal element once** (browser; covered)
    New for the popover in v1.10.0.
 
 # ng-primitives popover tests
