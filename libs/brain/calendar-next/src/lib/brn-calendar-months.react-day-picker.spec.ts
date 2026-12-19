@@ -195,6 +195,43 @@ describe('the month select options (react-day-picker getMonthOptions)', () => {
 				everyMonth.map(({ value }) => new Date(2022, value, 1)),
 			);
 		});
+
+		const flagged = (shown: Date, limits: Partial<BrnCalendarContext<Date>>): boolean[] =>
+			brnCalendarMonthOptions(context(limits), shown).map((option) => option.disabled);
+		const disabledExcept = (first: number, last: number): boolean[] =>
+			everyMonth.map(({ value }) => value < first || value > last);
+
+		it('when less than 12 months between start and end month [rdp-142]', () => {
+			expect(flagged(new Date(2024, 9), { min: new Date(2024, 9), max: new Date(2025, 5) })).toEqual(
+				disabledExcept(9, 11),
+			);
+		});
+
+		it('return undefined when navStart is undefined [rdp-143]', () => {
+			expect(flagged(displayMonth, { max: new Date(2022, 6, 31) })).toEqual(disabledExcept(0, 6));
+		});
+
+		it('return undefined when navEnd is undefined [rdp-144]', () => {
+			expect(flagged(new Date(2022, 6, 1), { min: new Date(2022, 3, 1) })).toEqual(disabledExcept(3, 11));
+		});
+
+		it('when navStart is after displayMonth [rdp-145]', () => {
+			expect(flagged(displayMonth, { min: new Date(2022, 2, 1), max: new Date(2022, 11, 31) })).toEqual(
+				disabledExcept(2, 11),
+			);
+		});
+
+		it('when navEnd is before displayMonth [rdp-146]', () => {
+			expect(flagged(new Date(2022, 6, 1), { min: new Date(2022, 0, 1), max: new Date(2022, 5, 30) })).toEqual(
+				disabledExcept(0, 5),
+			);
+		});
+
+		it('when navStart and navEnd are within the same year [rdp-147]', () => {
+			expect(flagged(displayMonth, { min: new Date(2022, 2, 1), max: new Date(2022, 8, 30) })).toEqual(
+				disabledExcept(2, 8),
+			);
+		});
 	});
 });
 

@@ -16,6 +16,17 @@ import {
 const shown = (): string[] => labels().map(text);
 
 describe('BrnCalendarRoot month (react-day-picker DayPicker month)', () => {
+	describe('when no startMonth or endMonth is given: when month is in context', () => {
+		it('return that month [rdp-128]', async () => {
+			await renderCalendar((h) => {
+				h.month.set(at(2010, 12, 12));
+				h.defaultFocusedDate.set(at(2011, 12, 12));
+				h.today.set(at(2012, 12, 12));
+			});
+			expect(shown()).toEqual(['December 2010']);
+		});
+	});
+
 	describe('when the `month` is changed programmatically', () => {
 		it('should update the calendar to reflect the new month [rdp-33]', async () => {
 			const { host, update } = await renderCalendar((h) => h.month.set(at(2023, 1, 1)));

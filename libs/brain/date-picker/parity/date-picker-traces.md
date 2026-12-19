@@ -531,14 +531,14 @@ Onto components: the hlm-calendar caption is Intl.DateTimeFormat(locale, month l
 ### when a locale is passed in through dateLib argument
 
 67. `rdp-67` **should format using the locale** (unit; missing feature)
-    calendar-next: hlm-calendar has a locale input and config setting (default 'en-US') and formats the caption with Intl.DateTimeFormat from it; no locale object, no formatCaption function.
+    calendar-next: hlm-calendar has a locale input and config setting (default 'en-US') and formats the caption with Intl.DateTimeFormat from it. For es Intl gives "noviembre de 2022"; upstream (date-fns pattern LLLL y) asserts "noviembre 2022". The assertion is not ported; open until the owner decides between the Intl form and the upstream pattern.
 
 ### when a locale is passed in from options
 
 68. `rdp-68` **should format using the locale** (unit; missing feature)
-    calendar-next: hlm-calendar has a locale input and config setting (default 'en-US') and formats the caption with Intl.DateTimeFormat from it; no locale object, no formatCaption function.
-69. `rdp-69` **places the year before the month when required** (unit; missing feature)
-    calendar-next: the hlm-calendar caption is Intl.DateTimeFormat(locale, month long + year), so a year-first locale gives a year-first caption; no locale object, no formatCaption function.
+    calendar-next: hlm-calendar has a locale input and config setting (default 'en-US') and formats the caption with Intl.DateTimeFormat from it. For es Intl gives "noviembre de 2022"; upstream (date-fns pattern LLLL y) asserts "noviembre 2022". The assertion is not ported; open until the owner decides between the Intl form and the upstream pattern.
+69. `rdp-69` **places the year before the month when required** (unit; covered)
+    hlm-calendar-locale.react-day-picker.spec.ts: "places the year before the month when required". locale ja: the caption text is Intl's year-first form.
 
 ## packages/react-day-picker/src/formatters/formatDay.test.ts
 
@@ -579,8 +579,8 @@ Onto components: hlm-calendar names each weekday date of brnCalendarGrid.weekday
 
 ### when a locale is passed in
 
-77. `rdp-77` **should format using the locale** (unit; missing feature)
-    calendar-next: hlm-calendar names the weekday headers with Intl.DateTimeFormat(locale) per weekdayFormat (two-letters, narrow, short); no locale object, no formatWeekdayName function.
+77. `rdp-77` **should format using the locale** (unit; covered)
+    hlm-calendar-locale.react-day-picker.spec.ts: "should format using the locale". locale es: the two-letter weekday header.
 
 ## packages/react-day-picker/src/formatters/formatYearDropdown.test.ts
 
@@ -803,8 +803,8 @@ Onto components: the pristine place of the model (selected date ?? defaultFocuse
 
 ### when no startMonth or endMonth is given › when month is in context
 
-128. `rdp-128` **return that month** (browser; missing feature)
-     calendar-next: the root has a month input that holds the displayed month (clamped to min/max) and a monthChange output; no test of the rewrite is recorded for this trace.
+128. `rdp-128` **return that month** (browser; covered)
+     brn-calendar-month.react-day-picker.spec.ts: "return that month". The month input wins over defaultFocusedDate (our defaultMonth) and today.
 
 ### when no startMonth or endMonth is given › when defaultMonth is in context and no month is given
 
@@ -860,18 +860,18 @@ Onto components: brnCalendarMonthSelect.options() (brnCalendarMonthOptions); mon
      brn-calendar-months.react-day-picker.spec.ts: "when navStart and navEnd are defined". min and max are our navStart and navEnd; the labels are the helm calendar's (rdp-125).
 141. `rdp-141` **when navStart and navEnd are undefined** (unit; covered)
      brn-calendar-months.react-day-picker.spec.ts: "when navStart and navEnd are undefined".
-142. `rdp-142` **when less than 12 months between start and end month** (browser; missing feature)
-     calendar-next: brnCalendarMonthOptions flags the months outside min/max as disabled and hlm-calendar binds that to the option; no test of the rewrite is recorded for this case.
-143. `rdp-143` **return undefined when navStart is undefined** (browser; missing feature)
-     calendar-next: brnCalendarMonthOptions flags the months outside min/max as disabled and hlm-calendar binds that to the option; no test of the rewrite is recorded for this case.
-144. `rdp-144` **return undefined when navEnd is undefined** (browser; missing feature)
-     calendar-next: brnCalendarMonthOptions flags the months outside min/max as disabled and hlm-calendar binds that to the option; no test of the rewrite is recorded for this case.
-145. `rdp-145` **when navStart is after displayMonth** (browser; missing feature)
-     calendar-next: brnCalendarMonthOptions flags the months outside min/max as disabled and hlm-calendar binds that to the option; no test of the rewrite is recorded for this case.
-146. `rdp-146` **when navEnd is before displayMonth** (browser; missing feature)
-     calendar-next: brnCalendarMonthOptions flags the months outside min/max as disabled and hlm-calendar binds that to the option; no test of the rewrite is recorded for this case.
-147. `rdp-147` **when navStart and navEnd are within the same year** (browser; missing feature)
-     calendar-next: brnCalendarMonthOptions flags the months outside min/max as disabled and hlm-calendar binds that to the option; no test of the rewrite is recorded for this case.
+142. `rdp-142` **when less than 12 months between start and end month** (browser; covered)
+     brn-calendar-months.react-day-picker.spec.ts: "when less than 12 months between start and end month". The disabled flag of every month option; the labels are the helm calendar's (rdp-125).
+143. `rdp-143` **return undefined when navStart is undefined** (browser; covered)
+     brn-calendar-months.react-day-picker.spec.ts: "return undefined when navStart is undefined". The disabled flag of every month option with only max set.
+144. `rdp-144` **return undefined when navEnd is undefined** (browser; covered)
+     brn-calendar-months.react-day-picker.spec.ts: "return undefined when navEnd is undefined". The disabled flag of every month option with only min set.
+145. `rdp-145` **when navStart is after displayMonth** (browser; covered)
+     brn-calendar-months.react-day-picker.spec.ts: "when navStart is after displayMonth". The disabled flag of every month option.
+146. `rdp-146` **when navEnd is before displayMonth** (browser; covered)
+     brn-calendar-months.react-day-picker.spec.ts: "when navEnd is before displayMonth". The disabled flag of every month option.
+147. `rdp-147` **when navStart and navEnd are within the same year** (browser; covered)
+     brn-calendar-months.react-day-picker.spec.ts: "when navStart and navEnd are within the same year". The disabled flag of every month option.
 
 ## packages/react-day-picker/src/helpers/getMonths.test.ts
 
@@ -1094,8 +1094,8 @@ Onto components: hlm-calendar day buttons have an aria-label with the full date 
 
 195. `rdp-195` **return the label** (browser; missing feature)
      calendar-next: hlm-calendar day buttons have an aria-label with the full date (Intl dateStyle full, locale setting); it does not add "Today".
-196. `rdp-196` **should return the localized label** (browser; missing feature)
-     calendar-next: hlm-calendar day buttons have an aria-label with the full date, formatted by Intl (dateStyle full) in the locale setting; no labelDayButton function, no locale object.
+196. `rdp-196` **should return the localized label** (browser; covered)
+     hlm-calendar-locale.react-day-picker.spec.ts: "should return the localized label". locale es: the aria-label of the day button (Intl dateStyle full).
 
 ## packages/react-day-picker/src/labels/labelGrid.test.ts
 
@@ -1103,8 +1103,8 @@ Onto components: the grid is aria-labelledby the brnCalendarLabel of its month, 
 
 197. `rdp-197` **return the label** (browser; covered)
      hlm-calendar-formatters.react-day-picker.spec.ts: "return the label".
-198. `rdp-198` **returns year-first labels when required** (unit; missing feature)
-     calendar-next: the grid is labelled by brnCalendarLabel, whose hlm-calendar text is Intl.DateTimeFormat(locale, month long + year), year-first for such locales; no labelGrid function, no locale object.
+198. `rdp-198` **returns year-first labels when required** (unit; covered)
+     hlm-calendar-locale.react-day-picker.spec.ts: "returns year-first labels when required". locale ja: the accessible name of the grid.
 
 ## packages/react-day-picker/src/labels/labelGridcell.test.ts
 
@@ -1118,7 +1118,7 @@ Onto neither: the gridcell has no label; hlm-calendar puts the full-date aria-la
 Onto components: the hlm-calendar month select has a default aria-label, monthSelectLabel ("Choose the month").
 
 200. `rdp-200` **should return the label** (browser; missing feature)
-     calendar-next: hlm-calendar gives the month select a default aria-label (monthSelectLabel, "Choose the month"), replaced through config or the labels input; it is a string, not a label function.
+     calendar-next: hlm-calendar gives the month select a default aria-label (monthSelectLabel), replaced through config or the labels input. Its default is "Choose the month"; upstream asserts "Choose the Month". The assertion is not ported: 20 tests of the rewrite find the select by the lower-case name. Open until the owner decides on the default text.
 
 ## packages/react-day-picker/src/labels/labelNav.test.ts
 
@@ -1168,15 +1168,15 @@ Onto components: hlm-calendar weekday th abbr, the long weekday name from Intl i
 
 ### when a locale is passed in
 
-209. `rdp-209` **should format using the locale** (unit; missing feature)
-     calendar-next: the abbr of the hlm-calendar weekday header is the long weekday name from Intl.DateTimeFormat(locale); no labelWeekday function, no locale object.
+209. `rdp-209` **should format using the locale** (unit; covered)
+     hlm-calendar-locale.react-day-picker.spec.ts: "should format using the locale". locale es: the abbr of the weekday header is the long weekday name.
 
 ## packages/react-day-picker/src/labels/labelYearDropdown.test.ts
 
 Onto components: the hlm-calendar year select has a default aria-label, yearSelectLabel ("Choose the year").
 
 210. `rdp-210` **should return the label** (browser; missing feature)
-     calendar-next: hlm-calendar gives the year select a default aria-label (yearSelectLabel, "Choose the year"), replaced through config or the labels input; it is a string, not a label function.
+     calendar-next: hlm-calendar gives the year select a default aria-label (yearSelectLabel), replaced through config or the labels input. Its default is "Choose the year"; upstream asserts "Choose the Year". The assertion is not ported: the tests of the rewrite find the select by the lower-case name. Open until the owner decides on the default text.
 
 ## packages/react-day-picker/src/locale.test.ts
 
@@ -2013,13 +2013,13 @@ Maps onto components: the Disabled example renders DayPicker, which is our brain
 
 ### when the first day is focused › when the Arrow Left is pressed
 
-456. `rdp-456` **should still display the same month** (browser; missing feature)
-     calendar-next: disableNavigation exists; an arrow key that would leave the shown months keeps the focused day and the month. No test of this trace yet.
+456. `rdp-456` **should still display the same month** (browser; covered)
+     hlm-calendar-locale.react-day-picker.spec.ts: "should still display the same month". disableNavigation: ArrowLeft on the first day keeps the month and the focused day.
 
 ### when the last day is focused › when the Arrow Right is pressed
 
-457. `rdp-457` **should still display the same month** (browser; missing feature)
-     calendar-next: disableNavigation exists; an arrow key that would leave the shown months keeps the focused day and the month. No test of this trace yet.
+457. `rdp-457` **should still display the same month** (browser; covered)
+     hlm-calendar-locale.react-day-picker.spec.ts: "should still display the same month". disableNavigation: ArrowRight on the last day keeps the month and the focused day. Upstream presses ArrowLeft again here; the title says ArrowRight, which is what our test presses.
 
 ## examples/DisabledSelectedDate.test.tsx
 
@@ -2564,10 +2564,10 @@ Maps onto components: numberOfMonths with paged navigation.
 
 ### when rendering November 2021 › when the previous month button is clicked
 
-586. `rdp-586` **the first month should be September** (browser; missing feature)
-     calendar-next: pagedNavigation exists; previous/next move by numberOfMonths. No test of this trace yet.
-587. `rdp-587` **the last month should be October** (browser; missing feature)
-     calendar-next: pagedNavigation exists; previous/next move by numberOfMonths. No test of this trace yet.
+586. `rdp-586` **the first month should be September** (browser; covered)
+     hlm-calendar-locale.react-day-picker.spec.ts: "the first month should be September". pagedNavigation with two months: the previous button moves a page.
+587. `rdp-587` **the last month should be October** (browser; covered)
+     hlm-calendar-locale.react-day-picker.spec.ts: "the last month should be October". pagedNavigation with two months: the previous button moves a page.
 
 ## examples/MultipleMonthsWithEndMonth.test.tsx
 
@@ -2634,8 +2634,8 @@ Maps onto components: brnCalendarRoot with mode range.
 
 599. `rdp-599` **should match the snapshot** (browser; not applicable)
      Snapshot of React DayPicker markup.
-600. `rdp-600` **%s should be selected** (browser; missing feature)
-     calendar-next: the gridcell has aria-selected on the range start, end and middle days. No test of this trace yet. A `test.each` family, one line.
+600. `rdp-600` **%s should be selected** (browser; covered)
+     hlm-calendar-locale.react-day-picker.spec.ts: "%s should be selected". aria-selected on the gridcell of the range start, end and middle days. A `test.each` family, one line.
 
 ### when a day in the range is clicked
 
@@ -3433,10 +3433,10 @@ neither directly: calendar-next has no locale objects. The helm locale input is 
 
 774. `rdp-774` **has correct code** (unit; missing feature)
      calendar-next: no locale objects ship. The helm locale is a plain BCP 47 string (default en-US) handed to Intl.DateTimeFormat, so there is no am-ET locale object with a `code` to assert.
-775. `rdp-775` **localizes month names via Intl** (unit; missing feature)
-     calendar-next: helm names months with Intl.DateTimeFormat from the locale string (long in the caption, short in the month select), so locale am-ET gives Amharic month names. No am-ET locale object with a localize.month function ships.
-776. `rdp-776` **localizes weekday names via Intl** (unit; missing feature)
-     calendar-next: helm names weekdays with Intl.DateTimeFormat from the locale string and weekdayFormat (two-letters, narrow, short), so locale am-ET gives Amharic weekday names. No am-ET locale object with a localize.day function ships.
+775. `rdp-775` **localizes month names via Intl** (unit; covered)
+     hlm-calendar-locale.react-day-picker.spec.ts: "localizes month names via Intl". locale am-ET: the month name in the caption.
+776. `rdp-776` **localizes weekday names via Intl** (unit; covered)
+     hlm-calendar-locale.react-day-picker.spec.ts: "localizes weekday names via Intl". locale am-ET with weekdayFormat short: the first weekday header.
 777. `rdp-777` **ordinalNumber falls back to numeric string** (unit; not applicable)
      ordinalNumber is part of the date-fns Locale object; our calendar i18n (BrnCalendarI18n) has no ordinal formatting hook and needs none.
 778. `rdp-778` **options are set (weekStartsOn, firstWeekContainsDate)** (unit; missing feature)
