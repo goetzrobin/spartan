@@ -531,6 +531,9 @@ export function describeCommand(command: Command): string {
 		case 'measure-list': {
 			return `measure ${sourceName(command.source)}`;
 		}
+		case 'report-second-list': {
+			return 'second list ignored';
+		}
 		case 'scroll-list': {
 			return `scroll ${command.top}`;
 		}

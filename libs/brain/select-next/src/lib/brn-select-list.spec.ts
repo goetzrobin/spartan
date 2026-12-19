@@ -197,3 +197,51 @@ describe('<Select.List />', () => {
 		});
 	});
 });
+
+@Component({
+	imports: [BrnSelectImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div brnSelect>
+			<button brnSelectTrigger data-testid="trigger">Trigger</button>
+			<div brnSelectPopup *brnSelectPortal data-testid="popup">
+				<div brnSelectList data-testid="first" id="first-list">
+					<div brnSelectItem value="a">a</div>
+				</div>
+				@if (second()) {
+					<div brnSelectList data-testid="second" id="second-list"></div>
+				}
+			</div>
+		</div>
+	`,
+})
+class TwoListsHost {
+	public readonly second = signal(true);
+}
+
+describe('a second <Select.List />', () => {
+	it('is ignored with an error in dev mode, and the first list stays the listbox when the second leaves', async () => {
+		const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+		const fixture = TestBed.createComponent(TwoListsHost);
+		await settle(fixture);
+		await userEvent.click(get('trigger'));
+		await until(fixture, () => {
+			expect(get('trigger').getAttribute('aria-controls')).toBe('first-list');
+		});
+		expect(error).toHaveBeenCalledWith(
+			'BrnSelectList: a second list was ignored. A select popup has one list, and the first one stays. ' +
+				'Fix: remove the second `brnSelectList` from the popup.',
+			get('first'),
+			get('second'),
+		);
+
+		fixture.componentInstance.second.set(false);
+
+		await until(fixture, () => {
+			expect(find('second')).toBe(null);
+			expect(get('trigger').getAttribute('aria-controls')).toBe('first-list');
+			expect(get('popup').getAttribute('role')).toBe('presentation');
+		});
+		error.mockRestore();
+	});
+});

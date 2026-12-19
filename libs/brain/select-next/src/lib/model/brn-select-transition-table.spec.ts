@@ -689,8 +689,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'item-clicked/echo': 'same | handled closes | propose cherry item-press by=click',
 		'item-clicked/read-only': 'same | handled | -',
 		'list-added': 'same | ignored | -',
-		'list-added/second':
-			'open v=banana anchor=b [a b c d] wanted list=list-2(second) aligned selected-ok unselected-ok lit=b anchored | - | measure second',
+		'list-added/second': 'same | ignored | second list ignored',
 		'list-renamed':
 			'open v=banana anchor=b [a b c d] wanted list=list-3 aligned selected-ok unselected-ok lit=b anchored | - | -',
 		'list-renamed/other': 'same | ignored | -',

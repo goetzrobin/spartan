@@ -1,4 +1,4 @@
-import { type DestroyRef, type Injector, afterNextRender } from '@angular/core';
+import { type DestroyRef, type Injector, afterNextRender, isDevMode } from '@angular/core';
 import type { BrnHighlightReason, BrnMs, BrnTimeEnded, BrnTimeExecutor } from '@spartan-ng/brain/core';
 import { brnPx } from '@spartan-ng/brain/core';
 import type { BrnSelectListSource } from './model/brn-select-list-part';
@@ -23,6 +23,10 @@ export interface BrnSelectTimeCommand {
 	readonly delay: BrnMs;
 	readonly token: BrnSelectTimer;
 }
+
+export const BRN_SELECT_SECOND_LIST =
+	'BrnSelectList: a second list was ignored. A select popup has one list, and the first one stays. ' +
+	'Fix: remove the second `brnSelectList` from the popup.';
 
 type Item = BrnSelectItemRef;
 export type BrnSelectProgramEvent = BrnSelectEvent<Item, unknown, Event>;
@@ -120,6 +124,10 @@ export function brnRunSelectCommand(command: BrnSelectProgramCommand, target: Br
 				},
 				{ injector: target.injector },
 			);
+			return;
+		}
+		case 'report-second-list': {
+			if (isDevMode()) console.error(BRN_SELECT_SECOND_LIST, command.held.element, command.rejected.element);
 			return;
 		}
 		case 'scroll-list': {

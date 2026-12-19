@@ -8,6 +8,7 @@ import {
 	type BrnSelectEvent,
 	type BrnSelectLive,
 	type BrnSelectStep,
+	BRN_SELECT_IGNORED,
 	brnSelectIgnored,
 	brnSelectStepped,
 } from './brn-select-model';
@@ -112,10 +113,13 @@ export function brnSelectListPartChanged<Key, Value, Cause>(
 	const current = state.list;
 	switch (event.type) {
 		case 'list-added': {
-			if (current.kind === 'present' && current.ref === event.ref && current.id === event.id) {
-				return brnSelectIgnored(state);
-			}
-			return listPartSet(state, { kind: 'present', ref: event.ref, id: event.id });
+			if (current.kind === 'none') return listPartSet(state, { kind: 'present', ref: event.ref, id: event.id });
+			if (current.ref === event.ref) return brnSelectIgnored(state);
+			return {
+				state,
+				commands: [{ type: 'report-second-list', held: current.ref, rejected: event.ref }],
+				result: BRN_SELECT_IGNORED,
+			};
 		}
 		case 'list-renamed': {
 			if (current.kind === 'none' || current.ref !== event.ref || current.id === event.id) {

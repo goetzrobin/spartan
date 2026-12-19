@@ -241,6 +241,7 @@ export type BrnSelectCommand<Key, Value, Cause> =
 	| { readonly type: 'focus-trigger' }
 	| { readonly type: 'scroll-list'; readonly top: BrnPx }
 	| { readonly type: 'measure-list'; readonly source: BrnSelectListSource }
+	| { readonly type: 'report-second-list'; readonly held: BrnSelectListRef; readonly rejected: BrnSelectListRef }
 	| { readonly type: 'keep-items-mounted'; readonly keep: boolean }
 	| { readonly type: 'notify-selection'; readonly notices: readonly BrnSelectIndicatorNotice<Key>[] };
 
