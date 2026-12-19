@@ -2033,21 +2033,26 @@ Called from MenuRoot.test.tsx since v1.10.0 (#6488 moved these tests out of `use
 
 ### Escape key
 
-1. `menu-805` **prevents the default action of the Escape key that closes it** (browser; gap)
+1. `menu-805` **prevents the default action of the Escape key that closes it** (browser; covered)
+   brn-menu-dismiss-conformance.spec.ts: "prevents the default action of the Escape key that closes it".
    New for the menu in v1.10.0.
-2. `menu-806` **passes the Escape keydown to onOpenChange** (browser; gap)
+2. `menu-806` **passes the Escape keydown to onOpenChange** (browser; covered)
+   brn-menu-dismiss-conformance.spec.ts: "passes the Escape keydown to onOpenChange".
    New for the menu in v1.10.0.
-3. `menu-807` **keeps the default action of an Escape key whose close is canceled** (browser; gap)
+3. `menu-807` **keeps the default action of an Escape key whose close is canceled** (browser; covered)
+   brn-menu-dismiss-conformance.spec.ts: "keeps the default action of an Escape key whose close is canceled".
    New for the menu in v1.10.0.
 
-4. `menu-808` **closes only the later of two instances opened in $order on Escape, and the earlier on the next** (browser; gap)
+4. `menu-808` **closes only the later of two instances opened in $order on Escape, and the earlier on the next** (browser; covered)
+   brn-menu-dismiss-conformance.spec.ts: "closes only the later of the two on Escape, and the earlier on the next".
    New for the menu in v1.10.0.
 
 ### IME composition
 
 1. `menu-561` **dismisses after a composition is dropped without compositionend** (tree; shared conformance-1)
    Moved upstream in v1.10.0 (#6488) from popupConformanceTests › IME dismissal to popupDismissConformanceTests › IME composition.
-2. `menu-809` **dismisses on an Escape after the composition ends** (browser; gap)
+2. `menu-809` **dismisses on an Escape after the composition ends** (browser; covered)
+   brn-menu-dismiss-conformance.spec.ts: "dismisses on an Escape after the composition ends".
    New for the menu in v1.10.0.
 3. `menu-562` **preserves the popup for an IME Escape identified by $name** (browser; shared popover:conformance-2-3)
    Escape is the popover engine's: the menu content does not handle it, and the engine reads `isComposing` and keyCode 229.
@@ -2059,25 +2064,31 @@ Called from MenuRoot.test.tsx since v1.10.0 (#6488 moved these tests out of `use
 
 1. `menu-811` **stays open on an outside click** (browser; gap)
    New for the menu in v1.10.0. Upstream skips it for the menu (`outsidePressEvent === false`): a not-applicable candidate for the owner, in the total until then.
-2. `menu-812` **closes on an outside click** (browser; gap)
+2. `menu-812` **closes on an outside click** (browser; covered)
+   brn-menu-dismiss-conformance.spec.ts: "closes on an outside click".
    New for the menu in v1.10.0.
-3. `menu-813` **stays open on a click inside the popup** (browser; gap)
+3. `menu-813` **stays open on a click inside the popup** (browser; covered)
+   brn-menu-dismiss-conformance.spec.ts: "stays open on a click inside the popup".
    New for the menu in v1.10.0.
-4. `menu-814` **closes on an outside press that a listener on its target stops** (browser; gap)
+4. `menu-814` **closes on an outside press that a listener on its target stops** (browser; covered)
+   brn-menu-dismiss-conformance.spec.ts: "closes on an outside press that a listener on its target stops".
    New for the menu in v1.10.0.
 5. `menu-815` **stays open on a click inside after an outside click is stopped before its target** (browser; gap)
    New for the menu in v1.10.0. Upstream skips it for the menu (`skipIf(mouse !== 'intentional')`): a not-applicable candidate for the owner, in the total until then.
 6. `menu-816` **$name on a press on $on of a scrolling outside element** (browser; gap)
    New for the menu in v1.10.0.
-7. `menu-817` **closes on a press on $name when rendered in a shadow root** (browser; gap)
+7. `menu-817` **closes on a press on $name when rendered in a shadow root** (browser; covered)
+   brn-menu-dismiss-touch.spec.ts: "closes on a press on $name when rendered in a shadow root".
    New for the menu in v1.10.0.
 8. `menu-818` **registers its document touch listeners as passive** (browser; gap)
    New for the menu in v1.10.0.
-9. `menu-819` **does not cancel the default action of an outside touchmove** (browser; gap)
+9. `menu-819` **does not cancel the default action of an outside touchmove** (browser; covered)
+   brn-menu-dismiss-touch.spec.ts: "does not cancel the default action of an outside touchmove".
    New for the menu in v1.10.0.
 10. `menu-820` **stays open on a click on an element added to the page while open** (browser; gap)
     New for the menu in v1.10.0.
-11. `menu-821` **$name on a press inside the $pressed of two instances opened in $order** (browser; gap)
+11. `menu-821` **$name on a press inside the $pressed of two instances opened in $order** (browser; covered)
+    brn-menu-dismiss-conformance.spec.ts: "$name on a press inside the $pressed of the two".
     New for the menu in v1.10.0.
 
 ### outside press › touch ownership in a shared portal container
