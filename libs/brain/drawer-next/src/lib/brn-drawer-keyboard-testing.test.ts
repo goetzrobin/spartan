@@ -13,6 +13,7 @@ import { need, settle } from './brn-drawer-testing.test';
 			(openChangeDetails)="changed($event)"
 			[modal]="modal()"
 			[initialFocus]="initialFocus()"
+			[keepMounted]="keepMounted()"
 		>
 			@if (provider()) {
 				<ng-container brnDrawerVirtualKeyboardProvider>
@@ -45,7 +46,8 @@ export class KeyboardHost {
 	public readonly provider = signal(true);
 	public readonly scrollStyle = signal('height: 420px; overflow-y: auto; overflow-anchor: auto; padding-bottom: 20px');
 	public readonly popupStyle = signal('');
-	public readonly initialFocus = signal(true);
+	public readonly initialFocus = signal<boolean | (() => HTMLElement | null)>(true);
+	public readonly keepMounted = signal(false);
 	public readonly changes: BrnDrawerChangeDetails[] = [];
 
 	changed(details: BrnDrawerChangeDetails): void {
@@ -275,6 +277,21 @@ export async function flushAnimationFrames(count: number): Promise<void> {
 			requestAnimationFrame(resolve);
 		});
 	}
+}
+
+export function touchEvent(
+	type: 'touchstart' | 'touchend' | 'touchmove' | 'touchcancel',
+	changedTouches: Touch[],
+	touches: Touch[],
+): TouchEvent {
+	return new TouchEvent(type, {
+		bubbles: true,
+		cancelable: true,
+		composed: true,
+		changedTouches,
+		touches,
+		targetTouches: touches,
+	});
 }
 
 export function touchAt(
