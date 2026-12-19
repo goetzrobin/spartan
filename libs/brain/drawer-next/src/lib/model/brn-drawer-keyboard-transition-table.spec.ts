@@ -63,7 +63,7 @@ const rows: Record<Row, State> = {
 	'active/touch-pressed': after([...started, { type: 'touch-started', x: brnPx(10), y: brnPx(10) }]),
 };
 
-const columns: Record<string, Event> = {
+const columns = {
 	opened: { type: 'opened' },
 	closed: { type: 'closed' },
 	'viewport-attached': { type: 'viewport-attached', root: 'root' },
@@ -122,7 +122,9 @@ const columns: Record<string, Event> = {
 	},
 	'touch-cancelled': { type: 'touch-cancelled' },
 	'tap-focus-returned': { type: 'tap-focus-returned' },
-};
+} satisfies Record<string, Event>;
+
+type Column = keyof typeof columns;
 
 function label(state: State): string {
 	switch (state.kind) {
@@ -148,7 +150,7 @@ function outcome(state: State, event: Event): string {
 	return `${label(next.state)} | ${next.commands.map((command) => command.type).join(' ')}`;
 }
 
-const table: Record<Row, Record<string, string>> = {
+const table: Record<Row, Record<Column, string>> = {
 	inactive: {
 		opened: 'inactive/open | ',
 		closed: 'inactive | ',
@@ -349,7 +351,7 @@ const table: Record<Row, Record<string, string>> = {
 
 describe('brn drawer virtual keyboard transition table', () => {
 	for (const row of Object.keys(rows) as Row[]) {
-		for (const column of Object.keys(columns)) {
+		for (const column of Object.keys(columns) as Column[]) {
 			it(`${row} x ${column}`, () => {
 				expect(outcome(rows[row], columns[column])).toBe(table[row][column]);
 			});

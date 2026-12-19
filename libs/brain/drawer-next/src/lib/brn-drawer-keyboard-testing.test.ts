@@ -7,10 +7,17 @@ import { need, settle } from './brn-drawer-testing.test';
 	imports: [BrnDrawerImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<div brnDrawer [open]="open()" (openChangeDetails)="changed($event)" [modal]="modal()">
+		<div
+			brnDrawer
+			[open]="open()"
+			(openChangeDetails)="changed($event)"
+			[modal]="modal()"
+			[initialFocus]="initialFocus()"
+		>
 			@if (provider()) {
 				<ng-container brnDrawerVirtualKeyboardProvider>
 					<div brnDrawerViewport *brnDrawerPortal data-testid="viewport">
+						<div brnDrawerBackdrop data-testid="backdrop"></div>
 						<div brnDrawerPopup data-testid="popup" [style]="popupStyle()">
 							<div brnDrawerContent data-testid="scroll" [style]="scrollStyle()">
 								<div style="height: 900px"></div>
@@ -38,12 +45,75 @@ export class KeyboardHost {
 	public readonly provider = signal(true);
 	public readonly scrollStyle = signal('height: 420px; overflow-y: auto; overflow-anchor: auto; padding-bottom: 20px');
 	public readonly popupStyle = signal('');
+	public readonly initialFocus = signal(true);
 	public readonly changes: BrnDrawerChangeDetails[] = [];
 
 	changed(details: BrnDrawerChangeDetails): void {
 		this.changes.push(details);
 		this.open.set(details.open);
 	}
+}
+
+@Component({
+	imports: [BrnDrawerImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div brnDrawer [open]="true" [modal]="false">
+			<ng-container brnDrawerVirtualKeyboardProvider>
+				<div brnDrawerViewport *brnDrawerPortal data-testid="viewport">
+					<div brnDrawerPopup data-testid="parent-popup">
+						<input data-testid="input" type="text" />
+						<div brnDrawer [open]="true" [modal]="false">
+							<div brnDrawerViewport *brnDrawerPortal>
+								<div brnDrawerPopup><button type="button">Nested action</button></div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</ng-container>
+		</div>
+	`,
+})
+export class NestedKeyboardHost {}
+
+@Component({
+	imports: [BrnDrawerImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div brnDrawer [open]="true" [modal]="false">
+			<ng-container brnDrawerVirtualKeyboardProvider>
+				<ng-template brnDrawerPortal [brnDrawerPortalContainer]="container">
+					<div brnDrawerViewport data-testid="viewport">
+						<div brnDrawerPopup>
+							<input data-testid="input" type="text" />
+							<button data-testid="button" type="button">Action</button>
+						</div>
+					</div>
+				</ng-template>
+			</ng-container>
+		</div>
+	`,
+})
+export class ShadowKeyboardHost {
+	public container: ShadowRoot = document.createElement('div').attachShadow({ mode: 'open' });
+}
+
+export async function renderNestedKeyboard() {
+	const fixture = TestBed.createComponent(NestedKeyboardHost);
+	await settle(fixture);
+	return fixture;
+}
+
+export async function renderShadowKeyboard(container: ShadowRoot) {
+	const fixture = TestBed.createComponent(ShadowKeyboardHost);
+	fixture.componentInstance.container = container;
+	await settle(fixture);
+	return fixture;
+}
+
+export function tapTouches(target: Element, start: { x: number; y: number }, end = start): TouchEvent {
+	touchAt(target, 'touchstart', start.x, start.y);
+	return touchAt(target, 'touchend', end.x, end.y);
 }
 
 export async function renderKeyboard(setup: (host: KeyboardHost) => void = () => undefined) {
