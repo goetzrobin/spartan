@@ -2250,15 +2250,19 @@ Called from MenuPortal.test.tsx since v1.10.0 (#6488), without `exhaustive`.
 
 ### prop: container
 
-1. `menu-879` **renders the popup inside an element** (browser; gap)
+1. `menu-879` **renders the popup inside an element** (browser; covered)
+   brn-menu-portal-conformance.spec.ts: "renders the popup inside an element".
    New for the menu in v1.10.0.
-2. `menu-880` **renders the popup inside the element of a ref** (browser; gap)
+2. `menu-880` **renders the popup inside the element of a ref** (browser; covered)
+   brn-menu-portal-conformance.spec.ts: "renders the popup inside the element of a template reference on $name".
    New for the menu in v1.10.0.
-3. `menu-881` **renders the popup inside a container that is set after the first render** (browser; gap)
+3. `menu-881` **renders the popup inside a container that is set after the first render** (browser; covered)
+   brn-menu-portal-conformance.spec.ts: "renders the popup inside a container that is set after the first render".
    New for the menu in v1.10.0.
 4. `menu-882` **moves the popup when the container changes** (browser; gap)
    New for the menu in v1.10.0.
-5. `menu-883` **mounts only inside the ref of $name attached in the same commit (strict: $strict)** (browser; gap)
+5. `menu-883` **mounts only inside the ref of $name attached in the same commit (strict: $strict)** (browser; covered)
+   brn-menu-portal-conformance.spec.ts: "mounts only inside the template reference of $name created in the same pass".
    New for the menu in v1.10.0.
 
 ### event propagation
