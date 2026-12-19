@@ -1,8 +1,14 @@
-import { ChangeDetectionStrategy, Component, Directive } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Directive, inject } from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideChevronDown, lucideChevronUp } from '@ng-icons/lucide';
 import { BrnPopoverPortal, provideBrnPopoverPositionerClass } from '@spartan-ng/brain/popover-next';
-import { BrnSelectPopup, BrnSelectScrollDownArrow, BrnSelectScrollUpArrow } from '@spartan-ng/brain/select-next';
+import {
+	BrnSelect,
+	BrnSelectList,
+	BrnSelectPopup,
+	BrnSelectScrollDownArrow,
+	BrnSelectScrollUpArrow,
+} from '@spartan-ng/brain/select-next';
 import { classes } from '@spartan-ng/helm/utils';
 
 @Directive({
@@ -59,22 +65,27 @@ export class HlmSelectScrollDownButton {
 @Component({
 	selector: 'hlm-select-content',
 	exportAs: 'hlmSelectContent',
-	imports: [HlmSelectScrollUpButton, HlmSelectScrollDownButton],
+	imports: [BrnSelectList, HlmSelectScrollUpButton, HlmSelectScrollDownButton],
 	providers: [
 		provideBrnPopoverPositionerClass(
-			'z-50 data-anchor-hidden:invisible data-anchor-hidden:transition-none data-anchor-hidden:**:transition-none',
+			'isolate z-50 data-anchor-hidden:invisible data-anchor-hidden:transition-none data-anchor-hidden:**:transition-none',
 		),
 	],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	hostDirectives: [{ directive: BrnSelectPopup, inputs: ['id', 'positionerClass'] }],
-	host: { 'data-slot': 'select-content' },
+	host: {
+		'data-slot': 'select-content',
+		'[attr.data-align-trigger]': '_select.alignItemWithTrigger()',
+	},
 	template: `
 		<hlm-select-scroll-up-button />
-		<ng-content />
+		<div brnSelectList><ng-content /></div>
 		<hlm-select-scroll-down-button />
 	`,
 })
 export class HlmSelectContent {
+	protected readonly _select = inject(BrnSelect);
+
 	constructor() {
 		classes(
 			() =>

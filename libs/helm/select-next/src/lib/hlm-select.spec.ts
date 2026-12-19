@@ -9,7 +9,7 @@ import { HlmSelectImports } from '../index';
 	template: `
 		<div style="margin: 120px">
 			<label for="fruit">Fruit</label>
-			<hlm-select [items]="items" [multiple]="multiple()" [(value)]="value">
+			<hlm-select [items]="items" [multiple]="multiple()" [alignItemWithTrigger]="align()" [(value)]="value">
 				<button hlmSelectTrigger id="fruit" class="w-48" data-testid="trigger" [size]="size()">
 					<hlm-select-value placeholder="Pick a fruit" data-testid="value" />
 					<hlm-select-trigger-icon />
@@ -34,6 +34,7 @@ class SelectHost {
 	public readonly items = { apple: 'Apple', banana: 'Banana', cherry: 'Cherry', carrot: 'Carrot' };
 	public readonly value = signal<unknown>(null);
 	public readonly multiple = signal(false);
+	public readonly align = signal(true);
 	public readonly size = signal<'default' | 'sm'>('default');
 }
 
@@ -122,7 +123,7 @@ describe('HlmSelect', () => {
 		await open(fixture);
 		const content = get('content');
 		expect(content).toHaveAttribute('data-slot', 'select-content');
-		expect(content).toHaveAttribute('role', 'listbox');
+		expect(content).toHaveAttribute('role', 'presentation');
 		expect(content).toHaveClass(
 			'spartan-select-content',
 			'spartan-select-content-logical',
@@ -134,9 +135,10 @@ describe('HlmSelect', () => {
 			'origin-(--transform-origin)',
 			'overflow-x-hidden',
 			'overflow-y-auto',
+			'data-[align-trigger=true]:animate-none',
 			'custom-content',
 		);
-		expect(content.parentElement).toHaveClass('z-50', 'data-anchor-hidden:invisible');
+		expect(content.parentElement).toHaveClass('isolate', 'z-50', 'data-anchor-hidden:invisible');
 
 		const up = part(content, 'select-scroll-up-button');
 		const down = part(content, 'select-scroll-down-button');
@@ -171,6 +173,54 @@ describe('HlmSelect', () => {
 		expect(text).toHaveTextContent('Apple');
 		expect(get('cherry')).toHaveAttribute('data-disabled', '');
 		expect(get('cherry')).toHaveAttribute('aria-disabled', 'true');
+		fixture.destroy();
+	});
+
+	it('composes the popup as shadcn does: the scroll up button, the list with the items, the scroll down button', async () => {
+		const fixture = await render();
+		await open(fixture);
+		const content = get('content');
+		const [up, list, down] = Array.from(content.children);
+
+		expect(content.children.length).toBe(3);
+		expect(up).toHaveAttribute('data-slot', 'select-scroll-up-button');
+		expect(down).toHaveAttribute('data-slot', 'select-scroll-down-button');
+		expect(list).toHaveAttribute('role', 'listbox');
+		expect(list).not.toHaveAttribute('class');
+		expect(list).toContainElement(get('group'));
+		expect(list).toContainElement(get('separator'));
+		expect(document.querySelectorAll('[role="listbox"]').length).toBe(1);
+		expect(get('trigger')).toHaveAttribute('aria-controls', list?.id);
+		fixture.destroy();
+	});
+
+	it('marks the popup with data-align-trigger, which is true unless alignItemWithTrigger is turned off', async () => {
+		const fixture = await render();
+		await open(fixture);
+		expect(get('content')).toHaveAttribute('data-align-trigger', 'true');
+		await userEvent.keyboard('{Escape}');
+		await until(fixture, () => {
+			expect(get('trigger')).toHaveAttribute('aria-expanded', 'false');
+		});
+
+		fixture.componentInstance.align.set(false);
+		await open(fixture);
+
+		expect(get('content')).toHaveAttribute('data-align-trigger', 'false');
+		expect(get('content').parentElement).not.toHaveAttribute('data-side', 'none');
+		fixture.destroy();
+	});
+
+	it('opens over the trigger with the selected item on the value when there is room', async () => {
+		const fixture = await render((host) => host.value.set('banana'));
+		await open(fixture);
+
+		await until(fixture, () => {
+			expect(get('content').parentElement).toHaveAttribute('data-side', 'none');
+			const value = get('value').getBoundingClientRect();
+			const text = get('banana').querySelector('span')?.getBoundingClientRect();
+			expect(Math.abs(value.top + value.height / 2 - ((text?.top ?? 0) + (text?.height ?? 0) / 2))).toBeLessThan(1);
+		});
 		fixture.destroy();
 	});
 

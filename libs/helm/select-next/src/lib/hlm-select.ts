@@ -13,6 +13,7 @@ import { provideHlmSelectConfigLayer } from './hlm-select.token';
 				'autoComplete',
 				'multiple',
 				'highlightItemOnHover',
+				'alignItemWithTrigger',
 				'isItemEqualToValue',
 				'itemToStringLabel',
 				'itemToStringValue',
