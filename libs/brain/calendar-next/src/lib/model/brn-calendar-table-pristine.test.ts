@@ -102,6 +102,7 @@ export const BRN_CALENDAR_TABLE_PRISTINE: Record<CalendarColumn, string> = {
 	'year-picked/rejected': 'pristine | ignored | []',
 	'view-opened': 'months 2026-05-15 in 2026-05-01 at 2026-05-01 | accepted | []',
 	'view-opened/years': 'years 2026-05-15 in 2026-05-01 at 2026-05-01 | accepted | []',
+	'view-opened/cursor-out-of-range': 'months 2026-07-10 in 2026-07-01 at 2026-07-01 | accepted | []',
 	'view-opened/disabled': 'pristine | ignored | []',
 	'view-closed': 'pristine | ignored | []',
 	'month-cell-pressed': 'pristine | ignored | []',

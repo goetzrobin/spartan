@@ -100,6 +100,7 @@ export const BRN_CALENDAR_TABLE_MOVING: Record<CalendarColumn, string> = {
 	'year-picked/rejected': 'moving 2026-05-15 in 2026-05-01 from 2026-05-13 | ignored | []',
 	'view-opened': 'months 2026-05-15 in 2026-05-01 at 2026-05-01 | accepted | []',
 	'view-opened/years': 'years 2026-05-15 in 2026-05-01 at 2026-05-01 | accepted | []',
+	'view-opened/cursor-out-of-range': 'months 2026-07-10 in 2026-07-01 at 2026-07-01 | accepted | []',
 	'view-opened/disabled': 'moving 2026-05-15 in 2026-05-01 from 2026-05-13 | ignored | []',
 	'view-closed': 'moving 2026-05-15 in 2026-05-01 from 2026-05-13 | ignored | []',
 	'month-cell-pressed': 'moving 2026-05-15 in 2026-05-01 from 2026-05-13 | ignored | []',

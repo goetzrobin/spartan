@@ -102,6 +102,7 @@ export const BRN_CALENDAR_TABLE_RESTING: Record<CalendarColumn, string> = {
 	'year-picked/rejected': 'resting 2026-05-15 in 2026-05-01 | ignored | []',
 	'view-opened': 'months 2026-05-15 in 2026-05-01 at 2026-05-01 | accepted | []',
 	'view-opened/years': 'years 2026-05-15 in 2026-05-01 at 2026-05-01 | accepted | []',
+	'view-opened/cursor-out-of-range': 'months 2026-07-10 in 2026-07-01 at 2026-07-01 | accepted | []',
 	'view-opened/disabled': 'resting 2026-05-15 in 2026-05-01 | ignored | []',
 	'view-closed': 'resting 2026-05-15 in 2026-05-01 | ignored | []',
 	'month-cell-pressed': 'resting 2026-05-15 in 2026-05-01 | ignored | []',

@@ -175,6 +175,10 @@ export const BRN_CALENDAR_TABLE_COLUMNS = {
 	},
 	'view-opened': { event: { type: 'view-opened', view: 'months' }, context: {} },
 	'view-opened/years': { event: { type: 'view-opened', view: 'years' }, context: {} },
+	'view-opened/cursor-out-of-range': {
+		event: { type: 'view-opened', view: 'months' },
+		context: { min: day('2026-07-10') },
+	},
 	'view-opened/disabled': { event: { type: 'view-opened', view: 'years' }, context: { disabled: true } },
 	'view-closed': { event: { type: 'view-closed' }, context: {} },
 	'month-cell-pressed': { event: { type: 'month-cell-pressed', month: day('2026-08-01') }, context: {} },
