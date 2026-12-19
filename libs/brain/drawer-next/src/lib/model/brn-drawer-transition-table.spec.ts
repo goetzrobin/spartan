@@ -95,6 +95,7 @@ const rows: Record<Row, (context: BrnDrawerContext) => BrnDrawerState> = {
 
 type Column =
 	| 'measured'
+	| 'popup-unmounted'
 	| 'snap-point-input'
 	| 'snap-points-input'
 	| 'snap-point-requested'
@@ -122,6 +123,7 @@ type Column =
 
 const columns: Record<Column, BrnDrawerEvent> = {
 	measured: { type: 'measured', layout: { ...layout, popupHeight: brnPx(320) } },
+	'popup-unmounted': { type: 'popup-unmounted' },
 	'snap-point-input': { type: 'snap-point-input', input: { kind: 'set', value: 1 } },
 	'snap-points-input': { type: 'snap-points-input' },
 	'snap-point-requested': { type: 'snap-point-requested', value: 1 },
@@ -155,6 +157,7 @@ const columns: Record<Column, BrnDrawerEvent> = {
 const table: Record<Row, Record<Column, string>> = {
 	resting: {
 		measured: 'resting | ',
+		'popup-unmounted': 'resting | ',
 		'snap-point-input': 'resting | ',
 		'snap-points-input': 'resting | ',
 		'snap-point-requested': 'resting | emit-snap-point-change',
@@ -182,6 +185,7 @@ const table: Record<Row, Record<Column, string>> = {
 	},
 	pressed: {
 		measured: 'pressed | ',
+		'popup-unmounted': 'pressed | ',
 		'snap-point-input': 'pressed | ',
 		'snap-points-input': 'pressed | ',
 		'snap-point-requested': 'pressed | emit-snap-point-change',
@@ -209,6 +213,7 @@ const table: Record<Row, Record<Column, string>> = {
 	},
 	swiping: {
 		measured: 'swiping | ',
+		'popup-unmounted': 'swiping | ',
 		'snap-point-input': 'swiping | ',
 		'snap-points-input': 'swiping | ',
 		'snap-point-requested': 'swiping | emit-snap-point-change',
@@ -236,6 +241,7 @@ const table: Record<Row, Record<Column, string>> = {
 	},
 	dismissing: {
 		measured: 'dismissing | ',
+		'popup-unmounted': 'dismissing | ',
 		'snap-point-input': 'dismissing | ',
 		'snap-points-input': 'dismissing | ',
 		'snap-point-requested': 'dismissing | ',
@@ -263,6 +269,7 @@ const table: Record<Row, Record<Column, string>> = {
 	},
 	'awaiting-close': {
 		measured: 'awaiting-close | ',
+		'popup-unmounted': 'awaiting-close | ',
 		'snap-point-input': 'awaiting-close | ',
 		'snap-points-input': 'awaiting-close | ',
 		'snap-point-requested': 'resting | cancel-open-input-frame emit-snap-point-change',
@@ -290,6 +297,7 @@ const table: Record<Row, Record<Column, string>> = {
 	},
 	dismissed: {
 		measured: 'dismissed | ',
+		'popup-unmounted': 'dismissed | ',
 		'snap-point-input': 'dismissed | ',
 		'snap-points-input': 'dismissed | ',
 		'snap-point-requested': 'dismissed | emit-snap-point-change',
@@ -317,6 +325,7 @@ const table: Record<Row, Record<Column, string>> = {
 	},
 	destroyed: {
 		measured: 'destroyed | ',
+		'popup-unmounted': 'destroyed | ',
 		'snap-point-input': 'destroyed | ',
 		'snap-points-input': 'destroyed | ',
 		'snap-point-requested': 'destroyed | ',
@@ -370,6 +379,7 @@ describe('BrnDrawer transition table', () => {
 				'nested-drawer-present',
 				'open-input-frame-ended',
 				'opened',
+				'popup-unmounted',
 				'snap-point-input',
 				'snap-point-requested',
 				'snap-points-input',
