@@ -1443,18 +1443,18 @@ Onto components: BrnCalendarRange.selectDate (in a directive, not a pure util); 
      No required option on BrnCalendarRange: a click never clears the range to undefined and a first click never makes a one-day range.
 299. `rdp-299` **add a date to an empty range** (browser; missing feature)
      No required option on BrnCalendarRange: a click never clears the range to undefined and a first click never makes a one-day range.
-300. `rdp-300` **add a date to an incomplete range with same start date and min = 0** (browser; gap)
-     Reading: BrnCalendarRange.selectDate with only a start and the same day sets endDate to that day. No test.
+300. `rdp-300` **add a date to an incomplete range with same start date and min = 0** (browser; covered)
+     brn-calendar-range.react-day-picker.spec.ts: "add a date to an incomplete range with same start date and min = 0".
 301. `rdp-301` **add a date to an incomplete range with same start date and min > 0** (browser; missing feature)
      No min/max range length (in days) on BrnCalendarRange.
 302. `rdp-302` **add a date to an incomplete range with same start date and min > 0 and required** (browser; missing feature)
      No min/max range length (in days) on BrnCalendarRange.
-303. `rdp-303` **add a date to an incomplete range with earlier date** (browser; gap)
-     Reading: BrnCalendarRange.selectDate with only a start and an earlier day swaps: start = day, end = old start. No test.
-304. `rdp-304` **add a date to an incomplete range with later date** (browser; gap)
-     Reading: BrnCalendarRange.selectDate with only a start and a later day sets endDate; the e2e range test checks only that the trigger gets a value. No test.
+303. `rdp-303` **add a date to an incomplete range with earlier date** (browser; covered)
+     brn-calendar-range.react-day-picker.spec.ts: "add a date to an incomplete range with earlier date".
+304. `rdp-304` **add a date to an incomplete range with later date** (browser; covered)
+     brn-calendar-range.react-day-picker.spec.ts: "add a date to an incomplete range with later date".
 305. `rdp-305` **preserves Date endpoint instances when completing a range** (browser; gap)
-     Reading: BrnCalendarRange.selectDate stores the given date instances in startDate/endDate. No test.
+     The start keeps its Date instance (brn-calendar-range.react-day-picker.spec.ts: "keeps the Date instance of the start when a later day completes the range"), but the end is the start of the pressed day from the date adapter, not the instance of the pressed cell, so the upstream assertion on `to` does not hold. No tag.
 306. `rdp-306` **add a date to a complete range with same start and end date** (browser; missing feature)
      No required option on BrnCalendarRange: a click never clears the range to undefined and a first click never makes a one-day range.
 307. `rdp-307` **add a date to a complete range with same start date** (browser; missing feature)
