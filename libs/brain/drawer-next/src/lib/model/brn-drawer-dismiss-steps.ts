@@ -25,6 +25,7 @@ import {
 	type Awaiting,
 	type Dismissed,
 	type Dismissing,
+	type Tracking,
 } from './brn-drawer-step-helpers';
 
 function answer(state: Dismissing, answered: BrnDrawerSwipeCloseAnswer, context: BrnDrawerContext): BrnDrawerStep {
@@ -59,12 +60,13 @@ function pressedAfterRestore(
 	source: BrnDrawerSwipeSource,
 	pointer: BrnDrawerPointerSample,
 	context: BrnDrawerContext,
+	kind: Tracking['kind'],
 ): BrnDrawerStep {
 	const back = restored(state, context);
 	if (back.state.kind === 'destroyed') {
 		return back;
 	}
-	const pressed = press(back.state, source, pointer, context);
+	const pressed = press(back.state, source, pointer, context, kind);
 	return { state: pressed.state, commands: [...back.commands, ...pressed.commands] };
 }
 
@@ -96,7 +98,10 @@ export function awaiting(state: Awaiting, event: BrnDrawerEvent, context: BrnDra
 			return frameAbandoned(requested(rest(state), event.value));
 		}
 		case 'swipe-pressed': {
-			return frameAbandoned(pressedAfterRestore(state, event.source, event.pointer, context));
+			return frameAbandoned(pressedAfterRestore(state, event.source, event.pointer, context, 'pressed'));
+		}
+		case 'swipe-attributed': {
+			return frameAbandoned(pressedAfterRestore(state, event.source, event.pointer, context, 'swiping'));
 		}
 		case 'closed': {
 			return touchUnlistened(frameAbandoned(dismissedFrom(state, context, event.reason)));
@@ -158,6 +163,7 @@ export function dismissing(state: Dismissing, event: BrnDrawerEvent, context: Br
 		}
 		case 'snap-point-requested':
 		case 'swipe-pressed':
+		case 'swipe-attributed':
 		case 'swipe-moved':
 		case 'swipe-released':
 		case 'swipe-cancelled':
@@ -206,6 +212,7 @@ export function dismissed(state: Dismissed, event: BrnDrawerEvent): BrnDrawerSte
 			return touchUnlistened({ state: { kind: 'destroyed' }, commands: [] });
 		}
 		case 'swipe-pressed':
+		case 'swipe-attributed':
 		case 'swipe-moved':
 		case 'swipe-released':
 		case 'swipe-cancelled':

@@ -193,6 +193,9 @@ function resting(state: BrnDrawerLive, event: BrnDrawerEvent, context: BrnDrawer
 		case 'swipe-pressed': {
 			return press(state, event.source, event.pointer, context);
 		}
+		case 'swipe-attributed': {
+			return press(state, event.source, event.pointer, context, 'swiping');
+		}
 		case 'closed': {
 			return touchUnlistened(resetOnClose(state, context, [], event.reason));
 		}
@@ -261,6 +264,7 @@ function tracking(state: Tracking, event: BrnDrawerEvent, context: BrnDrawerCont
 			return touchListened(unchanged(state));
 		}
 		case 'swipe-pressed':
+		case 'swipe-attributed':
 		case 'swipe-close-answered':
 		case 'open-input-frame-ended':
 		case 'hidden': {

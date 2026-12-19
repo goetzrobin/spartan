@@ -53,7 +53,7 @@ export function brnDrawerSnapPointOffset(state: BrnDrawerState, context: BrnDraw
 }
 
 export function brnDrawerSwiping(state: BrnDrawerState): boolean {
-	return state.kind === 'swiping';
+	return state.kind === 'pressed' || state.kind === 'swiping';
 }
 
 export function brnDrawerSwipeMovement(state: BrnDrawerState, context: BrnDrawerContext): BrnDrawerPoint {
@@ -75,7 +75,7 @@ export function brnDrawerSwipeProgress(state: BrnDrawerState, context: BrnDrawer
 		return 0;
 	}
 	const size = brnDrawerSwipeSize(state.layout, context);
-	if (size <= 0 || !brnDrawerSwiping(state)) {
+	if (size <= 0 || state.kind !== 'swiping') {
 		return 0;
 	}
 	const movement = brnDrawerSwipeMovement(state, context);

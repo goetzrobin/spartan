@@ -12,9 +12,9 @@ const rows = {
 	idle: () => after([]),
 	'pending-slop/no-scroller': () => after([started(false, true)]),
 	'pending-slop/scroller-in-control': () => after([started(true, true)]),
-	'on-drawer-axis/no-scroller': () => after([started(false, false)]),
-	'on-drawer-axis/scroller-in-control': () => after([started(true, false)]),
-	'on-drawer-axis/scroller-yielded': () => after([started(true, false), move(100, 110)]),
+	'swiping/no-scroller': () => after([started(false, false)]),
+	'scroller-in-control': () => after([started(true, false)]),
+	'swiping/scroller-yielded': () => after([started(true, false), move(100, 110)]),
 	'yielded-to-scroll': () => after([started(false, true), move(130, 101)]),
 } satisfies Record<string, () => BrnDrawerTouchState>;
 
@@ -57,20 +57,16 @@ const columns = {
 type Column = keyof typeof columns;
 
 function describeState(state: BrnDrawerTouchState): string {
-	return state.kind === 'pending-slop' || state.kind === 'on-drawer-axis'
-		? `${state.kind}/${state.scroll}`
-		: state.kind;
+	return state.kind === 'pending-slop' || state.kind === 'swiping' ? `${state.kind}/${state.scroll}` : state.kind;
 }
 
 function commandName(command: BrnDrawerTouchCommand): string {
 	switch (command.type) {
-		case 'leave-swipe-unclaimed': {
-			return `${command.type}/${command.reason}`;
-		}
 		case 'release-swipe': {
 			return command.cause === 'tracked-touch-ended' ? command.type : `${command.type}/${command.cause}`;
 		}
 		case 'press-swipe':
+		case 'press-attributed-swipe':
 		case 'drive-swipe':
 		case 'cancel-swipe': {
 			return command.type;
@@ -99,9 +95,9 @@ const table: Record<Row, Record<Column, string>> = {
 	idle: {
 		'touch-started/outside-popup': 'idle |  | none',
 		'touch-started/ignored': 'idle |  | none',
-		'touch-started/plain': 'on-drawer-axis/no-scroller | press-swipe | none',
-		'touch-started/scroller': 'on-drawer-axis/scroller-in-control |  | none',
-		'touch-started/cross-axis-target': 'pending-slop/no-scroller | press-swipe | none',
+		'touch-started/plain': 'swiping/no-scroller | press-swipe | none',
+		'touch-started/scroller': 'scroller-in-control |  | none',
+		'touch-started/cross-axis-target': 'pending-slop/no-scroller |  | none',
 		'touch-moved/toward-dismiss-at-edge': 'idle |  | leave',
 		'touch-moved/toward-dismiss-away-from-edge': 'idle |  | leave',
 		'touch-moved/backward': 'idle |  | leave',
@@ -118,116 +114,117 @@ const table: Record<Row, Record<Column, string>> = {
 		'touch-cancelled/another-touch': 'idle |  | none',
 	},
 	'pending-slop/no-scroller': {
-		'touch-started/outside-popup': 'idle | cancel-swipe | none',
-		'touch-started/ignored': 'idle | cancel-swipe | none',
-		'touch-started/plain': 'on-drawer-axis/no-scroller | cancel-swipe press-swipe | none',
-		'touch-started/scroller': 'on-drawer-axis/scroller-in-control | cancel-swipe | none',
-		'touch-started/cross-axis-target': 'pending-slop/no-scroller | cancel-swipe press-swipe | none',
-		'touch-moved/toward-dismiss-at-edge': 'on-drawer-axis/no-scroller | drive-swipe | drive+prevent',
-		'touch-moved/toward-dismiss-away-from-edge': 'on-drawer-axis/no-scroller | drive-swipe | drive+prevent',
-		'touch-moved/backward': 'on-drawer-axis/no-scroller | drive-swipe | drive+prevent',
+		'touch-started/outside-popup': 'idle |  | none',
+		'touch-started/ignored': 'idle |  | none',
+		'touch-started/plain': 'swiping/no-scroller | press-swipe | none',
+		'touch-started/scroller': 'scroller-in-control |  | none',
+		'touch-started/cross-axis-target': 'pending-slop/no-scroller |  | none',
+		'touch-moved/toward-dismiss-at-edge': 'swiping/no-scroller | press-attributed-swipe drive-swipe | drive+prevent',
+		'touch-moved/toward-dismiss-away-from-edge':
+			'swiping/no-scroller | press-attributed-swipe drive-swipe | drive+prevent',
+		'touch-moved/backward': 'swiping/no-scroller | press-attributed-swipe drive-swipe | drive+prevent',
 		'touch-moved/cross-axis': 'yielded-to-scroll |  | leave',
 		'touch-moved/sub-slop': 'pending-slop/no-scroller |  | leave',
 		'touch-moved/stationary': 'pending-slop/no-scroller |  | leave',
 		'touch-moved/non-cancelable': 'yielded-to-scroll |  | leave',
 		'touch-moved/two-fingers': 'pending-slop/no-scroller |  | leave',
 		'touch-moved/selects-text': 'pending-slop/no-scroller |  | leave',
-		'touch-moved/not-overflowing': 'on-drawer-axis/no-scroller | drive-swipe | drive+prevent',
-		'touch-ended': 'idle | leave-swipe-unclaimed/unattributed | none',
-		'touch-cancelled': 'idle | cancel-swipe | none',
-		'touch-ended/another-touch': 'idle | leave-swipe-unclaimed/unattributed | none',
-		'touch-cancelled/another-touch': 'idle | cancel-swipe | none',
+		'touch-moved/not-overflowing': 'swiping/no-scroller | press-attributed-swipe drive-swipe | drive+prevent',
+		'touch-ended': 'idle |  | none',
+		'touch-cancelled': 'idle |  | none',
+		'touch-ended/another-touch': 'idle |  | none',
+		'touch-cancelled/another-touch': 'idle |  | none',
 	},
 	'pending-slop/scroller-in-control': {
 		'touch-started/outside-popup': 'idle |  | none',
 		'touch-started/ignored': 'idle |  | none',
-		'touch-started/plain': 'on-drawer-axis/no-scroller | press-swipe | none',
-		'touch-started/scroller': 'on-drawer-axis/scroller-in-control |  | none',
-		'touch-started/cross-axis-target': 'pending-slop/no-scroller | press-swipe | none',
-		'touch-moved/toward-dismiss-at-edge': 'on-drawer-axis/scroller-yielded | press-swipe drive-swipe | drive+prevent',
-		'touch-moved/toward-dismiss-away-from-edge': 'on-drawer-axis/scroller-in-control |  | leave',
-		'touch-moved/backward': 'on-drawer-axis/scroller-in-control |  | leave',
+		'touch-started/plain': 'swiping/no-scroller | press-swipe | none',
+		'touch-started/scroller': 'scroller-in-control |  | none',
+		'touch-started/cross-axis-target': 'pending-slop/no-scroller |  | none',
+		'touch-moved/toward-dismiss-at-edge': 'swiping/scroller-yielded | press-swipe drive-swipe | drive+prevent',
+		'touch-moved/toward-dismiss-away-from-edge': 'scroller-in-control |  | leave',
+		'touch-moved/backward': 'scroller-in-control |  | leave',
 		'touch-moved/cross-axis': 'yielded-to-scroll |  | leave',
 		'touch-moved/sub-slop': 'pending-slop/scroller-in-control |  | leave',
 		'touch-moved/stationary': 'pending-slop/scroller-in-control |  | leave',
 		'touch-moved/non-cancelable': 'yielded-to-scroll |  | leave',
 		'touch-moved/two-fingers': 'pending-slop/scroller-in-control |  | leave',
 		'touch-moved/selects-text': 'pending-slop/scroller-in-control |  | leave',
-		'touch-moved/not-overflowing': 'on-drawer-axis/scroller-in-control |  | block+prevent',
+		'touch-moved/not-overflowing': 'scroller-in-control |  | block+prevent',
 		'touch-ended': 'idle |  | none',
 		'touch-cancelled': 'idle |  | none',
 		'touch-ended/another-touch': 'idle |  | none',
 		'touch-cancelled/another-touch': 'idle |  | none',
 	},
-	'on-drawer-axis/no-scroller': {
+	'swiping/no-scroller': {
 		'touch-started/outside-popup': 'idle | cancel-swipe | none',
 		'touch-started/ignored': 'idle | cancel-swipe | none',
-		'touch-started/plain': 'on-drawer-axis/no-scroller | cancel-swipe press-swipe | none',
-		'touch-started/scroller': 'on-drawer-axis/scroller-in-control | cancel-swipe | none',
-		'touch-started/cross-axis-target': 'pending-slop/no-scroller | cancel-swipe press-swipe | none',
-		'touch-moved/toward-dismiss-at-edge': 'on-drawer-axis/no-scroller | drive-swipe | drive+prevent',
-		'touch-moved/toward-dismiss-away-from-edge': 'on-drawer-axis/no-scroller | drive-swipe | drive+prevent',
-		'touch-moved/backward': 'on-drawer-axis/no-scroller | drive-swipe | drive+prevent',
-		'touch-moved/cross-axis': 'on-drawer-axis/no-scroller | drive-swipe | drive+prevent',
-		'touch-moved/sub-slop': 'on-drawer-axis/no-scroller | drive-swipe | drive+prevent',
-		'touch-moved/stationary': 'on-drawer-axis/no-scroller | drive-swipe | drive+prevent',
-		'touch-moved/non-cancelable': 'on-drawer-axis/no-scroller | drive-swipe | drive',
-		'touch-moved/two-fingers': 'on-drawer-axis/no-scroller |  | leave',
-		'touch-moved/selects-text': 'on-drawer-axis/no-scroller |  | leave',
-		'touch-moved/not-overflowing': 'on-drawer-axis/no-scroller | drive-swipe | drive+prevent',
+		'touch-started/plain': 'swiping/no-scroller | cancel-swipe press-swipe | none',
+		'touch-started/scroller': 'scroller-in-control | cancel-swipe | none',
+		'touch-started/cross-axis-target': 'pending-slop/no-scroller | cancel-swipe | none',
+		'touch-moved/toward-dismiss-at-edge': 'swiping/no-scroller | drive-swipe | drive+prevent',
+		'touch-moved/toward-dismiss-away-from-edge': 'swiping/no-scroller | drive-swipe | drive+prevent',
+		'touch-moved/backward': 'swiping/no-scroller | drive-swipe | drive+prevent',
+		'touch-moved/cross-axis': 'swiping/no-scroller | drive-swipe | drive+prevent',
+		'touch-moved/sub-slop': 'swiping/no-scroller | drive-swipe | drive+prevent',
+		'touch-moved/stationary': 'swiping/no-scroller | drive-swipe | drive+prevent',
+		'touch-moved/non-cancelable': 'swiping/no-scroller | drive-swipe | drive',
+		'touch-moved/two-fingers': 'swiping/no-scroller |  | leave',
+		'touch-moved/selects-text': 'swiping/no-scroller |  | leave',
+		'touch-moved/not-overflowing': 'swiping/no-scroller | drive-swipe | drive+prevent',
 		'touch-ended': 'idle | release-swipe | none',
 		'touch-cancelled': 'idle | cancel-swipe | none',
 		'touch-ended/another-touch': 'idle | release-swipe/other-touch-ended | none',
 		'touch-cancelled/another-touch': 'idle | cancel-swipe | none',
 	},
-	'on-drawer-axis/scroller-in-control': {
+	'scroller-in-control': {
 		'touch-started/outside-popup': 'idle |  | none',
 		'touch-started/ignored': 'idle |  | none',
-		'touch-started/plain': 'on-drawer-axis/no-scroller | press-swipe | none',
-		'touch-started/scroller': 'on-drawer-axis/scroller-in-control |  | none',
-		'touch-started/cross-axis-target': 'pending-slop/no-scroller | press-swipe | none',
-		'touch-moved/toward-dismiss-at-edge': 'on-drawer-axis/scroller-yielded | press-swipe drive-swipe | drive+prevent',
-		'touch-moved/toward-dismiss-away-from-edge': 'on-drawer-axis/scroller-in-control |  | leave',
-		'touch-moved/backward': 'on-drawer-axis/scroller-in-control |  | leave',
-		'touch-moved/cross-axis': 'on-drawer-axis/scroller-yielded | press-swipe drive-swipe | drive+prevent',
-		'touch-moved/sub-slop': 'on-drawer-axis/scroller-yielded | press-swipe drive-swipe | drive+prevent',
-		'touch-moved/stationary': 'on-drawer-axis/scroller-in-control |  | leave',
-		'touch-moved/non-cancelable': 'on-drawer-axis/scroller-in-control |  | leave',
-		'touch-moved/two-fingers': 'on-drawer-axis/scroller-in-control |  | leave',
-		'touch-moved/selects-text': 'on-drawer-axis/scroller-in-control |  | leave',
-		'touch-moved/not-overflowing': 'on-drawer-axis/scroller-in-control |  | block+prevent',
+		'touch-started/plain': 'swiping/no-scroller | press-swipe | none',
+		'touch-started/scroller': 'scroller-in-control |  | none',
+		'touch-started/cross-axis-target': 'pending-slop/no-scroller |  | none',
+		'touch-moved/toward-dismiss-at-edge': 'swiping/scroller-yielded | press-swipe drive-swipe | drive+prevent',
+		'touch-moved/toward-dismiss-away-from-edge': 'scroller-in-control |  | leave',
+		'touch-moved/backward': 'scroller-in-control |  | leave',
+		'touch-moved/cross-axis': 'swiping/scroller-yielded | press-swipe drive-swipe | drive+prevent',
+		'touch-moved/sub-slop': 'swiping/scroller-yielded | press-swipe drive-swipe | drive+prevent',
+		'touch-moved/stationary': 'scroller-in-control |  | leave',
+		'touch-moved/non-cancelable': 'scroller-in-control |  | leave',
+		'touch-moved/two-fingers': 'scroller-in-control |  | leave',
+		'touch-moved/selects-text': 'scroller-in-control |  | leave',
+		'touch-moved/not-overflowing': 'scroller-in-control |  | block+prevent',
 		'touch-ended': 'idle |  | none',
 		'touch-cancelled': 'idle |  | none',
 		'touch-ended/another-touch': 'idle |  | none',
 		'touch-cancelled/another-touch': 'idle |  | none',
 	},
-	'on-drawer-axis/scroller-yielded': {
+	'swiping/scroller-yielded': {
 		'touch-started/outside-popup': 'idle | cancel-swipe | none',
 		'touch-started/ignored': 'idle | cancel-swipe | none',
-		'touch-started/plain': 'on-drawer-axis/no-scroller | cancel-swipe press-swipe | none',
-		'touch-started/scroller': 'on-drawer-axis/scroller-in-control | cancel-swipe | none',
-		'touch-started/cross-axis-target': 'pending-slop/no-scroller | cancel-swipe press-swipe | none',
-		'touch-moved/toward-dismiss-at-edge': 'on-drawer-axis/scroller-yielded | drive-swipe | drive+prevent',
-		'touch-moved/toward-dismiss-away-from-edge': 'on-drawer-axis/scroller-yielded | drive-swipe | drive+prevent',
-		'touch-moved/backward': 'on-drawer-axis/scroller-yielded | drive-swipe | drive+prevent',
-		'touch-moved/cross-axis': 'on-drawer-axis/scroller-yielded | drive-swipe | drive+prevent',
-		'touch-moved/sub-slop': 'on-drawer-axis/scroller-yielded | drive-swipe | drive+prevent',
-		'touch-moved/stationary': 'on-drawer-axis/scroller-yielded | drive-swipe | drive+prevent',
-		'touch-moved/non-cancelable': 'on-drawer-axis/scroller-yielded | drive-swipe | drive',
-		'touch-moved/two-fingers': 'on-drawer-axis/scroller-yielded |  | leave',
-		'touch-moved/selects-text': 'on-drawer-axis/scroller-yielded |  | leave',
-		'touch-moved/not-overflowing': 'on-drawer-axis/scroller-yielded |  | block+prevent',
+		'touch-started/plain': 'swiping/no-scroller | cancel-swipe press-swipe | none',
+		'touch-started/scroller': 'scroller-in-control | cancel-swipe | none',
+		'touch-started/cross-axis-target': 'pending-slop/no-scroller | cancel-swipe | none',
+		'touch-moved/toward-dismiss-at-edge': 'swiping/scroller-yielded | drive-swipe | drive+prevent',
+		'touch-moved/toward-dismiss-away-from-edge': 'swiping/scroller-yielded | drive-swipe | drive+prevent',
+		'touch-moved/backward': 'swiping/scroller-yielded | drive-swipe | drive+prevent',
+		'touch-moved/cross-axis': 'swiping/scroller-yielded | drive-swipe | drive+prevent',
+		'touch-moved/sub-slop': 'swiping/scroller-yielded | drive-swipe | drive+prevent',
+		'touch-moved/stationary': 'swiping/scroller-yielded | drive-swipe | drive+prevent',
+		'touch-moved/non-cancelable': 'swiping/scroller-yielded | drive-swipe | drive',
+		'touch-moved/two-fingers': 'swiping/scroller-yielded |  | leave',
+		'touch-moved/selects-text': 'swiping/scroller-yielded |  | leave',
+		'touch-moved/not-overflowing': 'swiping/scroller-yielded |  | block+prevent',
 		'touch-ended': 'idle | release-swipe | none',
 		'touch-cancelled': 'idle | cancel-swipe | none',
 		'touch-ended/another-touch': 'idle | release-swipe/other-touch-ended | none',
 		'touch-cancelled/another-touch': 'idle | cancel-swipe | none',
 	},
 	'yielded-to-scroll': {
-		'touch-started/outside-popup': 'idle | cancel-swipe | none',
-		'touch-started/ignored': 'idle | cancel-swipe | none',
-		'touch-started/plain': 'on-drawer-axis/no-scroller | cancel-swipe press-swipe | none',
-		'touch-started/scroller': 'on-drawer-axis/scroller-in-control | cancel-swipe | none',
-		'touch-started/cross-axis-target': 'pending-slop/no-scroller | cancel-swipe press-swipe | none',
+		'touch-started/outside-popup': 'idle |  | none',
+		'touch-started/ignored': 'idle |  | none',
+		'touch-started/plain': 'swiping/no-scroller | press-swipe | none',
+		'touch-started/scroller': 'scroller-in-control |  | none',
+		'touch-started/cross-axis-target': 'pending-slop/no-scroller |  | none',
 		'touch-moved/toward-dismiss-at-edge': 'yielded-to-scroll |  | leave',
 		'touch-moved/toward-dismiss-away-from-edge': 'yielded-to-scroll |  | leave',
 		'touch-moved/backward': 'yielded-to-scroll |  | leave',
@@ -238,10 +235,10 @@ const table: Record<Row, Record<Column, string>> = {
 		'touch-moved/two-fingers': 'yielded-to-scroll |  | leave',
 		'touch-moved/selects-text': 'yielded-to-scroll |  | leave',
 		'touch-moved/not-overflowing': 'yielded-to-scroll |  | leave',
-		'touch-ended': 'idle | leave-swipe-unclaimed/yielded-to-scroll | none',
-		'touch-cancelled': 'idle | cancel-swipe | none',
-		'touch-ended/another-touch': 'idle | leave-swipe-unclaimed/yielded-to-scroll | none',
-		'touch-cancelled/another-touch': 'idle | cancel-swipe | none',
+		'touch-ended': 'idle |  | none',
+		'touch-cancelled': 'idle |  | none',
+		'touch-ended/another-touch': 'idle |  | none',
+		'touch-cancelled/another-touch': 'idle |  | none',
 	},
 };
 
@@ -259,24 +256,24 @@ describe('BrnDrawer touch arbitration transition table', () => {
 		expect([...types].sort()).toEqual(['touch-cancelled', 'touch-ended', 'touch-moved', 'touch-started']);
 	});
 
-	it('records for every row whether the drawer was pressed for the touch', () => {
-		const claims = (Object.keys(rows) as Row[]).map((row) => {
-			const state = rows[row]();
-			return [row, state.kind === 'idle' ? 'none' : state.claim];
+	it('holds a drawer press only in the swiping rows, so only they end the swipe', () => {
+		const holds = (Object.keys(rows) as Row[]).map((row) => {
+			const step = nextBrnDrawerTouchState(rows[row](), columns['touch-cancelled'], down);
+			return [row, step.commands.length > 0];
 		});
-		expect(Object.fromEntries(claims)).toEqual({
-			idle: 'none',
-			'pending-slop/no-scroller': 'drawer-pressed',
-			'pending-slop/scroller-in-control': 'drawer-not-pressed',
-			'on-drawer-axis/no-scroller': 'drawer-pressed',
-			'on-drawer-axis/scroller-in-control': 'drawer-not-pressed',
-			'on-drawer-axis/scroller-yielded': 'drawer-pressed',
-			'yielded-to-scroll': 'drawer-pressed',
+		expect(Object.fromEntries(holds)).toEqual({
+			idle: false,
+			'pending-slop/no-scroller': false,
+			'pending-slop/scroller-in-control': false,
+			'swiping/no-scroller': true,
+			'scroller-in-control': false,
+			'swiping/scroller-yielded': true,
+			'yielded-to-scroll': false,
 		});
 	});
 
 	it('lists every state kind as a row', () => {
 		const kinds = new Set((Object.keys(rows) as Row[]).map((row) => rows[row]().kind));
-		expect([...kinds].sort()).toEqual(['idle', 'on-drawer-axis', 'pending-slop', 'yielded-to-scroll']);
+		expect([...kinds].sort()).toEqual(['idle', 'pending-slop', 'scroller-in-control', 'swiping', 'yielded-to-scroll']);
 	});
 });

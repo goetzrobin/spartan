@@ -89,16 +89,16 @@ export class BrnDrawerTouchArbiter {
 				this._host.send({ type: 'swipe-pressed', source: command.source, pointer: command.pointer });
 				return;
 			}
+			case 'press-attributed-swipe': {
+				this._host.send({ type: 'swipe-attributed', source: command.source, pointer: command.pointer });
+				return;
+			}
 			case 'drive-swipe': {
 				this._host.send({ type: 'swipe-moved', source: command.source, pointer: command.pointer });
 				return;
 			}
 			case 'release-swipe': {
 				this._host.send({ type: 'swipe-released', source: command.source, pointer: command.pointer });
-				return;
-			}
-			case 'leave-swipe-unclaimed': {
-				this._host.send({ type: 'swipe-unclaimed', source: command.source, reason: command.reason });
 				return;
 			}
 			case 'cancel-swipe': {
