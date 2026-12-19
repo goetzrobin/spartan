@@ -721,7 +721,7 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 ### Field
 
 1. `sel-275` **does not mark as touched when focus moves into the popup** (browser; covered)
-   e2e: "should have form validation classes and reflect control status". The trigger has no `data-touched` while the content is open.
+   rewrite brn-select-touched.spec.ts: "does not mark as touched when focus moves into the popup". The control and its field stay untouched and the field stays focused while focus is in the popup; the trigger has no `data-touched` / `data-focused` of its own (see old-sel-41).
 2. `sel-276` **validates when the popup is blurred** (browser; covered)
    e2e: "should have form validation classes and reflect control status". `aria-invalid` appears once the content closes. Ours marks the control touched when the content closes; the form control validates.
 3. `sel-277` **prop: validate** (browser; not applicable)
@@ -1482,8 +1482,8 @@ ng-primitives' select can hold a search input (`NgpSelectInput`) and supports vi
    rewrite brn-select-ng-primitives-forms.spec.ts: "does not loop writeValue back through onChange (regression)".
 7. `ngsel-39` **supports multiple selection bound to a FormControl<string[]>** (browser; covered)
    rewrite brn-select-ng-primitives-forms.spec.ts: "supports multiple selection bound to a FormControl<string[]>".
-8. `ngsel-40` **marks the control as touched on blur** (browser; gap)
-   Ours marks the control touched when the content closes.
+8. `ngsel-40` **marks the control as touched on blur** (browser; covered)
+   rewrite brn-select-touched.spec.ts: "marks the control as touched on blur". Untouched while the popup is open, touched once an outside press closes it.
 
 ## select-haspopup.test.ts
 
@@ -1783,8 +1783,8 @@ ng-primitives' select can hold a search input (`NgpSelectInput`) and supports vi
    rewrite brn-select-ng-primitives-signal-forms.spec.ts: "reflects the disabled state from the field".
 4. `ngsel-163` **supports multiple selection bound to a string[] field** (browser; covered)
    rewrite brn-select-ng-primitives-signal-forms.spec.ts: "supports multiple selection bound to a string[] field".
-5. `ngsel-164` **marks the field as touched on blur** (browser; gap)
-   Ours marks the control touched when the content closes.
+5. `ngsel-164` **marks the field as touched on blur** (browser; covered)
+   rewrite brn-select-touched.spec.ts: "marks the field as touched on blur". Untouched while the popup is open, touched once an outside press closes it.
 6. `ngsel-165` **reports validation errors from the field** (browser; covered)
    rewrite brn-select-ng-primitives-signal-forms.spec.ts: "reports validation errors from the field".
 
