@@ -72,19 +72,34 @@ function scrollableAncestor(target: Element | null, root: HTMLElement, axis: Brn
 	return scrollableAncestor(target.parentElement, root, axis);
 }
 
+const SCROLL_EDGE_TOLERANCE = 1;
+
+function maxScroll(scroller: HTMLElement, axis: BrnOrientation): number {
+	return axis === 'vertical'
+		? Math.max(0, scroller.scrollHeight - scroller.clientHeight)
+		: Math.max(0, scroller.scrollWidth - scroller.clientWidth);
+}
+
+function originOnRight(scroller: HTMLElement): boolean {
+	const style = getComputedStyle(scroller);
+	const reversed = style.flexDirection === 'row-reverse' && style.display.includes('flex');
+	return (style.direction === 'rtl') !== reversed;
+}
+
 function atSwipeEdge(scroller: HTMLElement, direction: BrnDrawerSwipeDirection): boolean {
 	switch (direction) {
 		case 'down': {
 			return scroller.scrollTop <= 0;
 		}
 		case 'up': {
-			return scroller.scrollTop >= scroller.scrollHeight - scroller.clientHeight;
+			return scroller.scrollTop >= maxScroll(scroller, 'vertical');
 		}
-		case 'right': {
-			return scroller.scrollLeft <= 0;
-		}
+		case 'right':
 		case 'left': {
-			return scroller.scrollLeft >= scroller.scrollWidth - scroller.clientWidth;
+			const fromRight = originOnRight(scroller);
+			const offset = fromRight ? -scroller.scrollLeft : scroller.scrollLeft;
+			if (direction === (fromRight ? 'left' : 'right')) return offset <= 0;
+			return offset > 0 && maxScroll(scroller, 'horizontal') - Math.ceil(offset) <= SCROLL_EDGE_TOLERANCE;
 		}
 	}
 }
