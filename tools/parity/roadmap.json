@@ -262,6 +262,13 @@
 		"notApplicable": ["ng-primitives"]
 	},
 	{
+		"primitive": "Message scroller",
+		"state": "rewrite started (message-scroller-next), unmerged",
+		"inventory": "message-scroller",
+		"thirdParty": "@shadcn/react message-scroller",
+		"notApplicable": ["Base UI", "ng-primitives"]
+	},
+	{
 		"primitive": "Pagination",
 		"state": "rewritten (pagination-next), unmerged",
 		"notApplicable": ["Base UI"],
