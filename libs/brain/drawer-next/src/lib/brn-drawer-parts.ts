@@ -7,6 +7,7 @@ import {
 	computed,
 	inject,
 	input,
+	isDevMode,
 } from '@angular/core';
 import {
 	BrnDialogClose,
@@ -26,7 +27,6 @@ import {
 	brnDrawerMeasured,
 	brnDrawerPopupTransform,
 	brnDrawerRegisterSwipeProperties,
-	brnReportDrawer,
 } from './brn-drawer-dom';
 import { injectBrnDrawerRoot } from './brn-drawer-token';
 import { BrnDrawerViewport } from './brn-drawer-viewport';
@@ -125,7 +125,7 @@ export class BrnDrawerPopup {
 	private readonly _destroyRef = inject(DestroyRef);
 
 	constructor() {
-		if (this._viewport === null) brnReportDrawer(BRN_DRAWER_POPUP_OUTSIDE_VIEWPORT, this._element);
+		if (this._viewport === null && isDevMode()) console.error(BRN_DRAWER_POPUP_OUTSIDE_VIEWPORT, this._element);
 		this._destroyRef.onDestroy(() => {
 			this._drawer.send({ type: 'popup-unmounted' });
 		});
