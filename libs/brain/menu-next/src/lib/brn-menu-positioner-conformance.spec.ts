@@ -9,7 +9,7 @@ import type {
 } from '@spartan-ng/brain/popover-next';
 import { page } from 'vitest/browser';
 import { BrnMenuImports } from '../index';
-import { get, settle, until } from './brn-menu-testing';
+import { get, settle, until } from './brn-menu-testing.test';
 
 const ANCHOR_WIDTH = 72;
 const ANCHOR_HEIGHT = 36;

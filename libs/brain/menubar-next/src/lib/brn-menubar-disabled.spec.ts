@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { BrnMenubarImports } from '../index';
-import { get, settle } from './brn-menubar-testing';
+import { get, settle } from './brn-menubar-testing.test';
 
 @Component({
 	imports: [BrnMenubarImports],

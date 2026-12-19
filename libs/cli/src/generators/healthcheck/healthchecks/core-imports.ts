@@ -6,7 +6,6 @@ export const coreImportsHealthcheck: Healthcheck = {
 	name: 'Core imports',
 	async detect(tree, failure) {
 		visitNotIgnoredFiles(tree, '/', (file) => {
-			// if the file is a .ts file, check for core imports
 			if (!file.endsWith('.ts')) {
 				return;
 			}

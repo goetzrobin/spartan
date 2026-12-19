@@ -1,3 +1,4 @@
+import type { BrnPopupPress } from './brn-popover-interacted';
 import type {
 	BrnFocusLeaveElsewhere,
 	BrnFocusWhen,
@@ -6,7 +7,6 @@ import type {
 	BrnPopoverChangeReason,
 	BrnPopoverCommand,
 	BrnPopoverState,
-	BrnPopupPress,
 	BrnProgramPinRelease,
 	BrnScrollBehavior,
 	BrnTriggerId,
@@ -23,6 +23,12 @@ export type BrnPopoverFinalFocus =
 	| { kind: 'none' }
 	| { kind: 'custom' }
 	| { kind: 'trigger'; when: BrnFocusWhen; blockedBy: readonly BrnPopoverChangeReason[] };
+
+export interface BrnPopoverBubbles {
+	escapeKey: boolean;
+	itemPress: boolean;
+	popupTab: boolean;
+}
 
 export interface BrnPopoverContext {
 	controlled: boolean;
@@ -45,6 +51,8 @@ export interface BrnPopoverContext {
 	closeOnFocusOut: boolean;
 	programPinReleasedBy: BrnProgramPinRelease;
 	popupPress: BrnPopupPress;
+	hasChildren: boolean;
+	bubbles: BrnPopoverBubbles;
 }
 
 export type BrnPopoverStep =

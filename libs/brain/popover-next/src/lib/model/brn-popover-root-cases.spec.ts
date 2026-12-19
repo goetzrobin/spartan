@@ -1,5 +1,6 @@
+import { brnMs } from '@spartan-ng/brain/core';
 import { brnDefaultContext } from './brn-popover-context';
-import { brnPopoverActiveTrigger, brnPopoverTriggerStatus } from './brn-popover-derived';
+import { brnPopoverActiveTrigger, brnPopoverPressOpened, brnPopoverTriggerStatus } from './brn-popover-derived';
 import type { BrnPopoverContext, BrnPopoverEvent, BrnPopoverState, BrnPopoverStep } from './brn-popover-model';
 import { toBrnTriggerId } from './brn-popover-model';
 import { initialBrnPopoverState, nextBrnPopoverState } from './brn-popover-transition';
@@ -11,7 +12,12 @@ const controlled = brnDefaultContext(true);
 const press: BrnPopoverEvent = { type: 'trigger-press', trigger: T1, input: 'mouse', action: 'activate' };
 const hoverNow: BrnPopoverEvent = { type: 'hover-enter', trigger: T1, delay: 0, via: 'hover', warm: false };
 const popupEnter: BrnPopoverEvent = { type: 'hover-enter', trigger: T1, delay: 0, via: 'hover', warm: false };
-const popupLeave: BrnPopoverEvent = { type: 'hover-leave', closeDelay: 0, from: { kind: 'popup' }, via: 'hover' };
+const popupLeave: BrnPopoverEvent = {
+	type: 'hover-leave',
+	closeDelay: brnMs(0),
+	from: { kind: 'popup' },
+	via: 'hover',
+};
 const closeTimer: BrnPopoverEvent = { type: 'timer-elapsed', timer: 'hover-close', trigger: null };
 
 function run(context: BrnPopoverContext, events: readonly BrnPopoverEvent[], from?: BrnPopoverState) {
@@ -231,5 +237,17 @@ describe('content-replaced', () => {
 		const closing = run(kept, [press, press, { type: 'content-replaced' }]);
 		expect(closing.state).toMatchObject({ kind: 'closed', kept: false });
 		expect(run(plain, [{ type: 'content-replaced' }]).steps[0]).toMatchObject({ commands: [], request: null });
+	});
+});
+
+describe('brnPopoverPressOpened', () => {
+	const programOpen: BrnPopoverEvent = { type: 'program-open', trigger: null };
+
+	it('is true only while a trigger press owns the open popup', () => {
+		expect(brnPopoverPressOpened(run(plain, [press]).state)).toBe(true);
+		expect(brnPopoverPressOpened(run(plain, [hoverNow]).state)).toBe(false);
+		expect(brnPopoverPressOpened(run(plain, [programOpen]).state)).toBe(false);
+		expect(brnPopoverPressOpened(run(plain, [press, press]).state)).toBe(false);
+		expect(brnPopoverPressOpened(initialBrnPopoverState(false, plain))).toBe(false);
 	});
 });

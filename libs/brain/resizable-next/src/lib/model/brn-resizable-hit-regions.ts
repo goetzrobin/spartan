@@ -1,5 +1,5 @@
 import type { BrnOrientation, BrnPx } from '@spartan-ng/brain/core';
-import { brnPixels } from './brn-resizable-pixels';
+import { brnPx } from '@spartan-ng/brain/core/pure';
 
 export interface BrnRect {
 	readonly x: BrnPx;
@@ -28,8 +28,8 @@ export interface BrnResizeTargetMinimumSize {
 export type BrnPointerPrecision = 'coarse' | 'fine';
 
 export const BRN_RESIZE_TARGET_MINIMUM_SIZE: BrnResizeTargetMinimumSize = {
-	coarse: brnPixels(20),
-	fine: brnPixels(10),
+	coarse: brnPx(20),
+	fine: brnPx(10),
 };
 
 export type BrnGroupChild<Panel, Handle> =
@@ -61,7 +61,7 @@ export function brnSortByOffset<Item extends { readonly box: BrnOffsetBox }>(
 }
 
 export function brnRect(x: number, y: number, width: number, height: number): BrnRect {
-	return { x: brnPixels(x), y: brnPixels(y), width: brnPixels(width), height: brnPixels(height) };
+	return { x: brnPx(x), y: brnPx(y), width: brnPx(width), height: brnPx(height) };
 }
 
 export function brnDoRectsIntersect(a: BrnRect, b: BrnRect): boolean {
@@ -72,10 +72,10 @@ export function brnDistanceToRect(point: BrnPoint, rect: BrnRect): BrnDistance {
 	const right = rect.x + rect.width;
 	const bottom = rect.y + rect.height;
 	return {
-		x: brnPixels(
+		x: brnPx(
 			point.x >= rect.x && point.x <= right ? 0 : Math.min(Math.abs(point.x - rect.x), Math.abs(point.x - right)),
 		),
-		y: brnPixels(
+		y: brnPx(
 			point.y >= rect.y && point.y <= bottom ? 0 : Math.min(Math.abs(point.y - rect.y), Math.abs(point.y - bottom)),
 		),
 	};
@@ -90,7 +90,7 @@ export function brnClosestRect(
 	rects: readonly BrnRect[],
 	target: BrnRect,
 ): BrnRect | null {
-	const center = { x: brnPixels(target.x + target.width / 2), y: brnPixels(target.y + target.height / 2) };
+	const center = { x: brnPx(target.x + target.width / 2), y: brnPx(target.y + target.height / 2) };
 	return (
 		rects.reduce<{ readonly rect: BrnRect; readonly distance: number } | null>((closest, rect) => {
 			const distance = along(orientation, brnDistanceToRect(center, rect));

@@ -93,7 +93,8 @@ function pressOwnTrigger(state: OpenState, context: BrnPopoverContext, press: Tr
 				case 'leaving': {
 					return pressWhileLeaving(state, state.mode.returnsTo, press, close);
 				}
-				case 'crossing': {
+				case 'crossing':
+				case 'interacted': {
 					return pressByPatience(state, state.mode.patience, press, close);
 				}
 				case 'impatient':

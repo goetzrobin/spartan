@@ -342,7 +342,7 @@ class OrphanTriggerHost {}
 
 describe('BrnContextMenu roots', () => {
 	it('throws when the area is placed outside a context menu [ctx-13]', () => {
-		expect(() => TestBed.createComponent(OrphanTriggerHost)).toThrow(/BrnMenuState/);
+		expect(() => TestBed.createComponent(OrphanTriggerHost)).toThrow(/BrnMenuStore/);
 	});
 
 	it('opens only the innermost context menu and the outer one on its own area [ctx-34]', async () => {

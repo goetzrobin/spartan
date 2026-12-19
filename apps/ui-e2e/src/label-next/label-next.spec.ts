@@ -8,7 +8,7 @@ const A11Y_RULES = {
 };
 
 test.describe('label-next', () => {
-	test('has an id generated when none is given, and names the input it wraps', async ({ page }) => {
+	test('has an id generated when none is given, and names the input it wraps [old-lbl-2]', async ({ page }) => {
 		await gotoStory(page, 'label-next--default');
 		await checkA11y(page, STORY_ROOT, A11Y_RULES);
 		const label = page.locator('[hlmLabel]');
@@ -18,7 +18,7 @@ test.describe('label-next', () => {
 		await expect(page.getByRole('textbox', { name: 'E-Mail' })).toHaveCount(1);
 	});
 
-	test('keeps the id it is given', async ({ page }) => {
+	test('keeps the id it is given [old-lbl-1, ng-lbl-2]', async ({ page }) => {
 		await gotoStory(page, 'label-next--custom-id');
 		await expect(page.locator('[hlmLabel]')).toHaveAttribute('id', 'my-id');
 	});

@@ -6,11 +6,9 @@ export const brainRadioHealthcheck: Healthcheck = {
 	name: 'Brain Radio',
 	async detect(tree, failure) {
 		visitNotIgnoredFiles(tree, '/', (file) => {
-			// if the file is a .ts or .htlm file, check for brain radio
 			if (!file.endsWith('.ts') && !file.endsWith('.html')) {
 				return;
 			}
-			// if it is the HlmRadioComponent itself skip it.
 			if (file.endsWith('hlm-radio.component.ts') || file.endsWith('hlm-radio.ts')) {
 				return;
 			}

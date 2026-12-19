@@ -7,7 +7,6 @@ export const moduleImportsHealthcheck: Healthcheck = {
 	name: 'Module imports',
 	async detect(tree, failure) {
 		visitNotIgnoredFiles(tree, '/', (file) => {
-			// if the file is a .ts or .json file, check for helm imports/packages
 			if (!file.endsWith('.ts')) {
 				return;
 			}

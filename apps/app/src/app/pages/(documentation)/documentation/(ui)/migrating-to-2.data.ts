@@ -915,6 +915,15 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				note: "As in Base UI, every -next overlay stops the propagation of the Escape it handles. Call allowPropagation() on the close details (reason 'escape-key') in (openChangeDetails) to let it go on to window listeners; listeners on the document still see it, except for an overlay inside a shadow root: the tree handles that Escape on the ShadowRoot it was registered with and stops it there, so document listeners miss it too.",
 			},
 			{
+				id: 'submenu-shift-tab',
+				kind: 'behaviour',
+				lib: 'helm',
+				from: 'Shift+Tab inside a submenu closes the whole menu and puts focus on the root trigger',
+				to: 'Shift+Tab inside a submenu closes only that submenu and puts focus on its submenu trigger; the parent menu stays open',
+				by: 'notice',
+				note: 'As in Base UI. Tab without Shift still closes every level.',
+			},
+			{
 				id: 'trigger-template',
 				kind: 'input',
 				lib: 'helm',
@@ -1552,6 +1561,15 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				to: 'left and right are physical sides in every direction',
 				by: 'notice',
 				note: 'As in Base UI, where left and right are physical and inline-start and inline-end follow the text direction. Write inline-start for left and inline-end for right to keep the 1.x side of the menu in both directions.',
+			},
+			{
+				id: 'submenu-shift-tab',
+				kind: 'behaviour',
+				lib: 'helm',
+				from: 'Shift+Tab inside a submenu closes the whole menu and puts focus on the root trigger',
+				to: 'Shift+Tab inside a submenu closes only that submenu and puts focus on its submenu trigger; the parent menu stays open',
+				by: 'notice',
+				note: 'As in Base UI. Tab without Shift still closes every level.',
 			},
 			{
 				id: 'sym-inject-config',
@@ -3021,6 +3039,15 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				to: 'an Escape that asks an open overlay to close stops at the document, even when the close is cancelled',
 				by: 'notice',
 				note: "As in Base UI, every -next overlay stops the propagation of the Escape it handles. Call allowPropagation() on the close details (reason 'escape-key') in (openChangeDetails) to let it go on to window listeners; listeners on the document still see it, except for an overlay inside a shadow root: the tree handles that Escape on the ShadowRoot it was registered with and stops it there, so document listeners miss it too.",
+			},
+			{
+				id: 'submenu-shift-tab',
+				kind: 'behaviour',
+				lib: 'helm',
+				from: 'Shift+Tab inside a submenu closes the whole menu and puts focus on the root trigger',
+				to: 'Shift+Tab inside a submenu closes only that submenu and puts focus on its submenu trigger; the parent menu stays open',
+				by: 'notice',
+				note: 'As in Base UI. Tab without Shift still closes every level.',
 			},
 			{
 				id: 'trigger-template',

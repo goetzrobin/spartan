@@ -6,7 +6,6 @@ export const scrollAreaHealthcheck: Healthcheck = {
 	name: 'Helm Scroll Area',
 	async detect(tree, failure) {
 		visitNotIgnoredFiles(tree, '/', (file) => {
-			// if the file is a .ts or .htlm file, check for helm icons
 			if (!file.endsWith('.ts') && !file.endsWith('.html')) {
 				return;
 			}

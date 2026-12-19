@@ -47,7 +47,6 @@ function replaceSelector(tree: Tree) {
 	const owned = ownedHelmCopies(tree);
 	// if the element is `<brn-toggle-group hlm` then we need to replace it with `<hlm-toggle-group`
 	visitFiles(tree, '.', (path) => {
-		// if this is not an html file or typescript file (inline templates) then skip
 		if ((!path.endsWith('.html') && !path.endsWith('.ts')) || owned(path)) {
 			return;
 		}
@@ -61,7 +60,6 @@ function replaceSelector(tree: Tree) {
 		if (content.includes('brn-toggle-group')) {
 			// <brn-toggle-group hlm but between
 			content = replaceBrnToggleGroup(content);
-			// replace closing tag
 			content = content.replace(/<\/brn-toggle-group>/g, '</hlm-toggle-group>');
 
 			tree.write(path, content);
@@ -74,7 +72,6 @@ function replaceBrnToggleGroup(input) {
 	return input
 		.split(/(?=<)/)
 		.map((tag) => {
-			// Skip if not a brn-toggle-group tag
 			if (!tag.startsWith('<brn-toggle-group')) {
 				return tag;
 			}

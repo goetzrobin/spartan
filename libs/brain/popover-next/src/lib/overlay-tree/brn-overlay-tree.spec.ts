@@ -116,7 +116,7 @@ describe.each(brnChangeDetectionModes)('BrnOverlayTree (%s)', (_mode, providers)
 	});
 
 	describe('focus leaving', () => {
-		it('tells every overlay that does not hold the newly focused element, the top one first', () => {
+		it('tells only the overlays that held the element focus came from and not the new one, the top one first', () => {
 			const log: string[] = [];
 			const parent = overlay(tree, log, 'parent');
 			const child = overlay(tree, log, 'child');
@@ -124,12 +124,21 @@ describe.each(brnChangeDetectionModes)('BrnOverlayTree (%s)', (_mode, providers)
 			element('button', parent.popup).focus();
 			expect(log).toEqual(['child focus-out']);
 			element('button').focus();
-			expect(log).toEqual(['child focus-out', 'child focus-out', 'parent focus-out']);
+			expect(log).toEqual(['child focus-out', 'parent focus-out']);
+			child.unregister();
+			const nested = overlay(tree, log, 'nested', parent.popup);
+			element('button', nested.popup).focus();
+			element('button').focus();
+			expect(log).toEqual(['child focus-out', 'parent focus-out', 'nested focus-out', 'parent focus-out']);
 		});
 
-		it('reports focus that leaves on a pointer press outside, as soon as it moves [root-41]', () => {
+		it('reports focus that leaves the popup on a pointer press outside, as soon as it moves [root-41]', () => {
 			const a = overlay(tree);
 			const outside = element('button');
+			outside.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+			outside.focus();
+			expect(a.focusOuts).toBe(0);
+			element('button', a.popup).focus();
 			outside.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
 			outside.focus();
 			expect(a.focusOuts).toBe(1);
@@ -146,6 +155,7 @@ describe.each(brnChangeDetectionModes)('BrnOverlayTree (%s)', (_mode, providers)
 
 		it('reports focus that a press moves to any other element that opens a dialog', () => {
 			const a = overlay(tree);
+			element('button', a.popup).focus();
 			const other = element('button');
 			other.setAttribute('aria-haspopup', 'dialog');
 			other.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
@@ -179,6 +189,7 @@ describe.each(brnChangeDetectionModes)('BrnOverlayTree (%s)', (_mode, providers)
 			const a = overlay(tree);
 			const inside = element('button', a.popup);
 			const outside = element('button');
+			inside.focus();
 			inside.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, composed: true }));
 			inside.dispatchEvent(new PointerEvent('pointercancel', { bubbles: true, composed: true }));
 			outside.focus();
@@ -194,6 +205,7 @@ describe.each(brnChangeDetectionModes)('BrnOverlayTree (%s)', (_mode, providers)
 			const a = overlay(tree);
 			const inside = element('button', a.popup);
 			const outside = element('button');
+			inside.focus();
 			inside.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, composed: true }));
 			inside.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, composed: true }));
 			await new Promise((resolve) => setTimeout(resolve, 10));
@@ -203,6 +215,7 @@ describe.each(brnChangeDetectionModes)('BrnOverlayTree (%s)', (_mode, providers)
 
 		it('does not record a press of another mouse button', () => {
 			const a = overlay(tree);
+			element('button', a.popup).focus();
 			const outside = element('button');
 			outside.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, composed: true, button: 2 }));
 			outside.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, composed: true, button: 2 }));
@@ -502,6 +515,7 @@ describe.each(brnChangeDetectionModes)('BrnOverlayTree (%s)', (_mode, providers)
 			const parent = overlay(tree, log, 'parent');
 			const child = overlay(tree, log, 'child');
 			parent.popup.append(child.trigger);
+			element('button', child.popup).focus();
 			pressFocusing(element('button', parent.popup));
 			expect(log).toEqual(['child focus-out', 'child outside']);
 		});

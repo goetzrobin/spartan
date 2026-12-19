@@ -8,7 +8,6 @@ export const namingConventionHealthcheck: Healthcheck = {
 	name: 'Naming Conventions',
 	async detect(tree, failure) {
 		visitNotIgnoredFiles(tree, '/', (file) => {
-			// if the file is a .ts file check for old naming conventions
 			if (!file.endsWith('.ts')) {
 				return;
 			}

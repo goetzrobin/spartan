@@ -6,7 +6,6 @@ export const progressHealthcheck: Healthcheck = {
 	name: 'Helm Progress',
 	async detect(tree, failure) {
 		visitNotIgnoredFiles(tree, '/', (file) => {
-			// if the file is a .ts or .html file, check for helm progress components
 			if (!file.endsWith('.ts') && !file.endsWith('.html')) {
 				return;
 			}

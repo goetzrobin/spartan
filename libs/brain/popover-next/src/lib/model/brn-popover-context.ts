@@ -1,7 +1,9 @@
 import type { BrnPopoverContext } from './brn-popover-model';
-import type { BrnPopoverFinalFocus } from './brn-popover-step-model';
+import type { BrnPopoverBubbles, BrnPopoverFinalFocus } from './brn-popover-step-model';
 
 export const BRN_FINAL_FOCUS_TRIGGER: BrnPopoverFinalFocus = { kind: 'trigger', when: 'always', blockedBy: [] };
+
+export const BRN_NO_BUBBLES: BrnPopoverBubbles = { escapeKey: false, itemPress: false, popupTab: false };
 
 export function brnDefaultContext(controlled: boolean): BrnPopoverContext {
 	return {
@@ -25,5 +27,7 @@ export function brnDefaultContext(controlled: boolean): BrnPopoverContext {
 		closeOnFocusOut: true,
 		programPinReleasedBy: 'owner-leave',
 		popupPress: 'pins',
+		hasChildren: false,
+		bubbles: BRN_NO_BUBBLES,
 	};
 }

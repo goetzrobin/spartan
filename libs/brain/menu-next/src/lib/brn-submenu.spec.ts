@@ -2,9 +2,9 @@ import { ChangeDetectionStrategy, Component, getDebugNode, signal } from '@angul
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { page, userEvent } from 'vitest/browser';
-import { BrnMenu, BrnMenuImports } from '../index';
-import { BrnMenuState } from './brn-menu-state';
-import { find, focused, get, hover, pointer, settle } from './brn-menu-testing';
+import { BrnMenu, BrnMenuImports, BrnSubmenu } from '../index';
+import { BrnMenuStore } from './brn-menu-store';
+import { find, focused, get, hover, pointer, settle } from './brn-menu-testing.test';
 
 @Component({
 	imports: [BrnMenuImports],
@@ -427,10 +427,7 @@ describe('BrnSubmenu', () => {
 			await hoverOpen('share');
 			await hoverOpen('social', 'share');
 			host.changes.length = 0;
-			fixture.debugElement
-				.query(By.directive(BrnMenu))
-				.injector.get(BrnMenuState)
-				.closeTree(new KeyboardEvent('keydown', { key: 'Escape' }));
+			fixture.debugElement.query(By.directive(BrnMenu)).injector.get(BrnMenu).api.close();
 			expect(host.changes).toEqual(['social:false', 'share:false', 'root:false']);
 		});
 
@@ -438,9 +435,21 @@ describe('BrnSubmenu', () => {
 			await openRoot();
 			await hoverOpen('share');
 			host.changes.length = 0;
-			fixture.debugElement.query(By.directive(BrnMenu)).injector.get(BrnMenuState).closeChildren();
+			getDebugNode(get('share'))?.injector.get(BrnSubmenu).api.close();
 			get('new').focus();
 			expect(host.changes).toEqual(['share:false']);
+			await settle(fixture, 30);
+			expect(find('share-menu')).toBeNull();
+			expect(host.changes).toEqual(['share:false']);
+			expect(get('menu').hasAttribute('data-open')).toBe(true);
+		});
+
+		it('closes an open child exactly once when only the highlight moves to a sibling', async () => {
+			host.delay.set(0);
+			await openRoot();
+			await hoverOpen('share');
+			host.changes.length = 0;
+			get('new').focus();
 			await settle(fixture, 30);
 			expect(find('share-menu')).toBeNull();
 			expect(host.changes).toEqual(['share:false']);
@@ -478,14 +487,31 @@ describe('BrnSubmenu', () => {
 			expect(focused()).toBe('after');
 		});
 
-		it('closes every level on Shift+Tab from a submenu and focuses the root trigger [menu-35]', async () => {
+		it('closes only the submenu on Shift+Tab from it and focuses the submenu trigger [menu-35]', async () => {
 			await openRoot();
 			await press('{ArrowDown}{ArrowRight}');
 			await press('{Shift>}{Tab}{/Shift}');
 			await settle(fixture, 30);
 			expect(find('share-menu')).toBeNull();
-			expect(find('menu')).toBeNull();
-			expect(focused()).toBe('trigger');
+			expect(focused()).toBe('share');
+			expect(find('menu')).not.toBeNull();
+		});
+
+		it('keeps a submenu open on direct trigger focus but closes it when focus returns backward [menu-527]', async () => {
+			await openRoot();
+			await press('{ArrowDown}{ArrowRight}');
+			expect(focused()).toBe('mail');
+
+			get('share').focus();
+			await settle(fixture, 30);
+			expect(find('share-menu')).not.toBeNull();
+
+			get('mail').focus();
+			await press('{Shift>}{Tab}{/Shift}');
+			await settle(fixture, 30);
+			expect(focused()).toBe('share');
+			expect(find('share-menu')).toBeNull();
+			expect(find('menu')).not.toBeNull();
 		});
 	});
 });
@@ -514,24 +540,37 @@ class RemovableSubmenuHost {
 }
 
 describe('BrnSubmenu removed from its menu', () => {
-	it('is no longer told about its parent once it is destroyed [menu-107, menu-749]', async () => {
-		const fixture = TestBed.createComponent(RemovableSubmenuHost);
-		await settle(fixture);
-		await userEvent.click(get('trigger'));
-		await settle(fixture);
-		const state = getDebugNode(get('recent'))?.injector.get(BrnMenuState);
-		if (state === undefined) throw new Error('no submenu state');
-		const closed = vi.spyOn(state, 'parentReleased');
-		get('new').focus();
-		await settle(fixture);
-		expect(closed).toHaveBeenCalled();
-		closed.mockClear();
-		fixture.componentInstance.withSubmenu.set(false);
-		await settle(fixture);
-		expect(find('recent')).toBeNull();
-		get('save').focus();
-		await settle(fixture);
-		expect(closed).not.toHaveBeenCalled();
-		fixture.destroy();
-	});
+	const closers: readonly (readonly [string, (fixture: ComponentFixture<RemovableSubmenuHost>) => void])[] = [
+		['an item press', () => get('save').click()],
+		['api.close()', (fixture) => fixture.debugElement.query(By.directive(BrnMenu)).injector.get(BrnMenu).api.close()],
+	];
+
+	it.each(closers)(
+		'is no longer told about its parent once it is destroyed, on a sibling highlight and on %s [menu-107, menu-749]',
+		async (_name, closeParent) => {
+			const fixture = TestBed.createComponent(RemovableSubmenuHost);
+			await settle(fixture);
+			await userEvent.click(get('trigger'));
+			await settle(fixture);
+			const state = getDebugNode(get('recent'))?.injector.get(BrnMenuStore);
+			if (state === undefined) throw new Error('no submenu state');
+			const sent = vi.spyOn(state.popover, 'send');
+			get('new').focus();
+			await settle(fixture);
+			expect(sent).toHaveBeenCalledWith(expect.objectContaining({ type: 'trigger-unhighlighted' }));
+			fixture.componentInstance.withSubmenu.set(false);
+			await settle(fixture);
+			expect(find('recent')).toBeNull();
+			sent.mockClear();
+			get('save').focus();
+			await settle(fixture);
+			expect(sent).not.toHaveBeenCalled();
+			closeParent(fixture);
+			await settle(fixture, 30);
+			expect(find('menu')).toBeNull();
+			expect(sent).not.toHaveBeenCalled();
+			expect(state.parent?.popover.nesting.hasChildren()).toBe(false);
+			fixture.destroy();
+		},
+	);
 });

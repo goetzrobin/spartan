@@ -1,4 +1,5 @@
 import type { BrnOrientation, BrnPx } from '@spartan-ng/brain/core';
+import { brnPx } from '@spartan-ng/brain/core/pure';
 import type { BrnCursorMember } from './brn-resizable-cursor';
 import { type BrnLayout, brnLayoutsEqual, type BrnPanelConstraints } from './brn-resizable-layout';
 import {
@@ -14,7 +15,6 @@ import {
 	type BrnSeparatorState,
 } from './brn-resizable-model';
 import { BRN_LAYOUT_TOTAL } from './brn-resizable-numbers';
-import { brnPixels } from './brn-resizable-pixels';
 import {
 	brnNeedsMeasure,
 	type BrnPanelInputs,
@@ -63,7 +63,7 @@ export function brnPanelsOf<Panel, Handle>(state: BrnResizableState<Panel, Handl
 export function brnGroupSizeOf<Panel, Handle>(state: BrnResizableState<Panel, Handle>): BrnPx {
 	switch (state.kind) {
 		case 'destroyed': {
-			return brnPixels(0);
+			return brnPx(0);
 		}
 		case 'live': {
 			return state.groupSize;
@@ -173,11 +173,11 @@ export function brnProvisionalSize(
 	if (fromLayout !== undefined) return fromLayout;
 	if (defaultSize === null || brnNeedsMeasure(defaultSize)) return BRN_LAYOUT_TOTAL;
 	return brnSizeToPercent(defaultSize, {
-		groupSize: brnPixels(0),
-		fontSize: brnPixels(0),
-		rootFontSize: brnPixels(0),
-		viewportWidth: brnPixels(0),
-		viewportHeight: brnPixels(0),
+		groupSize: brnPx(0),
+		fontSize: brnPx(0),
+		rootFontSize: brnPx(0),
+		viewportWidth: brnPx(0),
+		viewportHeight: brnPx(0),
 	});
 }
 
@@ -217,7 +217,7 @@ function brnLayoutStateSize<Panel, Handle>(
 }
 
 export function brnPanelSizeReport(percentage: number, groupSize: BrnPx): BrnPanelSizeReport {
-	return { asPercentage: percentage, inPixels: brnPixels((percentage / BRN_LAYOUT_TOTAL) * groupSize) };
+	return { asPercentage: percentage, inPixels: brnPx((percentage / BRN_LAYOUT_TOTAL) * groupSize) };
 }
 
 export function brnPanelCollapsed(panel: BrnPanelConstraints, size: number): boolean {

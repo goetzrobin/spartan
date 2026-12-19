@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { BrnMenuImports } from '../index';
-import { find, get, settle, until } from './brn-menu-testing';
+import { find, get, settle, until } from './brn-menu-testing.test';
 
 const SCROLLED_AWAY = 600;
 

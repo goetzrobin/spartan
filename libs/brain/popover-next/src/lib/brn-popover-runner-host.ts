@@ -1,6 +1,7 @@
 import type { Injector } from '@angular/core';
 import type { BrnFinalFocus, BrnInitialFocus } from './brn-popover-api';
 import type { BrnPopoverAnnouncement, BrnPopoverBehaviors } from './brn-popover-behavior';
+import type { BrnPopoverNesting } from './brn-popover-nesting';
 import type { BrnPopoverViewportRef } from './brn-popover-registry';
 import type { BrnPopoverSizer } from './brn-popover-sizer';
 import type { BrnPopoverDecision } from './model/brn-popover-decision';
@@ -35,4 +36,5 @@ export interface BrnPopoverRunnerHost {
 	readonly behavior: Pick<BrnPopoverBehaviors, 'ownerChanged' | 'hoverExit'>;
 	viewport(): BrnPopoverViewportRef | null;
 	hoverExit(command: BrnHoverExitCommand): void;
+	readonly nesting: Pick<BrnPopoverNesting, 'run'>;
 }

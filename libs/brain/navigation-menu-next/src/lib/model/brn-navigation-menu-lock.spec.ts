@@ -157,7 +157,7 @@ function popover(state: Partial<Extract<BrnPopoverState, { kind: 'open' }>>): Br
 		kind: 'open',
 		owner: { kind: 'trigger', trigger: a, gesture: { kind: 'hover', via: 'hover', warm: false } },
 		closeRequested: null,
-		entering: false,
+		entering: { kind: 'none' },
 		switchedFrom: null,
 		pendingTrigger: null,
 		modality: { focus: 'free', blocksPage: false, scrollLock: 'none' },

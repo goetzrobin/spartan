@@ -24,6 +24,7 @@ export {
 	type BrnMenuRadioGroupChangeDetails,
 } from './lib/brn-menu-checks';
 export { BrnMenuGroup, BrnMenuGroupLabel, BrnMenuSeparator } from './lib/brn-menu-group';
+export { BrnMenuHandle, createBrnMenuHandle } from './lib/brn-menu-handle';
 export {
 	BrnMenuItem,
 	type BrnMenuChangeReason,
@@ -31,9 +32,16 @@ export {
 	type BrnMenuItemRole,
 } from './lib/brn-menu-item';
 export { BrnMenuItemShortcut } from './lib/brn-menu-item-shortcut';
-export { BrnMenuArrow, BrnMenuPopup, BrnMenuPortal } from './lib/brn-menu-popup';
-export { brnPointerInput, brnRegisterMenuTrigger, type BrnMenuTriggerEntry } from './lib/brn-menu-registration';
-export { BrnMenuState, type BrnMenuItemRef } from './lib/brn-menu-state';
+export { BrnMenuArrow, BrnMenuPopup, BrnMenuPortal, provideBrnMenuPortalOwner } from './lib/brn-menu-popup';
+export {
+	BRN_MENU_KEY_RELAY,
+	BrnMenuStore,
+	provideBrnMenuStore,
+	type BrnMenuItemRef,
+	type BrnMenuKeyRelay,
+	type BrnMenuOptions,
+	type BrnMenuRelayed,
+} from './lib/brn-menu-store';
 export { BrnMenuTrigger } from './lib/brn-menu-trigger';
 export { BrnSubmenuTrigger } from './lib/brn-submenu-trigger';
 export { brnMenuNextIndex, type BrnMenuMove, type BrnMenuOrientation } from './lib/model/brn-menu-navigation';

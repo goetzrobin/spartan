@@ -8,7 +8,7 @@ import {
 	type BrnMenuCheckboxItemChangeDetails,
 	type BrnMenuRadioGroupChangeDetails,
 } from './brn-menu-checks';
-import { find, focused, get, settle } from './brn-menu-testing';
+import { find, focused, get, settle } from './brn-menu-testing.test';
 
 @Component({
 	imports: [BrnMenuImports],

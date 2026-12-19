@@ -37,14 +37,12 @@ const DETAIL_LINE = '\n\t\t ';
 export function printReport(report: HealthcheckReport): void {
 	logger.log(`${getStatus(report.status)} ${report.name}`);
 
-	// if this was a failure log the instructions
 	if (report.status === HealthcheckStatus.Failure) {
 		for (const issue of report.issues) {
 			logger.log(`\t\t ${getSeverity(issue.severity)} ${issue.details.replaceAll('\n', DETAIL_LINE)}`);
 		}
 	}
 
-	// if the healthcheck was skipped, log the reason
 	if (report.status === HealthcheckStatus.Skipped) {
 		logger.log(`\t\t ${pc.yellow(report.reason)}`);
 	}

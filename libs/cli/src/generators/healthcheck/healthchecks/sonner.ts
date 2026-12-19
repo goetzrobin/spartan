@@ -6,12 +6,10 @@ export const sonnerHealthcheck: Healthcheck = {
 	name: 'Sonner',
 	async detect(tree, failure, _) {
 		visitNotIgnoredFiles(tree, '/', (file) => {
-			// if the file is a .ts
 			if (!file.endsWith('.ts')) {
 				return;
 			}
 
-			// skip hlm-toaster itself
 			if (file.endsWith('hlm-toaster.ts')) {
 				return;
 			}

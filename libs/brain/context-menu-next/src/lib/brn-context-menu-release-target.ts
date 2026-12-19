@@ -1,4 +1,4 @@
-import type { BrnMenuState } from '@spartan-ng/brain/menu-next';
+import type { BrnMenuStore } from '@spartan-ng/brain/menu-next';
 import { type BrnPressedControl, brnPressedControlOn } from '@spartan-ng/brain/popover-next';
 import type { BrnReleaseTarget } from './model/brn-context-menu-gesture';
 import type { BrnTouchPoint } from './model/brn-long-press';
@@ -15,14 +15,14 @@ export interface BrnReleaseCause {
 
 export const BRN_RELEASE_OUTSIDE: BrnRelease = { over: 'outside', item: null };
 
-export function brnReleaseIn(menu: BrnMenuState, node: Node): BrnRelease | null {
+export function brnReleaseIn(menu: BrnMenuStore, node: Node): BrnRelease | null {
 	const item = menu.itemAt(node);
 	if (item !== null) {
 		return item.submenu() === null ? { over: 'item', item: item.element } : { over: 'submenu-trigger', item: null };
 	}
 	if (menu.content()?.contains(node) === true) return { over: 'menu', item: null };
 	for (const entry of menu.items()) {
-		const submenu = entry.submenu()?.state;
+		const submenu = entry.submenu();
 		const found = submenu?.popover.mounted() ? brnReleaseIn(submenu, node) : null;
 		if (found !== null) return found;
 	}

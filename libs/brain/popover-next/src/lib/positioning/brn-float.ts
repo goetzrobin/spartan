@@ -15,7 +15,13 @@ import {
 } from '@floating-ui/dom';
 import { type BrnPx, brnPx } from '@spartan-ng/brain/core';
 import { brnPopoverOffsetMessage } from '../brn-popover-messages';
-import { type BrnFloatMethod, brnAdaptiveOrigin, brnPlaceFloating } from './brn-float-place';
+import {
+	type BrnFloatMethod,
+	type BrnFloatRootBoundary,
+	brnAdaptiveOrigin,
+	brnApplyArrow,
+	brnPlaceFloating,
+} from './brn-float-place';
 import {
 	type BrnAlign,
 	type BrnAlignCollision,
@@ -32,7 +38,7 @@ import {
 	brnRenderedSide,
 } from './brn-placement';
 
-export type { BrnFloatMethod, BrnFloatSides } from './brn-float-place';
+export type { BrnFloatMethod, BrnFloatRootBoundary, BrnFloatSides } from './brn-float-place';
 
 export interface BrnFloatOptions {
 	readonly side: BrnSide;
@@ -201,6 +207,7 @@ export function brnFloatMiddleware(
 	options: BrnFloatOptions,
 	arrowElement: HTMLElement | null = null,
 	method: BrnFloatMethod = 'transform',
+	rootBoundary: BrnFloatRootBoundary = 'viewport',
 ): Middleware[] {
 	const padding = options.collisionPadding;
 	const flipSide = options.sideCollision === 'flip';
@@ -223,6 +230,7 @@ export function brnFloatMiddleware(
 			: [
 					shift({
 						padding,
+						rootBoundary,
 						mainAxis: options.alignCollision !== 'none',
 						crossAxis: shiftSide,
 						limiter: limitShift({
@@ -263,16 +271,6 @@ export function brnFloatPlatform(anchor: Element): Platform {
 	return { ...platform, isRTL: (element) => brnFloatIsRtl(element, anchor) };
 }
 
-function applyArrow(arrowElement: HTMLElement, result: ComputePositionReturn, placement: BrnPlacement): void {
-	const data = result.middlewareData.arrow;
-	arrowElement.style.position = 'absolute';
-	arrowElement.style.left = data?.x === undefined ? '' : `${data.x}px`;
-	arrowElement.style.top = data?.y === undefined ? '' : `${data.y}px`;
-	arrowElement.dataset['side'] = placement.side;
-	arrowElement.dataset['align'] = placement.align;
-	arrowElement.toggleAttribute('data-uncentered', (data?.centerOffset ?? 0) !== 0);
-}
-
 function commitPositionWhileHidden(floating: HTMLElement): void {
 	void floating.offsetWidth;
 }
@@ -294,6 +292,6 @@ export function brnApplyFloat(
 	const hidden = result.middlewareData.hide?.referenceHidden === true;
 	if (!hidden && floating.hasAttribute('data-anchor-hidden')) commitPositionWhileHidden(floating);
 	floating.toggleAttribute('data-anchor-hidden', hidden);
-	if (arrowElement !== null) applyArrow(arrowElement, result, placement);
+	if (arrowElement !== null) brnApplyArrow(arrowElement, result, placement);
 	return placement;
 }

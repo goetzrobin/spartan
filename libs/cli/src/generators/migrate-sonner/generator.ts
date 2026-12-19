@@ -15,12 +15,10 @@ export async function migrateSonnerGenerator(tree: Tree, { skipFormat }: Migrate
  */
 function updateImports(tree: Tree) {
 	visitFiles(tree, '/', (path) => {
-		// if this is not a typescript file then skip
 		if (!path.endsWith('.ts')) {
 			return;
 		}
 
-		// skip hlm-toaster itself
 		if (path.endsWith('hlm-toaster.ts')) {
 			return;
 		}

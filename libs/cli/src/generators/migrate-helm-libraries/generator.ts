@@ -60,7 +60,6 @@ export async function migrateHelmLibrariesGenerator(tree: Tree, options: Migrate
 		// When libraries are provided programmatically, skip interactive prompts
 		libraries = options.libraries;
 	} else {
-		// allow the user to select which libraries to migrate
 		const selectedLibraries = await prompt({
 			type: 'multiselect',
 			name: 'libraries',
@@ -89,7 +88,6 @@ export async function migrateHelmLibrariesGenerator(tree: Tree, options: Migrate
 		return;
 	}
 
-	// if the user selected all libraries then we will update all libraries
 	if (libraries.includes('all')) {
 		libraries = existingLibraries;
 	}
@@ -142,7 +140,6 @@ async function removeExistingLibraries(
 	const tsconfigPaths = readTsConfigPathsFromTree(tree);
 
 	for (const library of libraries) {
-		// determine the library path
 		let importPath: string;
 		const compatLibrary = library.toString().replaceAll('-', '');
 
@@ -156,8 +153,6 @@ async function removeExistingLibraries(
 		else if (`@spartan-ng/ui-${compatLibrary}-helm` in tsconfigPaths) {
 			importPath = `@spartan-ng/ui-${compatLibrary}-helm`;
 		}
-
-		// get the tsconfig path for the library
 
 		const tsconfigPath = tsconfigPaths[importPath];
 
@@ -205,10 +200,8 @@ async function removeExistingLibraries(
 			// and the src directory
 			const directory = dirname(path).replace(/\/src$/, '');
 
-			// recursively remove all files in the directory
 			deleteFiles(tree, directory);
 
-			// remove the path from the tsconfig
 			updateJson(tree, getRootTsConfigPathInTree(tree), (json) => {
 				delete json.compilerOptions.paths[importPath];
 				return json;

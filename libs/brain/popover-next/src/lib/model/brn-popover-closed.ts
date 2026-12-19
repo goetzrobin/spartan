@@ -1,4 +1,5 @@
-import { brnLeavesPending } from './brn-popover-leave';
+import { brnInheritingEntry } from './brn-popover-initial';
+import { brnLeavesPending, brnUnhighlightsPending } from './brn-popover-leave';
 import type {
 	BrnPatienceAtOpen,
 	BrnPendingOpen,
@@ -37,8 +38,9 @@ function openFromClosed(
 	context: BrnPopoverContext,
 	request: BrnPopoverChange | null,
 	patience: BrnPatienceAtOpen,
+	entering = true,
 ): BrnPopoverStep {
-	const opened = openState(owner, true, context, patience, state.closes);
+	const opened = openState(owner, entering, context, patience, state.closes);
 	return {
 		state: opened,
 		commands: openingCommands(opened, state.kept ? 'show-view' : 'mount-view', context),
@@ -46,8 +48,13 @@ function openFromClosed(
 	};
 }
 
-function openRequested(state: ClosedState, owner: BrnPopoverOwner, context: BrnPopoverContext): BrnPopoverStep {
-	const step = openFromClosed(state, owner, context, null, 'impatient');
+function openRequested(
+	state: ClosedState,
+	owner: BrnPopoverOwner,
+	context: BrnPopoverContext,
+	entering = true,
+): BrnPopoverStep {
+	const step = openFromClosed(state, owner, context, null, 'impatient', entering);
 	if (state.pressed === null) return step;
 	return { ...step, commands: [...step.commands, { type: 'remember-pressed', pressed: state.pressed }] };
 }
@@ -198,6 +205,10 @@ export function fromClosed(state: ClosedState, event: BrnStateEvent, context: Br
 		case 'parent-item-press': {
 			return forgetHover(state);
 		}
+		case 'trigger-unhighlighted':
+		case 'trigger-abandoned': {
+			return brnUnhighlightsPending(state.pendingOpen, event.trigger) ? forgetHover(state) : unchanged(state);
+		}
 		case 'trigger-removed':
 		case 'trigger-disabled': {
 			const forgotten = brnWithoutRequestFrom(state, event.trigger);
@@ -226,9 +237,12 @@ export function fromClosed(state: ClosedState, event: BrnStateEvent, context: Br
 		case 'keep-mounted-input': {
 			return keepMountedWhileClosed(state, event.keep);
 		}
-		case 'parts-settled': {
+		case 'parts-settled':
+		case 'parts-settled-entering': {
 			if (context.controlled || state.openRequested === null) return unchanged(state);
-			return openRequested(state, brnSettledOwner(state.openRequested, event.trigger), context);
+			const owner = brnSettledOwner(state.openRequested, event.trigger);
+			if (event.type === 'parts-settled') return openRequested(state, owner, context, false);
+			return brnInheritingEntry(openRequested(state, owner, context, true), event.instant);
 		}
 		case 'content-removed':
 		case 'content-replaced': {
@@ -261,7 +275,9 @@ export function fromClosed(state: ClosedState, event: BrnStateEvent, context: Br
 		case 'exit-finished':
 		case 'close-parts-changed':
 		case 'popup-press':
+		case 'popup-opener-press':
 		case 'item-press':
+		case 'popup-tab':
 		case 'press-released-outside':
 		case 'program-unmount': {
 			return unchanged(state);

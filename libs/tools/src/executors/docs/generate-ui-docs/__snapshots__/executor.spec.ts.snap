@@ -6317,12 +6317,12 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "delay",
             "required": false,
-            "type": "number",
+            "type": "BrnMs",
           },
           {
             "name": "closeDelay",
             "required": false,
-            "type": "number",
+            "type": "BrnMs",
           },
           {
             "name": "disabled",
@@ -8493,6 +8493,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
         "exportAs": "hlmDropdownMenu",
         "inputs": [
           {
+            "name": "handle",
+            "required": false,
+            "type": "BrnMenuHandle | undefined",
+          },
+          {
             "name": "loopFocus",
             "required": false,
             "type": "boolean",
@@ -8526,6 +8531,16 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "name": "defaultOpen",
             "required": false,
             "type": "boolean",
+          },
+          {
+            "name": "triggerId",
+            "required": false,
+            "type": "string | null | undefined",
+          },
+          {
+            "name": "defaultTriggerId",
+            "required": false,
+            "type": "string | undefined",
           },
           {
             "name": "side",
@@ -8986,12 +9001,12 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "delay",
             "required": false,
-            "type": "number",
+            "type": "BrnMs",
           },
           {
             "name": "closeDelay",
             "required": false,
-            "type": "number",
+            "type": "BrnMs",
           },
           {
             "name": "disabled",
@@ -9042,6 +9057,31 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "name": "type",
             "required": false,
             "type": "BrnNativeButtonType",
+          },
+          {
+            "name": "openOnHover",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "delay",
+            "required": false,
+            "type": "BrnMs",
+          },
+          {
+            "name": "closeDelay",
+            "required": false,
+            "type": "BrnMs",
+          },
+          {
+            "name": "handle",
+            "required": false,
+            "type": "BrnMenuHandle<Payload> | undefined",
+          },
+          {
+            "name": "payload",
+            "required": false,
+            "type": "Payload | undefined",
           },
         ],
         "models": [],
@@ -11112,6 +11152,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
         "exportAs": "brnMenu",
         "inputs": [
           {
+            "name": "handle",
+            "required": false,
+            "type": "BrnMenuHandle | undefined",
+          },
+          {
             "name": "loopFocus",
             "required": false,
             "type": "boolean",
@@ -11145,6 +11190,16 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "name": "defaultOpen",
             "required": false,
             "type": "boolean",
+          },
+          {
+            "name": "triggerId",
+            "required": false,
+            "type": "string | null | undefined",
+          },
+          {
+            "name": "defaultTriggerId",
+            "required": false,
+            "type": "string | undefined",
           },
           {
             "name": "side",
@@ -11470,6 +11525,31 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "required": false,
             "type": "BrnNativeButtonType",
           },
+          {
+            "name": "openOnHover",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "delay",
+            "required": false,
+            "type": "BrnMs",
+          },
+          {
+            "name": "closeDelay",
+            "required": false,
+            "type": "BrnMs",
+          },
+          {
+            "name": "handle",
+            "required": false,
+            "type": "BrnMenuHandle<Payload> | undefined",
+          },
+          {
+            "name": "payload",
+            "required": false,
+            "type": "Payload | undefined",
+          },
         ],
         "models": [],
         "outputs": [],
@@ -11587,12 +11667,12 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "delay",
             "required": false,
-            "type": "number",
+            "type": "BrnMs",
           },
           {
             "name": "closeDelay",
             "required": false,
-            "type": "number",
+            "type": "BrnMs",
           },
           {
             "name": "disabled",
@@ -11778,6 +11858,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "name": "disabled",
             "required": false,
             "type": "boolean",
+          },
+          {
+            "name": "cooldown",
+            "required": false,
+            "type": "BrnMs | undefined",
           },
         ],
         "models": [],
@@ -12276,12 +12361,12 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "delay",
             "required": false,
-            "type": "number",
+            "type": "BrnMs",
           },
           {
             "name": "closeDelay",
             "required": false,
-            "type": "number",
+            "type": "BrnMs",
           },
           {
             "name": "disabled",
@@ -12327,6 +12412,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "name": "disabled",
             "required": false,
             "type": "boolean",
+          },
+          {
+            "name": "cooldown",
+            "required": false,
+            "type": "BrnMs | undefined",
           },
         ],
         "models": [],
@@ -13172,6 +13262,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "name": "brnNavigationMenuPortalContext",
             "required": false,
             "type": "TContext | undefined",
+          },
+          {
+            "name": "brnNavigationMenuPortalContainer",
+            "required": false,
+            "type": "BrnPopoverContainer",
           },
         ],
         "models": [],

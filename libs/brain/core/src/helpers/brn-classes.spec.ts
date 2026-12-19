@@ -124,7 +124,6 @@ describe('brnClasses', () => {
 			public readonly state = signal<'red' | 'blue'>('red');
 
 			ngAfterViewInit() {
-				// Use runInInjectionContext to properly set up the injection context
 				const injector = TestBed.inject(Injector);
 				runInInjectionContext(injector, () => {
 					classes(
@@ -151,13 +150,10 @@ describe('brnClasses', () => {
 		fixture.detectChanges();
 		await new Promise((resolve) => setTimeout(resolve, 0));
 
-		// Initial state should have red classes
 		expect(testElement.className).toBe('bg-red-500 text-white static-class');
 
-		// Click to toggle state
 		await user.click(toggleButton);
 
-		// Should now have blue classes after change detection
 		expect(testElement.className).toBe('bg-blue-500 text-black static-class');
 
 		// Click again to toggle back
@@ -240,10 +236,8 @@ describe('brnClasses', () => {
 		const elementRef = new ElementRef(element);
 
 		TestBed.runInInjectionContext(() => {
-			// First source adds some classes
 			classes(() => 'bg-blue-500 text-white', { elementRef });
 
-			// Second source adds different classes
 			classes(() => 'rounded-lg p-4', { elementRef });
 		});
 
@@ -292,7 +286,6 @@ describe('brnClasses', () => {
 		const elementRef = new ElementRef(element);
 
 		TestBed.runInInjectionContext(() => {
-			// First source
 			classes(() => 'bg-blue-500 text-black', { elementRef });
 
 			// Second source - should take precedence
@@ -360,7 +353,6 @@ describe('brnClasses', () => {
 		expect(testElement.className).toContain('p-2');
 		expect(testElement.className).not.toContain('text-gray-500'); // First source loses
 
-		// Change first source state
 		fixture.componentInstance.firstState.set('blue');
 		fixture.detectChanges();
 		await new Promise((resolve) => setTimeout(resolve, 0));
@@ -372,7 +364,6 @@ describe('brnClasses', () => {
 		expect(testElement.className).not.toContain('bg-red-500');
 		expect(testElement.className).not.toContain('text-gray-600');
 
-		// Change second source state
 		fixture.componentInstance.secondState.set('black');
 		fixture.detectChanges();
 		await new Promise((resolve) => setTimeout(resolve, 0));
@@ -585,14 +576,12 @@ describe('brnClasses', () => {
 	it('should preserve external classes added by mutation observer', async () => {
 		await TestBed.configureTestingModule({}).compileComponents();
 
-		// Element has initial classes
 		const element = document.createElement('div');
 		element.className = 'custom-utility data-testid';
 
 		const elementRef = new ElementRef(element);
 
 		TestBed.runInInjectionContext(() => {
-			// Apply source classes
 			classes(() => 'bg-red-500 text-black', { elementRef });
 		});
 

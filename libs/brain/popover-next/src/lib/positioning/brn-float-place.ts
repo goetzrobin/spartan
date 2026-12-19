@@ -1,7 +1,9 @@
 import type { ComputePositionReturn, Middleware, Placement } from '@floating-ui/dom';
-import type { BrnSide } from './brn-placement';
+import type { BrnPlacement, BrnSide } from './brn-placement';
 
 export type BrnFloatMethod = 'transform' | 'adaptive-origin';
+
+export type BrnFloatRootBoundary = 'viewport' | 'layoutViewport';
 
 export interface BrnFloatSides {
 	readonly x: 'left' | 'right';
@@ -85,4 +87,14 @@ export function brnPlaceFloating(floating: HTMLElement, result: ComputePositionR
 			return;
 		}
 	}
+}
+
+export function brnApplyArrow(arrowElement: HTMLElement, result: ComputePositionReturn, placement: BrnPlacement): void {
+	const data = result.middlewareData.arrow;
+	arrowElement.style.position = 'absolute';
+	arrowElement.style.left = data?.x === undefined ? '' : `${data.x}px`;
+	arrowElement.style.top = data?.y === undefined ? '' : `${data.y}px`;
+	arrowElement.dataset['side'] = placement.side;
+	arrowElement.dataset['align'] = placement.align;
+	arrowElement.toggleAttribute('data-uncentered', (data?.centerOffset ?? 0) !== 0);
 }

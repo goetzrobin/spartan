@@ -1,4 +1,4 @@
-import { type BrnPx, brnPx, type BrnTextDirection } from '@spartan-ng/brain/core';
+import { type BrnPx, brnPx } from '@spartan-ng/brain/core';
 import type { BrnCompositeField } from './brn-composite-token';
 import type {
 	BrnCompositeCaret,
@@ -93,12 +93,6 @@ export function brnCompositeItemAt<Item extends Part>(items: readonly Item[], ta
 	return (
 		holders.find((item) => holders.every((other) => item.element.contains(other.element) === (item === other))) ?? null
 	);
-}
-
-export function brnCompositeTextDirectionOf(element: HTMLElement): BrnTextDirection {
-	const view = element.ownerDocument.defaultView;
-	if (view === null || typeof view.getComputedStyle !== 'function') return 'ltr';
-	return view.getComputedStyle(element).direction === 'rtl' ? 'rtl' : 'ltr';
 }
 
 function cssPixels(value: string): BrnPx {

@@ -1,3 +1,4 @@
+import { brnNextEnabledIndex } from '@spartan-ng/brain/core/pure';
 import type { BrnMenuMove, BrnMenuOrientation } from '@spartan-ng/brain/menu-next';
 
 export type BrnMenubarTriggerAction = BrnMenuMove | 'open-first' | 'open-last';
@@ -48,13 +49,5 @@ export function brnMenubarTarget(
 	const last = enabled.length - 1;
 	if (move === 'first') return enabled[0] ?? -1;
 	if (move === 'last') return enabled[last] ?? -1;
-	const step = move === 'next' ? 1 : -1;
-	const size = disabled.length;
-	for (let offset = 1; offset <= size; offset++) {
-		const raw = current + step * offset;
-		if (!loop && (raw < 0 || raw >= size)) return current;
-		const index = ((raw % size) + size) % size;
-		if (disabled[index] === false) return index;
-	}
-	return current;
+	return brnNextEnabledIndex(disabled, current, move, loop);
 }

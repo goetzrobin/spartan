@@ -43,7 +43,7 @@ export function renameToTemplate(tree: Tree, filePath: string) {
 	const project = new Project();
 
 	files.forEach((file) => {
-		const fileContent = tree.read(file, 'utf-8'); // use `file` here
+		const fileContent = tree.read(file, 'utf-8');
 		if (!fileContent) return;
 
 		const sourceFile = project.createSourceFile(file, fileContent, { overwrite: true });
@@ -52,7 +52,6 @@ export function renameToTemplate(tree: Tree, filePath: string) {
 		sourceFile.getImportDeclarations().forEach((importDec) => {
 			const moduleSpecifier = importDec.getModuleSpecifierValue();
 			if (moduleSpecifier.startsWith('@spartan-ng/helm')) {
-				// Keep the path after @spartan-ng/helm
 				const subPath = moduleSpecifier.slice('@spartan-ng/helm'.length);
 				importDec.setModuleSpecifier(`<%- importAlias %>${subPath}`);
 			}
