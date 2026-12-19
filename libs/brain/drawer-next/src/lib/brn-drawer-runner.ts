@@ -41,6 +41,14 @@ export function brnRunDrawerCommand(command: BrnDrawerProgramCommand, target: Br
 			target.time.cancel('open-input');
 			return;
 		}
+		case 'listen-touch-moves': {
+			target.touch.listen();
+			return;
+		}
+		case 'unlisten-touch-moves': {
+			target.touch.unlisten();
+			return;
+		}
 		case 'ask-snap-point-change': {
 			target.snapPointChangeDetails.emit({
 				snapPoint: command.change.value,

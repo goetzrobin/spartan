@@ -111,6 +111,8 @@ export function brnDrawerSnapChangeReason(change: BrnDrawerSnapChange): BrnDrawe
 	}
 }
 
+export type BrnDrawerSwipeUnclaimedReason = 'unattributed' | 'yielded-to-scroll' | 'scroller-in-control';
+
 export type BrnDrawerSwipeCloseAnswer = 'closing' | 'refused' | 'waiting';
 
 export type BrnDrawerEvent =
@@ -135,6 +137,11 @@ export type BrnDrawerEvent =
 			readonly pointer: BrnDrawerPointerSample;
 	  }
 	| { readonly type: 'swipe-cancelled'; readonly source: BrnDrawerSwipeSource }
+	| {
+			readonly type: 'swipe-unclaimed';
+			readonly source: BrnDrawerSwipeSource;
+			readonly reason: BrnDrawerSwipeUnclaimedReason;
+	  }
 	| { readonly type: 'swipe-moved-other-button'; readonly source: BrnDrawerSwipeSource }
 	| { readonly type: 'swipe-close-answered'; readonly answer: BrnDrawerSwipeCloseAnswer }
 	| { readonly type: 'open-input-frame-ended'; readonly outcome: BrnTimeOutcomes['after-frame'] }
@@ -153,6 +160,8 @@ export type BrnDrawerCommand =
 	| { readonly type: 'request-swipe-close' }
 	| { readonly type: 'wait-open-input-frame' }
 	| { readonly type: 'cancel-open-input-frame' }
+	| { readonly type: 'listen-touch-moves' }
+	| { readonly type: 'unlisten-touch-moves' }
 	| { readonly type: 'emit-snap-point-change'; readonly change: BrnDrawerSnapChange };
 
 export interface BrnDrawerStep {
