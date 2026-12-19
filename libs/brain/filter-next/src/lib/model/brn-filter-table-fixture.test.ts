@@ -1,4 +1,4 @@
-import { brnFilterVisibleKeys } from './brn-filter-derived';
+import { brnFilterTrimQuery, brnFilterVisibleKeys } from './brn-filter-derived';
 import { brnFilterContains } from './brn-filter-match';
 import {
 	type BrnFilterCommand,
@@ -32,6 +32,7 @@ export const CONTEXT: BrnFilterContext = {
 	orientation: 'vertical',
 	direction: 'ltr',
 	limit: null,
+	normalizeQuery: brnFilterTrimQuery,
 };
 
 export function entry(key: Key, text: string | null, rest: Partial<BrnFilterEntry<Key>> = {}): BrnFilterEntry<Key> {
@@ -53,7 +54,7 @@ export function after(state: State, events: readonly Event[], context: BrnFilter
 }
 
 const listed = after(brnInitialFilterState<Key>('a', MATCHING), [
-	{ type: 'group-registered', group: { key: 'fruit', parent: null } },
+	{ type: 'group-registered', group: { key: 'fruit', parent: null, retained: false } },
 	{ type: 'item-registered', entry: entry('a', 'Apple') },
 	{ type: 'item-registered', entry: entry('b', 'Banana') },
 	{ type: 'item-registered', entry: entry('c', 'Cherry') },
@@ -90,8 +91,8 @@ export const columns = {
 	'item-removed/unknown': sent({ type: 'item-removed', key: 'z' }),
 	'items-ordered': sent({ type: 'items-ordered', keys: ['c', 'b', 'a'] }),
 	'items-input-changed': sent({ type: 'items-input-changed', entries: [entry('x', 'Papaya')], groups: [] }),
-	'group-registered': sent({ type: 'group-registered', group: { key: 'nuts', parent: 'fruit' } }),
-	'group-registered/known': sent({ type: 'group-registered', group: { key: 'fruit', parent: null } }),
+	'group-registered': sent({ type: 'group-registered', group: { key: 'nuts', parent: 'fruit', retained: false } }),
+	'group-registered/known': sent({ type: 'group-registered', group: { key: 'fruit', parent: null, retained: false } }),
 	'group-removed': sent({ type: 'group-removed', key: 'fruit' }),
 	'group-removed/unknown': sent({ type: 'group-removed', key: 'nuts' }),
 	'matching-input-changed': sent({ type: 'matching-input-changed', matching: { kind: 'off' } }),

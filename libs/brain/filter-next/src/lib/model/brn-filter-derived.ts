@@ -1,15 +1,23 @@
 import { BRN_FILTER_NO_HIGHLIGHT } from './brn-filter-highlight';
 import { brnFilterGroupIsHidden, brnFilterMatched, brnFilterRendered, brnFilterResultEmpty } from './brn-filter-match';
-import type { BrnFilterEntry, BrnFilterGroupKey, BrnFilterHighlight, BrnFilterState } from './brn-filter-model';
+import type {
+	BrnFilterEntry,
+	BrnFilterGroupKey,
+	BrnFilterHighlight,
+	BrnFilterNormalizeQuery,
+	BrnFilterState,
+} from './brn-filter-model';
 
-export function brnFilterQuery<Key>(state: BrnFilterState<Key>): string {
+export const brnFilterTrimQuery: BrnFilterNormalizeQuery = (value) => value.trim();
+
+export function brnFilterQuery<Key>(state: BrnFilterState<Key>, normalizeQuery: BrnFilterNormalizeQuery): string {
 	switch (state.kind) {
 		case 'closed':
 		case 'open': {
-			return state.value.trim();
+			return normalizeQuery(state.value);
 		}
 		case 'closing': {
-			return state.held.trim();
+			return normalizeQuery(state.held);
 		}
 		case 'destroyed': {
 			return '';

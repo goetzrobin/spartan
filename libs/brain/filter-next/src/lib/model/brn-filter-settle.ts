@@ -34,7 +34,10 @@ export function brnFilterUnchanged<Key>(state: BrnFilterState<Key>): BrnFilterSt
 
 export function brnFilterAutoHighlights<Key>(state: BrnFilterLive<Key>, context: BrnFilterContext): boolean {
 	if (state.kind !== 'open') return false;
-	return context.autoHighlight === 'always' || (context.autoHighlight === true && brnFilterQuery(state) !== '');
+	return (
+		context.autoHighlight === 'always' ||
+		(context.autoHighlight === true && brnFilterQuery(state, context.normalizeQuery) !== '')
+	);
 }
 
 export function brnFilterFirstHighlight<Key>(
@@ -185,7 +188,7 @@ export function brnFilterSettled<Key>(
 	cause: BrnFilterCause,
 	commands: readonly BrnFilterCommand<Key>[],
 ): BrnFilterStep<Key> {
-	const query = brnFilterQuery(changed);
+	const query = brnFilterQuery(changed, context.normalizeQuery);
 	const result = brnFilterMatches(changed.entries, query, changed.matching);
 	const listed: BrnFilterLive<Key> = { ...changed, result };
 	const rendered = brnFilterRendered(listed.entries, listed.result, context.limit);

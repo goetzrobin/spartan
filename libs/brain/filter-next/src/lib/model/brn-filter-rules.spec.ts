@@ -70,7 +70,7 @@ describe('opening with a query', () => {
 	});
 
 	it('trims the query, and a query of spaces filters nothing', () => {
-		expect(brnFilterQuery(start('  an ', opened(), ...registered(FRUIT)))).toBe('an');
+		expect(brnFilterQuery(start('  an ', opened(), ...registered(FRUIT)), CONTEXT.normalizeQuery)).toBe('an');
 		expect(brnFilterVisibleKeys(start('   ', opened(), ...registered(FRUIT)), null)).toEqual(['a', 'b', 'c']);
 	});
 
@@ -389,8 +389,8 @@ describe('retained items and groups', () => {
 	];
 	const open = start(
 		'',
-		{ type: 'group-registered', group: { key: 'fruit', parent: null } },
-		{ type: 'group-registered', group: { key: 'actions', parent: null } },
+		{ type: 'group-registered', group: { key: 'fruit', parent: null, retained: false } },
+		{ type: 'group-registered', group: { key: 'actions', parent: null, retained: false } },
 		opened(),
 		...registered(list),
 	);
@@ -453,5 +453,50 @@ describe('items given as data', () => {
 		const limited: BrnFilterContext = { ...CONTEXT, limit: 1 };
 		const moved = after(open, [{ type: 'move-requested', move: 'last' }], limited);
 		expect(brnFilterHighlighted(moved)).toBe('a');
+	});
+});
+
+describe('the query normalizer of the context', () => {
+	it('matches the query the replaceable normalizer returns, not the raw value', () => {
+		const raw: BrnFilterContext = { ...CONTEXT, normalizeQuery: (value) => value };
+		expect(brnFilterVisibleKeys(after(start('', opened(), ...registered(FRUIT)), typed(' an'), raw), null)).toEqual([]);
+		const lower: BrnFilterContext = { ...CONTEXT, normalizeQuery: (value) => value.trim().slice(0, 1) };
+		expect(brnFilterVisibleKeys(after(start('', opened(), ...registered(FRUIT)), typed('bx'), lower), null)).toEqual([
+			'b',
+		]);
+	});
+
+	it('takes a change that only the normalizer erases as a list change, not a new query', () => {
+		const auto: BrnFilterContext = { ...CONTEXT, autoHighlight: true };
+		const open = after(start('', opened(), ...registered(FRUIT)), typed('a'), auto);
+		const moved = after(open, [{ type: 'move-requested', move: 'last' }], auto);
+		expect(brnFilterHighlighted(after(moved, typed('a '), auto))).toBe(brnFilterHighlighted(moved));
+	});
+});
+
+describe('a predicate with keywords', () => {
+	it('passes the keywords of each item to the predicate', () => {
+		const byKeyword: BrnFilterMatching = {
+			kind: 'test',
+			test: (text, query, keywords) => keywords.includes(query) || text.toLowerCase().includes(query),
+		};
+		const list = [entry('a', 'Apple', { keywords: ['fruit'] }), entry('c', 'Carrot')];
+		const open = after(brnInitialFilterState<Key>('', byKeyword), [opened(), ...registered(list), ...typed('fruit')]);
+		expect(brnFilterVisibleKeys(open, null)).toEqual(['a']);
+	});
+});
+
+describe('a retained group', () => {
+	it('stays shown while none of its items match, and hides once released', () => {
+		const list = [entry('a', 'Apple', { group: 'fruit' }), entry('z', 'Zebra', { group: 'animals' })];
+		const group = (key: string, retained: boolean): Event => ({
+			type: 'group-registered',
+			group: { key, parent: null, retained },
+		});
+		const open = start('', group('fruit', true), group('animals', false), opened(), ...registered(list));
+		const filtered = after(open, typed('zeb'));
+		expect(brnFilterItemVisible(filtered, 'a', null)).toBe(false);
+		expect(brnFilterGroupHidden(filtered, 'fruit')).toBe(false);
+		expect(brnFilterGroupHidden(after(filtered, [group('fruit', false)]), 'fruit')).toBe(true);
 	});
 });
