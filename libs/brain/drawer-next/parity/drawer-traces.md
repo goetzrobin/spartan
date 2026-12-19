@@ -181,7 +181,7 @@ The swipe area is an element at the edge of the page that opens the drawer when 
 4. `drw-77` **does not open the drawer when disabled** (browser)
 5. `drw-78` **respects custom swipeDirection** (browser)
 6. `drw-79` **synchronizes overshoot styles across the popup, backdrop, and provider indent** (browser)
-7. `drw-80` **opens from the rendered transform distance in either horizontal direction** (browser; missing feature)
+7. `drw-80` **opens from the rendered transform distance in either horizontal direction** (browser)
 8. `drw-81` **omits frontmost height when an opening drawer has no measured height** (browser)
 9. `drw-82` **does not apply or close swipe state when a controlled parent rejects opening** (browser)
 10. `drw-83` **cancels an active opening gesture when the swipe area becomes disabled** (browser)

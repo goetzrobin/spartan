@@ -24,6 +24,7 @@ import {
 	brnDrawerCapturePointer,
 	brnDrawerPointerSample,
 	brnDrawerPointerSource,
+	brnDrawerPopupTransform,
 	brnDrawerReleaseClick,
 	brnDrawerTouchSample,
 	brnDrawerTouchScroller,
@@ -169,6 +170,7 @@ export class BrnDrawerSwipeArea implements OnChanges, OnInit, OnDestroy {
 				source,
 				pointer: brnDrawerPointerSample(event),
 				scrollEdge: { kind: 'not-observed' },
+				popupTransform: brnDrawerPopupTransform(this._popover.parts.content()),
 			});
 		}
 	}
@@ -216,6 +218,7 @@ export class BrnDrawerSwipeArea implements OnChanges, OnInit, OnDestroy {
 			source: brnDrawerTouchSource(touch),
 			pointer: brnDrawerTouchSample(touch, event),
 			scrollEdge: { kind: 'observed', atScrollEdge: scroller.kind !== 'overflowing' || scroller.atSwipeEdge },
+			popupTransform: brnDrawerPopupTransform(this._popover.parts.content()),
 		});
 	}
 

@@ -6,6 +6,7 @@ import type {
 	BrnDrawerSwipeDirection,
 	BrnDrawerSwipeSource,
 } from './model/brn-drawer-model';
+import type { BrnDrawerSwipeAreaTransformReading } from './model/brn-drawer-swipe-area-geometry';
 import type { BrnDrawerTouchScroller, BrnDrawerTouchTarget } from './model/brn-drawer-touch';
 
 export const BRN_DRAWER_SWIPE_IGNORE_ATTRIBUTE = 'data-brn-swipe-ignore';
@@ -254,4 +255,21 @@ export function brnDrawerCapturePointer(element: HTMLElement, pointerId: number)
 	} catch (error) {
 		if (!(error instanceof DOMException)) throw error;
 	}
+}
+
+const MATRIX = /matrix(3d)?\(([^)]+)\)/;
+
+function translation(transform: string): { readonly x: number; readonly y: number } {
+	const match = MATRIX.exec(transform);
+	const values = (match?.[2] ?? '').split(',').map((value) => Number.parseFloat(value));
+	const offset = match?.[1] === undefined ? 4 : 12;
+	if (values.length !== (offset === 4 ? 6 : 16)) return { x: 0, y: 0 };
+	return { x: values[offset] ?? 0, y: values[offset + 1] ?? 0 };
+}
+
+export function brnDrawerPopupTransform(popup: HTMLElement | null): BrnDrawerSwipeAreaTransformReading {
+	if (popup === null) return { kind: 'not-observed' };
+	const moved = translation(getComputedStyle(popup).transform);
+	if (!Number.isFinite(moved.x) || !Number.isFinite(moved.y)) return { kind: 'not-observed' };
+	return { kind: 'observed', translation: { x: brnPx(moved.x), y: brnPx(moved.y) } };
 }

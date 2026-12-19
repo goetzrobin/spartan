@@ -6,7 +6,6 @@ import {
 	type BrnDrawerSwipeAreaContext,
 	type BrnDrawerSwipeAreaEvent,
 	type BrnDrawerSwipeAreaState,
-	brnDrawerSwipeOpenThreshold,
 	brnInitialDrawerSwipeArea,
 	nextBrnDrawerSwipeArea,
 } from './brn-drawer-swipe-area';
@@ -17,6 +16,7 @@ import {
 	brnDrawerSwipeAreaSwiping,
 	brnDrawerSwipeAreaVisual,
 } from './brn-drawer-swipe-area-derived';
+import { brnDrawerSwipeAreaResolveClosed, brnDrawerSwipeOpenThreshold } from './brn-drawer-swipe-area-geometry';
 
 const mouse: BrnDrawerSwipeSource = { kind: 'pointer', pointerId: 1 };
 const closed: BrnDrawerSwipeAreaContext = { open: false, popupWidth: brnPx(300), popupHeight: brnPx(200) };
@@ -38,7 +38,13 @@ const pressed: BrnDrawerSwipeAreaEvent = {
 };
 
 function moved(x: number, y: number, time: number): BrnDrawerSwipeAreaEvent {
-	return { type: 'area-moved', source: mouse, pointer: at(x, y, time), scrollEdge: { kind: 'not-observed' } };
+	return {
+		type: 'area-moved',
+		source: mouse,
+		pointer: at(x, y, time),
+		scrollEdge: { kind: 'not-observed' },
+		popupTransform: { kind: 'not-observed' },
+	};
 }
 
 function after(events: readonly BrnDrawerSwipeAreaEvent[]): BrnDrawerSwipeAreaState {
@@ -95,5 +101,29 @@ describe('BrnDrawer swipe area derived values', () => {
 
 	it('reads a pen as a pen and every other non-touch pointer as a mouse', () => {
 		expect(['pen', 'mouse', ''].map(brnDrawerPointerInput)).toEqual(['pen', 'mouse', 'mouse']);
+	});
+
+	it('resolves the closed offset from the rendered transform, capped at the popup size, once', () => {
+		const size = { popupWidth: brnPx(100), popupHeight: brnPx(200) };
+		const seen = (x: number, y: number) => ({ kind: 'observed', translation: { x: brnPx(x), y: brnPx(y) } }) as const;
+		const unresolved = { kind: 'unresolved' } as const;
+		expect(brnDrawerSwipeAreaResolveClosed(unresolved, seen(60, 0), 'right', size)).toEqual({
+			kind: 'resolved',
+			offset: 60,
+		});
+		expect(brnDrawerSwipeAreaResolveClosed(unresolved, seen(-160, 0), 'left', size)).toEqual({
+			kind: 'resolved',
+			offset: 100,
+		});
+		expect(brnDrawerSwipeAreaResolveClosed(unresolved, seen(60, 0.4), 'up', size)).toEqual({
+			kind: 'resolved',
+			offset: 200,
+		});
+		expect(brnDrawerSwipeAreaResolveClosed(unresolved, { kind: 'not-observed' }, 'up', size)).toEqual(unresolved);
+		expect(
+			brnDrawerSwipeAreaResolveClosed(unresolved, seen(60, 0), 'right', { ...size, popupWidth: brnPx(0) }),
+		).toEqual(unresolved);
+		const resolved = { kind: 'resolved', offset: brnPx(30) } as const;
+		expect(brnDrawerSwipeAreaResolveClosed(resolved, seen(60, 0), 'right', size)).toBe(resolved);
 	});
 });

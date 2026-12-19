@@ -24,6 +24,7 @@ import {
 import {
 	BRN_DRAWER_POPUP_OUTSIDE_VIEWPORT,
 	brnDrawerMeasured,
+	brnDrawerPopupTransform,
 	brnDrawerRegisterSwipeProperties,
 	brnReportDrawer,
 } from './brn-drawer-dom';
@@ -132,6 +133,10 @@ export class BrnDrawerPopup {
 			read: () => {
 				brnDrawerRegisterSwipeProperties();
 				this._measure();
+				this._drawer.sendSwipeArea({
+					type: 'area-popup-mounted',
+					popupTransform: brnDrawerPopupTransform(this._element),
+				});
 				if (typeof ResizeObserver !== 'function') return;
 				const observer = new ResizeObserver(() => {
 					this._measure();

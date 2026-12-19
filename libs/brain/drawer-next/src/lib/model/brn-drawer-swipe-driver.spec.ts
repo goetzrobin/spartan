@@ -60,7 +60,13 @@ const areaEvents: readonly BrnDrawerSwipeAreaEvent[] = [
 		pointer: at(300, 0),
 		scroller: { kind: 'not-observed' },
 	},
-	{ type: 'area-moved', source: mouse, pointer: at(250, 16), scrollEdge: { kind: 'not-observed' } },
+	{
+		type: 'area-moved',
+		source: mouse,
+		pointer: at(250, 16),
+		scrollEdge: { kind: 'not-observed' },
+		popupTransform: { kind: 'not-observed' },
+	},
 ];
 
 const areaSwiping = areaEvents.reduce<BrnDrawerSwipeAreaState>(

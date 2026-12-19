@@ -33,7 +33,13 @@ const pressed: BrnDrawerSwipeAreaEvent = {
 const pressedOnScroller: BrnDrawerSwipeAreaEvent = { ...pressed, scroller: { kind: 'observed', overflowing: true } };
 
 function moved(x: number, y: number, time: number, atScrollEdge = true): BrnDrawerSwipeAreaEvent {
-	return { type: 'area-moved', source: mouse, pointer: at(x, y, time), scrollEdge: { kind: 'observed', atScrollEdge } };
+	return {
+		type: 'area-moved',
+		source: mouse,
+		pointer: at(x, y, time),
+		scrollEdge: { kind: 'observed', atScrollEdge },
+		popupTransform: { kind: 'not-observed' },
+	};
 }
 
 function after(events: readonly BrnDrawerSwipeAreaEvent[], context = closed): BrnDrawerSwipeAreaState {
@@ -56,6 +62,7 @@ type Column =
 	| 'area-moved'
 	| 'area-moved/away-from-scroll-edge'
 	| 'area-moved/edge-not-observed'
+	| 'area-moved/popup-transform-observed'
 	| 'area-moved/other-source'
 	| 'area-released'
 	| 'area-released/short'
@@ -67,7 +74,8 @@ type Column =
 	| 'area-cancelled'
 	| 'area-cancelled/other-source'
 	| 'area-disabled'
-	| 'area-disabled/other-area';
+	| 'area-disabled/other-area'
+	| 'area-popup-mounted';
 
 const rows: Record<Row, BrnDrawerSwipeAreaState> = {
 	idle: brnInitialDrawerSwipeArea(),
@@ -88,12 +96,21 @@ const columns: Record<Column, BrnDrawerSwipeAreaEvent> = {
 		source: mouse,
 		pointer: at(10, 250, 32),
 		scrollEdge: { kind: 'not-observed' },
+		popupTransform: { kind: 'not-observed' },
 	},
 	'area-moved/other-source': {
 		type: 'area-moved',
 		source: other,
 		pointer: at(10, 250, 32),
 		scrollEdge: { kind: 'not-observed' },
+		popupTransform: { kind: 'not-observed' },
+	},
+	'area-moved/popup-transform-observed': {
+		type: 'area-moved',
+		source: mouse,
+		pointer: at(10, 250, 32),
+		scrollEdge: { kind: 'observed', atScrollEdge: true },
+		popupTransform: { kind: 'observed', translation: { x: brnPx(0), y: brnPx(60) } },
 	},
 	'area-released': { type: 'area-released', source: mouse, pointer: at(10, 150, 500) },
 	'area-released/short': { type: 'area-released', source: mouse, pointer: at(10, 290, 500) },
@@ -106,6 +123,10 @@ const columns: Record<Column, BrnDrawerSwipeAreaEvent> = {
 	'area-cancelled/other-source': { type: 'area-cancelled', source: other },
 	'area-disabled': { type: 'area-disabled', area: 'area' },
 	'area-disabled/other-area': { type: 'area-disabled', area: 'sibling' },
+	'area-popup-mounted': {
+		type: 'area-popup-mounted',
+		popupTransform: { kind: 'observed', translation: { x: brnPx(0), y: brnPx(60) } },
+	},
 };
 
 const table: Record<Row, Record<Column, string>> = {
@@ -113,6 +134,7 @@ const table: Record<Row, Record<Column, string>> = {
 		'area-pressed': 'swiping/unlocked | guard-swipe-started',
 		'area-pressed/on-scroller': 'swiping/unlocked/scroller-in-control | guard-swipe-started',
 		'area-moved': 'idle | ',
+		'area-moved/popup-transform-observed': 'idle | ',
 		'area-moved/away-from-scroll-edge': 'idle | ',
 		'area-moved/edge-not-observed': 'idle | ',
 		'area-moved/other-source': 'idle | ',
@@ -127,11 +149,13 @@ const table: Record<Row, Record<Column, string>> = {
 		'area-cancelled/other-source': 'idle | ',
 		'area-disabled': 'idle | ',
 		'area-disabled/other-area': 'idle | ',
+		'area-popup-mounted': 'idle | ',
 	},
 	'swiping/unlocked': {
 		'area-pressed': 'swiping/unlocked | ',
 		'area-pressed/on-scroller': 'swiping/unlocked | ',
 		'area-moved': 'swiping/open-axis | open-drawer',
+		'area-moved/popup-transform-observed': 'swiping/open-axis | open-drawer',
 		'area-moved/away-from-scroll-edge': 'swiping/open-axis | open-drawer',
 		'area-moved/edge-not-observed': 'swiping/open-axis | open-drawer',
 		'area-moved/other-source': 'swiping/unlocked | ',
@@ -146,11 +170,13 @@ const table: Record<Row, Record<Column, string>> = {
 		'area-cancelled/other-source': 'swiping/unlocked | ',
 		'area-disabled': 'idle | guard-swipe-finished',
 		'area-disabled/other-area': 'swiping/unlocked | ',
+		'area-popup-mounted': 'swiping/unlocked | ',
 	},
 	'swiping/open-axis': {
 		'area-pressed': 'swiping/open-axis | ',
 		'area-pressed/on-scroller': 'swiping/open-axis | ',
 		'area-moved': 'swiping/open-axis | ',
+		'area-moved/popup-transform-observed': 'swiping/open-axis/closed:60 | ',
 		'area-moved/away-from-scroll-edge': 'swiping/open-axis | ',
 		'area-moved/edge-not-observed': 'swiping/open-axis | ',
 		'area-moved/other-source': 'swiping/open-axis | ',
@@ -165,11 +191,13 @@ const table: Record<Row, Record<Column, string>> = {
 		'area-cancelled/other-source': 'swiping/open-axis | ',
 		'area-disabled': 'idle | guard-swipe-finished',
 		'area-disabled/other-area': 'swiping/open-axis | ',
+		'area-popup-mounted': 'swiping/open-axis/closed:60 | ',
 	},
 	'swiping/cross-axis': {
 		'area-pressed': 'swiping/cross-axis | ',
 		'area-pressed/on-scroller': 'swiping/cross-axis | ',
 		'area-moved': 'swiping/cross-axis | ',
+		'area-moved/popup-transform-observed': 'swiping/cross-axis | ',
 		'area-moved/away-from-scroll-edge': 'swiping/cross-axis | ',
 		'area-moved/edge-not-observed': 'swiping/cross-axis | ',
 		'area-moved/other-source': 'swiping/cross-axis | ',
@@ -184,11 +212,13 @@ const table: Record<Row, Record<Column, string>> = {
 		'area-cancelled/other-source': 'swiping/cross-axis | ',
 		'area-disabled': 'idle | guard-swipe-finished',
 		'area-disabled/other-area': 'swiping/cross-axis | ',
+		'area-popup-mounted': 'swiping/cross-axis | ',
 	},
 	'swiping/unlocked/scroller-in-control': {
 		'area-pressed': 'swiping/unlocked/scroller-in-control | ',
 		'area-pressed/on-scroller': 'swiping/unlocked/scroller-in-control | ',
 		'area-moved': 'swiping/open-axis/scroller-yielded | open-drawer',
+		'area-moved/popup-transform-observed': 'swiping/open-axis/scroller-yielded | open-drawer',
 		'area-moved/away-from-scroll-edge': 'swiping/open-axis/scroller-in-control | ',
 		'area-moved/edge-not-observed': 'swiping/open-axis/scroller-in-control | ',
 		'area-moved/other-source': 'swiping/unlocked/scroller-in-control | ',
@@ -203,11 +233,13 @@ const table: Record<Row, Record<Column, string>> = {
 		'area-cancelled/other-source': 'swiping/unlocked/scroller-in-control | ',
 		'area-disabled': 'idle | guard-swipe-finished',
 		'area-disabled/other-area': 'swiping/unlocked/scroller-in-control | ',
+		'area-popup-mounted': 'swiping/unlocked/scroller-in-control | ',
 	},
 	'swiping/open-axis/scroller-yielded': {
 		'area-pressed': 'swiping/open-axis/scroller-yielded | ',
 		'area-pressed/on-scroller': 'swiping/open-axis/scroller-yielded | ',
 		'area-moved': 'swiping/open-axis/scroller-yielded | ',
+		'area-moved/popup-transform-observed': 'swiping/open-axis/scroller-yielded/closed:60 | ',
 		'area-moved/away-from-scroll-edge': 'swiping/open-axis/scroller-yielded | ',
 		'area-moved/edge-not-observed': 'swiping/open-axis/scroller-yielded | ',
 		'area-moved/other-source': 'swiping/open-axis/scroller-yielded | ',
@@ -222,12 +254,14 @@ const table: Record<Row, Record<Column, string>> = {
 		'area-cancelled/other-source': 'swiping/open-axis/scroller-yielded | ',
 		'area-disabled': 'idle | guard-swipe-finished',
 		'area-disabled/other-area': 'swiping/open-axis/scroller-yielded | ',
+		'area-popup-mounted': 'swiping/open-axis/scroller-yielded/closed:60 | ',
 	},
 };
 
 function described(state: BrnDrawerSwipeAreaState): string {
 	if (state.kind === 'idle') return 'idle';
-	return state.scroll === 'no-scroller' ? `swiping/${state.axis}` : `swiping/${state.axis}/${state.scroll}`;
+	const scroll = state.scroll === 'no-scroller' ? '' : `/${state.scroll}`;
+	return `swiping/${state.axis}${scroll}${state.closed.kind === 'resolved' ? `/closed:${state.closed.offset}` : ''}`;
 }
 
 function contextFor(row: Row): BrnDrawerSwipeAreaContext {
@@ -254,6 +288,7 @@ describe('BrnDrawer swipe area transition table', () => {
 			'area-moved',
 			'area-moved-other-button',
 			'area-moved-unpressed',
+			'area-popup-mounted',
 			'area-pressed',
 			'area-released',
 		]);
