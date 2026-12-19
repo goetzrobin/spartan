@@ -41,7 +41,12 @@ export interface BrnSelectAlignmentPlan {
 	readonly collides: boolean;
 }
 
-export type BrnSelectAlignedEdge = 'top' | 'bottom' | 'offset';
+export type BrnSelectGrowingEdge = 'top' | 'bottom';
+
+export type BrnSelectScrollAxis = 'x' | 'y';
+
+export type BrnSelectAlignedGrowth =
+	{ readonly kind: 'fixed' } | { readonly kind: 'growing'; readonly edge: BrnSelectGrowingEdge };
 
 export type BrnSelectAlignmentPin =
 	| { readonly kind: 'top'; readonly top: BrnPx; readonly height: BrnPx }
@@ -52,15 +57,18 @@ export type BrnSelectAlignmentPlacement =
 	| {
 			readonly kind: 'placed';
 			readonly pin: BrnSelectAlignmentPin;
-			readonly edge: BrnSelectAlignedEdge;
-			readonly grows: boolean;
+			readonly growth: BrnSelectAlignedGrowth;
 			readonly originY: number | null;
 	  };
 
 export type BrnSelectAlignment =
 	| { readonly kind: 'pending' }
 	| { readonly kind: 'sizing'; readonly plan: BrnSelectAlignmentPlan }
-	| { readonly kind: 'placed'; readonly edge: BrnSelectAlignedEdge; readonly grows: boolean }
+	| {
+			readonly kind: 'placed';
+			readonly growth: BrnSelectAlignedGrowth;
+			readonly overflow: readonly BrnSelectScrollAxis[];
+	  }
 	| { readonly kind: 'refused' };
 
 export const BRN_SELECT_ALIGNMENT_PENDING: BrnSelectAlignment = { kind: 'pending' };
@@ -89,8 +97,8 @@ export interface BrnSelectAlignedResize {
 
 const DEFAULT_MARGIN = brnPx(10);
 const DEFAULT_MIN_HEIGHT = brnPx(100);
-const SIDE_PADDING = 5;
-const TRIGGER_COLLISION_THRESHOLD = 20;
+const SIDE_PADDING = brnPx(5);
+const TRIGGER_COLLISION_THRESHOLD = brnPx(20);
 
 function clamp(value: number, min: number, max: number): number {
 	return Math.max(min, Math.min(value, max));
@@ -148,10 +156,6 @@ export function brnSelectAlignmentPlan(measure: BrnSelectAlignmentMeasure): BrnS
 	};
 }
 
-function topEdge(offset: number): BrnSelectAlignedEdge {
-	return offset === 0 ? 'top' : 'offset';
-}
-
 export function brnSelectAlignmentPlacement(
 	plan: BrnSelectAlignmentPlan,
 	maxScrollTop: BrnPx,
@@ -169,12 +173,14 @@ export function brnSelectAlignmentPlacement(
 	const pin: BrnSelectAlignmentPin = top
 		? { kind: 'top', top: brnPx(offset), height: brnPx(height) }
 		: { kind: 'bottom', scrollTop };
-	const edge: BrnSelectAlignedEdge = top ? topEdge(offset) : 'bottom';
-	return { kind: 'placed', pin, edge, grows: !(full || capped), originY: plan.originY };
+	const pinned = !top || offset === 0;
+	const growth: BrnSelectAlignedGrowth =
+		full || capped || !pinned ? { kind: 'fixed' } : { kind: 'growing', edge: top ? 'top' : 'bottom' };
+	return { kind: 'placed', pin, growth, originY: plan.originY };
 }
 
 export function brnSelectAlignedResize(
-	edge: Exclude<BrnSelectAlignedEdge, 'offset'>,
+	edge: BrnSelectGrowingEdge,
 	scroll: BrnSelectAlignedScroll,
 	tolerance: BrnPx,
 ): BrnSelectAlignedResize {

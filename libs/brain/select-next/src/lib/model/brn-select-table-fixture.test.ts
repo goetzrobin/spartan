@@ -44,6 +44,9 @@ export type Row =
 	| 'open/listed'
 	| 'open/sizing'
 	| 'open/placed'
+	| 'open/placed-fixed'
+	| 'open/refused'
+	| 'closing/placed'
 	| 'open/touched'
 	| 'open/scrolling'
 	| 'open/multiple'
@@ -194,6 +197,8 @@ export const MEASURE: BrnSelectAlignmentMeasure = {
 	pinchZoomed: false,
 };
 
+export const SIZED: Event = { type: 'alignment-sized', maxScrollTop: px(200), overflow: ['x', 'y'] };
+
 const SCROLL: BrnSelectAlignedScroll = {
 	scrollTop: px(100),
 	maxScrollTop: px(200),
@@ -216,7 +221,12 @@ function listName(ref: List, id: string): string {
 const closed = marked(listed(single('banana')));
 const open = markedAndOpened(single('banana'));
 const ready = after(open, [{ type: 'selection-guard-elapsed' }]);
-const sizing = after(ready, [{ type: 'popup-positioned' }, { type: 'alignment-measured', measure: MEASURE }]);
+function measuring(measure: BrnSelectAlignmentMeasure): State {
+	return after(ready, [{ type: 'popup-positioned' }, { type: 'alignment-measured', measure }]);
+}
+
+const sizing = measuring(MEASURE);
+const placed = after(sizing, [SIZED]);
 const echoing = after(markedAndOpened(multiple('banana')), [
 	{ type: 'selection-guard-elapsed' },
 	{
@@ -234,7 +244,10 @@ export const starts: Record<Row, State> = {
 	'open/ready': ready,
 	'open/listed': after(ready, [{ type: 'list-added', ref: LIST, id: 'list-1' }]),
 	'open/sizing': sizing,
-	'open/placed': after(sizing, [{ type: 'alignment-sized', maxScrollTop: px(200) }]),
+	'open/placed': placed,
+	'open/placed-fixed': after(measuring({ ...MEASURE, maxPopupHeight: px(100) }), [SIZED]),
+	'open/refused': after(measuring({ ...MEASURE, pinchZoomed: true }), [SIZED]),
+	'closing/placed': after(placed, [{ type: 'popup-closed' }]),
 	'open/touched': after(ready, [{ type: 'item-entered', key: 'a', pointerType: 'touch' }]),
 	'open/scrolling': after(ready, [{ type: 'arrow-hovered', direction: 'down', moved: true, arrowHeight: px(10) }]),
 	'open/multiple': markedAndOpened(multiple('banana')),
@@ -375,7 +388,8 @@ export const columns = {
 	'popup-positioned': sent({ type: 'popup-positioned' }),
 	'popup-positioned/unaligned': sent({ type: 'popup-positioned' }, { alignItemWithTrigger: false }),
 	'alignment-measured': sent({ type: 'alignment-measured', measure: MEASURE }),
-	'alignment-sized': sent({ type: 'alignment-sized', maxScrollTop: px(200) }),
+	'alignment-sized': sent(SIZED),
+	'alignment-unmeasurable': sent({ type: 'alignment-unmeasurable' }),
 	'aligned-scroll-measured': sent({ type: 'aligned-scroll-measured', source: { kind: 'popup' }, scroll: SCROLL }),
 	'aligned-list-settled': sent({ type: 'aligned-list-settled', source: { kind: 'popup' }, metrics: METRICS }),
 	autofilled: sent({ type: 'autofilled', text: 'CHERRY', cause: 'change' }),
@@ -465,6 +479,7 @@ export const columnsByType = {
 	'popup-positioned': ['popup-positioned', 'popup-positioned/unaligned'],
 	'alignment-measured': ['alignment-measured'],
 	'alignment-sized': ['alignment-sized'],
+	'alignment-unmeasurable': ['alignment-unmeasurable'],
 	'aligned-scroll-measured': ['aligned-scroll-measured'],
 	'aligned-list-settled': ['aligned-list-settled'],
 	autofilled: ['autofilled', 'autofilled/mounted', 'autofilled/on-open'],
@@ -515,7 +530,7 @@ function alignmentName(alignment: BrnSelectAlignment): string {
 			return alignment.kind;
 		}
 		case 'placed': {
-			return `placed=${alignment.edge}${alignment.grows ? '+grows' : ''}`;
+			return alignment.growth.kind === 'fixed' ? 'placed=fixed' : `placed=${alignment.growth.edge}+grows`;
 		}
 	}
 }
@@ -637,7 +652,7 @@ export function describeCommand(command: Command): string {
 			return `place ${sourceName(command.source)} ${pinName(command.pin)} origin ${command.originY ?? 'none'}`;
 		}
 		case 'clear-alignment': {
-			return 'clear alignment';
+			return `clear alignment ${sourceName(command.source)} overflow=${command.overflow.join('') || 'none'}`;
 		}
 		case 'reset-aligned-height': {
 			return 'reset aligned height';
@@ -666,6 +681,7 @@ export function describeCommands(commands: readonly Command[]): string {
 
 export function rowOf(state: State): Row {
 	if (state.kind === 'closed') return state.items.kind === 'unwanted' ? 'closed' : `closed/${state.items.kind}`;
+	if (state.kind === 'closing') return state.alignment.kind === 'placed' ? 'closing/placed' : 'closing';
 	if (state.kind !== 'open') return state.kind;
 	if (state.activation.kind === 'echoing-released') return 'open/echoing-released';
 	if (state.activation.kind === 'echoing') return 'open/echoing';
@@ -675,7 +691,9 @@ export function rowOf(state: State): Row {
 	if (state.itemPointer === 'touch') return 'open/touched';
 	if (state.list.kind === 'present') return 'open/listed';
 	if (state.alignment.kind === 'sizing') return 'open/sizing';
-	if (state.alignment.kind === 'placed') return 'open/placed';
+	if (state.alignment.kind === 'placed')
+		return state.alignment.growth.kind === 'fixed' ? 'open/placed-fixed' : 'open/placed';
+	if (state.alignment.kind === 'refused') return 'open/refused';
 	return state.guard.selected ? 'open/ready' : 'open';
 }
 

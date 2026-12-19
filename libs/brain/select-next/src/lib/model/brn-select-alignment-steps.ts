@@ -1,5 +1,6 @@
 import { brnListHighlightAt } from '@spartan-ng/brain/core/pure';
 import {
+	type BrnSelectAlignedGrowth,
 	type BrnSelectAlignment,
 	brnSelectAlignedResize,
 	brnSelectAlignmentPlacement,
@@ -30,6 +31,7 @@ type Aligning<Key, Value, List, Cause> = Extract<
 			| 'popup-positioned'
 			| 'alignment-measured'
 			| 'alignment-sized'
+			| 'alignment-unmeasurable'
 			| 'list-measured'
 			| 'aligned-scroll-measured'
 			| 'aligned-list-settled';
@@ -50,9 +52,12 @@ export function brnSelectAlignmentCleared<Key, Value, List, Cause>(
 				case 'refused': {
 					return [];
 				}
-				case 'sizing':
+				case 'sizing': {
+					return [{ type: 'clear-alignment', source: brnSelectListSourceOf(state.list), overflow: [] }];
+				}
 				case 'placed': {
-					return [{ type: 'clear-alignment' }];
+					const { overflow } = state.alignment;
+					return [{ type: 'clear-alignment', source: brnSelectListSourceOf(state.list), overflow }];
 				}
 			}
 		}
@@ -96,12 +101,13 @@ function sized<Key, Value, List, Cause>(
 	switch (placement.kind) {
 		case 'refused': {
 			return brnSelectStepped({ ...state, alignment: { kind: 'refused' } }, [
-				{ type: 'clear-alignment' },
+				{ type: 'clear-alignment', source, overflow: event.overflow },
 				{ type: 'measure-list', source },
 			]);
 		}
 		case 'placed': {
-			const alignment: BrnSelectAlignment = { kind: 'placed', edge: placement.edge, grows: placement.grows };
+			const { growth } = placement;
+			const alignment: BrnSelectAlignment = { kind: 'placed', growth, overflow: event.overflow };
 			const seeded = placed<Key, Value, List, Cause>({ ...state, alignment }, context);
 			return brnSelectStepped(seeded.state, [
 				{ type: 'place-aligned-popup', source, pin: placement.pin, originY: placement.originY },
@@ -128,8 +134,14 @@ function measured<Key, Value, List, Cause>(
 			return brnSelectStepped({ ...state, arrows });
 		}
 		case 'placed': {
-			if (!state.alignment.grows || state.alignment.edge === 'offset') return brnSelectStepped({ ...state, arrows });
-			return brnSelectStepped(state, [{ type: 'measure-aligned-scroll', source: event.source }]);
+			switch (state.alignment.growth.kind) {
+				case 'fixed': {
+					return brnSelectStepped({ ...state, arrows });
+				}
+				case 'growing': {
+					return brnSelectStepped(state, [{ type: 'measure-aligned-scroll', source: event.source }]);
+				}
+			}
 		}
 	}
 }
@@ -141,10 +153,11 @@ function scrolled<Key, Value, List, Cause>(
 ): BrnSelectStep<Key, Value, List, Cause> {
 	const { alignment } = state;
 	if (!brnSelectListIsSource(state.list, event.source)) return brnSelectIgnored(state);
-	if (alignment.kind !== 'placed' || !alignment.grows || alignment.edge === 'offset') return brnSelectIgnored(state);
+	if (alignment.kind !== 'placed' || alignment.growth.kind !== 'growing') return brnSelectIgnored(state);
 	const tolerance = context.scrollEdgeTolerancePx;
-	const resize = brnSelectAlignedResize(alignment.edge, event.scroll, tolerance);
-	return brnSelectStepped({ ...state, alignment: { ...alignment, grows: resize.grows } }, [
+	const resize = brnSelectAlignedResize(alignment.growth.edge, event.scroll, tolerance);
+	const growth: BrnSelectAlignedGrowth = resize.grows ? alignment.growth : { kind: 'fixed' };
+	return brnSelectStepped({ ...state, alignment: { ...alignment, growth } }, [
 		{ type: 'resize-aligned-popup', source: event.source, height: resize.height, scroll: resize.scroll, tolerance },
 	]);
 }
@@ -170,6 +183,14 @@ export function brnSelectAligning<Key, Value, List, Cause>(
 		}
 		case 'alignment-sized': {
 			return sized(state, event, context);
+		}
+		case 'alignment-unmeasurable': {
+			const measuring = pending || state.alignment.kind === 'sizing';
+			if (!measuring) return brnSelectIgnored(state);
+			return brnSelectStepped({ ...state, alignment: { kind: 'refused' } }, [
+				...brnSelectAlignmentCleared<Key, Value, List, Cause>(state),
+				{ type: 'measure-list', source: brnSelectListSourceOf(state.list) },
+			]);
 		}
 		case 'list-measured': {
 			return measured(state, event, context);

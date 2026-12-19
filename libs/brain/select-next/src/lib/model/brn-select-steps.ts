@@ -208,6 +208,7 @@ function live<Key, Value, List, Cause>(
 		case 'popup-positioned':
 		case 'alignment-measured':
 		case 'alignment-sized':
+		case 'alignment-unmeasurable':
 		case 'list-measured':
 		case 'aligned-scroll-measured':
 		case 'aligned-list-settled': {

@@ -5,6 +5,7 @@ import type {
 	BrnSelectAlignmentMeasure,
 	BrnSelectAlignmentPin,
 	BrnSelectBox,
+	BrnSelectScrollAxis,
 } from './model/brn-select-alignment';
 
 export interface BrnSelectAlignParts {
@@ -27,26 +28,16 @@ const TRANSFORM_RESETS = [
 const TRANSFORM_ORIGIN = '--transform-origin';
 const CLEARED = ['right', 'height', 'bottom', 'min-height', 'max-height', 'margin-top', 'margin-bottom'] as const;
 
-const SCROLLS = [
-	['overflow-x', 'hidden'],
-	['overflow-y', 'auto'],
-] as const;
-const SCROLLS_MARK = 'data-brn-select-aligned-scroll';
+const SCROLLS: Readonly<Record<BrnSelectScrollAxis, readonly [string, string]>> = {
+	x: ['overflow-x', 'hidden'],
+	y: ['overflow-y', 'auto'],
+};
+const AXES: readonly BrnSelectScrollAxis[] = ['x', 'y'];
 
-function scrollsInside(scroller: HTMLElement): void {
-	const written = SCROLLS.filter(([property]) => scroller.style.getPropertyValue(property) === '');
-	for (const [property, value] of written) scroller.style.setProperty(property, value);
-	scroller.setAttribute(SCROLLS_MARK, written.map(([property]) => property).join(' '));
-}
-
-function scrollsAsStyled(root: HTMLElement | null): void {
-	if (root === null) return;
-	const marked = root.matches(`[${SCROLLS_MARK}]`) ? [root] : [];
-	for (const scroller of [...marked, ...Array.from(root.querySelectorAll<HTMLElement>(`[${SCROLLS_MARK}]`))]) {
-		const written = (scroller.getAttribute(SCROLLS_MARK) ?? '').split(' ');
-		for (const [property] of SCROLLS) if (written.includes(property)) scroller.style.removeProperty(property);
-		scroller.removeAttribute(SCROLLS_MARK);
-	}
+function scrollsInside(scroller: HTMLElement): readonly BrnSelectScrollAxis[] {
+	const written = AXES.filter((axis) => scroller.style.getPropertyValue(SCROLLS[axis][0]) === '');
+	for (const axis of written) scroller.style.setProperty(SCROLLS[axis][0], SCROLLS[axis][1]);
+	return written;
 }
 
 function ratio(rendered: number, laidOut: number): number {
@@ -142,18 +133,23 @@ export function brnMeasureSelectAlignment(
 	});
 }
 
+export interface BrnSelectAlignedSize {
+	readonly maxScrollTop: BrnPx;
+	readonly overflow: readonly BrnSelectScrollAxis[];
+}
+
 export function brnSizeAlignedSelect(
 	parts: BrnSelectAlignParts,
 	size: { readonly left: BrnPx; readonly height: BrnPx; readonly marginTop: BrnPx; readonly marginBottom: BrnPx },
-): BrnPx {
+): BrnSelectAlignedSize {
 	const style = parts.positioner.style;
 	style.left = `${size.left}px`;
 	style.height = `${size.height}px`;
 	style.maxHeight = 'none';
 	style.marginTop = `${size.marginTop}px`;
 	style.marginBottom = `${size.marginBottom}px`;
-	scrollsInside(parts.scroller);
-	return maxScrollTop(parts.scroller);
+	const overflow = scrollsInside(parts.scroller);
+	return { maxScrollTop: maxScrollTop(parts.scroller), overflow };
 }
 
 export function brnPlaceAlignedSelect(
@@ -183,14 +179,19 @@ export function brnResetAlignedSelectHeight(positioner: HTMLElement | null): voi
 	positioner?.style.removeProperty('height');
 }
 
-export function brnClearSelectAlignment(positioner: HTMLElement | null, popup: HTMLElement | null): void {
+export function brnClearSelectAlignment(
+	positioner: HTMLElement | null,
+	popup: HTMLElement | null,
+	scroller: HTMLElement | null,
+	overflow: readonly BrnSelectScrollAxis[],
+): void {
 	if (positioner !== null) {
 		for (const property of CLEARED) positioner.style.removeProperty(property);
 		positioner.style.left = '0px';
 		positioner.style.top = '0px';
 	}
 	popup?.style.removeProperty(TRANSFORM_ORIGIN);
-	scrollsAsStyled(popup);
+	for (const axis of overflow) scroller?.style.removeProperty(SCROLLS[axis][0]);
 }
 
 export function brnMeasureAlignedSelectScroll(parts: BrnSelectAlignParts): BrnSelectAlignedScroll {

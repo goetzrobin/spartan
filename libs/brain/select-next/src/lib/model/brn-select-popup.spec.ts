@@ -26,6 +26,7 @@ import {
 	px,
 	removed,
 	single,
+	SIZED,
 	type State,
 	step,
 } from './brn-select-table-fixture.test';
@@ -34,7 +35,7 @@ const closed = listed(single('banana'));
 const open = opened(single('banana'));
 const opening: Event = { type: 'popup-opened' };
 const hovered = (key: string): Event => ({ type: 'item-hovered', key, pointerType: 'mouse', moved: true });
-const sized: Event = { type: 'alignment-sized', maxScrollTop: px(200) };
+const sized: Event = SIZED;
 const measuring = (state: State, measure = MEASURE): State =>
 	after(state, [{ type: 'popup-positioned' }, { type: 'alignment-measured', measure }]);
 const refusedOpen = after(measuring(open, { ...MEASURE, pinchZoomed: true }), [sized]);

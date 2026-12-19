@@ -107,8 +107,7 @@ describe('select/popup/SelectPopup.tsx initial placement', () => {
 		expect(placed(measured(NEAR_TOP), 200)).toEqual({
 			kind: 'placed',
 			pin: { kind: 'bottom', scrollTop: 0 },
-			edge: 'bottom',
-			grows: true,
+			growth: { kind: 'growing', edge: 'bottom' },
 			originY: 7.5,
 		});
 	});
@@ -117,15 +116,17 @@ describe('select/popup/SelectPopup.tsx initial placement', () => {
 		expect(placed(measured(NEAR_END), 100)).toEqual({
 			kind: 'placed',
 			pin: { kind: 'top', top: 0, height: 190 },
-			edge: 'top',
-			grows: true,
+			growth: { kind: 'growing', edge: 'top' },
 			originY: 100,
 		});
 	});
 
 	it('is flush with the top when the positioner is at least as tall as the usable viewport', () => {
 		const result = placed(measured({ ...NEAR_END, positionerHeight: 380 }), 100);
-		expect(result).toMatchObject({ pin: { kind: 'top', top: 0, height: 370 }, edge: 'top', grows: true });
+		expect(result).toMatchObject({
+			pin: { kind: 'top', top: 0, height: 370 },
+			growth: { kind: 'growing', edge: 'top' },
+		});
 	});
 
 	it('treats a short popup as pinned to the top when its maximum scroll is off by a pixel', () => {
@@ -140,7 +141,7 @@ describe('select/popup/SelectPopup.tsx initial placement', () => {
 			{ value: null, text: null, viewportWidth: px(300) },
 		);
 		const result = placed(measure, 1);
-		expect(result).toMatchObject({ kind: 'placed', edge: 'offset', grows: true });
+		expect(result).toMatchObject({ kind: 'placed', growth: { kind: 'fixed' } });
 		expect(result.kind === 'placed' && result.pin.kind === 'top' && result.pin.top > 0).toBe(true);
 	});
 
@@ -175,7 +176,7 @@ describe('select/popup/SelectPopup.tsx initial placement', () => {
 	});
 
 	it('stops growing at once when the popup starts at its max-height', () => {
-		expect(placed(measured(NEAR_TOP, { maxPopupHeight: px(100) }), 200)).toMatchObject({ grows: false });
+		expect(placed(measured(NEAR_TOP, { maxPopupHeight: px(100) }), 200)).toMatchObject({ growth: { kind: 'fixed' } });
 	});
 
 	it('centres the transform origin when the positioner has no height', () => {

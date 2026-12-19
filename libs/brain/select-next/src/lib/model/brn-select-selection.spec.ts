@@ -24,6 +24,7 @@ import {
 	relisting,
 	removed,
 	single,
+	SIZED,
 	step,
 } from './brn-select-table-fixture.test';
 
@@ -298,7 +299,7 @@ describe('select/positioner/SelectPositioner.tsx onMapChange', () => {
 		const scrolled = after(opened(single('banana')), [
 			{ type: 'popup-positioned' },
 			{ type: 'alignment-measured', measure: MEASURE },
-			{ type: 'alignment-sized', maxScrollTop: px(200) },
+			SIZED,
 			{ type: 'aligned-list-settled', source: { kind: 'popup' }, metrics: { scrollTop: px(20), maxScrollTop: px(60) } },
 		]);
 		expect(scrolled).toMatchObject({ arrows: { up: true, down: true } });
@@ -311,7 +312,7 @@ describe('select/positioner/SelectPositioner.tsx onMapChange', () => {
 		const scrolled = after(opened(single('banana')), [
 			{ type: 'popup-positioned' },
 			{ type: 'alignment-measured', measure: MEASURE },
-			{ type: 'alignment-sized', maxScrollTop: px(200) },
+			SIZED,
 			{ type: 'aligned-list-settled', source: { kind: 'popup' }, metrics: { scrollTop: px(20), maxScrollTop: px(60) } },
 		]);
 		const result = step(scrolled, changed(entry('a', 'Apple')));

@@ -12,7 +12,12 @@ import type {
 import { BRN_TYPEAHEAD_IDLE } from '@spartan-ng/brain/core/pure';
 import type { BrnFilterModality, BrnFilterPointerExit } from '@spartan-ng/brain/filter-next';
 import type { BrnSelectActivation } from './brn-select-activation';
-import type { BrnSelectAlignedScroll, BrnSelectAlignment, BrnSelectAlignmentMeasure } from './brn-select-alignment';
+import type {
+	BrnSelectAlignedScroll,
+	BrnSelectAlignment,
+	BrnSelectAlignmentMeasure,
+	BrnSelectScrollAxis,
+} from './brn-select-alignment';
 import type { BrnSelectCommand } from './brn-select-command';
 import type { BrnSelectListPart, BrnSelectListSource } from './brn-select-list-part';
 import type {
@@ -200,7 +205,12 @@ export type BrnSelectEvent<Key, Value, List, Cause> =
 	| { readonly type: 'scroll-tick-elapsed'; readonly measure: BrnSelectScrollMeasure | null }
 	| { readonly type: 'popup-positioned' }
 	| { readonly type: 'alignment-measured'; readonly measure: BrnSelectAlignmentMeasure }
-	| { readonly type: 'alignment-sized'; readonly maxScrollTop: BrnPx }
+	| {
+			readonly type: 'alignment-sized';
+			readonly maxScrollTop: BrnPx;
+			readonly overflow: readonly BrnSelectScrollAxis[];
+	  }
+	| { readonly type: 'alignment-unmeasurable' }
 	| {
 			readonly type: 'aligned-scroll-measured';
 			readonly source: BrnSelectListSource<List>;

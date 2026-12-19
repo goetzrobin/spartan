@@ -1,5 +1,5 @@
 import type { BrnHighlightReason, BrnMs, BrnPx } from '@spartan-ng/brain/core';
-import type { BrnSelectAlignedScrollTo, BrnSelectAlignmentPin } from './brn-select-alignment';
+import type { BrnSelectAlignedScrollTo, BrnSelectAlignmentPin, BrnSelectScrollAxis } from './brn-select-alignment';
 import type { BrnSelectListSource } from './brn-select-list-part';
 import type {
 	BrnSelectChangeReason,
@@ -45,7 +45,11 @@ export type BrnSelectCommand<Key, Value, List, Cause> =
 			readonly pin: BrnSelectAlignmentPin;
 			readonly originY: number | null;
 	  }
-	| { readonly type: 'clear-alignment' }
+	| {
+			readonly type: 'clear-alignment';
+			readonly source: BrnSelectListSource<List>;
+			readonly overflow: readonly BrnSelectScrollAxis[];
+	  }
 	| { readonly type: 'reset-aligned-height' }
 	| { readonly type: 'measure-aligned-scroll'; readonly source: BrnSelectListSource<List> }
 	| {

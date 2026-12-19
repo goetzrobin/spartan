@@ -113,7 +113,10 @@ function runAlignCommand(command: AlignCommand, target: BrnSelectRunTarget): voi
 	const sourced = command.type === 'measure-alignment' || command.type === 'size-aligned-popup';
 	const scroller = sourced ? target.scroller() : brnSelectScroller(target.popup(), command.source);
 	const parts = alignParts(target, scroller);
-	if (parts === null) return;
+	if (parts === null) {
+		if (sourced) target.send({ type: 'alignment-unmeasurable' });
+		return;
+	}
 	switch (command.type) {
 		case 'measure-alignment': {
 			const value = parts.trigger.querySelector<HTMLElement>(`[${BRN_SELECT_VALUE_PART}]`);
@@ -122,7 +125,7 @@ function runAlignCommand(command: AlignCommand, target: BrnSelectRunTarget): voi
 			return;
 		}
 		case 'size-aligned-popup': {
-			target.send({ type: 'alignment-sized', maxScrollTop: brnSizeAlignedSelect(parts, command) });
+			target.send({ type: 'alignment-sized', ...brnSizeAlignedSelect(parts, command) });
 			return;
 		}
 		case 'place-aligned-popup': {
@@ -217,7 +220,12 @@ export function brnRunSelectCommand(command: BrnSelectProgramCommand, target: Br
 			return;
 		}
 		case 'clear-alignment': {
-			brnClearSelectAlignment(target.positioner(), target.popup());
+			brnClearSelectAlignment(
+				target.positioner(),
+				target.popup(),
+				brnSelectScroller(target.popup(), command.source),
+				command.overflow,
+			);
 			return;
 		}
 		case 'reset-aligned-height': {
