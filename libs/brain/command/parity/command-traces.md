@@ -65,22 +65,22 @@ The Playwright tests of cmdk 1.1.1 (`test/*.test.ts`), file by file. Each runs a
 
 1. `cmdk-1` **input props are forwarded** (browser; not applicable)
    brnCommandInput is a directive on the consumer's own native <input>, so attributes such as placeholder are on the element directly; there is no props-forwarding layer to test.
-2. `cmdk-2` **item value is derived from textContent** (browser; missing feature)
-   BrnCommandItem.value is input.required; an item value is never derived from its text content.
-3. `cmdk-3` **item value prop is preferred over textContent** (browser; gap)
-   Reading: BrnCommandItem binds data-value to its value input, independent of its text. No test asserts data-value.
-4. `cmdk-4` **item onSelect is called on click** (browser; gap)
-   Reading: BrnCommandItem.onClick emits the `selected` output (HlmCommandItem forwards it). No test checks that the output fires on click.
+2. `cmdk-2` **item value is derived from textContent** (browser; covered)
+   `libs/brain/command-next/src/lib/brn-command-cmdk-basic.spec.ts`: "derives the item value from its text content".
+3. `cmdk-3` **item value prop is preferred over textContent** (browser; covered)
+   `libs/brain/command-next/src/lib/brn-command-cmdk-basic.spec.ts`: "prefers the value input over the text content".
+4. `cmdk-4` **item onSelect is called on click** (browser; covered)
+   `libs/brain/command-next/src/lib/brn-command-cmdk-basic.spec.ts`: "emits selected when an item is clicked".
 5. `cmdk-5` **first item is selected by default** (browser; covered)
-   apps/ui-e2e/src/command/command--default.spec.ts: "first option should be selected by default. Typing bil, should show and select only billing Typing BIL, should show and select only billing Typing ca should show calendar and calculator and select calendar because it comes first Typing CA should show calendar and calculator and select calendar because it comes first Click on billing should select billing [cmd-1, cmd-2, cmd-3, cmd-4]". (title whitespace and line breaks collapsed) Calendar is aria-selected before any typing.
+   `libs/brain/command-next/src/lib/brn-command-cmdk-basic.spec.ts`: "highlights the first item by default".
 6. `cmdk-6` **first item is selected when search changes** (browser; covered)
-   apps/ui-e2e/src/command/command--default.spec.ts: "first option should be selected by default. Typing bil, should show and select only billing Typing BIL, should show and select only billing Typing ca should show calendar and calculator and select calendar because it comes first Typing CA should show calendar and calculator and select calendar because it comes first Click on billing should select billing [cmd-1, cmd-2, cmd-3, cmd-4]". (title whitespace and line breaks collapsed) Typing bil filters calendar out and selects billing. Ours only resets to the first item when the active one is hidden or the search is cleared; cmdk always picks the first match.
+   `libs/brain/command-next/src/lib/brn-command-cmdk-basic.spec.ts`: "highlights the first match when the search changes".
 7. `cmdk-7` **items filter when searching** (browser; covered)
-   apps/ui-e2e/src/command/command--default.spec.ts: "first option should be selected by default. Typing bil, should show and select only billing Typing BIL, should show and select only billing Typing ca should show calendar and calculator and select calendar because it comes first Typing CA should show calendar and calculator and select calendar because it comes first Click on billing should select billing [cmd-1, cmd-2, cmd-3, cmd-4]". (title whitespace and line breaks collapsed) Ours keeps non-matching items in the DOM with data-hidden (helm hides them) instead of unmounting them.
-8. `cmdk-8` **items filter when searching by keywords** (browser; missing feature)
-   Items have no keywords input; the filter only sees the item value.
-9. `cmdk-9` **empty component renders when there are no results** (browser; gap)
-   Reading: *brnCommandEmpty renders its template when no item is visible (cmd-9). No test.
+   `libs/brain/command-next/src/lib/brn-command-cmdk-basic.spec.ts`: "hides the items that do not match while searching".
+8. `cmdk-8` **items filter when searching by keywords** (browser; covered)
+   `libs/brain/command-next/src/lib/brn-command-cmdk-basic.spec.ts`: "matches the keywords of an item".
+9. `cmdk-9` **empty component renders when there are no results** (browser; covered)
+   `libs/brain/command-next/src/lib/brn-command-cmdk-basic.spec.ts`: "shows the empty part when nothing matches".
 10. `cmdk-10` **className is applied to each part** (browser; not applicable)
     React className forwarding per part; in Angular the consumer's class attribute stays on its own host elements and helm merges classes, nothing to forward.
 
@@ -95,31 +95,31 @@ The Playwright tests of cmdk 1.1.1 (`test/*.test.ts`), file by file. Each runs a
 
 ### group
 
-12. `cmdk-12` **groups are shown/hidden based on item matches** (browser; gap)
-    Reading: BrnCommandGroup sets data-hidden when none of its items is visible (cmd-8). No test.
-13. `cmdk-13` **group can be progressively rendered** (browser; gap)
-    Reading: groups and items read via contentChildren, so a group added while searching is filtered against the current search. No test.
-14. `cmdk-14` **mounted group still rendered with filter using forceMount** (browser; missing feature)
-    No forceMount on BrnCommandGroup; a group is always hidden when no item matches.
+12. `cmdk-12` **groups are shown/hidden based on item matches** (browser; covered)
+    `libs/brain/command-next/src/lib/brn-command-cmdk-groups.spec.ts`: "shows and hides groups by whether one of their items matches".
+13. `cmdk-13` **group can be progressively rendered** (browser; covered)
+    `libs/brain/command-next/src/lib/brn-command-cmdk-groups.spec.ts`: "filters a group rendered once the search is set".
+14. `cmdk-14` **mounted group still rendered with filter using forceMount** (browser; covered)
+    `libs/brain/command-next/src/lib/brn-command-cmdk-groups.spec.ts`: "keeps a group with forceMount shown although none of its items matches".
 
 ## test/item.test.ts
 
 ### item
 
-15. `cmdk-15` **mounted item matches search** (browser; gap)
-    Reading: BrnCommandItem.visible is computed from the current search, so an item added later is filtered immediately. No test (cmd-15 covers a different dynamic-items case).
-16. `cmdk-16` **mounted item does not match search** (browser; gap)
-    Reading: a newly added non-matching item gets data-hidden from the computed visible(). No test.
-17. `cmdk-17` **unmount item that is selected** (browser; missing feature)
-    Reading: when the active item is destroyed, CDK ListKeyManager keeps the stale active item and brnCommand only re-picks the first item on search change, so no remaining item becomes active.
-18. `cmdk-18` **unmount item that is the only result** (browser; gap)
-    Reading: removing the only item leaves no brnCommandItem and *brnCommandEmpty shows. No test.
-19. `cmdk-19` **mount item that is the only result** (browser; gap)
-    Reading: BrnCommandEmpty clears its view once an item becomes visible via contentChildren. No test.
-20. `cmdk-20` **selected does not change when mounting new items** (browser; gap)
-    Reading: CDK ListKeyManager keeps the same active item and only updates its index when items are added. No test.
-21. `cmdk-21` **mounted item still rendered with filter usingForceMount** (browser; missing feature)
-    No forceMount on BrnCommandItem; every item is filtered.
+15. `cmdk-15` **mounted item matches search** (browser; covered)
+    `libs/brain/command-next/src/lib/brn-command-cmdk-items.spec.ts`: "filters an item mounted while searching that matches".
+16. `cmdk-16` **mounted item does not match search** (browser; covered)
+    `libs/brain/command-next/src/lib/brn-command-cmdk-items.spec.ts`: "hides an item mounted while searching that does not match".
+17. `cmdk-17` **unmount item that is selected** (browser; covered)
+    `libs/brain/command-next/src/lib/brn-command-cmdk-items.spec.ts`: "highlights the next item when the highlighted one unmounts".
+18. `cmdk-18` **unmount item that is the only result** (browser; covered)
+    `libs/brain/command-next/src/lib/brn-command-cmdk-items.spec.ts`: "shows no item once the only result unmounts".
+19. `cmdk-19` **mount item that is the only result** (browser; covered)
+    `libs/brain/command-next/src/lib/brn-command-cmdk-items.spec.ts`: "hides the empty part once an item mounts".
+20. `cmdk-20` **selected does not change when mounting new items** (browser; covered)
+    `libs/brain/command-next/src/lib/brn-command-cmdk-items.spec.ts`: "keeps the highlight when new items mount".
+21. `cmdk-21` **mounted item still rendered with filter usingForceMount** (browser; covered)
+    `libs/brain/command-next/src/lib/brn-command-cmdk-items.spec.ts`: "keeps an item with forceMount shown although the search does not match it".
 
 ### item advanced
 
@@ -131,101 +131,101 @@ The Playwright tests of cmdk 1.1.1 (`test/*.test.ts`), file by file. Each runs a
 ### arrow keybinds
 
 23. `cmdk-23` **arrow up/down changes selected item** (browser; covered)
-    apps/ui-e2e/src/command/command--default.spec.ts: "first option should be selected by default. Typing bil, should show and select only billing Typing BIL, should show and select only billing Typing ca should show calendar and calculator and select calendar because it comes first Typing CA should show calendar and calculator and select calendar because it comes first Arrow down on billing should select billing Arrow up to calculator should select calculator Arrow up should skip disabled search emoji and select calendar [cmd-1, cmd-2, cmd-3, cmd-5]". (title whitespace and line breaks collapsed)
-24. `cmdk-24` **meta arrow up/down goes to first and last item** (browser; missing feature)
-    Meta+ArrowUp/Down does nothing: the CDK key manager ignores modified arrows; ours offers Home/End instead (cmd-6).
-25. `cmdk-25` **alt arrow up/down goes to next and prev item** (browser; missing feature)
-    No Alt+Arrow jump between groups.
+    `libs/brain/command-next/src/lib/brn-command-cmdk-keybinds.spec.ts`: "moves the highlight with ArrowUp and ArrowDown".
+24. `cmdk-24` **meta arrow up/down goes to first and last item** (browser; covered)
+    `libs/brain/command-next/src/lib/brn-command-cmdk-keybinds.spec.ts`: "goes to the last and first item with Meta+ArrowDown and Meta+ArrowUp".
+25. `cmdk-25` **alt arrow up/down goes to next and prev item** (browser; covered)
+    `libs/brain/command-next/src/lib/brn-command-cmdk-keybinds.spec.ts`: "jumps to the next and previous group with Alt+ArrowDown and Alt+ArrowUp".
 
 ### vim jk keybinds
 
-26. `cmdk-26` **ctrl j/k changes selected item** (browser; missing feature)
-    No vim Ctrl+J/K bindings.
-27. `cmdk-27` **meta ctrl j/k goes to first and last item** (browser; missing feature)
-    No vim Meta+Ctrl+J/K first/last bindings.
-28. `cmdk-28` **alt ctrl j/k goes to next and prev item** (browser; missing feature)
-    No vim Alt+Ctrl+J/K/N/P group bindings.
+26. `cmdk-26` **ctrl j/k changes selected item** (browser; covered)
+    `libs/brain/command-next/src/lib/brn-command-cmdk-keybinds.spec.ts`: "moves the highlight with Control+J and Control+K".
+27. `cmdk-27` **meta ctrl j/k goes to first and last item** (browser; covered)
+    `libs/brain/command-next/src/lib/brn-command-cmdk-keybinds.spec.ts`: "goes to the last and first item with Meta+Control+J and Meta+Control+K".
+28. `cmdk-28` **alt ctrl j/k goes to next and prev item** (browser; covered)
+    `libs/brain/command-next/src/lib/brn-command-cmdk-keybinds.spec.ts`: "jumps groups with Alt+Control+J and Alt+Control+K".
 
 ### vim np keybinds
 
-29. `cmdk-29` **ctrl n/p changes selected item** (browser; missing feature)
-    No vim Ctrl+N/P bindings.
-30. `cmdk-30` **meta ctrl n/p goes to first and last item** (browser; missing feature)
-    No vim Meta+Ctrl+N/P first/last bindings.
-31. `cmdk-31` **alt ctrl n/p goes to next and prev item** (browser; missing feature)
-    No vim Alt+Ctrl+N/P group bindings.
+29. `cmdk-29` **ctrl n/p changes selected item** (browser; covered)
+    `libs/brain/command-next/src/lib/brn-command-cmdk-keybinds.spec.ts`: "moves the highlight with Control+N and Control+P".
+30. `cmdk-30` **meta ctrl n/p goes to first and last item** (browser; covered)
+    `libs/brain/command-next/src/lib/brn-command-cmdk-keybinds.spec.ts`: "goes to the last and first item with Meta+Control+N and Meta+Control+P".
+31. `cmdk-31` **alt ctrl n/p goes to next and prev item** (browser; covered)
+    `libs/brain/command-next/src/lib/brn-command-cmdk-keybinds.spec.ts`: "jumps groups with Alt+Control+N and Alt+Control+P".
 
 ### no-vim keybinds
 
-32. `cmdk-32` **ctrl j/k does nothing** (browser; missing feature)
-    No vimBindings option to turn off; ours never handles Ctrl+J/K, so the opt-out has no counterpart.
-33. `cmdk-33` **ctrl n/p does nothing** (browser; missing feature)
-    No vimBindings option to turn off; ours never handles Ctrl+N/P, so the opt-out has no counterpart.
+32. `cmdk-32` **ctrl j/k does nothing** (browser; covered)
+    `libs/brain/command-next/src/lib/brn-command-cmdk-keybinds.spec.ts`: "does nothing on Control+J and Control+K".
+33. `cmdk-33` **ctrl n/p does nothing** (browser; covered)
+    `libs/brain/command-next/src/lib/brn-command-cmdk-keybinds.spec.ts`: "does nothing on Control+N and Control+P".
 
 ## test/numeric.test.ts
 
 ### behavior for numeric values
 
-34. `cmdk-34` **items filter correctly on numeric inputs** (browser; gap)
-    Reading: the default filter is a case-insensitive includes on the value, so 112 matches foo.bar112.value. No test with numeric search.
-35. `cmdk-35` **items filter correctly on non-numeric inputs** (browser; gap)
-    Reading: default includes-filter matches bar inside foo.bar112.value. No test with dotted/numeric values.
+34. `cmdk-34` **items filter correctly on numeric inputs** (browser; covered)
+    `libs/brain/command-next/src/lib/brn-command-cmdk-numeric.spec.ts`: "filters on a numeric query".
+35. `cmdk-35` **items filter correctly on non-numeric inputs** (browser; covered)
+    `libs/brain/command-next/src/lib/brn-command-cmdk-numeric.spec.ts`: "filters on a non-numeric query inside a dotted value".
 
 ## test/props.test.ts
 
 ### props
 
-36. `cmdk-36` **results do not change when filtering is disabled** (browser; missing feature)
-    No shouldFilter input; the same effect needs a custom filter returning true, and the active-item reset still runs.
-37. `cmdk-37` **results match against custom filter** (browser; gap)
-    Reading: the `filter` input or provideBrnCommandConfig replaces the matcher (boolean, not a score as in cmdk) (cmd-10). No test.
-38. `cmdk-38` **controlled value** (browser; missing feature)
-    No value input on brnCommand to set the active item; only a valueChange output.
-39. `cmdk-39` **keep controlled value if empty results** (browser; missing feature)
-    No controlled value; valueChange is not emitted with an empty value when no item matches.
-40. `cmdk-40` **controlled search** (browser; gap)
-    Reading: the `search` model can be set from outside and the effect makes the first visible item active when the active one is hidden. No test checks the active item after a programmatic search.
-41. `cmdk-41` **keep focus on the provided initial value** (browser; missing feature)
-    No initial/controlled value input; the first item is always active on render.
+36. `cmdk-36` **results do not change when filtering is disabled** (browser; covered)
+    `libs/brain/command-next/src/lib/brn-command-cmdk-props.spec.ts`: "keeps every item when filtering is off".
+37. `cmdk-37` **results match against custom filter** (browser; covered)
+    `libs/brain/command-next/src/lib/brn-command-cmdk-props.spec.ts`: "matches with a custom predicate".
+38. `cmdk-38` **controlled value** (browser; covered)
+    `libs/brain/command-next/src/lib/brn-command-cmdk-props.spec.ts`: "highlights the item of a controlled value".
+39. `cmdk-39` **keep controlled value if empty results** (browser; covered)
+    `libs/brain/command-next/src/lib/brn-command-cmdk-props.spec.ts`: "reports no value while nothing matches and the match again after".
+40. `cmdk-40` **controlled search** (browser; covered)
+    `libs/brain/command-next/src/lib/brn-command-cmdk-props.spec.ts`: "filters and highlights by a search set from outside".
+41. `cmdk-41` **keep focus on the provided initial value** (browser; covered)
+    `libs/brain/command-next/src/lib/brn-command-cmdk-props.spec.ts`: "highlights the initial value once the items render".
 
 # Our own traces
 
 ## Filtering and the active item
 
 1. `cmd-1` **the first item is active when the command renders** (browser; covered)
-   command--default.spec.ts: "first option should be selected by default. Typing bil, should show and select only billing (… Click on billing should select billing)". command--default.spec.ts: "first option should be selected by default. Typing bil, should show and select only billing (… Arrow up should skip disabled search emoji and select calendar)".
+   `libs/brain/command-next/src/lib/brn-command-cmdk-basic.spec.ts`: "highlights the first item by default".
 2. `cmd-2` **typing filters the items by value, ignoring case, and hides the others** (browser; covered)
-   command--default.spec.ts: "first option should be selected by default. Typing bil, should show and select only billing (… Click on billing should select billing)". command--default.spec.ts: "first option should be selected by default. Typing bil, should show and select only billing (… Arrow up should skip disabled search emoji and select calendar)".
+   `libs/brain/command-next/src/lib/brn-command-cmdk-basic.spec.ts`: "hides the items that do not match while searching".
 3. `cmd-3` **when the active item is filtered out, or the search is cleared, the first visible item becomes active** (browser; covered)
-   command--default.spec.ts: "first option should be selected by default. Typing bil, should show and select only billing (… Click on billing should select billing)". command--default.spec.ts: "first option should be selected by default. Typing bil, should show and select only billing (… Arrow up should skip disabled search emoji and select calendar)".
+   `libs/brain/command-next/src/lib/brn-command-cmdk-basic.spec.ts`: "highlights the first match when the search changes".
 4. `cmd-4` **a press on an item makes it active** (browser; covered)
    command--default.spec.ts: "first option should be selected by default. Typing bil, should show and select only billing (… Click on billing should select billing)".
 5. `cmd-5` **ArrowDown and ArrowUp move the active item and skip disabled items** (browser; covered)
-   command--default.spec.ts: "first option should be selected by default. Typing bil, should show and select only billing (… Arrow up should skip disabled search emoji and select calendar)".
+   `libs/brain/command-next/src/lib/brn-command-cmdk-keybinds.spec.ts`: "moves the highlight with ArrowUp and ArrowDown".
 6. `cmd-6` **Home and End go to the first and last item, and the arrows wrap** (browser; gap)
    `withHomeAndEnd()` and `withWrap()` on the key manager. No test.
-7. `cmd-7` **Enter emits `selected` on the active item** (browser; gap)
-   No test.
-8. `cmd-8` **a group hides when none of its items match, and separators hide while searching** (browser; gap)
-   `data-hidden` on the group and the separator. No test.
-9. `cmd-9` **the empty template shows when no item matches** (browser; gap)
-   `*brnCommandEmpty`. No test.
-10. `cmd-10` **a custom filter function decides which items match** (browser; gap)
-    The `filter` input, or `provideBrnCommandConfig`. No test.
-11. `cmd-11` **keyboard moves scroll the active item into view; hover does not** (browser; gap)
-    No test.
+7. `cmd-7` **Enter emits `selected` on the active item** (browser; covered)
+   `libs/brain/command-next/src/lib/brn-command-own.spec.ts`: "selects the highlighted item on Enter, with the reason".
+8. `cmd-8` **a group hides when none of its items match, and separators hide while searching** (browser; covered)
+   `libs/brain/command-next/src/lib/brn-command-cmdk-groups.spec.ts`: "shows and hides groups by whether one of their items matches". `libs/brain/command-next/src/lib/brn-command-own.spec.ts`: "hides the separators while a query filters".
+9. `cmd-9` **the empty template shows when no item matches** (browser; covered)
+   `libs/brain/command-next/src/lib/brn-command-cmdk-basic.spec.ts`: "shows the empty part when nothing matches".
+10. `cmd-10` **a custom filter function decides which items match** (browser; covered)
+    `libs/brain/command-next/src/lib/brn-command-cmdk-props.spec.ts`: "matches with a custom predicate".
+11. `cmd-11` **keyboard moves scroll the active item into view; hover does not** (browser; covered)
+    `libs/brain/command-next/src/lib/brn-command-own.spec.ts`: "scrolls the item a key highlights into view, and leaves the scroll alone on hover".
 
 ## Accessibility
 
 12. `cmd-12` **the input is a combobox that controls the listbox and points at the active option; the page has no violations** (browser; covered)
     command--default.spec.ts: "Input, list, and items should be accessible and have no WCAG A/AA violations.".
-13. `cmd-13` **a disabled command disables the input and its items** (browser; gap)
-    `disabled`, or `setDisabledState` from a form. No test.
+13. `cmd-13` **a disabled command disables the input and its items** (browser; covered)
+    `libs/brain/command-next/src/lib/brn-command-own.spec.ts`: "disables the input and every item while the command is disabled".
 
 ## Forms and dynamic items
 
 14. `cmd-14` **the search can be bound with a reactive form, ngModel or a value, and filters the items** (browser; covered)
-    command--dynamic.spec.ts: "should show items based on input value without error. (reactive form)". command--dynamic.spec.ts: "should show items based on input value without error. (direct value binding)". command--dynamic.manual.spec.ts: "should show items based on input value without error. (ngModel)".
+    `libs/brain/command-next/src/lib/brn-command-own.spec.ts`: "binds the search with a reactive form or ngModel and filters the items".
 15. `cmd-15` **items added from the search keep the active item on a visible match** (browser; covered)
     command--dynamic.manual.spec.ts: "should show items based on input value without error. (ngModel)".
 
