@@ -98,4 +98,18 @@ describe('BrnDrawer swipe driver', () => {
 	it('names no driver for a swipe-area swipe while the drawer is still closed', () => {
 		expect(brnDrawerSwipeDriver(resting, areaSwiping, { ...areaOpen, open: false })).toEqual({ kind: 'none' });
 	});
+
+	it('decides every pair of a drawer and a swipe-area gesture: an area that moves the open popup wins', () => {
+		const drawers = { resting, popupSwiping } as const;
+		const areas = { idle: brnInitialDrawerSwipeArea(), areaSwiping } as const;
+		const table: Record<keyof typeof drawers, Record<keyof typeof areas, string>> = {
+			resting: { idle: 'none', areaSwiping: 'area' },
+			popupSwiping: { idle: 'popup', areaSwiping: 'area' },
+		};
+		for (const drawer of Object.keys(drawers) as (keyof typeof drawers)[]) {
+			for (const area of Object.keys(areas) as (keyof typeof areas)[]) {
+				expect(brnDrawerSwipeDriver(drawers[drawer], areas[area], areaOpen).kind).toBe(table[drawer][area]);
+			}
+		}
+	});
 });

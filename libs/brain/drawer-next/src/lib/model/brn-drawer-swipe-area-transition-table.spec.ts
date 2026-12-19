@@ -53,6 +53,7 @@ type Column =
 	| 'area-released/short'
 	| 'area-released/other-source'
 	| 'area-moved-unpressed'
+	| 'area-moved-unpressed/other-source'
 	| 'area-moved-other-button'
 	| 'area-moved-other-button/other-source'
 	| 'area-cancelled'
@@ -75,6 +76,7 @@ const columns: Record<Column, BrnDrawerSwipeAreaEvent> = {
 	'area-released/short': { type: 'area-released', source: mouse, pointer: at(10, 290, 500) },
 	'area-released/other-source': { type: 'area-released', source: other, pointer: at(10, 150, 500) },
 	'area-moved-unpressed': { type: 'area-moved-unpressed', source: mouse, pointer: at(10, 150, 500) },
+	'area-moved-unpressed/other-source': { type: 'area-moved-unpressed', source: other, pointer: at(10, 150, 500) },
 	'area-moved-other-button': { type: 'area-moved-other-button', source: mouse },
 	'area-moved-other-button/other-source': { type: 'area-moved-other-button', source: other },
 	'area-cancelled': { type: 'area-cancelled', source: mouse },
@@ -92,6 +94,7 @@ const table: Record<Row, Record<Column, string>> = {
 		'area-released/short': 'idle | ',
 		'area-released/other-source': 'idle | ',
 		'area-moved-unpressed': 'idle | ',
+		'area-moved-unpressed/other-source': 'idle | ',
 		'area-moved-other-button': 'idle | ',
 		'area-moved-other-button/other-source': 'idle | ',
 		'area-cancelled': 'idle | ',
@@ -107,6 +110,7 @@ const table: Record<Row, Record<Column, string>> = {
 		'area-released/short': 'idle | guard-swipe-finished',
 		'area-released/other-source': 'swiping/unlocked | ',
 		'area-moved-unpressed': 'idle | open-drawer guard-swipe-finished',
+		'area-moved-unpressed/other-source': 'swiping/unlocked | ',
 		'area-moved-other-button': 'idle | guard-swipe-finished',
 		'area-moved-other-button/other-source': 'swiping/unlocked | ',
 		'area-cancelled': 'idle | guard-swipe-finished',
@@ -122,6 +126,7 @@ const table: Record<Row, Record<Column, string>> = {
 		'area-released/short': 'idle | close-drawer guard-swipe-finished',
 		'area-released/other-source': 'swiping/open-axis | ',
 		'area-moved-unpressed': 'idle | guard-swipe-finished',
+		'area-moved-unpressed/other-source': 'swiping/open-axis | ',
 		'area-moved-other-button': 'idle | guard-swipe-finished',
 		'area-moved-other-button/other-source': 'swiping/open-axis | ',
 		'area-cancelled': 'idle | guard-swipe-finished',
@@ -137,6 +142,7 @@ const table: Record<Row, Record<Column, string>> = {
 		'area-released/short': 'idle | guard-swipe-finished',
 		'area-released/other-source': 'swiping/cross-axis | ',
 		'area-moved-unpressed': 'idle | guard-swipe-finished',
+		'area-moved-unpressed/other-source': 'swiping/cross-axis | ',
 		'area-moved-other-button': 'idle | guard-swipe-finished',
 		'area-moved-other-button/other-source': 'swiping/cross-axis | ',
 		'area-cancelled': 'idle | guard-swipe-finished',
