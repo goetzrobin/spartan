@@ -10,6 +10,9 @@ export interface BrnCalendarRef<D> {
 	readonly months: Signal<readonly D[]>;
 	readonly rootId: Signal<string>;
 	readonly disabled: Signal<boolean>;
+	readonly name: Signal<string | null>;
+	readonly form: Signal<string | undefined>;
+	readonly submission: Signal<readonly string[]>;
 	readonly previousDisabled: Signal<boolean>;
 	readonly nextDisabled: Signal<boolean>;
 	send(event: BrnCalendarEvent<D, Event>): BrnProgramOutcome<BrnDecision>;

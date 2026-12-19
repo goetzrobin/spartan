@@ -83,3 +83,11 @@ export function brnCalendarWeekEnd<D>(dates: BrnCalendarDates<D>, date: D, weekS
 export function brnCalendarDayKey<D>(dates: BrnCalendarDates<D>, date: D): string {
 	return `${dates.getYear(date)}-${dates.getMonth(date)}-${dates.getDate(date)}`;
 }
+
+function padded(value: number, length: number): string {
+	return String(value).padStart(length, '0');
+}
+
+export function brnCalendarIsoDay<D>(dates: BrnCalendarDates<D>, date: D): string {
+	return `${padded(dates.getYear(date), 4)}-${padded(dates.getMonth(date) + 1, 2)}-${padded(dates.getDate(date), 2)}`;
+}

@@ -1,4 +1,9 @@
-import { type BrnCalendarDates, brnCalendarCompareDays, brnCalendarSameDay } from './brn-calendar-dates';
+import {
+	type BrnCalendarDates,
+	brnCalendarCompareDays,
+	brnCalendarIsoDay,
+	brnCalendarSameDay,
+} from './brn-calendar-dates';
 
 export interface BrnCalendarRange<D> {
 	readonly start: D | null;
@@ -178,6 +183,24 @@ export function brnCalendarDaySelection<D>(
 		}
 		case 'range': {
 			return rangeMarks(dates, selection.value, date);
+		}
+	}
+}
+
+export function brnCalendarSubmission<D>(
+	dates: BrnCalendarDates<D>,
+	selection: BrnCalendarSelection<D>,
+): readonly string[] {
+	switch (selection.mode) {
+		case 'single': {
+			return [selection.value === null ? '' : brnCalendarIsoDay(dates, selection.value)];
+		}
+		case 'multiple': {
+			return selection.value.map((date) => brnCalendarIsoDay(dates, date));
+		}
+		case 'range': {
+			const { start, end } = brnCalendarRangeOf(selection.value);
+			return [start, end].map((date) => (date === null ? '' : brnCalendarIsoDay(dates, date)));
 		}
 	}
 }

@@ -41,6 +41,7 @@ import {
 import {
 	type BrnCalendarMode,
 	brnCalendarSelectionOf,
+	brnCalendarSubmission,
 	type BrnCalendarValue,
 	brnCalendarValueFilled,
 	brnCalendarValuesEqual,
@@ -83,12 +84,13 @@ export function brnCalendarControlOptions<D>(dates: BrnCalendarDates<D>): BrnFor
 	hostDirectives: [
 		{
 			directive: BrnFormControl,
-			inputs: ['value', 'defaultValue', 'disabled', 'readonly: readOnly', 'required', 'id'],
+			inputs: ['value', 'defaultValue', 'disabled', 'readonly: readOnly', 'required', 'id', 'name', 'form'],
 			outputs: ['valueChange', 'valueChangeDetails', 'touched'],
 		},
 	],
 	host: {
 		'[attr.id]': 'rootId()',
+		'[attr.name]': 'null',
 		'[attr.dir]': 'dir() ?? null',
 		'[attr.data-mode]': 'settings.mode()',
 		'[attr.data-disabled]': 'disabled() ? "" : null',
@@ -168,6 +170,8 @@ export class BrnCalendarRoot<D> implements BrnCalendarRef<D> {
 	public readonly value = this._control.value;
 	public readonly disabled = this._control.disabled;
 	public readonly readOnly = this._control.readonly;
+	public readonly name = this._control.name;
+	public readonly form = this._control.form;
 	public readonly rootId = computed(() => this._control.id() ?? this._generatedId);
 	public readonly context = computed<BrnCalendarContext<D>>(() => ({
 		dates: this._adapter,
@@ -190,6 +194,7 @@ export class BrnCalendarRoot<D> implements BrnCalendarRef<D> {
 			this.value(),
 		),
 	}));
+	public readonly submission = computed(() => brnCalendarSubmission(this._adapter, this.context().selection));
 	public readonly place = computed(() => brnCalendarPlace(this.state(), this.context()));
 	public readonly months = computed(() => brnCalendarMonths(this.context(), this.place().month));
 	public readonly focusedDate = computed(() => this.place().focused);

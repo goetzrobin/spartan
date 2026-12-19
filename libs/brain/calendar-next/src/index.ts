@@ -2,6 +2,7 @@ export * from './lib/brn-calendar-cell';
 export * from './lib/brn-calendar-config';
 export * from './lib/brn-calendar-day';
 export * from './lib/brn-calendar-grid';
+export * from './lib/brn-calendar-inputs';
 export * from './lib/brn-calendar-label';
 export * from './lib/brn-calendar-month-buttons';
 export * from './lib/brn-calendar-root';
@@ -18,6 +19,7 @@ export * from './lib/model/brn-calendar-views';
 import { BrnCalendarCell } from './lib/brn-calendar-cell';
 import { BrnCalendarDay } from './lib/brn-calendar-day';
 import { BrnCalendarGrid } from './lib/brn-calendar-grid';
+import { BrnCalendarInputs } from './lib/brn-calendar-inputs';
 import { BrnCalendarLabel } from './lib/brn-calendar-label';
 import { BrnCalendarNextMonth, BrnCalendarPreviousMonth } from './lib/brn-calendar-month-buttons';
 import { BrnCalendarRoot } from './lib/brn-calendar-root';
@@ -35,4 +37,5 @@ export const BrnCalendarImports = [
 	BrnCalendarWeekday,
 	BrnCalendarCell,
 	BrnCalendarDay,
+	BrnCalendarInputs,
 ] as const;
