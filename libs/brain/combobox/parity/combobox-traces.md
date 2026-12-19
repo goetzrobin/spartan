@@ -2,7 +2,7 @@
 
 Sources, each test listed once:
 
-- Base UI `packages/react/src/combobox`, commit c89b313, with the shared suites its tests call (`packages/react/test`). Ids `cbx-<n>`.
+- Base UI `packages/react/src/combobox`, commit 37df60d (v1.10.0), with the shared suites its tests call (`packages/react/test`). Ids `cbx-<n>`.
 - ng-primitives `packages/ng-primitives/combobox`, commit 9c4c57d. Ids `ngcbx-<n>`.
 - Our own Angular cases: ids `cbng-<n>`.
 - 1.x tests of the combobox, commit 1018df53. Ids `old-cbx-<n>`, in the last part.
@@ -65,6 +65,9 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 
 ## ComboboxChip.test.tsx
 
+1. `cbx-846` **has data-readonly only while the combobox is readOnly** (browser; missing feature)
+   No `readOnly` input.
+
 ### prop: disabled
 
 1. `cbx-19` **should render aria-disabled attribute when disabled** (browser; gap)
@@ -81,12 +84,14 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 ### prop: readOnly
 
 1. `cbx-24` **should render aria-readonly attribute when readOnly** (browser; missing feature)
-   No `readOnly` input.
+   No `readOnly` input. Removed upstream in v1.10.0 (f9d31b5).
 2. `cbx-25` **should prevent deletion when readOnly** (browser; missing feature)
    No `readOnly` input.
 3. `cbx-26` **should prevent navigation when readOnly and also prevent deletion** (browser; missing feature)
    No `readOnly` input.
 4. `cbx-27` **moves focus to the input when a chip is pressed while readOnly** (browser; missing feature)
+   No `readOnly` input.
+5. `cbx-847` **does not set aria-readonly on the chip when readOnly** (browser; missing feature)
    No `readOnly` input.
 
 ### interaction behavior
@@ -226,6 +231,8 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 7. `cbx-90` **focuses the input and opens when readOnly** (browser; missing feature)
    No `readOnly` input.
 8. `cbx-91` **has role prop** (browser; missing feature)
+   No input group part: the popover is anchored with `brnComboboxAnchor`.
+9. `cbx-848` **focuses the input and opens when pressing a non-interactive child inside a tabbable ancestor** (browser; missing feature)
    No input group part: the popover is anchored with `brnComboboxAnchor`.
 
 ## ComboboxInput.android.test.tsx
@@ -732,6 +739,8 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
     No hidden dismiss buttons for screen readers around the input and the content.
 17. `cbx-309` **renders an internal dismiss button for the input-outside-popup pattern** (browser; missing feature)
     No hidden dismiss buttons for screen readers around the input and the content.
+18. `cbx-849` **closes a modal popup when Tab moves focus on from the input outside it** (browser; missing feature)
+    No modal combobox.
 
 ### selection behavior › single
 
@@ -857,6 +866,8 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
    No inline list: the list always sits in the popover content.
 8. `cbx-378` **bubbles Escape key when list is empty and popup hidden with CSS** (browser; gap)
 9. `cbx-379` **does not bubble Escape key when Empty component is present** (browser; gap)
+10. `cbx-850` **selects the item highlighted by opening with ArrowUp after it moves** (browser; gap)
+    Missing test: brain input, ArrowUp opens the list on the last option, the options reorder, and Enter selects that same option.
 
 ### aria attributes
 
@@ -903,6 +914,10 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
     No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
 24. `cbx-403` **should pass autoComplete to the hidden input** (browser; missing feature)
     No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
+25. `cbx-851` **shows all options on open when the selected label has $name** (browser; gap)
+    Missing test: brain input, a selected label with leading or trailing spaces shows every option on open, and typing then filters. Ours empties the search on close, so the input shows the label with no query.
+26. `cbx-852` **shows all options on reopen after selecting an object item whose label has surrounding spaces** (browser; gap)
+    Missing test: brain input, after selecting an object option whose label has a trailing space, reopening shows every option.
 
 ### scroll locking › touch scroll lock
 
@@ -928,6 +943,8 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 3. `cbx-412` **should prevent keyboard interactions when disabled** (browser; gap)
 4. `cbx-413` **should set disabled attribute on hidden input** (browser; missing feature)
    No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
+5. `cbx-853` **enables the input and trigger before a parent $name runs** (browser; gap)
+   Missing test: brain input, when `disabled` turns false, the input and the trigger are already enabled when the parent's effect runs and focuses the input. Possibly React-only (the order of React effects), needs owner OK.
 
 ### prop: required
 
@@ -1025,6 +1042,10 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
     Ours has no close animation of its own; the CDK overlay detaches at once.
 
 11. `cbx-456` **does not render aria-orientation on the listbox role** (browser; gap)
+12. `cbx-854` **highlights the first item when ArrowDown reopens the popup** (browser; gap)
+    Ours has no close animation of its own; the CDK overlay detaches at once. Missing test: brain input, Escape closes, ArrowDown reopens, and the first option is active and named by `aria-activedescendant`.
+13. `cbx-855` **selects the first enabled item after Enter closes and ArrowDown reopens the popup** (browser; gap)
+    Ours has no close animation of its own; the CDK overlay detaches at once. Missing test: brain input, Enter closes, ArrowDown reopens, and the first enabled option is active.
 
 ### prop: grid
 
@@ -1109,6 +1130,8 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 5. `cbx-497` **resets an initially empty external result when opening a grouped selection** (browser; missing feature)
    No `filteredItems` input: our items filter themselves with `filter`.
 6. `cbx-498` **does not re-render the list while typing when the external result is unchanged** (react-only: React re-render counts)
+7. `cbx-856` **keeps the navigated item for an equivalent $name selection** (browser; missing feature)
+   No `filteredItems` input: our items filter themselves with `filter`.
 
 ### prop: openOnInputClick
 
@@ -1393,6 +1416,8 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 4. `cbx-623` **does not call comparator with null when clearing the value** (browser; gap)
 5. `cbx-624` **does not call comparator with undefined when items load asynchronously after opening** (browser; gap)
 6. `cbx-625` **keeps showing items after selecting in controlled input-inside-popup async load flow** (browser; gap)
+7. `cbx-857` **selects the highlighted item after a refresh when $name** (browser; gap)
+   Missing test: brain input, with `isItemEqualToValue`, the items and the comparator are replaced while an option is active, and Enter selects that option.
 
 ### prop: highlightItemOnHover
 
@@ -1453,6 +1478,14 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 1. `cbx-652` **should navigate between combobox and composite items** (browser; not applicable)
    Not applicable: Base UI `Composite` has no counterpart in spartan.
 
+### highlight when results reorder
+
+1. `cbx-858` **$name** (browser; missing feature)
+   No `items` input and no item collection (`createItems`): the items are the projected `brnComboboxItem` children.
+
+2. `cbx-859` **highlights a newly registered $name option for a controlled selection** (browser; missing feature)
+   No inline list: the list always sits in the popover content.
+
 ## ComboboxRootContext.test.tsx
 
 1. `cbx-653` **$name throws when its provider is missing** (react-only: a React context hook used outside its provider)
@@ -1465,6 +1498,13 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
    Ours ships `comboboxContainsFilter`, `comboboxStartsWithFilter` and `comboboxEndsWithFilter` with an `Intl.Collator`.
 3. `cbx-656` **filters selected and unselected items in single and multiple modes** (browser; gap)
    Ours ships `comboboxContainsFilter`, `comboboxStartsWithFilter` and `comboboxEndsWithFilter` with an `Intl.Collator`.
+
+## index.test.ts
+
+`packages/react/src/combobox/root/utils/index.test.ts`. Its earlier tests are not listed here; only the test added in v1.10.0 is.
+
+1. `cbx-860` **shows all items when the query matches a selected label with surrounding spaces** (unit; gap)
+   Ours has no single-selection filter: the search empties on close and the input shows the selected label, so every item shows on open. Missing test: a unit test that a query equal to the selected label, with or without its surrounding spaces, keeps every item visible.
 
 ## ComboboxStatus.iOS.test.tsx
 
@@ -1691,13 +1731,6 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 
 Called from ComboboxRoot.test.tsx with the input as the trigger, a click, the role `listbox`, `combobox: true` and `exitAnimation: false`.
 
-### IME dismissal
-
-1. `cbx-748` **dismisses after a composition is dropped without compositionend** (browser; gap)
-   Reading: the key manager reads every keydown; nothing checks `isComposing` or keyCode 229.
-2. `cbx-749` **preserves the popup for an IME Escape identified by $name** (browser; gap)
-   Reading: the key manager reads every keydown; nothing checks `isComposing` or keyCode 229.
-
 ### controlled mode
 
 1. `cbx-750` **opens the popup with the `open` prop** (browser; gap)
@@ -1782,6 +1815,140 @@ Called from ComboboxRoot.test.tsx with the input as the trigger, a click, the ro
 1. `cbx-781` **removes the popup when there is no exit animation defined** (browser; gap)
 2. `cbx-782` **hides the kept-mounted popup once the exit animation finishes** (browser; missing feature)
    No `keepMounted`: the content is destroyed when it closes.
+
+### touch
+
+1. `cbx-861` **opens on a tap on the trigger** (browser; gap)
+   Missing test: e2e, a tap on the input opens the list.
+
+## Shared suite: popupDismissConformanceTests
+
+Called from ComboboxRoot.test.tsx (since v1.10.0) with the popupConformanceTests config, `outsidePressEvent: { mouse: 'sloppy', touch: 'intentional' }` and `ignoresElementsAddedWhileOpen: true`. Every test the combobox run executes is listed; two of the IME composition tests moved here from popupConformanceTests.
+
+### Escape key
+
+1. `cbx-865` **prevents the default action of the Escape key that closes it** (browser; gap)
+   Missing test: brain input, the Escape keydown that closes the list is default-prevented.
+2. `cbx-866` **passes the Escape keydown to onOpenChange** (browser; missing feature)
+   `stateChanged` reports the new state only: no reason, no event, and the change cannot be canceled or kept from finishing.
+3. `cbx-867` **keeps the default action of an Escape key whose close is canceled** (browser; missing feature)
+   `stateChanged` reports the new state only: no reason, no event, and the change cannot be canceled or kept from finishing.
+
+4. `cbx-868` **closes only the later of two instances opened in $order on Escape, and the earlier on the next** (browser; gap)
+   Missing test: e2e, two open comboboxes, the first Escape closes only the later one and the next closes the other.
+
+### IME composition
+
+1. `cbx-748` **dismisses after a composition is dropped without compositionend** (browser; gap)
+   Reading: the key manager reads every keydown; nothing checks `isComposing` or keyCode 229. Moved upstream in v1.10.0 from popupConformanceTests › IME dismissal (#6488, 03fb4c0).
+2. `cbx-862` **dismisses on an Escape after the composition ends** (browser; gap)
+   Reading: the key manager reads every keydown; nothing checks `isComposing` or keyCode 229. Missing test: brain input, an Escape during a composition keeps the list open, and an Escape after `compositionend` closes it.
+3. `cbx-749` **preserves the popup for an IME Escape identified by $name** (browser; gap)
+   Reading: the key manager reads every keydown; nothing checks `isComposing` or keyCode 229. Moved upstream in v1.10.0 from popupConformanceTests › IME dismissal (#6488, 03fb4c0).
+4. `cbx-863` **$name** (browser; gap)
+   Reading: the key manager reads every keydown; nothing checks `isComposing` or keyCode 229. Missing test: brain input, a composition that ends right before the Escape keeps a reopened list open; one that ended while closed lets Escape close it.
+
+### outside press
+
+1. `cbx-869` **closes on an outside click** (browser; gap)
+   Missing test: brain input, a click on an unfocusable element outside closes the list (`cbx-826` covers the list suite's outside press in e2e).
+2. `cbx-870` **stays open on a click inside the popup** (browser; gap)
+   Missing test: brain input, a click inside the content keeps it open.
+3. `cbx-871` **closes on an outside press that a listener on its target stops** (browser; gap)
+   Missing test: brain input, an outside click whose target stops propagation still closes the list.
+4. `cbx-872` **$name on a press on $on of a scrolling outside element** (browser; gap)
+   Ours does not tell a scrollbar press from a content press. Missing test: brain input, a press on the scrollbar of an outside element keeps the list open and a press beside it closes it.
+5. `cbx-873` **closes on a press on $name when rendered in a shadow root** (browser; missing feature)
+   No portal `container` option: the content always mounts in the CDK overlay container.
+6. `cbx-874` **registers its document touch listeners as passive** (browser; gap)
+   Missing test: brain input, every document touch listener the open list adds is passive.
+7. `cbx-875` **does not cancel the default action of an outside touchmove** (browser; gap)
+   Missing test: brain input, an outside touchmove while open is not default-prevented.
+8. `cbx-876` **stays open on a click on an element added to the page while open** (browser; gap)
+   Missing test: brain input, a click on an element appended while the list is open keeps it open.
+9. `cbx-877` **$name on a press inside the $pressed of two instances opened in $order** (browser; gap)
+   Missing test: e2e, with two open comboboxes, a press inside the later keeps both open and a press inside the earlier closes the later.
+10. `cbx-878` **closes on the outside $pointerType press, before its click** (browser; gap)
+    Ours closes on the click: the CDK outside-click dispatcher waits for `click`. Missing test: brain input, an outside mouse or pen press closes the list before its click.
+11. `cbx-879` **closes on the click after an outside tap, not on its touch or compatibility mouse events** (browser; gap)
+    Missing test: brain input, an outside tap closes the list on its click, not on its touch or mouse events.
+12. `cbx-880` **stays open when an outside touch $name, then dismisses on a fresh tap** (browser; gap)
+    Missing test: brain input, a scrolled or canceled outside touch keeps the list open and the next tap closes it.
+
+## Shared suite: popupFocusConformanceTests
+
+Called from ComboboxPopup.test.tsx (since v1.10.0) for the input inside the popup (`brnComboboxTrigger`), with `triggerRole: 'combobox'`, `initialFocus: false`, `alwaysMounted: true` and `focusTrap: false`. Every test the combobox run executes is listed.
+
+1. `cbx-881` **moves focus into the popup right away when a screen reader press opens it** (browser; gap)
+   Missing test: e2e, a screen reader press on the trigger moves focus into the content at once.
+
+### prop: finalFocus
+
+1. `cbx-882` **uses the latest finalFocus target without moving focus while open** (browser; missing feature)
+   No `finalFocus` option: the CDK overlay restores focus to the element focused before it opened.
+2. `cbx-883` **clears the keyboard close type before a programmatic close in the next keepMounted session** (browser; missing feature)
+   No `finalFocus` option: the CDK overlay restores focus to the element focused before it opened.
+3. `cbx-884` **focuses the trigger by default** (browser; gap)
+   Missing test: brain popover trigger, closing the content returns focus to the trigger.
+4. `cbx-885` **focuses the element of a ref** (browser; missing feature)
+   No `finalFocus` option: the CDK overlay restores focus to the element focused before it opened.
+5. `cbx-886` **focuses the right element when a function returns $name** (browser; missing feature)
+   No `finalFocus` option: the CDK overlay restores focus to the element focused before it opened.
+6. `cbx-887` **focuses the first tabbable element inside a target that is not focusable** (browser; missing feature)
+   No `finalFocus` option: the CDK overlay restores focus to the element focused before it opened.
+7. `cbx-888` **does not move focus when a function returns $name** (browser; missing feature)
+   No `finalFocus` option: the CDK overlay restores focus to the element focused before it opened.
+8. `cbx-889` **calls a function while the refs inside the popup are still set** (browser; missing feature)
+   No `finalFocus` option: the CDK overlay restores focus to the element focused before it opened.
+9. `cbx-890` **$name the focus ring of the trigger it returns to after a $closeWith close** (browser; gap)
+   Missing test: e2e, the trigger shows its focus ring after a keyboard close and not after a pointer close.
+10. `cbx-891` **does not scroll the page to the trigger it returns focus to** (browser; gap)
+    Missing test: e2e, returning focus to the trigger on close does not scroll the page.
+11. `cbx-892` **does not move focus when `false`** (browser; missing feature)
+    No `finalFocus` option: the CDK overlay restores focus to the element focused before it opened.
+12. `cbx-893` **passes the close type of a click without a pointer type and $name** (browser; missing feature)
+    No `finalFocus` option: the CDK overlay restores focus to the element focused before it opened.
+13. `cbx-894` **passes the close type to a function** (browser; missing feature)
+    No `finalFocus` option: the CDK overlay restores focus to the element focused before it opened.
+
+### Tab order
+
+1. `cbx-895` **keeps the content outside the popup exposed to assistive technology while open** (browser; gap)
+   Missing test: brain popover trigger, nothing outside the content gets `aria-hidden` or `inert` while open.
+2. `cbx-896` **keeps the popup content exposed to assistive technology while open** (browser; gap)
+   Missing test: brain popover trigger, the content has no `aria-hidden` or `inert` while open.
+3. `cbx-897` **moves focus from the trigger into the popup on Tab** (browser; gap)
+   Ours mounts the content at the end of the body (the CDK overlay container), so the Tab order does not run from the trigger into it.
+4. `cbx-898` **moves focus from the start of the popup back to the trigger on Shift+Tab** (browser; gap)
+   Ours mounts the content at the end of the body (the CDK overlay container), so the Tab order does not run from the trigger into it.
+5. `cbx-899` **closes and moves focus from the end of the popup to the element after the trigger on Tab** (browser; gap)
+   Ours mounts the content at the end of the body (the CDK overlay container), so the Tab order does not run from the trigger into it.
+
+## Shared suite: portalConformanceTests
+
+Called from ComboboxPortal.test.tsx (since v1.10.0) without `exhaustive`. Every test the combobox run executes is listed.
+
+### prop: container
+
+1. `cbx-900` **renders the popup inside an element** (browser; missing feature)
+   No portal `container` option: the content always mounts in the CDK overlay container.
+2. `cbx-901` **renders the popup inside the element of a ref** (browser; missing feature)
+   No portal `container` option: the content always mounts in the CDK overlay container.
+3. `cbx-902` **renders the popup inside a container that is set after the first render** (browser; missing feature)
+   No portal `container` option: the content always mounts in the CDK overlay container.
+4. `cbx-903` **moves the popup when the container changes** (browser; missing feature)
+   No portal `container` option: the content always mounts in the CDK overlay container.
+5. `cbx-904` **mounts only inside the ref of $name attached in the same commit (strict: $strict)** (browser; missing feature)
+   No portal `container` option: the content always mounts in the CDK overlay container.
+
+### event propagation
+
+1. `cbx-905` **dispatches a nested popup click once per ancestor (stopPropagation: $stopPropagation)** (browser; missing feature)
+   No Portal part: the content mounts in the CDK overlay container, outside the DOM ancestors of the combobox. Possibly React-only (React events bubble through portals), needs owner OK.
+2. `cbx-906` **dispatches a bubbling event from the popup to React ancestors once** (browser; missing feature)
+   No Portal part: the content mounts in the CDK overlay container, outside the DOM ancestors of the combobox. Possibly React-only (React events bubble through portals), needs owner OK.
+3. `cbx-907` **dispatches a bubbling event from the popup to the portal element once** (browser; missing feature)
+   No Portal part: the content mounts in the CDK overlay container, outside the DOM ancestors of the combobox. Possibly React-only (React events bubble through portals), needs owner OK.
 
 ## Shared suite: popupListConformanceTests
 
@@ -1911,6 +2078,8 @@ Called from ComboboxPositioner.test.tsx with `stableState: false` and no Viewpor
    Not applicable: the suite runs this only with a Viewport part; the combobox has none.
 6. `cbx-845` **updates positioning when Viewport mounts and unmounts** (browser; not applicable)
    Not applicable: the suite runs this only with a Viewport part; the combobox has none.
+7. `cbx-864` **marks the anchor hidden while a scrolling ancestor clips it** (browser; missing feature)
+   No `data-anchor-hidden`: the CDK overlay does not mark an anchor that a scrolling ancestor clips.
 
 # ng-primitives combobox tests
 
