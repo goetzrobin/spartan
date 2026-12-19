@@ -7,7 +7,6 @@ import {
 	inject,
 	Injector,
 	input,
-	numberAttribute,
 	output,
 	untracked,
 } from '@angular/core';
@@ -28,7 +27,7 @@ import {
 	BrnFormControl,
 	type BrnFormControlOptions,
 } from '@spartan-ng/brain/form-control-next';
-import { injectBrnCalendarSettings } from './brn-calendar-config';
+import { brnCalendarOptionalNumber, injectBrnCalendarSettings } from './brn-calendar-config';
 import { brnRunCalendarCommand } from './brn-calendar-runner';
 import { BRN_CALENDAR, BRN_CALENDAR_DAY_MARK, BRN_CALENDAR_ROOT_MARK, type BrnCalendarRef } from './brn-calendar-token';
 import { type BrnCalendarDates, brnCalendarDayKey } from './model/brn-calendar-dates';
@@ -60,10 +59,6 @@ import {
 export type BrnCalendarDateDisabled<D> = (date: D) => boolean;
 
 const NEVER_DISABLED = (): boolean => false;
-
-function optionalNumber(raw: unknown): number | undefined {
-	return raw === null || raw === undefined || raw === '' ? undefined : numberAttribute(raw);
-}
 
 export function brnCalendarControlOptions<D>(dates: BrnCalendarDates<D>): BrnFormControlOptions<BrnCalendarValue<D>> {
 	return {
@@ -124,18 +119,18 @@ export class BrnCalendarRoot<D> implements BrnCalendarRef<D> {
 	public readonly defaultFocusedDate = input<D | undefined, BrnUnset<D>>(undefined, { transform: brnOptional });
 	public readonly weekStartsOnInput = input<number | undefined, unknown>(undefined, {
 		alias: 'weekStartsOn',
-		transform: optionalNumber,
+		transform: brnCalendarOptionalNumber,
 	});
 	public readonly numberOfMonthsInput = input<number | undefined, unknown>(undefined, {
 		alias: 'numberOfMonths',
-		transform: optionalNumber,
+		transform: brnCalendarOptionalNumber,
 	});
 	public readonly preserveTimeInput = input<boolean | undefined, unknown>(undefined, {
 		alias: 'preserveTime',
 		transform: brnOptionalBoolean,
 	});
-	public readonly minSelected = input<number | undefined, unknown>(undefined, { transform: optionalNumber });
-	public readonly maxSelected = input<number | undefined, unknown>(undefined, { transform: optionalNumber });
+	public readonly minSelected = input<number | undefined, unknown>(undefined, { transform: brnCalendarOptionalNumber });
+	public readonly maxSelected = input<number | undefined, unknown>(undefined, { transform: brnCalendarOptionalNumber });
 	public readonly dir = input<BrnTextDirection | undefined, BrnUnset<BrnTextDirection>>(undefined, {
 		transform: brnOptional,
 	});

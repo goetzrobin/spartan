@@ -1,4 +1,4 @@
-import { computed, type Provider, type Signal } from '@angular/core';
+import { computed, numberAttribute, type Provider, type Signal } from '@angular/core';
 import { type BrnConfigLayer, brnLayeredConfig } from '@spartan-ng/brain/core';
 import type { BrnCalendarMode } from './model/brn-calendar-selection';
 
@@ -48,6 +48,10 @@ export type BrnCalendarYearConfigInputs = {
 };
 
 export type BrnCalendarYearSettings = { readonly [Key in BrnCalendarYearKey]: Signal<BrnCalendarConfig[Key]> };
+
+export function brnCalendarOptionalNumber(raw: unknown): number | undefined {
+	return raw === null || raw === undefined || raw === '' ? undefined : numberAttribute(raw);
+}
 
 export function injectBrnCalendarSettings(inputs: BrnCalendarConfigInputs): BrnCalendarSettings {
 	const config = injectBrnCalendarConfig();

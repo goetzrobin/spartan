@@ -17,6 +17,9 @@ import {
 } from './hlm-calendar.token';
 
 const UTC = 'UTC';
+const REFERENCE_YEAR = 2024;
+const REFERENCE_SUNDAY = 7;
+const TWO_LETTERS = 2;
 
 @Component({
 	selector: 'hlm-calendar',
@@ -275,12 +278,14 @@ export class HlmCalendar<D> {
 	}
 
 	protected _monthName(month: number): string {
-		return this._monthFormat().format(Date.UTC(2024, month, 1));
+		return this._monthFormat().format(Date.UTC(REFERENCE_YEAR, month, 1));
 	}
 
 	protected _weekdayName(weekday: D, width: 'long' | 'header'): string {
-		const name = this._weekdayFormats()[width].format(Date.UTC(2024, 0, 7 + this._dates.getDay(weekday)));
-		return width === 'header' && this.settings.weekdayFormat() === 'two-letters' ? name.slice(0, 2) : name;
+		const name = this._weekdayFormats()[width].format(
+			Date.UTC(REFERENCE_YEAR, 0, REFERENCE_SUNDAY + this._dates.getDay(weekday)),
+		);
+		return width === 'header' && this.settings.weekdayFormat() === 'two-letters' ? name.slice(0, TWO_LETTERS) : name;
 	}
 
 	protected _dayLabel(day: D): string {
