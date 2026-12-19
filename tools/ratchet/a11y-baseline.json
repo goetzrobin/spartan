@@ -242,6 +242,7 @@
 	"label-next--input-required": 0,
 	"marker--default": 0,
 	"menubar--default": 0,
+	"menubar-next--cooldown": 0,
 	"menubar-next--default": 0,
 	"menubar-next--disabled-trigger": 0,
 	"menubar-next--right-to-left": 0,
