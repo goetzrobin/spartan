@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
 	BRN_TOAST_NO_LABELS,
+	brnToastActionRendered,
 	brnToastLabelled,
 	brnToastLabelRendered,
 	brnToastLabelsUpdate,
@@ -68,6 +69,17 @@ describe('BrnToast label parts transition table', () => {
 			),
 		).toEqual([
 			[true, true, true],
+			[true, false, false],
+		]);
+	});
+
+	it('renders an action from its children when the toast has them, else only with projected content', () => {
+		expect(
+			(['projected', 'fallback'] as const).map((source) =>
+				['Undo', '', null].map((children) => brnToastActionRendered(source, children)),
+			),
+		).toEqual([
+			[true, false, true],
 			[true, false, false],
 		]);
 	});

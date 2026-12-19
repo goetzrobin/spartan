@@ -50,3 +50,7 @@ export function brnToastLabelled(state: BrnToastLabelsState, part: BrnToastLabel
 	const parts = state[part];
 	return parts.projected > 0 || (parts.fallback > 0 && brnToastLabelRendered('fallback', text));
 }
+
+export function brnToastActionRendered(source: BrnToastLabelSource, children: string | null): boolean {
+	return children === null ? source === 'projected' : children !== '';
+}

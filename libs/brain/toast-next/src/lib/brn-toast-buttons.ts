@@ -13,6 +13,7 @@ import {
 } from '@angular/core';
 import { injectBrnToastProvider } from './brn-toast-provider';
 import { type BrnToastRoot, injectBrnToastRoot } from './brn-toast-root';
+import { brnToastActionRendered, type BrnToastLabelSource } from './model/brn-toast-labels';
 import type { BrnToastCloseFocus } from './model/brn-toast-model';
 
 interface BrnToastActionBindings {
@@ -85,10 +86,10 @@ export class BrnToastActionElement {
 	public readonly disabled = input(false, { transform: booleanAttribute });
 
 	protected readonly _action = actionBindings(this._root, this.disabled);
-	protected readonly _rendered = computed(() => {
-		const children = this._action.children();
-		return children === null ? this._fallback() === undefined : children !== '';
-	});
+	protected readonly _source = computed<BrnToastLabelSource>(() =>
+		this._fallback() === undefined ? 'projected' : 'fallback',
+	);
+	protected readonly _rendered = computed(() => brnToastActionRendered(this._source(), this._action.children()));
 
 	protected _keydown(event: KeyboardEvent): void {
 		if (this._action.disabled() || event.target !== event.currentTarget) return;
