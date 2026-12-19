@@ -39,7 +39,6 @@ function pointerTypeOf(event: PointerEvent): BrnPointerType {
 		'(mousedown)': 'onMouseDown($event)',
 		'(pointermove)': 'onPointerMove($event)',
 		'(pointerleave)': 'onPointerLeave($event)',
-		'(click)': 'onClick($event)',
 	},
 })
 export class BrnComboboxItem implements BrnComboboxItemRef, OnInit, OnChanges, AfterContentInit, OnDestroy {
@@ -61,12 +60,13 @@ export class BrnComboboxItem implements BrnComboboxItemRef, OnInit, OnChanges, A
 	public readonly visible = computed(() => this._store.visible(this));
 
 	constructor() {
-		const block = (event: Event): void => {
-			if (!this._disabled()) return;
-			event.preventDefault();
-			event.stopImmediatePropagation();
+		const pressed = (event: MouseEvent): void => {
+			const result = this._store.send({ type: 'item-pressed', key: this, cause: event });
+			if (result.preventDefault) event.preventDefault();
+			if (result.stopPropagation) event.stopImmediatePropagation();
+			if (result.request.kind === 'close') this._popover.send({ type: 'item-press' }, event);
 		};
-		inject(DestroyRef).onDestroy(inject(Renderer2).listen(this.element, 'click', block, { capture: true }));
+		inject(DestroyRef).onDestroy(inject(Renderer2).listen(this.element, 'click', pressed, { capture: true }));
 	}
 
 	public value(): unknown {
@@ -122,11 +122,6 @@ export class BrnComboboxItem implements BrnComboboxItemRef, OnInit, OnChanges, A
 			pointerType: pointerTypeOf(event),
 			to: onItem ? 'another-item' : 'outside',
 		});
-	}
-
-	protected onClick(event: MouseEvent): void {
-		const result = this._store.send({ type: 'item-pressed', key: this, cause: event });
-		if (result.request.kind === 'close') this._popover.send({ type: 'item-press' }, event);
 	}
 }
 

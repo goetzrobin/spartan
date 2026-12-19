@@ -104,6 +104,14 @@ function pickable<Key, Value>(
 	return entry;
 }
 
+export function brnComboboxItemBlocked<Key, Value>(
+	state: Live<Key, Value>,
+	key: Key,
+	context: BrnComboboxContext<Key, Value>,
+): boolean {
+	return context.disabled || state.entries.some((candidate) => candidate.key === key && candidate.disabled);
+}
+
 export function brnComboboxPickRequest<Key, Value>(
 	state: BrnComboboxOpen<Key, Value>,
 	key: Key,

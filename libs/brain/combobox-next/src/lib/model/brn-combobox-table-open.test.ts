@@ -67,7 +67,7 @@ export const OPEN_ROWS: Record<
 		'items-left/touch': 'same | - | -',
 		'item-pressed':
 			'open "Banana" value=Banana [a b*@1/none c d] pending=item-press pointer | - | propose Cherry item-press, close item-press',
-		'item-pressed/disabled-item': 'same | - | -',
+		'item-pressed/disabled-item': 'same | consumed | -',
 		'item-pressed/read-only': 'same | - | -',
 		'clear-pressed':
 			'open "" value=Banana [a b*@1/none c d] pending=clear-press pointer | - | report none@-1 pointer, input "" clear-press, propose null clear-press, focus input, report b@1 none, scroll b',
@@ -140,7 +140,7 @@ export const OPEN_ROWS: Record<
 		'items-left/touch': 'same | - | -',
 		'item-pressed':
 			'open "an" value=Banana [b] pending=item-press query-changed pointer | - | propose Cherry item-press, close item-press',
-		'item-pressed/disabled-item': 'same | - | -',
+		'item-pressed/disabled-item': 'same | consumed | -',
 		'item-pressed/read-only': 'same | - | -',
 		'clear-pressed':
 			'open "" value=Banana [a b*@1/none c d] pending=clear-press pointer | - | input "" clear-press, propose null clear-press, focus input, report b@1 none, scroll b',
@@ -218,7 +218,7 @@ export const OPEN_ROWS: Record<
 		'items-left/touch': 'same | - | -',
 		'item-pressed':
 			'open "" value=[Banana Cherry] [a b*@1/none c d] pending=item-press pointer | - | propose [Banana] item-press',
-		'item-pressed/disabled-item': 'same | - | -',
+		'item-pressed/disabled-item': 'same | consumed | -',
 		'item-pressed/read-only': 'same | - | -',
 		'clear-pressed':
 			'open "" value=[Banana Cherry] [a b*@1/none c d] pending=clear-press pointer | - | report none@-1 pointer, input "" clear-press, propose [] clear-press, focus input, report b@1 none, scroll b',
@@ -298,7 +298,7 @@ export const OPEN_ROWS: Record<
 		'items-left/touch': 'same | - | -',
 		'item-pressed':
 			'open "a" value=[Banana Cherry] [a b d] pending=item-press query-changed pointer | - | propose [Banana] item-press, close item-press',
-		'item-pressed/disabled-item': 'same | - | -',
+		'item-pressed/disabled-item': 'same | consumed | -',
 		'item-pressed/read-only': 'same | - | -',
 		'clear-pressed':
 			'open "" value=[Banana Cherry] [a b*@1/none c d] pending=clear-press pointer | - | input "" clear-press, propose [] clear-press, focus input, report b@1 none, scroll b',

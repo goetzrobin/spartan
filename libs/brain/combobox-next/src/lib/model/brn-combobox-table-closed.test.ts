@@ -60,7 +60,7 @@ export const CLOSED_ROWS: Record<
 		'items-left': 'same | - | -',
 		'items-left/touch': 'same | - | -',
 		'item-pressed': 'same | - | -',
-		'item-pressed/disabled-item': 'same | - | -',
+		'item-pressed/disabled-item': 'same | consumed | -',
 		'item-pressed/read-only': 'same | - | -',
 		'clear-pressed':
 			'closed "" value=Banana [a b c d] pending=clear-press | - | input "" clear-press, propose null clear-press, focus input',
@@ -134,7 +134,7 @@ export const CLOSED_ROWS: Record<
 		'items-left': 'same | - | -',
 		'items-left/touch': 'same | - | -',
 		'item-pressed': 'same | - | -',
-		'item-pressed/disabled-item': 'same | - | -',
+		'item-pressed/disabled-item': 'same | consumed | -',
 		'item-pressed/read-only': 'same | - | -',
 		'clear-pressed':
 			'closed "" value=Banana [a b c d] pending=clear-press | - | input "" clear-press, propose null clear-press, focus input',
@@ -203,7 +203,7 @@ export const CLOSED_ROWS: Record<
 		'items-left': 'closed "" value=null [a b c d] | - | -',
 		'items-left/touch': 'closed "" value=null [a b c d] | - | -',
 		'item-pressed': 'closed "" value=null [a b c d] | - | -',
-		'item-pressed/disabled-item': 'closed "" value=null [a b c d] | - | -',
+		'item-pressed/disabled-item': 'closed "" value=null [a b c d] | consumed | -',
 		'item-pressed/read-only': 'closed "" value=null [a b c d] | - | -',
 		'clear-pressed':
 			'closed "" value=null [a b c d] pending=clear-press | - | input "" clear-press, propose null clear-press, focus input',
@@ -273,7 +273,7 @@ export const CLOSED_ROWS: Record<
 		'items-left': 'same | - | -',
 		'items-left/touch': 'same | - | -',
 		'item-pressed': 'same | - | -',
-		'item-pressed/disabled-item': 'same | - | -',
+		'item-pressed/disabled-item': 'same | consumed | -',
 		'item-pressed/read-only': 'same | - | -',
 		'clear-pressed':
 			'closed "" value=[Banana Cherry] [a b c d] pending=clear-press | - | input "" clear-press, propose [] clear-press, focus input',

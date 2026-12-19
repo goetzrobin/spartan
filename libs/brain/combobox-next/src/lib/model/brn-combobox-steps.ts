@@ -10,6 +10,7 @@ import {
 } from './brn-combobox-input';
 import { BRN_COMBOBOX_LIST_SETTLE, brnComboboxListed, brnComboboxSettled } from './brn-combobox-list';
 import {
+	BRN_COMBOBOX_CONSUMED,
 	type BrnComboboxContext,
 	type BrnComboboxEvent,
 	type BrnComboboxLive,
@@ -25,6 +26,7 @@ import { brnComboboxLabelOf, brnComboboxRenderedOf } from './brn-combobox-query'
 import { brnComboboxChipRemovePressed } from './brn-combobox-removal';
 import {
 	brnComboboxClearPressed,
+	brnComboboxItemBlocked,
 	brnComboboxItemPressed,
 	brnComboboxModeChanged,
 	brnComboboxValueChanged,
@@ -183,6 +185,8 @@ function live<Key, Value, Cause>(
 			return whenOpen(state, (open) => left(open, event, context));
 		}
 		case 'item-pressed': {
+			if (brnComboboxItemBlocked(state, event.key, context))
+				return brnComboboxStepped(state, [], BRN_COMBOBOX_CONSUMED);
 			return whenOpen(state, (open) => brnComboboxItemPressed(open, event.key, event.cause, context));
 		}
 		case 'clear-pressed': {
