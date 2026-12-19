@@ -123,8 +123,8 @@ The Playwright tests of cmdk 1.1.1 (`test/*.test.ts`), file by file. Each runs a
 
 ### item advanced
 
-22. `cmdk-22` **re-rendering re-matches implicit textContent value** (browser; missing feature)
-    command-next takes an item's value from its text once it has rendered, but does not read the text again when it changes later, so re-rendered text is not re-matched.
+22. `cmdk-22` **re-rendering re-matches implicit textContent value** (browser; covered)
+    `libs/brain/command-next/src/lib/brn-command-cmdk-items.spec.ts`: "re-matches the items when a re-render changes their value". cmdk's page `test/pages/item-advanced.tsx` passes `value={`Item A ${count}`}` to each item, so the port binds `[value]` the same way. An item without a `value` still takes its text once, when it has rendered, and does not read it again.
 
 ## test/keybind.test.ts
 

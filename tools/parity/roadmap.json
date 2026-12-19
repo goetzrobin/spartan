@@ -108,7 +108,7 @@
 		"inventory": "command",
 		"thirdParty": "cmdk",
 		"notApplicable": ["Base UI", "ng-primitives"],
-		"notes": "Rewritten as command-next on the filter-next list program (search, items, highlight) and its own explicit-state model (keys, presses, forms); the 1.x command is untouched. cmdk 1.1.1 is the scored reference: its Playwright tests are inventoried as `cmdk-<n>`. Neither Base UI nor ng-primitives has a command menu. Open: re-matching an item whose text changes after render (cmdk-22) and the 1.x Home/End jump, replaced by the owner with caret moves."
+		"notes": "Rewritten as command-next on the filter-next list program (search, items, highlight) and its own explicit-state model (keys, presses, forms); the 1.x command is untouched. cmdk 1.1.1 is the scored reference: its Playwright tests are inventoried as `cmdk-<n>`. Neither Base UI nor ng-primitives has a command menu. Open: the 1.x Home/End jump (cmd-6), replaced by the owner with caret moves."
 	},
 	{
 		"step": 8,

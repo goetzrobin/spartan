@@ -34,6 +34,25 @@ class ItemHost {
 	public readonly forceMount = signal(false);
 }
 
+@Component({
+	imports: [BrnCommandImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<button data-testid="increment" (click)="count.set(count() + 1)">Increment count</button>
+		<div brnCommand>
+			<input brnCommandInput placeholder="Search…" />
+			<div brnCommandList>
+				<div brnCommandEmpty>No results.</div>
+				<div brnCommandItem [value]="'Item A ' + count()">Item A {{ count() }}</div>
+				<div brnCommandItem [value]="'Item B ' + count()">Item B {{ count() }}</div>
+			</div>
+		</div>
+	`,
+})
+class ItemAdvancedHost {
+	public readonly count = signal(0);
+}
+
 async function render() {
 	const fixture = TestBed.createComponent(ItemHost);
 	await settle(fixture);
@@ -106,5 +125,20 @@ describe('command: item', () => {
 		await settle(fixture);
 		await type(fixture, 'z');
 		expect(shown('[brnCommandItem]')).toHaveLength(1);
+	});
+});
+
+describe('command: item advanced', () => {
+	it('re-matches the items when a re-render changes their value [cmdk-22]', async () => {
+		const fixture = TestBed.createComponent(ItemAdvancedHost);
+		await settle(fixture);
+		expect(shown('[brnCommandItem]')).toHaveLength(2);
+		await type(fixture, '2');
+		await userEvent.click(one('[data-testid="increment"]'));
+		await settle(fixture);
+		expect(shown('[brnCommandItem]')).toHaveLength(0);
+		await userEvent.click(one('[data-testid="increment"]'));
+		await settle(fixture);
+		expect(shown('[brnCommandItem]')).toHaveLength(2);
 	});
 });
