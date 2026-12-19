@@ -1,6 +1,5 @@
-import { brnDrawerSwipeProgress } from './brn-drawer-derived';
 import type { BrnDrawerContext, BrnDrawerState } from './brn-drawer-model';
-import type { BrnDrawerSwipeAreaVisual } from './brn-drawer-swipe-area-derived';
+import { type BrnDrawerSwipeDriver, brnDrawerDriverOpenProgress } from './brn-drawer-swipe-driver';
 
 export interface BrnDrawerVisual {
 	readonly swipeProgress: number;
@@ -18,12 +17,12 @@ export function brnDrawerOwnVisual(
 	context: BrnDrawerContext,
 	nested: boolean,
 	frontmostHeight: number,
-	area: BrnDrawerSwipeAreaVisual | null,
+	driver: BrnDrawerSwipeDriver,
 ): BrnDrawerVisual {
 	if (nested || state.kind === 'destroyed') {
 		return BRN_DRAWER_NO_VISUAL;
 	}
-	const swipeProgress = area === null ? brnDrawerSwipeProgress(state, context) : area.progress;
+	const swipeProgress = brnDrawerDriverOpenProgress(driver, state, context);
 	return { swipeProgress, frontmostHeight: swipeProgress > 0 ? finite(frontmostHeight) : 0 };
 }
 

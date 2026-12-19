@@ -25,6 +25,7 @@ import { brnDrawerMeasured, brnDrawerRegisterSwipeProperties } from './brn-drawe
 import { injectBrnDrawerRoot } from './brn-drawer-token';
 import { BrnDrawerViewport } from './brn-drawer-viewport';
 import { brnDrawerMeasuredHeight } from './model/brn-drawer-derived';
+import { brnDrawerDriverHoldsTransition, brnDrawerDriverSwiping } from './model/brn-drawer-swipe-driver';
 
 const family = provideBrnPopoverFamily('brnDrawer');
 
@@ -69,12 +70,13 @@ export class BrnDrawerPortal {}
 		'[attr.data-closed]': '_popover.isOpen() ? null : ""',
 		'[attr.data-starting-style]': '_popover.startingStyle() ? "" : null',
 		'[attr.data-ending-style]': '_popover.endingStyle() ? "" : null',
-		'[attr.data-swiping]': '_drawer.swiping() || _drawer.areaVisual() !== null ? "" : null',
+		'[attr.data-swiping]': '_swiping() ? "" : null',
 		'[attr.data-swipe-dismiss]': '_drawer.swipeDismissed() ? "" : null',
 	},
 })
 export class BrnDrawerBackdrop {
 	protected readonly _drawer = injectBrnDrawerRoot('Backdrop');
+	protected readonly _swiping = computed(() => brnDrawerDriverSwiping(this._drawer.swipeDriver()));
 	protected readonly _popover = inject(BrnPopover);
 	public readonly forceRender = input<boolean, unknown>(false, { transform: booleanAttribute });
 	protected readonly _shown = computed(() => brnPopoverPresent(this._popover.api.state()));
@@ -94,8 +96,8 @@ export class BrnDrawerBackdrop {
 		'[style.--drawer-swipe-strength]': '_drawer.swipeStrength()',
 		'[style.--drawer-swipe-progress]': '"0"',
 		'[attr.data-swipe-direction]': '_drawer.swipeDirection()',
-		'[attr.data-swiping]': '_drawer.swiping() || _drawer.areaVisual() !== null ? "" : null',
-		'[style.transition]': '_drawer.areaVisual() === null ? null : "none"',
+		'[attr.data-swiping]': '_swiping() ? "" : null',
+		'[style.transition]': '_holdsTransition() ? "none" : null',
 		'[attr.data-swipe-dismiss]': '_drawer.swipeDismissed() ? "" : null',
 		'[attr.data-expanded]': '_drawer.activeSnapPoint() === 1 ? "" : null',
 		'[attr.data-nested-drawer-open]': '_drawer.nestedCount() > 0 ? "" : null',
@@ -106,6 +108,8 @@ export class BrnDrawerBackdrop {
 })
 export class BrnDrawerPopup {
 	protected readonly _drawer = injectBrnDrawerRoot('Popup');
+	protected readonly _swiping = computed(() => brnDrawerDriverSwiping(this._drawer.swipeDriver()));
+	protected readonly _holdsTransition = computed(() => brnDrawerDriverHoldsTransition(this._drawer.swipeDriver()));
 	private readonly _popover = inject(BrnPopover);
 	protected readonly _drawerHeight = computed(() =>
 		brnDrawerMeasuredHeight(this._drawer.state(), this._popover.endingStyle()),
