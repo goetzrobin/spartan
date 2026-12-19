@@ -24,8 +24,8 @@ that is only moved inside a file is not counted.
 | `context-menu`                              | 1                      | 0       | `context-menu-next/parity/context-menu-traces.md`           | 133                        |
 | `menubar`                                   | 0                      | 1       | `menubar-next/parity/menubar-traces.md`                     | 133                        |
 | `popover`                                   | 6 (+35 from `315eba7`) | 4       | `popover-next/parity/popover-traces.md`                     | 133                        |
-| `tooltip`                                   | 6                      | 1       | `tooltip-next/parity/tooltip-traces.md`                     | none                       |
-| `dialog`                                    | 3                      | 2       | `dialog-next/parity/dialog-traces.md`                       | none                       |
+| `tooltip`                                   | 6                      | 1       | `tooltip-next/parity/tooltip-traces.md`                     | 133                        |
+| `dialog`                                    | 3                      | 2       | `dialog-next/parity/dialog-traces.md`                       | 133                        |
 | `navigation-menu`                           | 4                      | 0       | `navigation-menu-next/parity/navigation-menu-traces.md`     | 133                        |
 | `toast`                                     | 6                      | 0       | `toast-next/parity/toast-traces.md`                         | 139                        |
 | `drawer`                                    | 2                      | 1       | `drawer-next/parity/drawer-traces.md`                       | 136                        |
@@ -94,11 +94,13 @@ These follow AGENTS.md and the parity README; nothing here loosens them.
 The trace files of 133-139 are on goetzrobin's open branches. Editing them on main would conflict
 with that stack, so the work splits by owner:
 
-1. **Now, on this branch from main** (files no open PR changes): tooltip-next, dialog-next,
-   alert-dialog-next, hover-card-next, checkbox-next and the 1.x inventories (checkbox, combobox,
-   autocomplete). One commit per library: the moved-suite pointers, the new traces from the
-   appendix, the header, the baseline.
-2. **Hand-off to the stack**: popover-next (largest: 35 + 6 new tests since `315eba7`, two moved
+1. **Now, on this branch from main** (files no open PR changes): checkbox-next and the 1.x
+   inventories (checkbox, combobox, autocomplete). One commit per library: the moved-suite
+   pointers, the new traces from the appendix, the header, the baseline. tooltip-next, dialog-next,
+   alert-dialog-next and hover-card-next were re-pinned here first, then again on 133 with other
+   ids; the 133 version lists every test this one did and more, so those four stay with 133.
+2. **Hand-off to the stack**: tooltip-next, dialog-next, alert-dialog-next, hover-card-next,
+   popover-next (largest: 35 + 6 new tests since `315eba7`, two moved
    suites), menu-next, context-menu-next, menubar-next, select-next, toast-next, drawer-next,
    input-otp, scroll-area-next, navigation-menu-next (133 changes its traces) and the 1.x select
    inventory (134 rewrites it). Each gets the matching section of the appendix as a checklist for
