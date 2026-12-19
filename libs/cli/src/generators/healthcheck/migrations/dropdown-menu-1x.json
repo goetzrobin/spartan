@@ -496,6 +496,15 @@
 			"to": "left and right are physical sides in every direction",
 			"by": "notice",
 			"note": "As in Base UI, where left and right are physical and inline-start and inline-end follow the text direction. Write inline-start for left and inline-end for right to keep the 1.x side of the menu in both directions."
+		},
+		{
+			"id": "submenu-shift-tab",
+			"kind": "behaviour",
+			"lib": "helm",
+			"from": "Shift+Tab inside a submenu closes the whole menu and puts focus on the root trigger",
+			"to": "Shift+Tab inside a submenu closes only that submenu and puts focus on its submenu trigger; the parent menu stays open",
+			"by": "notice",
+			"note": "As in Base UI. Tab without Shift still closes every level."
 		}
 	]
 }
