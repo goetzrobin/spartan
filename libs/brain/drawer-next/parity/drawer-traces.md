@@ -269,7 +269,7 @@ The viewport takes the pointer and touch input of a swipe to dismiss: where a sw
 12. `drw-135` **starts a swipe away from the page scroll edge when the body is a scroll container** (browser)
 13. `drw-136` **prevents touchmove when there is no scroll container** (browser)
 14. `drw-137` **does not block touchmove on native range inputs** (browser)
-15. `drw-138` **does not block touchmove on slider thumb range inputs** (browser; missing feature)
+15. `drw-138` **does not block touchmove on slider thumb range inputs** (browser)
 16. `drw-139` **does not start swiping when adjusting input selection handles** (browser)
 17. `drw-140` **does not start swiping when adjusting textarea selection handles** (browser)
 18. `drw-141` **does not start swiping when adjusting contenteditable selection handles** (browser)
