@@ -30,7 +30,7 @@ test.describe('the test explorer at /test', () => {
 		const legacy = await componentIds(page, 'legacy');
 		expect(next).toContain('popover-next');
 		expect(next.every((id) => id?.endsWith('-next'))).toBe(true);
-		expect(upstream).toContain('select');
+		expect(upstream).toContain('sonner');
 		expect(upstream).toContain('date-picker');
 		expect(upstream.some((id) => id?.endsWith('-next'))).toBe(false);
 		expect(legacy).toContain('popover');
