@@ -37,7 +37,7 @@ import { BrnSelectStore } from './brn-select-store';
 		'aria-haspopup': 'listbox',
 		'[id]': 'triggerId()',
 		'[attr.aria-expanded]': '_popover.isOpen()',
-		'[attr.aria-controls]': '_popover.isOpen() ? (_select.listId() ?? _popover.contentId()) : null',
+		'[attr.aria-controls]': '_popover.isOpen() ? _select.controlsId() : null',
 		'[attr.aria-readonly]': '_select.control.readonly() ? "true" : null',
 		'[attr.aria-required]': '_select.control.required() ? "true" : null',
 		'[attr.aria-invalid]': 'invalid() ? "true" : null',

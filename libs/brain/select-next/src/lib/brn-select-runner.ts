@@ -1,5 +1,6 @@
 import type { BrnHighlightReason, BrnMs, BrnTimeEnded, BrnTimeExecutor } from '@spartan-ng/brain/core';
 import { brnPx } from '@spartan-ng/brain/core';
+import type { BrnSelectListRef } from './model/brn-select-list-part';
 import type {
 	BrnSelectCommand,
 	BrnSelectEntry,
@@ -32,6 +33,7 @@ export interface BrnSelectRunTarget {
 	popup(): HTMLElement | null;
 	trigger(): HTMLElement | null;
 	keepMounted(keep: boolean): void;
+	measure(): void;
 	items(): readonly Item[];
 	propose(value: BrnSelectedValue<unknown>, cause: Event | null): void;
 	highlighted(key: Item | null, index: number, reason: BrnHighlightReason): void;
@@ -105,6 +107,10 @@ export function brnRunSelectCommand(command: BrnSelectProgramCommand, target: Br
 			target.trigger()?.focus();
 			return;
 		}
+		case 'measure-list': {
+			target.measure();
+			return;
+		}
 		case 'scroll-list': {
 			const scroller = target.scroller();
 			if (scroller !== null) scroller.scrollTop = command.top;
@@ -129,7 +135,6 @@ export function brnSelectEntryOf(item: Item): BrnSelectEntry<Item, unknown> {
 	return { key: item, value: item.value(), label: item.label(), disabled: item.disabled() };
 }
 
-export function brnSelectScroller(popup: HTMLElement | null, listId: string | null): HTMLElement | null {
-	if (popup === null || listId === null) return popup;
-	return popup.ownerDocument.getElementById(listId) ?? popup;
+export function brnSelectScroller(popup: HTMLElement | null, list: BrnSelectListRef | null): HTMLElement | null {
+	return list !== null && list.element instanceof HTMLElement ? list.element : popup;
 }

@@ -1,4 +1,5 @@
 import type { BrnOpenHighlight } from '@spartan-ng/brain/core';
+import type { BrnSelectListPart } from './brn-select-list-part';
 import type {
 	BrnSelectContext,
 	BrnSelectEntry,
@@ -188,22 +189,15 @@ export function brnSelectRequiresHiddenValue<Key, Value>(
 	return required && !(state.value.kind === 'multiple' && brnSelectHasValue(state.value, context));
 }
 
-export function brnSelectListId<Key, Value>(state: BrnSelectState<Key, Value>): string | null {
+export function brnSelectListOf<Key, Value>(state: BrnSelectState<Key, Value>): BrnSelectListPart {
 	switch (state.kind) {
 		case 'destroyed': {
-			return null;
+			return { kind: 'none' };
 		}
 		case 'closed':
 		case 'open':
 		case 'closing': {
-			switch (state.list.kind) {
-				case 'none': {
-					return null;
-				}
-				case 'present': {
-					return state.list.id;
-				}
-			}
+			return state.list;
 		}
 	}
 }

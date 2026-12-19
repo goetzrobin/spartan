@@ -1,6 +1,8 @@
 import { brnSelectAlignsItemWithTrigger } from './brn-select-derived';
 import { brnSelectHighlightCommands, brnSelectRelistedHighlight } from './brn-select-highlight';
+import type { BrnSelectListPart } from './brn-select-list-part';
 import {
+	type BrnSelectCommand,
 	type BrnSelectContext,
 	type BrnSelectEntry,
 	type BrnSelectEvent,
@@ -16,7 +18,7 @@ type Live<Key, Value> = BrnSelectLive<Key, Value>;
 type Entries<Key, Value> = readonly BrnSelectEntry<Key, Value>[];
 type ListPartChange<Key, Value, Cause> = Extract<
 	BrnSelectEvent<Key, Value, Cause>,
-	{ readonly type: 'list-added' | 'list-removed' }
+	{ readonly type: 'list-added' | 'list-renamed' | 'list-removed' }
 >;
 type Listing<Key, Value, Cause> = Extract<
 	BrnSelectEvent<Key, Value, Cause>,
@@ -81,18 +83,49 @@ export function brnSelectListed<Key, Value, Cause>(
 	}
 }
 
+function listPartSet<Key, Value, Cause>(
+	state: Live<Key, Value>,
+	list: BrnSelectListPart,
+): BrnSelectStep<Key, Value, Cause> {
+	switch (state.kind) {
+		case 'closed': {
+			return brnSelectStepped({ ...state, list });
+		}
+		case 'closing': {
+			return brnSelectStepped({ ...state, list, arrows: BRN_SELECT_NO_ARROWS });
+		}
+		case 'open': {
+			const stop: readonly BrnSelectCommand<Key, Value, Cause>[] =
+				state.autoScroll === null ? [] : [{ type: 'cancel-timer', timer: 'scroll-tick' }];
+			return brnSelectStepped({ ...state, list, arrows: BRN_SELECT_NO_ARROWS, autoScroll: null }, [
+				...stop,
+				{ type: 'measure-list' },
+			]);
+		}
+	}
+}
+
 export function brnSelectListPartChanged<Key, Value, Cause>(
 	state: Live<Key, Value>,
 	event: ListPartChange<Key, Value, Cause>,
 ): BrnSelectStep<Key, Value, Cause> {
+	const current = state.list;
 	switch (event.type) {
 		case 'list-added': {
-			if (state.list.kind === 'present' && state.list.id === event.id) return brnSelectIgnored(state);
-			return brnSelectStepped({ ...state, list: { kind: 'present', id: event.id } });
+			if (current.kind === 'present' && current.ref === event.ref && current.id === event.id) {
+				return brnSelectIgnored(state);
+			}
+			return listPartSet(state, { kind: 'present', ref: event.ref, id: event.id });
+		}
+		case 'list-renamed': {
+			if (current.kind === 'none' || current.ref !== event.ref || current.id === event.id) {
+				return brnSelectIgnored(state);
+			}
+			return brnSelectStepped({ ...state, list: { ...current, id: event.id } });
 		}
 		case 'list-removed': {
-			if (state.list.kind === 'none') return brnSelectIgnored(state);
-			return brnSelectStepped({ ...state, list: { kind: 'none' } });
+			if (current.kind === 'none' || current.ref !== event.ref) return brnSelectIgnored(state);
+			return listPartSet(state, { kind: 'none' });
 		}
 	}
 }

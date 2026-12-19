@@ -50,9 +50,10 @@ import {
 	brnSelectItemDisabled,
 	brnSelectItemSelected,
 	brnSelectKeepsItemsMounted,
-	brnSelectListId,
+	brnSelectListOf,
 	brnSelectShowsPlaceholder,
 } from './model/brn-select-derived';
+import { brnSelectListId, brnSelectListRefOf, brnSelectListboxPart } from './model/brn-select-list-part';
 import {
 	BRN_SELECT_IGNORED,
 	type BrnSelectContext,
@@ -99,12 +100,15 @@ export class BrnSelectStore implements BrnFormControlGovernor<unknown> {
 				brnSelectTimeEnded(ended, this._target);
 			},
 		}),
-		scroller: () => brnSelectScroller(this.popover.parts.content(), untracked(this.listId)),
+		scroller: () => brnSelectScroller(this.popover.parts.content(), brnSelectListRefOf(untracked(this._list))),
 		popup: () => this.popover.parts.content(),
 		trigger: () => this.popover.parts.triggerElements()[0] ?? null,
 		items: () => this.items(),
 		keepMounted: (keep) => {
 			this.popover.behaviorKeepChanged(keep);
+		},
+		measure: () => {
+			this._measured();
 		},
 		propose: (value, cause) => {
 			this.control.propose(value.kind === 'single' ? value.value : value.values, cause);
@@ -126,7 +130,9 @@ export class BrnSelectStore implements BrnFormControlGovernor<unknown> {
 
 	public readonly governance = computed(() => BRN_FORM_CONTROL_OWN);
 	public readonly state = this._program.state;
-	public readonly listId = computed(() => brnSelectListId(this._program.state()));
+	private readonly _list = computed(() => brnSelectListOf(this._program.state()));
+	public readonly listbox = computed(() => brnSelectListboxPart(this._list()));
+	public readonly controlsId = computed(() => brnSelectListId(this._list()) ?? this.popover.contentId());
 	public readonly highlighted = computed(() => brnSelectHighlightedKey(this._program.state()));
 	public readonly multiple = computed(() => {
 		const state = this._program.state();

@@ -38,7 +38,7 @@ export class BrnSelectPopup implements OnDestroy {
 	protected readonly _popover = inject(BrnPopover);
 	private readonly _element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 	private readonly _rule = injectBrnPopoverInstantRule();
-	protected readonly _listbox = computed(() => this._select.listId() === null);
+	protected readonly _listbox = computed(() => this._select.listbox() === 'popup');
 	protected readonly _instant = computed(() => brnPopoverInstant(this._popover.api.state(), this._rule));
 	private readonly _unregister = this._popover.parts.registerContent(this._element, {
 		id: this.id,

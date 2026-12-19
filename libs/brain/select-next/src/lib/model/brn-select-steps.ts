@@ -197,6 +197,7 @@ function live<Key, Value, Cause>(
 			return whenOpen(state, (open) => brnSelectItemClicked(open, event, context));
 		}
 		case 'list-added':
+		case 'list-renamed':
 		case 'list-removed': {
 			return brnSelectListPartChanged(state, event);
 		}

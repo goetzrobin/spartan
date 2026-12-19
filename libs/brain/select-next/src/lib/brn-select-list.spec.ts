@@ -122,6 +122,27 @@ describe('<Select.List />', () => {
 		});
 	});
 
+	it('measures the popup again once its list is gone, so no arrow of the list is left showing', async () => {
+		const fixture = await render();
+		await open(fixture);
+		const list = get('list');
+		list.scrollTop = list.scrollHeight - list.clientHeight;
+		await until(fixture, () => {
+			expect(get('up').getAttribute('data-visible')).toBe('');
+			expect(get('down').hasAttribute('data-visible')).toBe(false);
+		});
+
+		fixture.componentInstance.withList.set(false);
+
+		await until(fixture, () => {
+			const popup = get('popup');
+			expect(find('list')).toBe(null);
+			expect(popup.scrollTop).toBe(0);
+			expect(get('up').hasAttribute('data-visible')).toBe(false);
+			expect(get('down').hasAttribute('data-visible')).toBe(popup.scrollHeight > popup.clientHeight);
+		});
+	});
+
 	it('scrolls the list and not the popup from an arrow, and keeps both arrows at the edges of the popup', async () => {
 		const fixture = await render();
 		await open(fixture);

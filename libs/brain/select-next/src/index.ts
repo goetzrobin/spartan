@@ -29,6 +29,7 @@ export * from './lib/model/brn-select-derived';
 export * from './lib/model/brn-select-indicator-model';
 export * from './lib/model/brn-select-indicator-steps';
 export * from './lib/model/brn-select-keys';
+export * from './lib/model/brn-select-list-part';
 export * from './lib/model/brn-select-model';
 export * from './lib/model/brn-select-popup';
 export * from './lib/model/brn-select-press';

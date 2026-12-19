@@ -1,6 +1,7 @@
 import { type BrnModifierKey, type BrnPx, brnMs, brnPx } from '@spartan-ng/brain/core';
 import { type BrnSelectActivation, brnSelectEchoedKey } from './brn-select-activation';
 import { brnSelectAlignsItemWithTrigger, brnSelectAnchor, brnSelectHighlightedKey } from './brn-select-derived';
+import type { BrnSelectListRef } from './brn-select-list-part';
 import {
 	type BrnSelectClick,
 	type BrnSelectCommand,
@@ -155,6 +156,13 @@ function markedAndOpened(value: BrnSelectedValue<Value>): State {
 	return after(marked(listed(value)), [{ type: 'popup-opened' }]);
 }
 
+const LIST: BrnSelectListRef = { element: 'first list' };
+const OTHER_LIST: BrnSelectListRef = { element: 'second list' };
+
+function listName(ref: BrnSelectListRef, id: string): string {
+	return ref === LIST ? id : `${id}(second)`;
+}
+
 const closed = marked(listed(single('banana')));
 const open = markedAndOpened(single('banana'));
 const ready = after(open, [{ type: 'selection-guard-elapsed' }]);
@@ -173,7 +181,7 @@ export const starts: Record<Row, State> = {
 	'closed/wanted': after(closed, [{ type: 'trigger-focused' }]),
 	open,
 	'open/ready': ready,
-	'open/listed': after(ready, [{ type: 'list-added', id: 'list-1' }]),
+	'open/listed': after(ready, [{ type: 'list-added', ref: LIST, id: 'list-1' }]),
 	'open/touched': after(ready, [{ type: 'item-entered', key: 'a', pointerType: 'touch' }]),
 	'open/scrolling': after(ready, [{ type: 'arrow-hovered', direction: 'down', moved: true, arrowHeight: px(10) }]),
 	'open/multiple': markedAndOpened(multiple('banana')),
@@ -288,9 +296,12 @@ export const columns = {
 	'item-clicked/read-only': sent(clicked('a', { kind: 'virtual', pointerData: true }), {
 		readOnly: true,
 	}),
-	'list-added': sent({ type: 'list-added', id: 'list-1' }),
-	'list-added/renamed': sent({ type: 'list-added', id: 'list-2' }),
-	'list-removed': sent({ type: 'list-removed' }),
+	'list-added': sent({ type: 'list-added', ref: LIST, id: 'list-1' }),
+	'list-added/second': sent({ type: 'list-added', ref: OTHER_LIST, id: 'list-2' }),
+	'list-renamed': sent({ type: 'list-renamed', ref: LIST, id: 'list-3' }),
+	'list-renamed/other': sent({ type: 'list-renamed', ref: OTHER_LIST, id: 'list-3' }),
+	'list-removed': sent({ type: 'list-removed', ref: LIST }),
+	'list-removed/other': sent({ type: 'list-removed', ref: OTHER_LIST }),
 	'list-measured': sent({ type: 'list-measured', metrics: { scrollTop: px(20), maxScrollTop: px(60) } }),
 	'arrow-hovered': sent({ type: 'arrow-hovered', direction: 'down', moved: true, arrowHeight: px(10) }),
 	'arrow-hovered/still': sent({ type: 'arrow-hovered', direction: 'down', moved: false, arrowHeight: px(10) }),
@@ -377,8 +388,9 @@ export const columnsByType = {
 		'item-clicked/echo',
 		'item-clicked/read-only',
 	],
-	'list-added': ['list-added', 'list-added/renamed'],
-	'list-removed': ['list-removed'],
+	'list-added': ['list-added', 'list-added/second'],
+	'list-renamed': ['list-renamed', 'list-renamed/other'],
+	'list-removed': ['list-removed', 'list-removed/other'],
 	'list-measured': ['list-measured'],
 	'arrow-hovered': ['arrow-hovered', 'arrow-hovered/still'],
 	'arrow-left': ['arrow-left'],
@@ -437,7 +449,10 @@ export function describeState(state: State, context: Context = CONTEXT): string 
 			[state.kind !== 'closed' || state.items.kind === 'wanted', 'wanted'],
 			[state.kind === 'closed' && state.items.kind === 'mounting', `mounting="${pendingAutofill(state)}"`],
 			[state.opening !== 'none', `opening=${state.opening}`],
-			[state.list.kind === 'present', `list=${state.list.kind === 'present' ? state.list.id : ''}`],
+			[
+				state.list.kind === 'present',
+				`list=${state.list.kind === 'present' ? listName(state.list.ref, state.list.id) : ''}`,
+			],
 			[state.typeahead.text !== '', `typing="${state.typeahead.text}"`],
 		]),
 	];
@@ -499,6 +514,9 @@ export function describeCommand(command: Command): string {
 		case 'focus-trigger': {
 			return 'focus trigger';
 		}
+		case 'measure-list': {
+			return 'measure';
+		}
 		case 'scroll-list': {
 			return `scroll ${command.top}`;
 		}
@@ -518,13 +536,13 @@ export function describeCommands(commands: readonly Command[]): string {
 export function rowOf(state: State): Row {
 	if (state.kind === 'closed') return state.items.kind === 'unwanted' ? 'closed' : `closed/${state.items.kind}`;
 	if (state.kind !== 'open') return state.kind;
-	if (state.list.kind === 'present') return 'open/listed';
 	if (state.activation.kind === 'echoing-released') return 'open/echoing-released';
 	if (state.activation.kind === 'echoing') return 'open/echoing';
 	if (state.activation.kind === 'held') return 'open/activating';
 	if (state.value.kind === 'multiple') return 'open/multiple';
 	if (state.autoScroll !== null) return 'open/scrolling';
 	if (state.itemPointer === 'touch') return 'open/touched';
+	if (state.list.kind === 'present') return 'open/listed';
 	return state.guard.selected ? 'open/ready' : 'open';
 }
 

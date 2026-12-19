@@ -91,8 +91,11 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'item-clicked/echo': 'same | ignored | -',
 		'item-clicked/read-only': 'same | ignored | -',
 		'list-added': 'closed v=banana anchor=b [a b c d] list=list-1 | - | -',
-		'list-added/renamed': 'closed v=banana anchor=b [a b c d] list=list-2 | - | -',
+		'list-added/second': 'closed v=banana anchor=b [a b c d] list=list-2(second) | - | -',
+		'list-renamed': 'same | ignored | -',
+		'list-renamed/other': 'same | ignored | -',
 		'list-removed': 'same | ignored | -',
+		'list-removed/other': 'same | ignored | -',
 		'list-measured': 'same | ignored | -',
 		'arrow-hovered': 'same | ignored | -',
 		'arrow-hovered/still': 'same | ignored | -',
@@ -194,8 +197,11 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'item-clicked/echo': 'same | ignored | -',
 		'item-clicked/read-only': 'same | ignored | -',
 		'list-added': 'closed v=banana anchor=b [a b c d] mounting="Apple" list=list-1 | - | -',
-		'list-added/renamed': 'closed v=banana anchor=b [a b c d] mounting="Apple" list=list-2 | - | -',
+		'list-added/second': 'closed v=banana anchor=b [a b c d] mounting="Apple" list=list-2(second) | - | -',
+		'list-renamed': 'same | ignored | -',
+		'list-renamed/other': 'same | ignored | -',
 		'list-removed': 'same | ignored | -',
+		'list-removed/other': 'same | ignored | -',
 		'list-measured': 'same | ignored | -',
 		'arrow-hovered': 'same | ignored | -',
 		'arrow-hovered/still': 'same | ignored | -',
@@ -295,8 +301,11 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'item-clicked/echo': 'same | ignored | -',
 		'item-clicked/read-only': 'same | ignored | -',
 		'list-added': 'closed v=banana anchor=b [a b c d] wanted list=list-1 | - | -',
-		'list-added/renamed': 'closed v=banana anchor=b [a b c d] wanted list=list-2 | - | -',
+		'list-added/second': 'closed v=banana anchor=b [a b c d] wanted list=list-2(second) | - | -',
+		'list-renamed': 'same | ignored | -',
+		'list-renamed/other': 'same | ignored | -',
 		'list-removed': 'same | ignored | -',
+		'list-removed/other': 'same | ignored | -',
 		'list-measured': 'same | ignored | -',
 		'arrow-hovered': 'same | ignored | -',
 		'arrow-hovered/still': 'same | ignored | -',
@@ -406,9 +415,13 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'item-clicked/virtual-elsewhere': 'same | - | -',
 		'item-clicked/echo': 'same | handled closes | propose cherry item-press by=click',
 		'item-clicked/read-only': 'same | handled | -',
-		'list-added': 'open v=banana anchor=b [a b c d] wanted list=list-1 aligned lit=b anchored | - | -',
-		'list-added/renamed': 'open v=banana anchor=b [a b c d] wanted list=list-2 aligned lit=b anchored | - | -',
+		'list-added': 'open v=banana anchor=b [a b c d] wanted list=list-1 aligned lit=b anchored | - | measure',
+		'list-added/second':
+			'open v=banana anchor=b [a b c d] wanted list=list-2(second) aligned lit=b anchored | - | measure',
+		'list-renamed': 'same | ignored | -',
+		'list-renamed/other': 'same | ignored | -',
 		'list-removed': 'same | ignored | -',
+		'list-removed/other': 'same | ignored | -',
 		'list-measured': 'open v=banana anchor=b [a b c d] wanted up down aligned lit=b anchored | - | -',
 		'arrow-hovered':
 			'open v=banana anchor=b [a b c d] wanted aligned scrolling=down | - | lit none@-1 none, focus popup, start scroll-tick 40',
@@ -531,10 +544,13 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'item-clicked/echo': 'same | handled closes | propose cherry item-press by=click',
 		'item-clicked/read-only': 'same | handled | -',
 		'list-added':
-			'open v=banana anchor=b [a b c d] wanted list=list-1 aligned selected-ok unselected-ok lit=b anchored | - | -',
-		'list-added/renamed':
-			'open v=banana anchor=b [a b c d] wanted list=list-2 aligned selected-ok unselected-ok lit=b anchored | - | -',
+			'open v=banana anchor=b [a b c d] wanted list=list-1 aligned selected-ok unselected-ok lit=b anchored | - | measure',
+		'list-added/second':
+			'open v=banana anchor=b [a b c d] wanted list=list-2(second) aligned selected-ok unselected-ok lit=b anchored | - | measure',
+		'list-renamed': 'same | ignored | -',
+		'list-renamed/other': 'same | ignored | -',
 		'list-removed': 'same | ignored | -',
+		'list-removed/other': 'same | ignored | -',
 		'list-measured':
 			'open v=banana anchor=b [a b c d] wanted up down aligned selected-ok unselected-ok lit=b anchored | - | -',
 		'arrow-hovered':
@@ -663,9 +679,14 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'item-clicked/echo': 'same | handled closes | propose cherry item-press by=click',
 		'item-clicked/read-only': 'same | handled | -',
 		'list-added': 'same | ignored | -',
-		'list-added/renamed':
-			'open v=banana anchor=b [a b c d] wanted list=list-2 aligned selected-ok unselected-ok lit=b anchored | - | -',
-		'list-removed': 'open v=banana anchor=b [a b c d] wanted aligned selected-ok unselected-ok lit=b anchored | - | -',
+		'list-added/second':
+			'open v=banana anchor=b [a b c d] wanted list=list-2(second) aligned selected-ok unselected-ok lit=b anchored | - | measure',
+		'list-renamed':
+			'open v=banana anchor=b [a b c d] wanted list=list-3 aligned selected-ok unselected-ok lit=b anchored | - | -',
+		'list-renamed/other': 'same | ignored | -',
+		'list-removed':
+			'open v=banana anchor=b [a b c d] wanted aligned selected-ok unselected-ok lit=b anchored | - | measure',
+		'list-removed/other': 'same | ignored | -',
 		'list-measured':
 			'open v=banana anchor=b [a b c d] wanted list=list-1 up down aligned selected-ok unselected-ok lit=b anchored | - | -',
 		'arrow-hovered':
@@ -791,10 +812,13 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'item-clicked/echo': 'same | handled closes | propose cherry item-press by=click',
 		'item-clicked/read-only': 'same | handled | -',
 		'list-added':
-			'open v=banana anchor=b [a b c d] wanted list=list-1 aligned selected-ok unselected-ok pointer=touch lit=b anchored | - | -',
-		'list-added/renamed':
-			'open v=banana anchor=b [a b c d] wanted list=list-2 aligned selected-ok unselected-ok pointer=touch lit=b anchored | - | -',
+			'open v=banana anchor=b [a b c d] wanted list=list-1 aligned selected-ok unselected-ok pointer=touch lit=b anchored | - | measure',
+		'list-added/second':
+			'open v=banana anchor=b [a b c d] wanted list=list-2(second) aligned selected-ok unselected-ok pointer=touch lit=b anchored | - | measure',
+		'list-renamed': 'same | ignored | -',
+		'list-renamed/other': 'same | ignored | -',
 		'list-removed': 'same | ignored | -',
+		'list-removed/other': 'same | ignored | -',
 		'list-measured':
 			'open v=banana anchor=b [a b c d] wanted up down aligned selected-ok unselected-ok pointer=touch lit=b anchored | - | -',
 		'arrow-hovered':
@@ -919,10 +943,13 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'item-clicked/echo': 'same | handled closes | propose cherry item-press by=click',
 		'item-clicked/read-only': 'same | handled | -',
 		'list-added':
-			'open v=banana anchor=b [a b c d] wanted list=list-1 aligned selected-ok unselected-ok scrolling=down | - | -',
-		'list-added/renamed':
-			'open v=banana anchor=b [a b c d] wanted list=list-2 aligned selected-ok unselected-ok scrolling=down | - | -',
+			'open v=banana anchor=b [a b c d] wanted list=list-1 aligned selected-ok unselected-ok | - | cancel scroll-tick, measure',
+		'list-added/second':
+			'open v=banana anchor=b [a b c d] wanted list=list-2(second) aligned selected-ok unselected-ok | - | cancel scroll-tick, measure',
+		'list-renamed': 'same | ignored | -',
+		'list-renamed/other': 'same | ignored | -',
 		'list-removed': 'same | ignored | -',
+		'list-removed/other': 'same | ignored | -',
 		'list-measured':
 			'open v=banana anchor=b [a b c d] wanted up down aligned selected-ok unselected-ok scrolling=down | - | -',
 		'arrow-hovered': 'same | ignored | -',
@@ -1037,9 +1064,13 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'item-clicked/virtual-elsewhere': 'same | - | -',
 		'item-clicked/echo': 'same | handled | propose [banana cherry] item-press toggled=c by=click',
 		'item-clicked/read-only': 'same | handled | -',
-		'list-added': 'open v=[banana] anchor=b [a b c d] wanted list=list-1 aligned lit=b anchored | - | -',
-		'list-added/renamed': 'open v=[banana] anchor=b [a b c d] wanted list=list-2 aligned lit=b anchored | - | -',
+		'list-added': 'open v=[banana] anchor=b [a b c d] wanted list=list-1 aligned lit=b anchored | - | measure',
+		'list-added/second':
+			'open v=[banana] anchor=b [a b c d] wanted list=list-2(second) aligned lit=b anchored | - | measure',
+		'list-renamed': 'same | ignored | -',
+		'list-renamed/other': 'same | ignored | -',
 		'list-removed': 'same | ignored | -',
+		'list-removed/other': 'same | ignored | -',
 		'list-measured': 'open v=[banana] anchor=b [a b c d] wanted up down aligned lit=b anchored | - | -',
 		'arrow-hovered':
 			'open v=[banana] anchor=b [a b c d] wanted aligned scrolling=down | - | lit none@-1 none, focus popup, start scroll-tick 40',
@@ -1165,10 +1196,13 @@ const table: Record<Row, Record<ColumnName, string>> = {
 			'open v=[banana] anchor=b [a b c d] wanted aligned selected-ok unselected-ok lit=b anchored activating=c | handled | -',
 		'item-clicked/read-only': 'same | handled | -',
 		'list-added':
-			'open v=[banana] anchor=b [a b c d] wanted list=list-1 aligned selected-ok unselected-ok lit=b anchored activating=c echo=c | - | -',
-		'list-added/renamed':
-			'open v=[banana] anchor=b [a b c d] wanted list=list-2 aligned selected-ok unselected-ok lit=b anchored activating=c echo=c | - | -',
+			'open v=[banana] anchor=b [a b c d] wanted list=list-1 aligned selected-ok unselected-ok lit=b anchored activating=c echo=c | - | measure',
+		'list-added/second':
+			'open v=[banana] anchor=b [a b c d] wanted list=list-2(second) aligned selected-ok unselected-ok lit=b anchored activating=c echo=c | - | measure',
+		'list-renamed': 'same | ignored | -',
+		'list-renamed/other': 'same | ignored | -',
 		'list-removed': 'same | ignored | -',
+		'list-removed/other': 'same | ignored | -',
 		'list-measured':
 			'open v=[banana] anchor=b [a b c d] wanted up down aligned selected-ok unselected-ok lit=b anchored activating=c echo=c | - | -',
 		'arrow-hovered':
@@ -1295,10 +1329,13 @@ const table: Record<Row, Record<ColumnName, string>> = {
 			'open v=[banana] anchor=b [a b c d] wanted aligned selected-ok unselected-ok lit=b anchored | handled | -',
 		'item-clicked/read-only': 'same | handled | -',
 		'list-added':
-			'open v=[banana] anchor=b [a b c d] wanted list=list-1 aligned selected-ok unselected-ok lit=b anchored echo=c | - | -',
-		'list-added/renamed':
-			'open v=[banana] anchor=b [a b c d] wanted list=list-2 aligned selected-ok unselected-ok lit=b anchored echo=c | - | -',
+			'open v=[banana] anchor=b [a b c d] wanted list=list-1 aligned selected-ok unselected-ok lit=b anchored echo=c | - | measure',
+		'list-added/second':
+			'open v=[banana] anchor=b [a b c d] wanted list=list-2(second) aligned selected-ok unselected-ok lit=b anchored echo=c | - | measure',
+		'list-renamed': 'same | ignored | -',
+		'list-renamed/other': 'same | ignored | -',
 		'list-removed': 'same | ignored | -',
+		'list-removed/other': 'same | ignored | -',
 		'list-measured':
 			'open v=[banana] anchor=b [a b c d] wanted up down aligned selected-ok unselected-ok lit=b anchored echo=c | - | -',
 		'arrow-hovered':
@@ -1424,10 +1461,13 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'item-clicked/echo': 'same | handled | propose [banana cherry] item-press toggled=c by=click',
 		'item-clicked/read-only': 'same | handled | -',
 		'list-added':
-			'open v=[banana] anchor=b [a b c d] wanted list=list-1 aligned selected-ok unselected-ok lit=b anchored activating=c | - | -',
-		'list-added/renamed':
-			'open v=[banana] anchor=b [a b c d] wanted list=list-2 aligned selected-ok unselected-ok lit=b anchored activating=c | - | -',
+			'open v=[banana] anchor=b [a b c d] wanted list=list-1 aligned selected-ok unselected-ok lit=b anchored activating=c | - | measure',
+		'list-added/second':
+			'open v=[banana] anchor=b [a b c d] wanted list=list-2(second) aligned selected-ok unselected-ok lit=b anchored activating=c | - | measure',
+		'list-renamed': 'same | ignored | -',
+		'list-renamed/other': 'same | ignored | -',
 		'list-removed': 'same | ignored | -',
+		'list-removed/other': 'same | ignored | -',
 		'list-measured':
 			'open v=[banana] anchor=b [a b c d] wanted up down aligned selected-ok unselected-ok lit=b anchored activating=c | - | -',
 		'arrow-hovered':
@@ -1530,8 +1570,11 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'item-clicked/echo': 'same | ignored | -',
 		'item-clicked/read-only': 'same | ignored | -',
 		'list-added': 'closing v=banana anchor=b [a b c d] wanted list=list-1 | - | -',
-		'list-added/renamed': 'closing v=banana anchor=b [a b c d] wanted list=list-2 | - | -',
+		'list-added/second': 'closing v=banana anchor=b [a b c d] wanted list=list-2(second) | - | -',
+		'list-renamed': 'same | ignored | -',
+		'list-renamed/other': 'same | ignored | -',
 		'list-removed': 'same | ignored | -',
+		'list-removed/other': 'same | ignored | -',
 		'list-measured': 'same | ignored | -',
 		'arrow-hovered': 'same | ignored | -',
 		'arrow-hovered/still': 'same | ignored | -',
@@ -1629,8 +1672,11 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'item-clicked/echo': 'same | ignored | -',
 		'item-clicked/read-only': 'same | ignored | -',
 		'list-added': 'same | ignored | -',
-		'list-added/renamed': 'same | ignored | -',
+		'list-added/second': 'same | ignored | -',
+		'list-renamed': 'same | ignored | -',
+		'list-renamed/other': 'same | ignored | -',
 		'list-removed': 'same | ignored | -',
+		'list-removed/other': 'same | ignored | -',
 		'list-measured': 'same | ignored | -',
 		'arrow-hovered': 'same | ignored | -',
 		'arrow-hovered/still': 'same | ignored | -',
