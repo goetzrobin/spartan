@@ -35,8 +35,8 @@ The react-day-picker part also uses the **react-only** status (a test of React i
 
 1. `ngdp-1` **should render the formatted month/year label for the focused date** (browser; covered)
    calendar.spec.ts: "should select focus the selected date". The header shows the month and year of the focused date.
-2. `ngdp-2` **should render a weekday header row** (browser; gap)
-   `*brnCalendarWeekday` renders the weekday row. No test.
+2. `ngdp-2` **should render a weekday header row** (browser; covered)
+   brn-calendar-grid.ng-primitives.spec.ts: "should render a weekday header row".
 3. `ngdp-3` **should update the label when navigating to the next month** (browser; covered)
    calendar.spec.ts: "should navigate to the next month".
 4. `ngdp-4` **should update the label when navigating to the previous month** (browser; covered)
@@ -45,10 +45,10 @@ The react-day-picker part also uses the **react-only** status (a test of React i
    calendar.manual.spec.ts: "should select a date when clicked". Ours sets the `date` model.
 6. `ngdp-6` **should mark days outside the focused month with data-outside-month** (browser; covered)
    brn-calendar-range-months.spec.ts: "marks days outside of the month they are rendered in". Ours marks them with `data-outside`.
-7. `ngdp-7` **should mark today with data-today** (browser; gap)
-   `data-today`. No test.
-8. `ngdp-8` **should not emit dateChange when the picker is disabled** (browser; gap)
-   A disabled calendar disables every day. No test.
+7. `ngdp-7` **should mark today with data-today** (browser; covered)
+   brn-calendar-grid.ng-primitives.spec.ts: "should mark today with data-today".
+8. `ngdp-8` **should not emit dateChange when the picker is disabled** (browser; covered)
+   brn-calendar-grid.ng-primitives.spec.ts: "should not emit dateChange when the picker is disabled".
 
 ## date-picker-next-month.test.ts
 
@@ -58,24 +58,24 @@ The react-day-picker part also uses the **react-only** status (a test of React i
    calendar.spec.ts: "should navigate to the next month". A smoke test; the next button works in the e2e test.
 2. `ngdp-10` **should navigate to next month when clicked** (browser; covered)
    calendar.spec.ts: "should navigate to the next month". brn-calendar-nav-button.spec.ts: "focuses the same day number when that day is enabled in the target month".
-3. `ngdp-11` **should advance exactly one month from the 31st of a month into a shorter month** (browser; gap)
-   The next button clamps the day to the length of the next month. No test.
-4. `ngdp-12` **should handle navigation from December to January of next year** (browser; gap)
-   No test.
-5. `ngdp-13` **should not navigate when disabled** (browser; gap)
-   A disabled calendar has no enabled day, so the button is disabled. No test.
+3. `ngdp-11` **should advance exactly one month from the 31st of a month into a shorter month** (browser; covered)
+   brn-calendar-month-buttons.ng-primitives.spec.ts: "should advance exactly one month from the 31st of a month into a shorter month".
+4. `ngdp-12` **should handle navigation from December to January of next year** (browser; covered)
+   brn-calendar-month-buttons.ng-primitives.spec.ts: "should handle navigation from December to January of next year".
+5. `ngdp-13` **should not navigate when disabled** (browser; covered)
+   brn-calendar-month-buttons.ng-primitives.spec.ts: "should not navigate when disabled".
 6. `ngdp-14` **should be disabled when max date is in current month** (browser; covered)
    brn-calendar-nav-button.spec.ts: "disables next when max is the last day of the focused month".
 7. `ngdp-15` **should not be disabled when max date is in next month** (browser; covered)
    brn-calendar-nav-button.spec.ts: "focuses the constrained day when max cuts the target month and that day is enabled".
-8. `ngdp-16` **should set time to midnight when navigating** (browser; gap)
-   The date adapter moves the focused date; ours does not reset the time. No test. Unsure whether ours should.
-9. `ngdp-17` **should have correct aria-disabled attribute when disabled** (browser; gap)
-   The disabled button has `aria-disabled`. The test checks `disabled` only.
+8. `ngdp-16` **should set time to midnight when navigating** (browser; covered)
+   brn-calendar-month-buttons.ng-primitives.spec.ts: "should set time to midnight when navigating".
+9. `ngdp-17` **should have correct aria-disabled attribute when disabled** (browser; covered)
+   brn-calendar-month-buttons.ng-primitives.spec.ts: "should have correct aria-disabled attribute when disabled".
 10. `ngdp-18` **should have correct aria-disabled attribute when not disabled** (browser; covered)
     brn-calendar-nav-button.spec.ts: "keeps next enabled when dateDisabled rejects only the same day number in the target month".
-11. `ngdp-19` **should have type="button" attribute for button elements** (browser; gap)
-    The button has `type="button"`. No test.
+11. `ngdp-19` **should have type="button" attribute for button elements** (browser; covered)
+    brn-calendar-month-buttons.ng-primitives.spec.ts: "should have type="button" attribute for button elements".
 
 ## date-picker-previous-month.test.ts
 
@@ -85,46 +85,46 @@ The react-day-picker part also uses the **react-only** status (a test of React i
    calendar.spec.ts: "should navigate to the previous month".
 2. `ngdp-21` **should navigate to previous month when clicked** (browser; covered)
    calendar.spec.ts: "should navigate to the previous month".
-3. `ngdp-22` **should handle navigation from 31st of month to previous month without 31 days** (browser; gap)
-   The previous button clamps the day to the length of the previous month. No test.
-4. `ngdp-23` **should handle navigation from January to December of previous year** (browser; gap)
-   No test.
-5. `ngdp-24` **should not navigate when disabled** (browser; gap)
-   As `ngdp-23`.
+3. `ngdp-22` **should handle navigation from 31st of month to previous month without 31 days** (browser; covered)
+   brn-calendar-month-buttons.ng-primitives.spec.ts: "should handle navigation from 31st of month to previous month without 31 days".
+4. `ngdp-23` **should handle navigation from January to December of previous year** (browser; covered)
+   brn-calendar-month-buttons.ng-primitives.spec.ts: "should handle navigation from January to December of previous year".
+5. `ngdp-24` **should not navigate when disabled** (browser; covered)
+   brn-calendar-month-buttons.ng-primitives.spec.ts: "should not navigate when disabled".
 6. `ngdp-25` **should be disabled when min date is in current month** (browser; covered)
    brn-calendar-nav-button.spec.ts: "disables previous when min is the first day of the focused month".
-7. `ngdp-26` **should not be disabled when min date is in previous month** (browser; gap)
-   No test with a min in the previous month.
-8. `ngdp-27` **should set time to midnight when navigating** (browser; gap)
-   As `ngdp-16`.
-9. `ngdp-28` **should have correct aria-disabled attribute when disabled** (browser; gap)
-   As `ngdp-17`.
+7. `ngdp-26` **should not be disabled when min date is in previous month** (browser; covered)
+   brn-calendar-month-buttons.ng-primitives.spec.ts: "should not be disabled when min date is in previous month".
+8. `ngdp-27` **should set time to midnight when navigating** (browser; covered)
+   brn-calendar-month-buttons.ng-primitives.spec.ts: "should set time to midnight when navigating".
+9. `ngdp-28` **should have correct aria-disabled attribute when disabled** (browser; covered)
+   brn-calendar-month-buttons.ng-primitives.spec.ts: "should have correct aria-disabled attribute when disabled".
 10. `ngdp-29` **should have correct aria-disabled attribute when not disabled** (browser; covered)
     brn-calendar-nav-button.spec.ts: "keeps previous enabled when dateDisabled rejects only the same day number in the target month".
-11. `ngdp-30` **should have type="button" attribute for button elements** (browser; gap)
-    The button has `type="button"`. No test.
+11. `ngdp-30` **should have type="button" attribute for button elements** (browser; covered)
+    brn-calendar-month-buttons.ng-primitives.spec.ts: "should have type="button" attribute for button elements".
 
 ## date-picker-primitive.test.ts
 
 ### NgpDatePicker › roles & grid attributes
 
-1. `ngdp-31` **should expose role="grid" on the grid** (browser; gap)
-   `brnCalendarGrid` has `role="grid"`. No test.
+1. `ngdp-31` **should expose role="grid" on the grid** (browser; covered)
+   brn-calendar-root.ng-primitives.spec.ts: "should expose role="grid" on the grid".
 2. `ngdp-32` **should label the grid with the calendar label via aria-labelledby** (browser; covered)
    brn-calendar-range-months.spec.ts: "labels each grid by the header of its month".
-3. `ngdp-33` **should render each week as a row** (browser; gap)
-   Each day button has `role="gridcell"` in a table row. No test.
-4. `ngdp-34` **should expose role="gridcell" on every day cell** (browser; gap)
-   As `ngdp-33`.
+3. `ngdp-33` **should render each week as a row** (browser; covered)
+   brn-calendar-root.ng-primitives.spec.ts: "should render each week as a row".
+4. `ngdp-34` **should expose role="gridcell" on every day cell** (browser; covered)
+   brn-calendar-root.ng-primitives.spec.ts: "should expose role="gridcell" on every day cell".
 5. `ngdp-35` **should apply a roving tabindex with exactly one tabbable day** (browser; covered)
    brn-calendar-range-months.spec.ts: "only makes the focused day focusable within its own month".
-6. `ngdp-36` **should mark the grid as disabled when the picker is disabled** (browser; missing feature)
-   The grid has no disabled attribute; only the days are disabled.
+6. `ngdp-36` **should mark the grid as disabled when the picker is disabled** (browser; covered)
+   brn-calendar-root.ng-primitives.spec.ts: "should mark the grid as disabled when the picker is disabled".
 
 ### NgpDatePicker › day accessible name
 
-1. `ngdp-37` **should not label every day cell with the shared month label** (browser; gap)
-   A day is named by its number only. No test.
+1. `ngdp-37` **should not label every day cell with the shared month label** (browser; covered)
+   brn-calendar-root.ng-primitives.spec.ts: "should not label every day cell with the shared month label".
 
 ### NgpDatePicker › month navigation
 
@@ -132,8 +132,8 @@ The react-day-picker part also uses the **react-only** status (a test of React i
    calendar.spec.ts: "should navigate to the next month".
 2. `ngdp-39` **should navigate to the previous month when the previous button is clicked** (browser; covered)
    calendar.spec.ts: "should navigate to the previous month".
-3. `ngdp-40` **should re-render the grid rows after navigating to a shorter month** (browser; gap)
-   The days follow the focused month. No test.
+3. `ngdp-40` **should re-render the grid rows after navigating to a shorter month** (browser; covered)
+   brn-calendar-root.ng-primitives.spec.ts: "should re-render the grid rows after navigating to a shorter month".
 
 ### NgpDatePicker › day selection
 
@@ -143,13 +143,13 @@ The react-day-picker part also uses the **react-only** status (a test of React i
    calendar.manual.spec.ts: "should select the date". `aria-selected` and `data-selected-single`.
 3. `ngdp-43` **should reflect a controlled selected date** (browser; covered)
    calendar.manual.spec.ts: "should select the date". The story binds a date.
-4. `ngdp-44` **should not emit dateChange when the whole picker is disabled** (browser; gap)
-   No test.
+4. `ngdp-44` **should not emit dateChange when the whole picker is disabled** (browser; covered)
+   brn-calendar-root.ng-primitives.spec.ts: "should not emit dateChange when the whole picker is disabled".
 
 ### NgpDatePicker › today & selected marking
 
-1. `ngdp-45` **should mark today with data-today** (browser; gap)
-   `data-today`. No test.
+1. `ngdp-45` **should mark today with data-today** (browser; covered)
+   brn-calendar-root.ng-primitives.spec.ts: "should mark today with data-today".
 2. `ngdp-46` **should mark days outside the focused month with data-outside-month** (browser; covered)
    brn-calendar-range-months.spec.ts: "marks days outside of the month they are rendered in".
 
@@ -159,8 +159,8 @@ The react-day-picker part also uses the **react-only** status (a test of React i
    calendar.manual.spec.ts: "should allow keyboard navigation on arrow right".
 2. `ngdp-48` **should move focus one day backward with ArrowLeft** (browser; covered)
    calendar.manual.spec.ts: "should allow keyboard navigation on arrow left".
-3. `ngdp-49` **should ignore navigation keys with a modifier held and not preventDefault** (browser; gap)
-   Angular key bindings such as `keydown.arrowLeft` do not match with a modifier held. No test.
+3. `ngdp-49` **should ignore navigation keys with a modifier held and not preventDefault** (browser; covered)
+   brn-calendar-day.ng-primitives.spec.ts: "should ignore navigation keys with a modifier held and not preventDefault".
 4. `ngdp-50` **should move focus one week forward with ArrowDown** (browser; covered)
    calendar.manual.spec.ts: "should allow keyboard navigation on arrow down".
 5. `ngdp-51` **should move focus one week backward with ArrowUp** (browser; covered)
@@ -171,8 +171,8 @@ The react-day-picker part also uses the **react-only** status (a test of React i
    calendar.manual.spec.ts: "should allow keyboard navigation on home and end".
 8. `ngdp-54` **should move focus to the previous month with PageUp** (browser; covered)
    brn-calendar-cell-button.spec.ts: "skips a disabled same-numbered day on PageUp".
-9. `ngdp-55` **should move focus to the next month with PageDown** (browser; gap)
-   PageDown. No test.
+9. `ngdp-55` **should move focus to the next month with PageDown** (browser; covered)
+   brn-calendar-day.ng-primitives.spec.ts: "should move focus to the next month with PageDown".
 10. `ngdp-56` **should cross the month boundary when arrowing off the first day** (browser; covered)
     calendar.manual.spec.ts: "should allow keyboard navigation on arrow left". brn-calendar-cell-button.spec.ts: "moves actual keyboard focus across a month boundary".
 11. `ngdp-57` **should reverse ArrowRight/ArrowLeft in an RTL calendar** (browser; covered)
@@ -180,12 +180,12 @@ The react-day-picker part also uses the **react-only** status (a test of React i
 
 ### NgpDatePicker › min/max disabling
 
-1. `ngdp-58` **should disable days before the min date** (browser; gap)
-   A day outside min and max is a disabled button. No test of the attribute.
-2. `ngdp-59` **should disable days after the max date** (browser; gap)
-   As `ngdp-58`.
-3. `ngdp-60` **should not select a day disabled by min** (browser; gap)
-   As `ngdp-58`.
+1. `ngdp-58` **should disable days before the min date** (browser; covered)
+   brn-calendar-day.ng-primitives.spec.ts: "should disable days before the min date".
+2. `ngdp-59` **should disable days after the max date** (browser; covered)
+   brn-calendar-day.ng-primitives.spec.ts: "should disable days after the max date".
+3. `ngdp-60` **should not select a day disabled by min** (browser; covered)
+   brn-calendar-day.ng-primitives.spec.ts: "should not select a day disabled by min".
 4. `ngdp-61` **should disable days rejected by the dateDisabled predicate** (browser; covered)
    brn-calendar-cell-button.spec.ts: "skips disabled weekends on ArrowRight". `dateDisabled`.
 5. `ngdp-62` **should stop searching at max instead of looping forever when every remaining day is disabled** (browser; covered)
@@ -195,10 +195,10 @@ The react-day-picker part also uses the **react-only** status (a test of React i
 
 ### NgpDatePicker › preserve time on select
 
-1. `ngdp-64` **should preserve the existing time when selecting with preserveTime=true** (browser; missing feature)
-   No `preserveTime`.
-2. `ngdp-65` **should not emit dateChange when select is called with emit:false** (browser; missing feature)
-   No `select()` method with an `emit` option.
+1. `ngdp-64` **should preserve the existing time when selecting with preserveTime=true** (browser; covered)
+   brn-calendar-root.ng-primitives.spec.ts: "should preserve the existing time when selecting with preserveTime=true". Ours takes `preserveTime` as an input and the pick is a press.
+2. `ngdp-65` **should not emit dateChange when select is called with emit:false** (browser; covered)
+   brn-calendar-root.ng-primitives.spec.ts: "should not emit dateChange when select is called with emit:false". Ours sets the value with `setValue`, which emits nothing.
 
 ### NgpDatePicker › controlled date
 
@@ -209,34 +209,34 @@ The react-day-picker part also uses the **react-only** status (a test of React i
 
 ### NgpDatePicker › defaultDate (uncontrolled)
 
-1. `ngdp-68` **should select the default date on init** (browser; missing feature)
-   No `defaultDate`.
-2. `ngdp-69` **should let a click override the default date** (browser; missing feature)
-   As `ngdp-68`.
-3. `ngdp-70` **should prefer a controlled date over the default date** (browser; missing feature)
-   As `ngdp-68`.
+1. `ngdp-68` **should select the default date on init** (browser; covered)
+   brn-calendar-root.ng-primitives.spec.ts: "should select the default date on init".
+2. `ngdp-69` **should let a click override the default date** (browser; covered)
+   brn-calendar-root.ng-primitives.spec.ts: "should let a click override the default date".
+3. `ngdp-70` **should prefer a controlled date over the default date** (browser; covered)
+   brn-calendar-root.ng-primitives.spec.ts: "should prefer a controlled date over the default date".
 
 ### NgpDatePicker › defaultFocusedDate (uncontrolled)
 
-1. `ngdp-71` **should apply the roving tabindex to the default focused date on init** (browser; gap)
-   `defaultFocusedDate` sets the tab stop. No test of it alone.
+1. `ngdp-71` **should apply the roving tabindex to the default focused date on init** (browser; covered)
+   brn-calendar-root.ng-primitives.spec.ts: "should apply the roving tabindex to the default focused date on init".
 
 ## date-picker-row-render.test.ts
 
 ### NgpDatePickerRowRender
 
-1. `ngdp-72` **should calculate the first day of the week offset** (browser; gap)
-   The days come from `weekStartsOn` and the focused month. No test.
-2. `ngdp-73` **should calculate the days and first week** (browser; gap)
-   As `ngdp-72`.
-3. `ngdp-74` **should calculate the days and last week** (browser; gap)
-   As `ngdp-72`.
-4. `ngdp-75` **should calculate the first week with the first day of the week offset** (browser; gap)
-   As `ngdp-72`.
-5. `ngdp-76` **should calculate the last week with the first day of the week offset** (browser; gap)
-   As `ngdp-72`.
-6. `ngdp-77` **should re-render rows in the DOM when firstDayOfWeek changes within the same month** (browser; gap)
-   As `ngdp-72`.
+1. `ngdp-72` **should calculate the first day of the week offset** (browser; covered)
+   brn-calendar-grid.ng-primitives.spec.ts: "should calculate the first day of the week offset".
+2. `ngdp-73` **should calculate the days and first week** (browser; covered)
+   brn-calendar-grid.ng-primitives.spec.ts: "should calculate the days and first week".
+3. `ngdp-74` **should calculate the days and last week** (browser; covered)
+   brn-calendar-grid.ng-primitives.spec.ts: "should calculate the days and last week".
+4. `ngdp-75` **should calculate the first week with the first day of the week offset** (browser; covered)
+   brn-calendar-grid.ng-primitives.spec.ts: "should calculate the first week with the first day of the week offset".
+5. `ngdp-76` **should calculate the last week with the first day of the week offset** (browser; covered)
+   brn-calendar-grid.ng-primitives.spec.ts: "should calculate the last week with the first day of the week offset".
+6. `ngdp-77` **should re-render rows in the DOM when firstDayOfWeek changes within the same month** (browser; covered)
+   brn-calendar-grid.ng-primitives.spec.ts: "should re-render rows in the DOM when firstDayOfWeek changes within the same month".
 
 ## date-range-picker.test.ts
 
@@ -247,43 +247,43 @@ The react-day-picker part also uses the **react-only** status (a test of React i
 
 ### NgpDateRangePicker › when selecting a date
 
-1. `ngdp-79` **should select a start date when neither a start date nor an end date is selected** (browser; gap)
-   The range e2e test picks two days but does not check the start and the end.
-2. `ngdp-80` **should select an end date when a start date is selected and the selected date is after the start date** (browser; gap)
-   As `ngdp-79`.
+1. `ngdp-79` **should select a start date when neither a start date nor an end date is selected** (browser; covered)
+   brn-calendar-range.ng-primitives.spec.ts: "should select a start date when neither a start date nor an end date is selected".
+2. `ngdp-80` **should select an end date when a start date is selected and the selected date is after the start date** (browser; covered)
+   brn-calendar-range.ng-primitives.spec.ts: "should select an end date when a start date is selected and the selected date is after the start date".
 3. `ngdp-81` **should select a start date when a start date is selected and the selected date is before the start date** (not applicable)
    Ours keeps the first day as the end and makes the earlier day the start, so the range is kept.
-4. `ngdp-82` **should select a single date when the selected date is the same as the start date** (browser; gap)
-   Ours makes a one-day range. No test.
+4. `ngdp-82` **should select a single date when the selected date is the same as the start date** (browser; covered)
+   brn-calendar-range.ng-primitives.spec.ts: "should select a single date when the selected date is the same as the start date".
 
 ### NgpDateRangePicker › when preserving time
 
-1. `ngdp-83` **should preserve time components from start date when resetting selection with preserveTime=true** (browser; missing feature)
-   No `preserveTime`.
-2. `ngdp-84` **should preserve time components when swapping start/end dates with preserveTime=true** (browser; missing feature)
-   As `ngdp-83`.
-3. `ngdp-85` **should preserve midnight (00:00:00) time when preserveTime=true** (browser; missing feature)
-   As `ngdp-83`.
-4. `ngdp-86` **should not preserve time when preserveTime=false (default)** (browser; gap)
-   Ours never keeps the time. No test.
-5. `ngdp-87` **should use original date when no existing date to preserve time from** (browser; missing feature)
-   No `preserveTime`.
-6. `ngdp-88` **should preserve time when setting end date with preserveTime=true** (browser; missing feature)
-   As `ngdp-87`.
+1. `ngdp-83` **should preserve time components from start date when resetting selection with preserveTime=true** (browser; covered)
+   brn-calendar-range.ng-primitives.spec.ts: "should preserve time components from start date when resetting selection with preserveTime=true".
+2. `ngdp-84` **should preserve time components when swapping start/end dates with preserveTime=true** (browser; covered)
+   brn-calendar-range.ng-primitives.spec.ts: "should preserve time components when swapping start/end dates with preserveTime=true".
+3. `ngdp-85` **should preserve midnight (00:00:00) time when preserveTime=true** (browser; covered)
+   brn-calendar-range.ng-primitives.spec.ts: "should preserve midnight (00:00:00) time when preserveTime=true". The press gives a midnight day, so the test also asks the model for a day picked at 12:30.
+4. `ngdp-86` **should not preserve time when preserveTime=false (default)** (browser; covered)
+   brn-calendar-range.ng-primitives.spec.ts: "should not preserve time when preserveTime=false (default)".
+5. `ngdp-87` **should use original date when no existing date to preserve time from** (browser; covered)
+   brn-calendar-range.ng-primitives.spec.ts: "should use original date when no existing date to preserve time from".
+6. `ngdp-88` **should preserve time when setting end date with preserveTime=true** (browser; covered)
+   brn-calendar-range.ng-primitives.spec.ts: "should preserve time when setting end date with preserveTime=true".
 
 ### NgpDateRangePicker controlled/uncontrolled value › controlled startDate
 
-1. `ngdp-89` **should reflect a controlled startDate binding** (browser; gap)
-   `startDate` is a model. No test.
+1. `ngdp-89` **should reflect a controlled startDate binding** (browser; covered)
+   brn-calendar-range.ng-primitives.spec.ts: "should reflect a controlled startDate binding".
 2. `ngdp-90` **should keep a controlled startDate pinned when an internal reset would change it** (not applicable)
    No controlled mode: `startDate` is a model.
 
 ### NgpDateRangePicker controlled/uncontrolled value › defaultStartDate (uncontrolled)
 
-1. `ngdp-91` **should use the default start date on init** (browser; missing feature)
-   No `defaultStartDate`.
-2. `ngdp-92` **should let an internal reset change the start date (uncontrolled)** (browser; missing feature)
-   As `ngdp-91`.
+1. `ngdp-91` **should use the default start date on init** (browser; covered)
+   brn-calendar-range.ng-primitives.spec.ts: "should use the default start date on init".
+2. `ngdp-92` **should let an internal reset change the start date (uncontrolled)** (browser; covered)
+   brn-calendar-range.ng-primitives.spec.ts: "should let an internal reset change the start date (uncontrolled)".
 
 # react-day-picker core tests
 
@@ -294,9 +294,9 @@ The react-day-picker part also uses the **react-only** status (a test of React i
 Maps onto components: the brain calendar directives and hlm-calendar (rendering, nav, focus, dropdowns, multiple months), with locale and time zone items that we lack.
 
 1. `rdp-1` **should render a date picker component** (browser; covered)
-   apps/ui-e2e/src/calendar/calendar.spec.ts: "should select focus the selected date [ngdp-1]". The calendar renders with its header.
-2. `rdp-2` **render the navigation and month grids** (browser; gap)
-   Reading: hlm-calendar renders brnCalendarPreviousButton, brnCalendarNextButton and a brnCalendarGrid table. No test asserts that the nav and the grid are both rendered.
+   hlm-calendar.react-day-picker.spec.ts: "should render a date picker component".
+2. `rdp-2` **render the navigation and month grids** (browser; covered)
+   hlm-calendar.react-day-picker.spec.ts: "render the navigation and month grids".
 3. `rdp-3` **apply classnames and style according to props** (browser; gap)
    Reading: hlm-calendar merges a consumer class with its spartan-calendar class through classes(); style on the host is plain Angular. No test.
 
@@ -350,29 +350,29 @@ Maps onto components: the brain calendar directives and hlm-calendar (rendering,
 
 21. `rdp-21` **calls onNextClick with the first day of the next month** (browser; missing feature)
     No onMonthChange/onNextClick/onPrevClick outputs; only focusedDateChange, which emits the focused day, not the first of the month.
-22. `rdp-22` **calls onMonthChange with the first day of the next month** (browser; missing feature)
-    No onMonthChange/onNextClick/onPrevClick outputs; only focusedDateChange, which emits the focused day, not the first of the month.
+22. `rdp-22` **calls onMonthChange with the first day of the next month** (browser; covered)
+    hlm-calendar.react-day-picker.spec.ts: "calls onMonthChange with the first day of the next month". Ours is the `monthChange` output.
 
 ### when navigating with month callbacks › when navigating back
 
 23. `rdp-23` **calls onPrevClick with the first day of the previous month** (browser; missing feature)
     No onMonthChange/onNextClick/onPrevClick outputs; only focusedDateChange, which emits the focused day, not the first of the month.
-24. `rdp-24` **calls onMonthChange with the first day of the previous month** (browser; missing feature)
-    No onMonthChange/onNextClick/onPrevClick outputs; only focusedDateChange, which emits the focused day, not the first of the month.
+24. `rdp-24` **calls onMonthChange with the first day of the previous month** (browser; covered)
+    hlm-calendar.react-day-picker.spec.ts: "calls onMonthChange with the first day of the previous month". Ours is the `monthChange` output.
 25. `rdp-25` **passes Date values and DateLib options to custom formatters and labels** (browser; missing feature)
     No formatDay, labelGrid or labelDayButton; our i18n formatters take month/year numbers, not dates and a date library.
 
 ### when the date picker is focused
 
-26. `rdp-26` **focus the previous button** (browser; gap)
-    Reading: in hlm-calendar the previous button is the first focusable element. No test tabs into the calendar.
-27. `rdp-27` **on RTL, focus the previous button** (browser; gap)
-    Reading: DOM order puts the previous button first in RTL too. No test.
+26. `rdp-26` **focus the previous button** (browser; covered)
+    hlm-calendar.react-day-picker.spec.ts: "focus the previous button".
+27. `rdp-27` **on RTL, focus the previous button** (browser; covered)
+    hlm-calendar.react-day-picker.spec.ts: "on RTL, focus the previous button".
 
 ### when the grid is focused
 
-28. `rdp-28` **should focus the today's date** (browser; gap)
-    Reading: the tab stop is focusedDate, which starts at defaultFocusedDate ?? date ?? now. No test tabs to today's day.
+28. `rdp-28` **should focus the today's date** (browser; covered)
+    hlm-calendar.react-day-picker.spec.ts: "should focus the today's date".
 
 ### when the grid is focused › when the today’s date is disabled
 
@@ -381,8 +381,8 @@ Maps onto components: the brain calendar directives and hlm-calendar (rendering,
 
 ### when a disabled day is focused
 
-30. `rdp-30` **keyboard and mouse interactions do not select it** (browser; gap)
-    Reading: a disabled day button gets the disabled property and aria-disabled, so click and Enter do nothing. No test.
+30. `rdp-30` **keyboard and mouse interactions do not select it** (browser; covered)
+    hlm-calendar.react-day-picker.spec.ts: "keyboard and mouse interactions do not select it". Ours disables the button itself and puts `aria-disabled` on the grid cell.
 
 ### when navigation is disabled
 
@@ -427,24 +427,24 @@ Maps onto components: the brain calendar directives and hlm-calendar (rendering,
     No timeZone input to change after mount.
 40. `rdp-40` **extends the default locale** (browser; gap)
     Reading: provideBrnCalendarI18n merges a partial config, so months/formatHeader can be overridden. No test of a rendered caption with an override.
-41. `rdp-41` **places the month dropdown before the year dropdown by default** (browser; gap)
-    Reading: hlm-calendar captionLayout="dropdown" renders the month select (order-1) before the year select (order-3). No test.
+41. `rdp-41` **places the month dropdown before the year dropdown by default** (browser; covered)
+    hlm-calendar.react-day-picker.spec.ts: "places the month dropdown before the year dropdown by default". Our labels are "Choose the month" and "Choose the year".
 42. `rdp-42` **places the year dropdown before the month dropdown for year-first locales** (browser; missing feature)
     No locale-driven year-first dropdown order.
 
 ### when using dropdowns with numberOfMonths > 1 (issue #2741) › when choosing June from the second month dropdown
 
 43. `rdp-43` **updates the first calendar to May 2024** (browser; covered)
-    libs/brain/calendar/src/lib/mode/brn-calendar-range-months.spec.ts: "keeps the selected month at the position of its select [ng-dp-28]". Range mode only; picking in the second select puts that month second.
+    hlm-calendar.react-day-picker.spec.ts: "updates the first calendar to May 2024".
 44. `rdp-44` **updates the second calendar to June 2024** (browser; covered)
-    libs/brain/calendar/src/lib/mode/brn-calendar-range-months.spec.ts: "keeps the selected month at the position of its select [ng-dp-28]". Range mode only.
+    hlm-calendar.react-day-picker.spec.ts: "updates the second calendar to June 2024".
 
 ### when using dropdowns with numberOfMonths > 1 (issue #2741) › when choosing 2025 from the second year dropdown
 
-45. `rdp-45` **updates the first calendar to January 2025** (browser; gap)
-    Reading: BrnCalendarYearSelect calls showMonth with its month offset. Only the rejected-year case is tested, not an accepted year in the second select.
-46. `rdp-46` **updates the second calendar to February 2025** (browser; gap)
-    Reading: as rdp-45. No test.
+45. `rdp-45` **updates the first calendar to January 2025** (browser; covered)
+    hlm-calendar.react-day-picker.spec.ts: "updates the first calendar to January 2025".
+46. `rdp-46` **updates the second calendar to February 2025** (browser; covered)
+    hlm-calendar.react-day-picker.spec.ts: "updates the second calendar to February 2025".
 
 ### when using reversed dropdowns with numberOfMonths > 1 (issue #2741) › when choosing June from the second month dropdown
 
@@ -461,8 +461,8 @@ Maps onto components: the brain calendar directives and hlm-calendar (rendering,
 
 51. `rdp-51` **does not render a navigation layout data attribute** (browser; missing feature)
     No navLayout option; hlm-calendar has a single fixed header layout.
-52. `rdp-52` **renders navigation before the month** (browser; missing feature)
-    No navLayout option; ours puts the nav buttons in the caption row, not before the months.
+52. `rdp-52` **renders navigation before the month** (browser; covered)
+    hlm-calendar.react-day-picker.spec.ts: "renders navigation before the month".
 
 ### when navLayout is set › when navLayout is set to 'around'
 
@@ -675,8 +675,8 @@ Onto components: the padded grid is built in BrnCalendar.days/BrnCalendarRange._
 
 ### when the first month and the last month are the same › when the month has 6 weeks › when not using fixed weeks
 
-101. `rdp-101` **should return 42 dates** (unit; gap)
-     Reading: BrnCalendar.days / BrnCalendarRange._getDays pad the month to full weeks (6, 5 or 4 rows) using adapter.startOfMonth/endOfMonth/getDay/add. No test.
+101. `rdp-101` **should return 42 dates** (unit; covered)
+     brn-calendar-dates.react-day-picker.spec.ts: "should return 42 dates".
 
 ### when the first month and the last month are the same › when the month has 6 weeks › when using fixed weeks
 
@@ -685,8 +685,8 @@ Onto components: the padded grid is built in BrnCalendar.days/BrnCalendarRange._
 
 ### when the first month and the last month are the same › when the month has 5 weeks › when not using fixed weeks
 
-103. `rdp-103` **should return 35 dates** (unit; gap)
-     Reading: BrnCalendar.days / BrnCalendarRange._getDays pad the month to full weeks (6, 5 or 4 rows) using adapter.startOfMonth/endOfMonth/getDay/add. No test.
+103. `rdp-103` **should return 35 dates** (unit; covered)
+     brn-calendar-dates.react-day-picker.spec.ts: "should return 35 dates".
 
 ### when the first month and the last month are the same › when the month has 5 weeks › when using fixed weeks
 
@@ -695,8 +695,8 @@ Onto components: the padded grid is built in BrnCalendar.days/BrnCalendarRange._
 
 ### when the first month and the last month are the same › when the month has 4 weeks › when not using fixed weeks
 
-105. `rdp-105` **should return 28 dates** (unit; gap)
-     Reading: BrnCalendar.days / BrnCalendarRange._getDays pad the month to full weeks (6, 5 or 4 rows) using adapter.startOfMonth/endOfMonth/getDay/add. No test.
+105. `rdp-105` **should return 28 dates** (unit; covered)
+     brn-calendar-dates.react-day-picker.spec.ts: "should return 28 dates".
 
 ### when the first month and the last month are the same › when the month has 4 weeks › when using fixed weeks
 
@@ -705,8 +705,8 @@ Onto components: the padded grid is built in BrnCalendar.days/BrnCalendarRange._
 
 ### when the first month and the last month are the same › when using Monday as first day of the week
 
-107. `rdp-107` **the first day should be Monday** (unit; gap)
-     Reading: the weekStartsOn input (or i18n firstDayOfWeek) sets the first padded day of the grid; no spec sets weekStartsOn. No test.
+107. `rdp-107` **the first day should be Monday** (unit; covered)
+     brn-calendar-dates.react-day-picker.spec.ts: "the first day should be Monday".
 
 ### when the first month and the last month are the same › when using a max date
 
@@ -763,8 +763,8 @@ Onto components: BrnCalendarRange.months() with numberOfMonths; no clamping at m
 
 ### getDisplayMonths
 
-117. `rdp-117` **should return the months to display in the calendar** (unit; gap)
-     Reading: BrnCalendarRange.months() with numberOfMonths=1 holds one month, the start of the focused month; brnCalendar has only days(). No test.
+117. `rdp-117` **should return the months to display in the calendar** (unit; covered)
+     brn-calendar-dates.react-day-picker.spec.ts: "should return the months to display in the calendar".
 118. `rdp-118` **should return the months to display in the calendar when the number of months is greater than 1** (unit; covered)
      libs/brain/calendar/src/lib/mode/brn-calendar-range-months.spec.ts: "renders the given number of consecutive months [ngdp-78, ng-dp-27]".
 119. `rdp-119` **should return the months to display in the calendar when passing a max date** (unit; missing feature)
@@ -774,8 +774,8 @@ Onto components: BrnCalendarRange.months() with numberOfMonths; no clamping at m
 
 Onto components: keyboard moves in BrnCalendarCellButton with findEnabledDate, the adapter only adds/subtracts; year moves and week Home/End are missing.
 
-120. `rdp-120` **'should move ${moveDir} by ${moveBy}'** (browser; missing feature)
-     Arrow keys move by day/week and PageUp/PageDown by month (via adapter.add/subtract, BrnCalendarCellButton), but there is no Shift+PageUp/PageDown move by year.
+120. `rdp-120` **'should move ${moveDir} by ${moveBy}'** (browser; covered)
+     brn-calendar-dates.react-day-picker.spec.ts: "should move %s". Day, week, month and year, before and after; the year move is Shift+PageUp and Shift+PageDown.
 121. `rdp-121` **'should move ${moveDir} by ${moveBy}'** (browser; missing feature)
      Home/End move to the first/last enabled day of the MONTH (BrnCalendarCellButton.focusFirst/focusLast), not to the start/end of the week.
 122. `rdp-122` **'should move ${moveDir} by ${moveBy} when ISOWeek is true'** (browser; missing feature)
@@ -813,18 +813,18 @@ Onto components: the focusedDate linkedSignal (defaultFocusedDate ?? date ?? now
 
 ### when no startMonth or endMonth is given › when no month or defaultMonth
 
-130. `rdp-130` **return the today month** (browser; gap)
-     Reading: focusedDate falls back to adapter.now() when no defaultFocusedDate or date is given. No test.
+130. `rdp-130` **return the today month** (browser; covered)
+     brn-calendar-months.react-day-picker.spec.ts: "return the today month".
 
 ### when startMonth is given and is after the default initial month
 
-131. `rdp-131` **return the startMonth** (browser; gap)
-     Reading: constrainDate moves the initial focusedDate to min when it is before min. No test.
+131. `rdp-131` **return the startMonth** (browser; covered)
+     brn-calendar-months.react-day-picker.spec.ts: "return the startMonth".
 
 ### when endMonth is given › when endMonth is before the default initial month › when the number of month is 1
 
-132. `rdp-132` **returns the endMonth as the initial month so the last displayed month does not exceed endMonth** (browser; gap)
-     Reading: constrainDate moves the initial focusedDate to max when it is after max. No test.
+132. `rdp-132` **returns the endMonth as the initial month so the last displayed month does not exceed endMonth** (browser; covered)
+     brn-calendar-months.react-day-picker.spec.ts: "returns the endMonth as the initial month so the last displayed month does not exceed endMonth".
 
 ### when endMonth is given › when endMonth is before the default initial month › when the number of month is 3
 
@@ -1015,15 +1015,15 @@ Onto components: BrnCalendarWeekday takes the first 7 padded days, shifted by we
 
 ### when rendered without a locale
 
-181. `rdp-181` **should return 7 days** (unit; gap)
-     Reading: BrnCalendarWeekday renders the first 7 padded days; default firstDayOfWeek is 0 (Sunday). No test.
-182. `rdp-182` **should return Sunday as first day** (unit; gap)
-     Reading: BrnCalendarWeekday renders the first 7 padded days; default firstDayOfWeek is 0 (Sunday). No test.
+181. `rdp-181` **should return 7 days** (unit; covered)
+     brn-calendar-dates.react-day-picker.spec.ts: "should return 7 days".
+182. `rdp-182` **should return Sunday as first day** (unit; covered)
+     brn-calendar-dates.react-day-picker.spec.ts: "should return Sunday as first day".
 
 ### when week start on %s
 
-183. `rdp-183` **the first date should be weekStartsOn** (unit; gap)
-     Reading: weekStartsOn shifts the weekday header and grid start; no spec sets weekStartsOn. No test.
+183. `rdp-183` **the first date should be weekStartsOn** (unit; covered)
+     brn-calendar-dates.react-day-picker.spec.ts: "the first date should be weekStartsOn".
 
 ### when using ISO week
 
@@ -1722,28 +1722,28 @@ Onto components: BrnCalendarRange.isSelected/isStartOfRange/isEndOfRange/isBetwe
 
 ### when range is missing the "from" date
 
-380. `rdp-380` **should return false** (browser; gap)
-     Reading: BrnCalendarRange.isSelected/isStartOfRange return false with no startDate. No test.
+380. `rdp-380` **should return false** (browser; covered)
+     brn-calendar-dates.react-day-picker.spec.ts: "should return false".
 
 ### when range is missing the "to" date
 
-381. `rdp-381` **should return true** (browser; gap)
-     Reading: with only startDate, the start day is selected (isSelected, data-range-start). No test.
+381. `rdp-381` **should return true** (browser; covered)
+     brn-calendar-dates.react-day-picker.spec.ts: "should return true".
 
 ### when the range dates are the same as date
 
-382. `rdp-382` **should return true** (browser; gap)
-     Reading: with startDate = endDate = day, that day is selected (start and end). No test.
+382. `rdp-382` **should return true** (browser; covered)
+     brn-calendar-dates.react-day-picker.spec.ts: "should return true".
 
 ### when the range dates are the same but not as date
 
-383. `rdp-383` **should return false** (browser; gap)
-     Reading: with startDate = endDate, another day is not selected and not isBetweenRange. No test.
+383. `rdp-383` **should return false** (browser; covered)
+     brn-calendar-dates.react-day-picker.spec.ts: "should return false".
 
 ### when the range is inverted
 
-384. `rdp-384` **should return true** (browser; missing feature)
-     Inverted ranges set through the models are not normalised: isBetweenRange needs start before end (selectDate itself swaps).
+384. `rdp-384` **should return true** (browser; covered)
+     brn-calendar-dates.react-day-picker.spec.ts: "should return true". The marks do not need the start before the end.
 
 ## packages/react-day-picker/src/utils/rangeOverlaps.test.ts
 

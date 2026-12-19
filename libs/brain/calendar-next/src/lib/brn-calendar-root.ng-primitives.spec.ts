@@ -121,9 +121,7 @@ describe('BrnCalendarRoot (ng-primitives NgpDatePicker)', () => {
 		it('should mark today with data-today [ngdp-45]', async () => {
 			const today = new Date();
 			await renderCalendar((h) => h.defaultFocusedDate.set(today));
-			const marked = days().filter(
-				(button) => button.hasAttribute('data-today') && !button.hasAttribute('data-outside'),
-			);
+			const marked = days().filter((button) => button.hasAttribute('data-today'));
 			expect(marked).toHaveLength(1);
 			expect(text(marked[0] ?? null)).toBe(String(today.getDate()));
 		});
