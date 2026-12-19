@@ -27,6 +27,20 @@ describe('BrnToast parts', () => {
 		vi.useRealTimers();
 	});
 
+	it('adds aria-labelledby to the root element [toast-164]', async () => {
+		const test = await renderToastHost();
+		test.provider.add({ title: 'title', description: 'description' });
+		await test.settle();
+		expect(test.byTestId('root')).toHaveAttribute('aria-labelledby', test.byTestId('title')?.id);
+	});
+
+	it('adds aria-describedby to the root element [toast-164]', async () => {
+		const test = await renderToastHost();
+		test.provider.add({ title: 'title', description: 'description' });
+		await test.settle();
+		expect(test.byTestId('root')).toHaveAttribute('aria-describedby', test.byTestId('description')?.id);
+	});
+
 	it('closes the toast when clicked [toast-12]', async () => {
 		const test = await renderToastHost();
 		test.provider.add({ title: 'title' });

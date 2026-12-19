@@ -158,6 +158,20 @@ describe('BrnToast swipe', () => {
 		expect(toastRoot.style.getPropertyValue('--toast-swipe-movement-y')).toBe('0px');
 	});
 
+	it('prevents native touchmove only during an active touch swipe [toast-80]', async () => {
+		const toastRoot = root(await withSwipe('up'));
+		const touchmove = () => {
+			const event = new Event('touchmove', { bubbles: true, cancelable: true });
+			toastRoot.dispatchEvent(event);
+			return event.defaultPrevented;
+		};
+		expect(touchmove()).toBe(false);
+		touch(toastRoot, 'pointerdown', 100);
+		expect(touchmove()).toBe(true);
+		touch(toastRoot, 'pointercancel', 100);
+		expect(touchmove()).toBe(false);
+	});
+
 	describe('touch', () => {
 		async function touchStarted(): Promise<{ test: ToastTest; viewport: HTMLElement; toastRoot: HTMLElement }> {
 			const test = await renderToastHost();

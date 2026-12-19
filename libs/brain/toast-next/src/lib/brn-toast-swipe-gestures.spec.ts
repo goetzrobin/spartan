@@ -114,50 +114,40 @@ describe('BrnToast swipe gestures', () => {
 	});
 
 	describe('supports multiple swipe directions', () => {
-		const cases: readonly {
-			readonly name: string;
-			readonly trace: string;
-			readonly directions: readonly BrnActivationDirection[];
-			readonly ends: readonly [Move, Move];
-		}[] = [
-			{
-				name: 'up + right',
-				trace: 'toast-65',
-				directions: ['up', 'right'],
-				ends: [
-					{ x: 150, y: 100 },
-					{ x: 100, y: 50 },
-				],
-			},
-			{
-				name: 'right + left',
-				trace: 'toast-66',
-				directions: ['right', 'left'],
-				ends: [
-					{ x: 150, y: 100 },
-					{ x: 50, y: 100 },
-				],
-			},
-			{
-				name: 'up + down',
-				trace: 'toast-67',
-				directions: ['up', 'down'],
-				ends: [
-					{ x: 100, y: 50 },
-					{ x: 100, y: 150 },
-				],
-			},
-		];
-		for (const { name, trace, directions, ends } of cases) {
-			it(`${name} [${trace}]`, async () => {
-				const test = await withSwipe(directions);
-				simulateSwipe(root(test), { x: 100, y: 100 }, ends[0]);
-				expect(await dismissed(test)).toBe(true);
-				await add(test);
-				simulateSwipe(root(test), { x: 100, y: 100 }, ends[1]);
-				expect(await dismissed(test)).toBe(true);
-			});
+		async function swipesBothWays(
+			directions: readonly BrnActivationDirection[],
+			first: Move,
+			second: Move,
+		): Promise<void> {
+			const test = await withSwipe(directions);
+			simulateSwipe(root(test), { x: 100, y: 100 }, first);
+			expect(await dismissed(test)).toBe(true);
+			await add(test);
+			simulateSwipe(root(test), { x: 100, y: 100 }, second);
+			expect(await dismissed(test)).toBe(true);
 		}
+
+		it('up + right [toast-65]', async () => {
+			await swipesBothWays(['up', 'right'], { x: 150, y: 100 }, { x: 100, y: 50 });
+		});
+
+		it('right + left [toast-66]', async () => {
+			await swipesBothWays(['right', 'left'], { x: 150, y: 100 }, { x: 50, y: 100 });
+		});
+
+		it('up + down [toast-67]', async () => {
+			await swipesBothWays(['up', 'down'], { x: 100, y: 50 }, { x: 100, y: 150 });
+		});
+	});
+
+	it('maps the active swipe direction to its data attribute [toast-48]', async () => {
+		const test = await withSwipe(['left']);
+		const element = root(test);
+		pointer(element, 'pointerdown', { x: 100, y: 100 });
+		pointer(element, 'pointermove', { x: 99, y: 100 });
+		pointer(element, 'pointermove', { x: 80, y: 100 });
+		await test.settle();
+		expect(element).toHaveAttribute('data-swipe-direction', 'left');
 	});
 
 	it('cancels a vertical swipe when the pointer changes its mind [toast-68]', async () => {
