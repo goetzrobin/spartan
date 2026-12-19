@@ -703,6 +703,44 @@ describe('BrnPopover model', () => {
 				reason: 'scroll',
 			});
 		});
+
+		it('a window resize closes an open popover for the reason window-resize and returns focus', () => {
+			const step = nextBrnPopoverState(openedByT1(), { type: 'window-resize' }, context());
+			expect(step.state).toMatchObject({ kind: 'closing', reason: 'window-resize' });
+			expect(step.request).toEqual({ open: false, reason: 'window-resize', trigger: T1 });
+			expect(step.commands).toContainEqual(expect.objectContaining({ type: 'focus', target: 'trigger' }));
+		});
+
+		it('a focus on the trigger its popup covers closes a painted popover for the reason none', () => {
+			const painted = nextBrnPopoverState(openedByT1(), { type: 'enter-started' }, context()).state;
+			const step = nextBrnPopoverState(painted, { type: 'covered-trigger-focus' }, context());
+			expect(step.state).toMatchObject({ kind: 'closing', reason: 'none' });
+			expect(step.request).toEqual({ open: false, reason: 'none', trigger: T1 });
+		});
+
+		it('the focus the opening press gives the trigger does not close the popover that is still entering', () => {
+			const entering = openedByT1();
+			const step = nextBrnPopoverState(entering, { type: 'covered-trigger-focus' }, context());
+			expect(step).toEqual({ state: entering, commands: [], request: null });
+		});
+
+		it.each(['window-resize', 'covered-trigger-focus'] as const)(
+			'%s changes nothing unless the popover is open',
+			(type) => {
+				const closed = initialBrnPopoverState(false, context());
+				expect(nextBrnPopoverState(closed, { type }, context())).toEqual({
+					state: closed,
+					commands: [],
+					request: null,
+				});
+				const closing = nextBrnPopoverState(openedByT1(), { type: 'escape-key' }, context()).state;
+				expect(nextBrnPopoverState(closing, { type }, context())).toEqual({
+					state: closing,
+					commands: [],
+					request: null,
+				});
+			},
+		);
 	});
 
 	describe('modal scroll lock', () => {

@@ -3,7 +3,6 @@ import { requestClose } from './brn-popover-close-request';
 import { fromClosed } from './brn-popover-closed';
 import { fromClosing } from './brn-popover-closing';
 import { brnAimWhileOpen, brnCrossWhileOpen, brnUntracked, brnUntrackedByPointer } from './brn-popover-crossing';
-import { brnClosesOnScroll } from './brn-popover-derived';
 import { brnEnterFinished, brnEnterStarted, brnEnteringWithParent } from './brn-popover-entering';
 import { brnHoverEnded, hoverWhileOpen } from './brn-popover-hover';
 import { brnAbandonedEnd, brnFocusLeaveDismisses } from './brn-popover-leave';
@@ -31,6 +30,7 @@ import {
 import { brnNestedWhileOpen } from './brn-popover-nested';
 import { anchorTrigger } from './brn-popover-owner';
 import { brnWithOwnerChange } from './brn-popover-owner-change';
+import { brnPageEventWhileOpen } from './brn-popover-page-events';
 import { brnPressWhileOpen } from './brn-popover-press';
 import { dismissWhileOpen, focusOutWhileOpen, releaseWhileOpen } from './brn-popover-release';
 import { brnPayloadChanged, brnRecycleTrigger, brnRenameTrigger } from './brn-popover-rename';
@@ -154,10 +154,6 @@ function guardWhileOpen(state: OpenState, guard: Guard, context: BrnPopoverConte
 	}
 }
 
-function scrollWhileOpen(state: OpenState, context: BrnPopoverContext): BrnPopoverStep {
-	return brnClosesOnScroll(context.scrollBehavior) ? requestClose(state, 'scroll', null, context) : unchanged(state);
-}
-
 function fromOpen(state: OpenState, event: BrnStateEvent, context: BrnPopoverContext): BrnPopoverStep {
 	switch (event.type) {
 		case 'trigger-press': {
@@ -195,8 +191,10 @@ function fromOpen(state: OpenState, event: BrnStateEvent, context: BrnPopoverCon
 		case 'focus-guard': {
 			return guardWhileOpen(state, event.guard, context);
 		}
-		case 'scroll': {
-			return scrollWhileOpen(state, context);
+		case 'scroll':
+		case 'window-resize':
+		case 'covered-trigger-focus': {
+			return brnPageEventWhileOpen(state, event, context);
 		}
 		case 'program-close': {
 			return requestClose(state, 'imperative-action', 'final', context);

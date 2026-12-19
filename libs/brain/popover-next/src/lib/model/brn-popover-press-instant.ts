@@ -74,6 +74,7 @@ function pressPopupRequestInstant(
 		case 'sibling-open':
 		case 'none':
 		case 'scroll':
+		case 'window-resize':
 		case 'cancel-open':
 		case 'item-press': {
 			return null;
@@ -97,6 +98,7 @@ function menubarRequestInstant(reason: BrnPopoverChangeReason, press: BrnPressIn
 		case 'disabled':
 		case 'none':
 		case 'scroll':
+		case 'window-resize':
 		case 'cancel-open':
 		case 'item-press': {
 			return pressPopupRequestInstant(reason, press);

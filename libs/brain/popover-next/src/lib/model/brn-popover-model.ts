@@ -100,6 +100,7 @@ export type BrnPopoverChangeReason =
 	| 'sibling-open'
 	| 'none'
 	| 'scroll'
+	| 'window-resize'
 	| 'cancel-open'
 	| 'item-press';
 
@@ -200,6 +201,8 @@ export type BrnPopoverEvent =
 	| { type: 'focus-out' }
 	| { type: 'focus-guard'; guard: BrnFocusGuard }
 	| { type: 'scroll' }
+	| { type: 'window-resize' }
+	| { type: 'covered-trigger-focus' }
 	| { type: 'trigger-removed'; trigger: BrnTriggerId }
 	| { type: 'trigger-disabled'; trigger: BrnTriggerId }
 	| { type: 'owner-gone'; trigger: BrnTriggerId }
@@ -262,6 +265,8 @@ export type BrnPopoverOutsideEvent = Extract<
 			| 'trigger-unhighlighted'
 			| 'trigger-abandoned'
 			| 'popup-tab'
+			| 'window-resize'
+			| 'covered-trigger-focus'
 			| 'behavior-keep-changed';
 	}
 >;

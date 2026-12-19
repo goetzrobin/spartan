@@ -40,6 +40,7 @@ export function brnPopupCloseLeavesControl(reason: BrnPopoverChangeReason): bool
 		case 'sibling-open':
 		case 'none':
 		case 'scroll':
+		case 'window-resize':
 		case 'cancel-open':
 		case 'item-press': {
 			return false;
