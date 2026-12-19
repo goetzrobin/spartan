@@ -1,5 +1,5 @@
 import type { BrnOrientation, BrnPx } from '@spartan-ng/brain/core';
-import { brnPx } from '@spartan-ng/brain/core/pure';
+import { brnIsPrimaryButton, brnPx } from '@spartan-ng/brain/core/pure';
 import {
 	type BrnScrollAreaLiveStep,
 	brnScrollAreaStartScrolling,
@@ -73,7 +73,7 @@ export function brnScrollAreaPressed<Part, Source>(
 	startScroll: BrnScrollAreaStartScroll,
 	jump: readonly BrnScrollAreaCommand<Part, Source>[] = [],
 ): BrnScrollAreaLiveStep<Part, Source> {
-	if (pointer.button !== 0) return brnScrollAreaUnchanged(state);
+	if (!brnIsPrimaryButton(pointer.button)) return brnScrollAreaUnchanged(state);
 	if (state.kind === 'dragging' && state.capture.kind === 'held') return brnScrollAreaUnchanged(state);
 	const thumb = state.parts.thumbs[orientation];
 	const snap = brnScrollAreaSnapOf<Part, Source>(state, measurement.viewport);
@@ -117,7 +117,8 @@ export function brnScrollAreaTrackPressed<Part, Source>(
 	const viewport = measurement.viewport;
 	const part = state.parts.viewport;
 	const axis = measurement.axes[orientation];
-	if (pointer.button !== 0 || onThumb || viewport === null || part === null) return brnScrollAreaUnchanged(state);
+	if (!brnIsPrimaryButton(pointer.button) || onThumb || viewport === null || part === null)
+		return brnScrollAreaUnchanged(state);
 	if (axis === null) return brnScrollAreaUnchanged(state);
 	const { track, thumb } = axis;
 	if (thumb === null) return brnScrollAreaUnchanged(state);
