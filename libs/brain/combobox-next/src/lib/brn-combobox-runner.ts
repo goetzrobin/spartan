@@ -55,6 +55,9 @@ export function brnRunComboboxCommand(command: BrnComboboxProgramCommand, target
 			if (input === null) return;
 			const at = command.to === 'start' ? 0 : input.value.length;
 			input.setSelectionRange(at, at);
+			const amount = input.scrollWidth - input.clientWidth;
+			const end = getComputedStyle(input).direction === 'rtl' ? -amount : amount;
+			input.scrollLeft = command.to === 'start' ? 0 : end;
 			return;
 		}
 		case 'focus-input': {

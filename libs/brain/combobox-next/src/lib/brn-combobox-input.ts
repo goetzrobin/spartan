@@ -46,6 +46,7 @@ function typedInput(event: Event): boolean {
 		'[attr.aria-readonly]': '_store.control.readonly() ? "true" : null',
 		'[attr.aria-required]': '_store.control.required() ? "true" : null',
 		'[attr.data-popup-open]': '_popover.isOpen() ? "" : null',
+		'[attr.data-list-empty]': '_store.empty() ? "" : null',
 		'[attr.data-disabled]': '_disabled() ? "" : null',
 		'[attr.data-readonly]': '_store.control.readonly() ? "" : null',
 		'[disabled]': '_disabled()',
