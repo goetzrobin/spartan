@@ -124,4 +124,28 @@ describe('BrnDrawer touch arbitration', () => {
 		const cancelled = nextBrnDrawerTouchState(tracking, { type: 'touch-cancelled', source: other }, down);
 		expect(cancelled.commands).toEqual([{ type: 'cancel-swipe', source: finger }]);
 	});
+
+	it('presses the drawer at the touch origin and the yielding move time once a scroller yields, as Base UI starts the swipe there', () => {
+		const onScroller = { ...target, scroller: true } as const;
+		const touch = { type: 'touch-started', source: finger, sample: sample(100), target: onScroller } as const;
+		const started = nextBrnDrawerTouchState(brnInitialDrawerTouchState(), touch, down);
+		const atEdge = { kind: 'overflowing', atSwipeEdge: true } as const;
+		const move = { fingers: 1, cancelable: true, selectsText: false, scroller: atEdge } as const;
+		const yielded = nextBrnDrawerTouchState(
+			started.state,
+			{ type: 'touch-moved', source: finger, sample: { ...sample(125), time: brnMs(300) }, ...move },
+			down,
+		);
+		expect([started.commands, yielded.commands]).toEqual([
+			[],
+			[
+				{
+					type: 'press-swipe',
+					source: finger,
+					pointer: { clientX: brnPx(100), clientY: brnPx(100), time: brnMs(300) },
+				},
+				{ type: 'drive-swipe', source: finger, pointer: { ...sample(125), time: brnMs(300) } },
+			],
+		]);
+	});
 });

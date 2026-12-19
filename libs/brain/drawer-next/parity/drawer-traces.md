@@ -338,7 +338,7 @@ The viewport takes the pointer and touch input of a swipe to dismiss: where a sw
    Two variants: mouse and pen. Added upstream in v1.10.0 (c696101, #6450).
 2. `drw-294` **does not ignore a touch swipe on the drawer after a pen pointerdown in a portaled descendant** (browser; missing feature)
    Added upstream in v1.10.0 (c696101, #6450).
-3. `drw-295` **dismisses from a top-edge scroll container on a fast flick after a held press** (browser; gap)
+3. `drw-295` **dismisses from a top-edge scroll container on a fast flick after a held press** (browser)
    Added upstream in v1.10.0 (6dbf158, #6548).
 
 ## DrawerVirtualKeyboardProvider.test.tsx
