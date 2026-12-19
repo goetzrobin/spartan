@@ -70,6 +70,7 @@ export class BrnDrawerTouchArbiter {
 			}
 			case 'none':
 			case 'leave':
+			case 'press':
 			case 'release':
 			case 'cancel': {
 				return;

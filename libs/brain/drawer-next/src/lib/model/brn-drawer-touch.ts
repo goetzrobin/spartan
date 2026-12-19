@@ -17,7 +17,12 @@ export type BrnDrawerTouchState =
 
 export type BrnDrawerTouchTarget =
 	| { readonly kind: 'ignored' }
-	| { readonly kind: 'tracked'; readonly scroller: boolean; readonly crossAxisTarget: boolean };
+	| {
+			readonly kind: 'tracked';
+			readonly pressesPopup: boolean;
+			readonly scroller: boolean;
+			readonly crossAxisTarget: boolean;
+	  };
 
 export type BrnDrawerTouchScroller =
 	| { readonly kind: 'none' }
@@ -49,6 +54,7 @@ export type BrnDrawerTouchResult =
 	| { readonly kind: 'leave' }
 	| { readonly kind: 'block'; readonly prevent: boolean }
 	| { readonly kind: 'drive'; readonly prevent: boolean }
+	| { readonly kind: 'press' }
 	| { readonly kind: 'release' }
 	| { readonly kind: 'cancel' };
 
@@ -83,7 +89,7 @@ function started(
 	target: BrnDrawerTouchTarget,
 	context: BrnDrawerTouchContext,
 ): BrnDrawerTouchState {
-	if (target.kind === 'ignored' || context.nestedOpen) return { kind: 'idle' };
+	if (target.kind === 'ignored' || !target.pressesPopup || context.nestedOpen) return { kind: 'idle' };
 	const scroll = target.scroller ? 'scroller-in-control' : 'no-scroller';
 	return target.crossAxisTarget
 		? { kind: 'pending-slop', origin: point, last: point, scroll }
@@ -151,7 +157,8 @@ function listening(state: Listening, event: BrnDrawerTouchEvent, context: BrnDra
 			return { state: { kind: 'unlistened' }, commands: [{ type: 'unlisten-touch-moves' }], result: NONE };
 		}
 		case 'touch-started': {
-			return stay(started(event.point, event.target, context), NONE);
+			const next = started(event.point, event.target, context);
+			return stay(next, next.kind === 'idle' ? NONE : { kind: 'press' });
 		}
 		case 'touch-moved': {
 			return moved(state, event, context);

@@ -145,6 +145,7 @@ export function brnDrawerTouchTarget(
 	event: TouchEvent,
 	touch: Touch,
 	viewport: HTMLElement,
+	popup: HTMLElement,
 	direction: BrnDrawerSwipeDirection,
 ): BrnDrawerTouchTarget {
 	const ranged = event.composedPath().some((node) => node instanceof HTMLInputElement && node.type === 'range');
@@ -157,6 +158,7 @@ export function brnDrawerTouchTarget(
 	const cross = axis === 'vertical' ? 'horizontal' : 'vertical';
 	return {
 		kind: 'tracked',
+		pressesPopup: brnDrawerTouchPressesPopup(touch, popup, direction),
 		scroller: touchScroller(target, viewport, axis),
 		crossAxisTarget: touchScroller(target, viewport, cross) || atPoint?.closest(crossMarker(axis)) != null,
 	};

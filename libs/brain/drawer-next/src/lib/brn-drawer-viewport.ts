@@ -7,7 +7,6 @@ import {
 	brnDrawerPointerSource,
 	brnDrawerPointerStartsSwipe,
 	brnDrawerTouchPoint,
-	brnDrawerTouchPressesPopup,
 	brnDrawerTouchSample,
 	brnDrawerTouchSource,
 	brnDrawerTouchTarget,
@@ -81,9 +80,9 @@ export class BrnDrawerSwipeEvents {
 		const touch = event.touches[0];
 		if (popup === null || touch === undefined || event.touches.length > 1) return;
 		const direction = this._drawer.swipeDirection();
-		const target = brnDrawerTouchTarget(event, touch, this._element, direction);
-		this._drawer.sendTouch({ type: 'touch-started', point: brnDrawerTouchPoint(touch), target });
-		if (target.kind === 'ignored' || !brnDrawerTouchPressesPopup(touch, popup, direction)) return;
+		const target = brnDrawerTouchTarget(event, touch, this._element, popup, direction);
+		const started = this._drawer.sendTouch({ type: 'touch-started', point: brnDrawerTouchPoint(touch), target });
+		if (started.kind !== 'press') return;
 		this._drawer.send({
 			type: 'swipe-pressed',
 			source: brnDrawerTouchSource(touch),
