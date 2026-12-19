@@ -25,6 +25,7 @@ export interface BrnCalendarDates<D> {
 }
 
 export const BRN_CALENDAR_DAYS_PER_WEEK = 7;
+export const BRN_CALENDAR_MONTHS_PER_YEAR = 12;
 
 export function brnCalendarCompareDays<D>(dates: BrnCalendarDates<D>, a: D, b: D): number {
 	return dates.compare(dates.startOfDay(a), dates.startOfDay(b));

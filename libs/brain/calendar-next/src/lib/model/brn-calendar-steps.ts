@@ -8,6 +8,7 @@ import {
 } from './brn-calendar-availability';
 import {
 	BRN_CALENDAR_DAYS_PER_WEEK,
+	BRN_CALENDAR_MONTHS_PER_YEAR,
 	brnCalendarMonthEnd,
 	brnCalendarMonthStart,
 	brnCalendarSameDay,
@@ -30,8 +31,6 @@ import {
 	brnCalendarStepTarget,
 	brnCalendarWindow,
 } from './brn-calendar-views';
-
-const MONTHS_PER_YEAR = 12;
 
 interface Move<D> {
 	readonly target: D;
@@ -112,11 +111,11 @@ function moveOf<D>(
 			return { target: brnCalendarMonthEnd(dates, date), step: -1, limits: month };
 		}
 		case 'PageUp': {
-			const target = brnCalendarShiftMonths(dates, date, shifted ? -MONTHS_PER_YEAR : -1);
+			const target = brnCalendarShiftMonths(dates, date, shifted ? -BRN_CALENDAR_MONTHS_PER_YEAR : -1);
 			return { target, step: -1, limits: context };
 		}
 		case 'PageDown': {
-			const target = brnCalendarShiftMonths(dates, date, shifted ? MONTHS_PER_YEAR : 1);
+			const target = brnCalendarShiftMonths(dates, date, shifted ? BRN_CALENDAR_MONTHS_PER_YEAR : 1);
 			return { target, step: 1, limits: context };
 		}
 	}

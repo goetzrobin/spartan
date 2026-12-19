@@ -5,6 +5,7 @@ export * from './lib/brn-calendar-grid';
 export * from './lib/brn-calendar-label';
 export * from './lib/brn-calendar-month-buttons';
 export * from './lib/brn-calendar-root';
+export * from './lib/brn-calendar-selects';
 export * from './lib/brn-calendar-token';
 export * from './lib/brn-calendar-weekday';
 export * from './lib/model/brn-calendar-availability';
@@ -20,6 +21,7 @@ import { BrnCalendarGrid } from './lib/brn-calendar-grid';
 import { BrnCalendarLabel } from './lib/brn-calendar-label';
 import { BrnCalendarNextMonth, BrnCalendarPreviousMonth } from './lib/brn-calendar-month-buttons';
 import { BrnCalendarRoot } from './lib/brn-calendar-root';
+import { BrnCalendarMonthSelect, BrnCalendarYearSelect } from './lib/brn-calendar-selects';
 import { BrnCalendarWeekday } from './lib/brn-calendar-weekday';
 
 export const BrnCalendarImports = [
@@ -27,6 +29,8 @@ export const BrnCalendarImports = [
 	BrnCalendarLabel,
 	BrnCalendarPreviousMonth,
 	BrnCalendarNextMonth,
+	BrnCalendarMonthSelect,
+	BrnCalendarYearSelect,
 	BrnCalendarGrid,
 	BrnCalendarWeekday,
 	BrnCalendarCell,
