@@ -17,7 +17,7 @@ a **browser** trace needs a test of the directives in Chromium; a **server** tra
 The shadcn `geometry.test.ts` cases read stubbed client rects; in the rewrite the same arithmetic runs on a
 measurement in the model, so they are model traces. The five 1.x geometry cases that are about reading the DOM
 (the spacer is left out, client rects become content offsets, gap and padding come from computed style) are browser
-traces of the measurement.
+traces of the measurement, and so is the shadcn case `msc-8`, which is the same test as `old-msc-19`.
 
 Statuses: `missing feature` is a shadcn behaviour the 1.x scroller never had (`data-pending-scroll` on the server);
 `gap` is a test with no port yet (the performance benchmarks); `react-only` is about React's StrictMode or memo.
@@ -40,7 +40,7 @@ Statuses: `missing feature` is a shadcn behaviour the 1.x scroller never had (`d
    packages/react/src/message-scroller/geometry.test.ts:273 (describe "getContentBottom").
 7. `msc-7` **measures from the lowest item bottom plus end padding** (model)
    packages/react/src/message-scroller/geometry.test.ts:286 (describe "getContentBottom").
-8. `msc-8` **excludes the spacer from the measurement** (model)
+8. `msc-8` **excludes the spacer from the measurement** (browser)
    packages/react/src/message-scroller/geometry.test.ts:305 (describe "getContentBottom").
 9. `msc-9` **finds the first anchor at or after the previous item count** (model)
    packages/react/src/message-scroller/geometry.test.ts:323 (describe "getNewScrollAnchor / getLastScrollAnchor").

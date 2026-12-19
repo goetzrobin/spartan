@@ -46,9 +46,15 @@ export const FIVE_ROWS: readonly FixtureMessage[] = [
 					brnMessageScrollerViewport
 					data-testid="viewport"
 					[preserveScrollOnPrepend]="preserveScrollOnPrepend()"
-					style="height: 200px; overflow: auto; overflow-anchor: none"
+					[style.height.px]="viewportHeight()"
+					style="overflow: auto; overflow-anchor: none"
 				>
-					<div brnMessageScrollerContent data-testid="content" style="display: flex; flex-direction: column">
+					<div
+						brnMessageScrollerContent
+						data-testid="content"
+						style="display: flex; flex-direction: column"
+						[style.padding-block.px]="contentPadding()"
+					>
 						@for (m of messages(); track m.id) {
 							<div
 								brnMessageScrollerItem
@@ -78,6 +84,8 @@ export class MessageScrollerHost {
 	public readonly scrollMargin = signal<number | undefined>(undefined);
 	public readonly scrollPreviousItemPeek = signal<number | undefined>(undefined);
 	public readonly preserveScrollOnPrepend = signal<boolean | undefined>(undefined);
+	public readonly viewportHeight = signal(200);
+	public readonly contentPadding = signal(0);
 }
 
 export function frame(): Promise<void> {
@@ -97,11 +105,29 @@ export async function settle(view: { detectChanges(): void; fixture: { whenStabl
 	view.detectChanges();
 }
 
-export async function setup(overrides: { messages?: readonly FixtureMessage[]; autoScroll?: boolean } = {}) {
+export interface SetupOverrides {
+	readonly messages?: readonly FixtureMessage[];
+	readonly autoScroll?: boolean;
+	readonly defaultScrollPosition?: BrnMessageScrollerDefaultScrollPosition;
+	readonly viewportHeight?: number;
+	readonly scrollMargin?: number;
+	readonly contentPadding?: number;
+	readonly restoreMessageId?: string;
+}
+
+export async function setup(overrides: SetupOverrides = {}) {
 	const view = await render(MessageScrollerHost, { detectChangesOnRender: false, autoDetectChanges: false });
 	const host = view.fixture.componentInstance;
 	if (overrides.messages !== undefined) host.messages.set(overrides.messages);
 	if (overrides.autoScroll !== undefined) host.autoScroll.set(overrides.autoScroll);
+	if (overrides.defaultScrollPosition !== undefined) host.defaultScrollPosition.set(overrides.defaultScrollPosition);
+	if (overrides.viewportHeight !== undefined) host.viewportHeight.set(overrides.viewportHeight);
+	if (overrides.scrollMargin !== undefined) host.scrollMargin.set(overrides.scrollMargin);
+	if (overrides.contentPadding !== undefined) host.contentPadding.set(overrides.contentPadding);
+	if (overrides.restoreMessageId !== undefined) {
+		view.detectChanges();
+		host.provider().scrollToMessage(overrides.restoreMessageId);
+	}
 	await settle(view);
 	const viewport = view.getByTestId('viewport');
 	const content = view.getByTestId('content');
