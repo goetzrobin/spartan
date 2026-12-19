@@ -1,0 +1,134 @@
+{
+	"component": "command",
+	"from": {
+		"version": "1.x",
+		"brain": "@spartan-ng/brain/command",
+		"helm": "@spartan-ng/helm/command"
+	},
+	"to": {
+		"version": "2.0",
+		"brain": "@spartan-ng/brain/command-next",
+		"helm": "@spartan-ng/helm/command-next"
+	},
+	"by": {
+		"nothing": "Works unchanged.",
+		"script": "A mechanical rewrite; a codemod can do it.",
+		"agent": "Needs a decision or a rewrite; follow the step.",
+		"notice": "Compiles unchanged, but the behaviour changes on purpose. Read the note."
+	},
+	"rows": [
+		{
+			"id": "home-end",
+			"kind": "behaviour",
+			"lib": "brain",
+			"from": "Home and End move the active item to the first and last item",
+			"to": "Home and End move the caret in the input; the highlight stays",
+			"by": "notice",
+			"note": "As Base UI's combobox input (owner decision). Meta+ArrowUp and Meta+ArrowDown go to the first and last item, as cmdk."
+		},
+		{
+			"id": "highlight-in-update",
+			"kind": "behaviour",
+			"lib": "brain",
+			"from": "The active item followed the search in an effect, after change detection, so an Enter typed right after the query could select the item of the previous query in a zoneless app",
+			"to": "The highlight is decided in the same update that takes the search; Enter always acts on the item that matches the current query",
+			"by": "notice",
+			"note": "Also the first match is highlighted whenever the search changes, as cmdk."
+		},
+		{
+			"id": "empty-part",
+			"kind": "api",
+			"lib": "both",
+			"from": "*brnCommandEmpty is a structural directive (helm: hlmCommandEmptyState on an ng-template)",
+			"to": "brnCommandEmpty is an attribute part, hidden while an item matches (helm: hlm-command-empty)",
+			"by": "agent",
+			"step": "Replace <ng-template brnCommandEmpty> or *brnCommandEmpty with an element that carries brnCommandEmpty (or <hlm-command-empty>), and drop hlmCommandEmptyState.",
+			"note": "As cmdk Command.Empty and shadcn CommandEmpty, a plain element."
+		},
+		{
+			"id": "hidden-attribute",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "Filtered items, groups and separators get data-hidden, and helm hides them with data-hidden:hidden",
+			"to": "They get the native hidden attribute",
+			"by": "agent",
+			"step": "Replace a data-hidden selector or variant in your own styles or tests with [hidden] or :not([hidden]).",
+			"note": "cmdk unmounts filtered items; command-next keeps them in the DOM, hidden, so their state survives a search."
+		},
+		{
+			"id": "item-element",
+			"kind": "api",
+			"lib": "both",
+			"from": "button[brnCommandItem] with a required value",
+			"to": "[brnCommandItem] on any element; value is optional and defaults to the trimmed text content; keywords, disabled and forceMount inputs",
+			"by": "nothing",
+			"note": "As cmdk Command.Item."
+		},
+		{
+			"id": "selected-details",
+			"kind": "api",
+			"lib": "both",
+			"from": "selected emits nothing",
+			"to": "selected still emits nothing; selectedDetails emits { value, reason } with reason item-press or enter-key",
+			"by": "nothing",
+			"note": "Every change carries its reason (owner decision)."
+		},
+		{
+			"id": "value-change",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "valueChange emits the value of the active item when it is not empty",
+			"to": "valueChange emits the highlighted value on every change, null when nothing is highlighted; valueChangeDetails adds the reason; a value input highlights an item",
+			"by": "notice",
+			"note": "As cmdk value and onValueChange."
+		},
+		{
+			"id": "filter",
+			"kind": "api",
+			"lib": "both",
+			"from": "filter: (value, search) => boolean, on the untrimmed search",
+			"to": "filter: (value, search, keywords) => boolean or false (off); score: (value, search, keywords) => number ranks; normalizeQuery (default trim) runs before matching",
+			"by": "notice",
+			"note": "A 1.x filter function still fits. A search with leading or trailing spaces now matches like the trimmed one; pass normalizeQuery to keep the raw search."
+		},
+		{
+			"id": "search-model",
+			"kind": "api",
+			"lib": "both",
+			"from": "search is a model() (two-way [(search)]); searchChange from the model",
+			"to": "search input with searchChange and searchChangeDetails ({ value, reason }) outputs; [(search)] still binds",
+			"by": "nothing",
+			"note": "Inputs and outputs keep the two-way binding without a model signal."
+		},
+		{
+			"id": "dialog-open",
+			"kind": "api",
+			"lib": "helm",
+			"from": "hlm-command-dialog [state]=\"'open' | 'closed'\" and (stateChange)",
+			"to": "hlm-command-dialog [open] (boolean), defaultOpen and (openChange), on dialog-next",
+			"by": "script",
+			"step": "Bind [open]=\"state === 'open'\" and (openChange) in place of [state] and (stateChange).",
+			"note": "The dialog is the dialog-next dialog, as shadcn CommandDialog is a dialog."
+		},
+		{
+			"id": "dialog-closed",
+			"kind": "api",
+			"lib": "helm",
+			"from": "hlm-command-dialog (closed) after the exit animation",
+			"to": "(openChangeComplete) emits false after the exit animation",
+			"by": "script",
+			"step": "Replace (closed)=\"x()\" with (openChangeComplete)=\"!$event && x()\".",
+			"note": "The dialog-next completion output, which fires once the exit animation ends."
+		},
+		{
+			"id": "dialog-content-class",
+			"kind": "api",
+			"lib": "helm",
+			"from": "dialogContentClass input",
+			"to": null,
+			"by": "agent",
+			"step": "Style the dialog through a class on hlm-command inside it, or edit the copied hlm-command-dialog file.",
+			"note": "shadcn CommandDialog takes no content class either; its classes live in the copied file."
+		}
+	]
+}
