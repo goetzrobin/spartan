@@ -119,7 +119,7 @@ The provider tracks every open drawer so that `Drawer.Indent` and `Drawer.Indent
 
 ## DrawerPopup.test.tsx
 
-1. `drw-54` **warns in development when not rendered within a viewport** (browser; missing feature)
+1. `drw-54` **warns in development when not rendered within a viewport** (browser)
 2. `drw-55` **defaults initial focus to the popup element** (browser; missing feature)
    The drawer focuses its popup, not the first tabbable element as the dialog does.
 3. `drw-56` **leaves focus on the trigger when initial focus is disabled** (browser; same as dialog dlg-170)
