@@ -677,9 +677,9 @@ New in v1.10.0 (Base UI pull 6352, abb553d): a toast pressed with the pointer re
 3. `ngtoast-89` **should pause and resume timer** (model)
    Ported to the toast timer of the model (`brn-toast-timer-rules.spec.ts`); the sonner inventory had marked it not applicable.
 4. `ngtoast-90` **should stop and reset timer** (model)
-   Candidate for react-only or not applicable, for the owner to decide. The sonner inventory had: not applicable. As `ngtoast-87`.
+   Ported to the toast timer of the model (`brn-toast-timer-rules.spec.ts`): stop is a pause, the reset an update of the timeout; the sonner inventory had marked it not applicable.
 5. `ngtoast-91` **should not start if already running** (model)
-   Candidate for react-only or not applicable, for the owner to decide. The sonner inventory had: not applicable. As `ngtoast-87`.
+   Ported to the toast timer of the model (`brn-toast-timer-rules.spec.ts`): start is the pointer leaving a viewport it was not in; the sonner inventory had marked it not applicable.
 6. `ngtoast-92` **should not pause if not running** (model)
    Candidate for react-only or not applicable, for the owner to decide. The sonner inventory had: not applicable. As `ngtoast-87`.
 7. `ngtoast-93` **should handle multiple pause/resume cycles** (model)
@@ -693,7 +693,7 @@ New in v1.10.0 (Base UI pull 6352, abb553d): a toast pressed with the pointer re
 11. `ngtoast-97` **should remain inert across pause/start cycles when persistent** (model)
     Ported to the toast timer of the model (`brn-toast-timer-rules.spec.ts`); the sonner inventory had marked it not applicable.
 12. `ngtoast-98` **should not call callback after stop when persistent** (model)
-    Candidate for react-only or not applicable, for the owner to decide. The sonner inventory had: not applicable. As `ngtoast-87`.
+    Ported to the toast timer of the model (`brn-toast-timer-rules.spec.ts`); the sonner inventory had marked it not applicable.
 13. `ngtoast-99` **should run the new duration in full after reset** (model)
     Ported to the toast timer of the model (`brn-toast-timer-rules.spec.ts`); the sonner inventory had marked it not applicable.
 14. `ngtoast-100` **should become inert after a reset to persistent, and run again after a reset back** (model)
