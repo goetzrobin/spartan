@@ -279,7 +279,7 @@ export const CLOSED_ROWS: Record<
 			'closed "" value=[Banana Cherry] [a b c d] pending=clear-press | - | input "" clear-press, propose [] clear-press, focus input',
 		'clear-pressed/disabled': 'same | - | -',
 		'chip-remove-pressed':
-			'closed "" value=[Banana Cherry] [a b c d] pending=chip-remove-press | - | propose [Cherry] chip-remove-press, focus input',
+			'closed "" value=[Banana Cherry] [a b c d] pending=chip-remove-press | stopped | propose [Cherry] chip-remove-press, focus input',
 		'chip-remove-pressed/missing': 'same | - | -',
 		'chip-remove-pressed/read-only': 'same | - | -',
 		'popup-opened': 'open "" value=[Banana Cherry] [a b*@1/none c d] pointer | - | report b@1 none, scroll b',

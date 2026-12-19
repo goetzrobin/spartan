@@ -4,6 +4,7 @@ import { brnComboboxHighlightCommands } from './brn-combobox-highlight';
 import { brnComboboxHighlightOf } from './brn-combobox-list';
 import {
 	BRN_COMBOBOX_CONSUMED,
+	BRN_COMBOBOX_STOPPED,
 	type BrnComboboxCommand,
 	type BrnComboboxContext,
 	type BrnComboboxLive,
@@ -59,9 +60,10 @@ export function brnComboboxChipRemovePressed<Key, Value, Cause>(
 		brnComboboxHighlightOf(cleared),
 		modality,
 	);
-	return brnComboboxProposed(cleared, { kind: 'multiple', values }, 'chip-remove-press', cause, highlight, [
+	const proposed = brnComboboxProposed(cleared, { kind: 'multiple', values }, 'chip-remove-press', cause, highlight, [
 		{ type: 'focus-input' },
 	]);
+	return { ...proposed, result: BRN_COMBOBOX_STOPPED };
 }
 
 export function brnComboboxBackspaced<Key, Value, Cause>(

@@ -224,7 +224,7 @@ export const OPEN_ROWS: Record<
 			'open "" value=[Banana Cherry] [a b*@1/none c d] pending=clear-press pointer | - | report none@-1 pointer, input "" clear-press, propose [] clear-press, focus input, report b@1 none, scroll b',
 		'clear-pressed/disabled': 'same | - | -',
 		'chip-remove-pressed':
-			'open "" value=[Banana Cherry] [a b c d] pending=chip-remove-press pointer | - | report none@-1 pointer, propose [Cherry] chip-remove-press, focus input',
+			'open "" value=[Banana Cherry] [a b c d] pending=chip-remove-press pointer | stopped | report none@-1 pointer, propose [Cherry] chip-remove-press, focus input',
 		'chip-remove-pressed/missing': 'same | - | -',
 		'chip-remove-pressed/read-only': 'same | - | -',
 		'popup-opened': 'same | - | -',
@@ -305,7 +305,7 @@ export const OPEN_ROWS: Record<
 			'open "" value=[Banana Cherry] [a b*@1/none c d] pending=clear-press pointer | - | input "" clear-press, propose [] clear-press, focus input, report b@1 none, scroll b',
 		'clear-pressed/disabled': 'same | - | -',
 		'chip-remove-pressed':
-			'open "a" value=[Banana Cherry] [a b d] pending=chip-remove-press query-changed pointer | - | propose [Cherry] chip-remove-press, focus input',
+			'open "a" value=[Banana Cherry] [a b d] pending=chip-remove-press query-changed pointer | stopped | propose [Cherry] chip-remove-press, focus input',
 		'chip-remove-pressed/missing': 'same | - | -',
 		'chip-remove-pressed/read-only': 'same | - | -',
 		'popup-opened': 'same | - | -',

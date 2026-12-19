@@ -215,6 +215,7 @@ export const BRN_COMBOBOX_PASSED: BrnComboboxResult = {
 };
 export const BRN_COMBOBOX_HANDLED: BrnComboboxResult = { ...BRN_COMBOBOX_PASSED, preventDefault: true };
 export const BRN_COMBOBOX_CONSUMED: BrnComboboxResult = { ...BRN_COMBOBOX_HANDLED, stopPropagation: true };
+export const BRN_COMBOBOX_STOPPED: BrnComboboxResult = { ...BRN_COMBOBOX_PASSED, stopPropagation: true };
 
 export function brnComboboxRequesting<Key, Value, Cause>(
 	step: BrnComboboxStep<Key, Value, Cause>,
