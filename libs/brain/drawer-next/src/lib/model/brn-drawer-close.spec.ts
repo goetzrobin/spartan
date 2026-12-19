@@ -52,6 +52,7 @@ describe('BrnDrawer close', () => {
 		const step = nextBrnDrawerState(after([]), { type: 'closed', reason: 'close-press' }, context);
 		expect(step.commands).toEqual([
 			{ type: 'emit-snap-point-change', change: { kind: 'drawer-closed', value: 0.5, reason: 'close-press' } },
+			{ type: 'unlisten-touch-moves' },
 		]);
 	});
 
@@ -79,6 +80,7 @@ describe('BrnDrawer close', () => {
 		expect(step.commands).toEqual([
 			{ type: 'cancel-open-input-frame' },
 			{ type: 'emit-snap-point-change', change: { kind: 'swipe-closed', value: 0.5 } },
+			{ type: 'unlisten-touch-moves' },
 		]);
 	});
 

@@ -29,6 +29,14 @@ export function unchanged(state: BrnDrawerState): BrnDrawerStep {
 	return { state, commands: [] };
 }
 
+export function touchListened(step: BrnDrawerStep): BrnDrawerStep {
+	return { state: step.state, commands: [...step.commands, { type: 'listen-touch-moves' }] };
+}
+
+export function touchUnlistened(step: BrnDrawerStep): BrnDrawerStep {
+	return { state: step.state, commands: [...step.commands, { type: 'unlisten-touch-moves' }] };
+}
+
 export function shared(live: BrnDrawerLive): BrnDrawerShared {
 	return { popup: live.popup, layout: live.layout, height: live.height, snap: live.snap };
 }

@@ -1,12 +1,11 @@
 import { brnProgram } from '@spartan-ng/brain/core';
 import {
 	brnDrawerSelectsText,
-	brnDrawerTouchPoint,
 	brnDrawerTouchSample,
 	brnDrawerTouchScroller,
 	brnDrawerTouchSource,
 } from './brn-drawer-dom';
-import type { BrnDrawerPointerSample, BrnDrawerSwipeSource } from './model/brn-drawer-model';
+import type { BrnDrawerEvent } from './model/brn-drawer-model';
 import {
 	type BrnDrawerTouchCommand,
 	type BrnDrawerTouchContext,
@@ -21,7 +20,7 @@ export interface BrnDrawerTouchHost {
 	readonly view: Window | null;
 	context(): BrnDrawerTouchContext;
 	popup(): HTMLElement | null;
-	drive(source: BrnDrawerSwipeSource, pointer: BrnDrawerPointerSample): void;
+	send(event: BrnDrawerEvent): void;
 }
 
 const NOT_STEPPED: BrnDrawerTouchResult = { kind: 'none' };
@@ -50,29 +49,22 @@ export class BrnDrawerTouchArbiter {
 		const popup = this._host.popup();
 		const result = this.send({
 			type: 'touch-moved',
-			point: brnDrawerTouchPoint(touch),
+			source: brnDrawerTouchSource(touch),
+			sample: brnDrawerTouchSample(touch, event),
 			fingers: event.touches.length,
 			cancelable: event.cancelable,
 			selectsText: popup !== null && brnDrawerSelectsText(popup),
 			scroller: brnDrawerTouchScroller(event.target, this._host.context().swipeDirection),
 		});
 		switch (result.kind) {
-			case 'block': {
-				if (result.prevent) event.preventDefault();
-				event.stopPropagation();
-				return;
-			}
+			case 'block':
 			case 'drive': {
 				if (result.prevent) event.preventDefault();
 				event.stopPropagation();
-				this._host.drive(brnDrawerTouchSource(touch), brnDrawerTouchSample(touch, event));
 				return;
 			}
 			case 'none':
-			case 'leave':
-			case 'press':
-			case 'release':
-			case 'cancel': {
+			case 'leave': {
 				return;
 			}
 		}
@@ -83,14 +75,34 @@ export class BrnDrawerTouchArbiter {
 		return outcome.kind === 'stepped' ? outcome.result : NOT_STEPPED;
 	}
 
+	public listen(): void {
+		this._host.view?.addEventListener('touchmove', this._moved, LISTENER);
+	}
+
+	public unlisten(): void {
+		this._host.view?.removeEventListener('touchmove', this._moved, LISTENER);
+	}
+
 	private _run(command: BrnDrawerTouchCommand): void {
 		switch (command.type) {
-			case 'listen-touch-moves': {
-				this._host.view?.addEventListener('touchmove', this._moved, LISTENER);
+			case 'press-swipe': {
+				this._host.send({ type: 'swipe-pressed', source: command.source, pointer: command.pointer });
 				return;
 			}
-			case 'unlisten-touch-moves': {
-				this._host.view?.removeEventListener('touchmove', this._moved, LISTENER);
+			case 'drive-swipe': {
+				this._host.send({ type: 'swipe-moved', source: command.source, pointer: command.pointer });
+				return;
+			}
+			case 'release-swipe': {
+				this._host.send({ type: 'swipe-released', source: command.source, pointer: command.pointer });
+				return;
+			}
+			case 'leave-swipe-unclaimed': {
+				this._host.send({ type: 'swipe-unclaimed', source: command.source, reason: command.reason });
+				return;
+			}
+			case 'cancel-swipe': {
+				this._host.send({ type: 'swipe-cancelled', source: command.source });
 				return;
 			}
 		}

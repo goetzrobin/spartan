@@ -1,5 +1,4 @@
 import { type BrnOrientation, brnMs, brnPx } from '@spartan-ng/brain/core';
-import type { BrnDrawerPoint } from './model/brn-drawer-gesture';
 import type {
 	BrnDrawerLayout,
 	BrnDrawerPointerSample,
@@ -37,10 +36,6 @@ export function brnDrawerTouchSample(touch: Touch, event: TouchEvent): BrnDrawer
 		clientY: brnPx(touch.clientY),
 		time: brnMs(event.timeStamp),
 	};
-}
-
-export function brnDrawerTouchPoint(touch: Touch): BrnDrawerPoint {
-	return { x: brnPx(touch.clientX), y: brnPx(touch.clientY) };
 }
 
 export function brnDrawerAxisOf(direction: BrnDrawerSwipeDirection): BrnOrientation {
