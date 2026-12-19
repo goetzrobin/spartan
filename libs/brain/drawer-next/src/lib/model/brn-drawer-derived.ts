@@ -70,6 +70,47 @@ export function brnDrawerSwipeMovement(state: BrnDrawerState, context: BrnDrawer
 	return { x: state.offset.x, y: brnPx(sign * movement) };
 }
 
+export interface BrnDrawerSnapPointRange {
+	readonly minOffset: BrnPx;
+	readonly range: BrnPx;
+}
+
+function clampUnit(value: number): number {
+	return Math.min(Math.max(value, 0), 1);
+}
+
+export function brnDrawerSnapPointRange(
+	live: BrnDrawerLive,
+	context: BrnDrawerContext,
+): BrnDrawerSnapPointRange | null {
+	const vertical = context.swipeDirection === 'down' || context.swipeDirection === 'up';
+	const offsets = (brnDrawerResolvedSnapPoints(live.layout, context) ?? []).map((point) => point.offset);
+	const [minOffset, nextOffset] = offsets.sort((a, b) => a - b);
+	if (!vertical || context.snapPoints.length < 2 || minOffset === undefined || nextOffset === undefined) {
+		return null;
+	}
+	return { minOffset, range: brnPx(nextOffset - minOffset) };
+}
+
+export function brnDrawerRestingProgress(state: BrnDrawerState, context: BrnDrawerContext): number {
+	if (state.kind !== 'resting' && state.kind !== 'pressed') {
+		return 0;
+	}
+	const range = brnDrawerSnapPointRange(state, context);
+	const active = brnDrawerActiveResolved(state, context);
+	return range === null || active === null ? 0 : clampUnit((active.offset - range.minOffset) / range.range);
+}
+
+function snapPointSwipeProgress(live: BrnDrawerLive, context: BrnDrawerContext): number | null {
+	const range = brnDrawerSnapPointRange(live, context);
+	if (range === null || live.layout.popupHeight <= 0 || live.kind !== 'swiping') {
+		return null;
+	}
+	const base = brnDrawerActiveResolved(live, context)?.offset ?? range.minOffset;
+	const offset = Math.min(Math.max(base + live.offset.y, 0), live.layout.popupHeight);
+	return clampUnit((offset - range.minOffset) / range.range);
+}
+
 export function brnDrawerSwipeProgress(state: BrnDrawerState, context: BrnDrawerContext): number {
 	if (state.kind === 'destroyed') {
 		return 0;
@@ -78,10 +119,22 @@ export function brnDrawerSwipeProgress(state: BrnDrawerState, context: BrnDrawer
 	if (size <= 0 || !brnDrawerSwiping(state)) {
 		return 0;
 	}
+	const snapped = snapPointSwipeProgress(state, context);
+	if (snapped !== null) {
+		return snapped;
+	}
 	const movement = brnDrawerSwipeMovement(state, context);
 	const along = brnDrawerDisplacement(context.swipeDirection, movement.x, movement.y);
 	const base = brnDrawerActiveResolved(state, context)?.offset ?? 0;
 	return Math.min(Math.max((base + along) / size, 0), 1);
+}
+
+export function brnDrawerRelayedSwipeProgress(
+	state: BrnDrawerState,
+	context: BrnDrawerContext,
+	nested: number,
+): number {
+	return brnDrawerSwiping(state) ? brnDrawerSwipeProgress(state, context) : nested;
 }
 
 export function brnDrawerSwipeDismissed(state: BrnDrawerState): boolean {

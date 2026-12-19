@@ -127,3 +127,10 @@ export function brnDrawerNestedSwiping<Child>(
 ): boolean {
 	return brnDrawerNestedOpen(state).some((child) => swipingOf(child) || nestedSwipingOf(child));
 }
+
+export function brnDrawerNestedSwipeProgress<Child>(
+	state: BrnDrawerNestingState<Child>,
+	relayedOf: (child: Child) => number,
+): number {
+	return brnDrawerNestedOpen(state).reduce((progress, child) => Math.max(progress, relayedOf(child)), 0);
+}
