@@ -2260,26 +2260,26 @@ Maps onto components: keyboard navigation of the grid in BrnCalendarCellButton.
 ### when text direction is %s › when clicking the previous month button
 
 509. `rdp-509` **should display the previous month** (browser; covered)
-     apps/ui-e2e/src/calendar/calendar.spec.ts: "should navigate to the previous month [ngdp-4, ngdp-20, ngdp-21, ngdp-39]".
+     hlm-calendar-keyboard.react-day-picker.spec.ts: "should display the previous month".
 
 ### when text direction is %s › when clicking the next month button
 
 510. `rdp-510` **should display the next month** (browser; covered)
-     apps/ui-e2e/src/calendar/calendar.spec.ts: "should navigate to the next month [ngdp-3, ngdp-9, ngdp-10, ngdp-38]".
+     hlm-calendar-keyboard.react-day-picker.spec.ts: "should display the next month".
 
 ### when text direction is %s › when the first day is focused
 
-511. `rdp-511` **the day button should be focused** (browser; gap)
-     Reading: day buttons are focusable buttons. No test asserts focus after focusing a day.
+511. `rdp-511` **the day button should be focused** (browser; covered)
+     hlm-calendar-keyboard.react-day-picker.spec.ts: "the day button should be focused".
 
 ### when text direction is %s › when the first day is focused › when the Arrow Left is pressed
 
-512. `rdp-512` **should focus the next day** (browser; gap)
-     Reading: focusPrevious adds one day in RTL. Only ArrowRight in RTL is tested.
+512. `rdp-512` **should focus the next day** (browser; covered)
+     hlm-calendar-keyboard.react-day-picker.spec.ts: "should focus the next day".
 513. `rdp-513` **should display the previous month** (browser; covered)
-     apps/ui-e2e/src/calendar/calendar.manual.spec.ts: "should allow keyboard navigation on arrow left [ngdp-48, ngdp-56]". From the 1st, focus lands on 31 of the previous month, not an outside day.
+     hlm-calendar-keyboard.react-day-picker.spec.ts: "should display the previous month".
 514. `rdp-514` **should focus the previous day** (browser; covered)
-     apps/ui-e2e/src/calendar/calendar.manual.spec.ts: "should allow keyboard navigation on arrow left [ngdp-48, ngdp-56]".
+     hlm-calendar-keyboard.react-day-picker.spec.ts: "should focus the previous day".
 
 ### when text direction is %s › when the first day is focused › when the Shift + Arrow Left is pressed
 
@@ -2294,12 +2294,12 @@ Maps onto components: keyboard navigation of the grid in BrnCalendarCellButton.
 
 ### when text direction is %s › when the first day is focused › when the Arrow Right is pressed
 
-519. `rdp-519` **should display the previous month** (browser; gap)
-     Reading: ArrowRight in RTL subtracts a day and crosses months. The RTL test stays inside the month.
+519. `rdp-519` **should display the previous month** (browser; covered)
+     hlm-calendar-keyboard.react-day-picker.spec.ts: "should display the previous month".
 520. `rdp-520` **should focus the previous day** (browser; covered)
-     libs/brain/calendar/src/lib/brn-calendar-cell-button.spec.ts: "uses the previous enabled date for ArrowRight in RTL [ngdp-57]".
+     hlm-calendar-keyboard.react-day-picker.spec.ts: "should focus the previous day".
 521. `rdp-521` **should focus the next day** (browser; covered)
-     apps/ui-e2e/src/calendar/calendar.manual.spec.ts: "should allow keyboard navigation on arrow right [ngdp-47]".
+     hlm-calendar-keyboard.react-day-picker.spec.ts: "should focus the next day".
 
 ### when text direction is %s › when the first day is focused › when the Shift + Arrow Right is pressed
 
@@ -2315,9 +2315,9 @@ Maps onto components: keyboard navigation of the grid in BrnCalendarCellButton.
 ### when text direction is %s › when the first day is focused › when the Arrow Up is pressed
 
 526. `rdp-526` **should display the previous month** (browser; covered)
-     apps/ui-e2e/src/calendar/calendar.manual.spec.ts: "should allow keyboard navigation on arrow up [ngdp-51]". From the 1st to the 25th of the previous month.
+     hlm-calendar-keyboard.react-day-picker.spec.ts: "should display the previous month".
 527. `rdp-527` **should focus the day in the previous week** (browser; covered)
-     apps/ui-e2e/src/calendar/calendar.manual.spec.ts: "should allow keyboard navigation on arrow up [ngdp-51]".
+     hlm-calendar-keyboard.react-day-picker.spec.ts: "should focus the day in the previous week".
 
 ### when text direction is %s › when the first day is focused › when the Shift + Arrow Up is pressed
 
@@ -2329,9 +2329,9 @@ Maps onto components: keyboard navigation of the grid in BrnCalendarCellButton.
 ### when text direction is %s › when the first day is focused › when the Arrow Down is pressed
 
 530. `rdp-530` **should display the same month** (browser; covered)
-     apps/ui-e2e/src/calendar/calendar.manual.spec.ts: "should allow keyboard navigation on arrow down [ngdp-50]".
+     hlm-calendar-keyboard.react-day-picker.spec.ts: "should display the same month".
 531. `rdp-531` **should focus the day in the next week** (browser; covered)
-     apps/ui-e2e/src/calendar/calendar.manual.spec.ts: "should allow keyboard navigation on arrow down [ngdp-50]".
+     hlm-calendar-keyboard.react-day-picker.spec.ts: "should focus the day in the next week".
 
 ### when text direction is %s › when the first day is focused › when the Shift + Arrow Down is pressed
 
@@ -2343,30 +2343,30 @@ Maps onto components: keyboard navigation of the grid in BrnCalendarCellButton.
 ### when text direction is %s › when the first day is focused › when Page Up is pressed
 
 534. `rdp-534` **should display the previous month** (browser; covered)
-     libs/brain/calendar/src/lib/brn-calendar-cell-button.spec.ts: "skips a disabled same-numbered day on PageUp [ngdp-54, ng-dp-23]". Focus lands in the previous month.
-535. `rdp-535` **should focus the day in the previous month** (browser; gap)
-     Reading: PageUp focuses the same day number in the previous month. The only test has that day disabled, so the plain case is unproven.
+     hlm-calendar-keyboard.react-day-picker.spec.ts: "should display the previous month".
+535. `rdp-535` **should focus the day in the previous month** (browser; covered)
+     hlm-calendar-keyboard.react-day-picker.spec.ts: "should focus the day in the previous month".
 
 ### when text direction is %s › when the first day is focused › when Page Down is pressed
 
-536. `rdp-536` **should display the next month** (browser; gap)
-     Reading: PageDown focuses the same day number in the next month. No test.
-537. `rdp-537` **should focus the day in the next month** (browser; gap)
-     Reading: as rdp-536. No test.
+536. `rdp-536` **should display the next month** (browser; covered)
+     hlm-calendar-keyboard.react-day-picker.spec.ts: "should display the next month".
+537. `rdp-537` **should focus the day in the next month** (browser; covered)
+     hlm-calendar-keyboard.react-day-picker.spec.ts: "should focus the day in the next month".
 
 ### when text direction is %s › when the first day is focused › when Shift + Page Up is pressed
 
-538. `rdp-538` **should display the previous year** (browser; missing feature)
-     No Shift+Arrow or Shift+PageUp/PageDown shortcuts; the cell button binds plain keys only.
-539. `rdp-539` **should focus the day in the previous year** (browser; missing feature)
-     No Shift+Arrow or Shift+PageUp/PageDown shortcuts; the cell button binds plain keys only.
+538. `rdp-538` **should display the previous year** (browser; covered)
+     hlm-calendar-keyboard.react-day-picker.spec.ts: "should display the previous year". Shift with PageUp or PageDown moves a year.
+539. `rdp-539` **should focus the day in the previous year** (browser; covered)
+     hlm-calendar-keyboard.react-day-picker.spec.ts: "should focus the day in the previous year". Shift with PageUp or PageDown moves a year.
 
 ### when text direction is %s › when the first day is focused › when Shift + Page Down is pressed
 
-540. `rdp-540` **should display the next year** (browser; missing feature)
-     No Shift+Arrow or Shift+PageUp/PageDown shortcuts; the cell button binds plain keys only.
-541. `rdp-541` **should focus the day in the next yeaer** (browser; missing feature)
-     No Shift+Arrow or Shift+PageUp/PageDown shortcuts; the cell button binds plain keys only.
+540. `rdp-540` **should display the next year** (browser; covered)
+     hlm-calendar-keyboard.react-day-picker.spec.ts: "should display the next year". Shift with PageUp or PageDown moves a year.
+541. `rdp-541` **should focus the day in the next yeaer** (browser; covered)
+     hlm-calendar-keyboard.react-day-picker.spec.ts: "should focus the day in the next yeaer". Shift with PageUp or PageDown moves a year.
 
 ### when text direction is %s › when the first day is focused › when Home is pressed
 
@@ -2380,37 +2380,37 @@ Maps onto components: keyboard navigation of the grid in BrnCalendarCellButton.
 
 ### when text direction is %s › when the last day is focused › when the Arrow Right is pressed
 
-544. `rdp-544` **should focus the previous day** (browser; gap)
-     Reading: ArrowRight in RTL from the last day goes to the previous day. No test.
+544. `rdp-544` **should focus the previous day** (browser; covered)
+     hlm-calendar-keyboard.react-day-picker.spec.ts: "should focus the previous day".
 545. `rdp-545` **should display the next month** (browser; covered)
-     libs/brain/calendar/src/lib/brn-calendar-cell-button.spec.ts: "moves actual keyboard focus across a month boundary [ngdp-56]". ArrowRight on Sep 30 focuses Oct 1 in the October grid.
+     hlm-calendar-keyboard.react-day-picker.spec.ts: "should display the next month".
 546. `rdp-546` **should focus the next day** (browser; covered)
-     libs/brain/calendar/src/lib/brn-calendar-cell-button.spec.ts: "moves actual keyboard focus across a month boundary [ngdp-56]".
+     hlm-calendar-keyboard.react-day-picker.spec.ts: "should focus the next day".
 
 ### when text direction is %s › when the last day is focused › when the Arrow Left is pressed
 
-547. `rdp-547` **should display the next month** (browser; gap)
-     Reading: ArrowLeft in RTL from the last day crosses into the next month. No test.
-548. `rdp-548` **should focus the next day** (browser; gap)
-     Reading: as rdp-547. No test.
-549. `rdp-549` **should display the same month** (browser; gap)
-     Reading: ArrowLeft inside the month stays in the month. Only ArrowLeft from the 1st is tested.
-550. `rdp-550` **should focus the previous day** (browser; gap)
-     Reading: as rdp-549. No test.
+547. `rdp-547` **should display the next month** (browser; covered)
+     hlm-calendar-keyboard.react-day-picker.spec.ts: "should display the next month".
+548. `rdp-548` **should focus the next day** (browser; covered)
+     hlm-calendar-keyboard.react-day-picker.spec.ts: "should focus the next day".
+549. `rdp-549` **should display the same month** (browser; covered)
+     hlm-calendar-keyboard.react-day-picker.spec.ts: "should display the same month".
+550. `rdp-550` **should focus the previous day** (browser; covered)
+     hlm-calendar-keyboard.react-day-picker.spec.ts: "should focus the previous day".
 
 ### when text direction is %s › when the last day is focused › when the Arrow Up is pressed
 
-551. `rdp-551` **should display the same month** (browser; gap)
-     Reading: ArrowUp from the last day stays in the month. Only ArrowUp from the 1st is tested.
-552. `rdp-552` **should focus the day in the previous week** (browser; gap)
-     Reading: as rdp-551. No test.
+551. `rdp-551` **should display the same month** (browser; covered)
+     hlm-calendar-keyboard.react-day-picker.spec.ts: "should display the same month".
+552. `rdp-552` **should focus the day in the previous week** (browser; covered)
+     hlm-calendar-keyboard.react-day-picker.spec.ts: "should focus the day in the previous week".
 
 ### when text direction is %s › when the last day is focused › when the Arrow Down is pressed
 
-553. `rdp-553` **should display the next month** (browser; gap)
-     Reading: ArrowDown from the last day crosses into the next month. Only ArrowDown from the 1st is tested.
-554. `rdp-554` **should focus the day in the next week** (browser; gap)
-     Reading: as rdp-553. No test.
+553. `rdp-553` **should display the next month** (browser; covered)
+     hlm-calendar-keyboard.react-day-picker.spec.ts: "should display the next month".
+554. `rdp-554` **should focus the day in the next week** (browser; covered)
+     hlm-calendar-keyboard.react-day-picker.spec.ts: "should focus the day in the next week".
 
 ### when week is set to start on a Monday › when Home is pressed
 
