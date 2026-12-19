@@ -143,6 +143,20 @@ describe('<Select.List />', () => {
 		});
 	});
 
+	it('measures a list added while the popup is open once its items have rendered', async () => {
+		const fixture = await render((host) => host.withList.set(false));
+		await open(fixture);
+
+		fixture.componentInstance.withList.set(true);
+
+		await until(fixture, () => {
+			const list = get('list');
+			expect(list.scrollHeight).toBeGreaterThan(list.clientHeight);
+			expect(get('down').getAttribute('data-visible')).toBe('');
+			expect(get('up').hasAttribute('data-visible')).toBe(false);
+		});
+	});
+
 	it('scrolls the list and not the popup from an arrow, and keeps both arrows at the edges of the popup', async () => {
 		const fixture = await render();
 		await open(fixture);

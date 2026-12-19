@@ -2,6 +2,7 @@ import {
 	DestroyRef,
 	Injectable,
 	InjectionToken,
+	Injector,
 	NgZone,
 	type Provider,
 	computed,
@@ -100,6 +101,8 @@ export class BrnSelectStore implements BrnFormControlGovernor<unknown> {
 				brnSelectTimeEnded(ended, this._target);
 			},
 		}),
+		injector: inject(Injector),
+		destroyRef: this._destroyRef,
 		scroller: () => brnSelectScroller(this.popover.parts.content(), brnSelectListRefOf(untracked(this._list))),
 		popup: () => this.popover.parts.content(),
 		trigger: () => this.popover.parts.triggerElements()[0] ?? null,

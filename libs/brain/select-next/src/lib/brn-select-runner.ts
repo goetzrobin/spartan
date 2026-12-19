@@ -1,3 +1,4 @@
+import { type DestroyRef, type Injector, afterNextRender } from '@angular/core';
 import type { BrnHighlightReason, BrnMs, BrnTimeEnded, BrnTimeExecutor } from '@spartan-ng/brain/core';
 import { brnPx } from '@spartan-ng/brain/core';
 import type { BrnSelectListRef } from './model/brn-select-list-part';
@@ -29,6 +30,8 @@ export type BrnSelectProgramCommand = BrnSelectCommand<Item, unknown, Event>;
 
 export interface BrnSelectRunTarget {
 	readonly time: BrnTimeExecutor<BrnSelectTimeCommand>;
+	readonly injector: Injector;
+	readonly destroyRef: DestroyRef;
 	scroller(): HTMLElement | null;
 	popup(): HTMLElement | null;
 	trigger(): HTMLElement | null;
@@ -108,7 +111,15 @@ export function brnRunSelectCommand(command: BrnSelectProgramCommand, target: Br
 			return;
 		}
 		case 'measure-list': {
-			target.measure();
+			if (target.destroyRef.destroyed) return;
+			afterNextRender(
+				{
+					read: () => {
+						target.measure();
+					},
+				},
+				{ injector: target.injector },
+			);
 			return;
 		}
 		case 'scroll-list': {
