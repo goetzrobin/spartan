@@ -2,8 +2,8 @@
 
 Sources, each test listed once:
 
-- Base UI `packages/react/src/checkbox`, commit c89b313. Ids `cb-<n>`.
-- Base UI `packages/react/src/checkbox-group`, commit c89b313. Ids `cbg-<n>`. Spartan has no checkbox group, so these traces are a missing feature or React-only.
+- Base UI `packages/react/src/checkbox`, commit 37df60d (v1.10.0). Ids `cb-<n>`.
+- Base UI `packages/react/src/checkbox-group`, commit 37df60d (v1.10.0). Ids `cbg-<n>`. Spartan has no checkbox group, so these traces are a missing feature or React-only.
 - ng-primitives `packages/ng-primitives/checkbox`, commit 9c4c57d. Ids `ngcb-<n>`. ng-primitives has no checkbox group.
 - Our own Angular traces: ids `ng-cb-<n>`.
 - 1.x tests of the checkbox, commit 1018df53. Ids `old-cb-<n>`, in the last part.
@@ -220,6 +220,15 @@ A family (`it.each`) is one line.
 9. `cb-92` **can render a native button** (browser; covered)
    e2e, default: "click interactions should render as unchecked, become checked on label click, become unchecked on checkbox click". It checks `type="button"`.
 
+### prop: indeterminate › grouped parent
+
+1. `cb-109` **returns to the mixed value once no longer forced after a full cycle** (browser; missing feature)
+   We have no checkbox group and no parent checkbox.
+2. `cb-110` **checks every child while forced indeterminate after a full cycle** (browser; missing feature)
+   We have no checkbox group and no parent checkbox.
+3. `cb-111` **keeps the cycle when forced indeterminate while already mixed** (browser; missing feature)
+   We have no checkbox group and no parent checkbox.
+
 ## CheckboxRoot.react17.test.tsx
 
 1. `cb-93` **drops an explicit id when the prop is removed (nativeButton=%s), React 17** (react-only: React 17 id fallback)
@@ -356,6 +365,11 @@ Spartan has no checkbox group and no parent checkbox.
 22. `cbg-69` **excludes parent checkboxes from form submission** (browser; missing feature)
 23. `cbg-70` **appends the id attribute of the error to aria-describedby of individual checkboxes** (browser; missing feature)
 
+### Field
+
+1. `cbg-91` **[data-dirty] is removed when the parent checkbox returns to the initial value** (browser; missing feature)
+   We have no checkbox group and no parent checkbox.
+
 ## useCheckboxGroupParent.test.tsx
 
 The parent checkbox. Our `indeterminate` model lets a consumer build one by hand; there is no group that does it.
@@ -377,9 +391,66 @@ The parent checkbox. Our `indeterminate` model lets a consumer build one by hand
 15. `cbg-85` **lets a parent checkbox cancel a parent-enabled group change** (browser; missing feature)
 16. `cbg-86` **lets a child checkbox cancel a parent-enabled group change** (browser; missing feature)
 17. `cbg-87` **does not advance the parent toggle cycle when the group cancels a parent change** (browser; missing feature)
-18. `cbg-88` **does not pollute the parent snapshot when the group cancels a child change** (browser; missing feature)
+18. `cbg-88` **does not remember a child change the group cancels** (browser; missing feature)
+    Title changed upstream in v1.10.0 (d6abbb8).
 19. `cbg-89` **handles unchecked disabled checkboxes** (browser; missing feature)
 20. `cbg-90` **handles checked disabled checkboxes** (browser; missing feature)
+21. `cbg-92` **returns to the mixed value in its original order** (browser; missing feature)
+    We have no checkbox group and no parent checkbox.
+22. `cbg-93` **keeps it checked when it was disabled after checking all** (browser; missing feature)
+    We have no checkbox group and no parent checkbox.
+23. `cbg-94` **keeps it unchecked when it was disabled after unchecking all** (browser; missing feature)
+    We have no checkbox group and no parent checkbox.
+24. `cbg-95` **returns to the mixed value around it** (browser; missing feature)
+    We have no checkbox group and no parent checkbox.
+25. `cbg-96` **checks every child once a child is enabled after checking all from an empty group** (browser; missing feature)
+    We have no checkbox group and no parent checkbox.
+26. `cbg-97` **checks every remaining child after unchecking all and the list shrinks** (browser; missing feature)
+    We have no checkbox group and no parent checkbox.
+27. `cbg-98` **checks every child after unchecking all and the list grows** (browser; missing feature)
+    We have no checkbox group and no parent checkbox.
+28. `cbg-99` **unchecks every child once a disabled checked child is enabled after checking all** (browser; missing feature)
+    We have no checkbox group and no parent checkbox.
+29. `cbg-100` **cycles an uncontrolled group through all, none and the mixed value** (browser; missing feature)
+    We have no checkbox group and no parent checkbox.
+30. `cbg-101` **checks every child after a child is checked and unchecked following a full cycle** (browser; missing feature)
+    We have no checkbox group and no parent checkbox.
+31. `cbg-102` **returns to the mixed value after a child change is canceled** (browser; missing feature)
+    We have no checkbox group and no parent checkbox.
+32. `cbg-103` **unchecks every child after all of them were checked from outside** (browser; missing feature)
+    We have no checkbox group and no parent checkbox.
+33. `cbg-104` **keeps the cycle when the same values are set from outside in another order** (browser; missing feature)
+    We have no checkbox group and no parent checkbox.
+34. `cbg-105` **returns to the second of two mixed values set from outside** (browser; missing feature)
+    We have no checkbox group and no parent checkbox.
+35. `cbg-106` **keeps a disabled child checked from outside while toggling the others** (browser; missing feature)
+    We have no checkbox group and no parent checkbox.
+36. `cbg-107` **checks every child once a child is enabled after checking all around a disabled checked one** (browser; missing feature)
+    We have no checkbox group and no parent checkbox.
+37. `cbg-108` **does not return to a mixed value that was cleared from outside** (browser; missing feature)
+    We have no checkbox group and no parent checkbox.
+38. `cbg-109` **treats an outside value after a canceled change as a new mixed value** (browser; missing feature)
+    We have no checkbox group and no parent checkbox.
+39. `cbg-110` **treats an outside value after an ignored change as a new mixed value** (browser; missing feature)
+    We have no checkbox group and no parent checkbox.
+40. `cbg-111` **keeps the mixed value when a forced indeterminate change is canceled** (browser; missing feature)
+    We have no checkbox group and no parent checkbox.
+41. `cbg-112` **keeps the cycle when a change is landed synchronously** (browser; missing feature)
+    We have no checkbox group and no parent checkbox.
+42. `cbg-113` **keeps the cycle when the handler filters the value** (browser; missing feature)
+    We have no checkbox group and no parent checkbox.
+43. `cbg-114` **keeps a child change that lands after the parent was clicked** (browser; missing feature)
+    We have no checkbox group and no parent checkbox.
+44. `cbg-115` **returns to a mixed value set from outside while changes are deferred** (browser; missing feature)
+    We have no checkbox group and no parent checkbox.
+45. `cbg-116` **keeps the cycle when a derived value rerenders before a deferred change lands** (browser; missing feature)
+    We have no checkbox group and no parent checkbox.
+46. `cbg-117` **$name** (browser; missing feature)
+    We have no checkbox group and no parent checkbox.
+47. `cbg-118` **returns to a mixed value set $name** (browser; missing feature)
+    We have no checkbox group and no parent checkbox.
+48. `cbg-119` **retries a parent change when $name group keeps the same selection in a new array** (browser; missing feature)
+    We have no checkbox group and no parent checkbox.
 
 # ng-primitives checkbox tests
 

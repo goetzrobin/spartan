@@ -5,8 +5,8 @@ The inventory of `checkbox-next`, the rewrite of the checkbox on the explicit-st
 `libs/brain/form-control-next`), with the checkbox group that Base UI has and 1.x did not. Sources, each test
 listed once:
 
-- Base UI `packages/react/src/checkbox`, commit c89b313. Ids `cb-<n>`.
-- Base UI `packages/react/src/checkbox-group`, commit c89b313. Ids `cbg-<n>`.
+- Base UI `packages/react/src/checkbox`, commit 37df60d (v1.10.0). Ids `cb-<n>`.
+- Base UI `packages/react/src/checkbox-group`, commit 37df60d (v1.10.0). Ids `cbg-<n>`.
 - ng-primitives `packages/ng-primitives/checkbox`, commit 9c4c57d. Ids `ngcb-<n>`. ng-primitives has no checkbox group.
 - Our own Angular traces: ids `ng-cb-<n>`.
 - 1.x tests of the checkbox, commit 1018df53. Ids `old-cb-<n>`, in the last part.
@@ -41,6 +41,7 @@ change; give such a checkbox a `value`.
 Each note holds the layer and one status:
 
 - **covered**: a test of the rewrite proves it and carries the id as a tag. The spec follows.
+- **gap**: we have the behaviour, or should, and no test proves it. The missing test follows.
 - **waits for a fix**: the upstream test is ported with its tag and fails until another library changes; the note
   names that library and what is missing. Not in the total until that fix lands with the test. No trace waits today:
   the Field and Form parts are `libs/brain/field-next` (`brnField`, `brnFieldItem`, `brnFieldLabel`,
@@ -290,6 +291,15 @@ The Field is `brnField` of `libs/brain/field-next`. Its `disabled` and `name` re
 9. `cb-92` **can render a native button** (browser; covered)
    base-ui form.
 
+### prop: indeterminate › grouped parent
+
+1. `cb-109` **returns to the mixed value once no longer forced after a full cycle** (browser; gap)
+   No test proves it. Missing: base-ui, "returns to the mixed value once no longer forced after a full cycle" (a forced `indeterminate` parent in a group with `allValues`).
+2. `cb-110` **checks every child while forced indeterminate after a full cycle** (browser; gap)
+   No test proves it. Missing: base-ui, "checks every child while forced indeterminate after a full cycle" (a forced `indeterminate` parent in a group with `allValues`).
+3. `cb-111` **keeps the cycle when forced indeterminate while already mixed** (browser; gap)
+   No test proves it. Missing: base-ui, "keeps the cycle when forced indeterminate while already mixed" (a forced `indeterminate` parent in a group with `allValues`).
+
 ## CheckboxRoot.react17.test.tsx
 
 1. `cb-93` **drops an explicit id when the prop is removed (nativeButton=%s), React 17** (react-only: React 17 id fallback)
@@ -496,6 +506,11 @@ The group is `brnCheckboxGroup`, in the same library as the checkbox. It is the 
 23. `cbg-70` **appends the id attribute of the error to aria-describedby of individual checkboxes** (browser; covered)
     group form.
 
+### Field
+
+1. `cbg-91` **[data-dirty] is removed when the parent checkbox returns to the initial value** (browser; gap)
+   No test proves it. Missing: group, "[data-dirty] is removed when the parent checkbox returns to the initial value".
+
 ## useCheckboxGroupParent.test.tsx
 
 The parent checkbox is a `brn-checkbox parent` inside a group with `allValues`. Its cycle and snapshot live in the group model.
@@ -534,12 +549,68 @@ The parent checkbox is a `brn-checkbox parent` inside a group with `allValues`. 
     parent.
 17. `cbg-87` **does not advance the parent toggle cycle when the group cancels a parent change** (browser; covered)
     parent.
-18. `cbg-88` **does not pollute the parent snapshot when the group cancels a child change** (browser; covered)
-    parent.
+18. `cbg-88` **does not remember a child change the group cancels** (browser; covered)
+    parent. Title changed upstream in v1.10.0 (d6abbb8).
 19. `cbg-89` **handles unchecked disabled checkboxes** (browser; covered)
     parent.
-20. `cbg-90` **handles checked disabled checkboxes** (browser; covered)
-    parent.
+20. `cbg-90` **handles checked disabled checkboxes** (browser; gap)
+    Upstream added a third parent click in v1.10.0 (d6abbb8, #6414): with only the disabled child checked, the parent checks every child again. Ours leaves b unchecked (ran: the extra step fails in parent, "handles checked disabled checkboxes"). Missing: that step, and the behaviour.
+21. `cbg-92` **returns to the mixed value in its original order** (browser; gap)
+    No test proves it. Missing: parent, "returns to the mixed value in its original order".
+22. `cbg-93` **keeps it checked when it was disabled after checking all** (browser; gap)
+    No test proves it. Missing: parent, "keeps it checked when it was disabled after checking all".
+23. `cbg-94` **keeps it unchecked when it was disabled after unchecking all** (browser; gap)
+    No test proves it. Missing: parent, "keeps it unchecked when it was disabled after unchecking all".
+24. `cbg-95` **returns to the mixed value around it** (browser; gap)
+    No test proves it. Missing: parent, "returns to the mixed value around it".
+25. `cbg-96` **checks every child once a child is enabled after checking all from an empty group** (browser; gap)
+    No test proves it. Missing: parent, "checks every child once a child is enabled after checking all from an empty group".
+26. `cbg-97` **checks every remaining child after unchecking all and the list shrinks** (browser; gap)
+    No test proves it. Missing: parent, "checks every remaining child after unchecking all and the list shrinks".
+27. `cbg-98` **checks every child after unchecking all and the list grows** (browser; gap)
+    No test proves it. Missing: parent, "checks every child after unchecking all and the list grows".
+28. `cbg-99` **unchecks every child once a disabled checked child is enabled after checking all** (browser; gap)
+    No test proves it. Missing: parent, "unchecks every child once a disabled checked child is enabled after checking all".
+29. `cbg-100` **cycles an uncontrolled group through all, none and the mixed value** (browser; gap)
+    No test proves it. Missing: parent, "cycles an uncontrolled group through all, none and the mixed value".
+30. `cbg-101` **checks every child after a child is checked and unchecked following a full cycle** (browser; gap)
+    No test proves it. Missing: parent, "checks every child after a child is checked and unchecked following a full cycle".
+31. `cbg-102` **returns to the mixed value after a child change is canceled** (browser; gap)
+    No test proves it. Missing: parent, "returns to the mixed value after a child change is canceled".
+32. `cbg-103` **unchecks every child after all of them were checked from outside** (browser; gap)
+    No test proves it. Missing: parent, "unchecks every child after all of them were checked from outside".
+33. `cbg-104` **keeps the cycle when the same values are set from outside in another order** (browser; gap)
+    No test proves it. Missing: parent, "keeps the cycle when the same values are set from outside in another order".
+34. `cbg-105` **returns to the second of two mixed values set from outside** (browser; gap)
+    No test proves it. Missing: parent, "returns to the second of two mixed values set from outside".
+35. `cbg-106` **keeps a disabled child checked from outside while toggling the others** (browser; gap)
+    No test proves it. Missing: parent, "keeps a disabled child checked from outside while toggling the others".
+36. `cbg-107` **checks every child once a child is enabled after checking all around a disabled checked one** (browser; gap)
+    No test proves it. Missing: parent, "checks every child once a child is enabled after checking all around a disabled checked one".
+37. `cbg-108` **does not return to a mixed value that was cleared from outside** (browser; gap)
+    No test proves it. Missing: parent, "does not return to a mixed value that was cleared from outside".
+38. `cbg-109` **treats an outside value after a canceled change as a new mixed value** (browser; gap)
+    No test proves it. Missing: parent, "treats an outside value after a canceled change as a new mixed value".
+39. `cbg-110` **treats an outside value after an ignored change as a new mixed value** (browser; gap)
+    No test proves it. Missing: parent, "treats an outside value after an ignored change as a new mixed value".
+40. `cbg-111` **keeps the mixed value when a forced indeterminate change is canceled** (browser; gap)
+    No test proves it. Missing: parent, "keeps the mixed value when a forced indeterminate change is canceled".
+41. `cbg-112` **keeps the cycle when a change is landed synchronously** (browser; gap)
+    No test proves it. Missing: parent, "keeps the cycle when a change is landed synchronously".
+42. `cbg-113` **keeps the cycle when the handler filters the value** (browser; gap)
+    No test proves it. Missing: parent, "keeps the cycle when the handler filters the value".
+43. `cbg-114` **keeps a child change that lands after the parent was clicked** (browser; gap)
+    No test proves it. Missing: parent, "keeps a child change that lands after the parent was clicked".
+44. `cbg-115` **returns to a mixed value set from outside while changes are deferred** (browser; gap)
+    No test proves it. Missing: parent, "returns to a mixed value set from outside while changes are deferred".
+45. `cbg-116` **keeps the cycle when a derived value rerenders before a deferred change lands** (browser; gap)
+    No test proves it. Missing: parent, "keeps the cycle when a derived value rerenders before a deferred change lands".
+46. `cbg-117` **$name** (browser; gap)
+    A family (nested group: an outer parent checkbox over a nested group with its own parent). No test proves it. Missing: parent, "$name".
+47. `cbg-118` **returns to a mixed value set $name** (browser; gap)
+    A family (value changed from outside). No test proves it. Missing: parent, "returns to a mixed value set $name".
+48. `cbg-119` **retries a parent change when $name group keeps the same selection in a new array** (browser; gap)
+    A family (value stored by onValueChange). No test proves it. Missing: parent, "retries a parent change when $name group keeps the same selection in a new array".
 
 # ng-primitives checkbox tests
 
