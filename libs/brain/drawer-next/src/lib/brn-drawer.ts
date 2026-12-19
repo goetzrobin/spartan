@@ -1,5 +1,7 @@
 import {
+	DestroyRef,
 	Directive,
+	NgZone,
 	type OnChanges,
 	type OnDestroy,
 	type OnInit,
@@ -11,7 +13,7 @@ import {
 	input,
 	output,
 } from '@angular/core';
-import { brnProgram } from '@spartan-ng/brain/core';
+import { BrnTimeExecutor, brnProgram } from '@spartan-ng/brain/core';
 import { BrnDialog } from '@spartan-ng/brain/dialog-next';
 import { BrnPopover } from '@spartan-ng/brain/popover-next';
 import { BRN_DRAWER_PROVIDER, type BrnDrawerVisualSource } from './brn-drawer-provider';
@@ -22,6 +24,7 @@ import {
 	type BrnDrawerRootRef,
 	type BrnDrawerRunTarget,
 	type BrnDrawerSnapPointChangeDetails,
+	type BrnDrawerTimeCommand,
 } from './brn-drawer-token';
 import { brnDrawerSwipeDismiss } from './brn-drawer-viewport';
 import {
@@ -158,6 +161,13 @@ export class BrnDrawer implements OnChanges, OnInit, OnDestroy, BrnDrawerRootRef
 	});
 
 	private readonly _target: BrnDrawerRunTarget = {
+		time: new BrnTimeExecutor<BrnDrawerTimeCommand>({
+			destroyRef: inject(DestroyRef),
+			zone: inject(NgZone),
+			finished: () => {
+				this.send({ type: 'open-input-frame-ended' });
+			},
+		}),
 		snapPointChange: this.snapPointChange,
 		snapPointChangeDetails: this.snapPointChangeDetails,
 		popup: () => this._popover.parts.content(),
