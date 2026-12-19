@@ -4,7 +4,7 @@ The inventory of `slider-next`, the rewrite of the slider on the explicit-state 
 (`libs/brain/slider-next`, `libs/helm/slider-next`, on the shared form control of
 `libs/brain/form-control-next`). Sources, each test listed once:
 
-- Base UI `packages/react/src/slider`, commit c89b313. Ids `sld-<n>`.
+- Base UI `packages/react/src/slider`, commit 37df60d (v1.10.0). Ids `sld-<n>`.
 - ng-primitives `packages/ng-primitives/slider`, commit 9c4c57d. Ids `ngsld-<n>`. Its single slider (`ngpSlider`) and its range slider (`ngpRangeSlider`) are both listed; ours is one slider with any number of thumbs.
 - Our own Angular traces: ids `ng-sld-<n>`.
 - 1.x tests of the slider, commit 1018df53. Ids `old-sld-<n>`, in the last part.
@@ -463,6 +463,8 @@ A family (`it.each`, `describe.each`) is one line. The Base UI keyboard tests ru
 3. `sld-163` **sets the thumb index data attribute** (browser; covered)
    thumb.
 4. `sld-164` **settles when the rendered component recreates its merged ref** (react-only: merged refs)
+5. `sld-247` **places the hidden input exactly over the thumb** (browser; gap)
+   Open, new in v1.10.0 (Base UI pull 6561, 8eb009f). Upstream (`thumb/SliderThumb.test.tsx:627-643`) compares the bounding box of the range input with the thumb's: top, left, width and height. No test of the rewrite covers it yet.
 
 ### ARIA attributes
 
@@ -551,7 +553,7 @@ A family (`it.each`, `describe.each`) is one line. The Base UI keyboard tests ru
 5. `sld-194` **hides the thumb when min and max become equal** (browser; covered)
    thumb.
 6. `sld-195` **positions thumbs for each orientation and direction** (browser; covered)
-   edge. Upstream title: "moves the indicator end to a thumb that becomes the last thumb ($name)" (thumb/SliderThumb.test.tsx:951); both cases, with and without a resize.
+   edge. Upstream title: "moves the indicator end to a thumb that becomes the last thumb ($name)" (thumb/SliderThumb.test.tsx:970); both cases, with and without a resize.
 7. `sld-196` **moves the indicator start to a thumb that becomes the first thumb** (browser; covered)
    edge. Thumbs tracked by value, so the first thumb is destroyed, as upstream keys them.
 8. `sld-197` **disconnects its ResizeObserver when the slider unmounts during the mount measurement** (browser; covered)
@@ -559,7 +561,7 @@ A family (`it.each`, `describe.each`) is one line. The Base UI keyboard tests ru
 9. `sld-198` **after the control resizes** (browser; covered)
    edge. A later ResizeObserver reads the layout before paint; the slider's own ResizeObserver callback now renders the measured layout synchronously.
 10. `sld-199` **after the slider is shown again** (browser; covered)
-    edge, see sld-198 (thumb/SliderThumb.test.tsx:1194).
+    edge, see sld-198 (thumb/SliderThumb.test.tsx:1213).
 
 ### positioning styles
 
