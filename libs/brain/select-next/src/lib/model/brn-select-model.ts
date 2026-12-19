@@ -11,6 +11,7 @@ import type {
 } from '@spartan-ng/brain/core';
 import { BRN_TYPEAHEAD_IDLE } from '@spartan-ng/brain/core/pure';
 import type { BrnFilterModality, BrnFilterPointerExit } from '@spartan-ng/brain/filter-next';
+import type { BrnPressAction } from '@spartan-ng/brain/popover-next';
 import type { BrnSelectActivation } from './brn-select-activation';
 import type {
 	BrnSelectAlignedScroll,
@@ -87,6 +88,7 @@ export interface BrnSelectContext<Value> {
 	readonly itemsMounted: BrnSelectItemsMounted;
 	readonly popupMounted: boolean;
 	readonly openInput: BrnPressInput | null;
+	readonly openAction: BrnPressAction | null;
 	readonly isItemEqualToValue: (item: Value, value: Value) => boolean;
 	readonly itemToStringValue: (value: Value) => string;
 	readonly itemToStringLabel: (value: Value) => string;
@@ -170,7 +172,6 @@ export type BrnSelectEvent<Key, Value, List, Cause> =
 	| { readonly type: 'item-equality-input' }
 	| { readonly type: 'value-changed'; readonly value: BrnSelectedValue<Value> }
 	| { readonly type: 'mode-changed'; readonly value: BrnSelectedValue<Value> }
-	| { readonly type: 'opening'; readonly highlight: BrnOpenHighlight }
 	| { readonly type: 'popup-opened' }
 	| { readonly type: 'popup-closed' }
 	| { readonly type: 'popup-hidden' }

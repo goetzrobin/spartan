@@ -1,9 +1,8 @@
-import type { BrnOpenHighlight } from '@spartan-ng/brain/core';
 import { BRN_LIST_NO_HIGHLIGHT, BRN_TYPEAHEAD_IDLE } from '@spartan-ng/brain/core/pure';
 import { BRN_SELECT_NOT_ACTIVATING } from './brn-select-activation';
 import { brnSelectAlignmentOwnsPlacement } from './brn-select-alignment';
 import { brnSelectAlignmentCleared } from './brn-select-alignment-steps';
-import { brnSelectAlignmentOfNextOpen, brnSelectAsksForPlacement } from './brn-select-derived';
+import { brnSelectAlignmentOfNextOpen, brnSelectAsksForPlacement, brnSelectOpenHighlight } from './brn-select-derived';
 import { brnSelectAnchoredHighlight, brnSelectHighlightCommands } from './brn-select-highlight';
 import {
 	type BrnSelectBase,
@@ -19,9 +18,6 @@ import { BRN_SELECT_GUARDED } from './brn-select-press';
 import { BRN_SELECT_NO_ARROWS, BRN_SELECT_NO_PX } from './brn-select-scroll';
 import { brnSelectFirstSelected } from './brn-select-selection';
 import { brnSelectTypeaheadWithoutSelection } from './brn-select-typing';
-
-export type BrnSelectOpening =
-	{ readonly kind: 'announced'; readonly highlight: BrnOpenHighlight } | { readonly kind: 'set-by-key' };
 
 type Live<Key, Value, List> = BrnSelectLive<Key, Value, List>;
 type Open<Key, Value, List> = BrnSelectOpen<Key, Value, List>;
@@ -47,7 +43,7 @@ export function brnSelectOpened<Key, Value, List, Cause>(
 				value: state.value,
 				initial: state.initial,
 				typeahead: BRN_TYPEAHEAD_IDLE,
-				opening: state.opening,
+				opening: brnSelectOpenHighlight(state, context),
 				heldAnchor: brnSelectFirstSelected(state.entries, state.value, context),
 				modality: context.openInput === 'keyboard' ? 'keyboard' : 'pointer',
 				anchored: true,

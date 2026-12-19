@@ -118,11 +118,12 @@ export class BrnSelectStore implements BrnFormControlGovernor<unknown> {
 	});
 	public readonly selectedValues = computed(() => brnSelectValues(this.control.value()));
 	public readonly placeholder = computed(() => brnSelectShowsPlaceholder(this._program.state(), this.context()));
-	public readonly openInput = computed<BrnPressInput | null>(() => {
+	private readonly _openPress = computed(() => {
 		const state = this.popover.api.state();
 		if (state.kind !== 'open' || state.owner.kind !== 'trigger') return null;
-		return state.owner.gesture.kind === 'press' ? state.owner.gesture.input : null;
+		return state.owner.gesture.kind === 'press' ? state.owner.gesture : null;
 	});
+	public readonly openInput = computed<BrnPressInput | null>(() => this._openPress()?.input ?? null);
 
 	constructor() {
 		this.popover.behavior.use({
@@ -157,6 +158,7 @@ export class BrnSelectStore implements BrnFormControlGovernor<unknown> {
 			itemsMounted: this._options.itemsMounted(),
 			popupMounted: this.popover.mounted(),
 			openInput: this.openInput(),
+			openAction: this._openPress()?.action ?? null,
 			isItemEqualToValue: equal ?? Object.is,
 			itemToStringValue: (value) => brnSelectStringValue(value, this._options.itemToStringValue()),
 			itemToStringLabel: (value) => brnSelectStringLabel(value, this._options.itemToStringLabel()),

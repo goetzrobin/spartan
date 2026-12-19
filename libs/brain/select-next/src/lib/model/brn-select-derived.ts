@@ -61,6 +61,23 @@ export function brnSelectAnchor<Key, Value, List>(
 	}
 }
 
+export function brnSelectOpenHighlight<Key, Value, List>(
+	state: BrnSelectLive<Key, Value, List>,
+	context: BrnSelectContext<Value>,
+): BrnOpenHighlight {
+	if (context.openInput !== 'keyboard') return 'none';
+	switch (context.openAction) {
+		case 'list-navigation': {
+			return state.opening;
+		}
+		case 'activate':
+		case 'switch':
+		case null: {
+			return 'first';
+		}
+	}
+}
+
 export type BrnSelectOpenAnchor<Key> =
 	{ readonly kind: 'item'; readonly key: Key } | { readonly kind: BrnOpenHighlight };
 

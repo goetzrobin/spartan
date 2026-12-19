@@ -1,4 +1,3 @@
-import type { BrnOpenHighlight } from '@spartan-ng/brain/core';
 import { BRN_TYPEAHEAD_IDLE } from '@spartan-ng/brain/core/pure';
 import {
 	BRN_SELECT_NOT_ACTIVATING,
@@ -101,21 +100,6 @@ function keyReleased<Key, Value, List, Cause>(
 	return brnSelectStepped({ ...state, activation: brnSelectActivationReleased(state.activation) });
 }
 
-function opening<Key, Value, List, Cause>(
-	state: Live<Key, Value, List>,
-	highlight: BrnOpenHighlight,
-): BrnSelectStep<Key, Value, List, Cause> {
-	switch (state.kind) {
-		case 'open': {
-			return brnSelectIgnored(state);
-		}
-		case 'closed':
-		case 'closing': {
-			return brnSelectStepped({ ...state, opening: highlight });
-		}
-	}
-}
-
 function live<Key, Value, List, Cause>(
 	state: Live<Key, Value, List>,
 	event: BrnSelectEvent<Key, Value, List, Cause>,
@@ -149,9 +133,6 @@ function live<Key, Value, List, Cause>(
 			if (event.value.kind === state.value.kind)
 				return valueChanged(state, { ...event, type: 'value-changed' }, context);
 			return brnSelectStepped(brnSelectTypeaheadWithoutSelection({ ...state, value: event.value }, context));
-		}
-		case 'opening': {
-			return opening(state, event.highlight);
 		}
 		case 'popup-opened': {
 			return brnSelectOpened(state, context);

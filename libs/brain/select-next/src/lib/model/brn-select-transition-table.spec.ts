@@ -51,8 +51,6 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'trigger-focused': 'closed v=banana anchor=b [a b c d] wanted | - | keep items mounted',
 		'window-resized': 'same | ignored | -',
 		'focus-left': 'same | - | -',
-		opening: 'closed v=banana anchor=b [a b c d] opening=last | - | -',
-		'opening/none': 'same | - | -',
 		'key-pressed': 'closed v=banana anchor=b [a b c d] typing="c" | - | propose cherry none by=keydown',
 		'key-pressed/space': 'same | - | -',
 		'key-pressed/read-only': 'same | ignored | -',
@@ -173,8 +171,6 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'trigger-focused': 'same | - | -',
 		'window-resized': 'same | ignored | -',
 		'focus-left': 'same | - | -',
-		opening: 'closed v=banana anchor=b [a b c d] mounting="Apple" opening=last | - | -',
-		'opening/none': 'same | - | -',
 		'key-pressed':
 			'closed v=banana anchor=b [a b c d] mounting="Apple" typing="c" | - | propose cherry none by=keydown',
 		'key-pressed/space': 'same | - | -',
@@ -295,8 +291,6 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'trigger-focused': 'same | - | -',
 		'window-resized': 'same | ignored | -',
 		'focus-left': 'same | - | -',
-		opening: 'closed v=banana anchor=b [a b c d] wanted opening=last | - | -',
-		'opening/none': 'same | - | -',
 		'key-pressed': 'closed v=banana anchor=b [a b c d] wanted typing="c" | - | propose cherry none by=keydown',
 		'key-pressed/space': 'same | - | -',
 		'key-pressed/read-only': 'same | ignored | -',
@@ -417,8 +411,6 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'trigger-focused': 'same | - | -',
 		'window-resized': 'same | closes | -',
 		'focus-left': 'same | - | -',
-		opening: 'same | ignored | -',
-		'opening/none': 'same | ignored | -',
 		'key-pressed':
 			'open v=banana anchor=b [a b c d] wanted typing="c" aligned lit=c | handled | lit c@2 keyboard, reveal c, focus c',
 		'key-pressed/space': 'same | - | -',
@@ -564,8 +556,6 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'trigger-focused': 'same | - | -',
 		'window-resized': 'same | closes | -',
 		'focus-left': 'same | - | -',
-		opening: 'same | ignored | -',
-		'opening/none': 'same | ignored | -',
 		'key-pressed':
 			'open v=banana anchor=b [a b c d] wanted typing="c" aligned selected-ok unselected-ok lit=c | handled | lit c@2 keyboard, reveal c, focus c',
 		'key-pressed/space': 'same | - | -',
@@ -721,8 +711,6 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'trigger-focused': 'same | - | -',
 		'window-resized': 'same | closes | -',
 		'focus-left': 'same | - | -',
-		opening: 'same | ignored | -',
-		'opening/none': 'same | ignored | -',
 		'key-pressed':
 			'open v=banana anchor=b [a b c d] wanted list=list-1 typing="c" aligned selected-ok unselected-ok lit=c | handled | lit c@2 keyboard, reveal c, focus c',
 		'key-pressed/space': 'same | - | -',
@@ -876,8 +864,6 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'trigger-focused': 'same | - | -',
 		'window-resized': 'same | closes | -',
 		'focus-left': 'same | - | -',
-		opening: 'same | ignored | -',
-		'opening/none': 'same | ignored | -',
 		'key-pressed':
 			'open v=banana anchor=b [a b c d] wanted typing="c" aligned sizing selected-ok unselected-ok lit=c | handled | lit c@2 keyboard, reveal c, focus c',
 		'key-pressed/space': 'same | - | -',
@@ -1032,8 +1018,6 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'trigger-focused': 'same | - | -',
 		'window-resized': 'same | closes | -',
 		'focus-left': 'same | - | -',
-		opening: 'same | ignored | -',
-		'opening/none': 'same | ignored | -',
 		'key-pressed':
 			'open v=banana anchor=b [a b c d] wanted typing="c" aligned placed=bottom+grows selected-ok unselected-ok lit=c | handled | lit c@2 keyboard, reveal c, focus c',
 		'key-pressed/space': 'same | - | -',
@@ -1185,8 +1169,6 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'trigger-focused': 'same | - | -',
 		'window-resized': 'same | closes | -',
 		'focus-left': 'same | - | -',
-		opening: 'same | ignored | -',
-		'opening/none': 'same | ignored | -',
 		'key-pressed':
 			'open v=banana anchor=b [a b c d] wanted typing="c" aligned selected-ok unselected-ok pointer=touch lit=c | handled | lit c@2 keyboard, reveal c, focus c',
 		'key-pressed/space': 'same | - | -',
@@ -1339,8 +1321,6 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'trigger-focused': 'same | - | -',
 		'window-resized': 'same | closes | -',
 		'focus-left': 'same | - | -',
-		opening: 'same | ignored | -',
-		'opening/none': 'same | ignored | -',
 		'key-pressed':
 			'open v=banana anchor=b [a b c d] wanted typing="c" aligned selected-ok unselected-ok scrolling=down lit=c | handled | lit c@2 keyboard, reveal c, focus c',
 		'key-pressed/space': 'same | - | -',
@@ -1485,8 +1465,6 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'trigger-focused': 'same | - | -',
 		'window-resized': 'same | closes | -',
 		'focus-left': 'same | - | -',
-		opening: 'same | ignored | -',
-		'opening/none': 'same | ignored | -',
 		'key-pressed':
 			'open v=[banana] anchor=b [a b c d] wanted typing="c" aligned lit=c | handled | lit c@2 keyboard, reveal c, focus c',
 		'key-pressed/space': 'same | - | -',
@@ -1631,8 +1609,6 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'trigger-focused': 'same | - | -',
 		'window-resized': 'same | closes | -',
 		'focus-left': 'open v=[banana] anchor=b [a b c d] wanted aligned selected-ok unselected-ok lit=b anchored | - | -',
-		opening: 'same | ignored | -',
-		'opening/none': 'same | ignored | -',
 		'key-pressed':
 			'open v=[banana] anchor=b [a b c d] wanted typing="c" aligned selected-ok unselected-ok lit=c activating=c echo=c | handled | lit c@2 keyboard, reveal c, focus c',
 		'key-pressed/space': 'same | - | -',
@@ -1787,8 +1763,6 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'trigger-focused': 'same | - | -',
 		'window-resized': 'same | closes | -',
 		'focus-left': 'open v=[banana] anchor=b [a b c d] wanted aligned selected-ok unselected-ok lit=b anchored | - | -',
-		opening: 'same | ignored | -',
-		'opening/none': 'same | ignored | -',
 		'key-pressed':
 			'open v=[banana] anchor=b [a b c d] wanted typing="c" aligned selected-ok unselected-ok lit=c echo=c | handled | lit c@2 keyboard, reveal c, focus c',
 		'key-pressed/space': 'same | - | -',
@@ -1942,8 +1916,6 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'trigger-focused': 'same | - | -',
 		'window-resized': 'same | closes | -',
 		'focus-left': 'open v=[banana] anchor=b [a b c d] wanted aligned selected-ok unselected-ok lit=b anchored | - | -',
-		opening: 'same | ignored | -',
-		'opening/none': 'same | ignored | -',
 		'key-pressed':
 			'open v=[banana] anchor=b [a b c d] wanted typing="c" aligned selected-ok unselected-ok lit=c activating=c | handled | lit c@2 keyboard, reveal c, focus c',
 		'key-pressed/space': 'same | - | -',
@@ -2085,8 +2057,6 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'trigger-focused': 'same | - | -',
 		'window-resized': 'same | ignored | -',
 		'focus-left': 'same | - | -',
-		opening: 'closing v=banana anchor=b [a b c d] wanted opening=last | - | -',
-		'opening/none': 'same | - | -',
 		'key-pressed': 'closing v=banana anchor=b [a b c d] wanted typing="c" | - | propose cherry none by=keydown',
 		'key-pressed/space': 'same | - | -',
 		'key-pressed/read-only': 'same | ignored | -',
@@ -2204,8 +2174,6 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'trigger-focused': 'same | ignored | -',
 		'window-resized': 'same | ignored | -',
 		'focus-left': 'same | ignored | -',
-		opening: 'same | ignored | -',
-		'opening/none': 'same | ignored | -',
 		'key-pressed': 'same | ignored | -',
 		'key-pressed/space': 'same | ignored | -',
 		'key-pressed/read-only': 'same | ignored | -',
@@ -2338,8 +2306,6 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'trigger-focused': 'same | - | -',
 		'window-resized': 'same | closes | -',
 		'focus-left': 'same | - | -',
-		opening: 'same | ignored | -',
-		'opening/none': 'same | ignored | -',
 		'key-pressed':
 			'open v=banana anchor=b [a b c d] wanted typing="c" aligned placed=fixed selected-ok unselected-ok lit=c | handled | lit c@2 keyboard, reveal c, focus c',
 		'key-pressed/space': 'same | - | -',
@@ -2491,8 +2457,6 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'trigger-focused': 'same | - | -',
 		'window-resized': 'same | ignored | -',
 		'focus-left': 'same | - | -',
-		opening: 'same | ignored | -',
-		'opening/none': 'same | ignored | -',
 		'key-pressed':
 			'open v=banana anchor=b [a b c d] wanted typing="c" refused selected-ok unselected-ok lit=c | handled | lit c@2 keyboard, reveal c, focus c',
 		'key-pressed/space': 'same | - | -',
@@ -2634,8 +2598,6 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'trigger-focused': 'same | - | -',
 		'window-resized': 'same | ignored | -',
 		'focus-left': 'same | - | -',
-		opening: 'closing v=banana anchor=b [a b c d] wanted opening=last | - | -',
-		'opening/none': 'same | - | -',
 		'key-pressed': 'closing v=banana anchor=b [a b c d] wanted typing="c" | - | propose cherry none by=keydown',
 		'key-pressed/space': 'same | - | -',
 		'key-pressed/read-only': 'same | ignored | -',
@@ -2764,8 +2726,6 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'trigger-focused': 'same | - | -',
 		'window-resized': 'same | ignored | -',
 		'focus-left': 'same | - | -',
-		opening: 'same | ignored | -',
-		'opening/none': 'same | ignored | -',
 		'key-pressed':
 			'open v=banana anchor=b [a b c d] wanted typing="c" selected-ok unselected-ok lit=c | handled | lit c@2 keyboard, reveal c, focus c',
 		'key-pressed/space': 'same | - | -',
@@ -2917,8 +2877,6 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'trigger-focused': 'same | - | -',
 		'window-resized': 'same | closes | -',
 		'focus-left': 'same | - | -',
-		opening: 'same | ignored | -',
-		'opening/none': 'same | ignored | -',
 		'key-pressed':
 			'open v=banana anchor=b [a b c d] wanted typing="c" aligned unselected-ok drag=8 lit=c | handled | lit c@2 keyboard, reveal c, focus c',
 		'key-pressed/space': 'same | - | -',

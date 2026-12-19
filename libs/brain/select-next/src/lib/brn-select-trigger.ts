@@ -21,7 +21,6 @@ import {
 } from '@spartan-ng/brain/popover-next';
 import { brnSelectKeyHandled, brnSelectKeyPress } from './brn-select-keys';
 import { BrnSelectStore } from './brn-select-store';
-import type { BrnSelectOpening } from './model/brn-select-popup';
 
 @Directive({
 	selector: 'button[brnSelectTrigger]',
@@ -111,19 +110,19 @@ export class BrnSelectTrigger implements OnInit, OnDestroy {
 
 	protected onMouseDown(event: MouseEvent): void {
 		if (event.button !== 0) return;
-		this._press(this._cell.lastInput(), 'activate', event, { kind: 'announced', highlight: 'none' });
+		this._press(this._cell.lastInput(), 'activate', event);
 	}
 
 	protected onClick(event: MouseEvent): void {
 		if (event.detail !== 0) return;
-		this._press('keyboard', 'activate', event, { kind: 'announced', highlight: 'first' });
+		this._press('keyboard', 'activate', event);
 	}
 
 	protected onKeyDown(event: KeyboardEvent): void {
 		const press = brnSelectKeyPress(event, { kind: 'trigger' });
 		const result = this._select.send({ type: 'key-pressed', press, cause: event });
 		brnSelectKeyHandled(result, event);
-		if (result.request === 'open') this._press('keyboard', 'list-navigation', event, { kind: 'set-by-key' });
+		if (result.request === 'open') this._press('keyboard', 'list-navigation', event);
 	}
 
 	protected onFocus(event: FocusEvent): void {
@@ -137,10 +136,9 @@ export class BrnSelectTrigger implements OnInit, OnDestroy {
 		this._select.send({ type: 'focus-left' });
 	}
 
-	private _press(input: BrnPressInput, action: BrnPressAction, cause: Event, opening: BrnSelectOpening): void {
+	private _press(input: BrnPressInput, action: BrnPressAction, cause: Event): void {
 		const trigger = this._cell.id();
 		if (trigger === null || this._disabled()) return;
-		if (opening.kind === 'announced') this._select.send({ type: 'opening', highlight: opening.highlight });
 		this._popover.send({ type: 'trigger-press', trigger, input, action }, cause);
 	}
 }

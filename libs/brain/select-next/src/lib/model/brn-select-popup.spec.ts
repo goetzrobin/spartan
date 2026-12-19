@@ -302,47 +302,58 @@ describe('select model lifecycle', () => {
 describe('select opening highlight', () => {
 	const empty = listed(single(null));
 	const anchorOf = (state: State) => (state.kind === 'destroyed' ? null : brnSelectOpenAnchor(state, CONTEXT));
+	const arrow = (key: 'ArrowUp' | 'ArrowDown'): Event => ({
+		type: 'key-pressed',
+		press: { on: { kind: 'trigger' }, key, modifiers: [], at: 1000 },
+		cause: 'keydown',
+	});
+	const byArrow: Partial<Context> = { openInput: 'keyboard', openAction: 'list-navigation' };
+	const byEnter: Partial<Context> = { openInput: 'keyboard', openAction: 'activate' };
+	const byProgram: Partial<Context> = { openInput: null, openAction: null };
 
 	it('opens on the last item after an ArrowUp opening when nothing is selected', () => {
-		expect(anchorOf(after(empty, [{ type: 'opening', highlight: 'last' }, opening]))).toEqual({ kind: 'last' });
+		expect(anchorOf(after(empty, [arrow('ArrowUp'), opening], byArrow))).toEqual({ kind: 'last' });
 	});
 
 	it('opens on the first item after an ArrowDown opening when nothing is selected', () => {
-		expect(anchorOf(after(empty, [{ type: 'opening', highlight: 'first' }, opening]))).toEqual({ kind: 'first' });
+		expect(anchorOf(after(empty, [arrow('ArrowDown'), opening], byArrow))).toEqual({ kind: 'first' });
 	});
 
-	it('opens without a highlight when no opening was sent', () => {
+	it('opens on the first item when a keyboard activation of the trigger opens it', () => {
+		expect(anchorOf(after(empty, [opening], byEnter))).toEqual({ kind: 'first' });
+	});
+
+	it('opens without a highlight when a pointer or the program opens it', () => {
 		expect(anchorOf(after(empty, [opening]))).toEqual({ kind: 'none' });
+		expect(anchorOf(after(empty, [opening], { openInput: 'touch' }))).toEqual({ kind: 'none' });
+		expect(anchorOf(after(empty, [opening], byProgram))).toEqual({ kind: 'none' });
 	});
 
 	it('lets the selected item win over the opening key', () => {
-		expect(anchorOf(after(closed, [{ type: 'opening', highlight: 'last' }, opening]))).toEqual({
+		expect(anchorOf(after(closed, [arrow('ArrowUp'), opening], byArrow))).toEqual({
 			kind: 'item',
 			key: 'b',
 		});
 	});
 
 	it('forgets the opening once the popup closes, so a later opening does not inherit it', () => {
-		const reopened = after(empty, [
-			{ type: 'opening', highlight: 'last' },
-			opening,
-			{ type: 'popup-closed' },
-			{ type: 'popup-hidden' },
-			opening,
-		]);
-		expect(anchorOf(reopened)).toEqual({ kind: 'none' });
+		const closedAgain = after(
+			empty,
+			[arrow('ArrowUp'), opening, { type: 'popup-closed' }, { type: 'popup-hidden' }],
+			byArrow,
+		);
+		expect(anchorOf(after(closedAgain, [opening], byProgram))).toEqual({ kind: 'none' });
 	});
 
-	it('takes the latest opening when the popup did not open in between', () => {
-		const pointer = after(empty, [
-			{ type: 'opening', highlight: 'last' },
-			{ type: 'opening', highlight: 'none' },
-			opening,
-		]);
-		expect(anchorOf(pointer)).toEqual({ kind: 'none' });
+	it('leaves nothing behind when the popover refuses the press: a later open by a pointer or the program highlights nothing', () => {
+		const refused = after(empty, [arrow('ArrowUp')], byArrow);
+		expect(anchorOf(after(refused, [opening]))).toEqual({ kind: 'none' });
+		expect(anchorOf(after(refused, [opening], byProgram))).toEqual({ kind: 'none' });
+		expect(anchorOf(after(refused, [opening], byEnter))).toEqual({ kind: 'first' });
 	});
 
-	it('ignores an opening while the popup is open', () => {
-		expect(step(open, { type: 'opening', highlight: 'last' }).result.decision).toBe('ignored');
+	it('takes the latest arrow key when the popup did not open in between', () => {
+		const down = after(empty, [arrow('ArrowUp'), arrow('ArrowDown'), opening], byArrow);
+		expect(anchorOf(down)).toEqual({ kind: 'first' });
 	});
 });
