@@ -8,13 +8,7 @@ import {
 	inject,
 	input,
 } from '@angular/core';
-import {
-	type BrnOpenHighlight,
-	type BrnUnset,
-	brnFocusStaysInside,
-	brnOptional,
-	brnOptionalBoolean,
-} from '@spartan-ng/brain/core';
+import { type BrnUnset, brnFocusStaysInside, brnOptional, brnOptionalBoolean } from '@spartan-ng/brain/core';
 import { brnLabelledBy, brnMergeDescribedBy } from '@spartan-ng/brain/form-control-next';
 import {
 	BrnPopover,
@@ -27,9 +21,7 @@ import {
 } from '@spartan-ng/brain/popover-next';
 import { brnSelectKeyHandled, brnSelectKeyPress } from './brn-select-keys';
 import { BrnSelectStore } from './brn-select-store';
-
-type BrnSelectOpening =
-	{ readonly kind: 'announced'; readonly highlight: BrnOpenHighlight } | { readonly kind: 'set-by-key' };
+import type { BrnSelectOpening } from './model/brn-select-popup';
 
 @Directive({
 	selector: 'button[brnSelectTrigger]',

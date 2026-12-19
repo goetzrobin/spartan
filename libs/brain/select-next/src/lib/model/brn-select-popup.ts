@@ -1,3 +1,4 @@
+import type { BrnOpenHighlight } from '@spartan-ng/brain/core';
 import { BRN_LIST_NO_HIGHLIGHT, BRN_TYPEAHEAD_IDLE } from '@spartan-ng/brain/core/pure';
 import { BRN_SELECT_NOT_ACTIVATING } from './brn-select-activation';
 import { brnSelectAnchoredHighlight, brnSelectHighlightCommands } from './brn-select-highlight';
@@ -15,6 +16,9 @@ import { BRN_SELECT_GUARDED } from './brn-select-press';
 import { BRN_SELECT_NO_ARROWS, BRN_SELECT_NO_PX } from './brn-select-scroll';
 import { brnSelectFirstSelected } from './brn-select-selection';
 import { brnSelectTypeaheadWithoutSelection } from './brn-select-typing';
+
+export type BrnSelectOpening =
+	{ readonly kind: 'announced'; readonly highlight: BrnOpenHighlight } | { readonly kind: 'set-by-key' };
 
 type Live<Key, Value, List> = BrnSelectLive<Key, Value, List>;
 type Open<Key, Value, List> = BrnSelectOpen<Key, Value, List>;
