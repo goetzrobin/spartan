@@ -563,7 +563,8 @@
 				"menubar-next--default",
 				"menubar-next--disabled-trigger",
 				"menubar-next--vertical",
-				"menubar-next--right-to-left"
+				"menubar-next--right-to-left",
+				"menubar-next--cooldown"
 			],
 			"skipped": []
 		},
@@ -1037,5 +1038,5 @@
 			"skipped": []
 		}
 	},
-	"totals": { "files": 100, "pages": 479, "skippedStories": 0, "skippedFiles": 0 }
+	"totals": { "files": 100, "pages": 480, "skippedStories": 0, "skippedFiles": 0 }
 }
