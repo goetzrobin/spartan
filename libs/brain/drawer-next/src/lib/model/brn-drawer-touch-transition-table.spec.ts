@@ -1,53 +1,12 @@
-import { brnMs, brnPx } from '@spartan-ng/brain/core/pure';
 import { describe, expect, it } from 'vitest';
-import type { BrnDrawerSwipeSource } from './brn-drawer-model';
 import {
 	type BrnDrawerTouchCommand,
-	type BrnDrawerTouchContext,
 	type BrnDrawerTouchEvent,
-	type BrnDrawerTouchMove,
 	type BrnDrawerTouchState,
 	type BrnDrawerTouchStep,
-	brnInitialDrawerTouchState,
 	nextBrnDrawerTouchState,
 } from './brn-drawer-touch';
-
-const down: BrnDrawerTouchContext = { swipeDirection: 'down', swipeEnabled: true };
-const finger: BrnDrawerSwipeSource = { kind: 'touch', touchId: 3 };
-const otherFinger: BrnDrawerSwipeSource = { kind: 'touch', touchId: 4 };
-
-function sample(x: number, y: number) {
-	return { clientX: brnPx(x), clientY: brnPx(y), time: brnMs(10) };
-}
-
-function move(x: number, y: number, facts: Partial<BrnDrawerTouchMove> = {}): BrnDrawerTouchEvent {
-	return {
-		type: 'touch-moved',
-		source: finger,
-		sample: sample(x, y),
-		fingers: 1,
-		cancelable: true,
-		selectsText: false,
-		scroller: { kind: 'overflowing', atSwipeEdge: true },
-		...facts,
-	};
-}
-
-function started(scroller: boolean, crossAxisTarget: boolean): BrnDrawerTouchEvent {
-	return {
-		type: 'touch-started',
-		source: finger,
-		sample: sample(100, 100),
-		target: { kind: 'tracked', pressesPopup: true, scroller, crossAxisTarget },
-	};
-}
-
-function after(events: readonly BrnDrawerTouchEvent[]): BrnDrawerTouchState {
-	return events.reduce(
-		(state, event) => nextBrnDrawerTouchState(state, event, down).state,
-		brnInitialDrawerTouchState(),
-	);
-}
+import { after, down, finger, move, otherFinger, sample, started } from './brn-drawer-touch-table.test';
 
 const rows = {
 	idle: () => after([]),
@@ -103,8 +62,24 @@ function describeState(state: BrnDrawerTouchState): string {
 		: state.kind;
 }
 
+function commandName(command: BrnDrawerTouchCommand): string {
+	switch (command.type) {
+		case 'leave-swipe-unclaimed': {
+			return `${command.type}/${command.reason}`;
+		}
+		case 'release-swipe': {
+			return command.cause === 'tracked-touch-ended' ? command.type : `${command.type}/${command.cause}`;
+		}
+		case 'press-swipe':
+		case 'drive-swipe':
+		case 'cancel-swipe': {
+			return command.type;
+		}
+	}
+}
+
 function describeCommand(command: BrnDrawerTouchCommand): string {
-	const name = command.type === 'leave-swipe-unclaimed' ? `${command.type}/${command.reason}` : command.type;
+	const name = commandName(command);
 	return command.source === finger ? name : `${name}@other`;
 }
 
@@ -202,7 +177,7 @@ const table: Record<Row, Record<Column, string>> = {
 		'touch-moved/not-overflowing': 'on-drawer-axis/no-scroller | drive-swipe | drive+prevent',
 		'touch-ended': 'idle | release-swipe | none',
 		'touch-cancelled': 'idle | cancel-swipe | none',
-		'touch-ended/another-touch': 'idle | release-swipe | none',
+		'touch-ended/another-touch': 'idle | release-swipe/other-touch-ended | none',
 		'touch-cancelled/another-touch': 'idle | cancel-swipe | none',
 	},
 	'on-drawer-axis/scroller-in-control': {
@@ -244,7 +219,7 @@ const table: Record<Row, Record<Column, string>> = {
 		'touch-moved/not-overflowing': 'on-drawer-axis/scroller-yielded |  | block+prevent',
 		'touch-ended': 'idle | release-swipe | none',
 		'touch-cancelled': 'idle | cancel-swipe | none',
-		'touch-ended/another-touch': 'idle | release-swipe | none',
+		'touch-ended/another-touch': 'idle | release-swipe/other-touch-ended | none',
 		'touch-cancelled/another-touch': 'idle | cancel-swipe | none',
 	},
 	'yielded-to-scroll': {
@@ -282,6 +257,22 @@ describe('BrnDrawer touch arbitration transition table', () => {
 	it('lists every event type as a column', () => {
 		const types = new Set(Object.values(columns).map((event) => event.type));
 		expect([...types].sort()).toEqual(['touch-cancelled', 'touch-ended', 'touch-moved', 'touch-started']);
+	});
+
+	it('records for every row whether the drawer was pressed for the touch', () => {
+		const claims = (Object.keys(rows) as Row[]).map((row) => {
+			const state = rows[row]();
+			return [row, state.kind === 'idle' ? 'none' : state.claim];
+		});
+		expect(Object.fromEntries(claims)).toEqual({
+			idle: 'none',
+			'pending-slop/no-scroller': 'drawer-pressed',
+			'pending-slop/scroller-in-control': 'drawer-not-pressed',
+			'on-drawer-axis/no-scroller': 'drawer-pressed',
+			'on-drawer-axis/scroller-in-control': 'drawer-not-pressed',
+			'on-drawer-axis/scroller-yielded': 'drawer-pressed',
+			'yielded-to-scroll': 'drawer-pressed',
+		});
 	});
 
 	it('lists every state kind as a row', () => {

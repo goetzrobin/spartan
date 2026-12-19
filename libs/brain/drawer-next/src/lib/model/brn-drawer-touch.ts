@@ -11,6 +11,8 @@ export type BrnDrawerTouchScroll = 'no-scroller' | 'scroller-in-control' | 'scro
 
 type BrnDrawerTouchStartScroll = Exclude<BrnDrawerTouchScroll, 'scroller-yielded'>;
 
+export type BrnDrawerTouchClaim = 'drawer-pressed' | 'drawer-not-pressed';
+
 export type BrnDrawerTouchState =
 	| { readonly kind: 'idle' }
 	| {
@@ -19,6 +21,7 @@ export type BrnDrawerTouchState =
 			readonly origin: BrnDrawerPoint;
 			readonly last: BrnDrawerPoint;
 			readonly scroll: BrnDrawerTouchStartScroll;
+			readonly claim: BrnDrawerTouchClaim;
 	  }
 	| {
 			readonly kind: 'on-drawer-axis';
@@ -26,11 +29,12 @@ export type BrnDrawerTouchState =
 			readonly origin: BrnDrawerPoint;
 			readonly last: BrnDrawerPoint;
 			readonly scroll: BrnDrawerTouchScroll;
+			readonly claim: BrnDrawerTouchClaim;
 	  }
 	| {
 			readonly kind: 'yielded-to-scroll';
 			readonly source: BrnDrawerSwipeSource;
-			readonly scroll: BrnDrawerTouchStartScroll;
+			readonly claim: BrnDrawerTouchClaim;
 	  };
 
 export type BrnDrawerTouchTarget =
@@ -74,10 +78,12 @@ interface BrnDrawerTouchSwipeSample {
 	readonly pointer: BrnDrawerPointerSample;
 }
 
+export type BrnDrawerTouchReleaseCause = 'tracked-touch-ended' | 'other-touch-ended';
+
 export type BrnDrawerTouchCommand =
 	| ({ readonly type: 'press-swipe' } & BrnDrawerTouchSwipeSample)
 	| ({ readonly type: 'drive-swipe' } & BrnDrawerTouchSwipeSample)
-	| ({ readonly type: 'release-swipe' } & BrnDrawerTouchSwipeSample)
+	| ({ readonly type: 'release-swipe'; readonly cause: BrnDrawerTouchReleaseCause } & BrnDrawerTouchSwipeSample)
 	| {
 			readonly type: 'leave-swipe-unclaimed';
 			readonly source: BrnDrawerSwipeSource;
@@ -129,26 +135,14 @@ function tracked(
 ): BrnDrawerTouchState {
 	if (target.kind === 'ignored' || !target.pressesPopup || !context.swipeEnabled) return { kind: 'idle' };
 	const scroll = target.scroller ? 'scroller-in-control' : 'no-scroller';
+	const claim = target.scroller ? 'drawer-not-pressed' : 'drawer-pressed';
 	return target.crossAxisTarget
-		? { kind: 'pending-slop', source, origin: point, last: point, scroll }
-		: { kind: 'on-drawer-axis', source, origin: point, last: point, scroll };
-}
-
-function pressesDrawer(state: BrnDrawerTouchState): boolean {
-	switch (state.kind) {
-		case 'idle': {
-			return false;
-		}
-		case 'pending-slop':
-		case 'on-drawer-axis':
-		case 'yielded-to-scroll': {
-			return state.scroll !== 'scroller-in-control';
-		}
-	}
+		? { kind: 'pending-slop', source, origin: point, last: point, scroll, claim }
+		: { kind: 'on-drawer-axis', source, origin: point, last: point, scroll, claim };
 }
 
 function abandoned(state: BrnDrawerTouchState): readonly BrnDrawerTouchCommand[] {
-	if (state.kind === 'idle' || !pressesDrawer(state)) return [];
+	if (state.kind === 'idle' || state.claim === 'drawer-not-pressed') return [];
 	return [{ type: 'cancel-swipe', source: state.source }];
 }
 
@@ -159,7 +153,8 @@ function started(
 ): BrnDrawerTouchStep {
 	const next = tracked(event.source, pointOf(event.sample), event.target, context);
 	const ended = abandoned(state);
-	if (!pressesDrawer(next)) return { state: next, commands: ended, result: NONE };
+	if (next.kind === 'idle' || next.claim === 'drawer-not-pressed')
+		return { state: next, commands: ended, result: NONE };
 	const pressed: BrnDrawerTouchCommand = { type: 'press-swipe', source: event.source, pointer: event.sample };
 	return { state: next, commands: [...ended, pressed], result: NONE };
 }
@@ -180,32 +175,35 @@ function scrolled(state: OnDrawerAxis, move: BrnDrawerTouchMove, context: BrnDra
 	}
 	if (state.scroll === 'scroller-yielded') return driven(moved, move, move.cancelable);
 	const yields = move.cancelable && delta > 0 && move.scroller.atSwipeEdge;
-	return yields ? yielded({ ...moved, scroll: 'scroller-yielded' }, move) : stay(moved, LEAVE);
+	return yields ? yielded({ ...moved, scroll: 'scroller-yielded', claim: 'drawer-pressed' }, move) : stay(moved, LEAVE);
+}
+
+function originAtYield(state: OnDrawerAxis, move: BrnDrawerTouchMove): BrnDrawerPointerSample {
+	return { clientX: state.origin.x, clientY: state.origin.y, time: move.sample.time };
 }
 
 function yielded(state: OnDrawerAxis, move: BrnDrawerTouchMove): BrnDrawerTouchStep {
-	const pointer = { clientX: state.origin.x, clientY: state.origin.y, time: move.sample.time };
-	const pressed: BrnDrawerTouchCommand = { type: 'press-swipe', source: state.source, pointer };
+	const pressed: BrnDrawerTouchCommand = {
+		type: 'press-swipe',
+		source: state.source,
+		pointer: originAtYield(state, move),
+	};
 	const step = driven(state, move, true);
 	return { ...step, commands: [pressed, ...step.commands] };
 }
 
 function arbitrated(state: PendingSlop, move: BrnDrawerTouchMove, context: BrnDrawerTouchContext): BrnDrawerTouchStep {
-	if (!move.cancelable) return stay({ kind: 'yielded-to-scroll', source: state.source, scroll: state.scroll }, LEAVE);
+	if (!move.cancelable) return stay({ kind: 'yielded-to-scroll', source: state.source, claim: state.claim }, LEAVE);
 	const point = pointOf(move.sample);
 	switch (brnDrawerAttribute(context.swipeDirection, point.x - state.origin.x, point.y - state.origin.y)) {
 		case 'cross-axis': {
-			return stay({ kind: 'yielded-to-scroll', source: state.source, scroll: state.scroll }, LEAVE);
+			return stay({ kind: 'yielded-to-scroll', source: state.source, claim: state.claim }, LEAVE);
 		}
 		case 'unattributed': {
 			return stay({ ...state, last: point }, LEAVE);
 		}
 		case 'drawer-axis': {
-			return scrolled(
-				{ kind: 'on-drawer-axis', source: state.source, origin: state.origin, last: state.last, scroll: state.scroll },
-				move,
-				context,
-			);
+			return scrolled({ ...state, kind: 'on-drawer-axis' }, move, context);
 		}
 	}
 }
@@ -234,19 +232,22 @@ function unclaimed(source: BrnDrawerSwipeSource, reason: BrnDrawerSwipeUnclaimed
 	return { type: 'leave-swipe-unclaimed', source, reason };
 }
 
-function releasedAt(
+function releasedBy(
 	state: OnDrawerAxis,
 	event: Extract<BrnDrawerTouchEvent, { readonly type: 'touch-ended' }>,
-): BrnDrawerPointerSample {
-	if (brnDrawerSameSource(event.source, state.source)) return event.sample;
-	return { clientX: state.last.x, clientY: state.last.y, time: event.sample.time };
+): BrnDrawerTouchCommand {
+	if (brnDrawerSameSource(event.source, state.source)) {
+		return { type: 'release-swipe', cause: 'tracked-touch-ended', source: state.source, pointer: event.sample };
+	}
+	const pointer = { clientX: state.last.x, clientY: state.last.y, time: event.sample.time };
+	return { type: 'release-swipe', cause: 'other-touch-ended', source: state.source, pointer };
 }
 
 function ended(
 	state: BrnDrawerTouchState,
 	event: Extract<BrnDrawerTouchEvent, { readonly type: 'touch-ended' }>,
 ): BrnDrawerTouchStep {
-	if (state.kind === 'idle' || !pressesDrawer(state)) return { state: IDLE, commands: [], result: NONE };
+	if (state.kind === 'idle' || state.claim === 'drawer-not-pressed') return { state: IDLE, commands: [], result: NONE };
 	switch (state.kind) {
 		case 'pending-slop': {
 			return { state: IDLE, commands: [unclaimed(state.source, 'unattributed')], result: NONE };
@@ -255,8 +256,7 @@ function ended(
 			return { state: IDLE, commands: [unclaimed(state.source, 'yielded-to-scroll')], result: NONE };
 		}
 		case 'on-drawer-axis': {
-			const pointer = releasedAt(state, event);
-			return { state: IDLE, commands: [{ type: 'release-swipe', source: state.source, pointer }], result: NONE };
+			return { state: IDLE, commands: [releasedBy(state, event)], result: NONE };
 		}
 	}
 }
