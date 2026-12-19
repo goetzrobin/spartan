@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { after, describeCommand, opened, single, step } from './brn-combobox-table-fixture.test';
+import { after, describeCommand, listed, opened, single, step } from './brn-combobox-table-fixture.test';
 
 describe('combobox commit of a pending proposal', () => {
 	it('requests the close of a single pick when the item is pressed', () => {
@@ -30,5 +30,19 @@ describe('combobox commit of a pending proposal', () => {
 			{ type: 'value-settled', taken: false },
 		]);
 		expect(state.kind !== 'destroyed' && state.pending.kind).toBe('none');
+	});
+});
+
+describe('combobox commit when the form control settles before it relays the value', () => {
+	it('commits the cleared value instead of filling the input with the old label again', () => {
+		const result = step(
+			after(listed(single('Banana')), [
+				{ type: 'clear-pressed', cause: 'click' },
+				{ type: 'input-value-changed', value: '', reason: 'clear-press', typed: false },
+			]),
+			{ type: 'value-settled', taken: true },
+		);
+		expect(result.commands.map(describeCommand)).toEqual([]);
+		expect(result.state.kind !== 'destroyed' && result.state.value).toEqual(single(null));
 	});
 });

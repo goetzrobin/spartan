@@ -236,7 +236,7 @@ export const OPEN_ROWS: Record<
 			'open "a" value=[Apple Banana Cherry] [a b d] pending=item-press query-changed pointer | - | -',
 		'mode-changed': 'open "a" value=[Banana] [a b d] pointer | - | input "" none',
 		'mode-changed/single': 'open "a" value=Cherry [a b d] pointer | - | input "Cherry" none',
-		'value-settled': 'open "a" value=[Banana Cherry] [a b d] query-changed pointer | - | -',
+		'value-settled': 'open "a" value=[Banana Cherry Apple] [a b d] query-changed pointer | - | -',
 		'value-settled/refused': 'open "a" value=[Banana Cherry] [a b d] query-changed pointer | - | -',
 		'input-value-changed': 'open "ch" value=[Banana Cherry] [c] pending=item-press query-changed pointer | - | -',
 		'input-value-changed/auto':

@@ -12,6 +12,7 @@ import {
 	type BrnComboboxEntry,
 	type BrnComboboxLive,
 	type BrnComboboxOpen,
+	type BrnComboboxPending,
 	type BrnComboboxRequest,
 	type BrnComboboxStep,
 	type BrnComboboxValueReason,
@@ -124,8 +125,12 @@ export function brnComboboxValueChanged<Key, Value, Cause>(
 	switch (state.pending.kind) {
 		case 'proposed':
 		case 'none': {
+			const pending: BrnComboboxPending<Value> =
+				state.pending.kind === 'proposed' ? { ...state.pending, value } : state.pending;
 			const changed: Live<Key, Value> =
-				state.kind === 'open' ? { ...state, value, highlight: BRN_LIST_NO_HIGHLIGHT } : { ...state, value };
+				state.kind === 'open'
+					? { ...state, value, pending, highlight: BRN_LIST_NO_HIGHLIGHT }
+					: { ...state, value, pending };
 			const synced = context.inputValueGiven ? [] : filled<Key, Value, Cause>(changed, 'none', context);
 			return brnComboboxSettled(state, changed, context, BRN_COMBOBOX_LIST_SETTLE, synced);
 		}
@@ -142,7 +147,7 @@ export function brnComboboxValueSettled<Key, Value, Cause>(
 			return brnComboboxUnchanged(state);
 		}
 		case 'proposed': {
-			if (taken) return committed(state, state.value, state.pending.reason, context);
+			if (taken) return committed(state, state.pending.value, state.pending.reason, context);
 			return brnComboboxStepped({ ...state, pending: { kind: 'none' } });
 		}
 	}

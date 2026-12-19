@@ -88,7 +88,7 @@ export const CLOSED_ROWS: Record<
 		'value-changed/multiple': 'same | - | -',
 		'mode-changed': 'closed "Banana" value=[Banana] [b] | - | input "" none',
 		'mode-changed/single': 'closed "Banana" value=Cherry [b] | - | input "Cherry" none',
-		'value-settled': 'closed "Banana" value=Banana [a b c d] | - | -',
+		'value-settled': 'closed "Banana" value=null [b] | - | input "" clear-press',
 		'value-settled/refused': 'closed "Banana" value=Banana [a b c d] | - | -',
 		'input-value-changed': 'closed "ch" value=Banana [c] pending=clear-press query-changed | - | -',
 		'input-value-changed/auto': 'closed "ch" value=Banana [c] pending=clear-press query-changed | - | -',
