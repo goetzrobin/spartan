@@ -811,9 +811,9 @@ Called from PopoverPopup.test.tsx for a non-modal and a modal popover (`focusTra
    New for the popover in v1.10.0.
 3. `focus-conformance-27` **keeps live regions outside the popup exposed to assistive technology while open** (browser; covered)
    New for the popover in v1.10.0.
-4. `focus-conformance-28` **keeps the content outside the popup exposed to assistive technology while open** (browser; gap)
+4. `focus-conformance-28` **keeps the content outside the popup exposed to assistive technology while open** (browser; covered)
    New for the popover in v1.10.0.
-5. `focus-conformance-29` **keeps the popup content exposed to assistive technology while open** (browser; gap)
+5. `focus-conformance-29` **keeps the popup content exposed to assistive technology while open** (browser; covered)
    New for the popover in v1.10.0.
 6. `focus-conformance-30` **moves focus from the trigger into the popup on Tab** (browser; covered)
    New for the popover in v1.10.0.
