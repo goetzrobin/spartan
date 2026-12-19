@@ -36,6 +36,8 @@ export interface BrnCalendarDayMarks extends BrnCalendarDaySelection {
 	readonly today: boolean;
 	readonly disabled: boolean;
 	readonly tabStop: boolean;
+	readonly focused: boolean;
+	readonly selectedSingle: boolean;
 }
 
 const WEEKS_LIMIT = 8;
@@ -97,7 +99,21 @@ export function brnCalendarDayDisabled<D>(context: BrnCalendarContext<D>, date: 
 	return context.disabled || brnCalendarUnavailable(context, date);
 }
 
+function focusInDays<D>(state: BrnCalendarState<D>): boolean {
+	switch (state.kind) {
+		case 'pristine':
+		case 'resting': {
+			return false;
+		}
+		case 'active':
+		case 'moving': {
+			return true;
+		}
+	}
+}
+
 export function brnCalendarDayMarks<D>(
+	state: BrnCalendarState<D>,
 	context: BrnCalendarContext<D>,
 	place: BrnCalendarPlace<D>,
 	month: D,
@@ -105,12 +121,16 @@ export function brnCalendarDayMarks<D>(
 ): BrnCalendarDayMarks {
 	const { dates } = context;
 	const outside = !brnCalendarSameMonth(dates, date, month);
+	const selection = brnCalendarDaySelection(dates, context.selection, date);
+	const tabStop = !outside && brnCalendarSameDay(dates, date, place.focused);
 	return {
-		...brnCalendarDaySelection(dates, context.selection, date),
+		...selection,
 		outside,
 		today: brnCalendarSameDay(dates, date, context.today),
 		disabled: brnCalendarDayDisabled(context, date),
-		tabStop: !outside && brnCalendarSameDay(dates, date, place.focused),
+		tabStop,
+		focused: tabStop && focusInDays(state),
+		selectedSingle: selection.selected && !selection.rangeStart && !selection.rangeEnd,
 	};
 }
 

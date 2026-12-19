@@ -220,7 +220,7 @@ export class BrnCalendarRoot<D> implements BrnCalendarRef<D> {
 	}
 
 	public marks(month: D, date: D): BrnCalendarDayMarks {
-		return brnCalendarDayMarks(this.context(), this.place(), month, date);
+		return brnCalendarDayMarks(this.state(), this.context(), this.place(), month, date);
 	}
 
 	public holdsDay(target: EventTarget | null): boolean {

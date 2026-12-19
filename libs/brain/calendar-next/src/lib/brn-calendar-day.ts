@@ -22,6 +22,8 @@ function modifiersOf(event: KeyboardEvent): readonly BrnModifierKey[] {
 		'[attr.tabindex]': 'marks().tabStop ? 0 : -1',
 		'[disabled]': 'marks().disabled',
 		'[attr.data-selected]': 'marks().selected ? "" : null',
+		'[attr.data-selected-single]': 'marks().selectedSingle ? "true" : null',
+		'[attr.data-focused]': 'marks().focused ? "" : null',
 		'[attr.data-disabled]': 'marks().disabled ? "" : null',
 		'[attr.data-outside]': 'marks().outside ? "" : null',
 		'[attr.data-today]': 'marks().today ? "" : null',

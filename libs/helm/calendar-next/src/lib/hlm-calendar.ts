@@ -1,12 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideChevronDown, lucideChevronLeft, lucideChevronRight } from '@ng-icons/lucide';
-import {
-	type BrnCalendarDayMarks,
-	BrnCalendarImports,
-	BrnCalendarRoot,
-	injectBrnCalendarConfig,
-} from '@spartan-ng/brain/calendar-next';
+import { BrnCalendarImports, BrnCalendarRoot, injectBrnCalendarConfig } from '@spartan-ng/brain/calendar-next';
 import { brnOptional, type BrnUnset } from '@spartan-ng/brain/core';
 import { injectDateAdapter } from '@spartan-ng/brain/date-time';
 import { buttonVariants } from '@spartan-ng/helm/button-next';
@@ -140,14 +135,8 @@ const UTC = 'UTC';
 							@for (week of grid.weeks(); track $index) {
 								<tr class="mt-2 flex w-full">
 									@for (day of week; track _root.key(day)) {
-										@let marks = _root.marks(month, day);
-										<td [brnCalendarCell]="day" [class]="_cellClass" [attr.data-focused]="_focused(marks) ? '' : null">
-											<button
-												[brnCalendarDay]="day"
-												[class]="_dayClass"
-												[attr.data-selected-single]="_selectedSingle(marks) ? 'true' : null"
-												[attr.aria-label]="_dayLabel(day)"
-											>
+										<td [brnCalendarCell]="day" [class]="_cellClass">
+											<button [brnCalendarDay]="day" [class]="_dayClass" [attr.aria-label]="_dayLabel(day)">
 												{{ _dates.getDate(day) }}
 											</button>
 										</td>
@@ -252,13 +241,5 @@ export class HlmCalendar<D> {
 		return this._dayFormat().format(
 			Date.UTC(this._dates.getYear(day), this._dates.getMonth(day), this._dates.getDate(day)),
 		);
-	}
-
-	protected _focused(marks: BrnCalendarDayMarks): boolean {
-		return this._root.state().kind === 'active' && marks.tabStop;
-	}
-
-	protected _selectedSingle(marks: BrnCalendarDayMarks): boolean {
-		return marks.selected && !marks.rangeStart && !marks.rangeEnd;
 	}
 }
