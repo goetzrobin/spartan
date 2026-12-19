@@ -25,6 +25,20 @@ Spec files: `brain input`, `brain chip input` and `brain popover trigger` are `b
 
 A family (`describe.for`, `it.each`) is one line. "Reading" means I read our code and ran no test.
 
+## The rewrite: `libs/brain/combobox-next`
+
+The rewrite follows Base UI's `AriaCombobox`, the root that its combobox, autocomplete and filterable select share. Its tests are scored here from `libs/brain/combobox-next/src` (see `specs.json`). Design, in the order of work:
+
+- **Model** (`src/lib/model/`, pure, state in `brnProgram`). `BrnComboboxState` is `closed` (with the `opening` highlight an arrow key asked for), `open` (`highlight`, `modality`, `queryChanged`), `closing` (`highlight` and the `closeQuery` frozen for the exit animation, Base UI's `closeQuery`) or `destroyed`. Every live kind holds the registered `entries` (key, value, label, disabled, group), the selection (`BrnSelectedValue` from select-next: `single` or `multiple`), the `inputValue`, the match `result` (`BrnFilterResult` from filter-next) and `pending`, the reason of a value proposal not yet settled by the form control.
+- **Events** are what a directive saw: item registration, `value-changed` / `value-settled` from the form control, `input-value-changed` (an accepted input proposal) and `input-value-input-changed` (a controlled `inputValue`), `input-edited`, `composition-ended`, `key-pressed` (filter-next's key press with the caret), `input-pressed`, `item-hovered`, `items-left`, `item-pressed`, `clear-pressed`, the popover announcements `popup-opened` / `popup-closed` / `popup-hidden`, and `destroyed`. `BrnComboboxOutsideEvent` is `never`.
+- **Commands** carry their reason: `propose-value` and `propose-input-value` (`BrnComboboxChangeReason`: the popover reasons plus `input-change`, `input-clear`, `input-press`, `clear-press`, `list-navigation`, `chip-remove-press`), `request-open` / `request-close` with an open or close reason, `report-highlight`, `scroll-into-view`, `click-item`, `move-caret` (Home/End edit the text) and `focus-input`.
+- **The highlight is derived in the same update as the query**: every change of entries, input value, selection or open state goes through one settle step that re-matches and then places the highlight (selected item on open, first or last after an arrow key, first with `autoHighlight`, kept while its item stays visible).
+- **Matching** is passed in through the context (`match`), built by the directive from filter-next's `brnFilterMatches` with a predicate, a scorer or off, and `normalizeQuery` (trim by default) is a replaceable context function. A model may not import filter-next's values, so the matcher is injected instead of copied.
+- **Shared, not copied**: list highlight and next-index rules come from `@spartan-ng/brain/core/pure`; the selection union is select-next's `BrnSelectedValue` and should move to `core/pure` (that needs a select-next change, so it is left for the owner); the key press, match result, modality and pointer exit are filter-next's types. filter-next's own update is not reused: it is the menu's filter engine and clears its value on every close, which a single combobox with the input outside the popup must not do.
+- **Directives** (not written yet): root (BrnFormControl for the value, BrnPopover for open, the store), input, trigger, popup/positioner from popover-next, list, item, item indicator, empty, clear, group and group label, then chips and the hidden input.
+
+Engine gaps found: popover-next has no way to open or close with the combobox reasons (`input-change`, `input-press`, `list-navigation`, `input-clear`), and form-control-next's change reasons have no `item-press`, `clear-press`, `escape-key` or `chip-remove-press`.
+
 # Base UI combobox tests
 
 ## ComboboxChipRemove.test.tsx
