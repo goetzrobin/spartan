@@ -184,6 +184,7 @@ export type BrnDrawerKeyboardCommand<N> =
 	| { readonly type: 'cancel-frame' }
 	| { readonly type: 'start-realign'; readonly delay: BrnMs }
 	| { readonly type: 'start-tap-focus-timer'; readonly delay: BrnMs }
+	| { readonly type: 'cancel-tap-focus-timer' }
 	| { readonly type: 'cancel-realign' }
 	| { readonly type: 'override-geometry'; readonly field: N; readonly translateY: BrnPx }
 	| { readonly type: 'restore-geometry'; readonly field: N; readonly previous: BrnDrawerKeyboardInlineStyle }

@@ -88,7 +88,15 @@ function brnRunDrawerKeyboardMeasure(
 function brnRunDrawerKeyboardTime(
 	command: Extract<
 		BrnDrawerKeyboardCommand<HTMLElement>,
-		{ type: 'request-frame' | 'cancel-frame' | 'start-realign' | 'cancel-realign' | 'start-tap-focus-timer' }
+		{
+			type:
+				| 'request-frame'
+				| 'cancel-frame'
+				| 'start-realign'
+				| 'cancel-realign'
+				| 'start-tap-focus-timer'
+				| 'cancel-tap-focus-timer';
+		}
 	>,
 	time: BrnTimeExecutor<BrnDrawerKeyboardTimeCommand>,
 ): void {
@@ -114,6 +122,10 @@ function brnRunDrawerKeyboardTime(
 		case 'start-tap-focus-timer': {
 			time.cancel('tap-focus');
 			time.run({ type: 'after-delay', delay: command.delay, token: 'tap-focus' });
+			return;
+		}
+		case 'cancel-tap-focus-timer': {
+			time.cancel('tap-focus');
 			return;
 		}
 	}
@@ -143,7 +155,8 @@ export function brnRunDrawerKeyboardCommand(
 		case 'cancel-frame':
 		case 'start-realign':
 		case 'cancel-realign':
-		case 'start-tap-focus-timer': {
+		case 'start-tap-focus-timer':
+		case 'cancel-tap-focus-timer': {
 			brnRunDrawerKeyboardTime(command, target.time);
 			return;
 		}

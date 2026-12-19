@@ -86,6 +86,7 @@ export function brnDrawerKeyboardCleanedUp<N>(session: Session<N>): readonly Brn
 		...slack.commands,
 		{ type: 'cancel-frame' },
 		{ type: 'cancel-realign' },
+		{ type: 'cancel-tap-focus-timer' },
 		{ type: 'remove-inset', root: session.root },
 	];
 }
