@@ -1,6 +1,6 @@
 import { Directive, ElementRef, booleanAttribute, computed, inject, input } from '@angular/core';
-import type { BrnPointerType } from '@spartan-ng/brain/core';
-import { brnBooleanOrTrue, brnProgram } from '@spartan-ng/brain/core';
+import type { BrnMs, BrnPointerType } from '@spartan-ng/brain/core';
+import { brnBooleanOrTrue, brnMs, brnProgram } from '@spartan-ng/brain/core';
 import type { BrnMenuMove, BrnMenuOrientation, BrnMenuRelayed, BrnMenuStore } from '@spartan-ng/brain/menu-next';
 import { BrnPopoverGroup } from '@spartan-ng/brain/popover-next';
 import { brnMenubarMenuAction, brnMenubarTarget } from './model/brn-menubar-keys';
@@ -12,6 +12,7 @@ export interface BrnMenubarEntry {
 	readonly element: HTMLElement;
 	readonly menu: BrnMenuStore;
 	disabled(): boolean;
+	cooldown(): BrnMs;
 	open(highlight: 'first' | 'last' | null, input: BrnMenubarInput): void;
 }
 
@@ -86,8 +87,16 @@ export class BrnMenubar {
 	}
 
 	public switchTo(target: BrnMenubarEntry, input: BrnMenubarInput): void {
-		if (!this.hasSubmenuOpen() || target.menu.popover.isOpen() || target.disabled()) return;
+		if (!this.group.hoverOpens(target.cooldown()) || target.menu.popover.isOpen() || target.disabled()) return;
 		target.open(null, input);
+	}
+
+	public cooldownOf(popover: BrnMenuStore['popover']): BrnMs {
+		return (
+			this._entries()
+				.find((entry) => entry.menu.popover === popover)
+				?.cooldown() ?? brnMs(0)
+		);
 	}
 
 	public menuKey(menu: BrnMenuStore, event: KeyboardEvent): BrnMenuRelayed {
