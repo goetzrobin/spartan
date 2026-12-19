@@ -6076,6 +6076,36 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "type": "string",
           },
           {
+            "name": "showCloseButton",
+            "required": false,
+            "type": "boolean | undefined",
+          },
+          {
+            "name": "disablePointerDismissal",
+            "required": false,
+            "type": "boolean | undefined",
+          },
+          {
+            "name": "closeOnEscape",
+            "required": false,
+            "type": "boolean | undefined",
+          },
+          {
+            "name": "initialFocus",
+            "required": false,
+            "type": "BrnInitialFocus",
+          },
+          {
+            "name": "dialogRole",
+            "required": false,
+            "type": "BrnDialogRole | undefined",
+          },
+          {
+            "name": "triggerRemoved",
+            "required": false,
+            "type": "BrnDialogTriggerRemoved | undefined",
+          },
+          {
             "name": "open",
             "required": false,
             "type": "boolean | undefined",
@@ -6083,12 +6113,37 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "defaultOpen",
             "required": false,
-            "type": "boolean | undefined",
+            "type": "boolean",
           },
           {
-            "name": "showCloseButton",
+            "name": "triggerId",
             "required": false,
-            "type": "boolean | undefined",
+            "type": "string | null | undefined",
+          },
+          {
+            "name": "defaultTriggerId",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "modal",
+            "required": false,
+            "type": "boolean | 'trap-focus' | undefined",
+          },
+          {
+            "name": "keepMounted",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "finalFocus",
+            "required": false,
+            "type": "BrnFinalFocus",
+          },
+          {
+            "name": "handle",
+            "required": false,
+            "type": "BrnPopoverHandle | undefined",
           },
         ],
         "models": [],
@@ -6096,6 +6151,10 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "openChange",
             "type": "boolean",
+          },
+          {
+            "name": "openChangeDetails",
+            "type": "BrnPopoverChangeDetails",
           },
           {
             "name": "openChangeComplete",
