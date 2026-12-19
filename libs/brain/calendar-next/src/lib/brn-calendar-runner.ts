@@ -1,11 +1,12 @@
 import type { OutputEmitterRef } from '@angular/core';
 import type { BrnFormControlRef } from '@spartan-ng/brain/form-control-next';
-import { BRN_CALENDAR_DAY_MARK, BRN_CALENDAR_MONTH_MARK } from './brn-calendar-token';
+import { BRN_CALENDAR_DAY_MARK, BRN_CALENDAR_MONTH_MARK, BRN_CALENDAR_ROOT_MARK } from './brn-calendar-token';
 import type { BrnCalendarCommand } from './model/brn-calendar-model';
 import { brnCalendarSelectionValue, type BrnCalendarValue } from './model/brn-calendar-selection';
 
 export interface BrnCalendarRunnerContext<D> {
 	readonly element: HTMLElement;
+	readonly rootId: () => string;
 	readonly control: BrnFormControlRef<BrnCalendarValue<D>>;
 	readonly focusedDateChange: OutputEmitterRef<D>;
 	readonly monthChange: OutputEmitterRef<D>;
@@ -23,7 +24,8 @@ export function brnRunCalendarCommand<D>(
 			const day = `[${BRN_CALENDAR_DAY_MARK}="${context.key(command.date)}"]`;
 			const month = `[${BRN_CALENDAR_MONTH_MARK}="${context.monthKey(command.month)}"]`;
 			context.afterRender(() => {
-				context.element.querySelector<HTMLElement>(`${day}${month}`)?.focus();
+				const root = `[${BRN_CALENDAR_ROOT_MARK}="${context.rootId()}"]`;
+				context.element.querySelector<HTMLElement>(`${day}${month}${root}`)?.focus();
 			});
 			return;
 		}

@@ -18,6 +18,7 @@ function modifiersOf(event: KeyboardEvent): readonly BrnModifierKey[] {
 		type: 'button',
 		'[attr.data-brn-calendar-day]': '_key()',
 		'[attr.data-brn-calendar-month]': '_monthKey()',
+		'[attr.data-brn-calendar-root]': '_calendar.rootId()',
 		'[attr.tabindex]': 'marks().tabStop ? 0 : -1',
 		'[disabled]': 'marks().disabled',
 		'[attr.data-selected]': 'marks().selected ? "" : null',
@@ -34,7 +35,7 @@ function modifiersOf(event: KeyboardEvent): readonly BrnModifierKey[] {
 	},
 })
 export class BrnCalendarDay<D> {
-	private readonly _calendar = inject(BRN_CALENDAR) as BrnCalendarRef<D>;
+	protected readonly _calendar = inject(BRN_CALENDAR) as BrnCalendarRef<D>;
 	private readonly _grid = inject(BRN_CALENDAR_GRID) as BrnCalendarGridRef<D>;
 
 	public readonly date = input.required<D>({ alias: 'brnCalendarDay' });
