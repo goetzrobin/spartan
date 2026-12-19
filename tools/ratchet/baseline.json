@@ -74,7 +74,7 @@
 			"helm": 281
 		},
 		"classesOnlyInShadcn": {
-			"helm": 286
+			"helm": 239
 		},
 		"partsMissingInHelm": {
 			"helm": 51
@@ -133,6 +133,7 @@
 			"drawer-next": 0,
 			"input-otp-next": 0,
 			"slider-next": 0,
+			"toast-next": 0,
 			"core-pure": 0
 		},
 		"@nx/workspace-overlay-no-closure-state": {
@@ -172,6 +173,7 @@
 			"drawer-next": 0,
 			"input-otp-next": 0,
 			"slider-next": 0,
+			"toast-next": 0,
 			"core-pure": 0
 		},
 		"@nx/workspace-overlay-no-module-state": {
@@ -211,6 +213,7 @@
 			"drawer-next": 0,
 			"input-otp-next": 0,
 			"slider-next": 0,
+			"toast-next": 0,
 			"core-pure": 0
 		},
 		"@nx/workspace-overlay-no-raw-timers": {
@@ -250,6 +253,7 @@
 			"drawer-next": 0,
 			"input-otp-next": 0,
 			"slider-next": 0,
+			"toast-next": 0,
 			"core-pure": 0
 		},
 		"@nx/workspace-overlay-no-output-veto": {
@@ -289,6 +293,7 @@
 			"drawer-next": 0,
 			"input-otp-next": 0,
 			"slider-next": 0,
+			"toast-next": 0,
 			"core-pure": 0
 		},
 		"@nx/workspace-overlay-true-events": {
@@ -328,6 +333,7 @@
 			"drawer-next": 0,
 			"input-otp-next": 0,
 			"slider-next": 0,
+			"toast-next": 0,
 			"core-pure": 0
 		},
 		"@nx/workspace-overlay-pure-model": {
@@ -367,6 +373,7 @@
 			"drawer-next": 0,
 			"input-otp-next": 0,
 			"slider-next": 0,
+			"toast-next": 0,
 			"core-pure": 0
 		},
 		"@nx/workspace-overlay-no-default-case": {
@@ -406,6 +413,7 @@
 			"drawer-next": 0,
 			"input-otp-next": 0,
 			"slider-next": 0,
+			"toast-next": 0,
 			"core-pure": 0
 		},
 		"@nx/workspace-overlay-explicit-state-types": {
@@ -445,6 +453,7 @@
 			"drawer-next": 0,
 			"input-otp-next": 0,
 			"slider-next": 0,
+			"toast-next": 0,
 			"core-pure": 0
 		},
 		"@typescript-eslint/switch-exhaustiveness-check": {
@@ -484,6 +493,7 @@
 			"drawer-next": 0,
 			"input-otp-next": 0,
 			"slider-next": 0,
+			"toast-next": 0,
 			"core-pure": 0
 		},
 		"componentsWithoutModel": {
@@ -521,7 +531,8 @@
 			"scroll-area-next": 0,
 			"drawer-next": 0,
 			"input-otp-next": 0,
-			"slider-next": 0
+			"slider-next": 0,
+			"toast-next": 0
 		},
 		"@nx/workspace-overlay-shared-vocabulary": {
 			"alert-dialog-next": 0,
@@ -560,6 +571,7 @@
 			"drawer-next": 0,
 			"input-otp-next": 0,
 			"slider-next": 0,
+			"toast-next": 0,
 			"core-pure": 0
 		},
 		"@nx/workspace-overlay-no-effect": {
@@ -599,6 +611,7 @@
 			"drawer-next": 0,
 			"input-otp-next": 0,
 			"slider-next": 0,
+			"toast-next": 0,
 			"core-pure": 0
 		},
 		"@nx/workspace-overlay-no-linked-signal": {
@@ -638,6 +651,7 @@
 			"drawer-next": 0,
 			"input-otp-next": 0,
 			"slider-next": 0,
+			"toast-next": 0,
 			"core-pure": 0
 		},
 		"@nx/workspace-overlay-no-signal-fields": {
@@ -677,6 +691,7 @@
 			"drawer-next": 0,
 			"input-otp-next": 0,
 			"slider-next": 0,
+			"toast-next": 0,
 			"core-pure": 0
 		},
 		"@nx/workspace-overlay-branded-units": {
@@ -716,6 +731,7 @@
 			"drawer-next": 0,
 			"input-otp-next": 0,
 			"slider-next": 0,
+			"toast-next": 0,
 			"core-pure": 0
 		},
 		"@nx/workspace-overlay-core-owned": {
@@ -755,6 +771,7 @@
 			"drawer-next": 0,
 			"input-otp-next": 0,
 			"slider-next": 0,
+			"toast-next": 0,
 			"core-pure": 0
 		},
 		"@nx/workspace-overlay-shared-helpers": {
@@ -794,6 +811,7 @@
 			"drawer-next": 0,
 			"input-otp-next": 0,
 			"slider-next": 0,
+			"toast-next": 0,
 			"core-pure": 0
 		}
 	}
