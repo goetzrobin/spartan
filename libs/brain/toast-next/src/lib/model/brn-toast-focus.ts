@@ -68,7 +68,7 @@ function pointerClose<Origin>(state: BrnToastFocusState<Origin>): BrnToastFocusS
 	switch (state.pointer.kind) {
 		case 'pressed': {
 			return {
-				state: { ...state, pointer: { kind: 'none' } },
+				state: BRN_TOAST_FOCUS_NONE,
 				commands: [{ type: 'return-focus', origin: state.pointer.origin }],
 			};
 		}

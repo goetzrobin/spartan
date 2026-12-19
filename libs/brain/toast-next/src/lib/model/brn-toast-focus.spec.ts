@@ -65,7 +65,7 @@ describe('BrnToast focus transition table', () => {
 			['button/- []', '-/- []', '-/link []', '-/- []'],
 			['button/- []', '-/- []', 'input/link []', 'input/- [restore-f6]'],
 			['button/select []', '-/select []', '-/link []', '-/- [return:select]'],
-			['button/select []', '-/select []', 'input/link []', 'input/- [return:select]'],
+			['button/select []', '-/select []', 'input/link []', '-/- [return:select]'],
 		]);
 	});
 
@@ -95,7 +95,7 @@ describe('BrnToast focus transition table', () => {
 			['-/- []', '-/- [next:a>b]', '-/- []', '-/- []'],
 			['input/- []', 'input/- [next:a>b]', 'input/- [restore-f6]', 'input/- []'],
 			['-/select []', '-/select [next:a>b]', '-/- [return:select]', '-/select []'],
-			['input/select []', 'input/select [next:a>b]', 'input/- [return:select]', 'input/select []'],
+			['input/select []', 'input/select [next:a>b]', '-/- [return:select]', 'input/select []'],
 		]);
 	});
 });
