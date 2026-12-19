@@ -2,7 +2,7 @@
 
 Sources, each test listed once:
 
-- Base UI `packages/react/src/tooltip`, commit c89b313, with the shared suites its tests call (`packages/react/test`). Ids `tt-<n>`.
+- Base UI `packages/react/src/tooltip`, commit 37df60d (v1.10.0), with the shared suites its tests call (`packages/react/test`). Ids `tt-<n>`.
 - ng-primitives `packages/ng-primitives/tooltip`, commit 9c4c57d. Ids `ngtt-<n>`.
 - 1.x tests of the tooltip, commit 2e76e127. Ids `old-tip-<n>`.
 
@@ -139,7 +139,7 @@ Base UI runs the blocks from here to `dismissal` three times: contained, detache
 ### dismissal
 
 34. `tt-34` **should close when Escape is pressed** (browser; covered)
-    brain: "closes on Escape". Ours is opened by hover, Base UI's by `defaultOpen`.
+    brain: "closes on Escape". Ours is opened by hover, Base UI's by `defaultOpen`. Removed upstream in v1.10.0 (03fb4c0).
 35. `tt-35` **should not open when the trigger was clicked before delay duration** (browser; covered)
     brain: "cancels a pending open when the trigger is pressed first".
 36. `tt-36` **should not open when the trigger receives pointerdown before delay duration** (browser; covered)
@@ -254,6 +254,11 @@ A tooltip whose trigger sits inside the trigger of another tooltip. Base UI lets
 79. `tt-79` **should support nested triggers with a Provider delay={0}** (browser; covered)
     brain (`brn-tooltip-nested.spec.ts`): "opens only the tooltip of the innermost trigger".
 
+### dismissal, added in v1.10.0
+
+80. `tt-199` **closes on a pointerdown on the trigger, before its click** (browser; gap)
+    Missing test: a pointerdown on the trigger of an open tooltip closes it at once, before any click, with the reason `trigger-press`. brain "closes when the trigger is pressed" sends the pointerdown and checks the close, but not the reason and not that it closes before the click.
+
 ## TooltipRoot.detached-triggers.test.tsx
 
 ### does not re-render inactive triggers
@@ -322,6 +327,27 @@ Base UI's Provider is a component around a group of tooltips. Ours is `provideBr
    brain (`brn-tooltip-group.spec.ts`): "waits for the delay of the trigger first, opens a neighbour at once, and waits again after the timeout".
 8. `tt-99` **requires the full delay again once the timeout elapses** (browser; covered)
    brain: "opens the next tooltip at once after one has just closed, and waits again later".
+9. `tt-200` **applies the updated timeout when it changes to $name after closing** (browser; missing feature)
+   The group timeout comes from `provideBrnTooltipConfig` and is read once, when the group is created; it cannot change while the page runs, so there is no way to shorten it to 0 or 100ms after a close.
+10. `tt-201` **keeps the group active for the updated timeout after it increases** (browser; missing feature)
+    The group timeout is read once from `provideBrnTooltipConfig`; it cannot be raised while the group is warm.
+11. `tt-202` **keeps the group active when a closed tooltip unmounts** (browser; gap)
+    Missing test: while one tooltip of a group is open, a closed tooltip of the same group is destroyed; a neighbour hovered next still opens at once.
+12. `tt-203` **waits for the opening delay when the active trigger unmounts** (browser; gap)
+    Missing test: the trigger of the open tooltip of a group is destroyed; the next tooltip of the group then waits its full delay (99ms closed, open at 100ms).
+13. `tt-204` **$name $elapsed ms after the last closed tooltip unmounts** (browser; gap)
+    Missing test: after the last tooltip closes and is destroyed, a neighbour hovered 399ms later opens at once and one hovered 400ms later waits for its delay.
+14. `tt-205` **waits for the opening delay after an Activity hides the provider during its timeout** (browser; gap)
+    Missing test: React's `Activity` has no Angular counterpart; the nearest case is the configured group being destroyed and created again during its timeout, after which a hover waits for the full delay. It may be React-only; moving it out of the total needs the owner's written OK.
+15. `tt-206` **marks a tooltip opened from an adjacent one as instant until the group resets in Strict Mode** (browser; gap)
+    Missing test: a tooltip opened from an adjacent one has `data-instant="delay"`, and after the timeout a new open has no `data-instant`. brain (`brn-tooltip-group.spec.ts`) "opens a neighbour at once and marks it data-instant delay while the first is still open" checks the first half only. React Strict Mode has no Angular counterpart; the case runs once.
+
+### top-level tests, added in v1.10.0
+
+16. `tt-207` **keeps the new group independent when a shared tooltip $name** (browser; gap)
+    Missing test: a tooltip shared through a handle by triggers in two groups (moved from a trigger in no group, or reopened during the first group's timeout) opens from the second group, and a tooltip of the first group then opens without closing it.
+17. `tt-208` **does not re-render an unrelated trigger when another tooltip takes over the group** (browser; gap)
+    Missing test: Base UI counts React renders of a third trigger; the Angular counterpart is that the third trigger's attributes never change while hover moves the open tooltip between two others of its group (as tt-80 to tt-83).
 
 ## TooltipTrigger.test.tsx
 
@@ -387,7 +413,9 @@ The portal creates the positioner (`[data-brn-popover-positioner]`) around `brnT
 Called from TooltipRoot.test.tsx with hover triggers and no popup role, so the suite's ARIA block does not run.
 
 1. `tt-116` **dismisses after a composition is dropped without compositionend** (tree; shared conformance-1)
+   Moved upstream in v1.10.0 to popupDismissConformanceTests, `IME composition` (#6488, 03fb4c0).
 2. `tt-117` **preserves the popup for an IME Escape identified by isComposing or keyCode 229** (tree; shared conformance-2-3)
+   Moved upstream in v1.10.0 to popupDismissConformanceTests, `IME composition` (#6488, 03fb4c0).
 3. `tt-118` **opens the popup with the `open` prop** (model; shared conformance-4)
 4. `tt-119` **reports every close request while `open={true}` keeps the popup open** (model; shared conformance-5)
 5. `tt-120` **opens initially and remains uncontrolled** (model; shared conformance-6)
@@ -428,6 +456,106 @@ Called from TooltipRoot.test.tsx with hover triggers and no popup role, so the s
 26. `tt-141` **removes the popup when there is no exit animation defined** (browser; covered)
     brain: "closes when the pointer leaves". brain: "closes on Escape".
 27. `tt-142` **hides the kept-mounted popup once the exit animation finishes** (browser; shared conformance-31)
+
+## Shared suite: popupDismissConformanceTests
+
+Added in v1.10.0 (#6488, 03fb4c0). Called from TooltipRoot.test.tsx with the popupConformanceTests component, outside presses that dismiss on the press for mouse and touch (`sloppy`), and `opensAlongsideOtherInstances: false`, so the tests with two open instances do not run. Its IME tests "dismisses after a composition is dropped without compositionend" and "preserves the popup for an IME Escape identified by $name" moved here from popupConformanceTests and keep their ids, tt-116 and tt-117, above.
+
+1. `tt-209` **prevents the default action of the Escape key that closes it** (browser; gap)
+   Missing test: the Escape keydown that closes the tooltip has `defaultPrevented`, and the close reason is `escape-key`.
+2. `tt-210` **passes the Escape keydown to onOpenChange** (browser; gap)
+   Missing test: the close details of an Escape close carry the keydown event itself.
+3. `tt-211` **keeps the default action of an Escape key whose close is canceled** (browser; gap)
+   Missing test: when the close is cancelled, the Escape keydown is not `defaultPrevented` and the tooltip stays open.
+4. `tt-212` **dismisses on an Escape after the composition ends** (browser; gap)
+   Missing test: an Escape with `isComposing` during a composition is ignored; once the composition has ended (and its 5ms grace has passed) the next Escape closes.
+5. `tt-213` **$name** (browser; gap)
+   The family "preserves a reopened popup when the composition ends right before the Escape" and "dismisses a reopened popup when the composition ended while it was closed". Missing test: a composition starts while the tooltip is open; it closes and opens again; an Escape right after `compositionend` is ignored when the composition ended after the reopen, and closes when it ended while the tooltip was closed.
+6. `tt-214` **closes on an outside click** (browser; gap)
+   Missing test: a click on an element outside the open tooltip closes it with the reason `outside-press`.
+7. `tt-215` **stays open on a click inside the popup** (browser; gap)
+   Missing test: a full press and click inside the tooltip popup reports nothing and keeps it open.
+8. `tt-216` **closes on an outside press that a listener on its target stops** (browser; gap)
+   Missing test: an outside element whose `pointerdown`, `mousedown` and `click` listeners call `stopPropagation()` still closes the tooltip when pressed.
+9. `tt-217` **$name on a press on $on of a scrolling outside element** (browser; gap)
+   Missing test: a press on the scrollbar of a scrolling outside element (vertical, left vertical in right-to-left, horizontal) keeps the tooltip open; a press on the content beside it closes it.
+10. `tt-218` **closes on a press on $name when rendered in a shadow root** (browser; gap)
+    Missing test: with the tooltip portalled into a shadow root, a press on another element of that shadow root, and one on the page outside it, closes it and the details name the trigger.
+11. `tt-219` **registers its document touch listeners as passive** (browser; gap)
+    Missing test: the document listeners for `touchstart`, `touchmove` and `touchend` that an open tooltip adds are all passive.
+12. `tt-220` **does not cancel the default action of an outside touchmove** (browser; gap)
+    Missing test: a cancelable `touchmove` outside the open tooltip is not `defaultPrevented`.
+13. `tt-221` **closes on the outside $pointerType press, before its click** (browser; gap)
+    Missing test: a mouse or pen `pointerdown` plus `mousedown` outside closes the tooltip before any click.
+14. `tt-222` **closes as soon as an outside touch moves more than 10px** (browser; gap)
+    Missing test: an outside touch that moves 6px keeps the tooltip open; at 12px it closes.
+15. `tt-223` **$name when an outside touch that moved $distance px ends** (browser; gap)
+    Missing test: an outside touch that ends after moving 6px closes the tooltip; one that moved 4px keeps it open.
+16. `tt-224` **ignores a touch that began before the popup reopened and moves $distance px** (browser; gap)
+    Missing test: a touch that started before the tooltip closed and opened again does not close it when it moves 6px or 12px and ends; a fresh touch that moves 12px does.
+17. `tt-225` **closes on the mouse event that follows an outside tap, not on its pointerdown** (browser; gap)
+    Missing test: a touch `pointerdown` and `touchstart` outside keep the tooltip open; the compatibility `mousedown` after `touchend` closes it.
+18. `tt-226` **$name on a mouse event $heldFor ms into an outside touch that has not ended** (browser; gap)
+    Missing test: a `mousedown` 999ms into an outside touch that has not ended closes the tooltip; one at 1000ms does not.
+19. `tt-227` **stays open when a touch that starts inside the popup moves away** (browser; gap)
+    Missing test: a touch that starts inside the tooltip popup and moves 12px reports nothing.
+
+## Shared suite: portalConformanceTests
+
+Added in v1.10.0 (#6488, 03fb4c0). Called from TooltipPortal.test.tsx with an open tooltip and `exhaustive: true`, so the `container resolution` and `prop: render` blocks run too. Ours is the `container` of `*brnTooltipPortal` (an element, a shadow root, a selector or `null`); the existing container tests (`brn-tooltip-container.spec.ts`, ngtt-49 and ngtt-50) pass a selector. Many of these tests are about React refs, commits and the React tree; they are listed as Base UI has them, and moving any out of the total needs the owner's written OK.
+
+1. `tt-228` **renders the popup inside an element** (browser; gap)
+   Missing test: an open tooltip given an element as its container renders inside it. ngtt-49 passes a selector.
+2. `tt-229` **renders the popup inside the element of a ref** (browser; missing feature)
+   The container takes an element, a shadow root or a selector, not a ref object (`ElementRef`) that is filled later.
+3. `tt-230` **renders the popup inside a container that is set after the first render** (browser; gap)
+   Missing test: an open tooltip whose container input goes from `null` to an element created after the first render moves into it. ngtt-50 changes the container between opens only.
+4. `tt-231` **moves the popup when the container changes** (browser; gap)
+   Missing test: an open tooltip moves into a container given while it is open, and back to the default container when the container is cleared, without closing.
+5. `tt-232` **mounts only inside the ref of $name attached in the same commit (strict: $strict)** (browser; missing feature)
+   No ref container (see tt-229). The Angular counterpart would be a container element declared in the same template, around or after the tooltip, that the portal never mounts outside of, even for a moment.
+6. `tt-233` **dispatches a nested popup click once per ancestor (stopPropagation: $stopPropagation)** (browser; missing feature)
+   React events from a portalled popup bubble through the React tree to the portal and its ancestors. Ours are DOM events, which bubble from where the popup is mounted, not through the template that declared it.
+7. `tt-234` **dispatches a bubbling event from the popup to React ancestors once** (browser; missing feature)
+   React tree bubbling, as tt-233.
+8. `tt-235` **dispatches a bubbling event from the popup to the portal element once** (browser; gap)
+   Missing test: a click on the popup reaches a listener on the positioner element the portal creates exactly once.
+
+### container resolution
+
+9. `tt-236` **mounts inside an ancestor ref before the next paint** (browser; missing feature)
+   No ref container (see tt-229).
+10. `tt-237` **mounts the popup once in a connected container when later updates replace its ref** (browser; missing feature)
+    No ref container (see tt-229).
+11. `tt-238` **$name a container that replaces a ref before it attaches** (browser; missing feature)
+    No ref container (see tt-229).
+12. `tt-239` **renders the popup in the default container when a ref stays empty** (browser; missing feature)
+    No ref container (see tt-229). The nearest case, a `null` container, renders in the body (ngtt-50).
+13. `tt-240` **mounts a popup $name inside the portal it is rendered in** (browser; gap)
+    Missing test: a tooltip opened inside an open tooltip, with no container, mounts inside the outer portal. The portal reads its parent's `mountedIn()` as its default container; no tooltip test checks it.
+14. `tt-241` **mounts deeply nested popups inside the refs of their ancestors** (browser; missing feature)
+    No ref container (see tt-229).
+15. `tt-242` **mounts sibling popups in their ancestor refs without a commit for each** (browser; missing feature)
+    No ref container (see tt-229); the commit count is React's.
+16. `tt-243` **keeps the popup connected when an exit animation removes its container in the same checkpoint** (browser; gap)
+    Missing test: the container of a tooltip in its exit animation is removed in the same change; the popup stays connected until the animation ends.
+17. `tt-244` **$name without canceling the transition** (browser; missing feature)
+    Runs during a React `ViewTransition` with ref containers; no counterpart (see tt-229).
+18. `tt-245` **does not cancel a transition that reveals a hidden pending popup** (browser; missing feature)
+    React `Activity` and `ViewTransition`; no counterpart.
+
+### prop: render
+
+Base UI runs these four with each of nine `render` props of the Portal part. Our portal is a structural directive with no `render` input.
+
+19. `tt-246` **renders the popup after the own children of the portal element** (browser; missing feature)
+    No `render` input on the portal.
+20. `tt-247` **dispatches a bubbling event from the popup to React ancestors once** (browser; missing feature)
+    No `render` input, and React tree bubbling (tt-234).
+21. `tt-248` **dispatches a bubbling event from the popup to the portal element once** (browser; missing feature)
+    No `render` input on the portal.
+22. `tt-249` **mounts the popup content in the document when the portal element is replaced** (browser; missing feature)
+    No `render` input on the portal.
 
 ## Shared suite: detachedTriggersConformanceTests
 
@@ -489,6 +617,8 @@ Called from TooltipViewport.test.tsx. `brnTooltipViewport` with a `brnTooltipVie
    viewport (`brn-tooltip-viewport.spec.ts`): "keeps the latest transition active during rapid trigger changes".
 10. `tt-168` **cleans up the transition when a lagging payload remounts the current container** (browser; covered)
     viewport (`brn-tooltip-viewport.spec.ts`): "cleans up the transition when a late payload remounts the current container".
+11. `tt-250` **anchors a transitioning fixed positioner with $name** (browser; gap)
+    Added in v1.10.0. Missing test: a tooltip with a viewport and a fixed positioner, mid transition, keeps its edge on the trigger with a smaller visual viewport (side top) and inside a transformed portal (side left).
 
 ## Shared suite: positionerConformanceTests
 
@@ -514,6 +644,8 @@ Called from TooltipPositioner.test.tsx with a Viewport, `top` as the default sid
    viewport (`brn-tooltip-viewport.spec.ts`): "places by top and left with a viewport".
 10. `tt-178` **updates positioning when Viewport mounts and unmounts** (browser; covered)
     viewport (`brn-tooltip-viewport.spec.ts`): "places by a transform without a viewport and by top and left with one, again on each change".
+11. `tt-251` **marks the anchor hidden while a scrolling ancestor clips it** (browser; gap)
+    Added in v1.10.0. Missing test: a tooltip whose trigger is scrolled out of a scrolling ancestor gets `data-anchor-hidden` on its positioner, and loses it when the trigger is scrolled back. The popover engine sets the attribute (`brn-float.ts`); no tooltip test checks it.
 
 # ng-primitives tooltip tests
 
