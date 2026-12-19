@@ -1580,6 +1580,10 @@
 		@apply p-3 [--cell-radius:var(--radius-4xl)] [--cell-size:--spacing(8)];
 	}
 
+	.spartan-calendar-dropdown-root {
+		@apply has-focus:border-ring border-input has-focus:ring-ring/30 border has-focus:ring-3;
+	}
+
 	.spartan-calendar-caption-label {
 		@apply h-8 ps-3 pe-2;
 	}

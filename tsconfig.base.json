@@ -135,6 +135,7 @@
 			"@spartan-ng/helm/button-next": ["libs/helm/button-next/src/index.ts"],
 			"@spartan-ng/helm/button-group": ["libs/helm/button-group/src/index.ts"],
 			"@spartan-ng/helm/calendar": ["libs/helm/calendar/src/index.ts"],
+			"@spartan-ng/helm/calendar-next": ["libs/helm/calendar-next/src/index.ts"],
 			"@spartan-ng/helm/card": ["libs/helm/card/src/index.ts"],
 			"@spartan-ng/helm/carousel": ["libs/helm/carousel/src/index.ts"],
 			"@spartan-ng/helm/chart": ["libs/helm/chart/src/index.ts"],

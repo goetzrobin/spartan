@@ -457,6 +457,48 @@
 			"args": []
 		},
 		{
+			"id": "calendar-next--default",
+			"route": "/test/calendar-next/default",
+			"source": "apps/ui-stories/stories/calendar-next.stories.ts",
+			"story": "Default",
+			"args": []
+		},
+		{
+			"id": "calendar-next--disabled-dates",
+			"route": "/test/calendar-next/disabled-dates",
+			"source": "apps/ui-stories/stories/calendar-next.stories.ts",
+			"story": "DisabledDates",
+			"args": []
+		},
+		{
+			"id": "calendar-next--month-and-year-selection",
+			"route": "/test/calendar-next/month-and-year-selection",
+			"source": "apps/ui-stories/stories/calendar-next.stories.ts",
+			"story": "MonthAndYearSelection",
+			"args": []
+		},
+		{
+			"id": "calendar-next--multiple",
+			"route": "/test/calendar-next/multiple",
+			"source": "apps/ui-stories/stories/calendar-next.stories.ts",
+			"story": "Multiple",
+			"args": []
+		},
+		{
+			"id": "calendar-next--range",
+			"route": "/test/calendar-next/range",
+			"source": "apps/ui-stories/stories/calendar-next.stories.ts",
+			"story": "Range",
+			"args": []
+		},
+		{
+			"id": "calendar-next--right-to-left",
+			"route": "/test/calendar-next/right-to-left",
+			"source": "apps/ui-stories/stories/calendar-next.stories.ts",
+			"story": "RightToLeft",
+			"args": []
+		},
+		{
 			"id": "card--default",
 			"route": "/test/card/default",
 			"source": "apps/ui-stories/stories/card.stories.ts",
