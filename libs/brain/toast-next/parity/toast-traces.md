@@ -18,13 +18,20 @@ toast-next has no 1.x: the 1.x toast is the sonner port, whose 1.x tests stay in
 Where Base UI and toast-next disagree, Base UI wins. These are the places where toast-next cannot do what
 Base UI does, each with the reason.
 
-1. **An empty part stays in the DOM, hidden** (`toast-165`). Base UI renders nothing for a Title or
+1. **An empty part stays in the DOM, hidden** (`toast-165`, `toast-4`, `toast-6`). Base UI renders nothing for a Title or
    Description without content. Angular cannot remove an element it has already created from inside the
    part, so `brn-toast-title` and `brn-toast-description` stay in the DOM with `hidden`, no `id`, and do not
    register with the root: the root gets no `aria-labelledby` / `aria-describedby`, as in Base UI. The
    elements render the toast's own title and description when nothing is projected, and projected content
    wins, as in Base UI. The attribute forms (`[brnToastTitle]`, `[brnToastDescription]`) always label the
    root: their content is the consumer's.
+   The action is the same: `brn-toast-action` renders the toast's `actionProps.children`, which win over
+   projected content as in Base UI, and without either it stays in the DOM with `hidden` where Base UI
+   renders nothing. A component in brain takes an element selector, so `brn-toast-action` is a button the
+   way Base UI's `nativeButton={false}` is one: `role="button"`, a tab stop, Enter and Space activate it, and
+   disabled is `aria-disabled` with `tabindex="-1"`. The native form, `button[brnToastAction]`, forwards the
+   id, disabled and onClick of `actionProps` too, but keeps its consumer's content: it is hidden only when
+   `actionProps.children` is empty.
 
 # Base UI toast tests
 
@@ -35,8 +42,10 @@ Base UI does, each with the reason.
 2. `toast-2` **performs an action when clicked** (browser)
 3. `toast-3` **forwards actionProps to the button** (browser)
 4. `toast-4` **does not render if it has no children** (browser)
+   The button is hidden instead of removed, see difference 1.
 5. `toast-5` **renders content passed through the render prop** (browser)
 6. `toast-6` **does not render a childless render prop when there is no action content** (browser)
+   The button is hidden instead of removed, see difference 1.
 7. `toast-7` **renders the toast action content through a childless render prop** (browser)
 
 ## ToastArrow.test.tsx

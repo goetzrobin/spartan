@@ -1,7 +1,39 @@
-import { Directive } from '@angular/core';
+import {
+	booleanAttribute,
+	ChangeDetectionStrategy,
+	Component,
+	computed,
+	Directive,
+	ElementRef,
+	HostAttributeToken,
+	inject,
+	input,
+	type Signal,
+	viewChild,
+} from '@angular/core';
 import { injectBrnToastProvider } from './brn-toast-provider';
-import { injectBrnToastRoot } from './brn-toast-root';
+import { type BrnToastRoot, injectBrnToastRoot } from './brn-toast-root';
 import type { BrnToastCloseFocus } from './model/brn-toast-model';
+
+interface BrnToastActionBindings {
+	readonly id: Signal<string | null>;
+	readonly disabled: Signal<boolean>;
+	readonly children: Signal<string | null>;
+	click(): void;
+}
+
+function actionBindings(root: BrnToastRoot, disabled: Signal<boolean>): BrnToastActionBindings {
+	const hostId = inject(new HostAttributeToken('id'), { optional: true });
+	const isDisabled = computed(() => disabled() || (root.actionProps()?.disabled ?? false));
+	return {
+		id: computed(() => root.actionProps()?.id ?? hostId),
+		disabled: isDisabled,
+		children: computed(() => root.actionProps()?.children ?? null),
+		click: () => {
+			if (!isDisabled()) root.actionProps()?.onClick?.();
+		},
+	};
+}
 
 @Directive({
 	selector: 'button[brnToastAction]',
@@ -9,10 +41,71 @@ import type { BrnToastCloseFocus } from './model/brn-toast-model';
 	host: {
 		type: 'button',
 		'[attr.data-type]': '_root.type()',
+		'[attr.id]': '_action.id()',
+		'[disabled]': '_action.disabled()',
+		'[hidden]': '_action.children() === ""',
+		'(click)': '_action.click()',
 	},
 })
 export class BrnToastAction {
 	protected readonly _root = injectBrnToastRoot('BrnToastAction');
+
+	public readonly disabled = input(false, { transform: booleanAttribute });
+
+	protected readonly _action = actionBindings(this._root, this.disabled);
+}
+
+@Component({
+	selector: 'brn-toast-action',
+	exportAs: 'brnToastAction',
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	host: {
+		role: 'button',
+		'[attr.tabindex]': '_action.disabled() ? -1 : 0',
+		'[attr.aria-disabled]': '_action.disabled() ? "true" : null',
+		'[attr.data-type]': '_root.type()',
+		'[attr.id]': '_action.id()',
+		'[hidden]': '!_rendered()',
+		'(click)': '_action.click()',
+		'(keydown)': '_keydown($event)',
+		'(keyup)': '_keyup($event)',
+	},
+	template: `
+		@if (_action.children() !== null) {
+			{{ _action.children() }}
+		} @else {
+			<ng-content><ng-container #fallback /></ng-content>
+		}
+	`,
+})
+export class BrnToastActionElement {
+	protected readonly _root = injectBrnToastRoot('BrnToastActionElement');
+	private readonly _fallback = viewChild('fallback', { read: ElementRef });
+
+	public readonly disabled = input(false, { transform: booleanAttribute });
+
+	protected readonly _action = actionBindings(this._root, this.disabled);
+	protected readonly _rendered = computed(() => {
+		const children = this._action.children();
+		return children === null ? this._fallback() === undefined : children !== '';
+	});
+
+	protected _keydown(event: KeyboardEvent): void {
+		if (this._action.disabled() || event.target !== event.currentTarget) return;
+		if (event.key !== 'Enter' && event.key !== ' ') return;
+		if (event.defaultPrevented) return;
+		event.preventDefault();
+		if (event.key === 'Enter') this._activate(event);
+	}
+
+	protected _keyup(event: KeyboardEvent): void {
+		if (this._action.disabled() || event.target !== event.currentTarget) return;
+		if (event.key === ' ' && !event.defaultPrevented) this._activate(event);
+	}
+
+	private _activate(event: KeyboardEvent): void {
+		if (event.currentTarget instanceof HTMLElement) event.currentTarget.click();
+	}
 }
 
 @Directive({

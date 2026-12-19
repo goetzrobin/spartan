@@ -23358,10 +23358,29 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
     "brain": {
       "BrnToastAction": {
         "exportAs": "brnToastAction",
-        "inputs": [],
+        "inputs": [
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "unknown",
+          },
+        ],
         "models": [],
         "outputs": [],
         "selector": "button[brnToastAction]",
+      },
+      "BrnToastActionElement": {
+        "exportAs": "brnToastAction",
+        "inputs": [
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "unknown",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "brn-toast-action",
       },
       "BrnToastAnnouncer": {
         "inputs": [],

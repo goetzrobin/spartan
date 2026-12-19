@@ -5,6 +5,13 @@ export type BrnToastPriority = 'low' | 'high';
 
 export type BrnToastCallback = () => void;
 
+export interface BrnToastActionProps {
+	readonly children: string | null;
+	readonly id: string | null;
+	readonly onClick: BrnToastCallback | null;
+	readonly disabled: boolean;
+}
+
 export interface BrnToastDetails<Data> {
 	readonly title: string | null;
 	readonly description: string | null;
@@ -14,6 +21,7 @@ export interface BrnToastDetails<Data> {
 	readonly data: Data | null;
 	readonly onClose: BrnToastCallback | null;
 	readonly onRemove: BrnToastCallback | null;
+	readonly actionProps: BrnToastActionProps | null;
 }
 
 export type BrnToastChanges<Data> = Readonly<Partial<BrnToastDetails<Data>>>;
@@ -185,6 +193,7 @@ export function brnToastDetails<Data>(changes: BrnToastChanges<Data>): BrnToastD
 		data: null,
 		onClose: null,
 		onRemove: null,
+		actionProps: null,
 		...changes,
 	};
 }

@@ -93,6 +93,7 @@ export class BrnToastRoot<Data = unknown> {
 	public readonly titleId = computed(() => this._labelId('title'));
 	public readonly descriptionId = computed(() => this._labelId('description'));
 	public readonly type = computed(() => this._entry().content.type);
+	public readonly actionProps = computed(() => this._entry().content.actionProps);
 	public readonly directions = computed<readonly BrnActivationDirection[]>(() => {
 		const directions = this.swipeDirection();
 		return typeof directions === 'string' ? [directions] : directions;

@@ -1,5 +1,5 @@
 import { BrnToastAnnouncer } from './lib/brn-toast-announcer';
-import { BrnToastAction, BrnToastClose } from './lib/brn-toast-buttons';
+import { BrnToastAction, BrnToastActionElement, BrnToastClose } from './lib/brn-toast-buttons';
 import { BrnToastContent } from './lib/brn-toast-content';
 import { BrnToastFocusGuard } from './lib/brn-toast-focus-guard';
 import {
@@ -41,5 +41,6 @@ export const BrnToastImports = [
 	BrnToastDescription,
 	BrnToastDescriptionElement,
 	BrnToastAction,
+	BrnToastActionElement,
 	BrnToastClose,
 ] as const;
