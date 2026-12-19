@@ -256,8 +256,8 @@ brn-input-otp.base-ui-root-value.spec.ts: "supports custom normalization when `v
 
 1. `otp-94` **forwards root `aria-describedby` to the group** (browser; covered)
    brn-input-otp.base-ui-root.spec.ts: "forwards root `aria-describedby` to the group".
-2. `otp-167` **omits aria-describedby when there are no description IDs** (browser; gap)
-   Open, new in v1.10.0 (Base UI pull 6421, 95ec4b4). No test of the rewrite covers it yet.
+2. `otp-167` **omits aria-describedby when there are no description IDs** (browser; covered)
+   brn-input-otp.base-ui-root.spec.ts: "omits aria-describedby when there are no description ids". New in v1.10.0 (Base UI pull 6421, 95ec4b4).
 3. `otp-95` **forwards root `aria-labelledby` to the group only** (browser; covered)
    brn-input-otp.base-ui-root.spec.ts: "forwards root `aria-labelledby` to the group only".
 

@@ -20,9 +20,9 @@ scrolling activity of each axis, who scrolls (`programmatic`, `user`, `touch`, `
 test here is a **browser** test, and every trace below without a status has a tagged test. `brn-scroll-area.server.spec.ts`
 carries no trace: it proves that a server render measures nothing and starts no wait. The viewport's hover probe and its
 animation wait start on `viewport-mounted`, which the viewport sends after its first browser render, where Base UI uses a
-layout effect that never runs on the server. Eleven traces are open (`gap`):
-`sa-4` to `sa-8` need a WebKit runner, `sa-95` and `sa-87` need an owner decision, `sa-113` and `sa-114`
-are new in v1.10.0 and have no test yet, and `ng-sa-1` and `ng-sa-2` are intended changes recorded in
+layout effect that never runs on the server. Ten traces are open (`gap`):
+`sa-4` to `sa-8` need a WebKit runner, `sa-95` and `sa-87` need an owner decision, `sa-114` is new in
+v1.10.0 and has no test yet, and `ng-sa-1` and `ng-sa-2` are intended changes recorded in
 `scroll-area-1x.json`.
 
 ## Differences
@@ -227,8 +227,8 @@ Where Base UI and 1.x disagree, Base UI wins. These are the places where the rew
 
 ## viewport/ScrollAreaViewport.test.tsx
 
-1. `sa-113` **registers its CSS properties before layout effects in the same commit run** (browser; gap)
-   Open, new in v1.10.0 (Base UI #6486). Upstream (`viewport/ScrollAreaViewport.test.tsx:32-64`) loads a fresh module with `CSS.registerProperty` stubbed and asserts the four overflow properties are registered before a sibling's layout effect runs. We register them in `brnInstallScrollAreaStyles` (`brn-scroll-area-dom.ts`); no test of the rewrite asserts that order yet.
+1. `sa-113` **registers its CSS properties before layout effects in the same commit run** (browser)
+   New in v1.10.0 (Base UI #6486). Upstream (`viewport/ScrollAreaViewport.test.tsx:32-64`) loads a fresh module with `CSS.registerProperty` stubbed and asserts the four overflow properties are registered before a sibling's layout effect runs. `brn-scroll-area-register.spec.ts` is its own file, so its document has no scroll area style yet (the fresh module), stubs `CSS.registerProperty`, and reads the count from a sibling's `afterNextRender` in the `earlyRead` phase, the first render hook a sibling has: 4. It fails when the root registers in its own `afterNextRender` instead of its constructor.
 2. `sa-91` **only hides scrollbars with ::-webkit-scrollbar where scrollbar-width is unsupported** (browser)
 3. `sa-92` **does not use a presentational role on the focusable viewport** (browser)
 4. `sa-93` **handles a user scroll callback unmounting the viewport** (browser)
