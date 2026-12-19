@@ -1,15 +1,20 @@
 import { DOCUMENT, isPlatformServer } from '@angular/common';
 import {
+	ApplicationRef,
 	type ComponentRef,
 	Directive,
 	type ElementRef,
 	type EmbeddedViewRef,
+	EnvironmentInjector,
 	InjectionToken,
+	type OnChanges,
 	type OnDestroy,
 	type OnInit,
 	PLATFORM_ID,
+	type SimpleChanges,
 	TemplateRef,
 	ViewContainerRef,
+	createComponent,
 	inject,
 	input,
 	isDevMode,
@@ -98,7 +103,7 @@ function brnDestroyMount<TContext>(mount: BrnPortalMount<TContext>): void {
 	providers: [provideBrnPopoverFormIsolation()],
 })
 export class BrnPopoverPortal<TContext extends object = object, TPayload = unknown>
-	implements OnInit, OnDestroy, BrnPopoverPortalRef
+	implements OnChanges, OnInit, OnDestroy, BrnPopoverPortalRef
 {
 	public readonly context = input<TContext | undefined>(undefined, { alias: 'brnPopoverPortalContext' });
 	public readonly handle = input<BrnPopoverHandle<TPayload> | undefined>(undefined, {
@@ -110,6 +115,8 @@ export class BrnPopoverPortal<TContext extends object = object, TPayload = unkno
 	);
 	private readonly _template = inject<TemplateRef<BrnPopoverPortalContext<TContext, TPayload>>>(TemplateRef);
 	private readonly _viewContainer = inject(ViewContainerRef);
+	private readonly _environment = inject(EnvironmentInjector);
+	private readonly _app = inject(ApplicationRef);
 	private readonly _document = inject(DOCUMENT);
 	private readonly _popover = injectBrnPopoverParent('*brnPopoverPortal');
 	private readonly _ownerRole = inject(BRN_POPOVER_PORTAL_OWNER);
@@ -127,6 +134,30 @@ export class BrnPopoverPortal<TContext extends object = object, TPayload = unkno
 		_context: unknown,
 	): _context is BrnPopoverPortalContext<TContext, TPayload> {
 		return true;
+	}
+
+	ngOnChanges(changes: SimpleChanges<BrnPopoverPortal<TContext, TPayload>>): void {
+		if (changes.container === undefined || changes.container.firstChange) return;
+		const mount = this._mount;
+		switch (mount.kind) {
+			case 'unmounted':
+			case 'server':
+			case 'mounting': {
+				return;
+			}
+			case 'placed': {
+				const container = this._containerElement();
+				for (const node of mount.view.rootNodes) if (node instanceof Node) container.appendChild(node);
+				this._mount = { ...mount, container };
+				return;
+			}
+			case 'positioned': {
+				const container = this._containerElement();
+				container.appendChild((mount.positioner.location as ElementRef<HTMLElement>).nativeElement);
+				this._mount = { ...mount, container };
+				return;
+			}
+		}
 	}
 
 	ngOnInit(): void {
@@ -155,9 +186,13 @@ export class BrnPopoverPortal<TContext extends object = object, TPayload = unkno
 			this._place(view, container);
 			return;
 		}
-		const positioner = this._viewContainer.createComponent(BrnPopoverPositioner);
-		const host = (positioner.location as ElementRef<HTMLElement>).nativeElement;
-		container.appendChild(host);
+		const host = container.appendChild(this._document.createElement('brn-popover-positioner'));
+		const positioner = createComponent(BrnPopoverPositioner, {
+			environmentInjector: this._environment,
+			elementInjector: this._viewContainer.injector,
+			hostElement: host,
+		});
+		this._app.attachView(positioner.hostView);
 		const view = this._embed(Object.assign(payload, this.context(), { close }), positioner);
 		const owner = brnPlacePortalOwner(
 			this._ownerRole,
