@@ -195,6 +195,27 @@ describe('BrnCalendarYearCell and BrnCalendarMonthCell', () => {
 		}
 	});
 
+	it('moves from the cell that had the key when focus is on a cell that is not the tab stop', async () => {
+		const { click, cell, key, tabStop } = await renderViews();
+		await click(TO_MONTHS);
+		cell('m7').focus();
+		await key('ArrowRight');
+		expect(tabStop()).toBe('m8');
+		expect(document.activeElement).toBe(cell('m8'));
+	});
+
+	it('moves two cells when two arrow keys reach the same cell before a render', async () => {
+		const { click, cell, tabStop, update } = await renderViews();
+		await click(TO_MONTHS);
+		const first = cell('m4');
+		first.focus();
+		press(first, 'ArrowRight');
+		press(first, 'ArrowRight');
+		await update();
+		expect(tabStop()).toBe('m6');
+		expect(document.activeElement).toBe(cell('m6'));
+	});
+
 	it('moves by a year per cell and by a page with the page keys in the years view', async () => {
 		const { click, cell, key, tabStop } = await renderViews();
 		await click(TO_YEARS);

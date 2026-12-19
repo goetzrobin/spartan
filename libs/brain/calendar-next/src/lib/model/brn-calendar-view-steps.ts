@@ -1,5 +1,10 @@
 import { brnCalendarNearestEnabledInMonth, type BrnCalendarSearchStep } from './brn-calendar-availability';
-import { BRN_CALENDAR_MONTHS_PER_YEAR, brnCalendarMonthStart, brnCalendarShiftMonthStart } from './brn-calendar-dates';
+import {
+	BRN_CALENDAR_MONTHS_PER_YEAR,
+	brnCalendarMonthStart,
+	brnCalendarSameMonth,
+	brnCalendarShiftMonthStart,
+} from './brn-calendar-dates';
 import type {
 	BrnCalendarCommand,
 	BrnCalendarContext,
@@ -41,7 +46,23 @@ function cellOutOfRange<D>(state: BrnCalendarPickingState<D>, context: BrnCalend
 }
 
 function at<D>(state: BrnCalendarPickingState<D>, cursor: D): BrnCalendarPickingState<D> {
-	return { kind: state.kind, focused: state.focused, month: state.month, cursor };
+	return { kind: state.kind, focused: state.focused, month: state.month, cursor, from: null };
+}
+
+function sameCell<D>(state: BrnCalendarPickingState<D>, context: BrnCalendarContext<D>, a: D, b: D): boolean {
+	const { dates } = context;
+	switch (state.kind) {
+		case 'months': {
+			return brnCalendarSameMonth(dates, a, b);
+		}
+		case 'years': {
+			return dates.getYear(a) === dates.getYear(b);
+		}
+	}
+}
+
+function keyOrigin<D>(state: BrnCalendarPickingState<D>, context: BrnCalendarContext<D>, cell: D): D {
+	return state.from !== null && sameCell(state, context, cell, state.from) ? state.cursor : cell;
 }
 
 function settled<D>(state: BrnCalendarPickingState<D>, context: BrnCalendarContext<D>): BrnCalendarPickingState<D> {
@@ -108,11 +129,17 @@ function cellKeyPressed<D, Cause>(
 	context: BrnCalendarContext<D>,
 ): BrnCalendarStep<D, Cause> {
 	if (context.disabled || event.modifiers.length > 0) return brnCalendarIgnored(state);
-	const target = brnCalendarViewKeyTarget(state, context, event.key, event.direction);
+	const cell = brnCalendarMonthStart(context.dates, event.cell);
+	const origin = at(state, keyOrigin(state, context, cell));
+	const target = brnCalendarViewKeyTarget(origin, context, event.key, event.direction);
 	if (target === null) return brnCalendarIgnored(state);
 	const prevented: BrnCalendarCommand<D, Cause> = { type: 'prevent-default', cause: event.cause };
 	if (cellOutOfRange(state, context, target)) return { state, commands: [prevented], result: 'ignored' };
-	const moved = at(state, target);
+	const moved: BrnCalendarPickingState<D> = {
+		...origin,
+		cursor: target,
+		from: sameCell(state, context, target, cell) ? null : cell,
+	};
 	return { state: moved, commands: [prevented, ...focusingCell<D, Cause>(moved, context)], result: 'accepted' };
 }
 
@@ -152,7 +179,10 @@ function yearCellPressed<D, Cause>(
 		case 'years': {
 			if (brnCalendarYearOutOfRange(context, year)) return brnCalendarIgnored(state);
 			const cursor = brnCalendarMonthStart(dates, dates.set(state.cursor, { year: dates.getYear(year) }));
-			const months = settled<D>({ kind: 'months', focused: state.focused, month: state.month, cursor }, context);
+			const months = settled<D>(
+				{ kind: 'months', focused: state.focused, month: state.month, cursor, from: null },
+				context,
+			);
 			return { state: months, commands: focusingCell<D, Cause>(months, context), result: 'accepted' };
 		}
 	}
@@ -182,6 +212,7 @@ export function brnCalendarViewOpened<D, Cause>(
 			focused: place.focused,
 			month: place.month,
 			cursor: brnCalendarMonthStart(context.dates, place.focused),
+			from: null,
 		},
 		commands: [],
 		result: 'accepted',
@@ -213,7 +244,7 @@ export function brnCalendarPickingStep<D, Cause>(
 				? brnCalendarIgnored(state)
 				: {
 						state: settled(
-							{ kind: event.view, focused: state.focused, month: state.month, cursor: state.cursor },
+							{ kind: event.view, focused: state.focused, month: state.month, cursor: state.cursor, from: null },
 							context,
 						),
 						commands: [],

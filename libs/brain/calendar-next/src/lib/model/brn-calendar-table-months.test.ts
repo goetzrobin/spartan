@@ -74,23 +74,25 @@ export const BRN_CALENDAR_TABLE_MONTHS: Record<CalendarColumn, string> = {
 	'year-cell-pressed/cut': 'months 2026-05-15 in 2026-05-01 at 2026-05-01 | ignored | []',
 	'year-cell-pressed/rejected': 'months 2026-05-15 in 2026-05-01 at 2026-05-01 | ignored | []',
 	'cell-key-pressed':
-		'months 2026-05-15 in 2026-05-01 at 2026-06-01 | accepted | [{"type":"prevent-default","cause":"key"},{"type":"focus-cell","view":"months","date":"2026-06-01"}]',
+		'months 2026-05-15 in 2026-05-01 at 2026-06-01 from 2026-05-01 | accepted | [{"type":"prevent-default","cause":"key"},{"type":"focus-cell","view":"months","date":"2026-06-01"}]',
+	'cell-key-pressed/from-another-cell':
+		'months 2026-05-15 in 2026-05-01 at 2028-09-01 from 2028-08-01 | accepted | [{"type":"prevent-default","cause":"key"},{"type":"focus-cell","view":"months","date":"2028-09-01"}]',
 	'cell-key-pressed/rtl':
-		'months 2026-05-15 in 2026-05-01 at 2026-04-01 | accepted | [{"type":"prevent-default","cause":"key"},{"type":"focus-cell","view":"months","date":"2026-04-01"}]',
+		'months 2026-05-15 in 2026-05-01 at 2026-04-01 from 2026-05-01 | accepted | [{"type":"prevent-default","cause":"key"},{"type":"focus-cell","view":"months","date":"2026-04-01"}]',
 	'cell-key-pressed/left':
-		'months 2026-05-15 in 2026-05-01 at 2026-04-01 | accepted | [{"type":"prevent-default","cause":"key"},{"type":"focus-cell","view":"months","date":"2026-04-01"}]',
+		'months 2026-05-15 in 2026-05-01 at 2026-04-01 from 2026-05-01 | accepted | [{"type":"prevent-default","cause":"key"},{"type":"focus-cell","view":"months","date":"2026-04-01"}]',
 	'cell-key-pressed/up':
-		'months 2026-05-15 in 2026-05-01 at 2026-01-01 | accepted | [{"type":"prevent-default","cause":"key"},{"type":"focus-cell","view":"months","date":"2026-01-01"}]',
+		'months 2026-05-15 in 2026-05-01 at 2026-01-01 from 2026-05-01 | accepted | [{"type":"prevent-default","cause":"key"},{"type":"focus-cell","view":"months","date":"2026-01-01"}]',
 	'cell-key-pressed/down':
-		'months 2026-05-15 in 2026-05-01 at 2026-09-01 | accepted | [{"type":"prevent-default","cause":"key"},{"type":"focus-cell","view":"months","date":"2026-09-01"}]',
+		'months 2026-05-15 in 2026-05-01 at 2026-09-01 from 2026-05-01 | accepted | [{"type":"prevent-default","cause":"key"},{"type":"focus-cell","view":"months","date":"2026-09-01"}]',
 	'cell-key-pressed/home':
-		'months 2026-05-15 in 2026-05-01 at 2026-01-01 | accepted | [{"type":"prevent-default","cause":"key"},{"type":"focus-cell","view":"months","date":"2026-01-01"}]',
+		'months 2026-05-15 in 2026-05-01 at 2026-01-01 from 2026-05-01 | accepted | [{"type":"prevent-default","cause":"key"},{"type":"focus-cell","view":"months","date":"2026-01-01"}]',
 	'cell-key-pressed/end':
-		'months 2026-05-15 in 2026-05-01 at 2026-12-01 | accepted | [{"type":"prevent-default","cause":"key"},{"type":"focus-cell","view":"months","date":"2026-12-01"}]',
+		'months 2026-05-15 in 2026-05-01 at 2026-12-01 from 2026-05-01 | accepted | [{"type":"prevent-default","cause":"key"},{"type":"focus-cell","view":"months","date":"2026-12-01"}]',
 	'cell-key-pressed/page-up':
-		'months 2026-05-15 in 2026-05-01 at 2025-05-01 | accepted | [{"type":"prevent-default","cause":"key"},{"type":"focus-cell","view":"months","date":"2025-05-01"}]',
+		'months 2026-05-15 in 2026-05-01 at 2025-05-01 from 2026-05-01 | accepted | [{"type":"prevent-default","cause":"key"},{"type":"focus-cell","view":"months","date":"2025-05-01"}]',
 	'cell-key-pressed/page-down':
-		'months 2026-05-15 in 2026-05-01 at 2027-05-01 | accepted | [{"type":"prevent-default","cause":"key"},{"type":"focus-cell","view":"months","date":"2027-05-01"}]',
+		'months 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | accepted | [{"type":"prevent-default","cause":"key"},{"type":"focus-cell","view":"months","date":"2027-05-01"}]',
 	'cell-key-pressed/blocked':
 		'months 2026-05-15 in 2026-05-01 at 2026-05-01 | ignored | [{"type":"prevent-default","cause":"key"}]',
 	'cell-key-pressed/alt': 'months 2026-05-15 in 2026-05-01 at 2026-05-01 | ignored | []',

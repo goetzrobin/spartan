@@ -113,6 +113,7 @@ export const BRN_CALENDAR_TABLE_PRISTINE: Record<CalendarColumn, string> = {
 	'year-cell-pressed/cut': 'pristine | ignored | []',
 	'year-cell-pressed/rejected': 'pristine | ignored | []',
 	'cell-key-pressed': 'pristine | ignored | []',
+	'cell-key-pressed/from-another-cell': 'pristine | ignored | []',
 	'cell-key-pressed/rtl': 'pristine | ignored | []',
 	'cell-key-pressed/left': 'pristine | ignored | []',
 	'cell-key-pressed/up': 'pristine | ignored | []',

@@ -60,8 +60,14 @@ export const BRN_CALENDAR_TABLE_STARTS = {
 	resting: { kind: 'resting', focused: day('2026-05-15'), month: day('2026-05-01') },
 	active: { kind: 'active', focused: day('2026-05-15'), month: day('2026-05-01') },
 	moving: { kind: 'moving', focused: day('2026-05-15'), month: day('2026-05-01'), from: day('2026-05-13') },
-	months: { kind: 'months', focused: day('2026-05-15'), month: day('2026-05-01'), cursor: day('2026-05-01') },
-	years: { kind: 'years', focused: day('2026-05-15'), month: day('2026-05-01'), cursor: day('2026-05-01') },
+	months: {
+		kind: 'months',
+		focused: day('2026-05-15'),
+		month: day('2026-05-01'),
+		cursor: day('2026-05-01'),
+		from: null,
+	},
+	years: { kind: 'years', focused: day('2026-05-15'), month: day('2026-05-01'), cursor: day('2026-05-01'), from: null },
 } satisfies Record<string, BrnCalendarState<Date>>;
 
 export type CalendarRow = keyof typeof BRN_CALENDAR_TABLE_STARTS;
@@ -86,7 +92,14 @@ function key(
 }
 
 function cellKey(name: string) {
-	return { type: 'cell-key-pressed', key: name, modifiers: [], direction: 'ltr', cause: 'key' } as const;
+	return {
+		type: 'cell-key-pressed',
+		key: name,
+		modifiers: [],
+		direction: 'ltr',
+		cell: day('2026-05-01'),
+		cause: 'key',
+	} as const;
 }
 
 const press = { type: 'day-pressed', date: day('2026-05-20'), cause: 'click' } as const;
@@ -204,6 +217,10 @@ export const BRN_CALENDAR_TABLE_COLUMNS = {
 		context: { max: day('2028-12-31') },
 	},
 	'cell-key-pressed': { event: cellKey('ArrowRight'), context: {} },
+	'cell-key-pressed/from-another-cell': {
+		event: { ...cellKey('ArrowRight'), cell: day('2028-08-01') },
+		context: {},
+	},
 	'cell-key-pressed/rtl': { event: { ...cellKey('ArrowRight'), direction: 'rtl' }, context: {} },
 	'cell-key-pressed/left': { event: cellKey('ArrowLeft'), context: {} },
 	'cell-key-pressed/up': { event: cellKey('ArrowUp'), context: {} },
@@ -234,7 +251,9 @@ export function calendarRowOf(state: BrnCalendarState<Date>): string {
 		}
 		case 'months':
 		case 'years': {
-			return `${state.kind} ${iso(state.focused)} in ${iso(state.month)} at ${iso(state.cursor)}`;
+			return state.from === null
+				? `${state.kind} ${iso(state.focused)} in ${iso(state.month)} at ${iso(state.cursor)}`
+				: `${state.kind} ${iso(state.focused)} in ${iso(state.month)} at ${iso(state.cursor)} from ${iso(state.from)}`;
 		}
 	}
 }
