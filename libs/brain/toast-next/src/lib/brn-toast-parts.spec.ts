@@ -74,6 +74,22 @@ describe('BrnToast parts', () => {
 		expect(closeButton(test)).toHaveAttribute('aria-hidden', 'true');
 	});
 
+	it('keeps the close button exposed to assistive technology while it has focus', async () => {
+		const test = await renderToastHost();
+		test.provider.add({ title: 'title' });
+		await test.settle();
+		const withoutRing: FocusOptions & { readonly focusVisible: boolean } = { focusVisible: false };
+		closeButton(test).focus(withoutRing);
+		await test.settle();
+		expect(closeButton(test)).toHaveFocus();
+		expect(closeButton(test).matches(':focus-visible')).toBe(false);
+		expect(viewport(test)).not.toHaveAttribute('data-expanded');
+		expect(closeButton(test)).not.toHaveAttribute('aria-hidden');
+		closeButton(test).blur();
+		await test.settle();
+		expect(closeButton(test)).toHaveAttribute('aria-hidden', 'true');
+	});
+
 	it('marks content behind the frontmost toast with data-behind [toast-14]', async () => {
 		const test = await renderToastHost();
 		test.provider.add({ title: 'toast 1' });

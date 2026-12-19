@@ -95,3 +95,14 @@ export function brnToastExpandedOrOutOfFocus(state: BrnToastState<unknown>): boo
 export function brnToastHasHighPriority(state: BrnToastState<unknown>): boolean {
 	return brnToastList(state).some((toast) => toast.phase !== 'ending' && toast.content.priority === 'high');
 }
+
+export function brnToastCloseHidden(expanded: boolean, entry: BrnToastEntry<unknown>): boolean {
+	switch (entry.closeFocus) {
+		case 'focused': {
+			return false;
+		}
+		case 'unfocused': {
+			return !expanded;
+		}
+	}
+}
