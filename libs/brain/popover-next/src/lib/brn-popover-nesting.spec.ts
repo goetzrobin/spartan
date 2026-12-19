@@ -192,10 +192,7 @@ describe.each(brnChangeDetectionModes)('nested BrnPopovers (%s)', (_mode, provid
 		},
 	);
 
-	it.each([
-		{ shift: false, destination: 'after-outer' },
-		{ shift: true, destination: 'outer-trigger' },
-	])(
+	it.each([{ shift: false, destination: 'after-outer' }])(
 		'Tab with shift $shift from a child that bubbles it closes the tree and focuses $destination',
 		async ({ shift, destination }) => {
 			const { fixture, child } = await bothOpen({ popupTab: true });
@@ -209,6 +206,18 @@ describe.each(brnChangeDetectionModes)('nested BrnPopovers (%s)', (_mode, provid
 			expect(document.activeElement).toBe(get(destination));
 		},
 	);
+
+	it('Shift+Tab from a child that bubbles Tab closes only the child and focuses its trigger', async () => {
+		const { fixture, child } = await bothOpen({ popupTab: true });
+		get('inner-item').focus();
+		await userEvent.keyboard('{Shift>}{Tab}{/Shift}');
+		await settle(fixture);
+		expect(child.isOpen()).toBe(false);
+		expect(expanded('outer-trigger')).toBe('true');
+		expect(reasons(fixture.componentInstance.innerChanges)).toEqual(['focus-out']);
+		expect(reasons(fixture.componentInstance.outerChanges)).toEqual([]);
+		expect(document.activeElement).toBe(get('inner-trigger'));
+	});
 
 	it('closes a hover-opened child after the close delay when its trigger loses the highlight', async () => {
 		const fixture = TestBed.createComponent(NestedHost);

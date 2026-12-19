@@ -113,7 +113,7 @@ A family (`describe.for`, `it.each`) is one line.
 34. `menu-34` **keeps the root menu open when a submenu opens and the trigger `render` element has a custom id** (browser; covered)
     brn-menu-root-a-nested.spec.ts: "keeps the root menu open when a submenu opens and the trigger `render` element has a custom id".
 35. `menu-35` **closes submenus when focus is lost by shift-tabbing from a nested menu** (browser; covered)
-    submenu: "closes every level on Shift+Tab from a submenu and focuses the root trigger".
+    submenu: "closes only the submenu on Shift+Tab from it and focuses the submenu trigger".
 36. `menu-36` **closes the entire tree when clicking outside the deepest submenu** (browser; covered)
     submenu: "closes every level on a press outside the deepest submenu".
 37. `menu-37` **calls onOpenChange with false exactly once per menu when a submenu item is clicked** (browser; covered)
@@ -1529,8 +1529,8 @@ A family (`describe.for`, `it.each`) is one line.
    brn-submenu-trigger-press.spec.ts: "keeps a submenu that the pointer opened open when %s is pressed on its trigger".
 2. `menu-526` **closes a touch-opened submenu on a second tap** (browser; covered)
    brn-submenu-trigger-press.spec.ts: "closes a submenu that a tap opened on a second tap and keeps its menu open".
-3. `menu-527` **keeps a submenu open on direct trigger focus but closes it on guard return** (browser; gap)
-   Missing: no menu test for this yet.
+3. `menu-527` **keeps a submenu open on direct trigger focus but closes it on guard return** (browser; covered)
+   submenu: Base UI returns through its inside focus guard; this port returns with Shift+Tab, as spartan has no guards.
 4. `menu-528` **closes a submenu when its focus guard is in a shadow-root portal** (browser; gap)
    Missing: no menu test for this yet.
 5. `menu-529` **follows a submenu trigger id change** (browser; covered)
