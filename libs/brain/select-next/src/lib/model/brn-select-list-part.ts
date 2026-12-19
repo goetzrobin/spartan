@@ -1,16 +1,11 @@
-export interface BrnSelectListRef {
-	readonly element: unknown;
-}
+export type BrnSelectListPart<List> =
+	{ readonly kind: 'none' } | { readonly kind: 'present'; readonly ref: List; readonly id: string };
 
-export type BrnSelectListPart =
-	{ readonly kind: 'none' } | { readonly kind: 'present'; readonly ref: BrnSelectListRef; readonly id: string };
-
-export type BrnSelectListSource =
-	{ readonly kind: 'popup' } | { readonly kind: 'list'; readonly ref: BrnSelectListRef };
+export type BrnSelectListSource<List> = { readonly kind: 'popup' } | { readonly kind: 'list'; readonly ref: List };
 
 export type BrnSelectListboxPart = 'popup' | 'list';
 
-export function brnSelectListSourceOf(list: BrnSelectListPart): BrnSelectListSource {
+export function brnSelectListSourceOf<List>(list: BrnSelectListPart<List>): BrnSelectListSource<List> {
 	switch (list.kind) {
 		case 'none': {
 			return { kind: 'popup' };
@@ -21,7 +16,7 @@ export function brnSelectListSourceOf(list: BrnSelectListPart): BrnSelectListSou
 	}
 }
 
-export function brnSelectListIsSource(list: BrnSelectListPart, source: BrnSelectListSource): boolean {
+export function brnSelectListIsSource<List>(list: BrnSelectListPart<List>, source: BrnSelectListSource<List>): boolean {
 	switch (list.kind) {
 		case 'none': {
 			return source.kind === 'popup';
@@ -32,7 +27,7 @@ export function brnSelectListIsSource(list: BrnSelectListPart, source: BrnSelect
 	}
 }
 
-export function brnSelectListboxPart(list: BrnSelectListPart): BrnSelectListboxPart {
+export function brnSelectListboxPart<List>(list: BrnSelectListPart<List>): BrnSelectListboxPart {
 	switch (list.kind) {
 		case 'none': {
 			return 'popup';
@@ -43,7 +38,7 @@ export function brnSelectListboxPart(list: BrnSelectListPart): BrnSelectListboxP
 	}
 }
 
-export function brnSelectListId(list: BrnSelectListPart): string | null {
+export function brnSelectListId<List>(list: BrnSelectListPart<List>): string | null {
 	switch (list.kind) {
 		case 'none': {
 			return null;

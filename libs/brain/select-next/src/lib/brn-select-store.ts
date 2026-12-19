@@ -34,6 +34,7 @@ import {
 } from './brn-select-labels';
 import {
 	type BrnSelectItemRef,
+	type BrnSelectListHandle,
 	type BrnSelectProgramCommand,
 	type BrnSelectProgramEvent,
 	type BrnSelectRunTarget,
@@ -89,7 +90,7 @@ export const BRN_SELECT_TYPEAHEAD_RESET_MS = brnMs(750);
 export const BRN_SELECT_OPTIONS = new InjectionToken<BrnSelectOptions>('BrnSelectOptions');
 
 type Item = BrnSelectItemRef;
-type State = BrnSelectState<Item, unknown>;
+type State = BrnSelectState<Item, unknown, BrnSelectListHandle>;
 type Event = BrnSelectProgramEvent;
 
 @Injectable()
@@ -129,7 +130,7 @@ export class BrnSelectStore implements BrnFormControlGovernor<unknown> {
 		},
 	};
 	private readonly _program = brnProgram<State, Event, BrnSelectProgramCommand, BrnSelectResult>({
-		initial: brnInitialSelectState<Item, unknown>({ kind: 'single', value: null }),
+		initial: brnInitialSelectState<Item, unknown, BrnSelectListHandle>({ kind: 'single', value: null }),
 		update: (state, event) => nextBrnSelectState(state, event, this.context()),
 		run: (command) => {
 			brnRunSelectCommand(command, this._target);
@@ -213,7 +214,7 @@ export class BrnSelectStore implements BrnFormControlGovernor<unknown> {
 		return brnSelectArrowVisible(this._program.state(), direction, this.context());
 	}
 
-	public scrolled(source: BrnSelectListSource): void {
+	public scrolled(source: BrnSelectListSource<BrnSelectListHandle>): void {
 		const scroller = brnSelectScroller(this.popover.parts.content(), source);
 		if (scroller === null) return;
 		this.send({

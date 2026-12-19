@@ -1,7 +1,7 @@
 import { type BrnModifierKey, type BrnPx, brnMs, brnPx } from '@spartan-ng/brain/core';
 import { type BrnSelectActivation, brnSelectEchoedKey } from './brn-select-activation';
 import { brnSelectAlignsItemWithTrigger, brnSelectAnchor, brnSelectHighlightedKey } from './brn-select-derived';
-import type { BrnSelectListRef, BrnSelectListSource } from './brn-select-list-part';
+import type { BrnSelectListSource } from './brn-select-list-part';
 import {
 	type BrnSelectClick,
 	type BrnSelectCommand,
@@ -21,11 +21,12 @@ import { nextBrnSelectState } from './brn-select-steps';
 
 export type Key = string;
 export type Value = string;
-export type State = BrnSelectState<Key, Value>;
+export type List = string;
+export type State = BrnSelectState<Key, Value, List>;
 export type Cause = string;
-export type Event = BrnSelectEvent<Key, Value, Cause>;
-export type Step = BrnSelectStep<Key, Value, Cause>;
-export type Command = BrnSelectCommand<Key, Value, Cause>;
+export type Event = BrnSelectEvent<Key, Value, List, Cause>;
+export type Step = BrnSelectStep<Key, Value, List, Cause>;
+export type Command = BrnSelectCommand<Key, Value, List, Cause>;
 export type Context = BrnSelectContext<Value>;
 export type Row =
 	| State['kind']
@@ -128,7 +129,7 @@ export function relisting(state: State, entries: readonly BrnSelectEntry<Key, Va
 }
 
 export function listed(value: BrnSelectedValue<Value>, entries = ENTRIES): State {
-	const empty = brnInitialSelectState<Key, Value>(value);
+	const empty = brnInitialSelectState<Key, Value, List>(value);
 	return after(empty, relisting(empty, entries));
 }
 
@@ -157,17 +158,17 @@ function markedAndOpened(value: BrnSelectedValue<Value>): State {
 	return after(marked(listed(value)), [{ type: 'popup-opened' }]);
 }
 
-const LIST: BrnSelectListRef = { element: 'first list' };
-const OTHER_LIST: BrnSelectListRef = { element: 'second list' };
+const LIST: List = 'first list';
+const OTHER_LIST: List = 'second list';
 
 const METRICS: BrnSelectScrollMetrics = { scrollTop: px(20), maxScrollTop: px(60) };
 
-function sourceName(source: BrnSelectListSource): string {
+function sourceName(source: BrnSelectListSource<List>): string {
 	if (source.kind === 'popup') return 'popup';
 	return source.ref === LIST ? 'first' : 'second';
 }
 
-function listName(ref: BrnSelectListRef, id: string): string {
+function listName(ref: List, id: string): string {
 	return ref === LIST ? id : `${id}(second)`;
 }
 

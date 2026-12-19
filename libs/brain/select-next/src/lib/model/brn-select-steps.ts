@@ -43,13 +43,13 @@ import {
 import { brnSelectPointed, brnSelectScrollTicked } from './brn-select-scroll-steps';
 import { brnSelectTypeaheadWithoutSelection } from './brn-select-typing';
 
-type Live<Key, Value> = BrnSelectLive<Key, Value>;
-type Open<Key, Value> = BrnSelectOpen<Key, Value>;
+type Live<Key, Value, List> = BrnSelectLive<Key, Value, List>;
+type Open<Key, Value, List> = BrnSelectOpen<Key, Value, List>;
 
-function whenOpen<Key, Value, Cause>(
-	state: Live<Key, Value>,
-	step: (open: Open<Key, Value>) => BrnSelectStep<Key, Value, Cause>,
-): BrnSelectStep<Key, Value, Cause> {
+function whenOpen<Key, Value, List, Cause>(
+	state: Live<Key, Value, List>,
+	step: (open: Open<Key, Value, List>) => BrnSelectStep<Key, Value, List, Cause>,
+): BrnSelectStep<Key, Value, List, Cause> {
 	switch (state.kind) {
 		case 'open': {
 			return step(state);
@@ -61,11 +61,11 @@ function whenOpen<Key, Value, Cause>(
 	}
 }
 
-function valueChanged<Key, Value, Cause>(
-	state: Live<Key, Value>,
-	event: Extract<BrnSelectEvent<Key, Value, Cause>, { readonly type: 'value-changed' }>,
+function valueChanged<Key, Value, List, Cause>(
+	state: Live<Key, Value, List>,
+	event: Extract<BrnSelectEvent<Key, Value, List, Cause>, { readonly type: 'value-changed' }>,
 	context: BrnSelectContext<Value>,
-): BrnSelectStep<Key, Value, Cause> {
+): BrnSelectStep<Key, Value, List, Cause> {
 	if (event.value.kind !== state.value.kind) return brnSelectIgnored(state);
 	switch (state.kind) {
 		case 'open': {
@@ -78,7 +78,7 @@ function valueChanged<Key, Value, Cause>(
 	}
 }
 
-function focusLeft<Key, Value, Cause>(state: Live<Key, Value>): BrnSelectStep<Key, Value, Cause> {
+function focusLeft<Key, Value, List, Cause>(state: Live<Key, Value, List>): BrnSelectStep<Key, Value, List, Cause> {
 	switch (state.kind) {
 		case 'open': {
 			return brnSelectStepped({ ...state, typeahead: BRN_TYPEAHEAD_IDLE, activation: BRN_SELECT_NOT_ACTIVATING });
@@ -90,15 +90,18 @@ function focusLeft<Key, Value, Cause>(state: Live<Key, Value>): BrnSelectStep<Ke
 	}
 }
 
-function keyReleased<Key, Value, Cause>(state: Open<Key, Value>, key: string): BrnSelectStep<Key, Value, Cause> {
+function keyReleased<Key, Value, List, Cause>(
+	state: Open<Key, Value, List>,
+	key: string,
+): BrnSelectStep<Key, Value, List, Cause> {
 	if (!brnSelectActivationHeld(state.activation) || (key !== 'Enter' && key !== ' ')) return brnSelectIgnored(state);
 	return brnSelectStepped({ ...state, activation: brnSelectActivationReleased(state.activation) });
 }
 
-function opening<Key, Value, Cause>(
-	state: Live<Key, Value>,
+function opening<Key, Value, List, Cause>(
+	state: Live<Key, Value, List>,
 	highlight: BrnOpenHighlight,
-): BrnSelectStep<Key, Value, Cause> {
+): BrnSelectStep<Key, Value, List, Cause> {
 	switch (state.kind) {
 		case 'open': {
 			return brnSelectIgnored(state);
@@ -110,11 +113,11 @@ function opening<Key, Value, Cause>(
 	}
 }
 
-function live<Key, Value, Cause>(
-	state: Live<Key, Value>,
-	event: BrnSelectEvent<Key, Value, Cause>,
+function live<Key, Value, List, Cause>(
+	state: Live<Key, Value, List>,
+	event: BrnSelectEvent<Key, Value, List, Cause>,
 	context: BrnSelectContext<Value>,
-): BrnSelectStep<Key, Value, Cause> {
+): BrnSelectStep<Key, Value, List, Cause> {
 	switch (event.type) {
 		case 'item-added':
 		case 'item-changed':
@@ -229,11 +232,11 @@ function live<Key, Value, Cause>(
 	}
 }
 
-export function nextBrnSelectState<Key, Value, Cause>(
-	state: BrnSelectState<Key, Value>,
-	event: BrnSelectEvent<Key, Value, Cause>,
+export function nextBrnSelectState<Key, Value, List, Cause>(
+	state: BrnSelectState<Key, Value, List>,
+	event: BrnSelectEvent<Key, Value, List, Cause>,
 	context: BrnSelectContext<Value>,
-): BrnSelectStep<Key, Value, Cause> {
+): BrnSelectStep<Key, Value, List, Cause> {
 	switch (state.kind) {
 		case 'destroyed': {
 			return brnSelectIgnored(state);

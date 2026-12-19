@@ -16,22 +16,22 @@ import { BRN_SELECT_NO_ARROWS, BRN_SELECT_NO_PX } from './brn-select-scroll';
 import { brnSelectFirstSelected } from './brn-select-selection';
 import { brnSelectTypeaheadWithoutSelection } from './brn-select-typing';
 
-type Live<Key, Value> = BrnSelectLive<Key, Value>;
-type Open<Key, Value> = BrnSelectOpen<Key, Value>;
-type Commands<Key, Value, Cause> = readonly BrnSelectCommand<Key, Value, Cause>[];
-type Closed<Key, Value> = Extract<Live<Key, Value>, { readonly kind: 'closed' }>;
+type Live<Key, Value, List> = BrnSelectLive<Key, Value, List>;
+type Open<Key, Value, List> = BrnSelectOpen<Key, Value, List>;
+type Commands<Key, Value, List, Cause> = readonly BrnSelectCommand<Key, Value, List, Cause>[];
+type Closed<Key, Value, List> = Extract<Live<Key, Value, List>, { readonly kind: 'closed' }>;
 
-export function brnSelectOpened<Key, Value, Cause>(
-	state: Live<Key, Value>,
+export function brnSelectOpened<Key, Value, List, Cause>(
+	state: Live<Key, Value, List>,
 	context: BrnSelectContext<Value>,
-): BrnSelectStep<Key, Value, Cause> {
+): BrnSelectStep<Key, Value, List, Cause> {
 	switch (state.kind) {
 		case 'open': {
 			return brnSelectIgnored(state);
 		}
 		case 'closed':
 		case 'closing': {
-			const dark: Open<Key, Value> = {
+			const dark: Open<Key, Value, List> = {
 				kind: 'open',
 				entries: state.entries,
 				list: state.list,
@@ -56,26 +56,28 @@ export function brnSelectOpened<Key, Value, Cause>(
 			const highlight = brnSelectAnchoredHighlight(dark, dark.highlight, context);
 			return brnSelectStepped({ ...dark, highlight }, [
 				{ type: 'start-timer', timer: 'selection-guard', ms: context.selectionGuardMs },
-				...brnSelectHighlightCommands<Key, Value, Cause>(dark.highlight, highlight, 'none', context),
+				...brnSelectHighlightCommands<Key, Value, List, Cause>(dark.highlight, highlight, 'none', context),
 			]);
 		}
 	}
 }
 
-export function brnSelectTimersStopped<Key, Value, Cause>(state: Live<Key, Value>): Commands<Key, Value, Cause> {
+export function brnSelectTimersStopped<Key, Value, List, Cause>(
+	state: Live<Key, Value, List>,
+): Commands<Key, Value, List, Cause> {
 	switch (state.kind) {
 		case 'closed':
 		case 'closing': {
 			return [];
 		}
 		case 'open': {
-			const guard: Commands<Key, Value, Cause> = [{ type: 'cancel-timer', timer: 'selection-guard' }];
+			const guard: Commands<Key, Value, List, Cause> = [{ type: 'cancel-timer', timer: 'selection-guard' }];
 			return state.autoScroll === null ? guard : [...guard, { type: 'cancel-timer', timer: 'scroll-tick' }];
 		}
 	}
 }
 
-function unlit<Key, Value, Cause>(state: Open<Key, Value>): Commands<Key, Value, Cause> {
+function unlit<Key, Value, List, Cause>(state: Open<Key, Value, List>): Commands<Key, Value, List, Cause> {
 	switch (state.highlight.kind) {
 		case 'none': {
 			return [];
@@ -86,7 +88,7 @@ function unlit<Key, Value, Cause>(state: Open<Key, Value>): Commands<Key, Value,
 	}
 }
 
-function baseOf<Key, Value>(state: Live<Key, Value>): BrnSelectBase<Key, Value> {
+function baseOf<Key, Value, List>(state: Live<Key, Value, List>): BrnSelectBase<Key, Value, List> {
 	return {
 		entries: state.entries,
 		list: state.list,
@@ -98,33 +100,33 @@ function baseOf<Key, Value>(state: Live<Key, Value>): BrnSelectBase<Key, Value> 
 	};
 }
 
-function closedOf<Key, Value>(state: Live<Key, Value>): Closed<Key, Value> {
+function closedOf<Key, Value, List>(state: Live<Key, Value, List>): Closed<Key, Value, List> {
 	return { ...baseOf(state), kind: 'closed', items: { kind: 'wanted' } };
 }
 
-export function brnSelectClosed<Key, Value, Cause>(
-	state: Live<Key, Value>,
+export function brnSelectClosed<Key, Value, List, Cause>(
+	state: Live<Key, Value, List>,
 	context: BrnSelectContext<Value>,
-): BrnSelectStep<Key, Value, Cause> {
+): BrnSelectStep<Key, Value, List, Cause> {
 	switch (state.kind) {
 		case 'closed':
 		case 'closing': {
 			return brnSelectIgnored(state);
 		}
 		case 'open': {
-			const closing: Live<Key, Value> = { ...baseOf(state), kind: 'closing', arrows: state.arrows };
+			const closing: Live<Key, Value, List> = { ...baseOf(state), kind: 'closing', arrows: state.arrows };
 			return brnSelectStepped(brnSelectTypeaheadWithoutSelection(closing, context), [
-				...brnSelectTimersStopped<Key, Value, Cause>(state),
-				...unlit<Key, Value, Cause>(state),
+				...brnSelectTimersStopped<Key, Value, List, Cause>(state),
+				...unlit<Key, Value, List, Cause>(state),
 			]);
 		}
 	}
 }
 
-export function brnSelectHidden<Key, Value, Cause>(
-	state: Live<Key, Value>,
+export function brnSelectHidden<Key, Value, List, Cause>(
+	state: Live<Key, Value, List>,
 	context: BrnSelectContext<Value>,
-): BrnSelectStep<Key, Value, Cause> {
+): BrnSelectStep<Key, Value, List, Cause> {
 	switch (state.kind) {
 		case 'closed': {
 			return brnSelectIgnored(state);
@@ -134,8 +136,8 @@ export function brnSelectHidden<Key, Value, Cause>(
 		}
 		case 'open': {
 			return brnSelectStepped(brnSelectTypeaheadWithoutSelection(closedOf(state), context), [
-				...brnSelectTimersStopped<Key, Value, Cause>(state),
-				...unlit<Key, Value, Cause>(state),
+				...brnSelectTimersStopped<Key, Value, List, Cause>(state),
+				...unlit<Key, Value, List, Cause>(state),
 			]);
 		}
 	}

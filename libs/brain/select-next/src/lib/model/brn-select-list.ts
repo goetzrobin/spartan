@@ -15,23 +15,23 @@ import {
 import { BRN_SELECT_NO_ARROWS } from './brn-select-scroll';
 import { brnSelectOrphanRepair } from './brn-select-selection';
 
-type Live<Key, Value> = BrnSelectLive<Key, Value>;
+type Live<Key, Value, List> = BrnSelectLive<Key, Value, List>;
 type Entries<Key, Value> = readonly BrnSelectEntry<Key, Value>[];
-type ListPartChange<Key, Value, Cause> = Extract<
-	BrnSelectEvent<Key, Value, Cause>,
+type ListPartChange<Key, Value, List, Cause> = Extract<
+	BrnSelectEvent<Key, Value, List, Cause>,
 	{ readonly type: 'list-added' | 'list-renamed' | 'list-removed' }
 >;
-type Listing<Key, Value, Cause> = Extract<
-	BrnSelectEvent<Key, Value, Cause>,
+type Listing<Key, Value, List, Cause> = Extract<
+	BrnSelectEvent<Key, Value, List, Cause>,
 	{ readonly type: 'item-added' | 'item-changed' | 'item-removed' }
 >;
 
-function relisted<Key, Value, Cause>(
-	state: Live<Key, Value>,
+function relisted<Key, Value, List, Cause>(
+	state: Live<Key, Value, List>,
 	entries: Entries<Key, Value>,
 	context: BrnSelectContext<Value>,
-): BrnSelectStep<Key, Value, Cause> {
-	const repair = brnSelectOrphanRepair<Key, Value, Cause>(state, entries, context);
+): BrnSelectStep<Key, Value, List, Cause> {
+	const repair = brnSelectOrphanRepair<Key, Value, List, Cause>(state, entries, context);
 	switch (state.kind) {
 		case 'closed':
 		case 'closing': {
@@ -42,7 +42,7 @@ function relisted<Key, Value, Cause>(
 			const arrows = brnSelectAlignsItemWithTrigger(state, context) ? BRN_SELECT_NO_ARROWS : state.arrows;
 			return brnSelectStepped({ ...state, entries, highlight, arrows }, [
 				...repair,
-				...brnSelectHighlightCommands<Key, Value, Cause>(state.highlight, highlight, 'none', context),
+				...brnSelectHighlightCommands<Key, Value, List, Cause>(state.highlight, highlight, 'none', context),
 			]);
 		}
 	}
@@ -58,11 +58,11 @@ export function brnSelectPlaced<Key, Value>(
 	return next === -1 ? [...others, entry] : [...others.slice(0, next), entry, ...others.slice(next)];
 }
 
-export function brnSelectListed<Key, Value, Cause>(
-	state: Live<Key, Value>,
-	event: Listing<Key, Value, Cause>,
+export function brnSelectListed<Key, Value, List, Cause>(
+	state: Live<Key, Value, List>,
+	event: Listing<Key, Value, List, Cause>,
 	context: BrnSelectContext<Value>,
-): BrnSelectStep<Key, Value, Cause> {
+): BrnSelectStep<Key, Value, List, Cause> {
 	switch (event.type) {
 		case 'item-added': {
 			return relisted(state, brnSelectPlaced(state.entries, event.entry, event.follows), context);
@@ -84,10 +84,10 @@ export function brnSelectListed<Key, Value, Cause>(
 	}
 }
 
-function listPartSet<Key, Value, Cause>(
-	state: Live<Key, Value>,
-	list: BrnSelectListPart,
-): BrnSelectStep<Key, Value, Cause> {
+function listPartSet<Key, Value, List, Cause>(
+	state: Live<Key, Value, List>,
+	list: BrnSelectListPart<List>,
+): BrnSelectStep<Key, Value, List, Cause> {
 	switch (state.kind) {
 		case 'closed': {
 			return brnSelectStepped({ ...state, list });
@@ -96,7 +96,7 @@ function listPartSet<Key, Value, Cause>(
 			return brnSelectStepped({ ...state, list, arrows: BRN_SELECT_NO_ARROWS });
 		}
 		case 'open': {
-			const stop: readonly BrnSelectCommand<Key, Value, Cause>[] =
+			const stop: readonly BrnSelectCommand<Key, Value, List, Cause>[] =
 				state.autoScroll === null ? [] : [{ type: 'cancel-timer', timer: 'scroll-tick' }];
 			return brnSelectStepped({ ...state, list, arrows: BRN_SELECT_NO_ARROWS, autoScroll: null }, [
 				...stop,
@@ -106,10 +106,10 @@ function listPartSet<Key, Value, Cause>(
 	}
 }
 
-export function brnSelectListPartChanged<Key, Value, Cause>(
-	state: Live<Key, Value>,
-	event: ListPartChange<Key, Value, Cause>,
-): BrnSelectStep<Key, Value, Cause> {
+export function brnSelectListPartChanged<Key, Value, List, Cause>(
+	state: Live<Key, Value, List>,
+	event: ListPartChange<Key, Value, List, Cause>,
+): BrnSelectStep<Key, Value, List, Cause> {
 	const current = state.list;
 	switch (event.type) {
 		case 'list-added': {

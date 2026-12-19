@@ -28,9 +28,14 @@ export const BRN_SELECT_SECOND_LIST =
 	'BrnSelectList: a second list was ignored. A select popup has one list, and the first one stays. ' +
 	'Fix: remove the second `brnSelectList` from the popup.';
 
+export interface BrnSelectListHandle {
+	readonly element: HTMLElement;
+}
+
 type Item = BrnSelectItemRef;
-export type BrnSelectProgramEvent = BrnSelectEvent<Item, unknown, Event>;
-export type BrnSelectProgramCommand = BrnSelectCommand<Item, unknown, Event>;
+type List = BrnSelectListHandle;
+export type BrnSelectProgramEvent = BrnSelectEvent<Item, unknown, List, Event>;
+export type BrnSelectProgramCommand = BrnSelectCommand<Item, unknown, List, Event>;
 
 export interface BrnSelectRunTarget {
 	readonly time: BrnTimeExecutor<BrnSelectTimeCommand>;
@@ -40,7 +45,7 @@ export interface BrnSelectRunTarget {
 	popup(): HTMLElement | null;
 	trigger(): HTMLElement | null;
 	keepMounted(keep: boolean): void;
-	measure(source: BrnSelectListSource): void;
+	measure(source: BrnSelectListSource<List>): void;
 	items(): readonly Item[];
 	propose(value: BrnSelectedValue<unknown>, cause: Event | null): void;
 	highlighted(key: Item | null, index: number, reason: BrnHighlightReason): void;
@@ -154,13 +159,13 @@ export function brnSelectEntryOf(item: Item): BrnSelectEntry<Item, unknown> {
 	return { key: item, value: item.value(), label: item.label(), disabled: item.disabled() };
 }
 
-export function brnSelectScroller(popup: HTMLElement | null, source: BrnSelectListSource): HTMLElement | null {
+export function brnSelectScroller(popup: HTMLElement | null, source: BrnSelectListSource<List>): HTMLElement | null {
 	switch (source.kind) {
 		case 'popup': {
 			return popup;
 		}
 		case 'list': {
-			return source.ref.element instanceof HTMLElement ? source.ref.element : null;
+			return source.ref.element;
 		}
 	}
 }
