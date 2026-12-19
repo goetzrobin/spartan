@@ -71,6 +71,31 @@ describe('BrnSubmenuTrigger presses', () => {
 		expect(opened?.triggerId).toBe(get('more').id);
 	});
 
+	it('toggles the submenu on repeated screen reader activation with the default openOnHover [menu-518]', async () => {
+		const settleFrames = async (): Promise<void> => {
+			await new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+		};
+		pressWithScreenReader(get('more'));
+		await until(fixture, () => {
+			expect(find('submenu')).not.toBeNull();
+		});
+		await settleFrames();
+
+		pressWithScreenReader(get('more'));
+		await until(fixture, () => {
+			expect(find('submenu')).toBeNull();
+		});
+		expect(find('parent-menu')).not.toBeNull();
+		await settleFrames();
+
+		pressWithScreenReader(get('more'));
+		await until(fixture, () => {
+			expect(find('submenu')).not.toBeNull();
+		});
+		await settleFrames();
+		expect(find('parent-menu')).not.toBeNull();
+	});
+
 	it.each([
 		['Enter', '{Enter}'],
 		['Space', ' '],
