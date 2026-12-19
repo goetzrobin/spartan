@@ -3,6 +3,8 @@ import type { CalendarColumn } from './brn-calendar-table-fixture.test';
 export const BRN_CALENDAR_TABLE_RESTING: Record<CalendarColumn, string> = {
 	'day-focused': 'active 2026-05-20 in 2026-05-01 | accepted | [{"type":"emit-focused-change","date":"2026-05-20"}]',
 	'day-focused/same': 'active 2026-05-15 in 2026-05-01 | accepted | []',
+	'day-focused/stale-target':
+		'active 2026-05-14 in 2026-05-01 | accepted | [{"type":"emit-focused-change","date":"2026-05-14"}]',
 	'day-focused/other-month':
 		'active 2026-06-02 in 2026-06-01 | accepted | [{"type":"emit-focused-change","date":"2026-06-02"},{"type":"emit-month-change","month":"2026-06-01"}]',
 	'days-blurred': 'resting 2026-05-15 in 2026-05-01 | ignored | []',

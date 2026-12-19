@@ -1,10 +1,10 @@
 import type { CalendarColumn } from './brn-calendar-table-fixture.test';
 
 export const BRN_CALENDAR_TABLE_MOVING: Record<CalendarColumn, string> = {
-	'day-focused': 'active 2026-05-20 in 2026-05-01 | accepted | [{"type":"emit-focused-change","date":"2026-05-20"}]',
+	'day-focused': 'moving 2026-05-15 in 2026-05-01 from 2026-05-13 | ignored | []',
 	'day-focused/same': 'active 2026-05-15 in 2026-05-01 | accepted | []',
-	'day-focused/other-month':
-		'active 2026-06-02 in 2026-06-01 | accepted | [{"type":"emit-focused-change","date":"2026-06-02"},{"type":"emit-month-change","month":"2026-06-01"}]',
+	'day-focused/stale-target': 'moving 2026-05-15 in 2026-05-01 from 2026-05-13 | ignored | []',
+	'day-focused/other-month': 'moving 2026-05-15 in 2026-05-01 from 2026-05-13 | ignored | []',
 	'days-blurred': 'resting 2026-05-15 in 2026-05-01 | accepted | []',
 	'key-pressed':
 		'moving 2026-05-16 in 2026-05-01 from 2026-05-15 | accepted | [{"type":"prevent-default","cause":"key"},{"type":"focus-day","date":"2026-05-16","month":"2026-05-01"},{"type":"emit-focused-change","date":"2026-05-16"}]',

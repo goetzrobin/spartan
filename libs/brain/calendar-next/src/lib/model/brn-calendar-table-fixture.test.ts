@@ -96,6 +96,7 @@ function range(start: Date | null, end: Date | null): BrnCalendarSelection<Date>
 export const BRN_CALENDAR_TABLE_COLUMNS = {
 	'day-focused': { event: { type: 'day-focused', date: day('2026-05-20') }, context: {} },
 	'day-focused/same': { event: { type: 'day-focused', date: day('2026-05-15') }, context: {} },
+	'day-focused/stale-target': { event: { type: 'day-focused', date: day('2026-05-14') }, context: {} },
 	'day-focused/other-month': { event: { type: 'day-focused', date: day('2026-06-02') }, context: {} },
 	'days-blurred': { event: { type: 'days-blurred' }, context: {} },
 	'key-pressed': { event: key('ArrowRight'), context: {} },
