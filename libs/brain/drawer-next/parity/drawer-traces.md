@@ -253,7 +253,8 @@ The viewport takes the pointer and touch input of a swipe to dismiss: where a sw
 
 ### scrolling and swiping
 
-1. `drw-124` **does not prevent native touch scrolling in portaled descendants** (browser; missing feature)
+1. `drw-124` **does not prevent native touch scrolling in portaled descendants** (browser)
+   Ours portals a popover-next popup out of the drawer content. A DOM portal keeps its touches away from the viewport, where Base UI's React portal bubbles them to it and checks the target; with the popup rendered inline the move is prevented and the test fails.
 2. `drw-125` **allows touch gestures on a portaled combobox popup without starting drawer swipe** (browser; missing feature)
 3. `drw-126` **does not start non-touch swipes from Drawer.Content** (browser)
 4. `drw-127` **does not jump when touch starts outside the popup and then enters it** (browser; missing feature)
