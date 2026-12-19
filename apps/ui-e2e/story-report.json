@@ -256,6 +256,12 @@
 			],
 			"skipped": []
 		},
+		"command-next": {
+			"source": "apps/ui-stories/stories/command-next.stories.ts",
+			"title": "command-next",
+			"pages": ["command-next--default", "command-next--bound-search"],
+			"skipped": []
+		},
 		"composite-next": {
 			"source": "apps/ui-stories/stories/composite-next.stories.ts",
 			"title": "composite-next",
@@ -1043,5 +1049,5 @@
 			"skipped": []
 		}
 	},
-	"totals": { "files": 101, "pages": 481, "skippedStories": 0, "skippedFiles": 0 }
+	"totals": { "files": 102, "pages": 483, "skippedStories": 0, "skippedFiles": 0 }
 }

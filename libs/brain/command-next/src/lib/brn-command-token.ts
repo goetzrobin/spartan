@@ -84,7 +84,7 @@ export function injectBrnCommand(part: string): BrnCommandRef {
 	if (command === null) {
 		throw new Error(
 			`${part} is used outside a brnCommand. It reads the search, the items and the highlight from its command. ` +
-				`Fix: place ${part} inside an element with brnCommand (or hlm-command).`,
+				`Fix: place \`${part}\` inside an element with \`brnCommand\` (or \`hlm-command\`).`,
 		);
 	}
 	return command;

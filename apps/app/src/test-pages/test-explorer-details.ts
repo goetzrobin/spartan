@@ -361,6 +361,23 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 		args: [],
 	},
 	'collapsible/default': { description: null, notes: null, args: [{ key: 'disabled', value: 'false' }] },
+	'command-next/bound-search': {
+		description: 'The search set from outside: only the items that match "S" show.',
+		notes: {
+			try: 'Look at the list before typing.',
+			expect: 'The input reads S, and only Search Emoji and Settings show.',
+		},
+		args: [{ key: 'search', value: "'S'" }],
+	},
+	'command-next/default': {
+		description: 'The shadcn command menu: a search input over grouped items, one of them disabled.',
+		notes: {
+			try: 'Type "ca", press ArrowDown, then Enter. Press Home and End.',
+			expect:
+				'Typing filters and highlights the first match. ArrowDown skips the disabled Search Emoji. Home and End move the caret, not the highlight.',
+		},
+		args: [{ key: 'search', value: "''" }],
+	},
 	'composite-next/default': {
 		description: 'A toolbar: one tab stop, the arrow keys move between the items.',
 		notes: {

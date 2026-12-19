@@ -814,6 +814,20 @@
 			"args": []
 		},
 		{
+			"id": "command-next--bound-search",
+			"route": "/test/command-next/bound-search",
+			"source": "apps/ui-stories/stories/command-next.stories.ts",
+			"story": "BoundSearch",
+			"args": ["search"]
+		},
+		{
+			"id": "command-next--default",
+			"route": "/test/command-next/default",
+			"source": "apps/ui-stories/stories/command-next.stories.ts",
+			"story": "Default",
+			"args": ["search"]
+		},
+		{
 			"id": "composite-next--default",
 			"route": "/test/composite-next/default",
 			"source": "apps/ui-stories/stories/composite-next.stories.ts",

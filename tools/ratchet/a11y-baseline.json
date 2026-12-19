@@ -115,6 +115,8 @@
 	"command--dialog": 0,
 	"command--dynamic-options": 0,
 	"command--reactive-form": 0,
+	"command-next--bound-search": 0,
+	"command-next--default": 0,
 	"composite-next--default": 0,
 	"composite-next--grid": 0,
 	"composite-next--right-to-left": 0,

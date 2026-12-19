@@ -5781,6 +5781,485 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
       },
     },
   },
+  "command-next": {
+    "brain": {
+      "BrnCommand": {
+        "exportAs": "brnCommand",
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "search",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "value",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "filter",
+            "required": false,
+            "type": "BrnCommandFilter | false | undefined",
+          },
+          {
+            "name": "score",
+            "required": false,
+            "type": "BrnCommandScore | undefined",
+          },
+          {
+            "name": "normalizeQuery",
+            "required": false,
+            "type": "BrnFilterNormalizeQuery | undefined",
+          },
+          {
+            "name": "loop",
+            "required": false,
+            "type": "boolean | undefined",
+          },
+          {
+            "name": "vimBindings",
+            "required": false,
+            "type": "boolean | undefined",
+          },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
+        "models": [],
+        "outputs": [
+          {
+            "name": "searchChange",
+            "type": "string",
+          },
+          {
+            "name": "searchChangeDetails",
+            "type": "BrnCommandSearchChangeDetails",
+          },
+          {
+            "name": "valueChange",
+            "type": "string | null",
+          },
+          {
+            "name": "valueChangeDetails",
+            "type": "BrnCommandValueChangeDetails",
+          },
+        ],
+        "selector": "[brnCommand]",
+      },
+      "BrnCommandEmpty": {
+        "exportAs": "brnCommandEmpty",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnCommandEmpty]",
+      },
+      "BrnCommandGroup": {
+        "exportAs": "brnCommandGroup",
+        "inputs": [
+          {
+            "name": "forceMount",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnCommandGroup]",
+      },
+      "BrnCommandGroupLabel": {
+        "exportAs": "brnCommandGroupLabel",
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnCommandGroupLabel]",
+      },
+      "BrnCommandInput": {
+        "exportAs": "brnCommandInput",
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "input[brnCommandInput]",
+      },
+      "BrnCommandItem": {
+        "exportAs": "brnCommandItem",
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "value",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "keywords",
+            "required": false,
+            "type": "readonly string[]",
+          },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "forceMount",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
+        "models": [],
+        "outputs": [
+          {
+            "name": "selected",
+            "type": "void",
+          },
+          {
+            "name": "selectedDetails",
+            "type": "BrnCommandSelectDetails",
+          },
+        ],
+        "selector": "[brnCommandItem]",
+      },
+      "BrnCommandList": {
+        "exportAs": "brnCommandList",
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "label",
+            "required": false,
+            "type": "string",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnCommandList]",
+      },
+      "BrnCommandLoading": {
+        "exportAs": "brnCommandLoading",
+        "inputs": [
+          {
+            "name": "progress",
+            "required": false,
+            "type": "number | undefined",
+          },
+          {
+            "name": "label",
+            "required": false,
+            "type": "string",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnCommandLoading]",
+      },
+      "BrnCommandSeparator": {
+        "exportAs": "brnCommandSeparator",
+        "inputs": [
+          {
+            "name": "alwaysRender",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnCommandSeparator]",
+      },
+    },
+    "helm": {
+      "HlmCommand": {
+        "exportAs": "hlmCommand",
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "search",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "value",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "filter",
+            "required": false,
+            "type": "BrnCommandFilter | false | undefined",
+          },
+          {
+            "name": "score",
+            "required": false,
+            "type": "BrnCommandScore | undefined",
+          },
+          {
+            "name": "normalizeQuery",
+            "required": false,
+            "type": "BrnFilterNormalizeQuery | undefined",
+          },
+          {
+            "name": "loop",
+            "required": false,
+            "type": "boolean | undefined",
+          },
+          {
+            "name": "vimBindings",
+            "required": false,
+            "type": "boolean | undefined",
+          },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
+        "models": [],
+        "outputs": [
+          {
+            "name": "searchChange",
+            "type": "string",
+          },
+          {
+            "name": "searchChangeDetails",
+            "type": "BrnCommandSearchChangeDetails",
+          },
+          {
+            "name": "valueChange",
+            "type": "string | null",
+          },
+          {
+            "name": "valueChangeDetails",
+            "type": "BrnCommandValueChangeDetails",
+          },
+        ],
+        "selector": "[hlmCommand],hlm-command",
+      },
+      "HlmCommandDialog": {
+        "exportAs": "hlmCommandDialog",
+        "inputs": [
+          {
+            "name": "title",
+            "required": false,
+            "type": "string",
+          },
+          {
+            "name": "description",
+            "required": false,
+            "type": "string",
+          },
+          {
+            "name": "open",
+            "required": false,
+            "type": "boolean | undefined",
+          },
+          {
+            "name": "defaultOpen",
+            "required": false,
+            "type": "boolean | undefined",
+          },
+          {
+            "name": "showCloseButton",
+            "required": false,
+            "type": "boolean | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [
+          {
+            "name": "openChange",
+            "type": "boolean",
+          },
+          {
+            "name": "openChangeComplete",
+            "type": "boolean",
+          },
+        ],
+        "selector": "hlm-command-dialog",
+      },
+      "HlmCommandEmpty": {
+        "exportAs": "hlmCommandEmpty",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmCommandEmpty],hlm-command-empty",
+      },
+      "HlmCommandGroup": {
+        "exportAs": "hlmCommandGroup",
+        "inputs": [
+          {
+            "name": "forceMount",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmCommandGroup],hlm-command-group",
+      },
+      "HlmCommandGroupLabel": {
+        "exportAs": "hlmCommandGroupLabel",
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmCommandGroupLabel],hlm-command-group-label",
+      },
+      "HlmCommandInput": {
+        "exportAs": "hlmCommandInput",
+        "inputs": [
+          {
+            "name": "inputId",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "placeholder",
+            "required": false,
+            "type": "string",
+          },
+          {
+            "name": "aria-label",
+            "required": false,
+            "type": "string | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "hlm-command-input",
+      },
+      "HlmCommandItem": {
+        "exportAs": "hlmCommandItem",
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "value",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "keywords",
+            "required": false,
+            "type": "readonly string[]",
+          },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "forceMount",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
+        "models": [],
+        "outputs": [
+          {
+            "name": "selected",
+            "type": "void",
+          },
+          {
+            "name": "selectedDetails",
+            "type": "BrnCommandSelectDetails",
+          },
+        ],
+        "selector": "[hlmCommandItem],hlm-command-item",
+      },
+      "HlmCommandList": {
+        "exportAs": "hlmCommandList",
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "label",
+            "required": false,
+            "type": "string",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmCommandList],hlm-command-list",
+      },
+      "HlmCommandLoading": {
+        "exportAs": "hlmCommandLoading",
+        "inputs": [
+          {
+            "name": "progress",
+            "required": false,
+            "type": "number | undefined",
+          },
+          {
+            "name": "label",
+            "required": false,
+            "type": "string",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmCommandLoading],hlm-command-loading",
+      },
+      "HlmCommandSeparator": {
+        "exportAs": "hlmCommandSeparator",
+        "inputs": [
+          {
+            "name": "alwaysRender",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmCommandSeparator],hlm-command-separator",
+      },
+      "HlmCommandShortcut": {
+        "exportAs": "hlmCommandShortcut",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmCommandShortcut],hlm-command-shortcut",
+      },
+    },
+  },
   "composite-next": {
     "brain": {
       "BrnCompositeItem": {

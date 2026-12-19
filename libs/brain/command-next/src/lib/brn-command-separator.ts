@@ -5,7 +5,7 @@ import { injectBrnCommand } from './brn-command-token';
 	selector: '[brnCommandSeparator]',
 	exportAs: 'brnCommandSeparator',
 	host: {
-		role: 'separator',
+		role: 'presentation',
 		'[hidden]': '_command.searching() && !alwaysRender()',
 	},
 })

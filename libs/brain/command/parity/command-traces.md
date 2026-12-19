@@ -89,7 +89,7 @@ The Playwright tests of cmdk 1.1.1 (`test/*.test.ts`), file by file. Each runs a
 ### dialog
 
 11. `cmdk-11` **dialog renders in portal** (browser; covered)
-    libs/helm/command/src/lib/hlm-command-dialog.spec.ts: "emits closed once the dialog has closed [cmd-16]". Asserts the dialog panel is in the CDK overlay (.cdk-overlay-pane) when open; the backdrop is not asserted.
+    Covered by `libs/helm/command-next/src/lib/hlm-command-dialog.spec.ts`: "renders the dialog and its backdrop in a portal, outside the host".
 
 ## test/group.test.ts
 
@@ -124,7 +124,7 @@ The Playwright tests of cmdk 1.1.1 (`test/*.test.ts`), file by file. Each runs a
 ### item advanced
 
 22. `cmdk-22` **re-rendering re-matches implicit textContent value** (browser; missing feature)
-    Item values are not derived from text content, so re-rendered text is never re-matched.
+    command-next takes an item's value from its text once it has rendered, but does not read the text again when it changes later, so re-rendered text is not re-matched.
 
 ## test/keybind.test.ts
 
@@ -201,9 +201,9 @@ The Playwright tests of cmdk 1.1.1 (`test/*.test.ts`), file by file. Each runs a
 4. `cmd-4` **a press on an item makes it active** (browser; covered)
    command--default.spec.ts: "first option should be selected by default. Typing bil, should show and select only billing (… Click on billing should select billing)".
 5. `cmd-5` **ArrowDown and ArrowUp move the active item and skip disabled items** (browser; covered)
-   `libs/brain/command-next/src/lib/brn-command-cmdk-keybinds.spec.ts`: "moves the highlight with ArrowUp and ArrowDown".
+   Covered by `apps/ui-e2e/src/command-next/command-next.spec.ts`: "filters by typing, and the arrows move the highlight past the disabled item". `libs/brain/command-next/src/lib/brn-command-cmdk-keybinds.spec.ts`: "moves the highlight with ArrowUp and ArrowDown".
 6. `cmd-6` **Home and End go to the first and last item, and the arrows wrap** (browser; gap)
-   `withHomeAndEnd()` and `withWrap()` on the key manager. No test.
+   1.x: `withHomeAndEnd()` and `withWrap()` on the key manager. command-next wraps the arrows (`brn-command-cmdk-keybinds.spec.ts`: "wraps the arrows by default and leaves Home and End to the text of the input"), and by the owner's decision Home and End edit the text instead (migration row `command-1x:home-end`), so this trace stays open.
 7. `cmd-7` **Enter emits `selected` on the active item** (browser; covered)
    `libs/brain/command-next/src/lib/brn-command-own.spec.ts`: "selects the highlighted item on Enter, with the reason".
 8. `cmd-8` **a group hides when none of its items match, and separators hide while searching** (browser; covered)
@@ -218,21 +218,21 @@ The Playwright tests of cmdk 1.1.1 (`test/*.test.ts`), file by file. Each runs a
 ## Accessibility
 
 12. `cmd-12` **the input is a combobox that controls the listbox and points at the active option; the page has no violations** (browser; covered)
-    command--default.spec.ts: "Input, list, and items should be accessible and have no WCAG A/AA violations.".
+    Covered by `apps/ui-e2e/src/command-next/command-next.spec.ts`: "has an accessible input, list and items with no WCAG A/AA violations".
 13. `cmd-13` **a disabled command disables the input and its items** (browser; covered)
     `libs/brain/command-next/src/lib/brn-command-own.spec.ts`: "disables the input and every item while the command is disabled".
 
 ## Forms and dynamic items
 
 14. `cmd-14` **the search can be bound with a reactive form, ngModel or a value, and filters the items** (browser; covered)
-    `libs/brain/command-next/src/lib/brn-command-own.spec.ts`: "binds the search with a reactive form or ngModel and filters the items".
+    Covered by `apps/ui-e2e/src/command-next/command-next.spec.ts`: "shows only the items that match the bound search". `libs/brain/command-next/src/lib/brn-command-own.spec.ts`: "binds the search with a reactive form or ngModel and filters the items".
 15. `cmd-15` **items added from the search keep the active item on a visible match** (browser; covered)
     command--dynamic.manual.spec.ts: "should show items based on input value without error. (ngModel)".
 
 ## Command dialog
 
 16. `cmd-16` **the command dialog emits `closed` once the dialog has closed, after its exit animation** (browser; covered)
-    hlm-command-dialog.spec.ts: "emits closed once the dialog has closed". hlm-command-dialog.spec.ts: "emits closed only after the exit animation has finished".
+    Covered by `libs/helm/command-next/src/lib/hlm-command-dialog.spec.ts`: "reports the close as complete once the dialog has closed". `libs/helm/command-next/src/lib/hlm-command-dialog.spec.ts`: "reports the close as complete only after the exit animation has finished".
 
 ## 1.x
 
@@ -241,23 +241,27 @@ Every 1.x test of the command, once, under its spec file, with its title word fo
 ### libs/helm/command/src/lib/hlm-command-dialog.spec.ts
 
 1. `old-cmd-1` **emits closed once the dialog has closed** (browser)
+   Covered by `libs/helm/command-next/src/lib/hlm-command-dialog.spec.ts`: "reports the close as complete once the dialog has closed".
 2. `old-cmd-2` **emits closed only after the exit animation has finished** (browser)
+   Covered by `libs/helm/command-next/src/lib/hlm-command-dialog.spec.ts`: "reports the close as complete only after the exit animation has finished".
 
 ### apps/ui-e2e/src/command/command--default.spec.ts
 
 1. `old-cmd-3` **first option should be selected by default.** (browser)
-   The title runs over several lines: "first option should be selected by default.", "Typing bil, should show and select only billing", "Typing BIL, should show and select only billing", "Typing ca should show calendar and calculator and select calendar because it comes first", "Typing CA should show calendar and calculator and select calendar because it comes first", "Click on billing should select billing".
+   Covered by `apps/ui-e2e/src/command-next/command-next.spec.ts`: "highlights the first item, filters by typing in any case, and a click highlights billing".
 2. `old-cmd-4` **first option should be selected by default.** (browser)
-   The title runs over several lines: "first option should be selected by default.", "Typing bil, should show and select only billing", "Typing BIL, should show and select only billing", "Typing ca should show calendar and calculator and select calendar because it comes first", "Typing CA should show calendar and calculator and select calendar because it comes first", "Arrow down on billing should select billing", "Arrow up to calculator should select calculator", "Arrow up should skip disabled search emoji and select calendar".
+   Covered by `apps/ui-e2e/src/command-next/command-next.spec.ts`: "filters by typing, and the arrows move the highlight past the disabled item".
 3. `old-cmd-5` **Input, list, and items should be accessible and have no WCAG A/AA violations.** (browser)
+   Covered by `apps/ui-e2e/src/command-next/command-next.spec.ts`: "has an accessible input, list and items with no WCAG A/AA violations".
 
 ### apps/ui-e2e/src/command/command--dynamic.manual.spec.ts
 
 1. `old-cmd-6` **should show items based on input value without error.** (browser)
+   Covered by `libs/brain/command-next/src/lib/brn-command-own.spec.ts`: "binds the search with a reactive form or ngModel and filters the items".
 
 ### apps/ui-e2e/src/command/command--dynamic.spec.ts
 
 1. `old-cmd-7` **should show items based on input value without error.** (browser)
-   In `command › dynamic with reactive form`, line 9.
+   Covered by `libs/brain/command-next/src/lib/brn-command-own.spec.ts`: "binds the search with a reactive form or ngModel and filters the items".
 2. `old-cmd-8` **should show items based on input value without error.** (browser)
-   In `command › dynamic with direct value binding`, line 29.
+   Covered by `apps/ui-e2e/src/command-next/command-next.spec.ts`: "shows only the items that match the bound search".
