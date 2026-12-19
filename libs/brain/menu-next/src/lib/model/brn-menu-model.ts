@@ -76,7 +76,12 @@ export type BrnMenuEvent<Item> =
 			readonly from: BrnBox;
 			readonly to: BrnBox | null;
 	  }
-	| { readonly type: 'pointer-entered'; readonly point: BrnPoint; readonly item: Item | null; readonly delay: BrnMs }
+	| {
+			readonly type: 'pointer-entered';
+			readonly point: BrnPoint;
+			readonly item: Item | null;
+			readonly hover: BrnMenuHoverTiming;
+	  }
 	| { readonly type: 'pointer-moved'; readonly point: BrnPoint; readonly item: Item | null }
 	| { readonly type: 'popup-pointer-moved'; readonly point: BrnPoint; readonly rows: readonly BrnBox[] }
 	| { readonly type: 'popup-pointer-left' }
@@ -113,8 +118,12 @@ export interface BrnMenuContext {
 	readonly graceRowReach: BrnPx;
 }
 
+export type BrnMenuHoverTiming = 'immediate' | 'delayed';
+
+export type BrnMenuPointerResult = 'free' | 'blocked' | 'deferred';
+
 export interface BrnMenuResult {
-	readonly blocked: boolean;
+	readonly pointer: BrnMenuPointerResult;
 }
 
 export interface BrnMenuStep<Item> {
@@ -123,9 +132,15 @@ export interface BrnMenuStep<Item> {
 	readonly result: BrnMenuResult;
 }
 
-export const BRN_MENU_NOT_BLOCKED: BrnMenuResult = { blocked: false };
+export const BRN_MENU_FREE: BrnMenuResult = { pointer: 'free' };
 
-export const BRN_MENU_BLOCKED: BrnMenuResult = { blocked: true };
+export const BRN_MENU_BLOCKED: BrnMenuResult = { pointer: 'blocked' };
+
+export const BRN_MENU_DEFERRED: BrnMenuResult = { pointer: 'deferred' };
+
+export function brnMenuHoverTiming(delay: BrnMs): BrnMenuHoverTiming {
+	return delay > 0 ? 'delayed' : 'immediate';
+}
 
 export function brnInitialMenuState<Item>(): BrnMenuState<Item> {
 	return { kind: 'idle', items: [], direction: 'ltr', highlighted: null, entry: null, highlightedBy: 'none' };
