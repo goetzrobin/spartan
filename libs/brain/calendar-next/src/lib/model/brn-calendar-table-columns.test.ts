@@ -175,6 +175,10 @@ export const BRN_CALENDAR_TABLE_COLUMNS = {
 	},
 	'previous-month-pressed': { event: { type: 'previous-month-pressed' }, context: {} },
 	'previous-month-pressed/blocked': { event: { type: 'previous-month-pressed' }, context: { min: day('2026-05-01') } },
+	'previous-month-pressed/min-in-the-first-month': {
+		event: { type: 'previous-month-pressed' },
+		context: { numberOfMonths: 2, min: day('2026-05-10') },
+	},
 	'previous-month-pressed/disabled': { event: { type: 'previous-month-pressed' }, context: { disabled: true } },
 	'next-month-pressed': { event: { type: 'next-month-pressed' }, context: {} },
 	'next-month-pressed/month-held': { event: { type: 'next-month-pressed' }, context: { month: day('2026-05-01') } },
@@ -183,6 +187,14 @@ export const BRN_CALENDAR_TABLE_COLUMNS = {
 		context: { month: day('2026-08-01') },
 	},
 	'next-month-pressed/cut': { event: { type: 'next-month-pressed' }, context: { max: day('2026-06-10') } },
+	'next-month-pressed/max-in-the-shown-months': {
+		event: { type: 'next-month-pressed' },
+		context: { numberOfMonths: 3, max: day('2026-07-20') },
+	},
+	'next-month-pressed/max-after-the-shown-months': {
+		event: { type: 'next-month-pressed' },
+		context: { numberOfMonths: 3, max: day('2026-08-01') },
+	},
 	'next-month-pressed/blocked': { event: { type: 'next-month-pressed' }, context: { max: day('2026-05-31') } },
 	'month-picked': { event: { type: 'month-picked', month: 7, position: 0 }, context: {} },
 	'month-picked/second': { event: { type: 'month-picked', month: 7, position: 1 }, context: { numberOfMonths: 2 } },

@@ -8,6 +8,7 @@ import {
 import {
 	BRN_CALENDAR_DAYS_PER_WEEK,
 	BRN_CALENDAR_MONTHS_PER_YEAR,
+	brnCalendarCompareMonths,
 	brnCalendarMonthEnd,
 	brnCalendarMonthStart,
 	brnCalendarSameDay,
@@ -102,12 +103,23 @@ export function brnCalendarDayMarks<D>(
 	};
 }
 
+export function brnCalendarEdgeShown<D>(
+	context: BrnCalendarContext<D>,
+	month: D,
+	step: BrnCalendarSearchStep,
+): boolean {
+	const { dates, min, max } = context;
+	if (step < 0) return min !== null && brnCalendarCompareMonths(dates, min, month) >= 0;
+	const last = brnCalendarShiftMonthStart(dates, month, Math.max(context.numberOfMonths, 1) - 1);
+	return max !== null && brnCalendarCompareMonths(dates, max, last) <= 0;
+}
+
 export function brnCalendarStepTarget<D>(
 	context: BrnCalendarContext<D>,
 	place: BrnCalendarPlace<D>,
 	step: BrnCalendarSearchStep,
 ): D | null {
-	if (context.disabled) return null;
+	if (context.disabled || brnCalendarEdgeShown(context, place.month, step)) return null;
 	const month = brnCalendarShiftMonthStart(context.dates, place.focused, step);
 	return brnCalendarNearestEnabledInMonth(context, month, context.dates.getDate(place.focused));
 }

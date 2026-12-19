@@ -980,8 +980,8 @@ Onto components: BrnCalendarNextButton; pagedNavigation and disableNavigation do
 
 ### when displaying 3 months › when the navigation is not paged › when the to-date is ahead less than 3 months
 
-172. `rdp-172` **the next month is undefined** (browser; gap)
-     calendar-next: with three months shown and max inside them, next is not blocked while a later shown month still has an enabled day: next moves the focused day by a month, not the window. Open.
+172. `rdp-172` **the next month is undefined** (browser; covered)
+     brn-calendar-months.react-day-picker.spec.ts: "the next month is undefined". Next is blocked while max lies in the shown months and previous while min lies in the first shown month.
 
 ## packages/react-day-picker/src/helpers/getPreviousMonth.test.ts
 

@@ -119,6 +119,7 @@ export const BRN_CALENDAR_TABLE_PRISTINE: Record<CalendarColumn, string> = {
 	'previous-month-pressed':
 		'resting 2026-04-15 in 2026-04-01 | accepted | [{"type":"emit-focused-change","date":"2026-04-15"},{"type":"emit-month-change","month":"2026-04-01"}]',
 	'previous-month-pressed/blocked': 'pristine | ignored | []',
+	'previous-month-pressed/min-in-the-first-month': 'pristine | ignored | []',
 	'previous-month-pressed/disabled': 'pristine | ignored | []',
 	'next-month-pressed':
 		'resting 2026-06-15 in 2026-06-01 | accepted | [{"type":"emit-focused-change","date":"2026-06-15"},{"type":"emit-month-change","month":"2026-06-01"}]',
@@ -128,6 +129,9 @@ export const BRN_CALENDAR_TABLE_PRISTINE: Record<CalendarColumn, string> = {
 		'resting 2026-09-15 in 2026-09-01 | accepted | [{"type":"emit-focused-change","date":"2026-09-15"},{"type":"emit-month-change","month":"2026-09-01"}]',
 	'next-month-pressed/cut':
 		'resting 2026-06-10 in 2026-06-01 | accepted | [{"type":"emit-focused-change","date":"2026-06-10"},{"type":"emit-month-change","month":"2026-06-01"}]',
+	'next-month-pressed/max-in-the-shown-months': 'pristine | ignored | []',
+	'next-month-pressed/max-after-the-shown-months':
+		'resting 2026-06-15 in 2026-06-01 | accepted | [{"type":"emit-focused-change","date":"2026-06-15"},{"type":"emit-month-change","month":"2026-06-01"}]',
 	'next-month-pressed/blocked': 'pristine | ignored | []',
 	'month-picked':
 		'resting 2026-08-15 in 2026-08-01 | accepted | [{"type":"emit-focused-change","date":"2026-08-15"},{"type":"emit-month-change","month":"2026-08-01"}]',

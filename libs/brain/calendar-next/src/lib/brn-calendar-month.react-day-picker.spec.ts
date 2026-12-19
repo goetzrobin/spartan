@@ -1,4 +1,19 @@
-import { at, dayButton, label, next, one, press, renderCalendar, tabbable, text, ymd } from './brn-calendar-host.test';
+import {
+	at,
+	dayButton,
+	label,
+	labels,
+	next,
+	one,
+	press,
+	previous,
+	renderCalendar,
+	tabbable,
+	text,
+	ymd,
+} from './brn-calendar-host.test';
+
+const shown = (): string[] => labels().map(text);
 
 describe('BrnCalendarRoot month (react-day-picker DayPicker month)', () => {
 	describe('when the `month` is changed programmatically', () => {
@@ -121,5 +136,49 @@ describe('BrnCalendarRoot month (react-day-picker DayPicker month)', () => {
 			await update();
 			expect(text(label())).toBe('August 2025');
 		});
+	});
+});
+
+describe('BrnCalendarRoot with several months (react-day-picker getNextMonth and getPreviousMonth)', () => {
+	it('blocks previous while min lies in the first shown month, wherever the focused day is', async () => {
+		const { update } = await renderCalendar((h) => {
+			h.defaultFocusedDate.set(at(2026, 11, 15));
+			h.numberOfMonths.set(2);
+			h.min.set(at(2026, 11, 10));
+		});
+		dayButton(15, document.querySelectorAll('[brnCalendarGrid]')[1]).focus();
+		await update();
+		expect(shown()).toEqual(['November 2026', 'December 2026']);
+		expect(previous()).toHaveAttribute('aria-disabled', 'true');
+		previous().click();
+		await update();
+		expect(shown()).toEqual(['November 2026', 'December 2026']);
+	});
+
+	it('blocks next while max lies in the shown months, wherever the focused day is', async () => {
+		const { update } = await renderCalendar((h) => {
+			h.defaultFocusedDate.set(at(2026, 11, 10));
+			h.numberOfMonths.set(2);
+			h.max.set(at(2026, 12, 20));
+		});
+		expect(shown()).toEqual(['November 2026', 'December 2026']);
+		expect(next()).toHaveAttribute('aria-disabled', 'true');
+		next().click();
+		await update();
+		expect(shown()).toEqual(['November 2026', 'December 2026']);
+		expect(text(tabbable())).toBe('10');
+	});
+
+	it('moves the shown months by one while max lies after them', async () => {
+		const { update } = await renderCalendar((h) => {
+			h.defaultFocusedDate.set(at(2026, 11, 10));
+			h.numberOfMonths.set(2);
+			h.max.set(at(2027, 1, 20));
+		});
+		expect(next()).not.toHaveAttribute('aria-disabled');
+		next().click();
+		await update();
+		expect(shown()).toEqual(['December 2026', 'January 2027']);
+		expect(next()).toHaveAttribute('aria-disabled', 'true');
 	});
 });

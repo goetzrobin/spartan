@@ -101,6 +101,20 @@ describe('the month after the next month button (react-day-picker getNextMonth)'
 	});
 });
 
+describe('the month after the next month button with three months (react-day-picker getNextMonth)', () => {
+	const startingMonth = new Date(2020, 4, 31);
+
+	it('the next month is undefined [rdp-172]', () => {
+		const shown = { numberOfMonths: 3, max: addMonths(startingMonth, 2) };
+		expect(monthAfter('next-month-pressed', startingMonth, shown)).toBe(undefined);
+	});
+
+	it('the next month is one month ahead while max lies after the shown months', () => {
+		const result = monthAfter('next-month-pressed', startingMonth, { numberOfMonths: 3, max: new Date(2020, 7, 1) });
+		expect(result).toEqual(new Date(2020, 5, 1));
+	});
+});
+
 describe('the month after the previous month button (react-day-picker getPreviousMonth)', () => {
 	it('should return the previous month if startMonth is not provided [rdp-174]', () => {
 		expect(monthAfter('previous-month-pressed', new Date(2022, 1, 1))).toEqual(new Date(2022, 0, 1));

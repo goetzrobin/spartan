@@ -123,6 +123,7 @@ export const BRN_CALENDAR_TABLE_ACTIVE: Record<CalendarColumn, string> = {
 	'previous-month-pressed':
 		'active 2026-04-15 in 2026-04-01 | accepted | [{"type":"focus-day","date":"2026-04-15","month":"2026-04-01"},{"type":"emit-focused-change","date":"2026-04-15"},{"type":"emit-month-change","month":"2026-04-01"}]',
 	'previous-month-pressed/blocked': 'active 2026-05-15 in 2026-05-01 | ignored | []',
+	'previous-month-pressed/min-in-the-first-month': 'active 2026-05-15 in 2026-05-01 | ignored | []',
 	'previous-month-pressed/disabled': 'active 2026-05-15 in 2026-05-01 | ignored | []',
 	'next-month-pressed':
 		'active 2026-06-15 in 2026-06-01 | accepted | [{"type":"focus-day","date":"2026-06-15","month":"2026-06-01"},{"type":"emit-focused-change","date":"2026-06-15"},{"type":"emit-month-change","month":"2026-06-01"}]',
@@ -132,6 +133,9 @@ export const BRN_CALENDAR_TABLE_ACTIVE: Record<CalendarColumn, string> = {
 		'active 2026-09-15 in 2026-09-01 | accepted | [{"type":"focus-day","date":"2026-09-15","month":"2026-09-01"},{"type":"emit-focused-change","date":"2026-09-15"},{"type":"emit-month-change","month":"2026-09-01"}]',
 	'next-month-pressed/cut':
 		'active 2026-06-10 in 2026-06-01 | accepted | [{"type":"focus-day","date":"2026-06-10","month":"2026-06-01"},{"type":"emit-focused-change","date":"2026-06-10"},{"type":"emit-month-change","month":"2026-06-01"}]',
+	'next-month-pressed/max-in-the-shown-months': 'active 2026-05-15 in 2026-05-01 | ignored | []',
+	'next-month-pressed/max-after-the-shown-months':
+		'active 2026-06-15 in 2026-06-01 | accepted | [{"type":"focus-day","date":"2026-06-15","month":"2026-06-01"},{"type":"emit-focused-change","date":"2026-06-15"},{"type":"emit-month-change","month":"2026-06-01"}]',
 	'next-month-pressed/blocked': 'active 2026-05-15 in 2026-05-01 | ignored | []',
 	'month-picked':
 		'active 2026-08-15 in 2026-08-01 | accepted | [{"type":"focus-day","date":"2026-08-15","month":"2026-08-01"},{"type":"emit-focused-change","date":"2026-08-15"},{"type":"emit-month-change","month":"2026-08-01"}]',
