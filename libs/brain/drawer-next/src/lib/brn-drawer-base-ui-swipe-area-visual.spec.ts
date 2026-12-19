@@ -61,6 +61,31 @@ class OvershootHost {
 })
 class RegrabHost {}
 
+@Component({
+	imports: [BrnDrawerImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div brnDrawer swipeDirection="left" [initialFocus]="false">
+			<div
+				brnDrawerSwipeArea
+				data-testid="swipe-area"
+				swipeDirection="right"
+				style="position: fixed; top: 0; left: 0; width: 40px; height: 100%"
+			></div>
+			<div brnDrawerViewport *brnDrawerPortal>
+				<div
+					brnDrawerPopup
+					data-testid="popup"
+					style="position: fixed; top: 0; left: 0; width: 100px; height: 100%; transform: matrix(1, 0, 0, 1, 60, 0)"
+				>
+					Drawer
+				</div>
+			</div>
+		</div>
+	`,
+})
+class TransformHost {}
+
 function swipeLeft(
 	fixture: ComponentFixture<unknown>,
 	startX: number,
@@ -123,6 +148,32 @@ describe('BrnDrawerSwipeArea movement styles, from Base UI DrawerSwipeArea.test.
 			expect(need('indent').style.getPropertyValue('--drawer-height')).toBe('');
 		});
 		await step(fixture);
+	});
+});
+
+describe('BrnDrawerSwipeArea closed offset, from Base UI DrawerSwipeArea.test.tsx', () => {
+	it('opens from the rendered transform distance in either horizontal direction [drw-80]', async () => {
+		const fixture = TestBed.createComponent(TransformHost);
+		try {
+			await settle(fixture);
+			await swipe(
+				fixture,
+				need('swipe-area'),
+				{ x: 0, y: 10 },
+				{ x: 40, y: 10 },
+				{
+					beforeRelease: async () => {
+						await settle(fixture);
+						const movement = need('popup').style.getPropertyValue('--drawer-swipe-movement-x');
+						expect(Number.parseFloat(movement)).toBeCloseTo(-20);
+					},
+				},
+			);
+			await settle(fixture);
+			expect(need('swipe-area')).toHaveAttribute('data-open', '');
+		} finally {
+			fixture.destroy();
+		}
 	});
 });
 

@@ -44,6 +44,17 @@ class UnmountHost {
 	public readonly drawer = viewChild.required(BrnDrawer);
 }
 
+@Component({
+	imports: [BrnDrawerImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div brnDrawer [open]="true" [modal]="false">
+			<div *brnDrawerPortal brnDrawerPopup data-testid="popup">Drawer</div>
+		</div>
+	`,
+})
+class NoViewportHost {}
+
 function popupPresence(drawer: BrnDrawer): string {
 	const state = drawer.state();
 	return state.kind === 'destroyed' ? state.kind : state.popup;
@@ -64,6 +75,30 @@ async function openFromTrigger(fixture: ComponentFixture<PopupHost>): Promise<HT
 }
 
 describe('BrnDrawerPopup, from Base UI DrawerPopup.test.tsx', () => {
+	it('warns in development when not rendered within a viewport [drw-54]', async () => {
+		const errors = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+		try {
+			await settle(TestBed.createComponent(NoViewportHost));
+			expect(errors).toHaveBeenCalledWith(
+				expect.stringContaining('BrnDrawerPopup: brnDrawerPopup expected to be rendered within brnDrawerViewport.'),
+				need('popup'),
+			);
+		} finally {
+			errors.mockRestore();
+		}
+	});
+
+	it('does not warn when the popup is rendered within a viewport [drw-54]', async () => {
+		const errors = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+		try {
+			await render((host) => host.open.set(true));
+			expect(need('popup')).toBeVisible();
+			expect(errors).not.toHaveBeenCalled();
+		} finally {
+			errors.mockRestore();
+		}
+	});
+
 	it('leaves focus on the trigger when initial focus is disabled [drw-56]', async () => {
 		const fixture = await render((host) => host.initialFocus.set(false));
 		const trigger = await openFromTrigger(fixture);
