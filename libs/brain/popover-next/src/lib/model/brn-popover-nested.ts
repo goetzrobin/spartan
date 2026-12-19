@@ -35,7 +35,7 @@ function itemPressWhileOpen(state: OpenState, context: BrnPopoverContext): BrnPo
 }
 
 function popupTabWhileOpen(state: OpenState, backward: boolean, context: BrnPopoverContext): BrnPopoverStep {
-	if (context.bubbles.popupTab) {
+	if (context.bubbles.popupTab && !backward) {
 		return { state, commands: [{ type: 'bubble', event: { type: 'popup-tab', backward } }], request: null };
 	}
 	const trigger = ownerTrigger(state.owner);
