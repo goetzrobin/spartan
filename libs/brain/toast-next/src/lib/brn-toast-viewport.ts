@@ -96,8 +96,8 @@ export class BrnToastViewport {
 		this._provider.send({ type: 'window-blurred', at: this._provider.now() });
 	}
 
-	protected _windowFocused(event: FocusEvent): void {
-		if (event.relatedTarget !== null) return;
+	protected _windowFocused(event: Event): void {
+		if (event instanceof FocusEvent && event.relatedTarget !== null) return;
 		this._provider.send({ type: 'window-focused', at: this._provider.now() });
 	}
 
