@@ -63,8 +63,8 @@ sets Embla's `axis` over `opts.axis`. Every part has a `data-slot`.
     hlm-carousel.spec.ts: "gives every part its shadcn data-slot and classes".
 13. `car-13` **the carousel renders on the server without touching the DOM; Embla starts only in the browser** (browser; covered)
     hlm-carousel-server.spec.ts: "renders the parts without starting Embla or touching the live document".
-14. `car-14` **dragging the slides with the pointer scrolls to the next slide and updates the buttons** (browser; gap)
-    Embla's drag. No test.
+14. `car-14` **dragging the slides with the pointer scrolls to the next slide and updates the buttons** (browser; covered)
+    carousel-next.spec.ts: "scrolls to the next slide when the slides are dragged with the pointer", "scrolls and drags on the y axis when vertical", "scrolls right to left inside dir=\"rtl\"".
 
 ## 1.x
 

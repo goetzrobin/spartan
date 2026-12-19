@@ -506,6 +506,34 @@
 			"args": []
 		},
 		{
+			"id": "carousel-next--default",
+			"route": "/test/carousel-next/default",
+			"source": "apps/ui-stories/stories/carousel-next.stories.ts",
+			"story": "Default",
+			"args": []
+		},
+		{
+			"id": "carousel-next--loop",
+			"route": "/test/carousel-next/loop",
+			"source": "apps/ui-stories/stories/carousel-next.stories.ts",
+			"story": "Loop",
+			"args": []
+		},
+		{
+			"id": "carousel-next--orientation",
+			"route": "/test/carousel-next/orientation",
+			"source": "apps/ui-stories/stories/carousel-next.stories.ts",
+			"story": "Orientation",
+			"args": []
+		},
+		{
+			"id": "carousel-next--rtl",
+			"route": "/test/carousel-next/rtl",
+			"source": "apps/ui-stories/stories/carousel-next.stories.ts",
+			"story": "Rtl",
+			"args": []
+		},
+		{
 			"id": "checkbox--default",
 			"route": "/test/checkbox/default",
 			"source": "apps/ui-stories/stories/checkbox.stories.ts",

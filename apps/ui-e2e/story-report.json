@@ -165,6 +165,12 @@
 			],
 			"skipped": []
 		},
+		"carousel-next": {
+			"source": "apps/ui-stories/stories/carousel-next.stories.ts",
+			"title": "carousel-next",
+			"pages": ["carousel-next--default", "carousel-next--orientation", "carousel-next--loop", "carousel-next--rtl"],
+			"skipped": []
+		},
 		"checkbox": {
 			"source": "apps/ui-stories/stories/checkbox.stories.ts",
 			"title": "checkbox",
@@ -1043,5 +1049,5 @@
 			"skipped": []
 		}
 	},
-	"totals": { "files": 101, "pages": 481, "skippedStories": 0, "skippedFiles": 0 }
+	"totals": { "files": 102, "pages": 485, "skippedStories": 0, "skippedFiles": 0 }
 }
