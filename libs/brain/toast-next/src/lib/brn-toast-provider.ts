@@ -25,11 +25,10 @@ import { BrnToastRunner } from './brn-toast-runner';
 import { brnToastExpanded, brnToastFocused, brnToastList, brnToastPlacements } from './model/brn-toast-derived';
 import {
 	BRN_TOAST_FOCUS_NONE,
-	type BrnToastCloseObservation,
+	type BrnToastFocusCommand,
 	type BrnToastFocusEvent,
 	type BrnToastFocusState,
 	type BrnToastPressFocus,
-	brnToastCloseFocusTarget,
 	brnToastFocusOrigin,
 	brnToastFocusUpdate,
 } from './model/brn-toast-focus';
@@ -79,8 +78,8 @@ export class BrnToastProvider<Data = unknown> implements OnInit {
 		viewportElement: () => this.viewportElement(),
 		activeElement: () => this._document.activeElement,
 		restoreFocus: () => this.restoreFocus(),
-		closeFocus: (observation, next) => {
-			this._closeFocus(observation, next);
+		closeObserved: (observation, closed, candidates) => {
+			this._focus.send({ type: 'close-observed', observation, closed, candidates });
 		},
 	});
 
@@ -92,10 +91,17 @@ export class BrnToastProvider<Data = unknown> implements OnInit {
 		},
 	});
 
-	private readonly _focus = brnProgram<BrnToastFocusState<HTMLElement>, BrnToastFocusEvent<HTMLElement>, never, null>({
+	private readonly _focus = brnProgram<
+		BrnToastFocusState<HTMLElement>,
+		BrnToastFocusEvent<HTMLElement>,
+		BrnToastFocusCommand<HTMLElement>,
+		null
+	>({
 		initial: BRN_TOAST_FOCUS_NONE,
-		update: (state, event) => ({ state: brnToastFocusUpdate(state, event), commands: [], result: null }),
-		run: () => undefined,
+		update: (state, event) => ({ ...brnToastFocusUpdate(state, event), result: null }),
+		run: (command) => {
+			this._runFocus(command);
+		},
 	});
 
 	public readonly state = this._program.state;
@@ -178,22 +184,17 @@ export class BrnToastProvider<Data = unknown> implements OnInit {
 		return restored;
 	}
 
-	private _closeFocus(observation: BrnToastCloseObservation, next: () => void): void {
-		const target = brnToastCloseFocusTarget(this._focus.state(), observation);
-		switch (target.kind) {
-			case 'stay': {
+	private _runFocus(command: BrnToastFocusCommand<HTMLElement>): void {
+		switch (command.type) {
+			case 'focus-next': {
+				this._runner.focusNext(command.closed, command.candidates);
 				return;
 			}
-			case 'next-toast': {
-				next();
+			case 'return-focus': {
+				this._returnFocusTo(command.origin);
 				return;
 			}
-			case 'pointer-origin': {
-				this._focus.send({ type: 'pointer-origin-taken' });
-				this._returnFocusTo(target.origin);
-				return;
-			}
-			case 'f6-origin': {
+			case 'restore-f6-origin': {
 				this.restoreFocus();
 				return;
 			}

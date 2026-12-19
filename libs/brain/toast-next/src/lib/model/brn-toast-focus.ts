@@ -15,13 +15,34 @@ export type BrnToastPressFocus<Origin> =
 	| { readonly kind: 'inside-visible' }
 	| { readonly kind: 'inside-pointer' };
 
+export type BrnToastCloseObservation =
+	| { readonly kind: 'focus-elsewhere' }
+	| { readonly kind: 'visible-focus' }
+	| { readonly kind: 'pointer-focus-in-closing' }
+	| { readonly kind: 'pointer-focus-in-other' };
+
 export type BrnToastFocusEvent<Origin> =
 	| { readonly type: 'entered-by-f6'; readonly origin: Origin }
 	| { readonly type: 'focus-restored' }
 	| { readonly type: 'viewport-pressed'; readonly focus: BrnToastPressFocus<Origin> }
-	| { readonly type: 'pointer-origin-taken' };
+	| {
+			readonly type: 'close-observed';
+			readonly observation: BrnToastCloseObservation;
+			readonly closed: string | null;
+			readonly candidates: readonly string[];
+	  };
 
 export type BrnToastFocusOutsideEvent = never;
+
+export type BrnToastFocusCommand<Origin> =
+	| { readonly type: 'focus-next'; readonly closed: string | null; readonly candidates: readonly string[] }
+	| { readonly type: 'return-focus'; readonly origin: Origin }
+	| { readonly type: 'restore-f6-origin' };
+
+export interface BrnToastFocusStep<Origin> {
+	readonly state: BrnToastFocusState<Origin>;
+	readonly commands: readonly BrnToastFocusCommand<Origin>[];
+}
 
 export const BRN_TOAST_FOCUS_NONE: BrnToastFocusState<never> = { f6: { kind: 'none' }, pointer: { kind: 'none' } };
 
@@ -43,22 +64,61 @@ function pressed<Origin>(
 	}
 }
 
+function pointerClose<Origin>(state: BrnToastFocusState<Origin>): BrnToastFocusStep<Origin> {
+	switch (state.pointer.kind) {
+		case 'pressed': {
+			return {
+				state: { ...state, pointer: { kind: 'none' } },
+				commands: [{ type: 'return-focus', origin: state.pointer.origin }],
+			};
+		}
+		case 'none': {
+			switch (state.f6.kind) {
+				case 'visiting': {
+					return { state, commands: [{ type: 'restore-f6-origin' }] };
+				}
+				case 'none': {
+					return { state, commands: [] };
+				}
+			}
+		}
+	}
+}
+
+function closed<Origin>(
+	state: BrnToastFocusState<Origin>,
+	event: Extract<BrnToastFocusEvent<Origin>, { readonly type: 'close-observed' }>,
+): BrnToastFocusStep<Origin> {
+	switch (event.observation.kind) {
+		case 'focus-elsewhere':
+		case 'pointer-focus-in-other': {
+			return { state, commands: [] };
+		}
+		case 'visible-focus': {
+			return { state, commands: [{ type: 'focus-next', closed: event.closed, candidates: event.candidates }] };
+		}
+		case 'pointer-focus-in-closing': {
+			return pointerClose(state);
+		}
+	}
+}
+
 export function brnToastFocusUpdate<Origin>(
 	state: BrnToastFocusState<Origin>,
 	event: BrnToastFocusEvent<Origin>,
-): BrnToastFocusState<Origin> {
+): BrnToastFocusStep<Origin> {
 	switch (event.type) {
 		case 'entered-by-f6': {
-			return { ...state, f6: { kind: 'visiting', origin: event.origin } };
+			return { state: { ...state, f6: { kind: 'visiting', origin: event.origin } }, commands: [] };
 		}
 		case 'focus-restored': {
-			return { ...state, f6: { kind: 'none' } };
+			return { state: { ...state, f6: { kind: 'none' } }, commands: [] };
 		}
 		case 'viewport-pressed': {
-			return { ...state, pointer: pressed(state.pointer, event.focus) };
+			return { state: { ...state, pointer: pressed(state.pointer, event.focus) }, commands: [] };
 		}
-		case 'pointer-origin-taken': {
-			return { ...state, pointer: { kind: 'none' } };
+		case 'close-observed': {
+			return closed(state, event);
 		}
 	}
 }
@@ -81,43 +141,6 @@ export function brnToastPointerOrigin<Origin>(state: BrnToastFocusState<Origin>)
 		}
 		case 'pressed': {
 			return state.pointer.origin;
-		}
-	}
-}
-
-export type BrnToastCloseObservation =
-	| { readonly kind: 'focus-elsewhere' }
-	| { readonly kind: 'visible-focus' }
-	| { readonly kind: 'pointer-focus-in-closing' }
-	| { readonly kind: 'pointer-focus-in-other' };
-
-export type BrnToastCloseFocusTarget<Origin> =
-	| { readonly kind: 'stay' }
-	| { readonly kind: 'next-toast' }
-	| { readonly kind: 'pointer-origin'; readonly origin: Origin }
-	| { readonly kind: 'f6-origin' };
-
-export function brnToastCloseFocusTarget<Origin>(
-	state: BrnToastFocusState<Origin>,
-	observation: BrnToastCloseObservation,
-): BrnToastCloseFocusTarget<Origin> {
-	switch (observation.kind) {
-		case 'focus-elsewhere':
-		case 'pointer-focus-in-other': {
-			return { kind: 'stay' };
-		}
-		case 'visible-focus': {
-			return { kind: 'next-toast' };
-		}
-		case 'pointer-focus-in-closing': {
-			switch (state.pointer.kind) {
-				case 'none': {
-					return { kind: 'f6-origin' };
-				}
-				case 'pressed': {
-					return { kind: 'pointer-origin', origin: state.pointer.origin };
-				}
-			}
 		}
 	}
 }

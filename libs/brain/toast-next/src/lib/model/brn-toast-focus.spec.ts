@@ -4,18 +4,20 @@ import {
 	type BrnToastCloseObservation,
 	type BrnToastFocusEvent,
 	type BrnToastFocusState,
+	type BrnToastFocusStep,
 	type BrnToastPressFocus,
-	brnToastCloseFocusTarget,
 	brnToastFocusOrigin,
 	brnToastFocusUpdate,
 	brnToastPointerOrigin,
 } from './brn-toast-focus';
 
+const closing: BrnToastCloseObservation = { kind: 'pointer-focus-in-closing' };
+
 const columns: Record<BrnToastFocusEvent<string>['type'], BrnToastFocusEvent<string>> = {
 	'entered-by-f6': { type: 'entered-by-f6', origin: 'button' },
 	'focus-restored': { type: 'focus-restored' },
 	'viewport-pressed': { type: 'viewport-pressed', focus: { kind: 'outside', origin: 'link' } },
-	'pointer-origin-taken': { type: 'pointer-origin-taken' },
+	'close-observed': { type: 'close-observed', observation: closing, closed: 'a', candidates: ['b'] },
 };
 
 const presses: Record<BrnToastPressFocus<string>['kind'], BrnToastPressFocus<string>> = {
@@ -25,6 +27,13 @@ const presses: Record<BrnToastPressFocus<string>['kind'], BrnToastPressFocus<str
 	'inside-pointer': { kind: 'inside-pointer' },
 };
 
+const observations: Record<BrnToastCloseObservation['kind'], BrnToastCloseObservation> = {
+	'focus-elsewhere': { kind: 'focus-elsewhere' },
+	'visible-focus': { kind: 'visible-focus' },
+	'pointer-focus-in-closing': closing,
+	'pointer-focus-in-other': { kind: 'pointer-focus-in-other' },
+};
+
 const rows: readonly BrnToastFocusState<string>[] = [
 	BRN_TOAST_FOCUS_NONE,
 	{ f6: { kind: 'visiting', origin: 'input' }, pointer: { kind: 'none' } },
@@ -32,75 +41,61 @@ const rows: readonly BrnToastFocusState<string>[] = [
 	{ f6: { kind: 'visiting', origin: 'input' }, pointer: { kind: 'pressed', origin: 'select' } },
 ];
 
-function origins(state: BrnToastFocusState<string>): readonly [string | null, string | null] {
-	return [brnToastFocusOrigin(state), brnToastPointerOrigin(state)];
+function describeStep(step: BrnToastFocusStep<string>): string {
+	const origins = `${brnToastFocusOrigin(step.state) ?? '-'}/${brnToastPointerOrigin(step.state) ?? '-'}`;
+	const commands = step.commands.map((command) => {
+		switch (command.type) {
+			case 'focus-next':
+				return `next:${command.closed ?? 'all'}>${command.candidates.join('>')}`;
+			case 'return-focus':
+				return `return:${command.origin}`;
+			case 'restore-f6-origin':
+				return 'restore-f6';
+		}
+	});
+	return `${origins} [${commands.join(', ')}]`;
 }
 
 describe('BrnToast focus transition table', () => {
 	it('decides every event for every pair of F6 and pointer origins', () => {
 		const table = rows.map((state) =>
-			Object.values(columns).map((event) => origins(brnToastFocusUpdate(state, event))),
+			Object.values(columns).map((event) => describeStep(brnToastFocusUpdate(state, event))),
 		);
 		expect(table).toEqual([
-			[
-				['button', null],
-				[null, null],
-				[null, 'link'],
-				[null, null],
-			],
-			[
-				['button', null],
-				[null, null],
-				['input', 'link'],
-				['input', null],
-			],
-			[
-				['button', 'select'],
-				[null, 'select'],
-				[null, 'link'],
-				[null, null],
-			],
-			[
-				['button', 'select'],
-				[null, 'select'],
-				['input', 'link'],
-				['input', null],
-			],
+			['button/- []', '-/- []', '-/link []', '-/- []'],
+			['button/- []', '-/- []', 'input/link []', 'input/- [restore-f6]'],
+			['button/select []', '-/select []', '-/link []', '-/- [return:select]'],
+			['button/select []', '-/select []', 'input/link []', 'input/- [return:select]'],
 		]);
 	});
 
 	it('remembers the pointer origin only for a press from outside, and forgets it for keyboard focus inside', () => {
 		const table = rows.map((state) =>
-			Object.values(presses).map(
-				(focus) => origins(brnToastFocusUpdate(state, { type: 'viewport-pressed', focus }))[1],
+			Object.values(presses).map((focus) =>
+				describeStep(brnToastFocusUpdate(state, { type: 'viewport-pressed', focus })),
 			),
 		);
 		expect(table).toEqual([
-			['link', null, null, null],
-			['link', null, null, null],
-			['link', null, null, 'select'],
-			['link', null, null, 'select'],
+			['-/link []', '-/- []', '-/- []', '-/- []'],
+			['input/link []', 'input/- []', 'input/- []', 'input/- []'],
+			['-/link []', '-/- []', '-/- []', '-/select []'],
+			['input/link []', 'input/- []', 'input/- []', 'input/select []'],
 		]);
 	});
 
 	it('decides where focus goes when a toast closes, for every observation and pair of origins', () => {
-		const observations: Record<BrnToastCloseObservation['kind'], BrnToastCloseObservation> = {
-			'focus-elsewhere': { kind: 'focus-elsewhere' },
-			'visible-focus': { kind: 'visible-focus' },
-			'pointer-focus-in-closing': { kind: 'pointer-focus-in-closing' },
-			'pointer-focus-in-other': { kind: 'pointer-focus-in-other' },
-		};
 		const table = rows.map((state) =>
-			Object.values(observations).map((observation) => {
-				const target = brnToastCloseFocusTarget(state, observation);
-				return target.kind === 'pointer-origin' ? `pointer:${target.origin}` : target.kind;
-			}),
+			Object.values(observations).map((observation) =>
+				describeStep(
+					brnToastFocusUpdate(state, { type: 'close-observed', observation, closed: 'a', candidates: ['b'] }),
+				),
+			),
 		);
 		expect(table).toEqual([
-			['stay', 'next-toast', 'f6-origin', 'stay'],
-			['stay', 'next-toast', 'f6-origin', 'stay'],
-			['stay', 'next-toast', 'pointer:select', 'stay'],
-			['stay', 'next-toast', 'pointer:select', 'stay'],
+			['-/- []', '-/- [next:a>b]', '-/- []', '-/- []'],
+			['input/- []', 'input/- [next:a>b]', 'input/- [restore-f6]', 'input/- []'],
+			['-/select []', '-/select [next:a>b]', '-/- [return:select]', '-/select []'],
+			['input/select []', 'input/select [next:a>b]', 'input/- [return:select]', 'input/select []'],
 		]);
 	});
 });

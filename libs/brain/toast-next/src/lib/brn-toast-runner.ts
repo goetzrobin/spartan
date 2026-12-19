@@ -16,7 +16,7 @@ export interface BrnToastRunnerHost<Data> {
 	viewportElement(): HTMLElement | null;
 	activeElement(): Element | null;
 	restoreFocus(): boolean;
-	closeFocus(observation: BrnToastCloseObservation, next: () => void): void;
+	closeObserved(observation: BrnToastCloseObservation, closed: string | null, candidates: readonly string[]): void;
 }
 
 function focusVisible(element: Element | null): boolean {
@@ -116,9 +116,7 @@ export class BrnToastRunner<Data> {
 	private _manageFocus(closed: string | null, candidates: readonly string[]): void {
 		const viewport = this._host.viewportElement();
 		const active = this._host.activeElement();
-		this._host.closeFocus(this._observe(viewport, active, closed), () => {
-			this._focusNext(closed, candidates);
-		});
+		this._host.closeObserved(this._observe(viewport, active, closed), closed, candidates);
 	}
 
 	private _observe(
@@ -134,7 +132,7 @@ export class BrnToastRunner<Data> {
 			: { kind: 'pointer-focus-in-other' };
 	}
 
-	private _focusNext(closed: string | null, candidates: readonly string[]): void {
+	public focusNext(closed: string | null, candidates: readonly string[]): void {
 		const next =
 			closed === null ? null : candidates.map((id) => this._host.rootElement(id)).find((element) => element !== null);
 		if (next === null || next === undefined) this._host.restoreFocus();
