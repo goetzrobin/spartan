@@ -1,5 +1,6 @@
 import {
 	booleanAttribute,
+	computed,
 	Directive,
 	inject,
 	Injector,
@@ -114,6 +115,7 @@ export class BrnSelect implements OnChanges, OnInit {
 	private readonly _popover = inject(BrnPopover);
 	public readonly api = this._popover.api;
 	public readonly isOpen = this._popover.isOpen;
+	public readonly aligned = computed(() => this._injector.get(BrnSelectStore).aligned());
 	private readonly _container = inject(ViewContainerRef);
 	private readonly _injector = inject(Injector);
 

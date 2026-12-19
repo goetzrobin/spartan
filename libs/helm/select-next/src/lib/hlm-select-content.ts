@@ -75,7 +75,7 @@ export class HlmSelectScrollDownButton {
 	hostDirectives: [{ directive: BrnSelectPopup, inputs: ['id', 'positionerClass'] }],
 	host: {
 		'data-slot': 'select-content',
-		'[attr.data-align-trigger]': '_select.alignItemWithTrigger()',
+		'[attr.data-align-trigger]': '_select.aligned()',
 	},
 	template: `
 		<hlm-select-scroll-up-button />
