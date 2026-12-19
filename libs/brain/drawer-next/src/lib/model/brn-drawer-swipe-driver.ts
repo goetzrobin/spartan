@@ -1,4 +1,9 @@
-import { brnDrawerSwipeMovement, brnDrawerSwipeProgress, brnDrawerSwiping } from './brn-drawer-derived';
+import {
+	brnDrawerRestingProgress,
+	brnDrawerSwipeMovement,
+	brnDrawerSwipeProgress,
+	brnDrawerSwiping,
+} from './brn-drawer-derived';
 import type { BrnDrawerPoint } from './brn-drawer-gesture';
 import type { BrnDrawerContext, BrnDrawerState } from './brn-drawer-model';
 import type { BrnDrawerSwipeAreaContext, BrnDrawerSwipeAreaState } from './brn-drawer-swipe-area';
@@ -68,12 +73,15 @@ export function brnDrawerDriverOpenProgress(
 	driver: BrnDrawerSwipeDriver,
 	state: BrnDrawerState,
 	context: BrnDrawerContext,
+	active: boolean,
 ): number {
 	switch (driver.kind) {
 		case 'area': {
 			return driver.visual.progress;
 		}
-		case 'none':
+		case 'none': {
+			return active ? brnDrawerRestingProgress(state, context) : 0;
+		}
 		case 'popup': {
 			return brnDrawerSwipeProgress(state, context);
 		}
@@ -84,12 +92,15 @@ export function brnDrawerDriverBackdropProgress(
 	driver: BrnDrawerSwipeDriver,
 	state: BrnDrawerState,
 	context: BrnDrawerContext,
+	active: boolean,
 ): number {
 	switch (driver.kind) {
 		case 'area': {
 			return 1 - driver.visual.progress;
 		}
-		case 'none':
+		case 'none': {
+			return active ? brnDrawerRestingProgress(state, context) : 0;
+		}
 		case 'popup': {
 			return brnDrawerSwipeProgress(state, context);
 		}

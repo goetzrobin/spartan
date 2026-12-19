@@ -6,6 +6,7 @@ import { firePointerAt, fireTouch, pointHitsAt, selectText } from './brn-drawer-
 
 const VIEWPORT = 'position: fixed; inset: 0';
 const POPUP = 'position: fixed; top: 0; left: 0; width: 300px; height: 200px';
+const HIDDEN = 'position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%)';
 
 @Component({
 	imports: [BrnDrawerImports],
@@ -28,6 +29,14 @@ const POPUP = 'position: fixed; top: 0; left: 0; width: 300px; height: 200px';
 							<div brnDrawerContent data-testid="content">Content</div>
 							<button type="button" data-testid="button">Action</button>
 							<input type="range" data-testid="range" />
+							<div role="group">
+								<div style="position: relative">
+									<div></div>
+									<div style="position: absolute">
+										<input type="range" data-testid="thumb-input" value="50" style="${HIDDEN}" />
+									</div>
+								</div>
+							</div>
 							<input data-testid="input" value="Selectable text" />
 							<textarea data-testid="textarea">Selectable text</textarea>
 							<div contenteditable="true" data-testid="editable">Selectable text</div>
@@ -248,6 +257,18 @@ describe('BrnDrawerViewport touch moves, from Base UI DrawerViewport.test.tsx', 
 
 		fireTouch(range, 'touchstart', [{ clientX: 0, clientY: 0 }]);
 		const dispatched = fireTouch(range, 'touchmove', [{ clientX: 20, clientY: 0 }]);
+		await settle(fixture);
+
+		expect(dispatched).toBe(true);
+		expect(need('backdrop')).not.toHaveAttribute('data-swiping');
+	});
+
+	it('does not block touchmove on slider thumb range inputs [drw-138]', async () => {
+		const fixture = await render();
+		const sliderInput = need('thumb-input');
+
+		fireTouch(sliderInput, 'touchstart', [{ clientX: 0, clientY: 0 }]);
+		const dispatched = fireTouch(sliderInput, 'touchmove', [{ clientX: 20, clientY: 0 }]);
 		await settle(fixture);
 
 		expect(dispatched).toBe(true);
