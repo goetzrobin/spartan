@@ -29,7 +29,7 @@ import {
 } from '@spartan-ng/brain/form-control-next';
 import { injectBrnCalendarSettings } from './brn-calendar-config';
 import { brnRunCalendarCommand } from './brn-calendar-runner';
-import { BRN_CALENDAR, BRN_CALENDAR_DAY_MARK, type BrnCalendarRef } from './brn-calendar-token';
+import { BRN_CALENDAR, BRN_CALENDAR_ROOT_MARK, type BrnCalendarRef } from './brn-calendar-token';
 import { type BrnCalendarDates, brnCalendarDayKey } from './model/brn-calendar-dates';
 import {
 	BRN_CALENDAR_INITIAL,
@@ -41,6 +41,7 @@ import {
 import {
 	type BrnCalendarMode,
 	brnCalendarSelectionOf,
+	brnCalendarSubmission,
 	type BrnCalendarValue,
 	brnCalendarValueFilled,
 	brnCalendarValuesEqual,
@@ -83,12 +84,13 @@ export function brnCalendarControlOptions<D>(dates: BrnCalendarDates<D>): BrnFor
 	hostDirectives: [
 		{
 			directive: BrnFormControl,
-			inputs: ['value', 'defaultValue', 'disabled', 'readonly: readOnly', 'required', 'id'],
+			inputs: ['value', 'defaultValue', 'disabled', 'readonly: readOnly', 'required', 'id', 'name', 'form'],
 			outputs: ['valueChange', 'valueChangeDetails', 'touched'],
 		},
 	],
 	host: {
 		'[attr.id]': 'rootId()',
+		'[attr.name]': 'null',
 		'[attr.dir]': 'dir() ?? null',
 		'[attr.data-mode]': 'settings.mode()',
 		'[attr.data-disabled]': 'disabled() ? "" : null',
@@ -150,6 +152,7 @@ export class BrnCalendarRoot<D> implements BrnCalendarRef<D> {
 		run: (command) => {
 			brnRunCalendarCommand(command, {
 				element: this.element,
+				rootId: this.rootId,
 				control: this._control,
 				focusedDateChange: this.focusedDateChange,
 				monthChange: this.monthChange,
@@ -167,6 +170,8 @@ export class BrnCalendarRoot<D> implements BrnCalendarRef<D> {
 	public readonly value = this._control.value;
 	public readonly disabled = this._control.disabled;
 	public readonly readOnly = this._control.readonly;
+	public readonly name = this._control.name;
+	public readonly form = this._control.form;
 	public readonly rootId = computed(() => this._control.id() ?? this._generatedId);
 	public readonly context = computed<BrnCalendarContext<D>>(() => ({
 		dates: this._adapter,
@@ -189,6 +194,7 @@ export class BrnCalendarRoot<D> implements BrnCalendarRef<D> {
 			this.value(),
 		),
 	}));
+	public readonly submission = computed(() => brnCalendarSubmission(this._adapter, this.context().selection));
 	public readonly place = computed(() => brnCalendarPlace(this.state(), this.context()));
 	public readonly months = computed(() => brnCalendarMonths(this.context(), this.place().month));
 	public readonly focusedDate = computed(() => this.place().focused);
@@ -216,7 +222,7 @@ export class BrnCalendarRoot<D> implements BrnCalendarRef<D> {
 	}
 
 	public holdsDay(target: EventTarget | null): boolean {
-		return target instanceof Element && target.hasAttribute(BRN_CALENDAR_DAY_MARK) && this.element.contains(target);
+		return target instanceof Element && target.getAttribute(BRN_CALENDAR_ROOT_MARK) === this.rootId();
 	}
 
 	public setValue(value: BrnCalendarValue<D>): void {

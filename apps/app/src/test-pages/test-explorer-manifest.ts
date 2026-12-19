@@ -167,15 +167,19 @@ export const TEST_EXPLORER_MANIFEST: ExplorerManifest = {
 			],
 		},
 		{
-			id: 'calendar',
+			id: 'calendar-next',
 			title: 'Calendar',
-			source: 'apps/ui-stories/stories/calendar.stories.ts',
-			group: 'other',
+			source: 'apps/ui-stories/stories/calendar-next.stories.ts',
+			group: 'next',
 			docs: '/components/calendar',
 			parity: 'date-picker',
 			stories: [
 				{ id: 'default', name: 'Default', args: [] },
-				{ id: 'range-multiple-months', name: 'Range Multiple Months', args: [] },
+				{ id: 'multiple', name: 'Multiple', args: [] },
+				{ id: 'range', name: 'Range', args: [] },
+				{ id: 'month-and-year-selection', name: 'Month And Year Selection', args: [] },
+				{ id: 'disabled-dates', name: 'Disabled Dates', args: [] },
+				{ id: 'right-to-left', name: 'Right To Left', args: [] },
 			],
 		},
 		{
@@ -1097,6 +1101,18 @@ export const TEST_EXPLORER_MANIFEST: ExplorerManifest = {
 				{ id: 'secondary', name: 'Secondary', args: ['variant', 'size'] },
 				{ id: 'ghost', name: 'Ghost', args: ['variant', 'size'] },
 				{ id: 'link', name: 'Link', args: ['variant', 'size'] },
+			],
+		},
+		{
+			id: 'calendar',
+			title: 'Calendar 1.x',
+			source: 'apps/ui-stories/stories/calendar.stories.ts',
+			group: 'legacy',
+			docs: '/components/calendar',
+			parity: 'date-picker',
+			stories: [
+				{ id: 'default', name: 'Default', args: [] },
+				{ id: 'range-multiple-months', name: 'Range Multiple Months', args: [] },
 			],
 		},
 		{

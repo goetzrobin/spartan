@@ -234,6 +234,56 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 			{ key: 'size', value: "'default'" },
 		],
 	},
+	'calendar-next/default': {
+		description: 'One day can be selected.',
+		notes: {
+			try: 'Press a day, or Tab to the grid and use the arrow keys, Home, End, Page Up and Page Down, then Enter or Space.',
+			expect:
+				'One day is selected at a time; pressing it again clears it. The buttons at the top move one month back and forth.',
+		},
+		args: [],
+	},
+	'calendar-next/disabled-dates': {
+		description: 'Weekends and days outside of the allowed span cannot be selected.',
+		notes: {
+			try: 'Press a Saturday or a Sunday, and move across a weekend with the arrow keys. Go to the next month.',
+			expect: 'Weekends are skipped by the keyboard and cannot be selected. Nothing after 10 July can be reached.',
+		},
+		args: [],
+	},
+	'calendar-next/month-and-year-selection': {
+		description: 'The month and the year are chosen with selects.',
+		notes: {
+			try: 'Choose another month and another year in the selects above the grid.',
+			expect: 'The grid shows the chosen month. The focused day keeps its number where the month has it.',
+		},
+		args: [],
+	},
+	'calendar-next/multiple': {
+		description: 'Any number of days can be selected.',
+		notes: {
+			try: 'Press several days, then press one of them again.',
+			expect: 'Every pressed day is selected; pressing a selected day removes it.',
+		},
+		args: [],
+	},
+	'calendar-next/range': {
+		description: 'A range over two months.',
+		notes: {
+			try: 'Press a day to start a range and a second day to end it. Press a third day.',
+			expect: 'The days between the two ends are marked. A press after a complete range starts a new one.',
+		},
+		args: [],
+	},
+	'calendar-next/right-to-left': {
+		description: 'A calendar in a right-to-left locale.',
+		notes: {
+			try: 'Use the left and right arrow keys in the grid, and the two month buttons.',
+			expect:
+				'The week runs from right to left; the left arrow moves to the next day and the right arrow to the previous one.',
+		},
+		args: [],
+	},
 	'checkbox-next/controlled': {
 		description: null,
 		notes: {

@@ -9,6 +9,7 @@ import {
 	type CalendarRow,
 	calendarRowOf,
 } from './brn-calendar-table-fixture.test';
+import { BRN_CALENDAR_TABLE_MOVING } from './brn-calendar-table-moving.test';
 import { BRN_CALENDAR_TABLE_PRISTINE } from './brn-calendar-table-pristine.test';
 import { BRN_CALENDAR_TABLE_RESTING } from './brn-calendar-table-resting.test';
 
@@ -16,6 +17,7 @@ const table: Record<CalendarRow, Record<CalendarColumn, string>> = {
 	pristine: BRN_CALENDAR_TABLE_PRISTINE,
 	resting: BRN_CALENDAR_TABLE_RESTING,
 	active: BRN_CALENDAR_TABLE_ACTIVE,
+	moving: BRN_CALENDAR_TABLE_MOVING,
 };
 
 function declared(source: string, union: string, discriminant: string): string[] {

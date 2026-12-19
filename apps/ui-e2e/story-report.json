@@ -147,6 +147,19 @@
 			"pages": ["calendar--default", "calendar--range-multiple-months"],
 			"skipped": []
 		},
+		"calendar-next": {
+			"source": "apps/ui-stories/stories/calendar-next.stories.ts",
+			"title": "calendar-next",
+			"pages": [
+				"calendar-next--default",
+				"calendar-next--multiple",
+				"calendar-next--range",
+				"calendar-next--month-and-year-selection",
+				"calendar-next--disabled-dates",
+				"calendar-next--right-to-left"
+			],
+			"skipped": []
+		},
 		"card": {
 			"source": "apps/ui-stories/stories/card.stories.ts",
 			"title": "card",
@@ -1044,5 +1057,5 @@
 			"skipped": []
 		}
 	},
-	"totals": { "files": 101, "pages": 482, "skippedStories": 0, "skippedFiles": 0 }
+	"totals": { "files": 102, "pages": 488, "skippedStories": 0, "skippedFiles": 0 }
 }

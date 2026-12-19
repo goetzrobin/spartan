@@ -1,6 +1,6 @@
 import type { BrnCalendarDates } from './brn-calendar-dates';
 import type { BrnCalendarContext, BrnCalendarEvent, BrnCalendarState } from './brn-calendar-model';
-import type { BrnCalendarSelection } from './brn-calendar-selection';
+import { type BrnCalendarSelection, brnCalendarSelectionOf } from './brn-calendar-selection';
 import { nextBrnCalendarState } from './brn-calendar-steps';
 
 export function day(iso: string): Date {
@@ -58,6 +58,7 @@ export const BRN_CALENDAR_TABLE_STARTS = {
 	pristine: { kind: 'pristine' },
 	resting: { kind: 'resting', focused: day('2026-05-15'), month: day('2026-05-01') },
 	active: { kind: 'active', focused: day('2026-05-15'), month: day('2026-05-01') },
+	moving: { kind: 'moving', focused: day('2026-05-15'), month: day('2026-05-01'), from: day('2026-05-13') },
 } satisfies Record<string, BrnCalendarState<Date>>;
 
 export type CalendarRow = keyof typeof BRN_CALENDAR_TABLE_STARTS;
@@ -89,7 +90,7 @@ function many(value: readonly Date[]): Extract<BrnCalendarSelection<Date>, { mod
 }
 
 function range(start: Date | null, end: Date | null): BrnCalendarSelection<Date> {
-	return { mode: 'range', value: { start, end } };
+	return brnCalendarSelectionOf({ mode: 'range', required: false, min: 0, max: null }, { start, end });
 }
 
 export const BRN_CALENDAR_TABLE_COLUMNS = {
@@ -98,6 +99,12 @@ export const BRN_CALENDAR_TABLE_COLUMNS = {
 	'day-focused/other-month': { event: { type: 'day-focused', date: day('2026-06-02') }, context: {} },
 	'days-blurred': { event: { type: 'days-blurred' }, context: {} },
 	'key-pressed': { event: key('ArrowRight'), context: {} },
+	'key-pressed/from-the-day-focus-leaves': { event: { ...key('ArrowRight'), date: day('2026-05-13') }, context: {} },
+	'key-pressed/back-to-the-day-focus-leaves': {
+		event: { ...key('ArrowLeft'), date: day('2026-05-13') },
+		context: { isDateDisabled: (date) => iso(date) === '2026-05-14' },
+	},
+	'key-pressed/enter-from-the-day-focus-leaves': { event: { ...key('Enter'), date: day('2026-05-13') }, context: {} },
 	'key-pressed/rtl': { event: { ...key('ArrowRight'), direction: 'rtl' }, context: {} },
 	'key-pressed/left': { event: key('ArrowLeft'), context: {} },
 	'key-pressed/up': { event: key('ArrowUp'), context: {} },
@@ -140,6 +147,7 @@ export const BRN_CALENDAR_TABLE_COLUMNS = {
 		event: press,
 		context: { selection: range(day('2026-05-15'), day('2026-05-25')) },
 	},
+	'day-pressed/range-lone-end': { event: press, context: { selection: range(null, day('2026-05-25')) } },
 	'previous-month-pressed': { event: { type: 'previous-month-pressed' }, context: {} },
 	'previous-month-pressed/blocked': { event: { type: 'previous-month-pressed' }, context: { min: day('2026-05-01') } },
 	'previous-month-pressed/disabled': { event: { type: 'previous-month-pressed' }, context: { disabled: true } },
@@ -169,6 +177,9 @@ export function calendarRowOf(state: BrnCalendarState<Date>): string {
 		case 'resting':
 		case 'active': {
 			return `${state.kind} ${iso(state.focused)} in ${iso(state.month)}`;
+		}
+		case 'moving': {
+			return `${state.kind} ${iso(state.focused)} in ${iso(state.month)} from ${iso(state.from)}`;
 		}
 	}
 }

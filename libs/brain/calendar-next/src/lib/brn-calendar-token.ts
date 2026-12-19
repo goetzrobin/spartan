@@ -8,7 +8,11 @@ export interface BrnCalendarRef<D> {
 	readonly context: Signal<BrnCalendarContext<D>>;
 	readonly place: Signal<BrnCalendarPlace<D>>;
 	readonly months: Signal<readonly D[]>;
+	readonly rootId: Signal<string>;
 	readonly disabled: Signal<boolean>;
+	readonly name: Signal<string | null>;
+	readonly form: Signal<string | undefined>;
+	readonly submission: Signal<readonly string[]>;
 	readonly previousDisabled: Signal<boolean>;
 	readonly nextDisabled: Signal<boolean>;
 	send(event: BrnCalendarEvent<D, Event>): BrnProgramOutcome<BrnDecision>;
@@ -29,3 +33,4 @@ export const BRN_CALENDAR_GRID = new InjectionToken<BrnCalendarGridRef<unknown>>
 
 export const BRN_CALENDAR_DAY_MARK = 'data-brn-calendar-day';
 export const BRN_CALENDAR_MONTH_MARK = 'data-brn-calendar-month';
+export const BRN_CALENDAR_ROOT_MARK = 'data-brn-calendar-root';
