@@ -68,6 +68,7 @@ function focusInDays<D>(state: BrnCalendarState<D>): boolean {
 	switch (state.kind) {
 		case 'pristine':
 		case 'resting':
+		case 'resting-asking':
 		case 'months':
 		case 'years':
 		case 'months-moving':
@@ -75,6 +76,7 @@ function focusInDays<D>(state: BrnCalendarState<D>): boolean {
 			return false;
 		}
 		case 'active':
+		case 'active-asking':
 		case 'moving': {
 			return true;
 		}
@@ -114,6 +116,10 @@ export function brnCalendarEdgeShown<D>(
 	return max !== null && brnCalendarCompareMonths(dates, max, last) <= 0;
 }
 
+export function brnCalendarNavigationLocked<D>(context: BrnCalendarContext<D>): boolean {
+	return context.disabled || context.disableNavigation;
+}
+
 export function brnCalendarPageSize<D>(context: BrnCalendarContext<D>): number {
 	return context.pagedNavigation ? Math.max(context.numberOfMonths, 1) : 1;
 }
@@ -123,7 +129,7 @@ export function brnCalendarStepTarget<D>(
 	place: BrnCalendarPlace<D>,
 	step: BrnCalendarSearchStep,
 ): D | null {
-	if (context.disabled || context.disableNavigation || brnCalendarEdgeShown(context, place.month, step)) return null;
+	if (brnCalendarNavigationLocked(context) || brnCalendarEdgeShown(context, place.month, step)) return null;
 	const month = brnCalendarNearestMonth(
 		context,
 		brnCalendarShiftMonthStart(context.dates, place.focused, step * brnCalendarPageSize(context)),

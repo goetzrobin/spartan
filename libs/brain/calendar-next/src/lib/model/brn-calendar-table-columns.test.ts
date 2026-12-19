@@ -10,6 +10,7 @@ import {
 	iso,
 	isWeekend,
 } from './brn-calendar-table-fixture.test';
+import { BRN_CALENDAR_TABLE_HELD_COLUMNS } from './brn-calendar-table-held-columns.test';
 import {
 	BRN_CALENDAR_TABLE_VIEW_COLUMNS,
 	type CalendarColumnCase as Column,
@@ -276,6 +277,7 @@ export const BRN_CALENDAR_TABLE_COLUMNS = {
 		event: { type: 'year-picked', year: 2027, position: 0 },
 		context: { disableNavigation: true },
 	},
+	...BRN_CALENDAR_TABLE_HELD_COLUMNS,
 	...BRN_CALENDAR_TABLE_VIEW_COLUMNS,
 } satisfies Record<string, Column>;
 

@@ -22,7 +22,7 @@ import {
 import { brnCalendarAdopted, type BrnCalendarPlace, brnCalendarPlace, brnCalendarWindow } from './brn-calendar-place';
 import { BRN_CALENDAR_YEARS_PER_PAGE, brnCalendarViewCells, brnCalendarYearPage } from './brn-calendar-view-cells';
 import { brnCalendarViewKeyTarget } from './brn-calendar-view-keys';
-import { brnCalendarStepTarget, brnCalendarYearOutOfRange } from './brn-calendar-views';
+import { brnCalendarNavigationLocked, brnCalendarStepTarget, brnCalendarYearOutOfRange } from './brn-calendar-views';
 
 export function brnCalendarIgnored<D, Cause>(state: BrnCalendarState<D>): BrnCalendarStep<D, Cause> {
 	return { state, commands: [], result: 'ignored' };
@@ -91,7 +91,9 @@ export function brnCalendarNavigationBlocked<D>(
 	switch (state.kind) {
 		case 'pristine':
 		case 'resting':
+		case 'resting-asking':
 		case 'active':
+		case 'active-asking':
 		case 'moving': {
 			return brnCalendarStepTarget(context, place, step) === null;
 		}
@@ -207,7 +209,7 @@ export function brnCalendarViewOpened<D, Cause>(
 	context: BrnCalendarContext<D>,
 	view: BrnCalendarPickingView,
 ): BrnCalendarStep<D, Cause> {
-	if (context.disabled || context.disableNavigation) return brnCalendarIgnored(state);
+	if (brnCalendarNavigationLocked(context)) return brnCalendarIgnored(state);
 	const place = brnCalendarPlace(state, context);
 	return {
 		state: {
@@ -228,7 +230,11 @@ export function brnCalendarPickingStep<D, Cause>(
 ): BrnCalendarStep<D, Cause> {
 	switch (event.type) {
 		case 'month-input': {
-			return { state: brnCalendarAdopted(state, context), commands: [], result: 'accepted' };
+			return {
+				state: brnCalendarAdopted(state, context),
+				commands: [],
+				result: 'accepted',
+			};
 		}
 		case 'day-focused':
 		case 'days-blurred':
@@ -245,7 +251,7 @@ export function brnCalendarPickingStep<D, Cause>(
 			return viewStepped(state, context, 1);
 		}
 		case 'view-opened': {
-			return context.disabled || event.view === brnCalendarPickingView(state)
+			return brnCalendarNavigationLocked(context) || event.view === brnCalendarPickingView(state)
 				? brnCalendarIgnored(state)
 				: {
 						state: settled(

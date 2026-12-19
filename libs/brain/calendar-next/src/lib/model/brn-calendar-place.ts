@@ -67,7 +67,9 @@ export function brnCalendarRequestedPlace<D>(
 			return { focused, month: brnCalendarMonthStart(context.dates, focused) };
 		}
 		case 'resting':
+		case 'resting-asking':
 		case 'active':
+		case 'active-asking':
 		case 'moving':
 		case 'months':
 		case 'years':
@@ -96,7 +98,9 @@ export function brnCalendarAnnouncedPlace<D>(
 			return before;
 		}
 		case 'resting':
+		case 'resting-asking':
 		case 'active':
+		case 'active-asking':
 		case 'moving':
 		case 'months':
 		case 'years':
@@ -120,13 +124,45 @@ export function brnCalendarAdopted<D>(state: BrnCalendarState<D>, context: BrnCa
 				: { kind: 'active', focused, month };
 		}
 		case 'resting':
+		case 'resting-asking':
 		case 'active':
+		case 'active-asking':
 		case 'months':
 		case 'years':
 		case 'months-moving':
 		case 'years-moving': {
 			const { focused, month } = brnCalendarPlace(state, context);
 			return { ...state, focused, month };
+		}
+	}
+}
+
+export function brnCalendarAsking<D>(
+	state: BrnCalendarState<D>,
+	context: BrnCalendarContext<D>,
+	origin: BrnCalendarPlace<D>,
+): BrnCalendarState<D> {
+	if (context.month === null) return state;
+	switch (state.kind) {
+		case 'resting': {
+			return brnCalendarShows(context, origin.month, state.focused)
+				? brnCalendarAdopted(state, context)
+				: { kind: 'resting-asking', focused: origin.focused, month: origin.month, asked: state.focused };
+		}
+		case 'active':
+		case 'moving': {
+			return brnCalendarShows(context, origin.month, state.focused)
+				? brnCalendarAdopted(state, context)
+				: { kind: 'active-asking', focused: origin.focused, month: origin.month, asked: state.focused };
+		}
+		case 'pristine':
+		case 'resting-asking':
+		case 'active-asking':
+		case 'months':
+		case 'years':
+		case 'months-moving':
+		case 'years-moving': {
+			return brnCalendarAdopted(state, context);
 		}
 	}
 }

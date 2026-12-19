@@ -17,7 +17,12 @@ import type {
 import { brnCalendarNearestMonth, brnCalendarPlace, brnCalendarReach, brnCalendarWindow } from './brn-calendar-place';
 import { brnCalendarPickedDate, brnCalendarSelect } from './brn-calendar-selection';
 import { brnCalendarIgnored, brnCalendarViewOpened } from './brn-calendar-view-steps';
-import { brnCalendarDayDisabled, brnCalendarPageSize, brnCalendarStepTarget } from './brn-calendar-views';
+import {
+	brnCalendarDayDisabled,
+	brnCalendarNavigationLocked,
+	brnCalendarPageSize,
+	brnCalendarStepTarget,
+} from './brn-calendar-views';
 
 function focusing<D, Cause>(context: BrnCalendarContext<D>, date: D): BrnCalendarCommand<D, Cause> {
 	return { type: 'focus-day', date, month: brnCalendarMonthStart(context.dates, date) };
@@ -204,7 +209,7 @@ function monthPicked<D, Cause>(
 	position: number,
 	pick: (shown: D) => D,
 ): BrnCalendarStep<D, Cause> {
-	if (context.disabled || context.disableNavigation) return brnCalendarIgnored(state);
+	if (brnCalendarNavigationLocked(context)) return brnCalendarIgnored(state);
 	const { dates } = context;
 	const place = brnCalendarPlace(state, context);
 	const picked = brnCalendarMonthStart(dates, pick(brnCalendarShiftMonthStart(dates, place.month, position)));

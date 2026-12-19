@@ -61,6 +61,18 @@ export const BRN_CALENDAR_TABLE_STARTS = {
 	resting: { kind: 'resting', focused: day('2026-05-15'), month: day('2026-05-01') },
 	active: { kind: 'active', focused: day('2026-05-15'), month: day('2026-05-01') },
 	moving: { kind: 'moving', focused: day('2026-05-15'), month: day('2026-05-01'), from: day('2026-05-13') },
+	'resting-asking': {
+		kind: 'resting-asking',
+		focused: day('2026-05-15'),
+		month: day('2026-05-01'),
+		asked: day('2026-06-20'),
+	},
+	'active-asking': {
+		kind: 'active-asking',
+		focused: day('2026-05-15'),
+		month: day('2026-05-01'),
+		asked: day('2026-06-20'),
+	},
 	months: { kind: 'months', focused: day('2026-05-15'), month: day('2026-05-01'), cursor: day('2026-05-01') },
 	years: { kind: 'years', focused: day('2026-05-15'), month: day('2026-05-01'), cursor: day('2026-05-01') },
 	'months-moving': {
@@ -92,6 +104,10 @@ export function calendarRowOf(state: BrnCalendarState<Date>): string {
 		}
 		case 'moving': {
 			return `${state.kind} ${iso(state.focused)} in ${iso(state.month)} from ${iso(state.from)}`;
+		}
+		case 'resting-asking':
+		case 'active-asking': {
+			return `${state.kind} ${iso(state.focused)} in ${iso(state.month)} asked ${iso(state.asked)}`;
 		}
 		case 'months':
 		case 'years': {

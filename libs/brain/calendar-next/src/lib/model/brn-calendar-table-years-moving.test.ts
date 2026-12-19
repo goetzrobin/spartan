@@ -133,11 +133,26 @@ export const BRN_CALENDAR_TABLE_YEARS_MOVING: Record<CalendarColumn, string> = {
 	'year-picked/rejected': 'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
 	'year-picked/navigation-disabled':
 		'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
+	'month-input/to-the-asked-month':
+		'years-moving 2026-06-15 in 2026-06-01 at 2027-05-01 from 2026-05-01 | accepted | []',
+	'key-pressed/month-held-leaving':
+		'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
+	'key-pressed/month-held-leaving-back':
+		'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
+	'key-pressed/month-held-staying':
+		'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
+	'days-blurred/month-held': 'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
+	'day-pressed/month-held-inside': 'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
+	'previous-month-pressed/month-held': 'years 2026-05-15 in 2026-05-01 at 2015-05-01 | accepted | []',
+	'month-cell-pressed/month-held': 'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
 	'view-opened': 'months 2026-05-15 in 2026-05-01 at 2027-05-01 | accepted | []',
 	'view-opened/years': 'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
 	'view-opened/cursor-out-of-range': 'months 2026-05-15 in 2026-05-01 at 2027-05-01 | accepted | []',
 	'view-opened/disabled': 'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
-	'view-opened/navigation-disabled': 'months 2026-05-15 in 2026-05-01 at 2027-05-01 | accepted | []',
+	'view-opened/navigation-disabled':
+		'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
+	'view-opened/years-navigation-disabled':
+		'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
 	'view-closed': 'resting 2026-05-15 in 2026-05-01 | accepted | []',
 	'month-cell-pressed': 'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
 	'month-cell-pressed/cut': 'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',

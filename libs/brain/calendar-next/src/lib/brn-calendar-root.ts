@@ -52,7 +52,12 @@ import {
 import { nextBrnCalendarState } from './model/brn-calendar-steps';
 import { brnCalendarViewCells, brnCalendarViewOf, brnCalendarViewYears } from './model/brn-calendar-view-cells';
 import { brnCalendarNavigationBlocked } from './model/brn-calendar-view-steps';
-import { type BrnCalendarDayMarks, brnCalendarDayMarks, brnCalendarMonths } from './model/brn-calendar-views';
+import {
+	type BrnCalendarDayMarks,
+	brnCalendarDayMarks,
+	brnCalendarMonths,
+	brnCalendarNavigationLocked,
+} from './model/brn-calendar-views';
 
 export type BrnCalendarDateDisabled<D> = (date: D) => boolean;
 
@@ -215,7 +220,7 @@ export class BrnCalendarRoot<D> implements BrnCalendarRef<D>, OnChanges {
 	public readonly nextDisabled = computed(() =>
 		brnCalendarNavigationBlocked(this.state(), this.context(), this.place(), 1),
 	);
-	public readonly navigationDisabled = computed(() => this.disabled() || this.context().disableNavigation);
+	public readonly navigationDisabled = computed(() => brnCalendarNavigationLocked(this.context()));
 	public readonly view = computed(() => brnCalendarViewOf(this.state()));
 	public readonly viewCells = computed(() => brnCalendarViewCells(this.state(), this.context()));
 	public readonly viewYears = computed(() => brnCalendarViewYears(this.state(), this.context(), this.place()));

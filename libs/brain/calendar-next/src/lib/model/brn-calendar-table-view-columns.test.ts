@@ -29,6 +29,10 @@ export const BRN_CALENDAR_TABLE_VIEW_COLUMNS = {
 		event: { type: 'view-opened', view: 'months' },
 		context: { disableNavigation: true },
 	},
+	'view-opened/years-navigation-disabled': {
+		event: { type: 'view-opened', view: 'years' },
+		context: { disableNavigation: true },
+	},
 	'view-closed': { event: { type: 'view-closed' }, context: {} },
 	'month-cell-pressed': { event: { type: 'month-cell-pressed', month: day('2026-08-01') }, context: {} },
 	'month-cell-pressed/cut': {

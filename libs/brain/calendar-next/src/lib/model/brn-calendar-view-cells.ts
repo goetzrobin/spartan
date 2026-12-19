@@ -26,7 +26,9 @@ export function brnCalendarViewOf<D>(state: BrnCalendarState<D>): BrnCalendarVie
 	switch (state.kind) {
 		case 'pristine':
 		case 'resting':
+		case 'resting-asking':
 		case 'active':
+		case 'active-asking':
 		case 'moving': {
 			return 'days';
 		}
@@ -101,7 +103,9 @@ export function brnCalendarViewCells<D>(
 	switch (state.kind) {
 		case 'pristine':
 		case 'resting':
+		case 'resting-asking':
 		case 'active':
+		case 'active-asking':
 		case 'moving': {
 			return [];
 		}
@@ -125,7 +129,9 @@ export function brnCalendarViewYears<D>(
 	switch (state.kind) {
 		case 'pristine':
 		case 'resting':
+		case 'resting-asking':
 		case 'active':
+		case 'active-asking':
 		case 'moving': {
 			return { start: dates.getYear(place.month), end: dates.getYear(place.month) };
 		}
