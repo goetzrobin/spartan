@@ -192,7 +192,7 @@ describe('BrnDialog container', () => {
 		});
 	});
 
-	it('renders a declared dialog in the container from its input [ngdlg-129]', async () => {
+	it('renders a declared dialog in the container from its input [ngdlg-129, dlg-242]', async () => {
 		const fixture = TestBed.createComponent(InputHost);
 		fixture.componentInstance.container.set(container);
 		await openDeclared(fixture);

@@ -2,7 +2,7 @@
 
 Sources, each test listed once:
 
-- Base UI `packages/react/src/dialog`, commit c89b313, with the shared suites its tests call (`packages/react/test`). Ids `dlg-<n>`.
+- Base UI `packages/react/src/dialog`, commit 37df60d (v1.10.0), with the shared suites its tests call (`packages/react/test`). Ids `dlg-<n>`.
 - The Base UI alert dialog tests are in `libs/brain/alert-dialog-next/parity/alert-dialog-traces.md`.
 - ng-primitives `packages/ng-primitives/dialog`, commit 9c4c57d. Ids `ngdlg-<n>`.
 - 1.x tests of the dialog, commit 2e76e127. Ids `old-dlg-<n>`.
@@ -29,7 +29,7 @@ A family (`describe.for`, `it.each`) is one line.
 
 ## DialogRoot.test.tsx
 
-The file also calls `popupConformanceTests` and `dialogRootSharedTests`, listed further down. The blocks from `rewires dismiss interactions` to `prop: onOpenChangeComplete` sit in a `describe.for` and run three times: contained, detached and multiple detached triggers.
+The file also calls `popupConformanceTests`, `popupDismissConformanceTests` (since v1.10.0) and `dialogRootSharedTests`, listed further down. The blocks from `rewires dismiss interactions` to `prop: onOpenChangeComplete` sit in a `describe.for` and run three times: contained, detached and multiple detached triggers.
 
 1. `dlg-1` **ignores a native click whose pointerdown opened the dialog** (browser; covered)
    brn-dialog-options.spec.ts: "ignores the click of the press that opened it, and closes on the next press outside". The overlay tree skips an overlay that registered after the press started.
@@ -68,6 +68,7 @@ The file also calls `popupConformanceTests` and `dialogRootSharedTests`, listed 
 
 14. `dlg-14` **uses intentional outside press with user backdrop (mouse): closes on click, not on mousedown** (tree; shared root-37)
 15. `dlg-15` **uses intentional outside press with internal backdrop (modal=true): closes on click, not on mousedown** (tree; shared root-38)
+    Removed upstream in v1.10.0 (03fb4c0). Its successor is popupDismissConformanceTests "closes on the click of an outside $pointerType press, not on the press" (#6488), which the dialog runs with the internal backdrop as the outside target; that is `dlg-229`.
 16. `dlg-16` **closing via intentional outside press with user backdrop (modal=true): works when portaled into a shadow DOM** (browser; covered)
     brn-dialog-shadow.spec.ts: "closes on a press on its backdrop when it is portaled into an open shadow root". The container may be a `ShadowRoot`; the backdrop goes next to the content inside it, and the host stays usable.
 17. `dlg-17` **closing via outside press: works when clicking another element inside the same shadow root** (tree; shared root-39)
@@ -187,6 +188,13 @@ The file also calls `popupConformanceTests` and `dialogRootSharedTests`, listed 
 59. `dlg-59` **does not leak a non-modal popup field into an unrelated dialog return focus** (browser; covered)
     brn-dialog-focus-return.spec.ts: "does not give focus to a field of a non-modal dialog when an unrelated dialog closes". The confirmation gives focus back to what had it when it opened, `<body>`.
 
+### prop: disablePointerDismissal, added in v1.10.0
+
+Added upstream in v1.10.0 (#6488, 03fb4c0), inside the `describe.for` that runs three times. Not in the delta of the re-pin plan: its title spans several lines.
+
+60. `dlg-285` **$outcome a non-modal dialog when Tab moves focus out of it if disablePointerDismissal=$disablePointerDismissal** (browser; gap)
+    Two variants. Missing: a test of a non-modal dialog where Tab from its Close part moves focus to a button after it: with `disablePointerDismissal` the dialog stays open, without it the dialog closes. Ours closes a non-modal dialog on `focus-out`; whether `disablePointerDismissal` keeps it open is not checked (reading).
+
 ## DialogRoot.detached-triggers.test.tsx
 
 The file also calls `detachedTriggersConformanceTests`, listed further down. `createBrnDialogHandle` is the popover's handle under another name. No dialog test here uses a handle, a payload or a trigger outside the dialog.
@@ -270,7 +278,7 @@ Base UI counts React renders of a third trigger. The Angular counterpart is that
 
 ## DialogPopup.test.tsx
 
-The file also calls `popupFocusPropsTests` twice, modal and non-modal, listed further down.
+The file also calls `popupFocusConformanceTests` twice, modal and non-modal, listed further down. It replaced `popupFocusPropsTests` in v1.10.0.
 
 1. `dlg-87` **throws a descriptive error when rendered outside <Dialog.Root>** (browser; shared popup-2)
    The same check through `hostDirectives`, so the message names `brnPopoverPopup` and `brnPopover`, not the dialog parts.
@@ -290,7 +298,7 @@ The file also calls `popupFocusPropsTests` twice, modal and non-modal, listed fu
 ### prop: initialFocus
 
 5. `dlg-91` **focuses the popup itself rather than inner content when opened by touch** (browser; covered)
-   brn-dialog-requests.spec.ts: "focuses the content itself, not a field, after a touch press on the trigger".
+   brn-dialog-requests.spec.ts: "focuses the content itself, not a field, after a touch press on the trigger". Removed upstream in v1.10.0 (03fb4c0). Its successor is popupFocusConformanceTests "focuses the popup instead of its first input when a tap opens it" (#6488), traced as `dlg-287`.
 
 ### prop: finalFocus
 
@@ -323,6 +331,20 @@ The file also calls `popupFocusPropsTests` twice, modal and non-modal, listed fu
     brn-dialog-nested.spec.ts: "marks a nested dialog with data-nested and its parent with data-nested-dialog-open".
 15. `dlg-101` **adds the `nested` and `nested-dialog-open` style hooks if a dialog has a parent alert dialog** (browser; covered)
     brn-dialog-nested.spec.ts: "counts and marks across kinds: any root that carries BrnDialogNesting, as the alert dialog does". As the trace before.
+
+### Tab order of the popup content after focus leaves it
+
+Added upstream in v1.10.0 (03fb4c0), for a non-modal dialog. They replace two FloatingPortal tests that this file did not trace.
+
+16. `dlg-211` **restores it when focus returns without a related target** (browser; missing feature)
+    Base UI takes the tabbable elements of a non-modal popup out of the Tab order (`tabindex="-1"`) when focus leaves it, and gives them back when focus returns, also from a `focusin` without a related target. Ours does not change the Tab order of the content; a non-modal dialog closes when focus leaves it.
+17. `dlg-212` **keeps it when focus leaves without a related target** (browser; gap)
+    Missing: a non-modal dialog test that sends a `focusout` without a related target from a button in the content and checks the button has no `tabindex` afterwards. Ours never changes the Tab order of the content, so it should hold.
+
+### initial focus
+
+18. `dlg-213` **focuses the popup and keeps focus on it on Tab when it has nothing tabbable** (browser; gap)
+    Missing: a test of a modal dialog (the default) with nothing tabbable in it: focus goes to the content on open and stays there on Tab and Shift+Tab. `dlg-57` checks the same with `modal: 'trap-focus'`, not with a modal dialog.
 
 ## DialogBackdrop.test.tsx
 
@@ -396,7 +418,7 @@ Ours has no Backdrop part. The engine creates one backdrop element per modal dia
 1. `dlg-203` **throws a descriptive error when a portaled part is rendered without <Dialog.Portal>** (browser; covered)
    brn-dialog-viewport.spec.ts: "throws a descriptive error". Base UI renders a Viewport outside a Portal; `brnDialogViewport` throws when it is not inside the `*brnDialogPortal` template.
 
-The other tests of this file are under Not applicable.
+Since v1.10.0 the file also calls `portalConformanceTests`, listed further down. The other tests of this file are under Not applicable.
 
 ## DialogViewport.test.tsx
 
@@ -410,7 +432,9 @@ The other tests of this file are under Not applicable.
 Called from DialogRoot.test.tsx with click triggers and the popup role `dialog`, so the suite's hover block does not run.
 
 1. `dlg-120` **dismisses after a composition is dropped without compositionend** (tree; shared conformance-1)
+   Moved upstream in v1.10.0 to popupDismissConformanceTests, same title (#6488, 03fb4c0), which DialogRoot.test.tsx calls.
 2. `dlg-121` **preserves the popup for an IME Escape identified by $name** (tree; shared conformance-2-3)
+   Moved upstream in v1.10.0 to popupDismissConformanceTests, same title (#6488, 03fb4c0), which DialogRoot.test.tsx calls.
 3. `dlg-122` **opens the popup with the `open` prop** (model; shared conformance-4)
 4. `dlg-123` **reports every close request while `open={true}` keeps the popup open** (model; shared conformance-5)
 5. `dlg-124` **opens initially and remains uncontrolled** (model; shared conformance-6)
@@ -451,6 +475,80 @@ Called from DialogRoot.test.tsx with click triggers and the popup role `dialog`,
     brain: "closes on Escape and gives focus back to the trigger".
 27. `dlg-146` **hides the kept-mounted popup once the exit animation finishes** (browser; shared conformance-31)
 
+### touch
+
+Added upstream in v1.10.0 (03fb4c0). The block runs for click triggers; the dialog is modal, so all three run.
+
+28. `dlg-214` **opens on a tap on the trigger** (browser; gap)
+    Missing: a test that taps the trigger (touch `pointerdown`, `pointerup`, then the click) and checks the dialog opens with the reason `trigger-press`.
+29. `dlg-215` **closes on another tap on the trigger** (browser; gap)
+    Missing: a test that opens the dialog with a tap on the trigger and closes it with a second tap on the trigger. Upstream sends the events to the trigger itself; in a real browser the backdrop of our modal dialog covers the trigger, so the test has to send them the same way.
+30. `dlg-216` **covers the page with a backdrop when a tap opens it** (browser; gap)
+    Missing: a test that opens the dialog with a tap and checks there is a `role="presentation"` backdrop with `position: fixed`. brain "makes the rest of the page inert, locks scrolling and covers the trigger with a backdrop" opens it with a click, not a tap.
+
+## Shared suite: popupDismissConformanceTests
+
+Added upstream in v1.10.0 (#6488, 03fb4c0), called from DialogRoot.test.tsx with `outsidePressEvent: { mouse: 'intentional', touch: 'intentional' }`, the internal backdrop as the outside target and `stacksWithOtherInstances: false`. So the blocks for a sloppy press, the scrollbar and shadow root presses on the default outside element, elements added while open, presses inside the earlier of two instances and touch ownership in a shared container do not run. The suite also holds three tests that were traced elsewhere before: `dlg-120` and `dlg-121` (moved from popupConformanceTests) and the successor of `dlg-15`.
+
+### Escape key
+
+1. `dlg-217` **prevents the default action of the Escape key that closes it** (browser; gap)
+   Missing: a dialog test that checks the Escape keydown that closes it has `defaultPrevented`. The overlay tree does it (`old-dlg-9`, for a dialog opened through the service), but no test of a declared dialog checks it.
+2. `dlg-218` **passes the Escape keydown to onOpenChange** (browser; gap)
+   Missing: a test that the `event` of `openChangeDetails` on an Escape close is the keydown that was dispatched.
+3. `dlg-219` **keeps the default action of an Escape key whose close is canceled** (browser; gap)
+   Missing: a test that an Escape whose close is cancelled with `cancel()` is not `defaultPrevented` and the dialog stays open.
+4. `dlg-220` **closes only the later of two instances opened in $order on Escape, and the earlier on the next** (browser; gap)
+   Two variants: declaration order and reverse. Missing: a test with two non-nested dialogs opened one after the other, in both orders: the first Escape closes the one opened last, the next Escape the other.
+
+### IME composition
+
+5. `dlg-221` **dismisses on an Escape after the composition ends** (browser; gap)
+   Missing: a test that an Escape sent with `isComposing` during a composition leaves the dialog open, and an Escape after `compositionend` (and its short grace period) closes it.
+6. `dlg-222` **$name** (browser; gap)
+   Two variants: "preserves a reopened popup when the composition ends right before the Escape" and "dismisses a reopened popup when the composition ended while it was closed". Missing: a test that closes and reopens the dialog while a composition is open, and checks the Escape after it in both orders.
+
+### outside press
+
+7. `dlg-223` **closes on an outside click** (browser; gap)
+   Missing: a test of this suite's shape: a click on the backdrop closes with the reason `outside-press` and reports one change. brain "closes on a press on the backdrop" checks the close.
+8. `dlg-224` **stays open on a click inside the popup** (browser; gap)
+   Missing: a test that a full mouse press and click on the content reports no change.
+9. `dlg-225` **closes on an outside press that a listener on its target stops** (browser; gap)
+   Missing: a test where the backdrop stops the propagation of `pointerdown`, `mousedown` and `click`, and a click on it still closes with `outside-press`.
+10. `dlg-226` **stays open on a click inside after an outside click is stopped before its target** (browser; gap)
+    Missing: a test where a capture listener on the document stops an outside click before its target, and a later click on the content does not close the dialog.
+11. `dlg-227` **registers its document touch listeners as passive** (browser; gap)
+    Missing: a test that every `touchstart`, `touchmove` and `touchend` listener the open dialog adds to the document is passive. The overlay tree adds `touchstart` and `touchmove` as passive (reading); `touchend` is not checked.
+12. `dlg-228` **does not cancel the default action of an outside touchmove** (browser; gap)
+    Missing: a test that a `touchmove` on the backdrop is not `defaultPrevented`.
+13. `dlg-229` **closes on the click of an outside $pointerType press, not on the press** (browser; gap)
+    Two variants: mouse and pen. Missing: a test that a mouse or pen press on the backdrop does not close, and the click after it does, with that click as the `event`. `dlg-15` stands for the mouse case through the popover engine (shared root-38); the pen case and the `event` are not checked.
+14. `dlg-230` **stays open when a press starts inside and is released outside** (browser; gap)
+    Missing: a test that a press on the content released on the backdrop, with its click on the body, does not close, and the next click on the backdrop does.
+15. `dlg-231` **stays open when a press starts outside and is released inside** (browser; gap)
+    Missing: as the trace before, with the press on the backdrop and the release on the content.
+16. `dlg-232` **ignores only the first outside click after a press is dragged out** (browser; gap)
+    Missing: a test that after a press dragged from the content to the backdrop, a click on the content and the first click on the backdrop do not close, and the second click on the backdrop does.
+17. `dlg-233` **closes on an outside click after a right-click inside the popup** (browser; gap)
+    Missing: a test that a right-button press and `contextmenu` on the content leave the dialog open, and a click on the backdrop after it closes.
+18. `dlg-234` **stays open on the rest of the press that opened it** (browser; gap)
+    Missing: a test where a `pointerdown` on another button opens the dialog and the compatibility `mousedown`, `mouseup` and click of that press do not close it. `dlg-1` covers the same with a real CDP click; this one sends the events by hand and then checks the next backdrop click closes.
+19. `dlg-235` **closes on $name outside click without a press** (browser; gap)
+    Three variants: keyboard, assistive technology, scripted. Missing: a test that a click on the backdrop with no press before it (`detail: 0`, with and without a `pointerType`, and after a click inside) closes with `outside-press`.
+20. `dlg-236` **closes on an outside click whose press had only a pointerdown** (browser; gap)
+    Missing: a test that a `pointerdown` without `mousedown` followed by a click on the backdrop closes.
+21. `dlg-237` **ignores only an outside click right after the press is $name outside** (browser; gap)
+    Two variants: released and canceled. Missing: a test where a press on the content has its default prevented and ends on the backdrop: the click right after is ignored, the next one closes.
+22. `dlg-238` **closes on the next outside click when no click follows the release** (browser; gap)
+    Missing: as the trace before, with no click after the release: the next click on the backdrop closes.
+23. `dlg-239` **stays open on an outside click after $name while open** (browser; gap)
+    Three variants: no press, a secondary-button press, a canceled press. Missing: a test that such a click on the backdrop does not close, and a full click after it does.
+24. `dlg-240` **closes on the click after an outside tap, not on its touch or compatibility mouse events** (browser; gap)
+    Missing: a test that a tap on the backdrop (touch pointer and touch events, then compatibility mouse events) closes only on its click.
+25. `dlg-241` **stays open when an outside touch $name, then dismisses on a fresh tap** (browser; gap)
+    Two variants: scrolls (moves 12px) and is canceled. Missing: a test that an outside touch that ends in `pointercancel` and `touchcancel` leaves the dialog open, and a fresh tap after it closes. Ours closes on a single finger that drags past the dismissal distance (`dlg-47`); this test cancels the touch instead.
+
 ## Shared suite: detachedTriggersConformanceTests
 
 Called from DialogRoot.detached-triggers.test.tsx with click as the way to open, `aria-expanded` on the triggers, no Viewport, and a warning instead of a throw for an unknown trigger id. The first block runs twice: triggers inside the root and triggers outside it.
@@ -477,6 +575,13 @@ Called from DialogRoot.detached-triggers.test.tsx with click as the way to open,
 14. `dlg-160` **keeps a detached trigger working $name** (browser; covered)
     brn-dialog-handles.spec.ts: "keeps a trigger working after it moved into another wrapper and back".
 
+### triggers inside and outside the root, added in v1.10.0
+
+Added upstream in v1.10.0 (#6488, 03fb4c0) to the first block, so it runs twice. It runs because the dialog passes a Close part. Not in the delta of the re-pin plan.
+
+15. `dlg-286` **keeps focus in the popup when a controlled `triggerId` moves it to another trigger** (browser; gap)
+    Missing: a test of an open dialog with a controlled trigger id and focus on its Close part: changing the trigger id to another trigger keeps the dialog open and focus on the Close part, with no focus given back to the first trigger.
+
 ## Shared suite: dialogRootSharedTests
 
 Called from DialogRoot.test.tsx and, with the alert dialog parts, from AlertDialogRoot.test.tsx.
@@ -501,9 +606,9 @@ Called from DialogRoot.test.tsx and, with the alert dialog parts, from AlertDial
 6. `dlg-166` **opens with a payload set programmatically** (browser; covered)
    brn-dialog-handle-payload.spec.ts: "opens with a payload set programmatically".
 
-## Shared suite: popupFocusPropsTests
+## Shared suite: popupFocusConformanceTests
 
-Called twice from DialogPopup.test.tsx: for a modal and for a non-modal dialog.
+Called twice from DialogPopup.test.tsx: for a modal and for a non-modal dialog, with `restoreFocus: 'popup'`. In v1.10.0 it replaced `popupFocusPropsTests` (#6488, 03fb4c0); traces `dlg-167` to `dlg-177` moved to it with the same titles and ids.
 
 ### prop: initialFocus
 
@@ -533,6 +638,130 @@ Ours has no `initialFocus` input. Focus goes to an element with the `autofocus` 
 10. `dlg-176` **does not move focus when `false`** (browser; shared ngp-14)
 11. `dlg-177` **passes the close type to a function** (browser; shared ngp-12)
     Ours passes the reason, such as `escape-key` or `close-press`, not the input type.
+
+### prop: initialFocus, added in v1.10.0
+
+The suite skips "moves focus into the popup right away when a screen reader press opens it" for the dialog (`immediateScreenReaderFocus: false`), so it is not listed. "focuses the popup instead of its first input when a tap opens it" is `dlg-287`; `dlg-91` traces the test it replaced.
+
+12. `dlg-287` **focuses the popup instead of its first input when a tap opens it** (browser; gap)
+    Runs for the modal and the non-modal dialog. brn-dialog-requests.spec.ts "focuses the content itself, not a field, after a touch press on the trigger" (`dlg-91`) checks one setup and opens with a synthetic pointerdown and click. Missing: the same check for both modal settings.
+13. `dlg-263` **focuses the checked radio of a named group by default** (browser; gap)
+    Missing: a test with two radios of one named group, the second checked: focus goes to the checked one on open.
+14. `dlg-264` **focuses an element with autoFocus by default** (browser; gap)
+    Missing: a test that on open focus goes to the element with the `autofocus` attribute, not to the first field. The note above says ours does it; no dialog test checks it.
+15. `dlg-265` **moves focus into the popup one frame after a mouse press opens it** (browser; gap)
+    Missing: a test that holds animation frames, opens with a mouse press, and checks the first field is not focused until the frame runs.
+
+### prop: finalFocus, added in v1.10.0
+
+16. `dlg-266` **uses the latest finalFocus target without moving focus while open** (browser; gap)
+    Missing: a test that changes `finalFocus` while open, checks focus stays where it is, and after the close focus goes to the new target.
+17. `dlg-267` **clears the keyboard close type before a programmatic close in the next keepMounted session** (browser; gap)
+    Missing: a test with a kept dialog closed by Escape, opened again from code and closed from code: the `finalFocus` function must not get the Escape close again. Ours passes the reason, not the input type, so the test checks `imperative-action` where upstream checks an empty close type.
+18. `dlg-268` **focuses the first tabbable element inside a target that is not focusable** (browser; gap)
+    Missing: a test with `finalFocus` set to a wrapper element that is not focusable and holds a button: focus goes to the button on close.
+19. `dlg-269` **does not move focus when a function returns $name** (browser; gap)
+    Two variants: false and undefined. Missing: a test that a `finalFocus` function returning `false` or `undefined` leaves focus off the trigger after the close. `dlg-175`'s note says ours does it; brn-dialog-options.spec.ts tests the cases that move focus.
+20. `dlg-270` **calls a function while the refs inside the popup are still set** (browser; gap)
+    Missing: a test whose `finalFocus` function reads an element of the content on close and still finds it.
+21. `dlg-271` **$name the focus ring of the trigger it returns to after a $closeWith close** (browser; missing feature)
+    Two variants: shows after a keyboard close, leaves it to the browser after a pointer close. Ours does not pass `focusVisible` to `focus()` when it gives focus back.
+22. `dlg-272` **does not scroll the page to the trigger it returns focus to** (browser; gap)
+    Missing: a test that spies on the trigger's `focus` and checks it is called with `preventScroll: true` on an Escape close. The focus mover passes it (reading).
+23. `dlg-273` **passes the close type of a click without a pointer type and $name** (browser; missing feature)
+    Three variants. Ours passes the reason of the close to a `finalFocus` function, not the input type (`dlg-177`), so there is no close type to work out from the press before the click.
+
+### Tab order
+
+Added in v1.10.0. The first three run for the modal dialog, the other five for the non-modal one.
+
+24. `dlg-274` **wraps focus within the popup on Tab and Shift+Tab** (browser; gap)
+    Missing: a test with `initialFocus` false that focuses the Close part, then checks Tab goes to the first field and Shift+Tab back to the Close part. brain "moves focus into the dialog and keeps Tab inside it" checks Tab from inside, not this wrap.
+25. `dlg-275` **hides the content outside the popup from assistive technology while open** (browser; gap)
+    Missing: a test that an element after the dialog is inside `inert` or `aria-hidden="true"` while the modal dialog is open and not after it closes. brain "makes the rest of the page inert, locks scrolling and covers the trigger with a backdrop" checks the open half.
+26. `dlg-276` **keeps live regions outside the popup exposed to assistive technology while open** (browser; gap)
+    Missing: a test that an `aria-live` element outside a modal dialog is not inert or hidden while it is open. The page state keeps `[aria-live]` elements (reading).
+27. `dlg-277` **keeps the content outside the popup exposed to assistive technology while open** (browser; gap)
+    Missing: a test that nothing outside an open non-modal dialog is inert or hidden.
+28. `dlg-278` **keeps the popup content exposed to assistive technology while open** (browser; gap)
+    Missing: a test that the content, a field in it and the Close part of a non-modal dialog are not inert or hidden.
+29. `dlg-279` **moves focus from the trigger into the popup on Tab** (browser; gap)
+    Missing: a test of a non-modal dialog opened with `initialFocus` false: Tab from the trigger goes to the first field.
+30. `dlg-280` **moves focus from the start of the popup back to the trigger on Shift+Tab** (browser; gap)
+    Missing: as the trace before, Shift+Tab from the first field goes to the trigger.
+31. `dlg-281` **closes and moves focus from the end of the popup to the element after the trigger on Tab** (browser; gap)
+    Missing: a test that Tab from the last control of a non-modal dialog goes to the element after it in the page and the dialog closes.
+
+### focus recovery
+
+Added in v1.10.0 (`restoreFocus: 'popup'`).
+
+32. `dlg-282` **$name** (browser; gap)
+    Two variants: "keeps focus that moved elsewhere before the next frame" and "moves focus to the popup again when it is lost again before the next frame". Missing: a test that removes the focused button of the content, checks the content has focus at once, moves or drops focus, and checks the result after the next frame.
+33. `dlg-283` **moves focus to the popup when the focused element inside it is removed** (browser; gap)
+    Missing: a test that clicks a button of the content that removes itself, and checks the content takes focus. The focus keeper does it (reading).
+
+## Shared suite: portalConformanceTests
+
+Added upstream in v1.10.0 (#6488, 03fb4c0), called from DialogPortal.test.tsx with `exhaustive: true`, so every block runs. Ours: `*brnDialogPortal` takes a `container` (an element, a `ShadowRoot`, a selector, or null for the body) and puts the content itself there. There is no portal element and no `render` input, and an event in the content bubbles through the DOM from where the content is mounted. Many of these tests are about React commits, refs, Strict Mode and view transitions; they are counted for now, and moving any out of the total needs the owner's OK.
+
+### prop: container
+
+1. `dlg-242` **renders the popup inside an element** (browser; covered)
+   brn-dialog-container.spec.ts: "renders a declared dialog in the container from its input".
+2. `dlg-243` **renders the popup inside the element of a ref** (browser; gap)
+   A ref is a `viewChild` signal bound to the `container` input here. Missing: a test whose container is an element of the host template, read through `viewChild`.
+3. `dlg-244` **renders the popup inside a container that is set after the first render** (browser; gap)
+   Missing: a test whose container input is null or unset at first and set to an element after the first change detection, before the dialog opens.
+4. `dlg-245` **moves the popup when the container changes** (browser; gap)
+   Missing: a test that changes the container input of an open dialog and checks the content moves into the new one. Not checked whether ours moves an open dialog (reading).
+5. `dlg-246` **mounts only inside the ref of $name attached in the same commit (strict: $strict)** (browser; gap)
+   Four variants: an ancestor or a later sibling, with and without Strict Mode. Missing: a test whose container element is created in the same change detection as the open dialog, before or after it in the template, and checks the content is never put in the body first.
+
+### event propagation
+
+6. `dlg-247` **dispatches a nested popup click once per ancestor (stopPropagation: $stopPropagation)** (browser; missing feature)
+   Two variants. Upstream counts the click on the inner and outer portal elements and a React ancestor. Ours has no portal element, and the click bubbles through the DOM from where the content is mounted.
+7. `dlg-248` **dispatches a bubbling event from the popup to React ancestors once** (browser; missing feature)
+   A click in the content does not reach the elements around the place where `*brnDialogPortal` is declared: Angular events follow the DOM, and the content is moved to the container.
+8. `dlg-249` **dispatches a bubbling event from the popup to the portal element once** (browser; missing feature)
+   Ours has no portal element.
+
+### container resolution
+
+9. `dlg-250` **mounts inside an ancestor ref before the next paint** (browser; gap)
+   Missing: a test that the content is in a container element of the host template before the next animation frame after it is created.
+10. `dlg-251` **mounts the popup once in a connected container when later updates replace its ref** (browser; gap)
+    Missing: a test that replaces the container element several times in one change detection, and checks the content is created once and ends in the connected container.
+11. `dlg-252` **$name a container that replaces a ref before it attaches** (browser; gap)
+    Two variants: "moves the popup to" and "does not mount the popup in the default container for". Missing: a test that swaps or clears the container before it is in the page, and checks the content is never put in the body.
+12. `dlg-253` **renders the popup in the default container when a ref stays empty** (browser; gap)
+    Missing: a test whose container stays unset (a `viewChild` that matches nothing): the content goes to the body. brn-dialog-container.spec.ts checks a null container input, not one that stays empty.
+13. `dlg-254` **mounts a popup $name inside the portal it is rendered in** (browser; gap)
+    Two variants: without a container and with an empty ref. A nested portal without a container goes into the container of the portal it sits in (`dlg-40` note, checked by brn-dialog-shadow.spec.ts in a closed shadow root). Missing: a test of exactly this in the page, also with an empty container.
+14. `dlg-255` **mounts deeply nested popups inside the refs of their ancestors** (browser; gap)
+    Missing: a test with three levels of nested dialogs, each with a container element inside the level above.
+15. `dlg-256` **mounts sibling popups in their ancestor refs without a commit for each** (browser; gap)
+    Missing: a test that sibling dialogs with containers in an open dialog mount in one change detection, not one each.
+16. `dlg-257` **keeps the popup connected when an exit animation removes its container in the same checkpoint** (browser; gap)
+    Missing: a test where an exit animation removes the container element in the same microtask checkpoint as the content would move, and the content stays in the page.
+17. `dlg-258` **$name without canceling the transition** (browser; gap)
+    Four variants under a view transition: ancestor ref, later sibling ref, a ref replaced by cascading updates, a cleared container. Missing: a test that opens the dialog inside `document.startViewTransition` and checks it mounts once without cancelling the transition.
+18. `dlg-259` **does not cancel a transition that reveals a hidden pending popup** (browser; gap)
+    Upstream uses `React.Activity`. Missing: a test that reveals a hidden dialog content inside a view transition without cancelling it.
+
+### prop: render
+
+A matrix over nine kinds of `render` value: elements with and without children, functions that add children, wrap or portal the element, and components that spread, need one child, clone it or drop it.
+
+19. `dlg-260` **renders the popup after the own children of the portal element** (browser; missing feature)
+    Ours has no portal element and no `render` input.
+20. `dlg-261` **dispatches a bubbling event from the popup to React ancestors once** (browser; missing feature)
+    Runs for the three kinds that nest the popup in the portal element. As `dlg-248`, and there is no portal element.
+21. `dlg-262` **dispatches a bubbling event from the popup to the portal element once** (browser; missing feature)
+    Ours has no portal element.
+22. `dlg-284` **mounts the popup content in the document when the portal element is replaced** (browser; missing feature)
+    Ours has no portal element to replace.
 
 # ng-primitives dialog tests
 
