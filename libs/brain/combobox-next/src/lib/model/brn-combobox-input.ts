@@ -43,7 +43,7 @@ export function brnComboboxInputEdited<Key, Value, Cause>(
 ): Step<Key, Value, Cause> {
 	if (!editable(context)) return brnComboboxUnchanged(state);
 	const commands: BrnComboboxCommand<Key, Value, Cause>[] = [
-		{ type: 'propose-input-value', value, reason: 'input-change', cause },
+		{ type: 'propose-input-value', value, reason: 'input-change', typed, cause },
 	];
 	const cleared = value === '' && !context.inputInsidePopup;
 	if (brnComboboxClearCloses(value, context) && state.kind === 'open') {
@@ -89,14 +89,15 @@ function queryModeAfter<Key, Value>(
 	mode: BrnComboboxQueryMode,
 	value: string,
 	reason: BrnComboboxChangeReason,
+	typed: boolean,
 	context: BrnComboboxContext<Key, Value>,
 ): BrnComboboxQueryMode {
 	if (reason !== 'input-change') return 'label';
-	return context.normalizeQuery(value) === '' ? mode : 'typed';
+	return typed && context.normalizeQuery(value) !== '' ? 'typed' : mode;
 }
 
-function settleCause(reason: BrnComboboxChangeReason, query: string): BrnComboboxSettleCause {
-	if (reason === 'input-change') return 'typed';
+function settleCause(reason: BrnComboboxChangeReason, typed: boolean, query: string): BrnComboboxSettleCause {
+	if (reason === 'input-change') return typed ? 'typed' : 'list';
 	return query === '' ? 'cleared' : 'list';
 }
 
@@ -104,13 +105,14 @@ export function brnComboboxInputValueChanged<Key, Value, Cause>(
 	state: Live<Key, Value>,
 	value: string,
 	reason: BrnComboboxChangeReason,
+	typed: boolean,
 	context: BrnComboboxContext<Key, Value>,
 ): Step<Key, Value, Cause> {
-	const query = queryModeAfter(state.query, value, reason, context);
+	const query = queryModeAfter(state.query, value, reason, typed, context);
 	if (state.kind !== 'open')
 		return brnComboboxSettled(state, { ...state, inputValue: value, query }, context, BRN_COMBOBOX_LIST_SETTLE);
 	return brnComboboxSettled(state, { ...state, inputValue: value, query }, context, {
-		cause: settleCause(reason, context.normalizeQuery(value)),
+		cause: settleCause(reason, typed, context.normalizeQuery(value)),
 		opening: 'none',
 		clearedBy: 'none',
 	});

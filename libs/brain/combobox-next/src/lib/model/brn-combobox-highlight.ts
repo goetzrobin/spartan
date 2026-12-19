@@ -79,6 +79,8 @@ export function brnComboboxSettledHighlight<Key, Value>(
 			return first;
 		}
 		case 'cleared': {
+			const held = kept(state.highlight, rendered);
+			if (held.kind === 'item' && brnComboboxSelectedKeys(state, context).includes(held.key)) return held;
 			const selected = selectedHighlight(state, rendered, context);
 			return selected.kind === 'item' ? selected : first;
 		}

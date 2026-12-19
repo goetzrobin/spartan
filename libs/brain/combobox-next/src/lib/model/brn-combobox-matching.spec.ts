@@ -9,7 +9,7 @@ function startsWith(entries: readonly Entry[], query: string): BrnFilterResult<K
 	return { kind: 'matched', keys, sorted: false };
 }
 
-const typed = { type: 'input-value-changed', value: 'an', reason: 'input-change' } as const;
+const typed = { type: 'input-value-changed', value: 'an', reason: 'input-change', typed: true } as const;
 
 describe('combobox matching is derived from the context', () => {
 	it('shows the items the current match function accepts without a matching-changed event', () => {

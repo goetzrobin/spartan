@@ -67,23 +67,16 @@ export function brnComboboxPopupClosed<Key, Value, Cause>(
 			return brnComboboxUnchanged(state);
 		}
 		case 'open': {
-			const clears = state.value.kind === 'multiple' && !context.inputInsidePopup && state.inputValue !== '';
-			const cleared: readonly BrnComboboxCommand<Key, Value, Cause>[] = clears
-				? [{ type: 'propose-input-value', value: '', reason: 'input-clear', cause: null }]
-				: [];
-			return brnComboboxStepped(
-				{
-					kind: 'closing',
-					entries: state.entries,
-					value: state.value,
-					inputValue: state.inputValue,
-					query: state.query,
-					pending: state.pending,
-					highlight: state.highlight,
-					closeQuery: brnComboboxFilterQuery(state, context),
-				},
-				cleared,
-			);
+			return brnComboboxStepped({
+				kind: 'closing',
+				entries: state.entries,
+				value: state.value,
+				inputValue: state.inputValue,
+				query: state.query,
+				pending: state.pending,
+				highlight: state.highlight,
+				closeQuery: brnComboboxFilterQuery(state, context),
+			});
 		}
 	}
 }
@@ -94,7 +87,15 @@ export function brnComboboxResetInput<Key, Value, Cause>(
 ): readonly BrnComboboxCommand<Key, Value, Cause>[] {
 	const target = context.inputInsidePopup ? '' : brnComboboxLabelOf(state.value, context);
 	if (state.inputValue === target) return [];
-	return [{ type: 'propose-input-value', value: target, reason: target === '' ? 'input-clear' : 'none', cause: null }];
+	return [
+		{
+			type: 'propose-input-value',
+			value: target,
+			reason: target === '' ? 'input-clear' : 'none',
+			typed: false,
+			cause: null,
+		},
+	];
 }
 
 export function brnComboboxPopupHidden<Key, Value, Cause>(

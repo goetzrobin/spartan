@@ -31,7 +31,9 @@ describe('combobox Escape while closed', () => {
 	});
 
 	it('clears only the typed text when the value is already empty, leaving no value proposal pending', () => {
-		const start = after(listed(single(null)), [{ type: 'input-value-changed', value: 'ch', reason: 'input-change' }]);
+		const start = after(listed(single(null)), [
+			{ type: 'input-value-changed', value: 'ch', reason: 'input-change', typed: true },
+		]);
 		const result = step(start, escape);
 		expect(result.commands.map(describeCommand)).toEqual(['input "" escape-key']);
 		expect(result.state.kind !== 'destroyed' && result.state.pending.kind).toBe('none');

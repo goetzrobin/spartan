@@ -150,11 +150,11 @@ function live<Key, Value, Cause>(
 			return brnComboboxValueSettled(state, event.taken, context);
 		}
 		case 'input-value-changed': {
-			return brnComboboxInputValueChanged(state, event.value, event.reason, context);
+			return brnComboboxInputValueChanged(state, event.value, event.reason, event.typed, context);
 		}
 		case 'input-value-input-changed': {
 			if (event.value === state.inputValue) return brnComboboxUnchanged(state);
-			return brnComboboxInputValueChanged(state, event.value, 'none', context);
+			return brnComboboxInputValueChanged(state, event.value, 'none', false, context);
 		}
 		case 'input-edited': {
 			if (event.composing) return brnComboboxComposing(state, event.value, event.cause, context);
@@ -182,7 +182,7 @@ function live<Key, Value, Cause>(
 			return brnComboboxClearPressed(state, event.cause, context);
 		}
 		case 'chip-remove-pressed': {
-			return brnComboboxChipRemovePressed(state, event.index, event.cause, context);
+			return brnComboboxChipRemovePressed(state, event.index, event.modality, event.cause, context);
 		}
 		case 'popup-opened': {
 			return brnComboboxPopupOpened(state, event.modality, context);
