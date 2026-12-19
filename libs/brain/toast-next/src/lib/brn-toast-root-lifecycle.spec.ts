@@ -271,4 +271,22 @@ describe('BrnToast root lifecycle', () => {
 			portaled.remove();
 		}
 	});
+
+	it('keeps the DOM index while a toast animates out [toast-39]', async () => {
+		const test = await render();
+		test.provider.add({ id: 'oldest', title: 'oldest', timeout: 0 });
+		await test.tick(FRAME);
+		test.provider.add({ id: 'newest', title: 'newest', timeout: 0 });
+		await test.tick(FRAME);
+		const newest = test.get('toast-newest');
+		const oldest = test.get('toast-oldest');
+		expect(newest.style.getPropertyValue('--toast-index')).toBe('0');
+		expect(oldest.style.getPropertyValue('--toast-index')).toBe('1');
+
+		test.provider.close('newest');
+		await test.settle();
+
+		expect(newest.style.getPropertyValue('--toast-index')).toBe('0');
+		expect(oldest.style.getPropertyValue('--toast-index')).toBe('0');
+	});
 });

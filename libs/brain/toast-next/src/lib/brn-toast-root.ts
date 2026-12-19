@@ -1,5 +1,5 @@
 import { afterNextRender, computed, Directive, ElementRef, inject, input } from '@angular/core';
-import { type BrnActivationDirection, brnPx } from '@spartan-ng/brain/core';
+import { type BrnActivationDirection, brnProgram, brnPx } from '@spartan-ng/brain/core';
 import { injectBrnToastProvider } from './brn-toast-provider';
 import {
 	BRN_TOAST_SWIPE_IGNORE_SELECTOR,
@@ -7,6 +7,14 @@ import {
 	brnToastNaturalHeight,
 } from './brn-toast-swipe-dom';
 import { brnToastCloseHidden, type BrnToastPlacement } from './model/brn-toast-derived';
+import {
+	BRN_TOAST_NO_LABELS,
+	brnToastLabelled,
+	type BrnToastLabelPart,
+	type BrnToastLabelsEvent,
+	type BrnToastLabelsState,
+	brnToastLabelsUpdate,
+} from './model/brn-toast-labels';
 import type { BrnToastEntry } from './model/brn-toast-model';
 import type { BrnToastSwipeEvent } from './model/brn-toast-swipe';
 import { brnToastSwipeDirection, brnToastSwipeMovement, brnToastSwipeTransform } from './model/brn-toast-swipe-derived';
@@ -56,6 +64,12 @@ export class BrnToastRoot<Data = unknown> {
 	private readonly _element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 
 	public readonly toast = input.required<BrnToastEntry<Data>>();
+
+	private readonly _labels = brnProgram<BrnToastLabelsState, BrnToastLabelsEvent, never, null>({
+		initial: BRN_TOAST_NO_LABELS,
+		update: (state, event) => ({ state: brnToastLabelsUpdate(state, event), commands: [], result: null }),
+		run: () => undefined,
+	});
 	public readonly swipeDirection = input<BrnToastSwipeDirections>(['down', 'right']);
 
 	protected readonly _entry = computed(
@@ -76,10 +90,8 @@ export class BrnToastRoot<Data = unknown> {
 	public readonly closeHidden = computed(() => brnToastCloseHidden(this.expanded(), this._entry()));
 	public readonly visibleIndex = computed(() => this._placement().visibleIndex);
 	public readonly baseId = computed(() => `${this._provider.ownerId}-${this._entry().id}`);
-	public readonly titleId = computed(() => (this._entry().content.title === null ? null : `${this.baseId()}-title`));
-	public readonly descriptionId = computed(() =>
-		this._entry().content.description === null ? null : `${this.baseId()}-description`,
-	);
+	public readonly titleId = computed(() => this._labelId('title'));
+	public readonly descriptionId = computed(() => this._labelId('description'));
 	public readonly type = computed(() => this._entry().content.type);
 	public readonly directions = computed<readonly BrnActivationDirection[]>(() => {
 		const directions = this.swipeDirection();
@@ -98,6 +110,14 @@ export class BrnToastRoot<Data = unknown> {
 		afterNextRender(() => {
 			this.measure();
 		});
+	}
+
+	public labelPartChanged(event: BrnToastLabelsEvent): void {
+		this._labels.send(event);
+	}
+
+	private _labelId(part: BrnToastLabelPart): string | null {
+		return brnToastLabelled(this._labels.state(), part) ? `${this.baseId()}-${part}` : null;
 	}
 
 	public close(): void {
