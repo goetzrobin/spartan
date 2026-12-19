@@ -29,11 +29,11 @@ Swipes and snap points are Base UI drawer features that no spartan primitive has
    A disabled trigger and a disabled Close part get `data-disabled`; an open trigger gets `data-popup-open`. The dialog parts set the same attributes, but no drawer test can claim it until the drawer has parts.
 2. `drw-2` **uses a size-based swipe threshold** (browser)
    A swipe closes the drawer once it passes a distance that depends on the popup size.
-3. `drw-3` **supports detached triggers with handles** (browser; missing feature; same as dialog dlg-147)
-4. `drw-4` **does not re-render inactive detached triggers when the popup opens and closes** (browser; missing feature; same as dialog dlg-60)
-5. `drw-5` **supports imperative actions with handles** (browser; missing feature; same as dialog dlg-156)
-6. `drw-6` **attaches fresh root state when a handle-backed root remounts** (browser; missing feature; same as dialog dlg-77)
-7. `drw-7` **synchronizes trigger aria-controls with the popup id** (browser; missing feature; same as dialog dlg-135)
+3. `drw-3` **supports detached triggers with handles** (browser; same as dialog dlg-147)
+4. `drw-4` **does not re-render inactive detached triggers when the popup opens and closes** (browser; same as dialog dlg-60)
+5. `drw-5` **supports imperative actions with handles** (browser; same as dialog dlg-156)
+6. `drw-6` **attaches fresh root state when a handle-backed root remounts** (browser; same as dialog dlg-77)
+7. `drw-7` **synchronizes trigger aria-controls with the popup id** (browser; same as dialog dlg-135)
 8. `drw-8` **resets the active snap point when closing** (browser)
 9. `drw-9` **resets to the default snap point when provided** (browser)
 10. `drw-10` **provides event details when snap point changes** (browser)
