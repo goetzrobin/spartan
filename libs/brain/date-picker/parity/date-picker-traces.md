@@ -1951,17 +1951,17 @@ Maps onto components: the CustomMultiple example renders DayPicker, which is our
 
 ### when a day is clicked
 
-443. `rdp-443` **should appear as selected** (browser; gap)
-     Reading: brnCalendarMulti marks clicked days aria-selected. The multi e2e test only checks the trigger placeholder.
+443. `rdp-443` **should appear as selected** (browser; covered)
+     hlm-calendar-selection.react-day-picker.spec.ts: "should appear as selected". Ours is the multiple mode; there is no onDayClick with custom modifiers.
 444. `rdp-444` **should update the footer** (browser; not applicable)
      Footer text is the example's own state rendering.
 
 ### when a day is clicked › when a second day is clicked
 
-445. `rdp-445` **the first day should appear as selected** (browser; gap)
-     Reading: brnCalendarMulti keeps earlier days selected. No test.
-446. `rdp-446` **the second day should appear as selected** (browser; gap)
-     Reading: as rdp-445. No test.
+445. `rdp-445` **the first day should appear as selected** (browser; covered)
+     hlm-calendar-selection.react-day-picker.spec.ts: "the first day should appear as selected". Ours is the multiple mode; there is no onDayClick with custom modifiers.
+446. `rdp-446` **the second day should appear as selected** (browser; covered)
+     hlm-calendar-selection.react-day-picker.spec.ts: "the second day should appear as selected". Ours is the multiple mode; there is no onDayClick with custom modifiers.
 447. `rdp-447` **should update the footer** (browser; not applicable)
      Footer text is the example's own state rendering.
 
@@ -2027,17 +2027,17 @@ Maps onto components: the DisabledSelectedDate example renders DayPicker, which 
 
 ### selected disabled days
 
-458. `rdp-458` **renders %s with the selected modifier** (browser; gap)
-     Reading: in a disabled range calendar the start/end/middle attributes are computed independently of disabled, so the selection styling stays. No test. A `test.each` family, one line.
+458. `rdp-458` **renders %s with the selected modifier** (browser; covered)
+     hlm-calendar-selection.react-day-picker.spec.ts: "renders %s with the selected modifier". The selected modifier is aria-selected on the cell; the whole calendar is disabled.
 459. `rdp-459` **renders %s with the selected style** (browser; gap)
-     Reading: in a disabled range calendar the start/end/middle attributes are computed independently of disabled, so the selection styling stays. No test. A `test.each` family, one line.
+     calendar-next: no modifiersStyles input; the look of a selected day comes from the Tailwind classes of hlm-calendar, which the specs do not load. Open.
 
 ### unselected disabled days
 
-460. `rdp-460` **does not render %s with the selected modifier** (browser; gap)
-     Reading: days outside the range get no range attributes even when disabled. No test. A `test.each` family, one line.
+460. `rdp-460` **does not render %s with the selected modifier** (browser; covered)
+     hlm-calendar-selection.react-day-picker.spec.ts: "does not render %s with the selected modifier". The selected modifier is aria-selected on the cell; the whole calendar is disabled.
 461. `rdp-461` **does not render %s with the selected style** (browser; gap)
-     Reading: days outside the range get no range attributes even when disabled. No test. A `test.each` family, one line.
+     calendar-next: no modifiersStyles input; the look of a selected day comes from the Tailwind classes of hlm-calendar, which the specs do not load. Open.
 
 ## examples/Dropdown.test.tsx
 
@@ -2486,20 +2486,20 @@ Maps onto components: brnCalendarMulti selection.
 
 ### when a day is clicked
 
-567. `rdp-567` **should appear as selected** (browser; gap)
-     Reading: BrnCalendarMulti.selectDate toggles days in the date array. The e2e multi test only checks the trigger leaves its placeholder. No test.
+567. `rdp-567` **should appear as selected** (browser; covered)
+     hlm-calendar-selection.react-day-picker.spec.ts: "should appear as selected".
 
 ### when a day is clicked › when the same day is clicked again
 
-568. `rdp-568` **should appear as not selected** (browser; gap)
-     Reading: BrnCalendarMulti.selectDate toggles days in the date array. The e2e multi test only checks the trigger leaves its placeholder. No test.
+568. `rdp-568` **should appear as not selected** (browser; covered)
+     hlm-calendar-selection.react-day-picker.spec.ts: "should appear as not selected".
 
 ### when a day is clicked › when a second day is clicked
 
-569. `rdp-569` **the first day should appear as selected** (browser; gap)
-     Reading: BrnCalendarMulti.selectDate toggles days in the date array. The e2e multi test only checks the trigger leaves its placeholder. No test.
-570. `rdp-570` **the second day should appear as selected** (browser; gap)
-     Reading: BrnCalendarMulti.selectDate toggles days in the date array. The e2e multi test only checks the trigger leaves its placeholder. No test.
+569. `rdp-569` **the first day should appear as selected** (browser; covered)
+     hlm-calendar-selection.react-day-picker.spec.ts: "the first day should appear as selected".
+570. `rdp-570` **the second day should appear as selected** (browser; covered)
+     hlm-calendar-selection.react-day-picker.spec.ts: "the second day should appear as selected".
 
 ## examples/MultipleMinMax.test.tsx
 
@@ -2507,29 +2507,29 @@ Maps onto components: brnCalendarMulti minSelection/maxSelection.
 
 ### when a day is clicked
 
-571. `rdp-571` **should appear as selected** (browser; gap)
-     Reading: BrnCalendarMulti minSelection blocks deselecting below the minimum; maxSelection (differs: resets the array to the clicked day instead of refusing). No test.
+571. `rdp-571` **should appear as selected** (browser; covered)
+     hlm-calendar-selection.react-day-picker.spec.ts: "should appear as selected". minSelected and maxSelected are our min and max. The pressed day is one of the two selected days, so the minimum keeps it.
 
 ### when a day is clicked › when a second day is clicked
 
-572. `rdp-572` **the first day should appear as selected** (browser; gap)
-     Reading: BrnCalendarMulti minSelection blocks deselecting below the minimum; maxSelection (differs: resets the array to the clicked day instead of refusing). No test.
-573. `rdp-573` **the second day should appear as selected** (browser; gap)
-     Reading: BrnCalendarMulti minSelection blocks deselecting below the minimum; maxSelection (differs: resets the array to the clicked day instead of refusing). No test.
+572. `rdp-572` **the first day should appear as selected** (browser; covered)
+     hlm-calendar-selection.react-day-picker.spec.ts: "the first day should appear as selected".
+573. `rdp-573` **the second day should appear as selected** (browser; covered)
+     hlm-calendar-selection.react-day-picker.spec.ts: "the second day should appear as selected".
 
 ### when a day is clicked › when a second day is clicked › when clicked again
 
-574. `rdp-574` **the first day should still appear as selected** (browser; gap)
-     Reading: BrnCalendarMulti minSelection blocks deselecting below the minimum; maxSelection (differs: resets the array to the clicked day instead of refusing). No test.
+574. `rdp-574` **the first day should still appear as selected** (browser; covered)
+     hlm-calendar-selection.react-day-picker.spec.ts: "the first day should still appear as selected".
 575. `rdp-575` **the second day should still appear as selected** (browser; gap)
-     Reading: BrnCalendarMulti minSelection blocks deselecting below the minimum; maxSelection (differs: resets the array to the clicked day instead of refusing). No test.
+     calendar-next: with three days selected and minSelected 2, a second press on the third day removes it; the upstream example keeps it selected. Open: owner decision whether that upstream outcome is wanted.
 
 ### when the first 5 days are clicked
 
-576. `rdp-576` **the %s day should appear as selected** (browser; gap)
-     Reading: BrnCalendarMulti minSelection blocks deselecting below the minimum; maxSelection (differs: resets the array to the clicked day instead of refusing). No test. A `test.each` family, one line.
-577. `rdp-577` **the sixth day should not appear as selected** (browser; gap)
-     Reading: BrnCalendarMulti minSelection blocks deselecting below the minimum; maxSelection (differs: resets the array to the clicked day instead of refusing). No test.
+576. `rdp-576` **the %s day should appear as selected** (browser; covered)
+     hlm-calendar-selection.react-day-picker.spec.ts: "the %s day should appear as selected". minSelected and maxSelected are our min and max.
+577. `rdp-577` **the sixth day should not appear as selected** (browser; covered)
+     hlm-calendar-selection.react-day-picker.spec.ts: "the sixth day should not appear as selected".
 
 ## examples/MultipleMonths.test.tsx
 
@@ -2683,38 +2683,38 @@ Maps onto components: brnCalendarRange reset-on-select behaviour.
 
 ### when selecting the same day range
 
-610. `rdp-610` **sets the from date** (browser; gap)
-     Reading: BrnCalendarRange.selectDate already behaves like resetOnSelect (same day sets end, a third click starts a new range, an earlier day becomes start). No test of the start/end models.
-611. `rdp-611` **leaves the to date empty** (browser; gap)
-     Reading: BrnCalendarRange.selectDate already behaves like resetOnSelect (same day sets end, a third click starts a new range, an earlier day becomes start). No test of the start/end models.
+610. `rdp-610` **sets the from date** (browser; covered)
+     hlm-calendar-selection.react-day-picker.spec.ts: "sets the from date". The from and to dates are read from the valueChange output (start and end).
+611. `rdp-611` **leaves the to date empty** (browser; covered)
+     hlm-calendar-selection.react-day-picker.spec.ts: "leaves the to date empty". The from and to dates are read from the valueChange output (start and end).
 
 ### when selecting the same day range › when clicking the day again
 
-612. `rdp-612` **keeps the from date** (browser; gap)
-     Reading: BrnCalendarRange.selectDate already behaves like resetOnSelect (same day sets end, a third click starts a new range, an earlier day becomes start). No test of the start/end models.
-613. `rdp-613` **sets the to date** (browser; gap)
-     Reading: BrnCalendarRange.selectDate already behaves like resetOnSelect (same day sets end, a third click starts a new range, an earlier day becomes start). No test of the start/end models.
+612. `rdp-612` **keeps the from date** (browser; covered)
+     hlm-calendar-selection.react-day-picker.spec.ts: "keeps the from date". The from and to dates are read from the valueChange output (start and end).
+613. `rdp-613` **sets the to date** (browser; covered)
+     hlm-calendar-selection.react-day-picker.spec.ts: "sets the to date". The from and to dates are read from the valueChange output (start and end).
 
 ### when starting a range from an existing range
 
-614. `rdp-614` **keeps the first selected day as the from date** (browser; gap)
-     Reading: BrnCalendarRange.selectDate already behaves like resetOnSelect (same day sets end, a third click starts a new range, an earlier day becomes start). No test of the start/end models.
-615. `rdp-615` **sets the second selected day as the to date** (browser; gap)
-     Reading: BrnCalendarRange.selectDate already behaves like resetOnSelect (same day sets end, a third click starts a new range, an earlier day becomes start). No test of the start/end models.
+614. `rdp-614` **keeps the first selected day as the from date** (browser; covered)
+     hlm-calendar-selection.react-day-picker.spec.ts: "keeps the first selected day as the from date". The from and to dates are read from the valueChange output (start and end).
+615. `rdp-615` **sets the second selected day as the to date** (browser; covered)
+     hlm-calendar-selection.react-day-picker.spec.ts: "sets the second selected day as the to date". The from and to dates are read from the valueChange output (start and end).
 
 ### when starting a range from an existing range › when clicking a later day
 
-616. `rdp-616` **starts a new range from the later day** (browser; gap)
-     Reading: BrnCalendarRange.selectDate already behaves like resetOnSelect (same day sets end, a third click starts a new range, an earlier day becomes start). No test of the start/end models.
-617. `rdp-617` **clears the to date** (browser; gap)
-     Reading: BrnCalendarRange.selectDate already behaves like resetOnSelect (same day sets end, a third click starts a new range, an earlier day becomes start). No test of the start/end models.
+616. `rdp-616` **starts a new range from the later day** (browser; covered)
+     hlm-calendar-selection.react-day-picker.spec.ts: "starts a new range from the later day". The from and to dates are read from the valueChange output (start and end).
+617. `rdp-617` **clears the to date** (browser; covered)
+     hlm-calendar-selection.react-day-picker.spec.ts: "clears the to date". The from and to dates are read from the valueChange output (start and end).
 
 ### when starting a range from an existing range › when clicking a later day › when clicking the original first day
 
-618. `rdp-618` **sets the original first day as the from date** (browser; gap)
-     Reading: BrnCalendarRange.selectDate already behaves like resetOnSelect (same day sets end, a third click starts a new range, an earlier day becomes start). No test of the start/end models.
-619. `rdp-619` **sets the later day as the to date** (browser; gap)
-     Reading: BrnCalendarRange.selectDate already behaves like resetOnSelect (same day sets end, a third click starts a new range, an earlier day becomes start). No test of the start/end models.
+618. `rdp-618` **sets the original first day as the from date** (browser; covered)
+     hlm-calendar-selection.react-day-picker.spec.ts: "sets the original first day as the from date". The from and to dates are read from the valueChange output (start and end).
+619. `rdp-619` **sets the later day as the to date** (browser; covered)
+     hlm-calendar-selection.react-day-picker.spec.ts: "sets the later day as the to date". The from and to dates are read from the valueChange output (start and end).
 
 ## examples/RangeShiftKey.test.tsx
 
