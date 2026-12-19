@@ -28,6 +28,9 @@ import {
 import { brnSelectKeyHandled, brnSelectKeyPress } from './brn-select-keys';
 import { BrnSelectStore } from './brn-select-store';
 
+type BrnSelectOpening =
+	{ readonly kind: 'announced'; readonly highlight: BrnOpenHighlight } | { readonly kind: 'set-by-key' };
+
 @Directive({
 	selector: 'button[brnSelectTrigger]',
 	exportAs: 'brnSelectTrigger',
@@ -116,19 +119,19 @@ export class BrnSelectTrigger implements OnInit, OnDestroy {
 
 	protected onMouseDown(event: MouseEvent): void {
 		if (event.button !== 0) return;
-		this._press(this._cell.lastInput(), 'activate', event, 'none');
+		this._press(this._cell.lastInput(), 'activate', event, { kind: 'announced', highlight: 'none' });
 	}
 
 	protected onClick(event: MouseEvent): void {
 		if (event.detail !== 0) return;
-		this._press('keyboard', 'activate', event, 'first');
+		this._press('keyboard', 'activate', event, { kind: 'announced', highlight: 'first' });
 	}
 
 	protected onKeyDown(event: KeyboardEvent): void {
 		const press = brnSelectKeyPress(event, { kind: 'trigger' });
 		const result = this._select.send({ type: 'key-pressed', press, cause: event });
 		brnSelectKeyHandled(result, event);
-		if (result.request === 'open') this._press('keyboard', 'list-navigation', event, null);
+		if (result.request === 'open') this._press('keyboard', 'list-navigation', event, { kind: 'set-by-key' });
 	}
 
 	protected onFocus(): void {
@@ -141,10 +144,10 @@ export class BrnSelectTrigger implements OnInit, OnDestroy {
 		this._select.send({ type: 'focus-left' });
 	}
 
-	private _press(input: BrnPressInput, action: BrnPressAction, cause: Event, opening: BrnOpenHighlight | null): void {
+	private _press(input: BrnPressInput, action: BrnPressAction, cause: Event, opening: BrnSelectOpening): void {
 		const trigger = this._cell.id();
 		if (trigger === null || this._disabled()) return;
-		if (opening !== null) this._select.send({ type: 'opening', highlight: opening });
+		if (opening.kind === 'announced') this._select.send({ type: 'opening', highlight: opening.highlight });
 		this._popover.send({ type: 'trigger-press', trigger, input, action }, cause);
 	}
 }
