@@ -149,17 +149,12 @@ export function brnCalendarAsking<D>(
 	if (context.month === null) return state;
 	switch (state.kind) {
 		case 'resting': {
-			return brnCalendarShows(context, origin.month, state.focused)
-				? brnCalendarAdopted(state, context)
-				: { kind: 'resting-asking', focused: origin.focused, month: origin.month, asked: state.focused, focus };
+			return { kind: 'resting-asking', focused: origin.focused, month: origin.month, asked: state.focused, focus };
 		}
 		case 'active': {
-			return brnCalendarShows(context, origin.month, state.focused)
-				? brnCalendarAdopted(state, context)
-				: { kind: 'active-asking', focused: origin.focused, month: origin.month, asked: state.focused };
+			return { kind: 'active-asking', focused: origin.focused, month: origin.month, asked: state.focused };
 		}
 		case 'moving': {
-			if (brnCalendarShows(context, origin.month, state.focused)) return brnCalendarAdopted(state, context);
 			const request = { focused: origin.focused, month: origin.month, asked: state.focused };
 			return brnCalendarSameDay(context.dates, state.from, origin.focused) ||
 				!brnCalendarShows(context, origin.month, state.from)

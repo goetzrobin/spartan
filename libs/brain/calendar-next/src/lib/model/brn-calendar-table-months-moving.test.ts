@@ -111,7 +111,7 @@ export const BRN_CALENDAR_TABLE_MONTHS_MOVING: Record<CalendarColumn, string> = 
 	'next-month-pressed/paged-max-in-the-shown-months':
 		'months-moving 2026-05-15 in 2026-05-01 at 2026-06-01 from 2026-05-01 | ignored | []',
 	'next-month-pressed/month-held': 'months 2026-05-15 in 2026-05-01 at 2027-06-01 | accepted | []',
-	'next-month-pressed/month-elsewhere': 'months 2026-08-15 in 2026-08-01 at 2027-06-01 | accepted | []',
+	'next-month-pressed/month-elsewhere': 'months 2026-08-01 in 2026-08-01 at 2027-06-01 | accepted | []',
 	'next-month-pressed/cut': 'months-moving 2026-05-15 in 2026-05-01 at 2026-06-01 from 2026-05-01 | ignored | []',
 	'next-month-pressed/max-in-the-shown-months':
 		'months-moving 2026-05-15 in 2026-05-01 at 2026-06-01 from 2026-05-01 | ignored | []',
@@ -149,6 +149,24 @@ export const BRN_CALENDAR_TABLE_MONTHS_MOVING: Record<CalendarColumn, string> = 
 	'previous-month-pressed/month-held': 'months 2026-05-15 in 2026-05-01 at 2025-06-01 | accepted | []',
 	'month-cell-pressed/month-held':
 		'resting-asking 2026-05-15 in 2026-05-01 asked 2026-08-15 focus owed | accepted | [{"type":"emit-month-change","month":"2026-08-01"}]',
+	'next-month-pressed/month-held-two-months': 'months 2026-05-15 in 2026-05-01 at 2027-06-01 | accepted | []',
+	'key-pressed/month-held-two-months-staying':
+		'months-moving 2026-05-15 in 2026-05-01 at 2026-06-01 from 2026-05-01 | ignored | []',
+	'month-picked/month-held-second':
+		'months-moving 2026-05-15 in 2026-05-01 at 2026-06-01 from 2026-05-01 | ignored | []',
+	'month-input/two-months-keeping-the-day':
+		'months-moving 2026-05-15 in 2026-04-01 at 2026-06-01 from 2026-05-01 | accepted | []',
+	'next-month-pressed/month-held-paged': 'months 2026-05-15 in 2026-05-01 at 2027-06-01 | accepted | []',
+	'previous-month-pressed/month-held-paged': 'months 2026-05-15 in 2026-05-01 at 2025-06-01 | accepted | []',
+	'key-pressed/month-held-paged-leaving':
+		'months-moving 2026-05-15 in 2026-05-01 at 2026-06-01 from 2026-05-01 | ignored | []',
+	'next-month-pressed/month-held-navigation-disabled': 'months 2026-05-15 in 2026-05-01 at 2027-06-01 | accepted | []',
+	'key-pressed/month-held-navigation-disabled-leaving':
+		'months-moving 2026-05-15 in 2026-05-01 at 2026-06-01 from 2026-05-01 | ignored | []',
+	'day-pressed/month-held-navigation-disabled-outside':
+		'months-moving 2026-05-15 in 2026-05-01 at 2026-06-01 from 2026-05-01 | ignored | []',
+	'month-input/navigation-disabled':
+		'months-moving 2026-08-15 in 2026-08-01 at 2026-06-01 from 2026-05-01 | accepted | []',
 	'view-opened': 'months-moving 2026-05-15 in 2026-05-01 at 2026-06-01 from 2026-05-01 | ignored | []',
 	'view-opened/years': 'years 2026-05-15 in 2026-05-01 at 2026-06-01 | accepted | []',
 	'view-opened/cursor-out-of-range':

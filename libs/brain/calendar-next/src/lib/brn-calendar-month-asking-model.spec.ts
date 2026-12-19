@@ -144,3 +144,47 @@ describe('the focus owed to the days grid after a month cell is pressed under a 
 		expect(calendarRowOf(replaced.state)).toBe('resting-asking 2026-05-15 in 2026-05-01 asked 2026-06-15 focus none');
 	});
 });
+
+describe('a held month that shows two months', () => {
+	const april = calendarContext({ month: day('2026-04-01'), numberOfMonths: 2 });
+	const may2 = calendarContext({ month: day('2026-05-01'), numberOfMonths: 2 });
+	const last: BrnCalendarState<Date> = { kind: 'resting', focused: day('2026-05-15'), month: day('2026-04-01') };
+
+	it('keeps the tab stop and asks for the next month when the asked day is already shown', () => {
+		const first: BrnCalendarState<Date> = { kind: 'resting', focused: day('2026-04-15'), month: day('2026-04-01') };
+		const asked = nextBrnCalendarState<Date, string>(first, { type: 'next-month-pressed' }, april);
+		expect(calendarRowOf(asked.state)).toBe('resting-asking 2026-04-15 in 2026-04-01 asked 2026-05-15 focus none');
+		expect(told(asked.commands)).toEqual(['month 2026-05-01']);
+		const landed = nextBrnCalendarState<Date, string>(asked.state, { type: 'month-input' }, may2);
+		expect(calendarRowOf(landed.state)).toBe('resting 2026-05-15 in 2026-05-01');
+		expect(told(landed.commands)).toEqual(['focused 2026-05-15']);
+	});
+
+	it('asks for the month after the last shown one from a day in the last month', () => {
+		const asked = nextBrnCalendarState<Date, string>(last, { type: 'next-month-pressed' }, april);
+		expect(calendarRowOf(asked.state)).toBe('resting-asking 2026-05-15 in 2026-04-01 asked 2026-06-15 focus none');
+		expect(told(asked.commands)).toEqual(['month 2026-05-01']);
+		const landed = nextBrnCalendarState<Date, string>(asked.state, { type: 'month-input' }, may2);
+		expect(calendarRowOf(landed.state)).toBe('resting 2026-06-15 in 2026-05-01');
+	});
+
+	it('asks for the window that shows the day a key leaves the last month for', () => {
+		const asked = nextBrnCalendarState<Date, string>(
+			{ kind: 'active', focused: day('2026-05-15'), month: day('2026-04-01') },
+			{ type: 'key-pressed', key: 'PageDown', modifiers: [], direction: 'ltr', date: day('2026-05-15'), cause: 'k' },
+			april,
+		);
+		expect(calendarRowOf(asked.state)).toBe('active-asking 2026-05-15 in 2026-04-01 asked 2026-06-15');
+		expect(told(asked.commands)).toEqual(['month 2026-05-01']);
+	});
+
+	it('moves inside the shown months without asking', () => {
+		const moved = nextBrnCalendarState<Date, string>(
+			{ kind: 'active', focused: day('2026-04-15'), month: day('2026-04-01') },
+			{ type: 'key-pressed', key: 'PageDown', modifiers: [], direction: 'ltr', date: day('2026-04-15'), cause: 'k' },
+			april,
+		);
+		expect(calendarRowOf(moved.state)).toBe('moving 2026-05-15 in 2026-04-01 from 2026-04-15');
+		expect(told(moved.commands)).toEqual(['focus 2026-05-15', 'focused 2026-05-15']);
+	});
+});

@@ -33,4 +33,45 @@ export const BRN_CALENDAR_TABLE_HELD_COLUMNS = {
 		event: { type: 'month-cell-pressed', month: day('2026-08-01') },
 		context: held,
 	},
+	'next-month-pressed/month-held-two-months': {
+		event: { type: 'next-month-pressed' },
+		context: { ...held, numberOfMonths: 2 },
+	},
+	'key-pressed/month-held-two-months-staying': { event: key('PageDown'), context: { ...held, numberOfMonths: 2 } },
+	'month-picked/month-held-second': {
+		event: { type: 'month-picked', month: 7, position: 1 },
+		context: { ...held, numberOfMonths: 2 },
+	},
+	'month-input/two-months-keeping-the-day': {
+		event: { type: 'month-input' },
+		context: { month: day('2026-04-01'), numberOfMonths: 2 },
+	},
+	'next-month-pressed/month-held-paged': {
+		event: { type: 'next-month-pressed' },
+		context: { ...held, numberOfMonths: 3, pagedNavigation: true },
+	},
+	'previous-month-pressed/month-held-paged': {
+		event: { type: 'previous-month-pressed' },
+		context: { ...held, numberOfMonths: 3, pagedNavigation: true },
+	},
+	'key-pressed/month-held-paged-leaving': {
+		event: key('PageUp'),
+		context: { ...held, numberOfMonths: 3, pagedNavigation: true },
+	},
+	'next-month-pressed/month-held-navigation-disabled': {
+		event: { type: 'next-month-pressed' },
+		context: { ...held, disableNavigation: true },
+	},
+	'key-pressed/month-held-navigation-disabled-leaving': {
+		event: key('PageDown'),
+		context: { ...held, disableNavigation: true },
+	},
+	'day-pressed/month-held-navigation-disabled-outside': {
+		event: { type: 'day-pressed', date: day('2026-06-02'), cause: 'click' },
+		context: { ...held, disableNavigation: true },
+	},
+	'month-input/navigation-disabled': {
+		event: { type: 'month-input' },
+		context: { month: day('2026-08-10'), disableNavigation: true },
+	},
 } satisfies Record<string, CalendarColumnCase>;
