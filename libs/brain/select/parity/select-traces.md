@@ -386,8 +386,8 @@ Added upstream in v1.10.0.
 
 ### rtl alignment
 
-1. `sel-136` **aligns the selected item with the trigger inline end on first open in the docs-style rtl layout** (browser; missing feature)
-   No `alignItemWithTrigger`: the CDK overlay always places the content below or above the trigger.
+1. `sel-136` **aligns the selected item with the trigger inline end on first open in the docs-style rtl layout** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-align-rtl.spec.ts`: "aligns the selected item with the trigger inline end on first open in the docs-style rtl layout".
 2. `sel-137` **seeds anchor width from the custom anchor on first open** (browser; missing feature)
    No `alignItemWithTrigger`: the CDK overlay always places the content below or above the trigger.
 
