@@ -11,6 +11,14 @@ function element(test: ToastTest, id: string): HTMLElement {
 
 const FRAME = 20;
 
+function parentFrameInput(): HTMLInputElement {
+	const parentInput = window.parent.document.createElement('input');
+	parentInput.style.position = 'fixed';
+	parentInput.style.left = '-1000px';
+	window.parent.document.body.appendChild(parentInput);
+	return parentInput;
+}
+
 async function touch(type: 'touchStart' | 'touchMove' | 'touchEnd', points: readonly { x: number; y: number }[]) {
 	const frame = window.frameElement?.getBoundingClientRect() ?? { left: 0, top: 0 };
 	const scale = frame instanceof DOMRect && window.innerWidth > 0 ? frame.width / window.innerWidth : 1;
@@ -45,6 +53,65 @@ describe('BrnToast viewport with real browser input', () => {
 		await test.tick(600);
 		expect(test.byTestId('root')).not.toBe(null);
 		expect(element(test, 'root')).not.toHaveAttribute('data-ending-style');
+	});
+
+	it('keeps a toast added while the real window is blurred paused until it regains focus [toast-215]', async () => {
+		const test = await renderToastHost();
+		window.focus();
+		await test.tick(50);
+		expect(document.hasFocus()).toBe(true);
+
+		const parentInput = parentFrameInput();
+		try {
+			parentInput.focus();
+			await test.tick(50);
+			expect(document.hasFocus()).toBe(false);
+			test.provider.add({ title: 'title' });
+			await test.settle();
+			await test.tick(5001);
+			expect(test.byTestId('root')).not.toBe(null);
+
+			window.focus();
+			await test.tick(50);
+			expect(document.hasFocus()).toBe(true);
+			await test.tick(5001);
+			await test.tick(FRAME);
+			expect(test.byTestId('root')).toBe(null);
+		} finally {
+			parentInput.remove();
+		}
+	});
+
+	it('keeps timers paused when the window regains focus while a toast is hovered [toast-234]', async () => {
+		const test = await renderToastHost((host) => {
+			host.timeout.set(300);
+		});
+		window.focus();
+		await test.tick(50);
+		expect(document.hasFocus()).toBe(true);
+		test.provider.add({ id: 'toast', title: 'title' });
+		await test.settle();
+
+		await userEvent.hover(element(test, 'root'));
+		await test.settle();
+		expect(element(test, 'viewport')).toHaveAttribute('data-expanded');
+
+		const parentInput = parentFrameInput();
+		try {
+			parentInput.focus();
+			await test.tick(50);
+			expect(document.hasFocus()).toBe(false);
+
+			window.focus();
+			await test.tick(50);
+			expect(document.hasFocus()).toBe(true);
+
+			await test.tick(600);
+			expect(test.byTestId('root')).not.toBe(null);
+			expect(element(test, 'root')).not.toHaveAttribute('data-ending-style');
+		} finally {
+			parentInput.remove();
+		}
 	});
 
 	it.each([

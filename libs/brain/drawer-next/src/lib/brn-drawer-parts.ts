@@ -21,7 +21,13 @@ import {
 	brnPopoverPresent,
 	provideBrnPopoverFamily,
 } from '@spartan-ng/brain/popover-next';
-import { brnDrawerMeasured, brnDrawerRegisterSwipeProperties } from './brn-drawer-dom';
+import {
+	BRN_DRAWER_POPUP_OUTSIDE_VIEWPORT,
+	brnDrawerMeasured,
+	brnDrawerPopupTransform,
+	brnDrawerRegisterSwipeProperties,
+	brnReportDrawer,
+} from './brn-drawer-dom';
 import { injectBrnDrawerRoot } from './brn-drawer-token';
 import { BrnDrawerViewport } from './brn-drawer-viewport';
 import { brnDrawerMeasuredHeight } from './model/brn-drawer-derived';
@@ -119,6 +125,7 @@ export class BrnDrawerPopup {
 	private readonly _destroyRef = inject(DestroyRef);
 
 	constructor() {
+		if (this._viewport === null) brnReportDrawer(BRN_DRAWER_POPUP_OUTSIDE_VIEWPORT, this._element);
 		this._destroyRef.onDestroy(() => {
 			this._drawer.send({ type: 'popup-unmounted' });
 		});
@@ -126,6 +133,10 @@ export class BrnDrawerPopup {
 			read: () => {
 				brnDrawerRegisterSwipeProperties();
 				this._measure();
+				this._drawer.sendSwipeArea({
+					type: 'area-popup-mounted',
+					popupTransform: brnDrawerPopupTransform(this._element),
+				});
 				if (typeof ResizeObserver !== 'function') return;
 				const observer = new ResizeObserver(() => {
 					this._measure();

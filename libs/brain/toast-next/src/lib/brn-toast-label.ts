@@ -1,5 +1,14 @@
-import { Directive } from '@angular/core';
+import { DestroyRef, Directive, inject } from '@angular/core';
 import { injectBrnToastRoot } from './brn-toast-root';
+import type { BrnToastLabelPart } from './model/brn-toast-labels';
+
+function registerLabelPart(part: BrnToastLabelPart, name: string): void {
+	const root = injectBrnToastRoot(name);
+	root.labelPartChanged({ type: 'part-mounted', part });
+	inject(DestroyRef).onDestroy(() => {
+		root.labelPartChanged({ type: 'part-unmounted', part });
+	});
+}
 
 @Directive({
 	selector: '[brnToastTitle],brn-toast-title',
@@ -11,6 +20,10 @@ import { injectBrnToastRoot } from './brn-toast-root';
 })
 export class BrnToastTitle {
 	protected readonly _root = injectBrnToastRoot('BrnToastTitle');
+
+	constructor() {
+		registerLabelPart('title', 'BrnToastTitle');
+	}
 }
 
 @Directive({
@@ -23,4 +36,8 @@ export class BrnToastTitle {
 })
 export class BrnToastDescription {
 	protected readonly _root = injectBrnToastRoot('BrnToastDescription');
+
+	constructor() {
+		registerLabelPart('description', 'BrnToastDescription');
+	}
 }

@@ -168,7 +168,7 @@ export class BrnDrawerSwipeArea implements OnChanges, OnInit, OnDestroy {
 				type: 'area-moved',
 				source,
 				pointer: brnDrawerPointerSample(event),
-				atScrollEdge: true,
+				scrollEdge: { kind: 'not-observed' },
 			});
 		}
 	}
@@ -200,7 +200,10 @@ export class BrnDrawerSwipeArea implements OnChanges, OnInit, OnDestroy {
 			input: 'touch',
 			direction: this._direction(),
 			pointer: brnDrawerTouchSample(touch, event),
-			scroller: brnDrawerTouchScroller(event.target, this._direction()).kind === 'overflowing',
+			scroller: {
+				kind: 'observed',
+				overflowing: brnDrawerTouchScroller(event.target, this._direction()).kind === 'overflowing',
+			},
 		});
 	}
 
@@ -212,7 +215,7 @@ export class BrnDrawerSwipeArea implements OnChanges, OnInit, OnDestroy {
 			type: 'area-moved',
 			source: brnDrawerTouchSource(touch),
 			pointer: brnDrawerTouchSample(touch, event),
-			atScrollEdge: scroller.kind !== 'overflowing' || scroller.atSwipeEdge,
+			scrollEdge: { kind: 'observed', atScrollEdge: scroller.kind !== 'overflowing' || scroller.atSwipeEdge },
 		});
 	}
 
@@ -243,7 +246,7 @@ export class BrnDrawerSwipeArea implements OnChanges, OnInit, OnDestroy {
 			input,
 			direction: this._direction(),
 			pointer: brnDrawerPointerSample(event),
-			scroller: false,
+			scroller: { kind: 'not-observed' },
 		});
 	}
 }
