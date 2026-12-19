@@ -55,6 +55,7 @@ export const rows = {
 			{ type: 'viewport-touch-started', at: brnMs(150) },
 			{ type: 'viewport-pointer-left', at: brnMs(200) },
 		]),
+	closeFocused: () => seed([added, { type: 'close-focus-changed', id: 'a', focus: 'focused' }]),
 	destroyed: () => seed([added, { type: 'destroyed' }]),
 } satisfies Record<string, () => BrnToastState<unknown>>;
 
