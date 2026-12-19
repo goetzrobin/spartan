@@ -12,6 +12,7 @@ import {
 	inject,
 	input,
 } from '@angular/core';
+import { brnPrimaryButtonHeld } from '@spartan-ng/brain/core';
 import {
 	BrnPopover,
 	BrnPopoverIds,
@@ -159,7 +160,7 @@ export class BrnDrawerSwipeArea implements OnChanges, OnInit, OnDestroy {
 		const source = brnDrawerPointerSource(event);
 		if (event.buttons === 0) {
 			this._drawer.sendSwipeArea({ type: 'area-moved-unpressed', source, pointer: brnDrawerPointerSample(event) });
-		} else if (event.buttons % 2 === 0) {
+		} else if (!brnPrimaryButtonHeld(event.buttons)) {
 			this._drawer.sendSwipeArea({ type: 'area-moved-other-button', source });
 		} else {
 			this._drawer.sendSwipeArea({ type: 'area-moved', source, pointer: brnDrawerPointerSample(event) });

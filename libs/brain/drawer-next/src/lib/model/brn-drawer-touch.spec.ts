@@ -67,4 +67,19 @@ describe('BrnDrawer touch arbitration', () => {
 			{ type: 'release-swipe', source: finger, pointer: sample(140) },
 		]);
 	});
+
+	it('ends the tracked touch before it tracks a touch that starts while one is still tracked', () => {
+		const second: BrnDrawerSwipeSource = { kind: 'touch', touchId: 2 };
+		const first = { type: 'touch-started', source: finger, sample: sample(100), target } as const;
+		const tracking = nextBrnDrawerTouchState(brnInitialDrawerTouchState(), first, down).state;
+		const restarted = nextBrnDrawerTouchState(
+			tracking,
+			{ type: 'touch-started', source: second, sample: sample(150), target },
+			down,
+		);
+		expect(restarted.commands).toEqual([
+			{ type: 'cancel-swipe', source: finger },
+			{ type: 'press-swipe', source: second, pointer: sample(150) },
+		]);
+	});
 });

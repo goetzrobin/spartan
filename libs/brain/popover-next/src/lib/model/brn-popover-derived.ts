@@ -63,6 +63,19 @@ export function brnPopoverFollowsHover(state: BrnPopoverState): boolean {
 	return state.kind === 'open' && state.mode.kind === 'hovering';
 }
 
+export function brnPopoverPressOpened(state: BrnPopoverState): boolean {
+	if (state.kind !== 'open') return false;
+	switch (state.owner.kind) {
+		case 'trigger': {
+			return state.owner.gesture.kind === 'press';
+		}
+		case 'program':
+		case 'area': {
+			return false;
+		}
+	}
+}
+
 export function brnPopoverEntering(state: BrnPopoverState): boolean {
 	return state.kind === 'open' && brnEnterPending(state.entering);
 }

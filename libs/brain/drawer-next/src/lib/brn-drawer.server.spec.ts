@@ -5,6 +5,7 @@ import {
 	PendingTasks,
 	inject,
 	provideZonelessChangeDetection,
+	signal,
 } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
 import { provideServerRendering, renderApplication } from '@angular/platform-server';
@@ -15,6 +16,7 @@ import { BrnDrawerImports, type BrnDrawerSnapPoint } from '../index';
 	imports: [BrnDrawerImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
+		<output id="held">{{ held() }}</output>
 		<div brnDrawerProvider>
 			<div brnDrawerIndentBackground></div>
 			<div brnDrawerIndent>
@@ -50,8 +52,18 @@ import { BrnDrawerImports, type BrnDrawerSnapPoint } from '../index';
 class App {
 	public readonly snapPoints: readonly BrnDrawerSnapPoint[] = ['100px', 1];
 
+	public readonly held = signal('rendering');
+
 	constructor() {
-		void inject(PendingTasks).run(() => new Promise<void>((resolve) => setTimeout(resolve, 50)));
+		void inject(PendingTasks).run(
+			() =>
+				new Promise<void>((resolve) =>
+					setTimeout(() => {
+						this.held.set('held open');
+						resolve();
+					}, 50),
+				),
+		);
 	}
 }
 
@@ -85,6 +97,7 @@ describe('BrnDrawer on the server', () => {
 			},
 		);
 
+		expect(html).toContain('<output id="held">held open</output>');
 		expect(RecordingErrorHandler.errors).toEqual([]);
 		expect(logged).not.toHaveBeenCalled();
 		expect(html).toMatch(/<div[^>]*id="open-area"[^>]*data-open=""/);

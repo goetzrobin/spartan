@@ -36,6 +36,7 @@ import {
 	brnSideInput,
 	brnSideOffsetInput,
 } from './brn-popover-inputs';
+import { injectBrnPopoverInstant } from './brn-popover-instant-rule';
 import { brnPopoverForeignOverrideMessage } from './brn-popover-messages';
 import { BRN_POPOVER_PARENT, BrnPopoverNesting } from './brn-popover-nesting';
 import { injectBrnPopoverReporter } from './brn-popover-observer';
@@ -49,6 +50,7 @@ import {
 	brnClosesOnScroll,
 	brnPopoverActiveTrigger,
 	brnPopoverMounted,
+	brnPopoverPressOpened,
 	brnPopoverReason,
 } from './model/brn-popover-derived';
 import type { BrnOwnerRemoved, BrnPopoverContext, BrnPopoverEvent, BrnPopoverState } from './model/brn-popover-model';
@@ -167,9 +169,7 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 				this.api.close();
 			});
 		},
-		unmountView: () => {
-			this.parts.portal()?.unmount();
-		},
+		unmountView: () => this.parts.portal()?.unmount(),
 		startPositioning: () => {
 			this._positioning.start();
 		},
@@ -197,6 +197,8 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 	public readonly isOpen = computed(() => this._state().kind === 'open');
 	public readonly startingStyle = computed(() => brnPopoverEntering(this._state()));
 	public readonly endingStyle = computed(() => this._state().kind === 'closing');
+	public readonly pressOpened = computed(() => brnPopoverPressOpened(this._state()));
+	public readonly instant = injectBrnPopoverInstant(this._state);
 
 	public readonly hover = injectBrnPopoverHoverGlue(this.parts, this._state, (event) => {
 		this.send(event);
@@ -272,9 +274,7 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 	}
 
 	addOverride(override: BrnPopoverOverride, from: HTMLElement | Comment): void {
-		if (from !== this.element || this._settled) {
-			throw new Error(brnPopoverForeignOverrideMessage(override.name));
-		}
+		if (from !== this.element || this._settled) throw new Error(brnPopoverForeignOverrideMessage(override.name));
 		brnCheckOverride(this._overrides(), override);
 		this._overrides.update((overrides) => [...overrides, override]);
 	}
