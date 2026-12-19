@@ -94,6 +94,7 @@ export function brnCalendarNavigationBlocked<D>(
 		case 'resting-asking':
 		case 'active':
 		case 'active-asking':
+		case 'moving-asking':
 		case 'moving': {
 			return brnCalendarStepTarget(context, place, step) === null;
 		}

@@ -77,6 +77,7 @@ function focusInDays<D>(state: BrnCalendarState<D>): boolean {
 		}
 		case 'active':
 		case 'active-asking':
+		case 'moving-asking':
 		case 'moving': {
 			return true;
 		}

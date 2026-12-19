@@ -114,7 +114,7 @@ export const BRN_CALENDAR_TABLE_MONTHS: Record<CalendarColumn, string> = {
 	'day-pressed/month-held-inside': 'months 2026-05-15 in 2026-05-01 at 2026-05-01 | ignored | []',
 	'previous-month-pressed/month-held': 'months 2026-05-15 in 2026-05-01 at 2025-05-01 | accepted | []',
 	'month-cell-pressed/month-held':
-		'resting-asking 2026-05-15 in 2026-05-01 asked 2026-08-15 | accepted | [{"type":"focus-day","date":"2026-08-15","month":"2026-08-01"},{"type":"emit-focused-change","date":"2026-08-15"},{"type":"emit-month-change","month":"2026-08-01"}]',
+		'resting-asking 2026-05-15 in 2026-05-01 asked 2026-08-15 focus owed | accepted | [{"type":"emit-month-change","month":"2026-08-01"}]',
 	'view-opened': 'months 2026-05-15 in 2026-05-01 at 2026-05-01 | ignored | []',
 	'view-opened/years': 'years 2026-05-15 in 2026-05-01 at 2026-05-01 | accepted | []',
 	'view-opened/cursor-out-of-range': 'months 2026-05-15 in 2026-05-01 at 2026-05-01 | ignored | []',

@@ -6,6 +6,7 @@ import { BRN_CALENDAR_TABLE_COLUMNS, type CalendarColumn, calendarOutcomeOf } fr
 import { BRN_CALENDAR_TABLE_STARTS, type CalendarRow, calendarRowOf } from './brn-calendar-table-fixture.test';
 import { BRN_CALENDAR_TABLE_MONTHS_MOVING } from './brn-calendar-table-months-moving.test';
 import { BRN_CALENDAR_TABLE_MONTHS } from './brn-calendar-table-months.test';
+import { BRN_CALENDAR_TABLE_MOVING_ASKING } from './brn-calendar-table-moving-asking.test';
 import { BRN_CALENDAR_TABLE_MOVING } from './brn-calendar-table-moving.test';
 import { BRN_CALENDAR_TABLE_PRISTINE } from './brn-calendar-table-pristine.test';
 import { BRN_CALENDAR_TABLE_RESTING_ASKING } from './brn-calendar-table-resting-asking.test';
@@ -20,6 +21,7 @@ const table: Record<CalendarRow, Record<CalendarColumn, string>> = {
 	moving: BRN_CALENDAR_TABLE_MOVING,
 	'resting-asking': BRN_CALENDAR_TABLE_RESTING_ASKING,
 	'active-asking': BRN_CALENDAR_TABLE_ACTIVE_ASKING,
+	'moving-asking': BRN_CALENDAR_TABLE_MOVING_ASKING,
 	months: BRN_CALENDAR_TABLE_MONTHS,
 	years: BRN_CALENDAR_TABLE_YEARS,
 	'months-moving': BRN_CALENDAR_TABLE_MONTHS_MOVING,

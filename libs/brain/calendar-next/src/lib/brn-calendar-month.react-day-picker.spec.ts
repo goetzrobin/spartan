@@ -122,7 +122,7 @@ describe('BrnCalendarRoot month (react-day-picker DayPicker month)', () => {
 			press(dayButton(31), 'ArrowRight');
 			await update();
 			expect(host.monthChanges.map(ymd)).toEqual(['2023-2-1', '2023-2-1']);
-			expect(host.focusChanges.map(ymd)).toEqual(['2023-1-31', '2023-2-1', '2023-2-1']);
+			expect(host.focusChanges.map(ymd)).toEqual(['2023-1-31']);
 			expect(text(label())).toBe('January 2023');
 			expect(document.activeElement).toBe(dayButton(31));
 		});
