@@ -33,6 +33,7 @@ test.describe('select-next', () => {
 		await expect(trigger).toHaveAttribute('aria-controls', 'fruit-list');
 		await expect(page.locator('#apple')).toHaveRole('option');
 		await expect(page.getByRole('option')).toHaveCount(5);
+		await expect.poll(() => page.evaluate(() => document.getAnimations().length)).toBe(0);
 		await checkA11y(page, undefined, a11yRules);
 
 		const triggerBox = await trigger.boundingBox();
