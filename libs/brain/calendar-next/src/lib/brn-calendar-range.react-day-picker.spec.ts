@@ -43,6 +43,16 @@ describe('BrnCalendarRoot in range mode (react-day-picker addToRange)', () => {
 		expect(rangeOf(host.changes.at(-1))).toEqual(['2022-1-1', '2022-1-2']);
 	});
 
+	it('add a date with min > 0 [rdp-312]', async () => {
+		const { host } = await renderCalendar((h) => {
+			h.mode.set('range');
+			h.defaultFocusedDate.set(at(2022, 1, 1));
+		});
+		dayButton(1).click();
+		expect(host.changes).toHaveLength(1);
+		expect(rangeOf(host.changes.at(-1))).toEqual(['2022-1-1', 'none']);
+	});
+
 	it('keeps the Date instance of the start when a later day completes the range', async () => {
 		const from = at(2022, 1, 1);
 		const { host } = await openRange(from);

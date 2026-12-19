@@ -1,7 +1,13 @@
 import { BrnNativeDateAdapter } from '@spartan-ng/brain/date-time';
 import { BRN_CALENDAR_INITIAL, type BrnCalendarContext, type BrnCalendarEvent } from './model/brn-calendar-model';
 import { nextBrnCalendarState } from './model/brn-calendar-steps';
-import { brnCalendarPlace } from './model/brn-calendar-views';
+import {
+	brnCalendarMonthOptions,
+	brnCalendarMonths,
+	brnCalendarPlace,
+	brnCalendarWeeks,
+	brnCalendarYearOptions,
+} from './model/brn-calendar-views';
 
 const adapter = new BrnNativeDateAdapter();
 
@@ -102,5 +108,55 @@ describe('the month after the previous month button (react-day-picker getPreviou
 	it('should return undefined if the previous month is before the startMonth [rdp-175]', () => {
 		const firstDisplayedMonth = new Date(2022, 0, 1);
 		expect(monthAfter('previous-month-pressed', firstDisplayedMonth, { min: new Date(2022, 0, 1) })).toBeUndefined();
+	});
+});
+
+describe('the month select options (react-day-picker getMonthOptions)', () => {
+	const displayMonth = new Date(2022, 0, 1);
+	const everyMonth = Array.from({ length: 12 }, (_, value) => ({ value, disabled: false }));
+	const options = (overrides: Partial<BrnCalendarContext<Date>>) =>
+		brnCalendarMonthOptions(context(overrides), displayMonth).map(({ value, disabled }) => ({ value, disabled }));
+
+	describe('return correct dropdown options', () => {
+		it('when navStart and navEnd are defined [rdp-140]', () => {
+			expect(options({ min: new Date(2022, 0, 1), max: new Date(2022, 11, 31) })).toEqual(everyMonth);
+			expect(options({ min: new Date(2022, 1, 1), max: new Date(2022, 10, 30) })).toEqual(
+				everyMonth.map((option) => ({ ...option, disabled: option.value === 0 || option.value === 11 })),
+			);
+		});
+
+		it('when navStart and navEnd are undefined [rdp-141]', () => {
+			expect(options({})).toEqual(everyMonth);
+			expect(brnCalendarMonthOptions(context(), displayMonth).map((option) => option.month)).toEqual(
+				everyMonth.map(({ value }) => new Date(2022, value, 1)),
+			);
+		});
+	});
+});
+
+describe('the weeks of a month (react-day-picker getMonths)', () => {
+	it('should return the correct months without ISO weeks and reverse months [rdp-148]', () => {
+		const settings = context({ defaultFocused: new Date(2023, 5, 1) });
+		const months = brnCalendarMonths(settings, brnCalendarPlace(BRN_CALENDAR_INITIAL, settings).month);
+		expect(months).toEqual([new Date(2023, 5, 1)]);
+		expect(brnCalendarWeeks(settings, new Date(2023, 5, 1))).toHaveLength(5);
+	});
+});
+
+describe('the year select options (react-day-picker getYearOptions)', () => {
+	it('return correct dropdown options [rdp-187]', () => {
+		const settings = context({ today: new Date(2024, 11, 31) });
+		const result = brnCalendarYearOptions(settings, new Date(2022, 0, 1), { before: 2, after: 0 });
+		expect(result.map(({ value, disabled }) => ({ value, disabled }))).toEqual([
+			{ value: 2022, disabled: false },
+			{ value: 2023, disabled: false },
+			{ value: 2024, disabled: false },
+		]);
+	});
+});
+
+describe('the shown month (react-day-picker DayPicker month)', () => {
+	it('normalizes the initial month to the first day [rdp-36]', () => {
+		expect(initialMonth({ defaultFocused: new Date(2023, 0, 15) })).toEqual(new Date(2023, 0, 1));
 	});
 });

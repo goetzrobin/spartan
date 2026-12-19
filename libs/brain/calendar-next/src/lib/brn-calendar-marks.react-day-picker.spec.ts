@@ -63,6 +63,14 @@ describe('the tab stop (react-day-picker calculateFocusTarget)', () => {
 		).toMatchObject({ tabStop: true, focused: true });
 	});
 
+	it("should fall back to the last focused day if no day has the 'focused' modifier [rdp-83]", () => {
+		const dayLastFocused = new Date(2021, 0, 4);
+		expect(target({ selection }, { kind: 'resting', focused: dayLastFocused, month })).toEqual(dayLastFocused);
+		expect(
+			marks(month, dayLastFocused, { today: dayToday, selection }, { kind: 'resting', focused: dayLastFocused, month }),
+		).toMatchObject({ tabStop: true, focused: false });
+	});
+
 	it('should prioritize the selected day if no day is focused or last focused [rdp-84]', () => {
 		expect(target({ selection }, BRN_CALENDAR_INITIAL)).toEqual(daySelected);
 	});
@@ -169,6 +177,13 @@ describe('the next day an arrow key lands on (react-day-picker getNextFocus)', (
 describe('a disabled day (react-day-picker dateMatchModifiers)', () => {
 	const testDay = new Date(2023, 5, 15);
 	const month = new Date(2023, 5, 1);
+
+	describe('when the matcher is a boolean', () => {
+		it('should return the boolean [rdp-331]', () => {
+			expect(marks(month, testDay, { disabled: true }).disabled).toBe(true);
+			expect(marks(month, testDay, { disabled: false }).disabled).toBe(false);
+		});
+	});
 
 	describe('when matching the date after', () => {
 		it('should return true [rdp-340]', () => {

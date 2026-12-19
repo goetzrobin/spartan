@@ -40,6 +40,20 @@ describe('HlmCalendar (react-day-picker formatters)', () => {
 });
 
 describe('HlmCalendar (react-day-picker getFormatters)', () => {
+	it('returns default formatters when custom formatters are not provided [rdp-125]', async () => {
+		await render(`<hlm-calendar captionLayout="dropdown" [defaultFocusedDate]="date" [today]="date" />`, {
+			imports,
+			componentProperties: { date },
+		});
+		expect(screen.getByRole('grid')).toHaveAccessibleName('November 2022');
+		expect(weekday('Monday').textContent?.trim()).toEqual('Mo');
+		expect(day('Monday, November 21, 2022').textContent?.trim()).toEqual('21');
+		const month = screen.getByRole<HTMLSelectElement>('combobox', { name: 'Choose the month' });
+		expect(month.selectedOptions[0]?.textContent?.trim()).toEqual('Nov');
+		const year = screen.getByRole<HTMLSelectElement>('combobox', { name: 'Choose the year' });
+		expect(year.selectedOptions[0]?.textContent?.trim()).toEqual('2022');
+	});
+
 	it('merges custom formatters with default formatters [rdp-126]', async () => {
 		await render(`<hlm-calendar [defaultFocusedDate]="date" />`, {
 			imports,
@@ -49,6 +63,44 @@ describe('HlmCalendar (react-day-picker getFormatters)', () => {
 		expect(weekday('Monday').textContent?.trim()).toEqual('Mon');
 		expect(screen.getByRole('grid')).toHaveAccessibleName('November 2022');
 		expect(day('Monday, November 21, 2022').textContent?.trim()).toEqual('21');
+	});
+});
+
+describe('HlmCalendar (react-day-picker labels)', () => {
+	const shown = (): Promise<unknown> =>
+		render(`<hlm-calendar [defaultFocusedDate]="date" />`, { imports, componentProperties: { date } });
+
+	it('return the label [rdp-197]', async () => {
+		await shown();
+		expect(screen.getByRole('grid')).toHaveAccessibleName('November 2022');
+	});
+
+	it('returns the default label when no locale translation is provided [rdp-202]', async () => {
+		await shown();
+		expect(document.querySelector('[brnCalendarNextMonth]')).toHaveAccessibleName('Go to the next month');
+	});
+
+	it('should return the label [rdp-205]', async () => {
+		await shown();
+		expect(document.querySelector('[brnCalendarPreviousMonth]')).toHaveAccessibleName('Go to the previous month');
+	});
+
+	it('should return the formatted weekday name [rdp-208]', async () => {
+		await shown();
+		expect(screen.getAllByRole('columnheader')[1]).toHaveAttribute('abbr', 'Monday');
+	});
+});
+
+describe('HlmCalendar (react-day-picker DayPicker props)', () => {
+	it('apply classnames and style according to props [rdp-3]', async () => {
+		await render(
+			`<hlm-calendar data-testid="day-picker" class="custom-class" numberOfMonths="2" style="color: red" />`,
+			{ imports },
+		);
+		const dayPicker = screen.getByTestId('day-picker');
+		expect(dayPicker).toHaveClass('spartan-calendar');
+		expect(dayPicker).toHaveClass('custom-class');
+		expect(getComputedStyle(dayPicker).color).toEqual('rgb(255, 0, 0)');
 	});
 });
 
