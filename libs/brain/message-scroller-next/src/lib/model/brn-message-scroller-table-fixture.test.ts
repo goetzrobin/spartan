@@ -80,13 +80,13 @@ export function live(
 	};
 }
 
-export const starts: Record<string, TestState> = {
+export const starts = {
 	'following-bottom': live({ kind: 'following-bottom' }),
 	'free-scrolling': live({ kind: 'free-scrolling' }),
 	'anchored-to-message': live({ kind: 'anchored-to-message', turn: 'b' }, { spacerHeight: brnPx(40) }),
 	'settling-jump': live({ kind: 'settling-jump' }),
 	destroyed: { kind: 'destroyed' },
-};
+} satisfies Record<string, TestState>;
 
 export type Row = keyof typeof starts;
 
@@ -94,7 +94,7 @@ const appended = measurement(100, [item('a', -100, 100, true), item('b', 0, 300)
 	scrollHeight: brnPx(450),
 });
 
-export const columns: Record<string, TestEvent> = {
+export const columns = {
 	'settings-changed': {
 		type: 'settings-changed',
 		settings: { ...BRN_MESSAGE_SCROLLER_DEFAULT_SETTINGS, autoScroll: true, scrollEdgeThreshold: brnPx(2) },
@@ -136,14 +136,13 @@ export const columns: Record<string, TestEvent> = {
 		measurement: resting,
 	},
 	destroyed: { type: 'destroyed' },
-};
+} satisfies Record<string, TestEvent>;
 
 export type ColumnName = keyof typeof columns;
 
 export function outcomeOf(row: Row, column: ColumnName): string {
-	const start = starts[row];
-	const event = columns[column];
-	if (start === undefined || event === undefined) throw new Error(`no fixture for ${row} / ${column}`);
+	const start: TestState = starts[row];
+	const event: TestEvent = columns[column];
 	const step = brnMessageScrollerUpdate(start, event, context);
 	return `${step.state.kind} | ${step.commands.map((command) => command.type).join(',')} | ${step.accepted}`;
 }
