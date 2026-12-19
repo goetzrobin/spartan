@@ -8,13 +8,13 @@ import {
 	injectBrnPopoverPositionerClass,
 	provideBrnPopoverFamily,
 } from '@spartan-ng/brain/popover-next';
-import { brnComboboxListId } from './brn-combobox-input';
+import { BRN_COMBOBOX_IN_POPUP, brnComboboxListId } from './brn-combobox-input';
 import { BrnComboboxStore } from './brn-combobox-store';
 
 @Directive({
 	selector: '[brnComboboxPopup]',
 	exportAs: 'brnComboboxPopup',
-	providers: [provideBrnPopoverFamily('brnCombobox')],
+	providers: [provideBrnPopoverFamily('brnCombobox'), { provide: BRN_COMBOBOX_IN_POPUP, useValue: true }],
 	hostDirectives: [BrnPopoverPopupBase],
 	host: {
 		'[id]': '_popover.contentId()',

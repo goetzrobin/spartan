@@ -16,6 +16,7 @@ import {
 	type BrnComboboxClosed,
 	type BrnComboboxCommand,
 	type BrnComboboxContext,
+	type BrnComboboxInputPlacement,
 	type BrnComboboxKey,
 	type BrnComboboxLive,
 	type BrnComboboxOpen,
@@ -44,7 +45,8 @@ function editRequest<Key, Value>(
 	typed: boolean,
 	context: BrnComboboxContext<Key, Value>,
 ): BrnComboboxRequest {
-	if (brnComboboxClearCloses(value, context) && state.kind === 'open') return { kind: 'close', reason: 'input-clear' };
+	if (brnComboboxClearCloses(state, value, context) && state.kind === 'open')
+		return { kind: 'close', reason: 'input-clear' };
 	if (typed && state.kind !== 'open' && context.normalizeQuery(value) !== '') {
 		return { kind: 'open', reason: 'input-change' };
 	}
@@ -63,7 +65,7 @@ export function brnComboboxInputEdited<Key, Value, Cause>(
 		{ type: 'propose-input-value', value, reason: 'input-change', typed, cause },
 	];
 	const request = editRequest(state, value, typed, context);
-	const cleared = value === '' && !context.inputInsidePopup;
+	const cleared = value === '' && state.inputPlacement !== 'in-popup';
 	const step =
 		cleared && state.value.kind === 'single' && state.value.value !== null
 			? brnComboboxProposed(state, { kind: 'single', value: null }, 'input-clear', cause, commands)
@@ -80,7 +82,7 @@ export function brnComboboxComposing<Key, Value, Cause>(
 	const query = context.normalizeQuery(value);
 	switch (state.kind) {
 		case 'open': {
-			const closes = brnComboboxClearCloses(value, context);
+			const closes = brnComboboxClearCloses(state, value, context);
 			const keeps = context.autoHighlight !== 'off' && query !== '';
 			const cleared = keeps ? state : { ...state, highlight: BRN_LIST_NO_HIGHLIGHT };
 			const step = brnComboboxSettled<Key, Value, Cause>(state, cleared, context, BRN_COMBOBOX_LIST_SETTLE);
@@ -254,4 +256,18 @@ export function brnComboboxKeyPressed<Key, Value, Cause>(
 			return brnComboboxUnchanged(state);
 		}
 	}
+}
+
+export function brnComboboxInputRegistered<Key, Value, Cause>(
+	state: Live<Key, Value>,
+	placement: BrnComboboxInputPlacement,
+	context: BrnComboboxContext<Key, Value>,
+): Step<Key, Value, Cause> {
+	if (state.inputPlacement === placement) return brnComboboxUnchanged(state);
+	const placed: Live<Key, Value> = { ...state, inputPlacement: placement };
+	const clears = placement === 'in-popup' && !context.inputValueGiven && state.inputValue !== '';
+	const commands: readonly BrnComboboxCommand<Key, Value, Cause>[] = clears
+		? [{ type: 'propose-input-value', value: '', reason: 'none', typed: false, cause: null }]
+		: [];
+	return brnComboboxStepped(placed, commands);
 }

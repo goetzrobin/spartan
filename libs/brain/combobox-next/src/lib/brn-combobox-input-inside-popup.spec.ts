@@ -25,6 +25,59 @@ class InputInsidePopupHost {
 	public readonly values: unknown[] = [];
 }
 
+@Component({
+	imports: [BrnComboboxImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div brnCombobox (inputValueChange)="inputValues.push($event)" (valueChange)="values.push($event)">
+			<button brnComboboxTrigger data-testid="trigger">open</button>
+			<div brnComboboxPopup *brnComboboxPortal data-testid="popup">
+				<input brnComboboxInput data-testid="input" />
+				<div brnComboboxList>
+					<div brnComboboxItem value="Apple" data-testid="Apple">Apple</div>
+					<div brnComboboxItem value="Banana" data-testid="Banana">Banana</div>
+				</div>
+			</div>
+		</div>
+	`,
+})
+class SingleInsidePopupHost {
+	public readonly values: unknown[] = [];
+	public readonly inputValues: string[] = [];
+}
+
+describe('BrnCombobox with a single input inside the popup', () => {
+	let fixture: ComponentFixture<SingleInsidePopupHost>;
+
+	beforeEach(async () => {
+		fixture = TestBed.createComponent(SingleInsidePopupHost);
+		await settle(fixture);
+	});
+
+	afterEach(() => {
+		fixture.destroy();
+	});
+
+	it('keeps the input inside the popup empty after a pick, while the popup is closed and unmounted', async () => {
+		await userEvent.click(get('trigger'));
+		await until(fixture, () => {
+			expect(find('input')).not.toBeNull();
+		});
+		get('Banana').click();
+		await until(fixture, () => {
+			expect(fixture.componentInstance.values).toEqual(['Banana']);
+			expect(find('popup')).toBeNull();
+		});
+		await settle(fixture);
+		expect(fixture.componentInstance.inputValues).not.toContain('Banana');
+		await userEvent.click(get('trigger'));
+		await until(fixture, () => {
+			expect(find('input')).not.toBeNull();
+		});
+		expect(input().value).toBe('');
+	});
+});
+
 describe('BrnCombobox with the input inside the popup', () => {
 	let fixture: ComponentFixture<InputInsidePopupHost>;
 

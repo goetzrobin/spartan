@@ -54,7 +54,7 @@ function filled<Key, Value, Cause>(
 	reason: BrnComboboxChangeReason,
 	context: BrnComboboxContext<Key, Value>,
 ): Commands<Key, Value, Cause> {
-	if (state.value.kind !== 'single' || context.inputInsidePopup) return [];
+	if (state.value.kind !== 'single' || state.inputPlacement === 'in-popup') return [];
 	const label = brnComboboxLabelOf(state.value, context);
 	return label === state.inputValue
 		? []
@@ -85,7 +85,7 @@ export function brnComboboxPickOutcome<Key, Value>(
 		}
 		case 'multiple': {
 			if (brnComboboxFilterQuery(state, context) === '') return 'keep';
-			return context.inputInsidePopup ? 'clear-query' : 'close';
+			return state.inputPlacement === 'in-popup' ? 'clear-query' : 'close';
 		}
 	}
 }

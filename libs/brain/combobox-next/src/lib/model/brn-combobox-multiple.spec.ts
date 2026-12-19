@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { brnComboboxHighlighted } from './brn-combobox-derived';
-import { after, describeCommand, type Event, multiple, opened, step } from './brn-combobox-table-fixture.test';
+import {
+	after,
+	describeCommand,
+	type Event,
+	IN_POPUP,
+	multiple,
+	opened,
+	step,
+} from './brn-combobox-table-fixture.test';
 
 const typedA: Event = { type: 'input-value-changed', value: 'a', reason: 'input-change', typed: true };
 const hoverC: Event = { type: 'item-hovered', key: 'c', pointerType: 'mouse', moved: true };
@@ -34,34 +42,26 @@ describe('combobox multiple selection', () => {
 	});
 
 	it('keeps the newly picked item highlighted after the input inside the popup is cleared', () => {
-		const inside = { inputInsidePopup: true };
-		const picked = after(
-			opened(multiple('Apple'), inside),
-			[
-				{ type: 'input-value-changed', value: 'an', reason: 'input-change', typed: true },
-				{ type: 'item-hovered', key: 'b', pointerType: 'mouse', moved: true },
-				{ type: 'item-pressed', key: 'b', cause: 'click' },
-				{ type: 'value-changed', value: multiple('Apple', 'Banana') },
-				{ type: 'input-value-changed', value: '', reason: 'input-clear', typed: false },
-			],
-			inside,
-		);
+		const picked = after(opened(multiple('Apple')), [
+			IN_POPUP,
+			{ type: 'input-value-changed', value: 'an', reason: 'input-change', typed: true },
+			{ type: 'item-hovered', key: 'b', pointerType: 'mouse', moved: true },
+			{ type: 'item-pressed', key: 'b', cause: 'click' },
+			{ type: 'value-changed', value: multiple('Apple', 'Banana') },
+			{ type: 'input-value-changed', value: '', reason: 'input-clear', typed: false },
+		]);
 		expect(brnComboboxHighlighted(picked)).toBe('b');
 	});
 
 	it('falls back to the selected anchor after a deselection clears the input inside the popup', () => {
-		const inside = { inputInsidePopup: true };
-		const picked = after(
-			opened(multiple('Apple', 'Banana'), inside),
-			[
-				{ type: 'input-value-changed', value: 'an', reason: 'input-change', typed: true },
-				{ type: 'item-hovered', key: 'b', pointerType: 'mouse', moved: true },
-				{ type: 'item-pressed', key: 'b', cause: 'click' },
-				{ type: 'value-changed', value: multiple('Apple') },
-				{ type: 'input-value-changed', value: '', reason: 'input-clear', typed: false },
-			],
-			inside,
-		);
+		const picked = after(opened(multiple('Apple', 'Banana')), [
+			IN_POPUP,
+			{ type: 'input-value-changed', value: 'an', reason: 'input-change', typed: true },
+			{ type: 'item-hovered', key: 'b', pointerType: 'mouse', moved: true },
+			{ type: 'item-pressed', key: 'b', cause: 'click' },
+			{ type: 'value-changed', value: multiple('Apple') },
+			{ type: 'input-value-changed', value: '', reason: 'input-clear', typed: false },
+		]);
 		expect(brnComboboxHighlighted(picked)).toBe('a');
 	});
 });

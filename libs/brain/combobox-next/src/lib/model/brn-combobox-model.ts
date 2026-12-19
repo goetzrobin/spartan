@@ -27,6 +27,7 @@ export type BrnComboboxCaretTarget = 'start' | 'end';
 export type BrnComboboxAutoHighlight = 'off' | 'when-filtered' | 'always';
 export type BrnComboboxQueryMode = 'label' | 'typed';
 export type BrnComboboxPickOutcome = 'close' | 'clear-query' | 'keep';
+export type BrnComboboxInputPlacement = 'in-popup' | 'beside-trigger';
 export type BrnComboboxKey =
 	'arrow-down' | 'arrow-up' | 'enter' | 'space' | 'escape' | 'home' | 'end' | 'backspace' | 'other';
 
@@ -46,7 +47,6 @@ export interface BrnComboboxContext<Key, Value> {
 	readonly keepHighlight: boolean;
 	readonly loopFocus: boolean;
 	readonly openOnInputClick: boolean;
-	readonly inputInsidePopup: boolean;
 	readonly inputValueGiven: boolean;
 	readonly limit: number | null;
 	readonly normalizeQuery: (text: string) => string;
@@ -76,6 +76,7 @@ export interface BrnComboboxBase<Key, Value> {
 	readonly inputValue: string;
 	readonly query: BrnComboboxQueryMode;
 	readonly pending: BrnComboboxPending<Value>;
+	readonly inputPlacement: BrnComboboxInputPlacement;
 }
 
 export interface BrnComboboxClosedFields<Key, Value> extends BrnComboboxBase<Key, Value> {
@@ -140,6 +141,7 @@ export type BrnComboboxEvent<Key, Value, Cause> =
 	  }
 	| { readonly type: 'composition-ended'; readonly value: string; readonly cause: Cause }
 	| { readonly type: 'key-pressed'; readonly press: BrnFilterKeyPress; readonly cause: Cause }
+	| { readonly type: 'input-registered'; readonly placement: BrnComboboxInputPlacement }
 	| { readonly type: 'input-pressed'; readonly cause: Cause }
 	| { readonly type: 'trigger-pressed'; readonly cause: Cause }
 	| {

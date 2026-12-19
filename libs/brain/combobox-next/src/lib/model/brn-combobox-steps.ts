@@ -5,6 +5,7 @@ import type { BrnSelectedValue } from '@spartan-ng/brain/select-next';
 import {
 	brnComboboxComposing,
 	brnComboboxInputEdited,
+	brnComboboxInputRegistered,
 	brnComboboxInputValueChanged,
 	brnComboboxKeyPressed,
 } from './brn-combobox-input';
@@ -42,14 +43,14 @@ export function brnInitialComboboxState<Key, Value>(
 	inputValue: string | null,
 	context: BrnComboboxContext<Key, Value>,
 ): BrnComboboxState<Key, Value> {
-	const derived = context.inputInsidePopup ? '' : brnComboboxLabelOf(value, context);
 	return {
 		kind: 'closed',
 		entries: [],
 		value,
-		inputValue: inputValue ?? derived,
+		inputValue: inputValue ?? brnComboboxLabelOf(value, context),
 		query: 'label',
 		pending: { kind: 'none' },
+		inputPlacement: 'beside-trigger',
 		opening: 'none',
 	};
 }
@@ -171,6 +172,9 @@ function live<Key, Value, Cause>(
 		case 'key-pressed': {
 			return brnComboboxKeyPressed(state, event.press, event.cause, context);
 		}
+		case 'input-registered': {
+			return brnComboboxInputRegistered(state, event.placement, context);
+		}
 		case 'input-pressed': {
 			return inputPressed<Key, Value, Cause>(state, context);
 		}
@@ -213,6 +217,7 @@ function live<Key, Value, Cause>(
 function brnComboboxKeepsOpening<Key, Value, Cause>(event: BrnComboboxEvent<Key, Value, Cause>): boolean {
 	switch (event.type) {
 		case 'popup-opened':
+		case 'input-registered':
 		case 'item-added':
 		case 'item-changed':
 		case 'item-removed':

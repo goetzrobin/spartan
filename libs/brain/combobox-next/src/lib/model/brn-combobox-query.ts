@@ -140,8 +140,12 @@ export function brnComboboxAutoHighlights<Key, Value>(query: string, context: Br
 	}
 }
 
-export function brnComboboxClearCloses<Key, Value>(value: string, context: BrnComboboxContext<Key, Value>): boolean {
-	return value === '' && !context.openOnInputClick && !context.inputInsidePopup;
+export function brnComboboxClearCloses<Key, Value>(
+	state: BrnComboboxLive<Key, Value>,
+	value: string,
+	context: BrnComboboxContext<Key, Value>,
+): boolean {
+	return value === '' && !context.openOnInputClick && state.inputPlacement !== 'in-popup';
 }
 
 export function brnComboboxKeyOf(key: string): BrnComboboxKey {

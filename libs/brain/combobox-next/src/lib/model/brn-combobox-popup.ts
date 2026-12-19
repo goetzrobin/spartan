@@ -31,6 +31,7 @@ export function brnComboboxPopupOpened<Key, Value, Cause>(
 					inputValue: state.inputValue,
 					query: state.query,
 					pending: state.pending,
+					inputPlacement: state.inputPlacement,
 					highlight: BRN_LIST_NO_HIGHLIGHT,
 					modality,
 					opening: BRN_COMBOBOX_OPENING_SETTLED,
@@ -49,6 +50,7 @@ export function brnComboboxPopupOpened<Key, Value, Cause>(
 					inputValue: state.inputValue,
 					query: state.query,
 					pending: state.pending,
+					inputPlacement: state.inputPlacement,
 					highlight: state.highlight,
 					modality,
 					opening: BRN_COMBOBOX_OPENING_SETTLED,
@@ -77,6 +79,7 @@ export function brnComboboxPopupClosed<Key, Value, Cause>(
 				inputValue: state.inputValue,
 				query: state.query,
 				pending: state.pending,
+				inputPlacement: state.inputPlacement,
 				highlight: state.highlight,
 				closeQuery: brnComboboxFilterQuery(state, context),
 			});
@@ -88,7 +91,7 @@ export function brnComboboxResetInput<Key, Value, Cause>(
 	state: BrnComboboxLive<Key, Value>,
 	context: BrnComboboxContext<Key, Value>,
 ): readonly BrnComboboxCommand<Key, Value, Cause>[] {
-	const target = context.inputInsidePopup ? '' : brnComboboxLabelOf(state.value, context);
+	const target = state.inputPlacement === 'in-popup' ? '' : brnComboboxLabelOf(state.value, context);
 	if (state.inputValue === target) return [];
 	return [
 		{
@@ -120,6 +123,7 @@ export function brnComboboxPopupHidden<Key, Value, Cause>(
 					inputValue: state.inputValue,
 					query: 'label',
 					pending: state.pending,
+					inputPlacement: state.inputPlacement,
 					opening: 'none',
 				},
 				context,

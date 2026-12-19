@@ -1,4 +1,13 @@
-import { Directive, ElementRef, type OnDestroy, type OnInit, computed, inject, input } from '@angular/core';
+import {
+	Directive,
+	ElementRef,
+	InjectionToken,
+	type OnDestroy,
+	type OnInit,
+	computed,
+	inject,
+	input,
+} from '@angular/core';
 import {
 	BrnPopover,
 	BrnPopoverTriggerCell,
@@ -7,7 +16,9 @@ import {
 } from '@spartan-ng/brain/popover-next';
 import { brnComboboxKeyHandled, brnComboboxKeyPress } from './brn-combobox-keys';
 import { BrnComboboxStore } from './brn-combobox-store';
-import type { BrnComboboxResult } from './model/brn-combobox-model';
+import type { BrnComboboxInputPlacement, BrnComboboxResult } from './model/brn-combobox-model';
+
+export const BRN_COMBOBOX_IN_POPUP = new InjectionToken<true>('BrnComboboxInPopup');
 
 export function brnComboboxListId(contentId: string): string {
 	return `${contentId}-list`;
@@ -50,6 +61,8 @@ export class BrnComboboxInput implements OnInit, OnDestroy {
 
 	protected readonly _store = inject(BrnComboboxStore);
 	protected readonly _popover = inject(BrnPopover);
+	private readonly _placement: BrnComboboxInputPlacement =
+		inject(BRN_COMBOBOX_IN_POPUP, { optional: true }) === null ? 'beside-trigger' : 'in-popup';
 	private readonly _element: HTMLInputElement = inject<ElementRef<HTMLInputElement>>(ElementRef).nativeElement;
 	private readonly _cell = new BrnPopoverTriggerCell({
 		element: this._element,
@@ -69,6 +82,7 @@ export class BrnComboboxInput implements OnInit, OnDestroy {
 	});
 
 	ngOnInit(): void {
+		this._store.send({ type: 'input-registered', placement: this._placement });
 		this._cell.register(this._popover.owner(), toBrnTriggerId(this._ownId()));
 	}
 

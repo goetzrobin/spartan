@@ -2,15 +2,16 @@ import { describe, expect, it } from 'vitest';
 import type { BrnComboboxOpen } from './brn-combobox-model';
 import { brnComboboxPickOutcome } from './brn-combobox-selection';
 import {
+	after,
 	CONTEXT,
+	IN_POPUP,
+	multiple,
+	opened,
+	single,
 	type Context,
 	type Key,
 	type State,
 	type Value,
-	after,
-	multiple,
-	opened,
-	single,
 } from './brn-combobox-table-fixture.test';
 
 function open(state: State): BrnComboboxOpen<Key, Value> {
@@ -37,7 +38,6 @@ describe('combobox pick outcome', () => {
 	});
 
 	it('clears the query of a multiple combobox after a pick when the input is inside the popup', () => {
-		const context = { ...CONTEXT, inputInsidePopup: true };
-		expect(brnComboboxPickOutcome(open(typed(opened(multiple(), context), context)), context)).toBe('clear-query');
+		expect(brnComboboxPickOutcome(open(typed(after(opened(multiple()), [IN_POPUP]))), CONTEXT)).toBe('clear-query');
 	});
 });

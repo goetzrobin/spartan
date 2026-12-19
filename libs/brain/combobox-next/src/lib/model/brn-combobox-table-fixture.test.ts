@@ -46,7 +46,6 @@ export const CONTEXT: Context = {
 	keepHighlight: false,
 	loopFocus: true,
 	openOnInputClick: true,
-	inputInsidePopup: false,
 	inputValueGiven: false,
 	limit: null,
 	normalizeQuery: (text) => text.trim(),
@@ -55,6 +54,8 @@ export const CONTEXT: Context = {
 	isItemEqualToValue: (item, value) => Object.is(item, value),
 	itemToStringLabel: (value) => value,
 };
+
+export const IN_POPUP: Event = { type: 'input-registered', placement: 'in-popup' };
 
 export function entry(key: Key, label: string, disabled = false, group: string | null = null): Entry {
 	return { key, value: label, label, disabled, group };
@@ -154,6 +155,7 @@ export function describeState(state: State): string {
 	if (state.pending.kind === 'proposed') parts.push(`pending=${state.pending.reason}`);
 	if (state.pending.kind === 'answered') parts.push(`pending=${state.pending.reason}/answered`);
 	if (state.query === 'typed') parts.push('query-changed');
+	if (state.inputPlacement === 'in-popup') parts.push('in-popup');
 	switch (state.kind) {
 		case 'closed': {
 			if (state.opening !== 'none') parts.push(`opening=${state.opening}`);
