@@ -2,13 +2,16 @@ import { type BrnPointerType, brnPx } from '@spartan-ng/brain/core/pure';
 import type { BrnDrawerPoint } from './brn-drawer-gesture';
 import { brnDrawerDisplacement } from './brn-drawer-gesture';
 import type { BrnDrawerState, BrnDrawerSwipeDirection } from './brn-drawer-model';
+import type {
+	BrnDrawerSwipeAreaContext,
+	BrnDrawerSwipeAreaKey,
+	BrnDrawerSwipeAreaState,
+} from './brn-drawer-swipe-area';
 import {
-	type BrnDrawerSwipeAreaContext,
-	type BrnDrawerSwipeAreaKey,
-	type BrnDrawerSwipeAreaState,
+	brnDrawerSwipeAreaClosedDistance,
 	brnDrawerSwipeAreaPopupSize,
 	brnDrawerSwipeHorizontal,
-} from './brn-drawer-swipe-area';
+} from './brn-drawer-swipe-area-geometry';
 
 export function brnDrawerSwipeAreaContextOf(state: BrnDrawerState, open: boolean): BrnDrawerSwipeAreaContext {
 	return state.kind === 'destroyed'
@@ -63,7 +66,10 @@ export function brnDrawerSwipeAreaVisual(
 	if (state.kind === 'idle' || !context.open || state.axis !== 'open-axis') {
 		return null;
 	}
-	const closedOffset = brnDrawerSwipeAreaPopupSize(state.direction, context);
+	const closedOffset = brnDrawerSwipeAreaClosedDistance(
+		state.closed,
+		brnDrawerSwipeAreaPopupSize(state.direction, context),
+	);
 	if (closedOffset <= 0) {
 		return null;
 	}

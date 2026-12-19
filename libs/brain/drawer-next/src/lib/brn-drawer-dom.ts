@@ -1,3 +1,4 @@
+import { isDevMode } from '@angular/core';
 import { type BrnOrientation, brnMs, brnPx } from '@spartan-ng/brain/core';
 import type {
 	BrnDrawerLayout,
@@ -5,10 +6,19 @@ import type {
 	BrnDrawerSwipeDirection,
 	BrnDrawerSwipeSource,
 } from './model/brn-drawer-model';
+import type { BrnDrawerSwipeAreaTransformReading } from './model/brn-drawer-swipe-area-geometry';
 import type { BrnDrawerTouchScroller, BrnDrawerTouchTarget } from './model/brn-drawer-touch';
 
 export const BRN_DRAWER_SWIPE_IGNORE_ATTRIBUTE = 'data-brn-swipe-ignore';
 export const BRN_DRAWER_CONTENT_ATTRIBUTE = 'data-drawer-content';
+export const BRN_DRAWER_POPUP_OUTSIDE_VIEWPORT =
+	'BrnDrawerPopup: brnDrawerPopup expected to be rendered within brnDrawerViewport. ' +
+	'Without the viewport the drawer has no swipe handling and no touch scroll locking. ' +
+	'Fix: wrap the `brnDrawerPopup` in an element with `brnDrawerViewport`.';
+
+export function brnReportDrawer(message: string, element: HTMLElement): void {
+	if (isDevMode()) console.error(message, element);
+}
 
 const SWIPE_IGNORE = `[${BRN_DRAWER_SWIPE_IGNORE_ATTRIBUTE}]`;
 const POINTER_IGNORE = `${SWIPE_IGNORE},[${BRN_DRAWER_CONTENT_ATTRIBUTE}]`;
@@ -245,4 +255,21 @@ export function brnDrawerCapturePointer(element: HTMLElement, pointerId: number)
 	} catch (error) {
 		if (!(error instanceof DOMException)) throw error;
 	}
+}
+
+const MATRIX = /matrix(3d)?\(([^)]+)\)/;
+
+function translation(transform: string): { readonly x: number; readonly y: number } {
+	const match = MATRIX.exec(transform);
+	const values = (match?.[2] ?? '').split(',').map((value) => Number.parseFloat(value));
+	const offset = match?.[1] === undefined ? 4 : 12;
+	if (values.length !== (offset === 4 ? 6 : 16)) return { x: 0, y: 0 };
+	return { x: values[offset] ?? 0, y: values[offset + 1] ?? 0 };
+}
+
+export function brnDrawerPopupTransform(popup: HTMLElement | null): BrnDrawerSwipeAreaTransformReading {
+	if (popup === null) return { kind: 'not-observed' };
+	const moved = translation(getComputedStyle(popup).transform);
+	if (!Number.isFinite(moved.x) || !Number.isFinite(moved.y)) return { kind: 'not-observed' };
+	return { kind: 'observed', translation: { x: brnPx(moved.x), y: brnPx(moved.y) } };
 }

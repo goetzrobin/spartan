@@ -1,0 +1,128 @@
+import { brnMs, brnPx } from '@spartan-ng/brain/core/pure';
+import { toBrnTriggerId } from '@spartan-ng/brain/popover-next';
+import { describe, expect, it } from 'vitest';
+import type { BrnDrawerSwipeSource } from './brn-drawer-model';
+import {
+	type BrnDrawerSwipeAreaContext,
+	type BrnDrawerSwipeAreaEvent,
+	type BrnDrawerSwipeAreaState,
+	brnInitialDrawerSwipeArea,
+	nextBrnDrawerSwipeArea,
+} from './brn-drawer-swipe-area';
+import {
+	brnDrawerOppositeDirection,
+	brnDrawerPointerInput,
+	brnDrawerSwipeAreaEnabled,
+	brnDrawerSwipeAreaSwiping,
+	brnDrawerSwipeAreaVisual,
+} from './brn-drawer-swipe-area-derived';
+import { brnDrawerSwipeAreaResolveClosed, brnDrawerSwipeOpenThreshold } from './brn-drawer-swipe-area-geometry';
+
+const mouse: BrnDrawerSwipeSource = { kind: 'pointer', pointerId: 1 };
+const closed: BrnDrawerSwipeAreaContext = { open: false, popupWidth: brnPx(300), popupHeight: brnPx(200) };
+const opened: BrnDrawerSwipeAreaContext = { ...closed, open: true };
+
+function at(x: number, y: number, time: number) {
+	return { clientX: brnPx(x), clientY: brnPx(y), time: brnMs(time) };
+}
+
+const pressed: BrnDrawerSwipeAreaEvent = {
+	type: 'area-pressed',
+	area: 'area',
+	trigger: toBrnTriggerId('area'),
+	source: mouse,
+	input: 'mouse',
+	direction: 'up',
+	pointer: at(10, 300, 0),
+	scroller: { kind: 'not-observed' },
+};
+
+function moved(x: number, y: number, time: number): BrnDrawerSwipeAreaEvent {
+	return {
+		type: 'area-moved',
+		source: mouse,
+		pointer: at(x, y, time),
+		scrollEdge: { kind: 'not-observed' },
+	};
+}
+
+function after(events: readonly BrnDrawerSwipeAreaEvent[]): BrnDrawerSwipeAreaState {
+	return events.reduce(
+		(state, event) => nextBrnDrawerSwipeArea(state, event, closed).state,
+		brnInitialDrawerSwipeArea(),
+	);
+}
+
+const rows = { idle: brnInitialDrawerSwipeArea(), 'swiping/unlocked': after([pressed]) };
+
+describe('BrnDrawer swipe area derived values', () => {
+	it('opens past half the popup size, or past 40px when the popup has no size', () => {
+		expect(brnDrawerSwipeOpenThreshold(brnPx(200))).toBe(100);
+		expect(brnDrawerSwipeOpenThreshold(brnPx(0))).toBe(40);
+	});
+
+	it('names the opposite of a direction', () => {
+		expect((['up', 'down', 'left', 'right'] as const).map(brnDrawerOppositeDirection)).toEqual([
+			'down',
+			'up',
+			'right',
+			'left',
+		]);
+	});
+
+	it('moves the open popup from its closed offset toward rest, damped past the popup size', () => {
+		const movedTo = (y: number) => after([pressed, moved(10, y, 16)]);
+		expect(brnDrawerSwipeAreaVisual(movedTo(250), opened)).toEqual({
+			movement: { x: brnPx(0), y: brnPx(150) },
+			progress: 0.25,
+		});
+		expect(brnDrawerSwipeAreaVisual(movedTo(0), opened)).toEqual({
+			movement: { x: brnPx(0), y: brnPx(-10) },
+			progress: 1,
+		});
+		expect(brnDrawerSwipeAreaVisual(movedTo(250), closed)).toBeNull();
+		expect(brnDrawerSwipeAreaVisual(movedTo(250), { ...opened, popupHeight: brnPx(0) })).toBeNull();
+	});
+
+	it('enables an area while the drawer is closed or while that area swipes, never while disabled', () => {
+		expect(brnDrawerSwipeAreaEnabled(false, false, false)).toBe(true);
+		expect(brnDrawerSwipeAreaEnabled(false, true, false)).toBe(false);
+		expect(brnDrawerSwipeAreaEnabled(false, true, true)).toBe(true);
+		expect(brnDrawerSwipeAreaEnabled(true, false, false)).toBe(false);
+		expect(brnDrawerSwipeAreaEnabled(true, true, true)).toBe(false);
+	});
+
+	it('reports a swipe only for the area that pressed', () => {
+		expect(brnDrawerSwipeAreaSwiping(rows['swiping/unlocked'], 'area')).toBe(true);
+		expect(brnDrawerSwipeAreaSwiping(rows['swiping/unlocked'], 'sibling')).toBe(false);
+		expect(brnDrawerSwipeAreaSwiping(rows.idle, 'area')).toBe(false);
+	});
+
+	it('reads a pen as a pen and every other non-touch pointer as a mouse', () => {
+		expect(['pen', 'mouse', ''].map(brnDrawerPointerInput)).toEqual(['pen', 'mouse', 'mouse']);
+	});
+
+	it('resolves the closed offset from the rendered transform, capped at the popup size, once', () => {
+		const size = { popupWidth: brnPx(100), popupHeight: brnPx(200) };
+		const seen = (x: number, y: number) => ({ kind: 'observed', translation: { x: brnPx(x), y: brnPx(y) } }) as const;
+		const unresolved = { kind: 'unresolved' } as const;
+		expect(brnDrawerSwipeAreaResolveClosed(unresolved, seen(60, 0), 'right', size)).toEqual({
+			kind: 'resolved',
+			offset: 60,
+		});
+		expect(brnDrawerSwipeAreaResolveClosed(unresolved, seen(-160, 0), 'left', size)).toEqual({
+			kind: 'resolved',
+			offset: 100,
+		});
+		expect(brnDrawerSwipeAreaResolveClosed(unresolved, seen(60, 0.4), 'up', size)).toEqual({
+			kind: 'resolved',
+			offset: 200,
+		});
+		expect(brnDrawerSwipeAreaResolveClosed(unresolved, { kind: 'not-observed' }, 'up', size)).toEqual(unresolved);
+		expect(
+			brnDrawerSwipeAreaResolveClosed(unresolved, seen(60, 0), 'right', { ...size, popupWidth: brnPx(0) }),
+		).toEqual(unresolved);
+		const resolved = { kind: 'resolved', offset: brnPx(30) } as const;
+		expect(brnDrawerSwipeAreaResolveClosed(resolved, seen(60, 0), 'right', size)).toBe(resolved);
+	});
+});
