@@ -30,7 +30,7 @@ import {
 function answer(state: Dismissing, answered: BrnDrawerSwipeCloseAnswer, context: BrnDrawerContext): BrnDrawerStep {
 	switch (answered) {
 		case 'closing': {
-			return dismissedFrom(state, context);
+			return dismissedFrom(state, context, 'swipe');
 		}
 		case 'refused': {
 			return restored(state, context);
@@ -99,7 +99,7 @@ export function awaiting(state: Awaiting, event: BrnDrawerEvent, context: BrnDra
 			return frameAbandoned(pressedAfterRestore(state, event.source, event.pointer, context));
 		}
 		case 'closed': {
-			return touchUnlistened(frameAbandoned(dismissedFrom(state, context)));
+			return touchUnlistened(frameAbandoned(dismissedFrom(state, context, event.reason)));
 		}
 		case 'open-input-frame-ended': {
 			return frameEnded(state, event.outcome, context);
@@ -151,7 +151,7 @@ export function dismissing(state: Dismissing, event: BrnDrawerEvent, context: Br
 			return touchUnlistened({ state: { kind: 'destroyed' }, commands: [] });
 		}
 		case 'closed': {
-			return touchUnlistened(dismissedFrom(state, context));
+			return touchUnlistened(dismissedFrom(state, context, event.reason));
 		}
 		case 'opened': {
 			return touchListened(unchanged(state));

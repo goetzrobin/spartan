@@ -1,13 +1,14 @@
 import { brnMs, brnPx } from '@spartan-ng/brain/core/pure';
 import { describe, expect, it } from 'vitest';
 import type {
+	BrnDrawerCommand,
 	BrnDrawerContext,
 	BrnDrawerEvent,
 	BrnDrawerLayout,
 	BrnDrawerState,
 	BrnDrawerSwipeSource,
 } from './brn-drawer-model';
-import { brnInitialDrawerState } from './brn-drawer-model';
+import { brnDrawerSnapChangeReason, brnInitialDrawerState } from './brn-drawer-model';
 import { nextBrnDrawerState } from './brn-drawer-steps';
 
 const mouse: BrnDrawerSwipeSource = { kind: 'pointer', pointerId: 1 };
@@ -164,7 +165,7 @@ const table: Record<Row, Record<Column, string>> = {
 		'popup-unmounted': 'resting | ',
 		'snap-point-input': 'resting | ',
 		'snap-points-input': 'resting | ',
-		'snap-point-requested': 'resting | emit-snap-point-change',
+		'snap-point-requested': 'resting | emit-snap-point-change:none',
 		'swipe-pressed': 'pressed | capture-pointer',
 		'swipe-moved': 'resting | ',
 		'swipe-moved/cross-axis': 'resting | ',
@@ -182,7 +183,7 @@ const table: Record<Row, Record<Column, string>> = {
 		'swipe-close-answered/waiting': 'resting | ',
 		'open-input-frame-ended/completed': 'resting | ',
 		'open-input-frame-ended/refused': 'resting | ',
-		closed: 'resting | emit-snap-point-change unlisten-touch-moves',
+		closed: 'resting | emit-snap-point-change:escape-key unlisten-touch-moves',
 		opened: 'resting | listen-touch-moves',
 		hidden: 'resting | ',
 		'nested-drawer-present': 'resting | ',
@@ -194,12 +195,12 @@ const table: Record<Row, Record<Column, string>> = {
 		'popup-unmounted': 'pressed | ',
 		'snap-point-input': 'pressed | ',
 		'snap-points-input': 'pressed | ',
-		'snap-point-requested': 'pressed | emit-snap-point-change',
+		'snap-point-requested': 'pressed | emit-snap-point-change:none',
 		'swipe-pressed': 'pressed | ',
 		'swipe-moved': 'swiping | ',
 		'swipe-moved/cross-axis': 'pressed | ',
 		'swipe-moved/other-pointer': 'pressed | ',
-		'swipe-released': 'resting | release-pointer emit-snap-point-change',
+		'swipe-released': 'resting | release-pointer emit-snap-point-change:swipe',
 		'swipe-released/other-pointer': 'pressed | ',
 		'swipe-cancelled': 'resting | release-pointer',
 		'swipe-unclaimed': 'resting | release-pointer',
@@ -212,7 +213,7 @@ const table: Record<Row, Record<Column, string>> = {
 		'swipe-close-answered/waiting': 'pressed | ',
 		'open-input-frame-ended/completed': 'pressed | ',
 		'open-input-frame-ended/refused': 'pressed | ',
-		closed: 'resting | release-pointer emit-snap-point-change unlisten-touch-moves',
+		closed: 'resting | release-pointer emit-snap-point-change:escape-key unlisten-touch-moves',
 		opened: 'pressed | listen-touch-moves',
 		hidden: 'pressed | ',
 		'nested-drawer-present': 'pressed | ',
@@ -224,12 +225,12 @@ const table: Record<Row, Record<Column, string>> = {
 		'popup-unmounted': 'swiping | ',
 		'snap-point-input': 'swiping | ',
 		'snap-points-input': 'swiping | ',
-		'snap-point-requested': 'swiping | emit-snap-point-change',
+		'snap-point-requested': 'swiping | emit-snap-point-change:none',
 		'swipe-pressed': 'swiping | ',
 		'swipe-moved': 'swiping | ',
 		'swipe-moved/cross-axis': 'swiping | ',
 		'swipe-moved/other-pointer': 'swiping | ',
-		'swipe-released': 'resting | release-pointer emit-snap-point-change',
+		'swipe-released': 'resting | release-pointer emit-snap-point-change:swipe',
 		'swipe-released/other-pointer': 'swiping | ',
 		'swipe-cancelled': 'resting | release-pointer',
 		'swipe-unclaimed': 'resting | release-pointer',
@@ -242,7 +243,7 @@ const table: Record<Row, Record<Column, string>> = {
 		'swipe-close-answered/waiting': 'swiping | ',
 		'open-input-frame-ended/completed': 'swiping | ',
 		'open-input-frame-ended/refused': 'swiping | ',
-		closed: 'resting | release-pointer emit-snap-point-change unlisten-touch-moves',
+		closed: 'resting | release-pointer emit-snap-point-change:escape-key unlisten-touch-moves',
 		opened: 'swiping | listen-touch-moves',
 		hidden: 'swiping | ',
 		'nested-drawer-present': 'swiping | ',
@@ -267,12 +268,12 @@ const table: Record<Row, Record<Column, string>> = {
 		'swipe-cancelled/other-pointer': 'dismissing | ',
 		'swipe-unclaimed/other-pointer': 'dismissing | ',
 		'swipe-moved-other-button/other-pointer': 'dismissing | ',
-		'swipe-close-answered/closing': 'dismissed | emit-snap-point-change',
-		'swipe-close-answered/refused': 'resting | emit-snap-point-change',
+		'swipe-close-answered/closing': 'dismissed | emit-snap-point-change:swipe',
+		'swipe-close-answered/refused': 'resting | emit-snap-point-change:swipe',
 		'swipe-close-answered/waiting': 'awaiting-close | wait-open-input-frame',
 		'open-input-frame-ended/completed': 'dismissing | ',
 		'open-input-frame-ended/refused': 'dismissing | ',
-		closed: 'dismissed | emit-snap-point-change unlisten-touch-moves',
+		closed: 'dismissed | emit-snap-point-change:escape-key unlisten-touch-moves',
 		opened: 'dismissing | listen-touch-moves',
 		hidden: 'dismissing | ',
 		'nested-drawer-present': 'dismissing | ',
@@ -284,8 +285,8 @@ const table: Record<Row, Record<Column, string>> = {
 		'popup-unmounted': 'awaiting-close | ',
 		'snap-point-input': 'awaiting-close | ',
 		'snap-points-input': 'awaiting-close | ',
-		'snap-point-requested': 'resting | cancel-open-input-frame emit-snap-point-change',
-		'swipe-pressed': 'pressed | cancel-open-input-frame emit-snap-point-change capture-pointer',
+		'snap-point-requested': 'resting | cancel-open-input-frame emit-snap-point-change:none',
+		'swipe-pressed': 'pressed | cancel-open-input-frame emit-snap-point-change:swipe capture-pointer',
 		'swipe-moved': 'awaiting-close | ',
 		'swipe-moved/cross-axis': 'awaiting-close | ',
 		'swipe-moved/other-pointer': 'awaiting-close | ',
@@ -300,11 +301,11 @@ const table: Record<Row, Record<Column, string>> = {
 		'swipe-close-answered/closing': 'awaiting-close | ',
 		'swipe-close-answered/refused': 'awaiting-close | ',
 		'swipe-close-answered/waiting': 'awaiting-close | ',
-		'open-input-frame-ended/completed': 'resting | emit-snap-point-change',
-		'open-input-frame-ended/refused': 'resting | emit-snap-point-change',
-		closed: 'dismissed | cancel-open-input-frame emit-snap-point-change unlisten-touch-moves',
-		opened: 'resting | cancel-open-input-frame emit-snap-point-change listen-touch-moves',
-		hidden: 'resting | cancel-open-input-frame emit-snap-point-change',
+		'open-input-frame-ended/completed': 'resting | emit-snap-point-change:swipe',
+		'open-input-frame-ended/refused': 'resting | emit-snap-point-change:swipe',
+		closed: 'dismissed | cancel-open-input-frame emit-snap-point-change:escape-key unlisten-touch-moves',
+		opened: 'resting | cancel-open-input-frame emit-snap-point-change:swipe listen-touch-moves',
+		hidden: 'resting | cancel-open-input-frame emit-snap-point-change:swipe',
 		'nested-drawer-present': 'awaiting-close | ',
 		'nested-drawer-absent': 'awaiting-close | ',
 		destroyed: 'destroyed | cancel-open-input-frame unlisten-touch-moves',
@@ -314,7 +315,7 @@ const table: Record<Row, Record<Column, string>> = {
 		'popup-unmounted': 'dismissed | ',
 		'snap-point-input': 'dismissed | ',
 		'snap-points-input': 'dismissed | ',
-		'snap-point-requested': 'dismissed | emit-snap-point-change',
+		'snap-point-requested': 'dismissed | emit-snap-point-change:none',
 		'swipe-pressed': 'dismissed | ',
 		'swipe-moved': 'dismissed | ',
 		'swipe-moved/cross-axis': 'dismissed | ',
@@ -371,9 +372,15 @@ const table: Record<Row, Record<Column, string>> = {
 	},
 };
 
+function describeCommand(command: BrnDrawerCommand): string {
+	return command.type === 'emit-snap-point-change'
+		? `${command.type}:${brnDrawerSnapChangeReason(command.change)}`
+		: command.type;
+}
+
 function outcome(row: Row, column: Column): string {
 	const step = nextBrnDrawerState(rows[row](snapping), columns[column], snapping);
-	return `${step.state.kind} | ${step.commands.map((command) => command.type).join(' ')}`;
+	return `${step.state.kind} | ${step.commands.map(describeCommand).join(' ')}`;
 }
 
 describe('BrnDrawer transition table', () => {
