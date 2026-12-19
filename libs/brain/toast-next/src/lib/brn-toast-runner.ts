@@ -16,6 +16,7 @@ export interface BrnToastRunnerHost<Data> {
 	viewportElement(): HTMLElement | null;
 	activeElement(): Element | null;
 	restoreFocus(): boolean;
+	noCandidateLeft(): void;
 	closeObserved(observation: BrnToastCloseObservation, closed: string | null, candidates: readonly string[]): void;
 }
 
@@ -109,7 +110,7 @@ export class BrnToastRunner<Data> {
 
 	private _focusToast(id: string): void {
 		const element = this._host.rootElement(id);
-		if (element === null) this._host.restoreFocus();
+		if (element === null) this._host.noCandidateLeft();
 		else element.focus();
 	}
 
@@ -135,7 +136,7 @@ export class BrnToastRunner<Data> {
 	public focusNext(closed: string | null, candidates: readonly string[]): void {
 		const next =
 			closed === null ? null : candidates.map((id) => this._host.rootElement(id)).find((element) => element !== null);
-		if (next === null || next === undefined) this._host.restoreFocus();
+		if (next === null || next === undefined) this._host.noCandidateLeft();
 		else next.focus();
 	}
 }

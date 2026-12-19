@@ -13,6 +13,26 @@ A trace the sonner inventory marked react-only or not applicable is open here, w
 
 toast-next has no 1.x: the 1.x toast is the sonner port, whose 1.x tests stay in the sonner inventory.
 
+## Differences
+
+Where Base UI and toast-next disagree, Base UI wins. These are the places where toast-next cannot do what
+Base UI does, each with the reason.
+
+1. **An empty part stays in the DOM, hidden** (`toast-165`, `toast-4`, `toast-6`). Base UI renders nothing for a Title or
+   Description without content. Angular cannot remove an element it has already created from inside the
+   part, so `brn-toast-title` and `brn-toast-description` stay in the DOM with `hidden`, no `id`, and do not
+   register with the root: the root gets no `aria-labelledby` / `aria-describedby`, as in Base UI. The
+   elements render the toast's own title and description when nothing is projected, and projected content
+   wins, as in Base UI. The attribute forms (`[brnToastTitle]`, `[brnToastDescription]`) always label the
+   root: their content is the consumer's.
+   The action is the same: `brn-toast-action` renders the toast's `actionProps.children`, which win over
+   projected content as in Base UI, and without either it stays in the DOM with `hidden` where Base UI
+   renders nothing. A component in brain takes an element selector, so `brn-toast-action` is a button the
+   way Base UI's `nativeButton={false}` is one: `role="button"`, a tab stop, Enter and Space activate it, and
+   disabled is `aria-disabled` with `tabindex="-1"`. The native form, `button[brnToastAction]`, forwards the
+   id, disabled and onClick of `actionProps` too, but keeps its consumer's content: it is hidden only when
+   `actionProps.children` is empty.
+
 # Base UI toast tests
 
 ## ToastAction.test.tsx
@@ -22,8 +42,10 @@ toast-next has no 1.x: the 1.x toast is the sonner port, whose 1.x tests stay in
 2. `toast-2` **performs an action when clicked** (browser)
 3. `toast-3` **forwards actionProps to the button** (browser)
 4. `toast-4` **does not render if it has no children** (browser)
+   The button is hidden instead of removed, see difference 1.
 5. `toast-5` **renders content passed through the render prop** (browser)
 6. `toast-6` **does not render a childless render prop when there is no action content** (browser)
+   The button is hidden instead of removed, see difference 1.
 7. `toast-7` **renders the toast action content through a childless render prop** (browser)
 
 ## ToastArrow.test.tsx
@@ -341,6 +363,7 @@ toast-next has no 1.x: the 1.x toast is the sonner port, whose 1.x tests stay in
 2. `toast-163` **renders the toast ${field} by default** (browser)
 3. `toast-164` **adds ${attribute} to the root element** (browser)
 4. `toast-165` **does not render if it has no children** (browser)
+   The part is hidden instead of removed, see difference 1.
 5. `toast-166` **renders a numeric zero child** (browser)
    Candidate for react-only or not applicable, for the owner to decide. The sonner inventory had: not applicable. A React numeric node; ours takes a text or a component.
 
@@ -507,7 +530,9 @@ New in v1.10.0 (Base UI pull 6352, abb553d): a toast pressed with the pointer re
 ### NgpToastManager keyboard access › when the focused toast is dismissed
 
 1. `ngtoast-20` **returns focus to where F6 came from** (browser)
+   The check that the origin is forgotten presses F6 where ng-primitives presses Escape: in Base UI Escape closes the focused toast.
 2. `ngtoast-21` **returns focus even where removing an element fires no focusout** (browser)
+   The check that the origin is forgotten presses F6 where ng-primitives presses Escape: in Base UI Escape closes the focused toast.
 
 ### NgpToastManager keyboard access
 
@@ -652,9 +677,9 @@ New in v1.10.0 (Base UI pull 6352, abb553d): a toast pressed with the pointer re
 3. `ngtoast-89` **should pause and resume timer** (model)
    Ported to the toast timer of the model (`brn-toast-timer-rules.spec.ts`); the sonner inventory had marked it not applicable.
 4. `ngtoast-90` **should stop and reset timer** (model)
-   Candidate for react-only or not applicable, for the owner to decide. The sonner inventory had: not applicable. As `ngtoast-87`.
+   Ported to the toast timer of the model (`brn-toast-timer-rules.spec.ts`): stop is a pause, the reset an update of the timeout; the sonner inventory had marked it not applicable.
 5. `ngtoast-91` **should not start if already running** (model)
-   Candidate for react-only or not applicable, for the owner to decide. The sonner inventory had: not applicable. As `ngtoast-87`.
+   Ported to the toast timer of the model (`brn-toast-timer-rules.spec.ts`): start is the pointer leaving a viewport it was not in; the sonner inventory had marked it not applicable.
 6. `ngtoast-92` **should not pause if not running** (model)
    Candidate for react-only or not applicable, for the owner to decide. The sonner inventory had: not applicable. As `ngtoast-87`.
 7. `ngtoast-93` **should handle multiple pause/resume cycles** (model)
@@ -668,7 +693,7 @@ New in v1.10.0 (Base UI pull 6352, abb553d): a toast pressed with the pointer re
 11. `ngtoast-97` **should remain inert across pause/start cycles when persistent** (model)
     Ported to the toast timer of the model (`brn-toast-timer-rules.spec.ts`); the sonner inventory had marked it not applicable.
 12. `ngtoast-98` **should not call callback after stop when persistent** (model)
-    Candidate for react-only or not applicable, for the owner to decide. The sonner inventory had: not applicable. As `ngtoast-87`.
+    Ported to the toast timer of the model (`brn-toast-timer-rules.spec.ts`); the sonner inventory had marked it not applicable.
 13. `ngtoast-99` **should run the new duration in full after reset** (model)
     Ported to the toast timer of the model (`brn-toast-timer-rules.spec.ts`); the sonner inventory had marked it not applicable.
 14. `ngtoast-100` **should become inert after a reset to persistent, and run again after a reset back** (model)

@@ -24,6 +24,7 @@ export type BrnToastCloseObservation =
 export type BrnToastFocusEvent<Origin> =
 	| { readonly type: 'entered-by-f6'; readonly origin: Origin }
 	| { readonly type: 'focus-restored' }
+	| { readonly type: 'no-candidate-left' }
 	| { readonly type: 'viewport-pressed'; readonly focus: BrnToastPressFocus<Origin> }
 	| {
 			readonly type: 'close-observed';
@@ -37,7 +38,7 @@ export type BrnToastFocusOutsideEvent = never;
 export type BrnToastFocusCommand<Origin> =
 	| { readonly type: 'focus-next'; readonly closed: string | null; readonly candidates: readonly string[] }
 	| { readonly type: 'return-focus'; readonly origin: Origin }
-	| { readonly type: 'restore-f6-origin' };
+	| { readonly type: 'restore-f6-origin'; readonly origin: Origin };
 
 export interface BrnToastFocusStep<Origin> {
 	readonly state: BrnToastFocusState<Origin>;
@@ -64,6 +65,17 @@ function pressed<Origin>(
 	}
 }
 
+function restoreF6Origin<Origin>(state: BrnToastFocusState<Origin>): BrnToastFocusStep<Origin> {
+	switch (state.f6.kind) {
+		case 'visiting': {
+			return { state, commands: [{ type: 'restore-f6-origin', origin: state.f6.origin }] };
+		}
+		case 'none': {
+			return { state, commands: [] };
+		}
+	}
+}
+
 function pointerClose<Origin>(state: BrnToastFocusState<Origin>): BrnToastFocusStep<Origin> {
 	switch (state.pointer.kind) {
 		case 'pressed': {
@@ -73,14 +85,7 @@ function pointerClose<Origin>(state: BrnToastFocusState<Origin>): BrnToastFocusS
 			};
 		}
 		case 'none': {
-			switch (state.f6.kind) {
-				case 'visiting': {
-					return { state, commands: [{ type: 'restore-f6-origin' }] };
-				}
-				case 'none': {
-					return { state, commands: [] };
-				}
-			}
+			return restoreF6Origin(state);
 		}
 	}
 }
@@ -113,6 +118,9 @@ export function brnToastFocusUpdate<Origin>(
 		}
 		case 'focus-restored': {
 			return { state: { ...state, f6: { kind: 'none' } }, commands: [] };
+		}
+		case 'no-candidate-left': {
+			return restoreF6Origin(state);
 		}
 		case 'viewport-pressed': {
 			return { state: { ...state, pointer: pressed(state.pointer, event.focus) }, commands: [] };

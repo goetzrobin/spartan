@@ -93,6 +93,7 @@ export class BrnToastRoot<Data = unknown> {
 	public readonly titleId = computed(() => this._labelId('title'));
 	public readonly descriptionId = computed(() => this._labelId('description'));
 	public readonly type = computed(() => this._entry().content.type);
+	public readonly actionProps = computed(() => this._entry().content.actionProps);
 	public readonly directions = computed<readonly BrnActivationDirection[]>(() => {
 		const directions = this.swipeDirection();
 		return typeof directions === 'string' ? [directions] : directions;
@@ -117,7 +118,11 @@ export class BrnToastRoot<Data = unknown> {
 	}
 
 	private _labelId(part: BrnToastLabelPart): string | null {
-		return brnToastLabelled(this._labels.state(), part) ? `${this.baseId()}-${part}` : null;
+		return brnToastLabelled(this._labels.state(), part, this.labelText(part)) ? `${this.baseId()}-${part}` : null;
+	}
+
+	public labelText(part: BrnToastLabelPart): string | null {
+		return this._entry().content[part];
 	}
 
 	public close(): void {
