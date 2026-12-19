@@ -92,3 +92,18 @@ export function brnDraggedOutside(
 		return !family.some((member) => brnOverlayContains(member, start.path));
 	});
 }
+
+export function brnPressedInside(
+	overlays: readonly BrnOverlayRegistration[],
+	path: readonly Element[],
+): BrnOverlayRegistration[] {
+	const [target] = path;
+	return overlays.filter((overlay) => target !== undefined && overlay.popup?.()?.contains(target) === true);
+}
+
+export function brnReleasedWithin(
+	overlays: readonly BrnOverlayRegistration[],
+	path: readonly Element[],
+): BrnOverlayRegistration[] {
+	return overlays.filter((_overlay, index) => overlays.slice(index).some((member) => brnOverlayContains(member, path)));
+}

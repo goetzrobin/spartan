@@ -686,9 +686,11 @@ Called from DialogRoot.test.tsx since v1.10.0 (#6488 moved these tests out of `u
    New for the dialog in v1.10.0.
 2. `dlg-260` **stays open when a press starts inside and is released outside** (browser; covered)
    New for the dialog in v1.10.0.
-3. `dlg-261` **stays open when a press starts outside and is released inside** (browser; gap)
+3. `dlg-261` **stays open when a press starts outside and is released inside** (browser; covered)
+   brn-dialog-dismiss-release.spec.ts: "stays open when a press starts outside and is released inside".
    New for the dialog in v1.10.0.
-4. `dlg-262` **ignores only the first outside click after a press is dragged out** (browser; gap)
+4. `dlg-262` **ignores only the first outside click after a press is dragged out** (browser; covered)
+   brn-dialog-dismiss-release.spec.ts: "ignores only the first outside click after a press is dragged out".
    New for the dialog in v1.10.0.
 5. `dlg-263` **closes on an outside click after a right-click inside the popup** (browser; covered)
    New for the dialog in v1.10.0.
@@ -701,7 +703,8 @@ Called from DialogRoot.test.tsx since v1.10.0 (#6488 moved these tests out of `u
 
 ### outside press › after a press inside whose default is prevented
 
-1. `dlg-267` **ignores only an outside click right after the press is $name outside** (browser; gap)
+1. `dlg-267` **ignores only an outside click right after the press is $name outside** (browser; covered)
+   brn-dialog-dismiss-release.spec.ts: "ignores only an outside click right after the press is $name outside".
    New for the dialog in v1.10.0.
 2. `dlg-268` **closes on the next outside click when no click follows the release** (browser; covered)
    New for the dialog in v1.10.0.

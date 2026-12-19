@@ -707,9 +707,11 @@ Called from PopoverRoot.test.tsx since v1.10.0 (#6488 moved these tests out of `
    New for the popover in v1.10.0.
 2. `dismiss-conformance-19` **stays open when a press starts inside and is released outside** (browser; covered)
    New for the popover in v1.10.0.
-3. `dismiss-conformance-20` **stays open when a press starts outside and is released inside** (browser; gap)
+3. `dismiss-conformance-20` **stays open when a press starts outside and is released inside** (browser; covered)
+   brn-popover-dismiss-release.spec.ts: "stays open when a press starts outside and is released inside".
    New for the popover in v1.10.0.
-4. `dismiss-conformance-21` **ignores only the first outside click after a press is dragged out** (browser; gap)
+4. `dismiss-conformance-21` **ignores only the first outside click after a press is dragged out** (browser; covered)
+   brn-popover-dismiss-release.spec.ts: "ignores only the first outside click after a press is dragged out".
    New for the popover in v1.10.0.
 5. `dismiss-conformance-22` **closes on an outside click after a right-click inside the popup** (browser; covered)
    New for the popover in v1.10.0.
@@ -722,7 +724,8 @@ Called from PopoverRoot.test.tsx since v1.10.0 (#6488 moved these tests out of `
 
 ### outside press › after a press inside whose default is prevented
 
-1. `dismiss-conformance-26` **ignores only an outside click right after the press is $name outside** (browser; gap)
+1. `dismiss-conformance-26` **ignores only an outside click right after the press is $name outside** (browser; covered)
+   brn-popover-dismiss-release.spec.ts: "ignores only an outside click right after the press is $name outside".
    New for the popover in v1.10.0.
 2. `dismiss-conformance-27` **closes on the next outside click when no click follows the release** (browser; covered)
    New for the popover in v1.10.0.

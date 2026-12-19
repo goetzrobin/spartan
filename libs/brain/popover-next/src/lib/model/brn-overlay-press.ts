@@ -1,29 +1,44 @@
 import { type BrnMs, brnMs } from '@spartan-ng/brain/core/pure';
+import {
+	type BrnOverlayIgnore,
+	brnOverlayIgnoresConsumed,
+	brnOverlayReleaseIgnores,
+} from './brn-overlay-press-ignores';
 
-export type BrnOverlayPointer<Node> =
+export type BrnOverlayPointer<Node, Overlay, Press> =
 	| { readonly kind: 'idle' }
-	| { readonly kind: 'down'; readonly path: readonly Node[] }
-	| { readonly kind: 'released'; readonly path: readonly Node[] }
+	| {
+			readonly kind: 'down';
+			readonly path: readonly Node[];
+			readonly inside: readonly Overlay[];
+			readonly press: Press;
+	  }
+	| { readonly kind: 'released'; readonly path: readonly Node[]; readonly within: readonly Overlay[] }
 	| { readonly kind: 'canceled' };
 
-export interface BrnOverlayPressState<Node, Overlay> {
-	readonly pointer: BrnOverlayPointer<Node>;
+export interface BrnOverlayPressState<Node, Overlay, Press> {
+	readonly pointer: BrnOverlayPointer<Node, Overlay, Press>;
 	readonly seen: readonly Overlay[];
+	readonly ignores: readonly BrnOverlayIgnore<Overlay>[];
 }
 
-export type BrnOverlayPressEvent<Node, Overlay> =
+export type BrnOverlayPressEvent<Node, Overlay, Press> =
 	| {
 			readonly type: 'pointer-down';
 			readonly path: readonly Node[];
 			readonly button: BrnOverlayPressButton;
 			readonly open: readonly Overlay[];
+			readonly inside: readonly Overlay[];
+			readonly press: Press;
 	  }
-	| { readonly type: 'pointer-up' }
-	| { readonly type: 'pointer-cancel' }
-	| { readonly type: 'click' }
+	| { readonly type: 'pointer-up'; readonly within: readonly Overlay[]; readonly prevented: boolean }
+	| { readonly type: 'pointer-cancel'; readonly prevented: boolean }
+	| { readonly type: 'click'; readonly outside: readonly Overlay[] }
 	| { readonly type: 'press-end-elapsed' }
 	| { readonly type: 'overlay-registered'; readonly overlay: Overlay }
 	| { readonly type: 'tree-emptied' };
+
+export type BrnOverlayPressOutsideEvent = never;
 
 export type BrnOverlayPressButton = 'primary' | 'other';
 
@@ -33,14 +48,13 @@ export type BrnOverlayPressCommand =
 	| { readonly type: 'start-timer'; readonly timer: BrnOverlayPressTimer; readonly ms: BrnMs }
 	| { readonly type: 'cancel-timer'; readonly timer: BrnOverlayPressTimer };
 
-export type BrnOverlayPressResult<Node, Overlay> =
-	| { readonly kind: 'none' }
-	| { readonly kind: 'click'; readonly start: readonly Node[] | null; readonly seen: readonly Overlay[] };
+export type BrnOverlayPressResult<Overlay> =
+	{ readonly kind: 'none' } | { readonly kind: 'click'; readonly closes: readonly Overlay[] };
 
-export interface BrnOverlayPressStep<Node, Overlay> {
-	readonly state: BrnOverlayPressState<Node, Overlay>;
+export interface BrnOverlayPressStep<Node, Overlay, Press> {
+	readonly state: BrnOverlayPressState<Node, Overlay, Press>;
 	readonly commands: readonly BrnOverlayPressCommand[];
-	readonly result: BrnOverlayPressResult<Node, Overlay>;
+	readonly result: BrnOverlayPressResult<Overlay>;
 }
 
 const PRESS_END_MS = brnMs(0);
@@ -48,14 +62,14 @@ const CANCEL: BrnOverlayPressCommand = { type: 'cancel-timer', timer: 'press-end
 const START: BrnOverlayPressCommand = { type: 'start-timer', timer: 'press-end', ms: PRESS_END_MS };
 const NONE = { kind: 'none' } as const;
 
-export function brnInitialOverlayPress<Node, Overlay>(): BrnOverlayPressState<Node, Overlay> {
-	return { pointer: { kind: 'idle' }, seen: [] };
+export function brnInitialOverlayPress<Node, Overlay, Press>(): BrnOverlayPressState<Node, Overlay, Press> {
+	return { pointer: { kind: 'idle' }, seen: [], ignores: [] };
 }
 
-function stepOf<Node, Overlay>(
-	state: BrnOverlayPressState<Node, Overlay>,
+function stepOf<Node, Overlay, Press>(
+	state: BrnOverlayPressState<Node, Overlay, Press>,
 	commands: readonly BrnOverlayPressCommand[] = [],
-): BrnOverlayPressStep<Node, Overlay> {
+): BrnOverlayPressStep<Node, Overlay, Press> {
 	return { state, commands, result: NONE };
 }
 
@@ -63,7 +77,9 @@ function union<Overlay>(seen: readonly Overlay[], open: readonly Overlay[]): rea
 	return [...seen, ...open.filter((overlay) => !seen.includes(overlay))];
 }
 
-export function brnOverlayPressPath<Node, Overlay>(state: BrnOverlayPressState<Node, Overlay>): readonly Node[] | null {
+export function brnOverlayPressPath<Node, Overlay, Press>(
+	state: BrnOverlayPressState<Node, Overlay, Press>,
+): readonly Node[] | null {
 	switch (state.pointer.kind) {
 		case 'down':
 		case 'released': {
@@ -76,11 +92,30 @@ export function brnOverlayPressPath<Node, Overlay>(state: BrnOverlayPressState<N
 	}
 }
 
-function released<Node, Overlay>(state: BrnOverlayPressState<Node, Overlay>): BrnOverlayPressStep<Node, Overlay> {
+function pressed<Node, Overlay, Press>(
+	state: BrnOverlayPressState<Node, Overlay, Press>,
+	event: Extract<BrnOverlayPressEvent<Node, Overlay, Press>, { type: 'pointer-down' }>,
+): BrnOverlayPressStep<Node, Overlay, Press> {
+	const ignores = state.ignores.filter((ignore) => event.inside.includes(ignore.overlay));
+	if (event.button === 'other') return stepOf({ ...state, pointer: { kind: 'idle' }, ignores }, [CANCEL]);
+	const pointer = { kind: 'down', path: event.path, inside: event.inside, press: event.press } as const;
+	return stepOf({ pointer, seen: union(state.seen, event.open), ignores }, [CANCEL]);
+}
+
+function released<Node, Overlay, Press>(
+	state: BrnOverlayPressState<Node, Overlay, Press>,
+	event: Extract<BrnOverlayPressEvent<Node, Overlay, Press>, { type: 'pointer-up' }>,
+): BrnOverlayPressStep<Node, Overlay, Press> {
+	const within = event.within;
 	switch (state.pointer.kind) {
-		case 'down':
+		case 'down': {
+			const ignores = brnOverlayReleaseIgnores(state.ignores, state.pointer.inside, event);
+			const pointer = { kind: 'released', path: state.pointer.path, within } as const;
+			return stepOf({ ...state, pointer, ignores }, [CANCEL, START]);
+		}
 		case 'released': {
-			return stepOf({ ...state, pointer: { kind: 'released', path: state.pointer.path } }, [CANCEL, START]);
+			const pointer = { ...state.pointer, within: union(state.pointer.within, within) };
+			return stepOf({ ...state, pointer }, [CANCEL, START]);
 		}
 		case 'idle':
 		case 'canceled': {
@@ -89,46 +124,68 @@ function released<Node, Overlay>(state: BrnOverlayPressState<Node, Overlay>): Br
 	}
 }
 
-function ended<Node, Overlay>(state: BrnOverlayPressState<Node, Overlay>): BrnOverlayPressStep<Node, Overlay> {
+function canceled<Node, Overlay, Press>(
+	state: BrnOverlayPressState<Node, Overlay, Press>,
+	prevented: boolean,
+): BrnOverlayPressStep<Node, Overlay, Press> {
+	const inside = state.pointer.kind === 'down' && prevented ? state.pointer.inside : [];
+	const ignores = brnOverlayReleaseIgnores(state.ignores, inside, { within: [], prevented });
+	return stepOf({ pointer: { kind: 'canceled' }, seen: [], ignores }, [CANCEL, START]);
+}
+
+function clicked<Node, Overlay, Press>(
+	state: BrnOverlayPressState<Node, Overlay, Press>,
+	outside: readonly Overlay[],
+): BrnOverlayPressStep<Node, Overlay, Press> {
+	const within = state.pointer.kind === 'released' ? state.pointer.within : [];
+	const reached = outside.filter((overlay) => !within.includes(overlay));
+	const consumed = brnOverlayIgnoresConsumed(state.ignores, reached);
+	return {
+		state: { ...state, pointer: { kind: 'idle' }, ignores: consumed.ignores },
+		commands: [],
+		result: { kind: 'click', closes: consumed.closes },
+	};
+}
+
+function ended<Node, Overlay, Press>(
+	state: BrnOverlayPressState<Node, Overlay, Press>,
+): BrnOverlayPressStep<Node, Overlay, Press> {
+	const ignores = state.ignores.filter((ignore) => ignore.until === 'click');
 	switch (state.pointer.kind) {
 		case 'released':
 		case 'canceled': {
-			return stepOf({ ...state, pointer: { kind: 'idle' } });
+			return stepOf({ ...state, pointer: { kind: 'idle' }, ignores });
 		}
 		case 'idle':
 		case 'down': {
-			return stepOf(state);
+			return stepOf({ ...state, ignores });
 		}
 	}
 }
 
-export function nextBrnOverlayPress<Node, Overlay>(
-	state: BrnOverlayPressState<Node, Overlay>,
-	event: BrnOverlayPressEvent<Node, Overlay>,
-): BrnOverlayPressStep<Node, Overlay> {
+export function nextBrnOverlayPress<Node, Overlay, Press>(
+	state: BrnOverlayPressState<Node, Overlay, Press>,
+	event: BrnOverlayPressEvent<Node, Overlay, Press>,
+): BrnOverlayPressStep<Node, Overlay, Press> {
 	switch (event.type) {
 		case 'pointer-down': {
-			if (event.button === 'other') return stepOf({ ...state, pointer: { kind: 'idle' } }, [CANCEL]);
-			return stepOf({ pointer: { kind: 'down', path: event.path }, seen: union(state.seen, event.open) }, [CANCEL]);
+			return pressed(state, event);
 		}
 		case 'pointer-up': {
-			return released(state);
+			return released(state, event);
 		}
 		case 'pointer-cancel': {
-			return stepOf({ pointer: { kind: 'canceled' }, seen: [] }, [CANCEL, START]);
+			return canceled(state, event.prevented);
 		}
 		case 'click': {
-			return {
-				state: { ...state, pointer: { kind: 'idle' } },
-				commands: [CANCEL],
-				result: { kind: 'click', start: brnOverlayPressPath(state), seen: state.seen },
-			};
+			return clicked(state, event.outside);
 		}
 		case 'press-end-elapsed': {
 			return ended(state);
 		}
 		case 'overlay-registered': {
-			return stepOf({ ...state, seen: state.seen.filter((overlay) => overlay !== event.overlay) });
+			const seen = state.seen.filter((overlay) => overlay !== event.overlay);
+			return stepOf({ ...state, seen, ignores: state.ignores.filter((ignore) => ignore.overlay !== event.overlay) });
 		}
 		case 'tree-emptied': {
 			return stepOf(brnInitialOverlayPress(), [CANCEL]);
@@ -136,4 +193,8 @@ export function nextBrnOverlayPress<Node, Overlay>(
 	}
 }
 
-export type BrnOverlayPressOutsideEvent = never;
+export function brnOverlayPressCause<Node, Overlay, Press>(
+	state: BrnOverlayPressState<Node, Overlay, Press>,
+): Press | null {
+	return state.pointer.kind === 'down' ? state.pointer.press : null;
+}

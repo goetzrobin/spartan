@@ -3,20 +3,15 @@ import { type BrnTimeCommand, BrnTimeExecutor, brnProgram } from '@spartan-ng/br
 import {
 	type BrnOverlayPressCommand,
 	type BrnOverlayPressEvent,
-	type BrnOverlayPressResult,
 	type BrnOverlayPressTimer,
 	brnInitialOverlayPress,
+	brnOverlayPressCause,
 	brnOverlayPressPath,
 	nextBrnOverlayPress,
 } from '../model/brn-overlay-press';
 import type { BrnOverlayRegistration } from './brn-overlay-registration';
 
-export type BrnOverlayPressClick = Extract<
-	BrnOverlayPressResult<Element, BrnOverlayRegistration>,
-	{ readonly kind: 'click' }
->;
-
-const NO_CLICK: BrnOverlayPressClick = { kind: 'click', start: null, seen: [] };
+export type BrnOverlayPressSent = BrnOverlayPressEvent<Element, BrnOverlayRegistration, Event>;
 
 export class BrnOverlayPressRunner {
 	private readonly _time = new BrnTimeExecutor<BrnTimeCommand<BrnOverlayPressTimer>>({
@@ -27,24 +22,32 @@ export class BrnOverlayPressRunner {
 		},
 	});
 	private readonly _program = brnProgram({
-		initial: brnInitialOverlayPress<Element, BrnOverlayRegistration>(),
-		update: nextBrnOverlayPress<Element, BrnOverlayRegistration>,
+		initial: brnInitialOverlayPress<Element, BrnOverlayRegistration, Event>(),
+		update: nextBrnOverlayPress<Element, BrnOverlayRegistration, Event>,
 		run: (command: BrnOverlayPressCommand) => {
 			this._run(command);
 		},
 	});
 
-	public send(event: BrnOverlayPressEvent<Element, BrnOverlayRegistration>): void {
+	public send(event: BrnOverlayPressSent): void {
 		this._program.send(event);
 	}
 
-	public click(): BrnOverlayPressClick {
-		const outcome = this._program.send({ type: 'click' });
-		return outcome.kind === 'stepped' && outcome.result.kind === 'click' ? outcome.result : NO_CLICK;
+	public click(outside: readonly BrnOverlayRegistration[]): readonly BrnOverlayRegistration[] {
+		const outcome = this._program.send({ type: 'click', outside });
+		return outcome.kind === 'stepped' && outcome.result.kind === 'click' ? outcome.result.closes : [];
 	}
 
 	public path(): readonly Element[] | null {
 		return brnOverlayPressPath(this._program.state());
+	}
+
+	public seen(): readonly BrnOverlayRegistration[] {
+		return this._program.state().seen;
+	}
+
+	public prevented(): boolean {
+		return brnOverlayPressCause(this._program.state())?.defaultPrevented === true;
 	}
 
 	private _run(command: BrnOverlayPressCommand): void {
