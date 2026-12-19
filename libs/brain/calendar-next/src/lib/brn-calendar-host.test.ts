@@ -37,6 +37,7 @@ const NARROW = new Intl.DateTimeFormat('en-US', { weekday: 'narrow' });
 			[preserveTime]="preserveTime()"
 			[minSelected]="minSelected()"
 			[maxSelected]="maxSelected()"
+			[excludeDisabled]="excludeDisabled()"
 			[dir]="dir()"
 			(valueChange)="changed($event)"
 			(valueChangeDetails)="details.push($event)"
@@ -93,6 +94,7 @@ export class BrnTestCalendar {
 	public readonly preserveTime = signal<boolean | undefined>(undefined);
 	public readonly minSelected = signal<number | undefined>(undefined);
 	public readonly maxSelected = signal<number | undefined>(undefined);
+	public readonly excludeDisabled = signal<boolean | undefined>(undefined);
 	public readonly dir = signal<BrnTextDirection | undefined>(undefined);
 	public readonly header = signal(true);
 	public readonly roundTrip = signal(true);

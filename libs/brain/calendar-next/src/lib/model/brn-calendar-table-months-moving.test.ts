@@ -51,6 +51,25 @@ export const BRN_CALENDAR_TABLE_MONTHS_MOVING: Record<CalendarColumn, string> = 
 	'day-pressed/range-same': 'months-moving 2026-05-15 in 2026-05-01 at 2026-06-01 from 2026-05-01 | ignored | []',
 	'day-pressed/range-restart': 'months-moving 2026-05-15 in 2026-05-01 at 2026-06-01 from 2026-05-01 | ignored | []',
 	'day-pressed/range-lone-end': 'months-moving 2026-05-15 in 2026-05-01 at 2026-06-01 from 2026-05-01 | ignored | []',
+	'day-pressed/range-one-day': 'months-moving 2026-05-15 in 2026-05-01 at 2026-06-01 from 2026-05-01 | ignored | []',
+	'day-pressed/range-one-day-required':
+		'months-moving 2026-05-15 in 2026-05-01 at 2026-06-01 from 2026-05-01 | ignored | []',
+	'day-pressed/range-same-with-min':
+		'months-moving 2026-05-15 in 2026-05-01 at 2026-06-01 from 2026-05-01 | ignored | []',
+	'day-pressed/range-same-with-min-required':
+		'months-moving 2026-05-15 in 2026-05-01 at 2026-06-01 from 2026-05-01 | ignored | []',
+	'day-pressed/range-at-max': 'months-moving 2026-05-15 in 2026-05-01 at 2026-06-01 from 2026-05-01 | ignored | []',
+	'day-pressed/range-over-max': 'months-moving 2026-05-15 in 2026-05-01 at 2026-06-01 from 2026-05-01 | ignored | []',
+	'day-pressed/range-at-min': 'months-moving 2026-05-15 in 2026-05-01 at 2026-06-01 from 2026-05-01 | ignored | []',
+	'day-pressed/range-under-min': 'months-moving 2026-05-15 in 2026-05-01 at 2026-06-01 from 2026-05-01 | ignored | []',
+	'day-pressed/range-before-under-min':
+		'months-moving 2026-05-15 in 2026-05-01 at 2026-06-01 from 2026-05-01 | ignored | []',
+	'day-pressed/range-across-disabled':
+		'months-moving 2026-05-15 in 2026-05-01 at 2026-06-01 from 2026-05-01 | ignored | []',
+	'day-pressed/range-excluding-disabled':
+		'months-moving 2026-05-15 in 2026-05-01 at 2026-06-01 from 2026-05-01 | ignored | []',
+	'day-pressed/range-excluding-none-disabled':
+		'months-moving 2026-05-15 in 2026-05-01 at 2026-06-01 from 2026-05-01 | ignored | []',
 	'previous-month-pressed': 'months 2026-05-15 in 2026-05-01 at 2025-06-01 | accepted | []',
 	'previous-month-pressed/blocked':
 		'months-moving 2026-05-15 in 2026-05-01 at 2026-06-01 from 2026-05-01 | ignored | []',

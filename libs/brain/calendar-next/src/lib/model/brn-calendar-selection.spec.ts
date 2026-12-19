@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import { brnCalendarRangeOf } from './brn-calendar-range';
 import {
 	brnCalendarDaySelection,
-	brnCalendarRangeOf,
 	brnCalendarSelect,
 	type BrnCalendarSelection,
 	brnCalendarSelectionAnchor,
@@ -11,13 +11,16 @@ import {
 	brnCalendarValueFilled,
 	brnCalendarValuesEqual,
 } from './brn-calendar-selection';
-import { BRN_CALENDAR_UTC_DATES as dates, day, iso } from './brn-calendar-table-fixture.test';
+import { calendarContext, BRN_CALENDAR_UTC_DATES as dates, day, iso } from './brn-calendar-table-fixture.test';
+
+const limits = calendarContext();
 
 const rules = (overrides: Partial<BrnCalendarSelectionRules> = {}): BrnCalendarSelectionRules => ({
 	mode: 'single',
 	required: false,
 	min: 0,
 	max: null,
+	excludeDisabled: false,
 	...overrides,
 });
 
@@ -87,7 +90,7 @@ describe('calendar selection', () => {
 				rangeMiddle: false,
 			});
 			expect(brnCalendarDaySelection(dates, lone, day('2026-05-17')).rangeMiddle).toBe(false);
-			const next = brnCalendarSelect(dates, lone, day('2026-05-10'));
+			const next = brnCalendarSelect(limits, lone, day('2026-05-10'));
 			expect(next === null ? null : brnCalendarSelectionValue(next)).toEqual({ start: day('2026-05-10'), end: null });
 		});
 	});
@@ -95,7 +98,7 @@ describe('calendar selection', () => {
 	describe('range', () => {
 		const pressed = (start: string | null, end: string | null, date: string) => {
 			const next = brnCalendarSelect(
-				dates,
+				limits,
 				ranged(start === null ? null : day(start), end === null ? null : day(end)),
 				day(date),
 			);
@@ -134,7 +137,7 @@ describe('calendar selection', () => {
 		const selection = (value: string[], min = 0, max: number | null = null) =>
 			({ mode: 'multiple', value: value.map(day), min, max }) as const;
 		const pressed = (value: string[], date: string, min = 0, max: number | null = null) => {
-			const next = brnCalendarSelect(dates, selection(value, min, max), day(date));
+			const next = brnCalendarSelect(limits, selection(value, min, max), day(date));
 			if (next === null) return null;
 			if (next.mode !== 'multiple') throw new Error('a multiple press keeps the multiple mode');
 			return next.value.map(iso);
@@ -164,9 +167,9 @@ describe('calendar selection', () => {
 	describe('single', () => {
 		it('clears a selected day unless a selection is required', () => {
 			const picked = { mode: 'single', value: day('2026-05-20'), required: false } as const;
-			expect(brnCalendarSelect(dates, picked, day('2026-05-20'))?.value).toBeNull();
-			expect(brnCalendarSelect(dates, { ...picked, required: true }, day('2026-05-20'))).toBeNull();
-			expect(brnCalendarSelect(dates, { ...picked, required: true }, day('2026-05-21'))?.value).toEqual(
+			expect(brnCalendarSelect(limits, picked, day('2026-05-20'))?.value).toBeNull();
+			expect(brnCalendarSelect(limits, { ...picked, required: true }, day('2026-05-20'))).toBeNull();
+			expect(brnCalendarSelect(limits, { ...picked, required: true }, day('2026-05-21'))?.value).toEqual(
 				day('2026-05-21'),
 			);
 		});

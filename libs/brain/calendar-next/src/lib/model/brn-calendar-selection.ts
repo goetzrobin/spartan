@@ -1,24 +1,22 @@
+import type { BrnCalendarLimits } from './brn-calendar-availability';
+import { type BrnCalendarDates, brnCalendarIsoDay, brnCalendarSameDay } from './brn-calendar-dates';
 import {
-	type BrnCalendarDates,
-	brnCalendarCompareDays,
-	brnCalendarIsoDay,
-	brnCalendarSameDay,
-} from './brn-calendar-dates';
-
-export interface BrnCalendarRange<D> {
-	readonly start: D | null;
-	readonly end: D | null;
-}
-
-export type BrnCalendarRangeSelection<D> =
-	| { readonly kind: 'empty' }
-	| { readonly kind: 'started'; readonly start: D }
-	| { readonly kind: 'complete'; readonly start: D; readonly end: D };
+	BRN_CALENDAR_NO_RANGE,
+	type BrnCalendarRange,
+	brnCalendarRangeAfterPress,
+	brnCalendarRangeAnchor,
+	type BrnCalendarRangeMarks,
+	brnCalendarRangeMarks,
+	brnCalendarRangeOf,
+	type BrnCalendarRangeRules,
+	type BrnCalendarRangeSelection,
+	brnCalendarRangeSelectionOf,
+} from './brn-calendar-range';
 
 export type BrnCalendarSelection<D> =
 	| { readonly mode: 'single'; readonly value: D | null; readonly required: boolean }
 	| { readonly mode: 'multiple'; readonly value: readonly D[]; readonly min: number; readonly max: number | null }
-	| { readonly mode: 'range'; readonly value: BrnCalendarRangeSelection<D> };
+	| ({ readonly mode: 'range'; readonly value: BrnCalendarRangeSelection<D> } & BrnCalendarRangeRules);
 
 export type BrnCalendarMode = BrnCalendarSelection<unknown>['mode'];
 
@@ -29,94 +27,13 @@ export interface BrnCalendarSelectionRules {
 	readonly required: boolean;
 	readonly min: number;
 	readonly max: number | null;
+	readonly excludeDisabled: boolean;
 }
 
-export interface BrnCalendarDaySelection {
-	readonly selected: boolean;
-	readonly rangeStart: boolean;
-	readonly rangeEnd: boolean;
-	readonly rangeMiddle: boolean;
-}
+export type BrnCalendarDaySelection = BrnCalendarRangeMarks;
 
 const UNSELECTED: BrnCalendarDaySelection = { selected: false, rangeStart: false, rangeEnd: false, rangeMiddle: false };
 const SELECTED: BrnCalendarDaySelection = { ...UNSELECTED, selected: true };
-
-export const BRN_CALENDAR_EMPTY_RANGE: BrnCalendarRange<never> = { start: null, end: null };
-
-const NO_RANGE: BrnCalendarRangeSelection<never> = { kind: 'empty' };
-
-export function brnCalendarRangeSelectionOf<D>(range: BrnCalendarRange<D>): BrnCalendarRangeSelection<D> {
-	const { start, end } = range;
-	if (start === null) return end === null ? NO_RANGE : { kind: 'complete', start: end, end };
-	return end === null ? { kind: 'started', start } : { kind: 'complete', start, end };
-}
-
-export function brnCalendarRangeOf<D>(range: BrnCalendarRangeSelection<D>): BrnCalendarRange<D> {
-	switch (range.kind) {
-		case 'empty': {
-			return BRN_CALENDAR_EMPTY_RANGE;
-		}
-		case 'started': {
-			return { start: range.start, end: null };
-		}
-		case 'complete': {
-			return { start: range.start, end: range.end };
-		}
-	}
-}
-
-function rangeAfterPress<D>(
-	dates: BrnCalendarDates<D>,
-	range: BrnCalendarRangeSelection<D>,
-	date: D,
-): BrnCalendarRangeSelection<D> {
-	switch (range.kind) {
-		case 'empty':
-		case 'complete': {
-			return { kind: 'started', start: date };
-		}
-		case 'started': {
-			return brnCalendarCompareDays(dates, date, range.start) < 0
-				? { kind: 'complete', start: date, end: range.start }
-				: { kind: 'complete', start: range.start, end: date };
-		}
-	}
-}
-
-function rangeAnchor<D>(range: BrnCalendarRangeSelection<D>): D | null {
-	switch (range.kind) {
-		case 'empty': {
-			return null;
-		}
-		case 'started':
-		case 'complete': {
-			return range.start;
-		}
-	}
-}
-
-function rangeMarks<D>(
-	dates: BrnCalendarDates<D>,
-	range: BrnCalendarRangeSelection<D>,
-	date: D,
-): BrnCalendarDaySelection {
-	switch (range.kind) {
-		case 'empty': {
-			return UNSELECTED;
-		}
-		case 'started': {
-			const rangeStart = brnCalendarSameDay(dates, range.start, date);
-			return { ...UNSELECTED, selected: rangeStart, rangeStart };
-		}
-		case 'complete': {
-			const rangeStart = brnCalendarSameDay(dates, range.start, date);
-			const rangeEnd = brnCalendarSameDay(dates, range.end, date);
-			const rangeMiddle =
-				brnCalendarCompareDays(dates, date, range.start) > 0 && brnCalendarCompareDays(dates, date, range.end) < 0;
-			return { selected: rangeStart || rangeEnd, rangeStart, rangeEnd, rangeMiddle };
-		}
-	}
-}
 
 export function brnCalendarSelectionValue<D>(selection: BrnCalendarSelection<D>): BrnCalendarValue<D> {
 	switch (selection.mode) {
@@ -131,10 +48,11 @@ export function brnCalendarSelectionValue<D>(selection: BrnCalendarSelection<D>)
 }
 
 export function brnCalendarSelect<D>(
-	dates: BrnCalendarDates<D>,
+	limits: BrnCalendarLimits<D>,
 	selection: BrnCalendarSelection<D>,
 	date: D,
 ): BrnCalendarSelection<D> | null {
+	const { dates } = limits;
 	switch (selection.mode) {
 		case 'single': {
 			const same = selection.value !== null && brnCalendarSameDay(dates, selection.value, date);
@@ -150,7 +68,8 @@ export function brnCalendarSelect<D>(
 			return { ...selection, value: [...selection.value, date] };
 		}
 		case 'range': {
-			return { ...selection, value: rangeAfterPress(dates, selection.value, date) };
+			const value = brnCalendarRangeAfterPress(limits, selection, selection.value, date);
+			return value === null ? null : { ...selection, value };
 		}
 	}
 }
@@ -164,7 +83,7 @@ export function brnCalendarSelectionAnchor<D>(selection: BrnCalendarSelection<D>
 			return selection.value[0] ?? null;
 		}
 		case 'range': {
-			return rangeAnchor(selection.value);
+			return brnCalendarRangeAnchor(selection.value);
 		}
 	}
 }
@@ -182,7 +101,7 @@ export function brnCalendarDaySelection<D>(
 			return selection.value.some((entry) => brnCalendarSameDay(dates, entry, date)) ? SELECTED : UNSELECTED;
 		}
 		case 'range': {
-			return rangeMarks(dates, selection.value, date);
+			return brnCalendarRangeMarks({ dates }, selection.value, date);
 		}
 	}
 }
@@ -225,7 +144,14 @@ export function brnCalendarSelectionOf<D>(
 			return { mode: 'multiple', value: isList(value) ? value : [], min: rules.min, max: rules.max };
 		}
 		case 'range': {
-			return { mode: 'range', value: isRange(value) ? brnCalendarRangeSelectionOf(value) : NO_RANGE };
+			return {
+				mode: 'range',
+				value: isRange(value) ? brnCalendarRangeSelectionOf(value) : BRN_CALENDAR_NO_RANGE,
+				required: rules.required,
+				min: rules.min,
+				max: rules.max,
+				excludeDisabled: rules.excludeDisabled,
+			};
 		}
 	}
 }

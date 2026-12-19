@@ -22,7 +22,7 @@ function marks(
 }
 
 const selection = (mode: BrnCalendarMode, value: BrnCalendarValue<Date>): BrnCalendarSelection<Date> =>
-	brnCalendarSelectionOf({ mode, required: false, min: 0, max: null }, value);
+	brnCalendarSelectionOf({ mode, required: false, min: 0, max: null, excludeDisabled: false }, value);
 
 describe('calendar day marks', () => {
 	describe('focused', () => {

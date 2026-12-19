@@ -43,6 +43,7 @@ const TWO_LETTERS = 2;
 				'preserveTime',
 				'minSelected',
 				'maxSelected',
+				'excludeDisabled',
 				'dir',
 			],
 			outputs: ['focusedDateChange', 'monthChange'],

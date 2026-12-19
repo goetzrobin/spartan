@@ -135,7 +135,10 @@ describe('days of a range (react-day-picker rangeIncludesDate)', () => {
 	const date = new Date(2026, 4, 15);
 	const tomorrow = new Date(2026, 4, 16);
 	const includes = (start: Date | null, end: Date | null, day: Date): boolean => {
-		const selection = brnCalendarSelectionOf({ mode: 'range', required: false, min: 0, max: null }, { start, end });
+		const selection = brnCalendarSelectionOf(
+			{ mode: 'range', required: false, min: 0, max: null, excludeDisabled: false },
+			{ start, end },
+		);
 		const marks = brnCalendarDaySelection(adapter, selection, day);
 		return marks.selected || marks.rangeMiddle;
 	};

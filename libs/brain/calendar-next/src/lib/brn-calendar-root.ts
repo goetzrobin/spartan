@@ -131,6 +131,7 @@ export class BrnCalendarRoot<D> implements BrnCalendarRef<D> {
 	});
 	public readonly minSelected = input<number | undefined, unknown>(undefined, { transform: brnCalendarOptionalNumber });
 	public readonly maxSelected = input<number | undefined, unknown>(undefined, { transform: brnCalendarOptionalNumber });
+	public readonly excludeDisabled = input<boolean | undefined, unknown>(undefined, { transform: brnOptionalBoolean });
 	public readonly dir = input<BrnTextDirection | undefined, BrnUnset<BrnTextDirection>>(undefined, {
 		transform: brnOptional,
 	});
@@ -195,6 +196,7 @@ export class BrnCalendarRoot<D> implements BrnCalendarRef<D> {
 				required: this._control.required(),
 				min: this.minSelected() ?? 0,
 				max: this.maxSelected() ?? null,
+				excludeDisabled: this.excludeDisabled() ?? false,
 			},
 			this.value(),
 		),

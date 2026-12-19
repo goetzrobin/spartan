@@ -1205,13 +1205,13 @@ Onto components: BrnCalendarRange.selectDate, which behaves like upstream resetO
 214. `rdp-214` **initialize with initiallySelected date range** (browser; covered)
      brn-calendar-selection.react-day-picker.spec.ts: "initialize with initiallySelected date range". defaultValue marks the start, the middle and the end and emits nothing.
 215. `rdp-215` **update the selected range on select** (browser; missing feature)
-     calendar-next: a press on a complete range always restarts it with only a start (rangeAfterPress, upstream resetOnSelect); there is no extend-or-shrink flow.
-216. `rdp-216` **reset range if new range exceeds max days** (browser; missing feature)
-     calendar-next: no minimum or maximum range length in days; minSelected and maxSelected apply to the multiple mode only.
-217. `rdp-217` **reset range if new range is less than min days** (browser; missing feature)
-     calendar-next: no minimum or maximum range length in days; minSelected and maxSelected apply to the multiple mode only.
-218. `rdp-218` **exclude disabled dates when selecting range** (browser; missing feature)
-     calendar-next: no excludeDisabled for ranges: completing a range ignores disabled days inside the span.
+     calendar-next: a press on a complete range always restarts it with only a start (upstream resetOnSelect); there is no extend-or-shrink flow. Conflict: ngdp-83 and ngdp-92 assert the restart, so the upstream default is not built. Open: owner decision on a resetOnSelect input.
+216. `rdp-216` **reset range if new range exceeds max days** (browser; covered)
+     brn-calendar-selection.react-day-picker.spec.ts: "reset range if new range exceeds max days". maxSelected is the longest range in days. Difference: the upstream test ends on a one-day range, because its two presses both read the empty range; here a first press sets only the start (ngdp-79), so the press that would exceed the maximum leaves an open range at the pressed day.
+217. `rdp-217` **reset range if new range is less than min days** (browser; covered)
+     brn-calendar-selection.react-day-picker.spec.ts: "reset range if new range is less than min days". minSelected is the shortest range in days.
+218. `rdp-218` **exclude disabled dates when selecting range** (browser; covered)
+     brn-calendar-selection.react-day-picker.spec.ts: "exclude disabled dates when selecting range". excludeDisabled on the root. Difference: the upstream test ends on a one-day range, because its two presses both read the empty range; here the press that would span a disabled day leaves an open range at the pressed day.
 
 ### useRange › resetOnSelect
 
@@ -1219,8 +1219,8 @@ Onto components: BrnCalendarRange.selectDate, which behaves like upstream resetO
      brn-calendar-selection.react-day-picker.spec.ts: "sets only from when selected is undefined".
 220. `rdp-220` **reset range when full range is selected** (browser; covered)
      brn-calendar-selection.react-day-picker.spec.ts: "reset range when full range is selected".
-221. `rdp-221` **clears a single-day range when required is false** (browser; missing feature)
-     calendar-next: a press on a one-day range restarts it as an open range whatever required is; it never clears the range to no value.
+221. `rdp-221` **clears a single-day range when required is false** (browser; covered)
+     brn-calendar-selection.react-day-picker.spec.ts: "clears a single-day range when required is false".
 222. `rdp-222` **resets to an open range when required is true** (browser; covered)
      brn-calendar-selection.react-day-picker.spec.ts: "resets to an open range when required is true".
 
@@ -1229,7 +1229,7 @@ Onto components: BrnCalendarRange.selectDate, which behaves like upstream resetO
 223. `rdp-223` **uses the selected value from props when onSelect is provided** (unit; react-only)
      Controlled selected + onSelect vs internal state of a React hook.
 224. `rdp-224` **uses the internally selected value when onSelect is not provided** (browser; missing feature)
-     calendar-next: a press on a complete range always restarts it with only a start (rangeAfterPress, upstream resetOnSelect); there is no extend-or-shrink flow.
+     calendar-next: a press on a complete range always restarts it with only a start (upstream resetOnSelect); there is no extend-or-shrink flow. Conflict: ngdp-83 and ngdp-92 assert the restart, so the upstream default is not built. Open: owner decision on a resetOnSelect input.
 
 ## packages/react-day-picker/src/selection/useSingle.test.tsx
 
@@ -1445,18 +1445,18 @@ Onto components: BrnCalendarRange.selectDate (in a directive, not a pure util); 
      No required option on BrnCalendarRange: a click never clears the range to undefined and a first click never makes a one-day range.
 300. `rdp-300` **add a date to an incomplete range with same start date and min = 0** (browser; covered)
      brn-calendar-range.react-day-picker.spec.ts: "add a date to an incomplete range with same start date and min = 0".
-301. `rdp-301` **add a date to an incomplete range with same start date and min > 0** (browser; missing feature)
-     No min/max range length (in days) on BrnCalendarRange.
-302. `rdp-302` **add a date to an incomplete range with same start date and min > 0 and required** (browser; missing feature)
-     No min/max range length (in days) on BrnCalendarRange.
+301. `rdp-301` **add a date to an incomplete range with same start date and min > 0** (browser; covered)
+     brn-calendar-range.react-day-picker.spec.ts: "add a date to an incomplete range with same start date and min > 0". minSelected 1.
+302. `rdp-302` **add a date to an incomplete range with same start date and min > 0 and required** (browser; covered)
+     brn-calendar-range.react-day-picker.spec.ts: "add a date to an incomplete range with same start date and min > 0 and required". The open range stays and no change is emitted.
 303. `rdp-303` **add a date to an incomplete range with earlier date** (browser; covered)
      brn-calendar-range.react-day-picker.spec.ts: "add a date to an incomplete range with earlier date".
 304. `rdp-304` **add a date to an incomplete range with later date** (browser; covered)
      brn-calendar-range.react-day-picker.spec.ts: "add a date to an incomplete range with later date".
 305. `rdp-305` **preserves Date endpoint instances when completing a range** (browser; gap)
      The start keeps its Date instance (brn-calendar-range.react-day-picker.spec.ts: "keeps the Date instance of the start when a later day completes the range"), but the end is the start of the pressed day from the date adapter, not the instance of the pressed cell, so the upstream assertion on `to` does not hold. No tag.
-306. `rdp-306` **add a date to a complete range with same start and end date** (browser; missing feature)
-     No required option on BrnCalendarRange: a click never clears the range to undefined and a first click never makes a one-day range.
+306. `rdp-306` **add a date to a complete range with same start and end date** (browser; covered)
+     brn-calendar-range.react-day-picker.spec.ts: "add a date to a complete range with same start and end date".
 307. `rdp-307` **add a date to a complete range with same start date** (browser; missing feature)
      BrnCalendarRange.selectDate has no extend-or-shrink flow: a click on a complete range always restarts it with only a start (upstream resetOnSelect behaviour).
 308. `rdp-308` **add a date to a complete range with same end date** (browser; missing feature)
@@ -1468,15 +1468,15 @@ Onto components: BrnCalendarRange.selectDate (in a directive, not a pure util); 
 311. `rdp-311` **add a later date to a complete range** (browser; missing feature)
      BrnCalendarRange.selectDate has no extend-or-shrink flow: a click on a complete range always restarts it with only a start (upstream resetOnSelect behaviour).
 312. `rdp-312` **add a date with min > 0** (browser; covered)
-     brn-calendar-range.react-day-picker.spec.ts: "add a date with min > 0". Difference: the range mode has no minimum length, so the test sets none; a first press always sets only the start, which is the upstream outcome for min > 0.
+     brn-calendar-range.react-day-picker.spec.ts: "add a date with min > 0". minSelected 1.
 313. `rdp-313` **add a date with max > 0** (browser; missing feature)
      No required option on BrnCalendarRange: a click never clears the range to undefined and a first click never makes a one-day range.
 314. `rdp-314` **add a date with required set to true** (browser; missing feature)
      No required option on BrnCalendarRange: a click never clears the range to undefined and a first click never makes a one-day range.
-315. `rdp-315` **when exceeding max, set the start of the range** (browser; missing feature)
-     No min/max range length (in days) on BrnCalendarRange.
-316. `rdp-316` **when below min, set the start of the range** (browser; missing feature)
-     No min/max range length (in days) on BrnCalendarRange.
+315. `rdp-315` **when exceeding max, set the start of the range** (browser; covered)
+     brn-calendar-range.react-day-picker.spec.ts: "when exceeding max, set the start of the range". maxSelected 2; a press on a complete range restarts it at the pressed day with or without a maximum.
+316. `rdp-316` **when below min, set the start of the range** (browser; covered)
+     brn-calendar-range.react-day-picker.spec.ts: "when below min, set the start of the range". minSelected 5; a press on a complete range restarts it at the pressed day with or without a minimum.
 
 ## packages/react-day-picker/src/utils/convertMatchersToTimeZone.test.ts
 
