@@ -1,4 +1,4 @@
-import { brnIsPrimaryButton } from './pointer-button';
+import { brnIsPrimaryButton, brnPrimaryButtonHeld } from './pointer-button';
 
 describe('brnIsPrimaryButton', () => {
 	it('accepts the main button only', () => {
@@ -6,5 +6,11 @@ describe('brnIsPrimaryButton', () => {
 		expect(brnIsPrimaryButton(1)).toBe(false);
 		expect(brnIsPrimaryButton(2)).toBe(false);
 		expect(brnIsPrimaryButton(-1)).toBe(false);
+	});
+});
+
+describe('brnPrimaryButtonHeld', () => {
+	it('reads the primary bit of the held buttons mask', () => {
+		expect([0, 1, 2, 3, 4, 5, 6].map(brnPrimaryButtonHeld)).toEqual([false, true, false, true, false, true, false]);
 	});
 });
