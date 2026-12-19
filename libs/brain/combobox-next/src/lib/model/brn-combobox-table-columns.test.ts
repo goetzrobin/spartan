@@ -84,7 +84,11 @@ export const columns = {
 	'key-pressed/composing': sent(pressed('ArrowDown', [], true)),
 	'key-pressed/read-only-enter': sent(pressed('Enter'), { readOnly: true }),
 	'input-registered': sent({ type: 'input-registered', placement: 'in-popup' }),
-	'input-registered/given': sent({ type: 'input-registered', placement: 'in-popup' }, { inputValueGiven: true }),
+	'input-registered/given': sent(
+		{ type: 'input-registered', placement: 'in-popup' },
+		{ inputValueGiven: true, inputValueSeeded: true },
+	),
+	'input-registered/seeded': sent({ type: 'input-registered', placement: 'in-popup' }, { inputValueSeeded: true }),
 	'input-registered/beside': sent({ type: 'input-registered', placement: 'beside-trigger' }),
 	'input-pressed': sent({ type: 'input-pressed', cause: 'click' }),
 	'input-pressed/no-click-open': sent({ type: 'input-pressed', cause: 'click' }, { openOnInputClick: false }),

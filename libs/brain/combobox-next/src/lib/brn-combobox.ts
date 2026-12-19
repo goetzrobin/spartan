@@ -62,6 +62,7 @@ function brnComboboxOptions(): BrnComboboxOptions {
 	return {
 		multiple: combobox.multiple,
 		inputValue: combobox.inputValue,
+		defaultInputValue: combobox.defaultInputValue,
 		autoHighlight: () => brnComboboxAutoHighlightOf(combobox.autoHighlight()),
 		highlightItemOnHover: combobox.highlightItemOnHover,
 		keepHighlight: combobox.keepHighlight,

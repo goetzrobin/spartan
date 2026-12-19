@@ -54,6 +54,7 @@ export const OPEN_ROWS: Record<'open' | 'open/typed', Record<ColumnName, string>
 		'key-pressed/read-only-enter': 'same | consumed | -',
 		'input-registered': 'open "" value=Banana [a b*@1/none c d] in-popup pointer | - | input "" none',
 		'input-registered/given': 'open "Banana" value=Banana [a b*@1/none c d] in-popup pointer | - | -',
+		'input-registered/seeded': 'open "Banana" value=Banana [a b*@1/none c d] in-popup pointer | - | -',
 		'input-registered/beside': 'same | - | -',
 		'input-pressed': 'open "Banana" value=Banana [a b*@1/none c d] pointer | - | -',
 		'input-pressed/no-click-open': 'open "Banana" value=Banana [a b*@1/none c d] pointer | - | -',
@@ -133,6 +134,7 @@ export const OPEN_ROWS: Record<'open' | 'open/typed', Record<ColumnName, string>
 		'input-registered':
 			'open "" value=Banana [a b*@1/none c d] in-popup pointer | - | input "" none, report b@1 none, scroll b',
 		'input-registered/given': 'open "an" value=Banana [b] query-changed in-popup pointer | - | -',
+		'input-registered/seeded': 'open "an" value=Banana [b] query-changed in-popup pointer | - | -',
 		'input-registered/beside': 'same | - | -',
 		'input-pressed': 'open "an" value=Banana [b] query-changed pointer | - | -',
 		'input-pressed/no-click-open': 'open "an" value=Banana [b] query-changed pointer | - | -',

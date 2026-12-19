@@ -112,6 +112,17 @@ describe('BrnComboboxChips, BrnComboboxChip and BrnComboboxChipRemove states', (
 		expect(fixture.componentInstance.values).toHaveLength(1);
 	});
 
+	it('removes one chip only for a real Space press on the remove button', async () => {
+		await mount(['apple', 'banana']);
+		get('remove-apple').focus();
+		await userEvent.keyboard(' ');
+		await until(fixture, () => {
+			expect(fixture.componentInstance.values).toEqual([['banana']]);
+		});
+		await settle(fixture);
+		expect(fixture.componentInstance.values).toEqual([['banana']]);
+	});
+
 	it('should have proper tab index [cbx-18]', async () => {
 		await mount(['apple']);
 		expect(get('remove-apple').getAttribute('tabindex')).toBe('-1');

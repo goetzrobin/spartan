@@ -48,6 +48,7 @@ export interface BrnComboboxContext<Key, Value> {
 	readonly loopFocus: boolean;
 	readonly openOnInputClick: boolean;
 	readonly inputValueGiven: boolean;
+	readonly inputValueSeeded: boolean;
 	readonly limit: number | null;
 	readonly normalizeQuery: (text: string) => string;
 	readonly textEquals: (a: string, b: string) => boolean;

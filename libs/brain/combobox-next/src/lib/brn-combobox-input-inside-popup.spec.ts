@@ -78,6 +78,49 @@ describe('BrnCombobox with a single input inside the popup', () => {
 	});
 });
 
+@Component({
+	imports: [BrnComboboxImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div brnCombobox defaultInputValue="ap" (inputValueChange)="inputValues.push($event)">
+			<button brnComboboxTrigger data-testid="trigger">open</button>
+			<div brnComboboxPopup *brnComboboxPortal data-testid="popup">
+				<input brnComboboxInput data-testid="input" />
+				<div brnComboboxList>
+					<div brnComboboxItem value="Apple">Apple</div>
+					<div brnComboboxItem value="Banana">Banana</div>
+				</div>
+			</div>
+		</div>
+	`,
+})
+class SeededInsidePopupHost {
+	public readonly inputValues: string[] = [];
+}
+
+describe('BrnCombobox with a default input value and the input inside the popup', () => {
+	let fixture: ComponentFixture<SeededInsidePopupHost>;
+
+	beforeEach(async () => {
+		fixture = TestBed.createComponent(SeededInsidePopupHost);
+		await settle(fixture);
+	});
+
+	afterEach(() => {
+		fixture.destroy();
+	});
+
+	it('keeps the default input value when the input registers inside the popup', async () => {
+		await userEvent.click(get('trigger'));
+		await until(fixture, () => {
+			expect(find('input')).not.toBeNull();
+		});
+		await settle(fixture);
+		expect(input().value).toBe('ap');
+		expect(fixture.componentInstance.inputValues).not.toContain('');
+	});
+});
+
 describe('BrnCombobox with the input inside the popup', () => {
 	let fixture: ComponentFixture<InputInsidePopupHost>;
 

@@ -265,7 +265,7 @@ export function brnComboboxInputRegistered<Key, Value, Cause>(
 ): Step<Key, Value, Cause> {
 	if (state.inputPlacement === placement) return brnComboboxUnchanged(state);
 	const placed: Live<Key, Value> = { ...state, inputPlacement: placement };
-	const clears = placement === 'in-popup' && !context.inputValueGiven && state.inputValue !== '';
+	const clears = placement === 'in-popup' && !context.inputValueSeeded && state.inputValue !== '';
 	const commands: readonly BrnComboboxCommand<Key, Value, Cause>[] = clears
 		? [{ type: 'propose-input-value', value: '', reason: 'none', typed: false, cause: null }]
 		: [];

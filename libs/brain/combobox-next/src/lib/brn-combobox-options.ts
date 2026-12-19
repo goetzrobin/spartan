@@ -13,6 +13,7 @@ export interface BrnComboboxInputValueChangeDetails {
 export interface BrnComboboxOptions {
 	multiple(): boolean;
 	inputValue(): string | undefined;
+	defaultInputValue(): string | undefined;
 	autoHighlight(): BrnComboboxAutoHighlight;
 	highlightItemOnHover(): boolean;
 	keepHighlight(): boolean;

@@ -197,8 +197,7 @@ function live<Key, Value, Cause>(
 			return brnComboboxClearPressed(state, event.cause, context);
 		}
 		case 'chip-remove-pressed': {
-			if (event.disabled) return brnComboboxUnchanged(state);
-			return brnComboboxChipRemovePressed(state, event.index, event.modality, event.cause, context);
+			return brnComboboxChipRemovePressed(state, event, context);
 		}
 		case 'popup-opened': {
 			return brnComboboxPopupOpened(state, event.modality, context);

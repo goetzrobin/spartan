@@ -55,6 +55,7 @@ export const OPEN_MULTIPLE_ROWS: Record<'open/multiple' | 'open/multiple-picking
 		'key-pressed/read-only-enter': 'same | consumed | -',
 		'input-registered': 'open "" value=[Banana Cherry] [a b*@1/none c d] in-popup pointer | - | -',
 		'input-registered/given': 'open "" value=[Banana Cherry] [a b*@1/none c d] in-popup pointer | - | -',
+		'input-registered/seeded': 'open "" value=[Banana Cherry] [a b*@1/none c d] in-popup pointer | - | -',
 		'input-registered/beside': 'same | - | -',
 		'input-pressed': 'open "" value=[Banana Cherry] [a b*@1/none c d] pointer | - | -',
 		'input-pressed/no-click-open': 'open "" value=[Banana Cherry] [a b*@1/none c d] pointer | - | -',
@@ -147,6 +148,8 @@ export const OPEN_MULTIPLE_ROWS: Record<'open/multiple' | 'open/multiple-picking
 		'input-registered':
 			'open "" value=[Banana Cherry] [a b*@1/none c d] pending=item-press(close) in-popup pointer | - | input "" none, report b@1 none, scroll b',
 		'input-registered/given':
+			'open "a" value=[Banana Cherry] [a b d] pending=item-press(close) query-changed in-popup pointer | - | -',
+		'input-registered/seeded':
 			'open "a" value=[Banana Cherry] [a b d] pending=item-press(close) query-changed in-popup pointer | - | -',
 		'input-registered/beside': 'same | - | -',
 		'input-pressed': 'open "a" value=[Banana Cherry] [a b d] pending=item-press(close) query-changed pointer | - | -',

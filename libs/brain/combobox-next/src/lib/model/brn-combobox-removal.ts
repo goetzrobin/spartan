@@ -1,5 +1,4 @@
 import { BRN_LIST_NO_HIGHLIGHT } from '@spartan-ng/brain/core/pure';
-import type { BrnFilterModality } from '@spartan-ng/brain/filter-next';
 import { brnComboboxHighlightCommands } from './brn-combobox-highlight';
 import { brnComboboxHighlightOf } from './brn-combobox-list';
 import {
@@ -7,6 +6,7 @@ import {
 	BRN_COMBOBOX_STOPPED,
 	type BrnComboboxCommand,
 	type BrnComboboxContext,
+	type BrnComboboxEvent,
 	type BrnComboboxLive,
 	type BrnComboboxStep,
 	brnComboboxStepped,
@@ -50,12 +50,13 @@ function removedHighlighted<Key, Value>(
 
 export function brnComboboxChipRemovePressed<Key, Value, Cause>(
 	state: Live<Key, Value>,
-	index: number,
-	modality: BrnFilterModality,
-	cause: Cause,
+	event: Extract<BrnComboboxEvent<Key, Value, Cause>, { readonly type: 'chip-remove-pressed' }>,
 	context: BrnComboboxContext<Key, Value>,
 ): BrnComboboxStep<Key, Value, Cause> {
-	if (context.disabled || context.readOnly || state.value.kind !== 'multiple') return brnComboboxUnchanged(state);
+	const { index, modality, cause } = event;
+	if (event.disabled || context.disabled || context.readOnly || state.value.kind !== 'multiple') {
+		return brnComboboxUnchanged(state);
+	}
 	const removed = state.value.values[index];
 	if (removed === undefined || index < 0) return brnComboboxUnchanged(state);
 	const values = state.value.values.filter((_, at) => at !== index);

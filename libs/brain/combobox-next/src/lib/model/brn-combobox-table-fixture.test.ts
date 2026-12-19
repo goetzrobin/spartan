@@ -48,6 +48,7 @@ export const CONTEXT: Context = {
 	loopFocus: true,
 	openOnInputClick: true,
 	inputValueGiven: false,
+	inputValueSeeded: false,
 	limit: null,
 	normalizeQuery: (text) => text.trim(),
 	textEquals: (a, b) => a.toLowerCase() === b.toLowerCase(),
