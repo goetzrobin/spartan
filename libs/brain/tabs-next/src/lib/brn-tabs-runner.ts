@@ -1,12 +1,5 @@
-import {
-	afterNextRender,
-	type DestroyRef,
-	type ErrorHandler,
-	type Injector,
-	isDevMode,
-	type OutputEmitterRef,
-} from '@angular/core';
-import { brnOwnEvent, type BrnTimeEnded, type BrnTimeExecutor } from '@spartan-ng/brain/core';
+import { type DestroyRef, type ErrorHandler, type Injector, isDevMode, type OutputEmitterRef } from '@angular/core';
+import { brnAfterNextRender, brnOwnEvent, type BrnTimeEnded, type BrnTimeExecutor } from '@spartan-ng/brain/core';
 import { brnMeasureTabsIndicator, brnWatchTabsPointerEnd } from './brn-tabs-dom';
 import type { BrnTabsChangeDetails, BrnTabsDomParts, BrnTabsEffect, BrnTabsMessage } from './brn-tabs-token';
 import type { BrnTabsWait } from './model/brn-tabs-model';
@@ -30,11 +23,6 @@ export interface BrnTabsRunTarget {
 	readonly tabActivated: OutputEmitterRef<unknown>;
 	send(event: BrnTabsMessage): void;
 	settle(): void;
-}
-
-function rendered(target: BrnTabsRunTarget, then: () => void): void {
-	if (target.destroyRef.destroyed) return;
-	afterNextRender({ mixedReadWrite: then }, { injector: target.injector });
 }
 
 function reported(target: BrnTabsRunTarget, emit: () => void): void {
@@ -119,7 +107,7 @@ export function brnRunTabsCommand(command: BrnTabsEffect, target: BrnTabsRunTarg
 			return;
 		}
 		case 'settle-after-render': {
-			rendered(target, () => {
+			brnAfterNextRender(target, () => {
 				target.settle();
 			});
 			return;
@@ -148,7 +136,7 @@ export function brnRunTabsCommand(command: BrnTabsEffect, target: BrnTabsRunTarg
 				target.send({ type: 'wait-ended', wait: command.wait });
 				return;
 			}
-			rendered(target, () => {
+			brnAfterNextRender(target, () => {
 				target.time.run({
 					type: 'after-animations',
 					element: command.panel?.element ?? null,
@@ -158,7 +146,7 @@ export function brnRunTabsCommand(command: BrnTabsEffect, target: BrnTabsRunTarg
 			return;
 		}
 		case 'measure-indicator': {
-			rendered(target, () => {
+			brnAfterNextRender(target, () => {
 				target.send({
 					type: 'indicator-measured',
 					tab: command.tab,

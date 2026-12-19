@@ -1,5 +1,5 @@
-import { afterNextRender, type DestroyRef, type ErrorHandler, type Injector } from '@angular/core';
-import type { BrnMs, BrnTextDirection, BrnTimeExecutor } from '@spartan-ng/brain/core';
+import { type DestroyRef, type ErrorHandler, type Injector } from '@angular/core';
+import { brnAfterNextRender, type BrnMs, type BrnTextDirection, type BrnTimeExecutor } from '@spartan-ng/brain/core';
 import { brnWatchTabsPointerEnd } from './brn-tabs-dom';
 import {
 	brnResetTabsPagingScroll,
@@ -28,11 +28,6 @@ export interface BrnTabsPagingRunTarget {
 	send(event: BrnTabsPagingEvent<HTMLElement>): void;
 }
 
-function rendered(target: BrnTabsPagingRunTarget, then: () => void): void {
-	if (target.destroyRef.destroyed) return;
-	afterNextRender({ mixedReadWrite: then }, { injector: target.injector });
-}
-
 function reported(target: BrnTabsPagingRunTarget, emit: () => void): void {
 	try {
 		emit();
@@ -47,7 +42,7 @@ export function brnRunTabsPagingCommand(
 ): void {
 	switch (command.type) {
 		case 'measure-track': {
-			rendered(target, () => {
+			brnAfterNextRender(target, () => {
 				const elements = brnTabsPagingElementsOf(target.host);
 				target.send({
 					type: 'track-measured',
@@ -57,14 +52,14 @@ export function brnRunTabsPagingCommand(
 			return;
 		}
 		case 'reset-native-scroll': {
-			rendered(target, () => {
+			brnAfterNextRender(target, () => {
 				const elements = brnTabsPagingElementsOf(target.host);
 				if (elements !== null) brnResetTabsPagingScroll(elements.viewport, target.direction());
 			});
 			return;
 		}
 		case 'measure-label': {
-			rendered(target, () => {
+			brnAfterNextRender(target, () => {
 				const elements = brnTabsPagingElementsOf(target.host);
 				const direction = target.direction();
 				target.send({

@@ -31,6 +31,8 @@ const CORE_OWNED = [
 	'BrnNativeButtonType',
 	'BrnSequenceMove',
 	'brnFocusStaysInside',
+	'brnAfterNextRender',
+	'BrnRenderScope',
 ];
 const ENGINE_FILES = ['/libs/brain/popover-next/src/'];
 

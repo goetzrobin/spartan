@@ -1,5 +1,4 @@
 import {
-	afterNextRender,
 	ChangeDetectorRef,
 	DestroyRef,
 	type EmbeddedViewRef,
@@ -11,7 +10,7 @@ import {
 	untracked,
 	type ViewContainerRef,
 } from '@angular/core';
-import { brnProgram, type BrnTimeEnded, BrnTimeExecutor } from '@spartan-ng/brain/core';
+import { brnAfterNextRender, brnProgram, type BrnTimeEnded, BrnTimeExecutor } from '@spartan-ng/brain/core';
 import { BrnCheckboxProgram } from './brn-checkbox-program';
 import { type BrnCheckboxIndicatorListener, injectBrnCheckbox } from './brn-checkbox-token';
 import {
@@ -78,15 +77,9 @@ export function brnCheckboxIndicatorProgram(
 				return;
 			}
 			case 'await-animations': {
-				if (destroyRef.destroyed) return;
-				afterNextRender(
-					{
-						mixedReadWrite: () => {
-							time.run({ type: 'after-animations', element: element(), token: command.change });
-						},
-					},
-					{ injector },
-				);
+				brnAfterNextRender({ injector, destroyRef }, () => {
+					time.run({ type: 'after-animations', element: element(), token: command.change });
+				});
 				return;
 			}
 		}

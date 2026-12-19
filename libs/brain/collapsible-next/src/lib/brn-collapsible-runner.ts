@@ -1,5 +1,5 @@
-import { afterNextRender, type DestroyRef, type Injector, isDevMode } from '@angular/core';
-import type { BrnMs, BrnTimeEnded, BrnTimeExecutor } from '@spartan-ng/brain/core';
+import { type DestroyRef, type Injector, isDevMode } from '@angular/core';
+import { brnAfterNextRender, type BrnMs, type BrnTimeEnded, type BrnTimeExecutor } from '@spartan-ng/brain/core';
 import {
 	BRN_COLLAPSIBLE_KEPT_MOUNTED,
 	BRN_COLLAPSIBLE_SECOND_PANEL,
@@ -47,11 +47,6 @@ export interface BrnCollapsibleRunTarget {
 	emit(expanded: boolean): void;
 }
 
-function rendered(target: BrnCollapsibleRunTarget, then: () => void): void {
-	if (target.destroyRef.destroyed) return;
-	afterNextRender({ mixedReadWrite: then }, { injector: target.injector });
-}
-
 export function brnCollapsibleTimeEnded(
 	ended: BrnTimeEnded<BrnCollapsibleTimeCommand>,
 	target: BrnCollapsibleRunTarget,
@@ -86,7 +81,7 @@ export function brnRunCollapsibleCommand(command: BrnCollapsibleEffect, target: 
 			return;
 		}
 		case 'measure-panel': {
-			rendered(target, () => {
+			brnAfterNextRender(target, () => {
 				const panel = target.panel();
 				target.send(
 					panel === null
@@ -102,7 +97,7 @@ export function brnRunCollapsibleCommand(command: BrnCollapsibleEffect, target: 
 			return;
 		}
 		case 'measure-natural': {
-			rendered(target, () => {
+			brnAfterNextRender(target, () => {
 				const size = brnMeasureCollapsibleNatural(command.panel.element);
 				target.send(
 					size === null
@@ -141,7 +136,7 @@ export function brnRunCollapsibleCommand(command: BrnCollapsibleEffect, target: 
 			return;
 		}
 		case 'await-animations': {
-			rendered(target, () => {
+			brnAfterNextRender(target, () => {
 				target.time.run({
 					type: 'after-animations',
 					element: target.panel()?.element ?? null,

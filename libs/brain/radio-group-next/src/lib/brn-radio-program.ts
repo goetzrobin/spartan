@@ -1,6 +1,6 @@
-import { afterNextRender, DestroyRef, inject, Injectable, Injector, NgZone } from '@angular/core';
+import { DestroyRef, inject, Injectable, Injector, NgZone } from '@angular/core';
 import { BRN_COMPOSITE_ROOT } from '@spartan-ng/brain/composite-next';
-import { brnProgram, BrnTimeExecutor } from '@spartan-ng/brain/core';
+import { brnAfterNextRender, brnProgram, type BrnRenderScope, BrnTimeExecutor } from '@spartan-ng/brain/core';
 import {
 	BRN_RADIO,
 	BRN_RADIO_GROUP,
@@ -29,6 +29,7 @@ type BrnRadioTimeCommand =
 export class BrnRadioProgram {
 	private readonly _injector = inject(Injector);
 	private readonly _destroyRef = inject(DestroyRef);
+	private readonly _renderScope: BrnRenderScope = { injector: this._injector, destroyRef: this._destroyRef };
 	private readonly _composite = inject(BRN_COMPOSITE_ROOT, { optional: true });
 	private readonly _group = inject(BRN_RADIO_GROUP, { optional: true });
 	private readonly _program = brnProgram<BrnRadioProgramState, Event, Command, BrnRadioResult>({
@@ -73,7 +74,7 @@ export class BrnRadioProgram {
 				return;
 			}
 			case 'sync-tab-stop': {
-				this._rendered(() => this._composite?.syncTabStop());
+				brnAfterNextRender(this._renderScope, () => this._composite?.syncTabStop());
 				return;
 			}
 			case 'await-frame': {
@@ -81,7 +82,7 @@ export class BrnRadioProgram {
 				return;
 			}
 			case 'await-animations': {
-				this._rendered(() => {
+				brnAfterNextRender(this._renderScope, () => {
 					this._time.run({
 						type: 'after-animations',
 						element: command.indicator?.element ?? null,
@@ -91,10 +92,5 @@ export class BrnRadioProgram {
 				return;
 			}
 		}
-	}
-
-	private _rendered(then: () => void): void {
-		if (this._destroyRef.destroyed) return;
-		afterNextRender(then, { injector: this._injector });
 	}
 }

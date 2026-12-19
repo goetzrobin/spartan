@@ -42,6 +42,36 @@ run(RULE_NAME, rule, {
 			options,
 			filename: radio,
 		},
+		{
+			code: "import { brnAfterNextRender } from '@spartan-ng/brain/core'; brnAfterNextRender(target, then);",
+			options,
+			filename: radio,
+		},
+		{
+			code: 'function rendered(target, then) { if (target.destroyRef.destroyed) return; afterNextRender({ mixedReadWrite: then }, { injector: target.injector }); }',
+			options,
+			filename: '/repo/libs/brain/core/src/helpers/after-next-render.ts',
+		},
+		{
+			code: 'function rendered(target, write) { if (target.destroyRef.destroyed) return; afterNextRender({ write }, { injector: target.injector }); }',
+			options,
+			filename: radio,
+		},
+		{
+			code: 'function rendered(target, then) { if (opening || target.destroyRef.destroyed) return; afterNextRender(then, { injector: target.injector }); }',
+			options,
+			filename: radio,
+		},
+		{
+			code: 'function rendered(target, then) { if (target.destroyRef.destroyed) return; other(then); afterNextRender(then, { injector: target.injector }); }',
+			options,
+			filename: radio,
+		},
+		{
+			code: 'function rendered(target, then) { if (target.destroyRef.destroyed) return 1; afterNextRender(then, { injector: target.injector }); }',
+			options,
+			filename: radio,
+		},
 	],
 	invalid: [
 		{
@@ -61,6 +91,24 @@ run(RULE_NAME, rule, {
 			options,
 			filename: radio,
 			errors: [{ messageId: 'focusStaysInside' }],
+		},
+		{
+			code: 'function rendered(target, then) { if (target.destroyRef.destroyed) return; afterNextRender({ mixedReadWrite: then }, { injector: target.injector }); }',
+			options,
+			filename: '/repo/libs/brain/tabs-next/src/lib/brn-tabs-runner.ts',
+			errors: [{ messageId: 'afterNextRender' }],
+		},
+		{
+			code: 'class P { _rendered(then) { if (this._destroyRef.destroyed) { return; } afterNextRender(then, { injector: this._injector }); } }',
+			options,
+			filename: radio,
+			errors: [{ messageId: 'afterNextRender' }],
+		},
+		{
+			code: "switch (command.type) { case 'await': if (destroyRef.destroyed) return; afterNextRender({ mixedReadWrite: () => run() }, { injector }); return; }",
+			options,
+			filename: '/repo/libs/brain/checkbox-next/src/lib/brn-checkbox-indicator-program.ts',
+			errors: [{ messageId: 'afterNextRender' }],
 		},
 	],
 });

@@ -1,3 +1,4 @@
+export * from './helpers/after-next-render';
 export * from './helpers/brn-class-value';
 export * from './helpers/brn-classes';
 export * from './helpers/brn-config';

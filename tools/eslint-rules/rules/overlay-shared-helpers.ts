@@ -29,13 +29,48 @@ function containsArgument(node: TSESTree.Node): TSESTree.Node | null {
 	return call.arguments[0];
 }
 
-export const rule = ESLintUtils.RuleCreator(() => __filename)<Options, 'focusStaysInside'>({
+function isDestroyedGuard(node: TSESTree.Statement): boolean {
+	if (node.type !== 'IfStatement' || node.alternate !== null) return false;
+	const test = unwrap(node.test);
+	if (test.type !== 'MemberExpression' || test.computed) return false;
+	if (test.property.type !== 'Identifier' || test.property.name !== 'destroyed') return false;
+	const exit =
+		node.consequent.type === 'BlockStatement' && node.consequent.body.length === 1
+			? node.consequent.body[0]
+			: node.consequent;
+	return exit.type === 'ReturnStatement' && exit.argument === null;
+}
+
+function isMixedReadWriteCallback(node: TSESTree.CallExpressionArgument | undefined): boolean {
+	if (node === undefined) return false;
+	if (node.type === 'ArrowFunctionExpression' || node.type === 'FunctionExpression' || node.type === 'Identifier') {
+		return true;
+	}
+	if (node.type !== 'ObjectExpression' || node.properties.length !== 1) return false;
+	const property = node.properties[0];
+	return (
+		property.type === 'Property' &&
+		!property.computed &&
+		property.key.type === 'Identifier' &&
+		property.key.name === 'mixedReadWrite'
+	);
+}
+
+function isAfterNextRender(node: TSESTree.Statement | undefined): boolean {
+	if (node === undefined || node.type !== 'ExpressionStatement') return false;
+	const call = unwrap(node.expression);
+	if (call.type !== 'CallExpression') return false;
+	if (call.callee.type !== 'Identifier' || call.callee.name !== 'afterNextRender') return false;
+	return isMixedReadWriteCallback(call.arguments[0]);
+}
+
+export const rule = ESLintUtils.RuleCreator(() => __filename)<Options, 'focusStaysInside' | 'afterNextRender'>({
 	name: RULE_NAME,
 	meta: {
 		type: 'problem',
 		docs: {
 			description:
-				'Disallow writing out a helper that @spartan-ng/brain/core owns instead of calling it, such as brnFocusStaysInside',
+				'Disallow writing out a helper that @spartan-ng/brain/core owns instead of calling it, such as brnFocusStaysInside or brnAfterNextRender',
 		},
 		schema: [
 			{
@@ -48,13 +83,27 @@ export const rule = ESLintUtils.RuleCreator(() => __filename)<Options, 'focusSta
 		messages: {
 			focusStaysInside:
 				'This expression asks whether focus moved to a node inside an element, the question `brnFocusStaysInside` answers. A second copy drifts from the one core maintains. Fix: call `brnFocusStaysInside(host, event)` from `@spartan-ng/brain/core`.',
+			afterNextRender:
+				'This guard schedules a callback after the next render unless the owner is destroyed, the job `brnAfterNextRender` does. A second copy drifts from the one core maintains. Fix: call `brnAfterNextRender({ injector, destroyRef }, then)` from `@spartan-ng/brain/core`.',
 		},
 	},
 	defaultOptions: [{ home: [] }],
 	create(context, [{ home }]) {
 		if (matchesAny(posixPath(context.filename), home)) return {};
 		const source = context.sourceCode;
+		function checkStatements(statements: readonly TSESTree.Statement[]): void {
+			statements.forEach((statement, index) => {
+				if (!isDestroyedGuard(statement) || !isAfterNextRender(statements[index + 1])) return;
+				context.report({ node: statement, messageId: 'afterNextRender' });
+			});
+		}
 		return {
+			BlockStatement(node): void {
+				checkStatements(node.body);
+			},
+			SwitchCase(node): void {
+				checkStatements(node.consequent);
+			},
 			LogicalExpression(node): void {
 				if (node.operator !== '&&') return;
 				const guard = unwrap(lastOperand(node.left));
