@@ -581,6 +581,7 @@ export const TEST_EXPLORER_MANIFEST: ExplorerManifest = {
 				{ id: 'disabled-trigger', name: 'Disabled Trigger', args: [] },
 				{ id: 'vertical', name: 'Vertical', args: [] },
 				{ id: 'right-to-left', name: 'Right To Left', args: [] },
+				{ id: 'cooldown', name: 'Cooldown', args: [] },
 			],
 		},
 		{
