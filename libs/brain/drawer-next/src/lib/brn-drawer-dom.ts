@@ -88,6 +88,24 @@ export function brnDrawerPointerStartsSwipe(
 	return scrollableAncestor(target, popup, axisOf(direction)) === null;
 }
 
+function selectsText(popup: HTMLElement): boolean {
+	const active = popup.ownerDocument.activeElement;
+	if (
+		(active instanceof HTMLInputElement || active instanceof HTMLTextAreaElement) &&
+		popup.contains(active) &&
+		active.selectionStart !== null &&
+		active.selectionEnd !== null &&
+		active.selectionStart < active.selectionEnd
+	) {
+		return true;
+	}
+	const selection = popup.ownerDocument.getSelection();
+	if (selection === null || selection.isCollapsed) return false;
+	return (
+		selection.containsNode(popup, true) || popup.contains(selection.anchorNode) || popup.contains(selection.focusNode)
+	);
+}
+
 export function brnDrawerTouchStartsSwipe(
 	event: TouchEvent,
 	touch: Touch,
@@ -98,6 +116,7 @@ export function brnDrawerTouchStartsSwipe(
 	if (ranged) return false;
 	const target = elementAt(popup, touch.clientX, touch.clientY);
 	if (target === null || !popup.contains(target) || target.closest(SWIPE_IGNORE) !== null) return false;
+	if (selectsText(popup)) return false;
 	const scroller = scrollableAncestor(target, popup, axisOf(direction));
 	return scroller === null || atSwipeStartEdge(scroller, direction);
 }
