@@ -39,7 +39,7 @@ const events: readonly BrnPopoverEvent[] = [
 	{ type: 'outside-press', pressed: { kind: 'none' }, target: 'page' },
 	{ type: 'outside-press', pressed: { kind: 'control', element: document.createElement('button') }, target: 'page' },
 	{ type: 'escape-key' },
-	{ type: 'close-press' },
+	{ type: 'close-press', reason: 'close-press' },
 	{ type: 'focus-out' },
 	{ type: 'focus-guard', guard: 'after-popup' },
 	{ type: 'focus-guard', guard: 'before-trigger' },

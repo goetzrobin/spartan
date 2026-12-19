@@ -123,11 +123,11 @@ export class BrnMenuPopup implements OnDestroy {
 		});
 		if (action === null) {
 			if (this._type(event)) return;
-			if (this._relay?.(event) === 'close') this._popover.send({ type: 'close-press' }, event);
+			if (this._relay?.(event) === 'close') this._popover.send({ type: 'close-press', reason: 'close-press' }, event);
 			return;
 		}
 		event.preventDefault();
-		if (action === 'close-submenu') this._popover.send({ type: 'close-press' }, event);
+		if (action === 'close-submenu') this._popover.send({ type: 'close-press', reason: 'list-navigation' }, event);
 		else if (action !== 'open-submenu') {
 			this._menu.send({ type: 'key-moved', move: action, entries: this._menu.entries() });
 		}

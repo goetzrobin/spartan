@@ -31,7 +31,7 @@ describe('BrnPopover model, focus after close', () => {
 	});
 
 	it('hands a custom finalFocus the close reason, also after the trigger is removed [ngp-10, ngp-11, ngp-12]', () => {
-		expect(focusOf(run([press, { type: 'close-press' }], custom)[1])).toEqual([
+		expect(focusOf(run([press, { type: 'close-press', reason: 'close-press' }], custom)[1])).toEqual([
 			{ type: 'focus-final', reason: 'close-press', trigger: T1 },
 		]);
 		expect(focusOf(run([press, { type: 'trigger-removed', trigger: T1 }, escape], custom)[2])).toEqual([
@@ -41,14 +41,18 @@ describe('BrnPopover model, focus after close', () => {
 
 	it('moves no focus at all with finalFocus false [ngp-14]', () => {
 		const none = { ...brnDefaultContext(false), finalFocus: { kind: 'none' as const } };
-		for (const close of [escape, { type: 'close-press' } as const, { type: 'program-close' } as const]) {
+		for (const close of [
+			escape,
+			{ type: 'close-press', reason: 'close-press' } as const,
+			{ type: 'program-close' } as const,
+		]) {
 			expect(focusOf(run([press, close], none)[1])).toEqual([]);
 		}
 	});
 
 	it('returns focus to the trigger after a click that came before the hover delay [popup-7]', () => {
 		const enter: BrnPopoverEvent = { type: 'hover-enter', trigger: T1, delay: 300, via: 'hover', warm: false };
-		const steps = run([enter, press, { type: 'close-press' }]);
+		const steps = run([enter, press, { type: 'close-press', reason: 'close-press' }]);
 		expect(focusOf(steps[2])).toEqual([
 			{
 				type: 'focus',

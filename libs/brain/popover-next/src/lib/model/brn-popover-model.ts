@@ -101,11 +101,14 @@ export type BrnPopoverChangeReason =
 	| 'none'
 	| 'scroll'
 	| 'cancel-open'
-	| 'item-press';
+	| 'item-press'
+	| 'list-navigation';
 
 export type BrnHoverReason = Extract<BrnPopoverChangeReason, 'trigger-hover' | 'trigger-focus'>;
 
 export type BrnHoverEndReason = BrnHoverReason | Extract<BrnPopoverChangeReason, 'none'>;
+
+export type BrnClosePressReason = Extract<BrnPopoverChangeReason, 'close-press' | 'list-navigation'>;
 
 export type BrnDismissReason = Extract<BrnPopoverChangeReason, 'disabled' | 'sibling-open'>;
 
@@ -198,7 +201,7 @@ export type BrnPopoverEvent =
 	| { type: 'press-released-outside' }
 	| { type: 'outside-press'; pressed: BrnPressedControl; target: BrnOutsideTarget }
 	| { type: 'escape-key' }
-	| { type: 'close-press' }
+	| { type: 'close-press'; reason: BrnClosePressReason }
 	| { type: 'focus-out' }
 	| { type: 'focus-guard'; guard: BrnFocusGuard }
 	| { type: 'scroll' }

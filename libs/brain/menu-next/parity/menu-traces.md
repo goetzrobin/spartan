@@ -1264,9 +1264,10 @@ A family (`describe.for`, `it.each`) is one line.
     popup: 'is "click" when the menu is opened with an arrow key'.
 14. `menu-443` **is "click" when a submenu is opened with an arrow key** (browser; covered)
     popup: 'is "click" when a submenu is opened with an arrow key'.
-15. `menu-444` **is "dismiss" when a submenu is closed with an arrow key** (browser; missing feature)
-    The menu content has `data-instant` now, but ArrowLeft closes a submenu with `close-press`, which the
-    engine's press-popup rule maps to no instant. Needs an engine reason for an arrow-key close.
+15. `menu-444` **is "dismiss" when a submenu is closed with an arrow key** (browser; covered)
+    brn-menu-instant-close.spec.ts: "is "dismiss" when a submenu is closed with an arrow key".
+    ArrowLeft closes a submenu with a close-press of reason `list-navigation`, which the press-popup rule
+    maps to `dismiss`, as Base UI's getPressPopupInstantType does.
 
 ## MenuPopupEnterTransition.test.tsx
 

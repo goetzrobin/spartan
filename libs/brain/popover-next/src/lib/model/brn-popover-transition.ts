@@ -168,7 +168,7 @@ function fromOpen(state: OpenState, event: BrnStateEvent, context: BrnPopoverCon
 			return requestClose(state, 'outside-press', brnOutsidePressFocus(event.pressed), context);
 		}
 		case 'close-press': {
-			return requestClose(state, 'close-press', 'final', context);
+			return requestClose(state, event.reason, 'final', context);
 		}
 		case 'escape-key':
 		case 'item-press':
