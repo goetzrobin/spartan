@@ -1,3 +1,4 @@
+import type { BrnTimeOutcomes } from '@spartan-ng/brain/core';
 import type {
 	BrnDrawerContext,
 	BrnDrawerEvent,
@@ -37,6 +38,19 @@ function answer(state: Dismissing, answered: BrnDrawerSwipeCloseAnswer, context:
 	}
 }
 
+function frameEnded(
+	state: Awaiting,
+	outcome: BrnTimeOutcomes['after-frame'],
+	context: BrnDrawerContext,
+): BrnDrawerStep {
+	switch (outcome) {
+		case 'completed':
+		case 'refused': {
+			return restored(state, context);
+		}
+	}
+}
+
 function pressedAfterRestore(
 	state: Awaiting,
 	source: BrnDrawerSwipeSource,
@@ -52,6 +66,15 @@ function pressedAfterRestore(
 }
 
 export function awaiting(state: Awaiting, event: BrnDrawerEvent, context: BrnDrawerContext): BrnDrawerStep {
+	const step = awaitingStep(state, event, context);
+	const waitPending = event.type !== 'open-input-frame-ended';
+	if (!waitPending || step.state.kind === 'awaiting-close') {
+		return step;
+	}
+	return { state: step.state, commands: [{ type: 'cancel-open-input-frame' }, ...step.commands] };
+}
+
+function awaitingStep(state: Awaiting, event: BrnDrawerEvent, context: BrnDrawerContext): BrnDrawerStep {
 	switch (event.type) {
 		case 'measured': {
 			return remeasured(state, event);
@@ -77,9 +100,11 @@ export function awaiting(state: Awaiting, event: BrnDrawerEvent, context: BrnDra
 		case 'closed': {
 			return dismissedFrom(state, context);
 		}
-		case 'opened':
-		case 'hidden':
 		case 'open-input-frame-ended': {
+			return frameEnded(state, event.outcome, context);
+		}
+		case 'opened':
+		case 'hidden': {
 			return restored(state, context);
 		}
 		case 'destroyed': {
