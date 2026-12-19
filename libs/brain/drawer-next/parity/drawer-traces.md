@@ -232,7 +232,7 @@ The viewport takes the pointer and touch input of a swipe to dismiss: where a sw
 6. `drw-110` **uses shadow-root hit testing for touch swipe targets** (browser; missing feature)
 7. `drw-111` **starts a swipe inside a shadow root using real hit testing** (browser; missing feature)
 8. `drw-112` **clears the backdrop data-swiping attribute when the drawer unmounts mid-swipe** (browser; missing feature)
-9. `drw-113` **uses the event target for non-keyboard touch scroll arbitration** (browser; missing feature)
+9. `drw-113` **uses the event target for non-keyboard touch scroll arbitration** (browser)
 10. `drw-114` **scrolls instead of swiping when a touch drag starts on an SVG inside scrolled content** (browser)
 11. `drw-115` **does not start a mouse drag swipe from an SVG inside scrollable content** (browser)
 12. `drw-116` **dismisses with a touch swipe down that starts on an SVG inside a top-edge scroll container** (browser)
