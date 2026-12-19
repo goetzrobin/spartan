@@ -16,6 +16,7 @@ import {
 	type BrnDecision,
 	BrnIds,
 	brnOptional,
+	brnOptionalBoolean,
 	brnProgram,
 	type BrnTextDirection,
 	brnTextDirectionOf,
@@ -47,12 +48,13 @@ import {
 	brnCalendarValuesEqual,
 } from './model/brn-calendar-selection';
 import { nextBrnCalendarState } from './model/brn-calendar-steps';
+import { brnCalendarViewCells, brnCalendarViewOf, brnCalendarViewYears } from './model/brn-calendar-view-cells';
+import { brnCalendarNavigationBlocked } from './model/brn-calendar-view-steps';
 import {
 	type BrnCalendarDayMarks,
 	brnCalendarDayMarks,
 	brnCalendarMonths,
 	brnCalendarPlace,
-	brnCalendarStepTarget,
 } from './model/brn-calendar-views';
 
 export type BrnCalendarDateDisabled<D> = (date: D) => boolean;
@@ -102,9 +104,11 @@ export class BrnCalendarRoot<D> implements BrnCalendarRef<D> {
 	private readonly _adapter = injectDateAdapter<D>();
 	private readonly _providedDirection = inject(BRN_TEXT_DIRECTION, { optional: true });
 	private readonly _injector = inject(Injector);
-	private readonly _generatedId = inject(BrnIds).next('brn-calendar-root-');
+	private readonly _ids = inject(BrnIds);
+	private readonly _generatedId = this._ids.next('brn-calendar-root-');
 	private readonly _now = this._adapter.now();
 	public readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+	public readonly daysMark = this._ids.next('brn-calendar-days-');
 
 	public readonly modeInput = input<BrnCalendarMode | undefined, BrnUnset<BrnCalendarMode>>(undefined, {
 		alias: 'mode',
@@ -126,6 +130,10 @@ export class BrnCalendarRoot<D> implements BrnCalendarRef<D> {
 		alias: 'numberOfMonths',
 		transform: optionalNumber,
 	});
+	public readonly preserveTimeInput = input<boolean | undefined, unknown>(undefined, {
+		alias: 'preserveTime',
+		transform: brnOptionalBoolean,
+	});
 	public readonly minSelected = input<number | undefined, unknown>(undefined, { transform: optionalNumber });
 	public readonly maxSelected = input<number | undefined, unknown>(undefined, { transform: optionalNumber });
 	public readonly dir = input<BrnTextDirection | undefined, BrnUnset<BrnTextDirection>>(undefined, {
@@ -139,6 +147,7 @@ export class BrnCalendarRoot<D> implements BrnCalendarRef<D> {
 		mode: this.modeInput,
 		weekStartsOn: this.weekStartsOnInput,
 		numberOfMonths: this.numberOfMonthsInput,
+		preserveTime: this.preserveTimeInput,
 	});
 
 	private readonly _program = brnProgram<
@@ -152,7 +161,7 @@ export class BrnCalendarRoot<D> implements BrnCalendarRef<D> {
 		run: (command) => {
 			brnRunCalendarCommand(command, {
 				element: this.element,
-				rootId: this.rootId,
+				daysMark: this.daysMark,
 				control: this._control,
 				focusedDateChange: this.focusedDateChange,
 				monthChange: this.monthChange,
@@ -184,6 +193,7 @@ export class BrnCalendarRoot<D> implements BrnCalendarRef<D> {
 		numberOfMonths: this.settings.numberOfMonths(),
 		disabled: this.disabled(),
 		readOnly: this.readOnly(),
+		preserveTime: this.settings.preserveTime(),
 		selection: brnCalendarSelectionOf(
 			{
 				mode: this.settings.mode(),
@@ -198,8 +208,15 @@ export class BrnCalendarRoot<D> implements BrnCalendarRef<D> {
 	public readonly place = computed(() => brnCalendarPlace(this.state(), this.context()));
 	public readonly months = computed(() => brnCalendarMonths(this.context(), this.place().month));
 	public readonly focusedDate = computed(() => this.place().focused);
-	public readonly previousDisabled = computed(() => brnCalendarStepTarget(this.context(), this.place(), -1) === null);
-	public readonly nextDisabled = computed(() => brnCalendarStepTarget(this.context(), this.place(), 1) === null);
+	public readonly previousDisabled = computed(() =>
+		brnCalendarNavigationBlocked(this.state(), this.context(), this.place(), -1),
+	);
+	public readonly nextDisabled = computed(() =>
+		brnCalendarNavigationBlocked(this.state(), this.context(), this.place(), 1),
+	);
+	public readonly view = computed(() => brnCalendarViewOf(this.state()));
+	public readonly viewCells = computed(() => brnCalendarViewCells(this.state(), this.context()));
+	public readonly viewYears = computed(() => brnCalendarViewYears(this.state(), this.context(), this.place()));
 
 	public direction(): BrnTextDirection {
 		return this.dir() ?? this._providedDirection?.() ?? brnTextDirectionOf(this.element);
@@ -218,11 +235,11 @@ export class BrnCalendarRoot<D> implements BrnCalendarRef<D> {
 	}
 
 	public marks(month: D, date: D): BrnCalendarDayMarks {
-		return brnCalendarDayMarks(this.context(), this.place(), month, date);
+		return brnCalendarDayMarks(this.state(), this.context(), this.place(), month, date);
 	}
 
 	public holdsDay(target: EventTarget | null): boolean {
-		return target instanceof Element && target.getAttribute(BRN_CALENDAR_ROOT_MARK) === this.rootId();
+		return target instanceof Element && target.getAttribute(BRN_CALENDAR_ROOT_MARK) === this.daysMark;
 	}
 
 	public setValue(value: BrnCalendarValue<D>): void {

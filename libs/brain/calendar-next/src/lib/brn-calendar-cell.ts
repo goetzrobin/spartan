@@ -9,6 +9,8 @@ import { BRN_CALENDAR, BRN_CALENDAR_GRID, type BrnCalendarGridRef, type BrnCalen
 		'[attr.aria-selected]': 'marks().selected || marks().rangeMiddle',
 		'[attr.aria-disabled]': 'marks().disabled',
 		'[attr.data-selected]': 'marks().selected ? "" : null',
+		'[attr.data-selected-single]': 'marks().selectedSingle ? "true" : null',
+		'[attr.data-focused]': 'marks().focused ? "" : null',
 		'[attr.data-disabled]': 'marks().disabled ? "" : null',
 		'[attr.data-outside]': 'marks().outside ? "" : null',
 		'[attr.data-today]': 'marks().today ? "" : null',

@@ -160,8 +160,10 @@ describe('BrnCalendar on the server', () => {
 		expect(dayTags(single).filter((tag) => tag.includes('tabindex="0"'))).toHaveLength(1);
 		const empty = rootOf(html, 'empty');
 		expect(dayOf(empty, 15)).toContain('tabindex="0"');
-		expect(single).toContain('data-brn-calendar-root="single"');
-		expect(empty).toContain('data-brn-calendar-root="empty"');
+		const marks = [single, empty].map((root) => [...new Set(root.match(/data-brn-calendar-root="[^"]*"/g))]);
+		expect(marks.map((found) => found.length)).toEqual([1, 1]);
+		expect(marks[0]).not.toEqual(marks[1]);
+		expect(marks.flat().every((mark) => mark.startsWith('data-brn-calendar-root="brn-calendar-days-'))).toBe(true);
 	});
 
 	it('renders the marks of the multiple and the range mode, and every shown month', async () => {

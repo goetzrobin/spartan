@@ -3268,6 +3268,19 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
         "outputs": [],
         "selector": "[brnCalendarLabel]",
       },
+      "BrnCalendarMonthCell": {
+        "exportAs": "brnCalendarMonthCell",
+        "inputs": [
+          {
+            "name": "brnCalendarMonthCell",
+            "required": true,
+            "type": "BrnCalendarViewCell<D>",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "button[brnCalendarMonthCell]",
+      },
       "BrnCalendarMonthSelect": {
         "exportAs": "brnCalendarMonthSelect",
         "inputs": [
@@ -3337,6 +3350,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "name": "numberOfMonths",
             "required": false,
             "type": "number | undefined",
+          },
+          {
+            "name": "preserveTime",
+            "required": false,
+            "type": "boolean | undefined",
           },
           {
             "name": "minSelected",
@@ -3419,12 +3437,38 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
         ],
         "selector": "[brnCalendarRoot]",
       },
+      "BrnCalendarViewTrigger": {
+        "exportAs": "brnCalendarViewTrigger",
+        "inputs": [
+          {
+            "name": "brnCalendarViewTrigger",
+            "required": true,
+            "type": "BrnCalendarView",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "button[brnCalendarViewTrigger]",
+      },
       "BrnCalendarWeekday": {
         "exportAs": "brnCalendarWeekday",
         "inputs": [],
         "models": [],
         "outputs": [],
         "selector": "th[brnCalendarWeekday]",
+      },
+      "BrnCalendarYearCell": {
+        "exportAs": "brnCalendarYearCell",
+        "inputs": [
+          {
+            "name": "brnCalendarYearCell",
+            "required": true,
+            "type": "BrnCalendarViewCell<D>",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "button[brnCalendarYearCell]",
       },
       "BrnCalendarYearSelect": {
         "exportAs": "brnCalendarYearSelect",
@@ -3470,6 +3514,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "type": "HlmCalendarWeekdayFormat | undefined",
           },
           {
+            "name": "labels",
+            "required": false,
+            "type": "Partial<HlmCalendarLabels> | undefined",
+          },
+          {
             "name": "mode",
             "required": false,
             "type": "BrnCalendarMode | undefined",
@@ -3508,6 +3557,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "name": "numberOfMonths",
             "required": false,
             "type": "number | undefined",
+          },
+          {
+            "name": "preserveTime",
+            "required": false,
+            "type": "boolean | undefined",
           },
           {
             "name": "minSelected",

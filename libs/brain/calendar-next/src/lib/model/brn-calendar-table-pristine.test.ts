@@ -3,6 +3,8 @@ import type { CalendarColumn } from './brn-calendar-table-fixture.test';
 export const BRN_CALENDAR_TABLE_PRISTINE: Record<CalendarColumn, string> = {
 	'day-focused': 'active 2026-05-20 in 2026-05-01 | accepted | [{"type":"emit-focused-change","date":"2026-05-20"}]',
 	'day-focused/same': 'active 2026-05-15 in 2026-05-01 | accepted | []',
+	'day-focused/stale-target':
+		'active 2026-05-14 in 2026-05-01 | accepted | [{"type":"emit-focused-change","date":"2026-05-14"}]',
 	'day-focused/other-month':
 		'active 2026-06-02 in 2026-06-01 | accepted | [{"type":"emit-focused-change","date":"2026-06-02"},{"type":"emit-month-change","month":"2026-06-01"}]',
 	'days-blurred': 'pristine | ignored | []',
@@ -98,4 +100,29 @@ export const BRN_CALENDAR_TABLE_PRISTINE: Record<CalendarColumn, string> = {
 	'year-picked':
 		'resting 2027-05-15 in 2027-05-01 | accepted | [{"type":"emit-focused-change","date":"2027-05-15"},{"type":"emit-month-change","month":"2027-05-01"}]',
 	'year-picked/rejected': 'pristine | ignored | []',
+	'view-opened': 'months 2026-05-15 in 2026-05-01 at 2026-05-01 | accepted | []',
+	'view-opened/years': 'years 2026-05-15 in 2026-05-01 at 2026-05-01 | accepted | []',
+	'view-opened/cursor-out-of-range': 'months 2026-07-10 in 2026-07-01 at 2026-07-01 | accepted | []',
+	'view-opened/disabled': 'pristine | ignored | []',
+	'view-closed': 'pristine | ignored | []',
+	'month-cell-pressed': 'pristine | ignored | []',
+	'month-cell-pressed/cut': 'pristine | ignored | []',
+	'month-cell-pressed/rejected': 'pristine | ignored | []',
+	'month-cell-pressed/second': 'pristine | ignored | []',
+	'year-cell-pressed': 'pristine | ignored | []',
+	'year-cell-pressed/cut': 'pristine | ignored | []',
+	'year-cell-pressed/rejected': 'pristine | ignored | []',
+	'cell-key-pressed': 'pristine | ignored | []',
+	'cell-key-pressed/rtl': 'pristine | ignored | []',
+	'cell-key-pressed/left': 'pristine | ignored | []',
+	'cell-key-pressed/up': 'pristine | ignored | []',
+	'cell-key-pressed/down': 'pristine | ignored | []',
+	'cell-key-pressed/home': 'pristine | ignored | []',
+	'cell-key-pressed/end': 'pristine | ignored | []',
+	'cell-key-pressed/page-up': 'pristine | ignored | []',
+	'cell-key-pressed/page-down': 'pristine | ignored | []',
+	'cell-key-pressed/blocked': 'pristine | ignored | []',
+	'cell-key-pressed/alt': 'pristine | ignored | []',
+	'cell-key-pressed/other': 'pristine | ignored | []',
+	'cell-key-pressed/disabled': 'pristine | ignored | []',
 };

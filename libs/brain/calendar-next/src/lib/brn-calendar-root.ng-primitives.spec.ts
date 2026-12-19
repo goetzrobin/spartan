@@ -1,3 +1,4 @@
+import { By } from '@angular/platform-browser';
 import {
 	at,
 	cellOf,
@@ -12,6 +13,7 @@ import {
 	text,
 	ymd,
 } from './brn-calendar-host.test';
+import { BrnCalendarRoot } from './brn-calendar-root';
 
 describe('BrnCalendarRoot (ng-primitives NgpDatePicker)', () => {
 	describe('roles & grid attributes', () => {
@@ -129,6 +131,32 @@ describe('BrnCalendarRoot (ng-primitives NgpDatePicker)', () => {
 		it('should mark days outside the focused month with data-outside-month [ngdp-46]', async () => {
 			await renderCalendar();
 			expect(days().filter((button) => button.hasAttribute('data-outside')).length).toBeGreaterThan(0);
+		});
+	});
+
+	describe('preserve time on select', () => {
+		it('should preserve the existing time when selecting with preserveTime=true [ngdp-64]', async () => {
+			const { host } = await renderCalendar((h) => {
+				h.preserveTime.set(true);
+				h.defaultValue.set(new Date(2025, 7, 1, 14, 30, 45, 123));
+			});
+			dayButton(5).click();
+			const emitted = host.changes.at(-1) as Date;
+			expect(emitted.getDate()).toBe(5);
+			expect(emitted.getHours()).toBe(14);
+			expect(emitted.getMinutes()).toBe(30);
+			expect(emitted.getSeconds()).toBe(45);
+			expect(emitted.getMilliseconds()).toBe(123);
+		});
+
+		it('should not emit dateChange when select is called with emit:false [ngdp-65]', async () => {
+			const { fixture, host, update } = await renderCalendar();
+			const root = fixture.debugElement.query(By.directive(BrnCalendarRoot)).injector.get(BrnCalendarRoot);
+			root.setValue(new Date(2025, 7, 5));
+			await update();
+			expect(host.changes).toEqual([]);
+			expect(host.details).toEqual([]);
+			expect(dayButton(5)).toHaveAttribute('data-selected', '');
 		});
 	});
 

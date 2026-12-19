@@ -6,6 +6,7 @@ export interface BrnCalendarConfig {
 	readonly mode: BrnCalendarMode;
 	readonly weekStartsOn: number;
 	readonly numberOfMonths: number;
+	readonly preserveTime: boolean;
 	readonly yearsBefore: number;
 	readonly yearsAfter: number;
 }
@@ -14,6 +15,7 @@ export const BRN_CALENDAR_DEFAULTS: BrnCalendarConfig = {
 	mode: 'single',
 	weekStartsOn: 0,
 	numberOfMonths: 1,
+	preserveTime: false,
 	yearsBefore: 100,
 	yearsAfter: 10,
 };
@@ -32,7 +34,7 @@ export function injectBrnCalendarConfig(): BrnCalendarConfig {
 	return calendarConfig.inject();
 }
 
-type BrnCalendarRootKey = 'mode' | 'weekStartsOn' | 'numberOfMonths';
+type BrnCalendarRootKey = 'mode' | 'weekStartsOn' | 'numberOfMonths' | 'preserveTime';
 type BrnCalendarYearKey = 'yearsBefore' | 'yearsAfter';
 
 export type BrnCalendarConfigInputs = {
@@ -53,6 +55,7 @@ export function injectBrnCalendarSettings(inputs: BrnCalendarConfigInputs): BrnC
 		mode: computed(() => inputs.mode() ?? config.mode),
 		weekStartsOn: computed(() => inputs.weekStartsOn() ?? config.weekStartsOn),
 		numberOfMonths: computed(() => inputs.numberOfMonths() ?? config.numberOfMonths),
+		preserveTime: computed(() => inputs.preserveTime() ?? config.preserveTime),
 	};
 }
 

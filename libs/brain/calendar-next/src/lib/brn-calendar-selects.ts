@@ -39,8 +39,9 @@ export class BrnCalendarMonthSelect<D> {
 	public readonly options = computed(() => brnCalendarMonthOptions(this._calendar.context(), this.month()));
 	public readonly value = computed(() => this._calendar.context().dates.getMonth(this.month()));
 
-	public pick(month: number): BrnProgramOutcome<BrnDecision> {
-		return this._calendar.send({ type: 'month-picked', month, position: this.position() });
+	public pick(month: number): BrnProgramOutcome<BrnDecision> | null {
+		const position = this.position();
+		return position === null ? null : this._calendar.send({ type: 'month-picked', month, position });
 	}
 
 	protected _changed(event: Event): void {
@@ -89,8 +90,9 @@ export class BrnCalendarYearSelect<D> {
 	);
 	public readonly value = computed(() => this._calendar.context().dates.getYear(this.month()));
 
-	public pick(year: number): BrnProgramOutcome<BrnDecision> {
-		return this._calendar.send({ type: 'year-picked', year, position: this.position() });
+	public pick(year: number): BrnProgramOutcome<BrnDecision> | null {
+		const position = this.position();
+		return position === null ? null : this._calendar.send({ type: 'year-picked', year, position });
 	}
 
 	protected _changed(event: Event): void {

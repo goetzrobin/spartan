@@ -3,6 +3,8 @@ import type { CalendarColumn } from './brn-calendar-table-fixture.test';
 export const BRN_CALENDAR_TABLE_RESTING: Record<CalendarColumn, string> = {
 	'day-focused': 'active 2026-05-20 in 2026-05-01 | accepted | [{"type":"emit-focused-change","date":"2026-05-20"}]',
 	'day-focused/same': 'active 2026-05-15 in 2026-05-01 | accepted | []',
+	'day-focused/stale-target':
+		'active 2026-05-14 in 2026-05-01 | accepted | [{"type":"emit-focused-change","date":"2026-05-14"}]',
 	'day-focused/other-month':
 		'active 2026-06-02 in 2026-06-01 | accepted | [{"type":"emit-focused-change","date":"2026-06-02"},{"type":"emit-month-change","month":"2026-06-01"}]',
 	'days-blurred': 'resting 2026-05-15 in 2026-05-01 | ignored | []',
@@ -98,4 +100,29 @@ export const BRN_CALENDAR_TABLE_RESTING: Record<CalendarColumn, string> = {
 	'year-picked':
 		'resting 2027-05-15 in 2027-05-01 | accepted | [{"type":"emit-focused-change","date":"2027-05-15"},{"type":"emit-month-change","month":"2027-05-01"}]',
 	'year-picked/rejected': 'resting 2026-05-15 in 2026-05-01 | ignored | []',
+	'view-opened': 'months 2026-05-15 in 2026-05-01 at 2026-05-01 | accepted | []',
+	'view-opened/years': 'years 2026-05-15 in 2026-05-01 at 2026-05-01 | accepted | []',
+	'view-opened/cursor-out-of-range': 'months 2026-07-10 in 2026-07-01 at 2026-07-01 | accepted | []',
+	'view-opened/disabled': 'resting 2026-05-15 in 2026-05-01 | ignored | []',
+	'view-closed': 'resting 2026-05-15 in 2026-05-01 | ignored | []',
+	'month-cell-pressed': 'resting 2026-05-15 in 2026-05-01 | ignored | []',
+	'month-cell-pressed/cut': 'resting 2026-05-15 in 2026-05-01 | ignored | []',
+	'month-cell-pressed/rejected': 'resting 2026-05-15 in 2026-05-01 | ignored | []',
+	'month-cell-pressed/second': 'resting 2026-05-15 in 2026-05-01 | ignored | []',
+	'year-cell-pressed': 'resting 2026-05-15 in 2026-05-01 | ignored | []',
+	'year-cell-pressed/cut': 'resting 2026-05-15 in 2026-05-01 | ignored | []',
+	'year-cell-pressed/rejected': 'resting 2026-05-15 in 2026-05-01 | ignored | []',
+	'cell-key-pressed': 'resting 2026-05-15 in 2026-05-01 | ignored | []',
+	'cell-key-pressed/rtl': 'resting 2026-05-15 in 2026-05-01 | ignored | []',
+	'cell-key-pressed/left': 'resting 2026-05-15 in 2026-05-01 | ignored | []',
+	'cell-key-pressed/up': 'resting 2026-05-15 in 2026-05-01 | ignored | []',
+	'cell-key-pressed/down': 'resting 2026-05-15 in 2026-05-01 | ignored | []',
+	'cell-key-pressed/home': 'resting 2026-05-15 in 2026-05-01 | ignored | []',
+	'cell-key-pressed/end': 'resting 2026-05-15 in 2026-05-01 | ignored | []',
+	'cell-key-pressed/page-up': 'resting 2026-05-15 in 2026-05-01 | ignored | []',
+	'cell-key-pressed/page-down': 'resting 2026-05-15 in 2026-05-01 | ignored | []',
+	'cell-key-pressed/blocked': 'resting 2026-05-15 in 2026-05-01 | ignored | []',
+	'cell-key-pressed/alt': 'resting 2026-05-15 in 2026-05-01 | ignored | []',
+	'cell-key-pressed/other': 'resting 2026-05-15 in 2026-05-01 | ignored | []',
+	'cell-key-pressed/disabled': 'resting 2026-05-15 in 2026-05-01 | ignored | []',
 };

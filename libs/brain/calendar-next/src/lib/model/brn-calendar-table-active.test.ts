@@ -3,6 +3,8 @@ import type { CalendarColumn } from './brn-calendar-table-fixture.test';
 export const BRN_CALENDAR_TABLE_ACTIVE: Record<CalendarColumn, string> = {
 	'day-focused': 'active 2026-05-20 in 2026-05-01 | accepted | [{"type":"emit-focused-change","date":"2026-05-20"}]',
 	'day-focused/same': 'active 2026-05-15 in 2026-05-01 | ignored | []',
+	'day-focused/stale-target':
+		'active 2026-05-14 in 2026-05-01 | accepted | [{"type":"emit-focused-change","date":"2026-05-14"}]',
 	'day-focused/other-month':
 		'active 2026-06-02 in 2026-06-01 | accepted | [{"type":"emit-focused-change","date":"2026-06-02"},{"type":"emit-month-change","month":"2026-06-01"}]',
 	'days-blurred': 'resting 2026-05-15 in 2026-05-01 | accepted | []',
@@ -98,4 +100,29 @@ export const BRN_CALENDAR_TABLE_ACTIVE: Record<CalendarColumn, string> = {
 	'year-picked':
 		'active 2027-05-15 in 2027-05-01 | accepted | [{"type":"focus-day","date":"2027-05-15","month":"2027-05-01"},{"type":"emit-focused-change","date":"2027-05-15"},{"type":"emit-month-change","month":"2027-05-01"}]',
 	'year-picked/rejected': 'active 2026-05-15 in 2026-05-01 | ignored | []',
+	'view-opened': 'months 2026-05-15 in 2026-05-01 at 2026-05-01 | accepted | []',
+	'view-opened/years': 'years 2026-05-15 in 2026-05-01 at 2026-05-01 | accepted | []',
+	'view-opened/cursor-out-of-range': 'months 2026-07-10 in 2026-07-01 at 2026-07-01 | accepted | []',
+	'view-opened/disabled': 'active 2026-05-15 in 2026-05-01 | ignored | []',
+	'view-closed': 'active 2026-05-15 in 2026-05-01 | ignored | []',
+	'month-cell-pressed': 'active 2026-05-15 in 2026-05-01 | ignored | []',
+	'month-cell-pressed/cut': 'active 2026-05-15 in 2026-05-01 | ignored | []',
+	'month-cell-pressed/rejected': 'active 2026-05-15 in 2026-05-01 | ignored | []',
+	'month-cell-pressed/second': 'active 2026-05-15 in 2026-05-01 | ignored | []',
+	'year-cell-pressed': 'active 2026-05-15 in 2026-05-01 | ignored | []',
+	'year-cell-pressed/cut': 'active 2026-05-15 in 2026-05-01 | ignored | []',
+	'year-cell-pressed/rejected': 'active 2026-05-15 in 2026-05-01 | ignored | []',
+	'cell-key-pressed': 'active 2026-05-15 in 2026-05-01 | ignored | []',
+	'cell-key-pressed/rtl': 'active 2026-05-15 in 2026-05-01 | ignored | []',
+	'cell-key-pressed/left': 'active 2026-05-15 in 2026-05-01 | ignored | []',
+	'cell-key-pressed/up': 'active 2026-05-15 in 2026-05-01 | ignored | []',
+	'cell-key-pressed/down': 'active 2026-05-15 in 2026-05-01 | ignored | []',
+	'cell-key-pressed/home': 'active 2026-05-15 in 2026-05-01 | ignored | []',
+	'cell-key-pressed/end': 'active 2026-05-15 in 2026-05-01 | ignored | []',
+	'cell-key-pressed/page-up': 'active 2026-05-15 in 2026-05-01 | ignored | []',
+	'cell-key-pressed/page-down': 'active 2026-05-15 in 2026-05-01 | ignored | []',
+	'cell-key-pressed/blocked': 'active 2026-05-15 in 2026-05-01 | ignored | []',
+	'cell-key-pressed/alt': 'active 2026-05-15 in 2026-05-01 | ignored | []',
+	'cell-key-pressed/other': 'active 2026-05-15 in 2026-05-01 | ignored | []',
+	'cell-key-pressed/disabled': 'active 2026-05-15 in 2026-05-01 | ignored | []',
 };
