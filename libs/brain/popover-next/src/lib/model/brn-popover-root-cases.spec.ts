@@ -1,6 +1,6 @@
 import { brnMs } from '@spartan-ng/brain/core';
 import { brnDefaultContext } from './brn-popover-context';
-import { brnPopoverActiveTrigger, brnPopoverTriggerStatus } from './brn-popover-derived';
+import { brnPopoverActiveTrigger, brnPopoverPressOpened, brnPopoverTriggerStatus } from './brn-popover-derived';
 import type { BrnPopoverContext, BrnPopoverEvent, BrnPopoverState, BrnPopoverStep } from './brn-popover-model';
 import { toBrnTriggerId } from './brn-popover-model';
 import { initialBrnPopoverState, nextBrnPopoverState } from './brn-popover-transition';
@@ -237,5 +237,17 @@ describe('content-replaced', () => {
 		const closing = run(kept, [press, press, { type: 'content-replaced' }]);
 		expect(closing.state).toMatchObject({ kind: 'closed', kept: false });
 		expect(run(plain, [{ type: 'content-replaced' }]).steps[0]).toMatchObject({ commands: [], request: null });
+	});
+});
+
+describe('brnPopoverPressOpened', () => {
+	const programOpen: BrnPopoverEvent = { type: 'program-open', trigger: null };
+
+	it('is true only while a trigger press owns the open popup', () => {
+		expect(brnPopoverPressOpened(run(plain, [press]).state)).toBe(true);
+		expect(brnPopoverPressOpened(run(plain, [hoverNow]).state)).toBe(false);
+		expect(brnPopoverPressOpened(run(plain, [programOpen]).state)).toBe(false);
+		expect(brnPopoverPressOpened(run(plain, [press, press]).state)).toBe(false);
+		expect(brnPopoverPressOpened(initialBrnPopoverState(false, plain))).toBe(false);
 	});
 });
