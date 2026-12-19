@@ -1,4 +1,4 @@
-import { type BrnTimeCommand, type BrnTimeExecutor, brnMs, brnPx } from '@spartan-ng/brain/core';
+import { type BrnTimeCommand, type BrnTimeExecutor, brnPx } from '@spartan-ng/brain/core';
 import {
 	brnDrawerActiveElement,
 	brnDrawerAnimateScroll,
@@ -15,9 +15,8 @@ import {
 import type { BrnDrawerKeyboardCommand, BrnDrawerKeyboardEvent } from './model/brn-drawer-keyboard-model';
 
 export const BRN_DRAWER_KEYBOARD_INSET = '--drawer-keyboard-inset';
-const REALIGN_INTERVAL = brnMs(150);
 
-export type BrnDrawerKeyboardTimer = 'align' | 'realign';
+export type BrnDrawerKeyboardTimer = 'align' | 'realign' | 'tap-focus';
 export type BrnDrawerKeyboardTimeCommand = Extract<
 	BrnTimeCommand<BrnDrawerKeyboardTimer>,
 	{ readonly type: 'after-frame' | 'after-delay' }
@@ -89,7 +88,7 @@ function brnRunDrawerKeyboardMeasure(
 function brnRunDrawerKeyboardTime(
 	command: Extract<
 		BrnDrawerKeyboardCommand<HTMLElement>,
-		{ type: 'request-frame' | 'cancel-frame' | 'start-realign' | 'cancel-realign' }
+		{ type: 'request-frame' | 'cancel-frame' | 'start-realign' | 'cancel-realign' | 'start-tap-focus-timer' }
 	>,
 	time: BrnTimeExecutor<BrnDrawerKeyboardTimeCommand>,
 ): void {
@@ -105,11 +104,16 @@ function brnRunDrawerKeyboardTime(
 		}
 		case 'start-realign': {
 			time.cancel('realign');
-			time.run({ type: 'after-delay', delay: REALIGN_INTERVAL, token: 'realign' });
+			time.run({ type: 'after-delay', delay: command.delay, token: 'realign' });
 			return;
 		}
 		case 'cancel-realign': {
 			time.cancel('realign');
+			return;
+		}
+		case 'start-tap-focus-timer': {
+			time.cancel('tap-focus');
+			time.run({ type: 'after-delay', delay: command.delay, token: 'tap-focus' });
 			return;
 		}
 	}
@@ -138,7 +142,8 @@ export function brnRunDrawerKeyboardCommand(
 		case 'request-frame':
 		case 'cancel-frame':
 		case 'start-realign':
-		case 'cancel-realign': {
+		case 'cancel-realign':
+		case 'start-tap-focus-timer': {
 			brnRunDrawerKeyboardTime(command, target.time);
 			return;
 		}
@@ -184,7 +189,6 @@ export function brnRunDrawerKeyboardCommand(
 		}
 		case 'focus-without-scroll': {
 			brnDrawerFocusWithoutScroll(command.field);
-			target.send({ type: 'tap-focus-returned' });
 			return;
 		}
 		case 'dispatch-click': {

@@ -1,4 +1,4 @@
-import type { BrnPx } from '@spartan-ng/brain/core/pure';
+import { type BrnMs, type BrnPx, brnMs } from '@spartan-ng/brain/core/pure';
 import type {
 	BrnDrawerKeyboardAlign,
 	BrnDrawerKeyboardBand,
@@ -11,9 +11,12 @@ import type {
 } from './brn-drawer-keyboard-viewport';
 
 export const BRN_DRAWER_KEYBOARD_REALIGN_PASSES = 4;
+export const BRN_DRAWER_KEYBOARD_REALIGN_INTERVAL = brnMs(150);
+export const BRN_DRAWER_KEYBOARD_TAP_FOCUS_SETTLE = brnMs(0);
 export const BRN_DRAWER_KEYBOARD_TAP_MOVE_THRESHOLD = 10;
 
 export interface BrnDrawerKeyboardContext {
+	readonly open: boolean;
 	readonly modal: boolean;
 	readonly nestedOpen: boolean;
 	readonly android: boolean;
@@ -67,7 +70,7 @@ export interface BrnDrawerKeyboardSession<N> {
 }
 
 export type BrnDrawerKeyboardState<N> =
-	| { readonly kind: 'inactive'; readonly open: boolean; readonly root: N | null }
+	| { readonly kind: 'inactive'; readonly root: N | null }
 	| { readonly kind: 'starting'; readonly root: N }
 	| ({ readonly kind: 'active' } & BrnDrawerKeyboardSession<N>);
 
@@ -155,7 +158,7 @@ export type BrnDrawerKeyboardEvent<N> =
 	| ({ readonly type: 'touch-moved' } & BrnDrawerKeyboardPoint)
 	| { readonly type: 'touch-ended'; readonly tap: BrnDrawerKeyboardTap<N> }
 	| { readonly type: 'touch-cancelled' }
-	| { readonly type: 'tap-focus-returned' };
+	| { readonly type: 'tap-focus-timer-elapsed' };
 
 export type BrnDrawerKeyboardOutsideEvent = never;
 
@@ -179,7 +182,8 @@ export type BrnDrawerKeyboardCommand<N> =
 	| { readonly type: 'scroll-to'; readonly scroller: N; readonly top: BrnPx }
 	| { readonly type: 'request-frame' }
 	| { readonly type: 'cancel-frame' }
-	| { readonly type: 'start-realign' }
+	| { readonly type: 'start-realign'; readonly delay: BrnMs }
+	| { readonly type: 'start-tap-focus-timer'; readonly delay: BrnMs }
 	| { readonly type: 'cancel-realign' }
 	| { readonly type: 'override-geometry'; readonly field: N; readonly translateY: BrnPx }
 	| { readonly type: 'restore-geometry'; readonly field: N; readonly previous: BrnDrawerKeyboardInlineStyle }
@@ -194,6 +198,6 @@ export interface BrnDrawerKeyboardStep<N> {
 	readonly prevent: boolean;
 }
 
-export function brnInitialDrawerKeyboardState<N>(open = false): BrnDrawerKeyboardState<N> {
-	return { kind: 'inactive', open, root: null };
+export function brnInitialDrawerKeyboardState<N>(): BrnDrawerKeyboardState<N> {
+	return { kind: 'inactive', root: null };
 }

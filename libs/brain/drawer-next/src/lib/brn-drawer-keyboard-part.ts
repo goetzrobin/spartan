@@ -13,6 +13,7 @@ import {
 import {
 	type BrnDrawerKeyboardRunTarget,
 	type BrnDrawerKeyboardTimeCommand,
+	type BrnDrawerKeyboardTimer,
 	brnRunDrawerKeyboardCommand,
 } from './brn-drawer-keyboard-runner';
 import { type BrnDrawerRootRef, injectBrnDrawerRoot } from './brn-drawer-token';
@@ -30,9 +31,11 @@ export type BrnDrawerKeyboardViewportEvent = Extract<
 	{ type: 'viewport-attached' | 'viewport-detached' | 'touch-started' | 'touch-ended' | 'touch-cancelled' }
 >;
 
+export const BRN_DRAWER_KEYBOARD_OBSERVED: unique symbol = Symbol('BrnDrawerKeyboardObserved');
+
 export interface BrnDrawerVirtualKeyboardRef {
 	readonly drawer: BrnDrawerRootRef;
-	viewportObserved(event: BrnDrawerKeyboardViewportEvent): boolean;
+	[BRN_DRAWER_KEYBOARD_OBSERVED](event: BrnDrawerKeyboardViewportEvent): boolean;
 }
 
 export function injectBrnDrawerOwnKeyboard(drawer: BrnDrawerRootRef): BrnDrawerVirtualKeyboardRef | null {
@@ -68,7 +71,7 @@ export class BrnDrawerVirtualKeyboardProvider implements BrnDrawerVirtualKeyboar
 		zone: inject(NgZone),
 		finished: (ended) => {
 			if (ended.outcome !== 'completed') return;
-			this.send({ type: ended.token === 'align' ? 'frame-elapsed' : 'realign-elapsed' });
+			this.send({ type: brnDrawerKeyboardTimerEvent(ended.token) });
 		},
 	});
 	private readonly _program = brnProgram<
@@ -77,7 +80,7 @@ export class BrnDrawerVirtualKeyboardProvider implements BrnDrawerVirtualKeyboar
 		BrnDrawerKeyboardCommand<HTMLElement>,
 		boolean
 	>({
-		initial: brnInitialDrawerKeyboardState(this._popover.isOpen()),
+		initial: brnInitialDrawerKeyboardState(),
 		update: (state, event) => {
 			const next = nextBrnDrawerKeyboardState(state, event, this._context());
 			return { state: next.state, commands: next.commands, result: next.prevent };
@@ -158,7 +161,7 @@ export class BrnDrawerVirtualKeyboardProvider implements BrnDrawerVirtualKeyboar
 		if (touch !== null) this.send({ type: 'touch-moved', x: brnPx(touch.clientX), y: brnPx(touch.clientY) });
 	};
 
-	viewportObserved(event: BrnDrawerKeyboardViewportEvent): boolean {
+	[BRN_DRAWER_KEYBOARD_OBSERVED](event: BrnDrawerKeyboardViewportEvent): boolean {
 		return this.send(event);
 	}
 
@@ -169,6 +172,7 @@ export class BrnDrawerVirtualKeyboardProvider implements BrnDrawerVirtualKeyboar
 
 	private _context(): BrnDrawerKeyboardContext {
 		return {
+			open: this._popover.isOpen(),
 			modal: this._popover.activeModal() === true,
 			nestedOpen: this.drawer.nestedCount() > 0,
 			android: this._view !== null && brnDrawerAndroid(this._view),
@@ -214,4 +218,23 @@ export class BrnDrawerVirtualKeyboardProvider implements BrnDrawerVirtualKeyboar
 function brnDrawerFocusedTarget(event: FocusEvent): HTMLElement | null {
 	const target = brnDrawerEventTarget(event);
 	return target instanceof HTMLElement ? target : null;
+}
+
+function brnDrawerKeyboardTimerEvent(
+	token: BrnDrawerKeyboardTimer,
+): Extract<
+	BrnDrawerKeyboardEvent<HTMLElement>,
+	{ type: 'frame-elapsed' | 'realign-elapsed' | 'tap-focus-timer-elapsed' }
+>['type'] {
+	switch (token) {
+		case 'align': {
+			return 'frame-elapsed';
+		}
+		case 'realign': {
+			return 'realign-elapsed';
+		}
+		case 'tap-focus': {
+			return 'tap-focus-timer-elapsed';
+		}
+	}
 }

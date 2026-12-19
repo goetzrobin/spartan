@@ -32,20 +32,21 @@ const active = brnDrawerKeyboardActive;
 export function nextBrnDrawerKeyboardInactive<N>(
 	state: Extract<State<N>, { kind: 'inactive' }>,
 	event: BrnDrawerKeyboardEvent<N>,
+	context: Context,
 ): Step<N> {
 	switch (event.type) {
 		case 'opened': {
-			if (state.root === null) return step({ ...state, open: true });
+			if (state.root === null) return step(state);
 			return step({ kind: 'starting', root: state.root }, [{ type: 'read-session', root: state.root }]);
 		}
 		case 'closed': {
-			return step({ ...state, open: false });
+			return step(state);
 		}
 		case 'provider-destroyed': {
-			return step<N>({ kind: 'inactive', open: false, root: null });
+			return step<N>({ kind: 'inactive', root: null });
 		}
 		case 'viewport-attached': {
-			if (!state.open) return step({ ...state, root: event.root });
+			if (!context.open) return step({ ...state, root: event.root });
 			return step({ kind: 'starting', root: event.root }, [{ type: 'read-session', root: event.root }]);
 		}
 		case 'viewport-detached': {
@@ -67,7 +68,7 @@ export function nextBrnDrawerKeyboardInactive<N>(
 		case 'touch-moved':
 		case 'touch-ended':
 		case 'touch-cancelled':
-		case 'tap-focus-returned': {
+		case 'tap-focus-timer-elapsed': {
 			return step(state);
 		}
 	}
@@ -105,16 +106,16 @@ export function nextBrnDrawerKeyboardStarting<N>(
 			return started(state.root, event, context);
 		}
 		case 'closed': {
-			return step({ kind: 'inactive', open: false, root: state.root });
+			return step({ kind: 'inactive', root: state.root });
 		}
 		case 'provider-destroyed': {
-			return step<N>({ kind: 'inactive', open: false, root: null });
+			return step<N>({ kind: 'inactive', root: null });
 		}
 		case 'viewport-attached': {
 			return step({ kind: 'starting', root: event.root }, [{ type: 'read-session', root: event.root }]);
 		}
 		case 'viewport-detached': {
-			return step<N>({ kind: 'inactive', open: true, root: null });
+			return step<N>({ kind: 'inactive', root: null });
 		}
 		case 'opened':
 		case 'focused':
@@ -132,7 +133,7 @@ export function nextBrnDrawerKeyboardStarting<N>(
 		case 'touch-moved':
 		case 'touch-ended':
 		case 'touch-cancelled':
-		case 'tap-focus-returned': {
+		case 'tap-focus-timer-elapsed': {
 			return step(state);
 		}
 	}

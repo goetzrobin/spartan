@@ -6,7 +6,9 @@ import {
 	nextBrnDrawerKeyboardStarting,
 } from './brn-drawer-keyboard-lifecycle';
 import {
+	BRN_DRAWER_KEYBOARD_REALIGN_INTERVAL,
 	BRN_DRAWER_KEYBOARD_REALIGN_PASSES,
+	BRN_DRAWER_KEYBOARD_TAP_FOCUS_SETTLE,
 	BRN_DRAWER_KEYBOARD_TAP_MOVE_THRESHOLD,
 	type BrnDrawerKeyboardCommand,
 	type BrnDrawerKeyboardContext,
@@ -61,7 +63,7 @@ function focusEntered<N>(
 		if (detected.viewport === null) return frame(detected.session);
 		return {
 			session: { ...detected.session, realign: { kind: 'waiting', remaining: BRN_DRAWER_KEYBOARD_REALIGN_PASSES } },
-			commands: [{ type: 'start-realign' }, { type: 'request-frame' }],
+			commands: [{ type: 'start-realign', delay: BRN_DRAWER_KEYBOARD_REALIGN_INTERVAL }, { type: 'request-frame' }],
 		};
 	});
 }
@@ -127,6 +129,7 @@ function tapped<N>(session: Session<N>, tap: BrnDrawerKeyboardTap<N>, context: C
 				{ type: 'focus-without-scroll', field: tap.focus },
 				{ type: 'dispatch-click', target: tap.click, x: tap.point.x, y: tap.point.y },
 				{ type: 'restore-focus-options', field: tap.focus },
+				{ type: 'start-tap-focus-timer', delay: BRN_DRAWER_KEYBOARD_TAP_FOCUS_SETTLE },
 			],
 		},
 		true,
@@ -139,7 +142,7 @@ function realigned<N>(session: Session<N>, context: Context): SessionStep<N> {
 	if (remaining <= 0) return { session: { ...aligned.session, realign: { kind: 'idle' } }, commands: aligned.commands };
 	return {
 		session: { ...aligned.session, realign: { kind: 'waiting', remaining } },
-		commands: [{ type: 'start-realign' }, ...aligned.commands],
+		commands: [{ type: 'start-realign', delay: BRN_DRAWER_KEYBOARD_REALIGN_INTERVAL }, ...aligned.commands],
 	};
 }
 
@@ -155,13 +158,13 @@ function nextActive<N>(
 			return step(state);
 		}
 		case 'closed': {
-			return step({ kind: 'inactive', open: false, root: state.root }, brnDrawerKeyboardCleanedUp(session));
+			return step({ kind: 'inactive', root: state.root }, brnDrawerKeyboardCleanedUp(session));
 		}
 		case 'provider-destroyed': {
-			return step<N>({ kind: 'inactive', open: false, root: null }, brnDrawerKeyboardCleanedUp(session));
+			return step<N>({ kind: 'inactive', root: null }, brnDrawerKeyboardCleanedUp(session));
 		}
 		case 'viewport-detached': {
-			return step({ kind: 'inactive', open: true, root: null }, brnDrawerKeyboardCleanedUp(session));
+			return step<N>({ kind: 'inactive', root: null }, brnDrawerKeyboardCleanedUp(session));
 		}
 		case 'viewport-attached': {
 			if (event.root === state.root) return step(state);
@@ -225,7 +228,7 @@ function nextActive<N>(
 		case 'touch-ended': {
 			return tapped(session, event.tap, context);
 		}
-		case 'tap-focus-returned': {
+		case 'tap-focus-timer-elapsed': {
 			return active({ session: { ...session, programmatic: false }, commands: [] });
 		}
 	}
@@ -238,7 +241,7 @@ export function nextBrnDrawerKeyboardState<N>(
 ): Step<N> {
 	switch (state.kind) {
 		case 'inactive': {
-			return nextBrnDrawerKeyboardInactive(state, event);
+			return nextBrnDrawerKeyboardInactive(state, event, context);
 		}
 		case 'starting': {
 			return nextBrnDrawerKeyboardStarting(state, event, context);

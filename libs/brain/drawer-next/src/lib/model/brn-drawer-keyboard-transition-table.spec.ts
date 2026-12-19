@@ -13,7 +13,8 @@ type El = 'root' | 'input' | 'other' | 'scroller';
 type Event = BrnDrawerKeyboardEvent<El>;
 type State = BrnDrawerKeyboardState<El>;
 
-const context: BrnDrawerKeyboardContext = { modal: true, nestedOpen: false, android: false };
+const context: BrnDrawerKeyboardContext = { open: true, modal: true, nestedOpen: false, android: false };
+const closedContext: BrnDrawerKeyboardContext = { ...context, open: false };
 const origin = { x: brnPx(0), y: brnPx(0) };
 const keyboard: BrnDrawerKeyboardViewportReading = {
 	kind: 'available',
@@ -33,9 +34,9 @@ const baseline = {
 	computedScrollPaddingBottom: brnPx(0),
 };
 
-function after(events: readonly Event[]): State {
+function after(events: readonly Event[], within = context): State {
 	return events.reduce(
-		(state, event) => nextBrnDrawerKeyboardState(state, event, context).state,
+		(state, event) => nextBrnDrawerKeyboardState(state, event, within).state,
 		brnInitialDrawerKeyboardState<El>(),
 	);
 }
@@ -51,12 +52,20 @@ const started: readonly Event[] = [{ type: 'opened' }, { type: 'viewport-attache
 const focused: Event = { type: 'focus-entered', field: 'input', viewport: keyboard };
 
 type Row =
-	'inactive' | 'inactive/open' | 'inactive/rooted' | 'starting' | 'active' | 'active/field' | 'active/touch-pressed';
+	| 'inactive'
+	| 'inactive/rooted'
+	| 'closed: inactive'
+	| 'closed: inactive/rooted'
+	| 'starting'
+	| 'active'
+	| 'active/field'
+	| 'active/touch-pressed';
 
 const rows: Record<Row, State> = {
 	inactive: brnInitialDrawerKeyboardState(),
-	'inactive/open': after([{ type: 'opened' }]),
-	'inactive/rooted': after([{ type: 'viewport-attached', root: 'root' }]),
+	'inactive/rooted': after([{ type: 'viewport-attached', root: 'root' }], closedContext),
+	'closed: inactive': brnInitialDrawerKeyboardState(),
+	'closed: inactive/rooted': after([{ type: 'viewport-attached', root: 'root' }], closedContext),
 	starting: after(started.slice(0, 2)),
 	active: after(started),
 	'active/field': after([...started, focused]),
@@ -122,7 +131,7 @@ const columns = {
 		},
 	},
 	'touch-cancelled': { type: 'touch-cancelled' },
-	'tap-focus-returned': { type: 'tap-focus-returned' },
+	'tap-focus-timer-elapsed': { type: 'tap-focus-timer-elapsed' },
 } satisfies Record<string, Event>;
 
 type Column = keyof typeof columns;
@@ -130,7 +139,7 @@ type Column = keyof typeof columns;
 function label(state: State): string {
 	switch (state.kind) {
 		case 'inactive': {
-			return ['inactive', state.open ? 'open' : '', state.root === null ? '' : 'rooted'].filter(Boolean).join('/');
+			return state.root === null ? 'inactive' : 'inactive/rooted';
 		}
 		case 'starting': {
 			return 'starting';
@@ -146,14 +155,72 @@ function label(state: State): string {
 	}
 }
 
-function outcome(state: State, event: Event): string {
-	const next = nextBrnDrawerKeyboardState(state, event, context);
+function outcome(row: Row, event: Event): string {
+	const next = nextBrnDrawerKeyboardState(rows[row], event, row.startsWith('closed: ') ? closedContext : context);
 	return `${label(next.state)} | ${next.commands.map((command) => command.type).join(' ')}`;
 }
 
 const table: Record<Row, Record<Column, string>> = {
 	inactive: {
-		opened: 'inactive/open | ',
+		opened: 'inactive | ',
+		closed: 'inactive | ',
+		'provider-destroyed': 'inactive | ',
+		'viewport-attached': 'starting | read-session',
+		'viewport-attached/other-root': 'starting | read-session',
+		'viewport-detached': 'inactive | ',
+		'session-read': 'inactive | ',
+		'session-read/focused-field': 'inactive | ',
+		focused: 'inactive | ',
+		'focus-entered': 'inactive | ',
+		'focus-entered/outside': 'inactive | ',
+		'focus-left': 'inactive | ',
+		'focus-left/to-field': 'inactive | ',
+		'viewport-changed': 'inactive | ',
+		'viewport-changed/focused-field': 'inactive | ',
+		'page-scrolled': 'inactive | ',
+		'pointer-pressed': 'inactive | ',
+		'frame-elapsed': 'inactive | ',
+		'realign-elapsed': 'inactive | ',
+		'page-measured': 'inactive | ',
+		'alignment-measured': 'inactive | ',
+		'scroll-measured': 'inactive | ',
+		'touch-started': 'inactive | ',
+		'touch-moved': 'inactive | ',
+		'touch-ended': 'inactive | ',
+		'touch-cancelled': 'inactive | ',
+		'tap-focus-timer-elapsed': 'inactive | ',
+	},
+	'inactive/rooted': {
+		opened: 'starting | read-session',
+		closed: 'inactive/rooted | ',
+		'provider-destroyed': 'inactive | ',
+		'viewport-attached': 'starting | read-session',
+		'viewport-attached/other-root': 'starting | read-session',
+		'viewport-detached': 'inactive | ',
+		'session-read': 'inactive/rooted | ',
+		'session-read/focused-field': 'inactive/rooted | ',
+		focused: 'inactive/rooted | ',
+		'focus-entered': 'inactive/rooted | ',
+		'focus-entered/outside': 'inactive/rooted | ',
+		'focus-left': 'inactive/rooted | ',
+		'focus-left/to-field': 'inactive/rooted | ',
+		'viewport-changed': 'inactive/rooted | ',
+		'viewport-changed/focused-field': 'inactive/rooted | ',
+		'page-scrolled': 'inactive/rooted | ',
+		'pointer-pressed': 'inactive/rooted | ',
+		'frame-elapsed': 'inactive/rooted | ',
+		'realign-elapsed': 'inactive/rooted | ',
+		'page-measured': 'inactive/rooted | ',
+		'alignment-measured': 'inactive/rooted | ',
+		'scroll-measured': 'inactive/rooted | ',
+		'touch-started': 'inactive/rooted | ',
+		'touch-moved': 'inactive/rooted | ',
+		'touch-ended': 'inactive/rooted | ',
+		'touch-cancelled': 'inactive/rooted | ',
+		'tap-focus-timer-elapsed': 'inactive/rooted | ',
+	},
+	'closed: inactive': {
+		opened: 'inactive | ',
 		closed: 'inactive | ',
 		'provider-destroyed': 'inactive | ',
 		'viewport-attached': 'inactive/rooted | ',
@@ -179,38 +246,9 @@ const table: Record<Row, Record<Column, string>> = {
 		'touch-moved': 'inactive | ',
 		'touch-ended': 'inactive | ',
 		'touch-cancelled': 'inactive | ',
-		'tap-focus-returned': 'inactive | ',
+		'tap-focus-timer-elapsed': 'inactive | ',
 	},
-	'inactive/open': {
-		opened: 'inactive/open | ',
-		closed: 'inactive | ',
-		'provider-destroyed': 'inactive | ',
-		'viewport-attached': 'starting | read-session',
-		'viewport-attached/other-root': 'starting | read-session',
-		'viewport-detached': 'inactive/open | ',
-		'session-read': 'inactive/open | ',
-		'session-read/focused-field': 'inactive/open | ',
-		focused: 'inactive/open | ',
-		'focus-entered': 'inactive/open | ',
-		'focus-entered/outside': 'inactive/open | ',
-		'focus-left': 'inactive/open | ',
-		'focus-left/to-field': 'inactive/open | ',
-		'viewport-changed': 'inactive/open | ',
-		'viewport-changed/focused-field': 'inactive/open | ',
-		'page-scrolled': 'inactive/open | ',
-		'pointer-pressed': 'inactive/open | ',
-		'frame-elapsed': 'inactive/open | ',
-		'realign-elapsed': 'inactive/open | ',
-		'page-measured': 'inactive/open | ',
-		'alignment-measured': 'inactive/open | ',
-		'scroll-measured': 'inactive/open | ',
-		'touch-started': 'inactive/open | ',
-		'touch-moved': 'inactive/open | ',
-		'touch-ended': 'inactive/open | ',
-		'touch-cancelled': 'inactive/open | ',
-		'tap-focus-returned': 'inactive/open | ',
-	},
-	'inactive/rooted': {
+	'closed: inactive/rooted': {
 		opened: 'starting | read-session',
 		closed: 'inactive/rooted | ',
 		'provider-destroyed': 'inactive | ',
@@ -237,7 +275,7 @@ const table: Record<Row, Record<Column, string>> = {
 		'touch-moved': 'inactive/rooted | ',
 		'touch-ended': 'inactive/rooted | ',
 		'touch-cancelled': 'inactive/rooted | ',
-		'tap-focus-returned': 'inactive/rooted | ',
+		'tap-focus-timer-elapsed': 'inactive/rooted | ',
 	},
 	starting: {
 		opened: 'starting | ',
@@ -245,7 +283,7 @@ const table: Record<Row, Record<Column, string>> = {
 		'provider-destroyed': 'inactive | ',
 		'viewport-attached': 'starting | read-session',
 		'viewport-attached/other-root': 'starting | read-session',
-		'viewport-detached': 'inactive/open | ',
+		'viewport-detached': 'inactive | ',
 		'session-read': 'active | listen',
 		'session-read/focused-field': 'active/field | listen request-frame',
 		focused: 'starting | ',
@@ -266,7 +304,7 @@ const table: Record<Row, Record<Column, string>> = {
 		'touch-moved': 'starting | ',
 		'touch-ended': 'starting | ',
 		'touch-cancelled': 'starting | ',
-		'tap-focus-returned': 'starting | ',
+		'tap-focus-timer-elapsed': 'starting | ',
 	},
 	active: {
 		opened: 'active | ',
@@ -274,7 +312,7 @@ const table: Record<Row, Record<Column, string>> = {
 		'provider-destroyed': 'inactive | unlisten cancel-frame cancel-realign remove-inset',
 		'viewport-attached': 'active | ',
 		'viewport-attached/other-root': 'starting | unlisten cancel-frame cancel-realign remove-inset read-session',
-		'viewport-detached': 'inactive/open | unlisten cancel-frame cancel-realign remove-inset',
+		'viewport-detached': 'inactive | unlisten cancel-frame cancel-realign remove-inset',
 		'session-read': 'active | ',
 		'session-read/focused-field': 'active | ',
 		focused: 'active | ',
@@ -295,7 +333,7 @@ const table: Record<Row, Record<Column, string>> = {
 		'touch-moved': 'active | ',
 		'touch-ended': 'active | ',
 		'touch-cancelled': 'active | ',
-		'tap-focus-returned': 'active | ',
+		'tap-focus-timer-elapsed': 'active | ',
 	},
 	'active/field': {
 		opened: 'active/field | ',
@@ -303,7 +341,7 @@ const table: Record<Row, Record<Column, string>> = {
 		'provider-destroyed': 'inactive | unlisten cancel-frame cancel-realign remove-inset',
 		'viewport-attached': 'active/field | ',
 		'viewport-attached/other-root': 'starting | unlisten cancel-frame cancel-realign remove-inset read-session',
-		'viewport-detached': 'inactive/open | unlisten cancel-frame cancel-realign remove-inset',
+		'viewport-detached': 'inactive | unlisten cancel-frame cancel-realign remove-inset',
 		'session-read': 'active/field | ',
 		'session-read/focused-field': 'active/field | ',
 		focused: 'active/field | ',
@@ -324,7 +362,7 @@ const table: Record<Row, Record<Column, string>> = {
 		'touch-moved': 'active/field | ',
 		'touch-ended': 'active/field | ',
 		'touch-cancelled': 'active/field | ',
-		'tap-focus-returned': 'active/field | ',
+		'tap-focus-timer-elapsed': 'active/field | ',
 	},
 	'active/touch-pressed': {
 		opened: 'active/touch-pressed | ',
@@ -332,7 +370,7 @@ const table: Record<Row, Record<Column, string>> = {
 		'provider-destroyed': 'inactive | unlisten cancel-frame cancel-realign remove-inset',
 		'viewport-attached': 'active/touch-pressed | ',
 		'viewport-attached/other-root': 'starting | unlisten cancel-frame cancel-realign remove-inset read-session',
-		'viewport-detached': 'inactive/open | unlisten cancel-frame cancel-realign remove-inset',
+		'viewport-detached': 'inactive | unlisten cancel-frame cancel-realign remove-inset',
 		'session-read': 'active/touch-pressed | ',
 		'session-read/focused-field': 'active/touch-pressed | ',
 		focused: 'active/touch-pressed | ',
@@ -351,9 +389,9 @@ const table: Record<Row, Record<Column, string>> = {
 		'scroll-measured': 'active/touch-pressed | ',
 		'touch-started': 'active/touch-pressed | ',
 		'touch-moved': 'active/touch-moved | ',
-		'touch-ended': 'active | focus-without-scroll dispatch-click restore-focus-options',
+		'touch-ended': 'active | focus-without-scroll dispatch-click restore-focus-options start-tap-focus-timer',
 		'touch-cancelled': 'active | ',
-		'tap-focus-returned': 'active/touch-pressed | ',
+		'tap-focus-timer-elapsed': 'active/touch-pressed | ',
 	},
 };
 
@@ -361,7 +399,7 @@ describe('brn drawer virtual keyboard transition table', () => {
 	for (const row of Object.keys(rows) as Row[]) {
 		for (const column of Object.keys(columns) as Column[]) {
 			it(`${row} x ${column}`, () => {
-				expect(outcome(rows[row], columns[column])).toBe(table[row][column]);
+				expect(outcome(row, columns[column])).toBe(table[row][column]);
 			});
 		}
 	}

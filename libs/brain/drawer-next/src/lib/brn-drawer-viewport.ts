@@ -11,7 +11,7 @@ import {
 	brnDrawerTouchSource,
 	brnDrawerTouchTarget,
 } from './brn-drawer-dom';
-import { injectBrnDrawerOwnKeyboard } from './brn-drawer-keyboard-part';
+import { BRN_DRAWER_KEYBOARD_OBSERVED, injectBrnDrawerOwnKeyboard } from './brn-drawer-keyboard-part';
 import { brnDrawerKeyboardTap } from './brn-drawer-keyboard-tap';
 import { injectBrnDrawerRoot } from './brn-drawer-token';
 import type { BrnDrawerSwipeCloseAnswer } from './model/brn-drawer-model';
@@ -82,7 +82,11 @@ export class BrnDrawerSwipeEvents {
 		const popup = this._popover.parts.content();
 		const touch = event.touches[0];
 		if (touch !== undefined && event.touches.length === 1)
-			this._keyboard?.viewportObserved({ type: 'touch-started', x: brnPx(touch.clientX), y: brnPx(touch.clientY) });
+			this._keyboard?.[BRN_DRAWER_KEYBOARD_OBSERVED]({
+				type: 'touch-started',
+				x: brnPx(touch.clientX),
+				y: brnPx(touch.clientY),
+			});
 		if (popup === null || touch === undefined || event.touches.length > 1) return;
 		this._drawer.sendTouch({
 			type: 'touch-started',
@@ -94,8 +98,10 @@ export class BrnDrawerSwipeEvents {
 
 	protected _touchEnd(event: TouchEvent): void {
 		if (
-			this._keyboard?.viewportObserved({ type: 'touch-ended', tap: brnDrawerKeyboardTap(event, this._element) }) ===
-			true
+			this._keyboard?.[BRN_DRAWER_KEYBOARD_OBSERVED]({
+				type: 'touch-ended',
+				tap: brnDrawerKeyboardTap(event, this._element),
+			}) === true
 		) {
 			event.preventDefault();
 		}
@@ -109,7 +115,7 @@ export class BrnDrawerSwipeEvents {
 	}
 
 	protected _touchCancel(event: TouchEvent): void {
-		this._keyboard?.viewportObserved({ type: 'touch-cancelled' });
+		this._keyboard?.[BRN_DRAWER_KEYBOARD_OBSERVED]({ type: 'touch-cancelled' });
 		const touch = event.changedTouches.item(0);
 		if (touch === null) return;
 		this._drawer.sendTouch({ type: 'touch-cancelled', source: brnDrawerTouchSource(touch) });
@@ -126,9 +132,9 @@ export class BrnDrawerViewport {
 	private readonly _keyboard = injectBrnDrawerOwnKeyboard(injectBrnDrawerRoot('Viewport'));
 
 	constructor() {
-		this._keyboard?.viewportObserved({ type: 'viewport-attached', root: this.element });
+		this._keyboard?.[BRN_DRAWER_KEYBOARD_OBSERVED]({ type: 'viewport-attached', root: this.element });
 		inject(DestroyRef).onDestroy(() => {
-			this._keyboard?.viewportObserved({ type: 'viewport-detached' });
+			this._keyboard?.[BRN_DRAWER_KEYBOARD_OBSERVED]({ type: 'viewport-detached' });
 		});
 	}
 }
