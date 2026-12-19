@@ -245,7 +245,7 @@ function stepped<Item>(
 			return graced(state, (grace) => brnMenuGraceStarted(grace, event, context.graceIdleMs));
 		}
 		case 'pointer-entered': {
-			return brnMenuEntered(state, event.waits, () => brnMenuPointed(state, event, context));
+			return brnMenuEntered(state, event, brnMenuPointed(state, event, context));
 		}
 		case 'pointer-moved': {
 			return brnMenuMoved(state, brnMenuPointed(state, event, context), event.item);

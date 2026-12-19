@@ -27,14 +27,17 @@ export function brnMenuPointed<Item>(
 }
 
 export function brnMenuEntered<Item>(
-	state: BrnMenuLive<Item>,
-	waits: boolean,
-	entered: () => BrnMenuStep<Item>,
+	before: BrnMenuLive<Item>,
+	event: Extract<BrnMenuEvent<Item>, { type: 'pointer-entered' }>,
+	step: BrnMenuStep<Item>,
 ): BrnMenuStep<Item> {
-	if (waits && state.kind === 'browsing' && state.motion === 'unmoved') {
-		return { state, commands: [], result: BRN_MENU_BLOCKED };
-	}
-	return entered();
+	if (step.result.blocked || event.item === null || event.delay <= 0) return step;
+	if (before.kind !== 'browsing' || before.motion.kind === 'moved' || step.state.kind !== 'browsing') return step;
+	return {
+		state: { ...step.state, motion: { kind: 'entry-deferred', item: event.item } },
+		commands: step.commands,
+		result: BRN_MENU_BLOCKED,
+	};
 }
 
 export function brnMenuMoved<Item>(
@@ -42,10 +45,11 @@ export function brnMenuMoved<Item>(
 	step: BrnMenuStep<Item>,
 	item: Item | null,
 ): BrnMenuStep<Item> {
-	if (before.kind !== 'browsing' || before.motion === 'moved' || step.state.kind !== 'browsing') return step;
-	const rests = item !== null && before.grace.kind === 'none' && !step.result.blocked;
+	if (before.kind !== 'browsing' || before.motion.kind === 'moved' || step.state.kind !== 'browsing') return step;
+	const deferred = before.motion.kind === 'entry-deferred' ? before.motion.item : null;
+	const rests = item !== null && item === deferred && !step.result.blocked;
 	return {
-		state: { ...step.state, motion: 'moved' },
+		state: { ...step.state, motion: { kind: 'moved' } },
 		commands: rests ? [...step.commands, { type: 'item-rested', item }] : step.commands,
 		result: step.result,
 	};

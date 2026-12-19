@@ -26,7 +26,8 @@ export type BrnMenuCorridor<Item> = Exclude<BrnMenuGrace<Item>, { readonly kind:
 
 export type BrnMenuHighlightOrigin = 'none' | 'open' | 'move';
 
-export type BrnMenuPointerMotion = 'unmoved' | 'moved';
+export type BrnMenuPointerMotion<Item> =
+	{ readonly kind: 'unmoved' } | { readonly kind: 'entry-deferred'; readonly item: Item } | { readonly kind: 'moved' };
 
 export interface BrnMenuBase<Item> {
 	readonly items: readonly Item[];
@@ -43,7 +44,7 @@ export type BrnMenuState<Item> =
 			readonly kind: 'browsing';
 			readonly typeahead: BrnTypeaheadState;
 			readonly grace: BrnMenuGrace<Item>;
-			readonly motion: BrnMenuPointerMotion;
+			readonly motion: BrnMenuPointerMotion<Item>;
 	  } & BrnMenuBase<Item>)
 	| { readonly kind: 'destroyed' };
 
@@ -75,7 +76,7 @@ export type BrnMenuEvent<Item> =
 			readonly from: BrnBox;
 			readonly to: BrnBox | null;
 	  }
-	| { readonly type: 'pointer-entered'; readonly point: BrnPoint; readonly item: Item | null; readonly waits: boolean }
+	| { readonly type: 'pointer-entered'; readonly point: BrnPoint; readonly item: Item | null; readonly delay: BrnMs }
 	| { readonly type: 'pointer-moved'; readonly point: BrnPoint; readonly item: Item | null }
 	| { readonly type: 'popup-pointer-moved'; readonly point: BrnPoint; readonly rows: readonly BrnBox[] }
 	| { readonly type: 'popup-pointer-left' }
@@ -140,7 +141,7 @@ export function brnMenuBrowsing<Item>(base: BrnMenuBase<Item>): BrnMenuBrowsing<
 		highlightedBy: base.highlightedBy,
 		typeahead: BRN_TYPEAHEAD_IDLE,
 		grace: { kind: 'none' },
-		motion: 'unmoved',
+		motion: { kind: 'unmoved' },
 	};
 }
 

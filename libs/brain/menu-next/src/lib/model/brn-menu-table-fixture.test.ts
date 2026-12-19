@@ -4,6 +4,7 @@ import {
 	type BrnMenuContext,
 	type BrnMenuEntry,
 	type BrnMenuEvent,
+	type BrnMenuPointerMotion,
 	type BrnMenuState,
 	type BrnMenuStep,
 	brnInitialMenuState,
@@ -75,6 +76,12 @@ export const starts = {
 	),
 	'browsing/none/entered': after(...registered, { type: 'opening', highlight: 'first' }, rendered),
 	'browsing/none': after(...browsing),
+	'browsing/none/deferred': after(...browsing, {
+		type: 'pointer-entered',
+		point: INSIDE,
+		item: 'b',
+		delay: brnMs(100),
+	}),
 	'browsing/none/moved': after(...browsing, { type: 'popup-pointer-moved', point: INSIDE, rows: ROWS }),
 	'browsing/idling': after(...idling),
 	'browsing/armed': after(...armed),
@@ -142,9 +149,9 @@ export const columns = {
 		from: TRIGGER_BOX,
 		to: null,
 	}),
-	'pointer-entered': sent({ type: 'pointer-entered', point: INSIDE, item: 'b', waits: false }),
-	'pointer-entered/outside': sent({ type: 'pointer-entered', point: OUTSIDE, item: 'b', waits: false }),
-	'pointer-entered/waits': sent({ type: 'pointer-entered', point: INSIDE, item: 'b', waits: true }),
+	'pointer-entered': sent({ type: 'pointer-entered', point: INSIDE, item: 'b', delay: brnMs(0) }),
+	'pointer-entered/outside': sent({ type: 'pointer-entered', point: OUTSIDE, item: 'b', delay: brnMs(0) }),
+	'pointer-entered/waits': sent({ type: 'pointer-entered', point: INSIDE, item: 'b', delay: brnMs(100) }),
 	'pointer-moved': sent({ type: 'pointer-moved', point: INSIDE, item: 'b' }),
 	'pointer-moved/outside': sent({ type: 'pointer-moved', point: OUTSIDE, item: 'b' }),
 	'popup-pointer-moved': sent({ type: 'popup-pointer-moved', point: INSIDE, rows: ROWS }),
@@ -207,9 +214,22 @@ function label(command: BrnMenuCommand<Item>): string {
 	}
 }
 
+function motionOf(motion: BrnMenuPointerMotion<Item>): string {
+	switch (motion.kind) {
+		case 'unmoved':
+		case 'moved': {
+			return motion.kind;
+		}
+		case 'entry-deferred': {
+			return `deferred(${motion.item})`;
+		}
+	}
+}
+
 function describeState(state: TestState): string {
 	if (state.kind === 'destroyed') return 'destroyed';
-	return `${rowOf(state)} items=${state.items.join('')} hl=${state.highlighted ?? '-'} dir=${state.direction}`;
+	const described = `${rowOf(state)} items=${state.items.join('')} hl=${state.highlighted ?? '-'} dir=${state.direction}`;
+	return state.kind === 'browsing' ? `${described} ptr=${motionOf(state.motion)}` : described;
 }
 
 export function outcomeOf(step: BrnMenuStep<Item>): string {

@@ -117,7 +117,12 @@ describe('grace outside', () => {
 	});
 
 	it('blocks a pointer that enters an item inside the polygon and starts the rest for it', () => {
-		const step = send(after(...browsing, started), { type: 'pointer-entered', point: INSIDE, item: 'a', waits: false });
+		const step = send(after(...browsing, started), {
+			type: 'pointer-entered',
+			point: INSIDE,
+			item: 'a',
+			delay: brnMs(0),
+		});
 		expect(step.result).toEqual({ blocked: true });
 		expect(step.commands).toEqual([idleCancel, { type: 'start-timer', timer: 'grace-rest', ms: 100, item: 'a' }]);
 	});
