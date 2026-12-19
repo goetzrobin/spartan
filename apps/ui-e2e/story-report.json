@@ -760,6 +760,7 @@
 			"title": "select-next",
 			"pages": [
 				"select-next--default",
+				"select-next--anchored",
 				"select-next--groups",
 				"select-next--disabled-item",
 				"select-next--multiple",
@@ -1015,5 +1016,5 @@
 			"skipped": []
 		}
 	},
-	"totals": { "files": 97, "pages": 470, "skippedStories": 0, "skippedFiles": 0 }
+	"totals": { "files": 97, "pages": 471, "skippedStories": 0, "skippedFiles": 0 }
 }

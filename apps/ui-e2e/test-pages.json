@@ -2445,6 +2445,13 @@
 			"args": ["disabled", "value", "placeholder"]
 		},
 		{
+			"id": "select-next--anchored",
+			"route": "/test/select-next/anchored",
+			"source": "apps/ui-stories/stories/select-next.stories.ts",
+			"story": "Anchored",
+			"args": []
+		},
+		{
 			"id": "select-next--default",
 			"route": "/test/select-next/default",
 			"source": "apps/ui-stories/stories/select-next.stories.ts",

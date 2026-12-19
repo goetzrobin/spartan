@@ -348,6 +348,7 @@
 	"select--select-with-label": 0,
 	"select--with-hint-and-error": 0,
 	"select--with-label-and-form": 0,
+	"select-next--anchored": 0,
 	"select-next--default": 0,
 	"select-next--disabled-item": 0,
 	"select-next--groups": 0,

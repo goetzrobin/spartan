@@ -1321,12 +1321,22 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 			{ key: 'visibility', value: "'native'" },
 		],
 	},
+	'select-next/anchored': {
+		description: 'A list that opens below the trigger instead of over it.',
+		notes: {
+			try: 'Press the trigger, choose Banana, then press the trigger again.',
+			expect:
+				'The list opens below the trigger both times and never covers it. Banana is highlighted when the list opens again.',
+		},
+		args: [],
+	},
 	'select-next/default': {
-		description: 'A trigger that shows the chosen value and opens a list of options below it.',
+		description:
+			'A trigger that shows the chosen value and opens a list of options over it, with the chosen option on the value.',
 		notes: {
 			try: 'Press the trigger, move with the arrow keys, Home, End and typing, then press Enter. Open it again and press Escape.',
 			expect:
-				'The list opens below the trigger, as wide as the trigger. Enter or a click picks the option, shows its label in the trigger and closes the list. Escape closes it and returns focus to the trigger.',
+				'The list opens over the trigger, as wide as the trigger, with the chosen option (the first one while nothing is chosen) on the value. Enter or a click picks the option, shows its label in the trigger and closes the list. Escape closes it and returns focus to the trigger.',
 		},
 		args: [],
 	},

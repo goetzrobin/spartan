@@ -761,6 +761,7 @@ export const TEST_EXPLORER_MANIFEST: ExplorerManifest = {
 			parity: 'select',
 			stories: [
 				{ id: 'default', name: 'Default', args: [] },
+				{ id: 'anchored', name: 'Anchored', args: [] },
 				{ id: 'groups', name: 'Groups', args: [] },
 				{ id: 'disabled-item', name: 'Disabled Item', args: [] },
 				{ id: 'multiple', name: 'Multiple', args: [] },

@@ -60,12 +60,12 @@ export default defineStories<BrnSelect>({
 	imports: [HlmSelectImports, HlmLabel, HlmButton, SelectNextFormStory],
 });
 
-/** A trigger that shows the chosen value and opens a list of options below it. */
+/** A trigger that shows the chosen value and opens a list of options over it, with the chosen option on the value. */
 export const Default: Story<BrnSelect> = {
 	notes: {
 		try: 'Press the trigger, move with the arrow keys, Home, End and typing, then press Enter. Open it again and press Escape.',
 		expect:
-			'The list opens below the trigger, as wide as the trigger. Enter or a click picks the option, shows its label in the trigger and closes the list. Escape closes it and returns focus to the trigger.',
+			'The list opens over the trigger, as wide as the trigger, with the chosen option (the first one while nothing is chosen) on the value. Enter or a click picks the option, shows its label in the trigger and closes the list. Escape closes it and returns focus to the trigger.',
 	},
 	render: () => ({
 		props: { fruits: FRUITS },
@@ -88,6 +88,36 @@ export const Default: Story<BrnSelect> = {
         </hlm-select-content>
       </hlm-select>
       <button id='after' variant='ghost' hlmBtn>After</button>
+    </div>
+    `,
+	}),
+};
+
+/** A list that opens below the trigger instead of over it. */
+export const Anchored: Story<BrnSelect> = {
+	notes: {
+		try: 'Press the trigger, choose Banana, then press the trigger again.',
+		expect:
+			'The list opens below the trigger both times and never covers it. Banana is highlighted when the list opens again.',
+	},
+	render: () => ({
+		props: { fruits: FRUITS },
+		template: `
+    <div class='flex flex-col items-center gap-2 py-40'>
+      <label for='anchored-fruit' hlmLabel>Fruit</label>
+      <hlm-select class='contents' [items]='fruits' [alignItemWithTrigger]='false'>
+        <button id='anchored-fruit' class='w-48' hlmSelectTrigger>
+          <hlm-select-value placeholder='Select a fruit' />
+          <hlm-select-trigger-icon />
+        </button>
+        <hlm-select-content id='anchored-fruit-list' *hlmSelectPortal>
+          <hlm-select-group>
+            <hlm-select-item id='anchored-apple' value='apple'>Apple</hlm-select-item>
+            <hlm-select-item id='anchored-banana' value='banana'>Banana</hlm-select-item>
+            <hlm-select-item id='anchored-grapes' value='grapes'>Grapes</hlm-select-item>
+          </hlm-select-group>
+        </hlm-select-content>
+      </hlm-select>
     </div>
     `,
 	}),
