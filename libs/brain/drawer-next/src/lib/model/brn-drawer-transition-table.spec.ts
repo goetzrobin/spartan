@@ -162,7 +162,7 @@ const columns: Record<Column, BrnDrawerEvent> = {
 const table: Record<Row, Record<Column, string>> = {
 	resting: {
 		measured: 'resting | ',
-		'popup-unmounted': 'resting | ',
+		'popup-unmounted': 'resting:popup-unmounted | ',
 		'snap-point-input': 'resting | ',
 		'snap-points-input': 'resting | ',
 		'snap-point-requested': 'resting | emit-snap-point-change:none',
@@ -192,7 +192,7 @@ const table: Record<Row, Record<Column, string>> = {
 	},
 	pressed: {
 		measured: 'pressed | ',
-		'popup-unmounted': 'pressed | ',
+		'popup-unmounted': 'pressed:popup-unmounted | ',
 		'snap-point-input': 'pressed | ',
 		'snap-points-input': 'pressed | ',
 		'snap-point-requested': 'pressed | emit-snap-point-change:none',
@@ -222,7 +222,7 @@ const table: Record<Row, Record<Column, string>> = {
 	},
 	swiping: {
 		measured: 'swiping | ',
-		'popup-unmounted': 'swiping | ',
+		'popup-unmounted': 'swiping:popup-unmounted | ',
 		'snap-point-input': 'swiping | ',
 		'snap-points-input': 'swiping | ',
 		'snap-point-requested': 'swiping | emit-snap-point-change:none',
@@ -252,7 +252,7 @@ const table: Record<Row, Record<Column, string>> = {
 	},
 	dismissing: {
 		measured: 'dismissing | ',
-		'popup-unmounted': 'dismissing | ',
+		'popup-unmounted': 'dismissing:popup-unmounted | ',
 		'snap-point-input': 'dismissing | ',
 		'snap-points-input': 'dismissing | ',
 		'snap-point-requested': 'dismissing | ',
@@ -282,7 +282,7 @@ const table: Record<Row, Record<Column, string>> = {
 	},
 	'awaiting-close': {
 		measured: 'awaiting-close | ',
-		'popup-unmounted': 'awaiting-close | ',
+		'popup-unmounted': 'awaiting-close:popup-unmounted | ',
 		'snap-point-input': 'awaiting-close | ',
 		'snap-points-input': 'awaiting-close | ',
 		'snap-point-requested': 'resting | cancel-open-input-frame emit-snap-point-change:none',
@@ -312,7 +312,7 @@ const table: Record<Row, Record<Column, string>> = {
 	},
 	dismissed: {
 		measured: 'dismissed | ',
-		'popup-unmounted': 'dismissed | ',
+		'popup-unmounted': 'dismissed:popup-unmounted | ',
 		'snap-point-input': 'dismissed | ',
 		'snap-points-input': 'dismissed | ',
 		'snap-point-requested': 'dismissed | emit-snap-point-change:none',
@@ -378,9 +378,13 @@ function describeCommand(command: BrnDrawerCommand): string {
 		: command.type;
 }
 
+function describeState(state: BrnDrawerState): string {
+	return state.kind !== 'destroyed' && state.popup === 'unmounted' ? `${state.kind}:popup-unmounted` : state.kind;
+}
+
 function outcome(row: Row, column: Column): string {
 	const step = nextBrnDrawerState(rows[row](snapping), columns[column], snapping);
-	return `${step.state.kind} | ${step.commands.map(describeCommand).join(' ')}`;
+	return `${describeState(step.state)} | ${step.commands.map(describeCommand).join(' ')}`;
 }
 
 describe('BrnDrawer transition table', () => {
