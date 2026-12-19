@@ -16,9 +16,9 @@ export function brnComboboxInputValue<Key, Value>(state: BrnComboboxState<Key, V
 export function brnComboboxItemVisible<Key, Value>(
 	state: BrnComboboxState<Key, Value>,
 	key: Key,
-	limit: number | null,
+	context: BrnComboboxContext<Key, Value>,
 ): boolean {
-	return brnComboboxVisibleEntries(state, limit).some((entry) => entry.key === key);
+	return brnComboboxVisibleEntries(state, context).some((entry) => entry.key === key);
 }
 
 export function brnComboboxItemSelected<Key, Value>(
@@ -29,18 +29,21 @@ export function brnComboboxItemSelected<Key, Value>(
 	return state.kind !== 'destroyed' && brnComboboxSelectedKeys(state, context).includes(key);
 }
 
-export function brnComboboxListEmpty<Key, Value>(state: BrnComboboxState<Key, Value>, limit: number | null): boolean {
-	return state.kind !== 'destroyed' && brnComboboxVisibleEntries(state, limit).length === 0;
+export function brnComboboxListEmpty<Key, Value>(
+	state: BrnComboboxState<Key, Value>,
+	context: BrnComboboxContext<Key, Value>,
+): boolean {
+	return state.kind !== 'destroyed' && brnComboboxVisibleEntries(state, context).length === 0;
 }
 
 export function brnComboboxGroupHidden<Key, Value>(
 	state: BrnComboboxState<Key, Value>,
 	group: BrnFilterGroupKey,
-	limit: number | null,
+	context: BrnComboboxContext<Key, Value>,
 ): boolean {
 	if (state.kind === 'destroyed') return false;
 	const members = state.entries.filter((entry) => entry.group === group);
-	const visible = brnComboboxVisibleEntries(state, limit);
+	const visible = brnComboboxVisibleEntries(state, context);
 	return members.length > 0 && !members.some((entry) => visible.includes(entry));
 }
 

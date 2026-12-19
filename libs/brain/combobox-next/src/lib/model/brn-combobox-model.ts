@@ -61,7 +61,6 @@ export interface BrnComboboxBase<Key, Value> {
 	readonly entries: readonly BrnComboboxEntry<Key, Value>[];
 	readonly value: BrnSelectedValue<Value>;
 	readonly inputValue: string;
-	readonly result: BrnFilterResult<Key>;
 	readonly query: BrnComboboxQueryMode;
 	readonly pending: BrnComboboxPending<Value>;
 }

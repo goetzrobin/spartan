@@ -20,7 +20,7 @@ import {
 	brnComboboxUnchanged,
 } from './brn-combobox-model';
 import { brnComboboxPopupClosed, brnComboboxPopupHidden, brnComboboxPopupOpened } from './brn-combobox-popup';
-import { brnComboboxLabelOf, brnComboboxRendered } from './brn-combobox-query';
+import { brnComboboxLabelOf, brnComboboxRenderedOf } from './brn-combobox-query';
 import {
 	brnComboboxChipRemovePressed,
 	brnComboboxClearPressed,
@@ -45,7 +45,6 @@ export function brnInitialComboboxState<Key, Value>(
 		entries: [],
 		value,
 		inputValue: inputValue ?? derived,
-		result: { kind: 'unfiltered' },
 		query: 'label',
 		pending: { kind: 'none' },
 		opening: 'none',
@@ -75,8 +74,7 @@ function hovered<Key, Value, Cause>(
 	if (!event.moved) return brnComboboxUnchanged(state);
 	const pointed: Open<Key, Value> = { ...state, modality: 'pointer' };
 	if (!context.highlightItemOnHover) return brnComboboxStepped(pointed);
-	const rendered = brnComboboxRendered(state.entries, state.result, context.limit);
-	const highlight = brnListHighlightOf(rendered, event.key, 'pointer');
+	const highlight = brnListHighlightOf(brnComboboxRenderedOf(state, context), event.key, 'pointer');
 	if (highlight.kind === 'none') return brnComboboxStepped(pointed);
 	return brnComboboxSettled(state, { ...pointed, highlight }, context, BRN_COMBOBOX_LIST_SETTLE);
 }
@@ -201,6 +199,14 @@ function live<Key, Value, Cause>(
 	}
 }
 
+function openingAnswered<Key, Value, Cause>(
+	state: Live<Key, Value>,
+	event: BrnComboboxEvent<Key, Value, Cause>,
+): Live<Key, Value> {
+	if (state.kind !== 'closed' || state.opening === 'none' || event.type === 'popup-opened') return state;
+	return { ...state, opening: 'none' };
+}
+
 export function nextBrnComboboxState<Key, Value, Cause>(
 	state: BrnComboboxState<Key, Value>,
 	event: BrnComboboxEvent<Key, Value, Cause>,
@@ -213,7 +219,7 @@ export function nextBrnComboboxState<Key, Value, Cause>(
 		case 'closed':
 		case 'open':
 		case 'closing': {
-			return live(state, event, context);
+			return live(openingAnswered(state, event), event, context);
 		}
 	}
 }

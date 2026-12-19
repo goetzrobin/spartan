@@ -23,7 +23,7 @@ import {
 	brnComboboxStepped,
 	brnComboboxUnchanged,
 } from './brn-combobox-model';
-import { brnComboboxClearCloses, brnComboboxKeyOf, brnComboboxRendered } from './brn-combobox-query';
+import { brnComboboxClearCloses, brnComboboxKeyOf, brnComboboxRenderedOf } from './brn-combobox-query';
 import { brnComboboxBackspaced, brnComboboxEscapedClosed, brnComboboxProposed } from './brn-combobox-selection';
 
 type Live<Key, Value> = BrnComboboxLive<Key, Value>;
@@ -121,7 +121,7 @@ function moved<Key, Value>(
 	key: 'arrow-down' | 'arrow-up',
 	context: BrnComboboxContext<Key, Value>,
 ): BrnListHighlight<Key> {
-	const rendered = brnComboboxRendered(state.entries, state.result, context.limit);
+	const rendered = brnComboboxRenderedOf(state, context);
 	const index = brnListNextIndex(
 		rendered,
 		brnListHighlightIndex(state.highlight),

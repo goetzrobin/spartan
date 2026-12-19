@@ -26,6 +26,7 @@ export type Row =
 	| State['kind']
 	| 'open/typed'
 	| 'closed/proposing'
+	| 'closed/arrow-opening'
 	| 'closed/multiple'
 	| 'open/multiple'
 	| 'open/multiple-picking'
@@ -112,6 +113,18 @@ export const starts: Record<Row, State> = {
 	'open/multiple-picking': after(openMultiple, [
 		{ type: 'input-value-changed', value: 'a', reason: 'input-change' },
 		{ type: 'item-pressed', key: 'a', cause: 'click' },
+	]),
+	'closed/arrow-opening': after(listed(single(null)), [
+		{
+			type: 'key-pressed',
+			press: {
+				key: 'ArrowDown',
+				modifiers: [],
+				composing: false,
+				caret: { kind: 'field', start: 0, end: 0, length: 0 },
+			},
+			cause: 'key',
+		},
 	]),
 	'closed/multiple': listed(multiple('Banana', 'Cherry')),
 	closing: after(open, [{ type: 'popup-closed' }]),
@@ -225,7 +238,7 @@ function valueOf(value: BrnSelectedValue<Value>): string {
 export function describeState(state: State): string {
 	if (state.kind === 'destroyed') return 'destroyed';
 	const highlight = brnComboboxHighlightOf(state);
-	const visible = brnComboboxVisibleEntries(state, null)
+	const visible = brnComboboxVisibleEntries(state, CONTEXT)
 		.map((item, index) =>
 			highlight.kind === 'item' && highlight.key === item.key ? `${item.key}*@${index}/${highlight.reason}` : item.key,
 		)
@@ -295,6 +308,7 @@ export function rowOf(state: State): Row {
 	if (state.kind === 'open' && state.query === 'typed') return 'open/typed';
 	if (state.kind === 'closed' && state.value.kind === 'multiple') return 'closed/multiple';
 	if (state.kind === 'closed' && state.pending.kind === 'proposed') return 'closed/proposing';
+	if (state.kind === 'closed' && state.opening !== 'none') return 'closed/arrow-opening';
 	if (state.kind === 'closing' && state.pending.kind === 'proposed') return 'closing/proposing';
 	return state.kind;
 }

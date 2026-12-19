@@ -16,7 +16,7 @@ import {
 	brnComboboxStepped,
 	brnComboboxUnchanged,
 } from './brn-combobox-model';
-import { brnComboboxMatched, brnComboboxRendered } from './brn-combobox-query';
+import { brnComboboxRenderedOf } from './brn-combobox-query';
 
 export function brnComboboxHighlightOf<Key, Value>(state: BrnComboboxState<Key, Value>): BrnListHighlight<Key> {
 	switch (state.kind) {
@@ -46,18 +46,16 @@ export function brnComboboxSettled<Key, Value, Cause>(
 	settle: BrnComboboxSettle,
 	commands: readonly BrnComboboxCommand<Key, Value, Cause>[] = [],
 ): BrnComboboxStep<Key, Value, Cause> {
-	const result = brnComboboxMatched(changed, context);
-	const rendered = brnComboboxRendered(changed.entries, result, context.limit);
+	const rendered = brnComboboxRenderedOf(changed, context);
 	const settled = ((): BrnComboboxLive<Key, Value> => {
 		switch (changed.kind) {
 			case 'closed': {
-				return { ...changed, result };
+				return changed;
 			}
 			case 'open': {
-				const listed = { ...changed, result };
 				return {
-					...listed,
-					highlight: brnComboboxSettledHighlight(listed, rendered, settle.cause, settle.opening, context),
+					...changed,
+					highlight: brnComboboxSettledHighlight(changed, rendered, settle.cause, settle.opening, context),
 				};
 			}
 			case 'closing': {
@@ -65,7 +63,7 @@ export function brnComboboxSettled<Key, Value, Cause>(
 					changed.highlight.kind === 'item'
 						? brnListHighlightOf(rendered, changed.highlight.key, 'none')
 						: BRN_LIST_NO_HIGHLIGHT;
-				return { ...changed, result, highlight: held };
+				return { ...changed, highlight: held };
 			}
 		}
 	})();

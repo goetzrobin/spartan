@@ -4,7 +4,6 @@ import { brnComboboxHighlightCommands } from './brn-combobox-highlight';
 import { BRN_COMBOBOX_LIST_SETTLE, brnComboboxHighlightOf, brnComboboxSettled } from './brn-combobox-list';
 import {
 	BRN_COMBOBOX_CONSUMED,
-	BRN_COMBOBOX_PASSED,
 	type BrnComboboxChangeReason,
 	type BrnComboboxCommand,
 	type BrnComboboxContext,
@@ -181,11 +180,14 @@ export function brnComboboxEscapedClosed<Key, Value, Cause>(
 	state: Live<Key, Value>,
 	cause: Cause,
 ): BrnComboboxStep<Key, Value, Cause> {
-	const empty = brnComboboxValueIsEmpty(state.value);
-	const proposed = brnComboboxProposed(state, brnComboboxEmptyValue(state.value), 'escape-key', cause, [
+	const clearInput: Commands<Key, Value, Cause> = [
 		{ type: 'propose-input-value', value: '', reason: 'escape-key', cause },
-	]);
-	return { ...proposed, result: empty ? BRN_COMBOBOX_PASSED : { ...BRN_COMBOBOX_CONSUMED, preventDefault: false } };
+	];
+	if (brnComboboxValueIsEmpty(state.value)) {
+		return state.inputValue === '' ? brnComboboxUnchanged(state) : brnComboboxStepped(state, clearInput);
+	}
+	const proposed = brnComboboxProposed(state, brnComboboxEmptyValue(state.value), 'escape-key', cause, clearInput);
+	return { ...proposed, result: { ...BRN_COMBOBOX_CONSUMED, preventDefault: false } };
 }
 
 export function brnComboboxChipRemovePressed<Key, Value, Cause>(

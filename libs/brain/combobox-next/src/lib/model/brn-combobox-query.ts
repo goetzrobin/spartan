@@ -82,15 +82,22 @@ export function brnComboboxRendered<Key, Value>(
 	}
 }
 
+export function brnComboboxRenderedOf<Key, Value>(
+	state: BrnComboboxLive<Key, Value>,
+	context: BrnComboboxContext<Key, Value>,
+): readonly BrnComboboxEntry<Key, Value>[] {
+	return brnComboboxRendered(state.entries, brnComboboxMatched(state, context), context.limit);
+}
+
 export function brnComboboxVisibleEntries<Key, Value>(
 	state: BrnComboboxState<Key, Value>,
-	limit: number | null,
+	context: BrnComboboxContext<Key, Value>,
 ): readonly BrnComboboxEntry<Key, Value>[] {
 	switch (state.kind) {
 		case 'closed':
 		case 'open':
 		case 'closing': {
-			return brnComboboxRendered(state.entries, state.result, limit);
+			return brnComboboxRenderedOf(state, context);
 		}
 		case 'destroyed': {
 			return [];
