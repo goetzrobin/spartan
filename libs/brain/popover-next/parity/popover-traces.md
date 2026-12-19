@@ -703,35 +703,35 @@ Called from PopoverRoot.test.tsx since v1.10.0 (#6488 moved these tests out of `
 
 ### outside press
 
-1. `dismiss-conformance-18` **closes on the click of an outside $pointerType press, not on the press** (browser; gap)
+1. `dismiss-conformance-18` **closes on the click of an outside $pointerType press, not on the press** (browser; covered)
    New for the popover in v1.10.0.
-2. `dismiss-conformance-19` **stays open when a press starts inside and is released outside** (browser; gap)
+2. `dismiss-conformance-19` **stays open when a press starts inside and is released outside** (browser; covered)
    New for the popover in v1.10.0.
 3. `dismiss-conformance-20` **stays open when a press starts outside and is released inside** (browser; gap)
    New for the popover in v1.10.0.
 4. `dismiss-conformance-21` **ignores only the first outside click after a press is dragged out** (browser; gap)
    New for the popover in v1.10.0.
-5. `dismiss-conformance-22` **closes on an outside click after a right-click inside the popup** (browser; gap)
+5. `dismiss-conformance-22` **closes on an outside click after a right-click inside the popup** (browser; covered)
    New for the popover in v1.10.0.
 6. `dismiss-conformance-23` **stays open on the rest of the press that opened it** (browser; gap)
    New for the popover in v1.10.0.
-7. `dismiss-conformance-24` **closes on $name outside click without a press** (browser; gap)
+7. `dismiss-conformance-24` **closes on $name outside click without a press** (browser; covered)
    New for the popover in v1.10.0.
-8. `dismiss-conformance-25` **closes on an outside click whose press had only a pointerdown** (browser; gap)
+8. `dismiss-conformance-25` **closes on an outside click whose press had only a pointerdown** (browser; covered)
    New for the popover in v1.10.0.
 
 ### outside press › after a press inside whose default is prevented
 
 1. `dismiss-conformance-26` **ignores only an outside click right after the press is $name outside** (browser; gap)
    New for the popover in v1.10.0.
-2. `dismiss-conformance-27` **closes on the next outside click when no click follows the release** (browser; gap)
+2. `dismiss-conformance-27` **closes on the next outside click when no click follows the release** (browser; covered)
    New for the popover in v1.10.0.
 
 ### outside press
 
 1. `dismiss-conformance-28` **stays open on an outside click after $name while open** (browser; gap)
    New for the popover in v1.10.0.
-2. `dismiss-conformance-29` **closes as soon as an outside touch moves more than 10px** (browser; gap)
+2. `dismiss-conformance-29` **closes as soon as an outside touch moves more than 10px** (browser; covered)
    New for the popover in v1.10.0.
 3. `dismiss-conformance-30` **$name when an outside touch that moved $distance px ends** (browser; gap)
    New for the popover in v1.10.0.
