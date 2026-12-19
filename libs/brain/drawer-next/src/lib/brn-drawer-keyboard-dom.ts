@@ -22,6 +22,7 @@ export function brnDrawerEventTarget(event: Event): EventTarget | null {
 
 export function brnDrawerContains(parent: Element, child: Element): boolean {
 	if (parent.contains(child)) return true;
+	if (!(child.getRootNode() instanceof ShadowRoot)) return false;
 	for (let node: Node | null = child; node !== null; node = node instanceof ShadowRoot ? node.host : node.parentNode) {
 		if (node === parent) return true;
 	}
