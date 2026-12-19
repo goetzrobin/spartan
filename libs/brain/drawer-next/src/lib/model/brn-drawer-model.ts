@@ -23,7 +23,10 @@ export type BrnDrawerSnapInput =
 export type BrnDrawerHeightMode =
 	{ readonly kind: 'measured' } | { readonly kind: 'pin-pending' } | { readonly kind: 'pinned' };
 
+export type BrnDrawerPopupPresence = 'mounted' | 'unmounted';
+
 export interface BrnDrawerShared {
+	readonly popup: BrnDrawerPopupPresence;
 	readonly layout: BrnDrawerLayout;
 	readonly height: BrnDrawerHeightMode;
 	readonly snap: BrnDrawerSnapSelection;
@@ -112,6 +115,7 @@ export type BrnDrawerSwipeCloseAnswer = 'closing' | 'refused' | 'waiting';
 
 export type BrnDrawerEvent =
 	| { readonly type: 'measured'; readonly layout: BrnDrawerLayout }
+	| { readonly type: 'popup-unmounted' }
 	| { readonly type: 'snap-point-input'; readonly input: BrnDrawerSnapInput }
 	| { readonly type: 'snap-points-input' }
 	| { readonly type: 'snap-point-requested'; readonly value: BrnDrawerSnapPoint | null }
@@ -174,6 +178,7 @@ export function brnDrawerSnapFallback(snap: BrnDrawerSnapSelection, context: Brn
 export function brnInitialDrawerState(input: BrnDrawerSnapInput, context: BrnDrawerContext): BrnDrawerLive {
 	return {
 		kind: 'resting',
+		popup: 'unmounted',
 		layout: BRN_DRAWER_UNMEASURED,
 		height: { kind: 'measured' },
 		snap:
