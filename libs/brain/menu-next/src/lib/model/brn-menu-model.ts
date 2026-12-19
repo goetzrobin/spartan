@@ -26,6 +26,9 @@ export type BrnMenuCorridor<Item> = Exclude<BrnMenuGrace<Item>, { readonly kind:
 
 export type BrnMenuHighlightOrigin = 'none' | 'open' | 'move';
 
+export type BrnMenuPointerMotion<Item> =
+	{ readonly kind: 'unmoved' } | { readonly kind: 'entry-deferred'; readonly item: Item } | { readonly kind: 'moved' };
+
 export interface BrnMenuBase<Item> {
 	readonly items: readonly Item[];
 	readonly direction: BrnTextDirection;
@@ -41,6 +44,7 @@ export type BrnMenuState<Item> =
 			readonly kind: 'browsing';
 			readonly typeahead: BrnTypeaheadState;
 			readonly grace: BrnMenuGrace<Item>;
+			readonly motion: BrnMenuPointerMotion<Item>;
 	  } & BrnMenuBase<Item>)
 	| { readonly kind: 'destroyed' };
 
@@ -72,7 +76,7 @@ export type BrnMenuEvent<Item> =
 			readonly from: BrnBox;
 			readonly to: BrnBox | null;
 	  }
-	| { readonly type: 'pointer-entered'; readonly point: BrnPoint; readonly item: Item | null }
+	| { readonly type: 'pointer-entered'; readonly point: BrnPoint; readonly item: Item | null; readonly delay: BrnMs }
 	| { readonly type: 'pointer-moved'; readonly point: BrnPoint; readonly item: Item | null }
 	| { readonly type: 'popup-pointer-moved'; readonly point: BrnPoint; readonly rows: readonly BrnBox[] }
 	| { readonly type: 'popup-pointer-left' }
@@ -121,6 +125,8 @@ export interface BrnMenuStep<Item> {
 
 export const BRN_MENU_NOT_BLOCKED: BrnMenuResult = { blocked: false };
 
+export const BRN_MENU_BLOCKED: BrnMenuResult = { blocked: true };
+
 export function brnInitialMenuState<Item>(): BrnMenuState<Item> {
 	return { kind: 'idle', items: [], direction: 'ltr', highlighted: null, entry: null, highlightedBy: 'none' };
 }
@@ -135,6 +141,7 @@ export function brnMenuBrowsing<Item>(base: BrnMenuBase<Item>): BrnMenuBrowsing<
 		highlightedBy: base.highlightedBy,
 		typeahead: BRN_TYPEAHEAD_IDLE,
 		grace: { kind: 'none' },
+		motion: { kind: 'unmoved' },
 	};
 }
 
