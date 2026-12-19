@@ -119,6 +119,9 @@ export class BrnDrawerPopup {
 	private readonly _destroyRef = inject(DestroyRef);
 
 	constructor() {
+		this._destroyRef.onDestroy(() => {
+			this._drawer.send({ type: 'popup-unmounted' });
+		});
 		afterNextRender({
 			read: () => {
 				brnDrawerRegisterSwipeProperties();

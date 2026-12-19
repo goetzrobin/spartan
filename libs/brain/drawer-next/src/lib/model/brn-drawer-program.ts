@@ -99,6 +99,7 @@ function settled(
 			return unchanged(state);
 		}
 		case 'measured':
+		case 'popup-unmounted':
 		case 'snap-point-input':
 		case 'snap-points-input':
 		case 'snap-point-requested':
@@ -129,6 +130,7 @@ function asking(state: Asking, event: BrnDrawerProgramEvent, context: BrnDrawerC
 			return event.ask === state.asks ? answered(state, context) : unchanged(state);
 		}
 		case 'measured':
+		case 'popup-unmounted':
 		case 'snap-point-input':
 		case 'snap-points-input':
 		case 'snap-point-requested':
