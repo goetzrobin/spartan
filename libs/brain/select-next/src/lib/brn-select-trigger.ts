@@ -105,7 +105,6 @@ export class BrnSelectTrigger implements OnInit, OnDestroy {
 		const popup = this._popover.parts.content();
 		if (popup !== null && brnFocusStaysInside(popup, event)) return;
 		this._select.send({ type: 'focus-left' });
-		this._select.control.focusLost();
 	}
 
 	private _press(input: BrnPressInput, action: BrnPressAction, cause: Event, opening: BrnOpenHighlight | null): void {

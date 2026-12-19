@@ -260,11 +260,13 @@ export class BrnSelectStore implements BrnFormControlGovernor<unknown> {
 	private _announced(announcement: BrnPopoverAnnouncement): void {
 		switch (announcement.type) {
 			case 'announce-opened': {
+				this.control.popupChanged({ type: 'popup-opened' });
 				this.send({ type: 'popup-opened' });
 				this._measured();
 				return;
 			}
 			case 'announce-closed': {
+				this.control.popupChanged({ type: 'popup-closed', reason: announcement.reason });
 				this.send({ type: 'popup-closed' });
 				return;
 			}
