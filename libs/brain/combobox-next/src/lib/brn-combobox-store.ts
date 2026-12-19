@@ -215,6 +215,12 @@ export class BrnComboboxStore implements BrnFormControlGovernor<unknown> {
 		this.send({ type: 'matching-changed' });
 	}
 
+	public labelsChanged(): void {
+		const state = untracked(this._program.state);
+		if (state.kind === 'destroyed') return;
+		this.send({ type: 'labels-changed', entries: state.entries.map((entry) => brnComboboxEntryOf(entry.key)) });
+	}
+
 	private _valueOf(value: unknown, multiple: boolean): BrnSelectedValue<unknown> {
 		if (multiple) return { kind: 'multiple', values: brnSelectValues(value) };
 		return { kind: 'single', value: value ?? null };

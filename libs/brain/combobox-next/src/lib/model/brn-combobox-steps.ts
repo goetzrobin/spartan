@@ -142,7 +142,8 @@ function live<Key, Value, Cause>(
 		case 'item-added':
 		case 'item-changed':
 		case 'item-removed':
-		case 'matching-changed': {
+		case 'matching-changed':
+		case 'labels-changed': {
 			return brnComboboxListed(state, event, context);
 		}
 		case 'value-changed': {
@@ -221,7 +222,8 @@ function brnComboboxKeepsOpening<Key, Value, Cause>(event: BrnComboboxEvent<Key,
 		case 'item-added':
 		case 'item-changed':
 		case 'item-removed':
-		case 'matching-changed': {
+		case 'matching-changed':
+		case 'labels-changed': {
 			return true;
 		}
 		case 'value-changed':

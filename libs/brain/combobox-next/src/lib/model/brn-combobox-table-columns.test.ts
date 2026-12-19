@@ -40,6 +40,10 @@ export const columns = {
 	'item-removed': sent({ type: 'item-removed', key: 'b' }),
 	'item-removed/unknown': sent({ type: 'item-removed', key: 'x' }),
 	'matching-changed': sent({ type: 'matching-changed' }),
+	'labels-changed': sent(
+		{ type: 'labels-changed', entries: [{ ...entry('b', 'Banana'), label: 'Blueberry' }] },
+		{ itemToStringLabel: (value) => (value === 'Banana' ? 'Blueberry' : value) },
+	),
 	'value-changed': sent({ type: 'value-changed', value: single('Cherry') }),
 	'value-changed/given': sent({ type: 'value-changed', value: single('Cherry') }, { inputValueGiven: true }),
 	'value-changed/other-mode': sent({ type: 'value-changed', value: multiple('Cherry') }),

@@ -14,7 +14,9 @@ import {
 } from '@angular/core';
 import type { BrnPointerType } from '@spartan-ng/brain/core';
 import { BrnPopover, BrnPopoverIds } from '@spartan-ng/brain/popover-next';
+import { brnSelectStringLabel } from '@spartan-ng/brain/select-next';
 import { BrnComboboxGroup } from './brn-combobox-group';
+import { BRN_COMBOBOX_OPTIONS } from './brn-combobox-options';
 import type { BrnComboboxItemRef } from './brn-combobox-runner';
 import { BrnComboboxStore } from './brn-combobox-store';
 
@@ -49,6 +51,7 @@ export class BrnComboboxItem implements BrnComboboxItemRef, OnInit, OnChanges, A
 
 	public readonly element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 	private readonly _store = inject(BrnComboboxStore);
+	private readonly _options = inject(BRN_COMBOBOX_OPTIONS);
 	private readonly _popover = inject(BrnPopover);
 	private readonly _group = inject(BrnComboboxGroup, { optional: true });
 	private readonly _generatedId = inject(BrnPopoverIds).next('combobox-item');
@@ -74,6 +77,8 @@ export class BrnComboboxItem implements BrnComboboxItemRef, OnInit, OnChanges, A
 	}
 
 	public label(): string {
+		const itemToStringLabel = this._options.itemToStringLabel();
+		if (itemToStringLabel !== undefined) return brnSelectStringLabel(this.itemValue(), itemToStringLabel);
 		return (this.labelInput() ?? this.element.textContent).trim();
 	}
 

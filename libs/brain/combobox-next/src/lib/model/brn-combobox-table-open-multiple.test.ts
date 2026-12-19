@@ -9,6 +9,7 @@ export const OPEN_MULTIPLE_ROWS: Record<'open/multiple' | 'open/multiple-picking
 		'item-removed': 'open "" value=[Banana Cherry] [a c d] pointer | - | report none@-1 none',
 		'item-removed/unknown': 'same | - | -',
 		'matching-changed': 'open "" value=[Banana Cherry] [a b*@1/none c d] pointer | - | -',
+		'labels-changed': 'open "" value=[Banana Cherry] [a b*@1/none c d] pointer | - | -',
 		'value-changed': 'same | - | -',
 		'value-changed/given': 'same | - | -',
 		'value-changed/other-mode': 'open "" value=[Cherry] [a b c d] pointer | - | report none@-1 none',
@@ -97,6 +98,7 @@ export const OPEN_MULTIPLE_ROWS: Record<'open/multiple' | 'open/multiple-picking
 		'item-removed/unknown': 'same | - | -',
 		'matching-changed':
 			'open "a" value=[Banana Cherry] [a b d] pending=item-press(close) query-changed pointer | - | -',
+		'labels-changed': 'open "a" value=[Banana Cherry] [a d] pending=item-press(close) query-changed pointer | - | -',
 		'value-changed': 'same | - | -',
 		'value-changed/given': 'same | - | -',
 		'value-changed/other-mode':

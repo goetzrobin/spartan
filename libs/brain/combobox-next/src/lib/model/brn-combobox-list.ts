@@ -18,7 +18,7 @@ import {
 	brnComboboxStepped,
 	brnComboboxUnchanged,
 } from './brn-combobox-model';
-import { brnComboboxRenderedOf } from './brn-combobox-query';
+import { brnComboboxLabelOf, brnComboboxRenderedOf } from './brn-combobox-query';
 
 export function brnComboboxHighlightOf<Key, Value>(state: BrnComboboxState<Key, Value>): BrnListHighlight<Key> {
 	switch (state.kind) {
@@ -113,7 +113,7 @@ function placed<Key, Value>(
 
 export type BrnComboboxListEvent<Key, Value, Cause> = Extract<
 	BrnComboboxEvent<Key, Value, Cause>,
-	{ readonly type: 'item-added' | 'item-changed' | 'item-removed' | 'matching-changed' }
+	{ readonly type: 'item-added' | 'item-changed' | 'item-removed' | 'matching-changed' | 'labels-changed' }
 >;
 
 export function brnComboboxListed<Key, Value, Cause>(
@@ -147,5 +147,25 @@ export function brnComboboxListed<Key, Value, Cause>(
 		case 'matching-changed': {
 			return brnComboboxSettled(state, state, context, BRN_COMBOBOX_LISTED_SETTLE);
 		}
+		case 'labels-changed': {
+			const entries = state.entries.map(
+				(entry) => event.entries.find((relabelled) => relabelled.key === entry.key) ?? entry,
+			);
+			const target = brnComboboxSyncedLabel({ ...state, entries }, context);
+			const relabelled: BrnComboboxLive<Key, Value> = { ...state, entries, inputValue: target };
+			const commands: readonly BrnComboboxCommand<Key, Value, Cause>[] =
+				target === state.inputValue
+					? []
+					: [{ type: 'propose-input-value', value: target, reason: 'none', typed: false, cause: null }];
+			return brnComboboxSettled(state, relabelled, context, BRN_COMBOBOX_LISTED_SETTLE, commands);
+		}
 	}
+}
+
+function brnComboboxSyncedLabel<Key, Value>(
+	state: BrnComboboxLive<Key, Value>,
+	context: BrnComboboxContext<Key, Value>,
+): string {
+	const mirrors = state.value.kind === 'single' && state.inputPlacement === 'beside-trigger' && state.query === 'label';
+	return mirrors && !context.inputValueSeeded ? brnComboboxLabelOf(state.value, context) : state.inputValue;
 }
