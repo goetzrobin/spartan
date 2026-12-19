@@ -21,6 +21,7 @@ import {
 	brnOptional,
 	type BrnOrientation,
 	type BrnTextDirection,
+	brnTextDirectionOf,
 	type BrnUnset,
 } from '@spartan-ng/brain/core';
 import {
@@ -36,7 +37,6 @@ import {
 import type { BrnLocale } from '@spartan-ng/brain/progress-next';
 import { injectBrnSliderSettings } from './brn-slider-config';
 import {
-	brnSliderDirectionOf,
 	brnSliderLookup,
 	brnSliderMemberInputs,
 	type BrnSliderThumbElements,
@@ -187,7 +187,7 @@ export class BrnSliderRoot implements BrnSliderRef, BrnFormControlMembers, OnCha
 	});
 
 	protected readonly _measured = afterNextRender(() => {
-		this._program.send({ type: 'direction-measured', direction: brnSliderDirectionOf(this.element) });
+		this._program.send({ type: 'direction-measured', direction: brnTextDirectionOf(this.element) });
 	});
 	protected readonly _teardown = inject(DestroyRef).onDestroy(() => {
 		this._alive.abort();
