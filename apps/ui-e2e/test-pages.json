@@ -1773,6 +1773,13 @@
 			"args": []
 		},
 		{
+			"id": "menubar-next--cooldown",
+			"route": "/test/menubar-next/cooldown",
+			"source": "apps/ui-stories/stories/menubar-next.stories.ts",
+			"story": "Cooldown",
+			"args": []
+		},
+		{
 			"id": "menubar-next--default",
 			"route": "/test/menubar-next/default",
 			"source": "apps/ui-stories/stories/menubar-next.stories.ts",
