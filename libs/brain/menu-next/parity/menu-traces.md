@@ -2090,7 +2090,8 @@ Called from MenuRoot.test.tsx since v1.10.0 (#6488 moved these tests out of `use
 9. `menu-819` **does not cancel the default action of an outside touchmove** (browser; covered)
    brn-menu-dismiss-touch.spec.ts: "does not cancel the default action of an outside touchmove".
    New for the menu in v1.10.0.
-10. `menu-820` **stays open on a click on an element added to the page while open** (browser; gap)
+10. `menu-820` **stays open on a click on an element added to the page while open** (browser; covered)
+    brn-menu-dismiss-conformance.spec.ts: "stays open on a click on an element added to the page while open".
     New for the menu in v1.10.0.
 11. `menu-821` **$name on a press inside the $pressed of two instances opened in $order** (browser; covered)
     brn-menu-dismiss-conformance.spec.ts: "$name on a press inside the $pressed of the two".

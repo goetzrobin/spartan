@@ -37,6 +37,7 @@ function context(overrides: Partial<BrnPopoverContext> = {}): BrnPopoverContext 
 		finalFocus: { kind: 'trigger', when: 'always', blockedBy: [] },
 		closeOnEscape: true,
 		closeOnOutsidePress: true,
+		ignoresAdded: false,
 		closeOnFocusOut: true,
 		programPinReleasedBy: 'owner-leave',
 		popupPress: 'pins',
@@ -109,7 +110,7 @@ describe('BrnPopover model', () => {
 				{ type: 'escape-key' },
 				{ type: 'exit-finished' },
 				press(),
-				{ type: 'outside-press', pressed: { kind: 'none' } },
+				{ type: 'outside-press', pressed: { kind: 'none' }, target: 'page' },
 			]);
 			expect(commands.filter((type) => type === 'enter-tree')).toHaveLength(2);
 			expect(commands.filter((type) => type === 'leave-tree')).toHaveLength(2);
@@ -368,7 +369,11 @@ describe('BrnPopover model', () => {
 
 		it('an outside press reports the active trigger [root-79]', () => {
 			const opened = run([press(T2)]).state;
-			const step = nextBrnPopoverState(opened, { type: 'outside-press', pressed: { kind: 'none' } }, context());
+			const step = nextBrnPopoverState(
+				opened,
+				{ type: 'outside-press', pressed: { kind: 'none' }, target: 'page' },
+				context(),
+			);
 			expect(step.request).toEqual({ open: false, reason: 'outside-press', trigger: T2 });
 		});
 
@@ -616,7 +621,7 @@ describe('BrnPopover model', () => {
 		it('an outside press on a focusable control leaves focus there [ngp-13]', () => {
 			const control = document.createElement('button');
 			const pressed = { kind: 'control', element: control } as const;
-			const step = nextBrnPopoverState(openedByT1(), { type: 'outside-press', pressed }, context());
+			const step = nextBrnPopoverState(openedByT1(), { type: 'outside-press', pressed, target: 'page' }, context());
 			expect(step.commands.filter((command) => command.type === 'focus' || command.type === 'focus-final')).toEqual([
 				{ type: 'focus', target: 'pressed-control', control },
 			]);
@@ -826,10 +831,14 @@ describe('BrnPopover model, facts the glue reports', () => {
 	it('a press on an outside control closes and focuses that control; elsewhere it returns focus [ngp-20, ngp-21]', () => {
 		const control = document.createElement('button');
 		const pressed = { kind: 'control', element: control } as const;
-		const onControl = nextBrnPopoverState(opened(), { type: 'outside-press', pressed }, context());
+		const onControl = nextBrnPopoverState(opened(), { type: 'outside-press', pressed, target: 'page' }, context());
 		expect(onControl.state.kind).toBe('closing');
 		expect(onControl.commands).toContainEqual({ type: 'focus', target: 'pressed-control', control });
-		const elsewhere = nextBrnPopoverState(opened(), { type: 'outside-press', pressed: { kind: 'none' } }, context());
+		const elsewhere = nextBrnPopoverState(
+			opened(),
+			{ type: 'outside-press', pressed: { kind: 'none' }, target: 'page' },
+			context(),
+		);
 		expect(elsewhere.commands).toContainEqual(expect.objectContaining({ type: 'focus', target: 'trigger' }));
 	});
 
@@ -840,7 +849,7 @@ describe('BrnPopover model, facts the glue reports', () => {
 		const open = nextBrnPopoverState(initialBrnPopoverState(false, ctx), { type: 'open-input', open: true }, ctx).state;
 		const asked = nextBrnPopoverState(
 			open,
-			{ type: 'outside-press', pressed: { kind: 'control', element: first } },
+			{ type: 'outside-press', pressed: { kind: 'control', element: first }, target: 'page' },
 			ctx,
 		);
 		expect(asked.state).toMatchObject({
@@ -852,7 +861,7 @@ describe('BrnPopover model, facts the glue reports', () => {
 		expect(applied.commands).toContainEqual({ type: 'focus', target: 'pressed-control', control: first });
 		const again = nextBrnPopoverState(
 			asked.state,
-			{ type: 'outside-press', pressed: { kind: 'control', element: second } },
+			{ type: 'outside-press', pressed: { kind: 'control', element: second }, target: 'page' },
 			ctx,
 		);
 		const latest = nextBrnPopoverState(again.state, { type: 'open-input', open: false }, ctx);

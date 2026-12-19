@@ -187,6 +187,8 @@ export interface BrnCloseRequest {
 
 export type BrnFocusGuard = 'before-trigger' | 'after-trigger' | 'before-popup' | 'after-popup';
 
+export type BrnOutsideTarget = 'page' | 'added';
+
 export type BrnPopoverEvent =
 	| { type: 'trigger-press'; trigger: BrnTriggerId; input: BrnPressInput; action: BrnPressAction }
 	| { type: 'area-press'; input: BrnPressInput }
@@ -194,7 +196,7 @@ export type BrnPopoverEvent =
 	| { type: 'parent-item-press' }
 	| { type: 'anchor-pressed'; pressed: BrnPressedControl }
 	| { type: 'press-released-outside' }
-	| { type: 'outside-press'; pressed: BrnPressedControl }
+	| { type: 'outside-press'; pressed: BrnPressedControl; target: BrnOutsideTarget }
 	| { type: 'escape-key' }
 	| { type: 'close-press' }
 	| { type: 'focus-out' }

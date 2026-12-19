@@ -164,7 +164,7 @@ function fromOpen(state: OpenState, event: BrnStateEvent, context: BrnPopoverCon
 			return brnPressWhileOpen(state, event, context);
 		}
 		case 'outside-press': {
-			if (!context.closeOnOutsidePress) return unchanged(state);
+			if (!context.closeOnOutsidePress || (event.target === 'added' && context.ignoresAdded)) return unchanged(state);
 			return requestClose(state, 'outside-press', brnOutsidePressFocus(event.pressed), context);
 		}
 		case 'close-press': {

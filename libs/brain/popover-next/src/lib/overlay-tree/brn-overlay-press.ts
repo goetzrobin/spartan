@@ -1,5 +1,5 @@
 import type { BrnPressedControl } from '../model/brn-popover-focus-model';
-import type { BrnOutsidePress, BrnOverlayRegistration } from './brn-overlay-registration';
+import type { BrnOutsidePlace, BrnOutsidePress, BrnOverlayRegistration } from './brn-overlay-registration';
 
 const FOCUSABLE =
 	'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"]), [contenteditable="true"]';
@@ -43,10 +43,15 @@ export function brnOverlayContains(overlay: BrnOverlayRegistration, path: readon
 }
 
 export function brnClickPress(path: readonly Element[]): BrnOutsidePress {
-	return {
-		target: path[0] ?? null,
-		control: pressedControl(path),
-	};
+	return { target: path[0] ?? null, control: pressedControl(path), place: 'page' };
+}
+
+export function brnOutsidePlace(target: EventTarget | null, added: readonly Element[]): BrnOutsidePlace {
+	return target instanceof Node && added.some((node) => node.contains(target)) ? 'added' : 'page';
+}
+
+export function brnAddedElements(records: readonly MutationRecord[]): Element[] {
+	return records.flatMap((record) => Array.from(record.addedNodes)).filter((node) => node instanceof Element);
 }
 
 export interface BrnClickedPlace {

@@ -291,7 +291,7 @@ describe.each(brnChangeDetectionModes)('BrnOverlayTree (%s)', (_mode, providers)
 			drag(target, [[50]], [[58]]);
 			expect(a.outside).toEqual([]);
 			drag(target, [[50]], [[70]]);
-			expect(a.outside).toEqual([{ target, control: null }]);
+			expect(a.outside).toEqual([{ target, control: null, place: 'page' }]);
 		});
 
 		it('takes no drag of two fingers, and no drag that starts in the popup, as an outside press', () => {

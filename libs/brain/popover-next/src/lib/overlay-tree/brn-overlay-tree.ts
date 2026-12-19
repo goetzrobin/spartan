@@ -43,7 +43,7 @@ export class BrnOverlayTree {
 	private readonly _claims = new Set<BrnEscapeClaim>();
 	private _touch: BrnTouchStart | null = null;
 	private readonly _rootHandled = new WeakSet<Event>();
-	private readonly _press = new BrnOverlayPressRunner();
+	private readonly _press = new BrnOverlayPressRunner(() => this._overlays());
 
 	private readonly _onPointerDown = (event: PointerEvent) => {
 		if (this._seenInRoot(event)) return;
@@ -77,7 +77,7 @@ export class BrnOverlayTree {
 			overlay.takesOutsidePress(),
 		);
 		for (const overlay of [...this._press.click(outside)].reverse()) {
-			overlay.onOutsidePress(press, event);
+			overlay.onOutsidePress(this._press.placed(press, overlay), event);
 		}
 	};
 
@@ -96,9 +96,9 @@ export class BrnOverlayTree {
 		}
 		if (!brnTouchDragged(start, touch)) return;
 		this._touch = null;
-		const press: BrnOutsidePress = { target: start.path[0] ?? null, control: null };
+		const press: BrnOutsidePress = { target: start.path[0] ?? null, control: null, place: 'page' };
 		const outside = brnDraggedOutside(this._overlays(), start).filter((overlay) => overlay.takesOutsidePress());
-		for (const overlay of outside.reverse()) overlay.onOutsidePress(press, event);
+		for (const overlay of outside.reverse()) overlay.onOutsidePress(this._press.placed(press, overlay), event);
 	};
 
 	private readonly _onKeyDown = (event: KeyboardEvent) => {
@@ -255,11 +255,13 @@ export class BrnOverlayTree {
 	private _listen(): void {
 		this._zone.runOutsideAngular(() => {
 			this._listenOn(this._document);
+			this._press.watchAdditions(this._document.body);
 		});
 	}
 
 	private _unlisten(): void {
 		this._touch = null;
+		this._press.unwatchAdditions();
 		this._press.send({ type: 'tree-emptied' });
 		this._unlistenOn(this._document);
 	}

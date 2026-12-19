@@ -16,10 +16,16 @@ export type BrnOverlayPointer<Node, Overlay, Press> =
 	| { readonly kind: 'released'; readonly path: readonly Node[]; readonly within: readonly Overlay[] }
 	| { readonly kind: 'canceled' };
 
+export interface BrnOverlayAddition<Node, Overlay> {
+	readonly node: Node;
+	readonly open: readonly Overlay[];
+}
+
 export interface BrnOverlayPressState<Node, Overlay, Press> {
 	readonly pointer: BrnOverlayPointer<Node, Overlay, Press>;
 	readonly seen: readonly Overlay[];
 	readonly ignores: readonly BrnOverlayIgnore<Overlay>[];
+	readonly added: readonly BrnOverlayAddition<Node, Overlay>[];
 }
 
 export type BrnOverlayPressEvent<Node, Overlay, Press> =
@@ -36,6 +42,7 @@ export type BrnOverlayPressEvent<Node, Overlay, Press> =
 	| { readonly type: 'click'; readonly outside: readonly Overlay[] }
 	| { readonly type: 'press-end-elapsed' }
 	| { readonly type: 'overlay-registered'; readonly overlay: Overlay }
+	| { readonly type: 'nodes-added'; readonly nodes: readonly Node[]; readonly open: readonly Overlay[] }
 	| { readonly type: 'tree-emptied' };
 
 export type BrnOverlayPressOutsideEvent = never;
@@ -63,7 +70,7 @@ const START: BrnOverlayPressCommand = { type: 'start-timer', timer: 'press-end',
 const NONE = { kind: 'none' } as const;
 
 export function brnInitialOverlayPress<Node, Overlay, Press>(): BrnOverlayPressState<Node, Overlay, Press> {
-	return { pointer: { kind: 'idle' }, seen: [], ignores: [] };
+	return { pointer: { kind: 'idle' }, seen: [], ignores: [], added: [] };
 }
 
 function stepOf<Node, Overlay, Press>(
@@ -99,7 +106,7 @@ function pressed<Node, Overlay, Press>(
 	const ignores = state.ignores.filter((ignore) => event.inside.includes(ignore.overlay));
 	if (event.button === 'other') return stepOf({ ...state, pointer: { kind: 'idle' }, ignores }, [CANCEL]);
 	const pointer = { kind: 'down', path: event.path, inside: event.inside, press: event.press } as const;
-	return stepOf({ pointer, seen: union(state.seen, event.open), ignores }, [CANCEL]);
+	return stepOf({ ...state, pointer, seen: union(state.seen, event.open), ignores }, [CANCEL]);
 }
 
 function released<Node, Overlay, Press>(
@@ -130,7 +137,7 @@ function canceled<Node, Overlay, Press>(
 ): BrnOverlayPressStep<Node, Overlay, Press> {
 	const inside = state.pointer.kind === 'down' && prevented ? state.pointer.inside : [];
 	const ignores = brnOverlayReleaseIgnores(state.ignores, inside, { within: [], prevented });
-	return stepOf({ pointer: { kind: 'canceled' }, seen: [], ignores }, [CANCEL, START]);
+	return stepOf({ ...state, pointer: { kind: 'canceled' }, seen: [], ignores }, [CANCEL, START]);
 }
 
 function clicked<Node, Overlay, Press>(
@@ -184,8 +191,14 @@ export function nextBrnOverlayPress<Node, Overlay, Press>(
 			return ended(state);
 		}
 		case 'overlay-registered': {
-			const seen = state.seen.filter((overlay) => overlay !== event.overlay);
-			return stepOf({ ...state, seen, ignores: state.ignores.filter((ignore) => ignore.overlay !== event.overlay) });
+			const others = (overlay: Overlay) => overlay !== event.overlay;
+			const added = state.added.map((addition) => ({ ...addition, open: addition.open.filter(others) }));
+			const ignores = state.ignores.filter((ignore) => others(ignore.overlay));
+			return stepOf({ ...state, seen: state.seen.filter(others), ignores, added });
+		}
+		case 'nodes-added': {
+			const added = event.nodes.map((node) => ({ node, open: event.open }));
+			return stepOf({ ...state, added: [...state.added, ...added] });
 		}
 		case 'tree-emptied': {
 			return stepOf(brnInitialOverlayPress(), [CANCEL]);
@@ -197,4 +210,11 @@ export function brnOverlayPressCause<Node, Overlay, Press>(
 	state: BrnOverlayPressState<Node, Overlay, Press>,
 ): Press | null {
 	return state.pointer.kind === 'down' ? state.pointer.press : null;
+}
+
+export function brnOverlayAddedFor<Node, Overlay, Press>(
+	state: BrnOverlayPressState<Node, Overlay, Press>,
+	overlay: Overlay,
+): readonly Node[] {
+	return state.added.filter((addition) => addition.open.includes(overlay)).map((addition) => addition.node);
 }

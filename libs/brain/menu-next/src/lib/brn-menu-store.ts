@@ -117,6 +117,7 @@ export class BrnMenuStore {
 	constructor() {
 		this.popover.behavior.use({
 			announces: () => true,
+			ignoresAdded: () => true,
 			announced: (announcement) => {
 				if (announcement.type === 'announce-closed') this.send({ type: 'closed' });
 			},
