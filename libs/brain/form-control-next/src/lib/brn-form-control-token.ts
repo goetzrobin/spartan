@@ -75,7 +75,12 @@ export interface BrnFormControlRef<Value> {
 	readonly labelId: Signal<string | null>;
 	readonly fieldDescribedBy: Signal<string | null>;
 	readonly valueGiven: Signal<boolean>;
-	propose(value: Value, cause: Event | null, settle?: BrnFormControlSettle | null): void;
+	propose(
+		value: Value,
+		reason: BrnFormControlChangeReason,
+		cause: Event | null,
+		settle?: BrnFormControlSettle | null,
+	): void;
 	setValue(value: Value): void;
 	focusLost(): void;
 	governorDisabledChanged(disabled: boolean): void;
@@ -84,7 +89,7 @@ export interface BrnFormControlRef<Value> {
 
 export interface BrnFormControlGovernor<Value> {
 	readonly governance: Signal<BrnFormControlGovernance<Value>>;
-	propose(value: Value, cause: Event, settle: BrnFormControlSettle): void;
+	propose(value: Value, reason: BrnFormControlChangeReason, cause: Event, settle: BrnFormControlSettle): void;
 	valueChanged(value: Value): void;
 	disabledChanged(disabled: boolean): void;
 }

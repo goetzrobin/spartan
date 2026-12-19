@@ -196,7 +196,8 @@ function ready<Value, Cause, Change, Touch>(
 			return brnLabelResolved(state, event.label, event.fieldLabelId);
 		}
 		case 'change-proposed': {
-			return brnChangeProposed(state, { value: event.value, cause: event.cause, settle: event.settle }, context);
+			const { value, reason, cause, settle } = event;
+			return brnChangeProposed(state, { value, reason, cause, settle }, context);
 		}
 		case 'change-canceled': {
 			return brnChangeCanceled(state, event.id, context);

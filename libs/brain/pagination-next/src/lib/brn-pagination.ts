@@ -115,7 +115,7 @@ export class BrnPagination implements BrnPaginationRef, OnChanges {
 
 	public readonly governor: BrnFormControlGovernor<number> = {
 		governance: computed(() => BRN_FORM_CONTROL_OWN),
-		propose: (_value, _cause, settle) => {
+		propose: (_value, _reason, _cause, settle) => {
 			settle(false);
 		},
 		valueChanged: () => {
@@ -196,7 +196,7 @@ export class BrnPagination implements BrnPaginationRef, OnChanges {
 	private _run(command: BrnPaginationCommand<Event, Control>): void {
 		switch (command.type) {
 			case 'propose-page': {
-				this._control.propose(command.page, command.cause);
+				this._control.propose(command.page, 'none', command.cause);
 				return;
 			}
 			case 'keep-focus': {

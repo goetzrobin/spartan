@@ -1,36 +1,15 @@
-import {
-	DestroyRef,
-	Injectable,
-	InjectionToken,
-	NgZone,
-	type Provider,
-	computed,
-	inject,
-	untracked,
-} from '@angular/core';
-import {
-	type BrnHighlightReason,
-	type BrnPressInput,
-	BrnTimeExecutor,
-	brnMs,
-	brnProgram,
-	brnPx,
-} from '@spartan-ng/brain/core';
+import { DestroyRef, Injectable, NgZone, type Provider, computed, inject, untracked } from '@angular/core';
+import { type BrnPressInput, BrnTimeExecutor, brnMs, brnProgram, brnPx } from '@spartan-ng/brain/core';
 import {
 	BRN_FORM_CONTROL,
 	BRN_FORM_CONTROL_OWN,
+	type BrnFormControlChangeReason,
 	type BrnFormControlGovernor,
 	type BrnFormControlSettle,
 } from '@spartan-ng/brain/form-control-next';
 import { BrnPopover, type BrnPopoverAnnouncement } from '@spartan-ng/brain/popover-next';
-import {
-	type BrnSelectItemEquality,
-	type BrnSelectItemToString,
-	type BrnSelectItems,
-	brnSelectStringLabel,
-	brnSelectStringValue,
-	brnSelectValues,
-} from './brn-select-labels';
+import { brnSelectStringLabel, brnSelectStringValue, brnSelectValues } from './brn-select-labels';
+import { BRN_SELECT_OPTIONS, type BrnSelectOptions } from './brn-select-options';
 import {
 	type BrnSelectItemRef,
 	type BrnSelectProgramCommand,
@@ -54,7 +33,6 @@ import {
 import {
 	BRN_SELECT_IGNORED,
 	type BrnSelectContext,
-	type BrnSelectItemsMounted,
 	type BrnSelectResult,
 	type BrnSelectScrollDirection,
 	type BrnSelectState,
@@ -63,21 +41,7 @@ import {
 } from './model/brn-select-model';
 import { nextBrnSelectState } from './model/brn-select-steps';
 
-export interface BrnSelectOptions {
-	itemsMounted(): BrnSelectItemsMounted;
-	autoComplete(): string | undefined;
-	multiple(): boolean;
-	highlightItemOnHover(): boolean;
-	isItemEqualToValue(): BrnSelectItemEquality | undefined;
-	itemToStringLabel(): BrnSelectItemToString | undefined;
-	itemToStringValue(): BrnSelectItemToString | undefined;
-	items(): BrnSelectItems | undefined;
-	itemHighlighted(value: unknown, index: number, reason: BrnHighlightReason): void;
-}
-
 export const BRN_SELECT_TYPEAHEAD_RESET_MS = brnMs(750);
-
-export const BRN_SELECT_OPTIONS = new InjectionToken<BrnSelectOptions>('BrnSelectOptions');
 
 type Item = BrnSelectItemRef;
 type State = BrnSelectState<Item, unknown>;
@@ -105,7 +69,7 @@ export class BrnSelectStore implements BrnFormControlGovernor<unknown> {
 			this.popover.behaviorKeepChanged(keep);
 		},
 		propose: (value, cause) => {
-			this.control.propose(value.kind === 'single' ? value.value : value.values, cause);
+			this.control.propose(value.kind === 'single' ? value.value : value.values, 'none', cause);
 		},
 		highlighted: (key, index, reason) => {
 			this._options.itemHighlighted(key?.value(), index, reason);
@@ -222,7 +186,12 @@ export class BrnSelectStore implements BrnFormControlGovernor<unknown> {
 		this.send({ type: 'item-removed', key: item });
 	}
 
-	public propose(_value: unknown, _cause: globalThis.Event, settle: BrnFormControlSettle): void {
+	public propose(
+		_value: unknown,
+		_reason: BrnFormControlChangeReason,
+		_cause: globalThis.Event,
+		settle: BrnFormControlSettle,
+	): void {
 		settle(false);
 	}
 
