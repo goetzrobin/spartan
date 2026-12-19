@@ -1635,7 +1635,8 @@ A family (`describe.for`, `it.each`) is one line.
     brn-menu-trigger-state.spec.ts: "has the button role inside a popover when it is not a native button".
 20. `menu-796` **allows a composed menubar trigger to prevent a press without losing its tab stop** (browser; gap)
     New upstream in v1.10.0 (#6550). A menubar trigger whose press is prevented keeps its roving tab stop.
-21. `menu-797` **does not move toggle group focus with arrow keys pressed inside the menu** (browser; gap)
+21. `menu-797` **does not move toggle group focus with arrow keys pressed inside the menu** (browser; covered)
+    brn-menu-trigger-toggle-group.spec.ts: "does not move toggle group focus with arrow keys pressed inside the menu".
     New upstream in v1.10.0 (#6070). A trigger inside a toggle group: arrow keys pressed in the open menu do not reach the group's roving focus.
 22. `menu-798` **does not move toolbar focus with arrow keys pressed inside the menu but lets other keys through when $name** (browser; gap)
     New upstream in v1.10.0 (#6070), the successor of `menu-433`. A trigger inside a toolbar: arrow keys in the open menu stay out of the toolbar's roving focus, other keys reach it.
