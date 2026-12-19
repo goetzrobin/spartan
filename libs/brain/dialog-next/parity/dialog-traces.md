@@ -708,7 +708,8 @@ Called from DialogRoot.test.tsx since v1.10.0 (#6488 moved these tests out of `u
 
 ### outside press
 
-1. `dlg-269` **stays open on an outside click after $name while open** (browser; gap)
+1. `dlg-269` **stays open on an outside click after $name while open** (browser; covered)
+   brn-dialog-dismiss-release.spec.ts: "stays open on an outside click after $name while open".
    New for the dialog in v1.10.0.
 2. `dlg-270` **closes on the click after an outside tap, not on its touch or compatibility mouse events** (browser; covered)
    New for the dialog in v1.10.0.

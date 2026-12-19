@@ -729,7 +729,8 @@ Called from PopoverRoot.test.tsx since v1.10.0 (#6488 moved these tests out of `
 
 ### outside press
 
-1. `dismiss-conformance-28` **stays open on an outside click after $name while open** (browser; gap)
+1. `dismiss-conformance-28` **stays open on an outside click after $name while open** (browser; covered)
+   brn-popover-dismiss-release.spec.ts: "stays open on an outside click after $name while open".
    New for the popover in v1.10.0.
 2. `dismiss-conformance-29` **closes as soon as an outside touch moves more than 10px** (browser; covered)
    New for the popover in v1.10.0.
