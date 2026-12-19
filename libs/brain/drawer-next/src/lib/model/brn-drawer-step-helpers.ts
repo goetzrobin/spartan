@@ -218,7 +218,6 @@ export function press(
 	source: BrnDrawerSwipeSource,
 	pointer: BrnDrawerPointerSample,
 	context: BrnDrawerContext,
-	kind: Tracking['kind'] = 'pressed',
 ): BrnDrawerStep {
 	if (!context.swipeEnabled) {
 		return unchanged(live);
@@ -228,7 +227,7 @@ export function press(
 	return {
 		state: {
 			...shared(live),
-			kind,
+			kind: 'pressed',
 			source,
 			origin,
 			startTime: pointer.time,
