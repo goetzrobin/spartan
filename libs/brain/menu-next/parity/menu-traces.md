@@ -1983,14 +1983,16 @@ Called from MenuFilterRoot.test.tsx.
 
 ## menu-trigger-group-cooldown.test.ts
 
-1. `ngmenu-1` **drops the exiting menu when its replacement opens within the cooldown** (browser; missing feature)
-   No trigger group; it is the menubar's job.
-2. `ngmenu-2` **marks the incoming menu as an instant transition** (browser; missing feature)
-   No trigger group; it is the menubar's job.
-3. `ngmenu-3` **keeps an instantly-shown menu instant until it is actually exiting** (browser; missing feature)
-   No trigger group; it is the menubar's job.
-4. `ngmenu-4` **leaves the exiting menu to finish when no cooldown is configured** (browser; missing feature)
-   No trigger group; it is the menubar's job.
+The trigger group is the menubar: `cooldown` is an input of `brnMenubarTrigger` and the window lives in the menubar's `BrnPopoverGroup`. Menubar menus open on a press, so menu A is closed by a press outside rather than by the pointer leaving. The window is as long as the cooldown of the trigger whose menu closed; ng-primitives measures it with the cooldown of the trigger being hovered.
+
+1. `ngmenu-1` **drops the exiting menu when its replacement opens within the cooldown** (browser; covered)
+   brn-menu-trigger-group-cooldown.spec.ts: "drops the exiting menu when its replacement opens within the cooldown".
+2. `ngmenu-2` **marks the incoming menu as an instant transition** (browser; covered)
+   brn-menu-trigger-group-cooldown.spec.ts: "marks the incoming menu as an instant transition". The menu shows `data-instant="group"`; `data-open` stands for `data-enter`.
+3. `ngmenu-3` **keeps an instantly-shown menu instant until it is actually exiting** (browser; covered)
+   brn-menu-trigger-group-cooldown.spec.ts: "keeps an instantly-shown menu instant until it is actually exiting". `data-open` stands for `data-enter`, `data-ending-style` for `data-exit`.
+4. `ngmenu-4` **leaves the exiting menu to finish when no cooldown is configured** (browser; covered)
+   brn-menu-trigger-group-cooldown.spec.ts: "leaves the exiting menu to finish when no cooldown is configured". Without a cooldown a hovered menubar trigger opens nothing while no menu is open, so menu B is opened by a press.
 
 ## menu-trigger-group.test.ts
 

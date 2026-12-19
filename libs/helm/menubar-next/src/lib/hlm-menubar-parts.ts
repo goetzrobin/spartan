@@ -10,11 +10,13 @@ import {
 import { BrnMenubarTrigger } from '@spartan-ng/brain/menubar-next';
 import { BrnPopoverPortal, provideBrnPopoverPositionerClass } from '@spartan-ng/brain/popover-next';
 import { classes } from '@spartan-ng/helm/utils';
+import { provideHlmMenubarTriggerConfigLayer } from './hlm-menubar.token';
 
 @Directive({
 	selector: '[hlmMenubarTrigger]',
 	exportAs: 'hlmMenubarTrigger',
-	hostDirectives: [{ directive: BrnMenubarTrigger, inputs: ['id', 'disabled'] }],
+	providers: [provideHlmMenubarTriggerConfigLayer()],
+	hostDirectives: [{ directive: BrnMenubarTrigger, inputs: ['id', 'disabled', 'cooldown'] }],
 	host: { 'data-slot': 'menubar-trigger' },
 })
 export class HlmMenubarTrigger {
