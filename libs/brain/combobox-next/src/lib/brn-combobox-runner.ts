@@ -1,0 +1,73 @@
+import type { BrnHighlightReason } from '@spartan-ng/brain/core';
+import type { BrnSelectedValue } from '@spartan-ng/brain/select-next';
+import type {
+	BrnComboboxChangeReason,
+	BrnComboboxCommand,
+	BrnComboboxEntry,
+	BrnComboboxEvent,
+	BrnComboboxValueReason,
+} from './model/brn-combobox-model';
+
+export interface BrnComboboxItemRef {
+	readonly element: HTMLElement;
+	value(): unknown;
+	label(): string;
+	disabled(): boolean;
+	group(): string | null;
+}
+
+type Item = BrnComboboxItemRef;
+export type BrnComboboxProgramEvent = BrnComboboxEvent<Item, unknown, Event>;
+export type BrnComboboxProgramCommand = BrnComboboxCommand<Item, unknown, Event>;
+
+export interface BrnComboboxRunTarget {
+	propose(value: BrnSelectedValue<unknown>, reason: BrnComboboxValueReason, cause: Event | null): void;
+	proposeInput(value: string, reason: BrnComboboxChangeReason, typed: boolean, cause: Event | null): void;
+	highlighted(key: Item | null, index: number, reason: BrnHighlightReason): void;
+	input(): HTMLInputElement | null;
+	send(event: BrnComboboxProgramEvent): void;
+}
+
+export function brnRunComboboxCommand(command: BrnComboboxProgramCommand, target: BrnComboboxRunTarget): void {
+	switch (command.type) {
+		case 'propose-value': {
+			target.propose(command.value, command.reason, command.cause);
+			return;
+		}
+		case 'propose-input-value': {
+			target.proposeInput(command.value, command.reason, command.typed, command.cause);
+			return;
+		}
+		case 'report-highlight': {
+			target.highlighted(command.key, command.index, command.reason);
+			return;
+		}
+		case 'scroll-into-view': {
+			command.key.element.scrollIntoView({ block: 'nearest' });
+			return;
+		}
+		case 'click-item': {
+			command.key.element.click();
+			return;
+		}
+		case 'move-caret': {
+			const input = target.input();
+			if (input === null) return;
+			const at = command.to === 'start' ? 0 : input.value.length;
+			input.setSelectionRange(at, at);
+			return;
+		}
+		case 'focus-input': {
+			target.input()?.focus();
+			return;
+		}
+	}
+}
+
+export function brnComboboxFollows(item: Item, other: Item): boolean {
+	return (other.element.compareDocumentPosition(item.element) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
+}
+
+export function brnComboboxEntryOf(item: Item): BrnComboboxEntry<Item, unknown> {
+	return { key: item, value: item.value(), label: item.label(), disabled: item.disabled(), group: item.group() };
+}

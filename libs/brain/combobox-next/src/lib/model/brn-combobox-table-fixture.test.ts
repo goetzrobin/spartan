@@ -24,6 +24,7 @@ export type Entry = BrnComboboxEntry<Key, Value>;
 export type Row =
 	| State['kind']
 	| 'open/typed'
+	| 'open/awaiting-items'
 	| 'closed/proposing'
 	| 'closed/arrow-opening'
 	| 'closed/multiple'
@@ -107,6 +108,9 @@ export const starts: Record<Row, State> = {
 	closed: listed(single('Banana')),
 	'closed/proposing': after(listed(single('Banana')), [{ type: 'clear-pressed', cause: 'click' }]),
 	open,
+	'open/awaiting-items': after(brnInitialComboboxState<Key, Value>(single('Banana'), null, CONTEXT), [
+		{ type: 'popup-opened', modality: 'pointer' },
+	]),
 	'open/typed': after(open, [{ type: 'input-value-changed', value: 'an', reason: 'input-change', typed: true }]),
 	'open/multiple': openMultiple,
 	'open/multiple-picking': after(openMultiple, [
@@ -156,6 +160,7 @@ export function describeState(state: State): string {
 		}
 		case 'open': {
 			parts.push(state.modality);
+			if (state.opening.kind === 'awaiting-items') parts.push(`awaiting-items=${state.opening.at}`);
 			break;
 		}
 		case 'closing': {
@@ -173,12 +178,6 @@ export function describeCommand(command: Command): string {
 		}
 		case 'propose-input-value': {
 			return `input "${command.value}" ${command.reason}`;
-		}
-		case 'request-open': {
-			return `open ${command.reason}`;
-		}
-		case 'request-close': {
-			return `close ${command.reason}`;
 		}
 		case 'report-highlight': {
 			return `report ${command.key ?? 'none'}@${command.index} ${command.reason}`;
@@ -198,6 +197,20 @@ export function describeCommand(command: Command): string {
 	}
 }
 
+export function describeRequest(result: Step['result']): readonly string[] {
+	switch (result.request.kind) {
+		case 'none': {
+			return [];
+		}
+		case 'open': {
+			return [`open ${result.request.reason}`];
+		}
+		case 'close': {
+			return [`close ${result.request.reason}`];
+		}
+	}
+}
+
 export function describeResult(result: Step['result']): string {
 	if (result.preventDefault && result.stopPropagation) return 'consumed';
 	if (result.preventDefault) return 'handled';
@@ -209,6 +222,7 @@ export function rowOf(state: State): Row {
 		return state.pending.kind === 'proposed' ? 'open/multiple-picking' : 'open/multiple';
 	}
 	if (state.kind === 'open' && state.query === 'typed') return 'open/typed';
+	if (state.kind === 'open' && state.opening.kind === 'awaiting-items') return 'open/awaiting-items';
 	if (state.kind === 'closed' && state.value.kind === 'multiple') return 'closed/multiple';
 	if (state.kind === 'closed' && state.pending.kind === 'proposed') return 'closed/proposing';
 	if (state.kind === 'closed' && state.opening !== 'none') return 'closed/arrow-opening';

@@ -5,6 +5,7 @@ import {
 	type Row,
 	added,
 	describeCommand,
+	describeRequest,
 	describeResult,
 	describeState,
 	entry,
@@ -118,6 +119,7 @@ export function outcomeOf(row: Row, column: ColumnName): string {
 	const { event, context } = columns[column];
 	const result = step(start, event, context);
 	const state = result.state === start ? 'same' : describeState(result.state);
-	const commands = result.commands.length === 0 ? '-' : result.commands.map(describeCommand).join(', ');
+	const described = [...result.commands.map(describeCommand), ...describeRequest(result.result)];
+	const commands = described.length === 0 ? '-' : described.join(', ');
 	return `${state} | ${describeResult(result.result)} | ${commands}`;
 }

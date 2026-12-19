@@ -2,6 +2,7 @@ import { BRN_LIST_NO_HIGHLIGHT } from '@spartan-ng/brain/core/pure';
 import type { BrnFilterModality } from '@spartan-ng/brain/filter-next';
 import { BRN_COMBOBOX_LIST_SETTLE, brnComboboxSettled } from './brn-combobox-list';
 import {
+	BRN_COMBOBOX_OPENING_SETTLED,
 	type BrnComboboxCommand,
 	type BrnComboboxContext,
 	type BrnComboboxLive,
@@ -32,6 +33,7 @@ export function brnComboboxPopupOpened<Key, Value, Cause>(
 					pending: state.pending,
 					highlight: BRN_LIST_NO_HIGHLIGHT,
 					modality,
+					opening: BRN_COMBOBOX_OPENING_SETTLED,
 				},
 				context,
 				{ cause: 'opened', opening: state.opening, clearedBy: 'none' },
@@ -49,6 +51,7 @@ export function brnComboboxPopupOpened<Key, Value, Cause>(
 					pending: state.pending,
 					highlight: state.highlight,
 					modality,
+					opening: BRN_COMBOBOX_OPENING_SETTLED,
 				},
 				context,
 				BRN_COMBOBOX_LIST_SETTLE,

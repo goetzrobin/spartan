@@ -34,7 +34,7 @@ export const OPEN_ROWS: Record<
 		'input-edited/empty':
 			'open "Banana" value=Banana [a b*@1/none c d] pending=input-clear pointer | - | input "" input-change, propose null input-clear',
 		'input-edited/empty-no-click-open':
-			'open "Banana" value=Banana [a b*@1/none c d] pending=input-clear pointer | - | input "" input-change, close input-clear, propose null input-clear',
+			'open "Banana" value=Banana [a b*@1/none c d] pending=input-clear pointer | - | input "" input-change, propose null input-clear, close input-clear',
 		'input-edited/composing': 'open "Banana" value=Banana [a b c d] pointer | - | report none@-1 none',
 		'input-edited/read-only': 'same | - | -',
 		'composition-ended': 'same | - | input "ch" input-change',
@@ -42,7 +42,7 @@ export const OPEN_ROWS: Record<
 			'open "Banana" value=Banana [a b c*@2/keyboard d] keyboard | handled | report c@2 keyboard, scroll c',
 		'key-pressed/up':
 			'open "Banana" value=Banana [a*@0/keyboard b c d] keyboard | handled | report a@0 keyboard, scroll a',
-		'key-pressed/enter': 'same | consumed | click b',
+		'key-pressed/enter': 'same | consumed | click b, close item-press',
 		'key-pressed/space': 'same | - | -',
 		'key-pressed/escape': 'same | - | -',
 		'key-pressed/backspace': 'same | - | -',
@@ -61,7 +61,7 @@ export const OPEN_ROWS: Record<
 		'items-left': 'open "Banana" value=Banana [a b c d] pointer | - | report none@-1 pointer',
 		'items-left/touch': 'same | - | -',
 		'item-pressed':
-			'open "Banana" value=Banana [a b*@1/none c d] pending=item-press pointer | - | propose Cherry item-press',
+			'open "Banana" value=Banana [a b*@1/none c d] pending=item-press pointer | - | propose Cherry item-press, close item-press',
 		'item-pressed/disabled-item': 'same | - | -',
 		'item-pressed/read-only': 'same | - | -',
 		'clear-pressed':
@@ -105,7 +105,7 @@ export const OPEN_ROWS: Record<
 		'input-edited/empty':
 			'open "an" value=Banana [b] pending=input-clear query-changed pointer | - | input "" input-change, propose null input-clear',
 		'input-edited/empty-no-click-open':
-			'open "an" value=Banana [b] pending=input-clear query-changed pointer | - | input "" input-change, close input-clear, propose null input-clear',
+			'open "an" value=Banana [b] pending=input-clear query-changed pointer | - | input "" input-change, propose null input-clear, close input-clear',
 		'input-edited/composing': 'open "an" value=Banana [b] query-changed pointer | - | -',
 		'input-edited/read-only': 'same | - | -',
 		'composition-ended': 'same | - | input "ch" input-change',
@@ -132,7 +132,7 @@ export const OPEN_ROWS: Record<
 		'items-left': 'same | - | -',
 		'items-left/touch': 'same | - | -',
 		'item-pressed':
-			'open "an" value=Banana [b] pending=item-press query-changed pointer | - | propose Cherry item-press',
+			'open "an" value=Banana [b] pending=item-press query-changed pointer | - | propose Cherry item-press, close item-press',
 		'item-pressed/disabled-item': 'same | - | -',
 		'item-pressed/read-only': 'same | - | -',
 		'clear-pressed':
@@ -231,13 +231,12 @@ export const OPEN_ROWS: Record<
 		'value-changed/given': 'same | - | -',
 		'value-changed/other-mode': 'open "a" value=[Cherry] [a b d] pending=item-press query-changed pointer | - | -',
 		'value-changed/answer-to-clear': 'same | - | -',
-		'value-changed/answer-to-pick':
-			'open "a" value=[Banana Cherry Apple] [a b d] query-changed pointer | - | close item-press',
+		'value-changed/answer-to-pick': 'open "a" value=[Banana Cherry Apple] [a b d] query-changed pointer | - | -',
 		'value-changed/multiple':
 			'open "a" value=[Apple Banana Cherry] [a b d] pending=item-press query-changed pointer | - | -',
 		'mode-changed': 'open "a" value=[Banana] [a b d] pointer | - | input "" none',
 		'mode-changed/single': 'open "a" value=Cherry [a b d] pointer | - | input "Cherry" none',
-		'value-settled': 'open "a" value=[Banana Cherry] [a b d] query-changed pointer | - | close item-press',
+		'value-settled': 'open "a" value=[Banana Cherry] [a b d] query-changed pointer | - | -',
 		'value-settled/refused': 'open "a" value=[Banana Cherry] [a b d] query-changed pointer | - | -',
 		'input-value-changed': 'open "ch" value=[Banana Cherry] [c] pending=item-press query-changed pointer | - | -',
 		'input-value-changed/auto':
@@ -277,7 +276,7 @@ export const OPEN_ROWS: Record<
 		'items-left': 'same | - | -',
 		'items-left/touch': 'same | - | -',
 		'item-pressed':
-			'open "a" value=[Banana Cherry] [a b d] pending=item-press query-changed pointer | - | propose [Banana] item-press',
+			'open "a" value=[Banana Cherry] [a b d] pending=item-press query-changed pointer | - | propose [Banana] item-press, close item-press',
 		'item-pressed/disabled-item': 'same | - | -',
 		'item-pressed/read-only': 'same | - | -',
 		'clear-pressed':

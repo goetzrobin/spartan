@@ -5,12 +5,17 @@ import { brnComboboxHighlightCommands } from './brn-combobox-highlight';
 import { BRN_COMBOBOX_LIST_SETTLE, brnComboboxHighlightOf, brnComboboxSettled } from './brn-combobox-list';
 import {
 	BRN_COMBOBOX_CONSUMED,
+	BRN_COMBOBOX_NO_REQUEST,
 	type BrnComboboxChangeReason,
 	type BrnComboboxCommand,
 	type BrnComboboxContext,
+	type BrnComboboxEntry,
 	type BrnComboboxLive,
 	type BrnComboboxOpen,
+	type BrnComboboxRequest,
 	type BrnComboboxStep,
+	type BrnComboboxValueReason,
+	brnComboboxRequesting,
 	brnComboboxStepped,
 	brnComboboxUnchanged,
 } from './brn-combobox-model';
@@ -74,11 +79,39 @@ function picks<Key, Value, Cause>(
 	state: Live<Key, Value>,
 	context: BrnComboboxContext<Key, Value>,
 ): Commands<Key, Value, Cause> {
-	const close: Commands<Key, Value, Cause> = [{ type: 'request-close', reason: 'item-press', cause: null }];
-	if (state.value.kind === 'single') return close;
-	if (brnComboboxFilterQuery(state, context) === '') return [];
-	if (!context.inputInsidePopup) return close;
-	return [{ type: 'propose-input-value', value: '', reason: 'input-clear', typed: false, cause: null }];
+	const clears =
+		state.value.kind === 'multiple' && context.inputInsidePopup && brnComboboxFilterQuery(state, context) !== '';
+	return clears ? [{ type: 'propose-input-value', value: '', reason: 'input-clear', typed: false, cause: null }] : [];
+}
+
+function pickCloses<Key, Value>(state: BrnComboboxOpen<Key, Value>, context: BrnComboboxContext<Key, Value>): boolean {
+	switch (state.value.kind) {
+		case 'single': {
+			return true;
+		}
+		case 'multiple': {
+			return !context.inputInsidePopup && brnComboboxFilterQuery(state, context) !== '';
+		}
+	}
+}
+
+function pickable<Key, Value>(
+	state: BrnComboboxOpen<Key, Value>,
+	key: Key,
+	context: BrnComboboxContext<Key, Value>,
+): BrnComboboxEntry<Key, Value> | null {
+	const entry = state.entries.find((candidate) => candidate.key === key);
+	if (entry === undefined || entry.disabled || context.readOnly || context.disabled) return null;
+	return entry;
+}
+
+export function brnComboboxPickRequest<Key, Value>(
+	state: BrnComboboxOpen<Key, Value>,
+	key: Key,
+	context: BrnComboboxContext<Key, Value>,
+): BrnComboboxRequest {
+	if (pickable(state, key, context) === null || !pickCloses(state, context)) return BRN_COMBOBOX_NO_REQUEST;
+	return { kind: 'close', reason: 'item-press' };
 }
 
 export function brnComboboxValueChanged<Key, Value, Cause>(
@@ -118,7 +151,7 @@ export function brnComboboxValueSettled<Key, Value, Cause>(
 export function brnComboboxProposed<Key, Value, Cause>(
 	state: Live<Key, Value>,
 	value: BrnSelectedValue<Value>,
-	reason: BrnComboboxChangeReason,
+	reason: BrnComboboxValueReason,
 	cause: Cause,
 	before: Commands<Key, Value, Cause> = [],
 	after: Commands<Key, Value, Cause> = [],
@@ -136,11 +169,13 @@ export function brnComboboxItemPressed<Key, Value, Cause>(
 	cause: Cause,
 	context: BrnComboboxContext<Key, Value>,
 ): BrnComboboxStep<Key, Value, Cause> {
-	const entry = state.entries.find((candidate) => candidate.key === key);
-	if (entry === undefined || entry.disabled || context.readOnly || context.disabled) return brnComboboxUnchanged(state);
+	const entry = pickable(state, key, context);
+	if (entry === null) return brnComboboxUnchanged(state);
+	const request = brnComboboxPickRequest(state, key, context);
 	switch (state.value.kind) {
 		case 'single': {
-			return brnComboboxProposed(state, { kind: 'single', value: entry.value }, 'item-press', cause);
+			const step = brnComboboxProposed(state, { kind: 'single', value: entry.value }, 'item-press', cause);
+			return brnComboboxRequesting(step, request);
 		}
 		case 'multiple': {
 			const values = state.value.values;
@@ -148,7 +183,8 @@ export function brnComboboxItemPressed<Key, Value, Cause>(
 			const next = chosen
 				? values.filter((value) => !context.isItemEqualToValue(entry.value, value))
 				: [...values, entry.value];
-			return brnComboboxProposed(state, { kind: 'multiple', values: next }, 'item-press', cause);
+			const step = brnComboboxProposed(state, { kind: 'multiple', values: next }, 'item-press', cause);
+			return brnComboboxRequesting(step, request);
 		}
 	}
 }

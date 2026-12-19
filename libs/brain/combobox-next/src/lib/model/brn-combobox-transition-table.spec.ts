@@ -1,15 +1,22 @@
 import { describe, expect, it, test } from 'vitest';
 import { commands } from 'vitest/browser';
+import { AWAITING_ROWS } from './brn-combobox-table-awaiting.test';
 import { CLOSED_ROWS } from './brn-combobox-table-closed.test';
 import { CLOSING_ROWS } from './brn-combobox-table-closing.test';
 import { type ColumnName, columns, outcomeOf } from './brn-combobox-table-columns.test';
 import { type Row, rowOf, starts, stateKinds } from './brn-combobox-table-fixture.test';
 import { OPEN_ROWS } from './brn-combobox-table-open.test';
 
-const table: Record<Row, Record<ColumnName, string>> = { ...CLOSED_ROWS, ...OPEN_ROWS, ...CLOSING_ROWS };
+const table: Record<Row, Record<ColumnName, string>> = {
+	...CLOSED_ROWS,
+	...OPEN_ROWS,
+	...AWAITING_ROWS,
+	...CLOSING_ROWS,
+};
 
 const EXTRA_ROWS = [
 	'open/typed',
+	'open/awaiting-items',
 	'closed/proposing',
 	'closed/arrow-opening',
 	'closed/multiple',

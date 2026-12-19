@@ -1,0 +1,143 @@
+import {
+	type AfterContentInit,
+	DestroyRef,
+	Directive,
+	ElementRef,
+	type OnChanges,
+	type OnDestroy,
+	type OnInit,
+	Renderer2,
+	booleanAttribute,
+	computed,
+	inject,
+	input,
+} from '@angular/core';
+import type { BrnPointerType } from '@spartan-ng/brain/core';
+import { BrnPopover, BrnPopoverIds } from '@spartan-ng/brain/popover-next';
+import { BrnComboboxGroup } from './brn-combobox-group';
+import type { BrnComboboxItemRef } from './brn-combobox-runner';
+import { BrnComboboxStore } from './brn-combobox-store';
+
+function pointerTypeOf(event: PointerEvent): BrnPointerType {
+	if (event.pointerType === 'touch') return 'touch';
+	return event.pointerType === 'pen' ? 'pen' : 'mouse';
+}
+
+@Directive({
+	selector: '[brnComboboxItem]',
+	exportAs: 'brnComboboxItem',
+	host: {
+		role: 'option',
+		tabindex: '-1',
+		'[id]': '_id()',
+		'[attr.aria-selected]': 'selected()',
+		'[attr.aria-disabled]': '_disabled() ? "true" : null',
+		'[attr.data-selected]': 'selected() ? "" : null',
+		'[attr.data-highlighted]': 'highlighted() ? "" : null',
+		'[attr.data-disabled]': '_disabled() ? "" : null',
+		'[attr.hidden]': 'visible() ? null : ""',
+		'(mousedown)': 'onMouseDown($event)',
+		'(pointermove)': 'onPointerMove($event)',
+		'(pointerleave)': 'onPointerLeave($event)',
+		'(click)': 'onClick($event)',
+	},
+})
+export class BrnComboboxItem implements BrnComboboxItemRef, OnInit, OnChanges, AfterContentInit, OnDestroy {
+	public readonly itemValue = input<unknown>(null, { alias: 'value' });
+	public readonly labelInput = input<string | undefined>(undefined, { alias: 'label' });
+	public readonly disabledInput = input<boolean, unknown>(false, { alias: 'disabled', transform: booleanAttribute });
+	public readonly idInput = input<string | undefined>(undefined, { alias: 'id' });
+
+	public readonly element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+	private readonly _store = inject(BrnComboboxStore);
+	private readonly _popover = inject(BrnPopover);
+	private readonly _group = inject(BrnComboboxGroup, { optional: true });
+	private readonly _generatedId = inject(BrnPopoverIds).next('combobox-item');
+
+	protected readonly _id = computed(() => this.idInput() ?? this._generatedId);
+	protected readonly _disabled = computed(() => this.disabledInput() || this._store.control.disabled());
+	public readonly selected = computed(() => this._store.selected(this));
+	public readonly highlighted = computed(() => this._store.highlighted() === this);
+	public readonly visible = computed(() => this._store.visible(this));
+
+	constructor() {
+		const block = (event: Event): void => {
+			if (!this._disabled()) return;
+			event.preventDefault();
+			event.stopImmediatePropagation();
+		};
+		inject(DestroyRef).onDestroy(inject(Renderer2).listen(this.element, 'click', block, { capture: true }));
+	}
+
+	public value(): unknown {
+		return this.itemValue();
+	}
+
+	public label(): string {
+		return (this.labelInput() ?? this.element.textContent).trim();
+	}
+
+	public disabled(): boolean {
+		return this.disabledInput();
+	}
+
+	public group(): string | null {
+		return this._group?.key ?? null;
+	}
+
+	ngOnInit(): void {
+		this._store.itemAdded(this);
+	}
+
+	ngOnChanges(): void {
+		this._store.itemChanged(this);
+	}
+
+	ngAfterContentInit(): void {
+		this._store.itemChanged(this);
+	}
+
+	ngOnDestroy(): void {
+		this._store.itemRemoved(this);
+	}
+
+	protected onMouseDown(event: MouseEvent): void {
+		event.preventDefault();
+	}
+
+	protected onPointerMove(event: PointerEvent): void {
+		this._store.send({
+			type: 'item-hovered',
+			key: this,
+			pointerType: pointerTypeOf(event),
+			moved: event.movementX !== 0 || event.movementY !== 0,
+		});
+	}
+
+	protected onPointerLeave(event: PointerEvent): void {
+		const next = event.relatedTarget;
+		const onItem = next instanceof Node && this._store.items().some((item) => item.element.contains(next));
+		this._store.send({
+			type: 'items-left',
+			pointerType: pointerTypeOf(event),
+			to: onItem ? 'another-item' : 'outside',
+		});
+	}
+
+	protected onClick(event: MouseEvent): void {
+		const result = this._store.send({ type: 'item-pressed', key: this, cause: event });
+		if (result.request.kind === 'close') this._popover.send({ type: 'item-press' }, event);
+	}
+}
+
+@Directive({
+	selector: '[brnComboboxItemIndicator]',
+	exportAs: 'brnComboboxItemIndicator',
+	host: {
+		'aria-hidden': 'true',
+		'[attr.hidden]': '_item.selected() ? null : ""',
+	},
+})
+export class BrnComboboxItemIndicator {
+	protected readonly _item = inject(BrnComboboxItem);
+}

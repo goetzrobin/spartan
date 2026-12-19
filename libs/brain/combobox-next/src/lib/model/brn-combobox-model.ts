@@ -6,6 +6,7 @@ import type {
 	BrnFilterPointerExit,
 	BrnFilterResult,
 } from '@spartan-ng/brain/filter-next';
+import type { BrnFormControlChangeReason } from '@spartan-ng/brain/form-control-next';
 import type {
 	BrnPopoverChangeReason,
 	BrnPopoverOwnerCloseReason,
@@ -14,6 +15,11 @@ import type {
 import type { BrnSelectedValue } from '@spartan-ng/brain/select-next';
 
 export type BrnComboboxChangeReason = BrnPopoverChangeReason | 'clear-press' | 'chip-remove-press';
+
+export type BrnComboboxValueReason = Extract<
+	BrnFormControlChangeReason,
+	'item-press' | 'clear-press' | 'escape-key' | 'chip-remove-press' | 'input-clear' | 'none'
+>;
 
 export type BrnComboboxOpenReason = BrnPopoverOwnerOpenReason;
 export type BrnComboboxCloseReason = BrnPopoverOwnerCloseReason | Extract<BrnPopoverChangeReason, 'item-press'>;
@@ -53,7 +59,7 @@ export type BrnComboboxPending<Value> =
 	| { readonly kind: 'none' }
 	| {
 			readonly kind: 'proposed';
-			readonly reason: BrnComboboxChangeReason;
+			readonly reason: BrnComboboxValueReason;
 			readonly value: BrnSelectedValue<Value>;
 	  };
 
@@ -69,9 +75,15 @@ export interface BrnComboboxClosedFields<Key, Value> extends BrnComboboxBase<Key
 	readonly opening: BrnOpenHighlight;
 }
 
+export type BrnComboboxOpening =
+	{ readonly kind: 'awaiting-items'; readonly at: BrnOpenHighlight } | { readonly kind: 'settled' };
+
+export const BRN_COMBOBOX_OPENING_SETTLED: BrnComboboxOpening = { kind: 'settled' };
+
 export interface BrnComboboxOpenFields<Key, Value> extends BrnComboboxBase<Key, Value> {
 	readonly highlight: BrnListHighlight<Key>;
 	readonly modality: BrnFilterModality;
+	readonly opening: BrnComboboxOpening;
 }
 
 export interface BrnComboboxClosingFields<Key, Value> extends BrnComboboxBase<Key, Value> {
@@ -148,7 +160,7 @@ export type BrnComboboxCommand<Key, Value, Cause> =
 	| {
 			readonly type: 'propose-value';
 			readonly value: BrnSelectedValue<Value>;
-			readonly reason: BrnComboboxChangeReason;
+			readonly reason: BrnComboboxValueReason;
 			readonly cause: Cause | null;
 	  }
 	| {
@@ -158,8 +170,6 @@ export type BrnComboboxCommand<Key, Value, Cause> =
 			readonly typed: boolean;
 			readonly cause: Cause | null;
 	  }
-	| { readonly type: 'request-open'; readonly reason: BrnComboboxOpenReason; readonly cause: Cause }
-	| { readonly type: 'request-close'; readonly reason: BrnComboboxCloseReason; readonly cause: Cause | null }
 	| {
 			readonly type: 'report-highlight';
 			readonly key: Key | null;
@@ -171,9 +181,17 @@ export type BrnComboboxCommand<Key, Value, Cause> =
 	| { readonly type: 'move-caret'; readonly to: BrnComboboxCaretTarget }
 	| { readonly type: 'focus-input' };
 
+export type BrnComboboxRequest =
+	| { readonly kind: 'none' }
+	| { readonly kind: 'open'; readonly reason: BrnComboboxOpenReason }
+	| { readonly kind: 'close'; readonly reason: BrnComboboxCloseReason };
+
+export const BRN_COMBOBOX_NO_REQUEST: BrnComboboxRequest = { kind: 'none' };
+
 export interface BrnComboboxResult {
 	readonly preventDefault: boolean;
 	readonly stopPropagation: boolean;
+	readonly request: BrnComboboxRequest;
 }
 
 export interface BrnComboboxStep<Key, Value, Cause> {
@@ -182,9 +200,20 @@ export interface BrnComboboxStep<Key, Value, Cause> {
 	readonly result: BrnComboboxResult;
 }
 
-export const BRN_COMBOBOX_PASSED: BrnComboboxResult = { preventDefault: false, stopPropagation: false };
-export const BRN_COMBOBOX_HANDLED: BrnComboboxResult = { preventDefault: true, stopPropagation: false };
-export const BRN_COMBOBOX_CONSUMED: BrnComboboxResult = { preventDefault: true, stopPropagation: true };
+export const BRN_COMBOBOX_PASSED: BrnComboboxResult = {
+	preventDefault: false,
+	stopPropagation: false,
+	request: BRN_COMBOBOX_NO_REQUEST,
+};
+export const BRN_COMBOBOX_HANDLED: BrnComboboxResult = { ...BRN_COMBOBOX_PASSED, preventDefault: true };
+export const BRN_COMBOBOX_CONSUMED: BrnComboboxResult = { ...BRN_COMBOBOX_HANDLED, stopPropagation: true };
+
+export function brnComboboxRequesting<Key, Value, Cause>(
+	step: BrnComboboxStep<Key, Value, Cause>,
+	request: BrnComboboxRequest,
+): BrnComboboxStep<Key, Value, Cause> {
+	return request.kind === 'none' ? step : { ...step, result: { ...step.result, request } };
+}
 
 export function brnComboboxUnchanged<Key, Value, Cause>(
 	state: BrnComboboxState<Key, Value>,

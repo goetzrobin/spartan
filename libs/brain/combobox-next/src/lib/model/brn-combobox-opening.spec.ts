@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { brnComboboxHighlighted } from './brn-combobox-derived';
-import { after, listed, single } from './brn-combobox-table-fixture.test';
+import { brnInitialComboboxState } from './brn-combobox-steps';
+import { added, after, CONTEXT, ENTRIES, entry, listed, single } from './brn-combobox-table-fixture.test';
 
 const arrowDown = {
 	type: 'key-pressed',
@@ -23,12 +24,60 @@ describe('combobox opening highlight', () => {
 		expect(brnComboboxHighlighted(state)).toBeNull();
 	});
 
-	it('does not carry a refused arrow key opening into a later open of an unchanged list', () => {
+	it('keeps the arrow key opening through the items that mount before the popup announces its open', () => {
+		const state = after(brnInitialComboboxState<string, string>(single(null), null, CONTEXT), [
+			arrowDown,
+			...ENTRIES.map((item) => added(item)),
+			{ type: 'popup-opened', modality: 'keyboard' },
+		]);
+		expect(brnComboboxHighlighted(state)).toBe('a');
+	});
+
+	it('does not carry a refused arrow key opening into a later open after a settled proposal', () => {
 		const state = after(listed(single(null)), [
 			arrowDown,
-			{ type: 'item-removed', key: 'x' },
+			{ type: 'value-settled', taken: false },
 			{ type: 'popup-opened', modality: 'pointer' },
 		]);
 		expect(brnComboboxHighlighted(state)).toBeNull();
+	});
+});
+
+describe('combobox items that register after the popup opened', () => {
+	const late = ENTRIES.map((item) => added(item));
+
+	it('highlights the first item an arrow key asked for once the items register', () => {
+		const state = after(brnInitialComboboxState<string, string>(single(null), null, CONTEXT), [
+			arrowDown,
+			{ type: 'popup-opened', modality: 'keyboard' },
+			...late,
+		]);
+		expect(brnComboboxHighlighted(state)).toBe('a');
+	});
+
+	it('highlights the selected item once the items register', () => {
+		const state = after(brnInitialComboboxState<string, string>(single('Cherry'), null, CONTEXT), [
+			{ type: 'popup-opened', modality: 'pointer' },
+			...late,
+		]);
+		expect(brnComboboxHighlighted(state)).toBe('c');
+	});
+
+	it('leaves a pointer opening without a selection unhighlighted once the items register', () => {
+		const state = after(brnInitialComboboxState<string, string>(single(null), null, CONTEXT), [
+			{ type: 'popup-opened', modality: 'pointer' },
+			...late,
+		]);
+		expect(brnComboboxHighlighted(state)).toBeNull();
+	});
+
+	it('does not move a highlight the user placed after the first items registered', () => {
+		const state = after(brnInitialComboboxState<string, string>(single('Cherry'), null, CONTEXT), [
+			{ type: 'popup-opened', modality: 'pointer' },
+			added(ENTRIES[0] ?? entry('a', 'Apple')),
+			{ type: 'item-hovered', key: 'a', pointerType: 'mouse', moved: true },
+			...late.slice(1),
+		]);
+		expect(brnComboboxHighlighted(state)).toBe('a');
 	});
 });

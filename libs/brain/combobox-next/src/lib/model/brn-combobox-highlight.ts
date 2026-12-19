@@ -15,7 +15,7 @@ import type {
 } from './brn-combobox-model';
 import { brnComboboxAutoHighlights, brnComboboxFilterQuery, brnComboboxSelectedKeys } from './brn-combobox-query';
 
-export type BrnComboboxSettleCause = 'opened' | 'typed' | 'list' | 'cleared';
+export type BrnComboboxSettleCause = 'opened' | 'typed' | 'list' | 'listed' | 'cleared';
 
 type Rendered<Key, Value> = readonly BrnComboboxEntry<Key, Value>[];
 
@@ -84,7 +84,8 @@ export function brnComboboxSettledHighlight<Key, Value>(
 			const selected = selectedHighlight(state, rendered, context);
 			return selected.kind === 'item' ? selected : first;
 		}
-		case 'list': {
+		case 'list':
+		case 'listed': {
 			const held = kept(state.highlight, rendered);
 			return held.kind === 'item' ? held : first;
 		}

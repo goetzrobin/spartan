@@ -2,13 +2,19 @@ import { describe, expect, it } from 'vitest';
 import { after, describeCommand, opened, single, step } from './brn-combobox-table-fixture.test';
 
 describe('combobox commit of a pending proposal', () => {
-	it('closes once the form control takes a pick it stored as a normalised value', () => {
+	it('requests the close of a single pick when the item is pressed', () => {
+		const result = step(opened(single(null)), { type: 'item-pressed', key: 'c', cause: 'click' });
+		expect(result.result.request).toEqual({ kind: 'close', reason: 'item-press' });
+	});
+
+	it('commits a pick the form control stored as a normalised value once it settles as taken', () => {
 		const proposing = after(opened(single(null)), [
 			{ type: 'item-pressed', key: 'c', cause: 'click' },
 			{ type: 'value-changed', value: single('cherry') },
 		]);
 		const result = step(proposing, { type: 'value-settled', taken: true });
-		expect(result.commands.map(describeCommand)).toContain('close item-press');
+		expect(result.state.kind !== 'destroyed' && result.state.pending.kind).toBe('none');
+		expect(result.commands.map(describeCommand)).toContain('input "cherry" item-press');
 	});
 
 	it('still treats a different value that arrives while a pick is pending as an outside write', () => {

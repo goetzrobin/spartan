@@ -16,6 +16,7 @@ import {
 	type BrnComboboxOpen,
 	type BrnComboboxState,
 	type BrnComboboxStep,
+	brnComboboxRequesting,
 	brnComboboxStepped,
 	brnComboboxUnchanged,
 } from './brn-combobox-model';
@@ -111,7 +112,6 @@ function left<Key, Value, Cause>(
 
 function inputPressed<Key, Value, Cause>(
 	state: Live<Key, Value>,
-	cause: Cause,
 	context: BrnComboboxContext<Key, Value>,
 ): Step<Key, Value, Cause> {
 	if (context.disabled) return brnComboboxUnchanged(state);
@@ -122,7 +122,10 @@ function inputPressed<Key, Value, Cause>(
 		case 'closed':
 		case 'closing': {
 			if (!context.openOnInputClick) return brnComboboxUnchanged(state);
-			return brnComboboxStepped(state, [{ type: 'request-open', reason: 'input-press', cause }]);
+			return brnComboboxRequesting(brnComboboxUnchanged<Key, Value, Cause>(state), {
+				kind: 'open',
+				reason: 'input-press',
+			});
 		}
 	}
 }
@@ -157,7 +160,7 @@ function live<Key, Value, Cause>(
 			return brnComboboxInputValueChanged(state, event.value, 'none', false, context);
 		}
 		case 'input-edited': {
-			if (event.composing) return brnComboboxComposing(state, event.value, event.cause, context);
+			if (event.composing) return brnComboboxComposing<Key, Value, Cause>(state, event.value, context);
 			return brnComboboxInputEdited(state, event.value, event.typed, event.cause, context);
 		}
 		case 'composition-ended': {
@@ -167,7 +170,7 @@ function live<Key, Value, Cause>(
 			return brnComboboxKeyPressed(state, event.press, event.cause, context);
 		}
 		case 'input-pressed': {
-			return inputPressed(state, event.cause, context);
+			return inputPressed<Key, Value, Cause>(state, context);
 		}
 		case 'item-hovered': {
 			return whenOpen(state, (open) => hovered(open, event, context));
@@ -199,11 +202,42 @@ function live<Key, Value, Cause>(
 	}
 }
 
+function brnComboboxKeepsOpening<Key, Value, Cause>(event: BrnComboboxEvent<Key, Value, Cause>): boolean {
+	switch (event.type) {
+		case 'popup-opened':
+		case 'item-added':
+		case 'item-changed':
+		case 'item-removed':
+		case 'matching-changed': {
+			return true;
+		}
+		case 'value-changed':
+		case 'mode-changed':
+		case 'value-settled':
+		case 'input-value-changed':
+		case 'input-value-input-changed':
+		case 'input-edited':
+		case 'composition-ended':
+		case 'key-pressed':
+		case 'input-pressed':
+		case 'item-hovered':
+		case 'items-left':
+		case 'item-pressed':
+		case 'clear-pressed':
+		case 'chip-remove-pressed':
+		case 'popup-closed':
+		case 'popup-hidden':
+		case 'destroyed': {
+			return false;
+		}
+	}
+}
+
 function openingAnswered<Key, Value, Cause>(
 	state: Live<Key, Value>,
 	event: BrnComboboxEvent<Key, Value, Cause>,
 ): Live<Key, Value> {
-	if (state.kind !== 'closed' || state.opening === 'none' || event.type === 'popup-opened') return state;
+	if (state.kind !== 'closed' || state.opening === 'none' || brnComboboxKeepsOpening(event)) return state;
 	return { ...state, opening: 'none' };
 }
 
