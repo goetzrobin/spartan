@@ -172,11 +172,13 @@ function monthOutOfRange<D>(context: BrnCalendarContext<D>, month: D): boolean {
 	);
 }
 
-export function brnCalendarMonthPosition<D>(context: BrnCalendarContext<D>, shown: readonly D[], month: D): number {
-	return Math.max(
-		shown.findIndex((entry) => brnCalendarSameMonth(context.dates, entry, month)),
-		0,
-	);
+export function brnCalendarMonthPosition<D>(
+	context: BrnCalendarContext<D>,
+	shown: readonly D[],
+	month: D,
+): number | null {
+	const position = shown.findIndex((entry) => brnCalendarSameMonth(context.dates, entry, month));
+	return position === -1 ? null : position;
 }
 
 export function brnCalendarMonthOptions<D>(
