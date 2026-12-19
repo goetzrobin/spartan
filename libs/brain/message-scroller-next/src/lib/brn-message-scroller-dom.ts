@@ -2,6 +2,8 @@ import { brnPx } from '@spartan-ng/brain/core';
 import type { BrnMessageScrollerMachine, BrnMessageScrollerSnapshot } from './brn-message-scroller-token';
 import type { BrnMessageScrollerItemProbe } from './model/brn-message-scroller-model';
 
+export const BRN_MESSAGE_SCROLLER_SPACER_ATTRIBUTE = 'data-message-scroller-spacer';
+
 export const BRN_MESSAGE_SCROLLER_SCROLL_KEYS: readonly string[] = [
 	'ArrowDown',
 	'ArrowUp',
@@ -42,7 +44,10 @@ export function brnMessageScrollerItemsOf(content: HTMLElement, spacer: HTMLElem
 	const view = content.ownerDocument.defaultView;
 	if (view === null) return [];
 	return Array.from(content.children).filter(
-		(child): child is HTMLElement => child instanceof view.HTMLElement && child !== spacer,
+		(child): child is HTMLElement =>
+			child instanceof view.HTMLElement &&
+			child !== spacer &&
+			!child.hasAttribute(BRN_MESSAGE_SCROLLER_SPACER_ATTRIBUTE),
 	);
 }
 

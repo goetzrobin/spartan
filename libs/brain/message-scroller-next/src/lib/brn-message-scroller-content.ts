@@ -9,7 +9,11 @@ import {
 	type OnChanges,
 	Renderer2,
 } from '@angular/core';
-import { brnObserveMessageScrollerChildren, brnObserveMessageScrollerResize } from './brn-message-scroller-dom';
+import {
+	BRN_MESSAGE_SCROLLER_SPACER_ATTRIBUTE,
+	brnObserveMessageScrollerChildren,
+	brnObserveMessageScrollerResize,
+} from './brn-message-scroller-dom';
 import { injectBrnMessageScrollerHost } from './brn-message-scroller-token';
 
 @Directive({
@@ -32,7 +36,7 @@ export class BrnMessageScrollerContent implements OnChanges {
 
 	constructor() {
 		this._renderer.setAttribute(this.spacer, 'aria-hidden', 'true');
-		this._renderer.setAttribute(this.spacer, 'data-message-scroller-spacer', '');
+		this._renderer.setAttribute(this.spacer, BRN_MESSAGE_SCROLLER_SPACER_ATTRIBUTE, '');
 		this._renderer.setAttribute(this.spacer, 'hidden', '');
 		this._scroller.send({ type: 'content-attached', content: this.element });
 		afterNextRender({
