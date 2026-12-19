@@ -44,11 +44,6 @@ function captureMock(thumb: HTMLElement) {
 			if (pointerId === captured) captured = null;
 		},
 	});
-	return {
-		dropCapture: () => {
-			captured = null;
-		},
-	};
 }
 
 describe('BrnScrollAreaThumb', () => {
