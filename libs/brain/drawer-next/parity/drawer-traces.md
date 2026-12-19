@@ -214,8 +214,8 @@ The swipe area is an element at the edge of the page that opens the drawer when 
    Two variants: cancelable and non-cancelable. Added upstream in v1.10.0 (7f8b45f, #6461).
 2. `drw-291` **keeps the velocity of a single touch move flick inside $name** (browser)
    Two variants: a cross-axis scroll container and a scroll container at its edge. Added upstream in v1.10.0 (6dbf158, #6548).
-3. `drw-292` **$name on a flick in a scroll container with dir="$dir"** (browser; missing feature)
-   Eleven variants: right-to-left, fractional and reversed-row scroll edges. Added upstream in v1.10.0 (b6f173d, #6559). Our scroll edge test reads `scrollLeft` from the left with no tolerance.
+3. `drw-292` **$name on a flick in a scroll container with dir="$dir"** (browser)
+   Eleven variants: right-to-left, fractional and reversed-row scroll edges. Added upstream in v1.10.0 (b6f173d, #6559). A touch on a swipe-axis scroller opens only once a move toward the open direction finds the scroller at its start edge; the edge test is shared with the viewport.
 
 ## DrawerViewport.test.tsx
 

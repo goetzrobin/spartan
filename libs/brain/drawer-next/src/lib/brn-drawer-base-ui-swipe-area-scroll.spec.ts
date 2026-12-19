@@ -89,3 +89,127 @@ describe('BrnDrawerSwipeArea inside scroll containers, from Base UI DrawerSwipeA
 		expect(area).toHaveAttribute('data-open', '');
 	});
 });
+
+interface DirCase {
+	readonly name: string;
+	readonly dir: 'ltr' | 'rtl';
+	readonly containerWidth?: number;
+	readonly width?: number;
+	readonly reverse?: boolean;
+	readonly zoom?: number;
+	readonly scrollLeft: number;
+	readonly tolerance?: number;
+	readonly dx: number;
+	readonly open: boolean;
+}
+
+@Component({
+	imports: [BrnDrawerImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div brnDrawer [swipeDirection]="given().dx > 0 ? 'left' : 'right'">
+			<div
+				data-testid="scroll"
+				[attr.dir]="given().dir"
+				style="overflow-x: auto; flex-direction: row-reverse"
+				[style.width.px]="given().containerWidth ?? 200"
+				[style.display]="given().reverse ? 'flex' : 'block'"
+				[style.zoom]="given().zoom ?? null"
+			>
+				<div style="flex-shrink: 0" [style.width.px]="given().width ?? 1000">
+					<div brnDrawerSwipeArea data-testid="swipe-area" style="height: 200px"></div>
+				</div>
+			</div>
+		</div>
+	`,
+})
+class DirScrollHost {
+	public readonly given = signal<DirCase>({ name: '', dir: 'ltr', scrollLeft: 0, dx: 20, open: false });
+}
+
+const DIR_CASES: readonly DirCase[] = [
+	{ name: 'opens from the left edge', dir: 'rtl', scrollLeft: -800, dx: 20, open: true },
+	{
+		name: 'opens from the left edge with fractional content',
+		dir: 'rtl',
+		width: 999.5,
+		scrollLeft: -800,
+		tolerance: 1,
+		dx: 20,
+		open: true,
+	},
+	{ name: 'opens from the right edge', dir: 'rtl', scrollLeft: 0, dx: -20, open: true },
+	{
+		name: 'stays closed at the opposite edge with 1px of overflow',
+		dir: 'rtl',
+		width: 201,
+		scrollLeft: 0,
+		dx: 20,
+		open: false,
+	},
+	{ name: 'stays closed midway', dir: 'rtl', scrollLeft: -400, dx: 20, open: false },
+	{ name: 'opens at the left edge of a reversed row', dir: 'rtl', reverse: true, scrollLeft: 0, dx: 20, open: true },
+	{
+		name: 'opens at the fractional right edge of a reversed row',
+		dir: 'rtl',
+		reverse: true,
+		zoom: 1.25,
+		containerWidth: 200.4,
+		width: 999.5,
+		scrollLeft: 800,
+		tolerance: 2,
+		dx: -20,
+		open: true,
+	},
+	{
+		name: 'stays closed 2px before the right edge of a reversed row',
+		dir: 'rtl',
+		reverse: true,
+		scrollLeft: 798,
+		dx: -20,
+		open: false,
+	},
+	{
+		name: 'stays closed midway through a reversed row',
+		dir: 'rtl',
+		reverse: true,
+		scrollLeft: 400,
+		dx: -20,
+		open: false,
+	},
+	{ name: 'opens at the right edge of a reversed row', dir: 'ltr', reverse: true, scrollLeft: 0, dx: -20, open: true },
+	{
+		name: 'stays closed midway through a reversed row',
+		dir: 'ltr',
+		reverse: true,
+		scrollLeft: -400,
+		dx: 20,
+		open: false,
+	},
+];
+
+describe('BrnDrawerSwipeArea scroll edges by writing direction, from Base UI DrawerSwipeArea.test.tsx', () => {
+	it.each(DIR_CASES)('$name on a flick in a scroll container with dir="$dir" [drw-292]', async (given) => {
+		const fixture = TestBed.createComponent(DirScrollHost);
+		fixture.componentInstance.given.set(given);
+		await settle(fixture);
+		const scroll = need('scroll');
+		const area = need('swipe-area');
+		scroll.scrollLeft = given.scrollLeft;
+		expect(Math.abs(scroll.scrollLeft - given.scrollLeft)).toBeLessThanOrEqual(given.tolerance ?? 0);
+		expect(area).not.toHaveAttribute('data-open');
+		expect(area.style.touchAction).toBe('pan-y');
+
+		const rect = scroll.getBoundingClientRect();
+		const x = rect.left + 100;
+		const y = rect.top + 100;
+		fire(area, 'touchstart', { x, y, time: 1 });
+		await settle(fixture);
+		fire(area, 'touchmove', { x: x + given.dx, y, time: 17 });
+		await settle(fixture);
+		fire(area, 'touchend', { x: x + given.dx, y, time: 33 });
+		await settle(fixture);
+
+		expect(area.hasAttribute('data-open')).toBe(given.open);
+	});
+});
