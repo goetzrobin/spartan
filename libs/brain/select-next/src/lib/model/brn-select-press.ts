@@ -17,8 +17,34 @@ import {
 import { BRN_SELECT_NO_PX, brnSelectAddedPx } from './brn-select-scroll';
 import { brnSelectCommit, brnSelectCommitCloses, brnSelectIsSelected } from './brn-select-selection';
 
-export const BRN_SELECT_GUARDED: BrnSelectGuard = { selected: false, unselected: false };
-export const BRN_SELECT_UNGUARDED: BrnSelectGuard = { selected: true, unselected: true };
+export const BRN_SELECT_GUARDED: BrnSelectGuard = 'guarded';
+export const BRN_SELECT_UNGUARDED: BrnSelectGuard = 'unguarded';
+
+export function brnSelectGuardAllows(guard: BrnSelectGuard, selected: boolean): boolean {
+	switch (guard) {
+		case 'guarded': {
+			return false;
+		}
+		case 'dragged': {
+			return !selected;
+		}
+		case 'unguarded': {
+			return true;
+		}
+	}
+}
+
+function draggedGuard(guard: BrnSelectGuard, passed: boolean): BrnSelectGuard {
+	switch (guard) {
+		case 'guarded': {
+			return passed ? 'dragged' : guard;
+		}
+		case 'dragged':
+		case 'unguarded': {
+			return guard;
+		}
+	}
+}
 
 type Open<Key, Value, List> = BrnSelectOpen<Key, Value, List>;
 
@@ -67,8 +93,8 @@ export function brnSelectItemDragged<Key, Value, List, Cause>(
 	context: BrnSelectContext<Value>,
 ): BrnSelectStep<Key, Value, List, Cause> {
 	const dragPx = brnSelectAddedPx(state.dragPx, dy);
-	const unselected = state.guard.unselected || brnSelectDragPassed(dragPx, context.dragThresholdPx);
-	return brnSelectStepped({ ...state, dragPx, guard: { ...state.guard, unselected } });
+	const guard = draggedGuard(state.guard, brnSelectDragPassed(dragPx, context.dragThresholdPx));
+	return brnSelectStepped({ ...state, dragPx, guard });
 }
 
 function committed<Key, Value, List>(
@@ -111,7 +137,7 @@ export function brnSelectItemReleased<Key, Value, List, Cause>(
 		return brnSelectStepped(rested);
 	}
 	const selected = brnSelectIsSelected(state.value, entry.value, context);
-	if (!(selected ? state.guard.selected : state.guard.unselected)) return brnSelectStepped(rested);
+	if (!brnSelectGuardAllows(state.guard, selected)) return brnSelectStepped(rested);
 	const focus: readonly BrnSelectCommand<Key, Value, List, Cause>[] = context.filterable
 		? []
 		: [{ type: 'focus-item', key, preventScroll: true }];

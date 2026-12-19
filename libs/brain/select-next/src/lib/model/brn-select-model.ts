@@ -63,10 +63,7 @@ export type BrnSelectClick =
 	| { readonly kind: 'pointer'; readonly pointerType: BrnPointerType }
 	| { readonly kind: 'virtual'; readonly pointerData: boolean };
 
-export interface BrnSelectGuard {
-	readonly selected: boolean;
-	readonly unselected: boolean;
-}
+export type BrnSelectGuard = 'guarded' | 'dragged' | 'unguarded';
 
 export interface BrnSelectIndicatorRef {
 	readonly displayChanged: (shown: boolean) => void;

@@ -26,6 +26,7 @@ import {
 	type BrnSelectedValue,
 	brnInitialSelectState,
 } from './brn-select-model';
+import { brnSelectGuardAllows } from './brn-select-press';
 import { nextBrnSelectState } from './brn-select-steps';
 
 export type Key = string;
@@ -627,8 +628,8 @@ export function describeState(state: State, context: Context = CONTEXT): string 
 	const live = flags([
 		[brnSelectAlignsItemWithTrigger(state), 'aligned'],
 		[state.alignment.kind !== 'pending' && state.alignment.kind !== 'anchored', alignmentName(state.alignment)],
-		[state.guard.selected, 'selected-ok'],
-		[state.guard.unselected, 'unselected-ok'],
+		[brnSelectGuardAllows(state.guard, true), 'selected-ok'],
+		[brnSelectGuardAllows(state.guard, false), 'unselected-ok'],
 		[state.pressed !== null, `pressed=${state.pressed ?? ''}`],
 		[state.itemPointer !== 'mouse', `pointer=${state.itemPointer}`],
 		[state.dragPx !== 0, `drag=${state.dragPx}`],
@@ -739,7 +740,7 @@ export function rowOf(state: State): Row {
 		return state.alignment.growth.kind === 'fixed' ? 'open/placed-fixed' : 'open/placed';
 	if (state.alignment.kind === 'refused') return 'open/refused';
 	if (state.alignment.kind === 'anchored') return 'open/anchored';
-	return state.guard.selected ? 'open/ready' : 'open';
+	return state.guard === 'unguarded' ? 'open/ready' : 'open';
 }
 
 function describeRequest(request: Step['result']['request']): string | null {
