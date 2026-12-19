@@ -712,36 +712,49 @@ describe('BrnPopover model', () => {
 			expect(step.commands).toContainEqual(expect.objectContaining({ type: 'focus', target: 'trigger' }));
 		});
 
-		it('a focus on the trigger its popup covers closes a painted popover for the reason none', () => {
-			const painted = nextBrnPopoverState(openedByT1(), { type: 'enter-started' }, context()).state;
-			const step = nextBrnPopoverState(painted, { type: 'covered-trigger-focus' }, context());
+		it('a focus on the trigger closes a painted popover its behavior placed, for the reason none', () => {
+			const owning = context({ behaviorOwnsPlacement: true });
+			const painted = nextBrnPopoverState(openedByT1(owning), { type: 'enter-started' }, owning).state;
+			const step = nextBrnPopoverState(painted, { type: 'trigger-focus' }, owning);
 			expect(step.state).toMatchObject({ kind: 'closing', reason: 'none' });
 			expect(step.request).toEqual({ open: false, reason: 'none', trigger: T1 });
 		});
 
 		it('the focus the opening press gives the trigger does not close the popover that is still entering', () => {
-			const entering = openedByT1();
-			const step = nextBrnPopoverState(entering, { type: 'covered-trigger-focus' }, context());
+			const owning = context({ behaviorOwnsPlacement: true });
+			const entering = openedByT1(owning);
+			const step = nextBrnPopoverState(entering, { type: 'trigger-focus' }, owning);
 			expect(step).toEqual({ state: entering, commands: [], request: null });
 		});
 
-		it.each(['window-resize', 'covered-trigger-focus'] as const)(
-			'%s changes nothing unless the popover is open',
-			(type) => {
-				const closed = initialBrnPopoverState(false, context());
-				expect(nextBrnPopoverState(closed, { type }, context())).toEqual({
-					state: closed,
-					commands: [],
-					request: null,
-				});
-				const closing = nextBrnPopoverState(openedByT1(), { type: 'escape-key' }, context()).state;
-				expect(nextBrnPopoverState(closing, { type }, context())).toEqual({
-					state: closing,
-					commands: [],
-					request: null,
-				});
-			},
-		);
+		it('a focus on the trigger keeps a painted popover open when the engine places it beside the trigger', () => {
+			const painted = nextBrnPopoverState(openedByT1(), { type: 'enter-started' }, context()).state;
+			const step = nextBrnPopoverState(painted, { type: 'trigger-focus' }, context());
+			expect(step).toEqual({ state: painted, commands: [], request: null });
+		});
+
+		it('a focus on the trigger keeps a painted popover open once its behavior gave the placement back', () => {
+			const owning = context({ behaviorOwnsPlacement: true });
+			const painted = nextBrnPopoverState(openedByT1(owning), { type: 'enter-started' }, owning).state;
+			const released = nextBrnPopoverState(painted, { type: 'behavior-placement-changed', owned: false }, owning).state;
+			const step = nextBrnPopoverState(released, { type: 'trigger-focus' }, owning);
+			expect(step).toEqual({ state: released, commands: [], request: null });
+		});
+
+		it.each(['window-resize', 'trigger-focus'] as const)('%s changes nothing unless the popover is open', (type) => {
+			const closed = initialBrnPopoverState(false, context());
+			expect(nextBrnPopoverState(closed, { type }, context())).toEqual({
+				state: closed,
+				commands: [],
+				request: null,
+			});
+			const closing = nextBrnPopoverState(openedByT1(), { type: 'escape-key' }, context()).state;
+			expect(nextBrnPopoverState(closing, { type }, context())).toEqual({
+				state: closing,
+				commands: [],
+				request: null,
+			});
+		});
 	});
 
 	describe('modal scroll lock', () => {

@@ -127,8 +127,8 @@ export class BrnSelectTrigger implements OnInit, OnDestroy {
 	}
 
 	protected onFocus(event: FocusEvent): void {
-		const result = this._select.send({ type: 'trigger-focused' });
-		if (result.request === 'close') this._popover.send({ type: 'covered-trigger-focus' }, event);
+		this._select.send({ type: 'trigger-focused' });
+		this._popover.send({ type: 'trigger-focus' }, event);
 	}
 
 	protected onBlur(event: FocusEvent): void {

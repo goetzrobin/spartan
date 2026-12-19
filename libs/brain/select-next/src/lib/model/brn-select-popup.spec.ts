@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
 	brnSelectAlignsItemWithTrigger,
-	brnSelectClosesOnTriggerFocus,
 	brnSelectClosesOnWindowResize,
 	brnSelectItemsMounted,
 	brnSelectKeepsItemsMounted,
@@ -133,15 +132,15 @@ describe('select/popup/SelectPopup.tsx', () => {
 });
 
 describe('select/trigger/SelectTrigger.tsx onFocus', () => {
-	it('the engine is asked to close on trigger focus only while the popup would cover the trigger', () => {
-		expect(brnSelectClosesOnTriggerFocus(open)).toBe(true);
-		expect(brnSelectClosesOnTriggerFocus(openedWith({ openInput: 'touch' }))).toBe(false);
-		expect(brnSelectClosesOnTriggerFocus(closed)).toBe(false);
+	it('holds the placement, which lets the popover close on trigger focus, only while the popup would cover the trigger', () => {
+		expect(brnSelectAlignsItemWithTrigger(open)).toBe(true);
+		expect(brnSelectAlignsItemWithTrigger(openedWith({ openInput: 'touch' }))).toBe(false);
+		expect(brnSelectAlignsItemWithTrigger(closed)).toBe(false);
 	});
 
-	it('asks to close when focus lands on the trigger that the popup covers', () => {
+	it('leaves closing on trigger focus to the popover, which knows whether the opening press brought the focus', () => {
 		const focused: Event = { type: 'trigger-focused' };
-		expect(describeResult(step(open, focused).result)).toBe('closes');
+		expect(describeResult(step(open, focused).result)).toBe('-');
 		expect(describeResult(step(refusedOpen, focused).result)).toBe('-');
 		expect(describeResult(step(openedWith({ alignItemWithTrigger: false }), focused).result)).toBe('-');
 		expect(describeResult(step(openedWith({ openInput: 'touch' }), focused).result)).toBe('-');

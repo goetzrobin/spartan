@@ -5,7 +5,7 @@ import type { BrnPopoverContext, BrnPopoverEvent, BrnPopoverState, BrnPopoverSte
 import { unchanged } from './brn-popover-steps';
 
 type OpenState = Extract<BrnPopoverState, { kind: 'open' }>;
-type PageEvent = Extract<BrnPopoverEvent, { type: 'scroll' | 'window-resize' | 'covered-trigger-focus' }>;
+type PageEvent = Extract<BrnPopoverEvent, { type: 'scroll' | 'window-resize' | 'trigger-focus' }>;
 
 export function brnPageEventWhileOpen(state: OpenState, event: PageEvent, context: BrnPopoverContext): BrnPopoverStep {
 	switch (event.type) {
@@ -16,8 +16,8 @@ export function brnPageEventWhileOpen(state: OpenState, event: PageEvent, contex
 		case 'window-resize': {
 			return requestClose(state, 'window-resize', 'final', context);
 		}
-		case 'covered-trigger-focus': {
-			if (brnEnterPending(state.entering)) return unchanged(state);
+		case 'trigger-focus': {
+			if (state.placedBy === 'engine' || brnEnterPending(state.entering)) return unchanged(state);
 			return requestClose(state, 'none', 'final', context);
 		}
 	}

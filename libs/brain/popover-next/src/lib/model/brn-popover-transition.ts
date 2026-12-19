@@ -195,7 +195,7 @@ function fromOpen(state: OpenState, event: BrnStateEvent, context: BrnPopoverCon
 		}
 		case 'scroll':
 		case 'window-resize':
-		case 'covered-trigger-focus': {
+		case 'trigger-focus': {
 			return brnPageEventWhileOpen(state, event, context);
 		}
 		case 'program-close': {

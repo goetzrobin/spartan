@@ -268,7 +268,7 @@ export function fromClosed(state: ClosedState, event: BrnStateEvent, context: Br
 		case 'focus-guard':
 		case 'scroll':
 		case 'window-resize':
-		case 'covered-trigger-focus':
+		case 'trigger-focus':
 		case 'owner-gone':
 		case 'origin-removed':
 		case 'portal-registered':

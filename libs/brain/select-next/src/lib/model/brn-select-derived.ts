@@ -203,10 +203,6 @@ export function brnSelectClosesOnWindowResize<Key, Value, List>(state: BrnSelect
 	return brnSelectAlignsItemWithTrigger(state);
 }
 
-export function brnSelectClosesOnTriggerFocus<Key, Value, List>(state: BrnSelectState<Key, Value, List>): boolean {
-	return brnSelectAlignsItemWithTrigger(state);
-}
-
 export function brnSelectRequiresHiddenValue<Key, Value, List>(
 	state: BrnSelectState<Key, Value, List>,
 	required: boolean,

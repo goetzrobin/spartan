@@ -206,7 +206,7 @@ export type BrnPopoverEvent =
 	| { type: 'focus-guard'; guard: BrnFocusGuard }
 	| { type: 'scroll' }
 	| { type: 'window-resize' }
-	| { type: 'covered-trigger-focus' }
+	| { type: 'trigger-focus' }
 	| { type: 'trigger-removed'; trigger: BrnTriggerId }
 	| { type: 'trigger-disabled'; trigger: BrnTriggerId }
 	| { type: 'owner-gone'; trigger: BrnTriggerId }
@@ -272,7 +272,7 @@ export type BrnPopoverOutsideEvent = Extract<
 			| 'trigger-abandoned'
 			| 'popup-tab'
 			| 'window-resize'
-			| 'covered-trigger-focus'
+			| 'trigger-focus'
 			| 'behavior-keep-changed'
 			| 'behavior-placement-changed';
 	}

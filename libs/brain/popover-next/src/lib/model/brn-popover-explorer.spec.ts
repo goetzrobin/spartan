@@ -45,7 +45,7 @@ const events: readonly BrnPopoverEvent[] = [
 	{ type: 'focus-guard', guard: 'before-trigger' },
 	{ type: 'scroll' },
 	{ type: 'window-resize' },
-	{ type: 'covered-trigger-focus' },
+	{ type: 'trigger-focus' },
 	{ type: 'trigger-removed', trigger: T1 },
 	{ type: 'program-open', trigger: null },
 	{ type: 'program-open', trigger: T2 },
