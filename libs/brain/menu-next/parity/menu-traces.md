@@ -2508,8 +2508,8 @@ Called from MenuFilterRoot.test.tsx.
 
 ### NgpMenuTrigger › hover behavior with pointer tracking
 
-21. `ngmenu-206` **should reset pointer tracking state when menu closes via item click** (browser; gap)
-    Missing: no menu test for this yet.
+21. `ngmenu-206` **should reset pointer tracking state when menu closes via item click** (browser; covered)
+    brn-menu-hover-reopen.spec.ts: "resets the pointer tracking when the menu closes through an item click".
 
 ### NgpMenuItem disabled state
 
