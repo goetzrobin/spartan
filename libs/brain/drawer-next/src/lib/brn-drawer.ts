@@ -1,3 +1,4 @@
+import { DOCUMENT } from '@angular/common';
 import {
 	DestroyRef,
 	Directive,
@@ -5,7 +6,6 @@ import {
 	type OnChanges,
 	type OnDestroy,
 	type OnInit,
-	type SimpleChange,
 	type SimpleChanges,
 	booleanAttribute,
 	computed,
@@ -17,7 +17,7 @@ import { BrnTimeExecutor, brnProgram } from '@spartan-ng/brain/core';
 import { BrnDialog } from '@spartan-ng/brain/dialog-next';
 import { BrnPopover } from '@spartan-ng/brain/popover-next';
 import { BRN_DRAWER_PROVIDER, type BrnDrawerVisualSource } from './brn-drawer-provider';
-import { brnRunDrawerCommand } from './brn-drawer-runner';
+import { BRN_DRAWER_UNSET_CONTEXT, brnDrawerChangedLater, brnRunDrawerCommand } from './brn-drawer-runner';
 import { brnDrawerGuardReleaseClicks, brnRunDrawerSwipeAreaCommand } from './brn-drawer-swipe-area-part';
 import {
 	BRN_DRAWER_ROOT,
@@ -26,6 +26,7 @@ import {
 	type BrnDrawerSnapPointChangeDetails,
 	type BrnDrawerTimeCommand,
 } from './brn-drawer-token';
+import { BrnDrawerTouchArbiter } from './brn-drawer-touch-part';
 import { brnDrawerSwipeDismiss } from './brn-drawer-viewport';
 import {
 	brnDrawerPopupHeight,
@@ -79,18 +80,7 @@ import {
 	brnDrawerDriverMovement,
 	brnDrawerSwipeDriver,
 } from './model/brn-drawer-swipe-driver';
-
-const BRN_DRAWER_UNSET_CONTEXT: BrnDrawerContext = {
-	swipeDirection: 'down',
-	snapPoints: [],
-	defaultSnapPoint: null,
-	snapToSequentialPoints: false,
-	swipeEnabled: false,
-};
-
-function changedLater(change: SimpleChange | undefined): boolean {
-	return change !== undefined && !change.firstChange;
-}
+import type { BrnDrawerTouchEvent, BrnDrawerTouchResult } from './model/brn-drawer-touch';
 
 @Directive({
 	selector: '[brnDrawer],brn-drawer',
@@ -227,6 +217,12 @@ export class BrnDrawer implements OnChanges, OnInit, OnDestroy, BrnDrawerRootRef
 		brnDrawerOwnVisual(this.state(), this.context(), this.nested, this.frontmostHeight(), this.swipeDriver()),
 	);
 	public readonly swipeStrength = computed(() => brnDrawerSwipeStrength(this.state()));
+	private readonly _touch = new BrnDrawerTouchArbiter({
+		view: inject(DOCUMENT).defaultView,
+		context: () => ({ swipeDirection: this.swipeDirection(), nestedOpen: this.nestedCount() > 0 }),
+		popup: () => this._popover.parts.content(),
+		drive: (source, pointer) => this.send({ type: 'swipe-moved', source, pointer }),
+	});
 
 	constructor() {
 		brnDrawerGuardReleaseClicks(this._popover);
@@ -237,12 +233,14 @@ export class BrnDrawer implements OnChanges, OnInit, OnDestroy, BrnDrawerRootRef
 					case 'announce-opened': {
 						this._parentReport?.opened();
 						this._providerReport?.opened();
+						this._touch.send({ type: 'drawer-opened' });
 						this.send({ type: 'opened' });
 						return;
 					}
 					case 'announce-closed': {
 						this._parentReport?.closed();
 						this._providerReport?.closed();
+						this._touch.send({ type: 'drawer-closed' });
 						this.send({ type: 'closed', reason: this._popover.api.reason() ?? 'none' });
 						return;
 					}
@@ -262,13 +260,14 @@ export class BrnDrawer implements OnChanges, OnInit, OnDestroy, BrnDrawerRootRef
 	}
 
 	ngOnChanges(changes: SimpleChanges<BrnDrawer>): void {
-		if (changedLater(changes.snapPoint)) this.send({ type: 'snap-point-input', input: this._snapInput() });
-		if (changedLater(changes.snapPoints) || changedLater(changes.defaultSnapPoint)) {
+		if (brnDrawerChangedLater(changes.snapPoint)) this.send({ type: 'snap-point-input', input: this._snapInput() });
+		if (brnDrawerChangedLater(changes.snapPoints) || brnDrawerChangedLater(changes.defaultSnapPoint)) {
 			this.send({ type: 'snap-points-input' });
 		}
 	}
 
 	ngOnDestroy(): void {
+		this._touch.send({ type: 'destroyed' });
 		this.send({ type: 'destroyed' });
 	}
 
@@ -278,6 +277,10 @@ export class BrnDrawer implements OnChanges, OnInit, OnDestroy, BrnDrawerRootRef
 
 	sendSwipeArea(event: BrnDrawerSwipeAreaEvent): void {
 		this._swipeArea.send(event);
+	}
+
+	sendTouch(event: BrnDrawerTouchEvent): BrnDrawerTouchResult {
+		return this._touch.send(event);
 	}
 
 	attachNestedDrawer(child: BrnDrawerRootRef): BrnDrawerNestedReport {

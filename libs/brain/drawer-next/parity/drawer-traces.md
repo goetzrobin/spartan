@@ -202,7 +202,8 @@ The viewport takes the pointer and touch input of a swipe to dismiss: where a sw
 
 ### starting a swipe
 
-1. `drw-105` **registers the non-passive document touchmove listener only while open** (browser; missing feature)
+1. `drw-105` **registers the non-passive document touchmove listener only while open** (browser)
+   Recorded difference: the one listener is on the window, in the capture phase, which runs before the document's. zone.js merges the capture listeners of one target into one native listener, and the overlay tree's passive capture listener on the document would make it passive.
 2. `drw-106` **clears text selection on swipe start** (browser)
 3. `drw-107` **preserves text selection outside the popup when a swipe starts** (browser)
 4. `drw-108` **does not clear text selection on touch swipe start** (browser)
@@ -219,15 +220,15 @@ The viewport takes the pointer and touch input of a swipe to dismiss: where a sw
 
 ### data-base-ui-swipe-ignore axis values
 
-1. `drw-119` **ignores %s touch swipes from elements with the drawer axis value "%s"** (browser; missing feature)
+1. `drw-119` **ignores %s touch swipes from elements with the drawer axis value "%s"** (browser)
    Two variants: down and right.
-2. `drw-120` **hands cross-axis drags in %s drawers to elements with the value "%s"** (browser; missing feature)
+2. `drw-120` **hands cross-axis drags in %s drawers to elements with the value "%s"** (browser)
    Two variants.
-3. `drw-121` **does not swipe or settle snap points while a %s cross-axis target handles the drag** (browser; missing feature)
+3. `drw-121` **does not swipe or settle snap points while a %s cross-axis target handles the drag** (browser)
    Two variants: marked and scrollable.
-4. `drw-122` **still swipes %s drawers from elements with the cross-axis value "%s"** (browser; missing feature)
+4. `drw-122` **still swipes %s drawers from elements with the cross-axis value "%s"** (browser)
    Two variants.
-5. `drw-123` **keeps an ancestor that ignores all directions in effect over a nested axis value** (browser; missing feature)
+5. `drw-123` **keeps an ancestor that ignores all directions in effect over a nested axis value** (browser)
 
 ### scrolling and swiping
 

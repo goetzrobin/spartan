@@ -1,7 +1,20 @@
+import type { SimpleChange } from '@angular/core';
 import { brnOwnEvent } from '@spartan-ng/brain/core';
 import type { BrnDrawerRunTarget } from './brn-drawer-token';
-import { brnDrawerSnapChangeReason } from './model/brn-drawer-model';
+import { type BrnDrawerContext, brnDrawerSnapChangeReason } from './model/brn-drawer-model';
 import type { BrnDrawerProgramCommand } from './model/brn-drawer-program';
+
+export const BRN_DRAWER_UNSET_CONTEXT: BrnDrawerContext = {
+	swipeDirection: 'down',
+	snapPoints: [],
+	defaultSnapPoint: null,
+	snapToSequentialPoints: false,
+	swipeEnabled: false,
+};
+
+export function brnDrawerChangedLater(change: SimpleChange | undefined): boolean {
+	return change !== undefined && !change.firstChange;
+}
 
 export function brnRunDrawerCommand(command: BrnDrawerProgramCommand, target: BrnDrawerRunTarget): void {
 	switch (command.type) {
