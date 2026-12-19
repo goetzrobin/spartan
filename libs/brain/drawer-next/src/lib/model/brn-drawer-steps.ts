@@ -39,6 +39,8 @@ import {
 	sampleOf,
 	shared,
 	snapChange,
+	touchListened,
+	touchUnlistened,
 	unchanged,
 	type Pressed,
 	type Swiping,
@@ -62,7 +64,9 @@ function attribute(
 	const attribution = brnDrawerAttribute(context.swipeDirection, sample.offset.x, sample.offset.y);
 	switch (attribution) {
 		case 'cross-axis': {
-			return { state: rest(state), commands: freed(state) };
+			return context.snapPoints.length > 0
+				? { state: tracked(state, sample, 'pressed'), commands: [] }
+				: { state: rest(state), commands: freed(state) };
 		}
 		case 'drawer-axis': {
 			return { state: tracked(state, sample, 'swiping'), commands: [] };
@@ -190,18 +194,21 @@ function resting(state: BrnDrawerLive, event: BrnDrawerEvent, context: BrnDrawer
 			return press(state, event.source, event.pointer, context);
 		}
 		case 'closed': {
-			return resetOnClose(state, context, [], event.reason);
+			return touchUnlistened(resetOnClose(state, context, [], event.reason));
 		}
 		case 'destroyed': {
-			return { state: { kind: 'destroyed' }, commands: [] };
+			return touchUnlistened({ state: { kind: 'destroyed' }, commands: [] });
+		}
+		case 'opened': {
+			return touchListened(unchanged(state));
 		}
 		case 'swipe-moved':
 		case 'swipe-released':
 		case 'swipe-cancelled':
+		case 'swipe-unclaimed':
 		case 'swipe-moved-other-button':
 		case 'swipe-close-answered':
 		case 'open-input-frame-ended':
-		case 'opened':
 		case 'hidden': {
 			return unchanged(state);
 		}
@@ -240,19 +247,22 @@ function tracking(state: Tracking, event: BrnDrawerEvent, context: BrnDrawerCont
 			return release(state, event.source, event.pointer, context);
 		}
 		case 'swipe-cancelled':
+		case 'swipe-unclaimed':
 		case 'swipe-moved-other-button': {
 			return cancel(state, event.source);
 		}
 		case 'closed': {
-			return resetOnClose(state, context, freed(state), event.reason);
+			return touchUnlistened(resetOnClose(state, context, freed(state), event.reason));
 		}
 		case 'destroyed': {
-			return { state: { kind: 'destroyed' }, commands: freed(state) };
+			return touchUnlistened({ state: { kind: 'destroyed' }, commands: freed(state) });
+		}
+		case 'opened': {
+			return touchListened(unchanged(state));
 		}
 		case 'swipe-pressed':
 		case 'swipe-close-answered':
 		case 'open-input-frame-ended':
-		case 'opened':
 		case 'hidden': {
 			return unchanged(state);
 		}

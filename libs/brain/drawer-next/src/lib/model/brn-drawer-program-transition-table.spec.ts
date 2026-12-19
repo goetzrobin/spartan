@@ -64,6 +64,7 @@ type Column =
 	| 'swipe-moved'
 	| 'swipe-released'
 	| 'swipe-cancelled'
+	| 'swipe-unclaimed'
 	| 'swipe-moved-other-button'
 	| 'swipe-close-answered'
 	| 'open-input-frame-ended/completed'
@@ -89,6 +90,7 @@ const columns: Record<Column, BrnDrawerProgramEvent> = {
 	'swipe-moved': { type: 'swipe-moved', source: mouse, pointer: pointer(30, 50) },
 	'swipe-released': { type: 'swipe-released', source: mouse, pointer: pointer(20, 2000) },
 	'swipe-cancelled': { type: 'swipe-cancelled', source: mouse },
+	'swipe-unclaimed': { type: 'swipe-unclaimed', source: mouse, reason: 'unattributed' },
 	'swipe-moved-other-button': { type: 'swipe-moved-other-button', source: mouse },
 	'swipe-close-answered': { type: 'swipe-close-answered', answer: 'closing' },
 	'open-input-frame-ended/completed': { type: 'open-input-frame-ended', outcome: 'completed' },
@@ -116,16 +118,17 @@ const table: Record<Row, Record<Column, string>> = {
 		'swipe-moved': 'settled resting | ',
 		'swipe-released': 'settled resting | ',
 		'swipe-cancelled': 'settled resting | ',
+		'swipe-unclaimed': 'settled resting | ',
 		'swipe-moved-other-button': 'settled resting | ',
 		'swipe-close-answered': 'settled resting | ',
 		'open-input-frame-ended/completed': 'settled resting | ',
 		'open-input-frame-ended/refused': 'settled resting | ',
 		closed: 'asking resting | ask-snap-point-change',
-		opened: 'settled resting | ',
+		opened: 'settled resting | listen-touch-moves',
 		hidden: 'settled resting | ',
 		'nested-drawer-present': 'settled resting | ',
 		'nested-drawer-absent': 'settled resting | ',
-		destroyed: 'settled destroyed | ',
+		destroyed: 'settled destroyed | unlisten-touch-moves',
 		'snap-change-cancelled': 'settled resting | ',
 		'snap-change-cancelled/stale': 'settled resting | ',
 		'snap-change-answered': 'settled resting | ',
@@ -141,6 +144,7 @@ const table: Record<Row, Record<Column, string>> = {
 		'swipe-moved': 'asking resting | ',
 		'swipe-released': 'asking resting | ',
 		'swipe-cancelled': 'asking resting | ',
+		'swipe-unclaimed': 'asking resting | ',
 		'swipe-moved-other-button': 'asking resting | ',
 		'swipe-close-answered': 'asking resting | ',
 		'open-input-frame-ended/completed': 'asking resting | ',
@@ -166,6 +170,7 @@ const table: Record<Row, Record<Column, string>> = {
 		'swipe-moved': 'asking resting | ',
 		'swipe-released': 'asking resting | ',
 		'swipe-cancelled': 'asking resting | ',
+		'swipe-unclaimed': 'asking resting | ',
 		'swipe-moved-other-button': 'asking resting | ',
 		'swipe-close-answered': 'asking resting | ',
 		'open-input-frame-ended/completed': 'asking resting | ',
@@ -261,6 +266,7 @@ describe('BrnDrawer program transition table', () => {
 				'swipe-moved-other-button',
 				'swipe-pressed',
 				'swipe-released',
+				'swipe-unclaimed',
 			].sort(),
 		);
 	});

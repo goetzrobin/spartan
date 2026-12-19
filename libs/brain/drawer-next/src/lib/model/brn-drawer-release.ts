@@ -83,6 +83,10 @@ function releaseWithoutSnapPoints(input: BrnDrawerReleaseInput): BrnDrawerReleas
 	return delta > brnDrawerSwipeThreshold(input.size) ? dismiss(input) : RESTORE;
 }
 
+function releaseByThreshold(input: BrnDrawerReleaseInput): BrnDrawerRelease {
+	return along(input, input.motion.delta) > brnDrawerSwipeThreshold(input.size) ? dismiss(input) : RESTORE;
+}
+
 function snapVelocity(input: BrnDrawerReleaseInput, dragDelta: number): number {
 	const release = along(input, input.motion.releaseVelocity);
 	const dragDirection = Math.sign(dragDelta);
@@ -143,8 +147,14 @@ function releaseWithSnapPoints(
 	points: readonly BrnDrawerResolvedSnapPoint[],
 ): BrnDrawerRelease {
 	const vertical = input.swipeDirection === 'down' || input.swipeDirection === 'up';
-	if (!vertical || input.size <= 0 || points.length === 0) {
+	if (!vertical) {
+		return releaseByThreshold(input);
+	}
+	if (input.size <= 0) {
 		return RESTORE;
+	}
+	if (points.length === 0) {
+		return releaseByThreshold(input);
 	}
 	const dragDelta = along(input, input.motion.delta);
 	const velocity = snapVelocity(input, dragDelta);

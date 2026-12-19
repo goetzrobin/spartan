@@ -80,7 +80,7 @@ import {
 	brnDrawerDriverMovement,
 	brnDrawerSwipeDriver,
 } from './model/brn-drawer-swipe-driver';
-import type { BrnDrawerTouchEvent, BrnDrawerTouchResult } from './model/brn-drawer-touch';
+import type { BrnDrawerTouchEvent } from './model/brn-drawer-touch';
 
 @Directive({
 	selector: '[brnDrawer],brn-drawer',
@@ -150,6 +150,15 @@ export class BrnDrawer implements OnChanges, OnInit, OnDestroy, BrnDrawerRootRef
 		};
 	});
 
+	private readonly _touch = new BrnDrawerTouchArbiter({
+		view: inject(DOCUMENT).defaultView,
+		context: () => ({ swipeDirection: this.swipeDirection(), swipeEnabled: this.context().swipeEnabled }),
+		popup: () => this._popover.parts.content(),
+		send: (event) => {
+			this.send(event);
+		},
+	});
+
 	private readonly _target: BrnDrawerRunTarget = {
 		time: new BrnTimeExecutor<BrnDrawerTimeCommand>({
 			destroyRef: inject(DestroyRef),
@@ -162,6 +171,7 @@ export class BrnDrawer implements OnChanges, OnInit, OnDestroy, BrnDrawerRootRef
 		snapPointChangeDetails: this.snapPointChangeDetails,
 		popup: () => this._popover.parts.content(),
 		requestSwipeClose: () => brnDrawerSwipeDismiss(this._popover),
+		touch: this._touch,
 		send: (event) => {
 			this.send(event);
 		},
@@ -217,14 +227,6 @@ export class BrnDrawer implements OnChanges, OnInit, OnDestroy, BrnDrawerRootRef
 		brnDrawerOwnVisual(this.state(), this.context(), this.nested, this.frontmostHeight(), this.swipeDriver()),
 	);
 	public readonly swipeStrength = computed(() => brnDrawerSwipeStrength(this.state()));
-	private readonly _touch = new BrnDrawerTouchArbiter({
-		view: inject(DOCUMENT).defaultView,
-		context: () => ({ swipeDirection: this.swipeDirection(), nestedOpen: this.nestedCount() > 0 }),
-		popup: () => this._popover.parts.content(),
-		drive: (source, pointer) => {
-			this.send({ type: 'swipe-moved', source, pointer });
-		},
-	});
 
 	constructor() {
 		brnDrawerGuardReleaseClicks(this._popover);
@@ -235,14 +237,12 @@ export class BrnDrawer implements OnChanges, OnInit, OnDestroy, BrnDrawerRootRef
 					case 'announce-opened': {
 						this._parentReport?.opened();
 						this._providerReport?.opened();
-						this._touch.send({ type: 'drawer-opened' });
 						this.send({ type: 'opened' });
 						return;
 					}
 					case 'announce-closed': {
 						this._parentReport?.closed();
 						this._providerReport?.closed();
-						this._touch.send({ type: 'drawer-closed' });
 						this.send({ type: 'closed', reason: this._popover.api.reason() ?? 'none' });
 						return;
 					}
@@ -269,7 +269,6 @@ export class BrnDrawer implements OnChanges, OnInit, OnDestroy, BrnDrawerRootRef
 	}
 
 	ngOnDestroy(): void {
-		this._touch.send({ type: 'destroyed' });
 		this.send({ type: 'destroyed' });
 	}
 
@@ -281,8 +280,8 @@ export class BrnDrawer implements OnChanges, OnInit, OnDestroy, BrnDrawerRootRef
 		this._swipeArea.send(event);
 	}
 
-	sendTouch(event: BrnDrawerTouchEvent): BrnDrawerTouchResult {
-		return this._touch.send(event);
+	sendTouch(event: BrnDrawerTouchEvent): void {
+		this._touch.send(event);
 	}
 
 	attachNestedDrawer(child: BrnDrawerRootRef): BrnDrawerNestedReport {
