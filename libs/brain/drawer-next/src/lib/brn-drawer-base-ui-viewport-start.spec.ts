@@ -26,6 +26,10 @@ const SCROLL = 'overflow-y: auto; max-height: 40px';
 						<button type="button" data-testid="button">Action</button>
 						<div data-testid="scroll" style="${SCROLL}">
 							<svg width="20" height="20"><rect data-testid="rect" width="20" height="20" /></svg>
+							<button type="button" data-testid="scroll-button">Action</button>
+							<div style="height: 120px"></div>
+						</div>
+						<div data-testid="other-scroll" style="${SCROLL}">
 							<div style="height: 120px"></div>
 						</div>
 					</div>
@@ -105,6 +109,22 @@ describe('BrnDrawerViewport starting a swipe, from Base UI DrawerViewport.test.t
 		await settle(fixture);
 
 		expect(need('backdrop')).not.toHaveAttribute('data-swiping');
+	});
+
+	it('uses the event target for non-keyboard touch scroll arbitration [drw-113]', async () => {
+		const fixture = await render();
+		const button = need('scroll-button');
+		const otherScroll = need('other-scroll');
+		need('scroll').scrollTop = 0;
+		otherScroll.scrollTop = 40;
+		expect(otherScroll.scrollTop).toBe(40);
+		hit(otherScroll);
+
+		fireTouch(button, 'touchstart', [{ clientX: 0, clientY: 0 }]);
+		fireTouch(button, 'touchmove', [{ clientX: 0, clientY: 40 }]);
+		await settle(fixture);
+
+		expect(need('backdrop')).toHaveAttribute('data-swiping', '');
 	});
 
 	it('scrolls instead of swiping when a touch drag starts on an SVG inside scrolled content [drw-114]', async () => {

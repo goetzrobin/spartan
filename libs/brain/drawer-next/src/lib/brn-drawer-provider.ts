@@ -1,16 +1,15 @@
 import { Directive, InjectionToken, type Signal, computed, inject } from '@angular/core';
 import { brnProgram } from '@spartan-ng/brain/core';
-import {
-	type BrnDrawerNestedReport,
-	type BrnDrawerNestingCommand,
-	type BrnDrawerNestingEvent,
-	type BrnDrawerNestingState,
-	brnDrawerNestedOpen,
-	brnDrawerNestedReport,
-	brnInitialDrawerNestingState,
-	nextBrnDrawerNestingState,
-} from './model/brn-drawer-nesting';
+import type { BrnDrawerNestedReport } from './model/brn-drawer-nesting';
 import { BRN_DRAWER_NO_VISUAL, type BrnDrawerVisual, brnDrawerCombinedVisual } from './model/brn-drawer-provider';
+import {
+	type BrnDrawerRegistryEvent,
+	type BrnDrawerRegistryState,
+	brnDrawerRegistryActive,
+	brnDrawerRegistryReport,
+	brnInitialDrawerRegistry,
+	nextBrnDrawerRegistry,
+} from './model/brn-drawer-registry';
 
 export interface BrnDrawerVisualSource {
 	readonly visual: Signal<BrnDrawerVisual>;
@@ -31,23 +30,23 @@ export const BRN_DRAWER_PROVIDER = new InjectionToken<BrnDrawerProviderRef>('Brn
 })
 export class BrnDrawerProvider implements BrnDrawerProviderRef {
 	private readonly _open = brnProgram<
-		BrnDrawerNestingState<BrnDrawerVisualSource>,
-		BrnDrawerNestingEvent<BrnDrawerVisualSource>,
-		BrnDrawerNestingCommand,
+		BrnDrawerRegistryState<BrnDrawerVisualSource>,
+		BrnDrawerRegistryEvent<BrnDrawerVisualSource>,
+		never,
 		null
 	>({
-		initial: brnInitialDrawerNestingState(),
-		update: (state, event) => ({ ...nextBrnDrawerNestingState(state, event), result: null }),
+		initial: brnInitialDrawerRegistry(),
+		update: (state, event) => ({ ...nextBrnDrawerRegistry(state, event), result: null }),
 		run: () => undefined,
 	});
 
-	public readonly active = computed(() => brnDrawerNestedOpen(this._open.state()).length > 0);
+	public readonly active = computed(() => brnDrawerRegistryActive(this._open.state()));
 	public readonly visual = computed(() =>
-		brnDrawerCombinedVisual(brnDrawerNestedOpen(this._open.state()).map((drawer) => drawer.visual())),
+		brnDrawerCombinedVisual(this._open.state().open.map((drawer) => drawer.visual())),
 	);
 
 	attachDrawer(drawer: BrnDrawerVisualSource): BrnDrawerNestedReport {
-		return brnDrawerNestedReport(drawer, (event) => this._open.send(event));
+		return brnDrawerRegistryReport(drawer, (event) => this._open.send(event));
 	}
 }
 

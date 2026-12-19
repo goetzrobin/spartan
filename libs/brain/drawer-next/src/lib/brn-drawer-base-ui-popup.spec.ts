@@ -1,7 +1,7 @@
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal, viewChild } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { userEvent } from 'vitest/browser';
-import { BrnDrawerImports } from '../index';
+import { BrnDrawer, BrnDrawerImports } from '../index';
 import { need, settle } from './brn-drawer-testing.test';
 
 @Component({
@@ -24,6 +24,29 @@ class PopupHost {
 	public readonly open = signal(false);
 	public readonly initialFocus = signal<boolean | undefined>(undefined);
 	public readonly popupId = signal<string | undefined>(undefined);
+}
+
+@Component({
+	imports: [BrnDrawerImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div brnDrawer [open]="true" [modal]="false">
+			<div brnDrawerViewport *brnDrawerPortal>
+				@if (popupShown()) {
+					<div brnDrawerPopup data-testid="popup">Drawer</div>
+				}
+			</div>
+		</div>
+	`,
+})
+class UnmountHost {
+	public readonly popupShown = signal(true);
+	public readonly drawer = viewChild.required(BrnDrawer);
+}
+
+function popupPresence(drawer: BrnDrawer): string {
+	const state = drawer.state();
+	return state.kind === 'destroyed' ? state.kind : state.popup;
 }
 
 async function render(setup: (host: PopupHost) => void = () => undefined): Promise<ComponentFixture<PopupHost>> {
@@ -61,5 +84,43 @@ describe('BrnDrawerPopup, from Base UI DrawerPopup.test.tsx', () => {
 		const popup = need('popup');
 		expect(popup.id).not.toBe('');
 		expect(trigger).toHaveAttribute('aria-controls', popup.id);
+	});
+
+	it('ignores a queued measurement after the popup unmounts [drw-62]', async () => {
+		const callbacks: ResizeObserverCallback[] = [];
+		const Original = globalThis.ResizeObserver;
+		globalThis.ResizeObserver = class {
+			constructor(callback: ResizeObserverCallback) {
+				callbacks.push(callback);
+			}
+			observe(): undefined {
+				return undefined;
+			}
+			unobserve(): undefined {
+				return undefined;
+			}
+			disconnect(): undefined {
+				return undefined;
+			}
+		};
+		try {
+			const fixture = TestBed.createComponent(UnmountHost);
+			await settle(fixture);
+			expect(need('popup')).toBeVisible();
+			const queued = callbacks.slice();
+			const drawer = fixture.componentInstance.drawer();
+			expect(queued.length).toBeGreaterThan(0);
+			expect(popupPresence(drawer)).toBe('mounted');
+
+			fixture.componentInstance.popupShown.set(false);
+			await settle(fixture);
+			expect(document.querySelector('[data-testid="popup"]')).toBe(null);
+
+			expect(() => queued.forEach((callback) => callback([], new Original(() => undefined)))).not.toThrow();
+			await settle(fixture);
+			expect(popupPresence(drawer)).toBe('unmounted');
+		} finally {
+			globalThis.ResizeObserver = Original;
+		}
 	});
 });
