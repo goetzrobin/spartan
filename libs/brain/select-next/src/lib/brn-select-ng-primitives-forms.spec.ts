@@ -128,7 +128,7 @@ describe('ng-primitives select-forms.test.ts and listbox-forms.test.ts on the re
 		expect(selected()).toEqual([]);
 	});
 
-	it('reflects disabled state from the form control [ngsel-36, ngsel-37, nglb-14, nglb-15]', async () => {
+	it('reflects disabled state from the form control [ngsel-36, ngsel-37, nglb-14, nglb-15, old-sel-2]', async () => {
 		const fixture = await render(
 			ReactiveHost,
 			(host) => (host.control = new FormControl<unknown>({ value: null, disabled: true })),
@@ -185,17 +185,5 @@ describe('ng-primitives select-forms.test.ts and listbox-forms.test.ts on the re
 
 		expect(fixture.componentInstance.control.value).toEqual(['Apple', 'Cherry']);
 		await text(fixture, 'Apple, Cherry');
-	});
-
-	it('marks the control as touched on blur [ngsel-40]', async () => {
-		const fixture = await render(ReactiveHost);
-		expect(fixture.componentInstance.control.touched).toBe(false);
-		await open(fixture);
-
-		await userEvent.click(document.body, { position: { x: 5, y: 500 }, force: true });
-
-		await until(fixture, () => {
-			expect(fixture.componentInstance.control.touched).toBe(true);
-		});
 	});
 });

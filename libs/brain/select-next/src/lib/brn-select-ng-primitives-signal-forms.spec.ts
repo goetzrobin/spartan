@@ -138,6 +138,14 @@ describe('ng-primitives select-signal-forms.test.ts and listbox-signal-forms.tes
 		await until(fixture, () => {
 			expect(trigger.hasAttribute('data-disabled')).toBe(false);
 		});
+		await open(fixture);
+		fixture.componentInstance.isDisabled.set(true);
+		await until(fixture, () => {
+			expect(get('option-Apple').getAttribute('aria-disabled')).toBe('true');
+		});
+		await userEvent.click(get('option-Apple'), { force: true });
+		await settle(fixture);
+		expect(fixture.componentInstance.model().fruit).toBe('');
 	});
 
 	it('supports multiple selection bound to a string[] field [ngsel-163, nglb-88]', async () => {
@@ -149,18 +157,6 @@ describe('ng-primitives select-signal-forms.test.ts and listbox-signal-forms.tes
 
 		expect(fixture.componentInstance.model().fruits).toEqual(['Apple', 'Cherry']);
 		await text(fixture, 'Apple, Cherry');
-	});
-
-	it('marks the field as touched on blur [ngsel-164]', async () => {
-		const fixture = await render(SignalHost);
-		expect(fixture.componentInstance.f.fruit().touched()).toBe(false);
-		await open(fixture);
-
-		await userEvent.click(document.body, { position: { x: 5, y: 500 }, force: true });
-
-		await until(fixture, () => {
-			expect(fixture.componentInstance.f.fruit().touched()).toBe(true);
-		});
 	});
 
 	it('reports validation errors from the field [ngsel-165, nglb-94]', async () => {

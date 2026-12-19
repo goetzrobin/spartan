@@ -53,6 +53,16 @@ describe('selection notices', () => {
 		expect(describeCommands(result.commands)).toBe('selection -b +c');
 	});
 
+	it('tells the indicator of an item whose value changes into the selection', () => {
+		const result = step(marked(listed(single('banana'))), {
+			type: 'item-changed',
+			entry: { key: 'c', value: 'banana', label: 'Cherry', disabled: false },
+			follows: () => false,
+		});
+
+		expect(describeCommands(result.commands)).toContain('selection +c');
+	});
+
 	it('answers a new indicator with its own item only', () => {
 		const start = listed(single('banana'));
 		const indicator = { displayChanged: () => undefined };
