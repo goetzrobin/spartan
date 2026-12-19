@@ -265,7 +265,8 @@ export type BrnPopoverOutsideEvent = Extract<
 			| 'program-close'
 			| 'trigger-unhighlighted'
 			| 'trigger-abandoned'
-			| 'popup-tab';
+			| 'popup-tab'
+			| 'press-released-outside';
 	}
 >;
 

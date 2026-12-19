@@ -10,8 +10,9 @@ import {
 	inject,
 	input,
 } from '@angular/core';
-import { type BrnMs, type BrnNativeButtonType, brnMs, brnTextDirectionOf } from '@spartan-ng/brain/core';
+import { type BrnMs, type BrnNativeButtonType, brnMs, brnPx, brnTextDirectionOf } from '@spartan-ng/brain/core';
 import {
+	BrnOverlayTree,
 	BrnPopoverIds,
 	BrnPopoverTriggerCell,
 	type BrnPressAction,
@@ -28,6 +29,7 @@ import type { BrnMenuHandle } from './brn-menu-handle';
 import { BrnMenuStore } from './brn-menu-store';
 import type { BrnMenuPending } from './model/brn-menu-model';
 import { brnMenuTriggerOpenEdge, brnMenuVirtualPress } from './model/brn-menu-navigation';
+import { brnPointNearBox } from './model/brn-menu-safe-polygon';
 
 const ORPHAN_TRIGGER =
 	'BrnMenu: brnMenuTrigger must be placed inside an element with brnMenu, or given a handle. ' +
@@ -65,6 +67,7 @@ export function brnMenuPressInput(event: PointerEvent): BrnPressInput {
 		'(pointerleave)': 'onPointerLeave($event)',
 		'(click)': 'onClick($event)',
 		'(keydown)': 'onKeyDown($event)',
+		'(document:mouseup)': 'onDocumentMouseUp($event)',
 	},
 })
 export class BrnMenuTrigger<Payload = unknown> implements OnChanges, OnInit, OnDestroy {
@@ -86,6 +89,7 @@ export class BrnMenuTrigger<Payload = unknown> implements OnChanges, OnInit, OnD
 	protected readonly _controls = computed(() => this._popover()?.contentId() ?? null);
 	private readonly _element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 	private readonly _generatedId = inject(BrnPopoverIds).next('menu-trigger');
+	private readonly _tree = inject(BrnOverlayTree);
 	private readonly _cell = new BrnPopoverTriggerCell<Payload>({
 		element: this._element,
 		disabled: () => this._disabled(),
@@ -100,6 +104,14 @@ export class BrnMenuTrigger<Payload = unknown> implements OnChanges, OnInit, OnD
 	protected readonly _active = computed(() => {
 		const state = this._popover()?.api.state();
 		return state?.kind === 'open' && state.owner.trigger === this._cell.id();
+	});
+
+	private readonly _hoverOpened = computed(() => {
+		const state = this._popover()?.api.state();
+		if (state?.kind !== 'open' || state.owner.trigger !== this._cell.id()) return false;
+		return (
+			state.owner.kind === 'trigger' && state.owner.gesture.kind === 'hover' && state.owner.gesture.via === 'hover'
+		);
 	});
 
 	ngOnChanges(changes: SimpleChanges<BrnMenuTrigger<Payload>>): void {
@@ -117,6 +129,17 @@ export class BrnMenuTrigger<Payload = unknown> implements OnChanges, OnInit, OnD
 
 	ngOnDestroy(): void {
 		this._cell.unregister();
+	}
+
+	protected onDocumentMouseUp(event: MouseEvent): void {
+		if (!this._hoverOpened()) return;
+		const [target] = event.composedPath();
+		const content = this._menu()?.content() ?? null;
+		if (target instanceof Node && this._element.contains(target)) return;
+		if (target instanceof Node && content !== null && this._tree.within(content, target)) return;
+		if (brnPointNearBox({ x: event.clientX, y: event.clientY }, this._element.getBoundingClientRect(), brnPx(0)))
+			return;
+		this._popover()?.send({ type: 'press-released-outside' }, event);
 	}
 
 	protected onPointerDown(event: PointerEvent): void {

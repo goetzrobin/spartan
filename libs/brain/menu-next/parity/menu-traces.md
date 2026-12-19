@@ -1592,8 +1592,10 @@ A family (`describe.for`, `it.each`) is one line.
 
 5. `menu-546` **removes the hover mouseup listener when unmounted before mouseup** (browser; gap)
    Missing: no menu test for this yet.
-6. `menu-547` **a hover-opened menu in a shadow root $name** (browser; gap)
-   Missing: no menu test for this yet.
+6. `menu-547` **a hover-opened menu in a shadow root $name** (browser; covered)
+   brn-menu-trigger-shadow-release.spec.ts: "a hover-opened menu in a shadow root $name".
+   The trigger that opened the menu by hover sends press-released-outside for a document mouseup outside
+   it and outside the menu tree (composedPath), which closes with cancel-open as Base UI does.
 
 ### keyboard navigation
 
