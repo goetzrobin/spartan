@@ -1,3 +1,4 @@
+import type { BrnTimeOutcomes } from '@spartan-ng/brain/core';
 import { type BrnActivationDirection, type BrnMs, type BrnPx, brnPx } from '@spartan-ng/brain/core/pure';
 import type { BrnPopoverChangeDetails } from '@spartan-ng/brain/popover-next';
 import type { BrnDrawerPoint, BrnDrawerTrack } from './brn-drawer-gesture';
@@ -132,7 +133,7 @@ export type BrnDrawerEvent =
 	| { readonly type: 'swipe-cancelled'; readonly source: BrnDrawerSwipeSource }
 	| { readonly type: 'swipe-moved-other-button'; readonly source: BrnDrawerSwipeSource }
 	| { readonly type: 'swipe-close-answered'; readonly answer: BrnDrawerSwipeCloseAnswer }
-	| { readonly type: 'open-input-frame-ended' }
+	| { readonly type: 'open-input-frame-ended'; readonly outcome: BrnTimeOutcomes['after-frame'] }
 	| { readonly type: 'closed'; readonly reason: BrnDrawerChangeReason }
 	| { readonly type: 'opened' }
 	| { readonly type: 'hidden' }
@@ -147,6 +148,7 @@ export type BrnDrawerCommand =
 	| { readonly type: 'release-pointer'; readonly pointerId: number }
 	| { readonly type: 'request-swipe-close' }
 	| { readonly type: 'wait-open-input-frame' }
+	| { readonly type: 'cancel-open-input-frame' }
 	| { readonly type: 'emit-snap-point-change'; readonly change: BrnDrawerSnapChange };
 
 export interface BrnDrawerStep {
