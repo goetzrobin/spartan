@@ -1,0 +1,216 @@
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { BrnDrawerImports, type BrnDrawerChangeDetails } from '../index';
+import { settle } from './brn-drawer-testing.test';
+
+@Component({
+	imports: [BrnDrawerImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div brnDrawer [open]="open()" (openChangeDetails)="changed($event)" [modal]="modal()">
+			@if (provider()) {
+				<ng-container brnDrawerVirtualKeyboardProvider>
+					<div brnDrawerViewport *brnDrawerPortal data-testid="viewport">
+						<div brnDrawerPopup data-testid="popup">
+							<div brnDrawerContent data-testid="scroll" [style]="scrollStyle()">
+								<div style="height: 900px"></div>
+								<input data-testid="input" type="text" />
+							</div>
+						</div>
+					</div>
+				</ng-container>
+			} @else {
+				<div brnDrawerViewport *brnDrawerPortal data-testid="viewport">
+					<div brnDrawerPopup data-testid="popup">
+						<div brnDrawerContent data-testid="scroll" [style]="scrollStyle()">
+							<div style="height: 900px"></div>
+							<input data-testid="input" type="text" />
+						</div>
+					</div>
+				</div>
+			}
+		</div>
+	`,
+})
+export class KeyboardHost {
+	public readonly open = signal(true);
+	public readonly modal = signal<boolean | 'trap-focus'>(false);
+	public readonly provider = signal(true);
+	public readonly scrollStyle = signal('height: 420px; overflow-y: auto; overflow-anchor: auto; padding-bottom: 20px');
+	public readonly changes: BrnDrawerChangeDetails[] = [];
+
+	changed(details: BrnDrawerChangeDetails): void {
+		this.changes.push(details);
+		this.open.set(details.open);
+	}
+}
+
+export async function renderKeyboard(setup: (host: KeyboardHost) => void = () => undefined) {
+	const fixture = TestBed.createComponent(KeyboardHost);
+	setup(fixture.componentInstance);
+	await settle(fixture);
+	return fixture;
+}
+
+export interface MockVisualViewport {
+	restore(): void;
+	resize(height: number): void;
+	setScale(scale: number): void;
+	scroll(offsetTop: number, height?: number): void;
+}
+
+export function mockVisualViewport(height: number): MockVisualViewport {
+	const original = Object.getOwnPropertyDescriptor(window, 'visualViewport');
+	const target = new EventTarget();
+	const viewport = { height, offsetTop: 0, scale: 1 };
+	const fake = {
+		get height() {
+			return viewport.height;
+		},
+		get offsetTop() {
+			return viewport.offsetTop;
+		},
+		get scale() {
+			return viewport.scale;
+		},
+		addEventListener: target.addEventListener.bind(target),
+		removeEventListener: target.removeEventListener.bind(target),
+	};
+	Object.defineProperty(window, 'visualViewport', { configurable: true, value: fake });
+	const emit = (type: string) => target.dispatchEvent(new Event(type));
+	return {
+		restore() {
+			if (original !== undefined) Object.defineProperty(window, 'visualViewport', original);
+		},
+		resize(next) {
+			viewport.height = next;
+			emit('resize');
+		},
+		setScale(next) {
+			viewport.scale = next;
+			emit('resize');
+		},
+		scroll(offsetTop, next) {
+			viewport.offsetTop = offsetTop;
+			if (next !== undefined) viewport.height = next;
+			emit('scroll');
+		},
+	};
+}
+
+export function removeVisualViewport(): () => void {
+	const original = Object.getOwnPropertyDescriptor(window, 'visualViewport');
+	Object.defineProperty(window, 'visualViewport', { configurable: true, value: undefined });
+	return () => {
+		if (original !== undefined) Object.defineProperty(window, 'visualViewport', original);
+	};
+}
+
+export function mockWindowInnerHeight(height: number): () => void {
+	const original = Object.getOwnPropertyDescriptor(window, 'innerHeight');
+	Object.defineProperty(window, 'innerHeight', { configurable: true, value: height });
+	return () => {
+		if (original !== undefined) Object.defineProperty(window, 'innerHeight', original);
+	};
+}
+
+export function mockResizableInnerHeight(initial: number) {
+	const original = Object.getOwnPropertyDescriptor(window, 'innerHeight');
+	const size = { height: initial };
+	Object.defineProperty(window, 'innerHeight', { configurable: true, get: () => size.height });
+	return {
+		resize(next: number) {
+			size.height = next;
+			window.dispatchEvent(new Event('resize'));
+		},
+		restore() {
+			if (original !== undefined) Object.defineProperty(window, 'innerHeight', original);
+		},
+	};
+}
+
+export function mockSmallViewportHeight(initial: number) {
+	const original = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'offsetHeight');
+	const size = { height: initial };
+	const read = original?.get;
+	Object.defineProperty(HTMLElement.prototype, 'offsetHeight', {
+		configurable: true,
+		get(this: HTMLElement) {
+			return this.style.height === '100svh' ? size.height : (read?.call(this) ?? 0);
+		},
+	});
+	return {
+		set(next: number) {
+			size.height = next;
+		},
+		restore() {
+			if (original !== undefined) Object.defineProperty(HTMLElement.prototype, 'offsetHeight', original);
+		},
+	};
+}
+
+export function mockAndroid(): () => void {
+	const original = Object.getOwnPropertyDescriptor(navigator, 'userAgent');
+	Object.defineProperty(navigator, 'userAgent', { configurable: true, value: 'Mozilla/5.0 (Linux; Android 14)' });
+	return () => {
+		if (original === undefined) Reflect.deleteProperty(navigator, 'userAgent');
+		else Object.defineProperty(navigator, 'userAgent', original);
+	};
+}
+
+export function fakeRect(element: Element, top: number, height: number, left = 0, width = 320): void {
+	element.getBoundingClientRect = () => new DOMRect(left, top, width, height);
+}
+
+export function fakeRectFrom(element: Element, rect: () => DOMRect): void {
+	element.getBoundingClientRect = rect;
+}
+
+export function fakeScrollSize(element: HTMLElement, clientHeight: number, scrollHeight: number): void {
+	Object.defineProperties(element, {
+		clientHeight: { configurable: true, value: clientHeight },
+		scrollHeight: { configurable: true, value: scrollHeight },
+	});
+}
+
+export function instantScroll(element: HTMLElement): ReturnType<typeof vi.fn> {
+	const scrollTo = vi.fn((options?: ScrollToOptions | number) => {
+		if (typeof options === 'object' && options.top !== undefined) element.scrollTop = options.top;
+	});
+	element.scrollTo = scrollTo as typeof element.scrollTo;
+	return scrollTo;
+}
+
+export async function flushAnimationFrames(count: number): Promise<void> {
+	for (let i = 0; i < count; i += 1) {
+		await new Promise((resolve) => {
+			requestAnimationFrame(resolve);
+		});
+	}
+}
+
+export function touchAt(
+	target: Element,
+	type: 'touchstart' | 'touchend' | 'touchmove' | 'touchcancel',
+	x: number,
+	y: number,
+) {
+	const touch = new Touch({ identifier: 1, target, clientX: x, clientY: y });
+	const ending = type === 'touchend' || type === 'touchcancel';
+	const event = new TouchEvent(type, {
+		bubbles: true,
+		cancelable: true,
+		composed: true,
+		touches: ending ? [] : [touch],
+		targetTouches: ending ? [] : [touch],
+		changedTouches: [touch],
+	});
+	target.dispatchEvent(event);
+	return event;
+}
+
+export const keyboardRestores: (() => void)[] = [];
+
+export function restoreKeyboardMocks(): void {
+	for (const restore of keyboardRestores.splice(0).reverse()) restore();
+}

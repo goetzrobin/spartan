@@ -7,7 +7,7 @@ Sources, each test listed once:
 - shadcn's drawer is built on vaul. Vaul is not checked out, so its tests are not listed here.
 - 1.x tests of the drawer, commit 1018df53. Ids `old-drw-<n>`, in the last part.
 
-The `-next` drawer lives in `libs/brain/drawer-next`, with its styled form in `libs/helm/drawer-next` and its browser tests in `apps/ui-e2e/src/drawer-next`. It has the root, Trigger, Portal, Backdrop, Viewport, Popup, Content, Title, Description, Close, Provider, Indent and Indent Background parts, and a nested drawer reports its height and its swipe to its parent. It has a swipe area; it has no virtual keyboard provider yet. The legacy drawer (`libs/brain/drawer`, `libs/helm/drawer`) will be replaced, so its tests carry no tags. The legacy drawer has a `direction` input and a handle that closes on a drag; it has no snap points.
+The `-next` drawer lives in `libs/brain/drawer-next`, with its styled form in `libs/helm/drawer-next` and its browser tests in `apps/ui-e2e/src/drawer-next`. It has the root, Trigger, Portal, Backdrop, Viewport, Popup, Content, Title, Description, Close, Provider, Indent and Indent Background parts, and a nested drawer reports its height and its swipe to its parent. It has a swipe area and a virtual keyboard provider. The legacy drawer (`libs/brain/drawer`, `libs/helm/drawer`) will be replaced, so its tests carry no tags. The legacy drawer has a `direction` input and a handle that closes on a drag; it has no snap points.
 
 Base UI's drawer is its dialog plus swipes: it runs on the dialog store, with the same trigger, handle, Close, Title, Description, Backdrop and Portal parts. Each note holds the layer and one status:
 
@@ -343,12 +343,12 @@ The viewport takes the pointer and touch input of a swipe to dismiss: where a sw
 
 ## DrawerVirtualKeyboardProvider.test.tsx
 
-The virtual keyboard provider keeps a focused field in a drawer visible above the software keyboard on phones. Every test runs in a real browser with a mocked visual viewport.
+The virtual keyboard provider keeps a focused field in a drawer visible above the software keyboard on phones. Every test runs in a real browser with a mocked visual viewport. Ours is `brnDrawerVirtualKeyboardProvider` with its own model (`model/brn-drawer-keyboard*.ts`); Base UI's `platform.os.android` mock is a stubbed `navigator.userAgent`.
 
 ### keyboard inset and scroll slack
 
-1. `drw-193` **compensates for keyboard overlap without adding extra spacing and centers the focused input** (browser; missing feature)
-2. `drw-194` **tops the scroll container padding up to the visibility margin below the overlap** (browser; missing feature)
+1. `drw-193` **compensates for keyboard overlap without adding extra spacing and centers the focused input** (browser)
+2. `drw-194` **tops the scroll container padding up to the visibility margin below the overlap** (browser)
 3. `drw-195` **adds scroll slack to a light-DOM scroller for an input inside a shadow root** (browser; missing feature)
 4. `drw-196` **adds keyboard scroll slack to a potential scroll ancestor for textareas** (browser; missing feature)
 5. `drw-197` **adds keyboard scroll slack to the scroll container, not an overflowing textarea** (browser; missing feature)
