@@ -28,6 +28,7 @@ import {
 	freed,
 	nestedAbsent,
 	nestedPresent,
+	popupUnmounted,
 	press,
 	relisted,
 	remeasured,
@@ -91,6 +92,9 @@ function release(
 ): BrnDrawerStep {
 	if (!brnDrawerSameSource(source, state.source)) {
 		return unchanged(state);
+	}
+	if (state.popup === 'unmounted') {
+		return { state: rest(state), commands: freed(state) };
 	}
 	const snapPoints = brnDrawerResolvedSnapPoints(state.layout, context);
 	const decision = brnDrawerRelease({
@@ -164,6 +168,9 @@ function resting(state: BrnDrawerLive, event: BrnDrawerEvent, context: BrnDrawer
 		case 'measured': {
 			return remeasured(state, event);
 		}
+		case 'popup-unmounted': {
+			return popupUnmounted(state);
+		}
 		case 'nested-drawer-present': {
 			return nestedPresent(state);
 		}
@@ -205,6 +212,9 @@ function tracking(state: Tracking, event: BrnDrawerEvent, context: BrnDrawerCont
 	switch (event.type) {
 		case 'measured': {
 			return remeasured(state, event);
+		}
+		case 'popup-unmounted': {
+			return popupUnmounted(state);
 		}
 		case 'nested-drawer-present': {
 			return nestedPresent(state);

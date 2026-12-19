@@ -11,6 +11,7 @@ import {
 	dismissedFrom,
 	nestedAbsent,
 	nestedPresent,
+	popupUnmounted,
 	press,
 	relisted,
 	remeasured,
@@ -79,6 +80,9 @@ function awaitingStep(state: Awaiting, event: BrnDrawerEvent, context: BrnDrawer
 		case 'measured': {
 			return remeasured(state, event);
 		}
+		case 'popup-unmounted': {
+			return popupUnmounted(state);
+		}
 		case 'nested-drawer-present': {
 			return nestedPresent(state);
 		}
@@ -125,6 +129,9 @@ export function dismissing(state: Dismissing, event: BrnDrawerEvent, context: Br
 		case 'measured': {
 			return remeasured(state, event);
 		}
+		case 'popup-unmounted': {
+			return popupUnmounted(state);
+		}
 		case 'nested-drawer-present': {
 			return nestedPresent(state);
 		}
@@ -164,6 +171,9 @@ export function dismissed(state: Dismissed, event: BrnDrawerEvent): BrnDrawerSte
 	switch (event.type) {
 		case 'measured': {
 			return remeasured(state, event);
+		}
+		case 'popup-unmounted': {
+			return popupUnmounted(state);
 		}
 		case 'nested-drawer-present': {
 			return nestedPresent(state);
