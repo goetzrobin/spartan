@@ -1,7 +1,7 @@
 import type { BrnModifierKey } from '@spartan-ng/brain/core';
 import { BrnNativeDateAdapter } from '@spartan-ng/brain/date-time';
 import { BRN_CALENDAR_INITIAL, type BrnCalendarContext } from './model/brn-calendar-model';
-import { brnCalendarDaySelection } from './model/brn-calendar-selection';
+import { brnCalendarDaySelection, brnCalendarSelectionOf } from './model/brn-calendar-selection';
 import { nextBrnCalendarState } from './model/brn-calendar-steps';
 import { brnCalendarMonths, brnCalendarPlace, brnCalendarWeekdays, brnCalendarWeeks } from './model/brn-calendar-views';
 
@@ -134,7 +134,8 @@ describe('days of a range (react-day-picker rangeIncludesDate)', () => {
 	const date = new Date(2026, 4, 15);
 	const tomorrow = new Date(2026, 4, 16);
 	const includes = (start: Date | null, end: Date | null, day: Date): boolean => {
-		const marks = brnCalendarDaySelection(adapter, { mode: 'range', value: { start, end } }, day);
+		const selection = brnCalendarSelectionOf({ mode: 'range', required: false, min: 0, max: null }, { start, end });
+		const marks = brnCalendarDaySelection(adapter, selection, day);
 		return marks.selected || marks.rangeMiddle;
 	};
 

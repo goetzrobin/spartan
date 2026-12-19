@@ -2,7 +2,7 @@ import type { OutputEmitterRef } from '@angular/core';
 import type { BrnFormControlRef } from '@spartan-ng/brain/form-control-next';
 import { BRN_CALENDAR_DAY_MARK, BRN_CALENDAR_MONTH_MARK } from './brn-calendar-token';
 import type { BrnCalendarCommand } from './model/brn-calendar-model';
-import type { BrnCalendarValue } from './model/brn-calendar-selection';
+import { brnCalendarSelectionValue, type BrnCalendarValue } from './model/brn-calendar-selection';
 
 export interface BrnCalendarRunnerContext<D> {
 	readonly element: HTMLElement;
@@ -29,7 +29,7 @@ export function brnRunCalendarCommand<D>(
 		}
 		case 'propose-change': {
 			context.control.propose(
-				command.selection.value,
+				brnCalendarSelectionValue(command.selection),
 				command.reason === 'keyboard' ? 'keyboard' : 'none',
 				command.cause,
 			);

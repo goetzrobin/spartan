@@ -1,6 +1,6 @@
 import type { BrnCalendarDates } from './brn-calendar-dates';
 import type { BrnCalendarContext, BrnCalendarEvent, BrnCalendarState } from './brn-calendar-model';
-import type { BrnCalendarSelection } from './brn-calendar-selection';
+import { type BrnCalendarSelection, brnCalendarSelectionOf } from './brn-calendar-selection';
 import { nextBrnCalendarState } from './brn-calendar-steps';
 
 export function day(iso: string): Date {
@@ -89,7 +89,7 @@ function many(value: readonly Date[]): Extract<BrnCalendarSelection<Date>, { mod
 }
 
 function range(start: Date | null, end: Date | null): BrnCalendarSelection<Date> {
-	return { mode: 'range', value: { start, end } };
+	return brnCalendarSelectionOf({ mode: 'range', required: false, min: 0, max: null }, { start, end });
 }
 
 export const BRN_CALENDAR_TABLE_COLUMNS = {
@@ -140,6 +140,7 @@ export const BRN_CALENDAR_TABLE_COLUMNS = {
 		event: press,
 		context: { selection: range(day('2026-05-15'), day('2026-05-25')) },
 	},
+	'day-pressed/range-lone-end': { event: press, context: { selection: range(null, day('2026-05-25')) } },
 	'previous-month-pressed': { event: { type: 'previous-month-pressed' }, context: {} },
 	'previous-month-pressed/blocked': { event: { type: 'previous-month-pressed' }, context: { min: day('2026-05-01') } },
 	'previous-month-pressed/disabled': { event: { type: 'previous-month-pressed' }, context: { disabled: true } },
