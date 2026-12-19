@@ -854,6 +854,12 @@
 			],
 			"skipped": []
 		},
+		"slider-next": {
+			"source": "apps/ui-stories/stories/slider-next.stories.ts",
+			"title": "slider-next",
+			"pages": ["slider-next--default", "slider-next--range", "slider-next--vertical", "slider-next--disabled"],
+			"skipped": []
+		},
 		"sonner": {
 			"source": "apps/ui-stories/stories/sonner.stories.ts",
 			"title": "sonner",
@@ -1032,5 +1038,5 @@
 			"skipped": []
 		}
 	},
-	"totals": { "files": 99, "pages": 476, "skippedStories": 0, "skippedFiles": 0 }
+	"totals": { "files": 100, "pages": 480, "skippedStories": 0, "skippedFiles": 0 }
 }
