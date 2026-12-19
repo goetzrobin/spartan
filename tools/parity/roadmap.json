@@ -104,16 +104,16 @@
 	{
 		"step": 8,
 		"primitive": "Command",
-		"state": "not started",
+		"state": "rewritten (command-next), unmerged",
 		"inventory": "command",
 		"thirdParty": "cmdk",
 		"notApplicable": ["Base UI", "ng-primitives"],
-		"notes": "cmdk 1.1.1 is the scored reference: its Playwright tests are inventoried as `cmdk-<n>`. Neither Base UI nor ng-primitives has a command menu."
+		"notes": "Rewritten as command-next on the filter-next list program (search, items, highlight) and its own explicit-state model (keys, presses, forms); the 1.x command is untouched. cmdk 1.1.1 is the scored reference: its Playwright tests are inventoried as `cmdk-<n>`. Neither Base UI nor ng-primitives has a command menu. Open: the 1.x Home/End jump (cmd-6), replaced by the owner with caret moves."
 	},
 	{
 		"step": 8,
 		"primitive": "Date picker + Calendar",
-		"state": "not started",
+		"state": "calendar-next in brain and helm (model, parts, month and year selects, form inputs), no date picker yet",
 		"inventory": "date-picker",
 		"thirdParty": "react-day-picker",
 		"notApplicable": ["Base UI"],
@@ -157,11 +157,11 @@
 	},
 	{
 		"primitive": "Carousel",
-		"state": "existing tests only",
+		"state": "rewritten (carousel-next), unmerged",
 		"inventory": "carousel",
 		"thirdParty": "embla-carousel",
 		"notApplicable": ["Base UI", "ng-primitives"],
-		"notes": "Our own traces only; embla-carousel is not inventoried."
+		"notes": "Helm only, by the owner's decision: carousel-next is a styled wrapper around embla-carousel with shadcn's parts and classes, and no brain library; the 1.x carousel is untouched. Our own traces only; embla-carousel is not inventoried."
 	},
 	{
 		"primitive": "Checkbox",

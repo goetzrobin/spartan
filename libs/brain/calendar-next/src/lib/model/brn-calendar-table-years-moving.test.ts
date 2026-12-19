@@ -1,0 +1,114 @@
+import type { CalendarColumn } from './brn-calendar-table-fixture.test';
+
+export const BRN_CALENDAR_TABLE_YEARS_MOVING: Record<CalendarColumn, string> = {
+	'day-focused': 'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
+	'day-focused/same': 'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
+	'day-focused/stale-target': 'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
+	'day-focused/other-month': 'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
+	'days-blurred': 'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
+	'key-pressed': 'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
+	'key-pressed/from-the-day-focus-leaves':
+		'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
+	'key-pressed/back-to-the-day-focus-leaves':
+		'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
+	'key-pressed/enter-from-the-day-focus-leaves':
+		'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
+	'key-pressed/rtl': 'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
+	'key-pressed/left': 'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
+	'key-pressed/up': 'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
+	'key-pressed/down': 'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
+	'key-pressed/home': 'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
+	'key-pressed/end': 'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
+	'key-pressed/page-up': 'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
+	'key-pressed/page-down': 'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
+	'key-pressed/shift-page-up': 'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
+	'key-pressed/shift-page-down': 'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
+	'key-pressed/alt': 'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
+	'key-pressed/shift-arrow': 'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
+	'key-pressed/other': 'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
+	'key-pressed/skips-disabled': 'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
+	'key-pressed/blocked': 'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
+	'key-pressed/disabled': 'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
+	'key-pressed/enter': 'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
+	'key-pressed/space': 'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
+	'key-pressed/enter-read-only': 'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
+	'key-pressed/enter-disabled-day':
+		'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
+	'day-pressed': 'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
+	'day-pressed/outside': 'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
+	'day-pressed/disabled-day': 'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
+	'day-pressed/disabled': 'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
+	'day-pressed/read-only': 'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
+	'day-pressed/selected': 'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
+	'day-pressed/required': 'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
+	'day-pressed/multiple': 'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
+	'day-pressed/multiple-remove': 'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
+	'day-pressed/multiple-max': 'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
+	'day-pressed/multiple-min': 'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
+	'day-pressed/range-start': 'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
+	'day-pressed/range-end': 'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
+	'day-pressed/range-before': 'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
+	'day-pressed/range-same': 'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
+	'day-pressed/range-restart': 'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
+	'day-pressed/range-lone-end': 'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
+	'previous-month-pressed': 'years 2026-05-15 in 2026-05-01 at 2015-05-01 | accepted | []',
+	'previous-month-pressed/blocked':
+		'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
+	'previous-month-pressed/disabled':
+		'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
+	'next-month-pressed': 'years 2026-05-15 in 2026-05-01 at 2039-05-01 | accepted | []',
+	'next-month-pressed/cut': 'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
+	'next-month-pressed/blocked': 'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
+	'month-picked': 'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
+	'month-picked/second': 'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
+	'month-picked/rejected': 'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
+	'year-picked': 'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
+	'year-picked/rejected': 'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
+	'view-opened': 'months 2026-05-15 in 2026-05-01 at 2027-05-01 | accepted | []',
+	'view-opened/years': 'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
+	'view-opened/cursor-out-of-range': 'months 2026-05-15 in 2026-05-01 at 2027-05-01 | accepted | []',
+	'view-opened/disabled': 'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
+	'view-closed': 'resting 2026-05-15 in 2026-05-01 | accepted | []',
+	'month-cell-pressed': 'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
+	'month-cell-pressed/cut': 'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
+	'month-cell-pressed/rejected': 'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
+	'month-cell-pressed/second': 'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
+	'year-cell-pressed':
+		'months 2026-05-15 in 2026-05-01 at 2029-05-01 | accepted | [{"type":"focus-cell","view":"months","date":"2029-05-01"}]',
+	'year-cell-pressed/cut':
+		'months 2026-05-15 in 2026-05-01 at 2029-01-01 | accepted | [{"type":"focus-cell","view":"months","date":"2029-01-01"}]',
+	'year-cell-pressed/rejected': 'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
+	'cell-focused': 'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
+	'cell-focused/another-cell': 'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
+	'cell-focused/next-month': 'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
+	'cell-focused/next-year': 'years 2026-05-15 in 2026-05-01 at 2027-05-01 | accepted | []',
+	'cell-key-pressed':
+		'years-moving 2026-05-15 in 2026-05-01 at 2028-05-01 from 2026-05-01 | accepted | [{"type":"prevent-default","cause":"key"},{"type":"focus-cell","view":"years","date":"2028-05-01"}]',
+	'cell-key-pressed/from-another-cell':
+		'years-moving 2026-05-15 in 2026-05-01 at 2029-08-01 from 2028-08-01 | accepted | [{"type":"prevent-default","cause":"key"},{"type":"focus-cell","view":"years","date":"2029-08-01"}]',
+	'cell-key-pressed/from-the-next-month':
+		'years-moving 2026-05-15 in 2026-05-01 at 2028-05-01 from 2026-06-01 | accepted | [{"type":"prevent-default","cause":"key"},{"type":"focus-cell","view":"years","date":"2028-05-01"}]',
+	'cell-key-pressed/from-the-next-year':
+		'years-moving 2026-05-15 in 2026-05-01 at 2028-01-01 from 2027-01-01 | accepted | [{"type":"prevent-default","cause":"key"},{"type":"focus-cell","view":"years","date":"2028-01-01"}]',
+	'cell-key-pressed/rtl':
+		'years 2026-05-15 in 2026-05-01 at 2026-05-01 | accepted | [{"type":"prevent-default","cause":"key"},{"type":"focus-cell","view":"years","date":"2026-05-01"}]',
+	'cell-key-pressed/left':
+		'years 2026-05-15 in 2026-05-01 at 2026-05-01 | accepted | [{"type":"prevent-default","cause":"key"},{"type":"focus-cell","view":"years","date":"2026-05-01"}]',
+	'cell-key-pressed/up':
+		'years-moving 2026-05-15 in 2026-05-01 at 2023-05-01 from 2026-05-01 | accepted | [{"type":"prevent-default","cause":"key"},{"type":"focus-cell","view":"years","date":"2023-05-01"}]',
+	'cell-key-pressed/down':
+		'years-moving 2026-05-15 in 2026-05-01 at 2031-05-01 from 2026-05-01 | accepted | [{"type":"prevent-default","cause":"key"},{"type":"focus-cell","view":"years","date":"2031-05-01"}]',
+	'cell-key-pressed/home':
+		'years-moving 2026-05-15 in 2026-05-01 at 2016-05-01 from 2026-05-01 | accepted | [{"type":"prevent-default","cause":"key"},{"type":"focus-cell","view":"years","date":"2016-05-01"}]',
+	'cell-key-pressed/end':
+		'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | accepted | [{"type":"prevent-default","cause":"key"},{"type":"focus-cell","view":"years","date":"2027-05-01"}]',
+	'cell-key-pressed/page-up':
+		'years-moving 2026-05-15 in 2026-05-01 at 2015-05-01 from 2026-05-01 | accepted | [{"type":"prevent-default","cause":"key"},{"type":"focus-cell","view":"years","date":"2015-05-01"}]',
+	'cell-key-pressed/page-down':
+		'years-moving 2026-05-15 in 2026-05-01 at 2039-05-01 from 2026-05-01 | accepted | [{"type":"prevent-default","cause":"key"},{"type":"focus-cell","view":"years","date":"2039-05-01"}]',
+	'cell-key-pressed/blocked':
+		'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | [{"type":"prevent-default","cause":"key"}]',
+	'cell-key-pressed/alt': 'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
+	'cell-key-pressed/other': 'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
+	'cell-key-pressed/disabled': 'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
+};

@@ -43,7 +43,7 @@ export default class ScrollAreaVerticalTestPage {
 	constructor() {
 		applyTestArgs<ScrollAreaVerticalTestPage>(this, {
 			orientation: oneOf('horizontal', 'vertical', 'auto'),
-			visibility: oneOf('hover', 'native', 'visible'),
+			visibility: oneOf('visible', 'hover', 'native'),
 		});
 	}
 }

@@ -1,0 +1,110 @@
+import { STORY_ROOT, checkA11y, expect, gotoStory, test } from '../support';
+
+const A11Y = { rules: { 'page-has-heading-one': { enabled: false }, 'landmark-one-main': { enabled: false } } };
+const STORIES = ['default', 'multiple', 'range', 'month-and-year-selection', 'disabled-dates', 'right-to-left'];
+
+test.describe('calendar-next', () => {
+	for (const story of STORIES) {
+		test(`has no accessibility violations: ${story}`, async ({ page }) => {
+			await gotoStory(page, `calendar-next--${story}`);
+			await checkA11y(page, STORY_ROOT, A11Y);
+		});
+	}
+
+	test('selects a day with a press and with the keyboard', async ({ page }) => {
+		await gotoStory(page, 'calendar-next--default');
+		const grid = page.getByRole('grid', { name: 'June 2026' });
+		const day = (label: string) => grid.getByRole('button', { name: label, exact: true });
+		await expect(day('Thursday, June 18, 2026')).toHaveAttribute('data-selected', '');
+		await expect(day('Thursday, June 18, 2026')).toHaveAttribute('tabindex', '0');
+		await day('Monday, June 22, 2026').click();
+		await expect(day('Monday, June 22, 2026')).toHaveAttribute('data-selected', '');
+		await expect(day('Thursday, June 18, 2026')).not.toHaveAttribute('data-selected', '');
+		await page.keyboard.press('ArrowRight');
+		await expect(day('Tuesday, June 23, 2026')).toBeFocused();
+		await page.keyboard.press('ArrowDown');
+		await expect(day('Tuesday, June 30, 2026')).toBeFocused();
+		await page.keyboard.press('Enter');
+		await expect(day('Tuesday, June 30, 2026')).toHaveAttribute('data-selected', '');
+		await page.keyboard.press('PageDown');
+		await expect(page.getByRole('grid', { name: 'July 2026' })).toBeVisible();
+		await expect(page.getByRole('button', { name: 'Thursday, July 30, 2026', exact: true })).toBeFocused();
+	});
+
+	test('moves one month with the month buttons', async ({ page }) => {
+		await gotoStory(page, 'calendar-next--default');
+		await page.getByRole('button', { name: 'Go to the next month' }).click();
+		await expect(page.getByRole('grid', { name: 'July 2026' })).toBeVisible();
+		await page.getByRole('button', { name: 'Go to the previous month' }).click();
+		await page.getByRole('button', { name: 'Go to the previous month' }).click();
+		await expect(page.getByRole('grid', { name: 'May 2026' })).toBeVisible();
+	});
+
+	test('adds and removes days in the multiple mode', async ({ page }) => {
+		await gotoStory(page, 'calendar-next--multiple');
+		const day = (label: string) => page.getByRole('button', { name: label, exact: true });
+		await expect(page.locator('button[data-selected]')).toHaveCount(3);
+		await day('Tuesday, June 16, 2026').click();
+		await expect(page.locator('button[data-selected]')).toHaveCount(4);
+		await day('Tuesday, June 9, 2026').click();
+		await expect(day('Tuesday, June 9, 2026')).not.toHaveAttribute('data-selected', '');
+		await expect(page.locator('button[data-selected]')).toHaveCount(3);
+	});
+
+	test('shows two months and builds a new range from two presses', async ({ page }) => {
+		await gotoStory(page, 'calendar-next--range');
+		await expect(page.getByRole('grid')).toHaveCount(2);
+		const june = page.getByRole('grid', { name: 'June 2026' });
+		const day = (label: string) => june.getByRole('button', { name: label, exact: true });
+		await expect(day('Monday, June 22, 2026')).toHaveAttribute('data-range-start', '');
+		await expect(day('Tuesday, June 23, 2026')).toHaveAttribute('data-range-middle', '');
+		await day('Monday, June 8, 2026').click();
+		await expect(day('Monday, June 8, 2026')).toHaveAttribute('data-range-start', '');
+		await expect(june.locator('button[data-range-middle]:not([data-outside])')).toHaveCount(0);
+		await day('Wednesday, June 10, 2026').click();
+		await expect(day('Wednesday, June 10, 2026')).toHaveAttribute('data-range-end', '');
+		await expect(day('Tuesday, June 9, 2026')).toHaveAttribute('data-range-middle', '');
+	});
+
+	test('moves to the month and the year chosen in the selects', async ({ page }) => {
+		await gotoStory(page, 'calendar-next--month-and-year-selection');
+		await page.getByRole('combobox', { name: 'Choose the month' }).selectOption({ label: 'Feb' });
+		await expect(page.getByRole('grid', { name: 'February 2026' })).toBeVisible();
+		await page.getByRole('combobox', { name: 'Choose the year' }).selectOption('2024');
+		await expect(page.getByRole('grid', { name: 'February 2024' })).toBeVisible();
+		await expect(page.getByRole('combobox', { name: 'Choose the year' })).toHaveValue('2024');
+		await expect(page.getByRole('button', { name: 'Thursday, February 15, 2024', exact: true })).toHaveAttribute(
+			'tabindex',
+			'0',
+		);
+	});
+
+	test('skips disabled days with the keyboard and stops at the last allowed month', async ({ page }) => {
+		await gotoStory(page, 'calendar-next--disabled-dates');
+		const day = (label: string) => page.getByRole('button', { name: label, exact: true });
+		await expect(day('Saturday, June 20, 2026')).toBeDisabled();
+		await day('Friday, June 19, 2026').click();
+		await page.keyboard.press('ArrowRight');
+		await expect(day('Monday, June 22, 2026')).toBeFocused();
+		await expect(day('Friday, June 19, 2026')).toHaveAttribute('data-selected', '');
+		const next = page.getByRole('button', { name: 'Go to the next month' });
+		await next.click();
+		await expect(page.getByRole('grid', { name: 'July 2026' })).toBeVisible();
+		await expect(next).toBeDisabled();
+	});
+
+	test('moves to the next day with the left arrow in a right-to-left calendar', async ({ page }) => {
+		await gotoStory(page, 'calendar-next--right-to-left');
+		const selected = page.locator('button[data-selected]');
+		await expect(selected).toHaveCount(1);
+		const before = await selected.getAttribute('data-brn-calendar-day');
+		await selected.focus();
+		await page.keyboard.press('ArrowLeft');
+		const focused = page.locator('button[data-brn-calendar-day]:focus');
+		await expect(focused).toHaveAttribute('data-brn-calendar-day', '2026-5-19');
+		expect(before).toBe('2026-5-18');
+		await page.keyboard.press('ArrowRight');
+		await page.keyboard.press('ArrowRight');
+		await expect(focused).toHaveAttribute('data-brn-calendar-day', '2026-5-17');
+	});
+});

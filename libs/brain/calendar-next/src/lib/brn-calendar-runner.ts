@@ -1,0 +1,82 @@
+import type { OutputEmitterRef } from '@angular/core';
+import type { BrnFormControlRef } from '@spartan-ng/brain/form-control-next';
+import {
+	BRN_CALENDAR_CELL_MARK,
+	BRN_CALENDAR_DAY_MARK,
+	BRN_CALENDAR_MONTH_MARK,
+	BRN_CALENDAR_ROOT_MARK,
+	BRN_CALENDAR_VIEW_MARK,
+} from './brn-calendar-token';
+import type { BrnCalendarCommand } from './model/brn-calendar-model';
+import { brnCalendarSelectionValue, type BrnCalendarValue } from './model/brn-calendar-selection';
+
+const DAYS = `[${BRN_CALENDAR_DAY_MARK}]`;
+const CELLS = `[${BRN_CALENDAR_CELL_MARK}]`;
+
+export interface BrnCalendarRunnerContext<D> {
+	readonly element: HTMLElement;
+	readonly daysMark: string;
+	readonly control: BrnFormControlRef<BrnCalendarValue<D>>;
+	readonly focusedDateChange: OutputEmitterRef<D>;
+	readonly monthChange: OutputEmitterRef<D>;
+	readonly key: (date: D) => string;
+	readonly monthKey: (month: D) => string;
+	readonly afterRender: (callback: () => void) => void;
+}
+
+export function brnRunCalendarCommand<D>(
+	command: BrnCalendarCommand<D, Event>,
+	context: BrnCalendarRunnerContext<D>,
+): void {
+	switch (command.type) {
+		case 'focus-day': {
+			const day = context.key(command.date);
+			const month = context.monthKey(command.month);
+			context.afterRender(() => {
+				Array.from(context.element.querySelectorAll<HTMLElement>(DAYS))
+					.find(
+						(button) =>
+							button.getAttribute(BRN_CALENDAR_DAY_MARK) === day &&
+							button.getAttribute(BRN_CALENDAR_MONTH_MARK) === month &&
+							button.getAttribute(BRN_CALENDAR_ROOT_MARK) === context.daysMark,
+					)
+					?.focus();
+			});
+			return;
+		}
+		case 'focus-cell': {
+			const cell = context.key(command.date);
+			context.afterRender(() => {
+				Array.from(context.element.querySelectorAll<HTMLElement>(CELLS))
+					.find(
+						(button) =>
+							button.getAttribute(BRN_CALENDAR_CELL_MARK) === cell &&
+							button.getAttribute(BRN_CALENDAR_VIEW_MARK) === command.view &&
+							button.getAttribute(BRN_CALENDAR_ROOT_MARK) === context.daysMark,
+					)
+					?.focus();
+			});
+			return;
+		}
+		case 'propose-change': {
+			context.control.propose(
+				brnCalendarSelectionValue(command.selection),
+				command.reason === 'keyboard' ? 'keyboard' : 'none',
+				command.cause,
+			);
+			return;
+		}
+		case 'prevent-default': {
+			command.cause.preventDefault();
+			return;
+		}
+		case 'emit-focused-change': {
+			context.focusedDateChange.emit(command.date);
+			return;
+		}
+		case 'emit-month-change': {
+			context.monthChange.emit(command.month);
+			return;
+		}
+	}
+}

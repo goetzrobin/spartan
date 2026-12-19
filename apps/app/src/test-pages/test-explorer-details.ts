@@ -234,6 +234,89 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 			{ key: 'size', value: "'default'" },
 		],
 	},
+	'calendar-next/default': {
+		description: 'One day can be selected.',
+		notes: {
+			try: 'Press a day, or Tab to the grid and use the arrow keys, Home, End, Page Up and Page Down, then Enter or Space.',
+			expect:
+				'One day is selected at a time; pressing it again clears it. The buttons at the top move one month back and forth.',
+		},
+		args: [],
+	},
+	'calendar-next/disabled-dates': {
+		description: 'Weekends and days outside of the allowed span cannot be selected.',
+		notes: {
+			try: 'Press a Saturday or a Sunday, and move across a weekend with the arrow keys. Go to the next month.',
+			expect: 'Weekends are skipped by the keyboard and cannot be selected. Nothing after 10 July can be reached.',
+		},
+		args: [],
+	},
+	'calendar-next/month-and-year-selection': {
+		description: 'The month and the year are chosen with selects.',
+		notes: {
+			try: 'Choose another month and another year in the selects above the grid.',
+			expect: 'The grid shows the chosen month. The focused day keeps its number where the month has it.',
+		},
+		args: [],
+	},
+	'calendar-next/multiple': {
+		description: 'Any number of days can be selected.',
+		notes: {
+			try: 'Press several days, then press one of them again.',
+			expect: 'Every pressed day is selected; pressing a selected day removes it.',
+		},
+		args: [],
+	},
+	'calendar-next/range': {
+		description: 'A range over two months.',
+		notes: {
+			try: 'Press a day to start a range and a second day to end it. Press a third day.',
+			expect: 'The days between the two ends are marked. A press after a complete range starts a new one.',
+		},
+		args: [],
+	},
+	'calendar-next/right-to-left': {
+		description: 'A calendar in a right-to-left locale.',
+		notes: {
+			try: 'Use the left and right arrow keys in the grid, and the two month buttons.',
+			expect:
+				'The week runs from right to left; the left arrow moves to the next day and the right arrow to the previous one.',
+		},
+		args: [],
+	},
+	'carousel-next/default': {
+		description: 'Five square cards, one at a time, with the previous and next buttons beside them.',
+		notes: {
+			try: 'Click next and previous, drag the cards sideways with the pointer, then focus a button and press ArrowRight and ArrowLeft.',
+			expect:
+				'Each click, drag or arrow key moves one card. Previous is disabled on the first card and next on the last.',
+		},
+		args: [],
+	},
+	'carousel-next/loop': {
+		description: "A looping carousel (Embla's loop option) with the slide count under it.",
+		notes: {
+			try: 'Click previous on the first card, then next on the last.',
+			expect: 'Both buttons stay enabled; the carousel wraps around. The count below reads the current card.',
+		},
+		args: [],
+	},
+	'carousel-next/orientation': {
+		description: 'The same cards stacked on the y axis, the buttons above and below.',
+		notes: {
+			try: 'Click the buttons above and below, and drag the cards up and down.',
+			expect: 'The cards move vertically, one per click or drag. The buttons are disabled at the two ends.',
+		},
+		args: [],
+	},
+	'carousel-next/rtl': {
+		description: 'Right to left: Embla follows the dir attribute around the carousel.',
+		notes: {
+			try: 'Click next and drag the cards.',
+			expect: 'Card 2 comes in from the left, as text flows right to left.',
+		},
+		args: [],
+	},
 	'checkbox-next/controlled': {
 		description: null,
 		notes: {
@@ -361,6 +444,23 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 		args: [],
 	},
 	'collapsible/default': { description: null, notes: null, args: [{ key: 'disabled', value: 'false' }] },
+	'command-next/bound-search': {
+		description: 'The search set from outside: only the items that match "S" show.',
+		notes: {
+			try: 'Look at the list before typing.',
+			expect: 'The input reads S, and only Search Emoji and Settings show.',
+		},
+		args: [{ key: 'search', value: "'S'" }],
+	},
+	'command-next/default': {
+		description: 'The shadcn command menu: a search input over grouped items, one of them disabled.',
+		notes: {
+			try: 'Type "ca", press ArrowDown, then Enter. Press Home and End.',
+			expect:
+				'Typing filters and highlights the first match. ArrowDown skips the disabled Search Emoji. Home and End move the caret, not the highlight.',
+		},
+		args: [{ key: 'search', value: "''" }],
+	},
 	'composite-next/default': {
 		description: 'A toolbar: one tab stop, the arrow keys move between the items.',
 		notes: {
