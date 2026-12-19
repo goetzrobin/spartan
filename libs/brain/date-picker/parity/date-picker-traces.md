@@ -2142,14 +2142,14 @@ Maps onto components: the FocusedDisabledNav example renders DayPicker, which is
 
 ### FocusedDisabledNav › when pressing the disabled navigation button
 
-483. `rdp-483` **keeps focus on the disabled navigation button** (browser; missing feature)
-     Our disabled nav button uses the native disabled property, so it cannot keep focus.
+483. `rdp-483` **keeps focus on the disabled navigation button** (browser; covered)
+     hlm-calendar-navigation-cases.react-day-picker.spec.ts: "keeps focus on the disabled navigation button". A blocked month button has aria-disabled and tabindex -1 and is not natively disabled.
 484. `rdp-484` **marks the disabled navigation button as aria-disabled** (browser; covered)
-     hlm-calendar-navigation-cases.react-day-picker.spec.ts: "marks the disabled navigation button as aria-disabled". Asserted without the Enter presses: ours cannot focus the disabled button (rdp-483).
-485. `rdp-485` **does not disable the navigation button element** (browser; missing feature)
-     Our nav button is natively disabled, upstream keeps it enabled with aria-disabled only.
-486. `rdp-486` **does not focus today's date** (browser; missing feature)
-     Different rule: a nav button press calls setFocusedDate, which moves DOM focus into the grid.
+     hlm-calendar-navigation-cases.react-day-picker.spec.ts: "marks the disabled navigation button as aria-disabled".
+485. `rdp-485` **does not disable the navigation button element** (browser; covered)
+     hlm-calendar-navigation-cases.react-day-picker.spec.ts: "does not disable the navigation button element".
+486. `rdp-486` **does not focus today's date** (browser; covered)
+     hlm-calendar-navigation-cases.react-day-picker.spec.ts: "does not focus today's date". A press on a blocked month button is ignored by the model and moves no focus.
 
 ## examples/Formatters.test.tsx
 
