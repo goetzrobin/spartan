@@ -27,12 +27,8 @@ import {
 	brnComboboxUnchanged,
 } from './brn-combobox-model';
 import { brnComboboxClearCloses, brnComboboxKeyOf, brnComboboxRenderedOf } from './brn-combobox-query';
-import {
-	brnComboboxBackspaced,
-	brnComboboxEscapedClosed,
-	brnComboboxPickRequest,
-	brnComboboxProposed,
-} from './brn-combobox-selection';
+import { brnComboboxBackspaced, brnComboboxEscapedClosed } from './brn-combobox-removal';
+import { brnComboboxPickRequest, brnComboboxProposed } from './brn-combobox-selection';
 
 type Live<Key, Value> = BrnComboboxLive<Key, Value>;
 type Open<Key, Value> = BrnComboboxOpen<Key, Value>;

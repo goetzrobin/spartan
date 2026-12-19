@@ -12,15 +12,16 @@ export const OPEN_ROWS: Record<
 		'item-removed': 'open "Banana" value=Banana [a c d] pointer | - | report none@-1 none',
 		'item-removed/unknown': 'same | - | -',
 		'matching-changed': 'open "Banana" value=Banana [a b*@1/none c d] pointer | - | -',
-		'value-changed': 'open "Banana" value=Cherry [b] pointer | - | input "Cherry" none, report none@-1 none',
+		'value-changed': 'open "Cherry" value=Cherry [a b c d] pointer | - | input "Cherry" none, report none@-1 none',
 		'value-changed/given': 'open "Banana" value=Cherry [b] pointer | - | report none@-1 none',
 		'value-changed/other-mode': 'same | - | -',
-		'value-changed/answer-to-clear': 'open "Banana" value=null [b] pointer | - | input "" none, report none@-1 none',
+		'value-changed/answer-to-clear': 'open "" value=null [a b c d] pointer | - | input "" none, report none@-1 none',
 		'value-changed/answer-to-pick': 'same | - | -',
 		'value-changed/multiple': 'same | - | -',
-		'mode-changed': 'open "Banana" value=[Banana] [b*@0/none] pointer | - | input "" none, report b@0 none, scroll b',
+		'mode-changed':
+			'open "" value=[Banana] [a b*@1/none c d] pointer | - | input "" none, report b@0 none, scroll b, report b@1 none, scroll b',
 		'mode-changed/single':
-			'open "Banana" value=Cherry [b*@0/none] pointer | - | input "Cherry" none, report b@0 none, scroll b',
+			'open "Cherry" value=Cherry [a b*@1/none c d] pointer | - | input "Cherry" none, report b@0 none, scroll b, report b@1 none, scroll b',
 		'value-settled': 'same | - | -',
 		'value-settled/refused': 'same | - | -',
 		'input-value-changed': 'open "ch" value=Banana [c] query-changed pointer | - | report none@-1 none',
@@ -29,15 +30,17 @@ export const OPEN_ROWS: Record<
 		'input-value-changed/cleared': 'open "" value=Banana [a b*@1/none c d] pointer | - | -',
 		'input-value-input-changed': 'open "Ch" value=Banana [c] pointer | - | report none@-1 none',
 		'input-value-input-changed/same': 'same | - | -',
-		'input-edited': 'same | - | input "ch" input-change',
-		'input-edited/autofill': 'same | - | input "ch" input-change',
+		'input-edited':
+			'open "ch" value=Banana [c] query-changed pointer | - | input "ch" input-change, report none@-1 none',
+		'input-edited/autofill': 'open "ch" value=Banana [c] pointer | - | input "ch" input-change, report none@-1 none',
 		'input-edited/empty':
-			'open "Banana" value=Banana [a b*@1/none c d] pending=input-clear pointer | - | input "" input-change, propose null input-clear',
+			'open "" value=Banana [a b c d] pending=input-clear pointer | - | input "" input-change, propose null input-clear, report none@-1 none',
 		'input-edited/empty-no-click-open':
-			'open "Banana" value=Banana [a b*@1/none c d] pending=input-clear pointer | - | input "" input-change, propose null input-clear, close input-clear',
+			'open "" value=Banana [a b c d] pending=input-clear pointer | - | input "" input-change, propose null input-clear, report none@-1 none, close input-clear',
 		'input-edited/composing': 'open "Banana" value=Banana [a b c d] pointer | - | report none@-1 none',
 		'input-edited/read-only': 'same | - | -',
-		'composition-ended': 'same | - | input "ch" input-change',
+		'composition-ended':
+			'open "ch" value=Banana [c] query-changed pointer | - | input "ch" input-change, report none@-1 none',
 		'key-pressed':
 			'open "Banana" value=Banana [a b c*@2/keyboard d] keyboard | handled | report c@2 keyboard, scroll c',
 		'key-pressed/up':
@@ -65,7 +68,7 @@ export const OPEN_ROWS: Record<
 		'item-pressed/disabled-item': 'same | - | -',
 		'item-pressed/read-only': 'same | - | -',
 		'clear-pressed':
-			'open "Banana" value=Banana [a b c d] pending=clear-press pointer | - | report none@-1 pointer, input "" clear-press, propose null clear-press, focus input',
+			'open "" value=Banana [a b*@1/none c d] pending=clear-press pointer | - | report none@-1 pointer, input "" clear-press, propose null clear-press, focus input, report b@1 none, scroll b',
 		'clear-pressed/disabled': 'same | - | -',
 		'chip-remove-pressed': 'same | - | -',
 		'chip-remove-pressed/missing': 'same | - | -',
@@ -84,14 +87,14 @@ export const OPEN_ROWS: Record<
 		'item-removed': 'open "an" value=Banana [] query-changed pointer | - | -',
 		'item-removed/unknown': 'same | - | -',
 		'matching-changed': 'open "an" value=Banana [b] query-changed pointer | - | -',
-		'value-changed': 'open "an" value=Cherry [b] query-changed pointer | - | input "Cherry" none',
+		'value-changed': 'open "Cherry" value=Cherry [a b c d] pointer | - | input "Cherry" none',
 		'value-changed/given': 'open "an" value=Cherry [b] query-changed pointer | - | -',
 		'value-changed/other-mode': 'same | - | -',
-		'value-changed/answer-to-clear': 'open "an" value=null [b] query-changed pointer | - | input "" none',
+		'value-changed/answer-to-clear': 'open "" value=null [a b c d] pointer | - | input "" none',
 		'value-changed/answer-to-pick': 'same | - | -',
 		'value-changed/multiple': 'same | - | -',
-		'mode-changed': 'open "an" value=[Banana] [b] pointer | - | input "" none',
-		'mode-changed/single': 'open "an" value=Cherry [b] pointer | - | input "Cherry" none',
+		'mode-changed': 'open "" value=[Banana] [a b*@1/none c d] pointer | - | input "" none, report b@1 none, scroll b',
+		'mode-changed/single': 'open "Cherry" value=Cherry [a b c d] pointer | - | input "Cherry" none',
 		'value-settled': 'same | - | -',
 		'value-settled/refused': 'same | - | -',
 		'input-value-changed': 'open "ch" value=Banana [c] query-changed pointer | - | -',
@@ -100,15 +103,15 @@ export const OPEN_ROWS: Record<
 		'input-value-changed/cleared': 'open "" value=Banana [a b*@1/none c d] pointer | - | report b@1 none, scroll b',
 		'input-value-input-changed': 'open "Ch" value=Banana [c] pointer | - | -',
 		'input-value-input-changed/same': 'open "Banana" value=Banana [a b c d] pointer | - | -',
-		'input-edited': 'same | - | input "ch" input-change',
-		'input-edited/autofill': 'same | - | input "ch" input-change',
+		'input-edited': 'open "ch" value=Banana [c] query-changed pointer | - | input "ch" input-change',
+		'input-edited/autofill': 'open "ch" value=Banana [c] query-changed pointer | - | input "ch" input-change',
 		'input-edited/empty':
-			'open "an" value=Banana [b] pending=input-clear query-changed pointer | - | input "" input-change, propose null input-clear',
+			'open "" value=Banana [a b c d] pending=input-clear query-changed pointer | - | input "" input-change, propose null input-clear',
 		'input-edited/empty-no-click-open':
-			'open "an" value=Banana [b] pending=input-clear query-changed pointer | - | input "" input-change, propose null input-clear, close input-clear',
+			'open "" value=Banana [a b c d] pending=input-clear query-changed pointer | - | input "" input-change, propose null input-clear, close input-clear',
 		'input-edited/composing': 'open "an" value=Banana [b] query-changed pointer | - | -',
 		'input-edited/read-only': 'same | - | -',
-		'composition-ended': 'same | - | input "ch" input-change',
+		'composition-ended': 'open "ch" value=Banana [c] query-changed pointer | - | input "ch" input-change',
 		'key-pressed':
 			'open "an" value=Banana [b*@0/keyboard] query-changed keyboard | handled | report b@0 keyboard, scroll b',
 		'key-pressed/up':
@@ -136,7 +139,7 @@ export const OPEN_ROWS: Record<
 		'item-pressed/disabled-item': 'same | - | -',
 		'item-pressed/read-only': 'same | - | -',
 		'clear-pressed':
-			'open "an" value=Banana [b] pending=clear-press query-changed pointer | - | input "" clear-press, propose null clear-press, focus input',
+			'open "" value=Banana [a b*@1/none c d] pending=clear-press pointer | - | input "" clear-press, propose null clear-press, focus input, report b@1 none, scroll b',
 		'clear-pressed/disabled': 'same | - | -',
 		'chip-remove-pressed': 'same | - | -',
 		'chip-remove-pressed/missing': 'same | - | -',
@@ -162,7 +165,7 @@ export const OPEN_ROWS: Record<
 		'value-changed/answer-to-pick': 'open "" value=[Banana Cherry Apple] [a b c d] pointer | - | report none@-1 none',
 		'value-changed/multiple': 'open "" value=[Apple Banana Cherry] [a b c d] pointer | - | report none@-1 none',
 		'mode-changed': 'open "" value=[Banana] [a b*@1/none c d] pointer | - | -',
-		'mode-changed/single': 'open "" value=Cherry [a b*@1/none c d] pointer | - | input "Cherry" none',
+		'mode-changed/single': 'open "Cherry" value=Cherry [a b*@1/none c d] pointer | - | input "Cherry" none',
 		'value-settled': 'same | - | -',
 		'value-settled/refused': 'same | - | -',
 		'input-value-changed': 'open "ch" value=[Banana Cherry] [c] query-changed pointer | - | report none@-1 none',
@@ -172,13 +175,18 @@ export const OPEN_ROWS: Record<
 		'input-value-input-changed': 'open "Ch" value=[Banana Cherry] [c] pointer | - | report none@-1 none',
 		'input-value-input-changed/same':
 			'open "Banana" value=[Banana Cherry] [b*@0/none] pointer | - | report b@0 none, scroll b',
-		'input-edited': 'same | - | input "ch" input-change',
-		'input-edited/autofill': 'same | - | input "ch" input-change',
-		'input-edited/empty': 'same | - | input "" input-change',
-		'input-edited/empty-no-click-open': 'same | - | input "" input-change, close input-clear',
+		'input-edited':
+			'open "ch" value=[Banana Cherry] [c] query-changed pointer | - | input "ch" input-change, report none@-1 none',
+		'input-edited/autofill':
+			'open "ch" value=[Banana Cherry] [c] pointer | - | input "ch" input-change, report none@-1 none',
+		'input-edited/empty':
+			'open "" value=[Banana Cherry] [a b c d] pointer | - | input "" input-change, report none@-1 none',
+		'input-edited/empty-no-click-open':
+			'open "" value=[Banana Cherry] [a b c d] pointer | - | input "" input-change, report none@-1 none, close input-clear',
 		'input-edited/composing': 'open "" value=[Banana Cherry] [a b c d] pointer | - | report none@-1 none',
 		'input-edited/read-only': 'same | - | -',
-		'composition-ended': 'same | - | input "ch" input-change',
+		'composition-ended':
+			'open "ch" value=[Banana Cherry] [c] query-changed pointer | - | input "ch" input-change, report none@-1 none',
 		'key-pressed':
 			'open "" value=[Banana Cherry] [a b c*@2/keyboard d] keyboard | handled | report c@2 keyboard, scroll c',
 		'key-pressed/up':
@@ -207,7 +215,7 @@ export const OPEN_ROWS: Record<
 		'item-pressed/disabled-item': 'same | - | -',
 		'item-pressed/read-only': 'same | - | -',
 		'clear-pressed':
-			'open "" value=[Banana Cherry] [a b c d] pending=clear-press pointer | - | report none@-1 pointer, input "" clear-press, propose [] clear-press, focus input',
+			'open "" value=[Banana Cherry] [a b*@1/none c d] pending=clear-press pointer | - | report none@-1 pointer, input "" clear-press, propose [] clear-press, focus input, report b@1 none, scroll b',
 		'clear-pressed/disabled': 'same | - | -',
 		'chip-remove-pressed':
 			'open "" value=[Banana Cherry] [a b c d] pending=chip-remove-press pointer | - | report none@-1 pointer, propose [Cherry] chip-remove-press, focus input',
@@ -234,8 +242,8 @@ export const OPEN_ROWS: Record<
 		'value-changed/answer-to-pick': 'open "a" value=[Banana Cherry Apple] [a b d] query-changed pointer | - | -',
 		'value-changed/multiple':
 			'open "a" value=[Apple Banana Cherry] [a b d] pending=item-press query-changed pointer | - | -',
-		'mode-changed': 'open "a" value=[Banana] [a b d] pointer | - | input "" none',
-		'mode-changed/single': 'open "a" value=Cherry [a b d] pointer | - | input "Cherry" none',
+		'mode-changed': 'open "" value=[Banana] [a b*@1/none c d] pointer | - | input "" none, report b@1 none, scroll b',
+		'mode-changed/single': 'open "Cherry" value=Cherry [a b c d] pointer | - | input "Cherry" none',
 		'value-settled': 'open "a" value=[Banana Cherry Apple] [a b d] query-changed pointer | - | -',
 		'value-settled/refused': 'open "a" value=[Banana Cherry] [a b d] query-changed pointer | - | -',
 		'input-value-changed': 'open "ch" value=[Banana Cherry] [c] pending=item-press query-changed pointer | - | -',
@@ -245,13 +253,18 @@ export const OPEN_ROWS: Record<
 			'open "" value=[Banana Cherry] [a b*@1/none c d] pending=item-press pointer | - | report b@1 none, scroll b',
 		'input-value-input-changed': 'open "Ch" value=[Banana Cherry] [c] pending=item-press pointer | - | -',
 		'input-value-input-changed/same': 'open "Banana" value=[Banana Cherry] [b] pending=item-press pointer | - | -',
-		'input-edited': 'same | - | input "ch" input-change',
-		'input-edited/autofill': 'same | - | input "ch" input-change',
-		'input-edited/empty': 'same | - | input "" input-change',
-		'input-edited/empty-no-click-open': 'same | - | input "" input-change, close input-clear',
+		'input-edited':
+			'open "ch" value=[Banana Cherry] [c] pending=item-press query-changed pointer | - | input "ch" input-change',
+		'input-edited/autofill':
+			'open "ch" value=[Banana Cherry] [c] pending=item-press query-changed pointer | - | input "ch" input-change',
+		'input-edited/empty':
+			'open "" value=[Banana Cherry] [a b c d] pending=item-press query-changed pointer | - | input "" input-change',
+		'input-edited/empty-no-click-open':
+			'open "" value=[Banana Cherry] [a b c d] pending=item-press query-changed pointer | - | input "" input-change, close input-clear',
 		'input-edited/composing': 'open "a" value=[Banana Cherry] [a b d] pending=item-press query-changed pointer | - | -',
 		'input-edited/read-only': 'same | - | -',
-		'composition-ended': 'same | - | input "ch" input-change',
+		'composition-ended':
+			'open "ch" value=[Banana Cherry] [c] pending=item-press query-changed pointer | - | input "ch" input-change',
 		'key-pressed':
 			'open "a" value=[Banana Cherry] [a*@0/keyboard b d] pending=item-press query-changed keyboard | handled | report a@0 keyboard, scroll a',
 		'key-pressed/up':
@@ -280,7 +293,7 @@ export const OPEN_ROWS: Record<
 		'item-pressed/disabled-item': 'same | - | -',
 		'item-pressed/read-only': 'same | - | -',
 		'clear-pressed':
-			'open "a" value=[Banana Cherry] [a b d] pending=clear-press query-changed pointer | - | input "" clear-press, propose [] clear-press, focus input',
+			'open "" value=[Banana Cherry] [a b*@1/none c d] pending=clear-press pointer | - | input "" clear-press, propose [] clear-press, focus input, report b@1 none, scroll b',
 		'clear-pressed/disabled': 'same | - | -',
 		'chip-remove-pressed':
 			'open "a" value=[Banana Cherry] [a b d] pending=chip-remove-press query-changed pointer | - | propose [Cherry] chip-remove-press, focus input',

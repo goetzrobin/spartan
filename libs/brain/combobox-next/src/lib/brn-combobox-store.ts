@@ -59,11 +59,8 @@ export class BrnComboboxStore implements BrnFormControlGovernor<unknown> {
 				this.send({ type: 'value-settled', taken });
 			});
 		},
-		proposeInput: (value, reason, typed, cause) => {
+		proposeInput: (value, reason, cause) => {
 			this._options.inputValueProposed({ value, reason, event: cause });
-			if (untracked(this._options.inputValue) === undefined) {
-				this.send({ type: 'input-value-changed', value, reason, typed });
-			}
 		},
 		highlighted: (key, index, reason) => {
 			this._options.itemHighlighted(key?.value(), index, reason);

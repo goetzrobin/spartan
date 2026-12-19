@@ -22,7 +22,7 @@ export type BrnComboboxProgramCommand = BrnComboboxCommand<Item, unknown, Event>
 
 export interface BrnComboboxRunTarget {
 	propose(value: BrnSelectedValue<unknown>, reason: BrnComboboxValueReason, cause: Event | null): void;
-	proposeInput(value: string, reason: BrnComboboxChangeReason, typed: boolean, cause: Event | null): void;
+	proposeInput(value: string, reason: BrnComboboxChangeReason, cause: Event | null): void;
 	highlighted(key: Item | null, index: number, reason: BrnHighlightReason): void;
 	input(): HTMLInputElement | null;
 	send(event: BrnComboboxProgramEvent): void;
@@ -35,7 +35,7 @@ export function brnRunComboboxCommand(command: BrnComboboxProgramCommand, target
 			return;
 		}
 		case 'propose-input-value': {
-			target.proposeInput(command.value, command.reason, command.typed, command.cause);
+			target.proposeInput(command.value, command.reason, command.cause);
 			return;
 		}
 		case 'report-highlight': {

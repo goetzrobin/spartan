@@ -22,8 +22,8 @@ import {
 } from './brn-combobox-model';
 import { brnComboboxPopupClosed, brnComboboxPopupHidden, brnComboboxPopupOpened } from './brn-combobox-popup';
 import { brnComboboxLabelOf, brnComboboxRenderedOf } from './brn-combobox-query';
+import { brnComboboxChipRemovePressed } from './brn-combobox-removal';
 import {
-	brnComboboxChipRemovePressed,
 	brnComboboxClearPressed,
 	brnComboboxItemPressed,
 	brnComboboxModeChanged,
@@ -241,6 +241,24 @@ function openingAnswered<Key, Value, Cause>(
 	return { ...state, opening: 'none' };
 }
 
+function inputApplied<Key, Value, Cause>(
+	step: Step<Key, Value, Cause>,
+	context: BrnComboboxContext<Key, Value>,
+): Step<Key, Value, Cause> {
+	if (context.inputValueGiven) return step;
+	return step.commands.reduce<Step<Key, Value, Cause>>((current, command) => {
+		if (command.type !== 'propose-input-value' || current.state.kind === 'destroyed') return current;
+		const applied = brnComboboxInputValueChanged<Key, Value, Cause>(
+			current.state,
+			command.value,
+			command.reason,
+			command.typed,
+			context,
+		);
+		return { ...current, state: applied.state, commands: [...current.commands, ...applied.commands] };
+	}, step);
+}
+
 export function nextBrnComboboxState<Key, Value, Cause>(
 	state: BrnComboboxState<Key, Value>,
 	event: BrnComboboxEvent<Key, Value, Cause>,
@@ -253,7 +271,7 @@ export function nextBrnComboboxState<Key, Value, Cause>(
 		case 'closed':
 		case 'open':
 		case 'closing': {
-			return live(openingAnswered(state, event), event, context);
+			return inputApplied(live(openingAnswered(state, event), event, context), context);
 		}
 	}
 }
