@@ -288,3 +288,35 @@ test.describe('drawer-next snap points', () => {
 		await expect(active).toHaveText('240px');
 	});
 });
+
+test.describe('drawer-next virtual keyboard', () => {
+	test.beforeEach(async ({ page }) => {
+		await gotoStory(page, 'drawer-next--virtual-keyboard');
+	});
+
+	test('publishes the software keyboard inset on the viewport while a field is focused', async ({ page }) => {
+		await checkA11y(page, undefined, a11yRules);
+		await page.locator('#open-keyboard-drawer').click();
+		const drawer = popupOf(page, 'keyboard-drawer');
+		const viewport = page.locator('#keyboard-drawer');
+		const inset = () => viewport.evaluate((element) => element.style.getPropertyValue('--drawer-keyboard-inset'));
+		await atRest(drawer);
+
+		await page.locator('#postal-code').focus();
+		await expect.poll(inset).toBe('0px');
+
+		await page.evaluate(() => {
+			const keyboardHeight = 300;
+			Object.defineProperty(VisualViewport.prototype, 'height', {
+				configurable: true,
+				get: () => window.innerHeight - keyboardHeight,
+			});
+			window.visualViewport?.dispatchEvent(new Event('resize'));
+		});
+		await expect.poll(inset).toBe('300px');
+		await checkA11y(page, undefined, a11yRules);
+
+		await page.locator('#keyboard-close').focus();
+		await expect.poll(inset).toBe('0px');
+	});
+});

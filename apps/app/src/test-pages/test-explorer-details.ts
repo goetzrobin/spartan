@@ -557,6 +557,15 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 		},
 		args: [],
 	},
+	'drawer-next/virtual-keyboard': {
+		description: 'A form drawer that keeps the focused field above the software keyboard on phones.',
+		notes: {
+			try: 'On a phone, press Open delivery details and tap Postal code, then Instructions, then Delivery note. Scroll the form while the keyboard is open.',
+			expect:
+				'Each tapped field opens the keyboard on the first tap and settles in the middle of the visible part of the form, above the keyboard. The note field at the bottom stays above the keyboard. Scrolling by hand is not pulled back.',
+		},
+		args: [],
+	},
 	'dropdown-menu-next/checkbox-and-radio': {
 		description: 'Checkbox items keep the menu open and toggle. Radio items pick one value of their group.',
 		notes: {
