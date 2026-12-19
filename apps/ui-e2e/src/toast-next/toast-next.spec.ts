@@ -17,6 +17,12 @@ async function show(page: Page, times = 1): Promise<void> {
 }
 
 test.describe('toast-next', () => {
+	test.beforeAll(async ({ browser }) => {
+		const page = await browser.newPage();
+		await gotoStory(page, 'toast-next--default');
+		await page.close();
+	});
+
 	test.describe('Default, on a clock the test moves', () => {
 		test.beforeEach(async ({ page }) => {
 			await page.clock.install();
