@@ -23388,7 +23388,14 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
         "inputs": [],
         "models": [],
         "outputs": [],
-        "selector": "[brnToastDescription],brn-toast-description",
+        "selector": "[brnToastDescription]",
+      },
+      "BrnToastDescriptionElement": {
+        "exportAs": "brnToastDescription",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "brn-toast-description",
       },
       "BrnToastFocusGuard": {
         "exportAs": "brnToastFocusGuard",
@@ -23456,7 +23463,14 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
         "inputs": [],
         "models": [],
         "outputs": [],
-        "selector": "[brnToastTitle],brn-toast-title",
+        "selector": "[brnToastTitle]",
+      },
+      "BrnToastTitleElement": {
+        "exportAs": "brnToastTitle",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "brn-toast-title",
       },
       "BrnToastViewport": {
         "exportAs": "brnToastViewport",
