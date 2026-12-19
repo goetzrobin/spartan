@@ -2,7 +2,7 @@
 
 Sources, each test listed once:
 
-- Base UI `packages/react/src/drawer`, commit c89b313. Ids `drw-<n>`. The drawer tests call no shared suite; `describeConformance` is one line per file, under Not applicable.
+- Base UI `packages/react/src/drawer`, commit 37df60d (v1.10.0), with the shared suite its tests call (`packages/react/test`). Ids `drw-<n>`. Since v1.10.0 DrawerPopup.test.tsx calls `dialogPopupKeyTests`, listed under DrawerPopup.test.tsx; `describeConformance` is one line per file, under Not applicable.
 - ng-primitives, commit 9c4c57d, has no drawer and nothing drawer-like. Its only swipe is the toast's swipe to dismiss, which is a toast trace. No ids.
 - shadcn's drawer is built on vaul. Vaul is not checked out, so its tests are not listed here.
 - 1.x tests of the drawer, commit 1018df53. Ids `old-drw-<n>`, in the last part.
@@ -125,6 +125,17 @@ The provider tracks every open drawer so that `Drawer.Indent` and `Drawer.Indent
 3. `drw-56` **leaves focus on the trigger when initial focus is disabled** (browser; same as dialog dlg-170)
 4. `drw-57` **stops composite navigation keys from escaping the popup** (browser; missing feature)
    An arrow key pressed in a field inside the popup does not reach a listener outside it; other keys do.
+   Removed upstream in v1.10.0 (64e6cdf, #6426). Its successor is dialogPopupKeyTests "lets document listeners receive navigation keys when $name", which asserts the opposite: the arrow keys now reach document listeners. That is `drw-287`.
+
+### composite key propagation (dialogPopupKeyTests), added in v1.10.0
+
+Added upstream in v1.10.0 (64e6cdf, #6426): `packages/react/test/dialogPopupKeyTests.tsx`, called from DrawerPopup.test.tsx and DialogPopup.test.tsx.
+
+1. `drw-287` **lets document listeners receive navigation keys when $name** (browser; gap)
+   Two variants: standalone, and under a Menu.Root with no open menu.
+2. `drw-288` **keeps focus in a popup portaled $name the toolbar** (browser; gap)
+   Two variants: portaled outside and inside a Toolbar.Root.
+3. `drw-289` **keeps the parent submenu open when ArrowLeft is pressed in the popup** (browser; gap)
 
 ### prop: id
 
@@ -195,6 +206,15 @@ The swipe area is an element at the edge of the page that opens the drawer when 
 29. `drw-102` **opens on a quick flick that lands its whole travel in a single touch move** (browser)
 30. `drw-103` **does not open on an in-place press-release without movement** (browser)
 31. `drw-104` **does not open a horizontal drawer on a stationary pointer move** (browser)
+
+### added in v1.10.0
+
+1. `drw-290` **opens on a single $name touch move flick inside a cross-axis scroll container** (browser; gap)
+   Two variants: cancelable and non-cancelable. Added upstream in v1.10.0 (7f8b45f, #6461).
+2. `drw-291` **keeps the velocity of a single touch move flick inside $name** (browser; gap)
+   Two variants: a cross-axis scroll container and a scroll container at its edge. Added upstream in v1.10.0 (6dbf158, #6548).
+3. `drw-292` **$name on a flick in a scroll container with dir="$dir"** (browser; missing feature)
+   Eleven variants: right-to-left, fractional and reversed-row scroll edges. Added upstream in v1.10.0 (b6f173d, #6559). Our scroll edge test reads `scrollLeft` from the left with no tolerance.
 
 ## DrawerViewport.test.tsx
 
@@ -308,6 +328,15 @@ The viewport takes the pointer and touch input of a swipe to dismiss: where a sw
 11. `drw-190` **prevents page scrolling for a non-overflowing touch scroll container** (browser)
 12. `drw-191` **keeps a claimed scroll-edge swipe moving through non-cancelable events** (browser)
 13. `drw-192` **does not claim a stationary touch in overflowing content** (browser)
+
+### added in v1.10.0
+
+1. `drw-293` **does not start a $pointerType swipe when dragging from a portaled descendant onto the drawer** (browser; missing feature)
+   Two variants: mouse and pen. Added upstream in v1.10.0 (c696101, #6450).
+2. `drw-294` **does not ignore a touch swipe on the drawer after a pen pointerdown in a portaled descendant** (browser; missing feature)
+   Added upstream in v1.10.0 (c696101, #6450).
+3. `drw-295` **dismisses from a top-edge scroll container on a fast flick after a held press** (browser; gap)
+   Added upstream in v1.10.0 (6dbf158, #6548).
 
 ## DrawerVirtualKeyboardProvider.test.tsx
 
