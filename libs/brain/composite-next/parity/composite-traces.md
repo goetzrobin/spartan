@@ -7,7 +7,7 @@ is no 1.x composite: 1.x used `FocusKeyManager` and `Directionality` from `@angu
 
 It is scored against:
 
-- Base UI `packages/react/src/internals/composite`, and the tests of `tabs`, `radio-group`, `toggle-group` and `toolbar` that exercise the navigation and not the component, commit c89b313. Ids `cmp-<n>`.
+- Base UI `packages/react/src/internals/composite`, and the tests of `tabs`, `radio-group`, `toggle-group` and `toolbar` that exercise the navigation and not the component, commit 37df60d (v1.10.0). Ids `cmp-<n>`.
 - ng-primitives `packages/ng-primitives/roving-focus`, commit 9c4c57d. Ids `ngp-rf-<n>`.
 - Our own Angular traces. Ids `ng-cmp-<n>`.
 
@@ -96,10 +96,14 @@ Every upstream test is one trace, in file order, under its file and describe blo
     `[highlightedIndex]` with `(highlightedIndexChange)`. The input points the highlight; the root also moves on its own and reports it, as an Angular two-way binding does.
 13. `cmp-13` **uncontrolled mode** (browser)
 14. `cmp-14` **uses an active item explicit index as the initial highlighted index** (browser)
-15. `cmp-15` **keeps native input behavior when the native target differs from the synthetic target** (browser)
-16. `cmp-16` **sets default prevention to $prevented for $key with $orientation orientation** (browser)
-17. `cmp-17` **updates the order of items** (browser)
-18. `cmp-18` **updates the order of items when their containers are reordered** (browser)
+15. `cmp-148` **ignores focus and arrow keys from children portaled outside the root** (browser; gap)
+    New upstream in v1.10.0 (#6070). An input rendered by the root but portaled to `document.body` keeps its caret on ArrowRight and the tab stop does not move. No test of the rewrite places a portaled element under the root.
+16. `cmp-15` **keeps native input behavior when the native target differs from the synthetic target** (browser)
+17. `cmp-16` **sets default prevention to $prevented for $key with $orientation orientation** (browser)
+18. `cmp-17` **updates the order of items** (browser)
+19. `cmp-18` **updates the order of items when their containers are reordered** (browser)
+20. `cmp-149` **scrolls the active item into view on mount when the root is not positioned** (browser; gap)
+    New upstream in v1.10.0 (#6526). The scroll root is not positioned and the items sit in a positioned wrapper, so the item's `offsetParent` is the wrapper, not the root. Ours: "scrolls to the active item when the list first renders" uses a positioned root, so it does not prove this.
 
 ### list › Home and End keys
 
