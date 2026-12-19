@@ -27,7 +27,7 @@ const exit: BrnPopoverEvent = { type: 'exit-finished' };
 
 function announcementOf(command: BrnPopoverCommand): string[] {
 	if (command.type === 'announce-opened') return [`opened ${command.by}`];
-	if (command.type === 'announce-closed') return ['closed'];
+	if (command.type === 'announce-closed') return [`closed ${command.reason}`];
 	if (command.type === 'announce-hidden') return ['hidden'];
 	return [];
 }
@@ -60,7 +60,12 @@ describe('popover announcements', () => {
 	});
 
 	it('announces how it opened, that it closed, and that it is hidden, after the step commands', () => {
-		expect(announced([enter(), openTimer, escape, exit])).toEqual([[], ['opened hover'], ['closed'], ['hidden']]);
+		expect(announced([enter(), openTimer, escape, exit])).toEqual([
+			[],
+			['opened hover'],
+			['closed escape-key'],
+			['hidden'],
+		]);
 		const step = nextBrnPopoverState(initialBrnPopoverState(false, announcing), press, announcing);
 		expect(step.commands.slice(-2)).toEqual([
 			{ type: 'announce-opened', by: 'press' },
@@ -86,15 +91,24 @@ describe('popover announcements', () => {
 		expect(announced([enter(), openTimer, { type: 'destroyed' }])).toEqual([
 			[],
 			['opened hover'],
-			['closed', 'hidden'],
+			['closed none', 'hidden'],
 		]);
+	});
+
+	it('announces the reason of each close', () => {
+		const closedBy = (event: BrnPopoverEvent) => announced([press, event])[1];
+		expect(closedBy({ type: 'outside-press', pressed: { kind: 'none' } })).toEqual(['closed outside-press']);
+		expect(closedBy({ type: 'focus-out' })).toEqual(['closed focus-out']);
+		expect(closedBy({ type: 'item-press' })).toEqual(['closed item-press']);
+		expect(closedBy({ type: 'program-close' })).toEqual(['closed imperative-action']);
+		expect(closedBy(press)).toEqual(['closed trigger-press']);
 	});
 
 	it('announces a reopen while closing as opened, without hidden', () => {
 		expect(announced([enter(), openTimer, escape, press])).toEqual([
 			[],
 			['opened hover'],
-			['closed'],
+			['closed escape-key'],
 			['opened press'],
 		]);
 	});
