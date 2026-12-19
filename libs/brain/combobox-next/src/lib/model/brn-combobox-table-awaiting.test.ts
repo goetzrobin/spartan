@@ -67,6 +67,8 @@ export const AWAITING_ROWS: Record<'open/awaiting-items', Record<ColumnName, str
 		'chip-remove-pressed': 'same | - | -',
 		'chip-remove-pressed/missing': 'same | - | -',
 		'chip-remove-pressed/read-only': 'same | - | -',
+		'chip-remove-pressed/disabled': 'same | - | -',
+		'chip-remove-pressed/keyboard': 'same | - | -',
 		'popup-opened': 'same | - | -',
 		'popup-opened/keyboard': 'same | - | -',
 		'popup-closed': 'closing "Banana" value=Banana [] close-query="" | - | -',

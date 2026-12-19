@@ -68,6 +68,8 @@ export const CLOSED_ROWS: Record<'closed' | 'closed/proposing', Record<ColumnNam
 		'chip-remove-pressed': 'same | - | -',
 		'chip-remove-pressed/missing': 'same | - | -',
 		'chip-remove-pressed/read-only': 'same | - | -',
+		'chip-remove-pressed/disabled': 'same | - | -',
+		'chip-remove-pressed/keyboard': 'same | - | -',
 		'popup-opened': 'open "Banana" value=Banana [a b*@1/none c d] pointer | - | report b@1 none, scroll b',
 		'popup-opened/keyboard': 'open "Banana" value=Banana [a b*@1/none c d] keyboard | - | report b@1 none, scroll b',
 		'popup-closed': 'same | - | -',
@@ -145,6 +147,8 @@ export const CLOSED_ROWS: Record<'closed' | 'closed/proposing', Record<ColumnNam
 		'chip-remove-pressed': 'same | - | -',
 		'chip-remove-pressed/missing': 'same | - | -',
 		'chip-remove-pressed/read-only': 'same | - | -',
+		'chip-remove-pressed/disabled': 'same | - | -',
+		'chip-remove-pressed/keyboard': 'same | - | -',
 		'popup-opened':
 			'open "" value=Banana [a b*@1/none c d] pending=clear-press pointer | - | report b@1 none, scroll b',
 		'popup-opened/keyboard':

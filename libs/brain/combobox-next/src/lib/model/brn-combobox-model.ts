@@ -161,6 +161,7 @@ export type BrnComboboxEvent<Key, Value, Cause> =
 			readonly type: 'chip-remove-pressed';
 			readonly index: number;
 			readonly modality: BrnFilterModality;
+			readonly disabled: boolean;
 			readonly cause: Cause;
 	  }
 	| { readonly type: 'popup-opened'; readonly modality: BrnFilterModality }

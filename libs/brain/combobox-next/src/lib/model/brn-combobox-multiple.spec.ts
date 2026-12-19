@@ -24,20 +24,38 @@ describe('combobox multiple selection', () => {
 
 	it('clears the highlight with the pointer reason when a chip of the highlighted item is removed', () => {
 		const state = after(opened(multiple('Banana', 'Cherry')), [hoverC]);
-		const result = step(state, { type: 'chip-remove-pressed', index: 1, modality: 'pointer', cause: 'click' });
+		const result = step(state, {
+			type: 'chip-remove-pressed',
+			index: 1,
+			modality: 'pointer',
+			disabled: false,
+			cause: 'click',
+		});
 		expect(brnComboboxHighlighted(result.state)).toBeNull();
 		expect(result.commands.map(describeCommand)).toContain('report none@-1 pointer');
 	});
 
 	it('clears the highlight with the keyboard reason when a chip is removed from the keyboard', () => {
 		const state = after(opened(multiple('Banana', 'Cherry')), [hoverC]);
-		const result = step(state, { type: 'chip-remove-pressed', index: 1, modality: 'keyboard', cause: 'key' });
+		const result = step(state, {
+			type: 'chip-remove-pressed',
+			index: 1,
+			modality: 'keyboard',
+			disabled: false,
+			cause: 'key',
+		});
 		expect(result.commands.map(describeCommand)).toContain('report none@-1 keyboard');
 	});
 
 	it('keeps a different highlighted item when another chip is removed', () => {
 		const state = after(opened(multiple('Banana', 'Cherry')), [hoverC]);
-		const result = step(state, { type: 'chip-remove-pressed', index: 0, modality: 'pointer', cause: 'click' });
+		const result = step(state, {
+			type: 'chip-remove-pressed',
+			index: 0,
+			modality: 'pointer',
+			disabled: false,
+			cause: 'click',
+		});
 		expect(brnComboboxHighlighted(result.state)).toBe('c');
 	});
 

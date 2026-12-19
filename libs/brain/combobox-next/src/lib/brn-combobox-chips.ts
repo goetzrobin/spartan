@@ -1,12 +1,12 @@
 import { Directive, ElementRef, booleanAttribute, computed, inject, input } from '@angular/core';
+import type { BrnFilterModality } from '@spartan-ng/brain/filter-next';
 import { BrnComboboxStore } from './brn-combobox-store';
 
 @Directive({
 	selector: '[brnComboboxChips]',
 	exportAs: 'brnComboboxChips',
 	host: {
-		role: 'toolbar',
-		'[attr.data-disabled]': '_store.control.disabled() ? "" : null',
+		'[attr.role]': '_store.selectedValues().length > 0 ? "toolbar" : null',
 	},
 })
 export class BrnComboboxChips {
@@ -22,8 +22,10 @@ export class BrnComboboxChips {
 	selector: '[brnComboboxChip]',
 	exportAs: 'brnComboboxChip',
 	host: {
+		tabindex: '-1',
+		'[attr.aria-disabled]': '_store.control.disabled() ? "true" : null',
+		'[attr.aria-readonly]': '_store.control.readonly() ? "true" : null',
 		'[attr.data-disabled]': '_store.control.disabled() ? "" : null',
-		'[attr.data-readonly]': '_store.control.readonly() ? "" : null',
 	},
 })
 export class BrnComboboxChip {
@@ -42,10 +44,11 @@ export class BrnComboboxChip {
 	host: {
 		type: 'button',
 		tabindex: '-1',
-		'[attr.disabled]': '_disabled() ? "" : null',
+		'[attr.aria-disabled]': '_disabled() || _store.control.readonly() ? "true" : null',
 		'[attr.data-disabled]': '_disabled() ? "" : null',
 		'(mousedown)': 'onMouseDown($event)',
 		'(click)': 'onClick($event)',
+		'(keydown)': 'onKeyDown($event)',
 	},
 })
 export class BrnComboboxChipRemove {
@@ -60,10 +63,19 @@ export class BrnComboboxChipRemove {
 	}
 
 	protected onClick(event: MouseEvent): void {
+		this._pressed(event, event.detail === 0 ? 'keyboard' : 'pointer');
+	}
+
+	protected onKeyDown(event: KeyboardEvent): void {
+		if (event.key === 'Enter' || event.key === ' ') this._pressed(event, 'keyboard');
+	}
+
+	private _pressed(event: Event, modality: BrnFilterModality): void {
 		const result = this._store.send({
 			type: 'chip-remove-pressed',
 			index: this._chip.index(),
-			modality: event.detail === 0 ? 'keyboard' : 'pointer',
+			modality,
+			disabled: this.disabled(),
 			cause: event,
 		});
 		if (result.preventDefault) event.preventDefault();

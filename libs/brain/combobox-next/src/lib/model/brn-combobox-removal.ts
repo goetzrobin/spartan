@@ -74,7 +74,7 @@ export function brnComboboxChipRemovePressed<Key, Value, Cause>(
 		highlight,
 		[{ type: 'focus-input' }],
 	);
-	return { ...proposed, result: BRN_COMBOBOX_STOPPED };
+	return { ...proposed, result: modality === 'keyboard' ? BRN_COMBOBOX_CONSUMED : BRN_COMBOBOX_STOPPED };
 }
 
 export function brnComboboxBackspaced<Key, Value, Cause>(

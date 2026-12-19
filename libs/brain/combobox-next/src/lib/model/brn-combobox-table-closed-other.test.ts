@@ -65,6 +65,8 @@ export const CLOSED_OTHER_ROWS: Record<'closed/arrow-opening' | 'closed/multiple
 		'chip-remove-pressed': 'closed "" value=null [a b c d] | - | -',
 		'chip-remove-pressed/missing': 'closed "" value=null [a b c d] | - | -',
 		'chip-remove-pressed/read-only': 'closed "" value=null [a b c d] | - | -',
+		'chip-remove-pressed/disabled': 'closed "" value=null [a b c d] | - | -',
+		'chip-remove-pressed/keyboard': 'closed "" value=null [a b c d] | - | -',
 		'popup-opened': 'open "" value=null [a*@0/keyboard b c d] pointer | - | report a@0 keyboard, scroll a',
 		'popup-opened/keyboard': 'open "" value=null [a*@0/keyboard b c d] keyboard | - | report a@0 keyboard, scroll a',
 		'popup-closed': 'closed "" value=null [a b c d] | - | -',
@@ -139,6 +141,9 @@ export const CLOSED_OTHER_ROWS: Record<'closed/arrow-opening' | 'closed/multiple
 			'closed "" value=[Banana Cherry] [a b c d] pending=chip-remove-press | stopped | propose [Cherry] chip-remove-press, focus input',
 		'chip-remove-pressed/missing': 'same | - | -',
 		'chip-remove-pressed/read-only': 'same | - | -',
+		'chip-remove-pressed/disabled': 'same | - | -',
+		'chip-remove-pressed/keyboard':
+			'closed "" value=[Banana Cherry] [a b c d] pending=chip-remove-press | consumed | propose [Cherry] chip-remove-press, focus input',
 		'popup-opened': 'open "" value=[Banana Cherry] [a b*@1/none c d] pointer | - | report b@1 none, scroll b',
 		'popup-opened/keyboard': 'open "" value=[Banana Cherry] [a b*@1/none c d] keyboard | - | report b@1 none, scroll b',
 		'popup-closed': 'same | - | -',
