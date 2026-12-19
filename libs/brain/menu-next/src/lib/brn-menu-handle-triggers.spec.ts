@@ -1,5 +1,8 @@
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { userEvent } from 'vitest/browser';
+import { BrnMenuImports } from '../index';
+import { createBrnMenuHandle } from './brn-menu-handle';
 import {
 	BrnMenuHandleHost,
 	type BrnMenuTriggerMode,
@@ -7,6 +10,22 @@ import {
 	expectActiveTrigger,
 } from './brn-menu-handle-fixture.test';
 import { find, get, settle, until } from './brn-menu-testing.test';
+
+@Component({
+	imports: [BrnMenuImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div brnMenu [disabled]="outerDisabled()">
+			<button brnMenuTrigger data-testid="outer">Outer</button>
+			<button brnMenuTrigger [handle]="handle" data-testid="detached">Detached</button>
+		</div>
+		<div brnMenu [handle]="handle" [disabled]="!outerDisabled()"></div>
+	`,
+})
+class NestedDetachedHost {
+	public readonly handle = createBrnMenuHandle();
+	public readonly outerDisabled = signal(true);
+}
 
 async function create(
 	mode: BrnMenuTriggerMode,
@@ -138,6 +157,22 @@ describe.each<BrnMenuTriggerMode>(['contained', 'detached'])('BrnMenu with sever
 		fixture.componentInstance.open.set(false);
 		await until(fixture, () => expect(find('popup')).toBeNull());
 		expectActiveTrigger(null);
+		fixture.destroy();
+	});
+});
+
+describe('BrnMenu detached trigger, prop: disabled', () => {
+	it('reads its own root, not an enclosing BrnMenu [menu-794]', async () => {
+		const fixture = TestBed.createComponent(NestedDetachedHost);
+		await settle(fixture);
+		expect(get('outer').hasAttribute('disabled')).toBe(true);
+		expect(get('detached').hasAttribute('disabled')).toBe(false);
+
+		fixture.componentInstance.outerDisabled.set(false);
+		await settle(fixture);
+
+		expect(get('outer').hasAttribute('disabled')).toBe(false);
+		expect(get('detached').hasAttribute('disabled')).toBe(true);
 		fixture.destroy();
 	});
 });
