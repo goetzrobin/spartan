@@ -108,6 +108,20 @@ describe('command: own behaviour', () => {
 		expect(fixture.componentInstance.selections).toEqual([]);
 	});
 
+	it('keeps the highlight when the pointer moves over an item while the command is disabled [cmd-13]', async () => {
+		const fixture = await render();
+		fixture.componentInstance.disabled.set(true);
+		await settle(fixture);
+		await userEvent.hover(one('[data-value="Billing"]'), { force: true });
+		await settle(fixture);
+		expect(selected()?.getAttribute('data-value')).toBe('Calendar');
+		fixture.componentInstance.disabled.set(false);
+		await settle(fixture);
+		await userEvent.hover(one('[data-value="Calculator"]'));
+		await settle(fixture);
+		expect(selected()?.getAttribute('data-value')).toBe('Calculator');
+	});
+
 	it('binds the search with a reactive form or ngModel and filters the items [cmd-14, old-cmd-6, old-cmd-7]', async () => {
 		const fixture = TestBed.createComponent(FormHost);
 		await settle(fixture);

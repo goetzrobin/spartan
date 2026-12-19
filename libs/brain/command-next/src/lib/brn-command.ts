@@ -191,9 +191,7 @@ export class BrnCommand implements BrnCommandRef, ControlValueAccessor, OnChange
 		}
 		const search = this.search();
 		if (changes['search'] && search !== undefined) this._program.send({ type: 'search-input-changed', value: search });
-		const value = this.value();
-		const key = value === undefined ? null : this._keyOfText(value);
-		if (changes['value'] && !changes['value'].firstChange && key !== null) this._target.list.highlight(key, 'none');
+		if (changes['value']) this._program.send({ type: 'value-input-changed', value: this.value() ?? null });
 	}
 
 	public ngOnInit(): void {
@@ -220,12 +218,12 @@ export class BrnCommand implements BrnCommandRef, ControlValueAccessor, OnChange
 
 	public itemRegistered(entry: BrnCommandItemEntry): void {
 		this._target.list.itemRegistered({ ...entry, opensSubmenu: false });
-		this._followValue(entry);
+		this._program.send({ type: 'item-registered', entry: { key: entry.key, text: entry.text } });
 	}
 
 	public itemChanged(entry: BrnCommandItemEntry): void {
 		this._target.list.itemChanged({ ...entry, opensSubmenu: false });
-		this._followValue(entry);
+		this._program.send({ type: 'item-changed', entry: { key: entry.key, text: entry.text } });
 	}
 
 	public itemRemoved(key: string): void {
@@ -249,7 +247,7 @@ export class BrnCommand implements BrnCommandRef, ControlValueAccessor, OnChange
 	}
 
 	public itemHovered(key: string, pointerType: BrnPointerType): void {
-		if (!untracked(this.disabled)) this._target.list.itemHovered(key, pointerType, true);
+		this._program.send({ type: 'item-hovered', key, pointerType });
 	}
 
 	public inputEdited(value: string, composing: boolean): void {
@@ -287,12 +285,5 @@ export class BrnCommand implements BrnCommandRef, ControlValueAccessor, OnChange
 
 	private _keyOfText(text: string): string | null {
 		return brnCommandEntryKey(untracked(this._listState), text);
-	}
-
-	private _followValue(entry: BrnCommandItemEntry): void {
-		const value = untracked(this.value);
-		if (value !== undefined && entry.text === value && untracked(this.highlightedValue) !== value) {
-			this._target.list.highlight(entry.key, 'none');
-		}
 	}
 }

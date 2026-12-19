@@ -1,4 +1,4 @@
-import type { BrnHighlightReason, BrnModifierKey, BrnSequenceMove } from '@spartan-ng/brain/core';
+import type { BrnHighlightReason, BrnModifierKey, BrnPointerType, BrnSequenceMove } from '@spartan-ng/brain/core';
 import type { BrnFilterValueChangeReason } from '@spartan-ng/brain/filter-next';
 
 export type BrnCommandKey = string;
@@ -19,9 +19,15 @@ export interface BrnCommandKeyPress {
 	readonly composing: boolean;
 }
 
+export interface BrnCommandEntry {
+	readonly key: BrnCommandKey;
+	readonly text: string | null;
+}
+
 export interface BrnCommandContext {
 	readonly vimBindings: boolean;
 	readonly stops: readonly BrnCommandStop[];
+	readonly entries: readonly BrnCommandEntry[];
 	readonly highlighted: BrnCommandKey | null;
 }
 
@@ -36,7 +42,12 @@ export interface BrnCommandForms {
 }
 
 export type BrnCommandState =
-	| { readonly kind: 'live'; readonly disabled: BrnCommandDisabled; readonly forms: BrnCommandForms }
+	| {
+			readonly kind: 'live';
+			readonly disabled: BrnCommandDisabled;
+			readonly forms: BrnCommandForms;
+			readonly boundValue: string | null;
+	  }
 	| { readonly kind: 'destroyed' };
 
 export type BrnCommandLive = Extract<BrnCommandState, { readonly kind: 'live' }>;
@@ -44,6 +55,10 @@ export type BrnCommandLive = Extract<BrnCommandState, { readonly kind: 'live' }>
 export type BrnCommandEvent =
 	| { readonly type: 'key-pressed'; readonly press: BrnCommandKeyPress }
 	| { readonly type: 'item-pressed'; readonly key: BrnCommandKey }
+	| { readonly type: 'item-hovered'; readonly key: BrnCommandKey; readonly pointerType: BrnPointerType }
+	| { readonly type: 'item-registered'; readonly entry: BrnCommandEntry }
+	| { readonly type: 'item-changed'; readonly entry: BrnCommandEntry }
+	| { readonly type: 'value-input-changed'; readonly value: string | null }
 	| { readonly type: 'search-proposed'; readonly value: string; readonly reason: BrnCommandSearchReason }
 	| { readonly type: 'search-input-changed'; readonly value: string }
 	| { readonly type: 'form-value-written'; readonly value: string }
@@ -59,6 +74,7 @@ export type BrnCommandOutsideEvent = never;
 export type BrnCommandCommand =
 	| { readonly type: 'move-highlight'; readonly move: BrnSequenceMove }
 	| { readonly type: 'highlight-item'; readonly key: BrnCommandKey; readonly reason: BrnHighlightReason }
+	| { readonly type: 'hover-item'; readonly key: BrnCommandKey; readonly pointerType: BrnPointerType }
 	| { readonly type: 'select-item'; readonly key: BrnCommandKey; readonly reason: BrnCommandSelectReason }
 	| { readonly type: 'accept-search'; readonly value: string; readonly reason: BrnCommandSearchReason }
 	| { readonly type: 'apply-search'; readonly value: string }
@@ -78,7 +94,7 @@ export interface BrnCommandStep {
 export const BRN_COMMAND_NO_FORMS: BrnCommandForms = { change: null, touch: null };
 
 export function brnInitialCommandState(): BrnCommandState {
-	return { kind: 'live', disabled: { input: false, form: false }, forms: BRN_COMMAND_NO_FORMS };
+	return { kind: 'live', disabled: { input: false, form: false }, forms: BRN_COMMAND_NO_FORMS, boundValue: null };
 }
 
 export function brnCommandDisabled(state: BrnCommandState): boolean {

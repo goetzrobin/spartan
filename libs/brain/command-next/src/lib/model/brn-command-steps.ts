@@ -1,8 +1,10 @@
+import type { BrnPointerType } from '@spartan-ng/brain/core';
 import { brnCommandGroupTarget, brnCommandKeyAction } from './brn-command-keys';
 import {
 	brnCommandDisabled,
 	type BrnCommandCommand,
 	type BrnCommandContext,
+	type BrnCommandEntry,
 	type BrnCommandEvent,
 	type BrnCommandKeyPress,
 	type BrnCommandLive,
@@ -64,6 +66,30 @@ function itemPressed(state: BrnCommandLive, key: string, context: BrnCommandCont
 	]);
 }
 
+function itemHovered(state: BrnCommandLive, key: string, pointerType: BrnPointerType): BrnCommandStep {
+	return brnCommandDisabled(state) ? unchanged(state) : stepped(state, [{ type: 'hover-item', key, pointerType }]);
+}
+
+function followBoundValue(
+	state: BrnCommandLive,
+	entry: BrnCommandEntry | undefined,
+	context: BrnCommandContext,
+): BrnCommandStep {
+	if (state.boundValue === null || entry?.text !== state.boundValue || entry.key === context.highlighted) {
+		return unchanged(state);
+	}
+	return stepped(state, [{ type: 'highlight-item', key: entry.key, reason: 'none' }]);
+}
+
+function boundValueChanged(state: BrnCommandLive, value: string | null, context: BrnCommandContext): BrnCommandStep {
+	const next: BrnCommandLive = { ...state, boundValue: value };
+	return followBoundValue(
+		next,
+		context.entries.find((entry) => entry.text === value),
+		context,
+	);
+}
+
 function live(state: BrnCommandLive, event: BrnCommandEvent, context: BrnCommandContext): BrnCommandStep {
 	switch (event.type) {
 		case 'key-pressed': {
@@ -71,6 +97,16 @@ function live(state: BrnCommandLive, event: BrnCommandEvent, context: BrnCommand
 		}
 		case 'item-pressed': {
 			return itemPressed(state, event.key, context);
+		}
+		case 'item-hovered': {
+			return itemHovered(state, event.key, event.pointerType);
+		}
+		case 'item-registered':
+		case 'item-changed': {
+			return followBoundValue(state, event.entry, context);
+		}
+		case 'value-input-changed': {
+			return boundValueChanged(state, event.value, context);
 		}
 		case 'search-proposed': {
 			const accept: BrnCommandCommand = { type: 'accept-search', value: event.value, reason: event.reason };

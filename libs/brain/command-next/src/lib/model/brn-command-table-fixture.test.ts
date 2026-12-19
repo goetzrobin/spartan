@@ -12,6 +12,13 @@ const noop = () => undefined;
 export const CONTEXT: BrnCommandContext = {
 	vimBindings: true,
 	highlighted: 'a',
+	entries: [
+		{ key: 'first', text: 'First' },
+		{ key: 'a', text: 'A' },
+		{ key: 'b', text: 'Bee' },
+		{ key: 'gone', text: 'Gone' },
+		{ key: 'apple', text: 'Apple' },
+	],
 	stops: [
 		{ key: 'first', group: null, disabled: false },
 		{ key: 'a', group: 'letters', disabled: false },
@@ -29,8 +36,24 @@ const live = brnInitialCommandState();
 
 export const starts = {
 	live,
-	'live/disabled': { kind: 'live', disabled: { input: true, form: false }, forms: { change: null, touch: null } },
-	'live/forms': { kind: 'live', disabled: { input: false, form: false }, forms: { change: noop, touch: noop } },
+	'live/disabled': {
+		kind: 'live',
+		disabled: { input: true, form: false },
+		forms: { change: null, touch: null },
+		boundValue: null,
+	},
+	'live/forms': {
+		kind: 'live',
+		disabled: { input: false, form: false },
+		forms: { change: noop, touch: noop },
+		boundValue: null,
+	},
+	'live/bound': {
+		kind: 'live',
+		disabled: { input: false, form: false },
+		forms: { change: null, touch: null },
+		boundValue: 'Bee',
+	},
 	destroyed: { kind: 'destroyed' },
 } satisfies Record<string, BrnCommandState>;
 
@@ -44,6 +67,13 @@ export const columns = {
 	'key-pressed/composing': press('Enter', [], true),
 	'item-pressed': { type: 'item-pressed', key: 'b' },
 	'item-pressed/disabled': { type: 'item-pressed', key: 'gone' },
+	'item-hovered': { type: 'item-hovered', key: 'b', pointerType: 'mouse' },
+	'item-registered': { type: 'item-registered', entry: { key: 'b', text: 'Bee' } },
+	'item-registered/other': { type: 'item-registered', entry: { key: 'apple', text: 'Apple' } },
+	'item-changed': { type: 'item-changed', entry: { key: 'b', text: 'Bee' } },
+	'value-input-changed': { type: 'value-input-changed', value: 'Bee' },
+	'value-input-changed/highlighted': { type: 'value-input-changed', value: 'A' },
+	'value-input-changed/unset': { type: 'value-input-changed', value: null },
 	'search-proposed': { type: 'search-proposed', value: 'ap', reason: 'input-change' },
 	'search-input-changed': { type: 'search-input-changed', value: 'ap' },
 	'form-value-written': { type: 'form-value-written', value: 'ap' },
@@ -63,7 +93,7 @@ function describeState(state: BrnCommandState): string {
 		case 'live': {
 			const disabled = `disabled ${state.disabled.input ? 'input' : '-'},${state.disabled.form ? 'form' : '-'}`;
 			const forms = `forms ${state.forms.change === null ? '-' : 'change'},${state.forms.touch === null ? '-' : 'touch'}`;
-			return `live | ${disabled} | ${forms}`;
+			return `live | ${disabled} | ${forms} | bound ${state.boundValue ?? '-'}`;
 		}
 		case 'destroyed': {
 			return 'destroyed';

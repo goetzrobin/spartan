@@ -37,6 +37,7 @@ export function brnCommandContextOf(state: BrnFilterState<string>, vimBindings: 
 	return {
 		vimBindings,
 		highlighted: brnFilterHighlighted(state),
+		entries: state.kind === 'destroyed' ? [] : state.entries.map((entry) => ({ key: entry.key, text: entry.text })),
 		stops: brnFilterVisibleEntries(state, null).map((entry) => ({
 			key: entry.key,
 			group: entry.group,

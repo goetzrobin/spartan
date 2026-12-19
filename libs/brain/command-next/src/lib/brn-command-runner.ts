@@ -46,6 +46,10 @@ export function brnRunCommandCommand(command: BrnCommandCommand, target: BrnComm
 			target.list.highlight(command.key, command.reason);
 			return;
 		}
+		case 'hover-item': {
+			target.list.itemHovered(command.key, command.pointerType, true);
+			return;
+		}
 		case 'select-item': {
 			const value = target.textOf(command.key);
 			if (value !== null) target.item(command.key)?.reportSelected(value, command.reason);
