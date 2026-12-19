@@ -467,6 +467,15 @@
 			"by": "agent",
 			"note": "Renamed, with the opposite value. A checkbox or radio item still leaves the menu open by default.",
 			"step": "Delete keepOpen when it is true. Replace [keepOpen]=\"false\" with closeOnClick."
+		},
+		{
+			"id": "submenu-shift-tab",
+			"kind": "behaviour",
+			"lib": "helm",
+			"from": "Shift+Tab inside a submenu closes the whole menu and puts focus on the root trigger",
+			"to": "Shift+Tab inside a submenu closes only that submenu and puts focus on its submenu trigger; the parent menu stays open",
+			"by": "notice",
+			"note": "As in Base UI. Tab without Shift still closes every level."
 		}
 	]
 }

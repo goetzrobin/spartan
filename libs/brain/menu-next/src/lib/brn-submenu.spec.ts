@@ -487,14 +487,31 @@ describe('BrnSubmenu', () => {
 			expect(focused()).toBe('after');
 		});
 
-		it('closes every level on Shift+Tab from a submenu and focuses the root trigger [menu-35]', async () => {
+		it('closes only the submenu on Shift+Tab from it and focuses the submenu trigger [menu-35]', async () => {
 			await openRoot();
 			await press('{ArrowDown}{ArrowRight}');
 			await press('{Shift>}{Tab}{/Shift}');
 			await settle(fixture, 30);
 			expect(find('share-menu')).toBeNull();
-			expect(find('menu')).toBeNull();
-			expect(focused()).toBe('trigger');
+			expect(focused()).toBe('share');
+			expect(find('menu')).not.toBeNull();
+		});
+
+		it('keeps a submenu open on direct trigger focus but closes it when focus returns backward [menu-527]', async () => {
+			await openRoot();
+			await press('{ArrowDown}{ArrowRight}');
+			expect(focused()).toBe('mail');
+
+			get('share').focus();
+			await settle(fixture, 30);
+			expect(find('share-menu')).not.toBeNull();
+
+			get('mail').focus();
+			await press('{Shift>}{Tab}{/Shift}');
+			await settle(fixture, 30);
+			expect(focused()).toBe('share');
+			expect(find('share-menu')).toBeNull();
+			expect(find('menu')).not.toBeNull();
 		});
 	});
 });

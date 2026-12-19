@@ -97,12 +97,20 @@ describe('a popover that bubbles events to its parent', () => {
 	it('only bubbles a Tab from its popup when bubbles.popupTab is set, and stays open', () => {
 		const context = { ...plain, bubbles: { ...BRN_NO_BUBBLES, popupTab: true } };
 		const open = after(context, press);
-		const tabbed = step(context, open, { type: 'popup-tab', backward: true });
+		const tabbed = step(context, open, { type: 'popup-tab', backward: false });
 		expect(tabbed).toEqual({
 			state: open,
-			commands: [{ type: 'bubble', event: { type: 'popup-tab', backward: true } }],
+			commands: [{ type: 'bubble', event: { type: 'popup-tab', backward: false } }],
 			request: null,
 		});
+	});
+
+	it('does not bubble a backward Tab from its popup: it closes and focuses its own trigger', () => {
+		const context = { ...plain, bubbles: { ...BRN_NO_BUBBLES, popupTab: true } };
+		const closed = step(context, after(context, press), { type: 'popup-tab', backward: true });
+		expect(of(closed.commands, 'bubble')).toEqual([]);
+		expect(closed.request).toEqual({ open: false, reason: 'focus-out', trigger: T1 });
+		expect(of(closed.commands, 'focus')).toMatchObject([{ target: 'trigger', trigger: T1 }]);
 	});
 });
 

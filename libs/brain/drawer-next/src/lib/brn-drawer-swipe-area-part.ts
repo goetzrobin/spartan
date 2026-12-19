@@ -26,6 +26,7 @@ import {
 	brnDrawerPointerSource,
 	brnDrawerReleaseClick,
 	brnDrawerTouchSample,
+	brnDrawerTouchScroller,
 	brnDrawerTouchSource,
 } from './brn-drawer-dom';
 import { injectBrnDrawerRoot } from './brn-drawer-token';
@@ -163,7 +164,12 @@ export class BrnDrawerSwipeArea implements OnChanges, OnInit, OnDestroy {
 		} else if (!brnPrimaryButtonHeld(event.buttons)) {
 			this._drawer.sendSwipeArea({ type: 'area-moved-other-button', source });
 		} else {
-			this._drawer.sendSwipeArea({ type: 'area-moved', source, pointer: brnDrawerPointerSample(event) });
+			this._drawer.sendSwipeArea({
+				type: 'area-moved',
+				source,
+				pointer: brnDrawerPointerSample(event),
+				atScrollEdge: true,
+			});
 		}
 	}
 
@@ -194,16 +200,19 @@ export class BrnDrawerSwipeArea implements OnChanges, OnInit, OnDestroy {
 			input: 'touch',
 			direction: this._direction(),
 			pointer: brnDrawerTouchSample(touch, event),
+			scroller: brnDrawerTouchScroller(event.target, this._direction()).kind === 'overflowing',
 		});
 	}
 
 	protected _touchMove(event: TouchEvent): void {
 		const touch = event.touches.item(0);
 		if (touch === null || event.touches.length > 1) return;
+		const scroller = brnDrawerTouchScroller(event.target, this._direction());
 		this._drawer.sendSwipeArea({
 			type: 'area-moved',
 			source: brnDrawerTouchSource(touch),
 			pointer: brnDrawerTouchSample(touch, event),
+			atScrollEdge: scroller.kind !== 'overflowing' || scroller.atSwipeEdge,
 		});
 	}
 
@@ -234,6 +243,7 @@ export class BrnDrawerSwipeArea implements OnChanges, OnInit, OnDestroy {
 			input,
 			direction: this._direction(),
 			pointer: brnDrawerPointerSample(event),
+			scroller: false,
 		});
 	}
 }
