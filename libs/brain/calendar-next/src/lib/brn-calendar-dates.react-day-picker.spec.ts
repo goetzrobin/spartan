@@ -1,9 +1,10 @@
 import type { BrnModifierKey } from '@spartan-ng/brain/core';
 import { BrnNativeDateAdapter } from '@spartan-ng/brain/date-time';
 import { BRN_CALENDAR_INITIAL, type BrnCalendarContext } from './model/brn-calendar-model';
+import { brnCalendarPlace } from './model/brn-calendar-place';
 import { brnCalendarDaySelection, brnCalendarSelectionOf } from './model/brn-calendar-selection';
 import { nextBrnCalendarState } from './model/brn-calendar-steps';
-import { brnCalendarMonths, brnCalendarPlace, brnCalendarWeekdays, brnCalendarWeeks } from './model/brn-calendar-views';
+import { brnCalendarMonths, brnCalendarWeekdays, brnCalendarWeeks } from './model/brn-calendar-views';
 
 const adapter = new BrnNativeDateAdapter();
 
@@ -12,6 +13,7 @@ function context(overrides: Partial<BrnCalendarContext<Date>> = {}): BrnCalendar
 		dates: adapter,
 		today: new Date(2023, 0, 1),
 		defaultFocused: null,
+		month: null,
 		min: null,
 		max: null,
 		isDateDisabled: () => false,

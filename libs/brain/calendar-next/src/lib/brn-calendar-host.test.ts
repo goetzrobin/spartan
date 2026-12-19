@@ -32,6 +32,7 @@ const NARROW = new Intl.DateTimeFormat('en-US', { weekday: 'narrow' });
 			[dateDisabled]="dateDisabled()"
 			[today]="today()"
 			[defaultFocusedDate]="defaultFocusedDate()"
+			[month]="month()"
 			[weekStartsOn]="weekStartsOn()"
 			[numberOfMonths]="numberOfMonths()"
 			[preserveTime]="preserveTime()"
@@ -42,7 +43,7 @@ const NARROW = new Intl.DateTimeFormat('en-US', { weekday: 'narrow' });
 			(valueChange)="changed($event)"
 			(valueChangeDetails)="details.push($event)"
 			(focusedDateChange)="focusChanges.push($event)"
-			(monthChange)="monthChanges.push($event)"
+			(monthChange)="monthChanged($event)"
 		>
 			<button brnCalendarPreviousMonth aria-label="previous month">prev</button>
 			@for (month of calendar.months(); track month.getTime()) {
@@ -89,6 +90,7 @@ export class BrnTestCalendar {
 	public readonly dateDisabled = signal<((date: Date) => boolean) | undefined>(undefined);
 	public readonly today = signal<Date | undefined>(undefined);
 	public readonly defaultFocusedDate = signal<Date | undefined>(new Date(2025, 7, 15));
+	public readonly month = signal<Date | undefined>(undefined);
 	public readonly weekStartsOn = signal<number | undefined>(undefined);
 	public readonly numberOfMonths = signal<number | undefined>(undefined);
 	public readonly preserveTime = signal<boolean | undefined>(undefined);
@@ -113,6 +115,11 @@ export class BrnTestCalendar {
 
 	protected weekdayLetter(date: Date): string {
 		return NARROW.format(date);
+	}
+
+	protected monthChanged(month: Date): void {
+		this.monthChanges.push(month);
+		if (this.month() !== undefined && this.roundTrip()) this.month.set(month);
 	}
 
 	protected changed(value: Value): void {

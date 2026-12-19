@@ -19,15 +19,10 @@ import {
 	brnCalendarPickingView,
 	brnCalendarSameCell,
 } from './brn-calendar-picking';
+import { type BrnCalendarPlace, brnCalendarPlace, brnCalendarWindow } from './brn-calendar-place';
 import { BRN_CALENDAR_YEARS_PER_PAGE, brnCalendarViewCells, brnCalendarYearPage } from './brn-calendar-view-cells';
 import { brnCalendarViewKeyTarget } from './brn-calendar-view-keys';
-import {
-	type BrnCalendarPlace,
-	brnCalendarPlace,
-	brnCalendarStepTarget,
-	brnCalendarWindow,
-	brnCalendarYearOutOfRange,
-} from './brn-calendar-views';
+import { brnCalendarStepTarget, brnCalendarYearOutOfRange } from './brn-calendar-views';
 
 export function brnCalendarIgnored<D, Cause>(state: BrnCalendarState<D>): BrnCalendarStep<D, Cause> {
 	return { state, commands: [], result: 'ignored' };
@@ -234,6 +229,7 @@ export function brnCalendarPickingStep<D, Cause>(
 	switch (event.type) {
 		case 'day-focused':
 		case 'days-blurred':
+		case 'month-input':
 		case 'key-pressed':
 		case 'day-pressed':
 		case 'month-picked':

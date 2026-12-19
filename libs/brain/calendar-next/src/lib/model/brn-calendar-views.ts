@@ -3,13 +3,11 @@ import {
 	brnCalendarBeforeMin,
 	brnCalendarNearestEnabledInMonth,
 	type BrnCalendarSearchStep,
-	brnCalendarSettle,
 	brnCalendarUnavailable,
 } from './brn-calendar-availability';
 import {
 	BRN_CALENDAR_DAYS_PER_WEEK,
 	BRN_CALENDAR_MONTHS_PER_YEAR,
-	brnCalendarCompareMonths,
 	brnCalendarMonthEnd,
 	brnCalendarMonthStart,
 	brnCalendarSameDay,
@@ -20,16 +18,8 @@ import {
 	brnCalendarWeekStart,
 } from './brn-calendar-dates';
 import type { BrnCalendarContext, BrnCalendarState } from './brn-calendar-model';
-import {
-	type BrnCalendarDaySelection,
-	brnCalendarDaySelection,
-	brnCalendarSelectionAnchor,
-} from './brn-calendar-selection';
-
-export interface BrnCalendarPlace<D> {
-	readonly focused: D;
-	readonly month: D;
-}
+import type { BrnCalendarPlace } from './brn-calendar-place';
+import { type BrnCalendarDaySelection, brnCalendarDaySelection } from './brn-calendar-selection';
 
 export interface BrnCalendarDayMarks extends BrnCalendarDaySelection {
 	readonly outside: boolean;
@@ -41,36 +31,6 @@ export interface BrnCalendarDayMarks extends BrnCalendarDaySelection {
 }
 
 const WEEKS_LIMIT = 8;
-
-export function brnCalendarWindow<D>(context: BrnCalendarContext<D>, month: D, focused: D): D {
-	const { dates } = context;
-	const span = Math.max(context.numberOfMonths, 1) - 1;
-	if (brnCalendarCompareMonths(dates, focused, month) < 0) return brnCalendarMonthStart(dates, focused);
-	if (brnCalendarCompareMonths(dates, focused, brnCalendarShiftMonthStart(dates, month, span)) > 0) {
-		return brnCalendarShiftMonthStart(dates, focused, -span);
-	}
-	return brnCalendarMonthStart(dates, month);
-}
-
-export function brnCalendarPlace<D>(state: BrnCalendarState<D>, context: BrnCalendarContext<D>): BrnCalendarPlace<D> {
-	switch (state.kind) {
-		case 'pristine': {
-			const start = brnCalendarSelectionAnchor(context.selection) ?? context.defaultFocused ?? context.today;
-			const focused = brnCalendarSettle(context, start);
-			return { focused, month: brnCalendarMonthStart(context.dates, focused) };
-		}
-		case 'resting':
-		case 'active':
-		case 'moving':
-		case 'months':
-		case 'years':
-		case 'months-moving':
-		case 'years-moving': {
-			const focused = brnCalendarSettle(context, state.focused);
-			return { focused, month: brnCalendarWindow(context, state.month, focused) };
-		}
-	}
-}
 
 export function brnCalendarMonths<D>(context: BrnCalendarContext<D>, month: D): readonly D[] {
 	return Array.from({ length: Math.max(context.numberOfMonths, 1) }, (_, index) =>
@@ -184,13 +144,6 @@ export function brnCalendarYearOutOfRange<D>(context: BrnCalendarContext<D>, dat
 	const { dates, min, max } = context;
 	const year = dates.getYear(date);
 	return context.disabled || (min !== null && year < dates.getYear(min)) || (max !== null && year > dates.getYear(max));
-}
-
-export function brnCalendarNearestMonth<D>(context: BrnCalendarContext<D>, month: D): D {
-	const { dates, min, max } = context;
-	if (min !== null && brnCalendarCompareMonths(dates, month, min) < 0) return brnCalendarMonthStart(dates, min);
-	if (max !== null && brnCalendarCompareMonths(dates, month, max) > 0) return brnCalendarMonthStart(dates, max);
-	return brnCalendarMonthStart(dates, month);
 }
 
 export function brnCalendarMonthPosition<D>(

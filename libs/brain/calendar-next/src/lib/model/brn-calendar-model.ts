@@ -32,6 +32,7 @@ export type BrnCalendarChangeReason = 'day-press' | 'keyboard';
 export type BrnCalendarEvent<D, Cause> =
 	| { readonly type: 'day-focused'; readonly date: D }
 	| { readonly type: 'days-blurred' }
+	| { readonly type: 'month-input' }
 	| {
 			readonly type: 'key-pressed';
 			readonly key: string;
@@ -80,6 +81,7 @@ export type BrnCalendarCommand<D, Cause> =
 export interface BrnCalendarContext<D> extends BrnCalendarLimits<D> {
 	readonly today: D;
 	readonly defaultFocused: D | null;
+	readonly month: D | null;
 	readonly weekStartsOn: number;
 	readonly numberOfMonths: number;
 	readonly disabled: boolean;

@@ -7,7 +7,9 @@ import {
 	inject,
 	Injector,
 	input,
+	type OnChanges,
 	output,
+	type SimpleChanges,
 	untracked,
 } from '@angular/core';
 import {
@@ -38,6 +40,7 @@ import {
 	type BrnCalendarEvent,
 	type BrnCalendarState,
 } from './model/brn-calendar-model';
+import { brnCalendarPlace } from './model/brn-calendar-place';
 import {
 	type BrnCalendarMode,
 	brnCalendarSelectionOf,
@@ -49,12 +52,7 @@ import {
 import { nextBrnCalendarState } from './model/brn-calendar-steps';
 import { brnCalendarViewCells, brnCalendarViewOf, brnCalendarViewYears } from './model/brn-calendar-view-cells';
 import { brnCalendarNavigationBlocked } from './model/brn-calendar-view-steps';
-import {
-	type BrnCalendarDayMarks,
-	brnCalendarDayMarks,
-	brnCalendarMonths,
-	brnCalendarPlace,
-} from './model/brn-calendar-views';
+import { type BrnCalendarDayMarks, brnCalendarDayMarks, brnCalendarMonths } from './model/brn-calendar-views';
 
 export type BrnCalendarDateDisabled<D> = (date: D) => boolean;
 
@@ -94,7 +92,7 @@ export function brnCalendarControlOptions<D>(dates: BrnCalendarDates<D>): BrnFor
 		'[attr.data-readonly]': 'readOnly() ? "" : null',
 	},
 })
-export class BrnCalendarRoot<D> implements BrnCalendarRef<D> {
+export class BrnCalendarRoot<D> implements BrnCalendarRef<D>, OnChanges {
 	private readonly _control = inject<BrnFormControl<BrnCalendarValue<D>>>(BrnFormControl, { self: true });
 	private readonly _adapter = injectDateAdapter<D>();
 	private readonly _providedDirection = inject(BRN_TEXT_DIRECTION, { optional: true });
@@ -117,6 +115,7 @@ export class BrnCalendarRoot<D> implements BrnCalendarRef<D> {
 	);
 	public readonly today = input<D | undefined, BrnUnset<D>>(undefined, { transform: brnOptional });
 	public readonly defaultFocusedDate = input<D | undefined, BrnUnset<D>>(undefined, { transform: brnOptional });
+	public readonly month = input<D | undefined, BrnUnset<D>>(undefined, { transform: brnOptional });
 	public readonly weekStartsOnInput = input<number | undefined, unknown>(undefined, {
 		alias: 'weekStartsOn',
 		transform: brnCalendarOptionalNumber,
@@ -182,6 +181,7 @@ export class BrnCalendarRoot<D> implements BrnCalendarRef<D> {
 		dates: this._adapter,
 		today: this.today() ?? this._now,
 		defaultFocused: this.defaultFocusedDate() ?? null,
+		month: this.month() ?? null,
 		min: this.min() ?? null,
 		max: this.max() ?? null,
 		isDateDisabled: this.dateDisabled() ?? NEVER_DISABLED,
@@ -214,6 +214,10 @@ export class BrnCalendarRoot<D> implements BrnCalendarRef<D> {
 	public readonly view = computed(() => brnCalendarViewOf(this.state()));
 	public readonly viewCells = computed(() => brnCalendarViewCells(this.state(), this.context()));
 	public readonly viewYears = computed(() => brnCalendarViewYears(this.state(), this.context(), this.place()));
+
+	ngOnChanges(changes: SimpleChanges<BrnCalendarRoot<D>>): void {
+		if (changes.month !== undefined && !changes.month.firstChange) this.send({ type: 'month-input' });
+	}
 
 	public direction(): BrnTextDirection {
 		return this.dir() ?? this._providedDirection?.() ?? brnTextDirectionOf(this.element);

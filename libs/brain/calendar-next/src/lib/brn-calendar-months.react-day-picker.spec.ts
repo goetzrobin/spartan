@@ -1,10 +1,10 @@
 import { BrnNativeDateAdapter } from '@spartan-ng/brain/date-time';
 import { BRN_CALENDAR_INITIAL, type BrnCalendarContext, type BrnCalendarEvent } from './model/brn-calendar-model';
+import { brnCalendarPlace } from './model/brn-calendar-place';
 import { nextBrnCalendarState } from './model/brn-calendar-steps';
 import {
 	brnCalendarMonthOptions,
 	brnCalendarMonths,
-	brnCalendarPlace,
 	brnCalendarWeeks,
 	brnCalendarYearOptions,
 } from './model/brn-calendar-views';
@@ -16,6 +16,7 @@ function context(overrides: Partial<BrnCalendarContext<Date>> = {}): BrnCalendar
 		dates: adapter,
 		today: new Date(2023, 0, 1),
 		defaultFocused: null,
+		month: null,
 		min: null,
 		max: null,
 		isDateDisabled: () => false,
@@ -158,5 +159,12 @@ describe('the year select options (react-day-picker getYearOptions)', () => {
 describe('the shown month (react-day-picker DayPicker month)', () => {
 	it('normalizes the initial month to the first day [rdp-36]', () => {
 		expect(initialMonth({ defaultFocused: new Date(2023, 0, 15) })).toEqual(new Date(2023, 0, 1));
+	});
+
+	it('normalizes the rerendered month to the first day [rdp-37]', () => {
+		expect(initialMonth({ month: new Date(2023, 0, 15) })).toEqual(new Date(2023, 0, 1));
+		expect(initialMonth({ month: new Date(2023, 1, 20) })).toEqual(new Date(2023, 1, 1));
+		const shown = { kind: 'resting', focused: new Date(2023, 0, 15), month: new Date(2023, 0, 1) } as const;
+		expect(brnCalendarPlace(shown, context({ month: new Date(2023, 1, 20) })).month).toEqual(new Date(2023, 1, 1));
 	});
 });

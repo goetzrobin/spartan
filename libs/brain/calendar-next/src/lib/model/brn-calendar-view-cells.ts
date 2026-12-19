@@ -1,6 +1,7 @@
 import { BRN_CALENDAR_MONTHS_PER_YEAR, brnCalendarMonthStart, brnCalendarSameMonth } from './brn-calendar-dates';
 import type { BrnCalendarContext, BrnCalendarState, BrnCalendarView } from './brn-calendar-model';
-import { brnCalendarMonthOutOfRange, type BrnCalendarPlace, brnCalendarYearOutOfRange } from './brn-calendar-views';
+import { type BrnCalendarPlace } from './brn-calendar-place';
+import { brnCalendarMonthOutOfRange, brnCalendarYearOutOfRange } from './brn-calendar-views';
 
 export const BRN_CALENDAR_YEARS_PER_PAGE = 12;
 export const BRN_CALENDAR_VIEW_COLUMNS = 4;

@@ -68,6 +68,17 @@ export const BRN_CALENDAR_TABLE_COLUMNS = {
 	'day-focused/stale-target': { event: { type: 'day-focused', date: day('2026-05-14') }, context: {} },
 	'day-focused/other-month': { event: { type: 'day-focused', date: day('2026-06-02') }, context: {} },
 	'days-blurred': { event: { type: 'days-blurred' }, context: {} },
+	'days-blurred/month-elsewhere': { event: { type: 'days-blurred' }, context: { month: day('2026-08-10') } },
+	'month-input': { event: { type: 'month-input' }, context: {} },
+	'month-input/elsewhere': { event: { type: 'month-input' }, context: { month: day('2026-08-10') } },
+	'month-input/to-the-selected-day': {
+		event: { type: 'month-input' },
+		context: { month: day('2026-08-10'), selection: { mode: 'single', value: day('2026-08-20'), required: false } },
+	},
+	'month-input/before-min': {
+		event: { type: 'month-input' },
+		context: { month: day('2026-03-10'), min: day('2026-04-20') },
+	},
 	'key-pressed': { event: key('ArrowRight'), context: {} },
 	'key-pressed/from-the-day-focus-leaves': { event: { ...key('ArrowRight'), date: day('2026-05-13') }, context: {} },
 	'key-pressed/back-to-the-day-focus-leaves': {
@@ -96,6 +107,7 @@ export const BRN_CALENDAR_TABLE_COLUMNS = {
 	'key-pressed/enter-read-only': { event: key('Enter'), context: { readOnly: true } },
 	'key-pressed/enter-disabled-day': { event: key('Enter'), context: { min: day('2026-05-16') } },
 	'day-pressed': { event: press, context: {} },
+	'day-pressed/month-held': { event: { ...press, date: day('2026-06-02') }, context: { month: day('2026-05-01') } },
 	'day-pressed/outside': { event: { ...press, date: day('2026-06-02') }, context: {} },
 	'day-pressed/disabled-day': { event: press, context: { max: day('2026-05-19') } },
 	'day-pressed/disabled': { event: press, context: { disabled: true } },
@@ -165,6 +177,11 @@ export const BRN_CALENDAR_TABLE_COLUMNS = {
 	'previous-month-pressed/blocked': { event: { type: 'previous-month-pressed' }, context: { min: day('2026-05-01') } },
 	'previous-month-pressed/disabled': { event: { type: 'previous-month-pressed' }, context: { disabled: true } },
 	'next-month-pressed': { event: { type: 'next-month-pressed' }, context: {} },
+	'next-month-pressed/month-held': { event: { type: 'next-month-pressed' }, context: { month: day('2026-05-01') } },
+	'next-month-pressed/month-elsewhere': {
+		event: { type: 'next-month-pressed' },
+		context: { month: day('2026-08-01') },
+	},
 	'next-month-pressed/cut': { event: { type: 'next-month-pressed' }, context: { max: day('2026-06-10') } },
 	'next-month-pressed/blocked': { event: { type: 'next-month-pressed' }, context: { max: day('2026-05-31') } },
 	'month-picked': { event: { type: 'month-picked', month: 7, position: 0 }, context: {} },

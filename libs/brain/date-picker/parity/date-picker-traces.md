@@ -396,25 +396,25 @@ Maps onto components: the brain calendar directives and hlm-calendar (rendering,
 
 ### when the `month` is changed programmatically
 
-33. `rdp-33` **should update the calendar to reflect the new month** (browser; gap)
-    calendar-next: no controlled month input. defaultFocusedDate sets the shown month only until the first focus, press or navigation; after that an input change does not move the calendar. Open: owner decision on a month input.
+33. `rdp-33` **should update the calendar to reflect the new month** (browser; covered)
+    brn-calendar-month.react-day-picker.spec.ts: "should update the calendar to reflect the new month". The month input holds the shown month.
 
 ### when the `month` is changed programmatically › when the controlled month removes the focused day › when a day has focus
 
-34. `rdp-34` **moves focus to the selected day in the new month** (browser; missing feature)
-    When date/defaultFocusedDate change from outside, focusedDate moves but DOM focus is not moved to the new day; only setFocusedDate focuses a cell.
+34. `rdp-34` **moves focus to the selected day in the new month** (browser; covered)
+    brn-calendar-month.react-day-picker.spec.ts: "moves focus to the selected day in the new month". A change of the month input while a day has focus sends month-input, and the model focuses the tab stop of the new month.
 
 ### when the `month` is changed programmatically › when the controlled month removes the focused day › when focus is outside the day grid
 
-35. `rdp-35` **does not move focus** (browser; gap)
-    calendar-next: no controlled month input. defaultFocusedDate sets the shown month only until the first focus, press or navigation; after that an input change does not move the calendar. Open: owner decision on a month input.
+35. `rdp-35` **does not move focus** (browser; covered)
+    brn-calendar-month.react-day-picker.spec.ts: "does not move focus".
 
 ### when the `month` is changed programmatically › when the month prop is rerendered with non-first-of-month dates
 
 36. `rdp-36` **normalizes the initial month to the first day** (browser; covered)
     brn-calendar-months.react-day-picker.spec.ts: "normalizes the initial month to the first day". defaultFocusedDate is our initial month.
-37. `rdp-37` **normalizes the rerendered month to the first day** (browser; gap)
-    calendar-next: no controlled month input. defaultFocusedDate sets the shown month only until the first focus, press or navigation; after that an input change does not move the calendar. Open: owner decision on a month input.
+37. `rdp-37` **normalizes the rerendered month to the first day** (browser; covered)
+    brn-calendar-months.react-day-picker.spec.ts: "normalizes the rerendered month to the first day".
 
 ### when the timeZone changes after mount
 
@@ -1868,10 +1868,10 @@ Maps onto components: the Controlled example renders DayPicker, which is our bra
 
 ### when the "Today" button is clicked
 
-420. `rdp-420` **the button should be disabled** (browser; missing feature)
-     No month model or month-change output to drive an external "Today" button.
-421. `rdp-421` **should display the current month** (browser; gap)
-     Reading: setting defaultFocusedDate shows that month. No test.
+420. `rdp-420` **the button should be disabled** (browser; covered)
+     hlm-calendar-controlled.react-day-picker.spec.ts: "the button should be disabled". month and monthChange drive the external button.
+421. `rdp-421` **should display the current month** (browser; covered)
+     hlm-calendar-controlled.react-day-picker.spec.ts: "should display the current month".
 
 ## examples/ControlledMonthFocus.test.tsx
 
@@ -1879,17 +1879,17 @@ Maps onto components: the ControlledMonthFocus example renders DayPicker, which 
 
 ### when J changes the month while a day is focused
 
-422. `rdp-422` **displays the new month** (browser; gap)
-     Reading: changing date/defaultFocusedDate moves focusedDate and the shown month. No test.
-423. `rdp-423` **focuses the selected day in the new month** (browser; missing feature)
-     DOM focus is not moved to the selected day when the month changes from outside.
+422. `rdp-422` **displays the new month** (browser; covered)
+     hlm-calendar-controlled.react-day-picker.spec.ts: "displays the new month".
+423. `rdp-423` **focuses the selected day in the new month** (browser; covered)
+     hlm-calendar-controlled.react-day-picker.spec.ts: "focuses the selected day in the new month".
 
 ### when the external button changes the month
 
-424. `rdp-424` **displays the new month** (browser; gap)
-     Reading: as rdp-422. No test.
-425. `rdp-425` **keeps focus on the external button** (browser; gap)
-     Reading: an input change never moves DOM focus. No test.
+424. `rdp-424` **displays the new month** (browser; covered)
+     hlm-calendar-controlled.react-day-picker.spec.ts: "displays the new month".
+425. `rdp-425` **keeps focus on the external button** (browser; covered)
+     hlm-calendar-controlled.react-day-picker.spec.ts: "keeps focus on the external button".
 
 ## examples/ControlledSelection.test.tsx
 
@@ -2243,8 +2243,8 @@ Maps onto components: the date picker input (HlmDatePickerInput) bound to the ca
 
 Maps onto components: the InvalidMonth example renders DayPicker, which is our brain calendar and hlm-calendar.
 
-507. `rdp-507` **should display calendar in a valid month when month prop is invalid** (browser; gap)
-     Reading: constrainDate clamps the initial focused date to min, so the calendar opens on the min month. No test.
+507. `rdp-507` **should display calendar in a valid month when month prop is invalid** (browser; covered)
+     hlm-calendar-controlled.react-day-picker.spec.ts: "should display calendar in a valid month when month prop is invalid". A month input outside min and max shows the nearest month inside them.
 
 ## examples/InvalidMonthDefaultLimit.test.tsx
 

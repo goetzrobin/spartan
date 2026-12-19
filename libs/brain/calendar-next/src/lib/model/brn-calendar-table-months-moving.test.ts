@@ -6,6 +6,12 @@ export const BRN_CALENDAR_TABLE_MONTHS_MOVING: Record<CalendarColumn, string> = 
 	'day-focused/stale-target': 'months-moving 2026-05-15 in 2026-05-01 at 2026-06-01 from 2026-05-01 | ignored | []',
 	'day-focused/other-month': 'months-moving 2026-05-15 in 2026-05-01 at 2026-06-01 from 2026-05-01 | ignored | []',
 	'days-blurred': 'months-moving 2026-05-15 in 2026-05-01 at 2026-06-01 from 2026-05-01 | ignored | []',
+	'days-blurred/month-elsewhere': 'months-moving 2026-08-15 in 2026-08-01 at 2026-06-01 from 2026-05-01 | ignored | []',
+	'month-input': 'months-moving 2026-05-15 in 2026-05-01 at 2026-06-01 from 2026-05-01 | ignored | []',
+	'month-input/elsewhere': 'months-moving 2026-08-15 in 2026-08-01 at 2026-06-01 from 2026-05-01 | ignored | []',
+	'month-input/to-the-selected-day':
+		'months-moving 2026-08-20 in 2026-08-01 at 2026-06-01 from 2026-05-01 | ignored | []',
+	'month-input/before-min': 'months-moving 2026-04-20 in 2026-04-01 at 2026-06-01 from 2026-05-01 | ignored | []',
 	'key-pressed': 'months-moving 2026-05-15 in 2026-05-01 at 2026-06-01 from 2026-05-01 | ignored | []',
 	'key-pressed/from-the-day-focus-leaves':
 		'months-moving 2026-05-15 in 2026-05-01 at 2026-06-01 from 2026-05-01 | ignored | []',
@@ -35,6 +41,7 @@ export const BRN_CALENDAR_TABLE_MONTHS_MOVING: Record<CalendarColumn, string> = 
 	'key-pressed/enter-disabled-day':
 		'months-moving 2026-05-15 in 2026-05-01 at 2026-06-01 from 2026-05-01 | ignored | []',
 	'day-pressed': 'months-moving 2026-05-15 in 2026-05-01 at 2026-06-01 from 2026-05-01 | ignored | []',
+	'day-pressed/month-held': 'months-moving 2026-05-15 in 2026-05-01 at 2026-06-01 from 2026-05-01 | ignored | []',
 	'day-pressed/outside': 'months-moving 2026-05-15 in 2026-05-01 at 2026-06-01 from 2026-05-01 | ignored | []',
 	'day-pressed/disabled-day': 'months-moving 2026-05-15 in 2026-05-01 at 2026-06-01 from 2026-05-01 | ignored | []',
 	'day-pressed/disabled': 'months-moving 2026-05-15 in 2026-05-01 at 2026-06-01 from 2026-05-01 | ignored | []',
@@ -78,6 +85,8 @@ export const BRN_CALENDAR_TABLE_MONTHS_MOVING: Record<CalendarColumn, string> = 
 	'previous-month-pressed/disabled':
 		'months-moving 2026-05-15 in 2026-05-01 at 2026-06-01 from 2026-05-01 | ignored | []',
 	'next-month-pressed': 'months 2026-05-15 in 2026-05-01 at 2027-06-01 | accepted | []',
+	'next-month-pressed/month-held': 'months 2026-05-15 in 2026-05-01 at 2027-06-01 | accepted | []',
+	'next-month-pressed/month-elsewhere': 'months 2026-08-15 in 2026-08-01 at 2027-06-01 | accepted | []',
 	'next-month-pressed/cut': 'months-moving 2026-05-15 in 2026-05-01 at 2026-06-01 from 2026-05-01 | ignored | []',
 	'next-month-pressed/blocked': 'months-moving 2026-05-15 in 2026-05-01 at 2026-06-01 from 2026-05-01 | ignored | []',
 	'month-picked': 'months-moving 2026-05-15 in 2026-05-01 at 2026-06-01 from 2026-05-01 | ignored | []',

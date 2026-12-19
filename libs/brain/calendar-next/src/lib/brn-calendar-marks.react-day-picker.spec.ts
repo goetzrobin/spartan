@@ -1,7 +1,8 @@
 import { BrnNativeDateAdapter } from '@spartan-ng/brain/date-time';
 import { BRN_CALENDAR_INITIAL, type BrnCalendarContext, type BrnCalendarState } from './model/brn-calendar-model';
+import { brnCalendarPlace } from './model/brn-calendar-place';
 import { nextBrnCalendarState } from './model/brn-calendar-steps';
-import { type BrnCalendarDayMarks, brnCalendarDayMarks, brnCalendarPlace } from './model/brn-calendar-views';
+import { type BrnCalendarDayMarks, brnCalendarDayMarks } from './model/brn-calendar-views';
 
 const adapter = new BrnNativeDateAdapter();
 const sameDay = (a: Date, b: Date): boolean => adapter.isSameDay(a, b);
@@ -11,6 +12,7 @@ function context(overrides: Partial<BrnCalendarContext<Date>> = {}): BrnCalendar
 		dates: adapter,
 		today: new Date(2023, 0, 1),
 		defaultFocused: null,
+		month: null,
 		min: null,
 		max: null,
 		isDateDisabled: () => false,

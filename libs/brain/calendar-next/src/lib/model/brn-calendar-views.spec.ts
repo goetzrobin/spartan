@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { BrnCalendarContext, BrnCalendarState } from './brn-calendar-model';
+import { brnCalendarPlace } from './brn-calendar-place';
 import {
 	type BrnCalendarMode,
 	type BrnCalendarSelection,
@@ -7,7 +8,7 @@ import {
 	type BrnCalendarValue,
 } from './brn-calendar-selection';
 import { BRN_CALENDAR_TABLE_STARTS, calendarContext, day } from './brn-calendar-table-fixture.test';
-import { type BrnCalendarDayMarks, brnCalendarDayMarks, brnCalendarPlace } from './brn-calendar-views';
+import { type BrnCalendarDayMarks, brnCalendarDayMarks } from './brn-calendar-views';
 
 const MAY = day('2026-05-01');
 

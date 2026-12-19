@@ -38,6 +38,7 @@ export const BRN_CALENDAR_TABLE_CONTEXT: BrnCalendarContext<Date> = {
 	dates: BRN_CALENDAR_UTC_DATES,
 	today: day('2026-05-15'),
 	defaultFocused: null,
+	month: null,
 	min: null,
 	max: null,
 	isDateDisabled: () => false,

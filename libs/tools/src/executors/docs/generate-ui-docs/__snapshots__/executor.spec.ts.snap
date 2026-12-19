@@ -3342,6 +3342,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "type": "D | undefined",
           },
           {
+            "name": "month",
+            "required": false,
+            "type": "D | undefined",
+          },
+          {
             "name": "weekStartsOn",
             "required": false,
             "type": "number | undefined",
@@ -3550,6 +3555,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           },
           {
             "name": "defaultFocusedDate",
+            "required": false,
+            "type": "D | undefined",
+          },
+          {
+            "name": "month",
             "required": false,
             "type": "D | undefined",
           },

@@ -38,6 +38,7 @@ const TWO_LETTERS = 2;
 				'dateDisabled',
 				'today',
 				'defaultFocusedDate',
+				'month',
 				'weekStartsOn',
 				'numberOfMonths',
 				'preserveTime',

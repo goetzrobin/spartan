@@ -6,8 +6,9 @@ import type {
 	BrnCalendarState,
 	BrnCalendarView,
 } from './model/brn-calendar-model';
+import { type BrnCalendarPlace } from './model/brn-calendar-place';
 import type { BrnCalendarViewCell, BrnCalendarYearPage } from './model/brn-calendar-view-cells';
-import type { BrnCalendarDayMarks, BrnCalendarPlace } from './model/brn-calendar-views';
+import type { BrnCalendarDayMarks } from './model/brn-calendar-views';
 
 export interface BrnCalendarRef<D> {
 	readonly state: Signal<BrnCalendarState<D>>;
