@@ -6,23 +6,17 @@ import type {
 	BrnFilterPointerExit,
 	BrnFilterResult,
 } from '@spartan-ng/brain/filter-next';
-import type { BrnPopoverChangeReason } from '@spartan-ng/brain/popover-next';
+import type {
+	BrnPopoverChangeReason,
+	BrnPopoverOwnerCloseReason,
+	BrnPopoverOwnerOpenReason,
+} from '@spartan-ng/brain/popover-next';
 import type { BrnSelectedValue } from '@spartan-ng/brain/select-next';
 
-export type BrnComboboxChangeReason =
-	| BrnPopoverChangeReason
-	| 'input-change'
-	| 'input-clear'
-	| 'input-press'
-	| 'clear-press'
-	| 'list-navigation'
-	| 'chip-remove-press';
+export type BrnComboboxChangeReason = BrnPopoverChangeReason | 'clear-press' | 'chip-remove-press';
 
-export type BrnComboboxOpenReason = Extract<
-	BrnComboboxChangeReason,
-	'input-change' | 'input-press' | 'list-navigation'
->;
-export type BrnComboboxCloseReason = Extract<BrnComboboxChangeReason, 'input-clear' | 'item-press' | 'none'>;
+export type BrnComboboxOpenReason = BrnPopoverOwnerOpenReason;
+export type BrnComboboxCloseReason = BrnPopoverOwnerCloseReason | Extract<BrnPopoverChangeReason, 'item-press'>;
 export type BrnComboboxCaretTarget = 'start' | 'end';
 export type BrnComboboxAutoHighlight = 'off' | 'when-filtered' | 'always';
 export type BrnComboboxQueryMode = 'label' | 'typed';
