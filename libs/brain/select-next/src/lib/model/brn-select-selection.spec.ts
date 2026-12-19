@@ -287,11 +287,13 @@ describe('select/positioner/SelectPositioner.tsx onMapChange', () => {
 	it('keeps the value on the first registration of items', () => {
 		const empty = after(listed(single('banana'), []), [{ type: 'popup-opened' }]);
 		expect(describeCommands(step(empty, added(entry('a', 'Apple'))).commands)).toBe('reset aligned height');
-		expect(step(empty, added(entry('a', 'Apple')), { alignItemWithTrigger: false }).commands).toEqual([]);
+		const off = { alignItemWithTrigger: false };
+		const anchored = after(listed(single('banana'), []), [{ type: 'popup-opened' }], off);
+		expect(step(anchored, added(entry('a', 'Apple')), off).commands).toEqual([]);
 	});
 
 	it('keeps the value of a filterable select, whose filter unmounts options', () => {
-		const result = step(opened(single('banana')), left[0], { filterable: true });
+		const result = step(opened(single('banana'), { filterable: true }), left[0], { filterable: true });
 		expect(describeCommands(result.commands)).toBe('lit none@-1 none');
 	});
 

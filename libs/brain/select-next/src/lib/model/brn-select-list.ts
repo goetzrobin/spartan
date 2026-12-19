@@ -12,6 +12,7 @@ import {
 	brnSelectIgnored,
 	brnSelectStepped,
 } from './brn-select-model';
+import { brnSelectPartsWithout } from './brn-select-parts';
 import { BRN_SELECT_NO_ARROWS } from './brn-select-scroll';
 import { brnSelectOrphanRepair } from './brn-select-selection';
 
@@ -42,7 +43,7 @@ function relisted<Key, Value, List, Cause>(
 			const moved =
 				entries.length !== state.entries.length ||
 				entries.some((entry, index) => entry.key !== state.entries[index]?.key);
-			const resets = moved && brnSelectAlignsItemWithTrigger(state, context);
+			const resets = moved && brnSelectAlignsItemWithTrigger(state);
 			const reset: readonly BrnSelectCommand<Key, Value, List, Cause>[] = resets
 				? [{ type: 'reset-aligned-height' }]
 				: [];
@@ -84,7 +85,11 @@ export function brnSelectListed<Key, Value, List, Cause>(
 			const known = state.entries.some((entry) => entry.key === event.key);
 			if (!known) return brnSelectIgnored(state);
 			return relisted(
-				{ ...state, indicators: state.indicators.filter((slot) => slot.key !== event.key) },
+				{
+					...state,
+					indicators: state.indicators.filter((slot) => slot.key !== event.key),
+					parts: brnSelectPartsWithout(state.parts, event.key),
+				},
 				state.entries.filter((entry) => entry.key !== event.key),
 				context,
 			);

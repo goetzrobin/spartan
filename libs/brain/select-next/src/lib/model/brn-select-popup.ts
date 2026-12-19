@@ -1,8 +1,8 @@
 import type { BrnOpenHighlight } from '@spartan-ng/brain/core';
 import { BRN_LIST_NO_HIGHLIGHT, BRN_TYPEAHEAD_IDLE } from '@spartan-ng/brain/core/pure';
 import { BRN_SELECT_NOT_ACTIVATING } from './brn-select-activation';
-import { BRN_SELECT_ALIGNMENT_PENDING } from './brn-select-alignment';
 import { brnSelectAlignmentCleared } from './brn-select-alignment-steps';
+import { brnSelectAlignmentOfNextOpen } from './brn-select-derived';
 import { brnSelectAnchoredHighlight, brnSelectHighlightCommands } from './brn-select-highlight';
 import {
 	type BrnSelectBase,
@@ -42,6 +42,7 @@ export function brnSelectOpened<Key, Value, List, Cause>(
 				entries: state.entries,
 				list: state.list,
 				indicators: state.indicators,
+				parts: state.parts,
 				value: state.value,
 				initial: state.initial,
 				typeahead: BRN_TYPEAHEAD_IDLE,
@@ -55,7 +56,7 @@ export function brnSelectOpened<Key, Value, List, Cause>(
 				dragPx: BRN_SELECT_NO_PX,
 				pressed: null,
 				itemPointer: 'mouse',
-				alignment: BRN_SELECT_ALIGNMENT_PENDING,
+				alignment: brnSelectAlignmentOfNextOpen(context),
 				arrows: BRN_SELECT_NO_ARROWS,
 				autoScroll: null,
 			};
@@ -100,6 +101,7 @@ function baseOf<Key, Value, List>(state: Live<Key, Value, List>): BrnSelectBase<
 		entries: state.entries,
 		list: state.list,
 		indicators: state.indicators,
+		parts: state.parts,
 		value: state.value,
 		initial: state.initial,
 		typeahead: state.typeahead,

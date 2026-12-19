@@ -1,4 +1,10 @@
 import type { BrnOpenHighlight } from '@spartan-ng/brain/core';
+import {
+	BRN_SELECT_ALIGNMENT_ANCHORED,
+	BRN_SELECT_ALIGNMENT_PENDING,
+	type BrnSelectAlignment,
+	brnSelectAlignmentOwnsPlacement,
+} from './brn-select-alignment';
 import type { BrnSelectListPart } from './brn-select-list-part';
 import type {
 	BrnSelectContext,
@@ -162,44 +168,39 @@ export function brnSelectArrowVisible<Key, Value, List>(
 	}
 }
 
-export function brnSelectAlignsItemWithTrigger<Key, Value, List>(
-	state: BrnSelectState<Key, Value, List>,
-	context: BrnSelectContext<Value>,
-): boolean {
-	return state.kind === 'open' && brnSelectOwnsPlacement(state, context);
+export function brnSelectAlignmentOfNextOpen<Value>(context: BrnSelectContext<Value>): BrnSelectAlignment {
+	const aligns = context.alignItemWithTrigger && !context.filterable && context.openInput !== 'touch';
+	return aligns ? BRN_SELECT_ALIGNMENT_PENDING : BRN_SELECT_ALIGNMENT_ANCHORED;
+}
+
+export function brnSelectAlignsItemWithTrigger<Key, Value, List>(state: BrnSelectState<Key, Value, List>): boolean {
+	return state.kind === 'open' && brnSelectAlignmentOwnsPlacement(state.alignment);
 }
 
 export function brnSelectOwnsPlacement<Key, Value, List>(
 	state: BrnSelectState<Key, Value, List>,
 	context: BrnSelectContext<Value>,
 ): boolean {
-	const wanted = context.alignItemWithTrigger && !context.filterable && context.openInput !== 'touch';
 	switch (state.kind) {
 		case 'destroyed': {
 			return false;
 		}
 		case 'closed': {
-			return wanted;
+			return brnSelectAlignmentOwnsPlacement(brnSelectAlignmentOfNextOpen(context));
 		}
 		case 'open':
 		case 'closing': {
-			return wanted && state.alignment.kind !== 'refused';
+			return brnSelectAlignmentOwnsPlacement(state.alignment);
 		}
 	}
 }
 
-export function brnSelectClosesOnWindowResize<Key, Value, List>(
-	state: BrnSelectState<Key, Value, List>,
-	context: BrnSelectContext<Value>,
-): boolean {
-	return brnSelectAlignsItemWithTrigger(state, context);
+export function brnSelectClosesOnWindowResize<Key, Value, List>(state: BrnSelectState<Key, Value, List>): boolean {
+	return brnSelectAlignsItemWithTrigger(state);
 }
 
-export function brnSelectClosesOnTriggerFocus<Key, Value, List>(
-	state: BrnSelectState<Key, Value, List>,
-	context: BrnSelectContext<Value>,
-): boolean {
-	return brnSelectAlignsItemWithTrigger(state, context);
+export function brnSelectClosesOnTriggerFocus<Key, Value, List>(state: BrnSelectState<Key, Value, List>): boolean {
+	return brnSelectAlignsItemWithTrigger(state);
 }
 
 export function brnSelectRequiresHiddenValue<Key, Value, List>(

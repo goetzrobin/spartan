@@ -1,4 +1,14 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import {
+	ChangeDetectionStrategy,
+	Component,
+	ElementRef,
+	type OnDestroy,
+	type OnInit,
+	computed,
+	inject,
+	input,
+} from '@angular/core';
+import { brnSelectMeasuredPart } from './brn-select-align-dom';
 import { brnSelectValueLabel, brnSelectValueLabels } from './brn-select-labels';
 import { BRN_SELECT_OPTIONS, BrnSelectStore } from './brn-select-store';
 
@@ -7,15 +17,15 @@ import { BRN_SELECT_OPTIONS, BrnSelectStore } from './brn-select-store';
 	exportAs: 'brnSelectValue',
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	host: {
-		'data-brn-select-value': '',
 		'[attr.data-placeholder]': '_select.placeholder() ? "" : null',
 	},
 	template: '{{ text() }}',
 })
-export class BrnSelectValue {
+export class BrnSelectValue implements OnInit, OnDestroy {
 	public readonly placeholder = input<string | undefined>(undefined);
 
 	protected readonly _select = inject(BrnSelectStore);
+	private readonly _part = brnSelectMeasuredPart(inject<ElementRef<HTMLElement>>(ElementRef).nativeElement);
 	private readonly _options = inject(BRN_SELECT_OPTIONS);
 
 	public readonly text = computed(() => {
@@ -34,4 +44,12 @@ export class BrnSelectValue {
 		}
 		return brnSelectValueLabel(value, this._options.items(), this._options.itemToStringLabel());
 	});
+
+	ngOnInit(): void {
+		this._select.send({ type: 'value-part-added', part: this._part });
+	}
+
+	ngOnDestroy(): void {
+		this._select.send({ type: 'value-part-removed', part: this._part });
+	}
 }

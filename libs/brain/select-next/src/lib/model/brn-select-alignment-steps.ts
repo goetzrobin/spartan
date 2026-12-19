@@ -6,7 +6,7 @@ import {
 	brnSelectAlignmentPlacement,
 	brnSelectAlignmentPlan,
 } from './brn-select-alignment';
-import { brnSelectAlignsItemWithTrigger, brnSelectAnchor } from './brn-select-derived';
+import { brnSelectAnchor } from './brn-select-derived';
 import { brnSelectHighlightTo } from './brn-select-highlight';
 import { brnSelectListIsSource, brnSelectListSourceOf } from './brn-select-list-part';
 import {
@@ -16,6 +16,7 @@ import {
 	type BrnSelectLive,
 	type BrnSelectOpen,
 	type BrnSelectStep,
+	type BrnSelectTextSlot,
 	brnSelectIgnored,
 	brnSelectStepped,
 } from './brn-select-model';
@@ -48,6 +49,7 @@ export function brnSelectAlignmentCleared<Key, Value, List, Cause>(
 		case 'open':
 		case 'closing': {
 			switch (state.alignment.kind) {
+				case 'anchored':
 				case 'pending':
 				case 'refused': {
 					return [];
@@ -64,10 +66,13 @@ export function brnSelectAlignmentCleared<Key, Value, List, Cause>(
 	}
 }
 
-function alignedText<Key, Value, List>(state: Open<Key, Value, List>, context: BrnSelectContext<Value>): Key | null {
+function alignedText<Key, Value, List>(
+	state: Open<Key, Value, List>,
+	context: BrnSelectContext<Value>,
+): BrnSelectTextSlot<Key> | null {
 	const anchor = brnSelectAnchor(state, context);
-	if (anchor !== null || brnSelectHasValue(state.value, context)) return anchor;
-	return state.entries[0]?.key ?? null;
+	const first = brnSelectHasValue(state.value, context) ? null : (state.entries[0]?.key ?? null);
+	return state.parts.texts.find((slot) => slot.key === (anchor ?? first)) ?? null;
 }
 
 function placed<Key, Value, List, Cause>(
@@ -124,12 +129,12 @@ function measured<Key, Value, List, Cause>(
 ): BrnSelectStep<Key, Value, List, Cause> {
 	if (!brnSelectListIsSource(state.list, event.source)) return brnSelectIgnored(state);
 	const arrows = brnSelectArrowsOf(event.metrics, context.scrollEdgeTolerancePx);
-	if (!brnSelectAlignsItemWithTrigger(state, context)) return brnSelectStepped({ ...state, arrows });
 	switch (state.alignment.kind) {
 		case 'pending':
 		case 'sizing': {
 			return brnSelectIgnored(state);
 		}
+		case 'anchored':
 		case 'refused': {
 			return brnSelectStepped({ ...state, arrows });
 		}
@@ -167,11 +172,14 @@ export function brnSelectAligning<Key, Value, List, Cause>(
 	event: Aligning<Key, Value, List, Cause>,
 	context: BrnSelectContext<Value>,
 ): BrnSelectStep<Key, Value, List, Cause> {
-	const pending = brnSelectAlignsItemWithTrigger(state, context) && state.alignment.kind === 'pending';
+	const pending = state.alignment.kind === 'pending';
 	switch (event.type) {
 		case 'popup-positioned': {
 			if (!pending) return brnSelectIgnored(state);
-			return brnSelectStepped(state, [{ type: 'measure-alignment', text: alignedText(state, context) }]);
+			return brnSelectStepped(state, [
+				{ type: 'reset-popup-origin' },
+				{ type: 'measure-alignment', value: state.parts.value, text: alignedText(state, context) },
+			]);
 		}
 		case 'alignment-measured': {
 			if (!pending) return brnSelectIgnored(state);

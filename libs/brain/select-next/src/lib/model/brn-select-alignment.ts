@@ -62,6 +62,7 @@ export type BrnSelectAlignmentPlacement =
 	  };
 
 export type BrnSelectAlignment =
+	| { readonly kind: 'anchored' }
 	| { readonly kind: 'pending' }
 	| { readonly kind: 'sizing'; readonly plan: BrnSelectAlignmentPlan }
 	| {
@@ -72,6 +73,21 @@ export type BrnSelectAlignment =
 	| { readonly kind: 'refused' };
 
 export const BRN_SELECT_ALIGNMENT_PENDING: BrnSelectAlignment = { kind: 'pending' };
+export const BRN_SELECT_ALIGNMENT_ANCHORED: BrnSelectAlignment = { kind: 'anchored' };
+
+export function brnSelectAlignmentOwnsPlacement(alignment: BrnSelectAlignment): boolean {
+	switch (alignment.kind) {
+		case 'anchored':
+		case 'refused': {
+			return false;
+		}
+		case 'pending':
+		case 'sizing':
+		case 'placed': {
+			return true;
+		}
+	}
+}
 
 export interface BrnSelectAlignedScroll {
 	readonly scrollTop: BrnPx;

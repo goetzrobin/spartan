@@ -57,7 +57,7 @@ describe('select/root/SelectRoot.tsx handleScrollArrowVisibility', () => {
 
 describe('select/scroll-arrow/SelectScrollArrow.tsx', () => {
 	it('visible: follows the scroll position of the open popup', () => {
-		const state = after(open, [scrolled(30)], ANCHORED);
+		const state = after(opened(single('banana'), ANCHORED), [scrolled(30)], ANCHORED);
 		expect(brnSelectArrowVisible(state, 'up', CONTEXT)).toBe(true);
 		expect(brnSelectArrowVisible(state, 'down', CONTEXT)).toBe(true);
 	});
@@ -69,7 +69,7 @@ describe('select/scroll-arrow/SelectScrollArrow.tsx', () => {
 	});
 
 	it('prepareUnmount: stays visible while the popup animates out and hides once it is unmounted', () => {
-		const closing = after(open, [scrolled(30), { type: 'popup-closed' }], ANCHORED);
+		const closing = after(opened(single('banana'), ANCHORED), [scrolled(30), { type: 'popup-closed' }], ANCHORED);
 		expect(brnSelectArrowVisible(closing, 'up', CONTEXT)).toBe(true);
 		expect(brnSelectArrowVisible(after(closing, [{ type: 'popup-hidden' }]), 'up', CONTEXT)).toBe(false);
 	});

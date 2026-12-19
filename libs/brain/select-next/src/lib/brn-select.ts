@@ -121,6 +121,7 @@ export class BrnSelect implements OnChanges, OnInit {
 		if (changes.multiple !== undefined) this._injector.get(BrnSelectStore).modeChanged();
 		if (changes.isItemEqualToValue?.firstChange === false) this._injector.get(BrnSelectStore).itemEqualityChanged();
 		if (changes.itemsMounted?.firstChange === false) this._injector.get(BrnSelectStore).itemsMountedChanged();
+		if (changes.alignItemWithTrigger?.firstChange === false) this._injector.get(BrnSelectStore).alignmentChanged();
 	}
 
 	ngOnInit(): void {

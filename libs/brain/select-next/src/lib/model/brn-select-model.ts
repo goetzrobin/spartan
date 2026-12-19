@@ -20,6 +20,7 @@ import type {
 } from './brn-select-alignment';
 import type { BrnSelectCommand } from './brn-select-command';
 import type { BrnSelectListPart, BrnSelectListSource } from './brn-select-list-part';
+import type { BrnSelectMeasuredPart, BrnSelectParts } from './brn-select-measured-part';
 import type {
 	BrnSelectArrows,
 	BrnSelectAutoScroll,
@@ -29,6 +30,7 @@ import type {
 } from './brn-select-scroll-model';
 
 export * from './brn-select-command';
+export * from './brn-select-measured-part';
 export * from './brn-select-scroll-model';
 
 export type BrnSelectedValue<Value> =
@@ -102,6 +104,7 @@ export interface BrnSelectBase<Key, Value, List> {
 	readonly entries: readonly BrnSelectEntry<Key, Value>[];
 	readonly list: BrnSelectListPart<List>;
 	readonly indicators: readonly BrnSelectIndicatorSlot<Key>[];
+	readonly parts: BrnSelectParts<Key>;
 	readonly value: BrnSelectedValue<Value>;
 	readonly initial: Value | null;
 	readonly typeahead: BrnTypeaheadState;
@@ -161,6 +164,10 @@ export type BrnSelectEvent<Key, Value, List, Cause> =
 	| { readonly type: 'item-removed'; readonly key: Key }
 	| { readonly type: 'indicator-added'; readonly key: Key; readonly indicator: BrnSelectIndicatorRef }
 	| { readonly type: 'indicator-removed'; readonly indicator: BrnSelectIndicatorRef }
+	| { readonly type: 'value-part-added'; readonly part: BrnSelectMeasuredPart }
+	| { readonly type: 'value-part-removed'; readonly part: BrnSelectMeasuredPart }
+	| { readonly type: 'item-text-added'; readonly key: Key; readonly text: BrnSelectMeasuredPart }
+	| { readonly type: 'item-text-removed'; readonly text: BrnSelectMeasuredPart }
 	| { readonly type: 'item-equality-input' }
 	| { readonly type: 'value-changed'; readonly value: BrnSelectedValue<Value> }
 	| { readonly type: 'mode-changed'; readonly value: BrnSelectedValue<Value> }
@@ -224,6 +231,7 @@ export type BrnSelectEvent<Key, Value, List, Cause> =
 	| { readonly type: 'autofilled'; readonly text: string; readonly cause: Cause }
 	| { readonly type: 'popup-mounted' }
 	| { readonly type: 'items-mounted-input' }
+	| { readonly type: 'alignment-input' }
 	| { readonly type: 'hidden-input-focused' }
 	| { readonly type: 'destroyed' };
 
@@ -251,6 +259,7 @@ export function brnInitialSelectState<Key, Value, List>(
 		entries: [],
 		list: { kind: 'none' },
 		indicators: [],
+		parts: { value: null, texts: [] },
 		value,
 		initial,
 		typeahead: BRN_TYPEAHEAD_IDLE,

@@ -18,6 +18,7 @@ import {
 	type BrnSelectEvent,
 	type BrnSelectIndicatorRef,
 	type BrnSelectKeyTarget,
+	type BrnSelectMeasuredPart,
 	type BrnSelectScrollMeasure,
 	type BrnSelectScrollMetrics,
 	type BrnSelectState,
@@ -46,6 +47,7 @@ export type Row =
 	| 'open/placed'
 	| 'open/placed-fixed'
 	| 'open/refused'
+	| 'open/anchored'
 	| 'closing/placed'
 	| 'open/touched'
 	| 'open/scrolling'
@@ -162,9 +164,18 @@ export const MARKS: Readonly<Record<Key, BrnSelectIndicatorRef>> = {
 };
 const UNKNOWN_MARK = indicator();
 
+function part(): BrnSelectMeasuredPart {
+	return { box: () => null };
+}
+
+export const TEXTS: Readonly<Record<Key, BrnSelectMeasuredPart>> = { a: part(), b: part(), c: part(), d: part() };
+export const VALUE_PART = part();
+const UNKNOWN_PART = part();
+
 export function marked(state: State): State {
-	const events = Object.entries(MARKS).map(([key, mark]): Event => ({ type: 'indicator-added', key, indicator: mark }));
-	return after(state, events);
+	const marks = Object.entries(MARKS).map(([key, mark]): Event => ({ type: 'indicator-added', key, indicator: mark }));
+	const texts = Object.entries(TEXTS).map(([key, text]): Event => ({ type: 'item-text-added', key, text }));
+	return after(state, [...marks, ...texts, { type: 'value-part-added', part: VALUE_PART }]);
 }
 
 function markedAndOpened(value: BrnSelectedValue<Value>): State {
@@ -218,6 +229,7 @@ function listName(ref: List, id: string): string {
 	return ref === LIST ? id : `${id}(second)`;
 }
 
+const UNALIGNED: Partial<Context> = { alignItemWithTrigger: false };
 const closed = marked(listed(single('banana')));
 const open = markedAndOpened(single('banana'));
 const ready = after(open, [{ type: 'selection-guard-elapsed' }]);
@@ -247,6 +259,7 @@ export const starts: Record<Row, State> = {
 	'open/placed': placed,
 	'open/placed-fixed': after(measuring({ ...MEASURE, maxPopupHeight: px(100) }), [SIZED]),
 	'open/refused': after(measuring({ ...MEASURE, pinchZoomed: true }), [SIZED]),
+	'open/anchored': after(closed, [{ type: 'popup-opened' }, { type: 'selection-guard-elapsed' }], UNALIGNED),
 	'closing/placed': after(placed, [{ type: 'popup-closed' }]),
 	'open/touched': after(ready, [{ type: 'item-entered', key: 'a', pointerType: 'touch' }]),
 	'open/scrolling': after(ready, [{ type: 'arrow-hovered', direction: 'down', moved: true, arrowHeight: px(10) }]),
@@ -292,6 +305,14 @@ export const columns = {
 	'indicator-added/known': sent({ type: 'indicator-added', key: 'b', indicator: MARKS['b'] ?? UNKNOWN_MARK }),
 	'indicator-removed': sent({ type: 'indicator-removed', indicator: MARKS['c'] ?? UNKNOWN_MARK }),
 	'indicator-removed/unknown': sent({ type: 'indicator-removed', indicator: UNKNOWN_MARK }),
+	'value-part-added': sent({ type: 'value-part-added', part: UNKNOWN_PART }),
+	'value-part-added/known': sent({ type: 'value-part-added', part: VALUE_PART }),
+	'value-part-removed': sent({ type: 'value-part-removed', part: VALUE_PART }),
+	'value-part-removed/unknown': sent({ type: 'value-part-removed', part: UNKNOWN_PART }),
+	'item-text-added': sent({ type: 'item-text-added', key: 'b', text: UNKNOWN_PART }),
+	'item-text-added/known': sent({ type: 'item-text-added', key: 'b', text: TEXTS['b'] ?? UNKNOWN_PART }),
+	'item-text-removed': sent({ type: 'item-text-removed', text: TEXTS['b'] ?? UNKNOWN_PART }),
+	'item-text-removed/unknown': sent({ type: 'item-text-removed', text: UNKNOWN_PART }),
 	'item-equality-input': sent({ type: 'item-equality-input' }),
 	'item-equality-input/by-length': sent(
 		{ type: 'item-equality-input' },
@@ -399,6 +420,8 @@ export const columns = {
 	'items-mounted-input': sent({ type: 'items-mounted-input' }),
 	'items-mounted-input/always': sent({ type: 'items-mounted-input' }, { itemsMounted: 'always' }),
 	'items-mounted-input/on-open': sent({ type: 'items-mounted-input' }, { itemsMounted: 'on-open' }),
+	'alignment-input': sent({ type: 'alignment-input' }, UNALIGNED),
+	'alignment-input/on': sent({ type: 'alignment-input' }),
 	'trigger-focused/on-open': sent({ type: 'trigger-focused' }, { itemsMounted: 'on-open' }),
 	'hidden-input-focused': sent({ type: 'hidden-input-focused' }),
 	destroyed: sent({ type: 'destroyed' }),
@@ -413,6 +436,10 @@ export const columnsByType = {
 	'item-removed': ['item-removed', 'item-removed/selected', 'item-removed/unknown'],
 	'indicator-added': ['indicator-added', 'indicator-added/known'],
 	'indicator-removed': ['indicator-removed', 'indicator-removed/unknown'],
+	'value-part-added': ['value-part-added', 'value-part-added/known'],
+	'value-part-removed': ['value-part-removed', 'value-part-removed/unknown'],
+	'item-text-added': ['item-text-added', 'item-text-added/known'],
+	'item-text-removed': ['item-text-removed', 'item-text-removed/unknown'],
 	'item-equality-input': ['item-equality-input', 'item-equality-input/by-length'],
 	'value-changed': ['value-changed', 'value-changed/cleared', 'value-changed/multiple'],
 	'mode-changed': ['mode-changed', 'mode-changed/same-kind'],
@@ -485,6 +512,7 @@ export const columnsByType = {
 	autofilled: ['autofilled', 'autofilled/mounted', 'autofilled/on-open'],
 	'popup-mounted': ['popup-mounted'],
 	'items-mounted-input': ['items-mounted-input', 'items-mounted-input/always', 'items-mounted-input/on-open'],
+	'alignment-input': ['alignment-input', 'alignment-input/on'],
 	'hidden-input-focused': ['hidden-input-focused'],
 	destroyed: ['destroyed'],
 } satisfies { readonly [Type in Event['type']]: readonly ColumnName[] };
@@ -518,12 +546,21 @@ function marks(state: Exclude<State, { readonly kind: 'destroyed' }>): string {
 	return actual.join(' ') === expected.join(' ') ? '' : `marks=${actual.join(',')}`;
 }
 
+function parts(state: Exclude<State, { readonly kind: 'destroyed' }>): string {
+	const expected = state.entries.filter((item) => item.key in TEXTS).map((item) => item.key);
+	const actual = state.parts.texts.map((slot) => slot.key).sort();
+	const texts = actual.join(' ') === expected.join(' ') ? '' : `texts=${actual.join(',')}`;
+	const value = state.parts.value === VALUE_PART ? '' : `value-part=${state.parts.value === null ? 'none' : 'other'}`;
+	return [texts, value].filter((name) => name !== '').join(' ');
+}
+
 function activationKey(activation: BrnSelectActivation<Key>): string {
 	return activation.kind === 'idle' ? '' : activation.key;
 }
 
 function alignmentName(alignment: BrnSelectAlignment): string {
 	switch (alignment.kind) {
+		case 'anchored':
 		case 'pending':
 		case 'refused':
 		case 'sizing': {
@@ -567,6 +604,7 @@ export function describeState(state: State, context: Context = CONTEXT): string 
 		`anchor=${brnSelectAnchor(state, context) ?? '-'}`,
 		`[${state.entries.map((item) => item.key).join(' ')}]`,
 		marks(state),
+		parts(state),
 		flags([
 			[state.kind !== 'closed' || state.items.kind === 'wanted', 'wanted'],
 			[state.kind === 'closed' && state.items.kind === 'mounting', `mounting="${pendingAutofill(state)}"`],
@@ -585,8 +623,8 @@ export function describeState(state: State, context: Context = CONTEXT): string 
 	]);
 	if (state.kind === 'closing') return [...base, arrows].filter((part) => part !== '').join(' ');
 	const live = flags([
-		[brnSelectAlignsItemWithTrigger(state, context), 'aligned'],
-		[state.alignment.kind !== 'pending', alignmentName(state.alignment)],
+		[brnSelectAlignsItemWithTrigger(state), 'aligned'],
+		[state.alignment.kind !== 'pending' && state.alignment.kind !== 'anchored', alignmentName(state.alignment)],
 		[state.guard.selected, 'selected-ok'],
 		[state.guard.unselected, 'unselected-ok'],
 		[state.pressed !== null, `pressed=${state.pressed ?? ''}`],
@@ -642,8 +680,12 @@ export function describeCommand(command: Command): string {
 		case 'report-second-list': {
 			return 'second list ignored';
 		}
+		case 'reset-popup-origin': {
+			return 'reset popup origin';
+		}
 		case 'measure-alignment': {
-			return `measure alignment text=${command.text ?? 'none'}`;
+			const value = command.value === null ? ' value=none' : '';
+			return `measure alignment text=${command.text?.key ?? 'none'}${value}`;
 		}
 		case 'size-aligned-popup': {
 			return `size left ${command.left} height ${command.height} margins ${command.marginTop} ${command.marginBottom}`;
@@ -694,6 +736,7 @@ export function rowOf(state: State): Row {
 	if (state.alignment.kind === 'placed')
 		return state.alignment.growth.kind === 'fixed' ? 'open/placed-fixed' : 'open/placed';
 	if (state.alignment.kind === 'refused') return 'open/refused';
+	if (state.alignment.kind === 'anchored') return 'open/anchored';
 	return state.guard.selected ? 'open/ready' : 'open';
 }
 

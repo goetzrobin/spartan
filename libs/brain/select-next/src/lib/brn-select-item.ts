@@ -14,6 +14,7 @@ import {
 } from '@angular/core';
 import { type BrnPointerType, brnPx } from '@spartan-ng/brain/core';
 import { BrnPopover } from '@spartan-ng/brain/popover-next';
+import { brnSelectMeasuredPart } from './brn-select-align-dom';
 import { brnSelectKeyHandled, brnSelectKeyPress } from './brn-select-keys';
 import type { BrnSelectItemRef } from './brn-select-runner';
 import { BrnSelectStore } from './brn-select-store';
@@ -156,10 +157,19 @@ export class BrnSelectItem implements BrnSelectItemRef, OnInit, OnChanges, After
 @Directive({
 	selector: '[brnSelectItemText]',
 	exportAs: 'brnSelectItemText',
-	host: { 'data-brn-select-item-text': '' },
 })
-export class BrnSelectItemText {
+export class BrnSelectItemText implements OnInit, OnDestroy {
 	public readonly item = brnRequiredSelectItem();
+	private readonly _select = inject(BrnSelectStore);
+	private readonly _part = brnSelectMeasuredPart(inject<ElementRef<HTMLElement>>(ElementRef).nativeElement);
+
+	ngOnInit(): void {
+		this._select.send({ type: 'item-text-added', key: this.item, text: this._part });
+	}
+
+	ngOnDestroy(): void {
+		this._select.send({ type: 'item-text-removed', text: this._part });
+	}
 }
 
 function brnRequiredSelectItem(): BrnSelectItem {

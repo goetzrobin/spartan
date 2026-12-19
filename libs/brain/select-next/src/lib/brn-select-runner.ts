@@ -8,6 +8,7 @@ import {
 	brnMeasureSelectAlignment,
 	brnPlaceAlignedSelect,
 	brnResetAlignedSelectHeight,
+	brnResetSelectPopupOrigin,
 	brnResizeAlignedSelect,
 	brnSizeAlignedSelect,
 } from './brn-select-align-dom';
@@ -77,9 +78,6 @@ export function brnSelectScrollMeasure(target: BrnSelectRunTarget): BrnSelectScr
 	};
 }
 
-export const BRN_SELECT_VALUE_PART = 'data-brn-select-value';
-export const BRN_SELECT_ITEM_TEXT_PART = 'data-brn-select-item-text';
-
 function alignParts(target: BrnSelectRunTarget, scroller: HTMLElement | null): BrnSelectAlignParts | null {
 	const [trigger, positioner, popup] = [target.trigger(), target.positioner(), target.popup()];
 	if (trigger === null || positioner === null || popup === null || scroller === null) return null;
@@ -119,9 +117,8 @@ function runAlignCommand(command: AlignCommand, target: BrnSelectRunTarget): voi
 	}
 	switch (command.type) {
 		case 'measure-alignment': {
-			const value = parts.trigger.querySelector<HTMLElement>(`[${BRN_SELECT_VALUE_PART}]`);
-			const text = command.text?.element.querySelector<HTMLElement>(`[${BRN_SELECT_ITEM_TEXT_PART}]`) ?? null;
-			target.send({ type: 'alignment-measured', measure: brnMeasureSelectAlignment(parts, value, text) });
+			const measure = brnMeasureSelectAlignment(parts, command.value, command.text?.text ?? null);
+			target.send({ type: 'alignment-measured', measure });
 			return;
 		}
 		case 'size-aligned-popup': {
@@ -226,6 +223,10 @@ export function brnRunSelectCommand(command: BrnSelectProgramCommand, target: Br
 				brnSelectScroller(target.popup(), command.source),
 				command.overflow,
 			);
+			return;
+		}
+		case 'reset-popup-origin': {
+			brnResetSelectPopupOrigin(target.popup());
 			return;
 		}
 		case 'reset-aligned-height': {

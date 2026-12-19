@@ -6,6 +6,7 @@ import {
 	brnSelectItemsMounted,
 	brnSelectKeepsItemsMounted,
 	brnSelectOpenAnchor,
+	brnSelectOwnsPlacement,
 	brnSelectRequiresHiddenValue,
 	brnSelectSelectedIndex,
 } from './brn-select-derived';
@@ -40,43 +41,69 @@ const measuring = (state: State, measure = MEASURE): State =>
 	after(state, [{ type: 'popup-positioned' }, { type: 'alignment-measured', measure }]);
 const refusedOpen = after(measuring(open, { ...MEASURE, pinchZoomed: true }), [sized]);
 const PLACED = 'place popup bottom scroll 0 origin 7.5';
-const withInput = (openInput: Context['openInput']): Context => ({ ...CONTEXT, openInput });
+const openedWith = (context: Partial<Context>): State => opened(single('banana'), context);
 
 describe('select/positioner/SelectPositioner.tsx alignItemWithTriggerActive', () => {
 	it.each(['mouse', 'pen', 'keyboard', null] as const)('aligns the selected item for a popup opened by %s', (input) => {
-		expect(brnSelectAlignsItemWithTrigger(open, withInput(input))).toBe(true);
+		expect(brnSelectAlignsItemWithTrigger(openedWith({ openInput: input }))).toBe(true);
 	});
 
 	it('never aligns a popup opened by touch', () => {
-		expect(brnSelectAlignsItemWithTrigger(open, withInput('touch'))).toBe(false);
+		expect(brnSelectAlignsItemWithTrigger(openedWith({ openInput: 'touch' }))).toBe(false);
 	});
 
 	it('never aligns a filterable select', () => {
-		expect(brnSelectAlignsItemWithTrigger(open, { ...CONTEXT, filterable: true })).toBe(false);
+		expect(brnSelectAlignsItemWithTrigger(openedWith({ filterable: true }))).toBe(false);
 	});
 
 	it('is off when alignItemWithTrigger is off', () => {
-		expect(brnSelectAlignsItemWithTrigger(open, { ...CONTEXT, alignItemWithTrigger: false })).toBe(false);
+		expect(brnSelectAlignsItemWithTrigger(openedWith({ alignItemWithTrigger: false }))).toBe(false);
 	});
 
 	it('is false while the popup is not open', () => {
-		expect(brnSelectAlignsItemWithTrigger(closed, CONTEXT)).toBe(false);
-		expect(brnSelectAlignsItemWithTrigger(after(open, [{ type: 'popup-closed' }]), CONTEXT)).toBe(false);
+		expect(brnSelectAlignsItemWithTrigger(closed)).toBe(false);
+		expect(brnSelectAlignsItemWithTrigger(after(open, [{ type: 'popup-closed' }]))).toBe(false);
+	});
+
+	it('keeps what the open decided when alignItemWithTrigger changes while the popup is mounted', () => {
+		const off: Partial<Context> = { alignItemWithTrigger: false };
+		const flipped = step(open, { type: 'alignment-input' }, off);
+		expect(describeResult(flipped.result)).toBe('ignored');
+		expect(brnSelectAlignsItemWithTrigger(flipped.state)).toBe(true);
+		expect(brnSelectOwnsPlacement(flipped.state, { ...CONTEXT, ...off })).toBe(true);
+		const positioned = step(flipped.state, { type: 'popup-positioned' }, off);
+		expect(describeCommands(positioned.commands)).toBe('reset popup origin, measure alignment text=none value=none');
+		const closing = after(flipped.state, [{ type: 'popup-closed' }], off);
+		expect(brnSelectOwnsPlacement(closing, { ...CONTEXT, ...off })).toBe(true);
+		const unaligned = openedWith(off);
+		expect(describeResult(step(unaligned, { type: 'alignment-input' }).result)).toBe('ignored');
+		expect(brnSelectOwnsPlacement(unaligned, CONTEXT)).toBe(false);
+		expect(step(unaligned, { type: 'popup-positioned' }).commands).toEqual([]);
+	});
+
+	it('reads alignItemWithTrigger again once the popup has unmounted', () => {
+		const off: Partial<Context> = { alignItemWithTrigger: false };
+		const hidden = after(open, [{ type: 'popup-closed' }, { type: 'popup-hidden' }], off);
+		expect(brnSelectOwnsPlacement(hidden, { ...CONTEXT, ...off })).toBe(false);
+		expect(brnSelectAlignsItemWithTrigger(after(hidden, [opening], off))).toBe(false);
+		const back = after(openedWith(off), [{ type: 'popup-closed' }, { type: 'popup-hidden' }]);
+		expect(brnSelectOwnsPlacement(back, CONTEXT)).toBe(true);
+		expect(brnSelectAlignsItemWithTrigger(after(back, [opening]))).toBe(true);
 	});
 });
 
 describe('select/popup/SelectPopup.tsx', () => {
 	it('fallbackToAlignPopupToTrigger: stays off until the popup closes and is tried again on the next open', () => {
-		expect(brnSelectAlignsItemWithTrigger(refusedOpen, CONTEXT)).toBe(false);
+		expect(brnSelectAlignsItemWithTrigger(refusedOpen)).toBe(false);
 		const reopened = after(refusedOpen, [{ type: 'popup-closed' }, opening]);
-		expect(brnSelectAlignsItemWithTrigger(reopened, CONTEXT)).toBe(true);
+		expect(brnSelectAlignsItemWithTrigger(reopened)).toBe(true);
 	});
 
 	it('handleResize: the engine is asked to close on a window resize only while the item is aligned', () => {
-		expect(brnSelectClosesOnWindowResize(open, CONTEXT)).toBe(true);
-		expect(brnSelectClosesOnWindowResize(refusedOpen, CONTEXT)).toBe(false);
-		expect(brnSelectClosesOnWindowResize(open, withInput('touch'))).toBe(false);
-		expect(brnSelectClosesOnWindowResize(closed, CONTEXT)).toBe(false);
+		expect(brnSelectClosesOnWindowResize(open)).toBe(true);
+		expect(brnSelectClosesOnWindowResize(refusedOpen)).toBe(false);
+		expect(brnSelectClosesOnWindowResize(openedWith({ openInput: 'touch' }))).toBe(false);
+		expect(brnSelectClosesOnWindowResize(closed)).toBe(false);
 	});
 
 	it('highlights the first item once aligned when nothing is selected or highlighted', () => {
@@ -96,9 +123,9 @@ describe('select/popup/SelectPopup.tsx', () => {
 
 describe('select/trigger/SelectTrigger.tsx onFocus', () => {
 	it('the engine is asked to close on trigger focus only while the popup would cover the trigger', () => {
-		expect(brnSelectClosesOnTriggerFocus(open, CONTEXT)).toBe(true);
-		expect(brnSelectClosesOnTriggerFocus(open, withInput('touch'))).toBe(false);
-		expect(brnSelectClosesOnTriggerFocus(closed, CONTEXT)).toBe(false);
+		expect(brnSelectClosesOnTriggerFocus(open)).toBe(true);
+		expect(brnSelectClosesOnTriggerFocus(openedWith({ openInput: 'touch' }))).toBe(false);
+		expect(brnSelectClosesOnTriggerFocus(closed)).toBe(false);
 	});
 
 	it('the model itself commands no close on trigger focus', () => {

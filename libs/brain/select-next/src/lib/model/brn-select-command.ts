@@ -1,6 +1,7 @@
 import type { BrnHighlightReason, BrnMs, BrnPx } from '@spartan-ng/brain/core';
 import type { BrnSelectAlignedScrollTo, BrnSelectAlignmentPin, BrnSelectScrollAxis } from './brn-select-alignment';
 import type { BrnSelectListSource } from './brn-select-list-part';
+import type { BrnSelectMeasuredPart, BrnSelectTextSlot } from './brn-select-measured-part';
 import type {
 	BrnSelectChangeReason,
 	BrnSelectIndicatorNotice,
@@ -31,7 +32,12 @@ export type BrnSelectCommand<Key, Value, List, Cause> =
 	| { readonly type: 'focus-trigger' }
 	| { readonly type: 'scroll-list'; readonly top: BrnPx }
 	| { readonly type: 'measure-list'; readonly source: BrnSelectListSource<List> }
-	| { readonly type: 'measure-alignment'; readonly text: Key | null }
+	| { readonly type: 'reset-popup-origin' }
+	| {
+			readonly type: 'measure-alignment';
+			readonly value: BrnSelectMeasuredPart | null;
+			readonly text: BrnSelectTextSlot<Key> | null;
+	  }
 	| {
 			readonly type: 'size-aligned-popup';
 			readonly left: BrnPx;

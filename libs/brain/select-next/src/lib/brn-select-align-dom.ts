@@ -7,6 +7,7 @@ import type {
 	BrnSelectBox,
 	BrnSelectScrollAxis,
 } from './model/brn-select-alignment';
+import type { BrnSelectMeasuredPart } from './model/brn-select-model';
 
 export interface BrnSelectAlignParts {
 	readonly trigger: HTMLElement;
@@ -57,14 +58,22 @@ function scaleOf(element: HTMLElement): Scale {
 	};
 }
 
-function boxOf(element: HTMLElement, scale: Scale): BrnSelectBox {
-	const rect = element.getBoundingClientRect();
+function scaled(box: BrnSelectBox, scale: Scale): BrnSelectBox {
 	return {
-		left: brnPx(rect.x / scale.x),
-		top: brnPx(rect.y / scale.y),
-		width: brnPx(rect.width / scale.x),
-		height: brnPx(rect.height / scale.y),
+		left: brnPx(box.left / scale.x),
+		top: brnPx(box.top / scale.y),
+		width: brnPx(box.width / scale.x),
+		height: brnPx(box.height / scale.y),
 	};
+}
+
+function rendered(element: HTMLElement): BrnSelectBox {
+	const rect = element.getBoundingClientRect();
+	return { left: brnPx(rect.x), top: brnPx(rect.y), width: brnPx(rect.width), height: brnPx(rect.height) };
+}
+
+export function brnSelectMeasuredPart(element: HTMLElement): BrnSelectMeasuredPart {
+	return { box: () => (element.isConnected ? rendered(element) : null) };
 }
 
 function pixels(value: string): BrnPx | null {
@@ -103,22 +112,22 @@ function pinchZoomedWebKit(view: Window): boolean {
 
 export function brnMeasureSelectAlignment(
 	parts: BrnSelectAlignParts,
-	value: HTMLElement | null,
-	text: HTMLElement | null,
+	value: BrnSelectMeasuredPart | null,
+	text: BrnSelectMeasuredPart | null,
 ): BrnSelectAlignmentMeasure {
 	const { trigger, positioner, popup, scroller } = parts;
-	popup.style.removeProperty(TRANSFORM_ORIGIN);
 	return withoutTransforms(popup, () => {
 		const root = trigger.ownerDocument.documentElement;
 		const view = trigger.ownerDocument.defaultView ?? window;
 		const scale = scaleOf(trigger);
 		const style = getComputedStyle(positioner);
-		const aligned = text !== null && value !== null && text.isConnected;
+		const [valueBox, textBox] = [value?.box() ?? null, text?.box() ?? null];
+		const aligned = textBox !== null && valueBox !== null;
 		return {
-			trigger: boxOf(trigger, scale),
-			positioner: boxOf(positioner, scale),
-			value: aligned ? boxOf(value, scale) : null,
-			text: aligned ? boxOf(text, scale) : null,
+			trigger: scaled(rendered(trigger), scale),
+			positioner: scaled(rendered(positioner), scale),
+			value: aligned ? scaled(valueBox, scale) : null,
+			text: aligned ? scaled(textBox, scale) : null,
 			scrollHeight: brnPx(scroller.scrollHeight),
 			borderBottom: pixels(getComputedStyle(popup).borderBottomWidth) ?? brnPx(0),
 			marginTop: pixels(style.marginTop),
@@ -173,6 +182,10 @@ export function brnPlaceAlignedSelect(
 		}
 	}
 	if (originY !== null) popup.style.setProperty(TRANSFORM_ORIGIN, `50% ${originY}%`);
+}
+
+export function brnResetSelectPopupOrigin(popup: HTMLElement | null): void {
+	popup?.style.removeProperty(TRANSFORM_ORIGIN);
 }
 
 export function brnResetAlignedSelectHeight(positioner: HTMLElement | null): void {
