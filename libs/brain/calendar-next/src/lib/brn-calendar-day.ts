@@ -2,7 +2,7 @@ import { computed, Directive, inject, input } from '@angular/core';
 import type { BrnModifierKey } from '@spartan-ng/brain/core';
 import { BRN_CALENDAR, BRN_CALENDAR_GRID, type BrnCalendarGridRef, type BrnCalendarRef } from './brn-calendar-token';
 
-function modifiersOf(event: KeyboardEvent): readonly BrnModifierKey[] {
+export function brnCalendarModifiersOf(event: KeyboardEvent): readonly BrnModifierKey[] {
 	const held: BrnModifierKey[] = [];
 	if (event.shiftKey) held.push('Shift');
 	if (event.ctrlKey) held.push('Control');
@@ -18,9 +18,12 @@ function modifiersOf(event: KeyboardEvent): readonly BrnModifierKey[] {
 		type: 'button',
 		'[attr.data-brn-calendar-day]': '_key()',
 		'[attr.data-brn-calendar-month]': '_monthKey()',
+		'[attr.data-brn-calendar-root]': '_calendar.daysMark',
 		'[attr.tabindex]': 'marks().tabStop ? 0 : -1',
 		'[disabled]': 'marks().disabled',
 		'[attr.data-selected]': 'marks().selected ? "" : null',
+		'[attr.data-selected-single]': 'marks().selectedSingle ? "true" : null',
+		'[attr.data-focused]': 'marks().focused ? "" : null',
 		'[attr.data-disabled]': 'marks().disabled ? "" : null',
 		'[attr.data-outside]': 'marks().outside ? "" : null',
 		'[attr.data-today]': 'marks().today ? "" : null',
@@ -34,7 +37,7 @@ function modifiersOf(event: KeyboardEvent): readonly BrnModifierKey[] {
 	},
 })
 export class BrnCalendarDay<D> {
-	private readonly _calendar = inject(BRN_CALENDAR) as BrnCalendarRef<D>;
+	protected readonly _calendar = inject(BRN_CALENDAR) as BrnCalendarRef<D>;
 	private readonly _grid = inject(BRN_CALENDAR_GRID) as BrnCalendarGridRef<D>;
 
 	public readonly date = input.required<D>({ alias: 'brnCalendarDay' });
@@ -51,7 +54,7 @@ export class BrnCalendarDay<D> {
 		this._calendar.send({
 			type: 'key-pressed',
 			key: event.key,
-			modifiers: modifiersOf(event),
+			modifiers: brnCalendarModifiersOf(event),
 			direction: this._calendar.direction(),
 			date: this.date(),
 			cause: event,

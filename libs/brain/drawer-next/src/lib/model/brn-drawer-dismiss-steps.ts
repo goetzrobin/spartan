@@ -1,3 +1,4 @@
+import type { BrnTimeOutcomes } from '@spartan-ng/brain/core';
 import type {
 	BrnDrawerContext,
 	BrnDrawerEvent,
@@ -10,6 +11,7 @@ import {
 	dismissedFrom,
 	nestedAbsent,
 	nestedPresent,
+	popupUnmounted,
 	press,
 	relisted,
 	remeasured,
@@ -17,6 +19,8 @@ import {
 	reselected,
 	rest,
 	restored,
+	touchListened,
+	touchUnlistened,
 	unchanged,
 	type Awaiting,
 	type Dismissed,
@@ -37,6 +41,19 @@ function answer(state: Dismissing, answered: BrnDrawerSwipeCloseAnswer, context:
 	}
 }
 
+function frameEnded(
+	state: Awaiting,
+	outcome: BrnTimeOutcomes['after-frame'],
+	context: BrnDrawerContext,
+): BrnDrawerStep {
+	switch (outcome) {
+		case 'completed':
+		case 'refused': {
+			return restored(state, context);
+		}
+	}
+}
+
 function pressedAfterRestore(
 	state: Awaiting,
 	source: BrnDrawerSwipeSource,
@@ -51,10 +68,17 @@ function pressedAfterRestore(
 	return { state: pressed.state, commands: [...back.commands, ...pressed.commands] };
 }
 
+function frameAbandoned(step: BrnDrawerStep): BrnDrawerStep {
+	return { state: step.state, commands: [{ type: 'cancel-open-input-frame' }, ...step.commands] };
+}
+
 export function awaiting(state: Awaiting, event: BrnDrawerEvent, context: BrnDrawerContext): BrnDrawerStep {
 	switch (event.type) {
 		case 'measured': {
 			return remeasured(state, event);
+		}
+		case 'popup-unmounted': {
+			return popupUnmounted(state);
 		}
 		case 'nested-drawer-present': {
 			return nestedPresent(state);
@@ -69,25 +93,30 @@ export function awaiting(state: Awaiting, event: BrnDrawerEvent, context: BrnDra
 			return relisted(state);
 		}
 		case 'snap-point-requested': {
-			return requested(rest(state), event.value);
+			return frameAbandoned(requested(rest(state), event.value));
 		}
 		case 'swipe-pressed': {
-			return pressedAfterRestore(state, event.source, event.pointer, context);
+			return frameAbandoned(pressedAfterRestore(state, event.source, event.pointer, context));
 		}
 		case 'closed': {
-			return dismissedFrom(state, context);
+			return touchUnlistened(frameAbandoned(dismissedFrom(state, context)));
 		}
-		case 'opened':
-		case 'hidden':
 		case 'open-input-frame-ended': {
-			return restored(state, context);
+			return frameEnded(state, event.outcome, context);
+		}
+		case 'opened': {
+			return touchListened(frameAbandoned(restored(state, context)));
+		}
+		case 'hidden': {
+			return frameAbandoned(restored(state, context));
 		}
 		case 'destroyed': {
-			return { state: { kind: 'destroyed' }, commands: [] };
+			return touchUnlistened(frameAbandoned({ state: { kind: 'destroyed' }, commands: [] }));
 		}
 		case 'swipe-moved':
 		case 'swipe-released':
 		case 'swipe-cancelled':
+		case 'swipe-unclaimed':
 		case 'swipe-moved-other-button':
 		case 'swipe-close-answered': {
 			return unchanged(state);
@@ -99,6 +128,9 @@ export function dismissing(state: Dismissing, event: BrnDrawerEvent, context: Br
 	switch (event.type) {
 		case 'measured': {
 			return remeasured(state, event);
+		}
+		case 'popup-unmounted': {
+			return popupUnmounted(state);
 		}
 		case 'nested-drawer-present': {
 			return nestedPresent(state);
@@ -116,19 +148,22 @@ export function dismissing(state: Dismissing, event: BrnDrawerEvent, context: Br
 			return answer(state, event.answer, context);
 		}
 		case 'destroyed': {
-			return { state: { kind: 'destroyed' }, commands: [] };
+			return touchUnlistened({ state: { kind: 'destroyed' }, commands: [] });
 		}
 		case 'closed': {
-			return dismissedFrom(state, context);
+			return touchUnlistened(dismissedFrom(state, context));
+		}
+		case 'opened': {
+			return touchListened(unchanged(state));
 		}
 		case 'snap-point-requested':
 		case 'swipe-pressed':
 		case 'swipe-moved':
 		case 'swipe-released':
 		case 'swipe-cancelled':
+		case 'swipe-unclaimed':
 		case 'swipe-moved-other-button':
 		case 'open-input-frame-ended':
-		case 'opened':
 		case 'hidden': {
 			return unchanged(state);
 		}
@@ -139,6 +174,9 @@ export function dismissed(state: Dismissed, event: BrnDrawerEvent): BrnDrawerSte
 	switch (event.type) {
 		case 'measured': {
 			return remeasured(state, event);
+		}
+		case 'popup-unmounted': {
+			return popupUnmounted(state);
 		}
 		case 'nested-drawer-present': {
 			return nestedPresent(state);
@@ -155,21 +193,26 @@ export function dismissed(state: Dismissed, event: BrnDrawerEvent): BrnDrawerSte
 		case 'snap-point-requested': {
 			return requested(state, event.value);
 		}
-		case 'opened':
+		case 'opened': {
+			return touchListened({ state: rest(state), commands: [] });
+		}
 		case 'hidden': {
 			return { state: rest(state), commands: [] };
 		}
+		case 'closed': {
+			return touchUnlistened(unchanged(state));
+		}
 		case 'destroyed': {
-			return { state: { kind: 'destroyed' }, commands: [] };
+			return touchUnlistened({ state: { kind: 'destroyed' }, commands: [] });
 		}
 		case 'swipe-pressed':
 		case 'swipe-moved':
 		case 'swipe-released':
 		case 'swipe-cancelled':
+		case 'swipe-unclaimed':
 		case 'swipe-moved-other-button':
 		case 'swipe-close-answered':
-		case 'open-input-frame-ended':
-		case 'closed': {
+		case 'open-input-frame-ended': {
 			return unchanged(state);
 		}
 	}

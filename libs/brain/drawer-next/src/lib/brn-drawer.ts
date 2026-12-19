@@ -1,3 +1,4 @@
+import { DOCUMENT } from '@angular/common';
 import {
 	DestroyRef,
 	Directive,
@@ -5,7 +6,6 @@ import {
 	type OnChanges,
 	type OnDestroy,
 	type OnInit,
-	type SimpleChange,
 	type SimpleChanges,
 	booleanAttribute,
 	computed,
@@ -17,7 +17,7 @@ import { BrnTimeExecutor, brnProgram } from '@spartan-ng/brain/core';
 import { BrnDialog } from '@spartan-ng/brain/dialog-next';
 import { BrnPopover } from '@spartan-ng/brain/popover-next';
 import { BRN_DRAWER_PROVIDER, type BrnDrawerVisualSource } from './brn-drawer-provider';
-import { brnRunDrawerCommand } from './brn-drawer-runner';
+import { BRN_DRAWER_UNSET_CONTEXT, brnDrawerChangedLater, brnRunDrawerCommand } from './brn-drawer-runner';
 import { brnDrawerGuardReleaseClicks, brnRunDrawerSwipeAreaCommand } from './brn-drawer-swipe-area-part';
 import {
 	BRN_DRAWER_ROOT,
@@ -26,6 +26,7 @@ import {
 	type BrnDrawerSnapPointChangeDetails,
 	type BrnDrawerTimeCommand,
 } from './brn-drawer-token';
+import { BrnDrawerTouchArbiter } from './brn-drawer-touch-part';
 import { brnDrawerSwipeDismiss } from './brn-drawer-viewport';
 import {
 	brnDrawerPopupHeight,
@@ -79,18 +80,7 @@ import {
 	brnDrawerDriverMovement,
 	brnDrawerSwipeDriver,
 } from './model/brn-drawer-swipe-driver';
-
-const BRN_DRAWER_UNSET_CONTEXT: BrnDrawerContext = {
-	swipeDirection: 'down',
-	snapPoints: [],
-	defaultSnapPoint: null,
-	snapToSequentialPoints: false,
-	swipeEnabled: false,
-};
-
-function changedLater(change: SimpleChange | undefined): boolean {
-	return change !== undefined && !change.firstChange;
-}
+import type { BrnDrawerTouchEvent } from './model/brn-drawer-touch';
 
 @Directive({
 	selector: '[brnDrawer],brn-drawer',
@@ -160,18 +150,28 @@ export class BrnDrawer implements OnChanges, OnInit, OnDestroy, BrnDrawerRootRef
 		};
 	});
 
+	private readonly _touch = new BrnDrawerTouchArbiter({
+		view: inject(DOCUMENT).defaultView,
+		context: () => ({ swipeDirection: this.swipeDirection(), swipeEnabled: this.context().swipeEnabled }),
+		popup: () => this._popover.parts.content(),
+		send: (event) => {
+			this.send(event);
+		},
+	});
+
 	private readonly _target: BrnDrawerRunTarget = {
 		time: new BrnTimeExecutor<BrnDrawerTimeCommand>({
 			destroyRef: inject(DestroyRef),
 			zone: inject(NgZone),
-			finished: () => {
-				this.send({ type: 'open-input-frame-ended' });
+			finished: (ended) => {
+				this.send({ type: 'open-input-frame-ended', outcome: ended.outcome });
 			},
 		}),
 		snapPointChange: this.snapPointChange,
 		snapPointChangeDetails: this.snapPointChangeDetails,
 		popup: () => this._popover.parts.content(),
 		requestSwipeClose: () => brnDrawerSwipeDismiss(this._popover),
+		touch: this._touch,
 		send: (event) => {
 			this.send(event);
 		},
@@ -262,8 +262,8 @@ export class BrnDrawer implements OnChanges, OnInit, OnDestroy, BrnDrawerRootRef
 	}
 
 	ngOnChanges(changes: SimpleChanges<BrnDrawer>): void {
-		if (changedLater(changes.snapPoint)) this.send({ type: 'snap-point-input', input: this._snapInput() });
-		if (changedLater(changes.snapPoints) || changedLater(changes.defaultSnapPoint)) {
+		if (brnDrawerChangedLater(changes.snapPoint)) this.send({ type: 'snap-point-input', input: this._snapInput() });
+		if (brnDrawerChangedLater(changes.snapPoints) || brnDrawerChangedLater(changes.defaultSnapPoint)) {
 			this.send({ type: 'snap-points-input' });
 		}
 	}
@@ -278,6 +278,10 @@ export class BrnDrawer implements OnChanges, OnInit, OnDestroy, BrnDrawerRootRef
 
 	sendSwipeArea(event: BrnDrawerSwipeAreaEvent): void {
 		this._swipeArea.send(event);
+	}
+
+	sendTouch(event: BrnDrawerTouchEvent): void {
+		this._touch.send(event);
 	}
 
 	attachNestedDrawer(child: BrnDrawerRootRef): BrnDrawerNestedReport {

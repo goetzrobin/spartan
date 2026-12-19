@@ -56,6 +56,7 @@ const rows: Record<Row, BrnDrawerProgramState> = {
 
 type Column =
 	| 'measured'
+	| 'popup-unmounted'
 	| 'snap-point-input'
 	| 'snap-points-input'
 	| 'snap-point-requested'
@@ -63,9 +64,11 @@ type Column =
 	| 'swipe-moved'
 	| 'swipe-released'
 	| 'swipe-cancelled'
+	| 'swipe-unclaimed'
 	| 'swipe-moved-other-button'
 	| 'swipe-close-answered'
-	| 'open-input-frame-ended'
+	| 'open-input-frame-ended/completed'
+	| 'open-input-frame-ended/refused'
 	| 'closed'
 	| 'opened'
 	| 'hidden'
@@ -79,6 +82,7 @@ type Column =
 
 const columns: Record<Column, BrnDrawerProgramEvent> = {
 	measured: { type: 'measured', layout },
+	'popup-unmounted': { type: 'popup-unmounted' },
 	'snap-point-input': { type: 'snap-point-input', input: { kind: 'set', value: 1 } },
 	'snap-points-input': { type: 'snap-points-input' },
 	'snap-point-requested': { type: 'snap-point-requested', value: 1 },
@@ -86,9 +90,11 @@ const columns: Record<Column, BrnDrawerProgramEvent> = {
 	'swipe-moved': { type: 'swipe-moved', source: mouse, pointer: pointer(30, 50) },
 	'swipe-released': { type: 'swipe-released', source: mouse, pointer: pointer(20, 2000) },
 	'swipe-cancelled': { type: 'swipe-cancelled', source: mouse },
+	'swipe-unclaimed': { type: 'swipe-unclaimed', source: mouse, reason: 'unattributed' },
 	'swipe-moved-other-button': { type: 'swipe-moved-other-button', source: mouse },
 	'swipe-close-answered': { type: 'swipe-close-answered', answer: 'closing' },
-	'open-input-frame-ended': { type: 'open-input-frame-ended' },
+	'open-input-frame-ended/completed': { type: 'open-input-frame-ended', outcome: 'completed' },
+	'open-input-frame-ended/refused': { type: 'open-input-frame-ended', outcome: 'refused' },
 	closed: { type: 'closed', reason: 'escape-key' },
 	opened: { type: 'opened' },
 	hidden: { type: 'hidden' },
@@ -104,6 +110,7 @@ const columns: Record<Column, BrnDrawerProgramEvent> = {
 const table: Record<Row, Record<Column, string>> = {
 	settled: {
 		measured: 'settled resting | ',
+		'popup-unmounted': 'settled resting | ',
 		'snap-point-input': 'settled resting | ',
 		'snap-points-input': 'settled resting | ',
 		'snap-point-requested': 'asking resting | ask-snap-point-change',
@@ -111,15 +118,17 @@ const table: Record<Row, Record<Column, string>> = {
 		'swipe-moved': 'settled resting | ',
 		'swipe-released': 'settled resting | ',
 		'swipe-cancelled': 'settled resting | ',
+		'swipe-unclaimed': 'settled resting | ',
 		'swipe-moved-other-button': 'settled resting | ',
 		'swipe-close-answered': 'settled resting | ',
-		'open-input-frame-ended': 'settled resting | ',
+		'open-input-frame-ended/completed': 'settled resting | ',
+		'open-input-frame-ended/refused': 'settled resting | ',
 		closed: 'asking resting | ask-snap-point-change',
-		opened: 'settled resting | ',
+		opened: 'settled resting | listen-touch-moves',
 		hidden: 'settled resting | ',
 		'nested-drawer-present': 'settled resting | ',
 		'nested-drawer-absent': 'settled resting | ',
-		destroyed: 'settled destroyed | ',
+		destroyed: 'settled destroyed | unlisten-touch-moves',
 		'snap-change-cancelled': 'settled resting | ',
 		'snap-change-cancelled/stale': 'settled resting | ',
 		'snap-change-answered': 'settled resting | ',
@@ -127,6 +136,7 @@ const table: Record<Row, Record<Column, string>> = {
 	},
 	asking: {
 		measured: 'asking resting | ',
+		'popup-unmounted': 'asking resting | ',
 		'snap-point-input': 'asking resting | ',
 		'snap-points-input': 'asking resting | ',
 		'snap-point-requested': 'asking resting | ',
@@ -134,9 +144,11 @@ const table: Record<Row, Record<Column, string>> = {
 		'swipe-moved': 'asking resting | ',
 		'swipe-released': 'asking resting | ',
 		'swipe-cancelled': 'asking resting | ',
+		'swipe-unclaimed': 'asking resting | ',
 		'swipe-moved-other-button': 'asking resting | ',
 		'swipe-close-answered': 'asking resting | ',
-		'open-input-frame-ended': 'asking resting | ',
+		'open-input-frame-ended/completed': 'asking resting | ',
+		'open-input-frame-ended/refused': 'asking resting | ',
 		closed: 'asking resting | ',
 		opened: 'asking resting | ',
 		hidden: 'asking resting | ',
@@ -150,6 +162,7 @@ const table: Record<Row, Record<Column, string>> = {
 	},
 	'asking/cancelled': {
 		measured: 'asking resting | ',
+		'popup-unmounted': 'asking resting | ',
 		'snap-point-input': 'asking resting | ',
 		'snap-points-input': 'asking resting | ',
 		'snap-point-requested': 'asking resting | ',
@@ -157,9 +170,11 @@ const table: Record<Row, Record<Column, string>> = {
 		'swipe-moved': 'asking resting | ',
 		'swipe-released': 'asking resting | ',
 		'swipe-cancelled': 'asking resting | ',
+		'swipe-unclaimed': 'asking resting | ',
 		'swipe-moved-other-button': 'asking resting | ',
 		'swipe-close-answered': 'asking resting | ',
-		'open-input-frame-ended': 'asking resting | ',
+		'open-input-frame-ended/completed': 'asking resting | ',
+		'open-input-frame-ended/refused': 'asking resting | ',
 		closed: 'asking resting | ',
 		opened: 'asking resting | ',
 		hidden: 'asking resting | ',
@@ -235,6 +250,7 @@ describe('BrnDrawer program transition table', () => {
 				'destroyed',
 				'hidden',
 				'measured',
+				'popup-unmounted',
 				'nested-drawer-absent',
 				'nested-drawer-present',
 				'open-input-frame-ended',
@@ -250,6 +266,7 @@ describe('BrnDrawer program transition table', () => {
 				'swipe-moved-other-button',
 				'swipe-pressed',
 				'swipe-released',
+				'swipe-unclaimed',
 			].sort(),
 		);
 	});

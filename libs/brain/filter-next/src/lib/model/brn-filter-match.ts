@@ -70,7 +70,7 @@ export function brnFilterMatches<Key>(
 		}
 		case 'test': {
 			const keys = entries
-				.filter((entry) => entry.text !== null && matching.test(entry.text, query))
+				.filter((entry) => entry.text !== null && matching.test(entry.text, query, entry.keywords))
 				.map((entry) => entry.key);
 			return { kind: 'matched', keys, sorted: false };
 		}
@@ -138,6 +138,7 @@ function groupIsHidden<Key>(
 	seen: readonly BrnFilterGroupKey[],
 ): boolean {
 	const items = entries.filter((entry) => entry.group === group);
+	if (groups.some((candidate) => candidate.key === group && candidate.retained)) return false;
 	const nested = groups.filter((candidate) => candidate.parent === group && !seen.includes(candidate.key));
 	if (items.length + nested.length === 0) return false;
 	if (items.some((entry) => entry.retained || keys.includes(entry.key))) return false;

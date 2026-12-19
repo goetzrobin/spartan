@@ -2,7 +2,7 @@
 
 Sources, each test listed once:
 
-- Base UI `packages/react/src/menu`, commit c89b313, with the shared suites its tests call (`packages/react/test`). Ids `menu-<n>`.
+- Base UI `packages/react/src/menu`, commit 37df60d (v1.10.0), with the shared suites its tests call (`packages/react/test`). Ids `menu-<n>`.
 - ng-primitives `packages/ng-primitives/menu`, commit 9c4c57d. Ids `ngmenu-<n>`.
 - 1.x tests of the dropdown menu, commit 2e76e127. Ids `old-menu-<n>`.
 
@@ -223,6 +223,8 @@ A family (`describe.for`, `it.each`) is one line.
     brn-menu-trigger-hover.spec.ts: "should not close when submenu is hovered after root menu is hovered".
 73. `menu-73` **keeps the parent submenu open after a third-level submenu closes due to sibling hover** (browser; covered)
     submenu: "closes a third level on a sibling hover and keeps the second level open".
+74. `menu-790` **does not focus the trigger when it closes because the pointer left** (browser; gap)
+    New upstream in v1.10.0 (#6488, from FloatingFocusManager's hover tests). A hover-opened menu that closes because the pointer left does not move focus to its trigger.
 
 ### contained and detached triggers › prop: openOnHover › modal behavior
 
@@ -299,6 +301,8 @@ A family (`describe.for`, `it.each`) is one line.
     parts: "does not close or activate items when controlled open".
 97. `menu-97` **disables submenu triggers when controlled open** (browser; covered)
     parts: "disables submenu triggers when controlled open".
+98. `menu-791` **enables the trigger before a parent $name runs** (browser; gap)
+    New upstream in v1.10.0 (#6465). When the root is re-enabled, the trigger is enabled before an effect of the parent runs. React effect order: a react-only candidate for the owner, in the total until then.
 
 ### dynamic items
 
@@ -1140,6 +1144,10 @@ A family (`describe.for`, `it.each`) is one line.
    brain: "runs the click handler, closes and returns focus to the trigger on a click".
 9. `menu-405` **when `closeOnClick=false` does not close the menu when the item is clicked** (browser; covered)
    brain: "stays open when the item has closeOnClick off".
+10. `menu-788` **returns focus to the item when a dialog opened in Strict Mode closes** (browser; gap)
+    New upstream in v1.10.0 (#6435). The focus return to the item after a dialog opened from it closes is ours to test; the Strict Mode replay is React's. A react-only candidate for the owner, in the total until then.
+11. `menu-789` **returns focus to the item when a Strict Mode replay focuses a different dialog element** (browser; gap)
+    New upstream in v1.10.0 (#6435). A React Strict Mode replay: a react-only candidate for the owner, in the total until then.
 
 ### disabled state
 
@@ -1228,6 +1236,7 @@ A family (`describe.for`, `it.each`) is one line.
    `[attr.aria-labelledby]`; the content reads static attributes only.
 4. `menu-433` **stops toolbar navigation keys without blocking ordinary key events** (browser; gap)
    Missing: no menu test for this yet.
+   Removed upstream in v1.10.0 by 0b6efb0 (#6070); its successor is MenuTrigger.test.tsx "does not move toolbar focus with arrow keys pressed inside the menu but lets other keys through when $name" (`menu-798`).
 5. `menu-434` **enters the items at the list boundary when an arrow key leaves custom popup content** (browser; covered)
    popup: "enters the items at the list boundary when an arrow key leaves custom popup content".
 6. `menu-435` **moves focus into the items when the boundary item is already highlighted** (browser; covered)
@@ -1300,6 +1309,16 @@ A family (`describe.for`, `it.each`) is one line.
    portal: "mounts and focuses an initially open menu inside an ancestor ref (controlled=$controlled, keepMounted=$keepMounted)".
 2. `menu-460` **keeps a closed menu inside an ancestor ref when opening** (browser; covered)
    portal: "keeps a closed menu inside an ancestor ref when opening".
+
+### prop: id
+
+1. `menu-792` **points the aria-owns relationship at the portal with that id** (browser; gap)
+   New upstream in v1.10.0 (#6488, from FloatingPortal). A portal with an `id` is the element the trigger's `aria-owns` names.
+
+### prop: render
+
+1. `menu-793` **points aria-owns only at an id that the rendered portal $name** (browser; gap)
+   New upstream in v1.10.0 (#6488). `aria-owns` names an id only when the rendered portal element has it. Spartan has no render prop for the portal: a missing-feature candidate for the owner, in the total until then.
 
 ## MenuPositioner.test.tsx
 
@@ -1443,6 +1462,11 @@ A family (`describe.for`, `it.each`) is one line.
 3. `menu-505` **does not restore the trigger-change instant after a hover close has started** (browser; covered)
    brn-menu-handle-instant.spec.ts: "does not restore the trigger-change instant after a hover close has started".
 
+### prop: disabled
+
+1. `menu-794` **reads its own root, not an enclosing Menu.Root** (browser; gap)
+   New upstream in v1.10.0 (#6465). A detached trigger of a menu nested in another menu reads the disabled state of its own root.
+
 ### nested menus › with $mode triggers
 
 4. `menu-506` **supports keyboard navigation regardless of which trigger opened the menu** (browser; covered)
@@ -1521,6 +1545,9 @@ A family (`describe.for`, `it.each`) is one line.
    brn-submenu-trigger-press.spec.ts: "puts the submenu trigger in the tab order once ArrowRight opened its submenu".
 10. `menu-534` **uses the label prop for text navigation** (browser; covered)
     submenu: "uses the label input of a submenu trigger for text navigation".
+
+11. `menu-795` **does not open under a pointer resting over it after a keyboard open, until the pointer moves** (browser; gap)
+    New upstream in v1.10.0 (#6488, from FloatingFocusManager). A submenu trigger under a resting pointer does not open the submenu after the parent was opened with the keyboard, until the pointer moves.
 
 ### prop: disabled
 
@@ -1603,16 +1630,16 @@ A family (`describe.for`, `it.each`) is one line.
     brn-menu-trigger-state.spec.ts: "has no role on a native button inside a popover".
 19. `menu-560` **has a role prop inside a Popover when not a native button** (browser; covered)
     brn-menu-trigger-state.spec.ts: "has the button role inside a popover when it is not a native button".
+20. `menu-796` **allows a composed menubar trigger to prevent a press without losing its tab stop** (browser; gap)
+    New upstream in v1.10.0 (#6550). A menubar trigger whose press is prevented keeps its roving tab stop.
+21. `menu-797` **does not move toggle group focus with arrow keys pressed inside the menu** (browser; gap)
+    New upstream in v1.10.0 (#6070). A trigger inside a toggle group: arrow keys pressed in the open menu do not reach the group's roving focus.
+22. `menu-798` **does not move toolbar focus with arrow keys pressed inside the menu but lets other keys through when $name** (browser; gap)
+    New upstream in v1.10.0 (#6070), the successor of `menu-433`. A trigger inside a toolbar: arrow keys in the open menu stay out of the toolbar's roving focus, other keys reach it.
 
 ## Shared suite: popupConformanceTests
 
 Called from MenuRoot.test.tsx with click triggers and `role="menu"`.
-
-### IME dismissal
-
-1. `menu-561` **dismisses after a composition is dropped without compositionend** (tree; shared conformance-1)
-2. `menu-562` **preserves the popup for an IME Escape identified by $name** (browser; shared popover:conformance-2-3)
-   Escape is the popover engine's: the menu content does not handle it, and the engine reads `isComposing` and keyCode 229.
 
 ### controlled mode
 
@@ -1691,6 +1718,15 @@ Called from MenuRoot.test.tsx with click triggers and `role="menu"`.
 33. `menu-593` **removes the popup when there is no exit animation defined** (browser; covered)
     popup conformance: "removes the popup when there is no exit animation defined".
 34. `menu-594` **hides the kept-mounted popup once the exit animation finishes** (browser; shared conformance-31)
+
+### touch
+
+1. `menu-799` **opens on a tap on the trigger** (browser; gap)
+   New upstream in v1.10.0 in popupConformanceTests.
+1. `menu-800` **closes on another tap on the trigger** (browser; gap)
+   New upstream in v1.10.0 in popupConformanceTests.
+1. `menu-801` **covers the page with a backdrop when a tap opens it** (browser; gap)
+   New upstream in v1.10.0 in popupConformanceTests; runs because the menu is modal.
 
 ## Shared suite: popupListConformanceTests
 
@@ -1857,6 +1893,9 @@ Called from MenuRoot.detached-triggers.test.tsx.
 18. `menu-659` **keeps a detached trigger working $name** (browser; missing feature)
     The handle exists; reparenting a detached trigger has no test yet.
 
+1. `menu-802` **keeps focus in the popup when a controlled `triggerId` moves it to another trigger** (browser; gap)
+   New upstream in v1.10.0 in detachedTriggersConformanceTests › $mode triggers › multiple triggers. Upstream skips it for the menu (`skipIf(!Close)`: Base UI's menu has no Close part): a not-applicable candidate for the owner, in the total until then.
+
 ## Shared suite: viewportConformanceTests
 
 Called from MenuViewport.test.tsx.
@@ -1884,6 +1923,9 @@ Called from MenuViewport.test.tsx.
    No Viewport part.
 10. `menu-669` **cleans up the transition when a lagging payload remounts the current container** (browser; missing feature)
     No Viewport part.
+
+11. `menu-803` **anchors a transitioning fixed positioner with $name** (browser; gap)
+    New upstream in v1.10.0 in viewportConformanceTests.
 
 ## Shared suite: positionerConformanceTests
 
@@ -1916,6 +1958,9 @@ Called from MenuPositioner.test.tsx.
    As for the hover card: the engine has no such option.
 10. `menu-679` **updates positioning when Viewport mounts and unmounts** (browser; missing feature)
     As for the hover card: the engine has no such option.
+
+11. `menu-804` **marks the anchor hidden while a scrolling ancestor clips it** (browser; gap)
+    New upstream in v1.10.0 in positionerConformanceTests.
 
 ## Shared suite: filterablePopupConformanceTests
 
@@ -1979,18 +2024,282 @@ Called from MenuFilterRoot.test.tsx.
 19. `menu-698` **moves typing on the trigger into the input** (browser; missing feature)
     No filterable menu.
 
+## Shared suite: popupDismissConformanceTests
+
+Called from MenuRoot.test.tsx since v1.10.0 (#6488 moved these tests out of `useDismiss` and popupConformanceTests), with the popup conformance config plus `outsidePressEvent: { mouse: 'sloppy', touch: 'sloppy' }` and `ignoresElementsAddedWhileOpen: true`.
+
+### Escape key
+
+1. `menu-805` **prevents the default action of the Escape key that closes it** (browser; gap)
+   New for the menu in v1.10.0.
+2. `menu-806` **passes the Escape keydown to onOpenChange** (browser; gap)
+   New for the menu in v1.10.0.
+3. `menu-807` **keeps the default action of an Escape key whose close is canceled** (browser; gap)
+   New for the menu in v1.10.0.
+
+4. `menu-808` **closes only the later of two instances opened in $order on Escape, and the earlier on the next** (browser; gap)
+   New for the menu in v1.10.0.
+
+### IME composition
+
+1. `menu-561` **dismisses after a composition is dropped without compositionend** (tree; shared conformance-1)
+   Moved upstream in v1.10.0 (#6488) from popupConformanceTests › IME dismissal to popupDismissConformanceTests › IME composition.
+2. `menu-809` **dismisses on an Escape after the composition ends** (browser; gap)
+   New for the menu in v1.10.0.
+3. `menu-562` **preserves the popup for an IME Escape identified by $name** (browser; shared popover:conformance-2-3)
+   Escape is the popover engine's: the menu content does not handle it, and the engine reads `isComposing` and keyCode 229.
+   Moved upstream in v1.10.0 (#6488) from popupConformanceTests › IME dismissal to popupDismissConformanceTests › IME composition.
+4. `menu-810` **$name** (browser; gap)
+   New for the menu in v1.10.0.
+
+### outside press
+
+1. `menu-811` **stays open on an outside click** (browser; gap)
+   New for the menu in v1.10.0. Upstream skips it for the menu (`outsidePressEvent === false`): a not-applicable candidate for the owner, in the total until then.
+2. `menu-812` **closes on an outside click** (browser; gap)
+   New for the menu in v1.10.0.
+3. `menu-813` **stays open on a click inside the popup** (browser; gap)
+   New for the menu in v1.10.0.
+4. `menu-814` **closes on an outside press that a listener on its target stops** (browser; gap)
+   New for the menu in v1.10.0.
+5. `menu-815` **stays open on a click inside after an outside click is stopped before its target** (browser; gap)
+   New for the menu in v1.10.0. Upstream skips it for the menu (`skipIf(mouse !== 'intentional')`): a not-applicable candidate for the owner, in the total until then.
+6. `menu-816` **$name on a press on $on of a scrolling outside element** (browser; gap)
+   New for the menu in v1.10.0.
+7. `menu-817` **closes on a press on $name when rendered in a shadow root** (browser; gap)
+   New for the menu in v1.10.0.
+8. `menu-818` **registers its document touch listeners as passive** (browser; gap)
+   New for the menu in v1.10.0.
+9. `menu-819` **does not cancel the default action of an outside touchmove** (browser; gap)
+   New for the menu in v1.10.0.
+10. `menu-820` **stays open on a click on an element added to the page while open** (browser; gap)
+    New for the menu in v1.10.0.
+11. `menu-821` **$name on a press inside the $pressed of two instances opened in $order** (browser; gap)
+    New for the menu in v1.10.0.
+
+### outside press › touch ownership in a shared portal container
+
+1. `menu-822` **$name on a $phase inside the $pressed of two instances opened in $order** (browser; gap)
+   New for the menu in v1.10.0.
+
+### outside press
+
+1. `menu-823` **closes on the outside $pointerType press, before its click** (browser; gap)
+   New for the menu in v1.10.0.
+2. `menu-824` **closes on the click of an outside $pointerType press, not on the press** (browser; gap)
+   New for the menu in v1.10.0. Upstream skips it for the menu (`!(mouse === 'sloppy')`): a not-applicable candidate for the owner, in the total until then.
+3. `menu-825` **stays open when a press starts inside and is released outside** (browser; gap)
+   New for the menu in v1.10.0. Upstream skips it for the menu (`!(mouse === 'sloppy')`): a not-applicable candidate for the owner, in the total until then.
+4. `menu-826` **stays open when a press starts outside and is released inside** (browser; gap)
+   New for the menu in v1.10.0. Upstream skips it for the menu (`!(mouse === 'sloppy')`): a not-applicable candidate for the owner, in the total until then.
+5. `menu-827` **ignores only the first outside click after a press is dragged out** (browser; gap)
+   New for the menu in v1.10.0. Upstream skips it for the menu (`!(mouse === 'sloppy')`): a not-applicable candidate for the owner, in the total until then.
+6. `menu-828` **closes on an outside click after a right-click inside the popup** (browser; gap)
+   New for the menu in v1.10.0. Upstream skips it for the menu (`!(mouse === 'sloppy')`): a not-applicable candidate for the owner, in the total until then.
+7. `menu-829` **stays open on the rest of the press that opened it** (browser; gap)
+   New for the menu in v1.10.0. Upstream skips it for the menu (`!(mouse === 'sloppy')`): a not-applicable candidate for the owner, in the total until then.
+8. `menu-830` **closes on $name outside click without a press** (browser; gap)
+   New for the menu in v1.10.0. Upstream skips it for the menu (`!(mouse === 'sloppy')`): a not-applicable candidate for the owner, in the total until then.
+9. `menu-831` **closes on an outside click whose press had only a pointerdown** (browser; gap)
+   New for the menu in v1.10.0. Upstream skips it for the menu (`!(mouse === 'sloppy')`): a not-applicable candidate for the owner, in the total until then.
+
+### outside press › after a press inside whose default is prevented
+
+1. `menu-832` **ignores only an outside click right after the press is $name outside** (browser; gap)
+   New for the menu in v1.10.0. Upstream skips it for the menu (`!(mouse === 'sloppy')`): a not-applicable candidate for the owner, in the total until then.
+2. `menu-833` **closes on the next outside click when no click follows the release** (browser; gap)
+   New for the menu in v1.10.0. Upstream skips it for the menu (`!(mouse === 'sloppy')`): a not-applicable candidate for the owner, in the total until then.
+
+### outside press
+
+1. `menu-834` **stays open on an outside click after $name while open** (browser; gap)
+   New for the menu in v1.10.0. Upstream skips it for the menu (`!(mouse === 'sloppy')`): a not-applicable candidate for the owner, in the total until then.
+2. `menu-835` **closes on the click after an outside tap, not on its touch or compatibility mouse events** (browser; gap)
+   New for the menu in v1.10.0. Upstream skips it for the menu (`touch === 'intentional'`): a not-applicable candidate for the owner, in the total until then.
+3. `menu-836` **stays open when an outside touch $name, then dismisses on a fresh tap** (browser; gap)
+   New for the menu in v1.10.0. Upstream skips it for the menu (`touch === 'intentional'`): a not-applicable candidate for the owner, in the total until then.
+4. `menu-837` **closes as soon as an outside touch moves more than 10px** (browser; gap)
+   New for the menu in v1.10.0.
+5. `menu-838` **$name when an outside touch that moved $distance px ends** (browser; gap)
+   New for the menu in v1.10.0.
+6. `menu-839` **ignores a touch that began before the popup reopened and moves $distance px** (browser; gap)
+   New for the menu in v1.10.0.
+7. `menu-840` **closes on the mouse event that follows an outside tap, not on its pointerdown** (browser; gap)
+   New for the menu in v1.10.0.
+8. `menu-841` **$name on a mouse event $heldFor ms into an outside touch that has not ended** (browser; gap)
+   New for the menu in v1.10.0.
+9. `menu-842` **stays open when a touch that starts inside the popup moves away** (browser; gap)
+   New for the menu in v1.10.0.
+
+## Shared suite: popupFocusConformanceTests
+
+Called from MenuPopup.test.tsx since v1.10.0 (#6488, in place of popupFocusPropsTests), with `initialFocus: false` and `restoreFocus: 'tabbable'`.
+
+1. `menu-843` **moves focus into the popup right away when a screen reader press opens it** (browser; gap)
+   New for the menu in v1.10.0.
+
+### prop: initialFocus
+
+1. `menu-844` **focuses the first focusable element by default** (browser; gap)
+   New for the menu in v1.10.0. Upstream skips it for the menu (`testInitialFocus`): a not-applicable candidate for the owner, in the total until then.
+2. `menu-845` **focuses the checked radio of a named group by default** (browser; gap)
+   New for the menu in v1.10.0. Upstream skips it for the menu (`testInitialFocus`): a not-applicable candidate for the owner, in the total until then.
+3. `menu-846` **focuses an element with autoFocus by default** (browser; gap)
+   New for the menu in v1.10.0. Upstream skips it for the menu (`testInitialFocus`): a not-applicable candidate for the owner, in the total until then.
+4. `menu-847` **moves focus into the popup one frame after a mouse press opens it** (browser; gap)
+   New for the menu in v1.10.0. Upstream skips it for the menu (`testInitialFocus`): a not-applicable candidate for the owner, in the total until then.
+5. `menu-848` **focuses the popup instead of its first input when a tap opens it** (browser; gap)
+   New for the menu in v1.10.0. Upstream skips it for the menu (`testInitialFocus`): a not-applicable candidate for the owner, in the total until then.
+6. `menu-849` **focuses the element of a ref** (browser; gap)
+   New for the menu in v1.10.0. Upstream skips it for the menu (`testInitialFocus`): a not-applicable candidate for the owner, in the total until then.
+7. `menu-850` **focuses the right element when a function returns $name** (browser; gap)
+   New for the menu in v1.10.0. Upstream skips it for the menu (`testInitialFocus`): a not-applicable candidate for the owner, in the total until then.
+8. `menu-851` **does not move focus when `false`** (browser; gap)
+   New for the menu in v1.10.0. Upstream skips it for the menu (`testInitialFocus`): a not-applicable candidate for the owner, in the total until then.
+9. `menu-852` **passes the interaction type to a function, and does nothing when it returns undefined** (browser; gap)
+   New for the menu in v1.10.0. Upstream skips it for the menu (`testInitialFocus`): a not-applicable candidate for the owner, in the total until then.
+10. `menu-853` **is not called again when the popup closes** (browser; gap)
+    New for the menu in v1.10.0. Upstream skips it for the menu (`testInitialFocus`): a not-applicable candidate for the owner, in the total until then.
+
+### prop: finalFocus
+
+1. `menu-854` **uses the latest finalFocus target without moving focus while open** (browser; gap)
+   New for the menu in v1.10.0.
+2. `menu-855` **clears the keyboard close type before a programmatic close in the next keepMounted session** (browser; gap)
+   New for the menu in v1.10.0.
+3. `menu-856` **focuses the trigger by default** (browser; gap)
+   New for the menu in v1.10.0.
+4. `menu-857` **focuses the element of a ref** (browser; gap)
+   New for the menu in v1.10.0.
+5. `menu-858` **focuses the right element when a function returns $name** (browser; gap)
+   New for the menu in v1.10.0.
+6. `menu-859` **focuses the first tabbable element inside a target that is not focusable** (browser; gap)
+   New for the menu in v1.10.0.
+7. `menu-860` **does not move focus when a function returns $name** (browser; gap)
+   New for the menu in v1.10.0.
+8. `menu-861` **calls a function while the refs inside the popup are still set** (browser; gap)
+   New for the menu in v1.10.0.
+9. `menu-862` **$name the focus ring of the trigger it returns to after a $closeWith close** (browser; gap)
+   New for the menu in v1.10.0.
+10. `menu-863` **does not scroll the page to the trigger it returns focus to** (browser; gap)
+    New for the menu in v1.10.0.
+11. `menu-864` **does not move focus when `false`** (browser; gap)
+    New for the menu in v1.10.0.
+12. `menu-865` **passes the close type of a click without a pointer type and $name** (browser; gap)
+    New for the menu in v1.10.0.
+13. `menu-866` **passes the close type to a function** (browser; gap)
+    New for the menu in v1.10.0.
+
+### Tab order
+
+1. `menu-867` **wraps focus within the popup on Tab and Shift+Tab** (browser; gap)
+   New for the menu in v1.10.0. Upstream skips it for the menu (`focusTrap !== undefined && focusTrap`): a not-applicable candidate for the owner, in the total until then.
+2. `menu-868` **hides the content outside the popup from assistive technology while open** (browser; gap)
+   New for the menu in v1.10.0. Upstream skips it for the menu (`focusTrap !== undefined && focusTrap`): a not-applicable candidate for the owner, in the total until then.
+3. `menu-869` **keeps live regions outside the popup exposed to assistive technology while open** (browser; gap)
+   New for the menu in v1.10.0. Upstream skips it for the menu (`focusTrap !== undefined && focusTrap`): a not-applicable candidate for the owner, in the total until then.
+4. `menu-870` **keeps the content outside the popup exposed to assistive technology while open** (browser; gap)
+   New for the menu in v1.10.0. Upstream skips it for the menu (`focusTrap !== undefined && !(focusTrap)`): a not-applicable candidate for the owner, in the total until then.
+5. `menu-871` **keeps the popup content exposed to assistive technology while open** (browser; gap)
+   New for the menu in v1.10.0. Upstream skips it for the menu (`focusTrap !== undefined && !(focusTrap)`): a not-applicable candidate for the owner, in the total until then.
+6. `menu-872` **moves focus from the trigger into the popup on Tab** (browser; gap)
+   New for the menu in v1.10.0. Upstream skips it for the menu (`focusTrap !== undefined && !(focusTrap)`): a not-applicable candidate for the owner, in the total until then.
+7. `menu-873` **moves focus from the start of the popup back to the trigger on Shift+Tab** (browser; gap)
+   New for the menu in v1.10.0. Upstream skips it for the menu (`focusTrap !== undefined && !(focusTrap)`): a not-applicable candidate for the owner, in the total until then.
+8. `menu-874` **closes and moves focus from the end of the popup to the element after the trigger on Tab** (browser; gap)
+   New for the menu in v1.10.0. Upstream skips it for the menu (`focusTrap !== undefined && !(focusTrap)`): a not-applicable candidate for the owner, in the total until then.
+
+### focus recovery to a tabbable element
+
+1. `menu-875` **moves focus to the last tabbable element in the popup when the focused element inside it is removed** (browser; gap)
+   New for the menu in v1.10.0.
+2. `menu-876` **moves focus back to the tabbable element focused before a removed element that is not tabbable** (browser; gap)
+   New for the menu in v1.10.0.
+
+### focus recovery
+
+1. `menu-877` **$name** (browser; gap)
+   New for the menu in v1.10.0. Upstream skips it for the menu (`restoreFocus === 'popup' && skipIf(isJSDOM)`): a not-applicable candidate for the owner, in the total until then.
+2. `menu-878` **moves focus to the popup when the focused element inside it is removed** (browser; gap)
+   New for the menu in v1.10.0. Upstream skips it for the menu (`restoreFocus === 'popup' && skipIf(isJSDOM)`): a not-applicable candidate for the owner, in the total until then.
+
+## Shared suite: portalConformanceTests
+
+Called from MenuPortal.test.tsx since v1.10.0 (#6488), without `exhaustive`.
+
+### prop: container
+
+1. `menu-879` **renders the popup inside an element** (browser; gap)
+   New for the menu in v1.10.0.
+2. `menu-880` **renders the popup inside the element of a ref** (browser; gap)
+   New for the menu in v1.10.0.
+3. `menu-881` **renders the popup inside a container that is set after the first render** (browser; gap)
+   New for the menu in v1.10.0.
+4. `menu-882` **moves the popup when the container changes** (browser; gap)
+   New for the menu in v1.10.0.
+5. `menu-883` **mounts only inside the ref of $name attached in the same commit (strict: $strict)** (browser; gap)
+   New for the menu in v1.10.0.
+
+### event propagation
+
+1. `menu-884` **dispatches a nested popup click once per ancestor (stopPropagation: $stopPropagation)** (browser; gap)
+   New for the menu in v1.10.0.
+2. `menu-885` **dispatches a bubbling event from the popup to React ancestors once** (browser; gap)
+   New for the menu in v1.10.0.
+3. `menu-886` **dispatches a bubbling event from the popup to the portal element once** (browser; gap)
+   New for the menu in v1.10.0.
+
+### container resolution
+
+1. `menu-887` **mounts inside an ancestor ref before the next paint** (browser; gap)
+   New for the menu in v1.10.0. Upstream skips it for the menu (`exhaustive`): a not-applicable candidate for the owner, in the total until then.
+2. `menu-888` **mounts the popup once in a connected container when later updates replace its ref** (browser; gap)
+   New for the menu in v1.10.0. Upstream skips it for the menu (`exhaustive`): a not-applicable candidate for the owner, in the total until then.
+3. `menu-889` **$name a container that replaces a ref before it attaches** (browser; gap)
+   New for the menu in v1.10.0. Upstream skips it for the menu (`exhaustive`): a not-applicable candidate for the owner, in the total until then.
+4. `menu-890` **renders the popup in the default container when a ref stays empty** (browser; gap)
+   New for the menu in v1.10.0. Upstream skips it for the menu (`exhaustive`): a not-applicable candidate for the owner, in the total until then.
+5. `menu-891` **mounts a popup $name inside the portal it is rendered in** (browser; gap)
+   New for the menu in v1.10.0. Upstream skips it for the menu (`exhaustive`): a not-applicable candidate for the owner, in the total until then.
+6. `menu-892` **mounts deeply nested popups inside the refs of their ancestors** (browser; gap)
+   New for the menu in v1.10.0. Upstream skips it for the menu (`exhaustive`): a not-applicable candidate for the owner, in the total until then.
+7. `menu-893` **mounts sibling popups in their ancestor refs without a commit for each** (browser; gap)
+   New for the menu in v1.10.0. Upstream skips it for the menu (`exhaustive`): a not-applicable candidate for the owner, in the total until then.
+8. `menu-894` **keeps the popup connected when an exit animation removes its container in the same checkpoint** (browser; gap)
+   New for the menu in v1.10.0. Upstream skips it for the menu (`exhaustive && skipIf(isJSDOM)`): a not-applicable candidate for the owner, in the total until then.
+
+### container resolution › during a view transition
+
+1. `menu-895` **$name without canceling the transition** (browser; gap)
+   New for the menu in v1.10.0. Upstream skips it for the menu (`exhaustive && skipIf(isJSDOM || !React.ViewTransition || typeof document.startViewTransition !== 'function')`): a not-applicable candidate for the owner, in the total until then.
+2. `menu-896` **does not cancel a transition that reveals a hidden pending popup** (browser; gap)
+   New for the menu in v1.10.0. Upstream skips it for the menu (`exhaustive && skipIf(isJSDOM || !React.ViewTransition || typeof document.startViewTransition !== 'function') && skipIf(!React.Activity)`): a not-applicable candidate for the owner, in the total until then.
+
+### prop: render › $name
+
+1. `menu-897` **renders the popup after the own children of the portal element** (browser; gap)
+   New for the menu in v1.10.0. Upstream skips it for the menu (`exhaustive`): a not-applicable candidate for the owner, in the total until then.
+2. `menu-898` **dispatches a bubbling event from the popup to React ancestors once** (browser; gap)
+   New for the menu in v1.10.0. Upstream skips it for the menu (`exhaustive && skipIf(!nested)`): a not-applicable candidate for the owner, in the total until then.
+3. `menu-899` **dispatches a bubbling event from the popup to the portal element once** (browser; gap)
+   New for the menu in v1.10.0. Upstream skips it for the menu (`exhaustive`): a not-applicable candidate for the owner, in the total until then.
+4. `menu-900` **mounts the popup content in the document when the portal element is replaced** (browser; gap)
+   New for the menu in v1.10.0. Upstream skips it for the menu (`exhaustive`): a not-applicable candidate for the owner, in the total until then.
+
 # ng-primitives menu tests
 
 ## menu-trigger-group-cooldown.test.ts
 
-1. `ngmenu-1` **drops the exiting menu when its replacement opens within the cooldown** (browser; missing feature)
-   No trigger group; it is the menubar's job.
-2. `ngmenu-2` **marks the incoming menu as an instant transition** (browser; missing feature)
-   No trigger group; it is the menubar's job.
-3. `ngmenu-3` **keeps an instantly-shown menu instant until it is actually exiting** (browser; missing feature)
-   No trigger group; it is the menubar's job.
-4. `ngmenu-4` **leaves the exiting menu to finish when no cooldown is configured** (browser; missing feature)
-   No trigger group; it is the menubar's job.
+The trigger group is the menubar: `cooldown` is an input of `brnMenubarTrigger` and the window lives in the menubar's `BrnPopoverGroup`. Menubar menus open on a press, so menu A is closed by a press outside rather than by the pointer leaving. The window is as long as the cooldown of the trigger whose menu closed; ng-primitives measures it with the cooldown of the trigger being hovered.
+
+1. `ngmenu-1` **drops the exiting menu when its replacement opens within the cooldown** (browser; covered)
+   brn-menu-trigger-group-cooldown.spec.ts: "drops the exiting menu when its replacement opens within the cooldown".
+2. `ngmenu-2` **marks the incoming menu as an instant transition** (browser; covered)
+   brn-menu-trigger-group-cooldown.spec.ts: "marks the incoming menu as an instant transition". The menu shows `data-instant="group"`; `data-open` stands for `data-enter`.
+3. `ngmenu-3` **keeps an instantly-shown menu instant until it is actually exiting** (browser; covered)
+   brn-menu-trigger-group-cooldown.spec.ts: "keeps an instantly-shown menu instant until it is actually exiting". `data-open` stands for `data-enter`, `data-ending-style` for `data-exit`.
+4. `ngmenu-4` **leaves the exiting menu to finish when no cooldown is configured** (browser; covered)
+   brn-menu-trigger-group-cooldown.spec.ts: "leaves the exiting menu to finish when no cooldown is configured". Without a cooldown a hovered menubar trigger opens nothing while no menu is open, so menu B is opened by a press.
 
 ## menu-trigger-group.test.ts
 

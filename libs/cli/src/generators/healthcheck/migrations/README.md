@@ -110,6 +110,10 @@ a row alone: each 1.x test has a port in the rewrite, and where a port asserts a
 names the row (`data-disabled-empty`, in `libs/brain/button-next/parity/button-traces.md`). No health check
 reads it yet.
 
+`carousel-1x.json` lists every intended change from the 1.x carousel (helm only, on embla-carousel-angular)
+to carousel-next (helm only, on embla-carousel). No 1.x test is closed by a row alone: each 1.x test has a
+port in the rewrite (`libs/brain/carousel/parity/carousel-traces.md`). No health check reads it yet.
+
 ## The brain content parts are Popup and Panel
 
 Brain names its parts as Base UI does; helm keeps the Content names of shadcn. The health check in

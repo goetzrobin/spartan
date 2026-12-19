@@ -1,6 +1,6 @@
 import type { BrnCalendarDates } from './brn-calendar-dates';
 import type { BrnCalendarContext, BrnCalendarEvent, BrnCalendarState } from './brn-calendar-model';
-import type { BrnCalendarSelection } from './brn-calendar-selection';
+import { type BrnCalendarSelection, brnCalendarSelectionOf } from './brn-calendar-selection';
 import { nextBrnCalendarState } from './brn-calendar-steps';
 
 export function day(iso: string): Date {
@@ -47,6 +47,7 @@ export const BRN_CALENDAR_TABLE_CONTEXT: BrnCalendarContext<Date> = {
 	numberOfMonths: 1,
 	disabled: false,
 	readOnly: false,
+	preserveTime: false,
 	selection: { mode: 'single', value: null, required: false },
 };
 
@@ -58,6 +59,15 @@ export const BRN_CALENDAR_TABLE_STARTS = {
 	pristine: { kind: 'pristine' },
 	resting: { kind: 'resting', focused: day('2026-05-15'), month: day('2026-05-01') },
 	active: { kind: 'active', focused: day('2026-05-15'), month: day('2026-05-01') },
+	moving: { kind: 'moving', focused: day('2026-05-15'), month: day('2026-05-01'), from: day('2026-05-13') },
+	months: {
+		kind: 'months',
+		focused: day('2026-05-15'),
+		month: day('2026-05-01'),
+		cursor: day('2026-05-01'),
+		from: null,
+	},
+	years: { kind: 'years', focused: day('2026-05-15'), month: day('2026-05-01'), cursor: day('2026-05-01'), from: null },
 } satisfies Record<string, BrnCalendarState<Date>>;
 
 export type CalendarRow = keyof typeof BRN_CALENDAR_TABLE_STARTS;
@@ -81,6 +91,17 @@ function key(
 	} as const;
 }
 
+function cellKey(name: string) {
+	return {
+		type: 'cell-key-pressed',
+		key: name,
+		modifiers: [],
+		direction: 'ltr',
+		cell: day('2026-05-01'),
+		cause: 'key',
+	} as const;
+}
+
 const press = { type: 'day-pressed', date: day('2026-05-20'), cause: 'click' } as const;
 const picked = { mode: 'single', value: day('2026-05-20'), required: false } as const;
 
@@ -89,15 +110,22 @@ function many(value: readonly Date[]): Extract<BrnCalendarSelection<Date>, { mod
 }
 
 function range(start: Date | null, end: Date | null): BrnCalendarSelection<Date> {
-	return { mode: 'range', value: { start, end } };
+	return brnCalendarSelectionOf({ mode: 'range', required: false, min: 0, max: null }, { start, end });
 }
 
 export const BRN_CALENDAR_TABLE_COLUMNS = {
 	'day-focused': { event: { type: 'day-focused', date: day('2026-05-20') }, context: {} },
 	'day-focused/same': { event: { type: 'day-focused', date: day('2026-05-15') }, context: {} },
+	'day-focused/stale-target': { event: { type: 'day-focused', date: day('2026-05-14') }, context: {} },
 	'day-focused/other-month': { event: { type: 'day-focused', date: day('2026-06-02') }, context: {} },
 	'days-blurred': { event: { type: 'days-blurred' }, context: {} },
 	'key-pressed': { event: key('ArrowRight'), context: {} },
+	'key-pressed/from-the-day-focus-leaves': { event: { ...key('ArrowRight'), date: day('2026-05-13') }, context: {} },
+	'key-pressed/back-to-the-day-focus-leaves': {
+		event: { ...key('ArrowLeft'), date: day('2026-05-13') },
+		context: { isDateDisabled: (date) => iso(date) === '2026-05-14' },
+	},
+	'key-pressed/enter-from-the-day-focus-leaves': { event: { ...key('Enter'), date: day('2026-05-13') }, context: {} },
 	'key-pressed/rtl': { event: { ...key('ArrowRight'), direction: 'rtl' }, context: {} },
 	'key-pressed/left': { event: key('ArrowLeft'), context: {} },
 	'key-pressed/up': { event: key('ArrowUp'), context: {} },
@@ -140,6 +168,7 @@ export const BRN_CALENDAR_TABLE_COLUMNS = {
 		event: press,
 		context: { selection: range(day('2026-05-15'), day('2026-05-25')) },
 	},
+	'day-pressed/range-lone-end': { event: press, context: { selection: range(null, day('2026-05-25')) } },
 	'previous-month-pressed': { event: { type: 'previous-month-pressed' }, context: {} },
 	'previous-month-pressed/blocked': { event: { type: 'previous-month-pressed' }, context: { min: day('2026-05-01') } },
 	'previous-month-pressed/disabled': { event: { type: 'previous-month-pressed' }, context: { disabled: true } },
@@ -157,6 +186,55 @@ export const BRN_CALENDAR_TABLE_COLUMNS = {
 		event: { type: 'year-picked', year: 2027, position: 0 },
 		context: { max: day('2026-06-30') },
 	},
+	'view-opened': { event: { type: 'view-opened', view: 'months' }, context: {} },
+	'view-opened/years': { event: { type: 'view-opened', view: 'years' }, context: {} },
+	'view-opened/cursor-out-of-range': {
+		event: { type: 'view-opened', view: 'months' },
+		context: { min: day('2026-07-10') },
+	},
+	'view-opened/disabled': { event: { type: 'view-opened', view: 'years' }, context: { disabled: true } },
+	'view-closed': { event: { type: 'view-closed' }, context: {} },
+	'month-cell-pressed': { event: { type: 'month-cell-pressed', month: day('2026-08-01') }, context: {} },
+	'month-cell-pressed/cut': {
+		event: { type: 'month-cell-pressed', month: day('2026-08-01') },
+		context: { max: day('2026-08-10') },
+	},
+	'month-cell-pressed/rejected': {
+		event: { type: 'month-cell-pressed', month: day('2026-08-01') },
+		context: { max: day('2026-06-30') },
+	},
+	'month-cell-pressed/second': {
+		event: { type: 'month-cell-pressed', month: day('2026-08-01') },
+		context: { numberOfMonths: 2 },
+	},
+	'year-cell-pressed': { event: { type: 'year-cell-pressed', year: day('2029-01-01') }, context: {} },
+	'year-cell-pressed/cut': {
+		event: { type: 'year-cell-pressed', year: day('2029-01-01') },
+		context: { max: day('2029-03-10') },
+	},
+	'year-cell-pressed/rejected': {
+		event: { type: 'year-cell-pressed', year: day('2029-01-01') },
+		context: { max: day('2028-12-31') },
+	},
+	'cell-focused': { event: { type: 'cell-focused', cell: day('2026-05-01') }, context: {} },
+	'cell-focused/another-cell': { event: { type: 'cell-focused', cell: day('2026-08-01') }, context: {} },
+	'cell-key-pressed': { event: cellKey('ArrowRight'), context: {} },
+	'cell-key-pressed/from-another-cell': {
+		event: { ...cellKey('ArrowRight'), cell: day('2028-08-01') },
+		context: {},
+	},
+	'cell-key-pressed/rtl': { event: { ...cellKey('ArrowRight'), direction: 'rtl' }, context: {} },
+	'cell-key-pressed/left': { event: cellKey('ArrowLeft'), context: {} },
+	'cell-key-pressed/up': { event: cellKey('ArrowUp'), context: {} },
+	'cell-key-pressed/down': { event: cellKey('ArrowDown'), context: {} },
+	'cell-key-pressed/home': { event: cellKey('Home'), context: {} },
+	'cell-key-pressed/end': { event: cellKey('End'), context: {} },
+	'cell-key-pressed/page-up': { event: cellKey('PageUp'), context: {} },
+	'cell-key-pressed/page-down': { event: cellKey('PageDown'), context: {} },
+	'cell-key-pressed/blocked': { event: cellKey('ArrowRight'), context: { max: day('2026-05-31') } },
+	'cell-key-pressed/alt': { event: { ...cellKey('ArrowRight'), modifiers: ['Alt'] }, context: {} },
+	'cell-key-pressed/other': { event: cellKey('a'), context: {} },
+	'cell-key-pressed/disabled': { event: cellKey('ArrowRight'), context: { disabled: true } },
 } satisfies Record<string, Column>;
 
 export type CalendarColumn = keyof typeof BRN_CALENDAR_TABLE_COLUMNS;
@@ -169,6 +247,15 @@ export function calendarRowOf(state: BrnCalendarState<Date>): string {
 		case 'resting':
 		case 'active': {
 			return `${state.kind} ${iso(state.focused)} in ${iso(state.month)}`;
+		}
+		case 'moving': {
+			return `${state.kind} ${iso(state.focused)} in ${iso(state.month)} from ${iso(state.from)}`;
+		}
+		case 'months':
+		case 'years': {
+			return state.from === null
+				? `${state.kind} ${iso(state.focused)} in ${iso(state.month)} at ${iso(state.cursor)}`
+				: `${state.kind} ${iso(state.focused)} in ${iso(state.month)} at ${iso(state.cursor)} from ${iso(state.from)}`;
 		}
 	}
 }

@@ -1,0 +1,105 @@
+import { type BrnCalendarRoot } from '@spartan-ng/brain/calendar-next';
+import { HlmCalendar, HlmCalendarImports } from '@spartan-ng/helm/calendar-next';
+import { defineStories, type Story } from '../src/story';
+
+export default defineStories<BrnCalendarRoot<Date>>({
+	title: 'Calendar Next',
+	component: HlmCalendar,
+	imports: [HlmCalendarImports],
+});
+
+/** One day can be selected. */
+export const Default: Story<BrnCalendarRoot<Date>> = {
+	notes: {
+		try: 'Press a day, or Tab to the grid and use the arrow keys, Home, End, Page Up and Page Down, then Enter or Space.',
+		expect:
+			'One day is selected at a time; pressing it again clears it. The buttons at the top move one month back and forth.',
+	},
+	render: () => ({
+		props: { today: new Date(2026, 5, 15), value: new Date(2026, 5, 18) },
+		template: `
+    <hlm-calendar id='single' class='rounded-lg border' [today]='today' [defaultValue]='value' />
+    `,
+	}),
+};
+
+/** Any number of days can be selected. */
+export const Multiple: Story<BrnCalendarRoot<Date>> = {
+	notes: {
+		try: 'Press several days, then press one of them again.',
+		expect: 'Every pressed day is selected; pressing a selected day removes it.',
+	},
+	render: () => ({
+		props: {
+			today: new Date(2026, 5, 15),
+			value: [new Date(2026, 5, 9), new Date(2026, 5, 11), new Date(2026, 5, 24)],
+		},
+		template: `
+    <hlm-calendar id='multiple' class='rounded-lg border' mode='multiple' [today]='today' [defaultValue]='value' />
+    `,
+	}),
+};
+
+/** A range over two months. */
+export const Range: Story<BrnCalendarRoot<Date>> = {
+	notes: {
+		try: 'Press a day to start a range and a second day to end it. Press a third day.',
+		expect: 'The days between the two ends are marked. A press after a complete range starts a new one.',
+	},
+	render: () => ({
+		props: { today: new Date(2026, 5, 15), value: { start: new Date(2026, 5, 22), end: new Date(2026, 6, 6) } },
+		template: `
+    <hlm-calendar id='range' class='rounded-lg border' mode='range' [numberOfMonths]='2' [today]='today' [defaultValue]='value' />
+    `,
+	}),
+};
+
+/** The month and the year are chosen with selects. */
+export const MonthAndYearSelection: Story<BrnCalendarRoot<Date>> = {
+	notes: {
+		try: 'Choose another month and another year in the selects above the grid.',
+		expect: 'The grid shows the chosen month. The focused day keeps its number where the month has it.',
+	},
+	render: () => ({
+		props: { today: new Date(2026, 5, 15) },
+		template: `
+    <hlm-calendar id='selects' class='rounded-lg border' captionLayout='dropdown' [today]='today' />
+    `,
+	}),
+};
+
+/** Weekends and days outside of the allowed span cannot be selected. */
+export const DisabledDates: Story<BrnCalendarRoot<Date>> = {
+	notes: {
+		try: 'Press a Saturday or a Sunday, and move across a weekend with the arrow keys. Go to the next month.',
+		expect: 'Weekends are skipped by the keyboard and cannot be selected. Nothing after 10 July can be reached.',
+	},
+	render: () => ({
+		props: {
+			today: new Date(2026, 5, 15),
+			min: new Date(2026, 4, 20),
+			max: new Date(2026, 6, 10),
+			weekend: (date: Date) => date.getDay() === 0 || date.getDay() === 6,
+		},
+		template: `
+    <hlm-calendar id='disabled-dates' class='rounded-lg border' [today]='today' [min]='min' [max]='max' [dateDisabled]='weekend' />
+    `,
+	}),
+};
+
+/** A calendar in a right-to-left locale. */
+export const RightToLeft: Story<BrnCalendarRoot<Date>> = {
+	notes: {
+		try: 'Use the left and right arrow keys in the grid, and the two month buttons.',
+		expect:
+			'The week runs from right to left; the left arrow moves to the next day and the right arrow to the previous one.',
+	},
+	render: () => ({
+		props: { today: new Date(2026, 5, 15), value: new Date(2026, 5, 18) },
+		template: `
+    <div dir='rtl'>
+      <hlm-calendar id='rtl' class='rounded-lg border' locale='ar-EG' weekdayFormat='narrow' [weekStartsOn]='6' [today]='today' [defaultValue]='value' />
+    </div>
+    `,
+	}),
+};

@@ -21,35 +21,35 @@ function keysOf(result: BrnFilterResult<string>): readonly string[] | null {
 
 describe('brnFilterContains', () => {
 	it('matches locale-aware substrings without accent sensitivity [menu-784]', () => {
-		expect(contains('Résumé', 'resume')).toBe(true);
+		expect(contains('Résumé', 'resume', [])).toBe(true);
 	});
 
 	it('matches every text for an empty query', () => {
-		expect(contains('', '')).toBe(true);
-		expect(contains('Apple', '')).toBe(true);
+		expect(contains('', '', [])).toBe(true);
+		expect(contains('Apple', '', [])).toBe(true);
 	});
 
 	it('ignores case and punctuation, and finds the query anywhere in the text', () => {
-		expect(contains('Save As…', 'save as')).toBe(true);
-		expect(contains('Pineapple', 'APPLE')).toBe(true);
-		expect(contains('co-operate', 'cooperate')).toBe(false);
+		expect(contains('Save As…', 'save as', [])).toBe(true);
+		expect(contains('Pineapple', 'APPLE', [])).toBe(true);
+		expect(contains('co-operate', 'cooperate', [])).toBe(false);
 	});
 
 	it('does not match a text that lacks the query or is shorter than it', () => {
-		expect(contains('Apple', 'pear')).toBe(false);
-		expect(contains('Ap', 'apple')).toBe(false);
+		expect(contains('Apple', 'pear', [])).toBe(false);
+		expect(contains('Ap', 'apple', [])).toBe(false);
 	});
 });
 
 describe('brnFilterStartsWith and brnFilterEndsWith', () => {
 	it('compare only the start or the end of the text', () => {
-		expect(brnFilterStartsWith(collator)('Éclair', 'ecl')).toBe(true);
-		expect(brnFilterStartsWith(collator)('Éclair', 'clair')).toBe(false);
-		expect(brnFilterEndsWith(collator)('Éclair', 'AIR')).toBe(true);
-		expect(brnFilterEndsWith(collator)('Éclair', 'ecl')).toBe(false);
-		expect(brnFilterEndsWith(collator)('air', 'eclair')).toBe(false);
-		expect(brnFilterStartsWith(collator)('Éclair', '')).toBe(true);
-		expect(brnFilterEndsWith(collator)('Éclair', '')).toBe(true);
+		expect(brnFilterStartsWith(collator)('Éclair', 'ecl', [])).toBe(true);
+		expect(brnFilterStartsWith(collator)('Éclair', 'clair', [])).toBe(false);
+		expect(brnFilterEndsWith(collator)('Éclair', 'AIR', [])).toBe(true);
+		expect(brnFilterEndsWith(collator)('Éclair', 'ecl', [])).toBe(false);
+		expect(brnFilterEndsWith(collator)('air', 'eclair', [])).toBe(false);
+		expect(brnFilterStartsWith(collator)('Éclair', '', [])).toBe(true);
+		expect(brnFilterEndsWith(collator)('Éclair', '', [])).toBe(true);
 	});
 });
 
@@ -134,9 +134,9 @@ describe('brnFilterRendered', () => {
 
 describe('brnFilterGroupIsHidden', () => {
 	const groups: readonly BrnFilterGroup[] = [
-		{ key: 'outer', parent: null },
-		{ key: 'inner', parent: 'outer' },
-		{ key: 'empty', parent: null },
+		{ key: 'outer', parent: null, retained: false },
+		{ key: 'inner', parent: 'outer', retained: false },
+		{ key: 'empty', parent: null, retained: false },
 	];
 	const entries = [entry('a', 'Apple', { group: 'inner' }), entry('b', 'Banana', { group: 'outer' })];
 	const matching = (...keys: string[]): BrnFilterResult<string> => ({ kind: 'matched', keys, sorted: false });
@@ -157,7 +157,7 @@ describe('brnFilterGroupIsHidden', () => {
 	});
 
 	it('keeps a group whose nested group has no items yet', () => {
-		const pending: readonly BrnFilterGroup[] = [...groups, { key: 'pending', parent: 'outer' }];
+		const pending: readonly BrnFilterGroup[] = [...groups, { key: 'pending', parent: 'outer', retained: false }];
 		expect(brnFilterGroupIsHidden(entries, pending, matching(), 'outer')).toBe(false);
 	});
 
@@ -168,8 +168,8 @@ describe('brnFilterGroupIsHidden', () => {
 
 	it('ends on groups that name each other as parent', () => {
 		const cycle: readonly BrnFilterGroup[] = [
-			{ key: 'x', parent: 'y' },
-			{ key: 'y', parent: 'x' },
+			{ key: 'x', parent: 'y', retained: false },
+			{ key: 'y', parent: 'x', retained: false },
 		];
 		expect(brnFilterGroupIsHidden([entry('a', 'Apple', { group: 'x' })], cycle, matching(), 'x')).toBe(false);
 		expect(brnFilterGroupIsHidden([entry('a', 'Apple', { group: 'x' })], cycle, matching('a'), 'y')).toBe(false);

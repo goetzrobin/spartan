@@ -54,18 +54,26 @@ describe('BrnInputOtp, Base UI OTPFieldRoot: field and accessibility', () => {
 		expect(screen.getByText('Verification code')).toHaveAttribute('for', textboxes()[0].id);
 	});
 
-	it('applies the field description to the group [otp-92]', async () => {
+	it('combines external and field descriptions in order without repeating ids [otp-92]', async () => {
 		await render(
 			`<div brnField>
+				<p id="external-description">Use your backup phone.</p>
 				<label brnFieldLabel data-testid="label">Verification code</label>
-				<p brnFieldDescription data-testid="description">Enter the code.</p>
-				<brn-input-otp length="6" aria-describedby="external-description">${otpSlots(6)}</brn-input-otp>
+				<p brnFieldDescription id="説明">Enter the code.</p>
+				<p brnFieldDescription id="expiry">It expires in five minutes.</p>
+				<brn-input-otp length="6" [aria-describedby]="describedBy">${otpSlots(6)}</brn-input-otp>
 			</div>`,
-			{ imports: otpImports },
+			{
+				imports: otpImports,
+				componentProperties: { describedBy: '\t external-description\n説明  external-description ' },
+			},
 		);
-		const group = screen.getByRole('group', { name: 'Verification code' });
+		const group = screen.getByRole('group', {
+			name: 'Verification code',
+			description: 'Use your backup phone. Enter the code. It expires in five minutes.',
+		});
 		expect(group).toHaveAttribute('aria-labelledby', screen.getByTestId('label').id);
-		expect(group).toHaveAttribute('aria-describedby', `external-description ${screen.getByTestId('description').id}`);
+		expect(group).toHaveAttribute('aria-describedby', 'external-description 説明 expiry');
 	});
 
 	it('validates the latest value only after focus leaves the OTP field in onBlur mode [otp-93]', async () => {

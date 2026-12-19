@@ -52,6 +52,7 @@ describe('BrnDrawer close', () => {
 		const step = nextBrnDrawerState(after([]), { type: 'closed', reason: 'close-press' }, context);
 		expect(step.commands).toEqual([
 			{ type: 'emit-snap-point-change', change: { kind: 'drawer-closed', value: 0.5, reason: 'close-press' } },
+			{ type: 'unlisten-touch-moves' },
 		]);
 	});
 
@@ -67,16 +68,26 @@ describe('BrnDrawer close', () => {
 			context,
 		);
 		expect(step.state.kind).toBe('pressed');
-		expect(step.commands[0]).toEqual({
-			type: 'emit-snap-point-change',
-			change: { kind: 'swipe-refused', value: 0.5 },
-		});
+		expect(step.commands.slice(0, 2)).toEqual([
+			{ type: 'cancel-open-input-frame' },
+			{ type: 'emit-snap-point-change', change: { kind: 'swipe-refused', value: 0.5 } },
+		]);
 	});
 
 	it('resets a waiting drawer to the default snap point once its parent closes it', () => {
 		const step = nextBrnDrawerState(waiting, { type: 'closed', reason: 'swipe' }, context);
 		expect(step.state.kind).toBe('dismissed');
-		expect(step.commands).toEqual([{ type: 'emit-snap-point-change', change: { kind: 'swipe-closed', value: 0.5 } }]);
+		expect(step.commands).toEqual([
+			{ type: 'cancel-open-input-frame' },
+			{ type: 'emit-snap-point-change', change: { kind: 'swipe-closed', value: 0.5 } },
+			{ type: 'unlisten-touch-moves' },
+		]);
+	});
+
+	it('restores a waiting drawer when no frame can be waited for, and leaves no wait to cancel', () => {
+		const step = nextBrnDrawerState(waiting, { type: 'open-input-frame-ended', outcome: 'refused' }, context);
+		expect(step.state.kind).toBe('resting');
+		expect(step.commands).toEqual([{ type: 'emit-snap-point-change', change: { kind: 'swipe-refused', value: 0.5 } }]);
 	});
 
 	it('lets a swipe start only on an open drawer with no nested drawer open', () => {
@@ -85,5 +96,28 @@ describe('BrnDrawer close', () => {
 			false,
 			false,
 		]);
+	});
+
+	it('restores instead of deciding a release once the popup unmounted mid-swipe, as drw-182', () => {
+		const flick: readonly BrnDrawerEvent[] = [
+			{ type: 'swipe-pressed', source: mouse, pointer: pointer(0, 1000) },
+			{ type: 'swipe-moved', source: mouse, pointer: pointer(20, 1001) },
+		];
+		const release: BrnDrawerEvent = { type: 'swipe-released', source: mouse, pointer: pointer(30, 1003) };
+		const mounted = after([...flick, { type: 'swipe-moved', source: mouse, pointer: pointer(30, 1002) }]);
+		const unmounted = after([
+			...flick,
+			{ type: 'popup-unmounted' },
+			{ type: 'swipe-moved', source: mouse, pointer: pointer(30, 1002) },
+		]);
+
+		expect(nextBrnDrawerState(mounted, release, context).state.kind).toBe('dismissing');
+		expect(unmounted.kind).toBe('swiping');
+		const step = nextBrnDrawerState(unmounted, release, context);
+		expect([step.state.kind, step.state.kind === 'destroyed' ? null : step.state.popup]).toEqual([
+			'resting',
+			'unmounted',
+		]);
+		expect(step.commands).toEqual([{ type: 'release-pointer', pointerId: 1 }]);
 	});
 });

@@ -1,29 +1,21 @@
-import type { BrnModifierKey, BrnTextDirection } from '@spartan-ng/brain/core';
 import {
-	type BrnCalendarLimits,
 	type BrnCalendarSearchStep,
 	brnCalendarNearestEnabledInMonth,
 	brnCalendarResolve,
-	brnCalendarWithin,
 } from './brn-calendar-availability';
-import {
-	BRN_CALENDAR_DAYS_PER_WEEK,
-	brnCalendarMonthEnd,
-	brnCalendarMonthStart,
-	brnCalendarSameDay,
-	brnCalendarShiftDays,
-	brnCalendarShiftMonthStart,
-	brnCalendarShiftMonths,
-} from './brn-calendar-dates';
+import { brnCalendarMonthStart, brnCalendarSameDay, brnCalendarShiftMonthStart } from './brn-calendar-dates';
+import { brnCalendarKeyMove } from './brn-calendar-keys';
 import type {
 	BrnCalendarChangeReason,
 	BrnCalendarCommand,
 	BrnCalendarContext,
+	BrnCalendarDaysState,
 	BrnCalendarEvent,
 	BrnCalendarState,
 	BrnCalendarStep,
 } from './brn-calendar-model';
-import { brnCalendarSelect } from './brn-calendar-selection';
+import { brnCalendarPickedDate, brnCalendarSelect } from './brn-calendar-selection';
+import { brnCalendarIgnored, brnCalendarPickingStep, brnCalendarViewOpened } from './brn-calendar-view-steps';
 import {
 	brnCalendarDayDisabled,
 	brnCalendarPlace,
@@ -31,24 +23,18 @@ import {
 	brnCalendarWindow,
 } from './brn-calendar-views';
 
-const MONTHS_PER_YEAR = 12;
-
-interface Move<D> {
-	readonly target: D;
-	readonly step: BrnCalendarSearchStep;
-	readonly limits: BrnCalendarLimits<D>;
-}
-
-function ignored<D, Cause>(state: BrnCalendarState<D>): BrnCalendarStep<D, Cause> {
-	return { state, commands: [], result: 'ignored' };
-}
-
 function focusing<D, Cause>(context: BrnCalendarContext<D>, date: D): BrnCalendarCommand<D, Cause> {
 	return { type: 'focus-day', date, month: brnCalendarMonthStart(context.dates, date) };
 }
 
+function travelling<D>(context: BrnCalendarContext<D>, focused: D, month: D, from: D): BrnCalendarState<D> {
+	return brnCalendarSameDay(context.dates, focused, from)
+		? { kind: 'active', focused, month }
+		: { kind: 'moving', focused, month, from: context.dates.startOfDay(from) };
+}
+
 function shown<D, Cause>(
-	state: BrnCalendarState<D>,
+	state: BrnCalendarDaysState<D>,
 	context: BrnCalendarContext<D>,
 	focused: D,
 	month: D,
@@ -65,62 +51,59 @@ function shown<D, Cause>(
 				result: 'accepted',
 			};
 		}
+		case 'moving': {
+			return {
+				state: travelling(context, focused, month, state.from),
+				commands: [focusing(context, focused)],
+				result: 'accepted',
+			};
+		}
 	}
 }
 
-function blurred<D, Cause>(state: BrnCalendarState<D>): BrnCalendarStep<D, Cause> {
+function dayFocused<D, Cause>(
+	state: BrnCalendarDaysState<D>,
+	context: BrnCalendarContext<D>,
+	focused: D,
+): BrnCalendarStep<D, Cause> {
+	const arrived: BrnCalendarStep<D, Cause> = {
+		state: {
+			kind: 'active',
+			focused,
+			month: brnCalendarWindow(context, brnCalendarPlace(state, context).month, focused),
+		},
+		commands: [],
+		result: 'accepted',
+	};
 	switch (state.kind) {
 		case 'pristine':
 		case 'resting': {
-			return ignored(state);
+			return arrived;
 		}
 		case 'active': {
-			return { state: { ...state, kind: 'resting' }, commands: [], result: 'accepted' };
+			return brnCalendarSameDay(context.dates, state.focused, focused) ? brnCalendarIgnored(state) : arrived;
+		}
+		case 'moving': {
+			return brnCalendarSameDay(context.dates, state.focused, focused) ? arrived : brnCalendarIgnored(state);
 		}
 	}
 }
 
-function moveOf<D>(
-	context: BrnCalendarContext<D>,
-	key: string,
-	modifiers: readonly BrnModifierKey[],
-	date: D,
-	direction: BrnTextDirection,
-): Move<D> | null {
-	const { dates } = context;
-	const forward: BrnCalendarSearchStep = direction === 'rtl' ? -1 : 1;
-	const shifted = modifiers.length === 1 && modifiers[0] === 'Shift';
-	if (modifiers.length > 0 && !(shifted && (key === 'PageUp' || key === 'PageDown'))) return null;
-	const month = brnCalendarWithin(context, brnCalendarMonthStart(dates, date), brnCalendarMonthEnd(dates, date));
-	switch (key) {
-		case 'ArrowRight': {
-			return { target: brnCalendarShiftDays(dates, date, forward), step: forward, limits: context };
+function blurred<D, Cause>(state: BrnCalendarDaysState<D>): BrnCalendarStep<D, Cause> {
+	switch (state.kind) {
+		case 'pristine':
+		case 'resting': {
+			return brnCalendarIgnored(state);
 		}
-		case 'ArrowLeft': {
-			return { target: brnCalendarShiftDays(dates, date, -forward), step: forward === 1 ? -1 : 1, limits: context };
-		}
-		case 'ArrowDown': {
-			return { target: brnCalendarShiftDays(dates, date, BRN_CALENDAR_DAYS_PER_WEEK), step: 1, limits: context };
-		}
-		case 'ArrowUp': {
-			return { target: brnCalendarShiftDays(dates, date, -BRN_CALENDAR_DAYS_PER_WEEK), step: -1, limits: context };
-		}
-		case 'Home': {
-			return { target: brnCalendarMonthStart(dates, date), step: 1, limits: month };
-		}
-		case 'End': {
-			return { target: brnCalendarMonthEnd(dates, date), step: -1, limits: month };
-		}
-		case 'PageUp': {
-			const target = brnCalendarShiftMonths(dates, date, shifted ? -MONTHS_PER_YEAR : -1);
-			return { target, step: -1, limits: context };
-		}
-		case 'PageDown': {
-			const target = brnCalendarShiftMonths(dates, date, shifted ? MONTHS_PER_YEAR : 1);
-			return { target, step: 1, limits: context };
+		case 'active':
+		case 'moving': {
+			return {
+				state: { kind: 'resting', focused: state.focused, month: state.month },
+				commands: [],
+				result: 'accepted',
+			};
 		}
 	}
-	return null;
 }
 
 function selecting<D, Cause>(
@@ -130,83 +113,91 @@ function selecting<D, Cause>(
 	cause: Cause,
 ): readonly BrnCalendarCommand<D, Cause>[] {
 	if (context.readOnly) return [];
-	const selection = brnCalendarSelect(context.dates, context.selection, context.dates.startOfDay(date));
+	const picked = brnCalendarPickedDate(context.dates, context.selection, context.preserveTime, date);
+	const selection = brnCalendarSelect(context.dates, context.selection, picked);
 	return selection === null ? [] : [{ type: 'propose-change', selection, reason, cause }];
 }
 
+function keyOrigin<D>(state: BrnCalendarDaysState<D>, context: BrnCalendarContext<D>, date: D): D {
+	switch (state.kind) {
+		case 'pristine':
+		case 'resting':
+		case 'active': {
+			return date;
+		}
+		case 'moving': {
+			return brnCalendarSameDay(context.dates, date, state.from) ? state.focused : date;
+		}
+	}
+}
+
 function keyPressed<D, Cause>(
-	state: BrnCalendarState<D>,
+	state: BrnCalendarDaysState<D>,
 	event: Extract<BrnCalendarEvent<D, Cause>, { type: 'key-pressed' }>,
 	context: BrnCalendarContext<D>,
 ): BrnCalendarStep<D, Cause> {
-	if (context.disabled) return ignored(state);
+	if (context.disabled) return brnCalendarIgnored(state);
 	const { dates } = context;
 	const place = brnCalendarPlace(state, context);
+	const origin = keyOrigin(state, context, event.date);
 	if (event.modifiers.length === 0 && (event.key === 'Enter' || event.key === ' ')) {
-		if (brnCalendarDayDisabled(context, event.date)) return ignored(state);
-		const focused = dates.startOfDay(event.date);
+		if (brnCalendarDayDisabled(context, origin)) return brnCalendarIgnored(state);
+		const focused = dates.startOfDay(origin);
 		return {
-			state: { kind: 'active', focused, month: brnCalendarWindow(context, place.month, focused) },
+			state: travelling(context, focused, brnCalendarWindow(context, place.month, focused), event.date),
 			commands: [
 				{ type: 'prevent-default', cause: event.cause },
-				...selecting(context, event.date, 'keyboard', event.cause),
+				...selecting(context, origin, 'keyboard', event.cause),
 			],
 			result: 'accepted',
 		};
 	}
-	const move = moveOf(context, event.key, event.modifiers, event.date, event.direction);
-	if (move === null) return ignored(state);
-	const focused = brnCalendarResolve(move.limits, move.target, move.step) ?? dates.startOfDay(event.date);
+	const move = brnCalendarKeyMove(context, event.key, event.modifiers, origin, event.direction);
+	if (move === null) return brnCalendarIgnored(state);
+	const focused = brnCalendarResolve(move.limits, move.target, move.step) ?? dates.startOfDay(origin);
 	return {
-		state: { kind: 'active', focused, month: brnCalendarWindow(context, place.month, focused) },
+		state: travelling(context, focused, brnCalendarWindow(context, place.month, focused), event.date),
 		commands: [{ type: 'prevent-default', cause: event.cause }, focusing(context, focused)],
 		result: 'accepted',
 	};
 }
 
 function monthStepped<D, Cause>(
-	state: BrnCalendarState<D>,
+	state: BrnCalendarDaysState<D>,
 	context: BrnCalendarContext<D>,
 	step: BrnCalendarSearchStep,
 ): BrnCalendarStep<D, Cause> {
 	const place = brnCalendarPlace(state, context);
 	const focused = brnCalendarStepTarget(context, place, step);
-	if (focused === null) return ignored(state);
+	if (focused === null) return brnCalendarIgnored(state);
 	const month = brnCalendarShiftMonthStart(context.dates, place.month, step);
 	return shown(state, context, focused, brnCalendarWindow(context, month, focused));
 }
 
 function monthPicked<D, Cause>(
-	state: BrnCalendarState<D>,
+	state: BrnCalendarDaysState<D>,
 	context: BrnCalendarContext<D>,
 	position: number,
 	pick: (shown: D) => D,
 ): BrnCalendarStep<D, Cause> {
-	if (context.disabled) return ignored(state);
+	if (context.disabled) return brnCalendarIgnored(state);
 	const { dates } = context;
 	const place = brnCalendarPlace(state, context);
 	const picked = brnCalendarMonthStart(dates, pick(brnCalendarShiftMonthStart(dates, place.month, position)));
 	const focused = brnCalendarNearestEnabledInMonth(context, picked, dates.getDate(place.focused));
-	if (focused === null) return ignored(state);
+	if (focused === null) return brnCalendarIgnored(state);
 	return shown(state, context, focused, brnCalendarShiftMonthStart(dates, picked, -position));
 }
 
-function stepped<D, Cause>(
-	state: BrnCalendarState<D>,
+function daysStepped<D, Cause>(
+	state: BrnCalendarDaysState<D>,
 	event: BrnCalendarEvent<D, Cause>,
 	context: BrnCalendarContext<D>,
 ): BrnCalendarStep<D, Cause> {
 	const { dates } = context;
 	switch (event.type) {
 		case 'day-focused': {
-			const place = brnCalendarPlace(state, context);
-			const focused = dates.startOfDay(event.date);
-			if (state.kind === 'active' && brnCalendarSameDay(dates, state.focused, focused)) return ignored(state);
-			return {
-				state: { kind: 'active', focused, month: brnCalendarWindow(context, place.month, focused) },
-				commands: [],
-				result: 'accepted',
-			};
+			return dayFocused(state, context, dates.startOfDay(event.date));
 		}
 		case 'days-blurred': {
 			return blurred(state);
@@ -215,7 +206,7 @@ function stepped<D, Cause>(
 			return keyPressed(state, event, context);
 		}
 		case 'day-pressed': {
-			if (brnCalendarDayDisabled(context, event.date)) return ignored(state);
+			if (brnCalendarDayDisabled(context, event.date)) return brnCalendarIgnored(state);
 			const place = brnCalendarPlace(state, context);
 			const focused = dates.startOfDay(event.date);
 			return {
@@ -235,6 +226,35 @@ function stepped<D, Cause>(
 		}
 		case 'year-picked': {
 			return monthPicked(state, context, event.position, (shown) => dates.set(shown, { year: event.year }));
+		}
+		case 'view-opened': {
+			return brnCalendarViewOpened(state, context, event.view);
+		}
+		case 'view-closed':
+		case 'month-cell-pressed':
+		case 'year-cell-pressed':
+		case 'cell-focused':
+		case 'cell-key-pressed': {
+			return brnCalendarIgnored(state);
+		}
+	}
+}
+
+function stepped<D, Cause>(
+	state: BrnCalendarState<D>,
+	event: BrnCalendarEvent<D, Cause>,
+	context: BrnCalendarContext<D>,
+): BrnCalendarStep<D, Cause> {
+	switch (state.kind) {
+		case 'pristine':
+		case 'resting':
+		case 'active':
+		case 'moving': {
+			return daysStepped(state, event, context);
+		}
+		case 'months':
+		case 'years': {
+			return brnCalendarPickingStep(state, event, context);
 		}
 	}
 }

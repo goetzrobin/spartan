@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import {
 	brnCalendarDaySelection,
+	brnCalendarRangeOf,
 	brnCalendarSelect,
 	type BrnCalendarSelection,
 	brnCalendarSelectionAnchor,
 	brnCalendarSelectionOf,
 	type BrnCalendarSelectionRules,
+	brnCalendarSelectionValue,
 	brnCalendarValueFilled,
 	brnCalendarValuesEqual,
 } from './brn-calendar-selection';
@@ -18,6 +20,9 @@ const rules = (overrides: Partial<BrnCalendarSelectionRules> = {}): BrnCalendarS
 	max: null,
 	...overrides,
 });
+
+const ranged = (start: Date | null, end: Date | null): BrnCalendarSelection<Date> =>
+	brnCalendarSelectionOf(rules({ mode: 'range' }), { start, end });
 
 describe('calendar selection', () => {
 	describe('reading a value as the selection of a mode', () => {
@@ -45,11 +50,45 @@ describe('calendar selection', () => {
 
 		it('reads a start and an end as the range selection and anything else as an empty range', () => {
 			const range = rules({ mode: 'range' });
-			expect(brnCalendarSelectionOf(range, { start: day('2026-05-15'), end: null }).value).toEqual({
-				start: day('2026-05-15'),
+			expect(brnCalendarSelectionValue(brnCalendarSelectionOf(range, { start: day('2026-05-15'), end: null }))).toEqual(
+				{
+					start: day('2026-05-15'),
+					end: null,
+				},
+			);
+			expect(brnCalendarSelectionValue(brnCalendarSelectionOf(range, day('2026-05-15')))).toEqual({
+				start: null,
 				end: null,
 			});
-			expect(brnCalendarSelectionOf(range, day('2026-05-15')).value).toEqual({ start: null, end: null });
+		});
+
+		it('reads a range once as empty, started or complete', () => {
+			const range = rules({ mode: 'range' });
+			const from = day('2026-05-15');
+			const to = day('2026-05-18');
+			expect(brnCalendarSelectionOf(range, { start: null, end: null }).value).toEqual({ kind: 'empty' });
+			expect(brnCalendarSelectionOf(range, null).value).toEqual({ kind: 'empty' });
+			expect(brnCalendarSelectionOf(range, { start: from, end: null }).value).toEqual({ kind: 'started', start: from });
+			expect(brnCalendarSelectionOf(range, { start: from, end: to }).value).toEqual({
+				kind: 'complete',
+				start: from,
+				end: to,
+			});
+		});
+
+		it('reads an end without a start as a complete range of that one day', () => {
+			const lone = brnCalendarSelectionOf(rules({ mode: 'range' }), { start: null, end: day('2026-05-18') });
+			expect(lone.value).toEqual({ kind: 'complete', start: day('2026-05-18'), end: day('2026-05-18') });
+			expect(brnCalendarSelectionAnchor(lone)).toEqual(day('2026-05-18'));
+			expect(brnCalendarDaySelection(dates, lone, day('2026-05-18'))).toEqual({
+				selected: true,
+				rangeStart: true,
+				rangeEnd: true,
+				rangeMiddle: false,
+			});
+			expect(brnCalendarDaySelection(dates, lone, day('2026-05-17')).rangeMiddle).toBe(false);
+			const next = brnCalendarSelect(dates, lone, day('2026-05-10'));
+			expect(next === null ? null : brnCalendarSelectionValue(next)).toEqual({ start: day('2026-05-10'), end: null });
 		});
 	});
 
@@ -57,11 +96,12 @@ describe('calendar selection', () => {
 		const pressed = (start: string | null, end: string | null, date: string) => {
 			const next = brnCalendarSelect(
 				dates,
-				{ mode: 'range', value: { start: start === null ? null : day(start), end: end === null ? null : day(end) } },
+				ranged(start === null ? null : day(start), end === null ? null : day(end)),
 				day(date),
 			);
 			if (next?.mode !== 'range') throw new Error('a range press keeps the range mode');
-			return [next.value.start, next.value.end].map((date) => (date === null ? null : iso(date)));
+			const value = brnCalendarRangeOf(next.value);
+			return [value.start, value.end].map((date) => (date === null ? null : iso(date)));
 		};
 
 		it('starts a range, ends it after the start, swaps a day before the start and restarts a full range', () => {
@@ -74,7 +114,7 @@ describe('calendar selection', () => {
 		});
 
 		it('marks the start, the end and the days between, and selects only the two ends', () => {
-			const selection = { mode: 'range', value: { start: day('2026-05-15'), end: day('2026-05-18') } } as const;
+			const selection = ranged(day('2026-05-15'), day('2026-05-18'));
 			const marks = (date: string) => brnCalendarDaySelection(dates, selection, day(date));
 			expect(marks('2026-05-14')).toEqual({ selected: false, rangeStart: false, rangeEnd: false, rangeMiddle: false });
 			expect(marks('2026-05-15')).toEqual({ selected: true, rangeStart: true, rangeEnd: false, rangeMiddle: false });
@@ -84,7 +124,7 @@ describe('calendar selection', () => {
 		});
 
 		it('has no days between while the range is open', () => {
-			const selection: BrnCalendarSelection<Date> = { mode: 'range', value: { start: day('2026-05-15'), end: null } };
+			const selection = ranged(day('2026-05-15'), null);
 			expect(brnCalendarDaySelection(dates, selection, day('2026-05-16')).rangeMiddle).toBe(false);
 			expect(brnCalendarSelectionAnchor(selection)).toEqual(day('2026-05-15'));
 		});

@@ -8,6 +8,7 @@ import {
 	inject,
 	input,
 } from '@angular/core';
+import type { BrnMs } from '@spartan-ng/brain/core';
 import { BrnMenuStore } from '@spartan-ng/brain/menu-next';
 import {
 	BrnPopover,
@@ -19,6 +20,7 @@ import {
 	toBrnTriggerId,
 } from '@spartan-ng/brain/popover-next';
 import { BrnMenubar, type BrnMenubarEntry, type BrnMenubarInput } from './brn-menubar';
+import { brnMenubarCooldown, brnMenubarCooldownInput, injectBrnMenubarConfig } from './brn-menubar-config';
 import { brnMenubarTriggerAction } from './model/brn-menubar-keys';
 
 @Directive({
@@ -45,7 +47,9 @@ import { brnMenubarTriggerAction } from './model/brn-menubar-keys';
 export class BrnMenubarTrigger implements OnInit, OnDestroy {
 	public readonly id = input<string | undefined>(undefined);
 	public readonly disabled = input<boolean, unknown>(false, { transform: booleanAttribute });
+	public readonly cooldown = input<BrnMs | undefined, unknown>(undefined, { transform: brnMenubarCooldownInput });
 
+	private readonly _config = injectBrnMenubarConfig();
 	private readonly _menu = inject(BrnMenuStore);
 	protected readonly _popover = inject(BrnPopover);
 	private readonly _menubar = inject(BrnMenubar);
@@ -62,6 +66,7 @@ export class BrnMenubarTrigger implements OnInit, OnDestroy {
 
 	protected readonly _native = this._element instanceof HTMLButtonElement;
 	public readonly isDisabled = computed(() => this.disabled() || this._menubar.disabled());
+	public readonly cooldownMs = computed(() => this.cooldown() ?? brnMenubarCooldown(this._config.cooldown));
 	public readonly triggerId = computed(() => this._registered() ?? this.id() ?? this._generatedId);
 	protected readonly _active = computed(() => {
 		const state = this._popover.api.state();
@@ -71,6 +76,7 @@ export class BrnMenubarTrigger implements OnInit, OnDestroy {
 		element: this._element,
 		menu: this._menu,
 		disabled: () => this.isDisabled(),
+		cooldown: () => this.cooldownMs(),
 		open: (highlight, from) => {
 			this._open(highlight, from);
 		},

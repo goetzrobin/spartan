@@ -1,11 +1,14 @@
 import {
-	type BrnCalendarSearchStep,
+	brnCalendarAfterMax,
+	brnCalendarBeforeMin,
 	brnCalendarNearestEnabledInMonth,
+	type BrnCalendarSearchStep,
 	brnCalendarSettle,
 	brnCalendarUnavailable,
 } from './brn-calendar-availability';
 import {
 	BRN_CALENDAR_DAYS_PER_WEEK,
+	BRN_CALENDAR_MONTHS_PER_YEAR,
 	brnCalendarCompareMonths,
 	brnCalendarMonthEnd,
 	brnCalendarMonthStart,
@@ -33,6 +36,8 @@ export interface BrnCalendarDayMarks extends BrnCalendarDaySelection {
 	readonly today: boolean;
 	readonly disabled: boolean;
 	readonly tabStop: boolean;
+	readonly focused: boolean;
+	readonly selectedSingle: boolean;
 }
 
 const WEEKS_LIMIT = 8;
@@ -55,7 +60,10 @@ export function brnCalendarPlace<D>(state: BrnCalendarState<D>, context: BrnCale
 			return { focused, month: brnCalendarMonthStart(context.dates, focused) };
 		}
 		case 'resting':
-		case 'active': {
+		case 'active':
+		case 'moving':
+		case 'months':
+		case 'years': {
 			const focused = brnCalendarSettle(context, state.focused);
 			return { focused, month: brnCalendarWindow(context, state.month, focused) };
 		}
@@ -93,7 +101,23 @@ export function brnCalendarDayDisabled<D>(context: BrnCalendarContext<D>, date: 
 	return context.disabled || brnCalendarUnavailable(context, date);
 }
 
+function focusInDays<D>(state: BrnCalendarState<D>): boolean {
+	switch (state.kind) {
+		case 'pristine':
+		case 'resting':
+		case 'months':
+		case 'years': {
+			return false;
+		}
+		case 'active':
+		case 'moving': {
+			return true;
+		}
+	}
+}
+
 export function brnCalendarDayMarks<D>(
+	state: BrnCalendarState<D>,
 	context: BrnCalendarContext<D>,
 	place: BrnCalendarPlace<D>,
 	month: D,
@@ -101,12 +125,16 @@ export function brnCalendarDayMarks<D>(
 ): BrnCalendarDayMarks {
 	const { dates } = context;
 	const outside = !brnCalendarSameMonth(dates, date, month);
+	const selection = brnCalendarDaySelection(dates, context.selection, date);
+	const tabStop = !outside && brnCalendarSameDay(dates, date, place.focused);
 	return {
-		...brnCalendarDaySelection(dates, context.selection, date),
+		...selection,
 		outside,
 		today: brnCalendarSameDay(dates, date, context.today),
 		disabled: brnCalendarDayDisabled(context, date),
-		tabStop: !outside && brnCalendarSameDay(dates, date, place.focused),
+		tabStop,
+		focused: tabStop && focusInDays(state),
+		selectedSingle: selection.selected && !selection.rangeStart && !selection.rangeEnd,
 	};
 }
 
@@ -118,4 +146,72 @@ export function brnCalendarStepTarget<D>(
 	if (context.disabled) return null;
 	const month = brnCalendarShiftMonthStart(context.dates, place.focused, step);
 	return brnCalendarNearestEnabledInMonth(context, month, context.dates.getDate(place.focused));
+}
+
+export interface BrnCalendarMonthOption<D> {
+	readonly value: number;
+	readonly month: D;
+	readonly selected: boolean;
+	readonly disabled: boolean;
+}
+
+export interface BrnCalendarYearOption<D> {
+	readonly value: number;
+	readonly month: D;
+	readonly selected: boolean;
+	readonly disabled: boolean;
+}
+
+export interface BrnCalendarYearSpan {
+	readonly before: number;
+	readonly after: number;
+}
+
+export function brnCalendarMonthOutOfRange<D>(context: BrnCalendarContext<D>, month: D): boolean {
+	const { dates } = context;
+	return (
+		context.disabled ||
+		brnCalendarBeforeMin(context, brnCalendarMonthEnd(dates, month)) ||
+		brnCalendarAfterMax(context, brnCalendarMonthStart(dates, month))
+	);
+}
+
+export function brnCalendarMonthPosition<D>(
+	context: BrnCalendarContext<D>,
+	shown: readonly D[],
+	month: D,
+): number | null {
+	const position = shown.findIndex((entry) => brnCalendarSameMonth(context.dates, entry, month));
+	return position === -1 ? null : position;
+}
+
+export function brnCalendarMonthOptions<D>(
+	context: BrnCalendarContext<D>,
+	shown: D,
+): readonly BrnCalendarMonthOption<D>[] {
+	const { dates } = context;
+	const first = brnCalendarMonthStart(dates, shown);
+	const current = dates.getMonth(first);
+	return Array.from({ length: BRN_CALENDAR_MONTHS_PER_YEAR }, (_, value) => {
+		const month = brnCalendarMonthStart(dates, dates.set(first, { month: value }));
+		return { value, month, selected: value === current, disabled: brnCalendarMonthOutOfRange(context, month) };
+	});
+}
+
+export function brnCalendarYearOptions<D>(
+	context: BrnCalendarContext<D>,
+	shown: D,
+	span: BrnCalendarYearSpan,
+): readonly BrnCalendarYearOption<D>[] {
+	const { dates } = context;
+	const first = brnCalendarMonthStart(dates, shown);
+	const current = dates.getYear(first);
+	const today = dates.getYear(context.today);
+	const from = Math.min(today - Math.max(span.before, 0), current);
+	const to = Math.max(today + Math.max(span.after, 0), current);
+	return Array.from({ length: to - from + 1 }, (_, index) => {
+		const value = from + index;
+		const month = brnCalendarMonthStart(dates, dates.set(first, { year: value }));
+		return { value, month, selected: value === current, disabled: brnCalendarMonthOutOfRange(context, month) };
+	});
 }

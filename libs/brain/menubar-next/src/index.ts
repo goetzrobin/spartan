@@ -20,6 +20,12 @@ import { BrnMenubarMenu } from './lib/brn-menubar-menu';
 import { BrnMenubarTrigger } from './lib/brn-menubar-trigger';
 
 export { BrnMenubar, type BrnMenubarEntry, type BrnMenubarInput } from './lib/brn-menubar';
+export {
+	injectBrnMenubarConfig,
+	provideBrnMenubarConfig,
+	provideBrnMenubarConfigLayer,
+	type BrnMenubarConfig,
+} from './lib/brn-menubar-config';
 export { BrnMenubarMenu } from './lib/brn-menubar-menu';
 export { BrnMenubarTrigger } from './lib/brn-menubar-trigger';
 
