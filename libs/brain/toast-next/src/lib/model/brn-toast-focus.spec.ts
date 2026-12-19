@@ -16,6 +16,7 @@ const closing: BrnToastCloseObservation = { kind: 'pointer-focus-in-closing' };
 const columns: Record<BrnToastFocusEvent<string>['type'], BrnToastFocusEvent<string>> = {
 	'entered-by-f6': { type: 'entered-by-f6', origin: 'button' },
 	'focus-restored': { type: 'focus-restored' },
+	'no-candidate-left': { type: 'no-candidate-left' },
 	'viewport-pressed': { type: 'viewport-pressed', focus: { kind: 'outside', origin: 'link' } },
 	'close-observed': { type: 'close-observed', observation: closing, closed: 'a', candidates: ['b'] },
 };
@@ -50,7 +51,7 @@ function describeStep(step: BrnToastFocusStep<string>): string {
 			case 'return-focus':
 				return `return:${command.origin}`;
 			case 'restore-f6-origin':
-				return 'restore-f6';
+				return `restore-f6:${command.origin}`;
 		}
 	});
 	return `${origins} [${commands.join(', ')}]`;
@@ -62,10 +63,10 @@ describe('BrnToast focus transition table', () => {
 			Object.values(columns).map((event) => describeStep(brnToastFocusUpdate(state, event))),
 		);
 		expect(table).toEqual([
-			['button/- []', '-/- []', '-/link []', '-/- []'],
-			['button/- []', '-/- []', 'input/link []', 'input/- [restore-f6]'],
-			['button/select []', '-/select []', '-/link []', '-/- [return:select]'],
-			['button/select []', '-/select []', 'input/link []', '-/- [return:select]'],
+			['button/- []', '-/- []', '-/- []', '-/link []', '-/- []'],
+			['button/- []', '-/- []', 'input/- [restore-f6:input]', 'input/link []', 'input/- [restore-f6:input]'],
+			['button/select []', '-/select []', '-/select []', '-/link []', '-/- [return:select]'],
+			['button/select []', '-/select []', 'input/select [restore-f6:input]', 'input/link []', '-/- [return:select]'],
 		]);
 	});
 
@@ -93,7 +94,7 @@ describe('BrnToast focus transition table', () => {
 		);
 		expect(table).toEqual([
 			['-/- []', '-/- [next:a>b]', '-/- []', '-/- []'],
-			['input/- []', 'input/- [next:a>b]', 'input/- [restore-f6]', 'input/- []'],
+			['input/- []', 'input/- [next:a>b]', 'input/- [restore-f6:input]', 'input/- []'],
 			['-/select []', '-/select [next:a>b]', '-/- [return:select]', '-/select []'],
 			['input/select []', 'input/select [next:a>b]', '-/- [return:select]', 'input/select []'],
 		]);

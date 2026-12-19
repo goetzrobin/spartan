@@ -78,6 +78,9 @@ export class BrnToastProvider<Data = unknown> implements OnInit {
 		viewportElement: () => this.viewportElement(),
 		activeElement: () => this._document.activeElement,
 		restoreFocus: () => this.restoreFocus(),
+		noCandidateLeft: () => {
+			this._focus.send({ type: 'no-candidate-left' });
+		},
 		closeObserved: (observation, closed, candidates) => {
 			this._focus.send({ type: 'close-observed', observation, closed, candidates });
 		},
@@ -177,7 +180,11 @@ export class BrnToastProvider<Data = unknown> implements OnInit {
 
 	public restoreFocus(): boolean {
 		const origin = this.focusOrigin();
-		if (!origin?.isConnected) return false;
+		return origin !== null && this._restoreF6Origin(origin);
+	}
+
+	private _restoreF6Origin(origin: HTMLElement): boolean {
+		if (!origin.isConnected) return false;
 		this._returnFocusTo(origin);
 		const restored = !(this.viewportElement()?.contains(this._document.activeElement) ?? false);
 		if (restored) this._focus.send({ type: 'focus-restored' });
@@ -195,7 +202,7 @@ export class BrnToastProvider<Data = unknown> implements OnInit {
 				return;
 			}
 			case 'restore-f6-origin': {
-				this.restoreFocus();
+				this._restoreF6Origin(command.origin);
 				return;
 			}
 		}

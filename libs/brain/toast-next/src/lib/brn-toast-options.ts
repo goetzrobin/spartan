@@ -1,5 +1,6 @@
 import { brnMs } from '@spartan-ng/brain/core';
 import type {
+	BrnToastActionProps,
 	BrnToastCallback,
 	BrnToastChanges,
 	BrnToastEntry,
@@ -17,6 +18,7 @@ export interface BrnToastUpdateOptions<Data> {
 	readonly data?: Data | null;
 	readonly onClose?: BrnToastCallback | null;
 	readonly onRemove?: BrnToastCallback | null;
+	readonly actionProps?: Readonly<Partial<BrnToastActionProps>> | null;
 }
 
 export interface BrnToastAddOptions<Data> extends BrnToastUpdateOptions<Data> {
@@ -47,6 +49,17 @@ export function brnToastUpdateChanges<Data>(options: BrnToastUpdateOptions<Data>
 		...(options.data !== undefined && { data: options.data }),
 		...(options.onClose !== undefined && { onClose: options.onClose }),
 		...(options.onRemove !== undefined && { onRemove: options.onRemove }),
+		...(options.actionProps !== undefined && { actionProps: brnToastActionProps(options.actionProps) }),
+	};
+}
+
+export function brnToastActionProps(props: Readonly<Partial<BrnToastActionProps>> | null): BrnToastActionProps | null {
+	if (props === null) return null;
+	return {
+		children: defined(props.children, null),
+		id: defined(props.id, null),
+		onClick: defined(props.onClick, null),
+		disabled: props.disabled ?? false,
 	};
 }
 

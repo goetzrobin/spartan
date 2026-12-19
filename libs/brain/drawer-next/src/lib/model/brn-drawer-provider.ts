@@ -15,14 +15,14 @@ function finite(value: number): number {
 export function brnDrawerOwnVisual(
 	state: BrnDrawerState,
 	context: BrnDrawerContext,
-	nested: boolean,
+	inactive: boolean,
 	frontmostHeight: number,
 	driver: BrnDrawerSwipeDriver,
 ): BrnDrawerVisual {
-	if (nested || state.kind === 'destroyed') {
+	if (inactive || state.kind === 'destroyed') {
 		return BRN_DRAWER_NO_VISUAL;
 	}
-	const swipeProgress = brnDrawerDriverOpenProgress(driver, state, context);
+	const swipeProgress = brnDrawerDriverOpenProgress(driver, state, context, true);
 	return { swipeProgress, frontmostHeight: swipeProgress > 0 ? finite(frontmostHeight) : 0 };
 }
 

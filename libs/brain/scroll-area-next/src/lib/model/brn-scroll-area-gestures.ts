@@ -1,5 +1,5 @@
 import type { BrnOrientation, BrnPx } from '@spartan-ng/brain/core';
-import { brnIsPrimaryButton, brnPx } from '@spartan-ng/brain/core/pure';
+import { brnIsPrimaryButton, brnPrimaryButtonHeld, brnPx } from '@spartan-ng/brain/core/pure';
 import {
 	type BrnScrollAreaLiveStep,
 	brnScrollAreaStartScrolling,
@@ -174,7 +174,7 @@ export function brnScrollAreaThumbMoved<Part, Source>(
 	source: Source,
 ): BrnScrollAreaLiveStep<Part, Source> {
 	if (state.kind !== 'dragging' || state.pointerId !== pointer.pointerId) return brnScrollAreaUnchanged(state);
-	if (pointer.buttons % 2 === 0) return brnScrollAreaReleased(state, pointer.pointerId);
+	if (!brnPrimaryButtonHeld(pointer.buttons)) return brnScrollAreaReleased(state, pointer.pointerId);
 	return { state, commands: [{ type: 'measure-drag', pointer, source }] };
 }
 
