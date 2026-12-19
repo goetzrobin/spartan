@@ -39,6 +39,7 @@ export interface BrnSliderRef {
 	format(value: number): string;
 	formatGiven(): boolean;
 	send(event: BrnSliderEvent<Event>): BrnProgramOutcome<BrnSliderResult>;
+	render(): void;
 }
 
 export const BRN_SLIDER = new InjectionToken<BrnSliderRef>('BrnSlider');
