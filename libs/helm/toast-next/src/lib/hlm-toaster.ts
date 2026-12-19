@@ -26,9 +26,9 @@ export interface HlmToastData {
 }
 
 function withActionProps<Options extends BrnToastUpdateOptions<HlmToastData>>(options: Options): Options {
+	if (options.data === undefined || options.actionProps !== undefined) return options;
 	const action = options.data?.action;
-	if (action === undefined || options.actionProps !== undefined) return options;
-	return { ...options, actionProps: { children: action.label, onClick: action.onClick } };
+	return { ...options, actionProps: action === undefined ? null : { children: action.label, onClick: action.onClick } };
 }
 
 function settledWithActionProps<Value>(
