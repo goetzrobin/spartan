@@ -11,7 +11,7 @@ import type {
 	BrnSliderStep,
 	BrnSliderThumbHit,
 } from './brn-slider-model';
-import { BRN_SLIDER_IDLE, BRN_SLIDER_QUIET, brnSliderLength } from './brn-slider-model';
+import { BRN_SLIDER_IDLE, BRN_SLIDER_QUIET, brnSliderLength, brnSliderPressInputOf } from './brn-slider-model';
 import { brnSliderClamp, brnSliderIsArray, brnSliderKeepsDistance, brnSliderRoundToStep } from './brn-slider-numbers';
 import { BRN_SLIDER_ACCEPTED, brnSliderIgnored } from './brn-slider-results';
 
@@ -98,6 +98,7 @@ export function brnSliderPressed<Cause>(
 		pressedValues: context.values,
 		applied: null,
 		reason: 'track-press',
+		input: brnSliderPressInputOf(event.pointerType),
 	};
 	const result = finger(gesture, context, event.point, event.edges);
 	if (result === null) return brnSliderIgnored(state);
@@ -163,10 +164,20 @@ export function brnSliderMoved<Cause>(
 ): BrnSliderStep<Cause> {
 	const gesture = state.gesture;
 	if (gesture.kind === 'idle' || gesture.pointerId !== event.pointerId) return brnSliderIgnored(state);
-	if (event.buttons === NO_BUTTONS || context.disabled) {
-		return brnSliderReleased(state, event.cause, event.pointerId, context);
-	}
-	const result = finger(gesture, context, event.point, event.edges);
+	if (event.buttons === NO_BUTTONS) return brnSliderReleased(state, event.cause, event.pointerId, context);
+	return brnSliderDragged(state, gesture, event.cause, event.point, event.edges, context);
+}
+
+export function brnSliderDragged<Cause>(
+	state: Live,
+	gesture: Pressed,
+	cause: Cause,
+	point: BrnPx,
+	edges: BrnSliderEdges,
+	context: BrnSliderContext,
+): BrnSliderStep<Cause> {
+	if (context.disabled) return brnSliderReleased(state, cause, gesture.pointerId, context);
+	const result = finger(gesture, context, point, edges);
 	if (result === null) {
 		if (gesture.applied === null) return brnSliderIgnored(state);
 		return { state: { ...state, gesture: { ...gesture, applied: null } }, commands: [], result: BRN_SLIDER_ACCEPTED };
@@ -174,7 +185,7 @@ export function brnSliderMoved<Cause>(
 	if (!brnSliderKeepsDistance(result.value, context.step, context.minStepsBetweenValues)) {
 		return brnSliderIgnored(state);
 	}
-	const asked = brnSliderAsked(state, { ...result, reason: 'drag' }, event.cause, context);
+	const asked = brnSliderAsked(state, { ...result, reason: 'drag' }, cause, context);
 	return { state: asked.state, commands: asked.commands, result: BRN_SLIDER_ACCEPTED };
 }
 

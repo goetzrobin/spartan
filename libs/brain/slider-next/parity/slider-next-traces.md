@@ -97,8 +97,8 @@ A family (`it.each`, `describe.each`) is one line. The Base UI keyboard tests ru
     control.
 15. `sld-15` **commits and ends a %s drag on pointercancel** (browser; covered)
     control.
-16. `sld-16` **keeps a touch drag going after pointercancel and commits and ends it on touchcancel** (browser; gap)
-    gap. Upstream (control/SliderControl.test.tsx:487) keeps a touch drag going through `touchmove` and commits on `touchcancel` after the browser cancels the pointer. slider-next listens to pointer events only; the helm control sets `touch-action: none`, so browsers do not cancel the pointer. Proposal: observe touch events on the control if a page without `touch-action: none` must keep dragging.
+16. `sld-16` **keeps a touch drag going after pointercancel and commits and ends it on touchcancel** (browser; covered)
+    touch. Upstream control/SliderControl.test.tsx:453. A `touchstart` on the control right after a touch or pen `pointerdown` records the finger (`control-touched`); `pointercancel` then leaves the drag to the document `touchmove` / `touchend` / `touchcancel` listeners (`touch-moved`, `touch-ended`).
 17. `sld-17` **does not resurrect a removed thumb value when the range shrinks mid-drag** (browser; covered)
     control. With real layout the drag moves the last thumb to 50 (upstream reads 100 from a mocked control rect).
 18. `sld-18` **does not commit a stale value when the range shrinks mid-drag and the pressed thumb stays valid** (browser; covered)
@@ -233,10 +233,10 @@ A family (`it.each`, `describe.each`) is one line. The Base UI keyboard tests ru
    commit.
 2. `sld-63` **commits a %s track tap** (browser; covered)
    commit.
-3. `sld-64` **commits a real touch track tap** (browser; gap)
-   gap. Upstream (root/SliderRoot.test.tsx:907) taps through CDP `Input.dispatchTouchEvent` in Chromium. Not attempted: the browser specs here drive pointer events and `userEvent`; proposal: add a CDP touch helper to the vitest browser setup.
-4. `sld-65` **keeps tracking a touch drag with touch listeners after the browser cancels the pointer** (browser; gap)
-   gap. Same as sld-16 (root/SliderRoot.test.tsx:960): the drag continues on touch events after `pointercancel`. slider-next ends the drag on `pointercancel` (control spec sld-15).
+3. `sld-64` **commits a real touch track tap** (browser; covered)
+   touch. Real touch through CDP `Input.dispatchTouchEvent` in Chromium, as upstream (root/SliderRoot.test.tsx:907).
+4. `sld-65` **keeps tracking a touch drag with touch listeners after the browser cancels the pointer** (browser; covered)
+   touch, see sld-16 (root/SliderRoot.test.tsx:960).
 5. `sld-66` **handles a touch press normally after a cancelled %s gesture** (browser; covered)
    commit. The second press is not prevented: upstream prevents it only to reach its touch-event path, which slider-next does not have (pointer events only).
 6. `sld-67` **does not change the value on a %s tap on the thumb** (browser; covered)
@@ -550,16 +550,16 @@ A family (`it.each`, `describe.each`) is one line. The Base UI keyboard tests ru
    thumb.
 5. `sld-194` **hides the thumb when min and max become equal** (browser; covered)
    thumb.
-6. `sld-195` **positions thumbs for each orientation and direction** (browser; gap)
-   gap. Upstream title: "moves the indicator end to a thumb that becomes the last thumb ($name)" (thumb/SliderThumb.test.tsx:951). Not ported yet: the edge-aligned indicator reads the last thumb's measured size from the model, so the behaviour is there; the test is left for the next step.
-7. `sld-196` **moves the indicator start to a thumb that becomes the first thumb** (browser; gap)
-   gap. Upstream thumb/SliderThumb.test.tsx:1007. Not ported yet, see sld-195.
-8. `sld-197` **disconnects its ResizeObserver when the slider unmounts during the mount measurement** (browser; gap)
-   gap. Upstream thumb/SliderThumb.test.tsx:1060 unmounts from inside the first measurement through a render function. Angular has no render function on the indicator; each ResizeObserver is disconnected in `DestroyRef.onDestroy`. Proposal: a test that destroys the fixture inside the first ResizeObserver callback.
-9. `sld-198` **after the control resizes** (browser; gap)
-   gap. Upstream thumb/SliderThumb.test.tsx:1184 reads the layout from a later ResizeObserver before paint. slider-next updates the position through change detection after its own ResizeObserver callback; not ported yet.
-10. `sld-199` **after the slider is shown again** (browser; gap)
-    gap, see sld-198 (thumb/SliderThumb.test.tsx:1194).
+6. `sld-195` **positions thumbs for each orientation and direction** (browser; covered)
+   edge. Upstream title: "moves the indicator end to a thumb that becomes the last thumb ($name)" (thumb/SliderThumb.test.tsx:951); both cases, with and without a resize.
+7. `sld-196` **moves the indicator start to a thumb that becomes the first thumb** (browser; covered)
+   edge. Thumbs tracked by value, so the first thumb is destroyed, as upstream keys them.
+8. `sld-197` **disconnects its ResizeObserver when the slider unmounts during the mount measurement** (browser; covered)
+   edge. Angular has no render function on the indicator: the test destroys the fixture inside the first ResizeObserver callback that shows the indicator, and checks every observer of the control is disconnected.
+9. `sld-198` **after the control resizes** (browser; covered)
+   edge. A later ResizeObserver reads the layout before paint; the slider's own ResizeObserver callback now renders the measured layout synchronously.
+10. `sld-199` **after the slider is shown again** (browser; covered)
+    edge, see sld-198 (thumb/SliderThumb.test.tsx:1194).
 
 ### positioning styles
 
@@ -880,12 +880,12 @@ We have no `dragStart` or `dragEnd` outputs.
    missing feature. No `dragStart` / `dragEnd` outputs: Base UI has none; `valueCommitted` ends a drag and `data-dragging` marks one in progress. Owner decides whether to add ng-primitives' drag outputs.
 2. `ngsld-82` **should emit drag events on the thumb that moves when stacked at the maximum** (browser; missing feature)
    missing feature. No `dragStart` / `dragEnd` outputs: Base UI has none; `valueCommitted` ends a drag and `data-dragging` marks one in progress. Owner decides whether to add ng-primitives' drag outputs.
-3. `ngsld-83` **should emit dragStart and dragEnd on the low thumb when pressing near it** (browser; missing feature)
-   missing feature. No `dragStart` / `dragEnd` outputs: Base UI has none; `valueCommitted` ends a drag and `data-dragging` marks one in progress. Owner decides whether to add ng-primitives' drag outputs.
-4. `ngsld-84` **should emit dragStart and dragEnd on the high thumb when pressing near it** (browser; missing feature)
-   missing feature. No `dragStart` / `dragEnd` outputs: Base UI has none; `valueCommitted` ends a drag and `data-dragging` marks one in progress. Owner decides whether to add ng-primitives' drag outputs.
-5. `ngsld-85` **range: should emit dragStart before the value jumps to the press** (browser; missing feature)
-   missing feature. No `dragStart` / `dragEnd` outputs: Base UI has none; `valueCommitted` ends a drag and `data-dragging` marks one in progress. Owner decides whether to add ng-primitives' drag outputs.
+3. `ngsld-83` **should emit dragStart and dragEnd on the low thumb when pressing near it** (browser; covered)
+   covered through `valueChangeDetails` (reason and `activeThumbIndex`) and `valueCommittedDetails`; no `dragStart` / `dragEnd` outputs (the owner chose the reason-carrying details). Difference candidate for the lead: the outputs themselves.
+4. `ngsld-84` **should emit dragStart and dragEnd on the high thumb when pressing near it** (browser; covered)
+   covered through `valueChangeDetails` (reason and `activeThumbIndex`) and `valueCommittedDetails`; no `dragStart` / `dragEnd` outputs (the owner chose the reason-carrying details). Difference candidate for the lead: the outputs themselves.
+5. `ngsld-85` **range: should emit dragStart before the value jumps to the press** (browser; covered)
+   covered through `valueChangeDetails` (reason and `activeThumbIndex`) and `valueCommittedDetails`; no `dragStart` / `dragEnd` outputs (the owner chose the reason-carrying details). Difference candidate for the lead: the outputs themselves.
 6. `ngsld-86` **should emit dragStart only once when pressing directly on a thumb** (browser; missing feature)
    missing feature. No `dragStart` / `dragEnd` outputs: Base UI has none; `valueCommitted` ends a drag and `data-dragging` marks one in progress. Owner decides whether to add ng-primitives' drag outputs.
 7. `ngsld-87` **should emit dragStart when pointer down on low thumb** (browser; missing feature)
@@ -896,8 +896,8 @@ We have no `dragStart` or `dragEnd` outputs.
    missing feature. No `dragStart` / `dragEnd` outputs: Base UI has none; `valueCommitted` ends a drag and `data-dragging` marks one in progress. Owner decides whether to add ng-primitives' drag outputs.
 10. `ngsld-90` **should emit dragEnd when pointer up after pointer down on high thumb** (browser; missing feature)
     missing feature. No `dragStart` / `dragEnd` outputs: Base UI has none; `valueCommitted` ends a drag and `data-dragging` marks one in progress. Owner decides whether to add ng-primitives' drag outputs.
-11. `ngsld-91` **range: should not emit drag events when slider is disabled** (browser; missing feature)
-    missing feature. No `dragStart` / `dragEnd` outputs: Base UI has none; `valueCommitted` ends a drag and `data-dragging` marks one in progress. Owner decides whether to add ng-primitives' drag outputs.
+11. `ngsld-91` **range: should not emit drag events when slider is disabled** (browser; covered)
+    covered through `valueChangeDetails` (reason and `activeThumbIndex`) and `valueCommittedDetails`; no `dragStart` / `dragEnd` outputs (the owner chose the reason-carrying details). Difference candidate for the lead: the outputs themselves.
 12. `ngsld-92` **should emit events independently for each thumb** (browser; missing feature)
     missing feature. No `dragStart` / `dragEnd` outputs: Base UI has none; `valueCommitted` ends a drag and `data-dragging` marks one in progress. Owner decides whether to add ng-primitives' drag outputs.
 13. `ngsld-93` **range: should ignore pointerup from a different pointer during drag** (browser; covered)
@@ -1096,16 +1096,16 @@ We have no `dragStart` or `dragEnd` outputs.
 
 1. `ngsld-164` **should emit dragStart when pointer down on thumb** (browser; missing feature)
    missing feature. No `dragStart` / `dragEnd` outputs: Base UI has none; `valueCommitted` ends a drag and `data-dragging` marks one in progress. Owner decides whether to add ng-primitives' drag outputs.
-2. `ngsld-165` **should emit dragStart before the value jumps to a track press** (browser; missing feature)
-   missing feature. No `dragStart` / `dragEnd` outputs: Base UI has none; `valueCommitted` ends a drag and `data-dragging` marks one in progress. Owner decides whether to add ng-primitives' drag outputs.
+2. `ngsld-165` **should emit dragStart before the value jumps to a track press** (browser; covered)
+   covered through `valueChangeDetails` (reason and `activeThumbIndex`) and `valueCommittedDetails`; no `dragStart` / `dragEnd` outputs (the owner chose the reason-carrying details). Difference candidate for the lead: the outputs themselves.
 3. `ngsld-166` **should emit dragEnd when pointer up after pointer down** (browser; missing feature)
    missing feature. No `dragStart` / `dragEnd` outputs: Base UI has none; `valueCommitted` ends a drag and `data-dragging` marks one in progress. Owner decides whether to add ng-primitives' drag outputs.
 4. `ngsld-167` **should emit dragEnd when pointer cancel after pointer down** (browser; missing feature)
    missing feature. No `dragStart` / `dragEnd` outputs: Base UI has none; `valueCommitted` ends a drag and `data-dragging` marks one in progress. Owner decides whether to add ng-primitives' drag outputs.
-5. `ngsld-168` **should not emit dragStart when slider is disabled** (browser; missing feature)
-   missing feature. No `dragStart` / `dragEnd` outputs: Base UI has none; `valueCommitted` ends a drag and `data-dragging` marks one in progress. Owner decides whether to add ng-primitives' drag outputs.
-6. `ngsld-169` **should emit both events during a complete drag operation** (browser; missing feature)
-   missing feature. No `dragStart` / `dragEnd` outputs: Base UI has none; `valueCommitted` ends a drag and `data-dragging` marks one in progress. Owner decides whether to add ng-primitives' drag outputs.
+5. `ngsld-168` **should not emit dragStart when slider is disabled** (browser; covered)
+   covered through `valueChangeDetails` (reason and `activeThumbIndex`) and `valueCommittedDetails`; no `dragStart` / `dragEnd` outputs (the owner chose the reason-carrying details). Difference candidate for the lead: the outputs themselves.
+6. `ngsld-169` **should emit both events during a complete drag operation** (browser; covered)
+   covered through `valueChangeDetails` (reason and `activeThumbIndex`) and `valueCommittedDetails`; no `dragStart` / `dragEnd` outputs (the owner chose the reason-carrying details). Difference candidate for the lead: the outputs themselves.
 7. `ngsld-170` **should ignore pointermove from a different pointer during drag** (browser; covered)
    ngp thumb.
 8. `ngsld-171` **should ignore pointerup from a different pointer during drag** (browser; covered)
@@ -1118,12 +1118,12 @@ We have no `dragStart` or `dragEnd` outputs.
     missing feature, see ngsld-52.
 12. `ngsld-175` **should not focus the thumb on pointerdown when disabled** (browser; covered)
     ngp thumb.
-13. `ngsld-176` **should emit dragStart on the thumb when the track is pressed** (browser; missing feature)
-    missing feature. No `dragStart` / `dragEnd` outputs: Base UI has none; `valueCommitted` ends a drag and `data-dragging` marks one in progress. Owner decides whether to add ng-primitives' drag outputs.
-14. `ngsld-177` **should emit dragEnd on the thumb when the pointer is released** (browser; missing feature)
-    missing feature. No `dragStart` / `dragEnd` outputs: Base UI has none; `valueCommitted` ends a drag and `data-dragging` marks one in progress. Owner decides whether to add ng-primitives' drag outputs.
-15. `ngsld-178` **should emit dragEnd on the thumb when the pointer is cancelled** (browser; missing feature)
-    missing feature. No `dragStart` / `dragEnd` outputs: Base UI has none; `valueCommitted` ends a drag and `data-dragging` marks one in progress. Owner decides whether to add ng-primitives' drag outputs.
+13. `ngsld-176` **should emit dragStart on the thumb when the track is pressed** (browser; covered)
+    covered through `valueChangeDetails` (reason and `activeThumbIndex`) and `valueCommittedDetails`; no `dragStart` / `dragEnd` outputs (the owner chose the reason-carrying details). Difference candidate for the lead: the outputs themselves.
+14. `ngsld-177` **should emit dragEnd on the thumb when the pointer is released** (browser; covered)
+    covered through `valueChangeDetails` (reason and `activeThumbIndex`) and `valueCommittedDetails`; no `dragStart` / `dragEnd` outputs (the owner chose the reason-carrying details). Difference candidate for the lead: the outputs themselves.
+15. `ngsld-178` **should emit dragEnd on the thumb when the pointer is cancelled** (browser; covered)
+    covered through `valueChangeDetails` (reason and `activeThumbIndex`) and `valueCommittedDetails`; no `dragStart` / `dragEnd` outputs (the owner chose the reason-carrying details). Difference candidate for the lead: the outputs themselves.
 16. `ngsld-179` **should keep the point where the thumb was grabbed under the pointer** (browser; covered)
     ngp thumb.
 17. `ngsld-180` **should use the grab offset vertically** (browser; covered)

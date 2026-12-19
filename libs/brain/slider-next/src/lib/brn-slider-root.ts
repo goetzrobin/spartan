@@ -52,11 +52,11 @@ import {
 	brnSliderFormatter,
 	brnSliderOptionalNumber,
 } from './brn-slider-root-options';
-import { brnSliderContextOf, brnSliderProgram } from './brn-slider-root-program';
+import { brnSliderContextOf, brnSliderProgram, brnSliderRenderer } from './brn-slider-root-program';
 import type { BrnSliderChangeDetails, BrnSliderCommitDetails } from './brn-slider-runner';
 import { BRN_SLIDER, type BrnSliderMarks, type BrnSliderRef } from './brn-slider-token';
 import type { BrnSliderThumbCollision } from './model/brn-slider-collision';
-import type { BrnSliderContext, BrnSliderThumbAlignment } from './model/brn-slider-model';
+import type { BrnSliderThumbAlignment } from './model/brn-slider-model';
 import { type BrnSliderNumericValue, brnSliderValuesOf } from './model/brn-slider-numbers';
 import {
 	brnSliderDragging,
@@ -174,7 +174,7 @@ export class BrnSliderRoot implements BrnSliderRef, BrnFormControlMembers, OnCha
 			control: () => this._controlElement(),
 			axis: () => ({ orientation: untracked(this.settings.orientation), direction: this.direction() }),
 		},
-		context: () => this._context(),
+		context: () => brnSliderContextOf(this.settings, this.value(), this.values(), this.direction(), this.disabled()),
 		runner: () => ({
 			control: this._control,
 			valueChangeDetails: this.valueChangeDetails,
@@ -194,6 +194,7 @@ export class BrnSliderRoot implements BrnSliderRef, BrnFormControlMembers, OnCha
 		this._program.send({ type: 'destroyed' });
 	});
 
+	public readonly render = brnSliderRenderer();
 	public readonly state = this._program.state;
 	public readonly send = this._program.send;
 	public readonly value = this._control.value;
@@ -292,9 +293,5 @@ export class BrnSliderRoot implements BrnSliderRef, BrnFormControlMembers, OnCha
 
 	private _lookup(id: string): HTMLElement | null {
 		return brnSliderLookup(this.element, id);
-	}
-
-	private _context(): BrnSliderContext {
-		return brnSliderContextOf(this.settings, this.value(), this.values(), this.direction(), this.disabled());
 	}
 }

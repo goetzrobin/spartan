@@ -206,7 +206,10 @@ export class BrnSliderThumb implements OnInit, OnChanges {
 				size: { width: brnPx(rect.width), height: brnPx(rect.height) },
 			});
 		};
-		const observer = new view.ResizeObserver(measure);
+		const observer = new view.ResizeObserver(() => {
+			measure();
+			this._slider.render();
+		});
 		observer.observe(this._element);
 		measure();
 		this._destroyRef.onDestroy(() => {

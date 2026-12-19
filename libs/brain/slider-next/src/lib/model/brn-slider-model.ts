@@ -1,4 +1,4 @@
-import type { BrnDecision, BrnOrientation, BrnPx, BrnTextDirection } from '@spartan-ng/brain/core';
+import type { BrnDecision, BrnOrientation, BrnPointerType, BrnPx, BrnTextDirection } from '@spartan-ng/brain/core';
 import type { BrnFormControlChangeReason } from '@spartan-ng/brain/form-control-next';
 import type { BrnSliderThumbCollision } from './brn-slider-collision';
 import type { BrnSliderNumericValue } from './brn-slider-numbers';
@@ -30,6 +30,11 @@ export interface BrnSliderThumbEntry {
 	readonly size: BrnSliderSize | null;
 }
 
+export type BrnSliderPressInput =
+	| { readonly kind: 'pointer' }
+	| { readonly kind: 'touch-pending' }
+	| { readonly kind: 'touch-tracked'; readonly identifier: number };
+
 export type BrnSliderGesture =
 	| { readonly kind: 'idle' }
 	| {
@@ -41,6 +46,7 @@ export type BrnSliderGesture =
 			readonly pressedValues: readonly number[];
 			readonly applied: BrnSliderNumericValue | null;
 			readonly reason: BrnSliderChangeReason;
+			readonly input: BrnSliderPressInput;
 	  };
 
 export type BrnSliderState =
@@ -96,6 +102,7 @@ export type BrnSliderEvent<Cause> =
 			readonly pressedThumb: BrnSliderPressedThumb | null;
 			readonly pressedDisabledThumb: boolean;
 			readonly focusedThumb: number | null;
+			readonly pointerType: BrnPointerType;
 	  }
 	| {
 			readonly type: 'pointer-moved';
@@ -108,6 +115,15 @@ export type BrnSliderEvent<Cause> =
 	| { readonly type: 'control-mouse-pressed'; readonly cause: Cause; readonly button: number }
 	| { readonly type: 'pointer-released'; readonly cause: Cause; readonly pointerId: number }
 	| { readonly type: 'pointer-cancelled'; readonly cause: Cause; readonly pointerId: number }
+	| { readonly type: 'control-touched'; readonly identifier: number }
+	| {
+			readonly type: 'touch-moved';
+			readonly cause: Cause;
+			readonly identifier: number;
+			readonly point: BrnPx;
+			readonly edges: BrnSliderEdges;
+	  }
+	| { readonly type: 'touch-ended'; readonly cause: Cause; readonly identifier: number }
 	| {
 			readonly type: 'thumb-key-pressed';
 			readonly cause: Cause;
@@ -146,6 +162,7 @@ export type BrnSliderCommand<Cause> =
 	| { readonly type: 'stop-propagation'; readonly cause: Cause }
 	| { readonly type: 'capture-pointer'; readonly pointerId: number }
 	| { readonly type: 'watch-pointer'; readonly pointerId: number }
+	| { readonly type: 'watch-touch'; readonly identifier: number }
 	| { readonly type: 'release-pointer'; readonly pointerId: number };
 
 export type BrnSliderDecision = BrnDecision;
@@ -200,4 +217,16 @@ export function brnSliderLength(size: BrnSliderSize | null, orientation: BrnOrie
 
 export function brnSliderSameSize(a: BrnSliderSize | null, b: BrnSliderSize): boolean {
 	return a !== null && a.width === b.width && a.height === b.height;
+}
+
+export function brnSliderPressInputOf(pointerType: BrnPointerType): BrnSliderPressInput {
+	switch (pointerType) {
+		case 'mouse': {
+			return { kind: 'pointer' };
+		}
+		case 'touch':
+		case 'pen': {
+			return { kind: 'touch-pending' };
+		}
+	}
 }
