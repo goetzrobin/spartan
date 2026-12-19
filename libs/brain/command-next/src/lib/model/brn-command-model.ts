@@ -1,4 +1,4 @@
-import type { BrnModifierKey, BrnSequenceMove } from '@spartan-ng/brain/core';
+import type { BrnHighlightReason, BrnModifierKey, BrnSequenceMove } from '@spartan-ng/brain/core';
 import type { BrnFilterValueChangeReason } from '@spartan-ng/brain/filter-next';
 
 export type BrnCommandKey = string;
@@ -58,7 +58,7 @@ export type BrnCommandOutsideEvent = never;
 
 export type BrnCommandCommand =
 	| { readonly type: 'move-highlight'; readonly move: BrnSequenceMove }
-	| { readonly type: 'highlight-item'; readonly key: BrnCommandKey }
+	| { readonly type: 'highlight-item'; readonly key: BrnCommandKey; readonly reason: BrnHighlightReason }
 	| { readonly type: 'select-item'; readonly key: BrnCommandKey; readonly reason: BrnCommandSelectReason }
 	| { readonly type: 'accept-search'; readonly value: string; readonly reason: BrnCommandSearchReason }
 	| { readonly type: 'apply-search'; readonly value: string }

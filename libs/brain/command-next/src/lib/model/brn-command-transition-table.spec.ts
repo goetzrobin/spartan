@@ -8,12 +8,13 @@ const table: Record<Row, Record<Column, string>> = {
 			'live | disabled -,- | forms -,- | prevent | [{"type":"select-item","key":"a","reason":"enter-key"}]',
 		'key-pressed/arrow-down': 'live | disabled -,- | forms -,- | prevent | [{"type":"move-highlight","move":"next"}]',
 		'key-pressed/meta-up': 'live | disabled -,- | forms -,- | prevent | [{"type":"move-highlight","move":"first"}]',
-		'key-pressed/alt-down': 'live | disabled -,- | forms -,- | prevent | [{"type":"highlight-item","key":"apple"}]',
+		'key-pressed/alt-down':
+			'live | disabled -,- | forms -,- | prevent | [{"type":"highlight-item","key":"apple","reason":"keyboard"}]',
 		'key-pressed/vim-k': 'live | disabled -,- | forms -,- | prevent | [{"type":"move-highlight","move":"previous"}]',
 		'key-pressed/home': 'live | disabled -,- | forms -,- | default | []',
 		'key-pressed/composing': 'live | disabled -,- | forms -,- | default | []',
 		'item-pressed':
-			'live | disabled -,- | forms -,- | default | [{"type":"highlight-item","key":"b"},{"type":"select-item","key":"b","reason":"item-press"}]',
+			'live | disabled -,- | forms -,- | default | [{"type":"highlight-item","key":"b","reason":"pointer"},{"type":"select-item","key":"b","reason":"item-press"}]',
 		'item-pressed/disabled': 'live | disabled -,- | forms -,- | default | []',
 		'search-proposed':
 			'live | disabled -,- | forms -,- | default | [{"type":"accept-search","value":"ap","reason":"input-change"}]',
@@ -55,13 +56,13 @@ const table: Record<Row, Record<Column, string>> = {
 		'key-pressed/meta-up':
 			'live | disabled -,- | forms change,touch | prevent | [{"type":"move-highlight","move":"first"}]',
 		'key-pressed/alt-down':
-			'live | disabled -,- | forms change,touch | prevent | [{"type":"highlight-item","key":"apple"}]',
+			'live | disabled -,- | forms change,touch | prevent | [{"type":"highlight-item","key":"apple","reason":"keyboard"}]',
 		'key-pressed/vim-k':
 			'live | disabled -,- | forms change,touch | prevent | [{"type":"move-highlight","move":"previous"}]',
 		'key-pressed/home': 'live | disabled -,- | forms change,touch | default | []',
 		'key-pressed/composing': 'live | disabled -,- | forms change,touch | default | []',
 		'item-pressed':
-			'live | disabled -,- | forms change,touch | default | [{"type":"highlight-item","key":"b"},{"type":"select-item","key":"b","reason":"item-press"}]',
+			'live | disabled -,- | forms change,touch | default | [{"type":"highlight-item","key":"b","reason":"pointer"},{"type":"select-item","key":"b","reason":"item-press"}]',
 		'item-pressed/disabled': 'live | disabled -,- | forms change,touch | default | []',
 		'search-proposed':
 			'live | disabled -,- | forms change,touch | default | [{"type":"accept-search","value":"ap","reason":"input-change"},{"type":"notify-form-change","value":"ap"}]',

@@ -49,7 +49,7 @@ function keyPressed(state: BrnCommandLive, press: BrnCommandKeyPress, context: B
 			const command: BrnCommandCommand =
 				target === null
 					? { type: 'move-highlight', move: action.direction === 'down' ? 'next' : 'previous' }
-					: { type: 'highlight-item', key: target.key };
+					: { type: 'highlight-item', key: target.key, reason: 'keyboard' };
 			return { state, commands: [command], result: PREVENT_DEFAULT };
 		}
 	}
@@ -59,7 +59,7 @@ function itemPressed(state: BrnCommandLive, key: string, context: BrnCommandCont
 	const stop = context.stops.find((candidate) => candidate.key === key);
 	if (brnCommandDisabled(state) || stop === undefined || stop.disabled) return unchanged(state);
 	return stepped(state, [
-		{ type: 'highlight-item', key },
+		{ type: 'highlight-item', key, reason: 'pointer' },
 		{ type: 'select-item', key, reason: 'item-press' },
 	]);
 }
