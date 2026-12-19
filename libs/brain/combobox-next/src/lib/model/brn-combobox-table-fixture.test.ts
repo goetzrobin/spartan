@@ -22,7 +22,14 @@ export type Step = BrnComboboxStep<Key, Value, Cause>;
 export type Command = BrnComboboxCommand<Key, Value, Cause>;
 export type Context = BrnComboboxContext<Key, Value>;
 export type Entry = BrnComboboxEntry<Key, Value>;
-export type Row = State['kind'] | 'open/typed' | 'closed/proposing' | 'open/multiple' | 'open/multiple-picking';
+export type Row =
+	| State['kind']
+	| 'open/typed'
+	| 'closed/proposing'
+	| 'closed/multiple'
+	| 'open/multiple'
+	| 'open/multiple-picking'
+	| 'closing/proposing';
 
 function contains(entries: readonly Entry[], query: string): BrnFilterResult<Key> {
 	const lower = query.toLocaleLowerCase();
@@ -33,7 +40,7 @@ function contains(entries: readonly Entry[], query: string): BrnFilterResult<Key
 export const CONTEXT: Context = {
 	disabled: false,
 	readOnly: false,
-	autoHighlight: false,
+	autoHighlight: 'off',
 	highlightItemOnHover: true,
 	keepHighlight: false,
 	loopFocus: true,
@@ -42,6 +49,7 @@ export const CONTEXT: Context = {
 	inputValueGiven: false,
 	limit: null,
 	normalizeQuery: (text) => text.trim(),
+	textEquals: (a, b) => a.toLowerCase() === b.toLowerCase(),
 	match: contains,
 	isItemEqualToValue: (item, value) => Object.is(item, value),
 	itemToStringLabel: (value) => value,
@@ -89,7 +97,7 @@ export function listed(value: BrnSelectedValue<Value>, context: Partial<Context>
 }
 
 export function opened(value: BrnSelectedValue<Value>, context: Partial<Context> = {}): State {
-	return after(listed(value, context), [{ type: 'popup-opened' }], context);
+	return after(listed(value, context), [{ type: 'popup-opened', modality: 'pointer' }], context);
 }
 
 const open = opened(single('Banana'));
@@ -105,7 +113,9 @@ export const starts: Record<Row, State> = {
 		{ type: 'input-value-changed', value: 'a', reason: 'input-change' },
 		{ type: 'item-pressed', key: 'a', cause: 'click' },
 	]),
+	'closed/multiple': listed(multiple('Banana', 'Cherry')),
 	closing: after(open, [{ type: 'popup-closed' }]),
+	'closing/proposing': after(open, [{ type: 'item-pressed', key: 'c', cause: 'click' }, { type: 'popup-closed' }]),
 	destroyed: { kind: 'destroyed' },
 };
 
@@ -147,7 +157,7 @@ export const columns = {
 	'input-value-changed': sent({ type: 'input-value-changed', value: 'ch', reason: 'input-change' }),
 	'input-value-changed/auto': sent(
 		{ type: 'input-value-changed', value: 'ch', reason: 'input-change' },
-		{ autoHighlight: true },
+		{ autoHighlight: 'when-filtered' },
 	),
 	'input-value-changed/cleared': sent({ type: 'input-value-changed', value: '', reason: 'input-clear' }),
 	'input-value-input-changed': sent({ type: 'input-value-input-changed', value: 'Ch' }),
@@ -196,7 +206,8 @@ export const columns = {
 	'chip-remove-pressed': sent({ type: 'chip-remove-pressed', index: 0, cause: 'click' }),
 	'chip-remove-pressed/missing': sent({ type: 'chip-remove-pressed', index: 5, cause: 'click' }),
 	'chip-remove-pressed/read-only': sent({ type: 'chip-remove-pressed', index: 0, cause: 'click' }, { readOnly: true }),
-	'popup-opened': sent({ type: 'popup-opened' }),
+	'popup-opened': sent({ type: 'popup-opened', modality: 'pointer' }),
+	'popup-opened/keyboard': sent({ type: 'popup-opened', modality: 'keyboard' }),
 	'popup-closed': sent({ type: 'popup-closed' }),
 	'popup-hidden': sent({ type: 'popup-hidden' }),
 	destroyed: sent({ type: 'destroyed' }),
@@ -221,6 +232,7 @@ export function describeState(state: State): string {
 		.join(' ');
 	const parts = [state.kind, `"${state.inputValue}"`, `value=${valueOf(state.value)}`, `[${visible}]`];
 	if (state.pending.kind === 'proposed') parts.push(`pending=${state.pending.reason}`);
+	if (state.query === 'typed') parts.push('query-changed');
 	switch (state.kind) {
 		case 'closed': {
 			if (state.opening !== 'none') parts.push(`opening=${state.opening}`);
@@ -228,7 +240,6 @@ export function describeState(state: State): string {
 		}
 		case 'open': {
 			parts.push(state.modality);
-			if (state.queryChanged) parts.push('query-changed');
 			break;
 		}
 		case 'closing': {
@@ -281,8 +292,10 @@ export function rowOf(state: State): Row {
 	if (state.kind === 'open' && state.value.kind === 'multiple') {
 		return state.pending.kind === 'proposed' ? 'open/multiple-picking' : 'open/multiple';
 	}
-	if (state.kind === 'open' && state.queryChanged) return 'open/typed';
+	if (state.kind === 'open' && state.query === 'typed') return 'open/typed';
+	if (state.kind === 'closed' && state.value.kind === 'multiple') return 'closed/multiple';
 	if (state.kind === 'closed' && state.pending.kind === 'proposed') return 'closed/proposing';
+	if (state.kind === 'closing' && state.pending.kind === 'proposed') return 'closing/proposing';
 	return state.kind;
 }
 

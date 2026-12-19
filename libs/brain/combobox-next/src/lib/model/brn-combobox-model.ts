@@ -24,6 +24,10 @@ export type BrnComboboxOpenReason = Extract<
 >;
 export type BrnComboboxCloseReason = Extract<BrnComboboxChangeReason, 'input-clear' | 'item-press' | 'none'>;
 export type BrnComboboxCaretTarget = 'start' | 'end';
+export type BrnComboboxAutoHighlight = 'off' | 'when-filtered' | 'always';
+export type BrnComboboxQueryMode = 'label' | 'typed';
+export type BrnComboboxKey =
+	'arrow-down' | 'arrow-up' | 'enter' | 'space' | 'escape' | 'home' | 'end' | 'backspace' | 'other';
 
 export interface BrnComboboxEntry<Key, Value> {
 	readonly key: Key;
@@ -36,7 +40,7 @@ export interface BrnComboboxEntry<Key, Value> {
 export interface BrnComboboxContext<Key, Value> {
 	readonly disabled: boolean;
 	readonly readOnly: boolean;
-	readonly autoHighlight: boolean | 'always';
+	readonly autoHighlight: BrnComboboxAutoHighlight;
 	readonly highlightItemOnHover: boolean;
 	readonly keepHighlight: boolean;
 	readonly loopFocus: boolean;
@@ -45,6 +49,7 @@ export interface BrnComboboxContext<Key, Value> {
 	readonly inputValueGiven: boolean;
 	readonly limit: number | null;
 	readonly normalizeQuery: (text: string) => string;
+	readonly textEquals: (a: string, b: string) => boolean;
 	readonly match: (entries: readonly BrnComboboxEntry<Key, Value>[], query: string) => BrnFilterResult<Key>;
 	readonly isItemEqualToValue: (item: Value, value: Value) => boolean;
 	readonly itemToStringLabel: (value: Value) => string;
@@ -63,6 +68,7 @@ export interface BrnComboboxBase<Key, Value> {
 	readonly value: BrnSelectedValue<Value>;
 	readonly inputValue: string;
 	readonly result: BrnFilterResult<Key>;
+	readonly query: BrnComboboxQueryMode;
 	readonly pending: BrnComboboxPending<Value>;
 }
 
@@ -73,7 +79,6 @@ export interface BrnComboboxClosedFields<Key, Value> extends BrnComboboxBase<Key
 export interface BrnComboboxOpenFields<Key, Value> extends BrnComboboxBase<Key, Value> {
 	readonly highlight: BrnListHighlight<Key>;
 	readonly modality: BrnFilterModality;
-	readonly queryChanged: boolean;
 }
 
 export interface BrnComboboxClosingFields<Key, Value> extends BrnComboboxBase<Key, Value> {
@@ -129,7 +134,7 @@ export type BrnComboboxEvent<Key, Value, Cause> =
 	| { readonly type: 'item-pressed'; readonly key: Key; readonly cause: Cause }
 	| { readonly type: 'clear-pressed'; readonly cause: Cause }
 	| { readonly type: 'chip-remove-pressed'; readonly index: number; readonly cause: Cause }
-	| { readonly type: 'popup-opened' }
+	| { readonly type: 'popup-opened'; readonly modality: BrnFilterModality }
 	| { readonly type: 'popup-closed' }
 	| { readonly type: 'popup-hidden' }
 	| { readonly type: 'destroyed' };

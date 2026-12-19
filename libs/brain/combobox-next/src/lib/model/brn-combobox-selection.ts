@@ -14,7 +14,7 @@ import {
 	brnComboboxStepped,
 	brnComboboxUnchanged,
 } from './brn-combobox-model';
-import { brnComboboxLabelOf, brnComboboxValues } from './brn-combobox-query';
+import { brnComboboxFilterQuery, brnComboboxLabelOf, brnComboboxValues } from './brn-combobox-query';
 
 type Live<Key, Value> = BrnComboboxLive<Key, Value>;
 type Commands<Key, Value, Cause> = readonly BrnComboboxCommand<Key, Value, Cause>[];
@@ -74,7 +74,7 @@ function picks<Key, Value, Cause>(
 ): Commands<Key, Value, Cause> {
 	const close: Commands<Key, Value, Cause> = [{ type: 'request-close', reason: 'item-press', cause: null }];
 	if (state.value.kind === 'single') return close;
-	if (context.normalizeQuery(state.inputValue) === '') return [];
+	if (brnComboboxFilterQuery(state, context) === '') return [];
 	if (!context.inputInsidePopup) return close;
 	return [{ type: 'propose-input-value', value: '', reason: 'input-clear', cause: null }];
 }
@@ -220,4 +220,17 @@ export function brnComboboxBackspaced<Key, Value, Cause>(
 	);
 	const values = state.value.values.slice(0, -1);
 	return brnComboboxProposed(cleared, { kind: 'multiple', values }, 'none', cause, highlight);
+}
+
+export function brnComboboxModeChanged<Key, Value, Cause>(
+	state: Live<Key, Value>,
+	value: BrnSelectedValue<Value>,
+	context: BrnComboboxContext<Key, Value>,
+): BrnComboboxStep<Key, Value, Cause> {
+	const changed: Live<Key, Value> = { ...state, value, pending: { kind: 'none' }, query: 'label' };
+	const input: Commands<Key, Value, Cause> =
+		value.kind === 'multiple' && state.inputValue !== ''
+			? [{ type: 'propose-input-value', value: '', reason: 'none', cause: null }]
+			: filled<Key, Value, Cause>(changed, 'none', context);
+	return brnComboboxSettled(state, changed, context, BRN_COMBOBOX_LIST_SETTLE, input);
 }

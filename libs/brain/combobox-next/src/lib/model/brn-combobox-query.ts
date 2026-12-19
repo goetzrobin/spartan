@@ -1,6 +1,13 @@
 import type { BrnFilterResult } from '@spartan-ng/brain/filter-next';
 import type { BrnSelectedValue } from '@spartan-ng/brain/select-next';
-import type { BrnComboboxContext, BrnComboboxEntry, BrnComboboxLive, BrnComboboxState } from './brn-combobox-model';
+import type {
+	BrnComboboxContext,
+	BrnComboboxEntry,
+	BrnComboboxKey,
+	BrnComboboxLive,
+	BrnComboboxQueryMode,
+	BrnComboboxState,
+} from './brn-combobox-model';
 
 export function brnComboboxLabelOf<Key, Value>(
 	value: BrnSelectedValue<Value>,
@@ -16,19 +23,22 @@ export function brnComboboxLabelOf<Key, Value>(
 	}
 }
 
-function sameText(a: string, b: string): boolean {
-	return a.length === b.length && a.toLocaleLowerCase() === b.toLocaleLowerCase();
-}
-
 export function brnComboboxTypedQuery<Key, Value>(
 	value: BrnSelectedValue<Value>,
 	inputValue: string,
-	queryChanged: boolean,
+	mode: BrnComboboxQueryMode,
 	context: BrnComboboxContext<Key, Value>,
 ): string {
 	const query = context.normalizeQuery(inputValue);
-	if (queryChanged || query === '' || value.kind !== 'single') return query;
-	return sameText(context.normalizeQuery(brnComboboxLabelOf(value, context)), query) ? '' : query;
+	switch (mode) {
+		case 'typed': {
+			return query;
+		}
+		case 'label': {
+			const label = context.normalizeQuery(brnComboboxLabelOf(value, context));
+			return label !== '' && context.textEquals(label, query) ? '' : query;
+		}
+	}
 }
 
 export function brnComboboxFilterQuery<Key, Value>(
@@ -36,11 +46,9 @@ export function brnComboboxFilterQuery<Key, Value>(
 	context: BrnComboboxContext<Key, Value>,
 ): string {
 	switch (state.kind) {
-		case 'closed': {
-			return brnComboboxTypedQuery(state.value, state.inputValue, false, context);
-		}
+		case 'closed':
 		case 'open': {
-			return brnComboboxTypedQuery(state.value, state.inputValue, state.queryChanged, context);
+			return brnComboboxTypedQuery(state.value, state.inputValue, state.query, context);
 		}
 		case 'closing': {
 			return state.closeQuery;
@@ -109,4 +117,52 @@ export function brnComboboxSelectedKeys<Key, Value>(
 	return state.entries
 		.filter((entry) => chosen.some((value) => context.isItemEqualToValue(entry.value, value)))
 		.map((entry) => entry.key);
+}
+
+export function brnComboboxAutoHighlights<Key, Value>(query: string, context: BrnComboboxContext<Key, Value>): boolean {
+	switch (context.autoHighlight) {
+		case 'off': {
+			return false;
+		}
+		case 'when-filtered': {
+			return query !== '';
+		}
+		case 'always': {
+			return true;
+		}
+	}
+}
+
+export function brnComboboxClearCloses<Key, Value>(value: string, context: BrnComboboxContext<Key, Value>): boolean {
+	return value === '' && !context.openOnInputClick && !context.inputInsidePopup;
+}
+
+export function brnComboboxKeyOf(key: string): BrnComboboxKey {
+	switch (key) {
+		case 'ArrowDown': {
+			return 'arrow-down';
+		}
+		case 'ArrowUp': {
+			return 'arrow-up';
+		}
+		case 'Enter': {
+			return 'enter';
+		}
+		case ' ': {
+			return 'space';
+		}
+		case 'Escape': {
+			return 'escape';
+		}
+		case 'Home': {
+			return 'home';
+		}
+		case 'End': {
+			return 'end';
+		}
+		case 'Backspace': {
+			return 'backspace';
+		}
+	}
+	return 'other';
 }

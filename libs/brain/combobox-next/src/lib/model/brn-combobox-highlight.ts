@@ -13,7 +13,7 @@ import type {
 	BrnComboboxLive,
 	BrnComboboxOpen,
 } from './brn-combobox-model';
-import { brnComboboxFilterQuery, brnComboboxSelectedKeys } from './brn-combobox-query';
+import { brnComboboxAutoHighlights, brnComboboxFilterQuery, brnComboboxSelectedKeys } from './brn-combobox-query';
 
 export type BrnComboboxSettleCause = 'opened' | 'typed' | 'list' | 'cleared';
 
@@ -46,7 +46,7 @@ function selectedHighlight<Key, Value>(
 }
 
 function autoHighlights<Key, Value>(state: BrnComboboxOpen<Key, Value>, context: BrnComboboxContext<Key, Value>) {
-	return context.autoHighlight === 'always' || (context.autoHighlight && brnComboboxFilterQuery(state, context) !== '');
+	return brnComboboxAutoHighlights(brnComboboxFilterQuery(state, context), context);
 }
 
 function kept<Key, Value>(highlight: BrnListHighlight<Key>, rendered: Rendered<Key, Value>): BrnListHighlight<Key> {

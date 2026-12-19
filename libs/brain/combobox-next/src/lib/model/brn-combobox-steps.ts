@@ -1,4 +1,6 @@
+import type { BrnPointerType } from '@spartan-ng/brain/core';
 import { BRN_LIST_NO_HIGHLIGHT, brnListHighlightOf } from '@spartan-ng/brain/core/pure';
+import type { BrnFilterPointerExit } from '@spartan-ng/brain/filter-next';
 import type { BrnSelectedValue } from '@spartan-ng/brain/select-next';
 import {
 	brnComboboxComposing,
@@ -23,6 +25,7 @@ import {
 	brnComboboxChipRemovePressed,
 	brnComboboxClearPressed,
 	brnComboboxItemPressed,
+	brnComboboxModeChanged,
 	brnComboboxValueChanged,
 	brnComboboxValueSettled,
 } from './brn-combobox-selection';
@@ -43,6 +46,7 @@ export function brnInitialComboboxState<Key, Value>(
 		value,
 		inputValue: inputValue ?? derived,
 		result: { kind: 'unfiltered' },
+		query: 'label',
 		pending: { kind: 'none' },
 		opening: 'none',
 	};
@@ -77,19 +81,29 @@ function hovered<Key, Value, Cause>(
 	return brnComboboxSettled(state, { ...pointed, highlight }, context, BRN_COMBOBOX_LIST_SETTLE);
 }
 
+function brnComboboxPointerLeftList(pointerType: BrnPointerType, to: BrnFilterPointerExit): boolean {
+	return pointerType !== 'touch' && to === 'outside';
+}
+
+function brnComboboxHoverOwnsHighlight<Key, Value>(
+	state: Open<Key, Value>,
+	context: BrnComboboxContext<Key, Value>,
+): boolean {
+	return (
+		state.modality === 'pointer' &&
+		state.highlight.kind === 'item' &&
+		context.highlightItemOnHover &&
+		!context.keepHighlight
+	);
+}
+
 function left<Key, Value, Cause>(
 	state: Open<Key, Value>,
 	event: Extract<BrnComboboxEvent<Key, Value, Cause>, { readonly type: 'items-left' }>,
 	context: BrnComboboxContext<Key, Value>,
 ): Step<Key, Value, Cause> {
-	const clears =
-		event.pointerType !== 'touch' &&
-		event.to === 'outside' &&
-		state.modality === 'pointer' &&
-		context.highlightItemOnHover &&
-		!context.keepHighlight &&
-		state.highlight.kind === 'item';
-	if (!clears) return brnComboboxUnchanged(state);
+	if (!brnComboboxPointerLeftList(event.pointerType, event.to)) return brnComboboxUnchanged(state);
+	if (!brnComboboxHoverOwnsHighlight(state, context)) return brnComboboxUnchanged(state);
 	return brnComboboxSettled(state, { ...state, highlight: BRN_LIST_NO_HIGHLIGHT }, context, {
 		cause: 'list',
 		opening: 'none',
@@ -132,7 +146,7 @@ function live<Key, Value, Cause>(
 			return brnComboboxValueChanged(state, event.value, context);
 		}
 		case 'mode-changed': {
-			return brnComboboxValueChanged({ ...state, pending: { kind: 'none' } }, event.value, context);
+			return brnComboboxModeChanged(state, event.value, context);
 		}
 		case 'value-settled': {
 			return brnComboboxValueSettled(state, event.taken, context);
@@ -173,7 +187,7 @@ function live<Key, Value, Cause>(
 			return brnComboboxChipRemovePressed(state, event.index, event.cause, context);
 		}
 		case 'popup-opened': {
-			return brnComboboxPopupOpened(state, context);
+			return brnComboboxPopupOpened(state, event.modality, context);
 		}
 		case 'popup-closed': {
 			return brnComboboxPopupClosed(state, context);

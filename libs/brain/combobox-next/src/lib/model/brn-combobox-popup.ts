@@ -1,4 +1,5 @@
 import { BRN_LIST_NO_HIGHLIGHT } from '@spartan-ng/brain/core/pure';
+import type { BrnFilterModality } from '@spartan-ng/brain/filter-next';
 import { BRN_COMBOBOX_LIST_SETTLE, brnComboboxSettled } from './brn-combobox-list';
 import {
 	type BrnComboboxCommand,
@@ -12,6 +13,7 @@ import { brnComboboxFilterQuery, brnComboboxLabelOf } from './brn-combobox-query
 
 export function brnComboboxPopupOpened<Key, Value, Cause>(
 	state: BrnComboboxLive<Key, Value>,
+	modality: BrnFilterModality,
 	context: BrnComboboxContext<Key, Value>,
 ): BrnComboboxStep<Key, Value, Cause> {
 	switch (state.kind) {
@@ -27,10 +29,10 @@ export function brnComboboxPopupOpened<Key, Value, Cause>(
 					value: state.value,
 					inputValue: state.inputValue,
 					result: state.result,
+					query: state.query,
 					pending: state.pending,
 					highlight: BRN_LIST_NO_HIGHLIGHT,
-					modality: state.opening === 'none' ? 'pointer' : 'keyboard',
-					queryChanged: false,
+					modality,
 				},
 				context,
 				{ cause: 'opened', opening: state.opening, clearedBy: 'none' },
@@ -45,10 +47,10 @@ export function brnComboboxPopupOpened<Key, Value, Cause>(
 					value: state.value,
 					inputValue: state.inputValue,
 					result: state.result,
+					query: state.query,
 					pending: state.pending,
 					highlight: state.highlight,
-					modality: 'pointer',
-					queryChanged: state.closeQuery !== '',
+					modality,
 				},
 				context,
 				BRN_COMBOBOX_LIST_SETTLE,
@@ -78,6 +80,7 @@ export function brnComboboxPopupClosed<Key, Value, Cause>(
 					value: state.value,
 					inputValue: state.inputValue,
 					result: state.result,
+					query: state.query,
 					pending: state.pending,
 					highlight: state.highlight,
 					closeQuery: brnComboboxFilterQuery(state, context),
@@ -115,6 +118,7 @@ export function brnComboboxPopupHidden<Key, Value, Cause>(
 					value: state.value,
 					inputValue: state.inputValue,
 					result: state.result,
+					query: 'label',
 					pending: state.pending,
 					opening: 'none',
 				},
