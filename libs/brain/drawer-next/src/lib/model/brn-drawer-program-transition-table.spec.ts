@@ -110,7 +110,7 @@ const columns: Record<Column, BrnDrawerProgramEvent> = {
 const table: Record<Row, Record<Column, string>> = {
 	settled: {
 		measured: 'settled resting | ',
-		'popup-unmounted': 'settled resting | ',
+		'popup-unmounted': 'settled resting:popup-unmounted | ',
 		'snap-point-input': 'settled resting | ',
 		'snap-points-input': 'settled resting | ',
 		'snap-point-requested': 'asking resting | ask-snap-point-change',
@@ -190,7 +190,9 @@ const table: Record<Row, Record<Column, string>> = {
 
 function outcome(row: Row, column: Column): string {
 	const step = nextBrnDrawerProgramState(rows[row], columns[column], context);
-	return `${step.state.kind} ${step.state.drawer.kind} | ${step.commands.map((command) => command.type).join(' ')}`;
+	const drawer = step.state.drawer;
+	const popup = drawer.kind !== 'destroyed' && drawer.popup === 'unmounted' ? ':popup-unmounted' : '';
+	return `${step.state.kind} ${drawer.kind}${popup} | ${step.commands.map((command) => command.type).join(' ')}`;
 }
 
 describe('BrnDrawer program transition table', () => {
