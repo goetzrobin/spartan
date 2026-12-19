@@ -85,11 +85,20 @@ describe('<Select.Group />', () => {
 		expect(text('Fruits').checkVisibility()).toBe(true);
 	});
 
-	it('should associate label with group [sel-86]', async () => {
+	it('should associate label with group [sel-86, nglb-60, nglb-62, nglb-81, nglb-82]', async () => {
 		await render();
 
 		const group = document.querySelectorAll('[role="group"]')[1];
+		expect(get('fruits').getAttribute('role')).toBe('group');
+		expect(text('Vegetables').id).not.toBe('');
 		expect(group?.getAttribute('aria-labelledby')).toBe(text('Vegetables').id);
+	});
+
+	it('should not have aria-labelledby when no label is present [nglb-83]', async () => {
+		await render((host) => host.labels.set('none'));
+
+		expect(get('fruits').getAttribute('role')).toBe('group');
+		expect(get('fruits').hasAttribute('aria-labelledby')).toBe(false);
 	});
 });
 
@@ -125,7 +134,7 @@ describe('<Select.GroupLabel />', () => {
 		]);
 	});
 
-	it('removes the group aria-labelledby attribute when unmounted [sel-79]', async () => {
+	it('removes the group aria-labelledby attribute when unmounted [sel-79, nglb-85]', async () => {
 		const fixture = await render((host) => host.oldId.set('group-label'));
 		expect(get('fruits').getAttribute('aria-labelledby')).toBe('group-label');
 

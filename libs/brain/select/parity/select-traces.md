@@ -1077,15 +1077,15 @@ Called from SelectRoot.test.tsx with a click trigger, the role `listbox` and `al
 
 ### controlled mode
 
-1. `sel-426` **opens the popup with the `open` prop** (browser; gap)
-   Ours opens with `state="open"` on the popover.
+1. `sel-426` **opens the popup with the `open` prop** (browser; covered)
+   rewrite brn-select-popup-conformance.spec.ts: "opens the popup with the `open` prop".
 2. `sel-427` **reports every close request while `open={true}` keeps the popup open** (browser; missing feature)
    `stateChanged` reports the new state only: no reason, no event, and the change cannot be canceled or kept from finishing.
 
 ### prop: defaultOpen
 
-1. `sel-428` **opens initially and remains uncontrolled** (browser; gap)
-   Ours opens initially with `state="open"`.
+1. `sel-428` **opens initially and remains uncontrolled** (browser; covered)
+   rewrite brn-select-popup-conformance.spec.ts: "opens initially and remains uncontrolled".
 2. `sel-429` **is ignored when `open={false}` is passed** (browser; missing feature)
    No separate `defaultOpen`: `state` is one input.
 3. `sel-430` **is ignored when `open={true}` is passed, so Escape cannot close** (browser; missing feature)
@@ -1126,15 +1126,15 @@ Called from SelectRoot.test.tsx with a click trigger, the role `listbox` and `al
 ### ARIA attributes
 
 1. `sel-445` **has the listbox role on the popup** (browser; covered)
-   helm keyboard: "opens on ArrowDown".
+   rewrite brn-select-popup-conformance.spec.ts: "has the listbox role on the popup".
 2. `sel-446` **has the `aria-controls` attribute on the trigger** (browser; covered)
-   helm keyboard: "links the trigger to the listbox via aria-controls while expanded".
+   rewrite brn-select-popup-conformance.spec.ts: "has the `aria-controls` attribute on the trigger".
 3. `sel-447` **opens on trigger click and sets `aria-expanded` on the trigger** (browser; covered)
-   e2e manual: "click on trigger should open and close it content".
+   rewrite brn-select-popup-conformance.spec.ts: "opens on trigger click and sets `aria-expanded` on the trigger".
 4. `sel-448` **has the `aria-haspopup` attribute on the trigger** (browser; covered)
-   e2e manual: "click on trigger should open and close it content". The story check in `verifySelectSetup` runs first. It checks the closed trigger only. Ours sets `aria-haspopup="listbox"` on the trigger.
-5. `sel-449` **allows a custom `id` prop** (browser; gap)
-   Ours takes `id` on the trigger and on the list.
+   rewrite brn-select-popup-conformance.spec.ts: "has the `aria-haspopup` attribute on the trigger".
+5. `sel-449` **allows a custom `id` prop** (browser; covered)
+   rewrite brn-select-popup-conformance.spec.ts: "allows a custom `id` prop".
 
 ### prop: onOpenChangeComplete without animations
 
@@ -1217,7 +1217,8 @@ Called from SelectRoot.test.tsx with DOM focus, `selectable`, Home and End, type
 9. `sel-489` **scrolls the highlighted item into view in both directions, only as far as needed** (browser; gap)
 10. `sel-490` **reveals an item reached by typing its label** (browser; gap)
 11. `sel-491` **starts a new typeahead search after a pause** (browser; gap)
-12. `sel-492` **prevents the default scrolling of navigation keys** (browser; gap)
+12. `sel-492` **prevents the default scrolling of navigation keys** (browser; covered)
+    rewrite brn-select-popup-conformance.spec.ts: "prevents the default scrolling of navigation keys".
 
 ### list boundaries
 
@@ -1234,16 +1235,16 @@ Called from SelectRoot.test.tsx with DOM focus, `selectable`, Home and End, type
 ### dismissal
 
 1. `sel-499` **closes on Escape without committing, and keeps focus on the trigger** (browser; covered)
-   helm keyboard: "closes on Escape without committing". Focus never leaves the trigger.
+   rewrite brn-select-popup-conformance.spec.ts: "closes on Escape without committing, and keeps focus on the trigger".
 2. `sel-500` **closes on Tab without committing, and moves focus past the trigger** (browser; covered)
    helm keyboard: "closes without committing on Tab". The test does not check where focus goes; the trigger does not prevent the default of Tab.
 3. `sel-501` **closes on Shift+Tab without committing, and moves focus to the element before the popup** (browser)
 4. `sel-502` **closes on an outside press without committing** (browser; covered)
-   e2e manual: "click outside should close the content".
+   rewrite brn-select-popup-conformance.spec.ts: "closes on an outside press without committing".
 5. `sel-503` **closes on a real outside click that the page underneath does not receive** (browser; gap)
    Reading: the select is not modal, so the click reaches the page.
 6. `sel-504` **closes when the trigger is clicked again** (browser; covered)
-   e2e manual: "second click on trigger should close the content".
+   rewrite brn-select-popup-conformance.spec.ts: "closes when the trigger is clicked again".
 7. `sel-505` **closes only itself on Escape inside a dialog** (browser; gap)
 
 ## Shared suites: hiddenInputTypeTests and hiddenInputSizeTests
@@ -1402,20 +1403,24 @@ ng-primitives' select can hold a search input (`NgpSelectInput`) and supports vi
 
 ## select-component.test.ts
 
-1. `ngsel-6` **renders the placeholder when no value is selected** (browser; gap)
+1. `ngsel-6` **renders the placeholder when no value is selected** (browser; covered)
+   rewrite brn-select-ng-select.spec.ts: "should render with placeholder when no value is selected".
 2. `ngsel-7` **opens the dropdown on click and selects an option** (browser; covered)
-   e2e manual: "should close after selecting an option in single mode".
+   rewrite brn-select-ng-select.spec.ts: "opens on click and selects an option".
 3. `ngsel-8` **closes the dropdown after selecting an option in single mode** (browser; covered)
-   e2e manual: "should close after selecting an option in single mode".
+   rewrite brn-select-ng-listbox-state.spec.ts: "closes the popup when an option is selected in single mode".
 4. `ngsel-9` **does not open the dropdown when disabled** (browser; covered)
-   e2e manual: "should not open if disabled".
-5. `ngsel-10` **emits valueChange when the user selects an option** (browser; gap)
+   rewrite brn-select-ng-listbox-state.spec.ts: "should not open when clicked and disabled".
+5. `ngsel-10` **emits valueChange when the user selects an option** (browser; covered)
+   rewrite brn-select-ng-select.spec.ts: "opens on click and selects an option".
 6. `ngsel-11` **allows multiple selection when [multiple] is true** (browser; covered)
-   e2e manual: "should stay open after selecting an option in multi mode".
+   rewrite brn-select-ng-listbox.spec.ts: "should accumulate selected values and stay open".
 7. `ngsel-12` **renders an empty message when no options are provided** (browser; missing feature)
    No empty part in the select.
-8. `ngsel-13` **reflects an externally bound [value] input** (browser; gap)
-9. `ngsel-14` **closes the dropdown on outside click and re-opens cleanly** (browser; gap)
+8. `ngsel-13` **reflects an externally bound [value] input** (browser; covered)
+   rewrite brn-select-ng-select.spec.ts: "should update the selected value when the value input changes".
+9. `ngsel-14` **closes the dropdown on outside click and re-opens cleanly** (browser; covered)
+   rewrite brn-select-ng-select.spec.ts: "closes on an outside click and re-opens cleanly".
 
 ## select-dropdown-press.test.ts
 
@@ -1427,7 +1432,7 @@ ng-primitives' select can hold a search input (`NgpSelectInput`) and supports vi
 4. `ngsel-18` **toggles a checkbox and stays open, with focus still on the select** (browser; gap)
 5. `ngsel-19` **lets a text field inside the dropdown take focus** (browser; gap)
 6. `ngsel-20` **still closes on an outside click** (browser; covered)
-   e2e manual: "click outside should close the content".
+   rewrite brn-select-ng-select.spec.ts: "closes on an outside click and re-opens cleanly".
 
 ### with an input
 
@@ -1453,23 +1458,32 @@ ng-primitives' select can hold a search input (`NgpSelectInput`) and supports vi
 
 ## select-focus-restore.test.ts
 
-1. `ngsel-29` **returns focus to the select after a mouse pick** (browser; gap)
-2. `ngsel-30` **returns focus to the select on Escape** (browser; gap)
+1. `ngsel-29` **returns focus to the select after a mouse pick** (browser; covered)
+   rewrite brn-select-ng-select.spec.ts: "returns focus to the trigger after a mouse pick".
+2. `ngsel-30` **returns focus to the select on Escape** (browser; covered)
+   rewrite brn-select-ng-select.spec.ts: "returns focus to the trigger on Escape".
 3. `ngsel-31` **returns focus to the select on an outside click on empty space** (browser; covered)
-   e2e manual: "click outside should close the content". The story check in `verifySelectSetup` runs first. It clicks the body and expects focus on the trigger.
+   rewrite brn-select-ng-select.spec.ts: "returns focus to the trigger on an outside click on empty space".
 4. `ngsel-32` **leaves focus on a control the outside click landed on** (browser; gap)
 
 ## select-forms.test.ts
 
-1. `ngsel-33` **binds with [(ngModel)] two-way** (browser; gap)
-2. `ngsel-34` **reflects initial form control value** (browser; gap)
-3. `ngsel-35` **updates form control on user selection and DOM on setValue** (browser; gap)
-4. `ngsel-36` **reflects disabled state from the form control** (browser; gap)
-5. `ngsel-37` **treats a select disabled only through its form control status as disabled** (browser; gap)
-6. `ngsel-38` **does not loop writeValue back through onChange (regression)** (browser; gap)
-7. `ngsel-39` **supports multiple selection bound to a FormControl<string[]>** (browser; gap)
-8. `ngsel-40` **marks the control as touched on blur** (browser; gap)
-   Ours marks the control touched when the content closes.
+1. `ngsel-33` **binds with [(ngModel)] two-way** (browser; covered)
+   rewrite brn-select-ng-primitives-forms.spec.ts: "binds with [(ngModel)] two-way".
+2. `ngsel-34` **reflects initial form control value** (browser; covered)
+   rewrite brn-select-ng-primitives-forms.spec.ts: "reflects initial form control value".
+3. `ngsel-35` **updates form control on user selection and DOM on setValue** (browser; covered)
+   rewrite brn-select-ng-primitives-forms.spec.ts: "updates form control on user selection and DOM on setValue".
+4. `ngsel-36` **reflects disabled state from the form control** (browser; covered)
+   rewrite brn-select-ng-primitives-forms.spec.ts: "reflects disabled state from the form control".
+5. `ngsel-37` **treats a select disabled only through its form control status as disabled** (browser; covered)
+   rewrite brn-select-ng-primitives-forms.spec.ts: "reflects disabled state from the form control".
+6. `ngsel-38` **does not loop writeValue back through onChange (regression)** (browser; covered)
+   rewrite brn-select-ng-primitives-forms.spec.ts: "does not loop writeValue back through onChange (regression)".
+7. `ngsel-39` **supports multiple selection bound to a FormControl<string[]>** (browser; covered)
+   rewrite brn-select-ng-primitives-forms.spec.ts: "supports multiple selection bound to a FormControl<string[]>".
+8. `ngsel-40` **marks the control as touched on blur** (browser; covered)
+   rewrite brn-select-ng-primitives-forms.spec.ts: "marks the control as touched on blur".
 
 ## select-haspopup.test.ts
 
@@ -1508,41 +1522,51 @@ ng-primitives' select can hold a search input (`NgpSelectInput`) and supports vi
 
 ### Basic functionality
 
-1. `ngsel-54` **should render with placeholder when no value is selected** (browser; gap)
+1. `ngsel-54` **should render with placeholder when no value is selected** (browser; covered)
+   rewrite brn-select-ng-select.spec.ts: "should render with placeholder when no value is selected".
 2. `ngsel-55` **should have correct ARIA attributes when closed** (browser; covered)
-   e2e manual: "click on trigger should open and close it content". The story check in `verifySelectSetup` runs first.
+   rewrite brn-select-1x-keyboard.spec.ts: "omits aria-controls while collapsed". The trigger is a `button`, so it is focusable without the `tabindex` ng-primitives sets; ours writes it as well.
 3. `ngsel-56` **should open dropdown when clicked** (browser; covered)
-   e2e manual: "click on trigger should open and close it content".
+   rewrite brn-select-ng-select.spec.ts: "should open when clicked and close when clicked again".
 4. `ngsel-57` **should close dropdown when clicked again** (browser; covered)
-   e2e manual: "second click on trigger should close the content".
+   rewrite brn-select-ng-select.spec.ts: "should open when clicked and close when clicked again".
 5. `ngsel-58` **should set aria-expanded="false" as soon as closing starts, before the exit animation ends** (browser; gap)
-6. `ngsel-59` **should render all options when dropdown is open** (browser; gap)
+6. `ngsel-59` **should render all options when dropdown is open** (browser; covered)
+   rewrite brn-select-ng-select.spec.ts: "should render all options when the popup is open".
 7. `ngsel-60` **should select option and close dropdown when option is clicked** (browser; covered)
-   e2e manual: "should close after selecting an option in single mode".
-8. `ngsel-61` **should update selected value when value input changes** (browser; gap)
+   rewrite brn-select-ng-listbox-state.spec.ts: "closes the popup when an option is selected in single mode".
+8. `ngsel-61` **should update selected value when value input changes** (browser; covered)
+   rewrite brn-select-ng-select.spec.ts: "should update the selected value when the value input changes".
 
 ### Keyboard navigation
 
 1. `ngsel-62` **should open dropdown when ArrowDown is pressed** (browser; covered)
-   helm keyboard: "opens on ArrowDown".
-2. `ngsel-63` **should open dropdown when ArrowUp is pressed** (browser; gap)
-3. `ngsel-64` **should activate the last option when ArrowUp opens the dropdown** (browser; gap)
-   Reading: ours makes the first option active on opening, then ArrowUp moves on from there.
+   rewrite brn-select-1x-keyboard.spec.ts: "opens on ArrowDown".
+2. `ngsel-63` **should open dropdown when ArrowUp is pressed** (browser; covered)
+   rewrite brn-select-ng-listbox-state.spec.ts: "opens the popup on ArrowUp, on the last option".
+3. `ngsel-64` **should activate the last option when ArrowUp opens the dropdown** (browser; covered)
+   rewrite brn-select-ng-listbox-state.spec.ts: "opens the popup on ArrowUp, on the last option".
 4. `ngsel-65` **should scroll the last option into view when ArrowUp opens the dropdown** (browser; gap)
 5. `ngsel-66` **should not scroll when ArrowUp opens a dropdown with no activatable option** (browser; gap)
-6. `ngsel-67` **should keep the selected option active when ArrowUp opens the dropdown** (browser; gap)
-7. `ngsel-68` **should open dropdown when Enter is pressed** (browser; gap)
-8. `ngsel-69` **should open dropdown when Space is pressed** (browser; gap)
-9. `ngsel-70` **should navigate through options with arrow keys when dropdown is open** (browser; gap)
+6. `ngsel-67` **should keep the selected option active when ArrowUp opens the dropdown** (browser; covered)
+   rewrite brn-select-ng-listbox-state.spec.ts: "should keep the selected option active when ArrowUp opens the popup".
+7. `ngsel-68` **should open dropdown when Enter is pressed** (browser; covered)
+   rewrite brn-select-ng-listbox-state.spec.ts: "should open the popup when %s is pressed".
+8. `ngsel-69` **should open dropdown when Space is pressed** (browser; covered)
+   rewrite brn-select-ng-listbox-state.spec.ts: "should open the popup when %s is pressed".
+9. `ngsel-70` **should navigate through options with arrow keys when dropdown is open** (browser; covered)
+   rewrite brn-select-ng-listbox.spec.ts: "should navigate options with ArrowUp".
 10. `ngsel-71` **should select active option when Enter is pressed** (browser; covered)
-    helm keyboard: "commits the active value and closes on Enter".
-11. `ngsel-72` **should jump to first option when Home is pressed** (browser; gap)
-12. `ngsel-73` **should jump to last option when End is pressed** (browser; gap)
+    rewrite brn-select-1x-keyboard.spec.ts: "commits the active value and closes on Enter".
+11. `ngsel-72` **should jump to first option when Home is pressed** (browser; covered)
+    rewrite brn-select-ng-listbox.spec.ts: "should navigate to first option with Home key".
+12. `ngsel-73` **should jump to last option when End is pressed** (browser; covered)
+    rewrite brn-select-ng-listbox.spec.ts: "should navigate to last option with End key".
 
 ### Multiple selection
 
 1. `ngsel-74` **should allow multiple selections** (browser; covered)
-   e2e manual: "should stay open after selecting an option in multi mode".
+   rewrite brn-select-ng-listbox.spec.ts: "should accumulate selected values and stay open".
 2. `ngsel-75` **should show data-multiple attribute when multiple is enabled** (browser; missing feature)
    No `data-multiple` attribute.
 
@@ -1553,12 +1577,14 @@ ng-primitives' select can hold a search input (`NgpSelectInput`) and supports vi
 3. `ngsel-78` **should expose a read-only view of the disabled state on the injected state** (browser; gap)
 4. `ngsel-79` **should carry aria-disabled while closed and hand the disabled state over to ngpSelectInput while open** (browser; missing feature)
    No filterable select: the select has no search input inside its content.
-5. `ngsel-80` **should set aria-disabled on a disabled option and follow its disabled input** (browser; gap)
+5. `ngsel-80` **should set aria-disabled on a disabled option and follow its disabled input** (browser; covered)
+   rewrite brn-select-ng-listbox-state.spec.ts: "should set aria-disabled on a disabled option and follow its disabled input". An enabled option carries no `aria-disabled`, as in Base UI; ng-primitives writes `false`.
 6. `ngsel-81` **should disable every option while the select is disabled** (browser; covered)
-   brain: "ignores option clicks after disabling through its %s".
+   rewrite brn-select-ng-listbox-state.spec.ts: "should not select an option on click when the select is disabled". An enabled option carries no `aria-disabled`, as in Base UI; ng-primitives writes `false`.
 7. `ngsel-82` **should not open dropdown when clicked and disabled** (browser; covered)
-   e2e manual: "should not open if disabled".
-8. `ngsel-83` **should not respond to keyboard events when disabled** (browser; gap)
+   rewrite brn-select-ng-listbox-state.spec.ts: "should not open when clicked and disabled".
+8. `ngsel-83` **should not respond to keyboard events when disabled** (browser; covered)
+   rewrite brn-select-ng-listbox-state.spec.ts: "should not respond to keyboard events when disabled".
 
 ### Focus management
 
@@ -1566,9 +1592,10 @@ ng-primitives' select can hold a search input (`NgpSelectInput`) and supports vi
 
 ### Mouse interactions
 
-1. `ngsel-85` **should activate option on pointer enter** (browser; gap)
-2. `ngsel-86` **should deactivate option on pointer leave** (browser; gap)
-   Ours keeps the active option when the pointer leaves it.
+1. `ngsel-85` **should activate option on pointer enter** (browser; covered)
+   rewrite brn-select-ng-listbox-state.spec.ts: "should activate option on pointer enter".
+2. `ngsel-86` **should deactivate option on pointer leave** (browser; covered)
+   rewrite brn-select-ng-listbox-state.spec.ts: "should deactivate option on pointer leave".
 
 ### Keyboard focus ring
 
@@ -1596,7 +1623,7 @@ ng-primitives' select can hold a search input (`NgpSelectInput`) and supports vi
 
 1. `ngsel-95` **should carry its id on the host** (browser; gap)
 2. `ngsel-96` **should have correct aria-controls when dropdown is open** (browser; covered)
-   helm keyboard: "links the trigger to the listbox via aria-controls while expanded".
+   rewrite brn-select-1x-keyboard.spec.ts: "links the trigger to the listbox via aria-controls while expanded".
 3. `ngsel-97` **should have correct aria-activedescendant when option is active** (browser; gap)
 4. `ngsel-98` **should validate aria-activedescendant when the active option is filtered out while open** (browser; missing feature)
    No filterable select: the select has no search input inside its content.
@@ -1605,15 +1632,15 @@ ng-primitives' select can hold a search input (`NgpSelectInput`) and supports vi
 6. `ngsel-100` **should not validate changed options while closed** (browser; missing feature)
    No filterable select: the select has no search input inside its content.
 7. `ngsel-101` **should set aria-selected on selected options** (browser; covered)
-   e2e manual: "should toggle an item on keypress".
+   rewrite brn-select-ng-select.spec.ts: "should set aria-selected on selected options".
 8. `ngsel-102` **should have listbox role on dropdown** (browser; covered)
-   helm keyboard: "opens on ArrowDown".
+   rewrite brn-select-1x-keyboard.spec.ts: "opens on ArrowDown".
 9. `ngsel-103` **should set aria-multiselectable="false" on the dropdown in single selection mode** (browser; missing feature)
    The list sets no `aria-multiselectable`.
 10. `ngsel-104` **should set aria-multiselectable="true" on the dropdown in multiple selection mode** (browser; missing feature)
     The list sets no `aria-multiselectable`.
 11. `ngsel-105` **should have option role on options** (browser; covered)
-    e2e manual: "click on trigger should open and close it content". The story check in `verifySelectSetup` runs first.
+    rewrite brn-select-ng-listbox.spec.ts: "sets role="listbox" on the popup and role="option" on each option".
 
 ### Virtual Scrolling › Virtual Scrolling Integration
 
@@ -1673,10 +1700,14 @@ ng-primitives' select can hold a search input (`NgpSelectInput`) and supports vi
 
 ### openChange events
 
-1. `ngsel-128` **should emit when clicking outside** (browser; gap)
-2. `ngsel-129` **should emit when pressing Escape key** (browser; gap)
-3. `ngsel-130` **should emit on outside click after selecting an option in multi-select** (browser; gap)
-4. `ngsel-131` **should emit on Escape key after selecting an option in multi-select** (browser; gap)
+1. `ngsel-128` **should emit when clicking outside** (browser; covered)
+   rewrite brn-select-ng-select.spec.ts: "should emit when clicking outside".
+2. `ngsel-129` **should emit when pressing Escape key** (browser; covered)
+   rewrite brn-select-ng-select.spec.ts: "should emit when pressing Escape key".
+3. `ngsel-130` **should emit on outside click after selecting an option in multi-select** (browser; covered)
+   rewrite brn-select-ng-select.spec.ts: "should emit on outside click after selecting an option in multi-select".
+4. `ngsel-131` **should emit on Escape key after selecting an option in multi-select** (browser; covered)
+   rewrite brn-select-ng-select.spec.ts: "should emit on Escape key after selecting an option in multi-select".
 5. `ngsel-132` **should emit openChange false when destroyed while open** (browser; gap)
 6. `ngsel-133` **should not emit openChange on destroy when already closed** (browser; gap)
 
@@ -1744,13 +1775,18 @@ ng-primitives' select can hold a search input (`NgpSelectInput`) and supports vi
 
 ## select-signal-forms.test.ts
 
-1. `ngsel-160` **reflects the initial field value** (browser; gap)
-2. `ngsel-161` **updates the model on user selection and the DOM on a model change** (browser; gap)
-3. `ngsel-162` **reflects the disabled state from the field** (browser; gap)
-4. `ngsel-163` **supports multiple selection bound to a string[] field** (browser; gap)
-5. `ngsel-164` **marks the field as touched on blur** (browser; gap)
-   Ours marks the control touched when the content closes.
-6. `ngsel-165` **reports validation errors from the field** (browser; gap)
+1. `ngsel-160` **reflects the initial field value** (browser; covered)
+   rewrite brn-select-ng-primitives-signal-forms.spec.ts: "reflects the initial field value".
+2. `ngsel-161` **updates the model on user selection and the DOM on a model change** (browser; covered)
+   rewrite brn-select-ng-primitives-signal-forms.spec.ts: "updates the model on user selection and the DOM on a model change".
+3. `ngsel-162` **reflects the disabled state from the field** (browser; covered)
+   rewrite brn-select-ng-primitives-signal-forms.spec.ts: "reflects the disabled state from the field".
+4. `ngsel-163` **supports multiple selection bound to a string[] field** (browser; covered)
+   rewrite brn-select-ng-primitives-signal-forms.spec.ts: "supports multiple selection bound to a string[] field".
+5. `ngsel-164` **marks the field as touched on blur** (browser; covered)
+   rewrite brn-select-ng-primitives-signal-forms.spec.ts: "marks the field as touched on blur".
+6. `ngsel-165` **reports validation errors from the field** (browser; covered)
+   rewrite brn-select-ng-primitives-signal-forms.spec.ts: "reports validation errors from the field".
 
 # ng-primitives listbox tests
 
@@ -1759,31 +1795,41 @@ ng-primitives' listbox is a focusable list on its own. Where a test is about the
 ## listbox-component.test.ts
 
 1. `nglb-1` **renders with role="listbox" and options with role="option"** (browser; covered)
-   e2e manual: "click on trigger should open and close it content". The story check in `verifySelectSetup` runs first.
+   rewrite brn-select-ng-listbox.spec.ts: "sets role="listbox" on the popup and role="option" on each option".
 2. `nglb-2` **forwards aria-label onto the listbox element** (browser; missing feature)
    No standalone listbox: the list of a select is reached only through its trigger and never takes focus.
 3. `nglb-3` **renders with initial unselected state** (browser; gap)
 4. `nglb-4` **selects an option on click** (browser; covered)
-   e2e manual: "should close after selecting an option in single mode".
-5. `nglb-5` **moves selection when a different option is clicked (single mode)** (browser; gap)
+   rewrite brn-select-ng-listbox.spec.ts: "should select option on click".
+5. `nglb-5` **moves selection when a different option is clicked (single mode)** (browser; covered)
+   rewrite brn-select-ng-listbox.spec.ts: "should replace the selection when a different option is clicked".
 6. `nglb-6` **accumulates selection in multiple mode** (browser; covered)
-   e2e manual: "should stay open after selecting an option in multi mode".
+   rewrite brn-select-ng-listbox.spec.ts: "should accumulate selected values and stay open".
 7. `nglb-7` **does not select a disabled option on click** (browser; covered)
-   e2e: "should not be able to select a disabled option".
+   rewrite brn-select-ng-listbox-state.spec.ts: "should not select disabled options on click".
 
 ## listbox-forms.test.ts
 
-1. `nglb-8` **renders with [(ngModel)] and reflects the initial value** (browser; gap)
-2. `nglb-9` **updates the form control on click** (browser; gap)
-3. `nglb-10` **accumulates the form control value on click in multiple mode** (browser; gap)
-4. `nglb-11` **reflects the initial form control value** (browser; gap)
-5. `nglb-12` **reflects the DOM when the form control value is set** (browser; gap)
-6. `nglb-13` **clears the selection and does not throw when the form control is reset** (browser; gap)
-7. `nglb-14` **reflects the disabled state from the form control** (browser; gap)
-8. `nglb-15` **does not allow selection while the form control is disabled** (browser; gap)
+1. `nglb-8` **renders with [(ngModel)] and reflects the initial value** (browser; covered)
+   rewrite brn-select-ng-primitives-forms.spec.ts: "binds with [(ngModel)] two-way".
+2. `nglb-9` **updates the form control on click** (browser; covered)
+   rewrite brn-select-ng-primitives-forms.spec.ts: "updates form control on user selection and DOM on setValue".
+3. `nglb-10` **accumulates the form control value on click in multiple mode** (browser; covered)
+   rewrite brn-select-ng-primitives-forms.spec.ts: "supports multiple selection bound to a FormControl<string[]>".
+4. `nglb-11` **reflects the initial form control value** (browser; covered)
+   rewrite brn-select-ng-primitives-forms.spec.ts: "reflects initial form control value".
+5. `nglb-12` **reflects the DOM when the form control value is set** (browser; covered)
+   rewrite brn-select-ng-primitives-forms.spec.ts: "updates form control on user selection and DOM on setValue".
+6. `nglb-13` **clears the selection and does not throw when the form control is reset** (browser; covered)
+   rewrite brn-select-ng-primitives-forms.spec.ts: "updates form control on user selection and DOM on setValue".
+7. `nglb-14` **reflects the disabled state from the form control** (browser; covered)
+   rewrite brn-select-ng-primitives-forms.spec.ts: "reflects disabled state from the form control".
+8. `nglb-15` **does not allow selection while the form control is disabled** (browser; covered)
+   rewrite brn-select-ng-primitives-forms.spec.ts: "reflects disabled state from the form control".
 9. `nglb-16` **marks the control as touched on focusout** (browser; missing feature)
    No standalone listbox: the list of a select is reached only through its trigger and never takes focus.
-10. `nglb-17` **does not loop writeValue back through onChange (regression)** (browser; gap)
+10. `nglb-17` **does not loop writeValue back through onChange (regression)** (browser; covered)
+    rewrite brn-select-ng-primitives-forms.spec.ts: "does not loop writeValue back through onChange (regression)".
 
 ## listbox-primitive.test.ts
 
@@ -1791,9 +1837,9 @@ ng-primitives' listbox is a focusable list on its own. Where a test is about the
 
 1. `nglb-18` **should initialise correctly** (browser; gap)
 2. `nglb-19` **should set role="listbox" on the container** (browser; covered)
-   e2e manual: "click on trigger should open and close it content". The story check in `verifySelectSetup` runs first.
+   rewrite brn-select-ng-listbox.spec.ts: "sets role="listbox" on the popup and role="option" on each option".
 3. `nglb-20` **should set role="option" on each option** (browser; covered)
-   e2e manual: "click on trigger should open and close it content". The story check in `verifySelectSetup` runs first.
+   rewrite brn-select-ng-listbox.spec.ts: "sets role="listbox" on the popup and role="option" on each option".
 4. `nglb-21` **should set tabindex="0" when not disabled** (browser; missing feature)
    No standalone listbox: the list of a select is reached only through its trigger and never takes focus.
 5. `nglb-22` **should set tabindex="-1" when disabled** (browser; missing feature)
@@ -1809,71 +1855,89 @@ ng-primitives' listbox is a focusable list on its own. Where a test is about the
 ### keyboard navigation
 
 1. `nglb-27` **should set aria-activedescendant to the active option** (browser; gap)
-2. `nglb-28` **should navigate options with ArrowDown** (browser; gap)
-3. `nglb-29` **should navigate options with ArrowUp** (browser; gap)
-4. `nglb-30` **should navigate to first option with Home key** (browser; gap)
-5. `nglb-31` **should navigate to last option with End key** (browser; gap)
-6. `nglb-32` **should prevent default on arrow keys to stop the page scrolling** (browser; gap)
+2. `nglb-28` **should navigate options with ArrowDown** (browser; covered)
+   rewrite brn-select-ng-listbox.spec.ts: "should navigate options with ArrowDown".
+3. `nglb-29` **should navigate options with ArrowUp** (browser; covered)
+   rewrite brn-select-ng-listbox.spec.ts: "should navigate options with ArrowUp".
+4. `nglb-30` **should navigate to first option with Home key** (browser; covered)
+   rewrite brn-select-ng-listbox.spec.ts: "should navigate to first option with Home key".
+5. `nglb-31` **should navigate to last option with End key** (browser; covered)
+   rewrite brn-select-ng-listbox.spec.ts: "should navigate to last option with End key".
+6. `nglb-32` **should prevent default on arrow keys to stop the page scrolling** (browser; covered)
+   rewrite brn-select-ng-listbox.spec.ts: "should prevent default on arrow keys to stop the page scrolling".
 7. `nglb-33` **should move the active option using typeahead** (browser; covered)
-   helm keyboard: "moves visual focus by letter type-ahead without committing".
-8. `nglb-34` **should cycle through matches when a typeahead character is repeated** (browser; gap)
-9. `nglb-35` **should keep the active option when no option matches the typed character** (browser; gap)
-10. `nglb-36` **should skip disabled options during typeahead** (browser; gap)
-11. `nglb-37` **should not wrap past the last option with ArrowDown** (browser; gap)
-    Ours wraps from the last option to the first (`withWrap()`).
-12. `nglb-38` **should not wrap before the first option with ArrowUp** (browser; gap)
-    Ours wraps from the last option to the first (`withWrap()`).
-13. `nglb-39` **should make the selected option the active descendant on init** (browser; gap)
+   rewrite brn-select-1x-keyboard.spec.ts: "moves visual focus by letter type-ahead without committing".
+8. `nglb-34` **should cycle through matches when a typeahead character is repeated** (browser; covered)
+   rewrite brn-select-ng-listbox.spec.ts: "should cycle through matches when a typeahead character is repeated".
+9. `nglb-35` **should keep the active option when no option matches the typed character** (browser; covered)
+   rewrite brn-select-ng-listbox.spec.ts: "should keep the active option when no option matches the typed character".
+10. `nglb-36` **should skip disabled options during typeahead** (browser; covered)
+    rewrite brn-select-ng-listbox.spec.ts: "should skip disabled options during typeahead".
+11. `nglb-37` **should not wrap past the last option with ArrowDown** (browser; covered)
+    rewrite brn-select-ng-listbox.spec.ts: "should not wrap past the last option with ArrowDown".
+12. `nglb-38` **should not wrap before the first option with ArrowUp** (browser; covered)
+    rewrite brn-select-ng-listbox.spec.ts: "should not wrap before the first option with ArrowUp".
+13. `nglb-39` **should make the selected option the active descendant on init** (browser; covered)
+    rewrite brn-select-ng-listbox.spec.ts: "should make the selected option the active one when the popup opens".
 
 ### single selection
 
 1. `nglb-40` **should select option on Enter key** (browser; covered)
-   helm keyboard: "commits the active value and closes on Enter".
+   rewrite brn-select-1x-keyboard.spec.ts: "commits the active value and closes on Enter".
 2. `nglb-41` **should select option on Space key** (browser; covered)
-   helm keyboard: "commits the active value and closes on Space".
+   rewrite brn-select-1x-keyboard.spec.ts: "commits the active value and closes on Space".
 3. `nglb-42` **should select option on click** (browser; covered)
-   e2e manual: "should close after selecting an option in single mode".
-4. `nglb-43` **should replace the selection when a different option is clicked** (browser; gap)
+   rewrite brn-select-ng-listbox.spec.ts: "should select option on click".
+4. `nglb-43` **should replace the selection when a different option is clicked** (browser; covered)
+   rewrite brn-select-ng-listbox.spec.ts: "should replace the selection when a different option is clicked".
 5. `nglb-44` **should reflect data-selected from the value input** (browser; missing feature)
    No `data-selected` attribute; the item sets `aria-selected`.
-6. `nglb-45` **should set aria-selected on every option and move it with the selection** (browser; gap)
-7. `nglb-46` **should move aria-selected with a selection made from the keyboard** (browser; gap)
+6. `nglb-45` **should set aria-selected on every option and move it with the selection** (browser; covered)
+   rewrite brn-select-ng-listbox.spec.ts: "should set aria-selected on every option and move it with the selection".
+7. `nglb-46` **should move aria-selected with a selection made from the keyboard** (browser; covered)
+   rewrite brn-select-ng-listbox.spec.ts: "should move aria-selected with a selection made from the keyboard".
 
 ### multiple selection
 
 1. `nglb-47` **should accumulate selected values** (browser; covered)
-   e2e manual: "should stay open after selecting an option in multi mode".
-2. `nglb-48` **should deselect an already-selected value on click** (browser; gap)
-3. `nglb-49` **should set aria-selected on every option as options are selected and deselected** (browser; gap)
-4. `nglb-50` **should set aria-selected from a two-way bound value and keep both in step** (browser; gap)
+   rewrite brn-select-ng-listbox.spec.ts: "should accumulate selected values and stay open".
+2. `nglb-48` **should deselect an already-selected value on click** (browser; covered)
+   rewrite brn-select-ng-listbox.spec.ts: "should deselect an already-selected value on click".
+3. `nglb-49` **should set aria-selected on every option as options are selected and deselected** (browser; covered)
+   rewrite brn-select-ng-listbox.spec.ts: "should set aria-selected on every option as options are selected and deselected".
+4. `nglb-50` **should set aria-selected from a two-way bound value and keep both in step** (browser; covered)
+   rewrite brn-select-ng-listbox.spec.ts: "should set aria-selected from a two-way bound value and keep both in step".
 
 ### disabled options
 
 1. `nglb-51` **should set data-disabled on disabled options** (browser; covered)
-   e2e: "should not be able to select a disabled option".
+   rewrite brn-select-ng-listbox-state.spec.ts: "should set data-disabled and aria-disabled on disabled options".
 2. `nglb-52` **should set aria-disabled on disabled options** (browser; covered)
-   e2e: "should not be able to select a disabled option".
+   rewrite brn-select-ng-listbox-state.spec.ts: "should set data-disabled and aria-disabled on disabled options".
 3. `nglb-53` **should not select disabled options on click** (browser; covered)
-   e2e: "should not be able to select a disabled option".
-4. `nglb-54` **should set aria-selected on a disabled option selected by the default value** (browser; gap)
+   rewrite brn-select-ng-listbox-state.spec.ts: "should not select disabled options on click".
+4. `nglb-54` **should set aria-selected on a disabled option selected by the default value** (browser; covered)
+   rewrite brn-select-ng-listbox-state.spec.ts: "should set aria-selected on a disabled option selected by the default value".
 5. `nglb-55` **should skip disabled options during keyboard navigation** (browser; gap)
 6. `nglb-56` **should not activate a disabled option on mouseenter** (browser; gap)
 
 ### disabled listbox
 
 1. `nglb-57` **should not select an option on click when the listbox is disabled** (browser; covered)
-   brain: "ignores option clicks after disabling through its %s".
-2. `nglb-58` **should not select an option via keyboard when the listbox is disabled** (browser; gap)
-3. `nglb-59` **cascades data-disabled onto options when the listbox is disabled** (browser; gap)
+   rewrite brn-select-ng-listbox-state.spec.ts: "should not select an option on click when the select is disabled".
+2. `nglb-58` **should not select an option via keyboard when the listbox is disabled** (browser; covered)
+   rewrite brn-select-ng-listbox-state.spec.ts: "should not select an option via keyboard when the select is disabled".
+3. `nglb-59` **cascades data-disabled onto options when the listbox is disabled** (browser; covered)
+   rewrite brn-select-ng-listbox-state.spec.ts: "cascades data-disabled onto options when the select is disabled".
 
 ### sections and headers
 
 1. `nglb-60` **should set role="group" on sections** (browser; covered)
-   e2e manual: "should be scrollable". The story check in `verifySelectSetup` runs first. Ours gives the group label (`brnSelectLabel`) no role.
+   rewrite brn-select-group.spec.ts: "should associate label with group".
 2. `nglb-61` **should set role="presentation" on headers** (browser; gap)
    Ours gives the group label (`brnSelectLabel`) no role.
 3. `nglb-62` **should link section aria-labelledby to header id** (browser; covered)
-   e2e manual: "should be scrollable". The story check in `verifySelectSetup` runs first. Ours gives the group label (`brnSelectLabel`) no role.
+   rewrite brn-select-group.spec.ts: "should associate label with group".
 
 ### dynamic options
 
@@ -1885,7 +1949,8 @@ ng-primitives' listbox is a focusable list on its own. Where a test is about the
 
 ### mouse activation
 
-1. `nglb-68` **should activate option on mouseenter** (browser; gap)
+1. `nglb-68` **should activate option on mouseenter** (browser; covered)
+   rewrite brn-select-ng-listbox-state.spec.ts: "should activate option on pointer enter".
 
 ### keyboard focus ring
 
@@ -1900,13 +1965,17 @@ ng-primitives' listbox is a focusable list on its own. Where a test is about the
 
 ### compareWith
 
-1. `nglb-73` **should use the compareWith function to determine the selected option** (browser; gap)
-2. `nglb-74` **should move aria-selected when the parent writes a new value** (browser; gap)
+1. `nglb-73` **should use the compareWith function to determine the selected option** (browser; covered)
+   rewrite brn-select-ng-listbox-state.spec.ts: "should use the comparison function to determine the selected option".
+2. `nglb-74` **should move aria-selected when the parent writes a new value** (browser; covered)
+   rewrite brn-select-ng-listbox-state.spec.ts: "should move aria-selected when the parent writes a new value".
 
 ### controlled mode
 
-1. `nglb-75` **should reflect a controlled value binding** (browser; gap)
-2. `nglb-76` **should update the DOM when a controlled value changes via two-way binding on click** (browser; gap)
+1. `nglb-75` **should reflect a controlled value binding** (browser; covered)
+   rewrite brn-select-ng-listbox-state.spec.ts: "should move aria-selected when the parent writes a new value".
+2. `nglb-76` **should update the DOM when a controlled value changes via two-way binding on click** (browser; covered)
+   rewrite brn-select-ng-listbox-state.spec.ts: "should update the DOM when a controlled value changes via two-way binding on click".
 3. `nglb-77` **should emit valueChange on click but not update the DOM when the parent does not update the binding** (browser; missing feature)
    `value` is a `model()`: a selection updates it even when the parent does not take the change.
 
@@ -1920,42 +1989,51 @@ ng-primitives' listbox is a focusable list on its own. Where a test is about the
 ## listbox-section.test.ts
 
 1. `nglb-81` **should have role="group"** (browser; covered)
-   e2e manual: "should be scrollable". The story check in `verifySelectSetup` runs first.
+   rewrite brn-select-group.spec.ts: "should associate label with group".
 2. `nglb-82` **should set aria-labelledby from header** (browser; covered)
-   e2e manual: "should be scrollable". The story check in `verifySelectSetup` runs first. Ours gives the group label (`brnSelectLabel`) no role.
-3. `nglb-83` **should not have aria-labelledby when no header is present** (browser; gap)
-   Ours gives the group label (`brnSelectLabel`) no role.
+   rewrite brn-select-group.spec.ts: "should associate label with group".
+3. `nglb-83` **should not have aria-labelledby when no header is present** (browser; covered)
+   rewrite brn-select-group.spec.ts: "should not have aria-labelledby when no label is present".
 4. `nglb-84` **should render header with role="presentation"** (browser; gap)
    Ours gives the group label (`brnSelectLabel`) no role.
-5. `nglb-85` **should remove aria-labelledby when the header is removed** (browser; gap)
-   Ours gives the group label (`brnSelectLabel`) no role.
+5. `nglb-85` **should remove aria-labelledby when the header is removed** (browser; covered)
+   rewrite brn-select-group.spec.ts: "removes the group aria-labelledby attribute when unmounted".
 
 ## listbox-signal-forms.test.ts
 
-1. `nglb-86` **reflects the initial field value** (browser; gap)
-2. `nglb-87` **updates the model on click** (browser; gap)
-3. `nglb-88` **accumulates the model value on click in multiple mode** (browser; gap)
-4. `nglb-89` **reflects the DOM when the model value is set** (browser; gap)
-5. `nglb-90` **clears the selection when the model is emptied** (browser; gap)
-6. `nglb-91` **reflects the disabled state from the field** (browser; gap)
-7. `nglb-92` **does not allow selection while the field is disabled** (browser; gap)
+1. `nglb-86` **reflects the initial field value** (browser; covered)
+   rewrite brn-select-ng-primitives-signal-forms.spec.ts: "reflects the initial field value".
+2. `nglb-87` **updates the model on click** (browser; covered)
+   rewrite brn-select-ng-primitives-signal-forms.spec.ts: "updates the model on user selection and the DOM on a model change".
+3. `nglb-88` **accumulates the model value on click in multiple mode** (browser; covered)
+   rewrite brn-select-ng-primitives-signal-forms.spec.ts: "supports multiple selection bound to a string[] field".
+4. `nglb-89` **reflects the DOM when the model value is set** (browser; covered)
+   rewrite brn-select-ng-primitives-signal-forms.spec.ts: "updates the model on user selection and the DOM on a model change".
+5. `nglb-90` **clears the selection when the model is emptied** (browser; covered)
+   rewrite brn-select-ng-primitives-signal-forms.spec.ts: "updates the model on user selection and the DOM on a model change".
+6. `nglb-91` **reflects the disabled state from the field** (browser; covered)
+   rewrite brn-select-ng-primitives-signal-forms.spec.ts: "reflects the disabled state from the field".
+7. `nglb-92` **does not allow selection while the field is disabled** (browser; covered)
+   rewrite brn-select-ng-primitives-signal-forms.spec.ts: "reflects the disabled state from the field".
 8. `nglb-93` **marks the field as touched on focusout** (browser; missing feature)
    No standalone listbox: the list of a select is reached only through its trigger and never takes focus.
-9. `nglb-94` **reports validation errors from the field** (browser; gap)
+9. `nglb-94` **reports validation errors from the field** (browser; covered)
+   rewrite brn-select-ng-primitives-signal-forms.spec.ts: "reports validation errors from the field".
 
 ## listbox-trigger.test.ts
 
 1. `nglb-95` **opens the popover on ArrowDown** (browser; covered)
-   helm keyboard: "opens on ArrowDown".
-2. `nglb-96` **opens the popover on ArrowUp** (browser; gap)
+   rewrite brn-select-1x-keyboard.spec.ts: "opens on ArrowDown".
+2. `nglb-96` **opens the popover on ArrowUp** (browser; covered)
+   rewrite brn-select-ng-listbox-state.spec.ts: "opens the popup on ArrowUp, on the last option".
 3. `nglb-97` **does not open the popover on other keys** (browser; not applicable)
    Not applicable: ng-primitives' generic listbox trigger leaves Enter to the popover trigger; a select opens on Enter, as in Base UI.
 4. `nglb-98` **closes the popover when an option is selected in single mode** (browser; covered)
-   e2e manual: "should close after selecting an option in single mode".
+   rewrite brn-select-ng-listbox-state.spec.ts: "closes the popup when an option is selected in single mode".
 5. `nglb-99` **keeps the popover open on a single selection when closeOnSelect is false** (browser; missing feature)
    No `closeOnSelect` on the single select: it always closes on a selection.
 6. `nglb-100` **keeps the popover open when an option is selected in multiple mode** (browser; covered)
-   e2e manual: "should stay open after selecting an option in multi mode".
+   rewrite brn-select-ng-listbox.spec.ts: "should accumulate selected values and stay open".
 
 # Our own Angular cases
 
