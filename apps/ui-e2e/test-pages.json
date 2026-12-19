@@ -1073,6 +1073,13 @@
 			"args": []
 		},
 		{
+			"id": "drawer-next--virtual-keyboard",
+			"route": "/test/drawer-next/virtual-keyboard",
+			"source": "apps/ui-stories/stories/drawer-next.stories.ts",
+			"story": "VirtualKeyboard",
+			"args": []
+		},
+		{
 			"id": "dropdown-menu--default",
 			"route": "/test/dropdown-menu/default",
 			"source": "apps/ui-stories/stories/dropdown-menu.stories.ts",

@@ -60,7 +60,7 @@ export interface BrnDrawerRootRef {
 	attachNestedDrawer(child: BrnDrawerRootRef): BrnDrawerNestedReport;
 }
 
-export type BrnDrawerPart = 'Viewport' | 'Backdrop' | 'Popup' | 'Content' | 'SwipeArea';
+export type BrnDrawerPart = 'Viewport' | 'Backdrop' | 'Popup' | 'Content' | 'SwipeArea' | 'VirtualKeyboardProvider';
 
 export const BRN_DRAWER_ROOT = new InjectionToken<BrnDrawerRootRef>('BrnDrawer');
 

@@ -8585,6 +8585,13 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
         "outputs": [],
         "selector": "[brnDrawerViewport]",
       },
+      "BrnDrawerVirtualKeyboardProvider": {
+        "exportAs": "brnDrawerVirtualKeyboardProvider",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnDrawerVirtualKeyboardProvider],brn-drawer-virtual-keyboard-provider",
+      },
     },
     "helm": {
       "HlmDrawer": {
