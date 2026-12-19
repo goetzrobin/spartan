@@ -123,6 +123,19 @@ export function brnCalendarNavigationBlocked<D>(
 	}
 }
 
+function cellFocused<D, Cause>(
+	state: BrnCalendarPickingState<D>,
+	focused: D,
+	context: BrnCalendarContext<D>,
+): BrnCalendarStep<D, Cause> {
+	const cell = brnCalendarMonthStart(context.dates, focused);
+	const onCursor = sameCell(state, context, cell, state.cursor);
+	if (state.from === null) {
+		return onCursor ? brnCalendarIgnored(state) : { state: at(state, cell), commands: [], result: 'accepted' };
+	}
+	return onCursor ? { state: at(state, state.cursor), commands: [], result: 'accepted' } : brnCalendarIgnored(state);
+}
+
 function cellKeyPressed<D, Cause>(
 	state: BrnCalendarPickingState<D>,
 	event: Extract<BrnCalendarEvent<D, Cause>, { type: 'cell-key-pressed' }>,
@@ -263,6 +276,9 @@ export function brnCalendarPickingStep<D, Cause>(
 		}
 		case 'year-cell-pressed': {
 			return yearCellPressed(state, event.year, context);
+		}
+		case 'cell-focused': {
+			return cellFocused(state, event.cell, context);
 		}
 		case 'cell-key-pressed': {
 			return cellKeyPressed(state, event, context);

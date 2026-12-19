@@ -204,6 +204,20 @@ describe('BrnCalendarYearCell and BrnCalendarMonthCell', () => {
 		expect(document.activeElement).toBe(cell('m8'));
 	});
 
+	it('moves from the cell focus came back to after an earlier key had moved the cursor away from it', async () => {
+		const { click, cell, key, tabStop, update } = await renderViews();
+		await click(TO_MONTHS);
+		cell('m4').focus();
+		await key('ArrowRight');
+		expect(document.activeElement).toBe(cell('m5'));
+		cell('m4').focus();
+		await update();
+		expect(tabStop()).toBe('m4');
+		await key('ArrowRight');
+		expect(tabStop()).toBe('m5');
+		expect(document.activeElement).toBe(cell('m5'));
+	});
+
 	it('moves two cells when two arrow keys reach the same cell before a render', async () => {
 		const { click, cell, tabStop, update } = await renderViews();
 		await click(TO_MONTHS);

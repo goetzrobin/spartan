@@ -112,6 +112,8 @@ export const BRN_CALENDAR_TABLE_ACTIVE: Record<CalendarColumn, string> = {
 	'year-cell-pressed': 'active 2026-05-15 in 2026-05-01 | ignored | []',
 	'year-cell-pressed/cut': 'active 2026-05-15 in 2026-05-01 | ignored | []',
 	'year-cell-pressed/rejected': 'active 2026-05-15 in 2026-05-01 | ignored | []',
+	'cell-focused': 'active 2026-05-15 in 2026-05-01 | ignored | []',
+	'cell-focused/another-cell': 'active 2026-05-15 in 2026-05-01 | ignored | []',
 	'cell-key-pressed': 'active 2026-05-15 in 2026-05-01 | ignored | []',
 	'cell-key-pressed/from-another-cell': 'active 2026-05-15 in 2026-05-01 | ignored | []',
 	'cell-key-pressed/rtl': 'active 2026-05-15 in 2026-05-01 | ignored | []',

@@ -43,6 +43,7 @@ export type BrnCalendarEvent<D, Cause> =
 	| { readonly type: 'view-closed' }
 	| { readonly type: 'month-cell-pressed'; readonly month: D }
 	| { readonly type: 'year-cell-pressed'; readonly year: D }
+	| { readonly type: 'cell-focused'; readonly cell: D }
 	| {
 			readonly type: 'cell-key-pressed';
 			readonly key: string;

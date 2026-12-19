@@ -216,6 +216,8 @@ export const BRN_CALENDAR_TABLE_COLUMNS = {
 		event: { type: 'year-cell-pressed', year: day('2029-01-01') },
 		context: { max: day('2028-12-31') },
 	},
+	'cell-focused': { event: { type: 'cell-focused', cell: day('2026-05-01') }, context: {} },
+	'cell-focused/another-cell': { event: { type: 'cell-focused', cell: day('2026-08-01') }, context: {} },
 	'cell-key-pressed': { event: cellKey('ArrowRight'), context: {} },
 	'cell-key-pressed/from-another-cell': {
 		event: { ...cellKey('ArrowRight'), cell: day('2028-08-01') },

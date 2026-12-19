@@ -56,6 +56,7 @@ export class BrnCalendarViewTrigger<D> {
 		'[attr.data-disabled]': 'cell().disabled ? "" : null',
 		'(click)': '_pressed()',
 		'(keydown)': '_keyPressed($event)',
+		'(focus)': '_focused()',
 	},
 })
 export class BrnCalendarMonthCell<D> {
@@ -71,6 +72,10 @@ export class BrnCalendarMonthCell<D> {
 
 	protected _keyPressed(event: KeyboardEvent): void {
 		this._calendar.send(cellKeyPressed(event, this._calendar.direction(), this.cell().date));
+	}
+
+	protected _focused(): void {
+		this._calendar.send({ type: 'cell-focused', cell: this.cell().date });
 	}
 }
 
@@ -90,6 +95,7 @@ export class BrnCalendarMonthCell<D> {
 		'[attr.data-disabled]': 'cell().disabled ? "" : null',
 		'(click)': '_pressed()',
 		'(keydown)': '_keyPressed($event)',
+		'(focus)': '_focused()',
 	},
 })
 export class BrnCalendarYearCell<D> {
@@ -105,5 +111,9 @@ export class BrnCalendarYearCell<D> {
 
 	protected _keyPressed(event: KeyboardEvent): void {
 		this._calendar.send(cellKeyPressed(event, this._calendar.direction(), this.cell().date));
+	}
+
+	protected _focused(): void {
+		this._calendar.send({ type: 'cell-focused', cell: this.cell().date });
 	}
 }

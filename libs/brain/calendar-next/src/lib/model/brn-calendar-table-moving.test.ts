@@ -110,6 +110,8 @@ export const BRN_CALENDAR_TABLE_MOVING: Record<CalendarColumn, string> = {
 	'year-cell-pressed': 'moving 2026-05-15 in 2026-05-01 from 2026-05-13 | ignored | []',
 	'year-cell-pressed/cut': 'moving 2026-05-15 in 2026-05-01 from 2026-05-13 | ignored | []',
 	'year-cell-pressed/rejected': 'moving 2026-05-15 in 2026-05-01 from 2026-05-13 | ignored | []',
+	'cell-focused': 'moving 2026-05-15 in 2026-05-01 from 2026-05-13 | ignored | []',
+	'cell-focused/another-cell': 'moving 2026-05-15 in 2026-05-01 from 2026-05-13 | ignored | []',
 	'cell-key-pressed': 'moving 2026-05-15 in 2026-05-01 from 2026-05-13 | ignored | []',
 	'cell-key-pressed/from-another-cell': 'moving 2026-05-15 in 2026-05-01 from 2026-05-13 | ignored | []',
 	'cell-key-pressed/rtl': 'moving 2026-05-15 in 2026-05-01 from 2026-05-13 | ignored | []',

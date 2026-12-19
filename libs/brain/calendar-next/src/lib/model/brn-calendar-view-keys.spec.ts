@@ -32,6 +32,30 @@ describe('calendar view keys', () => {
 		).toBe('months 2026-05-15 in 2026-05-01 at 2026-05-01');
 	});
 
+	it('settles on the cursor when focus arrives there, so a later key from the cell it left starts from that cell', () => {
+		const focused: BrnCalendarEvent<Date, string> = { type: 'cell-focused', cell: day('2026-06-01') };
+		expect(after(BRN_CALENDAR_TABLE_STARTS.months, [key('ArrowRight', '2026-05-01'), focused])).toBe(
+			'months 2026-05-15 in 2026-05-01 at 2026-06-01',
+		);
+		expect(
+			after(BRN_CALENDAR_TABLE_STARTS.months, [
+				key('ArrowRight', '2026-05-01'),
+				focused,
+				{ type: 'cell-focused', cell: day('2026-05-01') },
+				key('ArrowRight', '2026-05-01'),
+			]),
+		).toBe('months 2026-05-15 in 2026-05-01 at 2026-06-01 from 2026-05-01');
+	});
+
+	it('ignores focus on another cell while focus is still on its way to the cursor', () => {
+		expect(
+			after(BRN_CALENDAR_TABLE_STARTS.months, [
+				key('ArrowRight', '2026-05-01'),
+				{ type: 'cell-focused', cell: day('2026-05-01') },
+			]),
+		).toBe('months 2026-05-15 in 2026-05-01 at 2026-06-01 from 2026-05-01');
+	});
+
 	it('compares years, not months, for the cell focus is leaving in the years view', () => {
 		expect(
 			after(BRN_CALENDAR_TABLE_STARTS.years, [key('ArrowRight', '2026-05-01'), key('ArrowRight', '2026-01-01')]),

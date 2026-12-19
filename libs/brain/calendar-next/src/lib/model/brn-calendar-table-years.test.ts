@@ -72,6 +72,8 @@ export const BRN_CALENDAR_TABLE_YEARS: Record<CalendarColumn, string> = {
 	'year-cell-pressed/cut':
 		'months 2026-05-15 in 2026-05-01 at 2029-01-01 | accepted | [{"type":"focus-cell","view":"months","date":"2029-01-01"}]',
 	'year-cell-pressed/rejected': 'years 2026-05-15 in 2026-05-01 at 2026-05-01 | ignored | []',
+	'cell-focused': 'years 2026-05-15 in 2026-05-01 at 2026-05-01 | ignored | []',
+	'cell-focused/another-cell': 'years 2026-05-15 in 2026-05-01 at 2026-05-01 | ignored | []',
 	'cell-key-pressed':
 		'years 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | accepted | [{"type":"prevent-default","cause":"key"},{"type":"focus-cell","view":"years","date":"2027-05-01"}]',
 	'cell-key-pressed/from-another-cell':
