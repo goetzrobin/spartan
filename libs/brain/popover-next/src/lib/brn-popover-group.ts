@@ -84,7 +84,6 @@ export class BrnPopoverGroup {
 				return;
 			}
 			case 'start-timer': {
-				this._time.cancelAll();
 				this._time.run({ type: 'after-delay', delay: command.ms, token: command.timer });
 				return;
 			}
