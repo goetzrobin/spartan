@@ -265,7 +265,7 @@ The viewport takes the pointer and touch input of a swipe to dismiss: where a sw
 9. `drw-132` **prevents touchmove at scroll top when swiping down on scrollable content** (browser)
 10. `drw-133` **prevents touchmove at scroll bottom when swiping up on scrollable content** (browser)
 11. `drw-134` **prevents touchmove when a scrollable ancestor wraps the popup at the top** (browser)
-12. `drw-135` **starts a swipe away from the page scroll edge when the body is a scroll container** (browser; missing feature)
+12. `drw-135` **starts a swipe away from the page scroll edge when the body is a scroll container** (browser)
 13. `drw-136` **prevents touchmove when there is no scroll container** (browser)
 14. `drw-137` **does not block touchmove on native range inputs** (browser)
 15. `drw-138` **does not block touchmove on slider thumb range inputs** (browser; missing feature)
@@ -282,8 +282,8 @@ The viewport takes the pointer and touch input of a swipe to dismiss: where a sw
 26. `drw-149` **dismisses from a bottom-edge scroll container with a touch swipe up** (browser)
 27. `drw-150` **dismisses from a left-edge horizontal scroll container with a touch swipe right** (browser)
 28. `drw-151` **dismisses from a right-edge horizontal scroll container with a touch swipe left** (browser)
-29. `drw-152` **expands a collapsed sheet when the first move from a %s leaves the popup** (browser; missing feature)
-    Two variants: an HTML and an SVG scroller.
+29. `drw-152` **expands a collapsed sheet when the first move from a %s leaves the popup** (browser)
+    Three variants at v1.10.0: an HTML scroller, an SVG scroller and a cross-axis ignore marker.
 30. `drw-153` **allows horizontal swipe dismiss from a vertical scroll container** (browser)
 31. `drw-154` **does not prevent a sub-slop first touchmove over cross-axis scrollable content** (browser)
 32. `drw-155` **claims the gesture once the drawer axis passes the slop over cross-axis scrollable content** (browser)
