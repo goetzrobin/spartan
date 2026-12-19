@@ -42,6 +42,8 @@ export class BrnDrawerTouchArbiter {
 	});
 	public readonly state = this._program.state;
 
+	constructor(private readonly _host: BrnDrawerTouchHost) {}
+
 	private readonly _moved = (event: TouchEvent): void => {
 		const touch = event.touches[0];
 		if (touch === undefined) return;
@@ -74,8 +76,6 @@ export class BrnDrawerTouchArbiter {
 			}
 		}
 	};
-
-	constructor(private readonly _host: BrnDrawerTouchHost) {}
 
 	public send(event: BrnDrawerTouchEvent): BrnDrawerTouchResult {
 		const outcome = this._program.send(event);

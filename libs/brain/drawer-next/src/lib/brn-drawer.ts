@@ -221,7 +221,9 @@ export class BrnDrawer implements OnChanges, OnInit, OnDestroy, BrnDrawerRootRef
 		view: inject(DOCUMENT).defaultView,
 		context: () => ({ swipeDirection: this.swipeDirection(), nestedOpen: this.nestedCount() > 0 }),
 		popup: () => this._popover.parts.content(),
-		drive: (source, pointer) => this.send({ type: 'swipe-moved', source, pointer }),
+		drive: (source, pointer) => {
+			this.send({ type: 'swipe-moved', source, pointer });
+		},
 	});
 
 	constructor() {

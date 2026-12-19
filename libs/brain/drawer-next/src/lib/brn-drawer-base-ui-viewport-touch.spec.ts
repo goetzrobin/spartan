@@ -1,6 +1,6 @@
 import { need, settle } from './brn-drawer-testing.test';
-import { closes, fakeOverflow, render, restoreAll, swipe } from './brn-drawer-touch-testing.test';
-import { fireTouch } from './brn-drawer-viewport-testing.test';
+import { closes, fakeOverflow, render, restoreAll, restores, swipe } from './brn-drawer-touch-testing.test';
+import { fireTouch, pointHitsAt } from './brn-drawer-viewport-testing.test';
 
 afterEach(() => {
 	restoreAll();
@@ -158,5 +158,26 @@ describe('BrnDrawerViewport data-brn-swipe-ignore axis values, from Base UI Draw
 		await settle(fixture);
 
 		expect(fixture.componentInstance.changes).toEqual([]);
+	});
+});
+
+describe('BrnDrawerViewport touch targets, from Base UI DrawerViewport.test.tsx', () => {
+	it('falls back to the viewport when a touch event has no element target [drw-186]', async () => {
+		const fixture = await render();
+		const popup = need('popup');
+		restores.push(pointHitsAt(() => popup));
+		const touchStart = new Event('touchstart', { bubbles: true, cancelable: true });
+		Object.defineProperty(touchStart, 'touches', {
+			configurable: true,
+			value: [new Touch({ identifier: 1, target: popup, clientX: 0, clientY: 100 })],
+		});
+		touchStart.composedPath = () => [window];
+
+		popup.dispatchEvent(touchStart);
+		await settle(fixture);
+		fireTouch(popup, 'touchmove', [{ clientX: 0, clientY: 140 }]);
+		await settle(fixture);
+
+		expect(need('backdrop')).toHaveAttribute('data-swiping', '');
 	});
 });

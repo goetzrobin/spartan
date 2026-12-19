@@ -148,7 +148,8 @@ export function brnDrawerTouchTarget(
 	direction: BrnDrawerSwipeDirection,
 ): BrnDrawerTouchTarget {
 	const ranged = event.composedPath().some((node) => node instanceof HTMLInputElement && node.type === 'range');
-	const target = event.target instanceof Element ? event.target : viewport;
+	const [first] = event.composedPath();
+	const target = first instanceof Element ? first : viewport;
 	if (ranged || !viewport.contains(target)) return { kind: 'ignored' };
 	const axis = brnDrawerAxisOf(direction);
 	const atPoint = elementAt(viewport, touch.clientX, touch.clientY);

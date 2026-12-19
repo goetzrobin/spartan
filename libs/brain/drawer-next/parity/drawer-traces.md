@@ -301,7 +301,7 @@ The viewport takes the pointer and touch input of a swipe to dismiss: where a sw
 4. `drw-183` **does not start pointer swipes while a closed drawer remains mounted** (browser)
 5. `drw-184` **clears a selection whose endpoints are popup elements** (browser)
 6. `drw-185` **preserves an expanded touch selection whose focus endpoint is in the popup** (browser)
-7. `drw-186` **falls back to the viewport when a touch event has no element target** (browser; missing feature)
+7. `drw-186` **falls back to the viewport when a touch event has no element target** (browser)
 8. `drw-187` **ignores compatibility touch pointer gestures with real displacement** (browser)
 9. `drw-188` **publishes and clears swipe progress through Drawer.Provider** (browser; missing feature)
 10. `drw-189` **leaves pinch-zoom touchmove to the browser** (browser)
