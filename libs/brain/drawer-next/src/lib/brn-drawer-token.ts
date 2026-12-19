@@ -1,5 +1,5 @@
 import { InjectionToken, type OutputEmitterRef, type Signal, inject } from '@angular/core';
-import type { BrnPx } from '@spartan-ng/brain/core';
+import type { BrnPx, BrnTimeCommand, BrnTimeExecutor } from '@spartan-ng/brain/core';
 import type { BrnPopoverChangeDetails } from '@spartan-ng/brain/popover-next';
 import type { BrnDrawerPoint } from './model/brn-drawer-gesture';
 import type { BrnDrawerState, BrnDrawerSwipeCloseAnswer, BrnDrawerSwipeDirection } from './model/brn-drawer-model';
@@ -19,7 +19,10 @@ export interface BrnDrawerSnapPointChangeDetails {
 	cancel(): void;
 }
 
+export type BrnDrawerTimeCommand = Extract<BrnTimeCommand<'open-input'>, { readonly type: 'after-frame' }>;
+
 export interface BrnDrawerRunTarget {
+	readonly time: BrnTimeExecutor<BrnDrawerTimeCommand>;
 	readonly snapPointChange: OutputEmitterRef<BrnDrawerSnapPoint | null>;
 	readonly snapPointChangeDetails: OutputEmitterRef<BrnDrawerSnapPointChangeDetails>;
 	popup(): HTMLElement | null;

@@ -106,7 +106,9 @@ function settled(
 		case 'swipe-moved':
 		case 'swipe-released':
 		case 'swipe-cancelled':
+		case 'swipe-moved-other-button':
 		case 'swipe-close-answered':
+		case 'open-input-frame-ended':
 		case 'closed':
 		case 'opened':
 		case 'hidden':
@@ -134,7 +136,9 @@ function asking(state: Asking, event: BrnDrawerProgramEvent, context: BrnDrawerC
 		case 'swipe-moved':
 		case 'swipe-released':
 		case 'swipe-cancelled':
+		case 'swipe-moved-other-button':
 		case 'swipe-close-answered':
+		case 'open-input-frame-ended':
 		case 'closed':
 		case 'opened':
 		case 'hidden':
