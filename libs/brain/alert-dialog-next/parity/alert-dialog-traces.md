@@ -2,7 +2,7 @@
 
 Sources, each test listed once:
 
-- Base UI `packages/react/src/alert-dialog`, commit c89b313. Ids `adlg-<n>`. The three shared suites it runs again are one line each; their tests are listed once, under the dialog (`libs/brain/dialog-next/parity/dialog-traces.md`).
+- Base UI `packages/react/src/alert-dialog`, commit 37df60d (v1.10.0). Ids `adlg-<n>`. The four shared suites it runs again are one line each; their tests are listed once, under the dialog (`libs/brain/dialog-next/parity/dialog-traces.md`).
 - 1.x tests of the alert dialog, commit 2e76e127. Ids `old-adlg-<n>`.
 
 The alert dialog (`libs/brain/alert-dialog-next`) is the dialog with three differences: the content has the role `alertdialog`, a press outside never closes it or asks to, and it has no `modal` input, so it is always modal. Every part is a popover part applied through `hostDirectives`, as in the dialog. ng-primitives has no alert dialog of its own; its `ngpDialogRole` input is a dialog trace.
@@ -21,19 +21,23 @@ Each suite is one line here. Its tests are listed once, under the dialog.
 
 1. `adlg-1` **popupConformanceTests with the role `alertdialog`** (browser; covered)
    brn-alert-dialog.spec.ts: "opens with the role alertdialog, modal, labelled and described by its parts". hlm-alert-dialog.spec.ts: "opens a styled alert dialog over a styled backdrop". alert-dialog-next.spec.ts: "opens centered over a backdrop as a labelled alert dialog with focus on Cancel". The dialog's run of the suite is the engine half.
+   Re-read for v1.10.0: the suite gained three touch tests and moved its two IME tests to popupDismissConformanceTests (`adlg-15`); the tests named here still prove what they did.
 2. `adlg-2` **dialogRootSharedTests with the alert dialog parts** (browser; covered)
    brn-alert-dialog.spec.ts: "closes on Escape and from the Close part, gives focus back, and reports each change". alert-dialog-next.spec.ts: "closes on Escape and from Cancel, and gives focus back to the trigger".
 3. `adlg-3` **detachedTriggersConformanceTests with the alert dialog parts** (browser; covered)
    brn-alert-dialog.spec.ts: "opens from a detached trigger and through the handle, and leaves the other trigger alone".
+   Re-read for v1.10.0: the suite gained a test that keeps focus in the popup when a controlled `triggerId` moves it (`dlg-218` under the dialog's detachedTriggersConformanceTests).
+4. `adlg-15` **popupDismissConformanceTests with the alert dialog parts, without outside presses** (browser; gap)
+   New upstream in v1.10.0 (#6488): AlertDialogRoot.test.tsx calls it with `outsidePressEvent: false` and the backdrop as the outside target. Its tests are listed once, under the dialog's popupDismissConformanceTests; no alert dialog test runs them.
 
-4. `adlg-4` **ARIA attributes** (browser; covered)
+5. `adlg-4` **ARIA attributes** (browser; covered)
    brn-alert-dialog.spec.ts: "opens with the role alertdialog, modal, labelled and described by its parts". hlm-alert-dialog.spec.ts: "opens a styled alert dialog over a styled backdrop". alert-dialog-next.spec.ts: "opens centered over a backdrop as a labelled alert dialog with focus on Cancel".
-5. `adlg-5` **synchronizes trigger ARIA attributes when initially open with a handle** (browser; shared detached-conformance-7)
+6. `adlg-5` **synchronizes trigger ARIA attributes when initially open with a handle** (browser; shared detached-conformance-7)
    `aria-controls` is popover trace conformance-19.
-6. `adlg-6` **synchronizes detached trigger ARIA attributes when initially open with a handle** (browser; shared detached-conformance-7)
-7. `adlg-7` **does not re-render inactive detached triggers when the popup opens and closes** (browser; covered)
+7. `adlg-6` **synchronizes detached trigger ARIA attributes when initially open with a handle** (browser; shared detached-conformance-7)
+8. `adlg-7` **does not re-render inactive detached triggers when the popup opens and closes** (browser; covered)
    brn-alert-dialog.spec.ts: "opens from a detached trigger and through the handle, and leaves the other trigger alone".
-8. `adlg-8` **renders a viewport** (browser; covered)
+9. `adlg-8` **renders a viewport** (browser; covered)
    brn-alert-dialog.spec.ts: "renders a viewport around the alert dialog, and a press on it does not close". `brnAlertDialogViewport` is the dialog's `brnDialogViewport`.
 
 ### prop: onOpenChange
