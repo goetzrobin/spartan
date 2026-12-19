@@ -530,7 +530,9 @@ New in v1.10.0 (Base UI pull 6352, abb553d): a toast pressed with the pointer re
 ### NgpToastManager keyboard access › when the focused toast is dismissed
 
 1. `ngtoast-20` **returns focus to where F6 came from** (browser)
+   The check that the origin is forgotten presses F6 where ng-primitives presses Escape: in Base UI Escape closes the focused toast.
 2. `ngtoast-21` **returns focus even where removing an element fires no focusout** (browser)
+   The check that the origin is forgotten presses F6 where ng-primitives presses Escape: in Base UI Escape closes the focused toast.
 
 ### NgpToastManager keyboard access
 
