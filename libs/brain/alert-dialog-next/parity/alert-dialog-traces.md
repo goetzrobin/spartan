@@ -2,7 +2,7 @@
 
 Sources, each test listed once:
 
-- Base UI `packages/react/src/alert-dialog`, commit c89b313. Ids `adlg-<n>`. The three shared suites it runs again are one line each; their tests are listed once, under the dialog (`libs/brain/dialog-next/parity/dialog-traces.md`).
+- Base UI `packages/react/src/alert-dialog`, commit 37df60d (v1.10.0). Ids `adlg-<n>`. The three shared suites it runs again are one line each; their tests are listed once, under the dialog (`libs/brain/dialog-next/parity/dialog-traces.md`).
 - 1.x tests of the alert dialog, commit 2e76e127. Ids `old-adlg-<n>`.
 
 The alert dialog (`libs/brain/alert-dialog-next`) is the dialog with three differences: the content has the role `alertdialog`, a press outside never closes it or asks to, and it has no `modal` input, so it is always modal. Every part is a popover part applied through `hostDirectives`, as in the dialog. ng-primitives has no alert dialog of its own; its `ngpDialogRole` input is a dialog trace.
@@ -54,6 +54,11 @@ Each suite is one line here. Its tests are listed once, under the dialog.
 
 13. `adlg-13` **makes other interactive elements on the page inert when a modal dialog is open** (browser; covered)
     brn-alert-dialog.spec.ts: "blocks the page: inert outside, scroll locked, a backdrop over the trigger". alert-dialog-next.spec.ts: "stays open on a press on the backdrop and keeps focus inside".
+
+### shared suite added in v1.10.0
+
+14. `adlg-15` **popupDismissConformanceTests with the alert dialog parts and no outside press** (browser; gap)
+    Added in v1.10.0 (#6488, 03fb4c0), with `outsidePressEvent: false` and the backdrop as the outside target. Its Escape and IME tests are the dialog's run of the same suite (`libs/brain/dialog-next/parity/dialog-traces.md`); the one test only the alert dialog runs is "stays open on an outside click": a click on the backdrop reports nothing and the alert dialog stays open. brn-alert-dialog.spec.ts "does not close or ask to close on a press on the backdrop, and keeps focus inside" (adlg-9) checks that behaviour; missing: a test tagged for this run, with the suite's Escape cases on the alert dialog parts.
 
 ## Not applicable
 
