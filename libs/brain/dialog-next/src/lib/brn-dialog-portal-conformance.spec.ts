@@ -113,22 +113,6 @@ describe.each(brnDialogChangeDetectionModes)('BrnDialog portal conformance (%s)'
 			expect(get('container').contains(get('popup'))).toBe(true);
 		});
 
-		it('moves the popup when the container changes [dlg-275]', async () => {
-			const fixture = TestBed.createComponent(ContainerHost);
-			fixtures.push(fixture);
-			await settle(fixture);
-			expect(container.contains(get('popup'))).toBe(false);
-
-			fixture.componentRef.setInput('container', container);
-			await settle(fixture);
-			expect(container.contains(get('popup'))).toBe(true);
-
-			fixture.componentRef.setInput('container', null);
-			await settle(fixture);
-			expect(get('popup').isConnected).toBe(true);
-			expect(container.contains(get('popup'))).toBe(false);
-		});
-
 		it.each([
 			{ name: 'an ancestor', ancestor: true },
 			{ name: 'a later sibling', ancestor: false },

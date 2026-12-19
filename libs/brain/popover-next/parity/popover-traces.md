@@ -841,7 +841,7 @@ Called from PopoverPortal.test.tsx since v1.10.0 (#6488), without `exhaustive`.
    New for the popover in v1.10.0.
 3. `portal-conformance-3` **renders the popup inside a container that is set after the first render** (browser; covered)
    New for the popover in v1.10.0.
-4. `portal-conformance-4` **moves the popup when the container changes** (browser; covered)
+4. `portal-conformance-4` **moves the popup when the container changes** (browser; gap)
    New for the popover in v1.10.0.
 5. `portal-conformance-5` **mounts only inside the ref of $name attached in the same commit (strict: $strict)** (browser; covered)
    New for the popover in v1.10.0.

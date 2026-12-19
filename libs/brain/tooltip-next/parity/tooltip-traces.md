@@ -629,7 +629,7 @@ Called from TooltipPortal.test.tsx since v1.10.0 (#6488), with `exhaustive: true
    New for the tooltip in v1.10.0.
 3. `tt-238` **renders the popup inside a container that is set after the first render** (browser; covered)
    New for the tooltip in v1.10.0.
-4. `tt-239` **moves the popup when the container changes** (browser; covered)
+4. `tt-239` **moves the popup when the container changes** (browser; gap)
    New for the tooltip in v1.10.0.
 5. `tt-240` **mounts only inside the ref of $name attached in the same commit (strict: $strict)** (browser; covered)
    New for the tooltip in v1.10.0.

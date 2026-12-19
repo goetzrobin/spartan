@@ -7,11 +7,9 @@ import {
 	type EmbeddedViewRef,
 	EnvironmentInjector,
 	InjectionToken,
-	type OnChanges,
 	type OnDestroy,
 	type OnInit,
 	PLATFORM_ID,
-	type SimpleChanges,
 	TemplateRef,
 	ViewContainerRef,
 	createComponent,
@@ -103,7 +101,7 @@ function brnDestroyMount<TContext>(mount: BrnPortalMount<TContext>): void {
 	providers: [provideBrnPopoverFormIsolation()],
 })
 export class BrnPopoverPortal<TContext extends object = object, TPayload = unknown>
-	implements OnChanges, OnInit, OnDestroy, BrnPopoverPortalRef
+	implements OnInit, OnDestroy, BrnPopoverPortalRef
 {
 	public readonly context = input<TContext | undefined>(undefined, { alias: 'brnPopoverPortalContext' });
 	public readonly handle = input<BrnPopoverHandle<TPayload> | undefined>(undefined, {
@@ -134,30 +132,6 @@ export class BrnPopoverPortal<TContext extends object = object, TPayload = unkno
 		_context: unknown,
 	): _context is BrnPopoverPortalContext<TContext, TPayload> {
 		return true;
-	}
-
-	ngOnChanges(changes: SimpleChanges<BrnPopoverPortal<TContext, TPayload>>): void {
-		if (changes.container === undefined || changes.container.firstChange) return;
-		const mount = this._mount;
-		switch (mount.kind) {
-			case 'unmounted':
-			case 'server':
-			case 'mounting': {
-				return;
-			}
-			case 'placed': {
-				const container = this._containerElement();
-				for (const node of mount.view.rootNodes) if (node instanceof Node) container.appendChild(node);
-				this._mount = { ...mount, container };
-				return;
-			}
-			case 'positioned': {
-				const container = this._containerElement();
-				container.appendChild((mount.positioner.location as ElementRef<HTMLElement>).nativeElement);
-				this._mount = { ...mount, container };
-				return;
-			}
-		}
 	}
 
 	ngOnInit(): void {

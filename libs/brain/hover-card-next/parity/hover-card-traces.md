@@ -441,7 +441,7 @@ Called from PreviewCardPortal.test.tsx since v1.10.0 (#6488), without `exhaustiv
    New for the hover card in v1.10.0.
 3. `pc-170` **renders the popup inside a container that is set after the first render** (browser; covered)
    New for the hover card in v1.10.0.
-4. `pc-171` **moves the popup when the container changes** (browser; covered)
+4. `pc-171` **moves the popup when the container changes** (browser; gap)
    New for the hover card in v1.10.0.
 5. `pc-172` **mounts only inside the ref of $name attached in the same commit (strict: $strict)** (browser; covered)
    New for the hover card in v1.10.0.

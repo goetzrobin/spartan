@@ -726,7 +726,7 @@ Called from DialogPortal.test.tsx since v1.10.0 (#6488), with `exhaustive: true`
    New for the dialog in v1.10.0.
 3. `dlg-274` **renders the popup inside a container that is set after the first render** (browser; covered)
    New for the dialog in v1.10.0.
-4. `dlg-275` **moves the popup when the container changes** (browser; covered)
+4. `dlg-275` **moves the popup when the container changes** (browser; gap)
    New for the dialog in v1.10.0.
 5. `dlg-276` **mounts only inside the ref of $name attached in the same commit (strict: $strict)** (browser; gap)
    New for the dialog in v1.10.0.
