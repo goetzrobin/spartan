@@ -1,9 +1,9 @@
 import type { BrnTextDirection } from '@spartan-ng/brain/core';
 import { BRN_CALENDAR_MONTHS_PER_YEAR, brnCalendarMonthStart, brnCalendarShiftMonthStart } from './brn-calendar-dates';
-import type { BrnCalendarContext, BrnCalendarPickingState } from './brn-calendar-model';
+import type { BrnCalendarContext, BrnCalendarSettledPickingState } from './brn-calendar-model';
 import { BRN_CALENDAR_VIEW_COLUMNS, brnCalendarYearPage } from './brn-calendar-view-cells';
 
-function monthsPerCell<D>(state: BrnCalendarPickingState<D>): number {
+function monthsPerCell<D>(state: BrnCalendarSettledPickingState<D>): number {
 	switch (state.kind) {
 		case 'months': {
 			return 1;
@@ -14,7 +14,7 @@ function monthsPerCell<D>(state: BrnCalendarPickingState<D>): number {
 	}
 }
 
-function edgeOf<D>(state: BrnCalendarPickingState<D>, context: BrnCalendarContext<D>, last: boolean): D {
+function edgeOf<D>(state: BrnCalendarSettledPickingState<D>, context: BrnCalendarContext<D>, last: boolean): D {
 	const { dates } = context;
 	switch (state.kind) {
 		case 'months': {
@@ -28,7 +28,7 @@ function edgeOf<D>(state: BrnCalendarPickingState<D>, context: BrnCalendarContex
 }
 
 export function brnCalendarViewKeyTarget<D>(
-	state: BrnCalendarPickingState<D>,
+	state: BrnCalendarSettledPickingState<D>,
 	context: BrnCalendarContext<D>,
 	key: string,
 	direction: BrnTextDirection,

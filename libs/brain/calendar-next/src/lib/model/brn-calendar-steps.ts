@@ -253,7 +253,9 @@ function stepped<D, Cause>(
 			return daysStepped(state, event, context);
 		}
 		case 'months':
-		case 'years': {
+		case 'years':
+		case 'months-moving':
+		case 'years-moving': {
 			return brnCalendarPickingStep(state, event, context);
 		}
 	}

@@ -60,14 +60,22 @@ export const BRN_CALENDAR_TABLE_STARTS = {
 	resting: { kind: 'resting', focused: day('2026-05-15'), month: day('2026-05-01') },
 	active: { kind: 'active', focused: day('2026-05-15'), month: day('2026-05-01') },
 	moving: { kind: 'moving', focused: day('2026-05-15'), month: day('2026-05-01'), from: day('2026-05-13') },
-	months: {
-		kind: 'months',
+	months: { kind: 'months', focused: day('2026-05-15'), month: day('2026-05-01'), cursor: day('2026-05-01') },
+	years: { kind: 'years', focused: day('2026-05-15'), month: day('2026-05-01'), cursor: day('2026-05-01') },
+	'months-moving': {
+		kind: 'months-moving',
 		focused: day('2026-05-15'),
 		month: day('2026-05-01'),
-		cursor: day('2026-05-01'),
-		from: null,
+		cursor: day('2026-06-01'),
+		from: day('2026-05-01'),
 	},
-	years: { kind: 'years', focused: day('2026-05-15'), month: day('2026-05-01'), cursor: day('2026-05-01'), from: null },
+	'years-moving': {
+		kind: 'years-moving',
+		focused: day('2026-05-15'),
+		month: day('2026-05-01'),
+		cursor: day('2027-05-01'),
+		from: day('2026-05-01'),
+	},
 } satisfies Record<string, BrnCalendarState<Date>>;
 
 export type CalendarRow = keyof typeof BRN_CALENDAR_TABLE_STARTS;
@@ -218,11 +226,15 @@ export const BRN_CALENDAR_TABLE_COLUMNS = {
 	},
 	'cell-focused': { event: { type: 'cell-focused', cell: day('2026-05-01') }, context: {} },
 	'cell-focused/another-cell': { event: { type: 'cell-focused', cell: day('2026-08-01') }, context: {} },
+	'cell-focused/next-month': { event: { type: 'cell-focused', cell: day('2026-06-01') }, context: {} },
+	'cell-focused/next-year': { event: { type: 'cell-focused', cell: day('2027-01-01') }, context: {} },
 	'cell-key-pressed': { event: cellKey('ArrowRight'), context: {} },
 	'cell-key-pressed/from-another-cell': {
 		event: { ...cellKey('ArrowRight'), cell: day('2028-08-01') },
 		context: {},
 	},
+	'cell-key-pressed/from-the-next-month': { event: { ...cellKey('ArrowRight'), cell: day('2026-06-01') }, context: {} },
+	'cell-key-pressed/from-the-next-year': { event: { ...cellKey('ArrowRight'), cell: day('2027-01-01') }, context: {} },
 	'cell-key-pressed/rtl': { event: { ...cellKey('ArrowRight'), direction: 'rtl' }, context: {} },
 	'cell-key-pressed/left': { event: cellKey('ArrowLeft'), context: {} },
 	'cell-key-pressed/up': { event: cellKey('ArrowUp'), context: {} },
@@ -253,9 +265,11 @@ export function calendarRowOf(state: BrnCalendarState<Date>): string {
 		}
 		case 'months':
 		case 'years': {
-			return state.from === null
-				? `${state.kind} ${iso(state.focused)} in ${iso(state.month)} at ${iso(state.cursor)}`
-				: `${state.kind} ${iso(state.focused)} in ${iso(state.month)} at ${iso(state.cursor)} from ${iso(state.from)}`;
+			return `${state.kind} ${iso(state.focused)} in ${iso(state.month)} at ${iso(state.cursor)}`;
+		}
+		case 'months-moving':
+		case 'years-moving': {
+			return `${state.kind} ${iso(state.focused)} in ${iso(state.month)} at ${iso(state.cursor)} from ${iso(state.from)}`;
 		}
 	}
 }

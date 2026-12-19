@@ -7,15 +7,21 @@ export type BrnCalendarState<D> =
 	| { readonly kind: 'resting'; readonly focused: D; readonly month: D }
 	| { readonly kind: 'active'; readonly focused: D; readonly month: D }
 	| { readonly kind: 'moving'; readonly focused: D; readonly month: D; readonly from: D }
-	| { readonly kind: 'months'; readonly focused: D; readonly month: D; readonly cursor: D; readonly from: D | null }
-	| { readonly kind: 'years'; readonly focused: D; readonly month: D; readonly cursor: D; readonly from: D | null };
+	| { readonly kind: 'months'; readonly focused: D; readonly month: D; readonly cursor: D }
+	| { readonly kind: 'years'; readonly focused: D; readonly month: D; readonly cursor: D }
+	| { readonly kind: 'months-moving'; readonly focused: D; readonly month: D; readonly cursor: D; readonly from: D }
+	| { readonly kind: 'years-moving'; readonly focused: D; readonly month: D; readonly cursor: D; readonly from: D };
 
 export type BrnCalendarDaysState<D> = Extract<
 	BrnCalendarState<D>,
 	{ kind: 'pristine' | 'resting' | 'active' | 'moving' }
 >;
 
-export type BrnCalendarPickingState<D> = Extract<BrnCalendarState<D>, { kind: 'months' | 'years' }>;
+export type BrnCalendarSettledPickingState<D> = Extract<BrnCalendarState<D>, { kind: 'months' | 'years' }>;
+
+export type BrnCalendarMovingPickingState<D> = Extract<BrnCalendarState<D>, { kind: 'months-moving' | 'years-moving' }>;
+
+export type BrnCalendarPickingState<D> = BrnCalendarSettledPickingState<D> | BrnCalendarMovingPickingState<D>;
 
 export type BrnCalendarView = 'days' | 'months' | 'years';
 

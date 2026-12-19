@@ -17,13 +17,13 @@ describe('calendar view keys', () => {
 	it('moves from the cursor when a second key comes from the cell focus is leaving', () => {
 		expect(
 			after(BRN_CALENDAR_TABLE_STARTS.months, [key('ArrowRight', '2026-05-01'), key('ArrowRight', '2026-05-01')]),
-		).toBe('months 2026-05-15 in 2026-05-01 at 2026-07-01 from 2026-05-01');
+		).toBe('months-moving 2026-05-15 in 2026-05-01 at 2026-07-01 from 2026-05-01');
 	});
 
 	it('moves from the cell of the key once focus has arrived on the cursor', () => {
 		expect(
 			after(BRN_CALENDAR_TABLE_STARTS.months, [key('ArrowRight', '2026-05-01'), key('ArrowRight', '2026-06-01')]),
-		).toBe('months 2026-05-15 in 2026-05-01 at 2026-07-01 from 2026-06-01');
+		).toBe('months-moving 2026-05-15 in 2026-05-01 at 2026-07-01 from 2026-06-01');
 	});
 
 	it('forgets the cell focus left when a key brings the cursor back to it', () => {
@@ -44,7 +44,7 @@ describe('calendar view keys', () => {
 				{ type: 'cell-focused', cell: day('2026-05-01') },
 				key('ArrowRight', '2026-05-01'),
 			]),
-		).toBe('months 2026-05-15 in 2026-05-01 at 2026-06-01 from 2026-05-01');
+		).toBe('months-moving 2026-05-15 in 2026-05-01 at 2026-06-01 from 2026-05-01');
 	});
 
 	it('ignores focus on another cell while focus is still on its way to the cursor', () => {
@@ -53,13 +53,13 @@ describe('calendar view keys', () => {
 				key('ArrowRight', '2026-05-01'),
 				{ type: 'cell-focused', cell: day('2026-05-01') },
 			]),
-		).toBe('months 2026-05-15 in 2026-05-01 at 2026-06-01 from 2026-05-01');
+		).toBe('months-moving 2026-05-15 in 2026-05-01 at 2026-06-01 from 2026-05-01');
 	});
 
 	it('compares years, not months, for the cell focus is leaving in the years view', () => {
 		expect(
 			after(BRN_CALENDAR_TABLE_STARTS.years, [key('ArrowRight', '2026-05-01'), key('ArrowRight', '2026-01-01')]),
-		).toBe('years 2026-05-15 in 2026-05-01 at 2028-05-01 from 2026-01-01');
+		).toBe('years-moving 2026-05-15 in 2026-05-01 at 2028-05-01 from 2026-01-01');
 	});
 
 	it('forgets the cell focus left when the previous or next button moves the page', () => {
