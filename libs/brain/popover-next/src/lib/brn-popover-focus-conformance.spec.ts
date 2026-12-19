@@ -141,6 +141,20 @@ describe.each(brnChangeDetectionModes)('BrnPopover popup focus conformance (%s)'
 					expect(hiddenFromAssistiveTechnology(get('live-region'))).toBe(false);
 				});
 			} else {
+				it('keeps the content outside the popup exposed to assistive technology while open [focus-conformance-28]', async () => {
+					await open();
+
+					expect(hiddenFromAssistiveTechnology(get('outside-target'))).toBe(false);
+				});
+
+				it('keeps the popup content exposed to assistive technology while open [focus-conformance-29]', async () => {
+					await open();
+
+					expect(hiddenFromAssistiveTechnology(get('popup'))).toBe(false);
+					expect(hiddenFromAssistiveTechnology(get('inside-1'))).toBe(false);
+					expect(hiddenFromAssistiveTechnology(close())).toBe(false);
+				});
+
 				it('moves focus from the trigger into the popup on Tab [focus-conformance-30]', async () => {
 					await open();
 
