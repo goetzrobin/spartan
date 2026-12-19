@@ -25,8 +25,14 @@ async function showToasts(count: number): Promise<{ readonly test: ToastTest; re
 	return { test, ids };
 }
 
-async function close(test: ToastTest, ...ids: readonly string[]): Promise<void> {
-	for (const id of ids) test.provider.close(id);
+function idAt(ids: readonly string[], index: number): string {
+	const id = ids[index];
+	if (id === undefined) throw new Error(`no toast at index ${index}`);
+	return id;
+}
+
+async function close(test: ToastTest, ids: readonly string[], ...indexes: readonly number[]): Promise<void> {
+	for (const index of indexes) test.provider.close(idAt(ids, index));
 	await test.tick(FRAME);
 }
 
@@ -45,7 +51,7 @@ describe('BrnToast keyboard access, after the ng-primitives toast tests', () => 
 		outside.focus();
 		const activeElement = vi.spyOn(document, 'activeElement', 'get').mockReturnValue(null);
 		try {
-			await close(test, ids[0]);
+			await close(test, ids, 0);
 		} finally {
 			activeElement.mockRestore();
 		}
@@ -60,7 +66,7 @@ describe('BrnToast keyboard access, after the ng-primitives toast tests', () => 
 			byTestId(test, 'outside').focus();
 			await press(test, '{Tab}{Tab}{Tab}');
 			expect(document.activeElement).toBe(byTestId(test, 'action', 0));
-			await close(test, ids[1]);
+			await close(test, ids, 1);
 			expect(document.activeElement).toBe(older);
 		});
 
@@ -70,7 +76,7 @@ describe('BrnToast keyboard access, after the ng-primitives toast tests', () => 
 			byTestId(test, 'outside').focus();
 			await press(test, '{Tab}{Tab}{Tab}{Tab}{Tab}{Tab}');
 			expect(document.activeElement).toBe(byTestId(test, 'action', 1));
-			await close(test, ids[0]);
+			await close(test, ids, 0);
 			expect(document.activeElement).toBe(newer);
 		});
 
@@ -80,7 +86,7 @@ describe('BrnToast keyboard access, after the ng-primitives toast tests', () => 
 			byTestId(test, 'outside').focus();
 			await press(test, '{Tab}{Tab}{Tab}{Tab}{Tab}{Tab}');
 			expect(document.activeElement).toBe(byTestId(test, 'action', 1));
-			await close(test, ids[1]);
+			await close(test, ids, 1);
 			expect(document.activeElement).toBe(oldest);
 		});
 
@@ -90,7 +96,7 @@ describe('BrnToast keyboard access, after the ng-primitives toast tests', () => 
 			byTestId(test, 'outside').focus();
 			await press(test, '{Tab}{Tab}{Tab}');
 			expect(document.activeElement).toBe(byTestId(test, 'action', 0));
-			await close(test, ids[1], ids[2]);
+			await close(test, ids, 1, 2);
 			expect(document.activeElement).toBe(oldest);
 		});
 
@@ -101,7 +107,7 @@ describe('BrnToast keyboard access, after the ng-primitives toast tests', () => 
 			byTestId(test, 'outside').focus();
 			await press(test, '{Tab}{Tab}{Tab}');
 			expect(document.activeElement).toBe(action);
-			test.provider.close(ids[2]);
+			test.provider.close(idAt(ids, 2));
 			await test.settle();
 			expect(action.isConnected).toBe(true);
 			expect(document.activeElement).toBe(middle);
@@ -116,7 +122,7 @@ describe('BrnToast keyboard access, after the ng-primitives toast tests', () => 
 			outside.focus();
 			await press(test, '{F6}');
 			expect(document.activeElement).toBe(byTestId(test, 'viewport'));
-			await close(test, ids[0]);
+			await close(test, ids, 0);
 			expect(document.activeElement).toBe(outside);
 		});
 	});
