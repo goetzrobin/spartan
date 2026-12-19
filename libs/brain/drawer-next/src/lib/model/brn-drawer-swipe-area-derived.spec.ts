@@ -43,7 +43,6 @@ function moved(x: number, y: number, time: number): BrnDrawerSwipeAreaEvent {
 		source: mouse,
 		pointer: at(x, y, time),
 		scrollEdge: { kind: 'not-observed' },
-		popupTransform: { kind: 'not-observed' },
 	};
 }
 

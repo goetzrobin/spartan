@@ -68,7 +68,6 @@ export type BrnDrawerSwipeAreaEvent =
 			readonly source: BrnDrawerSwipeSource;
 			readonly pointer: BrnDrawerPointerSample;
 			readonly scrollEdge: BrnDrawerSwipeAreaScrollEdgeReading;
-			readonly popupTransform: BrnDrawerSwipeAreaTransformReading;
 	  }
 	| {
 			readonly type: 'area-released';
@@ -173,8 +172,7 @@ function move(
 		return { state: { ...state, offset, axis }, commands: [] };
 	}
 	const track = brnDrawerRecordSample(state.track, { offset, time: pointer.time });
-	const closed = closedAfter(state, event.popupTransform, context);
-	const moved: Swiping = { ...state, offset, axis, scroll, closed, track };
+	const moved: Swiping = { ...state, offset, axis, scroll, track };
 	const opening =
 		axis === 'open-axis' &&
 		!state.opened &&
