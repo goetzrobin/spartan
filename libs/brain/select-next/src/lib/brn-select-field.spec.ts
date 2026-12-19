@@ -10,15 +10,27 @@ import { get, settle } from './brn-select-testing.test';
 	template: `
 		<div brnField>
 			<div brnSelect>
-				<button brnSelectTrigger data-testid="trigger" aria-describedby="external-description"></button>
+				<button brnSelectTrigger data-testid="trigger" aria-describedby="external-description">Font</button>
 				<div brnSelectPopup *brnSelectPortal></div>
 			</div>
-			<span brnFieldLabel data-testid="label"></span>
+			<span brnFieldLabel data-testid="label" [nativeLabel]="false"></span>
 			<p brnFieldDescription data-testid="description"></p>
 		</div>
 	`,
 })
 class FieldHost {}
+
+@Component({
+	imports: [BrnSelectImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div brnSelect>
+			<button brnSelectTrigger data-testid="trigger" aria-label="Font">Font</button>
+			<div brnSelectPopup *brnSelectPortal></div>
+		</div>
+	`,
+})
+class UnlabelledHost {}
 
 describe('SelectRoot.test.tsx › Field on the rewrite', () => {
 	it('Field.Label [sel-283]', async () => {
@@ -35,5 +47,13 @@ describe('SelectRoot.test.tsx › Field on the rewrite', () => {
 
 		expect(get('description').id).not.toBe('');
 		expect(get('trigger').getAttribute('aria-describedby')).toBe(`external-description ${get('description').id}`);
+	});
+
+	it('does not set fallback aria-labelledby when no label is rendered [sel-285]', async () => {
+		const fixture = TestBed.createComponent(UnlabelledHost);
+		await settle(fixture);
+
+		expect(get('trigger').getAttribute('aria-label')).toBe('Font');
+		expect(get('trigger').hasAttribute('aria-labelledby')).toBe(false);
 	});
 });

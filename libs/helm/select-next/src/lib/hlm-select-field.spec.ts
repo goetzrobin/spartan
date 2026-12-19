@@ -31,7 +31,7 @@ class AriaInvalidHost {
 	template: `
 		<form [formGroup]="form">
 			<div hlmField validationMode="onBlur">
-				<label hlmFieldLabel>Fruit *</label>
+				<div hlmFieldLabel [nativeLabel]="false">Fruit *</div>
 				<hlm-select formControlName="fruit" class="w-56">
 					<button hlmSelectTrigger>
 						<hlm-select-value placeholder="Select a fruit" />

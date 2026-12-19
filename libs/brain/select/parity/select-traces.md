@@ -740,7 +740,8 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
    rewrite brn-select-field.spec.ts: "Field.Label".
 10. `sel-284` **Select.Label** (browser; covered)
     e2e name: "is named by the label that targets it in a form".
-11. `sel-285` **does not set fallback aria-labelledby when no label is rendered** (browser; gap)
+11. `sel-285` **does not set fallback aria-labelledby when no label is rendered** (browser; covered)
+    rewrite brn-select-field.spec.ts: "does not set fallback aria-labelledby when no label is rendered".
 12. `sel-286` **updates Select.Label linkage when root id changes** (browser; gap)
 13. `sel-287` **Select.Label focuses trigger without opening** (browser; gap)
 14. `sel-288` **Field.Label links to trigger and focuses it** (browser; gap)
