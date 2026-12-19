@@ -1,4 +1,5 @@
 import type { BrnMs } from '@spartan-ng/brain/core';
+import { brnToastCloseFocused, brnToastMeasured, brnToastWithEntry } from './brn-toast-entry';
 import { brnToastGuardEntered } from './brn-toast-guard';
 import { brnToastEntered } from './brn-toast-lifecycle';
 import { brnToastAdded, brnToastClosed, brnToastRemoved, brnToastUpdated } from './brn-toast-list';
@@ -6,7 +7,6 @@ import type {
 	BrnToastChanges,
 	BrnToastContext,
 	BrnToastDerive,
-	BrnToastEntry,
 	BrnToastEvent,
 	BrnToastLive,
 	BrnToastLiveState,
@@ -68,17 +68,6 @@ function interact<Data>(
 		return unchanged(state);
 	}
 	return stepOf(brnToastFollowPause({ live: next, commands: [] }, brnToastTimersPaused(live), at), state);
-}
-
-function withEntry<Data>(
-	state: BrnToastLiveState<Data>,
-	id: string,
-	change: (entry: BrnToastEntry<Data>) => BrnToastEntry<Data> | null,
-): BrnToastStep<Data> {
-	const entry = state.toasts.find((toast) => toast.id === id);
-	const next = entry === undefined ? null : change(entry);
-	if (entry === undefined || next === null) return unchanged(state);
-	return unchanged({ ...state, toasts: state.toasts.map((toast) => (toast.id === id ? next : toast)) });
 }
 
 function elapsed<Data>(state: BrnToastLiveState<Data>, token: number, at: BrnMs, limit: number): BrnToastStep<Data> {
@@ -251,9 +240,10 @@ function live<Data>(
 			return swiped(state, event, context.limit);
 		}
 		case 'toast-measured': {
-			return withEntry(state, event.id, (entry) =>
-				entry.phase === 'ending' || entry.height === event.height ? null : { ...entry, height: event.height },
-			);
+			return brnToastWithEntry(state, event.id, (entry) => brnToastMeasured(entry, event.height));
+		}
+		case 'close-focus-changed': {
+			return brnToastWithEntry(state, event.id, (entry) => brnToastCloseFocused(entry, event.focus));
 		}
 		case 'viewport-pointer-entered': {
 			return interact(state, { pointer: 'inside' }, event.at);
