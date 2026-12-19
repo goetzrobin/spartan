@@ -14,7 +14,7 @@ import type {
 	BrnCalendarState,
 	BrnCalendarStep,
 } from './brn-calendar-model';
-import { brnCalendarSelect } from './brn-calendar-selection';
+import { brnCalendarPickedDate, brnCalendarSelect } from './brn-calendar-selection';
 import { brnCalendarIgnored, brnCalendarPickingStep, brnCalendarViewOpened } from './brn-calendar-view-steps';
 import {
 	brnCalendarDayDisabled,
@@ -113,7 +113,8 @@ function selecting<D, Cause>(
 	cause: Cause,
 ): readonly BrnCalendarCommand<D, Cause>[] {
 	if (context.readOnly) return [];
-	const selection = brnCalendarSelect(context.dates, context.selection, context.dates.startOfDay(date));
+	const picked = brnCalendarPickedDate(context.dates, context.selection, context.preserveTime, date);
+	const selection = brnCalendarSelect(context.dates, context.selection, picked);
 	return selection === null ? [] : [{ type: 'propose-change', selection, reason, cause }];
 }
 

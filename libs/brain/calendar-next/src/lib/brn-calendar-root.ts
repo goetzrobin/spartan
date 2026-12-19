@@ -16,6 +16,7 @@ import {
 	type BrnDecision,
 	BrnIds,
 	brnOptional,
+	brnOptionalBoolean,
 	brnProgram,
 	type BrnTextDirection,
 	brnTextDirectionOf,
@@ -129,6 +130,10 @@ export class BrnCalendarRoot<D> implements BrnCalendarRef<D> {
 		alias: 'numberOfMonths',
 		transform: optionalNumber,
 	});
+	public readonly preserveTimeInput = input<boolean | undefined, unknown>(undefined, {
+		alias: 'preserveTime',
+		transform: brnOptionalBoolean,
+	});
 	public readonly minSelected = input<number | undefined, unknown>(undefined, { transform: optionalNumber });
 	public readonly maxSelected = input<number | undefined, unknown>(undefined, { transform: optionalNumber });
 	public readonly dir = input<BrnTextDirection | undefined, BrnUnset<BrnTextDirection>>(undefined, {
@@ -142,6 +147,7 @@ export class BrnCalendarRoot<D> implements BrnCalendarRef<D> {
 		mode: this.modeInput,
 		weekStartsOn: this.weekStartsOnInput,
 		numberOfMonths: this.numberOfMonthsInput,
+		preserveTime: this.preserveTimeInput,
 	});
 
 	private readonly _program = brnProgram<
@@ -187,6 +193,7 @@ export class BrnCalendarRoot<D> implements BrnCalendarRef<D> {
 		numberOfMonths: this.settings.numberOfMonths(),
 		disabled: this.disabled(),
 		readOnly: this.readOnly(),
+		preserveTime: this.settings.preserveTime(),
 		selection: brnCalendarSelectionOf(
 			{
 				mode: this.settings.mode(),

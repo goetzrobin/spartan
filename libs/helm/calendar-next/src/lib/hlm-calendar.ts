@@ -37,6 +37,7 @@ const UTC = 'UTC';
 				'defaultFocusedDate',
 				'weekStartsOn',
 				'numberOfMonths',
+				'preserveTime',
 				'minSelected',
 				'maxSelected',
 				'dir',

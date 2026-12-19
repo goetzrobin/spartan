@@ -76,6 +76,7 @@ export interface BrnCalendarContext<D> extends BrnCalendarLimits<D> {
 	readonly numberOfMonths: number;
 	readonly disabled: boolean;
 	readonly readOnly: boolean;
+	readonly preserveTime: boolean;
 	readonly selection: BrnCalendarSelection<D>;
 }
 

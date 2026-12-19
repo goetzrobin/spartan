@@ -47,6 +47,7 @@ export const BRN_CALENDAR_TABLE_CONTEXT: BrnCalendarContext<Date> = {
 	numberOfMonths: 1,
 	disabled: false,
 	readOnly: false,
+	preserveTime: false,
 	selection: { mode: 'single', value: null, required: false },
 };
 

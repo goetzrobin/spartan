@@ -93,6 +93,62 @@ describe('BrnCalendarRoot in range mode (ng-primitives NgpDateRangePicker)', () 
 			expect(rangeOf(range)).toEqual(['2025-8-5', 'none']);
 			expect([range.start?.getHours(), range.start?.getMinutes(), range.start?.getSeconds()]).toEqual([0, 0, 0]);
 		});
+
+		const preserving = (start: Date | null, end: Date | null) =>
+			rangeCalendar((h) => {
+				h.preserveTime.set(true);
+				h.defaultValue.set({ start, end });
+			});
+		const timeOf = (date: Date | null | undefined): (number | undefined)[] => [
+			date?.getFullYear(),
+			date?.getMonth(),
+			date?.getDate(),
+			date?.getHours(),
+			date?.getMinutes(),
+			date?.getSeconds(),
+			date?.getMilliseconds(),
+		];
+
+		it('should preserve time components from start date when resetting selection with preserveTime=true [ngdp-83]', async () => {
+			const { host } = await preserving(new Date(2025, 7, 1, 14, 30, 45, 123), at(2025, 8, 10));
+			dayButton(5).click();
+			const range = host.changes.at(-1) as BrnCalendarRange<Date>;
+			expect(timeOf(range.start)).toEqual([2025, 7, 5, 14, 30, 45, 123]);
+			expect(range.end).toBeNull();
+		});
+
+		it('should preserve time components when swapping start/end dates with preserveTime=true [ngdp-84]', async () => {
+			const initialStart = new Date(2025, 7, 5, 9, 15, 30);
+			const { host } = await preserving(initialStart, null);
+			dayButton(3).click();
+			const range = host.changes.at(-1) as BrnCalendarRange<Date>;
+			expect(timeOf(range.start)).toEqual([2025, 7, 3, 9, 15, 30, 0]);
+			expect(range.end).toBe(initialStart);
+		});
+
+		it('should preserve midnight (00:00:00) time when preserveTime=true [ngdp-85]', async () => {
+			const { host } = await preserving(new Date(2025, 7, 1, 0, 0, 0, 0), new Date(2025, 7, 10, 12, 30));
+			dayButton(5).click();
+			const range = host.changes.at(-1) as BrnCalendarRange<Date>;
+			expect(timeOf(range.start)).toEqual([2025, 7, 5, 0, 0, 0, 0]);
+			expect(range.end).toBeNull();
+		});
+
+		it('should use original date when no existing date to preserve time from [ngdp-87]', async () => {
+			const { host } = await preserving(null, null);
+			dayButton(1).click();
+			const range = host.changes.at(-1) as BrnCalendarRange<Date>;
+			expect(range.start).toEqual(at(2025, 8, 1));
+			expect(range.end).toBeNull();
+		});
+
+		it('should preserve time when setting end date with preserveTime=true [ngdp-88]', async () => {
+			const { host } = await preserving(at(2025, 8, 1), new Date(2025, 7, 10, 16, 45, 30));
+			dayButton(15).click();
+			const range = host.changes.at(-1) as BrnCalendarRange<Date>;
+			expect(timeOf(range.start)).toEqual([2025, 7, 15, 0, 0, 0, 0]);
+			expect(range.end).toBeNull();
+		});
 	});
 
 	describe('controlled startDate', () => {
