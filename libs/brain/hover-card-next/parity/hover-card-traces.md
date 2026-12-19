@@ -2,7 +2,7 @@
 
 Sources, each test listed once:
 
-- Base UI `packages/react/src/preview-card`, commit c89b313, with the shared suites its tests call (`packages/react/test`). Ids `pc-<n>`.
+- Base UI `packages/react/src/preview-card`, commit 37df60d (v1.10.0), with the shared suites its tests call (`packages/react/test`). Ids `pc-<n>`.
 - ng-primitives `packages/ng-primitives/preview-card`, commit 9c4c57d. Ids `ngpc-<n>`.
 - 1.x tests of the hover card, commit 2e76e127. Ids `old-hc-<n>`.
 
@@ -213,7 +213,9 @@ Base UI anchors the card to the line of a wrapped inline link that the pointer i
 Called from PreviewCardRoot.test.tsx with hover triggers and no popup role, so the suite's ARIA block does not run.
 
 1. `pc-60` **dismisses after a composition is dropped without compositionend** (tree; shared conformance-1)
+   Moved upstream in v1.10.0 to popupDismissConformanceTests, `IME composition` (#6488, 03fb4c0).
 2. `pc-61` **preserves the popup for an IME Escape identified by isComposing or keyCode 229** (tree; shared conformance-2-3)
+   Moved upstream in v1.10.0 to popupDismissConformanceTests, `IME composition` (#6488, 03fb4c0).
 3. `pc-62` **opens the popup with the `open` prop** (model; shared conformance-4)
 4. `pc-63` **reports every close request while `open={true}` keeps the popup open** (model; shared conformance-5)
 5. `pc-64` **opens initially and remains uncontrolled** (model; shared conformance-6)
@@ -251,6 +253,76 @@ Called from PreviewCardRoot.test.tsx with hover triggers and no popup role, so t
 26. `pc-85` **removes the popup when there is no exit animation defined** (browser; covered)
     brain: "closes on Escape and keeps focus where it was".
 27. `pc-86` **hides the kept-mounted popup once the exit animation finishes** (browser; shared conformance-31)
+
+## Shared suite: popupDismissConformanceTests
+
+Added in v1.10.0 (#6488, 03fb4c0). Called from PreviewCardRoot.test.tsx with the popupConformanceTests component and outside presses that dismiss on the press for mouse and touch (`sloppy`). Its IME tests "dismisses after a composition is dropped without compositionend" and "preserves the popup for an IME Escape identified by $name" moved here from popupConformanceTests and keep their ids, pc-60 and pc-61, above.
+
+1. `pc-141` **prevents the default action of the Escape key that closes it** (browser; gap)
+   Missing test: the Escape keydown that closes the card has `defaultPrevented`, and the close reason is `escape-key`.
+2. `pc-142` **passes the Escape keydown to onOpenChange** (browser; gap)
+   Missing test: the close details of an Escape close carry the keydown event itself.
+3. `pc-143` **keeps the default action of an Escape key whose close is canceled** (browser; gap)
+   Missing test: when the close is cancelled, the Escape keydown is not `defaultPrevented` and the card stays open.
+4. `pc-144` **closes only the later of two instances opened in $order on Escape, and the earlier on the next** (browser; gap)
+   Missing test: two hover cards open, one after the other, in declaration order and in reverse; the first Escape closes only the later one, the next closes the earlier one.
+5. `pc-145` **dismisses on an Escape after the composition ends** (browser; gap)
+   Missing test: an Escape with `isComposing` during a composition is ignored; once the composition has ended (and its 5ms grace has passed) the next Escape closes.
+6. `pc-146` **$name** (browser; gap)
+   The family "preserves a reopened popup when the composition ends right before the Escape" and "dismisses a reopened popup when the composition ended while it was closed". Missing test: a composition starts while the card is open; it closes and opens again; an Escape right after `compositionend` is ignored when the composition ended after the reopen, and closes when it ended while the card was closed.
+7. `pc-147` **closes on an outside click** (browser; gap)
+   Missing test: a click on an element outside the open card closes it with the reason `outside-press`.
+8. `pc-148` **stays open on a click inside the popup** (browser; gap)
+   Missing test: a full press and click inside the card reports nothing and keeps it open.
+9. `pc-149` **closes on an outside press that a listener on its target stops** (browser; gap)
+   Missing test: an outside element whose `pointerdown`, `mousedown` and `click` listeners call `stopPropagation()` still closes the card when pressed.
+10. `pc-150` **$name on a press on $on of a scrolling outside element** (browser; gap)
+    Missing test: a press on the scrollbar of a scrolling outside element (vertical, left vertical in right-to-left, horizontal) keeps the card open; a press on the content beside it closes it.
+11. `pc-151` **closes on a press on $name when rendered in a shadow root** (browser; gap)
+    Missing test: with the card portalled into a shadow root, a press on another element of that shadow root, and one on the page outside it, closes it and the details name the trigger.
+12. `pc-152` **registers its document touch listeners as passive** (browser; gap)
+    Missing test: the document listeners for `touchstart`, `touchmove` and `touchend` that an open card adds are all passive.
+13. `pc-153` **does not cancel the default action of an outside touchmove** (browser; gap)
+    Missing test: a cancelable `touchmove` outside the open card is not `defaultPrevented`.
+14. `pc-154` **$name on a press inside the $pressed of two instances opened in $order** (browser; gap)
+    Missing test: with two hover cards open, a press inside the later one keeps both open; a press inside the earlier one closes only the later one; in both opening orders.
+15. `pc-155` **$name on a $phase inside the $pressed of two instances opened in $order** (browser; gap)
+    Base UI's `touch ownership in a shared portal container` block. Missing test: two hover cards portalled into one shared container; a touch that moves 12px, or ends after 6px, inside the later one keeps both open, and inside the earlier one closes only the later one; in both opening orders.
+16. `pc-156` **closes on the outside $pointerType press, before its click** (browser; gap)
+    Missing test: a mouse or pen `pointerdown` plus `mousedown` outside closes the card before any click.
+17. `pc-157` **closes as soon as an outside touch moves more than 10px** (browser; gap)
+    Missing test: an outside touch that moves 6px keeps the card open; at 12px it closes.
+18. `pc-158` **$name when an outside touch that moved $distance px ends** (browser; gap)
+    Missing test: an outside touch that ends after moving 6px closes the card; one that moved 4px keeps it open.
+19. `pc-159` **ignores a touch that began before the popup reopened and moves $distance px** (browser; gap)
+    Missing test: a touch that started before the card closed and opened again does not close it when it moves 6px or 12px and ends; a fresh touch that moves 12px does.
+20. `pc-160` **closes on the mouse event that follows an outside tap, not on its pointerdown** (browser; gap)
+    Missing test: a touch `pointerdown` and `touchstart` outside keep the card open; the compatibility `mousedown` after `touchend` closes it.
+21. `pc-161` **$name on a mouse event $heldFor ms into an outside touch that has not ended** (browser; gap)
+    Missing test: a `mousedown` 999ms into an outside touch that has not ended closes the card; one at 1000ms does not.
+22. `pc-162` **stays open when a touch that starts inside the popup moves away** (browser; gap)
+    Missing test: a touch that starts inside the card and moves 12px reports nothing.
+
+## Shared suite: portalConformanceTests
+
+Added in v1.10.0 (#6488, 03fb4c0). Called from PreviewCardPortal.test.tsx with an open card and without `exhaustive`, so only the `prop: container` and `event propagation` blocks run. Ours is the `container` of `*brnHoverCardPortal` (an element, a shadow root, a selector or `null`); the existing container test (`portal`, ngpc-23) passes a selector. Some of these tests are about React refs and the React tree; they are listed as Base UI has them, and moving any out of the total needs the owner's written OK.
+
+1. `pc-163` **renders the popup inside an element** (browser; gap)
+   Missing test: an open card given an element as its container renders inside it. ngpc-23 passes a selector.
+2. `pc-164` **renders the popup inside the element of a ref** (browser; missing feature)
+   The container takes an element, a shadow root or a selector, not a ref object (`ElementRef`) that is filled later.
+3. `pc-165` **renders the popup inside a container that is set after the first render** (browser; gap)
+   Missing test: an open card whose container input goes from `null` to an element created after the first render moves into it.
+4. `pc-166` **moves the popup when the container changes** (browser; gap)
+   Missing test: an open card moves into a container given while it is open, and back to the default container when the container is cleared, without closing.
+5. `pc-167` **mounts only inside the ref of $name attached in the same commit (strict: $strict)** (browser; missing feature)
+   No ref container (see pc-164). The Angular counterpart would be a container element declared in the same template, around or after the card, that the portal never mounts outside of, even for a moment.
+6. `pc-168` **dispatches a nested popup click once per ancestor (stopPropagation: $stopPropagation)** (browser; missing feature)
+   React events from a portalled popup bubble through the React tree to the portal and its ancestors. Ours are DOM events, which bubble from where the popup is mounted, not through the template that declared it.
+7. `pc-169` **dispatches a bubbling event from the popup to React ancestors once** (browser; missing feature)
+   React tree bubbling, as pc-168.
+8. `pc-170` **dispatches a bubbling event from the popup to the portal element once** (browser; gap)
+   Missing test: a click on the card reaches a listener on the positioner element the portal creates exactly once.
 
 ## Shared suite: detachedTriggersConformanceTests
 
@@ -324,6 +396,8 @@ How it works, and the choices on purpose:
    viewport: "keeps the latest morph running through quick trigger changes" and "keeps one previous container through quick trigger changes".
 10. `pc-113` **cleans up the transition when a lagging payload remounts the current container** (browser; covered)
     viewport: "restarts the entry when a late payload remounts the current container, and keeps the exit" and "remounts once for a late payload and not again when it changes back".
+11. `pc-171` **anchors a transitioning fixed positioner with $name** (browser; gap)
+    Added in v1.10.0. Missing test: a card with a viewport and a fixed positioner, mid transition, keeps its edge on the trigger with a smaller visual viewport (side top) and inside a transformed portal (side left).
 
 ## Shared suite: positionerConformanceTests
 
@@ -349,6 +423,8 @@ Called from PreviewCardPositioner.test.tsx with a Viewport and `popup` as the de
    viewport: "places the card with top and left, centred for the size of its viewport".
 10. `pc-123` **updates positioning when Viewport mounts and unmounts** (browser; covered)
     viewport: "places by a transform without a viewport and by top and left with one, centred again each time". As in Base UI, the portal's positioner is placed with a transform when there is no viewport and switches to `left`/`top` when one mounts, and back.
+11. `pc-172` **marks the anchor hidden while a scrolling ancestor clips it** (browser; gap)
+    Added in v1.10.0. Missing test: a card whose trigger is scrolled out of a scrolling ancestor gets `data-anchor-hidden` on its positioner, and loses it when the trigger is scrolled back. The popover engine sets the attribute (`brn-float.ts`); no hover card test checks it.
 
 # ng-primitives preview card tests
 
