@@ -40,6 +40,7 @@ export const BRN_CALENDAR_TABLE_YEARS: Record<CalendarColumn, string> = {
 	'day-pressed/multiple': 'years 2026-05-15 in 2026-05-01 at 2026-05-01 | ignored | []',
 	'day-pressed/multiple-remove': 'years 2026-05-15 in 2026-05-01 at 2026-05-01 | ignored | []',
 	'day-pressed/multiple-max': 'years 2026-05-15 in 2026-05-01 at 2026-05-01 | ignored | []',
+	'day-pressed/multiple-under-max': 'years 2026-05-15 in 2026-05-01 at 2026-05-01 | ignored | []',
 	'day-pressed/multiple-min': 'years 2026-05-15 in 2026-05-01 at 2026-05-01 | ignored | []',
 	'day-pressed/range-start': 'years 2026-05-15 in 2026-05-01 at 2026-05-01 | ignored | []',
 	'day-pressed/range-end': 'years 2026-05-15 in 2026-05-01 at 2026-05-01 | ignored | []',

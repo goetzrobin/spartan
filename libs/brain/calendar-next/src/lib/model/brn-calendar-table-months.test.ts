@@ -40,6 +40,7 @@ export const BRN_CALENDAR_TABLE_MONTHS: Record<CalendarColumn, string> = {
 	'day-pressed/multiple': 'months 2026-05-15 in 2026-05-01 at 2026-05-01 | ignored | []',
 	'day-pressed/multiple-remove': 'months 2026-05-15 in 2026-05-01 at 2026-05-01 | ignored | []',
 	'day-pressed/multiple-max': 'months 2026-05-15 in 2026-05-01 at 2026-05-01 | ignored | []',
+	'day-pressed/multiple-under-max': 'months 2026-05-15 in 2026-05-01 at 2026-05-01 | ignored | []',
 	'day-pressed/multiple-min': 'months 2026-05-15 in 2026-05-01 at 2026-05-01 | ignored | []',
 	'day-pressed/range-start': 'months 2026-05-15 in 2026-05-01 at 2026-05-01 | ignored | []',
 	'day-pressed/range-end': 'months 2026-05-15 in 2026-05-01 at 2026-05-01 | ignored | []',

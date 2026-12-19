@@ -108,6 +108,7 @@ export const BRN_CALENDAR_TABLE_COLUMNS = {
 		context: { selection: many([day('2026-05-15'), day('2026-05-20')]) },
 	},
 	'day-pressed/multiple-max': { event: press, context: { selection: { ...many([day('2026-05-15')]), max: 1 } } },
+	'day-pressed/multiple-under-max': { event: press, context: { selection: { ...many([day('2026-05-15')]), max: 2 } } },
 	'day-pressed/multiple-min': { event: press, context: { selection: { ...many([day('2026-05-20')]), min: 1 } } },
 	'day-pressed/range-start': { event: press, context: { selection: range(null, null) } },
 	'day-pressed/range-end': { event: press, context: { selection: range(day('2026-05-15'), null) } },

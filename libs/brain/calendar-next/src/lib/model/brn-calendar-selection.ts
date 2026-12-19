@@ -64,8 +64,8 @@ export function brnCalendarSelect<D>(
 			if (kept.length < selection.value.length) {
 				return kept.length < selection.min ? null : { ...selection, value: kept };
 			}
-			if (selection.max !== null && selection.value.length >= selection.max) return null;
-			return { ...selection, value: [...selection.value, date] };
+			const full = selection.max !== null && selection.value.length >= selection.max;
+			return { ...selection, value: full ? [date] : [...selection.value, date] };
 		}
 		case 'range': {
 			const value = brnCalendarRangeAfterPress(limits, selection, selection.value, date);
@@ -141,7 +141,12 @@ export function brnCalendarSelectionOf<D>(
 			return { mode: 'single', value: isList(value) || isRange(value) ? null : value, required: rules.required };
 		}
 		case 'multiple': {
-			return { mode: 'multiple', value: isList(value) ? value : [], min: rules.min, max: rules.max };
+			return {
+				mode: 'multiple',
+				value: isList(value) ? value : [],
+				min: Math.max(rules.min, rules.required ? 1 : 0),
+				max: rules.max,
+			};
 		}
 		case 'range': {
 			return {

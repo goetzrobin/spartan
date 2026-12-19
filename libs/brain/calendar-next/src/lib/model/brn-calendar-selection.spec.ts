@@ -49,6 +49,10 @@ describe('calendar selection', () => {
 			});
 			expect(brnCalendarSelectionOf(multiple, day('2026-05-15')).value).toEqual([]);
 			expect(brnCalendarSelectionOf(multiple, null).value).toEqual([]);
+			expect(brnCalendarSelectionOf(rules({ mode: 'multiple', required: true }), null)).toMatchObject({ min: 1 });
+			expect(brnCalendarSelectionOf(rules({ mode: 'multiple', required: true, min: 3 }), null)).toMatchObject({
+				min: 3,
+			});
 		});
 
 		it('reads a start and an end as the range selection and anything else as an empty range', () => {
@@ -149,8 +153,10 @@ describe('calendar selection', () => {
 			expect(pressed(['2026-05-25', '2026-05-20'], '2026-05-25')).toEqual(['2026-05-20']);
 		});
 
-		it('does not add past the maximum or remove below the minimum', () => {
-			expect(pressed(['2026-05-25'], '2026-05-20', 0, 1)).toBeNull();
+		it('replaces the days with the pressed day at the maximum and does not remove below the minimum', () => {
+			expect(pressed(['2026-05-25'], '2026-05-20', 0, 1)).toEqual(['2026-05-20']);
+			expect(pressed(['2026-05-25', '2026-05-26'], '2026-05-20', 2, 2)).toEqual(['2026-05-20']);
+			expect(pressed(['2026-05-25'], '2026-05-20', 0, 2)).toEqual(['2026-05-25', '2026-05-20']);
 			expect(pressed(['2026-05-25'], '2026-05-25', 1)).toBeNull();
 			expect(pressed(['2026-05-25'], '2026-05-25', 0, 1)).toEqual([]);
 		});

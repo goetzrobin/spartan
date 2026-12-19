@@ -55,7 +55,7 @@ describe('BrnCalendarRoot in multiple mode', () => {
 		expect(listOf(host.changes.at(-1))).toEqual([]);
 	});
 
-	it('does not add past maxSelected or remove below minSelected', async () => {
+	it('does not remove below minSelected, and at maxSelected a press on another day leaves only that day', async () => {
 		const { host, update } = await multiple((h) => {
 			h.defaultValue.set([at(2025, 8, 10)]);
 			h.minSelected.set(1);
@@ -68,7 +68,23 @@ describe('BrnCalendarRoot in multiple mode', () => {
 		await update();
 		dayButton(12).click();
 		await update();
-		expect(host.changes.map(listOf)).toEqual([['2025-8-10', '2025-8-11']]);
+		expect(host.changes.map(listOf)).toEqual([['2025-8-10', '2025-8-11'], ['2025-8-12']]);
+		expect(dayButton(12)).toHaveAttribute('data-selected', '');
+		expect(dayButton(10)).not.toHaveAttribute('data-selected');
+		expect(dayButton(11)).not.toHaveAttribute('data-selected');
+	});
+
+	it('keeps the last selected day when a selection is required', async () => {
+		const { host, update } = await multiple((h) => {
+			h.defaultValue.set([at(2025, 8, 10), at(2025, 8, 11)]);
+			h.required.set(true);
+		});
+		dayButton(11).click();
+		await update();
+		dayButton(10).click();
+		await update();
+		expect(host.changes.map(listOf)).toEqual([['2025-8-10']]);
+		expect(dayButton(10)).toHaveAttribute('data-selected', '');
 	});
 
 	it('starts the tab stop on the first selected day', async () => {

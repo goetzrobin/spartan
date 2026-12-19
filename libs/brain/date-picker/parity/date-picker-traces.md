@@ -2521,8 +2521,8 @@ Maps onto components: brnCalendarMulti minSelection/maxSelection.
 
 574. `rdp-574` **the first day should still appear as selected** (browser; covered)
      hlm-calendar-selection.react-day-picker.spec.ts: "the first day should still appear as selected".
-575. `rdp-575` **the second day should still appear as selected** (browser; gap)
-     calendar-next: with three days selected and minSelected 2, a second press on the third day removes it; the upstream example keeps it selected. Open: owner decision whether that upstream outcome is wanted.
+575. `rdp-575` **the second day should still appear as selected** (browser; covered)
+     hlm-calendar-selection.react-day-picker.spec.ts: "the second day should still appear as selected". The upstream example starts with today and tomorrow selected and min 2, and its three presses are on those two days, so the minimum keeps both.
 
 ### when the first 5 days are clicked
 
