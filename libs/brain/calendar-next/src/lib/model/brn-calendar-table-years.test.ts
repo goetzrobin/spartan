@@ -107,6 +107,8 @@ export const BRN_CALENDAR_TABLE_YEARS: Record<CalendarColumn, string> = {
 	'month-input/to-the-asked-month': 'years 2026-06-15 in 2026-06-01 at 2026-05-01 | accepted | []',
 	'key-pressed/month-held-leaving': 'years 2026-05-15 in 2026-05-01 at 2026-05-01 | ignored | []',
 	'key-pressed/month-held-leaving-back': 'years 2026-05-15 in 2026-05-01 at 2026-05-01 | ignored | []',
+	'key-pressed/month-held-leaving-from-the-day-focus-leaves':
+		'years 2026-05-15 in 2026-05-01 at 2026-05-01 | ignored | []',
 	'key-pressed/month-held-staying': 'years 2026-05-15 in 2026-05-01 at 2026-05-01 | ignored | []',
 	'days-blurred/month-held': 'years 2026-05-15 in 2026-05-01 at 2026-05-01 | ignored | []',
 	'day-pressed/month-held-inside': 'years 2026-05-15 in 2026-05-01 at 2026-05-01 | ignored | []',

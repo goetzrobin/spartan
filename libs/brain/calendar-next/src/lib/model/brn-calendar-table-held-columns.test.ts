@@ -18,6 +18,10 @@ export const BRN_CALENDAR_TABLE_HELD_COLUMNS = {
 	'month-input/to-the-asked-month': { event: { type: 'month-input' }, context: { month: day('2026-06-10') } },
 	'key-pressed/month-held-leaving': { event: key('PageDown'), context: held },
 	'key-pressed/month-held-leaving-back': { event: key('PageUp'), context: held },
+	'key-pressed/month-held-leaving-from-the-day-focus-leaves': {
+		event: { ...key('PageDown'), date: day('2026-05-13') },
+		context: held,
+	},
 	'key-pressed/month-held-staying': { event: key('ArrowRight'), context: held },
 	'days-blurred/month-held': { event: { type: 'days-blurred' }, context: held },
 	'day-pressed/month-held-inside': {

@@ -139,6 +139,8 @@ export const BRN_CALENDAR_TABLE_YEARS_MOVING: Record<CalendarColumn, string> = {
 		'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
 	'key-pressed/month-held-leaving-back':
 		'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
+	'key-pressed/month-held-leaving-from-the-day-focus-leaves':
+		'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
 	'key-pressed/month-held-staying':
 		'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
 	'days-blurred/month-held': 'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',

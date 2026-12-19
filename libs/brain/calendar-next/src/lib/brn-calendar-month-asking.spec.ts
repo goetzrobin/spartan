@@ -96,7 +96,7 @@ describe('the calendar model under a held month', () => {
 			{ type: 'key-pressed', key: 'ArrowRight', modifiers: [], direction: 'ltr', date: day('2026-05-31'), cause: 'k' },
 			may,
 		);
-		expect(calendarRowOf(asked.state)).toBe('active-asking 2026-05-31 in 2026-05-01 asked 2026-06-01');
+		expect(calendarRowOf(asked.state)).toBe('active-asking 2026-05-31 in 2026-05-01 asked 2026-06-01 from 2026-05-31');
 		const answered = nextBrnCalendarState<Date, string>(asked.state, { type: 'month-input' }, june);
 		expect(calendarRowOf(answered.state)).toBe('active 2026-06-01 in 2026-06-01');
 	});
@@ -112,12 +112,39 @@ describe('the calendar model under a held month', () => {
 		expect(calendarRowOf(answered.state)).toBe('resting 2026-06-20 in 2026-06-01');
 	});
 
+	it('asks again for a key that repeats before the day focus has moved', () => {
+		const key = {
+			type: 'key-pressed',
+			key: 'ArrowRight',
+			modifiers: [],
+			direction: 'ltr',
+			date: day('2026-05-30'),
+			cause: 'k',
+		} as const;
+		const travelling = {
+			kind: 'moving',
+			focused: day('2026-05-31'),
+			month: day('2026-05-01'),
+			from: day('2026-05-30'),
+		} as const;
+		const asked = nextBrnCalendarState<Date, string>(travelling, key, may);
+		expect(calendarRowOf(asked.state)).toBe('active-asking 2026-05-31 in 2026-05-01 asked 2026-06-01 from 2026-05-30');
+		const repeated = nextBrnCalendarState<Date, string>(asked.state, key, may);
+		expect(calendarRowOf(repeated.state)).toBe(
+			'active-asking 2026-05-31 in 2026-05-01 asked 2026-06-01 from 2026-05-30',
+		);
+		expect(repeated.commands.filter((command) => command.type === 'emit-month-change')).toHaveLength(1);
+		const answered = nextBrnCalendarState<Date, string>(repeated.state, { type: 'month-input' }, june);
+		expect(calendarRowOf(answered.state)).toBe('active 2026-06-01 in 2026-06-01');
+	});
+
 	it('clears the request on a blur and on a press inside the held month', () => {
 		const asking = {
 			kind: 'active-asking',
 			focused: day('2026-05-31'),
 			month: day('2026-05-01'),
 			asked: day('2026-06-01'),
+			from: day('2026-05-31'),
 		} as const;
 		const blurred = nextBrnCalendarState<Date, string>(asking, { type: 'days-blurred' }, may);
 		expect(calendarRowOf(blurred.state)).toBe('resting 2026-05-31 in 2026-05-01');

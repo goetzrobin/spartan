@@ -2,7 +2,7 @@ import type { CalendarColumn } from './brn-calendar-table-columns.test';
 
 export const BRN_CALENDAR_TABLE_ACTIVE_ASKING: Record<CalendarColumn, string> = {
 	'day-focused': 'active 2026-05-20 in 2026-05-01 | accepted | [{"type":"emit-focused-change","date":"2026-05-20"}]',
-	'day-focused/same': 'active-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 | ignored | []',
+	'day-focused/same': 'active-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 from 2026-05-15 | ignored | []',
 	'day-focused/stale-target':
 		'active 2026-05-14 in 2026-05-01 | accepted | [{"type":"emit-focused-change","date":"2026-05-14"}]',
 	'day-focused/other-month':
@@ -11,7 +11,8 @@ export const BRN_CALENDAR_TABLE_ACTIVE_ASKING: Record<CalendarColumn, string> = 
 		'active 2026-05-20 in 2026-05-01 | accepted | [{"type":"emit-focused-change","date":"2026-05-20"}]',
 	'day-focused/month-elsewhere':
 		'active 2026-08-20 in 2026-08-01 | accepted | [{"type":"emit-focused-change","date":"2026-08-20"},{"type":"emit-month-change","month":"2026-08-01"}]',
-	'day-focused/navigation-disabled': 'active-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 | ignored | []',
+	'day-focused/navigation-disabled':
+		'active-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 from 2026-05-15 | ignored | []',
 	'days-blurred': 'resting 2026-05-15 in 2026-05-01 | accepted | []',
 	'days-blurred/month-elsewhere': 'resting 2026-08-15 in 2026-08-01 | accepted | []',
 	'month-input':
@@ -33,7 +34,7 @@ export const BRN_CALENDAR_TABLE_ACTIVE_ASKING: Record<CalendarColumn, string> = 
 	'key-pressed/month-held-from-the-day-focus-leaves':
 		'moving 2026-05-14 in 2026-05-01 from 2026-05-13 | accepted | [{"type":"prevent-default","cause":"key"},{"type":"focus-day","date":"2026-05-14","month":"2026-05-01"},{"type":"emit-focused-change","date":"2026-05-14"}]',
 	'key-pressed/month-elsewhere':
-		'active-asking 2026-08-15 in 2026-08-01 asked 2026-09-01 | accepted | [{"type":"prevent-default","cause":"key"},{"type":"focus-day","date":"2026-09-01","month":"2026-09-01"},{"type":"emit-focused-change","date":"2026-09-01"},{"type":"emit-month-change","month":"2026-09-01"}]',
+		'active-asking 2026-08-15 in 2026-08-01 asked 2026-09-01 from 2026-08-31 | accepted | [{"type":"prevent-default","cause":"key"},{"type":"focus-day","date":"2026-09-01","month":"2026-09-01"},{"type":"emit-focused-change","date":"2026-09-01"},{"type":"emit-month-change","month":"2026-09-01"}]',
 	'key-pressed/rtl':
 		'moving 2026-05-14 in 2026-05-01 from 2026-05-15 | accepted | [{"type":"prevent-default","cause":"key"},{"type":"focus-day","date":"2026-05-14","month":"2026-05-01"},{"type":"emit-focused-change","date":"2026-05-14"}]',
 	'key-pressed/left':
@@ -54,21 +55,22 @@ export const BRN_CALENDAR_TABLE_ACTIVE_ASKING: Record<CalendarColumn, string> = 
 		'moving 2025-05-15 in 2025-05-01 from 2026-05-15 | accepted | [{"type":"prevent-default","cause":"key"},{"type":"focus-day","date":"2025-05-15","month":"2025-05-01"},{"type":"emit-focused-change","date":"2025-05-15"},{"type":"emit-month-change","month":"2025-05-01"}]',
 	'key-pressed/shift-page-down':
 		'moving 2027-05-15 in 2027-05-01 from 2026-05-15 | accepted | [{"type":"prevent-default","cause":"key"},{"type":"focus-day","date":"2027-05-15","month":"2027-05-01"},{"type":"emit-focused-change","date":"2027-05-15"},{"type":"emit-month-change","month":"2027-05-01"}]',
-	'key-pressed/alt': 'active-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 | ignored | []',
-	'key-pressed/shift-arrow': 'active-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 | ignored | []',
-	'key-pressed/other': 'active-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 | ignored | []',
+	'key-pressed/alt': 'active-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 from 2026-05-15 | ignored | []',
+	'key-pressed/shift-arrow': 'active-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 from 2026-05-15 | ignored | []',
+	'key-pressed/other': 'active-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 from 2026-05-15 | ignored | []',
 	'key-pressed/skips-disabled':
 		'moving 2026-05-18 in 2026-05-01 from 2026-05-15 | accepted | [{"type":"prevent-default","cause":"key"},{"type":"focus-day","date":"2026-05-18","month":"2026-05-01"},{"type":"emit-focused-change","date":"2026-05-18"}]',
 	'key-pressed/blocked':
 		'active 2026-05-15 in 2026-05-01 | accepted | [{"type":"prevent-default","cause":"key"},{"type":"focus-day","date":"2026-05-15","month":"2026-05-01"}]',
-	'key-pressed/disabled': 'active-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 | ignored | []',
+	'key-pressed/disabled': 'active-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 from 2026-05-15 | ignored | []',
 	'key-pressed/enter':
 		'active 2026-05-15 in 2026-05-01 | accepted | [{"type":"prevent-default","cause":"key"},{"type":"propose-change","selection":{"mode":"single","value":"2026-05-15","required":false},"reason":"keyboard","cause":"key"}]',
 	'key-pressed/space':
 		'active 2026-05-15 in 2026-05-01 | accepted | [{"type":"prevent-default","cause":"key"},{"type":"propose-change","selection":{"mode":"single","value":"2026-05-15","required":false},"reason":"keyboard","cause":"key"}]',
 	'key-pressed/enter-read-only':
 		'active 2026-05-15 in 2026-05-01 | accepted | [{"type":"prevent-default","cause":"key"}]',
-	'key-pressed/enter-disabled-day': 'active-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 | ignored | []',
+	'key-pressed/enter-disabled-day':
+		'active-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 from 2026-05-15 | ignored | []',
 	'key-pressed/navigation-disabled':
 		'moving 2026-05-16 in 2026-05-01 from 2026-05-15 | accepted | [{"type":"prevent-default","cause":"key"},{"type":"focus-day","date":"2026-05-16","month":"2026-05-01"},{"type":"emit-focused-change","date":"2026-05-16"}]',
 	'key-pressed/navigation-disabled-leaving':
@@ -80,11 +82,11 @@ export const BRN_CALENDAR_TABLE_ACTIVE_ASKING: Record<CalendarColumn, string> = 
 	'day-pressed/navigation-disabled-outside':
 		'active 2026-05-15 in 2026-05-01 | accepted | [{"type":"propose-change","selection":{"mode":"single","value":"2026-06-02","required":false},"reason":"day-press","cause":"click"},{"type":"focus-day","date":"2026-05-15","month":"2026-05-01"}]',
 	'day-pressed/month-held':
-		'active-asking 2026-05-15 in 2026-05-01 asked 2026-06-02 | accepted | [{"type":"propose-change","selection":{"mode":"single","value":"2026-06-02","required":false},"reason":"day-press","cause":"click"},{"type":"focus-day","date":"2026-06-02","month":"2026-06-01"},{"type":"emit-focused-change","date":"2026-06-02"},{"type":"emit-month-change","month":"2026-06-01"}]',
+		'active-asking 2026-05-15 in 2026-05-01 asked 2026-06-02 from 2026-05-15 | accepted | [{"type":"propose-change","selection":{"mode":"single","value":"2026-06-02","required":false},"reason":"day-press","cause":"click"},{"type":"focus-day","date":"2026-06-02","month":"2026-06-01"},{"type":"emit-focused-change","date":"2026-06-02"},{"type":"emit-month-change","month":"2026-06-01"}]',
 	'day-pressed/outside':
 		'active 2026-06-02 in 2026-06-01 | accepted | [{"type":"propose-change","selection":{"mode":"single","value":"2026-06-02","required":false},"reason":"day-press","cause":"click"},{"type":"focus-day","date":"2026-06-02","month":"2026-06-01"},{"type":"emit-focused-change","date":"2026-06-02"},{"type":"emit-month-change","month":"2026-06-01"}]',
-	'day-pressed/disabled-day': 'active-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 | ignored | []',
-	'day-pressed/disabled': 'active-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 | ignored | []',
+	'day-pressed/disabled-day': 'active-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 from 2026-05-15 | ignored | []',
+	'day-pressed/disabled': 'active-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 from 2026-05-15 | ignored | []',
 	'day-pressed/read-only':
 		'active 2026-05-20 in 2026-05-01 | accepted | [{"type":"focus-day","date":"2026-05-20","month":"2026-05-01"},{"type":"emit-focused-change","date":"2026-05-20"}]',
 	'day-pressed/selected':
@@ -139,34 +141,38 @@ export const BRN_CALENDAR_TABLE_ACTIVE_ASKING: Record<CalendarColumn, string> = 
 		'active 2026-05-20 in 2026-05-01 | accepted | [{"type":"propose-change","selection":{"mode":"range","value":{"kind":"complete","start":"2026-05-15","end":"2026-05-20"},"required":false,"min":0,"max":null,"excludeDisabled":true},"reason":"day-press","cause":"click"},{"type":"focus-day","date":"2026-05-20","month":"2026-05-01"},{"type":"emit-focused-change","date":"2026-05-20"}]',
 	'previous-month-pressed':
 		'active 2026-04-15 in 2026-04-01 | accepted | [{"type":"focus-day","date":"2026-04-15","month":"2026-04-01"},{"type":"emit-focused-change","date":"2026-04-15"},{"type":"emit-month-change","month":"2026-04-01"}]',
-	'previous-month-pressed/blocked': 'active-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 | ignored | []',
+	'previous-month-pressed/blocked':
+		'active-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 from 2026-05-15 | ignored | []',
 	'previous-month-pressed/min-in-the-first-month':
-		'active-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 | ignored | []',
-	'previous-month-pressed/disabled': 'active-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 | ignored | []',
+		'active-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 from 2026-05-15 | ignored | []',
+	'previous-month-pressed/disabled':
+		'active-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 from 2026-05-15 | ignored | []',
 	'previous-month-pressed/navigation-disabled':
-		'active-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 | ignored | []',
+		'active-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 from 2026-05-15 | ignored | []',
 	'previous-month-pressed/paged':
 		'active 2026-02-15 in 2026-02-01 | accepted | [{"type":"focus-day","date":"2026-02-15","month":"2026-02-01"},{"type":"emit-focused-change","date":"2026-02-15"},{"type":"emit-month-change","month":"2026-02-01"}]',
 	'previous-month-pressed/paged-to-min':
 		'active 2026-04-15 in 2026-04-01 | accepted | [{"type":"focus-day","date":"2026-04-15","month":"2026-04-01"},{"type":"emit-focused-change","date":"2026-04-15"},{"type":"emit-month-change","month":"2026-04-01"}]',
 	'next-month-pressed':
 		'active 2026-06-15 in 2026-06-01 | accepted | [{"type":"focus-day","date":"2026-06-15","month":"2026-06-01"},{"type":"emit-focused-change","date":"2026-06-15"},{"type":"emit-month-change","month":"2026-06-01"}]',
-	'next-month-pressed/navigation-disabled': 'active-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 | ignored | []',
+	'next-month-pressed/navigation-disabled':
+		'active-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 from 2026-05-15 | ignored | []',
 	'next-month-pressed/paged':
 		'active 2026-08-15 in 2026-08-01 | accepted | [{"type":"focus-day","date":"2026-08-15","month":"2026-08-01"},{"type":"emit-focused-change","date":"2026-08-15"},{"type":"emit-month-change","month":"2026-08-01"}]',
 	'next-month-pressed/paged-max-in-the-shown-months':
-		'active-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 | ignored | []',
+		'active-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 from 2026-05-15 | ignored | []',
 	'next-month-pressed/month-held':
-		'active-asking 2026-05-15 in 2026-05-01 asked 2026-06-15 | accepted | [{"type":"focus-day","date":"2026-06-15","month":"2026-06-01"},{"type":"emit-focused-change","date":"2026-06-15"},{"type":"emit-month-change","month":"2026-06-01"}]',
+		'active-asking 2026-05-15 in 2026-05-01 asked 2026-06-15 from 2026-05-15 | accepted | [{"type":"focus-day","date":"2026-06-15","month":"2026-06-01"},{"type":"emit-focused-change","date":"2026-06-15"},{"type":"emit-month-change","month":"2026-06-01"}]',
 	'next-month-pressed/month-elsewhere':
-		'active-asking 2026-08-15 in 2026-08-01 asked 2026-09-15 | accepted | [{"type":"focus-day","date":"2026-09-15","month":"2026-09-01"},{"type":"emit-focused-change","date":"2026-09-15"},{"type":"emit-month-change","month":"2026-09-01"}]',
+		'active-asking 2026-08-15 in 2026-08-01 asked 2026-09-15 from 2026-08-15 | accepted | [{"type":"focus-day","date":"2026-09-15","month":"2026-09-01"},{"type":"emit-focused-change","date":"2026-09-15"},{"type":"emit-month-change","month":"2026-09-01"}]',
 	'next-month-pressed/cut':
 		'active 2026-06-10 in 2026-06-01 | accepted | [{"type":"focus-day","date":"2026-06-10","month":"2026-06-01"},{"type":"emit-focused-change","date":"2026-06-10"},{"type":"emit-month-change","month":"2026-06-01"}]',
 	'next-month-pressed/max-in-the-shown-months':
-		'active-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 | ignored | []',
+		'active-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 from 2026-05-15 | ignored | []',
 	'next-month-pressed/max-after-the-shown-months':
 		'active 2026-06-15 in 2026-06-01 | accepted | [{"type":"focus-day","date":"2026-06-15","month":"2026-06-01"},{"type":"emit-focused-change","date":"2026-06-15"},{"type":"emit-month-change","month":"2026-06-01"}]',
-	'next-month-pressed/blocked': 'active-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 | ignored | []',
+	'next-month-pressed/blocked':
+		'active-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 from 2026-05-15 | ignored | []',
 	'month-picked':
 		'active 2026-08-15 in 2026-08-01 | accepted | [{"type":"focus-day","date":"2026-08-15","month":"2026-08-01"},{"type":"emit-focused-change","date":"2026-08-15"},{"type":"emit-month-change","month":"2026-08-01"}]',
 	'month-picked/second':
@@ -177,63 +183,77 @@ export const BRN_CALENDAR_TABLE_ACTIVE_ASKING: Record<CalendarColumn, string> = 
 		'active 2026-03-15 in 2026-03-01 | accepted | [{"type":"focus-day","date":"2026-03-15","month":"2026-03-01"},{"type":"emit-focused-change","date":"2026-03-15"},{"type":"emit-month-change","month":"2026-03-01"}]',
 	'month-picked/second-before-min':
 		'active 2026-05-15 in 2026-05-01 | accepted | [{"type":"focus-day","date":"2026-05-15","month":"2026-05-01"}]',
-	'month-picked/rejected': 'active-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 | ignored | []',
-	'month-picked/navigation-disabled': 'active-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 | ignored | []',
+	'month-picked/rejected': 'active-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 from 2026-05-15 | ignored | []',
+	'month-picked/navigation-disabled':
+		'active-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 from 2026-05-15 | ignored | []',
 	'year-picked':
 		'active 2027-05-15 in 2027-05-01 | accepted | [{"type":"focus-day","date":"2027-05-15","month":"2027-05-01"},{"type":"emit-focused-change","date":"2027-05-15"},{"type":"emit-month-change","month":"2027-05-01"}]',
 	'year-picked/after-max':
 		'active 2027-02-10 in 2027-02-01 | accepted | [{"type":"focus-day","date":"2027-02-10","month":"2027-02-01"},{"type":"emit-focused-change","date":"2027-02-10"},{"type":"emit-month-change","month":"2027-02-01"}]',
 	'year-picked/before-min':
 		'active 2025-07-20 in 2025-07-01 | accepted | [{"type":"focus-day","date":"2025-07-20","month":"2025-07-01"},{"type":"emit-focused-change","date":"2025-07-20"},{"type":"emit-month-change","month":"2025-07-01"}]',
-	'year-picked/rejected': 'active-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 | ignored | []',
-	'year-picked/navigation-disabled': 'active-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 | ignored | []',
+	'year-picked/rejected': 'active-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 from 2026-05-15 | ignored | []',
+	'year-picked/navigation-disabled':
+		'active-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 from 2026-05-15 | ignored | []',
 	'month-input/to-the-asked-month':
 		'active 2026-06-20 in 2026-06-01 | accepted | [{"type":"focus-day","date":"2026-06-20","month":"2026-06-01"}]',
 	'key-pressed/month-held-leaving':
-		'active-asking 2026-05-15 in 2026-05-01 asked 2026-06-15 | accepted | [{"type":"prevent-default","cause":"key"},{"type":"focus-day","date":"2026-06-15","month":"2026-06-01"},{"type":"emit-focused-change","date":"2026-06-15"},{"type":"emit-month-change","month":"2026-06-01"}]',
+		'active-asking 2026-05-15 in 2026-05-01 asked 2026-06-15 from 2026-05-15 | accepted | [{"type":"prevent-default","cause":"key"},{"type":"focus-day","date":"2026-06-15","month":"2026-06-01"},{"type":"emit-focused-change","date":"2026-06-15"},{"type":"emit-month-change","month":"2026-06-01"}]',
 	'key-pressed/month-held-leaving-back':
-		'active-asking 2026-05-15 in 2026-05-01 asked 2026-04-15 | accepted | [{"type":"prevent-default","cause":"key"},{"type":"focus-day","date":"2026-04-15","month":"2026-04-01"},{"type":"emit-focused-change","date":"2026-04-15"},{"type":"emit-month-change","month":"2026-04-01"}]',
+		'active-asking 2026-05-15 in 2026-05-01 asked 2026-04-15 from 2026-05-15 | accepted | [{"type":"prevent-default","cause":"key"},{"type":"focus-day","date":"2026-04-15","month":"2026-04-01"},{"type":"emit-focused-change","date":"2026-04-15"},{"type":"emit-month-change","month":"2026-04-01"}]',
+	'key-pressed/month-held-leaving-from-the-day-focus-leaves':
+		'active-asking 2026-05-15 in 2026-05-01 asked 2026-06-13 from 2026-05-13 | accepted | [{"type":"prevent-default","cause":"key"},{"type":"focus-day","date":"2026-06-13","month":"2026-06-01"},{"type":"emit-focused-change","date":"2026-06-13"},{"type":"emit-month-change","month":"2026-06-01"}]',
 	'key-pressed/month-held-staying':
 		'moving 2026-05-16 in 2026-05-01 from 2026-05-15 | accepted | [{"type":"prevent-default","cause":"key"},{"type":"focus-day","date":"2026-05-16","month":"2026-05-01"},{"type":"emit-focused-change","date":"2026-05-16"}]',
 	'days-blurred/month-held': 'resting 2026-05-15 in 2026-05-01 | accepted | []',
 	'day-pressed/month-held-inside':
 		'active 2026-05-20 in 2026-05-01 | accepted | [{"type":"propose-change","selection":{"mode":"single","value":"2026-05-20","required":false},"reason":"day-press","cause":"click"},{"type":"focus-day","date":"2026-05-20","month":"2026-05-01"},{"type":"emit-focused-change","date":"2026-05-20"}]',
 	'previous-month-pressed/month-held':
-		'active-asking 2026-05-15 in 2026-05-01 asked 2026-04-15 | accepted | [{"type":"focus-day","date":"2026-04-15","month":"2026-04-01"},{"type":"emit-focused-change","date":"2026-04-15"},{"type":"emit-month-change","month":"2026-04-01"}]',
-	'month-cell-pressed/month-held': 'active-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 | ignored | []',
+		'active-asking 2026-05-15 in 2026-05-01 asked 2026-04-15 from 2026-05-15 | accepted | [{"type":"focus-day","date":"2026-04-15","month":"2026-04-01"},{"type":"emit-focused-change","date":"2026-04-15"},{"type":"emit-month-change","month":"2026-04-01"}]',
+	'month-cell-pressed/month-held':
+		'active-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 from 2026-05-15 | ignored | []',
 	'view-opened': 'months 2026-05-15 in 2026-05-01 at 2026-05-01 | accepted | []',
 	'view-opened/years': 'years 2026-05-15 in 2026-05-01 at 2026-05-01 | accepted | []',
 	'view-opened/cursor-out-of-range': 'months 2026-07-10 in 2026-07-01 at 2026-07-01 | accepted | []',
-	'view-opened/disabled': 'active-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 | ignored | []',
-	'view-opened/navigation-disabled': 'active-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 | ignored | []',
-	'view-opened/years-navigation-disabled': 'active-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 | ignored | []',
-	'view-closed': 'active-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 | ignored | []',
-	'month-cell-pressed': 'active-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 | ignored | []',
-	'month-cell-pressed/cut': 'active-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 | ignored | []',
-	'month-cell-pressed/rejected': 'active-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 | ignored | []',
-	'month-cell-pressed/second': 'active-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 | ignored | []',
-	'month-cell-pressed/navigation-disabled': 'active-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 | ignored | []',
-	'year-cell-pressed': 'active-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 | ignored | []',
-	'year-cell-pressed/cut': 'active-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 | ignored | []',
-	'year-cell-pressed/rejected': 'active-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 | ignored | []',
-	'cell-focused': 'active-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 | ignored | []',
-	'cell-focused/another-cell': 'active-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 | ignored | []',
-	'cell-focused/next-month': 'active-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 | ignored | []',
-	'cell-focused/next-year': 'active-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 | ignored | []',
-	'cell-key-pressed': 'active-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 | ignored | []',
-	'cell-key-pressed/from-another-cell': 'active-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 | ignored | []',
-	'cell-key-pressed/from-the-next-month': 'active-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 | ignored | []',
-	'cell-key-pressed/from-the-next-year': 'active-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 | ignored | []',
-	'cell-key-pressed/rtl': 'active-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 | ignored | []',
-	'cell-key-pressed/left': 'active-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 | ignored | []',
-	'cell-key-pressed/up': 'active-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 | ignored | []',
-	'cell-key-pressed/down': 'active-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 | ignored | []',
-	'cell-key-pressed/home': 'active-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 | ignored | []',
-	'cell-key-pressed/end': 'active-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 | ignored | []',
-	'cell-key-pressed/page-up': 'active-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 | ignored | []',
-	'cell-key-pressed/page-down': 'active-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 | ignored | []',
-	'cell-key-pressed/blocked': 'active-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 | ignored | []',
-	'cell-key-pressed/alt': 'active-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 | ignored | []',
-	'cell-key-pressed/other': 'active-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 | ignored | []',
-	'cell-key-pressed/disabled': 'active-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 | ignored | []',
+	'view-opened/disabled': 'active-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 from 2026-05-15 | ignored | []',
+	'view-opened/navigation-disabled':
+		'active-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 from 2026-05-15 | ignored | []',
+	'view-opened/years-navigation-disabled':
+		'active-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 from 2026-05-15 | ignored | []',
+	'view-closed': 'active-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 from 2026-05-15 | ignored | []',
+	'month-cell-pressed': 'active-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 from 2026-05-15 | ignored | []',
+	'month-cell-pressed/cut': 'active-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 from 2026-05-15 | ignored | []',
+	'month-cell-pressed/rejected':
+		'active-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 from 2026-05-15 | ignored | []',
+	'month-cell-pressed/second': 'active-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 from 2026-05-15 | ignored | []',
+	'month-cell-pressed/navigation-disabled':
+		'active-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 from 2026-05-15 | ignored | []',
+	'year-cell-pressed': 'active-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 from 2026-05-15 | ignored | []',
+	'year-cell-pressed/cut': 'active-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 from 2026-05-15 | ignored | []',
+	'year-cell-pressed/rejected':
+		'active-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 from 2026-05-15 | ignored | []',
+	'cell-focused': 'active-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 from 2026-05-15 | ignored | []',
+	'cell-focused/another-cell': 'active-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 from 2026-05-15 | ignored | []',
+	'cell-focused/next-month': 'active-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 from 2026-05-15 | ignored | []',
+	'cell-focused/next-year': 'active-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 from 2026-05-15 | ignored | []',
+	'cell-key-pressed': 'active-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 from 2026-05-15 | ignored | []',
+	'cell-key-pressed/from-another-cell':
+		'active-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 from 2026-05-15 | ignored | []',
+	'cell-key-pressed/from-the-next-month':
+		'active-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 from 2026-05-15 | ignored | []',
+	'cell-key-pressed/from-the-next-year':
+		'active-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 from 2026-05-15 | ignored | []',
+	'cell-key-pressed/rtl': 'active-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 from 2026-05-15 | ignored | []',
+	'cell-key-pressed/left': 'active-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 from 2026-05-15 | ignored | []',
+	'cell-key-pressed/up': 'active-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 from 2026-05-15 | ignored | []',
+	'cell-key-pressed/down': 'active-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 from 2026-05-15 | ignored | []',
+	'cell-key-pressed/home': 'active-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 from 2026-05-15 | ignored | []',
+	'cell-key-pressed/end': 'active-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 from 2026-05-15 | ignored | []',
+	'cell-key-pressed/page-up': 'active-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 from 2026-05-15 | ignored | []',
+	'cell-key-pressed/page-down':
+		'active-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 from 2026-05-15 | ignored | []',
+	'cell-key-pressed/blocked': 'active-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 from 2026-05-15 | ignored | []',
+	'cell-key-pressed/alt': 'active-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 from 2026-05-15 | ignored | []',
+	'cell-key-pressed/other': 'active-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 from 2026-05-15 | ignored | []',
+	'cell-key-pressed/disabled': 'active-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 from 2026-05-15 | ignored | []',
 };
