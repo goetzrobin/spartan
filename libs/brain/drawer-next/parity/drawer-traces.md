@@ -334,10 +334,10 @@ The viewport takes the pointer and touch input of a swipe to dismiss: where a sw
 
 ### added in v1.10.0
 
-1. `drw-293` **does not start a $pointerType swipe when dragging from a portaled descendant onto the drawer** (browser; missing feature)
-   Two variants: mouse and pen. Added upstream in v1.10.0 (c696101, #6450).
+1. `drw-293` **does not start a $pointerType swipe when dragging from a portaled descendant onto the drawer** (browser)
+   Two variants: mouse and pen. Added upstream in v1.10.0 (c696101, #6450). As in `drw-124`, ours portals a popover-next popup out of the drawer content: a DOM portal keeps its pointerdown away from the viewport, where Base UI's React portal bubbles it there. With the popup moved inside the drawer popup the swipe starts and the test fails.
 2. `drw-294` **does not ignore a touch swipe on the drawer after a pen pointerdown in a portaled descendant** (browser; missing feature)
-   Added upstream in v1.10.0 (c696101, #6450).
+   Added upstream in v1.10.0 (c696101, #6450). The test expects `data-swiping` on the backdrop right after the touchstart, before any move; ours sets it once the drag is attributed, the same gap as `drw-110` and `drw-112`.
 3. `drw-295` **dismisses from a top-edge scroll container on a fast flick after a held press** (browser)
    Added upstream in v1.10.0 (6dbf158, #6548).
 
