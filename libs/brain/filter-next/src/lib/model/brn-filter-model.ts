@@ -24,6 +24,7 @@ export interface BrnFilterCollator {
 
 export type BrnFilterTest = (text: string, query: string, keywords: readonly string[]) => boolean;
 export type BrnFilterNormalizeQuery = (value: string) => string;
+export type BrnFilterHighlightFollows = 'position' | 'key';
 export type BrnFilterScore = (text: string, query: string, keywords: readonly string[]) => number;
 
 export type BrnFilterMatching =
@@ -72,6 +73,7 @@ export interface BrnFilterContext {
 	readonly direction: BrnTextDirection;
 	readonly limit: number | null;
 	readonly normalizeQuery: BrnFilterNormalizeQuery;
+	readonly highlightFollows: BrnFilterHighlightFollows;
 }
 
 export interface BrnFilterList<Key> {

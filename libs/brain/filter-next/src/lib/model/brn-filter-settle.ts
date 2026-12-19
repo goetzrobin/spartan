@@ -181,6 +181,15 @@ function withHighlight<Key>(state: BrnFilterLive<Key>, highlight: BrnFilterHighl
 	}
 }
 
+function brnFilterFollowed<Key>(
+	rendered: readonly BrnFilterEntry<Key>[],
+	highlight: BrnFilterHighlight<Key>,
+): BrnFilterHighlight<Key> | null {
+	if (highlight.kind === 'none') return null;
+	const index = rendered.findIndex((entry) => entry.key === highlight.key);
+	return index === -1 ? null : { ...highlight, index };
+}
+
 export function brnFilterSettled<Key>(
 	before: BrnFilterLive<Key>,
 	changed: BrnFilterLive<Key>,
@@ -198,7 +207,8 @@ export function brnFilterSettled<Key>(
 	const filtered = afterCause(cause, changed.result, result, query, highlightOf(changed), first, auto);
 	const unmoved = sameOrder(renderedBefore, rendered) || brnFilterHighlightHolds(rendered, filtered);
 	const fallback = auto ? first : BRN_FILTER_NO_HIGHLIGHT;
-	const kept = unmoved ? filtered : fallback;
+	const followed = context.highlightFollows === 'key' ? brnFilterFollowed(rendered, filtered) : null;
+	const kept = unmoved ? filtered : (followed ?? fallback);
 	const held = brnFilterHighlightHolds(rendered, kept) ? kept : BRN_FILTER_NO_HIGHLIGHT;
 	const highlight =
 		listed.kind === 'open' ? brnFilterAnchored(rendered, listed.anchor, held, context.skipDisabled) : held;

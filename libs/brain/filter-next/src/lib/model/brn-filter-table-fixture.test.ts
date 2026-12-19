@@ -33,6 +33,7 @@ export const CONTEXT: BrnFilterContext = {
 	direction: 'ltr',
 	limit: null,
 	normalizeQuery: brnFilterTrimQuery,
+	highlightFollows: 'position',
 };
 
 export function entry(key: Key, text: string | null, rest: Partial<BrnFilterEntry<Key>> = {}): BrnFilterEntry<Key> {

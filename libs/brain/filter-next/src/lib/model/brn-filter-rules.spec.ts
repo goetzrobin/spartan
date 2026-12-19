@@ -500,3 +500,26 @@ describe('a retained group', () => {
 		expect(brnFilterGroupHidden(after(filtered, [group('fruit', false)]), 'fruit')).toBe(true);
 	});
 });
+
+describe('a highlight that follows its key', () => {
+	const following: BrnFilterContext = { ...CONTEXT, autoHighlight: 'always', highlightFollows: 'key' };
+	const open = after(
+		start('', opened(), ...registered(FRUIT)),
+		[{ type: 'highlight-requested', key: 'b', reason: 'pointer' }],
+		following,
+	);
+
+	it('stays on its item when items are inserted or reordered before it', () => {
+		const inserted = after(
+			open,
+			[...registered([entry('d', 'Date')]), { type: 'items-ordered', keys: ['a', 'd', 'b', 'c'] }],
+			following,
+		);
+		expect(brnFilterHighlighted(inserted)).toBe('b');
+		expect(brnFilterHighlighted(after(open, [{ type: 'items-ordered', keys: ['b', 'a', 'c'] }], following))).toBe('b');
+	});
+
+	it('moves to the first item only once its own item is gone', () => {
+		expect(brnFilterHighlighted(after(open, [{ type: 'item-removed', key: 'b' }], following))).toBe('a');
+	});
+});

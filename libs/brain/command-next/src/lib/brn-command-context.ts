@@ -29,6 +29,7 @@ export function brnCommandListContext(loop: boolean, normalizeQuery: BrnFilterNo
 		direction: 'ltr',
 		limit: null,
 		normalizeQuery,
+		highlightFollows: 'key',
 	};
 }
 
