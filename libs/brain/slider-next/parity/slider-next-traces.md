@@ -550,16 +550,16 @@ A family (`it.each`, `describe.each`) is one line. The Base UI keyboard tests ru
    thumb.
 5. `sld-194` **hides the thumb when min and max become equal** (browser; covered)
    thumb.
-6. `sld-195` **positions thumbs for each orientation and direction** (browser; gap)
-   gap. Upstream title: "moves the indicator end to a thumb that becomes the last thumb ($name)" (thumb/SliderThumb.test.tsx:951). Not ported yet: the edge-aligned indicator reads the last thumb's measured size from the model, so the behaviour is there; the test is left for the next step.
-7. `sld-196` **moves the indicator start to a thumb that becomes the first thumb** (browser; gap)
-   gap. Upstream thumb/SliderThumb.test.tsx:1007. Not ported yet, see sld-195.
-8. `sld-197` **disconnects its ResizeObserver when the slider unmounts during the mount measurement** (browser; gap)
-   gap. Upstream thumb/SliderThumb.test.tsx:1060 unmounts from inside the first measurement through a render function. Angular has no render function on the indicator; each ResizeObserver is disconnected in `DestroyRef.onDestroy`. Proposal: a test that destroys the fixture inside the first ResizeObserver callback.
-9. `sld-198` **after the control resizes** (browser; gap)
-   gap. Upstream thumb/SliderThumb.test.tsx:1184 reads the layout from a later ResizeObserver before paint. slider-next updates the position through change detection after its own ResizeObserver callback; not ported yet.
-10. `sld-199` **after the slider is shown again** (browser; gap)
-    gap, see sld-198 (thumb/SliderThumb.test.tsx:1194).
+6. `sld-195` **positions thumbs for each orientation and direction** (browser; covered)
+   edge. Upstream title: "moves the indicator end to a thumb that becomes the last thumb ($name)" (thumb/SliderThumb.test.tsx:951); both cases, with and without a resize.
+7. `sld-196` **moves the indicator start to a thumb that becomes the first thumb** (browser; covered)
+   edge. Thumbs tracked by value, so the first thumb is destroyed, as upstream keys them.
+8. `sld-197` **disconnects its ResizeObserver when the slider unmounts during the mount measurement** (browser; covered)
+   edge. Angular has no render function on the indicator: the test destroys the fixture inside the first ResizeObserver callback that shows the indicator, and checks every observer of the control is disconnected.
+9. `sld-198` **after the control resizes** (browser; covered)
+   edge. A later ResizeObserver reads the layout before paint; the slider's own ResizeObserver callback now renders the measured layout synchronously.
+10. `sld-199` **after the slider is shown again** (browser; covered)
+    edge, see sld-198 (thumb/SliderThumb.test.tsx:1194).
 
 ### positioning styles
 

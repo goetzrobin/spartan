@@ -1,4 +1,4 @@
-import { untracked } from '@angular/core';
+import { ChangeDetectorRef, inject, untracked } from '@angular/core';
 import { brnProgram, type BrnProgram, type BrnTextDirection } from '@spartan-ng/brain/core';
 import type { BrnSliderSettings } from './brn-slider-config';
 import { brnRunSliderCommand, type BrnSliderRunnerContext } from './brn-slider-runner';
@@ -69,5 +69,12 @@ export function brnSliderContextOf(
 		orientation: settings.orientation(),
 		direction,
 		disabled,
+	};
+}
+
+export function brnSliderRenderer(): () => void {
+	const changes = inject(ChangeDetectorRef);
+	return () => {
+		changes.detectChanges();
 	};
 }
