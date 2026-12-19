@@ -61,7 +61,9 @@ export function brnCalendarPlace<D>(state: BrnCalendarState<D>, context: BrnCale
 		}
 		case 'resting':
 		case 'active':
-		case 'moving': {
+		case 'moving':
+		case 'months':
+		case 'years': {
 			const focused = brnCalendarSettle(context, state.focused);
 			return { focused, month: brnCalendarWindow(context, state.month, focused) };
 		}
@@ -102,7 +104,9 @@ export function brnCalendarDayDisabled<D>(context: BrnCalendarContext<D>, date: 
 function focusInDays<D>(state: BrnCalendarState<D>): boolean {
 	switch (state.kind) {
 		case 'pristine':
-		case 'resting': {
+		case 'resting':
+		case 'months':
+		case 'years': {
 			return false;
 		}
 		case 'active':
@@ -163,7 +167,7 @@ export interface BrnCalendarYearSpan {
 	readonly after: number;
 }
 
-function monthOutOfRange<D>(context: BrnCalendarContext<D>, month: D): boolean {
+export function brnCalendarMonthOutOfRange<D>(context: BrnCalendarContext<D>, month: D): boolean {
 	const { dates } = context;
 	return (
 		context.disabled ||
@@ -190,7 +194,7 @@ export function brnCalendarMonthOptions<D>(
 	const current = dates.getMonth(first);
 	return Array.from({ length: BRN_CALENDAR_MONTHS_PER_YEAR }, (_, value) => {
 		const month = brnCalendarMonthStart(dates, dates.set(first, { month: value }));
-		return { value, month, selected: value === current, disabled: monthOutOfRange(context, month) };
+		return { value, month, selected: value === current, disabled: brnCalendarMonthOutOfRange(context, month) };
 	});
 }
 
@@ -208,6 +212,6 @@ export function brnCalendarYearOptions<D>(
 	return Array.from({ length: to - from + 1 }, (_, index) => {
 		const value = from + index;
 		const month = brnCalendarMonthStart(dates, dates.set(first, { year: value }));
-		return { value, month, selected: value === current, disabled: monthOutOfRange(context, month) };
+		return { value, month, selected: value === current, disabled: brnCalendarMonthOutOfRange(context, month) };
 	});
 }

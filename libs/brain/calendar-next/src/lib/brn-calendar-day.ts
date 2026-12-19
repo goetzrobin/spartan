@@ -2,7 +2,7 @@ import { computed, Directive, inject, input } from '@angular/core';
 import type { BrnModifierKey } from '@spartan-ng/brain/core';
 import { BRN_CALENDAR, BRN_CALENDAR_GRID, type BrnCalendarGridRef, type BrnCalendarRef } from './brn-calendar-token';
 
-function modifiersOf(event: KeyboardEvent): readonly BrnModifierKey[] {
+export function brnCalendarModifiersOf(event: KeyboardEvent): readonly BrnModifierKey[] {
 	const held: BrnModifierKey[] = [];
 	if (event.shiftKey) held.push('Shift');
 	if (event.ctrlKey) held.push('Control');
@@ -54,7 +54,7 @@ export class BrnCalendarDay<D> {
 		this._calendar.send({
 			type: 'key-pressed',
 			key: event.key,
-			modifiers: modifiersOf(event),
+			modifiers: brnCalendarModifiersOf(event),
 			direction: this._calendar.direction(),
 			date: this.date(),
 			cause: event,

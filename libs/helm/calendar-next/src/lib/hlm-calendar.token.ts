@@ -1,13 +1,17 @@
 import { computed, type Provider, type Signal } from '@angular/core';
-import { type BrnCalendarConfig, provideBrnCalendarConfigLayer } from '@spartan-ng/brain/calendar-next';
+import {
+	type BrnCalendarConfig,
+	type BrnCalendarView,
+	provideBrnCalendarConfigLayer,
+} from '@spartan-ng/brain/calendar-next';
 import { brnConfig } from '@spartan-ng/brain/core';
 
-export type HlmCalendarCaptionLayout = 'label' | 'dropdown' | 'dropdown-months' | 'dropdown-years';
+export type HlmCalendarCaptionLayout = 'label' | 'dropdown' | 'dropdown-months' | 'dropdown-years' | 'views';
 
 export type HlmCalendarWeekdayFormat = 'two-letters' | 'narrow' | 'short';
 
 export interface HlmCalendarText {
-	/** A label, or native selects for the month, the year or both. */
+	/** A label, native selects for the month, the year or both, or a button that opens the year and month views. */
 	readonly captionLayout: HlmCalendarCaptionLayout;
 	/** The locale of the month, weekday and day names. */
 	readonly locale: string;
@@ -15,9 +19,27 @@ export interface HlmCalendarText {
 	readonly weekdayFormat: HlmCalendarWeekdayFormat;
 	readonly previousMonthLabel: string;
 	readonly nextMonthLabel: string;
+	/** The previous and next button in the month view, where they step a year. */
+	readonly previousYearLabel: string;
+	readonly nextYearLabel: string;
+	/** The previous and next button in the year view, where they step a page of years. */
+	readonly previousYearsLabel: string;
+	readonly nextYearsLabel: string;
 	readonly monthSelectLabel: string;
 	readonly yearSelectLabel: string;
 }
+
+export type HlmCalendarLabels = Pick<
+	HlmCalendarText,
+	| 'previousMonthLabel'
+	| 'nextMonthLabel'
+	| 'previousYearLabel'
+	| 'nextYearLabel'
+	| 'previousYearsLabel'
+	| 'nextYearsLabel'
+	| 'monthSelectLabel'
+	| 'yearSelectLabel'
+>;
 
 export type HlmCalendarConfig = Partial<BrnCalendarConfig> & Partial<HlmCalendarText>;
 
@@ -29,6 +51,10 @@ const HLM_CALENDAR_TEXT_DEFAULTS: HlmCalendarText = {
 	weekdayFormat: 'two-letters',
 	previousMonthLabel: 'Go to the previous month',
 	nextMonthLabel: 'Go to the next month',
+	previousYearLabel: 'Go to the previous year',
+	nextYearLabel: 'Go to the next year',
+	previousYearsLabel: 'Go to the previous years',
+	nextYearsLabel: 'Go to the next years',
 	monthSelectLabel: 'Choose the month',
 	yearSelectLabel: 'Choose the year',
 };
@@ -43,9 +69,12 @@ export function provideHlmCalendarConfigLayer(): Provider {
 	return provideBrnCalendarConfigLayer(calendarConfig.injectLayer);
 }
 
-export type HlmCalendarTextInputs = {
-	readonly [Key in keyof HlmCalendarText]?: () => HlmCalendarText[Key] | undefined;
-};
+export interface HlmCalendarTextInputs {
+	readonly captionLayout: () => HlmCalendarCaptionLayout | undefined;
+	readonly locale: () => string | undefined;
+	readonly weekdayFormat: () => HlmCalendarWeekdayFormat | undefined;
+	readonly labels: () => Partial<HlmCalendarLabels> | undefined;
+}
 
 export type HlmCalendarTextSettings = {
 	readonly [Key in keyof HlmCalendarText]: Signal<HlmCalendarText[Key]>;
@@ -59,16 +88,42 @@ export function injectHlmCalendarSettings(inputs: HlmCalendarTextInputs): HlmCal
 		weekdayFormat: config.weekdayFormat ?? HLM_CALENDAR_TEXT_DEFAULTS.weekdayFormat,
 		previousMonthLabel: config.previousMonthLabel ?? HLM_CALENDAR_TEXT_DEFAULTS.previousMonthLabel,
 		nextMonthLabel: config.nextMonthLabel ?? HLM_CALENDAR_TEXT_DEFAULTS.nextMonthLabel,
+		previousYearLabel: config.previousYearLabel ?? HLM_CALENDAR_TEXT_DEFAULTS.previousYearLabel,
+		nextYearLabel: config.nextYearLabel ?? HLM_CALENDAR_TEXT_DEFAULTS.nextYearLabel,
+		previousYearsLabel: config.previousYearsLabel ?? HLM_CALENDAR_TEXT_DEFAULTS.previousYearsLabel,
+		nextYearsLabel: config.nextYearsLabel ?? HLM_CALENDAR_TEXT_DEFAULTS.nextYearsLabel,
 		monthSelectLabel: config.monthSelectLabel ?? HLM_CALENDAR_TEXT_DEFAULTS.monthSelectLabel,
 		yearSelectLabel: config.yearSelectLabel ?? HLM_CALENDAR_TEXT_DEFAULTS.yearSelectLabel,
 	};
 	return {
-		captionLayout: computed(() => inputs.captionLayout?.() ?? text.captionLayout),
-		locale: computed(() => inputs.locale?.() ?? text.locale),
-		weekdayFormat: computed(() => inputs.weekdayFormat?.() ?? text.weekdayFormat),
-		previousMonthLabel: computed(() => inputs.previousMonthLabel?.() ?? text.previousMonthLabel),
-		nextMonthLabel: computed(() => inputs.nextMonthLabel?.() ?? text.nextMonthLabel),
-		monthSelectLabel: computed(() => inputs.monthSelectLabel?.() ?? text.monthSelectLabel),
-		yearSelectLabel: computed(() => inputs.yearSelectLabel?.() ?? text.yearSelectLabel),
+		captionLayout: computed(() => inputs.captionLayout() ?? text.captionLayout),
+		locale: computed(() => inputs.locale() ?? text.locale),
+		weekdayFormat: computed(() => inputs.weekdayFormat() ?? text.weekdayFormat),
+		previousMonthLabel: computed(() => inputs.labels()?.previousMonthLabel ?? text.previousMonthLabel),
+		nextMonthLabel: computed(() => inputs.labels()?.nextMonthLabel ?? text.nextMonthLabel),
+		previousYearLabel: computed(() => inputs.labels()?.previousYearLabel ?? text.previousYearLabel),
+		nextYearLabel: computed(() => inputs.labels()?.nextYearLabel ?? text.nextYearLabel),
+		previousYearsLabel: computed(() => inputs.labels()?.previousYearsLabel ?? text.previousYearsLabel),
+		nextYearsLabel: computed(() => inputs.labels()?.nextYearsLabel ?? text.nextYearsLabel),
+		monthSelectLabel: computed(() => inputs.labels()?.monthSelectLabel ?? text.monthSelectLabel),
+		yearSelectLabel: computed(() => inputs.labels()?.yearSelectLabel ?? text.yearSelectLabel),
 	};
+}
+
+export function hlmCalendarNavigationLabel(
+	settings: HlmCalendarTextSettings,
+	view: BrnCalendarView,
+	side: 'previous' | 'next',
+): string {
+	switch (view) {
+		case 'days': {
+			return side === 'previous' ? settings.previousMonthLabel() : settings.nextMonthLabel();
+		}
+		case 'months': {
+			return side === 'previous' ? settings.previousYearLabel() : settings.nextYearLabel();
+		}
+		case 'years': {
+			return side === 'previous' ? settings.previousYearsLabel() : settings.nextYearsLabel();
+		}
+	}
 }

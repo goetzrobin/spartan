@@ -1,6 +1,12 @@
 import { InjectionToken, type Signal } from '@angular/core';
 import type { BrnDecision, BrnProgramOutcome, BrnTextDirection } from '@spartan-ng/brain/core';
-import type { BrnCalendarContext, BrnCalendarEvent, BrnCalendarState } from './model/brn-calendar-model';
+import type {
+	BrnCalendarContext,
+	BrnCalendarEvent,
+	BrnCalendarState,
+	BrnCalendarView,
+} from './model/brn-calendar-model';
+import type { BrnCalendarViewCell, BrnCalendarYearPage } from './model/brn-calendar-view-cells';
 import type { BrnCalendarDayMarks, BrnCalendarPlace } from './model/brn-calendar-views';
 
 export interface BrnCalendarRef<D> {
@@ -16,6 +22,9 @@ export interface BrnCalendarRef<D> {
 	readonly submission: Signal<readonly string[]>;
 	readonly previousDisabled: Signal<boolean>;
 	readonly nextDisabled: Signal<boolean>;
+	readonly view: Signal<BrnCalendarView>;
+	readonly viewCells: Signal<readonly BrnCalendarViewCell<D>[]>;
+	readonly viewYears: Signal<BrnCalendarYearPage>;
 	send(event: BrnCalendarEvent<D, Event>): BrnProgramOutcome<BrnDecision>;
 	key(date: D): string;
 	monthKey(month: D): string;
@@ -35,3 +44,5 @@ export const BRN_CALENDAR_GRID = new InjectionToken<BrnCalendarGridRef<unknown>>
 export const BRN_CALENDAR_DAY_MARK = 'data-brn-calendar-day';
 export const BRN_CALENDAR_MONTH_MARK = 'data-brn-calendar-month';
 export const BRN_CALENDAR_ROOT_MARK = 'data-brn-calendar-root';
+export const BRN_CALENDAR_CELL_MARK = 'data-brn-calendar-cell';
+export const BRN_CALENDAR_VIEW_MARK = 'data-brn-calendar-view';

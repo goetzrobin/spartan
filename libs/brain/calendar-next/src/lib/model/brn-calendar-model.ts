@@ -6,7 +6,20 @@ export type BrnCalendarState<D> =
 	| { readonly kind: 'pristine' }
 	| { readonly kind: 'resting'; readonly focused: D; readonly month: D }
 	| { readonly kind: 'active'; readonly focused: D; readonly month: D }
-	| { readonly kind: 'moving'; readonly focused: D; readonly month: D; readonly from: D };
+	| { readonly kind: 'moving'; readonly focused: D; readonly month: D; readonly from: D }
+	| { readonly kind: 'months'; readonly focused: D; readonly month: D; readonly cursor: D }
+	| { readonly kind: 'years'; readonly focused: D; readonly month: D; readonly cursor: D };
+
+export type BrnCalendarDaysState<D> = Extract<
+	BrnCalendarState<D>,
+	{ kind: 'pristine' | 'resting' | 'active' | 'moving' }
+>;
+
+export type BrnCalendarPickingState<D> = Extract<BrnCalendarState<D>, { kind: 'months' | 'years' }>;
+
+export type BrnCalendarView = 'days' | 'months' | 'years';
+
+export type BrnCalendarPickingView = Exclude<BrnCalendarView, 'days'>;
 
 export type BrnCalendarChangeReason = 'day-press' | 'keyboard';
 
@@ -25,7 +38,18 @@ export type BrnCalendarEvent<D, Cause> =
 	| { readonly type: 'previous-month-pressed' }
 	| { readonly type: 'next-month-pressed' }
 	| { readonly type: 'month-picked'; readonly month: number; readonly position: number }
-	| { readonly type: 'year-picked'; readonly year: number; readonly position: number };
+	| { readonly type: 'year-picked'; readonly year: number; readonly position: number }
+	| { readonly type: 'view-opened'; readonly view: BrnCalendarPickingView }
+	| { readonly type: 'view-closed' }
+	| { readonly type: 'month-cell-pressed'; readonly month: D }
+	| { readonly type: 'year-cell-pressed'; readonly year: D }
+	| {
+			readonly type: 'cell-key-pressed';
+			readonly key: string;
+			readonly modifiers: readonly BrnModifierKey[];
+			readonly direction: BrnTextDirection;
+			readonly cause: Cause;
+	  };
 
 export type BrnCalendarOutsideEvent<D, Cause> = Extract<
 	BrnCalendarEvent<D, Cause>,
@@ -34,6 +58,7 @@ export type BrnCalendarOutsideEvent<D, Cause> = Extract<
 
 export type BrnCalendarCommand<D, Cause> =
 	| { readonly type: 'focus-day'; readonly date: D; readonly month: D }
+	| { readonly type: 'focus-cell'; readonly view: BrnCalendarPickingView; readonly date: D }
 	| {
 			readonly type: 'propose-change';
 			readonly selection: BrnCalendarSelection<D>;

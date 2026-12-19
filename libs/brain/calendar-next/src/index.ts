@@ -8,12 +8,17 @@ export * from './lib/brn-calendar-month-buttons';
 export * from './lib/brn-calendar-root';
 export * from './lib/brn-calendar-selects';
 export * from './lib/brn-calendar-token';
+export * from './lib/brn-calendar-view';
 export * from './lib/brn-calendar-weekday';
 export * from './lib/model/brn-calendar-availability';
 export * from './lib/model/brn-calendar-dates';
+export * from './lib/model/brn-calendar-keys';
 export * from './lib/model/brn-calendar-model';
 export * from './lib/model/brn-calendar-selection';
 export * from './lib/model/brn-calendar-steps';
+export * from './lib/model/brn-calendar-view-cells';
+export * from './lib/model/brn-calendar-view-keys';
+export * from './lib/model/brn-calendar-view-steps';
 export * from './lib/model/brn-calendar-views';
 
 import { BrnCalendarCell } from './lib/brn-calendar-cell';
@@ -24,6 +29,7 @@ import { BrnCalendarLabel } from './lib/brn-calendar-label';
 import { BrnCalendarNextMonth, BrnCalendarPreviousMonth } from './lib/brn-calendar-month-buttons';
 import { BrnCalendarRoot } from './lib/brn-calendar-root';
 import { BrnCalendarMonthSelect, BrnCalendarYearSelect } from './lib/brn-calendar-selects';
+import { BrnCalendarMonthCell, BrnCalendarViewTrigger, BrnCalendarYearCell } from './lib/brn-calendar-view';
 import { BrnCalendarWeekday } from './lib/brn-calendar-weekday';
 
 export const BrnCalendarImports = [
@@ -33,6 +39,9 @@ export const BrnCalendarImports = [
 	BrnCalendarNextMonth,
 	BrnCalendarMonthSelect,
 	BrnCalendarYearSelect,
+	BrnCalendarViewTrigger,
+	BrnCalendarMonthCell,
+	BrnCalendarYearCell,
 	BrnCalendarGrid,
 	BrnCalendarWeekday,
 	BrnCalendarCell,

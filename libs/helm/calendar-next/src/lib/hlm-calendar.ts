@@ -6,11 +6,14 @@ import { brnOptional, type BrnUnset } from '@spartan-ng/brain/core';
 import { injectDateAdapter } from '@spartan-ng/brain/date-time';
 import { buttonVariants } from '@spartan-ng/helm/button-next';
 import { classes, hlm } from '@spartan-ng/helm/utils';
+import { HLM_CALENDAR_CELL_CLASS, HLM_CALENDAR_DAY_CLASS, HLM_CALENDAR_VIEW_CELL_CLASS } from './hlm-calendar.classes';
 import {
-	type HlmCalendarCaptionLayout,
-	type HlmCalendarWeekdayFormat,
+	hlmCalendarNavigationLabel,
 	injectHlmCalendarSettings,
 	provideHlmCalendarConfigLayer,
+	type HlmCalendarCaptionLayout,
+	type HlmCalendarLabels,
+	type HlmCalendarWeekdayFormat,
 } from './hlm-calendar.token';
 
 const UTC = 'UTC';
@@ -49,20 +52,42 @@ const UTC = 'UTC';
 		<brn-calendar-inputs />
 		<div class="relative flex flex-col gap-4 md:flex-row">
 			<nav class="absolute inset-x-0 top-0 flex w-full items-center justify-between gap-1">
-				<button brnCalendarPreviousMonth [class]="_navClass" [attr.aria-label]="settings.previousMonthLabel()">
+				<button brnCalendarPreviousMonth [class]="_navClass" [attr.aria-label]="_previousLabel()">
 					<ng-icon name="lucideChevronLeft" class="spartan-rtl-flip" />
 				</button>
-				<button brnCalendarNextMonth [class]="_navClass" [attr.aria-label]="settings.nextMonthLabel()">
+				<button brnCalendarNextMonth [class]="_navClass" [attr.aria-label]="_nextLabel()">
 					<ng-icon name="lucideChevronRight" class="spartan-rtl-flip" />
 				</button>
 			</nav>
-			@for (month of _root.months(); track _root.monthKey(month)) {
+			@if (_root.view() !== 'days') {
+				<div class="flex w-full flex-col gap-4">
+					<div class="flex h-(--cell-size) w-full items-center justify-center px-(--cell-size)">
+						<button brnCalendarViewTrigger="years" [class]="_viewTriggerClass" aria-live="polite">
+							{{ _viewHeading() }}
+						</button>
+					</div>
+					<div class="grid grid-cols-4 gap-2">
+						@for (cell of _root.viewCells(); track cell.value) {
+							@if (_root.view() === 'months') {
+								<button [brnCalendarMonthCell]="cell" [class]="_viewCellClass">{{ _monthName(cell.value) }}</button>
+							} @else {
+								<button [brnCalendarYearCell]="cell" [class]="_viewCellClass">{{ cell.value }}</button>
+							}
+						}
+					</div>
+				</div>
+			}
+			@for (month of _shownMonths(); track _root.monthKey(month)) {
 				<div class="flex w-full flex-col gap-4">
 					<div class="flex h-(--cell-size) w-full items-center justify-center px-(--cell-size)">
 						@if (settings.captionLayout() === 'label') {
 							<span brnCalendarLabel [class]="_captionClass()" [month]="month">
 								{{ _caption(month) }}
 							</span>
+						} @else if (settings.captionLayout() === 'views') {
+							<button brnCalendarViewTrigger="years" brnCalendarLabel [class]="_viewTriggerClass" [month]="month">
+								{{ _caption(month) }}
+							</button>
 						} @else {
 							<span brnCalendarLabel class="sr-only" [month]="month">{{ _caption(month) }}</span>
 							<div class="flex h-(--cell-size) w-full items-center justify-center gap-1.5 text-sm font-medium">
@@ -169,10 +194,27 @@ export class HlmCalendar<D> {
 		{ transform: brnOptional },
 	);
 
+	/** Labels of the buttons and selects that replace the configured ones, for a language that changes at runtime. */
+	public readonly labels = input<Partial<HlmCalendarLabels> | undefined, BrnUnset<Partial<HlmCalendarLabels>>>(
+		undefined,
+		{ transform: brnOptional },
+	);
+
 	public readonly settings = injectHlmCalendarSettings({
 		captionLayout: this.captionLayout,
 		locale: this.locale,
 		weekdayFormat: this.weekdayFormat,
+		labels: this.labels,
+	});
+
+	protected readonly _shownMonths = computed(() => (this._root.view() === 'days' ? this._root.months() : []));
+	protected readonly _previousLabel = computed(() =>
+		hlmCalendarNavigationLabel(this.settings, this._root.view(), 'previous'),
+	);
+	protected readonly _nextLabel = computed(() => hlmCalendarNavigationLabel(this.settings, this._root.view(), 'next'));
+	protected readonly _viewHeading = computed(() => {
+		const { start, end } = this._root.viewYears();
+		return start === end ? String(start) : `${start} – ${end}`;
 	});
 
 	protected readonly _showsMonthSelect = computed(() => this.settings.captionLayout() !== 'dropdown-years');
@@ -209,13 +251,16 @@ export class HlmCalendar<D> {
 		),
 	);
 
-	protected readonly _cellClass =
-		'group/day data-outside:text-muted-foreground data-outside:aria-selected:text-muted-foreground data-disabled:text-muted-foreground data-range-end:bg-muted data-range-end:after:bg-muted data-range-start:bg-muted data-range-start:after:bg-muted data-today:bg-muted data-today:text-foreground relative aspect-square h-full w-full rounded-(--cell-radius) p-0 text-center select-none data-disabled:opacity-50 data-range-end:relative data-range-end:isolate data-range-end:z-0 data-range-end:rounded-e-(--cell-radius) data-range-end:after:absolute data-range-end:after:inset-y-0 data-range-end:after:start-0 data-range-end:after:w-4 data-range-middle:rounded-none data-range-start:relative data-range-start:isolate data-range-start:z-0 data-range-start:rounded-s-(--cell-radius) data-range-start:after:absolute data-range-start:after:inset-y-0 data-range-start:after:end-0 data-range-start:after:w-4 data-today:rounded-(--cell-radius) data-today:data-[selected]:rounded-none [&:first-child[aria-selected=true]_button]:rounded-s-(--cell-radius) [&:last-child[aria-selected=true]_button]:rounded-e-(--cell-radius)';
-
-	protected readonly _dayClass = hlm(
-		buttonVariants({ variant: 'ghost', size: 'icon' }),
-		'data-range-end:bg-primary data-range-end:text-primary-foreground data-range-middle:bg-muted data-range-middle:text-foreground data-range-start:bg-primary data-range-start:text-primary-foreground data-[selected-single=true]:bg-primary data-[selected-single=true]:text-primary-foreground group-data-focused/day:border-ring group-data-focused/day:ring-ring/50 dark:hover:text-foreground relative isolate z-10 flex aspect-square size-auto w-full min-w-(--cell-size) flex-col gap-1 border-0 leading-none font-normal group-data-focused/day:relative group-data-focused/day:z-10 group-data-focused/day:ring-[3px] data-range-end:rounded-(--cell-radius) data-range-end:rounded-e-(--cell-radius) data-range-middle:rounded-none data-range-start:rounded-(--cell-radius) data-range-start:rounded-s-(--cell-radius) [&>span]:text-xs [&>span]:opacity-70',
+	protected readonly _viewTriggerClass = hlm(
+		buttonVariants({ variant: 'ghost' }),
+		'h-(--cell-size) py-0 select-none aria-disabled:opacity-50',
 	);
+
+	protected readonly _viewCellClass = hlm(buttonVariants({ variant: 'ghost' }), HLM_CALENDAR_VIEW_CELL_CLASS);
+
+	protected readonly _cellClass = HLM_CALENDAR_CELL_CLASS;
+
+	protected readonly _dayClass = hlm(buttonVariants({ variant: 'ghost', size: 'icon' }), HLM_CALENDAR_DAY_CLASS);
 
 	constructor() {
 		classes(

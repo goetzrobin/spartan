@@ -47,12 +47,13 @@ import {
 	brnCalendarValuesEqual,
 } from './model/brn-calendar-selection';
 import { nextBrnCalendarState } from './model/brn-calendar-steps';
+import { brnCalendarViewCells, brnCalendarViewOf, brnCalendarViewYears } from './model/brn-calendar-view-cells';
+import { brnCalendarNavigationBlocked } from './model/brn-calendar-view-steps';
 import {
 	type BrnCalendarDayMarks,
 	brnCalendarDayMarks,
 	brnCalendarMonths,
 	brnCalendarPlace,
-	brnCalendarStepTarget,
 } from './model/brn-calendar-views';
 
 export type BrnCalendarDateDisabled<D> = (date: D) => boolean;
@@ -200,8 +201,15 @@ export class BrnCalendarRoot<D> implements BrnCalendarRef<D> {
 	public readonly place = computed(() => brnCalendarPlace(this.state(), this.context()));
 	public readonly months = computed(() => brnCalendarMonths(this.context(), this.place().month));
 	public readonly focusedDate = computed(() => this.place().focused);
-	public readonly previousDisabled = computed(() => brnCalendarStepTarget(this.context(), this.place(), -1) === null);
-	public readonly nextDisabled = computed(() => brnCalendarStepTarget(this.context(), this.place(), 1) === null);
+	public readonly previousDisabled = computed(() =>
+		brnCalendarNavigationBlocked(this.state(), this.context(), this.place(), -1),
+	);
+	public readonly nextDisabled = computed(() =>
+		brnCalendarNavigationBlocked(this.state(), this.context(), this.place(), 1),
+	);
+	public readonly view = computed(() => brnCalendarViewOf(this.state()));
+	public readonly viewCells = computed(() => brnCalendarViewCells(this.state(), this.context()));
+	public readonly viewYears = computed(() => brnCalendarViewYears(this.state(), this.context(), this.place()));
 
 	public direction(): BrnTextDirection {
 		return this.dir() ?? this._providedDirection?.() ?? brnTextDirectionOf(this.element);
