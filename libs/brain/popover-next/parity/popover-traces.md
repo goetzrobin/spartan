@@ -753,7 +753,7 @@ Called from PopoverPopup.test.tsx for a non-modal and a modal popover (`focusTra
 
 ### prop: initialFocus
 
-1. `focus-conformance-2` **focuses the first focusable element by default** (browser; gap)
+1. `focus-conformance-2` **focuses the first focusable element by default** (browser; covered)
    New for the popover in v1.10.0.
 2. `focus-conformance-3` **focuses the checked radio of a named group by default** (browser; gap)
    New for the popover in v1.10.0.
@@ -780,7 +780,7 @@ Called from PopoverPopup.test.tsx for a non-modal and a modal popover (`focusTra
    New for the popover in v1.10.0.
 2. `focus-conformance-13` **clears the keyboard close type before a programmatic close in the next keepMounted session** (browser; gap)
    New for the popover in v1.10.0.
-3. `focus-conformance-14` **focuses the trigger by default** (browser; gap)
+3. `focus-conformance-14` **focuses the trigger by default** (browser; covered)
    New for the popover in v1.10.0.
 4. `focus-conformance-15` **focuses the element of a ref** (browser; gap)
    New for the popover in v1.10.0.
@@ -805,21 +805,21 @@ Called from PopoverPopup.test.tsx for a non-modal and a modal popover (`focusTra
 
 ### Tab order
 
-1. `focus-conformance-25` **wraps focus within the popup on Tab and Shift+Tab** (browser; gap)
+1. `focus-conformance-25` **wraps focus within the popup on Tab and Shift+Tab** (browser; covered)
    New for the popover in v1.10.0.
-2. `focus-conformance-26` **hides the content outside the popup from assistive technology while open** (browser; gap)
+2. `focus-conformance-26` **hides the content outside the popup from assistive technology while open** (browser; covered)
    New for the popover in v1.10.0.
-3. `focus-conformance-27` **keeps live regions outside the popup exposed to assistive technology while open** (browser; gap)
+3. `focus-conformance-27` **keeps live regions outside the popup exposed to assistive technology while open** (browser; covered)
    New for the popover in v1.10.0.
 4. `focus-conformance-28` **keeps the content outside the popup exposed to assistive technology while open** (browser; gap)
    New for the popover in v1.10.0.
 5. `focus-conformance-29` **keeps the popup content exposed to assistive technology while open** (browser; gap)
    New for the popover in v1.10.0.
-6. `focus-conformance-30` **moves focus from the trigger into the popup on Tab** (browser; gap)
+6. `focus-conformance-30` **moves focus from the trigger into the popup on Tab** (browser; covered)
    New for the popover in v1.10.0.
-7. `focus-conformance-31` **moves focus from the start of the popup back to the trigger on Shift+Tab** (browser; gap)
+7. `focus-conformance-31` **moves focus from the start of the popup back to the trigger on Shift+Tab** (browser; covered)
    New for the popover in v1.10.0.
-8. `focus-conformance-32` **closes and moves focus from the end of the popup to the element after the trigger on Tab** (browser; gap)
+8. `focus-conformance-32` **closes and moves focus from the end of the popup to the element after the trigger on Tab** (browser; covered)
    New for the popover in v1.10.0.
 
 ### focus recovery
