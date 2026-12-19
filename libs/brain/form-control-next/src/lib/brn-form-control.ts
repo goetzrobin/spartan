@@ -54,6 +54,7 @@ import { brnFormControlLabelRole } from './model/brn-form-control-label';
 import {
 	BRN_FORM_CONTROL_OWN,
 	type BrnFormControlGovernance,
+	type BrnFormControlPopupEvent,
 	type BrnFormControlResult,
 	type BrnFormControlSettle,
 	brnInitialFormControlState,
@@ -145,6 +146,10 @@ export class BrnFormControl<Value> implements BrnFormControlRef<Value>, ControlV
 					const role = untracked(this._governance).kind;
 					this._binding.send({ type: 'control-focus-released', source: this._source, role });
 				},
+				fieldBlurred: () => {
+					const [role, value] = [untracked(this._governance).kind, untracked(this.value)];
+					this._binding.send({ type: 'control-blurred', source: this._source, role, value });
+				},
 				afterRender: (callback) => {
 					afterNextRender(callback, { injector: this._injector });
 				},
@@ -200,9 +205,7 @@ export class BrnFormControl<Value> implements BrnFormControlRef<Value>, ControlV
 	public readonly fieldState = computed(() => brnFormControlFieldState(this._binding.forms(), this.invalid()));
 	public readonly labelId = this._views.labelId;
 	public readonly fieldDescribedBy = computed(() => this._binding.describedBy(null));
-	protected readonly _rendered = afterNextRender(() => {
-		this._program.send({ type: 'rendered' });
-	});
+	protected readonly _rendered = afterNextRender(() => this._program.send({ type: 'rendered' }));
 
 	ngOnChanges(changes: SimpleChanges<BrnFormControl<Value>>): void {
 		for (const event of brnFormControlInputEvents(this, changes)) this._program.send(event);
@@ -262,6 +265,10 @@ export class BrnFormControl<Value> implements BrnFormControlRef<Value>, ControlV
 		this._program.send({ type: 'focus-lost' });
 	}
 
+	public popupChanged(event: BrnFormControlPopupEvent): void {
+		this._program.send(event);
+	}
+
 	public setValue(value: Value): void {
 		this._program.send({ type: 'program-value-set', value });
 	}
@@ -288,9 +295,6 @@ export class BrnFormControl<Value> implements BrnFormControlRef<Value>, ControlV
 	}
 
 	protected _focusedOut(event: FocusEvent): void {
-		if (brnFocusStaysInside(this._element, event)) return;
-		this._program.send({ type: 'blurred' });
-		const [role, value] = [untracked(this._governance).kind, untracked(this.value)];
-		this._binding.send({ type: 'control-blurred', source: this._source, role, value });
+		if (!brnFocusStaysInside(this._element, event)) this._program.send({ type: 'blurred' });
 	}
 }

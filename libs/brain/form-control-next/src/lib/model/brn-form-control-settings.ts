@@ -57,6 +57,8 @@ export function brnSettingsAfter<Value, Cause, Change, Touch>(
 		case 'focused':
 		case 'blurred':
 		case 'focus-lost':
+		case 'popup-opened':
+		case 'popup-closed':
 		case 'field-render-passed':
 		case 'destroyed': {
 			return null;
