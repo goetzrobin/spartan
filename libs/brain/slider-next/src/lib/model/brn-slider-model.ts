@@ -1,4 +1,4 @@
-import type { BrnDecision, BrnOrientation, BrnPx, BrnTextDirection } from '@spartan-ng/brain/core';
+import type { BrnDecision, BrnOrientation, BrnPointerType, BrnPx, BrnTextDirection } from '@spartan-ng/brain/core';
 import type { BrnFormControlChangeReason } from '@spartan-ng/brain/form-control-next';
 import type { BrnSliderThumbCollision } from './brn-slider-collision';
 import type { BrnSliderNumericValue } from './brn-slider-numbers';
@@ -30,6 +30,11 @@ export interface BrnSliderThumbEntry {
 	readonly size: BrnSliderSize | null;
 }
 
+export type BrnSliderPressInput =
+	| { readonly kind: 'pointer' }
+	| { readonly kind: 'touch-pending' }
+	| { readonly kind: 'touch-tracked'; readonly identifier: number };
+
 export type BrnSliderGesture =
 	| { readonly kind: 'idle' }
 	| {
@@ -41,8 +46,7 @@ export type BrnSliderGesture =
 			readonly pressedValues: readonly number[];
 			readonly applied: BrnSliderNumericValue | null;
 			readonly reason: BrnSliderChangeReason;
-			readonly touchLike: boolean;
-			readonly touchId: number | null;
+			readonly input: BrnSliderPressInput;
 	  };
 
 export type BrnSliderState =
@@ -98,7 +102,7 @@ export type BrnSliderEvent<Cause> =
 			readonly pressedThumb: BrnSliderPressedThumb | null;
 			readonly pressedDisabledThumb: boolean;
 			readonly focusedThumb: number | null;
-			readonly touchLike: boolean;
+			readonly pointerType: BrnPointerType;
 	  }
 	| {
 			readonly type: 'pointer-moved';
@@ -213,4 +217,16 @@ export function brnSliderLength(size: BrnSliderSize | null, orientation: BrnOrie
 
 export function brnSliderSameSize(a: BrnSliderSize | null, b: BrnSliderSize): boolean {
 	return a !== null && a.width === b.width && a.height === b.height;
+}
+
+export function brnSliderPressInputOf(pointerType: BrnPointerType): BrnSliderPressInput {
+	switch (pointerType) {
+		case 'mouse': {
+			return { kind: 'pointer' };
+		}
+		case 'touch':
+		case 'pen': {
+			return { kind: 'touch-pending' };
+		}
+	}
 }

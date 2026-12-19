@@ -79,7 +79,7 @@ export class BrnSliderControl implements AfterContentInit {
 			pressedThumb: brnSliderPressedThumbOf(thumbs, index, point, axis.orientation),
 			pressedDisabledThumb: index !== null && thumbs[index]?.input?.disabled === true,
 			focusedThumb: active,
-			touchLike: event.pointerType === 'touch' || event.pointerType === 'pen',
+			pointerType: event.pointerType === 'touch' || event.pointerType === 'pen' ? event.pointerType : 'mouse',
 		});
 	}
 
