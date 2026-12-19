@@ -114,6 +114,7 @@ export interface BrnDrawerKeyboardSessionReading<N> extends BrnDrawerLayoutSize 
 export type BrnDrawerKeyboardEvent<N> =
 	| { readonly type: 'opened' }
 	| { readonly type: 'closed' }
+	| { readonly type: 'provider-destroyed' }
 	| { readonly type: 'viewport-attached'; readonly root: N }
 	| { readonly type: 'viewport-detached' }
 	| ({ readonly type: 'session-read' } & BrnDrawerKeyboardSessionReading<N>)

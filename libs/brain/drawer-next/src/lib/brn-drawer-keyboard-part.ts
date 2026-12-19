@@ -114,7 +114,7 @@ export class BrnDrawerVirtualKeyboardProvider implements BrnDrawerVirtualKeyboar
 		});
 		if (this._popover.isOpen()) this.send({ type: 'opened' });
 		inject(DestroyRef).onDestroy(() => {
-			this.send({ type: 'closed' });
+			this.send({ type: 'provider-destroyed' });
 		});
 	}
 

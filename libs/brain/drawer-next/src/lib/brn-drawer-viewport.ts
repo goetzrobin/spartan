@@ -81,7 +81,7 @@ export class BrnDrawerSwipeEvents {
 	protected _touchStart(event: TouchEvent): void {
 		const popup = this._popover.parts.content();
 		const touch = event.touches[0];
-		if (touch !== undefined)
+		if (touch !== undefined && event.touches.length === 1)
 			this._keyboard?.send({ type: 'touch-started', x: brnPx(touch.clientX), y: brnPx(touch.clientY) });
 		if (popup === null || touch === undefined || event.touches.length > 1) return;
 		this._drawer.sendTouch({

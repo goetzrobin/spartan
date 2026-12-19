@@ -66,6 +66,7 @@ const rows: Record<Row, State> = {
 const columns = {
 	opened: { type: 'opened' },
 	closed: { type: 'closed' },
+	'provider-destroyed': { type: 'provider-destroyed' },
 	'viewport-attached': { type: 'viewport-attached', root: 'root' },
 	'viewport-attached/other-root': { type: 'viewport-attached', root: 'other' },
 	'viewport-detached': { type: 'viewport-detached' },
@@ -154,6 +155,7 @@ const table: Record<Row, Record<Column, string>> = {
 	inactive: {
 		opened: 'inactive/open | ',
 		closed: 'inactive | ',
+		'provider-destroyed': 'inactive | ',
 		'viewport-attached': 'inactive/rooted | ',
 		'viewport-attached/other-root': 'inactive/rooted | ',
 		'viewport-detached': 'inactive | ',
@@ -182,6 +184,7 @@ const table: Record<Row, Record<Column, string>> = {
 	'inactive/open': {
 		opened: 'inactive/open | ',
 		closed: 'inactive | ',
+		'provider-destroyed': 'inactive | ',
 		'viewport-attached': 'starting | read-session',
 		'viewport-attached/other-root': 'starting | read-session',
 		'viewport-detached': 'inactive/open | ',
@@ -210,6 +213,7 @@ const table: Record<Row, Record<Column, string>> = {
 	'inactive/rooted': {
 		opened: 'starting | read-session',
 		closed: 'inactive/rooted | ',
+		'provider-destroyed': 'inactive | ',
 		'viewport-attached': 'inactive/rooted | ',
 		'viewport-attached/other-root': 'inactive/rooted | ',
 		'viewport-detached': 'inactive | ',
@@ -238,6 +242,7 @@ const table: Record<Row, Record<Column, string>> = {
 	starting: {
 		opened: 'starting | ',
 		closed: 'inactive/rooted | ',
+		'provider-destroyed': 'inactive | ',
 		'viewport-attached': 'starting | read-session',
 		'viewport-attached/other-root': 'starting | read-session',
 		'viewport-detached': 'inactive/open | ',
@@ -266,6 +271,7 @@ const table: Record<Row, Record<Column, string>> = {
 	active: {
 		opened: 'active | ',
 		closed: 'inactive/rooted | unlisten cancel-frame cancel-realign remove-inset',
+		'provider-destroyed': 'inactive | unlisten cancel-frame cancel-realign remove-inset',
 		'viewport-attached': 'active | ',
 		'viewport-attached/other-root': 'starting | unlisten cancel-frame cancel-realign remove-inset read-session',
 		'viewport-detached': 'inactive/open | unlisten cancel-frame cancel-realign remove-inset',
@@ -294,6 +300,7 @@ const table: Record<Row, Record<Column, string>> = {
 	'active/field': {
 		opened: 'active/field | ',
 		closed: 'inactive/rooted | unlisten cancel-frame cancel-realign remove-inset',
+		'provider-destroyed': 'inactive | unlisten cancel-frame cancel-realign remove-inset',
 		'viewport-attached': 'active/field | ',
 		'viewport-attached/other-root': 'starting | unlisten cancel-frame cancel-realign remove-inset read-session',
 		'viewport-detached': 'inactive/open | unlisten cancel-frame cancel-realign remove-inset',
@@ -322,6 +329,7 @@ const table: Record<Row, Record<Column, string>> = {
 	'active/touch-pressed': {
 		opened: 'active/touch-pressed | ',
 		closed: 'inactive/rooted | unlisten cancel-frame cancel-realign remove-inset',
+		'provider-destroyed': 'inactive | unlisten cancel-frame cancel-realign remove-inset',
 		'viewport-attached': 'active/touch-pressed | ',
 		'viewport-attached/other-root': 'starting | unlisten cancel-frame cancel-realign remove-inset read-session',
 		'viewport-detached': 'inactive/open | unlisten cancel-frame cancel-realign remove-inset',
@@ -362,6 +370,6 @@ describe('brn drawer virtual keyboard transition table', () => {
 		const kinds = new Set(Object.values(rows).map((state) => state.kind));
 		const types = new Set(Object.values(columns).map((event) => event.type));
 		expect([...kinds].sort()).toEqual(['active', 'inactive', 'starting']);
-		expect(types.size).toBe(21);
+		expect(types.size).toBe(22);
 	});
 });

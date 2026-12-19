@@ -41,6 +41,9 @@ export function nextBrnDrawerKeyboardInactive<N>(
 		case 'closed': {
 			return step({ ...state, open: false });
 		}
+		case 'provider-destroyed': {
+			return step<N>({ kind: 'inactive', open: false, root: null });
+		}
 		case 'viewport-attached': {
 			if (!state.open) return step({ ...state, root: event.root });
 			return step({ kind: 'starting', root: event.root }, [{ type: 'read-session', root: event.root }]);
@@ -103,6 +106,9 @@ export function nextBrnDrawerKeyboardStarting<N>(
 		}
 		case 'closed': {
 			return step({ kind: 'inactive', open: false, root: state.root });
+		}
+		case 'provider-destroyed': {
+			return step<N>({ kind: 'inactive', open: false, root: null });
 		}
 		case 'viewport-attached': {
 			return step({ kind: 'starting', root: event.root }, [{ type: 'read-session', root: event.root }]);

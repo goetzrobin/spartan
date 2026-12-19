@@ -12,6 +12,7 @@ import {
 	type BrnDrawerKeyboardContext,
 	type BrnDrawerKeyboardEvent,
 	type BrnDrawerKeyboardFocusTarget,
+	type BrnDrawerKeyboardInlineStyle,
 	type BrnDrawerKeyboardSession,
 	type BrnDrawerKeyboardState,
 	type BrnDrawerKeyboardStep,
@@ -80,13 +81,27 @@ function focusLeft<N>(
 	const preempt = brnDrawerKeyboardPreemptConsumed(detected.session);
 	const translateY = brnPx((viewport.top + viewport.bottom - related.top - related.bottom) / 2);
 	return {
-		session: { ...preempt.session, preempted: { field: related.field, previous: related.style } },
+		session: {
+			...preempt.session,
+			preempted: {
+				field: related.field,
+				previous: brnDrawerKeyboardBaseline(detected.session, related.field, related.style),
+			},
+		},
 		commands: [
 			...preempt.commands,
 			{ type: 'override-geometry', field: related.field, translateY },
 			{ type: 'request-frame' },
 		],
 	};
+}
+
+function brnDrawerKeyboardBaseline<N>(
+	session: Session<N>,
+	field: N,
+	style: BrnDrawerKeyboardInlineStyle,
+): BrnDrawerKeyboardInlineStyle {
+	return session.preempted !== null && session.preempted.field === field ? session.preempted.previous : style;
 }
 
 function touchMoved(touch: BrnDrawerKeyboardTouch, x: number, y: number): BrnDrawerKeyboardTouch {
@@ -141,6 +156,9 @@ function nextActive<N>(
 		}
 		case 'closed': {
 			return step({ kind: 'inactive', open: false, root: state.root }, brnDrawerKeyboardCleanedUp(session));
+		}
+		case 'provider-destroyed': {
+			return step<N>({ kind: 'inactive', open: false, root: null }, brnDrawerKeyboardCleanedUp(session));
 		}
 		case 'viewport-detached': {
 			return step({ kind: 'inactive', open: true, root: null }, brnDrawerKeyboardCleanedUp(session));
