@@ -1,4 +1,3 @@
-import { isDevMode } from '@angular/core';
 import { type BrnOrientation, brnMs, brnPx } from '@spartan-ng/brain/core';
 import type {
 	BrnDrawerLayout,
@@ -15,10 +14,6 @@ export const BRN_DRAWER_POPUP_OUTSIDE_VIEWPORT =
 	'BrnDrawerPopup: brnDrawerPopup expected to be rendered within brnDrawerViewport. ' +
 	'Without the viewport the drawer has no swipe handling and no touch scroll locking. ' +
 	'Fix: wrap the `brnDrawerPopup` in an element with `brnDrawerViewport`.';
-
-export function brnReportDrawer(message: string, element: HTMLElement): void {
-	if (isDevMode()) console.error(message, element);
-}
 
 const SWIPE_IGNORE = `[${BRN_DRAWER_SWIPE_IGNORE_ATTRIBUTE}]`;
 const POINTER_IGNORE = `${SWIPE_IGNORE},[${BRN_DRAWER_CONTENT_ATTRIBUTE}]`;
