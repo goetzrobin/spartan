@@ -158,7 +158,7 @@ function monthCellPressed<D, Cause>(
 		}
 		case 'months':
 		case 'months-moving': {
-			const start = brnCalendarMonthStart(dates, month);
+			const start = brnCalendarMonthStart(dates, context.disableNavigation ? state.focused : month);
 			const focused = brnCalendarNearestEnabledInMonth(context, start, dates.getDate(state.focused));
 			if (context.disabled || focused === null) return brnCalendarIgnored(state);
 			return {
@@ -207,7 +207,7 @@ export function brnCalendarViewOpened<D, Cause>(
 	context: BrnCalendarContext<D>,
 	view: BrnCalendarPickingView,
 ): BrnCalendarStep<D, Cause> {
-	if (context.disabled) return brnCalendarIgnored(state);
+	if (context.disabled || context.disableNavigation) return brnCalendarIgnored(state);
 	const place = brnCalendarPlace(state, context);
 	return {
 		state: {

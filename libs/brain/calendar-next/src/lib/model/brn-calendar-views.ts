@@ -19,7 +19,7 @@ import {
 	brnCalendarWeekStart,
 } from './brn-calendar-dates';
 import type { BrnCalendarContext, BrnCalendarState } from './brn-calendar-model';
-import type { BrnCalendarPlace } from './brn-calendar-place';
+import { brnCalendarNearestMonth, type BrnCalendarPlace } from './brn-calendar-place';
 import { type BrnCalendarDaySelection, brnCalendarDaySelection } from './brn-calendar-selection';
 
 export interface BrnCalendarDayMarks extends BrnCalendarDaySelection {
@@ -114,13 +114,20 @@ export function brnCalendarEdgeShown<D>(
 	return max !== null && brnCalendarCompareMonths(dates, max, last) <= 0;
 }
 
+export function brnCalendarPageSize<D>(context: BrnCalendarContext<D>): number {
+	return context.pagedNavigation ? Math.max(context.numberOfMonths, 1) : 1;
+}
+
 export function brnCalendarStepTarget<D>(
 	context: BrnCalendarContext<D>,
 	place: BrnCalendarPlace<D>,
 	step: BrnCalendarSearchStep,
 ): D | null {
-	if (context.disabled || brnCalendarEdgeShown(context, place.month, step)) return null;
-	const month = brnCalendarShiftMonthStart(context.dates, place.focused, step);
+	if (context.disabled || context.disableNavigation || brnCalendarEdgeShown(context, place.month, step)) return null;
+	const month = brnCalendarNearestMonth(
+		context,
+		brnCalendarShiftMonthStart(context.dates, place.focused, step * brnCalendarPageSize(context)),
+	);
 	return brnCalendarNearestEnabledInMonth(context, month, context.dates.getDate(place.focused));
 }
 

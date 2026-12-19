@@ -386,8 +386,8 @@ Maps onto components: the brain calendar directives and hlm-calendar (rendering,
 
 ### when navigation is disabled
 
-31. `rdp-31` **keyboard navigation stays within the visible month** (browser; missing feature)
-    No disableNavigation option; arrow keys always cross month boundaries.
+31. `rdp-31` **keyboard navigation stays within the visible month** (browser; covered)
+    hlm-calendar-navigation-options.react-day-picker.spec.ts: "keyboard navigation stays within the visible month". With disableNavigation a key whose target is not in the shown months leaves the day focus where it is.
 
 ### when a day is mouse entered
 
@@ -946,12 +946,12 @@ Onto components: findEnabledDate in brain/calendar utils skips disabled days; hi
 
 ## packages/react-day-picker/src/helpers/getNextMonth.test.ts
 
-Onto components: BrnCalendarNextButton; pagedNavigation and disableNavigation do not exist.
+Onto components: BrnCalendarNextMonth, through the step of the model; pagedNavigation and disableNavigation are inputs of the calendar root.
 
 ### when number of months is 1 › when the navigation is disabled
 
-166. `rdp-166` **the next month is undefined** (browser; missing feature)
-     No disableNavigation input; only disabled (which disables every day) or min/max can disable the month buttons.
+166. `rdp-166` **the next month is undefined** (browser; covered)
+     brn-calendar-months.react-day-picker.spec.ts: "the next month is undefined". disableNavigation blocks the next button.
 
 ### when number of months is 1 › when in the navigable range
 
@@ -965,13 +965,13 @@ Onto components: BrnCalendarNextButton; pagedNavigation and disableNavigation do
 
 ### when displaying 3 months › when the navigation is paged
 
-169. `rdp-169` **the next month is 3 months ahead** (browser; missing feature)
-     No pagedNavigation: with numberOfMonths the previous/next buttons always move one month.
+169. `rdp-169` **the next month is 3 months ahead** (browser; covered)
+     brn-calendar-months.react-day-picker.spec.ts: "the next month is 3 months ahead". pagedNavigation moves the next and previous buttons by numberOfMonths.
 
 ### when displaying 3 months › when the navigation is paged › when the to-date is ahead less than 3 months
 
-170. `rdp-170` **the next month is undefined** (browser; missing feature)
-     No pagedNavigation: with numberOfMonths the previous/next buttons always move one month.
+170. `rdp-170` **the next month is undefined** (browser; covered)
+     brn-calendar-months.react-day-picker.spec.ts: "the next month is undefined". Next is blocked while max lies in the shown months, paged or not.
 
 ### when displaying 3 months › when the navigation is not paged
 
@@ -985,16 +985,16 @@ Onto components: BrnCalendarNextButton; pagedNavigation and disableNavigation do
 
 ## packages/react-day-picker/src/helpers/getPreviousMonth.test.ts
 
-Onto components: BrnCalendarPreviousButton; pagedNavigation and disableNavigation do not exist.
+Onto components: BrnCalendarPreviousMonth, through the step of the model; pagedNavigation and disableNavigation are inputs of the calendar root.
 
-173. `rdp-173` **should return undefined if navigation is disabled** (browser; missing feature)
-     No disableNavigation input; only disabled (which disables every day) or min/max can disable the month buttons.
+173. `rdp-173` **should return undefined if navigation is disabled** (browser; covered)
+     brn-calendar-months.react-day-picker.spec.ts: "should return undefined if navigation is disabled". disableNavigation blocks the previous button.
 174. `rdp-174` **should return the previous month if startMonth is not provided** (browser; covered)
      apps/ui-e2e/src/calendar/calendar.spec.ts: "should navigate to the previous month [ngdp-4, ngdp-20, ngdp-21, ngdp-39]".
 175. `rdp-175` **should return undefined if the previous month is before the startMonth** (browser; covered)
      libs/brain/calendar/src/lib/brn-calendar-nav-button.spec.ts: "disables previous when min is the first day of the focused month [ngdp-25]".
-176. `rdp-176` **should return the correct previous month when pagedNavigation is true** (browser; missing feature)
-     No pagedNavigation: with numberOfMonths the previous/next buttons always move one month.
+176. `rdp-176` **should return the correct previous month when pagedNavigation is true** (browser; covered)
+     brn-calendar-months.react-day-picker.spec.ts: "should return the correct previous month when pagedNavigation is true". A page that would pass min starts at the month of min.
 
 ## packages/react-day-picker/src/helpers/getStyleForModifiers.test.ts
 

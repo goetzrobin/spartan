@@ -21,6 +21,7 @@ export interface BrnCalendarRef<D> {
 	readonly submission: Signal<readonly string[]>;
 	readonly previousDisabled: Signal<boolean>;
 	readonly nextDisabled: Signal<boolean>;
+	readonly navigationDisabled: Signal<boolean>;
 	readonly view: Signal<BrnCalendarView>;
 	readonly viewCells: Signal<readonly BrnCalendarViewCell<D>[]>;
 	readonly viewYears: Signal<BrnCalendarYearPage>;

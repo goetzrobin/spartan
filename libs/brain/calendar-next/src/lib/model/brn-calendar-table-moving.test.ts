@@ -7,6 +7,7 @@ export const BRN_CALENDAR_TABLE_MOVING: Record<CalendarColumn, string> = {
 	'day-focused/other-month': 'moving 2026-05-15 in 2026-05-01 from 2026-05-13 | ignored | []',
 	'day-focused/month-held': 'moving 2026-05-15 in 2026-05-01 from 2026-05-13 | ignored | []',
 	'day-focused/month-elsewhere': 'moving 2026-05-15 in 2026-05-01 from 2026-05-13 | ignored | []',
+	'day-focused/navigation-disabled': 'moving 2026-05-15 in 2026-05-01 from 2026-05-13 | ignored | []',
 	'days-blurred': 'resting 2026-05-15 in 2026-05-01 | accepted | []',
 	'days-blurred/month-elsewhere': 'resting 2026-08-15 in 2026-08-01 | accepted | []',
 	'month-input':
@@ -64,8 +65,16 @@ export const BRN_CALENDAR_TABLE_MOVING: Record<CalendarColumn, string> = {
 	'key-pressed/enter-read-only':
 		'active 2026-05-15 in 2026-05-01 | accepted | [{"type":"prevent-default","cause":"key"}]',
 	'key-pressed/enter-disabled-day': 'moving 2026-05-15 in 2026-05-01 from 2026-05-13 | ignored | []',
+	'key-pressed/navigation-disabled':
+		'moving 2026-05-16 in 2026-05-01 from 2026-05-15 | accepted | [{"type":"prevent-default","cause":"key"},{"type":"focus-day","date":"2026-05-16","month":"2026-05-01"},{"type":"emit-focused-change","date":"2026-05-16"}]',
+	'key-pressed/navigation-disabled-leaving':
+		'active 2026-05-15 in 2026-05-01 | accepted | [{"type":"prevent-default","cause":"key"},{"type":"focus-day","date":"2026-05-15","month":"2026-05-01"}]',
+	'key-pressed/navigation-disabled-enter-outside':
+		'moving 2026-05-15 in 2026-05-01 from 2026-06-02 | accepted | [{"type":"prevent-default","cause":"key"},{"type":"propose-change","selection":{"mode":"single","value":"2026-06-02","required":false},"reason":"keyboard","cause":"key"},{"type":"focus-day","date":"2026-05-15","month":"2026-05-01"}]',
 	'day-pressed':
 		'active 2026-05-20 in 2026-05-01 | accepted | [{"type":"propose-change","selection":{"mode":"single","value":"2026-05-20","required":false},"reason":"day-press","cause":"click"},{"type":"focus-day","date":"2026-05-20","month":"2026-05-01"},{"type":"emit-focused-change","date":"2026-05-20"}]',
+	'day-pressed/navigation-disabled-outside':
+		'active 2026-05-15 in 2026-05-01 | accepted | [{"type":"propose-change","selection":{"mode":"single","value":"2026-06-02","required":false},"reason":"day-press","cause":"click"},{"type":"focus-day","date":"2026-05-15","month":"2026-05-01"}]',
 	'day-pressed/month-held':
 		'active 2026-05-15 in 2026-05-01 | accepted | [{"type":"propose-change","selection":{"mode":"single","value":"2026-06-02","required":false},"reason":"day-press","cause":"click"},{"type":"focus-day","date":"2026-06-02","month":"2026-06-01"},{"type":"emit-focused-change","date":"2026-06-02"},{"type":"emit-month-change","month":"2026-06-01"}]',
 	'day-pressed/outside':
@@ -129,8 +138,17 @@ export const BRN_CALENDAR_TABLE_MOVING: Record<CalendarColumn, string> = {
 	'previous-month-pressed/blocked': 'moving 2026-05-15 in 2026-05-01 from 2026-05-13 | ignored | []',
 	'previous-month-pressed/min-in-the-first-month': 'moving 2026-05-15 in 2026-05-01 from 2026-05-13 | ignored | []',
 	'previous-month-pressed/disabled': 'moving 2026-05-15 in 2026-05-01 from 2026-05-13 | ignored | []',
+	'previous-month-pressed/navigation-disabled': 'moving 2026-05-15 in 2026-05-01 from 2026-05-13 | ignored | []',
+	'previous-month-pressed/paged':
+		'moving 2026-02-15 in 2026-02-01 from 2026-05-13 | accepted | [{"type":"focus-day","date":"2026-02-15","month":"2026-02-01"},{"type":"emit-focused-change","date":"2026-02-15"},{"type":"emit-month-change","month":"2026-02-01"}]',
+	'previous-month-pressed/paged-to-min':
+		'moving 2026-04-15 in 2026-04-01 from 2026-05-13 | accepted | [{"type":"focus-day","date":"2026-04-15","month":"2026-04-01"},{"type":"emit-focused-change","date":"2026-04-15"},{"type":"emit-month-change","month":"2026-04-01"}]',
 	'next-month-pressed':
 		'moving 2026-06-15 in 2026-06-01 from 2026-05-13 | accepted | [{"type":"focus-day","date":"2026-06-15","month":"2026-06-01"},{"type":"emit-focused-change","date":"2026-06-15"},{"type":"emit-month-change","month":"2026-06-01"}]',
+	'next-month-pressed/navigation-disabled': 'moving 2026-05-15 in 2026-05-01 from 2026-05-13 | ignored | []',
+	'next-month-pressed/paged':
+		'moving 2026-08-15 in 2026-08-01 from 2026-05-13 | accepted | [{"type":"focus-day","date":"2026-08-15","month":"2026-08-01"},{"type":"emit-focused-change","date":"2026-08-15"},{"type":"emit-month-change","month":"2026-08-01"}]',
+	'next-month-pressed/paged-max-in-the-shown-months': 'moving 2026-05-15 in 2026-05-01 from 2026-05-13 | ignored | []',
 	'next-month-pressed/month-held':
 		'active 2026-05-15 in 2026-05-01 | accepted | [{"type":"focus-day","date":"2026-06-15","month":"2026-06-01"},{"type":"emit-focused-change","date":"2026-06-15"},{"type":"emit-month-change","month":"2026-06-01"}]',
 	'next-month-pressed/month-elsewhere':
@@ -152,6 +170,7 @@ export const BRN_CALENDAR_TABLE_MOVING: Record<CalendarColumn, string> = {
 	'month-picked/second-before-min':
 		'moving 2026-05-15 in 2026-05-01 from 2026-05-13 | accepted | [{"type":"focus-day","date":"2026-05-15","month":"2026-05-01"}]',
 	'month-picked/rejected': 'moving 2026-05-15 in 2026-05-01 from 2026-05-13 | ignored | []',
+	'month-picked/navigation-disabled': 'moving 2026-05-15 in 2026-05-01 from 2026-05-13 | ignored | []',
 	'year-picked':
 		'moving 2027-05-15 in 2027-05-01 from 2026-05-13 | accepted | [{"type":"focus-day","date":"2027-05-15","month":"2027-05-01"},{"type":"emit-focused-change","date":"2027-05-15"},{"type":"emit-month-change","month":"2027-05-01"}]',
 	'year-picked/after-max':
@@ -159,15 +178,18 @@ export const BRN_CALENDAR_TABLE_MOVING: Record<CalendarColumn, string> = {
 	'year-picked/before-min':
 		'moving 2025-07-20 in 2025-07-01 from 2026-05-13 | accepted | [{"type":"focus-day","date":"2025-07-20","month":"2025-07-01"},{"type":"emit-focused-change","date":"2025-07-20"},{"type":"emit-month-change","month":"2025-07-01"}]',
 	'year-picked/rejected': 'moving 2026-05-15 in 2026-05-01 from 2026-05-13 | ignored | []',
+	'year-picked/navigation-disabled': 'moving 2026-05-15 in 2026-05-01 from 2026-05-13 | ignored | []',
 	'view-opened': 'months 2026-05-15 in 2026-05-01 at 2026-05-01 | accepted | []',
 	'view-opened/years': 'years 2026-05-15 in 2026-05-01 at 2026-05-01 | accepted | []',
 	'view-opened/cursor-out-of-range': 'months 2026-07-10 in 2026-07-01 at 2026-07-01 | accepted | []',
 	'view-opened/disabled': 'moving 2026-05-15 in 2026-05-01 from 2026-05-13 | ignored | []',
+	'view-opened/navigation-disabled': 'moving 2026-05-15 in 2026-05-01 from 2026-05-13 | ignored | []',
 	'view-closed': 'moving 2026-05-15 in 2026-05-01 from 2026-05-13 | ignored | []',
 	'month-cell-pressed': 'moving 2026-05-15 in 2026-05-01 from 2026-05-13 | ignored | []',
 	'month-cell-pressed/cut': 'moving 2026-05-15 in 2026-05-01 from 2026-05-13 | ignored | []',
 	'month-cell-pressed/rejected': 'moving 2026-05-15 in 2026-05-01 from 2026-05-13 | ignored | []',
 	'month-cell-pressed/second': 'moving 2026-05-15 in 2026-05-01 from 2026-05-13 | ignored | []',
+	'month-cell-pressed/navigation-disabled': 'moving 2026-05-15 in 2026-05-01 from 2026-05-13 | ignored | []',
 	'year-cell-pressed': 'moving 2026-05-15 in 2026-05-01 from 2026-05-13 | ignored | []',
 	'year-cell-pressed/cut': 'moving 2026-05-15 in 2026-05-01 from 2026-05-13 | ignored | []',
 	'year-cell-pressed/rejected': 'moving 2026-05-15 in 2026-05-01 from 2026-05-13 | ignored | []',

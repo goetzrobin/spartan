@@ -35,7 +35,7 @@ export function brnCalendarNearestMonth<D>(context: BrnCalendarContext<D>, month
 	return brnCalendarMonthStart(dates, month);
 }
 
-function shows<D>(context: BrnCalendarContext<D>, month: D, date: D): boolean {
+export function brnCalendarShows<D>(context: BrnCalendarContext<D>, month: D, date: D): boolean {
 	const { dates } = context;
 	const last = brnCalendarShiftMonthStart(dates, month, Math.max(context.numberOfMonths, 1) - 1);
 	return brnCalendarCompareMonths(dates, date, month) >= 0 && brnCalendarCompareMonths(dates, date, last) <= 0;
@@ -44,11 +44,16 @@ function shows<D>(context: BrnCalendarContext<D>, month: D, date: D): boolean {
 function focusWithin<D>(context: BrnCalendarContext<D>, month: D, wanted: D): D {
 	const { dates } = context;
 	const kept = [wanted, brnCalendarSelectionAnchor(context.selection), context.today].find(
-		(date) => date !== null && shows(context, month, date) && !brnCalendarUnavailable(context, date),
+		(date) => date !== null && brnCalendarShows(context, month, date) && !brnCalendarUnavailable(context, date),
 	);
 	if (kept !== undefined && kept !== null) return dates.startOfDay(kept);
 	const day = dates.getDate(wanted);
 	return brnCalendarNearestEnabledInMonth(context, month, day) ?? brnCalendarDayInMonth(dates, month, day);
+}
+
+export function brnCalendarReach<D>(context: BrnCalendarContext<D>, place: BrnCalendarPlace<D>, wanted: D): D {
+	const day = context.dates.startOfDay(wanted);
+	return context.disableNavigation && !brnCalendarShows(context, place.month, day) ? place.focused : day;
 }
 
 export function brnCalendarRequestedPlace<D>(

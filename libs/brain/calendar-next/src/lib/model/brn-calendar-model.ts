@@ -84,6 +84,8 @@ export interface BrnCalendarContext<D> extends BrnCalendarLimits<D> {
 	readonly month: D | null;
 	readonly weekStartsOn: number;
 	readonly numberOfMonths: number;
+	readonly pagedNavigation: boolean;
+	readonly disableNavigation: boolean;
 	readonly disabled: boolean;
 	readonly readOnly: boolean;
 	readonly preserveTime: boolean;

@@ -7,6 +7,8 @@ export const BRN_CALENDAR_TABLE_YEARS_MOVING: Record<CalendarColumn, string> = {
 	'day-focused/other-month': 'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
 	'day-focused/month-held': 'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
 	'day-focused/month-elsewhere': 'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
+	'day-focused/navigation-disabled':
+		'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
 	'days-blurred': 'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
 	'days-blurred/month-elsewhere': 'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
 	'month-input': 'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | accepted | []',
@@ -45,7 +47,15 @@ export const BRN_CALENDAR_TABLE_YEARS_MOVING: Record<CalendarColumn, string> = {
 	'key-pressed/enter-read-only': 'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
 	'key-pressed/enter-disabled-day':
 		'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
+	'key-pressed/navigation-disabled':
+		'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
+	'key-pressed/navigation-disabled-leaving':
+		'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
+	'key-pressed/navigation-disabled-enter-outside':
+		'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
 	'day-pressed': 'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
+	'day-pressed/navigation-disabled-outside':
+		'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
 	'day-pressed/month-held': 'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
 	'day-pressed/outside': 'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
 	'day-pressed/disabled-day': 'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
@@ -91,7 +101,15 @@ export const BRN_CALENDAR_TABLE_YEARS_MOVING: Record<CalendarColumn, string> = {
 		'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
 	'previous-month-pressed/disabled':
 		'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
+	'previous-month-pressed/navigation-disabled': 'years 2026-05-15 in 2026-05-01 at 2015-05-01 | accepted | []',
+	'previous-month-pressed/paged': 'years 2026-05-15 in 2026-05-01 at 2015-05-01 | accepted | []',
+	'previous-month-pressed/paged-to-min':
+		'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
 	'next-month-pressed': 'years 2026-05-15 in 2026-05-01 at 2039-05-01 | accepted | []',
+	'next-month-pressed/navigation-disabled': 'years 2026-05-15 in 2026-05-01 at 2039-05-01 | accepted | []',
+	'next-month-pressed/paged': 'years 2026-05-15 in 2026-05-01 at 2039-05-01 | accepted | []',
+	'next-month-pressed/paged-max-in-the-shown-months':
+		'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
 	'next-month-pressed/month-held': 'years 2026-05-15 in 2026-05-01 at 2039-05-01 | accepted | []',
 	'next-month-pressed/month-elsewhere': 'years 2026-08-15 in 2026-08-01 at 2039-05-01 | accepted | []',
 	'next-month-pressed/cut': 'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
@@ -107,19 +125,26 @@ export const BRN_CALENDAR_TABLE_YEARS_MOVING: Record<CalendarColumn, string> = {
 	'month-picked/second-before-min':
 		'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
 	'month-picked/rejected': 'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
+	'month-picked/navigation-disabled':
+		'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
 	'year-picked': 'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
 	'year-picked/after-max': 'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
 	'year-picked/before-min': 'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
 	'year-picked/rejected': 'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
+	'year-picked/navigation-disabled':
+		'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
 	'view-opened': 'months 2026-05-15 in 2026-05-01 at 2027-05-01 | accepted | []',
 	'view-opened/years': 'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
 	'view-opened/cursor-out-of-range': 'months 2026-05-15 in 2026-05-01 at 2027-05-01 | accepted | []',
 	'view-opened/disabled': 'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
+	'view-opened/navigation-disabled': 'months 2026-05-15 in 2026-05-01 at 2027-05-01 | accepted | []',
 	'view-closed': 'resting 2026-05-15 in 2026-05-01 | accepted | []',
 	'month-cell-pressed': 'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
 	'month-cell-pressed/cut': 'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
 	'month-cell-pressed/rejected': 'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
 	'month-cell-pressed/second': 'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
+	'month-cell-pressed/navigation-disabled':
+		'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
 	'year-cell-pressed':
 		'months 2026-05-15 in 2026-05-01 at 2029-05-01 | accepted | [{"type":"focus-cell","view":"months","date":"2029-05-01"}]',
 	'year-cell-pressed/cut':

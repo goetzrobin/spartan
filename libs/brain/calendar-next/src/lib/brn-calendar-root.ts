@@ -124,6 +124,8 @@ export class BrnCalendarRoot<D> implements BrnCalendarRef<D>, OnChanges {
 		alias: 'numberOfMonths',
 		transform: brnCalendarOptionalNumber,
 	});
+	public readonly pagedNavigation = input<boolean | undefined, unknown>(undefined, { transform: brnOptionalBoolean });
+	public readonly disableNavigation = input<boolean | undefined, unknown>(undefined, { transform: brnOptionalBoolean });
 	public readonly preserveTimeInput = input<boolean | undefined, unknown>(undefined, {
 		alias: 'preserveTime',
 		transform: brnOptionalBoolean,
@@ -187,6 +189,8 @@ export class BrnCalendarRoot<D> implements BrnCalendarRef<D>, OnChanges {
 		isDateDisabled: this.dateDisabled() ?? NEVER_DISABLED,
 		weekStartsOn: this.settings.weekStartsOn(),
 		numberOfMonths: this.settings.numberOfMonths(),
+		pagedNavigation: this.pagedNavigation() ?? false,
+		disableNavigation: this.disableNavigation() ?? false,
 		disabled: this.disabled(),
 		readOnly: this.readOnly(),
 		preserveTime: this.settings.preserveTime(),
@@ -211,6 +215,7 @@ export class BrnCalendarRoot<D> implements BrnCalendarRef<D>, OnChanges {
 	public readonly nextDisabled = computed(() =>
 		brnCalendarNavigationBlocked(this.state(), this.context(), this.place(), 1),
 	);
+	public readonly navigationDisabled = computed(() => this.disabled() || this.context().disableNavigation);
 	public readonly view = computed(() => brnCalendarViewOf(this.state()));
 	public readonly viewCells = computed(() => brnCalendarViewCells(this.state(), this.context()));
 	public readonly viewYears = computed(() => brnCalendarViewYears(this.state(), this.context(), this.place()));

@@ -18,8 +18,8 @@ function show(event: Event, value: number): void {
 	selector: '[brnCalendarMonthSelect]',
 	exportAs: 'brnCalendarMonthSelect',
 	host: {
-		'[attr.disabled]': '_calendar.disabled() ? "" : null',
-		'[attr.data-disabled]': '_calendar.disabled() ? "" : null',
+		'[attr.disabled]': '_calendar.navigationDisabled() ? "" : null',
+		'[attr.data-disabled]': '_calendar.navigationDisabled() ? "" : null',
 		'(change)': '_changed($event)',
 	},
 })
@@ -52,8 +52,8 @@ export class BrnCalendarMonthSelect<D> {
 	selector: '[brnCalendarYearSelect]',
 	exportAs: 'brnCalendarYearSelect',
 	host: {
-		'[attr.disabled]': '_calendar.disabled() ? "" : null',
-		'[attr.data-disabled]': '_calendar.disabled() ? "" : null',
+		'[attr.disabled]': '_calendar.navigationDisabled() ? "" : null',
+		'[attr.data-disabled]': '_calendar.navigationDisabled() ? "" : null',
 		'(change)': '_changed($event)',
 	},
 })

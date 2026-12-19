@@ -41,6 +41,8 @@ const TWO_LETTERS = 2;
 				'month',
 				'weekStartsOn',
 				'numberOfMonths',
+				'pagedNavigation',
+				'disableNavigation',
 				'preserveTime',
 				'minSelected',
 				'maxSelected',

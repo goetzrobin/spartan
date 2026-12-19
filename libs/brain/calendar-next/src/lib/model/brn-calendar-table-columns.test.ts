@@ -62,6 +62,10 @@ export const BRN_CALENDAR_TABLE_COLUMNS = {
 		event: { type: 'day-focused', date: day('2026-08-20') },
 		context: { month: day('2026-08-01') },
 	},
+	'day-focused/navigation-disabled': {
+		event: { type: 'day-focused', date: day('2026-06-02') },
+		context: { disableNavigation: true },
+	},
 	'days-blurred': { event: { type: 'days-blurred' }, context: {} },
 	'days-blurred/month-elsewhere': { event: { type: 'days-blurred' }, context: { month: day('2026-08-10') } },
 	'month-input': { event: { type: 'month-input' }, context: {} },
@@ -109,7 +113,17 @@ export const BRN_CALENDAR_TABLE_COLUMNS = {
 	'key-pressed/space': { event: key(' '), context: {} },
 	'key-pressed/enter-read-only': { event: key('Enter'), context: { readOnly: true } },
 	'key-pressed/enter-disabled-day': { event: key('Enter'), context: { min: day('2026-05-16') } },
+	'key-pressed/navigation-disabled': { event: key('ArrowRight'), context: { disableNavigation: true } },
+	'key-pressed/navigation-disabled-leaving': { event: key('PageDown'), context: { disableNavigation: true } },
+	'key-pressed/navigation-disabled-enter-outside': {
+		event: { ...key('Enter'), date: day('2026-06-02') },
+		context: { disableNavigation: true },
+	},
 	'day-pressed': { event: press, context: {} },
+	'day-pressed/navigation-disabled-outside': {
+		event: { ...press, date: day('2026-06-02') },
+		context: { disableNavigation: true },
+	},
 	'day-pressed/month-held': { event: { ...press, date: day('2026-06-02') }, context: { month: day('2026-05-01') } },
 	'day-pressed/outside': { event: { ...press, date: day('2026-06-02') }, context: {} },
 	'day-pressed/disabled-day': { event: press, context: { max: day('2026-05-19') } },
@@ -183,7 +197,31 @@ export const BRN_CALENDAR_TABLE_COLUMNS = {
 		context: { numberOfMonths: 2, min: day('2026-05-10') },
 	},
 	'previous-month-pressed/disabled': { event: { type: 'previous-month-pressed' }, context: { disabled: true } },
+	'previous-month-pressed/navigation-disabled': {
+		event: { type: 'previous-month-pressed' },
+		context: { disableNavigation: true },
+	},
+	'previous-month-pressed/paged': {
+		event: { type: 'previous-month-pressed' },
+		context: { numberOfMonths: 3, pagedNavigation: true },
+	},
+	'previous-month-pressed/paged-to-min': {
+		event: { type: 'previous-month-pressed' },
+		context: { numberOfMonths: 3, pagedNavigation: true, min: day('2026-04-10') },
+	},
 	'next-month-pressed': { event: { type: 'next-month-pressed' }, context: {} },
+	'next-month-pressed/navigation-disabled': {
+		event: { type: 'next-month-pressed' },
+		context: { disableNavigation: true },
+	},
+	'next-month-pressed/paged': {
+		event: { type: 'next-month-pressed' },
+		context: { numberOfMonths: 3, pagedNavigation: true },
+	},
+	'next-month-pressed/paged-max-in-the-shown-months': {
+		event: { type: 'next-month-pressed' },
+		context: { numberOfMonths: 3, pagedNavigation: true, max: day('2026-06-20') },
+	},
 	'next-month-pressed/month-held': { event: { type: 'next-month-pressed' }, context: { month: day('2026-05-01') } },
 	'next-month-pressed/month-elsewhere': {
 		event: { type: 'next-month-pressed' },
@@ -217,6 +255,10 @@ export const BRN_CALENDAR_TABLE_COLUMNS = {
 		event: { type: 'month-picked', month: 7, position: 0 },
 		context: { isDateDisabled: (date) => date.getUTCMonth() === 7 },
 	},
+	'month-picked/navigation-disabled': {
+		event: { type: 'month-picked', month: 7, position: 0 },
+		context: { disableNavigation: true },
+	},
 	'year-picked': { event: { type: 'year-picked', year: 2027, position: 0 }, context: {} },
 	'year-picked/after-max': {
 		event: { type: 'year-picked', year: 2027, position: 0 },
@@ -229,6 +271,10 @@ export const BRN_CALENDAR_TABLE_COLUMNS = {
 	'year-picked/rejected': {
 		event: { type: 'year-picked', year: 2027, position: 0 },
 		context: { isDateDisabled: (date) => date.getUTCFullYear() === 2027 },
+	},
+	'year-picked/navigation-disabled': {
+		event: { type: 'year-picked', year: 2027, position: 0 },
+		context: { disableNavigation: true },
 	},
 	...BRN_CALENDAR_TABLE_VIEW_COLUMNS,
 } satisfies Record<string, Column>;

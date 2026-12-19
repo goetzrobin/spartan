@@ -44,6 +44,8 @@ export const BRN_CALENDAR_TABLE_CONTEXT: BrnCalendarContext<Date> = {
 	isDateDisabled: () => false,
 	weekStartsOn: 0,
 	numberOfMonths: 1,
+	pagedNavigation: false,
+	disableNavigation: false,
 	disabled: false,
 	readOnly: false,
 	preserveTime: false,

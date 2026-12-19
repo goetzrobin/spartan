@@ -14,10 +14,10 @@ import type {
 	BrnCalendarState,
 	BrnCalendarStep,
 } from './brn-calendar-model';
-import { brnCalendarNearestMonth, brnCalendarPlace, brnCalendarWindow } from './brn-calendar-place';
+import { brnCalendarNearestMonth, brnCalendarPlace, brnCalendarReach, brnCalendarWindow } from './brn-calendar-place';
 import { brnCalendarPickedDate, brnCalendarSelect } from './brn-calendar-selection';
 import { brnCalendarIgnored, brnCalendarViewOpened } from './brn-calendar-view-steps';
-import { brnCalendarDayDisabled, brnCalendarStepTarget } from './brn-calendar-views';
+import { brnCalendarDayDisabled, brnCalendarPageSize, brnCalendarStepTarget } from './brn-calendar-views';
 
 function focusing<D, Cause>(context: BrnCalendarContext<D>, date: D): BrnCalendarCommand<D, Cause> {
 	return { type: 'focus-day', date, month: brnCalendarMonthStart(context.dates, date) };
@@ -62,12 +62,12 @@ function dayFocused<D, Cause>(
 	context: BrnCalendarContext<D>,
 	focused: D,
 ): BrnCalendarStep<D, Cause> {
+	const place = brnCalendarPlace(state, context);
+	if (!brnCalendarSameDay(context.dates, brnCalendarReach(context, place, focused), focused)) {
+		return brnCalendarIgnored(state);
+	}
 	const arrived: BrnCalendarStep<D, Cause> = {
-		state: {
-			kind: 'active',
-			focused,
-			month: brnCalendarWindow(context, brnCalendarPlace(state, context).month, focused),
-		},
+		state: { kind: 'active', focused, month: brnCalendarWindow(context, place.month, focused) },
 		commands: [],
 		result: 'accepted',
 	};
@@ -158,19 +158,24 @@ function keyPressed<D, Cause>(
 	const origin = keyOrigin(state, context, event.date);
 	if (event.modifiers.length === 0 && (event.key === 'Enter' || event.key === ' ')) {
 		if (brnCalendarDayDisabled(context, origin)) return brnCalendarIgnored(state);
-		const focused = dates.startOfDay(origin);
+		const focused = brnCalendarReach(context, place, origin);
 		return {
 			state: travelling(context, focused, brnCalendarWindow(context, place.month, focused), event.date),
 			commands: [
 				{ type: 'prevent-default', cause: event.cause },
 				...selecting(context, origin, 'keyboard', event.cause),
+				...(brnCalendarSameDay(dates, focused, origin) ? [] : [focusing<D, Cause>(context, focused)]),
 			],
 			result: 'accepted',
 		};
 	}
 	const move = brnCalendarKeyMove(context, event.key, event.modifiers, origin, event.direction);
 	if (move === null) return brnCalendarIgnored(state);
-	const focused = brnCalendarResolve(move.limits, move.target, move.step) ?? dates.startOfDay(origin);
+	const focused = brnCalendarReach(
+		context,
+		place,
+		brnCalendarResolve(move.limits, move.target, move.step) ?? dates.startOfDay(origin),
+	);
 	return {
 		state: travelling(context, focused, brnCalendarWindow(context, place.month, focused), event.date),
 		commands: [{ type: 'prevent-default', cause: event.cause }, focusing(context, focused)],
@@ -186,7 +191,10 @@ function monthStepped<D, Cause>(
 	const place = brnCalendarPlace(state, context);
 	const focused = brnCalendarStepTarget(context, place, step);
 	if (focused === null) return brnCalendarIgnored(state);
-	const month = brnCalendarShiftMonthStart(context.dates, place.month, step);
+	const month = brnCalendarNearestMonth(
+		context,
+		brnCalendarShiftMonthStart(context.dates, place.month, step * brnCalendarPageSize(context)),
+	);
 	return shown(state, context, focused, brnCalendarWindow(context, month, focused));
 }
 
@@ -196,7 +204,7 @@ function monthPicked<D, Cause>(
 	position: number,
 	pick: (shown: D) => D,
 ): BrnCalendarStep<D, Cause> {
-	if (context.disabled) return brnCalendarIgnored(state);
+	if (context.disabled || context.disableNavigation) return brnCalendarIgnored(state);
 	const { dates } = context;
 	const place = brnCalendarPlace(state, context);
 	const picked = brnCalendarMonthStart(dates, pick(brnCalendarShiftMonthStart(dates, place.month, position)));
@@ -229,7 +237,7 @@ export function brnCalendarDaysStep<D, Cause>(
 		case 'day-pressed': {
 			if (brnCalendarDayDisabled(context, event.date)) return brnCalendarIgnored(state);
 			const place = brnCalendarPlace(state, context);
-			const focused = dates.startOfDay(event.date);
+			const focused = brnCalendarReach(context, place, event.date);
 			return {
 				state: { kind: 'active', focused, month: brnCalendarWindow(context, place.month, focused) },
 				commands: [...selecting(context, event.date, 'day-press', event.cause), focusing(context, focused)],

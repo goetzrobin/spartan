@@ -22,6 +22,8 @@ function context(overrides: Partial<BrnCalendarContext<Date>> = {}): BrnCalendar
 		isDateDisabled: () => false,
 		weekStartsOn: 0,
 		numberOfMonths: 1,
+		pagedNavigation: false,
+		disableNavigation: false,
 		disabled: false,
 		preserveTime: false,
 		readOnly: false,
@@ -115,7 +117,54 @@ describe('the month after the next month button with three months (react-day-pic
 	});
 });
 
+describe('the month after the next month button with paged navigation (react-day-picker getNextMonth)', () => {
+	const startingMonth = new Date(2020, 4, 31);
+	const paged = { numberOfMonths: 3, pagedNavigation: true };
+
+	it('the next month is 3 months ahead [rdp-169]', () => {
+		const result = monthAfter('next-month-pressed', startingMonth, paged);
+		const expectedNextMonth = addMonths(new Date(2020, 4, 1), 3);
+		expect(result && isSameMonth(result, expectedNextMonth)).toBeTruthy();
+	});
+
+	it('the next month is undefined [rdp-170]', () => {
+		const shown = { ...paged, max: addMonths(startingMonth, 1) };
+		expect(monthAfter('next-month-pressed', startingMonth, shown)).toBe(undefined);
+	});
+
+	it('the next page starts at the month of max when the day focus would pass it', () => {
+		const settings = context({ ...paged, max: new Date(2020, 7, 20) });
+		const shown = { kind: 'resting', focused: new Date(2020, 6, 15), month: new Date(2020, 4, 1) } as const;
+		const step = nextBrnCalendarState<Date, string>(shown, { type: 'next-month-pressed' }, settings);
+		expect(brnCalendarPlace(step.state, settings)).toEqual({
+			focused: new Date(2020, 7, 15),
+			month: new Date(2020, 7, 1),
+		});
+	});
+});
+
+describe('the month after a month button with navigation disabled (react-day-picker disableNavigation)', () => {
+	it('the next month is undefined [rdp-166]', () => {
+		expect(monthAfter('next-month-pressed', new Date(2020, 4, 31), { disableNavigation: true })).toBe(undefined);
+	});
+
+	it('should return undefined if navigation is disabled [rdp-173]', () => {
+		const firstDisplayedMonth = new Date(2022, 0, 1);
+		expect(monthAfter('previous-month-pressed', firstDisplayedMonth, { disableNavigation: true })).toBeUndefined();
+	});
+});
+
 describe('the month after the previous month button (react-day-picker getPreviousMonth)', () => {
+	it('should return the correct previous month when pagedNavigation is true [rdp-176]', () => {
+		const shown = { numberOfMonths: 2, pagedNavigation: true, min: new Date(2022, 0, 1) };
+		expect(monthAfter('previous-month-pressed', new Date(2022, 2, 1), shown)).toEqual(new Date(2022, 0, 1));
+	});
+
+	it('the previous page starts at the month of min when a whole page would pass it', () => {
+		const shown = { numberOfMonths: 2, pagedNavigation: true, min: new Date(2022, 0, 1) };
+		expect(monthAfter('previous-month-pressed', new Date(2022, 1, 1), shown)).toEqual(new Date(2022, 0, 1));
+	});
+
 	it('should return the previous month if startMonth is not provided [rdp-174]', () => {
 		expect(monthAfter('previous-month-pressed', new Date(2022, 1, 1))).toEqual(new Date(2022, 0, 1));
 	});

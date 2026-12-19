@@ -25,6 +25,10 @@ export const BRN_CALENDAR_TABLE_VIEW_COLUMNS = {
 		context: { min: day('2026-07-10') },
 	},
 	'view-opened/disabled': { event: { type: 'view-opened', view: 'years' }, context: { disabled: true } },
+	'view-opened/navigation-disabled': {
+		event: { type: 'view-opened', view: 'months' },
+		context: { disableNavigation: true },
+	},
 	'view-closed': { event: { type: 'view-closed' }, context: {} },
 	'month-cell-pressed': { event: { type: 'month-cell-pressed', month: day('2026-08-01') }, context: {} },
 	'month-cell-pressed/cut': {
@@ -38,6 +42,10 @@ export const BRN_CALENDAR_TABLE_VIEW_COLUMNS = {
 	'month-cell-pressed/second': {
 		event: { type: 'month-cell-pressed', month: day('2026-08-01') },
 		context: { numberOfMonths: 2 },
+	},
+	'month-cell-pressed/navigation-disabled': {
+		event: { type: 'month-cell-pressed', month: day('2026-08-01') },
+		context: { disableNavigation: true },
 	},
 	'year-cell-pressed': { event: { type: 'year-cell-pressed', year: day('2029-01-01') }, context: {} },
 	'year-cell-pressed/cut': {
