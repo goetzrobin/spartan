@@ -1724,11 +1724,14 @@ Called from MenuRoot.test.tsx with click triggers and `role="menu"`.
 
 ### touch
 
-1. `menu-799` **opens on a tap on the trigger** (browser; gap)
+1. `menu-799` **opens on a tap on the trigger** (browser; covered)
+   brn-menu-popup-touch.spec.ts: "opens on a tap on the trigger".
    New upstream in v1.10.0 in popupConformanceTests.
-1. `menu-800` **closes on another tap on the trigger** (browser; gap)
+1. `menu-800` **closes on another tap on the trigger** (browser; covered)
+   brn-menu-popup-touch.spec.ts: "closes on another tap on the trigger".
    New upstream in v1.10.0 in popupConformanceTests.
-1. `menu-801` **covers the page with a backdrop when a tap opens it** (browser; gap)
+1. `menu-801` **covers the page with a backdrop when a tap opens it** (browser; covered)
+   brn-menu-popup-touch.spec.ts: "covers the page with a backdrop when a tap opens it".
    New upstream in v1.10.0 in popupConformanceTests; runs because the menu is modal.
 
 ## Shared suite: popupListConformanceTests
@@ -1962,7 +1965,8 @@ Called from MenuPositioner.test.tsx.
 10. `menu-679` **updates positioning when Viewport mounts and unmounts** (browser; missing feature)
     As for the hover card: the engine has no such option.
 
-11. `menu-804` **marks the anchor hidden while a scrolling ancestor clips it** (browser; gap)
+11. `menu-804` **marks the anchor hidden while a scrolling ancestor clips it** (browser; covered)
+    brn-menu-anchor-hidden.spec.ts: "marks the anchor hidden while a scrolling ancestor clips it".
     New upstream in v1.10.0 in positionerConformanceTests.
 
 ## Shared suite: filterablePopupConformanceTests
