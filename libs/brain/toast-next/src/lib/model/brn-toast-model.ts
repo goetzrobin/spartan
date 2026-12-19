@@ -1,4 +1,5 @@
 import type { BrnActivationDirection, BrnMs, BrnPx, BrnTransitionPhase } from '@spartan-ng/brain/core';
+import type { BrnToastPositionerProps } from './brn-toast-anchoring';
 import type { BrnToastSwipeEvent, BrnToastSwipeState } from './brn-toast-swipe';
 
 export type BrnToastPriority = 'low' | 'high';
@@ -22,6 +23,7 @@ export interface BrnToastDetails<Data> {
 	readonly onClose: BrnToastCallback | null;
 	readonly onRemove: BrnToastCallback | null;
 	readonly actionProps: BrnToastActionProps | null;
+	readonly positionerProps: BrnToastPositionerProps | null;
 }
 
 export type BrnToastChanges<Data> = Readonly<Partial<BrnToastDetails<Data>>>;
@@ -194,6 +196,7 @@ export function brnToastDetails<Data>(changes: BrnToastChanges<Data>): BrnToastD
 		onClose: null,
 		onRemove: null,
 		actionProps: null,
+		positionerProps: null,
 		...changes,
 	};
 }

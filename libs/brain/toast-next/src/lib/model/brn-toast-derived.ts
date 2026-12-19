@@ -106,3 +106,19 @@ export function brnToastCloseHidden(expanded: boolean, entry: BrnToastEntry<unkn
 		}
 	}
 }
+
+export function brnToastPlacementOf(placements: readonly BrnToastPlacement[], id: string): BrnToastPlacement {
+	return (
+		placements.find((placement) => placement.id === id) ?? {
+			id,
+			domIndex: -1,
+			visibleIndex: -1,
+			offsetY: brnPx(0),
+			limited: false,
+		}
+	);
+}
+
+export function brnToastStackIndex(entry: BrnToastEntry<unknown>, placement: BrnToastPlacement): number {
+	return entry.phase === 'ending' ? placement.domIndex : placement.visibleIndex;
+}
