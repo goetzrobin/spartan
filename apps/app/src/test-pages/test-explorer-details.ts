@@ -538,6 +538,14 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 		},
 		args: [],
 	},
+	'dropdown-menu-next/detached-trigger': {
+		description: 'A trigger outside the menu opens it through a handle.',
+		notes: {
+			try: 'Press Edit document, which sits outside the menu, then pick an item or press Escape.',
+			expect: 'The menu opens below the detached trigger and Escape returns focus to it.',
+		},
+		args: [],
+	},
 	'dropdown-menu-next/in-dialog': {
 		description: 'A menu opened from inside a modal dialog. Escape closes the menu first, then the dialog.',
 		notes: {
@@ -569,6 +577,14 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 			try: 'Press Team and rest the pointer on Invite users, move into the submenu, then click Email.',
 			expect:
 				'The submenu opens on hover beside its item, stays open on the way to it, and an item in it closes the whole menu.',
+		},
+		args: [],
+	},
+	'dropdown-menu-next/triggers-with-payloads': {
+		description: 'Several triggers share one menu through a handle; each passes its own payload to the content.',
+		notes: {
+			try: 'Press Alice, then Bob, then Carol while the menu is open.',
+			expect: 'One menu moves to the pressed trigger and its label names the person of that trigger.',
 		},
 		args: [],
 	},
@@ -702,6 +718,15 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 		args: [],
 	},
 	'label/custom-id': { description: null, notes: null, args: [{ key: 'id', value: "'my-id'" }] },
+	'menubar-next/cooldown': {
+		description: "With a cooldown, a trigger hovered just after its sibling's menu closed opens its menu at once.",
+		notes: {
+			try: 'Open File, press Escape, then hover Edit within a third of a second. Then close it, wait, and hover View.',
+			expect:
+				'Inside the 300 ms window Edit opens on hover alone, without its animation. After the window has passed, hovering View opens nothing until it is pressed.',
+		},
+		args: [],
+	},
 	'menubar-next/default': {
 		description: 'A bar of three menus. Once one is open, the pointer and the arrow keys move between them.',
 		notes: {

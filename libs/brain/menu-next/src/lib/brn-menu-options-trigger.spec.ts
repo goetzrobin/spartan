@@ -76,6 +76,20 @@ class OffsetHost {}
 })
 class KeysHost {}
 
+@Component({
+	imports: [BrnMenuImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div brnMenu>
+			<button brnMenuTrigger openOnHover [delay]="300" data-testid="trigger" style="margin: 200px">Open</button>
+			<div brnMenuPopup *brnMenuPortal data-testid="menu">
+				<button brnMenuItem data-testid="item-1">Item 1</button>
+			</div>
+		</div>
+	`,
+})
+class HoverDelayHost {}
+
 describe('BrnMenu trigger options', () => {
 	let fixture: ComponentFixture<unknown>;
 
@@ -147,6 +161,18 @@ describe('BrnMenu trigger options', () => {
 				expect(submenu.left).toBeCloseTo(trigger.right + 12, 0);
 				expect(submenu.top).toBeCloseTo(trigger.top, 0);
 			});
+		});
+	});
+
+	describe('open triggers', () => {
+		it('waits for the show delay before opening on hover [ngmenu-230]', async () => {
+			await create(HoverDelayHost);
+			get('trigger').dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'mouse' }));
+
+			await wait(100);
+			fixture.detectChanges();
+			expect(find('menu')).toBeNull();
+			await until(fixture, () => expect(find('menu')).not.toBeNull());
 		});
 	});
 

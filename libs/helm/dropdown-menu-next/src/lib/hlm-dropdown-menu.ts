@@ -1,4 +1,4 @@
-import { Directive } from '@angular/core';
+import { Directive, inject } from '@angular/core';
 import { BrnMenu, BrnSubmenu } from '@spartan-ng/brain/menu-next';
 import { injectBrnPopover } from '@spartan-ng/brain/popover-next';
 import { provideHlmDropdownMenuConfigLayer, provideHlmDropdownMenuSubConfigLayer } from './hlm-dropdown-menu.token';
@@ -8,11 +8,15 @@ import { provideHlmDropdownMenuConfigLayer, provideHlmDropdownMenuSubConfigLayer
 	exportAs: 'hlmDropdownMenu',
 	providers: [provideHlmDropdownMenuConfigLayer()],
 	hostDirectives: [
-		{ directive: BrnMenu, inputs: ['loopFocus', 'orientation', 'highlightItemOnHover', 'skipDisabled', 'disabled'] },
+		{
+			directive: BrnMenu,
+			inputs: ['handle', 'loopFocus', 'orientation', 'highlightItemOnHover', 'skipDisabled', 'disabled'],
+		},
 	],
 })
 export class HlmDropdownMenu {
 	public readonly menu = injectBrnPopover();
+	public readonly payload = inject(BrnMenu).payload;
 }
 
 @Directive({

@@ -55,6 +55,17 @@ describe('BrnMenu root nested menus', () => {
 		return { menu: get('menu'), submenu: get('submenu') };
 	}
 
+	it('renders root menu portal ownership without an accessibility role [menu-32]', async () => {
+		await userEvent.click(get('trigger'));
+		await until(fixture, () => expect(find('menu')).not.toBeNull());
+		const menuPortalId = portalOf(get('menu'))?.id ?? '';
+		const owner = document.querySelector('span[aria-owns]');
+
+		expect(menuPortalId).not.toBe('');
+		expect(owner?.getAttribute('aria-owns')).toBe(menuPortalId);
+		expect(owner?.hasAttribute('role')).toBe(false);
+	});
+
 	it('renders submenu portal ownership as an allowed menu child [menu-33]', async () => {
 		const { menu, submenu } = await openSubmenu();
 		const submenuPortalId = portalOf(submenu)?.id ?? '';

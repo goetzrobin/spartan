@@ -1,4 +1,13 @@
-import { Directive, ElementRef, HostAttributeToken, type OnDestroy, computed, inject, input } from '@angular/core';
+import {
+	Directive,
+	ElementRef,
+	HostAttributeToken,
+	type OnDestroy,
+	type Provider,
+	computed,
+	inject,
+	input,
+} from '@angular/core';
 import {
 	BRN_POPOVER_PORTAL_OWNER,
 	BrnPopover,
@@ -145,10 +154,14 @@ function brnMenuPortalOwner(): BrnPortalOwnerRole {
 	return inject(BRN_POPOVER_PORTAL_OWNER, { skipSelf: true });
 }
 
+export function provideBrnMenuPortalOwner(): Provider {
+	return { provide: BRN_POPOVER_PORTAL_OWNER, useFactory: brnMenuPortalOwner };
+}
+
 @Directive({
 	selector: '[brnMenuPortal]',
 	exportAs: 'brnMenuPortal',
-	providers: [{ provide: BRN_POPOVER_PORTAL_OWNER, useFactory: brnMenuPortalOwner }],
+	providers: [provideBrnMenuPortalOwner()],
 	hostDirectives: [
 		{
 			directive: BrnPopoverPortal,

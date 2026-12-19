@@ -80,6 +80,35 @@ class ExternalAnchorHost {
 	}
 }
 
+@Component({
+	imports: [BrnMenuImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div #spot style="position: fixed; top: 40px; left: 300px; width: 10px; height: 10px"></div>
+		<div
+			brnMenu
+			[defaultOpen]="true"
+			[modal]="false"
+			[anchor]="spot"
+			(openChangeDetails)="changes.push(_changeOf($event))"
+		>
+			<div brnMenuPopup *brnMenuPortal data-testid="menu" style="min-width: 120px">
+				<ng-container brnSubmenu [defaultOpen]="true" (openChangeComplete)="completed.push($event)">
+					<div brnSubmenuTrigger data-testid="more" [openOnHover]="false">More</div>
+					<div brnMenuPopup *brnMenuPortal data-testid="submenu" style="min-width: 120px">
+						<div brnMenuItem data-testid="nested">Nested</div>
+					</div>
+				</ng-container>
+			</div>
+		</div>
+	`,
+})
+class InitiallyOpenSubmenuHost {
+	public readonly changes: string[] = [];
+	public readonly completed: boolean[] = [];
+	protected readonly _changeOf = changeOf;
+}
+
 describe('BrnMenu without a trigger', () => {
 	describe.each(['ltr', 'rtl'] as const)('%s', (dir) => {
 		it.each([false, true])(
@@ -153,4 +182,16 @@ describe('BrnMenu without a trigger', () => {
 			fixture.destroy();
 		},
 	);
+
+	it('keeps an initially open submenu attached to the root [menu-516]', async () => {
+		const fixture = TestBed.createComponent(InitiallyOpenSubmenuHost);
+		const host = fixture.componentInstance;
+		await settle(fixture);
+		await until(fixture, () => {
+			expect(host.completed).toContain(true);
+		});
+		expect(document.querySelectorAll('[role="menu"]')).toHaveLength(2);
+		expect(host.changes).toEqual([]);
+		fixture.destroy();
+	});
 });
