@@ -235,7 +235,7 @@ describe('BrnNavigationMenu content transitions', () => {
 	it('gives the new content data-starting-style for its first frame only [navsrc-2]', async () => {
 		addStyle(fadingContent);
 		await openProducts();
-		await userEvent.click(get('docs'));
+		get('docs').click();
 		fixture.detectChanges();
 		expect(get('docs-content').hasAttribute('data-starting-style')).toBe(true);
 		await nextFrame();
@@ -283,7 +283,7 @@ describe('BrnNavigationMenu content transitions', () => {
 		host.value.set(null);
 		await settle(fixture);
 		expect(find('popup')).toBeNull();
-		await userEvent.click(get('products'));
+		get('products').click();
 		fixture.detectChanges();
 		expect(get('products-content').hasAttribute('data-ending-style')).toBe(false);
 		expect(get('products-content').hasAttribute('data-starting-style')).toBe(true);
