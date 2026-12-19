@@ -1,6 +1,6 @@
 # Re-pin the Base UI parity traces to v1.10.0
 
-Base UI released v1.10.0 on 2026-12-18 (tag `v1.10.0`, commit `2b0aad6`). Every Base UI trace file
+Base UI released v1.10.0 on 2026-12-18 (tag `v1.10.0`, commit `37df60d`; `2b0aad6` is the annotated tag object). Every Base UI trace file
 in `libs/brain/*/parity` names the upstream commit it was taken from. This plan moves them to the
 release tag, so a trace's id points at a test that exists in a released Base UI.
 
@@ -26,7 +26,7 @@ that is only moved inside a file is not counted.
 | `popover`                                   | 6 (+35 from `315eba7`) | 4       | `popover-next/parity/popover-traces.md`                     | 133                        |
 | `tooltip`                                   | 6                      | 1       | `tooltip-next/parity/tooltip-traces.md`                     | none                       |
 | `dialog`                                    | 3                      | 2       | `dialog-next/parity/dialog-traces.md`                       | none                       |
-| `navigation-menu`                           | 4                      | 0       | `navigation-menu-next/parity/navigation-menu-traces.md`     | none                       |
+| `navigation-menu`                           | 4                      | 0       | `navigation-menu-next/parity/navigation-menu-traces.md`     | 133                        |
 | `toast`                                     | 6                      | 0       | `toast-next/parity/toast-traces.md`                         | 139                        |
 | `drawer`                                    | 2                      | 1       | `drawer-next/parity/drawer-traces.md`                       | 136                        |
 | `otp-field`                                 | 2                      | 1       | `input-otp/parity/input-otp-traces.md`                      | 137                        |
@@ -86,7 +86,7 @@ These follow AGENTS.md and the parity README; nothing here loosens them.
 4. Done counts may go down (a moved test whose successor asserts more) or up (a new test already
    covered). Baselines follow the real count with `pnpm parity --update`; a lower baseline needs no
    approval, a higher one must be backed by tagged tests.
-5. The header line of every Base UI inventory changes to `commit 2b0aad6 (v1.10.0)`.
+5. The header line of every Base UI inventory changes to `commit 37df60d (v1.10.0)`.
 6. `pnpm parity --all --check` and `pnpm parity --map --check` pass at the end.
 
 ## Order of work
@@ -95,12 +95,13 @@ The trace files of 133-139 are on goetzrobin's open branches. Editing them on ma
 with that stack, so the work splits by owner:
 
 1. **Now, on this branch from main** (files no open PR changes): tooltip-next, dialog-next,
-   alert-dialog-next, hover-card-next, navigation-menu-next, checkbox-next and the 1.x inventories
-   (checkbox, combobox, autocomplete, select). One commit per library: the moved-suite pointers,
-   the new traces from the appendix, the header, the baseline.
+   alert-dialog-next, hover-card-next, checkbox-next and the 1.x inventories (checkbox, combobox,
+   autocomplete). One commit per library: the moved-suite pointers, the new traces from the
+   appendix, the header, the baseline.
 2. **Hand-off to the stack**: popover-next (largest: 35 + 6 new tests since `315eba7`, two moved
    suites), menu-next, context-menu-next, menubar-next, select-next, toast-next, drawer-next,
-   input-otp, scroll-area-next. Each gets the matching section of the appendix as a checklist for
+   input-otp, scroll-area-next, navigation-menu-next (133 changes its traces) and the 1.x select
+   inventory (134 rewrites it). Each gets the matching section of the appendix as a checklist for
    the owning PR. Nothing is pushed to those branches from here.
 3. **Behaviour to check first**, because an open review finding already touches it:
    - toast #6352 (restore focus after closing a toast with the pointer) against the toast focus
