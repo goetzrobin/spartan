@@ -2,7 +2,7 @@
 
 Sources, each test listed once:
 
-- Base UI `packages/react/src/toast`, commit c89b313. Ids `toast-<n>`. Each `describeConformance` call is one line.
+- Base UI `packages/react/src/toast`, commit 37df60d (v1.10.0). Ids `toast-<n>`. Each `describeConformance` call is one line.
 - ng-primitives `packages/ng-primitives/toast`, commit 9c4c57d. Ids `ngtoast-<n>`.
 
 These traces came from the sonner inventory (`libs/brain/sonner/parity/sonner-traces.md`), with their ids unchanged. toast-next follows Base UI and starts from its own tests: every trace is open until a test of toast-next carries its id. The notes the sonner port had (covered by a sonner test, gap, missing feature) described the sonner port, not toast-next, and are not carried over.
@@ -399,6 +399,17 @@ toast-next has no 1.x: the 1.x toast is the sonner port, whose 1.x tests stay in
 24. `toast-201` **keeps expanded during an active touch swipe even if mouseleave fires** (browser)
 25. `toast-202` **keeps expanded when a touch swipe is canceled without leaving the viewport** (browser)
 26. `toast-203` **collapses after a touch swipe is canceled if mouseleave already fired** (browser)
+
+### closing with the pointer
+
+New in v1.10.0 (Base UI pull 6352, abb553d): a toast pressed with the pointer remembers the element focused before it and restores it when the toast closes. toast-next records a focus origin only when the viewport is entered with F6 (`entered-by-f6` in `model/brn-toast-focus.ts`), so these start as gaps.
+
+1. `toast-238` **returns focus to the previously focused element** (browser; gap)
+2. `toast-239` **returns focus to the previously focused element after every close** (browser; gap)
+3. `toast-240` **returns focus to the element focused before the toast was first pressed** (browser; gap)
+4. `toast-241` **keeps focus in a pressed toast while another toast closes** (browser; gap)
+5. `toast-242` **returns focus to the previously focused element when all toasts close** (browser; gap)
+6. `toast-243` **returns focus to the F6 origin when a toast reached with F6 is closed with the pointer** (browser; gap)
 
 ### timers
 
