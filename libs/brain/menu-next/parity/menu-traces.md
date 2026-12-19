@@ -2154,8 +2154,8 @@ Called from MenuFilterRoot.test.tsx.
    brn-menu-modal.spec.ts: "returns focus to a clicked trigger the browser did not focus, as Safari does".
 5. `ngmenu-67` **returns focus to a trigger clicked while another menu was open** (browser; covered)
    brn-menu-modal.spec.ts: "returns focus to a trigger clicked while another menu was open".
-6. `ngmenu-68` **keeps a trigger press that joins an open already scheduled by a hover** (browser; gap)
-   Missing: no menu test for this yet.
+6. `ngmenu-68` **keeps a trigger press that joins an open already scheduled by a hover** (browser; covered)
+   brn-menu-hover-reopen.spec.ts: "keeps a trigger press that joins an open already scheduled by a hover".
 7. `ngmenu-69` **leaves focus on a control the outside click landed on** (browser; covered)
    brn-menu-modal.spec.ts: "leaves focus on a control the outside click landed on".
 
