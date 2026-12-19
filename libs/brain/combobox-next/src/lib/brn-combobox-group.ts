@@ -7,10 +7,12 @@ import { BrnComboboxStore } from './brn-combobox-store';
 	exportAs: 'brnComboboxGroupLabel',
 	host: {
 		'[id]': 'labelId()',
+		'[attr.aria-hidden]': 'ariaHidden()',
 	},
 })
 export class BrnComboboxGroupLabel {
 	public readonly id = input<string | undefined>(undefined);
+	public readonly ariaHidden = input<string | null | undefined>('true', { alias: 'aria-hidden' });
 
 	private readonly _generatedId = inject(BrnPopoverIds).next('combobox-group-label');
 	public readonly group = brnRequiredComboboxGroup();

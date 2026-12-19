@@ -4,6 +4,7 @@ import {
 	InjectionToken,
 	type OnDestroy,
 	type OnInit,
+	booleanAttribute,
 	computed,
 	inject,
 	input,
@@ -45,9 +46,9 @@ function typedInput(event: Event): boolean {
 		'[attr.aria-readonly]': '_store.control.readonly() ? "true" : null',
 		'[attr.aria-required]': '_store.control.required() ? "true" : null',
 		'[attr.data-popup-open]': '_popover.isOpen() ? "" : null',
-		'[attr.data-disabled]': '_store.control.disabled() ? "" : null',
+		'[attr.data-disabled]': '_disabled() ? "" : null',
 		'[attr.data-readonly]': '_store.control.readonly() ? "" : null',
-		'[disabled]': '_store.control.disabled()',
+		'[disabled]': '_disabled()',
 		'[readOnly]': '_store.control.readonly()',
 		'(input)': 'onInput($event)',
 		'(compositionend)': 'onCompositionEnd($event)',
@@ -58,6 +59,7 @@ function typedInput(event: Event): boolean {
 })
 export class BrnComboboxInput implements OnInit, OnDestroy {
 	public readonly id = input<string | undefined>(undefined);
+	public readonly disabled = input<boolean, unknown>(false, { transform: booleanAttribute });
 
 	protected readonly _store = inject(BrnComboboxStore);
 	protected readonly _popover = inject(BrnPopover);
@@ -66,12 +68,13 @@ export class BrnComboboxInput implements OnInit, OnDestroy {
 	private readonly _element: HTMLInputElement = inject<ElementRef<HTMLInputElement>>(ElementRef).nativeElement;
 	private readonly _cell = new BrnPopoverTriggerCell({
 		element: this._element,
-		disabled: () => this._store.control.disabled(),
+		disabled: () => this._disabled(),
 		payload: () => undefined,
 		closeDelay: () => 0,
 		press: (): BrnTriggerPress => 'ignored',
 	});
 
+	protected readonly _disabled = computed(() => this.disabled() || this._store.control.disabled());
 	private readonly _ownId = computed(() => this.id() ?? this._store.control.controlId());
 	public readonly inputId = computed(() => this._cell.id() ?? this._ownId());
 	protected readonly _listId = computed(() => brnComboboxListId(this._popover.contentId()));
