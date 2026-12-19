@@ -39,10 +39,18 @@ function relisted<Key, Value, List, Cause>(
 		}
 		case 'open': {
 			const highlight = brnSelectRelistedHighlight(state, entries, context);
-			const arrows = brnSelectAlignsItemWithTrigger(state, context) ? BRN_SELECT_NO_ARROWS : state.arrows;
+			const moved =
+				entries.length !== state.entries.length ||
+				entries.some((entry, index) => entry.key !== state.entries[index]?.key);
+			const resets = moved && brnSelectAlignsItemWithTrigger(state, context);
+			const reset: readonly BrnSelectCommand<Key, Value, List, Cause>[] = resets
+				? [{ type: 'reset-aligned-height' }]
+				: [];
+			const arrows = resets ? BRN_SELECT_NO_ARROWS : state.arrows;
 			return brnSelectStepped({ ...state, entries, highlight, arrows }, [
 				...repair,
 				...brnSelectHighlightCommands<Key, Value, List, Cause>(state.highlight, highlight, 'none', context),
+				...reset,
 			]);
 		}
 	}

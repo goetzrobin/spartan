@@ -24,6 +24,10 @@ import { BrnSelectStore } from './brn-select-store';
 		'[attr.aria-multiselectable]': '_listbox() && _select.multiple() ? "true" : null',
 		'[attr.aria-readonly]': '_listbox() && _select.control.readonly() ? "true" : null',
 		'[attr.data-instant]': '_instant()',
+		'[style.height]': '_select.aligned() ? "100%" : null',
+		'[style.position]': '_scrolls() ? "relative" : null',
+		'[style.max-height]': '_scrolls() ? "100%" : null',
+		'[style.scrollbar-width]': '_scrolls() ? "none" : null',
 		'(keydown)': 'onKeyDown($event)',
 		'(keyup)': 'onKeyUp($event)',
 		'(scroll)': 'onScroll()',
@@ -39,6 +43,7 @@ export class BrnSelectPopup implements OnDestroy {
 	private readonly _element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 	private readonly _rule = injectBrnPopoverInstantRule();
 	protected readonly _listbox = computed(() => this._select.listbox() === 'popup');
+	protected readonly _scrolls = computed(() => this._listbox() && this._select.aligned());
 	protected readonly _instant = computed(() => brnPopoverInstant(this._popover.api.state(), this._rule));
 	private readonly _unregister = this._popover.parts.registerContent(this._element, {
 		id: this.id,

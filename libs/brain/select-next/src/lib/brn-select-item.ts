@@ -156,6 +156,7 @@ export class BrnSelectItem implements BrnSelectItemRef, OnInit, OnChanges, After
 @Directive({
 	selector: '[brnSelectItemText]',
 	exportAs: 'brnSelectItemText',
+	host: { 'data-brn-select-item-text': '' },
 })
 export class BrnSelectItemText {
 	public readonly item = brnRequiredSelectItem();

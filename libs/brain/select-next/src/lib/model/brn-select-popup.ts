@@ -1,6 +1,8 @@
 import type { BrnOpenHighlight } from '@spartan-ng/brain/core';
 import { BRN_LIST_NO_HIGHLIGHT, BRN_TYPEAHEAD_IDLE } from '@spartan-ng/brain/core/pure';
 import { BRN_SELECT_NOT_ACTIVATING } from './brn-select-activation';
+import { BRN_SELECT_ALIGNMENT_PENDING } from './brn-select-alignment';
+import { brnSelectAlignmentCleared } from './brn-select-alignment-steps';
 import { brnSelectAnchoredHighlight, brnSelectHighlightCommands } from './brn-select-highlight';
 import {
 	type BrnSelectBase,
@@ -53,12 +55,13 @@ export function brnSelectOpened<Key, Value, List, Cause>(
 				dragPx: BRN_SELECT_NO_PX,
 				pressed: null,
 				itemPointer: 'mouse',
-				alignmentRefused: false,
+				alignment: BRN_SELECT_ALIGNMENT_PENDING,
 				arrows: BRN_SELECT_NO_ARROWS,
 				autoScroll: null,
 			};
 			const highlight = brnSelectAnchoredHighlight(dark, dark.highlight, context);
 			return brnSelectStepped({ ...dark, highlight }, [
+				...brnSelectAlignmentCleared<Key, Value, List, Cause>(state),
 				{ type: 'start-timer', timer: 'selection-guard', ms: context.selectionGuardMs },
 				...brnSelectHighlightCommands<Key, Value, List, Cause>(dark.highlight, highlight, 'none', context),
 			]);
@@ -118,7 +121,8 @@ export function brnSelectClosed<Key, Value, List, Cause>(
 			return brnSelectIgnored(state);
 		}
 		case 'open': {
-			const closing: Live<Key, Value, List> = { ...baseOf(state), kind: 'closing', arrows: state.arrows };
+			const { arrows, alignment } = state;
+			const closing: Live<Key, Value, List> = { ...baseOf(state), kind: 'closing', arrows, alignment };
 			return brnSelectStepped(brnSelectTypeaheadWithoutSelection(closing, context), [
 				...brnSelectTimersStopped<Key, Value, List, Cause>(state),
 				...unlit<Key, Value, List, Cause>(state),
@@ -136,10 +140,11 @@ export function brnSelectHidden<Key, Value, List, Cause>(
 			return brnSelectIgnored(state);
 		}
 		case 'closing': {
-			return brnSelectStepped(closedOf(state));
+			return brnSelectStepped(closedOf(state), brnSelectAlignmentCleared<Key, Value, List, Cause>(state));
 		}
 		case 'open': {
 			return brnSelectStepped(brnSelectTypeaheadWithoutSelection(closedOf(state), context), [
+				...brnSelectAlignmentCleared<Key, Value, List, Cause>(state),
 				...brnSelectTimersStopped<Key, Value, List, Cause>(state),
 				...unlit<Key, Value, List, Cause>(state),
 			]);

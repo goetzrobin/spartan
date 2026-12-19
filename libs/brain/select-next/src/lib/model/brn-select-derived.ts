@@ -166,8 +166,26 @@ export function brnSelectAlignsItemWithTrigger<Key, Value, List>(
 	state: BrnSelectState<Key, Value, List>,
 	context: BrnSelectContext<Value>,
 ): boolean {
-	if (state.kind !== 'open' || state.alignmentRefused) return false;
-	return context.alignItemWithTrigger && !context.filterable && context.openInput !== 'touch';
+	return state.kind === 'open' && brnSelectOwnsPlacement(state, context);
+}
+
+export function brnSelectOwnsPlacement<Key, Value, List>(
+	state: BrnSelectState<Key, Value, List>,
+	context: BrnSelectContext<Value>,
+): boolean {
+	const wanted = context.alignItemWithTrigger && !context.filterable && context.openInput !== 'touch';
+	switch (state.kind) {
+		case 'destroyed': {
+			return false;
+		}
+		case 'closed': {
+			return wanted;
+		}
+		case 'open':
+		case 'closing': {
+			return wanted && state.alignment.kind !== 'refused';
+		}
+	}
 }
 
 export function brnSelectClosesOnWindowResize<Key, Value, List>(

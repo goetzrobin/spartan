@@ -369,20 +369,20 @@ Added upstream in v1.10.0.
    rewrite brn-select-list.spec.ts: "has aria attributes when no Select.List is present".
 5. `sel-128` **places aria attributes on Select.List instead if it is present** (browser; covered)
    rewrite brn-select-list.spec.ts: "places aria attributes on Select.List instead if it is present".
-6. `sel-129` **restores transform-related inline styles after measurement** (browser; missing feature)
-   No `alignItemWithTrigger`: the CDK overlay always places the content below or above the trigger.
-7. `sel-130` **keeps alignItemWithTrigger active at browser zoom** (browser; missing feature)
-   No `alignItemWithTrigger`: the CDK overlay always places the content below or above the trigger.
-8. `sel-131` **aligns the selected item with the trigger inline start in ltr** (browser; missing feature)
-   No `alignItemWithTrigger`: the CDK overlay always places the content below or above the trigger.
-9. `sel-132` **aligns the selected item with the trigger inline start in ltr when popup padding shifts the item text** (browser; missing feature)
-   No `alignItemWithTrigger`: the CDK overlay always places the content below or above the trigger.
-10. `sel-133` **aligns the selected item with the trigger inline end in rtl** (browser; missing feature)
-    No `alignItemWithTrigger`: the CDK overlay always places the content below or above the trigger.
-11. `sel-134` **aligns the popup with the trigger inline end in rtl when no selected item text is available** (browser; missing feature)
-    No `alignItemWithTrigger`: the CDK overlay always places the content below or above the trigger.
-12. `sel-135` **keeps item text aligned with the trigger after reopening** (browser; missing feature)
-    No `alignItemWithTrigger`: the CDK overlay always places the content below or above the trigger.
+6. `sel-129` **restores transform-related inline styles after measurement** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-align.spec.ts`: "restores transform-related inline styles after measurement".
+7. `sel-130` **keeps alignItemWithTrigger active at browser zoom** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-align.spec.ts`: "keeps alignItemWithTrigger active at browser zoom".
+8. `sel-131` **aligns the selected item with the trigger inline start in ltr** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-align.spec.ts`: "aligns the selected item with the trigger inline start in ltr".
+9. `sel-132` **aligns the selected item with the trigger inline start in ltr when popup padding shifts the item text** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-align.spec.ts`: "aligns the selected item with the trigger inline start in ltr when popup padding shifts the item text".
+10. `sel-133` **aligns the selected item with the trigger inline end in rtl** (browser; covered)
+    `libs/brain/select-next/src/lib/brn-select-align.spec.ts`: "aligns the selected item with the trigger inline end in rtl".
+11. `sel-134` **aligns the popup with the trigger inline end in rtl when no selected item text is available** (browser; covered)
+    `libs/brain/select-next/src/lib/brn-select-align.spec.ts`: "aligns the popup with the trigger inline end in rtl when no selected item text is available".
+12. `sel-135` **keeps item text aligned with the trigger after reopening** (browser; covered)
+    `libs/brain/select-next/src/lib/brn-select-align.spec.ts`: "keeps item text aligned with the trigger after reopening".
 
 ### rtl alignment
 
@@ -391,45 +391,45 @@ Added upstream in v1.10.0.
 2. `sel-137` **seeds anchor width from the custom anchor on first open** (browser; missing feature)
    No `alignItemWithTrigger`: the CDK overlay always places the content below or above the trigger.
 
-3. `sel-138` **keeps scrolling the aligned list at browser zoom after the popup fills the available height** (browser; missing feature)
-   No `alignItemWithTrigger`: the CDK overlay always places the content below or above the trigger.
-4. `sel-139` **treats short popups as top-positioned when maxScrollTop is off by 1px** (browser; missing feature)
-   No `alignItemWithTrigger`: the CDK overlay always places the content below or above the trigger.
-5. `sel-140` **keeps alignItemWithTrigger active when the aligned height is fractionally below minHeight** (browser; missing feature)
-   No `alignItemWithTrigger`: the CDK overlay always places the content below or above the trigger.
-6. `sel-141` **does not resize the positioner when the list scrolls before the popup is placed** (browser; missing feature)
-   No `alignItemWithTrigger`: the CDK overlay always places the content below or above the trigger.
+3. `sel-138` **keeps scrolling the aligned list at browser zoom after the popup fills the available height** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-align-scroll.spec.ts`: "keeps scrolling the aligned list at browser zoom after the popup fills the available height".
+4. `sel-139` **treats short popups as top-positioned when maxScrollTop is off by 1px** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-align-scroll.spec.ts`: "treats short popups as top-positioned when maxScrollTop is off by 1px".
+5. `sel-140` **keeps alignItemWithTrigger active when the aligned height is fractionally below minHeight** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-align-scroll.spec.ts`: "keeps alignItemWithTrigger active when the aligned height is fractionally below minHeight".
+6. `sel-141` **does not resize the positioner when the list scrolls before the popup is placed** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-align-scroll.spec.ts`: "does not resize the positioner when the list scrolls before the popup is placed".
 
 ### aligned popup scroll resizing
 
-1. `sel-142` **anchors the popup to the viewport bottom when the selection sits near the list top** (browser; missing feature)
-   No `alignItemWithTrigger`: the CDK overlay always places the content below or above the trigger.
-2. `sel-143` **grows a bottom-anchored popup as the list is scrolled and re-pins it to the top** (browser; missing feature)
-   No `alignItemWithTrigger`: the CDK overlay always places the content below or above the trigger.
-3. `sel-144` **consumes a sub-pixel overscroll into the popup height** (browser; missing feature)
-   No `alignItemWithTrigger`: the CDK overlay always places the content below or above the trigger.
-4. `sel-145` **leaves the popup height alone when the list is already at the anchored edge** (browser; missing feature)
-   No `alignItemWithTrigger`: the CDK overlay always places the content below or above the trigger.
-5. `sel-146` **grows a top-anchored popup upward and keeps the list pinned to the bottom** (browser; missing feature)
-   No `alignItemWithTrigger`: the CDK overlay always places the content below or above the trigger.
-6. `sel-147` **stops growing a top-anchored popup once it fills the available height** (browser; missing feature)
-   No `alignItemWithTrigger`: the CDK overlay always places the content below or above the trigger.
-7. `sel-148` **pins a top-anchored popup that already fills the viewport to the end of the list** (browser; missing feature)
-   No `alignItemWithTrigger`: the CDK overlay always places the content below or above the trigger.
-8. `sel-149` **stops resizing once a max-height constrained popup is fully grown** (browser; missing feature)
-   No `alignItemWithTrigger`: the CDK overlay always places the content below or above the trigger.
-9. `sel-150` **treats a zero max-height as unconstrained rather than collapsing the popup** (browser; missing feature)
-   No `alignItemWithTrigger`: the CDK overlay always places the content below or above the trigger.
-10. `sel-151` **centers the transform origin when the positioner has no measurable height** (browser; missing feature)
-    No `alignItemWithTrigger`: the CDK overlay always places the content below or above the trigger.
-11. `sel-152` **never applies a non-positive height when the viewport collapses below the margins** (browser; missing feature)
-    No `alignItemWithTrigger`: the CDK overlay always places the content below or above the trigger.
-12. `sel-153` **ignores a pinch-zoomed visual viewport outside WebKit** (browser; missing feature)
-    No `alignItemWithTrigger`: the CDK overlay always places the content below or above the trigger.
-13. `sel-154` **ignores scroll events bubbling to the popup while a Select.List owns scrolling** (browser; missing feature)
-    No `alignItemWithTrigger`: the CDK overlay always places the content below or above the trigger.
-14. `sel-155` **grows the popup when it is itself the scroll container** (browser; missing feature)
-    No `alignItemWithTrigger`: the CDK overlay always places the content below or above the trigger.
+1. `sel-142` **anchors the popup to the viewport bottom when the selection sits near the list top** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-align-scroll.spec.ts`: "anchors the popup to the viewport bottom when the selection sits near the list top".
+2. `sel-143` **grows a bottom-anchored popup as the list is scrolled and re-pins it to the top** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-align-scroll.spec.ts`: "grows a bottom-anchored popup as the list is scrolled and re-pins it to the top".
+3. `sel-144` **consumes a sub-pixel overscroll into the popup height** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-align-scroll.spec.ts`: "consumes a sub-pixel overscroll into the popup height".
+4. `sel-145` **leaves the popup height alone when the list is already at the anchored edge** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-align-scroll.spec.ts`: "leaves the popup height alone when the list is already at the anchored edge".
+5. `sel-146` **grows a top-anchored popup upward and keeps the list pinned to the bottom** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-align-scroll.spec.ts`: "grows a top-anchored popup upward and keeps the list pinned to the bottom".
+6. `sel-147` **stops growing a top-anchored popup once it fills the available height** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-align-scroll.spec.ts`: "stops growing a top-anchored popup once it fills the available height".
+7. `sel-148` **pins a top-anchored popup that already fills the viewport to the end of the list** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-align-scroll.spec.ts`: "pins a top-anchored popup that already fills the viewport to the end of the list".
+8. `sel-149` **stops resizing once a max-height constrained popup is fully grown** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-align-scroll.spec.ts`: "stops resizing once a max-height constrained popup is fully grown".
+9. `sel-150` **treats a zero max-height as unconstrained rather than collapsing the popup** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-align-scroll.spec.ts`: "treats a zero max-height as unconstrained rather than collapsing the popup".
+10. `sel-151` **centers the transform origin when the positioner has no measurable height** (browser; covered)
+    `libs/brain/select-next/src/lib/brn-select-align-scroll.spec.ts`: "centers the transform origin when the positioner has no measurable height".
+11. `sel-152` **never applies a non-positive height when the viewport collapses below the margins** (browser; covered)
+    `libs/brain/select-next/src/lib/brn-select-align-scroll.spec.ts`: "never applies a non-positive height when the viewport collapses below the margins".
+12. `sel-153` **ignores a pinch-zoomed visual viewport outside WebKit** (browser; covered)
+    `libs/brain/select-next/src/lib/brn-select-align-scroll.spec.ts`: "ignores a pinch-zoomed visual viewport outside WebKit".
+13. `sel-154` **ignores scroll events bubbling to the popup while a Select.List owns scrolling** (browser; covered)
+    `libs/brain/select-next/src/lib/brn-select-align-scroll.spec.ts`: "ignores scroll events bubbling to the popup while a Select.List owns scrolling".
+14. `sel-155` **grows the popup when it is itself the scroll container** (browser; covered)
+    `libs/brain/select-next/src/lib/brn-select-align-scroll.spec.ts`: "grows the popup when it is itself the scroll container".
 15. `sel-156` **closes the aligned popup when the window is resized** (browser; missing feature)
     No `alignItemWithTrigger`: the CDK overlay always places the content below or above the trigger.
 
@@ -466,12 +466,12 @@ Added upstream in v1.10.0.
 
 Added upstream in v1.10.0.
 
-1. `sel-555` **aligns the selected item with the trigger while a transform animation runs on the popup** (browser; missing feature)
-   No `alignItemWithTrigger`.
-2. `sel-556` **keeps the aligned layout when a re-render recreates the item values** (browser; missing feature)
-   No `alignItemWithTrigger`.
-3. `sel-557` **paints the popup aligned with the trigger from its first frame when nothing is selected** (browser; missing feature)
-   No `alignItemWithTrigger`.
+1. `sel-555` **aligns the selected item with the trigger while a transform animation runs on the popup** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-align.spec.ts`: "aligns the selected item with the trigger while a transform animation runs on the popup".
+2. `sel-556` **keeps the aligned layout when a re-render recreates the item values** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-align.spec.ts`: "keeps the aligned layout when a re-render recreates the item values".
+3. `sel-557` **paints the popup aligned with the trigger from its first frame when nothing is selected** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-align.spec.ts`: "paints the popup aligned with the trigger from its first frame when nothing is selected".
 
 ### tabbing during the exit animation, added in v1.10.0
 
@@ -850,8 +850,8 @@ Added upstream in v1.10.0. Browser only upstream (#6491, fe3d38b).
 9. `sel-321` **re-elects the anchor when the anchor item value changes in place** (browser; gap)
 10. `sel-322` **moves the anchor to the next selected item when the anchor item leaves the list** (browser; gap)
 11. `sel-323` **re-anchors backwards when a new isItemEqualToValue identity re-runs every item** (browser; gap)
-12. `sel-324` **aligns the first selected item with the trigger when alignItemWithTrigger is active** (browser; missing feature)
-    No `alignItemWithTrigger`: the CDK overlay always places the content below or above the trigger.
+12. `sel-324` **aligns the first selected item with the trigger when alignItemWithTrigger is active** (browser; covered)
+    `libs/brain/select-next/src/lib/brn-select-align.spec.ts`: "aligns the first selected item with the trigger when alignItemWithTrigger is active".
 13. `sel-325` **anchors to the first selected item when opened with the keyboard** (browser; covered)
     `libs/brain/select-next/src/lib/brn-select-multiple.spec.ts`: "anchors to the first selected item when opened with the keyboard".
 14. `sel-326` **continues arrow navigation from the anchor rather than the top of the list** (browser; covered)
@@ -895,8 +895,8 @@ Added upstream in v1.10.0. Browser only upstream (#6491, fe3d38b).
 ### prop: highlightItemOnHover
 
 1. `sel-344` **highlights an item on mouse move by default** (browser)
-2. `sel-345` **highlights the first item after opening when alignItemWithTrigger is active and no value is selected** (browser; missing feature)
-   No `alignItemWithTrigger`: the CDK overlay always places the content below or above the trigger.
+2. `sel-345` **highlights the first item after opening when alignItemWithTrigger is active and no value is selected** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-align.spec.ts`: "highlights the first item after opening when alignItemWithTrigger is active and no value is selected".
 3. `sel-346` **does not highlight items from mouse movement when disabled** (browser)
    No `highlightItemOnHover` option: hovering an item always highlights it.
 4. `sel-347` **does not remove highlight when mousing out of popup when disabled** (browser)

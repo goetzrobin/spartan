@@ -1,5 +1,13 @@
 import { type BrnModifierKey, type BrnPx, brnMs, brnPx } from '@spartan-ng/brain/core';
 import { type BrnSelectActivation, brnSelectEchoedKey } from './brn-select-activation';
+import type {
+	BrnSelectAlignedScroll,
+	BrnSelectAlignedScrollTo,
+	BrnSelectAlignment,
+	BrnSelectAlignmentMeasure,
+	BrnSelectAlignmentPin,
+	BrnSelectBox,
+} from './brn-select-alignment';
 import { brnSelectAlignsItemWithTrigger, brnSelectAnchor, brnSelectHighlightedKey } from './brn-select-derived';
 import type { BrnSelectListSource } from './brn-select-list-part';
 import {
@@ -34,6 +42,8 @@ export type Row =
 	| 'closed/wanted'
 	| 'open/ready'
 	| 'open/listed'
+	| 'open/sizing'
+	| 'open/placed'
 	| 'open/touched'
 	| 'open/scrolling'
 	| 'open/multiple'
@@ -163,6 +173,37 @@ const OTHER_LIST: List = 'second list';
 
 const METRICS: BrnSelectScrollMetrics = { scrollTop: px(20), maxScrollTop: px(60) };
 
+function box(left: number, top: number, width: number, height: number): BrnSelectBox {
+	return { left: px(left), top: px(top), width: px(width), height: px(height) };
+}
+
+export const MEASURE: BrnSelectAlignmentMeasure = {
+	trigger: box(10, 300, 80, 30),
+	positioner: box(10, 0, 108, 200),
+	value: box(10, 300, 60, 30),
+	text: box(10, 0, 80, 30),
+	scrollHeight: px(400),
+	borderBottom: px(0),
+	marginTop: null,
+	marginBottom: null,
+	minHeight: null,
+	maxPopupHeight: null,
+	viewportWidth: px(400),
+	viewportHeight: px(720),
+	rtl: false,
+	pinchZoomed: false,
+};
+
+const SCROLL: BrnSelectAlignedScroll = {
+	scrollTop: px(100),
+	maxScrollTop: px(200),
+	positionerHeight: px(200),
+	viewportHeight: px(720),
+	marginTop: px(10),
+	marginBottom: px(10),
+	maxPopupHeight: null,
+};
+
 function sourceName(source: BrnSelectListSource<List>): string {
 	if (source.kind === 'popup') return 'popup';
 	return source.ref === LIST ? 'first' : 'second';
@@ -175,6 +216,7 @@ function listName(ref: List, id: string): string {
 const closed = marked(listed(single('banana')));
 const open = markedAndOpened(single('banana'));
 const ready = after(open, [{ type: 'selection-guard-elapsed' }]);
+const sizing = after(ready, [{ type: 'popup-positioned' }, { type: 'alignment-measured', measure: MEASURE }]);
 const echoing = after(markedAndOpened(multiple('banana')), [
 	{ type: 'selection-guard-elapsed' },
 	{
@@ -191,6 +233,8 @@ export const starts: Record<Row, State> = {
 	open,
 	'open/ready': ready,
 	'open/listed': after(ready, [{ type: 'list-added', ref: LIST, id: 'list-1' }]),
+	'open/sizing': sizing,
+	'open/placed': after(sizing, [{ type: 'alignment-sized', maxScrollTop: px(200) }]),
 	'open/touched': after(ready, [{ type: 'item-entered', key: 'a', pointerType: 'touch' }]),
 	'open/scrolling': after(ready, [{ type: 'arrow-hovered', direction: 'down', moved: true, arrowHeight: px(10) }]),
 	'open/multiple': markedAndOpened(multiple('banana')),
@@ -312,6 +356,10 @@ export const columns = {
 	'list-removed': sent({ type: 'list-removed', ref: LIST }),
 	'list-removed/other': sent({ type: 'list-removed', ref: OTHER_LIST }),
 	'list-measured': sent({ type: 'list-measured', source: { kind: 'popup' }, metrics: METRICS }),
+	'list-measured/unaligned': sent(
+		{ type: 'list-measured', source: { kind: 'popup' }, metrics: METRICS },
+		{ alignItemWithTrigger: false },
+	),
 	'list-measured/list': sent({ type: 'list-measured', source: { kind: 'list', ref: LIST }, metrics: METRICS }),
 	'list-measured/other-list': sent({
 		type: 'list-measured',
@@ -324,8 +372,12 @@ export const columns = {
 	'scroll-tick-elapsed': sent({ type: 'scroll-tick-elapsed', measure: measure(20) }),
 	'scroll-tick-elapsed/edge': sent({ type: 'scroll-tick-elapsed', measure: measure(59.5) }),
 	'scroll-tick-elapsed/no-scroller': sent({ type: 'scroll-tick-elapsed', measure: null }),
-	'popup-aligned': sent({ type: 'popup-aligned' }),
-	'alignment-refused': sent({ type: 'alignment-refused' }),
+	'popup-positioned': sent({ type: 'popup-positioned' }),
+	'popup-positioned/unaligned': sent({ type: 'popup-positioned' }, { alignItemWithTrigger: false }),
+	'alignment-measured': sent({ type: 'alignment-measured', measure: MEASURE }),
+	'alignment-sized': sent({ type: 'alignment-sized', maxScrollTop: px(200) }),
+	'aligned-scroll-measured': sent({ type: 'aligned-scroll-measured', source: { kind: 'popup' }, scroll: SCROLL }),
+	'aligned-list-settled': sent({ type: 'aligned-list-settled', source: { kind: 'popup' }, metrics: METRICS }),
 	autofilled: sent({ type: 'autofilled', text: 'CHERRY', cause: 'change' }),
 	'autofilled/mounted': sent({ type: 'autofilled', text: 'CHERRY', cause: 'change' }, { popupMounted: true }),
 	'autofilled/on-open': sent({ type: 'autofilled', text: 'CHERRY', cause: 'change' }, { itemsMounted: 'on-open' }),
@@ -406,12 +458,15 @@ export const columnsByType = {
 	'list-added': ['list-added', 'list-added/second'],
 	'list-renamed': ['list-renamed', 'list-renamed/other'],
 	'list-removed': ['list-removed', 'list-removed/other'],
-	'list-measured': ['list-measured', 'list-measured/list', 'list-measured/other-list'],
+	'list-measured': ['list-measured', 'list-measured/unaligned', 'list-measured/list', 'list-measured/other-list'],
 	'arrow-hovered': ['arrow-hovered', 'arrow-hovered/still'],
 	'arrow-left': ['arrow-left'],
 	'scroll-tick-elapsed': ['scroll-tick-elapsed', 'scroll-tick-elapsed/edge', 'scroll-tick-elapsed/no-scroller'],
-	'popup-aligned': ['popup-aligned'],
-	'alignment-refused': ['alignment-refused'],
+	'popup-positioned': ['popup-positioned', 'popup-positioned/unaligned'],
+	'alignment-measured': ['alignment-measured'],
+	'alignment-sized': ['alignment-sized'],
+	'aligned-scroll-measured': ['aligned-scroll-measured'],
+	'aligned-list-settled': ['aligned-list-settled'],
 	autofilled: ['autofilled', 'autofilled/mounted', 'autofilled/on-open'],
 	'popup-mounted': ['popup-mounted'],
 	'items-mounted-input': ['items-mounted-input', 'items-mounted-input/always', 'items-mounted-input/on-open'],
@@ -452,6 +507,43 @@ function activationKey(activation: BrnSelectActivation<Key>): string {
 	return activation.kind === 'idle' ? '' : activation.key;
 }
 
+function alignmentName(alignment: BrnSelectAlignment): string {
+	switch (alignment.kind) {
+		case 'pending':
+		case 'refused':
+		case 'sizing': {
+			return alignment.kind;
+		}
+		case 'placed': {
+			return `placed=${alignment.edge}${alignment.grows ? '+grows' : ''}`;
+		}
+	}
+}
+
+function scrollName(scroll: BrnSelectAlignedScrollTo): string {
+	switch (scroll.kind) {
+		case 'keep':
+		case 'near-end': {
+			return scroll.kind;
+		}
+		case 'set':
+		case 'near': {
+			return `${scroll.kind} ${scroll.top}`;
+		}
+	}
+}
+
+function pinName(pin: BrnSelectAlignmentPin): string {
+	switch (pin.kind) {
+		case 'top': {
+			return `top ${pin.top} height ${pin.height}`;
+		}
+		case 'bottom': {
+			return `bottom scroll ${pin.scrollTop}`;
+		}
+	}
+}
+
 export function describeState(state: State, context: Context = CONTEXT): string {
 	if (state.kind === 'destroyed') return 'destroyed';
 	const base = [
@@ -479,7 +571,7 @@ export function describeState(state: State, context: Context = CONTEXT): string 
 	if (state.kind === 'closing') return [...base, arrows].filter((part) => part !== '').join(' ');
 	const live = flags([
 		[brnSelectAlignsItemWithTrigger(state, context), 'aligned'],
-		[state.alignmentRefused, 'refused'],
+		[state.alignment.kind !== 'pending', alignmentName(state.alignment)],
 		[state.guard.selected, 'selected-ok'],
 		[state.guard.unselected, 'unselected-ok'],
 		[state.pressed !== null, `pressed=${state.pressed ?? ''}`],
@@ -535,6 +627,27 @@ export function describeCommand(command: Command): string {
 		case 'report-second-list': {
 			return 'second list ignored';
 		}
+		case 'measure-alignment': {
+			return `measure alignment text=${command.text ?? 'none'}`;
+		}
+		case 'size-aligned-popup': {
+			return `size left ${command.left} height ${command.height} margins ${command.marginTop} ${command.marginBottom}`;
+		}
+		case 'place-aligned-popup': {
+			return `place ${sourceName(command.source)} ${pinName(command.pin)} origin ${command.originY ?? 'none'}`;
+		}
+		case 'clear-alignment': {
+			return 'clear alignment';
+		}
+		case 'reset-aligned-height': {
+			return 'reset aligned height';
+		}
+		case 'measure-aligned-scroll': {
+			return `measure aligned scroll ${sourceName(command.source)}`;
+		}
+		case 'resize-aligned-popup': {
+			return `resize ${sourceName(command.source)} height ${command.height ?? 'kept'} scroll ${scrollName(command.scroll)}`;
+		}
 		case 'scroll-list': {
 			return `scroll ${command.top}`;
 		}
@@ -561,6 +674,8 @@ export function rowOf(state: State): Row {
 	if (state.autoScroll !== null) return 'open/scrolling';
 	if (state.itemPointer === 'touch') return 'open/touched';
 	if (state.list.kind === 'present') return 'open/listed';
+	if (state.alignment.kind === 'sizing') return 'open/sizing';
+	if (state.alignment.kind === 'placed') return 'open/placed';
 	return state.guard.selected ? 'open/ready' : 'open';
 }
 

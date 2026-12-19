@@ -20,6 +20,7 @@ import {
 	entry,
 	type Event,
 	listed,
+	MEASURE,
 	multiple,
 	opened,
 	px,
@@ -33,6 +34,11 @@ const closed = listed(single('banana'));
 const open = opened(single('banana'));
 const opening: Event = { type: 'popup-opened' };
 const hovered = (key: string): Event => ({ type: 'item-hovered', key, pointerType: 'mouse', moved: true });
+const sized: Event = { type: 'alignment-sized', maxScrollTop: px(200) };
+const measuring = (state: State, measure = MEASURE): State =>
+	after(state, [{ type: 'popup-positioned' }, { type: 'alignment-measured', measure }]);
+const refusedOpen = after(measuring(open, { ...MEASURE, pinchZoomed: true }), [sized]);
+const PLACED = 'place popup bottom scroll 0 origin 7.5';
 const withInput = (openInput: Context['openInput']): Context => ({ ...CONTEXT, openInput });
 
 describe('select/positioner/SelectPositioner.tsx alignItemWithTriggerActive', () => {
@@ -60,22 +66,21 @@ describe('select/positioner/SelectPositioner.tsx alignItemWithTriggerActive', ()
 
 describe('select/popup/SelectPopup.tsx', () => {
 	it('fallbackToAlignPopupToTrigger: stays off until the popup closes and is tried again on the next open', () => {
-		const refused = after(open, [{ type: 'alignment-refused' }]);
-		expect(brnSelectAlignsItemWithTrigger(refused, CONTEXT)).toBe(false);
-		const reopened = after(refused, [{ type: 'popup-closed' }, opening]);
+		expect(brnSelectAlignsItemWithTrigger(refusedOpen, CONTEXT)).toBe(false);
+		const reopened = after(refusedOpen, [{ type: 'popup-closed' }, opening]);
 		expect(brnSelectAlignsItemWithTrigger(reopened, CONTEXT)).toBe(true);
 	});
 
 	it('handleResize: the engine is asked to close on a window resize only while the item is aligned', () => {
 		expect(brnSelectClosesOnWindowResize(open, CONTEXT)).toBe(true);
-		expect(brnSelectClosesOnWindowResize(after(open, [{ type: 'alignment-refused' }]), CONTEXT)).toBe(false);
+		expect(brnSelectClosesOnWindowResize(refusedOpen, CONTEXT)).toBe(false);
 		expect(brnSelectClosesOnWindowResize(open, withInput('touch'))).toBe(false);
 		expect(brnSelectClosesOnWindowResize(closed, CONTEXT)).toBe(false);
 	});
 
 	it('highlights the first item once aligned when nothing is selected or highlighted', () => {
-		const result = step(opened(single(null)), { type: 'popup-aligned' });
-		expect(describeCommands(result.commands)).toBe('lit a@0 none, focus a');
+		const result = step(measuring(opened(single(null))), sized);
+		expect(describeCommands(result.commands)).toBe(`${PLACED}, lit a@0 none, focus a`);
 	});
 
 	it.each([
@@ -84,7 +89,7 @@ describe('select/popup/SelectPopup.tsx', () => {
 		['highlightItemOnHover is off', opened(single(null)), { highlightItemOnHover: false }],
 		['there are no items', after(brnInitialSelectState<string, string, string>(single(null)), [opening]), {}],
 	] as const)('highlights nothing once aligned when %s', (_name, state: State, context) => {
-		expect(step(state, { type: 'popup-aligned' }, context).commands).toEqual([]);
+		expect(describeCommands(step(measuring(state), sized, context).commands)).toBe(PLACED);
 	});
 });
 

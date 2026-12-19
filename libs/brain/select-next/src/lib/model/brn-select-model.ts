@@ -1,6 +1,5 @@
 import type {
 	BrnDecision,
-	BrnHighlightReason,
 	BrnListHighlight,
 	BrnModifierKey,
 	BrnMs,
@@ -13,6 +12,8 @@ import type {
 import { BRN_TYPEAHEAD_IDLE } from '@spartan-ng/brain/core/pure';
 import type { BrnFilterModality, BrnFilterPointerExit } from '@spartan-ng/brain/filter-next';
 import type { BrnSelectActivation } from './brn-select-activation';
+import type { BrnSelectAlignedScroll, BrnSelectAlignment, BrnSelectAlignmentMeasure } from './brn-select-alignment';
+import type { BrnSelectCommand } from './brn-select-command';
 import type { BrnSelectListPart, BrnSelectListSource } from './brn-select-list-part';
 import type {
 	BrnSelectArrows,
@@ -22,6 +23,7 @@ import type {
 	BrnSelectScrollMetrics,
 } from './brn-select-scroll-model';
 
+export * from './brn-select-command';
 export * from './brn-select-scroll-model';
 
 export type BrnSelectedValue<Value> =
@@ -120,12 +122,13 @@ export interface BrnSelectOpenFields<Key, Value, List> extends BrnSelectBase<Key
 	readonly dragPx: BrnPx;
 	readonly pressed: Key | null;
 	readonly itemPointer: BrnPointerType;
-	readonly alignmentRefused: boolean;
+	readonly alignment: BrnSelectAlignment;
 	readonly arrows: BrnSelectArrows;
 	readonly autoScroll: BrnSelectAutoScroll | null;
 }
 
 export interface BrnSelectClosingFields<Key, Value, List> extends BrnSelectBase<Key, Value, List> {
+	readonly alignment: BrnSelectAlignment;
 	readonly arrows: BrnSelectArrows;
 }
 
@@ -195,8 +198,19 @@ export type BrnSelectEvent<Key, Value, List, Cause> =
 	  }
 	| { readonly type: 'arrow-left' }
 	| { readonly type: 'scroll-tick-elapsed'; readonly measure: BrnSelectScrollMeasure | null }
-	| { readonly type: 'popup-aligned' }
-	| { readonly type: 'alignment-refused' }
+	| { readonly type: 'popup-positioned' }
+	| { readonly type: 'alignment-measured'; readonly measure: BrnSelectAlignmentMeasure }
+	| { readonly type: 'alignment-sized'; readonly maxScrollTop: BrnPx }
+	| {
+			readonly type: 'aligned-scroll-measured';
+			readonly source: BrnSelectListSource<List>;
+			readonly scroll: BrnSelectAlignedScroll;
+	  }
+	| {
+			readonly type: 'aligned-list-settled';
+			readonly source: BrnSelectListSource<List>;
+			readonly metrics: BrnSelectScrollMetrics;
+	  }
 	| { readonly type: 'autofilled'; readonly text: string; readonly cause: Cause }
 	| { readonly type: 'popup-mounted' }
 	| { readonly type: 'items-mounted-input' }
@@ -204,33 +218,6 @@ export type BrnSelectEvent<Key, Value, List, Cause> =
 	| { readonly type: 'destroyed' };
 
 export type BrnSelectOutsideEvent = never;
-
-export type BrnSelectCommand<Key, Value, List, Cause> =
-	| {
-			readonly type: 'propose-change';
-			readonly value: BrnSelectedValue<Value>;
-			readonly reason: BrnSelectChangeReason;
-			readonly cause: Cause | null;
-			readonly toggled: Key | null;
-	  }
-	| { readonly type: 'start-timer'; readonly timer: BrnSelectTimer; readonly ms: BrnMs }
-	| { readonly type: 'cancel-timer'; readonly timer: BrnSelectTimer }
-	| {
-			readonly type: 'report-highlight';
-			readonly key: Key | null;
-			readonly index: number;
-			readonly reason: BrnHighlightReason;
-	  }
-	| { readonly type: 'scroll-into-view'; readonly key: Key }
-	| { readonly type: 'click-item'; readonly key: Key }
-	| { readonly type: 'focus-item'; readonly key: Key; readonly preventScroll: boolean }
-	| { readonly type: 'focus-popup' }
-	| { readonly type: 'focus-trigger' }
-	| { readonly type: 'scroll-list'; readonly top: BrnPx }
-	| { readonly type: 'measure-list'; readonly source: BrnSelectListSource<List> }
-	| { readonly type: 'report-second-list'; readonly held: List; readonly rejected: List }
-	| { readonly type: 'keep-items-mounted'; readonly keep: boolean }
-	| { readonly type: 'notify-selection'; readonly notices: readonly BrnSelectIndicatorNotice<Key>[] };
 
 export interface BrnSelectResult {
 	readonly handled: boolean;

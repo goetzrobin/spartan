@@ -17,6 +17,7 @@ import {
 	ENTRIES,
 	entry,
 	listed,
+	MEASURE,
 	multiple,
 	opened,
 	px,
@@ -259,17 +260,21 @@ describe('select/positioner/SelectPositioner.tsx onMapChange', () => {
 	it('resets a single value whose item left to the initial value when that still has an item', () => {
 		const state = step(opened(single('apple')), { type: 'value-changed', value: single('banana') }).state;
 		const result = step(state, left[0]);
-		expect(describeCommands(result.commands)).toBe('propose apple none');
+		expect(describeCommands(result.commands)).toBe('propose apple none, reset aligned height');
 	});
 
 	it('resets a single value whose item left to null when the initial value has no item either', () => {
 		const result = step(opened(single('banana')), left[0]);
-		expect(describeCommands(result.commands)).toBe('propose null none, lit none@-1 none, focus popup');
+		expect(describeCommands(result.commands)).toBe(
+			'propose null none, lit none@-1 none, focus popup, reset aligned height',
+		);
 	});
 
 	it('drops the values of a multiple select whose items left', () => {
 		const result = step(opened(multiple('banana', 'cherry')), left[0]);
-		expect(describeCommands(result.commands)).toBe('propose [cherry] none, lit c@1 none, focus c');
+		expect(describeCommands(result.commands)).toBe(
+			'propose [cherry] none, lit c@1 none, focus c, reset aligned height',
+		);
 	});
 
 	it('keeps the value when the items of a popup that is not open unmount', () => {
@@ -280,7 +285,8 @@ describe('select/positioner/SelectPositioner.tsx onMapChange', () => {
 
 	it('keeps the value on the first registration of items', () => {
 		const empty = after(listed(single('banana'), []), [{ type: 'popup-opened' }]);
-		expect(step(empty, added(entry('a', 'Apple'))).commands).toEqual([]);
+		expect(describeCommands(step(empty, added(entry('a', 'Apple'))).commands)).toBe('reset aligned height');
+		expect(step(empty, added(entry('a', 'Apple')), { alignItemWithTrigger: false }).commands).toEqual([]);
 	});
 
 	it('keeps the value of a filterable select, whose filter unmounts options', () => {
@@ -289,13 +295,27 @@ describe('select/positioner/SelectPositioner.tsx onMapChange', () => {
 	});
 
 	it('hides both scroll arrows of an item-aligned popup until it is measured again', () => {
-		const scrolled = step(opened(single('banana')), {
-			type: 'list-measured',
-			source: { kind: 'popup' },
-			metrics: { scrollTop: px(20), maxScrollTop: px(60) },
-		}).state;
-		expect(step(scrolled, changed(entry('a', 'Apple'))).state).toMatchObject({
-			arrows: { up: false, down: false },
-		});
+		const scrolled = after(opened(single('banana')), [
+			{ type: 'popup-positioned' },
+			{ type: 'alignment-measured', measure: MEASURE },
+			{ type: 'alignment-sized', maxScrollTop: px(200) },
+			{ type: 'aligned-list-settled', source: { kind: 'popup' }, metrics: { scrollTop: px(20), maxScrollTop: px(60) } },
+		]);
+		expect(scrolled).toMatchObject({ arrows: { up: true, down: true } });
+		const result = step(scrolled, removed('a'));
+		expect(result.state).toMatchObject({ arrows: { up: false, down: false } });
+		expect(describeCommands(result.commands)).toBe('reset aligned height');
+	});
+
+	it('keeps the arrows and the height of an item-aligned popup when an item only changes', () => {
+		const scrolled = after(opened(single('banana')), [
+			{ type: 'popup-positioned' },
+			{ type: 'alignment-measured', measure: MEASURE },
+			{ type: 'alignment-sized', maxScrollTop: px(200) },
+			{ type: 'aligned-list-settled', source: { kind: 'popup' }, metrics: { scrollTop: px(20), maxScrollTop: px(60) } },
+		]);
+		const result = step(scrolled, changed(entry('a', 'Apple')));
+		expect(result.state).toMatchObject({ arrows: { up: true, down: true } });
+		expect(result.commands).toEqual([]);
 	});
 });

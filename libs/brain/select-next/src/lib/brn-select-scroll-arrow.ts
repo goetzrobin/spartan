@@ -27,7 +27,9 @@ export class BrnSelectScrollArrow {
 	private readonly _element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 
 	public readonly visible = computed(() => this._select.arrowVisible(this.direction));
-	protected readonly _side = computed(() => this._popover.api.placement()?.physicalSide ?? null);
+	protected readonly _side = computed(() =>
+		this._select.aligned() ? 'none' : (this._popover.api.placement()?.physicalSide ?? null),
+	);
 
 	protected onMouseMove(event: MouseEvent): void {
 		this._select.send({

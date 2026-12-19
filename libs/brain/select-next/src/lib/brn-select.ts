@@ -43,6 +43,7 @@ function brnSelectOptions(): BrnSelectOptions {
 		autoComplete: select.autoComplete,
 		multiple: select.multiple,
 		highlightItemOnHover: select.highlightItemOnHover,
+		alignItemWithTrigger: select.alignItemWithTrigger,
 		isItemEqualToValue: select.isItemEqualToValue,
 		itemToStringLabel: select.itemToStringLabel,
 		itemToStringValue: select.itemToStringValue,
@@ -101,6 +102,7 @@ export class BrnSelect implements OnChanges, OnInit {
 	public readonly autoComplete = input<string | undefined>(undefined);
 	public readonly multiple = input<boolean, unknown>(false, { transform: booleanAttribute });
 	public readonly highlightItemOnHover = input<boolean, unknown>(true, { transform: brnBooleanOrTrue });
+	public readonly alignItemWithTrigger = input<boolean, unknown>(true, { transform: brnBooleanOrTrue });
 	public readonly isItemEqualToValue = input<BrnSelectItemEquality | undefined>(undefined);
 	public readonly itemToStringLabel = input<BrnSelectItemToString | undefined>(undefined);
 	public readonly itemToStringValue = input<BrnSelectItemToString | undefined>(undefined);

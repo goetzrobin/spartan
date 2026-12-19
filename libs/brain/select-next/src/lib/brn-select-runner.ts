@@ -1,6 +1,16 @@
 import { type DestroyRef, type Injector, afterNextRender, isDevMode } from '@angular/core';
 import type { BrnHighlightReason, BrnMs, BrnTimeEnded, BrnTimeExecutor } from '@spartan-ng/brain/core';
 import { brnPx } from '@spartan-ng/brain/core';
+import {
+	type BrnSelectAlignParts,
+	brnClearSelectAlignment,
+	brnMeasureAlignedSelectScroll,
+	brnMeasureSelectAlignment,
+	brnPlaceAlignedSelect,
+	brnResetAlignedSelectHeight,
+	brnResizeAlignedSelect,
+	brnSizeAlignedSelect,
+} from './brn-select-align-dom';
 import type { BrnSelectListSource } from './model/brn-select-list-part';
 import type {
 	BrnSelectCommand,
@@ -42,6 +52,7 @@ export interface BrnSelectRunTarget {
 	readonly injector: Injector;
 	readonly destroyRef: DestroyRef;
 	scroller(): HTMLElement | null;
+	positioner(): HTMLElement | null;
 	popup(): HTMLElement | null;
 	trigger(): HTMLElement | null;
 	keepMounted(keep: boolean): void;
@@ -64,6 +75,72 @@ export function brnSelectScrollMeasure(target: BrnSelectRunTarget): BrnSelectScr
 			height: brnPx(item.element.offsetHeight),
 		})),
 	};
+}
+
+export const BRN_SELECT_VALUE_PART = 'data-brn-select-value';
+export const BRN_SELECT_ITEM_TEXT_PART = 'data-brn-select-item-text';
+
+function alignParts(target: BrnSelectRunTarget, scroller: HTMLElement | null): BrnSelectAlignParts | null {
+	const [trigger, positioner, popup] = [target.trigger(), target.positioner(), target.popup()];
+	if (trigger === null || positioner === null || popup === null || scroller === null) return null;
+	return { trigger, positioner, popup, scroller };
+}
+
+function settled(target: BrnSelectRunTarget, source: BrnSelectListSource<List>, scroller: HTMLElement): void {
+	target.send({
+		type: 'aligned-list-settled',
+		source,
+		metrics: {
+			scrollTop: brnPx(scroller.scrollTop),
+			maxScrollTop: brnPx(Math.max(0, scroller.scrollHeight - scroller.clientHeight)),
+		},
+	});
+}
+
+type AlignCommand = Extract<
+	BrnSelectProgramCommand,
+	{
+		readonly type:
+			| 'measure-alignment'
+			| 'size-aligned-popup'
+			| 'place-aligned-popup'
+			| 'measure-aligned-scroll'
+			| 'resize-aligned-popup';
+	}
+>;
+
+function runAlignCommand(command: AlignCommand, target: BrnSelectRunTarget): void {
+	const sourced = command.type === 'measure-alignment' || command.type === 'size-aligned-popup';
+	const scroller = sourced ? target.scroller() : brnSelectScroller(target.popup(), command.source);
+	const parts = alignParts(target, scroller);
+	if (parts === null) return;
+	switch (command.type) {
+		case 'measure-alignment': {
+			const value = parts.trigger.querySelector<HTMLElement>(`[${BRN_SELECT_VALUE_PART}]`);
+			const text = command.text?.element.querySelector<HTMLElement>(`[${BRN_SELECT_ITEM_TEXT_PART}]`) ?? null;
+			target.send({ type: 'alignment-measured', measure: brnMeasureSelectAlignment(parts, value, text) });
+			return;
+		}
+		case 'size-aligned-popup': {
+			target.send({ type: 'alignment-sized', maxScrollTop: brnSizeAlignedSelect(parts, command) });
+			return;
+		}
+		case 'place-aligned-popup': {
+			brnPlaceAlignedSelect(parts, command.pin, command.originY);
+			settled(target, command.source, parts.scroller);
+			return;
+		}
+		case 'measure-aligned-scroll': {
+			const scroll = brnMeasureAlignedSelectScroll(parts);
+			target.send({ type: 'aligned-scroll-measured', source: command.source, scroll });
+			return;
+		}
+		case 'resize-aligned-popup': {
+			brnResizeAlignedSelect(parts, command.height, command.scroll, command.tolerance);
+			settled(target, command.source, parts.scroller);
+			return;
+		}
+	}
 }
 
 export function brnSelectTimeEnded(ended: BrnTimeEnded<BrnSelectTimeCommand>, target: BrnSelectRunTarget): void {
@@ -129,6 +206,22 @@ export function brnRunSelectCommand(command: BrnSelectProgramCommand, target: Br
 				},
 				{ injector: target.injector },
 			);
+			return;
+		}
+		case 'measure-alignment':
+		case 'size-aligned-popup':
+		case 'place-aligned-popup':
+		case 'measure-aligned-scroll':
+		case 'resize-aligned-popup': {
+			runAlignCommand(command, target);
+			return;
+		}
+		case 'clear-alignment': {
+			brnClearSelectAlignment(target.positioner(), target.popup());
+			return;
+		}
+		case 'reset-aligned-height': {
+			brnResetAlignedSelectHeight(target.positioner());
 			return;
 		}
 		case 'report-second-list': {

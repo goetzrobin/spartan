@@ -7,6 +7,7 @@ import { BRN_SELECT_OPTIONS, BrnSelectStore } from './brn-select-store';
 	exportAs: 'brnSelectValue',
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	host: {
+		'data-brn-select-value': '',
 		'[attr.data-placeholder]': '_select.placeholder() ? "" : null',
 	},
 	template: '{{ text() }}',

@@ -7,6 +7,7 @@ import {
 	brnSelectEchoEnded,
 	brnSelectEchoedKey,
 } from './brn-select-activation';
+import { brnSelectAligning } from './brn-select-alignment-steps';
 import { brnSelectItemFocused, brnSelectItemHovered, brnSelectItemsLeft } from './brn-select-highlight';
 import {
 	brnSelectIndicatorAdded,
@@ -204,11 +205,16 @@ function live<Key, Value, List, Cause>(
 		case 'list-removed': {
 			return brnSelectListPartChanged(state, event);
 		}
+		case 'popup-positioned':
+		case 'alignment-measured':
+		case 'alignment-sized':
 		case 'list-measured':
+		case 'aligned-scroll-measured':
+		case 'aligned-list-settled': {
+			return whenOpen(state, (open) => brnSelectAligning(open, event, context));
+		}
 		case 'arrow-hovered':
-		case 'arrow-left':
-		case 'popup-aligned':
-		case 'alignment-refused': {
+		case 'arrow-left': {
 			return whenOpen(state, (open) => brnSelectPointed(open, event, context));
 		}
 		case 'scroll-tick-elapsed': {

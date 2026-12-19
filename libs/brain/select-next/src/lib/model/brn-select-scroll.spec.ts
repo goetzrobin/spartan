@@ -15,6 +15,7 @@ import {
 } from './brn-select-table-fixture.test';
 
 const TOLERANCE = px(1);
+const ANCHORED = { alignItemWithTrigger: false };
 const open = opened(single('banana'));
 const hover: Event = { type: 'arrow-hovered', direction: 'down', moved: true, arrowHeight: px(10) };
 const relit: Event = { type: 'item-hovered', key: 'c', pointerType: 'mouse', moved: true };
@@ -56,18 +57,19 @@ describe('select/root/SelectRoot.tsx handleScrollArrowVisibility', () => {
 
 describe('select/scroll-arrow/SelectScrollArrow.tsx', () => {
 	it('visible: follows the scroll position of the open popup', () => {
-		const state = after(open, [scrolled(30)]);
+		const state = after(open, [scrolled(30)], ANCHORED);
 		expect(brnSelectArrowVisible(state, 'up', CONTEXT)).toBe(true);
 		expect(brnSelectArrowVisible(state, 'down', CONTEXT)).toBe(true);
 	});
 
 	it('visible: never for a popup opened by touch, where an arrow cannot be hovered', () => {
-		const touch = after(listed(single('banana')), [{ type: 'popup-opened' }, scrolled(30)]);
+		const touch = after(listed(single('banana')), [{ type: 'popup-opened' }, scrolled(30)], { openInput: 'touch' });
+		expect(touch).toMatchObject({ arrows: { up: true, down: true } });
 		expect(brnSelectArrowVisible(touch, 'up', { ...CONTEXT, openInput: 'touch' })).toBe(false);
 	});
 
 	it('prepareUnmount: stays visible while the popup animates out and hides once it is unmounted', () => {
-		const closing = after(open, [scrolled(30), { type: 'popup-closed' }]);
+		const closing = after(open, [scrolled(30), { type: 'popup-closed' }], ANCHORED);
 		expect(brnSelectArrowVisible(closing, 'up', CONTEXT)).toBe(true);
 		expect(brnSelectArrowVisible(after(closing, [{ type: 'popup-hidden' }]), 'up', CONTEXT)).toBe(false);
 	});
