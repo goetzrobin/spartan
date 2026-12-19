@@ -9,6 +9,39 @@ Sources, each test listed once:
 
 Our own traces list our own behaviour (`libs/brain/command`, `libs/helm/command`), ids `cmd-<n>`, from what the code does today. `brnCommand` holds a search signal and a CDK `ActiveDescendantKeyManager`; `brnCommandInput` is a combobox that filters the items and moves the active item; `brnCommandItem` is an option button.
 
+## command-next: inventory and design
+
+The rewrite is `libs/brain/command-next` and `libs/helm/command-next`, beside the untouched 1.x `libs/brain/command` and `libs/helm/command`. `specs.json` next to this file adds their spec directories and `apps/ui-e2e/src/command-next`, so a test of the rewrite that carries a `cmdk-<n>`, `cmd-<n>` or `old-cmd-<n>` tag scores here. Base UI has no command; cmdk 1.1.1 is the spec after it, then the 1.x tests.
+
+Parts, with the cmdk and shadcn names they stand for:
+
+- `brnCommand` (root, cmdk `Command`, `data-slot="command"`): owns both programs, the `search` input, `searchChange` and `searchChangeDetails`, `value` (the highlighted item, cmdk `value`), `valueChange` and `valueChangeDetails`, `filter`, `score`, `normalizeQuery`, `loop`, `vimBindings`, `disabled`, and the forms binding of the search (the 1.x root was a `ControlValueAccessor` of the search).
+- `brnCommandInput` (cmdk `Command.Input`): a native `<input>` with `role="combobox"`, `aria-controls` the list and `aria-activedescendant` the highlighted item. DOM focus stays here; items are never focused.
+- `brnCommandList` (`Command.List`, `role="listbox"`), `brnCommandEmpty` (`Command.Empty`, shown when no item matches), `brnCommandGroup` (`Command.Group`, `role="group"`, hidden when none of its items matches unless `forceMount`), `brnCommandGroupLabel` (the cmdk group heading), `brnCommandItem` (`Command.Item`, `role="option"`, `value` or its text content, `keywords`, `disabled`, `forceMount`, `selected` and `selectedDetails`), `brnCommandSeparator` (`Command.Separator`, hidden while a query filters, unless `alwaysRender`), `brnCommandLoading` (`Command.Loading`, `role="progressbar"`). The shortcut is a helm part only (shadcn `CommandShortcut`, a styled `<span>`).
+- Dialog: `hlm-command-dialog` in helm composes `libs/helm/dialog-next` (shadcn `CommandDialog`); brain has no dialog part, as cmdk's `Command.Dialog` is Radix dialog plus the root.
+
+State and engines:
+
+- The list itself is `BrnFilterProgram` from `libs/brain/filter-next`, started open (inline): the registered items and groups, the raw search, the matching, the result and the highlight. The highlight is decided in the same `update` that takes the search (`value-changed`, cause `query`, `autoHighlight: 'always'`), so an Enter that follows the typed query in the same task acts on the item that matches it. The 1.x root moved the active item in an `effect`, after change detection, so a zoneless app selected the stale item.
+- The command model (`libs/brain/command-next/src/lib/model`) holds what is the command's own: whether it is enabled, disabled by its input or by a form, or destroyed; the forms listeners; and the cmdk key map. Its events are the key presses on the input, the presses on items, the search proposals of the list (accepted at once and reported with their reason), the written search (input or form) and the disabled changes. Its commands tell the list to move or highlight, report a search change, report a selection, call the forms listeners.
+- Nothing comes from `composite-next`: it moves DOM focus between items (roving tab stop), the command keeps DOM focus on its input and only points at the highlighted item.
+- Item identity is its value string (cmdk's identity too); an item without a `value` takes its trimmed text content once rendered.
+
+Owner decision, word for word: "sounds good. maybe also make it configurable like with the predicate. and yeah home/end like baseui". Applied:
+
+- Matching is a passed-in predicate (`filter`: value, search and keywords to a boolean, the default a case-insensitive contains on the value or a keyword), a scorer (`score`: value, search and keywords to a number, cmdk's `filter` shape, which ranks the matches), or off (`filter` set to `false`, cmdk `shouldFilter={false}`).
+- The search is normalized by a replaceable `normalizeQuery` (default: trim) before it is matched. filter-next hard-coded the trim; it now takes the function from its context (engine commit).
+- Home and End edit the text of the input, as in Base UI's combobox input: they never move the highlight (cmdk and 1.x jumped to the first and last item; a breaking change with its migration row).
+
+Needed from filter-next and added there as engine commits with their table rows: the replaceable `normalizeQuery`, keywords passed to a predicate, a group that stays shown (`forceMount`), and program methods for the input, the items and the groups.
+
+Open for the owner, not decided here:
+
+- cmdk ranks by its fuzzy `command-score` and sorts by default; 1.x keeps the order and matches a case-insensitive substring. The rewrite keeps the 1.x default and offers ranking through `score`.
+- cmdk does not wrap the arrows by default (`loop` false); 1.x wraps. The rewrite wraps by default (`loop` true), as 1.x and Base UI's `loopFocus`.
+- cmdk unmounts filtered items; 1.x and the rewrite keep them in the DOM and hide them (`hidden`).
+- Whether a future combobox-next or autocomplete-next shares this model: both would sit on the same `BrnFilterProgram`; only the key map, the selection and the popup differ.
+
 Each note holds the layer and one status:
 
 - **covered**: a test proves it. The spec and test title follow; the test carries the id as a tag.
