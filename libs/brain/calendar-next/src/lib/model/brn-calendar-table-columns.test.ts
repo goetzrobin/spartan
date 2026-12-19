@@ -48,8 +48,6 @@ function range(
 	);
 }
 
-const raised = { month: day('2026-03-01'), min: day('2026-08-01') };
-
 const closedOn = (closed: string) => (date: Date) => iso(date) === closed;
 
 export const BRN_CALENDAR_TABLE_COLUMNS = {
@@ -63,14 +61,14 @@ export const BRN_CALENDAR_TABLE_COLUMNS = {
 	},
 	'day-focused/month-elsewhere': {
 		event: { type: 'day-focused', date: day('2026-08-20') },
-		context: raised,
+		context: { month: day('2026-08-01') },
 	},
 	'day-focused/navigation-disabled': {
 		event: { type: 'day-focused', date: day('2026-06-02') },
 		context: { disableNavigation: true },
 	},
 	'days-blurred': { event: { type: 'days-blurred' }, context: {} },
-	'days-blurred/month-elsewhere': { event: { type: 'days-blurred' }, context: raised },
+	'days-blurred/month-elsewhere': { event: { type: 'days-blurred' }, context: { month: day('2026-08-10') } },
 	'month-input': { event: { type: 'month-input' }, context: {} },
 	'month-input/elsewhere': { event: { type: 'month-input' }, context: { month: day('2026-08-10') } },
 	'month-input/to-the-selected-day': {
@@ -94,7 +92,7 @@ export const BRN_CALENDAR_TABLE_COLUMNS = {
 	},
 	'key-pressed/month-elsewhere': {
 		event: { ...key('ArrowRight'), date: day('2026-08-31') },
-		context: raised,
+		context: { month: day('2026-08-01') },
 	},
 	'key-pressed/rtl': { event: { ...key('ArrowRight'), direction: 'rtl' }, context: {} },
 	'key-pressed/left': { event: key('ArrowLeft'), context: {} },
@@ -228,7 +226,7 @@ export const BRN_CALENDAR_TABLE_COLUMNS = {
 	'next-month-pressed/month-held': { event: { type: 'next-month-pressed' }, context: { month: day('2026-05-01') } },
 	'next-month-pressed/month-elsewhere': {
 		event: { type: 'next-month-pressed' },
-		context: raised,
+		context: { month: day('2026-08-01') },
 	},
 	'next-month-pressed/cut': { event: { type: 'next-month-pressed' }, context: { max: day('2026-06-10') } },
 	'next-month-pressed/max-in-the-shown-months': {

@@ -107,7 +107,7 @@ describe('the calendar model under a held month', () => {
 			{ type: 'next-month-pressed' },
 			may,
 		);
-		expect(calendarRowOf(asked.state)).toBe('resting-asking 2026-05-20 in 2026-05-01 asked 2026-06-20 focus none');
+		expect(calendarRowOf(asked.state)).toBe('resting-asking 2026-05-20 in 2026-05-01 asked 2026-06-20');
 		const answered = nextBrnCalendarState<Date, string>(asked.state, { type: 'month-input' }, june);
 		expect(calendarRowOf(answered.state)).toBe('resting 2026-06-20 in 2026-06-01');
 	});

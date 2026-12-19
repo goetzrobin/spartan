@@ -7,13 +7,7 @@ export type BrnCalendarState<D> =
 	| { readonly kind: 'resting'; readonly focused: D; readonly month: D }
 	| { readonly kind: 'active'; readonly focused: D; readonly month: D }
 	| { readonly kind: 'moving'; readonly focused: D; readonly month: D; readonly from: D }
-	| {
-			readonly kind: 'resting-asking';
-			readonly focused: D;
-			readonly month: D;
-			readonly asked: D;
-			readonly focus: BrnCalendarFocusDebt;
-	  }
+	| { readonly kind: 'resting-asking'; readonly focused: D; readonly month: D; readonly asked: D }
 	| { readonly kind: 'active-asking'; readonly focused: D; readonly month: D; readonly asked: D }
 	| {
 			readonly kind: 'moving-asking';
@@ -26,8 +20,6 @@ export type BrnCalendarState<D> =
 	| { readonly kind: 'years'; readonly focused: D; readonly month: D; readonly cursor: D }
 	| { readonly kind: 'months-moving'; readonly focused: D; readonly month: D; readonly cursor: D; readonly from: D }
 	| { readonly kind: 'years-moving'; readonly focused: D; readonly month: D; readonly cursor: D; readonly from: D };
-
-export type BrnCalendarFocusDebt = 'owed' | 'none';
 
 export type BrnCalendarDaysState<D> = Extract<
 	BrnCalendarState<D>,

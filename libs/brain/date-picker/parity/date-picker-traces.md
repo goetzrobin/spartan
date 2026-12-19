@@ -4326,6 +4326,7 @@ Every 1.x test of the date picker and calendar, once, under its spec file, with 
 4. `old-cal-24` **labels each grid by the header of its month** (browser)
 5. `old-cal-25` **does not shift the displayed months when focus moves within them** (browser)
 6. `old-cal-26` **shifts the displayed months when focus leaves them** (browser)
+   Difference from react-day-picker, which has no test for it: when a key leaves the shown months, upstream makes the month of the focused day the first shown month (useCalendar goToDay), with or without pagedNavigation; ours moves the shown months by as little as shows the day, so after these keys ours shows December and January where upstream would show January and February.
 7. `old-cal-27` **navigates one month at a time with the previous and next buttons** (browser)
 8. `old-cal-28` **shows a month at a given offset** (browser)
 9. `old-cal-29` **keeps the selected month at the position of its select** (browser)

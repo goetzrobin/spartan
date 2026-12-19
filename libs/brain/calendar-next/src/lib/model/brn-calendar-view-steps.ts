@@ -165,7 +165,7 @@ function monthCellPressed<D, Cause>(
 			const focused = brnCalendarNearestEnabledInMonth(context, start, dates.getDate(state.focused));
 			if (context.disabled || focused === null) return brnCalendarIgnored(state);
 			return {
-				state: { kind: 'resting', focused, month: brnCalendarWindow(context, state.month, focused) },
+				state: { kind: 'active', focused, month: brnCalendarWindow(context, state.month, focused) },
 				commands: [{ type: 'focus-day', date: focused, month: start }],
 				result: 'accepted',
 			};

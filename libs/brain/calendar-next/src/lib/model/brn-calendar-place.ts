@@ -10,7 +10,7 @@ import {
 	brnCalendarSameDay,
 	brnCalendarShiftMonthStart,
 } from './brn-calendar-dates';
-import type { BrnCalendarContext, BrnCalendarFocusDebt, BrnCalendarState } from './brn-calendar-model';
+import type { BrnCalendarContext, BrnCalendarState } from './brn-calendar-model';
 import { brnCalendarSelectionAnchor } from './brn-calendar-selection';
 
 export interface BrnCalendarPlace<D> {
@@ -140,26 +140,28 @@ export function brnCalendarAdopted<D>(state: BrnCalendarState<D>, context: BrnCa
 	}
 }
 
+function focusTravelling<D>(context: BrnCalendarContext<D>, origin: BrnCalendarPlace<D>, from: D): boolean {
+	return !brnCalendarSameDay(context.dates, from, origin.focused) && brnCalendarShows(context, origin.month, from);
+}
+
 export function brnCalendarAsking<D>(
 	state: BrnCalendarState<D>,
 	context: BrnCalendarContext<D>,
 	origin: BrnCalendarPlace<D>,
-	focus: BrnCalendarFocusDebt,
 ): BrnCalendarState<D> {
 	if (context.month === null) return state;
 	switch (state.kind) {
 		case 'resting': {
-			return { kind: 'resting-asking', focused: origin.focused, month: origin.month, asked: state.focused, focus };
+			return { kind: 'resting-asking', focused: origin.focused, month: origin.month, asked: state.focused };
 		}
 		case 'active': {
 			return { kind: 'active-asking', focused: origin.focused, month: origin.month, asked: state.focused };
 		}
 		case 'moving': {
 			const request = { focused: origin.focused, month: origin.month, asked: state.focused };
-			return brnCalendarSameDay(context.dates, state.from, origin.focused) ||
-				!brnCalendarShows(context, origin.month, state.from)
-				? { kind: 'active-asking', ...request }
-				: { kind: 'moving-asking', ...request, from: state.from };
+			return focusTravelling(context, origin, state.from)
+				? { kind: 'moving-asking', ...request, from: state.from }
+				: { kind: 'active-asking', ...request };
 		}
 		case 'pristine':
 		case 'resting-asking':

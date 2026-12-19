@@ -111,7 +111,7 @@ export const BRN_CALENDAR_TABLE_YEARS_MOVING: Record<CalendarColumn, string> = {
 	'next-month-pressed/paged-max-in-the-shown-months':
 		'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
 	'next-month-pressed/month-held': 'years 2026-05-15 in 2026-05-01 at 2039-05-01 | accepted | []',
-	'next-month-pressed/month-elsewhere': 'years 2026-08-01 in 2026-08-01 at 2039-05-01 | accepted | []',
+	'next-month-pressed/month-elsewhere': 'years 2026-08-15 in 2026-08-01 at 2039-05-01 | accepted | []',
 	'next-month-pressed/cut': 'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
 	'next-month-pressed/max-in-the-shown-months':
 		'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
@@ -165,6 +165,13 @@ export const BRN_CALENDAR_TABLE_YEARS_MOVING: Record<CalendarColumn, string> = {
 		'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
 	'month-input/navigation-disabled':
 		'years-moving 2026-08-15 in 2026-08-01 at 2027-05-01 from 2026-05-01 | accepted | []',
+	'day-focused/min-raised-past-the-held-month':
+		'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
+	'days-blurred/min-raised-past-the-held-month':
+		'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
+	'key-pressed/min-raised-past-the-held-month':
+		'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
+	'next-month-pressed/min-raised-past-the-held-month': 'years 2026-08-01 in 2026-08-01 at 2039-05-01 | accepted | []',
 	'view-opened': 'months 2026-05-15 in 2026-05-01 at 2027-05-01 | accepted | []',
 	'view-opened/years': 'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
 	'view-opened/cursor-out-of-range': 'months 2026-05-15 in 2026-05-01 at 2027-05-01 | accepted | []',

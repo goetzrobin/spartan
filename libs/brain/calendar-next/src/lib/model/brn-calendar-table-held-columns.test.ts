@@ -2,6 +2,7 @@ import { day } from './brn-calendar-table-fixture.test';
 import type { CalendarColumnCase } from './brn-calendar-table-view-columns.test';
 
 const held = { month: day('2026-05-01') };
+const raised = { month: day('2026-03-01'), min: day('2026-08-01') };
 
 function key(name: string) {
 	return {
@@ -74,4 +75,14 @@ export const BRN_CALENDAR_TABLE_HELD_COLUMNS = {
 		event: { type: 'month-input' },
 		context: { month: day('2026-08-10'), disableNavigation: true },
 	},
+	'day-focused/min-raised-past-the-held-month': {
+		event: { type: 'day-focused', date: day('2026-08-20') },
+		context: raised,
+	},
+	'days-blurred/min-raised-past-the-held-month': { event: { type: 'days-blurred' }, context: raised },
+	'key-pressed/min-raised-past-the-held-month': {
+		event: { ...key('ArrowRight'), date: day('2026-08-31') },
+		context: raised,
+	},
+	'next-month-pressed/min-raised-past-the-held-month': { event: { type: 'next-month-pressed' }, context: raised },
 } satisfies Record<string, CalendarColumnCase>;

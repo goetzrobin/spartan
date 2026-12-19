@@ -1,11 +1,10 @@
 import { brnCalendarAskingStep } from './brn-calendar-asking';
-import { brnCalendarSameDay } from './brn-calendar-dates';
+import { brnCalendarMonthStart, brnCalendarSameDay } from './brn-calendar-dates';
 import { brnCalendarDaysStep } from './brn-calendar-day-steps';
 import type {
 	BrnCalendarCommand,
 	BrnCalendarContext,
 	BrnCalendarEvent,
-	BrnCalendarFocusDebt,
 	BrnCalendarState,
 	BrnCalendarStep,
 } from './brn-calendar-model';
@@ -43,17 +42,19 @@ function stepped<D, Cause>(
 	}
 }
 
-function owed<D, Cause>(commands: readonly BrnCalendarCommand<D, Cause>[]): BrnCalendarFocusDebt {
-	return commands.some((command) => command.type === 'focus-day') ? 'owed' : 'none';
-}
-
-function runnable<D, Cause>(
-	state: BrnCalendarState<D>,
+function refocused<D, Cause>(
+	next: BrnCalendarState<D>,
 	commands: readonly BrnCalendarCommand<D, Cause>[],
+	context: BrnCalendarContext<D>,
 ): readonly BrnCalendarCommand<D, Cause>[] {
-	switch (state.kind) {
+	switch (next.kind) {
+		case 'active-asking': {
+			const held = brnCalendarMonthStart(context.dates, next.focused);
+			return commands.map((command) =>
+				command.type === 'focus-day' ? { type: 'focus-day', date: next.focused, month: held } : command,
+			);
+		}
 		case 'resting-asking':
-		case 'active-asking':
 		case 'moving-asking': {
 			return commands.filter((command) => command.type !== 'focus-day');
 		}
@@ -75,20 +76,20 @@ function announcing<D, Cause>(
 	step: BrnCalendarStep<D, Cause>,
 	context: BrnCalendarContext<D>,
 ): BrnCalendarStep<D, Cause> {
+	const { dates } = context;
 	const shown = brnCalendarPlace(state, context);
 	const held = brnCalendarAnnouncedPlace(state, context, shown);
 	const wanted = brnCalendarAnnouncedPlace(step.state, context, shown);
-	const monthAsked = !brnCalendarSameDay(context.dates, held.month, wanted.month);
-	const next = monthAsked
-		? brnCalendarAsking(step.state, context, shown, owed(step.commands))
-		: brnCalendarAdopted(step.state, context);
+	const monthAsked =
+		!brnCalendarSameDay(dates, held.month, wanted.month) && !brnCalendarSameDay(dates, shown.month, wanted.month);
+	const next = monthAsked ? brnCalendarAsking(step.state, context, shown) : brnCalendarAdopted(step.state, context);
 	const landed = brnCalendarAnnouncedPlace(next, context, shown);
 	const announced: BrnCalendarCommand<D, Cause>[] = [];
-	if (!brnCalendarSameDay(context.dates, shown.focused, landed.focused)) {
+	if (!brnCalendarSameDay(dates, shown.focused, landed.focused)) {
 		announced.push({ type: 'emit-focused-change', date: landed.focused });
 	}
 	if (monthAsked) announced.push({ type: 'emit-month-change', month: wanted.month });
-	return { state: next, commands: [...runnable(next, step.commands), ...announced], result: step.result };
+	return { state: next, commands: [...refocused(next, step.commands, context), ...announced], result: step.result };
 }
 
 function announces<D, Cause>(event: BrnCalendarEvent<D, Cause>): boolean {

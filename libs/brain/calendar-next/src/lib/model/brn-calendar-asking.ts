@@ -1,11 +1,10 @@
-import { brnCalendarMonthStart, brnCalendarSameDay } from './brn-calendar-dates';
+import { brnCalendarSameDay } from './brn-calendar-dates';
 import { brnCalendarDaysStep } from './brn-calendar-day-steps';
 import type {
 	BrnCalendarAskingState,
 	BrnCalendarContext,
 	BrnCalendarDaysState,
 	BrnCalendarEvent,
-	BrnCalendarFocusDebt,
 	BrnCalendarStep,
 } from './brn-calendar-model';
 import { brnCalendarNearestMonth, brnCalendarPlace, brnCalendarShows } from './brn-calendar-place';
@@ -65,53 +64,19 @@ function answered<D>(state: BrnCalendarAskingState<D>, context: BrnCalendarConte
 	);
 }
 
-function debt<D>(state: BrnCalendarAskingState<D>): BrnCalendarFocusDebt {
-	switch (state.kind) {
-		case 'resting-asking': {
-			return state.focus;
-		}
-		case 'active-asking':
-		case 'moving-asking': {
-			return 'none';
-		}
-	}
-}
-
-function paying<D, Cause>(
-	state: BrnCalendarAskingState<D>,
-	step: BrnCalendarStep<D, Cause>,
-	context: BrnCalendarContext<D>,
-): BrnCalendarStep<D, Cause> {
-	const { focused } = brnCalendarPlace(step.state, context);
-	switch (debt(state)) {
-		case 'none': {
-			return step;
-		}
-		case 'owed': {
-			return {
-				state: step.state,
-				commands: [
-					...step.commands,
-					{ type: 'focus-day', date: focused, month: brnCalendarMonthStart(context.dates, focused) },
-				],
-				result: step.result,
-			};
-		}
-	}
-}
-
 function landing<D, Cause>(
 	state: BrnCalendarAskingState<D>,
 	step: BrnCalendarStep<D, Cause>,
 	context: BrnCalendarContext<D>,
 ): BrnCalendarStep<D, Cause> {
-	const paid = paying(state, step, context);
 	const { focused } = brnCalendarPlace(step.state, context);
-	return {
-		state: paid.state,
-		commands: [...paid.commands, { type: 'emit-focused-change', date: focused }],
-		result: paid.result,
-	};
+	return brnCalendarSameDay(context.dates, state.focused, focused)
+		? step
+		: {
+				state: step.state,
+				commands: [...step.commands, { type: 'emit-focused-change', date: focused }],
+				result: step.result,
+			};
 }
 
 function pending<D, Cause>(
@@ -139,7 +104,7 @@ export function brnCalendarAskingStep<D, Cause>(
 		case 'month-input': {
 			return answered(state, context)
 				? landing(state, brnCalendarDaysStep(answering(state, state.asked), event, context), context)
-				: paying(state, brnCalendarDaysStep(answering(state, state.focused), event, context), context);
+				: brnCalendarDaysStep(answering(state, state.focused), event, context);
 		}
 		case 'day-focused': {
 			return arriving(state, event.date, context) ?? pending(state, event, context);

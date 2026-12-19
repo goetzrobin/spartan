@@ -98,13 +98,14 @@ describe('BrnCalendarRoot under a held month: a month cell pressed in the months
 		expect(text(tabbable())).toBe('20');
 	});
 
-	it('announces only the month and focuses no day while the parent does not answer, then pays the focus', async () => {
+	it('focuses the day it still shows while the parent does not answer, then moves to the asked day', async () => {
 		const { host, update } = await pressMonth('none');
 		expect(host.monthChanges.map(ymd)).toEqual(['2023-5-1']);
 		expect(host.focusChanges.map(ymd)).toEqual([]);
 		expect(text(one('[brnCalendarLabel]'))).toBe('2023-1');
 		expect(text(tabbable())).toBe('20');
-		expect(document.activeElement).not.toBe(tabbable());
+		expect(document.activeElement).toBe(tabbable());
+		expect(document.activeElement).not.toBe(document.body);
 		host.month.set(at(2023, 5, 1));
 		await update();
 		expect(host.focusChanges.map(ymd)).toEqual(['2023-5-20']);
