@@ -373,6 +373,10 @@
 		@apply bg-popover text-popover-foreground rounded-none;
 	}
 
+	.spartan-command-dialog {
+		@apply rounded-none;
+	}
+
 	.spartan-command-input-wrapper {
 		@apply border-b pb-0;
 	}

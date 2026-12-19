@@ -391,6 +391,10 @@
 		@apply bg-popover text-popover-foreground rounded-xl p-1;
 	}
 
+	.spartan-command-dialog {
+		@apply rounded-xl! p-0;
+	}
+
 	.spartan-command-input-wrapper {
 		@apply p-1 pb-0;
 	}
