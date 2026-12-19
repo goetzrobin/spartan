@@ -718,6 +718,15 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 		args: [],
 	},
 	'label/custom-id': { description: null, notes: null, args: [{ key: 'id', value: "'my-id'" }] },
+	'menubar-next/cooldown': {
+		description: "With a cooldown, a trigger hovered just after its sibling's menu closed opens its menu at once.",
+		notes: {
+			try: 'Open File, press Escape, then hover Edit within a third of a second. Then close it, wait, and hover View.',
+			expect:
+				'Inside the 300 ms window Edit opens on hover alone, without its animation. After the window has passed, hovering View opens nothing until it is pressed.',
+		},
+		args: [],
+	},
 	'menubar-next/default': {
 		description: 'A bar of three menus. Once one is open, the pointer and the arrow keys move between them.',
 		notes: {
