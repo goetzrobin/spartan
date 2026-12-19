@@ -102,6 +102,14 @@ describe('BrnInputOtp, Base UI OTPFieldRoot: field and accessibility', () => {
 		expect(screen.getByRole('group')).toHaveAttribute('aria-describedby', 'description-id');
 	});
 
+	it('omits aria-describedby when there are no description ids [otp-167]', async () => {
+		const { rerender } = await renderOtp('[aria-describedby]="describedBy"', { describedBy: undefined });
+		const group = screen.getByRole('group');
+		expect(group).not.toHaveAttribute('aria-describedby');
+		await rerender({ componentProperties: { describedBy: ' \t\n ' } });
+		expect(group).not.toHaveAttribute('aria-describedby');
+	});
+
 	it('forwards root `aria-labelledby` to the group only [otp-95]', async () => {
 		await render(
 			`<span id="label-id">Verification code</span><brn-input-otp length="6" aria-labelledby="label-id">${otpSlots(6)}</brn-input-otp>`,

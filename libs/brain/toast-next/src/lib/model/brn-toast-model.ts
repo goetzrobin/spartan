@@ -37,6 +37,8 @@ export type BrnToastTimer =
 
 export type BrnToastPhase = 'open' | BrnTransitionPhase;
 
+export type BrnToastCloseFocus = 'unfocused' | 'focused';
+
 export interface BrnToastEntry<Data> {
 	readonly id: string;
 	readonly content: BrnToastDetails<Data>;
@@ -45,6 +47,7 @@ export interface BrnToastEntry<Data> {
 	readonly updateKey: number;
 	readonly timer: BrnToastTimer;
 	readonly swipe: BrnToastSwipeState;
+	readonly closeFocus: BrnToastCloseFocus;
 }
 
 export type BrnToastPresence = 'outside' | 'inside' | 'inside-released' | 'leaving';
@@ -104,6 +107,7 @@ export type BrnToastEvent<Data> =
 	| { readonly type: 'enter-finished'; readonly id: string }
 	| { readonly type: 'exit-finished'; readonly id: string; readonly at: BrnMs }
 	| { readonly type: 'toast-measured'; readonly id: string; readonly height: BrnPx }
+	| { readonly type: 'close-focus-changed'; readonly id: string; readonly focus: BrnToastCloseFocus }
 	| {
 			readonly type: 'toast-swiped';
 			readonly id: string;

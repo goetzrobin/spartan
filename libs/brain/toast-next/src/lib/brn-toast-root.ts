@@ -6,7 +6,7 @@ import {
 	brnToastElementTransform,
 	brnToastNaturalHeight,
 } from './brn-toast-swipe-dom';
-import type { BrnToastPlacement } from './model/brn-toast-derived';
+import { brnToastCloseHidden, type BrnToastPlacement } from './model/brn-toast-derived';
 import type { BrnToastEntry } from './model/brn-toast-model';
 import type { BrnToastSwipeEvent } from './model/brn-toast-swipe';
 import { brnToastSwipeDirection, brnToastSwipeMovement, brnToastSwipeTransform } from './model/brn-toast-swipe-derived';
@@ -72,6 +72,8 @@ export class BrnToastRoot<Data = unknown> {
 			},
 	);
 	public readonly expanded = this._provider.expanded;
+	public readonly id = computed(() => this._entry().id);
+	public readonly closeHidden = computed(() => brnToastCloseHidden(this.expanded(), this._entry()));
 	public readonly visibleIndex = computed(() => this._placement().visibleIndex);
 	public readonly baseId = computed(() => `${this._provider.ownerId}-${this._entry().id}`);
 	public readonly titleId = computed(() => (this._entry().content.title === null ? null : `${this.baseId()}-title`));

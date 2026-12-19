@@ -55,6 +55,7 @@ export const rows = {
 			{ type: 'viewport-touch-started', at: brnMs(150) },
 			{ type: 'viewport-pointer-left', at: brnMs(200) },
 		]),
+	closeFocused: () => seed([added, { type: 'close-focus-changed', id: 'a', focus: 'focused' }]),
 	destroyed: () => seed([added, { type: 'destroyed' }]),
 } satisfies Record<string, () => BrnToastState<unknown>>;
 
@@ -100,6 +101,8 @@ export const columns = {
 	'enter-finished': { type: 'enter-finished', id: 'a' },
 	'exit-finished': { type: 'exit-finished', id: 'a', at },
 	'toast-measured': { type: 'toast-measured', id: 'a', height: brnPx(48) },
+	'close-focus-changed/focused': { type: 'close-focus-changed', id: 'a', focus: 'focused' },
+	'close-focus-changed/unfocused': { type: 'close-focus-changed', id: 'a', focus: 'unfocused' },
 	'viewport-pointer-entered': { type: 'viewport-pointer-entered', at },
 	'viewport-pointer-left': { type: 'viewport-pointer-left', at },
 	'viewport-focus-entered': { type: 'viewport-focus-entered', at },
@@ -170,7 +173,7 @@ export function describeState(state: BrnToastState<unknown>): string {
 			].join('');
 			const toasts = state.toasts.map(
 				(toast) =>
-					`${toast.id}:${toast.phase}:${timerOf(toast.timer)}:${toast.height}:u${toast.updateKey}${swipeOf(toast.swipe.kind)}`,
+					`${toast.id}:${toast.phase}:${timerOf(toast.timer)}:${toast.height}:u${toast.updateKey}${swipeOf(toast.swipe.kind)}${toast.closeFocus === 'focused' ? ':cf' : ''}`,
 			);
 			return `live[${flags}] ${toasts.join(' ') || 'none'}`;
 		}

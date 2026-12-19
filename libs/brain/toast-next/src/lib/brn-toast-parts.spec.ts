@@ -74,6 +74,22 @@ describe('BrnToast parts', () => {
 		expect(closeButton(test)).toHaveAttribute('aria-hidden', 'true');
 	});
 
+	it('keeps the close button exposed to assistive technology while it has focus', async () => {
+		const test = await renderToastHost();
+		test.provider.add({ title: 'title' });
+		await test.settle();
+		const withoutRing: FocusOptions & { readonly focusVisible: boolean } = { focusVisible: false };
+		closeButton(test).focus(withoutRing);
+		await test.settle();
+		expect(closeButton(test)).toHaveFocus();
+		expect(closeButton(test).matches(':focus-visible')).toBe(false);
+		expect(viewport(test)).not.toHaveAttribute('data-expanded');
+		expect(closeButton(test)).not.toHaveAttribute('aria-hidden');
+		closeButton(test).blur();
+		await test.settle();
+		expect(closeButton(test)).toHaveAttribute('aria-hidden', 'true');
+	});
+
 	it('marks content behind the frontmost toast with data-behind [toast-14]', async () => {
 		const test = await renderToastHost();
 		test.provider.add({ title: 'toast 1' });
@@ -161,6 +177,25 @@ describe('BrnToast parts', () => {
 		test.provider.close(id);
 		await test.settle();
 		expect((test.fixture.nativeElement as HTMLElement).querySelector('[role="alert"]')).toBe(null);
+	});
+
+	it('hides the announcer and the focus guards with one visually hidden style', async () => {
+		const test = await renderToastHost();
+		const host = test.fixture.nativeElement as HTMLElement;
+		const hidden = [
+			host.querySelector<HTMLElement>('brn-toast-announcer'),
+			test.byTestId('outer-guard'),
+			test.byTestId('leading-guard'),
+		];
+		for (const element of hidden) {
+			expect(element?.style.position).toBe('fixed');
+			expect(element?.style.top).toBe('-1px');
+			expect(element?.style.left).toBe('0px');
+			expect(element?.style.margin).toBe('0px');
+			expect(element?.style.clipPath).toBe('inset(50%)');
+			expect(element?.style.width).toBe('1px');
+			expect(element?.style.height).toBe('1px');
+		}
 	});
 
 	describe('pausing', () => {
