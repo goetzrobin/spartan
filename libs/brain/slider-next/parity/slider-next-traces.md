@@ -880,12 +880,12 @@ We have no `dragStart` or `dragEnd` outputs.
    missing feature. No `dragStart` / `dragEnd` outputs: Base UI has none; `valueCommitted` ends a drag and `data-dragging` marks one in progress. Owner decides whether to add ng-primitives' drag outputs.
 2. `ngsld-82` **should emit drag events on the thumb that moves when stacked at the maximum** (browser; missing feature)
    missing feature. No `dragStart` / `dragEnd` outputs: Base UI has none; `valueCommitted` ends a drag and `data-dragging` marks one in progress. Owner decides whether to add ng-primitives' drag outputs.
-3. `ngsld-83` **should emit dragStart and dragEnd on the low thumb when pressing near it** (browser; missing feature)
-   missing feature. No `dragStart` / `dragEnd` outputs: Base UI has none; `valueCommitted` ends a drag and `data-dragging` marks one in progress. Owner decides whether to add ng-primitives' drag outputs.
-4. `ngsld-84` **should emit dragStart and dragEnd on the high thumb when pressing near it** (browser; missing feature)
-   missing feature. No `dragStart` / `dragEnd` outputs: Base UI has none; `valueCommitted` ends a drag and `data-dragging` marks one in progress. Owner decides whether to add ng-primitives' drag outputs.
-5. `ngsld-85` **range: should emit dragStart before the value jumps to the press** (browser; missing feature)
-   missing feature. No `dragStart` / `dragEnd` outputs: Base UI has none; `valueCommitted` ends a drag and `data-dragging` marks one in progress. Owner decides whether to add ng-primitives' drag outputs.
+3. `ngsld-83` **should emit dragStart and dragEnd on the low thumb when pressing near it** (browser; covered)
+   covered through `valueChangeDetails` (reason and `activeThumbIndex`) and `valueCommittedDetails`; no `dragStart` / `dragEnd` outputs (the owner chose the reason-carrying details). Difference candidate for the lead: the outputs themselves.
+4. `ngsld-84` **should emit dragStart and dragEnd on the high thumb when pressing near it** (browser; covered)
+   covered through `valueChangeDetails` (reason and `activeThumbIndex`) and `valueCommittedDetails`; no `dragStart` / `dragEnd` outputs (the owner chose the reason-carrying details). Difference candidate for the lead: the outputs themselves.
+5. `ngsld-85` **range: should emit dragStart before the value jumps to the press** (browser; covered)
+   covered through `valueChangeDetails` (reason and `activeThumbIndex`) and `valueCommittedDetails`; no `dragStart` / `dragEnd` outputs (the owner chose the reason-carrying details). Difference candidate for the lead: the outputs themselves.
 6. `ngsld-86` **should emit dragStart only once when pressing directly on a thumb** (browser; missing feature)
    missing feature. No `dragStart` / `dragEnd` outputs: Base UI has none; `valueCommitted` ends a drag and `data-dragging` marks one in progress. Owner decides whether to add ng-primitives' drag outputs.
 7. `ngsld-87` **should emit dragStart when pointer down on low thumb** (browser; missing feature)
@@ -896,8 +896,8 @@ We have no `dragStart` or `dragEnd` outputs.
    missing feature. No `dragStart` / `dragEnd` outputs: Base UI has none; `valueCommitted` ends a drag and `data-dragging` marks one in progress. Owner decides whether to add ng-primitives' drag outputs.
 10. `ngsld-90` **should emit dragEnd when pointer up after pointer down on high thumb** (browser; missing feature)
     missing feature. No `dragStart` / `dragEnd` outputs: Base UI has none; `valueCommitted` ends a drag and `data-dragging` marks one in progress. Owner decides whether to add ng-primitives' drag outputs.
-11. `ngsld-91` **range: should not emit drag events when slider is disabled** (browser; missing feature)
-    missing feature. No `dragStart` / `dragEnd` outputs: Base UI has none; `valueCommitted` ends a drag and `data-dragging` marks one in progress. Owner decides whether to add ng-primitives' drag outputs.
+11. `ngsld-91` **range: should not emit drag events when slider is disabled** (browser; covered)
+    covered through `valueChangeDetails` (reason and `activeThumbIndex`) and `valueCommittedDetails`; no `dragStart` / `dragEnd` outputs (the owner chose the reason-carrying details). Difference candidate for the lead: the outputs themselves.
 12. `ngsld-92` **should emit events independently for each thumb** (browser; missing feature)
     missing feature. No `dragStart` / `dragEnd` outputs: Base UI has none; `valueCommitted` ends a drag and `data-dragging` marks one in progress. Owner decides whether to add ng-primitives' drag outputs.
 13. `ngsld-93` **range: should ignore pointerup from a different pointer during drag** (browser; covered)
@@ -1096,16 +1096,16 @@ We have no `dragStart` or `dragEnd` outputs.
 
 1. `ngsld-164` **should emit dragStart when pointer down on thumb** (browser; missing feature)
    missing feature. No `dragStart` / `dragEnd` outputs: Base UI has none; `valueCommitted` ends a drag and `data-dragging` marks one in progress. Owner decides whether to add ng-primitives' drag outputs.
-2. `ngsld-165` **should emit dragStart before the value jumps to a track press** (browser; missing feature)
-   missing feature. No `dragStart` / `dragEnd` outputs: Base UI has none; `valueCommitted` ends a drag and `data-dragging` marks one in progress. Owner decides whether to add ng-primitives' drag outputs.
+2. `ngsld-165` **should emit dragStart before the value jumps to a track press** (browser; covered)
+   covered through `valueChangeDetails` (reason and `activeThumbIndex`) and `valueCommittedDetails`; no `dragStart` / `dragEnd` outputs (the owner chose the reason-carrying details). Difference candidate for the lead: the outputs themselves.
 3. `ngsld-166` **should emit dragEnd when pointer up after pointer down** (browser; missing feature)
    missing feature. No `dragStart` / `dragEnd` outputs: Base UI has none; `valueCommitted` ends a drag and `data-dragging` marks one in progress. Owner decides whether to add ng-primitives' drag outputs.
 4. `ngsld-167` **should emit dragEnd when pointer cancel after pointer down** (browser; missing feature)
    missing feature. No `dragStart` / `dragEnd` outputs: Base UI has none; `valueCommitted` ends a drag and `data-dragging` marks one in progress. Owner decides whether to add ng-primitives' drag outputs.
-5. `ngsld-168` **should not emit dragStart when slider is disabled** (browser; missing feature)
-   missing feature. No `dragStart` / `dragEnd` outputs: Base UI has none; `valueCommitted` ends a drag and `data-dragging` marks one in progress. Owner decides whether to add ng-primitives' drag outputs.
-6. `ngsld-169` **should emit both events during a complete drag operation** (browser; missing feature)
-   missing feature. No `dragStart` / `dragEnd` outputs: Base UI has none; `valueCommitted` ends a drag and `data-dragging` marks one in progress. Owner decides whether to add ng-primitives' drag outputs.
+5. `ngsld-168` **should not emit dragStart when slider is disabled** (browser; covered)
+   covered through `valueChangeDetails` (reason and `activeThumbIndex`) and `valueCommittedDetails`; no `dragStart` / `dragEnd` outputs (the owner chose the reason-carrying details). Difference candidate for the lead: the outputs themselves.
+6. `ngsld-169` **should emit both events during a complete drag operation** (browser; covered)
+   covered through `valueChangeDetails` (reason and `activeThumbIndex`) and `valueCommittedDetails`; no `dragStart` / `dragEnd` outputs (the owner chose the reason-carrying details). Difference candidate for the lead: the outputs themselves.
 7. `ngsld-170` **should ignore pointermove from a different pointer during drag** (browser; covered)
    ngp thumb.
 8. `ngsld-171` **should ignore pointerup from a different pointer during drag** (browser; covered)
@@ -1118,12 +1118,12 @@ We have no `dragStart` or `dragEnd` outputs.
     missing feature, see ngsld-52.
 12. `ngsld-175` **should not focus the thumb on pointerdown when disabled** (browser; covered)
     ngp thumb.
-13. `ngsld-176` **should emit dragStart on the thumb when the track is pressed** (browser; missing feature)
-    missing feature. No `dragStart` / `dragEnd` outputs: Base UI has none; `valueCommitted` ends a drag and `data-dragging` marks one in progress. Owner decides whether to add ng-primitives' drag outputs.
-14. `ngsld-177` **should emit dragEnd on the thumb when the pointer is released** (browser; missing feature)
-    missing feature. No `dragStart` / `dragEnd` outputs: Base UI has none; `valueCommitted` ends a drag and `data-dragging` marks one in progress. Owner decides whether to add ng-primitives' drag outputs.
-15. `ngsld-178` **should emit dragEnd on the thumb when the pointer is cancelled** (browser; missing feature)
-    missing feature. No `dragStart` / `dragEnd` outputs: Base UI has none; `valueCommitted` ends a drag and `data-dragging` marks one in progress. Owner decides whether to add ng-primitives' drag outputs.
+13. `ngsld-176` **should emit dragStart on the thumb when the track is pressed** (browser; covered)
+    covered through `valueChangeDetails` (reason and `activeThumbIndex`) and `valueCommittedDetails`; no `dragStart` / `dragEnd` outputs (the owner chose the reason-carrying details). Difference candidate for the lead: the outputs themselves.
+14. `ngsld-177` **should emit dragEnd on the thumb when the pointer is released** (browser; covered)
+    covered through `valueChangeDetails` (reason and `activeThumbIndex`) and `valueCommittedDetails`; no `dragStart` / `dragEnd` outputs (the owner chose the reason-carrying details). Difference candidate for the lead: the outputs themselves.
+15. `ngsld-178` **should emit dragEnd on the thumb when the pointer is cancelled** (browser; covered)
+    covered through `valueChangeDetails` (reason and `activeThumbIndex`) and `valueCommittedDetails`; no `dragStart` / `dragEnd` outputs (the owner chose the reason-carrying details). Difference candidate for the lead: the outputs themselves.
 16. `ngsld-179` **should keep the point where the thumb was grabbed under the pointer** (browser; covered)
     ngp thumb.
 17. `ngsld-180` **should use the grab offset vertically** (browser; covered)
