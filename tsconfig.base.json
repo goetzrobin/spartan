@@ -179,6 +179,7 @@
 			"@spartan-ng/helm/menubar-next": ["libs/helm/menubar-next/src/index.ts"],
 			"@spartan-ng/helm/message": ["libs/helm/message/src/index.ts"],
 			"@spartan-ng/helm/message-scroller": ["libs/helm/message-scroller/src/index.ts"],
+			"@spartan-ng/helm/message-scroller-next": ["libs/helm/message-scroller-next/src/index.ts"],
 			"@spartan-ng/helm/native-select": ["libs/helm/native-select/src/index.ts"],
 			"@spartan-ng/helm/navigation-menu": ["libs/helm/navigation-menu/src/index.ts"],
 			"@spartan-ng/helm/navigation-menu-next": ["libs/helm/navigation-menu-next/src/index.ts"],
