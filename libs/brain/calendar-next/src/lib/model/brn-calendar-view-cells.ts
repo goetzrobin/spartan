@@ -29,10 +29,12 @@ export function brnCalendarViewOf<D>(state: BrnCalendarState<D>): BrnCalendarVie
 		case 'moving': {
 			return 'days';
 		}
-		case 'months': {
+		case 'months':
+		case 'months-moving': {
 			return 'months';
 		}
-		case 'years': {
+		case 'years':
+		case 'years-moving': {
 			return 'years';
 		}
 	}
@@ -108,10 +110,12 @@ export function brnCalendarViewCells<D>(
 		case 'moving': {
 			return [];
 		}
-		case 'months': {
+		case 'months':
+		case 'months-moving': {
 			return brnCalendarMonthCells(context, state.focused, state.cursor);
 		}
-		case 'years': {
+		case 'years':
+		case 'years-moving': {
 			return brnCalendarYearCells(context, state.focused, state.cursor);
 		}
 	}
@@ -130,10 +134,12 @@ export function brnCalendarViewYears<D>(
 		case 'moving': {
 			return { start: dates.getYear(place.month), end: dates.getYear(place.month) };
 		}
-		case 'months': {
+		case 'months':
+		case 'months-moving': {
 			return { start: dates.getYear(state.cursor), end: dates.getYear(state.cursor) };
 		}
-		case 'years': {
+		case 'years':
+		case 'years-moving': {
 			return brnCalendarYearPage(context, state.cursor);
 		}
 	}

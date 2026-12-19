@@ -297,8 +297,8 @@ Maps onto components: the brain calendar directives and hlm-calendar (rendering,
    hlm-calendar.react-day-picker.spec.ts: "should render a date picker component".
 2. `rdp-2` **render the navigation and month grids** (browser; covered)
    hlm-calendar.react-day-picker.spec.ts: "render the navigation and month grids".
-3. `rdp-3` **apply classnames and style according to props** (browser; gap)
-   Reading: hlm-calendar merges a consumer class with its spartan-calendar class through classes(); style on the host is plain Angular. No test.
+3. `rdp-3` **apply classnames and style according to props** (browser; covered)
+   hlm-calendar-formatters.react-day-picker.spec.ts: "apply classnames and style according to props". The root class is spartan-calendar; there are no week numbers.
 
 ### when a class name is explicitly undefined
 
@@ -397,7 +397,7 @@ Maps onto components: the brain calendar directives and hlm-calendar (rendering,
 ### when the `month` is changed programmatically
 
 33. `rdp-33` **should update the calendar to reflect the new month** (browser; gap)
-    Reading: focusedDate (a linkedSignal) resets when defaultFocusedDate changes, so the shown month follows the input. No test.
+    calendar-next: no controlled month input. defaultFocusedDate sets the shown month only until the first focus, press or navigation; after that an input change does not move the calendar. Open: owner decision on a month input.
 
 ### when the `month` is changed programmatically › when the controlled month removes the focused day › when a day has focus
 
@@ -407,14 +407,14 @@ Maps onto components: the brain calendar directives and hlm-calendar (rendering,
 ### when the `month` is changed programmatically › when the controlled month removes the focused day › when focus is outside the day grid
 
 35. `rdp-35` **does not move focus** (browser; gap)
-    Reading: an input change never moves DOM focus, so focus outside stays put. No test.
+    calendar-next: no controlled month input. defaultFocusedDate sets the shown month only until the first focus, press or navigation; after that an input change does not move the calendar. Open: owner decision on a month input.
 
 ### when the `month` is changed programmatically › when the month prop is rerendered with non-first-of-month dates
 
-36. `rdp-36` **normalizes the initial month to the first day** (browser; gap)
-    Reading: BrnCalendarMonth.month and months() hold startOfMonth of the focused date. No test of the normalisation.
+36. `rdp-36` **normalizes the initial month to the first day** (browser; covered)
+    brn-calendar-months.react-day-picker.spec.ts: "normalizes the initial month to the first day". defaultFocusedDate is our initial month.
 37. `rdp-37` **normalizes the rerendered month to the first day** (browser; gap)
-    Reading: as rdp-36, recomputed when the input changes. No test.
+    calendar-next: no controlled month input. defaultFocusedDate sets the shown month only until the first focus, press or navigation; after that an input change does not move the calendar. Open: owner decision on a month input.
 
 ### when the timeZone changes after mount
 
@@ -526,7 +526,7 @@ Onto the date adapter: DateLib is the counterpart of BrnDateAdapter (provideDate
 Onto components: the caption is BrnCalendarI18n.formatHeader; locale objects have no counterpart.
 
 66. `rdp-66` **should return the formatted caption** (unit; covered)
-    apps/ui-e2e/src/calendar/calendar.spec.ts: "should select focus the selected date [ngdp-1]". The header shows defaultCalendarI18n.formatHeader output ("June 2024").
+    hlm-calendar-formatters.react-day-picker.spec.ts: "should return the formatted caption". The caption is the grid name and the label text, formatted with the helm locale.
 
 ### when a locale is passed in through dateLib argument
 
@@ -544,15 +544,15 @@ Onto components: the caption is BrnCalendarI18n.formatHeader; locale objects hav
 
 Onto components: hlm-calendar renders adapter.getDate in its template, there is no day formatter.
 
-70. `rdp-70` **should return the formatted day** (browser; gap)
-    Reading: hlm-calendar renders the day number with _dateAdapter.getDate(date); there is no day formatter. No test.
+70. `rdp-70` **should return the formatted day** (browser; covered)
+    hlm-calendar-formatters.react-day-picker.spec.ts: "should return the formatted day".
 
 ## packages/react-day-picker/src/formatters/formatMonthDropdown.test.ts
 
 Onto components: the month select labels are BrnCalendarI18n.months().
 
 71. `rdp-71` **should return the formatted month dropdown label** (unit; gap)
-    Reading: the month select lists i18n months() (short names, "Nov"), not long names. No test.
+    calendar-next: the month select of hlm-calendar shows the short month name ("Nov", Intl month: 'short'), as the shadcn calendar overrides formatMonthDropdown; upstream expects the long name ("November"). Open until the owner decides between the shadcn and the react-day-picker default.
 
 ### when a locale is passed in
 
@@ -574,8 +574,8 @@ Onto neither: we have no week numbers.
 
 Onto components: BrnCalendarI18n.formatWeekdayName (index-based, no locale).
 
-76. `rdp-76` **should return the formatted weekday name** (unit; gap)
-    Reading: defaultCalendarI18n.formatWeekdayName(1) returns "Mo", used for the weekday header. No test.
+76. `rdp-76` **should return the formatted weekday name** (unit; covered)
+    hlm-calendar-formatters.react-day-picker.spec.ts: "should return the formatted weekday name". The default weekdayFormat is two-letters.
 
 ### when a locale is passed in
 
@@ -586,8 +586,8 @@ Onto components: BrnCalendarI18n.formatWeekdayName (index-based, no locale).
 
 Onto components: the year select renders BrnCalendarI18n.years() numbers.
 
-78. `rdp-78` **should return the formatted weekday name** (unit; gap)
-    Reading: the year select renders the numbers from i18n years(); formatYear formats the year in the dropdown-months header. No test.
+78. `rdp-78` **should return the formatted weekday name** (unit; covered)
+    hlm-calendar-formatters.react-day-picker.spec.ts: "should return the formatted weekday name". The option text of the year select.
 
 ## packages/react-day-picker/src/helpers/broadcastCalendar.test.ts
 
@@ -610,8 +610,8 @@ Onto components: the tab stop is the focusedDate linkedSignal plus findInitialFo
 
 82. `rdp-82` **should prioritize the day with the 'focused' modifier** (browser; covered)
     brn-calendar-marks.react-day-picker.spec.ts: "should prioritize the day with the 'focused' modifier".
-83. `rdp-83` **should fall back to the last focused day if no day has the 'focused' modifier** (browser; gap)
-    Reading: when the focused day becomes disabled, focusedDate moves to the nearest enabled day (findInitialFocusedDate), there is no last-focused fallback. No test.
+83. `rdp-83` **should fall back to the last focused day if no day has the 'focused' modifier** (browser; covered)
+    brn-calendar-marks.react-day-picker.spec.ts: "should fall back to the last focused day if no day has the 'focused' modifier". The resting state keeps the last focused day as the tab stop.
 84. `rdp-84` **should prioritize the selected day if no day is focused or last focused** (browser; covered)
     brn-calendar-marks.react-day-picker.spec.ts: "should prioritize the selected day if no day is focused or last focused".
 85. `rdp-85` **should prioritize today if no day is focused, last focused, or selected** (browser; covered)
@@ -789,10 +789,10 @@ Onto components: keyboard moves in BrnCalendarCellButton with findEnabledDate, t
 
 Onto components: BrnCalendarI18nService merges a partial config over defaultCalendarI18n.
 
-125. `rdp-125` **returns default formatters when custom formatters are not provided** (unit; gap)
-     Reading: with no provideBrnCalendarI18n the service uses defaultCalendarI18n (formatHeader, formatMonth, formatYear, formatWeekdayName); only the default years() and labels are tested. No test.
+125. `rdp-125` **returns default formatters when custom formatters are not provided** (unit; covered)
+     hlm-calendar-formatters.react-day-picker.spec.ts: "returns default formatters when custom formatters are not provided". Difference: the month select shows the short name ("Nov"), as the shadcn calendar does.
 126. `rdp-126` **merges custom formatters with default formatters** (unit; covered)
-     libs/brain/calendar/src/lib/month-year-calendar/brn-month-year-calendar-nav-button.spec.ts: "should translate a single label key and keep the defaults for the others [ng-dp-30]". use() merges a partial config over the defaults, formatters and labels alike.
+     hlm-calendar-formatters.react-day-picker.spec.ts: "merges custom formatters with default formatters". Ours has format settings, not formatter functions: a configured weekdayFormat applies and the caption and day keep their defaults.
 
 ## packages/react-day-picker/src/helpers/getInitialMonth.test.ts
 
@@ -842,9 +842,9 @@ Onto components: labels are BrnCalendarI18n functions merged over defaults; loca
 135. `rdp-135` **uses locale label functions when available** (unit; missing feature)
      No bundled translated labels or locale label sets: translations come only from functions given to provideBrnCalendarI18n.
 136. `rdp-136` **custom labels override locale labels** (unit; covered)
-     libs/brain/calendar/src/lib/month-year-calendar/brn-month-year-calendar-nav-button.spec.ts: "should translate a single label key and keep the defaults for the others [ng-dp-30]".
+     hlm-calendar-formatters.react-day-picker.spec.ts: "custom labels override locale labels". The labels input wins over the labels of provideHlmCalendarConfig.
 137. `rdp-137` **falls back to defaults when locale does not define a label** (unit; covered)
-     libs/brain/calendar/src/lib/month-year-calendar/brn-month-year-calendar-nav-button.spec.ts: "should keep the default labels when only other i18n keys are provided [ng-dp-30]".
+     hlm-calendar-formatters.react-day-picker.spec.ts: "falls back to defaults when locale does not define a label". A label the configuration leaves out keeps its English default.
 138. `rdp-138` **uses Italian locale label translations** (unit; missing feature)
      No bundled translated labels or locale label sets: translations come only from functions given to provideBrnCalendarI18n.
 139. `rdp-139` **uses French locale label translations** (unit; missing feature)
@@ -856,10 +856,10 @@ Onto components: BrnCalendarMonthSelect with i18n months(); it never disables mo
 
 ### return correct dropdown options
 
-140. `rdp-140` **when navStart and navEnd are defined** (unit; gap)
-     Reading: the month select always offers all 12 months from i18n months(), none disabled. No test.
-141. `rdp-141` **when navStart and navEnd are undefined** (unit; gap)
-     Reading: the month select always offers all 12 months from i18n months(), none disabled. No test.
+140. `rdp-140` **when navStart and navEnd are defined** (unit; covered)
+     brn-calendar-months.react-day-picker.spec.ts: "when navStart and navEnd are defined". min and max are our navStart and navEnd; the labels are the helm calendar's (rdp-125).
+141. `rdp-141` **when navStart and navEnd are undefined** (unit; covered)
+     brn-calendar-months.react-day-picker.spec.ts: "when navStart and navEnd are undefined".
 142. `rdp-142` **when less than 12 months between start and end month** (browser; missing feature)
      The month select never disables months outside min/max; a picked month is constrained to min/max instead (BrnCalendarMonthSelect).
 143. `rdp-143` **return undefined when navStart is undefined** (browser; missing feature)
@@ -877,8 +877,8 @@ Onto components: BrnCalendarMonthSelect with i18n months(); it never disables mo
 
 Onto components: BrnCalendarWeek chunks days into weeks; ISO, reverse and fixed weeks do not exist.
 
-148. `rdp-148` **should return the correct months without ISO weeks and reverse months** (unit; gap)
-     Reading: BrnCalendarWeek chunks the padded days into weeks of 7 (June 2023 gives 5). No test.
+148. `rdp-148` **should return the correct months without ISO weeks and reverse months** (unit; covered)
+     brn-calendar-months.react-day-picker.spec.ts: "should return the correct months without ISO weeks and reverse months".
 149. `rdp-149` **should handle ISO weeks** (unit; missing feature)
      No ISOWeek option (weekStartsOn=1 gives a Monday start, but there is no ISO week mode).
 150. `rdp-150` **should handle reverse months** (unit; missing feature)
@@ -910,7 +910,7 @@ Onto components partly: our navigation range is min/max (day-precise) and the ye
 ### when "captionLayout" is "%s"
 
 156. `rdp-156` **"startMonth" should be 100 years ago** (unit; covered)
-     libs/brain/calendar/src/lib/i18n/calendar-i18n.spec.ts: "should set years to 100 years in the past and 10 years in the future relative to the current date [ng-dp-29]".
+     hlm-calendar-formatters.react-day-picker.spec.ts: ""startMonth" should be 100 years ago when "captionLayout" is "%s"". The first option of the year select is today's year minus yearsBefore (100).
 157. `rdp-157` **"endMonth" should be the end of this year** (unit; not applicable)
      Recorded difference: our default year list ends 10 years after this year, not at the end of this year (asserted by the calendar-i18n default years test).
 
@@ -981,7 +981,7 @@ Onto components: BrnCalendarNextButton; pagedNavigation and disableNavigation do
 ### when displaying 3 months › when the navigation is not paged › when the to-date is ahead less than 3 months
 
 172. `rdp-172` **the next month is undefined** (browser; gap)
-     Reading: BrnCalendarNextButton looks for an enabled day in the month after the last displayed month, so max inside the shown months disables next. No test.
+     calendar-next: with three months shown and max inside them, next is not blocked while a later shown month still has an enabled day: next moves the focused day by a month, not the window. Open.
 
 ## packages/react-day-picker/src/helpers/getPreviousMonth.test.ts
 
@@ -1043,8 +1043,8 @@ Onto components: BrnCalendarI18n.years(start, end), not derived from min/max.
 
 186. `rdp-186` **return undefined if navStart or navEnd are not set** (unit; not applicable)
      Ours always offers a year list (default years(): 100 years back, 10 ahead); it never depends on nav bounds.
-187. `rdp-187` **return correct dropdown options** (unit; gap)
-     Reading: defaultCalendarI18n.years(startYear, endYear) returns the inclusive range; only the default (no arguments) is tested, and hlm-calendar calls it without min/max. No test.
+187. `rdp-187` **return correct dropdown options** (unit; covered)
+     brn-calendar-months.react-day-picker.spec.ts: "return correct dropdown options". Difference: the span is yearsBefore and yearsAfter around today, in ascending order; min and max only disable options.
 188. `rdp-188` **return reversed dropdown options when reverse is true** (unit; missing feature)
      No reversed year list option.
 
@@ -1101,8 +1101,8 @@ Onto neither: our day buttons have no full-date accessible label.
 
 Onto components: the grid is labelled by the header showing formatHeader.
 
-197. `rdp-197` **return the label** (browser; gap)
-     Reading: the grid is aria-labelledby the header showing formatHeader ("November 2022"); the multi-month spec checks the id link, not the text. No test.
+197. `rdp-197` **return the label** (browser; covered)
+     hlm-calendar-formatters.react-day-picker.spec.ts: "return the label".
 198. `rdp-198` **returns year-first labels when required** (unit; missing feature)
      No locale option: the calendar formats with the runtime default locale or with functions given to provideBrnCalendarI18n.
 
@@ -1131,8 +1131,8 @@ Onto neither: no nav landmark.
 
 Onto components: BrnCalendarNextButton aria-label from i18n labelNext(); no locale packs, no month argument.
 
-202. `rdp-202` **returns the default label when no locale translation is provided** (unit; gap)
-     Reading: BrnCalendarNextButton sets aria-label from i18n labelNext() ("Go to the next month"); only the month-year calendar labels are tested. No test.
+202. `rdp-202` **returns the default label when no locale translation is provided** (unit; covered)
+     hlm-calendar-formatters.react-day-picker.spec.ts: "returns the default label when no locale translation is provided". Difference: ours is sentence case, "Go to the next month".
 203. `rdp-203` **returns the translated label from the locale when available** (unit; missing feature)
      No bundled translated labels: translations come only from provideBrnCalendarI18n.
 204. `rdp-204` **calls the locale label function when provided** (unit; missing feature)
@@ -1142,8 +1142,8 @@ Onto components: BrnCalendarNextButton aria-label from i18n labelNext(); no loca
 
 Onto components: BrnCalendarPreviousButton aria-label from i18n labelPrevious().
 
-205. `rdp-205` **should return the label** (unit; gap)
-     Reading: BrnCalendarPreviousButton sets aria-label from i18n labelPrevious() ("Go to the previous month"). No test.
+205. `rdp-205` **should return the label** (unit; covered)
+     hlm-calendar-formatters.react-day-picker.spec.ts: "should return the label". Difference: ours is sentence case, "Go to the previous month".
 
 ## packages/react-day-picker/src/labels/labelWeekNumber.test.ts
 
@@ -1163,8 +1163,8 @@ Onto neither: no week numbers.
 
 Onto components: hlm-calendar weekday th aria-label from i18n labelWeekday(); no locale.
 
-208. `rdp-208` **should return the formatted weekday name** (unit; gap)
-     Reading: hlm-calendar sets the weekday th aria-label from i18n labelWeekday(index) ("Monday"). No test.
+208. `rdp-208` **should return the formatted weekday name** (unit; covered)
+     hlm-calendar-formatters.react-day-picker.spec.ts: "should return the formatted weekday name". The long name is the abbr of the column header.
 
 ### when a locale is passed in
 
@@ -1193,8 +1193,8 @@ Onto components: BrnCalendarMulti.selectDate; the controlled/uncontrolled part i
 
 212. `rdp-212` **uses the selected value from props when onSelect is provided** (unit; react-only)
      Controlled selected + onSelect vs internal state of a React hook.
-213. `rdp-213` **uses the internally selected value when onSelect is not provided** (browser; gap)
-     Reading: BrnCalendarMulti.selectDate appends a not-selected date to the date model; no spec of brnCalendarMulti selection. No test.
+213. `rdp-213` **uses the internally selected value when onSelect is not provided** (browser; covered)
+     brn-calendar-selection.react-day-picker.spec.ts: "uses the internally selected value when onSelect is not provided".
 
 ## packages/react-day-picker/src/selection/useRange.test.tsx
 
@@ -1202,34 +1202,34 @@ Onto components: BrnCalendarRange.selectDate, which behaves like upstream resetO
 
 ### useRange
 
-214. `rdp-214` **initialize with initiallySelected date range** (browser; gap)
-     Reading: BrnCalendarRange startDate/endDate models drive data-range-start/end and isBetweenRange. No test.
+214. `rdp-214` **initialize with initiallySelected date range** (browser; covered)
+     brn-calendar-selection.react-day-picker.spec.ts: "initialize with initiallySelected date range". defaultValue marks the start, the middle and the end and emits nothing.
 215. `rdp-215` **update the selected range on select** (browser; missing feature)
-     BrnCalendarRange.selectDate has no extend-or-shrink flow: a click on a complete range always restarts it with only a start (upstream resetOnSelect behaviour).
+     calendar-next: a press on a complete range always restarts it with only a start (rangeAfterPress, upstream resetOnSelect); there is no extend-or-shrink flow.
 216. `rdp-216` **reset range if new range exceeds max days** (browser; missing feature)
-     No min/max range length (in days) on BrnCalendarRange.
+     calendar-next: no minimum or maximum range length in days; minSelected and maxSelected apply to the multiple mode only.
 217. `rdp-217` **reset range if new range is less than min days** (browser; missing feature)
-     No min/max range length (in days) on BrnCalendarRange.
+     calendar-next: no minimum or maximum range length in days; minSelected and maxSelected apply to the multiple mode only.
 218. `rdp-218` **exclude disabled dates when selecting range** (browser; missing feature)
-     No excludeDisabled for ranges and no range/matcher containment helpers: BrnCalendarRange.selectDate ignores disabled days inside the span.
+     calendar-next: no excludeDisabled for ranges: completing a range ignores disabled days inside the span.
 
 ### useRange › resetOnSelect
 
-219. `rdp-219` **sets only from when selected is undefined** (browser; gap)
-     Reading: BrnCalendarRange.selectDate with no start sets only startDate. No test.
-220. `rdp-220` **reset range when full range is selected** (browser; gap)
-     Reading: BrnCalendarRange.selectDate on a complete range sets startDate to the date and clears endDate. No test.
+219. `rdp-219` **sets only from when selected is undefined** (browser; covered)
+     brn-calendar-selection.react-day-picker.spec.ts: "sets only from when selected is undefined".
+220. `rdp-220` **reset range when full range is selected** (browser; covered)
+     brn-calendar-selection.react-day-picker.spec.ts: "reset range when full range is selected".
 221. `rdp-221` **clears a single-day range when required is false** (browser; missing feature)
-     No required option on BrnCalendarRange: a click never clears the range to undefined and a first click never makes a one-day range.
-222. `rdp-222` **resets to an open range when required is true** (browser; gap)
-     Reading: BrnCalendarRange.selectDate on a one-day range sets startDate to the day and clears endDate (an open range). No test.
+     calendar-next: a press on a one-day range restarts it as an open range whatever required is; it never clears the range to no value.
+222. `rdp-222` **resets to an open range when required is true** (browser; covered)
+     brn-calendar-selection.react-day-picker.spec.ts: "resets to an open range when required is true".
 
 ### useRange
 
 223. `rdp-223` **uses the selected value from props when onSelect is provided** (unit; react-only)
      Controlled selected + onSelect vs internal state of a React hook.
 224. `rdp-224` **uses the internally selected value when onSelect is not provided** (browser; missing feature)
-     BrnCalendarRange.selectDate has no extend-or-shrink flow: a click on a complete range always restarts it with only a start (upstream resetOnSelect behaviour).
+     calendar-next: a press on a complete range always restarts it with only a start (rangeAfterPress, upstream resetOnSelect); there is no extend-or-shrink flow.
 
 ## packages/react-day-picker/src/selection/useSingle.test.tsx
 
@@ -1240,7 +1240,7 @@ Onto components: BrnCalendar.selectDate; the controlled/uncontrolled part is Rea
 225. `rdp-225` **uses the selected value from props when onSelect is provided** (unit; react-only)
      Controlled selected + onSelect vs internal state of a React hook.
 226. `rdp-226` **uses the internally selected value when onSelect is not provided** (browser; covered)
-     apps/ui-e2e/src/calendar/calendar.manual.spec.ts: "should select a date when clicked [ngdp-5, ngdp-41]".
+     hlm-calendar-formatters.react-day-picker.spec.ts: "uses the internally selected value when onSelect is not provided".
 
 ## packages/react-day-picker/src/types/props.test.tsx
 
@@ -1467,8 +1467,8 @@ Onto components: BrnCalendarRange.selectDate (in a directive, not a pure util); 
      BrnCalendarRange.selectDate has no extend-or-shrink flow: a click on a complete range always restarts it with only a start (upstream resetOnSelect behaviour).
 311. `rdp-311` **add a later date to a complete range** (browser; missing feature)
      BrnCalendarRange.selectDate has no extend-or-shrink flow: a click on a complete range always restarts it with only a start (upstream resetOnSelect behaviour).
-312. `rdp-312` **add a date with min > 0** (browser; gap)
-     Reading: a first click sets only startDate, as upstream with min > 0, though ours has no min length. No test.
+312. `rdp-312` **add a date with min > 0** (browser; covered)
+     brn-calendar-range.react-day-picker.spec.ts: "add a date with min > 0". Difference: the range mode has no minimum length, so the test sets none; a first press always sets only the start, which is the upstream outcome for min > 0.
 313. `rdp-313` **add a date with max > 0** (browser; missing feature)
      No required option on BrnCalendarRange: a click never clears the range to undefined and a first click never makes a one-day range.
 314. `rdp-314` **add a date with required set to true** (browser; missing feature)
@@ -1546,8 +1546,8 @@ Onto components partly: min, max, disabled and dateDisabled in isDateDisabled st
 
 ### when the matcher is a boolean
 
-331. `rdp-331` **should return the boolean** (browser; gap)
-     Reading: the disabled input (boolean) makes isDateDisabled true for every day. No test.
+331. `rdp-331` **should return the boolean** (browser; covered)
+     brn-calendar-marks.react-day-picker.spec.ts: "should return the boolean". The disabled input disables every day.
 
 ### when matching the same day
 
@@ -1586,17 +1586,17 @@ Onto components partly: min, max, disabled and dateDisabled in isDateDisabled st
 ### when matching the date after
 
 340. `rdp-340` **should return true** (browser; covered)
-     libs/brain/calendar/src/lib/brn-calendar-nav-button.spec.ts: "disables next when max is the last day of the focused month [ngdp-14]". max is our "after" bound: every day after it is disabled, so next is disabled.
+     brn-calendar-marks.react-day-picker.spec.ts: "should return true". max is our "after" bound: a day after it is marked disabled.
 
 ### when matching the date before
 
 341. `rdp-341` **should return true** (browser; covered)
-     libs/brain/calendar/src/lib/brn-calendar-nav-button.spec.ts: "disables previous when min is the first day of the focused month [ngdp-25]". min is our "before" bound: every day before it is disabled, so previous is disabled.
+     brn-calendar-marks.react-day-picker.spec.ts: "should return true". min is our "before" bound: a day before it is marked disabled.
 
 ### when the matcher is a function
 
 342. `rdp-342` **should return the result of the function** (browser; covered)
-     libs/brain/calendar/src/lib/brn-calendar-nav-button.spec.ts: "disables next when dateDisabled rejects every day in the target month [ng-dp-26]". dateDisabled is our function matcher.
+     brn-calendar-marks.react-day-picker.spec.ts: "should return the result of the function". dateDisabled is our function matcher.
 
 ## packages/react-day-picker/src/utils/rangeContainsDayOfWeek.test.ts
 
@@ -1897,33 +1897,33 @@ Maps onto components: the ControlledSelection example renders DayPicker, which i
 
 ### when a range is selected
 
-426. `rdp-426` **the first day appears selected** (browser; gap)
-     Reading: brnCalendarRange marks the start with aria-selected and data-range-start. The range e2e test only checks the trigger placeholder.
-427. `rdp-427` **a middle day appears selected** (browser; missing feature)
-     Middle days of a range get data-range-middle but not aria-selected; isSelected is true only for start and end.
-428. `rdp-428` **the day before the range end appears selected** (browser; missing feature)
-     As rdp-427: middle days are not aria-selected.
-429. `rdp-429` **the last day appears selected** (browser; gap)
-     Reading: the end gets aria-selected and data-range-end. No test.
-430. `rdp-430` **the following day does not appear selected** (browser; gap)
-     Reading: days after the end are not selected. No test.
+426. `rdp-426` **the first day appears selected** (browser; covered)
+     hlm-calendar-range-examples.react-day-picker.spec.ts: "the first day appears selected".
+427. `rdp-427` **a middle day appears selected** (browser; covered)
+     hlm-calendar-range-examples.react-day-picker.spec.ts: "a middle day appears selected".
+428. `rdp-428` **the day before the range end appears selected** (browser; covered)
+     hlm-calendar-range-examples.react-day-picker.spec.ts: "the day before the range end appears selected".
+429. `rdp-429` **the last day appears selected** (browser; covered)
+     hlm-calendar-range-examples.react-day-picker.spec.ts: "the last day appears selected".
+430. `rdp-430` **the following day does not appear selected** (browser; covered)
+     hlm-calendar-range-examples.react-day-picker.spec.ts: "the following day does not appear selected".
 
 ### when a third date is clicked
 
 431. `rdp-431` **logs the reset** (browser; not applicable)
      The console log comes from the example's own onSelect handler.
-432. `rdp-432` **the original first day does not appear selected** (browser; gap)
-     Reading: BrnCalendarRange.selectDate starts a new range on a third click and clears the end. No test.
-433. `rdp-433` **the original middle day does not appear selected** (browser; gap)
-     Reading: BrnCalendarRange.selectDate starts a new range on a third click and clears the end. No test.
-434. `rdp-434` **the day before the original range end does not appear selected** (browser; gap)
-     Reading: BrnCalendarRange.selectDate starts a new range on a third click and clears the end. No test.
-435. `rdp-435` **the original last day does not appear selected** (browser; gap)
-     Reading: BrnCalendarRange.selectDate starts a new range on a third click and clears the end. No test.
-436. `rdp-436` **the reset day appears selected** (browser; gap)
-     Reading: the third click becomes the new startDate. No test.
-437. `rdp-437` **the following day does not appear selected** (browser; gap)
-     Reading: endDate is cleared, so the next day is not selected. No test.
+432. `rdp-432` **the original first day does not appear selected** (browser; covered)
+     hlm-calendar-range-examples.react-day-picker.spec.ts: "the original first day does not appear selected". A press on a complete range restarts it without a handler.
+433. `rdp-433` **the original middle day does not appear selected** (browser; covered)
+     hlm-calendar-range-examples.react-day-picker.spec.ts: "the original middle day does not appear selected". A press on a complete range restarts it without a handler.
+434. `rdp-434` **the day before the original range end does not appear selected** (browser; covered)
+     hlm-calendar-range-examples.react-day-picker.spec.ts: "the day before the original range end does not appear selected". A press on a complete range restarts it without a handler.
+435. `rdp-435` **the original last day does not appear selected** (browser; covered)
+     hlm-calendar-range-examples.react-day-picker.spec.ts: "the original last day does not appear selected". A press on a complete range restarts it without a handler.
+436. `rdp-436` **the reset day appears selected** (browser; covered)
+     hlm-calendar-range-examples.react-day-picker.spec.ts: "the reset day appears selected". A press on a complete range restarts it without a handler.
+437. `rdp-437` **the following day does not appear selected** (browser; covered)
+     hlm-calendar-range-examples.react-day-picker.spec.ts: "the following day does not appear selected". A press on a complete range restarts it without a handler.
 
 ## examples/CustomDayButton.test.tsx
 
@@ -1939,11 +1939,11 @@ Maps onto components: the CustomDayButton example renders DayPicker, which is ou
 Maps onto components: the CustomDropdown example renders DayPicker, which is our brain calendar and hlm-calendar.
 
 440. `rdp-440` **should display the month dropdown** (browser; covered)
-     libs/helm/calendar/src/lib/hlm-calendar-focus.spec.ts: "still updates the focused date when a month or year is picked [ng-dp-31]". Uses the month select of hlm-calendar captionLayout="dropdown" (an hlm-select, like the custom dropdown).
+     hlm-calendar-dropdown.react-day-picker.spec.ts: "should display the month dropdown". A native select, not a custom dropdown component.
 441. `rdp-441` **should display the year dropdown** (browser; covered)
-     libs/helm/calendar/src/lib/hlm-calendar-focus.spec.ts: "still updates the focused date when a month or year is picked [ng-dp-31]". Uses the year select.
+     hlm-calendar-dropdown.react-day-picker.spec.ts: "should display the year dropdown". A native select, not a custom dropdown component.
 442. `rdp-442` **change month** (browser; covered)
-     libs/helm/calendar/src/lib/hlm-calendar-focus.spec.ts: "still updates the focused date when a month or year is picked [ng-dp-31]". Picks a month and a year through the selects and checks the shown month.
+     hlm-calendar-dropdown.react-day-picker.spec.ts: "change month". Ours names the options with the short month ("Dec"), as the shadcn calendar does.
 
 ## examples/CustomMultiple.test.tsx
 
@@ -1951,17 +1951,17 @@ Maps onto components: the CustomMultiple example renders DayPicker, which is our
 
 ### when a day is clicked
 
-443. `rdp-443` **should appear as selected** (browser; gap)
-     Reading: brnCalendarMulti marks clicked days aria-selected. The multi e2e test only checks the trigger placeholder.
+443. `rdp-443` **should appear as selected** (browser; covered)
+     hlm-calendar-selection.react-day-picker.spec.ts: "should appear as selected". Ours is the multiple mode; there is no onDayClick with custom modifiers.
 444. `rdp-444` **should update the footer** (browser; not applicable)
      Footer text is the example's own state rendering.
 
 ### when a day is clicked › when a second day is clicked
 
-445. `rdp-445` **the first day should appear as selected** (browser; gap)
-     Reading: brnCalendarMulti keeps earlier days selected. No test.
-446. `rdp-446` **the second day should appear as selected** (browser; gap)
-     Reading: as rdp-445. No test.
+445. `rdp-445` **the first day should appear as selected** (browser; covered)
+     hlm-calendar-selection.react-day-picker.spec.ts: "the first day should appear as selected". Ours is the multiple mode; there is no onDayClick with custom modifiers.
+446. `rdp-446` **the second day should appear as selected** (browser; covered)
+     hlm-calendar-selection.react-day-picker.spec.ts: "the second day should appear as selected". Ours is the multiple mode; there is no onDayClick with custom modifiers.
 447. `rdp-447` **should update the footer** (browser; not applicable)
      Footer text is the example's own state rendering.
 
@@ -1972,14 +1972,14 @@ Maps onto components: the CustomSingle example renders DayPicker, which is our b
 ### when a day is clicked
 
 448. `rdp-448` **the gridcell should appear as selected** (browser; covered)
-     apps/ui-e2e/src/calendar/calendar.manual.spec.ts: "should select a date when clicked [ngdp-5, ngdp-41]".
+     hlm-calendar-cases.react-day-picker.spec.ts: "the gridcell should appear as selected". Ours selects in single mode; there is no onDayClick with custom modifiers.
 449. `rdp-449` **should update the footer** (browser; not applicable)
      Footer text is the example's own state rendering.
 
 ### when a day is clicked › when clicking the day again
 
-450. `rdp-450` **should not appear as selected** (browser; gap)
-     Reading: BrnCalendar.selectDate clears the date when the selected day is clicked again. No test.
+450. `rdp-450` **should not appear as selected** (browser; covered)
+     hlm-calendar-cases.react-day-picker.spec.ts: "should not appear as selected".
 451. `rdp-451` **should update the footer** (browser; not applicable)
      Footer text is the example's own state rendering.
 
@@ -2027,58 +2027,58 @@ Maps onto components: the DisabledSelectedDate example renders DayPicker, which 
 
 ### selected disabled days
 
-458. `rdp-458` **renders %s with the selected modifier** (browser; gap)
-     Reading: in a disabled range calendar the start/end/middle attributes are computed independently of disabled, so the selection styling stays. No test. A `test.each` family, one line.
+458. `rdp-458` **renders %s with the selected modifier** (browser; covered)
+     hlm-calendar-range-examples.react-day-picker.spec.ts: "renders %s with the selected modifier". The selected modifier is aria-selected on the cell; the whole calendar is disabled.
 459. `rdp-459` **renders %s with the selected style** (browser; gap)
-     Reading: in a disabled range calendar the start/end/middle attributes are computed independently of disabled, so the selection styling stays. No test. A `test.each` family, one line.
+     calendar-next: no modifiersStyles input; the look of a selected day comes from the Tailwind classes of hlm-calendar, which the specs do not load. Open.
 
 ### unselected disabled days
 
-460. `rdp-460` **does not render %s with the selected modifier** (browser; gap)
-     Reading: days outside the range get no range attributes even when disabled. No test. A `test.each` family, one line.
+460. `rdp-460` **does not render %s with the selected modifier** (browser; covered)
+     hlm-calendar-range-examples.react-day-picker.spec.ts: "does not render %s with the selected modifier". The selected modifier is aria-selected on the cell; the whole calendar is disabled.
 461. `rdp-461` **does not render %s with the selected style** (browser; gap)
-     Reading: days outside the range get no range attributes even when disabled. No test. A `test.each` family, one line.
+     calendar-next: no modifiersStyles input; the look of a selected day comes from the Tailwind classes of hlm-calendar, which the specs do not load. Open.
 
 ## examples/Dropdown.test.tsx
 
 Maps onto components: the Dropdown example renders DayPicker, which is our brain calendar and hlm-calendar.
 
 462. `rdp-462` **should display the month dropdown** (browser; covered)
-     libs/helm/calendar/src/lib/hlm-calendar-focus.spec.ts: "still updates the focused date when a month or year is picked [ng-dp-31]".
+     hlm-calendar-dropdown.react-day-picker.spec.ts: "should display the month dropdown".
 463. `rdp-463` **should display the year dropdown** (browser; covered)
-     libs/helm/calendar/src/lib/hlm-calendar-focus.spec.ts: "still updates the focused date when a month or year is picked [ng-dp-31]".
-464. `rdp-464` **should disable the months before startMonth** (browser; missing feature)
-     Month select options are never disabled by min/max; hlm-calendar lists all months.
-465. `rdp-465` **should disable the months after endMonth** (browser; missing feature)
-     As rdp-464: no disabled options after max.
+     hlm-calendar-dropdown.react-day-picker.spec.ts: "should display the year dropdown".
+464. `rdp-464` **should disable the months before startMonth** (browser; covered)
+     hlm-calendar-dropdown.react-day-picker.spec.ts: "should disable the months before startMonth". min is our startMonth. Ours names the options with the short month ("Dec"), as the shadcn calendar does.
+465. `rdp-465` **should disable the months after endMonth** (browser; covered)
+     hlm-calendar-dropdown.react-day-picker.spec.ts: "should disable the months after endMonth". max is our endMonth. Ours names the options with the short month ("Dec"), as the shadcn calendar does.
 
 ### when choosing a month
 
 466. `rdp-466` **should display the month** (browser; covered)
-     libs/helm/calendar/src/lib/hlm-calendar-focus.spec.ts: "still updates the focused date when a month or year is picked [ng-dp-31]".
+     hlm-calendar-dropdown.react-day-picker.spec.ts: "should display the month". Ours names the options with the short month ("Dec"), as the shadcn calendar does.
 
 ### when choosing a year
 
 467. `rdp-467` **should display the year** (browser; covered)
-     libs/helm/calendar/src/lib/hlm-calendar-focus.spec.ts: "still updates the focused date when a month or year is picked [ng-dp-31]".
+     hlm-calendar-dropdown.react-day-picker.spec.ts: "should display the year".
 468. `rdp-468` **should display the first available month when selecting a month before startMonth** (browser; gap)
-     Reading: BrnCalendarYearSelect constrains the target to min with constrainDate. No test of a year pick that lands before min.
+     calendar-next: a year or month pick whose target month is outside min and max is rejected (the option is disabled and month-picked / year-picked are ignored); upstream moves to the nearest allowed month. Open: owner decision between rejecting and clamping.
 469. `rdp-469` **should display the last available month when selecting a month after endMonth** (browser; gap)
-     Reading: as rdp-468 for max. No test.
+     calendar-next: a year or month pick whose target month is outside min and max is rejected (the option is disabled and month-picked / year-picked are ignored); upstream moves to the nearest allowed month. Open: owner decision between rejecting and clamping.
 
 ### when choosing a disabled month
 
-470. `rdp-470` **should display the first available month** (browser; gap)
-     Reading: a month wholly before min is constrained to min. The e2e test ng-dp-14 only covers a month where the same day falls before min.
+470. `rdp-470` **should display the first available month** (browser; covered)
+     hlm-calendar-dropdown.react-day-picker.spec.ts: "should display the first available month". The disabled option cannot be chosen, so the month stays.
 
 ## examples/DropdownMonths.test.tsx
 
 Maps onto components: the DropdownMonths example renders DayPicker, which is our brain calendar and hlm-calendar.
 
-471. `rdp-471` **should display the month dropdown** (browser; gap)
-     Reading: captionLayout="dropdown-months" renders only the month select. No test.
-472. `rdp-472` **should allow all months** (browser; gap)
-     Reading: next button crosses the year with dropdown-months. No test of that layout.
+471. `rdp-471` **should display the month dropdown** (browser; covered)
+     hlm-calendar-dropdown.react-day-picker.spec.ts: "should display the month dropdown".
+472. `rdp-472` **should allow all months** (browser; covered)
+     hlm-calendar-dropdown.react-day-picker.spec.ts: "should allow all months".
 
 ## examples/DropdownMultipleMonths.test.tsx
 
@@ -2086,13 +2086,13 @@ Maps onto components: the DropdownMultipleMonths example renders DayPicker, whic
 
 ### when choosing a month from the first dropdown
 
-473. `rdp-473` **should display the month in the first dropdown** (browser; gap)
-     Reading: the first month select calls showMonth at offset 0. Only the second select is tested, and multiple months exist only in range mode.
+473. `rdp-473` **should display the month in the first dropdown** (browser; covered)
+     hlm-calendar-dropdown.react-day-picker.spec.ts: "should display the month in the first dropdown".
 
 ### when choosing a month from the third dropdown
 
 474. `rdp-474` **should display the month selected the third dropdown** (browser; covered)
-     libs/brain/calendar/src/lib/mode/brn-calendar-range-months.spec.ts: "keeps the selected month at the position of its select [ng-dp-28]". Proves a non-first select keeps its position (second of two, range mode only).
+     hlm-calendar-dropdown.react-day-picker.spec.ts: "should display the month selected the third dropdown".
 
 ## examples/Ethiopic.test.tsx
 
@@ -2122,7 +2122,7 @@ Maps onto components: the FixedWeeks example renders DayPicker, which is our bra
 Maps onto components: the FocusRecursive example renders DayPicker, which is our brain calendar and hlm-calendar.
 
 479. `rdp-479` **the first selected day should have focus** (browser; covered)
-     libs/brain/calendar/src/lib/utils/find-enabled-date.spec.ts: "stops searching if every date is disabled [ngdp-62, ngdp-63, ng-dp-25]". Unit level: the search ends when everything ahead is disabled, so ArrowDown stays put.
+     hlm-calendar-cases.react-day-picker.spec.ts: "the first selected day should have focus". Two Tabs reach the day, not three: the next button is disabled because every day of July is disabled. The fourth ArrowDown stays on June 22.
 
 ## examples/FocusedDisabledNav.test.tsx
 
@@ -2130,22 +2130,22 @@ Maps onto components: the FocusedDisabledNav example renders DayPicker, which is
 
 ### FocusedDisabledNav › when navigation receives focus
 
-480. `rdp-480` **focuses the previous button** (browser; gap)
-     Reading: the previous button is first in tab order. No test.
+480. `rdp-480` **focuses the previous button** (browser; covered)
+     hlm-calendar-navigation-cases.react-day-picker.spec.ts: "focuses the previous button".
 
 ### FocusedDisabledNav › when tabbing through navigation
 
-481. `rdp-481` **does not focus the aria-disabled navigation button** (browser; gap)
-     Reading: a disabled next button is natively disabled, so Tab skips it. No test.
-482. `rdp-482` **focuses today's date after the previous button** (browser; gap)
-     Reading: Tab goes from the previous button to the focusable day. No test.
+481. `rdp-481` **does not focus the aria-disabled navigation button** (browser; covered)
+     hlm-calendar-navigation-cases.react-day-picker.spec.ts: "does not focus the aria-disabled navigation button". min and max are our startMonth and endMonth.
+482. `rdp-482` **focuses today's date after the previous button** (browser; covered)
+     hlm-calendar-navigation-cases.react-day-picker.spec.ts: "focuses today's date after the previous button".
 
 ### FocusedDisabledNav › when pressing the disabled navigation button
 
 483. `rdp-483` **keeps focus on the disabled navigation button** (browser; missing feature)
      Our disabled nav button uses the native disabled property, so it cannot keep focus.
-484. `rdp-484` **marks the disabled navigation button as aria-disabled** (browser; gap)
-     Reading: the nav button sets aria-disabled when disabled. The tests check the disabled property only.
+484. `rdp-484` **marks the disabled navigation button as aria-disabled** (browser; covered)
+     hlm-calendar-navigation-cases.react-day-picker.spec.ts: "marks the disabled navigation button as aria-disabled". Asserted without the Enter presses: ours cannot focus the disabled button (rdp-483).
 485. `rdp-485` **does not disable the navigation button element** (browser; missing feature)
      Our nav button is natively disabled, upstream keeps it enabled with aria-disabled only.
 486. `rdp-486` **does not focus today's date** (browser; missing feature)
@@ -2465,10 +2465,10 @@ Maps onto components: the today marker on cells and a day-click event.
 
 ### when rendering a month that contains today
 
-563. `rdp-563` **it should add the default class name for today** (browser; gap)
-     Reading: the cell sets data-today (only when not selected). No test.
-564. `rdp-564` **it should have exactly one ".day_today" class** (browser; gap)
-     Reading: data-today is set from isSameDay with now(). No test that exactly one cell has it.
+563. `rdp-563` **it should add the default class name for today** (browser; covered)
+     hlm-calendar-navigation-cases.react-day-picker.spec.ts: "it should add the default class name for today". The today mark is data-today on the cell.
+564. `rdp-564` **it should have exactly one ".day_today" class** (browser; covered)
+     hlm-calendar-navigation-cases.react-day-picker.spec.ts: "it should have exactly one ".day_today" class". The today mark is data-today on the cell.
 
 ### when the today date is clicked
 
@@ -2486,20 +2486,20 @@ Maps onto components: brnCalendarMulti selection.
 
 ### when a day is clicked
 
-567. `rdp-567` **should appear as selected** (browser; gap)
-     Reading: BrnCalendarMulti.selectDate toggles days in the date array. The e2e multi test only checks the trigger leaves its placeholder. No test.
+567. `rdp-567` **should appear as selected** (browser; covered)
+     hlm-calendar-selection.react-day-picker.spec.ts: "should appear as selected".
 
 ### when a day is clicked › when the same day is clicked again
 
-568. `rdp-568` **should appear as not selected** (browser; gap)
-     Reading: BrnCalendarMulti.selectDate toggles days in the date array. The e2e multi test only checks the trigger leaves its placeholder. No test.
+568. `rdp-568` **should appear as not selected** (browser; covered)
+     hlm-calendar-selection.react-day-picker.spec.ts: "should appear as not selected".
 
 ### when a day is clicked › when a second day is clicked
 
-569. `rdp-569` **the first day should appear as selected** (browser; gap)
-     Reading: BrnCalendarMulti.selectDate toggles days in the date array. The e2e multi test only checks the trigger leaves its placeholder. No test.
-570. `rdp-570` **the second day should appear as selected** (browser; gap)
-     Reading: BrnCalendarMulti.selectDate toggles days in the date array. The e2e multi test only checks the trigger leaves its placeholder. No test.
+569. `rdp-569` **the first day should appear as selected** (browser; covered)
+     hlm-calendar-selection.react-day-picker.spec.ts: "the first day should appear as selected".
+570. `rdp-570` **the second day should appear as selected** (browser; covered)
+     hlm-calendar-selection.react-day-picker.spec.ts: "the second day should appear as selected".
 
 ## examples/MultipleMinMax.test.tsx
 
@@ -2507,29 +2507,29 @@ Maps onto components: brnCalendarMulti minSelection/maxSelection.
 
 ### when a day is clicked
 
-571. `rdp-571` **should appear as selected** (browser; gap)
-     Reading: BrnCalendarMulti minSelection blocks deselecting below the minimum; maxSelection (differs: resets the array to the clicked day instead of refusing). No test.
+571. `rdp-571` **should appear as selected** (browser; covered)
+     hlm-calendar-selection.react-day-picker.spec.ts: "should appear as selected". minSelected and maxSelected are our min and max. The pressed day is one of the two selected days, so the minimum keeps it.
 
 ### when a day is clicked › when a second day is clicked
 
-572. `rdp-572` **the first day should appear as selected** (browser; gap)
-     Reading: BrnCalendarMulti minSelection blocks deselecting below the minimum; maxSelection (differs: resets the array to the clicked day instead of refusing). No test.
-573. `rdp-573` **the second day should appear as selected** (browser; gap)
-     Reading: BrnCalendarMulti minSelection blocks deselecting below the minimum; maxSelection (differs: resets the array to the clicked day instead of refusing). No test.
+572. `rdp-572` **the first day should appear as selected** (browser; covered)
+     hlm-calendar-selection.react-day-picker.spec.ts: "the first day should appear as selected".
+573. `rdp-573` **the second day should appear as selected** (browser; covered)
+     hlm-calendar-selection.react-day-picker.spec.ts: "the second day should appear as selected".
 
 ### when a day is clicked › when a second day is clicked › when clicked again
 
-574. `rdp-574` **the first day should still appear as selected** (browser; gap)
-     Reading: BrnCalendarMulti minSelection blocks deselecting below the minimum; maxSelection (differs: resets the array to the clicked day instead of refusing). No test.
+574. `rdp-574` **the first day should still appear as selected** (browser; covered)
+     hlm-calendar-selection.react-day-picker.spec.ts: "the first day should still appear as selected".
 575. `rdp-575` **the second day should still appear as selected** (browser; gap)
-     Reading: BrnCalendarMulti minSelection blocks deselecting below the minimum; maxSelection (differs: resets the array to the clicked day instead of refusing). No test.
+     calendar-next: with three days selected and minSelected 2, a second press on the third day removes it; the upstream example keeps it selected. Open: owner decision whether that upstream outcome is wanted.
 
 ### when the first 5 days are clicked
 
-576. `rdp-576` **the %s day should appear as selected** (browser; gap)
-     Reading: BrnCalendarMulti minSelection blocks deselecting below the minimum; maxSelection (differs: resets the array to the clicked day instead of refusing). No test. A `test.each` family, one line.
-577. `rdp-577` **the sixth day should not appear as selected** (browser; gap)
-     Reading: BrnCalendarMulti minSelection blocks deselecting below the minimum; maxSelection (differs: resets the array to the clicked day instead of refusing). No test.
+576. `rdp-576` **the %s day should appear as selected** (browser; covered)
+     hlm-calendar-selection.react-day-picker.spec.ts: "the %s day should appear as selected". minSelected and maxSelected are our min and max.
+577. `rdp-577` **the sixth day should not appear as selected** (browser; covered)
+     hlm-calendar-selection.react-day-picker.spec.ts: "the sixth day should not appear as selected".
 
 ## examples/MultipleMonths.test.tsx
 
@@ -2683,38 +2683,38 @@ Maps onto components: brnCalendarRange reset-on-select behaviour.
 
 ### when selecting the same day range
 
-610. `rdp-610` **sets the from date** (browser; gap)
-     Reading: BrnCalendarRange.selectDate already behaves like resetOnSelect (same day sets end, a third click starts a new range, an earlier day becomes start). No test of the start/end models.
-611. `rdp-611` **leaves the to date empty** (browser; gap)
-     Reading: BrnCalendarRange.selectDate already behaves like resetOnSelect (same day sets end, a third click starts a new range, an earlier day becomes start). No test of the start/end models.
+610. `rdp-610` **sets the from date** (browser; covered)
+     hlm-calendar-selection.react-day-picker.spec.ts: "sets the from date". The from and to dates are read from the valueChange output (start and end).
+611. `rdp-611` **leaves the to date empty** (browser; covered)
+     hlm-calendar-selection.react-day-picker.spec.ts: "leaves the to date empty". The from and to dates are read from the valueChange output (start and end).
 
 ### when selecting the same day range › when clicking the day again
 
-612. `rdp-612` **keeps the from date** (browser; gap)
-     Reading: BrnCalendarRange.selectDate already behaves like resetOnSelect (same day sets end, a third click starts a new range, an earlier day becomes start). No test of the start/end models.
-613. `rdp-613` **sets the to date** (browser; gap)
-     Reading: BrnCalendarRange.selectDate already behaves like resetOnSelect (same day sets end, a third click starts a new range, an earlier day becomes start). No test of the start/end models.
+612. `rdp-612` **keeps the from date** (browser; covered)
+     hlm-calendar-selection.react-day-picker.spec.ts: "keeps the from date". The from and to dates are read from the valueChange output (start and end).
+613. `rdp-613` **sets the to date** (browser; covered)
+     hlm-calendar-selection.react-day-picker.spec.ts: "sets the to date". The from and to dates are read from the valueChange output (start and end).
 
 ### when starting a range from an existing range
 
-614. `rdp-614` **keeps the first selected day as the from date** (browser; gap)
-     Reading: BrnCalendarRange.selectDate already behaves like resetOnSelect (same day sets end, a third click starts a new range, an earlier day becomes start). No test of the start/end models.
-615. `rdp-615` **sets the second selected day as the to date** (browser; gap)
-     Reading: BrnCalendarRange.selectDate already behaves like resetOnSelect (same day sets end, a third click starts a new range, an earlier day becomes start). No test of the start/end models.
+614. `rdp-614` **keeps the first selected day as the from date** (browser; covered)
+     hlm-calendar-selection.react-day-picker.spec.ts: "keeps the first selected day as the from date". The from and to dates are read from the valueChange output (start and end).
+615. `rdp-615` **sets the second selected day as the to date** (browser; covered)
+     hlm-calendar-selection.react-day-picker.spec.ts: "sets the second selected day as the to date". The from and to dates are read from the valueChange output (start and end).
 
 ### when starting a range from an existing range › when clicking a later day
 
-616. `rdp-616` **starts a new range from the later day** (browser; gap)
-     Reading: BrnCalendarRange.selectDate already behaves like resetOnSelect (same day sets end, a third click starts a new range, an earlier day becomes start). No test of the start/end models.
-617. `rdp-617` **clears the to date** (browser; gap)
-     Reading: BrnCalendarRange.selectDate already behaves like resetOnSelect (same day sets end, a third click starts a new range, an earlier day becomes start). No test of the start/end models.
+616. `rdp-616` **starts a new range from the later day** (browser; covered)
+     hlm-calendar-selection.react-day-picker.spec.ts: "starts a new range from the later day". The from and to dates are read from the valueChange output (start and end).
+617. `rdp-617` **clears the to date** (browser; covered)
+     hlm-calendar-selection.react-day-picker.spec.ts: "clears the to date". The from and to dates are read from the valueChange output (start and end).
 
 ### when starting a range from an existing range › when clicking a later day › when clicking the original first day
 
-618. `rdp-618` **sets the original first day as the from date** (browser; gap)
-     Reading: BrnCalendarRange.selectDate already behaves like resetOnSelect (same day sets end, a third click starts a new range, an earlier day becomes start). No test of the start/end models.
-619. `rdp-619` **sets the later day as the to date** (browser; gap)
-     Reading: BrnCalendarRange.selectDate already behaves like resetOnSelect (same day sets end, a third click starts a new range, an earlier day becomes start). No test of the start/end models.
+618. `rdp-618` **sets the original first day as the from date** (browser; covered)
+     hlm-calendar-selection.react-day-picker.spec.ts: "sets the original first day as the from date". The from and to dates are read from the valueChange output (start and end).
+619. `rdp-619` **sets the later day as the to date** (browser; covered)
+     hlm-calendar-selection.react-day-picker.spec.ts: "sets the later day as the to date". The from and to dates are read from the valueChange output (start and end).
 
 ## examples/RangeShiftKey.test.tsx
 
@@ -2746,13 +2746,13 @@ Maps onto components: RTL direction and localized nav labels.
 
 ### when clicking the next month button
 
-625. `rdp-625` **should display the next month** (browser; gap)
-     Reading: next button aria-label and header text come from i18n labelNext/formatHeader; RTL keys are tested, an RTL localized calendar navigating is not. No test.
+625. `rdp-625` **should display the next month** (browser; covered)
+     hlm-calendar-navigation-cases.react-day-picker.spec.ts: "should display the next month". The Arabic labels come from the labels input and the caption from locale ar-EG-u-nu-latn; there are no bundled locale objects.
 
 ### when clicking the previous month button
 
-626. `rdp-626` **should display the previous month** (browser; gap)
-     Reading: previous button aria-label and header text come from i18n labelPrevious/formatHeader. No test in an RTL localized calendar.
+626. `rdp-626` **should display the previous month** (browser; covered)
+     hlm-calendar-navigation-cases.react-day-picker.spec.ts: "should display the previous month". The Arabic labels come from the labels input and the caption from locale ar-EG-u-nu-latn; there are no bundled locale objects.
 
 ## examples/ScopedReactAlias.test.tsx
 
@@ -2786,12 +2786,12 @@ Maps onto components: brnCalendar single selection with a two-way bound date mod
 ### when a day is clicked
 
 632. `rdp-632` **should appear as selected** (browser; covered)
-     apps/ui-e2e/src/calendar/calendar.manual.spec.ts: "should select a date when clicked [ngdp-5, ngdp-41]". Checks aria-selected only, not focus or a selected class.
+     hlm-calendar-cases.react-day-picker.spec.ts: "should appear as selected". The selected mark is data-selected on the cell, not the rdp-selected class.
 
 ### when a day is clicked › when the day is clicked again
 
-633. `rdp-633` **should not appear as selected** (browser; gap)
-     Reading: BrnCalendar.selectDate clears the date model when the selected day is clicked again. No test.
+633. `rdp-633` **should not appear as selected** (browser; covered)
+     hlm-calendar-cases.react-day-picker.spec.ts: "should not appear as selected".
 
 ## examples/SingleMockDate.test.tsx
 
@@ -2800,12 +2800,12 @@ Maps onto components: single selection with a mocked clock.
 ### when a day is clicked
 
 634. `rdp-634` **should appear as selected** (browser; covered)
-     apps/ui-e2e/src/calendar/calendar.manual.spec.ts: "should select a date when clicked [ngdp-5, ngdp-41]". Checks aria-selected only, not focus or a selected class.
+     hlm-calendar-cases.react-day-picker.spec.ts: "should appear as selected". The selected mark is data-selected on the cell, not the rdp-selected class.
 
 ### when a day is clicked › when the day is clicked again
 
-635. `rdp-635` **should not appear as selected** (browser; gap)
-     Reading: BrnCalendar.selectDate clears the date model when the selected day is clicked again. No test.
+635. `rdp-635` **should not appear as selected** (browser; covered)
+     hlm-calendar-cases.react-day-picker.spec.ts: "should not appear as selected".
 
 ## examples/SingleRequired.test.tsx
 
@@ -2825,41 +2825,41 @@ Maps onto components: required single selection.
 
 Maps onto components: localized header via i18n.
 
-638. `rdp-638` **should localize the caption in Spanish** (browser; gap)
-     Reading: header text comes from i18n formatHeader (toLocaleDateString by default). No test with a Spanish locale.
+638. `rdp-638` **should localize the caption in Spanish** (browser; covered)
+     hlm-calendar-cases.react-day-picker.spec.ts: "should localize the caption in Spanish". Difference: Intl formats the caption as "noviembre de 2021" (CLDR); date-fns gives "noviembre 2021".
 
 ## examples/SpanishWeekStartsOn.test.tsx
 
 Maps onto components: weekStartsOn and localized weekday names.
 
-639. `rdp-639` **should have "domingo" as first day of week** (browser; gap)
-     Reading: weekStartsOn input and i18n weekday names. No test of the weekday header order or text.
+639. `rdp-639` **should have "domingo" as first day of week** (browser; covered)
+     hlm-calendar-cases.react-day-picker.spec.ts: "should have "domingo" as first day of week". The name is the abbr of the first column header.
 
 ## examples/Start.test.tsx
 
 Maps onto components: nav buttons and single selection.
 
 640. `rdp-640` **should display the next month button** (browser; covered)
-     libs/brain/calendar/src/lib/brn-calendar-nav-button.spec.ts: "keeps next enabled when dateDisabled rejects only the same day number in the target month [ngdp-18, ng-dp-26]".
+     hlm-calendar-cases.react-day-picker.spec.ts: "should display the next month button".
 641. `rdp-641` **should display the previous month buttons** (browser; covered)
-     libs/brain/calendar/src/lib/brn-calendar-nav-button.spec.ts: "keeps previous enabled when dateDisabled rejects only the same day number in the target month [ngdp-29, ng-dp-26]".
+     hlm-calendar-cases.react-day-picker.spec.ts: "should display the previous month buttons".
 
 ### when a day is clicked
 
 642. `rdp-642` **should appear as selected** (browser; covered)
-     apps/ui-e2e/src/calendar/calendar.manual.spec.ts: "should select a date when clicked [ngdp-5, ngdp-41]". Checks aria-selected only, not focus or a selected class.
+     hlm-calendar-cases.react-day-picker.spec.ts: "should appear as selected".
 
 ## examples/StartEndMonths.test.tsx
 
 Maps onto components: navigation bounds (ours min/max).
 
-643. `rdp-643` **the first month should be January 2024** (browser; gap)
-     Reading: defaultFocusedDate sets the displayed month. No test that it renders the given month.
+643. `rdp-643` **the first month should be January 2024** (browser; covered)
+     hlm-calendar-cases.react-day-picker.spec.ts: "the first month should be January 2024". min and max are our startMonth and endMonth.
 
 ### when navigating to the last month
 
 644. `rdp-644` **the last month should be December 2025** (browser; covered)
-     libs/brain/calendar/src/lib/brn-calendar-nav-button.spec.ts: "disables next when max is the last day of the focused month [ngdp-14]". Ours bounds navigation with min/max dates, not start/end months.
+     hlm-calendar-cases.react-day-picker.spec.ts: "the last month should be December 2025". min and max are our startMonth and endMonth.
 
 ## examples/StylingCss.test.tsx
 
@@ -2886,13 +2886,13 @@ Maps onto neither: React styles prop.
 
 Maps onto components: a selected disabled day and focus.
 
-648. `rdp-648` **disabled date renders with selected modifier** (browser; gap)
-     Reading: cell aria-selected comes from isSelected regardless of disabled. No test.
+648. `rdp-648` **disabled date renders with selected modifier** (browser; covered)
+     hlm-calendar-cases.react-day-picker.spec.ts: "disabled date renders with selected modifier".
 
 ### when the calendar is focused
 
 649. `rdp-649` **the disabled day should not have focused modifier** (browser; covered)
-     libs/brain/calendar/src/lib/brn-calendar-cell-button.spec.ts: "keeps the tab stop on an enabled day when the initial day is disabled [ng-dp-24]". Proves focus never lands on a disabled day.
+     hlm-calendar-cases.react-day-picker.spec.ts: "the disabled day should not have focused modifier". The focused mark is data-focused on the cell.
 
 ## examples/TestCase2389.test.tsx
 
@@ -2901,14 +2901,14 @@ Maps onto components: range navigation then selection.
 ### when moving to the next month
 
 650. `rdp-650` **should display the next month** (browser; covered)
-     apps/ui-e2e/src/calendar/calendar.spec.ts: "should navigate to the next month [ngdp-3, ngdp-9, ngdp-10, ngdp-38]". Single mode, not range.
+     hlm-calendar-cases.react-day-picker.spec.ts: "should display the next month".
 
 ### when moving to the next month › when clicking a day button
 
-651. `rdp-651` **should select the day** (browser; gap)
-     Reading: clicking a day after navigating sets startDate and aria-selected. No range test asserts it.
-652. `rdp-652` **should still display the next month** (browser; gap)
-     Reading: focusedDate resets to the new startDate, which is in the displayed month. No test.
+651. `rdp-651` **should select the day** (browser; covered)
+     hlm-calendar-cases.react-day-picker.spec.ts: "should select the day".
+652. `rdp-652` **should still display the next month** (browser; covered)
+     hlm-calendar-cases.react-day-picker.spec.ts: "should still display the next month".
 
 ## examples/TestCase2511.test.tsx
 
@@ -2945,7 +2945,7 @@ Maps onto components: a list of disabled dates (ours a dateDisabled function).
 Maps onto components: tab order out of a two-month range calendar.
 
 657. `rdp-657` **the button should have focus** (browser; covered)
-     libs/brain/calendar/src/lib/mode/brn-calendar-range-months.spec.ts: "only makes the focused day focusable within its own month [ngdp-35]". Proves one tab stop across two months; no Tab-through test.
+     hlm-calendar-cases.react-day-picker.spec.ts: "the button should have focus".
 
 ## examples/TimeZoneNoonSafe.test.tsx
 

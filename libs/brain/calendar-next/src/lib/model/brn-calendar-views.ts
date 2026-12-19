@@ -63,7 +63,9 @@ export function brnCalendarPlace<D>(state: BrnCalendarState<D>, context: BrnCale
 		case 'active':
 		case 'moving':
 		case 'months':
-		case 'years': {
+		case 'years':
+		case 'months-moving':
+		case 'years-moving': {
 			const focused = brnCalendarSettle(context, state.focused);
 			return { focused, month: brnCalendarWindow(context, state.month, focused) };
 		}
@@ -106,7 +108,9 @@ function focusInDays<D>(state: BrnCalendarState<D>): boolean {
 		case 'pristine':
 		case 'resting':
 		case 'months':
-		case 'years': {
+		case 'years':
+		case 'months-moving':
+		case 'years-moving': {
 			return false;
 		}
 		case 'active':
