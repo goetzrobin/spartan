@@ -1,6 +1,7 @@
 import { brnListHighlightAt } from '@spartan-ng/brain/core/pure';
 import { brnSelectAnchor } from './brn-select-derived';
 import { brnSelectHighlightTo, brnSelectUnhighlighted } from './brn-select-highlight';
+import { brnSelectListIsSource } from './brn-select-list-part';
 import {
 	type BrnSelectCommand,
 	type BrnSelectContext,
@@ -58,6 +59,7 @@ export function brnSelectPointed<Key, Value, Cause>(
 ): BrnSelectStep<Key, Value, Cause> {
 	switch (event.type) {
 		case 'list-measured': {
+			if (!brnSelectListIsSource(state.list, event.source)) return brnSelectIgnored(state);
 			return brnSelectStepped({ ...state, arrows: brnSelectArrowsOf(event.metrics, context.scrollEdgeTolerancePx) });
 		}
 		case 'arrow-hovered': {

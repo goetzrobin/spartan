@@ -1,7 +1,7 @@
 import { type BrnModifierKey, type BrnPx, brnMs, brnPx } from '@spartan-ng/brain/core';
 import { type BrnSelectActivation, brnSelectEchoedKey } from './brn-select-activation';
 import { brnSelectAlignsItemWithTrigger, brnSelectAnchor, brnSelectHighlightedKey } from './brn-select-derived';
-import type { BrnSelectListRef } from './brn-select-list-part';
+import type { BrnSelectListRef, BrnSelectListSource } from './brn-select-list-part';
 import {
 	type BrnSelectClick,
 	type BrnSelectCommand,
@@ -11,6 +11,7 @@ import {
 	type BrnSelectIndicatorRef,
 	type BrnSelectKeyTarget,
 	type BrnSelectScrollMeasure,
+	type BrnSelectScrollMetrics,
 	type BrnSelectState,
 	type BrnSelectStep,
 	type BrnSelectedValue,
@@ -159,6 +160,13 @@ function markedAndOpened(value: BrnSelectedValue<Value>): State {
 const LIST: BrnSelectListRef = { element: 'first list' };
 const OTHER_LIST: BrnSelectListRef = { element: 'second list' };
 
+const METRICS: BrnSelectScrollMetrics = { scrollTop: px(20), maxScrollTop: px(60) };
+
+function sourceName(source: BrnSelectListSource): string {
+	if (source.kind === 'popup') return 'popup';
+	return source.ref === LIST ? 'first' : 'second';
+}
+
 function listName(ref: BrnSelectListRef, id: string): string {
 	return ref === LIST ? id : `${id}(second)`;
 }
@@ -302,7 +310,13 @@ export const columns = {
 	'list-renamed/other': sent({ type: 'list-renamed', ref: OTHER_LIST, id: 'list-3' }),
 	'list-removed': sent({ type: 'list-removed', ref: LIST }),
 	'list-removed/other': sent({ type: 'list-removed', ref: OTHER_LIST }),
-	'list-measured': sent({ type: 'list-measured', metrics: { scrollTop: px(20), maxScrollTop: px(60) } }),
+	'list-measured': sent({ type: 'list-measured', source: { kind: 'popup' }, metrics: METRICS }),
+	'list-measured/list': sent({ type: 'list-measured', source: { kind: 'list', ref: LIST }, metrics: METRICS }),
+	'list-measured/other-list': sent({
+		type: 'list-measured',
+		source: { kind: 'list', ref: OTHER_LIST },
+		metrics: METRICS,
+	}),
 	'arrow-hovered': sent({ type: 'arrow-hovered', direction: 'down', moved: true, arrowHeight: px(10) }),
 	'arrow-hovered/still': sent({ type: 'arrow-hovered', direction: 'down', moved: false, arrowHeight: px(10) }),
 	'arrow-left': sent({ type: 'arrow-left' }),
@@ -391,7 +405,7 @@ export const columnsByType = {
 	'list-added': ['list-added', 'list-added/second'],
 	'list-renamed': ['list-renamed', 'list-renamed/other'],
 	'list-removed': ['list-removed', 'list-removed/other'],
-	'list-measured': ['list-measured'],
+	'list-measured': ['list-measured', 'list-measured/list', 'list-measured/other-list'],
 	'arrow-hovered': ['arrow-hovered', 'arrow-hovered/still'],
 	'arrow-left': ['arrow-left'],
 	'scroll-tick-elapsed': ['scroll-tick-elapsed', 'scroll-tick-elapsed/edge', 'scroll-tick-elapsed/no-scroller'],
@@ -515,7 +529,7 @@ export function describeCommand(command: Command): string {
 			return 'focus trigger';
 		}
 		case 'measure-list': {
-			return 'measure';
+			return `measure ${sourceName(command.source)}`;
 		}
 		case 'scroll-list': {
 			return `scroll ${command.top}`;

@@ -13,7 +13,7 @@ import type {
 import { BRN_TYPEAHEAD_IDLE } from '@spartan-ng/brain/core/pure';
 import type { BrnFilterModality, BrnFilterPointerExit } from '@spartan-ng/brain/filter-next';
 import type { BrnSelectActivation } from './brn-select-activation';
-import type { BrnSelectListPart, BrnSelectListRef } from './brn-select-list-part';
+import type { BrnSelectListPart, BrnSelectListRef, BrnSelectListSource } from './brn-select-list-part';
 
 export type BrnSelectedValue<Value> =
 	| { readonly kind: 'single'; readonly value: Value | null }
@@ -199,7 +199,7 @@ export type BrnSelectEvent<Key, Value, Cause> =
 	| { readonly type: 'list-added'; readonly ref: BrnSelectListRef; readonly id: string }
 	| { readonly type: 'list-renamed'; readonly ref: BrnSelectListRef; readonly id: string }
 	| { readonly type: 'list-removed'; readonly ref: BrnSelectListRef }
-	| { readonly type: 'list-measured'; readonly metrics: BrnSelectScrollMetrics }
+	| { readonly type: 'list-measured'; readonly source: BrnSelectListSource; readonly metrics: BrnSelectScrollMetrics }
 	| {
 			readonly type: 'arrow-hovered';
 			readonly direction: BrnSelectScrollDirection;
@@ -240,7 +240,7 @@ export type BrnSelectCommand<Key, Value, Cause> =
 	| { readonly type: 'focus-popup' }
 	| { readonly type: 'focus-trigger' }
 	| { readonly type: 'scroll-list'; readonly top: BrnPx }
-	| { readonly type: 'measure-list' }
+	| { readonly type: 'measure-list'; readonly source: BrnSelectListSource }
 	| { readonly type: 'keep-items-mounted'; readonly keep: boolean }
 	| { readonly type: 'notify-selection'; readonly notices: readonly BrnSelectIndicatorNotice<Key>[] };
 

@@ -1,6 +1,6 @@
 import { brnSelectAlignsItemWithTrigger } from './brn-select-derived';
 import { brnSelectHighlightCommands, brnSelectRelistedHighlight } from './brn-select-highlight';
-import type { BrnSelectListPart } from './brn-select-list-part';
+import { type BrnSelectListPart, brnSelectListSourceOf } from './brn-select-list-part';
 import {
 	type BrnSelectCommand,
 	type BrnSelectContext,
@@ -99,7 +99,7 @@ function listPartSet<Key, Value, Cause>(
 				state.autoScroll === null ? [] : [{ type: 'cancel-timer', timer: 'scroll-tick' }];
 			return brnSelectStepped({ ...state, list, arrows: BRN_SELECT_NO_ARROWS, autoScroll: null }, [
 				...stop,
-				{ type: 'measure-list' },
+				{ type: 'measure-list', source: brnSelectListSourceOf(list) },
 			]);
 		}
 	}

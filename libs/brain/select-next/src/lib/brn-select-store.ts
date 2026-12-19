@@ -54,7 +54,12 @@ import {
 	brnSelectListOf,
 	brnSelectShowsPlaceholder,
 } from './model/brn-select-derived';
-import { brnSelectListId, brnSelectListRefOf, brnSelectListboxPart } from './model/brn-select-list-part';
+import {
+	type BrnSelectListSource,
+	brnSelectListId,
+	brnSelectListSourceOf,
+	brnSelectListboxPart,
+} from './model/brn-select-list-part';
 import {
 	BRN_SELECT_IGNORED,
 	type BrnSelectContext,
@@ -103,15 +108,15 @@ export class BrnSelectStore implements BrnFormControlGovernor<unknown> {
 		}),
 		injector: inject(Injector),
 		destroyRef: this._destroyRef,
-		scroller: () => brnSelectScroller(this.popover.parts.content(), brnSelectListRefOf(untracked(this._list))),
+		scroller: () => brnSelectScroller(this.popover.parts.content(), brnSelectListSourceOf(untracked(this._list))),
 		popup: () => this.popover.parts.content(),
 		trigger: () => this.popover.parts.triggerElements()[0] ?? null,
 		items: () => this.items(),
 		keepMounted: (keep) => {
 			this.popover.behaviorKeepChanged(keep);
 		},
-		measure: () => {
-			this._measured();
+		measure: (source) => {
+			this.scrolled(source);
 		},
 		propose: (value, cause) => {
 			this.control.propose(value.kind === 'single' ? value.value : value.values, cause);
@@ -208,9 +213,12 @@ export class BrnSelectStore implements BrnFormControlGovernor<unknown> {
 		return brnSelectArrowVisible(this._program.state(), direction, this.context());
 	}
 
-	public scrolled(scroller: HTMLElement): void {
+	public scrolled(source: BrnSelectListSource): void {
+		const scroller = brnSelectScroller(this.popover.parts.content(), source);
+		if (scroller === null) return;
 		this.send({
 			type: 'list-measured',
+			source,
 			metrics: {
 				scrollTop: brnPx(scroller.scrollTop),
 				maxScrollTop: brnPx(Math.max(0, scroller.scrollHeight - scroller.clientHeight)),
@@ -264,17 +272,12 @@ export class BrnSelectStore implements BrnFormControlGovernor<unknown> {
 		return { kind: 'single', value: value ?? null };
 	}
 
-	private _measured(): void {
-		const scroller = this._target.scroller();
-		if (scroller !== null) this.scrolled(scroller);
-	}
-
 	private _announced(announcement: BrnPopoverAnnouncement): void {
 		switch (announcement.type) {
 			case 'announce-opened': {
 				this.control.popupChanged({ type: 'popup-opened' });
 				this.send({ type: 'popup-opened' });
-				this._measured();
+				this.scrolled(brnSelectListSourceOf(untracked(this._list)));
 				return;
 			}
 			case 'announce-closed': {

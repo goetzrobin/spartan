@@ -46,6 +46,6 @@ export class BrnSelectList implements OnInit, OnChanges, OnDestroy {
 	}
 
 	protected onScroll(): void {
-		this._select.scrolled(this.element);
+		this._select.scrolled({ kind: 'list', ref: this });
 	}
 }

@@ -291,6 +291,7 @@ describe('select/positioner/SelectPositioner.tsx onMapChange', () => {
 	it('hides both scroll arrows of an item-aligned popup until it is measured again', () => {
 		const scrolled = step(opened(single('banana')), {
 			type: 'list-measured',
+			source: { kind: 'popup' },
 			metrics: { scrollTop: px(20), maxScrollTop: px(60) },
 		}).state;
 		expect(step(scrolled, changed(entry('a', 'Apple'))).state).toMatchObject({

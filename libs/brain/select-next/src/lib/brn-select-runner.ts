@@ -1,7 +1,7 @@
 import { type DestroyRef, type Injector, afterNextRender } from '@angular/core';
 import type { BrnHighlightReason, BrnMs, BrnTimeEnded, BrnTimeExecutor } from '@spartan-ng/brain/core';
 import { brnPx } from '@spartan-ng/brain/core';
-import type { BrnSelectListRef } from './model/brn-select-list-part';
+import type { BrnSelectListSource } from './model/brn-select-list-part';
 import type {
 	BrnSelectCommand,
 	BrnSelectEntry,
@@ -36,7 +36,7 @@ export interface BrnSelectRunTarget {
 	popup(): HTMLElement | null;
 	trigger(): HTMLElement | null;
 	keepMounted(keep: boolean): void;
-	measure(): void;
+	measure(source: BrnSelectListSource): void;
 	items(): readonly Item[];
 	propose(value: BrnSelectedValue<unknown>, cause: Event | null): void;
 	highlighted(key: Item | null, index: number, reason: BrnHighlightReason): void;
@@ -115,7 +115,7 @@ export function brnRunSelectCommand(command: BrnSelectProgramCommand, target: Br
 			afterNextRender(
 				{
 					read: () => {
-						target.measure();
+						target.measure(command.source);
 					},
 				},
 				{ injector: target.injector },
@@ -146,6 +146,13 @@ export function brnSelectEntryOf(item: Item): BrnSelectEntry<Item, unknown> {
 	return { key: item, value: item.value(), label: item.label(), disabled: item.disabled() };
 }
 
-export function brnSelectScroller(popup: HTMLElement | null, list: BrnSelectListRef | null): HTMLElement | null {
-	return list !== null && list.element instanceof HTMLElement ? list.element : popup;
+export function brnSelectScroller(popup: HTMLElement | null, source: BrnSelectListSource): HTMLElement | null {
+	switch (source.kind) {
+		case 'popup': {
+			return popup;
+		}
+		case 'list': {
+			return source.ref.element instanceof HTMLElement ? source.ref.element : null;
+		}
+	}
 }

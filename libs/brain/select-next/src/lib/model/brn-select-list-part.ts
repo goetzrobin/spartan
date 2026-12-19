@@ -5,7 +5,32 @@ export interface BrnSelectListRef {
 export type BrnSelectListPart =
 	{ readonly kind: 'none' } | { readonly kind: 'present'; readonly ref: BrnSelectListRef; readonly id: string };
 
+export type BrnSelectListSource =
+	{ readonly kind: 'popup' } | { readonly kind: 'list'; readonly ref: BrnSelectListRef };
+
 export type BrnSelectListboxPart = 'popup' | 'list';
+
+export function brnSelectListSourceOf(list: BrnSelectListPart): BrnSelectListSource {
+	switch (list.kind) {
+		case 'none': {
+			return { kind: 'popup' };
+		}
+		case 'present': {
+			return { kind: 'list', ref: list.ref };
+		}
+	}
+}
+
+export function brnSelectListIsSource(list: BrnSelectListPart, source: BrnSelectListSource): boolean {
+	switch (list.kind) {
+		case 'none': {
+			return source.kind === 'popup';
+		}
+		case 'present': {
+			return source.kind === 'list' && source.ref === list.ref;
+		}
+	}
+}
 
 export function brnSelectListboxPart(list: BrnSelectListPart): BrnSelectListboxPart {
 	switch (list.kind) {
@@ -25,17 +50,6 @@ export function brnSelectListId(list: BrnSelectListPart): string | null {
 		}
 		case 'present': {
 			return list.id;
-		}
-	}
-}
-
-export function brnSelectListRefOf(list: BrnSelectListPart): BrnSelectListRef | null {
-	switch (list.kind) {
-		case 'none': {
-			return null;
-		}
-		case 'present': {
-			return list.ref;
 		}
 	}
 }

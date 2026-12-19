@@ -20,6 +20,7 @@ const hover: Event = { type: 'arrow-hovered', direction: 'down', moved: true, ar
 const relit: Event = { type: 'item-hovered', key: 'c', pointerType: 'mouse', moved: true };
 const scrolled = (scrollTop: number): Event => ({
 	type: 'list-measured',
+	source: { kind: 'popup' },
 	metrics: { scrollTop: px(scrollTop), maxScrollTop: px(60) },
 });
 

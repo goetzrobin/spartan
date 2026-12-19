@@ -65,7 +65,7 @@ export class BrnSelectPopup implements OnDestroy {
 	}
 
 	protected onScroll(): void {
-		if (this._listbox()) this._select.scrolled(this._element);
+		this._select.scrolled({ kind: 'popup' });
 	}
 
 	protected onFocusOut(event: FocusEvent): void {
