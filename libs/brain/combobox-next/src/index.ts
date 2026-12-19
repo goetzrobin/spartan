@@ -11,6 +11,7 @@ export * from './lib/brn-combobox';
 export * from './lib/brn-combobox-chips';
 export * from './lib/brn-combobox-group';
 export * from './lib/brn-combobox-input';
+export * from './lib/brn-combobox-inputs';
 export * from './lib/brn-combobox-item';
 export * from './lib/brn-combobox-keys';
 export * from './lib/brn-combobox-matching';

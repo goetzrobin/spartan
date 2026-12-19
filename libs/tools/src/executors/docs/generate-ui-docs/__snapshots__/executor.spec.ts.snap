@@ -5892,6 +5892,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
         "exportAs": "brnCombobox",
         "inputs": [
           {
+            "name": "autoComplete",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
             "name": "multiple",
             "required": false,
             "type": "boolean",
@@ -5948,6 +5953,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           },
           {
             "name": "itemToStringLabel",
+            "required": false,
+            "type": "BrnSelectItemToString | undefined",
+          },
+          {
+            "name": "itemToStringValue",
             "required": false,
             "type": "BrnSelectItemToString | undefined",
           },
@@ -6152,6 +6162,12 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
         "models": [],
         "outputs": [],
         "selector": "input[brnComboboxInput]",
+      },
+      "BrnComboboxInputs": {
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "brn-combobox-inputs",
       },
       "BrnComboboxItem": {
         "exportAs": "brnComboboxItem",

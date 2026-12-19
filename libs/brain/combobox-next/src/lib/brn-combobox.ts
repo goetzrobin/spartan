@@ -4,6 +4,7 @@ import {
 	type OnChanges,
 	type OnInit,
 	type SimpleChanges,
+	ViewContainerRef,
 	booleanAttribute,
 	inject,
 	input,
@@ -23,6 +24,7 @@ import {
 	brnSelectSameValue,
 	brnSelectStringLabel,
 } from '@spartan-ng/brain/select-next';
+import { BrnComboboxInputs } from './brn-combobox-inputs';
 import { BRN_COMBOBOX_CONTAINS, type BrnComboboxMatching } from './brn-combobox-matching';
 import type { BrnComboboxInputValueChangeDetails, BrnComboboxOptions } from './brn-combobox-options';
 import { BrnComboboxStore, provideBrnComboboxStore } from './brn-combobox-store';
@@ -72,6 +74,8 @@ function brnComboboxOptions(): BrnComboboxOptions {
 		matching: () => matchingOf(combobox.filter(), combobox.itemToStringLabel()),
 		isItemEqualToValue: combobox.isItemEqualToValue,
 		itemToStringLabel: combobox.itemToStringLabel,
+		itemToStringValue: combobox.itemToStringValue,
+		autoComplete: combobox.autoComplete,
 		inputValueProposed: (details) => {
 			combobox.inputValueChange.emit(details.value);
 			combobox.inputValueChangeDetails.emit(details);
@@ -116,6 +120,7 @@ function brnComboboxOptions(): BrnComboboxOptions {
 	],
 })
 export class BrnCombobox implements OnChanges, OnInit {
+	public readonly autoComplete = input<string | undefined>(undefined);
 	public readonly multiple = input<boolean, unknown>(false, { transform: booleanAttribute });
 	public readonly inputValue = input<string | undefined>(undefined);
 	public readonly defaultInputValue = input<string | undefined>(undefined);
@@ -128,6 +133,7 @@ export class BrnCombobox implements OnChanges, OnInit {
 	public readonly filter = input<BrnComboboxFilter | null | undefined>(undefined);
 	public readonly isItemEqualToValue = input<BrnSelectItemEquality | undefined>(undefined);
 	public readonly itemToStringLabel = input<BrnSelectItemToString | undefined>(undefined);
+	public readonly itemToStringValue = input<BrnSelectItemToString | undefined>(undefined);
 
 	public readonly inputValueChange = output<string>();
 	public readonly inputValueChangeDetails = output<BrnComboboxInputValueChangeDetails>();
@@ -136,6 +142,7 @@ export class BrnCombobox implements OnChanges, OnInit {
 	private readonly _popover = inject(BrnPopover);
 	public readonly api = this._popover.api;
 	public readonly isOpen = this._popover.isOpen;
+	private readonly _container = inject(ViewContainerRef);
 	private readonly _injector = inject(Injector);
 
 	ngOnChanges(changes: SimpleChanges<BrnCombobox>): void {
@@ -149,6 +156,7 @@ export class BrnCombobox implements OnChanges, OnInit {
 	}
 
 	ngOnInit(): void {
+		this._container.createComponent(BrnComboboxInputs, { injector: this._injector });
 		const given = this.inputValue() ?? this.defaultInputValue();
 		if (given !== undefined) this._injector.get(BrnComboboxStore).inputValueInputChanged(given);
 	}

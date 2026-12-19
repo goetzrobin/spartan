@@ -22,6 +22,8 @@ export interface BrnComboboxOptions {
 	matching(): BrnComboboxMatching;
 	isItemEqualToValue(): BrnSelectItemEquality | undefined;
 	itemToStringLabel(): BrnSelectItemToString | undefined;
+	itemToStringValue(): BrnSelectItemToString | undefined;
+	autoComplete(): string | undefined;
 	inputValueProposed(details: BrnComboboxInputValueChangeDetails): void;
 	itemHighlighted(value: unknown, index: number, reason: BrnHighlightReason): void;
 }
