@@ -50,15 +50,20 @@ export interface BrnComboboxContext<Key, Value> {
 	readonly itemToStringLabel: (value: Value) => string;
 }
 
-export type BrnComboboxPending =
-	{ readonly kind: 'none' } | { readonly kind: 'proposed'; readonly reason: BrnComboboxChangeReason };
+export type BrnComboboxPending<Value> =
+	| { readonly kind: 'none' }
+	| {
+			readonly kind: 'proposed';
+			readonly reason: BrnComboboxChangeReason;
+			readonly value: BrnSelectedValue<Value>;
+	  };
 
 export interface BrnComboboxBase<Key, Value> {
 	readonly entries: readonly BrnComboboxEntry<Key, Value>[];
 	readonly value: BrnSelectedValue<Value>;
 	readonly inputValue: string;
 	readonly result: BrnFilterResult<Key>;
-	readonly pending: BrnComboboxPending;
+	readonly pending: BrnComboboxPending<Value>;
 }
 
 export interface BrnComboboxClosedFields<Key, Value> extends BrnComboboxBase<Key, Value> {

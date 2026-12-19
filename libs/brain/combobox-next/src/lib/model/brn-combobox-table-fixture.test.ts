@@ -137,6 +137,8 @@ export const columns = {
 	'value-changed': sent({ type: 'value-changed', value: single('Cherry') }),
 	'value-changed/given': sent({ type: 'value-changed', value: single('Cherry') }, { inputValueGiven: true }),
 	'value-changed/other-mode': sent({ type: 'value-changed', value: multiple('Cherry') }),
+	'value-changed/answer-to-clear': sent({ type: 'value-changed', value: single(null) }),
+	'value-changed/answer-to-pick': sent({ type: 'value-changed', value: multiple('Banana', 'Cherry', 'Apple') }),
 	'value-changed/multiple': sent({ type: 'value-changed', value: multiple('Apple', 'Banana', 'Cherry') }),
 	'mode-changed': sent({ type: 'mode-changed', value: multiple('Banana') }),
 	'mode-changed/single': sent({ type: 'mode-changed', value: single('Cherry') }),

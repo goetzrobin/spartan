@@ -14,13 +14,30 @@ import {
 	brnComboboxStepped,
 	brnComboboxUnchanged,
 } from './brn-combobox-model';
-import { brnComboboxLabelOf } from './brn-combobox-query';
+import { brnComboboxLabelOf, brnComboboxValues } from './brn-combobox-query';
 
 type Live<Key, Value> = BrnComboboxLive<Key, Value>;
 type Commands<Key, Value, Cause> = readonly BrnComboboxCommand<Key, Value, Cause>[];
 
 export function brnComboboxEmptyValue<Value>(value: BrnSelectedValue<Value>): BrnSelectedValue<Value> {
 	return value.kind === 'single' ? { kind: 'single', value: null } : { kind: 'multiple', values: [] };
+}
+
+export function brnComboboxSameValue<Key, Value>(
+	a: BrnSelectedValue<Value>,
+	b: BrnSelectedValue<Value>,
+	context: BrnComboboxContext<Key, Value>,
+): boolean {
+	const left = brnComboboxValues(a);
+	const right = brnComboboxValues(b);
+	return (
+		a.kind === b.kind &&
+		left.length === right.length &&
+		left.every((value, index) => {
+			const other = right[index];
+			return other !== undefined && context.isItemEqualToValue(value, other);
+		})
+	);
 }
 
 export function brnComboboxValueIsEmpty<Value>(value: BrnSelectedValue<Value>): boolean {
@@ -67,13 +84,15 @@ export function brnComboboxValueChanged<Key, Value, Cause>(
 	value: BrnSelectedValue<Value>,
 	context: BrnComboboxContext<Key, Value>,
 ): BrnComboboxStep<Key, Value, Cause> {
+	const answered = state.pending.kind === 'proposed' && brnComboboxSameValue(state.pending.value, value, context);
+	if (answered) return committed(state, value, state.pending.reason, context);
 	switch (state.pending.kind) {
-		case 'proposed': {
-			return committed(state, value, state.pending.reason, context);
-		}
+		case 'proposed':
 		case 'none': {
 			const changed: Live<Key, Value> =
-				state.kind === 'open' ? { ...state, value, highlight: BRN_LIST_NO_HIGHLIGHT } : { ...state, value };
+				state.kind === 'open'
+					? { ...state, value, pending: { kind: 'none' }, highlight: BRN_LIST_NO_HIGHLIGHT }
+					: { ...state, value, pending: { kind: 'none' } };
 			const synced = context.inputValueGiven ? [] : filled<Key, Value, Cause>(changed, 'none', context);
 			return brnComboboxSettled(state, changed, context, BRN_COMBOBOX_LIST_SETTLE, synced);
 		}
@@ -104,7 +123,7 @@ export function brnComboboxProposed<Key, Value, Cause>(
 	before: Commands<Key, Value, Cause> = [],
 	after: Commands<Key, Value, Cause> = [],
 ): BrnComboboxStep<Key, Value, Cause> {
-	return brnComboboxStepped({ ...state, pending: { kind: 'proposed', reason } }, [
+	return brnComboboxStepped({ ...state, pending: { kind: 'proposed', reason, value } }, [
 		...before,
 		{ type: 'propose-value', value, reason, cause },
 		...after,
