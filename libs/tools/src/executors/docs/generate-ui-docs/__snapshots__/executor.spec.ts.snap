@@ -6073,6 +6073,33 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
         ],
         "selector": "[brnCombobox],brn-combobox",
       },
+      "BrnComboboxChip": {
+        "exportAs": "brnComboboxChip",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnComboboxChip]",
+      },
+      "BrnComboboxChipRemove": {
+        "exportAs": "brnComboboxChipRemove",
+        "inputs": [
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "button[brnComboboxChipRemove]",
+      },
+      "BrnComboboxChips": {
+        "exportAs": "brnComboboxChips",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnComboboxChips]",
+      },
       "BrnComboboxClear": {
         "exportAs": "brnComboboxClear",
         "inputs": [
