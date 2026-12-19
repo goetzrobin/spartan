@@ -13174,6 +13174,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "required": false,
             "type": "boolean",
           },
+          {
+            "name": "cooldown",
+            "required": false,
+            "type": "BrnMs | undefined",
+          },
         ],
         "models": [],
         "outputs": [],
@@ -13722,6 +13727,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "name": "disabled",
             "required": false,
             "type": "boolean",
+          },
+          {
+            "name": "cooldown",
+            "required": false,
+            "type": "BrnMs | undefined",
           },
         ],
         "models": [],
