@@ -133,6 +133,7 @@ export class BrnSelectStore implements BrnFormControlGovernor<unknown> {
 			ownsPlacement: () => this.aligned(),
 			positioned: () => {
 				this.send({ type: 'popup-positioned' });
+				return untracked(this.aligned) ? 'kept' : 'released';
 			},
 		});
 		this._destroyRef.onDestroy(() => {

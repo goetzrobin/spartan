@@ -5,7 +5,7 @@ import type { BrnFloatMethod } from './positioning/brn-float';
 
 export interface BrnPopoverFloating {
 	readonly method: Signal<BrnFloatMethod>;
-	positioned(): void;
+	positioned(): BrnFloatMethod;
 }
 
 export function injectBrnPopoverFloating(
@@ -13,13 +13,18 @@ export function injectBrnPopoverFloating(
 	behavior: Pick<BrnPopoverBehavior, 'ownsPlacement' | 'positioned'>,
 ): BrnPopoverFloating {
 	const adaptiveOrigin = inject(BRN_POPOVER_ADAPTIVE_ORIGIN, { optional: true, self: true }) === true;
+	const anchored = (): BrnFloatMethod => (adaptiveOrigin || viewport() !== null ? 'adaptive-origin' : 'transform');
 	return {
-		method: computed(() => {
-			if (behavior.ownsPlacement()) return 'owned';
-			return adaptiveOrigin || viewport() !== null ? 'adaptive-origin' : 'transform';
-		}),
+		method: computed(() => (behavior.ownsPlacement() ? 'owned' : anchored())),
 		positioned: () => {
-			behavior.positioned();
+			switch (behavior.positioned()) {
+				case 'kept': {
+					return 'owned';
+				}
+				case 'released': {
+					return anchored();
+				}
+			}
 		},
 	};
 }

@@ -209,12 +209,9 @@ export class BrnPopoverPositioning {
 				}
 				this._shownFor = trigger;
 				if (method !== 'owned') return;
-				this._zone.run(() => {
-					this._floating.positioned();
-				});
-				const released = untracked(this._floating.method);
-				if (released === 'owned') return;
-				this._setPlacement(brnApplyFloat(positioner, result, options.naming, arrow, popup, released));
+				const next = this._zone.run(() => this._floating.positioned());
+				if (next === 'owned') return;
+				this._setPlacement(brnApplyFloat(positioner, result, options.naming, arrow, popup, next));
 			});
 		};
 	}

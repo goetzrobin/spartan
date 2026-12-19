@@ -51,8 +51,10 @@ export interface BrnPopoverBehavior {
 	bubbles(): BrnPopoverBubbles;
 	keepsMounted(): boolean;
 	ownsPlacement(): boolean;
-	positioned(): void;
+	positioned(): BrnPopoverPositioned;
 }
+
+export type BrnPopoverPositioned = 'kept' | 'released';
 
 export type { BrnPopoverOwnerChange } from './model/brn-popover-owner-change';
 
@@ -159,8 +161,8 @@ export class BrnPopoverBehaviors implements BrnPopoverBehavior {
 		return this._source.ownsPlacement?.() ?? false;
 	}
 
-	public positioned(): void {
-		this._source.positioned?.();
+	public positioned(): BrnPopoverPositioned {
+		return this._source.positioned?.() ?? 'kept';
 	}
 
 	public positionerInstant(): BrnPopoverPositionerInstant {

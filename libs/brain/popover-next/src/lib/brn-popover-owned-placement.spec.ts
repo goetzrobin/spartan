@@ -16,12 +16,13 @@ class TestOwnsPlacement {
 			ownsPlacement: () => this.owns(),
 			positioned: () => {
 				this.passes.update((count) => count + 1);
-				if (!this.givesBack()) return;
+				if (!this.givesBack()) return 'kept';
 				this.owns.set(false);
 				queueMicrotask(() => {
 					const placed = popover.parts.positioner();
 					this.afterGivingBack.push(placed?.style.transform ?? '', placed?.getAttribute('data-side') ?? '');
 				});
+				return 'released';
 			},
 		});
 	}
