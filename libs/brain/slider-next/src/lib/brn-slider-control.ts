@@ -49,6 +49,7 @@ export class BrnSliderControl implements AfterContentInit {
 	private readonly _nonce = inject(CSP_NONCE, { optional: true });
 	protected readonly _observed = afterNextRender(() => {
 		this._observe();
+		this._listen();
 	});
 
 	ngAfterContentInit(): void {
@@ -78,11 +79,23 @@ export class BrnSliderControl implements AfterContentInit {
 			pressedThumb: brnSliderPressedThumbOf(thumbs, index, point, axis.orientation),
 			pressedDisabledThumb: index !== null && thumbs[index]?.input?.disabled === true,
 			focusedThumb: active,
+			pointerType: event.pointerType === 'touch' || event.pointerType === 'pen' ? event.pointerType : 'mouse',
 		});
 	}
 
 	protected _mousePressed(event: MouseEvent): void {
 		this._slider.send({ type: 'control-mouse-pressed', cause: event, button: event.button });
+	}
+
+	private _listen(): void {
+		const touched = (event: TouchEvent) => {
+			const touch = event.changedTouches[0];
+			if (touch !== undefined) this._slider.send({ type: 'control-touched', identifier: touch.identifier });
+		};
+		this._element.addEventListener('touchstart', touched, { passive: true });
+		this._destroyRef.onDestroy(() => {
+			this._element.removeEventListener('touchstart', touched);
+		});
 	}
 
 	private _observe(): void {
@@ -92,7 +105,10 @@ export class BrnSliderControl implements AfterContentInit {
 			const rect = this._element.getBoundingClientRect();
 			this._slider.send({ type: 'control-resized', size: { width: brnPx(rect.width), height: brnPx(rect.height) } });
 		};
-		const observer = new view.ResizeObserver(measure);
+		const observer = new view.ResizeObserver(() => {
+			measure();
+			this._slider.render();
+		});
 		observer.observe(this._element);
 		measure();
 		this._destroyRef.onDestroy(() => {

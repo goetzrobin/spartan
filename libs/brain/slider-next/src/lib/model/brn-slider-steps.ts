@@ -22,6 +22,12 @@ import {
 	brnSliderReleased,
 } from './brn-slider-pointer';
 import { BRN_SLIDER_ACCEPTED, brnSliderIgnored } from './brn-slider-results';
+import {
+	brnSliderPointerCancelled,
+	brnSliderTouched,
+	brnSliderTouchEnded,
+	brnSliderTouchMoved,
+} from './brn-slider-touch';
 
 type Live = Extract<BrnSliderState, { readonly kind: 'live' }>;
 type KeyPressed<Cause> = Extract<BrnSliderEvent<Cause>, { readonly type: 'thumb-key-pressed' }>;
@@ -198,9 +204,20 @@ function live<Cause>(state: Live, event: BrnSliderEvent<Cause>, context: BrnSlid
 		case 'pointer-moved': {
 			return brnSliderMoved(state, event, context);
 		}
-		case 'pointer-released':
-		case 'pointer-cancelled': {
+		case 'pointer-released': {
 			return brnSliderReleased(state, event.cause, event.pointerId, context);
+		}
+		case 'pointer-cancelled': {
+			return brnSliderPointerCancelled(state, event.cause, event.pointerId, context);
+		}
+		case 'control-touched': {
+			return brnSliderTouched(state, event.identifier, context);
+		}
+		case 'touch-moved': {
+			return brnSliderTouchMoved(state, event, context);
+		}
+		case 'touch-ended': {
+			return brnSliderTouchEnded(state, event.cause, event.identifier, context);
 		}
 		case 'thumb-key-pressed': {
 			return keyPressed(state, event, context);

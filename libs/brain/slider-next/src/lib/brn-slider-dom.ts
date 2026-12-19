@@ -24,7 +24,10 @@ function offset(styles: CSSStyleDeclaration, border: string, padding: string): n
 	);
 }
 
-export function brnSliderPointOf(event: PointerEvent, axis: BrnSliderAxis): BrnPx {
+export function brnSliderPointOf(
+	event: { readonly clientX: number; readonly clientY: number },
+	axis: BrnSliderAxis,
+): BrnPx {
 	return brnPx(axis.orientation === 'vertical' ? event.clientY : event.clientX);
 }
 
