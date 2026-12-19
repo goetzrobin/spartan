@@ -1927,6 +1927,34 @@
 			"args": []
 		},
 		{
+			"id": "message-scroller-next--auto-scroll",
+			"route": "/test/message-scroller-next/auto-scroll",
+			"source": "apps/ui-stories/stories/message-scroller-next.stories.ts",
+			"story": "AutoScroll",
+			"args": []
+		},
+		{
+			"id": "message-scroller-next--default",
+			"route": "/test/message-scroller-next/default",
+			"source": "apps/ui-stories/stories/message-scroller-next.stories.ts",
+			"story": "Default",
+			"args": []
+		},
+		{
+			"id": "message-scroller-next--opening-start",
+			"route": "/test/message-scroller-next/opening-start",
+			"source": "apps/ui-stories/stories/message-scroller-next.stories.ts",
+			"story": "OpeningStart",
+			"args": []
+		},
+		{
+			"id": "message-scroller-next--scroll-anchors",
+			"route": "/test/message-scroller-next/scroll-anchors",
+			"source": "apps/ui-stories/stories/message-scroller-next.stories.ts",
+			"story": "ScrollAnchors",
+			"args": []
+		},
+		{
 			"id": "month-year-picker--default",
 			"route": "/test/month-year-picker/default",
 			"source": "apps/ui-stories/stories/month-year-picker.stories.ts",

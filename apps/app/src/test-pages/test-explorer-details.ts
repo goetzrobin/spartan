@@ -897,6 +897,42 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 		},
 		args: [],
 	},
+	'message-scroller-next/auto-scroll': {
+		description: null,
+		notes: {
+			try: 'Watch the transcript open, then scroll up a little and back down to the bottom.',
+			expect:
+				'It opens pinned to the last reply. Scrolling up stops following and shows the button; scrolling back to the bottom follows again.',
+		},
+		args: [],
+	},
+	'message-scroller-next/default': {
+		description: null,
+		notes: {
+			try: 'Scroll the transcript up with the wheel, then click the round button at the bottom.',
+			expect:
+				'The transcript opens at the end. Once you scroll up the button appears; clicking it scrolls smoothly back to the last message and the button fades out.',
+		},
+		args: [],
+	},
+	'message-scroller-next/opening-start': {
+		description: null,
+		notes: {
+			try: 'Look at where the transcript opens, then scroll down to the end.',
+			expect:
+				'It opens at the first message, not the last. The button appears because newer messages are below and disappears once you reach the end.',
+		},
+		args: [],
+	},
+	'message-scroller-next/scroll-anchors': {
+		description: null,
+		notes: {
+			try: 'Scroll through the turns; tab into the transcript and use the arrow keys.',
+			expect:
+				'The transcript opens at the end, keeps focus with the keyboard and scrolls with the arrow keys; the button shows while you are away from the end.',
+		},
+		args: [],
+	},
 	'navigation-menu-next/default': {
 		description:
 			'Two items with content and a plain link. The content opens on hover and on press, in one shared popup. The links cancel their navigation so the story stays on its page.',
