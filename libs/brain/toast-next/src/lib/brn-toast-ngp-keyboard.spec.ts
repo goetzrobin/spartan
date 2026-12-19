@@ -94,6 +94,22 @@ describe('BrnToast keyboard access, after the ng-primitives toast tests', () => 
 			expect(document.activeElement).toBe(oldest);
 		});
 
+		it('moves focus on as the toast starts to close, before an animate.leave removes it [ngtoast-32]', async () => {
+			const { test, ids } = await showToasts(3);
+			const middle = byTestId(test, 'root', 1);
+			const action = byTestId(test, 'action', 0);
+			byTestId(test, 'outside').focus();
+			await press(test, '{Tab}{Tab}{Tab}');
+			expect(document.activeElement).toBe(action);
+			test.provider.close(ids[2]);
+			await test.settle();
+			expect(action.isConnected).toBe(true);
+			expect(document.activeElement).toBe(middle);
+			await test.tick(FRAME);
+			expect(action.isConnected).toBe(false);
+			expect(document.activeElement).toBe(middle);
+		});
+
 		it('returns focus to the page when the last toast leaves a region that holds focus [ngtoast-33]', async () => {
 			const { test, ids } = await showToasts(1);
 			const outside = byTestId(test, 'outside');
