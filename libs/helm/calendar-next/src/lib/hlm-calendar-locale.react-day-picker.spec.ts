@@ -165,17 +165,20 @@ describe('HlmCalendar (react-day-picker examples: Range)', () => {
 		expect(gridcell(day)).toHaveAttribute('aria-selected', 'true');
 	});
 
+	type Range = { start: Date | undefined; end: Date | undefined } | null;
+	const shownWith = (range: Range): { defaultMonth: Date; range: Range } => ({ defaultMonth, range });
+
 	describe('when a day in the range is clicked: when the reset button is clicked', () => {
 		it('no day should be selected [rdp-603]', async () => {
 			const view = await render(
 				`<hlm-calendar mode="range" [defaultFocusedDate]="defaultMonth" [value]="range" (valueChange)="range = $event" />`,
-				{ imports, componentProperties: { defaultMonth, range: { start: days[0], end: days[4] } } },
+				{ imports, componentProperties: shownWith({ start: days[0], end: days[4] }) },
 			);
 			const selected = (): Element[] =>
 				Array.from(document.querySelectorAll('[role="gridcell"][aria-selected="true"]'));
 			expect(selected()).toHaveLength(5);
 			await userEvent.click(gridcell(days[2] ?? defaultMonth).querySelector('button') ?? document.body);
-			await view.rerender({ componentProperties: { defaultMonth, range: null } });
+			await view.rerender({ componentProperties: shownWith(null) });
 			expect(selected()).toHaveLength(0);
 		});
 	});
