@@ -50,7 +50,7 @@ export function brnInitialComboboxState<Key, Value>(
 		inputValue: inputValue ?? brnComboboxLabelOf(value, context),
 		query: 'label',
 		pending: { kind: 'none' },
-		inputPlacement: 'beside-trigger',
+		inputPlacement: 'in-popup',
 		opening: 'none',
 	};
 }

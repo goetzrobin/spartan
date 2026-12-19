@@ -58,6 +58,7 @@ export const CONTEXT: Context = {
 };
 
 export const IN_POPUP: Event = { type: 'input-registered', placement: 'in-popup' };
+export const BESIDE: Event = { type: 'input-registered', placement: 'beside-trigger' };
 
 export function entry(key: Key, label: string, disabled = false, group: string | null = null): Entry {
 	return { key, value: label, label, disabled, group };
@@ -93,11 +94,7 @@ export function added(item: Entry, order: readonly Key[] = []): Event {
 
 export function listed(value: BrnSelectedValue<Value>, context: Partial<Context> = {}, entries = ENTRIES): State {
 	const initial = brnInitialComboboxState<Key, Value>(value, null, { ...CONTEXT, ...context });
-	return after(
-		initial,
-		entries.map((item) => added(item)),
-		context,
-	);
+	return after(initial, [BESIDE, ...entries.map((item) => added(item))], context);
 }
 
 export function opened(value: BrnSelectedValue<Value>, context: Partial<Context> = {}): State {
@@ -112,6 +109,7 @@ export const starts: Record<Row, State> = {
 	'closed/proposing': after(listed(single('Banana')), [{ type: 'clear-pressed', cause: 'click' }]),
 	open,
 	'open/awaiting-items': after(brnInitialComboboxState<Key, Value>(single('Banana'), null, CONTEXT), [
+		BESIDE,
 		{ type: 'popup-opened', modality: 'pointer' },
 	]),
 	'open/typed': after(open, [{ type: 'input-value-changed', value: 'an', reason: 'input-change', typed: true }]),

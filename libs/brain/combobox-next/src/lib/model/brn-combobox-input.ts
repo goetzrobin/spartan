@@ -27,7 +27,12 @@ import {
 	brnComboboxStepped,
 	brnComboboxUnchanged,
 } from './brn-combobox-model';
-import { brnComboboxClearCloses, brnComboboxKeyOf, brnComboboxRenderedOf } from './brn-combobox-query';
+import {
+	brnComboboxClearCloses,
+	brnComboboxKeyOf,
+	brnComboboxLabelOf,
+	brnComboboxRenderedOf,
+} from './brn-combobox-query';
 import { brnComboboxBackspaced, brnComboboxEscapedClosed } from './brn-combobox-removal';
 import { brnComboboxPickRequest, brnComboboxProposed } from './brn-combobox-selection';
 
@@ -263,11 +268,29 @@ export function brnComboboxInputRegistered<Key, Value, Cause>(
 	placement: BrnComboboxInputPlacement,
 	context: BrnComboboxContext<Key, Value>,
 ): Step<Key, Value, Cause> {
-	if (state.inputPlacement === placement) return brnComboboxUnchanged(state);
+	const target = registeredInputValue(state, placement, context);
+	if (state.inputPlacement === placement && target === state.inputValue) return brnComboboxUnchanged(state);
 	const placed: Live<Key, Value> = { ...state, inputPlacement: placement };
-	const clears = placement === 'in-popup' && !context.inputValueSeeded && state.inputValue !== '';
-	const commands: readonly BrnComboboxCommand<Key, Value, Cause>[] = clears
-		? [{ type: 'propose-input-value', value: '', reason: 'none', typed: false, cause: null }]
-		: [];
+	const commands: readonly BrnComboboxCommand<Key, Value, Cause>[] =
+		target === state.inputValue
+			? []
+			: [{ type: 'propose-input-value', value: target, reason: 'none', typed: false, cause: null }];
 	return brnComboboxStepped(placed, commands);
+}
+
+function registeredInputValue<Key, Value>(
+	state: Live<Key, Value>,
+	placement: BrnComboboxInputPlacement,
+	context: BrnComboboxContext<Key, Value>,
+): string {
+	if (context.inputValueSeeded) return state.inputValue;
+	switch (placement) {
+		case 'in-popup': {
+			return '';
+		}
+		case 'beside-trigger': {
+			const moved = state.inputPlacement !== placement && state.value.kind === 'single';
+			return moved ? brnComboboxLabelOf(state.value, context) : state.inputValue;
+		}
+	}
 }

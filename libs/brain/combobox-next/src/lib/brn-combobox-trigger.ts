@@ -22,8 +22,9 @@ import { BrnComboboxStore } from './brn-combobox-store';
 	exportAs: 'brnComboboxTrigger',
 	host: {
 		type: 'button',
-		tabindex: '-1',
-		'aria-haspopup': 'listbox',
+		'[attr.tabindex]': '_store.inputInsidePopup() ? 0 : -1',
+		'[attr.role]': '_store.inputInsidePopup() ? "combobox" : null',
+		'[attr.aria-haspopup]': '_store.inputInsidePopup() ? "dialog" : "listbox"',
 		'[id]': 'triggerId()',
 		'[attr.aria-expanded]': '_popover.isOpen()',
 		'[attr.data-popup-open]': '_popover.isOpen() ? "" : null',

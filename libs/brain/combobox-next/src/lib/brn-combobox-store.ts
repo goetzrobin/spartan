@@ -88,6 +88,10 @@ export class BrnComboboxStore implements BrnFormControlGovernor<unknown> {
 		const state = this._program.state();
 		return state.kind !== 'destroyed' && state.value.kind === 'multiple';
 	});
+	public readonly inputInsidePopup = computed(() => {
+		const state = this._program.state();
+		return state.kind !== 'destroyed' && state.inputPlacement === 'in-popup';
+	});
 	public readonly selectedValues = computed(() => brnSelectValues(this.control.value()));
 	private readonly _openInput = computed<BrnPressInput | null>(() => {
 		const state = this.popover.api.state();
