@@ -223,7 +223,8 @@ A family (`describe.for`, `it.each`) is one line.
     brn-menu-trigger-hover.spec.ts: "should not close when submenu is hovered after root menu is hovered".
 73. `menu-73` **keeps the parent submenu open after a third-level submenu closes due to sibling hover** (browser; covered)
     submenu: "closes a third level on a sibling hover and keeps the second level open".
-74. `menu-790` **does not focus the trigger when it closes because the pointer left** (browser; gap)
+74. `menu-790` **does not focus the trigger when it closes because the pointer left** (browser; covered)
+    brn-menu-root-a-hover.spec.ts: "does not focus the trigger when it closes because the pointer left".
     New upstream in v1.10.0 (#6488, from FloatingFocusManager's hover tests). A hover-opened menu that closes because the pointer left does not move focus to its trigger.
 
 ### contained and detached triggers › prop: openOnHover › modal behavior
@@ -1464,7 +1465,8 @@ A family (`describe.for`, `it.each`) is one line.
 
 ### prop: disabled
 
-1. `menu-794` **reads its own root, not an enclosing Menu.Root** (browser; gap)
+1. `menu-794` **reads its own root, not an enclosing Menu.Root** (browser; covered)
+   brn-menu-handle-triggers.spec.ts: "reads its own root, not an enclosing BrnMenu".
    New upstream in v1.10.0 (#6465). A detached trigger of a menu nested in another menu reads the disabled state of its own root.
 
 ### nested menus › with $mode triggers
@@ -1546,7 +1548,8 @@ A family (`describe.for`, `it.each`) is one line.
 10. `menu-534` **uses the label prop for text navigation** (browser; covered)
     submenu: "uses the label input of a submenu trigger for text navigation".
 
-11. `menu-795` **does not open under a pointer resting over it after a keyboard open, until the pointer moves** (browser; gap)
+11. `menu-795` **does not open under a pointer resting over it after a keyboard open, until the pointer moves** (browser; covered)
+    brn-submenu-trigger-rest.spec.ts: "does not open under a pointer resting over it after a keyboard open, until the pointer moves".
     New upstream in v1.10.0 (#6488, from FloatingFocusManager). A submenu trigger under a resting pointer does not open the submenu after the parent was opened with the keyboard, until the pointer moves.
 
 ### prop: disabled

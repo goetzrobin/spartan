@@ -151,6 +151,7 @@ export class BrnSubmenuTrigger implements OnChanges, OnInit, OnDestroy {
 			type: 'pointer-entered',
 			point: { x: event.clientX, y: event.clientY },
 			item: this._item.ref,
+			waits: this.delay() > 0,
 		});
 		if (!moved.blocked) this.pointerRested();
 	}
