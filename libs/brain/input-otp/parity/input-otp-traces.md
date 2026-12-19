@@ -2,7 +2,7 @@
 
 Sources, each test listed once:
 
-- Base UI `packages/react/src/otp-field`, commit c89b313. Ids `otp-<n>`. Its `describeConformance` and `hiddenInputSizeTests` calls are one line each.
+- Base UI `packages/react/src/otp-field`, commit 37df60d (v1.10.0). Ids `otp-<n>`. Its `describeConformance` and `hiddenInputSizeTests` calls are one line each.
 - ng-primitives `packages/ng-primitives/input-otp`, commit 9c4c57d. Ids `ngotp-<n>`.
 - Our own Angular-specific traces: ids `ng-otp-<n>`, in the last part.
 - shadcn third-party lib input-otp 1.5.0, commit cf81845 (github.com/guilhermerodz/input-otp). Ids `iotp-<n>`: its 20 Playwright tests in `apps/playground/src/tests`, run against the playground pages. It is the third-party reference of the Input OTP row, beside Base UI and ng-primitives.
@@ -247,8 +247,8 @@ brn-input-otp.base-ui-root-value.spec.ts: "supports custom normalization when `v
 
 1. `otp-91` **associates Field.Label with the first slot** (browser; covered)
    brn-input-otp.base-ui-root.spec.ts: "associates the field label with the first slot".
-2. `otp-92` **applies the Field description to the group** (browser; covered)
-   brn-input-otp.base-ui-root.spec.ts: "applies the field description to the group".
+2. `otp-92` **combines external and Field descriptions in order without repeating IDs** (browser; covered)
+   brn-input-otp.base-ui-root.spec.ts: "combines external and field descriptions in order without repeating ids". Title changed upstream in v1.10.0 (was "applies the Field description to the group", Base UI pull 6421, 95ec4b4); the test now also tokenizes a whitespace-padded root `aria-describedby`, drops its repeated id and keeps two Field descriptions in order.
 3. `otp-93` **validates the latest value only after focus leaves the OTP field in onBlur mode** (browser; covered)
    brn-input-otp.base-ui-root.spec.ts: "validates the latest value only after focus leaves the OTP field in onBlur mode". `validationMode="onBlur"` on `BrnField` inside `BrnForm`; focus moves between slots with `focus()`.
 
@@ -256,7 +256,9 @@ brn-input-otp.base-ui-root-value.spec.ts: "supports custom normalization when `v
 
 1. `otp-94` **forwards root `aria-describedby` to the group** (browser; covered)
    brn-input-otp.base-ui-root.spec.ts: "forwards root `aria-describedby` to the group".
-2. `otp-95` **forwards root `aria-labelledby` to the group only** (browser; covered)
+2. `otp-167` **omits aria-describedby when there are no description IDs** (browser; gap)
+   Open, new in v1.10.0 (Base UI pull 6421, 95ec4b4). No test of the rewrite covers it yet.
+3. `otp-95` **forwards root `aria-labelledby` to the group only** (browser; covered)
    brn-input-otp.base-ui-root.spec.ts: "forwards root `aria-labelledby` to the group only".
 
 ### accessibility › prop: autoComplete
