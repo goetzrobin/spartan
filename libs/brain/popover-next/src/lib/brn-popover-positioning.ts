@@ -13,6 +13,7 @@ import {
 } from '@angular/core';
 import { type AutoUpdateOptions, autoUpdate, computePosition } from '@floating-ui/dom';
 import type { BrnPopoverSettingSignals } from './brn-popover-api';
+import type { BrnPopoverFloating } from './brn-popover-float-method';
 import type { BrnInlineReference } from './brn-popover-inline';
 import { type BrnAnchor, brnAnchorElement, brnAnchorGone } from './brn-popover-virtual-anchor';
 import { brnPopoverAnchorTrigger } from './model/brn-popover-derived';
@@ -95,7 +96,7 @@ export class BrnPopoverPositioning {
 		private readonly _customAnchor: Signal<BrnAnchor | null | undefined>,
 		private readonly _state: Signal<BrnPopoverState>,
 		private readonly _trackingDisabled: Signal<boolean>,
-		private readonly _method: Signal<BrnFloatMethod>,
+		private readonly _floating: BrnPopoverFloating,
 	) {
 		this._browser = isPlatformBrowser(injector.get(PLATFORM_ID));
 		this._zone = injector.get(NgZone);
@@ -134,7 +135,8 @@ export class BrnPopoverPositioning {
 		if (this._surface) return null;
 		if (started && anchor === null) positioner?.toggleAttribute('data-anchor-hidden', true);
 		const settings = this._options();
-		const tracking = !this._trackingDisabled();
+		const method = this._floating.method();
+		const tracking = !this._trackingDisabled() && method !== 'owned';
 		const follows: AutoUpdateOptions = {
 			ancestorScroll: tracking,
 			elementResize: tracking,
@@ -142,7 +144,6 @@ export class BrnPopoverPositioning {
 			animationFrame: this._settings.trackPosition(),
 		};
 		const arrow = this._parts.arrow();
-		const method = this._method();
 		const inline = this._parts.inline?.reference() ?? null;
 		if (!this._browser || anchor === null || positioner === null) return null;
 		return { anchor, elements: { positioner, popup, arrow, method, inline }, settings, trigger, follows };
@@ -207,6 +208,10 @@ export class BrnPopoverPositioning {
 					replayEnterAnimation(popup ?? positioner);
 				}
 				this._shownFor = trigger;
+				if (method !== 'owned') return;
+				this._zone.run(() => {
+					this._floating.positioned();
+				});
 			});
 		};
 	}
