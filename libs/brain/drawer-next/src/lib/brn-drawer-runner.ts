@@ -1,8 +1,10 @@
-import type { SimpleChange } from '@angular/core';
-import { brnOwnEvent } from '@spartan-ng/brain/core';
-import type { BrnDrawerRunTarget } from './brn-drawer-token';
+import { DestroyRef, NgZone, type SimpleChange, inject } from '@angular/core';
+import { BrnTimeExecutor, brnOwnEvent } from '@spartan-ng/brain/core';
+import type { BrnPopover } from '@spartan-ng/brain/popover-next';
+import type { BrnDrawerRunTarget, BrnDrawerTimeCommand } from './brn-drawer-token';
+import { brnDrawerSwipeDismiss } from './brn-drawer-viewport';
 import { type BrnDrawerContext, brnDrawerSnapChangeReason } from './model/brn-drawer-model';
-import type { BrnDrawerProgramCommand } from './model/brn-drawer-program';
+import type { BrnDrawerProgramCommand, BrnDrawerProgramEvent } from './model/brn-drawer-program';
 
 export const BRN_DRAWER_UNSET_CONTEXT: BrnDrawerContext = {
 	swipeDirection: 'down',
@@ -11,6 +13,36 @@ export const BRN_DRAWER_UNSET_CONTEXT: BrnDrawerContext = {
 	snapToSequentialPoints: false,
 	swipeEnabled: false,
 };
+
+function brnDrawerTimeExecutor(target: {
+	send(event: BrnDrawerProgramEvent): void;
+}): BrnTimeExecutor<BrnDrawerTimeCommand> {
+	return new BrnTimeExecutor<BrnDrawerTimeCommand>({
+		destroyRef: inject(DestroyRef),
+		zone: inject(NgZone),
+		finished: (ended) => {
+			target.send({ type: 'open-input-frame-ended', outcome: ended.outcome });
+		},
+	});
+}
+
+export function brnDrawerRunTarget(
+	drawer: Pick<BrnDrawerRunTarget, 'snapPointChange' | 'snapPointChangeDetails' | 'send'>,
+	popover: BrnPopover,
+	touch: BrnDrawerRunTarget['touch'],
+): BrnDrawerRunTarget {
+	return {
+		time: brnDrawerTimeExecutor(drawer),
+		snapPointChange: drawer.snapPointChange,
+		snapPointChangeDetails: drawer.snapPointChangeDetails,
+		popup: () => popover.parts.content(),
+		requestSwipeClose: () => brnDrawerSwipeDismiss(popover),
+		touch,
+		send: (event) => {
+			drawer.send(event);
+		},
+	};
+}
 
 export function brnDrawerChangedLater(change: SimpleChange | undefined): boolean {
 	return change !== undefined && !change.firstChange;
