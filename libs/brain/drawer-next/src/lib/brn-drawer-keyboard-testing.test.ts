@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { BrnDrawerImports, type BrnDrawerChangeDetails } from '../index';
-import { settle } from './brn-drawer-testing.test';
+import { need, settle } from './brn-drawer-testing.test';
 
 @Component({
 	imports: [BrnDrawerImports],
@@ -11,7 +11,7 @@ import { settle } from './brn-drawer-testing.test';
 			@if (provider()) {
 				<ng-container brnDrawerVirtualKeyboardProvider>
 					<div brnDrawerViewport *brnDrawerPortal data-testid="viewport">
-						<div brnDrawerPopup data-testid="popup">
+						<div brnDrawerPopup data-testid="popup" [style]="popupStyle()">
 							<div brnDrawerContent data-testid="scroll" [style]="scrollStyle()">
 								<div style="height: 900px"></div>
 								<input data-testid="input" type="text" />
@@ -21,7 +21,7 @@ import { settle } from './brn-drawer-testing.test';
 				</ng-container>
 			} @else {
 				<div brnDrawerViewport *brnDrawerPortal data-testid="viewport">
-					<div brnDrawerPopup data-testid="popup">
+					<div brnDrawerPopup data-testid="popup" [style]="popupStyle()">
 						<div brnDrawerContent data-testid="scroll" [style]="scrollStyle()">
 							<div style="height: 900px"></div>
 							<input data-testid="input" type="text" />
@@ -37,6 +37,7 @@ export class KeyboardHost {
 	public readonly modal = signal<boolean | 'trap-focus'>(false);
 	public readonly provider = signal(true);
 	public readonly scrollStyle = signal('height: 420px; overflow-y: auto; overflow-anchor: auto; padding-bottom: 20px');
+	public readonly popupStyle = signal('');
 	public readonly changes: BrnDrawerChangeDetails[] = [];
 
 	changed(details: BrnDrawerChangeDetails): void {
@@ -50,6 +51,23 @@ export async function renderKeyboard(setup: (host: KeyboardHost) => void = () =>
 	setup(fixture.componentInstance);
 	await settle(fixture);
 	return fixture;
+}
+
+export function fillContent(html: string): HTMLElement {
+	const scroll = need('scroll');
+	scroll.innerHTML = html;
+	return scroll;
+}
+
+export function keyboardAt(height: number, innerHeight = 800): MockVisualViewport {
+	keyboardRestores.push(mockWindowInnerHeight(innerHeight));
+	const visualViewport = mockVisualViewport(height);
+	keyboardRestores.push(() => visualViewport.restore());
+	return visualViewport;
+}
+
+export function inset(): string {
+	return need('viewport').style.getPropertyValue('--drawer-keyboard-inset');
 }
 
 export interface MockVisualViewport {

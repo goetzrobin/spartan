@@ -349,18 +349,18 @@ The virtual keyboard provider keeps a focused field in a drawer visible above th
 
 1. `drw-193` **compensates for keyboard overlap without adding extra spacing and centers the focused input** (browser)
 2. `drw-194` **tops the scroll container padding up to the visibility margin below the overlap** (browser)
-3. `drw-195` **adds scroll slack to a light-DOM scroller for an input inside a shadow root** (browser; missing feature)
-4. `drw-196` **adds keyboard scroll slack to a potential scroll ancestor for textareas** (browser; missing feature)
-5. `drw-197` **adds keyboard scroll slack to the scroll container, not an overflowing textarea** (browser; missing feature)
-6. `drw-198` **sets the keyboard inset CSS variable for a focused input without a scroll target** (browser; missing feature)
-7. `drw-199` **captures focusin targets through a shadow root** (browser; missing feature)
-8. `drw-200` **keeps the keyboard inset when focus moves directly to another keyboard input** (browser; missing feature)
-9. `drw-201` **does not add keyboard scroll slack by default** (browser; missing feature)
-10. `drw-202` **restores keyboard scroll slack when the drawer closes** (browser; missing feature)
-11. `drw-203` **releases keyboard inset and scroll slack after focus leaves the field (pointerdown: %s)** (browser; missing feature)
+3. `drw-195` **adds scroll slack to a light-DOM scroller for an input inside a shadow root** (browser)
+4. `drw-196` **adds keyboard scroll slack to a potential scroll ancestor for textareas** (browser)
+5. `drw-197` **adds keyboard scroll slack to the scroll container, not an overflowing textarea** (browser)
+6. `drw-198` **sets the keyboard inset CSS variable for a focused input without a scroll target** (browser)
+7. `drw-199` **captures focusin targets through a shadow root** (browser)
+8. `drw-200` **keeps the keyboard inset when focus moves directly to another keyboard input** (browser)
+9. `drw-201` **does not add keyboard scroll slack by default** (browser)
+10. `drw-202` **restores keyboard scroll slack when the drawer closes** (browser)
+11. `drw-203` **releases keyboard inset and scroll slack after focus leaves the field (pointerdown: %s)** (browser)
     Two variants.
-12. `drw-204` **activates an item on the first tap while the keyboard is open** (browser; missing feature)
-13. `drw-205` **does not add keyboard scroll slack while pinch-zoomed** (browser; missing feature)
+12. `drw-204` **activates an item on the first tap while the keyboard is open** (browser)
+13. `drw-205` **does not add keyboard scroll slack while pinch-zoomed** (browser)
 
 ### taps on fields
 
