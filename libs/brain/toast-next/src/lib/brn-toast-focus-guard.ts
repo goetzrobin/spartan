@@ -1,4 +1,5 @@
 import { computed, Directive } from '@angular/core';
+import { BRN_VISUALLY_HIDDEN } from '@spartan-ng/brain/core';
 import { injectBrnToastProvider } from './brn-toast-provider';
 
 @Directive({
@@ -7,8 +8,7 @@ import { injectBrnToastProvider } from './brn-toast-provider';
 	host: {
 		'aria-hidden': 'true',
 		'data-brn-toast-focus-guard': '',
-		style:
-			'position: fixed; top: 0; left: 0; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0',
+		'[style]': '_style',
 		'[attr.tabindex]': '_shown() ? 0 : null',
 		'[hidden]': '!_shown()',
 		'(focus)': '_focused($event)',
@@ -16,6 +16,7 @@ import { injectBrnToastProvider } from './brn-toast-provider';
 })
 export class BrnToastFocusGuard {
 	protected readonly _provider = injectBrnToastProvider('BrnToastFocusGuard');
+	protected readonly _style = BRN_VISUALLY_HIDDEN;
 
 	protected readonly _shown = computed(() => !this._provider.empty() && this._provider.focusOrigin() !== null);
 
