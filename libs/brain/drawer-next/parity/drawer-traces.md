@@ -203,19 +203,19 @@ The viewport takes the pointer and touch input of a swipe to dismiss: where a sw
 ### starting a swipe
 
 1. `drw-105` **registers the non-passive document touchmove listener only while open** (browser; missing feature)
-2. `drw-106` **clears text selection on swipe start** (browser; missing feature)
-3. `drw-107` **preserves text selection outside the popup when a swipe starts** (browser; missing feature)
-4. `drw-108` **does not clear text selection on touch swipe start** (browser; missing feature)
+2. `drw-106` **clears text selection on swipe start** (browser)
+3. `drw-107` **preserves text selection outside the popup when a swipe starts** (browser)
+4. `drw-108` **does not clear text selection on touch swipe start** (browser)
 5. `drw-109` **starts touch swipes from interactive elements** (browser; missing feature)
 6. `drw-110` **uses shadow-root hit testing for touch swipe targets** (browser; missing feature)
 7. `drw-111` **starts a swipe inside a shadow root using real hit testing** (browser; missing feature)
 8. `drw-112` **clears the backdrop data-swiping attribute when the drawer unmounts mid-swipe** (browser; missing feature)
 9. `drw-113` **uses the event target for non-keyboard touch scroll arbitration** (browser; missing feature)
-10. `drw-114` **scrolls instead of swiping when a touch drag starts on an SVG inside scrolled content** (browser; missing feature)
-11. `drw-115` **does not start a mouse drag swipe from an SVG inside scrollable content** (browser; missing feature)
-12. `drw-116` **dismisses with a touch swipe down that starts on an SVG inside a top-edge scroll container** (browser; missing feature)
-13. `drw-117` **allows clicks on non-interactive elements without data-base-ui-swipe-ignore** (browser; missing feature)
-14. `drw-118` **does not start touch swipes from elements with data-base-ui-swipe-ignore** (browser; missing feature)
+10. `drw-114` **scrolls instead of swiping when a touch drag starts on an SVG inside scrolled content** (browser)
+11. `drw-115` **does not start a mouse drag swipe from an SVG inside scrollable content** (browser)
+12. `drw-116` **dismisses with a touch swipe down that starts on an SVG inside a top-edge scroll container** (browser)
+13. `drw-117` **allows clicks on non-interactive elements without data-base-ui-swipe-ignore** (browser)
+14. `drw-118` **does not start touch swipes from elements with data-base-ui-swipe-ignore** (browser)
 
 ### data-base-ui-swipe-ignore axis values
 
@@ -233,7 +233,7 @@ The viewport takes the pointer and touch input of a swipe to dismiss: where a sw
 
 1. `drw-124` **does not prevent native touch scrolling in portaled descendants** (browser; missing feature)
 2. `drw-125` **allows touch gestures on a portaled combobox popup without starting drawer swipe** (browser; missing feature)
-3. `drw-126` **does not start non-touch swipes from Drawer.Content** (browser; missing feature)
+3. `drw-126` **does not start non-touch swipes from Drawer.Content** (browser)
 4. `drw-127` **does not jump when touch starts outside the popup and then enters it** (browser; missing feature)
 5. `drw-128` **dismisses when touch starts outside the popup, then continues swiping down inside it** (browser; missing feature)
 6. `drw-129` **treats pen interactions on Drawer.Content as non-touch swipes** (browser; missing feature)
@@ -243,8 +243,8 @@ The viewport takes the pointer and touch input of a swipe to dismiss: where a sw
 10. `drw-133` **prevents touchmove at scroll bottom when swiping up on scrollable content** (browser; missing feature)
 11. `drw-134` **prevents touchmove when a scrollable ancestor wraps the popup at the top** (browser; missing feature)
 12. `drw-135` **starts a swipe away from the page scroll edge when the body is a scroll container** (browser; missing feature)
-13. `drw-136` **prevents touchmove when there is no scroll container** (browser; missing feature)
-14. `drw-137` **does not block touchmove on native range inputs** (browser; missing feature)
+13. `drw-136` **prevents touchmove when there is no scroll container** (browser)
+14. `drw-137` **does not block touchmove on native range inputs** (browser)
 15. `drw-138` **does not block touchmove on slider thumb range inputs** (browser; missing feature)
 16. `drw-139` **does not start swiping when adjusting input selection handles** (browser)
 17. `drw-140` **does not start swiping when adjusting textarea selection handles** (browser)
@@ -273,9 +273,9 @@ The viewport takes the pointer and touch input of a swipe to dismiss: where a sw
 39. `drw-162` **does not block vertical scrolling in left drawers when only vertical overflow exists** (browser; missing feature)
 40. `drw-163` **does not block horizontal scrolling in down drawers when only horizontal overflow exists** (browser; missing feature)
 41. `drw-164` **does not block horizontal scrolling in up drawers when only horizontal overflow exists** (browser; missing feature)
-42. `drw-165` **toggles data-swiping on the backdrop while swiping** (browser; missing feature)
-43. `drw-166` **cancels pointer drags and ignores compatibility touch pointer cancellation** (browser; missing feature)
-44. `drw-167` **ignores touchstart when there is no active touch** (browser; missing feature)
+42. `drw-165` **toggles data-swiping on the backdrop while swiping** (browser)
+43. `drw-166` **cancels pointer drags and ignores compatibility touch pointer cancellation** (browser)
+44. `drw-167` **ignores touchstart when there is no active touch** (browser)
 
 ### snap points
 
@@ -296,12 +296,12 @@ The viewport takes the pointer and touch input of a swipe to dismiss: where a sw
 
 1. `drw-180` **ends swipe drag when the primary mouse button is released mid-gesture** (browser)
 2. `drw-181` **ignores swipe input until a popup is mounted** (browser; missing feature)
-3. `drw-182` **cleans up when the popup unmounts during an active swipe** (browser; missing feature)
-4. `drw-183` **does not start pointer swipes while a closed drawer remains mounted** (browser; missing feature)
-5. `drw-184` **clears a selection whose endpoints are popup elements** (browser; missing feature)
+3. `drw-182` **cleans up when the popup unmounts during an active swipe** (browser)
+4. `drw-183` **does not start pointer swipes while a closed drawer remains mounted** (browser)
+5. `drw-184` **clears a selection whose endpoints are popup elements** (browser)
 6. `drw-185` **preserves an expanded touch selection whose focus endpoint is in the popup** (browser)
 7. `drw-186` **falls back to the viewport when a touch event has no element target** (browser; missing feature)
-8. `drw-187` **ignores compatibility touch pointer gestures with real displacement** (browser; missing feature)
+8. `drw-187` **ignores compatibility touch pointer gestures with real displacement** (browser)
 9. `drw-188` **publishes and clears swipe progress through Drawer.Provider** (browser; missing feature)
 10. `drw-189` **leaves pinch-zoom touchmove to the browser** (browser; missing feature)
 11. `drw-190` **prevents page scrolling for a non-overflowing touch scroll container** (browser; missing feature)

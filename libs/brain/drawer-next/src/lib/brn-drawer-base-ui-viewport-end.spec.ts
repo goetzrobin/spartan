@@ -118,6 +118,64 @@ describe('BrnDrawerViewport ending and cleaning up a swipe, from Base UI DrawerV
 		expect(backdrop).not.toHaveAttribute('data-swiping');
 	});
 
+	it('cleans up when the popup unmounts during an active swipe [drw-182]', async () => {
+		const fixture = await render((host) => host.snapPoints.set(['100px', '200px']));
+		const viewport = need('viewport');
+		hit(need('popup'));
+
+		firePointerAt(viewport, 'pointerdown', { x: 0, y: 0 });
+		firePointerAt(viewport, 'pointermove', { x: 0, y: 20 });
+		await settle(fixture);
+		expect(need('backdrop')).toHaveAttribute('data-swiping', '');
+
+		fixture.componentInstance.popupShown.set(false);
+		await settle(fixture);
+		firePointerAt(viewport, 'pointermove', { x: 0, y: 30 });
+		await settle(fixture);
+		expect(need('backdrop')).toHaveAttribute('data-swiping', '');
+
+		firePointerAt(viewport, 'pointerup', { x: 0, y: 30 });
+		await settle(fixture);
+		expect(need('backdrop')).not.toHaveAttribute('data-swiping');
+		expect(fixture.componentInstance.changes).toEqual([]);
+	});
+
+	it('does not start pointer swipes while a closed drawer remains mounted [drw-183]', async () => {
+		const fixture = await render((host) => host.keepMounted.set(true));
+		const viewport = need('viewport');
+		const popup = need('popup');
+		hit(popup);
+
+		need('close').click();
+		await settle(fixture);
+		expect(popup).toHaveAttribute('data-closed', '');
+		fixture.componentInstance.changes.length = 0;
+
+		firePointerAt(viewport, 'pointerdown', { x: 0, y: 0 });
+		firePointerAt(viewport, 'pointermove', { x: 0, y: 100 });
+		await settle(fixture);
+		expect(need('backdrop')).not.toHaveAttribute('data-swiping');
+		expect(fixture.componentInstance.changes).toEqual([]);
+	});
+
+	it('clears a selection whose endpoints are popup elements [drw-184]', async () => {
+		await render();
+		const popup = need('popup');
+		const removeAllRanges = vi.fn();
+		const fake: Pick<Selection, 'anchorNode' | 'focusNode' | 'isCollapsed' | 'removeAllRanges'> = {
+			anchorNode: popup,
+			focusNode: popup,
+			isCollapsed: false,
+			removeAllRanges,
+		};
+		vi.spyOn(document, 'getSelection').mockReturnValue(fake as Selection);
+		hit(popup);
+
+		firePointerAt(need('viewport'), 'pointerdown', { x: 0, y: 0 });
+
+		expect(removeAllRanges).toHaveBeenCalledTimes(1);
+	});
+
 	it('preserves an expanded touch selection whose focus endpoint is in the popup [drw-185]', async () => {
 		const fixture = await render();
 		const popup = need('popup');
@@ -136,9 +194,38 @@ describe('BrnDrawerViewport ending and cleaning up a swipe, from Base UI DrawerV
 
 		expect(need('backdrop')).not.toHaveAttribute('data-swiping');
 	});
+
+	it('ignores compatibility touch pointer gestures with real displacement [drw-187]', async () => {
+		const fixture = await render();
+		const viewport = need('viewport');
+		hit(need('popup'));
+
+		firePointerAt(viewport, 'pointerdown', { x: 0, y: 0, pointerType: 'touch' });
+		firePointerAt(viewport, 'pointermove', { x: 0, y: 1, pointerType: 'touch' });
+		firePointerAt(viewport, 'pointermove', { x: 0, y: 100, pointerType: 'touch' });
+		firePointerAt(viewport, 'pointerup', { x: 0, y: 100, pointerType: 'touch' });
+		firePointerAt(viewport, 'pointercancel', { x: 0, y: 100, pointerType: 'touch' });
+		await settle(fixture);
+
+		expect(need('backdrop')).not.toHaveAttribute('data-swiping');
+		expect(fixture.componentInstance.changes).toEqual([]);
+	});
 });
 
 describe('BrnDrawerViewport touch moves, from Base UI DrawerViewport.test.tsx', () => {
+	it('prevents touchmove when there is no scroll container [drw-136]', async () => {
+		const fixture = await render();
+		const popup = need('popup');
+		hit(popup);
+
+		fireTouch(popup, 'touchstart', [{ clientX: 0, clientY: 0 }]);
+		const notPrevented = fireTouch(popup, 'touchmove', [{ clientX: 0, clientY: 10 }]);
+		await settle(fixture);
+
+		expect(notPrevented).toBe(false);
+		expect(need('backdrop')).toHaveAttribute('data-swiping');
+	});
+
 	it('does not start swiping when adjusting input selection handles [drw-139]', async () => {
 		await expectSelectionKeepsTouch('input');
 	});
@@ -153,5 +240,17 @@ describe('BrnDrawerViewport touch moves, from Base UI DrawerViewport.test.tsx', 
 
 	it('does not start swiping when adjusting regular text selection handles [drw-142]', async () => {
 		await expectSelectionKeepsTouch('text');
+	});
+
+	it('does not block touchmove on native range inputs [drw-137]', async () => {
+		const fixture = await render();
+		const range = need('range');
+
+		fireTouch(range, 'touchstart', [{ clientX: 0, clientY: 0 }]);
+		const dispatched = fireTouch(range, 'touchmove', [{ clientX: 20, clientY: 0 }]);
+		await settle(fixture);
+
+		expect(dispatched).toBe(true);
+		expect(need('backdrop')).not.toHaveAttribute('data-swiping');
 	});
 });
