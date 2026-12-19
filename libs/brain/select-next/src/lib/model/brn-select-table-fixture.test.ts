@@ -622,6 +622,7 @@ export function describeState(state: State, context: Context = CONTEXT): string 
 	const arrows = flags([
 		[state.arrows.up, 'up'],
 		[state.arrows.down, 'down'],
+		[state.openedBy !== 'mouse', `by=${state.openedBy ?? 'program'}`],
 	]);
 	if (state.kind === 'closing') return [...base, arrows].filter((part) => part !== '').join(' ');
 	const live = flags([

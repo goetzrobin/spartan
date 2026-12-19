@@ -181,7 +181,7 @@ export class BrnSelectStore implements BrnFormControlGovernor<unknown> {
 	}
 
 	public arrowVisible(direction: BrnSelectScrollDirection): boolean {
-		return brnSelectArrowVisible(this._program.state(), direction, this.context());
+		return brnSelectArrowVisible(this._program.state(), direction);
 	}
 
 	public scrolled(source: BrnSelectListSource<BrnSelectListHandle>): void {

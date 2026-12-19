@@ -154,7 +154,6 @@ export function brnSelectItemsMounted<Key, Value, List>(
 export function brnSelectArrowVisible<Key, Value, List>(
 	state: BrnSelectState<Key, Value, List>,
 	direction: BrnSelectScrollDirection,
-	context: BrnSelectContext<Value>,
 ): boolean {
 	switch (state.kind) {
 		case 'closed':
@@ -163,7 +162,7 @@ export function brnSelectArrowVisible<Key, Value, List>(
 		}
 		case 'open':
 		case 'closing': {
-			return context.openInput !== 'touch' && state.arrows[direction];
+			return state.openedBy !== 'touch' && state.arrows[direction];
 		}
 	}
 }

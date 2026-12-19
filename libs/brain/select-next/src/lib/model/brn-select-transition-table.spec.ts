@@ -44,7 +44,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'popup-opened':
 			'open v=banana anchor=b [a b c d] wanted aligned lit=b anchored | - | start selection-guard 400, lit b@1 none, focus b',
 		'popup-opened/touch':
-			'open v=banana anchor=b [a b c d] wanted lit=b anchored | - | release placement, start selection-guard 400, lit b@1 none, focus b',
+			'open v=banana anchor=b [a b c d] wanted by=touch lit=b anchored | - | release placement, start selection-guard 400, lit b@1 none, focus b',
 		'popup-closed': 'same | ignored | -',
 		'popup-hidden': 'same | ignored | -',
 		'selection-guard-elapsed': 'same | ignored | -',
@@ -166,7 +166,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'popup-opened':
 			'open v=banana anchor=b [a b c d] wanted aligned lit=b anchored | - | start selection-guard 400, lit b@1 none, focus b',
 		'popup-opened/touch':
-			'open v=banana anchor=b [a b c d] wanted lit=b anchored | - | release placement, start selection-guard 400, lit b@1 none, focus b',
+			'open v=banana anchor=b [a b c d] wanted by=touch lit=b anchored | - | release placement, start selection-guard 400, lit b@1 none, focus b',
 		'popup-closed': 'same | ignored | -',
 		'popup-hidden': 'same | ignored | -',
 		'selection-guard-elapsed': 'same | ignored | -',
@@ -288,7 +288,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'popup-opened':
 			'open v=banana anchor=b [a b c d] wanted aligned lit=b anchored | - | start selection-guard 400, lit b@1 none, focus b',
 		'popup-opened/touch':
-			'open v=banana anchor=b [a b c d] wanted lit=b anchored | - | release placement, start selection-guard 400, lit b@1 none, focus b',
+			'open v=banana anchor=b [a b c d] wanted by=touch lit=b anchored | - | release placement, start selection-guard 400, lit b@1 none, focus b',
 		'popup-closed': 'same | ignored | -',
 		'popup-hidden': 'same | ignored | -',
 		'selection-guard-elapsed': 'same | ignored | -',
@@ -2078,7 +2078,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'popup-opened':
 			'open v=banana anchor=b [a b c d] wanted aligned lit=b anchored | - | start selection-guard 400, lit b@1 none, focus b',
 		'popup-opened/touch':
-			'open v=banana anchor=b [a b c d] wanted lit=b anchored | - | release placement, start selection-guard 400, lit b@1 none, focus b',
+			'open v=banana anchor=b [a b c d] wanted by=touch lit=b anchored | - | release placement, start selection-guard 400, lit b@1 none, focus b',
 		'popup-closed': 'same | ignored | -',
 		'popup-hidden': 'closed v=banana anchor=b [a b c d] wanted | - | -',
 		'selection-guard-elapsed': 'same | ignored | -',
@@ -2627,7 +2627,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'popup-opened':
 			'open v=banana anchor=b [a b c d] wanted aligned lit=b anchored | - | clear alignment popup overflow=xy, start selection-guard 400, lit b@1 none, focus b',
 		'popup-opened/touch':
-			'open v=banana anchor=b [a b c d] wanted lit=b anchored | - | clear alignment popup overflow=xy, release placement, start selection-guard 400, lit b@1 none, focus b',
+			'open v=banana anchor=b [a b c d] wanted by=touch lit=b anchored | - | clear alignment popup overflow=xy, release placement, start selection-guard 400, lit b@1 none, focus b',
 		'popup-closed': 'same | ignored | -',
 		'popup-hidden': 'closed v=banana anchor=b [a b c d] wanted | - | clear alignment popup overflow=xy',
 		'selection-guard-elapsed': 'same | ignored | -',

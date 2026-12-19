@@ -59,6 +59,7 @@ export function brnSelectOpened<Key, Value, List, Cause>(
 				itemPointer: 'mouse',
 				alignment: brnSelectAlignmentOfNextOpen(context),
 				arrows: BRN_SELECT_NO_ARROWS,
+				openedBy: context.openInput,
 				autoScroll: null,
 			};
 			const highlight = brnSelectAnchoredHighlight(dark, dark.highlight, context);
@@ -126,8 +127,8 @@ export function brnSelectClosed<Key, Value, List, Cause>(
 			return brnSelectIgnored(state);
 		}
 		case 'open': {
-			const { arrows, alignment } = state;
-			const closing: Live<Key, Value, List> = { ...baseOf(state), kind: 'closing', arrows, alignment };
+			const { arrows, alignment, openedBy } = state;
+			const closing: Live<Key, Value, List> = { ...baseOf(state), kind: 'closing', arrows, alignment, openedBy };
 			return brnSelectStepped(brnSelectTypeaheadWithoutSelection(closing, context), [
 				...brnSelectTimersStopped<Key, Value, List, Cause>(state),
 				...unlit<Key, Value, List, Cause>(state),

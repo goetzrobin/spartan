@@ -129,12 +129,14 @@ export interface BrnSelectOpenFields<Key, Value, List> extends BrnSelectBase<Key
 	readonly itemPointer: BrnPointerType;
 	readonly alignment: BrnSelectAlignment;
 	readonly arrows: BrnSelectArrows;
+	readonly openedBy: BrnPressInput | null;
 	readonly autoScroll: BrnSelectAutoScroll | null;
 }
 
 export interface BrnSelectClosingFields<Key, Value, List> extends BrnSelectBase<Key, Value, List> {
 	readonly alignment: BrnSelectAlignment;
 	readonly arrows: BrnSelectArrows;
+	readonly openedBy: BrnPressInput | null;
 }
 
 export type BrnSelectState<Key, Value, List> =
