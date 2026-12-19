@@ -49,6 +49,10 @@ export class BrnDrawerSwipeEvents {
 
 	protected _pointerMove(event: PointerEvent): void {
 		if (event.pointerType === 'touch') return;
+		if (event.buttons !== 0 && event.buttons % 2 === 0) {
+			this._drawer.send({ type: 'swipe-moved-other-button', source: brnDrawerPointerSource(event) });
+			return;
+		}
 		this._drawer.send({
 			type: 'swipe-moved',
 			source: brnDrawerPointerSource(event),

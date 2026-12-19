@@ -130,6 +130,7 @@ export type BrnDrawerEvent =
 			readonly pointer: BrnDrawerPointerSample;
 	  }
 	| { readonly type: 'swipe-cancelled'; readonly source: BrnDrawerSwipeSource }
+	| { readonly type: 'swipe-moved-other-button'; readonly source: BrnDrawerSwipeSource }
 	| { readonly type: 'swipe-close-answered'; readonly answer: BrnDrawerSwipeCloseAnswer }
 	| { readonly type: 'open-input-frame-ended' }
 	| { readonly type: 'closed'; readonly reason: BrnDrawerChangeReason }

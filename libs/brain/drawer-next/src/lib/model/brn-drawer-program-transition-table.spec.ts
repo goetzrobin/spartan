@@ -63,6 +63,7 @@ type Column =
 	| 'swipe-moved'
 	| 'swipe-released'
 	| 'swipe-cancelled'
+	| 'swipe-moved-other-button'
 	| 'swipe-close-answered'
 	| 'open-input-frame-ended'
 	| 'closed'
@@ -85,6 +86,7 @@ const columns: Record<Column, BrnDrawerProgramEvent> = {
 	'swipe-moved': { type: 'swipe-moved', source: mouse, pointer: pointer(30, 50) },
 	'swipe-released': { type: 'swipe-released', source: mouse, pointer: pointer(20, 2000) },
 	'swipe-cancelled': { type: 'swipe-cancelled', source: mouse },
+	'swipe-moved-other-button': { type: 'swipe-moved-other-button', source: mouse },
 	'swipe-close-answered': { type: 'swipe-close-answered', answer: 'closing' },
 	'open-input-frame-ended': { type: 'open-input-frame-ended' },
 	closed: { type: 'closed', reason: 'escape-key' },
@@ -109,6 +111,7 @@ const table: Record<Row, Record<Column, string>> = {
 		'swipe-moved': 'settled resting | ',
 		'swipe-released': 'settled resting | ',
 		'swipe-cancelled': 'settled resting | ',
+		'swipe-moved-other-button': 'settled resting | ',
 		'swipe-close-answered': 'settled resting | ',
 		'open-input-frame-ended': 'settled resting | ',
 		closed: 'asking resting | ask-snap-point-change',
@@ -131,6 +134,7 @@ const table: Record<Row, Record<Column, string>> = {
 		'swipe-moved': 'asking resting | ',
 		'swipe-released': 'asking resting | ',
 		'swipe-cancelled': 'asking resting | ',
+		'swipe-moved-other-button': 'asking resting | ',
 		'swipe-close-answered': 'asking resting | ',
 		'open-input-frame-ended': 'asking resting | ',
 		closed: 'asking resting | ',
@@ -153,6 +157,7 @@ const table: Record<Row, Record<Column, string>> = {
 		'swipe-moved': 'asking resting | ',
 		'swipe-released': 'asking resting | ',
 		'swipe-cancelled': 'asking resting | ',
+		'swipe-moved-other-button': 'asking resting | ',
 		'swipe-close-answered': 'asking resting | ',
 		'open-input-frame-ended': 'asking resting | ',
 		closed: 'asking resting | ',
@@ -242,6 +247,7 @@ describe('BrnDrawer program transition table', () => {
 				'swipe-cancelled',
 				'swipe-close-answered',
 				'swipe-moved',
+				'swipe-moved-other-button',
 				'swipe-pressed',
 				'swipe-released',
 			].sort(),

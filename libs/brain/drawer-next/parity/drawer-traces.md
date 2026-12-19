@@ -294,7 +294,7 @@ The viewport takes the pointer and touch input of a swipe to dismiss: where a sw
 
 ### ending and cleaning up a swipe
 
-1. `drw-180` **ends swipe drag when the primary mouse button is released mid-gesture** (browser; missing feature)
+1. `drw-180` **ends swipe drag when the primary mouse button is released mid-gesture** (browser)
 2. `drw-181` **ignores swipe input until a popup is mounted** (browser; missing feature)
 3. `drw-182` **cleans up when the popup unmounts during an active swipe** (browser; missing feature)
 4. `drw-183` **does not start pointer swipes while a closed drawer remains mounted** (browser; missing feature)
