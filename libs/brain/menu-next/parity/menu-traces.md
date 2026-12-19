@@ -2177,27 +2177,34 @@ Called from MenuPopup.test.tsx since v1.10.0 (#6488, in place of popupFocusProps
 
 ### prop: finalFocus
 
-1. `menu-854` **uses the latest finalFocus target without moving focus while open** (browser; gap)
+1. `menu-854` **uses the latest finalFocus target without moving focus while open** (browser; covered)
+   brn-menu-final-focus-conformance.spec.ts: "uses the latest finalFocus target without moving focus while open".
    New for the menu in v1.10.0.
 2. `menu-855` **clears the keyboard close type before a programmatic close in the next keepMounted session** (browser; gap)
    New for the menu in v1.10.0.
-3. `menu-856` **focuses the trigger by default** (browser; gap)
+3. `menu-856` **focuses the trigger by default** (browser; covered)
+   brn-menu-final-focus-conformance.spec.ts: "focuses the trigger by default".
    New for the menu in v1.10.0.
-4. `menu-857` **focuses the element of a ref** (browser; gap)
+4. `menu-857` **focuses the element of a ref** (browser; covered)
+   brn-menu-final-focus-conformance.spec.ts: "focuses the element of a ref".
    New for the menu in v1.10.0.
-5. `menu-858` **focuses the right element when a function returns $name** (browser; gap)
+5. `menu-858` **focuses the right element when a function returns $name** (browser; covered)
+   brn-menu-final-focus-conformance.spec.ts: "focuses the right element when a function returns $name".
    New for the menu in v1.10.0.
 6. `menu-859` **focuses the first tabbable element inside a target that is not focusable** (browser; gap)
    New for the menu in v1.10.0.
-7. `menu-860` **does not move focus when a function returns $name** (browser; gap)
+7. `menu-860` **does not move focus when a function returns $name** (browser; covered)
+   brn-menu-final-focus-conformance.spec.ts: "does not move focus when a function returns $name".
    New for the menu in v1.10.0.
-8. `menu-861` **calls a function while the refs inside the popup are still set** (browser; gap)
+8. `menu-861` **calls a function while the refs inside the popup are still set** (browser; covered)
+   brn-menu-final-focus-conformance.spec.ts: "calls a function while the refs inside the popup are still set".
    New for the menu in v1.10.0.
 9. `menu-862` **$name the focus ring of the trigger it returns to after a $closeWith close** (browser; gap)
    New for the menu in v1.10.0.
 10. `menu-863` **does not scroll the page to the trigger it returns focus to** (browser; gap)
     New for the menu in v1.10.0.
-11. `menu-864` **does not move focus when `false`** (browser; gap)
+11. `menu-864` **does not move focus when `false`** (browser; covered)
+    brn-menu-final-focus-conformance.spec.ts: "does not move focus when `false`".
     New for the menu in v1.10.0.
 12. `menu-865` **passes the close type of a click without a pointer type and $name** (browser; gap)
     New for the menu in v1.10.0.
