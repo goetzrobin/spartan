@@ -2608,14 +2608,14 @@ Called from MenuFilterRoot.test.tsx.
 
 ## menu-trigger-programmatic.test.ts
 
-1. `ngmenu-234` **opens and closes through show() and hide() while the trigger is disabled** (browser; gap)
-   Missing: no menu test for this yet.
+1. `ngmenu-234` **opens and closes through show() and hide() while the trigger is disabled** (browser; covered)
+   brn-menu-options-programmatic.spec.ts: "opens and closes from code while the trigger is disabled".
 2. `ngmenu-235` **applies a placement set through setPlacement() to the trigger and the menu** (browser; gap)
    Missing: no menu test for this yet.
-3. `ngmenu-236` **passes the context to the template variable and to content injecting the trigger state** (browser; gap)
-   Missing: no menu test for this yet.
-4. `ngmenu-237` **reflects context updated while the menu is open** (browser; gap)
-   Missing: no menu test for this yet.
+3. `ngmenu-236` **passes the context to the template variable and to content injecting the trigger state** (browser; covered)
+   brn-menu-options-programmatic.spec.ts: "passes the payload to the template variable and to content injecting the menu".
+4. `ngmenu-237` **reflects context updated while the menu is open** (browser; covered)
+   brn-menu-options-programmatic.spec.ts: "reflects a payload updated while the menu is open".
 5. `ngmenu-238` **closes when content calls hide() on the injected trigger state** (browser; covered)
    brn-menu-options-programmatic.spec.ts: "closes when content calls close() on the injected menu".
 6. `ngmenu-239` **ignores clicks when no open triggers are enabled but still opens through show()** (browser; gap)
