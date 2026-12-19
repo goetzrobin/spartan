@@ -276,7 +276,7 @@ The viewport takes the pointer and touch input of a swipe to dismiss: where a sw
 19. `drw-142` **does not start swiping when adjusting regular text selection handles** (browser)
 20. `drw-143` **allows touchmove when scrolling down from scroll top** (browser)
 21. `drw-144` **does not start an opposite-direction swipe from scroll bottom for down drawers with snap points** (browser)
-22. `drw-145` **keeps damped snap-point styles when a duplicate-coordinate pointermove arrives** (browser; missing feature)
+22. `drw-145` **keeps damped snap-point styles when a duplicate-coordinate pointermove arrives** (browser)
 23. `drw-146` **does not start an opposite-direction swipe from scroll right edge for right drawers** (browser)
 24. `drw-147` **starts swipe-to-dismiss after a scrollable container reaches the dismiss edge** (browser)
 25. `drw-148` **dismisses from a top-edge scroll container with a touch swipe down** (browser)

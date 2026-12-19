@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { BrnDrawerImports, type BrnDrawerSnapPoint, type BrnDrawerSwipeDirection } from '../index';
-import { need, settle, simulateTimedSwipe, type TimedSwipeStep } from './brn-drawer-testing.test';
+import { firePointer, need, settle, simulateTimedSwipe, type TimedSwipeStep } from './brn-drawer-testing.test';
 import { pointHitsAt } from './brn-drawer-viewport-testing.test';
 
 @Component({
@@ -155,5 +155,37 @@ describe('BrnDrawerViewport snap point fallbacks, from Base UI DrawerViewport.te
 	it('falls back to regular dismissal when all snap points are invalid [drw-179]', async () => {
 		const { host } = await gesture({ snapPoints: ['50%'], popupHeight: 200 }, straightDrag([0, 0], [0, 140]));
 		expect(host.opens).toEqual([false]);
+	});
+});
+
+describe('BrnDrawerViewport damped snap point movement, from Base UI DrawerViewport.test.tsx', () => {
+	it('keeps damped snap-point styles when a duplicate-coordinate pointermove arrives [drw-145]', async () => {
+		const fixture = TestBed.createComponent(SnapGestureHost);
+		fixture.componentInstance.snapPoints.set(['100px', 1]);
+		fixture.componentInstance.popupHeight.set(100);
+		await settle(fixture);
+		const viewport = need('viewport');
+		const popup = need('popup');
+		restores.push(pointHitsAt(() => popup));
+		const step = async (type: TimedSwipeStep['type'], x: number, y: number, time: number) => {
+			firePointer(viewport, { type, x, y, time });
+			await settle(fixture);
+		};
+
+		await step('down', 0, 100, 1000);
+		await step('move', 0, 100, 1010);
+		await step('move', 0, 0, 1020);
+
+		expect(popup.style.transform).toBe('');
+		const dampedMovementY = popup.style.getPropertyValue('--drawer-swipe-movement-y');
+		expect(dampedMovementY).toBe('-10px');
+
+		await step('move', 0, 0, 1030);
+		expect(popup.style.transform).toBe('');
+		expect(popup.style.getPropertyValue('--drawer-swipe-movement-y')).toBe(dampedMovementY);
+
+		await step('move', 5, 0, 1040);
+		expect(popup.style.transform).toBe('');
+		expect(popup.style.getPropertyValue('--drawer-swipe-movement-y')).toBe(dampedMovementY);
 	});
 });
