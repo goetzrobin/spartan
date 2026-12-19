@@ -105,10 +105,6 @@ export class BrnSubmenuTrigger implements OnChanges, OnInit, OnDestroy {
 
 	public readonly triggerId = computed(() => this._cell.id() ?? this.id() ?? this._generatedId);
 	protected readonly _open = computed(() => this._popover.isOpen());
-	private readonly _pressOpened = computed(() => {
-		const state = this._popover.api.state();
-		return state.kind === 'open' && state.owner.kind === 'trigger' && state.owner.gesture.kind !== 'hover';
-	});
 
 	ngOnChanges(changes: SimpleChanges<BrnSubmenuTrigger>): void {
 		if (changes.id === undefined || changes.id.firstChange) return;
@@ -187,7 +183,7 @@ export class BrnSubmenuTrigger implements OnChanges, OnInit, OnDestroy {
 		const trigger = this._cell.id();
 		if (trigger === null || this._item.isDisabled()) return;
 		const keyboard = event.detail === 0;
-		if (keyboard && !this._pressOpened()) {
+		if (keyboard && !this._popover.pressOpened()) {
 			this._openWithKeyboard('activate', event);
 			return;
 		}
