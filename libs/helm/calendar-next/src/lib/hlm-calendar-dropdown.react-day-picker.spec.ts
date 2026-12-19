@@ -99,6 +99,28 @@ describe('HlmCalendar (react-day-picker dropdown examples)', () => {
 				await screen.findByRole('grid', { name: 'July 2025' });
 				expect(grid()).toHaveAccessibleName('July 2025');
 			});
+
+			it('should display the first available month when selecting a month before startMonth [rdp-468]', async () => {
+				await selectOptions(yearDropdown(), '2025');
+				await screen.findByRole('grid', { name: 'July 2025' });
+				await selectOptions(monthDropdown(), 'Jan');
+				await screen.findByRole('grid', { name: 'January 2025' });
+				await selectOptions(yearDropdown(), '2024');
+				await screen.findByRole('grid', { name: 'July 2024' });
+				expect(grid()).toHaveAccessibleName('July 2024');
+				expect(monthDropdown().value).toEqual('6');
+				expect(yearDropdown().value).toEqual('2024');
+			});
+
+			it('should display the last available month when selecting a month after endMonth [rdp-469]', async () => {
+				await selectOptions(monthDropdown(), 'Dec');
+				await screen.findByRole('grid', { name: 'December 2024' });
+				await selectOptions(yearDropdown(), '2025');
+				await screen.findByRole('grid', { name: 'October 2025' });
+				expect(grid()).toHaveAccessibleName('October 2025');
+				expect(monthDropdown().value).toEqual('9');
+				expect(yearDropdown().value).toEqual('2025');
+			});
 		});
 
 		describe('when choosing a disabled month', () => {

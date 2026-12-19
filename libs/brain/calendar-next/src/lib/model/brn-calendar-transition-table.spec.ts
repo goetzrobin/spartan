@@ -1,14 +1,8 @@
 import { describe, expect, it, test } from 'vitest';
 import { commands } from 'vitest/browser';
 import { BRN_CALENDAR_TABLE_ACTIVE } from './brn-calendar-table-active.test';
-import {
-	BRN_CALENDAR_TABLE_COLUMNS,
-	BRN_CALENDAR_TABLE_STARTS,
-	type CalendarColumn,
-	calendarOutcomeOf,
-	type CalendarRow,
-	calendarRowOf,
-} from './brn-calendar-table-fixture.test';
+import { BRN_CALENDAR_TABLE_COLUMNS, type CalendarColumn, calendarOutcomeOf } from './brn-calendar-table-columns.test';
+import { BRN_CALENDAR_TABLE_STARTS, type CalendarRow, calendarRowOf } from './brn-calendar-table-fixture.test';
 import { BRN_CALENDAR_TABLE_MONTHS_MOVING } from './brn-calendar-table-months-moving.test';
 import { BRN_CALENDAR_TABLE_MONTHS } from './brn-calendar-table-months.test';
 import { BRN_CALENDAR_TABLE_MOVING } from './brn-calendar-table-moving.test';

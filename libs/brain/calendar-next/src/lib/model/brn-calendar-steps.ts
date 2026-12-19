@@ -18,6 +18,7 @@ import { brnCalendarPickedDate, brnCalendarSelect } from './brn-calendar-selecti
 import { brnCalendarIgnored, brnCalendarPickingStep, brnCalendarViewOpened } from './brn-calendar-view-steps';
 import {
 	brnCalendarDayDisabled,
+	brnCalendarNearestMonth,
 	brnCalendarPlace,
 	brnCalendarStepTarget,
 	brnCalendarWindow,
@@ -184,9 +185,11 @@ function monthPicked<D, Cause>(
 	const { dates } = context;
 	const place = brnCalendarPlace(state, context);
 	const picked = brnCalendarMonthStart(dates, pick(brnCalendarShiftMonthStart(dates, place.month, position)));
-	const focused = brnCalendarNearestEnabledInMonth(context, picked, dates.getDate(place.focused));
+	const target = brnCalendarNearestMonth(context, picked);
+	const focused = brnCalendarNearestEnabledInMonth(context, target, dates.getDate(place.focused));
 	if (focused === null) return brnCalendarIgnored(state);
-	return shown(state, context, focused, brnCalendarShiftMonthStart(dates, picked, -position));
+	const first = brnCalendarNearestMonth(context, brnCalendarShiftMonthStart(dates, picked, -position));
+	return shown(state, context, focused, brnCalendarWindow(context, first, focused));
 }
 
 function daysStepped<D, Cause>(

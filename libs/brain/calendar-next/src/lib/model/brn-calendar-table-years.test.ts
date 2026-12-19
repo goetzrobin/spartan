@@ -1,4 +1,4 @@
-import type { CalendarColumn } from './brn-calendar-table-fixture.test';
+import type { CalendarColumn } from './brn-calendar-table-columns.test';
 
 export const BRN_CALENDAR_TABLE_YEARS: Record<CalendarColumn, string> = {
 	'day-focused': 'years 2026-05-15 in 2026-05-01 at 2026-05-01 | ignored | []',
@@ -55,8 +55,13 @@ export const BRN_CALENDAR_TABLE_YEARS: Record<CalendarColumn, string> = {
 	'next-month-pressed/blocked': 'years 2026-05-15 in 2026-05-01 at 2026-05-01 | ignored | []',
 	'month-picked': 'years 2026-05-15 in 2026-05-01 at 2026-05-01 | ignored | []',
 	'month-picked/second': 'years 2026-05-15 in 2026-05-01 at 2026-05-01 | ignored | []',
+	'month-picked/after-max': 'years 2026-05-15 in 2026-05-01 at 2026-05-01 | ignored | []',
+	'month-picked/before-min': 'years 2026-05-15 in 2026-05-01 at 2026-05-01 | ignored | []',
+	'month-picked/second-before-min': 'years 2026-05-15 in 2026-05-01 at 2026-05-01 | ignored | []',
 	'month-picked/rejected': 'years 2026-05-15 in 2026-05-01 at 2026-05-01 | ignored | []',
 	'year-picked': 'years 2026-05-15 in 2026-05-01 at 2026-05-01 | ignored | []',
+	'year-picked/after-max': 'years 2026-05-15 in 2026-05-01 at 2026-05-01 | ignored | []',
+	'year-picked/before-min': 'years 2026-05-15 in 2026-05-01 at 2026-05-01 | ignored | []',
 	'year-picked/rejected': 'years 2026-05-15 in 2026-05-01 at 2026-05-01 | ignored | []',
 	'view-opened': 'months 2026-05-15 in 2026-05-01 at 2026-05-01 | accepted | []',
 	'view-opened/years': 'years 2026-05-15 in 2026-05-01 at 2026-05-01 | ignored | []',

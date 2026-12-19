@@ -1,6 +1,6 @@
 import { BRN_CALENDAR_MONTHS_PER_YEAR, brnCalendarMonthStart, brnCalendarSameMonth } from './brn-calendar-dates';
 import type { BrnCalendarContext, BrnCalendarState, BrnCalendarView } from './brn-calendar-model';
-import { brnCalendarMonthOutOfRange, type BrnCalendarPlace } from './brn-calendar-views';
+import { brnCalendarMonthOutOfRange, type BrnCalendarPlace, brnCalendarYearOutOfRange } from './brn-calendar-views';
 
 export const BRN_CALENDAR_YEARS_PER_PAGE = 12;
 export const BRN_CALENDAR_VIEW_COLUMNS = 4;
@@ -38,12 +38,6 @@ export function brnCalendarViewOf<D>(state: BrnCalendarState<D>): BrnCalendarVie
 			return 'years';
 		}
 	}
-}
-
-export function brnCalendarYearOutOfRange<D>(context: BrnCalendarContext<D>, date: D): boolean {
-	const { dates, min, max } = context;
-	const year = dates.getYear(date);
-	return context.disabled || (min !== null && year < dates.getYear(min)) || (max !== null && year > dates.getYear(max));
 }
 
 export function brnCalendarYearPage<D>(context: BrnCalendarContext<D>, date: D): BrnCalendarYearPage {

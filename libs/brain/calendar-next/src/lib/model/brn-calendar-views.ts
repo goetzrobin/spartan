@@ -180,6 +180,19 @@ export function brnCalendarMonthOutOfRange<D>(context: BrnCalendarContext<D>, mo
 	);
 }
 
+export function brnCalendarYearOutOfRange<D>(context: BrnCalendarContext<D>, date: D): boolean {
+	const { dates, min, max } = context;
+	const year = dates.getYear(date);
+	return context.disabled || (min !== null && year < dates.getYear(min)) || (max !== null && year > dates.getYear(max));
+}
+
+export function brnCalendarNearestMonth<D>(context: BrnCalendarContext<D>, month: D): D {
+	const { dates, min, max } = context;
+	if (min !== null && brnCalendarCompareMonths(dates, month, min) < 0) return brnCalendarMonthStart(dates, min);
+	if (max !== null && brnCalendarCompareMonths(dates, month, max) > 0) return brnCalendarMonthStart(dates, max);
+	return brnCalendarMonthStart(dates, month);
+}
+
 export function brnCalendarMonthPosition<D>(
 	context: BrnCalendarContext<D>,
 	shown: readonly D[],
@@ -216,6 +229,6 @@ export function brnCalendarYearOptions<D>(
 	return Array.from({ length: to - from + 1 }, (_, index) => {
 		const value = from + index;
 		const month = brnCalendarMonthStart(dates, dates.set(first, { year: value }));
-		return { value, month, selected: value === current, disabled: brnCalendarMonthOutOfRange(context, month) };
+		return { value, month, selected: value === current, disabled: brnCalendarYearOutOfRange(context, month) };
 	});
 }

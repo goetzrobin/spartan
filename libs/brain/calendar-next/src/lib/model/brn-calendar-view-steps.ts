@@ -19,18 +19,14 @@ import {
 	brnCalendarPickingView,
 	brnCalendarSameCell,
 } from './brn-calendar-picking';
-import {
-	BRN_CALENDAR_YEARS_PER_PAGE,
-	brnCalendarViewCells,
-	brnCalendarYearOutOfRange,
-	brnCalendarYearPage,
-} from './brn-calendar-view-cells';
+import { BRN_CALENDAR_YEARS_PER_PAGE, brnCalendarViewCells, brnCalendarYearPage } from './brn-calendar-view-cells';
 import { brnCalendarViewKeyTarget } from './brn-calendar-view-keys';
 import {
 	type BrnCalendarPlace,
 	brnCalendarPlace,
 	brnCalendarStepTarget,
 	brnCalendarWindow,
+	brnCalendarYearOutOfRange,
 } from './brn-calendar-views';
 
 export function brnCalendarIgnored<D, Cause>(state: BrnCalendarState<D>): BrnCalendarStep<D, Cause> {

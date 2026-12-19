@@ -1,4 +1,4 @@
-import type { CalendarColumn } from './brn-calendar-table-fixture.test';
+import type { CalendarColumn } from './brn-calendar-table-columns.test';
 
 export const BRN_CALENDAR_TABLE_PRISTINE: Record<CalendarColumn, string> = {
 	'day-focused': 'active 2026-05-20 in 2026-05-01 | accepted | [{"type":"emit-focused-change","date":"2026-05-20"}]',
@@ -96,9 +96,18 @@ export const BRN_CALENDAR_TABLE_PRISTINE: Record<CalendarColumn, string> = {
 		'resting 2026-08-15 in 2026-08-01 | accepted | [{"type":"emit-focused-change","date":"2026-08-15"},{"type":"emit-month-change","month":"2026-08-01"}]',
 	'month-picked/second':
 		'resting 2026-08-15 in 2026-07-01 | accepted | [{"type":"emit-focused-change","date":"2026-08-15"},{"type":"emit-month-change","month":"2026-07-01"}]',
+	'month-picked/after-max':
+		'resting 2026-06-15 in 2026-06-01 | accepted | [{"type":"emit-focused-change","date":"2026-06-15"},{"type":"emit-month-change","month":"2026-06-01"}]',
+	'month-picked/before-min':
+		'resting 2026-03-15 in 2026-03-01 | accepted | [{"type":"emit-focused-change","date":"2026-03-15"},{"type":"emit-month-change","month":"2026-03-01"}]',
+	'month-picked/second-before-min': 'resting 2026-05-15 in 2026-05-01 | accepted | []',
 	'month-picked/rejected': 'pristine | ignored | []',
 	'year-picked':
 		'resting 2027-05-15 in 2027-05-01 | accepted | [{"type":"emit-focused-change","date":"2027-05-15"},{"type":"emit-month-change","month":"2027-05-01"}]',
+	'year-picked/after-max':
+		'resting 2027-02-10 in 2027-02-01 | accepted | [{"type":"emit-focused-change","date":"2027-02-10"},{"type":"emit-month-change","month":"2027-02-01"}]',
+	'year-picked/before-min':
+		'resting 2025-07-20 in 2025-07-01 | accepted | [{"type":"emit-focused-change","date":"2025-07-20"},{"type":"emit-month-change","month":"2025-07-01"}]',
 	'year-picked/rejected': 'pristine | ignored | []',
 	'view-opened': 'months 2026-05-15 in 2026-05-01 at 2026-05-01 | accepted | []',
 	'view-opened/years': 'years 2026-05-15 in 2026-05-01 at 2026-05-01 | accepted | []',

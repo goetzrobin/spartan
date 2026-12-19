@@ -2061,10 +2061,10 @@ Maps onto components: the Dropdown example renders DayPicker, which is our brain
 
 467. `rdp-467` **should display the year** (browser; covered)
      hlm-calendar-dropdown.react-day-picker.spec.ts: "should display the year".
-468. `rdp-468` **should display the first available month when selecting a month before startMonth** (browser; gap)
-     calendar-next: a year or month pick whose target month is outside min and max is rejected (the option is disabled and month-picked / year-picked are ignored); upstream moves to the nearest allowed month. Open: owner decision between rejecting and clamping.
-469. `rdp-469` **should display the last available month when selecting a month after endMonth** (browser; gap)
-     calendar-next: a year or month pick whose target month is outside min and max is rejected (the option is disabled and month-picked / year-picked are ignored); upstream moves to the nearest allowed month. Open: owner decision between rejecting and clamping.
+468. `rdp-468` **should display the first available month when selecting a month before startMonth** (browser; covered)
+     hlm-calendar-dropdown.react-day-picker.spec.ts: "should display the first available month when selecting a month before startMonth". A month or year pick outside min and max shows the nearest month inside them.
+469. `rdp-469` **should display the last available month when selecting a month after endMonth** (browser; covered)
+     hlm-calendar-dropdown.react-day-picker.spec.ts: "should display the last available month when selecting a month after endMonth". A month or year pick outside min and max shows the nearest month inside them.
 
 ### when choosing a disabled month
 
