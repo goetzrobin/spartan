@@ -128,3 +128,8 @@ export function brnSelectFollows(item: Item, other: Item): boolean {
 export function brnSelectEntryOf(item: Item): BrnSelectEntry<Item, unknown> {
 	return { key: item, value: item.value(), label: item.label(), disabled: item.disabled() };
 }
+
+export function brnSelectScroller(popup: HTMLElement | null, listId: string | null): HTMLElement | null {
+	if (popup === null || listId === null) return popup;
+	return popup.ownerDocument.getElementById(listId) ?? popup;
+}

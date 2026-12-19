@@ -18,10 +18,11 @@ import { BrnSelectStore } from './brn-select-store';
 	providers: [provideBrnPopoverFamily('brnSelect')],
 	hostDirectives: [BrnPopoverPopupBase],
 	host: {
-		role: 'listbox',
 		tabindex: '-1',
 		'[id]': '_popover.contentId()',
-		'[attr.aria-readonly]': '_select.control.readonly() ? "true" : null',
+		'[attr.role]': '_listbox() ? "listbox" : "presentation"',
+		'[attr.aria-multiselectable]': '_listbox() && _select.multiple() ? "true" : null',
+		'[attr.aria-readonly]': '_listbox() && _select.control.readonly() ? "true" : null',
 		'[attr.data-instant]': '_instant()',
 		'(keydown)': 'onKeyDown($event)',
 		'(keyup)': 'onKeyUp($event)',
@@ -37,6 +38,7 @@ export class BrnSelectPopup implements OnDestroy {
 	protected readonly _popover = inject(BrnPopover);
 	private readonly _element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 	private readonly _rule = injectBrnPopoverInstantRule();
+	protected readonly _listbox = computed(() => this._select.listId() === null);
 	protected readonly _instant = computed(() => brnPopoverInstant(this._popover.api.state(), this._rule));
 	private readonly _unregister = this._popover.parts.registerContent(this._element, {
 		id: this.id,
@@ -63,7 +65,7 @@ export class BrnSelectPopup implements OnDestroy {
 	}
 
 	protected onScroll(): void {
-		this._select.scrolled(this._element);
+		if (this._listbox()) this._select.scrolled(this._element);
 	}
 
 	protected onFocusOut(event: FocusEvent): void {

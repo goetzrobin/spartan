@@ -40,6 +40,7 @@ import {
 	brnRunSelectCommand,
 	brnSelectEntryOf,
 	brnSelectFollows,
+	brnSelectScroller,
 	brnSelectTimeEnded,
 } from './brn-select-runner';
 import {
@@ -49,6 +50,7 @@ import {
 	brnSelectItemDisabled,
 	brnSelectItemSelected,
 	brnSelectKeepsItemsMounted,
+	brnSelectListId,
 	brnSelectShowsPlaceholder,
 } from './model/brn-select-derived';
 import {
@@ -97,7 +99,7 @@ export class BrnSelectStore implements BrnFormControlGovernor<unknown> {
 				brnSelectTimeEnded(ended, this._target);
 			},
 		}),
-		scroller: () => this.popover.parts.content(),
+		scroller: () => brnSelectScroller(this.popover.parts.content(), untracked(this.listId)),
 		popup: () => this.popover.parts.content(),
 		trigger: () => this.popover.parts.triggerElements()[0] ?? null,
 		items: () => this.items(),
@@ -124,6 +126,7 @@ export class BrnSelectStore implements BrnFormControlGovernor<unknown> {
 
 	public readonly governance = computed(() => BRN_FORM_CONTROL_OWN);
 	public readonly state = this._program.state;
+	public readonly listId = computed(() => brnSelectListId(this._program.state()));
 	public readonly highlighted = computed(() => brnSelectHighlightedKey(this._program.state()));
 	public readonly multiple = computed(() => {
 		const state = this._program.state();

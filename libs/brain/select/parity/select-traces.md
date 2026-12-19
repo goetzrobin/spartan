@@ -350,8 +350,10 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 2. `sel-125` **keeps arrow keys inside the popup when the trigger lives in a toolbar** (browser; gap)
 3. `sel-126` **moves focus into the items when the boundary item is already highlighted** (browser; not applicable)
    Not applicable: the select keeps DOM focus on the trigger and marks the active option with `aria-activedescendant`; items never take focus.
-4. `sel-127` **has aria attributes when no Select.List is present** (browser; gap)
-5. `sel-128` **places aria attributes on Select.List instead if it is present** (browser; gap)
+4. `sel-127` **has aria attributes when no Select.List is present** (browser; covered)
+   rewrite brn-select-list.spec.ts: "has aria attributes when no Select.List is present".
+5. `sel-128` **places aria attributes on Select.List instead if it is present** (browser; covered)
+   rewrite brn-select-list.spec.ts: "places aria attributes on Select.List instead if it is present".
 6. `sel-129` **restores transform-related inline styles after measurement** (browser; missing feature)
    No `alignItemWithTrigger`: the CDK overlay always places the content below or above the trigger.
 7. `sel-130` **keeps alignItemWithTrigger active at browser zoom** (browser; missing feature)
