@@ -32,7 +32,7 @@ function answer(state: Dismissing, answered: BrnDrawerSwipeCloseAnswer, context:
 			return restored(state, context);
 		}
 		case 'waiting': {
-			return { state: { ...state, kind: 'awaiting-close' }, commands: [] };
+			return { state: { ...state, kind: 'awaiting-close' }, commands: [{ type: 'wait-open-input-frame' }] };
 		}
 	}
 }
@@ -78,7 +78,8 @@ export function awaiting(state: Awaiting, event: BrnDrawerEvent, context: BrnDra
 			return dismissedFrom(state, context);
 		}
 		case 'opened':
-		case 'hidden': {
+		case 'hidden':
+		case 'open-input-frame-ended': {
 			return restored(state, context);
 		}
 		case 'destroyed': {
@@ -87,6 +88,7 @@ export function awaiting(state: Awaiting, event: BrnDrawerEvent, context: BrnDra
 		case 'swipe-moved':
 		case 'swipe-released':
 		case 'swipe-cancelled':
+		case 'swipe-moved-other-button':
 		case 'swipe-close-answered': {
 			return unchanged(state);
 		}
@@ -124,6 +126,8 @@ export function dismissing(state: Dismissing, event: BrnDrawerEvent, context: Br
 		case 'swipe-moved':
 		case 'swipe-released':
 		case 'swipe-cancelled':
+		case 'swipe-moved-other-button':
+		case 'open-input-frame-ended':
 		case 'opened':
 		case 'hidden': {
 			return unchanged(state);
@@ -162,7 +166,9 @@ export function dismissed(state: Dismissed, event: BrnDrawerEvent): BrnDrawerSte
 		case 'swipe-moved':
 		case 'swipe-released':
 		case 'swipe-cancelled':
+		case 'swipe-moved-other-button':
 		case 'swipe-close-answered':
+		case 'open-input-frame-ended':
 		case 'closed': {
 			return unchanged(state);
 		}

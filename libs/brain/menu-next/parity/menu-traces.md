@@ -342,12 +342,12 @@ A family (`describe.for`, `it.each`) is one line.
 
 ### data-instant with a controlled `open` prop
 
-109. `menu-109` **keeps the instant type of a close request the parent accepts** (browser; missing feature)
-     No `data-instant` on the menu content.
-110. `menu-110` **drops the instant type of the open request when the prop closes the popup** (browser; missing feature)
-     No `data-instant` on the menu content.
-111. `menu-111` **drops the instant type of a dismissal when the prop reopens the popup** (browser; missing feature)
-     No `data-instant` on the menu content.
+109. `menu-109` **keeps the instant type of a close request the parent accepts** (browser; covered)
+     brn-menu-instant-controlled.spec.ts: "keeps the instant type of a close request the parent accepts".
+110. `menu-110` **drops the instant type of the open request when the prop closes the popup** (browser; covered)
+     brn-menu-instant-controlled.spec.ts: "drops the instant type of the open request when the input closes the popup".
+111. `menu-111` **drops the instant type of a dismissal when the prop reopens the popup** (browser; covered)
+     brn-menu-instant-controlled.spec.ts: "drops the instant type of a dismissal when the input reopens the popup".
 
 ### open change requests
 
@@ -1436,21 +1436,21 @@ A family (`describe.for`, `it.each`) is one line.
 
 ### multiple detached triggers
 
-1. `menu-503` **does not apply the trigger-change instant to a hover close after switching triggers** (browser; missing feature)
-   Menu triggers sit inside the menu; no handle for triggers outside it yet.
-2. `menu-504` **does not restore the trigger-change instant when a controlled close commits late** (browser; missing feature)
-   Menu triggers sit inside the menu; no handle for triggers outside it yet.
-3. `menu-505` **does not restore the trigger-change instant after a hover close has started** (browser; missing feature)
-   Menu triggers sit inside the menu; no handle for triggers outside it yet.
+1. `menu-503` **does not apply the trigger-change instant to a hover close after switching triggers** (browser; covered)
+   brn-menu-handle-instant.spec.ts: "does not apply the trigger-change instant to a hover close after switching triggers".
+2. `menu-504` **does not restore the trigger-change instant when a controlled close commits late** (browser; covered)
+   brn-menu-handle-instant.spec.ts: "does not restore the trigger-change instant when a controlled close commits late".
+3. `menu-505` **does not restore the trigger-change instant after a hover close has started** (browser; covered)
+   brn-menu-handle-instant.spec.ts: "does not restore the trigger-change instant after a hover close has started".
 
 ### nested menus › with $mode triggers
 
-4. `menu-506` **supports keyboard navigation regardless of which trigger opened the menu** (browser; missing feature)
-   Menu triggers sit inside the menu; no handle for triggers outside it yet.
-5. `menu-507` **opens a submenu on click when hover is disabled** (browser; missing feature)
-   Menu triggers sit inside the menu; no handle for triggers outside it yet.
-6. `menu-508` **closes every level when clicking outside the deepest submenu** (browser; missing feature)
-   Menu triggers sit inside the menu; no handle for triggers outside it yet.
+4. `menu-506` **supports keyboard navigation regardless of which trigger opened the menu** (browser; covered)
+   brn-menu-handle-nested.spec.ts: "supports keyboard navigation regardless of which trigger opened the menu", for contained and detached triggers.
+5. `menu-507` **opens a submenu on click when hover is disabled** (browser; covered)
+   brn-menu-handle-nested.spec.ts: "opens a submenu on click when hover is disabled", for contained and detached triggers.
+6. `menu-508` **closes every level when clicking outside the deepest submenu** (browser; covered)
+   brn-menu-handle-nested.spec.ts: "closes every level when clicking outside the deepest submenu", for contained and detached triggers.
 7. `menu-509` **selects nested items with click, drag, release** (browser; missing feature)
    Menu triggers sit inside the menu; no handle for triggers outside it yet.
 
@@ -1477,15 +1477,15 @@ A family (`describe.for`, `it.each`) is one line.
    brn-menu-triggerless.spec.ts: "opens at an external anchor, closes from a nested item and opens again, with keepMounted %s".
 3. `menu-515` **closes a sibling submenu without closing the root on %s** (browser; gap)
    Missing: a menu opened with `[open]` and an `[anchor]`, without a trigger.
-4. `menu-516` **keeps an initially open submenu attached to the root** (browser; gap)
-   Missing: a menu opened with `[open]` and an `[anchor]`, without a trigger.
+4. `menu-516` **keeps an initially open submenu attached to the root** (browser; covered)
+   brn-menu-triggerless.spec.ts: "keeps an initially open submenu attached to the root".
 5. `menu-517` **keeps one tree node for the menu when a real trigger renders $name** (browser; gap)
    Missing: a menu opened with `[open]` and an `[anchor]`, without a trigger.
 
 ## MenuSubmenuTrigger.screenReaderPress.test.tsx
 
-1. `menu-518` **toggles the submenu on repeated screen reader activation with the default `openOnHover`** (browser; gap)
-   Missing: a click with `detail === 0` and no key event, as screen readers send.
+1. `menu-518` **toggles the submenu on repeated screen reader activation with the default `openOnHover`** (browser; covered)
+   brn-submenu-trigger-press.spec.ts: "toggles the submenu on repeated screen reader activation with the default openOnHover".
 2. `menu-519` **does not close the submenu on the trailing click of a screen reader press with `openOnHover={false}`** (browser; gap)
    Missing: a click with `detail === 0` and no key event, as screen readers send.
 3. `menu-520` **opens on a screen reader press without waiting a frame** (browser; gap)
@@ -2154,8 +2154,8 @@ Called from MenuFilterRoot.test.tsx.
    brn-menu-modal.spec.ts: "returns focus to a clicked trigger the browser did not focus, as Safari does".
 5. `ngmenu-67` **returns focus to a trigger clicked while another menu was open** (browser; covered)
    brn-menu-modal.spec.ts: "returns focus to a trigger clicked while another menu was open".
-6. `ngmenu-68` **keeps a trigger press that joins an open already scheduled by a hover** (browser; gap)
-   Missing: no menu test for this yet.
+6. `ngmenu-68` **keeps a trigger press that joins an open already scheduled by a hover** (browser; covered)
+   brn-menu-hover-reopen.spec.ts: "keeps a trigger press that joins an open already scheduled by a hover".
 7. `ngmenu-69` **leaves focus on a control the outside click landed on** (browser; covered)
    brn-menu-modal.spec.ts: "leaves focus on a control the outside click landed on".
 
@@ -2411,10 +2411,10 @@ Called from MenuFilterRoot.test.tsx.
    submenu: "closes every level on a press outside the deepest submenu".
 7. `ngmenu-173` **closes only the submenu on a click in the root menu** (browser; covered)
    brn-menu-modal.spec.ts: "closes only the submenu on a click in the root menu". The menu blocks the page with a backdrop that leaves the trigger uncovered, as Base UI does, not with `inert`: the test checks what the pointer reaches.
-8. `ngmenu-174` **is never modal when it opens on hover** (browser; gap)
-   Missing: no menu test for this yet.
-9. `ngmenu-175` **is modal when a menu that also opens on hover is opened by a click** (browser; gap)
-   Missing: no menu test for this yet.
+8. `ngmenu-174` **is never modal when it opens on hover** (browser; covered)
+   brn-menu-modal-hover.spec.ts: "is never modal when it opens on hover".
+9. `ngmenu-175` **is modal when a menu that also opens on hover is opened by a click** (browser; covered)
+   brn-menu-modal-hover.spec.ts: "is modal when a menu that also opens on hover is opened by a click".
 10. `ngmenu-176` **is never modal in a trigger group** (browser; gap)
     Missing: no menu test for this yet.
 
@@ -2422,8 +2422,8 @@ Called from MenuFilterRoot.test.tsx.
 
 11. `ngmenu-177` **makes the page inert again when it reopens** (browser; covered)
     brn-menu-modal.spec.ts: "makes the page inert again when it reopens". The menu blocks the page with a backdrop that leaves the trigger uncovered, as Base UI does, not with `inert`: the test checks what the pointer reaches.
-12. `ngmenu-178` **is not modal when the pointer brings it back on hover** (browser; gap)
-    Missing: no menu test for this yet.
+12. `ngmenu-178` **is not modal when the pointer brings it back on hover** (browser; covered)
+    brn-menu-modal-hover.spec.ts: "is not modal when the pointer brings it back on hover".
 
 13. `ngmenu-179` **can be made modal from the config** (browser; gap)
     Missing: no menu test for this yet.
@@ -2508,8 +2508,8 @@ Called from MenuFilterRoot.test.tsx.
 
 ### NgpMenuTrigger › hover behavior with pointer tracking
 
-21. `ngmenu-206` **should reset pointer tracking state when menu closes via item click** (browser; gap)
-    Missing: no menu test for this yet.
+21. `ngmenu-206` **should reset pointer tracking state when menu closes via item click** (browser; covered)
+    brn-menu-hover-reopen.spec.ts: "resets the pointer tracking when the menu closes through an item click".
 
 ### NgpMenuItem disabled state
 
@@ -2597,8 +2597,8 @@ Called from MenuFilterRoot.test.tsx.
 
 ### open triggers
 
-6. `ngmenu-230` **waits for the show delay before opening on hover** (browser; gap)
-   Missing: no menu test for this yet.
+6. `ngmenu-230` **waits for the show delay before opening on hover** (browser; covered)
+   brn-menu-options-trigger.spec.ts: "waits for the show delay before opening on hover".
 7. `ngmenu-231` **does not open on click when only hover is enabled** (browser; gap)
    Missing: no menu test for this yet.
 8. `ngmenu-232` **opens on Down Arrow when the arrowkey trigger is enabled and focuses the first item** (browser; covered)
@@ -2608,14 +2608,14 @@ Called from MenuFilterRoot.test.tsx.
 
 ## menu-trigger-programmatic.test.ts
 
-1. `ngmenu-234` **opens and closes through show() and hide() while the trigger is disabled** (browser; gap)
-   Missing: no menu test for this yet.
+1. `ngmenu-234` **opens and closes through show() and hide() while the trigger is disabled** (browser; covered)
+   brn-menu-options-programmatic.spec.ts: "opens and closes from code while the trigger is disabled".
 2. `ngmenu-235` **applies a placement set through setPlacement() to the trigger and the menu** (browser; gap)
    Missing: no menu test for this yet.
-3. `ngmenu-236` **passes the context to the template variable and to content injecting the trigger state** (browser; gap)
-   Missing: no menu test for this yet.
-4. `ngmenu-237` **reflects context updated while the menu is open** (browser; gap)
-   Missing: no menu test for this yet.
+3. `ngmenu-236` **passes the context to the template variable and to content injecting the trigger state** (browser; covered)
+   brn-menu-options-programmatic.spec.ts: "passes the payload to the template variable and to content injecting the menu".
+4. `ngmenu-237` **reflects context updated while the menu is open** (browser; covered)
+   brn-menu-options-programmatic.spec.ts: "reflects a payload updated while the menu is open".
 5. `ngmenu-238` **closes when content calls hide() on the injected trigger state** (browser; covered)
    brn-menu-options-programmatic.spec.ts: "closes when content calls close() on the injected menu".
 6. `ngmenu-239` **ignores clicks when no open triggers are enabled but still opens through show()** (browser; gap)
