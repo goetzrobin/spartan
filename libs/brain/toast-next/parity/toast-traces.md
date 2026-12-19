@@ -461,6 +461,7 @@ toast-next has no 1.x: the 1.x toast is the sonner port, whose 1.x tests stay in
 ### Toast (reusable component) › stacking
 
 1. `ngtoast-6` **marks the most recent toast as the front toast** (browser)
+   Ported with Base UI's attributes: the front toast's content has no `data-behind`, the one behind it has it (`brn-toast-ngp-parts.spec.ts`).
 
 ### Toast (reusable component) › dismiss
 
@@ -568,6 +569,7 @@ toast-next has no 1.x: the 1.x toast is the sonner port, whose 1.x tests stay in
 
 1. `ngtoast-56` **marks toasts beyond maxToasts as not visible** (browser)
 2. `ngtoast-57` **exposes the stack index, offset and front toast height as custom properties** (browser)
+   Ported with Base UI's custom properties `--toast-index`, `--toast-offset-y` and the viewport's `--toast-frontmost-height` (`brn-toast-ngp-manager.spec.ts`).
 3. `ngtoast-58` **collapses the placement once its last toast is dismissed while hovered** (browser)
 
 ### NgpToastManager behaviour › enter and exit animation
@@ -578,6 +580,7 @@ toast-next has no 1.x: the 1.x toast is the sonner port, whose 1.x tests stay in
 ### NgpToastManager behaviour › swipe
 
 1. `ngtoast-61` **exposes the raw swipe distance and direction while swiping left** (browser)
+   Ported with a first move at the press point: Base UI re-anchors the drag start on the first pointermove (`brn-toast-ngp-manager.spec.ts`).
 2. `ngtoast-62` **disables swiping when show() passes dismissible: false** (browser)
 3. `ngtoast-63` **does not start a swipe when the pointer goes down on an interactive child** (browser)
 
@@ -596,6 +599,7 @@ toast-next has no 1.x: the 1.x toast is the sonner port, whose 1.x tests stay in
 3. `ngtoast-67` **reflects a center placement with a default x of end** (browser)
    Candidate for react-only or not applicable, for the owner to decide. The sonner inventory had: not applicable. Ours names the center x position `center`.
 4. `ngtoast-68` **is visible by default** (browser)
+   Ported with Base UI's `data-limited`: a new toast is neither limited nor inert (`brn-toast-ngp-parts.spec.ts`).
 5. `ngtoast-69` **is not swiping by default** (browser)
 6. `ngtoast-70` **reflects the expanded signal via data-expanded** (browser)
 7. `ngtoast-71` **exposes the duration as a custom property** (browser)
@@ -607,11 +611,14 @@ toast-next has no 1.x: the 1.x toast is the sonner port, whose 1.x tests stay in
 ### NgpToast › swipe to dismiss
 
 1. `ngtoast-76` **updates the swipe amount while dragging** (browser)
+   Ported with a first 1px move: Base UI re-anchors the drag start on the first pointermove (`brn-toast-ngp-parts.spec.ts`).
 2. `ngtoast-77` **locks the swipe direction to the dominant axis** (browser)
+   Ported with a first 1px move and the default directions down and right: Base UI re-anchors the drag start on the first pointermove, where a zero delta aims at `left` when that direction is allowed (`brn-toast-ngp-parts.spec.ts`).
 3. `ngtoast-78` **does not respond to pointermove before a pointerdown** (browser)
 4. `ngtoast-79` **ignores right-click as a swipe start** (browser)
 5. `ngtoast-80` **does not swipe when the toast is not dismissible** (browser)
 6. `ngtoast-81` **dismisses the toast once swiped past the threshold** (browser)
+   Ported with a first 1px move: Base UI re-anchors the drag start on the first pointermove (`brn-toast-ngp-parts.spec.ts`).
 
 ### NgpToast › auto-dismiss timer
 
@@ -662,11 +669,13 @@ toast-next has no 1.x: the 1.x toast is the sonner port, whose 1.x tests stay in
 2. `ngtoast-102` **updates a template toast that reads the context with let-context** (browser)
 3. `ngtoast-103` **keeps the value passed to show() in injectToastContext()** (browser)
 4. `ngtoast-104` **keeps the context when an update passes none** (browser)
+   Ported without a duration custom property: the new timeout is read from the toast's content (`brn-toast-ngp-update.spec.ts`).
 
 ### NgpToastRef.update() › position and animation
 
 1. `ngtoast-105` **keeps the toast at its place in the pile** (browser)
 2. `ngtoast-106` **does not replay the enter animation** (browser)
+   Ported with Base UI's `data-starting-style`, which ends with the enter frame and does not come back on an update (`brn-toast-ngp-update.spec.ts`).
 
 ### NgpToastRef.update() › timer
 
