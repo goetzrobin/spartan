@@ -5,12 +5,12 @@ import {
 	type BrnOverlayPressEvent,
 	type BrnOverlayPressTimer,
 	brnInitialOverlayPress,
-	brnOverlayAddedFor,
+	brnOverlayPresentFor,
 	brnOverlayPressCause,
 	brnOverlayPressPath,
 	nextBrnOverlayPress,
 } from '../model/brn-overlay-press';
-import { brnAddedElements, brnOutsidePlace } from './brn-overlay-press';
+import { brnOutsidePlace } from './brn-overlay-press';
 import type { BrnOutsidePress, BrnOverlayRegistration } from './brn-overlay-registration';
 
 export type BrnOverlayPressSent = BrnOverlayPressEvent<Element, BrnOverlayRegistration, Event>;
@@ -31,25 +31,10 @@ export class BrnOverlayPressRunner {
 		},
 	});
 
-	private readonly _additions =
-		typeof MutationObserver === 'function'
-			? new MutationObserver((records) => {
-					this.send({ type: 'nodes-added', nodes: brnAddedElements(records), open: this._open() });
-				})
-			: null;
-
 	constructor(private readonly _open: () => readonly BrnOverlayRegistration[]) {}
 
 	public send(event: BrnOverlayPressSent): void {
 		this._program.send(event);
-	}
-
-	public watchAdditions(body: HTMLElement): void {
-		this._additions?.observe(body, { childList: true });
-	}
-
-	public unwatchAdditions(): void {
-		this._additions?.disconnect();
 	}
 
 	public click(outside: readonly BrnOverlayRegistration[]): readonly BrnOverlayRegistration[] {
@@ -67,10 +52,8 @@ export class BrnOverlayPressRunner {
 
 	public placed(press: BrnOutsidePress, overlay: BrnOverlayRegistration): BrnOutsidePress {
 		const backdrops = this._open().map((open) => open.backdrop?.() ?? null);
-		const added = brnOverlayAddedFor(this._program.state(), overlay).filter(
-			(node) => !backdrops.some((backdrop) => backdrop !== null && node.contains(backdrop)),
-		);
-		return { ...press, place: brnOutsidePlace(press.target, added) };
+		const present = brnOverlayPresentFor(this._program.state(), overlay);
+		return { ...press, place: brnOutsidePlace(press.target, present, backdrops) };
 	}
 
 	public prevented(): boolean {

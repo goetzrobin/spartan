@@ -46,12 +46,25 @@ export function brnClickPress(path: readonly Element[]): BrnOutsidePress {
 	return { target: path[0] ?? null, control: pressedControl(path), place: 'page' };
 }
 
-export function brnOutsidePlace(target: EventTarget | null, added: readonly Element[]): BrnOutsidePlace {
-	return target instanceof Node && added.some((node) => node.contains(target)) ? 'added' : 'page';
+function topNode(target: Node, body: HTMLElement): Node | null {
+	for (let node: Node | null = target; node !== null;) {
+		const parent: Node | null = node instanceof ShadowRoot ? node.host : node.parentNode;
+		if (parent === body) return node;
+		node = parent;
+	}
+	return null;
 }
 
-export function brnAddedElements(records: readonly MutationRecord[]): Element[] {
-	return records.flatMap((record) => Array.from(record.addedNodes)).filter((node) => node instanceof Element);
+export function brnOutsidePlace(
+	target: EventTarget | null,
+	present: readonly Node[] | null,
+	backdrops: readonly (Element | null)[],
+): BrnOutsidePlace {
+	const body = target instanceof Node ? target.ownerDocument?.body : undefined;
+	if (!(target instanceof Node) || present === null || body === undefined) return 'page';
+	const top = topNode(target, body);
+	if (top === null || present.includes(top)) return 'page';
+	return backdrops.some((backdrop) => backdrop !== null && top.contains(backdrop)) ? 'page' : 'added';
 }
 
 export interface BrnClickedPlace {

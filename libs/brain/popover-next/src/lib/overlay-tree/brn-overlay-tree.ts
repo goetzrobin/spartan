@@ -137,7 +137,8 @@ export class BrnOverlayTree {
 		const origin = this.originOf(overlay.opener());
 		this._forgetLeft();
 		const roots = overlay.roots();
-		this._press.send({ type: 'overlay-registered', overlay });
+		const present = Array.from(this._document.body.children);
+		this._press.send({ type: 'overlay-registered', overlay, present });
 		for (const root of roots.filter((root) => !this._listensOn(root))) {
 			this._zone.runOutsideAngular(() => {
 				this._listenOn(root);
@@ -255,13 +256,11 @@ export class BrnOverlayTree {
 	private _listen(): void {
 		this._zone.runOutsideAngular(() => {
 			this._listenOn(this._document);
-			this._press.watchAdditions(this._document.body);
 		});
 	}
 
 	private _unlisten(): void {
 		this._touch = null;
-		this._press.unwatchAdditions();
 		this._press.send({ type: 'tree-emptied' });
 		this._unlistenOn(this._document);
 	}

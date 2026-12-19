@@ -16,16 +16,16 @@ export type BrnOverlayPointer<Node, Overlay, Press> =
 	| { readonly kind: 'released'; readonly path: readonly Node[]; readonly within: readonly Overlay[] }
 	| { readonly kind: 'canceled' };
 
-export interface BrnOverlayAddition<Node, Overlay> {
-	readonly node: Node;
-	readonly open: readonly Overlay[];
+export interface BrnOverlayPage<Node, Overlay> {
+	readonly overlay: Overlay;
+	readonly present: readonly Node[];
 }
 
 export interface BrnOverlayPressState<Node, Overlay, Press> {
 	readonly pointer: BrnOverlayPointer<Node, Overlay, Press>;
 	readonly seen: readonly Overlay[];
 	readonly ignores: readonly BrnOverlayIgnore<Overlay>[];
-	readonly added: readonly BrnOverlayAddition<Node, Overlay>[];
+	readonly pages: readonly BrnOverlayPage<Node, Overlay>[];
 }
 
 export type BrnOverlayPressEvent<Node, Overlay, Press> =
@@ -41,8 +41,7 @@ export type BrnOverlayPressEvent<Node, Overlay, Press> =
 	| { readonly type: 'pointer-cancel'; readonly prevented: boolean }
 	| { readonly type: 'click'; readonly outside: readonly Overlay[] }
 	| { readonly type: 'press-end-elapsed' }
-	| { readonly type: 'overlay-registered'; readonly overlay: Overlay }
-	| { readonly type: 'nodes-added'; readonly nodes: readonly Node[]; readonly open: readonly Overlay[] }
+	| { readonly type: 'overlay-registered'; readonly overlay: Overlay; readonly present: readonly Node[] }
 	| { readonly type: 'tree-emptied' };
 
 export type BrnOverlayPressOutsideEvent = never;
@@ -70,7 +69,7 @@ const START: BrnOverlayPressCommand = { type: 'start-timer', timer: 'press-end',
 const NONE = { kind: 'none' } as const;
 
 export function brnInitialOverlayPress<Node, Overlay, Press>(): BrnOverlayPressState<Node, Overlay, Press> {
-	return { pointer: { kind: 'idle' }, seen: [], ignores: [], added: [] };
+	return { pointer: { kind: 'idle' }, seen: [], ignores: [], pages: [] };
 }
 
 function stepOf<Node, Overlay, Press>(
@@ -192,13 +191,12 @@ export function nextBrnOverlayPress<Node, Overlay, Press>(
 		}
 		case 'overlay-registered': {
 			const others = (overlay: Overlay) => overlay !== event.overlay;
-			const added = state.added.map((addition) => ({ ...addition, open: addition.open.filter(others) }));
+			const pages = [
+				...state.pages.filter((page) => others(page.overlay)),
+				{ overlay: event.overlay, present: event.present },
+			];
 			const ignores = state.ignores.filter((ignore) => others(ignore.overlay));
-			return stepOf({ ...state, seen: state.seen.filter(others), ignores, added });
-		}
-		case 'nodes-added': {
-			const added = event.nodes.map((node) => ({ node, open: event.open }));
-			return stepOf({ ...state, added: [...state.added, ...added] });
+			return stepOf({ ...state, seen: state.seen.filter(others), ignores, pages });
 		}
 		case 'tree-emptied': {
 			return stepOf(brnInitialOverlayPress(), [CANCEL]);
@@ -212,9 +210,9 @@ export function brnOverlayPressCause<Node, Overlay, Press>(
 	return state.pointer.kind === 'down' ? state.pointer.press : null;
 }
 
-export function brnOverlayAddedFor<Node, Overlay, Press>(
+export function brnOverlayPresentFor<Node, Overlay, Press>(
 	state: BrnOverlayPressState<Node, Overlay, Press>,
 	overlay: Overlay,
-): readonly Node[] {
-	return state.added.filter((addition) => addition.open.includes(overlay)).map((addition) => addition.node);
+): readonly Node[] | null {
+	return state.pages.find((page) => page.overlay === overlay)?.present ?? null;
 }

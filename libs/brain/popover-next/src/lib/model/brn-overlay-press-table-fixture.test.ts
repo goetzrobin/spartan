@@ -10,8 +10,8 @@ export type State = BrnOverlayPressState<string, string, string>;
 export type Event = BrnOverlayPressEvent<string, string, string>;
 
 export const starts = {
-	idle: { pointer: { kind: 'idle' }, seen: [], ignores: [], added: [] },
-	'idle/seen': { pointer: { kind: 'idle' }, seen: ['a'], ignores: [], added: [] },
+	idle: { pointer: { kind: 'idle' }, seen: [], ignores: [], pages: [] },
+	'idle/seen': { pointer: { kind: 'idle' }, seen: ['a'], ignores: [], pages: [] },
 	'idle/ignoring': {
 		pointer: { kind: 'idle' },
 		seen: ['a', 'b'],
@@ -19,19 +19,27 @@ export const starts = {
 			{ overlay: 'a', until: 'click' },
 			{ overlay: 'b', until: 'press-end' },
 		],
-		added: [],
+		pages: [],
 	},
-	down: { pointer: { kind: 'down', path: ['x'], inside: [], press: 'p' }, seen: ['a'], ignores: [], added: [] },
+	down: { pointer: { kind: 'down', path: ['x'], inside: [], press: 'p' }, seen: ['a'], ignores: [], pages: [] },
 	'down/inside': {
 		pointer: { kind: 'down', path: ['x'], inside: ['a'], press: 'p' },
 		seen: ['a'],
 		ignores: [],
-		added: [],
+		pages: [],
 	},
-	released: { pointer: { kind: 'released', path: ['x'], within: [] }, seen: ['a'], ignores: [], added: [] },
-	'released/within': { pointer: { kind: 'released', path: ['x'], within: ['a'] }, seen: ['a'], ignores: [], added: [] },
-	'idle/added': { pointer: { kind: 'idle' }, seen: ['a'], ignores: [], added: [{ node: 'm', open: ['a', 'b'] }] },
-	canceled: { pointer: { kind: 'canceled' }, seen: [], ignores: [], added: [] },
+	released: { pointer: { kind: 'released', path: ['x'], within: [] }, seen: ['a'], ignores: [], pages: [] },
+	'released/within': { pointer: { kind: 'released', path: ['x'], within: ['a'] }, seen: ['a'], ignores: [], pages: [] },
+	'idle/paged': {
+		pointer: { kind: 'idle' },
+		seen: ['a'],
+		ignores: [],
+		pages: [
+			{ overlay: 'a', present: ['m'] },
+			{ overlay: 'b', present: ['m', 'n'] },
+		],
+	},
+	canceled: { pointer: { kind: 'canceled' }, seen: [], ignores: [], pages: [] },
 } as const satisfies Record<string, State>;
 
 export type Row = keyof typeof starts;
@@ -62,9 +70,8 @@ export const columns = {
 	click: { type: 'click', outside: ['a', 'b'] },
 	'click/inside': { type: 'click', outside: [] },
 	'press-end-elapsed': { type: 'press-end-elapsed' },
-	'overlay-registered': { type: 'overlay-registered', overlay: 'a' },
-	'overlay-registered/unseen': { type: 'overlay-registered', overlay: 'c' },
-	'nodes-added': { type: 'nodes-added', nodes: ['n'], open: ['a'] },
+	'overlay-registered': { type: 'overlay-registered', overlay: 'a', present: ['p'] },
+	'overlay-registered/unseen': { type: 'overlay-registered', overlay: 'c', present: ['p'] },
 	'tree-emptied': { type: 'tree-emptied' },
 } as const satisfies Record<string, Event>;
 
@@ -90,8 +97,8 @@ function describePointer(state: State): string {
 
 function describeState(state: State): string {
 	const ignores = state.ignores.map((ignore) => `${ignore.overlay}:${ignore.until}`).join(',') || '-';
-	const additions = state.added.map((addition) => `${addition.node}(${list(addition.open)})`);
-	const added = additions.length === 0 ? '' : ` added=${additions.join(',')}`;
+	const pages = state.pages.map((page) => `${page.overlay}:${list(page.present)}`);
+	const added = pages.length === 0 ? '' : ` pages=${pages.join(',')}`;
 	return `${describePointer(state)} seen=${list(state.seen)} ignore=${ignores}${added}`;
 }
 
