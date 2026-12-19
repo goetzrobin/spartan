@@ -1484,8 +1484,8 @@ A family (`describe.for`, `it.each`) is one line.
 
 ## MenuSubmenuTrigger.screenReaderPress.test.tsx
 
-1. `menu-518` **toggles the submenu on repeated screen reader activation with the default `openOnHover`** (browser; gap)
-   Missing: a click with `detail === 0` and no key event, as screen readers send.
+1. `menu-518` **toggles the submenu on repeated screen reader activation with the default `openOnHover`** (browser; covered)
+   brn-submenu-trigger-press.spec.ts: "toggles the submenu on repeated screen reader activation with the default openOnHover".
 2. `menu-519` **does not close the submenu on the trailing click of a screen reader press with `openOnHover={false}`** (browser; gap)
    Missing: a click with `detail === 0` and no key event, as screen readers send.
 3. `menu-520` **opens on a screen reader press without waiting a frame** (browser; gap)
