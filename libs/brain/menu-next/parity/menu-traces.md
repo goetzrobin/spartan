@@ -2597,8 +2597,8 @@ Called from MenuFilterRoot.test.tsx.
 
 ### open triggers
 
-6. `ngmenu-230` **waits for the show delay before opening on hover** (browser; gap)
-   Missing: no menu test for this yet.
+6. `ngmenu-230` **waits for the show delay before opening on hover** (browser; covered)
+   brn-menu-options-trigger.spec.ts: "waits for the show delay before opening on hover".
 7. `ngmenu-231` **does not open on click when only hover is enabled** (browser; gap)
    Missing: no menu test for this yet.
 8. `ngmenu-232` **opens on Down Arrow when the arrowkey trigger is enabled and focuses the first item** (browser; covered)
