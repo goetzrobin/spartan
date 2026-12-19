@@ -343,8 +343,8 @@ Maps onto components: the brain calendar directives and hlm-calendar (rendering,
     React component override slots; the brain directives are composed in the consumer's own template instead.
 19. `rdp-19` **passes Date-backed calendar data to custom components** (browser; not applicable)
     Data passed to React override components; brain directives expose the adapter value T through their inputs and context instead.
-20. `rdp-20` **calls selection and day event callbacks with Date instances** (browser; gap)
-    Reading: the date model of brnCalendar is set with the adapter value T (a Date with the native adapter) on click; there is no onDayClick output. No test checks the emitted value type.
+20. `rdp-20` **calls selection and day event callbacks with Date instances** (browser; covered)
+    hlm-calendar-more-examples.react-day-picker.spec.ts: "calls selection and day event callbacks with Date instances". Difference: there is no onDayClick output; valueChange carries the Date and valueChangeDetails the Date and the click event of the day button.
 
 ### when navigating with month callbacks
 
@@ -425,8 +425,8 @@ Maps onto components: the brain calendar directives and hlm-calendar (rendering,
 
 39. `rdp-39` **displays the month in the new time zone** (browser; missing feature)
     No timeZone input to change after mount.
-40. `rdp-40` **extends the default locale** (browser; gap)
-    Reading: provideBrnCalendarI18n merges a partial config, so months/formatHeader can be overridden. No test of a rendered caption with an override.
+40. `rdp-40` **extends the default locale** (browser; covered)
+    brn-calendar-composed.react-day-picker.spec.ts: "extends the default locale". Difference: the brain calendar has no locale object; the caption is the text the consumer renders inside brnCalendarLabel, and it names the grid. hlm-calendar takes a locale for Intl and has no month name override.
 41. `rdp-41` **places the month dropdown before the year dropdown by default** (browser; covered)
     hlm-calendar.react-day-picker.spec.ts: "places the month dropdown before the year dropdown by default". Our labels are "Choose the month" and "Choose the year".
 42. `rdp-42` **places the year dropdown before the month dropdown for year-first locales** (browser; missing feature)
@@ -468,10 +468,10 @@ Maps onto components: the brain calendar directives and hlm-calendar (rendering,
 
 53. `rdp-53` **renders navigation layout as 'around'** (browser; missing feature)
     No navLayout option or data-nav-layout attribute.
-54. `rdp-54` **render the "previous" button before the month caption** (browser; gap)
-    Reading: hlm-calendar always renders previous button, caption, next button in that DOM order (like around). No test.
-55. `rdp-55` **render the "next" button before the month caption** (browser; gap)
-    Reading: as rdp-54. No test.
+54. `rdp-54` **render the "previous" button before the month caption** (browser; covered)
+    brn-calendar-composed.react-day-picker.spec.ts: "render the "previous" button before the month caption". Difference: no navLayout input. In brain the order is the consumer's template; hlm-calendar keeps the shadcn nav, both buttons before the caption.
+55. `rdp-55` **render the "next" button before the month caption** (browser; covered)
+    brn-calendar-composed.react-day-picker.spec.ts: "render the "next" button before the month caption". Difference: as rdp-54, the next button after the caption is the consumer's template in brain.
 
 ### when navLayout is set › when navLayout is set to 'after'
 
@@ -518,8 +518,8 @@ Onto the date adapter: DateLib is the counterpart of BrnDateAdapter (provideDate
 
 ### DateLib overrides
 
-65. `rdp-65` **returns Date instances supplied by date-producing overrides** (unit; gap)
-    Reading: the counterpart of DateLib overrides is provideDateAdapter / BrnDateAdapterToken, which swaps the whole adapter; the adapters are tested alone, no test that the calendar uses a provided adapter. No test.
+65. `rdp-65` **returns Date instances supplied by date-producing overrides** (unit; covered)
+    brn-calendar-composed.react-day-picker.spec.ts: "returns Date instances supplied by date-producing overrides". Difference: no per-function overrides; provideDateAdapter swaps the whole adapter. The test provides an adapter through BrnDateAdapterToken whose now() returns a fixed Date, and the calendar uses that instance as today.
 
 ## packages/react-day-picker/src/formatters/formatCaption.test.ts
 
@@ -2155,8 +2155,8 @@ Maps onto components: the FocusedDisabledNav example renders DayPicker, which is
 
 Maps onto components: the calendar caption through BrnCalendarI18n formatters.
 
-487. `rdp-487` **should display the autumn emoji** (browser; gap)
-     Reading: provideBrnCalendarI18n({ formatHeader }) can render a custom caption. No test.
+487. `rdp-487` **should display the autumn emoji** (browser; covered)
+     brn-calendar-composed.react-day-picker.spec.ts: "should display the autumn emoji". Difference: no formatters input; the caption is the text the consumer renders inside brnCalendarLabel. hlm-calendar has format settings only.
 
 ## examples/FromToMonth.test.tsx
 
@@ -2456,8 +2456,8 @@ Maps onto components: hidden days in the calendar grid.
 
 Maps onto components: per-modifier inline styles on cells.
 
-562. `rdp-562` **The day %s should have the proper inline style** (browser; missing feature)
-     No modifiersStyles: no per-modifier inline style API. A `test.each` family, one line.
+562. `rdp-562` **The day %s should have the proper inline style** (browser; covered)
+     brn-calendar-composed.react-day-picker.spec.ts: "The day %s should have the proper inline style". Difference: no modifiers or modifiersStyles input; the consumer binds a style on its own brnCalendarCell from its own predicate. hlm-calendar has no hook for it.
 
 ## examples/ModifiersToday.test.tsx
 
@@ -2596,26 +2596,26 @@ Maps onto components: outside days in the grid.
 
 Maps onto components and the date adapter: rendering with the Jalali calendar maps onto BrnJalaliDateAdapter plus the calendar header.
 
-591. `rdp-591` **should render دی 1403** (browser; gap)
-     Reading: BrnJalaliDateAdapter maps the Gregorian date to the Jalali month and the header comes from consumer i18n formatHeader (see calendar-jalali block). No test renders the calendar with the Jalali adapter.
+591. `rdp-591` **should render دی 1403** (browser; covered)
+     brn-calendar-composed.react-day-picker.spec.ts: "should render دی 1403". With provideDateAdapter(BrnJalaliDateAdapter); the caption is the consumer's text (Intl, fa-IR-u-ca-persian). No Persian preset ships.
 
 ## examples/PersianEn.test.tsx
 
 Maps onto components and the date adapter: Jalali month rows and English labels.
 
-592. `rdp-592` **should render Farvardin 1404** (browser; gap)
-     Reading: BrnJalaliDateAdapter maps the Gregorian date to the Jalali month and the header comes from consumer i18n formatHeader (see calendar-jalali block). No test renders the calendar with the Jalali adapter.
-593. `rdp-593` **should render 6 rows** (browser; gap)
-     Reading: weeks come from the Jalali adapter startOfMonth/endOfMonth/getDay in BrnCalendar days. No test of the row count for a Jalali month.
-594. `rdp-594` **should render English short weekday labels** (browser; gap)
-     Reading: *brnCalendarWeekday renders formatWeekdayName text with labelWeekday as aria-label (defaults Th / Thursday). No test.
+592. `rdp-592` **should render Farvardin 1404** (browser; covered)
+     brn-calendar-composed.react-day-picker.spec.ts: "should render Farvardin 1404". With provideDateAdapter(BrnJalaliDateAdapter); the caption is the consumer's text (Intl, en-US-u-ca-persian).
+593. `rdp-593` **should render 6 rows** (browser; covered)
+     brn-calendar-composed.react-day-picker.spec.ts: "should render 6 rows". Farvardin 1404 with weekStartsOn 6 has six week rows and 31 days inside the month; the weekday row is aria-hidden in the test template as it is upstream.
+594. `rdp-594` **should render English short weekday labels** (browser; covered)
+     brn-calendar-composed.react-day-picker.spec.ts: "should render English short weekday labels". The weekday cells follow the Jalali adapter and weekStartsOn 6 (Sa to Fr); the names are the consumer's text.
 
 ## examples/PersianFormatted.test.tsx
 
 Maps onto components and the date adapter: Jalali header with Persian digits.
 
-595. `rdp-595` **should render دی 1403** (browser; gap)
-     Reading: BrnJalaliDateAdapter maps the Gregorian date to the Jalali month and the header comes from consumer i18n formatHeader (see calendar-jalali block). No test renders the calendar with the Jalali adapter.
+595. `rdp-595` **should render دی 1403** (browser; covered)
+     brn-calendar-composed.react-day-picker.spec.ts: "should render دی 1403". As rdp-591, with the day focus on another day of the month; today keeps its mark.
 
 ## examples/PersianNoonSafe.test.tsx
 
@@ -2669,13 +2669,13 @@ Maps onto components: brnCalendarRange with range length limits.
 
 ### when a day is clicked
 
-608. `rdp-608` **should be selected** (browser; gap)
-     Reading: BrnCalendarRange.selectDate sets startDate on the first click and the cell gets aria-selected. No test.
+608. `rdp-608` **should be selected** (browser; covered)
+     hlm-calendar-more-examples.react-day-picker.spec.ts: "should be selected". minSelected 1 and maxSelected 6 in range mode stand for min and max.
 
 ### when a day is clicked › when the day after min is clicked
 
-609. `rdp-609` **a range should be selected** (browser; missing feature)
-     No min/max range length (nights) option, and middle days of a range carry no aria-selected.
+609. `rdp-609` **a range should be selected** (browser; covered)
+     hlm-calendar-more-examples.react-day-picker.spec.ts: "a range should be selected". minSelected 1 and maxSelected 6 in range mode stand for min and max; the middle days carry aria-selected.
 
 ## examples/RangeResetSelection.test.tsx
 
@@ -2722,20 +2722,20 @@ Maps onto components: a custom day button vetoing clicks in range mode.
 
 ### when displaying November 2021 › when clicking on the 11th
 
-620. `rdp-620` **the 11th day should have aria-selected true** (browser; gap)
-     Reading: first click sets startDate and aria-selected. No test.
+620. `rdp-620` **the 11th day should have aria-selected true** (browser; covered)
+     hlm-calendar-more-examples.react-day-picker.spec.ts: "the 11th day should have aria-selected true".
 
 ### when displaying November 2021 › when clicking on the 11th › when clicking on the 13th
 
-621. `rdp-621` **the 11th day should still have aria-selected true** (browser; missing feature)
-     No way to veto or wrap a day click (custom DayButton): the cell host binds click straight to selectDate.
-622. `rdp-622` **the 13th day not should not have aria-selected** (browser; missing feature)
-     No way to veto or wrap a day click (custom DayButton): the cell host binds click straight to selectDate.
+621. `rdp-621` **the 11th day should still have aria-selected true** (browser; covered)
+     hlm-calendar-more-examples.react-day-picker.spec.ts: "the 11th day should still have aria-selected true". Difference: no custom day button; the parent vetoes the press by calling cancel() on valueChangeDetails unless its event has shiftKey.
+622. `rdp-622` **the 13th day not should not have aria-selected** (browser; covered)
+     hlm-calendar-more-examples.react-day-picker.spec.ts: "the 13th day not should not have aria-selected". Difference: as rdp-621; an unselected cell carries aria-selected="false", upstream leaves the attribute out.
 
 ### when displaying November 2021 › when clicking on the 11th › when pressing the Shift key
 
-623. `rdp-623` **the 13th day should have aria-selected true** (browser; missing feature)
-     No way to veto or wrap a day click (custom DayButton): the cell host binds click straight to selectDate.
+623. `rdp-623` **the 13th day should have aria-selected true** (browser; covered)
+     hlm-calendar-more-examples.react-day-picker.spec.ts: "the 13th day should have aria-selected true". Difference: as rdp-621, the veto is cancel() on valueChangeDetails.
 
 ## examples/Rtl.test.tsx
 
@@ -2914,8 +2914,8 @@ Maps onto components: range navigation then selection.
 
 Maps onto components: locale-derived first day of week.
 
-653. `rdp-653` **first weekday is Monday** (browser; gap)
-     Reading: first day of week comes from weekStartsOn or i18n firstDayOfWeek (not derived from a locale object). No test.
+653. `rdp-653` **first weekday is Monday** (browser; covered)
+     hlm-calendar-more-examples.react-day-picker.spec.ts: "first weekday is Monday". Difference: the first weekday is the weekStartsOn input or config, it is not derived from a locale. The weekday name is the abbr of the header cell.
 
 ## examples/TestCase2585.test.tsx
 
