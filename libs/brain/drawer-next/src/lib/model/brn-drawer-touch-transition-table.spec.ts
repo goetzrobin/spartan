@@ -14,6 +14,7 @@ import {
 
 const down: BrnDrawerTouchContext = { swipeDirection: 'down', swipeEnabled: true };
 const finger: BrnDrawerSwipeSource = { kind: 'touch', touchId: 3 };
+const otherFinger: BrnDrawerSwipeSource = { kind: 'touch', touchId: 4 };
 
 function sample(x: number, y: number) {
 	return { clientX: brnPx(x), clientY: brnPx(y), time: brnMs(10) };
@@ -90,6 +91,8 @@ const columns = {
 	'touch-moved/not-overflowing': move(100, 120, { scroller: { kind: 'not-overflowing' } }),
 	'touch-ended': { type: 'touch-ended', source: finger, sample: sample(100, 130) },
 	'touch-cancelled': { type: 'touch-cancelled', source: finger },
+	'touch-ended/another-touch': { type: 'touch-ended', source: otherFinger, sample: sample(300, 400) },
+	'touch-cancelled/another-touch': { type: 'touch-cancelled', source: otherFinger },
 } satisfies Record<string, BrnDrawerTouchEvent>;
 
 type Column = keyof typeof columns;
@@ -101,7 +104,8 @@ function describeState(state: BrnDrawerTouchState): string {
 }
 
 function describeCommand(command: BrnDrawerTouchCommand): string {
-	return command.type === 'leave-swipe-unclaimed' ? `${command.type}/${command.reason}` : command.type;
+	const name = command.type === 'leave-swipe-unclaimed' ? `${command.type}/${command.reason}` : command.type;
+	return command.source === finger ? name : `${name}@other`;
 }
 
 function describeStep(step: BrnDrawerTouchStep): string {
@@ -135,6 +139,8 @@ const table: Record<Row, Record<Column, string>> = {
 		'touch-moved/not-overflowing': 'idle |  | leave',
 		'touch-ended': 'idle |  | none',
 		'touch-cancelled': 'idle |  | none',
+		'touch-ended/another-touch': 'idle |  | none',
+		'touch-cancelled/another-touch': 'idle |  | none',
 	},
 	'pending-slop/no-scroller': {
 		'touch-started/outside-popup': 'idle | cancel-swipe | none',
@@ -154,6 +160,8 @@ const table: Record<Row, Record<Column, string>> = {
 		'touch-moved/not-overflowing': 'on-drawer-axis/no-scroller | drive-swipe | drive+prevent',
 		'touch-ended': 'idle | leave-swipe-unclaimed/unattributed | none',
 		'touch-cancelled': 'idle | cancel-swipe | none',
+		'touch-ended/another-touch': 'idle | leave-swipe-unclaimed/unattributed | none',
+		'touch-cancelled/another-touch': 'idle | cancel-swipe | none',
 	},
 	'pending-slop/scroller-in-control': {
 		'touch-started/outside-popup': 'idle | cancel-swipe | none',
@@ -173,6 +181,8 @@ const table: Record<Row, Record<Column, string>> = {
 		'touch-moved/not-overflowing': 'on-drawer-axis/scroller-in-control |  | block+prevent',
 		'touch-ended': 'idle | leave-swipe-unclaimed/unattributed | none',
 		'touch-cancelled': 'idle | cancel-swipe | none',
+		'touch-ended/another-touch': 'idle | leave-swipe-unclaimed/unattributed | none',
+		'touch-cancelled/another-touch': 'idle | cancel-swipe | none',
 	},
 	'on-drawer-axis/no-scroller': {
 		'touch-started/outside-popup': 'idle | cancel-swipe | none',
@@ -192,6 +202,8 @@ const table: Record<Row, Record<Column, string>> = {
 		'touch-moved/not-overflowing': 'on-drawer-axis/no-scroller | drive-swipe | drive+prevent',
 		'touch-ended': 'idle | release-swipe | none',
 		'touch-cancelled': 'idle | cancel-swipe | none',
+		'touch-ended/another-touch': 'idle | release-swipe | none',
+		'touch-cancelled/another-touch': 'idle | cancel-swipe | none',
 	},
 	'on-drawer-axis/scroller-in-control': {
 		'touch-started/outside-popup': 'idle | cancel-swipe | none',
@@ -211,6 +223,8 @@ const table: Record<Row, Record<Column, string>> = {
 		'touch-moved/not-overflowing': 'on-drawer-axis/scroller-in-control |  | block+prevent',
 		'touch-ended': 'idle | leave-swipe-unclaimed/scroller-in-control | none',
 		'touch-cancelled': 'idle | cancel-swipe | none',
+		'touch-ended/another-touch': 'idle | leave-swipe-unclaimed/scroller-in-control | none',
+		'touch-cancelled/another-touch': 'idle | cancel-swipe | none',
 	},
 	'on-drawer-axis/scroller-yielded': {
 		'touch-started/outside-popup': 'idle | cancel-swipe | none',
@@ -230,6 +244,8 @@ const table: Record<Row, Record<Column, string>> = {
 		'touch-moved/not-overflowing': 'on-drawer-axis/scroller-yielded |  | block+prevent',
 		'touch-ended': 'idle | release-swipe | none',
 		'touch-cancelled': 'idle | cancel-swipe | none',
+		'touch-ended/another-touch': 'idle | release-swipe | none',
+		'touch-cancelled/another-touch': 'idle | cancel-swipe | none',
 	},
 	'yielded-to-scroll': {
 		'touch-started/outside-popup': 'idle | cancel-swipe | none',
@@ -249,6 +265,8 @@ const table: Record<Row, Record<Column, string>> = {
 		'touch-moved/not-overflowing': 'yielded-to-scroll |  | leave',
 		'touch-ended': 'idle | leave-swipe-unclaimed/yielded-to-scroll | none',
 		'touch-cancelled': 'idle | cancel-swipe | none',
+		'touch-ended/another-touch': 'idle | leave-swipe-unclaimed/yielded-to-scroll | none',
+		'touch-cancelled/another-touch': 'idle | cancel-swipe | none',
 	},
 };
 

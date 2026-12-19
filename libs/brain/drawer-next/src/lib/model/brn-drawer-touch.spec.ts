@@ -82,4 +82,46 @@ describe('BrnDrawer touch arbitration', () => {
 			{ type: 'press-swipe', source: second, pointer: sample(150) },
 		]);
 	});
+
+	it('ends the tracked touch at its last position when another touch ends, as Base UI ends on any touchend', () => {
+		const other: BrnDrawerSwipeSource = { kind: 'touch', touchId: 2 };
+		const touch = { type: 'touch-started', source: finger, sample: sample(100), target } as const;
+		const started = nextBrnDrawerTouchState(brnInitialDrawerTouchState(), touch, down);
+		const moved = nextBrnDrawerTouchState(
+			started.state,
+			{
+				type: 'touch-moved',
+				source: finger,
+				sample: sample(130),
+				fingers: 1,
+				cancelable: true,
+				selectsText: false,
+				scroller: { kind: 'none' },
+			},
+			down,
+		);
+		const ended = nextBrnDrawerTouchState(
+			moved.state,
+			{ type: 'touch-ended', source: other, sample: { clientX: brnPx(300), clientY: brnPx(400), time: brnMs(150) } },
+			down,
+		);
+		expect([ended.state.kind, ended.commands]).toEqual([
+			'idle',
+			[
+				{
+					type: 'release-swipe',
+					source: finger,
+					pointer: { clientX: brnPx(100), clientY: brnPx(130), time: brnMs(150) },
+				},
+			],
+		]);
+	});
+
+	it('cancels the tracked touch when another touch is cancelled', () => {
+		const other: BrnDrawerSwipeSource = { kind: 'touch', touchId: 2 };
+		const touch = { type: 'touch-started', source: finger, sample: sample(100), target } as const;
+		const tracking = nextBrnDrawerTouchState(brnInitialDrawerTouchState(), touch, down).state;
+		const cancelled = nextBrnDrawerTouchState(tracking, { type: 'touch-cancelled', source: other }, down);
+		expect(cancelled.commands).toEqual([{ type: 'cancel-swipe', source: finger }]);
+	});
 });
