@@ -154,6 +154,7 @@ export {
 	nextBrnSwipeGuard,
 	type BrnPopoverSwipeGuardEvent,
 	type BrnPopoverSwipeGuardOutsideEvent,
+	type BrnPopoverSwipeGuardSource,
 	type BrnPopoverSwipeGuardState,
 } from './lib/model/brn-popover-swipe-guard';
 export type { BrnOverlayOrigin } from './lib/overlay-tree/brn-overlay-registration';

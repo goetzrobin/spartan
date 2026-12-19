@@ -117,6 +117,27 @@ describe('BrnDrawerSwipeArea dismissal guard, from Base UI DrawerSwipeArea.test.
 		expect(area).toHaveAttribute('data-closed', '');
 	});
 
+	it('re-enables outside press dismissal after a context menu interrupts swipe-open [drw-97]', async () => {
+		await withPopup();
+		const area = need('swipe-area');
+		pointer(area, 'pointerdown', { x: 10, y: 120 }, 1, { buttons: 1 });
+		await step(fixture);
+		pointer(area, 'pointermove', { x: 10, y: 119 }, 17, { buttons: 1 });
+		await step(fixture);
+		pointer(area, 'pointermove', { x: 10, y: 80 }, 33, { buttons: 1 });
+		await settle(fixture);
+		expect(need('popup')).toHaveAttribute('data-open', '');
+
+		pointer(area, 'pointermove', { x: 10, y: 60 }, 49, { buttons: 2 });
+		await step(fixture);
+		area.dispatchEvent(
+			new MouseEvent('contextmenu', { bubbles: true, cancelable: true, button: 2, clientX: 10, clientY: 60 }),
+		);
+		await nextMacrotask(fixture);
+		pressOutside();
+		await until(fixture, () => find('popup') === null);
+	});
+
 	it('uses a size-based swipe threshold by default [drw-98]', async () => {
 		await withPopup();
 		const slowSwipe: SwipeOptions = {
@@ -160,5 +181,62 @@ describe('BrnDrawerSwipeArea dismissal guard, from Base UI DrawerSwipeArea.test.
 		expect(area).toHaveAttribute('data-open', '');
 		expect(area).not.toHaveAttribute('data-swiping');
 		expect(host.changes).toEqual([true]);
+	});
+
+	it('keeps one area swiping and guarded when a sibling swipe area is destroyed mid-gesture', async () => {
+		host.withSibling.set(true);
+		await withPopup();
+		const area = need('swipe-area');
+		pointer(area, 'pointerdown', { x: 10, y: 120 }, 1, { buttons: 1 });
+		await step(fixture);
+		pointer(area, 'pointermove', { x: 10, y: 119 }, 17, { buttons: 1 });
+		await step(fixture);
+		pointer(area, 'pointermove', { x: 10, y: 80 }, 33, { buttons: 1 });
+		await settle(fixture);
+		expect(need('popup')).toHaveAttribute('data-open', '');
+		expect(need('sibling-area')).not.toHaveAttribute('data-swiping');
+
+		host.withSibling.set(false);
+		await settle(fixture);
+		expect(area).toHaveAttribute('data-swiping', '');
+		pressOutside();
+		await nextMacrotask(fixture);
+		expect(need('popup')).toHaveAttribute('data-open', '');
+	});
+});
+
+describe('BrnDrawerSwipeArea trusted release click, from Base UI DrawerSwipeArea.test.tsx', () => {
+	const gate = { stopPointerDown: false };
+	const stopPointerDown = (event: Event) => {
+		if (gate.stopPointerDown) event.stopImmediatePropagation();
+	};
+	let fixture: ComponentFixture<SwipeAreaHost>;
+
+	beforeEach(async () => {
+		window.addEventListener('pointerdown', stopPointerDown, true);
+		fixture = TestBed.createComponent(SwipeAreaHost);
+		fixture.componentInstance.withPopup.set(true);
+		await settle(fixture);
+	});
+
+	afterEach(() => {
+		gate.stopPointerDown = false;
+		window.removeEventListener('pointerdown', stopPointerDown, true);
+		fixture.destroy();
+	});
+
+	it('suppresses a trusted release click that arrives without a preceding pointerdown [drw-93]', async () => {
+		await swipeUp(fixture, 120, 40);
+		await settle(fixture);
+		expect(need('popup')).toHaveAttribute('data-open', '');
+
+		gate.stopPointerDown = true;
+		await userEvent.click(need('outside'), { force: true });
+		gate.stopPointerDown = false;
+		await nextMacrotask(fixture);
+		expect(need('popup')).toHaveAttribute('data-open', '');
+
+		await userEvent.click(need('outside'), { force: true });
+		await until(fixture, () => find('popup') === null);
 	});
 });

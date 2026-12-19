@@ -7,8 +7,8 @@ import type { BrnDrawerNestedReport } from './model/brn-drawer-nesting';
 import type { BrnDrawerProgramEvent } from './model/brn-drawer-program';
 import type { BrnDrawerVisual } from './model/brn-drawer-provider';
 import type { BrnDrawerSnapPoint } from './model/brn-drawer-snap-points';
-import type { BrnDrawerSwipeAreaEvent } from './model/brn-drawer-swipe-area';
-import type { BrnDrawerSwipeAreaVisual } from './model/brn-drawer-swipe-area-derived';
+import type { BrnDrawerSwipeAreaEvent, BrnDrawerSwipeAreaState } from './model/brn-drawer-swipe-area';
+import type { BrnDrawerSwipeDriver } from './model/brn-drawer-swipe-driver';
 
 export type BrnDrawerSnapPointChangeReason = BrnPopoverChangeDetails['reason'];
 
@@ -45,8 +45,8 @@ export interface BrnDrawerRootRef {
 	readonly popupHeight: Signal<number>;
 	readonly frontmostHeight: Signal<number>;
 	readonly visual: Signal<BrnDrawerVisual>;
-	readonly areaSwiping: Signal<boolean>;
-	readonly areaVisual: Signal<BrnDrawerSwipeAreaVisual | null>;
+	readonly swipeAreaState: Signal<BrnDrawerSwipeAreaState>;
+	readonly swipeDriver: Signal<BrnDrawerSwipeDriver>;
 	send(event: BrnDrawerProgramEvent): void;
 	sendSwipeArea(event: BrnDrawerSwipeAreaEvent): void;
 	attachNestedDrawer(child: BrnDrawerRootRef): BrnDrawerNestedReport;
