@@ -192,6 +192,7 @@ function resting(state: BrnDrawerLive, event: BrnDrawerEvent, context: BrnDrawer
 		case 'swipe-released':
 		case 'swipe-cancelled':
 		case 'swipe-close-answered':
+		case 'open-input-frame-ended':
 		case 'opened':
 		case 'hidden': {
 			return unchanged(state);
@@ -238,6 +239,7 @@ function tracking(state: Tracking, event: BrnDrawerEvent, context: BrnDrawerCont
 		}
 		case 'swipe-pressed':
 		case 'swipe-close-answered':
+		case 'open-input-frame-ended':
 		case 'opened':
 		case 'hidden': {
 			return unchanged(state);

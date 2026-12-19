@@ -109,6 +109,7 @@ type Column =
 	| 'swipe-close-answered/closing'
 	| 'swipe-close-answered/refused'
 	| 'swipe-close-answered/waiting'
+	| 'open-input-frame-ended'
 	| 'closed'
 	| 'opened'
 	| 'hidden'
@@ -136,6 +137,7 @@ const columns: Record<Column, BrnDrawerEvent> = {
 	'swipe-close-answered/closing': { type: 'swipe-close-answered', answer: 'closing' },
 	'swipe-close-answered/refused': { type: 'swipe-close-answered', answer: 'refused' },
 	'swipe-close-answered/waiting': { type: 'swipe-close-answered', answer: 'waiting' },
+	'open-input-frame-ended': { type: 'open-input-frame-ended' },
 	closed: { type: 'closed', reason: 'escape-key' },
 	opened: { type: 'opened' },
 	hidden: { type: 'hidden' },
@@ -161,6 +163,7 @@ const table: Record<Row, Record<Column, string>> = {
 		'swipe-close-answered/closing': 'resting | ',
 		'swipe-close-answered/refused': 'resting | ',
 		'swipe-close-answered/waiting': 'resting | ',
+		'open-input-frame-ended': 'resting | ',
 		closed: 'resting | emit-snap-point-change',
 		opened: 'resting | ',
 		hidden: 'resting | ',
@@ -184,6 +187,7 @@ const table: Record<Row, Record<Column, string>> = {
 		'swipe-close-answered/closing': 'pressed | ',
 		'swipe-close-answered/refused': 'pressed | ',
 		'swipe-close-answered/waiting': 'pressed | ',
+		'open-input-frame-ended': 'pressed | ',
 		closed: 'resting | release-pointer emit-snap-point-change',
 		opened: 'pressed | ',
 		hidden: 'pressed | ',
@@ -207,6 +211,7 @@ const table: Record<Row, Record<Column, string>> = {
 		'swipe-close-answered/closing': 'swiping | ',
 		'swipe-close-answered/refused': 'swiping | ',
 		'swipe-close-answered/waiting': 'swiping | ',
+		'open-input-frame-ended': 'swiping | ',
 		closed: 'resting | release-pointer emit-snap-point-change',
 		opened: 'swiping | ',
 		hidden: 'swiping | ',
@@ -229,7 +234,8 @@ const table: Record<Row, Record<Column, string>> = {
 		'swipe-cancelled/other-pointer': 'dismissing | ',
 		'swipe-close-answered/closing': 'dismissed | emit-snap-point-change',
 		'swipe-close-answered/refused': 'resting | emit-snap-point-change',
-		'swipe-close-answered/waiting': 'awaiting-close | ',
+		'swipe-close-answered/waiting': 'awaiting-close | wait-open-input-frame',
+		'open-input-frame-ended': 'dismissing | ',
 		closed: 'dismissed | emit-snap-point-change',
 		opened: 'dismissing | ',
 		hidden: 'dismissing | ',
@@ -253,6 +259,7 @@ const table: Record<Row, Record<Column, string>> = {
 		'swipe-close-answered/closing': 'awaiting-close | ',
 		'swipe-close-answered/refused': 'awaiting-close | ',
 		'swipe-close-answered/waiting': 'awaiting-close | ',
+		'open-input-frame-ended': 'resting | emit-snap-point-change',
 		closed: 'dismissed | emit-snap-point-change',
 		opened: 'resting | emit-snap-point-change',
 		hidden: 'resting | emit-snap-point-change',
@@ -276,6 +283,7 @@ const table: Record<Row, Record<Column, string>> = {
 		'swipe-close-answered/closing': 'dismissed | ',
 		'swipe-close-answered/refused': 'dismissed | ',
 		'swipe-close-answered/waiting': 'dismissed | ',
+		'open-input-frame-ended': 'dismissed | ',
 		closed: 'dismissed | ',
 		opened: 'resting | ',
 		hidden: 'resting | ',
@@ -299,6 +307,7 @@ const table: Record<Row, Record<Column, string>> = {
 		'swipe-close-answered/closing': 'destroyed | ',
 		'swipe-close-answered/refused': 'destroyed | ',
 		'swipe-close-answered/waiting': 'destroyed | ',
+		'open-input-frame-ended': 'destroyed | ',
 		closed: 'destroyed | ',
 		opened: 'destroyed | ',
 		hidden: 'destroyed | ',
@@ -332,6 +341,7 @@ describe('BrnDrawer transition table', () => {
 				'measured',
 				'nested-drawer-absent',
 				'nested-drawer-present',
+				'open-input-frame-ended',
 				'opened',
 				'snap-point-input',
 				'snap-point-requested',

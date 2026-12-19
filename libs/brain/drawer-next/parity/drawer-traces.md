@@ -67,7 +67,7 @@ Swipes and snap points are Base UI drawer features that no spartan primitive has
 20. `drw-34` **keeps the current snap point after a sub-threshold drag** (browser; missing feature)
 21. `drw-35` **dismisses a non-sequential snap point when closed is nearest** (browser; missing feature)
 22. `drw-36` **finishes a controlled accepted dismissal while kept mounted** (browser; missing feature)
-23. `drw-37` **restores a snap point when a controlled parent rejects dismissal** (browser; missing feature)
+23. `drw-37` **restores a snap point when a controlled parent rejects dismissal** (browser)
 24. `drw-38` **closes an uncontrolled drawer after a slow long drag** (browser; missing feature)
 
 ### CloseWatcher

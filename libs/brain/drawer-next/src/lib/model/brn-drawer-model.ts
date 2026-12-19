@@ -131,6 +131,7 @@ export type BrnDrawerEvent =
 	  }
 	| { readonly type: 'swipe-cancelled'; readonly source: BrnDrawerSwipeSource }
 	| { readonly type: 'swipe-close-answered'; readonly answer: BrnDrawerSwipeCloseAnswer }
+	| { readonly type: 'open-input-frame-ended' }
 	| { readonly type: 'closed'; readonly reason: BrnDrawerChangeReason }
 	| { readonly type: 'opened' }
 	| { readonly type: 'hidden' }
@@ -144,6 +145,7 @@ export type BrnDrawerCommand =
 	| { readonly type: 'capture-pointer'; readonly pointerId: number }
 	| { readonly type: 'release-pointer'; readonly pointerId: number }
 	| { readonly type: 'request-swipe-close' }
+	| { readonly type: 'wait-open-input-frame' }
 	| { readonly type: 'emit-snap-point-change'; readonly change: BrnDrawerSnapChange };
 
 export interface BrnDrawerStep {

@@ -64,6 +64,7 @@ type Column =
 	| 'swipe-released'
 	| 'swipe-cancelled'
 	| 'swipe-close-answered'
+	| 'open-input-frame-ended'
 	| 'closed'
 	| 'opened'
 	| 'hidden'
@@ -85,6 +86,7 @@ const columns: Record<Column, BrnDrawerProgramEvent> = {
 	'swipe-released': { type: 'swipe-released', source: mouse, pointer: pointer(20, 2000) },
 	'swipe-cancelled': { type: 'swipe-cancelled', source: mouse },
 	'swipe-close-answered': { type: 'swipe-close-answered', answer: 'closing' },
+	'open-input-frame-ended': { type: 'open-input-frame-ended' },
 	closed: { type: 'closed', reason: 'escape-key' },
 	opened: { type: 'opened' },
 	hidden: { type: 'hidden' },
@@ -108,6 +110,7 @@ const table: Record<Row, Record<Column, string>> = {
 		'swipe-released': 'settled resting | ',
 		'swipe-cancelled': 'settled resting | ',
 		'swipe-close-answered': 'settled resting | ',
+		'open-input-frame-ended': 'settled resting | ',
 		closed: 'asking resting | ask-snap-point-change',
 		opened: 'settled resting | ',
 		hidden: 'settled resting | ',
@@ -129,6 +132,7 @@ const table: Record<Row, Record<Column, string>> = {
 		'swipe-released': 'asking resting | ',
 		'swipe-cancelled': 'asking resting | ',
 		'swipe-close-answered': 'asking resting | ',
+		'open-input-frame-ended': 'asking resting | ',
 		closed: 'asking resting | ',
 		opened: 'asking resting | ',
 		hidden: 'asking resting | ',
@@ -150,6 +154,7 @@ const table: Record<Row, Record<Column, string>> = {
 		'swipe-released': 'asking resting | ',
 		'swipe-cancelled': 'asking resting | ',
 		'swipe-close-answered': 'asking resting | ',
+		'open-input-frame-ended': 'asking resting | ',
 		closed: 'asking resting | ',
 		opened: 'asking resting | ',
 		hidden: 'asking resting | ',
@@ -227,6 +232,7 @@ describe('BrnDrawer program transition table', () => {
 				'measured',
 				'nested-drawer-absent',
 				'nested-drawer-present',
+				'open-input-frame-ended',
 				'opened',
 				'snap-change-answered',
 				'snap-change-cancelled',
