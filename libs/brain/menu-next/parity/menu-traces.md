@@ -2411,10 +2411,10 @@ Called from MenuFilterRoot.test.tsx.
    submenu: "closes every level on a press outside the deepest submenu".
 7. `ngmenu-173` **closes only the submenu on a click in the root menu** (browser; covered)
    brn-menu-modal.spec.ts: "closes only the submenu on a click in the root menu". The menu blocks the page with a backdrop that leaves the trigger uncovered, as Base UI does, not with `inert`: the test checks what the pointer reaches.
-8. `ngmenu-174` **is never modal when it opens on hover** (browser; gap)
-   Missing: no menu test for this yet.
-9. `ngmenu-175` **is modal when a menu that also opens on hover is opened by a click** (browser; gap)
-   Missing: no menu test for this yet.
+8. `ngmenu-174` **is never modal when it opens on hover** (browser; covered)
+   brn-menu-modal-hover.spec.ts: "is never modal when it opens on hover".
+9. `ngmenu-175` **is modal when a menu that also opens on hover is opened by a click** (browser; covered)
+   brn-menu-modal-hover.spec.ts: "is modal when a menu that also opens on hover is opened by a click".
 10. `ngmenu-176` **is never modal in a trigger group** (browser; gap)
     Missing: no menu test for this yet.
 
@@ -2422,8 +2422,8 @@ Called from MenuFilterRoot.test.tsx.
 
 11. `ngmenu-177` **makes the page inert again when it reopens** (browser; covered)
     brn-menu-modal.spec.ts: "makes the page inert again when it reopens". The menu blocks the page with a backdrop that leaves the trigger uncovered, as Base UI does, not with `inert`: the test checks what the pointer reaches.
-12. `ngmenu-178` **is not modal when the pointer brings it back on hover** (browser; gap)
-    Missing: no menu test for this yet.
+12. `ngmenu-178` **is not modal when the pointer brings it back on hover** (browser; covered)
+    brn-menu-modal-hover.spec.ts: "is not modal when the pointer brings it back on hover".
 
 13. `ngmenu-179` **can be made modal from the config** (browser; gap)
     Missing: no menu test for this yet.
