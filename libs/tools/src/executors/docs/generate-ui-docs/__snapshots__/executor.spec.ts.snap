@@ -3208,6 +3208,197 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
       },
     },
   },
+  "calendar-next": {
+    "brain": {
+      "BrnCalendarCell": {
+        "exportAs": "brnCalendarCell",
+        "inputs": [
+          {
+            "name": "brnCalendarCell",
+            "required": true,
+            "type": "D",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnCalendarCell]",
+      },
+      "BrnCalendarDay": {
+        "exportAs": "brnCalendarDay",
+        "inputs": [
+          {
+            "name": "brnCalendarDay",
+            "required": true,
+            "type": "D",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "button[brnCalendarDay]",
+      },
+      "BrnCalendarGrid": {
+        "exportAs": "brnCalendarGrid",
+        "inputs": [
+          {
+            "name": "month",
+            "required": false,
+            "type": "D | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnCalendarGrid]",
+      },
+      "BrnCalendarLabel": {
+        "exportAs": "brnCalendarLabel",
+        "inputs": [
+          {
+            "name": "month",
+            "required": false,
+            "type": "D | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnCalendarLabel]",
+      },
+      "BrnCalendarNextMonth": {
+        "exportAs": "brnCalendarNextMonth",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "button[brnCalendarNextMonth]",
+      },
+      "BrnCalendarPreviousMonth": {
+        "exportAs": "brnCalendarPreviousMonth",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "button[brnCalendarPreviousMonth]",
+      },
+      "BrnCalendarRoot": {
+        "exportAs": "brnCalendarRoot",
+        "inputs": [
+          {
+            "name": "mode",
+            "required": false,
+            "type": "BrnCalendarMode | undefined",
+          },
+          {
+            "name": "min",
+            "required": false,
+            "type": "D | undefined",
+          },
+          {
+            "name": "max",
+            "required": false,
+            "type": "D | undefined",
+          },
+          {
+            "name": "dateDisabled",
+            "required": false,
+            "type": "BrnCalendarDateDisabled<D> | undefined",
+          },
+          {
+            "name": "today",
+            "required": false,
+            "type": "D | undefined",
+          },
+          {
+            "name": "defaultFocusedDate",
+            "required": false,
+            "type": "D | undefined",
+          },
+          {
+            "name": "weekStartsOn",
+            "required": false,
+            "type": "number | undefined",
+          },
+          {
+            "name": "numberOfMonths",
+            "required": false,
+            "type": "number | undefined",
+          },
+          {
+            "name": "minSelected",
+            "required": false,
+            "type": "number | undefined",
+          },
+          {
+            "name": "maxSelected",
+            "required": false,
+            "type": "number | undefined",
+          },
+          {
+            "name": "dir",
+            "required": false,
+            "type": "BrnTextDirection | undefined",
+          },
+          {
+            "name": "value",
+            "required": false,
+            "type": "Value | undefined",
+          },
+          {
+            "name": "defaultValue",
+            "required": false,
+            "type": "Value",
+          },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "readOnly",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "required",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [
+          {
+            "name": "focusedDateChange",
+            "type": "D",
+          },
+          {
+            "name": "monthChange",
+            "type": "D",
+          },
+          {
+            "name": "valueChange",
+            "type": "Value",
+          },
+          {
+            "name": "valueChangeDetails",
+            "type": "BrnFormControlChangeDetails<Value>",
+          },
+          {
+            "name": "touched",
+            "type": "void",
+          },
+        ],
+        "selector": "[brnCalendarRoot]",
+      },
+      "BrnCalendarWeekday": {
+        "exportAs": "brnCalendarWeekday",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "th[brnCalendarWeekday]",
+      },
+    },
+  },
   "card": {
     "helm": {
       "HlmCard": {

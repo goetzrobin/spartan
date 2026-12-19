@@ -113,7 +113,7 @@
 	{
 		"step": 8,
 		"primitive": "Date picker + Calendar",
-		"state": "not started",
+		"state": "calendar model and brain parts started (calendar-next), no helm and no date picker yet",
 		"inventory": "date-picker",
 		"thirdParty": "react-day-picker",
 		"notApplicable": ["Base UI"],

@@ -46,6 +46,7 @@
 			"@spartan-ng/brain/button": ["libs/brain/button/src/index.ts"],
 			"@spartan-ng/brain/button-next": ["libs/brain/button-next/src/index.ts"],
 			"@spartan-ng/brain/calendar": ["libs/brain/calendar/src/index.ts"],
+			"@spartan-ng/brain/calendar-next": ["libs/brain/calendar-next/src/index.ts"],
 			"@spartan-ng/brain/checkbox": ["libs/brain/checkbox/src/index.ts"],
 			"@spartan-ng/brain/checkbox-next": ["libs/brain/checkbox-next/src/index.ts"],
 			"@spartan-ng/brain/collapsible": ["libs/brain/collapsible/src/index.ts"],
