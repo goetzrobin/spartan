@@ -600,21 +600,21 @@ Ours has no `initialFocus` input. Focus goes to an element with the `autofocus` 
 
 ### Tab order
 
-1. `dlg-232` **wraps focus within the popup on Tab and Shift+Tab** (browser; gap)
+1. `dlg-232` **wraps focus within the popup on Tab and Shift+Tab** (browser; covered)
    New for the dialog in v1.10.0.
-2. `dlg-233` **hides the content outside the popup from assistive technology while open** (browser; gap)
+2. `dlg-233` **hides the content outside the popup from assistive technology while open** (browser; covered)
    New for the dialog in v1.10.0.
-3. `dlg-234` **keeps live regions outside the popup exposed to assistive technology while open** (browser; gap)
+3. `dlg-234` **keeps live regions outside the popup exposed to assistive technology while open** (browser; covered)
    New for the dialog in v1.10.0.
-4. `dlg-235` **keeps the content outside the popup exposed to assistive technology while open** (browser; gap)
+4. `dlg-235` **keeps the content outside the popup exposed to assistive technology while open** (browser; covered)
    New for the dialog in v1.10.0.
-5. `dlg-236` **keeps the popup content exposed to assistive technology while open** (browser; gap)
+5. `dlg-236` **keeps the popup content exposed to assistive technology while open** (browser; covered)
    New for the dialog in v1.10.0.
-6. `dlg-237` **moves focus from the trigger into the popup on Tab** (browser; gap)
+6. `dlg-237` **moves focus from the trigger into the popup on Tab** (browser; covered)
    New for the dialog in v1.10.0.
-7. `dlg-238` **moves focus from the start of the popup back to the trigger on Shift+Tab** (browser; gap)
+7. `dlg-238` **moves focus from the start of the popup back to the trigger on Shift+Tab** (browser; covered)
    New for the dialog in v1.10.0.
-8. `dlg-239` **closes and moves focus from the end of the popup to the element after the trigger on Tab** (browser; gap)
+8. `dlg-239` **closes and moves focus from the end of the popup to the element after the trigger on Tab** (browser; covered)
    New for the dialog in v1.10.0.
 
 ### focus recovery
@@ -630,21 +630,21 @@ Called from DialogRoot.test.tsx since v1.10.0 (#6488 moved these tests out of `u
 
 ### Escape key
 
-1. `dlg-242` **prevents the default action of the Escape key that closes it** (browser; gap)
+1. `dlg-242` **prevents the default action of the Escape key that closes it** (browser; covered)
    New for the dialog in v1.10.0.
-2. `dlg-243` **passes the Escape keydown to onOpenChange** (browser; gap)
+2. `dlg-243` **passes the Escape keydown to onOpenChange** (browser; covered)
    New for the dialog in v1.10.0.
-3. `dlg-244` **keeps the default action of an Escape key whose close is canceled** (browser; gap)
+3. `dlg-244` **keeps the default action of an Escape key whose close is canceled** (browser; covered)
    New for the dialog in v1.10.0.
 
-4. `dlg-245` **closes only the later of two instances opened in $order on Escape, and the earlier on the next** (browser; gap)
+4. `dlg-245` **closes only the later of two instances opened in $order on Escape, and the earlier on the next** (browser; covered)
    New for the dialog in v1.10.0.
 
 ### IME composition
 
 1. `dlg-120` **dismisses after a composition is dropped without compositionend** (tree; shared conformance-1)
    Moved upstream in v1.10.0 (#6488) from popupConformanceTests › IME dismissal to popupDismissConformanceTests › IME composition.
-2. `dlg-246` **dismisses on an Escape after the composition ends** (browser; gap)
+2. `dlg-246` **dismisses on an Escape after the composition ends** (browser; covered)
    New for the dialog in v1.10.0.
 3. `dlg-121` **preserves the popup for an IME Escape identified by $name** (tree; shared conformance-2-3)
    Moved upstream in v1.10.0 (#6488) from popupConformanceTests › IME dismissal to popupDismissConformanceTests › IME composition.
@@ -653,11 +653,11 @@ Called from DialogRoot.test.tsx since v1.10.0 (#6488 moved these tests out of `u
 
 ### outside press
 
-1. `dlg-248` **closes on an outside click** (browser; gap)
+1. `dlg-248` **closes on an outside click** (browser; covered)
    New for the dialog in v1.10.0.
-2. `dlg-249` **stays open on a click inside the popup** (browser; gap)
+2. `dlg-249` **stays open on a click inside the popup** (browser; covered)
    New for the dialog in v1.10.0.
-3. `dlg-250` **closes on an outside press that a listener on its target stops** (browser; gap)
+3. `dlg-250` **closes on an outside press that a listener on its target stops** (browser; covered)
    New for the dialog in v1.10.0.
 4. `dlg-251` **stays open on a click inside after an outside click is stopped before its target** (browser; gap)
    New for the dialog in v1.10.0.
@@ -667,7 +667,7 @@ Called from DialogRoot.test.tsx since v1.10.0 (#6488 moved these tests out of `u
    New for the dialog in v1.10.0. Upstream skips it for the dialog (`skipIf(getCustomOutsideTarget !== undefined)`): a not-applicable candidate for the owner, in the total until then.
 7. `dlg-254` **registers its document touch listeners as passive** (browser; gap)
    New for the dialog in v1.10.0.
-8. `dlg-255` **does not cancel the default action of an outside touchmove** (browser; gap)
+8. `dlg-255` **does not cancel the default action of an outside touchmove** (browser; covered)
    New for the dialog in v1.10.0.
 9. `dlg-256` **stays open on a click on an element added to the page while open** (browser; gap)
    New for the dialog in v1.10.0. Upstream skips it for the dialog (`skipIf(!ignoresElementsAddedWhileOpen)`): a not-applicable candidate for the owner, in the total until then.
@@ -681,37 +681,37 @@ Called from DialogRoot.test.tsx since v1.10.0 (#6488 moved these tests out of `u
 
 ### outside press
 
-1. `dlg-259` **closes on the click of an outside $pointerType press, not on the press** (browser; gap)
+1. `dlg-259` **closes on the click of an outside $pointerType press, not on the press** (browser; covered)
    New for the dialog in v1.10.0.
-2. `dlg-260` **stays open when a press starts inside and is released outside** (browser; gap)
+2. `dlg-260` **stays open when a press starts inside and is released outside** (browser; covered)
    New for the dialog in v1.10.0.
 3. `dlg-261` **stays open when a press starts outside and is released inside** (browser; gap)
    New for the dialog in v1.10.0.
 4. `dlg-262` **ignores only the first outside click after a press is dragged out** (browser; gap)
    New for the dialog in v1.10.0.
-5. `dlg-263` **closes on an outside click after a right-click inside the popup** (browser; gap)
+5. `dlg-263` **closes on an outside click after a right-click inside the popup** (browser; covered)
    New for the dialog in v1.10.0.
-6. `dlg-264` **stays open on the rest of the press that opened it** (browser; gap)
+6. `dlg-264` **stays open on the rest of the press that opened it** (browser; covered)
    New for the dialog in v1.10.0.
-7. `dlg-265` **closes on $name outside click without a press** (browser; gap)
+7. `dlg-265` **closes on $name outside click without a press** (browser; covered)
    New for the dialog in v1.10.0.
-8. `dlg-266` **closes on an outside click whose press had only a pointerdown** (browser; gap)
+8. `dlg-266` **closes on an outside click whose press had only a pointerdown** (browser; covered)
    New for the dialog in v1.10.0.
 
 ### outside press › after a press inside whose default is prevented
 
 1. `dlg-267` **ignores only an outside click right after the press is $name outside** (browser; gap)
    New for the dialog in v1.10.0.
-2. `dlg-268` **closes on the next outside click when no click follows the release** (browser; gap)
+2. `dlg-268` **closes on the next outside click when no click follows the release** (browser; covered)
    New for the dialog in v1.10.0.
 
 ### outside press
 
 1. `dlg-269` **stays open on an outside click after $name while open** (browser; gap)
    New for the dialog in v1.10.0.
-2. `dlg-270` **closes on the click after an outside tap, not on its touch or compatibility mouse events** (browser; gap)
+2. `dlg-270` **closes on the click after an outside tap, not on its touch or compatibility mouse events** (browser; covered)
    New for the dialog in v1.10.0.
-3. `dlg-271` **stays open when an outside touch $name, then dismisses on a fresh tap** (browser; gap)
+3. `dlg-271` **stays open when an outside touch $name, then dismisses on a fresh tap** (browser; covered)
    New for the dialog in v1.10.0.
 
 ## Shared suite: portalConformanceTests
@@ -720,11 +720,11 @@ Called from DialogPortal.test.tsx since v1.10.0 (#6488), with `exhaustive: true`
 
 ### prop: container
 
-1. `dlg-272` **renders the popup inside an element** (browser; gap)
+1. `dlg-272` **renders the popup inside an element** (browser; covered)
    New for the dialog in v1.10.0.
-2. `dlg-273` **renders the popup inside the element of a ref** (browser; gap)
+2. `dlg-273` **renders the popup inside the element of a ref** (browser; covered)
    New for the dialog in v1.10.0.
-3. `dlg-274` **renders the popup inside a container that is set after the first render** (browser; gap)
+3. `dlg-274` **renders the popup inside a container that is set after the first render** (browser; covered)
    New for the dialog in v1.10.0.
 4. `dlg-275` **moves the popup when the container changes** (browser; gap)
    New for the dialog in v1.10.0.
@@ -737,7 +737,7 @@ Called from DialogPortal.test.tsx since v1.10.0 (#6488), with `exhaustive: true`
    New for the dialog in v1.10.0.
 2. `dlg-278` **dispatches a bubbling event from the popup to React ancestors once** (browser; gap)
    New for the dialog in v1.10.0.
-3. `dlg-279` **dispatches a bubbling event from the popup to the portal element once** (browser; gap)
+3. `dlg-279` **dispatches a bubbling event from the popup to the portal element once** (browser; covered)
    New for the dialog in v1.10.0.
 
 ### container resolution

@@ -1,0 +1,248 @@
+import {
+	ChangeDetectionStrategy,
+	Component,
+	type EnvironmentProviders,
+	type Provider,
+	provideZoneChangeDetection,
+	provideZonelessChangeDetection,
+	signal,
+} from '@angular/core';
+import { type ComponentFixture, ComponentFixtureAutoDetect, TestBed } from '@angular/core/testing';
+import type { BrnPopoverChangeDetails } from '@spartan-ng/brain/popover-next';
+import { BrnTooltipImports } from '../index';
+
+const modes: [string, (Provider | EnvironmentProviders)[]][] = [
+	['zone', [provideZoneChangeDetection(), { provide: ComponentFixtureAutoDetect, useValue: true }]],
+	['zoneless', [provideZonelessChangeDetection()]],
+];
+
+@Component({
+	imports: [BrnTooltipImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div brnTooltip [open]="open()" (openChangeDetails)="changed($event)">
+			<button brnTooltipTrigger data-testid="trigger">Trigger</button>
+			<div brnTooltipPopup *brnTooltipPortal data-testid="popup">Popup</div>
+		</div>
+		<div data-testid="outside">Outside</div>
+	`,
+})
+class DismissHost {
+	public readonly open = signal(true);
+	public readonly cancels = signal(false);
+	public readonly changes: BrnPopoverChangeDetails[] = [];
+
+	protected changed(details: BrnPopoverChangeDetails): void {
+		this.changes.push(details);
+		if (this.cancels()) {
+			details.cancel();
+			return;
+		}
+		this.open.set(details.open);
+	}
+}
+
+function find(id: string): HTMLElement | null {
+	return document.querySelector<HTMLElement>(`[data-testid="${id}"]`);
+}
+
+function get(id: string): HTMLElement {
+	const element = find(id);
+	if (element === null) throw new Error(`no element with data-testid="${id}"`);
+	return element;
+}
+
+async function settle(fixture: ComponentFixture<unknown>): Promise<void> {
+	for (let pass = 0; pass < 3; pass++) {
+		fixture.detectChanges();
+		await fixture.whenStable();
+		await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+	}
+}
+
+async function until(fixture: ComponentFixture<unknown>, done: () => boolean): Promise<void> {
+	for (let attempt = 0; attempt < 40 && !done(); attempt++) {
+		await new Promise((resolve) => setTimeout(resolve, 25));
+		await settle(fixture);
+	}
+	expect(done()).toBe(true);
+}
+
+function escapeOn(init: KeyboardEventInit = {}): KeyboardEvent {
+	return new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true, ...init });
+}
+
+function focusedTarget(): Element {
+	return document.activeElement ?? document.body;
+}
+
+function pressEscape(): boolean {
+	return focusedTarget().dispatchEvent(escapeOn());
+}
+
+function fire(target: Element, type: string, init: PointerEventInit = {}): boolean {
+	const options = { bubbles: true, cancelable: true, composed: true, ...init };
+	return target.dispatchEvent(
+		type.startsWith('pointer') ? new PointerEvent(type, options) : new MouseEvent(type, options),
+	);
+}
+
+function clickMouse(target: Element): void {
+	fire(target, 'pointerdown', { pointerType: 'mouse', button: 0 });
+	fire(target, 'mousedown', { button: 0 });
+	fire(target, 'pointerup', { pointerType: 'mouse' });
+	fire(target, 'mouseup');
+	fire(target, 'click', { detail: 1 });
+}
+
+function touchAt(target: Element, clientX: number): Touch {
+	return new Touch({ identifier: 1, target, clientX, clientY: 0 });
+}
+
+function touch(target: Element, type: string, point: Touch, ended = false): boolean {
+	return target.dispatchEvent(
+		new TouchEvent(type, { bubbles: true, cancelable: true, touches: ended ? [] : [point], changedTouches: [point] }),
+	);
+}
+
+function reasons(changes: readonly BrnPopoverChangeDetails[]): { open: boolean; reason: string }[] {
+	return changes.map(({ open, reason }) => ({ open, reason }));
+}
+
+describe.each(modes)('BrnTooltip popup dismiss conformance (%s)', (_mode, providers) => {
+	describe('one instance', () => {
+		let fixture: ComponentFixture<DismissHost>;
+		let host: DismissHost;
+
+		beforeEach(async () => {
+			TestBed.configureTestingModule({ providers });
+			fixture = TestBed.createComponent(DismissHost);
+			host = fixture.componentInstance;
+			await until(fixture, () => find('popup') !== null);
+			await settle(fixture);
+		});
+
+		afterEach(() => {
+			fixture.destroy();
+		});
+
+		it('prevents the default action of the Escape key that closes it [tt-212]', async () => {
+			const notCanceled = pressEscape();
+
+			expect(notCanceled).toBe(false);
+			expect(reasons(host.changes)).toEqual([{ open: false, reason: 'escape-key' }]);
+			await until(fixture, () => find('popup') === null);
+		});
+
+		it('passes the Escape keydown to onOpenChange [tt-213]', () => {
+			const event = escapeOn();
+
+			focusedTarget().dispatchEvent(event);
+
+			expect(reasons(host.changes)).toEqual([{ open: false, reason: 'escape-key' }]);
+			expect(host.changes[0]?.event).toBe(event);
+		});
+
+		it('keeps the default action of an Escape key whose close is canceled [tt-214]', async () => {
+			host.cancels.set(true);
+
+			const notCanceled = pressEscape();
+			await settle(fixture);
+
+			expect(reasons(host.changes)).toEqual([{ open: false, reason: 'escape-key' }]);
+			expect(notCanceled).toBe(true);
+			expect(find('popup')).not.toBeNull();
+		});
+
+		it('dismisses on an Escape after the composition ends [tt-216]', async () => {
+			const target = focusedTarget();
+
+			target.dispatchEvent(new CompositionEvent('compositionstart', { bubbles: true }));
+			target.dispatchEvent(escapeOn({ isComposing: true }));
+			target.dispatchEvent(new CompositionEvent('compositionend', { bubbles: true }));
+			await new Promise((resolve) => setTimeout(resolve, 10));
+			expect(host.changes).toEqual([]);
+
+			pressEscape();
+
+			expect(reasons(host.changes)).toEqual([{ open: false, reason: 'escape-key' }]);
+		});
+
+		it('closes on an outside click [tt-218]', () => {
+			clickMouse(get('outside'));
+
+			expect(reasons(host.changes)).toEqual([{ open: false, reason: 'outside-press' }]);
+		});
+
+		it('stays open on a click inside the popup [tt-219]', async () => {
+			clickMouse(get('popup'));
+			await settle(fixture);
+
+			expect(host.changes).toEqual([]);
+			expect(find('popup')).not.toBeNull();
+		});
+
+		it('closes on an outside press that a listener on its target stops [tt-220]', () => {
+			const outside = get('outside');
+			const stop = (event: Event) => {
+				event.stopPropagation();
+			};
+			for (const type of ['pointerdown', 'mousedown', 'click']) outside.addEventListener(type, stop);
+
+			clickMouse(outside);
+
+			expect(reasons(host.changes)).toEqual([{ open: false, reason: 'outside-press' }]);
+		});
+
+		it('does not cancel the default action of an outside touchmove [tt-225]', () => {
+			const outside = get('outside');
+			touch(outside, 'touchstart', touchAt(outside, 0));
+
+			const notCanceled = touch(outside, 'touchmove', touchAt(outside, 12));
+
+			expect(notCanceled).toBe(true);
+		});
+
+		it('closes as soon as an outside touch moves more than 10px [tt-230]', () => {
+			const outside = get('outside');
+
+			touch(outside, 'touchstart', touchAt(outside, 0));
+			touch(outside, 'touchmove', touchAt(outside, 6));
+			expect(host.changes).toEqual([]);
+			touch(outside, 'touchmove', touchAt(outside, 12));
+
+			expect(reasons(host.changes)).toEqual([{ open: false, reason: 'outside-press' }]);
+		});
+
+		it.each([6, 12])(
+			'ignores a touch that began before the popup reopened and moves %s px [tt-232]',
+			async (distance) => {
+				const outside = get('outside');
+				touch(outside, 'touchstart', touchAt(outside, 0));
+				host.open.set(false);
+				await until(fixture, () => find('popup') === null);
+				host.open.set(true);
+				await until(fixture, () => find('popup') !== null);
+				await settle(fixture);
+
+				const moved = touchAt(outside, distance);
+				touch(outside, 'touchmove', moved);
+				touch(outside, 'touchend', moved, true);
+				expect(host.changes).toEqual([]);
+
+				touch(outside, 'touchstart', touchAt(outside, 0));
+				touch(outside, 'touchmove', touchAt(outside, 12));
+				expect(reasons(host.changes)).toEqual([{ open: false, reason: 'outside-press' }]);
+			},
+		);
+
+		it('stays open when a touch that starts inside the popup moves away [tt-235]', () => {
+			const popup = get('popup');
+
+			touch(popup, 'touchstart', touchAt(popup, 0));
+			touch(popup, 'touchmove', touchAt(popup, 12));
+
+			expect(host.changes).toEqual([]);
+		});
+	});
+});

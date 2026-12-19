@@ -1,15 +1,18 @@
 import { DOCUMENT, isPlatformServer } from '@angular/common';
 import {
+	ApplicationRef,
 	type ComponentRef,
 	Directive,
 	type ElementRef,
 	type EmbeddedViewRef,
+	EnvironmentInjector,
 	InjectionToken,
 	type OnDestroy,
 	type OnInit,
 	PLATFORM_ID,
 	TemplateRef,
 	ViewContainerRef,
+	createComponent,
 	inject,
 	input,
 	isDevMode,
@@ -110,6 +113,8 @@ export class BrnPopoverPortal<TContext extends object = object, TPayload = unkno
 	);
 	private readonly _template = inject<TemplateRef<BrnPopoverPortalContext<TContext, TPayload>>>(TemplateRef);
 	private readonly _viewContainer = inject(ViewContainerRef);
+	private readonly _environment = inject(EnvironmentInjector);
+	private readonly _app = inject(ApplicationRef);
 	private readonly _document = inject(DOCUMENT);
 	private readonly _popover = injectBrnPopoverParent('*brnPopoverPortal');
 	private readonly _ownerRole = inject(BRN_POPOVER_PORTAL_OWNER);
@@ -155,9 +160,13 @@ export class BrnPopoverPortal<TContext extends object = object, TPayload = unkno
 			this._place(view, container);
 			return;
 		}
-		const positioner = this._viewContainer.createComponent(BrnPopoverPositioner);
-		const host = (positioner.location as ElementRef<HTMLElement>).nativeElement;
-		container.appendChild(host);
+		const host = container.appendChild(this._document.createElement('brn-popover-positioner'));
+		const positioner = createComponent(BrnPopoverPositioner, {
+			environmentInjector: this._environment,
+			elementInjector: this._viewContainer.injector,
+			hostElement: host,
+		});
+		this._app.attachView(positioner.hostView);
 		const view = this._embed(Object.assign(payload, this.context(), { close }), positioner);
 		const owner = brnPlacePortalOwner(
 			this._ownerRole,
