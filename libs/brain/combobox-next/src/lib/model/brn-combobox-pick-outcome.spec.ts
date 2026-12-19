@@ -4,10 +4,12 @@ import { brnComboboxPickOutcome } from './brn-combobox-selection';
 import {
 	after,
 	CONTEXT,
+	describeCommand,
 	IN_POPUP,
 	multiple,
 	opened,
 	single,
+	step,
 	type Context,
 	type Key,
 	type State,
@@ -39,5 +41,27 @@ describe('combobox pick outcome', () => {
 
 	it('clears the query of a multiple combobox after a pick when the input is inside the popup', () => {
 		expect(brnComboboxPickOutcome(open(typed(after(opened(multiple()), [IN_POPUP]))), CONTEXT)).toBe('clear-query');
+	});
+});
+
+describe('combobox pick outcome carried in pending', () => {
+	it('stores the outcome decided at the press in the pending proposal', () => {
+		const picked = after(opened(multiple()), [IN_POPUP, { type: 'item-pressed', key: 'b', cause: 'click' }]);
+		expect(picked.kind !== 'destroyed' && picked.pending).toEqual({
+			kind: 'proposed',
+			proposal: { reason: 'item-press', outcome: 'keep' },
+			value: multiple('Banana'),
+		});
+	});
+
+	it('commits with the outcome of the press, not with a query typed while the pick was pending', () => {
+		const picked = after(opened(multiple()), [
+			IN_POPUP,
+			{ type: 'item-pressed', key: 'b', cause: 'click' },
+			{ type: 'input-value-changed', value: 'a', reason: 'input-change', typed: true },
+		]);
+		const committed = step(picked, { type: 'value-settled', taken: true });
+		expect(committed.commands.map(describeCommand)).not.toContain('input "" input-clear');
+		expect(committed.state.kind !== 'destroyed' && committed.state.inputValue).toBe('a');
 	});
 });

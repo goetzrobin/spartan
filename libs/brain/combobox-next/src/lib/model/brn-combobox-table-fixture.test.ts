@@ -6,6 +6,7 @@ import type {
 	BrnComboboxContext,
 	BrnComboboxEntry,
 	BrnComboboxEvent,
+	BrnComboboxProposal,
 	BrnComboboxState,
 	BrnComboboxStep,
 } from './brn-combobox-model';
@@ -143,6 +144,10 @@ function valueOf(value: BrnSelectedValue<Value>): string {
 	return value.kind === 'single' ? String(value.value) : `[${value.values.join(' ')}]`;
 }
 
+function proposalOf(proposal: BrnComboboxProposal): string {
+	return proposal.reason === 'item-press' ? `item-press(${proposal.outcome})` : proposal.reason;
+}
+
 export function describeState(state: State): string {
 	if (state.kind === 'destroyed') return 'destroyed';
 	const highlight = brnComboboxHighlightOf(state);
@@ -152,8 +157,8 @@ export function describeState(state: State): string {
 		)
 		.join(' ');
 	const parts = [state.kind, `"${state.inputValue}"`, `value=${valueOf(state.value)}`, `[${visible}]`];
-	if (state.pending.kind === 'proposed') parts.push(`pending=${state.pending.reason}`);
-	if (state.pending.kind === 'answered') parts.push(`pending=${state.pending.reason}/answered`);
+	if (state.pending.kind === 'proposed') parts.push(`pending=${proposalOf(state.pending.proposal)}`);
+	if (state.pending.kind === 'answered') parts.push(`pending=${proposalOf(state.pending.proposal)}/answered`);
 	if (state.query === 'typed') parts.push('query-changed');
 	if (state.inputPlacement === 'in-popup') parts.push('in-popup');
 	switch (state.kind) {

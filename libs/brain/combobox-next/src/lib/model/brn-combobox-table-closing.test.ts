@@ -77,20 +77,22 @@ export const CLOSING_ROWS: Record<'closing' | 'closing/proposing' | 'destroyed',
 		destroyed: 'destroyed | - | -',
 	},
 	'closing/proposing': {
-		'item-added': 'closing "Banana" value=Banana [a b*@1/none c d e] pending=item-press close-query="" | - | -',
+		'item-added': 'closing "Banana" value=Banana [a b*@1/none c d e] pending=item-press(close) close-query="" | - | -',
 		'item-added/first':
-			'closing "Banana" value=Banana [e a b*@2/none c d] pending=item-press close-query="" | - | report b@2 none, scroll b',
-		'item-changed': 'closing "Banana" value=Banana [a b*@1/none c d] pending=item-press close-query="" | - | -',
+			'closing "Banana" value=Banana [e a b*@2/none c d] pending=item-press(close) close-query="" | - | report b@2 none, scroll b',
+		'item-changed': 'closing "Banana" value=Banana [a b*@1/none c d] pending=item-press(close) close-query="" | - | -',
 		'item-changed/unknown': 'same | - | -',
-		'item-removed': 'closing "Banana" value=Banana [a c d] pending=item-press close-query="" | - | report none@-1 none',
+		'item-removed':
+			'closing "Banana" value=Banana [a c d] pending=item-press(close) close-query="" | - | report none@-1 none',
 		'item-removed/unknown': 'same | - | -',
-		'matching-changed': 'closing "Banana" value=Banana [a b*@1/none c d] pending=item-press close-query="" | - | -',
+		'matching-changed':
+			'closing "Banana" value=Banana [a b*@1/none c d] pending=item-press(close) close-query="" | - | -',
 		'value-changed': 'closing "Cherry" value=Cherry [a b*@1/none c d] close-query="" | - | input "Cherry" item-press',
 		'value-changed/given':
 			'closing "Banana" value=Cherry [a b*@1/none c d] close-query="" | - | input "Cherry" item-press',
 		'value-changed/other-mode': 'same | - | -',
 		'value-changed/answer-to-clear':
-			'closing "Banana" value=null [a b*@1/none c d] pending=item-press/answered close-query="" | - | -',
+			'closing "Banana" value=null [a b*@1/none c d] pending=item-press(close)/answered close-query="" | - | -',
 		'value-changed/answer-to-pick': 'same | - | -',
 		'value-changed/multiple': 'same | - | -',
 		'mode-changed': 'closing "" value=[Banana] [a b*@1/none c d] close-query="" | - | input "" none',
@@ -98,18 +100,18 @@ export const CLOSING_ROWS: Record<'closing' | 'closing/proposing' | 'destroyed',
 		'value-settled': 'closing "Cherry" value=Cherry [a b*@1/none c d] close-query="" | - | input "Cherry" item-press',
 		'value-settled/refused': 'closing "Banana" value=Banana [a b*@1/none c d] close-query="" | - | -',
 		'input-value-changed':
-			'closing "ch" value=Banana [a b*@1/none c d] pending=item-press query-changed close-query="" | - | -',
+			'closing "ch" value=Banana [a b*@1/none c d] pending=item-press(close) query-changed close-query="" | - | -',
 		'input-value-changed/auto':
-			'closing "ch" value=Banana [a b*@1/none c d] pending=item-press query-changed close-query="" | - | -',
+			'closing "ch" value=Banana [a b*@1/none c d] pending=item-press(close) query-changed close-query="" | - | -',
 		'input-value-changed/cleared':
-			'closing "" value=Banana [a b*@1/none c d] pending=item-press close-query="" | - | -',
+			'closing "" value=Banana [a b*@1/none c d] pending=item-press(close) close-query="" | - | -',
 		'input-value-input-changed':
-			'closing "Ch" value=Banana [a b*@1/none c d] pending=item-press close-query="" | - | -',
+			'closing "Ch" value=Banana [a b*@1/none c d] pending=item-press(close) close-query="" | - | -',
 		'input-value-input-changed/same': 'same | - | -',
 		'input-edited':
-			'closing "ch" value=Banana [a b*@1/none c d] pending=item-press query-changed close-query="" | - | input "ch" input-change, open input-change',
+			'closing "ch" value=Banana [a b*@1/none c d] pending=item-press(close) query-changed close-query="" | - | input "ch" input-change, open input-change',
 		'input-edited/autofill':
-			'closing "ch" value=Banana [a b*@1/none c d] pending=item-press close-query="" | - | input "ch" input-change',
+			'closing "ch" value=Banana [a b*@1/none c d] pending=item-press(close) close-query="" | - | input "ch" input-change',
 		'input-edited/empty':
 			'closing "" value=Banana [a b*@1/none c d] pending=input-clear close-query="" | - | input "" input-change, propose null input-clear',
 		'input-edited/empty-no-click-open':
@@ -117,7 +119,7 @@ export const CLOSING_ROWS: Record<'closing' | 'closing/proposing' | 'destroyed',
 		'input-edited/composing': 'same | - | open input-change',
 		'input-edited/read-only': 'same | - | -',
 		'composition-ended':
-			'closing "ch" value=Banana [a b*@1/none c d] pending=item-press query-changed close-query="" | - | input "ch" input-change, open input-change',
+			'closing "ch" value=Banana [a b*@1/none c d] pending=item-press(close) query-changed close-query="" | - | input "ch" input-change, open input-change',
 		'key-pressed': 'same | - | -',
 		'key-pressed/up': 'same | - | -',
 		'key-pressed/enter': 'same | - | -',
@@ -131,9 +133,9 @@ export const CLOSING_ROWS: Record<'closing' | 'closing/proposing' | 'destroyed',
 		'key-pressed/composing': 'same | - | -',
 		'key-pressed/read-only-enter': 'same | - | -',
 		'input-registered':
-			'closing "" value=Banana [a b*@1/none c d] pending=item-press in-popup close-query="" | - | input "" none',
+			'closing "" value=Banana [a b*@1/none c d] pending=item-press(close) in-popup close-query="" | - | input "" none',
 		'input-registered/given':
-			'closing "Banana" value=Banana [a b*@1/none c d] pending=item-press in-popup close-query="" | - | -',
+			'closing "Banana" value=Banana [a b*@1/none c d] pending=item-press(close) in-popup close-query="" | - | -',
 		'input-registered/beside': 'same | - | -',
 		'input-pressed': 'same | - | open input-press',
 		'input-pressed/no-click-open': 'same | - | -',
@@ -154,10 +156,10 @@ export const CLOSING_ROWS: Record<'closing' | 'closing/proposing' | 'destroyed',
 		'chip-remove-pressed': 'same | - | -',
 		'chip-remove-pressed/missing': 'same | - | -',
 		'chip-remove-pressed/read-only': 'same | - | -',
-		'popup-opened': 'open "Banana" value=Banana [a b*@1/none c d] pending=item-press pointer | - | -',
-		'popup-opened/keyboard': 'open "Banana" value=Banana [a b*@1/none c d] pending=item-press keyboard | - | -',
+		'popup-opened': 'open "Banana" value=Banana [a b*@1/none c d] pending=item-press(close) pointer | - | -',
+		'popup-opened/keyboard': 'open "Banana" value=Banana [a b*@1/none c d] pending=item-press(close) keyboard | - | -',
 		'popup-closed': 'same | - | -',
-		'popup-hidden': 'closed "Banana" value=Banana [a b c d] pending=item-press | - | report none@-1 none',
+		'popup-hidden': 'closed "Banana" value=Banana [a b c d] pending=item-press(close) | - | report none@-1 none',
 		destroyed: 'destroyed | - | -',
 	},
 	destroyed: {

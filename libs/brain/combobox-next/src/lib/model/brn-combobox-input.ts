@@ -68,7 +68,7 @@ export function brnComboboxInputEdited<Key, Value, Cause>(
 	const cleared = value === '' && state.inputPlacement !== 'in-popup';
 	const step =
 		cleared && state.value.kind === 'single' && state.value.value !== null
-			? brnComboboxProposed(state, { kind: 'single', value: null }, 'input-clear', cause, commands)
+			? brnComboboxProposed(state, { kind: 'single', value: null }, { reason: 'input-clear' }, cause, commands)
 			: brnComboboxStepped(state, commands);
 	return brnComboboxRequesting(step, request);
 }

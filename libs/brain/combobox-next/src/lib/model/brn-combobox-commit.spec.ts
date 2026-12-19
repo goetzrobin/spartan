@@ -32,7 +32,7 @@ describe('combobox commit of a pending proposal', () => {
 			kind: 'answered',
 			proposed: single('Cherry'),
 			written: single('Apple'),
-			reason: 'item-press',
+			proposal: { reason: 'item-press', outcome: 'close' },
 		});
 	});
 

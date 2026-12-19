@@ -56,16 +56,20 @@ export interface BrnComboboxContext<Key, Value> {
 	readonly itemToStringLabel: (value: Value) => string;
 }
 
+export type BrnComboboxProposal =
+	| { readonly reason: Exclude<BrnComboboxValueReason, 'item-press'> }
+	| { readonly reason: 'item-press'; readonly outcome: BrnComboboxPickOutcome };
+
 export type BrnComboboxPending<Value> =
 	| { readonly kind: 'none' }
 	| {
 			readonly kind: 'proposed';
-			readonly reason: BrnComboboxValueReason;
+			readonly proposal: BrnComboboxProposal;
 			readonly value: BrnSelectedValue<Value>;
 	  }
 	| {
 			readonly kind: 'answered';
-			readonly reason: BrnComboboxValueReason;
+			readonly proposal: BrnComboboxProposal;
 			readonly proposed: BrnSelectedValue<Value>;
 			readonly written: BrnSelectedValue<Value>;
 	  };

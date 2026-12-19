@@ -27,7 +27,13 @@ export function brnComboboxEscapedClosed<Key, Value, Cause>(
 	if (brnComboboxValueIsEmpty(state.value)) {
 		return state.inputValue === '' ? brnComboboxUnchanged(state) : brnComboboxStepped(state, clearInput);
 	}
-	const proposed = brnComboboxProposed(state, brnComboboxEmptyValue(state.value), 'escape-key', cause, clearInput);
+	const proposed = brnComboboxProposed(
+		state,
+		brnComboboxEmptyValue(state.value),
+		{ reason: 'escape-key' },
+		cause,
+		clearInput,
+	);
 	return { ...proposed, result: { ...BRN_COMBOBOX_CONSUMED, preventDefault: false } };
 }
 
@@ -60,9 +66,14 @@ export function brnComboboxChipRemovePressed<Key, Value, Cause>(
 		brnComboboxHighlightOf(cleared),
 		modality,
 	);
-	const proposed = brnComboboxProposed(cleared, { kind: 'multiple', values }, 'chip-remove-press', cause, highlight, [
-		{ type: 'focus-input' },
-	]);
+	const proposed = brnComboboxProposed(
+		cleared,
+		{ kind: 'multiple', values },
+		{ reason: 'chip-remove-press' },
+		cause,
+		highlight,
+		[{ type: 'focus-input' }],
+	);
 	return { ...proposed, result: BRN_COMBOBOX_STOPPED };
 }
 
@@ -78,5 +89,5 @@ export function brnComboboxBackspaced<Key, Value, Cause>(
 		'keyboard',
 	);
 	const values = state.value.values.slice(0, -1);
-	return brnComboboxProposed(cleared, { kind: 'multiple', values }, 'none', cause, highlight);
+	return brnComboboxProposed(cleared, { kind: 'multiple', values }, { reason: 'none' }, cause, highlight);
 }

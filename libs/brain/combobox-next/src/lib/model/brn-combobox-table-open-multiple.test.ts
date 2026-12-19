@@ -67,7 +67,7 @@ export const OPEN_MULTIPLE_ROWS: Record<'open/multiple' | 'open/multiple-picking
 		'items-left': 'open "" value=[Banana Cherry] [a b c d] pointer | - | report none@-1 pointer',
 		'items-left/touch': 'same | - | -',
 		'item-pressed':
-			'open "" value=[Banana Cherry] [a b*@1/none c d] pending=item-press pointer | - | propose [Banana] item-press',
+			'open "" value=[Banana Cherry] [a b*@1/none c d] pending=item-press(keep) pointer | - | propose [Banana] item-press',
 		'item-pressed/disabled-item': 'same | consumed | -',
 		'item-pressed/read-only': 'same | - | -',
 		'clear-pressed':
@@ -84,48 +84,53 @@ export const OPEN_MULTIPLE_ROWS: Record<'open/multiple' | 'open/multiple-picking
 		destroyed: 'destroyed | - | -',
 	},
 	'open/multiple-picking': {
-		'item-added': 'open "a" value=[Banana Cherry] [a b d] pending=item-press query-changed pointer | - | -',
-		'item-added/first': 'open "a" value=[Banana Cherry] [a b d] pending=item-press query-changed pointer | - | -',
-		'item-changed': 'open "a" value=[Banana Cherry] [a b d] pending=item-press query-changed pointer | - | -',
+		'item-added': 'open "a" value=[Banana Cherry] [a b d] pending=item-press(close) query-changed pointer | - | -',
+		'item-added/first':
+			'open "a" value=[Banana Cherry] [a b d] pending=item-press(close) query-changed pointer | - | -',
+		'item-changed': 'open "a" value=[Banana Cherry] [a b d] pending=item-press(close) query-changed pointer | - | -',
 		'item-changed/unknown': 'same | - | -',
-		'item-removed': 'open "a" value=[Banana Cherry] [a d] pending=item-press query-changed pointer | - | -',
+		'item-removed': 'open "a" value=[Banana Cherry] [a d] pending=item-press(close) query-changed pointer | - | -',
 		'item-removed/unknown': 'same | - | -',
-		'matching-changed': 'open "a" value=[Banana Cherry] [a b d] pending=item-press query-changed pointer | - | -',
+		'matching-changed':
+			'open "a" value=[Banana Cherry] [a b d] pending=item-press(close) query-changed pointer | - | -',
 		'value-changed': 'same | - | -',
 		'value-changed/given': 'same | - | -',
 		'value-changed/other-mode':
-			'open "a" value=[Cherry] [a b d] pending=item-press/answered query-changed pointer | - | -',
+			'open "a" value=[Cherry] [a b d] pending=item-press(close)/answered query-changed pointer | - | -',
 		'value-changed/answer-to-clear': 'same | - | -',
 		'value-changed/answer-to-pick': 'open "a" value=[Banana Cherry Apple] [a b d] query-changed pointer | - | -',
 		'value-changed/multiple':
-			'open "a" value=[Apple Banana Cherry] [a b d] pending=item-press/answered query-changed pointer | - | -',
+			'open "a" value=[Apple Banana Cherry] [a b d] pending=item-press(close)/answered query-changed pointer | - | -',
 		'mode-changed': 'open "" value=[Banana] [a b*@1/none c d] pointer | - | input "" none, report b@1 none, scroll b',
 		'mode-changed/single': 'open "Cherry" value=Cherry [a b c d] pointer | - | input "Cherry" none',
 		'value-settled': 'open "a" value=[Banana Cherry Apple] [a b d] query-changed pointer | - | -',
 		'value-settled/refused': 'open "a" value=[Banana Cherry] [a b d] query-changed pointer | - | -',
-		'input-value-changed': 'open "ch" value=[Banana Cherry] [c] pending=item-press query-changed pointer | - | -',
+		'input-value-changed':
+			'open "ch" value=[Banana Cherry] [c] pending=item-press(close) query-changed pointer | - | -',
 		'input-value-changed/auto':
-			'open "ch" value=[Banana Cherry] [c*@0/none] pending=item-press query-changed pointer | - | report c@0 none, scroll c',
+			'open "ch" value=[Banana Cherry] [c*@0/none] pending=item-press(close) query-changed pointer | - | report c@0 none, scroll c',
 		'input-value-changed/cleared':
-			'open "" value=[Banana Cherry] [a b*@1/none c d] pending=item-press pointer | - | report b@1 none, scroll b',
-		'input-value-input-changed': 'open "Ch" value=[Banana Cherry] [c] pending=item-press pointer | - | -',
-		'input-value-input-changed/same': 'open "Banana" value=[Banana Cherry] [b] pending=item-press pointer | - | -',
+			'open "" value=[Banana Cherry] [a b*@1/none c d] pending=item-press(close) pointer | - | report b@1 none, scroll b',
+		'input-value-input-changed': 'open "Ch" value=[Banana Cherry] [c] pending=item-press(close) pointer | - | -',
+		'input-value-input-changed/same':
+			'open "Banana" value=[Banana Cherry] [b] pending=item-press(close) pointer | - | -',
 		'input-edited':
-			'open "ch" value=[Banana Cherry] [c] pending=item-press query-changed pointer | - | input "ch" input-change',
+			'open "ch" value=[Banana Cherry] [c] pending=item-press(close) query-changed pointer | - | input "ch" input-change',
 		'input-edited/autofill':
-			'open "ch" value=[Banana Cherry] [c] pending=item-press query-changed pointer | - | input "ch" input-change',
+			'open "ch" value=[Banana Cherry] [c] pending=item-press(close) query-changed pointer | - | input "ch" input-change',
 		'input-edited/empty':
-			'open "" value=[Banana Cherry] [a b c d] pending=item-press query-changed pointer | - | input "" input-change',
+			'open "" value=[Banana Cherry] [a b c d] pending=item-press(close) query-changed pointer | - | input "" input-change',
 		'input-edited/empty-no-click-open':
-			'open "" value=[Banana Cherry] [a b c d] pending=item-press query-changed pointer | - | input "" input-change, close input-clear',
-		'input-edited/composing': 'open "a" value=[Banana Cherry] [a b d] pending=item-press query-changed pointer | - | -',
+			'open "" value=[Banana Cherry] [a b c d] pending=item-press(close) query-changed pointer | - | input "" input-change, close input-clear',
+		'input-edited/composing':
+			'open "a" value=[Banana Cherry] [a b d] pending=item-press(close) query-changed pointer | - | -',
 		'input-edited/read-only': 'same | - | -',
 		'composition-ended':
-			'open "ch" value=[Banana Cherry] [c] pending=item-press query-changed pointer | - | input "ch" input-change',
+			'open "ch" value=[Banana Cherry] [c] pending=item-press(close) query-changed pointer | - | input "ch" input-change',
 		'key-pressed':
-			'open "a" value=[Banana Cherry] [a*@0/keyboard b d] pending=item-press query-changed keyboard | handled | report a@0 keyboard, scroll a',
+			'open "a" value=[Banana Cherry] [a*@0/keyboard b d] pending=item-press(close) query-changed keyboard | handled | report a@0 keyboard, scroll a',
 		'key-pressed/up':
-			'open "a" value=[Banana Cherry] [a b d*@2/keyboard] pending=item-press query-changed keyboard | handled | report d@2 keyboard, scroll d',
+			'open "a" value=[Banana Cherry] [a b d*@2/keyboard] pending=item-press(close) query-changed keyboard | handled | report d@2 keyboard, scroll d',
 		'key-pressed/enter': 'same | - | close none',
 		'key-pressed/space': 'same | - | -',
 		'key-pressed/escape': 'same | - | -',
@@ -137,23 +142,24 @@ export const OPEN_MULTIPLE_ROWS: Record<'open/multiple' | 'open/multiple-picking
 		'key-pressed/composing': 'same | - | -',
 		'key-pressed/read-only-enter': 'same | - | -',
 		'input-registered':
-			'open "" value=[Banana Cherry] [a b*@1/none c d] pending=item-press in-popup pointer | - | input "" none, report b@1 none, scroll b',
+			'open "" value=[Banana Cherry] [a b*@1/none c d] pending=item-press(close) in-popup pointer | - | input "" none, report b@1 none, scroll b',
 		'input-registered/given':
-			'open "a" value=[Banana Cherry] [a b d] pending=item-press query-changed in-popup pointer | - | -',
+			'open "a" value=[Banana Cherry] [a b d] pending=item-press(close) query-changed in-popup pointer | - | -',
 		'input-registered/beside': 'same | - | -',
-		'input-pressed': 'open "a" value=[Banana Cherry] [a b d] pending=item-press query-changed pointer | - | -',
+		'input-pressed': 'open "a" value=[Banana Cherry] [a b d] pending=item-press(close) query-changed pointer | - | -',
 		'input-pressed/no-click-open':
-			'open "a" value=[Banana Cherry] [a b d] pending=item-press query-changed pointer | - | -',
+			'open "a" value=[Banana Cherry] [a b d] pending=item-press(close) query-changed pointer | - | -',
 		'input-pressed/disabled': 'same | - | -',
 		'trigger-pressed': 'same | - | focus input',
 		'trigger-pressed/read-only': 'same | - | -',
-		'item-hovered': 'open "a" value=[Banana Cherry] [a b d] pending=item-press query-changed pointer | - | -',
+		'item-hovered': 'open "a" value=[Banana Cherry] [a b d] pending=item-press(close) query-changed pointer | - | -',
 		'item-hovered/still': 'same | - | -',
-		'item-hovered/off': 'open "a" value=[Banana Cherry] [a b d] pending=item-press query-changed pointer | - | -',
+		'item-hovered/off':
+			'open "a" value=[Banana Cherry] [a b d] pending=item-press(close) query-changed pointer | - | -',
 		'items-left': 'same | - | -',
 		'items-left/touch': 'same | - | -',
 		'item-pressed':
-			'open "a" value=[Banana Cherry] [a b d] pending=item-press query-changed pointer | - | propose [Banana] item-press, close item-press',
+			'open "a" value=[Banana Cherry] [a b d] pending=item-press(close) query-changed pointer | - | propose [Banana] item-press, close item-press',
 		'item-pressed/disabled-item': 'same | consumed | -',
 		'item-pressed/read-only': 'same | - | -',
 		'clear-pressed':
@@ -166,7 +172,7 @@ export const OPEN_MULTIPLE_ROWS: Record<'open/multiple' | 'open/multiple-picking
 		'popup-opened': 'same | - | -',
 		'popup-opened/keyboard': 'same | - | -',
 		'popup-closed':
-			'closing "a" value=[Banana Cherry] [a b d] pending=item-press query-changed close-query="a" | - | -',
+			'closing "a" value=[Banana Cherry] [a b d] pending=item-press(close) query-changed close-query="a" | - | -',
 		'popup-hidden': 'same | - | -',
 		destroyed: 'destroyed | - | -',
 	},

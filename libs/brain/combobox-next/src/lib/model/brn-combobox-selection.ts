@@ -12,9 +12,9 @@ import {
 	type BrnComboboxOpen,
 	type BrnComboboxPending,
 	type BrnComboboxPickOutcome,
+	type BrnComboboxProposal,
 	type BrnComboboxRequest,
 	type BrnComboboxStep,
-	type BrnComboboxValueReason,
 	brnComboboxRequesting,
 	brnComboboxStepped,
 	brnComboboxUnchanged,
@@ -64,13 +64,14 @@ function filled<Key, Value, Cause>(
 function committed<Key, Value, Cause>(
 	before: Live<Key, Value>,
 	value: BrnSelectedValue<Value>,
-	reason: BrnComboboxChangeReason,
+	proposal: BrnComboboxProposal,
 	context: BrnComboboxContext<Key, Value>,
 ): BrnComboboxStep<Key, Value, Cause> {
 	const changed: Live<Key, Value> = { ...before, value, pending: { kind: 'none' } };
-	const picked = reason === 'item-press' && changed.kind === 'open' ? picks<Key, Value, Cause>(changed, context) : [];
+	const picked =
+		proposal.reason === 'item-press' && changed.kind === 'open' ? picks<Key, Value, Cause>(proposal.outcome) : [];
 	return brnComboboxSettled(before, changed, context, BRN_COMBOBOX_LIST_SETTLE, [
-		...filled<Key, Value, Cause>(changed, reason, context),
+		...filled<Key, Value, Cause>(changed, proposal.reason, context),
 		...picked,
 	]);
 }
@@ -90,11 +91,8 @@ export function brnComboboxPickOutcome<Key, Value>(
 	}
 }
 
-function picks<Key, Value, Cause>(
-	state: BrnComboboxOpen<Key, Value>,
-	context: BrnComboboxContext<Key, Value>,
-): Commands<Key, Value, Cause> {
-	switch (brnComboboxPickOutcome(state, context)) {
+function picks<Key, Value, Cause>(outcome: BrnComboboxPickOutcome): Commands<Key, Value, Cause> {
+	switch (outcome) {
 		case 'clear-query': {
 			return [{ type: 'propose-input-value', value: '', reason: 'input-clear', typed: false, cause: null }];
 		}
@@ -123,15 +121,17 @@ export function brnComboboxItemBlocked<Key, Value>(
 	return context.disabled || state.entries.some((candidate) => candidate.key === key && candidate.disabled);
 }
 
+function requestAfter(outcome: BrnComboboxPickOutcome): BrnComboboxRequest {
+	return outcome === 'close' ? { kind: 'close', reason: 'item-press' } : BRN_COMBOBOX_NO_REQUEST;
+}
+
 export function brnComboboxPickRequest<Key, Value>(
 	state: BrnComboboxOpen<Key, Value>,
 	key: Key,
 	context: BrnComboboxContext<Key, Value>,
 ): BrnComboboxRequest {
-	if (pickable(state, key, context) === null || brnComboboxPickOutcome(state, context) !== 'close') {
-		return BRN_COMBOBOX_NO_REQUEST;
-	}
-	return { kind: 'close', reason: 'item-press' };
+	if (pickable(state, key, context) === null) return BRN_COMBOBOX_NO_REQUEST;
+	return requestAfter(brnComboboxPickOutcome(state, context));
 }
 
 function proposedOf<Value>(
@@ -156,7 +156,7 @@ function answeredBy<Value>(
 			return pending;
 		}
 		case 'proposed': {
-			return { kind: 'answered', proposed: pending.value, written, reason: pending.reason };
+			return { kind: 'answered', proposed: pending.value, written, proposal: pending.proposal };
 		}
 		case 'answered': {
 			return { ...pending, written };
@@ -170,7 +170,7 @@ export function brnComboboxValueChanged<Key, Value, Cause>(
 	context: BrnComboboxContext<Key, Value>,
 ): BrnComboboxStep<Key, Value, Cause> {
 	if (state.pending.kind !== 'none' && brnComboboxSameValue(proposedOf(state.pending), value, context)) {
-		return committed(state, value, state.pending.reason, context);
+		return committed(state, value, state.pending.proposal, context);
 	}
 	const pending = answeredBy(state.pending, value);
 	const changed: Live<Key, Value> =
@@ -203,11 +203,11 @@ export function brnComboboxValueSettled<Key, Value, Cause>(
 			return brnComboboxUnchanged(state);
 		}
 		case 'proposed': {
-			if (taken) return committed(state, state.pending.value, state.pending.reason, context);
+			if (taken) return committed(state, state.pending.value, state.pending.proposal, context);
 			return refused(state, context);
 		}
 		case 'answered': {
-			if (taken) return committed(state, state.pending.written, state.pending.reason, context);
+			if (taken) return committed(state, state.pending.written, state.pending.proposal, context);
 			return refused(state, context);
 		}
 	}
@@ -216,14 +216,14 @@ export function brnComboboxValueSettled<Key, Value, Cause>(
 export function brnComboboxProposed<Key, Value, Cause>(
 	state: Live<Key, Value>,
 	value: BrnSelectedValue<Value>,
-	reason: BrnComboboxValueReason,
+	proposal: BrnComboboxProposal,
 	cause: Cause,
 	before: Commands<Key, Value, Cause> = [],
 	after: Commands<Key, Value, Cause> = [],
 ): BrnComboboxStep<Key, Value, Cause> {
-	return brnComboboxStepped({ ...state, pending: { kind: 'proposed', reason, value } }, [
+	return brnComboboxStepped({ ...state, pending: { kind: 'proposed', proposal, value } }, [
 		...before,
-		{ type: 'propose-value', value, reason, cause },
+		{ type: 'propose-value', value, reason: proposal.reason, cause },
 		...after,
 	]);
 }
@@ -236,10 +236,12 @@ export function brnComboboxItemPressed<Key, Value, Cause>(
 ): BrnComboboxStep<Key, Value, Cause> {
 	const entry = pickable(state, key, context);
 	if (entry === null) return brnComboboxUnchanged(state);
-	const request = brnComboboxPickRequest(state, key, context);
+	const outcome = brnComboboxPickOutcome(state, context);
+	const proposal: BrnComboboxProposal = { reason: 'item-press', outcome };
+	const request = requestAfter(outcome);
 	switch (state.value.kind) {
 		case 'single': {
-			const step = brnComboboxProposed(state, { kind: 'single', value: entry.value }, 'item-press', cause);
+			const step = brnComboboxProposed(state, { kind: 'single', value: entry.value }, proposal, cause);
 			return brnComboboxRequesting(step, request);
 		}
 		case 'multiple': {
@@ -248,7 +250,7 @@ export function brnComboboxItemPressed<Key, Value, Cause>(
 			const next = chosen
 				? values.filter((value) => !context.isItemEqualToValue(entry.value, value))
 				: [...values, entry.value];
-			const step = brnComboboxProposed(state, { kind: 'multiple', values: next }, 'item-press', cause);
+			const step = brnComboboxProposed(state, { kind: 'multiple', values: next }, proposal, cause);
 			return brnComboboxRequesting(step, request);
 		}
 	}
@@ -264,7 +266,7 @@ export function brnComboboxClearPressed<Key, Value, Cause>(
 	return brnComboboxProposed(
 		cleared,
 		brnComboboxEmptyValue(state.value),
-		'clear-press',
+		{ reason: 'clear-press' },
 		cause,
 		[
 			...brnComboboxHighlightCommands<Key, Value, Cause>(
