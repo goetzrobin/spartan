@@ -19,6 +19,11 @@ export function brnRunDrawerCommand(command: BrnDrawerProgramCommand, target: Br
 			target.send({ type: 'swipe-close-answered', answer: target.requestSwipeClose() });
 			return;
 		}
+		case 'wait-open-input-frame': {
+			target.time.cancel('open-input');
+			target.time.run({ type: 'after-frame', token: 'open-input' });
+			return;
+		}
 		case 'ask-snap-point-change': {
 			target.snapPointChangeDetails.emit({
 				snapPoint: command.change.value,
