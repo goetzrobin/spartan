@@ -66,7 +66,7 @@ export class KeyboardHost {
 					<div brnDrawerPopup data-testid="parent-popup">
 						<input data-testid="input" type="text" />
 						<div brnDrawer [open]="true" [modal]="false">
-							<div brnDrawerViewport *brnDrawerPortal>
+							<div brnDrawerViewport *brnDrawerPortal data-testid="nested-viewport">
 								<div brnDrawerPopup><button type="button">Nested action</button></div>
 							</div>
 						</div>

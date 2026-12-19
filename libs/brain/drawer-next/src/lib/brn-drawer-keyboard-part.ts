@@ -15,7 +15,7 @@ import {
 	type BrnDrawerKeyboardTimeCommand,
 	brnRunDrawerKeyboardCommand,
 } from './brn-drawer-keyboard-runner';
-import { injectBrnDrawerRoot } from './brn-drawer-token';
+import { type BrnDrawerRootRef, injectBrnDrawerRoot } from './brn-drawer-token';
 import { nextBrnDrawerKeyboardState } from './model/brn-drawer-keyboard';
 import {
 	type BrnDrawerKeyboardCommand,
@@ -25,8 +25,19 @@ import {
 	brnInitialDrawerKeyboardState,
 } from './model/brn-drawer-keyboard-model';
 
+export type BrnDrawerKeyboardViewportEvent = Extract<
+	BrnDrawerKeyboardEvent<HTMLElement>,
+	{ type: 'viewport-attached' | 'viewport-detached' | 'touch-started' | 'touch-ended' | 'touch-cancelled' }
+>;
+
 export interface BrnDrawerVirtualKeyboardRef {
-	send(event: BrnDrawerKeyboardEvent<HTMLElement>): boolean;
+	readonly drawer: BrnDrawerRootRef;
+	viewportObserved(event: BrnDrawerKeyboardViewportEvent): boolean;
+}
+
+export function injectBrnDrawerOwnKeyboard(drawer: BrnDrawerRootRef): BrnDrawerVirtualKeyboardRef | null {
+	const keyboard = inject(BRN_DRAWER_VIRTUAL_KEYBOARD, { optional: true });
+	return keyboard !== null && keyboard.drawer === drawer ? keyboard : null;
 }
 
 export const BRN_DRAWER_VIRTUAL_KEYBOARD = new InjectionToken<BrnDrawerVirtualKeyboardRef>(
@@ -47,7 +58,7 @@ function brnDrawerAndroid(view: Window): boolean {
 	providers: [{ provide: BRN_DRAWER_VIRTUAL_KEYBOARD, useExisting: BrnDrawerVirtualKeyboardProvider }],
 })
 export class BrnDrawerVirtualKeyboardProvider implements BrnDrawerVirtualKeyboardRef {
-	private readonly _drawer = injectBrnDrawerRoot('VirtualKeyboardProvider');
+	public readonly drawer = injectBrnDrawerRoot('VirtualKeyboardProvider');
 	private readonly _popover = inject(BrnPopover);
 	private readonly _document = inject(DOCUMENT);
 	private readonly _view = this._document.defaultView;
@@ -66,7 +77,7 @@ export class BrnDrawerVirtualKeyboardProvider implements BrnDrawerVirtualKeyboar
 		BrnDrawerKeyboardCommand<HTMLElement>,
 		boolean
 	>({
-		initial: brnInitialDrawerKeyboardState(),
+		initial: brnInitialDrawerKeyboardState(this._popover.isOpen()),
 		update: (state, event) => {
 			const next = nextBrnDrawerKeyboardState(state, event, this._context());
 			return { state: next.state, commands: next.commands, result: next.prevent };
@@ -112,7 +123,6 @@ export class BrnDrawerVirtualKeyboardProvider implements BrnDrawerVirtualKeyboar
 				}
 			},
 		});
-		if (this._popover.isOpen()) this.send({ type: 'opened' });
 		inject(DestroyRef).onDestroy(() => {
 			this.send({ type: 'provider-destroyed' });
 		});
@@ -148,7 +158,11 @@ export class BrnDrawerVirtualKeyboardProvider implements BrnDrawerVirtualKeyboar
 		if (touch !== null) this.send({ type: 'touch-moved', x: brnPx(touch.clientX), y: brnPx(touch.clientY) });
 	};
 
-	send(event: BrnDrawerKeyboardEvent<HTMLElement>): boolean {
+	viewportObserved(event: BrnDrawerKeyboardViewportEvent): boolean {
+		return this.send(event);
+	}
+
+	private send(event: BrnDrawerKeyboardEvent<HTMLElement>): boolean {
 		const outcome = this._program.send(event);
 		return outcome.kind === 'stepped' && outcome.result;
 	}
@@ -156,7 +170,7 @@ export class BrnDrawerVirtualKeyboardProvider implements BrnDrawerVirtualKeyboar
 	private _context(): BrnDrawerKeyboardContext {
 		return {
 			modal: this._popover.activeModal() === true,
-			nestedOpen: this._drawer.nestedCount() > 0,
+			nestedOpen: this.drawer.nestedCount() > 0,
 			android: this._view !== null && brnDrawerAndroid(this._view),
 		};
 	}

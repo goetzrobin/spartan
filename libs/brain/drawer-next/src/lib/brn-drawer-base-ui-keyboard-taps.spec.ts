@@ -1,5 +1,6 @@
 import {
 	fillContent,
+	flushAnimationFrames,
 	keyboardAt,
 	keyboardRestores,
 	mockAndroid,
@@ -262,5 +263,18 @@ describe('BrnDrawerVirtualKeyboardProvider taps on fields, from Base UI DrawerVi
 		expect(focusSpy).toHaveBeenLastCalledWith({ preventScroll: true });
 		expect(onFocus).toHaveBeenCalledTimes(1);
 		expect(second).toHaveFocus();
+	});
+
+	it('keeps serving its own drawer when a nested drawer renders its viewport', async () => {
+		const visualViewport = keyboardAt(800);
+		await renderNestedKeyboard();
+		const input = need('input');
+
+		input.focus();
+		visualViewport.resize(500);
+		await flushAnimationFrames(3);
+
+		expect(need('viewport').style.getPropertyValue('--drawer-keyboard-inset')).toBe('0px');
+		expect(need('nested-viewport').style.getPropertyValue('--drawer-keyboard-inset')).toBe('');
 	});
 });

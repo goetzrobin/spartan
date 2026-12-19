@@ -11,7 +11,7 @@ import {
 	brnDrawerTouchSource,
 	brnDrawerTouchTarget,
 } from './brn-drawer-dom';
-import { BRN_DRAWER_VIRTUAL_KEYBOARD } from './brn-drawer-keyboard-part';
+import { injectBrnDrawerOwnKeyboard } from './brn-drawer-keyboard-part';
 import { brnDrawerKeyboardTap } from './brn-drawer-keyboard-tap';
 import { injectBrnDrawerRoot } from './brn-drawer-token';
 import type { BrnDrawerSwipeCloseAnswer } from './model/brn-drawer-model';
@@ -37,7 +37,7 @@ export class BrnDrawerSwipeEvents {
 	private readonly _drawer = injectBrnDrawerRoot('Viewport');
 	private readonly _popover = inject(BrnPopover);
 	private readonly _element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
-	private readonly _keyboard = inject(BRN_DRAWER_VIRTUAL_KEYBOARD, { optional: true });
+	private readonly _keyboard = injectBrnDrawerOwnKeyboard(this._drawer);
 
 	protected _pointerDown(event: PointerEvent): void {
 		const popup = this._popover.parts.content();
@@ -82,7 +82,7 @@ export class BrnDrawerSwipeEvents {
 		const popup = this._popover.parts.content();
 		const touch = event.touches[0];
 		if (touch !== undefined && event.touches.length === 1)
-			this._keyboard?.send({ type: 'touch-started', x: brnPx(touch.clientX), y: brnPx(touch.clientY) });
+			this._keyboard?.viewportObserved({ type: 'touch-started', x: brnPx(touch.clientX), y: brnPx(touch.clientY) });
 		if (popup === null || touch === undefined || event.touches.length > 1) return;
 		this._drawer.sendTouch({
 			type: 'touch-started',
@@ -93,7 +93,10 @@ export class BrnDrawerSwipeEvents {
 	}
 
 	protected _touchEnd(event: TouchEvent): void {
-		if (this._keyboard?.send({ type: 'touch-ended', tap: brnDrawerKeyboardTap(event, this._element) }) === true) {
+		if (
+			this._keyboard?.viewportObserved({ type: 'touch-ended', tap: brnDrawerKeyboardTap(event, this._element) }) ===
+			true
+		) {
 			event.preventDefault();
 		}
 		const touch = event.changedTouches.item(0);
@@ -106,7 +109,7 @@ export class BrnDrawerSwipeEvents {
 	}
 
 	protected _touchCancel(event: TouchEvent): void {
-		this._keyboard?.send({ type: 'touch-cancelled' });
+		this._keyboard?.viewportObserved({ type: 'touch-cancelled' });
 		const touch = event.changedTouches.item(0);
 		if (touch === null) return;
 		this._drawer.sendTouch({ type: 'touch-cancelled', source: brnDrawerTouchSource(touch) });
@@ -120,12 +123,12 @@ export class BrnDrawerSwipeEvents {
 })
 export class BrnDrawerViewport {
 	public readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
-	private readonly _keyboard = inject(BRN_DRAWER_VIRTUAL_KEYBOARD, { optional: true });
+	private readonly _keyboard = injectBrnDrawerOwnKeyboard(injectBrnDrawerRoot('Viewport'));
 
 	constructor() {
-		this._keyboard?.send({ type: 'viewport-attached', root: this.element });
+		this._keyboard?.viewportObserved({ type: 'viewport-attached', root: this.element });
 		inject(DestroyRef).onDestroy(() => {
-			this._keyboard?.send({ type: 'viewport-detached' });
+			this._keyboard?.viewportObserved({ type: 'viewport-detached' });
 		});
 	}
 }

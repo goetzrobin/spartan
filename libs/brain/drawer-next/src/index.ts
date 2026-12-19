@@ -21,11 +21,7 @@ export {
 export type { BrnPopoverChangeDetails as BrnDrawerChangeDetails } from '@spartan-ng/brain/popover-next';
 export { BrnDrawer } from './lib/brn-drawer';
 export { BRN_DRAWER_CONTENT_ATTRIBUTE, BRN_DRAWER_SWIPE_IGNORE_ATTRIBUTE } from './lib/brn-drawer-dom';
-export {
-	BRN_DRAWER_VIRTUAL_KEYBOARD,
-	BrnDrawerVirtualKeyboardProvider,
-	type BrnDrawerVirtualKeyboardRef,
-} from './lib/brn-drawer-keyboard-part';
+export { BrnDrawerVirtualKeyboardProvider } from './lib/brn-drawer-keyboard-part';
 export { BRN_DRAWER_KEYBOARD_INSET } from './lib/brn-drawer-keyboard-runner';
 export {
 	BrnDrawerBackdrop,

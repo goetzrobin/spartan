@@ -194,6 +194,6 @@ export interface BrnDrawerKeyboardStep<N> {
 	readonly prevent: boolean;
 }
 
-export function brnInitialDrawerKeyboardState<N>(): BrnDrawerKeyboardState<N> {
-	return { kind: 'inactive', open: false, root: null };
+export function brnInitialDrawerKeyboardState<N>(open = false): BrnDrawerKeyboardState<N> {
+	return { kind: 'inactive', open, root: null };
 }
