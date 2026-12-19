@@ -30,7 +30,7 @@ import {
 } from '@spartan-ng/brain/form-control-next';
 import { injectBrnCalendarSettings } from './brn-calendar-config';
 import { brnRunCalendarCommand } from './brn-calendar-runner';
-import { BRN_CALENDAR, BRN_CALENDAR_ROOT_MARK, type BrnCalendarRef } from './brn-calendar-token';
+import { BRN_CALENDAR, BRN_CALENDAR_DAY_MARK, BRN_CALENDAR_ROOT_MARK, type BrnCalendarRef } from './brn-calendar-token';
 import { type BrnCalendarDates, brnCalendarDayKey } from './model/brn-calendar-dates';
 import {
 	BRN_CALENDAR_INITIAL,
@@ -239,7 +239,11 @@ export class BrnCalendarRoot<D> implements BrnCalendarRef<D> {
 	}
 
 	public holdsDay(target: EventTarget | null): boolean {
-		return target instanceof Element && target.getAttribute(BRN_CALENDAR_ROOT_MARK) === this.daysMark;
+		return (
+			target instanceof Element &&
+			target.hasAttribute(BRN_CALENDAR_DAY_MARK) &&
+			target.getAttribute(BRN_CALENDAR_ROOT_MARK) === this.daysMark
+		);
 	}
 
 	public setValue(value: BrnCalendarValue<D>): void {
