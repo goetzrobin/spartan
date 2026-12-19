@@ -45,6 +45,31 @@ describe('HlmCalendar (react-day-picker formatters and labels with a locale)', (
 	});
 });
 
+describe('HlmCalendar (react-day-picker DayPicker lang)', () => {
+	const calendar = (): HTMLElement => {
+		const found = document.querySelector<HTMLElement>('hlm-calendar');
+		if (found === null) throw new Error('no calendar');
+		return found;
+	};
+
+	it('sets the default locale code when lang is not provided [rdp-15]', async () => {
+		await render(`<hlm-calendar />`, { imports });
+		expect(calendar()).toHaveAttribute('lang', 'en-US');
+	});
+
+	it('uses the locale code when locale is provided [rdp-16]', async () => {
+		await render(`<hlm-calendar locale="ja" />`, { imports });
+		expect(calendar()).toHaveAttribute('lang', 'ja');
+	});
+
+	it('prefers lang over locale code when both are provided [rdp-17]', async () => {
+		await render(`<hlm-calendar locale="ja" lang="ar" />`, { imports });
+		expect(calendar()).toHaveAttribute('lang', 'ar');
+		expect(screen.getByRole('grid').getAttribute('aria-labelledby')).not.toBeNull();
+		expect(screen.getByText(/年/)).toBeInTheDocument();
+	});
+});
+
 describe('HlmCalendar (react-day-picker am-ET locale)', () => {
 	const january = new Date(2022, 0, 2);
 
@@ -138,5 +163,20 @@ describe('HlmCalendar (react-day-picker examples: Range)', () => {
 			componentProperties: { defaultMonth, range: { start: days[0], end: days[4] } },
 		});
 		expect(gridcell(day)).toHaveAttribute('aria-selected', 'true');
+	});
+
+	describe('when a day in the range is clicked: when the reset button is clicked', () => {
+		it('no day should be selected [rdp-603]', async () => {
+			const view = await render(
+				`<hlm-calendar mode="range" [defaultFocusedDate]="defaultMonth" [value]="range" (valueChange)="range = $event" />`,
+				{ imports, componentProperties: { defaultMonth, range: { start: days[0], end: days[4] } } },
+			);
+			const selected = (): Element[] =>
+				Array.from(document.querySelectorAll('[role="gridcell"][aria-selected="true"]'));
+			expect(selected()).toHaveLength(5);
+			await userEvent.click(gridcell(days[2] ?? defaultMonth).querySelector('button') ?? document.body);
+			await view.rerender({ componentProperties: { defaultMonth, range: null } });
+			expect(selected()).toHaveLength(0);
+		});
 	});
 });

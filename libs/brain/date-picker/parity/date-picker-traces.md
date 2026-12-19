@@ -333,12 +333,12 @@ Maps onto components: the brain calendar directives and hlm-calendar (rendering,
 
 ### when rendering the root language tag
 
-15. `rdp-15` **sets the default locale code when lang is not provided** (browser; missing feature)
-    calendar-next: hlm-calendar has a locale setting (a code string, default 'en-US') used only for Intl formatting; the root sets no lang attribute.
-16. `rdp-16` **uses the locale code when locale is provided** (browser; missing feature)
-    calendar-next: hlm-calendar has a locale input, used only for Intl formatting; no lang attribute is set from it.
-17. `rdp-17` **prefers lang over locale code when both are provided** (browser; missing feature)
-    calendar-next: hlm-calendar has a locale input but never sets a lang attribute, so there is no precedence between lang and the locale code.
+15. `rdp-15` **sets the default locale code when lang is not provided** (browser; covered)
+    hlm-calendar-locale.react-day-picker.spec.ts: "sets the default locale code when lang is not provided". hlm-calendar sets lang on its host: the locale setting, en-US by default.
+16. `rdp-16` **uses the locale code when locale is provided** (browser; covered)
+    hlm-calendar-locale.react-day-picker.spec.ts: "uses the locale code when locale is provided". hlm-calendar sets lang on its host from the locale input.
+17. `rdp-17` **prefers lang over locale code when both are provided** (browser; covered)
+    hlm-calendar-locale.react-day-picker.spec.ts: "prefers lang over locale code when both are provided". The lang input of hlm-calendar wins over the locale; the names still follow the locale.
 18. `rdp-18` **use custom components** (browser; not applicable)
     React component override slots; the brain directives are composed in the consumer's own template instead.
 19. `rdp-19` **passes Date-backed calendar data to custom components** (browser; not applicable)
@@ -2646,8 +2646,8 @@ Maps onto components: brnCalendarRoot with mode range.
 
 ### when a day in the range is clicked › when the reset button is clicked
 
-603. `rdp-603` **no day should be selected** (browser; gap)
-     Reading: setting startDate/endDate models to undefined clears the selection. No test.
+603. `rdp-603` **no day should be selected** (browser; covered)
+     hlm-calendar-locale.react-day-picker.spec.ts: "no day should be selected". A value input of null after a press in the range leaves no gridcell with aria-selected.
 
 ### when a day in the range is clicked › when the day is clicked again
 

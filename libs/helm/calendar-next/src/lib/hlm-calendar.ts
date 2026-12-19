@@ -7,6 +7,7 @@ import { injectDateAdapter } from '@spartan-ng/brain/date-time';
 import { buttonVariants } from '@spartan-ng/helm/button-next';
 import { classes, hlm } from '@spartan-ng/helm/utils';
 import { HLM_CALENDAR_CELL_CLASS, HLM_CALENDAR_DAY_CLASS, HLM_CALENDAR_VIEW_CELL_CLASS } from './hlm-calendar.classes';
+import { hlmCalendarFormats } from './hlm-calendar.formats';
 import {
 	hlmCalendarNavigationLabel,
 	injectHlmCalendarSettings,
@@ -16,7 +17,6 @@ import {
 	type HlmCalendarWeekdayFormat,
 } from './hlm-calendar.token';
 
-const UTC = 'UTC';
 const REFERENCE_YEAR = 2024;
 const REFERENCE_SUNDAY = 7;
 const TWO_LETTERS = 2;
@@ -55,6 +55,7 @@ const TWO_LETTERS = 2;
 	host: {
 		'data-slot': 'calendar',
 		class: 'block w-fit',
+		'[attr.lang]': 'lang() ?? settings.locale()',
 	},
 	template: `
 		<brn-calendar-inputs />
@@ -196,6 +197,9 @@ export class HlmCalendar<D> {
 	/** The locale of the month, weekday and day names. */
 	public readonly locale = input<string | undefined, BrnUnset<string>>(undefined, { transform: brnOptional });
 
+	/** The language the calendar is read in. The locale when it is not set. */
+	public readonly lang = input<string | undefined, BrnUnset<string>>(undefined, { transform: brnOptional });
+
 	/** How a weekday is named in the header: its first two letters, or the narrow or short name of the locale. */
 	public readonly weekdayFormat = input<HlmCalendarWeekdayFormat | undefined, BrnUnset<HlmCalendarWeekdayFormat>>(
 		undefined,
@@ -228,22 +232,7 @@ export class HlmCalendar<D> {
 	protected readonly _showsMonthSelect = computed(() => this.settings.captionLayout() !== 'dropdown-years');
 	protected readonly _showsYearSelect = computed(() => this.settings.captionLayout() !== 'dropdown-months');
 
-	private readonly _captionFormat = computed(
-		() => new Intl.DateTimeFormat(this.settings.locale(), { month: 'long', year: 'numeric', timeZone: UTC }),
-	);
-	private readonly _monthFormat = computed(
-		() => new Intl.DateTimeFormat(this.settings.locale(), { month: 'short', timeZone: UTC }),
-	);
-	private readonly _weekdayFormats = computed(() => ({
-		long: new Intl.DateTimeFormat(this.settings.locale(), { weekday: 'long', timeZone: UTC }),
-		header: new Intl.DateTimeFormat(this.settings.locale(), {
-			weekday: this.settings.weekdayFormat() === 'narrow' ? 'narrow' : 'short',
-			timeZone: UTC,
-		}),
-	}));
-	private readonly _dayFormat = computed(
-		() => new Intl.DateTimeFormat(this.settings.locale(), { dateStyle: 'full', timeZone: UTC }),
-	);
+	private readonly _formats = hlmCalendarFormats(this.settings);
 
 	protected readonly _navClass = hlm(
 		buttonVariants({ variant: 'ghost' }),
@@ -278,22 +267,22 @@ export class HlmCalendar<D> {
 	}
 
 	protected _caption(month: D): string {
-		return this._captionFormat().format(Date.UTC(this._dates.getYear(month), this._dates.getMonth(month), 1));
+		return this._formats().caption.format(Date.UTC(this._dates.getYear(month), this._dates.getMonth(month), 1));
 	}
 
 	protected _monthName(month: number): string {
-		return this._monthFormat().format(Date.UTC(REFERENCE_YEAR, month, 1));
+		return this._formats().month.format(Date.UTC(REFERENCE_YEAR, month, 1));
 	}
 
 	protected _weekdayName(weekday: D, width: 'long' | 'header'): string {
-		const name = this._weekdayFormats()[width].format(
+		const name = this._formats()[width].format(
 			Date.UTC(REFERENCE_YEAR, 0, REFERENCE_SUNDAY + this._dates.getDay(weekday)),
 		);
 		return width === 'header' && this.settings.weekdayFormat() === 'two-letters' ? name.slice(0, TWO_LETTERS) : name;
 	}
 
 	protected _dayLabel(day: D): string {
-		return this._dayFormat().format(
+		return this._formats().day.format(
 			Date.UTC(this._dates.getYear(day), this._dates.getMonth(day), this._dates.getDate(day)),
 		);
 	}
