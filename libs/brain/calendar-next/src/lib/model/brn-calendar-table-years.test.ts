@@ -72,24 +72,28 @@ export const BRN_CALENDAR_TABLE_YEARS: Record<CalendarColumn, string> = {
 	'year-cell-pressed/cut':
 		'months 2026-05-15 in 2026-05-01 at 2029-01-01 | accepted | [{"type":"focus-cell","view":"months","date":"2029-01-01"}]',
 	'year-cell-pressed/rejected': 'years 2026-05-15 in 2026-05-01 at 2026-05-01 | ignored | []',
+	'cell-focused': 'years 2026-05-15 in 2026-05-01 at 2026-05-01 | ignored | []',
+	'cell-focused/another-cell': 'years 2026-05-15 in 2026-05-01 at 2026-05-01 | ignored | []',
 	'cell-key-pressed':
-		'years 2026-05-15 in 2026-05-01 at 2027-05-01 | accepted | [{"type":"prevent-default","cause":"key"},{"type":"focus-cell","view":"years","date":"2027-05-01"}]',
+		'years 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | accepted | [{"type":"prevent-default","cause":"key"},{"type":"focus-cell","view":"years","date":"2027-05-01"}]',
+	'cell-key-pressed/from-another-cell':
+		'years 2026-05-15 in 2026-05-01 at 2029-08-01 from 2028-08-01 | accepted | [{"type":"prevent-default","cause":"key"},{"type":"focus-cell","view":"years","date":"2029-08-01"}]',
 	'cell-key-pressed/rtl':
-		'years 2026-05-15 in 2026-05-01 at 2025-05-01 | accepted | [{"type":"prevent-default","cause":"key"},{"type":"focus-cell","view":"years","date":"2025-05-01"}]',
+		'years 2026-05-15 in 2026-05-01 at 2025-05-01 from 2026-05-01 | accepted | [{"type":"prevent-default","cause":"key"},{"type":"focus-cell","view":"years","date":"2025-05-01"}]',
 	'cell-key-pressed/left':
-		'years 2026-05-15 in 2026-05-01 at 2025-05-01 | accepted | [{"type":"prevent-default","cause":"key"},{"type":"focus-cell","view":"years","date":"2025-05-01"}]',
+		'years 2026-05-15 in 2026-05-01 at 2025-05-01 from 2026-05-01 | accepted | [{"type":"prevent-default","cause":"key"},{"type":"focus-cell","view":"years","date":"2025-05-01"}]',
 	'cell-key-pressed/up':
-		'years 2026-05-15 in 2026-05-01 at 2022-05-01 | accepted | [{"type":"prevent-default","cause":"key"},{"type":"focus-cell","view":"years","date":"2022-05-01"}]',
+		'years 2026-05-15 in 2026-05-01 at 2022-05-01 from 2026-05-01 | accepted | [{"type":"prevent-default","cause":"key"},{"type":"focus-cell","view":"years","date":"2022-05-01"}]',
 	'cell-key-pressed/down':
-		'years 2026-05-15 in 2026-05-01 at 2030-05-01 | accepted | [{"type":"prevent-default","cause":"key"},{"type":"focus-cell","view":"years","date":"2030-05-01"}]',
+		'years 2026-05-15 in 2026-05-01 at 2030-05-01 from 2026-05-01 | accepted | [{"type":"prevent-default","cause":"key"},{"type":"focus-cell","view":"years","date":"2030-05-01"}]',
 	'cell-key-pressed/home':
-		'years 2026-05-15 in 2026-05-01 at 2016-05-01 | accepted | [{"type":"prevent-default","cause":"key"},{"type":"focus-cell","view":"years","date":"2016-05-01"}]',
+		'years 2026-05-15 in 2026-05-01 at 2016-05-01 from 2026-05-01 | accepted | [{"type":"prevent-default","cause":"key"},{"type":"focus-cell","view":"years","date":"2016-05-01"}]',
 	'cell-key-pressed/end':
-		'years 2026-05-15 in 2026-05-01 at 2027-05-01 | accepted | [{"type":"prevent-default","cause":"key"},{"type":"focus-cell","view":"years","date":"2027-05-01"}]',
+		'years 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | accepted | [{"type":"prevent-default","cause":"key"},{"type":"focus-cell","view":"years","date":"2027-05-01"}]',
 	'cell-key-pressed/page-up':
-		'years 2026-05-15 in 2026-05-01 at 2014-05-01 | accepted | [{"type":"prevent-default","cause":"key"},{"type":"focus-cell","view":"years","date":"2014-05-01"}]',
+		'years 2026-05-15 in 2026-05-01 at 2014-05-01 from 2026-05-01 | accepted | [{"type":"prevent-default","cause":"key"},{"type":"focus-cell","view":"years","date":"2014-05-01"}]',
 	'cell-key-pressed/page-down':
-		'years 2026-05-15 in 2026-05-01 at 2038-05-01 | accepted | [{"type":"prevent-default","cause":"key"},{"type":"focus-cell","view":"years","date":"2038-05-01"}]',
+		'years 2026-05-15 in 2026-05-01 at 2038-05-01 from 2026-05-01 | accepted | [{"type":"prevent-default","cause":"key"},{"type":"focus-cell","view":"years","date":"2038-05-01"}]',
 	'cell-key-pressed/blocked':
 		'years 2026-05-15 in 2026-05-01 at 2026-05-01 | ignored | [{"type":"prevent-default","cause":"key"}]',
 	'cell-key-pressed/alt': 'years 2026-05-15 in 2026-05-01 at 2026-05-01 | ignored | []',

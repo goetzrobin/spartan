@@ -233,6 +233,7 @@ function daysStepped<D, Cause>(
 		case 'view-closed':
 		case 'month-cell-pressed':
 		case 'year-cell-pressed':
+		case 'cell-focused':
 		case 'cell-key-pressed': {
 			return brnCalendarIgnored(state);
 		}

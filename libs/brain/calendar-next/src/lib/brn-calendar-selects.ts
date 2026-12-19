@@ -1,12 +1,8 @@
-import { computed, Directive, inject, input, numberAttribute } from '@angular/core';
+import { computed, Directive, inject, input } from '@angular/core';
 import { type BrnDecision, brnOptional, type BrnProgramOutcome, type BrnUnset } from '@spartan-ng/brain/core';
-import { injectBrnCalendarYearSettings } from './brn-calendar-config';
+import { brnCalendarOptionalNumber, injectBrnCalendarYearSettings } from './brn-calendar-config';
 import { BRN_CALENDAR, type BrnCalendarRef } from './brn-calendar-token';
 import { brnCalendarMonthOptions, brnCalendarMonthPosition, brnCalendarYearOptions } from './model/brn-calendar-views';
-
-function optionalNumber(raw: unknown): number | undefined {
-	return raw === null || raw === undefined || raw === '' ? undefined : numberAttribute(raw);
-}
 
 function pickedOf(event: Event): number | null {
 	if (!(event.target instanceof HTMLSelectElement)) return null;
@@ -67,11 +63,11 @@ export class BrnCalendarYearSelect<D> {
 	public readonly monthInput = input<D | undefined, BrnUnset<D>>(undefined, { alias: 'month', transform: brnOptional });
 	public readonly yearsBeforeInput = input<number | undefined, unknown>(undefined, {
 		alias: 'yearsBefore',
-		transform: optionalNumber,
+		transform: brnCalendarOptionalNumber,
 	});
 	public readonly yearsAfterInput = input<number | undefined, unknown>(undefined, {
 		alias: 'yearsAfter',
-		transform: optionalNumber,
+		transform: brnCalendarOptionalNumber,
 	});
 
 	public readonly settings = injectBrnCalendarYearSettings({

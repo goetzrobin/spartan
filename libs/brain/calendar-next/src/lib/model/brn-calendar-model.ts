@@ -7,8 +7,8 @@ export type BrnCalendarState<D> =
 	| { readonly kind: 'resting'; readonly focused: D; readonly month: D }
 	| { readonly kind: 'active'; readonly focused: D; readonly month: D }
 	| { readonly kind: 'moving'; readonly focused: D; readonly month: D; readonly from: D }
-	| { readonly kind: 'months'; readonly focused: D; readonly month: D; readonly cursor: D }
-	| { readonly kind: 'years'; readonly focused: D; readonly month: D; readonly cursor: D };
+	| { readonly kind: 'months'; readonly focused: D; readonly month: D; readonly cursor: D; readonly from: D | null }
+	| { readonly kind: 'years'; readonly focused: D; readonly month: D; readonly cursor: D; readonly from: D | null };
 
 export type BrnCalendarDaysState<D> = Extract<
 	BrnCalendarState<D>,
@@ -43,11 +43,13 @@ export type BrnCalendarEvent<D, Cause> =
 	| { readonly type: 'view-closed' }
 	| { readonly type: 'month-cell-pressed'; readonly month: D }
 	| { readonly type: 'year-cell-pressed'; readonly year: D }
+	| { readonly type: 'cell-focused'; readonly cell: D }
 	| {
 			readonly type: 'cell-key-pressed';
 			readonly key: string;
 			readonly modifiers: readonly BrnModifierKey[];
 			readonly direction: BrnTextDirection;
+			readonly cell: D;
 			readonly cause: Cause;
 	  };
 

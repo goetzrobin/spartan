@@ -62,13 +62,13 @@ class HeldApp {
 	protected readonly _held = inject(PendingTasks).run(() => new Promise<void>((resolve) => setTimeout(resolve, HELD)));
 	public readonly today = new Date(2025, 7, 15);
 	public readonly calendars = [
-		{ id: 'single', mode: 'single', value: new Date(2025, 7, 20), months: 1, max: undefined },
+		{ id: 'single', mode: 'single', value: new Date(2025, 7, 20), months: 1, max: null },
 		{
 			id: 'multiple',
 			mode: 'multiple',
 			value: [new Date(2025, 7, 4), new Date(2025, 7, 6)],
 			months: 1,
-			max: undefined,
+			max: null,
 		},
 		{
 			id: 'range',
@@ -77,7 +77,7 @@ class HeldApp {
 			months: 2,
 			max: new Date(2025, 7, 31),
 		},
-		{ id: 'empty', mode: 'single', value: null, months: 1, max: undefined },
+		{ id: 'empty', mode: 'single', value: null, months: 1, max: null },
 	] as const;
 }
 
