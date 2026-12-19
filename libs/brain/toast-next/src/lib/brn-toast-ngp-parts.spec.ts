@@ -103,6 +103,16 @@ describe('BrnToast parts, after the ng-primitives toast tests', () => {
 		expect(element(test, 'root')).not.toHaveAttribute('data-swiping');
 	});
 
+	it('reflects the expanded signal via data-expanded [ngtoast-70]', async () => {
+		const test = await renderToastHost();
+		test.provider.add({ title: 'A', timeout: 0 });
+		await test.settle();
+		expect(element(test, 'root')).not.toHaveAttribute('data-expanded');
+		element(test, 'viewport').dispatchEvent(new MouseEvent('mouseenter'));
+		await test.settle();
+		expect(element(test, 'root')).toHaveAttribute('data-expanded');
+	});
+
 	it('updates the swipe amount while dragging [ngtoast-76]', async () => {
 		const test = await renderToastHost();
 		test.provider.add({ title: 'A', timeout: 0 });

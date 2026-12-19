@@ -514,6 +514,7 @@ toast-next has no 1.x: the 1.x toast is the sonner port, whose 1.x tests stay in
 8. `ngtoast-30` **keeps the tabindex while the window, not the page, takes focus away** (browser)
 9. `ngtoast-31` **takes back the tabindex it gave a toast once that toast loses focus** (browser)
 10. `ngtoast-32` **moves focus on as the toast starts to close, before an animate.leave removes it** (browser)
+    Ported with Base UI's exit: the closed toast stays mounted with `data-ending-style` for a frame instead of an `animate.leave` (`brn-toast-ngp-keyboard.spec.ts`).
 11. `ngtoast-33` **returns focus to the page when the last toast leaves a region that holds focus** (browser)
 12. `ngtoast-34` **keeps focus on a region that still shows toasts** (browser)
 13. `ngtoast-35` **returns focus to the page once the last toast closes in another region** (browser)
@@ -602,6 +603,7 @@ toast-next has no 1.x: the 1.x toast is the sonner port, whose 1.x tests stay in
    Ported with Base UI's `data-limited`: a new toast is neither limited nor inert (`brn-toast-ngp-parts.spec.ts`).
 5. `ngtoast-69` **is not swiping by default** (browser)
 6. `ngtoast-70` **reflects the expanded signal via data-expanded** (browser)
+   Ported with Base UI's presence attribute and its expanded state, which hovering the viewport sets: `data-expanded` is absent, then present (`brn-toast-ngp-parts.spec.ts`).
 7. `ngtoast-71` **exposes the duration as a custom property** (browser)
 8. `ngtoast-72` **sets data-paused while expanded** (browser)
 9. `ngtoast-73` **sets data-paused on persistent toasts** (browser)
