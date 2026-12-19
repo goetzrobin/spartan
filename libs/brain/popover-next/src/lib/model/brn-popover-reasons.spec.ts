@@ -321,3 +321,50 @@ describe('a popover created open', () => {
 		expect(run(plain, [{ type: 'parts-settled', trigger: T1 }]).steps[0]).toMatchObject({ commands: [] });
 	});
 });
+
+describe('owner-open and owner-close', () => {
+	it.each(['input-change', 'input-press', 'list-navigation'] as const)(
+		'opens with the reason %s the owner part gave, without naming a trigger',
+		(reason) => {
+			const { state, steps } = run(plain, [{ type: 'owner-open', reason }]);
+			expect(state).toMatchObject({ kind: 'open' });
+			expect(steps[0]?.request).toEqual({ open: true, reason, trigger: null });
+		},
+	);
+
+	it('only asks to open while controlled, with the reason the owner part gave', () => {
+		const { state, steps } = run(controlled, [{ type: 'owner-open', reason: 'input-change' }]);
+		expect(state).toMatchObject({ kind: 'closed' });
+		expect(steps[0]?.request).toEqual({ open: true, reason: 'input-change', trigger: null });
+	});
+
+	it('opens again with the owner reason while the popup closes', () => {
+		const { state, steps } = run(plain, [
+			press,
+			{ type: 'escape-key' },
+			{ type: 'owner-open', reason: 'input-change' },
+		]);
+		expect(state).toMatchObject({ kind: 'open' });
+		expect(steps[2]?.request).toEqual({ open: true, reason: 'input-change', trigger: null });
+	});
+
+	it('does nothing to a popup that is already open', () => {
+		const { state, steps } = run(plain, [press, { type: 'owner-open', reason: 'input-press' }]);
+		expect(state).toMatchObject({ kind: 'open' });
+		expect(steps[1]).toMatchObject({ commands: [], request: null });
+	});
+
+	it.each(['input-clear', 'none'] as const)('closes with the reason %s the owner part gave', (reason) => {
+		const { state, steps } = run(plain, [press, { type: 'owner-close', reason }]);
+		expect(state).toMatchObject({ kind: 'closing', reason, cause: 'dismissed' });
+		expect(steps[1]?.request).toEqual({ open: false, reason, trigger: T1 });
+		expect(brnPopoverReason(state)).toBe(reason);
+	});
+
+	it('does nothing to a closed popup', () => {
+		expect(run(plain, [{ type: 'owner-close', reason: 'input-clear' }]).steps[0]).toMatchObject({
+			commands: [],
+			request: null,
+		});
+	});
+});

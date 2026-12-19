@@ -20,6 +20,7 @@ import {
 	brnHoverReason,
 	brnPressOf,
 	brnPressOwner,
+	brnProgramRequest,
 	brnSwipeOpens,
 	openState,
 	openingCommands,
@@ -197,7 +198,8 @@ export function fromClosed(state: ClosedState, event: BrnStateEvent, context: Br
 			const owner = brnPressOwner(event.trigger, event.input, 'activate');
 			return withoutPendingHover(state, requestOpen(state, owner, 'swipe', context));
 		}
-		case 'program-close': {
+		case 'program-close':
+		case 'owner-close': {
 			return withoutPendingHover(state, unchanged(brnWithoutRequest(state)));
 		}
 		case 'dismiss': {
@@ -223,9 +225,11 @@ export function fromClosed(state: ClosedState, event: BrnStateEvent, context: Br
 		case 'anchor-pressed': {
 			return unchanged(state.openRequested === null ? state : { ...state, pressed: event.pressed });
 		}
-		case 'program-open': {
-			const owner = programOwner(event.trigger, state.lastTrigger);
-			return withoutPendingHover(state, requestOpen(state, owner, 'imperative-action', context));
+		case 'program-open':
+		case 'owner-open': {
+			const asked = brnProgramRequest(event);
+			const owner = programOwner(asked.trigger, state.lastTrigger);
+			return withoutPendingHover(state, requestOpen(state, owner, asked.reason, context));
 		}
 		case 'open-input': {
 			if (!event.open) {

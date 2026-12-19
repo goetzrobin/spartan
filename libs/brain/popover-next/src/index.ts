@@ -57,6 +57,8 @@ export type {
 	BrnOwnerRemoved,
 	BrnPopoverChangeReason,
 	BrnPopoverOpenedBy,
+	BrnPopoverOwnerCloseReason,
+	BrnPopoverOwnerOpenReason,
 	BrnPopoverState,
 	BrnPressInput,
 	BrnReleaseTiming,

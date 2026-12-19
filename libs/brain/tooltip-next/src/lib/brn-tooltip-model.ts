@@ -53,7 +53,11 @@ function dismissInstant(reason: BrnTooltipChangeReason): BrnTooltipInstant | nul
 		case 'disabled':
 		case 'scroll':
 		case 'cancel-open':
-		case 'item-press': {
+		case 'item-press':
+		case 'input-change':
+		case 'input-press':
+		case 'input-clear':
+		case 'list-navigation': {
 			return null;
 		}
 	}

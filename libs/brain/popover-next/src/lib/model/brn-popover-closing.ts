@@ -13,7 +13,7 @@ import type {
 	BrnTriggerId,
 	BrnTriggerTarget,
 } from './brn-popover-model';
-import { brnPropReopen, brnWithoutRequest, brnWithoutRequestFrom } from './brn-popover-owner';
+import { brnProgramRequest, brnPropReopen, brnWithoutRequest, brnWithoutRequestFrom } from './brn-popover-owner';
 import { brnAskToReopen, brnReopen } from './brn-popover-reopen';
 import {
 	brnAreaOwner,
@@ -211,7 +211,8 @@ export function fromClosing(state: ClosingState, event: BrnStateEvent, context: 
 		case 'timer-elapsed': {
 			return hoverWhileClosing(state, event, context);
 		}
-		case 'program-close': {
+		case 'program-close':
+		case 'owner-close': {
 			return forgetPendingHover(brnWithoutRequest(state));
 		}
 		case 'parent-released':
@@ -230,9 +231,11 @@ export function fromClosing(state: ClosingState, event: BrnStateEvent, context: 
 		case 'dismiss': {
 			return dismissWhileClosing(state, event.reason, context);
 		}
-		case 'program-open': {
-			const owner = programOwner(event.trigger, ownerTrigger(state.owner));
-			const request: BrnPopoverChange = { open: true, reason: 'imperative-action', trigger: event.trigger };
+		case 'program-open':
+		case 'owner-open': {
+			const asked = brnProgramRequest(event);
+			const owner = programOwner(asked.trigger, ownerTrigger(state.owner));
+			const request: BrnPopoverChange = { open: true, reason: asked.reason, trigger: asked.trigger };
 			return context.controlled
 				? brnAskToReopen(state, owner, request)
 				: brnReopen(state, owner, context, request, 'impatient');
