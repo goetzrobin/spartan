@@ -264,7 +264,7 @@ The viewport takes the pointer and touch input of a swipe to dismiss: where a sw
 8. `drw-131` **clears nested swiping when a nested drawer swipe is reversed before release** (browser)
 9. `drw-132` **prevents touchmove at scroll top when swiping down on scrollable content** (browser)
 10. `drw-133` **prevents touchmove at scroll bottom when swiping up on scrollable content** (browser)
-11. `drw-134` **prevents touchmove when a scrollable ancestor wraps the popup at the top** (browser; missing feature)
+11. `drw-134` **prevents touchmove when a scrollable ancestor wraps the popup at the top** (browser)
 12. `drw-135` **starts a swipe away from the page scroll edge when the body is a scroll container** (browser; missing feature)
 13. `drw-136` **prevents touchmove when there is no scroll container** (browser)
 14. `drw-137` **does not block touchmove on native range inputs** (browser)

@@ -1,3 +1,6 @@
+import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { BrnDrawerImports } from '../index';
 import { need, settle } from './brn-drawer-testing.test';
 import { closes, fakeOverflow, render, restoreAll, restores } from './brn-drawer-touch-testing.test';
 import { fireTouch, pointHitsAt } from './brn-drawer-viewport-testing.test';
@@ -40,7 +43,44 @@ async function swipeFromScrollEdge(edge: EdgeCase) {
 	return { swiping, closes: closes(fixture.componentInstance) };
 }
 
+@Component({
+	imports: [BrnDrawerImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div brnDrawer [open]="true" swipeDirection="down">
+			<div brnDrawerViewport *brnDrawerPortal style="position: fixed; inset: 0">
+				<div brnDrawerBackdrop data-testid="backdrop"></div>
+				<div data-testid="scroll" style="overflow-y: auto; max-height: 40px">
+					<div brnDrawerPopup>
+						<div brnDrawerContent>
+							<span data-testid="item">Scrollable content</span>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	`,
+})
+class WrappedPopupHost {}
+
 describe('BrnDrawerViewport swipes from a scroll edge, from Base UI DrawerViewport.test.tsx', () => {
+	it('prevents touchmove when a scrollable ancestor wraps the popup at the top [drw-134]', async () => {
+		const fixture = TestBed.createComponent(WrappedPopupHost);
+		await settle(fixture);
+		const scroll = need('scroll');
+		const item = need('item');
+		fakeOverflow(scroll, 'y', 120, 40);
+		scroll.scrollTop = 0;
+		restores.push(pointHitsAt(() => item));
+
+		fireTouch(item, 'touchstart', [{ clientX: 0, clientY: 0 }]);
+		const prevented = !fireTouch(item, 'touchmove', [{ clientX: 0, clientY: 10 }]);
+		await settle(fixture);
+
+		expect(prevented).toBe(true);
+		expect(need('backdrop')).toHaveAttribute('data-swiping');
+	});
+
 	it('dismisses from a bottom-edge scroll container with a touch swipe up [drw-149]', async () => {
 		const result = await swipeFromScrollEdge({ direction: 'up', axis: 'y', scrolled: 80, from: [0, 140], to: [0, 0] });
 		expect(result).toEqual({ swiping: true, closes: [[false, 'swipe']] });
