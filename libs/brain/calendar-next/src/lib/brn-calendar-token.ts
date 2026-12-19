@@ -9,6 +9,7 @@ export interface BrnCalendarRef<D> {
 	readonly place: Signal<BrnCalendarPlace<D>>;
 	readonly months: Signal<readonly D[]>;
 	readonly rootId: Signal<string>;
+	readonly daysMark: string;
 	readonly disabled: Signal<boolean>;
 	readonly name: Signal<string | null>;
 	readonly form: Signal<string | undefined>;

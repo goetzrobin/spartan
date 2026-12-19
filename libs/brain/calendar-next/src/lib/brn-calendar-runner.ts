@@ -4,9 +4,11 @@ import { BRN_CALENDAR_DAY_MARK, BRN_CALENDAR_MONTH_MARK, BRN_CALENDAR_ROOT_MARK 
 import type { BrnCalendarCommand } from './model/brn-calendar-model';
 import { brnCalendarSelectionValue, type BrnCalendarValue } from './model/brn-calendar-selection';
 
+const DAYS = `[${BRN_CALENDAR_DAY_MARK}]`;
+
 export interface BrnCalendarRunnerContext<D> {
 	readonly element: HTMLElement;
-	readonly rootId: () => string;
+	readonly daysMark: string;
 	readonly control: BrnFormControlRef<BrnCalendarValue<D>>;
 	readonly focusedDateChange: OutputEmitterRef<D>;
 	readonly monthChange: OutputEmitterRef<D>;
@@ -21,11 +23,17 @@ export function brnRunCalendarCommand<D>(
 ): void {
 	switch (command.type) {
 		case 'focus-day': {
-			const day = `[${BRN_CALENDAR_DAY_MARK}="${context.key(command.date)}"]`;
-			const month = `[${BRN_CALENDAR_MONTH_MARK}="${context.monthKey(command.month)}"]`;
+			const day = context.key(command.date);
+			const month = context.monthKey(command.month);
 			context.afterRender(() => {
-				const root = `[${BRN_CALENDAR_ROOT_MARK}="${context.rootId()}"]`;
-				context.element.querySelector<HTMLElement>(`${day}${month}${root}`)?.focus();
+				Array.from(context.element.querySelectorAll<HTMLElement>(DAYS))
+					.find(
+						(button) =>
+							button.getAttribute(BRN_CALENDAR_DAY_MARK) === day &&
+							button.getAttribute(BRN_CALENDAR_MONTH_MARK) === month &&
+							button.getAttribute(BRN_CALENDAR_ROOT_MARK) === context.daysMark,
+					)
+					?.focus();
 			});
 			return;
 		}

@@ -102,9 +102,11 @@ export class BrnCalendarRoot<D> implements BrnCalendarRef<D> {
 	private readonly _adapter = injectDateAdapter<D>();
 	private readonly _providedDirection = inject(BRN_TEXT_DIRECTION, { optional: true });
 	private readonly _injector = inject(Injector);
-	private readonly _generatedId = inject(BrnIds).next('brn-calendar-root-');
+	private readonly _ids = inject(BrnIds);
+	private readonly _generatedId = this._ids.next('brn-calendar-root-');
 	private readonly _now = this._adapter.now();
 	public readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+	public readonly daysMark = this._ids.next('brn-calendar-days-');
 
 	public readonly modeInput = input<BrnCalendarMode | undefined, BrnUnset<BrnCalendarMode>>(undefined, {
 		alias: 'mode',
@@ -152,7 +154,7 @@ export class BrnCalendarRoot<D> implements BrnCalendarRef<D> {
 		run: (command) => {
 			brnRunCalendarCommand(command, {
 				element: this.element,
-				rootId: this.rootId,
+				daysMark: this.daysMark,
 				control: this._control,
 				focusedDateChange: this.focusedDateChange,
 				monthChange: this.monthChange,
@@ -222,7 +224,7 @@ export class BrnCalendarRoot<D> implements BrnCalendarRef<D> {
 	}
 
 	public holdsDay(target: EventTarget | null): boolean {
-		return target instanceof Element && target.getAttribute(BRN_CALENDAR_ROOT_MARK) === this.rootId();
+		return target instanceof Element && target.getAttribute(BRN_CALENDAR_ROOT_MARK) === this.daysMark;
 	}
 
 	public setValue(value: BrnCalendarValue<D>): void {
