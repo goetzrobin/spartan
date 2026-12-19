@@ -755,7 +755,8 @@ Called from PopoverPopup.test.tsx for a non-modal and a modal popover (`focusTra
 
 1. `focus-conformance-2` **focuses the first focusable element by default** (browser; covered)
    New for the popover in v1.10.0.
-2. `focus-conformance-3` **focuses the checked radio of a named group by default** (browser; gap)
+2. `focus-conformance-3` **focuses the checked radio of a named group by default** (browser; covered)
+   brn-popover-focus-radio.spec.ts: "focuses the checked radio of a named group by default".
    New for the popover in v1.10.0.
 3. `focus-conformance-4` **focuses an element with autoFocus by default** (browser; gap)
    New for the popover in v1.10.0.

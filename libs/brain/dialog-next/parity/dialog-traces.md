@@ -541,7 +541,8 @@ Ours has no `initialFocus` input. Focus goes to an element with the `autofocus` 
 1. `dlg-167` **focuses the first focusable element by default** (browser; covered)
    brain: "moves focus into the dialog and keeps Tab inside it".
    Moved upstream in v1.10.0 (#6488) from popupFocusPropsTests to popupFocusConformanceTests.
-2. `dlg-220` **focuses the checked radio of a named group by default** (browser; gap)
+2. `dlg-220` **focuses the checked radio of a named group by default** (browser; covered)
+   brn-dialog-focus-radio.spec.ts: "focuses the checked radio of a named group by default".
    New for the dialog in v1.10.0.
 3. `dlg-221` **focuses an element with autoFocus by default** (browser; gap)
    New for the dialog in v1.10.0.
