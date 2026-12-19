@@ -1,0 +1,49 @@
+import type { BrnFilterGroupKey } from '@spartan-ng/brain/filter-next';
+import { brnComboboxHighlightOf } from './brn-combobox-list';
+import type { BrnComboboxContext, BrnComboboxState } from './brn-combobox-model';
+import { brnComboboxSelectedKeys, brnComboboxVisibleEntries } from './brn-combobox-query';
+import { brnComboboxValueIsEmpty } from './brn-combobox-selection';
+
+export function brnComboboxHighlighted<Key, Value>(state: BrnComboboxState<Key, Value>): Key | null {
+	const highlight = brnComboboxHighlightOf(state);
+	return highlight.kind === 'item' ? highlight.key : null;
+}
+
+export function brnComboboxInputValue<Key, Value>(state: BrnComboboxState<Key, Value>): string {
+	return state.kind === 'destroyed' ? '' : state.inputValue;
+}
+
+export function brnComboboxItemVisible<Key, Value>(
+	state: BrnComboboxState<Key, Value>,
+	key: Key,
+	limit: number | null,
+): boolean {
+	return brnComboboxVisibleEntries(state, limit).some((entry) => entry.key === key);
+}
+
+export function brnComboboxItemSelected<Key, Value>(
+	state: BrnComboboxState<Key, Value>,
+	key: Key,
+	context: BrnComboboxContext<Key, Value>,
+): boolean {
+	return state.kind !== 'destroyed' && brnComboboxSelectedKeys(state, context).includes(key);
+}
+
+export function brnComboboxListEmpty<Key, Value>(state: BrnComboboxState<Key, Value>, limit: number | null): boolean {
+	return state.kind !== 'destroyed' && brnComboboxVisibleEntries(state, limit).length === 0;
+}
+
+export function brnComboboxGroupHidden<Key, Value>(
+	state: BrnComboboxState<Key, Value>,
+	group: BrnFilterGroupKey,
+	limit: number | null,
+): boolean {
+	if (state.kind === 'destroyed') return false;
+	const members = state.entries.filter((entry) => entry.group === group);
+	const visible = brnComboboxVisibleEntries(state, limit);
+	return members.length > 0 && !members.some((entry) => visible.includes(entry));
+}
+
+export function brnComboboxFilled<Key, Value>(state: BrnComboboxState<Key, Value>): boolean {
+	return state.kind !== 'destroyed' && !brnComboboxValueIsEmpty(state.value);
+}

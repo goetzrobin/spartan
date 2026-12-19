@@ -1,0 +1,198 @@
+import { BRN_LIST_NO_HIGHLIGHT, brnListHighlightOf } from '@spartan-ng/brain/core/pure';
+import type { BrnSelectedValue } from '@spartan-ng/brain/select-next';
+import {
+	brnComboboxComposing,
+	brnComboboxInputEdited,
+	brnComboboxInputValueChanged,
+	brnComboboxKeyPressed,
+} from './brn-combobox-input';
+import { BRN_COMBOBOX_LIST_SETTLE, brnComboboxListed, brnComboboxSettled } from './brn-combobox-list';
+import {
+	type BrnComboboxContext,
+	type BrnComboboxEvent,
+	type BrnComboboxLive,
+	type BrnComboboxOpen,
+	type BrnComboboxState,
+	type BrnComboboxStep,
+	brnComboboxStepped,
+	brnComboboxUnchanged,
+} from './brn-combobox-model';
+import { brnComboboxPopupClosed, brnComboboxPopupHidden, brnComboboxPopupOpened } from './brn-combobox-popup';
+import { brnComboboxLabelOf, brnComboboxRendered } from './brn-combobox-query';
+import {
+	brnComboboxClearPressed,
+	brnComboboxItemPressed,
+	brnComboboxValueChanged,
+	brnComboboxValueSettled,
+} from './brn-combobox-selection';
+
+type Live<Key, Value> = BrnComboboxLive<Key, Value>;
+type Open<Key, Value> = BrnComboboxOpen<Key, Value>;
+type Step<Key, Value, Cause> = BrnComboboxStep<Key, Value, Cause>;
+
+export function brnInitialComboboxState<Key, Value>(
+	value: BrnSelectedValue<Value>,
+	inputValue: string | null,
+	context: BrnComboboxContext<Key, Value>,
+): BrnComboboxState<Key, Value> {
+	const derived = context.inputInsidePopup ? '' : brnComboboxLabelOf(value, context);
+	return {
+		kind: 'closed',
+		entries: [],
+		value,
+		inputValue: inputValue ?? derived,
+		result: { kind: 'unfiltered' },
+		pending: { kind: 'none' },
+		opening: 'none',
+	};
+}
+
+function whenOpen<Key, Value, Cause>(
+	state: Live<Key, Value>,
+	step: (open: Open<Key, Value>) => Step<Key, Value, Cause>,
+): Step<Key, Value, Cause> {
+	switch (state.kind) {
+		case 'open': {
+			return step(state);
+		}
+		case 'closed':
+		case 'closing': {
+			return brnComboboxUnchanged(state);
+		}
+	}
+}
+
+function hovered<Key, Value, Cause>(
+	state: Open<Key, Value>,
+	event: Extract<BrnComboboxEvent<Key, Value, Cause>, { readonly type: 'item-hovered' }>,
+	context: BrnComboboxContext<Key, Value>,
+): Step<Key, Value, Cause> {
+	if (!event.moved) return brnComboboxUnchanged(state);
+	const pointed: Open<Key, Value> = { ...state, modality: 'pointer' };
+	if (!context.highlightItemOnHover) return brnComboboxStepped(pointed);
+	const rendered = brnComboboxRendered(state.entries, state.result, context.limit);
+	const highlight = brnListHighlightOf(rendered, event.key, 'pointer');
+	if (highlight.kind === 'none') return brnComboboxStepped(pointed);
+	return brnComboboxSettled(state, { ...pointed, highlight }, context, BRN_COMBOBOX_LIST_SETTLE);
+}
+
+function left<Key, Value, Cause>(
+	state: Open<Key, Value>,
+	event: Extract<BrnComboboxEvent<Key, Value, Cause>, { readonly type: 'items-left' }>,
+	context: BrnComboboxContext<Key, Value>,
+): Step<Key, Value, Cause> {
+	const clears =
+		event.pointerType !== 'touch' &&
+		event.to === 'outside' &&
+		state.modality === 'pointer' &&
+		context.highlightItemOnHover &&
+		!context.keepHighlight &&
+		state.highlight.kind === 'item';
+	if (!clears) return brnComboboxUnchanged(state);
+	return brnComboboxSettled(state, { ...state, highlight: BRN_LIST_NO_HIGHLIGHT }, context, {
+		cause: 'list',
+		opening: 'none',
+		clearedBy: 'pointer',
+	});
+}
+
+function inputPressed<Key, Value, Cause>(
+	state: Live<Key, Value>,
+	cause: Cause,
+	context: BrnComboboxContext<Key, Value>,
+): Step<Key, Value, Cause> {
+	if (context.disabled) return brnComboboxUnchanged(state);
+	switch (state.kind) {
+		case 'open': {
+			return brnComboboxStepped({ ...state, modality: 'pointer' });
+		}
+		case 'closed':
+		case 'closing': {
+			if (!context.openOnInputClick) return brnComboboxUnchanged(state);
+			return brnComboboxStepped(state, [{ type: 'request-open', reason: 'input-press', cause }]);
+		}
+	}
+}
+
+function live<Key, Value, Cause>(
+	state: Live<Key, Value>,
+	event: BrnComboboxEvent<Key, Value, Cause>,
+	context: BrnComboboxContext<Key, Value>,
+): Step<Key, Value, Cause> {
+	switch (event.type) {
+		case 'item-added':
+		case 'item-changed':
+		case 'item-removed':
+		case 'matching-changed': {
+			return brnComboboxListed(state, event, context);
+		}
+		case 'value-changed': {
+			if (event.value.kind !== state.value.kind) return brnComboboxUnchanged(state);
+			return brnComboboxValueChanged(state, event.value, context);
+		}
+		case 'value-settled': {
+			return brnComboboxValueSettled(state, event.taken, context);
+		}
+		case 'input-value-changed': {
+			return brnComboboxInputValueChanged(state, event.value, event.reason, context);
+		}
+		case 'input-value-input-changed': {
+			if (event.value === state.inputValue) return brnComboboxUnchanged(state);
+			return brnComboboxInputValueChanged(state, event.value, 'none', context);
+		}
+		case 'input-edited': {
+			if (event.composing) return brnComboboxComposing(state, event.value, event.cause, context);
+			return brnComboboxInputEdited(state, event.value, event.typed, event.cause, context);
+		}
+		case 'composition-ended': {
+			return brnComboboxInputEdited(state, event.value, true, event.cause, context);
+		}
+		case 'key-pressed': {
+			return brnComboboxKeyPressed(state, event.press, event.cause, context);
+		}
+		case 'input-pressed': {
+			return inputPressed(state, event.cause, context);
+		}
+		case 'item-hovered': {
+			return whenOpen(state, (open) => hovered(open, event, context));
+		}
+		case 'items-left': {
+			return whenOpen(state, (open) => left(open, event, context));
+		}
+		case 'item-pressed': {
+			return whenOpen(state, (open) => brnComboboxItemPressed(open, event.key, event.cause, context));
+		}
+		case 'clear-pressed': {
+			return brnComboboxClearPressed(state, event.cause, context);
+		}
+		case 'popup-opened': {
+			return brnComboboxPopupOpened(state, context);
+		}
+		case 'popup-closed': {
+			return brnComboboxPopupClosed(state, context);
+		}
+		case 'popup-hidden': {
+			return brnComboboxPopupHidden(state, context);
+		}
+		case 'destroyed': {
+			return brnComboboxStepped({ kind: 'destroyed' });
+		}
+	}
+}
+
+export function nextBrnComboboxState<Key, Value, Cause>(
+	state: BrnComboboxState<Key, Value>,
+	event: BrnComboboxEvent<Key, Value, Cause>,
+	context: BrnComboboxContext<Key, Value>,
+): Step<Key, Value, Cause> {
+	switch (state.kind) {
+		case 'destroyed': {
+			return brnComboboxUnchanged(state);
+		}
+		case 'closed':
+		case 'open':
+		case 'closing': {
+			return live(state, event, context);
+		}
+	}
+}
