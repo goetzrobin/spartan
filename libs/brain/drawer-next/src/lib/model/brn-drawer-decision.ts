@@ -20,7 +20,13 @@ export function brnDrawerDecided(
 	}
 	if (step.state.kind === 'dismissing') {
 		return {
-			state: { kind: 'resting', layout: step.state.layout, height: step.state.height, snap: before.snap },
+			state: {
+				kind: 'resting',
+				popup: step.state.popup,
+				layout: step.state.layout,
+				height: step.state.height,
+				snap: before.snap,
+			},
 			commands: step.commands.filter((command) => command.type === 'release-pointer'),
 		};
 	}

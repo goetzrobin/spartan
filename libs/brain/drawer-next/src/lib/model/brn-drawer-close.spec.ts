@@ -95,4 +95,27 @@ describe('BrnDrawer close', () => {
 			false,
 		]);
 	});
+
+	it('restores instead of deciding a release once the popup unmounted mid-swipe, as drw-182', () => {
+		const flick: readonly BrnDrawerEvent[] = [
+			{ type: 'swipe-pressed', source: mouse, pointer: pointer(0, 1000) },
+			{ type: 'swipe-moved', source: mouse, pointer: pointer(20, 1001) },
+		];
+		const release: BrnDrawerEvent = { type: 'swipe-released', source: mouse, pointer: pointer(30, 1003) };
+		const mounted = after([...flick, { type: 'swipe-moved', source: mouse, pointer: pointer(30, 1002) }]);
+		const unmounted = after([
+			...flick,
+			{ type: 'popup-unmounted' },
+			{ type: 'swipe-moved', source: mouse, pointer: pointer(30, 1002) },
+		]);
+
+		expect(nextBrnDrawerState(mounted, release, context).state.kind).toBe('dismissing');
+		expect(unmounted.kind).toBe('swiping');
+		const step = nextBrnDrawerState(unmounted, release, context);
+		expect([step.state.kind, step.state.kind === 'destroyed' ? null : step.state.popup]).toEqual([
+			'resting',
+			'unmounted',
+		]);
+		expect(step.commands).toEqual([{ type: 'release-pointer', pointerId: 1 }]);
+	});
 });
