@@ -65,7 +65,7 @@ The react-day-picker part also uses the **react-only** status (a test of React i
 5. `ngdp-13` **should not navigate when disabled** (browser; covered)
    brn-calendar-month-buttons.ng-primitives.spec.ts: "should not navigate when disabled".
 6. `ngdp-14` **should be disabled when max date is in current month** (browser; covered)
-   brn-calendar-nav-button.spec.ts: "disables next when max is the last day of the focused month".
+   brn-calendar-nav-button.spec.ts: "disables next when max is the last day of the focused month". Difference (calendar-next): a blocked month button is not natively disabled; it has aria-disabled="true" and tabindex="-1" (rdp-485), and the test asserts aria-disabled.
 7. `ngdp-15` **should not be disabled when max date is in next month** (browser; covered)
    brn-calendar-nav-button.spec.ts: "focuses the constrained day when max cuts the target month and that day is enabled".
 8. `ngdp-16` **should set time to midnight when navigating** (browser; covered)
@@ -92,7 +92,7 @@ The react-day-picker part also uses the **react-only** status (a test of React i
 5. `ngdp-24` **should not navigate when disabled** (browser; covered)
    brn-calendar-month-buttons.ng-primitives.spec.ts: "should not navigate when disabled".
 6. `ngdp-25` **should be disabled when min date is in current month** (browser; covered)
-   brn-calendar-nav-button.spec.ts: "disables previous when min is the first day of the focused month".
+   brn-calendar-nav-button.spec.ts: "disables previous when min is the first day of the focused month". Difference (calendar-next): a blocked month button is not natively disabled; it has aria-disabled="true" and tabindex="-1" (rdp-485), and the test asserts aria-disabled.
 7. `ngdp-26` **should not be disabled when min date is in previous month** (browser; covered)
    brn-calendar-month-buttons.ng-primitives.spec.ts: "should not be disabled when min date is in previous month".
 8. `ngdp-27` **should set time to midnight when navigating** (browser; covered)
@@ -2062,7 +2062,7 @@ Maps onto components: the Dropdown example renders DayPicker, which is our brain
 467. `rdp-467` **should display the year** (browser; covered)
      hlm-calendar-dropdown.react-day-picker.spec.ts: "should display the year".
 468. `rdp-468` **should display the first available month when selecting a month before startMonth** (browser; covered)
-     hlm-calendar-dropdown.react-day-picker.spec.ts: "should display the first available month when selecting a month before startMonth". A month or year pick outside min and max shows the nearest month inside them.
+     hlm-calendar-dropdown.react-day-picker.spec.ts: "should display the first available month when selecting a month before startMonth". A month or year pick outside min and max shows the nearest month inside them. A year option is disabled only when the whole year lies outside min and max, so the year select of brn-calendar-selects.1x.spec.ts "disables the months and years that lie wholly outside min and max" now leaves 2027 enabled.
 469. `rdp-469` **should display the last available month when selecting a month after endMonth** (browser; covered)
      hlm-calendar-dropdown.react-day-picker.spec.ts: "should display the last available month when selecting a month after endMonth". A month or year pick outside min and max shows the nearest month inside them.
 
@@ -4307,9 +4307,12 @@ Every 1.x test of the date picker and calendar, once, under its spec file, with 
 2. `old-cal-14` **keeps previous enabled when dateDisabled rejects only the same day number in the target month** (browser)
 3. `old-cal-15` **focuses the same day number when that day is enabled in the target month** (browser)
 4. `old-cal-16` **disables next when max is the last day of the focused month** (browser)
+   Difference (calendar-next): a blocked month button is not natively disabled; it has aria-disabled="true" and tabindex="-1" (rdp-485), and the test asserts aria-disabled.
 5. `old-cal-17` **disables previous when min is the first day of the focused month** (browser)
+   Difference (calendar-next): a blocked month button is not natively disabled; it has aria-disabled="true" and tabindex="-1" (rdp-485), and the test asserts aria-disabled.
 6. `old-cal-18` **focuses the constrained day when max cuts the target month and that day is enabled** (browser)
 7. `old-cal-19` **disables next when dateDisabled rejects every day in the target month** (browser)
+   Difference (calendar-next): a blocked month button is not natively disabled; it has aria-disabled="true" and tabindex="-1" (rdp-485), and the test asserts aria-disabled.
 
 ### libs/brain/calendar/src/lib/i18n/calendar-i18n.spec.ts
 

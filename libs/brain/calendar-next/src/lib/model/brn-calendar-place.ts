@@ -7,6 +7,7 @@ import {
 	brnCalendarCompareMonths,
 	brnCalendarDayInMonth,
 	brnCalendarMonthStart,
+	brnCalendarSameDay,
 	brnCalendarShiftMonthStart,
 } from './brn-calendar-dates';
 import type { BrnCalendarContext, BrnCalendarState } from './brn-calendar-model';
@@ -107,9 +108,14 @@ export function brnCalendarAdopted<D>(state: BrnCalendarState<D>, context: BrnCa
 		case 'pristine': {
 			return state;
 		}
+		case 'moving': {
+			const { focused, month } = brnCalendarPlace(state, context);
+			return brnCalendarSameDay(context.dates, focused, state.focused)
+				? { ...state, focused, month }
+				: { kind: 'active', focused, month };
+		}
 		case 'resting':
 		case 'active':
-		case 'moving':
 		case 'months':
 		case 'years':
 		case 'months-moving':

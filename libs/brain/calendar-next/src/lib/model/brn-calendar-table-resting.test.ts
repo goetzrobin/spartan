@@ -7,12 +7,16 @@ export const BRN_CALENDAR_TABLE_RESTING: Record<CalendarColumn, string> = {
 		'active 2026-05-14 in 2026-05-01 | accepted | [{"type":"emit-focused-change","date":"2026-05-14"}]',
 	'day-focused/other-month':
 		'active 2026-06-02 in 2026-06-01 | accepted | [{"type":"emit-focused-change","date":"2026-06-02"},{"type":"emit-month-change","month":"2026-06-01"}]',
+	'day-focused/month-held':
+		'active 2026-05-20 in 2026-05-01 | accepted | [{"type":"emit-focused-change","date":"2026-05-20"}]',
+	'day-focused/month-elsewhere':
+		'active 2026-08-20 in 2026-08-01 | accepted | [{"type":"emit-focused-change","date":"2026-08-20"},{"type":"emit-month-change","month":"2026-08-01"}]',
 	'days-blurred': 'resting 2026-05-15 in 2026-05-01 | ignored | []',
-	'days-blurred/month-elsewhere': 'resting 2026-08-15 in 2026-08-01 | ignored | []',
-	'month-input': 'resting 2026-05-15 in 2026-05-01 | ignored | []',
-	'month-input/elsewhere': 'resting 2026-08-15 in 2026-08-01 | ignored | []',
-	'month-input/to-the-selected-day': 'resting 2026-08-20 in 2026-08-01 | ignored | []',
-	'month-input/before-min': 'resting 2026-04-20 in 2026-04-01 | ignored | []',
+	'days-blurred/month-elsewhere': 'resting 2026-05-15 in 2026-05-01 | ignored | []',
+	'month-input': 'resting 2026-05-15 in 2026-05-01 | accepted | []',
+	'month-input/elsewhere': 'resting 2026-08-15 in 2026-08-01 | accepted | []',
+	'month-input/to-the-selected-day': 'resting 2026-08-20 in 2026-08-01 | accepted | []',
+	'month-input/before-min': 'resting 2026-04-20 in 2026-04-01 | accepted | []',
 	'key-pressed':
 		'moving 2026-05-16 in 2026-05-01 from 2026-05-15 | accepted | [{"type":"prevent-default","cause":"key"},{"type":"focus-day","date":"2026-05-16","month":"2026-05-01"},{"type":"emit-focused-change","date":"2026-05-16"}]',
 	'key-pressed/from-the-day-focus-leaves':
@@ -21,6 +25,10 @@ export const BRN_CALENDAR_TABLE_RESTING: Record<CalendarColumn, string> = {
 		'moving 2026-05-12 in 2026-05-01 from 2026-05-13 | accepted | [{"type":"prevent-default","cause":"key"},{"type":"focus-day","date":"2026-05-12","month":"2026-05-01"},{"type":"emit-focused-change","date":"2026-05-12"}]',
 	'key-pressed/enter-from-the-day-focus-leaves':
 		'active 2026-05-13 in 2026-05-01 | accepted | [{"type":"prevent-default","cause":"key"},{"type":"propose-change","selection":{"mode":"single","value":"2026-05-13","required":false},"reason":"keyboard","cause":"key"},{"type":"emit-focused-change","date":"2026-05-13"}]',
+	'key-pressed/month-held-from-the-day-focus-leaves':
+		'moving 2026-05-14 in 2026-05-01 from 2026-05-13 | accepted | [{"type":"prevent-default","cause":"key"},{"type":"focus-day","date":"2026-05-14","month":"2026-05-01"},{"type":"emit-focused-change","date":"2026-05-14"}]',
+	'key-pressed/month-elsewhere':
+		'active 2026-08-01 in 2026-08-01 | accepted | [{"type":"prevent-default","cause":"key"},{"type":"focus-day","date":"2026-09-01","month":"2026-09-01"},{"type":"emit-focused-change","date":"2026-09-01"},{"type":"emit-month-change","month":"2026-09-01"}]',
 	'key-pressed/rtl':
 		'moving 2026-05-14 in 2026-05-01 from 2026-05-15 | accepted | [{"type":"prevent-default","cause":"key"},{"type":"focus-day","date":"2026-05-14","month":"2026-05-01"},{"type":"emit-focused-change","date":"2026-05-14"}]',
 	'key-pressed/left':
@@ -59,7 +67,7 @@ export const BRN_CALENDAR_TABLE_RESTING: Record<CalendarColumn, string> = {
 	'day-pressed':
 		'active 2026-05-20 in 2026-05-01 | accepted | [{"type":"propose-change","selection":{"mode":"single","value":"2026-05-20","required":false},"reason":"day-press","cause":"click"},{"type":"focus-day","date":"2026-05-20","month":"2026-05-01"},{"type":"emit-focused-change","date":"2026-05-20"}]',
 	'day-pressed/month-held':
-		'active 2026-06-02 in 2026-06-01 | accepted | [{"type":"propose-change","selection":{"mode":"single","value":"2026-06-02","required":false},"reason":"day-press","cause":"click"},{"type":"focus-day","date":"2026-06-02","month":"2026-06-01"},{"type":"emit-focused-change","date":"2026-06-02"},{"type":"emit-month-change","month":"2026-06-01"}]',
+		'active 2026-05-15 in 2026-05-01 | accepted | [{"type":"propose-change","selection":{"mode":"single","value":"2026-06-02","required":false},"reason":"day-press","cause":"click"},{"type":"focus-day","date":"2026-06-02","month":"2026-06-01"},{"type":"emit-focused-change","date":"2026-06-02"},{"type":"emit-month-change","month":"2026-06-01"}]',
 	'day-pressed/outside':
 		'active 2026-06-02 in 2026-06-01 | accepted | [{"type":"propose-change","selection":{"mode":"single","value":"2026-06-02","required":false},"reason":"day-press","cause":"click"},{"type":"focus-day","date":"2026-06-02","month":"2026-06-01"},{"type":"emit-focused-change","date":"2026-06-02"},{"type":"emit-month-change","month":"2026-06-01"}]',
 	'day-pressed/disabled-day': 'resting 2026-05-15 in 2026-05-01 | ignored | []',
@@ -124,9 +132,9 @@ export const BRN_CALENDAR_TABLE_RESTING: Record<CalendarColumn, string> = {
 	'next-month-pressed':
 		'resting 2026-06-15 in 2026-06-01 | accepted | [{"type":"emit-focused-change","date":"2026-06-15"},{"type":"emit-month-change","month":"2026-06-01"}]',
 	'next-month-pressed/month-held':
-		'resting 2026-06-15 in 2026-06-01 | accepted | [{"type":"emit-focused-change","date":"2026-06-15"},{"type":"emit-month-change","month":"2026-06-01"}]',
+		'resting 2026-05-15 in 2026-05-01 | accepted | [{"type":"emit-focused-change","date":"2026-06-15"},{"type":"emit-month-change","month":"2026-06-01"}]',
 	'next-month-pressed/month-elsewhere':
-		'resting 2026-09-15 in 2026-09-01 | accepted | [{"type":"emit-focused-change","date":"2026-09-15"},{"type":"emit-month-change","month":"2026-09-01"}]',
+		'resting 2026-08-15 in 2026-08-01 | accepted | [{"type":"emit-focused-change","date":"2026-09-15"},{"type":"emit-month-change","month":"2026-09-01"}]',
 	'next-month-pressed/cut':
 		'resting 2026-06-10 in 2026-06-01 | accepted | [{"type":"emit-focused-change","date":"2026-06-10"},{"type":"emit-month-change","month":"2026-06-01"}]',
 	'next-month-pressed/max-in-the-shown-months': 'resting 2026-05-15 in 2026-05-01 | ignored | []',

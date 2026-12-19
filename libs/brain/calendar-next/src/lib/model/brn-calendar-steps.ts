@@ -31,21 +31,40 @@ function stepped<D, Cause>(
 	}
 }
 
+function announcing<D, Cause>(
+	state: BrnCalendarState<D>,
+	step: BrnCalendarStep<D, Cause>,
+	context: BrnCalendarContext<D>,
+): BrnCalendarStep<D, Cause> {
+	const shown = brnCalendarPlace(state, context);
+	const held = brnCalendarAnnouncedPlace(state, context, shown);
+	const asked = brnCalendarAnnouncedPlace(step.state, context, shown);
+	const announced: BrnCalendarCommand<D, Cause>[] = [];
+	if (!brnCalendarSameDay(context.dates, held.focused, asked.focused)) {
+		announced.push({ type: 'emit-focused-change', date: asked.focused });
+	}
+	if (!brnCalendarSameDay(context.dates, held.month, asked.month)) {
+		announced.push({ type: 'emit-month-change', month: asked.month });
+	}
+	return {
+		state: brnCalendarAdopted(step.state, context),
+		commands: [...step.commands, ...announced],
+		result: step.result,
+	};
+}
+
 export function nextBrnCalendarState<D, Cause>(
 	state: BrnCalendarState<D>,
 	event: BrnCalendarEvent<D, Cause>,
 	context: BrnCalendarContext<D>,
 ): BrnCalendarStep<D, Cause> {
-	const current = brnCalendarAdopted(state, context);
-	const step = stepped(current, event, context);
-	const before = brnCalendarPlace(current, context);
-	const after = brnCalendarAnnouncedPlace(step.state, context, before);
-	const announced: BrnCalendarCommand<D, Cause>[] = [];
-	if (!brnCalendarSameDay(context.dates, before.focused, after.focused)) {
-		announced.push({ type: 'emit-focused-change', date: after.focused });
+	const step = stepped(state, event, context);
+	switch (step.result) {
+		case 'ignored': {
+			return step;
+		}
+		case 'accepted': {
+			return event.type === 'month-input' ? step : announcing(state, step, context);
+		}
 	}
-	if (!brnCalendarSameDay(context.dates, before.month, after.month)) {
-		announced.push({ type: 'emit-month-change', month: after.month });
-	}
-	return announced.length === 0 ? step : { ...step, commands: [...step.commands, ...announced] };
 }

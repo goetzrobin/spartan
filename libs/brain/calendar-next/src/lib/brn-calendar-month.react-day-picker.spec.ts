@@ -110,6 +110,35 @@ describe('BrnCalendarRoot month (react-day-picker DayPicker month)', () => {
 			expect(text(label())).toBe('January 2023');
 		});
 
+		it('asks for the next month again on a second arrow key and keeps focus while the parent does not write it back', async () => {
+			const { host, update } = await renderCalendar((h) => {
+				h.month.set(at(2023, 1, 1));
+				h.roundTrip.set(false);
+			});
+			dayButton(31).focus();
+			await update();
+			press(dayButton(31), 'ArrowRight');
+			await update();
+			press(dayButton(31), 'ArrowRight');
+			await update();
+			expect(host.monthChanges.map(ymd)).toEqual(['2023-2-1', '2023-2-1']);
+			expect(host.focusChanges.map(ymd)).toEqual(['2023-1-31', '2023-2-1', '2023-2-1']);
+			expect(text(label())).toBe('January 2023');
+			expect(document.activeElement).toBe(dayButton(31));
+		});
+
+		it('goes back to the month it showed when the input is unset after a refused navigation', async () => {
+			const { host, update } = await renderCalendar((h) => {
+				h.month.set(at(2023, 1, 1));
+				h.roundTrip.set(false);
+			});
+			next().click();
+			await update();
+			host.month.set(undefined);
+			await update();
+			expect(text(label())).toBe('January 2023');
+		});
+
 		it('follows the keyboard into the next month once the parent writes the month back', async () => {
 			const { host, update } = await renderCalendar((h) => h.month.set(at(2023, 1, 1)));
 			dayButton(31).focus();

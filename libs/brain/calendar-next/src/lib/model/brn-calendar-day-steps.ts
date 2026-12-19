@@ -107,9 +107,12 @@ function monthReplaced<D, Cause>(
 	context: BrnCalendarContext<D>,
 ): BrnCalendarStep<D, Cause> {
 	switch (state.kind) {
-		case 'pristine':
-		case 'resting': {
+		case 'pristine': {
 			return brnCalendarIgnored(state);
+		}
+		case 'resting': {
+			const { focused, month } = brnCalendarPlace(state, context);
+			return { state: { kind: 'resting', focused, month }, commands: [], result: 'accepted' };
 		}
 		case 'active':
 		case 'moving': {

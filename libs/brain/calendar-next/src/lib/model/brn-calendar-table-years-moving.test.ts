@@ -5,13 +5,15 @@ export const BRN_CALENDAR_TABLE_YEARS_MOVING: Record<CalendarColumn, string> = {
 	'day-focused/same': 'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
 	'day-focused/stale-target': 'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
 	'day-focused/other-month': 'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
+	'day-focused/month-held': 'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
+	'day-focused/month-elsewhere': 'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
 	'days-blurred': 'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
-	'days-blurred/month-elsewhere': 'years-moving 2026-08-15 in 2026-08-01 at 2027-05-01 from 2026-05-01 | ignored | []',
-	'month-input': 'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
-	'month-input/elsewhere': 'years-moving 2026-08-15 in 2026-08-01 at 2027-05-01 from 2026-05-01 | ignored | []',
+	'days-blurred/month-elsewhere': 'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
+	'month-input': 'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | accepted | []',
+	'month-input/elsewhere': 'years-moving 2026-08-15 in 2026-08-01 at 2027-05-01 from 2026-05-01 | accepted | []',
 	'month-input/to-the-selected-day':
-		'years-moving 2026-08-20 in 2026-08-01 at 2027-05-01 from 2026-05-01 | ignored | []',
-	'month-input/before-min': 'years-moving 2026-04-20 in 2026-04-01 at 2027-05-01 from 2026-05-01 | ignored | []',
+		'years-moving 2026-08-20 in 2026-08-01 at 2027-05-01 from 2026-05-01 | accepted | []',
+	'month-input/before-min': 'years-moving 2026-04-20 in 2026-04-01 at 2027-05-01 from 2026-05-01 | accepted | []',
 	'key-pressed': 'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
 	'key-pressed/from-the-day-focus-leaves':
 		'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
@@ -19,6 +21,9 @@ export const BRN_CALENDAR_TABLE_YEARS_MOVING: Record<CalendarColumn, string> = {
 		'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
 	'key-pressed/enter-from-the-day-focus-leaves':
 		'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
+	'key-pressed/month-held-from-the-day-focus-leaves':
+		'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
+	'key-pressed/month-elsewhere': 'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
 	'key-pressed/rtl': 'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
 	'key-pressed/left': 'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
 	'key-pressed/up': 'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
