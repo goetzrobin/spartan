@@ -97,8 +97,8 @@ A family (`it.each`, `describe.each`) is one line. The Base UI keyboard tests ru
     control.
 15. `sld-15` **commits and ends a %s drag on pointercancel** (browser; covered)
     control.
-16. `sld-16` **keeps a touch drag going after pointercancel and commits and ends it on touchcancel** (browser; gap)
-    gap. Upstream (control/SliderControl.test.tsx:487) keeps a touch drag going through `touchmove` and commits on `touchcancel` after the browser cancels the pointer. slider-next listens to pointer events only; the helm control sets `touch-action: none`, so browsers do not cancel the pointer. Proposal: observe touch events on the control if a page without `touch-action: none` must keep dragging.
+16. `sld-16` **keeps a touch drag going after pointercancel and commits and ends it on touchcancel** (browser; covered)
+    touch. Upstream control/SliderControl.test.tsx:453. A `touchstart` on the control right after a touch or pen `pointerdown` records the finger (`control-touched`); `pointercancel` then leaves the drag to the document `touchmove` / `touchend` / `touchcancel` listeners (`touch-moved`, `touch-ended`).
 17. `sld-17` **does not resurrect a removed thumb value when the range shrinks mid-drag** (browser; covered)
     control. With real layout the drag moves the last thumb to 50 (upstream reads 100 from a mocked control rect).
 18. `sld-18` **does not commit a stale value when the range shrinks mid-drag and the pressed thumb stays valid** (browser; covered)
@@ -233,10 +233,10 @@ A family (`it.each`, `describe.each`) is one line. The Base UI keyboard tests ru
    commit.
 2. `sld-63` **commits a %s track tap** (browser; covered)
    commit.
-3. `sld-64` **commits a real touch track tap** (browser; gap)
-   gap. Upstream (root/SliderRoot.test.tsx:907) taps through CDP `Input.dispatchTouchEvent` in Chromium. Not attempted: the browser specs here drive pointer events and `userEvent`; proposal: add a CDP touch helper to the vitest browser setup.
-4. `sld-65` **keeps tracking a touch drag with touch listeners after the browser cancels the pointer** (browser; gap)
-   gap. Same as sld-16 (root/SliderRoot.test.tsx:960): the drag continues on touch events after `pointercancel`. slider-next ends the drag on `pointercancel` (control spec sld-15).
+3. `sld-64` **commits a real touch track tap** (browser; covered)
+   touch. Real touch through CDP `Input.dispatchTouchEvent` in Chromium, as upstream (root/SliderRoot.test.tsx:907).
+4. `sld-65` **keeps tracking a touch drag with touch listeners after the browser cancels the pointer** (browser; covered)
+   touch, see sld-16 (root/SliderRoot.test.tsx:960).
 5. `sld-66` **handles a touch press normally after a cancelled %s gesture** (browser; covered)
    commit. The second press is not prevented: upstream prevents it only to reach its touch-event path, which slider-next does not have (pointer events only).
 6. `sld-67` **does not change the value on a %s tap on the thumb** (browser; covered)

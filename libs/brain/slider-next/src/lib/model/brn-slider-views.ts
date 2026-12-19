@@ -121,6 +121,10 @@ export function brnSliderPressedBy(state: BrnSliderState, pointerId: number): bo
 	return state.kind === 'live' && state.gesture.kind === 'pressed' && state.gesture.pointerId === pointerId;
 }
 
+export function brnSliderTouchedBy(state: BrnSliderState, identifier: number): boolean {
+	return state.kind === 'live' && state.gesture.kind === 'pressed' && state.gesture.touchId === identifier;
+}
+
 export function brnSliderDefaultValueText(
 	values: readonly number[],
 	index: number,

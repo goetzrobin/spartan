@@ -3,6 +3,7 @@ import { brnProgram, type BrnProgram, type BrnTextDirection } from '@spartan-ng/
 import type { BrnSliderSettings } from './brn-slider-config';
 import { brnRunSliderCommand, type BrnSliderRunnerContext } from './brn-slider-runner';
 import { brnSliderWatchPointer, type BrnSliderWatchTarget } from './brn-slider-watch';
+import { brnSliderWatchTouch } from './brn-slider-watch-touch';
 import {
 	BRN_SLIDER_INITIAL,
 	type BrnSliderCommand,
@@ -13,12 +14,12 @@ import {
 } from './model/brn-slider-model';
 import type { BrnSliderNumericValue } from './model/brn-slider-numbers';
 import { nextBrnSliderState } from './model/brn-slider-steps';
-import { brnSliderPressedBy } from './model/brn-slider-views';
+import { brnSliderPressedBy, brnSliderTouchedBy } from './model/brn-slider-views';
 
 export interface BrnSliderProgramSource {
 	readonly watch: Omit<BrnSliderWatchTarget, 'pressedBy' | 'send'>;
 	context(): BrnSliderContext;
-	runner(): Omit<BrnSliderRunnerContext, 'send' | 'watchPointer'>;
+	runner(): Omit<BrnSliderRunnerContext, 'send' | 'watchPointer' | 'watchTouch'>;
 }
 
 export function brnSliderProgram(
@@ -42,6 +43,10 @@ export function brnSliderProgram(
 				send,
 				watchPointer: (pointerId) => {
 					brnSliderWatchPointer({ ...source.watch, pressedBy, send }, pointerId);
+				},
+				watchTouch: (identifier) => {
+					const touchedBy = (id: number) => brnSliderTouchedBy(untracked(program.state), id);
+					brnSliderWatchTouch({ ...source.watch, touchedBy, send }, identifier);
 				},
 			});
 		},
