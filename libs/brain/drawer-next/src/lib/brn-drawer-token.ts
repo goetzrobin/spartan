@@ -9,7 +9,7 @@ import type { BrnDrawerVisual } from './model/brn-drawer-provider';
 import type { BrnDrawerSnapPoint } from './model/brn-drawer-snap-points';
 import type { BrnDrawerSwipeAreaEvent, BrnDrawerSwipeAreaState } from './model/brn-drawer-swipe-area';
 import type { BrnDrawerSwipeDriver } from './model/brn-drawer-swipe-driver';
-import type { BrnDrawerTouchEvent, BrnDrawerTouchResult } from './model/brn-drawer-touch';
+import type { BrnDrawerTouchEvent } from './model/brn-drawer-touch';
 
 export type BrnDrawerSnapPointChangeReason = BrnPopoverChangeDetails['reason'];
 
@@ -28,6 +28,7 @@ export interface BrnDrawerRunTarget {
 	readonly snapPointChangeDetails: OutputEmitterRef<BrnDrawerSnapPointChangeDetails>;
 	popup(): HTMLElement | null;
 	requestSwipeClose(): BrnDrawerSwipeCloseAnswer;
+	readonly touch: { listen(): void; unlisten(): void };
 	send(event: BrnDrawerProgramEvent): void;
 }
 
@@ -53,7 +54,7 @@ export interface BrnDrawerRootRef {
 	readonly swipeDriver: Signal<BrnDrawerSwipeDriver>;
 	send(event: BrnDrawerProgramEvent): void;
 	sendSwipeArea(event: BrnDrawerSwipeAreaEvent): void;
-	sendTouch(event: BrnDrawerTouchEvent): BrnDrawerTouchResult;
+	sendTouch(event: BrnDrawerTouchEvent): void;
 	attachNestedDrawer(child: BrnDrawerRootRef): BrnDrawerNestedReport;
 }
 

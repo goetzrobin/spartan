@@ -6,7 +6,6 @@ import {
 	brnDrawerPointerSample,
 	brnDrawerPointerSource,
 	brnDrawerPointerStartsSwipe,
-	brnDrawerTouchPoint,
 	brnDrawerTouchSample,
 	brnDrawerTouchSource,
 	brnDrawerTouchTarget,
@@ -79,34 +78,28 @@ export class BrnDrawerSwipeEvents {
 		const popup = this._popover.parts.content();
 		const touch = event.touches[0];
 		if (popup === null || touch === undefined || event.touches.length > 1) return;
-		const direction = this._drawer.swipeDirection();
-		const target = brnDrawerTouchTarget(event, touch, this._element, popup, direction);
-		const started = this._drawer.sendTouch({ type: 'touch-started', point: brnDrawerTouchPoint(touch), target });
-		if (started.kind !== 'press') return;
-		this._drawer.send({
-			type: 'swipe-pressed',
+		this._drawer.sendTouch({
+			type: 'touch-started',
 			source: brnDrawerTouchSource(touch),
-			pointer: brnDrawerTouchSample(touch, event),
+			sample: brnDrawerTouchSample(touch, event),
+			target: brnDrawerTouchTarget(event, touch, this._element, popup, this._drawer.swipeDirection()),
 		});
 	}
 
 	protected _touchEnd(event: TouchEvent): void {
 		const touch = event.changedTouches.item(0);
-		const ended = this._drawer.sendTouch({ type: 'touch-ended' });
 		if (touch === null) return;
-		const source = brnDrawerTouchSource(touch);
-		if (ended.kind !== 'release') {
-			this._drawer.send({ type: 'swipe-cancelled', source });
-			return;
-		}
-		this._drawer.send({ type: 'swipe-released', source, pointer: brnDrawerTouchSample(touch, event) });
+		this._drawer.sendTouch({
+			type: 'touch-ended',
+			source: brnDrawerTouchSource(touch),
+			sample: brnDrawerTouchSample(touch, event),
+		});
 	}
 
 	protected _touchCancel(event: TouchEvent): void {
 		const touch = event.changedTouches.item(0);
-		this._drawer.sendTouch({ type: 'touch-ended' });
 		if (touch === null) return;
-		this._drawer.send({ type: 'swipe-cancelled', source: brnDrawerTouchSource(touch) });
+		this._drawer.sendTouch({ type: 'touch-cancelled', source: brnDrawerTouchSource(touch) });
 	}
 }
 
