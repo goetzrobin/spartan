@@ -25,6 +25,17 @@ describe('combobox commit of a pending proposal', () => {
 		expect(refused.commands.map(describeCommand)).toEqual(['input "Apple" none']);
 	});
 
+	it('keeps the proposed and the written value apart while the proposal is pending', () => {
+		const proposing = after(opened(single(null)), [{ type: 'item-pressed', key: 'c', cause: 'click' }]);
+		const result = step(proposing, { type: 'value-changed', value: single('Apple') });
+		expect(result.state.kind !== 'destroyed' && result.state.pending).toEqual({
+			kind: 'answered',
+			proposed: single('Cherry'),
+			written: single('Apple'),
+			reason: 'item-press',
+		});
+	});
+
 	it('drops the pending pick when the form control refuses it after an outside write', () => {
 		const state = after(opened(single(null)), [
 			{ type: 'item-pressed', key: 'c', cause: 'click' },

@@ -16,7 +16,6 @@ export * from './lib/brn-combobox-options';
 export * from './lib/brn-combobox-parts';
 export * from './lib/brn-combobox-popup';
 export * from './lib/brn-combobox-runner';
-export * from './lib/brn-combobox-store';
 export * from './lib/brn-combobox-trigger';
 export * from './lib/model/brn-combobox-derived';
 export * from './lib/model/brn-combobox-highlight';
@@ -25,6 +24,7 @@ export * from './lib/model/brn-combobox-list';
 export * from './lib/model/brn-combobox-model';
 export * from './lib/model/brn-combobox-popup';
 export * from './lib/model/brn-combobox-query';
+export * from './lib/model/brn-combobox-removal';
 export * from './lib/model/brn-combobox-selection';
 export * from './lib/model/brn-combobox-steps';
 

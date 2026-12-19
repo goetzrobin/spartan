@@ -52,6 +52,11 @@ export class BrnComboboxStore implements BrnFormControlGovernor<unknown> {
 	public readonly popover = inject(BrnPopover);
 	public readonly control = inject(BRN_FORM_CONTROL);
 	private readonly _options = inject(BRN_COMBOBOX_OPTIONS);
+	private readonly _inputInsidePopup = computed(() => {
+		const content = this.popover.parts.content();
+		const input = this.input();
+		return content !== null && input !== null && content.contains(input);
+	});
 	private readonly _target: BrnComboboxRunTarget = {
 		propose: (value, reason, cause) => {
 			const raw = value.kind === 'single' ? value.value : value.values;
@@ -126,7 +131,7 @@ export class BrnComboboxStore implements BrnFormControlGovernor<unknown> {
 			keepHighlight: options.keepHighlight(),
 			loopFocus: options.loopFocus(),
 			openOnInputClick: options.openOnInputClick(),
-			inputInsidePopup: false,
+			inputInsidePopup: this._inputInsidePopup(),
 			inputValueGiven: options.inputValue() !== undefined,
 			limit: options.limit(),
 			normalizeQuery: (text) => text.trim(),

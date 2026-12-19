@@ -152,6 +152,7 @@ export function describeState(state: State): string {
 		.join(' ');
 	const parts = [state.kind, `"${state.inputValue}"`, `value=${valueOf(state.value)}`, `[${visible}]`];
 	if (state.pending.kind === 'proposed') parts.push(`pending=${state.pending.reason}`);
+	if (state.pending.kind === 'answered') parts.push(`pending=${state.pending.reason}/answered`);
 	if (state.query === 'typed') parts.push('query-changed');
 	switch (state.kind) {
 		case 'closed': {

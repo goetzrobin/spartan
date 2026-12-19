@@ -87,7 +87,7 @@ export const CLOSING_ROWS: Record<'closing' | 'closing/proposing' | 'destroyed',
 			'closing "Banana" value=Cherry [a b*@1/none c d] close-query="" | - | input "Cherry" item-press',
 		'value-changed/other-mode': 'same | - | -',
 		'value-changed/answer-to-clear':
-			'closing "Banana" value=null [a b*@1/none c d] pending=item-press close-query="" | - | -',
+			'closing "Banana" value=null [a b*@1/none c d] pending=item-press/answered close-query="" | - | -',
 		'value-changed/answer-to-pick': 'same | - | -',
 		'value-changed/multiple': 'same | - | -',
 		'mode-changed': 'closing "" value=[Banana] [a b*@1/none c d] close-query="" | - | input "" none',

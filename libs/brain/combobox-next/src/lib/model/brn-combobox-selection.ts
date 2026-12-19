@@ -11,6 +11,7 @@ import {
 	type BrnComboboxLive,
 	type BrnComboboxOpen,
 	type BrnComboboxPending,
+	type BrnComboboxPickOutcome,
 	type BrnComboboxRequest,
 	type BrnComboboxStep,
 	type BrnComboboxValueReason,
@@ -74,22 +75,32 @@ function committed<Key, Value, Cause>(
 	]);
 }
 
-function picks<Key, Value, Cause>(
-	state: Live<Key, Value>,
+export function brnComboboxPickOutcome<Key, Value>(
+	state: BrnComboboxOpen<Key, Value>,
 	context: BrnComboboxContext<Key, Value>,
-): Commands<Key, Value, Cause> {
-	const clears =
-		state.value.kind === 'multiple' && context.inputInsidePopup && brnComboboxFilterQuery(state, context) !== '';
-	return clears ? [{ type: 'propose-input-value', value: '', reason: 'input-clear', typed: false, cause: null }] : [];
-}
-
-function pickCloses<Key, Value>(state: BrnComboboxOpen<Key, Value>, context: BrnComboboxContext<Key, Value>): boolean {
+): BrnComboboxPickOutcome {
 	switch (state.value.kind) {
 		case 'single': {
-			return true;
+			return 'close';
 		}
 		case 'multiple': {
-			return !context.inputInsidePopup && brnComboboxFilterQuery(state, context) !== '';
+			if (brnComboboxFilterQuery(state, context) === '') return 'keep';
+			return context.inputInsidePopup ? 'clear-query' : 'close';
+		}
+	}
+}
+
+function picks<Key, Value, Cause>(
+	state: BrnComboboxOpen<Key, Value>,
+	context: BrnComboboxContext<Key, Value>,
+): Commands<Key, Value, Cause> {
+	switch (brnComboboxPickOutcome(state, context)) {
+		case 'clear-query': {
+			return [{ type: 'propose-input-value', value: '', reason: 'input-clear', typed: false, cause: null }];
+		}
+		case 'close':
+		case 'keep': {
+			return [];
 		}
 	}
 }
@@ -117,8 +128,40 @@ export function brnComboboxPickRequest<Key, Value>(
 	key: Key,
 	context: BrnComboboxContext<Key, Value>,
 ): BrnComboboxRequest {
-	if (pickable(state, key, context) === null || !pickCloses(state, context)) return BRN_COMBOBOX_NO_REQUEST;
+	if (pickable(state, key, context) === null || brnComboboxPickOutcome(state, context) !== 'close') {
+		return BRN_COMBOBOX_NO_REQUEST;
+	}
 	return { kind: 'close', reason: 'item-press' };
+}
+
+function proposedOf<Value>(
+	pending: Exclude<BrnComboboxPending<Value>, { readonly kind: 'none' }>,
+): BrnSelectedValue<Value> {
+	switch (pending.kind) {
+		case 'proposed': {
+			return pending.value;
+		}
+		case 'answered': {
+			return pending.proposed;
+		}
+	}
+}
+
+function answeredBy<Value>(
+	pending: BrnComboboxPending<Value>,
+	written: BrnSelectedValue<Value>,
+): BrnComboboxPending<Value> {
+	switch (pending.kind) {
+		case 'none': {
+			return pending;
+		}
+		case 'proposed': {
+			return { kind: 'answered', proposed: pending.value, written, reason: pending.reason };
+		}
+		case 'answered': {
+			return { ...pending, written };
+		}
+	}
 }
 
 export function brnComboboxValueChanged<Key, Value, Cause>(
@@ -126,24 +169,28 @@ export function brnComboboxValueChanged<Key, Value, Cause>(
 	value: BrnSelectedValue<Value>,
 	context: BrnComboboxContext<Key, Value>,
 ): BrnComboboxStep<Key, Value, Cause> {
-	const answered = state.pending.kind === 'proposed' && brnComboboxSameValue(state.pending.value, value, context);
-	if (answered) return committed(state, value, state.pending.reason, context);
-	switch (state.pending.kind) {
-		case 'proposed':
-		case 'none': {
-			const pending: BrnComboboxPending<Value> =
-				state.pending.kind === 'proposed' ? { ...state.pending, value } : state.pending;
-			const changed: Live<Key, Value> =
-				state.kind === 'open'
-					? { ...state, value, pending, highlight: BRN_LIST_NO_HIGHLIGHT }
-					: { ...state, value, pending };
-			const synced =
-				context.inputValueGiven || pending.kind === 'proposed'
-					? []
-					: filled<Key, Value, Cause>(changed, 'none', context);
-			return brnComboboxSettled(state, changed, context, BRN_COMBOBOX_LIST_SETTLE, synced);
-		}
+	if (state.pending.kind !== 'none' && brnComboboxSameValue(proposedOf(state.pending), value, context)) {
+		return committed(state, value, state.pending.reason, context);
 	}
+	const pending = answeredBy(state.pending, value);
+	const changed: Live<Key, Value> =
+		state.kind === 'open'
+			? { ...state, value, pending, highlight: BRN_LIST_NO_HIGHLIGHT }
+			: { ...state, value, pending };
+	const synced =
+		context.inputValueGiven || pending.kind !== 'none' ? [] : filled<Key, Value, Cause>(changed, 'none', context);
+	return brnComboboxSettled(state, changed, context, BRN_COMBOBOX_LIST_SETTLE, synced);
+}
+
+function refused<Key, Value, Cause>(
+	state: Live<Key, Value>,
+	context: BrnComboboxContext<Key, Value>,
+): BrnComboboxStep<Key, Value, Cause> {
+	const dropped: Live<Key, Value> = { ...state, pending: { kind: 'none' } };
+	return brnComboboxStepped(
+		dropped,
+		context.inputValueGiven ? [] : filled<Key, Value, Cause>(dropped, 'none', context),
+	);
 }
 
 export function brnComboboxValueSettled<Key, Value, Cause>(
@@ -157,11 +204,11 @@ export function brnComboboxValueSettled<Key, Value, Cause>(
 		}
 		case 'proposed': {
 			if (taken) return committed(state, state.pending.value, state.pending.reason, context);
-			const refused: Live<Key, Value> = { ...state, pending: { kind: 'none' } };
-			return brnComboboxStepped(
-				refused,
-				context.inputValueGiven ? [] : filled<Key, Value, Cause>(refused, 'none', context),
-			);
+			return refused(state, context);
+		}
+		case 'answered': {
+			if (taken) return committed(state, state.pending.written, state.pending.reason, context);
+			return refused(state, context);
 		}
 	}
 }

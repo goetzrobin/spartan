@@ -243,11 +243,12 @@ export const OPEN_ROWS: Record<
 		'matching-changed': 'open "a" value=[Banana Cherry] [a b d] pending=item-press query-changed pointer | - | -',
 		'value-changed': 'same | - | -',
 		'value-changed/given': 'same | - | -',
-		'value-changed/other-mode': 'open "a" value=[Cherry] [a b d] pending=item-press query-changed pointer | - | -',
+		'value-changed/other-mode':
+			'open "a" value=[Cherry] [a b d] pending=item-press/answered query-changed pointer | - | -',
 		'value-changed/answer-to-clear': 'same | - | -',
 		'value-changed/answer-to-pick': 'open "a" value=[Banana Cherry Apple] [a b d] query-changed pointer | - | -',
 		'value-changed/multiple':
-			'open "a" value=[Apple Banana Cherry] [a b d] pending=item-press query-changed pointer | - | -',
+			'open "a" value=[Apple Banana Cherry] [a b d] pending=item-press/answered query-changed pointer | - | -',
 		'mode-changed': 'open "" value=[Banana] [a b*@1/none c d] pointer | - | input "" none, report b@1 none, scroll b',
 		'mode-changed/single': 'open "Cherry" value=Cherry [a b c d] pointer | - | input "Cherry" none',
 		'value-settled': 'open "a" value=[Banana Cherry Apple] [a b d] query-changed pointer | - | -',

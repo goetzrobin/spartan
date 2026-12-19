@@ -26,6 +26,7 @@ export type BrnComboboxCloseReason = BrnPopoverOwnerCloseReason | Extract<BrnPop
 export type BrnComboboxCaretTarget = 'start' | 'end';
 export type BrnComboboxAutoHighlight = 'off' | 'when-filtered' | 'always';
 export type BrnComboboxQueryMode = 'label' | 'typed';
+export type BrnComboboxPickOutcome = 'close' | 'clear-query' | 'keep';
 export type BrnComboboxKey =
 	'arrow-down' | 'arrow-up' | 'enter' | 'space' | 'escape' | 'home' | 'end' | 'backspace' | 'other';
 
@@ -61,6 +62,12 @@ export type BrnComboboxPending<Value> =
 			readonly kind: 'proposed';
 			readonly reason: BrnComboboxValueReason;
 			readonly value: BrnSelectedValue<Value>;
+	  }
+	| {
+			readonly kind: 'answered';
+			readonly reason: BrnComboboxValueReason;
+			readonly proposed: BrnSelectedValue<Value>;
+			readonly written: BrnSelectedValue<Value>;
 	  };
 
 export interface BrnComboboxBase<Key, Value> {
