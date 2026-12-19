@@ -108,6 +108,15 @@ describe('HlmCarousel (carousel-next)', () => {
 		expect(host.received).toHaveLength(1);
 	});
 
+	it('re-initialises Embla with plugins given after it started [car-9]', async () => {
+		const { host, fixture, api } = await renderCarousel();
+		const init = vi.fn();
+		host.plugins.set([{ name: 'probe', options: {}, init, destroy: vi.fn() }]);
+		await fixture.whenStable();
+		expect(init).toHaveBeenCalledTimes(1);
+		expect(init.mock.calls[0]?.[0]).toBe(api());
+	});
+
 	it('reads the slide count again when slides are added [car-7] [car-9]', async () => {
 		const { host, carousel } = await renderCarousel();
 		expect(carousel.slideCount()).toBe(3);

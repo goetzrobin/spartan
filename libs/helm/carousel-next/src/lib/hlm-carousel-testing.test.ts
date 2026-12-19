@@ -4,7 +4,13 @@ import { By } from '@angular/platform-browser';
 import type { BrnOrientation } from '@spartan-ng/brain/core';
 import { render } from '@testing-library/angular';
 import { onTestFinished, vi } from 'vitest';
-import { HlmCarousel, type HlmCarouselApi, HlmCarouselImports, type HlmCarouselOptions } from '../index';
+import {
+	HlmCarousel,
+	type HlmCarouselApi,
+	HlmCarouselImports,
+	type HlmCarouselOptions,
+	type HlmCarouselPlugin,
+} from '../index';
 
 // Helm specs load no Tailwind, so the layout shadcn's classes give is written out here.
 const LAYOUT = `
@@ -24,6 +30,7 @@ export const CAROUSEL_TEMPLATE = `
 			[class.car-vertical]="orientation() === 'vertical'"
 			[orientation]="orientation()"
 			[opts]="opts()"
+			[plugins]="plugins()"
 			(setApi)="received.push($event)"
 		>
 			<div hlmCarouselContent>
@@ -42,6 +49,7 @@ export interface CarouselHost {
 	readonly dir: WritableSignal<'ltr' | 'rtl' | null>;
 	readonly orientation: WritableSignal<BrnOrientation>;
 	readonly opts: WritableSignal<HlmCarouselOptions | undefined>;
+	readonly plugins: WritableSignal<HlmCarouselPlugin[] | undefined>;
 	readonly slides: WritableSignal<number[]>;
 	readonly received: HlmCarouselApi[];
 }
@@ -51,6 +59,7 @@ function carouselHost(): CarouselHost {
 		dir: signal(null),
 		orientation: signal('horizontal'),
 		opts: signal(undefined),
+		plugins: signal(undefined),
 		slides: signal([1, 2, 3]),
 		received: [],
 	};

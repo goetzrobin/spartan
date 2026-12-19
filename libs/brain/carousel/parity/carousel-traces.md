@@ -54,7 +54,7 @@ sets Embla's `axis` over `opts.axis`. Every part has a `data-slot`.
 8. `car-8` **`opts` reach Embla, and `orientation` sets the axis over `opts.axis`** (browser; covered)
    hlm-carousel.spec.ts: "hands opts to Embla and sets the axis from the orientation over opts.axis".
 9. `car-9` **changing `opts` or `plugins` re-initialises Embla with them** (browser; covered)
-   hlm-carousel.spec.ts: "re-initialises Embla when opts change". Embla takes them through `reInit`, called from `ngOnChanges`.
+   hlm-carousel.spec.ts: "re-initialises Embla when opts change", "re-initialises Embla with plugins given after it started". Embla takes them through `reInit`, called from `ngOnChanges`.
 10. `car-10` **the Embla API is handed out once Embla starts (`setApi`)** (browser; covered)
     hlm-carousel.spec.ts: "hands the Embla API out once, through setApi and api()".
 11. `car-11` **the previous and next buttons are named "Previous slide" and "Next slide"** (browser; covered)

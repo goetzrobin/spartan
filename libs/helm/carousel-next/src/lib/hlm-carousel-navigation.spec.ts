@@ -87,6 +87,8 @@ describe('HlmCarousel navigation (carousel-next)', () => {
 		host.orientation.set('vertical');
 		await fixture.whenStable();
 		expect(api().internalEngine().options.axis).toBe('y');
+		button('carousel-next').click();
+		await vi.waitFor(() => expect(slideInView('y')).toBe(2));
 	});
 
 	it('shows the current slide and the count [car-7]', async () => {
