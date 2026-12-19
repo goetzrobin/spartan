@@ -5,7 +5,8 @@ import type { BrnCalendarSelection } from './brn-calendar-selection';
 export type BrnCalendarState<D> =
 	| { readonly kind: 'pristine' }
 	| { readonly kind: 'resting'; readonly focused: D; readonly month: D }
-	| { readonly kind: 'active'; readonly focused: D; readonly month: D };
+	| { readonly kind: 'active'; readonly focused: D; readonly month: D }
+	| { readonly kind: 'moving'; readonly focused: D; readonly month: D; readonly from: D };
 
 export type BrnCalendarChangeReason = 'day-press' | 'keyboard';
 

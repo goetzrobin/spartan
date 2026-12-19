@@ -58,7 +58,8 @@ export function brnCalendarPlace<D>(state: BrnCalendarState<D>, context: BrnCale
 			return { focused, month: brnCalendarMonthStart(context.dates, focused) };
 		}
 		case 'resting':
-		case 'active': {
+		case 'active':
+		case 'moving': {
 			const focused = brnCalendarSettle(context, state.focused);
 			return { focused, month: brnCalendarWindow(context, state.month, focused) };
 		}
