@@ -197,7 +197,7 @@ const table: Record<Row, Record<Column, string>> = {
 		'snap-point-requested': 'pressed | emit-snap-point-change',
 		'swipe-pressed': 'pressed | ',
 		'swipe-moved': 'swiping | ',
-		'swipe-moved/cross-axis': 'resting | release-pointer',
+		'swipe-moved/cross-axis': 'pressed | ',
 		'swipe-moved/other-pointer': 'pressed | ',
 		'swipe-released': 'resting | release-pointer emit-snap-point-change',
 		'swipe-released/other-pointer': 'pressed | ',
@@ -410,6 +410,17 @@ describe('BrnDrawer transition table', () => {
 				'swipe-unclaimed',
 			].sort(),
 		);
+	});
+
+	it('keeps a cross-axis press unattributed with snap points and rests it without them', () => {
+		const crossAxis = columns['swipe-moved/cross-axis'];
+		const snapped = nextBrnDrawerState(rows.pressed(snapping), crossAxis, snapping);
+		const unsnapped = nextBrnDrawerState(rows.pressed(plain), crossAxis, plain);
+		expect([snapped.state.kind, unsnapped.state.kind, unsnapped.commands]).toEqual([
+			'pressed',
+			'resting',
+			[{ type: 'release-pointer', pointerId: 1 }],
+		]);
 	});
 
 	it('lists every state kind as a row', () => {

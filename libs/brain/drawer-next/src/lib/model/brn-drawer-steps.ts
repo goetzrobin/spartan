@@ -64,7 +64,9 @@ function attribute(
 	const attribution = brnDrawerAttribute(context.swipeDirection, sample.offset.x, sample.offset.y);
 	switch (attribution) {
 		case 'cross-axis': {
-			return { state: rest(state), commands: freed(state) };
+			return context.snapPoints.length > 0
+				? { state: tracked(state, sample, 'pressed'), commands: [] }
+				: { state: rest(state), commands: freed(state) };
 		}
 		case 'drawer-axis': {
 			return { state: tracked(state, sample, 'swiping'), commands: [] };
