@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { userEvent } from 'vitest/browser';
 import { HlmCommandImports } from '../index';
 
 const EXIT_MS = 150;
@@ -9,7 +10,12 @@ const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, 
 	imports: [HlmCommandImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<hlm-command-dialog [open]="open()" (openChangeComplete)="completed.push($event)">
+		<hlm-command-dialog
+			[open]="open()"
+			(openChange)="changes.push($event)"
+			(openChangeDetails)="reasons.push($event.reason)"
+			(openChangeComplete)="completed.push($event)"
+		>
 			<hlm-command>
 				<hlm-command-input aria-label="Search" />
 				<hlm-command-list>
@@ -22,6 +28,8 @@ const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, 
 class CommandDialogHost {
 	public readonly open = signal(false);
 	public readonly completed: boolean[] = [];
+	public readonly changes: boolean[] = [];
+	public readonly reasons: string[] = [];
 }
 
 async function settle(fixture: { detectChanges(): void; whenStable(): Promise<unknown> }) {
@@ -54,6 +62,16 @@ describe('HlmCommandDialog', () => {
 		await wait(50);
 		expect(popup()).toBeNull();
 		expect(fixture.componentInstance.completed.filter((open) => !open)).toHaveLength(1);
+	});
+
+	it('reports the engine change and its reason when Escape closes the dialog [cmd-16]', async () => {
+		const fixture = TestBed.createComponent(CommandDialogHost);
+		fixture.componentInstance.open.set(true);
+		await settle(fixture);
+		await userEvent.keyboard('{Escape}');
+		await settle(fixture);
+		expect(fixture.componentInstance.changes).toEqual([false]);
+		expect(fixture.componentInstance.reasons).toEqual(['escape-key']);
 	});
 
 	describe('with an exit animation', () => {
