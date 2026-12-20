@@ -2,7 +2,7 @@
 
 Sources, each test listed once:
 
-- Base UI `packages/react/src/slider`, commit c89b313. Ids `sld-<n>`.
+- Base UI `packages/react/src/slider`, commit 37df60d (v1.10.0). Ids `sld-<n>`.
 - ng-primitives `packages/ng-primitives/slider`, commit 9c4c57d. Ids `ngsld-<n>`. Its single slider (`ngpSlider`) and its range slider (`ngpRangeSlider`) are both listed; ours is one slider with any number of thumbs.
 - Our own Angular traces: ids `ng-sld-<n>`.
 - 1.x tests of the slider, commit 1018df53. Ids `old-sld-<n>`, in the last part.
@@ -343,6 +343,8 @@ We have no `onValueCommitted`.
 3. `sld-163` **sets the thumb index data attribute** (browser; missing feature)
    We have no `data-index`.
 4. `sld-164` **settles when the rendered component recreates its merged ref** (react-only: merged refs)
+5. `sld-223` **places the hidden input exactly over the thumb** (browser; gap)
+   New upstream since c89b313.
 
 ### ARIA attributes
 

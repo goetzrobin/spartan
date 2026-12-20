@@ -2,9 +2,9 @@
 
 Sources, each test listed once:
 
-- Base UI `packages/react/src/field`, commit c89b313. Ids `fld-<n>`.
-- Base UI `packages/react/src/fieldset`, commit c89b313. Ids `fst-<n>`.
-- Base UI `packages/react/src/form`, commit c89b313. Ids `frm-<n>`.
+- Base UI `packages/react/src/field`, commit 37df60d (v1.10.0). Ids `fld-<n>`.
+- Base UI `packages/react/src/fieldset`, commit 37df60d (v1.10.0). Ids `fst-<n>`.
+- Base UI `packages/react/src/form`, commit 37df60d (v1.10.0). Ids `frm-<n>`.
 - ng-primitives `packages/ng-primitives/form-field`, commit 9c4c57d. Ids `ngfld-<n>`.
 - Our own Angular traces. Ids `ng-fld-<n>`.
 - 1.x tests of the field, commit 1018df53. Ids `old-fld-<n>`, in the last part.

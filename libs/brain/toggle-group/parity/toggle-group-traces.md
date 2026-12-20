@@ -2,7 +2,7 @@
 
 Sources, each test listed once:
 
-- Base UI `packages/react/src/toggle-group`, commit c89b313. Ids `tgg-<n>`.
+- Base UI `packages/react/src/toggle-group`, commit 37df60d (v1.10.0). Ids `tgg-<n>`.
 - ng-primitives `packages/ng-primitives/toggle-group`, commit 9c4c57d. Ids `ngtgg-<n>`.
 - Our own Angular traces: ids `ng-tgg-<n>`.
 - 1.x tests of the toggle group, commit 1018df53. Ids `old-tgg-<n>`, in the last part.
