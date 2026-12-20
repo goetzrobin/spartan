@@ -159,7 +159,7 @@ export class BrnQuestionnaireProgram {
 			}
 			case 'await-render': {
 				this._afterRender(() => {
-					this._program.send({ type: 'rendered' });
+					this._program.send({ type: 'render-awaited' });
 				});
 				return;
 			}

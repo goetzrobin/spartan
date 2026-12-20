@@ -31,7 +31,7 @@ describe('questionnaire render wait', () => {
 		const again = step(changed.state, columns['control-attached']);
 		expect(again.types).not.toContain('await-render');
 
-		const rendered = step(again.state, columns.rendered);
+		const rendered = step(again.state, columns['render-awaited']);
 		expect(rendered.commands).toContainEqual({
 			type: 'warn',
 			message: 'Item "a" has different required values in Root.items and Questionnaire.Item.',
@@ -51,7 +51,7 @@ describe('questionnaire render wait', () => {
 
 	it('does not wait for a render without definitions or earlier warnings', () => {
 		expect(step(ready, columns['item-facts-changed'], context).types).not.toContain('await-render');
-		expect(step(ready, columns.rendered, context).state).toBe(ready);
+		expect(step(ready, columns['render-awaited'], context).state).toBe(ready);
 	});
 
 	it('restores the controlled text of a rejected edit after the render', () => {
@@ -59,7 +59,7 @@ describe('questionnaire render wait', () => {
 		expect(typed.types).toEqual(['await-render']);
 		expect(brnQuestionnaireData(typed.state).render).toEqual({ kind: 'awaiting', check: false, restore: ['b-other'] });
 
-		const rendered = step(typed.state, columns.rendered, context);
+		const rendered = step(typed.state, columns['render-awaited'], context);
 		expect(rendered.commands).toEqual([{ type: 'write-input', answer: 'b-other', text: 'kept' }]);
 		expect(brnQuestionnaireData(rendered.state).render).toEqual({ kind: 'idle' });
 	});

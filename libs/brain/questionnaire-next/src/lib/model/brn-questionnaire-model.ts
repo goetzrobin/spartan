@@ -123,6 +123,7 @@ export type BrnQuestionnaireKeyTarget<Item, Answer> =
 
 export type BrnQuestionnaireEvent<Item, Answer, Change, Touch> =
 	| { readonly type: 'rendered' }
+	| { readonly type: 'render-awaited' }
 	| { readonly type: 'inputs-changed'; readonly item: BrnQuestionnaireItemInput }
 	| {
 			readonly type: 'item-added';

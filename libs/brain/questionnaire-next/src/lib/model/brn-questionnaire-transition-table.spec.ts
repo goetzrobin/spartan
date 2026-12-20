@@ -5,6 +5,7 @@ import { columns, outcomeOf, starts, type Column, type Row } from './brn-questio
 const table: Record<Row, Record<Column, string>> = {
 	mounting: {
 		rendered: 'ready/pending | active none | focus none |  | accepted | []',
+		'render-awaited': 'same | ignored | []',
 		'inputs-changed': 'mounting/seen | active b | focus b:item |  | awaiting render check restore [] | accepted | []',
 		'inputs-changed/unchanged':
 			'mounting/seen | active none | focus none |  | awaiting render check restore [] | accepted | []',
@@ -41,6 +42,7 @@ const table: Record<Row, Record<Column, string>> = {
 	'mounting/seen': {
 		rendered:
 			'ready/seen | active a | focus none | a[] b[] | accepted | [{"type":"report-item","name":"a"},{"type":"focus-item","item":"item-a"}]',
+		'render-awaited': 'same | ignored | []',
 		'inputs-changed':
 			'mounting/seen | active b | focus none | a[] b[] | awaiting render check restore [] | accepted | [{"type":"focus-item","item":"item-b"}]',
 		'inputs-changed/unchanged': 'same | ignored | []',
@@ -93,6 +95,7 @@ const table: Record<Row, Record<Column, string>> = {
 	},
 	ready: {
 		rendered: 'same | ignored | []',
+		'render-awaited': 'same | ignored | []',
 		'inputs-changed':
 			'ready/seen | active b | focus none | a[] b[] | accepted | [{"type":"focus-item","item":"item-b"}]',
 		'inputs-changed/unchanged': 'same | ignored | []',
@@ -143,6 +146,7 @@ const table: Record<Row, Record<Column, string>> = {
 	},
 	'ready/answered': {
 		rendered: 'same | ignored | []',
+		'render-awaited': 'same | ignored | []',
 		'inputs-changed':
 			'ready/seen | active b | focus none | a[a-red] b[] | accepted | [{"type":"focus-item","item":"item-b"}]',
 		'inputs-changed/unchanged': 'same | ignored | []',
@@ -197,6 +201,7 @@ const table: Record<Row, Record<Column, string>> = {
 	},
 	'ready/last': {
 		rendered: 'same | ignored | []',
+		'render-awaited': 'same | ignored | []',
 		'inputs-changed': 'same | ignored | []',
 		'inputs-changed/unchanged': 'same | ignored | []',
 		'item-added':
@@ -248,6 +253,7 @@ const table: Record<Row, Record<Column, string>> = {
 	},
 	'ready/defined': {
 		rendered: 'same | ignored | []',
+		'render-awaited': 'same | ignored | []',
 		'inputs-changed':
 			'ready/seen | active b | focus none | a[] b[] | awaiting render check restore [] | accepted | [{"type":"await-render"},{"type":"focus-item","item":"item-b"}]',
 		'inputs-changed/unchanged':
@@ -309,6 +315,8 @@ const table: Record<Row, Record<Column, string>> = {
 	'ready/due': {
 		rendered:
 			'ready/seen | active a | focus none | a[] b[] | accepted | [{"type":"warn","message":"Item \\"a\\" has different required values in Root.items and Questionnaire.Item."}]',
+		'render-awaited':
+			'ready/seen | active a | focus none | a[] b[] | accepted | [{"type":"warn","message":"Item \\"a\\" has different required values in Root.items and Questionnaire.Item."}]',
 		'inputs-changed':
 			'ready/seen | active b | focus none | a[] b[] | awaiting render check restore [] | accepted | [{"type":"focus-item","item":"item-b"}]',
 		'inputs-changed/unchanged': 'same | ignored | []',
@@ -366,6 +374,8 @@ const table: Record<Row, Record<Column, string>> = {
 	'ready/restore': {
 		rendered:
 			'ready/seen | active a | focus none | a[] b[] | accepted | [{"type":"write-input","answer":"b-other","text":"kept"}]',
+		'render-awaited':
+			'ready/seen | active a | focus none | a[] b[] | accepted | [{"type":"write-input","answer":"b-other","text":"kept"}]',
 		'inputs-changed':
 			'ready/seen | active b | focus none | a[] b[] | awaiting render restore [b-other] | accepted | [{"type":"focus-item","item":"item-b"}]',
 		'inputs-changed/unchanged': 'same | ignored | []',
@@ -422,6 +432,7 @@ const table: Record<Row, Record<Column, string>> = {
 	},
 	'ready/controlled': {
 		rendered: 'same | ignored | []',
+		'render-awaited': 'same | ignored | []',
 		'inputs-changed':
 			'ready/seen | active b | focus none | a[] b[] | accepted | [{"type":"focus-item","item":"item-b"}]',
 		'inputs-changed/unchanged': 'same | ignored | []',
@@ -472,6 +483,8 @@ const table: Record<Row, Record<Column, string>> = {
 	},
 	'ready/due+restore': {
 		rendered:
+			'ready/seen | active a | focus none | a[] b[] | accepted | [{"type":"write-input","answer":"b-other","text":"kept"},{"type":"warn","message":"Item \\"a\\" has different required values in Root.items and Questionnaire.Item."}]',
+		'render-awaited':
 			'ready/seen | active a | focus none | a[] b[] | accepted | [{"type":"write-input","answer":"b-other","text":"kept"},{"type":"warn","message":"Item \\"a\\" has different required values in Root.items and Questionnaire.Item."}]',
 		'inputs-changed':
 			'ready/seen | active b | focus none | a[] b[] | awaiting render check restore [b-other] | accepted | [{"type":"focus-item","item":"item-b"}]',
@@ -531,6 +544,7 @@ const table: Record<Row, Record<Column, string>> = {
 	},
 	destroyed: {
 		rendered: 'same | ignored | []',
+		'render-awaited': 'same | ignored | []',
 		'inputs-changed': 'same | ignored | []',
 		'inputs-changed/unchanged': 'same | ignored | []',
 		'item-added': 'same | ignored | []',

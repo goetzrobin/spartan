@@ -78,7 +78,8 @@ function apply<I, A, C, T>(
 	context: BrnQuestionnaireContext,
 ): Draft<I, A, C, T> {
 	switch (event.type) {
-		case 'rendered': {
+		case 'rendered':
+		case 'render-awaited': {
 			return brnRendered(draft, context);
 		}
 		case 'destroyed': {
@@ -195,12 +196,16 @@ export function nextBrnQuestionnaireState<I, A, C, T>(
 		}
 		case 'mounting':
 		case 'ready': {
+			if (state.kind === 'mounting' && event.type === 'render-awaited') {
+				return { state, commands: [], result: { decision: 'ignored', prevent: false } };
+			}
 			if (event.type === 'destroyed') {
 				return { state: { kind: 'destroyed' }, commands: [], result: { decision: 'accepted', prevent: false } };
 			}
 			const kind = event.type === 'rendered' ? 'ready' : state.kind;
 			const step = apply(brnQuestionnaireDraft(brnQuestionnaireData(state)), event, context);
-			const applied = event.type === 'rendered' ? step : brnAwaitCheckAfterChange(step, context);
+			const rendered = event.type === 'rendered' || event.type === 'render-awaited';
+			const applied = rendered ? step : brnAwaitCheckAfterChange(step, context);
 			const draft = brnQuestionnaireSettle(kind, applied, context);
 			const accepted = draft.handled || kind !== state.kind;
 			return {

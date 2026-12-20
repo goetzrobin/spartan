@@ -124,6 +124,7 @@ const onItem = { kind: 'item', item: 'item-a' } as const;
 
 export const columns = {
 	rendered: { type: 'rendered' },
+	'render-awaited': { type: 'render-awaited' },
 	'inputs-changed': { type: 'inputs-changed', item: { kind: 'set', name: 'b' } },
 	'inputs-changed/unchanged': { type: 'inputs-changed', item: { kind: 'unchanged' } },
 	'item-added': {

@@ -1,6 +1,7 @@
 import {
 	brnQuestionnaireDefinitionWarnings,
 	brnQuestionnaireRegistrationWarnings,
+	brnQuestionnaireWarningsPossible,
 } from './brn-questionnaire-collection';
 import { brnDraftCommand, brnDraftData, type BrnQuestionnaireDraft } from './brn-questionnaire-draft';
 import type { BrnQuestionnaireContext, BrnQuestionnaireRender } from './brn-questionnaire-model';
@@ -23,15 +24,11 @@ function awaitRender<I, A, C, T>(draft: Draft<I, A, C, T>, check: boolean, resto
 	}
 }
 
-function warningsCanChange<I, A, C, T>(draft: Draft<I, A, C, T>, context: BrnQuestionnaireContext): boolean {
-	return context.definitions !== null || draft.data.warned.length > 0;
-}
-
 export function brnAwaitCheck<I, A, C, T>(
 	draft: Draft<I, A, C, T>,
 	context: BrnQuestionnaireContext,
 ): Draft<I, A, C, T> {
-	return warningsCanChange(draft, context) ? awaitRender(draft, true, []) : draft;
+	return brnQuestionnaireWarningsPossible(draft.data, context) ? awaitRender(draft, true, []) : draft;
 }
 
 export function brnAwaitCheckAfterChange<I, A, C, T>(
