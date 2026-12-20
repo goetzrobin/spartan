@@ -7,7 +7,7 @@ const PAGE_RULES = {
 
 test.describe('message-scroller-next', () => {
 	test('opens at the end, shows the end button after a scroll up and jumps back on click', async ({ page }) => {
-		await gotoStory(page, 'message-scroller-next--default');
+		await gotoStory(page, 'message-scroller-next--auto-scroll');
 		await checkA11y(page, STORY_ROOT, { rules: PAGE_RULES });
 
 		const viewport = page.locator('[data-slot="message-scroller-viewport"]');

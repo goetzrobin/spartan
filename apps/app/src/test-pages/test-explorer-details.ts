@@ -909,7 +909,7 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 	'message-scroller-next/default': {
 		description: null,
 		notes: {
-			try: 'Scroll the transcript up with the wheel, then click the round button at the bottom.',
+			try: 'Look at the four turns, then try to scroll the transcript with the wheel.',
 			expect:
 				'The transcript opens at the end. Once you scroll up the button appears; clicking it scrolls smoothly back to the last message and the button fades out.',
 		},
