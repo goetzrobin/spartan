@@ -117,7 +117,7 @@
 		"inventory": "date-picker",
 		"thirdParty": "react-day-picker",
 		"notApplicable": ["Base UI"],
-		"notes": "One inventory for both. react-day-picker 10.0.2 is the scored reference, all of it: the core, its examples, and its Buddhist, Ethiopic, Hebrew, Hijri and Persian calendars (the owner put those in scope). Many core tests are date maths that map onto our date adapter."
+		"notes": "One inventory for both. react-day-picker, main after 10.0.2, commit 968b28e is the scored reference, all of it: the core, its examples, and its Buddhist, Ethiopic, Hebrew, Hijri and Persian calendars (the owner put those in scope). Many core tests are date maths that map onto our date adapter."
 	},
 	{
 		"primitive": "Sonner",

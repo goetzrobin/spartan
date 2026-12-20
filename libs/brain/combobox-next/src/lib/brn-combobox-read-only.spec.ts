@@ -173,7 +173,7 @@ describe('BrnCombobox readOnly, ported from ComboboxRoot.test.tsx and ComboboxTr
 		const created = TestBed.createComponent(ReadOnlyChipsHost);
 		fixture = created;
 		await settle(created);
-		expect(get('chip-a').getAttribute('aria-readonly')).toBe('true');
+		expect(get('chip-a').hasAttribute('aria-readonly')).toBe(false);
 		expect(input().getAttribute('aria-readonly')).toBe('true');
 		get('remove-a').dispatchEvent(new MouseEvent('click', { bubbles: true }));
 		await settle(created);

@@ -10,7 +10,7 @@ const table: Record<Row, Record<Column, string>> = {
 		'inputs-changed/unchanged':
 			'mounting/seen | active none | focus none |  | awaiting render check restore [] | accepted | []',
 		'item-added':
-			'mounting/pending | active none | focus none | c[] | awaiting render check restore [] | accepted | [{"type":"emit-status","item":"item-c","status":"unanswered"}]',
+			'mounting/pending | active none | focus none | c[] | awaiting render check restore [] | accepted | []',
 		'item-placed': 'same | ignored | []',
 		'item-removed': 'same | ignored | []',
 		'item-facts-changed': 'same | ignored | []',
@@ -40,14 +40,13 @@ const table: Record<Row, Record<Column, string>> = {
 		destroyed: 'destroyed | accepted | []',
 	},
 	'mounting/seen': {
-		rendered:
-			'ready/seen | active a | focus none | a[] b[] | accepted | [{"type":"report-item","name":"a"},{"type":"focus-item","item":"item-a"}]',
+		rendered: 'ready/seen | active a | focus none | a[] b[] | accepted | []',
 		'render-awaited': 'same | ignored | []',
 		'inputs-changed':
 			'mounting/seen | active b | focus none | a[] b[] | awaiting render check restore [] | accepted | [{"type":"focus-item","item":"item-b"}]',
 		'inputs-changed/unchanged': 'same | ignored | []',
 		'item-added':
-			'mounting/seen | active none | focus none | a[] b[] c[] | awaiting render check restore [] | accepted | [{"type":"emit-status","item":"item-c","status":"unanswered"}]',
+			'mounting/seen | active none | focus none | a[] b[] c[] | awaiting render check restore [] | accepted | []',
 		'item-placed':
 			'mounting/seen | active none | focus none | b[] a[] | awaiting render check restore [] | accepted | []',
 		'item-removed': 'mounting/seen | active none | focus none | a[] | awaiting render check restore [] | accepted | []',
@@ -99,8 +98,7 @@ const table: Record<Row, Record<Column, string>> = {
 		'inputs-changed':
 			'ready/seen | active b | focus none | a[] b[] | accepted | [{"type":"focus-item","item":"item-b"}]',
 		'inputs-changed/unchanged': 'same | ignored | []',
-		'item-added':
-			'ready/seen | active a | focus none | a[] b[] c[] | accepted | [{"type":"emit-status","item":"item-c","status":"unanswered"}]',
+		'item-added': 'ready/seen | active a | focus none | a[] b[] c[] | accepted | []',
 		'item-placed': 'ready/seen | active a | focus none | b[] a[] | accepted | []',
 		'item-removed': 'ready/seen | active a | focus none | a[] | accepted | []',
 		'item-facts-changed':
@@ -150,8 +148,7 @@ const table: Record<Row, Record<Column, string>> = {
 		'inputs-changed':
 			'ready/seen | active b | focus none | a[a-red] b[] | accepted | [{"type":"focus-item","item":"item-b"}]',
 		'inputs-changed/unchanged': 'same | ignored | []',
-		'item-added':
-			'ready/seen | active a | focus none | a[a-red] b[] c[] | accepted | [{"type":"emit-status","item":"item-c","status":"unanswered"}]',
+		'item-added': 'ready/seen | active a | focus none | a[a-red] b[] c[] | accepted | []',
 		'item-placed': 'ready/seen | active a | focus none | b[] a[a-red] | accepted | []',
 		'item-removed': 'ready/seen | active a | focus none | a[a-red] | accepted | []',
 		'item-facts-changed':
@@ -204,8 +201,7 @@ const table: Record<Row, Record<Column, string>> = {
 		'render-awaited': 'same | ignored | []',
 		'inputs-changed': 'same | ignored | []',
 		'inputs-changed/unchanged': 'same | ignored | []',
-		'item-added':
-			'ready/seen | active b | focus none | a[a-red] b[] c[] | accepted | [{"type":"emit-status","item":"item-c","status":"unanswered"}]',
+		'item-added': 'ready/seen | active b | focus none | a[a-red] b[] c[] | accepted | []',
 		'item-placed': 'ready/seen | active b | focus none | b[] a[a-red] | accepted | []',
 		'item-removed':
 			'ready/seen | active a | focus none | a[a-red] | accepted | [{"type":"report-item","name":"a"},{"type":"focus-item","item":"item-a"}]',
@@ -259,7 +255,7 @@ const table: Record<Row, Record<Column, string>> = {
 		'inputs-changed/unchanged':
 			'ready/seen | active a | focus none | a[] b[] | awaiting render check restore [] | accepted | [{"type":"await-render"}]',
 		'item-added':
-			'ready/seen | active a | focus none | a[] b[] c[] | awaiting render check restore [] | accepted | [{"type":"await-render"},{"type":"emit-status","item":"item-c","status":"unanswered"}]',
+			'ready/seen | active a | focus none | a[] b[] c[] | awaiting render check restore [] | accepted | [{"type":"await-render"}]',
 		'item-placed':
 			'ready/seen | active a | focus none | b[] a[] | awaiting render check restore [] | accepted | [{"type":"await-render"}]',
 		'item-removed':
@@ -314,8 +310,7 @@ const table: Record<Row, Record<Column, string>> = {
 		'inputs-changed':
 			'ready/seen | active b | focus none | a[] b[] | awaiting render check restore [] | accepted | [{"type":"focus-item","item":"item-b"}]',
 		'inputs-changed/unchanged': 'same | ignored | []',
-		'item-added':
-			'ready/seen | active a | focus none | a[] b[] c[] | awaiting render check restore [] | accepted | [{"type":"emit-status","item":"item-c","status":"unanswered"}]',
+		'item-added': 'ready/seen | active a | focus none | a[] b[] c[] | awaiting render check restore [] | accepted | []',
 		'item-placed': 'ready/seen | active a | focus none | b[] a[] | awaiting render check restore [] | accepted | []',
 		'item-removed': 'ready/seen | active a | focus none | a[] | awaiting render check restore [] | accepted | []',
 		'item-facts-changed':
@@ -374,7 +369,7 @@ const table: Record<Row, Record<Column, string>> = {
 			'ready/seen | active b | focus none | a[] b[] | awaiting render restore [b-other] | accepted | [{"type":"focus-item","item":"item-b"}]',
 		'inputs-changed/unchanged': 'same | ignored | []',
 		'item-added':
-			'ready/seen | active a | focus none | a[] b[] c[] | awaiting render restore [b-other] | accepted | [{"type":"emit-status","item":"item-c","status":"unanswered"}]',
+			'ready/seen | active a | focus none | a[] b[] c[] | awaiting render restore [b-other] | accepted | []',
 		'item-placed': 'ready/seen | active a | focus none | b[] a[] | awaiting render restore [b-other] | accepted | []',
 		'item-removed': 'ready/seen | active a | focus none | a[] | awaiting render restore [b-other] | accepted | []',
 		'item-facts-changed':
@@ -430,8 +425,7 @@ const table: Record<Row, Record<Column, string>> = {
 		'inputs-changed':
 			'ready/seen | active b | focus none | a[] b[] | accepted | [{"type":"focus-item","item":"item-b"}]',
 		'inputs-changed/unchanged': 'same | ignored | []',
-		'item-added':
-			'ready/seen | active a | focus none | a[] b[] c[] | accepted | [{"type":"emit-status","item":"item-c","status":"unanswered"}]',
+		'item-added': 'ready/seen | active a | focus none | a[] b[] c[] | accepted | []',
 		'item-placed': 'ready/seen | active a | focus none | b[] a[] | accepted | []',
 		'item-removed': 'ready/seen | active a | focus none | a[] | accepted | []',
 		'item-facts-changed':
@@ -484,7 +478,7 @@ const table: Record<Row, Record<Column, string>> = {
 			'ready/seen | active b | focus none | a[] b[] | awaiting render check restore [b-other] | accepted | [{"type":"focus-item","item":"item-b"}]',
 		'inputs-changed/unchanged': 'same | ignored | []',
 		'item-added':
-			'ready/seen | active a | focus none | a[] b[] c[] | awaiting render check restore [b-other] | accepted | [{"type":"emit-status","item":"item-c","status":"unanswered"}]',
+			'ready/seen | active a | focus none | a[] b[] c[] | awaiting render check restore [b-other] | accepted | []',
 		'item-placed':
 			'ready/seen | active a | focus none | b[] a[] | awaiting render check restore [b-other] | accepted | []',
 		'item-removed':

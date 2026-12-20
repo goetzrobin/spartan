@@ -1,11 +1,11 @@
 import { Directive } from '@angular/core';
-import { BrnComboboxClear, BrnComboboxEmpty } from '@spartan-ng/brain/combobox-next';
+import { BrnComboboxClear, BrnComboboxEmptyRegion } from '@spartan-ng/brain/combobox-next';
 import { classes } from '@spartan-ng/helm/utils';
 
 @Directive({
 	selector: '[hlmComboboxEmpty],hlm-combobox-empty',
 	exportAs: 'hlmComboboxEmpty',
-	hostDirectives: [BrnComboboxEmpty],
+	hostDirectives: [BrnComboboxEmptyRegion],
 	host: { 'data-slot': 'combobox-empty' },
 })
 export class HlmComboboxEmpty {

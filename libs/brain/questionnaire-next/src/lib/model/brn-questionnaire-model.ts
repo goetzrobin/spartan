@@ -36,6 +36,8 @@ export interface BrnQuestionnaireContext {
 	readonly defaultItem: string | null;
 	readonly shortcuts: BrnQuestionnaireShortcutMode | null;
 	readonly nativeValidation: boolean;
+	readonly initialNavigation: boolean;
+	readonly shortcutsWithoutChoices: boolean;
 }
 
 export interface BrnQuestionnaireItemFacts {
@@ -60,7 +62,7 @@ export interface BrnQuestionnaireItemEntry<Item, Answer, Change, Touch> {
 	readonly written: BrnQuestionnaireWritten;
 	readonly change: Change | null;
 	readonly touch: Touch | null;
-	readonly reported: BrnQuestionnaireItemStatus | null;
+	readonly reported: BrnQuestionnaireItemStatus;
 }
 
 export type BrnQuestionnaireAnswerFacts =

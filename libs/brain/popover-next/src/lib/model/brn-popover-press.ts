@@ -45,6 +45,11 @@ function pressWhileLeaving(
 	close: BrnPopoverStep,
 ): BrnPopoverStep {
 	switch (returnsTo) {
+		case 'pinned-by-trigger-press':
+		case 'pinned-by-early-click':
+		case 'pinned-by-popup-press': {
+			return close;
+		}
 		case 'following': {
 			return brnStick(state, brnPressGesture(press.input, press.action), 'early-click');
 		}

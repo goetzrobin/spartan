@@ -254,6 +254,9 @@ export class BrnTooltip implements OnChanges, BrnTooltipGroupMember, BrnPopoverA
 				this._group?.send({ type: 'member-hidden', member: this });
 				return;
 			}
+			case 'announce-positioned': {
+				return;
+			}
 		}
 	}
 

@@ -31,7 +31,13 @@ const MONTH = new Intl.DateTimeFormat('en-US', { month: 'short' });
 						</option>
 					}
 				</select>
-				<select brnCalendarYearSelect #years="brnCalendarYearSelect" data-testid="year" [month]="month">
+				<select
+					brnCalendarYearSelect
+					#years="brnCalendarYearSelect"
+					data-testid="year"
+					[month]="month"
+					[yearsAfter]="yearsAfter()"
+				>
 					@for (option of years.options(); track option.value) {
 						<option [value]="option.value" [selected]="option.selected" [disabled]="option.disabled">
 							{{ option.value }}
@@ -50,6 +56,7 @@ class BrnTestCalendarSelects {
 	public readonly min = signal<Date | undefined>(undefined);
 	public readonly max = signal<Date | undefined>(undefined);
 	public readonly disabled = signal(false);
+	public readonly yearsAfter = signal<number | undefined>(undefined);
 	public readonly calendar = viewChild.required<BrnCalendarRoot<Date>>('calendar');
 
 	protected name(month: Date): string {
@@ -90,6 +97,7 @@ describe('BrnCalendarYearSelect (1.x BrnCalendarI18nService years)', () => {
 		const { select } = await renderSelects((host) => {
 			host.today.set(at(2025, 6, 10));
 			host.defaultFocusedDate.set(at(2025, 6, 10));
+			host.yearsAfter.set(10);
 		});
 		const years = Array.from(select('year', 0).options).map((option) => Number(option.value));
 		expect(years).toHaveLength(111);
@@ -138,6 +146,7 @@ describe('BrnCalendarMonthSelect and BrnCalendarYearSelect (1.x BrnCalendarRange
 		const { choose, displayed, select } = await renderSelects((host) => {
 			host.dateDisabled.set(closed);
 			host.today.set(at(2026, 6, 10));
+			host.yearsAfter.set(10);
 		});
 		await choose('year', 1, 2027);
 		expect(displayed()).toEqual([
@@ -181,13 +190,29 @@ describe('BrnCalendarMonthSelect and BrnCalendarYearSelect', () => {
 
 	it('disables the months and years that lie wholly outside min and max', async () => {
 		const { select } = await renderSelects((host) => {
+			host.yearsAfter.set(10);
 			host.min.set(at(2026, 3, 15));
 			host.max.set(at(2027, 2, 1));
 		});
 		const months = Array.from(select('month', 0).options);
 		expect(months.filter((option) => option.disabled).map((option) => option.value)).toEqual(['0', '1']);
 		const years = Array.from(select('year', 0).options);
-		expect(years.filter((option) => !option.disabled).map((option) => option.value)).toEqual(['2026']);
+		expect(years.filter((option) => !option.disabled).map((option) => option.value)).toEqual(['2026', '2027']);
+	});
+
+	it('shows the nearest month inside min and max when the picked year leaves them', async () => {
+		const { choose, displayed, select } = await renderSelects((host) => {
+			host.yearsAfter.set(10);
+			host.min.set(at(2026, 3, 15));
+			host.max.set(at(2027, 2, 1));
+		});
+		await choose('year', 0, 2027);
+		expect(displayed()).toEqual([
+			[2027, 1],
+			[2027, 2],
+		]);
+		expect(select('year', 0).value).toBe('2027');
+		expect(select('month', 0).value).toBe('1');
 	});
 
 	it('is disabled with the calendar and then ignores a change', async () => {

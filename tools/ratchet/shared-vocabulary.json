@@ -60,6 +60,12 @@
 		"members": ["keyboard", "pointer", "none"]
 	},
 	{
+		"name": "BrnUnhighlightCause",
+		"importFrom": "@spartan-ng/brain/core",
+		"home": "/libs/brain/core/pure/src/unhighlight-cause\\.ts$",
+		"members": ["pointer-on-sibling", "moved-away"]
+	},
+	{
 		"name": "BrnModifierKey",
 		"importFrom": "@spartan-ng/brain/core",
 		"home": "/libs/brain/core/pure/src/modifier-key\\.ts$",

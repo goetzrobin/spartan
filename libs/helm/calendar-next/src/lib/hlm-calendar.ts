@@ -1,32 +1,35 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideChevronDown, lucideChevronLeft, lucideChevronRight } from '@ng-icons/lucide';
+import { lucideChevronLeft, lucideChevronRight } from '@ng-icons/lucide';
 import { BrnCalendarImports, BrnCalendarRoot, injectBrnCalendarConfig } from '@spartan-ng/brain/calendar-next';
-import { brnOptional, type BrnUnset } from '@spartan-ng/brain/core';
-import { injectDateAdapter } from '@spartan-ng/brain/date-time';
-import { buttonVariants } from '@spartan-ng/helm/button-next';
-import { classes, hlm } from '@spartan-ng/helm/utils';
-import { HLM_CALENDAR_CELL_CLASS, HLM_CALENDAR_DAY_CLASS, HLM_CALENDAR_VIEW_CELL_CLASS } from './hlm-calendar.classes';
+import { brnOptional, brnOptionalBoolean, type BrnUnset } from '@spartan-ng/brain/core';
+import { classes } from '@spartan-ng/helm/utils';
+import { HlmCalendarCaptionSelects } from './hlm-calendar-caption-selects';
+import { HlmCalendarGrid, type HlmCalendarModifiersClassNames } from './hlm-calendar-grid';
+import {
+	HLM_CALENDAR_LAYOUT_CLASSES,
+	HLM_CALENDAR_ROOT_CLASS,
+	HLM_CALENDAR_UI_CLASSES,
+	hlmCalendarCaptionClass,
+} from './hlm-calendar.classes';
+import { hlmCalendarTexts, type HlmCalendarFormatters, type HlmCalendarLabelsInput } from './hlm-calendar.formats';
+import type { HlmCalendarNumerals } from './hlm-calendar.numerals';
 import {
 	hlmCalendarNavigationLabel,
 	injectHlmCalendarSettings,
 	provideHlmCalendarConfigLayer,
 	type HlmCalendarCaptionLayout,
-	type HlmCalendarLabels,
+	type HlmCalendarNavLayout,
 	type HlmCalendarWeekdayFormat,
 } from './hlm-calendar.token';
-
-const UTC = 'UTC';
-const REFERENCE_YEAR = 2024;
-const REFERENCE_SUNDAY = 7;
-const TWO_LETTERS = 2;
 
 @Component({
 	selector: 'hlm-calendar',
 	exportAs: 'hlmCalendar',
-	imports: [BrnCalendarImports, NgIcon],
+	imports: [BrnCalendarImports, HlmCalendarCaptionSelects, HlmCalendarGrid, NgIcon, NgTemplateOutlet],
 	providers: [provideHlmCalendarConfigLayer()],
-	viewProviders: [provideIcons({ lucideChevronDown, lucideChevronLeft, lucideChevronRight })],
+	viewProviders: [provideIcons({ lucideChevronLeft, lucideChevronRight })],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	hostDirectives: [
 		{
@@ -36,144 +39,129 @@ const TWO_LETTERS = 2;
 				'min',
 				'max',
 				'dateDisabled',
+				'startMonth',
+				'endMonth',
+				'dateHidden',
+				'showOutsideDays',
+				'modifiers',
 				'today',
 				'defaultFocusedDate',
+				'month',
+				'timeZone',
 				'weekStartsOn',
+				'firstWeekContainsDate',
+				'ISOWeek',
 				'numberOfMonths',
+				'pagedNavigation',
+				'disableNavigation',
+				'fixedWeeks',
 				'preserveTime',
+				'homeEndScope',
+				'tabStop',
 				'minSelected',
 				'maxSelected',
+				'excludeDisabled',
 				'dir',
 			],
-			outputs: ['focusedDateChange', 'monthChange'],
+			outputs: ['focusedDateChange', 'monthChange', 'nextClick', 'prevClick'],
 		},
 	],
 	host: {
 		'data-slot': 'calendar',
 		class: 'block w-fit',
+		'[attr.lang]': 'lang() ?? settings.locale()',
+		'[attr.data-nav-layout]': 'navLayout() ?? null',
 	},
 	template: `
 		<brn-calendar-inputs />
-		<div class="relative flex flex-col gap-4 md:flex-row">
-			<nav class="absolute inset-x-0 top-0 flex w-full items-center justify-between gap-1">
-				<button brnCalendarPreviousMonth [class]="_navClass" [attr.aria-label]="_previousLabel()">
-					<ng-icon name="lucideChevronLeft" class="spartan-rtl-flip" />
-				</button>
-				<button brnCalendarNextMonth [class]="_navClass" [attr.aria-label]="_nextLabel()">
-					<ng-icon name="lucideChevronRight" class="spartan-rtl-flip" />
-				</button>
+		<ng-template #previous>
+			<button brnCalendarPreviousMonth [class]="_class().previous" [attr.aria-label]="_previousLabel()">
+				<ng-icon name="lucideChevronLeft" class="spartan-rtl-flip" />
+			</button>
+		</ng-template>
+		<ng-template #next>
+			<button brnCalendarNextMonth [class]="_class().next" [attr.aria-label]="_nextLabel()">
+				<ng-icon name="lucideChevronRight" class="spartan-rtl-flip" />
+			</button>
+		</ng-template>
+		<ng-template #nav>
+			<nav [class]="_class().nav" [attr.aria-label]="settings.navLabel()">
+				<ng-container [ngTemplateOutlet]="previous" />
+				<ng-container [ngTemplateOutlet]="next" />
 			</nav>
+		</ng-template>
+		<div class="relative flex flex-col gap-4 md:flex-row">
+			@if (navLayout() === undefined) {
+				<ng-container [ngTemplateOutlet]="nav" />
+			}
 			@if (_root.view() !== 'days') {
-				<div class="flex w-full flex-col gap-4">
-					<div class="flex h-(--cell-size) w-full items-center justify-center px-(--cell-size)">
-						<button brnCalendarViewTrigger="years" [class]="_viewTriggerClass" aria-live="polite">
+				<div [class]="_class().month">
+					<ng-container [ngTemplateOutlet]="navLayout() === 'around' ? previous : null" />
+					<div [class]="_class().caption">
+						<button brnCalendarViewTrigger="years" [class]="_ui.viewTrigger" aria-live="polite">
 							{{ _viewHeading() }}
 						</button>
 					</div>
+					<ng-container [ngTemplateOutlet]="navLayout() === 'around' ? next : null" />
+					<ng-container [ngTemplateOutlet]="navLayout() === 'after' ? nav : null" />
 					<div class="grid grid-cols-4 gap-2">
 						@for (cell of _root.viewCells(); track cell.value) {
 							@if (_root.view() === 'months') {
-								<button [brnCalendarMonthCell]="cell" [class]="_viewCellClass">{{ _monthName(cell.value) }}</button>
+								<button [brnCalendarMonthCell]="cell" [class]="_ui.viewCell">
+									{{ _text.monthName(cell.value) }}
+								</button>
 							} @else {
-								<button [brnCalendarYearCell]="cell" [class]="_viewCellClass">{{ cell.value }}</button>
+								<button [brnCalendarYearCell]="cell" [class]="_ui.viewCell">{{ _text.number(cell.value) }}</button>
 							}
 						}
 					</div>
 				</div>
 			}
 			@for (month of _shownMonths(); track _root.monthKey(month)) {
-				<div class="flex w-full flex-col gap-4">
-					<div class="flex h-(--cell-size) w-full items-center justify-center px-(--cell-size)">
+				<div [class]="_class().month">
+					<ng-container [ngTemplateOutlet]="navLayout() === 'around' && $first ? previous : null" />
+					<div [class]="_class().caption">
 						@if (settings.captionLayout() === 'label') {
 							<span brnCalendarLabel [class]="_captionClass()" [month]="month">
-								{{ _caption(month) }}
+								@if (_text.gridLabel(month); as label) {
+									<span aria-hidden="true">{{ _text.caption(month) }}</span>
+									<span class="sr-only">{{ label }}</span>
+								} @else {
+									{{ _text.caption(month) }}
+								}
 							</span>
 						} @else if (settings.captionLayout() === 'views') {
-							<button brnCalendarViewTrigger="years" brnCalendarLabel [class]="_viewTriggerClass" [month]="month">
-								{{ _caption(month) }}
+							<button brnCalendarViewTrigger="years" brnCalendarLabel [class]="_ui.viewTrigger" [month]="month">
+								@if (_text.gridLabel(month); as label) {
+									<span aria-hidden="true">{{ _text.caption(month) }}</span>
+									<span class="sr-only">{{ label }}</span>
+								} @else {
+									{{ _text.caption(month) }}
+								}
 							</button>
 						} @else {
-							<span brnCalendarLabel class="sr-only" [month]="month">{{ _caption(month) }}</span>
-							<div class="flex h-(--cell-size) w-full items-center justify-center gap-1.5 text-sm font-medium">
-								@if (_showsMonthSelect()) {
-									<span class="spartan-calendar-dropdown-root relative rounded-(--cell-radius)">
-										<select
-											brnCalendarMonthSelect
-											#months="brnCalendarMonthSelect"
-											class="bg-popover absolute inset-0 opacity-0"
-											[month]="month"
-											[attr.aria-label]="settings.monthSelectLabel()"
-										>
-											@for (option of months.options(); track option.value) {
-												<option [value]="option.value" [selected]="option.selected" [disabled]="option.disabled">
-													{{ _monthName(option.value) }}
-												</option>
-											}
-										</select>
-										<span [class]="_captionClass()" aria-hidden="true">
-											{{ _monthName(months.value()) }}
-											<ng-icon name="lucideChevronDown" />
-										</span>
-									</span>
-								} @else {
-									<span class="font-medium select-none">{{ _monthName(_dates.getMonth(month)) }}</span>
-								}
-								@if (_showsYearSelect()) {
-									<span class="spartan-calendar-dropdown-root relative rounded-(--cell-radius)">
-										<select
-											brnCalendarYearSelect
-											#years="brnCalendarYearSelect"
-											class="bg-popover absolute inset-0 opacity-0"
-											[month]="month"
-											[yearsBefore]="_config.yearsBefore"
-											[yearsAfter]="_config.yearsAfter"
-											[attr.aria-label]="settings.yearSelectLabel()"
-										>
-											@for (option of years.options(); track option.value) {
-												<option [value]="option.value" [selected]="option.selected" [disabled]="option.disabled">
-													{{ option.value }}
-												</option>
-											}
-										</select>
-										<span [class]="_captionClass()" aria-hidden="true">
-											{{ years.value() }}
-											<ng-icon name="lucideChevronDown" />
-										</span>
-									</span>
-								} @else {
-									<span class="font-medium select-none">{{ _dates.getYear(month) }}</span>
-								}
-							</div>
+							<span brnCalendarLabel class="sr-only" [month]="month">
+								{{ _text.gridLabel(month) ?? _text.caption(month) }}
+							</span>
+							<hlm-calendar-caption-selects
+								class="flex h-(--cell-size) w-full items-center justify-center gap-1.5 text-sm font-medium"
+								[month]="month"
+								[text]="_text"
+								[settings]="settings"
+								[config]="_config"
+								[reverseYears]="reverseYears()"
+							/>
 						}
 					</div>
-					<table brnCalendarGrid #grid="brnCalendarGrid" class="w-full border-collapse" [month]="month">
-						<thead>
-							<tr class="flex">
-								@for (weekday of grid.weekdays(); track $index) {
-									<th
-										brnCalendarWeekday
-										class="text-muted-foreground flex-1 rounded-(--cell-radius) text-[0.8rem] font-normal select-none"
-										[attr.abbr]="_weekdayName(weekday, 'long')"
-									>
-										{{ _weekdayName(weekday, 'header') }}
-									</th>
-								}
-							</tr>
-						</thead>
-						<tbody>
-							@for (week of grid.weeks(); track $index) {
-								<tr class="mt-2 flex w-full">
-									@for (day of week; track _root.key(day)) {
-										<td [brnCalendarCell]="day" [class]="_cellClass">
-											<button [brnCalendarDay]="day" [class]="_dayClass" [attr.aria-label]="_dayLabel(day)">
-												{{ _dates.getDate(day) }}
-											</button>
-										</td>
-									}
-								</tr>
-							}
-						</tbody>
-					</table>
+					<ng-container [ngTemplateOutlet]="navLayout() === 'around' && $last ? next : null" />
+					<ng-container [ngTemplateOutlet]="navLayout() === 'after' && $last ? nav : null" />
+					<table
+						hlm-calendar-grid
+						[month]="month"
+						[text]="_text"
+						[showWeekNumber]="showWeekNumber() === true"
+						[modifiersClassNames]="modifiersClassNames()"
+					></table>
 				</div>
 			}
 		</div>
@@ -181,7 +169,6 @@ const TWO_LETTERS = 2;
 })
 export class HlmCalendar<D> {
 	protected readonly _root = inject<BrnCalendarRoot<D>>(BrnCalendarRoot, { self: true });
-	protected readonly _dates = injectDateAdapter<D>();
 	protected readonly _config = injectBrnCalendarConfig();
 
 	/** A label, or native selects for the month, the year or both. */
@@ -192,105 +179,91 @@ export class HlmCalendar<D> {
 	/** The locale of the month, weekday and day names. */
 	public readonly locale = input<string | undefined, BrnUnset<string>>(undefined, { transform: brnOptional });
 
+	/** The language the calendar is read in. The locale when it is not set. */
+	public readonly lang = input<string | undefined, BrnUnset<string>>(undefined, { transform: brnOptional });
+
 	/** How a weekday is named in the header: its first two letters, or the narrow or short name of the locale. */
 	public readonly weekdayFormat = input<HlmCalendarWeekdayFormat | undefined, BrnUnset<HlmCalendarWeekdayFormat>>(
 		undefined,
 		{ transform: brnOptional },
 	);
 
-	/** Labels of the buttons and selects that replace the configured ones, for a language that changes at runtime. */
-	public readonly labels = input<Partial<HlmCalendarLabels> | undefined, BrnUnset<Partial<HlmCalendarLabels>>>(
+	/** The numbering system of the numbers. Not set: Latin digits, and the digits of the locale in its texts. */
+	public readonly numerals = input<HlmCalendarNumerals | undefined, BrnUnset<HlmCalendarNumerals>>(undefined, {
+		transform: brnOptional,
+	});
+
+	/** Shows the number of each week in a column before the days. */
+	public readonly showWeekNumber = input<boolean | undefined, unknown>(undefined, { transform: brnOptionalBoolean });
+
+	/** A class for the cell of each day that matches the modifier of that name. */
+	public readonly modifiersClassNames = input<
+		HlmCalendarModifiersClassNames | undefined,
+		BrnUnset<HlmCalendarModifiersClassNames>
+	>(undefined, { transform: brnOptional });
+
+	/**
+	 * Labels of the buttons and selects that replace the configured ones, and functions that name a grid or a day.
+	 * Each calendar has a nav landmark named by `navLabel`: give two calendars on one page different `navLabel`s,
+	 * since landmarks of the same kind need unique names.
+	 */
+	public readonly labels = input<HlmCalendarLabelsInput<D> | undefined, BrnUnset<HlmCalendarLabelsInput<D>>>(
 		undefined,
 		{ transform: brnOptional },
 	);
+
+	/** Functions that replace the text of the caption and of a day. Each gets the date, the locale and the adapter. */
+	public readonly formatters = input<
+		Partial<HlmCalendarFormatters<D>> | undefined,
+		BrnUnset<Partial<HlmCalendarFormatters<D>>>
+	>(undefined, { transform: brnOptional });
+
+	/** Where the previous and next buttons sit: around the caption, or together after it. Not set: before the months. */
+	public readonly navLayout = input<HlmCalendarNavLayout | undefined, BrnUnset<HlmCalendarNavLayout>>(undefined, {
+		transform: brnOptional,
+	});
+
+	/** Shows the months from the last to the first. */
+	public readonly reverseMonths = input<boolean | undefined, unknown>(undefined, { transform: brnOptionalBoolean });
+
+	/** Lists the years of the year select from the last to the first. */
+	public readonly reverseYears = input<boolean | undefined, unknown>(undefined, { transform: brnOptionalBoolean });
 
 	public readonly settings = injectHlmCalendarSettings({
 		captionLayout: this.captionLayout,
 		locale: this.locale,
 		weekdayFormat: this.weekdayFormat,
+		numerals: this.numerals,
 		labels: this.labels,
 	});
 
-	protected readonly _shownMonths = computed(() => (this._root.view() === 'days' ? this._root.months() : []));
+	protected readonly _shownMonths = computed(() => {
+		if (this._root.view() !== 'days') return [];
+		return this.reverseMonths() === true ? [...this._root.months()].reverse() : this._root.months();
+	});
 	protected readonly _previousLabel = computed(() =>
 		hlmCalendarNavigationLabel(this.settings, this._root.view(), 'previous'),
 	);
 	protected readonly _nextLabel = computed(() => hlmCalendarNavigationLabel(this.settings, this._root.view(), 'next'));
 	protected readonly _viewHeading = computed(() => {
 		const { start, end } = this._root.viewYears();
-		return start === end ? String(start) : `${start} – ${end}`;
+		const first = this._text.number(start);
+		return start === end ? String(first) : `${first} – ${this._text.number(end)}`;
 	});
 
-	protected readonly _showsMonthSelect = computed(() => this.settings.captionLayout() !== 'dropdown-years');
-	protected readonly _showsYearSelect = computed(() => this.settings.captionLayout() !== 'dropdown-months');
+	protected readonly _text = hlmCalendarTexts<D>({
+		settings: this.settings,
+		dates: () => this._root.dates(),
+		formatters: this.formatters,
+		labels: this.labels,
+		marks: (month, date) => this._root.marks(month, date),
+	});
 
-	private readonly _captionFormat = computed(
-		() => new Intl.DateTimeFormat(this.settings.locale(), { month: 'long', year: 'numeric', timeZone: UTC }),
-	);
-	private readonly _monthFormat = computed(
-		() => new Intl.DateTimeFormat(this.settings.locale(), { month: 'short', timeZone: UTC }),
-	);
-	private readonly _weekdayFormats = computed(() => ({
-		long: new Intl.DateTimeFormat(this.settings.locale(), { weekday: 'long', timeZone: UTC }),
-		header: new Intl.DateTimeFormat(this.settings.locale(), {
-			weekday: this.settings.weekdayFormat() === 'narrow' ? 'narrow' : 'short',
-			timeZone: UTC,
-		}),
-	}));
-	private readonly _dayFormat = computed(
-		() => new Intl.DateTimeFormat(this.settings.locale(), { dateStyle: 'full', timeZone: UTC }),
-	);
-
-	protected readonly _navClass = hlm(
-		buttonVariants({ variant: 'ghost' }),
-		'size-(--cell-size) p-0 select-none aria-disabled:opacity-50',
-	);
-
-	protected readonly _captionClass = computed(() =>
-		hlm(
-			'font-medium select-none',
-			this.settings.captionLayout() === 'label'
-				? 'text-sm'
-				: 'spartan-calendar-caption-label [&>ng-icon]:text-muted-foreground flex items-center gap-1 rounded-(--cell-radius) text-sm [&>ng-icon]:text-[length:--spacing(3.5)]',
-		),
-	);
-
-	protected readonly _viewTriggerClass = hlm(
-		buttonVariants({ variant: 'ghost' }),
-		'h-(--cell-size) py-0 select-none aria-disabled:opacity-50',
-	);
-
-	protected readonly _viewCellClass = hlm(buttonVariants({ variant: 'ghost' }), HLM_CALENDAR_VIEW_CELL_CLASS);
-
-	protected readonly _cellClass = HLM_CALENDAR_CELL_CLASS;
-
-	protected readonly _dayClass = hlm(buttonVariants({ variant: 'ghost', size: 'icon' }), HLM_CALENDAR_DAY_CLASS);
+	protected readonly _ui = HLM_CALENDAR_UI_CLASSES;
+	protected readonly _class = computed(() => HLM_CALENDAR_LAYOUT_CLASSES[this.navLayout() ?? 'before']);
+	protected readonly _captionClass = computed(() => hlmCalendarCaptionClass(this.settings.captionLayout()));
 
 	constructor() {
-		classes(
-			() =>
-				'spartan-calendar group/calendar bg-background in-data-[slot=card-content]:bg-transparent in-data-[slot=popover-content]:bg-transparent',
-		);
-	}
-
-	protected _caption(month: D): string {
-		return this._captionFormat().format(Date.UTC(this._dates.getYear(month), this._dates.getMonth(month), 1));
-	}
-
-	protected _monthName(month: number): string {
-		return this._monthFormat().format(Date.UTC(REFERENCE_YEAR, month, 1));
-	}
-
-	protected _weekdayName(weekday: D, width: 'long' | 'header'): string {
-		const name = this._weekdayFormats()[width].format(
-			Date.UTC(REFERENCE_YEAR, 0, REFERENCE_SUNDAY + this._dates.getDay(weekday)),
-		);
-		return width === 'header' && this.settings.weekdayFormat() === 'two-letters' ? name.slice(0, TWO_LETTERS) : name;
-	}
-
-	protected _dayLabel(day: D): string {
-		return this._dayFormat().format(
-			Date.UTC(this._dates.getYear(day), this._dates.getMonth(day), this._dates.getDate(day)),
-		);
+		classes(() => HLM_CALENDAR_ROOT_CLASS);
 	}
 }

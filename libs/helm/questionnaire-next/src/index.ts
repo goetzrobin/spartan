@@ -29,6 +29,7 @@ export * from './lib/hlm-questionnaire-progress';
 export * from './lib/hlm-questionnaire-skip';
 export * from './lib/hlm-questionnaire-submit';
 export * from './lib/hlm-questionnaire-title';
+export * from './lib/hlm-questionnaire.token';
 
 export const HlmQuestionnaireImports = [
 	HlmQuestionnaire,

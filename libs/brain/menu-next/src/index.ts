@@ -11,6 +11,7 @@ import { BrnMenuItem } from './lib/brn-menu-item';
 import { BrnMenuItemShortcut } from './lib/brn-menu-item-shortcut';
 import { BrnMenuArrow, BrnMenuPopup, BrnMenuPortal } from './lib/brn-menu-popup';
 import { BrnMenuTrigger } from './lib/brn-menu-trigger';
+import { BrnMenuViewport, BrnMenuViewportContent } from './lib/brn-menu-viewport';
 import { BrnSubmenuTrigger } from './lib/brn-submenu-trigger';
 
 export { BrnMenu, BrnSubmenu } from './lib/brn-menu';
@@ -43,6 +44,7 @@ export {
 	type BrnMenuRelayed,
 } from './lib/brn-menu-store';
 export { BrnMenuTrigger } from './lib/brn-menu-trigger';
+export { BrnMenuViewport, BrnMenuViewportContent } from './lib/brn-menu-viewport';
 export { BrnSubmenuTrigger } from './lib/brn-submenu-trigger';
 export { brnMenuNextIndex, type BrnMenuMove, type BrnMenuOrientation } from './lib/model/brn-menu-navigation';
 export { BRN_TYPEAHEAD_IDLE, brnIsTyping, brnTypeahead } from './lib/model/brn-menu-typeahead';
@@ -55,6 +57,8 @@ export const BrnMenuImports = [
 	BrnMenuPortal,
 	BrnMenuPopup,
 	BrnMenuArrow,
+	BrnMenuViewport,
+	BrnMenuViewportContent,
 	BrnMenuItem,
 	BrnMenuItemShortcut,
 	BrnMenuCheckboxItem,

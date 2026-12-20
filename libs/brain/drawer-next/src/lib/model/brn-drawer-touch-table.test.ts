@@ -1,13 +1,12 @@
 import { brnMs, brnPx } from '@spartan-ng/brain/core/pure';
 import type { BrnDrawerSwipeSource } from './brn-drawer-model';
-import {
-	type BrnDrawerTouchContext,
-	type BrnDrawerTouchEvent,
-	type BrnDrawerTouchMove,
-	type BrnDrawerTouchState,
-	brnInitialDrawerTouchState,
-	nextBrnDrawerTouchState,
-} from './brn-drawer-touch';
+import { brnInitialDrawerTouchState, nextBrnDrawerTouchState } from './brn-drawer-touch';
+import type {
+	BrnDrawerTouchContext,
+	BrnDrawerTouchEvent,
+	BrnDrawerTouchMove,
+	BrnDrawerTouchState,
+} from './brn-drawer-touch-model';
 
 export const down: BrnDrawerTouchContext = { swipeDirection: 'down', swipeEnabled: true };
 export const finger: BrnDrawerSwipeSource = { kind: 'touch', touchId: 3 };
@@ -23,6 +22,7 @@ export function move(x: number, y: number, facts: Partial<BrnDrawerTouchMove> = 
 		source: finger,
 		sample: sample(x, y),
 		fingers: 1,
+		pressesPopup: true,
 		cancelable: true,
 		selectsText: false,
 		scroller: { kind: 'overflowing', atSwipeEdge: true },

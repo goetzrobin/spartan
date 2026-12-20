@@ -1,14 +1,18 @@
 import { BrnCombobox } from './lib/brn-combobox';
 import { BrnComboboxChip, BrnComboboxChipRemove, BrnComboboxChips } from './lib/brn-combobox-chips';
+import { BrnComboboxCollection } from './lib/brn-combobox-collection';
+import { BrnComboboxEmpty } from './lib/brn-combobox-empty';
 import { BrnComboboxGroup, BrnComboboxGroupLabel } from './lib/brn-combobox-group';
 import { BrnComboboxInput } from './lib/brn-combobox-input';
 import { BrnComboboxItem, BrnComboboxItemIndicator } from './lib/brn-combobox-item';
-import { BrnComboboxClear, BrnComboboxEmpty } from './lib/brn-combobox-parts';
+import { BrnComboboxClear } from './lib/brn-combobox-parts';
 import { BrnComboboxList, BrnComboboxPopup, BrnComboboxPortal } from './lib/brn-combobox-popup';
 import { BrnComboboxTrigger } from './lib/brn-combobox-trigger';
 
 export * from './lib/brn-combobox';
 export * from './lib/brn-combobox-chips';
+export * from './lib/brn-combobox-collection';
+export * from './lib/brn-combobox-empty';
 export * from './lib/brn-combobox-group';
 export * from './lib/brn-combobox-input';
 export * from './lib/brn-combobox-inputs';
@@ -24,7 +28,9 @@ export * from './lib/model/brn-combobox-derived';
 export * from './lib/model/brn-combobox-highlight';
 export * from './lib/model/brn-combobox-input';
 export * from './lib/model/brn-combobox-input-mode';
+export * from './lib/model/brn-combobox-items';
 export * from './lib/model/brn-combobox-list';
+export * from './lib/model/brn-combobox-live-region';
 export * from './lib/model/brn-combobox-model';
 export * from './lib/model/brn-combobox-popup';
 export * from './lib/model/brn-combobox-query';
@@ -41,6 +47,7 @@ export const BrnComboboxImports = [
 	BrnComboboxList,
 	BrnComboboxItem,
 	BrnComboboxItemIndicator,
+	BrnComboboxCollection,
 	BrnComboboxEmpty,
 	BrnComboboxClear,
 	BrnComboboxGroup,

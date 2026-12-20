@@ -9,7 +9,7 @@ import {
 	type BrnFormControlGovernor,
 	type BrnFormControlSettle,
 } from '@spartan-ng/brain/form-control-next';
-import { BrnPopover, type BrnPopoverAnnouncement, type BrnPopoverFinalFocus } from '@spartan-ng/brain/popover-next';
+import { BRN_FINAL_FOCUS_TRIGGER, BrnPopover, type BrnPopoverAnnouncement } from '@spartan-ng/brain/popover-next';
 import {
 	type BrnSelectedValue,
 	brnSelectStringLabel,
@@ -36,6 +36,7 @@ import {
 	brnComboboxItemVisible,
 	brnComboboxListEmpty,
 } from './model/brn-combobox-derived';
+import { brnComboboxCollectionLabel } from './model/brn-combobox-items';
 import {
 	BRN_COMBOBOX_PASSED,
 	type BrnComboboxContext,
@@ -52,8 +53,6 @@ type State = BrnComboboxState<Item, unknown>;
 function modalityOf(input: BrnPressInput | null): BrnFilterModality {
 	return input === 'keyboard' || input === null ? 'keyboard' : 'pointer';
 }
-
-const BRN_COMBOBOX_FINAL_FOCUS_TRIGGER: BrnPopoverFinalFocus = { kind: 'trigger', when: 'always', blockedBy: [] };
 
 @Injectable()
 export class BrnComboboxStore implements BrnFormControlGovernor<unknown> {
@@ -120,7 +119,7 @@ export class BrnComboboxStore implements BrnFormControlGovernor<unknown> {
 			announces: () => true,
 			keepsMounted: () => brnComboboxForcedMounted(untracked(this._program.state)),
 			initialFocus: () => false,
-			finalFocus: () => (this.inputInsidePopup() ? BRN_COMBOBOX_FINAL_FOCUS_TRIGGER : { kind: 'none' }),
+			finalFocus: () => (this.inputInsidePopup() ? BRN_FINAL_FOCUS_TRIGGER : { kind: 'none' }),
 			announced: (announcement) => {
 				this._announced(announcement);
 			},
@@ -154,7 +153,10 @@ export class BrnComboboxStore implements BrnFormControlGovernor<unknown> {
 			textEquals: brnComboboxTextEquals,
 			match: (entries, query) => brnComboboxMatch(entries, query, matching),
 			isItemEqualToValue: equal ?? Object.is,
-			itemToStringLabel: (value) => brnSelectStringLabel(value, options.itemToStringLabel()),
+			itemToStringLabel: (value) =>
+				brnComboboxCollectionLabel(options.items(), value, equal ?? Object.is, () =>
+					brnSelectStringLabel(value, options.itemToStringLabel()),
+				),
 			itemToStringValue: (value) => brnSelectStringValue(value, options.itemToStringValue()),
 		};
 	}
@@ -165,8 +167,7 @@ export class BrnComboboxStore implements BrnFormControlGovernor<unknown> {
 	}
 
 	public trigger(): HTMLElement | null {
-		const trigger = this.popover.parts.triggerElements().find((element) => !(element instanceof HTMLInputElement));
-		return trigger ?? null;
+		return this._options.trigger();
 	}
 
 	public chips(): readonly HTMLElement[] {

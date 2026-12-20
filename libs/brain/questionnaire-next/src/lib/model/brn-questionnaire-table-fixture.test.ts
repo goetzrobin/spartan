@@ -18,6 +18,8 @@ export const context: BrnQuestionnaireContext = {
 	defaultItem: null,
 	shortcuts: 'letters',
 	nativeValidation: true,
+	initialNavigation: false,
+	shortcutsWithoutChoices: false,
 };
 
 function item(name: string, required: boolean, overrides: Partial<ItemEntry> = {}): ItemEntry {
@@ -209,9 +211,10 @@ function labelOf(state: State): string {
 	}
 }
 
-export function outcomeOf(row: Row, column: Column): string {
+export function outcomeOf(row: Row, column: Column, override: Partial<BrnQuestionnaireContext> = {}): string {
 	const before = starts[row];
-	const using = row === 'ready/defined' || row === 'ready/due' || row === 'ready/due+restore' ? defined : context;
+	const base = row === 'ready/defined' || row === 'ready/due' || row === 'ready/due+restore' ? defined : context;
+	const using = { ...base, ...override };
 	const step = nextBrnQuestionnaireState<string, string, string, string>(before, columns[column], using);
 	const state = step.state === before ? 'same' : labelOf(step.state);
 	const result = `${step.result.decision}${step.result.prevent ? ' prevent' : ''}`;

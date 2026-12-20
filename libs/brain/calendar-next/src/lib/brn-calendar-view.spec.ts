@@ -309,10 +309,10 @@ describe('BrnCalendarYearCell and BrnCalendarMonthCell', () => {
 			configured.max.set(at(2028, 12, 31));
 		});
 		await click(TO_MONTHS);
-		expect(one('[brnCalendarPreviousMonth]')).toBeDisabled();
-		expect(one('[brnCalendarNextMonth]')).toBeEnabled();
+		expect(one('[brnCalendarPreviousMonth]')).toHaveAttribute('aria-disabled', 'true');
+		expect(one('[brnCalendarNextMonth]')).not.toHaveAttribute('aria-disabled');
 		await click(TO_YEARS);
-		expect(one('[brnCalendarPreviousMonth]')).toBeDisabled();
-		expect(one('[brnCalendarNextMonth]')).toBeEnabled();
+		expect(one('[brnCalendarPreviousMonth]')).toHaveAttribute('aria-disabled', 'true');
+		expect(one('[brnCalendarNextMonth]')).not.toHaveAttribute('aria-disabled');
 	});
 });

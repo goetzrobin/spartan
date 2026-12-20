@@ -3,7 +3,7 @@ import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { afterEach, describe, expect, it } from 'vitest';
 import { userEvent } from 'vitest/browser';
 import { BrnComboboxImports } from '../index';
-import { find, get, settle, until, visibleOptions } from './brn-combobox-testing.test';
+import { find, get, settle, shownOnPage, until, visibleOptions } from './brn-combobox-testing.test';
 
 @Component({
 	imports: [BrnComboboxImports],
@@ -88,7 +88,7 @@ describe('BrnCombobox, ported from the ng-primitives combobox component suite', 
 			expect(combobox().value).toBe('Cherry');
 		});
 		await until(fixture, () => {
-			expect(listbox()).toBeNull();
+			expect(shownOnPage(listbox())).toBe(false);
 		});
 	});
 

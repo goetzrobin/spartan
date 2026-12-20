@@ -51,9 +51,14 @@ class ClearHost {
 	template: `
 		<div brnCombobox defaultValue="a">
 			<button brnComboboxTrigger data-testid="trigger">open</button>
+			@if (!clearInside()) {
+				<button brnComboboxClear data-testid="clear">clear</button>
+			}
 			<div brnComboboxPopup *brnComboboxPortal data-testid="popup">
 				<input brnComboboxInput data-testid="input" />
-				<button brnComboboxClear data-testid="clear">clear</button>
+				@if (clearInside()) {
+					<button brnComboboxClear data-testid="clear">clear</button>
+				}
 				<div brnComboboxList>
 					<div brnComboboxItem value="a" data-testid="a">a</div>
 					<div brnComboboxItem value="b" data-testid="b">b</div>
@@ -62,7 +67,9 @@ class ClearHost {
 		</div>
 	`,
 })
-class PopupInputClearHost {}
+class PopupInputClearHost {
+	public readonly clearInside = signal(true);
+}
 
 function shown(element: HTMLElement | null): boolean {
 	return element !== null && element.checkVisibility();
@@ -84,9 +91,10 @@ describe('BrnComboboxClear, ported from ComboboxClear.test.tsx', () => {
 		return created;
 	}
 
-	async function mountPopupInput(): Promise<ComponentFixture<PopupInputClearHost>> {
+	async function mountPopupInput(clearInside = true): Promise<ComponentFixture<PopupInputClearHost>> {
 		const created = TestBed.createComponent(PopupInputClearHost);
 		fixture = created;
+		created.componentInstance.clearInside.set(clearInside);
 		await settle(created);
 		return created;
 	}
@@ -119,6 +127,30 @@ describe('BrnComboboxClear, ported from ComboboxClear.test.tsx', () => {
 		await userEvent.click(get('clear'));
 		await settle(host);
 		expect(shown(get('clear'))).toBe(false);
+	});
+
+	it('does not dismiss the popup on click (outsidePress is blocked) [cbx-58]', async () => {
+		const host = await mount((setup) => {
+			setup.defaultOpen.set(true);
+			setup.defaultValue.set('a');
+		});
+		expect(find('list')).not.toBeNull();
+		await userEvent.click(get('clear'));
+		await settle(host);
+		expect(find('list')).not.toBeNull();
+	});
+
+	it('does not dismiss a popup input when the clear button is rendered outside it [cbx-59]', async () => {
+		const host = await mountPopupInput(false);
+		await userEvent.click(get('trigger'));
+		await until(host, () => {
+			expect(document.activeElement).toBe(input());
+		});
+		await userEvent.click(get('clear'));
+		await settle(host);
+		expect(get('popup').getAttribute('role')).toBe('dialog');
+		expect(document.activeElement).toBe(input());
+		expect(get('a').getAttribute('aria-selected')).toBe('false');
 	});
 
 	it('when root is readOnly it does nothing on click [cbx-61]', async () => {

@@ -10,12 +10,8 @@ import {
 	text,
 	ymd,
 } from './brn-calendar-host.test';
-import {
-	brnCalendarPickedDate,
-	type BrnCalendarRange,
-	brnCalendarSelectionOf,
-	type BrnCalendarValue,
-} from './model/brn-calendar-selection';
+import type { BrnCalendarRange } from './model/brn-calendar-range';
+import { brnCalendarPickedDate, brnCalendarSelectionOf, type BrnCalendarValue } from './model/brn-calendar-selection';
 
 function rangeCalendar(more: (host: BrnTestCalendar) => void = () => undefined) {
 	return renderCalendar((h) => {
@@ -141,7 +137,7 @@ describe('BrnCalendarRoot in range mode (ng-primitives NgpDateRangePicker)', () 
 			const afternoon = brnCalendarPickedDate(
 				new BrnNativeDateAdapter(),
 				brnCalendarSelectionOf(
-					{ mode: 'range', required: false, min: 0, max: null },
+					{ mode: 'range', required: false, min: 0, max: null, excludeDisabled: false },
 					{ start: new Date(2025, 7, 1, 0, 0, 0, 0), end: new Date(2025, 7, 10) },
 				),
 				true,

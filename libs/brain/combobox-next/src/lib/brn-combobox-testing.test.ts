@@ -51,3 +51,7 @@ export async function settle(fixture: ComponentFixture<unknown>): Promise<void> 
 		});
 	}
 }
+
+export function shownOnPage(element: HTMLElement | null): boolean {
+	return element !== null && element.checkVisibility();
+}

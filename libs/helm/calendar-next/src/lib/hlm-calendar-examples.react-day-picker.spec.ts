@@ -34,6 +34,26 @@ describe('HlmCalendar (react-day-picker examples)', () => {
 		});
 	});
 
+	describe('FixedWeeks', () => {
+		it('should render 7 rows [rdp-478]', async () => {
+			await render(`<hlm-calendar fixedWeeks [today]="today" />`, {
+				imports,
+				componentProperties: { today: new Date(2021, 10, 25) },
+			});
+			expect(screen.getAllByRole('row', { hidden: true })).toHaveLength(7);
+		});
+	});
+
+	describe('TestCase2585', () => {
+		it('should render 42*12 days [rdp-654]', async () => {
+			await render(`<hlm-calendar [defaultFocusedDate]="month" fixedWeeks numberOfMonths="12" />`, {
+				imports,
+				componentProperties: { month: new Date(2026, 1) },
+			});
+			expect(screen.getAllByRole('gridcell', { hidden: true })).toHaveLength(42 * 12);
+		});
+	});
+
 	describe('FromToMonth', () => {
 		const bounded = (): Promise<unknown> =>
 			render(`<hlm-calendar [defaultFocusedDate]="start" [min]="start" [max]="end" />`, {
