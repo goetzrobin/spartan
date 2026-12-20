@@ -117,8 +117,8 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 
 1. `ac-112` **preserves the typed input when a hovered item moves in $mode mode (keepHighlight=$keepHighlight)** (browser; missing feature)
    New upstream in v1.10.0. A family (`each`): inline and both, each with and without keepHighlight.
-2. `ac-113` **updates the $mode keyboard completion when a moved item changes its label** (browser; missing feature)
-   New upstream in v1.10.0. A family (`each`): inline, both.
+2. `ac-113` **updates the $mode keyboard completion when a moved item changes its label** (browser; covered)
+   brain next `brn-autocomplete-items-change.spec.ts`: "updates the $mode keyboard completion when a moved item changes its label". New upstream in v1.10.0. A family (`each`): inline, both.
 3. `ac-114` **accepts the first async result with $name** (browser; missing feature)
    New upstream in v1.10.0. A family (`each`): autoHighlight after typing, autoHighlight="always" on open.
 4. `ac-115` **resets a keyboard highlight when typing restarts autoHighlight under the same trimmed query** (browser; missing feature)
@@ -254,8 +254,8 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 8. `ac-79` **server-renders the default popup input value without a form name before hydration** (react-only: React server rendering and hydration)
 9. `ac-80` **submits to an external form when `form` is provided** (browser; covered)
    brain next `brn-autocomplete-form.spec.ts`: "submits to an external form when `form` is provided".
-10. `ac-81` **triggers native validation when required and empty** (browser; missing feature)
-    No `required` input.
+10. `ac-81` **triggers native validation when required and empty** (browser; covered)
+    brain next `brn-autocomplete-native-form.spec.ts`: "triggers native validation when required and empty". Recorded difference: the field error stays in the DOM with `hidden` while no error shows, where Base UI does not render it.
 11. `ac-82` **clears external errors on change** (browser; not applicable)
     Not applicable: Base UI `Form` errors; in Angular the form control holds its errors.
 12. `ac-83` **submits the input value directly (not selection value)** (browser; covered)
