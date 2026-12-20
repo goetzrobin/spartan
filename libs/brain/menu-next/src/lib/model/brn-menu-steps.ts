@@ -24,7 +24,13 @@ import {
 	type BrnMenuStep,
 	brnMenuBrowsing,
 } from './brn-menu-model';
-import { brnMenuEntered, brnMenuMoved, brnMenuPointed, brnMenuGraced as graced } from './brn-menu-motion';
+import {
+	brnMenuEntered,
+	brnMenuHovered,
+	brnMenuMoved,
+	brnMenuPointed,
+	brnMenuGraced as graced,
+} from './brn-menu-motion';
 import { type BrnMenuMove, brnMenuEntryIndex, brnMenuNextFocusable, brnMenuReachable } from './brn-menu-navigation';
 import { BRN_TYPEAHEAD_IDLE, brnTypeahead } from './brn-menu-typeahead';
 
@@ -248,7 +254,7 @@ function stepped<Item>(
 			return brnMenuEntered(state, event, brnMenuPointed(state, event, context));
 		}
 		case 'pointer-moved': {
-			return brnMenuMoved(state, brnMenuPointed(state, event, context), event.item);
+			return brnMenuHovered(state, brnMenuMoved(state, brnMenuPointed(state, event, context), event.item), event.item);
 		}
 		case 'popup-pointer-moved': {
 			const step = graced(state, (grace) =>

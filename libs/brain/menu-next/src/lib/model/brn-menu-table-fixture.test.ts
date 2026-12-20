@@ -214,6 +214,9 @@ function label(command: BrnMenuCommand<Item>): string {
 		case 'items-unhighlighted': {
 			return `items-unhighlighted(${command.items.join('')})`;
 		}
+		case 'siblings-hovered': {
+			return `siblings-hovered(${command.items.join('')})`;
+		}
 		case 'focus-popup':
 		case 'await-render': {
 			return command.type;

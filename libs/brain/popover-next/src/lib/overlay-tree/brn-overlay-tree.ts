@@ -1,5 +1,6 @@
 import { DOCUMENT } from '@angular/common';
 import { Injectable, NgZone, inject } from '@angular/core';
+import { brnPx } from '@spartan-ng/brain/core';
 import { brnFocusLeft } from './brn-overlay-focus-out';
 import {
 	type BrnLeftOverlay,
@@ -86,7 +87,12 @@ export class BrnOverlayTree {
 	private readonly _onTouchMove = (event: TouchEvent) => {
 		const [touch] = Array.from(event.touches);
 		if (this._seenInRoot(event) || touch === undefined) return;
-		const moved = { type: 'touch-moved', fingers: event.touches.length, x: touch.clientX, y: touch.clientY } as const;
+		const moved = {
+			type: 'touch-moved',
+			fingers: event.touches.length,
+			x: brnPx(touch.clientX),
+			y: brnPx(touch.clientY),
+		} as const;
 		const start = this._press.dragged(moved);
 		if (start === null) return;
 		const press: BrnOutsidePress = { target: start.path[0] ?? null, control: null, place: 'page' };

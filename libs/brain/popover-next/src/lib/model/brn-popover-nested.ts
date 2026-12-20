@@ -15,7 +15,7 @@ type OpenState = Extract<BrnPopoverState, { kind: 'open' }>;
 
 export type BrnNestedEvent = Extract<
 	BrnPopoverEvent,
-	{ type: 'escape-key' | 'item-press' | 'popup-tab' | 'trigger-unhighlighted' }
+	{ type: 'escape-key' | 'item-press' | 'popup-tab' | 'trigger-unhighlighted' | 'sibling-hovered' }
 >;
 
 function bubbling(step: BrnPopoverStep, event: BrnBubbledEvent): BrnPopoverStep {
@@ -58,10 +58,13 @@ function popupTabWhileOpen(state: OpenState, backward: boolean, context: BrnPopo
 
 function unhighlightedWhileOpen(
 	state: OpenState,
-	event: Extract<BrnNestedEvent, { type: 'trigger-unhighlighted' }>,
+	event: Extract<BrnNestedEvent, { type: 'trigger-unhighlighted' | 'sibling-hovered' }>,
 	context: BrnPopoverContext,
 ): BrnPopoverStep {
 	if (anchorTrigger(state.owner) !== event.trigger) return unchanged(state);
+	if (event.type === 'sibling-hovered' && state.mode.kind === 'pinned') {
+		return requestClose(state, 'sibling-open', null, context);
+	}
 	return releaseWhileOpen(state, { kind: 'after-delay', closeDelay: event.closeDelay }, context);
 }
 
@@ -80,7 +83,8 @@ export function brnNestedWhileOpen(
 		case 'popup-tab': {
 			return popupTabWhileOpen(state, event.backward, context);
 		}
-		case 'trigger-unhighlighted': {
+		case 'trigger-unhighlighted':
+		case 'sibling-hovered': {
 			return unhighlightedWhileOpen(state, event, context);
 		}
 	}

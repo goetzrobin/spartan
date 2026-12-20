@@ -1502,8 +1502,8 @@ A family (`describe.for`, `it.each`) is one line.
 
 2. `menu-514` **supports an external anchor across reopen, keepMounted=%s** (browser; covered)
    brn-menu-triggerless.spec.ts: "opens at an external anchor, closes from a nested item and opens again, with keepMounted %s".
-3. `menu-515` **closes a sibling submenu without closing the root on %s** (browser; gap)
-   Missing: a menu opened with `[open]` and an `[anchor]`, without a trigger.
+3. `menu-515` **closes a sibling submenu without closing the root on %s** (browser; covered)
+   brn-menu-triggerless-siblings.spec.ts: "closes a sibling submenu without closing the root on %s". The parent menu sees the pointer move onto another of its items and tells the other submenu triggers (`siblings-hovered`), which send `sibling-hovered` to their own popover: a pinned submenu closes as `sibling-open`, a hover-opened one as a lost highlight (`trigger-hover`), as Base UI `MenuPositioner` `onItemHover` does.
 4. `menu-516` **keeps an initially open submenu attached to the root** (browser; covered)
    brn-menu-triggerless.spec.ts: "keeps an initially open submenu attached to the root".
 5. `menu-517` **keeps one tree node for the menu when a real trigger renders $name** (browser; gap)

@@ -82,3 +82,15 @@ export function brnMenuMoved<Item>(
 		result: step.result,
 	};
 }
+
+export function brnMenuHovered<Item>(
+	before: BrnMenuLive<Item>,
+	step: BrnMenuStep<Item>,
+	item: Item | null,
+): BrnMenuStep<Item> {
+	if (before.kind !== 'browsing' || item === null || before.highlighted === item) return step;
+	if (step.result.pointer !== 'free') return step;
+	const siblings = before.items.filter((other) => other !== item);
+	if (siblings.length === 0) return step;
+	return { ...step, commands: [...step.commands, { type: 'siblings-hovered', items: siblings }] };
+}

@@ -29,6 +29,7 @@ export interface BrnMenuItemKind {
 	groupDisabled(): boolean;
 	rested(): void;
 	unhighlighted(): void;
+	siblingHovered(): void;
 	abandoned(): void;
 }
 
@@ -41,6 +42,7 @@ export const BRN_MENU_PLAIN_ITEM: BrnMenuItemKind = {
 	groupDisabled: () => false,
 	rested: () => undefined,
 	unhighlighted: () => undefined,
+	siblingHovered: () => undefined,
 	abandoned: () => undefined,
 };
 
@@ -123,6 +125,9 @@ export class BrnMenuItem implements OnDestroy {
 		submenu: () => this._kind.submenu,
 		unhighlighted: () => {
 			this._kind.unhighlighted();
+		},
+		siblingHovered: () => {
+			this._kind.siblingHovered();
 		},
 		rested: () => {
 			this._kind.rested();

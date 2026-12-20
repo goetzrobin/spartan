@@ -97,7 +97,10 @@ describe('grace outside', () => {
 
 	it('cancels a pending rest when the pointer leaves the polygon', () => {
 		const step = send(after(...browsing, started, inside), { type: 'pointer-moved', point: OUTSIDE, item: 'a' });
-		expect(step.commands).toEqual([{ type: 'cancel-timer', timer: 'grace-rest' }]);
+		expect(step.commands).toEqual([
+			{ type: 'cancel-timer', timer: 'grace-rest' },
+			{ type: 'siblings-hovered', items: ['b', 'c'] },
+		]);
 	});
 
 	it('lets every move through when no grace is armed', () => {

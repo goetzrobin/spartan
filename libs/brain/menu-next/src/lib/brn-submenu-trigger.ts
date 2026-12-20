@@ -57,6 +57,9 @@ function submenuTriggerKind(): BrnMenuItemKind {
 		unhighlighted: () => {
 			injector.get(BrnSubmenuTrigger).highlightLost();
 		},
+		siblingHovered: () => {
+			injector.get(BrnSubmenuTrigger).siblingHovered();
+		},
 		abandoned: () => {
 			injector.get(BrnSubmenuTrigger).pointerGone();
 		},
@@ -124,6 +127,12 @@ export class BrnSubmenuTrigger implements OnChanges, OnInit, OnDestroy {
 		const trigger = this._cell.id();
 		if (trigger === null) return;
 		this._popover.send({ type: 'trigger-unhighlighted', trigger, closeDelay: this.closeDelay() });
+	}
+
+	public siblingHovered(): void {
+		const trigger = this._cell.id();
+		if (trigger === null) return;
+		this._popover.send({ type: 'sibling-hovered', trigger, closeDelay: this.closeDelay() });
 	}
 
 	public pointerGone(): void {
