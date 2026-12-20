@@ -7,7 +7,7 @@ import type {
 	BrnCalendarEvent,
 	BrnCalendarStep,
 } from './brn-calendar-model';
-import { brnCalendarNearestMonth, brnCalendarPlace, brnCalendarShows } from './brn-calendar-place';
+import { brnCalendarNearestMonth, brnCalendarShows } from './brn-calendar-place';
 import { brnCalendarIgnored } from './brn-calendar-view-steps';
 
 function answering<D>(state: BrnCalendarAskingState<D>, focused: D): BrnCalendarDaysState<D> {
@@ -64,21 +64,6 @@ function answered<D>(state: BrnCalendarAskingState<D>, context: BrnCalendarConte
 	);
 }
 
-function landing<D, Cause>(
-	state: BrnCalendarAskingState<D>,
-	step: BrnCalendarStep<D, Cause>,
-	context: BrnCalendarContext<D>,
-): BrnCalendarStep<D, Cause> {
-	const { focused } = brnCalendarPlace(step.state, context);
-	return brnCalendarSameDay(context.dates, state.focused, focused)
-		? step
-		: {
-				state: step.state,
-				commands: [...step.commands, { type: 'emit-focused-change', date: focused }],
-				result: step.result,
-			};
-}
-
 function pending<D, Cause>(
 	state: BrnCalendarAskingState<D>,
 	event: BrnCalendarEvent<D, Cause>,
@@ -102,9 +87,11 @@ export function brnCalendarAskingStep<D, Cause>(
 ): BrnCalendarStep<D, Cause> {
 	switch (event.type) {
 		case 'month-input': {
-			return answered(state, context)
-				? landing(state, brnCalendarDaysStep(answering(state, state.asked), event, context), context)
-				: brnCalendarDaysStep(answering(state, state.focused), event, context);
+			return brnCalendarDaysStep(
+				answering(state, answered(state, context) ? state.asked : state.focused),
+				event,
+				context,
+			);
 		}
 		case 'day-focused': {
 			return arriving(state, event.date, context) ?? pending(state, event, context);

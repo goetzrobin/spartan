@@ -15,11 +15,11 @@ export const BRN_CALENDAR_TABLE_MOVING_ASKING: Record<CalendarColumn, string> = 
 	'month-input':
 		'active 2026-05-15 in 2026-05-01 | accepted | [{"type":"focus-day","date":"2026-05-15","month":"2026-05-01"}]',
 	'month-input/elsewhere':
-		'active 2026-08-15 in 2026-08-01 | accepted | [{"type":"focus-day","date":"2026-08-15","month":"2026-08-01"}]',
+		'active 2026-08-15 in 2026-08-01 | accepted | [{"type":"focus-day","date":"2026-08-15","month":"2026-08-01"},{"type":"emit-focused-change","date":"2026-08-15"}]',
 	'month-input/to-the-selected-day':
-		'active 2026-08-20 in 2026-08-01 | accepted | [{"type":"focus-day","date":"2026-08-20","month":"2026-08-01"}]',
+		'active 2026-08-20 in 2026-08-01 | accepted | [{"type":"focus-day","date":"2026-08-20","month":"2026-08-01"},{"type":"emit-focused-change","date":"2026-08-20"}]',
 	'month-input/before-min':
-		'active 2026-04-20 in 2026-04-01 | accepted | [{"type":"focus-day","date":"2026-04-20","month":"2026-04-01"}]',
+		'active 2026-04-20 in 2026-04-01 | accepted | [{"type":"focus-day","date":"2026-04-20","month":"2026-04-01"},{"type":"emit-focused-change","date":"2026-04-20"}]',
 	'key-pressed':
 		'moving 2026-05-16 in 2026-05-01 from 2026-05-15 | accepted | [{"type":"prevent-default","cause":"key"},{"type":"focus-day","date":"2026-05-16","month":"2026-05-01"},{"type":"emit-focused-change","date":"2026-05-16"}]',
 	'key-pressed/from-the-day-focus-leaves':
@@ -230,7 +230,7 @@ export const BRN_CALENDAR_TABLE_MOVING_ASKING: Record<CalendarColumn, string> = 
 	'day-pressed/month-held-navigation-disabled-outside':
 		'active 2026-05-15 in 2026-05-01 | accepted | [{"type":"propose-change","selection":{"mode":"single","value":"2026-06-02","required":false},"reason":"day-press","cause":"click"},{"type":"focus-day","date":"2026-05-15","month":"2026-05-01"}]',
 	'month-input/navigation-disabled':
-		'active 2026-08-15 in 2026-08-01 | accepted | [{"type":"focus-day","date":"2026-08-15","month":"2026-08-01"}]',
+		'active 2026-08-15 in 2026-08-01 | accepted | [{"type":"focus-day","date":"2026-08-15","month":"2026-08-01"},{"type":"emit-focused-change","date":"2026-08-15"}]',
 	'day-focused/min-raised-past-the-held-month':
 		'moving-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 from 2026-05-13 | ignored | []',
 	'days-blurred/min-raised-past-the-held-month': 'resting 2026-08-01 in 2026-08-01 | accepted | []',

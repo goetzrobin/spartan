@@ -11,9 +11,12 @@ export const BRN_CALENDAR_TABLE_YEARS: Record<CalendarColumn, string> = {
 	'days-blurred': 'years 2026-05-15 in 2026-05-01 at 2026-05-01 | ignored | []',
 	'days-blurred/month-elsewhere': 'years 2026-05-15 in 2026-05-01 at 2026-05-01 | ignored | []',
 	'month-input': 'years 2026-05-15 in 2026-05-01 at 2026-05-01 | accepted | []',
-	'month-input/elsewhere': 'years 2026-08-15 in 2026-08-01 at 2026-05-01 | accepted | []',
-	'month-input/to-the-selected-day': 'years 2026-08-20 in 2026-08-01 at 2026-05-01 | accepted | []',
-	'month-input/before-min': 'years 2026-04-20 in 2026-04-01 at 2026-05-01 | accepted | []',
+	'month-input/elsewhere':
+		'years 2026-08-15 in 2026-08-01 at 2026-05-01 | accepted | [{"type":"emit-focused-change","date":"2026-08-15"}]',
+	'month-input/to-the-selected-day':
+		'years 2026-08-20 in 2026-08-01 at 2026-05-01 | accepted | [{"type":"emit-focused-change","date":"2026-08-20"}]',
+	'month-input/before-min':
+		'years 2026-04-20 in 2026-04-01 at 2026-05-01 | accepted | [{"type":"emit-focused-change","date":"2026-04-20"}]',
 	'key-pressed': 'years 2026-05-15 in 2026-05-01 at 2026-05-01 | ignored | []',
 	'key-pressed/from-the-day-focus-leaves': 'years 2026-05-15 in 2026-05-01 at 2026-05-01 | ignored | []',
 	'key-pressed/back-to-the-day-focus-leaves': 'years 2026-05-15 in 2026-05-01 at 2026-05-01 | ignored | []',
@@ -104,7 +107,8 @@ export const BRN_CALENDAR_TABLE_YEARS: Record<CalendarColumn, string> = {
 	'year-picked/before-min': 'years 2026-05-15 in 2026-05-01 at 2026-05-01 | ignored | []',
 	'year-picked/rejected': 'years 2026-05-15 in 2026-05-01 at 2026-05-01 | ignored | []',
 	'year-picked/navigation-disabled': 'years 2026-05-15 in 2026-05-01 at 2026-05-01 | ignored | []',
-	'month-input/to-the-asked-month': 'years 2026-06-15 in 2026-06-01 at 2026-05-01 | accepted | []',
+	'month-input/to-the-asked-month':
+		'years 2026-06-15 in 2026-06-01 at 2026-05-01 | accepted | [{"type":"emit-focused-change","date":"2026-06-15"}]',
 	'key-pressed/month-held-leaving': 'years 2026-05-15 in 2026-05-01 at 2026-05-01 | ignored | []',
 	'key-pressed/month-held-leaving-back': 'years 2026-05-15 in 2026-05-01 at 2026-05-01 | ignored | []',
 	'key-pressed/month-held-leaving-from-the-day-focus-leaves':
@@ -124,7 +128,8 @@ export const BRN_CALENDAR_TABLE_YEARS: Record<CalendarColumn, string> = {
 	'next-month-pressed/month-held-navigation-disabled': 'years 2026-05-15 in 2026-05-01 at 2038-05-01 | accepted | []',
 	'key-pressed/month-held-navigation-disabled-leaving': 'years 2026-05-15 in 2026-05-01 at 2026-05-01 | ignored | []',
 	'day-pressed/month-held-navigation-disabled-outside': 'years 2026-05-15 in 2026-05-01 at 2026-05-01 | ignored | []',
-	'month-input/navigation-disabled': 'years 2026-08-15 in 2026-08-01 at 2026-05-01 | accepted | []',
+	'month-input/navigation-disabled':
+		'years 2026-08-15 in 2026-08-01 at 2026-05-01 | accepted | [{"type":"emit-focused-change","date":"2026-08-15"}]',
 	'day-focused/min-raised-past-the-held-month': 'years 2026-05-15 in 2026-05-01 at 2026-05-01 | ignored | []',
 	'days-blurred/min-raised-past-the-held-month': 'years 2026-05-15 in 2026-05-01 at 2026-05-01 | ignored | []',
 	'key-pressed/min-raised-past-the-held-month': 'years 2026-05-15 in 2026-05-01 at 2026-05-01 | ignored | []',

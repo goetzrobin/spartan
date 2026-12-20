@@ -92,10 +92,46 @@ function announcing<D, Cause>(
 	return { state: next, commands: [...refocused(next, step.commands, context), ...announced], result: step.result };
 }
 
-function announces<D, Cause>(event: BrnCalendarEvent<D, Cause>): boolean {
+function placing<D, Cause>(
+	state: BrnCalendarState<D>,
+	step: BrnCalendarStep<D, Cause>,
+	context: BrnCalendarContext<D>,
+): BrnCalendarStep<D, Cause> {
+	switch (state.kind) {
+		case 'pristine': {
+			return step;
+		}
+		case 'resting':
+		case 'active':
+		case 'moving':
+		case 'resting-asking':
+		case 'active-asking':
+		case 'moving-asking':
+		case 'months':
+		case 'years':
+		case 'months-moving':
+		case 'years-moving': {
+			const { focused } = brnCalendarPlace(step.state, context);
+			return brnCalendarSameDay(context.dates, state.focused, focused)
+				? step
+				: {
+						state: step.state,
+						commands: [...step.commands, { type: 'emit-focused-change', date: focused }],
+						result: step.result,
+					};
+		}
+	}
+}
+
+function announced<D, Cause>(
+	state: BrnCalendarState<D>,
+	event: BrnCalendarEvent<D, Cause>,
+	step: BrnCalendarStep<D, Cause>,
+	context: BrnCalendarContext<D>,
+): BrnCalendarStep<D, Cause> {
 	switch (event.type) {
 		case 'month-input': {
-			return false;
+			return placing(state, step, context);
 		}
 		case 'day-focused':
 		case 'days-blurred':
@@ -111,7 +147,7 @@ function announces<D, Cause>(event: BrnCalendarEvent<D, Cause>): boolean {
 		case 'year-cell-pressed':
 		case 'cell-focused':
 		case 'cell-key-pressed': {
-			return true;
+			return announcing(state, step, context);
 		}
 	}
 }
@@ -127,7 +163,7 @@ export function nextBrnCalendarState<D, Cause>(
 			return step;
 		}
 		case 'accepted': {
-			return announces(event) ? announcing(state, step, context) : step;
+			return announced(state, event, step, context);
 		}
 	}
 }

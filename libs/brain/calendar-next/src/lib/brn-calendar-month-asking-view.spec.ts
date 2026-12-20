@@ -113,10 +113,10 @@ describe('BrnCalendarRoot under a held month: a month cell pressed in the months
 		expect(document.activeElement).toBe(tabbable());
 	});
 
-	it('focuses the tab stop of the month the parent writes instead and announces no focused day', async () => {
+	it('focuses the tab stop of the month the parent writes instead and announces that day', async () => {
 		const { host } = await pressMonth('march');
 		expect(host.monthChanges.map(ymd)).toEqual(['2023-5-1']);
-		expect(host.focusChanges.map(ymd)).toEqual([]);
+		expect(host.focusChanges.map(ymd)).toEqual(['2023-3-20']);
 		expect(text(one('[brnCalendarLabel]'))).toBe('2023-3');
 		expect(document.activeElement).toBe(tabbable());
 		expect(text(tabbable())).toBe('20');

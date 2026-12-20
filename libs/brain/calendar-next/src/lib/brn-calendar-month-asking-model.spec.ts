@@ -49,11 +49,22 @@ describe('what the calendar model announces for a request under a held month', (
 		expect(told(landed.commands)).toEqual(['focus 2026-06-01', 'focused 2026-06-01']);
 	});
 
-	it('announces nothing for a request the parent drops by writing another month', () => {
+	it('announces the day it lands on when the parent drops the request by writing another month', () => {
 		const asked = nextBrnCalendarState<Date, string>(active, key, may);
 		const dropped = nextBrnCalendarState<Date, string>(asked.state, { type: 'month-input' }, august);
 		expect(calendarRowOf(dropped.state)).toBe('active 2026-08-31 in 2026-08-01');
-		expect(told(dropped.commands)).toEqual(['focus 2026-08-31']);
+		expect(told(dropped.commands)).toEqual(['focus 2026-08-31', 'focused 2026-08-31']);
+	});
+
+	it('announces the day a month the parent writes moves the focus to, with no request pending', () => {
+		const moved = nextBrnCalendarState<Date, string>(active, { type: 'month-input' }, august);
+		expect(calendarRowOf(moved.state)).toBe('active 2026-08-31 in 2026-08-01');
+		expect(told(moved.commands)).toEqual(['focus 2026-08-31', 'focused 2026-08-31']);
+	});
+
+	it('announces no focused day for a month the parent writes that keeps the focused day', () => {
+		const kept = nextBrnCalendarState<Date, string>(active, { type: 'month-input' }, may);
+		expect(told(kept.commands)).toEqual(['focus 2026-05-31']);
 	});
 
 	it('announces nothing for a request cleared by a blur', () => {
@@ -120,11 +131,11 @@ describe('a month cell pressed in the months view under a held month', () => {
 		expect(told(landed.commands)).toEqual(['focus 2026-08-15', 'focused 2026-08-15']);
 	});
 
-	it('focuses the tab stop and announces nothing when the parent writes another month', () => {
+	it('focuses the tab stop and announces it when the parent writes another month', () => {
 		const asked = nextBrnCalendarState<Date, string>(months, pressed, may);
 		const dropped = nextBrnCalendarState<Date, string>(asked.state, { type: 'month-input' }, june);
 		expect(calendarRowOf(dropped.state)).toBe('active 2026-06-15 in 2026-06-01');
-		expect(told(dropped.commands)).toEqual(['focus 2026-06-15']);
+		expect(told(dropped.commands)).toEqual(['focus 2026-06-15', 'focused 2026-06-15']);
 	});
 
 	it('keeps the request when the focus arrives on the shown day, and drops it on a blur', () => {
