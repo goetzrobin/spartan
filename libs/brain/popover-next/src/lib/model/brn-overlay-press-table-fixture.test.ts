@@ -10,8 +10,8 @@ export type State = BrnOverlayPressState<string, string, string>;
 export type Event = BrnOverlayPressEvent<string, string, string>;
 
 export const starts = {
-	idle: { pointer: { kind: 'idle' }, seen: [], ignores: [], pages: [] },
-	'idle/seen': { pointer: { kind: 'idle' }, seen: ['a'], ignores: [], pages: [] },
+	idle: { pointer: { kind: 'idle' }, seen: [], ignores: [], pages: [], touch: { kind: 'none' } },
+	'idle/seen': { pointer: { kind: 'idle' }, seen: ['a'], ignores: [], pages: [], touch: { kind: 'none' } },
 	'idle/ignoring': {
 		pointer: { kind: 'idle' },
 		seen: ['a', 'b'],
@@ -20,16 +20,36 @@ export const starts = {
 			{ overlay: 'b', until: 'press-end' },
 		],
 		pages: [],
+		touch: { kind: 'none' },
 	},
-	down: { pointer: { kind: 'down', path: ['x'], inside: [], press: 'p' }, seen: ['a'], ignores: [], pages: [] },
+	down: {
+		pointer: { kind: 'down', path: ['x'], inside: [], press: 'p' },
+		seen: ['a'],
+		ignores: [],
+		pages: [],
+		touch: { kind: 'none' },
+	},
 	'down/inside': {
 		pointer: { kind: 'down', path: ['x'], inside: ['a'], press: 'p' },
 		seen: ['a'],
 		ignores: [],
 		pages: [],
+		touch: { kind: 'none' },
 	},
-	released: { pointer: { kind: 'released', path: ['x'], within: [] }, seen: ['a'], ignores: [], pages: [] },
-	'released/within': { pointer: { kind: 'released', path: ['x'], within: ['a'] }, seen: ['a'], ignores: [], pages: [] },
+	released: {
+		pointer: { kind: 'released', path: ['x'], within: [] },
+		seen: ['a'],
+		ignores: [],
+		pages: [],
+		touch: { kind: 'none' },
+	},
+	'released/within': {
+		pointer: { kind: 'released', path: ['x'], within: ['a'] },
+		seen: ['a'],
+		ignores: [],
+		pages: [],
+		touch: { kind: 'none' },
+	},
 	'idle/paged': {
 		pointer: { kind: 'idle' },
 		seen: ['a'],
@@ -38,8 +58,16 @@ export const starts = {
 			{ overlay: 'a', present: ['m'] },
 			{ overlay: 'b', present: ['m', 'n'] },
 		],
+		touch: { kind: 'none' },
 	},
-	canceled: { pointer: { kind: 'canceled' }, seen: [], ignores: [], pages: [] },
+	'idle/touching': {
+		pointer: { kind: 'idle' },
+		seen: [],
+		ignores: [],
+		pages: [],
+		touch: { kind: 'started', x: 0, y: 0, path: ['t'], open: ['a'] },
+	},
+	canceled: { pointer: { kind: 'canceled' }, seen: [], ignores: [], pages: [], touch: { kind: 'none' } },
 } as const satisfies Record<string, State>;
 
 export type Row = keyof typeof starts;
@@ -72,6 +100,11 @@ export const columns = {
 	'press-end-elapsed': { type: 'press-end-elapsed' },
 	'overlay-registered': { type: 'overlay-registered', overlay: 'a', present: ['p'] },
 	'overlay-registered/unseen': { type: 'overlay-registered', overlay: 'c', present: ['p'] },
+	'touch-started': { type: 'touch-started', fingers: 1, x: 0, y: 0, path: ['u'], open: ['a', 'b'] },
+	'touch-started/two-fingers': { type: 'touch-started', fingers: 2, x: 0, y: 0, path: ['u'], open: ['a', 'b'] },
+	'touch-moved': { type: 'touch-moved', fingers: 1, x: 6, y: 0 },
+	'touch-moved/far': { type: 'touch-moved', fingers: 1, x: 12, y: 0 },
+	'touch-moved/two-fingers': { type: 'touch-moved', fingers: 2, x: 12, y: 0 },
 	'tree-emptied': { type: 'tree-emptied' },
 } as const satisfies Record<string, Event>;
 
@@ -99,7 +132,8 @@ function describeState(state: State): string {
 	const ignores = state.ignores.map((ignore) => `${ignore.overlay}:${ignore.until}`).join(',') || '-';
 	const pages = state.pages.map((page) => `${page.overlay}:${list(page.present)}`);
 	const added = pages.length === 0 ? '' : ` pages=${pages.join(',')}`;
-	return `${describePointer(state)} seen=${list(state.seen)} ignore=${ignores}${added}`;
+	const touch = state.touch.kind === 'started' ? ` touch=${list(state.touch.path)}(${list(state.touch.open)})` : '';
+	return `${describePointer(state)} seen=${list(state.seen)} ignore=${ignores}${added}${touch}`;
 }
 
 function label(command: BrnOverlayPressCommand): string {
@@ -113,13 +147,16 @@ function label(command: BrnOverlayPressCommand): string {
 	}
 }
 
-function result(outcome: BrnOverlayPressResult<string>): string {
+function result(outcome: BrnOverlayPressResult<string, string>): string {
 	switch (outcome.kind) {
 		case 'none': {
 			return '';
 		}
 		case 'click': {
 			return `closes(${list(outcome.closes)})`;
+		}
+		case 'dragged': {
+			return `dragged(${list(outcome.start.path)})`;
 		}
 	}
 }

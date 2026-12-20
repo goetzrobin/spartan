@@ -10,8 +10,11 @@ import {
 	brnOverlayPressPath,
 	nextBrnOverlayPress,
 } from '../model/brn-overlay-press';
+import type { BrnOverlayTouchDrag } from '../model/brn-overlay-touch';
 import { brnOutsidePlace } from './brn-overlay-press';
 import type { BrnOutsidePress, BrnOverlayRegistration } from './brn-overlay-registration';
+
+export type BrnOverlayDrag = BrnOverlayTouchDrag<Element, BrnOverlayRegistration>;
 
 export type BrnOverlayPressSent = BrnOverlayPressEvent<Element, BrnOverlayRegistration, Event>;
 
@@ -40,6 +43,11 @@ export class BrnOverlayPressRunner {
 	public click(outside: readonly BrnOverlayRegistration[]): readonly BrnOverlayRegistration[] {
 		const outcome = this._program.send({ type: 'click', outside });
 		return outcome.kind === 'stepped' && outcome.result.kind === 'click' ? outcome.result.closes : [];
+	}
+
+	public dragged(moved: Extract<BrnOverlayPressSent, { type: 'touch-moved' }>): BrnOverlayDrag | null {
+		const outcome = this._program.send(moved);
+		return outcome.kind === 'stepped' && outcome.result.kind === 'dragged' ? outcome.result.start : null;
 	}
 
 	public path(): readonly Element[] | null {

@@ -1,16 +1,9 @@
+import type { BrnOverlayTouchDrag } from '../model/brn-overlay-touch';
 import type { BrnPressedControl } from '../model/brn-popover-focus-model';
 import type { BrnOutsidePlace, BrnOutsidePress, BrnOverlayRegistration } from './brn-overlay-registration';
 
 const FOCUSABLE =
 	'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"]), [contenteditable="true"]';
-const TOUCH_DRAG_DISMISS_PX = 10;
-
-export interface BrnTouchStart {
-	readonly x: number;
-	readonly y: number;
-	readonly path: readonly Element[];
-	readonly open: readonly BrnOverlayRegistration[];
-}
 
 export function brnPathElements(event: Event): Element[] {
 	return event.composedPath().filter((node): node is Element => node instanceof Element);
@@ -89,20 +82,19 @@ export function brnClickedOutside(
 	});
 }
 
-export function brnTouchStart(event: TouchEvent, open: readonly BrnOverlayRegistration[]): BrnTouchStart | null {
+export function brnTouchStart(event: TouchEvent): { fingers: number; x: number; y: number; path: Element[] } {
 	const [touch] = Array.from(event.touches);
-	return event.touches.length === 1 && touch !== undefined
-		? { x: touch.clientX, y: touch.clientY, path: brnPathElements(event), open }
-		: null;
-}
-
-export function brnTouchDragged(start: BrnTouchStart, touch: Touch): boolean {
-	return Math.hypot(touch.clientX - start.x, touch.clientY - start.y) > TOUCH_DRAG_DISMISS_PX;
+	return {
+		fingers: event.touches.length,
+		x: touch?.clientX ?? 0,
+		y: touch?.clientY ?? 0,
+		path: brnPathElements(event),
+	};
 }
 
 export function brnDraggedOutside(
 	overlays: readonly BrnOverlayRegistration[],
-	start: BrnTouchStart,
+	start: BrnOverlayTouchDrag<Element, BrnOverlayRegistration>,
 ): BrnOverlayRegistration[] {
 	return overlays.filter((overlay, index) => {
 		if (!start.open.includes(overlay) || (overlay.backdrop?.() ?? null) !== null) return false;

@@ -12,14 +12,12 @@ import {
 	brnReturnTarget,
 } from './brn-overlay-origin';
 import {
-	type BrnTouchStart,
 	brnClickPress,
 	brnClickedOutside,
 	brnDraggedOutside,
 	brnPathElements,
 	brnPressedInside,
 	brnReleasedWithin,
-	brnTouchDragged,
 	brnTouchStart,
 } from './brn-overlay-press';
 import { BrnOverlayPressRunner } from './brn-overlay-press-runner';
@@ -41,7 +39,6 @@ export class BrnOverlayTree {
 	private readonly _zone = inject(NgZone);
 	private readonly _stack: BrnOverlayMember[] = [];
 	private readonly _claims = new Set<BrnEscapeClaim>();
-	private _touch: BrnTouchStart | null = null;
 	private readonly _rootHandled = new WeakSet<Event>();
 	private readonly _press = new BrnOverlayPressRunner(() => this._overlays());
 
@@ -83,19 +80,15 @@ export class BrnOverlayTree {
 
 	private readonly _onTouchStart = (event: TouchEvent) => {
 		if (this._seenInRoot(event)) return;
-		this._touch = brnTouchStart(event, this._overlays());
+		this._press.send({ type: 'touch-started', ...brnTouchStart(event), open: this._overlays() });
 	};
 
 	private readonly _onTouchMove = (event: TouchEvent) => {
-		const start = this._touch;
 		const [touch] = Array.from(event.touches);
-		if (this._seenInRoot(event) || start === null || touch === undefined) return;
-		if (event.touches.length !== 1) {
-			this._touch = null;
-			return;
-		}
-		if (!brnTouchDragged(start, touch)) return;
-		this._touch = null;
+		if (this._seenInRoot(event) || touch === undefined) return;
+		const moved = { type: 'touch-moved', fingers: event.touches.length, x: touch.clientX, y: touch.clientY } as const;
+		const start = this._press.dragged(moved);
+		if (start === null) return;
 		const press: BrnOutsidePress = { target: start.path[0] ?? null, control: null, place: 'page' };
 		const outside = brnDraggedOutside(this._overlays(), start).filter((overlay) => overlay.takesOutsidePress());
 		for (const overlay of outside.reverse()) overlay.onOutsidePress(this._press.placed(press, overlay), event);
@@ -260,7 +253,6 @@ export class BrnOverlayTree {
 	}
 
 	private _unlisten(): void {
-		this._touch = null;
 		this._press.send({ type: 'tree-emptied' });
 		this._unlistenOn(this._document);
 	}

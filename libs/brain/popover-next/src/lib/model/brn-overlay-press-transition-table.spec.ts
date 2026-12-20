@@ -17,6 +17,11 @@ const table: { readonly [R in Row]: { readonly [C in Column]: string } } = {
 		'press-end-elapsed': 'idle seen=- ignore=- |  | ',
 		'overlay-registered': 'idle seen=- ignore=- pages=a:p |  | ',
 		'overlay-registered/unseen': 'idle seen=- ignore=- pages=c:p |  | ',
+		'touch-started': 'idle seen=- ignore=- touch=u(ab) |  | ',
+		'touch-started/two-fingers': 'idle seen=- ignore=- |  | ',
+		'touch-moved': 'idle seen=- ignore=- |  | ',
+		'touch-moved/far': 'idle seen=- ignore=- |  | ',
+		'touch-moved/two-fingers': 'idle seen=- ignore=- |  | ',
 		'tree-emptied': 'idle seen=- ignore=- | cancel-timer(press-end) | ',
 	},
 	'idle/seen': {
@@ -33,6 +38,11 @@ const table: { readonly [R in Row]: { readonly [C in Column]: string } } = {
 		'press-end-elapsed': 'idle seen=a ignore=- |  | ',
 		'overlay-registered': 'idle seen=- ignore=- pages=a:p |  | ',
 		'overlay-registered/unseen': 'idle seen=a ignore=- pages=c:p |  | ',
+		'touch-started': 'idle seen=a ignore=- touch=u(ab) |  | ',
+		'touch-started/two-fingers': 'idle seen=a ignore=- |  | ',
+		'touch-moved': 'idle seen=a ignore=- |  | ',
+		'touch-moved/far': 'idle seen=a ignore=- |  | ',
+		'touch-moved/two-fingers': 'idle seen=a ignore=- |  | ',
 		'tree-emptied': 'idle seen=- ignore=- | cancel-timer(press-end) | ',
 	},
 	'idle/ignoring': {
@@ -51,6 +61,11 @@ const table: { readonly [R in Row]: { readonly [C in Column]: string } } = {
 		'press-end-elapsed': 'idle seen=ab ignore=a:click |  | ',
 		'overlay-registered': 'idle seen=b ignore=b:press-end pages=a:p |  | ',
 		'overlay-registered/unseen': 'idle seen=ab ignore=a:click,b:press-end pages=c:p |  | ',
+		'touch-started': 'idle seen=ab ignore=a:click,b:press-end touch=u(ab) |  | ',
+		'touch-started/two-fingers': 'idle seen=ab ignore=a:click,b:press-end |  | ',
+		'touch-moved': 'idle seen=ab ignore=a:click,b:press-end |  | ',
+		'touch-moved/far': 'idle seen=ab ignore=a:click,b:press-end |  | ',
+		'touch-moved/two-fingers': 'idle seen=ab ignore=a:click,b:press-end |  | ',
 		'tree-emptied': 'idle seen=- ignore=- | cancel-timer(press-end) | ',
 	},
 	down: {
@@ -68,6 +83,11 @@ const table: { readonly [R in Row]: { readonly [C in Column]: string } } = {
 		'press-end-elapsed': 'down(x,inside=-) seen=a ignore=- |  | ',
 		'overlay-registered': 'down(x,inside=-) seen=- ignore=- pages=a:p |  | ',
 		'overlay-registered/unseen': 'down(x,inside=-) seen=a ignore=- pages=c:p |  | ',
+		'touch-started': 'down(x,inside=-) seen=a ignore=- touch=u(ab) |  | ',
+		'touch-started/two-fingers': 'down(x,inside=-) seen=a ignore=- |  | ',
+		'touch-moved': 'down(x,inside=-) seen=a ignore=- |  | ',
+		'touch-moved/far': 'down(x,inside=-) seen=a ignore=- |  | ',
+		'touch-moved/two-fingers': 'down(x,inside=-) seen=a ignore=- |  | ',
 		'tree-emptied': 'idle seen=- ignore=- | cancel-timer(press-end) | ',
 	},
 	'down/inside': {
@@ -86,6 +106,11 @@ const table: { readonly [R in Row]: { readonly [C in Column]: string } } = {
 		'press-end-elapsed': 'down(x,inside=a) seen=a ignore=- |  | ',
 		'overlay-registered': 'down(x,inside=a) seen=- ignore=- pages=a:p |  | ',
 		'overlay-registered/unseen': 'down(x,inside=a) seen=a ignore=- pages=c:p |  | ',
+		'touch-started': 'down(x,inside=a) seen=a ignore=- touch=u(ab) |  | ',
+		'touch-started/two-fingers': 'down(x,inside=a) seen=a ignore=- |  | ',
+		'touch-moved': 'down(x,inside=a) seen=a ignore=- |  | ',
+		'touch-moved/far': 'down(x,inside=a) seen=a ignore=- |  | ',
+		'touch-moved/two-fingers': 'down(x,inside=a) seen=a ignore=- |  | ',
 		'tree-emptied': 'idle seen=- ignore=- | cancel-timer(press-end) | ',
 	},
 	released: {
@@ -103,6 +128,11 @@ const table: { readonly [R in Row]: { readonly [C in Column]: string } } = {
 		'press-end-elapsed': 'idle seen=a ignore=- |  | ',
 		'overlay-registered': 'released(x,within=-) seen=- ignore=- pages=a:p |  | ',
 		'overlay-registered/unseen': 'released(x,within=-) seen=a ignore=- pages=c:p |  | ',
+		'touch-started': 'released(x,within=-) seen=a ignore=- touch=u(ab) |  | ',
+		'touch-started/two-fingers': 'released(x,within=-) seen=a ignore=- |  | ',
+		'touch-moved': 'released(x,within=-) seen=a ignore=- |  | ',
+		'touch-moved/far': 'released(x,within=-) seen=a ignore=- |  | ',
+		'touch-moved/two-fingers': 'released(x,within=-) seen=a ignore=- |  | ',
 		'tree-emptied': 'idle seen=- ignore=- | cancel-timer(press-end) | ',
 	},
 	'released/within': {
@@ -120,6 +150,11 @@ const table: { readonly [R in Row]: { readonly [C in Column]: string } } = {
 		'press-end-elapsed': 'idle seen=a ignore=- |  | ',
 		'overlay-registered': 'released(x,within=a) seen=- ignore=- pages=a:p |  | ',
 		'overlay-registered/unseen': 'released(x,within=a) seen=a ignore=- pages=c:p |  | ',
+		'touch-started': 'released(x,within=a) seen=a ignore=- touch=u(ab) |  | ',
+		'touch-started/two-fingers': 'released(x,within=a) seen=a ignore=- |  | ',
+		'touch-moved': 'released(x,within=a) seen=a ignore=- |  | ',
+		'touch-moved/far': 'released(x,within=a) seen=a ignore=- |  | ',
+		'touch-moved/two-fingers': 'released(x,within=a) seen=a ignore=- |  | ',
 		'tree-emptied': 'idle seen=- ignore=- | cancel-timer(press-end) | ',
 	},
 	'idle/paged': {
@@ -137,6 +172,33 @@ const table: { readonly [R in Row]: { readonly [C in Column]: string } } = {
 		'press-end-elapsed': 'idle seen=a ignore=- pages=a:m,b:mn |  | ',
 		'overlay-registered': 'idle seen=- ignore=- pages=b:mn,a:p |  | ',
 		'overlay-registered/unseen': 'idle seen=a ignore=- pages=a:m,b:mn,c:p |  | ',
+		'touch-started': 'idle seen=a ignore=- pages=a:m,b:mn touch=u(ab) |  | ',
+		'touch-started/two-fingers': 'idle seen=a ignore=- pages=a:m,b:mn |  | ',
+		'touch-moved': 'idle seen=a ignore=- pages=a:m,b:mn |  | ',
+		'touch-moved/far': 'idle seen=a ignore=- pages=a:m,b:mn |  | ',
+		'touch-moved/two-fingers': 'idle seen=a ignore=- pages=a:m,b:mn |  | ',
+		'tree-emptied': 'idle seen=- ignore=- | cancel-timer(press-end) | ',
+	},
+	'idle/touching': {
+		'pointer-down': 'down(y,inside=-) seen=ab ignore=- touch=t(a) | cancel-timer(press-end) | ',
+		'pointer-down/inside': 'down(y,inside=a) seen=ab ignore=- touch=t(a) | cancel-timer(press-end) | ',
+		'pointer-down/other': 'idle seen=- ignore=- touch=t(a) | cancel-timer(press-end) | ',
+		'pointer-up': 'idle seen=- ignore=- touch=t(a) |  | ',
+		'pointer-up/within': 'idle seen=- ignore=- touch=t(a) |  | ',
+		'pointer-up/prevented': 'idle seen=- ignore=- touch=t(a) |  | ',
+		'pointer-cancel': 'canceled seen=- ignore=- touch=t(a) | cancel-timer(press-end), start-timer(press-end,0) | ',
+		'pointer-cancel/prevented':
+			'canceled seen=- ignore=- touch=t(a) | cancel-timer(press-end), start-timer(press-end,0) | ',
+		click: 'idle seen=- ignore=- touch=t(a) |  | closes(ab)',
+		'click/inside': 'idle seen=- ignore=- touch=t(a) |  | closes(-)',
+		'press-end-elapsed': 'idle seen=- ignore=- touch=t(a) |  | ',
+		'overlay-registered': 'idle seen=- ignore=- pages=a:p touch=t(a) |  | ',
+		'overlay-registered/unseen': 'idle seen=- ignore=- pages=c:p touch=t(a) |  | ',
+		'touch-started': 'idle seen=- ignore=- touch=u(ab) |  | ',
+		'touch-started/two-fingers': 'idle seen=- ignore=- |  | ',
+		'touch-moved': 'idle seen=- ignore=- touch=t(a) |  | ',
+		'touch-moved/far': 'idle seen=- ignore=- |  | dragged(t)',
+		'touch-moved/two-fingers': 'idle seen=- ignore=- |  | ',
 		'tree-emptied': 'idle seen=- ignore=- | cancel-timer(press-end) | ',
 	},
 	canceled: {
@@ -153,13 +215,18 @@ const table: { readonly [R in Row]: { readonly [C in Column]: string } } = {
 		'press-end-elapsed': 'idle seen=- ignore=- |  | ',
 		'overlay-registered': 'canceled seen=- ignore=- pages=a:p |  | ',
 		'overlay-registered/unseen': 'canceled seen=- ignore=- pages=c:p |  | ',
+		'touch-started': 'canceled seen=- ignore=- touch=u(ab) |  | ',
+		'touch-started/two-fingers': 'canceled seen=- ignore=- |  | ',
+		'touch-moved': 'canceled seen=- ignore=- |  | ',
+		'touch-moved/far': 'canceled seen=- ignore=- |  | ',
+		'touch-moved/two-fingers': 'canceled seen=- ignore=- |  | ',
 		'tree-emptied': 'idle seen=- ignore=- | cancel-timer(press-end) | ',
 	},
 };
 
 function declared(source: string, union: string, discriminant: string): string[] {
 	const start = source.indexOf(`export type ${union}`);
-	if (start === -1) throw new Error(`${union} is not declared in brn-overlay-press.ts`);
+	if (start === -1) throw new Error(`${union} is not declared`);
 	const end = source.indexOf('\n\n', start);
 	const block = source.slice(start, end === -1 ? undefined : end);
 	const found = [...block.matchAll(new RegExp(`\\b${discriminant}: '([^']+)'`, 'g'))].map((match) => match[1] ?? '');
@@ -181,6 +248,12 @@ describe('overlay press transition table', () => {
 	it('has a row for every pointer kind declared in BrnOverlayPointer, and no other row', () => {
 		expect(pointerKinds).toEqual(['canceled', 'down', 'idle', 'released']);
 		expect([...new Set(Object.keys(table).map(segment))].sort()).toEqual(pointerKinds);
+	});
+
+	it('has a touching row for the started touch kind declared in BrnOverlayTouch', async () => {
+		const touchSource = await commands.readFile('popover-next/src/lib/model/brn-overlay-touch.ts');
+		expect(declared(touchSource, 'BrnOverlayTouch', 'kind')).toEqual(['none', 'started']);
+		expect(Object.keys(table)).toContain('idle/touching');
 	});
 
 	it('has a column for every event type declared in BrnOverlayPressEvent, and no other column', () => {

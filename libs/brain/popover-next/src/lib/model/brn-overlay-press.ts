@@ -4,6 +4,14 @@ import {
 	brnOverlayIgnoresConsumed,
 	brnOverlayReleaseIgnores,
 } from './brn-overlay-press-ignores';
+import {
+	type BrnOverlayTouch,
+	type BrnOverlayTouchDrag,
+	type BrnOverlayTouchMoved,
+	type BrnOverlayTouchStarted,
+	brnOverlayTouchMoved,
+	brnOverlayTouchStarted,
+} from './brn-overlay-touch';
 
 export type BrnOverlayPointer<Node, Overlay, Press> =
 	| { readonly kind: 'idle' }
@@ -26,6 +34,7 @@ export interface BrnOverlayPressState<Node, Overlay, Press> {
 	readonly seen: readonly Overlay[];
 	readonly ignores: readonly BrnOverlayIgnore<Overlay>[];
 	readonly pages: readonly BrnOverlayPage<Node, Overlay>[];
+	readonly touch: BrnOverlayTouch<Node, Overlay>;
 }
 
 export type BrnOverlayPressEvent<Node, Overlay, Press> =
@@ -42,6 +51,8 @@ export type BrnOverlayPressEvent<Node, Overlay, Press> =
 	| { readonly type: 'click'; readonly outside: readonly Overlay[] }
 	| { readonly type: 'press-end-elapsed' }
 	| { readonly type: 'overlay-registered'; readonly overlay: Overlay; readonly present: readonly Node[] }
+	| ({ readonly type: 'touch-started' } & BrnOverlayTouchStarted<Node, Overlay>)
+	| ({ readonly type: 'touch-moved' } & BrnOverlayTouchMoved)
 	| { readonly type: 'tree-emptied' };
 
 export type BrnOverlayPressOutsideEvent = never;
@@ -54,13 +65,15 @@ export type BrnOverlayPressCommand =
 	| { readonly type: 'start-timer'; readonly timer: BrnOverlayPressTimer; readonly ms: BrnMs }
 	| { readonly type: 'cancel-timer'; readonly timer: BrnOverlayPressTimer };
 
-export type BrnOverlayPressResult<Overlay> =
-	{ readonly kind: 'none' } | { readonly kind: 'click'; readonly closes: readonly Overlay[] };
+export type BrnOverlayPressResult<Node, Overlay> =
+	| { readonly kind: 'none' }
+	| { readonly kind: 'click'; readonly closes: readonly Overlay[] }
+	| { readonly kind: 'dragged'; readonly start: BrnOverlayTouchDrag<Node, Overlay> };
 
 export interface BrnOverlayPressStep<Node, Overlay, Press> {
 	readonly state: BrnOverlayPressState<Node, Overlay, Press>;
 	readonly commands: readonly BrnOverlayPressCommand[];
-	readonly result: BrnOverlayPressResult<Overlay>;
+	readonly result: BrnOverlayPressResult<Node, Overlay>;
 }
 
 const PRESS_END_MS = brnMs(0);
@@ -69,7 +82,7 @@ const START: BrnOverlayPressCommand = { type: 'start-timer', timer: 'press-end',
 const NONE = { kind: 'none' } as const;
 
 export function brnInitialOverlayPress<Node, Overlay, Press>(): BrnOverlayPressState<Node, Overlay, Press> {
-	return { pointer: { kind: 'idle' }, seen: [], ignores: [], pages: [] };
+	return { pointer: { kind: 'idle' }, seen: [], ignores: [], pages: [], touch: { kind: 'none' } };
 }
 
 function stepOf<Node, Overlay, Press>(
@@ -197,6 +210,14 @@ export function nextBrnOverlayPress<Node, Overlay, Press>(
 			];
 			const ignores = state.ignores.filter((ignore) => others(ignore.overlay));
 			return stepOf({ ...state, seen: state.seen.filter(others), ignores, pages });
+		}
+		case 'touch-started': {
+			return stepOf({ ...state, touch: brnOverlayTouchStarted(event) });
+		}
+		case 'touch-moved': {
+			const moved = brnOverlayTouchMoved(state.touch, event);
+			const result = moved.dragged === null ? NONE : ({ kind: 'dragged', start: moved.dragged } as const);
+			return { state: { ...state, touch: moved.touch }, commands: [], result };
 		}
 		case 'tree-emptied': {
 			return stepOf(brnInitialOverlayPress(), [CANCEL]);
