@@ -1359,7 +1359,7 @@ A family (`describe.for`, `it.each`) is one line.
     Missing: no menu test for this yet.
 
 12. `menu-472` **closes an open submenu with a sibling reason when its controlled parent closes** (browser; covered)
-    brn-menu-parent-close.spec.ts: "closes an open submenu with a sibling reason when its controlled parent closes". A parent hands its close reason to the children it releases (`parent-released.reason`, null for a close its open input made unasked); a pinned child closes with it, `sibling-open` when it is null, as Base UI `MenuPositioner` `onParentClose` does (`details.reason ?? REASONS.siblingOpen`). A hover-opened child still closes as `trigger-hover`.
+    brn-menu-parent-close.spec.ts: "closes an open submenu with a sibling reason when its controlled parent closes". A parent tells the children it releases whether its close was asked or made unasked by its open input (`parent-released.release`); a pinned child released by an unasked close closes as `sibling-open`, as Base UI `MenuPositioner` `onParentClose` does (`details.reason ?? REASONS.siblingOpen`). Difference recorded: after an asked close Base UI hands the parent's reason to the child; spartan keeps `none` there (popover-next nesting tests expect it), and a hover-opened child still closes as `trigger-hover`.
 
 ### prop: anchor
 

@@ -95,7 +95,6 @@ interface Sent {
 }
 
 const T1 = toBrnTriggerId('t1');
-const ASKED_NONE = { kind: 'asked', reason: 'none' } as const;
 const T2 = toBrnTriggerId('t2');
 const free: BrnPopoverContext = { ...brnDefaultContext(false), hasChildren: true };
 const trapping: BrnPopoverContext = { ...free, modal: 'trap-focus' };
@@ -382,11 +381,11 @@ const columns: { readonly [Key in Column]: Sent } = {
 	dismiss: { event: { type: 'dismiss', reason: 'disabled' }, context: {} },
 	'dismiss/sibling-open': { event: { type: 'dismiss', reason: 'sibling-open' }, context: {} },
 	'parent-released': {
-		event: { type: 'parent-released', timing: { kind: 'after-delay', closeDelay: brnMs(0) }, release: ASKED_NONE },
+		event: { type: 'parent-released', timing: { kind: 'after-delay', closeDelay: brnMs(0) }, release: 'asked' },
 		context: {},
 	},
 	'parent-released/now': {
-		event: { type: 'parent-released', timing: { kind: 'now' }, release: { kind: 'unasked' } },
+		event: { type: 'parent-released', timing: { kind: 'now' }, release: 'unasked' },
 		context: {},
 	},
 	'trigger-unhighlighted': {
@@ -22057,7 +22056,7 @@ const exitTable: { readonly [Key in ExitRow]: { readonly [Key in ExitColumn]: Ex
 			},
 			commands: [
 				{ type: 'leave-tree' },
-				{ type: 'release-children', as: 'parent-closed', release: { kind: 'asked', reason: 'escape-key' } },
+				{ type: 'release-children', as: 'parent-closed', release: 'asked' },
 				{
 					type: 'focus',
 					target: 'trigger',
@@ -22321,7 +22320,7 @@ const exitTable: { readonly [Key in ExitRow]: { readonly [Key in ExitColumn]: Ex
 			},
 			commands: [
 				{ type: 'leave-tree' },
-				{ type: 'release-children', as: 'parent-closed', release: { kind: 'asked', reason: 'escape-key' } },
+				{ type: 'release-children', as: 'parent-closed', release: 'asked' },
 				{
 					type: 'focus',
 					target: 'trigger',
@@ -22430,7 +22429,7 @@ const exitTable: { readonly [Key in ExitRow]: { readonly [Key in ExitColumn]: Ex
 			},
 			commands: [
 				{ type: 'leave-tree' },
-				{ type: 'release-children', as: 'parent-closed', release: { kind: 'asked', reason: 'escape-key' } },
+				{ type: 'release-children', as: 'parent-closed', release: 'asked' },
 				{
 					type: 'focus',
 					target: 'trigger',
@@ -22537,7 +22536,7 @@ const exitTable: { readonly [Key in ExitRow]: { readonly [Key in ExitColumn]: Ex
 			},
 			commands: [
 				{ type: 'leave-tree' },
-				{ type: 'release-children', as: 'parent-closed', release: { kind: 'asked', reason: 'escape-key' } },
+				{ type: 'release-children', as: 'parent-closed', release: 'asked' },
 				{
 					type: 'focus',
 					target: 'trigger',
@@ -22644,7 +22643,7 @@ const exitTable: { readonly [Key in ExitRow]: { readonly [Key in ExitColumn]: Ex
 			},
 			commands: [
 				{ type: 'leave-tree' },
-				{ type: 'release-children', as: 'parent-closed', release: { kind: 'asked', reason: 'escape-key' } },
+				{ type: 'release-children', as: 'parent-closed', release: 'asked' },
 				{
 					type: 'focus',
 					target: 'trigger',
@@ -22751,7 +22750,7 @@ const exitTable: { readonly [Key in ExitRow]: { readonly [Key in ExitColumn]: Ex
 			},
 			commands: [
 				{ type: 'leave-tree' },
-				{ type: 'release-children', as: 'parent-closed', release: { kind: 'asked', reason: 'escape-key' } },
+				{ type: 'release-children', as: 'parent-closed', release: 'asked' },
 				{ type: 'focus', target: 'before-open', when: 'always', trigger: T1, source: null },
 				{ type: 'stop-hover-exit-tracking' },
 				{ type: 'owner-changed', change: { kind: 'closing' } },
@@ -23076,7 +23075,7 @@ const pendingTriggerTable: {
 			},
 			commands: [
 				{ type: 'leave-tree' },
-				{ type: 'release-children', as: 'parent-closed', release: { kind: 'asked', reason: 'escape-key' } },
+				{ type: 'release-children', as: 'parent-closed', release: 'asked' },
 				{
 					type: 'focus',
 					target: 'trigger',
@@ -23245,7 +23244,7 @@ const pendingTriggerTable: {
 			},
 			commands: [
 				{ type: 'leave-tree' },
-				{ type: 'release-children', as: 'parent-closed', release: { kind: 'asked', reason: 'escape-key' } },
+				{ type: 'release-children', as: 'parent-closed', release: 'asked' },
 				{ type: 'focus', target: 'before-open', when: 'always', trigger: T1, source: null },
 				{ type: 'owner-changed', change: { kind: 'closing' } },
 			],
@@ -24362,7 +24361,7 @@ const REOPEN: readonly BrnPopoverCommand[] = [
 ];
 const LEAVE_TO_BEFORE_OPEN: readonly BrnPopoverCommand[] = [
 	{ type: 'leave-tree' },
-	{ type: 'release-children', as: 'parent-closed', release: { kind: 'asked', reason: 'escape-key' } },
+	{ type: 'release-children', as: 'parent-closed', release: 'asked' },
 	{ type: 'focus', target: 'before-open', when: 'always', trigger: null, source: null },
 ];
 

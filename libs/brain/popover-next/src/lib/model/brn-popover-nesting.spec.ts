@@ -40,7 +40,7 @@ describe('a popover with children', () => {
 	it('releases its children as closed when it closes for any reason but an item press', () => {
 		const closed = step(parent, after(parent, press), { type: 'escape-key' });
 		expect(of(closed.commands, 'release-children')).toEqual([
-			{ type: 'release-children', as: 'parent-closed', release: { kind: 'asked', reason: 'escape-key' } },
+			{ type: 'release-children', as: 'parent-closed', release: 'asked' },
 		]);
 		expect(closed.commands.map((command) => command.type).slice(0, 2)).toEqual(['leave-tree', 'release-children']);
 	});
@@ -48,14 +48,14 @@ describe('a popover with children', () => {
 	it('releases its children as an item press when an item press closes it', () => {
 		const closed = step(parent, after(parent, press), { type: 'item-press' });
 		expect(of(closed.commands, 'release-children')).toEqual([
-			{ type: 'release-children', as: 'parent-item-press', release: { kind: 'asked', reason: 'item-press' } },
+			{ type: 'release-children', as: 'parent-item-press', release: 'asked' },
 		]);
 	});
 
 	it('releases its children without a reason when its open input closes it unasked', () => {
 		const closed = step(parent, after(parent, press), { type: 'open-input', open: false });
 		expect(of(closed.commands, 'release-children')).toEqual([
-			{ type: 'release-children', as: 'parent-closed', release: { kind: 'unasked' } },
+			{ type: 'release-children', as: 'parent-closed', release: 'unasked' },
 		]);
 	});
 

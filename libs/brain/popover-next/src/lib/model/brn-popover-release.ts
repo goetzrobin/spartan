@@ -77,12 +77,12 @@ export function releaseWhileOpen(
 }
 
 export function brnParentReleaseReason(release: BrnParentRelease): BrnPopoverChangeReason {
-	switch (release.kind) {
+	switch (release) {
 		case 'unasked': {
 			return 'sibling-open';
 		}
 		case 'asked': {
-			return release.reason;
+			return 'none';
 		}
 	}
 }

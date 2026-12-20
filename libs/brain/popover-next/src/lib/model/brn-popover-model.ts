@@ -45,7 +45,7 @@ export type BrnProgramPinRelease = 'owner-leave' | 'any-leave';
 
 export type BrnReleaseTiming = { kind: 'now' } | { kind: 'after-delay'; closeDelay: BrnMs };
 
-export type BrnParentRelease = { kind: 'unasked' } | { kind: 'asked'; reason: BrnPopoverChangeReason };
+export type BrnParentRelease = 'asked' | 'unasked';
 
 export type BrnHoverPhase = 'impatient' | 'held' | 'patient' | 'crossing' | 'interacted' | 'leaving';
 

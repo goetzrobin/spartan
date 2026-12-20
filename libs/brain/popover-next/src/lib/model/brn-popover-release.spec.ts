@@ -14,12 +14,12 @@ const press: BrnPopoverEvent = { type: 'trigger-press', trigger: T1, input: 'mou
 const released = (closeDelay: number): BrnPopoverEvent => ({
 	type: 'parent-released',
 	timing: { kind: 'after-delay', closeDelay: brnMs(closeDelay) },
-	release: { kind: 'asked', reason: 'none' },
+	release: 'asked',
 });
 const releasedNow: BrnPopoverEvent = {
 	type: 'parent-released',
 	timing: { kind: 'now' },
-	release: { kind: 'asked', reason: 'none' },
+	release: 'asked',
 };
 
 function run(context: BrnPopoverContext, events: readonly BrnPopoverEvent[]) {
@@ -142,8 +142,8 @@ describe('a popover that hover releases from a program pin', () => {
 	});
 
 	it.each([
-		{ name: 'its own reason', release: { kind: 'asked', reason: 'escape-key' }, expected: 'escape-key' },
-		{ name: 'sibling-open when the parent closed unasked', release: { kind: 'unasked' }, expected: 'sibling-open' },
+		{ name: 'none, as before', release: 'asked', expected: 'none' },
+		{ name: 'sibling-open when the parent closed unasked', release: 'unasked', expected: 'sibling-open' },
 	] as const)('closes a pinned popover released by its parent with $name', ({ release, expected }) => {
 		const { state, steps } = run(plain, [press, { type: 'parent-released', timing: { kind: 'now' }, release }]);
 		expect(state).toMatchObject({ kind: 'closing', reason: expected, cause: 'dismissed' });

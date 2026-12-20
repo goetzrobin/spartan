@@ -247,8 +247,7 @@ function focusCommand(
 function releaseChildren(close: BrnCloseRequest, context: BrnPopoverContext): BrnPopoverCommand[] {
 	if (!context.hasChildren) return [];
 	const as = close.reason === 'item-press' ? 'parent-item-press' : 'parent-closed';
-	const release: BrnParentRelease =
-		close.by.kind === 'prop' ? { kind: 'unasked' } : { kind: 'asked', reason: close.reason };
+	const release: BrnParentRelease = close.by.kind === 'prop' ? 'unasked' : 'asked';
 	return [{ type: 'release-children', as, release }];
 }
 
