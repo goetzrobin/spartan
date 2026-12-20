@@ -114,6 +114,10 @@ reads it yet.
 to carousel-next (helm only, on embla-carousel). No 1.x test is closed by a row alone: each 1.x test has a
 port in the rewrite (`libs/brain/carousel/parity/carousel-traces.md`). No health check reads it yet.
 
+`questionnaire-1x.json` lists the intended changes from the 1.x questionnaire to questionnaire-next that
+the owner asked rows for. No 1.x test is closed by a row alone: each 1.x test has a port in the rewrite
+(`libs/brain/questionnaire-next/parity/questionnaire-traces.md`). No health check reads it yet.
+
 ## The brain content parts are Popup and Panel
 
 Brain names its parts as Base UI does; helm keeps the Content names of shadcn. The health check in

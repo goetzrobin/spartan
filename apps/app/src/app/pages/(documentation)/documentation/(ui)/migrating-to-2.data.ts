@@ -4698,6 +4698,32 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 		],
 	},
 	{
+		component: 'questionnaire',
+		label: 'Questionnaire',
+		from: {
+			version: '1.x',
+			brain: '@spartan-ng/brain/questionnaire',
+			helm: '@spartan-ng/helm/questionnaire',
+		},
+		to: {
+			version: '2.0',
+			brain: '@spartan-ng/brain/questionnaire-next',
+			helm: '@spartan-ng/helm/questionnaire-next',
+		},
+		healthChecks: [],
+		rows: [
+			{
+				id: 'status-on-registration',
+				kind: 'behaviour',
+				lib: 'both',
+				from: 'statusChange of an item emits "unanswered" once when the item registers',
+				to: 'statusChange emits only when the status changes; an item\'s first status is "unanswered" and is not emitted',
+				by: 'notice',
+				note: 'As in the shadcn questionnaire, whose statusChange starts from the status of the first render. Code that waited for the first statusChange to learn an item exists reads the item\'s data-status attribute instead, or starts from "unanswered".',
+			},
+		],
+	},
+	{
 		component: 'radio-group',
 		label: 'Radio Group',
 		from: {

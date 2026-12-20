@@ -60,7 +60,7 @@ export interface BrnQuestionnaireItemEntry<Item, Answer, Change, Touch> {
 	readonly written: BrnQuestionnaireWritten;
 	readonly change: Change | null;
 	readonly touch: Touch | null;
-	readonly reported: BrnQuestionnaireItemStatus | null;
+	readonly reported: BrnQuestionnaireItemStatus;
 }
 
 export type BrnQuestionnaireAnswerFacts =

@@ -64,7 +64,7 @@ a helper that reads a DOM element, so it is a browser trace. A `gap` note with a
     packages/react/src/questionnaire/questionnaire.test.tsx:346 (describe "Questionnaire").
 19. `qst-19` **returns to and blocks an externally invalid item** (browser)
     packages/react/src/questionnaire/questionnaire.test.tsx:416 (describe "Questionnaire").
-20. `qst-20` **does not treat ArrowRight as an implicit skip** (browser; gap; 1.x emits statusChange once on registration, upstream does not: kept 1.x, owner question)
+20. `qst-20` **does not treat ArrowRight as an implicit skip** (browser; 1.x emits statusChange once on registration, upstream does not: shadcn's behaviour, owner decision 177, migration row `questionnaire-1x.json` `status-on-registration`)
     packages/react/src/questionnaire/questionnaire.test.tsx:510 (describe "Questionnaire").
 21. `qst-21` **activates the first enabled item without reporting initialization as navigation** (browser; gap; 1.x reports itemChange and focuses the first item on initial render, upstream does neither: kept 1.x, owner question)
     packages/react/src/questionnaire/questionnaire.test.tsx:543 (describe "Questionnaire").
