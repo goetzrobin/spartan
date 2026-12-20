@@ -459,26 +459,26 @@ Maps onto components: the brain calendar directives and hlm-calendar (rendering,
 
 ### when navLayout is set › when navLayout is not set
 
-51. `rdp-51` **does not render a navigation layout data attribute** (browser; missing feature)
-    No navLayout option; hlm-calendar has a single fixed header layout.
+51. `rdp-51` **does not render a navigation layout data attribute** (browser; covered)
+    hlm-calendar-nav-layout.react-day-picker.spec.ts: "does not render a navigation layout data attribute". Ours is the `navLayout` input of hlm-calendar.
 52. `rdp-52` **renders navigation before the month** (browser; covered)
     hlm-calendar.react-day-picker.spec.ts: "renders navigation before the month".
 
 ### when navLayout is set › when navLayout is set to 'around'
 
-53. `rdp-53` **renders navigation layout as 'around'** (browser; missing feature)
-    No navLayout option or data-nav-layout attribute.
+53. `rdp-53` **renders navigation layout as 'around'** (browser; covered)
+    hlm-calendar-nav-layout.react-day-picker.spec.ts: "renders navigation layout as 'around'".
 54. `rdp-54` **render the "previous" button before the month caption** (browser; covered)
-    brn-calendar-composed.react-day-picker.spec.ts: "render the "previous" button before the month caption". Difference: no navLayout input. In brain the order is the consumer's template; hlm-calendar keeps the shadcn nav, both buttons before the caption.
+    hlm-calendar-nav-layout.react-day-picker.spec.ts: "render the "previous" button before the month caption", and brn-calendar-composed.react-day-picker.spec.ts for a consumer template. In hlm-calendar the previous button sits in the first month and the next button in the last, as upstream; both reuse the nav button classes, positioned at the start and end of the caption row.
 55. `rdp-55` **render the "next" button before the month caption** (browser; covered)
-    brn-calendar-composed.react-day-picker.spec.ts: "render the "next" button before the month caption". Difference: as rdp-54, the next button after the caption is the consumer's template in brain.
+    hlm-calendar-nav-layout.react-day-picker.spec.ts: "render the "next" button before the month caption" (see rdp-54).
 
 ### when navLayout is set › when navLayout is set to 'after'
 
-56. `rdp-56` **renders navigation layout as 'after'** (browser; missing feature)
-    No navLayout option.
-57. `rdp-57` **render the navigation after the month caption** (browser; missing feature)
-    No navLayout="after" layout.
+56. `rdp-56` **renders navigation layout as 'after'** (browser; covered)
+    hlm-calendar-nav-layout.react-day-picker.spec.ts: "renders navigation layout as 'after'".
+57. `rdp-57` **render the navigation after the month caption** (browser; covered)
+    hlm-calendar-nav-layout.react-day-picker.spec.ts: "render the navigation after the month caption". Design, shadcn has none: the nav sits at the end of the caption row of the last month and the caption is aligned to the start.
 
 ## packages/react-day-picker/src/classes/CalendarDay.test.ts
 

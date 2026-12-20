@@ -8,6 +8,8 @@ import { brnConfig } from '@spartan-ng/brain/core';
 
 export type HlmCalendarCaptionLayout = 'label' | 'dropdown' | 'dropdown-months' | 'dropdown-years' | 'views';
 
+export type HlmCalendarNavLayout = 'around' | 'after';
+
 export type HlmCalendarWeekdayFormat = 'two-letters' | 'narrow' | 'short';
 
 export interface HlmCalendarText {
