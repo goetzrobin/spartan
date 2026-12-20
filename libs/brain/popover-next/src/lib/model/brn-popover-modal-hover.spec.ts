@@ -21,6 +21,7 @@ const modal: BrnPopoverContext = {
 	finalFocus: { kind: 'trigger', when: 'always', blockedBy: [] },
 	closeOnEscape: true,
 	closeOnOutsidePress: true,
+	ignoresAdded: false,
 	closeOnFocusOut: true,
 	programPinReleasedBy: 'owner-leave',
 	popupPress: 'pins',
@@ -72,7 +73,15 @@ describe('BrnPopover model, modal and hover', () => {
 	});
 
 	it('after an impatient click and a Close press, hover opens it again, not modal [root-64]', () => {
-		const steps = run([enter, openTimer, press, { type: 'close-press' }, { type: 'exit-finished' }, enter, openTimer]);
+		const steps = run([
+			enter,
+			openTimer,
+			press,
+			{ type: 'close-press', reason: 'close-press' },
+			{ type: 'exit-finished' },
+			enter,
+			openTimer,
+		]);
 		expect(types(steps[3])).toEqual(expect.arrayContaining(['unlock-scroll', 'hide-backdrop']));
 		expect(steps[4]?.state.kind).toBe('closed');
 		expect(steps[6]?.state).toMatchObject({ kind: 'open', mode: { kind: 'hovering', phase: 'impatient' } });

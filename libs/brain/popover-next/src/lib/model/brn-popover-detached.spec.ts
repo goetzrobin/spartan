@@ -51,7 +51,7 @@ describe('BrnPopover model, several triggers', () => {
 
 	it('a modal popup closes from the Close part [detached-8]', () => {
 		const context = { ...brnDefaultContext(false), modal: true, closePart: true };
-		const { state } = run([press(T1), { type: 'close-press' }], context);
+		const { state } = run([press(T1), { type: 'close-press', reason: 'close-press' }], context);
 		expect(state).toMatchObject({ kind: 'closing', reason: 'close-press' });
 	});
 

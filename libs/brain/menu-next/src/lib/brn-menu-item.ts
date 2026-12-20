@@ -205,7 +205,7 @@ export class BrnMenuItem implements OnDestroy {
 			point: { x: event.clientX, y: event.clientY },
 			item: this.ref,
 		});
-		if (moved.blocked) return;
+		if (moved.pointer === 'blocked') return;
 		if (this.highlighted() || this._textEntryFocused() || !brnMenuReachable(this._focusability(), 'pointer')) return;
 		this.element.focus({ preventScroll: true });
 	}
