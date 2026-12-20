@@ -102,6 +102,21 @@ describe('BrnMenu popup dismiss conformance', () => {
 
 				expect(reasons(host.changes)).toEqual([{ open: false, reason: 'outside-press' }]);
 			});
+
+			it('stays open on a click on an element added to the page while open [menu-820]', async () => {
+				const added = document.createElement('div');
+				added.textContent = 'Added';
+				document.body.append(added);
+
+				try {
+					await settle(fixture);
+					clickMouse(added);
+					await settle(fixture);
+					expect(host.changes).toEqual([]);
+				} finally {
+					added.remove();
+				}
+			});
 		});
 	});
 

@@ -420,7 +420,11 @@ describe('BrnPopover model, a modal setting that changes while open', () => {
 	});
 
 	it('a focus trap stays a trap and is released when it closes', () => {
-		const { steps } = run(trapping, [press(), [focusOut, blocking], [{ type: 'close-press' }, blocking]]);
+		const { steps } = run(trapping, [
+			press(),
+			[focusOut, blocking],
+			[{ type: 'close-press', reason: 'close-press' }, blocking],
+		]);
 		expect(steps[1]?.state).toBe(steps[0]?.state);
 		expect(types(steps[2])).toEqual(['leave-tree', 'restore-outside', 'focus', 'owner-changed']);
 	});
