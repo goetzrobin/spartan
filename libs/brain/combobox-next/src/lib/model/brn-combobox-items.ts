@@ -26,6 +26,10 @@ export function brnComboboxPlainItems(data: readonly unknown[] | undefined): Brn
 	return { kind: 'brn-combobox-items', data, accessors: null };
 }
 
+export function brnComboboxIsItems(value: unknown): value is BrnComboboxItems<unknown, unknown> {
+	return typeof value === 'object' && value !== null && 'kind' in value && value.kind === 'brn-combobox-items';
+}
+
 export function brnComboboxIsItemsGroup(entry: unknown): entry is BrnComboboxItemsGroup<unknown> {
 	return typeof entry === 'object' && entry !== null && 'items' in entry && Array.isArray(entry.items);
 }

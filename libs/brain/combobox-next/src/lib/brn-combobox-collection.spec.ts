@@ -10,11 +10,10 @@ interface User {
 	readonly name: string;
 }
 
-const users: readonly User[] = [
-	{ id: 1, name: 'Alice' },
-	{ id: 2, name: 'Bob' },
-	{ id: 3, name: 'Carol' },
-];
+const alice: User = { id: 1, name: 'Alice' };
+const bob: User = { id: 2, name: 'Bob' };
+const carol: User = { id: 3, name: 'Carol' };
+const users: readonly User[] = [alice, bob, carol];
 
 const userAccessors = { getValue: (user: User) => user.id, getLabel: (user: User) => user.name };
 const userItems = brnComboboxItems(users, userAccessors);
@@ -132,7 +131,7 @@ describe('BrnComboboxCollection, ported from ComboboxCollection.test.tsx and cre
 		await settle(fixture);
 		const group = get('group');
 		expect(Array.from(group.children).map((child) => child.localName)).toEqual(['brn-combobox-collection-view']);
-		expect(group.children[0].childElementCount).toBe(0);
+		expect(group.firstElementChild?.childElementCount).toBe(0);
 		expect(group.textContent?.trim()).toBe('');
 	});
 
@@ -175,7 +174,7 @@ describe('BrnComboboxCollection, ported from ComboboxCollection.test.tsx and cre
 		created.componentInstance.items.set(brnComboboxItems(users, userAccessors));
 		await settle(created);
 		expect(input().value).toBe('Carol');
-		created.componentInstance.items.set(brnComboboxItems([users[0]], userAccessors));
+		created.componentInstance.items.set(brnComboboxItems([alice], userAccessors));
 		await settle(created);
 		expect(input().value).toBe('3');
 	});
@@ -234,7 +233,7 @@ describe('BrnComboboxCollection, ported from ComboboxCollection.test.tsx and cre
 			host.open.set(false);
 			host.initial.set(1);
 			host.items.set(
-				brnComboboxItems<User | null, number>([null, users[0]], {
+				brnComboboxItems<User | null, number>([null, alice], {
 					getValue: (user) => {
 						seen.push(user);
 						return user?.id ?? 0;

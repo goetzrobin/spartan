@@ -15,15 +15,14 @@ interface Team {
 	readonly items: readonly User[];
 }
 
-const users: readonly User[] = [
-	{ id: 1, name: 'Alice' },
-	{ id: 2, name: 'Bob' },
-	{ id: 3, name: 'Carol' },
-];
+const alice: User = { id: 1, name: 'Alice' };
+const bob: User = { id: 2, name: 'Bob' };
+const carol: User = { id: 3, name: 'Carol' };
+const users: readonly User[] = [alice, bob, carol];
 
 const teams: readonly Team[] = [
-	{ value: 'Engineering', items: [users[0], users[1]] },
-	{ value: 'Design', items: [users[2]] },
+	{ value: 'Engineering', items: [alice, bob] },
+	{ value: 'Design', items: [carol] },
 ];
 
 @Component({
@@ -58,7 +57,7 @@ const teams: readonly Team[] = [
 })
 class GroupedHost {
 	public readonly teams = teams;
-	public readonly items = brnComboboxItems(teams, {
+	public readonly items = brnComboboxItems<User, number>(teams, {
 		getValue: (user: User) => user.id,
 		getLabel: (user: User) => user.name,
 	});

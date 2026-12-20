@@ -33,7 +33,7 @@ import { BRN_COMBOBOX_CONTAINS, type BrnComboboxMatching } from './brn-combobox-
 import type { BrnComboboxInputValueChangeDetails, BrnComboboxOptions } from './brn-combobox-options';
 import { BrnComboboxStore, provideBrnComboboxStore } from './brn-combobox-store';
 import { BrnComboboxTrigger } from './brn-combobox-trigger';
-import { type BrnComboboxItems, brnComboboxPlainItems } from './model/brn-combobox-items';
+import { type BrnComboboxItems, brnComboboxIsItems, brnComboboxPlainItems } from './model/brn-combobox-items';
 import type { BrnComboboxAutoHighlight } from './model/brn-combobox-model';
 
 export type BrnComboboxFilter = (itemValue: never, query: string, itemToString: (value: unknown) => string) => boolean;
@@ -55,7 +55,7 @@ export const BRN_COMBOBOX_ITEMS_NOT_A_COLLECTION =
 function brnComboboxItemsOf(items: BrnComboboxItemsInput): BrnComboboxItems<unknown, unknown> | null {
 	if (items === null || items === undefined) return null;
 	if (Array.isArray(items)) return brnComboboxPlainItems(items);
-	if ('kind' in items && items.kind === 'brn-combobox-items') return items;
+	if (brnComboboxIsItems(items)) return items;
 	throw new Error(BRN_COMBOBOX_ITEMS_NOT_A_COLLECTION);
 }
 
