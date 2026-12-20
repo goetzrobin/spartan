@@ -11,10 +11,12 @@ import { type BrnDrawerSwipeAreaVisual, brnDrawerSwipeAreaVisual } from './brn-d
 
 export type BrnDrawerSwipeDriver =
 	| { readonly kind: 'none' }
+	| { readonly kind: 'pressed' }
 	| { readonly kind: 'popup' }
 	| { readonly kind: 'area'; readonly visual: BrnDrawerSwipeAreaVisual };
 
 const NONE: BrnDrawerSwipeDriver = { kind: 'none' };
+const PRESSED: BrnDrawerSwipeDriver = { kind: 'pressed' };
 const POPUP: BrnDrawerSwipeDriver = { kind: 'popup' };
 
 export function brnDrawerSwipeDriver(
@@ -26,7 +28,8 @@ export function brnDrawerSwipeDriver(
 	if (visual !== null) {
 		return { kind: 'area', visual };
 	}
-	return brnDrawerSwiping(state) ? POPUP : NONE;
+	if (brnDrawerSwiping(state)) return POPUP;
+	return state.kind === 'pressed' ? PRESSED : NONE;
 }
 
 export function brnDrawerDriverSwiping(driver: BrnDrawerSwipeDriver): boolean {
@@ -34,15 +37,12 @@ export function brnDrawerDriverSwiping(driver: BrnDrawerSwipeDriver): boolean {
 		case 'none': {
 			return false;
 		}
+		case 'pressed':
 		case 'popup':
 		case 'area': {
 			return true;
 		}
 	}
-}
-
-export function brnDrawerDataSwiping(driver: BrnDrawerSwipeDriver, state: BrnDrawerState): boolean {
-	return brnDrawerDriverSwiping(driver) || state.kind === 'pressed';
 }
 
 export function brnDrawerDriverHoldsTransition(driver: BrnDrawerSwipeDriver): boolean {
@@ -51,6 +51,7 @@ export function brnDrawerDriverHoldsTransition(driver: BrnDrawerSwipeDriver): bo
 			return true;
 		}
 		case 'none':
+		case 'pressed':
 		case 'popup': {
 			return false;
 		}
@@ -67,6 +68,7 @@ export function brnDrawerDriverMovement(
 			return driver.visual.movement;
 		}
 		case 'none':
+		case 'pressed':
 		case 'popup': {
 			return brnDrawerSwipeMovement(state, context);
 		}
@@ -83,7 +85,8 @@ export function brnDrawerDriverOpenProgress(
 		case 'area': {
 			return driver.visual.progress;
 		}
-		case 'none': {
+		case 'none':
+		case 'pressed': {
 			return active ? brnDrawerRestingProgress(state, context) : 0;
 		}
 		case 'popup': {
@@ -102,7 +105,8 @@ export function brnDrawerDriverBackdropProgress(
 		case 'area': {
 			return 1 - driver.visual.progress;
 		}
-		case 'none': {
+		case 'none':
+		case 'pressed': {
 			return active ? brnDrawerRestingProgress(state, context) : 0;
 		}
 		case 'popup': {
