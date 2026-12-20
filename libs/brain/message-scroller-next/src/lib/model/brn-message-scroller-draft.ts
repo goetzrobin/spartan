@@ -65,7 +65,7 @@ export function brnMessageScrollerSharedOf<Part, Watch>(
 	state: BrnMessageScrollerLive<Part, Watch>,
 ): BrnMessageScrollerShared<Part, Watch> {
 	if (state.kind === 'anchored-to-message') {
-		const { kind, turn, room, ...shared } = state;
+		const { kind, turn, room, after, ...shared } = state;
 		return shared;
 	}
 	const { kind, ...shared } = state;

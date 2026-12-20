@@ -64,7 +64,7 @@ describe('BrnMessageScroller against the shadcn message scroller', () => {
 		expect(content.getAttribute('aria-relevant')).toBe('additions text');
 	});
 
-	it('opens at the end by default [msc-20]', async () => {
+	it('opens at the end by default, without the data-pending-scroll trace msc-20 it lacks', async () => {
 		const view = await upstream({});
 		const button = view.getByTestId('scroll-end');
 

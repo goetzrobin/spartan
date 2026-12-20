@@ -120,10 +120,9 @@ export interface BrnMessageScrollerContentParts<Part> {
 
 export type BrnMessageScrollerAfter = 'follow' | 'rest';
 
-export interface BrnMessageScrollerOpening {
-	readonly kind: 'pending' | 'applied';
-	readonly then: BrnMessageScrollerAfter;
-}
+export type BrnMessageScrollerOpening =
+	| { readonly kind: 'pending'; readonly then: BrnMessageScrollerAfter }
+	| { readonly kind: 'applied'; readonly then: BrnMessageScrollerAfter };
 
 export interface BrnMessageScrollerItems<Part> {
 	readonly count: number;
@@ -218,12 +217,9 @@ export type BrnMessageScrollerEvent<Part, Watch> =
 	  }
 	| { readonly type: 'destroyed' };
 
-export type BrnMessageScrollerOutsideEvent<Part = never> = Extract<
-	BrnMessageScrollerEvent<Part, never>,
-	{
-		readonly type:
-			'scroll-to-message-requested' | 'scroll-to-edge-requested' | 'visibility-requested' | 'visibility-released';
-	}
+export type BrnMessageScrollerOutsideEvent = Extract<
+	BrnMessageScrollerEvent<never, never>,
+	{ readonly type: 'visibility-requested' | 'visibility-released' }
 >;
 
 export type BrnMessageScrollerCommand<Part, Watch> =

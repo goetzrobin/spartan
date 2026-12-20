@@ -67,7 +67,7 @@ export class BrnMessageScrollerProvider implements BrnMessageScroller, OnInit, O
 		if (later) this._settingsChanged();
 	}
 
-	public send(event: BrnMessageScrollerOutsideEvent<HTMLElement>): BrnMessageScrollerOutcome {
+	public send(event: BrnMessageScrollerOutsideEvent): BrnMessageScrollerOutcome {
 		return this._engine.send(event);
 	}
 

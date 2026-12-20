@@ -15,6 +15,7 @@ import type {
 	BrnMessageScrollerState,
 	BrnMessageScrollerVisibilityState,
 } from './model/brn-message-scroller-model';
+import { BRN_MESSAGE_SCROLLER_DEFAULT_SETTINGS } from './model/brn-message-scroller-model';
 
 export type BrnMessageScrollerMachine = BrnMessageScrollerState<HTMLElement, IntersectionObserver>;
 export type BrnMessageScrollerMessage = BrnMessageScrollerEvent<HTMLElement, IntersectionObserver>;
@@ -39,13 +40,7 @@ export interface BrnMessageScrollerConfig {
 	readonly scrollMargin: number;
 }
 
-export const BRN_MESSAGE_SCROLLER_DEFAULTS: BrnMessageScrollerConfig = {
-	autoScroll: false,
-	defaultScrollPosition: 'end',
-	scrollEdgeThreshold: 8,
-	scrollPreviousItemPeek: 64,
-	scrollMargin: 0,
-};
+export const BRN_MESSAGE_SCROLLER_DEFAULTS: BrnMessageScrollerConfig = BRN_MESSAGE_SCROLLER_DEFAULT_SETTINGS;
 
 const messageScrollerConfig = brnConfig<BrnMessageScrollerConfig>(
 	'BrnMessageScrollerConfig',
@@ -141,7 +136,7 @@ export interface BrnMessageScroller {
 	scrollToStart(options?: BrnMessageScrollerScrollOptions): boolean;
 	observeVisibility(): void;
 	unobserveVisibility(): void;
-	send(event: BrnMessageScrollerOutsideEvent<HTMLElement>): BrnMessageScrollerOutcome;
+	send(event: BrnMessageScrollerOutsideEvent): BrnMessageScrollerOutcome;
 }
 
 export const BRN_MESSAGE_SCROLLER = new InjectionToken<BrnMessageScroller>('BRN_MESSAGE_SCROLLER');

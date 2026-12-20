@@ -107,5 +107,6 @@ describe('message scroller sub-machine tables', () => {
 
 		expect(Object.keys(left.state)).not.toContain('room');
 		expect(Object.keys(left.state)).not.toContain('turn');
+		expect(Object.keys(left.state)).not.toContain('after');
 	});
 });

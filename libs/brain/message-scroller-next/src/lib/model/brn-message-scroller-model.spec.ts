@@ -1,6 +1,10 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, expectTypeOf, it } from 'vitest';
 import { brnMessageScrollerScrollable, brnMessageScrollerVisibility } from './brn-message-scroller-derived';
-import { BRN_MESSAGE_SCROLLER_DEFAULT_SETTINGS, brnInitialMessageScrollerState } from './brn-message-scroller-model';
+import {
+	BRN_MESSAGE_SCROLLER_DEFAULT_SETTINGS,
+	brnInitialMessageScrollerState,
+	type BrnMessageScrollerOutsideEvent,
+} from './brn-message-scroller-model';
 import { context, live, resting, type TestState } from './brn-message-scroller-table-fixture.test';
 import { brnMessageScrollerUpdate } from './brn-message-scroller-update';
 
@@ -57,5 +61,13 @@ describe('message scroller follow intent', () => {
 		const step = brnMessageScrollerUpdate(empty, { type: 'scroll-intent' }, context);
 
 		expect(step.state).toMatchObject({ kind: 'free-scrolling', opening: { then: 'follow' } });
+	});
+});
+
+describe('message scroller outside contract', () => {
+	it('lets code outside the library send only the visibility requests', () => {
+		expectTypeOf<BrnMessageScrollerOutsideEvent['type']>().toEqualTypeOf<
+			'visibility-requested' | 'visibility-released'
+		>();
 	});
 });

@@ -32,6 +32,9 @@ describe('BrnMessageScroller', () => {
 
 		expect(view.scroller.scrollToMessage('3', { behavior: 'auto' })).toBe(true);
 		expect(view.getByTestId('item-3')).toBeTruthy();
+		await settle(view);
+		expect(view.viewport.scrollTop).toBe(200);
+		expect(view.getByTestId('item-3').getBoundingClientRect().top).toBe(view.viewport.getBoundingClientRect().top);
 	});
 
 	it('exposes a default aria-label on jump buttons [old-msc-4]', async () => {
@@ -144,6 +147,7 @@ describe('BrnMessageScroller', () => {
 
 		view.fixture.destroy();
 		const setTimeoutSpy = vi.spyOn(globalThis, 'setTimeout');
+		const frameSpy = vi.spyOn(globalThis, 'requestAnimationFrame');
 
 		expect(scroller.scrollToEnd({ behavior: 'auto' })).toBe(false);
 		expect(scroller.scrollToStart({ behavior: 'auto' })).toBe(false);
@@ -151,7 +155,9 @@ describe('BrnMessageScroller', () => {
 		scroller.observeVisibility();
 
 		expect(setTimeoutSpy).not.toHaveBeenCalled();
+		expect(frameSpy).not.toHaveBeenCalled();
 		setTimeoutSpy.mockRestore();
+		frameSpy.mockRestore();
 	});
 
 	it('preserveScrollOnPrepend restores scroll when earlier rows are inserted [old-msc-11]', async () => {

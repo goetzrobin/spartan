@@ -155,7 +155,7 @@ describe('BrnMessageScroller jumps against the shadcn message scroller', () => {
 		expect(topInViewport(view, 'message-3')).toBe(36);
 	});
 
-	it('lets an explicit mount restore win over defaultScrollPosition [msc-60]', async () => {
+	it('lets an explicit mount restore win over defaultScrollPosition, without the data-pending-scroll trace msc-60 it lacks', async () => {
 		const view = await upstream({ defaultScrollPosition: 'end', restoreMessageId: 'message-2' });
 
 		expect(view.viewport.scrollTop).toBe(80);
@@ -163,7 +163,7 @@ describe('BrnMessageScroller jumps against the shadcn message scroller', () => {
 		expect(view.viewport.hasAttribute('data-pending-scroll')).toBe(false);
 	});
 
-	it('restores to a queued message target after async messages mount [msc-61]', async () => {
+	it('restores to a queued message target after async messages mount, without the data-pending-scroll trace msc-61 it lacks', async () => {
 		const view = await upstream({ messages: [], restoreMessageId: 'message-2' });
 		expect(view.viewport.scrollTop).toBe(0);
 
