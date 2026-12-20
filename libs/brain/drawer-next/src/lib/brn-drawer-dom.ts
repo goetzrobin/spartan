@@ -1,12 +1,13 @@
-import { type BrnOrientation, brnMs, brnPx } from '@spartan-ng/brain/core';
+import { type BrnOrientation, type BrnPointerType, brnMs, brnPx } from '@spartan-ng/brain/core';
 import type {
 	BrnDrawerLayout,
 	BrnDrawerPointerSample,
 	BrnDrawerSwipeDirection,
 	BrnDrawerSwipeSource,
 } from './model/brn-drawer-model';
+import { brnDrawerPointerInput } from './model/brn-drawer-swipe-area-derived';
 import type { BrnDrawerSwipeAreaTransformReading } from './model/brn-drawer-swipe-area-geometry';
-import type { BrnDrawerTouchScroller, BrnDrawerTouchTarget } from './model/brn-drawer-touch';
+import type { BrnDrawerTouchScroller, BrnDrawerTouchTarget } from './model/brn-drawer-touch-model';
 
 export const BRN_DRAWER_SWIPE_IGNORE_ATTRIBUTE = 'data-brn-swipe-ignore';
 export const BRN_DRAWER_CONTENT_ATTRIBUTE = 'data-drawer-content';
@@ -21,6 +22,10 @@ const INTERACTIVE = 'button,a,input,select,textarea,label,[role="button"]';
 
 export function brnDrawerPointerSource(event: PointerEvent): BrnDrawerSwipeSource {
 	return { kind: 'pointer', pointerId: event.pointerId };
+}
+
+export function brnDrawerPointerType(event: PointerEvent): BrnPointerType {
+	return event.pointerType === 'touch' ? 'touch' : brnDrawerPointerInput(event.pointerType);
 }
 
 export function brnDrawerTouchSource(touch: Touch): BrnDrawerSwipeSource {

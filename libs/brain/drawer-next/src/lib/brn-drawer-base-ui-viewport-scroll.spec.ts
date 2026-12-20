@@ -203,7 +203,7 @@ describe('BrnDrawerViewport touch axis slop, from Base UI DrawerViewport.test.ts
 		const fixture = await render();
 		const popup = need('popup');
 
-		start(popup, 0, 100);
+		fireTouch(popup, 'touchstart', [{ clientX: 0, clientY: 250 }]);
 		const dispatched = fireTouch(popup, 'touchmove', [
 			{ clientX: 0, clientY: 80 },
 			{ clientX: 20, clientY: 80 },

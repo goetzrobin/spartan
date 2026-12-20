@@ -101,9 +101,22 @@ function viewportProbe(viewport: HTMLElement): BrnScrollAreaViewportProbe {
 	};
 }
 
-export function brnMeasureScrollArea(state: BrnScrollAreaMachine, root: HTMLElement): BrnScrollAreaMeasurement {
+function rendered(viewport: HTMLElement): boolean {
+	return typeof viewport.checkVisibility !== 'function' || viewport.checkVisibility();
+}
+
+function presentViewport(state: BrnScrollAreaMachine): HTMLElement | null {
 	const viewport = state.kind === 'destroyed' ? null : state.parts.viewport;
-	const present = viewport?.isConnected === true ? viewport : null;
+	return viewport?.isConnected === true ? viewport : null;
+}
+
+export function brnScrollAreaViewportRendered(state: BrnScrollAreaMachine): boolean {
+	const present = presentViewport(state);
+	return present === null || rendered(present);
+}
+
+export function brnMeasureScrollArea(state: BrnScrollAreaMachine, root: HTMLElement): BrnScrollAreaMeasurement {
+	const present = presentViewport(state);
 	return {
 		viewport: present === null ? null : viewportProbe(present),
 		direction: brnTextDirectionOf(present ?? root),
