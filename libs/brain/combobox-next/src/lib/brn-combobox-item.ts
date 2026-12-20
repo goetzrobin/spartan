@@ -25,6 +25,11 @@ function pointerTypeOf(event: PointerEvent): BrnPointerType {
 	return event.pointerType === 'pen' ? 'pen' : 'mouse';
 }
 
+function linkOf(target: EventTarget | null): string | null {
+	const href = target instanceof Element ? (target.closest('a')?.getAttribute('href') ?? null) : null;
+	return href === '' ? null : href;
+}
+
 @Directive({
 	selector: '[brnComboboxItem]',
 	exportAs: 'brnComboboxItem',
@@ -64,6 +69,12 @@ export class BrnComboboxItem implements BrnComboboxItemRef, OnInit, OnChanges, A
 
 	constructor() {
 		const pressed = (event: MouseEvent): void => {
+			const href = linkOf(event.target);
+			if (href !== null) {
+				const link = this._store.send({ type: 'item-link-pressed', target: href.startsWith('#') ? 'hash' : 'page' });
+				if (link.request.kind === 'close') this._popover.send({ type: 'item-press' }, event);
+				return;
+			}
 			const result = this._store.send({ type: 'item-pressed', key: this, cause: event });
 			if (result.preventDefault) event.preventDefault();
 			if (result.stopPropagation) event.stopImmediatePropagation();

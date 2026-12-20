@@ -36,6 +36,7 @@ export type BrnComboboxInputMode = 'mirrors-label' | 'seeded' | 'user-query' | '
 export type BrnComboboxPickOutcome = 'close' | 'clear-query' | 'keep';
 export type BrnComboboxInputPlacement = 'in-popup' | 'beside-trigger';
 export type BrnComboboxFocusTarget = 'trigger' | 'input-or-trigger';
+export type BrnComboboxLinkTarget = 'page' | 'hash';
 export type BrnComboboxKey =
 	'arrow-down' | 'arrow-up' | 'enter' | 'space' | 'escape' | 'home' | 'end' | 'backspace' | 'other';
 
@@ -185,6 +186,7 @@ export type BrnComboboxEvent<Key, Value, Cause> =
 	  }
 	| { readonly type: 'items-left'; readonly pointerType: BrnPointerType; readonly to: BrnFilterPointerExit }
 	| { readonly type: 'item-pressed'; readonly key: Key; readonly cause: Cause }
+	| { readonly type: 'item-link-pressed'; readonly target: BrnComboboxLinkTarget }
 	| { readonly type: 'list-enter-pressed' }
 	| { readonly type: 'hidden-input-autofilled'; readonly value: string; readonly cause: Cause }
 	| { readonly type: 'hidden-input-focused' }

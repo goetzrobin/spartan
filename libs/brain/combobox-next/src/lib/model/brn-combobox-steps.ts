@@ -202,6 +202,13 @@ function live<Key, Value, Cause>(
 				return brnComboboxStepped(state, [], BRN_COMBOBOX_CONSUMED);
 			return whenOpen(state, (open) => brnComboboxItemPressed(open, event.key, event.cause, context));
 		}
+		case 'item-link-pressed': {
+			if (event.target === 'page' || state.kind !== 'open') return brnComboboxUnchanged(state);
+			return brnComboboxRequesting(brnComboboxUnchanged<Key, Value, Cause>(state), {
+				kind: 'close',
+				reason: 'item-press',
+			});
+		}
 		case 'list-enter-pressed': {
 			return brnComboboxListEnterPressed(state, context);
 		}

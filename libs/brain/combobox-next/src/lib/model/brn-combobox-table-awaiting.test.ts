@@ -66,6 +66,8 @@ export const AWAITING_ROWS: Record<'open/awaiting-items', Record<ColumnName, str
 		'item-pressed': 'same | - | -',
 		'item-pressed/disabled-item': 'same | - | -',
 		'item-pressed/read-only': 'same | - | -',
+		'item-link-pressed': 'same | - | close item-press',
+		'item-link-pressed/page': 'same | - | -',
 		'list-enter-pressed': 'same | - | -',
 		'hidden-input-autofilled': 'same | - | -',
 		'hidden-input-focused': 'same | - | forward focus input-or-trigger',
