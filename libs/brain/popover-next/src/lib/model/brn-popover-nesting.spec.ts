@@ -39,13 +39,24 @@ function of<Type extends BrnPopoverCommand['type']>(
 describe('a popover with children', () => {
 	it('releases its children as closed when it closes for any reason but an item press', () => {
 		const closed = step(parent, after(parent, press), { type: 'escape-key' });
-		expect(of(closed.commands, 'release-children')).toEqual([{ type: 'release-children', as: 'parent-closed' }]);
+		expect(of(closed.commands, 'release-children')).toEqual([
+			{ type: 'release-children', as: 'parent-closed', release: 'asked' },
+		]);
 		expect(closed.commands.map((command) => command.type).slice(0, 2)).toEqual(['leave-tree', 'release-children']);
 	});
 
 	it('releases its children as an item press when an item press closes it', () => {
 		const closed = step(parent, after(parent, press), { type: 'item-press' });
-		expect(of(closed.commands, 'release-children')).toEqual([{ type: 'release-children', as: 'parent-item-press' }]);
+		expect(of(closed.commands, 'release-children')).toEqual([
+			{ type: 'release-children', as: 'parent-item-press', release: 'asked' },
+		]);
+	});
+
+	it('releases its children without a reason when its open input closes it unasked', () => {
+		const closed = step(parent, after(parent, press), { type: 'open-input', open: false });
+		expect(of(closed.commands, 'release-children')).toEqual([
+			{ type: 'release-children', as: 'parent-closed', release: 'unasked' },
+		]);
 	});
 
 	it('releases nothing when it has no children', () => {
@@ -165,7 +176,8 @@ describe('a trigger that loses its highlight', () => {
 	const unhighlighted = (trigger = T1): BrnPopoverEvent => ({
 		type: 'trigger-unhighlighted',
 		trigger,
-		closeDelay: brnMs(200),
+		timing: { kind: 'after-delay', closeDelay: brnMs(200) },
+		cause: 'moved-away',
 	});
 
 	it('closes a hover-opened popup after its close delay', () => {

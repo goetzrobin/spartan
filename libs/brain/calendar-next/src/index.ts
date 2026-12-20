@@ -1,5 +1,6 @@
 export * from './lib/brn-calendar-cell';
 export * from './lib/brn-calendar-config';
+export * from './lib/brn-calendar-control';
 export * from './lib/brn-calendar-day';
 export * from './lib/brn-calendar-grid';
 export * from './lib/brn-calendar-inputs';
@@ -9,17 +10,23 @@ export * from './lib/brn-calendar-root';
 export * from './lib/brn-calendar-selects';
 export * from './lib/brn-calendar-token';
 export * from './lib/brn-calendar-view';
+export * from './lib/brn-calendar-week-number';
 export * from './lib/brn-calendar-weekday';
 export * from './lib/model/brn-calendar-availability';
 export * from './lib/model/brn-calendar-dates';
+export * from './lib/model/brn-calendar-day-steps';
 export * from './lib/model/brn-calendar-keys';
+export * from './lib/model/brn-calendar-matchers';
 export * from './lib/model/brn-calendar-model';
+export * from './lib/model/brn-calendar-place';
+export * from './lib/model/brn-calendar-range';
 export * from './lib/model/brn-calendar-selection';
 export * from './lib/model/brn-calendar-steps';
 export * from './lib/model/brn-calendar-view-cells';
 export * from './lib/model/brn-calendar-view-keys';
 export * from './lib/model/brn-calendar-view-steps';
 export * from './lib/model/brn-calendar-views';
+export * from './lib/model/brn-calendar-week-number';
 
 import { BrnCalendarCell } from './lib/brn-calendar-cell';
 import { BrnCalendarDay } from './lib/brn-calendar-day';
@@ -30,6 +37,7 @@ import { BrnCalendarNextMonth, BrnCalendarPreviousMonth } from './lib/brn-calend
 import { BrnCalendarRoot } from './lib/brn-calendar-root';
 import { BrnCalendarMonthSelect, BrnCalendarYearSelect } from './lib/brn-calendar-selects';
 import { BrnCalendarMonthCell, BrnCalendarViewTrigger, BrnCalendarYearCell } from './lib/brn-calendar-view';
+import { BrnCalendarWeekNumber, BrnCalendarWeekNumberHeader } from './lib/brn-calendar-week-number';
 import { BrnCalendarWeekday } from './lib/brn-calendar-weekday';
 
 export const BrnCalendarImports = [
@@ -44,6 +52,8 @@ export const BrnCalendarImports = [
 	BrnCalendarYearCell,
 	BrnCalendarGrid,
 	BrnCalendarWeekday,
+	BrnCalendarWeekNumberHeader,
+	BrnCalendarWeekNumber,
 	BrnCalendarCell,
 	BrnCalendarDay,
 	BrnCalendarInputs,

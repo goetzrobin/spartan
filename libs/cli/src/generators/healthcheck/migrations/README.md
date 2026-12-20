@@ -114,6 +114,11 @@ reads it yet.
 to carousel-next (helm only, on embla-carousel). No 1.x test is closed by a row alone: each 1.x test has a
 port in the rewrite (`libs/brain/carousel/parity/carousel-traces.md`). No health check reads it yet.
 
+`calendar-1x.json` holds the behaviour changes from the 1.x calendar to calendar-next that the owner
+accepted. It is not a full map of the 1.x API yet. No 1.x test is closed by a row alone: where a port
+asserts a changed behaviour the trace names the row (`calendar-nav-aria-disabled`, in
+`libs/brain/date-picker/parity/date-picker-traces.md`). No health check reads it yet.
+
 ## The brain content parts are Popup and Panel
 
 Brain names its parts as Base UI does; helm keeps the Content names of shadcn. The health check in

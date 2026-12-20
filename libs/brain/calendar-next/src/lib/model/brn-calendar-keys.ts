@@ -7,6 +7,8 @@ import {
 	brnCalendarMonthStart,
 	brnCalendarShiftDays,
 	brnCalendarShiftMonths,
+	brnCalendarWeekEnd,
+	brnCalendarWeekStart,
 } from './brn-calendar-dates';
 import type { BrnCalendarContext } from './brn-calendar-model';
 
@@ -14,6 +16,28 @@ export interface BrnCalendarKeyMove<D> {
 	readonly target: D;
 	readonly step: BrnCalendarSearchStep;
 	readonly limits: BrnCalendarLimits<D>;
+}
+
+function homeEndStart<D>(context: BrnCalendarContext<D>, date: D): D {
+	switch (context.homeEndScope) {
+		case 'week': {
+			return brnCalendarWeekStart(context.dates, date, context.weekStartsOn);
+		}
+		case 'month': {
+			return brnCalendarMonthStart(context.dates, date);
+		}
+	}
+}
+
+function homeEndEnd<D>(context: BrnCalendarContext<D>, date: D): D {
+	switch (context.homeEndScope) {
+		case 'week': {
+			return brnCalendarWeekEnd(context.dates, date, context.weekStartsOn);
+		}
+		case 'month': {
+			return brnCalendarMonthEnd(context.dates, date);
+		}
+	}
 }
 
 export function brnCalendarKeyMove<D>(
@@ -27,7 +51,9 @@ export function brnCalendarKeyMove<D>(
 	const forward: BrnCalendarSearchStep = direction === 'rtl' ? -1 : 1;
 	const shifted = modifiers.length === 1 && modifiers[0] === 'Shift';
 	if (modifiers.length > 0 && !(shifted && (key === 'PageUp' || key === 'PageDown'))) return null;
-	const month = brnCalendarWithin(context, brnCalendarMonthStart(dates, date), brnCalendarMonthEnd(dates, date));
+	const start = homeEndStart(context, date);
+	const end = homeEndEnd(context, date);
+	const span = brnCalendarWithin(context, start, end);
 	switch (key) {
 		case 'ArrowRight': {
 			return { target: brnCalendarShiftDays(dates, date, forward), step: forward, limits: context };
@@ -42,10 +68,10 @@ export function brnCalendarKeyMove<D>(
 			return { target: brnCalendarShiftDays(dates, date, -BRN_CALENDAR_DAYS_PER_WEEK), step: -1, limits: context };
 		}
 		case 'Home': {
-			return { target: brnCalendarMonthStart(dates, date), step: 1, limits: month };
+			return { target: start, step: 1, limits: span };
 		}
 		case 'End': {
-			return { target: brnCalendarMonthEnd(dates, date), step: -1, limits: month };
+			return { target: end, step: -1, limits: span };
 		}
 		case 'PageUp': {
 			const target = brnCalendarShiftMonths(dates, date, shifted ? -BRN_CALENDAR_MONTHS_PER_YEAR : -1);

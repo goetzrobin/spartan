@@ -50,6 +50,40 @@ describe('HlmCalendar (react-day-picker navigation cases)', () => {
 			expect(document.activeElement).toBe(dateButton(today));
 		});
 
+		describe('when pressing the disabled navigation button', () => {
+			const pressed = async (): Promise<void> => {
+				await bounded();
+				await userEvent.tab();
+				await userEvent.keyboard('{Enter}');
+				await screen.findByRole('grid', { name: 'February 2025' });
+				await userEvent.tab();
+				expect(document.activeElement).toBe(nextButton());
+				await userEvent.keyboard('{Enter}');
+				await screen.findByRole('grid', { name: 'March 2025' });
+				await userEvent.keyboard('{Enter}');
+			};
+
+			it('keeps focus on the disabled navigation button [rdp-483]', async () => {
+				await pressed();
+				expect(nextButton()).toHaveFocus();
+				expect(screen.getByRole('grid')).toHaveAccessibleName('March 2025');
+			});
+
+			it('does not disable the navigation button element [rdp-485]', async () => {
+				await pressed();
+				expect(nextButton()).toHaveAttribute('aria-disabled', 'true');
+				expect(nextButton()).toHaveProperty('disabled', false);
+				expect(nextButton()).not.toHaveAttribute('disabled');
+				expect(nextButton()).toHaveAttribute('tabindex', '-1');
+				expect(previousButton()).not.toHaveAttribute('tabindex');
+			});
+
+			it("does not focus today's date [rdp-486]", async () => {
+				await pressed();
+				expect(dateButton(today)).not.toHaveFocus();
+			});
+		});
+
 		it('marks the disabled navigation button as aria-disabled [rdp-484]', async () => {
 			await bounded();
 			expect(nextButton()).toHaveAttribute('aria-disabled', 'true');

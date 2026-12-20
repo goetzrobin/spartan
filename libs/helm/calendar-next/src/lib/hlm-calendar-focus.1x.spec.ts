@@ -26,7 +26,7 @@ describe.each<Mode>(['single', 'range', 'multiple'])(
 	(mode) => {
 		it('keeps focus on the input that opened the popover [old-cal-48]', async () => {
 			const input = await openFromFocusedInput(mode);
-			expect(screen.getByRole('combobox', { name: 'Choose the month' })).toBeInTheDocument();
+			expect(screen.getByRole('combobox', { name: 'Choose the Month' })).toBeInTheDocument();
 			await new Promise((resolve) => setTimeout(resolve));
 			expect(document.activeElement).toBe(input);
 		});

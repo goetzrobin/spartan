@@ -114,6 +114,7 @@ function hoverPopupCloseInstant(reason: BrnPopoverChangeReason | null): BrnPopov
 		case 'close-press':
 		case 'swipe':
 		case 'scroll':
+		case 'window-resize':
 		case 'cancel-open':
 		case 'item-press':
 		case 'list-navigation':
@@ -284,10 +285,4 @@ export function brnPopoverPositionerInstant(choice: BrnPopoverPositionerInstant,
 			return choice.instant;
 		}
 	}
-}
-
-export function brnPopoverHoverOpenedBy(state: BrnPopoverState, trigger: BrnTriggerId | null): boolean {
-	if (state.kind !== 'open' || trigger === null || state.owner.kind !== 'trigger') return false;
-	const gesture = state.owner.gesture;
-	return state.owner.trigger === trigger && gesture.kind === 'hover' && gesture.via === 'hover';
 }

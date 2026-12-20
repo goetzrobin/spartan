@@ -471,6 +471,13 @@
 			"args": []
 		},
 		{
+			"id": "calendar-next--modifiers",
+			"route": "/test/calendar-next/modifiers",
+			"source": "apps/ui-stories/stories/calendar-next.stories.ts",
+			"story": "Modifiers",
+			"args": []
+		},
+		{
 			"id": "calendar-next--month-and-year-selection",
 			"route": "/test/calendar-next/month-and-year-selection",
 			"source": "apps/ui-stories/stories/calendar-next.stories.ts",
@@ -485,6 +492,13 @@
 			"args": []
 		},
 		{
+			"id": "calendar-next--nav-layout",
+			"route": "/test/calendar-next/nav-layout",
+			"source": "apps/ui-stories/stories/calendar-next.stories.ts",
+			"story": "NavLayout",
+			"args": []
+		},
+		{
 			"id": "calendar-next--range",
 			"route": "/test/calendar-next/range",
 			"source": "apps/ui-stories/stories/calendar-next.stories.ts",
@@ -496,6 +510,13 @@
 			"route": "/test/calendar-next/right-to-left",
 			"source": "apps/ui-stories/stories/calendar-next.stories.ts",
 			"story": "RightToLeft",
+			"args": []
+		},
+		{
+			"id": "calendar-next--week-numbers",
+			"route": "/test/calendar-next/week-numbers",
+			"source": "apps/ui-stories/stories/calendar-next.stories.ts",
+			"story": "WeekNumbers",
 			"args": []
 		},
 		{
@@ -2667,6 +2688,55 @@
 			"source": "apps/ui-stories/stories/select.stories.ts",
 			"story": "WithLabelAndForm",
 			"args": ["disabled", "value", "placeholder"]
+		},
+		{
+			"id": "select-next--anchored",
+			"route": "/test/select-next/anchored",
+			"source": "apps/ui-stories/stories/select-next.stories.ts",
+			"story": "Anchored",
+			"args": []
+		},
+		{
+			"id": "select-next--default",
+			"route": "/test/select-next/default",
+			"source": "apps/ui-stories/stories/select-next.stories.ts",
+			"story": "Default",
+			"args": []
+		},
+		{
+			"id": "select-next--disabled-item",
+			"route": "/test/select-next/disabled-item",
+			"source": "apps/ui-stories/stories/select-next.stories.ts",
+			"story": "DisabledItem",
+			"args": []
+		},
+		{
+			"id": "select-next--groups",
+			"route": "/test/select-next/groups",
+			"source": "apps/ui-stories/stories/select-next.stories.ts",
+			"story": "Groups",
+			"args": []
+		},
+		{
+			"id": "select-next--in-form",
+			"route": "/test/select-next/in-form",
+			"source": "apps/ui-stories/stories/select-next.stories.ts",
+			"story": "InForm",
+			"args": []
+		},
+		{
+			"id": "select-next--multiple",
+			"route": "/test/select-next/multiple",
+			"source": "apps/ui-stories/stories/select-next.stories.ts",
+			"story": "Multiple",
+			"args": []
+		},
+		{
+			"id": "select-next--scrollable",
+			"route": "/test/select-next/scrollable",
+			"source": "apps/ui-stories/stories/select-next.stories.ts",
+			"story": "Scrollable",
+			"args": []
 		},
 		{
 			"id": "separator--default",

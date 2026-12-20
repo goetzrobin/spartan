@@ -216,3 +216,16 @@ describe('highlight set and clear', () => {
 		expect(send(state, leave(false, true)).commands).toEqual([]);
 	});
 });
+
+describe('pointer entry rest', () => {
+	const point = { x: 1, y: 1 };
+
+	it('rests an item once when an immediate entry follows a deferred one and the pointer then moves', () => {
+		const browsing = opened('none', rendered());
+		const deferred = send(browsing, { type: 'pointer-entered', point, item: 'b', hover: 'delayed' }).state;
+		const entered = send(deferred, { type: 'pointer-entered', point, item: 'b', hover: 'immediate' });
+		expect(entered.commands).toEqual([{ type: 'item-rested', item: 'b' }]);
+		const moved = send(entered.state, { type: 'pointer-moved', point, item: 'b' });
+		expect(moved.commands.filter((command) => command.type === 'item-rested')).toEqual([]);
+	});
+});

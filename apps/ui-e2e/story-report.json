@@ -156,7 +156,10 @@
 				"calendar-next--range",
 				"calendar-next--month-and-year-selection",
 				"calendar-next--disabled-dates",
-				"calendar-next--right-to-left"
+				"calendar-next--modifiers",
+				"calendar-next--right-to-left",
+				"calendar-next--nav-layout",
+				"calendar-next--week-numbers"
 			],
 			"skipped": []
 		},
@@ -828,6 +831,20 @@
 			],
 			"skipped": []
 		},
+		"select-next": {
+			"source": "apps/ui-stories/stories/select-next.stories.ts",
+			"title": "select-next",
+			"pages": [
+				"select-next--default",
+				"select-next--anchored",
+				"select-next--groups",
+				"select-next--disabled-item",
+				"select-next--multiple",
+				"select-next--scrollable",
+				"select-next--in-form"
+			],
+			"skipped": []
+		},
 		"separator": {
 			"source": "apps/ui-stories/stories/separator.stories.ts",
 			"title": "separator",
@@ -1087,5 +1104,5 @@
 			"skipped": []
 		}
 	},
-	"totals": { "files": 106, "pages": 502, "skippedStories": 0, "skippedFiles": 0 }
+	"totals": { "files": 107, "pages": 512, "skippedStories": 0, "skippedFiles": 0 }
 }

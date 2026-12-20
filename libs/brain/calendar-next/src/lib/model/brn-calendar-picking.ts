@@ -6,8 +6,7 @@ import type {
 	BrnCalendarPickingView,
 	BrnCalendarSettledPickingState,
 } from './brn-calendar-model';
-import { brnCalendarYearOutOfRange } from './brn-calendar-view-cells';
-import { brnCalendarMonthOutOfRange } from './brn-calendar-views';
+import { brnCalendarMonthOutOfRange, brnCalendarYearOutOfRange } from './brn-calendar-views';
 
 export function brnCalendarPickingView<D>(state: BrnCalendarPickingState<D>): BrnCalendarPickingView {
 	switch (state.kind) {

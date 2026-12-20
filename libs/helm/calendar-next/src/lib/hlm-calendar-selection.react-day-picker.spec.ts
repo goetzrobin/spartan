@@ -143,6 +143,26 @@ describe('HlmCalendar (react-day-picker selection examples)', () => {
 			await shownSelected(days[0]);
 		});
 
+		it('the second day should still appear as selected [rdp-575]', async () => {
+			await bounded();
+			await click(today, days[0]);
+			await shownSelected(days[0]);
+			await click(days[0]);
+			await shownSelected(days[0]);
+			await shownSelected(today);
+			expect(screen.getAllByRole('gridcell', { selected: true })).toHaveLength(2);
+		});
+
+		it('at the maximum a press on another day leaves only that day selected', async () => {
+			const day6 = addDays(today, 5);
+			await bounded();
+			await click(...days);
+			await shownSelected(days[3]);
+			await click(day6);
+			await shownSelected(day6);
+			expect(screen.getAllByRole('gridcell', { selected: true })).toHaveLength(1);
+		});
+
 		it.each(days)('the %s day should appear as selected [rdp-576]', async (day) => {
 			await bounded();
 			await click(...days);

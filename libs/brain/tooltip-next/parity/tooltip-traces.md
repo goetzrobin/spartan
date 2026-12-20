@@ -12,6 +12,7 @@ The tooltip is a thin layer over the popover engine (`libs/brain/popover-next`),
 - **shared**: the tooltip runs the same engine code, and the popover trace named after the word already has a test (`libs/brain/popover-next/parity/popover-traces.md`).
 - **gap**: we have the behaviour, or should, and no test proves it. The missing test follows.
 - **missing feature**: upstream has an API or behaviour we do not have.
+- **skipped upstream**: Base UI itself never runs the test for this component: a skip that is always true in its own CI, or a shared-suite test it does not register for the component. The note names the file and line of that skip at the pinned commit. Out of the total, and counted in its own column of `PARITY.md` (`tools/parity/README.md`).
 
 Layers: **model** (events into `next()`), **tree** (the overlay tree), **browser** (real DOM). A tooltip test file is always a browser test.
 
@@ -303,8 +304,8 @@ Base UI counts React renders of a third trigger. The Angular counterpart is that
 
 Base UI's Provider is a component around a group of tooltips. Ours is `provideBrnTooltipConfig({ delay, closeDelay, timeout })`, read once through injection. Each `provideBrnTooltipConfig` makes its own `BrnTooltipGroup`; tooltips with no such provider above them are in no group.
 
-1. `tt-200` **does not re-render an unrelated trigger when another tooltip takes over the group** (browser; gap)
-   New upstream in v1.10.0 (#6488, from FloatingDelayGroup). React re-render counting: a react-only candidate for the owner, in the total until then.
+1. `tt-200` **does not re-render an unrelated trigger when another tooltip takes over the group** (browser; react-only: packages/react/src/tooltip/provider/TooltipProvider.test.tsx:61, counts calls of a render prop. Angular has no render prop and re-renders no component when a provider changes)
+   New upstream in v1.10.0 (#6488, from FloatingDelayGroup). React re-render counting. Closed as react-only, by the owner's decision.
 1. `tt-201` **keeps the new group independent when a shared tooltip $name** (browser; covered)
    brain (`brn-tooltip-group-handle.spec.ts`): "keeps the new group independent when a shared tooltip $name". Ours puts the group on the tooltip, not on the trigger, so the shared tooltip outside both groups is in neither.
    New upstream in v1.10.0.
@@ -346,8 +347,8 @@ Base UI's Provider is a component around a group of tooltips. Ours is `provideBr
 13. `tt-206` **marks a tooltip opened from an adjacent one as instant until the group resets in Strict Mode** (browser; covered)
     brain (`brn-tooltip-group-timeout.spec.ts`): "marks a tooltip opened from an adjacent one as instant until the group resets". Strict Mode has no counterpart; the instant mark is the same.
     New upstream in v1.10.0 (#6488, from FloatingDelayGroup). The instant mark is ours to test; the Strict Mode replay is React's.
-14. `tt-207` **waits for the opening delay after an Activity hides the provider during its timeout** (browser; gap)
-    New upstream in v1.10.0. React `<Activity>`: a react-only candidate for the owner, in the total until then.
+14. `tt-207` **waits for the opening delay after an Activity hides the provider during its timeout** (browser; react-only: packages/react/src/tooltip/provider/TooltipProvider.test.tsx:509, React Activity mode hidden keeps state and tears down effects. Angular has no Activity, and destroying a view drops its state)
+    New upstream in v1.10.0. React `<Activity>`. Closed as react-only, by the owner's decision.
 15. `tt-208` **waits for the opening delay when the active trigger unmounts** (browser; gap)
     New upstream in v1.10.0 (#6488, from FloatingDelayGroup).
 
@@ -491,8 +492,8 @@ Called from TooltipRoot.detached-triggers.test.tsx with hover and focus as the w
 16. `tt-158` **keeps a detached trigger working $name** (browser; covered)
     brain (`brn-tooltip-triggers.spec.ts`): "keeps a trigger working after it moves into a wrapper and out again".
 
-17. `tt-209` **keeps focus in the popup when a controlled `triggerId` moves it to another trigger** (browser; gap)
-    New upstream in v1.10.0 in detachedTriggersConformanceTests › $mode triggers › multiple triggers. Upstream skips it for the tooltip (`skipIf(!Close)`: no Close part): a not-applicable candidate for the owner, in the total until then.
+17. `tt-209` **keeps focus in the popup when a controlled `triggerId` moves it to another trigger** (browser; skipped upstream: packages/react/test/detachedTriggersConformanceTests.tsx:354, skipIf !Close, and the tooltip passes no Close at packages/react/src/tooltip/root/TooltipRoot.detached-triggers.test.tsx:175)
+    New upstream in v1.10.0 in detachedTriggersConformanceTests › $mode triggers › multiple triggers. Upstream skips it for the tooltip (`skipIf(!Close)`: no Close part). Out of the total as skipped upstream, by the owner's decision.
 
 ## Shared suite: viewportConformanceTests
 
@@ -564,8 +565,8 @@ Called from TooltipRoot.test.tsx since v1.10.0 (#6488 moved these tests out of `
 3. `tt-214` **keeps the default action of an Escape key whose close is canceled** (browser; covered)
    New for the tooltip in v1.10.0.
 
-4. `tt-215` **closes only the later of two instances opened in $order on Escape, and the earlier on the next** (browser; gap)
-   New for the tooltip in v1.10.0. Upstream skips it for the tooltip (`skipIf(!opensAlongsideOtherInstances)`): a not-applicable candidate for the owner, in the total until then.
+4. `tt-215` **closes only the later of two instances opened in $order on Escape, and the earlier on the next** (browser; skipped upstream: packages/react/test/popupDismissConformanceTests.tsx:175, skipIf !opensAlongsideOtherInstances, which the tooltip sets to false at packages/react/src/tooltip/root/TooltipRoot.test.tsx:106)
+   New for the tooltip in v1.10.0. Upstream skips it for the tooltip (`skipIf(!opensAlongsideOtherInstances)`). Out of the total as skipped upstream, by the owner's decision.
 
 ### IME composition
 
@@ -586,8 +587,8 @@ Called from TooltipRoot.test.tsx since v1.10.0 (#6488 moved these tests out of `
    New for the tooltip in v1.10.0.
 3. `tt-220` **closes on an outside press that a listener on its target stops** (browser; covered)
    New for the tooltip in v1.10.0.
-4. `tt-221` **stays open on a click inside after an outside click is stopped before its target** (browser; gap)
-   New for the tooltip in v1.10.0. Upstream skips it for the tooltip (`skipIf(mouse !== 'intentional')`): a not-applicable candidate for the owner, in the total until then.
+4. `tt-221` **stays open on a click inside after an outside click is stopped before its target** (browser; skipped upstream: packages/react/test/popupDismissConformanceTests.tsx:335, skipIf mouse is not intentional, and the tooltip passes sloppy at packages/react/src/tooltip/root/TooltipRoot.test.tsx:104)
+   New for the tooltip in v1.10.0. Upstream skips it for the tooltip (`skipIf(mouse !== 'intentional')`). Out of the total as skipped upstream, by the owner's decision.
 5. `tt-222` **$name on a press on $on of a scrolling outside element** (browser; gap)
    New for the tooltip in v1.10.0.
 6. `tt-223` **closes on a press on $name when rendered in a shadow root** (browser; covered)
@@ -597,15 +598,15 @@ Called from TooltipRoot.test.tsx since v1.10.0 (#6488 moved these tests out of `
    New for the tooltip in v1.10.0.
 8. `tt-225` **does not cancel the default action of an outside touchmove** (browser; covered)
    New for the tooltip in v1.10.0.
-9. `tt-226` **stays open on a click on an element added to the page while open** (browser; gap)
-   New for the tooltip in v1.10.0. Upstream skips it for the tooltip (`skipIf(!ignoresElementsAddedWhileOpen)`): a not-applicable candidate for the owner, in the total until then.
-10. `tt-227` **$name on a press inside the $pressed of two instances opened in $order** (browser; gap)
-    New for the tooltip in v1.10.0. Upstream skips it for the tooltip (`skipIf(!opensAlongsideOtherInstances || !stacksWithOtherInstances)`): a not-applicable candidate for the owner, in the total until then.
+9. `tt-226` **stays open on a click on an element added to the page while open** (browser; skipped upstream: packages/react/test/popupDismissConformanceTests.tsx:507, skipIf !ignoresElementsAddedWhileOpen, false by default at :29 and not set by the tooltip at packages/react/src/tooltip/root/TooltipRoot.test.tsx:102)
+   New for the tooltip in v1.10.0. Upstream skips it for the tooltip (`skipIf(!ignoresElementsAddedWhileOpen)`). Out of the total as skipped upstream, by the owner's decision.
+10. `tt-227` **$name on a press inside the $pressed of two instances opened in $order** (browser; skipped upstream: packages/react/test/popupDismissConformanceTests.tsx:523, skipIf !opensAlongsideOtherInstances, which the tooltip sets to false at packages/react/src/tooltip/root/TooltipRoot.test.tsx:106)
+    New for the tooltip in v1.10.0. Upstream skips it for the tooltip (`skipIf(!opensAlongsideOtherInstances || !stacksWithOtherInstances)`). Out of the total as skipped upstream, by the owner's decision.
 
 ### outside press › touch ownership in a shared portal container
 
-1. `tt-228` **$name on a $phase inside the $pressed of two instances opened in $order** (browser; gap)
-   New for the tooltip in v1.10.0. Upstream skips it for the tooltip (`skipIf(!opensAlongsideOtherInstances || !stacksWithOtherInstances || touch !== 'sloppy')`): a not-applicable candidate for the owner, in the total until then.
+1. `tt-228` **$name on a $phase inside the $pressed of two instances opened in $order** (browser; skipped upstream: packages/react/test/popupDismissConformanceTests.tsx:553, describe.skipIf !opensAlongsideOtherInstances, which the tooltip sets to false at packages/react/src/tooltip/root/TooltipRoot.test.tsx:106)
+   New for the tooltip in v1.10.0. Upstream skips it for the tooltip (`skipIf(!opensAlongsideOtherInstances || !stacksWithOtherInstances || touch !== 'sloppy')`). Out of the total as skipped upstream, by the owner's decision.
 
 ### outside press
 
@@ -643,9 +644,9 @@ Called from TooltipPortal.test.tsx since v1.10.0 (#6488), with `exhaustive: true
 
 ### event propagation
 
-1. `tt-241` **dispatches a nested popup click once per ancestor (stopPropagation: $stopPropagation)** (browser; gap)
+1. `tt-241` **dispatches a nested popup click once per ancestor (stopPropagation: $stopPropagation)** (browser; react-only: packages/react/test/portalConformanceTests.tsx:248, counts onClick calls on JSX ancestors and on portal props across nested portals. React synthetic events bubble along the React tree, through portals, to JSX ancestors. Angular listeners follow the DOM only, so no listener sits on a component ancestor of a portaled popup)
    New for the tooltip in v1.10.0.
-2. `tt-242` **dispatches a bubbling event from the popup to React ancestors once** (browser; gap)
+2. `tt-242` **dispatches a bubbling event from the popup to React ancestors once** (browser; react-only: packages/react/test/portalConformanceTests.tsx:278, counts onClick calls on a JSX ancestor of the portal. React synthetic events bubble along the React tree, through portals, to JSX ancestors. Angular listeners follow the DOM only, so no listener sits on a component ancestor of a portaled popup)
    New for the tooltip in v1.10.0.
 3. `tt-243` **dispatches a bubbling event from the popup to the portal element once** (browser; covered)
    New for the tooltip in v1.10.0.
@@ -666,7 +667,7 @@ Called from TooltipPortal.test.tsx since v1.10.0 (#6488), with `exhaustive: true
 6. `tt-249` **mounts deeply nested popups inside the refs of their ancestors** (browser; covered)
    brain (`brn-tooltip-portal-resolution.spec.ts`): "mounts deeply nested popups inside the template references of their ancestors".
    New for the tooltip in v1.10.0.
-7. `tt-250` **mounts sibling popups in their ancestor refs without a commit for each** (browser; gap)
+7. `tt-250` **mounts sibling popups in their ancestor refs without a commit for each** (browser; react-only: packages/react/test/portalConformanceTests.tsx:463, counts React commits with React.Profiler. Angular has no commit to count)
    New for the tooltip in v1.10.0.
 8. `tt-251` **keeps the popup connected when an exit animation removes its container in the same checkpoint** (browser; gap)
    New for the tooltip in v1.10.0.
@@ -674,9 +675,9 @@ Called from TooltipPortal.test.tsx since v1.10.0 (#6488), with `exhaustive: true
 ### container resolution › during a view transition
 
 1. `tt-252` **$name without canceling the transition** (browser; gap)
-   New for the tooltip in v1.10.0. Upstream skips it for the tooltip (`exhaustive && skipIf(isJSDOM || !React.ViewTransition || typeof document.startViewTransition !== 'function')`): a not-applicable candidate for the owner, in the total until then.
+   New for the tooltip in v1.10.0. Upstream guards it with `exhaustive && skipIf(isJSDOM || !React.ViewTransition || typeof document.startViewTransition !== 'function')`, but that skip is false in its own CI at 37df60d: the tooltip passes `exhaustive: true`, React 19.3.1 exports `ViewTransition` and `Activity`, and the browser tests run in Chromium, which has `document.startViewTransition`. So it runs upstream and stays in the total.
 2. `tt-253` **does not cancel a transition that reveals a hidden pending popup** (browser; gap)
-   New for the tooltip in v1.10.0. Upstream skips it for the tooltip (`exhaustive && skipIf(isJSDOM || !React.ViewTransition || typeof document.startViewTransition !== 'function') && skipIf(!React.Activity)`): a not-applicable candidate for the owner, in the total until then.
+   New for the tooltip in v1.10.0. Upstream guards it with `exhaustive && skipIf(isJSDOM || !React.ViewTransition || typeof document.startViewTransition !== 'function') && skipIf(!React.Activity)`, but that skip is false in its own CI at 37df60d: the tooltip passes `exhaustive: true`, React 19.3.1 exports `ViewTransition` and `Activity`, and the browser tests run in Chromium, which has `document.startViewTransition`. So it runs upstream and stays in the total.
 
 ### prop: render › $name
 
