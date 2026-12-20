@@ -278,7 +278,7 @@ describe.each(brnChangeDetectionModes)('nested BrnPopovers (%s)', (_mode, provid
 		child.send({
 			type: 'trigger-unhighlighted',
 			trigger: toBrnTriggerId('other'),
-			timing: { kind: 'after-delay', closeDelay: brnMs(0) },
+			timing: { kind: 'now' },
 			cause: 'moved-away',
 		});
 		await settle(fixture);

@@ -16,11 +16,11 @@ import {
 	BrnPopoverIds,
 	BrnPopoverTriggerCell,
 	type BrnPressAction,
-	type BrnReleaseTiming,
 	type BrnTriggerPress,
 	brnDecisionOpens,
 	brnMsInput,
 	brnPressInput,
+	brnReleaseTimingOf,
 	toBrnTriggerId,
 } from '@spartan-ng/brain/popover-next';
 import {
@@ -124,8 +124,7 @@ export class BrnSubmenuTrigger implements OnChanges, OnInit, OnDestroy {
 	public highlightLost(cause: BrnUnhighlightCause): void {
 		const trigger = this._cell.id();
 		if (trigger === null) return;
-		const closeDelay = this.closeDelay();
-		const timing: BrnReleaseTiming = closeDelay === 0 ? { kind: 'now' } : { kind: 'after-delay', closeDelay };
+		const timing = brnReleaseTimingOf(this.closeDelay());
 		this._popover.send({ type: 'trigger-unhighlighted', trigger, timing, cause });
 	}
 

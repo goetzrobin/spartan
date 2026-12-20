@@ -141,6 +141,7 @@ export {
 	type BrnPressAction,
 	type BrnTriggerId,
 } from './lib/model/brn-popover-model';
+export { brnReleaseTimingOf } from './lib/model/brn-popover-release';
 export { BRN_POPOVER_AUTO_RESIZE, BRN_POPOVER_FIXED_SIZE } from './lib/model/brn-popover-size';
 export type {
 	BrnPopoverSizeBox,

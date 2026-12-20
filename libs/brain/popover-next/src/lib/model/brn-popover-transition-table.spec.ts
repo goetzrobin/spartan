@@ -410,7 +410,7 @@ const columns: { readonly [Key in Column]: Sent } = {
 		event: {
 			type: 'trigger-unhighlighted',
 			trigger: T1,
-			timing: { kind: 'after-delay', closeDelay: brnMs(0) },
+			timing: { kind: 'after-delay', closeDelay: brnMs(200) },
 			cause: 'moved-away',
 		},
 		context: {},
@@ -419,7 +419,7 @@ const columns: { readonly [Key in Column]: Sent } = {
 		event: {
 			type: 'trigger-unhighlighted',
 			trigger: T2,
-			timing: { kind: 'after-delay', closeDelay: brnMs(0) },
+			timing: { kind: 'after-delay', closeDelay: brnMs(200) },
 			cause: 'moved-away',
 		},
 		context: {},

@@ -2,6 +2,7 @@ import { brnMs } from '@spartan-ng/brain/core';
 import { brnDefaultContext } from './brn-popover-context';
 import type { BrnPopoverContext, BrnPopoverEvent, BrnPopoverState, BrnPopoverStep } from './brn-popover-model';
 import { toBrnTriggerId } from './brn-popover-model';
+import { brnReleaseTimingOf } from './brn-popover-release';
 import { initialBrnPopoverState, nextBrnPopoverState } from './brn-popover-transition';
 
 const T1 = toBrnTriggerId('t1');
@@ -148,5 +149,10 @@ describe('a popover that hover releases from a program pin', () => {
 		const { state, steps } = run(plain, [press, { type: 'parent-released', timing: { kind: 'now' }, release }]);
 		expect(state).toMatchObject({ kind: 'closing', reason: expected, cause: 'dismissed' });
 		expect(steps[1]?.request).toEqual({ open: false, reason: expected, trigger: T1 });
+	});
+
+	it('gives a close delay of 0 as a release now, and any other as a release after that delay', () => {
+		expect(brnReleaseTimingOf(brnMs(0))).toEqual({ kind: 'now' });
+		expect(brnReleaseTimingOf(brnMs(150))).toEqual({ kind: 'after-delay', closeDelay: 150 });
 	});
 });

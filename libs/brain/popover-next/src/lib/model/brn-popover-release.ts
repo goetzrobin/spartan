@@ -1,3 +1,4 @@
+import type { BrnMs } from '@spartan-ng/brain/core/pure';
 import { requestClose, requestCloseFor, requestDismiss, requestHoverClose, staying } from './brn-popover-close-request';
 import { leaveHovering } from './brn-popover-hover';
 import type {
@@ -74,6 +75,10 @@ export function releaseWhileOpen(
 			return requestCloseFor(state, close, context, staying(state));
 		}
 	}
+}
+
+export function brnReleaseTimingOf(closeDelay: BrnMs): BrnReleaseTiming {
+	return closeDelay === 0 ? { kind: 'now' } : { kind: 'after-delay', closeDelay };
 }
 
 export function brnParentReleaseReason(
