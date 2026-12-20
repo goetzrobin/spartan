@@ -9,6 +9,7 @@ export * from './orientation';
 export * from './pointer-button';
 export * from './pointer-type';
 export * from './press-input';
+export * from './registrations';
 export * from './sequence-index';
 export * from './sequence-move';
 export * from './text-caret';
