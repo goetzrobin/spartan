@@ -7,6 +7,7 @@ import { brnQuestionnaireChoiceParent } from './brn-questionnaire-token';
 	host: {
 		'aria-hidden': 'true',
 		'[attr.hidden]': '_choice.shortcut() === null || null',
+		'[attr.data-shortcut]': '_choice.shortcut()',
 	},
 })
 export class BrnQuestionnaireChoiceShortcut {
