@@ -19,6 +19,8 @@ export interface BrnCalendarRunnerContext<D> {
 	readonly control: BrnFormControlRef<BrnCalendarValue<D>>;
 	readonly focusedDateChange: OutputEmitterRef<D>;
 	readonly monthChange: OutputEmitterRef<D>;
+	readonly nextClick: OutputEmitterRef<D>;
+	readonly prevClick: OutputEmitterRef<D>;
 	readonly key: (date: D) => string;
 	readonly monthKey: (month: D) => string;
 	readonly afterRender: (callback: () => void) => void;
@@ -76,6 +78,10 @@ export function brnRunCalendarCommand<D>(
 		}
 		case 'emit-month-change': {
 			context.monthChange.emit(command.month);
+			return;
+		}
+		case 'emit-nav-click': {
+			(command.step < 0 ? context.prevClick : context.nextClick).emit(command.month);
 			return;
 		}
 	}

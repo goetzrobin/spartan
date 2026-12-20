@@ -59,7 +59,13 @@ export function brnCalendarMonthStepped<D, Cause>(
 		context,
 		brnCalendarShiftMonthStart(context.dates, place.month, step * brnCalendarPageSize(context)),
 	);
-	return shown(state, context, place, focused, brnCalendarWindow(context, month, focused));
+	const first = brnCalendarWindow(context, month, focused);
+	const moved = shown<D, Cause>(state, context, place, focused, first);
+	return {
+		state: moved.state,
+		commands: [...moved.commands, { type: 'emit-nav-click', step, month: first }],
+		result: moved.result,
+	};
 }
 
 export function brnCalendarMonthPicked<D, Cause>(

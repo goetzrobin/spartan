@@ -23,6 +23,7 @@ function context(overrides: Partial<BrnCalendarContext<Date>> = {}): BrnCalendar
 		weekStartsOn: 0,
 		numberOfMonths: 1,
 		pagedNavigation: false,
+		fixedWeeks: false,
 		disableNavigation: false,
 		disabled: false,
 		preserveTime: false,
@@ -241,6 +242,13 @@ describe('the weeks of a month (react-day-picker getMonths)', () => {
 		const months = brnCalendarMonths(settings, brnCalendarPlace(BRN_CALENDAR_INITIAL, settings).month);
 		expect(months).toEqual([new Date(2023, 5, 1)]);
 		expect(brnCalendarWeeks(settings, new Date(2023, 5, 1))).toHaveLength(5);
+	});
+
+	it('should handle fixed weeks [rdp-151]', () => {
+		const settings = context({ defaultFocused: new Date(2023, 5, 1), fixedWeeks: true });
+		const months = brnCalendarMonths(settings, brnCalendarPlace(BRN_CALENDAR_INITIAL, settings).month);
+		expect(months).toHaveLength(1);
+		expect(brnCalendarWeeks(settings, new Date(2023, 5, 1))).toHaveLength(6);
 	});
 });
 

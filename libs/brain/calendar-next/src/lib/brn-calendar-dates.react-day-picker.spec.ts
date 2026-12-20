@@ -20,6 +20,7 @@ function context(overrides: Partial<BrnCalendarContext<Date>> = {}): BrnCalendar
 		weekStartsOn: 0,
 		numberOfMonths: 1,
 		pagedNavigation: false,
+		fixedWeeks: false,
 		disableNavigation: false,
 		disabled: false,
 		preserveTime: false,
@@ -55,6 +56,13 @@ describe('calendar grid dates (react-day-picker getDates)', () => {
 		expect(dates.at(-1)).toEqual(new Date(2024, 0, 6));
 	});
 
+	it('should return 42 dates [rdp-102]', () => {
+		const dates = datesOf(new Date(2023, 11, 1), { fixedWeeks: true });
+		expect(dates).toHaveLength(42);
+		expect(dates[0]).toEqual(new Date(2023, 10, 26));
+		expect(dates.at(-1)).toEqual(new Date(2024, 0, 6));
+	});
+
 	it('should return 35 dates [rdp-103]', () => {
 		const dates = datesOf(new Date(2023, 4, 1));
 		expect(dates).toHaveLength(35);
@@ -62,8 +70,22 @@ describe('calendar grid dates (react-day-picker getDates)', () => {
 		expect(dates.at(-1)).toEqual(new Date(2023, 5, 3));
 	});
 
+	it('should return 42 dates [rdp-104]', () => {
+		const dates = datesOf(new Date(2023, 4, 1), { fixedWeeks: true });
+		expect(dates).toHaveLength(42);
+		expect(dates[0]).toEqual(new Date(2023, 3, 30));
+		expect(dates.at(-1)).toEqual(new Date(2023, 5, 10));
+	});
+
 	it('should return 28 dates [rdp-105]', () => {
 		expect(datesOf(new Date(2026, 1))).toHaveLength(28);
+	});
+
+	it('should return 42 dates [rdp-106]', () => {
+		const dates = datesOf(new Date(2026, 1), { fixedWeeks: true });
+		expect(dates).toHaveLength(42);
+		expect(dates[0]).toEqual(new Date(2026, 1, 1));
+		expect(dates.at(-1)).toEqual(new Date(2026, 2, 14));
 	});
 
 	it('the first day should be Monday [rdp-107]', () => {

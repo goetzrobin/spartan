@@ -348,15 +348,15 @@ Maps onto components: the brain calendar directives and hlm-calendar (rendering,
 
 ### when navigating with month callbacks
 
-21. `rdp-21` **calls onNextClick with the first day of the next month** (browser; missing feature)
-    calendar-next: monthChange emits the first day of the new month (rdp-22); there is no separate nextClick output on brnCalendarNextMonth.
+21. `rdp-21` **calls onNextClick with the first day of the next month** (browser; covered)
+    hlm-calendar.react-day-picker.spec.ts: "calls onNextClick with the first day of the next month". Ours is the `nextClick` output of brnCalendarRoot, sent as the `emit-nav-click` command of the model. Difference: it is emitted before `monthChange`, not after; in the months and years views the buttons page years and do not emit it.
 22. `rdp-22` **calls onMonthChange with the first day of the next month** (browser; covered)
     hlm-calendar.react-day-picker.spec.ts: "calls onMonthChange with the first day of the next month". Ours is the `monthChange` output.
 
 ### when navigating with month callbacks › when navigating back
 
-23. `rdp-23` **calls onPrevClick with the first day of the previous month** (browser; missing feature)
-    calendar-next: monthChange emits the first day of the new month (rdp-24); there is no separate previousClick output on brnCalendarPreviousMonth.
+23. `rdp-23` **calls onPrevClick with the first day of the previous month** (browser; covered)
+    hlm-calendar.react-day-picker.spec.ts: "calls onPrevClick with the first day of the previous month". Ours is the `prevClick` output of brnCalendarRoot (see rdp-21).
 24. `rdp-24` **calls onMonthChange with the first day of the previous month** (browser; covered)
     hlm-calendar.react-day-picker.spec.ts: "calls onMonthChange with the first day of the previous month". Ours is the `monthChange` output.
 25. `rdp-25` **passes Date values and DateLib options to custom formatters and labels** (browser; missing feature)
@@ -671,7 +671,7 @@ Onto neither: React prop spreading, Angular host attributes need no helper.
 
 ## packages/react-day-picker/src/helpers/getDates.test.ts
 
-Onto components: the padded grid is brnCalendarWeeks (brnCalendarGrid.weeks()) from adapter primitives; fixedWeeks, ISOWeek and max clamping do not exist.
+Onto components: the padded grid is brnCalendarWeeks (brnCalendarGrid.weeks()) from adapter primitives; `fixedWeeks` pads it to six weeks; ISOWeek and max clamping do not exist.
 
 ### when the first month and the last month are the same › when the month has 6 weeks › when not using fixed weeks
 
@@ -680,8 +680,8 @@ Onto components: the padded grid is brnCalendarWeeks (brnCalendarGrid.weeks()) f
 
 ### when the first month and the last month are the same › when the month has 6 weeks › when using fixed weeks
 
-102. `rdp-102` **should return 42 dates** (unit; missing feature)
-     No fixedWeeks option: the grid is the month padded to full weeks (4 to 6 rows).
+102. `rdp-102` **should return 42 dates** (unit; covered)
+     brn-calendar-dates.react-day-picker.spec.ts: "should return 42 dates", with the `fixedWeeks` input of brnCalendarRoot: brnCalendarWeeks pads the month to six weeks.
 
 ### when the first month and the last month are the same › when the month has 5 weeks › when not using fixed weeks
 
@@ -690,8 +690,8 @@ Onto components: the padded grid is brnCalendarWeeks (brnCalendarGrid.weeks()) f
 
 ### when the first month and the last month are the same › when the month has 5 weeks › when using fixed weeks
 
-104. `rdp-104` **should return 42 dates** (unit; missing feature)
-     No fixedWeeks option: the grid is the month padded to full weeks (4 to 6 rows).
+104. `rdp-104` **should return 42 dates** (unit; covered)
+     brn-calendar-dates.react-day-picker.spec.ts: "should return 42 dates", with the `fixedWeeks` input of brnCalendarRoot: brnCalendarWeeks pads the month to six weeks.
 
 ### when the first month and the last month are the same › when the month has 4 weeks › when not using fixed weeks
 
@@ -700,8 +700,8 @@ Onto components: the padded grid is brnCalendarWeeks (brnCalendarGrid.weeks()) f
 
 ### when the first month and the last month are the same › when the month has 4 weeks › when using fixed weeks
 
-106. `rdp-106` **should return 42 dates** (unit; missing feature)
-     No fixedWeeks option: the grid is the month padded to full weeks (4 to 6 rows).
+106. `rdp-106` **should return 42 dates** (unit; covered)
+     brn-calendar-dates.react-day-picker.spec.ts: "should return 42 dates", with the `fixedWeeks` input of brnCalendarRoot: brnCalendarWeeks pads the month to six weeks.
 
 ### when the first month and the last month are the same › when using Monday as first day of the week
 
@@ -883,8 +883,8 @@ Onto components: brnCalendarWeeks builds the weeks of a month and root.months() 
      No ISOWeek option (weekStartsOn=1 gives a Monday start, but there is no ISO week mode).
 150. `rdp-150` **should handle reverse months** (unit; missing feature)
      No reverseMonths option: months are always rendered in ascending order.
-151. `rdp-151` **should handle fixed weeks** (unit; missing feature)
-     No fixedWeeks option: the grid is the month padded to full weeks (4 to 6 rows).
+151. `rdp-151` **should handle fixed weeks** (unit; covered)
+     brn-calendar-months.react-day-picker.spec.ts: "should handle fixed weeks".
 152. `rdp-152` **should handle months with no dates** (unit; not applicable)
      Edge case of upstream getMonths with an empty date list; ours always derives the days from the month.
 
@@ -2114,8 +2114,8 @@ Maps onto the date adapter: an Ethiopic calendar system with Latin digits, which
 
 Maps onto components: the FixedWeeks example renders DayPicker, which is our brain calendar and hlm-calendar.
 
-478. `rdp-478` **should render 7 rows** (browser; missing feature)
-     No fixedWeeks option; the grid has only as many weeks as the month needs.
+478. `rdp-478` **should render 7 rows** (browser; covered)
+     hlm-calendar-examples.react-day-picker.spec.ts: "should render 7 rows". Difference: no showWeekNumber column; the rows are the weekday row and six weeks.
 
 ## examples/FocusRecursive.test.tsx
 
@@ -2921,8 +2921,8 @@ Maps onto components: locale-derived first day of week.
 
 Maps onto components: fixedWeeks with twelve months.
 
-654. `rdp-654` **should render 42\*12 days** (browser; missing feature)
-     No fixedWeeks option: each month renders only as many weeks as it needs.
+654. `rdp-654` **should render 42\*12 days** (browser; covered)
+     hlm-calendar-examples.react-day-picker.spec.ts: "should render 42*12 days". Difference: no showWeekNumber; outside days are always rendered.
 
 ## examples/TestCase2843.test.tsx
 

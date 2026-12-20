@@ -131,6 +131,7 @@ export class BrnCalendarRoot<D> implements BrnCalendarRef<D>, OnChanges {
 	});
 	public readonly pagedNavigation = input<boolean | undefined, unknown>(undefined, { transform: brnOptionalBoolean });
 	public readonly disableNavigation = input<boolean | undefined, unknown>(undefined, { transform: brnOptionalBoolean });
+	public readonly fixedWeeks = input<boolean | undefined, unknown>(undefined, { transform: brnOptionalBoolean });
 	public readonly preserveTimeInput = input<boolean | undefined, unknown>(undefined, {
 		alias: 'preserveTime',
 		transform: brnOptionalBoolean,
@@ -144,6 +145,8 @@ export class BrnCalendarRoot<D> implements BrnCalendarRef<D>, OnChanges {
 
 	public readonly focusedDateChange = output<D>();
 	public readonly monthChange = output<D>();
+	public readonly nextClick = output<D>();
+	public readonly prevClick = output<D>();
 
 	public readonly settings = injectBrnCalendarSettings({
 		mode: this.modeInput,
@@ -167,6 +170,8 @@ export class BrnCalendarRoot<D> implements BrnCalendarRef<D>, OnChanges {
 				control: this._control,
 				focusedDateChange: this.focusedDateChange,
 				monthChange: this.monthChange,
+				nextClick: this.nextClick,
+				prevClick: this.prevClick,
 				key: (date) => this.key(date),
 				monthKey: (month) => this.monthKey(month),
 				afterRender: (callback) => {
@@ -195,6 +200,7 @@ export class BrnCalendarRoot<D> implements BrnCalendarRef<D>, OnChanges {
 		weekStartsOn: this.settings.weekStartsOn(),
 		numberOfMonths: this.settings.numberOfMonths(),
 		pagedNavigation: this.pagedNavigation() ?? false,
+		fixedWeeks: this.fixedWeeks() ?? false,
 		disableNavigation: this.disableNavigation() ?? false,
 		disabled: this.disabled(),
 		readOnly: this.readOnly(),

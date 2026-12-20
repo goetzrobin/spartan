@@ -1,5 +1,5 @@
 import type { BrnDecision, BrnModifierKey, BrnTextDirection } from '@spartan-ng/brain/core';
-import type { BrnCalendarLimits } from './brn-calendar-availability';
+import type { BrnCalendarLimits, BrnCalendarSearchStep } from './brn-calendar-availability';
 import type { BrnCalendarSelection } from './brn-calendar-selection';
 
 export type BrnCalendarState<D> =
@@ -92,7 +92,8 @@ export type BrnCalendarCommand<D, Cause> =
 	  }
 	| { readonly type: 'prevent-default'; readonly cause: Cause }
 	| { readonly type: 'emit-focused-change'; readonly date: D }
-	| { readonly type: 'emit-month-change'; readonly month: D };
+	| { readonly type: 'emit-month-change'; readonly month: D }
+	| { readonly type: 'emit-nav-click'; readonly step: BrnCalendarSearchStep; readonly month: D };
 
 export interface BrnCalendarContext<D> extends BrnCalendarLimits<D> {
 	readonly today: D;
@@ -101,6 +102,7 @@ export interface BrnCalendarContext<D> extends BrnCalendarLimits<D> {
 	readonly weekStartsOn: number;
 	readonly numberOfMonths: number;
 	readonly pagedNavigation: boolean;
+	readonly fixedWeeks: boolean;
 	readonly disableNavigation: boolean;
 	readonly disabled: boolean;
 	readonly readOnly: boolean;

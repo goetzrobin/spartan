@@ -32,6 +32,7 @@ export interface BrnCalendarDayMarks extends BrnCalendarDaySelection {
 }
 
 const WEEKS_LIMIT = 8;
+const FIXED_WEEKS = 6;
 
 export function brnCalendarMonths<D>(context: BrnCalendarContext<D>, month: D): readonly D[] {
 	return Array.from({ length: Math.max(context.numberOfMonths, 1) }, (_, index) =>
@@ -45,7 +46,8 @@ export function brnCalendarWeeks<D>(context: BrnCalendarContext<D>, month: D): r
 	const weeks: D[][] = [];
 	for (
 		let start = brnCalendarWeekStart(dates, brnCalendarMonthStart(dates, month), weekStartsOn);
-		weeks.length < WEEKS_LIMIT && dates.compare(start, last) <= 0;
+		weeks.length < WEEKS_LIMIT &&
+		(dates.compare(start, last) <= 0 || (context.fixedWeeks && weeks.length < FIXED_WEEKS));
 		start = brnCalendarShiftDays(dates, start, BRN_CALENDAR_DAYS_PER_WEEK)
 	) {
 		weeks.push(Array.from({ length: BRN_CALENDAR_DAYS_PER_WEEK }, (_, day) => brnCalendarShiftDays(dates, start, day)));

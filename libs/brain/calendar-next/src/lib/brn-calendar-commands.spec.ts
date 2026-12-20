@@ -59,3 +59,28 @@ describe('a month cell press commands the day focus and waits for it', () => {
 		expect(calendarRowOf(blurred.state)).toBe('resting 2026-08-15 in 2026-08-01');
 	});
 });
+
+describe('the next and previous month buttons report their press', () => {
+	const resting: BrnCalendarState<Date> = { kind: 'resting', focused: day('2026-05-15'), month: day('2026-05-01') };
+
+	it('sends the first day of the month the button moves to', () => {
+		const next = nextBrnCalendarState<Date, string>(resting, { type: 'next-month-pressed' }, free);
+		expect(next.commands).toContainEqual({ type: 'emit-nav-click', step: 1, month: day('2026-06-01') });
+		const previous = nextBrnCalendarState<Date, string>(resting, { type: 'previous-month-pressed' }, free);
+		expect(previous.commands).toContainEqual({ type: 'emit-nav-click', step: -1, month: day('2026-04-01') });
+	});
+
+	it('sends the month it asks for while the parent holds the month', () => {
+		const next = nextBrnCalendarState<Date, string>(resting, { type: 'next-month-pressed' }, may);
+		expect(next.commands).toContainEqual({ type: 'emit-nav-click', step: 1, month: day('2026-06-01') });
+	});
+
+	it('sends nothing for a press the edge of the allowed months refuses, or in the months view', () => {
+		const edge = calendarContext({ max: day('2026-05-31') });
+		const refused = nextBrnCalendarState<Date, string>(resting, { type: 'next-month-pressed' }, edge);
+		expect(refused.result).toBe('ignored');
+		expect(refused.commands).toEqual([]);
+		const paged = nextBrnCalendarState<Date, string>(months, { type: 'next-month-pressed' }, free);
+		expect(paged.commands).toEqual([]);
+	});
+});

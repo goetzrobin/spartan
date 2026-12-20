@@ -25,6 +25,27 @@ describe('HlmCalendar (react-day-picker DayPicker.test.tsx)', () => {
 	});
 
 	describe('when navigating with month callbacks', () => {
+		it('calls onNextClick with the first day of the next month [rdp-21]', async () => {
+			const nextClick = vi.fn();
+			await render(`<hlm-calendar [defaultFocusedDate]="start" (nextClick)="nextClick($event)" />`, {
+				imports,
+				componentProperties: { start: new Date(2024, 0, 15), nextClick },
+			});
+			fireEvent.click(nextButton());
+			expect(nextClick.mock.calls[0]?.[0]).toEqual(new Date(2024, 1, 1));
+		});
+
+		it('calls onPrevClick with the first day of the previous month [rdp-23]', async () => {
+			const prevClick = vi.fn();
+			await render(`<hlm-calendar [defaultFocusedDate]="start" (prevClick)="prevClick($event)" />`, {
+				imports,
+				componentProperties: { start: new Date(2024, 0, 15), prevClick },
+			});
+			fireEvent.click(nextButton());
+			fireEvent.click(previousButton());
+			expect(prevClick.mock.calls[0]?.[0]).toEqual(new Date(2024, 0, 1));
+		});
+
 		it('calls onMonthChange with the first day of the next month [rdp-22]', async () => {
 			const monthChange = vi.fn();
 			await render(`<hlm-calendar [defaultFocusedDate]="start" (monthChange)="monthChange($event)" />`, {

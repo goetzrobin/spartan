@@ -20,7 +20,8 @@ const told = (commands: readonly BrnCalendarCommand<Date, string>[]): string[] =
 			}
 			case 'focus-cell':
 			case 'propose-change':
-			case 'prevent-default': {
+			case 'prevent-default':
+			case 'emit-nav-click': {
 				return [];
 			}
 		}
