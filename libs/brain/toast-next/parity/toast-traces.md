@@ -789,7 +789,8 @@ New in v1.10.0 (Base UI pull 6352, abb553d): a toast pressed with the pointer re
 4. `ngtoast-110` **stays paused while hovered, then runs the new duration in full** (browser)
 5. `ngtoast-111` **keeps a toast behind the front one paused with sequential** (browser)
 6. `ngtoast-112` **counts each restart in restarts()** (browser)
-   A test of Base UI's `updateKey`, which counts updates (`store.ts:261`), is in `brn-toast-ngp-lifecycle.spec.ts` without this id: whether it is the counterpart of `restarts()` is the owner's decision.
+   Ported with Base UI's `updateKey`, which counts each update (`store.ts:262-264` at 37df60d), as the counterpart of
+   `restarts()` (owner decision 189); ng-primitives counts restarts in `toast.ts:203-206` at 9c4c57d (`timerRestarts`, line 207).
 
 ### NgpToastRef.update() › inside an effect
 
