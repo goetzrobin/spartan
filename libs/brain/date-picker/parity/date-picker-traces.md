@@ -5,7 +5,7 @@ One inventory for both: the date picker (`libs/brain/date-picker`, `libs/helm/da
 Sources, each test listed once:
 
 - ng-primitives `packages/ng-primitives/date-picker`, commit 9c4c57d. Ids `ngdp-<n>`. Its date picker is a calendar grid with no popover, so every test is a calendar test.
-- Base UI, commit c89b313, has no date picker and no calendar.
+- Base UI, commit 37df60d (v1.10.0), has no date picker and no calendar.
 - Our own traces: ids `ng-dp-<n>`, in the last part. They list what our date picker and calendar do beyond the ng-primitives tests.
 - shadcn third-party lib react-day-picker 10.0.2, commit 968b28e (github.com/gpbl/react-day-picker). Ids `rdp-<n>`: all 913 tests of `packages/react-day-picker/src`, of `examples/*.test.tsx` and of the other calendars (`packages/buddhist`, `ethiopic`, `hebrew`, `hijri`, `persian`), in that order. Only the release tooling tests in `scripts/` are left out. It is the scored reference of the Date picker + Calendar row.
 - 1.x tests of the date picker and calendar, commit 1018df53. Ids `old-dp-<n>` and `old-cal-<n>`, in the last part.

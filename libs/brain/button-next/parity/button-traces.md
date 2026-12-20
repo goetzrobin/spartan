@@ -7,7 +7,7 @@ avatar's did; the 1.x tests stay listed in the last part.
 
 Sources, each test listed once:
 
-- Base UI `packages/react/src/button`, commit c89b313, with the shared suite `describeConformance` that `Button.test.tsx` runs. Ids `btn-<n>`. `Button.spec.tsx` holds type checks only, no tests. The behaviour lives in `internals/use-button/useButton.ts` and `utils/useFocusableWhenDisabled.ts`, which the rewrite follows.
+- Base UI `packages/react/src/button`, commit 37df60d (v1.10.0), with the shared suite `describeConformance` that `Button.test.tsx` runs. Ids `btn-<n>`. `Button.spec.tsx` holds type checks only, no tests. The behaviour lives in `internals/use-button/useButton.ts` and `utils/useFocusableWhenDisabled.ts`, which the rewrite follows. Between c89b313 and v1.10.0 those two files changed (a disabled button no longer prevents the default of key events that come from its descendants, and a `disabledKeys` option was added) while `Button.test.tsx` did not; no trace here scores that change.
 - ng-primitives `packages/ng-primitives/button`, commit 9c4c57d. Ids `ngbtn-<n>`.
 - Our own Angular traces. Ids `ng-btn-<n>`.
 - 1.x tests of the button, commit 9004e488. Ids `old-btn-<n>`, in the last part.
