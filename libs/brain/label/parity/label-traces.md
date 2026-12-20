@@ -2,7 +2,7 @@
 
 Sources:
 
-- Base UI has no label primitive. Its label is `Field.Label`, whose tests (`packages/react/src/field`, commit c89b313) are listed in the field-next inventory (`libs/brain/field-next/parity/field-next-traces.md`). Ids `lbl-<n>`: each points to its field-next trace with `shared field-next:<id>`.
+- Base UI has no label primitive. Its label is `Field.Label`, whose tests (`packages/react/src/field`, commit 37df60d, v1.10.0) are listed in the field-next inventory (`libs/brain/field-next/parity/field-next-traces.md`). Ids `lbl-<n>`: each points to its field-next trace with `shared field-next:<id>`.
 - ng-primitives has no label package either. Its label is `NgpLabel` in `packages/ng-primitives/form-field`, commit 9c4c57d, whose tests are listed in the field-next inventory too. Ids `nglbl-<n>`: each points to its field-next trace with `shared field-next:<id>`.
 - Our own Angular traces. Ids `ng-lbl-<n>`.
 - 1.x tests of the label, commit 9004e488. Ids `old-lbl-<n>`, in the last part.
